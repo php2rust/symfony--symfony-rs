@@ -36,6 +36,11 @@ pub trait Case {
     /// A name for the test's directory.
     const LABEL: &'static str;
 
+    /// Whether the class is in the `time-sensitive` group, whose clock
+    /// is mocked; the others (the Redis classes, in the `integration`
+    /// group) wait for real.
+    const TIME_SENSITIVE: bool = true;
+
     /// `createCachePool($defaultLifetime)`, in `dir`.
     fn create(dir: &[u8], default_lifetime: i64) -> Self::Pool;
 
@@ -143,6 +148,21 @@ pub fn create_cache_pool_with<C: Case>(test: &str, default_lifetime: i64) -> Poo
     Pool { cache, dir }
 }
 
+/// The clock of a test of `C`: mocked for a `time-sensitive` class.
+pub fn clock<C: Case>() -> Option<php_value::clock::MockClock> {
+    C::TIME_SENSITIVE.then(time_sensitive)
+}
+
+/// `sleep($seconds)` in a test of `C`: the mocked clock moves, or the
+/// test waits for real.
+pub fn pause<C: Case>(seconds: i64) {
+    if C::TIME_SENSITIVE {
+        sleep(seconds);
+    } else {
+        std::thread::sleep(std::time::Duration::from_secs(seconds.unsigned_abs()));
+    }
+}
+
 /// `@group time-sensitive`: the clock stands still until `sleep()`.
 pub fn time_sensitive() -> php_value::clock::MockClock {
     mock(1_700_000_000)
@@ -179,7 +199,7 @@ fn save<P: CacheItemPoolInterface<Item = CacheItem>>(cache: &P, key: &[u8], valu
 }
 
 pub fn test_get<C: Case>() {
-    let _clock = time_sensitive();
+    let _clock = clock::<C>();
     let cache = create_cache_pool::<C>("testGet");
     cache.clear();
     let value = i64::from(u32::from_le_bytes(*b"rand")) & 0x7fff_ffff;
@@ -248,7 +268,7 @@ pub fn test_get<C: Case>() {
 }
 
 pub fn test_recursive_get<C: Case>() {
-    let _clock = time_sensitive();
+    let _clock = clock::<C>();
     let cache = create_cache_pool::<C>("testRecursiveGet");
     let counter = Cell::new(0);
     let next = || {
@@ -265,7 +285,7 @@ pub fn test_recursive_get<C: Case>() {
 }
 
 pub fn test_dont_save_when_asked_not_to<C: Case>() {
-    let _clock = time_sensitive();
+    let _clock = clock::<C>();
     let cache = create_cache_pool::<C>("testDontSaveWhenAskedNotTo");
     let mut metadata = PhpArray::new();
     let v1 = cache
@@ -332,7 +352,7 @@ pub fn test_get_metadata<C: Case>() {
 }
 
 pub fn test_expiration<C: Case>() {
-    let _clock = time_sensitive();
+    let _clock = clock::<C>();
     let cache = create_cache_pool::<C>("testExpiration");
     let mut item = cache.get_item(b"k1").unwrap();
     item.set(Value::from("v1"))
@@ -343,7 +363,7 @@ pub fn test_expiration<C: Case>() {
         .expires_after(Some(Ttl::Seconds(366 * 86400)));
     cache.save(&item);
 
-    sleep(3);
+    pause::<C>(3);
     let item = cache.get_item(b"k1").unwrap();
     assert!(!item.is_hit());
     assert!(
@@ -374,7 +394,7 @@ impl PhpObject for NotUnserializable {
 }
 
 pub fn test_not_unserializable<C: Case>() {
-    let _clock = time_sensitive();
+    let _clock = clock::<C>();
     let cache = create_cache_pool::<C>("testNotUnserializable");
 
     save(&*cache, b"foo", Value::new_object(NotUnserializable));
@@ -406,7 +426,7 @@ fn is_pruned<C: PruneCase>(cache: &C::Pool, name: &[u8]) -> bool {
 }
 
 pub fn test_prune<C: PruneCase>() {
-    let _clock = time_sensitive();
+    let _clock = clock::<C>();
     let cache = create_cache_pool::<C>("testPrune");
 
     let do_set = |name: &[u8], value: &str, expires_after: Option<&str>| {
@@ -424,7 +444,7 @@ pub fn test_prune<C: PruneCase>() {
     do_set(b"baz", "baz-val", Some("PT15S"));
     do_set(b"qux", "qux-val", Some("PT20S"));
 
-    sleep(30);
+    pause::<C>(30);
     assert!(cache.prune());
     assert!(is_pruned::<C>(&cache, b"foo"));
     assert!(is_pruned::<C>(&cache, b"bar"));
@@ -442,27 +462,27 @@ pub fn test_prune<C: PruneCase>() {
     assert!(!is_pruned::<C>(&cache, b"baz"));
     assert!(!is_pruned::<C>(&cache, b"qux"));
 
-    sleep(30);
+    pause::<C>(30);
     assert!(cache.prune());
     assert!(!is_pruned::<C>(&cache, b"foo"));
     assert!(is_pruned::<C>(&cache, b"bar"));
     assert!(!is_pruned::<C>(&cache, b"baz"));
     assert!(!is_pruned::<C>(&cache, b"qux"));
 
-    sleep(30);
+    pause::<C>(30);
     assert!(cache.prune());
     assert!(!is_pruned::<C>(&cache, b"foo"));
     assert!(is_pruned::<C>(&cache, b"baz"));
     assert!(!is_pruned::<C>(&cache, b"qux"));
 
-    sleep(30);
+    pause::<C>(30);
     assert!(cache.prune());
     assert!(!is_pruned::<C>(&cache, b"foo"));
     assert!(is_pruned::<C>(&cache, b"qux"));
 }
 
 pub fn test_clear_prefix<C: Case>() {
-    let _clock = time_sensitive();
+    let _clock = clock::<C>();
     let cache = create_cache_pool::<C>("testClearPrefix");
     cache.clear();
     save(&*cache, b"foobar", Value::Int(1));
@@ -473,7 +493,7 @@ pub fn test_clear_prefix<C: Case>() {
 }
 
 pub fn test_clear_prefix_with_underscore<C: Case>() {
-    let _clock = time_sensitive();
+    let _clock = clock::<C>();
     let cache = create_cache_pool::<C>("testClearPrefixWithUnderscore");
     cache.clear();
     save(&*cache, b"DC2_REGION_product_region_key", Value::Int(1));
@@ -494,7 +514,7 @@ const INVALID_PREFIXES: [(&str, &[u8]); 6] = [
 ];
 
 pub fn test_clear_with_invalid_prefix<C: Case>() {
-    let _clock = time_sensitive();
+    let _clock = clock::<C>();
     for (name, prefix) in INVALID_PREFIXES {
         let cache = create_cache_pool::<C>("testClearWithInvalidPrefix");
         cache.clear();
@@ -505,7 +525,7 @@ pub fn test_clear_with_invalid_prefix<C: Case>() {
 }
 
 pub fn test_weird_data_matching_metadata_wrapped_values<C: Case>() {
-    let _clock = time_sensitive();
+    let _clock = clock::<C>();
     let cache = create_cache_pool::<C>("testWeirdDataMatchingMetadataWrappedValues");
     cache.clear();
     let mut inner = PhpArray::new();
@@ -535,7 +555,7 @@ pub fn test_numeric_keys_work_after_memory_leak_prevention<C: Case>() {
 }
 
 pub fn test_errors_dont_invalidate<C: Case>() {
-    let _clock = time_sensitive();
+    let _clock = clock::<C>();
     let cache = create_cache_pool::<C>("testErrorsDontInvalidate");
     let mut item = cache.get_item(b"foo").unwrap();
     item.set(Value::from("bar"));
@@ -551,7 +571,7 @@ pub fn test_namespaces<C: Case>()
 where
     C::Pool: NamespacedPoolInterface,
 {
-    let _clock = time_sensitive();
+    let _clock = clock::<C>();
     let cache = create_cache_pool::<C>("testNamespaces");
 
     // assertInstanceOf(NamespacedPoolInterface::class, $cache)
@@ -569,18 +589,18 @@ where
 }
 
 pub fn test_default_life_time<C: Case>() {
-    let _clock = time_sensitive();
+    let _clock = clock::<C>();
     let cache = create_cache_pool_with::<C>("testDefaultLifeTime", 2);
 
     let mut item = cache.get_item(b"key.dlt").unwrap();
     item.set(Value::from("value"));
     cache.save(&item);
-    sleep(1);
+    pause::<C>(1);
 
     let item = cache.get_item(b"key.dlt").unwrap();
     assert!(item.is_hit());
 
-    sleep(2);
+    pause::<C>(2);
     let item = cache.get_item(b"key.dlt").unwrap();
     assert!(!item.is_hit());
 }
@@ -590,7 +610,7 @@ pub fn test_clear_with_sub_namespace_containing_sql<C: Case>()
 where
     C::Pool: NamespacedPoolInterface,
 {
-    let _clock = time_sensitive();
+    let _clock = clock::<C>();
     let cache = create_cache_pool::<C>("testClearWithSubNamespaceContainingSql");
     cache.clear();
 
@@ -609,7 +629,7 @@ pub fn test_clear_with_sub_namespace_containing_like_wildcards<C: Case>()
 where
     C::Pool: NamespacedPoolInterface,
 {
-    let _clock = time_sensitive();
+    let _clock = clock::<C>();
     let cache = create_cache_pool::<C>("testClearWithSubNamespaceContainingLikeWildcards");
 
     for (namespace, other_namespace) in [("a%", "abc"), ("a_", "ab"), ("a!b", "ab"), ("a!_", "a!x")]

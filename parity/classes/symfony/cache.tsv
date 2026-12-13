@@ -17,7 +17,7 @@ Adapter/PhpArrayAdapter.php	PhpArrayAdapter	293	ported	crates/cache/src/php_arra
 Adapter/PhpFilesAdapter.php	PhpFilesAdapter LazyValue	242	ported	crates/cache/src/php_files_adapter.rs
 Adapter/ProxyAdapter.php	ProxyAdapter	172	ported	crates/cache/src/proxy_adapter.rs
 Adapter/Psr16Adapter.php	Psr16Adapter	41	pending	
-Adapter/RedisAdapter.php	RedisAdapter	11	pending	
+Adapter/RedisAdapter.php	RedisAdapter	11	ported	crates/cache/src/redis_adapter.rs
 Adapter/RedisTagAwareAdapter.php	RedisTagAwareAdapter	236	pending	
 Adapter/TagAwareAdapter.php	TagAwareAdapter	317	ported	crates/cache/src/tag_aware_adapter.rs
 Adapter/TagAwareAdapterInterface.php	TagAwareAdapterInterface	6	ported	crates/cache/src/adapter.rs
@@ -59,7 +59,7 @@ Traits/RedisClusterNodeProxy.php	RedisClusterNodeProxy	21	pending
 Traits/RedisClusterProxy.php	RedisClusterProxy	909	pending	
 Traits/RedisProxy.php	RedisProxy	1025	pending	
 Traits/RedisProxyTrait.php	RedisProxyTrait	29	pending	
-Traits/RedisTrait.php	RedisTrait	679	pending	
+Traits/RedisTrait.php	RedisTrait	679	ported	crates/cache/src/redis_trait.rs
 Traits/Relay/Relay20Trait.php	Relay20Trait Relay20Trait	26	pending	
 Traits/Relay/Relay21Trait.php	Relay21Trait Relay21Trait	18	pending	
 Traits/Relay/Relay22Trait.php	Relay22Trait Relay22Trait	18	pending	

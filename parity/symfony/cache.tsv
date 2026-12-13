@@ -541,26 +541,26 @@ Tests/Adapter/PredisTagAwareReplicationAdapterTest.php	PredisTagAwareReplication
 Tests/Adapter/PredisTagAwareReplicationAdapterTest.php	PredisTagAwareReplicationAdapterTest::testTagsAreCleanedOnSave	pending	
 Tests/Adapter/PredisTagAwareReplicationAdapterTest.php	PredisTagAwareReplicationAdapterTest::testTagsAreKeptOnSaveAfterConcurrentRemoval	pending	
 Tests/Adapter/PredisTagAwareReplicationAdapterTest.php	PredisTagAwareReplicationAdapterTest::testWeirdDataMatchingMetadataWrappedValues	pending	
-Tests/Adapter/ProxyAdapterAndRedisAdapterTest.php	ProxyAdapterAndRedisAdapterTest::testClearPrefix	pending	
-Tests/Adapter/ProxyAdapterAndRedisAdapterTest.php	ProxyAdapterAndRedisAdapterTest::testClearPrefixWithUnderscore	pending	
-Tests/Adapter/ProxyAdapterAndRedisAdapterTest.php	ProxyAdapterAndRedisAdapterTest::testClearWithInvalidPrefix	pending	
-Tests/Adapter/ProxyAdapterAndRedisAdapterTest.php	ProxyAdapterAndRedisAdapterTest::testClearWithPrefix	pending	
-Tests/Adapter/ProxyAdapterAndRedisAdapterTest.php	ProxyAdapterAndRedisAdapterTest::testClearWithSubNamespaceContainingLikeWildcards	pending	
-Tests/Adapter/ProxyAdapterAndRedisAdapterTest.php	ProxyAdapterAndRedisAdapterTest::testClearWithSubNamespaceContainingSql	pending	
-Tests/Adapter/ProxyAdapterAndRedisAdapterTest.php	ProxyAdapterAndRedisAdapterTest::testDefaultLifeTime	pending	
-Tests/Adapter/ProxyAdapterAndRedisAdapterTest.php	ProxyAdapterAndRedisAdapterTest::testDontSaveWhenAskedNotTo	pending	
-Tests/Adapter/ProxyAdapterAndRedisAdapterTest.php	ProxyAdapterAndRedisAdapterTest::testErrorsDontInvalidate	pending	
-Tests/Adapter/ProxyAdapterAndRedisAdapterTest.php	ProxyAdapterAndRedisAdapterTest::testExpiration	pending	
-Tests/Adapter/ProxyAdapterAndRedisAdapterTest.php	ProxyAdapterAndRedisAdapterTest::testGet	pending	
-Tests/Adapter/ProxyAdapterAndRedisAdapterTest.php	ProxyAdapterAndRedisAdapterTest::testGetMetadata	pending	
-Tests/Adapter/ProxyAdapterAndRedisAdapterTest.php	ProxyAdapterAndRedisAdapterTest::testNamespaces	pending	
-Tests/Adapter/ProxyAdapterAndRedisAdapterTest.php	ProxyAdapterAndRedisAdapterTest::testNotUnserializable	pending	
-Tests/Adapter/ProxyAdapterAndRedisAdapterTest.php	ProxyAdapterAndRedisAdapterTest::testNullByteInKey	pending	
-Tests/Adapter/ProxyAdapterAndRedisAdapterTest.php	ProxyAdapterAndRedisAdapterTest::testNumericKeysWorkAfterMemoryLeakPrevention	pending	
-Tests/Adapter/ProxyAdapterAndRedisAdapterTest.php	ProxyAdapterAndRedisAdapterTest::testPrune	pending	
-Tests/Adapter/ProxyAdapterAndRedisAdapterTest.php	ProxyAdapterAndRedisAdapterTest::testRecursiveGet	pending	
-Tests/Adapter/ProxyAdapterAndRedisAdapterTest.php	ProxyAdapterAndRedisAdapterTest::testSaveItemPermanently	pending	
-Tests/Adapter/ProxyAdapterAndRedisAdapterTest.php	ProxyAdapterAndRedisAdapterTest::testWeirdDataMatchingMetadataWrappedValues	pending	
+Tests/Adapter/ProxyAdapterAndRedisAdapterTest.php	ProxyAdapterAndRedisAdapterTest::testClearPrefix	ported	crates/cache/tests/proxy_adapter_and_redis_adapter_test.rs::testClearPrefix
+Tests/Adapter/ProxyAdapterAndRedisAdapterTest.php	ProxyAdapterAndRedisAdapterTest::testClearPrefixWithUnderscore	ported	crates/cache/tests/proxy_adapter_and_redis_adapter_test.rs::testClearPrefixWithUnderscore
+Tests/Adapter/ProxyAdapterAndRedisAdapterTest.php	ProxyAdapterAndRedisAdapterTest::testClearWithInvalidPrefix	ported	crates/cache/tests/proxy_adapter_and_redis_adapter_test.rs::testClearWithInvalidPrefix
+Tests/Adapter/ProxyAdapterAndRedisAdapterTest.php	ProxyAdapterAndRedisAdapterTest::testClearWithPrefix	ported	crates/cache/tests/proxy_adapter_and_redis_adapter_test.rs::testClearWithPrefix
+Tests/Adapter/ProxyAdapterAndRedisAdapterTest.php	ProxyAdapterAndRedisAdapterTest::testClearWithSubNamespaceContainingLikeWildcards	n/a: upstream skips it: only SQL adapters are tested	
+Tests/Adapter/ProxyAdapterAndRedisAdapterTest.php	ProxyAdapterAndRedisAdapterTest::testClearWithSubNamespaceContainingSql	n/a: upstream skips it: only SQL adapters are tested	
+Tests/Adapter/ProxyAdapterAndRedisAdapterTest.php	ProxyAdapterAndRedisAdapterTest::testDefaultLifeTime	ported	crates/cache/tests/proxy_adapter_and_redis_adapter_test.rs::testDefaultLifeTime
+Tests/Adapter/ProxyAdapterAndRedisAdapterTest.php	ProxyAdapterAndRedisAdapterTest::testDontSaveWhenAskedNotTo	ported	crates/cache/tests/proxy_adapter_and_redis_adapter_test.rs::testDontSaveWhenAskedNotTo
+Tests/Adapter/ProxyAdapterAndRedisAdapterTest.php	ProxyAdapterAndRedisAdapterTest::testErrorsDontInvalidate	ported	crates/cache/tests/proxy_adapter_and_redis_adapter_test.rs::testErrorsDontInvalidate
+Tests/Adapter/ProxyAdapterAndRedisAdapterTest.php	ProxyAdapterAndRedisAdapterTest::testExpiration	ported	crates/cache/tests/proxy_adapter_and_redis_adapter_test.rs::testExpiration
+Tests/Adapter/ProxyAdapterAndRedisAdapterTest.php	ProxyAdapterAndRedisAdapterTest::testGet	ported	crates/cache/tests/proxy_adapter_and_redis_adapter_test.rs::testGet
+Tests/Adapter/ProxyAdapterAndRedisAdapterTest.php	ProxyAdapterAndRedisAdapterTest::testGetMetadata	ported	crates/cache/tests/proxy_adapter_and_redis_adapter_test.rs::testGetMetadata
+Tests/Adapter/ProxyAdapterAndRedisAdapterTest.php	ProxyAdapterAndRedisAdapterTest::testNamespaces	ported	crates/cache/tests/proxy_adapter_and_redis_adapter_test.rs::testNamespaces
+Tests/Adapter/ProxyAdapterAndRedisAdapterTest.php	ProxyAdapterAndRedisAdapterTest::testNotUnserializable	ported	crates/cache/tests/proxy_adapter_and_redis_adapter_test.rs::testNotUnserializable
+Tests/Adapter/ProxyAdapterAndRedisAdapterTest.php	ProxyAdapterAndRedisAdapterTest::testNullByteInKey	ported	crates/cache/tests/proxy_adapter_and_redis_adapter_test.rs::testNullByteInKey
+Tests/Adapter/ProxyAdapterAndRedisAdapterTest.php	ProxyAdapterAndRedisAdapterTest::testNumericKeysWorkAfterMemoryLeakPrevention	ported	crates/cache/tests/proxy_adapter_and_redis_adapter_test.rs::testNumericKeysWorkAfterMemoryLeakPrevention
+Tests/Adapter/ProxyAdapterAndRedisAdapterTest.php	ProxyAdapterAndRedisAdapterTest::testPrune	n/a: upstream skips it: RedisAdapter does not implement PruneableInterface	
+Tests/Adapter/ProxyAdapterAndRedisAdapterTest.php	ProxyAdapterAndRedisAdapterTest::testRecursiveGet	ported	crates/cache/tests/proxy_adapter_and_redis_adapter_test.rs::testRecursiveGet
+Tests/Adapter/ProxyAdapterAndRedisAdapterTest.php	ProxyAdapterAndRedisAdapterTest::testSaveItemPermanently	ported	crates/cache/tests/proxy_adapter_and_redis_adapter_test.rs::testSaveItemPermanently
+Tests/Adapter/ProxyAdapterAndRedisAdapterTest.php	ProxyAdapterAndRedisAdapterTest::testWeirdDataMatchingMetadataWrappedValues	ported	crates/cache/tests/proxy_adapter_and_redis_adapter_test.rs::testWeirdDataMatchingMetadataWrappedValues
 Tests/Adapter/ProxyAdapterTest.php	ProxyAdapterTest::testClearPrefix	ported	crates/cache/tests/proxy_adapter_test.rs::testClearPrefix
 Tests/Adapter/ProxyAdapterTest.php	ProxyAdapterTest::testClearPrefixWithUnderscore	ported	crates/cache/tests/proxy_adapter_test.rs::testClearPrefixWithUnderscore
 Tests/Adapter/ProxyAdapterTest.php	ProxyAdapterTest::testClearWithInvalidPrefix	n/a: upstream skips it: Inner ArrayAdapter does not validate the prefix	
@@ -620,32 +620,32 @@ Tests/Adapter/RedisAdapterSentinelTest.php	RedisAdapterSentinelTest::testNumeric
 Tests/Adapter/RedisAdapterSentinelTest.php	RedisAdapterSentinelTest::testPrune	pending	
 Tests/Adapter/RedisAdapterSentinelTest.php	RedisAdapterSentinelTest::testRecursiveGet	pending	
 Tests/Adapter/RedisAdapterSentinelTest.php	RedisAdapterSentinelTest::testWeirdDataMatchingMetadataWrappedValues	pending	
-Tests/Adapter/RedisAdapterTest.php	RedisAdapterTest::testAclUserPasswordAuth	pending	
-Tests/Adapter/RedisAdapterTest.php	RedisAdapterTest::testClearPrefix	pending	
-Tests/Adapter/RedisAdapterTest.php	RedisAdapterTest::testClearPrefixWithUnderscore	pending	
-Tests/Adapter/RedisAdapterTest.php	RedisAdapterTest::testClearWithGlobCharactersInConnectionPrefix	pending	
-Tests/Adapter/RedisAdapterTest.php	RedisAdapterTest::testClearWithInvalidPrefix	pending	
-Tests/Adapter/RedisAdapterTest.php	RedisAdapterTest::testClearWithPrefix	pending	
-Tests/Adapter/RedisAdapterTest.php	RedisAdapterTest::testClearWithSubNamespaceContainingLikeWildcards	pending	
-Tests/Adapter/RedisAdapterTest.php	RedisAdapterTest::testClearWithSubNamespaceContainingSql	pending	
-Tests/Adapter/RedisAdapterTest.php	RedisAdapterTest::testCreateHostConnection	pending	
-Tests/Adapter/RedisAdapterTest.php	RedisAdapterTest::testCreateSocketConnection	pending	
-Tests/Adapter/RedisAdapterTest.php	RedisAdapterTest::testCreateTlsConnection	pending	
-Tests/Adapter/RedisAdapterTest.php	RedisAdapterTest::testDefaultLifeTime	pending	
-Tests/Adapter/RedisAdapterTest.php	RedisAdapterTest::testDontSaveWhenAskedNotTo	pending	
-Tests/Adapter/RedisAdapterTest.php	RedisAdapterTest::testErrorsDontInvalidate	pending	
-Tests/Adapter/RedisAdapterTest.php	RedisAdapterTest::testExpiration	pending	
-Tests/Adapter/RedisAdapterTest.php	RedisAdapterTest::testFailedCreateConnection	pending	
-Tests/Adapter/RedisAdapterTest.php	RedisAdapterTest::testGet	pending	
-Tests/Adapter/RedisAdapterTest.php	RedisAdapterTest::testGetMetadata	pending	
-Tests/Adapter/RedisAdapterTest.php	RedisAdapterTest::testInvalidCreateConnection	pending	
-Tests/Adapter/RedisAdapterTest.php	RedisAdapterTest::testNamespaces	pending	
-Tests/Adapter/RedisAdapterTest.php	RedisAdapterTest::testNotUnserializable	pending	
-Tests/Adapter/RedisAdapterTest.php	RedisAdapterTest::testNullByteInKey	pending	
-Tests/Adapter/RedisAdapterTest.php	RedisAdapterTest::testNumericKeysWorkAfterMemoryLeakPrevention	pending	
-Tests/Adapter/RedisAdapterTest.php	RedisAdapterTest::testPrune	pending	
-Tests/Adapter/RedisAdapterTest.php	RedisAdapterTest::testRecursiveGet	pending	
-Tests/Adapter/RedisAdapterTest.php	RedisAdapterTest::testWeirdDataMatchingMetadataWrappedValues	pending	
+Tests/Adapter/RedisAdapterTest.php	RedisAdapterTest::testAclUserPasswordAuth	ported	crates/cache/tests/redis_adapter_test.rs::testAclUserPasswordAuth
+Tests/Adapter/RedisAdapterTest.php	RedisAdapterTest::testClearPrefix	ported	crates/cache/tests/redis_adapter_test.rs::testClearPrefix
+Tests/Adapter/RedisAdapterTest.php	RedisAdapterTest::testClearPrefixWithUnderscore	ported	crates/cache/tests/redis_adapter_test.rs::testClearPrefixWithUnderscore
+Tests/Adapter/RedisAdapterTest.php	RedisAdapterTest::testClearWithGlobCharactersInConnectionPrefix	ported	crates/cache/tests/redis_adapter_test.rs::testClearWithGlobCharactersInConnectionPrefix
+Tests/Adapter/RedisAdapterTest.php	RedisAdapterTest::testClearWithInvalidPrefix	ported	crates/cache/tests/redis_adapter_test.rs::testClearWithInvalidPrefix
+Tests/Adapter/RedisAdapterTest.php	RedisAdapterTest::testClearWithPrefix	ported	crates/cache/tests/redis_adapter_test.rs::testClearWithPrefix
+Tests/Adapter/RedisAdapterTest.php	RedisAdapterTest::testClearWithSubNamespaceContainingLikeWildcards	n/a: upstream skips it: only SQL adapters are tested	
+Tests/Adapter/RedisAdapterTest.php	RedisAdapterTest::testClearWithSubNamespaceContainingSql	n/a: upstream skips it: only SQL adapters are tested	
+Tests/Adapter/RedisAdapterTest.php	RedisAdapterTest::testCreateHostConnection	ported	crates/cache/tests/redis_adapter_test.rs::testCreateHostConnection
+Tests/Adapter/RedisAdapterTest.php	RedisAdapterTest::testCreateSocketConnection	ported	crates/cache/tests/redis_adapter_test.rs::testCreateSocketConnection
+Tests/Adapter/RedisAdapterTest.php	RedisAdapterTest::testCreateTlsConnection	ported	crates/cache/tests/redis_adapter_test.rs::testCreateTlsConnection
+Tests/Adapter/RedisAdapterTest.php	RedisAdapterTest::testDefaultLifeTime	n/a: upstream skips it: testing expiration slows down the test suite	
+Tests/Adapter/RedisAdapterTest.php	RedisAdapterTest::testDontSaveWhenAskedNotTo	ported	crates/cache/tests/redis_adapter_test.rs::testDontSaveWhenAskedNotTo
+Tests/Adapter/RedisAdapterTest.php	RedisAdapterTest::testErrorsDontInvalidate	ported	crates/cache/tests/redis_adapter_test.rs::testErrorsDontInvalidate
+Tests/Adapter/RedisAdapterTest.php	RedisAdapterTest::testExpiration	n/a: upstream skips it: testing expiration slows down the test suite	
+Tests/Adapter/RedisAdapterTest.php	RedisAdapterTest::testFailedCreateConnection	ported	crates/cache/tests/redis_adapter_test.rs::testFailedCreateConnection
+Tests/Adapter/RedisAdapterTest.php	RedisAdapterTest::testGet	ported	crates/cache/tests/redis_adapter_test.rs::testGet
+Tests/Adapter/RedisAdapterTest.php	RedisAdapterTest::testGetMetadata	ported	crates/cache/tests/redis_adapter_test.rs::testGetMetadata
+Tests/Adapter/RedisAdapterTest.php	RedisAdapterTest::testInvalidCreateConnection	ported	crates/cache/tests/redis_adapter_test.rs::testInvalidCreateConnection
+Tests/Adapter/RedisAdapterTest.php	RedisAdapterTest::testNamespaces	ported	crates/cache/tests/redis_adapter_test.rs::testNamespaces
+Tests/Adapter/RedisAdapterTest.php	RedisAdapterTest::testNotUnserializable	ported	crates/cache/tests/redis_adapter_test.rs::testNotUnserializable
+Tests/Adapter/RedisAdapterTest.php	RedisAdapterTest::testNullByteInKey	ported	crates/cache/tests/redis_adapter_test.rs::testNullByteInKey
+Tests/Adapter/RedisAdapterTest.php	RedisAdapterTest::testNumericKeysWorkAfterMemoryLeakPrevention	ported	crates/cache/tests/redis_adapter_test.rs::testNumericKeysWorkAfterMemoryLeakPrevention
+Tests/Adapter/RedisAdapterTest.php	RedisAdapterTest::testPrune	n/a: upstream skips it: not a pruneable cache pool	
+Tests/Adapter/RedisAdapterTest.php	RedisAdapterTest::testRecursiveGet	ported	crates/cache/tests/redis_adapter_test.rs::testRecursiveGet
+Tests/Adapter/RedisAdapterTest.php	RedisAdapterTest::testWeirdDataMatchingMetadataWrappedValues	ported	crates/cache/tests/redis_adapter_test.rs::testWeirdDataMatchingMetadataWrappedValues
 Tests/Adapter/RedisArrayAdapterTest.php	RedisArrayAdapterTest::testClearPrefix	pending	
 Tests/Adapter/RedisArrayAdapterTest.php	RedisArrayAdapterTest::testClearPrefixWithUnderscore	pending	
 Tests/Adapter/RedisArrayAdapterTest.php	RedisArrayAdapterTest::testClearWithInvalidPrefix	pending	
