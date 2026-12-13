@@ -269,6 +269,33 @@ impl MetadataAwareNameConverter {
             .len()
     }
 
+    /// How many property names `$normalizeCache[$class]` holds.
+    pub fn normalize_cache_len(&self, class: &str) -> usize {
+        self.normalize_cache
+            .read()
+            .unwrap_or_else(PoisonError::into_inner)
+            .get(class)
+            .map_or(0, Vec::len)
+    }
+
+    /// Whether `$normalizeCache` is `[]`.
+    pub fn normalize_cache_is_empty(&self) -> bool {
+        self.normalize_cache
+            .read()
+            .unwrap_or_else(PoisonError::into_inner)
+            .is_empty()
+    }
+
+    /// `array_sum(array_map('count', $denormalizeCache))`.
+    pub fn denormalize_cache_entry_count(&self) -> usize {
+        self.denormalize_cache
+            .read()
+            .unwrap_or_else(PoisonError::into_inner)
+            .values()
+            .map(HashMap::len)
+            .sum()
+    }
+
     /// `new MetadataAwareNameConverter($metadataFactory,
     /// $fallbackNameConverter)`.
     pub fn new(
