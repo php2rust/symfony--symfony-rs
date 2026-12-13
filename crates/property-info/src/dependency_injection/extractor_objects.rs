@@ -16,6 +16,7 @@ use symfony_dependency_injection::argument::rewindable_generator::RewindableGene
 use symfony_dependency_injection::exception::{Error, ErrorKind};
 use symfony_type_info::{Exception, Type};
 
+use super::doc_block_extractor_object::DocBlockExtractorObject;
 use super::extractor_service::ExtractorService;
 use super::reflection_extractor_object::ReflectionExtractorObject;
 use crate::extractor::constructor_extractor::ConstructorExtractor;
@@ -460,11 +461,12 @@ pub fn construct_property_info_extractor(arguments: &PhpArray) -> Value {
                     Some(Arc::clone(&object.0) as Arc<dyn PropertyTypeExtractor>)
                 })
                 .or_else(|| ExtractorService::of(v)?.types.clone())
+                .or_else(|| Some(Arc::clone(&DocBlockExtractorObject::of(v)?.types)))
         }),
         descriptions: Lazy::new(
             arguments,
             (2, "descriptionExtractors", "description extractor"),
-            |_| None,
+            |v| Some(Arc::clone(&DocBlockExtractorObject::of(v)?.descriptions)),
         ),
         access: Lazy::new(
             arguments,
@@ -491,7 +493,10 @@ pub fn construct_constructor_extractor(arguments: &PhpArray) -> Value {
     let extractors = Lazy::new(
         arguments,
         (0, "extractors", "constructor argument type extractor"),
-        |v| reflection(v, |e| e as Arc<dyn ConstructorArgumentTypeExtractor>),
+        |v| {
+            reflection(v, |e| e as Arc<dyn ConstructorArgumentTypeExtractor>)
+                .or_else(|| Some(Arc::clone(&DocBlockExtractorObject::of(v)?.constructor)))
+        },
     );
     Value::new_object(ConstructorExtractorObject(Arc::new(
         LazyConstructorExtractor(extractors),
