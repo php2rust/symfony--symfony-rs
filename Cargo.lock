@@ -3405,6 +3405,7 @@ dependencies = [
  "symfony-http-foundation",
  "symfony-http-kernel",
  "symfony-options-resolver",
+ "symfony-property-access",
  "symfony-property-info",
  "symfony-type-info",
  "symfony-validator",
@@ -3783,6 +3784,7 @@ dependencies = [
  "symfony-cache",
  "symfony-dependency-injection",
  "symfony-property-info",
+ "symfony-type-info",
 ]
 
 [[package]]
