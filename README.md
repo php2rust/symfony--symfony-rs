@@ -299,7 +299,7 @@ percentage; later changes are authoritative in `parity/`):
 | symfony/stopwatch | 33 | 33 | 0 | 0 |
 | symfony/string | 266 | 235 | 1 | 30 |
 | symfony/translation-contracts | 0 | 0 | 0 | 0 |
-| symfony/translation | 319 | 81 | 2 | 236 |
+| symfony/translation | 319 | 230 | 2 | 87 |
 | symfony/twig-bridge | 2,021 | 1,501 | 8 | 512 |
 | symfony/twig-bundle | 43 | 39 | 1 | 3 |
 | symfony/type-info | 175 | 174 | 1 | 0 |
@@ -309,7 +309,7 @@ percentage; later changes are authoritative in `parity/`):
 | symfony/web-link | 18 | 18 | 0 | 0 |
 | symfony/web-profiler-bundle | 90 | 0 | 0 | 90 |
 | symfony/yaml | 342 | 341 | 1 | 0 |
-| **Total** | **22,525** | **16,130** | **515** | **5,880** |
+| **Total** | **22,525** | **16,279** | **515** | **5,731** |
 
 The packages that moved to their own php2rust repositories keep their test
 manifests there. Snapshot of those manifests, December 10, 2026 (each
