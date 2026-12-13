@@ -62,10 +62,10 @@ DataCollector/EventDataCollector.php	EventDataCollector	83	pending
 DataCollector/ExceptionDataCollector.php	ExceptionDataCollector	43	pending	
 DataCollector/LateDataCollectorInterface.php	LateDataCollectorInterface	5	ported	crates/http-kernel/src/data_collector/late_data_collector_interface.rs
 DataCollector/LoggerDataCollector.php	LoggerDataCollector	262	pending	
-DataCollector/MemoryDataCollector.php	MemoryDataCollector	63	pending	
+DataCollector/MemoryDataCollector.php	MemoryDataCollector	63	ported	crates/http-kernel/src/data_collector/memory_data_collector.rs
 DataCollector/RequestDataCollector.php	RequestDataCollector	422	pending	
 DataCollector/RouterDataCollector.php	RouterDataCollector	57	ported	crates/http-kernel/src/data_collector/router_data_collector.rs
-DataCollector/TimeDataCollector.php	TimeDataCollector	79	pending	
+DataCollector/TimeDataCollector.php	TimeDataCollector	79	ported	crates/http-kernel/src/data_collector/time_data_collector.rs
 Debug/ErrorHandlerConfigurator.php	ErrorHandlerConfigurator	88	pending	
 Debug/TraceableEventDispatcher.php	TraceableEventDispatcher	65	pending	
 Debug/VirtualRequestStack.php	VirtualRequestStack	37	pending	
@@ -169,11 +169,11 @@ KernelInterface.php	KernelInterface	12	ported	crates/http-kernel/src/kernel.rs
 Log/DebugLoggerConfigurator.php	DebugLoggerConfigurator	33	pending	
 Log/DebugLoggerInterface.php	DebugLoggerInterface	8	pending	
 Log/Logger.php	Logger	140	ported	crates/http-kernel/src/log/logger.rs
-Profiler/FileProfilerStorage.php	FileProfilerStorage	255	pending	
-Profiler/Profile.php	Profile	162	pending	
-Profiler/Profiler.php	Profiler	145	pending	
+Profiler/FileProfilerStorage.php	FileProfilerStorage	255	ported	crates/http-kernel/src/profiler/file_profiler_storage.rs
+Profiler/Profile.php	Profile	162	ported	crates/http-kernel/src/profiler/profile.rs
+Profiler/Profiler.php	Profiler	145	ported	crates/http-kernel/src/profiler/profiler.rs
 Profiler/ProfilerStateChecker.php	ProfilerStateChecker	18	pending	
-Profiler/ProfilerStorageInterface.php	ProfilerStorageInterface	8	pending	
+Profiler/ProfilerStorageInterface.php	ProfilerStorageInterface	8	ported	crates/http-kernel/src/profiler/profiler_storage_interface.rs
 RebootableInterface.php	RebootableInterface	5	ported	crates/http-kernel/src/kernel.rs
 Resources/welcome.html.php	-	123	ported	crates/http-kernel/src/router_listener.rs
 TerminableInterface.php	TerminableInterface	7	ported	crates/http-kernel/src/http_kernel.rs

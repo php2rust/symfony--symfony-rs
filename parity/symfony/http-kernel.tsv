@@ -279,8 +279,8 @@ Tests/DataCollector/LoggerDataCollectorTest.php	LoggerDataCollectorTest::testCol
 Tests/DataCollector/LoggerDataCollectorTest.php	LoggerDataCollectorTest::testWarningCount	pending	
 Tests/DataCollector/LoggerDataCollectorTest.php	LoggerDataCollectorTest::testWithMainRequest	pending	
 Tests/DataCollector/LoggerDataCollectorTest.php	LoggerDataCollectorTest::testWithSubRequest	pending	
-Tests/DataCollector/MemoryDataCollectorTest.php	MemoryDataCollectorTest::testBytesConversion	pending	
-Tests/DataCollector/MemoryDataCollectorTest.php	MemoryDataCollectorTest::testCollect	pending	
+Tests/DataCollector/MemoryDataCollectorTest.php	MemoryDataCollectorTest::testBytesConversion	ported	crates/http-kernel/tests/memory_data_collector_test.rs::testBytesConversion
+Tests/DataCollector/MemoryDataCollectorTest.php	MemoryDataCollectorTest::testCollect	ported	crates/http-kernel/tests/memory_data_collector_test.rs::testCollect
 Tests/DataCollector/RequestDataCollectorTest.php	RequestDataCollectorTest::testCollect	pending	
 Tests/DataCollector/RequestDataCollectorTest.php	RequestDataCollectorTest::testCollectWithoutRouteParams	pending	
 Tests/DataCollector/RequestDataCollectorTest.php	RequestDataCollectorTest::testControllerInspection	pending	
@@ -308,15 +308,15 @@ Tests/DataCollector/RouterDataCollectorTest.php	RouterDataCollectorTest::testGet
 Tests/DataCollector/RouterDataCollectorTest.php	RouterDataCollectorTest::testReset	ported	crates/http-kernel/tests/router_data_collector_test.rs::testReset
 Tests/DataCollector/RouterDataCollectorTest.php	RouterDataCollectorTest::testRouteNotRedirectResponse	ported	crates/http-kernel/tests/router_data_collector_test.rs::testRouteNotRedirectResponse
 Tests/DataCollector/RouterDataCollectorTest.php	RouterDataCollectorTest::testRouteRedirectResponse	ported	crates/http-kernel/tests/router_data_collector_test.rs::testRouteRedirectResponse
-Tests/DataCollector/TimeDataCollectorTest.php	TimeDataCollectorTest::testCollect	pending	
-Tests/DataCollector/TimeDataCollectorTest.php	TimeDataCollectorTest::testGetDurationHasEvents	pending	
-Tests/DataCollector/TimeDataCollectorTest.php	TimeDataCollectorTest::testGetDurationNotEvents	pending	
-Tests/DataCollector/TimeDataCollectorTest.php	TimeDataCollectorTest::testGetInitTimeHasEvents	pending	
-Tests/DataCollector/TimeDataCollectorTest.php	TimeDataCollectorTest::testGetInitTimeNotEvents	pending	
-Tests/DataCollector/TimeDataCollectorTest.php	TimeDataCollectorTest::testGetName	pending	
-Tests/DataCollector/TimeDataCollectorTest.php	TimeDataCollectorTest::testLateCollect	pending	
-Tests/DataCollector/TimeDataCollectorTest.php	TimeDataCollectorTest::testReset	pending	
-Tests/DataCollector/TimeDataCollectorTest.php	TimeDataCollectorTest::testSetEvents	pending	
+Tests/DataCollector/TimeDataCollectorTest.php	TimeDataCollectorTest::testCollect	ported	crates/http-kernel/tests/time_data_collector_test.rs::testCollect
+Tests/DataCollector/TimeDataCollectorTest.php	TimeDataCollectorTest::testGetDurationHasEvents	ported	crates/http-kernel/tests/time_data_collector_test.rs::testGetDurationHasEvents
+Tests/DataCollector/TimeDataCollectorTest.php	TimeDataCollectorTest::testGetDurationNotEvents	ported	crates/http-kernel/tests/time_data_collector_test.rs::testGetDurationNotEvents
+Tests/DataCollector/TimeDataCollectorTest.php	TimeDataCollectorTest::testGetInitTimeHasEvents	ported	crates/http-kernel/tests/time_data_collector_test.rs::testGetInitTimeHasEvents
+Tests/DataCollector/TimeDataCollectorTest.php	TimeDataCollectorTest::testGetInitTimeNotEvents	ported	crates/http-kernel/tests/time_data_collector_test.rs::testGetInitTimeNotEvents
+Tests/DataCollector/TimeDataCollectorTest.php	TimeDataCollectorTest::testGetName	ported	crates/http-kernel/tests/time_data_collector_test.rs::testGetName
+Tests/DataCollector/TimeDataCollectorTest.php	TimeDataCollectorTest::testLateCollect	ported	crates/http-kernel/tests/time_data_collector_test.rs::testLateCollect
+Tests/DataCollector/TimeDataCollectorTest.php	TimeDataCollectorTest::testReset	ported	crates/http-kernel/tests/time_data_collector_test.rs::testReset
+Tests/DataCollector/TimeDataCollectorTest.php	TimeDataCollectorTest::testSetEvents	ported	crates/http-kernel/tests/time_data_collector_test.rs::testSetEvents
 Tests/Debug/ErrorHandlerConfiguratorTest.php	ErrorHandlerConfiguratorTest::testConfigure	pending	
 Tests/Debug/ErrorHandlerConfiguratorTest.php	ErrorHandlerConfiguratorTest::testConfigureKeepsTheLoggersSetOnTheHandler	pending	
 Tests/Debug/ErrorHandlerConfiguratorTest.php	ErrorHandlerConfiguratorTest::testConfigureReplacesTheLoggersOfAPreviousConfigurator	pending	
@@ -1009,38 +1009,38 @@ Tests/Log/LoggerTest.php	LoggerTest::testLogsWithoutOutput	n/a: sets PHP's error
 Tests/Log/LoggerTest.php	LoggerTest::testObjectCastToString	ported	crates/http-kernel/tests/logger_test.rs::testObjectCastToString
 Tests/Log/LoggerTest.php	LoggerTest::testThrowsOnInvalidLevel	ported	crates/http-kernel/tests/logger_test.rs::testThrowsOnInvalidLevel
 Tests/Log/LoggerTest.php	LoggerTest::testThrowsOnInvalidMinLevel	ported	crates/http-kernel/tests/logger_test.rs::testThrowsOnInvalidMinLevel
-Tests/Profiler/FileProfilerStorageTest.php	FileProfilerStorageTest::testChildren	pending	
-Tests/Profiler/FileProfilerStorageTest.php	FileProfilerStorageTest::testDuplicates	pending	
-Tests/Profiler/FileProfilerStorageTest.php	FileProfilerStorageTest::testFindIgnoresOffsetPastTheEndOfTheIndex	pending	
-Tests/Profiler/FileProfilerStorageTest.php	FileProfilerStorageTest::testFindSkipsExpiredProfiles	pending	
-Tests/Profiler/FileProfilerStorageTest.php	FileProfilerStorageTest::testHasErrors	pending	
-Tests/Profiler/FileProfilerStorageTest.php	FileProfilerStorageTest::testHasErrorsBackwardCompatibility	pending	
-Tests/Profiler/FileProfilerStorageTest.php	FileProfilerStorageTest::testMultiRowIndexFile	pending	
-Tests/Profiler/FileProfilerStorageTest.php	FileProfilerStorageTest::testPurge	pending	
-Tests/Profiler/FileProfilerStorageTest.php	FileProfilerStorageTest::testReadDoesNotLeaveTheStorageFolder	pending	
-Tests/Profiler/FileProfilerStorageTest.php	FileProfilerStorageTest::testReadInvalidToken	pending	
-Tests/Profiler/FileProfilerStorageTest.php	FileProfilerStorageTest::testReadLineFromFile	pending	
-Tests/Profiler/FileProfilerStorageTest.php	FileProfilerStorageTest::testRemoveExpiredProfiles	pending	
-Tests/Profiler/FileProfilerStorageTest.php	FileProfilerStorageTest::testRemoveExpiredProfilesIgnoresOffsetPastTheEndOfTheIndex	pending	
-Tests/Profiler/FileProfilerStorageTest.php	FileProfilerStorageTest::testRetrieveByEmptyUrlAndIp	pending	
-Tests/Profiler/FileProfilerStorageTest.php	FileProfilerStorageTest::testRetrieveByIp	pending	
-Tests/Profiler/FileProfilerStorageTest.php	FileProfilerStorageTest::testRetrieveByMethodAndLimit	pending	
-Tests/Profiler/FileProfilerStorageTest.php	FileProfilerStorageTest::testRetrieveByStatusCode	pending	
-Tests/Profiler/FileProfilerStorageTest.php	FileProfilerStorageTest::testRetrieveByStatusCodeZero	pending	
-Tests/Profiler/FileProfilerStorageTest.php	FileProfilerStorageTest::testRetrieveByUrl	pending	
-Tests/Profiler/FileProfilerStorageTest.php	FileProfilerStorageTest::testStatusCode	pending	
-Tests/Profiler/FileProfilerStorageTest.php	FileProfilerStorageTest::testStore	pending	
-Tests/Profiler/FileProfilerStorageTest.php	FileProfilerStorageTest::testStoreDuplicateToken	pending	
-Tests/Profiler/FileProfilerStorageTest.php	FileProfilerStorageTest::testStoreSpecialCharsInUrl	pending	
-Tests/Profiler/FileProfilerStorageTest.php	FileProfilerStorageTest::testStoreTime	pending	
-Tests/Profiler/FileProfilerStorageTest.php	FileProfilerStorageTest::testStoreTokenWithDash	pending	
-Tests/Profiler/FileProfilerStorageTest.php	FileProfilerStorageTest::testWriteInvalidToken	pending	
+Tests/Profiler/FileProfilerStorageTest.php	FileProfilerStorageTest::testChildren	ported	crates/http-kernel/tests/file_profiler_storage_test.rs::testChildren
+Tests/Profiler/FileProfilerStorageTest.php	FileProfilerStorageTest::testDuplicates	ported	crates/http-kernel/tests/file_profiler_storage_test.rs::testDuplicates
+Tests/Profiler/FileProfilerStorageTest.php	FileProfilerStorageTest::testFindIgnoresOffsetPastTheEndOfTheIndex	ported	crates/http-kernel/tests/file_profiler_storage_test.rs::testFindIgnoresOffsetPastTheEndOfTheIndex
+Tests/Profiler/FileProfilerStorageTest.php	FileProfilerStorageTest::testFindSkipsExpiredProfiles	ported	crates/http-kernel/tests/file_profiler_storage_test.rs::testFindSkipsExpiredProfiles
+Tests/Profiler/FileProfilerStorageTest.php	FileProfilerStorageTest::testHasErrors	ported	crates/http-kernel/tests/file_profiler_storage_test.rs::testHasErrors
+Tests/Profiler/FileProfilerStorageTest.php	FileProfilerStorageTest::testHasErrorsBackwardCompatibility	ported	crates/http-kernel/tests/file_profiler_storage_test.rs::testHasErrorsBackwardCompatibility
+Tests/Profiler/FileProfilerStorageTest.php	FileProfilerStorageTest::testMultiRowIndexFile	ported	crates/http-kernel/tests/file_profiler_storage_test.rs::testMultiRowIndexFile
+Tests/Profiler/FileProfilerStorageTest.php	FileProfilerStorageTest::testPurge	ported	crates/http-kernel/tests/file_profiler_storage_test.rs::testPurge
+Tests/Profiler/FileProfilerStorageTest.php	FileProfilerStorageTest::testReadDoesNotLeaveTheStorageFolder	ported	crates/http-kernel/tests/file_profiler_storage_test.rs::testReadDoesNotLeaveTheStorageFolder
+Tests/Profiler/FileProfilerStorageTest.php	FileProfilerStorageTest::testReadInvalidToken	ported	crates/http-kernel/tests/file_profiler_storage_test.rs::testReadInvalidToken
+Tests/Profiler/FileProfilerStorageTest.php	FileProfilerStorageTest::testReadLineFromFile	ported	crates/http-kernel/tests/file_profiler_storage_test.rs::testReadLineFromFile
+Tests/Profiler/FileProfilerStorageTest.php	FileProfilerStorageTest::testRemoveExpiredProfiles	ported	crates/http-kernel/tests/file_profiler_storage_test.rs::testRemoveExpiredProfiles
+Tests/Profiler/FileProfilerStorageTest.php	FileProfilerStorageTest::testRemoveExpiredProfilesIgnoresOffsetPastTheEndOfTheIndex	ported	crates/http-kernel/tests/file_profiler_storage_test.rs::testRemoveExpiredProfilesIgnoresOffsetPastTheEndOfTheIndex
+Tests/Profiler/FileProfilerStorageTest.php	FileProfilerStorageTest::testRetrieveByEmptyUrlAndIp	ported	crates/http-kernel/tests/file_profiler_storage_test.rs::testRetrieveByEmptyUrlAndIp
+Tests/Profiler/FileProfilerStorageTest.php	FileProfilerStorageTest::testRetrieveByIp	ported	crates/http-kernel/tests/file_profiler_storage_test.rs::testRetrieveByIp
+Tests/Profiler/FileProfilerStorageTest.php	FileProfilerStorageTest::testRetrieveByMethodAndLimit	ported	crates/http-kernel/tests/file_profiler_storage_test.rs::testRetrieveByMethodAndLimit
+Tests/Profiler/FileProfilerStorageTest.php	FileProfilerStorageTest::testRetrieveByStatusCode	ported	crates/http-kernel/tests/file_profiler_storage_test.rs::testRetrieveByStatusCode
+Tests/Profiler/FileProfilerStorageTest.php	FileProfilerStorageTest::testRetrieveByStatusCodeZero	ported	crates/http-kernel/tests/file_profiler_storage_test.rs::testRetrieveByStatusCodeZero
+Tests/Profiler/FileProfilerStorageTest.php	FileProfilerStorageTest::testRetrieveByUrl	ported	crates/http-kernel/tests/file_profiler_storage_test.rs::testRetrieveByUrl
+Tests/Profiler/FileProfilerStorageTest.php	FileProfilerStorageTest::testStatusCode	ported	crates/http-kernel/tests/file_profiler_storage_test.rs::testStatusCode
+Tests/Profiler/FileProfilerStorageTest.php	FileProfilerStorageTest::testStore	ported	crates/http-kernel/tests/file_profiler_storage_test.rs::testStore
+Tests/Profiler/FileProfilerStorageTest.php	FileProfilerStorageTest::testStoreDuplicateToken	ported	crates/http-kernel/tests/file_profiler_storage_test.rs::testStoreDuplicateToken
+Tests/Profiler/FileProfilerStorageTest.php	FileProfilerStorageTest::testStoreSpecialCharsInUrl	ported	crates/http-kernel/tests/file_profiler_storage_test.rs::testStoreSpecialCharsInUrl
+Tests/Profiler/FileProfilerStorageTest.php	FileProfilerStorageTest::testStoreTime	ported	crates/http-kernel/tests/file_profiler_storage_test.rs::testStoreTime
+Tests/Profiler/FileProfilerStorageTest.php	FileProfilerStorageTest::testStoreTokenWithDash	ported	crates/http-kernel/tests/file_profiler_storage_test.rs::testStoreTokenWithDash
+Tests/Profiler/FileProfilerStorageTest.php	FileProfilerStorageTest::testWriteInvalidToken	ported	crates/http-kernel/tests/file_profiler_storage_test.rs::testWriteInvalidToken
 Tests/Profiler/ProfilerTest.php	ProfilerTest::testCollect	pending	
-Tests/Profiler/ProfilerTest.php	ProfilerTest::testDisable	pending	
-Tests/Profiler/ProfilerTest.php	ProfilerTest::testEnable	pending	
-Tests/Profiler/ProfilerTest.php	ProfilerTest::testFindWorksWithDates	pending	
-Tests/Profiler/ProfilerTest.php	ProfilerTest::testFindWorksWithInvalidDates	pending	
-Tests/Profiler/ProfilerTest.php	ProfilerTest::testFindWorksWithStatusCode	pending	
-Tests/Profiler/ProfilerTest.php	ProfilerTest::testFindWorksWithTimestamps	pending	
-Tests/Profiler/ProfilerTest.php	ProfilerTest::testIsInitiallyEnabled	pending	
-Tests/Profiler/ProfilerTest.php	ProfilerTest::testReset	pending	
+Tests/Profiler/ProfilerTest.php	ProfilerTest::testDisable	ported	crates/http-kernel/tests/profiler_test.rs::testDisable
+Tests/Profiler/ProfilerTest.php	ProfilerTest::testEnable	ported	crates/http-kernel/tests/profiler_test.rs::testEnable
+Tests/Profiler/ProfilerTest.php	ProfilerTest::testFindWorksWithDates	ported	crates/http-kernel/tests/profiler_test.rs::testFindWorksWithDates
+Tests/Profiler/ProfilerTest.php	ProfilerTest::testFindWorksWithInvalidDates	ported	crates/http-kernel/tests/profiler_test.rs::testFindWorksWithInvalidDates
+Tests/Profiler/ProfilerTest.php	ProfilerTest::testFindWorksWithStatusCode	ported	crates/http-kernel/tests/profiler_test.rs::testFindWorksWithStatusCode
+Tests/Profiler/ProfilerTest.php	ProfilerTest::testFindWorksWithTimestamps	ported	crates/http-kernel/tests/profiler_test.rs::testFindWorksWithTimestamps
+Tests/Profiler/ProfilerTest.php	ProfilerTest::testIsInitiallyEnabled	ported	crates/http-kernel/tests/profiler_test.rs::testIsInitiallyEnabled
+Tests/Profiler/ProfilerTest.php	ProfilerTest::testReset	ported	crates/http-kernel/tests/profiler_test.rs::testReset
