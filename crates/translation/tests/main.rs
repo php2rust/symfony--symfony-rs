@@ -14,7 +14,9 @@
 mod common;
 
 mod dependency_injection;
+mod dumper;
 
+mod array_converter_test;
 mod catalogue_message_catalogue_test;
 mod csv_file_loader_test;
 mod identity_translator_test;
@@ -33,6 +35,7 @@ mod recorded_qt;
 mod recorded_translator;
 mod recorded_xliff;
 mod target_operation_test;
+mod translation_writer_test;
 mod translator_cache_test;
 mod translator_test;
 mod xliff_file_loader_test;

@@ -6,6 +6,7 @@
 
 pub mod csv;
 pub mod ini;
+pub mod xml_writer;
 
 use php_value::{Key, PhpArray, Value};
 
@@ -185,4 +186,32 @@ pub fn json_decode(text: &[u8]) -> Result<Value, JsonError> {
                 JsonError::Syntax
             }
         })
+}
+
+/// `addcslashes($str, "\0..\37\42\134")`: the control characters, `"` and
+/// `\` escaped (`\n`, `\t`, `\r`, `\a`, `\v`, `\b` and `\f` by letter, the
+/// other control characters in octal).
+pub fn addcslashes_po(s: &[u8]) -> Vec<u8> {
+    let mut out = Vec::with_capacity(s.len());
+    for &c in s {
+        if c < 32 {
+            out.push(b'\\');
+            match c {
+                b'\n' => out.push(b'n'),
+                b'\t' => out.push(b't'),
+                b'\r' => out.push(b'r'),
+                0x07 => out.push(b'a'),
+                0x0b => out.push(b'v'),
+                0x08 => out.push(b'b'),
+                0x0c => out.push(b'f'),
+                _ => out.extend_from_slice(format!("{c:03o}").as_bytes()),
+            }
+        } else if c == b'"' || c == b'\\' {
+            out.push(b'\\');
+            out.push(c);
+        } else {
+            out.push(c);
+        }
+    }
+    out
 }
