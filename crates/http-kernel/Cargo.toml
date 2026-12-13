@@ -36,13 +36,20 @@ symfony-finder = { path = "../finder" }
 symfony-routing = { path = "../routing" }
 # FlattenException and the error renderer (ErrorListener, ErrorController).
 symfony-error-handler = { path = "../error-handler" }
+# RateLimitAttributeListener.
+symfony-rate-limiter = { path = "../rate-limiter" }
 # HttpCache's Store: tempnam(), chmod(), mkdir(), rename() of its files.
 symfony-filesystem = { path = "../filesystem" }
 # HttpCache: Store's hash('sha256') cache keys and hash('xxh128') content
 # digests, and the surrogates' body-eval boundary (PLAN.md stack rows).
 sha2 = { version = "0.11.2", default-features = false }
 twox-hash = { version = "2.1.5", default-features = false, features = ["xxhash3_128"] }
+# Profiler tokens (random_bytes()) and FileProfilerStorage's random_int().
 getrandom = "0.4"
+# FileProfilerStorage's gzencode()/gzdecode() (PLAN.md stack row).
+flate2 = "1.1.11"
+# TimeDataCollector's events.
+symfony-stopwatch = { path = "../stopwatch" }
 # ESI and SSI tags (preg_*()).
 php-pcre = { workspace = true }
 # #[Cache] expressions (CacheAttributeListener) and the events' evaluate().
