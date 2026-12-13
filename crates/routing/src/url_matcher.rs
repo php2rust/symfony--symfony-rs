@@ -43,7 +43,7 @@ use crate::compiled_route::CompiledRoute;
 use crate::exception::{Class, Error, concat};
 use crate::php::{isset, preg_match, truthy};
 use crate::request_context::RequestContext;
-use crate::route::Route;
+use crate::route::{Arguments, Route};
 use crate::route_collection::RouteCollection;
 
 /// `UrlMatcher::REQUIREMENT_MATCH`, `REQUIREMENT_MISMATCH` and
@@ -79,12 +79,68 @@ static TRAILING_VARIABLE: LazyLock<Option<Pcre>> =
 type Compiled = Option<Arc<Pcre>>;
 
 /// What one `match()` collects: `$allow`, `$allowSchemes` and
-/// `$trailingSlashSchemes`.
+/// `$trailingSlashSchemes`, and for a `TraceableUrlMatcher` its
+/// `$traces`.
 #[derive(Debug, Default, Clone)]
 pub(crate) struct State {
     pub(crate) allow: Vec<PhpString>,
     pub(crate) allow_schemes: Vec<PhpString>,
     pub(crate) trailing_slash_schemes: Vec<PhpString>,
+    pub(crate) traces: Option<Vec<Trace>>,
+}
+
+/// `TraceableUrlMatcher::ROUTE_DOES_NOT_MATCH`.
+pub const ROUTE_DOES_NOT_MATCH: i64 = 0;
+/// `TraceableUrlMatcher::ROUTE_ALMOST_MATCHES`.
+pub const ROUTE_ALMOST_MATCHES: i64 = 1;
+/// `TraceableUrlMatcher::ROUTE_MATCHES`.
+pub const ROUTE_MATCHES: i64 = 2;
+
+/// One of `TraceableUrlMatcher`'s traces: `['log' => ..., 'name' => ...,
+/// 'level' => ..., 'path' => ...]`.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Trace {
+    /// `log`.
+    pub log: String,
+    /// `name`.
+    pub name: Option<PhpString>,
+    /// `level`.
+    pub level: i64,
+    /// `path`.
+    pub path: Option<PhpString>,
+}
+
+impl Trace {
+    /// The trace as its PHP array.
+    pub fn to_array(&self) -> PhpArray {
+        let string = |s: &Option<PhpString>| s.clone().map_or(Value::Null, Value::String);
+        let mut array = PhpArray::new();
+        array.insert(Key::from_bytes(b"log"), Value::from(self.log.as_str()));
+        array.insert(Key::from_bytes(b"name"), string(&self.name));
+        array.insert(Key::from_bytes(b"level"), Value::Int(self.level));
+        array.insert(Key::from_bytes(b"path"), string(&self.path));
+        array
+    }
+}
+
+impl State {
+    /// `addTrace($log, $level, $name, $route)`, when traces are kept.
+    fn add_trace(
+        &mut self,
+        log: impl FnOnce() -> String,
+        level: i64,
+        name: &PhpString,
+        route: &Route,
+    ) {
+        if let Some(traces) = &mut self.traces {
+            traces.push(Trace {
+                log: log(),
+                name: Some(name.clone()),
+                level,
+                path: Some(route.path().clone()),
+            });
+        }
+    }
 }
 
 /// `UrlMatcher`.
@@ -172,7 +228,10 @@ impl UrlMatcher {
         state: &mut State,
         redirectable: bool,
     ) -> Result<PhpArray, Error> {
-        *state = State::default();
+        *state = State {
+            traces: state.traces.take(),
+            ..State::default()
+        };
         let decoded = rawurldecode(pathinfo);
         let pathinfo: &[u8] = if decoded.is_empty() { b"/" } else { &decoded };
 
@@ -228,6 +287,12 @@ impl UrlMatcher {
 
             // check the static prefix of the URL first. Only use the more expensive preg_match when it matches
             if !static_prefix.is_empty() && !trimmed_pathinfo.starts_with(static_prefix) {
+                state.add_trace(
+                    || path_does_not_match(route),
+                    ROUTE_DOES_NOT_MATCH,
+                    name,
+                    route,
+                );
                 continue;
             }
             let regex = compiled_route.regex().as_bytes();
@@ -246,6 +311,9 @@ impl UrlMatcher {
             };
 
             let Some(mut matches) = preg_match(&regex, pathinfo) else {
+                if state.traces.is_some() {
+                    self.trace_requirements(pathinfo, name, route, state)?;
+                }
                 continue;
             };
 
@@ -282,9 +350,22 @@ impl UrlMatcher {
                 let Some(host_regex) = self.pattern(host_regex.as_bytes())? else {
                     continue;
                 };
-                match preg_match(&host_regex, context.host().as_bytes()) {
-                    Some(m) => host_matches = m,
-                    None => continue,
+                if let Some(m) = preg_match(&host_regex, context.host().as_bytes()) {
+                    host_matches = m;
+                } else {
+                    state.add_trace(
+                        || {
+                            format!(
+                                "Host \"{}\" does not match the requirement (\"{}\")",
+                                context.host(),
+                                route.host().to_string_lossy()
+                            )
+                        },
+                        ROUTE_ALMOST_MATCHES,
+                        name,
+                        route,
+                    );
+                    continue;
                 }
             }
 
@@ -296,6 +377,17 @@ impl UrlMatcher {
             let status = handle_route_requirements(route)?;
 
             if status == RequirementStatus::Mismatch {
+                state.add_trace(
+                    || {
+                        format!(
+                            "Condition \"{}\" does not evaluate to \"true\"",
+                            route.condition().to_string_lossy()
+                        )
+                    },
+                    ROUTE_ALMOST_MATCHES,
+                    name,
+                    route,
+                );
                 continue;
             }
 
@@ -307,15 +399,34 @@ impl UrlMatcher {
                     && (required_methods.is_empty()
                         || required_methods.iter().any(|m| m.as_bytes() == b"GET"))
                 {
+                    state.add_trace(|| "Route matches!".to_owned(), ROUTE_MATCHES, name, route);
                     state.trailing_slash_schemes = std::mem::take(&mut state.allow_schemes);
                     state.allow.clear();
                     return Ok(PhpArray::new());
                 }
+                state.add_trace(
+                    || path_does_not_match(route),
+                    ROUTE_DOES_NOT_MATCH,
+                    name,
+                    route,
+                );
                 continue;
             }
 
             let schemes = strings(route.schemes());
             if !schemes.is_empty() && !route.has_scheme(context.scheme().as_bytes()) {
+                state.add_trace(
+                    || {
+                        format!(
+                            "Scheme \"{}\" does not match any of the required schemes ({})",
+                            context.scheme(),
+                            join(&schemes)
+                        )
+                    },
+                    ROUTE_ALMOST_MATCHES,
+                    name,
+                    route,
+                );
                 state.allow_schemes.extend(schemes);
                 continue;
             }
@@ -326,14 +437,101 @@ impl UrlMatcher {
                     .iter()
                     .any(|m| m.as_bytes() == request_method)
             {
+                state.add_trace(
+                    || {
+                        format!(
+                            "Method \"{}\" does not match any of the required methods ({})",
+                            context.method(),
+                            join(&required_methods)
+                        )
+                    },
+                    ROUTE_ALMOST_MATCHES,
+                    name,
+                    route,
+                );
                 state.allow.extend(required_methods);
                 continue;
             }
 
+            state.add_trace(|| "Route matches!".to_owned(), ROUTE_MATCHES, name, route);
             return Ok(attributes);
         }
 
         Ok(PhpArray::new())
+    }
+
+    /// `TraceableUrlMatcher`'s traces for a route whose regex does not
+    /// match: the path without requirements, or the first requirement
+    /// that does not match.
+    fn trace_requirements(
+        &self,
+        pathinfo: &[u8],
+        name: &PhpString,
+        route: &Route,
+        state: &mut State,
+    ) -> Result<(), Error> {
+        // does it match without any requirements?
+        let without = |requirements: PhpArray| {
+            Route::with(
+                route.path().clone(),
+                Arguments {
+                    defaults: route.defaults().clone(),
+                    requirements,
+                    options: route.options().clone(),
+                    ..Arguments::default()
+                },
+            )
+        };
+        let mut r = without(PhpArray::new())?;
+        let cr = r.compile()?;
+        let matches = match self.pattern(cr.regex().as_bytes())? {
+            Some(regex) => preg_match(&regex, pathinfo).is_some(),
+            None => false,
+        };
+        if !matches {
+            state.add_trace(
+                || path_does_not_match(route),
+                ROUTE_DOES_NOT_MATCH,
+                name,
+                route,
+            );
+            return Ok(());
+        }
+
+        for (n, regex) in route.requirements().iter() {
+            let mut requirement = PhpArray::new();
+            requirement.insert(n.clone(), regex.clone());
+            let mut r = without(requirement)?;
+            let cr = r.compile()?;
+            let n = match n {
+                Key::Int(i) => PhpString::from(i.to_string().as_str()),
+                Key::Str(s) => s.clone(),
+            };
+            let is_variable = cr
+                .variables()
+                .values()
+                .any(|v| matches!(v, Value::String(s) if *s == n));
+            let matches = match self.pattern(cr.regex().as_bytes())? {
+                Some(compiled) => preg_match(&compiled, pathinfo).is_some(),
+                None => false,
+            };
+            if is_variable && !matches {
+                state.add_trace(
+                    || {
+                        format!(
+                            "Requirement for \"{}\" does not match ({})",
+                            n.to_string_lossy(),
+                            string_of(regex)
+                        )
+                    },
+                    ROUTE_ALMOST_MATCHES,
+                    name,
+                    route,
+                );
+                return Ok(());
+            }
+        }
+        Ok(())
     }
 
     /// `preg_match($regex, ...)`'s compilation, cached.
@@ -355,6 +553,27 @@ impl UrlMatcher {
         cache.insert(pattern.to_vec(), compiled.clone());
         Ok(compiled)
     }
+}
+
+/// `sprintf('Path "%s" does not match', $route->getPath())`.
+fn path_does_not_match(route: &Route) -> String {
+    format!("Path \"{}\" does not match", route.path().to_string_lossy())
+}
+
+/// `implode(', ', $values)`.
+fn join(values: &[PhpString]) -> String {
+    values
+        .iter()
+        .map(|v| v.to_string_lossy().into_owned())
+        .collect::<Vec<_>>()
+        .join(", ")
+}
+
+/// A requirement's string.
+fn string_of(value: &Value) -> String {
+    value
+        .to_php_string()
+        .map_or_else(String::new, |s| s.to_string_lossy().into_owned())
 }
 
 /// `rtrim($s, '/')`.

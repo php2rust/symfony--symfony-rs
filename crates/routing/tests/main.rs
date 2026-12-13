@@ -50,6 +50,7 @@ mod router_test;
 mod routing_controller_pass_test;
 mod routing_resolver_pass_test;
 mod static_prefix_collection_test;
+mod traceable_url_matcher_test;
 mod upstream;
 mod url_generator_recorded;
 mod url_generator_test;
