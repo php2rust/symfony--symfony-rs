@@ -646,25 +646,25 @@ Tests/Adapter/RedisAdapterTest.php	RedisAdapterTest::testNumericKeysWorkAfterMem
 Tests/Adapter/RedisAdapterTest.php	RedisAdapterTest::testPrune	n/a: upstream skips it: not a pruneable cache pool	
 Tests/Adapter/RedisAdapterTest.php	RedisAdapterTest::testRecursiveGet	ported	crates/cache/tests/redis_adapter_test.rs::testRecursiveGet
 Tests/Adapter/RedisAdapterTest.php	RedisAdapterTest::testWeirdDataMatchingMetadataWrappedValues	ported	crates/cache/tests/redis_adapter_test.rs::testWeirdDataMatchingMetadataWrappedValues
-Tests/Adapter/RedisArrayAdapterTest.php	RedisArrayAdapterTest::testClearPrefix	pending	
-Tests/Adapter/RedisArrayAdapterTest.php	RedisArrayAdapterTest::testClearPrefixWithUnderscore	pending	
-Tests/Adapter/RedisArrayAdapterTest.php	RedisArrayAdapterTest::testClearWithInvalidPrefix	pending	
-Tests/Adapter/RedisArrayAdapterTest.php	RedisArrayAdapterTest::testClearWithPrefix	pending	
-Tests/Adapter/RedisArrayAdapterTest.php	RedisArrayAdapterTest::testClearWithSubNamespaceContainingLikeWildcards	pending	
-Tests/Adapter/RedisArrayAdapterTest.php	RedisArrayAdapterTest::testClearWithSubNamespaceContainingSql	pending	
-Tests/Adapter/RedisArrayAdapterTest.php	RedisArrayAdapterTest::testDefaultLifeTime	pending	
-Tests/Adapter/RedisArrayAdapterTest.php	RedisArrayAdapterTest::testDontSaveWhenAskedNotTo	pending	
-Tests/Adapter/RedisArrayAdapterTest.php	RedisArrayAdapterTest::testErrorsDontInvalidate	pending	
-Tests/Adapter/RedisArrayAdapterTest.php	RedisArrayAdapterTest::testExpiration	pending	
-Tests/Adapter/RedisArrayAdapterTest.php	RedisArrayAdapterTest::testGet	pending	
-Tests/Adapter/RedisArrayAdapterTest.php	RedisArrayAdapterTest::testGetMetadata	pending	
-Tests/Adapter/RedisArrayAdapterTest.php	RedisArrayAdapterTest::testNamespaces	pending	
-Tests/Adapter/RedisArrayAdapterTest.php	RedisArrayAdapterTest::testNotUnserializable	pending	
-Tests/Adapter/RedisArrayAdapterTest.php	RedisArrayAdapterTest::testNullByteInKey	pending	
-Tests/Adapter/RedisArrayAdapterTest.php	RedisArrayAdapterTest::testNumericKeysWorkAfterMemoryLeakPrevention	pending	
-Tests/Adapter/RedisArrayAdapterTest.php	RedisArrayAdapterTest::testPrune	pending	
-Tests/Adapter/RedisArrayAdapterTest.php	RedisArrayAdapterTest::testRecursiveGet	pending	
-Tests/Adapter/RedisArrayAdapterTest.php	RedisArrayAdapterTest::testWeirdDataMatchingMetadataWrappedValues	pending	
+Tests/Adapter/RedisArrayAdapterTest.php	RedisArrayAdapterTest::testClearPrefix	ported	crates/cache/tests/redis_array_adapter_test.rs::testClearPrefix
+Tests/Adapter/RedisArrayAdapterTest.php	RedisArrayAdapterTest::testClearPrefixWithUnderscore	ported	crates/cache/tests/redis_array_adapter_test.rs::testClearPrefixWithUnderscore
+Tests/Adapter/RedisArrayAdapterTest.php	RedisArrayAdapterTest::testClearWithInvalidPrefix	ported	crates/cache/tests/redis_array_adapter_test.rs::testClearWithInvalidPrefix
+Tests/Adapter/RedisArrayAdapterTest.php	RedisArrayAdapterTest::testClearWithPrefix	ported	crates/cache/tests/redis_array_adapter_test.rs::testClearWithPrefix
+Tests/Adapter/RedisArrayAdapterTest.php	RedisArrayAdapterTest::testClearWithSubNamespaceContainingLikeWildcards	n/a: upstream skips it: only SQL adapters are tested	
+Tests/Adapter/RedisArrayAdapterTest.php	RedisArrayAdapterTest::testClearWithSubNamespaceContainingSql	n/a: upstream skips it: only SQL adapters are tested	
+Tests/Adapter/RedisArrayAdapterTest.php	RedisArrayAdapterTest::testDefaultLifeTime	n/a: upstream skips it: testing expiration slows down the test suite	
+Tests/Adapter/RedisArrayAdapterTest.php	RedisArrayAdapterTest::testDontSaveWhenAskedNotTo	ported	crates/cache/tests/redis_array_adapter_test.rs::testDontSaveWhenAskedNotTo
+Tests/Adapter/RedisArrayAdapterTest.php	RedisArrayAdapterTest::testErrorsDontInvalidate	ported	crates/cache/tests/redis_array_adapter_test.rs::testErrorsDontInvalidate
+Tests/Adapter/RedisArrayAdapterTest.php	RedisArrayAdapterTest::testExpiration	n/a: upstream skips it: testing expiration slows down the test suite	
+Tests/Adapter/RedisArrayAdapterTest.php	RedisArrayAdapterTest::testGet	ported	crates/cache/tests/redis_array_adapter_test.rs::testGet
+Tests/Adapter/RedisArrayAdapterTest.php	RedisArrayAdapterTest::testGetMetadata	ported	crates/cache/tests/redis_array_adapter_test.rs::testGetMetadata
+Tests/Adapter/RedisArrayAdapterTest.php	RedisArrayAdapterTest::testNamespaces	ported	crates/cache/tests/redis_array_adapter_test.rs::testNamespaces
+Tests/Adapter/RedisArrayAdapterTest.php	RedisArrayAdapterTest::testNotUnserializable	ported	crates/cache/tests/redis_array_adapter_test.rs::testNotUnserializable
+Tests/Adapter/RedisArrayAdapterTest.php	RedisArrayAdapterTest::testNullByteInKey	ported	crates/cache/tests/redis_array_adapter_test.rs::testNullByteInKey
+Tests/Adapter/RedisArrayAdapterTest.php	RedisArrayAdapterTest::testNumericKeysWorkAfterMemoryLeakPrevention	ported	crates/cache/tests/redis_array_adapter_test.rs::testNumericKeysWorkAfterMemoryLeakPrevention
+Tests/Adapter/RedisArrayAdapterTest.php	RedisArrayAdapterTest::testPrune	n/a: upstream skips it: not a pruneable cache pool	
+Tests/Adapter/RedisArrayAdapterTest.php	RedisArrayAdapterTest::testRecursiveGet	ported	crates/cache/tests/redis_array_adapter_test.rs::testRecursiveGet
+Tests/Adapter/RedisArrayAdapterTest.php	RedisArrayAdapterTest::testWeirdDataMatchingMetadataWrappedValues	ported	crates/cache/tests/redis_array_adapter_test.rs::testWeirdDataMatchingMetadataWrappedValues
 Tests/Adapter/RedisClusterAdapterTest.php	RedisClusterAdapterTest::testClearPrefix	pending	
 Tests/Adapter/RedisClusterAdapterTest.php	RedisClusterAdapterTest::testClearPrefixWithUnderscore	pending	
 Tests/Adapter/RedisClusterAdapterTest.php	RedisClusterAdapterTest::testClearWithInvalidPrefix	pending	
@@ -725,34 +725,34 @@ Tests/Adapter/RedisTagAwareAdapterTest.php	RedisTagAwareAdapterTest::testTagsAre
 Tests/Adapter/RedisTagAwareAdapterTest.php	RedisTagAwareAdapterTest::testTagsAreCleanedOnSave	ported	crates/cache/tests/redis_tag_aware_adapter_test.rs::testTagsAreCleanedOnSave
 Tests/Adapter/RedisTagAwareAdapterTest.php	RedisTagAwareAdapterTest::testTagsAreKeptOnSaveAfterConcurrentRemoval	ported	crates/cache/tests/redis_tag_aware_adapter_test.rs::testTagsAreKeptOnSaveAfterConcurrentRemoval
 Tests/Adapter/RedisTagAwareAdapterTest.php	RedisTagAwareAdapterTest::testWeirdDataMatchingMetadataWrappedValues	ported	crates/cache/tests/redis_tag_aware_adapter_test.rs::testWeirdDataMatchingMetadataWrappedValues
-Tests/Adapter/RedisTagAwareArrayAdapterTest.php	RedisTagAwareArrayAdapterTest::testClearPrefix	pending	
-Tests/Adapter/RedisTagAwareArrayAdapterTest.php	RedisTagAwareArrayAdapterTest::testClearPrefixWithUnderscore	pending	
-Tests/Adapter/RedisTagAwareArrayAdapterTest.php	RedisTagAwareArrayAdapterTest::testClearWithInvalidPrefix	pending	
-Tests/Adapter/RedisTagAwareArrayAdapterTest.php	RedisTagAwareArrayAdapterTest::testClearWithPrefix	pending	
-Tests/Adapter/RedisTagAwareArrayAdapterTest.php	RedisTagAwareArrayAdapterTest::testClearWithSubNamespaceContainingLikeWildcards	pending	
-Tests/Adapter/RedisTagAwareArrayAdapterTest.php	RedisTagAwareArrayAdapterTest::testClearWithSubNamespaceContainingSql	pending	
-Tests/Adapter/RedisTagAwareArrayAdapterTest.php	RedisTagAwareArrayAdapterTest::testDefaultLifeTime	pending	
-Tests/Adapter/RedisTagAwareArrayAdapterTest.php	RedisTagAwareArrayAdapterTest::testDontSaveWhenAskedNotTo	pending	
-Tests/Adapter/RedisTagAwareArrayAdapterTest.php	RedisTagAwareArrayAdapterTest::testErrorsDontInvalidate	pending	
-Tests/Adapter/RedisTagAwareArrayAdapterTest.php	RedisTagAwareArrayAdapterTest::testExpiration	pending	
-Tests/Adapter/RedisTagAwareArrayAdapterTest.php	RedisTagAwareArrayAdapterTest::testGet	pending	
-Tests/Adapter/RedisTagAwareArrayAdapterTest.php	RedisTagAwareArrayAdapterTest::testGetMetadata	pending	
-Tests/Adapter/RedisTagAwareArrayAdapterTest.php	RedisTagAwareArrayAdapterTest::testInvalidTag	pending	
-Tests/Adapter/RedisTagAwareArrayAdapterTest.php	RedisTagAwareArrayAdapterTest::testInvalidateCommits	pending	
-Tests/Adapter/RedisTagAwareArrayAdapterTest.php	RedisTagAwareArrayAdapterTest::testInvalidateTags	pending	
-Tests/Adapter/RedisTagAwareArrayAdapterTest.php	RedisTagAwareArrayAdapterTest::testNamespaces	pending	
-Tests/Adapter/RedisTagAwareArrayAdapterTest.php	RedisTagAwareArrayAdapterTest::testNamespacesAndTags	pending	
-Tests/Adapter/RedisTagAwareArrayAdapterTest.php	RedisTagAwareArrayAdapterTest::testNotUnserializable	pending	
-Tests/Adapter/RedisTagAwareArrayAdapterTest.php	RedisTagAwareArrayAdapterTest::testNullByteInKey	pending	
-Tests/Adapter/RedisTagAwareArrayAdapterTest.php	RedisTagAwareArrayAdapterTest::testNumericKeysWorkAfterMemoryLeakPrevention	pending	
-Tests/Adapter/RedisTagAwareArrayAdapterTest.php	RedisTagAwareArrayAdapterTest::testPrune	pending	
-Tests/Adapter/RedisTagAwareArrayAdapterTest.php	RedisTagAwareArrayAdapterTest::testRecursiveGet	pending	
-Tests/Adapter/RedisTagAwareArrayAdapterTest.php	RedisTagAwareArrayAdapterTest::testRefreshAfterExpires	pending	
-Tests/Adapter/RedisTagAwareArrayAdapterTest.php	RedisTagAwareArrayAdapterTest::testTagItemExpiry	pending	
-Tests/Adapter/RedisTagAwareArrayAdapterTest.php	RedisTagAwareArrayAdapterTest::testTagsAreCleanedOnDelete	pending	
-Tests/Adapter/RedisTagAwareArrayAdapterTest.php	RedisTagAwareArrayAdapterTest::testTagsAreCleanedOnSave	pending	
-Tests/Adapter/RedisTagAwareArrayAdapterTest.php	RedisTagAwareArrayAdapterTest::testTagsAreKeptOnSaveAfterConcurrentRemoval	pending	
-Tests/Adapter/RedisTagAwareArrayAdapterTest.php	RedisTagAwareArrayAdapterTest::testWeirdDataMatchingMetadataWrappedValues	pending	
+Tests/Adapter/RedisTagAwareArrayAdapterTest.php	RedisTagAwareArrayAdapterTest::testClearPrefix	ported	crates/cache/tests/redis_tag_aware_array_adapter_test.rs::testClearPrefix
+Tests/Adapter/RedisTagAwareArrayAdapterTest.php	RedisTagAwareArrayAdapterTest::testClearPrefixWithUnderscore	ported	crates/cache/tests/redis_tag_aware_array_adapter_test.rs::testClearPrefixWithUnderscore
+Tests/Adapter/RedisTagAwareArrayAdapterTest.php	RedisTagAwareArrayAdapterTest::testClearWithInvalidPrefix	ported	crates/cache/tests/redis_tag_aware_array_adapter_test.rs::testClearWithInvalidPrefix
+Tests/Adapter/RedisTagAwareArrayAdapterTest.php	RedisTagAwareArrayAdapterTest::testClearWithPrefix	ported	crates/cache/tests/redis_tag_aware_array_adapter_test.rs::testClearWithPrefix
+Tests/Adapter/RedisTagAwareArrayAdapterTest.php	RedisTagAwareArrayAdapterTest::testClearWithSubNamespaceContainingLikeWildcards	n/a: upstream skips it: only SQL adapters are tested	
+Tests/Adapter/RedisTagAwareArrayAdapterTest.php	RedisTagAwareArrayAdapterTest::testClearWithSubNamespaceContainingSql	n/a: upstream skips it: only SQL adapters are tested	
+Tests/Adapter/RedisTagAwareArrayAdapterTest.php	RedisTagAwareArrayAdapterTest::testDefaultLifeTime	n/a: upstream skips it: testing expiration slows down the test suite	
+Tests/Adapter/RedisTagAwareArrayAdapterTest.php	RedisTagAwareArrayAdapterTest::testDontSaveWhenAskedNotTo	ported	crates/cache/tests/redis_tag_aware_array_adapter_test.rs::testDontSaveWhenAskedNotTo
+Tests/Adapter/RedisTagAwareArrayAdapterTest.php	RedisTagAwareArrayAdapterTest::testErrorsDontInvalidate	ported	crates/cache/tests/redis_tag_aware_array_adapter_test.rs::testErrorsDontInvalidate
+Tests/Adapter/RedisTagAwareArrayAdapterTest.php	RedisTagAwareArrayAdapterTest::testExpiration	n/a: upstream skips it: testing expiration slows down the test suite	
+Tests/Adapter/RedisTagAwareArrayAdapterTest.php	RedisTagAwareArrayAdapterTest::testGet	ported	crates/cache/tests/redis_tag_aware_array_adapter_test.rs::testGet
+Tests/Adapter/RedisTagAwareArrayAdapterTest.php	RedisTagAwareArrayAdapterTest::testGetMetadata	ported	crates/cache/tests/redis_tag_aware_array_adapter_test.rs::testGetMetadata
+Tests/Adapter/RedisTagAwareArrayAdapterTest.php	RedisTagAwareArrayAdapterTest::testInvalidTag	ported	crates/cache/tests/redis_tag_aware_array_adapter_test.rs::testInvalidTag
+Tests/Adapter/RedisTagAwareArrayAdapterTest.php	RedisTagAwareArrayAdapterTest::testInvalidateCommits	ported	crates/cache/tests/redis_tag_aware_array_adapter_test.rs::testInvalidateCommits
+Tests/Adapter/RedisTagAwareArrayAdapterTest.php	RedisTagAwareArrayAdapterTest::testInvalidateTags	ported	crates/cache/tests/redis_tag_aware_array_adapter_test.rs::testInvalidateTags
+Tests/Adapter/RedisTagAwareArrayAdapterTest.php	RedisTagAwareArrayAdapterTest::testNamespaces	ported	crates/cache/tests/redis_tag_aware_array_adapter_test.rs::testNamespaces
+Tests/Adapter/RedisTagAwareArrayAdapterTest.php	RedisTagAwareArrayAdapterTest::testNamespacesAndTags	ported	crates/cache/tests/redis_tag_aware_array_adapter_test.rs::testNamespacesAndTags
+Tests/Adapter/RedisTagAwareArrayAdapterTest.php	RedisTagAwareArrayAdapterTest::testNotUnserializable	ported	crates/cache/tests/redis_tag_aware_array_adapter_test.rs::testNotUnserializable
+Tests/Adapter/RedisTagAwareArrayAdapterTest.php	RedisTagAwareArrayAdapterTest::testNullByteInKey	ported	crates/cache/tests/redis_tag_aware_array_adapter_test.rs::testNullByteInKey
+Tests/Adapter/RedisTagAwareArrayAdapterTest.php	RedisTagAwareArrayAdapterTest::testNumericKeysWorkAfterMemoryLeakPrevention	ported	crates/cache/tests/redis_tag_aware_array_adapter_test.rs::testNumericKeysWorkAfterMemoryLeakPrevention
+Tests/Adapter/RedisTagAwareArrayAdapterTest.php	RedisTagAwareArrayAdapterTest::testPrune	n/a: upstream skips it: not a pruneable cache pool	
+Tests/Adapter/RedisTagAwareArrayAdapterTest.php	RedisTagAwareArrayAdapterTest::testRecursiveGet	ported	crates/cache/tests/redis_tag_aware_array_adapter_test.rs::testRecursiveGet
+Tests/Adapter/RedisTagAwareArrayAdapterTest.php	RedisTagAwareArrayAdapterTest::testRefreshAfterExpires	ported	crates/cache/tests/redis_tag_aware_array_adapter_test.rs::testRefreshAfterExpires
+Tests/Adapter/RedisTagAwareArrayAdapterTest.php	RedisTagAwareArrayAdapterTest::testTagItemExpiry	n/a: upstream skips it: testing expiration slows down the test suite	
+Tests/Adapter/RedisTagAwareArrayAdapterTest.php	RedisTagAwareArrayAdapterTest::testTagsAreCleanedOnDelete	ported	crates/cache/tests/redis_tag_aware_array_adapter_test.rs::testTagsAreCleanedOnDelete
+Tests/Adapter/RedisTagAwareArrayAdapterTest.php	RedisTagAwareArrayAdapterTest::testTagsAreCleanedOnSave	ported	crates/cache/tests/redis_tag_aware_array_adapter_test.rs::testTagsAreCleanedOnSave
+Tests/Adapter/RedisTagAwareArrayAdapterTest.php	RedisTagAwareArrayAdapterTest::testTagsAreKeptOnSaveAfterConcurrentRemoval	ported	crates/cache/tests/redis_tag_aware_array_adapter_test.rs::testTagsAreKeptOnSaveAfterConcurrentRemoval
+Tests/Adapter/RedisTagAwareArrayAdapterTest.php	RedisTagAwareArrayAdapterTest::testWeirdDataMatchingMetadataWrappedValues	ported	crates/cache/tests/redis_tag_aware_array_adapter_test.rs::testWeirdDataMatchingMetadataWrappedValues
 Tests/Adapter/RedisTagAwareClusterAdapterTest.php	RedisTagAwareClusterAdapterTest::testClearPrefix	pending	
 Tests/Adapter/RedisTagAwareClusterAdapterTest.php	RedisTagAwareClusterAdapterTest::testClearPrefixWithUnderscore	pending	
 Tests/Adapter/RedisTagAwareClusterAdapterTest.php	RedisTagAwareClusterAdapterTest::testClearWithInvalidPrefix	pending	
@@ -1068,14 +1068,14 @@ Tests/Psr16CacheTest.php	Psr16CacheTest::testGetMultipleWithTagAwareAdapter	pend
 Tests/Psr16CacheTest.php	Psr16CacheTest::testGetMultipleWithTtl	pending	
 Tests/Psr16CacheTest.php	Psr16CacheTest::testNotUnserializable	pending	
 Tests/Psr16CacheTest.php	Psr16CacheTest::testPrune	pending	
-Tests/Traits/RedisProxiesTest.php	RedisProxiesTest::testRedisProxy	pending	
-Tests/Traits/RedisProxiesTest.php	RedisProxiesTest::testRelayClusterProxy	pending	
-Tests/Traits/RedisProxiesTest.php	RedisProxiesTest::testRelayProxy	pending	
+Tests/Traits/RedisProxiesTest.php	RedisProxiesTest::testRedisProxy	n/a: checks the PHP source of the generated Traits/*Proxy.php class against the extension's reflection; the port has no generated PHP proxy class	
+Tests/Traits/RedisProxiesTest.php	RedisProxiesTest::testRelayClusterProxy	n/a: checks the PHP source of the generated Traits/*Proxy.php class against the extension's reflection; the port has no generated PHP proxy class	
+Tests/Traits/RedisProxiesTest.php	RedisProxiesTest::testRelayProxy	n/a: checks the PHP source of the generated Traits/*Proxy.php class against the extension's reflection; the port has no generated PHP proxy class	
 Tests/Traits/RedisTraitTcpKeepaliveTest.php	RedisTraitTcpKeepaliveTest::testCreateConnectionForRedisArrayWithTcpKeepalive	pending	
 Tests/Traits/RedisTraitTest.php	RedisTraitTest::testCreateConnection	pending	
-Tests/Traits/RedisTraitTest.php	RedisTraitTest::testDbIndexDsnParameter	pending	
-Tests/Traits/RedisTraitTest.php	RedisTraitTest::testInvalidDbIndexDsnParameter	pending	
-Tests/Traits/RedisTraitTest.php	RedisTraitTest::testPconnectSelectsCorrectDatabase	pending	
+Tests/Traits/RedisTraitTest.php	RedisTraitTest::testDbIndexDsnParameter	ported	crates/cache/tests/redis_trait_test.rs::testDbIndexDsnParameter
+Tests/Traits/RedisTraitTest.php	RedisTraitTest::testInvalidDbIndexDsnParameter	ported	crates/cache/tests/redis_trait_test.rs::testInvalidDbIndexDsnParameter
+Tests/Traits/RedisTraitTest.php	RedisTraitTest::testPconnectSelectsCorrectDatabase	ported	crates/cache/tests/redis_trait_test.rs::testPconnectSelectsCorrectDatabase
 Tests/Traits/RedisTraitTest.php	RedisTraitTest::testPredisMasterAuthResolution	pending	
 Tests/Traits/RedisTraitTest.php	RedisTraitTest::testPredisSentinelAuthResolution	pending	
-Tests/Traits/RedisTraitTest.php	RedisTraitTest::testUrlDecodeParameters	pending	
+Tests/Traits/RedisTraitTest.php	RedisTraitTest::testUrlDecodeParameters	ported	crates/cache/tests/redis_trait_test.rs::testUrlDecodeParameters
