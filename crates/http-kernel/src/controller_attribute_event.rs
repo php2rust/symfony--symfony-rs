@@ -10,16 +10,19 @@
 //! event; another kernel event is moved in for the dispatch and back out
 //! after it ([`crate::controller_attributes_listener`]), so that what a
 //! listener changes (the response, the propagation) is the kernel
-//! event's. `evaluate()` is not ported (`ExpressionLanguage`).
+//! event's. The `ExpressionLanguage` is an [`ExpressionEvaluator`].
+
+use std::sync::Arc;
 
 use php_value::Value;
 use symfony_event_dispatcher::EventObject;
 
 use crate::controller::Controller;
 use crate::event::{
-    ControllerArgumentsEvent, ControllerEvent, ExceptionEvent, FinishRequestEvent, ResponseEvent,
-    ViewEvent,
+    ControllerArgumentsEvent, ControllerEvent, ControllerMetadata, ExceptionEvent,
+    ExpressionEvaluator, FinishRequestEvent, ResponseEvent, ViewEvent,
 };
+use crate::exception::{PhpClass, PhpException, Throwable};
 
 /// The kernel event an attribute event holds (`KernelEvent $kernelEvent`).
 #[derive(Clone)]
@@ -64,6 +67,7 @@ pub struct ControllerAttributeEvent {
     /// `$kernelEvent`.
     pub kernel_event: AttributeKernelEvent,
     controller: Option<Controller>,
+    expression_language: Option<Arc<dyn ExpressionEvaluator>>,
 }
 
 impl ControllerAttributeEvent {
@@ -79,6 +83,61 @@ impl ControllerAttributeEvent {
             attribute,
             kernel_event,
             controller,
+            expression_language: None,
+        }
+    }
+
+    /// `new ControllerAttributeEvent($attribute, $kernelEvent,
+    /// $expressionLanguage)`.
+    #[must_use]
+    pub fn with_expression_language(
+        mut self,
+        expression_language: Arc<dyn ExpressionEvaluator>,
+    ) -> Self {
+        self.expression_language = Some(expression_language);
+        self
+    }
+
+    /// `evaluate($value, $expressionLanguage)`: by the kernel event, or the
+    /// controller metadata it carries; the event's `ExpressionLanguage`
+    /// when none is given.
+    pub fn evaluate(
+        &self,
+        value: &Value,
+        expression_language: Option<&dyn ExpressionEvaluator>,
+    ) -> Result<Value, Throwable> {
+        if !crate::event::is_evaluable(value) {
+            return Ok(value.clone());
+        }
+
+        let expression_language = expression_language.or(self.expression_language.as_deref());
+
+        let metadata = match &self.kernel_event {
+            AttributeKernelEvent::Controller(event) => {
+                return event.evaluate(value, expression_language, php_value::PhpArray::new());
+            }
+            AttributeKernelEvent::ControllerArguments(event) => {
+                return event.evaluate(value, expression_language);
+            }
+            AttributeKernelEvent::View(event) => event
+                .controller_metadata
+                .clone()
+                .map(ControllerMetadata::Arguments),
+            AttributeKernelEvent::Response(event) => event
+                .controller_metadata
+                .clone()
+                .map(ControllerMetadata::Arguments),
+            AttributeKernelEvent::Exception(event) => event.controller_metadata.clone(),
+            AttributeKernelEvent::FinishRequest(event) => event.controller_metadata.clone(),
+        };
+
+        match metadata {
+            Some(metadata) => metadata.evaluate(value, expression_language),
+            None => Err(PhpException::new(
+                PhpClass::UnhandledMatchError,
+                "Unhandled match case true",
+            )
+            .throwable()),
         }
     }
 

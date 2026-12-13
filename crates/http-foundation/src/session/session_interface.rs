@@ -76,4 +76,20 @@ pub trait SessionInterface: fmt::Debug + Send + Sync {
     fn session_is_empty(&self) -> Option<bool> {
         None
     }
+
+    /// The classes and interfaces the session is an instance of that are
+    /// `SessionInterface` or implement it, its own class first: a PHP
+    /// subclass of `Session` gives its class and its parents before
+    /// `Session`'s. Not upstream's (PHP knows an object's class).
+    fn php_classes(&self) -> Vec<&str> {
+        if self.session_usage_index().is_some() {
+            vec![
+                crate::session_object::SESSION,
+                crate::session_object::FLASH_BAG_AWARE_SESSION_INTERFACE,
+                crate::session_object::SESSION_INTERFACE,
+            ]
+        } else {
+            vec![crate::session_object::SESSION_INTERFACE]
+        }
+    }
 }

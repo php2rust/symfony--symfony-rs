@@ -11,12 +11,16 @@
     reason = "test code: PHPUnit's test names, and a panic is a test failure"
 )]
 
+#[path = "common/event_fixtures.rs"]
+mod event_fixtures;
 #[path = "common/http_cache.rs"]
 mod http_cache;
 #[path = "common/method_mock.rs"]
 mod method_mock;
 #[path = "common/request_equals.rs"]
 mod request_equals;
+#[path = "common/sessions.rs"]
+mod sessions;
 #[path = "common/controller_resolver_test_class.rs"]
 mod test_class;
 
@@ -33,8 +37,11 @@ mod cache_warmer_aggregate_test;
 mod chain_cache_clearer_test;
 mod container_controller_resolver_test;
 mod controller_argument_value_resolver_pass_test;
+mod controller_arguments_event_test;
+mod controller_attribute_event_test;
 mod controller_attributes_listener_pass_test;
 mod controller_attributes_listener_test;
+mod controller_event_test;
 mod controller_resolver_recorded;
 mod controller_resolver_test;
 mod controller_resolver_this;
@@ -61,11 +68,14 @@ mod locale_listener_test;
 mod logger_pass_test;
 mod logger_test;
 mod merge_extension_configuration_pass_test;
+mod not_tagged_controller_value_resolver_test;
 mod psr6_cache_clearer_test;
+mod query_parameter_value_resolver_test;
 mod register_controller_argument_locators_pass_test;
 mod register_locale_aware_services_pass_test;
 mod remove_empty_controller_argument_locators_pass_test;
 mod request_attribute_value_resolver_test;
+mod request_header_value_resolver_test;
 mod request_payload_value_resolver_stand_in;
 mod request_value_resolver_test;
 mod response_cache_strategy_test;
@@ -77,6 +87,7 @@ mod router_listener_recorded;
 mod router_listener_test;
 mod service_value_resolver_test;
 mod session_listener_test;
+mod session_value_resolver_test;
 mod ssi_fragment_renderer_test;
 mod ssi_test;
 mod store_test;

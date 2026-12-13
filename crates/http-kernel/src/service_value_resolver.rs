@@ -180,7 +180,7 @@ fn replace_locator_ids(subject: &[u8], replace: &[u8]) -> Vec<u8> {
 
 /// `is_callable($controller, true) && is_string($controller[0])` for an
 /// array: `$controller[0].'::'.$controller[1]`.
-fn array_controller(controller: &Value) -> Option<PhpString> {
+pub(crate) fn array_controller(controller: &Value) -> Option<PhpString> {
     let Value::Array(array) = controller else {
         return None;
     };
