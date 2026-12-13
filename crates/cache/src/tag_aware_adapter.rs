@@ -450,6 +450,12 @@ impl CacheItemPoolInterface for TagAwareAdapter {
 }
 
 impl AdapterInterface for TagAwareAdapter {
+    fn as_cache(
+        &self,
+    ) -> Option<&dyn symfony_cache_contracts::CacheInterface<Item = crate::CacheItem>> {
+        Some(self)
+    }
+
     /// `clear($prefix)`: drops the deferred items with the prefix (all of
     /// them for `""`) and clears the items pool.
     fn clear_prefix(&self, prefix: &[u8]) -> bool {
@@ -522,6 +528,7 @@ impl CacheInterface for TagAwareAdapter {
             callback,
             beta,
             metadata,
+            None,
         )
     }
 

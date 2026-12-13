@@ -52,8 +52,11 @@ impl AbstractAdapter<Filesystem> {
         marshaller: Option<Arc<dyn MarshallerInterface>>,
     ) -> Result<Self, Throwable> {
         let marshaller = marshaller.unwrap_or_else(|| Arc::new(DefaultMarshaller::default()));
-        let common = FilesystemCommon::init(CLASS, namespace, directory.unwrap_or_default())?;
-        Self::new(Filesystem { common, marshaller }, b"", default_lifetime)
+        Self::new(
+            Filesystem::init(CLASS, namespace, directory, marshaller)?,
+            b"",
+            default_lifetime,
+        )
     }
 }
 
@@ -82,6 +85,64 @@ fn rtrim(text: &[u8]) -> &[u8] {
 }
 
 impl Filesystem {
+    /// The storage of a pool of class `class`: `init($namespace,
+    /// $directory)` with the marshaller.
+    pub(crate) fn init(
+        class: &'static str,
+        namespace: &[u8],
+        directory: Option<&[u8]>,
+        marshaller: Arc<dyn MarshallerInterface>,
+    ) -> Result<Self, Throwable> {
+        let common = FilesystemCommon::init(class, namespace, directory.unwrap_or_default())?;
+        Ok(Self { common, marshaller })
+    }
+
+    /// `FilesystemCommonTrait`'s state.
+    pub(crate) const fn common(&self) -> &FilesystemCommon {
+        &self.common
+    }
+
+    /// `$this->marshaller`.
+    pub(crate) fn marshaller(&self) -> &dyn MarshallerInterface {
+        &*self.marshaller
+    }
+
+    /// `doSave($values, $lifetime)` of `FilesystemTrait`: the ids that
+    /// failed. Errs when one failed and the directory is not writable.
+    pub(crate) fn do_save_values(
+        &self,
+        values: &[(Vec<u8>, Value)],
+        lifetime: i64,
+    ) -> Result<Vec<Vec<u8>>, Throwable> {
+        let expires_at = if lifetime == 0 {
+            0
+        } else {
+            php_value::clock::time() + lifetime
+        };
+        let (values, mut failed) = self.marshaller.marshall(values)?;
+
+        for (id, value) in values {
+            let mut data = expires_at.to_string().into_bytes();
+            data.push(b'\n');
+            data.extend_from_slice(&php_value::url::rawurlencode(&id));
+            data.push(b'\n');
+            data.extend_from_slice(&marshaller::php_bytes(value.as_bytes()));
+            if !self
+                .common
+                .write(&self.common.get_file(&id, true), &data, Some(expires_at))?
+            {
+                failed.push(id);
+            }
+        }
+
+        if !failed.is_empty()
+            && let Some(e) = self.common.not_writable()
+        {
+            return Err(e);
+        }
+        Ok(failed)
+    }
+
     /// The directory the files are in (with a trailing `/`).
     pub fn directory(&self) -> &[u8] {
         self.common.directory()
@@ -161,36 +222,11 @@ impl Backend for Filesystem {
     }
 
     fn do_save(&self, values: &[(Vec<u8>, Packed)], lifetime: i64) -> Result<bool, Throwable> {
-        let expires_at = if lifetime == 0 {
-            0
-        } else {
-            php_value::clock::time() + lifetime
-        };
         let values: Vec<(Vec<u8>, Value)> = values
             .iter()
             .map(|(id, packed)| (id.clone(), marshaller::pack(packed)))
             .collect();
-        let (values, failed) = self.marshaller.marshall(&values)?;
-        let mut ok = failed.is_empty();
-
-        for (id, value) in values {
-            let mut data = expires_at.to_string().into_bytes();
-            data.push(b'\n');
-            data.extend_from_slice(&php_value::url::rawurlencode(&id));
-            data.push(b'\n');
-            data.extend_from_slice(&marshaller::php_bytes(value.as_bytes()));
-            if !self
-                .common
-                .write(&self.common.get_file(&id, true), &data, Some(expires_at))?
-            {
-                ok = false;
-            }
-        }
-
-        if !ok && let Some(e) = self.common.not_writable() {
-            return Err(e);
-        }
-        Ok(ok)
+        Ok(self.do_save_values(&values, lifetime)?.is_empty())
     }
 
     fn prune_storage(&self) -> Option<bool> {

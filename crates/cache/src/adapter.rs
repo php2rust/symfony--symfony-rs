@@ -6,6 +6,7 @@
 use std::sync::Arc;
 
 use psr_cache::{CacheItemPoolInterface, Throwable};
+use symfony_cache_contracts::CacheInterface;
 
 use crate::cache_item::CacheItem;
 
@@ -35,6 +36,12 @@ pub trait AdapterInterface: CacheItemPoolInterface<Item = CacheItem> {
         namespace: &[u8],
     ) -> Option<Result<Arc<dyn AdapterInterface>, Throwable>> {
         let _ = namespace;
+        None
+    }
+
+    /// The pool as a `CacheInterface` (`$pool instanceof CacheInterface`),
+    /// else `None`.
+    fn as_cache(&self) -> Option<&dyn CacheInterface<Item = CacheItem>> {
         None
     }
 }
@@ -119,5 +126,9 @@ impl AdapterInterface for SharedAdapter {
         namespace: &[u8],
     ) -> Option<Result<Arc<dyn AdapterInterface>, Throwable>> {
         self.0.with_sub_namespace_pool(namespace)
+    }
+
+    fn as_cache(&self) -> Option<&dyn CacheInterface<Item = CacheItem>> {
+        self.0.as_cache()
     }
 }
