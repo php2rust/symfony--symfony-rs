@@ -212,6 +212,37 @@ fn siblings(this: &This<'_>, class: &str) -> Result<Value, Thrown> {
     Ok(Value::Null)
 }
 
+/// `Baz::__construct(array $list)`: `$this->list = new DummyList($list);`
+fn baz_construct(this: &This<'_>, args: &[Value]) -> Result<Value, Thrown> {
+    let list = super::try_new(&format!("{}DummyList", super::TESTS), &args[..1])?;
+    this.set("list", Value::Object(list))?;
+    Ok(Value::Null)
+}
+
+/// `DummyList::__construct(array $list)`: `$this->list = $list;
+/// $this->setFlags(\ArrayObject::STD_PROP_LIST);` The flag changes
+/// nothing the serializer reads (PHP no longer uses it), so it is not kept.
+fn dummy_list_construct(this: &This<'_>, args: &[Value]) -> Result<Value, Thrown> {
+    this.set("list", args[0].clone())?;
+    Ok(Value::Null)
+}
+
+/// `DummyList::count()`: `return \count($this->list);`
+fn dummy_list_count(this: &This<'_>, _: &[Value]) -> Result<Value, Thrown> {
+    let list = this.get("list")?;
+    let count = list.as_array().map_or(0, php_value::PhpArray::len);
+    Ok(Value::Int(i64::try_from(count).unwrap_or(i64::MAX)))
+}
+
+/// `DummyList::getIterator()`: `return new \ArrayIterator($this->list);`
+fn dummy_list_get_iterator(this: &This<'_>, _: &[Value]) -> Result<Value, Thrown> {
+    let list = this.get("list")?;
+    let array = list.as_array().cloned().unwrap_or_default();
+    Ok(Value::new_object(php_value::object::ArrayIterator::new(
+        array,
+    )))
+}
+
 fn sibling_holder_construct(this: &This<'_>, _: &[Value]) -> Result<Value, Thrown> {
     siblings(this, "Sibling")
 }
@@ -387,6 +418,10 @@ pub fn bodies() -> HashMap<String, RustBody> {
             "__get",
             lazy_object_inner_get,
         ),
+        ("Baz", "__construct", baz_construct),
+        ("DummyList", "__construct", dummy_list_construct),
+        ("DummyList", "count", dummy_list_count),
+        ("DummyList", "getIterator", dummy_list_get_iterator),
         (
             "Fixtures\\SiblingHolder",
             "__construct",
