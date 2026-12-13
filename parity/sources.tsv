@@ -269,6 +269,9 @@ crates/cache/tests/proxy_adapter_and_redis_adapter_test.rs	symfony/cache	Tests/A
 crates/cache/tests/proxy_adapter_and_redis_adapter_test.rs	symfony/cache	Tests/Adapter/AdapterTestCase.php	385f37a95296a9d4bc0204c9c49ee4765d4fe989
 crates/cache/tests/proxy_adapter_test.rs	symfony/cache	Tests/Adapter/ProxyAdapterTest.php	385f37a95296a9d4bc0204c9c49ee4765d4fe989
 crates/cache/tests/proxy_adapter_test.rs	symfony/cache	Tests/Adapter/AdapterTestCase.php	385f37a95296a9d4bc0204c9c49ee4765d4fe989
+crates/cache/tests/redis_adapter_sentinel_test.rs	symfony/cache	Tests/Adapter/RedisAdapterSentinelTest.php	385f37a95296a9d4bc0204c9c49ee4765d4fe989
+crates/cache/tests/redis_adapter_sentinel_test.rs	symfony/cache	Tests/Adapter/AbstractRedisAdapterTestCase.php	385f37a95296a9d4bc0204c9c49ee4765d4fe989
+crates/cache/tests/redis_adapter_sentinel_test.rs	symfony/cache	Tests/Adapter/AdapterTestCase.php	385f37a95296a9d4bc0204c9c49ee4765d4fe989
 crates/cache/tests/redis_adapter_test.rs	symfony/cache	Tests/Adapter/RedisAdapterTest.php	385f37a95296a9d4bc0204c9c49ee4765d4fe989
 crates/cache/tests/redis_adapter_test.rs	symfony/cache	Tests/Adapter/AbstractRedisAdapterTestCase.php	385f37a95296a9d4bc0204c9c49ee4765d4fe989
 crates/cache/tests/redis_adapter_test.rs	symfony/cache	Tests/Adapter/AdapterTestCase.php	385f37a95296a9d4bc0204c9c49ee4765d4fe989

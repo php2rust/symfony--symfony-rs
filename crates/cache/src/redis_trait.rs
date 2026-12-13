@@ -4,7 +4,8 @@
 //!
 //! The connections are PHP's ext-redis classes as [`php_redis`] ports
 //! them: `\Redis` (and the lazy `RedisProxy`), `\RedisArray` and
-//! `\RedisCluster` (and the lazy `RedisClusterProxy`, [`php_redis_cluster`]), and a
+//! `\RedisCluster` (and the lazy `RedisClusterProxy`, [`php_redis_cluster`]),
+//! a `\Redis` of the master that a `RedisSentinel` names, and a
 //! `\Predis\Client` of one server (the `predis` crate,
 //! php2rust/predis--predis-rs). The other classes upstream accepts are
 //! those of extensions and packages that this port does not have
@@ -332,8 +333,9 @@ fn auth_of(value: Option<&Value>) -> Option<Auth> {
 /// # Errors
 ///
 /// Upstream's `InvalidArgumentException` for an invalid DSN or a failed
-/// connection; `CacheException` for a Sentinel, which needs a client
-/// this port does not have.
+/// connection or a Sentinel that does not know the service;
+/// `CacheException` for a Sentinel with `\Predis\Client` (Predis'
+/// Sentinel replication is not ported).
 #[expect(
     clippy::too_many_lines,
     reason = "one function upstream, kept in its order"
@@ -497,27 +499,32 @@ pub fn create_connection(dsn: &str, options: &PhpArray) -> Result<RedisConnectio
         params.insert(key, value);
     }
 
-    if isset(&params, "sentinel") {
-        // Sentinel needs predis/predis, ext-redis >= 6.1 or ext-relay; the
-        // ported \Redis has no RedisSentinel
-        return Err(Exception::new(
-            Kind::Cache,
-            "Redis Sentinel support requires one of: \"predis/predis\", \"ext-redis >= 6.1\", \"ext-relay\".",
-        )
-        .thrown());
-    }
-    if !isset(&params, "auth")
-        && let Some(auth) = &auth
-    {
-        params.insert("auth", auth.clone());
-    }
+    let sentinel = get(&params, "sentinel")
+        .filter(|v| !matches!(v, Value::Null))
+        .map(string_of);
+    let sentinel_auth = if sentinel.is_none() {
+        if !isset(&params, "auth")
+            && let Some(auth) = &auth
+        {
+            params.insert("auth", auth.clone());
+        }
+        None
+    } else {
+        let sentinel_auth = get(&params, "auth").cloned().unwrap_or(Value::Null);
+        if let Some(auth) = &auth {
+            params.insert("auth", auth.clone());
+        }
+        Some(sentinel_auth)
+    };
 
-    if let Some(Value::Array(v)) = get(&params, "auth")
-        && (!v.is_list() || v.len() != 2)
-    {
-        return Err(invalid(
-            "Invalid Redis DSN: the \"auth\" parameter must be a string, or a list of exactly two elements for ACL, \"[username, password]\".",
-        ));
+    for v in [get(&params, "auth"), sentinel_auth.as_ref()] {
+        if let Some(Value::Array(v)) = v
+            && (!v.is_list() || v.len() != 2)
+        {
+            return Err(invalid(
+                "Invalid Redis DSN: the \"auth\" parameter must be a string, or a list of exactly two elements for ACL, \"[username, password]\".",
+            ));
+        }
     }
 
     for option in ["lazy", "persistent", "cluster"] {
@@ -532,11 +539,16 @@ pub fn create_connection(dsn: &str, options: &PhpArray) -> Result<RedisConnectio
     }
 
     let cluster = get(&params, "cluster").is_some_and(Value::is_truthy);
+    if cluster && sentinel.is_some() {
+        return Err(invalid(
+            "Cannot use both \"cluster\" and \"sentinel\" at the same time.",
+        ));
+    }
     let class = match get(&params, "class") {
         Some(Value::Null) | None => {
             if cluster {
                 php_redis_cluster::REDIS_CLUSTER_CLASS.to_owned()
-            } else if hosts.len() > 1 {
+            } else if sentinel.is_none() && hosts.len() > 1 {
                 REDIS_ARRAY_CLASS.to_owned()
             } else {
                 php_redis::REDIS_CLASS.to_owned()
@@ -574,11 +586,44 @@ pub fn create_connection(dsn: &str, options: &PhpArray) -> Result<RedisConnectio
             read_timeout,
             auth,
         };
+        // the Sentinels to ask for the master, with the Sentinel's auth
+        let sentinels: Vec<ConnectParams> = hosts
+            .iter()
+            .map(|host| ConnectParams {
+                host: match get(host, "host") {
+                    Some(h) => tls_host(h),
+                    None => string_of(get(host, "path").unwrap_or(&Value::Null)),
+                },
+                port: u16::try_from(php_value::ops::to_int(
+                    get(host, "port").unwrap_or(&Value::Int(0)),
+                ))
+                .unwrap_or(0),
+                timeout,
+                read_timeout,
+                auth: auth_of(sentinel_auth.as_ref()),
+            })
+            .collect();
         let dbindex = get(&params, "dbindex").cloned().unwrap_or(Value::Int(0));
         let initializer = move || -> Result<Redis, Throwable> {
+            let mut connect = connect.clone();
+            if let Some(service) = &sentinel {
+                let address = sentinels.iter().find_map(|params| {
+                    php_redis::RedisSentinel::new(params.clone())
+                        .get_master_addr_by_name(service)
+                        .ok()
+                        .flatten()
+                });
+                let Some((host, port)) = address else {
+                    return Err(invalid(format!(
+                        "Failed to retrieve master information from sentinel \"{service}\"."
+                    )));
+                };
+                connect.host = host;
+                connect.port = port;
+            }
             let redis = Redis::new();
             let connected = redis
-                .connect(connect.clone())
+                .connect(connect)
                 .map_err(|e| invalid(format!("Redis connection failed: {e}")))?;
             if !connected || !redis.is_connected() {
                 return Err(invalid("Redis connection failed: ."));
@@ -670,6 +715,14 @@ pub fn create_connection(dsn: &str, options: &PhpArray) -> Result<RedisConnectio
     }
 
     if normalized.eq_ignore_ascii_case(PREDIS_CLIENT_CLASS) {
+        if sentinel.is_some() {
+            // Predis' Sentinel replication is not ported
+            return Err(Exception::new(
+                Kind::Cache,
+                "Redis Sentinel support requires one of: \"predis/predis\", \"ext-redis >= 6.1\", \"ext-relay\".",
+            )
+            .thrown());
+        }
         return predis_connection(params, hosts);
     }
 

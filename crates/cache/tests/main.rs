@@ -43,6 +43,7 @@ mod predis_tag_aware_adapter_test;
 mod predis_tag_aware_cluster_adapter_test;
 mod proxy_adapter_and_redis_adapter_test;
 mod proxy_adapter_test;
+mod redis_adapter_sentinel_test;
 mod redis_adapter_test;
 mod redis_array_adapter_test;
 mod redis_cluster_adapter_test;
