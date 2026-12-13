@@ -2462,6 +2462,15 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "925383efa346730478fb4838dbe9137d2a47675ad789c546d150a6e1dd4ab31c"
 
 [[package]]
+name = "predis"
+version = "0.1.0"
+source = "git+https://github.com/php2rust/predis--predis-rs?rev=857f0cb6ac93fab9b880ce760f7e0fd01bf2fc92#857f0cb6ac93fab9b880ce760f7e0fd01bf2fc92"
+dependencies = [
+ "php2rust-value",
+ "redis",
+]
+
+[[package]]
 name = "prettyplease"
 version = "0.2.37"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -3267,6 +3276,7 @@ dependencies = [
  "php2rust-date",
  "php2rust-doctrine-dbal",
  "php2rust-value",
+ "predis",
  "psr-cache",
  "psr-log 0.1.0 (git+https://github.com/php2rust/php-fig--log-rs?rev=c57d971657cf942ac05d0a09cc379371640c5c9c)",
  "redis",

@@ -24,7 +24,7 @@ doctrine-dbal = ["dep:php2rust-doctrine-dbal"]
 # require-dev only).
 # Adapter/RedisAdapter.php and RedisTagAwareAdapter.php over the redis
 # crate (PLAN.md stack row "Redis client").
-redis = ["dep:crc32fast", "dep:redis"]
+redis = ["dep:crc32fast", "dep:predis", "dep:redis"]
 data-collector = ["dep:symfony-http-foundation", "dep:symfony-http-kernel", "dep:symfony-stopwatch", "dep:symfony-var-dumper"]
 
 [dependencies]
@@ -46,6 +46,9 @@ indexmap = "2"
 # The Redis pools: RESP over TCP or a Unix socket (PLAN.md stack row "Redis
 # client"); phpredis' \Redis API is ported on top of it.
 redis = { version = "1.8.5", default-features = false, optional = true }
+# predis/predis' \Predis\Client (php2rust/predis--predis-rs), the other
+# client RedisTrait accepts.
+predis = { workspace = true, optional = true }
 php-date = { workspace = true }
 php-value = { workspace = true }
 psr-cache = { workspace = true }
