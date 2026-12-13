@@ -19,6 +19,7 @@ use super::value_resolver::backed_enum_value_resolver::BackedEnumValueResolver;
 use super::value_resolver::builtin_type_value_resolver::BuiltinTypeValueResolver;
 use super::value_resolver::date_time_value_resolver::DateTimeValueResolver;
 use super::value_resolver::default_value_resolver::DefaultValueResolver;
+use super::value_resolver::map_input_value_resolver::MapInputValueResolver;
 use super::value_resolver::value_resolver_interface::ValueResolverInterface;
 use super::value_resolver::variadic_value_resolver::VariadicValueResolver;
 use crate::attribute::argument::Argument;
@@ -144,12 +145,25 @@ impl ArgumentResolver {
     /// `ArgumentResolver::getDefaultArgumentValueResolvers()`.
     ///
     /// Only the resolvers this port has so far, in upstream's order:
-    /// backed enum, built-in type, date, default value and variadic.
+    /// backed enum, built-in type, map input, date, default value and
+    /// variadic (no Uid and input-file resolvers).
     pub fn get_default_argument_value_resolvers() -> Vec<Arc<dyn ValueResolverInterface>> {
+        let builtin_type_resolver: Arc<dyn ValueResolverInterface> =
+            Arc::new(BuiltinTypeValueResolver);
+        let backed_enum_resolver: Arc<dyn ValueResolverInterface> =
+            Arc::new(BackedEnumValueResolver);
+        let date_time_resolver: Arc<dyn ValueResolverInterface> =
+            Arc::new(DateTimeValueResolver::default());
         vec![
-            Arc::new(BackedEnumValueResolver),
-            Arc::new(BuiltinTypeValueResolver),
-            Arc::new(DateTimeValueResolver::default()),
+            Arc::clone(&backed_enum_resolver),
+            Arc::clone(&builtin_type_resolver),
+            Arc::new(MapInputValueResolver::new(
+                Arc::clone(&builtin_type_resolver),
+                Arc::clone(&backed_enum_resolver),
+                Arc::clone(&date_time_resolver),
+                None,
+            )),
+            date_time_resolver,
             Arc::new(DefaultValueResolver),
             Arc::new(VariadicValueResolver),
         ]

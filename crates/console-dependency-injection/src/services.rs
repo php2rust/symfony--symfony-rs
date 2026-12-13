@@ -8,9 +8,11 @@
 //! arguments, as PHP's `foreach` reaches them then, not when the
 //! container makes it.
 //!
-//! `UidValueResolver`, `InputFileValueResolver` and `MapInputValueResolver`
-//! are not ported (no symfony/uid, `InputFile` or `#[MapInput]` in the
-//! console port): their services resolve nothing.
+//! `UidValueResolver` and `InputFileValueResolver` are not ported (no
+//! symfony/uid or `InputFile` in the console port): their services
+//! resolve nothing. `MapInputValueResolver` validates with the validator
+//! service only through [`map_input_value_resolver`]'s `validator_of`
+//! (`FrameworkBundle` gives symfony/validator's).
 //!
 //! Upstream: symfony/console Resources/config/console.php
 
@@ -27,6 +29,9 @@ use symfony_console::argument_resolver::value_resolver::date_time_value_resolver
     DateTimeValueResolver, ResolverClock,
 };
 use symfony_console::argument_resolver::value_resolver::default_value_resolver::DefaultValueResolver;
+use symfony_console::argument_resolver::value_resolver::map_input_value_resolver::{
+    InputValidator, MapInputValueResolver,
+};
 use symfony_console::argument_resolver::value_resolver::service_value_resolver::ServiceValueResolver;
 use symfony_console::argument_resolver::value_resolver::value_resolver_interface::ValueResolverInterface;
 use symfony_console::argument_resolver::value_resolver::variadic_value_resolver::VariadicValueResolver;
@@ -351,6 +356,56 @@ fn service_value_resolver(arguments: &PhpArray) -> Result<Value> {
     )))
 }
 
+/// `new MapInputValueResolver($builtinTypeResolver, $backedEnumResolver,
+/// $dateTimeResolver, $validator)`: `validator_of` gives the validator
+/// a `validator` service is (symfony/validator depends on console, so the
+/// kernel that has both passes it).
+///
+/// # Errors
+///
+/// A `TypeError` for an argument that is not a value resolver, or a
+/// validator `validator_of` does not know.
+pub fn map_input_value_resolver(
+    arguments: &PhpArray,
+    validator_of: impl Fn(&Value) -> Option<Arc<dyn InputValidator>>,
+) -> Result<Value> {
+    let resolver_at = |position: i64, name: &str| {
+        let value = argument(arguments, position, name);
+        ValueResolverObject::of(&value).ok_or_else(|| {
+            type_error(
+                MapInputValueResolver::CLASS,
+                position,
+                name,
+                VALUE_RESOLVER_INTERFACE,
+                &value,
+            )
+        })
+    };
+    let builtin_type_resolver = resolver_at(0, "builtinTypeResolver")?;
+    let backed_enum_resolver = resolver_at(1, "backedEnumResolver")?;
+    let date_time_resolver = resolver_at(2, "dateTimeResolver")?;
+    let validator = argument(arguments, 3, "validator");
+    let validator = if validator.is_null() {
+        None
+    } else {
+        Some(validator_of(&validator).ok_or_else(|| {
+            type_error(
+                MapInputValueResolver::CLASS,
+                3,
+                "validator",
+                "?Symfony\\Component\\Validator\\Validator\\ValidatorInterface",
+                &validator,
+            )
+        })?)
+    };
+    Ok(ValueResolverObject::value(MapInputValueResolver::new(
+        builtin_type_resolver,
+        backed_enum_resolver,
+        date_time_resolver,
+        validator,
+    )))
+}
+
 /// Adds `class` to `registry` with `constructor`, keeping what the
 /// registry knows of it.
 fn add(
@@ -415,11 +470,10 @@ pub fn register_classes(registry: &mut ClassRegistry) {
     add(registry, VariadicValueResolver::CLASS, resolver, |_| {
         Ok(ValueResolverObject::value(VariadicValueResolver))
     });
-    for class in [
-        UID_VALUE_RESOLVER,
-        INPUT_FILE_VALUE_RESOLVER,
-        MAP_INPUT_VALUE_RESOLVER,
-    ] {
+    add(registry, MAP_INPUT_VALUE_RESOLVER, resolver, |arguments| {
+        map_input_value_resolver(arguments, |_| None)
+    });
+    for class in [UID_VALUE_RESOLVER, INPUT_FILE_VALUE_RESOLVER] {
         add(registry, class, resolver, move |_| {
             Ok(ValueResolverObject::value(UnportedValueResolver(class)))
         });

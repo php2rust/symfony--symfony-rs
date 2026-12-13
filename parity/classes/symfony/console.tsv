@@ -10,7 +10,7 @@ ArgumentResolver/ValueResolver/BuiltinTypeValueResolver.php	BuiltinTypeValueReso
 ArgumentResolver/ValueResolver/DateTimeValueResolver.php	DateTimeValueResolver	96	ported	crates/console/src/argument_resolver/value_resolver/date_time_value_resolver.rs
 ArgumentResolver/ValueResolver/DefaultValueResolver.php	DefaultValueResolver	16	ported	crates/console/src/argument_resolver/value_resolver/default_value_resolver.rs
 ArgumentResolver/ValueResolver/InputFileValueResolver.php	InputFileValueResolver	36	pending	
-ArgumentResolver/ValueResolver/MapInputValueResolver.php	MapInputValueResolver	88	pending	
+ArgumentResolver/ValueResolver/MapInputValueResolver.php	MapInputValueResolver	88	ported	crates/console/src/argument_resolver/value_resolver/map_input_value_resolver.rs
 ArgumentResolver/ValueResolver/ServiceValueResolver.php	ServiceValueResolver	51	ported	crates/console/src/argument_resolver/value_resolver/service_value_resolver.rs
 ArgumentResolver/ValueResolver/TraceableValueResolver.php	TraceableValueResolver	22	ported	crates/console/src/argument_resolver/value_resolver/traceable_value_resolver.rs
 ArgumentResolver/ValueResolver/UidValueResolver.php	UidValueResolver	55	pending	
@@ -24,7 +24,7 @@ Attribute/AskChoice.php	AskChoice	86	pending
 Attribute/Interact.php	Interact	25	pending	
 Attribute/InteractiveAttributeInterface.php	InteractiveAttributeInterface	5	pending	
 Attribute/MapDateTime.php	MapDateTime	14	ported	crates/console/src/attribute/map_date_time.rs
-Attribute/MapInput.php	MapInput	155	pending	
+Attribute/MapInput.php	MapInput	155	ported	crates/console/src/attribute/map_input.rs
 Attribute/Option.php	Option	99	ported	crates/console/src/attribute/option.rs
 Attribute/Reflection/ReflectionMember.php	ReflectionMember	89	ported	crates/console/src/attribute/reflection/reflection_member.rs
 Attribute/ValueResolver.php	ValueResolver	11	ported	crates/console/src/attribute/value_resolver.rs
@@ -78,7 +78,7 @@ EventListener/ErrorListener.php	ErrorListener	57	ported	crates/console/src/event
 EventListener/ValidateQuestionInputListener.php	ValidateQuestionInputListener	23	pending	
 Exception/CommandNotFoundException.php	CommandNotFoundException	16	ported	crates/console/src/exception.rs
 Exception/ExceptionInterface.php	ExceptionInterface	4	ported	crates/console/src/exception.rs
-Exception/InputValidationFailedException.php	InputValidationFailedException	15	pending	
+Exception/InputValidationFailedException.php	InputValidationFailedException	15	ported	crates/console/src/argument_resolver/value_resolver/map_input_value_resolver.rs
 Exception/InvalidArgumentException.php	InvalidArgumentException	16	ported	crates/console/src/exception.rs
 Exception/InvalidFileException.php	InvalidFileException	11	pending	
 Exception/InvalidOptionException.php	InvalidOptionException	16	ported	crates/console/src/exception.rs
