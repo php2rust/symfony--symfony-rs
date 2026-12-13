@@ -148,17 +148,17 @@ Fragment/HIncludeFragmentRenderer.php	HIncludeFragmentRenderer	53	ported	crates/
 Fragment/InlineFragmentRenderer.php	InlineFragmentRenderer	92	ported	crates/http-kernel/src/fragment/inline_fragment_renderer.rs
 Fragment/RoutableFragmentRenderer.php	RoutableFragmentRenderer	16	ported	crates/http-kernel/src/fragment/mod.rs
 Fragment/SsiFragmentRenderer.php	SsiFragmentRenderer	8	pending	
-HttpCache/AbstractSurrogate.php	AbstractSurrogate	78	pending	
-HttpCache/CacheWasLockedException.php	CacheWasLockedException	4	pending	
-HttpCache/Esi.php	Esi	62	pending	
-HttpCache/HttpCache.php	HttpCache	427	pending	
-HttpCache/ResponseCacheStrategy.php	ResponseCacheStrategy	139	pending	
-HttpCache/ResponseCacheStrategyInterface.php	ResponseCacheStrategyInterface	7	pending	
-HttpCache/Ssi.php	Ssi	52	pending	
-HttpCache/Store.php	Store	310	pending	
-HttpCache/StoreInterface.php	StoreInterface	14	pending	
+HttpCache/AbstractSurrogate.php	AbstractSurrogate	78	ported	crates/http-kernel/src/http_cache/abstract_surrogate.rs
+HttpCache/CacheWasLockedException.php	CacheWasLockedException	4	ported	crates/http-kernel/src/http_cache/http_cache.rs
+HttpCache/Esi.php	Esi	62	ported	crates/http-kernel/src/http_cache/esi.rs
+HttpCache/HttpCache.php	HttpCache	427	ported	crates/http-kernel/src/http_cache/http_cache.rs
+HttpCache/ResponseCacheStrategy.php	ResponseCacheStrategy	139	ported	crates/http-kernel/src/http_cache/response_cache_strategy.rs
+HttpCache/ResponseCacheStrategyInterface.php	ResponseCacheStrategyInterface	7	ported	crates/http-kernel/src/http_cache/response_cache_strategy_interface.rs
+HttpCache/Ssi.php	Ssi	52	ported	crates/http-kernel/src/http_cache/ssi.rs
+HttpCache/Store.php	Store	310	ported	crates/http-kernel/src/http_cache/store.rs
+HttpCache/StoreInterface.php	StoreInterface	14	ported	crates/http-kernel/src/http_cache/store_interface.rs
 HttpCache/SubRequestHandler.php	SubRequestHandler	60	ported	crates/http-kernel/src/http_cache/mod.rs crates/http-kernel/src/http_cache/sub_request_handler.rs
-HttpCache/SurrogateInterface.php	SurrogateInterface	15	pending	
+HttpCache/SurrogateInterface.php	SurrogateInterface	15	ported	crates/http-kernel/src/http_cache/surrogate_interface.rs
 HttpClientKernel.php	HttpClientKernel	83	pending	
 HttpKernel.php	HttpKernel	227	ported	crates/http-kernel/src/http_kernel.rs crates/http-kernel/src/lib.rs
 HttpKernelBrowser.php	HttpKernelBrowser	149	ported	crates/http-kernel/src/http_kernel_browser.rs

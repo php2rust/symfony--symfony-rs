@@ -1,5 +1,5 @@
 //! Port of Symfony\Component\HttpKernel\Tests\HttpCache\ResponseCacheStrategyTest.php
-//! (`time-sensitive`: the clock is mocked, as ClockMock does).
+//! (`time-sensitive`: the clock is mocked, as `ClockMock` does).
 //!
 //! `new \DateTimeImmutable('-2 hour')` is the current time less 7200
 //! seconds.
@@ -9,12 +9,12 @@
 use php_value::clock::{self, MockClock};
 use php_value::datetime::{DateTimeImmutable, TimeZone};
 use php_value::{PhpString, Value};
-use rstest::{fixture, rstest};
+use rstest::rstest;
 use symfony_http_foundation::header_bag::ResponseHeaderBag;
 use symfony_http_foundation::response::Response;
 use symfony_http_kernel::http_cache::{ResponseCacheStrategy, ResponseCacheStrategyInterface};
 
-#[fixture]
+/// `@group time-sensitive`: the clock stands still.
 fn mocked() -> MockClock {
     clock::mock(1_700_000_000)
 }
@@ -36,7 +36,8 @@ fn string(s: &str) -> Value {
 }
 
 #[rstest]
-fn testMinimumSharedMaxAgeWins(_mocked: MockClock) {
+fn testMinimumSharedMaxAgeWins() {
+    let _clock = mocked();
     let mut cache_strategy = ResponseCacheStrategy::new();
 
     let mut response1 = new_response();
@@ -55,7 +56,8 @@ fn testMinimumSharedMaxAgeWins(_mocked: MockClock) {
 }
 
 #[rstest]
-fn testSharedMaxAgeNotSetIfNotSetInAnyEmbeddedRequest(_mocked: MockClock) {
+fn testSharedMaxAgeNotSetIfNotSetInAnyEmbeddedRequest() {
+    let _clock = mocked();
     let mut cache_strategy = ResponseCacheStrategy::new();
 
     let mut response1 = new_response();
@@ -73,7 +75,8 @@ fn testSharedMaxAgeNotSetIfNotSetInAnyEmbeddedRequest(_mocked: MockClock) {
 }
 
 #[rstest]
-fn testSharedMaxAgeNotSetIfNotSetInMainRequest(_mocked: MockClock) {
+fn testSharedMaxAgeNotSetIfNotSetInMainRequest() {
+    let _clock = mocked();
     let mut cache_strategy = ResponseCacheStrategy::new();
 
     let mut response1 = new_response();
@@ -91,7 +94,8 @@ fn testSharedMaxAgeNotSetIfNotSetInMainRequest(_mocked: MockClock) {
 }
 
 #[rstest]
-fn testExpiresHeaderUpdatedFromMaxAge(_mocked: MockClock) {
+fn testExpiresHeaderUpdatedFromMaxAge() {
+    let _clock = mocked();
     let mut cache_strategy = ResponseCacheStrategy::new();
 
     let mut response1 = new_response();
@@ -108,15 +112,19 @@ fn testExpiresHeaderUpdatedFromMaxAge(_mocked: MockClock) {
     assert!(string("3600").identical(&directive(&response, "s-maxage")));
 
     // Expires header must be same as Date header because "max-age" is 0.
-    assert_eq!(response.headers().get("Date", None), response.headers().get("Expires", None));
+    assert_eq!(
+        response.headers().get("Date", None),
+        response.headers().get("Expires", None)
+    );
 }
 
-fn http_date(seconds: i64) -> Option<PhpString> {
-    Some(PhpString::from(format!("{} GMT", at(seconds).format("D, d M Y H:i:s"))))
+fn http_date(seconds: i64) -> PhpString {
+    PhpString::from(format!("{} GMT", at(seconds).format("D, d M Y H:i:s")))
 }
 
 #[rstest]
-fn testMaxAgeUpdatedFromExpiresHeader(_mocked: MockClock) {
+fn testMaxAgeUpdatedFromExpiresHeader() {
+    let _clock = mocked();
     let mut cache_strategy = ResponseCacheStrategy::new();
 
     let mut response1 = new_response();
@@ -130,11 +138,15 @@ fn testMaxAgeUpdatedFromExpiresHeader(_mocked: MockClock) {
 
     assert!(string("3600").identical(&directive(&response, "max-age")));
     assert!(directive(&response, "s-maxage").identical(&Value::Null));
-    assert_eq!(http_date(3600), response.headers().get("Expires", None));
+    assert_eq!(
+        Some(http_date(3600)),
+        response.headers().get("Expires", None)
+    );
 }
 
 #[rstest]
-fn testMaxAgeAndSharedMaxAgeUpdatedFromExpiresHeader(_mocked: MockClock) {
+fn testMaxAgeAndSharedMaxAgeUpdatedFromExpiresHeader() {
+    let _clock = mocked();
     let mut cache_strategy = ResponseCacheStrategy::new();
 
     let mut response1 = new_response();
@@ -149,11 +161,15 @@ fn testMaxAgeAndSharedMaxAgeUpdatedFromExpiresHeader(_mocked: MockClock) {
 
     assert!(string("3600").identical(&directive(&response, "max-age")));
     assert!(string("86400").identical(&directive(&response, "s-maxage")));
-    assert_eq!(http_date(3600), response.headers().get("Expires", None));
+    assert_eq!(
+        Some(http_date(3600)),
+        response.headers().get("Expires", None)
+    );
 }
 
 #[rstest]
-fn testMainResponseNotCacheableWhenEmbeddedResponseRequiresValidation(_mocked: MockClock) {
+fn testMainResponseNotCacheableWhenEmbeddedResponseRequiresValidation() {
+    let _clock = mocked();
     let mut cache_strategy = ResponseCacheStrategy::new();
 
     let mut embedded_response = new_response();
@@ -164,13 +180,22 @@ fn testMainResponseNotCacheableWhenEmbeddedResponseRequiresValidation(_mocked: M
     main_response.set_shared_max_age(3600).unwrap();
     cache_strategy.update(&mut main_response).unwrap();
 
-    assert!(main_response.headers().has_cache_control_directive("no-cache"));
-    assert!(main_response.headers().has_cache_control_directive("must-revalidate"));
+    assert!(
+        main_response
+            .headers()
+            .has_cache_control_directive("no-cache")
+    );
+    assert!(
+        main_response
+            .headers()
+            .has_cache_control_directive("must-revalidate")
+    );
     assert!(!main_response.is_fresh().unwrap());
 }
 
 #[rstest]
-fn testValidationOnMainResponseIsNotPossibleWhenItContainsEmbeddedResponses(_mocked: MockClock) {
+fn testValidationOnMainResponseIsNotPossibleWhenItContainsEmbeddedResponses() {
+    let _clock = mocked();
     let mut cache_strategy = ResponseCacheStrategy::new();
 
     // This main response uses the "validation" model
@@ -188,12 +213,21 @@ fn testValidationOnMainResponseIsNotPossibleWhenItContainsEmbeddedResponses(_moc
     assert!(!main_response.is_validateable());
     assert!(!main_response.headers().has("Last-Modified"));
     assert!(!main_response.headers().has("ETag"));
-    assert!(main_response.headers().has_cache_control_directive("no-cache"));
-    assert!(main_response.headers().has_cache_control_directive("must-revalidate"));
+    assert!(
+        main_response
+            .headers()
+            .has_cache_control_directive("no-cache")
+    );
+    assert!(
+        main_response
+            .headers()
+            .has_cache_control_directive("must-revalidate")
+    );
 }
 
 #[rstest]
-fn testMainResponseWithValidationIsUnchangedWhenThereIsNoEmbeddedResponse(_mocked: MockClock) {
+fn testMainResponseWithValidationIsUnchangedWhenThereIsNoEmbeddedResponse() {
+    let _clock = mocked();
     let mut cache_strategy = ResponseCacheStrategy::new();
 
     let mut main_response = new_response();
@@ -204,7 +238,8 @@ fn testMainResponseWithValidationIsUnchangedWhenThereIsNoEmbeddedResponse(_mocke
 }
 
 #[rstest]
-fn testMainResponseWithExpirationIsUnchangedWhenThereIsNoEmbeddedResponse(_mocked: MockClock) {
+fn testMainResponseWithExpirationIsUnchangedWhenThereIsNoEmbeddedResponse() {
+    let _clock = mocked();
     let mut cache_strategy = ResponseCacheStrategy::new();
 
     let mut main_response = new_response();
@@ -215,7 +250,8 @@ fn testMainResponseWithExpirationIsUnchangedWhenThereIsNoEmbeddedResponse(_mocke
 }
 
 #[rstest]
-fn testLastModifiedIsMergedWithEmbeddedResponse(_mocked: MockClock) {
+fn testLastModifiedIsMergedWithEmbeddedResponse() {
+    let _clock = mocked();
     let mut cache_strategy = ResponseCacheStrategy::new();
 
     let mut main_response = new_response();
@@ -223,7 +259,9 @@ fn testLastModifiedIsMergedWithEmbeddedResponse(_mocked: MockClock) {
 
     let embedded_date = at(-3600);
     let mut embedded_response = new_response();
-    embedded_response.set_last_modified(Some(&embedded_date)).unwrap();
+    embedded_response
+        .set_last_modified(Some(&embedded_date))
+        .unwrap();
 
     cache_strategy.add(&embedded_response).unwrap();
     cache_strategy.update(&mut main_response).unwrap();
@@ -231,12 +269,17 @@ fn testLastModifiedIsMergedWithEmbeddedResponse(_mocked: MockClock) {
     assert!(main_response.headers().has("Last-Modified"));
     assert_eq!(
         embedded_date.timestamp(),
-        main_response.get_last_modified().unwrap().unwrap().timestamp()
+        main_response
+            .get_last_modified()
+            .unwrap()
+            .unwrap()
+            .timestamp()
     );
 }
 
 #[rstest]
-fn testLastModifiedIsRemovedWhenEmbeddedResponseHasNoLastModified(_mocked: MockClock) {
+fn testLastModifiedIsRemovedWhenEmbeddedResponseHasNoLastModified() {
+    let _clock = mocked();
     let mut cache_strategy = ResponseCacheStrategy::new();
 
     let mut main_response = new_response();
@@ -251,13 +294,16 @@ fn testLastModifiedIsRemovedWhenEmbeddedResponseHasNoLastModified(_mocked: MockC
 }
 
 #[rstest]
-fn testLastModifiedIsNotAddedWhenMainResponseHasNoLastModified(_mocked: MockClock) {
+fn testLastModifiedIsNotAddedWhenMainResponseHasNoLastModified() {
+    let _clock = mocked();
     let mut cache_strategy = ResponseCacheStrategy::new();
 
     let mut main_response = new_response();
 
     let mut embedded_response = new_response();
-    embedded_response.set_last_modified(Some(&at(-7200))).unwrap();
+    embedded_response
+        .set_last_modified(Some(&at(-7200)))
+        .unwrap();
 
     cache_strategy.add(&embedded_response).unwrap();
     cache_strategy.update(&mut main_response).unwrap();
@@ -266,7 +312,8 @@ fn testLastModifiedIsNotAddedWhenMainResponseHasNoLastModified(_mocked: MockCloc
 }
 
 #[rstest]
-fn testMainResponseIsNotCacheableWhenEmbeddedResponseIsNotCacheable(_mocked: MockClock) {
+fn testMainResponseIsNotCacheableWhenEmbeddedResponseIsNotCacheable() {
+    let _clock = mocked();
     let mut cache_strategy = ResponseCacheStrategy::new();
 
     let mut main_response = new_response();
@@ -281,13 +328,22 @@ fn testMainResponseIsNotCacheableWhenEmbeddedResponseIsNotCacheable(_mocked: Moc
     cache_strategy.add(&embedded_response).unwrap();
     cache_strategy.update(&mut main_response).unwrap();
 
-    assert!(main_response.headers().has_cache_control_directive("no-cache"));
-    assert!(main_response.headers().has_cache_control_directive("must-revalidate"));
+    assert!(
+        main_response
+            .headers()
+            .has_cache_control_directive("no-cache")
+    );
+    assert!(
+        main_response
+            .headers()
+            .has_cache_control_directive("must-revalidate")
+    );
     assert!(!main_response.is_fresh().unwrap());
 }
 
 #[rstest]
-fn testEmbeddingPrivateResponseMakesMainResponsePrivate(_mocked: MockClock) {
+fn testEmbeddingPrivateResponseMakesMainResponsePrivate() {
+    let _clock = mocked();
     let mut cache_strategy = ResponseCacheStrategy::new();
 
     let mut main_response = new_response();
@@ -301,12 +357,21 @@ fn testEmbeddingPrivateResponseMakesMainResponsePrivate(_mocked: MockClock) {
     cache_strategy.add(&embedded_response).unwrap();
     cache_strategy.update(&mut main_response).unwrap();
 
-    assert!(main_response.headers().has_cache_control_directive("private"));
-    assert!(!main_response.headers().has_cache_control_directive("public"));
+    assert!(
+        main_response
+            .headers()
+            .has_cache_control_directive("private")
+    );
+    assert!(
+        !main_response
+            .headers()
+            .has_cache_control_directive("public")
+    );
 }
 
 #[rstest]
-fn testEmbeddingPublicResponseDoesNotMakeMainResponsePublic(_mocked: MockClock) {
+fn testEmbeddingPublicResponseDoesNotMakeMainResponsePublic() {
+    let _clock = mocked();
     let mut cache_strategy = ResponseCacheStrategy::new();
 
     let mut main_response = new_response();
@@ -320,12 +385,21 @@ fn testEmbeddingPublicResponseDoesNotMakeMainResponsePublic(_mocked: MockClock) 
     cache_strategy.add(&embedded_response).unwrap();
     cache_strategy.update(&mut main_response).unwrap();
 
-    assert!(main_response.headers().has_cache_control_directive("private"));
-    assert!(!main_response.headers().has_cache_control_directive("public"));
+    assert!(
+        main_response
+            .headers()
+            .has_cache_control_directive("private")
+    );
+    assert!(
+        !main_response
+            .headers()
+            .has_cache_control_directive("public")
+    );
 }
 
 #[rstest]
-fn testResponseIsExiprableWhenEmbeddedResponseCombinesExpiryAndValidation(_mocked: MockClock) {
+fn testResponseIsExiprableWhenEmbeddedResponseCombinesExpiryAndValidation() {
+    let _clock = mocked();
     // When "expiration wins over validation" (https://symfony.com/doc/current/http_cache/validation.html)
     // and both the main and embedded response provide s-maxage, then the more restricting value of both
     // should be fine, regardless of whether the embedded response can be validated later on or must be
@@ -346,9 +420,8 @@ fn testResponseIsExiprableWhenEmbeddedResponseCombinesExpiryAndValidation(_mocke
 }
 
 #[rstest]
-fn testResponseIsExpirableButNotValidateableWhenMainResponseCombinesExpirationAndValidation(
-    _mocked: MockClock,
-) {
+fn testResponseIsExpirableButNotValidateableWhenMainResponseCombinesExpirationAndValidation() {
+    let _clock = mocked();
     let mut cache_strategy = ResponseCacheStrategy::new();
 
     let mut main_response = new_response();
@@ -519,11 +592,11 @@ fn build_response(config: &[C]) -> Response {
     &[C::Expires(90)],
     vec![vec![C::Expires(600), C::Age("120")]])]
 fn testCacheControlMerging(
-    _mocked: MockClock,
     #[case] expects: &[E],
     #[case] main: &[C],
     #[case] surrogates: Vec<Vec<C>>,
 ) {
+    let _clock = mocked();
     let mut cache_strategy = ResponseCacheStrategy::new();
 
     for config in &surrogates {

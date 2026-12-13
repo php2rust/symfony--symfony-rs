@@ -19,6 +19,7 @@
 //! Upstream: symfony/http-kernel HttpCache/Store.php
 
 use std::collections::BTreeMap;
+use std::fmt::Write as _;
 use std::fs::File;
 use std::io::{Seek, SeekFrom, Write};
 use std::sync::{Mutex, PoisonError};
@@ -130,8 +131,7 @@ impl Store {
         }
         Ok(Self {
             root,
-            private_headers: private_headers
-                .unwrap_or_else(|| vec![PhpString::from("Set-Cookie")]),
+            private_headers: private_headers.unwrap_or_else(|| vec![PhpString::from("Set-Cookie")]),
             state: Mutex::new(State::default()),
         })
     }
@@ -169,7 +169,7 @@ impl Store {
         }
         let mut hex = String::from("md");
         for byte in Sha256::digest(&key) {
-            hex.push_str(&format!("{byte:02x}"));
+            let _ = write!(hex, "{byte:02x}");
         }
         Ok(PhpString::from(hex))
     }
@@ -202,11 +202,19 @@ impl Store {
         if vary.is_empty() {
             return true;
         }
-        for header in vary.split(|c| matches!(c, b' ' | b'\t' | b'\n' | b'\r' | b'\x0b' | b'\x0c' | b',')) {
+        for header in
+            vary.split(|c| matches!(c, b' ' | b'\t' | b'\n' | b'\r' | b'\x0b' | b'\x0c' | b','))
+        {
             // preg_split() keeps the empty pieces at either end.
             let key: Vec<u8> = header
                 .iter()
-                .map(|&c| if c == b'_' { b'-' } else { c.to_ascii_lowercase() })
+                .map(|&c| {
+                    if c == b'_' {
+                        b'-'
+                    } else {
+                        c.to_ascii_lowercase()
+                    }
+                })
                 .collect();
             let key = Key::from_bytes(&key);
             let v1 = env1.get(&key).cloned().unwrap_or(Value::Null);
@@ -252,14 +260,12 @@ impl Store {
     }
 
     fn serialize_entries(entries: &[Entry]) -> PhpString {
-        let list = PhpArray::list(entries
-            .iter()
-            .map(|(req, res)| {
-                Value::Array(PhpArray::list([
-                    Value::Array(req.clone()),
-                    Value::Array(res.clone()),
-                ]))
-            }));
+        let list = PhpArray::list(entries.iter().map(|(req, res)| {
+            Value::Array(PhpArray::list([
+                Value::Array(req.clone()),
+                Value::Array(res.clone()),
+            ]))
+        }));
         serialize(&Value::Array(list))
     }
 
@@ -297,10 +303,7 @@ impl Store {
         }
 
         let dir = php_value::path::dirname(path.as_bytes());
-        if !fs::is_dir(&dir)
-            && !fsphp::mkdir_recursive(&dir, 0o777).value
-            && !fs::is_dir(&dir)
-        {
+        if !fs::is_dir(&dir) && !fsphp::mkdir_recursive(&dir, 0o777).value && !fs::is_dir(&dir) {
             return false;
         }
 
@@ -308,11 +311,9 @@ impl Store {
         else {
             return false;
         };
-        let written = php_value::path::to_path(&tmp_file)
-            .is_some_and(|p| std::fs::write(p, data).is_ok());
-        if !written
-            || fsphp::file_get_contents(&tmp_file).ok().as_deref() != Some(data)
-        {
+        let written =
+            php_value::path::to_path(&tmp_file).is_some_and(|p| std::fs::write(p, data).is_ok());
+        if !written || fsphp::file_get_contents(&tmp_file).ok().as_deref() != Some(data) {
             fsphp::unlink(&tmp_file);
             return false;
         }
@@ -328,7 +329,13 @@ impl Store {
 
     /// `persistResponse($response)`.
     fn persist_response(response: &Response) -> PhpArray {
-        let mut headers = headers_array(response.headers().all().iter().map(|(k, v)| (k.clone(), v.clone())));
+        let mut headers = headers_array(
+            response
+                .headers()
+                .all()
+                .iter()
+                .map(|(k, v)| (k.clone(), v.clone())),
+        );
         headers.insert(
             "X-Status",
             Value::Array(PhpArray::list([Value::Int(response.get_status_code())])),
@@ -374,11 +381,16 @@ impl Store {
         let bag_headers: Vec<(Vec<u8>, HeaderValues)> = headers
             .iter()
             .map(|(name, values)| {
-                let name = name.to_value().to_php_string().unwrap_or_default().as_bytes().to_vec();
+                let name = name
+                    .to_value()
+                    .to_php_string()
+                    .unwrap_or_default()
+                    .as_bytes()
+                    .to_vec();
                 let values = match values {
-                    Value::Array(list) => HeaderValues::Many(
-                        list.iter().map(|(_, v)| v.to_php_string()).collect(),
-                    ),
+                    Value::Array(list) => {
+                        HeaderValues::Many(list.iter().map(|(_, v)| v.to_php_string()).collect())
+                    }
                     other => HeaderValues::One(other.to_php_string()),
                 };
                 (name, values)
@@ -435,7 +447,8 @@ impl StoreInterface for Store {
 
     fn unlock(&self, request: &RequestHandle) -> Result<bool, Throwable> {
         let key = self.get_cache_key(request)?;
-        Ok(match self.state().locks.remove(key.as_bytes()) {
+        let lock = self.state().locks.remove(key.as_bytes());
+        Ok(match lock {
             Some(lock) => {
                 Self::release(&lock);
                 true
@@ -470,7 +483,14 @@ impl StoreInterface for Store {
         }
 
         // find a cached entry that matches the request.
-        let env = request.with(|r| headers_array(r.headers().all().iter().map(|(k, v)| (k.clone(), v.clone()))));
+        let env = request.with(|r| {
+            headers_array(
+                r.headers()
+                    .all()
+                    .iter()
+                    .map(|(k, v)| (k.clone(), v.clone())),
+            )
+        });
         let matched = entries.into_iter().find(|(stored, headers)| {
             let vary = match headers.get(&Key::from("vary")) {
                 Some(Value::Array(list)) if !list.is_empty() => {
@@ -506,8 +526,14 @@ impl StoreInterface for Store {
         response: &ResponseHandle,
     ) -> Result<PhpString, Throwable> {
         let key = self.get_cache_key(request)?;
-        let stored_env =
-            request.with(|r| headers_array(r.headers().all().iter().map(|(k, v)| (k.clone(), v.clone()))));
+        let stored_env = request.with(|r| {
+            headers_array(
+                r.headers()
+                    .all()
+                    .iter()
+                    .map(|(k, v)| (k.clone(), v.clone())),
+            )
+        });
 
         let has_body_file = response.with(|r| r.headers().has("X-Body-File"));
         if has_body_file {
@@ -515,13 +541,17 @@ impl StoreInterface for Store {
             let (digest, body_file) = response.with(|r| {
                 (
                     r.headers().has("X-Content-Digest").then(|| {
-                        r.headers().get("X-Content-Digest", None).unwrap_or_default()
+                        r.headers()
+                            .get("X-Content-Digest", None)
+                            .unwrap_or_default()
                     }),
                     r.headers().get("X-Body-File", None),
                 )
             });
             let Some(digest) = digest else {
-                return Err(runtime("A restored response must have the X-Content-Digest header."));
+                return Err(runtime(
+                    "A restored response must have the X-Content-Digest header.",
+                ));
             };
             if Some(self.get_path(digest.as_bytes())) != body_file {
                 return Err(runtime("X-Body-File and X-Content-Digest do not match."));
@@ -536,7 +566,10 @@ impl StoreInterface for Store {
 
             let digest = Self::generate_content_digest(content.as_bytes());
             response
-                .with_mut(|r| r.headers_mut().set(b"X-Content-Digest", digest.clone(), true))
+                .with_mut(|r| {
+                    r.headers_mut()
+                        .set(b"X-Content-Digest", digest.clone(), true)
+                })
                 .map_err(foundation)?;
 
             if !self.save(digest.as_bytes(), content.as_bytes(), false) {
@@ -547,8 +580,11 @@ impl StoreInterface for Store {
             if !chunked {
                 response
                     .with_mut(|r| {
-                        r.headers_mut()
-                            .set(b"Content-Length", content.len().to_string().as_str(), true)
+                        r.headers_mut().set(
+                            b"Content-Length",
+                            content.len().to_string().as_str(),
+                            true,
+                        )
                     })
                     .map_err(foundation)?;
             }
@@ -571,7 +607,11 @@ impl StoreInterface for Store {
 
         entries.insert(0, (stored_env, headers));
 
-        if !self.save(key.as_bytes(), Self::serialize_entries(&entries).as_bytes(), true) {
+        if !self.save(
+            key.as_bytes(),
+            Self::serialize_entries(&entries).as_bytes(),
+            true,
+        ) {
             return Err(runtime("Unable to store the metadata."));
         }
 
@@ -590,7 +630,9 @@ impl StoreInterface for Store {
             };
             let fresh = response.with(Response::is_fresh).map_err(foundation)?;
             if fresh {
-                response.with_mut(|r| r.expire().map(|_| ())).map_err(foundation)?;
+                response
+                    .with_mut(|r| r.expire().map(|_| ()))
+                    .map_err(foundation)?;
                 modified = true;
                 entries.push((env, response.with(Self::persist_response)));
             } else {
@@ -598,7 +640,13 @@ impl StoreInterface for Store {
             }
         }
 
-        if modified && !self.save(key.as_bytes(), Self::serialize_entries(&entries).as_bytes(), true) {
+        if modified
+            && !self.save(
+                key.as_bytes(),
+                Self::serialize_entries(&entries).as_bytes(),
+                true,
+            )
+        {
             return Err(runtime("Unable to store the metadata."));
         }
         Ok(())
@@ -626,7 +674,8 @@ impl Store {
     fn do_purge(&self, url: &[u8]) -> Result<bool, Throwable> {
         let request = Request::create(url).map_err(foundation)?;
         let key = request_key(request)?;
-        if let Some(lock) = self.state().locks.remove(key.as_bytes()) {
+        let lock = self.state().locks.remove(key.as_bytes());
+        if let Some(lock) = lock {
             Self::release(&lock);
         }
 

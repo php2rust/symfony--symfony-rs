@@ -69,12 +69,12 @@ pub(crate) fn split_capture(pattern: &Pcre, subject: &[u8]) -> Result<Vec<Vec<u8
     Ok(chunks)
 }
 
+/// A tag's options, in the order they appear.
+pub(crate) type TagOptions = Vec<(Vec<u8>, Vec<u8>)>;
+
 /// `preg_match_all('/(name1|name2)="([^"]*?)"/', $chunk, $matches,
 /// PREG_SET_ORDER)` as `$options[$set[1]] = $set[2]`.
-pub(crate) fn tag_options(
-    pattern: &Pcre,
-    chunk: &[u8],
-) -> Result<Vec<(Vec<u8>, Vec<u8>)>, Throwable> {
+pub(crate) fn tag_options(pattern: &Pcre, chunk: &[u8]) -> Result<TagOptions, Throwable> {
     let mut options: Vec<(Vec<u8>, Vec<u8>)> = Vec::new();
     let mut pos = 0;
     while pos <= chunk.len() {
@@ -111,10 +111,15 @@ pub struct AbstractSurrogate {
 impl Default for AbstractSurrogate {
     fn default() -> Self {
         Self::new(
-            ["text/html", "text/xml", "application/xhtml+xml", "application/xml"]
-                .into_iter()
-                .map(PhpString::from)
-                .collect(),
+            [
+                "text/html",
+                "text/xml",
+                "application/xhtml+xml",
+                "application/xml",
+            ]
+            .into_iter()
+            .map(PhpString::from)
+            .collect(),
         )
     }
 }
@@ -173,7 +178,8 @@ impl AbstractSurrogate {
         ignore_errors: bool,
     ) -> Result<PhpString, Throwable> {
         let main = cache.get_request();
-        let (cookies, server) = main.with(|r| (r.cookies().all().clone(), r.server().all().clone()));
+        let (cookies, server) =
+            main.with(|r| (r.cookies().all().clone(), r.server().all().clone()));
         let attempt = || -> Result<PhpString, Throwable> {
             let sub_request = Request::create_with(
                 uri,
@@ -189,8 +195,7 @@ impl AbstractSurrogate {
             let response =
                 cache.handle(&sub_request, <dyn HttpKernelInterface>::SUB_REQUEST, true)?;
 
-            let (successful, status) =
-                response.with(|r| (r.is_successful(), r.get_status_code()));
+            let (successful, status) = response.with(|r| (r.is_successful(), r.get_status_code()));
             if !successful && Response::HTTP_NOT_MODIFIED != status {
                 let uri = sub_request.with_mut(Request::get_uri).map_err(foundation)?;
                 return Err(runtime(format!(
@@ -256,19 +261,18 @@ impl AbstractSurrogate {
     /// When the system has no randomness to start from.
     pub fn generate_body_eval_boundary() -> Result<String, Throwable> {
         let mut cookie = COOKIE.lock().unwrap_or_else(PoisonError::into_inner);
-        let seed = match *cookie {
-            Some(previous) => previous,
-            None => {
-                let mut bytes = [0u8; 16];
-                getrandom::fill(&mut bytes).map_err(|e| {
-                    PhpException::new(
-                        PhpClass::Exception,
-                        format!("Could not gather sufficient random data: {e}"),
-                    )
-                    .throwable()
-                })?;
-                bytes
-            }
+        let seed = if let Some(previous) = *cookie {
+            previous
+        } else {
+            let mut bytes = [0u8; 16];
+            getrandom::fill(&mut bytes).map_err(|e| {
+                PhpException::new(
+                    PhpClass::Exception,
+                    format!("Could not gather sufficient random data: {e}"),
+                )
+                .throwable()
+            })?;
+            bytes
         };
         let next = twox_hash::XxHash3_128::oneshot(&seed).to_be_bytes();
         *cookie = Some(next);

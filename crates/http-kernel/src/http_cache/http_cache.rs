@@ -19,10 +19,9 @@
 use std::fmt;
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError, Weak};
 
-use php_value::clock;
 use php_value::datetime::{DateTimeImmutable, TimeZone};
 use php_value::numeric::int_cast;
-use php_value::{Handle, PhpString, Value};
+use php_value::{Handle, PhpString, Value, clock};
 use symfony_http_foundation::exception::Class as FoundationClass;
 use symfony_http_foundation::header_bag::HeaderValues;
 use symfony_http_foundation::request::{Create, Request};
@@ -70,7 +69,8 @@ pub enum TraceLevel {
 }
 
 /// The constructor's `$options`.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Eq)]
+#[expect(clippy::struct_excessive_bools, reason = "upstream's options")]
 pub struct Options {
     /// If true, exceptions are thrown when things go wrong. Otherwise, the
     /// cache will try to carry on and deliver a meaningful response.
@@ -195,7 +195,10 @@ impl HttpCache {
         if let Some(trace_string) = trace_string {
             let header = self.options.trace_header.as_bytes().to_vec();
             response
-                .with_mut(|r| r.headers_mut().add([(header, HeaderValues::from(trace_string))]))
+                .with_mut(|r| {
+                    r.headers_mut()
+                        .add([(header, HeaderValues::from(trace_string))])
+                })
                 .map_err(foundation)?;
         }
         Ok(())
@@ -208,7 +211,9 @@ impl HttpCache {
             .state()
             .traces
             .iter()
-            .map(|(request, traces)| format!("{}: {}", request.to_string_lossy(), traces.join(", ")))
+            .map(|(request, traces)| {
+                format!("{}: {}", request.to_string_lossy(), traces.join(", "))
+            })
             .collect();
         PhpString::from(log.join("; "))
     }
@@ -264,10 +269,15 @@ impl HttpCache {
             }
         }
 
-        let response = if !request.with_mut(Request::is_method_safe).map_err(foundation)? {
+        let response = if !request
+            .with_mut(Request::is_method_safe)
+            .map_err(foundation)?
+        {
             self.invalidate(request, catch)?
         } else if request.with(|r| r.headers().has("expect"))
-            || !request.with_mut(Request::is_method_cacheable).map_err(foundation)?
+            || !request
+                .with_mut(Request::is_method_cacheable)
+                .map_err(foundation)?
         {
             self.pass(request, catch)?
         } else if self.options.allow_reload && request.with(Request::is_no_cache) {
@@ -367,7 +377,11 @@ impl HttpCache {
 
     /// `invalidate($request, $catch)`: invalidates non-safe methods (like
     /// POST, PUT, and DELETE); RFC2616 13.10.
-    fn invalidate(&self, request: &RequestHandle, catch: bool) -> Result<ResponseHandle, Throwable> {
+    fn invalidate(
+        &self,
+        request: &RequestHandle,
+        catch: bool,
+    ) -> Result<ResponseHandle, Throwable> {
         let response = self.pass(request, catch)?;
 
         // invalidate only when the response is successful
@@ -471,7 +485,12 @@ impl HttpCache {
         let sub_request = request.deep_clone();
 
         // send no head requests because we want content
-        if request.with_mut(Request::get_method).map_err(foundation)?.as_bytes() == b"HEAD" {
+        if request
+            .with_mut(Request::get_method)
+            .map_err(foundation)?
+            .as_bytes()
+            == b"HEAD"
+        {
             sub_request.with_mut(|r| r.set_method("GET"));
         }
 
@@ -484,8 +503,11 @@ impl HttpCache {
         if let Some(last_modified) = last_modified {
             sub_request
                 .with_mut(|r| {
-                    r.headers_mut()
-                        .set(b"If-Modified-Since", HeaderValues::One(last_modified), true)
+                    r.headers_mut().set(
+                        b"If-Modified-Since",
+                        HeaderValues::One(last_modified),
+                        true,
+                    )
                 })
                 .map_err(foundation)?;
         }
@@ -506,9 +528,15 @@ impl HttpCache {
             }
         }
         if !etags.is_empty() {
-            let joined: Vec<String> = etags.iter().map(|e| e.to_string_lossy().into_owned()).collect();
+            let joined: Vec<String> = etags
+                .iter()
+                .map(|e| e.to_string_lossy().into_owned())
+                .collect();
             sub_request
-                .with_mut(|r| r.headers_mut().set(b"If-None-Match", joined.join(", ").as_str(), true))
+                .with_mut(|r| {
+                    r.headers_mut()
+                        .set(b"If-None-Match", joined.join(", ").as_str(), true)
+                })
                 .map_err(foundation)?;
         }
 
@@ -532,10 +560,14 @@ impl HttpCache {
             new_entry.with_mut(|r| r.headers_mut().remove("Date"));
 
             for name in ["Date", "Expires", "Cache-Control", "ETag", "Last-Modified"] {
-                let value = response.with(|r| r.headers().has(name).then(|| r.headers().get(name, None)));
+                let value =
+                    response.with(|r| r.headers().has(name).then(|| r.headers().get(name, None)));
                 if let Some(value) = value {
                     new_entry
-                        .with_mut(|r| r.headers_mut().set(name.as_bytes(), HeaderValues::One(value), true))
+                        .with_mut(|r| {
+                            r.headers_mut()
+                                .set(name.as_bytes(), HeaderValues::One(value), true)
+                        })
                         .map_err(foundation)?;
                 }
             }
@@ -558,7 +590,12 @@ impl HttpCache {
         let sub_request = request.deep_clone();
 
         // send no head requests because we want content
-        if request.with_mut(Request::get_method).map_err(foundation)?.as_bytes() == b"HEAD" {
+        if request
+            .with_mut(Request::get_method)
+            .map_err(foundation)?
+            .as_bytes()
+            == b"HEAD"
+        {
             sub_request.with_mut(|r| r.set_method("GET"));
         }
 
@@ -590,7 +627,8 @@ impl HttpCache {
         }
 
         // always a "master" request (as the real master request can be in cache)
-        let response = sub_request_handler::handle(self.kernel.as_ref(), request, MAIN_REQUEST, catch)?;
+        let response =
+            sub_request_handler::handle(self.kernel.as_ref(), request, MAIN_REQUEST, catch)?;
         self.state().forwarded_request = Some(request.clone());
 
         // These headers drive how the body is restored before sending the response.
@@ -620,16 +658,22 @@ impl HttpCache {
             && !entry.with(|r| r.headers().has_cache_control_directive("no-cache"))
             && !entry.with(Response::must_revalidate)
         {
-            let age = match entry.with(|r| r.headers().get_cache_control_directive("stale-if-error")) {
-                Value::Null => self.options.stale_if_error,
-                value => int_cast(&value),
-            };
+            let age =
+                match entry.with(|r| r.headers().get_cache_control_directive("stale-if-error")) {
+                    Value::Null => self.options.stale_if_error,
+                    value => int_cast(&value),
+                };
 
             // stale-if-error gives the (extra) time that the Response may be used *after* it has become stale.
             // So we compare the time the $entry has been sitting in the cache already with the
             // time it was fresh plus the allowed grace period.
             let (entry_age, max_age) = entry
-                .with(|r| Ok::<_, symfony_http_foundation::exception::Error>((r.get_age()?, r.get_max_age()?)))
+                .with(|r| {
+                    Ok::<_, symfony_http_foundation::exception::Error>((
+                        r.get_age()?,
+                        r.get_max_age()?,
+                    ))
+                })
                 .map_err(foundation)?;
             if entry_age <= max_age.unwrap_or(0).saturating_add(age) {
                 self.record(request, "stale-if-error");
@@ -645,17 +689,28 @@ impl HttpCache {
         // Anyway, a client that received a message without a "Date" header MUST add it.
         if !response.with(|r| r.headers().has("Date")) {
             let now = DateTimeImmutable::from_timestamp(clock::time(), 0, TimeZone::Offset(0));
-            response.with_mut(|r| r.set_date(&now).map(|_| ())).map_err(foundation)?;
+            response
+                .with_mut(|r| r.set_date(&now).map(|_| ()))
+                .map_err(foundation)?;
         }
 
         self.process_response_body(request, &response)?;
 
         let public = response.with(|r| r.headers().has_cache_control_directive("public"));
         if self.is_private_request(request) && !public {
-            response.with_mut(|r| r.set_private().map(|_| ())).map_err(foundation)?;
+            response
+                .with_mut(|r| r.set_private().map(|_| ()))
+                .map_err(foundation)?;
         } else if self.options.default_ttl > 0
-            && response.with(Response::get_ttl).map_err(foundation)?.is_none()
-            && !response.with(|r| r.headers().get_cache_control_directive("must-revalidate").is_truthy())
+            && response
+                .with(Response::get_ttl)
+                .map_err(foundation)?
+                .is_none()
+            && !response.with(|r| {
+                r.headers()
+                    .get_cache_control_directive("must-revalidate")
+                    .is_truthy()
+            })
         {
             response
                 .with_mut(|r| r.set_ttl(self.options.default_ttl).map(|_| ()))
@@ -667,7 +722,11 @@ impl HttpCache {
 
     /// `isFreshEnough($request, $entry)`: whether the cache entry is
     /// "fresh enough" to satisfy the Request.
-    fn is_fresh_enough(&self, request: &RequestHandle, entry: &ResponseHandle) -> Result<bool, Throwable> {
+    fn is_fresh_enough(
+        &self,
+        request: &RequestHandle,
+        entry: &ResponseHandle,
+    ) -> Result<bool, Throwable> {
         if !entry.with(Response::is_fresh).map_err(foundation)? {
             return self.lock(request, entry);
         }
@@ -736,7 +795,8 @@ impl HttpCache {
         let mut restore_headers: Vec<(Vec<u8>, Vec<Option<PhpString>>)> = Vec::new();
         for header in &self.options.skip_response_headers {
             let name = header.to_string_lossy().into_owned();
-            let values = response.with(|r| r.headers().has(&name).then(|| r.headers().all_of(&name)));
+            let values =
+                response.with(|r| r.headers().has(&name).then(|| r.headers().all_of(&name)));
             let Some(values) = values else {
                 continue;
             };
@@ -767,7 +827,10 @@ impl HttpCache {
         // finally
         for (header, values) in restore_headers {
             response
-                .with_mut(|r| r.headers_mut().set(&header, HeaderValues::Many(values), true))
+                .with_mut(|r| {
+                    r.headers_mut()
+                        .set(&header, HeaderValues::Many(values), true)
+                })
                 .map_err(foundation)?;
         }
 
@@ -822,7 +885,10 @@ impl HttpCache {
             let boundary = &content[..B.min(content.len())];
             let mut out = Vec::new();
             let j = find(boundary, B);
-            #[expect(clippy::cast_possible_wrap, reason = "a body is shorter than isize::MAX")]
+            #[expect(
+                clippy::cast_possible_wrap,
+                reason = "a body is shorter than isize::MAX"
+            )]
             let first = j.map_or(-(B as isize), |j| (j - B) as isize);
             out.extend_from_slice(substr(B, first));
             let mut i = j.unwrap_or(0) + B;
@@ -856,8 +922,11 @@ impl HttpCache {
                     r.set_content(Some(PhpString::from(out)))?;
                     r.headers_mut().remove("X-Body-Eval");
                     if !r.headers().has("Transfer-Encoding") {
-                        r.headers_mut()
-                            .set(b"Content-Length", length.to_string().as_str(), true)?;
+                        r.headers_mut().set(
+                            b"Content-Length",
+                            length.to_string().as_str(),
+                            true,
+                        )?;
                     }
                     Ok(())
                 })
@@ -865,11 +934,15 @@ impl HttpCache {
         } else if response.with(|r| r.headers().has("X-Body-File")) {
             // Response does not include possibly dynamic content (ESI, SSI), so we need
             // not handle the content for HEAD requests
-            if !request.with_mut(|r| r.is_method("HEAD")).map_err(foundation)? {
+            if !request
+                .with_mut(|r| r.is_method("HEAD"))
+                .map_err(foundation)?
+            {
                 let file = response
                     .with(|r| r.headers().get("X-Body-File", None))
                     .unwrap_or_default();
-                let body = symfony_filesystem::php::file_get_contents(file.as_bytes()).unwrap_or_default();
+                let body =
+                    symfony_filesystem::php::file_get_contents(file.as_bytes()).unwrap_or_default();
                 response
                     .with_mut(|r| r.set_content(Some(PhpString::from(body))).map(|_| ()))
                     .map_err(foundation)?;
@@ -939,7 +1012,9 @@ impl HttpCache {
 
             let mut key = match r.get_method() {
                 Ok(method) => method.as_bytes().to_vec(),
-                Err(e) if e.class() == FoundationClass::SuspiciousOperation => b"_BAD_METHOD_".to_vec(),
+                Err(e) if e.class() == FoundationClass::SuspiciousOperation => {
+                    b"_BAD_METHOD_".to_vec()
+                }
                 Err(_) => Vec::new(),
             };
             key.push(b' ');
@@ -952,13 +1027,18 @@ impl HttpCache {
     /// response may be served as "stale" when a revalidation is currently
     /// in progress.
     fn may_serve_stale_while_revalidate(&self, entry: &ResponseHandle) -> Result<bool, Throwable> {
-        let timeout = match entry.with(|r| r.headers().get_cache_control_directive("stale-while-revalidate")) {
+        let timeout = match entry.with(|r| {
+            r.headers()
+                .get_cache_control_directive("stale-while-revalidate")
+        }) {
             Value::Null => self.options.stale_while_revalidate,
             value => int_cast(&value),
         };
 
         let (age, max_age) = entry
-            .with(|r| Ok::<_, symfony_http_foundation::exception::Error>((r.get_age()?, r.get_max_age()?)))
+            .with(|r| {
+                Ok::<_, symfony_http_foundation::exception::Error>((r.get_age()?, r.get_max_age()?))
+            })
             .map_err(foundation)?;
         let ttl = max_age.unwrap_or(0) - age;
 
@@ -1003,7 +1083,11 @@ impl HttpKernelInterface for HttpCache {
 }
 
 impl TerminableInterface for HttpCache {
-    fn terminate(&self, request: &RequestHandle, response: &ResponseHandle) -> Result<(), Throwable> {
+    fn terminate(
+        &self,
+        request: &RequestHandle,
+        response: &ResponseHandle,
+    ) -> Result<(), Throwable> {
         self.terminate_request(request, response)
     }
 }

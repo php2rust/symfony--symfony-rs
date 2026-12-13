@@ -8,9 +8,9 @@
 
 use std::sync::Arc;
 
+use php_value::Value;
 use php_value::datetime::DateTimeImmutable;
 use php_value::numeric::int_cast;
-use php_value::Value;
 use symfony_http_foundation::response::Response;
 
 use super::response_cache_strategy_interface::ResponseCacheStrategyInterface;
@@ -63,6 +63,7 @@ fn foundation(error: symfony_http_foundation::exception::Error) -> Throwable {
 
 /// `ResponseCacheStrategy`.
 #[derive(Debug, Clone)]
+#[expect(clippy::struct_excessive_bools, reason = "upstream's properties")]
 pub struct ResponseCacheStrategy {
     embedded_responses: i64,
     is_not_cacheable_response_embedded: bool,

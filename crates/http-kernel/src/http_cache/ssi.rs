@@ -89,14 +89,20 @@ impl SurrogateInterface for Ssi {
         response: &ResponseHandle,
     ) -> Result<ResponseHandle, Throwable> {
         let content_type = content_type(response);
-        if !self.0.content_types.iter().any(|t| t.as_bytes() == content_type) {
+        if !self
+            .0
+            .content_types
+            .iter()
+            .any(|t| t.as_bytes() == content_type)
+        {
             return Ok(response.clone());
         }
 
         // we don't use a proper XML parser here as we can have SSI tags in a plain text response
         let content = response.with(|r| r.get_content().cloned().unwrap_or_default());
         let boundary = AbstractSurrogate::generate_body_eval_boundary()?;
-        let mut chunks = split_capture(&pcre(r"#<!--\#include\s+(.*?)\s*-->#")?, content.as_bytes())?;
+        let mut chunks =
+            split_capture(&pcre(r"#<!--\#include\s+(.*?)\s*-->#")?, content.as_bytes())?;
 
         let options_pattern = pcre(r#"/(virtual)="([^"]*?)"/"#)?;
         let mut i = 1;

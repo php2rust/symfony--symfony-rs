@@ -121,7 +121,12 @@ impl SurrogateInterface for Esi {
         response: &ResponseHandle,
     ) -> Result<ResponseHandle, Throwable> {
         let content_type = content_type(response);
-        if !self.0.content_types.iter().any(|t| t.as_bytes() == content_type) {
+        if !self
+            .0
+            .content_types
+            .iter()
+            .any(|t| t.as_bytes() == content_type)
+        {
             return Ok(response.clone());
         }
 

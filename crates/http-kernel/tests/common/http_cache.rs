@@ -1,4 +1,4 @@
-//! Helpers the HttpCache tests share: requests and responses built as the
+//! Helpers the `HttpCache` tests share: requests and responses built as the
 //! tests build them, and a cache directory of their own for each test.
 //!
 //! PHP's tests share `sys_get_temp_dir().'/http_cache'`; Rust runs tests
@@ -71,7 +71,12 @@ pub fn create(uri: &str) -> RequestHandle {
 }
 
 /// `Request::create($uri, $method, [], [], [], $server, $content)`.
-pub fn create_with(uri: &str, method: &str, server: &[(&str, &str)], content: Option<&str>) -> RequestHandle {
+pub fn create_with(
+    uri: &str,
+    method: &str,
+    server: &[(&str, &str)],
+    content: Option<&str>,
+) -> RequestHandle {
     let mut array = PhpArray::new();
     for (k, v) in server {
         array.insert(*k, Value::string(*v));
@@ -92,7 +97,11 @@ pub fn create_with(uri: &str, method: &str, server: &[(&str, &str)], content: Op
 
 /// `$response->headers->get($name)`.
 pub fn header(response: &ResponseHandle, name: &str) -> Option<String> {
-    response.with(|r| r.headers().get(name, None).map(|v| v.to_string_lossy().into_owned()))
+    response.with(|r| {
+        r.headers()
+            .get(name, None)
+            .map(|v| v.to_string_lossy().into_owned())
+    })
 }
 
 /// `$response->getContent()`.
@@ -143,7 +152,12 @@ impl symfony_http_kernel::http_cache::SurrogateCache for MockCache {
         _request_type: i64,
         _catch: bool,
     ) -> Result<ResponseHandle, symfony_http_kernel::exception::Throwable> {
-        Ok(self.responses.lock().unwrap().pop_front().unwrap_or_else(|| self.last.clone()))
+        Ok(self
+            .responses
+            .lock()
+            .unwrap()
+            .pop_front()
+            .unwrap_or_else(|| self.last.clone()))
     }
 }
 
@@ -157,6 +171,7 @@ pub fn explode_boundary(response: &ResponseHandle) -> Vec<String> {
 /// `new Response($content)` with `setStatusCode($status)`.
 pub fn status_response(content: &str, status: i64) -> ResponseHandle {
     let r = new_response(content, 200, &[]);
-    r.with_mut(|r| r.set_status_code(status, None).map(|_| ())).unwrap();
+    r.with_mut(|r| r.set_status_code(status, None).map(|_| ()))
+        .unwrap();
     r
 }

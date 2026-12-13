@@ -1,5 +1,5 @@
 //! Port of Symfony\Component\HttpKernel\HttpCache: a reverse proxy cache
-//! written in Rust (Store, HttpCache), the ESI and SSI surrogates, the
+//! written in Rust (`Store`, `HttpCache`), the ESI and SSI surrogates, the
 //! strategy that merges the cache headers of embedded responses, and the
 //! handler of sub-requests the fragment renderers and the cache share.
 //!
@@ -9,7 +9,10 @@
 
 pub mod abstract_surrogate;
 pub mod esi;
-#[expect(clippy::module_inception, reason = "upstream's HttpCache/HttpCache.php")]
+#[expect(
+    clippy::module_inception,
+    reason = "upstream's HttpCache/HttpCache.php"
+)]
 pub mod http_cache;
 pub mod response_cache_strategy;
 pub mod response_cache_strategy_interface;

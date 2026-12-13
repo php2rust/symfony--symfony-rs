@@ -22,7 +22,7 @@ use symfony_http_foundation::streamed_response::{self, CallbackOrChunks};
 use symfony_http_kernel::controller::ResponseHandle;
 use symfony_http_kernel::http_cache::{Lock, Store, StoreInterface};
 
-use crate::http_cache::{CacheDir, content, create, create_with, header, many, one, new_response};
+use crate::http_cache::{CacheDir, content, create, create_with, header, many, new_response, one};
 
 struct Test {
     request: RequestHandle,
@@ -43,6 +43,7 @@ fn t() -> Test {
 }
 
 /// The key of `getStoreMetadata()`: a key or a request.
+#[derive(Clone, Copy)]
 enum K<'a> {
     Key(&'a PhpString),
     Request(&'a RequestHandle),
@@ -67,7 +68,10 @@ impl Test {
     }
 
     fn get_store_path(&self, key: &str) -> String {
-        self.store.get_path(key.as_bytes()).to_string_lossy().into_owned()
+        self.store
+            .get_path(key.as_bytes())
+            .to_string_lossy()
+            .into_owned()
     }
 }
 
@@ -84,15 +88,26 @@ fn at(array: &PhpArray, path: &[Key]) -> Value {
 }
 
 fn digest_of(metadata: &PhpArray) -> String {
-    at(metadata, &[Key::from(0), Key::from(1), Key::from("x-content-digest"), Key::from(0)])
-        .to_php_string()
-        .unwrap_or_default()
-        .to_string_lossy()
-        .into_owned()
+    at(
+        metadata,
+        &[
+            Key::from(0),
+            Key::from(1),
+            Key::from("x-content-digest"),
+            Key::from(0),
+        ],
+    )
+    .to_php_string()
+    .unwrap_or_default()
+    .to_string_lossy()
+    .into_owned()
 }
 
 fn xxh128(data: &str) -> String {
-    format!("en{:032x}", twox_hash::XxHash3_128::oneshot(data.as_bytes()))
+    format!(
+        "en{:032x}",
+        twox_hash::XxHash3_128::oneshot(data.as_bytes())
+    )
 }
 
 fn path_exists(path: &str) -> bool {
@@ -121,7 +136,9 @@ fn testUnlockFileThatDoesNotExist(t: Test) {
 #[rstest]
 fn testRemovesEntriesForKeyWithPurge(t: Test) {
     let request = create("/foo");
-    t.store.write(&request, &new_response("foo", 200, &[])).unwrap();
+    t.store
+        .write(&request, &new_response("foo", 200, &[]))
+        .unwrap();
 
     let metadata = t.get_store_metadata(K::Request(&request));
     assert!(!metadata.is_empty());
@@ -153,7 +170,11 @@ fn testSetsTheXContentDigestResponseHeaderBeforeStoring(mut t: Test) {
 
 #[rstest]
 fn testDoesNotTrustXContentDigestFromUpstream(t: Test) {
-    let response = new_response("test", 200, &[("X-Content-Digest", one("untrusted-from-elsewhere"))]);
+    let response = new_response(
+        "test",
+        200,
+        &[("X-Content-Digest", one("untrusted-from-elsewhere"))],
+    );
 
     let cache_key = t.store.write(&t.request, &response).unwrap();
     let entries = t.get_store_metadata(K::Key(&cache_key));
@@ -169,7 +190,14 @@ fn testDoesNotTrustXContentDigestFromUpstream(t: Test) {
 fn testWritesResponseEvenIfXContentDigestIsPresent(t: Test) {
     // Prime the store
     t.store
-        .write(&t.request, &new_response("test", 200, &[("X-Content-Digest", one("untrusted-from-elsewhere"))]))
+        .write(
+            &t.request,
+            &new_response(
+                "test",
+                200,
+                &[("X-Content-Digest", one("untrusted-from-elsewhere"))],
+            ),
+        )
         .unwrap();
 
     let response = t.store.lookup(&t.request).unwrap();
@@ -204,7 +232,12 @@ fn testFindsAStoredEntryWithLookup(mut t: Test) {
 
 #[rstest]
 fn testDoesNotFindAnEntryWithLookupWhenNoneExists(t: Test) {
-    let request = create_with("/test", "get", &[("HTTP_FOO", "Foo"), ("HTTP_BAR", "Bar")], None);
+    let request = create_with(
+        "/test",
+        "get",
+        &[("HTTP_FOO", "Foo"), ("HTTP_BAR", "Bar")],
+        None,
+    );
 
     assert!(t.store.lookup(&request).unwrap().is_none());
 }
@@ -243,8 +276,16 @@ fn testRestoresResponseHeadersProperlyWithLookup(mut t: Test) {
         ),
     ];
     for (k, v) in t.response.with(|r| r.headers().all()).iter() {
-        let name = k.to_value().to_php_string().unwrap().to_string_lossy().into_owned();
-        let values = v.iter().map(|v| v.as_ref().unwrap().to_string_lossy().into_owned()).collect();
+        let name = k
+            .to_value()
+            .to_php_string()
+            .unwrap()
+            .to_string_lossy()
+            .into_owned();
+        let values = v
+            .iter()
+            .map(|v| v.as_ref().unwrap().to_string_lossy().into_owned())
+            .collect();
         match expected.iter_mut().find(|(n, _)| *n == name) {
             Some(slot) => slot.1 = values,
             None => expected.push((name, values)),
@@ -255,8 +296,14 @@ fn testRestoresResponseHeadersProperlyWithLookup(mut t: Test) {
         .iter()
         .map(|(k, v)| {
             (
-                k.to_value().to_php_string().unwrap().to_string_lossy().into_owned(),
-                v.iter().map(|v| v.as_ref().unwrap().to_string_lossy().into_owned()).collect(),
+                k.to_value()
+                    .to_php_string()
+                    .unwrap()
+                    .to_string_lossy()
+                    .into_owned(),
+                v.iter()
+                    .map(|v| v.as_ref().unwrap().to_string_lossy().into_owned())
+                    .collect(),
             )
         })
         .collect();
@@ -269,7 +316,10 @@ fn testRestoresResponseHeadersProperlyWithLookup(mut t: Test) {
 fn testRestoresResponseContentFromEntityStoreWithLookup(mut t: Test) {
     t.store_simple_entry(None, &[]);
     let response = t.store.lookup(&t.request).unwrap().unwrap();
-    assert_eq!(Some(t.get_store_path(&xxh128("test"))), header(&response, "X-Body-File"));
+    assert_eq!(
+        Some(t.get_store_path(&xxh128("test"))),
+        header(&response, "X-Body-File")
+    );
 }
 
 #[rstest]
@@ -291,8 +341,18 @@ fn testSucceedsQuietlyWhenInvalidateCalledWithNoMatchingEntries(t: Test) {
 
 #[rstest]
 fn testDoesNotReturnEntriesThatVaryWithLookup(t: Test) {
-    let req1 = create_with("/test", "get", &[("HTTP_FOO", "Foo"), ("HTTP_BAR", "Bar")], None);
-    let req2 = create_with("/test", "get", &[("HTTP_FOO", "Bling"), ("HTTP_BAR", "Bam")], None);
+    let req1 = create_with(
+        "/test",
+        "get",
+        &[("HTTP_FOO", "Foo"), ("HTTP_BAR", "Bar")],
+        None,
+    );
+    let req2 = create_with(
+        "/test",
+        "get",
+        &[("HTTP_FOO", "Bling"), ("HTTP_BAR", "Bam")],
+        None,
+    );
     let res = new_response("test", 200, &[("Vary", one("Foo Bar"))]);
     t.store.write(&req1, &res).unwrap();
 
@@ -301,8 +361,18 @@ fn testDoesNotReturnEntriesThatVaryWithLookup(t: Test) {
 
 #[rstest]
 fn testDoesNotReturnEntriesThatSlightlyVaryWithLookup(t: Test) {
-    let req1 = create_with("/test", "get", &[("HTTP_FOO", "Foo"), ("HTTP_BAR", "Bar")], None);
-    let req2 = create_with("/test", "get", &[("HTTP_FOO", "Foo"), ("HTTP_BAR", "Bam")], None);
+    let req1 = create_with(
+        "/test",
+        "get",
+        &[("HTTP_FOO", "Foo"), ("HTTP_BAR", "Bar")],
+        None,
+    );
+    let req2 = create_with(
+        "/test",
+        "get",
+        &[("HTTP_FOO", "Foo"), ("HTTP_BAR", "Bam")],
+        None,
+    );
     let res = new_response("test", 200, &[("Vary", many(&["Foo", "Bar"]))]);
     t.store.write(&req1, &res).unwrap();
 
@@ -315,48 +385,101 @@ fn body_file(t: &Test, request: &RequestHandle) -> Option<String> {
 
 #[rstest]
 fn testStoresMultipleResponsesForEachVaryCombination(t: Test) {
-    let req1 = create_with("/test", "get", &[("HTTP_FOO", "Foo"), ("HTTP_BAR", "Bar")], None);
+    let req1 = create_with(
+        "/test",
+        "get",
+        &[("HTTP_FOO", "Foo"), ("HTTP_BAR", "Bar")],
+        None,
+    );
     let res1 = new_response("test 1", 200, &[("Vary", one("Foo Bar"))]);
     let key = t.store.write(&req1, &res1).unwrap();
 
-    let req2 = create_with("/test", "get", &[("HTTP_FOO", "Bling"), ("HTTP_BAR", "Bam")], None);
+    let req2 = create_with(
+        "/test",
+        "get",
+        &[("HTTP_FOO", "Bling"), ("HTTP_BAR", "Bam")],
+        None,
+    );
     let res2 = new_response("test 2", 200, &[("Vary", one("Foo Bar"))]);
     t.store.write(&req2, &res2).unwrap();
 
-    let req3 = create_with("/test", "get", &[("HTTP_FOO", "Baz"), ("HTTP_BAR", "Boom")], None);
+    let req3 = create_with(
+        "/test",
+        "get",
+        &[("HTTP_FOO", "Baz"), ("HTTP_BAR", "Boom")],
+        None,
+    );
     let res3 = new_response("test 3", 200, &[("Vary", one("Foo Bar"))]);
     t.store.write(&req3, &res3).unwrap();
 
-    assert_eq!(Some(t.get_store_path(&xxh128("test 3"))), body_file(&t, &req3));
-    assert_eq!(Some(t.get_store_path(&xxh128("test 2"))), body_file(&t, &req2));
-    assert_eq!(Some(t.get_store_path(&xxh128("test 1"))), body_file(&t, &req1));
+    assert_eq!(
+        Some(t.get_store_path(&xxh128("test 3"))),
+        body_file(&t, &req3)
+    );
+    assert_eq!(
+        Some(t.get_store_path(&xxh128("test 2"))),
+        body_file(&t, &req2)
+    );
+    assert_eq!(
+        Some(t.get_store_path(&xxh128("test 1"))),
+        body_file(&t, &req1)
+    );
 
     assert_eq!(3, t.get_store_metadata(K::Key(&key)).len());
 }
 
 #[rstest]
 fn testOverwritesNonVaryingResponseWithStore(t: Test) {
-    let req1 = create_with("/test", "get", &[("HTTP_FOO", "Foo"), ("HTTP_BAR", "Bar")], None);
+    let req1 = create_with(
+        "/test",
+        "get",
+        &[("HTTP_FOO", "Foo"), ("HTTP_BAR", "Bar")],
+        None,
+    );
     let res1 = new_response("test 1", 200, &[("Vary", one("Foo Bar"))]);
     t.store.write(&req1, &res1).unwrap();
-    assert_eq!(Some(t.get_store_path(&xxh128("test 1"))), body_file(&t, &req1));
+    assert_eq!(
+        Some(t.get_store_path(&xxh128("test 1"))),
+        body_file(&t, &req1)
+    );
 
-    let req2 = create_with("/test", "get", &[("HTTP_FOO", "Bling"), ("HTTP_BAR", "Bam")], None);
+    let req2 = create_with(
+        "/test",
+        "get",
+        &[("HTTP_FOO", "Bling"), ("HTTP_BAR", "Bam")],
+        None,
+    );
     let res2 = new_response("test 2", 200, &[("Vary", one("Foo Bar"))]);
     t.store.write(&req2, &res2).unwrap();
-    assert_eq!(Some(t.get_store_path(&xxh128("test 2"))), body_file(&t, &req2));
+    assert_eq!(
+        Some(t.get_store_path(&xxh128("test 2"))),
+        body_file(&t, &req2)
+    );
 
-    let req3 = create_with("/test", "get", &[("HTTP_FOO", "Foo"), ("HTTP_BAR", "Bar")], None);
+    let req3 = create_with(
+        "/test",
+        "get",
+        &[("HTTP_FOO", "Foo"), ("HTTP_BAR", "Bar")],
+        None,
+    );
     let res3 = new_response("test 3", 200, &[("Vary", one("Foo Bar"))]);
     let key = t.store.write(&req3, &res3).unwrap();
-    assert_eq!(Some(t.get_store_path(&xxh128("test 3"))), body_file(&t, &req3));
+    assert_eq!(
+        Some(t.get_store_path(&xxh128("test 3"))),
+        body_file(&t, &req3)
+    );
 
     assert_eq!(2, t.get_store_metadata(K::Key(&key)).len());
 }
 
 #[rstest]
 fn testLocking(t: Test) {
-    let req = create_with("/test", "get", &[("HTTP_FOO", "Foo"), ("HTTP_BAR", "Bar")], None);
+    let req = create_with(
+        "/test",
+        "get",
+        &[("HTTP_FOO", "Foo"), ("HTTP_BAR", "Bar")],
+        None,
+    );
     assert_eq!(Lock::Acquired, t.store.lock(&req).unwrap());
 
     t.store.lock(&req).unwrap();
@@ -369,7 +492,9 @@ fn testLocking(t: Test) {
 #[rstest]
 fn testPurgeHttps(t: Test) {
     let request = create("https://example.com/foo");
-    t.store.write(&request, &new_response("foo", 200, &[])).unwrap();
+    t.store
+        .write(&request, &new_response("foo", 200, &[]))
+        .unwrap();
 
     assert!(!t.get_store_metadata(K::Request(&request)).is_empty());
 
@@ -380,10 +505,14 @@ fn testPurgeHttps(t: Test) {
 #[rstest]
 fn testPurgeHttpAndHttps(t: Test) {
     let request_http = create("https://example.com/foo");
-    t.store.write(&request_http, &new_response("foo", 200, &[])).unwrap();
+    t.store
+        .write(&request_http, &new_response("foo", 200, &[]))
+        .unwrap();
 
     let request_https = create("http://example.com/foo");
-    t.store.write(&request_https, &new_response("foo", 200, &[])).unwrap();
+    t.store
+        .write(&request_https, &new_response("foo", 200, &[]))
+        .unwrap();
 
     assert!(!t.get_store_metadata(K::Request(&request_http)).is_empty());
     assert!(!t.get_store_metadata(K::Request(&request_https)).is_empty());
@@ -397,7 +526,10 @@ fn testPurgeHttpAndHttps(t: Test) {
 fn testDoesNotStorePrivateHeaders(t: Test) {
     let request = create("https://example.com/foo");
     let response = new_response("foo", 200, &[]);
-    response.with_mut(|r| r.headers_mut().set_cookie(Cookie::from_string(b"foo=bar", false).unwrap()));
+    response.with_mut(|r| {
+        r.headers_mut()
+            .set_cookie(Cookie::from_string(b"foo=bar", false).unwrap())
+    });
 
     t.store.write(&request, &response).unwrap();
     let metadata = t.get_store_metadata(K::Request(&request));
@@ -414,7 +546,11 @@ fn testDoesNotStoreResponsesWithUnreadableContent(t: Test) {
     let request = create("https://example.com/file");
     // __FILE__: this test file.
     let file = binary_file_response::new(
-        FileArgument::Path(concat!(env!("CARGO_MANIFEST_DIR"), "/tests/store_test.rs").as_bytes().to_vec()),
+        FileArgument::Path(
+            concat!(env!("CARGO_MANIFEST_DIR"), "/tests/store_test.rs")
+                .as_bytes()
+                .to_vec(),
+        ),
         200,
         [("Cache-Control", "max-age=420")],
         true,
@@ -422,7 +558,9 @@ fn testDoesNotStoreResponsesWithUnreadableContent(t: Test) {
         false,
         false,
     );
-    t.store.write(&request, &Handle::new(file.unwrap())).unwrap();
+    t.store
+        .write(&request, &Handle::new(file.unwrap()))
+        .unwrap();
 
     assert!(t.get_store_metadata(K::Request(&request)).is_empty());
     assert!(t.store.lookup(&request).unwrap().is_none());
@@ -480,7 +618,11 @@ fn testLoadsBodyEval(t: Test) {
 
 fn vary_write(t: &Test, server: &[(&str, &str)], body: &str, vary: &[&str]) -> RequestHandle {
     let req = create_with("/foo", "get", server, None);
-    let res = new_response(body, 200, &[("vary", many(vary)), ("X-Body-Eval", one("SSI"))]);
+    let res = new_response(
+        body,
+        200,
+        &[("vary", many(vary)), ("X-Body-Eval", one("SSI"))],
+    );
     t.store.write(&req, &res).unwrap();
     req
 }
@@ -494,12 +636,22 @@ fn looked_up(t: &Test, request: &RequestHandle) -> Option<String> {
 #[rstest]
 fn testWriteWithMultipleVaryAndCachedAllResponse(t: Test) {
     let content1 = eval_body('a', 'b', false);
-    let req1 = vary_write(&t, &[("HTTP_FOO", "foo"), ("HTTP_BAR", "bar")], &content1, &["Foo", "Bar"]);
+    let req1 = vary_write(
+        &t,
+        &[("HTTP_FOO", "foo"), ("HTTP_BAR", "bar")],
+        &content1,
+        &["Foo", "Bar"],
+    );
 
     assert_eq!(Some(content1.clone()), looked_up(&t, &req1));
 
     let content2 = eval_body('b', 'a', false);
-    let req2 = vary_write(&t, &[("HTTP_FOO", "foo"), ("HTTP_BAR", "foobar")], &content2, &["Foo", "Bar"]);
+    let req2 = vary_write(
+        &t,
+        &[("HTTP_FOO", "foo"), ("HTTP_BAR", "foobar")],
+        &content2,
+        &["Foo", "Bar"],
+    );
 
     assert_eq!(Some(content2), looked_up(&t, &req2));
 
@@ -511,12 +663,22 @@ fn testWriteWithMultipleVaryAndCachedAllResponse(t: Test) {
 #[rstest]
 fn testWriteWithMultipleVaryAndCachedLastResponse(t: Test) {
     let content1 = eval_body('a', 'b', false);
-    let req1 = vary_write(&t, &[("HTTP_FOO", "foo"), ("HTTP_BAR", "bar")], &content1, &["Foo", "Bar"]);
+    let req1 = vary_write(
+        &t,
+        &[("HTTP_FOO", "foo"), ("HTTP_BAR", "bar")],
+        &content1,
+        &["Foo", "Bar"],
+    );
 
     assert_eq!(Some(content1), looked_up(&t, &req1));
 
     let content2 = eval_body('b', 'a', false);
-    let req2 = vary_write(&t, &[("HTTP_FOO", "foo"), ("HTTP_BAR", "bar")], &content2, &["Foo", "Bar"]);
+    let req2 = vary_write(
+        &t,
+        &[("HTTP_FOO", "foo"), ("HTTP_BAR", "bar")],
+        &content2,
+        &["Foo", "Bar"],
+    );
 
     assert_eq!(Some(content2.clone()), looked_up(&t, &req2));
 
@@ -528,10 +690,20 @@ fn testWriteWithMultipleVaryAndCachedLastResponse(t: Test) {
 #[rstest]
 fn testWriteWithChangingVary(t: Test) {
     let content1 = eval_body('a', 'b', false);
-    let req1 = vary_write(&t, &[("HTTP_FOO", "foo"), ("HTTP_BAR", "bar")], &content1, &["Foo", "bar", "foobar"]);
+    let req1 = vary_write(
+        &t,
+        &[("HTTP_FOO", "foo"), ("HTTP_BAR", "bar")],
+        &content1,
+        &["Foo", "bar", "foobar"],
+    );
 
     let content2 = eval_body('b', 'a', false);
-    let req2 = vary_write(&t, &[("HTTP_FOO", "foo"), ("HTTP_FOOBAR", "bar")], &content2, &["Foo", "foobar"]);
+    let req2 = vary_write(
+        &t,
+        &[("HTTP_FOO", "foo"), ("HTTP_FOOBAR", "bar")],
+        &content2,
+        &["Foo", "foobar"],
+    );
 
     assert_eq!(Some(content2), looked_up(&t, &req2));
 
@@ -543,10 +715,20 @@ fn testWriteWithChangingVary(t: Test) {
 #[rstest]
 fn testWriteWithRemoveVaryAndAllHeadersOnTheList(t: Test) {
     let content1 = eval_body('a', 'b', false);
-    let req1 = vary_write(&t, &[("HTTP_FOO", "foo"), ("HTTP_FOOBAR", "bar")], &content1, &["Foo", "bar", "foobar"]);
+    let req1 = vary_write(
+        &t,
+        &[("HTTP_FOO", "foo"), ("HTTP_FOOBAR", "bar")],
+        &content1,
+        &["Foo", "bar", "foobar"],
+    );
 
     let content2 = eval_body('b', 'a', false);
-    let req2 = vary_write(&t, &[("HTTP_FOO", "foo"), ("HTTP_FOOBAR", "bar")], &content2, &["Foo", "foobar"]);
+    let req2 = vary_write(
+        &t,
+        &[("HTTP_FOO", "foo"), ("HTTP_FOOBAR", "bar")],
+        &content2,
+        &["Foo", "foobar"],
+    );
 
     assert_eq!(Some(content2.clone()), looked_up(&t, &req2));
 
@@ -558,12 +740,21 @@ fn testWriteWithRemoveVaryAndAllHeadersOnTheList(t: Test) {
 #[rstest]
 fn testWriteWithAddingVaryAndAllHeadersOnTheList(t: Test) {
     let content1 = eval_body('a', 'b', false);
-    let req1 = vary_write(&t, &[("HTTP_FOO", "foo"), ("HTTP_FOOBAR", "bar")], &content1, &["Foo", "foobar"]);
+    let req1 = vary_write(
+        &t,
+        &[("HTTP_FOO", "foo"), ("HTTP_FOOBAR", "bar")],
+        &content1,
+        &["Foo", "foobar"],
+    );
 
     let content2 = eval_body('b', 'a', false);
     let req2 = vary_write(
         &t,
-        &[("HTTP_FOO", "foo"), ("HTTP_BAR", "foobar"), ("HTTP_FOOBAR", "bar")],
+        &[
+            ("HTTP_FOO", "foo"),
+            ("HTTP_BAR", "foobar"),
+            ("HTTP_FOOBAR", "bar"),
+        ],
         &content2,
         &["Foo", "bar", "foobar"],
     );
