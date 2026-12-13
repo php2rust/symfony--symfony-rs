@@ -1,5 +1,5 @@
 //! Port of PHP's ext-redis `\RedisCluster` (phpredis 6.3) and of Symfony's
-//! lazy `RedisClusterProxy` (feature `redis`), as RedisTrait uses them.
+//! lazy `RedisClusterProxy` (feature `redis`), as `RedisTrait` uses them.
 //!
 //! The cluster is read from a seed with `CLUSTER SLOTS`; each master is
 //! a [`Redis`] (the `php_redis` port), and a key goes to the master of its
@@ -54,6 +54,9 @@ fn crc16(data: &[u8]) -> u16 {
     }
     crc
 }
+
+/// The master of a slot and the positions of the keys in it.
+type SlotGroup = (Arc<Redis>, Vec<usize>);
 
 /// The hash slot of a key: of its `{...}` part when that part is not
 /// empty.
@@ -342,8 +345,7 @@ impl RedisCluster {
             .prefix
             .as_ref()
             .and_then(Value::to_php_string)
-            .map(|p| p.as_bytes().to_vec())
-            .unwrap_or_default()
+            .map_or_else(Vec::new, |p| p.as_bytes().to_vec())
     }
 
     /// `getLastError()`.
@@ -403,26 +405,22 @@ impl RedisCluster {
     /// The keys grouped by slot (as phpredis does: a multi-key command
     /// must not cross slots), with the master of each slot and the key
     /// positions.
-    fn by_slot(&self, keys: &[Vec<u8>]) -> Result<Vec<(Arc<Redis>, Vec<usize>)>, Throwable> {
+    fn by_slot(&self, keys: &[Vec<u8>]) -> Result<Vec<SlotGroup>, Throwable> {
         let nodes = self.nodes()?;
         let prefix = self.prefix();
-        let mut groups: Vec<(u16, Arc<Redis>, Vec<usize>)> = Vec::new();
+        let mut groups: Vec<(u16, SlotGroup)> = Vec::new();
         for (i, key) in keys.iter().enumerate() {
             let mut full = prefix.clone();
             full.extend_from_slice(key);
             let slot = key_slot(&full);
-            match groups.iter_mut().find(|(s, _, _)| *s == slot) {
-                Some((_, _, list)) => list.push(i),
-                None => {
-                    let master = &nodes.masters[nodes.slots[usize::from(slot)]].2;
-                    groups.push((slot, Arc::clone(master), vec![i]));
-                }
+            if let Some((_, (_, list))) = groups.iter_mut().find(|(s, _)| *s == slot) {
+                list.push(i);
+            } else {
+                let master = &nodes.masters[nodes.slots[usize::from(slot)]].2;
+                groups.push((slot, (Arc::clone(master), vec![i])));
             }
         }
-        Ok(groups
-            .into_iter()
-            .map(|(_, redis, list)| (redis, list))
-            .collect())
+        Ok(groups.into_iter().map(|(_, group)| group).collect())
     }
 
     /// `mget($keys)`: the values, `false` for a missing key.
