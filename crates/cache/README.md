@@ -36,9 +36,8 @@ php-value's clock, so ClockMock (`time-sensitive`) tests run with
 `PhpArrayAdapter` writes the objects symfony-var-exporter can describe
 (`stdClass` and the classes registered with its `deep_clone`);
 PhpArrayAdapterTest's `testStore` and `testNotUnserializable` are pending
-(they store internal objects and closures); `testClearPrefix`,
-`testClearPrefixWithUnderscore`, `testGetMetadata` and
-PhpArrayAdapterWithFallbackTest (they use `FilesystemAdapter`) are not ported yet.
+(they store internal objects and closures). PhpArrayAdapterWithFallbackTest
+(14 of 14 that upstream runs) is in `tests/php_array_adapter_with_fallback_test.rs`.
 
 Not ported yet: the other adapters (APCu, Redis,
 Memcached, PDO, DBAL, chain, proxy, the other tag-aware ones), the PSR-16 `Psr16Cache`,

@@ -247,7 +247,7 @@ where
 
 pub fn test_namespaces_and_tags<C: Case>()
 where
-    C::Pool: TagAwareAdapterInterface,
+    C::Pool: TagAwareAdapterInterface + NamespacedPoolInterface,
 {
     let _clock = time_sensitive();
     let pool = create_cache_pool::<C>("testNamespacesAndTags");

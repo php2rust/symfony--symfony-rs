@@ -31,7 +31,7 @@ use symfony_cache_contracts::{
 /// A test class: the pool its `createCachePool()` makes.
 pub trait Case {
     /// The pool.
-    type Pool: AdapterInterface + CacheInterface<Item = CacheItem> + NamespacedPoolInterface;
+    type Pool: AdapterInterface + CacheInterface<Item = CacheItem>;
 
     /// A name for the test's directory.
     const LABEL: &'static str;
@@ -535,7 +535,10 @@ pub fn test_errors_dont_invalidate<C: Case>() {
     assert_eq!(cache.get_item(b"foo").unwrap().get(), Value::from("bar"));
 }
 
-pub fn test_namespaces<C: Case>() {
+pub fn test_namespaces<C: Case>()
+where
+    C::Pool: NamespacedPoolInterface,
+{
     let _clock = time_sensitive();
     let cache = create_cache_pool::<C>("testNamespaces");
 

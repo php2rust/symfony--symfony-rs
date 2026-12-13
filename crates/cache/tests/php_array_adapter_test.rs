@@ -1,7 +1,9 @@
 //! PhpArrayAdapterTest.php at symfony/cache
-//! 385f37a95296a9d4bc0204c9c49ee4765d4fe989: the tests that need neither
-//! objects (`VarExporter` exports none here) nor `FilesystemAdapter` (not
-//! ported). Names and assertions are PHPUnit's. `PhpArrayAdapterWrapper`
+//! 385f37a95296a9d4bc0204c9c49ee4765d4fe989: the tests that need no
+//! objects (`VarExporter` exports none here). Names and assertions are
+//! PHPUnit's. `testGetMetadata`, `testClearPrefix` and
+//! `testClearPrefixWithUnderscore` use a `FilesystemAdapter` fallback, as
+//! upstream's `createCachePool()` does for them. `PhpArrayAdapterWrapper`
 //! is the test's subclass whose `save()` warms the file up again with
 //! every value saved so far.
 //!
@@ -313,4 +315,38 @@ fn clear_removes_the_file() {
             .has_item(b"foo")
             .unwrap()
     );
+}
+
+/// `createCachePool()` for `testGetMetadata`, `testClearPrefix` and
+/// `testClearPrefixWithUnderscore`: `new PhpArrayAdapter(self::$file, new
+/// FilesystemAdapter())`.
+struct FilesystemFallbackCase;
+
+impl crate::adapter_test_case::Case for FilesystemFallbackCase {
+    type Pool = PhpArrayAdapter<symfony_cache::FilesystemAdapter>;
+
+    const LABEL: &'static str = "php-array";
+
+    fn create(dir: &[u8], default_lifetime: i64) -> Self::Pool {
+        let file = [dir, b"/php-array-adapter-test.php"].concat();
+        let fallback =
+            symfony_cache::FilesystemAdapter::create(b"", default_lifetime, Some(dir), None)
+                .unwrap();
+        PhpArrayAdapter::new(file, fallback)
+    }
+}
+
+#[test]
+fn testGetMetadata() {
+    crate::adapter_test_case::test_get_metadata::<FilesystemFallbackCase>();
+}
+
+#[test]
+fn testClearPrefix() {
+    crate::adapter_test_case::test_clear_prefix::<FilesystemFallbackCase>();
+}
+
+#[test]
+fn testClearPrefixWithUnderscore() {
+    crate::adapter_test_case::test_clear_prefix_with_underscore::<FilesystemFallbackCase>();
 }
