@@ -7,7 +7,7 @@ CacheWarmer/TranslationsCacheWarmer.php	TranslationsCacheWarmer	32	ported	crates
 CacheWarmer/ValidatorCacheWarmer.php	ValidatorCacheWarmer	56	ported	crates/framework-bundle/src/cache_warmer/validator_cache_warmer.rs
 Command/AboutCommand.php	AboutCommand	97	pending	
 Command/AbstractConfigCommand.php	AbstractConfigCommand	140	ported	crates/framework-bundle/src/command/abstract_config_command.rs
-Command/AssetsInstallCommand.php	AssetsInstallCommand	190	pending	
+Command/AssetsInstallCommand.php	AssetsInstallCommand	190	ported	crates/framework-bundle/src/command/assets_install_command.rs
 Command/BuildDebugContainerTrait.php	BuildDebugContainerTrait	39	ported	crates/framework-bundle/src/command/build_debug_container_trait.rs
 Command/CacheClearCommand.php	CacheClearCommand	211	pending	
 Command/CachePoolClearCommand.php	CachePoolClearCommand	104	ported	crates/framework-bundle/src/command/cache_pool_clear_command.rs

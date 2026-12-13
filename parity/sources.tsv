@@ -1238,6 +1238,7 @@ crates/filesystem/src/exception.rs	symfony/filesystem	Exception/FileNotFoundExce
 crates/filesystem/src/exception.rs	symfony/filesystem	Exception/InvalidArgumentException.php	43d109c803d22c00bb820ed45df250b6a8792ca2
 crates/filesystem/src/exception.rs	symfony/filesystem	Exception/RuntimeException.php	43d109c803d22c00bb820ed45df250b6a8792ca2
 crates/filesystem/src/filesystem.rs	symfony/filesystem	Filesystem.php	43d109c803d22c00bb820ed45df250b6a8792ca2
+crates/filesystem/src/links.rs	symfony/filesystem	Filesystem.php	43d109c803d22c00bb820ed45df250b6a8792ca2
 crates/filesystem/src/path.rs	symfony/filesystem	Path.php	43d109c803d22c00bb820ed45df250b6a8792ca2
 crates/filesystem/tests/filesystem_test.rs	symfony/filesystem	Tests/FilesystemTest.php	43d109c803d22c00bb820ed45df250b6a8792ca2
 crates/filesystem/tests/filesystem_test.rs	symfony/filesystem	Tests/FilesystemTestCase.php	43d109c803d22c00bb820ed45df250b6a8792ca2
@@ -1633,6 +1634,7 @@ crates/framework-bundle/src/cache_warmer/serializer_cache_warmer.rs	symfony/fram
 crates/framework-bundle/src/cache_warmer/translations_cache_warmer.rs	symfony/framework-bundle	CacheWarmer/TranslationsCacheWarmer.php	2332352f43f6689c3b1289ca0bb324c006f906c3
 crates/framework-bundle/src/cache_warmer/validator_cache_warmer.rs	symfony/framework-bundle	CacheWarmer/ValidatorCacheWarmer.php	2332352f43f6689c3b1289ca0bb324c006f906c3
 crates/framework-bundle/src/command/abstract_config_command.rs	symfony/framework-bundle	Command/AbstractConfigCommand.php	2332352f43f6689c3b1289ca0bb324c006f906c3
+crates/framework-bundle/src/command/assets_install_command.rs	symfony/framework-bundle	Command/AssetsInstallCommand.php	2332352f43f6689c3b1289ca0bb324c006f906c3
 crates/framework-bundle/src/command/build_debug_container_trait.rs	symfony/framework-bundle	Command/BuildDebugContainerTrait.php	2332352f43f6689c3b1289ca0bb324c006f906c3
 crates/framework-bundle/src/command/cache_pool_clear_command.rs	symfony/framework-bundle	Command/CachePoolClearCommand.php	2332352f43f6689c3b1289ca0bb324c006f906c3
 crates/framework-bundle/src/command/cache_pool_delete_command.rs	symfony/framework-bundle	Command/CachePoolDeleteCommand.php	2332352f43f6689c3b1289ca0bb324c006f906c3
