@@ -22,6 +22,9 @@ fn authenticated_host() -> Option<String> {
     host
 }
 
+/// The value `testPconnectSelectsCorrectDatabase` sets on database 1.
+const CACHE_VALUE_ON_DB1: &str = "I should only be on database 1";
+
 fn redis_of(connection: &RedisConnection) -> &Redis {
     connection.as_redis().expect("a \\Redis")
 }
@@ -56,7 +59,6 @@ fn testPconnectSelectsCorrectDatabase() {
     let dsn = format!("redis://{}", redis_host());
 
     let cache_key = b"testPconnectSelectsCorrectDatabase";
-    const CACHE_VALUE_ON_DB1: &str = "I should only be on database 1";
 
     // First connect to database 1 and set a value there so we can
     // identify this database:
