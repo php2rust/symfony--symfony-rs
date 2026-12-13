@@ -146,7 +146,7 @@ impl DefaultMarshaller {
 
 /// The exception `serialize()` throws for a value, if any: PHP refuses
 /// closures and generators.
-fn not_serializable(value: &Value) -> Option<String> {
+pub(crate) fn not_serializable(value: &Value) -> Option<String> {
     match value {
         Value::Array(array) => array.iter().find_map(|(_, v)| not_serializable(v)),
         Value::Object(object) => {

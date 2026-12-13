@@ -17,6 +17,7 @@
 pub mod abstract_adapter;
 pub mod abstract_tag_aware_adapter;
 pub mod adapter;
+pub mod apcu_adapter;
 pub mod array_adapter;
 pub mod cache_item;
 pub mod chain_adapter;
@@ -39,6 +40,7 @@ pub mod messenger;
 pub mod null_adapter;
 #[cfg(feature = "pdo")]
 pub mod pdo_adapter;
+pub mod php_apcu;
 pub mod php_array_adapter;
 pub mod php_files_adapter;
 #[cfg(feature = "redis")]
