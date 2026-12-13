@@ -1,0 +1,178 @@
+//! PHPUnit's mocks and stubs of the Doctrine interfaces the tests use.
+//!
+//! Upstream: none
+
+use std::sync::atomic::{AtomicUsize, Ordering};
+use std::sync::{Arc, Mutex};
+
+use php_value::{Object, PhpArray, Thrown, Value};
+use php2rust_doctrine_persistence::mapping::{ClassMetadata, ClassMetadataFactory};
+use php2rust_doctrine_persistence::{ObjectManager, ObjectRepository};
+use symfony_doctrine_bridge::form::choice_list::{EntityLoaderInterface, IdReaderInterface};
+use symfony_form::exception::Error;
+
+/// `createMock(ObjectRepository::class)`: `findAll()` returns `all` and
+/// counts its calls.
+#[derive(Default)]
+pub struct MockRepository {
+    pub all: Mutex<Vec<Object>>,
+    pub find_all_calls: AtomicUsize,
+}
+
+impl MockRepository {
+    pub fn find_all_calls(&self) -> usize {
+        self.find_all_calls.load(Ordering::SeqCst)
+    }
+}
+
+impl ObjectRepository for MockRepository {
+    fn find(&self, _: &Value) -> Result<Option<Object>, Thrown> {
+        panic!("find() is not expected")
+    }
+
+    fn find_all(&self) -> Result<Vec<Object>, Thrown> {
+        self.find_all_calls.fetch_add(1, Ordering::SeqCst);
+        Ok(self.all.lock().unwrap().clone())
+    }
+
+    fn find_by(
+        &self,
+        _: &PhpArray,
+        _: Option<&PhpArray>,
+        _: Option<i64>,
+        _: Option<i64>,
+    ) -> Result<Vec<Object>, Thrown> {
+        panic!("findBy() is not expected")
+    }
+
+    fn find_one_by(&self, _: &PhpArray) -> Result<Option<Object>, Thrown> {
+        panic!("findOneBy() is not expected")
+    }
+
+    fn get_class_name(&self) -> String {
+        "stdClass".to_owned()
+    }
+}
+
+/// `createStub(ObjectManager::class)`: `getRepository()` returns
+/// `repository`, `getClassMetadata()` returns `metadata`.
+pub struct StubObjectManager {
+    pub repository: Arc<MockRepository>,
+    pub metadata: Arc<dyn ClassMetadata>,
+}
+
+impl ObjectManager for StubObjectManager {
+    fn find(&self, _: &str, _: &Value) -> Result<Option<Object>, Thrown> {
+        Ok(None)
+    }
+
+    fn persist(&self, _: &Object) -> Result<(), Thrown> {
+        Ok(())
+    }
+
+    fn remove(&self, _: &Object) -> Result<(), Thrown> {
+        Ok(())
+    }
+
+    fn clear(&self) -> Result<(), Thrown> {
+        Ok(())
+    }
+
+    fn detach(&self, _: &Object) -> Result<(), Thrown> {
+        Ok(())
+    }
+
+    fn refresh(&self, _: &Object) -> Result<(), Thrown> {
+        Ok(())
+    }
+
+    fn flush(&self) -> Result<(), Thrown> {
+        Ok(())
+    }
+
+    fn get_repository(&self, _: &str) -> Result<Arc<dyn ObjectRepository>, Thrown> {
+        Ok(Arc::clone(&self.repository) as Arc<dyn ObjectRepository>)
+    }
+
+    fn get_class_metadata(&self, _: &str) -> Result<Arc<dyn ClassMetadata>, Thrown> {
+        Ok(Arc::clone(&self.metadata))
+    }
+
+    fn get_metadata_factory(&self) -> Arc<dyn ClassMetadataFactory> {
+        panic!("getMetadataFactory() is not expected")
+    }
+
+    fn initialize_object(&self, _: &Object) -> Result<(), Thrown> {
+        Ok(())
+    }
+
+    fn is_uninitialized_object(&self, _: &Value) -> bool {
+        false
+    }
+
+    fn contains(&self, _: &Object) -> bool {
+        false
+    }
+}
+
+/// `createMock(IdReader::class)`: `isSingleId()`, `getIdField()` and
+/// `getIdValue()` (a map of objects to ids) as configured; counts the
+/// `getIdValue()` calls.
+#[derive(Default)]
+pub struct MockIdReader {
+    pub single_id: bool,
+    pub id_field: String,
+    pub id_values: Vec<(Value, String)>,
+    pub get_id_value_calls: AtomicUsize,
+    pub is_single_id_calls: AtomicUsize,
+}
+
+impl IdReaderInterface for MockIdReader {
+    fn is_single_id(&self) -> bool {
+        self.is_single_id_calls.fetch_add(1, Ordering::SeqCst);
+        self.single_id
+    }
+
+    fn is_int_id(&self) -> bool {
+        false
+    }
+
+    fn get_id_value(&self, object: Option<&Value>) -> Result<String, Error> {
+        self.get_id_value_calls.fetch_add(1, Ordering::SeqCst);
+        let object = object.cloned().unwrap_or_default();
+        Ok(self
+            .id_values
+            .iter()
+            .find(|(o, _)| o.identical(&object))
+            .map(|(_, id)| id.clone())
+            .unwrap_or_default())
+    }
+
+    fn get_id_field(&self) -> String {
+        self.id_field.clone()
+    }
+}
+
+/// `createMock(EntityLoaderInterface::class)`: returns `entities`, and
+/// records the `getEntitiesByIds()` calls.
+#[derive(Default)]
+pub struct MockEntityLoader {
+    pub entities: PhpArray,
+    pub get_entities_calls: AtomicUsize,
+    pub by_ids: Mutex<Vec<(String, PhpArray)>>,
+}
+
+impl EntityLoaderInterface for MockEntityLoader {
+    fn get_entities(&self) -> Result<PhpArray, Error> {
+        self.get_entities_calls.fetch_add(1, Ordering::SeqCst);
+        Ok(self.entities.clone())
+    }
+
+    fn get_entities_by_ids(&self, identifier: &str, values: &PhpArray) -> Result<PhpArray, Error> {
+        self.by_ids
+            .lock()
+            .unwrap()
+            .push((identifier.to_owned(), values.clone()));
+        Ok(self.entities.clone())
+    }
+}

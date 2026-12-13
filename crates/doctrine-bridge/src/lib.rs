@@ -3,3 +3,5 @@
 //! Doctrine services).
 //!
 //! Upstream: none
+
+pub mod form;
