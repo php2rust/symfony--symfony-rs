@@ -34,7 +34,7 @@ pub type CallbackWrapper = Arc<
 >;
 
 /// What `$setMetadata` did to `$metadata`.
-enum MetadataChange {
+pub(crate) enum MetadataChange {
     Set { expiry: f64, ctime: i64 },
     Unset,
 }
@@ -44,7 +44,7 @@ fn lock<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
 }
 
 /// `$setMetadata($item, $startTime, $metadata)`.
-fn set_metadata(item: &mut CacheItem, start_time: f64) -> MetadataChange {
+pub(crate) fn set_metadata(item: &mut CacheItem, start_time: f64) -> MetadataChange {
     let end_time = microtime();
     match item.expiry {
         Some(expiry) if expiry > end_time => {

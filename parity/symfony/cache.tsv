@@ -266,12 +266,12 @@ Tests/Adapter/PhpArrayAdapterTest.php	PhpArrayAdapterTest::testExpiration	n/a: u
 Tests/Adapter/PhpArrayAdapterTest.php	PhpArrayAdapterTest::testGet	n/a: upstream skips it: PhpArrayAdapter is read-only	
 Tests/Adapter/PhpArrayAdapterTest.php	PhpArrayAdapterTest::testGetMetadata	ported	crates/cache/tests/php_array_adapter_test.rs::testGetMetadata
 Tests/Adapter/PhpArrayAdapterTest.php	PhpArrayAdapterTest::testNamespaces	n/a: upstream skips it: PhpArrayAdapter does not support namespaces	
-Tests/Adapter/PhpArrayAdapterTest.php	PhpArrayAdapterTest::testNotUnserializable	pending	
+Tests/Adapter/PhpArrayAdapterTest.php	PhpArrayAdapterTest::testNotUnserializable	ported	crates/cache/tests/php_array_adapter_test.rs::testNotUnserializable
 Tests/Adapter/PhpArrayAdapterTest.php	PhpArrayAdapterTest::testNullByteInKey	ported	crates/cache/tests/php_array_adapter_test.rs::testNullByteInKey
 Tests/Adapter/PhpArrayAdapterTest.php	PhpArrayAdapterTest::testNumericKeysWorkAfterMemoryLeakPrevention	ported	crates/cache/tests/php_array_adapter_test.rs::testNumericKeysWorkAfterMemoryLeakPrevention
 Tests/Adapter/PhpArrayAdapterTest.php	PhpArrayAdapterTest::testPrune	n/a: upstream skips it: PhpArrayAdapter just proxies	
 Tests/Adapter/PhpArrayAdapterTest.php	PhpArrayAdapterTest::testRecursiveGet	n/a: upstream skips it: PhpArrayAdapter is read-only	
-Tests/Adapter/PhpArrayAdapterTest.php	PhpArrayAdapterTest::testStore	pending	
+Tests/Adapter/PhpArrayAdapterTest.php	PhpArrayAdapterTest::testStore	n/a: the value arrayWithRefs holds a PHP reference (&$arrayWithRefs[0]) and serialize() shows it as R:2; php-value has no references	
 Tests/Adapter/PhpArrayAdapterTest.php	PhpArrayAdapterTest::testStoredFile	ported	crates/cache/tests/php_array_adapter_test.rs::testStoredFile
 Tests/Adapter/PhpArrayAdapterTest.php	PhpArrayAdapterTest::testWarmUpWhenTheDirectoryIsCreatedConcurrently	n/a: set_error_handler() runs code inside the warning of PHP's mkdir(); Rust has no such hook	
 Tests/Adapter/PhpArrayAdapterTest.php	PhpArrayAdapterTest::testWeirdDataMatchingMetadataWrappedValues	ported	crates/cache/tests/php_array_adapter_test.rs::testWeirdDataMatchingMetadataWrappedValues
@@ -1054,9 +1054,9 @@ Tests/Marshaller/SodiumMarshallerTest.php	SodiumMarshallerTest::testUnmarshallDo
 Tests/Marshaller/SodiumMarshallerTest.php	SodiumMarshallerTest::testUnmarshallForwardsEmptyValues	ported	crates/cache/tests/sodium_marshaller_test.rs::testUnmarshallForwardsEmptyValues
 Tests/Marshaller/SodiumMarshallerTest.php	SodiumMarshallerTest::testUnmarshallThrowsOnUnencryptedValues	ported	crates/cache/tests/sodium_marshaller_test.rs::testUnmarshallThrowsOnUnencryptedValues
 Tests/Marshaller/SodiumMarshallerTest.php	SodiumMarshallerTest::testUnmarshallThrowsWhenNoKeyMatches	ported	crates/cache/tests/sodium_marshaller_test.rs::testUnmarshallThrowsWhenNoKeyMatches
-Tests/Messenger/EarlyExpirationDispatcherTest.php	EarlyExpirationDispatcherTest::testEarlyExpiration	pending	
-Tests/Messenger/EarlyExpirationDispatcherTest.php	EarlyExpirationDispatcherTest::testFetch	pending	
-Tests/Messenger/EarlyExpirationHandlerTest.php	EarlyExpirationHandlerTest::testHandle	pending	
+Tests/Messenger/EarlyExpirationDispatcherTest.php	EarlyExpirationDispatcherTest::testEarlyExpiration	ported	crates/cache/tests/early_expiration_dispatcher_test.rs::testEarlyExpiration
+Tests/Messenger/EarlyExpirationDispatcherTest.php	EarlyExpirationDispatcherTest::testFetch	ported	crates/cache/tests/early_expiration_dispatcher_test.rs::testFetch
+Tests/Messenger/EarlyExpirationHandlerTest.php	EarlyExpirationHandlerTest::testHandle	ported	crates/cache/tests/early_expiration_handler_test.rs::testHandle
 Tests/Messenger/EarlyExpirationMessageTest.php	EarlyExpirationMessageTest::testCreate	ported	crates/cache/tests/early_expiration_message_test.rs::testCreate
 Tests/Messenger/EarlyExpirationMessageTest.php	EarlyExpirationMessageTest::testCreateWithAnonymousClosure	ported	crates/cache/tests/early_expiration_message_test.rs::testCreateWithAnonymousClosure
 Tests/Messenger/EarlyExpirationMessageTest.php	EarlyExpirationMessageTest::testCreateWithNonAnonymousClosureBoundToInstance	ported	crates/cache/tests/early_expiration_message_test.rs::testCreateWithNonAnonymousClosureBoundToInstance
