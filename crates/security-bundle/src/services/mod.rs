@@ -503,6 +503,11 @@ fn session_tracker_enabler(
     reason = "one constructor per class, as the service files list them"
 )]
 pub fn register_classes(registry: &mut ClassRegistry) {
+    // security-core's exceptions, as the kernel's browser passes them on
+    symfony_http_kernel::exception::register_throwable_conversion(|e| {
+        e.downcast_ref::<symfony_security_core::exception::Error>()
+            .map(symfony_security_core::exception::Error::to_thrown)
+    });
     // security-core
     add(registry, TOKEN_STORAGE, |_| {
         Ok(ServiceObject::with_methods(

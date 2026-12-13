@@ -115,7 +115,7 @@ const UNPORTED_TYPE_EXTENSIONS: &[(&str, &str)] = &[
 ];
 
 /// A method of a service object: its name and what it does.
-type Method<T> = (&'static str, fn(&T, &[Value]) -> Result<Value, Thrown>);
+pub type Method<T> = (&'static str, fn(&T, &[Value]) -> Result<Value, Thrown>);
 
 /// A form service: the Rust object behind its interface, as a PHP object
 /// of its class.
@@ -213,6 +213,22 @@ const CACHING_FACTORY_DECORATOR_INTERFACES: &[&str] = &[
 /// A form type as a PHP value.
 pub fn form_type_value(type_: FormTypeRef) -> Value {
     ServiceObject::value(type_.class(), FORM_TYPE_INTERFACE, type_)
+}
+
+/// A form type of class `class` as a PHP value that implements
+/// `interfaces` (`FormTypeInterface` and others, such as `ResetInterface`)
+/// and has `methods`.
+pub fn form_type_value_with_methods(
+    type_: FormTypeRef,
+    interfaces: &'static [&'static str],
+    methods: &'static [Method<dyn crate::form_type_interface::FormTypeInterface>],
+) -> Value {
+    Value::Object(Arc::new(ServiceObject {
+        class: type_.class().to_owned(),
+        interfaces,
+        inner: type_,
+        methods,
+    }))
 }
 
 /// The form type a value holds ([`form_type_value`]).
