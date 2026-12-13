@@ -4087,6 +4087,21 @@ dependencies = [
 ]
 
 [[package]]
+name = "symfony-uid"
+version = "0.1.0"
+dependencies = [
+ "getrandom 0.4.3",
+ "md-5",
+ "php2rust-date",
+ "php2rust-regex",
+ "php2rust-value",
+ "rstest",
+ "sha1 0.11.0",
+ "sha2 0.11.2",
+ "siphasher",
+]
+
+[[package]]
 name = "symfony-validator"
 version = "0.1.0"
 dependencies = [
