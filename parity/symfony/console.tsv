@@ -1113,20 +1113,20 @@ Tests/Tester/CommandTesterTest.php	CommandTesterTest::testAInvokableCommand	pend
 Tests/Tester/CommandTesterTest.php	CommandTesterTest::testAInvokableExtendedCommand	pending	
 Tests/Tester/CommandTesterTest.php	CommandTesterTest::testCallableMethodCommands	pending	
 Tests/Tester/CommandTesterTest.php	CommandTesterTest::testChoiceWithoutChoicesAndWithoutEnumThrowsException	pending	
-Tests/Tester/CommandTesterTest.php	CommandTesterTest::testCommandFromApplication	pending	
+Tests/Tester/CommandTesterTest.php	CommandTesterTest::testCommandFromApplication	ported	crates/console/tests/command_tester.rs::testCommandFromApplication
 Tests/Tester/CommandTesterTest.php	CommandTesterTest::testCommandWithDefaultInputs	ported	crates/console/tests/command_tester.rs::testCommandWithDefaultInputs
 Tests/Tester/CommandTesterTest.php	CommandTesterTest::testCommandWithInputs	ported	crates/console/tests/command_tester.rs::testCommandWithInputs
 Tests/Tester/CommandTesterTest.php	CommandTesterTest::testCommandWithMultilineInputs	ported	crates/console/tests/command_tester.rs::testCommandWithMultilineInputs
 Tests/Tester/CommandTesterTest.php	CommandTesterTest::testCommandWithQuestionsButNoInputs	ported	crates/console/tests/command_tester.rs::testCommandWithQuestionsButNoInputs
 Tests/Tester/CommandTesterTest.php	CommandTesterTest::testCommandWithWrongInputsNumber	ported	crates/console/tests/command_tester.rs::testCommandWithWrongInputsNumber
-Tests/Tester/CommandTesterTest.php	CommandTesterTest::testErrorOutput	pending	
-Tests/Tester/CommandTesterTest.php	CommandTesterTest::testExecute	pending	
-Tests/Tester/CommandTesterTest.php	CommandTesterTest::testGetDisplay	pending	
-Tests/Tester/CommandTesterTest.php	CommandTesterTest::testGetDisplayWithoutCallingExecuteBefore	pending	
-Tests/Tester/CommandTesterTest.php	CommandTesterTest::testGetInput	pending	
-Tests/Tester/CommandTesterTest.php	CommandTesterTest::testGetOutput	pending	
-Tests/Tester/CommandTesterTest.php	CommandTesterTest::testGetStatusCode	pending	
-Tests/Tester/CommandTesterTest.php	CommandTesterTest::testGetStatusCodeWithoutCallingExecuteBefore	pending	
+Tests/Tester/CommandTesterTest.php	CommandTesterTest::testErrorOutput	ported	crates/console/tests/command_tester.rs::testErrorOutput
+Tests/Tester/CommandTesterTest.php	CommandTesterTest::testExecute	ported	crates/console/tests/command_tester.rs::testExecute
+Tests/Tester/CommandTesterTest.php	CommandTesterTest::testGetDisplay	ported	crates/console/tests/command_tester.rs::testGetDisplay
+Tests/Tester/CommandTesterTest.php	CommandTesterTest::testGetDisplayWithoutCallingExecuteBefore	ported	crates/console/tests/command_tester.rs::testGetDisplayWithoutCallingExecuteBefore
+Tests/Tester/CommandTesterTest.php	CommandTesterTest::testGetInput	ported	crates/console/tests/command_tester.rs::testGetInput
+Tests/Tester/CommandTesterTest.php	CommandTesterTest::testGetOutput	ported	crates/console/tests/command_tester.rs::testGetOutput
+Tests/Tester/CommandTesterTest.php	CommandTesterTest::testGetStatusCode	ported	crates/console/tests/command_tester.rs::testGetStatusCode
+Tests/Tester/CommandTesterTest.php	CommandTesterTest::testGetStatusCodeWithoutCallingExecuteBefore	ported	crates/console/tests/command_tester.rs::testGetStatusCodeWithoutCallingExecuteBefore
 Tests/Tester/CommandTesterTest.php	CommandTesterTest::testInvokableDefinitionWithInputAttribute	pending	
 Tests/Tester/CommandTesterTest.php	CommandTesterTest::testInvokableWithFalsyAnswerInArrayQuestion	pending	
 Tests/Tester/CommandTesterTest.php	CommandTesterTest::testInvokableWithInputAttribute	pending	
@@ -1137,12 +1137,12 @@ Tests/Tester/CommandTesterTest.php	CommandTesterTest::testInvokableWithInteracti
 Tests/Tester/CommandTesterTest.php	CommandTesterTest::testInvokableWithInteractiveChoiceAttributeNonDefaultValues	pending	
 Tests/Tester/CommandTesterTest.php	CommandTesterTest::testInvokableWithInteractiveHiddenQuestionParameter	pending	
 Tests/Tester/CommandTesterTest.php	CommandTesterTest::testInvokableWithInteractiveQuestionParameter	pending	
-Tests/Tester/CommandTesterTest.php	CommandTesterTest::testItCanConfigureTheExecutedCommand	pending	
-Tests/Tester/CommandTesterTest.php	CommandTesterTest::testItCanTestACommandWritingAGenerator	pending	
-Tests/Tester/CommandTesterTest.php	CommandTesterTest::testItCanTestTheExecutionResult	pending	
+Tests/Tester/CommandTesterTest.php	CommandTesterTest::testItCanConfigureTheExecutedCommand	ported	crates/console/tests/command_tester.rs::testItCanConfigureTheExecutedCommand
+Tests/Tester/CommandTesterTest.php	CommandTesterTest::testItCanTestACommandWritingAGenerator	ported	crates/console/tests/command_tester.rs::testItCanTestACommandWritingAGenerator
+Tests/Tester/CommandTesterTest.php	CommandTesterTest::testItCanTestTheExecutionResult	ported	crates/console/tests/command_tester.rs::testItCanTestTheExecutionResult
 Tests/Tester/CommandTesterTest.php	CommandTesterTest::testItDoesNotConsumeAGeneratorDiscardedByVerbosity	pending	
-Tests/Tester/CommandTesterTest.php	CommandTesterTest::testItExecutesTheTestedCommandWithTheSameConfigAsThePreviousApiByDefault	pending	
-Tests/Tester/CommandTesterTest.php	CommandTesterTest::testItProvidesUserInputs	pending	
+Tests/Tester/CommandTesterTest.php	CommandTesterTest::testItExecutesTheTestedCommandWithTheSameConfigAsThePreviousApiByDefault	ported	crates/console/tests/command_tester.rs::testItExecutesTheTestedCommandWithTheSameConfigAsThePreviousApiByDefault
+Tests/Tester/CommandTesterTest.php	CommandTesterTest::testItProvidesUserInputs	ported	crates/console/tests/command_tester.rs::testItProvidesUserInputs
 Tests/Tester/CommandTesterTest.php	CommandTesterTest::testMethodBasedCommandWithApplication	pending	
 Tests/Tester/CommandTesterTest.php	CommandTesterTest::testSymfonyStyleCommandWithInputs	ported	crates/console/tests/command_tester.rs::testSymfonyStyleCommandWithInputs
 Tests/Tester/Constraint/CommandFailedTest.php	CommandFailedTest::testConstraint	pending	

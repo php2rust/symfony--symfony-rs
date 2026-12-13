@@ -5,15 +5,12 @@
 //! inputs `setInputs()` gives are a `php://memory` stream the input reads
 //! questions' answers from. With `capture_stderr_separately`, the output
 //! is a `ConsoleOutput` whose standard and error streams are both in
-//! memory. Not ported: `run()` with `ExecutionResult`, and the PHPUnit
-//! constraints.
+//! memory. `run()` gives an [`ExecutionResult`] over a [`TestOutput`].
+//! Not ported: the PHPUnit constraints.
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
 //! Upstream: symfony/console Tester/CommandTester.php Tester/TesterTrait.php
-
-use std::io::Write;
-use std::sync::{Arc, Mutex, PoisonError};
 
 use php_value::{Key, PhpArray, Value, stream};
 
@@ -25,6 +22,23 @@ use crate::input::input::Input;
 use crate::input::input_stream::InputStream;
 use crate::output::console_output::ConsoleOutput;
 use crate::output::output::{OutputInterface, StreamOutput, VERBOSITY_NORMAL};
+use crate::output::test_output::{MemoryStream, TestOutput};
+use crate::tester::execution_result::{ExecutionResult, Normalizer};
+
+/// `run()`'s options.
+#[derive(Clone, Default)]
+pub struct RunOptions {
+    /// `$interactiveInputs`.
+    pub interactive_inputs: Vec<String>,
+    /// `$interactive`.
+    pub interactive: Option<bool>,
+    /// `$decorated`.
+    pub decorated: Option<bool>,
+    /// `$verbosity`.
+    pub verbosity: Option<i64>,
+    /// `$normalizers`.
+    pub normalizers: Vec<Normalizer>,
+}
 
 /// `execute()`'s options.
 #[derive(Debug, Clone, Copy, Default)]
@@ -35,33 +49,6 @@ pub struct ExecuteOptions {
     pub decorated: Option<bool>,
     /// `verbosity`.
     pub verbosity: Option<i64>,
-}
-
-/// A `php://memory` stream that the tester reads after the run.
-#[derive(Debug, Clone, Default)]
-struct MemoryStream(Arc<Mutex<Vec<u8>>>);
-
-impl MemoryStream {
-    fn contents(&self) -> Vec<u8> {
-        self.0
-            .lock()
-            .unwrap_or_else(PoisonError::into_inner)
-            .clone()
-    }
-}
-
-impl Write for MemoryStream {
-    fn write(&mut self, buf: &[u8]) -> std::io::Result<usize> {
-        self.0
-            .lock()
-            .unwrap_or_else(PoisonError::into_inner)
-            .extend_from_slice(buf);
-        Ok(buf.len())
-    }
-
-    fn flush(&mut self) -> std::io::Result<()> {
-        Ok(())
-    }
 }
 
 /// `CommandTester`.
@@ -164,6 +151,34 @@ impl CommandTester {
         self.verbosity = level;
     }
 
+    /// `run($input, $interactiveInputs, $interactive, $decorated,
+    /// $verbosity, $normalizers)`: runs the command with the result-based
+    /// testing API.
+    ///
+    /// # Errors
+    ///
+    /// What the command's run throws.
+    pub fn run(&self, input: PhpArray, options: RunOptions) -> Result<ExecutionResult> {
+        let mut input = self.create_input_with(
+            input,
+            &options.interactive_inputs,
+            options.interactive.or(self.interactive),
+        )?;
+        let mut test_output = TestOutput::new(
+            options.decorated.unwrap_or(self.decorated),
+            options.verbosity.unwrap_or(self.verbosity),
+            None,
+        );
+        let status_code = self.command.lock().run(&mut input, &mut test_output)?;
+
+        Ok(ExecutionResult::new(
+            input.to_php_string(),
+            status_code,
+            test_output,
+            options.normalizers,
+        ))
+    }
+
     /// `execute($input, $options)`.
     pub fn execute(&mut self, input: PhpArray, options: ExecuteOptions) -> Result<i64> {
         let mut input = self.create_input(input, options.interactive.or(self.interactive))?;
@@ -212,7 +227,17 @@ impl CommandTester {
     }
 
     /// `createInput($input, $this->inputs, $interactive)`.
-    fn create_input(&self, mut parameters: PhpArray, interactive: Option<bool>) -> Result<Input> {
+    fn create_input(&self, parameters: PhpArray, interactive: Option<bool>) -> Result<Input> {
+        self.create_input_with(parameters, &self.inputs, interactive)
+    }
+
+    /// `createInput($input, $interactiveInputs, $interactive)`.
+    fn create_input_with(
+        &self,
+        mut parameters: PhpArray,
+        interactive_inputs: &[String],
+        interactive: Option<bool>,
+    ) -> Result<Input> {
         let (name, app_has_command) = {
             let command = self.command.lock();
             let app_has_command = match command.get_application() {
@@ -242,7 +267,7 @@ impl CommandTester {
 
         let mut input = Input::array(parameters, None)?;
         // Use an in-memory input stream even if no inputs are set so that QuestionHelper::ask() does not rely on the blocking STDIN.
-        input.set_stream(Self::create_stream(&self.inputs)?);
+        input.set_stream(Self::create_stream(interactive_inputs)?);
         if let Some(interactive) = interactive {
             input.set_interactive(interactive);
         }
