@@ -9,7 +9,7 @@ Adapter/CouchbaseCollectionAdapter.php	CouchbaseCollectionAdapter	145	pending
 Adapter/DoctrineDbalAdapter.php	DoctrineDbalAdapter	349	ported	crates/cache/src/doctrine_dbal_adapter.rs
 Adapter/FilesystemAdapter.php	FilesystemAdapter	15	ported	crates/cache/src/filesystem_adapter.rs
 Adapter/FilesystemTagAwareAdapter.php	FilesystemTagAwareAdapter	203	ported	crates/cache/src/filesystem_tag_aware_adapter.rs
-Adapter/MemcachedAdapter.php	MemcachedAdapter	244	pending	
+Adapter/MemcachedAdapter.php	MemcachedAdapter	244	ported	crates/cache/src/memcached_adapter.rs
 Adapter/NullAdapter.php	NullAdapter	83	ported	crates/cache/src/null_adapter.rs
 Adapter/ParameterNormalizer.php	ParameterNormalizer	18	pending	
 Adapter/PdoAdapter.php	PdoAdapter	310	ported	crates/cache/src/pdo_adapter.rs

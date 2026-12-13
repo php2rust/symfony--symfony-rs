@@ -30,11 +30,14 @@ pub mod dependency_injection;
 #[cfg(feature = "doctrine-dbal")]
 pub mod doctrine_dbal_adapter;
 pub mod exception;
+pub mod fastlz;
 pub mod filesystem_adapter;
 pub mod filesystem_common;
 pub mod filesystem_tag_aware_adapter;
 pub mod lock_registry;
 pub mod marshaller;
+#[cfg(feature = "memcached")]
+pub mod memcached_adapter;
 #[cfg(feature = "messenger")]
 pub mod messenger;
 pub mod null_adapter;
@@ -43,6 +46,8 @@ pub mod pdo_adapter;
 pub mod php_apcu;
 pub mod php_array_adapter;
 pub mod php_files_adapter;
+#[cfg(feature = "memcached")]
+pub mod php_memcached;
 #[cfg(feature = "redis")]
 pub mod php_redis;
 #[cfg(feature = "redis")]

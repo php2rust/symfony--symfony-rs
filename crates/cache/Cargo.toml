@@ -28,6 +28,10 @@ doctrine-dbal = ["dep:php2rust-doctrine-dbal"]
 # Adapter/RedisAdapter.php and RedisTagAwareAdapter.php over the redis
 # crate (PLAN.md stack row "Redis client").
 redis = ["dep:predis", "dep:redis"]
+# Adapter/MemcachedAdapter.php over an ext-memcached client of our own
+# (php_memcached; PLAN.md stack row "Memcached client"); MD5 places keys
+# on libketama's continuum.
+memcached = ["dep:md-5"]
 # Psr16Cache.php and Adapter/Psr16Adapter.php (psr/simple-cache is in
 # upstream's require-dev only).
 simple-cache = ["dep:psr-simple-cache"]
@@ -43,6 +47,8 @@ crc32fast = "1.5.0"
 # DeflateMarshaller: gzdeflate()/gzinflate() (PLAN.md stack row "gzip and
 # deflate for HttpClient").
 flate2 = "1.1.11"
+# Memcached: libketama's MD5 continuum (feature memcached).
+md-5 = { version = "0.11.0", optional = true }
 getrandom = "0.4.3"
 # PdoAdapter and DoctrineDbalAdapter: the connections of the Doctrine DBAL
 # port; PdoAdapter: the driver-level connections of the Doctrine DBAL port stand
@@ -84,7 +90,7 @@ twox-hash = { version = "2.1.5", default-features = false, features = ["xxhash3_
 psr-simple-cache = { workspace = true }
 # LockRegistryTest: abs(crc32($key)) % 2, the slot of a key.
 crc32fast = "1.5.0"
-symfony-cache = { path = ".", features = ["data-collector", "dependency-injection", "doctrine-dbal", "messenger", "pdo", "redis", "simple-cache", "sodium"] }
+symfony-cache = { path = ".", features = ["data-collector", "dependency-injection", "doctrine-dbal", "memcached", "messenger", "pdo", "redis", "simple-cache", "sodium"] }
 symfony-dependency-injection = { path = "../dependency-injection" }
 # CachePoolPassTest dumps a compiled container (upstream's PhpDumper).
 symfony-di-emitter = { path = "../di-emitter" }
