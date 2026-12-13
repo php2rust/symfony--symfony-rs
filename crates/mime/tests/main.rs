@@ -14,6 +14,7 @@
 mod common;
 
 mod add_mime_type_guesser_pass_test;
+mod address_test;
 mod character_stream_test;
 mod encoder;
 mod file_binary_mime_type_guesser_test;

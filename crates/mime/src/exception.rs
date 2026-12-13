@@ -1,6 +1,7 @@
 //! Port of Symfony\Component\Mime\Exception\ExceptionInterface.php,
-//! LogicException.php, InvalidArgumentException.php and
-//! RuntimeException.php: the exceptions the MIME type part throws.
+//! LogicException.php, InvalidArgumentException.php, RuntimeException.php,
+//! RfcComplianceException.php and AddressEncoderException.php: the
+//! exceptions of the component.
 //!
 //! One error type carries the class PHP would throw, so callers can test
 //! it as `catch`/`instanceof` would ([`Error::is_a`]). Messages are
@@ -8,7 +9,7 @@
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
-//! Upstream: symfony/mime Exception/ExceptionInterface.php Exception/LogicException.php Exception/InvalidArgumentException.php Exception/RuntimeException.php
+//! Upstream: symfony/mime Exception/ExceptionInterface.php Exception/LogicException.php Exception/InvalidArgumentException.php Exception/RuntimeException.php Exception/RfcComplianceException.php Exception/AddressEncoderException.php
 
 /// The exception classes this crate throws.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -19,6 +20,10 @@ pub enum Class {
     InvalidArgument,
     /// `Symfony\Component\Mime\Exception\RuntimeException`.
     Runtime,
+    /// `Symfony\Component\Mime\Exception\RfcComplianceException`.
+    RfcCompliance,
+    /// `Symfony\Component\Mime\Exception\AddressEncoderException`.
+    AddressEncoder,
     /// Input this port does not reproduce; not a PHP class. It is refused
     /// rather than approximated.
     NotPorted,
@@ -52,6 +57,23 @@ impl Class {
                 "Symfony\\Component\\Mime\\Exception\\RuntimeException",
                 "Symfony\\Component\\Mime\\Exception\\ExceptionInterface",
                 "RuntimeException",
+                "Exception",
+                "Throwable",
+            ],
+            Self::RfcCompliance => &[
+                "Symfony\\Component\\Mime\\Exception\\RfcComplianceException",
+                "Symfony\\Component\\Mime\\Exception\\ExceptionInterface",
+                "InvalidArgumentException",
+                "LogicException",
+                "Exception",
+                "Throwable",
+            ],
+            Self::AddressEncoder => &[
+                "Symfony\\Component\\Mime\\Exception\\AddressEncoderException",
+                "Symfony\\Component\\Mime\\Exception\\RfcComplianceException",
+                "Symfony\\Component\\Mime\\Exception\\ExceptionInterface",
+                "InvalidArgumentException",
+                "LogicException",
                 "Exception",
                 "Throwable",
             ],
