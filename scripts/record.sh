@@ -62,6 +62,8 @@
 #   scripts/record.sh cache-sodium crates/cache/tests/data/sodium.json (sodium_crypto_box_seal() of serialize()d values)
 #   scripts/record.sh cache-memcached crates/cache/tests/data/memcached.json (ext-memcached options, results, stored bytes, key routing; needs
 #                  an image with ext-memcached (CACHE_MEMCACHED_IMAGE) and a memcached server at MEMCACHED_HOST)
+#   scripts/record.sh cache-couchbase crates/cache/tests/data/couchbase.json (ext-couchbase stored bytes, results, exceptions; needs an
+#                  image with ext-couchbase 3 (CACHE_COUCHBASE_IMAGE) and Couchbase Server at COUCHBASE_HOST with a "cache" bucket)
 #   scripts/record.sh cache-php-files-adapter crates/cache/tests/data/php_files_adapter.json (PhpFilesAdapter files, ValueWrapper export)
 #   scripts/record.sh translation-translator crates/translation/tests/data/translator.json, Resources/data/parents.json
 #   scripts/record.sh intl-data    crates/intl/Resources/data/<type>/<locale>.json (symfony/intl's data as JSON)
@@ -1753,6 +1755,21 @@ cache_memcached() {
     echo "Memcached vectors written to $out"
 }
 
+cache_couchbase() {
+    local out=crates/cache/tests/data/couchbase.json tmp
+    local image=${CACHE_COUCHBASE_IMAGE:-php2rust-cache-oracle:8.4.27-phpredis6.3.0-apcu5.1.28-memcached3.4.0-couchbase3.2.2}
+    mkdir -p oracle/out "$(dirname "$out")"
+    tmp=$(mktemp -p oracle/out)
+    docker run --rm --network host -e COUCHBASE_HOST="${COUCHBASE_HOST:-127.0.0.1}" \
+        -e COUCHBASE_USER="${COUCHBASE_USER:-Administrator}" -e COUCHBASE_PASS="${COUCHBASE_PASS:-111111@}" \
+        -v "${CACHE_VENDOR_DIR:?the symfony/cache checkout with its composer vendor}:/demo:ro" \
+        -v "$PWD:/work:ro" -w /work "$image" \
+        php -d couchbase.log_level=FATAL -d display_errors=stderr oracle/recorders/cache_couchbase.php > "$tmp"
+    python -c 'import json,sys; d=json.load(open(sys.argv[1], encoding="utf-8")); print(len(d["stored"]), "stored values,", len(d["errors"]), "errors,", len(d["connections"]), "connections")' "$tmp"
+    mv "$tmp" "$out"
+    echo "Couchbase vectors written to $out"
+}
+
 cache_php_files_adapter() {
     local out=crates/cache/tests/data/php_files_adapter.json tmp
     mkdir -p oracle/out "$(dirname "$out")"
@@ -1838,6 +1855,7 @@ case "${1:-}" in
     cache-php-files-adapter) cache_php_files_adapter ;;
     cache-sodium) cache_sodium ;;
     cache-memcached) cache_memcached ;;
+    cache-couchbase) cache_couchbase ;;
     translation-translator) translation_translator ;;
     intl-data) intl_data ;;
     intl) intl ;;

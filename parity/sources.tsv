@@ -172,6 +172,7 @@ crates/cache/src/array_adapter.rs	symfony/cache	Adapter/ArrayAdapter.php	385f37a
 crates/cache/src/cache_item.rs	symfony/cache	CacheItem.php	385f37a95296a9d4bc0204c9c49ee4765d4fe989
 crates/cache/src/chain_adapter.rs	symfony/cache	Adapter/ChainAdapter.php	385f37a95296a9d4bc0204c9c49ee4765d4fe989
 crates/cache/src/contracts_trait.rs	symfony/cache	Traits/ContractsTrait.php	385f37a95296a9d4bc0204c9c49ee4765d4fe989
+crates/cache/src/couchbase_collection_adapter.rs	symfony/cache	Adapter/CouchbaseCollectionAdapter.php	385f37a95296a9d4bc0204c9c49ee4765d4fe989
 crates/cache/src/data_collector/cache_data_collector.rs	symfony/cache	DataCollector/CacheDataCollector.php	385f37a95296a9d4bc0204c9c49ee4765d4fe989
 crates/cache/src/deflate_marshaller.rs	symfony/cache	Marshaller/DeflateMarshaller.php	385f37a95296a9d4bc0204c9c49ee4765d4fe989
 crates/cache/src/dependency_injection/cache_collector_pass.rs	symfony/cache	DependencyInjection/CacheCollectorPass.php	385f37a95296a9d4bc0204c9c49ee4765d4fe989
@@ -229,6 +230,8 @@ crates/cache/tests/cache_pool_pass_test.rs	symfony/cache	Tests/DependencyInjecti
 crates/cache/tests/cache_pool_pruner_pass_test.rs	symfony/cache	Tests/DependencyInjection/CachePoolPrunerPassTest.php	385f37a95296a9d4bc0204c9c49ee4765d4fe989
 crates/cache/tests/chain_adapter_test.rs	symfony/cache	Tests/Adapter/ChainAdapterTest.php	385f37a95296a9d4bc0204c9c49ee4765d4fe989
 crates/cache/tests/chain_adapter_test.rs	symfony/cache	Tests/Adapter/AdapterTestCase.php	385f37a95296a9d4bc0204c9c49ee4765d4fe989
+crates/cache/tests/couchbase_collection_adapter_test.rs	symfony/cache	Tests/Adapter/CouchbaseCollectionAdapterTest.php	385f37a95296a9d4bc0204c9c49ee4765d4fe989
+crates/cache/tests/couchbase_collection_adapter_test.rs	symfony/cache	Tests/Adapter/AdapterTestCase.php	385f37a95296a9d4bc0204c9c49ee4765d4fe989
 crates/cache/tests/default_marshaller_test.rs	symfony/cache	Tests/Marshaller/DefaultMarshallerTest.php	385f37a95296a9d4bc0204c9c49ee4765d4fe989
 crates/cache/tests/deflate_marshaller_test.rs	symfony/cache	Tests/Marshaller/DeflateMarshallerTest.php	385f37a95296a9d4bc0204c9c49ee4765d4fe989
 crates/cache/tests/doctrine_dbal_adapter_test.rs	symfony/cache	Tests/Adapter/DoctrineDbalAdapterTest.php	385f37a95296a9d4bc0204c9c49ee4765d4fe989
