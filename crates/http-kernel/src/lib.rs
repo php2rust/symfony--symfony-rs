@@ -58,6 +58,8 @@ pub mod request_header_value_resolver;
 pub mod request_payload_value_resolver;
 pub mod response_listener;
 pub mod router_listener;
+pub mod serialize_attribute;
+pub mod serialize_controller_result_attribute_listener;
 pub mod service_value_resolver;
 pub mod services;
 pub mod session_listener;

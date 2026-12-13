@@ -10,7 +10,7 @@ Attribute/MapRequestHeader.php	MapRequestHeader	14	ported	crates/http-kernel/src
 Attribute/MapRequestPayload.php	MapRequestPayload	22	ported	crates/http-kernel/src/map_payload_attribute.rs
 Attribute/MapUploadedFile.php	MapUploadedFile	18	ported	crates/http-kernel/src/map_payload_attribute.rs
 Attribute/RateLimit.php	RateLimit	21	ported	crates/http-kernel/src/rate_limit_attribute_listener.rs
-Attribute/Serialize.php	Serialize	11	pending	
+Attribute/Serialize.php	Serialize	11	ported	crates/http-kernel/src/serialize_attribute.rs
 Attribute/ValueResolver.php	ValueResolver	11	ported	crates/http-kernel/src/argument_resolver.rs
 Attribute/WithHttpStatus.php	WithHttpStatus	10	ported	crates/http-kernel/src/attribute.rs
 Attribute/WithLogLevel.php	WithLogLevel	12	ported	crates/http-kernel/src/attribute.rs
@@ -111,7 +111,7 @@ EventListener/ProfilerListener.php	ProfilerListener	98	ported	crates/http-kernel
 EventListener/RateLimitAttributeListener.php	RateLimitAttributeListener	42	ported	crates/http-kernel/src/rate_limit_attribute_listener.rs
 EventListener/ResponseListener.php	ResponseListener	35	ported	crates/http-kernel/src/response_listener.rs
 EventListener/RouterListener.php	RouterListener	161	ported	crates/http-kernel/src/router_listener.rs
-EventListener/SerializeControllerResultAttributeListener.php	SerializeControllerResultAttributeListener	55	pending	
+EventListener/SerializeControllerResultAttributeListener.php	SerializeControllerResultAttributeListener	55	ported	crates/http-kernel/src/serialize_controller_result_attribute_listener.rs
 EventListener/SessionListener.php	SessionListener	20	ported	crates/http-kernel/src/session_listener.rs
 EventListener/SurrogateListener.php	SurrogateListener	37	ported	crates/http-kernel/src/surrogate_listener.rs
 EventListener/ValidateRequestListener.php	ValidateRequestListener	26	ported	crates/http-kernel/src/validate_request_listener.rs

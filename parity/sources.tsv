@@ -2378,6 +2378,8 @@ crates/http-kernel/src/request_payload_value_resolver.rs	symfony/http-kernel	Con
 crates/http-kernel/src/response_listener.rs	symfony/http-kernel	EventListener/ResponseListener.php	460658504e26a2794aa614b4fbe6cf9bac2076fe
 crates/http-kernel/src/router_listener.rs	symfony/http-kernel	EventListener/RouterListener.php	460658504e26a2794aa614b4fbe6cf9bac2076fe
 crates/http-kernel/src/router_listener.rs	symfony/http-kernel	Resources/welcome.html.php	460658504e26a2794aa614b4fbe6cf9bac2076fe
+crates/http-kernel/src/serialize_attribute.rs	symfony/http-kernel	Attribute/Serialize.php	460658504e26a2794aa614b4fbe6cf9bac2076fe
+crates/http-kernel/src/serialize_controller_result_attribute_listener.rs	symfony/http-kernel	EventListener/SerializeControllerResultAttributeListener.php	460658504e26a2794aa614b4fbe6cf9bac2076fe
 crates/http-kernel/src/service_value_resolver.rs	symfony/http-kernel	Controller/ArgumentResolver/ServiceValueResolver.php	460658504e26a2794aa614b4fbe6cf9bac2076fe
 crates/http-kernel/src/session_listener.rs	symfony/http-kernel	EventListener/AbstractSessionListener.php	460658504e26a2794aa614b4fbe6cf9bac2076fe
 crates/http-kernel/src/session_listener.rs	symfony/http-kernel	EventListener/SessionListener.php	460658504e26a2794aa614b4fbe6cf9bac2076fe
@@ -2493,6 +2495,7 @@ crates/http-kernel/tests/response_listener_test.rs	symfony/http-kernel	Tests/Eve
 crates/http-kernel/tests/routable_fragment_renderer_test.rs	symfony/http-kernel	Tests/Fragment/RoutableFragmentRendererTest.php	460658504e26a2794aa614b4fbe6cf9bac2076fe
 crates/http-kernel/tests/router_data_collector_test.rs	symfony/http-kernel	Tests/DataCollector/RouterDataCollectorTest.php	460658504e26a2794aa614b4fbe6cf9bac2076fe
 crates/http-kernel/tests/router_listener_test.rs	symfony/http-kernel	Tests/EventListener/RouterListenerTest.php	460658504e26a2794aa614b4fbe6cf9bac2076fe
+crates/http-kernel/tests/serialize_controller_result_listener_test.rs	symfony/http-kernel	Tests/EventListener/SerializeControllerResultListenerTest.php	460658504e26a2794aa614b4fbe6cf9bac2076fe
 crates/http-kernel/tests/service_value_resolver_test.rs	symfony/http-kernel	Tests/Controller/ArgumentResolver/ServiceValueResolverTest.php	460658504e26a2794aa614b4fbe6cf9bac2076fe
 crates/http-kernel/tests/session_listener_test.rs	symfony/http-kernel	Tests/EventListener/SessionListenerTest.php	460658504e26a2794aa614b4fbe6cf9bac2076fe
 crates/http-kernel/tests/session_value_resolver_test.rs	symfony/http-kernel	Tests/Controller/ArgumentResolver/SessionValueResolverTest.php	460658504e26a2794aa614b4fbe6cf9bac2076fe
