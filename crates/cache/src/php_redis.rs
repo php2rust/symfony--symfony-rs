@@ -686,6 +686,54 @@ impl Redis {
     }
 }
 
+/// `RedisSentinel` of phpredis 6.3: a connection to a Sentinel, made
+/// when the first command runs (as phpredis does).
+pub struct RedisSentinel {
+    params: ConnectParams,
+    redis: Redis,
+}
+
+impl RedisSentinel {
+    /// `new RedisSentinel(['host' => ..., 'port' => ..., 'auth' => ...])`.
+    #[must_use]
+    pub fn new(params: ConnectParams) -> Self {
+        Self {
+            params,
+            redis: Redis::new(),
+        }
+    }
+
+    /// `getMasterAddrByName($name)`: the host and port of the master,
+    /// `None` (PHP's `false`) when the Sentinel does not know it.
+    ///
+    /// # Errors
+    ///
+    /// A `RedisException` when the Sentinel cannot be reached.
+    pub fn get_master_addr_by_name(&self, name: &str) -> Result<Option<(String, u16)>, Throwable> {
+        if !self.redis.is_connected() {
+            self.redis.connect(self.params.clone())?;
+        }
+        let reply = self.redis.command(&Command::raw(
+            "SENTINEL",
+            [
+                b"get-master-addr-by-name".to_vec(),
+                name.as_bytes().to_vec(),
+            ],
+        ))?;
+        let Value::Array(address) = reply else {
+            return Ok(None);
+        };
+        let mut parts = address.iter().map(|(_, v)| v);
+        let (Some(host), Some(port)) = (parts.next(), parts.next()) else {
+            return Ok(None);
+        };
+        let host = host.to_php_string().unwrap_or_default();
+        let host = String::from_utf8_lossy(host.as_bytes()).into_owned();
+        let port = u16::try_from(php_value::ops::to_int(port)).unwrap_or(0);
+        Ok(Some((host, port)))
+    }
+}
+
 #[cfg(unix)]
 #[expect(clippy::unnecessary_wraps, reason = "the other systems refuse sockets")]
 fn unix_addr(path: &str) -> Result<ConnectionAddr, Throwable> {

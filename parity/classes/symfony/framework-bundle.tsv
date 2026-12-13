@@ -24,13 +24,13 @@ Command/DebugAutowiringCommand.php	DebugAutowiringCommand	201	ported	crates/fram
 Command/EventDispatcherDebugCommand.php	EventDispatcherDebugCommand	121	pending	
 Command/RouterDebugCommand.php	RouterDebugCommand	148	ported	crates/framework-bundle/src/command/router_debug_command.rs
 Command/RouterMatchCommand.php	RouterMatchCommand	82	pending	
-Command/SecretsDecryptToLocalCommand.php	SecretsDecryptToLocalCommand	74	pending	
-Command/SecretsEncryptFromLocalCommand.php	SecretsEncryptFromLocalCommand	47	pending	
-Command/SecretsGenerateKeysCommand.php	SecretsGenerateKeysCommand	78	pending	
-Command/SecretsListCommand.php	SecretsListCommand	67	pending	
-Command/SecretsRemoveCommand.php	SecretsRemoveCommand	67	pending	
-Command/SecretsRevealCommand.php	SecretsRevealCommand	51	pending	
-Command/SecretsSetCommand.php	SecretsSetCommand	107	pending	
+Command/SecretsDecryptToLocalCommand.php	SecretsDecryptToLocalCommand	74	ported	crates/framework-bundle/src/command/secrets_decrypt_to_local_command.rs
+Command/SecretsEncryptFromLocalCommand.php	SecretsEncryptFromLocalCommand	47	ported	crates/framework-bundle/src/command/secrets_encrypt_from_local_command.rs
+Command/SecretsGenerateKeysCommand.php	SecretsGenerateKeysCommand	78	ported	crates/framework-bundle/src/command/secrets_generate_keys_command.rs
+Command/SecretsListCommand.php	SecretsListCommand	67	ported	crates/framework-bundle/src/command/secrets_list_command.rs
+Command/SecretsRemoveCommand.php	SecretsRemoveCommand	67	ported	crates/framework-bundle/src/command/secrets_remove_command.rs
+Command/SecretsRevealCommand.php	SecretsRevealCommand	51	ported	crates/framework-bundle/src/command/secrets_reveal_command.rs
+Command/SecretsSetCommand.php	SecretsSetCommand	107	ported	crates/framework-bundle/src/command/secrets_set_command.rs
 Command/TranslationDebugCommand.php	TranslationDebugCommand	304	pending	
 Command/TranslationExtractCommand.php	TranslationExtractCommand	383	pending	
 Command/XliffLintCommand.php	XliffLintCommand	30	pending	
@@ -162,4 +162,4 @@ Test/TestBrowserToken.php	TestBrowserToken	36	ported	crates/framework-bundle/src
 Test/TestContainer.php	TestContainer	96	ported	crates/framework-bundle/src/test/test_container.rs
 Test/WebTestAssertionsTrait.php	WebTestAssertionsTrait	7	pending	
 Test/WebTestCase.php	WebTestCase	38	ported	crates/framework-bundle/src/test/web_test_case.rs
-Translation/Translator.php	Translator	103	pending	
+Translation/Translator.php	Translator	103	ported	crates/framework-bundle/src/translation/mod.rs crates/framework-bundle/src/translation/translator.rs

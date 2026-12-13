@@ -55,8 +55,8 @@ Traits/Redis62ProxyTrait.php	Redis62ProxyTrait Redis62ProxyTrait	30	pending
 Traits/Redis63ProxyTrait.php	Redis63ProxyTrait Redis63ProxyTrait	118	pending	
 Traits/RedisCluster62ProxyTrait.php	RedisCluster62ProxyTrait RedisCluster62ProxyTrait	26	pending	
 Traits/RedisCluster63ProxyTrait.php	RedisCluster63ProxyTrait RedisCluster63ProxyTrait	118	pending	
-Traits/RedisClusterNodeProxy.php	RedisClusterNodeProxy	21	pending	
-Traits/RedisClusterProxy.php	RedisClusterProxy	909	pending	
+Traits/RedisClusterNodeProxy.php	RedisClusterNodeProxy	21	ported	crates/cache/src/php_redis_cluster.rs
+Traits/RedisClusterProxy.php	RedisClusterProxy	909	ported	crates/cache/src/php_redis_cluster.rs
 Traits/RedisProxy.php	RedisProxy	1025	pending	
 Traits/RedisProxyTrait.php	RedisProxyTrait	29	pending	
 Traits/RedisTrait.php	RedisTrait	679	ported	crates/cache/src/redis_trait.rs

@@ -33,3 +33,101 @@ pub fn same_catalogue(expected: &MessageCatalogue, actual: &MessageCatalogue) {
     assert_eq!(expected.get_resources().len(), actual.get_resources().len());
     assert!(actual.get_fallback_catalogue().is_none());
 }
+
+/// A file of tests/fixtures (upstream's Tests/Fixtures, copied).
+pub fn fixture(name: &str) -> Vec<u8> {
+    format!("{}/tests/fixtures/{name}", env!("CARGO_MANIFEST_DIR")).into_bytes()
+}
+
+/// A file of upstream's Tests/Fixtures in the fetched `upstream/` checkout
+/// (the binary `.mo` files, which this repository does not hold); `None`,
+/// with a note, when it is not fetched.
+pub fn upstream_fixture(name: &str) -> Option<Vec<u8>> {
+    let path = format!(
+        "{}/../../upstream/symfony/translation/Tests/Fixtures/{name}",
+        env!("CARGO_MANIFEST_DIR")
+    );
+    if std::path::Path::new(&path).is_file() {
+        Some(path.into_bytes())
+    } else {
+        eprintln!("skipped: {path} is not fetched (scripts/fetch-upstream.sh)");
+        None
+    }
+}
+
+/// `assertEquals([new FileResource($resource)], $catalogue->getResources())`.
+pub fn assert_file_resource(catalogue: &MessageCatalogue, resource: &[u8]) {
+    use symfony_config::resource::{FileResource, ResourceInterface, file_resource};
+    let resources = catalogue.get_resources();
+    assert_eq!(resources.len(), 1);
+    assert_eq!(resources[0].class(), file_resource::CLASS);
+    assert_eq!(
+        resources[0].to_string(),
+        FileResource::new(resource)
+            .expect("FileResource")
+            .to_string()
+    );
+}
+
+/// The class of a loader's error.
+pub fn load_error(
+    loader: &dyn symfony_translation::LoaderInterface,
+    resource: &[u8],
+) -> symfony_translation::Error {
+    match loader.load(resource, b"en", b"domain1") {
+        Ok(c) => panic!("expected an exception, got {c:?}"),
+        Err(e) => e,
+    }
+}
+
+/// `setUp()`/`tearDown()` of the translator tests: the default locale is
+/// `en` during the test.
+pub struct DefaultLocale {
+    previous: String,
+    _lock: php2rust_test_support::GlobalLock,
+}
+
+impl DefaultLocale {
+    pub fn en() -> Self {
+        let lock = php2rust_test_support::global_lock("intl-default-locale");
+        let previous = php_intl::Locale::get_default();
+        php_intl::Locale::set_default("en");
+        Self {
+            previous,
+            _lock: lock,
+        }
+    }
+}
+
+impl Drop for DefaultLocale {
+    fn drop(&mut self) {
+        php_intl::Locale::set_default(&self.previous);
+    }
+}
+
+/// A temporary directory, removed on drop (`sys_get_temp_dir().'/sf_translation_'.uniqid()`).
+pub struct TmpDir(pub std::path::PathBuf);
+
+impl TmpDir {
+    pub fn new(prefix: &str) -> Self {
+        use std::sync::atomic::{AtomicUsize, Ordering};
+        static NEXT: AtomicUsize = AtomicUsize::new(0);
+        let dir = std::env::temp_dir().join(format!(
+            "{prefix}_{}_{}",
+            std::process::id(),
+            NEXT.fetch_add(1, Ordering::Relaxed)
+        ));
+        let _ = std::fs::remove_dir_all(&dir);
+        Self(dir)
+    }
+
+    pub fn bytes(&self) -> Vec<u8> {
+        php_value::path::from_path(&self.0)
+    }
+}
+
+impl Drop for TmpDir {
+    fn drop(&mut self) {
+        let _ = std::fs::remove_dir_all(&self.0);
+    }
+}

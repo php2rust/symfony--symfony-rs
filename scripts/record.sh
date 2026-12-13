@@ -61,6 +61,7 @@
 #   scripts/record.sh cache-php-array-adapter crates/cache/tests/data/php_array_adapter.json (PhpArrayAdapter::warmUp() files, hash('xxh128'))
 #   scripts/record.sh cache-sodium crates/cache/tests/data/sodium.json (sodium_crypto_box_seal() of serialize()d values)
 #   scripts/record.sh cache-php-files-adapter crates/cache/tests/data/php_files_adapter.json (PhpFilesAdapter files, ValueWrapper export)
+#   scripts/record.sh translation-translator crates/translation/tests/data/translator.json, Resources/data/parents.json
 #   scripts/record.sh intl-data    crates/intl/Resources/data/<type>/<locale>.json (symfony/intl's data as JSON)
 #   scripts/record.sh intl         crates/intl/tests/data/intl.json (the php-icu78 service: ICU 78.3)
 #   scripts/record.sh yaml         crates/yaml/tests/data/*.json (lint:yaml included)
@@ -1504,6 +1505,26 @@ framework_bundle_extension_test_case() {
     echo "FrameworkExtensionTestCase vectors written to $out"
 }
 
+translation_translator() {
+    local out=crates/translation/tests/data/translator.json
+    local parents=crates/translation/Resources/data/parents.json tmp
+    mkdir -p oracle/out crates/translation/tests/data crates/translation/Resources/data
+    tmp=$(mktemp -p oracle/out)
+    docker run --rm -v "$PWD":/work:ro -w /work \
+        php:8.4.27-cli-bookworm php oracle/recorders/translation_translator.php > "$tmp"
+    python - "$tmp" "$out" "$parents" <<'PY'
+import json, sys
+data = json.load(open(sys.argv[1], encoding='utf-8'))
+parents = data.pop('parents')
+for path, value in ((sys.argv[2], data), (sys.argv[3], parents)):
+    with open(path, 'w', encoding='utf-8', newline='\n') as f:
+        json.dump(value, f, ensure_ascii=False, indent=4)
+        f.write('\n')
+PY
+    rm -f "$tmp"
+    echo "Translator caches written to $out, locale parents to $parents"
+}
+
 framework_bundle_sodium_vault() {
     local out=crates/framework-bundle/tests/data/sodium_vault.json tmp
     mkdir -p oracle/out crates/framework-bundle/tests/data
@@ -1801,6 +1822,7 @@ case "${1:-}" in
     cache-php-array-adapter) cache_php_array_adapter ;;
     cache-php-files-adapter) cache_php_files_adapter ;;
     cache-sodium) cache_sodium ;;
+    translation-translator) translation_translator ;;
     intl-data) intl_data ;;
     intl) intl ;;
     yaml) yaml ;;

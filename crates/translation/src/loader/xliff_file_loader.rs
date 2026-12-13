@@ -30,11 +30,7 @@
 //!
 //! Upstream: symfony/translation Loader/XliffFileLoader.php Loader/LoaderInterface.php
 
-#[expect(
-    clippy::disallowed_types,
-    reason = "resources are shared between catalogues, as PHP objects are"
-)]
-use std::rc::Rc;
+use std::sync::Arc;
 
 use php_dom::{Document, NodeId, NodeType};
 use php_value::numeric::{hexdec, is_numeric, string_to_int};
@@ -53,14 +49,37 @@ const METADATA_NS: &str = "urn:oasis:names:tc:xliff:metadata:2.0";
 const PGS_NS: &str = "urn:oasis:names:tc:xliff:pgs:1.0";
 
 /// `LoaderInterface`.
-pub trait LoaderInterface {
-    /// `load($resource, $locale, $domain)`.
+pub trait LoaderInterface: Send + Sync {
+    /// `load($resource, $locale, $domain)` of a string resource (a file
+    /// name, or an XLIFF document).
     fn load(
         &self,
         resource: &[u8],
         locale: &[u8],
         domain: &[u8],
     ) -> Result<MessageCatalogue, Error>;
+
+    /// `load($resource, ...)` of a `mixed` resource, as the translator
+    /// passes it: a string goes to [`LoaderInterface::load`]; another value
+    /// is the `TypeError` of the file loaders' `stream_is_local()`
+    /// (`ArrayLoader` takes arrays).
+    fn load_value(
+        &self,
+        resource: &Value,
+        locale: &[u8],
+        domain: &[u8],
+    ) -> Result<MessageCatalogue, Error> {
+        match resource {
+            Value::String(s) => self.load(s.as_bytes(), locale, domain),
+            other => Err(Error::new(
+                Class::TypeError,
+                format!(
+                    "stream_is_local(): Argument #1 ($stream) must be of type resource or string, {} given",
+                    other.debug_type()
+                ),
+            )),
+        }
+    }
 }
 
 /// `XliffFileLoader`.
@@ -68,10 +87,6 @@ pub trait LoaderInterface {
 pub struct XliffFileLoader;
 
 impl LoaderInterface for XliffFileLoader {
-    #[expect(
-        clippy::disallowed_types,
-        reason = "resources are shared between catalogues, as PHP objects are"
-    )]
     fn load(
         &self,
         resource: &[u8],
@@ -169,7 +184,7 @@ impl LoaderInterface for XliffFileLoader {
         if path.is_some() {
             let file = FileResource::new(resource)
                 .map_err(|e| Error::new(Class::Config(Box::new(e.clone())), e.get_message()))?;
-            catalogue.add_resource(Rc::new(file));
+            catalogue.add_resource(Arc::new(file));
         }
 
         Ok(catalogue)

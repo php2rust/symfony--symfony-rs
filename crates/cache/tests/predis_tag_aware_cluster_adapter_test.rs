@@ -1,0 +1,224 @@
+//! PredisTagAwareClusterAdapterTest.php at symfony/cache: `new
+//! RedisTagAwareAdapter($redis, ...)` over the `\Predis\Client` of one
+//! server that PredisClusterAdapterTest.php makes, with the tests of
+//! AbstractRedisAdapterTestCase.php, AdapterTestCase.php
+//! (`adapter_test_case`) and TagAwareTestTrait.php (`tag_aware_test_trait`).
+//! The tests skip without a Redis server at `REDIS_HOST`, as
+//! upstream's `setUpBeforeClass()` does.
+//!
+//! Upstream: symfony/cache Tests/Adapter/PredisTagAwareClusterAdapterTest.php Tests/Adapter/PredisClusterAdapterTest.php Tests/Adapter/AbstractRedisAdapterTestCase.php Tests/Adapter/AdapterTestCase.php Tests/Adapter/TagAwareTestTrait.php
+
+use php_value::Value;
+use psr_cache::{CacheItemInterface, CacheItemPoolInterface};
+use symfony_cache::redis_tag_aware_adapter::RedisTagAwareAdapter;
+use symfony_cache::redis_trait::{PREDIS_CLIENT_CLASS, RedisConnection};
+
+use crate::adapter_test_case::{self as cases, Case as _};
+use crate::predis_adapter_test::shared_predis;
+use crate::redis_adapter_test::{namespace, redis_available};
+use crate::tag_aware_test_trait as tag_cases;
+
+/// The namespace of upstream's pools.
+const CLASS: &str = "Symfony.Component.Cache.Tests.Adapter.PredisTagAwareClusterAdapterTest";
+
+/// `createCachePool($defaultLifetime, $testMethod)`.
+struct Case;
+
+impl cases::Case for Case {
+    type Pool = RedisTagAwareAdapter;
+
+    const LABEL: &'static str = "predis-tag-aware-cluster";
+    const TIME_SENSITIVE: bool = false;
+
+    fn create(dir: &[u8], default_lifetime: i64) -> RedisTagAwareAdapter {
+        let redis = RedisConnection::Predis(shared_predis());
+        // assertInstanceOf(\Predis\Client::class, self::$redis)
+        assert_eq!(PREDIS_CLIENT_CLASS, redis.class());
+        RedisTagAwareAdapter::create(redis, &namespace(CLASS, dir), default_lifetime, None).unwrap()
+    }
+}
+
+#[test]
+fn testGet() {
+    if !redis_available() {
+        return;
+    }
+    cases::test_get::<Case>();
+}
+
+#[test]
+fn testRecursiveGet() {
+    if !redis_available() {
+        return;
+    }
+    cases::test_recursive_get::<Case>();
+}
+
+#[test]
+fn testDontSaveWhenAskedNotTo() {
+    if !redis_available() {
+        return;
+    }
+    cases::test_dont_save_when_asked_not_to::<Case>();
+}
+
+#[test]
+fn testNotUnserializable() {
+    if !redis_available() {
+        return;
+    }
+    cases::test_not_unserializable::<Case>();
+}
+
+#[test]
+fn testClearPrefix() {
+    if !redis_available() {
+        return;
+    }
+    cases::test_clear_prefix::<Case>();
+}
+
+#[test]
+fn testClearPrefixWithUnderscore() {
+    if !redis_available() {
+        return;
+    }
+    cases::test_clear_prefix_with_underscore::<Case>();
+}
+
+#[test]
+fn testClearWithInvalidPrefix() {
+    if !redis_available() {
+        return;
+    }
+    cases::test_clear_with_invalid_prefix::<Case>();
+}
+
+#[test]
+fn testWeirdDataMatchingMetadataWrappedValues() {
+    if !redis_available() {
+        return;
+    }
+    cases::test_weird_data_matching_metadata_wrapped_values::<Case>();
+}
+
+#[test]
+fn testNullByteInKey() {
+    if !redis_available() {
+        return;
+    }
+    cases::test_null_byte_in_key::<Case>();
+}
+
+#[test]
+fn testNumericKeysWorkAfterMemoryLeakPrevention() {
+    if !redis_available() {
+        return;
+    }
+    cases::test_numeric_keys_work_after_memory_leak_prevention::<Case>();
+}
+
+#[test]
+fn testErrorsDontInvalidate() {
+    if !redis_available() {
+        return;
+    }
+    cases::test_errors_dont_invalidate::<Case>();
+}
+
+#[test]
+fn testNamespaces() {
+    if !redis_available() {
+        return;
+    }
+    cases::test_namespaces::<Case>();
+}
+
+#[test]
+fn testInvalidTag() {
+    if !redis_available() {
+        return;
+    }
+    tag_cases::test_invalid_tag::<Case>();
+}
+
+#[test]
+fn testInvalidateTags() {
+    if !redis_available() {
+        return;
+    }
+    tag_cases::test_invalidate_tags::<Case>();
+}
+
+#[test]
+fn testInvalidateCommits() {
+    if !redis_available() {
+        return;
+    }
+    tag_cases::test_invalidate_commits::<Case>();
+}
+
+#[test]
+fn testTagsAreCleanedOnSave() {
+    if !redis_available() {
+        return;
+    }
+    tag_cases::test_tags_are_cleaned_on_save::<Case>();
+}
+
+#[test]
+fn testTagsAreCleanedOnDelete() {
+    if !redis_available() {
+        return;
+    }
+    tag_cases::test_tags_are_cleaned_on_delete::<Case>();
+}
+
+#[test]
+fn testTagsAreKeptOnSaveAfterConcurrentRemoval() {
+    if !redis_available() {
+        return;
+    }
+    tag_cases::test_tags_are_kept_on_save_after_concurrent_removal::<Case>();
+}
+
+#[test]
+fn testGetMetadata() {
+    if !redis_available() {
+        return;
+    }
+    tag_cases::test_get_metadata::<Case>();
+}
+
+#[test]
+fn testRefreshAfterExpires() {
+    if !redis_available() {
+        return;
+    }
+    tag_cases::test_refresh_after_expires::<Case>();
+}
+
+#[test]
+fn testNamespacesAndTags() {
+    if !redis_available() {
+        return;
+    }
+    tag_cases::test_namespaces_and_tags::<Case>();
+}
+
+/// `testClearWithPrefix()` of AbstractRedisAdapterTestCase.php.
+#[test]
+fn testClearWithPrefix() {
+    if !redis_available() {
+        return;
+    }
+    let cache = Case::create(b"testClearWithPrefix", 0);
+
+    let mut item = cache.get_item(b"foo").unwrap();
+    item.set(Value::from("bar"));
+    cache.save(&item);
+    assert!(cache.has_item(b"foo").unwrap());
+
+    cache.clear();
+    assert!(!cache.has_item(b"foo").unwrap());
+}

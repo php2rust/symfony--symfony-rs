@@ -17,6 +17,13 @@ pub mod container_debug_command;
 pub mod container_lint_command;
 pub mod debug_autowiring_command;
 pub mod router_debug_command;
+pub mod secrets_decrypt_to_local_command;
+pub mod secrets_encrypt_from_local_command;
+pub mod secrets_generate_keys_command;
+pub mod secrets_list_command;
+pub mod secrets_remove_command;
+pub mod secrets_reveal_command;
+pub mod secrets_set_command;
 
 use std::sync::Arc;
 
@@ -49,6 +56,38 @@ pub fn register_classes(registry: &mut ClassRegistry) {
     container_lint_command::register_classes(registry);
     debug_autowiring_command::register_classes(registry);
     router_debug_command::register_classes(registry);
+}
+
+/// A secrets vault, as the `secrets:*` commands hold it.
+pub type Vault = Arc<dyn crate::secrets::AbstractVault>;
+
+/// `$this->vault === $vault`.
+fn same_vault(a: &Vault, b: Option<&Vault>) -> bool {
+    b.is_some_and(|b| std::ptr::addr_eq(Arc::as_ptr(a), Arc::as_ptr(b)))
+}
+
+/// What a vault threw, as the command throws it.
+fn vault_error(thrown: Thrown) -> ConsoleError {
+    ConsoleError::Thrown(thrown)
+}
+
+/// `new SymfonyStyle($input, $output instanceof ConsoleOutputInterface ?
+/// $output->getErrorOutput() : $output)`.
+fn error_style<'a>(
+    input: &'a symfony_console::input::input::Input,
+    output: &'a mut dyn symfony_console::output::output::OutputInterface,
+) -> Result<symfony_console::style::symfony_style::SymfonyStyle<'a>> {
+    let output = if output.has_error_output() {
+        output
+            .get_error_output()
+            .ok_or_else(|| ConsoleError::Other {
+                class: "LogicException".to_owned(),
+                message: "The output has no error output.".to_owned(),
+            })?
+    } else {
+        output
+    };
+    symfony_console::style::symfony_style::SymfonyStyle::new(input, output)
 }
 
 /// `$this->getApplication()->getKernel()`: PHP's `\Error` for an

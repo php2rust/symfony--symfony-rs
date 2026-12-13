@@ -25,7 +25,7 @@ use crate::cache_item::CacheItem;
 use crate::exception::Exception;
 use crate::marshaller::{self, DefaultMarshaller, MarshallerInterface};
 use crate::php_redis::{Command, Redis};
-use crate::redis_trait::{RedisConnection, RedisStorage};
+use crate::redis_trait::{self, RedisConnection, RedisStorage};
 use crate::tag_aware_marshaller::TagAwareMarshaller;
 use crate::value_wrapper::Packed;
 
@@ -81,7 +81,10 @@ impl AbstractAdapter<RedisTagAware> {
             Arc::new(TagAwareMarshaller::new(Some(inner)));
         let adapter = Self::new(
             RedisTagAware {
-                redis: RedisStorage { redis, marshaller },
+                redis: RedisStorage {
+                    redis: redis.without_predis_exceptions(),
+                    marshaller,
+                },
                 eviction_policy: Mutex::new(None),
             },
             namespace,
@@ -98,16 +101,10 @@ impl RedisTagAware {
         self.redis.connection()
     }
 
-    /// The `\Redis` of each host (`getHosts()`).
-    fn hosts(&self) -> Vec<Arc<Redis>> {
-        match self.connection() {
-            RedisConnection::Redis(redis) => vec![Arc::clone(redis)],
-            RedisConnection::Array(array) => array
-                .hosts()
-                .iter()
-                .filter_map(|host| array.instance(host).cloned())
-                .collect(),
-        }
+    /// The `\Redis` of each host (`getHosts()`; none for Predis, whose
+    /// one host is the client itself).
+    fn hosts(&self) -> Result<Vec<Arc<Redis>>, Throwable> {
+        self.redis.hosts()
     }
 
     /// `getRedisEvictionPolicy()`: asked once, then kept.
@@ -123,20 +120,28 @@ impl RedisTagAware {
         if let Some(policy) = known.as_ref() {
             return Ok(policy.clone());
         }
-        let hosts = self.hosts();
-        let policy = eviction_policy(
-            hosts
-                .iter()
-                .map(|host| move |section: Option<&str>| host.info(section).map(Value::Array)),
-        )?;
+        let policy = if let RedisConnection::Predis(client) = self.connection() {
+            eviction_policy([|section: Option<&str>| redis_trait::predis_info(client, section)])?
+        } else {
+            let hosts = self.hosts()?;
+            eviction_policy(
+                hosts
+                    .iter()
+                    .map(|host| move |section: Option<&str>| host.info(section).map(Value::Array)),
+            )?
+        };
         *known = Some(policy.clone());
         Ok(policy)
     }
 
     /// `$redis->getOption(Redis::OPT_PREFIX)` (of the first host of a
-    /// `\RedisArray`).
-    fn prefix(&self) -> Vec<u8> {
-        self.hosts().first().map_or_else(Vec::new, |h| h.prefix())
+    /// `\RedisArray`), or the `prefix` option of a `\Predis\Client`.
+    fn prefix(&self) -> Result<Vec<u8>, Throwable> {
+        Ok(match self.connection() {
+            RedisConnection::Predis(client) => redis_trait::predis_prefix(client),
+            RedisConnection::Cluster(cluster) => cluster.prefix(),
+            _ => self.hosts()?.first().map_or_else(Vec::new, |h| h.prefix()),
+        })
     }
 }
 
@@ -448,7 +453,7 @@ impl TagStorage for RedisTagAware {
         if tag_ids.is_empty() {
             return Ok(true);
         }
-        let prefix = self.prefix();
+        let prefix = self.prefix()?;
         let commands = tag_ids
             .iter()
             .map(|id| {

@@ -11,13 +11,31 @@
 pub mod catalogue;
 #[cfg(feature = "dependency-injection")]
 pub mod dependency_injection;
+pub mod dumper;
 pub mod exception;
+pub mod extractor;
+pub mod formatter;
+pub mod identity_translator;
 pub mod loader;
+pub mod locale_fallback_provider;
 pub mod message_catalogue;
+pub mod php;
+pub mod reader;
 pub mod translatable_message;
+pub mod translator;
 pub mod util;
+pub mod writer;
 
 pub use exception::{Class, Error, Previous};
-pub use loader::{LoaderInterface, QtFileLoader, XliffFileLoader};
+pub use formatter::{
+    IntlFormatter, IntlFormatterInterface, MessageFormatter, MessageFormatterInterface,
+};
+pub use identity_translator::IdentityTranslator;
+pub use loader::{
+    ArrayLoader, CsvFileLoader, IniFileLoader, JsonFileLoader, LoaderInterface, MoFileLoader,
+    PhpFileLoader, PoFileLoader, QtFileLoader, XliffFileLoader, YamlFileLoader,
+};
+pub use locale_fallback_provider::LocaleFallbackProvider;
 pub use message_catalogue::{INTL_DOMAIN_SUFFIX, MessageCatalogue};
+pub use translator::{Translator, TranslatorSubclass};
 pub use util::XliffUtils;

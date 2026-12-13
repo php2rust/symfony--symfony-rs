@@ -1,0 +1,50 @@
+{
+    "php": "8.4.27",
+    "caches": {
+        "fallbacks": {
+            "catalogue.fr_FR.MDJUHTA.php": "<?php\n\nuse Symfony\\Component\\Translation\\MessageCatalogue;\n\n$catalogue = new MessageCatalogue('fr_FR', array (\n  'messages+intl-icu' => \n  array (\n    'bar' => '{n} bar',\n  ),\n  'messages' => \n  array (\n    'foo' => 'foo (fr_FR)',\n    'it\\'s' => 'c\\'est \\\\ ' . \"\\0\" . ' fin',\n  ),\n));\n\n$catalogueFr = new MessageCatalogue('fr', array (\n  'messages' => \n  array (\n    'foo' => 'foo (fr)',\n    'nested.a' => 'b',\n    1 => 'one',\n  ),\n));\n$catalogue->addFallbackCatalogue($catalogueFr);\n$catalogueEn = new MessageCatalogue('en', array (\n  'messages' => \n  array (\n    'foo' => 'foo (en)',\n    'baz' => 'baz',\n  ),\n  'other+intl-icu' => \n  array (\n    'bar' => 'icu bar',\n  ),\n  'other' => \n  array (\n    'x' => 'y',\n  ),\n));\n$catalogueFr->addFallbackCatalogue($catalogueEn);\n\nreturn $catalogue;\n",
+            "catalogue.fr_FR.MDJUHTA.php.meta": "a:0:{}",
+            "catalogue.fr_FR.MDJUHTA.php.meta.json": "{\"resources\":[]}"
+        },
+        "empty": {
+            "catalogue.de.kaQ27bZ.php": "<?php\n\nuse Symfony\\Component\\Translation\\MessageCatalogue;\n\n$catalogue = new MessageCatalogue('de', array (\n));\n\n\nreturn $catalogue;\n",
+            "catalogue.de.kaQ27bZ.php.meta": "a:0:{}",
+            "catalogue.de.kaQ27bZ.php.meta.json": "{\"resources\":[]}"
+        }
+    },
+    "cache_vary": [
+        {
+            "cache_vary": [],
+            "part": "kaQ27bZ"
+        },
+        {
+            "cache_vary": {
+                "fallback_locales": [
+                    "en"
+                ]
+            },
+            "part": "F_qWQNQ"
+        },
+        {
+            "cache_vary": {
+                "fallback_locales": [
+                    "fr",
+                    "en"
+                ]
+            },
+            "part": "MDJUHTA"
+        },
+        {
+            "cache_vary": {
+                "scanned_directories": [
+                    "/a",
+                    "/b"
+                ],
+                "alternate_locales": [
+                    "fr"
+                ]
+            },
+            "part": "aqbNkMa"
+        }
+    ]
+}

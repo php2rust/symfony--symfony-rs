@@ -115,6 +115,9 @@ phpdocumentor-type-resolver = { git = "https://github.com/php2rust/phpdocumentor
 # egulias/email-validator (php2rust/egulias--email-validator-rs; library
 # name `email_validator`), for symfony/validator's Email strict mode.
 egulias-email-validator = { git = "https://github.com/php2rust/egulias--email-validator-rs", rev = "457557bb775144b2cc014cc86fdb90e8a7425672" }
+# predis/predis (php2rust/predis--predis-rs; the client of one server over
+# the redis crate), for symfony/cache's RedisTrait with a \Predis\Client.
+predis = { git = "https://github.com/php2rust/predis--predis-rs", rev = "857f0cb6ac93fab9b880ce760f7e0fd01bf2fc92" }
 # opis/json-schema (php2rust/opis--json-schema-rs; library name
 # `opis_json_schema`), for the YAML schema tests of validator, routing and
 # dependency-injection.

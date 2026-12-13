@@ -142,3 +142,112 @@ fn testInvalidDbIndexDsnParameter() {
         );
     }
 }
+
+/// `assertAuthMatchesExpected($expectedAuth, $parameters)`.
+#[track_caller]
+fn assert_auth_matches_expected(expected: &[&str], parameters: &PhpArray) {
+    let get = |name: &str| parameters.get(&php_value::Key::from(name)).cloned();
+    match expected {
+        [user, password] => {
+            assert_eq!(Some(Value::from(*user)), get("username"));
+            assert_eq!(Some(Value::from(*password)), get("password"));
+        }
+        [password] => {
+            assert_eq!(None, get("username"));
+            assert_eq!(Some(Value::from(*password)), get("password"));
+        }
+        _ => {
+            assert_eq!(None, get("username"));
+            assert_eq!(None, get("password"));
+        }
+    }
+}
+
+/// A case of `providePredisMasterAuthResolution()`: the DSN, the `auth`
+/// option and the credentials the client gets.
+type AuthCase = (&'static str, Option<[&'static str; 2]>, [&'static str; 2]);
+
+/// `providePredisMasterAuthResolution()`.
+const PREDIS_MASTER_AUTH_RESOLUTION: &[AuthCase] = &[
+    ("redis://user:pass@localhost", None, ["user", "pass"]),
+    (
+        "redis://user@pass@localhost?auth[]=otheruser&auth[]=otherpass",
+        None,
+        ["otheruser", "otherpass"],
+    ),
+    (
+        "redis://localhost?auth[]=user&auth[]=pass",
+        None,
+        ["user", "pass"],
+    ),
+    (
+        "redis://localhost",
+        Some(["user", "pass"]),
+        ["user", "pass"],
+    ),
+    (
+        "redis://localhost?auth[]=query-user&auth[]=query-pass",
+        Some(["opt-user", "opt-pass"]),
+        ["query-user", "query-pass"],
+    ),
+];
+
+/// Upstream captures the `$options` that `createConnection()` gives the
+/// `\Predis\Client` constructor; here the client keeps them
+/// (`getOptions()`), and it does not connect.
+#[test]
+fn testPredisMasterAuthResolution() {
+    for (dsn, auth, expected) in PREDIS_MASTER_AUTH_RESOLUTION {
+        let mut pairs = vec![("class", Value::from(redis_trait::PREDIS_CLIENT_CLASS))];
+        if let Some([user, password]) = auth {
+            let mut pair = PhpArray::new();
+            pair.push(Value::from(*user)).unwrap();
+            pair.push(Value::from(*password)).unwrap();
+            pairs.push(("auth", Value::Array(pair)));
+        }
+        let connection = redis_trait::create_connection(dsn, &options(&pairs)).unwrap();
+        let client = connection.as_predis().expect("a \\Predis\\Client");
+        let parameters = match client.options().get("parameters") {
+            Some(Value::Array(parameters)) => parameters.clone(),
+            _ => PhpArray::new(),
+        };
+        assert_auth_matches_expected(expected, &parameters);
+    }
+}
+
+/// `testCreateConnection` with `provideCreateConnection()`: the class of
+/// the connection of the first hosts of `REDIS_CLUSTER_HOSTS` (skipped
+/// without it, as upstream's is).
+#[test]
+fn testCreateConnection() {
+    if !redis_available() {
+        return;
+    }
+    let Some(hosts) = std::env::var("REDIS_CLUSTER_HOSTS")
+        .ok()
+        .filter(|h| !h.is_empty())
+    else {
+        eprintln!("REDIS_CLUSTER_HOSTS env var is not defined.");
+        return;
+    };
+    let hosts: Vec<String> = hosts.split(' ').map(|h| format!("host[{h}]")).collect();
+    let cases = [
+        (
+            format!("redis:?{}&redis_cluster=1", hosts[0]),
+            "RedisCluster",
+        ),
+        (
+            format!("redis:?{}&redis_cluster=true", hosts[0]),
+            "RedisCluster",
+        ),
+        (format!("redis:?{}", hosts[0]), php_redis::REDIS_CLASS),
+        (
+            format!("redis:?{}", hosts[..2.min(hosts.len())].join("&")),
+            redis_trait::REDIS_ARRAY_CLASS,
+        ),
+    ];
+    for (dsn, expected) in cases {
+        let connection = redis_trait::create_connection(&dsn, &PhpArray::new()).unwrap();
+        assert_eq!(expected, connection.class(), "{dsn}");
+    }
+}
