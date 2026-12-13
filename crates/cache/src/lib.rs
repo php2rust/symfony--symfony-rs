@@ -15,6 +15,7 @@
 #![forbid(unsafe_code)]
 
 pub mod abstract_adapter;
+pub mod abstract_tag_aware_adapter;
 pub mod adapter;
 pub mod array_adapter;
 pub mod cache_item;
@@ -25,12 +26,14 @@ pub mod dependency_injection;
 pub mod exception;
 pub mod filesystem_adapter;
 pub mod filesystem_common;
+pub mod filesystem_tag_aware_adapter;
 pub mod marshaller;
 pub mod null_adapter;
 pub mod php_array_adapter;
 pub mod php_files_adapter;
 pub mod proxy_adapter;
 pub mod tag_aware_adapter;
+pub mod tag_aware_marshaller;
 pub mod traceable_adapter;
 pub mod value_wrapper;
 
@@ -42,12 +45,14 @@ pub use chain_adapter::ChainAdapter;
 pub use contracts_trait::CallbackWrapper;
 pub use exception::Exception;
 pub use filesystem_adapter::FilesystemAdapter;
+pub use filesystem_tag_aware_adapter::FilesystemTagAwareAdapter;
 pub use marshaller::{DefaultMarshaller, MarshallerInterface};
 pub use null_adapter::NullAdapter;
 pub use php_array_adapter::PhpArrayAdapter;
 pub use php_files_adapter::PhpFilesAdapter;
 pub use proxy_adapter::ProxyAdapter;
 pub use tag_aware_adapter::TagAwareAdapter;
+pub use tag_aware_marshaller::TagAwareMarshaller;
 pub use traceable_adapter::{TraceableAdapter, TraceableTagAwareAdapter};
 
 /// `ResettableInterface` (symfony/service-contracts' `ResetInterface`):

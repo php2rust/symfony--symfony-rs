@@ -1,6 +1,6 @@
 # symfony/cache at 385f37a95296a9d4bc0204c9c49ee4765d4fe989: upstream file	classes	code lines	status	rust files
 Adapter/AbstractAdapter.php	AbstractAdapter	157	ported	crates/cache/src/abstract_adapter.rs
-Adapter/AbstractTagAwareAdapter.php	AbstractTagAwareAdapter	235	pending	
+Adapter/AbstractTagAwareAdapter.php	AbstractTagAwareAdapter	235	ported	crates/cache/src/abstract_tag_aware_adapter.rs
 Adapter/AdapterInterface.php	AdapterInterface	10	ported	crates/cache/src/adapter.rs
 Adapter/ApcuAdapter.php	ApcuAdapter	76	pending	
 Adapter/ArrayAdapter.php	ArrayAdapter	298	ported	crates/cache/src/array_adapter.rs
@@ -8,7 +8,7 @@ Adapter/ChainAdapter.php	ChainAdapter	232	ported	crates/cache/src/chain_adapter.
 Adapter/CouchbaseCollectionAdapter.php	CouchbaseCollectionAdapter	145	pending	
 Adapter/DoctrineDbalAdapter.php	DoctrineDbalAdapter	349	pending	
 Adapter/FilesystemAdapter.php	FilesystemAdapter	15	ported	crates/cache/src/filesystem_adapter.rs
-Adapter/FilesystemTagAwareAdapter.php	FilesystemTagAwareAdapter	203	pending	
+Adapter/FilesystemTagAwareAdapter.php	FilesystemTagAwareAdapter	203	ported	crates/cache/src/filesystem_tag_aware_adapter.rs
 Adapter/MemcachedAdapter.php	MemcachedAdapter	244	pending	
 Adapter/NullAdapter.php	NullAdapter	83	ported	crates/cache/src/null_adapter.rs
 Adapter/ParameterNormalizer.php	ParameterNormalizer	18	pending	
@@ -38,7 +38,7 @@ Marshaller/DefaultMarshaller.php	DefaultMarshaller	68	ported	crates/cache/src/ma
 Marshaller/DeflateMarshaller.php	DeflateMarshaller	23	pending	
 Marshaller/MarshallerInterface.php	MarshallerInterface	6	ported	crates/cache/src/marshaller.rs
 Marshaller/SodiumMarshaller.php	SodiumMarshaller	44	pending	
-Marshaller/TagAwareMarshaller.php	TagAwareMarshaller	50	pending	
+Marshaller/TagAwareMarshaller.php	TagAwareMarshaller	50	ported	crates/cache/src/tag_aware_marshaller.rs
 Messenger/EarlyExpirationDispatcher.php	EarlyExpirationDispatcher	35	pending	
 Messenger/EarlyExpirationHandler.php	EarlyExpirationHandler	53	pending	
 Messenger/EarlyExpirationMessage.php	EarlyExpirationMessage	69	pending	

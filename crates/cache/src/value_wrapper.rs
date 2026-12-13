@@ -239,7 +239,7 @@ fn key_bytes(key: &Key) -> Vec<u8> {
 
 /// `CacheItem::METADATA_EXPIRY_OFFSET`, for the packed metadata of pools
 /// written before Symfony 6.1.
-const METADATA_EXPIRY_OFFSET: i64 = 1_527_506_807;
+pub(crate) const METADATA_EXPIRY_OFFSET: i64 = 1_527_506_807;
 
 /// `unpack()` of a value packed before Symfony 6.1: an array of one
 /// element under a 10-byte key `"\x9D" . pack('VN', $expiry, $ctime) .

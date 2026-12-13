@@ -164,6 +164,7 @@ crates/cache-contracts/src/lib.rs	symfony/cache-contracts	CacheTrait.php	9789738
 crates/cache/src/abstract_adapter.rs	symfony/cache	Adapter/AbstractAdapter.php	385f37a95296a9d4bc0204c9c49ee4765d4fe989
 crates/cache/src/abstract_adapter.rs	symfony/cache	Traits/AbstractAdapterTrait.php	385f37a95296a9d4bc0204c9c49ee4765d4fe989
 crates/cache/src/abstract_adapter.rs	symfony/cache	Traits/ContractsTrait.php	385f37a95296a9d4bc0204c9c49ee4765d4fe989
+crates/cache/src/abstract_tag_aware_adapter.rs	symfony/cache	Adapter/AbstractTagAwareAdapter.php	385f37a95296a9d4bc0204c9c49ee4765d4fe989
 crates/cache/src/adapter.rs	symfony/cache	Adapter/AdapterInterface.php	385f37a95296a9d4bc0204c9c49ee4765d4fe989
 crates/cache/src/adapter.rs	symfony/cache	Adapter/TagAwareAdapterInterface.php	385f37a95296a9d4bc0204c9c49ee4765d4fe989
 crates/cache/src/array_adapter.rs	symfony/cache	Adapter/ArrayAdapter.php	385f37a95296a9d4bc0204c9c49ee4765d4fe989
@@ -181,6 +182,7 @@ crates/cache/src/exception.rs	symfony/cache	Exception/BadMethodCallException.php
 crates/cache/src/filesystem_adapter.rs	symfony/cache	Adapter/FilesystemAdapter.php	385f37a95296a9d4bc0204c9c49ee4765d4fe989
 crates/cache/src/filesystem_adapter.rs	symfony/cache	Traits/FilesystemTrait.php	385f37a95296a9d4bc0204c9c49ee4765d4fe989
 crates/cache/src/filesystem_common.rs	symfony/cache	Traits/FilesystemCommonTrait.php	385f37a95296a9d4bc0204c9c49ee4765d4fe989
+crates/cache/src/filesystem_tag_aware_adapter.rs	symfony/cache	Adapter/FilesystemTagAwareAdapter.php	385f37a95296a9d4bc0204c9c49ee4765d4fe989
 crates/cache/src/lib.rs	symfony/cache	ResettableInterface.php	385f37a95296a9d4bc0204c9c49ee4765d4fe989
 crates/cache/src/lib.rs	symfony/cache	PruneableInterface.php	385f37a95296a9d4bc0204c9c49ee4765d4fe989
 crates/cache/src/marshaller.rs	symfony/cache	Marshaller/MarshallerInterface.php	385f37a95296a9d4bc0204c9c49ee4765d4fe989
@@ -193,6 +195,7 @@ crates/cache/src/php_files_adapter.rs	symfony/cache	Traits/CachedValueInterface.
 crates/cache/src/proxy_adapter.rs	symfony/cache	Adapter/ProxyAdapter.php	385f37a95296a9d4bc0204c9c49ee4765d4fe989
 crates/cache/src/proxy_adapter.rs	symfony/cache	Traits/ProxyTrait.php	385f37a95296a9d4bc0204c9c49ee4765d4fe989
 crates/cache/src/tag_aware_adapter.rs	symfony/cache	Adapter/TagAwareAdapter.php	385f37a95296a9d4bc0204c9c49ee4765d4fe989
+crates/cache/src/tag_aware_marshaller.rs	symfony/cache	Marshaller/TagAwareMarshaller.php	385f37a95296a9d4bc0204c9c49ee4765d4fe989
 crates/cache/src/traceable_adapter.rs	symfony/cache	Adapter/TraceableAdapter.php	385f37a95296a9d4bc0204c9c49ee4765d4fe989
 crates/cache/src/traceable_adapter.rs	symfony/cache	Adapter/TraceableTagAwareAdapter.php	385f37a95296a9d4bc0204c9c49ee4765d4fe989
 crates/cache/src/value_wrapper.rs	symfony/cache	Traits/ValueWrapper.php	385f37a95296a9d4bc0204c9c49ee4765d4fe989
@@ -210,6 +213,11 @@ crates/cache/tests/default_marshaller_test.rs	symfony/cache	Tests/Marshaller/Def
 crates/cache/tests/external_adapter.rs	symfony/cache	Tests/Fixtures/ExternalAdapter.php	385f37a95296a9d4bc0204c9c49ee4765d4fe989
 crates/cache/tests/filesystem_adapter_test.rs	symfony/cache	Tests/Adapter/FilesystemAdapterTest.php	385f37a95296a9d4bc0204c9c49ee4765d4fe989
 crates/cache/tests/filesystem_adapter_test.rs	symfony/cache	Tests/Adapter/AdapterTestCase.php	385f37a95296a9d4bc0204c9c49ee4765d4fe989
+crates/cache/tests/filesystem_tag_aware_adapter_test.rs	symfony/cache	Tests/Adapter/FilesystemTagAwareAdapterTest.php	385f37a95296a9d4bc0204c9c49ee4765d4fe989
+crates/cache/tests/filesystem_tag_aware_adapter_test.rs	symfony/cache	Tests/Adapter/FilesystemAdapterTest.php	385f37a95296a9d4bc0204c9c49ee4765d4fe989
+crates/cache/tests/filesystem_tag_aware_adapter_test.rs	symfony/cache	Tests/Adapter/AdapterTestCase.php	385f37a95296a9d4bc0204c9c49ee4765d4fe989
+crates/cache/tests/filesystem_tag_aware_adapter_test.rs	symfony/cache	Tests/Adapter/TagAwareTestTrait.php	385f37a95296a9d4bc0204c9c49ee4765d4fe989
+crates/cache/tests/filesystem_tag_aware_adapter_test.rs	symfony/cache	Tests/Fixtures/FailingTagFilesystemAdapter.php	385f37a95296a9d4bc0204c9c49ee4765d4fe989
 crates/cache/tests/max_id_length_adapter_test.rs	symfony/cache	Tests/Adapter/MaxIdLengthAdapterTest.php	385f37a95296a9d4bc0204c9c49ee4765d4fe989
 crates/cache/tests/namespaced_proxy_adapter_test.rs	symfony/cache	Tests/Adapter/NamespacedProxyAdapterTest.php	385f37a95296a9d4bc0204c9c49ee4765d4fe989
 crates/cache/tests/namespaced_proxy_adapter_test.rs	symfony/cache	Tests/Adapter/ProxyAdapterTest.php	385f37a95296a9d4bc0204c9c49ee4765d4fe989

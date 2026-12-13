@@ -21,6 +21,7 @@ mod chain_adapter_test;
 mod default_marshaller_test;
 mod external_adapter;
 mod filesystem_adapter_test;
+mod filesystem_tag_aware_adapter_test;
 mod max_id_length_adapter_test;
 mod namespaced_proxy_adapter_test;
 mod null_adapter;
