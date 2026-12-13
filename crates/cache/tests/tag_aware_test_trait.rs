@@ -4,7 +4,6 @@
 //!
 //! Upstream: symfony/cache Tests/Adapter/TagAwareTestTrait.php
 
-use php_value::clock::sleep;
 use php_value::{Key, PhpArray, Value};
 use psr_cache::{CacheItemInterface, CacheItemPoolInterface, Ttl};
 use symfony_cache::TagAwareAdapterInterface;
@@ -12,7 +11,7 @@ use symfony_cache::exception::{Exception, Kind};
 use symfony_cache_contracts::{ItemInterface, METADATA_TAGS, NamespacedPoolInterface};
 
 use crate::adapter_test_case::{
-    Case, Pool, create_cache_pool, create_cache_pool_with, time_sensitive,
+    Case, Pool, clock, create_cache_pool, create_cache_pool_with, pause,
 };
 
 fn tag(value: &str) -> Value {
@@ -32,7 +31,7 @@ pub fn test_invalid_tag<C: Case>()
 where
     C::Pool: TagAwareAdapterInterface,
 {
-    let _clock = time_sensitive();
+    let _clock = clock::<C>();
     let pool = create_cache_pool::<C>("testInvalidTag");
     let mut item = pool.get_item(b"foo").unwrap();
 
@@ -45,7 +44,7 @@ pub fn test_invalidate_tags<C: Case>()
 where
     C::Pool: TagAwareAdapterInterface,
 {
-    let _clock = time_sensitive();
+    let _clock = clock::<C>();
     let pool = create_cache_pool::<C>("testInvalidateTags");
 
     let mut i0 = pool.get_item(b"i0").unwrap();
@@ -85,7 +84,7 @@ pub fn test_invalidate_commits<C: Case>()
 where
     C::Pool: TagAwareAdapterInterface,
 {
-    let _clock = time_sensitive();
+    let _clock = clock::<C>();
     let pool = create_cache_pool::<C>("testInvalidateCommits");
 
     let mut foo_item = pool.get_item(b"foo").unwrap();
@@ -103,7 +102,7 @@ pub fn test_tags_are_cleaned_on_save<C: Case>()
 where
     C::Pool: TagAwareAdapterInterface,
 {
-    let _clock = time_sensitive();
+    let _clock = clock::<C>();
     let pool = create_cache_pool::<C>("testTagsAreCleanedOnSave");
 
     let mut i = pool.get_item(b"k").unwrap();
@@ -120,7 +119,7 @@ pub fn test_tags_are_cleaned_on_delete<C: Case>()
 where
     C::Pool: TagAwareAdapterInterface,
 {
-    let _clock = time_sensitive();
+    let _clock = clock::<C>();
     let pool = create_cache_pool::<C>("testTagsAreCleanedOnDelete");
 
     let mut i = pool.get_item(b"k").unwrap();
@@ -137,7 +136,7 @@ pub fn test_tags_are_kept_on_save_after_concurrent_removal<C: Case>()
 where
     C::Pool: TagAwareAdapterInterface,
 {
-    let _clock = time_sensitive();
+    let _clock = clock::<C>();
     let pool = create_cache_pool::<C>("testTagsAreKeptOnSaveAfterConcurrentRemoval");
     pool.save(pool.get_item(b"k").unwrap().tag(&tag("foo")).unwrap());
 
@@ -162,7 +161,7 @@ pub fn test_tag_item_expiry<C: Case>()
 where
     C::Pool: TagAwareAdapterInterface,
 {
-    let _clock = time_sensitive();
+    let _clock = clock::<C>();
     let pool = create_cache_pool_with::<C>("testTagItemExpiry", 10);
 
     let mut item = pool.get_item(b"foo").unwrap();
@@ -174,7 +173,7 @@ where
     pool.invalidate_tags(&[b"baz"]).unwrap();
     assert!(!hit(&*pool, b"foo"));
 
-    sleep(20);
+    pause::<C>(20);
 
     assert!(!hit(&*pool, b"foo"));
 }
@@ -187,7 +186,7 @@ pub fn test_get_metadata<C: Case>()
 where
     C::Pool: TagAwareAdapterInterface,
 {
-    let _clock = time_sensitive();
+    let _clock = clock::<C>();
     let pool = create_cache_pool::<C>("testGetMetadata");
     let foo_tags = || {
         let mut tags = PhpArray::new();
@@ -208,7 +207,7 @@ pub fn test_refresh_after_expires<C: Case>()
 where
     C::Pool: TagAwareAdapterInterface,
 {
-    let _clock = time_sensitive();
+    let _clock = clock::<C>();
     let pool = create_cache_pool::<C>("testRefreshAfterExpires");
     pool.clear();
 
@@ -227,7 +226,7 @@ where
     assert!(cache_item.is_hit());
 
     // wait until expired
-    sleep(2);
+    pause::<C>(2);
 
     // item should not longer be a hit
     let mut cache_item = pool.get_item(b"test").unwrap();
@@ -249,7 +248,7 @@ pub fn test_namespaces_and_tags<C: Case>()
 where
     C::Pool: TagAwareAdapterInterface + NamespacedPoolInterface,
 {
-    let _clock = time_sensitive();
+    let _clock = clock::<C>();
     let pool = create_cache_pool::<C>("testNamespacesAndTags");
     pool.clear();
 

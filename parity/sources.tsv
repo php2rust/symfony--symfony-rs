@@ -199,6 +199,7 @@ crates/cache/src/php_files_adapter.rs	symfony/cache	Traits/CachedValueInterface.
 crates/cache/src/proxy_adapter.rs	symfony/cache	Adapter/ProxyAdapter.php	385f37a95296a9d4bc0204c9c49ee4765d4fe989
 crates/cache/src/proxy_adapter.rs	symfony/cache	Traits/ProxyTrait.php	385f37a95296a9d4bc0204c9c49ee4765d4fe989
 crates/cache/src/redis_adapter.rs	symfony/cache	Adapter/RedisAdapter.php	385f37a95296a9d4bc0204c9c49ee4765d4fe989
+crates/cache/src/redis_tag_aware_adapter.rs	symfony/cache	Adapter/RedisTagAwareAdapter.php	385f37a95296a9d4bc0204c9c49ee4765d4fe989
 crates/cache/src/redis_trait.rs	symfony/cache	Traits/RedisTrait.php	385f37a95296a9d4bc0204c9c49ee4765d4fe989
 crates/cache/src/sodium_marshaller.rs	symfony/cache	Marshaller/SodiumMarshaller.php	385f37a95296a9d4bc0204c9c49ee4765d4fe989
 crates/cache/src/tag_aware_adapter.rs	symfony/cache	Adapter/TagAwareAdapter.php	385f37a95296a9d4bc0204c9c49ee4765d4fe989
@@ -253,6 +254,12 @@ crates/cache/tests/proxy_adapter_test.rs	symfony/cache	Tests/Adapter/AdapterTest
 crates/cache/tests/redis_adapter_test.rs	symfony/cache	Tests/Adapter/RedisAdapterTest.php	385f37a95296a9d4bc0204c9c49ee4765d4fe989
 crates/cache/tests/redis_adapter_test.rs	symfony/cache	Tests/Adapter/AbstractRedisAdapterTestCase.php	385f37a95296a9d4bc0204c9c49ee4765d4fe989
 crates/cache/tests/redis_adapter_test.rs	symfony/cache	Tests/Adapter/AdapterTestCase.php	385f37a95296a9d4bc0204c9c49ee4765d4fe989
+crates/cache/tests/redis_tag_aware_adapter_policy_test.rs	symfony/cache	Tests/Adapter/RedisTagAwareAdapterPolicyTest.php	385f37a95296a9d4bc0204c9c49ee4765d4fe989
+crates/cache/tests/redis_tag_aware_adapter_test.rs	symfony/cache	Tests/Adapter/RedisTagAwareAdapterTest.php	385f37a95296a9d4bc0204c9c49ee4765d4fe989
+crates/cache/tests/redis_tag_aware_adapter_test.rs	symfony/cache	Tests/Adapter/RedisAdapterTest.php	385f37a95296a9d4bc0204c9c49ee4765d4fe989
+crates/cache/tests/redis_tag_aware_adapter_test.rs	symfony/cache	Tests/Adapter/AbstractRedisAdapterTestCase.php	385f37a95296a9d4bc0204c9c49ee4765d4fe989
+crates/cache/tests/redis_tag_aware_adapter_test.rs	symfony/cache	Tests/Adapter/AdapterTestCase.php	385f37a95296a9d4bc0204c9c49ee4765d4fe989
+crates/cache/tests/redis_tag_aware_adapter_test.rs	symfony/cache	Tests/Adapter/TagAwareTestTrait.php	385f37a95296a9d4bc0204c9c49ee4765d4fe989
 crates/cache/tests/sodium_marshaller_test.rs	symfony/cache	Tests/Marshaller/SodiumMarshallerTest.php	385f37a95296a9d4bc0204c9c49ee4765d4fe989
 crates/cache/tests/tag_aware_adapter_test.rs	symfony/cache	Tests/Adapter/TagAwareAdapterTest.php	385f37a95296a9d4bc0204c9c49ee4765d4fe989
 crates/cache/tests/tag_aware_adapter_test.rs	symfony/cache	Tests/Adapter/AdapterTestCase.php	385f37a95296a9d4bc0204c9c49ee4765d4fe989

@@ -40,6 +40,8 @@ mod pool_stub;
 mod proxy_adapter_and_redis_adapter_test;
 mod proxy_adapter_test;
 mod redis_adapter_test;
+mod redis_tag_aware_adapter_policy_test;
+mod redis_tag_aware_adapter_test;
 mod sodium_marshaller_test;
 mod tag_aware_adapter_test;
 mod tag_aware_and_proxy_adapter_integration_test;
