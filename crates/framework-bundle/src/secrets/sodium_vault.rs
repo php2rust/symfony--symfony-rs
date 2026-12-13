@@ -646,7 +646,14 @@ impl SodiumVault {
         Ok(revealed)
     }
 
-    fn rotate_locked(&self, state: &mut State, secrets: &PhpArray) -> Result<bool, Thrown> {
+    /// `rotate()` up to the sealing: the new keys written; the plain
+    /// values to seal, or `None` when the vault cannot rotate (see the
+    /// last message).
+    fn rotate_keys(
+        &self,
+        state: &mut State,
+        secrets: &PhpArray,
+    ) -> Result<Option<Vec<(Key, PhpString)>>, Thrown> {
         state.last_message = None;
 
         if state.encryption_key.is_none() && !decryption_key(state)?.is_empty() {
@@ -654,7 +661,7 @@ impl SodiumVault {
                 "Cannot generate keys when a decryption key has been provided while instantiating the vault."
                     .to_owned(),
             );
-            return Ok(false);
+            return Ok(None);
         }
 
         let mut plaintexts = Vec::new();
@@ -664,7 +671,7 @@ impl SodiumVault {
                     "Cannot rotate secrets because \"{}\" could not be decrypted.",
                     String::from_utf8_lossy(&name.bytes())
                 ));
-                return Ok(false);
+                return Ok(None);
             };
             plaintexts.push((name.clone(), value.clone()));
         }
@@ -708,14 +715,29 @@ impl SodiumVault {
             self.export_keys(state)?;
         }
 
+        Ok(Some(plaintexts))
+    }
+
+    /// `rotate($secrets)` of a vault whose `seal()` is `this`'s (a
+    /// subclass that overrides `seal()` passes itself): the new keys, then
+    /// each secret sealed with `this.seal()`, then the previous key
+    /// removed.
+    ///
+    /// # Errors
+    ///
+    /// What reading the vault, writing the keys or sealing throws; a
+    /// `RuntimeException` when the previous key cannot be removed.
+    pub fn rotate_as(&self, this: &dyn AbstractVault, secrets: &PhpArray) -> Result<bool, Thrown> {
+        let Some(plaintexts) = self.rotate_keys(&mut self.state(), secrets)? else {
+            return Ok(false);
+        };
+
         for (name, value) in plaintexts {
-            self.seal_locked(
-                state,
-                &String::from_utf8_lossy(&name.bytes()),
-                value.as_bytes(),
-            )?;
+            this.seal(&String::from_utf8_lossy(&name.bytes()), value.as_bytes())?;
         }
 
+        let mut state = self.state();
+        let old_key_file = self.path("decrypt.private.old.php");
         if is_file(&old_key_file)
             && std::fs::remove_file(to_path(old_key_file.as_bytes()).unwrap_or_default()).is_err()
         {
@@ -815,7 +837,7 @@ impl AbstractVault for SodiumVault {
     }
 
     fn rotate(&self, secrets: &PhpArray) -> Result<bool, Thrown> {
-        self.rotate_locked(&mut self.state(), secrets)
+        self.rotate_as(self, secrets)
     }
 }
 
