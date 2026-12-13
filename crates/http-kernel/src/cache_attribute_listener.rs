@@ -286,7 +286,10 @@ impl CacheAttributeListener {
 
     /// `processAttributeAfterController()`: `has_vary` is computed once
     /// for all the attributes of a response.
-    #[expect(clippy::unused_self, reason = "mirrors the upstream PHP instance method")]
+    #[expect(
+        clippy::unused_self,
+        reason = "mirrors the upstream PHP instance method"
+    )]
     fn process_attribute_after_controller(
         &self,
         cache: &Cache,
