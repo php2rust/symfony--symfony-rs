@@ -280,8 +280,9 @@ impl Store {
             .map(PhpString::from)
     }
 
-    /// `save($key, $data, $overwrite)`.
-    fn save(&self, key: &[u8], data: &[u8], overwrite: bool) -> bool {
+    /// `save($key, $data, $overwrite)` (private in PHP; the cache tests
+    /// reaches it by reflection).
+    pub fn save(&self, key: &[u8], data: &[u8], overwrite: bool) -> bool {
         let path = self.get_path(key);
         if !overwrite && fs::file_exists(path.as_bytes()) {
             return true;

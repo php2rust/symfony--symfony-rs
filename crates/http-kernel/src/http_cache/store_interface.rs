@@ -15,14 +15,17 @@ use symfony_http_foundation::request_stack::RequestHandle;
 use crate::controller::ResponseHandle;
 use crate::exception::Throwable;
 
-/// What `lock()` returns: `true`, or the path of the lock another process
-/// holds.
+/// What `lock()` returns (`bool|string`): `true`, `false`, or the path of
+/// the lock another process holds.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Lock {
     /// `true`: the lock is acquired (or was already held by this store).
     Acquired,
     /// The path of the current lock.
     Held(PhpString),
+    /// `false`: not acquired, without a path (a store other than `Store`
+    /// may answer so).
+    Refused,
 }
 
 /// `StoreInterface`.

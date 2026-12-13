@@ -2375,6 +2375,7 @@ crates/http-kernel/tests/fragment_handler_test.rs	symfony/http-kernel	Tests/Frag
 crates/http-kernel/tests/fragment_handler_test.rs	symfony/http-kernel	Tests/DependencyInjection/LazyLoadingFragmentHandlerTest.php	460658504e26a2794aa614b4fbe6cf9bac2076fe
 crates/http-kernel/tests/fragment_renderer_pass_test.rs	symfony/http-kernel	Tests/DependencyInjection/FragmentRendererPassTest.php	460658504e26a2794aa614b4fbe6cf9bac2076fe
 crates/http-kernel/tests/hinclude_fragment_renderer_test.rs	symfony/http-kernel	Tests/Fragment/HIncludeFragmentRendererTest.php	460658504e26a2794aa614b4fbe6cf9bac2076fe
+crates/http-kernel/tests/http_cache_test.rs	symfony/http-kernel	Tests/HttpCache/HttpCacheTest.php	460658504e26a2794aa614b4fbe6cf9bac2076fe
 crates/http-kernel/tests/http_exception_test.rs	symfony/http-kernel	Tests/Exception/HttpExceptionTest.php	460658504e26a2794aa614b4fbe6cf9bac2076fe
 crates/http-kernel/tests/http_exception_test.rs	symfony/http-kernel	Tests/Exception/AccessDeniedHttpExceptionTest.php	460658504e26a2794aa614b4fbe6cf9bac2076fe
 crates/http-kernel/tests/http_exception_test.rs	symfony/http-kernel	Tests/Exception/BadRequestHttpExceptionTest.php	460658504e26a2794aa614b4fbe6cf9bac2076fe
