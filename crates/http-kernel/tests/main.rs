@@ -11,6 +11,8 @@
     reason = "test code: PHPUnit's test names, and a panic is a test failure"
 )]
 
+#[path = "common/http_cache.rs"]
+mod http_cache;
 #[path = "common/method_mock.rs"]
 mod method_mock;
 #[path = "common/request_equals.rs"]
@@ -39,10 +41,13 @@ mod data_collector_test;
 mod disallow_robots_indexing_listener_test;
 mod error_controller_test;
 mod error_listener_test;
+mod esi_fragment_renderer_test;
+mod esi_test;
 mod flatten_exception_test;
 mod fragment_handler_test;
 mod fragment_renderer_pass_test;
 mod hinclude_fragment_renderer_test;
+mod http_cache_test;
 mod http_exception_test;
 mod http_kernel_browser_test;
 mod http_kernel_test;
@@ -62,6 +67,7 @@ mod remove_empty_controller_argument_locators_pass_test;
 mod request_attribute_value_resolver_test;
 mod request_payload_value_resolver_stand_in;
 mod request_value_resolver_test;
+mod response_cache_strategy_test;
 mod response_listener_recorded;
 mod response_listener_test;
 mod routable_fragment_renderer_test;
@@ -70,6 +76,10 @@ mod router_listener_recorded;
 mod router_listener_test;
 mod service_value_resolver_test;
 mod session_listener_test;
+mod ssi_fragment_renderer_test;
+mod ssi_test;
+mod store_test;
 mod sub_request_handler_test;
+mod surrogate_listener_test;
 mod validate_request_listener_test;
 mod with_log_level_test;
