@@ -39,6 +39,10 @@ data-collector = [
     "dep:symfony-http-kernel",
 ]
 
+# The serializer as RequestPayloadValueResolver's serializer
+# (symfony/http-kernel uses symfony/serializer when it is installed).
+http-kernel = ["dep:symfony-http-kernel"]
+
 # DataUriNormalizer's default MIME type guesser, MimeTypes::getDefault()
 # (symfony/mime is in upstream's require-dev only).
 mime = ["dep:symfony-mime"]
