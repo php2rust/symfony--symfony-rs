@@ -7,8 +7,9 @@ Symfony. The XLIFF schemas in `resources/schemas/` are the files
 symfony/translation ships (OASIS XLIFF 1.2 transitional, 2.0 and 2.2;
 W3C `xml.xsd`), under their own notices.
 
-So far: catalogues and catalogue operations, and the XLIFF and Qt loaders
-(PLAN.md gate X3). Catalogue operation stage: [m5-a-translation-catalogue.md](../../docs/milestones/m5-a-translation-catalogue.md).
+So far: catalogues and catalogue operations, the file loaders, and the
+`Translator` with its catalogue cache (the XLIFF and Qt loaders were
+PLAN.md gate X3). Catalogue operation stage: [m5-a-translation-catalogue.md](../../docs/milestones/m5-a-translation-catalogue.md).
 Stage logs: [m1-c-xml-x3-xliff.md](../../docs/milestones/m1-c-xml-x3-xliff.md),
 [m1-c-xml-x3-qt.md](../../docs/milestones/m1-c-xml-x3-qt.md).
 
@@ -21,6 +22,11 @@ Stage logs: [m1-c-xml-x3-xliff.md](../../docs/milestones/m1-c-xml-x3-xliff.md),
 | XliffFileLoader: XML strings and files, the wrapper rules of `stream_is_local()` / `file_exists()` / `is_file()`, XmlUtils errors wrapped in InvalidResourceException with their code, schema errors; XLIFF 1.2 (resname, the needs-translation rule, notes with `priority` and `from`, target attributes, ids, `prop` catalogue metadata, several files) and XLIFF 2 (names, segments, segment and target attributes, notes, `mda:meta`, pgs units built into ICU messages in the `+intl-icu` domain); SimpleXML's view of the document; targets and notes converted to the document's encoding as `mb_convert_encoding()` does, its ValueError for names it does not know; the TypeError a pgs unit with notes raises; symfony/config's `FileResource` for a file | `Loader/XliffFileLoader.php`, `Loader/LoaderInterface.php` | XliffFileLoaderTest (31 of 31); 260 recorded loads (2 listed) |
 | QtFileLoader: the same wrapper rules without `is_file()`, XmlUtils's `loadFile()` errors as `Unable to load "%s".` with the code and previous exception, the domain pasted unescaped into `//TS/context/name[text()="%s"]` (php-dom's XPath subset; an invalid expression finds nothing), exactly one match, every `message` under its TS by local name, first `translation` and `source` text content, truthy translations only, PHP's array keys, the `\Error` for a name with no next sibling (internal errors left on), symfony/config's `FileResource` | `Loader/QtFileLoader.php` | QtFileLoaderTest (5 of 5); 96 recorded loads (1 listed), 38 recorded `evaluate()` calls (1 refused) |
 | `TranslatorPass` (feature `dependency-injection`): the `translation.loader` tags into the translator's loader locator and loader ids and the reader's `addLoader()` calls, the constraint visitor's constraint names (from the definitions whose class extends `Constraint`), the twig default path and template paths of the debug and extract commands | `DependencyInjection/TranslatorPass.php` | TranslatorPassTest (4 of 4) |
+| `ArrayLoader` (nested keys joined with `.`, `null` values left out) and `FileLoader`: a local, existing file (the stream wrapper rules of the XLIFF loader), `null` as no messages, another value that is not an array refused with `Unable to load file "%s".`, a `FileResource` for the file. `LoaderInterface::load_value()` takes the `mixed` resource the translator passes | `Loader/ArrayLoader.php`, `Loader/FileLoader.php`, `Loader/LoaderInterface.php` | the loader tests below |
+| `YamlFileLoader` (symfony-yaml, `PARSE_CONSTANT`; parse errors as `The file "%s" does not contain valid YAML: ...`), `PhpFileLoader` (the file read as data: `return [...]` of literals; other PHP code is refused), `JsonFileLoader` (upstream's JSON error texts), `CsvFileLoader` (`fgetcsv()` with an empty escape character, `setCsvControl()`), `IniFileLoader` (`parse_ini_file($file, true)` without PHP constants), `PoFileLoader` (fuzzy entries skipped, contexts discarded, plural forms with `-` for a missing one, `stripcslashes()`), `MoFileLoader` (both byte orders, plural ids and forms, empty translations dropped) | `Loader/{Yaml,Php,Json,Csv,Ini,Po,Mo}FileLoader.php` | YamlFileLoaderTest (6), PhpFileLoaderTest (3), JsonFileLoaderTest (4), CsvFileLoaderTest (5), IniFileLoaderTest (3), PoFileLoaderTest (11), MoFileLoaderTest (5; its binary fixtures are read from `upstream/`) |
+| `LocaleFallbackProvider`: ICU parent locales (`Resources/data/parents.json`, upstream's `parents.php` as JSON), then the last sub-tag dropped with `locale_parse()`/`locale_compose()`, then the ultimate fallbacks; `validateLocale()` | `LocaleFallbackProvider.php`, `Resources/data/parents.php` | LocaleFallbackProviderTest (10) |
+| `MessageFormatter` (through `IdentityTranslator` by default), `IntlFormatter` without ICU's `MessageFormat`: upstream's `LogicException` for a non-empty message, as PHP without the intl extension; `IdentityTranslator` (translation-contracts' `TranslatorTrait`) | `Formatter/MessageFormatter.php`, `Formatter/IntlFormatter.php`, `Formatter/*Interface.php`, `IdentityTranslator.php` | MessageFormatterTest (1), IdentityTranslatorTest (12) |
+| `Translator`: loaders, resources by locale, locale validation, fallback catalogues, global parameters (translatable ones translated per locale), `TranslatableMessage` parameters, the ICU formatter for `+intl-icu` domains; with a cache directory, the catalogue files upstream writes (byte for byte), read back as data, their names from `xxh128` of `serialize($cacheVary)`; `TranslatorSubclass` hooks for a subclass's `initializeCatalogue()` and `doLoadCatalogue()` | `Translator.php`, `TranslatorBagInterface.php` | TranslatorTest (35 of 38), TranslatorCacheTest (7 of 8); tests/recorded_translator.rs (`scripts/record.sh translation-translator`) |
 | The exceptions the loaders throw | `Exception/*.php` (6 files) | through the tests above |
 
 Vectors: `scripts/record.sh translation-xliff` runs
@@ -63,3 +69,13 @@ Differences from PHP, all stated:
   as in PHP, without its warning.
 - A fallback catalogue's link to its parent is weak; PHP keeps the parent
   alive.
+- No ICU `MessageFormat`: `IntlFormatter` throws upstream's "please install
+  the intl extension" `LogicException`, so the four tests that format ICU
+  messages stay pending (PHPUnit skips them without `\MessageFormatter`).
+- `PhpFileLoader` and the translator's cache read PHP files as data; a
+  file with other PHP code is refused (`Class::Refused`) with its line and
+  column. Upstream's static cache of included files is not kept.
+- A parameter is translated when it is a `TranslatableMessage`; another
+  class's `TranslatableInterface` object is not seen.
+- `IniFileLoader` keeps a bare word as it is where PHP would replace a PHP
+  constant of that name.

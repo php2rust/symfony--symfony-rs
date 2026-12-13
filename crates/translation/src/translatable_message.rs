@@ -102,6 +102,11 @@ impl PhpObject for TranslatableMessage {
         PhpArray::new()
     }
 
+    /// `__toString()`: the message.
+    fn to_php_string(&self) -> Option<PhpString> {
+        Some(self.message.clone())
+    }
+
     fn instance_of(&self, class: &str) -> bool {
         let class = class.trim_start_matches('\\');
         class.eq_ignore_ascii_case(CLASS)
