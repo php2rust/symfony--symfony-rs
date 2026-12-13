@@ -21,7 +21,7 @@ Bundle/BundleInterface.php	BundleInterface	6	ported	crates/http-kernel/src/bundl
 CacheClearer/CacheClearerInterface.php	CacheClearerInterface	5	ported	crates/http-kernel/src/cache_clearer/mod.rs
 CacheClearer/ChainCacheClearer.php	ChainCacheClearer	14	ported	crates/http-kernel/src/cache_clearer/chain_cache_clearer.rs
 CacheClearer/Psr6CacheClearer.php	Psr6CacheClearer	34	ported	crates/http-kernel/src/cache_clearer/psr6_cache_clearer.rs
-CacheWarmer/CacheWarmer.php	CacheWarmer	13	pending	
+CacheWarmer/CacheWarmer.php	CacheWarmer	13	ported	crates/http-kernel/src/cache_warmer/cache_warmer.rs
 CacheWarmer/CacheWarmerAggregate.php	CacheWarmerAggregate	100	ported	crates/http-kernel/src/cache_warmer/cache_warmer_aggregate.rs crates/http-kernel/src/cache_warmer/mod.rs
 CacheWarmer/CacheWarmerInterface.php	CacheWarmerInterface	5	ported	crates/http-kernel/src/cache_warmer/mod.rs
 CacheWarmer/WarmableInterface.php	WarmableInterface	5	ported	crates/http-kernel/src/cache_warmer/mod.rs
@@ -47,8 +47,8 @@ Controller/ControllerReference.php	ControllerReference	15	ported	crates/http-ker
 Controller/ControllerResolver.php	ControllerResolver	185	ported	crates/http-kernel/src/controller_resolver.rs
 Controller/ControllerResolverInterface.php	ControllerResolverInterface	6	ported	crates/http-kernel/src/controller.rs
 Controller/ErrorController.php	ErrorController	30	ported	crates/http-kernel/src/error_controller.rs
-Controller/TraceableArgumentResolver.php	TraceableArgumentResolver	20	pending	
-Controller/TraceableControllerResolver.php	TraceableControllerResolver	20	pending	
+Controller/TraceableArgumentResolver.php	TraceableArgumentResolver	20	ported	crates/http-kernel/src/traceable_argument_resolver.rs
+Controller/TraceableControllerResolver.php	TraceableControllerResolver	20	ported	crates/http-kernel/src/traceable_controller_resolver.rs
 Controller/ValueResolverInterface.php	ValueResolverInterface	7	ported	crates/http-kernel/src/argument_resolver.rs
 ControllerMetadata/ArgumentMetadata.php	ArgumentMetadata	73	ported	crates/http-kernel/src/controller_metadata.rs
 ControllerMetadata/ArgumentMetadataFactory.php	ArgumentMetadataFactory	43	ported	crates/http-kernel/src/controller_metadata.rs
@@ -62,10 +62,10 @@ DataCollector/EventDataCollector.php	EventDataCollector	83	pending
 DataCollector/ExceptionDataCollector.php	ExceptionDataCollector	43	pending	
 DataCollector/LateDataCollectorInterface.php	LateDataCollectorInterface	5	ported	crates/http-kernel/src/data_collector/late_data_collector_interface.rs
 DataCollector/LoggerDataCollector.php	LoggerDataCollector	262	pending	
-DataCollector/MemoryDataCollector.php	MemoryDataCollector	63	pending	
+DataCollector/MemoryDataCollector.php	MemoryDataCollector	63	ported	crates/http-kernel/src/data_collector/memory_data_collector.rs
 DataCollector/RequestDataCollector.php	RequestDataCollector	422	pending	
 DataCollector/RouterDataCollector.php	RouterDataCollector	57	ported	crates/http-kernel/src/data_collector/router_data_collector.rs
-DataCollector/TimeDataCollector.php	TimeDataCollector	79	pending	
+DataCollector/TimeDataCollector.php	TimeDataCollector	79	ported	crates/http-kernel/src/data_collector/time_data_collector.rs
 Debug/ErrorHandlerConfigurator.php	ErrorHandlerConfigurator	88	pending	
 Debug/TraceableEventDispatcher.php	TraceableEventDispatcher	65	pending	
 Debug/VirtualRequestStack.php	VirtualRequestStack	37	pending	
@@ -169,11 +169,11 @@ KernelInterface.php	KernelInterface	12	ported	crates/http-kernel/src/kernel.rs
 Log/DebugLoggerConfigurator.php	DebugLoggerConfigurator	33	pending	
 Log/DebugLoggerInterface.php	DebugLoggerInterface	8	pending	
 Log/Logger.php	Logger	140	ported	crates/http-kernel/src/log/logger.rs
-Profiler/FileProfilerStorage.php	FileProfilerStorage	255	pending	
-Profiler/Profile.php	Profile	162	pending	
-Profiler/Profiler.php	Profiler	145	pending	
+Profiler/FileProfilerStorage.php	FileProfilerStorage	255	ported	crates/http-kernel/src/profiler/file_profiler_storage.rs
+Profiler/Profile.php	Profile	162	ported	crates/http-kernel/src/profiler/profile.rs
+Profiler/Profiler.php	Profiler	145	ported	crates/http-kernel/src/profiler/profiler.rs
 Profiler/ProfilerStateChecker.php	ProfilerStateChecker	18	pending	
-Profiler/ProfilerStorageInterface.php	ProfilerStorageInterface	8	pending	
+Profiler/ProfilerStorageInterface.php	ProfilerStorageInterface	8	ported	crates/http-kernel/src/profiler/profiler_storage_interface.rs
 RebootableInterface.php	RebootableInterface	5	ported	crates/http-kernel/src/kernel.rs
 Resources/welcome.html.php	-	123	ported	crates/http-kernel/src/router_listener.rs
 TerminableInterface.php	TerminableInterface	7	ported	crates/http-kernel/src/http_kernel.rs
