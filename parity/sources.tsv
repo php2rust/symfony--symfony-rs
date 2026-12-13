@@ -1659,6 +1659,7 @@ crates/framework-bundle/src/command/secrets_reveal_command.rs	symfony/framework-
 crates/framework-bundle/src/command/secrets_set_command.rs	symfony/framework-bundle	Command/SecretsSetCommand.php	2332352f43f6689c3b1289ca0bb324c006f906c3
 crates/framework-bundle/src/command/translation_debug_command.rs	symfony/framework-bundle	Command/TranslationDebugCommand.php	2332352f43f6689c3b1289ca0bb324c006f906c3
 crates/framework-bundle/src/command/translation_extract_command.rs	symfony/framework-bundle	Command/TranslationExtractCommand.php	2332352f43f6689c3b1289ca0bb324c006f906c3
+crates/framework-bundle/src/command/xliff_lint_command.rs	symfony/framework-bundle	Command/XliffLintCommand.php	2332352f43f6689c3b1289ca0bb324c006f906c3
 crates/framework-bundle/src/command/yaml_lint_command.rs	symfony/framework-bundle	Command/YamlLintCommand.php	2332352f43f6689c3b1289ca0bb324c006f906c3
 crates/framework-bundle/src/console/application.rs	symfony/framework-bundle	Console/Application.php	2332352f43f6689c3b1289ca0bb324c006f906c3
 crates/framework-bundle/src/console/descriptor/descriptor.rs	symfony/framework-bundle	Console/Descriptor/Descriptor.php	2332352f43f6689c3b1289ca0bb324c006f906c3
@@ -1927,6 +1928,7 @@ crates/framework-bundle/tests/translator_test.rs	symfony/framework-bundle	Tests/
 crates/framework-bundle/tests/unused_tags_pass.rs	symfony/framework-bundle	Tests/DependencyInjection/Compiler/UnusedTagsPassTest.php	2332352f43f6689c3b1289ca0bb324c006f906c3
 crates/framework-bundle/tests/validator_cache_warmer_test.rs	symfony/framework-bundle	Tests/CacheWarmer/ValidatorCacheWarmerTest.php	2332352f43f6689c3b1289ca0bb324c006f906c3
 crates/framework-bundle/tests/web_test_case_test.rs	symfony/framework-bundle	Tests/Test/WebTestCaseTest.php	2332352f43f6689c3b1289ca0bb324c006f906c3
+crates/framework-bundle/tests/xliff_lint_command_test.rs	symfony/framework-bundle	Tests/Command/XliffLintCommandTest.php	2332352f43f6689c3b1289ca0bb324c006f906c3
 crates/framework-bundle/tests/yaml_lint_command_test.rs	symfony/framework-bundle	Tests/Command/YamlLintCommandTest.php	2332352f43f6689c3b1289ca0bb324c006f906c3
 crates/http-client-contracts/src/exception.rs	symfony/http-client-contracts	Exception/ExceptionInterface.php	35be0019e2c2c9fba80f9dc033290a5240f7b44f
 crates/http-client-contracts/src/exception.rs	symfony/http-client-contracts	Exception/TransportExceptionInterface.php	35be0019e2c2c9fba80f9dc033290a5240f7b44f
@@ -3657,6 +3659,7 @@ crates/translation/src/catalogue/abstract_operation.rs	symfony/translation	Catal
 crates/translation/src/catalogue/merge_operation.rs	symfony/translation	Catalogue/MergeOperation.php	d9e1caba0d6b6f9a26710af8a2f88d37f001215a
 crates/translation/src/catalogue/operation_interface.rs	symfony/translation	Catalogue/OperationInterface.php	d9e1caba0d6b6f9a26710af8a2f88d37f001215a
 crates/translation/src/catalogue/target_operation.rs	symfony/translation	Catalogue/TargetOperation.php	d9e1caba0d6b6f9a26710af8a2f88d37f001215a
+crates/translation/src/command/xliff_lint_command.rs	symfony/translation	Command/XliffLintCommand.php	d9e1caba0d6b6f9a26710af8a2f88d37f001215a
 crates/translation/src/dependency_injection/data_collector_translator_pass.rs	symfony/translation	DependencyInjection/DataCollectorTranslatorPass.php	d9e1caba0d6b6f9a26710af8a2f88d37f001215a
 crates/translation/src/dependency_injection/logging_translator_pass.rs	symfony/translation	DependencyInjection/LoggingTranslatorPass.php	d9e1caba0d6b6f9a26710af8a2f88d37f001215a
 crates/translation/src/dependency_injection/translation_dumper_pass.rs	symfony/translation	DependencyInjection/TranslationDumperPass.php	d9e1caba0d6b6f9a26710af8a2f88d37f001215a
@@ -3758,6 +3761,7 @@ crates/translation/tests/translation_writer_test.rs	symfony/translation	Tests/Wr
 crates/translation/tests/translator_cache_test.rs	symfony/translation	Tests/TranslatorCacheTest.php	d9e1caba0d6b6f9a26710af8a2f88d37f001215a
 crates/translation/tests/translator_test.rs	symfony/translation	Tests/TranslatorTest.php	d9e1caba0d6b6f9a26710af8a2f88d37f001215a
 crates/translation/tests/xliff_file_loader_test.rs	symfony/translation	Tests/Loader/XliffFileLoaderTest.php	d9e1caba0d6b6f9a26710af8a2f88d37f001215a
+crates/translation/tests/xliff_lint_command_test.rs	symfony/translation	Tests/Command/XliffLintCommandTest.php	d9e1caba0d6b6f9a26710af8a2f88d37f001215a
 crates/translation/tests/xliff_utils_test.rs	symfony/translation	Tests/Util/XliffUtilsTest.php	d9e1caba0d6b6f9a26710af8a2f88d37f001215a
 crates/translation/tests/yaml_file_loader_test.rs	symfony/translation	Tests/Loader/YamlFileLoaderTest.php	d9e1caba0d6b6f9a26710af8a2f88d37f001215a
 crates/twig-bridge/src/app_variable.rs	symfony/twig-bridge	AppVariable.php	934f61e24587a2028ea920b651257faf293ccb11
