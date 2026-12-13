@@ -1,0 +1,21 @@
+//! The tests of the context builders.
+//!
+//! Upstream: none
+
+mod abstract_normalizer_context_builder_test;
+mod abstract_object_normalizer_context_builder_test;
+mod backed_enum_normalizer_context_builder_test;
+mod constraint_violation_list_normalizer_context_builder_test;
+mod context_builder_trait_test;
+mod csv_encoder_context_builder_test;
+mod date_interval_normalizer_context_builder_test;
+mod date_time_normalizer_context_builder_test;
+mod form_error_normalizer_context_builder_test;
+mod json_encoder_context_builder_test;
+mod problem_normalizer_context_builder_test;
+mod property_normalizer_context_builder_test;
+mod serializer_context_builder_test;
+mod uid_normalizer_context_builder_test;
+mod unwrapping_denormalizer_context_builder_test;
+mod xml_encoder_context_builder_test;
+mod yaml_encoder_context_builder_test;

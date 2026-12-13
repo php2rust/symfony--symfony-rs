@@ -15,6 +15,7 @@
 
 pub mod attribute;
 pub mod component_object;
+pub mod context;
 #[cfg(feature = "dependency-injection")]
 pub mod dependency_injection;
 pub mod encoder;
