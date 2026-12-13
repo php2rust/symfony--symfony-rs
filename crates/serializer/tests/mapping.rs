@@ -3,7 +3,9 @@
 //! Upstream: none
 
 mod attribute_metadata_test;
+mod class_discriminator_mapping_test;
 mod class_metadata_test;
+mod factory;
 mod loader;
 pub mod test_class_metadata_factory;
 
