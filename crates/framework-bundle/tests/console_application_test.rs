@@ -2,9 +2,10 @@
 //!
 //! PHPUnit's kernel mock is [`MockKernel`] (its `boot()` calls are
 //! counted: `expects($this->once())`), its dispatcher mock a
-//! [`CountingDispatcher`] (`expects($this->atLeastOnce())`). The tests
-//! of a bundle's deprecated `registerCommands()` override are pending:
-//! the port has no such method on bundles.
+//! [`CountingDispatcher`] (`expects($this->atLeastOnce())`). The bundle
+//! mock of `createBundleMock()` is a [`Bundle`] over [`MockBundle`],
+//! whose `registerCommands()` override adds the commands and counts its
+//! calls (`expects($this->once())`).
 //!
 //! Upstream: symfony/framework-bundle Tests/Console/ApplicationTest.php
 
@@ -12,10 +13,12 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 
 use php_value::{Handle, PhpArray, php_array};
+use symfony_console::application::{Application as BaseApplication, SharedCommand};
+use symfony_console::command::command::Command;
 use symfony_console::event::console_error_event::ConsoleErrorEvent;
 use symfony_console::event::console_event::ConsoleEvent;
 use symfony_console::event::event_output::EventOutput;
-use symfony_console::exception::ConsoleError;
+use symfony_console::exception::{ConsoleError, Result as ConsoleResult};
 use symfony_console::input::input::Input;
 use symfony_console::output::null_output::NullOutput;
 use symfony_console::tester::application_tester::{ApplicationTester, RunOptions};
@@ -192,6 +195,72 @@ impl BundleSubclass for AnonymousBundle {
     }
 }
 
+/// The deprecation of `registerCommands()` overrides, for `$bundle`.
+fn register_commands_deprecation(bundle_class: &str) -> String {
+    format!(
+        "Since symfony/framework-bundle 8.1: Overriding the \"Symfony\\Component\\HttpKernel\\Bundle\\Bundle::registerCommands()\" method in \"{bundle_class}\" is deprecated, use the \"#[AsCommand]\" attribute or the \"console.command\" service tag instead."
+    )
+}
+
+/// `get_debug_type()` of the `Bundle` mock.
+const MOCK_BUNDLE: &str = "MockObject_Bundle";
+
+/// `$this->createMock(Bundle::class)` whose `registerCommands()` adds
+/// `$commands`.
+struct MockBundle {
+    commands: Vec<SharedCommand>,
+    calls: AtomicUsize,
+}
+
+impl BundleSubclass for MockBundle {
+    fn file_name(&self) -> String {
+        file!().to_owned()
+    }
+
+    fn register_commands(
+        bundle: &Bundle<Self>,
+        application: &mut BaseApplication,
+    ) -> Option<ConsoleResult<()>> {
+        let mock = bundle.subject();
+        mock.calls.fetch_add(1, Ordering::SeqCst);
+        Some(application.add_commands(mock.commands.clone()))
+    }
+}
+
+/// `createBundleMock($commands)`.
+fn create_bundle_mock(commands: Vec<SharedCommand>) -> Arc<Bundle<MockBundle>> {
+    Arc::new(Bundle::new(
+        MOCK_BUNDLE,
+        MockBundle {
+            commands,
+            calls: AtomicUsize::new(0),
+        },
+    ))
+}
+
+/// The bundle mock's `expects($this->once())->method('registerCommands')`.
+fn verify_bundle(bundle: &Bundle<MockBundle>) {
+    assert_eq!(1, bundle.subject().calls.load(Ordering::SeqCst));
+}
+
+/// `expectUserDeprecationMessage()`: the deprecations include the
+/// message.
+fn assert_deprecated(deprecations: &[symfony_deprecation_contracts::Deprecation], message: &str) {
+    assert!(
+        deprecations.iter().any(|d| d.message == message.as_bytes()),
+        "{deprecations:?}"
+    );
+}
+
+/// `new Command('example')`.
+fn example_command() -> SharedCommand {
+    SharedCommand::new(Command::new(Some("example"), None).unwrap())
+}
+
+fn new_application(kernel: &Arc<MockKernel>) -> Application {
+    Application::new(Arc::clone(kernel) as Arc<dyn KernelInterface>).unwrap()
+}
+
 /// `getKernel($bundles, $useDispatcher)`: the kernel, and the dispatcher
 /// mock when there is one.
 fn get_kernel(
@@ -271,6 +340,127 @@ fn testNotOverridingRegisterCommandsAvoidsDeprecation() {
 }
 
 #[test]
+fn testBundleCommandsAreRegistered() {
+    let bundle = create_bundle_mock(Vec::new());
+
+    let (kernel, dispatcher) = get_kernel(vec![bundle.clone()], true);
+
+    let mut application = new_application(&kernel);
+
+    let ((), deprecations) = symfony_deprecation_contracts::collect(|| {
+        let mut input = Input::array(php_array!["list"], None).unwrap();
+        application
+            .do_run(&mut input, &mut NullOutput::new())
+            .unwrap();
+
+        // Calling twice: registration should only be done once.
+        let mut input = Input::array(php_array!["list"], None).unwrap();
+        application
+            .do_run(&mut input, &mut NullOutput::new())
+            .unwrap();
+    });
+    assert_deprecated(&deprecations, &register_commands_deprecation(MOCK_BUNDLE));
+    verify(&kernel, dispatcher.as_deref());
+    verify_bundle(&bundle);
+}
+
+#[test]
+fn testBundleCommandsAreRetrievable() {
+    let bundle = create_bundle_mock(Vec::new());
+
+    let (kernel, _) = get_kernel(vec![bundle.clone()], false);
+
+    let mut application = new_application(&kernel);
+
+    let ((), deprecations) = symfony_deprecation_contracts::collect(|| {
+        application.all(None).unwrap();
+
+        // Calling twice: registration should only be done once.
+        application.all(None).unwrap();
+    });
+    assert_deprecated(&deprecations, &register_commands_deprecation(MOCK_BUNDLE));
+    verify(&kernel, None);
+    verify_bundle(&bundle);
+}
+
+#[test]
+fn testBundleSingleCommandIsRetrievable() {
+    let command = example_command();
+
+    let bundle = create_bundle_mock(vec![command.clone()]);
+
+    let (kernel, _) = get_kernel(vec![bundle.clone()], false);
+
+    let mut application = new_application(&kernel);
+
+    let (found, deprecations) =
+        symfony_deprecation_contracts::collect(|| application.get("example").unwrap());
+    assert_deprecated(&deprecations, &register_commands_deprecation(MOCK_BUNDLE));
+    assert!(command.ptr_eq(&found));
+    verify(&kernel, None);
+    verify_bundle(&bundle);
+}
+
+#[test]
+fn testBundleCommandCanBeFound() {
+    let command = example_command();
+
+    let bundle = create_bundle_mock(vec![command.clone()]);
+
+    let (kernel, _) = get_kernel(vec![bundle.clone()], false);
+
+    let mut application = new_application(&kernel);
+
+    let (found, deprecations) =
+        symfony_deprecation_contracts::collect(|| application.find("example").unwrap());
+    assert_deprecated(&deprecations, &register_commands_deprecation(MOCK_BUNDLE));
+    assert!(command.ptr_eq(&found));
+    verify(&kernel, None);
+    verify_bundle(&bundle);
+}
+
+#[test]
+fn testBundleCommandCanBeFoundByAlias() {
+    let mut command = Command::new(Some("example"), None).unwrap();
+    command.set_aliases(["alias"]).unwrap();
+    let command = SharedCommand::new(command);
+
+    let bundle = create_bundle_mock(vec![command.clone()]);
+
+    let (kernel, _) = get_kernel(vec![bundle.clone()], false);
+
+    let mut application = new_application(&kernel);
+
+    let (found, deprecations) =
+        symfony_deprecation_contracts::collect(|| application.find("alias").unwrap());
+    assert_deprecated(&deprecations, &register_commands_deprecation(MOCK_BUNDLE));
+    assert!(command.ptr_eq(&found));
+    verify(&kernel, None);
+    verify_bundle(&bundle);
+}
+
+#[test]
+fn testBundleCommandCanOverriddeAPreExistingCommandWithTheSameName() {
+    let command = example_command();
+
+    let bundle = create_bundle_mock(vec![command]);
+
+    let (kernel, _) = get_kernel(vec![bundle.clone()], false);
+
+    let mut application = new_application(&kernel);
+    let new_command = example_command();
+
+    let (found, deprecations) = symfony_deprecation_contracts::collect(|| {
+        application.add_command(new_command.clone()).unwrap();
+        application.get("example").unwrap()
+    });
+    assert_deprecated(&deprecations, &register_commands_deprecation(MOCK_BUNDLE));
+    assert!(new_command.ptr_eq(&found));
+    verify(&kernel, None);
+    verify_bundle(&bundle);
+}
+
+#[test]
 fn testEagerCommandRegistrationFailureIsRethrown() {
     let mut classes = ClassRegistry::new();
     symfony_event_dispatcher::dependency_injection::register_classes(&mut classes);
@@ -321,6 +511,74 @@ fn testEagerCommandRegistrationFailureIsRethrown() {
         )),
         "{}",
         error.message()
+    );
+}
+
+/// `new class extends Bundle { registerCommands() throws }`.
+struct ThrowingBundle;
+
+impl BundleSubclass for ThrowingBundle {
+    fn file_name(&self) -> String {
+        file!().to_owned()
+    }
+
+    fn register_commands(
+        _bundle: &Bundle<Self>,
+        _application: &mut BaseApplication,
+    ) -> Option<ConsoleResult<()>> {
+        Some(Err(ConsoleError::thrown_at(
+            "LogicException",
+            "bundle boom",
+            0,
+            None,
+            None,
+        )))
+    }
+}
+
+#[test]
+fn testBundleCommandRegistrationFailureIsRethrown() {
+    let mut classes = ClassRegistry::new();
+    symfony_event_dispatcher::dependency_injection::register_classes(&mut classes);
+
+    let mut container = ContainerBuilder::new();
+    container.set_class_registry(Arc::new(classes));
+    container
+        .register(
+            "event_dispatcher",
+            Some("Symfony\\Component\\EventDispatcher\\EventDispatcher"),
+        )
+        .unwrap();
+
+    let bundle_class = "Symfony\\Component\\HttpKernel\\Bundle\\Bundle@anonymous";
+    let bundle: Arc<dyn BundleInterface> = Arc::new(Bundle::new(bundle_class, ThrowingBundle));
+
+    let kernel = Arc::new(MockKernel {
+        bundles: vec![(bundle.get_name(), bundle)],
+        container: Arc::new(Mutex::new(container)),
+        boots: AtomicUsize::new(0),
+    });
+
+    let mut application = Application::new(kernel as Arc<dyn KernelInterface>).unwrap();
+    application.set_auto_exit(false);
+    application.set_catch_exceptions(false);
+
+    let (result, _) = symfony_deprecation_contracts::collect(|| {
+        ApplicationTester::new(application.into_base())
+            .run(php_array!["command" => "fine"], RunOptions::default())
+    });
+    let error = result.unwrap_err();
+    assert_eq!("RuntimeException", error.class());
+    assert!(
+        error
+            .message()
+            .contains(&format!("\"{bundle_class}::registerCommands()\" failed")),
+        "{}",
+        error.message()
+    );
+    assert_eq!(
+        Some("bundle boom"),
+        error.previous().as_ref().map(ConsoleError::message)
     );
 }
 

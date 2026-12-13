@@ -3,7 +3,8 @@
 //!
 //! A PHP subclass may set `$name` or `$path` in its constructor and
 //! override `build()`, `boot()`, `shutdown()`, `getContainerExtension()`,
-//! `getContainerExtensionClass()` or `createContainerExtension()`. Here
+//! `getContainerExtensionClass()`, `createContainerExtension()` or the
+//! deprecated `registerCommands()`. Here
 //! the subclass is a type that implements [`BundleSubclass`], wrapped in
 //! a [`Bundle`] with its class name; the properties it sets are the
 //! `with_*()` builders, and the methods it overrides are the trait's,
@@ -22,12 +23,16 @@
 //!
 //! Upstream: symfony/http-kernel Bundle/Bundle.php
 
+use std::any::Any;
 use std::fmt;
+use std::result::Result as StdResult;
 use std::sync::{Arc, Mutex, OnceLock, PoisonError};
 
 use php_value::Value;
 use php_value::compare::loose_equals;
+use php_value::value::Thrown;
 use symfony_console::application::Application;
+use symfony_console::exception::{ConsoleError, Result as ConsoleResult};
 use symfony_dependency_injection::container::Container;
 use symfony_dependency_injection::container_builder::ContainerBuilder;
 use symfony_dependency_injection::container_interface::ContainerInterface;
@@ -79,6 +84,17 @@ pub trait BundleSubclass: Sized + Send + Sync + 'static {
         _bundle: &Bundle<Self>,
     ) -> Result<Option<Arc<dyn ExtensionInterface>>> {
         Ok(None)
+    }
+
+    /// `registerCommands($application)` when the subclass overrides it
+    /// (deprecated since 8.1); `None` (the default) when it does not.
+    /// The framework bundle's console application calls an override and
+    /// triggers the deprecation itself.
+    fn register_commands(
+        _bundle: &Bundle<Self>,
+        _application: &mut Application,
+    ) -> Option<ConsoleResult<()>> {
+        None
     }
 }
 
@@ -286,6 +302,12 @@ impl<B: BundleSubclass> BaseBundleInterface for Bundle<B> {
 
     fn instance_of(&self, class: &str) -> bool {
         is_one_of(class, &BUNDLE_PARENTS)
+    }
+
+    fn register_commands(&self, application: &mut dyn Any) -> Option<StdResult<(), Thrown>> {
+        let application = application.downcast_mut::<Application>()?;
+        B::register_commands(self, application)
+            .map(|result| result.map_err(ConsoleError::into_thrown))
     }
 }
 
