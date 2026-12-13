@@ -48,6 +48,10 @@ pub mod php_redis;
 #[cfg(feature = "redis")]
 pub mod php_redis_cluster;
 pub mod proxy_adapter;
+#[cfg(feature = "simple-cache")]
+pub mod psr16_adapter;
+#[cfg(feature = "simple-cache")]
+pub mod psr16_cache;
 #[cfg(feature = "redis")]
 pub mod redis_adapter;
 #[cfg(feature = "redis")]

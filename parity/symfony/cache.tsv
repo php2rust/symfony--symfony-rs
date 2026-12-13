@@ -580,25 +580,25 @@ Tests/Adapter/ProxyAdapterTest.php	ProxyAdapterTest::testProxyfiedItem	ported	cr
 Tests/Adapter/ProxyAdapterTest.php	ProxyAdapterTest::testPrune	n/a: upstream skips it: ProxyAdapter just proxies	
 Tests/Adapter/ProxyAdapterTest.php	ProxyAdapterTest::testRecursiveGet	ported	crates/cache/tests/proxy_adapter_test.rs::testRecursiveGet
 Tests/Adapter/ProxyAdapterTest.php	ProxyAdapterTest::testWeirdDataMatchingMetadataWrappedValues	ported	crates/cache/tests/proxy_adapter_test.rs::testWeirdDataMatchingMetadataWrappedValues
-Tests/Adapter/Psr16AdapterTest.php	Psr16AdapterTest::testClearPrefix	pending	
-Tests/Adapter/Psr16AdapterTest.php	Psr16AdapterTest::testClearPrefixWithUnderscore	pending	
-Tests/Adapter/Psr16AdapterTest.php	Psr16AdapterTest::testClearWithInvalidPrefix	pending	
-Tests/Adapter/Psr16AdapterTest.php	Psr16AdapterTest::testClearWithSubNamespaceContainingLikeWildcards	pending	
-Tests/Adapter/Psr16AdapterTest.php	Psr16AdapterTest::testClearWithSubNamespaceContainingSql	pending	
-Tests/Adapter/Psr16AdapterTest.php	Psr16AdapterTest::testDefaultLifeTime	pending	
-Tests/Adapter/Psr16AdapterTest.php	Psr16AdapterTest::testDontSaveWhenAskedNotTo	pending	
-Tests/Adapter/Psr16AdapterTest.php	Psr16AdapterTest::testErrorsDontInvalidate	pending	
-Tests/Adapter/Psr16AdapterTest.php	Psr16AdapterTest::testExpiration	pending	
-Tests/Adapter/Psr16AdapterTest.php	Psr16AdapterTest::testGet	pending	
-Tests/Adapter/Psr16AdapterTest.php	Psr16AdapterTest::testGetMetadata	pending	
-Tests/Adapter/Psr16AdapterTest.php	Psr16AdapterTest::testNamespaces	pending	
-Tests/Adapter/Psr16AdapterTest.php	Psr16AdapterTest::testNotUnserializable	pending	
-Tests/Adapter/Psr16AdapterTest.php	Psr16AdapterTest::testNullByteInKey	pending	
-Tests/Adapter/Psr16AdapterTest.php	Psr16AdapterTest::testNumericKeysWorkAfterMemoryLeakPrevention	pending	
-Tests/Adapter/Psr16AdapterTest.php	Psr16AdapterTest::testPrune	pending	
-Tests/Adapter/Psr16AdapterTest.php	Psr16AdapterTest::testRecursiveGet	pending	
-Tests/Adapter/Psr16AdapterTest.php	Psr16AdapterTest::testValidCacheKeyWithNamespace	pending	
-Tests/Adapter/Psr16AdapterTest.php	Psr16AdapterTest::testWeirdDataMatchingMetadataWrappedValues	pending	
+Tests/Adapter/Psr16AdapterTest.php	Psr16AdapterTest::testClearPrefix	n/a: upstream skips it: SimpleCache cannot clear by prefix	
+Tests/Adapter/Psr16AdapterTest.php	Psr16AdapterTest::testClearPrefixWithUnderscore	n/a: upstream skips it: SimpleCache cannot clear by prefix	
+Tests/Adapter/Psr16AdapterTest.php	Psr16AdapterTest::testClearWithInvalidPrefix	ported	crates/cache/tests/psr16_adapter_test.rs::testClearWithInvalidPrefix
+Tests/Adapter/Psr16AdapterTest.php	Psr16AdapterTest::testClearWithSubNamespaceContainingLikeWildcards	n/a: upstream skips it: only SQL adapters are tested	
+Tests/Adapter/Psr16AdapterTest.php	Psr16AdapterTest::testClearWithSubNamespaceContainingSql	n/a: upstream skips it: only SQL adapters are tested	
+Tests/Adapter/Psr16AdapterTest.php	Psr16AdapterTest::testDefaultLifeTime	ported	crates/cache/tests/psr16_adapter_test.rs::testDefaultLifeTime
+Tests/Adapter/Psr16AdapterTest.php	Psr16AdapterTest::testDontSaveWhenAskedNotTo	ported	crates/cache/tests/psr16_adapter_test.rs::testDontSaveWhenAskedNotTo
+Tests/Adapter/Psr16AdapterTest.php	Psr16AdapterTest::testErrorsDontInvalidate	ported	crates/cache/tests/psr16_adapter_test.rs::testErrorsDontInvalidate
+Tests/Adapter/Psr16AdapterTest.php	Psr16AdapterTest::testExpiration	ported	crates/cache/tests/psr16_adapter_test.rs::testExpiration
+Tests/Adapter/Psr16AdapterTest.php	Psr16AdapterTest::testGet	ported	crates/cache/tests/psr16_adapter_test.rs::testGet
+Tests/Adapter/Psr16AdapterTest.php	Psr16AdapterTest::testGetMetadata	ported	crates/cache/tests/psr16_adapter_test.rs::testGetMetadata
+Tests/Adapter/Psr16AdapterTest.php	Psr16AdapterTest::testNamespaces	ported	crates/cache/tests/psr16_adapter_test.rs::testNamespaces
+Tests/Adapter/Psr16AdapterTest.php	Psr16AdapterTest::testNotUnserializable	ported	crates/cache/tests/psr16_adapter_test.rs::testNotUnserializable
+Tests/Adapter/Psr16AdapterTest.php	Psr16AdapterTest::testNullByteInKey	ported	crates/cache/tests/psr16_adapter_test.rs::testNullByteInKey
+Tests/Adapter/Psr16AdapterTest.php	Psr16AdapterTest::testNumericKeysWorkAfterMemoryLeakPrevention	ported	crates/cache/tests/psr16_adapter_test.rs::testNumericKeysWorkAfterMemoryLeakPrevention
+Tests/Adapter/Psr16AdapterTest.php	Psr16AdapterTest::testPrune	n/a: upstream skips it: Psr16adapter just proxies	
+Tests/Adapter/Psr16AdapterTest.php	Psr16AdapterTest::testRecursiveGet	ported	crates/cache/tests/psr16_adapter_test.rs::testRecursiveGet
+Tests/Adapter/Psr16AdapterTest.php	Psr16AdapterTest::testValidCacheKeyWithNamespace	ported	crates/cache/tests/psr16_adapter_test.rs::testValidCacheKeyWithNamespace
+Tests/Adapter/Psr16AdapterTest.php	Psr16AdapterTest::testWeirdDataMatchingMetadataWrappedValues	ported	crates/cache/tests/psr16_adapter_test.rs::testWeirdDataMatchingMetadataWrappedValues
 Tests/Adapter/RedisAdapterSentinelTest.php	RedisAdapterSentinelTest::testClearPrefix	ported	crates/cache/tests/redis_adapter_sentinel_test.rs::testClearPrefix
 Tests/Adapter/RedisAdapterSentinelTest.php	RedisAdapterSentinelTest::testClearPrefixWithUnderscore	ported	crates/cache/tests/redis_adapter_sentinel_test.rs::testClearPrefixWithUnderscore
 Tests/Adapter/RedisAdapterSentinelTest.php	RedisAdapterSentinelTest::testClearWithInvalidPrefix	ported	crates/cache/tests/redis_adapter_sentinel_test.rs::testClearWithInvalidPrefix
@@ -1060,14 +1060,14 @@ Tests/Messenger/EarlyExpirationHandlerTest.php	EarlyExpirationHandlerTest::testH
 Tests/Messenger/EarlyExpirationMessageTest.php	EarlyExpirationMessageTest::testCreate	ported	crates/cache/tests/early_expiration_message_test.rs::testCreate
 Tests/Messenger/EarlyExpirationMessageTest.php	EarlyExpirationMessageTest::testCreateWithAnonymousClosure	ported	crates/cache/tests/early_expiration_message_test.rs::testCreateWithAnonymousClosure
 Tests/Messenger/EarlyExpirationMessageTest.php	EarlyExpirationMessageTest::testCreateWithNonAnonymousClosureBoundToInstance	ported	crates/cache/tests/early_expiration_message_test.rs::testCreateWithNonAnonymousClosureBoundToInstance
-Tests/Psr16CacheProxyTest.php	Psr16CacheProxyTest::testProxy	pending	
-Tests/Psr16CacheTest.php	Psr16CacheTest::testDefaultLifeTime	pending	
-Tests/Psr16CacheTest.php	Psr16CacheTest::testGetMultipleReturnsUsableKeys	pending	
-Tests/Psr16CacheTest.php	Psr16CacheTest::testGetMultipleWithNumericStringKeys	pending	
-Tests/Psr16CacheTest.php	Psr16CacheTest::testGetMultipleWithTagAwareAdapter	pending	
-Tests/Psr16CacheTest.php	Psr16CacheTest::testGetMultipleWithTtl	pending	
-Tests/Psr16CacheTest.php	Psr16CacheTest::testNotUnserializable	pending	
-Tests/Psr16CacheTest.php	Psr16CacheTest::testPrune	pending	
+Tests/Psr16CacheProxyTest.php	Psr16CacheProxyTest::testProxy	ported	crates/cache/tests/psr16_cache_proxy_test.rs::testProxy
+Tests/Psr16CacheTest.php	Psr16CacheTest::testDefaultLifeTime	ported	crates/cache/tests/psr16_cache_test.rs::testDefaultLifeTime
+Tests/Psr16CacheTest.php	Psr16CacheTest::testGetMultipleReturnsUsableKeys	ported	crates/cache/tests/psr16_cache_test.rs::testGetMultipleReturnsUsableKeys
+Tests/Psr16CacheTest.php	Psr16CacheTest::testGetMultipleWithNumericStringKeys	ported	crates/cache/tests/psr16_cache_test.rs::testGetMultipleWithNumericStringKeys
+Tests/Psr16CacheTest.php	Psr16CacheTest::testGetMultipleWithTagAwareAdapter	ported	crates/cache/tests/psr16_cache_test.rs::testGetMultipleWithTagAwareAdapter
+Tests/Psr16CacheTest.php	Psr16CacheTest::testGetMultipleWithTtl	ported	crates/cache/tests/psr16_cache_test.rs::testGetMultipleWithTtl
+Tests/Psr16CacheTest.php	Psr16CacheTest::testNotUnserializable	ported	crates/cache/tests/psr16_cache_test.rs::testNotUnserializable
+Tests/Psr16CacheTest.php	Psr16CacheTest::testPrune	ported	crates/cache/tests/psr16_cache_test.rs::testPrune
 Tests/Traits/RedisProxiesTest.php	RedisProxiesTest::testRedisProxy	n/a: checks the PHP source of the generated Traits/*Proxy.php class against the extension's reflection; the port has no generated PHP proxy class	
 Tests/Traits/RedisProxiesTest.php	RedisProxiesTest::testRelayClusterProxy	n/a: checks the PHP source of the generated Traits/*Proxy.php class against the extension's reflection; the port has no generated PHP proxy class	
 Tests/Traits/RedisProxiesTest.php	RedisProxiesTest::testRelayProxy	n/a: checks the PHP source of the generated Traits/*Proxy.php class against the extension's reflection; the port has no generated PHP proxy class	

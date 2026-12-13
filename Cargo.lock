@@ -2567,6 +2567,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "psr-simple-cache"
+version = "0.1.0"
+source = "git+https://github.com/php2rust/php-fig--simple-cache-rs?rev=542dd611f008d33ab9b110dc603882775c26c4a8#542dd611f008d33ab9b110dc603882775c26c4a8"
+dependencies = [
+ "php2rust-value",
+]
+
+[[package]]
 name = "pure-magic"
 version = "0.5.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -3279,6 +3287,7 @@ dependencies = [
  "predis",
  "psr-cache",
  "psr-log 0.1.0 (git+https://github.com/php2rust/php-fig--log-rs?rev=c57d971657cf942ac05d0a09cc379371640c5c9c)",
+ "psr-simple-cache",
  "redis",
  "serde_json",
  "symfony-cache",
