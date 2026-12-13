@@ -14,8 +14,9 @@
 //!
 //! PHP's subclassing (`ExceptionEvent extends RequestEvent extends
 //! KernelEvent`) is flattened: each event has the methods of its parents.
-//! Not ported: `ControllerEvent::evaluate()` and the metadata's
-//! `evaluate()` (they need `ExpressionLanguage`), and `ViewEvent`'s
+//! `evaluate()` takes the `ExpressionLanguage` as an
+//! [`ExpressionEvaluator`] (implemented by expression-language's
+//! `ExpressionLanguage`), so a test can mock it. Not ported: `ViewEvent`'s
 //! deprecated `controllerArgumentsEvent` property. Attributes are matched
 //! by exact class name (`instanceof` without the class's parents).
 //!
@@ -25,12 +26,15 @@
 
 use std::sync::Arc;
 
+use php_value::object::Closure;
 use php_value::{Handle, Key, PhpArray, Value};
 use symfony_event_dispatcher::{Event, EventObject};
+use symfony_expression_language::expression::Expression;
+use symfony_expression_language::expression_language::ExpressionLanguage;
 use symfony_http_foundation::request_stack::RequestHandle;
 
-use crate::controller::{Controller, Parameter, ResponseHandle};
-use crate::exception::Throwable;
+use crate::controller::{Controller, Parameter, ResponseHandle, request_value};
+use crate::exception::{PhpClass, PhpException, Throwable};
 use crate::http_kernel::{HttpKernelInterface, KernelRef};
 
 /// What every kernel event holds (`KernelEvent`).
@@ -166,6 +170,24 @@ impl RequestEvent {
 }
 
 kernel_event!(RequestEvent, "RequestEvent", base);
+
+/// `ExpressionLanguage::evaluate($expression, $values)`, as the events'
+/// `evaluate()` call it.
+pub trait ExpressionEvaluator: Send + Sync {
+    fn evaluate(&self, expression: &Expression, values: &PhpArray) -> Result<Value, Throwable>;
+}
+
+impl ExpressionEvaluator for ExpressionLanguage {
+    fn evaluate(&self, expression: &Expression, values: &PhpArray) -> Result<Value, Throwable> {
+        Self::evaluate(self, expression.clone(), values).map_err(|e| -> Throwable { Arc::new(e) })
+    }
+}
+
+/// `$value instanceof \Closure || $value instanceof Expression`.
+pub(crate) fn is_evaluable(value: &Value) -> bool {
+    matches!(value, Value::Object(o) if o.downcast_ref::<Closure>().is_some())
+        || Expression::of(value).is_some()
+}
 
 /// `ControllerEvent`'s state.
 struct ControllerState {
@@ -347,6 +369,58 @@ impl ControllerEvent {
     }
 }
 
+impl ControllerEvent {
+    /// `evaluate($value, $expressionLanguage, $args)`: a closure called
+    /// with the arguments, the request and the controller object; an
+    /// `Expression` evaluated with them as `args`, `request` and `this`;
+    /// any other value as is.
+    pub fn evaluate(
+        &self,
+        value: &Value,
+        expression_language: Option<&dyn ExpressionEvaluator>,
+        args: PhpArray,
+    ) -> Result<Value, Throwable> {
+        if !is_evaluable(value) {
+            return Ok(value.clone());
+        }
+
+        let controller = match self.get_controller().callable() {
+            Some(Value::Object(o)) if o.downcast_ref::<Closure>().is_none() => {
+                Value::Object(o.clone())
+            }
+            Some(Value::Array(callable)) => match callable.get(&Key::Int(0)) {
+                Some(object @ Value::Object(_)) => object.clone(),
+                _ => Value::Null,
+            },
+            _ => Value::Null,
+        };
+        let request = request_value(&self.get_request());
+
+        if let Value::Object(o) = value
+            && let Some(closure) = o.downcast_ref::<Closure>()
+        {
+            return Ok(closure.call(&[Value::Array(args), request, controller]));
+        }
+
+        let Some(expression_language) = expression_language else {
+            return Err(PhpException::new(
+                PhpClass::LogicException,
+                "Cannot evaluate Expression for controllers since no ExpressionLanguage service was configured.",
+            )
+            .throwable());
+        };
+
+        let mut values = PhpArray::new();
+        values.insert("request", request);
+        values.insert("args", Value::Array(args));
+        values.insert("this", controller);
+        let expression = Expression::of(value)
+            .cloned()
+            .unwrap_or_else(|| Expression::new(""));
+        expression_language.evaluate(&expression, &values)
+    }
+}
+
 impl EventObject for ControllerEvent {
     fn class(&self) -> &'static str {
         Self::CLASS
@@ -499,6 +573,23 @@ impl ControllerArgumentsEvent {
     }
 }
 
+impl ControllerArgumentsEvent {
+    /// `evaluate($value, $expressionLanguage)`: the controller event's,
+    /// with the named arguments.
+    pub fn evaluate(
+        &self,
+        value: &Value,
+        expression_language: Option<&dyn ExpressionEvaluator>,
+    ) -> Result<Value, Throwable> {
+        if !is_evaluable(value) {
+            return Ok(value.clone());
+        }
+
+        self.controller_event()
+            .evaluate(value, expression_language, self.get_named_arguments())
+    }
+}
+
 impl EventObject for ControllerArgumentsEvent {
     fn class(&self) -> &'static str {
         Self::CLASS
@@ -552,6 +643,15 @@ impl ControllerArgumentsMetadata {
     pub fn get_named_arguments(&self) -> PhpArray {
         self.arguments_event.get_named_arguments()
     }
+
+    /// `evaluate($value, $expressionLanguage)`: the arguments event's.
+    pub fn evaluate(
+        &self,
+        value: &Value,
+        expression_language: Option<&dyn ExpressionEvaluator>,
+    ) -> Result<Value, Throwable> {
+        self.arguments_event.evaluate(value, expression_language)
+    }
 }
 
 /// `ControllerMetadata`, or its subclass `ControllerArgumentsMetadata`.
@@ -584,6 +684,18 @@ impl ControllerMetadata {
     /// `getAttributes($className)`.
     pub fn get_attributes(&self, class_name: Option<&str>) -> PhpArray {
         self.controller_event().get_attributes(class_name)
+    }
+
+    /// `evaluate($value, $expressionLanguage)`.
+    pub fn evaluate(
+        &self,
+        value: &Value,
+        expression_language: Option<&dyn ExpressionEvaluator>,
+    ) -> Result<Value, Throwable> {
+        match self {
+            Self::Controller(event) => event.evaluate(value, expression_language, PhpArray::new()),
+            Self::Arguments(metadata) => metadata.evaluate(value, expression_language),
+        }
     }
 
     /// `$metadata instanceof ControllerArgumentsMetadata ? $metadata : null`.

@@ -5,9 +5,15 @@
 //! `createSession()`; the session object has no methods yet. Not
 //! upstream's.
 //!
+//! PHP knows every class; here a PHP class that implements
+//! `SessionInterface` (a subclass of `Session` in an application or a
+//! test) is declared with [`declare_session_class`], so that
+//! [`is_session_class`] answers `is_subclass_of($type,
+//! SessionInterface::class)` without a session at hand.
+//!
 //! Upstream: none
 
-use std::sync::Arc;
+use std::sync::{Arc, PoisonError, RwLock};
 
 use php_value::value::Thrown;
 use php_value::{Object, PhpArray, PhpObject, Value};
@@ -20,6 +26,40 @@ pub const SESSION_INTERFACE: &str = "Symfony\\Component\\HttpFoundation\\Session
 
 /// `Symfony\Component\HttpFoundation\Session\Session`.
 pub const SESSION: &str = "Symfony\\Component\\HttpFoundation\\Session\\Session";
+
+/// `Symfony\Component\HttpFoundation\Session\FlashBagAwareSessionInterface`.
+pub const FLASH_BAG_AWARE_SESSION_INTERFACE: &str =
+    "Symfony\\Component\\HttpFoundation\\Session\\FlashBagAwareSessionInterface";
+
+/// The classes [`declare_session_class`] declared.
+static SESSION_CLASSES: RwLock<Vec<String>> = RwLock::new(Vec::new());
+
+/// Declares a PHP class that implements `SessionInterface` (once).
+pub fn declare_session_class(class: &str) {
+    let class = class.trim_start_matches('\\');
+    let mut classes = SESSION_CLASSES
+        .write()
+        .unwrap_or_else(PoisonError::into_inner);
+    if !classes
+        .iter()
+        .any(|known| known.eq_ignore_ascii_case(class))
+    {
+        classes.push(class.to_owned());
+    }
+}
+
+/// `is_subclass_of($type, SessionInterface::class)`: `Session`,
+/// `FlashBagAwareSessionInterface` or a declared class.
+pub fn is_session_class(class: &str) -> bool {
+    let class = class.trim_start_matches('\\');
+    class.eq_ignore_ascii_case(SESSION)
+        || class.eq_ignore_ascii_case(FLASH_BAG_AWARE_SESSION_INTERFACE)
+        || SESSION_CLASSES
+            .read()
+            .unwrap_or_else(PoisonError::into_inner)
+            .iter()
+            .any(|known| known.eq_ignore_ascii_case(class))
+}
 
 /// `Symfony\Component\HttpFoundation\Session\SessionFactoryInterface`.
 pub const SESSION_FACTORY_INTERFACE: &str =
@@ -56,11 +96,11 @@ impl SessionObject {
 
 impl PhpObject for SessionObject {
     fn class(&self) -> &str {
-        if self.0.session_usage_index().is_some() {
-            SESSION
-        } else {
-            SESSION_INTERFACE
-        }
+        self.0
+            .php_classes()
+            .first()
+            .copied()
+            .unwrap_or(SESSION_INTERFACE)
     }
 
     fn properties(&self) -> PhpArray {
@@ -70,7 +110,11 @@ impl PhpObject for SessionObject {
     fn instance_of(&self, class: &str) -> bool {
         let class = class.trim_start_matches('\\');
         class.eq_ignore_ascii_case(SESSION_INTERFACE)
-            || (self.0.session_usage_index().is_some() && class.eq_ignore_ascii_case(SESSION))
+            || self
+                .0
+                .php_classes()
+                .iter()
+                .any(|known| known.eq_ignore_ascii_case(class))
     }
 }
 
