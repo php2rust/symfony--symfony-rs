@@ -71,6 +71,7 @@ mod lifecycle;
 mod lifecycle_recorded;
 mod locale_aware_listener_test;
 mod locale_listener_test;
+mod logger_data_collector_test;
 mod logger_pass_test;
 mod logger_test;
 mod memory_data_collector_test;

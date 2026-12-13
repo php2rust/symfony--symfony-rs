@@ -5,10 +5,12 @@
 //!
 //! Upstream: none
 
+pub mod debug_logger_interface;
 pub mod logger;
 
 use std::sync::Arc;
 
+pub use debug_logger_interface::DebugLoggerInterface;
 pub use logger::Logger;
 use logger::Output;
 use php_value::array::Key;
