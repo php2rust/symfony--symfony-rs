@@ -2265,6 +2265,7 @@ crates/http-kernel/src/data_collector/router_data_collector.rs	symfony/http-kern
 crates/http-kernel/src/data_collector/time_data_collector.rs	symfony/http-kernel	DataCollector/TimeDataCollector.php	460658504e26a2794aa614b4fbe6cf9bac2076fe
 crates/http-kernel/src/date_time_value_resolver.rs	symfony/http-kernel	Controller/ArgumentResolver/DateTimeValueResolver.php	460658504e26a2794aa614b4fbe6cf9bac2076fe
 crates/http-kernel/src/date_time_value_resolver.rs	symfony/http-kernel	Attribute/MapDateTime.php	460658504e26a2794aa614b4fbe6cf9bac2076fe
+crates/http-kernel/src/debug/traceable_event_dispatcher.rs	symfony/http-kernel	Debug/TraceableEventDispatcher.php	460658504e26a2794aa614b4fbe6cf9bac2076fe
 crates/http-kernel/src/debug_handlers_listener.rs	symfony/http-kernel	EventListener/DebugHandlersListener.php	460658504e26a2794aa614b4fbe6cf9bac2076fe
 crates/http-kernel/src/dependency_injection/configurable_extension.rs	symfony/http-kernel	DependencyInjection/ConfigurableExtension.php	460658504e26a2794aa614b4fbe6cf9bac2076fe
 crates/http-kernel/src/dependency_injection/controller_argument_value_resolver_pass.rs	symfony/http-kernel	DependencyInjection/ControllerArgumentValueResolverPass.php	460658504e26a2794aa614b4fbe6cf9bac2076fe
@@ -2490,6 +2491,7 @@ crates/http-kernel/tests/store_test.rs	symfony/http-kernel	Tests/HttpCache/Store
 crates/http-kernel/tests/sub_request_handler_test.rs	symfony/http-kernel	Tests/HttpCache/SubRequestHandlerTest.php	460658504e26a2794aa614b4fbe6cf9bac2076fe
 crates/http-kernel/tests/surrogate_listener_test.rs	symfony/http-kernel	Tests/EventListener/SurrogateListenerTest.php	460658504e26a2794aa614b4fbe6cf9bac2076fe
 crates/http-kernel/tests/time_data_collector_test.rs	symfony/http-kernel	Tests/DataCollector/TimeDataCollectorTest.php	460658504e26a2794aa614b4fbe6cf9bac2076fe
+crates/http-kernel/tests/traceable_event_dispatcher_test.rs	symfony/http-kernel	Tests/Debug/TraceableEventDispatcherTest.php	460658504e26a2794aa614b4fbe6cf9bac2076fe
 crates/http-kernel/tests/traceable_resolvers_test.rs	symfony/http-kernel	Tests/Controller/TraceableArgumentResolverTest.php	460658504e26a2794aa614b4fbe6cf9bac2076fe
 crates/http-kernel/tests/traceable_resolvers_test.rs	symfony/http-kernel	Tests/Controller/TraceableControllerResolverTest.php	460658504e26a2794aa614b4fbe6cf9bac2076fe
 crates/http-kernel/tests/validate_request_listener_test.rs	symfony/http-kernel	Tests/EventListener/ValidateRequestListenerTest.php	460658504e26a2794aa614b4fbe6cf9bac2076fe

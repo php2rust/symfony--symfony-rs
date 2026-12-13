@@ -29,6 +29,7 @@ pub mod controller_reference;
 pub mod controller_resolver;
 pub mod data_collector;
 pub mod date_time_value_resolver;
+pub mod debug;
 pub mod debug_handlers_listener;
 pub mod dependency_injection;
 pub mod disallow_robots_indexing_listener;
