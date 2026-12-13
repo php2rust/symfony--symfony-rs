@@ -35,7 +35,7 @@ symfony-http-foundation = { path = "../http-foundation" }
 symfony-http-kernel = { path = "../http-kernel" }
 # The token storage of the lazy firewall context; the traceable access
 # decision manager and its votes.
-symfony-security-core = { path = "../security-core", features = ["event-dispatcher", "http-foundation"] }
+symfony-security-core = { path = "../security-core", features = ["event-dispatcher", "expression-language", "http-foundation"] }
 # ExposeSecurityLevel; the firewall and its listeners.
 symfony-security-http = { path = "../security-http" }
 # The services of password_hasher.php (password hasher, form

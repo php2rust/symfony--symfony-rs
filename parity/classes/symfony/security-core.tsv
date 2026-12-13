@@ -24,8 +24,8 @@ Authorization/AccessDecisionManager.php	AccessDecisionManager	102	ported	crates/
 Authorization/AccessDecisionManagerInterface.php	AccessDecisionManagerInterface	6	ported	crates/security-core/src/authorization/access_decision_manager.rs
 Authorization/AuthorizationChecker.php	AuthorizationChecker	43	ported	crates/security-core/src/authorization/authorization_checker.rs
 Authorization/AuthorizationCheckerInterface.php	AuthorizationCheckerInterface	5	ported	crates/security-core/src/authorization/authorization_checker.rs
-Authorization/ExpressionLanguage.php	ExpressionLanguage	19	pending	
-Authorization/ExpressionLanguageProvider.php	ExpressionLanguageProvider	15	pending	
+Authorization/ExpressionLanguage.php	ExpressionLanguage	19	ported	crates/security-core/src/authorization/expression_language.rs
+Authorization/ExpressionLanguageProvider.php	ExpressionLanguageProvider	15	ported	crates/security-core/src/authorization/expression_language.rs
 Authorization/Strategy/AccessDecisionStrategyInterface.php	AccessDecisionStrategyInterface	6	ported	crates/security-core/src/authorization/strategy/mod.rs
 Authorization/Strategy/AffirmativeStrategy.php	AffirmativeStrategy	30	ported	crates/security-core/src/authorization/strategy/mod.rs
 Authorization/Strategy/ConsensusStrategy.php	ConsensusStrategy	37	ported	crates/security-core/src/authorization/strategy/mod.rs
@@ -36,7 +36,7 @@ Authorization/UserAuthorizationCheckerInterface.php	UserAuthorizationCheckerInte
 Authorization/Voter/AuthenticatedVoter.php	AuthenticatedVoter	83	ported	crates/security-core/src/authorization/voter/authenticated_voter.rs
 Authorization/Voter/CacheableVoterInterface.php	CacheableVoterInterface	6	ported	crates/security-core/src/authorization/voter/voter_interface.rs
 Authorization/Voter/ClosureVoter.php	ClosureVoter	42	ported	crates/security-core/src/authorization/voter/closure_voter.rs
-Authorization/Voter/ExpressionVoter.php	ExpressionVoter	70	pending	
+Authorization/Voter/ExpressionVoter.php	ExpressionVoter	70	ported	crates/security-core/src/authorization/voter/expression_voter.rs
 Authorization/Voter/RoleHierarchyVoter.php	RoleHierarchyVoter	16	ported	crates/security-core/src/authorization/voter/role_voter.rs
 Authorization/Voter/RoleVoter.php	RoleVoter	42	ported	crates/security-core/src/authorization/voter/role_voter.rs
 Authorization/Voter/TraceableVoter.php	TraceableVoter	30	ported	crates/security-core/src/authorization/voter/traceable_voter.rs
