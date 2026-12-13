@@ -1,17 +1,20 @@
 //! Port of Symfony\Bundle\FrameworkBundle\Secrets\AbstractVault.php (the
-//! class name; its helpers serve the vault methods not ported yet), with
-//! `SodiumVault` and the class metadata a container creates the
-//! `secrets.*` services from (`SodiumVault`, and `LazyString::fromCallable()`
-//! for `secrets.decryption_key`).
+//! [`AbstractVault`] trait, `rotate()` and the helpers of the vaults),
+//! with the vaults (`SodiumVault`, `DotenvVault`) and the class metadata a
+//! container creates the `secrets.*` services from (`SodiumVault`, and
+//! `LazyString::fromCallable()` for `secrets.decryption_key`).
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
 //! Upstream: symfony/framework-bundle Secrets/AbstractVault.php
 
+mod dotenv_vault;
 mod sodium_vault;
 
+pub use dotenv_vault::DotenvVault;
 use php_value::array::Key;
-use php_value::{PhpArray, Value};
+use php_value::value::Thrown;
+use php_value::{PhpArray, PhpString, Value};
 pub use sodium_vault::SodiumVault;
 use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry, MethodMetadata};
 use symfony_dependency_injection::closure::Closure;
@@ -20,6 +23,99 @@ use symfony_string::lazy_string::{self, Callable, LazyString, Returned};
 
 /// `AbstractVault::class`.
 pub const ABSTRACT_VAULT: &str = "Symfony\\Bundle\\FrameworkBundle\\Secrets\\AbstractVault";
+
+/// `abstract class AbstractVault`: a store of secrets by name.
+pub trait AbstractVault: Send + Sync {
+    /// `getLastMessage()`: what the last call did, for the user.
+    fn get_last_message(&self) -> Option<String>;
+
+    /// `$this->lastMessage = $message`.
+    fn set_last_message(&self, message: Option<String>);
+
+    /// `generateKeys($override)`.
+    ///
+    /// # Errors
+    ///
+    /// What writing the keys throws.
+    fn generate_keys(&self, override_keys: bool) -> Result<bool, Thrown>;
+
+    /// `seal($name, $value)`.
+    ///
+    /// # Errors
+    ///
+    /// A `LogicException` for an invalid name; what writing throws.
+    fn seal(&self, name: &str, value: &[u8]) -> Result<(), Thrown>;
+
+    /// `reveal($name)`: the value, or `None` (see the last message).
+    ///
+    /// # Errors
+    ///
+    /// A `LogicException` for an invalid name; what reading throws.
+    fn reveal(&self, name: &str) -> Result<Option<PhpString>, Thrown>;
+
+    /// `remove($name)`.
+    ///
+    /// # Errors
+    ///
+    /// A `LogicException` for an invalid name; what writing throws.
+    fn remove(&self, name: &str) -> Result<bool, Thrown>;
+
+    /// `list($reveal)`: the names, with their values when `reveal`
+    /// (`null` for a value that cannot be revealed).
+    ///
+    /// # Errors
+    ///
+    /// What reading throws.
+    fn list(&self, reveal: bool) -> Result<PhpArray, Thrown>;
+
+    /// `rotate($secrets)`: new keys, then each secret sealed again (plain
+    /// values by name).
+    ///
+    /// # Errors
+    ///
+    /// What generating the keys or sealing throws.
+    fn rotate(&self, secrets: &PhpArray) -> Result<bool, Thrown> {
+        if !self.generate_keys(true)? {
+            return Ok(false);
+        }
+
+        let message = self.get_last_message();
+
+        for (name, value) in secrets.iter() {
+            let value = value.to_php_string().unwrap_or_default();
+            self.seal(&String::from_utf8_lossy(&name.bytes()), value.as_bytes())?;
+        }
+
+        self.set_last_message(message);
+
+        Ok(true)
+    }
+}
+
+/// `validateName($name)`: only "word" characters (`/^\w++$/D`).
+///
+/// # Errors
+///
+/// Upstream's `LogicException`.
+pub fn validate_name(name: &str) -> Result<(), Thrown> {
+    if name.is_empty() || !name.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_') {
+        return Err(Thrown::new(
+            "LogicException",
+            format!("Invalid secret name \"{name}\": only \"word\" characters are allowed."),
+            0,
+        ));
+    }
+    Ok(())
+}
+
+/// `getPrettyPath($path)`: the path without the working directory.
+pub fn get_pretty_path(path: &str) -> String {
+    let Ok(cwd) = std::env::current_dir() else {
+        return path.to_owned();
+    };
+    let cwd = String::from_utf8_lossy(&php_value::path::from_path(&cwd)).into_owned();
+    path.replace(&format!("{cwd}{}", std::path::MAIN_SEPARATOR), "")
+}
 
 fn argument(arguments: &PhpArray, i: i64, name: &str) -> Option<Value> {
     arguments

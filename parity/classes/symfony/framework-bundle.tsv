@@ -149,7 +149,7 @@ Routing/RequestContextResetter.php	RequestContextResetter	25	ported	crates/frame
 Routing/RouteLoaderInterface.php	RouteLoaderInterface	4	pending	
 Routing/Router.php	Router	139	ported	crates/framework-bundle/src/routing/mod.rs crates/framework-bundle/src/routing/router.rs
 Secrets/AbstractVault.php	AbstractVault	36	ported	crates/framework-bundle/src/secrets/mod.rs
-Secrets/DotenvVault.php	DotenvVault	68	pending	
+Secrets/DotenvVault.php	DotenvVault	68	ported	crates/framework-bundle/src/secrets/dotenv_vault.rs
 Secrets/SodiumVault.php	SodiumVault	244	ported	crates/framework-bundle/src/secrets/sodium_vault.rs
 Test/BrowserKitAssertionsTrait.php	BrowserKitAssertionsTrait	208	ported	crates/framework-bundle/src/test/web_test_assertions.rs
 Test/ConsoleCommandAssertionsTrait.php	ConsoleCommandAssertionsTrait	55	pending	

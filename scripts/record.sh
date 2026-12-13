@@ -80,6 +80,7 @@
 #   scripts/record.sh framework-bundle-configuration crates/framework-bundle/tests/data/configuration.json
 #   scripts/record.sh framework-bundle-services crates/framework-bundle/tests/data/services.json
 #   scripts/record.sh framework-bundle-extension-test-case crates/framework-bundle/tests/data/extension_test_case.json (FrameworkExtensionTestCase run in PHP, Fixtures/php, classes)
+#   scripts/record.sh framework-bundle-sodium-vault crates/framework-bundle/tests/data/sodium_vault.json (the files of a SodiumVault PHP wrote)
 #   scripts/record.sh twig-bundle-services crates/twig-bundle/tests/data/services.json
 #   scripts/record.sh twig-bundle-extension crates/twig-bundle/tests/data/extension.json
 #   scripts/record.sh security-bundle-extension crates/security-bundle/tests/data/extension.json (MainConfiguration and SecurityExtension::load(); twig/twig from $TWIG_RS, default ../twigphp--Twig-rs)
@@ -1503,6 +1504,17 @@ framework_bundle_extension_test_case() {
     echo "FrameworkExtensionTestCase vectors written to $out"
 }
 
+framework_bundle_sodium_vault() {
+    local out=crates/framework-bundle/tests/data/sodium_vault.json tmp
+    mkdir -p oracle/out crates/framework-bundle/tests/data
+    tmp=$(mktemp -p oracle/out)
+    docker run --rm -v "$PWD":/work:ro -w /work \
+        php:8.4.27-cli-bookworm php oracle/recorders/framework_bundle_sodium_vault.php > "$tmp"
+    python -c 'import json,sys; json.load(open(sys.argv[1], encoding="utf-8"))' "$tmp"
+    mv "$tmp" "$out"
+    echo "SodiumVault files written to $out"
+}
+
 framework_bundle_services() {
     local out=crates/framework-bundle/tests/data/services.json tmp
     mkdir -p oracle/out crates/framework-bundle/tests/data
@@ -1815,6 +1827,7 @@ case "${1:-}" in
     framework-bundle-security) framework_bundle_security ;;
     framework-bundle-functional-kernel) framework_bundle_functional_kernel ;;
     framework-bundle-extension-test-case) framework_bundle_extension_test_case ;;
+    framework-bundle-sodium-vault) framework_bundle_sodium_vault ;;
     twig-bundle-services) twig_bundle_services ;;
     twig-bundle-extension) twig_bundle_extension ;;
     security-bundle-extension) security_bundle_extension ;;

@@ -1679,6 +1679,7 @@ crates/framework-bundle/src/routing/mod.rs	symfony/framework-bundle	Routing/Redi
 crates/framework-bundle/src/routing/redirectable_compiled_url_matcher.rs	symfony/framework-bundle	Routing/RedirectableCompiledUrlMatcher.php	2332352f43f6689c3b1289ca0bb324c006f906c3
 crates/framework-bundle/src/routing/request_context_resetter.rs	symfony/framework-bundle	Routing/RequestContextResetter.php	2332352f43f6689c3b1289ca0bb324c006f906c3
 crates/framework-bundle/src/routing/router.rs	symfony/framework-bundle	Routing/Router.php	2332352f43f6689c3b1289ca0bb324c006f906c3
+crates/framework-bundle/src/secrets/dotenv_vault.rs	symfony/framework-bundle	Secrets/DotenvVault.php	2332352f43f6689c3b1289ca0bb324c006f906c3
 crates/framework-bundle/src/secrets/mod.rs	symfony/framework-bundle	Secrets/AbstractVault.php	2332352f43f6689c3b1289ca0bb324c006f906c3
 crates/framework-bundle/src/secrets/sodium_vault.rs	symfony/framework-bundle	Secrets/SodiumVault.php	2332352f43f6689c3b1289ca0bb324c006f906c3
 crates/framework-bundle/src/serializer_error_renderer.rs	symfony/error-handler	ErrorRenderer/SerializerErrorRenderer.php	84c6d73f990ae22dbd45625c056d7ff99ca6810d
@@ -1715,6 +1716,7 @@ crates/framework-bundle/tests/descriptor/mod.rs	symfony/framework-bundle	Tests/C
 crates/framework-bundle/tests/descriptor/mod.rs	symfony/framework-bundle	Tests/Console/Descriptor/ObjectsProvider.php	2332352f43f6689c3b1289ca0bb324c006f906c3
 crates/framework-bundle/tests/descriptor/text_descriptor.rs	symfony/framework-bundle	Tests/Console/Descriptor/TextDescriptorTest.php	2332352f43f6689c3b1289ca0bb324c006f906c3
 crates/framework-bundle/tests/descriptor/xml_descriptor.rs	symfony/framework-bundle	Tests/Console/Descriptor/XmlDescriptorTest.php	2332352f43f6689c3b1289ca0bb324c006f906c3
+crates/framework-bundle/tests/dotenv_vault_test.rs	symfony/framework-bundle	Tests/Secrets/DotenvVaultTest.php	2332352f43f6689c3b1289ca0bb324c006f906c3
 crates/framework-bundle/tests/error_logger_compiler_pass.rs	symfony/framework-bundle	Tests/DependencyInjection/Compiler/ErrorLoggerCompilerPassTest.php	2332352f43f6689c3b1289ca0bb324c006f906c3
 crates/framework-bundle/tests/framework_extension/php_framework_extension_test.rs	symfony/framework-bundle	Tests/DependencyInjection/PhpFrameworkExtensionTest.php	2332352f43f6689c3b1289ca0bb324c006f906c3
 crates/framework-bundle/tests/framework_extension/test_case.rs	symfony/framework-bundle	Tests/DependencyInjection/FrameworkExtensionTestCase.php	2332352f43f6689c3b1289ca0bb324c006f906c3
