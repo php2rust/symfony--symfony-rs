@@ -3689,6 +3689,7 @@ dependencies = [
  "serde_json",
  "sha2 0.11.2",
  "symfony-browser-kit",
+ "symfony-clock",
  "symfony-config",
  "symfony-dependency-injection",
  "symfony-dotenv",

@@ -3,7 +3,7 @@ Attribute/AsController.php	AsController	5	ported	crates/http-kernel/src/controll
 Attribute/AsTargetedValueResolver.php	AsTargetedValueResolver	8	pending	
 Attribute/Cache.php	Cache	24	ported	crates/http-kernel/src/cache_attribute.rs
 Attribute/IsSignatureValid.php	IsSignatureValid	14	ported	crates/http-kernel/src/is_signature_valid_attribute_listener.rs
-Attribute/MapDateTime.php	MapDateTime	14	pending	
+Attribute/MapDateTime.php	MapDateTime	14	ported	crates/http-kernel/src/date_time_value_resolver.rs
 Attribute/MapQueryParameter.php	MapQueryParameter	18	ported	crates/http-kernel/src/query_parameter_value_resolver.rs
 Attribute/MapQueryString.php	MapQueryString	21	pending	
 Attribute/MapRequestHeader.php	MapRequestHeader	14	ported	crates/http-kernel/src/request_header_value_resolver.rs
@@ -28,7 +28,7 @@ CacheWarmer/WarmableInterface.php	WarmableInterface	5	ported	crates/http-kernel/
 Config/FileLocator.php	FileLocator	6	pending	
 Controller/ArgumentResolver.php	ArgumentResolver	101	ported	crates/http-kernel/src/argument_resolver.rs
 Controller/ArgumentResolver/BackedEnumValueResolver.php	BackedEnumValueResolver	36	ported	crates/http-kernel/src/backed_enum_value_resolver.rs
-Controller/ArgumentResolver/DateTimeValueResolver.php	DateTimeValueResolver	83	pending	
+Controller/ArgumentResolver/DateTimeValueResolver.php	DateTimeValueResolver	83	ported	crates/http-kernel/src/date_time_value_resolver.rs
 Controller/ArgumentResolver/DefaultValueResolver.php	DefaultValueResolver	17	ported	crates/http-kernel/src/value_resolver.rs
 Controller/ArgumentResolver/NotTaggedControllerValueResolver.php	NotTaggedControllerValueResolver	36	ported	crates/http-kernel/src/not_tagged_controller_value_resolver.rs
 Controller/ArgumentResolver/QueryParameterValueResolver.php	QueryParameterValueResolver	96	ported	crates/http-kernel/src/query_parameter_value_resolver.rs
