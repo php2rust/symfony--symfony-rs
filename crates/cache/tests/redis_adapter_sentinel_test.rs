@@ -210,7 +210,7 @@ fn assert_invalid_argument(error: &(dyn std::error::Error + Send + Sync + 'stati
 
 /// `getenv('REDIS_SENTINEL_HOSTS')` and `getenv('REDIS_SENTINEL_SERVICE')`;
 /// the tests skip without them, as upstream's `setUpBeforeClass()` does.
-fn sentinel() -> Option<(String, String)> {
+pub fn sentinel() -> Option<(String, String)> {
     let var = |name: &str| std::env::var(name).ok().filter(|v| !v.is_empty());
     let Some(hosts) = var("REDIS_SENTINEL_HOSTS") else {
         eprintln!("REDIS_SENTINEL_HOSTS env var is not defined.");

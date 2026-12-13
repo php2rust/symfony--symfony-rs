@@ -120,16 +120,21 @@ impl RedisTagAware {
         if let Some(policy) = known.as_ref() {
             return Ok(policy.clone());
         }
-        let policy = if let RedisConnection::Predis(client) = self.connection() {
-            eviction_policy([|section: Option<&str>| redis_trait::predis_info(client, section)])?
-        } else {
-            let hosts = self.hosts()?;
-            eviction_policy(
-                hosts
-                    .iter()
-                    .map(|host| move |section: Option<&str>| host.info(section).map(Value::Array)),
-            )?
-        };
+        let policy =
+            if let RedisConnection::Predis(client) = self.connection() {
+                // a replication answers INFO on its master only
+                let hosts = redis_trait::predis_hosts(client)?;
+                eviction_policy(hosts.iter().map(|host| {
+                    move |section: Option<&str>| redis_trait::predis_info(host, section)
+                }))?
+            } else {
+                let hosts = self.hosts()?;
+                eviction_policy(
+                    hosts.iter().map(|host| {
+                        move |section: Option<&str>| host.info(section).map(Value::Array)
+                    }),
+                )?
+            };
         *known = Some(policy.clone());
         Ok(policy)
     }
