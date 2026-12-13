@@ -25,6 +25,61 @@ fn other_method(_: &This<'_>, _: &[Value]) -> Result<Value, Thrown> {
     ))
 }
 
+/// `throw new \RuntimeException('Dummy::getPrivate() should not be called');`
+fn get_private(_: &This<'_>, _: &[Value]) -> Result<Value, Thrown> {
+    Err(runtime_exception(
+        "Dummy::getPrivate() should not be called",
+    ))
+}
+
+/// `GetSetDummy::$staticObject`.
+static GET_SET_DUMMY_STATIC_OBJECT: std::sync::Mutex<Value> = std::sync::Mutex::new(Value::Null);
+
+/// `GetSetDummy::getStaticObject()`: `return self::$staticObject;`
+pub fn get_set_dummy_static_object() -> Value {
+    GET_SET_DUMMY_STATIC_OBJECT
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner)
+        .clone()
+}
+
+#[expect(clippy::unnecessary_wraps, reason = "a method body returns a Result")]
+fn get_static_object(_: &This<'_>, _: &[Value]) -> Result<Value, Thrown> {
+    Ok(get_set_dummy_static_object())
+}
+
+/// `GetSetDummy::setStaticObject($object)`: `self::$staticObject = $object;`
+#[expect(clippy::unnecessary_wraps, reason = "a method body returns a Result")]
+fn set_static_object(_: &This<'_>, args: &[Value]) -> Result<Value, Thrown> {
+    *GET_SET_DUMMY_STATIC_OBJECT
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner) = args[0].clone();
+    Ok(Value::Null)
+}
+
+/// `throw new \TypeError('intentional getter failure');`
+fn intentional_getter_failure(_: &This<'_>, _: &[Value]) -> Result<Value, Thrown> {
+    Err(Thrown::new("TypeError", "intentional getter failure", 0))
+}
+
+/// `$this->setFoo($foo);`
+fn set_foo_from_constructor(this: &This<'_>, args: &[Value]) -> Result<Value, Thrown> {
+    this.call("setFoo", &args[..1])?;
+    Ok(Value::Null)
+}
+
+/// `throw new \RuntimeException('__call should not be called. Called with: '.$key);`
+fn magic_call_not_called(_: &This<'_>, args: &[Value]) -> Result<Value, Thrown> {
+    let key = ops::concat(
+        &Value::from("__call should not be called. Called with: "),
+        &args[0],
+    )?;
+    Err(runtime_exception(
+        &key.as_string()
+            .map_or_else(String::new, |s| s.to_string_lossy().into_owned()),
+    ))
+}
+
 /// `LazyObjectInner::__get($name)`: `'foo'` reads as 123, written first.
 fn lazy_object_inner_get(this: &This<'_>, args: &[Value]) -> Result<Value, Thrown> {
     if args[0] == Value::from("foo") {
@@ -210,6 +265,49 @@ pub fn bodies() -> HashMap<String, RustBody> {
             "Normalizer\\ObjectConstructorArgsWithDefaultValueDummy",
             "otherMethod",
             other_method,
+        ),
+        ("Normalizer\\GetSetDummy", "getFooBar", foo_dot_bar),
+        ("Normalizer\\GetSetDummy", "otherMethod", other_method),
+        ("Normalizer\\GetSetDummy", "getPrivate", get_private),
+        (
+            "Normalizer\\GetSetDummy",
+            "getStaticObject",
+            get_static_object,
+        ),
+        (
+            "Normalizer\\GetSetDummy",
+            "setStaticObject",
+            set_static_object,
+        ),
+        (
+            "Normalizer\\GetConstructorDummy",
+            "otherMethod",
+            other_method,
+        ),
+        (
+            "Normalizer\\GetConstructorOptionalArgsDummy",
+            "otherMethod",
+            other_method,
+        ),
+        (
+            "Normalizer\\GetConstructorArgsWithDefaultValueDummy",
+            "otherMethod",
+            other_method,
+        ),
+        (
+            "Normalizer\\GetSetDummyWithThrowingGetter",
+            "getValue",
+            intentional_getter_failure,
+        ),
+        (
+            "Normalizer\\ObjectConstructorArgsWithPrivateMutatorDummy",
+            "__construct",
+            set_foo_from_constructor,
+        ),
+        (
+            "Normalizer\\ObjectWithMagicMethod",
+            "__call",
+            magic_call_not_called,
         ),
         (
             "Normalizer\\LazyObjectInner",

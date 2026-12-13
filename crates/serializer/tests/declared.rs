@@ -12,7 +12,7 @@
 //!
 //! Upstream: none
 
-mod bodies;
+pub mod bodies;
 
 use std::collections::HashMap;
 use std::fmt;

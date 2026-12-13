@@ -33,8 +33,9 @@ use symfony_serializer::normalizer::date_time_normalizer::FORMAT_KEY as DATETIME
 use symfony_serializer::normalizer::{
     AbstractNormalizer, AbstractObjectNormalizer, ArrayDenormalizer, BackedEnumNormalizer,
     COLLECT_DENORMALIZATION_ERRORS, CustomNormalizer, DateTimeNormalizer, DenormalizerInterface,
-    NormalizerInterface, ObjectNormalizer, ObjectNormalizerArgs, ObjectNormalizerBehavior,
-    PropertyNormalizer, PropertyNormalizerArgs, SupportedTypes, SupportedTypesInterface,
+    GetSetMethodNormalizer, GetSetMethodNormalizerArgs, NormalizerInterface, ObjectNormalizer,
+    ObjectNormalizerArgs, ObjectNormalizerBehavior, PropertyNormalizer, PropertyNormalizerArgs,
+    SupportedTypes, SupportedTypesInterface,
 };
 use symfony_serializer::php::ArrayExt;
 use symfony_serializer::php::attribute::{Attribute, ClassAttributes};
@@ -4020,4 +4021,527 @@ fn testDenormalizeUnionBoundTemplateType() {
         "NotNormalizableValueException",
         None,
     );
+}
+
+// --- provideDiscriminatorAwareNormalizers / provideNormalizersWithObjectClassResolver ---
+
+/// The normalizer of a provider case.
+#[derive(Clone, Copy, Debug)]
+enum Provided {
+    Object,
+    Property,
+    GetSetMethod,
+}
+
+/// `$objectClassResolver` of `provideNormalizersWithObjectClassResolver()`.
+fn object_class_resolver() -> Value {
+    symfony_serializer::php::Callback::object(|args| {
+        let object = args[0].as_object().expect("an object");
+        Ok(Value::from(
+            if object.instance_of(&local("RestrictedDiscriminatorChildWithWritableRole")) {
+                local("RestrictedDiscriminatorChild")
+            } else if object.instance_of(&local("OpenDiscriminatorChild")) {
+                "stdClass".to_owned()
+            } else {
+                object.class().to_owned()
+            },
+        ))
+    })
+}
+
+/// The provider's normalizer, with the object class resolver or not.
+fn provided(which: Provided, object_class_resolver: Option<Value>) -> Component {
+    declared::declare();
+    let factory = attribute_factory();
+    let discriminator: Arc<dyn ClassDiscriminatorResolverInterface> =
+        Arc::new(ClassDiscriminatorFromClassMetadata::new(factory.clone()));
+    let extractor = phpdoc_reflection_extractor();
+    match which {
+        Provided::Object => Arc::new(
+            ObjectNormalizer::new(ObjectNormalizerArgs {
+                class_metadata_factory: Some(factory),
+                property_type_extractor: Some(extractor),
+                class_discriminator_resolver: Some(discriminator),
+                object_class_resolver,
+                ..ObjectNormalizerArgs::default()
+            })
+            .unwrap(),
+        ),
+        Provided::Property => Arc::new(
+            PropertyNormalizer::new(PropertyNormalizerArgs {
+                class_metadata_factory: Some(factory),
+                property_type_extractor: Some(extractor),
+                class_discriminator_resolver: Some(discriminator),
+                object_class_resolver,
+                ..PropertyNormalizerArgs::default()
+            })
+            .unwrap(),
+        ),
+        Provided::GetSetMethod => Arc::new(
+            GetSetMethodNormalizer::new(GetSetMethodNormalizerArgs {
+                class_metadata_factory: Some(factory),
+                property_type_extractor: Some(extractor),
+                class_discriminator_resolver: Some(discriminator),
+                object_class_resolver,
+                ..GetSetMethodNormalizerArgs::default()
+            })
+            .unwrap(),
+        ),
+    }
+}
+
+fn denorm_with(
+    normalizer: &Component,
+    data: PhpArray,
+    ty: &str,
+    context: &Context,
+) -> Result<Value> {
+    crate::normalizer::support::denormalize(normalizer, data, ty, None, context)
+}
+
+fn get(object: &Value, method: &str) -> Value {
+    declared::call(object.as_object().unwrap(), method, &[])
+}
+
+fn is_instance(object: &Value, class: &str) -> bool {
+    object.as_object().is_some_and(|o| o.instance_of(class))
+}
+
+fn same(expected: &Object, actual: &Value) -> bool {
+    actual
+        .as_object()
+        .is_some_and(|o| Object::ptr_eq(o, expected))
+}
+
+#[rstest]
+fn testDenormalizeDiscriminatorMapRespectsIgnoreOnTheMappedClass(
+    #[values(Provided::Object, Provided::Property, Provided::GetSetMethod)] which: Provided,
+) {
+    let normalizer = provided(which, None);
+    let data = php_array!["type" => "restricted", "name" => "foo", "verified" => true, "secret" => "leaked"];
+
+    let object = denorm_with(
+        &normalizer,
+        data.clone(),
+        &local("RestrictedDiscriminatorBase"),
+        &ctx(),
+    )
+    .unwrap();
+
+    assert!(is_instance(&object, &local("RestrictedDiscriminatorChild")));
+    assert_eq!(Value::from("foo"), get(&object, "getName"));
+    assert_eq!(Value::Bool(false), get(&object, "getVerified"));
+    assert_eq!(Value::from("default"), get(&object, "getSecret"));
+
+    let error = expect_error(
+        denorm_with(
+            &normalizer,
+            data,
+            &local("RestrictedDiscriminatorBase"),
+            &php_array!["allow_extra_attributes" => false],
+        ),
+        "ExtraAttributesException",
+        None,
+    );
+    let mut extra = error.get_extra_attributes().unwrap().to_vec();
+    extra.sort();
+    assert_eq!(vec!["secret".to_owned(), "verified".to_owned()], extra);
+}
+
+#[rstest]
+fn testDenormalizeDiscriminatorMapRespectsGroupsOfTheMappedClass(
+    #[values(Provided::Object, Provided::Property, Provided::GetSetMethod)] which: Provided,
+) {
+    let normalizer = provided(which, None);
+    let context = php_array!["groups" => php_array!["write"]];
+
+    let restricted = denorm_with(
+        &normalizer,
+        php_array!["type" => "restricted", "name" => "foo", "role" => "admin"],
+        &local("RestrictedDiscriminatorBase"),
+        &context,
+    )
+    .unwrap();
+
+    assert!(is_instance(
+        &restricted,
+        &local("RestrictedDiscriminatorChild")
+    ));
+    assert_eq!(Value::from("foo"), get(&restricted, "getName"));
+    assert_eq!(Value::from("user"), get(&restricted, "getRole"));
+
+    let open = denorm_with(
+        &normalizer,
+        php_array!["type" => "open", "name" => "foo", "role" => "admin"],
+        &local("RestrictedDiscriminatorBase"),
+        &context,
+    )
+    .unwrap();
+
+    assert!(is_instance(&open, &local("OpenDiscriminatorChild")));
+    assert_eq!(Value::from("admin"), get(&open, "getRole"));
+}
+
+#[rstest]
+fn testDenormalizeObjectToPopulateRespectsIgnoreOnItsClass(
+    #[values(Provided::Object, Provided::Property, Provided::GetSetMethod)] which: Provided,
+) {
+    let normalizer = provided(which, None);
+    let child = declared::new(&local("RestrictedDiscriminatorChild"), &[]);
+    let object = denorm_with(
+        &normalizer,
+        php_array!["name" => "foo", "verified" => true],
+        &local("RestrictedDiscriminatorBase"),
+        &php_array![OBJECT_TO_POPULATE => Value::Object(child.clone())],
+    )
+    .unwrap();
+
+    assert!(same(&child, &object));
+    assert_eq!(Value::from("foo"), get(&object, "getName"));
+    assert_eq!(Value::Bool(false), get(&object, "getVerified"));
+
+    let child = declared::new(&local("UnmappedChildWithIgnoredAttribute"), &[]);
+    let object = denorm_with(
+        &normalizer,
+        php_array!["verified" => true],
+        &local("UnmappedParent"),
+        &php_array![OBJECT_TO_POPULATE => Value::Object(child.clone())],
+    )
+    .unwrap();
+
+    assert!(same(&child, &object));
+    assert_eq!(Value::Bool(false), get(&object, "getVerified"));
+}
+
+#[rstest]
+fn testDenormalizeNestedDiscriminatorMapRespectsIgnoreOnTheMappedClass(
+    #[values(Provided::Object, Provided::Property, Provided::GetSetMethod)] which: Provided,
+) {
+    let normalizer = provided(which, None);
+    let data = php_array!["type" => "middle", "nested_type" => "leaf", "name" => "foo", "verified" => true];
+
+    let object = denorm_with(
+        &normalizer,
+        data,
+        &local("NestedRestrictedDiscriminatorBase"),
+        &ctx(),
+    )
+    .unwrap();
+
+    assert!(is_instance(
+        &object,
+        &local("NestedRestrictedDiscriminatorLeaf")
+    ));
+    assert_eq!(Value::from("foo"), get(&object, "getName"));
+    assert_eq!(Value::Bool(false), get(&object, "getVerified"));
+
+    let object = denorm_with(
+        &normalizer,
+        php_array!["type" => "middle", "nested_type" => "leaf", "name" => "foo"],
+        &local("NestedRestrictedDiscriminatorBase"),
+        &php_array!["allow_extra_attributes" => false],
+    )
+    .unwrap();
+
+    assert!(is_instance(
+        &object,
+        &local("NestedRestrictedDiscriminatorLeaf")
+    ));
+    assert_eq!(Value::from("foo"), get(&object, "getName"));
+}
+
+#[rstest]
+fn testDenormalizeConcreteDiscriminatorMapRootIgnoresAttributesOfOtherMappedClasses(
+    #[values(Provided::Object, Provided::Property, Provided::GetSetMethod)] which: Provided,
+) {
+    let normalizer = provided(which, None);
+    let root = denorm_with(
+        &normalizer,
+        php_array!["type" => "root", "role" => "admin"],
+        &local("ConcreteRestrictedDiscriminatorRoot"),
+        &ctx(),
+    )
+    .unwrap();
+
+    assert!(is_instance(
+        &root,
+        &local("ConcreteRestrictedDiscriminatorRoot")
+    ));
+    assert_eq!(Value::from("user"), get(&root, "getRole"));
+
+    let other = denorm_with(
+        &normalizer,
+        php_array!["type" => "other", "role" => "admin"],
+        &local("ConcreteRestrictedDiscriminatorRoot"),
+        &ctx(),
+    )
+    .unwrap();
+
+    assert!(is_instance(
+        &other,
+        &local("ConcreteRestrictedDiscriminatorOther")
+    ));
+    assert_eq!(Value::from("admin"), get(&other, "getRole"));
+}
+
+#[rstest]
+fn testDenormalizeDeepObjectToPopulateRespectsIgnoreOnItsClass(
+    #[values(Provided::Object, Provided::Property, Provided::GetSetMethod)] which: Provided,
+) {
+    let normalizer = provided(which, None);
+    serializer(vec![normalizer.clone()]);
+    let holder = declared::new(&local("RestrictedDiscriminatorHolder"), &[]);
+    let child = declared::new(&local("RestrictedDiscriminatorChild"), &[]);
+    declared::call(&holder, "setNotification", &[Value::Object(child.clone())]);
+
+    denorm_with(
+        &normalizer,
+        php_array!["notification" => php_array!["name" => "foo", "verified" => true]],
+        &local("RestrictedDiscriminatorHolder"),
+        &php_array![
+            OBJECT_TO_POPULATE => Value::Object(holder.clone()),
+            DEEP_OBJECT_TO_POPULATE => true,
+        ],
+    )
+    .unwrap();
+
+    assert!(same(
+        &child,
+        &declared::call(&holder, "getNotification", &[])
+    ));
+    assert_eq!(Value::from("foo"), declared::call(&child, "getName", &[]));
+    assert_eq!(
+        Value::Bool(false),
+        declared::call(&child, "getVerified", &[])
+    );
+}
+
+/// `return $this->__isInitialized__;`
+fn proxy_is_initialized(
+    this: &declared::This<'_>,
+    _: &[Value],
+) -> std::result::Result<Value, php_value::Thrown> {
+    this.get("__isInitialized__")
+}
+
+/// `new class extends RestrictedDiscriminatorChild implements Proxy` at
+/// line 916.
+fn restricted_child_proxy() -> String {
+    let name = declared::anonymous(FILE, 916);
+    if !symfony_serializer::php::class_exists(&name) {
+        let parent = symfony_serializer::php::class_info(&local("RestrictedDiscriminatorChild"))
+            .expect("RestrictedDiscriminatorChild");
+        let public = |property: &str, default: Value| {
+            declared::declared_property(&name, property, Visibility::Public, None)
+                .default_value(default)
+        };
+        let info = ClassInfo::new(&name)
+            .property(public("__initializer__", Value::Null))
+            .property(public("__cloner__", Value::Null))
+            .property(public("__isInitialized__", Value::Bool(false)))
+            .method(declared::signature(&name, "__load(): void"))
+            .method(declared::signature(&name, "__isInitialized(): bool"))
+            .extends(&parent)
+            .implements("Doctrine\\Persistence\\Proxy");
+        declared::define(
+            info,
+            &[("__isInitialized", proxy_is_initialized)],
+            ClassAttributes::default(),
+        );
+    }
+    name
+}
+
+#[rstest]
+fn testDenormalizeObjectToPopulateIgnoresThePropertiesOfDoctrineProxies(
+    #[values(Provided::Object, Provided::Property, Provided::GetSetMethod)] which: Provided,
+) {
+    let normalizer = provided(which, None);
+    let proxy = declared::new(&restricted_child_proxy(), &[]);
+
+    let object = denorm_with(
+        &normalizer,
+        php_array![
+            "name" => "foo",
+            "__initializer__" => "bar",
+            "__cloner__" => "bar",
+            "__isInitialized__" => true,
+        ],
+        &local("RestrictedDiscriminatorBase"),
+        &php_array![OBJECT_TO_POPULATE => Value::Object(proxy.clone())],
+    )
+    .unwrap();
+
+    assert!(same(&proxy, &object));
+    assert_eq!(Value::from("foo"), declared::call(&proxy, "getName", &[]));
+    assert_eq!(Value::Null, declared::get(&proxy, "__initializer__"));
+    assert_eq!(Value::Null, declared::get(&proxy, "__cloner__"));
+    assert_eq!(
+        Value::Bool(false),
+        declared::get(&proxy, "__isInitialized__")
+    );
+}
+
+#[rstest]
+fn testDenormalizeObjectToPopulateComputesTheAllowedAttributesForTheResolvedClass(
+    #[values(Provided::Object, Provided::Property, Provided::GetSetMethod)] which: Provided,
+) {
+    let normalizer = provided(which, Some(object_class_resolver()));
+    let child = declared::new(&local("RestrictedDiscriminatorChildWithWritableRole"), &[]);
+    let object = denorm_with(
+        &normalizer,
+        php_array!["name" => "foo", "role" => "admin"],
+        &local("RestrictedDiscriminatorBase"),
+        &php_array![
+            "groups" => php_array!["write"],
+            OBJECT_TO_POPULATE => Value::Object(child.clone()),
+        ],
+    )
+    .unwrap();
+
+    assert!(same(&child, &object));
+    assert_eq!(Value::from("foo"), declared::call(&child, "getName", &[]));
+    assert_eq!(Value::from("user"), declared::call(&child, "getRole", &[]));
+}
+
+#[rstest]
+fn testDenormalizeObjectToPopulateIgnoresAResolvedClassItIsNotAnInstanceOf(
+    #[values(Provided::Object, Provided::Property, Provided::GetSetMethod)] which: Provided,
+) {
+    let normalizer = provided(which, Some(object_class_resolver()));
+    let child = declared::new(&local("OpenDiscriminatorChild"), &[]);
+    let object = denorm_with(
+        &normalizer,
+        php_array!["name" => "foo"],
+        &local("RestrictedDiscriminatorBase"),
+        &php_array![OBJECT_TO_POPULATE => Value::Object(child.clone())],
+    )
+    .unwrap();
+
+    assert!(same(&child, &object));
+}
+
+#[rstest]
+fn testDenormalizeNestedDiscriminatorMapPassesTheTypePropertiesToTheConstructor(
+    #[values(Provided::Object, Provided::Property, Provided::GetSetMethod)] which: Provided,
+) {
+    let normalizer = provided(which, None);
+    let data = php_array!["type" => "middle", "nested_type" => "leaf", "name" => "foo"];
+
+    let object = denorm_with(
+        &normalizer,
+        data.clone(),
+        &local("NestedConstructorDiscriminatorBase"),
+        &php_array!["groups" => php_array!["write"]],
+    )
+    .unwrap();
+
+    assert!(is_instance(
+        &object,
+        &local("NestedConstructorDiscriminatorLeaf")
+    ));
+    assert_eq!(Value::from("middle"), get(&object, "getType"));
+    assert_eq!(Value::from("foo"), get(&object, "getName"));
+
+    let object = denorm_with(
+        &normalizer,
+        data,
+        &local("NestedConstructorDiscriminatorBase"),
+        &php_array!["allow_extra_attributes" => false],
+    )
+    .unwrap();
+
+    assert_eq!(Value::from("middle"), get(&object, "getType"));
+}
+
+#[rstest]
+fn testDenormalizeIntoAMappedClassIgnoresTheTypePropertiesOfOuterMaps(
+    #[values(Provided::Object, Provided::Property, Provided::GetSetMethod)] which: Provided,
+) {
+    let normalizer = provided(which, None);
+    let object = denorm_with(
+        &normalizer,
+        php_array!["type" => "client", "name" => "foo"],
+        &local("NestedRestrictedDiscriminatorLeafWithIgnoredType"),
+        &ctx(),
+    )
+    .unwrap();
+
+    assert_eq!(Value::from("server"), get(&object, "getType"));
+    assert_eq!(Value::from("foo"), get(&object, "getName"));
+}
+
+#[rstest]
+fn testDenormalizeDiscriminatorMapDoesNotWriteAnIgnoredTypeProperty(
+    #[values(Provided::Object, Provided::Property, Provided::GetSetMethod)] which: Provided,
+) {
+    let normalizer = provided(which, None);
+    let object = denorm_with(
+        &normalizer,
+        php_array!["type" => "middle", "nested_type" => "leaf_with_ignored_type", "name" => "foo"],
+        &local("NestedRestrictedDiscriminatorBase"),
+        &ctx(),
+    )
+    .unwrap();
+
+    assert!(is_instance(
+        &object,
+        &local("NestedRestrictedDiscriminatorLeafWithIgnoredType")
+    ));
+    assert_eq!(Value::from("server"), get(&object, "getType"));
+    assert_eq!(Value::from("foo"), get(&object, "getName"));
+
+    let leaf = declared::new(
+        &local("NestedRestrictedDiscriminatorLeafWithIgnoredType"),
+        &[],
+    );
+    let object = denorm_with(
+        &normalizer,
+        php_array!["type" => "client", "name" => "foo"],
+        &local("NestedRestrictedDiscriminatorBase"),
+        &php_array![OBJECT_TO_POPULATE => Value::Object(leaf.clone())],
+    )
+    .unwrap();
+
+    assert!(same(&leaf, &object));
+    assert_eq!(Value::from("server"), get(&object, "getType"));
+    assert_eq!(Value::from("foo"), get(&object, "getName"));
+}
+
+#[rstest]
+fn testDenormalizeDiscriminatorMapDoesNotWriteATypePropertyOfOtherGroups(
+    #[values(Provided::Object, Provided::Property, Provided::GetSetMethod)] which: Provided,
+) {
+    let normalizer = provided(which, None);
+    let data = php_array!["type" => "admin_type", "name" => "foo"];
+    let context = php_array!["groups" => php_array!["write"], "allow_extra_attributes" => false];
+
+    let object = denorm_with(
+        &normalizer,
+        data.clone(),
+        &local("RestrictedDiscriminatorBase"),
+        &context,
+    )
+    .unwrap();
+
+    assert!(is_instance(&object, &local("AdminTypeDiscriminatorChild")));
+    assert_eq!(Value::from("server"), get(&object, "getType"));
+    assert_eq!(Value::from("foo"), get(&object, "getName"));
+
+    // `[GROUPS => ['write', 'admin']] + $context`
+    let mut admin = php_array!["groups" => php_array!["write", "admin"]];
+    for (key, value) in context.iter() {
+        if !admin.contains_key(key) {
+            admin.insert(key.clone(), value.clone());
+        }
+    }
+    let object = denorm_with(
+        &normalizer,
+        data,
+        &local("RestrictedDiscriminatorBase"),
+        &admin,
+    )
+    .unwrap();
+
+    assert_eq!(Value::from("admin_type"), get(&object, "getType"));
 }
