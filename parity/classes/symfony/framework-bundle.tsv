@@ -31,8 +31,8 @@ Command/SecretsListCommand.php	SecretsListCommand	67	ported	crates/framework-bun
 Command/SecretsRemoveCommand.php	SecretsRemoveCommand	67	ported	crates/framework-bundle/src/command/secrets_remove_command.rs
 Command/SecretsRevealCommand.php	SecretsRevealCommand	51	ported	crates/framework-bundle/src/command/secrets_reveal_command.rs
 Command/SecretsSetCommand.php	SecretsSetCommand	107	ported	crates/framework-bundle/src/command/secrets_set_command.rs
-Command/TranslationDebugCommand.php	TranslationDebugCommand	304	pending	
-Command/TranslationExtractCommand.php	TranslationExtractCommand	383	pending	
+Command/TranslationDebugCommand.php	TranslationDebugCommand	304	ported	crates/framework-bundle/src/command/translation_debug_command.rs
+Command/TranslationExtractCommand.php	TranslationExtractCommand	383	ported	crates/framework-bundle/src/command/translation_extract_command.rs
 Command/XliffLintCommand.php	XliffLintCommand	30	pending	
 Command/YamlLintCommand.php	YamlLintCommand	30	pending	
 Console/Application.php	Application	148	ported	crates/framework-bundle/src/console/application.rs
