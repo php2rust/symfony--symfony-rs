@@ -86,6 +86,10 @@ pub enum Error {
     /// What another service threw (the HTTP kernel, the CSRF token
     /// manager, `JsonResponse`).
     Thrown(Throwable),
+    /// An `HttpException` (`RedirectController` without a target).
+    Http(HttpException),
+    /// A `\RuntimeException`.
+    Runtime(String),
 }
 
 impl Error {
@@ -93,11 +97,12 @@ impl Error {
     #[must_use]
     pub fn message(&self) -> String {
         match self {
-            Self::Logic(message) => message.clone(),
+            Self::Logic(message) | Self::Runtime(message) => message.clone(),
             Self::DependencyInjection(error) => error.message(),
             Self::Security(error) => error.message.clone(),
             Self::HttpFoundation(error) => error.message().to_string_lossy().into_owned(),
             Self::Thrown(error) => error.to_string(),
+            Self::Http(error) => error.to_string(),
         }
     }
 }
