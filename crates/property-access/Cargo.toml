@@ -25,6 +25,7 @@ php-value = { workspace = true }
 psr-cache = { workspace = true }
 symfony-cache = { path = "../cache" }
 symfony-property-info = { path = "../property-info" }
+symfony-type-info = { path = "../type-info" }
 symfony-dependency-injection = { path = "../dependency-injection", optional = true }
 
 [dev-dependencies]

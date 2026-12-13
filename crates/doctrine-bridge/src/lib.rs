@@ -10,6 +10,7 @@ pub mod container_aware_event_manager;
 pub mod dependency_injection;
 pub mod form;
 pub mod manager_registry;
+pub mod manager_registry_object;
 pub mod property_info;
 pub mod test;
 pub mod validator;

@@ -383,6 +383,11 @@ fn class_of(object: &Object) -> Cow<'_, ClassInfo> {
     if let Some(info) = object.class_info() {
         return Cow::Borrowed(info);
     }
+    // an object that does not carry its class (a Doctrine entity): the
+    // class as declared
+    if let Some(entry) = symfony_type_info::class_table::get(object.class()) {
+        return Cow::Owned(entry.info.clone());
+    }
     let mut info = ClassInfo::new(object.class()).internal();
     for method in object.methods() {
         info = info.method(MethodInfo::new(&method));

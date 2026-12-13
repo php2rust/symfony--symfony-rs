@@ -13,7 +13,7 @@
 //! `flush()` does not reach the SAPI. `getScript()` is not ported: there
 //! is no PHP process to run the request in (see `insulate()`).
 
-use php_value::{Handle, Key, Number, PhpArray, PhpString, Thrown, Value};
+use php_value::{Handle, Key, Number, PhpArray, PhpString, Value};
 use symfony_browser_kit::{AbstractBrowser, Client, CookieJar, Error, History};
 use symfony_http_foundation::file_bag::uploaded_file;
 use symfony_http_foundation::php::{
@@ -26,7 +26,6 @@ use symfony_http_foundation::request_stack::RequestHandle;
 use symfony_http_foundation::uploaded_file::UploadedFile;
 
 use crate::controller::ResponseHandle;
-use crate::exception::{class_of, message_of};
 use crate::http_kernel::HttpKernelInterface;
 use crate::kernel::HttpKernelObject;
 
@@ -287,8 +286,5 @@ fn key_string(key: &Key) -> String {
 
 /// A PHP throwable as browser-kit passes it on.
 fn thrown(e: &(dyn std::error::Error + 'static)) -> Error {
-    if let Some(e) = e.downcast_ref::<Thrown>() {
-        return Error::Thrown(e.clone());
-    }
-    Error::Thrown(Thrown::new(class_of(e), message_of(e), 0))
+    Error::Thrown(crate::exception::to_thrown(e))
 }

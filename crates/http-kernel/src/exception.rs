@@ -23,7 +23,7 @@
 //! Upstream: symfony/http-kernel Exception/HttpException.php Exception/HttpExceptionInterface.php Exception/AccessDeniedHttpException.php Exception/BadRequestHttpException.php Exception/ConflictHttpException.php Exception/GoneHttpException.php Exception/LengthRequiredHttpException.php Exception/LockedHttpException.php Exception/MethodNotAllowedHttpException.php Exception/NotAcceptableHttpException.php Exception/NotFoundHttpException.php Exception/PreconditionFailedHttpException.php Exception/PreconditionRequiredHttpException.php Exception/ServiceUnavailableHttpException.php Exception/TooManyRequestsHttpException.php Exception/UnauthorizedHttpException.php Exception/UnprocessableEntityHttpException.php Exception/UnsupportedMediaTypeHttpException.php Exception/ControllerDoesNotReturnResponseException.php Exception/NearMissValueResolverException.php Exception/ResolverNotFoundException.php
 
 use std::fmt;
-use std::sync::Arc;
+use std::sync::{Arc, PoisonError, RwLock};
 
 use php_value::{Key, PhpArray, PhpString, Value};
 
@@ -43,6 +43,38 @@ pub fn from_box(error: symfony_event_dispatcher::Throwable) -> Throwable {
         Ok(shared) => *shared,
         Err(error) => Arc::from(error),
     }
+}
+
+/// A conversion of another crate's error type to the PHP throwable it is
+/// (security-core's exceptions, which this crate does not know): `None`
+/// for an error of another type.
+pub type ThrowableConversion = fn(&(dyn std::error::Error + 'static)) -> Option<php_value::Thrown>;
+
+/// The conversions [`register_throwable_conversion`] registered.
+static CONVERSIONS: RwLock<Vec<ThrowableConversion>> = RwLock::new(Vec::new());
+
+/// Registers the conversion of a crate's error type (once).
+pub fn register_throwable_conversion(conversion: ThrowableConversion) {
+    let mut conversions = CONVERSIONS.write().unwrap_or_else(PoisonError::into_inner);
+    if !conversions
+        .iter()
+        .any(|known| std::ptr::fn_addr_eq(*known, conversion))
+    {
+        conversions.push(conversion);
+    }
+}
+
+/// A throwable as the PHP throwable it is: a `Thrown`, a registered
+/// error type, or the class and message this crate gives it.
+pub fn to_thrown(e: &(dyn std::error::Error + 'static)) -> php_value::Thrown {
+    if let Some(e) = e.downcast_ref::<php_value::Thrown>() {
+        return e.clone();
+    }
+    let conversions = CONVERSIONS.read().unwrap_or_else(PoisonError::into_inner);
+    if let Some(thrown) = conversions.iter().find_map(|conversion| conversion(e)) {
+        return thrown;
+    }
+    php_value::Thrown::new(class_of(e), message_of(e), 0)
 }
 
 /// The classes a throwable is an instance of, its class first; an error
