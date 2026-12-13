@@ -17,18 +17,18 @@ DependencyInjection/TranslationDumperPass.php	TranslationDumperPass	17	pending
 DependencyInjection/TranslationExtractorPass.php	TranslationExtractorPass	17	pending	
 DependencyInjection/TranslatorPass.php	TranslatorPass	66	ported	crates/translation/src/dependency_injection/translator_pass.rs
 DependencyInjection/TranslatorPathsPass.php	TranslatorPathsPass	98	pending	
-Dumper/CsvFileDumper.php	CsvFileDumper	27	pending	
-Dumper/DumperInterface.php	DumperInterface	6	pending	
-Dumper/FileDumper.php	FileDumper	53	pending	
-Dumper/IcuResFileDumper.php	IcuResFileDumper	61	pending	
-Dumper/IniFileDumper.php	IniFileDumper	18	pending	
-Dumper/JsonFileDumper.php	JsonFileDumper	14	pending	
-Dumper/MoFileDumper.php	MoFileDumper	48	pending	
-Dumper/PhpFileDumper.php	PhpFileDumper	13	pending	
-Dumper/PoFileDumper.php	PoFileDumper	97	pending	
-Dumper/QtFileDumper.php	QtFileDumper	34	pending	
-Dumper/XliffFileDumper.php	XliffFileDumper	168	pending	
-Dumper/YamlFileDumper.php	YamlFileDumper	30	pending	
+Dumper/CsvFileDumper.php	CsvFileDumper	27	ported	crates/translation/src/dumper/csv_file_dumper.rs
+Dumper/DumperInterface.php	DumperInterface	6	ported	crates/translation/src/dumper/mod.rs
+Dumper/FileDumper.php	FileDumper	53	ported	crates/translation/src/dumper/file_dumper.rs
+Dumper/IcuResFileDumper.php	IcuResFileDumper	61	ported	crates/translation/src/dumper/icu_res_file_dumper.rs
+Dumper/IniFileDumper.php	IniFileDumper	18	ported	crates/translation/src/dumper/ini_file_dumper.rs
+Dumper/JsonFileDumper.php	JsonFileDumper	14	ported	crates/translation/src/dumper/json_file_dumper.rs
+Dumper/MoFileDumper.php	MoFileDumper	48	ported	crates/translation/src/dumper/mo_file_dumper.rs
+Dumper/PhpFileDumper.php	PhpFileDumper	13	ported	crates/translation/src/dumper/php_file_dumper.rs
+Dumper/PoFileDumper.php	PoFileDumper	97	ported	crates/translation/src/dumper/po_file_dumper.rs
+Dumper/QtFileDumper.php	QtFileDumper	34	ported	crates/translation/src/dumper/qt_file_dumper.rs
+Dumper/XliffFileDumper.php	XliffFileDumper	168	ported	crates/translation/src/dumper/xliff_file_dumper.rs
+Dumper/YamlFileDumper.php	YamlFileDumper	30	ported	crates/translation/src/dumper/yaml_file_dumper.rs
 Exception/ExceptionInterface.php	ExceptionInterface	4	ported	crates/translation/src/exception.rs
 Exception/IncompleteDsnException.php	IncompleteDsnException	11	pending	
 Exception/InvalidArgumentException.php	InvalidArgumentException	4	ported	crates/translation/src/exception.rs
@@ -40,9 +40,9 @@ Exception/ProviderException.php	ProviderException	23	pending
 Exception/ProviderExceptionInterface.php	ProviderExceptionInterface	5	pending	
 Exception/RuntimeException.php	RuntimeException	4	ported	crates/translation/src/exception.rs
 Exception/UnsupportedSchemeException.php	UnsupportedSchemeException	41	pending	
-Extractor/AbstractFileExtractor.php	AbstractFileExtractor	34	pending	
-Extractor/ChainExtractor.php	ChainExtractor	22	pending	
-Extractor/ExtractorInterface.php	ExtractorInterface	7	pending	
+Extractor/AbstractFileExtractor.php	AbstractFileExtractor	34	ported	crates/translation/src/extractor/abstract_file_extractor.rs
+Extractor/ChainExtractor.php	ChainExtractor	22	ported	crates/translation/src/extractor/mod.rs
+Extractor/ExtractorInterface.php	ExtractorInterface	7	ported	crates/translation/src/extractor/mod.rs
 Extractor/PhpAstExtractor.php	PhpAstExtractor	52	pending	
 Extractor/Visitor/AbstractVisitor.php	AbstractVisitor	97	pending	
 Extractor/Visitor/ConstraintVisitor.php	ConstraintVisitor	73	pending	
@@ -83,8 +83,8 @@ Provider/ProviderInterface.php	ProviderInterface	9	pending
 Provider/TranslationProviderCollection.php	TranslationProviderCollection	29	pending	
 Provider/TranslationProviderCollectionFactory.php	TranslationProviderCollectionFactory	31	pending	
 PseudoLocalizationTranslator.php	PseudoLocalizationTranslator	270	pending	
-Reader/TranslationReader.php	TranslationReader	27	pending	
-Reader/TranslationReaderInterface.php	TranslationReaderInterface	6	pending	
+Reader/TranslationReader.php	TranslationReader	27	ported	crates/translation/src/reader/mod.rs
+Reader/TranslationReaderInterface.php	TranslationReaderInterface	6	ported	crates/translation/src/reader/mod.rs
 Resources/bin/translation-status.php	-	210	pending	
 Resources/data/parents.php	-	159	pending	
 Resources/functions.php	-	7	pending	
@@ -96,7 +96,7 @@ TranslatableMessage.php	TranslatableMessage	34	ported	crates/translation/src/tra
 Translator.php	Translator	297	ported	crates/translation/src/translator.rs
 TranslatorBag.php	TranslatorBag	69	pending	
 TranslatorBagInterface.php	TranslatorBagInterface	7	ported	crates/translation/src/translator.rs
-Util/ArrayConverter.php	ArrayConverter	71	pending	
+Util/ArrayConverter.php	ArrayConverter	71	ported	crates/translation/src/util/array_converter.rs
 Util/XliffUtils.php	XliffUtils	116	ported	crates/translation/src/util/xliff_utils.rs
-Writer/TranslationWriter.php	TranslationWriter	28	pending	
-Writer/TranslationWriterInterface.php	TranslationWriterInterface	7	pending	
+Writer/TranslationWriter.php	TranslationWriter	28	ported	crates/translation/src/writer/mod.rs
+Writer/TranslationWriterInterface.php	TranslationWriterInterface	7	ported	crates/translation/src/writer/mod.rs
