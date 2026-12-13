@@ -21,6 +21,8 @@ pub mod yaml_file_loader;
 #[cfg(feature = "yaml")]
 pub mod yaml_files_loader;
 
+use std::sync::Arc;
+
 pub use abstract_loader::AbstractLoader;
 pub use attribute_loader::AttributeLoader;
 pub use files_loader::FilesLoader;
@@ -44,4 +46,21 @@ use crate::mapping::class_metadata::ClassMetadata;
 pub trait LoaderInterface: Send + Sync {
     /// `loadClassMetadata($metadata)`: whether the loader loaded anything.
     fn load_class_metadata(&self, metadata: &mut ClassMetadata) -> Result<bool, Error>;
+
+    /// `getMappedClasses()` of the loaders that have it
+    /// (`method_exists($loader, 'getMappedClasses')`): the XML, YAML and
+    /// attribute loaders. `None` for the others.
+    ///
+    /// # Errors
+    ///
+    /// What reading the mapping file throws.
+    fn mapped_classes(&self) -> Option<Result<Vec<String>, Error>> {
+        None
+    }
+
+    /// `getLoaders()` of a `LoaderChain` (`$loader instanceof
+    /// LoaderChain`, also a `FilesLoader`); `None` for the others.
+    fn chained_loaders(&self) -> Option<&[Arc<dyn LoaderInterface>]> {
+        None
+    }
 }

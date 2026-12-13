@@ -167,7 +167,8 @@ impl ArgumentMetadata {
                 object.class() == name
                     || (instance_of
                         && name == VALUE_RESOLVER_CLASS
-                        && object.downcast_ref::<ValueResolver>().is_some())
+                        && (object.downcast_ref::<ValueResolver>().is_some()
+                            || object.instance_of(name)))
             })
             .cloned()
             .collect()

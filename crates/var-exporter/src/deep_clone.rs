@@ -106,13 +106,40 @@ pub fn register_class(class: &str, describe: Describe, build: Build) {
         .insert(class.to_ascii_lowercase(), Hooks { describe, build });
 }
 
+/// Gives the hooks of a class that is not registered by name, for a
+/// family of classes (a component's constraint classes): `None` for a
+/// class it does not know.
+pub type Resolve = Arc<dyn Fn(&str) -> Option<(Describe, Build)> + Send + Sync>;
+
+static RESOLVERS: LazyLock<RwLock<Vec<Resolve>>> = LazyLock::new(|| RwLock::new(Vec::new()));
+
+/// Declares how objects of the classes `resolve` knows are exported and
+/// built back; a class registered by name with [`register_class`] comes
+/// first.
+pub fn register_resolver(resolve: Resolve) {
+    RESOLVERS
+        .write()
+        .unwrap_or_else(PoisonError::into_inner)
+        .push(resolve);
+}
+
 fn hooks(class: &[u8]) -> Option<Hooks> {
-    let class = String::from_utf8_lossy(class).to_ascii_lowercase();
-    CLASSES
+    let class = String::from_utf8_lossy(class);
+    let registered = CLASSES
         .read()
         .unwrap_or_else(PoisonError::into_inner)
-        .get(&class)
-        .cloned()
+        .get(&class.to_ascii_lowercase())
+        .cloned();
+    registered.or_else(|| {
+        let resolvers = RESOLVERS
+            .read()
+            .unwrap_or_else(PoisonError::into_inner)
+            .clone();
+        resolvers
+            .iter()
+            .find_map(|resolve| resolve(&class))
+            .map(|(describe, build)| Hooks { describe, build })
+    })
 }
 
 /// `Type "<type>" is not instantiable.`, var-exporter's

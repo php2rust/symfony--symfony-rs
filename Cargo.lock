@@ -3403,7 +3403,13 @@ dependencies = [
  "symfony-dependency-injection",
  "symfony-event-dispatcher",
  "symfony-form",
+ "symfony-http-foundation",
+ "symfony-http-kernel",
  "symfony-options-resolver",
+ "symfony-property-access",
+ "symfony-property-info",
+ "symfony-type-info",
+ "symfony-validator",
 ]
 
 [[package]]
@@ -3559,6 +3565,7 @@ dependencies = [
  "symfony-string",
  "symfony-translation",
  "symfony-translation-contracts",
+ "symfony-type-info",
  "symfony-validator",
  "symfony-var-dumper",
  "symfony-var-exporter",
@@ -3779,6 +3786,7 @@ dependencies = [
  "symfony-cache",
  "symfony-dependency-injection",
  "symfony-property-info",
+ "symfony-type-info",
 ]
 
 [[package]]

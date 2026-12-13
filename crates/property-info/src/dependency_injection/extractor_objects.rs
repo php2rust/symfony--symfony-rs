@@ -16,6 +16,7 @@ use symfony_dependency_injection::argument::rewindable_generator::RewindableGene
 use symfony_dependency_injection::exception::{Error, ErrorKind};
 use symfony_type_info::{Exception, Type};
 
+use super::extractor_service::ExtractorService;
 use super::reflection_extractor_object::ReflectionExtractorObject;
 use crate::extractor::constructor_extractor::ConstructorExtractor;
 use crate::extractor::reflection_extractor::ReflectionExtractor;
@@ -448,14 +449,17 @@ pub fn construct_property_info_extractor(arguments: &PhpArray) -> Value {
     let extractor = LazyPropertyInfoExtractor {
         list: Lazy::new(arguments, (0, "listExtractors", "list extractor"), |v| {
             reflection(v, |e| e as Arc<dyn PropertyListExtractor>)
+                .or_else(|| ExtractorService::of(v)?.list.clone())
         }),
         types: Lazy::new(arguments, (1, "typeExtractors", "type extractor"), |v| {
-            reflection(v, |e| e as Arc<dyn PropertyTypeExtractor>).or_else(|| {
-                let object = v
-                    .as_object()?
-                    .downcast_ref::<ConstructorExtractorObject>()?;
-                Some(Arc::clone(&object.0) as Arc<dyn PropertyTypeExtractor>)
-            })
+            reflection(v, |e| e as Arc<dyn PropertyTypeExtractor>)
+                .or_else(|| {
+                    let object = v
+                        .as_object()?
+                        .downcast_ref::<ConstructorExtractorObject>()?;
+                    Some(Arc::clone(&object.0) as Arc<dyn PropertyTypeExtractor>)
+                })
+                .or_else(|| ExtractorService::of(v)?.types.clone())
         }),
         descriptions: Lazy::new(
             arguments,
@@ -465,12 +469,18 @@ pub fn construct_property_info_extractor(arguments: &PhpArray) -> Value {
         access: Lazy::new(
             arguments,
             (3, "accessExtractors", "access extractor"),
-            |v| reflection(v, |e| e as Arc<dyn PropertyAccessExtractor>),
+            |v| {
+                reflection(v, |e| e as Arc<dyn PropertyAccessExtractor>)
+                    .or_else(|| ExtractorService::of(v)?.access.clone())
+            },
         ),
         initializable: Lazy::new(
             arguments,
             (4, "initializableExtractors", "initializable extractor"),
-            |v| reflection(v, |e| e as Arc<dyn PropertyInitializableExtractor>),
+            |v| {
+                reflection(v, |e| e as Arc<dyn PropertyInitializableExtractor>)
+                    .or_else(|| ExtractorService::of(v)?.initializable.clone())
+            },
         ),
     };
     Value::new_object(PropertyInfoExtractorObject::new(Arc::new(extractor)))

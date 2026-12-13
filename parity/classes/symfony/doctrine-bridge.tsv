@@ -1,8 +1,8 @@
 # symfony/doctrine-bridge at 1ada49a9fd7484e39b6831472a62a2c3d61000dc: upstream file	classes	code lines	status	rust files
 ArgumentResolver/Console/EntityValueResolver.php	EntityValueResolver	136	pending	
-ArgumentResolver/EntityValueResolver.php	EntityValueResolver	106	pending	
-ArgumentResolver/EntityValueResolverTrait.php	EntityValueResolverTrait	90	pending	
-Attribute/MapEntity.php	MapEntity	51	pending	
+ArgumentResolver/EntityValueResolver.php	EntityValueResolver	106	ported	crates/doctrine-bridge/src/argument_resolver/entity_value_resolver.rs
+ArgumentResolver/EntityValueResolverTrait.php	EntityValueResolverTrait	90	ported	crates/doctrine-bridge/src/argument_resolver/entity_value_resolver.rs
+Attribute/MapEntity.php	MapEntity	51	ported	crates/doctrine-bridge/src/attribute/map_entity.rs
 CacheWarmer/ProxyCacheWarmer.php	ProxyCacheWarmer	38	pending	
 ContainerAwareEventManager.php	ContainerAwareEventManager	160	ported	crates/doctrine-bridge/src/container_aware_event_manager.rs
 DataCollector/DoctrineDataCollector.php	DoctrineDataCollector	167	pending	
@@ -40,7 +40,7 @@ Middleware/Debug/Query.php	Query	65	pending
 Middleware/Debug/Statement.php	Statement	37	pending	
 Middleware/IdleConnection/Driver.php	Driver	22	pending	
 Middleware/IdleConnection/Listener.php	Listener	37	pending	
-PropertyInfo/DoctrineExtractor.php	DoctrineExtractor	186	pending	
+PropertyInfo/DoctrineExtractor.php	DoctrineExtractor	186	ported	crates/doctrine-bridge/src/property_info/doctrine_extractor.rs
 SchemaListener/AbstractSchemaListener.php	AbstractSchemaListener	117	pending	
 SchemaListener/DoctrineDbalCacheAdapterSchemaListener.php	DoctrineDbalCacheAdapterSchemaListener	22	pending	
 SchemaListener/LockStoreSchemaListener.php	LockStoreSchemaListener	26	pending	
@@ -58,5 +58,5 @@ Types/UlidType.php	UlidType	14	pending
 Types/UuidType.php	UuidType	14	pending	
 Validator/Constraints/UniqueEntity.php	UniqueEntity	53	pending	
 Validator/Constraints/UniqueEntityValidator.php	UniqueEntityValidator	211	pending	
-Validator/DoctrineInitializer.php	DoctrineInitializer	14	pending	
-Validator/DoctrineLoader.php	DoctrineLoader	98	pending	
+Validator/DoctrineInitializer.php	DoctrineInitializer	14	ported	crates/doctrine-bridge/src/validator/doctrine_initializer.rs
+Validator/DoctrineLoader.php	DoctrineLoader	98	ported	crates/doctrine-bridge/src/validator/doctrine_loader.rs

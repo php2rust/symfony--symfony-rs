@@ -74,7 +74,7 @@ impl PropertyInfoLoader {
 
 /// `AutoMappingTrait::isAutoMappingEnabledForClass($metadata,
 /// $classValidatorRegexp)`.
-pub(crate) fn is_auto_mapping_enabled_for_class(
+pub fn is_auto_mapping_enabled_for_class(
     metadata: &ClassMetadata,
     class_validator_regexp: Option<&str>,
 ) -> Result<bool, Error> {

@@ -7,8 +7,8 @@
 //! php2rust-doctrine-orm's model recorder (`oracle/recorders/orm_models.php`
 //! there; here `oracle/recorders/doctrine_bridge_fixtures.php`):
 //! `{"classes": [{name, kind, abstract, final, parent, interfaces,
-//! properties, methods, cases, attributes}, ...]}`, parents before their
-//! children. A class is an [`EntityObject`]; method bodies are the
+//! properties, methods, cases, attributes, file?}, ...]}`, parents
+//! before their children (`file`, when given, is the class's file). A class is an [`EntityObject`]; method bodies are the
 //! caller's (`EntityObject` method registrations).
 //!
 //! Upstream: none
@@ -124,6 +124,9 @@ fn declare_class(class: &Json) -> Result<(), Thrown> {
     }
     for interface in list(&class["interfaces"])? {
         info = info.implements(text(interface)?);
+    }
+    if let Some(file) = class["file"].as_str() {
+        info = info.file(file);
     }
     let mut attributes = ClassAttributes::new(name.as_str());
     for attribute in list(&class["attributes"])? {

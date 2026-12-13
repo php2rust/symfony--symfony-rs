@@ -314,7 +314,7 @@ impl ArgumentResolver {
                     continue;
                 };
                 if attribute.disabled {
-                    disabled_resolvers.insert(attribute.resolver.clone());
+                    disabled_resolvers.insert(attribute.resolver);
                 } else if resolver_name.as_deref().is_some_and(truthy) {
                     return Err(PhpException::new(
                         PhpClass::LogicException,
@@ -326,7 +326,7 @@ impl ArgumentResolver {
                     )
                     .throwable());
                 } else {
-                    resolver_name = Some(attribute.resolver.clone());
+                    resolver_name = Some(attribute.resolver);
                 }
             }
 
@@ -409,11 +409,32 @@ fn truthy(s: &str) -> bool {
     php_value::string::truthy(s.as_bytes())
 }
 
-fn value_resolver(attribute: &Value) -> Option<&ValueResolver> {
-    match attribute {
-        Value::Object(o) => o.downcast_ref::<ValueResolver>(),
-        _ => None,
+/// The `ValueResolver` attribute a value is.
+///
+/// A subclass of another package (`MapEntity`, ...) is an object that is
+/// an instance of `ValueResolver`, with its `resolver` and `disabled`
+/// properties.
+fn value_resolver(attribute: &Value) -> Option<ValueResolver> {
+    let Value::Object(o) = attribute else {
+        return None;
+    };
+    if let Some(resolver) = o.downcast_ref::<ValueResolver>() {
+        return Some(resolver.clone());
     }
+    if !o.instance_of(VALUE_RESOLVER_CLASS) {
+        return None;
+    }
+    let properties = o.properties();
+    Some(ValueResolver {
+        class: o.class().to_owned(),
+        resolver: properties
+            .get(&php_value::Key::from("resolver"))
+            .and_then(Value::to_php_string)
+            .map_or_else(String::new, |s| s.to_string_lossy().into_owned()),
+        disabled: properties
+            .get(&php_value::Key::from("disabled"))
+            .is_some_and(Value::is_truthy),
+    })
 }
 
 /// `new ResolverNotFoundException($name, $alternatives)`.

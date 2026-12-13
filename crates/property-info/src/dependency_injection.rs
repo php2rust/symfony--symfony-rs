@@ -4,6 +4,7 @@
 //! Upstream: none
 
 pub mod extractor_objects;
+pub mod extractor_service;
 mod property_info_constructor_pass;
 mod property_info_pass;
 pub mod reflection_extractor_object;

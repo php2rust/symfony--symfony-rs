@@ -370,6 +370,10 @@ fn load_class_metadata_from_xml(
 }
 
 impl LoaderInterface for XmlFileLoader {
+    fn mapped_classes(&self) -> Option<Result<Vec<String>, Error>> {
+        Some(self.get_mapped_classes())
+    }
+
     fn load_class_metadata(&self, metadata: &mut ClassMetadata) -> Result<bool, Error> {
         self.with_loaded(|loaded| {
             let class_name = metadata.get_class_name().to_owned();

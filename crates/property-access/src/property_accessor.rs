@@ -383,6 +383,11 @@ fn class_of(object: &Object) -> Cow<'_, ClassInfo> {
     if let Some(info) = object.class_info() {
         return Cow::Borrowed(info);
     }
+    // an object that does not carry its class (a Doctrine entity): the
+    // class as declared
+    if let Some(entry) = symfony_type_info::class_table::get(object.class()) {
+        return Cow::Owned(entry.info.clone());
+    }
     let mut info = ClassInfo::new(object.class()).internal();
     for method in object.methods() {
         info = info.method(MethodInfo::new(&method));
@@ -409,9 +414,44 @@ fn call(object: &Object, name: &str, arguments: &[Value]) -> Result<Value, Fail>
     })
 }
 
+/// `$object->$name = $value` for the objects of a crate that keep their
+/// properties themselves (Doctrine's entities): `None` for an object
+/// that is not one of them, or a property it does not declare.
+pub type PropertyWriter = fn(&Object, &str, &Value) -> Option<Result<(), Thrown>>;
+
+/// The writers [`register_property_writer`] registered.
+static PROPERTY_WRITERS: std::sync::RwLock<Vec<PropertyWriter>> =
+    std::sync::RwLock::new(Vec::new());
+
+/// Registers a writer of public properties (once), for the objects that
+/// neither describe their class nor keep a property store.
+pub fn register_property_writer(writer: PropertyWriter) {
+    let mut writers = PROPERTY_WRITERS
+        .write()
+        .unwrap_or_else(std::sync::PoisonError::into_inner);
+    if !writers
+        .iter()
+        .any(|known| std::ptr::fn_addr_eq(*known, writer))
+    {
+        writers.push(writer);
+    }
+}
+
 /// `$object->$name = $value`, with the `TypeError` of an assignment to a
 /// declared property marked as the accessor's own.
 fn assign_property(object: &Object, name: &str, value: Value) -> Result<(), Fail> {
+    if object.class_info().is_none() && object.property_store().is_none() {
+        let writers = PROPERTY_WRITERS
+            .read()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .clone();
+        if let Some(result) = writers
+            .iter()
+            .find_map(|writer| writer(object, name, &value))
+        {
+            return result.map_err(Fail::from);
+        }
+    }
     engine::write_property(object, name, value).map_err(|thrown| {
         let own = is_a_throwable(&thrown, "TypeError")
             && object
