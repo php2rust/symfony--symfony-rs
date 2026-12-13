@@ -3,19 +3,29 @@
 //!
 //! Upstream: symfony/http-kernel Tests/Controller/ArgumentResolver/ServiceValueResolverTest.php
 
-use std::sync::Arc;
+use std::sync::{Arc, Mutex};
 
 use php_value::object::GenericObject;
 use php_value::{Handle, PhpArray, Value};
+use symfony_dependency_injection::ContainerBuilder;
+use symfony_dependency_injection::class_metadata::{
+    ClassMetadata, ClassRegistry, MethodMetadata, ParameterMetadata,
+};
+use symfony_dependency_injection::compiler::{Pass, PassType};
+use symfony_dependency_injection::container_interface::{ContainerInterface, InvalidBehavior};
 use symfony_dependency_injection::service_locator::{LocatorEntry, ServiceLocator};
 use symfony_http_foundation::request::Request;
 use symfony_http_foundation::request_stack::RequestHandle;
 use symfony_http_kernel::argument_resolver::ValueResolverInterface;
 use symfony_http_kernel::controller_metadata::ArgumentMetadata;
+use symfony_http_kernel::dependency_injection::RegisterControllerArgumentLocatorsPass;
 use symfony_http_kernel::service_value_resolver::ServiceValueResolver;
+use symfony_http_kernel::services::ValueResolverObject;
 
 const DUMMY_SERVICE: &str =
     "Symfony\\Component\\HttpKernel\\Tests\\Controller\\ArgumentResolver\\DummyService";
+const DUMMY_CONTROLLER: &str =
+    "Symfony\\Component\\HttpKernel\\Tests\\Controller\\ArgumentResolver\\DummyController";
 
 /// `new DummyService()`.
 fn dummy_service() -> Value {
@@ -116,4 +126,84 @@ fn testControllerNameIsAnArray() {
     let request = request_with_attributes(vec![("_controller", Value::Array(controller))]);
 
     assert_dummy(&resolver.resolve(&request, &argument()).unwrap());
+}
+
+/// `DummyController`, with `index(DummyService $dummy)`, and
+/// `DummyService`; the class registry has the http-kernel constructors
+/// (`ServiceValueResolver`, `ServiceLocator`).
+fn error_registry() -> Arc<ClassRegistry> {
+    let mut registry = ClassRegistry::new();
+    symfony_http_kernel::services::register_classes(&mut registry);
+    symfony_dependency_injection::service_locator::register_classes(&mut registry);
+    registry.add_class(ClassMetadata::class(DUMMY_SERVICE));
+    registry.add_class(
+        ClassMetadata::class(DUMMY_CONTROLLER).with_method(
+            MethodMetadata::public("index")
+                .with_parameters(vec![ParameterMetadata::new("dummy", Some(DUMMY_SERVICE))]),
+        ),
+    );
+    Arc::new(registry)
+}
+
+#[test]
+fn testErrorIsTruncated() {
+    let mut container = ContainerBuilder::new();
+    container.set_class_registry(error_registry());
+    container
+        .add_compiler_pass(
+            Pass::new(RegisterControllerArgumentLocatorsPass::new()),
+            PassType::BeforeOptimization,
+            0,
+        )
+        .unwrap();
+    container
+        .register(
+            "argument_resolver.service",
+            Some(ServiceValueResolver::CLASS),
+        )
+        .unwrap()
+        .add_argument(Value::Null)
+        .set_public(true);
+    container
+        .register(DUMMY_CONTROLLER, None)
+        .unwrap()
+        .add_tag("controller.service_arguments", PhpArray::new())
+        .set_public(true);
+
+    container.compile(false).unwrap();
+    let container = Arc::new(Mutex::new(container));
+    container
+        .lock()
+        .unwrap()
+        .set_shared(Arc::downgrade(&container));
+
+    let request = request_with_attributes(vec![(
+        "_controller",
+        Value::Array(PhpArray::list([
+            Value::string(DUMMY_CONTROLLER),
+            Value::string("index"),
+        ])),
+    )]);
+    let argument =
+        ArgumentMetadata::simple("dummy", Some(DUMMY_SERVICE), false, false, Value::Null);
+    let resolver = container
+        .get("argument_resolver.service", InvalidBehavior::Exception)
+        .unwrap()
+        .unwrap();
+    let resolver = ValueResolverObject::of(&resolver).expect("a value resolver");
+    let e = resolver.resolve(&request, &argument).unwrap_err();
+    let thrown = symfony_http_kernel::exception::to_thrown(&*e);
+
+    assert_eq!(
+        (
+            thrown.class.as_str(),
+            thrown.message.to_string_lossy().into_owned()
+        ),
+        (
+            "Symfony\\Component\\HttpKernel\\Exception\\NearMissValueResolverException",
+            format!(
+                "Cannot autowire argument $dummy required by \"{DUMMY_CONTROLLER}::index()\": it references class \"{DUMMY_SERVICE}\" but no such service exists."
+            )
+        )
+    );
 }
