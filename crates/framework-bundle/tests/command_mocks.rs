@@ -27,6 +27,9 @@ use symfony_http_kernel::kernel::KernelInterface;
 pub struct MockKernel {
     container: Arc<dyn ContainerInterface>,
     get_bundles: AtomicUsize,
+    /// `locateResource($name)` returns the path.
+    resource: Option<(String, String)>,
+    locate_resource: Mutex<Vec<String>>,
 }
 
 impl MockKernel {
@@ -39,7 +42,24 @@ impl MockKernel {
         Arc::new(Self {
             container,
             get_bundles: AtomicUsize::new(0),
+            resource: None,
+            locate_resource: Mutex::new(Vec::new()),
         })
+    }
+
+    /// The kernel whose `locateResource($name)` returns `path`.
+    pub fn with_resource(name: &str, path: &str) -> Arc<Self> {
+        Arc::new(Self {
+            container: Container::new(None),
+            get_bundles: AtomicUsize::new(0),
+            resource: Some((name.to_owned(), path.to_owned())),
+            locate_resource: Mutex::new(Vec::new()),
+        })
+    }
+
+    /// The names `locateResource()` was called with.
+    pub fn locate_resource_calls(&self) -> Vec<String> {
+        self.locate_resource.lock().unwrap().clone()
     }
 
     /// How many times `getBundles()` was called.
@@ -83,7 +103,11 @@ impl BaseKernel for MockKernel {
     }
 
     fn locate_resource(&self, name: &str) -> DiResult<String> {
-        Err(Error::invalid_argument(format!("no resource {name}")))
+        self.locate_resource.lock().unwrap().push(name.to_owned());
+        match &self.resource {
+            Some((resource, path)) if resource == name => Ok(path.clone()),
+            _ => Err(Error::invalid_argument(format!("no resource {name}"))),
+        }
     }
 
     fn get_environment(&self) -> String {

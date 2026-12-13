@@ -27,6 +27,7 @@ pub mod secrets_set_command;
 pub mod translation_debug_command;
 pub mod translation_extract_command;
 mod translation_paths;
+pub mod yaml_lint_command;
 
 use std::sync::Arc;
 
