@@ -7,10 +7,9 @@
 //! Like the rest of this port, it behaves as on Linux on every system:
 //! the Windows paths (`hiddeninput.exe`, code pages, the Ctrl+Z hint) are
 //! not taken. Not ported: `FileQuestion` (`FileInputHelper`), constraints
-//! and the event dispatcher (symfony/validator), `ConsoleOutputInterface`'s
-//! error output and `ConsoleSectionOutput` (not ported in this crate),
-//! `ProgressBar::pauseAll()` (no progress bars here), and non-blocking
-//! streams (every stream here blocks).
+//! and the event dispatcher (symfony/validator), `ConsoleSectionOutput`
+//! (not ported in this crate), `ProgressBar::pauseAll()` (no progress
+//! bars here), and non-blocking streams (every stream here blocks).
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
@@ -156,6 +155,20 @@ impl QuestionHelper {
         output: &mut dyn OutputInterface,
         question: &Question,
     ) -> Result<Value> {
+        // `$output instanceof ConsoleOutputInterface`: its error output.
+        let output: &mut dyn OutputInterface = if output.has_error_output() {
+            match output.get_error_output() {
+                Some(error_output) => error_output,
+                None => {
+                    return Err(ConsoleError::Logic(
+                        "An output with an error output gave none.".to_owned(),
+                    ));
+                }
+            }
+        } else {
+            output
+        };
+
         if !input.is_interactive() {
             return Self::get_default_answer(question);
         }
