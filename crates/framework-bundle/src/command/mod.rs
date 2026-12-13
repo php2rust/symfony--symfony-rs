@@ -3,6 +3,7 @@
 //!
 //! Upstream: none
 
+pub mod about_command;
 pub mod abstract_config_command;
 pub mod assets_install_command;
 pub mod build_debug_container_trait;
@@ -52,6 +53,7 @@ use crate::console::application::kernel_of;
 
 /// The constructors of the ported commands.
 pub fn register_classes(registry: &mut ClassRegistry) {
+    about_command::register_classes(registry);
     cache_pool_clear_command::register_classes(registry);
     cache_pool_delete_command::register_classes(registry);
     cache_pool_invalidate_tags_command::register_classes(registry);

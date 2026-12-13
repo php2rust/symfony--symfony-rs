@@ -1633,6 +1633,7 @@ crates/framework-bundle/src/cache_warmer/router_cache_warmer.rs	symfony/framewor
 crates/framework-bundle/src/cache_warmer/serializer_cache_warmer.rs	symfony/framework-bundle	CacheWarmer/SerializerCacheWarmer.php	2332352f43f6689c3b1289ca0bb324c006f906c3
 crates/framework-bundle/src/cache_warmer/translations_cache_warmer.rs	symfony/framework-bundle	CacheWarmer/TranslationsCacheWarmer.php	2332352f43f6689c3b1289ca0bb324c006f906c3
 crates/framework-bundle/src/cache_warmer/validator_cache_warmer.rs	symfony/framework-bundle	CacheWarmer/ValidatorCacheWarmer.php	2332352f43f6689c3b1289ca0bb324c006f906c3
+crates/framework-bundle/src/command/about_command.rs	symfony/framework-bundle	Command/AboutCommand.php	2332352f43f6689c3b1289ca0bb324c006f906c3
 crates/framework-bundle/src/command/abstract_config_command.rs	symfony/framework-bundle	Command/AbstractConfigCommand.php	2332352f43f6689c3b1289ca0bb324c006f906c3
 crates/framework-bundle/src/command/assets_install_command.rs	symfony/framework-bundle	Command/AssetsInstallCommand.php	2332352f43f6689c3b1289ca0bb324c006f906c3
 crates/framework-bundle/src/command/build_debug_container_trait.rs	symfony/framework-bundle	Command/BuildDebugContainerTrait.php	2332352f43f6689c3b1289ca0bb324c006f906c3
@@ -1814,6 +1815,7 @@ crates/framework-bundle/src/test/web_test_case.rs	symfony/framework-bundle	Test/
 crates/framework-bundle/src/translation/mod.rs	symfony/framework-bundle	Translation/Translator.php	2332352f43f6689c3b1289ca0bb324c006f906c3
 crates/framework-bundle/src/translation/translator.rs	symfony/framework-bundle	Translation/Translator.php	2332352f43f6689c3b1289ca0bb324c006f906c3
 crates/framework-bundle/src/translation/translator_object.rs	symfony/framework-bundle	Translation/Translator.php	2332352f43f6689c3b1289ca0bb324c006f906c3
+crates/framework-bundle/tests/about_command_test.rs	symfony/framework-bundle	Tests/Command/AboutCommand/AboutCommandTest.php	2332352f43f6689c3b1289ca0bb324c006f906c3
 crates/framework-bundle/tests/annotated_controller_test.rs	symfony/framework-bundle	Tests/Functional/AnnotatedControllerTest.php	2332352f43f6689c3b1289ca0bb324c006f906c3
 crates/framework-bundle/tests/annotated_controller_test.rs	symfony/framework-bundle	Tests/Functional/AbstractAttributeRoutingTestCase.php	2332352f43f6689c3b1289ca0bb324c006f906c3
 crates/framework-bundle/tests/bundle_paths_test.rs	symfony/framework-bundle	Tests/Functional/BundlePathsTest.php	2332352f43f6689c3b1289ca0bb324c006f906c3
