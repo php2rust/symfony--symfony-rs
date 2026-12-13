@@ -4,11 +4,6 @@
 //! The default timezone is per thread in this port, so a test sets it
 //! without a lock; each test thread starts from the process default.
 //!
-//! Pending: testWithFormat (php2rust-date's `createFromFormat()` does not
-//! read `y`), testRelativeDateWithClock and
-//! testDateWithClockAroundDstChanges (its date parser does not read `Sep 8`
-//! or `first day of next month`).
-//!
 //! Upstream: symfony/http-kernel Tests/Controller/ArgumentResolver/DateTimeValueResolverTest.php
 
 use std::sync::Arc;
@@ -358,6 +353,114 @@ fn testDateTimeImmutable(
             "2016-09-08 00:00:00".to_owned()
         )
     );
+}
+
+#[rstest]
+fn testWithFormat(
+    #[values(("UTC", false), ("Pacific/Honolulu", false), ("America/Toronto", false), ("UTC", true), ("Pacific/Honolulu", true), ("America/Toronto", true))]
+    zone: (&str, bool),
+    default_timezone: DefaultTimezone,
+) {
+    let _restore = default_timezone;
+    let (timezone, with_clock) = zone;
+    let resolver = time_zone_resolver(timezone, with_clock);
+    let argument = argument(
+        "DateTimeInterface",
+        false,
+        vec![MapDateTime::new(Some("m-d-y H:i:s")).object()],
+    );
+    let results = resolve(&resolver, &argument, Value::string("09-08-16 12:34:56"));
+    assert_eq!(
+        described(&results, "DateTimeImmutable", "Y-m-d H:i:s"),
+        (
+            1,
+            true,
+            timezone.to_owned(),
+            "2016-09-08 12:34:56".to_owned()
+        )
+    );
+}
+
+#[rstest]
+#[case::yesterday(Class::Interface, "yesterday", "2022-02-19 00:00:00.000000")]
+#[case::plus_one_hour(Class::DateTime, "+1 hour", "2022-02-20 23:20:02.123456")]
+#[case::noon(Class::Foo, "noon", "2022-02-20 12:00:00.000000")]
+#[case::first_day_of_next_month(
+    Class::Interface,
+    "first day of next month",
+    "2022-03-01 22:20:02.123456"
+)]
+#[case::full_date(Class::Interface, "2016-09-08", "2016-09-08 00:00:00.000000")]
+#[case::full_date_plus_one_hour(
+    Class::Interface,
+    "2016-09-08 +1 hour",
+    "2016-09-08 01:00:00.000000"
+)]
+fn testRelativeDateWithClock(
+    #[case] class: Class,
+    #[case] value: &str,
+    #[case] expected: &str,
+    default_timezone: DefaultTimezone,
+) {
+    let _restore = default_timezone;
+    assert!(date_default_timezone_set("UTC"));
+    let resolver = resolver(Some(mock_clock(
+        "2022-02-20 22:20:02.123456",
+        Some("Pacific/Honolulu"),
+    )));
+    let argument = argument(class.name(), false, Vec::new());
+    let results = resolve(&resolver, &argument, Value::string(value));
+    assert_eq!(
+        described(&results, class.name(), "Y-m-d H:i:s.u"),
+        (1, true, "Pacific/Honolulu".to_owned(), expected.to_owned())
+    );
+}
+
+#[rstest]
+#[case::month_day(
+    "2018-11-04 16:00:00",
+    "America/Sao_Paulo",
+    "Sep 8",
+    "2018-09-08 00:00:00 -03:00"
+)]
+#[case::month_day_plus_one_hour(
+    "2018-11-04 16:00:00",
+    "America/Sao_Paulo",
+    "Sep 8 +1 hour",
+    "2018-09-08 01:00:00 -03:00"
+)]
+#[case::full_date(
+    "2018-11-04 16:00:00",
+    "America/Sao_Paulo",
+    "2016-09-08",
+    "2016-09-08 00:00:00 -03:00"
+)]
+#[case::ambiguous_time(
+    "2026-07-01 12:00:00",
+    "Europe/Paris",
+    "2025-10-26 02:30",
+    "2025-10-26 02:30:00 +01:00"
+)]
+fn testDateWithClockAroundDstChanges(
+    #[case] now: &str,
+    #[case] timezone: &str,
+    #[case] value: &str,
+    #[case] expected: &str,
+    default_timezone: DefaultTimezone,
+) {
+    let _restore = default_timezone;
+    assert!(date_default_timezone_set("UTC"));
+    let resolver = resolver(Some(mock_clock(now, Some(timezone))));
+    let argument = ArgumentMetadata::simple(
+        "dummy",
+        Some("DateTimeImmutable"),
+        false,
+        false,
+        Value::Null,
+    );
+    let results = resolve(&resolver, &argument, Value::string(value));
+    let (count, _, _, formatted) = described(&results, "DateTimeImmutable", "Y-m-d H:i:s P");
+    assert_eq!((count, formatted), (1, expected.to_owned()));
 }
 
 #[rstest]
