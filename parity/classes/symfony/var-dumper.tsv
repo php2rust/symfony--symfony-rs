@@ -69,8 +69,8 @@ Dumper/DataDumperInterface.php	DataDumperInterface	6	pending
 Dumper/HtmlDumper.php	HtmlDumper	935	pending	
 Dumper/ServerDumper.php	ServerDumper	26	pending	
 Exception/ThrowingCasterException.php	ThrowingCasterException	8	ported	crates/var-dumper/src/exception/throwing_caster_exception.rs
-Resources/functions/dump.php	-	43	pending	
+Resources/functions/dump.php	-	43	ported	crates/var-dumper/src/functions.rs
 Server/Connection.php	Connection	60	pending	
 Server/DumpServer.php	DumpServer	69	pending	
 Test/VarDumperTestTrait.php	VarDumperTestTrait	55	ported	crates/var-dumper/src/test/var_dumper_test_trait.rs
-VarDumper.php	VarDumper	87	pending	
+VarDumper.php	VarDumper	87	ported	crates/var-dumper/src/var_dumper.rs
