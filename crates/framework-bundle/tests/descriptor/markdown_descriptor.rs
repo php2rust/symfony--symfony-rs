@@ -121,3 +121,18 @@ fn testGetDeprecations() {
 fn testGetClassDescription() {
     super::get_class_description();
 }
+
+#[test]
+fn testDescribeEventDispatcher() {
+    super::describe_event_dispatcher(FORMAT, assert_description);
+}
+
+#[test]
+fn testDescribeCallable() {
+    super::describe_callable(FORMAT, assert_description);
+}
+
+#[test]
+fn testDescribeDeprecatedCallable() {
+    super::describe_deprecated_callable(FORMAT, assert_description);
+}

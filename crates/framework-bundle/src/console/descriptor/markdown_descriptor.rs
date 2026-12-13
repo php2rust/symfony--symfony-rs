@@ -13,18 +13,19 @@ use symfony_console::exception::{ConsoleError, Result};
 use symfony_dependency_injection::container_builder::ContainerBuilder;
 use symfony_dependency_injection::parameter_bag::ParameterBag;
 use symfony_dependency_injection::{Alias, Definition};
+use symfony_event_dispatcher::{EventDispatcherInterface, Listener};
 use symfony_routing::route::Route;
 use symfony_routing::route_collection::RouteCollection;
 
 use super::descriptor::{
-    ContainerEnvVar, DescribeOptions, Descriptor, DescriptorOutput, Factory,
+    CallableDescription, ContainerEnvVar, DescribeOptions, Descriptor, DescriptorOutput, Factory,
     ParameterDeprecationText, Service, aliases_of, all_deprecated, compile, deprecation_logs,
     deprecation_message, deprecation_of, di_error, factory_of, find_definitions_by_tag,
     format_parameter, format_value, get_class_description, get_decoration_stack,
     get_reverse_aliases, get_service_edges, invalid_argument, is_hidden, key_string, ksort,
-    log_count, log_field, method_calls, object_class, resolve_priority_service_tags,
-    resolve_service_definition, route_class, sort_parameters, sort_service_ids,
-    sort_tagged_services_by_priority, sort_tags_by_priority, string, strings,
+    log_count, log_field, method_calls, object_class, registered_listeners,
+    resolve_priority_service_tags, resolve_service_definition, route_class, sort_parameters,
+    sort_service_ids, sort_tagged_services_by_priority, sort_tags_by_priority, string, strings,
 };
 
 /// `MarkdownDescriptor`.
@@ -567,6 +568,122 @@ impl Descriptor for MarkdownDescriptor {
         ))
     }
 
+    fn describe_event_dispatcher_listeners(
+        &mut self,
+        output: &mut DescriptorOutput<'_, '_>,
+        dispatcher: &dyn EventDispatcherInterface,
+        options: &DescribeOptions<'_>,
+    ) -> Result<()> {
+        let mut title = "Registered listeners".to_owned();
+
+        if let Some(dispatcher_service_name) = options.dispatcher_service_name {
+            let _ = write!(title, " of event dispatcher \"{dispatcher_service_name}\"");
+        }
+
+        if let Some(event) = options.event {
+            let _ = write!(title, " for event `{event}` ordered by descending priority");
+            output.write(&format!("# {title}\n"), false)?;
+            for (order, listener) in dispatcher.get_listeners(event).iter().enumerate() {
+                output.write(&format!("\n## Listener {}\n", order + 1), false)?;
+                self.describe_callable(
+                    output,
+                    &CallableDescription::from_listener(listener),
+                    &DescribeOptions::default(),
+                )?;
+                output.write(
+                    &format!("- Priority: `{}`\n", priority(dispatcher, event, listener)),
+                    false,
+                )?;
+            }
+        } else {
+            let registered_listeners = registered_listeners(dispatcher, options);
+            output.write(&format!("# {title}\n"), false)?;
+            for (event_listened, event_listeners) in registered_listeners {
+                output.write(&format!("\n## {event_listened}\n"), false)?;
+
+                for (order, event_listener) in event_listeners.iter().enumerate() {
+                    output.write(&format!("\n### Listener {}\n", order + 1), false)?;
+                    self.describe_callable(
+                        output,
+                        &CallableDescription::from_listener(event_listener),
+                        &DescribeOptions::default(),
+                    )?;
+                    output.write(
+                        &format!(
+                            "- Priority: `{}`\n",
+                            priority(dispatcher, &event_listened, event_listener)
+                        ),
+                        false,
+                    )?;
+                }
+            }
+        }
+        Ok(())
+    }
+
+    fn describe_callable(
+        &mut self,
+        output: &mut DescriptorOutput<'_, '_>,
+        callable: &CallableDescription,
+        _options: &DescribeOptions<'_>,
+    ) -> Result<()> {
+        let mut string = String::new();
+
+        match callable {
+            CallableDescription::ObjectMethod { class, method } => {
+                string.push_str("\n- Type: `function`");
+                let _ = write!(string, "\n- Name: `{method}`");
+                let _ = write!(string, "\n- Class: `{class}`");
+            }
+            CallableDescription::StaticMethod { class, method } => {
+                string.push_str("\n- Type: `function`");
+                if let Some(method) = method.strip_prefix("parent::") {
+                    let _ = write!(string, "\n- Name: `{method}`");
+                    let _ = write!(string, "\n- Class: `{class}`");
+                    string.push_str("\n- Static: yes");
+                    string.push_str("\n- Parent: yes");
+                } else {
+                    let _ = write!(string, "\n- Name: `{method}`");
+                    let _ = write!(string, "\n- Class: `{class}`");
+                    string.push_str("\n- Static: yes");
+                }
+            }
+            CallableDescription::String(callable) => {
+                string.push_str("\n- Type: `function`");
+                if let Some((class, name)) = callable.split_once("::") {
+                    let name = name.split("::").next().unwrap_or(name);
+                    let _ = write!(string, "\n- Name: `{name}`");
+                    let _ = write!(string, "\n- Class: `{class}`");
+                    string.push_str("\n- Static: yes");
+                } else {
+                    let _ = write!(string, "\n- Name: `{callable}`");
+                }
+            }
+            CallableDescription::Closure {
+                name,
+                called_class,
+                has_this,
+            } => {
+                string.push_str("\n- Type: `closure`");
+                if let Some(name) = name {
+                    let _ = write!(string, "\n- Name: `{name}`");
+                    if let Some(class) = called_class {
+                        let _ = write!(string, "\n- Class: `{class}`");
+                        if !has_this {
+                            string.push_str("\n- Static: yes");
+                        }
+                    }
+                }
+            }
+            CallableDescription::Invokable(class) => {
+                string.push_str("\n- Type: `object`");
+                let _ = write!(string, "\n- Name: `{class}`");
+            }
+        }
+
+        output.write(&format!("{string}\n"), false)
+    }
+
     fn describe_container_parameter(
         &mut self,
         output: &mut DescriptorOutput<'_, '_>,
@@ -598,4 +715,11 @@ fn ucfirst(s: &str) -> String {
         Some(first) => first.to_ascii_uppercase().to_string() + chars.as_str(),
         None => String::new(),
     }
+}
+
+/// `sprintf('%d', $eventDispatcher->getListenerPriority($event, $listener))`.
+fn priority(dispatcher: &dyn EventDispatcherInterface, event: &str, listener: &Listener) -> i64 {
+    dispatcher
+        .get_listener_priority(event, listener)
+        .unwrap_or_default()
 }

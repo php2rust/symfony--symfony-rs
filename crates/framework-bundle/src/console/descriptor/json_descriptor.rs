@@ -19,17 +19,18 @@ use symfony_dependency_injection::container_builder::ContainerBuilder;
 use symfony_dependency_injection::parameter_bag::ParameterBag;
 use symfony_dependency_injection::reference::Reference;
 use symfony_dependency_injection::{Alias, Definition};
+use symfony_event_dispatcher::{EventDispatcherInterface, Listener};
 use symfony_routing::route::Route;
 use symfony_routing::route_collection::RouteCollection;
 
 use super::descriptor::{
-    ContainerEnvVar, DescribeOptions, Descriptor, DescriptorOutput, Factory,
+    CallableDescription, ContainerEnvVar, DescribeOptions, Descriptor, DescriptorOutput, Factory,
     ParameterDeprecationText, Service, aliases_of, all_deprecated, compile, deprecation_logs,
     deprecation_message, di_error, factory_of, find_definitions_by_tag, get_class_description,
     get_decoration_stack, get_reverse_aliases, get_service_edges, invalid_argument, is_hidden,
-    key_string, log_count, method_calls, object_class, resolve_priority_service_tags,
-    resolve_service_definition, route_class, sort_parameters, sort_service_ids,
-    sort_tagged_services_by_priority, sort_tags_by_priority, strings,
+    key_string, log_count, method_calls, object_class, registered_listeners,
+    resolve_priority_service_tags, resolve_service_definition, route_class, sort_parameters,
+    sort_service_ids, sort_tagged_services_by_priority, sort_tags_by_priority, strings,
 };
 
 /// `JsonDescriptor`.
@@ -403,6 +404,28 @@ impl Descriptor for JsonDescriptor {
         ))
     }
 
+    fn describe_event_dispatcher_listeners(
+        &mut self,
+        output: &mut DescriptorOutput<'_, '_>,
+        dispatcher: &dyn EventDispatcherInterface,
+        options: &DescribeOptions<'_>,
+    ) -> Result<()> {
+        write_data(
+            output,
+            get_event_dispatcher_listeners_data(dispatcher, options),
+            options,
+        )
+    }
+
+    fn describe_callable(
+        &mut self,
+        output: &mut DescriptorOutput<'_, '_>,
+        callable: &CallableDescription,
+        options: &DescribeOptions<'_>,
+    ) -> Result<()> {
+        write_data(output, get_callable_data(callable), options)
+    }
+
     fn describe_container_parameter(
         &mut self,
         output: &mut DescriptorOutput<'_, '_>,
@@ -675,4 +698,109 @@ fn describe_value(
     }
 
     Ok(value)
+}
+
+/// `getEventDispatcherListenersData($eventDispatcher, $options)`.
+fn get_event_dispatcher_listeners_data(
+    dispatcher: &dyn EventDispatcherInterface,
+    options: &DescribeOptions<'_>,
+) -> PhpArray {
+    if let Some(event) = options.event {
+        return listeners_data(dispatcher, event, &dispatcher.get_listeners(event));
+    }
+
+    let mut data = PhpArray::new();
+    for (event_listened, event_listeners) in registered_listeners(dispatcher, options) {
+        data.insert(
+            event_listened.as_str(),
+            Value::Array(listeners_data(
+                dispatcher,
+                &event_listened,
+                &event_listeners,
+            )),
+        );
+    }
+    data
+}
+
+/// The callable data of an event's listeners, each with its `priority`.
+fn listeners_data(
+    dispatcher: &dyn EventDispatcherInterface,
+    event: &str,
+    listeners: &[Listener],
+) -> PhpArray {
+    PhpArray::list(listeners.iter().map(|listener| {
+        let mut l = get_callable_data(&CallableDescription::from_listener(listener));
+        l.insert("priority", priority_value(dispatcher, event, listener));
+        Value::Array(l)
+    }))
+}
+
+/// `$eventDispatcher->getListenerPriority($event, $listener)`.
+fn priority_value(
+    dispatcher: &dyn EventDispatcherInterface,
+    event: &str,
+    listener: &Listener,
+) -> Value {
+    dispatcher
+        .get_listener_priority(event, listener)
+        .map_or(Value::Null, Value::Int)
+}
+
+/// `getCallableData($callable)`.
+fn get_callable_data(callable: &CallableDescription) -> PhpArray {
+    let mut data = PhpArray::new();
+
+    match callable {
+        CallableDescription::ObjectMethod { class, method } => {
+            data.insert("type", Value::from("function"));
+            data.insert("name", Value::from(method.as_str()));
+            data.insert("class", Value::from(class.as_str()));
+        }
+        CallableDescription::StaticMethod { class, method } => {
+            data.insert("type", Value::from("function"));
+            if let Some(method) = method.strip_prefix("parent::") {
+                data.insert("name", Value::from(method));
+                data.insert("class", Value::from(class.as_str()));
+                data.insert("static", Value::Bool(true));
+                data.insert("parent", Value::Bool(true));
+            } else {
+                data.insert("name", Value::from(method.as_str()));
+                data.insert("class", Value::from(class.as_str()));
+                data.insert("static", Value::Bool(true));
+            }
+        }
+        CallableDescription::String(callable) => {
+            data.insert("type", Value::from("function"));
+            if let Some((class, name)) = callable.split_once("::") {
+                data.insert("name", Value::from(name.split("::").next().unwrap_or(name)));
+                data.insert("class", Value::from(class));
+                data.insert("static", Value::Bool(true));
+            } else {
+                data.insert("name", Value::from(callable.as_str()));
+            }
+        }
+        CallableDescription::Closure {
+            name,
+            called_class,
+            has_this,
+        } => {
+            data.insert("type", Value::from("closure"));
+            if let Some(name) = name {
+                data.insert("name", Value::from(name.as_str()));
+                if let Some(class) = called_class {
+                    data.insert("class", Value::from(class.as_str()));
+                    if !has_this {
+                        data.insert("static", Value::Bool(true));
+                    }
+                }
+            }
+        }
+        CallableDescription::Invokable(class) => {
+            data.insert("type", Value::from("object"));
+            data.insert("name", Value::from(class.as_str()));
+        }
+    }
+
+    data
 }
