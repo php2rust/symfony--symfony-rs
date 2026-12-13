@@ -7,8 +7,14 @@
 //!
 //! Upstream: symfony/http-kernel CacheWarmer/CacheWarmerAggregate.php CacheWarmer/CacheWarmerInterface.php CacheWarmer/WarmableInterface.php
 
+#[expect(
+    clippy::module_inception,
+    reason = "CacheWarmer.php in the CacheWarmer directory"
+)]
+mod cache_warmer;
 mod cache_warmer_aggregate;
 
+pub use cache_warmer::write_cache_file;
 pub use cache_warmer_aggregate::{CACHE_WARMER_AGGREGATE, CacheWarmerAggregate};
 use php_value::Value;
 use php_value::array::Key;

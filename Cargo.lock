@@ -3675,6 +3675,7 @@ version = "0.1.0"
 dependencies = [
  "axum",
  "base64",
+ "flate2",
  "getrandom 0.4.3",
  "php2rust-date",
  "php2rust-regex",
@@ -3699,6 +3700,7 @@ dependencies = [
  "symfony-http-foundation",
  "symfony-rate-limiter",
  "symfony-routing",
+ "symfony-stopwatch",
  "symfony-var-dumper",
  "tokio",
  "twox-hash",
