@@ -55,6 +55,7 @@
 #   scripts/record.sh clock        crates/clock/tests/data/php.json (dates, zones, DatePoint, MockClock)
 #   scripts/record.sh messenger-signing crates/messenger/tests/data/signing.json (SigningSerializer signatures and verdicts)
 #   scripts/record.sh var-dumper-traces crates/var-dumper/tests/data/traces.json (TraceStub, FrameStub and ArgsStub dumps)
+#   scripts/record.sh var-dumper-html crates/var-dumper/tests/data/html_dumper.json (HtmlDumper dumps, header included)
 #   scripts/record.sh messenger-error-details crates/messenger/tests/data/error_details.json (serialized ErrorDetailsStamps and ValidationStamps)
 #   scripts/record.sh messenger-serializer-classes crates/messenger/tests/data/serializer_classes.json (stamp declarations the Serializer reflects on)
 #   scripts/record.sh cache        crates/cache/tests/data/php.json (CacheItem::expiresAfter() of DateIntervals)
@@ -1707,6 +1708,16 @@ var_dumper_traces() {
     echo "var-dumper trace dumps written to $out"
 }
 
+var_dumper_html() {
+    local out=crates/var-dumper/tests/data/html_dumper.json tmp
+    mkdir -p oracle/out "$(dirname "$out")"
+    tmp=$(mktemp -p oracle/out)
+    docker run --rm -v "$PWD:/app:ro" -w /app php:8.4.27-cli-bookworm php oracle/recorders/var_dumper_html.php > "$tmp"
+    python -c 'import json,sys; print(len(json.load(open(sys.argv[1], encoding="utf-8"))), "cases")' "$tmp"
+    mv "$tmp" "$out"
+    echo "var-dumper HTML dumps written to $out"
+}
+
 messenger_serializer_classes() {
     local out=crates/messenger/tests/data/serializer_classes.json tmp
     mkdir -p oracle/out "$(dirname "$out")"
@@ -1872,6 +1883,7 @@ case "${1:-}" in
     clock) clock ;;
     messenger-signing) messenger_signing ;;
     var-dumper-traces) var_dumper_traces ;;
+    var-dumper-html) var_dumper_html ;;
     messenger-error-details) messenger_error_details ;;
     messenger-serializer-classes) messenger_serializer_classes ;;
     cache) cache ;;

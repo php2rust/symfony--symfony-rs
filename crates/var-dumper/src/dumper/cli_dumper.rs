@@ -13,7 +13,6 @@
 //!
 //! Upstream: symfony/var-dumper Dumper/CliDumper.php
 
-use std::collections::HashMap;
 use std::env;
 use std::io::{self, IsTerminal};
 use std::sync::Mutex;
@@ -24,6 +23,7 @@ use php_value::stream::stream_get_meta_data;
 use php_value::{PhpArray, PhpString, Thrown, Value, vars};
 
 use super::abstract_dumper::{AbstractDumper, DataDumperInterface, Output};
+use super::html_dumper::HtmlState;
 use crate::cloner::cursor::Cursor;
 use crate::cloner::data::Data;
 use crate::cloner::dumper_interface::DumperInterface;
@@ -81,16 +81,69 @@ const UNICODE_CHARS: [(u32, u32); 20] = [
 )]
 #[derive(Debug)]
 pub struct CliDumper {
-    base: AbstractDumper,
+    pub(super) base: AbstractDumper,
     colors: Option<bool>,
     max_string_width: i64,
-    styles: HashMap<String, String>,
+    pub(super) styles: Styles,
     collapse_next_hash: bool,
-    expand_next_hash: bool,
+    pub(super) expand_next_hash: bool,
     file_link_format: Option<String>,
     handles_href_gracefully: Option<bool>,
     /// The first error of an output write; `dump()` returns it.
-    error: Option<Thrown>,
+    pub(super) error: Option<Thrown>,
+    /// What `HtmlDumper` adds, when this is one.
+    pub(super) html: Option<Box<HtmlState>>,
+}
+
+/// `$styles`: the style of each name, in the order of the PHP array.
+#[derive(Debug, Clone, Default)]
+pub(super) struct Styles(pub(super) Vec<(String, String)>);
+
+impl Styles {
+    pub(super) fn from_pairs(pairs: &[(&str, &str)]) -> Self {
+        Self(
+            pairs
+                .iter()
+                .map(|(k, v)| ((*k).to_owned(), (*v).to_owned()))
+                .collect(),
+        )
+    }
+
+    pub(super) fn get(&self, name: &str) -> Option<&str> {
+        self.0
+            .iter()
+            .find(|(k, _)| k == name)
+            .map(|(_, v)| v.as_str())
+    }
+
+    fn contains_key(&self, name: &str) -> bool {
+        self.get(name).is_some()
+    }
+
+    /// `$styles[$name] = $style`.
+    fn insert(&mut self, name: &str, style: &str) {
+        if let Some(entry) = self.0.iter_mut().find(|(k, _)| k == name) {
+            style.clone_into(&mut entry.1);
+        } else {
+            self.0.push((name.to_owned(), style.to_owned()));
+        }
+    }
+
+    /// `$styles + $this->styles`: the given styles first.
+    pub(super) fn merge<'a>(&mut self, styles: impl IntoIterator<Item = (&'a str, &'a str)>) {
+        let mut merged = Self::default();
+        for (name, style) in styles {
+            if !merged.contains_key(name) {
+                merged.insert(name, style);
+            }
+        }
+        for (name, style) in std::mem::take(&mut self.0) {
+            if !merged.contains_key(&name) {
+                merged.0.push((name, style));
+            }
+        }
+        *self = merged;
+    }
 }
 
 impl Default for CliDumper {
@@ -111,15 +164,13 @@ impl CliDumper {
             base: AbstractDumper::new(output.unwrap_or(Output::Stdout), charset, flags),
             colors: None,
             max_string_width: 0,
-            styles: STYLES
-                .iter()
-                .map(|(k, v)| ((*k).to_owned(), (*v).to_owned()))
-                .collect(),
+            styles: Styles::from_pairs(&STYLES),
             collapse_next_hash: false,
             expand_next_hash: false,
             file_link_format: Some("file://%f#L%l".to_owned()),
             handles_href_gracefully: None,
             error: None,
+            html: None,
         }
     }
 
@@ -162,9 +213,7 @@ impl CliDumper {
 
     /// `setStyles()`: the given styles replace the ones with their names.
     pub fn set_styles<'a>(&mut self, styles: impl IntoIterator<Item = (&'a str, &'a str)>) {
-        for (name, style) in styles {
-            self.styles.insert(name.to_owned(), style.to_owned());
-        }
+        self.styles.merge(styles);
     }
 
     /// `setDisplayOptions(['fileLinkFormat' => ...])`: `None` (or `""`)
@@ -173,8 +222,31 @@ impl CliDumper {
         self.file_link_format = format.filter(|f| !f.is_empty()).map(str::to_owned);
     }
 
+    /// `$this->style($style, $value)` (protected upstream, reached by
+    /// closures bound to the dumper, as `DumpDataCollector` does).
+    pub fn style_text(&mut self, style: &str, value: &[u8]) -> Vec<u8> {
+        self.style(style, value, &PhpArray::new())
+    }
+
+    /// `$this->line = $line; $this->dumpLine($depth);` (protected
+    /// upstream, as [`Self::style_text`]).
+    ///
+    /// # Errors
+    ///
+    /// What the output threw.
+    pub fn write_line(&mut self, line: Vec<u8>, depth: i64) -> Result<(), Thrown> {
+        self.base.line = line;
+        self.dump_line(depth);
+        self.error.take().map_or(Ok(()), Err)
+    }
+
+    /// Whether this is an `HtmlDumper`'s (`$this instanceof HtmlDumper`).
+    pub const fn is_html(&self) -> bool {
+        self.html.is_some()
+    }
+
     fn style_of(&self, name: &str) -> &str {
-        self.styles.get(name).map_or("", String::as_str)
+        self.styles.get(name).unwrap_or("")
     }
 
     fn colors(&mut self) -> bool {
@@ -195,7 +267,7 @@ impl CliDumper {
     }
 
     /// `dumpEllipsis()`.
-    fn dump_ellipsis(&mut self, cursor: &Cursor, has_child: bool, cut: i64) {
+    pub(super) fn dump_ellipsis(&mut self, cursor: &Cursor, has_child: bool, cut: i64) {
         if cut != 0 {
             self.base.line.extend_from_slice(" …".as_bytes());
             if cut > 0 {
@@ -212,7 +284,7 @@ impl CliDumper {
         clippy::too_many_lines,
         reason = "one method, as dumpKey() is upstream"
     )]
-    fn dump_key(&mut self, cursor: &Cursor) {
+    pub(super) fn dump_key(&mut self, cursor: &Cursor) {
         let key = match &cursor.hash_key {
             Value::Null => return,
             Value::Int(i) if !cursor.hash_key_is_binary => HashKey::Int(*i),
@@ -355,7 +427,10 @@ impl CliDumper {
 
     /// `style()`: decorates a value with a style.
     #[expect(clippy::too_many_lines, reason = "one method, as style() is upstream")]
-    fn style(&mut self, style: &str, value: &[u8], attr: &PhpArray) -> Vec<u8> {
+    pub(super) fn style(&mut self, style: &str, value: &[u8], attr: &PhpArray) -> Vec<u8> {
+        if self.html.is_some() {
+            return self.html_style(style, value, attr);
+        }
         let colors = self.colors();
         let handles_href = *self.handles_href_gracefully.get_or_insert_with(|| {
             env::var_os("TERMINAL_EMULATOR").is_none_or(|t| t != "JetBrains-JediTerm")
@@ -538,7 +613,11 @@ impl CliDumper {
     }
 
     /// `dumpLine()`: the line in the default style when colored.
-    fn dump_line(&mut self, depth: i64) {
+    pub(super) fn dump_line(&mut self, depth: i64) {
+        if self.html.is_some() {
+            self.html_dump_line(depth);
+            return;
+        }
         if self.colors() {
             let mut line = format!("\x1b[{}m", self.style_of("default")).into_bytes();
             line.append(&mut self.base.line);
@@ -550,7 +629,7 @@ impl CliDumper {
     }
 
     /// `endValue()`.
-    fn end_value(&mut self, cursor: &Cursor) {
+    pub(super) fn end_value(&mut self, cursor: &Cursor) {
         if cursor.hash_type == -1 {
             return;
         }
@@ -603,7 +682,7 @@ impl DumperInterface for CliDumper {
             "label" => {
                 if !self.styles.contains_key("label") {
                     let default = self.style_of("default").to_owned();
-                    self.styles.insert("label".to_owned(), default);
+                    self.styles.insert("label", &default);
                 }
                 style = "label";
                 crate::string(value).as_bytes().to_vec()
@@ -667,6 +746,9 @@ impl DumperInterface for CliDumper {
         reason = "one method, as dumpString() is upstream"
     )]
     fn dump_string(&mut self, cursor: &mut Cursor, str: &PhpString, bin: bool, cut: i64) {
+        if self.html.is_some() && self.html_dump_image(cursor, str) {
+            return;
+        }
         self.dump_key(cursor);
         self.collapse_next_hash = false;
         self.expand_next_hash = false;
@@ -786,6 +868,45 @@ impl DumperInterface for CliDumper {
     }
 
     fn enter_hash(&mut self, cursor: &mut Cursor, r#type: i64, class: &Value, has_child: bool) {
+        if self.html.is_some() {
+            self.html_enter_hash(cursor, r#type, class, has_child);
+            return;
+        }
+        if self.enter_hash_prefix(cursor, r#type, class, has_child) {
+            self.dump_line(cursor.depth);
+        }
+    }
+
+    fn leave_hash(
+        &mut self,
+        cursor: &mut Cursor,
+        r#type: i64,
+        class: &Value,
+        has_child: bool,
+        cut: i64,
+    ) {
+        if self.html.is_some() {
+            self.dump_ellipsis(cursor, has_child, cut);
+            if has_child {
+                self.base.line.extend_from_slice(b"</samp>");
+            }
+            self.leave_hash_suffix(cursor, r#type, class, has_child, 0);
+            return;
+        }
+        self.leave_hash_suffix(cursor, r#type, class, has_child, cut);
+    }
+}
+
+impl CliDumper {
+    /// `CliDumper::enterHash()` up to its line end: whether the hash has
+    /// children (`$hasChild` after `collapseNextHash`).
+    pub(super) fn enter_hash_prefix(
+        &mut self,
+        cursor: &mut Cursor,
+        r#type: i64,
+        class: &Value,
+        has_child: bool,
+    ) -> bool {
         self.colors();
         self.dump_key(cursor);
         self.expand_next_hash = false;
@@ -860,13 +981,11 @@ impl DumperInterface for CliDumper {
         }
 
         self.base.line.extend(prefix);
-
-        if has_child {
-            self.dump_line(cursor.depth);
-        }
+        has_child
     }
 
-    fn leave_hash(
+    /// `CliDumper::leaveHash()`.
+    fn leave_hash_suffix(
         &mut self,
         cursor: &mut Cursor,
         r#type: i64,
@@ -894,6 +1013,17 @@ impl DumperInterface for CliDumper {
 
 impl DataDumperInterface for CliDumper {
     fn dump(&mut self, data: &Data, return_dump: bool) -> Result<Option<PhpString>, Thrown> {
+        let result = self.dump_data(data, return_dump);
+        if let Some(html) = &mut self.html {
+            html.dump_id = super::html_dumper::new_dump_id();
+        }
+        result
+    }
+}
+
+impl CliDumper {
+    /// `AbstractDumper::dump()`.
+    fn dump_data(&mut self, data: &Data, return_dump: bool) -> Result<Option<PhpString>, Thrown> {
         let previous = return_dump.then(|| self.base.set_output(Output::Buffer(Vec::new())));
         self.error = None;
         let result = data.dump(self);
@@ -1019,6 +1149,14 @@ fn escape_control_chars(value: &[u8], start: &[u8], end: &[u8]) -> (Vec<u8>, usi
 /// `preg_replace_callback($unicodeCharsRx, ...)`: each invisible
 /// character as `\u{...}`, and their number. A string that is not UTF-8
 /// gives `""`, as `preg_replace_callback()` with `/u` returns `null`.
+/// Whether `$unicodeCharsRx` matches the character.
+pub(super) fn is_invisible(c: char) -> bool {
+    let code = u32::from(c);
+    UNICODE_CHARS
+        .iter()
+        .any(|(from, to)| (*from..=*to).contains(&code))
+}
+
 fn escape_unicode_chars(value: &[u8], start: &[u8], end: &[u8]) -> (Vec<u8>, usize) {
     let Ok(text) = str::from_utf8(value) else {
         return (Vec::new(), 0);
@@ -1026,11 +1164,8 @@ fn escape_unicode_chars(value: &[u8], start: &[u8], end: &[u8]) -> (Vec<u8>, usi
     let mut out = Vec::with_capacity(value.len());
     let mut count = 0;
     for c in text.chars() {
-        let code = u32::from(c);
-        if UNICODE_CHARS
-            .iter()
-            .any(|(from, to)| (*from..=*to).contains(&code))
-        {
+        if is_invisible(c) {
+            let code = u32::from(c);
             count += 1;
             out.extend_from_slice(start);
             out.extend_from_slice(format!("\\u{{{code:X}}}").as_bytes());
@@ -1075,7 +1210,7 @@ fn mb_substr(s: &[u8], length: usize) -> Vec<u8> {
 }
 
 /// `substr($s, $offset, $length)`.
-fn substr(s: &[u8], offset: i64, length: Option<i64>) -> Vec<u8> {
+pub(super) fn substr(s: &[u8], offset: i64, length: Option<i64>) -> Vec<u8> {
     let len = i64::try_from(s.len()).unwrap_or(i64::MAX);
     let start = if offset < 0 {
         (len + offset).max(0)

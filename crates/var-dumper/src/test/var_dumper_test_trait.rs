@@ -151,7 +151,8 @@ pub fn string_matches_format(format: &[u8], actual: &[u8]) -> bool {
     // literal bytes in a loop; a placeholder tries each length it can take
     loop {
         match format {
-            [] => return actual.is_empty(),
+            // `$` without `/D` also matches before a final line break
+            [] => return actual.is_empty() || actual == b"\n",
             [b'%', c @ (b's' | b'S' | b'a' | b'A' | b'w'), tail @ ..] => {
                 let min = usize::from(matches!(c, b's' | b'a'));
                 let allowed = |b: u8| match c {

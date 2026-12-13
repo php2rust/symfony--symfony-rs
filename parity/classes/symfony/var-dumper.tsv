@@ -22,7 +22,7 @@ Caster/FrameStub.php	FrameStub	11	ported	crates/var-dumper/src/caster/frame_stub
 Caster/GdCaster.php	GdCaster	11	pending	
 Caster/GmpCaster.php	GmpCaster	10	pending	
 Caster/ImagineCaster.php	ImagineCaster	20	pending	
-Caster/ImgStub.php	ImgStub	11	pending	
+Caster/ImgStub.php	ImgStub	11	ported	crates/var-dumper/src/caster/img_stub.rs
 Caster/IntlCaster.php	IntlCaster	138	pending	
 Caster/LinkStub.php	LinkStub	76	ported	crates/var-dumper/src/caster/link_stub.rs
 Caster/MemcachedCaster.php	MemcachedCaster	51	pending	
@@ -66,7 +66,7 @@ Dumper/ContextProvider/RequestContextProvider.php	RequestContextProvider	28	pend
 Dumper/ContextProvider/SourceContextProvider.php	SourceContextProvider	85	pending	
 Dumper/ContextualizedDumper.php	ContextualizedDumper	19	pending	
 Dumper/DataDumperInterface.php	DataDumperInterface	6	pending	
-Dumper/HtmlDumper.php	HtmlDumper	935	pending	
+Dumper/HtmlDumper.php	HtmlDumper	935	ported	crates/var-dumper/src/dumper/html_dumper.rs
 Dumper/ServerDumper.php	ServerDumper	26	pending	
 Exception/ThrowingCasterException.php	ThrowingCasterException	8	ported	crates/var-dumper/src/exception/throwing_caster_exception.rs
 Resources/functions/dump.php	-	43	ported	crates/var-dumper/src/functions.rs
