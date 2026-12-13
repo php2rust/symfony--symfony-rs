@@ -294,7 +294,7 @@ percentage; later changes are authoritative in `parity/`):
 | symfony/security-core | 158 | 93 | 0 | 65 |
 | symfony/security-csrf | 109 | 109 | 0 | 0 |
 | symfony/security-http | 503 | 187 | 6 | 310 |
-| symfony/serializer | 1,101 | 1,000 | 8 | 93 |
+| symfony/serializer | 1101 | 1008 | 8 | 85 |
 | symfony/service-contracts | 0 | 0 | 0 | 0 |
 | symfony/stopwatch | 33 | 33 | 0 | 0 |
 | symfony/string | 266 | 235 | 1 | 30 |
@@ -309,7 +309,7 @@ percentage; later changes are authoritative in `parity/`):
 | symfony/web-link | 18 | 18 | 0 | 0 |
 | symfony/web-profiler-bundle | 90 | 0 | 0 | 90 |
 | symfony/yaml | 342 | 341 | 1 | 0 |
-| **Total** | **22,525** | **16,232** | **515** | **5,778** |
+| **Total** | **22,525** | **16,240** | **515** | **5,770** |
 
 The packages that moved to their own php2rust repositories keep their test
 manifests there. Snapshot of those manifests, December 10, 2026 (each
@@ -344,7 +344,7 @@ repository's `parity/` is authoritative):
 | [twigphp--Twig-rs](https://github.com/php2rust/twigphp--Twig-rs) | twig/markdown-extra | 6 | 5 | 1 | 0 |
 | [twigphp--Twig-rs](https://github.com/php2rust/twigphp--Twig-rs) | twig/string-extra | 2 | 1 | 1 | 0 |
 | [twigphp--Twig-rs](https://github.com/php2rust/twigphp--Twig-rs) | twig/twig | 778 | 663 | 115 | 0 |
-| **Total** | **22,525** | **16,232** | **515** | **5,778** |
+| **Total** | | **8,937** | **8,245** | **469** | **223** |
 
 Every package pinned in `parity/packages.tsv` has a manifest; those
 without a Rust port yet are all `pending`, and the contracts packages

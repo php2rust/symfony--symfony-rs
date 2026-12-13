@@ -10,6 +10,7 @@
 mod class_discriminator;
 pub mod factory;
 pub mod loader;
+pub mod serialization;
 
 pub use class_discriminator::{
     ClassDiscriminatorFromClassMetadata, ClassDiscriminatorMapping,
