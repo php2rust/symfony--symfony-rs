@@ -3392,7 +3392,12 @@ dependencies = [
  "symfony-dependency-injection",
  "symfony-event-dispatcher",
  "symfony-form",
+ "symfony-http-foundation",
+ "symfony-http-kernel",
  "symfony-options-resolver",
+ "symfony-property-info",
+ "symfony-type-info",
+ "symfony-validator",
 ]
 
 [[package]]

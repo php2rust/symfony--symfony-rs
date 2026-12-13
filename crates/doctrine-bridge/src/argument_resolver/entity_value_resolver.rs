@@ -1,0 +1,477 @@
+//! Port of `EntityValueResolver` and `EntityValueResolverTrait`: yields
+//! the entity matching the criteria provided in the route.
+//!
+//! `ExpressionLanguage` is a function that evaluates an expression with
+//! variables ([`ExpressionEvaluator`]).
+//!
+//! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
+//!
+//! Upstream: symfony/doctrine-bridge ArgumentResolver/EntityValueResolver.php ArgumentResolver/EntityValueResolverTrait.php
+
+use std::sync::Arc;
+
+use php_value::{Key, PhpArray, Thrown, Value};
+use php2rust_doctrine_orm::entity_manager_interface::entity_manager_of;
+use php2rust_doctrine_persistence::{ManagerRegistry, ObjectManager};
+use symfony_http_foundation::request_object::RequestObject;
+use symfony_http_foundation::request_stack::RequestHandle;
+use symfony_http_kernel::argument_resolver::ValueResolverInterface;
+use symfony_http_kernel::controller_metadata::ArgumentMetadata;
+use symfony_http_kernel::exception::{HttpArgs, HttpException, PhpClass, PhpException, Throwable};
+
+use crate::attribute::map_entity::{MAP_ENTITY, MapEntity};
+use crate::form::values::EntityRepositoryObject;
+
+/// `EntityValueResolver::class`.
+pub const ENTITY_VALUE_RESOLVER: &str =
+    "Symfony\\Bridge\\Doctrine\\ArgumentResolver\\EntityValueResolver";
+
+/// `ExpressionLanguage::evaluate($expression, $variables)`.
+pub type ExpressionEvaluator = Arc<dyn Fn(&str, &PhpArray) -> Result<Value, Thrown> + Send + Sync>;
+
+/// The exceptions a lookup that finds nothing throws:
+/// `NoResultException|ConversionException` (and the subclasses of
+/// `ConversionException`).
+const NOT_FOUND_EXCEPTIONS: [&str; 6] = [
+    "Doctrine\\ORM\\NoResultException",
+    "Doctrine\\DBAL\\Types\\ConversionException",
+    "Doctrine\\DBAL\\Types\\Exception\\InvalidFormat",
+    "Doctrine\\DBAL\\Types\\Exception\\InvalidType",
+    "Doctrine\\DBAL\\Types\\Exception\\SerializationFailed",
+    "Doctrine\\DBAL\\Types\\Exception\\ValueNotConvertible",
+];
+
+/// `try { ... } catch (NoResultException|ConversionException) { return null; }`.
+fn null_on_not_found(result: Result<Value, Thrown>) -> Result<Value, Thrown> {
+    match result {
+        Err(thrown)
+            if NOT_FOUND_EXCEPTIONS
+                .iter()
+                .any(|class| thrown.class.eq_ignore_ascii_case(class)) =>
+        {
+            Ok(Value::Null)
+        }
+        other => other,
+    }
+}
+
+/// The array key of a value (`$array[$value]`): an int, or a string
+/// that is not a decimal int.
+fn key(value: &Value) -> Key {
+    Key::from_value(value).unwrap_or_else(|| Key::from(""))
+}
+
+fn throwable(thrown: Thrown) -> Throwable {
+    Arc::new(thrown)
+}
+
+/// `EntityValueResolver`.
+pub struct EntityValueResolver {
+    registry: Arc<dyn ManagerRegistry>,
+    expression_language: Option<ExpressionEvaluator>,
+    defaults: MapEntity,
+    type_aliases: Vec<(String, String)>,
+}
+
+impl std::fmt::Debug for EntityValueResolver {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("EntityValueResolver")
+            .field("defaults", &self.defaults)
+            .field("type_aliases", &self.type_aliases)
+            .finish_non_exhaustive()
+    }
+}
+
+impl EntityValueResolver {
+    /// `new EntityValueResolver($registry, $expressionLanguage, $defaults,
+    /// $typeAliases)`.
+    #[must_use]
+    pub fn new(
+        registry: Arc<dyn ManagerRegistry>,
+        expression_language: Option<ExpressionEvaluator>,
+        defaults: MapEntity,
+        type_aliases: Vec<(String, String)>,
+    ) -> Self {
+        Self {
+            registry,
+            expression_language,
+            defaults,
+            type_aliases,
+        }
+    }
+
+    fn try_resolve(
+        &self,
+        request: &RequestHandle,
+        argument: &ArgumentMetadata,
+    ) -> Result<Vec<Value>, Throwable> {
+        if matches!(
+            request.with(|r| r.attributes().get(argument.get_name(), Value::Null)),
+            Value::Object(_)
+        ) {
+            return Ok(Vec::new());
+        }
+
+        let options = argument.get_attributes_of_type(MAP_ENTITY, ArgumentMetadata::IS_INSTANCEOF);
+        let mut options = options
+            .first()
+            .and_then(MapEntity::of)
+            .unwrap_or(&self.defaults)
+            .with_defaults(&self.defaults, argument.get_type())
+            .map_err(throwable)?;
+
+        let Some(class) = options.class.clone().filter(|_| !options.disabled) else {
+            return Ok(Vec::new());
+        };
+
+        let class = self
+            .type_aliases
+            .iter()
+            .find(|(alias, _)| *alias == class)
+            .map_or(class, |(_, class)| class.clone());
+        options.class = Some(class.clone());
+
+        let Some(manager) = get_manager(
+            self.registry.as_ref(),
+            options.object_manager.as_deref(),
+            &class,
+        )
+        .map_err(throwable)?
+        else {
+            return Ok(Vec::new());
+        };
+
+        let mut message = String::new();
+        let object = if let Some(expr) = options.expr.clone() {
+            let mut variables = request.with(|r| r.attributes().all().clone());
+            variables.insert("request", RequestObject::value(request.clone()));
+            let object = find_via_expression(
+                self.expression_language.as_ref(),
+                &manager,
+                &class,
+                &expr,
+                variables,
+            )
+            .map_err(throwable)?;
+            if object.is_null() {
+                message = format!(" The expression \"{expr}\" returned null.");
+            }
+            object
+        } else {
+            // find by identifier?
+            let id = get_identifier(request, &mut options, argument);
+            match find_by_id(&manager, &options, &class, &id).map_err(throwable)? {
+                Value::Bool(false) => {
+                    // find by criteria
+                    let criteria = get_criteria(request, &options, argument);
+                    if criteria.is_empty() {
+                        return Err(Arc::new(PhpException::new(
+                            PhpClass::NearMissValueResolverException,
+                            format!(
+                                "Cannot find mapping for \"{class}\": declare one using either the #[MapEntity] attribute or mapped route parameters."
+                            ),
+                        )));
+                    }
+                    find_one_by_criteria(manager.as_ref(), &class, &criteria).map_err(throwable)?
+                }
+                object => object,
+            }
+        };
+
+        if object.is_null() && !argument.is_nullable() {
+            return Err(Arc::new(HttpException::not_found(HttpArgs::message(
+                options.message.clone().unwrap_or_else(|| {
+                    format!("\"{class}\" object not found by \"{ENTITY_VALUE_RESOLVER}\".{message}")
+                }),
+            ))));
+        }
+
+        Ok(vec![object])
+    }
+}
+
+impl ValueResolverInterface for EntityValueResolver {
+    fn class(&self) -> &str {
+        ENTITY_VALUE_RESOLVER
+    }
+
+    fn resolve(
+        &self,
+        request: &RequestHandle,
+        argument: &ArgumentMetadata,
+    ) -> Result<Vec<Value>, Throwable> {
+        self.try_resolve(request, argument)
+    }
+}
+
+/// `getIdentifier($request, $options, $argument)`: `false` when there is
+/// none.
+fn get_identifier(
+    request: &RequestHandle,
+    options: &mut MapEntity,
+    argument: &ArgumentMetadata,
+) -> Value {
+    let strip_null = options.strip_null.unwrap_or(false);
+    let or_null = |value: Value| {
+        if value.is_null() && strip_null {
+            Value::Bool(false)
+        } else {
+            value
+        }
+    };
+    request.with(|r| {
+        let attributes = r.attributes();
+        if let Value::Array(fields) = &options.id {
+            let mut id = PhpArray::new();
+            for (_, field) in fields.iter() {
+                let mut field = field
+                    .to_php_string()
+                    .map(|s| s.to_string_lossy().into_owned())
+                    .unwrap_or_default();
+                // Convert "%s_uuid" to "foobar_uuid"
+                if field.contains("%s") {
+                    field = field.replacen("%s", argument.get_name(), 1);
+                }
+                id.insert(
+                    key(&Value::string(field.as_str())),
+                    attributes.get(&field, Value::Null),
+                );
+            }
+            return Value::Array(id);
+        }
+
+        if options.id.is_truthy() {
+            let name = options
+                .id
+                .to_php_string()
+                .map(|s| s.to_string_lossy().into_owned())
+                .unwrap_or_default();
+            return or_null(attributes.get(&name, Value::Null));
+        }
+
+        let name = argument.get_name();
+        if attributes.has(name) {
+            let id = attributes.get(name, Value::Null);
+            if matches!(id, Value::Array(_)) {
+                return Value::Bool(false);
+            }
+
+            if !options.mapping.as_ref().is_some_and(|m| !m.is_empty())
+                && let Value::Array(route_mapping) = attributes.get("_route_mapping", Value::Null)
+            {
+                for (parameter, attribute) in route_mapping.iter() {
+                    if attribute.identical(&Value::string(name)) {
+                        let mut mapping = PhpArray::new();
+                        mapping.insert(Key::from(name), parameter.to_value());
+                        options.mapping = Some(mapping);
+
+                        return Value::Bool(false);
+                    }
+                }
+            }
+
+            return or_null(id);
+        }
+
+        if attributes.has("id") {
+            return or_null(attributes.get("id", Value::Null));
+        }
+
+        Value::Bool(false)
+    })
+}
+
+/// `getCriteria($request, $options, $manager, $argument)`.
+fn get_criteria(
+    request: &RequestHandle,
+    options: &MapEntity,
+    argument: &ArgumentMetadata,
+) -> PhpArray {
+    let mapping = options.mapping.clone().filter(|m| !m.is_empty());
+    let criteria = request.with(|r| r.attributes().get(argument.get_name(), Value::Null));
+    if mapping.is_none()
+        && let Value::Array(mut criteria) = criteria
+    {
+        for exclude in options.exclude.iter().flatten() {
+            criteria.remove(&key(&Value::string(exclude.as_str())));
+        }
+
+        if options.strip_null.unwrap_or(false) {
+            criteria = strip_nulls(&criteria);
+        }
+
+        return criteria;
+    }
+
+    let Some(mapping) = mapping else {
+        return PhpArray::new();
+    };
+
+    let values = request.with(|r| r.attributes().all().clone());
+    build_criteria_from_mapping(options, mapping, &values)
+}
+
+/// `array_filter($criteria, static fn ($value) => null !== $value)`.
+fn strip_nulls(criteria: &PhpArray) -> PhpArray {
+    let mut filtered = PhpArray::new();
+    for (key, value) in criteria.iter() {
+        if !value.is_null() {
+            filtered.insert(key.clone(), value.clone());
+        }
+    }
+    filtered
+}
+
+/// `getManager($registry, $name, $class)`.
+fn get_manager(
+    registry: &dyn ManagerRegistry,
+    name: Option<&str>,
+    class: &str,
+) -> Result<Option<Arc<dyn ObjectManager>>, Thrown> {
+    let Some(name) = name else {
+        return registry.get_manager_for_class(class);
+    };
+
+    let manager = match registry.get_manager(Some(name)) {
+        Ok(manager) => manager,
+        Err(thrown)
+            if thrown
+                .class
+                .eq_ignore_ascii_case("InvalidArgumentException") =>
+        {
+            return Ok(None);
+        }
+        Err(thrown) => return Err(thrown),
+    };
+
+    Ok(if manager.get_metadata_factory().is_transient(class)? {
+        None
+    } else {
+        Some(manager)
+    })
+}
+
+/// `findById($manager, $options, $id)`: `false` when mapping/exclude are
+/// set, null when not found, the object when found.
+fn find_by_id(
+    manager: &Arc<dyn ObjectManager>,
+    options: &MapEntity,
+    class: &str,
+    id: &Value,
+) -> Result<Value, Thrown> {
+    if options.mapping.as_ref().is_some_and(|m| !m.is_empty())
+        || options.exclude.as_ref().is_some_and(|e| !e.is_empty())
+    {
+        return Ok(Value::Bool(false));
+    }
+
+    if matches!(id, Value::Bool(false) | Value::Null) {
+        return Ok(id.clone());
+    }
+    if let Value::Array(id) = id
+        && id.iter().any(|(_, value)| value.is_null())
+    {
+        return Ok(Value::Null);
+    }
+
+    if options.evict_cache.unwrap_or(false)
+        && let Some(entity_manager) = entity_manager_of(Arc::clone(manager))
+        && let Some(cache_provider) = entity_manager.get_cache()
+        && cache_provider.contains_entity(class, id)?
+    {
+        cache_provider.evict_entity(class, id)?;
+    }
+
+    null_on_not_found(
+        manager
+            .get_repository(class)
+            .and_then(|repository| repository.find(id))
+            .map(|object| object.map_or(Value::Null, Value::Object)),
+    )
+}
+
+/// `findViaExpression($expressionLanguage, $manager, $options,
+/// $variables)`.
+fn find_via_expression(
+    expression_language: Option<&ExpressionEvaluator>,
+    manager: &Arc<dyn ObjectManager>,
+    class: &str,
+    expr: &str,
+    mut variables: PhpArray,
+) -> Result<Value, Thrown> {
+    let Some(expression_language) = expression_language else {
+        return Err(Thrown::new(
+            "LogicException",
+            format!(
+                "You cannot use the \"{ENTITY_VALUE_RESOLVER}\" if the ExpressionLanguage component is not available. Try running \"composer require symfony/expression-language\"."
+            ),
+            0,
+        ));
+    };
+
+    // The repository as a PHP object: the ORM's (other managers' have
+    // none here).
+    let repository = match entity_manager_of(Arc::clone(manager)) {
+        Some(entity_manager) => EntityRepositoryObject::value(entity_manager, class),
+        None => {
+            let _ = manager.get_repository(class)?;
+            Value::Null
+        }
+    };
+    variables.insert("repository", repository);
+
+    null_on_not_found(expression_language(expr, &variables))
+}
+
+/// `findOneByCriteria($manager, $options, $criteria)`.
+fn find_one_by_criteria(
+    manager: &dyn ObjectManager,
+    class: &str,
+    criteria: &PhpArray,
+) -> Result<Value, Thrown> {
+    null_on_not_found(
+        manager
+            .get_repository(class)
+            .and_then(|repository| repository.find_one_by(criteria))
+            .map(|object| object.map_or(Value::Null, Value::Object)),
+    )
+}
+
+/// `buildCriteriaFromMapping($manager, $options, $mapping, $values)`.
+fn build_criteria_from_mapping(
+    options: &MapEntity,
+    mapping: PhpArray,
+    values: &PhpArray,
+) -> PhpArray {
+    let mut mapping = if mapping.is_list() {
+        let mut combined = PhpArray::new();
+        for (_, value) in mapping.iter() {
+            combined.insert(key(value), value.clone());
+        }
+        combined
+    } else {
+        mapping
+    };
+
+    for exclude in options.exclude.iter().flatten() {
+        mapping.remove(&key(&Value::string(exclude.as_str())));
+    }
+
+    if mapping.is_empty() {
+        return PhpArray::new();
+    }
+
+    let mut criteria = PhpArray::new();
+    for (attribute, field) in mapping.iter() {
+        let Some(value) = values.get(attribute) else {
+            continue;
+        };
+        criteria.insert(key(field), value.clone());
+    }
+
+    if options.strip_null.unwrap_or(false) {
+        criteria = strip_nulls(&criteria);
+    }
+
+    criteria
+}
