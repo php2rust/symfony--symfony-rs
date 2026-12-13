@@ -55,6 +55,7 @@ mod php_config_reference_dump_pass;
 mod profiler_pass;
 mod psr4_routing_test;
 mod router_cache_warmer_test;
+mod router_data_collector_test;
 mod router_debug_command_test;
 mod router_match_command_test;
 mod routing_attribute_route_controller_loader_test;

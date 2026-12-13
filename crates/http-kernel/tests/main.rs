@@ -69,6 +69,7 @@ mod response_cache_strategy_test;
 mod response_listener_recorded;
 mod response_listener_test;
 mod routable_fragment_renderer_test;
+mod router_data_collector_test;
 mod router_listener_recorded;
 mod router_listener_test;
 mod service_value_resolver_test;

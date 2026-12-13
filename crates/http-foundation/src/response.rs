@@ -156,6 +156,8 @@ pub struct Response {
     stream: Option<Box<Stream>>,
     /// The `BinaryFileResponse` state, for an instance of that subclass.
     binary: Option<Box<BinaryFile>>,
+    /// `getTargetUrl()` of a `RedirectResponse` made into a response.
+    redirect_target: Option<PhpString>,
 }
 
 impl Default for Response {
@@ -171,6 +173,7 @@ impl Default for Response {
             sent_headers: Vec::new(),
             stream: None,
             binary: None,
+            redirect_target: None,
         }
     }
 }
@@ -431,8 +434,24 @@ impl Response {
         self.stream.as_deref_mut()
     }
 
+    /// `$response instanceof RedirectResponse ? $response->getTargetUrl()
+    /// : null`, for a response made from a [`RedirectResponse`].
+    ///
+    /// [`RedirectResponse`]: crate::redirect_response::RedirectResponse
+    pub fn redirect_target_url(&self) -> Option<&PhpString> {
+        self.redirect_target.as_ref()
+    }
+
+    /// Marks the response as the `RedirectResponse` to `target_url`.
+    pub(crate) fn set_redirect_target(&mut self, target_url: PhpString) {
+        self.redirect_target = Some(target_url);
+    }
+
     /// `$response::class`.
     pub fn class(&self) -> &'static str {
+        if self.redirect_target.is_some() {
+            return crate::redirect_response::CLASS;
+        }
         if self.binary.is_some() {
             return crate::binary_file_response::CLASS;
         }
