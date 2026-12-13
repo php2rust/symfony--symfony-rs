@@ -1623,6 +1623,7 @@ crates/framework-bundle/src/command/secrets_reveal_command.rs	symfony/framework-
 crates/framework-bundle/src/command/secrets_set_command.rs	symfony/framework-bundle	Command/SecretsSetCommand.php	2332352f43f6689c3b1289ca0bb324c006f906c3
 crates/framework-bundle/src/command/translation_debug_command.rs	symfony/framework-bundle	Command/TranslationDebugCommand.php	2332352f43f6689c3b1289ca0bb324c006f906c3
 crates/framework-bundle/src/command/translation_extract_command.rs	symfony/framework-bundle	Command/TranslationExtractCommand.php	2332352f43f6689c3b1289ca0bb324c006f906c3
+crates/framework-bundle/src/command/yaml_lint_command.rs	symfony/framework-bundle	Command/YamlLintCommand.php	2332352f43f6689c3b1289ca0bb324c006f906c3
 crates/framework-bundle/src/console/application.rs	symfony/framework-bundle	Console/Application.php	2332352f43f6689c3b1289ca0bb324c006f906c3
 crates/framework-bundle/src/console/descriptor/descriptor.rs	symfony/framework-bundle	Console/Descriptor/Descriptor.php	2332352f43f6689c3b1289ca0bb324c006f906c3
 crates/framework-bundle/src/console/descriptor/json_descriptor.rs	symfony/framework-bundle	Console/Descriptor/JsonDescriptor.php	2332352f43f6689c3b1289ca0bb324c006f906c3
@@ -1858,6 +1859,7 @@ crates/framework-bundle/tests/translation_command/translation_extract_command_te
 crates/framework-bundle/tests/translator_test.rs	symfony/framework-bundle	Tests/Translation/TranslatorTest.php	2332352f43f6689c3b1289ca0bb324c006f906c3
 crates/framework-bundle/tests/unused_tags_pass.rs	symfony/framework-bundle	Tests/DependencyInjection/Compiler/UnusedTagsPassTest.php	2332352f43f6689c3b1289ca0bb324c006f906c3
 crates/framework-bundle/tests/web_test_case_test.rs	symfony/framework-bundle	Tests/Test/WebTestCaseTest.php	2332352f43f6689c3b1289ca0bb324c006f906c3
+crates/framework-bundle/tests/yaml_lint_command_test.rs	symfony/framework-bundle	Tests/Command/YamlLintCommandTest.php	2332352f43f6689c3b1289ca0bb324c006f906c3
 crates/http-client-contracts/src/exception.rs	symfony/http-client-contracts	Exception/ExceptionInterface.php	35be0019e2c2c9fba80f9dc033290a5240f7b44f
 crates/http-client-contracts/src/exception.rs	symfony/http-client-contracts	Exception/TransportExceptionInterface.php	35be0019e2c2c9fba80f9dc033290a5240f7b44f
 crates/http-client-contracts/src/exception.rs	symfony/http-client-contracts	Exception/TimeoutExceptionInterface.php	35be0019e2c2c9fba80f9dc033290a5240f7b44f

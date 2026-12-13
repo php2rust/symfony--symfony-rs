@@ -70,3 +70,4 @@ mod translator_test;
 mod unused_tags_pass;
 mod web_test_case_create_client;
 mod web_test_case_test;
+mod yaml_lint_command_test;

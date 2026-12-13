@@ -80,16 +80,31 @@ impl LintCommand {
         is_readable_provider: Option<IsReadableProvider>,
     ) -> Result<Command> {
         Command::with_handler(
-            Self {
+            Self::new(
                 environment,
-                parser: None,
-                format: None,
-                display_correct_files: false,
                 directory_iterator_provider,
                 is_readable_provider,
-            },
+            ),
             name,
         )
+    }
+
+    /// The handler of [`Self::command`], for a subclass's handler that
+    /// delegates to it (`FrameworkBundle`'s `YamlLintCommand`).
+    #[must_use]
+    pub fn new(
+        environment: Arc<Environment>,
+        directory_iterator_provider: Option<DirectoryIteratorProvider>,
+        is_readable_provider: Option<IsReadableProvider>,
+    ) -> Self {
+        Self {
+            environment,
+            parser: None,
+            format: None,
+            display_correct_files: false,
+            directory_iterator_provider,
+            is_readable_provider,
+        }
     }
 
     /// `validate($content, $flags, $file)`.
