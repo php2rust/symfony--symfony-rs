@@ -5,6 +5,7 @@
 //!
 //! Upstream: symfony/http-kernel Tests/Profiler/FileProfilerStorageTest.php
 
+use std::fmt::Write as _;
 use std::fs;
 use std::io::{Cursor, Seek, SeekFrom};
 use std::path::PathBuf;
@@ -23,7 +24,7 @@ use symfony_http_kernel::profiler::{
 pub struct Storage {
     base: PathBuf,
     pub tmp_dir: PathBuf,
-    pub storage: FileProfilerStorage,
+    pub store: FileProfilerStorage,
 }
 
 impl Drop for Storage {
@@ -47,26 +48,28 @@ pub fn storage() -> Storage {
     Storage {
         base,
         tmp_dir,
-        storage,
+        store: storage,
     }
 }
 
+#[expect(clippy::unnecessary_wraps, reason = "setUrl() takes ?string")]
 fn url(url: &str) -> Option<PhpString> {
     Some(PhpString::from(url))
 }
 
+#[expect(clippy::unnecessary_wraps, reason = "setIp() takes ?string")]
 fn ip(ip: &str) -> Option<PhpString> {
     Some(PhpString::from(ip))
 }
 
 fn find(s: &Storage, ip: &str, url: &str, limit: i64, method: &str) -> Vec<PhpArray> {
-    s.storage
+    s.store
         .find(&Find::new(Some(ip), Some(url), Some(limit), Some(method)))
         .unwrap()
 }
 
 fn read(s: &Storage, token: &str) -> Option<ProfileRef> {
-    s.storage.read(token).unwrap()
+    s.store.read(token).unwrap()
 }
 
 fn tokens(rows: &[PhpArray]) -> Vec<String> {
@@ -74,8 +77,9 @@ fn tokens(rows: &[PhpArray]) -> Vec<String> {
         .map(|row| {
             row.get(&Key::from("token"))
                 .and_then(Value::to_php_string)
-                .map(|t| String::from_utf8_lossy(t.as_bytes()).into_owned())
-                .unwrap_or_default()
+                .map_or_else(String::new, |t| {
+                    String::from_utf8_lossy(t.as_bytes()).into_owned()
+                })
         })
         .collect()
 }
@@ -93,7 +97,7 @@ fn testStore(storage: Storage) {
         profile.set_ip(ip("127.0.0.1"));
         profile.set_url(url("http://foo.bar"));
         profile.set_method("GET");
-        storage.storage.write(&profile).unwrap();
+        storage.store.write(&profile).unwrap();
     }
     assert_eq!(
         10,
@@ -116,10 +120,10 @@ fn testChildren(storage: Storage) {
     child_profile.set_status_code(200);
     child_profile.set_method("GET");
 
-    parent_profile.add_child(child_profile.clone());
+    parent_profile.add_child(&child_profile);
 
-    storage.storage.write(&parent_profile).unwrap();
-    storage.storage.write(&child_profile).unwrap();
+    storage.store.write(&parent_profile).unwrap();
+    storage.store.write(&child_profile).unwrap();
 
     // Load them from storage
     let parent_profile = read(&storage, "token_parent").unwrap();
@@ -170,7 +174,7 @@ fn testStoreSpecialCharsInUrl(storage: Storage) {
         profile.set_status_code(200);
         profile.set_method("GET");
 
-        storage.storage.write(&profile).unwrap();
+        storage.store.write(&profile).unwrap();
         assert!(read(&storage, token).is_some(), "{message}");
     }
 }
@@ -184,14 +188,14 @@ fn testStoreDuplicateToken(storage: Storage) {
     profile.set_method("GET");
 
     assert!(
-        storage.storage.write(&profile).unwrap(),
+        storage.store.write(&profile).unwrap(),
         "->write() returns true when the token is unique"
     );
 
     profile.set_url(url("http://example.net/"));
 
     assert!(
-        storage.storage.write(&profile).unwrap(),
+        storage.store.write(&profile).unwrap(),
         "->write() returns true when the token is already present in the storage"
     );
     assert_eq!(
@@ -215,7 +219,7 @@ fn testStoreTokenWithDash(storage: Storage) {
     profile.set_status_code(200);
     profile.set_method("GET");
 
-    assert!(storage.storage.write(&profile).unwrap());
+    assert!(storage.store.write(&profile).unwrap());
     assert_eq!(
         url("http://example.com/"),
         read(&storage, "a-token").unwrap().get_url()
@@ -271,7 +275,7 @@ fn testWriteInvalidToken(storage: Storage, #[case] token: &str) {
     profile.set_ip(ip("127.0.0.1"));
     profile.set_method("GET");
 
-    let error = storage.storage.write(&profile).unwrap_err();
+    let error = storage.store.write(&profile).unwrap_err();
     assert!(instance_of(&*error, "InvalidArgumentException"));
 }
 
@@ -280,7 +284,7 @@ fn testRetrieveByIp(storage: Storage) {
     let profile = Profile::new("token");
     profile.set_ip(ip("127.0.0.1"));
     profile.set_method("GET");
-    storage.storage.write(&profile).unwrap();
+    storage.store.write(&profile).unwrap();
 
     assert_eq!(
         1,
@@ -301,7 +305,7 @@ fn testRetrieveByIp(storage: Storage) {
 
 fn find_status(storage: &Storage, status_code: &str) -> Vec<PhpArray> {
     storage
-        .storage
+        .store
         .find(&Find::new(None, None, Some(10), None).status_code(Some(status_code)))
         .unwrap()
 }
@@ -310,11 +314,11 @@ fn find_status(storage: &Storage, status_code: &str) -> Vec<PhpArray> {
 fn testRetrieveByStatusCode(storage: Storage) {
     let profile200 = Profile::new("statuscode200");
     profile200.set_status_code(200);
-    storage.storage.write(&profile200).unwrap();
+    storage.store.write(&profile200).unwrap();
 
     let profile404 = Profile::new("statuscode404");
     profile404.set_status_code(404);
-    storage.storage.write(&profile404).unwrap();
+    storage.store.write(&profile404).unwrap();
 
     assert_eq!(
         1,
@@ -332,11 +336,11 @@ fn testRetrieveByStatusCode(storage: Storage) {
 fn testRetrieveByStatusCodeZero(storage: Storage) {
     let succeeded = Profile::new("exitcode0");
     succeeded.set_status_code(0);
-    storage.storage.write(&succeeded).unwrap();
+    storage.store.write(&succeeded).unwrap();
 
     let failed = Profile::new("exitcode1");
     failed.set_status_code(1);
-    storage.storage.write(&failed).unwrap();
+    storage.store.write(&failed).unwrap();
 
     assert_eq!(
         vec!["exitcode0".to_owned()],
@@ -360,7 +364,7 @@ fn testRetrieveByUrl(storage: Storage) {
         profile.set_ip(ip("127.0.0.1"));
         profile.set_url(url(address));
         profile.set_method("GET");
-        storage.storage.write(&profile).unwrap();
+        storage.store.write(&profile).unwrap();
     }
 
     for (address, count, message) in [
@@ -412,11 +416,11 @@ fn testStoreTime(storage: Storage) {
         profile.set_url(url("http://foo.bar"));
         profile.set_time(now);
         profile.set_method("GET");
-        storage.storage.write(&profile).unwrap();
+        storage.store.write(&profile).unwrap();
     }
 
     let records = storage
-        .storage
+        .store
         .find(
             &Find::new(Some(""), Some(""), Some(3), Some("GET"))
                 .between(Some(start), Some(start + 3 * 60)),
@@ -434,7 +438,7 @@ fn testStoreTime(storage: Storage) {
     );
 
     let records = storage
-        .storage
+        .store
         .find(
             &Find::new(Some(""), Some(""), Some(3), Some("GET"))
                 .between(Some(start), Some(start + 2 * 60)),
@@ -452,14 +456,14 @@ fn testRetrieveByEmptyUrlAndIp(storage: Storage) {
     for i in 0..5 {
         let profile = Profile::new(format!("token_{i}"));
         profile.set_method("GET");
-        storage.storage.write(&profile).unwrap();
+        storage.store.write(&profile).unwrap();
     }
     assert_eq!(
         5,
         find(&storage, "", "", 10, "GET").len(),
         "->find() returns all previously added records"
     );
-    storage.storage.purge();
+    storage.store.purge();
 }
 
 #[rstest]
@@ -468,13 +472,13 @@ fn testRetrieveByMethodAndLimit(storage: Storage) {
         for i in 0..5 {
             let profile = Profile::new(format!("token_{i}{method}"));
             profile.set_method(method);
-            storage.storage.write(&profile).unwrap();
+            storage.store.write(&profile).unwrap();
         }
     }
 
     assert_eq!(5, find(&storage, "", "", 5, "POST").len());
 
-    storage.storage.purge();
+    storage.store.purge();
 }
 
 #[rstest]
@@ -484,7 +488,7 @@ fn testPurge(storage: Storage) {
     profile.set_url(url("http://example.com/"));
     profile.set_method("GET");
     profile.set_status_code(200);
-    storage.storage.write(&profile).unwrap();
+    storage.store.write(&profile).unwrap();
 
     assert!(read(&storage, "token1").is_some());
     assert_eq!(1, find(&storage, "127.0.0.1", "", 10, "GET").len());
@@ -494,12 +498,12 @@ fn testPurge(storage: Storage) {
     profile.set_url(url("http://example.net/"));
     profile.set_method("GET");
     profile.set_status_code(200);
-    storage.storage.write(&profile).unwrap();
+    storage.store.write(&profile).unwrap();
 
     assert!(read(&storage, "token2").is_some());
     assert_eq!(2, find(&storage, "127.0.0.1", "", 10, "GET").len());
 
-    storage.storage.purge();
+    storage.store.purge();
 
     assert!(
         read(&storage, "token").is_none(),
@@ -521,9 +525,9 @@ fn testDuplicates(storage: Storage) {
         profile.set_method("GET");
 
         // three duplicates
-        storage.storage.write(&profile).unwrap();
-        storage.storage.write(&profile).unwrap();
-        storage.storage.write(&profile).unwrap();
+        storage.store.write(&profile).unwrap();
+        storage.store.write(&profile).unwrap();
+        storage.store.write(&profile).unwrap();
     }
     assert_eq!(
         3,
@@ -536,11 +540,11 @@ fn testDuplicates(storage: Storage) {
 fn testStatusCode(storage: Storage) {
     let profile = Profile::new("token1");
     profile.set_status_code(200);
-    storage.storage.write(&profile).unwrap();
+    storage.store.write(&profile).unwrap();
 
     let profile = Profile::new("token2");
     profile.set_status_code(404);
-    storage.storage.write(&profile).unwrap();
+    storage.store.write(&profile).unwrap();
 
     let tokens = find(&storage, "", "", 10, "");
     assert_eq!(2, tokens.len());
@@ -559,7 +563,7 @@ fn testHasErrors(storage: Storage) {
     profile.set_method("GET");
     profile.set_status_code(500);
     profile.set_has_errors(true);
-    storage.storage.write(&profile).unwrap();
+    storage.store.write(&profile).unwrap();
 
     let profile = Profile::new("token_without_errors");
     profile.set_ip(ip("127.0.0.1"));
@@ -567,7 +571,7 @@ fn testHasErrors(storage: Storage) {
     profile.set_method("GET");
     profile.set_status_code(200);
     profile.set_has_errors(false);
-    storage.storage.write(&profile).unwrap();
+    storage.store.write(&profile).unwrap();
 
     let loaded_profile = read(&storage, "token_with_errors").unwrap();
     assert!(
@@ -612,9 +616,9 @@ fn testMultiRowIndexFile(storage: Storage) {
         profile.set_ip(ip(&format!("127.0.0.{i}")));
         profile.set_url(url(&format!("http://foo.bar/{i}")));
 
-        storage.storage.write(&profile).unwrap();
-        storage.storage.write(&profile).unwrap();
-        storage.storage.write(&profile).unwrap();
+        storage.store.write(&profile).unwrap();
+        storage.store.write(&profile).unwrap();
+        storage.store.write(&profile).unwrap();
     }
 
     let index = fs::read(storage.tmp_dir.join("index.csv")).unwrap();
@@ -633,15 +637,18 @@ fn testMultiRowIndexFile(storage: Storage) {
 fn expired_profiles(rows: &[(&str, &str)]) -> String {
     rows.iter()
         .enumerate()
-        .map(|(i, (age, virtual_type))| {
+        .fold(String::new(), |mut index, (i, (age, virtual_type))| {
             let time = if "abc" == *age {
                 "abc".to_owned()
             } else {
                 timestamp(age).to_string()
             };
-            format!("token{i},127.0.0.{i},,http://foo.bar/{i},{time},,{virtual_type}\n")
+            let _ = writeln!(
+                index,
+                "token{i},127.0.0.{i},,http://foo.bar/{i},{time},,{virtual_type}"
+            );
+            index
         })
-        .collect()
 }
 
 #[rstest]
@@ -666,7 +673,7 @@ fn testRemoveExpiredProfiles(
     let file = storage.tmp_dir.join("index.csv");
     fs::write(file, expired_profiles(index)).unwrap();
 
-    storage.storage.remove_expired_profiles().unwrap();
+    storage.store.remove_expired_profiles().unwrap();
 
     assert_eq!(
         expected_offset,
@@ -678,14 +685,14 @@ fn write_aged(storage: &Storage, rows: &[(&str, &str)]) {
     for (token, time) in rows {
         let profile = Profile::new(*token);
         profile.set_time(timestamp(time));
-        storage.storage.write(&profile).unwrap();
+        storage.store.write(&profile).unwrap();
     }
 }
 
 fn find_all(storage: &Storage) -> Vec<String> {
     tokens(
         &storage
-            .storage
+            .store
             .find(&Find::new(None, None, Some(10), None))
             .unwrap(),
     )
@@ -702,7 +709,7 @@ fn testFindSkipsExpiredProfiles(storage: Storage) {
         ],
     );
 
-    storage.storage.remove_expired_profiles().unwrap();
+    storage.store.remove_expired_profiles().unwrap();
 
     assert_eq!(vec!["token2".to_owned()], find_all(&storage));
 }
@@ -711,10 +718,10 @@ fn testFindSkipsExpiredProfiles(storage: Storage) {
 fn testFindIgnoresOffsetPastTheEndOfTheIndex(storage: Storage) {
     write_aged(&storage, &[("token0", "-4 days"), ("token1", "-3 days")]);
 
-    storage.storage.remove_expired_profiles().unwrap();
+    storage.store.remove_expired_profiles().unwrap();
 
     fs::remove_file(storage.tmp_dir.join("index.csv")).unwrap();
-    storage.storage.write(&Profile::new("token2")).unwrap();
+    storage.store.write(&Profile::new("token2")).unwrap();
 
     assert_eq!(vec!["token2".to_owned()], find_all(&storage));
 }
@@ -745,7 +752,7 @@ fn testRemoveExpiredProfilesIgnoresOffsetPastTheEndOfTheIndex(storage: Storage) 
     .unwrap();
     fs::write(storage.tmp_dir.join("index.csv.offset"), "1000").unwrap();
 
-    storage.storage.remove_expired_profiles().unwrap();
+    storage.store.remove_expired_profiles().unwrap();
 
     assert_eq!(
         "48",

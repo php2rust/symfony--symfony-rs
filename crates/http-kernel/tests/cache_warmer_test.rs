@@ -37,7 +37,7 @@ impl CacheFile {
     fn new() -> Self {
         Self(
             fsphp::tempnam(
-                &std::env::temp_dir().to_string_lossy().as_bytes().to_vec(),
+                std::env::temp_dir().to_string_lossy().as_bytes(),
                 b"sf_cache_warmer_dir",
             )
             .value

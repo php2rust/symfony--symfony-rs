@@ -152,9 +152,10 @@ impl MemoryDataCollector {
         let mut bytes = Value::Int(max);
         for _ in 0..shifts {
             bytes = match bytes {
-                Value::Int(i) => i
-                    .checked_mul(1024)
-                    .map_or_else(|| Value::Float(i as f64 * 1024.0), Value::Int),
+                Value::Int(i) => i.checked_mul(1024).map_or_else(
+                    || Value::Float(php_value::numeric::float_cast(&Value::Int(i)) * 1024.0),
+                    Value::Int,
+                ),
                 Value::Float(f) => Value::Float(f * 1024.0),
                 other => other,
             };

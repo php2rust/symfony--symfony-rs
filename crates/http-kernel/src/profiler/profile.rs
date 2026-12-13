@@ -173,13 +173,13 @@ impl Profile {
     pub fn set_children(self: &Arc<Self>, children: Vec<ProfileRef>) {
         self.state().children.clear();
         for child in children {
-            self.add_child(child);
+            self.add_child(&child);
         }
     }
 
     /// `addChild($child)`: the child also gets this profile as its parent.
-    pub fn add_child(self: &Arc<Self>, child: ProfileRef) {
-        self.state().children.push(Arc::clone(&child));
+    pub fn add_child(self: &Arc<Self>, child: &ProfileRef) {
+        self.state().children.push(Arc::clone(child));
         child.set_parent(Arc::clone(self));
     }
 

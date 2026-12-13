@@ -326,7 +326,7 @@ impl FileProfilerStorage {
                 };
                 let token = String::from_utf8_lossy(token.as_bytes()).into_owned();
                 if let Some(child) = self.do_read(&token, Some(Arc::clone(&profile)))? {
-                    profile.add_child(child);
+                    profile.add_child(&child);
                 }
             }
         }
@@ -403,7 +403,7 @@ impl FileProfilerStorage {
             .unserialize(&data)
             .map_err(|thrown| runtime(thrown.message.to_string()))?;
         match value {
-            Some(Value::Array(data)) if data.len() > 0 => {
+            Some(Value::Array(data)) if !data.is_empty() => {
                 Ok(Some(self.create_profile_from_data(token, &data, profile)?))
             }
             _ => Ok(None),
@@ -424,14 +424,11 @@ impl FileProfilerStorage {
         let index = fs::read(system_path(&file)?).map_err(|e| io_error(&e))?;
 
         let mut offset = read_offset(&file)?;
-        let mut position = 0;
-        if 0 != offset {
-            if offset > i64::try_from(index.len()).unwrap_or(i64::MAX) {
-                // the index was recreated after the offset was saved
-                offset = 0;
-            }
-            position = usize::try_from(offset).unwrap_or(0);
+        if 0 != offset && offset > i64::try_from(index.len()).unwrap_or(i64::MAX) {
+            // the index was recreated after the offset was saved
+            offset = 0;
         }
+        let mut position = usize::try_from(offset).unwrap_or(0);
 
         while position < index.len() {
             let rest = &index[position..];
@@ -498,7 +495,7 @@ impl FileProfilerStorage {
             string(
                 virtual_type
                     .filter(|t| truthy(t))
-                    .unwrap_or(b"request".to_vec()),
+                    .unwrap_or_else(|| b"request".to_vec()),
             ),
         );
         profile.insert(
@@ -539,6 +536,86 @@ impl FileProfilerStorage {
         !criteria.end.is_some_and(|end| 0 != end && time > end)
     }
 
+    /// The array `write()` serializes.
+    fn profile_data(profile: &ProfileRef) -> PhpArray {
+        let profile_token = profile.get_token();
+        // when there are errors in sub-requests, the parent and/or children tokens
+        // may equal the profile token, resulting in infinite loops
+        let parent_token = profile
+            .get_parent_token()
+            .filter(|parent| *parent != profile_token);
+        let mut children_token = PhpArray::new();
+        for (i, child) in profile.get_children().iter().enumerate() {
+            let token = child.get_token();
+            if token != profile_token && truthy(token.as_bytes()) {
+                children_token.insert(
+                    Key::from(i64::try_from(i).unwrap_or(i64::MAX)),
+                    string(token),
+                );
+            }
+        }
+        let mut collectors = PhpArray::new();
+        for (name, collector) in profile.get_collectors() {
+            let collector = collector
+                .lock()
+                .unwrap_or_else(std::sync::PoisonError::into_inner);
+            let object = GenericObject::new(collector.class(), collector.serialize());
+            collectors.insert(name.as_str(), Value::Object(new_object(object)));
+        }
+
+        // Store profile
+        let mut data = PhpArray::new();
+        data.insert("token", string(profile_token.as_str()));
+        data.insert("parent", parent_token.map_or(Value::Null, string));
+        data.insert("children", Value::Array(children_token));
+        data.insert("data", Value::Array(collectors));
+        data.insert("ip", optional_string(profile.get_ip()));
+        data.insert("method", optional_string(profile.get_method()));
+        data.insert("url", optional_string(profile.get_url()));
+        data.insert("time", Value::Int(profile.get_time()));
+        data.insert(
+            "status_code",
+            profile.get_status_code().map_or(Value::Null, Value::Int),
+        );
+        let virtual_type = profile
+            .get_virtual_type()
+            .unwrap_or_else(|| PhpString::from("request"));
+        data.insert("virtual_type", Value::String(virtual_type));
+        data.insert("has_errors", Value::Bool(profile.has_errors()));
+
+        data
+    }
+
+    /// The `index.csv` line of a new profile.
+    fn index_line(profile: &ProfileRef) -> Vec<u8> {
+        let bytes = |s: Option<PhpString>| s.map_or_else(Vec::new, |s| s.as_bytes().to_vec());
+        let time = match profile.get_time() {
+            0 => clock::time(),
+            time => time,
+        };
+        fputcsv(&[
+            profile.get_token().into_bytes(),
+            bytes(profile.get_ip()),
+            bytes(profile.get_method()),
+            bytes(profile.get_url()),
+            time.to_string().into_bytes(),
+            profile.get_parent_token().unwrap_or_default().into_bytes(),
+            profile
+                .get_status_code()
+                .map_or_else(Vec::new, |c| c.to_string().into_bytes()),
+            bytes(Some(
+                profile
+                    .get_virtual_type()
+                    .unwrap_or_else(|| PhpString::from("request")),
+            )),
+            if profile.has_errors() {
+                b"1".to_vec()
+            } else {
+                b"0".to_vec()
+            },
+        ])
+    }
+
     fn try_find(&self, criteria: &Find<'_>) -> io::Result<Vec<PhpArray>> {
         let file = self.get_index_filename();
         let Some(path) = path::to_path(&file).filter(|p| p.exists()) else {
@@ -560,7 +637,7 @@ impl FileProfilerStorage {
         let limit = criteria.limit;
         loop {
             let count = i64::try_from(result.len()).unwrap_or(i64::MAX);
-            if !limit.is_some_and(|limit| count < limit) {
+            if limit.is_none_or(|limit| count >= limit) {
                 break;
             }
             let position = i64::try_from(handle.stream_position()?).unwrap_or(i64::MAX);
@@ -649,51 +726,7 @@ impl ProfilerStorageInterface for FileProfilerStorage {
             }
         }
 
-        let profile_token = profile.get_token();
-        // when there are errors in sub-requests, the parent and/or children tokens
-        // may equal the profile token, resulting in infinite loops
-        let parent_token = profile
-            .get_parent_token()
-            .filter(|parent| *parent != profile_token);
-        let mut children_token = PhpArray::new();
-        for (i, child) in profile.get_children().iter().enumerate() {
-            let token = child.get_token();
-            if token != profile_token && truthy(token.as_bytes()) {
-                children_token.insert(
-                    Key::from(i64::try_from(i).unwrap_or(i64::MAX)),
-                    string(token),
-                );
-            }
-        }
-        let mut collectors = PhpArray::new();
-        for (name, collector) in profile.get_collectors() {
-            let collector = collector
-                .lock()
-                .unwrap_or_else(std::sync::PoisonError::into_inner);
-            let object = GenericObject::new(collector.class(), collector.serialize());
-            collectors.insert(name.as_str(), Value::Object(new_object(object)));
-        }
-
-        // Store profile
-        let mut data = PhpArray::new();
-        data.insert("token", string(profile_token.clone()));
-        data.insert("parent", parent_token.map_or(Value::Null, string));
-        data.insert("children", Value::Array(children_token));
-        data.insert("data", Value::Array(collectors));
-        data.insert("ip", optional_string(profile.get_ip()));
-        data.insert("method", optional_string(profile.get_method()));
-        data.insert("url", optional_string(profile.get_url()));
-        data.insert("time", Value::Int(profile.get_time()));
-        data.insert(
-            "status_code",
-            profile.get_status_code().map_or(Value::Null, Value::Int),
-        );
-        let virtual_type = profile
-            .get_virtual_type()
-            .unwrap_or_else(|| PhpString::from("request"));
-        data.insert("virtual_type", Value::String(virtual_type.clone()));
-        data.insert("has_errors", Value::Bool(profile.has_errors()));
-
+        let data = Self::profile_data(profile);
         let data = serialize(&Value::Array(data));
         let mut encoder = GzEncoder::new(Vec::new(), Compression::new(3));
         let data = encoder
@@ -725,37 +758,7 @@ impl ProfilerStorageInterface for FileProfilerStorage {
             else {
                 return Ok(false);
             };
-            let time = match profile.get_time() {
-                0 => clock::time(),
-                time => time,
-            };
-            let line = fputcsv(&[
-                profile_token.into_bytes(),
-                profile
-                    .get_ip()
-                    .map(|s| s.as_bytes().to_vec())
-                    .unwrap_or_default(),
-                profile
-                    .get_method()
-                    .map(|s| s.as_bytes().to_vec())
-                    .unwrap_or_default(),
-                profile
-                    .get_url()
-                    .map(|s| s.as_bytes().to_vec())
-                    .unwrap_or_default(),
-                time.to_string().into_bytes(),
-                profile.get_parent_token().unwrap_or_default().into_bytes(),
-                profile
-                    .get_status_code()
-                    .map(|c| c.to_string().into_bytes())
-                    .unwrap_or_default(),
-                virtual_type.as_bytes().to_vec(),
-                if profile.has_errors() {
-                    b"1".to_vec()
-                } else {
-                    b"0".to_vec()
-                },
-            ]);
+            let line = Self::index_line(profile);
             if index.write_all(&line).is_err() {
                 return Ok(false);
             }

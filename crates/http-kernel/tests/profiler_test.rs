@@ -56,7 +56,7 @@ impl DataCollectorInterface for MockCollector {
 }
 
 impl ProfiledCollector for MockCollector {
-    fn class(&self) -> &str {
+    fn class(&self) -> &'static str {
         "Mock_DataCollectorInterface"
     }
 

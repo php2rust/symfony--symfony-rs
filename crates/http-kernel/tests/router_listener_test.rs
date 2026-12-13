@@ -429,7 +429,7 @@ fn testWithBadRequest() {
 
     let request = create("http://localhost/");
     request.with_mut(|r| {
-        r.headers_mut().set(b"host", "###", true);
+        r.headers_mut().set(b"host", "###", true).unwrap();
     });
     let response = kernel.handle(&request, 1, true).unwrap();
     assert_eq!(400, response.with(Response::get_status_code));

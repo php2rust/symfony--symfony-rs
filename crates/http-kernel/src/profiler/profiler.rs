@@ -3,12 +3,14 @@
 //!
 //! Upstream: symfony/http-kernel Profiler/Profiler.php
 
+use std::fmt::Write as _;
 use std::sync::{Arc, PoisonError};
 
 use php_date::DateTimeImmutable;
 use php_value::{PhpString, Value, clock, numeric};
 use psr_log::{LoggerInterface, context};
 use symfony_http_foundation::exception::Class as FoundationClass;
+use symfony_http_foundation::request::Request;
 use symfony_http_foundation::request_stack::RequestHandle;
 use symfony_http_foundation::response::Response;
 
@@ -18,6 +20,10 @@ use super::profiler_storage_interface::{Find, ProfilerStorageInterface};
 use crate::exception::{PhpClass, PhpException, Throwable};
 
 /// `Profiler` (a `ResetInterface`).
+#[expect(
+    clippy::struct_excessive_bools,
+    reason = "upstream's $enabled and $initiallyEnabled"
+)]
 pub struct Profiler {
     storage: Arc<dyn ProfilerStorageInterface>,
     logger: Option<Arc<dyn LoggerInterface>>,
@@ -48,7 +54,10 @@ fn token() -> Result<String, Throwable> {
     let mut bytes = [0u8; 3];
     getrandom::fill(&mut bytes)
         .map_err(|e| PhpException::new(PhpClass::RuntimeException, e.to_string()).throwable())?;
-    Ok(bytes.iter().map(|b| format!("{b:02x}")).collect())
+    Ok(bytes.iter().fold(String::new(), |mut hex, b| {
+        let _ = write!(hex, "{b:02x}");
+        hex
+    }))
 }
 
 impl Profiler {
@@ -188,10 +197,12 @@ impl Profiler {
 
         let profile = Profile::new(token()?);
         profile.set_time(clock::time());
-        profile.set_url(Some(request.with_mut(|r| r.get_uri()).map_err(foundation)?));
-        profile.set_method(request.with_mut(|r| r.get_method()).map_err(foundation)?);
+        profile.set_url(Some(
+            request.with_mut(Request::get_uri).map_err(foundation)?,
+        ));
+        profile.set_method(request.with_mut(Request::get_method).map_err(foundation)?);
         profile.set_status_code(response.get_status_code());
-        match request.with_mut(|r| r.get_client_ip()) {
+        match request.with_mut(Request::get_client_ip) {
             Ok(ip) => profile.set_ip(ip),
             Err(e) if FoundationClass::ConflictingHeaders == e.class() => {
                 profile.set_ip(Some(PhpString::from("Unknown")));
