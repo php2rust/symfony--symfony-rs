@@ -432,6 +432,10 @@ impl GlobResource {
 }
 
 impl ResourceInterface for GlobResource {
+    fn as_any(&self) -> Option<&dyn std::any::Any> {
+        Some(self)
+    }
+
     fn class(&self) -> &str {
         CLASS
     }

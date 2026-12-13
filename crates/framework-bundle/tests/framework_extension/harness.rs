@@ -25,7 +25,7 @@ use php_value::{PhpArray, Value};
 use serde_json::Value as Json;
 use symfony_config::FileLocator;
 use symfony_config::loader::LoaderInterface;
-use symfony_dependency_injection::class_metadata::ClassRegistry;
+use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry};
 use symfony_dependency_injection::compiler::{AddBehaviorDescribingTagsPass, Pass};
 use symfony_dependency_injection::extension::ExtensionInterface;
 use symfony_dependency_injection::kernel::{BundleInterface, ServicesBundle};
@@ -109,6 +109,22 @@ static CLASSES: LazyLock<Option<Arc<ClassRegistry>>> = LazyLock::new(|| {
     Some(Arc::new(registry))
 });
 
+/// A recorded class (`new \ReflectionClass($class)`).
+pub fn class_metadata(class: &str) -> Option<Arc<ClassMetadata>> {
+    CLASSES.as_ref()?.class(class.trim_start_matches('\\'))
+}
+
+/// `class_exists($class)` (or `interface_exists`, `enum_exists`) in the
+/// recorded run.
+pub fn class_exists(class: &str) -> bool {
+    class_metadata(class).is_some()
+}
+
+/// `(new \ReflectionClass($class))->getFileName()`.
+pub fn class_file(class: &str) -> Option<String> {
+    class_metadata(class)?.file.clone()
+}
+
 /// `__DIR__` of the test case, if `upstream/` is fetched.
 pub fn dir() -> Option<String> {
     ROOT.as_ref()
@@ -154,13 +170,18 @@ pub enum Loader {
 }
 
 /// A test of one subclass: the fixtures' directory and the containers.
-#[derive(Debug, Clone, Copy)]
+/// Not `Copy`: the tests take it by reference, as PHPUnit's `$this`.
+#[derive(Debug)]
 pub struct Case {
     pub loader: Loader,
 }
 
 /// `createContainerFromFile()`'s options, with upstream's defaults.
 #[derive(Clone)]
+#[expect(
+    clippy::struct_excessive_bools,
+    reason = "upstream's createContainerFromFile() bool parameters"
+)]
 pub struct FromFile {
     pub data: PhpArray,
     pub reset_compiler_passes: bool,
@@ -180,7 +201,7 @@ impl Default for FromFile {
 }
 
 /// Runs a test, or skips it when `upstream/` is not fetched.
-pub fn run(loader: Loader, test: fn(&Case)) {
+pub fn run(loader: Loader, test: impl FnOnce(&Case)) {
     if CLASSES.is_some() {
         test(&Case { loader });
     }
@@ -194,11 +215,6 @@ impl Case {
             Loader::Php => format!("{dir}/Fixtures/php"),
             Loader::Yaml => format!("{dir}/Fixtures/yml"),
         }
-    }
-
-    /// `createContainer($data)`.
-    pub fn create_container(&self, data: &PhpArray) -> ContainerBuilder {
-        create_container(data)
     }
 
     /// `loadFromFile($container, $file)`, the container shared with the
@@ -305,7 +321,7 @@ pub fn create_container(data: &PhpArray) -> ContainerBuilder {
         "kernel.cache_dir" => dir.clone(),
         "kernel.build_dir" => dir.clone(),
         "kernel.share_dir" => dir.clone(),
-        "kernel.project_dir" => dir.clone(),
+        "kernel.project_dir" => dir,
         "kernel.debug" => false,
         "kernel.environment" => "test",
         "kernel.runtime_mode.web" => true,
