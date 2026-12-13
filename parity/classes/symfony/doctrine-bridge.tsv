@@ -4,14 +4,14 @@ ArgumentResolver/EntityValueResolver.php	EntityValueResolver	106	pending
 ArgumentResolver/EntityValueResolverTrait.php	EntityValueResolverTrait	90	pending	
 Attribute/MapEntity.php	MapEntity	51	pending	
 CacheWarmer/ProxyCacheWarmer.php	ProxyCacheWarmer	38	pending	
-ContainerAwareEventManager.php	ContainerAwareEventManager	160	pending	
+ContainerAwareEventManager.php	ContainerAwareEventManager	160	ported	crates/doctrine-bridge/src/container_aware_event_manager.rs
 DataCollector/DoctrineDataCollector.php	DoctrineDataCollector	167	pending	
 DataCollector/ObjectParameter.php	ObjectParameter	29	pending	
-DependencyInjection/CompilerPass/DoctrineValidationPass.php	DoctrineValidationPass	29	pending	
-DependencyInjection/CompilerPass/RegisterDatePointTypePass.php	RegisterDatePointTypePass	24	pending	
-DependencyInjection/CompilerPass/RegisterEventListenersAndSubscribersPass.php	RegisterEventListenersAndSubscribersPass	89	pending	
-DependencyInjection/CompilerPass/RegisterMappingsPass.php	RegisterMappingsPass	74	pending	
-DependencyInjection/CompilerPass/RegisterUidTypePass.php	RegisterUidTypePass	26	pending	
+DependencyInjection/CompilerPass/DoctrineValidationPass.php	DoctrineValidationPass	29	ported	crates/doctrine-bridge/src/dependency_injection/compiler_pass/doctrine_validation_pass.rs
+DependencyInjection/CompilerPass/RegisterDatePointTypePass.php	RegisterDatePointTypePass	24	ported	crates/doctrine-bridge/src/dependency_injection/compiler_pass/register_date_point_type_pass.rs
+DependencyInjection/CompilerPass/RegisterEventListenersAndSubscribersPass.php	RegisterEventListenersAndSubscribersPass	89	ported	crates/doctrine-bridge/src/dependency_injection/compiler_pass/register_event_listeners_and_subscribers_pass.rs
+DependencyInjection/CompilerPass/RegisterMappingsPass.php	RegisterMappingsPass	74	ported	crates/doctrine-bridge/src/dependency_injection/compiler_pass/register_mappings_pass.rs
+DependencyInjection/CompilerPass/RegisterUidTypePass.php	RegisterUidTypePass	26	ported	crates/doctrine-bridge/src/dependency_injection/compiler_pass/register_uid_type_pass.rs
 DependencyInjection/Security/UserProvider/EntityFactory.php	EntityFactory	40	pending	
 Form/ChoiceList/DoctrineChoiceLoader.php	DoctrineChoiceLoader	63	ported	crates/doctrine-bridge/src/form/choice_list/doctrine_choice_loader.rs
 Form/ChoiceList/EntityLoaderInterface.php	EntityLoaderInterface	6	ported	crates/doctrine-bridge/src/form/choice_list/entity_loader_interface.rs
@@ -25,7 +25,7 @@ Form/Type/DoctrineType.php	DoctrineType	163	ported	crates/doctrine-bridge/src/fo
 Form/Type/EntityType.php	EntityType	51	ported	crates/doctrine-bridge/src/form/types/entity_type.rs
 IdGenerator/UlidGenerator.php	UlidGenerator	19	pending	
 IdGenerator/UuidGenerator.php	UuidGenerator	49	pending	
-ManagerRegistry.php	ManagerRegistry	70	pending	
+ManagerRegistry.php	ManagerRegistry	70	ported	crates/doctrine-bridge/src/manager_registry.rs
 Messenger/AbstractDoctrineMiddleware.php	AbstractDoctrineMiddleware	25	pending	
 Messenger/DoctrineClearEntityManagerWorkerSubscriber.php	DoctrineClearEntityManagerWorkerSubscriber	33	pending	
 Messenger/DoctrineCloseConnectionMiddleware.php	DoctrineCloseConnectionMiddleware	19	pending	
