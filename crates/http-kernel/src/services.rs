@@ -16,9 +16,10 @@
 //! always hold `ErrorController`, the `error_controller` service's class
 //! (`__invoke()` and `preview()`).
 //!
-//! Not ported, and refused only where they would act:
-//! `DateTimeValueResolver` (a `\LogicException` for an argument typed
-//! `\DateTimeInterface`, `\DateTime` or `\DateTimeImmutable`), the
+//! `DateTimeValueResolver` takes the `clock` service as a [`ValueClock`]
+//! when the object has a `now` method.
+//!
+//! Not ported, and refused only where they would act: the
 //! targeted resolvers (`RequestPayloadValueResolver`,
 //! `QueryParameterValueResolver`, `RequestHeaderValueResolver`: the
 //! locator fails when an argument names one), and output buffering
@@ -68,6 +69,7 @@ use crate::controller_metadata::{
     ArgumentMetadata, ArgumentMetadataFactory, ArgumentMetadataFactoryInterface,
 };
 use crate::controller_resolver::{Class, ClassRegistry as Program, ControllerResolver, Method};
+use crate::date_time_value_resolver::{DateTimeValueResolver, ResolverClock};
 use crate::disallow_robots_indexing_listener::{self, DisallowRobotsIndexingListener};
 use crate::error_controller::{self, ErrorController};
 use crate::error_listener::{self, ErrorListener, ExceptionMapping};
@@ -548,37 +550,36 @@ impl EventSubscriber for UnportedRequestPayloadValueResolver {
     }
 }
 
-/// `DateTimeValueResolver`, not ported: it refuses the arguments it
-/// would resolve, and leaves the others to the next resolvers.
-#[derive(Debug, Clone, Copy, Default)]
-pub struct UnportedDateTimeValueResolver;
+/// A `clock` service object as the clock `DateTimeValueResolver` takes:
+/// `now()` is the object's `now` method.
+#[derive(Debug)]
+pub struct ValueClock(Value);
 
-impl ValueResolverInterface for UnportedDateTimeValueResolver {
-    fn class(&self) -> &str {
-        DATE_TIME_VALUE_RESOLVER
-    }
-
-    fn resolve(
-        &self,
-        _request: &RequestHandle,
-        argument: &ArgumentMetadata,
-    ) -> std::result::Result<Vec<Value>, Throwable> {
-        let is_date = argument.get_type().is_some_and(|t| {
-            ["DateTimeInterface", "DateTime", "DateTimeImmutable"]
+impl ValueClock {
+    /// The clock of a `Psr\Clock\ClockInterface` object that has a
+    /// `now` method; `None` for `null` or another value.
+    pub fn of(value: &Value) -> Option<Self> {
+        let Value::Object(object) = value else {
+            return None;
+        };
+        (object.instance_of("Psr\\Clock\\ClockInterface")
+            && object
+                .methods()
                 .iter()
-                .any(|d| d.eq_ignore_ascii_case(t.trim_start_matches('\\')))
-        });
-        if !is_date {
-            return Ok(Vec::new());
-        }
-        Err(PhpException::new(
-            PhpClass::LogicException,
-            format!(
-                "{DATE_TIME_VALUE_RESOLVER} is not ported: the argument \"${}\" cannot be resolved.",
-                argument.get_name()
-            ),
-        )
-        .throwable())
+                .any(|m| m.eq_ignore_ascii_case("now")))
+        .then(|| Self(value.clone()))
+    }
+}
+
+impl symfony_clock::PsrClockInterface for ValueClock {
+    /// The date `now()` returns; the system time if it returns no date.
+    fn now(&self) -> php_date::DateTimeImmutable {
+        self.0
+            .as_object()
+            .and_then(|object| object.call_method("now", &[]))
+            .and_then(std::result::Result::ok)
+            .and_then(|now| php_date::object::date_of(&now))
+            .unwrap_or_else(php_date::DateTimeImmutable::now)
     }
 }
 
@@ -1572,8 +1573,12 @@ pub fn register_classes(registry: &mut ClassRegistry) {
                 .into_value(),
         )
     });
-    add(registry, DATE_TIME_VALUE_RESOLVER, |_| {
-        Ok(ValueResolverObject::value(UnportedDateTimeValueResolver))
+    add(registry, DATE_TIME_VALUE_RESOLVER, |arguments| {
+        let clock = ValueClock::of(&argument(arguments, 0, "clock"))
+            .map(|clock| Arc::new(clock) as ResolverClock);
+        Ok(ValueResolverObject::value(DateTimeValueResolver::new(
+            clock,
+        )))
     });
     add(registry, UID_VALUE_RESOLVER, |_| {
         Ok(ValueResolverObject::value(UnportedUidValueResolver {
