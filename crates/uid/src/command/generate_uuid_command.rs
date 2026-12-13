@@ -219,56 +219,9 @@ impl CommandHandler for GenerateUuidCommand {
             );
         }
 
-        let create = if let Some(time) = time {
-            let node = match node {
-                None => None,
-                Some(node) => match Uuid::from_string(node.as_bytes()) {
-                    Ok(uuid) => Some(uuid),
-                    Err(e) => {
-                        return error(
-                            input,
-                            output,
-                            &format!("Invalid node \"{node}\": {}", e.message()),
-                        );
-                    }
-                },
-            };
-            match DateTimeImmutable::new(&time, None) {
-                Ok(at) => Create::Time(node, at),
-                Err(e) => {
-                    return error(
-                        input,
-                        output,
-                        &format!("Invalid timestamp \"{time}\": {}", date_message(&e)),
-                    );
-                }
-            }
-        } else if let Some(name) = name {
-            let namespace = match namespace {
-                // `$namespace &&`: "" and "0" are passed on as strings
-                Some(text)
-                    if !text.is_empty()
-                        && text != "0"
-                        && !["dns", "url", "oid", "x500"].contains(&text.as_str()) =>
-                {
-                    match Uuid::from_string(text.as_bytes()) {
-                        Ok(uuid) => Some(UuidArg::Uuid(uuid)),
-                        Err(e) => {
-                            return error(
-                                input,
-                                output,
-                                &format!("Invalid namespace \"{text}\": {}", e.message()),
-                            );
-                        }
-                    }
-                }
-                other => other.map(UuidArg::String),
-            };
-            Create::Name(namespace, name)
-        } else if random {
-            Create::Random
-        } else {
-            Create::Default
+        let create = match create_of(time, node, name, namespace, random) {
+            Ok(create) => create,
+            Err(message) => return error(input, output, &message),
         };
 
         let format = string_of(&input.get_option("format")?).unwrap_or_default();
@@ -310,4 +263,57 @@ impl CommandHandler for GenerateUuidCommand {
         }
         Ok(())
     }
+}
+
+/// What `execute()` creates from the options, or the error message of an
+/// invalid node, timestamp or namespace.
+fn create_of(
+    time: Option<String>,
+    node: Option<String>,
+    name: Option<String>,
+    namespace: Option<String>,
+    random: bool,
+) -> std::result::Result<Create, String> {
+    Ok(if let Some(time) = time {
+        let node = match node {
+            None => None,
+            Some(node) => match Uuid::from_string(node.as_bytes()) {
+                Ok(uuid) => Some(uuid),
+                Err(e) => {
+                    return Err(format!("Invalid node \"{node}\": {}", e.message()));
+                }
+            },
+        };
+        match DateTimeImmutable::new(&time, None) {
+            Ok(at) => Create::Time(node, at),
+            Err(e) => {
+                return Err(format!(
+                    "Invalid timestamp \"{time}\": {}",
+                    date_message(&e)
+                ));
+            }
+        }
+    } else if let Some(name) = name {
+        let namespace = match namespace {
+            // `$namespace &&`: "" and "0" are passed on as strings
+            Some(text)
+                if !text.is_empty()
+                    && text != "0"
+                    && !["dns", "url", "oid", "x500"].contains(&text.as_str()) =>
+            {
+                match Uuid::from_string(text.as_bytes()) {
+                    Ok(uuid) => Some(UuidArg::Uuid(uuid)),
+                    Err(e) => {
+                        return Err(format!("Invalid namespace \"{text}\": {}", e.message()));
+                    }
+                }
+            }
+            other => other.map(UuidArg::String),
+        };
+        Create::Name(namespace, name)
+    } else if random {
+        Create::Random
+    } else {
+        Create::Default
+    })
 }
