@@ -34,19 +34,19 @@ use symfony_dependency_injection::parameter_bag::ParameterBag;
 use symfony_dependency_injection::reference::Reference;
 use symfony_dependency_injection::{Alias, Definition};
 use symfony_error_handler::error_renderer::file_link_formatter::FileLinkFormatter;
-use symfony_http_kernel::controller_resolver::ClosureObject;
+use symfony_event_dispatcher::{EventDispatcherInterface, Listener};
 use symfony_routing::route::Route;
 use symfony_routing::route_collection::RouteCollection;
 
 use super::descriptor::{
-    ContainerEnvVar, ContainerGetter, DescribeOptions, Descriptor, DescriptorOutput, Factory,
-    ParameterDeprecationText, Service, aliases_of, all_deprecated, compile, deprecation_logs,
-    deprecation_of, di_error, factory_of, find_definitions_by_tag, format_parameter, format_value,
-    get_class_description, get_decoration_stack, get_reverse_aliases, get_service_edges,
-    invalid_argument, is_hidden, key_string, ksort, log_count, log_field, method_calls,
-    object_class, resolve_priority_service_tags, resolve_service_definition, route_class,
-    sort_by_priority, sort_parameters, sort_service_ids, sort_tagged_services_by_priority, string,
-    strings,
+    CallableDescription, ContainerEnvVar, ContainerGetter, DescribeOptions, Descriptor,
+    DescriptorOutput, Factory, ParameterDeprecationText, Service, aliases_of, all_deprecated,
+    compile, deprecation_logs, deprecation_of, di_error, factory_of, find_definitions_by_tag,
+    format_parameter, format_value, get_class_description, get_decoration_stack,
+    get_reverse_aliases, get_service_edges, invalid_argument, is_hidden, key_string, ksort,
+    log_count, log_field, method_calls, object_class, registered_listeners,
+    resolve_priority_service_tags, resolve_service_definition, route_class, sort_by_priority,
+    sort_parameters, sort_service_ids, sort_tagged_services_by_priority, string, strings,
 };
 
 /// `TextDescriptor::VERB_COLORS`.
@@ -207,32 +207,54 @@ fn has_invoke(value: &Value) -> bool {
 
 /// `formatCallable($callable)`.
 fn format_callable(callable: &Value) -> Result<String> {
+    CallableDescription::from_value(callable).map(|callable| format_callable_description(&callable))
+}
+
+/// `formatCallable($callable)`, from what is read of the callable.
+fn format_callable_description(callable: &CallableDescription) -> String {
     match callable {
-        Value::Array(array) => {
-            let mut values = array.values();
-            let class = values.next().map_or_default(class_of);
-            let method = values.next().map_or_default(string);
-            Ok(format!("{class}::{method}()"))
-        }
-        Value::String(s) => Ok(format!("{}()", s.to_string_lossy())),
-        Value::Object(object) if object.class().eq_ignore_ascii_case("Closure") => {
-            let any: std::sync::Arc<dyn std::any::Any + Send + Sync> = object.clone();
-            let Ok(closure) = any.downcast::<ClosureObject>() else {
-                return Ok("Closure()".to_owned());
-            };
-            if closure.is_anonymous() {
-                return Ok("Closure()".to_owned());
-            }
-            if let Some(class) = closure.called_class() {
-                return Ok(format!("{class}::{}()", closure.name()));
-            }
-            Ok(format!("{}()", closure.name()))
-        }
-        Value::Object(object) if has_invoke(callable) => {
-            Ok(format!("{}::__invoke()", object.class()))
-        }
-        _ => Err(invalid_argument("Callable is not describable.".to_owned())),
+        CallableDescription::ObjectMethod { class, method }
+        | CallableDescription::StaticMethod { class, method } => format!("{class}::{method}()"),
+        CallableDescription::String(s) => format!("{s}()"),
+        CallableDescription::Closure { name: None, .. } => "Closure()".to_owned(),
+        CallableDescription::Closure {
+            name: Some(name),
+            called_class: Some(class),
+            ..
+        } => format!("{class}::{name}()"),
+        CallableDescription::Closure {
+            name: Some(name), ..
+        } => format!("{name}()"),
+        CallableDescription::Invokable(class) => format!("{class}::__invoke()"),
     }
+}
+
+/// `renderEventListenerTable($eventDispatcher, $event, $eventListeners, $io)`.
+fn render_event_listener_table(
+    dispatcher: &dyn EventDispatcherInterface,
+    event: &str,
+    event_listeners: &[Listener],
+    io: &mut SymfonyStyle<'_>,
+) -> Result<()> {
+    let table_headers = vec![cell("Order"), cell("Callable"), cell("Priority")];
+    let table_rows = event_listeners
+        .iter()
+        .enumerate()
+        .map(|(order, listener)| {
+            let priority = dispatcher
+                .get_listener_priority(event, listener)
+                .map_or_else(String::new, |priority| priority.to_string());
+            Row::cells([
+                cell(format!("#{}", order + 1)),
+                cell(format_callable_description(
+                    &CallableDescription::from_listener(listener),
+                )),
+                cell(priority),
+            ])
+        })
+        .collect();
+
+    io.table(table_headers, table_rows)
 }
 
 /// `formatMethods($methods)`.
@@ -1097,6 +1119,45 @@ impl Descriptor for TextDescriptor {
         Ok(())
     }
 
+    fn describe_event_dispatcher_listeners(
+        &mut self,
+        output: &mut DescriptorOutput<'_, '_>,
+        dispatcher: &dyn EventDispatcherInterface,
+        options: &DescribeOptions<'_>,
+    ) -> Result<()> {
+        let mut title = "Registered Listeners".to_owned();
+
+        if let Some(dispatcher_service_name) = options.dispatcher_service_name {
+            let _ = write!(title, " of Event Dispatcher \"{dispatcher_service_name}\"");
+        }
+
+        let io = io(output)?;
+        if let Some(event) = options.event {
+            let _ = write!(title, " for \"{event}\" Event");
+            let registered_listeners = dispatcher.get_listeners(event);
+            io.title(&title)?;
+            render_event_listener_table(dispatcher, event, &registered_listeners, io)
+        } else {
+            title.push_str(" Grouped by Event");
+            let registered_listeners = registered_listeners(dispatcher, options);
+            io.title(&title)?;
+            for (event_listened, event_listeners) in registered_listeners {
+                io.section(&format!("\"{event_listened}\" event"))?;
+                render_event_listener_table(dispatcher, &event_listened, &event_listeners, io)?;
+            }
+            Ok(())
+        }
+    }
+
+    fn describe_callable(
+        &mut self,
+        output: &mut DescriptorOutput<'_, '_>,
+        callable: &CallableDescription,
+        options: &DescribeOptions<'_>,
+    ) -> Result<()> {
+        write_text(output, &format_callable_description(callable), options)
+    }
+
     fn describe_container_parameter(
         &mut self,
         output: &mut DescriptorOutput<'_, '_>,
@@ -1129,6 +1190,20 @@ fn available_dump(dump: &mut Dumper, available: bool, value: &Value) -> String {
 
 /// `$options['output']`: the `SymfonyStyle` the `txt` format writes the
 /// container with.
+/// `writeText($content, $options)`.
+fn write_text(
+    output: &mut DescriptorOutput<'_, '_>,
+    content: &str,
+    options: &DescribeOptions<'_>,
+) -> Result<()> {
+    let content = if options.raw_text {
+        symfony_console::php::strip_tags(content)
+    } else {
+        content.to_owned()
+    };
+    output.write(&content, options.raw_output.is_none_or(|raw| !raw))
+}
+
 fn io<'o, 's>(output: &'o mut DescriptorOutput<'_, 's>) -> Result<&'o mut SymfonyStyle<'s>> {
     output.style().ok_or_else(|| {
         ConsoleError::Thrown(Thrown::new(

@@ -19,16 +19,17 @@ use symfony_dependency_injection::container_builder::ContainerBuilder;
 use symfony_dependency_injection::parameter_bag::ParameterBag;
 use symfony_dependency_injection::reference::Reference;
 use symfony_dependency_injection::{Alias, Definition};
+use symfony_event_dispatcher::{EventDispatcherInterface, Listener};
 use symfony_routing::route::Route;
 use symfony_routing::route_collection::RouteCollection;
 
 use super::descriptor::{
-    ContainerEnvVar, DescribeOptions, Descriptor, DescriptorOutput, Factory,
+    CallableDescription, ContainerEnvVar, DescribeOptions, Descriptor, DescriptorOutput, Factory,
     ParameterDeprecationText, Service, aliases_of, all_deprecated, compile, deprecation_logs,
     deprecation_message, deprecation_of, di_error, factory_of, find_definitions_by_tag,
     format_parameter, format_value, get_class_description, get_decoration_stack,
     get_reverse_aliases, get_service_edges, invalid_argument, is_hidden, key_string, log_count,
-    log_field, method_calls, object_class, resolve_priority_service_tags,
+    log_field, method_calls, object_class, registered_listeners, resolve_priority_service_tags,
     resolve_service_definition, route_class, sort_parameters, sort_service_ids,
     sort_tagged_services_by_priority, sort_tags_by_priority, string,
 };
@@ -319,6 +320,29 @@ impl Descriptor for XmlDescriptor {
         Err(ConsoleError::Logic(
             "Using the XML format to debug environment variables is not supported.".to_owned(),
         ))
+    }
+
+    fn describe_event_dispatcher_listeners(
+        &mut self,
+        output: &mut DescriptorOutput<'_, '_>,
+        dispatcher: &dyn EventDispatcherInterface,
+        options: &DescribeOptions<'_>,
+    ) -> Result<()> {
+        write_document(
+            output,
+            &get_event_dispatcher_listeners_document(dispatcher, options),
+        )
+    }
+
+    fn describe_callable(
+        &mut self,
+        output: &mut DescriptorOutput<'_, '_>,
+        callable: &CallableDescription,
+        _options: &DescribeOptions<'_>,
+    ) -> Result<()> {
+        let mut dom = Document::default();
+        dom.append(get_callable_document(callable));
+        write_document(output, &dom)
     }
 
     fn describe_container_parameter(
@@ -750,4 +774,115 @@ fn get_container_alias_document(alias: &Alias, id: Option<&str>) -> Element {
     alias_xml.set_attribute("public", if alias.is_public() { "true" } else { "false" });
 
     alias_xml
+}
+
+/// `getEventDispatcherListenersDocument($eventDispatcher, $options)`.
+fn get_event_dispatcher_listeners_document(
+    dispatcher: &dyn EventDispatcherInterface,
+    options: &DescribeOptions<'_>,
+) -> Document {
+    let mut dom = Document::default();
+    let mut event_dispatcher_xml = Element::new("event-dispatcher");
+
+    if let Some(event) = options.event {
+        let registered_listeners = dispatcher.get_listeners(event);
+        append_event_listener_document(
+            dispatcher,
+            event,
+            &mut event_dispatcher_xml,
+            &registered_listeners,
+        );
+    } else {
+        for (event_listened, event_listeners) in registered_listeners(dispatcher, options) {
+            let mut event_xml = Element::new("event");
+            event_xml.set_attribute("name", &event_listened);
+
+            append_event_listener_document(
+                dispatcher,
+                &event_listened,
+                &mut event_xml,
+                &event_listeners,
+            );
+            event_dispatcher_xml.append(event_xml);
+        }
+    }
+
+    dom.append(event_dispatcher_xml);
+    dom
+}
+
+/// `appendEventListenerDocument($eventDispatcher, $event, $element, $eventListeners)`.
+fn append_event_listener_document(
+    dispatcher: &dyn EventDispatcherInterface,
+    event: &str,
+    element: &mut Element,
+    event_listeners: &[Listener],
+) {
+    for listener in event_listeners {
+        let mut callable_xml = get_callable_document(&CallableDescription::from_listener(listener));
+        let priority = dispatcher
+            .get_listener_priority(event, listener)
+            .map_or_else(String::new, |priority| priority.to_string());
+        callable_xml.set_attribute("priority", &priority);
+
+        element.append(callable_xml);
+    }
+}
+
+/// `getCallableDocument($callable)`: its `callable` element.
+fn get_callable_document(callable: &CallableDescription) -> Element {
+    let mut callable_xml = Element::new("callable");
+
+    match callable {
+        CallableDescription::ObjectMethod { class, method } => {
+            callable_xml.set_attribute("type", "function");
+            callable_xml.set_attribute("name", method);
+            callable_xml.set_attribute("class", class);
+        }
+        CallableDescription::StaticMethod { class, method } => {
+            callable_xml.set_attribute("type", "function");
+            if let Some(method) = method.strip_prefix("parent::") {
+                callable_xml.set_attribute("name", method);
+                callable_xml.set_attribute("class", class);
+                callable_xml.set_attribute("static", "true");
+                callable_xml.set_attribute("parent", "true");
+            } else {
+                callable_xml.set_attribute("name", method);
+                callable_xml.set_attribute("class", class);
+                callable_xml.set_attribute("static", "true");
+            }
+        }
+        CallableDescription::String(callable) => {
+            callable_xml.set_attribute("type", "function");
+            if let Some((class, name)) = callable.split_once("::") {
+                callable_xml.set_attribute("name", name.split("::").next().unwrap_or(name));
+                callable_xml.set_attribute("class", class);
+                callable_xml.set_attribute("static", "true");
+            } else {
+                callable_xml.set_attribute("name", callable);
+            }
+        }
+        CallableDescription::Closure {
+            name,
+            called_class,
+            has_this,
+        } => {
+            callable_xml.set_attribute("type", "closure");
+            if let Some(name) = name {
+                callable_xml.set_attribute("name", name);
+                if let Some(class) = called_class {
+                    callable_xml.set_attribute("class", class);
+                    if !has_this {
+                        callable_xml.set_attribute("static", "true");
+                    }
+                }
+            }
+        }
+        CallableDescription::Invokable(class) => {
+            callable_xml.set_attribute("type", "object");
+            callable_xml.set_attribute("name", class);
+        }
+    }
+
+    callable_xml
 }

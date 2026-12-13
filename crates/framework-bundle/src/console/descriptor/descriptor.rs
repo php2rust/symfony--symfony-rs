@@ -3,9 +3,11 @@
 //! share.
 //!
 //! Routes, route collections, the container, its parameters, env vars,
-//! definitions and aliases are ported. The event dispatcher and
-//! callables are not describable yet, so [`Describable`] has no variant
-//! for them.
+//! definitions, aliases, event dispatchers and callables are ported. A
+//! callable is described from a PHP value or an event listener, through
+//! [`CallableDescription`]: what each format reads of it (`is_array()`,
+//! `is_string()`, a `\Closure`'s reflection, `method_exists($callable,
+//! '__invoke')`).
 //!
 //! PHP reflection is the class registry of the container
 //! (`getReflectionClass()`), or, for a definition described alone, the
@@ -39,6 +41,8 @@ use symfony_dependency_injection::container_builder::{ContainerBuilder, EnvForma
 use symfony_dependency_injection::parameter_bag::{ParameterBag, ParameterDeprecation};
 use symfony_dependency_injection::reference::Reference;
 use symfony_dependency_injection::{Alias, Definition, InvalidBehavior};
+use symfony_event_dispatcher::{EventDispatcherInterface, Listener};
+use symfony_http_kernel::controller_resolver::ClosureObject;
 use symfony_routing::compiled_route::CompiledRoute;
 use symfony_routing::route::{self, Route};
 use symfony_routing::route_collection::RouteCollection;
@@ -60,6 +64,143 @@ pub enum Describable<'a> {
     Definition(&'a Definition),
     /// `Alias`.
     Alias(&'a Alias),
+    /// `EventDispatcherInterface`.
+    EventDispatcher(&'a dyn EventDispatcherInterface),
+    /// A callable.
+    Callable(&'a Value),
+}
+
+/// A callable, as the descriptors read it.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum CallableDescription {
+    /// `[$object, 'method']`: the object's class and the method.
+    ObjectMethod { class: String, method: String },
+    /// `['Class', 'method']` (the method may be `parent::method`).
+    StaticMethod { class: String, method: String },
+    /// `'function'` or `'Class::method'`.
+    String(String),
+    /// A `\Closure`: its name and `getClosureCalledClass()` (`None` when
+    /// anonymous), and whether `getClosureThis()` is set.
+    Closure {
+        name: Option<String>,
+        called_class: Option<String>,
+        has_this: bool,
+    },
+    /// An object with `__invoke()`: its class.
+    Invokable(String),
+}
+
+impl CallableDescription {
+    /// A callable value; `InvalidArgumentException` (`Callable is not
+    /// describable.`) for any other value.
+    pub fn from_value(callable: &Value) -> Result<Self> {
+        match callable {
+            Value::Array(array) => {
+                let mut values = array.values();
+                let target = values.next().cloned().unwrap_or(Value::Null);
+                let method = values.next().map_or_else(String::new, string);
+                Ok(match target {
+                    Value::Object(object) => Self::ObjectMethod {
+                        class: object.class().to_owned(),
+                        method,
+                    },
+                    other => Self::StaticMethod {
+                        class: string(&other),
+                        method,
+                    },
+                })
+            }
+            Value::String(s) => Ok(Self::String(s.to_string_lossy().into_owned())),
+            Value::Object(object) if object.class().eq_ignore_ascii_case("Closure") => {
+                let any: Arc<dyn std::any::Any + Send + Sync> = object.clone();
+                let Ok(closure) = any.downcast::<ClosureObject>() else {
+                    return Ok(Self::Closure {
+                        name: None,
+                        called_class: None,
+                        has_this: false,
+                    });
+                };
+                if closure.is_anonymous() {
+                    return Ok(Self::Closure {
+                        name: None,
+                        called_class: None,
+                        has_this: false,
+                    });
+                }
+                Ok(Self::Closure {
+                    name: Some(closure.name().to_owned()),
+                    called_class: closure.called_class().map(ToOwned::to_owned),
+                    has_this: closure.closure_this().is_some(),
+                })
+            }
+            Value::Object(object)
+                if object
+                    .methods()
+                    .iter()
+                    .any(|m| m.eq_ignore_ascii_case("__invoke")) =>
+            {
+                Ok(Self::Invokable(object.class().to_owned()))
+            }
+            _ => Err(ConsoleError::Thrown(Thrown::new(
+                "InvalidArgumentException",
+                "Callable is not describable.",
+                0,
+            ))),
+        }
+    }
+
+    /// An event listener. A closure made from a method
+    /// (`$object->method(...)`) is named by the method and the object's
+    /// class; any other closure is anonymous.
+    pub fn from_listener(listener: &Listener) -> Self {
+        match listener {
+            Listener::Closure(closure) => match closure.bound_method() {
+                Some((class, method)) => Self::Closure {
+                    name: Some(method.to_owned()),
+                    called_class: Some(class.to_owned()),
+                    has_this: true,
+                },
+                None => Self::Closure {
+                    name: None,
+                    called_class: None,
+                    has_this: false,
+                },
+            },
+            Listener::Function(name, _) => Self::String((*name).to_owned()),
+            Listener::Method(object, method) => Self::ObjectMethod {
+                class: object.class().to_owned(),
+                method: (*method).to_owned(),
+            },
+            Listener::Lazy(factory, method) => Self::ObjectMethod {
+                class: factory.name().unwrap_or("Closure").to_owned(),
+                method: (*method).to_owned(),
+            },
+            Listener::Invokable(object) => Self::Invokable(object.class().to_owned()),
+        }
+    }
+}
+
+/// The listeners `describeEventDispatcherListeners()` lists without an
+/// `event` option: those of the `events` option, or all of them, sorted
+/// by event name (`ksort()`).
+pub fn registered_listeners(
+    dispatcher: &dyn EventDispatcherInterface,
+    options: &DescribeOptions<'_>,
+) -> Vec<(String, Vec<Listener>)> {
+    let mut listeners = match options.events {
+        Some(events) => events
+            .iter()
+            .map(|event| ((*event).to_owned(), dispatcher.get_listeners(event)))
+            .collect(),
+        None => dispatcher.get_all_listeners(),
+    };
+    listeners.sort_by(|(a, _), (b, _)| {
+        compare(
+            &key_value(&Key::from(a.as_str())),
+            &key_value(&Key::from(b.as_str())),
+        )
+    });
+    listeners
 }
 
 /// A subclass of `Route`: its class name and its `compile()`.
@@ -123,6 +264,12 @@ pub struct DescribeOptions<'a> {
     pub is_debug: bool,
     /// `env-vars`.
     pub env_vars: bool,
+    /// `event`.
+    pub event: Option<&'a str>,
+    /// `events`.
+    pub events: Option<&'a [&'a str]>,
+    /// `dispatcher_service_name`.
+    pub dispatcher_service_name: Option<&'a str>,
 }
 
 /// An env var of `getContainerEnvVars()`.
@@ -280,6 +427,22 @@ pub trait Descriptor {
         envs: &[ContainerEnvVar],
         options: &DescribeOptions<'_>,
     ) -> Result<()>;
+
+    /// `describeEventDispatcherListeners($eventDispatcher, $options)`.
+    fn describe_event_dispatcher_listeners(
+        &mut self,
+        output: &mut DescriptorOutput<'_, '_>,
+        dispatcher: &dyn EventDispatcherInterface,
+        options: &DescribeOptions<'_>,
+    ) -> Result<()>;
+
+    /// `describeCallable($callable, $options)`.
+    fn describe_callable(
+        &mut self,
+        output: &mut DescriptorOutput<'_, '_>,
+        callable: &CallableDescription,
+        options: &DescribeOptions<'_>,
+    ) -> Result<()>;
 }
 
 /// `describe($output, $object, $options)`.
@@ -306,6 +469,13 @@ pub fn describe<D: Descriptor + ?Sized>(
         }
         Describable::Alias(alias) => {
             descriptor.describe_container_alias(output, alias, options, None)
+        }
+        Describable::EventDispatcher(dispatcher) => {
+            descriptor.describe_event_dispatcher_listeners(output, dispatcher, options)
+        }
+        Describable::Callable(callable) => {
+            let callable = CallableDescription::from_value(callable)?;
+            descriptor.describe_callable(output, &callable, options)
         }
         Describable::SharedContainerBuilder(container) if options.env_vars => {
             let envs = get_container_env_vars(container)?;
