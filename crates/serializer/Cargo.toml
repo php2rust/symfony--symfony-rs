@@ -22,7 +22,8 @@ dependency-injection = [
     "symfony-property-info/dependency-injection",
 ]
 
-# The YAML encoder (symfony/yaml is in upstream's require-dev only).
+# The YAML encoder and Mapping/Loader/YamlFileLoader.php (symfony/yaml is
+# in upstream's require-dev only).
 yaml = ["dep:symfony-yaml"]
 
 [dependencies]

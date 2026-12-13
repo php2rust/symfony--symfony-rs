@@ -80,11 +80,11 @@ Mapping/Factory/ClassMetadataFactoryInterface.php	ClassMetadataFactoryInterface	
 Mapping/Factory/ClassResolverTrait.php	ClassResolverTrait	15	ported	crates/serializer/src/mapping/factory.rs
 Mapping/Loader/AccessorCollisionResolverTrait.php	AccessorCollisionResolverTrait	72	ported	crates/serializer/src/mapping/loader/accessor_collision_resolver.rs
 Mapping/Loader/AttributeLoader.php	AttributeLoader	202	ported	crates/serializer/src/mapping/loader/attribute_loader.rs
-Mapping/Loader/FileLoader.php	FileLoader	15	pending	
+Mapping/Loader/FileLoader.php	FileLoader	15	ported	crates/serializer/src/mapping/loader/file_loader.rs
 Mapping/Loader/LoaderChain.php	LoaderChain	26	ported	crates/serializer/src/mapping/loader.rs
 Mapping/Loader/LoaderInterface.php	LoaderInterface	6	ported	crates/serializer/src/mapping/loader.rs
 Mapping/Loader/XmlFileLoader.php	XmlFileLoader	123	pending	
-Mapping/Loader/YamlFileLoader.php	YamlFileLoader	117	pending	
+Mapping/Loader/YamlFileLoader.php	YamlFileLoader	117	ported	crates/serializer/src/mapping/loader/yaml_file_loader.rs
 NameConverter/CamelCaseToSnakeCaseNameConverter.php	CamelCaseToSnakeCaseNameConverter	35	ported	crates/serializer/src/name_converter.rs
 NameConverter/MetadataAwareNameConverter.php	MetadataAwareNameConverter	103	ported	crates/serializer/src/name_converter.rs
 NameConverter/NameConverterInterface.php	NameConverterInterface	6	ported	crates/serializer/src/name_converter.rs

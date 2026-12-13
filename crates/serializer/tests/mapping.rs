@@ -4,6 +4,8 @@
 
 mod attribute_metadata_test;
 mod class_metadata_test;
+mod loader;
+pub mod test_class_metadata_factory;
 
 use php_value::{Key, PhpArray, Value};
 

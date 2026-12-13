@@ -3638,3 +3638,210 @@ fn testDoesntHaveIssuesWithUnionConstTypes() {
         .unwrap();
     assert_eq!(Value::from("bar"), read(&obj, "foo"));
 }
+
+/// `new ClassMetadataFactory(new YamlFileLoader(__DIR__.'/../Fixtures/$file'))`.
+fn yaml_factory(file: &str) -> Arc<ClassMetadataFactory> {
+    let path = declared::upstream_tests().join("Fixtures").join(file);
+    Arc::new(ClassMetadataFactory::new(Arc::new(
+        symfony_serializer::mapping::loader::YamlFileLoader::new(path.display().to_string())
+            .unwrap(),
+    )))
+}
+
+/// `new ObjectNormalizer($classMetadataFactory, new
+/// MetadataAwareNameConverter($classMetadataFactory))` over the YAML file.
+fn property_path_normalizer(file: &str) -> ObjectNormalizer {
+    declared::declare();
+    let factory = yaml_factory(file);
+    ObjectNormalizer::new(ObjectNormalizerArgs {
+        name_converter: Some(Arc::new(MetadataAwareNameConverter::new(
+            factory.clone(),
+            None,
+        ))),
+        class_metadata_factory: Some(factory),
+        ..ObjectNormalizerArgs::default()
+    })
+    .unwrap()
+}
+
+/// `new ObjectNormalizer($classMetadataFactory)` over the YAML file.
+fn property_path_normalizer_without_name_converter(file: &str) -> ObjectNormalizer {
+    declared::declare();
+    ObjectNormalizer::new(ObjectNormalizerArgs {
+        class_metadata_factory: Some(yaml_factory(file)),
+        ..ObjectNormalizerArgs::default()
+    })
+    .unwrap()
+}
+
+const PROPERTY_PATH_MAPPING: &str = "property-path-mapping.yaml";
+const PROPERTY_PATH_MAPPING_WITHOUT_GROUPS: &str = "property-path-mapping-without-groups.yaml";
+
+fn outer_with_inner(inner_foo: Option<&str>) -> php_value::Object {
+    let inner = declared::new(&local("ObjectInner"), &[]);
+    if let Some(value) = inner_foo {
+        write(&inner, "foo", value);
+    }
+    let outer = declared::new(&local("ObjectOuter"), &[]);
+    declared::call(&outer, "setInner", &[Value::Object(inner)]);
+    outer
+}
+
+#[test]
+fn testNormalizeWithPropertyPath() {
+    let normalizer = property_path_normalizer(PROPERTY_PATH_MAPPING);
+    let dummy = outer_with_inner(Some("foo"));
+    assert_eq!(
+        Value::Array(php_array!["inner_foo" => "foo"]),
+        norm(
+            &normalizer,
+            &Value::Object(dummy),
+            Some("json"),
+            &php_array!["groups" => "read"]
+        )
+    );
+}
+
+#[test]
+fn testNormalizeWithPropertyPathDoesNotDependOnTheFirstNormalizedObject() {
+    let normalizer = property_path_normalizer(PROPERTY_PATH_MAPPING);
+    let class = local("ObjectWithNullableInner");
+    let error = normalizer
+        .normalize(&declared::value(&class, &[]), Some("json"), &php_array!["groups" => "read"])
+        .expect_err("Expected a \"Symfony\\Component\\PropertyAccess\\Exception\\UnexpectedTypeException\".");
+    assert!(
+        error.is_a("Symfony\\Component\\PropertyAccess\\Exception\\UnexpectedTypeException"),
+        "{error:?}"
+    );
+
+    let dummy = declared::new(&class, &[]);
+    let inner = declared::new(&local("ObjectInner"), &[]);
+    write(&inner, "foo", "foo");
+    write(&dummy, "inner", Value::Object(inner));
+    assert_eq!(
+        Value::Array(php_array!["inner_foo" => "foo"]),
+        norm(
+            &normalizer,
+            &Value::Object(dummy),
+            Some("json"),
+            &php_array!["groups" => "read"]
+        )
+    );
+}
+
+#[test]
+fn testNormalizeWithPropertyPathSkipsUninitializedPropertiesPerObject() {
+    let normalizer = property_path_normalizer(PROPERTY_PATH_MAPPING);
+    let class = local("ObjectWithUninitializedInner");
+    let dummy = declared::new(&class, &[]);
+    let inner = declared::new(&local("ObjectInner"), &[]);
+    write(&inner, "foo", "foo");
+    write(&dummy, "inner", Value::Object(inner));
+    let context = php_array!["groups" => "read"];
+    assert_eq!(
+        Value::Array(PhpArray::new()),
+        norm(
+            &normalizer,
+            &declared::value(&class, &[]),
+            Some("json"),
+            &context
+        )
+    );
+    assert_eq!(
+        Value::Array(php_array!["inner_foo" => "foo"]),
+        norm(&normalizer, &Value::Object(dummy), Some("json"), &context)
+    );
+}
+
+#[test]
+fn testDenormalizeWithPropertyPath() {
+    let normalizer = property_path_normalizer(PROPERTY_PATH_MAPPING);
+    let dummy = outer_with_inner(None);
+    let obj = denorm(
+        &normalizer,
+        php_array!["inner_foo" => "foo"],
+        &local("ObjectOuter"),
+        Some("json"),
+        &php_array!["object_to_populate" => Value::Object(dummy), "groups" => "read"],
+    )
+    .unwrap();
+    assert_equals(Value::Object(outer_with_inner(Some("foo"))), &obj);
+}
+
+#[test]
+fn testDenormalizeWithPropertyPathIndex() {
+    let normalizer = property_path_normalizer(PROPERTY_PATH_MAPPING);
+    let obj = denorm(
+        &normalizer,
+        php_array!["first_value" => "foo"],
+        &local("ObjectWithArrayProperty"),
+        Some("json"),
+        &php_array!["groups" => "read"],
+    )
+    .unwrap();
+    assert_eq!(
+        Value::Array(php_array!["first" => "foo"]),
+        read(&obj, "values")
+    );
+}
+
+#[test]
+fn testDenormalizeWithPropertyPathAndWithoutGroups() {
+    let normalizer = property_path_normalizer(PROPERTY_PATH_MAPPING_WITHOUT_GROUPS);
+    let dummy = outer_with_inner(None);
+    let obj = denorm(
+        &normalizer,
+        php_array!["inner_foo" => "foo"],
+        &local("ObjectOuter"),
+        Some("json"),
+        &php_array!["object_to_populate" => Value::Object(dummy)],
+    )
+    .unwrap();
+    assert_eq!(Value::from("foo"), read(&call(&obj, "getInner"), "foo"));
+}
+
+#[test]
+fn testDenormalizeWithPropertyPathIndexAndWithoutGroups() {
+    let normalizer = property_path_normalizer(PROPERTY_PATH_MAPPING_WITHOUT_GROUPS);
+    let obj = denorm(
+        &normalizer,
+        php_array!["first_value" => "foo"],
+        &local("ObjectWithArrayProperty"),
+        Some("json"),
+        &PhpArray::new(),
+    )
+    .unwrap();
+    assert_eq!(
+        Value::Array(php_array!["first" => "foo"]),
+        read(&obj, "values")
+    );
+}
+
+#[test]
+fn testDenormalizeIgnoresUndeclaredPropertyPathWithClassMetadata() {
+    let normalizer = property_path_normalizer_without_name_converter(PROPERTY_PATH_MAPPING);
+    let dummy = outer_with_inner(None);
+    let obj = denorm(
+        &normalizer,
+        php_array!["inner.bar" => "bar"],
+        &local("ObjectOuter"),
+        Some("json"),
+        &php_array!["object_to_populate" => Value::Object(dummy)],
+    )
+    .unwrap();
+    assert_eq!(Value::Null, read(&call(&obj, "getInner"), "bar"));
+}
+
+#[test]
+fn testDenormalizeIgnoresUndeclaredPropertyPathIndexWithClassMetadata() {
+    let normalizer = property_path_normalizer_without_name_converter(PROPERTY_PATH_MAPPING);
+    let obj = denorm(
+        &normalizer,
+        php_array!["values[second]" => "foo"],
+        &local("ObjectWithArrayProperty"),
+        Some("json"),
+        &PhpArray::new(),
+    )
+    .unwrap();
+    assert_eq!(Value::Array(PhpArray::new()), read(&obj, "values"));
+}
