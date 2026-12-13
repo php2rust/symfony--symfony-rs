@@ -6,6 +6,10 @@
 
 pub mod abstract_controller;
 pub mod controller_helper;
+pub mod redirect_controller;
+pub mod template_controller;
 
 pub use abstract_controller::{AbstractController, Error};
 pub use controller_helper::ControllerHelper;
+pub use redirect_controller::{IgnoreAttributes, RedirectController};
+pub use template_controller::TemplateController;
