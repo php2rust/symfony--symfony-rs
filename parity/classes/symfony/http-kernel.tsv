@@ -101,7 +101,7 @@ EventListener/CacheAttributeListener.php	CacheAttributeListener	212	ported	crate
 EventListener/ControllerAttributesListener.php	ControllerAttributesListener	88	ported	crates/http-kernel/src/controller_attributes_listener.rs
 EventListener/DebugHandlersListener.php	DebugHandlersListener	88	ported	crates/http-kernel/src/debug_handlers_listener.rs
 EventListener/DisallowRobotsIndexingListener.php	DisallowRobotsIndexingListener	20	ported	crates/http-kernel/src/disallow_robots_indexing_listener.rs
-EventListener/DumpListener.php	DumpListener	41	pending	
+EventListener/DumpListener.php	DumpListener	41	ported	crates/http-kernel/src/dump_listener.rs
 EventListener/ErrorListener.php	ErrorListener	193	ported	crates/http-kernel/src/error_listener.rs
 EventListener/FragmentListener.php	FragmentListener	50	ported	crates/http-kernel/src/fragment_listener.rs
 EventListener/IsSignatureValidAttributeListener.php	IsSignatureValidAttributeListener	49	ported	crates/http-kernel/src/is_signature_valid_attribute_listener.rs
