@@ -42,9 +42,16 @@ impl DerefMut for RedirectResponse {
     }
 }
 
+/// `Symfony\Component\HttpFoundation\RedirectResponse`.
+pub const CLASS: &str = "Symfony\\Component\\HttpFoundation\\RedirectResponse";
+
 impl From<RedirectResponse> for Response {
+    /// The response, still an instance of `RedirectResponse`
+    /// ([`Response::redirect_target_url`], [`Response::class`]).
     fn from(response: RedirectResponse) -> Self {
-        response.response
+        let mut base = response.response;
+        base.set_redirect_target(response.target_url);
+        base
     }
 }
 
