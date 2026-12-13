@@ -69,6 +69,7 @@ mod routing_router_test;
 mod secrets_command;
 mod security_recorded;
 mod security_test;
+mod serializer_cache_warmer_test;
 mod serializer_error_renderer_test;
 mod service_files_recorded;
 mod session_test;
