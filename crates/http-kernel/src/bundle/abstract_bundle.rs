@@ -140,6 +140,10 @@ impl<B: AbstractBundleSubclass> BaseBundleInterface for AbstractBundle<B> {
         self.base.set_container(container);
     }
 
+    fn compiler_pass(&self) -> Option<symfony_dependency_injection::compiler::Pass> {
+        self.base.compiler_pass()
+    }
+
     fn instance_of(&self, class: &str) -> bool {
         is_one_of(class, &BUNDLE_PARENTS)
             || is_one_of(

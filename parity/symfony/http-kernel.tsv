@@ -4,7 +4,7 @@ Tests/Attribute/RateLimitTest.php	RateLimitTest::testMethodsAreNormalized	ported
 Tests/Attribute/RateLimitTest.php	RateLimitTest::testTokensMustBePositive	ported	crates/http-kernel/tests/rate_limit_attribute_listener_test.rs::testTokensMustBePositive
 Tests/Attribute/WithLogLevelTest.php	WithLogLevelTest::testWithInvalidLogLevel	ported	crates/http-kernel/tests/with_log_level_test.rs::testWithInvalidLogLevel
 Tests/Attribute/WithLogLevelTest.php	WithLogLevelTest::testWithValidLogLevel	ported	crates/http-kernel/tests/with_log_level_test.rs::testWithValidLogLevel
-Tests/Bundle/BundleTest.php	BundleTest::testBundleAsCompilerPass	pending	
+Tests/Bundle/BundleTest.php	BundleTest::testBundleAsCompilerPass	ported	crates/http-kernel/tests/bundle_test.rs::testBundleAsCompilerPass
 Tests/Bundle/BundleTest.php	BundleTest::testBundleNameCanBeExplicitlyProvided	ported	crates/http-kernel/tests/bundle_test.rs::testBundleNameCanBeExplicitlyProvided
 Tests/Bundle/BundleTest.php	BundleTest::testBundleNameIsGuessedFromClass	ported	crates/http-kernel/tests/bundle_test.rs::testBundleNameIsGuessedFromClass
 Tests/Bundle/BundleTest.php	BundleTest::testGetContainerExtension	ported	crates/http-kernel/tests/bundle_test.rs::testGetContainerExtension
@@ -269,7 +269,7 @@ Tests/DataCollector/DumpDataCollectorTest.php	DumpDataCollectorTest::testFlushNo
 Tests/DataCollector/DumpDataCollectorTest.php	DumpDataCollectorTest::testNonceFallsBackToScriptNonceForStyle	pending	
 Tests/DataCollector/DumpDataCollectorTest.php	DumpDataCollectorTest::testNonceIsForwardedToHtmlDumperOnGetDumps	pending	
 Tests/DataCollector/DumpDataCollectorTest.php	DumpDataCollectorTest::testNullContentTypeWithNoDebugEnv	pending	
-Tests/DataCollector/EventDataCollectorTest.php	EventDataCollectorTest::testGettersOfTheDefaultDispatcherWorkAfterUnserialize	pending	
+Tests/DataCollector/EventDataCollectorTest.php	EventDataCollectorTest::testGettersOfTheDefaultDispatcherWorkAfterUnserialize	ported	crates/http-kernel/tests/event_data_collector_test.rs::testGettersOfTheDefaultDispatcherWorkAfterUnserialize
 Tests/DataCollector/ExceptionDataCollectorTest.php	ExceptionDataCollectorTest::testCollect	pending	
 Tests/DataCollector/ExceptionDataCollectorTest.php	ExceptionDataCollectorTest::testCollectWithoutException	pending	
 Tests/DataCollector/ExceptionDataCollectorTest.php	ExceptionDataCollectorTest::testReset	pending	
@@ -510,8 +510,8 @@ Tests/EventListener/LocaleListenerTest.php	LocaleListenerTest::testRequestUnavai
 Tests/EventListener/LocaleListenerTest.php	LocaleListenerTest::testRequestVaryByLanguageAttributeIsSetIfUsingAcceptLanguageHeader	ported	crates/http-kernel/tests/locale_listener_test.rs::testRequestVaryByLanguageAttributeIsSetIfUsingAcceptLanguageHeader
 Tests/EventListener/LocaleListenerTest.php	LocaleListenerTest::testRouterResetWithParentRequestOnKernelFinishRequest	ported	crates/http-kernel/tests/locale_listener_test.rs::testRouterResetWithParentRequestOnKernelFinishRequest
 Tests/EventListener/LocaleListenerTest.php	LocaleListenerTest::testSetDefaultLocaleSetsRouterContext	ported	crates/http-kernel/tests/locale_listener_test.rs::testSetDefaultLocaleSetsRouterContext
-Tests/EventListener/ProfilerListenerTest.php	ProfilerListenerTest::testCollectParameter	pending	
-Tests/EventListener/ProfilerListenerTest.php	ProfilerListenerTest::testKernelTerminate	pending	
+Tests/EventListener/ProfilerListenerTest.php	ProfilerListenerTest::testCollectParameter	ported	crates/http-kernel/tests/profiler_listener_test.rs::testCollectParameter
+Tests/EventListener/ProfilerListenerTest.php	ProfilerListenerTest::testKernelTerminate	ported	crates/http-kernel/tests/profiler_listener_test.rs::testKernelTerminate
 Tests/EventListener/RateLimitAttributeListenerTest.php	RateLimitAttributeListenerTest::testAccepted	ported	crates/http-kernel/tests/rate_limit_attribute_listener_test.rs::testAccepted
 Tests/EventListener/RateLimitAttributeListenerTest.php	RateLimitAttributeListenerTest::testClosureKey	ported	crates/http-kernel/tests/rate_limit_attribute_listener_test.rs::testClosureKey
 Tests/EventListener/RateLimitAttributeListenerTest.php	RateLimitAttributeListenerTest::testDefaultKeyDoesNotDependOnTheMethod	ported	crates/http-kernel/tests/rate_limit_attribute_listener_test.rs::testDefaultKeyDoesNotDependOnTheMethod
@@ -970,8 +970,8 @@ Tests/KernelTest.php	KernelTest::testHandleCallsHandleOnHttpKernel	ported	crates
 Tests/KernelTest.php	KernelTest::testHttpCacheHandlesRequestsAfterKernelBoot	ported	crates/http-kernel/tests/kernel_test.rs::testHttpCacheHandlesRequestsAfterKernelBoot
 Tests/KernelTest.php	KernelTest::testInitializeBundleThrowsExceptionWhenRegisteringTwoBundlesWithTheSameName	ported	crates/http-kernel/tests/kernel_test.rs::testInitializeBundleThrowsExceptionWhenRegisteringTwoBundlesWithTheSameName
 Tests/KernelTest.php	KernelTest::testInitializeContainerClearsOldContainers	pending	
-Tests/KernelTest.php	KernelTest::testKernelExtension	pending	
-Tests/KernelTest.php	KernelTest::testKernelPass	pending	
+Tests/KernelTest.php	KernelTest::testKernelExtension	ported	crates/http-kernel/tests/kernel_test.rs::testKernelExtension
+Tests/KernelTest.php	KernelTest::testKernelPass	ported	crates/http-kernel/tests/kernel_test.rs::testKernelPass
 Tests/KernelTest.php	KernelTest::testKernelReset	pending	
 Tests/KernelTest.php	KernelTest::testKernelStartTimeIsResetWhileBootingAlreadyBootedKernel	ported	crates/http-kernel/tests/kernel_test.rs::testKernelStartTimeIsResetWhileBootingAlreadyBootedKernel
 Tests/KernelTest.php	KernelTest::testKernelWithoutBundles	ported	crates/http-kernel/tests/kernel_test.rs::testKernelWithoutBundles
@@ -983,15 +983,15 @@ Tests/KernelTest.php	KernelTest::testLocateResourceThrowsExceptionWhenNameIsUnsa
 Tests/KernelTest.php	KernelTest::testLocateResourceThrowsExceptionWhenResourceDoesNotExist	ported	crates/http-kernel/tests/kernel_test.rs::testLocateResourceThrowsExceptionWhenResourceDoesNotExist
 Tests/KernelTest.php	KernelTest::testProjectDirExtension	ported	crates/http-kernel/tests/kernel_test.rs::testProjectDirExtension
 Tests/KernelTest.php	KernelTest::testSerialize	ported	crates/http-kernel/tests/kernel_test.rs::testSerialize
-Tests/KernelTest.php	KernelTest::testServicesAreNotResetBetweenHttpCacheFragments	pending	
-Tests/KernelTest.php	KernelTest::testServicesResetter	pending	
+Tests/KernelTest.php	KernelTest::testServicesAreNotResetBetweenHttpCacheFragments	ported	crates/http-kernel/tests/kernel_test.rs::testServicesAreNotResetBetweenHttpCacheFragments
+Tests/KernelTest.php	KernelTest::testServicesResetter	ported	crates/http-kernel/tests/kernel_test.rs::testServicesResetter
 Tests/KernelTest.php	KernelTest::testShutdownCallsShutdownOnAllBundles	ported	crates/http-kernel/tests/kernel_test.rs::testShutdownCallsShutdownOnAllBundles
 Tests/KernelTest.php	KernelTest::testShutdownGivesNullContainerToAllBundles	ported	crates/http-kernel/tests/kernel_test.rs::testShutdownGivesNullContainerToAllBundles
 Tests/KernelTest.php	KernelTest::testSourceDateEpoch	pending	
 Tests/KernelTest.php	KernelTest::testSourceDateEpochWithKernelContainerBuildTime	pending	
 Tests/KernelTest.php	KernelTest::testTerminateDelegatesTerminationOnlyForTerminableInterface	ported	crates/http-kernel/tests/kernel_test.rs::testTerminateDelegatesTerminationOnlyForTerminableInterface
 Tests/KernelTest.php	KernelTest::testTerminateFallsBackToHttpKernelWhenHttpCacheIsNotTerminable	ported	crates/http-kernel/tests/kernel_test.rs::testTerminateFallsBackToHttpKernelWhenHttpCacheIsNotTerminable
-Tests/KernelTest.php	KernelTest::testTerminateGoesThroughHttpCache	pending	
+Tests/KernelTest.php	KernelTest::testTerminateGoesThroughHttpCache	ported	crates/http-kernel/tests/kernel_test.rs::testTerminateGoesThroughHttpCache
 Tests/KernelTest.php	KernelTest::testTerminateReturnsSilentlyIfKernelIsNotBooted	ported	crates/http-kernel/tests/kernel_test.rs::testTerminateReturnsSilentlyIfKernelIsNotBooted
 Tests/KernelTest.php	KernelTest::testTrustedParameters	ported	crates/http-kernel/tests/kernel_test.rs::testTrustedParameters
 Tests/KernelTest.php	KernelTest::testWarmup	ported	crates/http-kernel/tests/kernel_test.rs::testWarmup
