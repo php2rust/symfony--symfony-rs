@@ -1,7 +1,7 @@
 //! Port of Symfony\Bundle\FrameworkBundle\Tests\Functional\RunCommandTest.php.
 //!
 //! The kernel is upstream's functional `AppKernel` with the `RunCommand`
-//! test case (`functional_app`; its services in `functional_run_command`).
+//! test case (`functional_app`; its services in `functional_console_commands`).
 //! Each run is also compared with PHP's (`data/functional/RunCommand.json`).
 //!
 //! Upstream: symfony/framework-bundle Tests/Functional/RunCommandTest.php

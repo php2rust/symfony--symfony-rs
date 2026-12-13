@@ -387,6 +387,24 @@ $cases = [
             'Symfony\\Bundle\\FrameworkBundle\\Tests\\Fixtures\\TaggedItem',
         ],
     ],
+    'ConsoleArgumentResolver' => [
+        'requires' => ['symfony/console', 'symfony/translation'],
+        'var_dir' => 'FBConsoleArgumentResolverTest',
+        // Argument's name conversion uses symfony/string (see above).
+        'normalizer_stand_in' => true,
+        'kernels' => [
+            'config.yml' => ['config.yml', 'fbconsoleargumentresolvertestconsoleargumentresolver', false],
+        ],
+        // ConsoleArgumentResolverTest's runs, by test: an application of
+        // the kernel in an ApplicationTester, its inputs run in turn.
+        'application_runs' => [
+            'testCustomArgumentResolver' => [['command' => 'app:custom-type', 'name' => 'test-value', 'count' => '10', 'status' => 'inactive', '--format' => 'xml']],
+            'testAdvancedFeatures' => [['command' => 'app:advanced', 'name' => 'test-advanced']],
+            'testValidatedMapInputWithValidData' => [['command' => 'app:validated-input', 'name' => 'John', '--email' => 'john@example.com']],
+            'testValidatedMapInputWithInvalidData' => [['command' => 'app:validated-input', 'name' => '', '--email' => 'not-an-email']],
+            'testValueResolverAutoconfiguration' => [['command' => 'app:resolver-test', 'scenario' => 'auto-tagged'], ['command' => 'app:resolver-test', 'scenario' => 'targeted']],
+        ],
+    ],
     'RunCommand' => [
         'requires' => ['symfony/console'],
         'var_dir' => 'FBRunCommandTest',
@@ -611,6 +629,22 @@ foreach ($case['kernels'] as $key => [$rootConfig, $environment, $debug]) {
                 $run = ['exception' => [$e::class, $e->getMessage()]];
             }
             $kernels[$key]['commands'][$name][] = $run;
+        }
+    }
+    // An ApplicationTester's runs of a FrameworkBundle application of the
+    // booted kernel (without auto exit), with today's date.
+    foreach ($case['application_runs'] ?? [] as $test => $inputs) {
+        $application = new Symfony\Bundle\FrameworkBundle\Console\Application($kernel);
+        $application->setAutoExit(false);
+        $tester = new Symfony\Component\Console\Tester\ApplicationTester($application);
+        foreach ($inputs as $input) {
+            $status = $tester->run($input);
+            $kernels[$key]['application_runs'][$test][] = [
+                'input' => $input,
+                'status' => $status,
+                'display' => $root($tester->getDisplay()),
+                'date' => date('Y-m-d'),
+            ];
         }
     }
     // ConsoleCommandAssertionsTrait::runCommand(): an application of the
