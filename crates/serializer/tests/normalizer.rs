@@ -13,6 +13,7 @@ mod date_time_zone_normalizer_test;
 mod form_error_normalizer_test;
 mod json_serializable_normalizer_test;
 mod number_normalizer_test;
+mod object_normalizer_test;
 mod problem_normalizer_test;
 mod property_normalizer_test;
 mod translatable_normalizer_test;
