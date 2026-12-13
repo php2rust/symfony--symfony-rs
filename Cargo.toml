@@ -8,6 +8,7 @@ members = [
     "crates/rate-limiter",
     "crates/lock",
     "crates/web-link",
+    "crates/uid",
     "crates/messenger",
     "crates/clock",
     "crates/string",

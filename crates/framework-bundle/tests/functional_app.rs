@@ -172,9 +172,15 @@ static SERIALIZER: LazyLock<Json> = LazyLock::new(|| {
         .expect("data/functional/Serializer.json")
 });
 
+/// What PHP gave for the test case `AutowiringTypes`.
+static AUTOWIRING_TYPES: LazyLock<Json> = LazyLock::new(|| {
+    serde_json::from_str(include_str!("data/functional/AutowiringTypes.json"))
+        .expect("data/functional/AutowiringTypes.json")
+});
+
 /// The test cases this port has: their directories in upstream's `app/`,
 /// which the recordings are named after.
-const TEST_CASES: [&str; 19] = [
+const TEST_CASES: [&str; 20] = [
     "TestServiceContainer",
     "MimeType",
     "AnnotatedController",
@@ -194,6 +200,7 @@ const TEST_CASES: [&str; 19] = [
     "RunCommand",
     "ConsoleArgumentResolver",
     "Serializer",
+    "AutowiringTypes",
 ];
 
 /// What PHP gave for the test case `test_case`
@@ -219,6 +226,7 @@ pub fn data(test_case: &str) -> Option<&'static Json> {
         "RunCommand" => Some(&RUN_COMMAND),
         "ConsoleArgumentResolver" => Some(&CONSOLE_ARGUMENT_RESOLVER),
         "Serializer" => Some(&SERIALIZER),
+        "AutowiringTypes" => Some(&AUTOWIRING_TYPES),
         _ => None,
     }
 }
@@ -415,6 +423,7 @@ fn classes(root: &str, data: &Json) -> ClassRegistry {
     super::functional_sub_request_controller::register_services(&mut registry);
     super::functional_console_commands::register_services(&mut registry);
     super::functional_serializer::register_services(&mut registry);
+    super::autowiring_types_test::register_services(&mut registry);
     // PHP's internal functions and `Closure::fromCallable()`, which
     // reflection and `is_callable()` know without an autoloader.
     for name in data["functions"].as_array().expect("functions") {

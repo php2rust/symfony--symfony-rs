@@ -66,7 +66,7 @@ included, with 0 failed and 3 ignored (December 8, 2026, after
 | [`symfony-error-handler`](crates/error-handler/README.md) | `symfony/error-handler` | FlattenException, FileLinkFormatter, HtmlErrorRenderer (the error pages, compared with PHP's; no PHP stack traces); not yet ErrorHandler, DebugClassLoader |
 | [`symfony-browser-kit`](crates/browser-kit/README.md) | `symfony/browser-kit` | AbstractBrowser over a client (URIs, server parameters, cookies, history, redirects, meta refresh, links and forms), Cookie, CookieJar, History, Request, Response, the test constraints; not yet HttpBrowser |
 | [`symfony-http-client`](crates/http-client/README.md), [contracts](crates/http-client-contracts/README.md) | `symfony/http-client` | `HttpClientTrait` (option checks, URL parsing and resolution, bodies), HttpOptions, Dechunker, `MockHttpClient` with `MockResponse` and `JsonMockResponse`, the response event loop, chunks and exceptions; `OPTIONS_DEFAULTS` and the contract interfaces; `NativeHttpClient` (own port of PHP's `http://` wrapper, rustls), `CurlHttpClient` (libcurl through the `curl` crate), `ScopingHttpClient`, `HttpClient::create()`, `toStream()` and `StreamWrapper`, `AsyncResponse` and `AsyncDecoratorTrait`, `NoPrivateNetworkHttpClient`, `DnsResolvingHttpClient`, `RetryableHttpClient`, `TraceableHttpClient`, `EventSourceHttpClient`, `UriTemplateHttpClient`, `HarFileResponseFactory`, `HttpClientDataCollector`, `CachingHttpClient`, `GuzzleHttpHandler`, `Psr18Client`, `HttplugClient` |
-| [`symfony-yaml`](crates/yaml/README.md), [`symfony-dotenv`](crates/dotenv/README.md), [`symfony-finder`](crates/finder/README.md), [`symfony-css-selector`](crates/css-selector/README.md), [`symfony-dom-crawler`](crates/dom-crawler/README.md), [`symfony-options-resolver`](crates/options-resolver/README.md), [`symfony-stopwatch`](crates/stopwatch/README.md), [`symfony-clock`](crates/clock/README.md), [`symfony-expression-language`](crates/expression-language/README.md), [`symfony-intl`](crates/intl/README.md), [`symfony-web-link`](crates/web-link/README.md) | the same names | Complete: no pending upstream test (`parity/done.txt`) |
+| [`symfony-yaml`](crates/yaml/README.md), [`symfony-dotenv`](crates/dotenv/README.md), [`symfony-finder`](crates/finder/README.md), [`symfony-css-selector`](crates/css-selector/README.md), [`symfony-dom-crawler`](crates/dom-crawler/README.md), [`symfony-options-resolver`](crates/options-resolver/README.md), [`symfony-stopwatch`](crates/stopwatch/README.md), [`symfony-clock`](crates/clock/README.md), [`symfony-expression-language`](crates/expression-language/README.md), [`symfony-intl`](crates/intl/README.md), [`symfony-web-link`](crates/web-link/README.md), [`symfony-uid`](crates/uid/README.md) | the same names | Complete: no pending upstream test (`parity/done.txt`) |
 | [`psr-log`](https://github.com/php2rust/php-fig--log-rs) | `psr/log` | The contracts |
 | [`psr-cache`](https://github.com/php2rust/php-fig--cache-rs) | `psr/cache` | The PSR-6 interfaces |
 | `symfony-deprecation-contracts` | `symfony/deprecation-contracts` | The [workspace deprecation-contracts crate](crates/deprecation-contracts) provides the shared handler |
@@ -273,7 +273,7 @@ percentage; later changes are authoritative in `parity/`):
 | symfony/filesystem | 157 | 75 | 0 | 82 |
 | symfony/finder | 143 | 139 | 4 | 0 |
 | symfony/form | 2,734 | 1,708 | 3 | 1,023 |
-| symfony/framework-bundle | 1,089 | 1,019 | 7 | 63 |
+| symfony/framework-bundle | 1,089 | 1,021 | 7 | 61 |
 | symfony/html-sanitizer | 73 | 0 | 0 | 73 |
 | symfony/http-client-contracts | 0 | 0 | 0 | 0 |
 | symfony/http-client | 941 | 789 | 145 | 7 |
@@ -294,7 +294,7 @@ percentage; later changes are authoritative in `parity/`):
 | symfony/security-core | 158 | 93 | 0 | 65 |
 | symfony/security-csrf | 109 | 109 | 0 | 0 |
 | symfony/security-http | 503 | 187 | 6 | 310 |
-| symfony/serializer | 1,101 | 1,056 | 8 | 37 |
+| symfony/serializer | 1,101 | 1,079 | 8 | 14 |
 | symfony/service-contracts | 0 | 0 | 0 | 0 |
 | symfony/stopwatch | 33 | 33 | 0 | 0 |
 | symfony/string | 266 | 235 | 1 | 30 |
@@ -303,13 +303,14 @@ percentage; later changes are authoritative in `parity/`):
 | symfony/twig-bridge | 2,021 | 1,503 | 8 | 510 |
 | symfony/twig-bundle | 43 | 39 | 1 | 3 |
 | symfony/type-info | 175 | 174 | 1 | 0 |
+| symfony/uid | 153 | 153 | 0 | 0 |
 | symfony/validator | 1,399 | 1,367 | 30 | 2 |
 | symfony/var-dumper | 237 | 49 | 12 | 176 |
 | symfony/var-exporter | 119 | 2 | 0 | 117 |
 | symfony/web-link | 18 | 18 | 0 | 0 |
 | symfony/web-profiler-bundle | 90 | 0 | 0 | 90 |
 | symfony/yaml | 342 | 341 | 1 | 0 |
-| **Total** | **22,525** | **16,578** | **518** | **5,429** |
+| **Total** | **22,678** | **16,756** | **518** | **5,404** |
 
 The packages that moved to their own php2rust repositories keep their test
 manifests there. Snapshot of those manifests, December 10, 2026 (each

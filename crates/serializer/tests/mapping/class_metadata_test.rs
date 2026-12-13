@@ -7,9 +7,17 @@
 use symfony_serializer::mapping::serialization::{
     serialize_class_metadata, unserialize_class_metadata,
 };
-use symfony_serializer::mapping::{AttributeMetadata, ClassDiscriminatorMapping, ClassMetadata};
+use symfony_serializer::mapping::{
+    AttributeMetadata, ClassDiscriminatorMapping, ClassMetadata, ClassMetadataInterface,
+};
 
 use super::groups;
+
+#[test]
+fn testInterface() {
+    let class_metadata = ClassMetadata::new("name", None);
+    let _: &dyn ClassMetadataInterface = &class_metadata;
+}
 
 #[test]
 fn testAttributeMetadata() {

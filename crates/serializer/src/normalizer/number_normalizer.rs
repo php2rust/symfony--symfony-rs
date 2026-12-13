@@ -1,24 +1,22 @@
 //! Port of Symfony\Component\Serializer\Normalizer\NumberNormalizer.php:
-//! a `BcMath\Number` (php-value's `BcNumber`) as its string and back.
-//!
-//! This port has no `\GMP` class, as PHP without the gmp extension: a
-//! `GMP` value is never supported, and denormalizing into `GMP` throws
-//! PHP's `Class "GMP" not found`.
+//! a `BcMath\Number` (php-value's `BcNumber`) or a `\GMP`
+//! ([`crate::php::gmp::Gmp`]) as its string and back.
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
 //! Upstream: symfony/serializer Normalizer/NumberNormalizer.php
 
+use php_value::Value;
 use php_value::bcmath::BcNumber;
-use php_value::{Thrown, Value};
 
 use super::date_time_zone_normalizer::deserialization_path;
 use super::{DenormalizerInterface, NormalizerInterface, SupportedTypes, SupportedTypesInterface};
 use crate::exception::Error;
+use crate::php::gmp::Gmp;
 use crate::{Context, Result, SerializerComponent, php};
 
 /// `\GMP::class`.
-const GMP: &str = "GMP";
+const GMP: &str = Gmp::CLASS;
 
 /// `NumberNormalizer`.
 #[derive(Debug, Default, Clone, Copy)]
@@ -102,16 +100,13 @@ impl DenormalizerInterface for NumberNormalizer {
             return Err(not_normalizable(ty, &data, context));
         }
 
-        if ty == GMP {
-            return Err(Error::php(Thrown::new(
-                "Error",
-                "Class \"GMP\" not found",
-                0,
-            )));
-        }
-
-        match BcNumber::new(&data) {
-            Ok(number) => Ok(Value::new_object(number)),
+        let created = if ty == GMP {
+            Gmp::new(&data).map(Gmp::value)
+        } else {
+            BcNumber::new(&data).map(Value::new_object)
+        };
+        match created {
+            Ok(number) => Ok(number),
             Err(e) if e.class == "ValueError" => {
                 Err(not_normalizable(ty, &data, context).with_previous(Error::php(e)))
             }
