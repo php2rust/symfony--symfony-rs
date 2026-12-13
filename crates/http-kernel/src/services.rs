@@ -1453,6 +1453,9 @@ fn attributes_by_event(value: &Value) -> controller_attributes_listener::Attribu
 #[expect(clippy::too_many_lines, reason = "one registration per class")]
 pub fn register_classes(registry: &mut ClassRegistry) {
     register_fragment_classes(registry);
+    crate::config::file_locator::register_classes(registry);
+    crate::dependency_injection::services_resetter::register_classes(registry);
+    crate::dependency_injection::resettable_service_pass::register_classes(registry);
     add(registry, HTTP_KERNEL, |arguments| {
         let dispatcher_value = argument(arguments, 0, "dispatcher");
         let dispatcher = dispatcher_of(&dispatcher_value).ok_or_else(|| {
