@@ -26,6 +26,8 @@ fancy-regex = "0.20.2"
 # DateTimeValueResolver: PHP's date extension and the PSR-20 clock.
 php-date = { workspace = true }
 symfony-clock = { path = "../clock" }
+# The Traceable argument and value resolvers.
+symfony-stopwatch = { path = "../stopwatch" }
 # Helper\Dumper's CliDumper, when symfony/var-dumper is installed.
 symfony-var-dumper = { path = "../var-dumper", optional = true }
 

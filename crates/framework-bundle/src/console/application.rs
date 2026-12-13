@@ -14,9 +14,9 @@
 //! there is no Composer, so no `InstalledVersions`. A bundle's deprecated
 //! `registerCommands()` override is the bundle's `register_commands()`
 //! hook; the deprecation is triggered once the override returned (PHP
-//! triggers it just before the call). Not ported: the console argument
-//! resolver (`console.argument_resolver`: the console port has none) and
-//! profiling with `--profile` when the kernel has the profiler (no
+//! triggers it just before the call). The console argument resolver is
+//! the container's `console.argument_resolver` when it has one. Not
+//! ported: profiling with `--profile` when the kernel has the profiler (no
 //! `TraceableCommand` or `CliRequest`): the command then runs without a
 //! profile. The warnings that `--profile` gives without debug, the
 //! Stopwatch component or the profiler are ported.
@@ -41,6 +41,7 @@ use symfony_console::input::input_option::{self, InputOption, Shortcut};
 use symfony_console::output::output::OutputInterface;
 use symfony_console::style::symfony_style::SymfonyStyle;
 use symfony_console_dependency_injection::command_loader::command_loader_of;
+use symfony_console_dependency_injection::services::ArgumentResolverObject;
 use symfony_dependency_injection::container_interface::{ContainerInterface, InvalidBehavior};
 use symfony_deprecation_contracts::trigger_deprecation;
 use symfony_event_dispatcher::dependency_injection::dispatcher_of;
@@ -53,6 +54,7 @@ pub const CLASS: &str = "Symfony\\Bundle\\FrameworkBundle\\Console\\Application"
 const BUNDLE: &str = "Symfony\\Component\\HttpKernel\\Bundle\\Bundle";
 
 const SET_DISPATCHER: &str = "Symfony\\Component\\Console\\Application::setDispatcher(): Argument #1 ($dispatcher) must be of type ?Symfony\\Contracts\\EventDispatcher\\EventDispatcherInterface";
+const SET_ARGUMENT_RESOLVER: &str = "Symfony\\Component\\Console\\Application::setArgumentResolver(): Argument #1 ($argumentResolver) must be of type Symfony\\Component\\Console\\ArgumentResolver\\ArgumentResolverInterface";
 const SET_COMMAND_LOADER: &str = "Symfony\\Component\\Console\\Application::setCommandLoader(): Argument #1 ($commandLoader) must be of type Symfony\\Component\\Console\\CommandLoader\\CommandLoaderInterface";
 const ADD_COMMAND: &str = "Symfony\\Component\\Console\\Application::addCommand(): Argument #1 ($command) must be of type Symfony\\Component\\Console\\Command\\Command|callable";
 
@@ -343,6 +345,14 @@ impl ApplicationSubclass for FrameworkApplication {
             return Err(type_error(SET_DISPATCHER, &dispatcher));
         };
         application.set_dispatcher(event_dispatcher);
+
+        if container.has("console.argument_resolver") {
+            let resolver = get(&*container, "console.argument_resolver")?;
+            let Some(argument_resolver) = ArgumentResolverObject::of(&resolver) else {
+                return Err(type_error(SET_ARGUMENT_RESOLVER, &resolver));
+            };
+            application.set_argument_resolver(argument_resolver);
+        }
 
         application.parent_do_run(input, output)
     }

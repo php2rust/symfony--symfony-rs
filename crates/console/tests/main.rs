@@ -49,4 +49,5 @@ mod symfony_question_helper;
 mod symfony_style;
 mod table;
 mod table_vectors;
+mod traceable_argument_resolver;
 mod variadic_value_resolver;

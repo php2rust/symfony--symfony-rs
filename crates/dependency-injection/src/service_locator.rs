@@ -130,6 +130,24 @@ impl php_value::value::PhpObject for ServiceLocator {
         self.class_name()
     }
 
+    /// `implements ServiceCollectionInterface` (`extends
+    /// ServiceProviderInterface, \Countable, \IteratorAggregate`;
+    /// `ServiceProviderInterface extends ContainerInterface`); the
+    /// argument locator `extends` the base class.
+    fn instance_of(&self, class: &str) -> bool {
+        const TYPES: [&str; 6] = [
+            "Symfony\\Contracts\\Service\\ServiceCollectionInterface",
+            "Symfony\\Contracts\\Service\\ServiceProviderInterface",
+            "Psr\\Container\\ContainerInterface",
+            "Countable",
+            "IteratorAggregate",
+            "Traversable",
+        ];
+        let class = class.trim_start_matches('\\');
+        TYPES.iter().any(|t| t.eq_ignore_ascii_case(class))
+            || (self.argument.is_some() && class.eq_ignore_ascii_case(SERVICE_LOCATOR_CLASS))
+    }
+
     fn properties(&self) -> PhpArray {
         PhpArray::new()
     }
