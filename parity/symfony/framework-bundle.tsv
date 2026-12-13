@@ -933,10 +933,10 @@ Tests/Functional/SerializerTest.php	SerializerTest::testDeserializeArrayOfObject
 Tests/Functional/SerializerTest.php	SerializerTest::testNormalizersAndEncodersUseDefaultContextConfigOption	pending	
 Tests/Functional/SerializerTest.php	SerializerTest::testPropertyNormalizerOfNamedSerializerUsesItsDefaultContextConfigOption	pending	
 Tests/Functional/SerializerTest.php	SerializerTest::testSerializeTranslatableBackedEnum	pending	
-Tests/Functional/SessionTest.php	SessionTest::testCorrectCacheControlHeadersForCacheableAction	pending	
-Tests/Functional/SessionTest.php	SessionTest::testFlash	pending	
-Tests/Functional/SessionTest.php	SessionTest::testTwoClients	pending	
-Tests/Functional/SessionTest.php	SessionTest::testWelcome	pending	
+Tests/Functional/SessionTest.php	SessionTest::testCorrectCacheControlHeadersForCacheableAction	ported	crates/framework-bundle/tests/session_test.rs::testCorrectCacheControlHeadersForCacheableAction
+Tests/Functional/SessionTest.php	SessionTest::testFlash	ported	crates/framework-bundle/tests/session_test.rs::testFlash
+Tests/Functional/SessionTest.php	SessionTest::testTwoClients	ported	crates/framework-bundle/tests/session_test.rs::testTwoClients
+Tests/Functional/SessionTest.php	SessionTest::testWelcome	ported	crates/framework-bundle/tests/session_test.rs::testWelcome
 Tests/Functional/SluggerLocaleAwareTest.php	SluggerLocaleAwareTest::testLocalizedSlugger	pending	
 Tests/Functional/SubRequestsTest.php	SubRequestsTest::testStateAfterSubRequest	pending	
 Tests/Functional/SubRequestsTest.php	SubRequestsTest::testSubRequestControllerServicesAreResolved	pending	

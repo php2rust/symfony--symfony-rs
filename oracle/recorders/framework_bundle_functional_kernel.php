@@ -32,6 +32,10 @@
 //   (route conditions), the requests of its provideRoutes(), and
 //   (context_reset) the router context after the requests of its context
 //   tests.
+// - "Session" (SessionTest): as AnnotatedController with symfony/uid
+//   installed too (TestBundle's routes load UidController), and
+//   (sessions) the responses of each test's requests, without
+//   insulation, each test with its own client(s);
 // - "CachePoolClear" (CachePoolClearCommandTest) and "CachePools"
 //   (CachePoolListCommandTest): symfony/console installed too, config.yml
 //   without debug, and the runs of cache:pool:clear the tests make (but
@@ -146,6 +150,14 @@ $cases = [
             '/denied/overridden',
         ],
         'context_reset' => true,
+    ],
+    'Session' => [
+        'requires' => ['symfony/browser-kit', 'symfony/uid'],
+        'var_dir' => 'FBSessionTest',
+        'kernels' => [
+            'config.yml' => ['config.yml', 'fbsessiontestsession', false],
+        ],
+        'sessions' => true,
     ],
     'CachePoolClear' => [
         'requires' => ['symfony/console'],
@@ -342,7 +354,7 @@ $root = static fn (string $s): string => str_replace([$tmp, $app, '/work/upstrea
 $kernels = [];
 foreach ($case['kernels'] as $key => [$rootConfig, $environment, $debug]) {
     // WebTestCase::createClient() runs the kernel in web mode.
-    if (isset($case['requests'])) {
+    if (isset($case['requests']) || isset($case['sessions'])) {
         $_SERVER['APP_RUNTIME_MODE'] = 'web=1';
     }
     $kernel = new AppKernel($varDir, $testCase, $rootConfig, $environment, $debug);
@@ -357,9 +369,9 @@ foreach ($case['kernels'] as $key => [$rootConfig, $environment, $debug]) {
     // createClient(): a request per path to the test client, each in a
     // fresh kernel (KernelBrowser reboots it between requests), then the
     // router's URL for AnnotatedController::createTransaction().
-    if (isset($case['requests'])) {
+    if (isset($case['requests']) || isset($case['sessions'])) {
         $client = $container->get('test.client');
-        foreach ($case['requests'] as $path) {
+        foreach ($case['requests'] ?? [] as $path) {
             $client->request('GET', $path);
             $response = $client->getResponse();
             $kernels[$key]['responses'][$path] = [$response->getStatusCode(), $response->getContent()];
@@ -378,6 +390,56 @@ foreach ($case['kernels'] as $key => [$rootConfig, $environment, $debug]) {
                 $reset['ports'][$base] = [$client->getResponse()->getStatusCode(), $context->getHttpPort(), $context->getHttpsPort()];
             }
             $kernels[$key]['context_reset'] = $reset;
+        }
+        // SessionTest's requests (without insulation), each test with
+        // its own client(s); a response is [status, content,
+        // cache-control].
+        if (isset($case['sessions'])) {
+            $newClient = static function () use ($varDir, $testCase, $rootConfig, $environment, $debug) {
+                $kernel = new AppKernel($varDir, $testCase, $rootConfig, $environment, $debug);
+                $kernel->boot();
+
+                return $kernel->getContainer()->get('test.client');
+            };
+            $get = static function ($client, string $path): array {
+                $client->request('GET', $path);
+                $response = $client->getResponse();
+
+                return [$path, $response->getStatusCode(), $response->getContent(), $response->headers->get('cache-control')];
+            };
+            $welcome = [];
+            $client = $newClient();
+            foreach (['/session', '/session/drak', '/session', '/session_logout', '/session'] as $path) {
+                $welcome[] = $get($client, $path);
+            }
+            $session = $client->getSession();
+            $session->set('name', 'drak');
+            $session->save();
+            $session = $client->getSession();
+            $session->set('foo', 'bar');
+            $session->save();
+            $welcome[] = $get($client, '/session');
+
+            $client = $newClient();
+            $flash = [$get($client, '/session_setflash/Hello%20world.')];
+            $client->followRedirect();
+            $response = $client->getResponse();
+            $flash[] = ['followRedirect', $response->getStatusCode(), $response->getContent(), $response->headers->get('cache-control')];
+            $flash[] = $get($client, '/session_showflash');
+
+            $client1 = $newClient();
+            $client2 = $newClient();
+            $twoClients = [];
+            foreach ([[1, '/session'], [1, '/session/client1'], [2, '/session'], [2, '/session/client2'], [1, '/session'], [2, '/session'], [1, '/session_logout'], [1, '/session'], [2, '/session']] as [$n, $path]) {
+                $twoClients[] = [$n, ...$get(1 === $n ? $client1 : $client2, $path)];
+            }
+
+            $kernels[$key]['sessions'] = [
+                'welcome' => $welcome,
+                'flash' => $flash,
+                'two_clients' => $twoClients,
+                'cacheable' => [$get($newClient(), '/cacheable')],
+            ];
         }
         if (isset($case['generate'])) {
             $kernels[$key]['generated'] = $client->getContainer()->get('router')->generate($case['generate']);

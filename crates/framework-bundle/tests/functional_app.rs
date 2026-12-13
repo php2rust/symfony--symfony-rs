@@ -72,6 +72,12 @@ static ANNOTATED_CONTROLLER: LazyLock<Json> = LazyLock::new(|| {
         .expect("data/functional/AnnotatedController.json")
 });
 
+/// What PHP gave for the test case `Session`.
+static SESSION: LazyLock<Json> = LazyLock::new(|| {
+    serde_json::from_str(include_str!("data/functional/Session.json"))
+        .expect("data/functional/Session.json")
+});
+
 /// What PHP gave for the test case `RoutingConditionService`.
 static ROUTING_CONDITION_SERVICE: LazyLock<Json> = LazyLock::new(|| {
     serde_json::from_str(include_str!("data/functional/RoutingConditionService.json"))
@@ -116,11 +122,12 @@ static CONTAINER_LINT: LazyLock<Json> = LazyLock::new(|| {
 
 /// The test cases this port has: their directories in upstream's `app/`,
 /// which the recordings are named after.
-const TEST_CASES: [&str; 10] = [
+const TEST_CASES: [&str; 11] = [
     "TestServiceContainer",
     "MimeType",
     "AnnotatedController",
     "RoutingConditionService",
+    "Session",
     "CachePoolClear",
     "CachePools",
     "RouterDebug",
@@ -137,6 +144,7 @@ pub fn data(test_case: &str) -> Option<&'static Json> {
         "MimeType" => Some(&MIME_TYPE),
         "AnnotatedController" => Some(&ANNOTATED_CONTROLLER),
         "RoutingConditionService" => Some(&ROUTING_CONDITION_SERVICE),
+        "Session" => Some(&SESSION),
         "CachePoolClear" => Some(&CACHE_POOL_CLEAR),
         "CachePools" => Some(&CACHE_POOLS),
         "RouterDebug" => Some(&ROUTER_DEBUG),
@@ -299,6 +307,7 @@ fn classes(root: &str, data: &Json) -> ClassRegistry {
             .with_constructor(|arguments| Ok(vault_env_var_primer(arguments))),
     );
     super::functional_routing_condition_bundle::register_services(&mut registry);
+    super::functional_session_controller::register_services(&mut registry);
     // PHP's internal functions and `Closure::fromCallable()`, which
     // reflection and `is_callable()` know without an autoloader.
     for name in data["functions"].as_array().expect("functions") {
