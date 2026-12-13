@@ -1478,7 +1478,7 @@ framework_bundle_security() {
 framework_bundle_functional_kernel() {
     local dir=crates/framework-bundle/tests/data/functional tmp case
     mkdir -p oracle/out "$dir"
-    for case in TestServiceContainer MimeType AnnotatedController RoutingConditionService CachePoolClear CachePools RouterDebug ConfigDump ContainerDebug ContainerLint; do
+    for case in TestServiceContainer MimeType AnnotatedController RoutingConditionService Session CachePoolClear CachePools RouterDebug ConfigDump ContainerDebug ContainerLint; do
         tmp=$(mktemp -p oracle/out)
         docker run --rm -v "$PWD":/work:ro -w /work \
             php:8.4.27-cli-bookworm php oracle/recorders/framework_bundle_functional_kernel.php "$case" > "$tmp"
