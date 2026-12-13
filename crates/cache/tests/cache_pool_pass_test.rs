@@ -1,24 +1,35 @@
 //! Port of Symfony\Component\Cache\Tests\DependencyInjection\CachePoolPassTest.php.
 //!
-//! testUnusedProviderIsIgnored, testEnvVarsOfIgnoredAttributesAreNotReportedAsUnused
-//! and testProviderIsIgnoredByAdaptersThatTakeANamespaceFirst build the
-//! adapters from a compiled container (or dump it with `PhpDumper`), which
-//! this port does not do; they stay pending.
+//! The tests that `get()` pools from a compiled container create them with
+//! the constructors of `symfony_cache::dependency_injection::register_classes`.
+//! `PhpDumper` is not ported: the Rust emitter (`symfony-di-emitter`) that
+//! replaces it dumps the container, and reads an env var with `get_env()`
+//! where `PhpDumper`'s code calls `getEnv()`.
 //!
 //! Upstream: symfony/cache Tests/DependencyInjection/CachePoolPassTest.php
 
+use std::sync::Arc;
+
 use php_value::vectors::phpunit_equals;
 use php_value::{Key, PhpArray, Value, php_array};
-use symfony_cache::dependency_injection::CachePoolPass;
-use symfony_dependency_injection::compiler::CompilerPassInterface;
+use psr_cache::CacheItemInterface;
+use symfony_cache::dependency_injection::{CachePoolPass, pool_of, register_classes};
+use symfony_dependency_injection::class_metadata::ClassRegistry;
+use symfony_dependency_injection::compiler::{CompilerPassInterface, Pass, PassType};
 use symfony_dependency_injection::{
     ContainerBuilder, Definition, ErrorKind, InvalidBehavior, Reference,
 };
+use symfony_di_emitter::{DumperParameters, Graph, RuntimeConfig, compile_container};
 
 const APCU_ADAPTER: &str = "Symfony\\Component\\Cache\\Adapter\\ApcuAdapter";
 const ARRAY_ADAPTER: &str = "Symfony\\Component\\Cache\\Adapter\\ArrayAdapter";
 const CHAIN_ADAPTER: &str = "Symfony\\Component\\Cache\\Adapter\\ChainAdapter";
 const FILESYSTEM_ADAPTER: &str = "Symfony\\Component\\Cache\\Adapter\\FilesystemAdapter";
+const FILESYSTEM_TAG_AWARE_ADAPTER: &str =
+    "Symfony\\Component\\Cache\\Adapter\\FilesystemTagAwareAdapter";
+const PHP_FILES_ADAPTER: &str = "Symfony\\Component\\Cache\\Adapter\\PhpFilesAdapter";
+const ADAPTER_INTERFACE: &str = "Symfony\\Component\\Cache\\Adapter\\AdapterInterface";
+const ABSTRACT_ADAPTER: &str = "Symfony\\Component\\Cache\\Adapter\\AbstractAdapter";
 const NULL_ADAPTER: &str = "Symfony\\Component\\Cache\\Adapter\\NullAdapter";
 const PARAMETER_NORMALIZER: &str = "Symfony\\Component\\Cache\\Adapter\\ParameterNormalizer";
 const REDIS_ADAPTER: &str = "Symfony\\Component\\Cache\\Adapter\\RedisAdapter";
@@ -530,5 +541,250 @@ fn testGlobalClearerAlias() {
     assert!(phpunit_equals(
         &Value::Array(expected),
         &definition.argument(0).unwrap()
+    ));
+}
+
+/// A container with `cache.prefix.seed` "test" whose services are
+/// created with the cache crate's constructors.
+fn seeded_container() -> ContainerBuilder {
+    let mut registry = ClassRegistry::new();
+    register_classes(&mut registry);
+    let mut container = ContainerBuilder::new();
+    container.set_class_registry(Arc::new(registry));
+    container
+        .set_parameter("cache.prefix.seed", Value::from("test"))
+        .unwrap();
+    container
+}
+
+/// `$container->addCompilerPass($this->cachePoolPass); $container->compile();`.
+fn compile(container: &mut ContainerBuilder) {
+    container
+        .add_compiler_pass(
+            Pass::new(CachePoolPass::new()),
+            PassType::BeforeOptimization,
+            0,
+        )
+        .unwrap();
+    container.compile(false).unwrap();
+}
+
+/// `$container->get($id)`.
+fn service(container: &mut ContainerBuilder, id: &str) -> Value {
+    container
+        .get(id, InvalidBehavior::Exception)
+        .unwrap()
+        .unwrap()
+}
+
+/// `assertInstanceOf($class, $value)`.
+fn assert_instance_of(class: &str, value: &Value) {
+    let object = value.as_object().unwrap();
+    assert!(
+        object.instance_of(class),
+        "{} is not a {class}",
+        object.class()
+    );
+}
+
+#[test]
+fn testUnusedProviderIsIgnored() {
+    for adapter_class in [ARRAY_ADAPTER, NULL_ADAPTER] {
+        for chained in [false, true] {
+            let mut container = seeded_container();
+            container
+                .register("cache.adapter", Some(adapter_class))
+                .unwrap()
+                .set_abstract(true)
+                .set_arguments(if adapter_class == ARRAY_ADAPTER {
+                    PhpArray::list([Value::Int(0)])
+                } else {
+                    PhpArray::new()
+                })
+                .add_tag("cache.pool", PhpArray::new());
+
+            let pool = if chained {
+                container
+                    .register("cache.adapter.chain", Some(CHAIN_ADAPTER))
+                    .unwrap()
+                    .set_abstract(true)
+                    .set_arguments(PhpArray::list([
+                        Value::Array(PhpArray::new()),
+                        Value::Int(0),
+                    ]));
+                let pool = Definition::child("cache.adapter.chain");
+                pool.add_argument(Value::Array(
+                    php_array!["unused.provider" => "cache.adapter"],
+                ));
+                pool
+            } else {
+                Definition::child("cache.adapter")
+            };
+            pool.set_public(true).add_tag(
+                "cache.pool",
+                php_array!["provider" => "unused.provider", "default_lifetime" => 30],
+            );
+            container.set_definition("cache.pool", pool).unwrap();
+            compile(&mut container);
+
+            let cache = service(&mut container, "cache.pool");
+            assert_instance_of(
+                if chained {
+                    CHAIN_ADAPTER
+                } else {
+                    adapter_class
+                },
+                &cache,
+            );
+            let pool = pool_of(&cache).unwrap();
+            assert!(!pool.get_item(b"missing").unwrap().is_hit());
+        }
+    }
+}
+
+#[test]
+fn testEnvVarsOfIgnoredAttributesAreNotReportedAsUnused() {
+    let mut container = seeded_container();
+    container
+        .register("cache.adapter.array", Some(ARRAY_ADAPTER))
+        .unwrap()
+        .set_abstract(true)
+        .add_argument(Value::Int(0))
+        .add_tag("cache.pool", PhpArray::new());
+    container
+        .register("cache.adapter.null", Some(NULL_ADAPTER))
+        .unwrap()
+        .set_abstract(true)
+        .add_tag("cache.pool", PhpArray::new());
+
+    let bag = container.get_parameter_bag();
+    let array_dsn = bag.get("env(ARRAY_DSN)").unwrap();
+    let null_dsn = bag.get("env(NULL_DSN)").unwrap();
+    let null_lifetime = bag.get("env(NULL_LIFETIME)").unwrap();
+    let mut tag = PhpArray::new();
+    tag.insert("provider", array_dsn);
+    tag.insert("default_lifetime", Value::Int(30));
+    container
+        .set_definition("array.pool", Definition::child("cache.adapter.array"))
+        .unwrap()
+        .set_public(true)
+        .add_tag("cache.pool", tag);
+    let mut tag = PhpArray::new();
+    tag.insert("provider", null_dsn);
+    tag.insert("default_lifetime", null_lifetime);
+    container
+        .set_definition("null.pool", Definition::child("cache.adapter.null"))
+        .unwrap()
+        .set_public(true)
+        .add_tag("cache.pool", tag);
+
+    compile(&mut container);
+
+    let dumped = Graph::from_container_builder(&container, &DumperParameters::from_seed(b""))
+        .and_then(|graph| compile_container(&graph, &RuntimeConfig::default()))
+        .unwrap();
+    assert!(!dumped.code.contains("get_env"));
+}
+
+#[test]
+fn testProviderIsIgnoredByAdaptersThatTakeANamespaceFirst() {
+    let dir = std::env::temp_dir()
+        .join("symfony-cache")
+        .to_string_lossy()
+        .into_owned();
+    let mut container = seeded_container();
+    container
+        .register("app.provider", Some("stdClass"))
+        .unwrap();
+    let namespaced = |default: Value| PhpArray::list([Value::from(""), Value::Int(0), default]);
+    container
+        .register("cache.adapter.apcu", Some(APCU_ADAPTER))
+        .unwrap()
+        .set_abstract(true)
+        .set_arguments(namespaced(Value::from("version")))
+        .add_tag("cache.pool", PhpArray::new());
+    for (id, class) in [
+        ("cache.adapter.filesystem", FILESYSTEM_ADAPTER),
+        (
+            "cache.adapter.filesystem_tag_aware",
+            FILESYSTEM_TAG_AWARE_ADAPTER,
+        ),
+        ("cache.adapter.php_files", PHP_FILES_ADAPTER),
+    ] {
+        container
+            .register(id, Some(class))
+            .unwrap()
+            .set_abstract(true)
+            .set_arguments(namespaced(Value::from(dir.as_str())))
+            .add_tag("cache.pool", PhpArray::new());
+    }
+    container
+        .register("cache.adapter.system", Some(ADAPTER_INTERFACE))
+        .unwrap()
+        .set_abstract(true)
+        .set_factory(Value::Array(php_array![
+            ABSTRACT_ADAPTER,
+            "createSystemCache"
+        ]))
+        .set_arguments(PhpArray::list([
+            Value::from(""),
+            Value::Int(0),
+            Value::from("version"),
+            Value::from(dir.as_str()),
+        ]))
+        .add_tag("cache.pool", PhpArray::new());
+
+    for (id, adapter) in [
+        ("apcu.pool", "cache.adapter.apcu"),
+        ("filesystem.pool", "cache.adapter.filesystem"),
+        (
+            "filesystem_tag_aware.pool",
+            "cache.adapter.filesystem_tag_aware",
+        ),
+        ("php_files.pool", "cache.adapter.php_files"),
+        ("system.pool", "cache.adapter.system"),
+    ] {
+        container
+            .set_definition(id, Definition::child(adapter))
+            .unwrap()
+            .set_public(true)
+            .add_tag(
+                "cache.pool",
+                php_array!["provider" => "app.provider", "default_lifetime" => 30],
+            );
+    }
+    container
+        .register("chain.pool", Some(CHAIN_ADAPTER))
+        .unwrap()
+        .set_public(true)
+        .set_arguments(PhpArray::list([
+            Value::Array(php_array!["app.provider" => "cache.adapter.filesystem"]),
+            Value::Int(0),
+        ]))
+        .add_tag("cache.pool", php_array!["default_lifetime" => 30]);
+
+    compile(&mut container);
+
+    assert_instance_of(
+        FILESYSTEM_ADAPTER,
+        &service(&mut container, "filesystem.pool"),
+    );
+    assert_instance_of(
+        FILESYSTEM_TAG_AWARE_ADAPTER,
+        &service(&mut container, "filesystem_tag_aware.pool"),
+    );
+    assert_instance_of(
+        PHP_FILES_ADAPTER,
+        &service(&mut container, "php_files.pool"),
+    );
+    assert_instance_of(ADAPTER_INTERFACE, &service(&mut container, "system.pool"));
+    assert_instance_of(CHAIN_ADAPTER, &service(&mut container, "chain.pool"));
+    assert!(phpunit_equals(
+        &Value::Int(30),
+        &container
+            .get_definition("apcu.pool")
+            .unwrap()
+            .argument(1)
+            .unwrap()
     ));
 }
