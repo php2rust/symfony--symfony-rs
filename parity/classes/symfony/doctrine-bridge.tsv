@@ -13,16 +13,16 @@ DependencyInjection/CompilerPass/RegisterEventListenersAndSubscribersPass.php	Re
 DependencyInjection/CompilerPass/RegisterMappingsPass.php	RegisterMappingsPass	74	pending	
 DependencyInjection/CompilerPass/RegisterUidTypePass.php	RegisterUidTypePass	26	pending	
 DependencyInjection/Security/UserProvider/EntityFactory.php	EntityFactory	40	pending	
-Form/ChoiceList/DoctrineChoiceLoader.php	DoctrineChoiceLoader	63	pending	
-Form/ChoiceList/EntityLoaderInterface.php	EntityLoaderInterface	6	pending	
-Form/ChoiceList/IdReader.php	IdReader	58	pending	
-Form/ChoiceList/ORMQueryBuilderLoader.php	ORMQueryBuilderLoader	68	pending	
-Form/DataTransformer/CollectionToArrayTransformer.php	CollectionToArrayTransformer	31	pending	
-Form/DoctrineOrmExtension.php	DoctrineOrmExtension	22	pending	
-Form/DoctrineOrmTypeGuesser.php	DoctrineOrmTypeGuesser	147	pending	
-Form/EventListener/MergeDoctrineCollectionListener.php	MergeDoctrineCollectionListener	24	pending	
-Form/Type/DoctrineType.php	DoctrineType	163	pending	
-Form/Type/EntityType.php	EntityType	51	pending	
+Form/ChoiceList/DoctrineChoiceLoader.php	DoctrineChoiceLoader	63	ported	crates/doctrine-bridge/src/form/choice_list/doctrine_choice_loader.rs
+Form/ChoiceList/EntityLoaderInterface.php	EntityLoaderInterface	6	ported	crates/doctrine-bridge/src/form/choice_list/entity_loader_interface.rs
+Form/ChoiceList/IdReader.php	IdReader	58	ported	crates/doctrine-bridge/src/form/choice_list/id_reader.rs
+Form/ChoiceList/ORMQueryBuilderLoader.php	ORMQueryBuilderLoader	68	ported	crates/doctrine-bridge/src/form/choice_list/orm_query_builder_loader.rs
+Form/DataTransformer/CollectionToArrayTransformer.php	CollectionToArrayTransformer	31	ported	crates/doctrine-bridge/src/form/data_transformer/collection_to_array_transformer.rs
+Form/DoctrineOrmExtension.php	DoctrineOrmExtension	22	ported	crates/doctrine-bridge/src/form/doctrine_orm_extension.rs
+Form/DoctrineOrmTypeGuesser.php	DoctrineOrmTypeGuesser	147	ported	crates/doctrine-bridge/src/form/doctrine_orm_type_guesser.rs
+Form/EventListener/MergeDoctrineCollectionListener.php	MergeDoctrineCollectionListener	24	ported	crates/doctrine-bridge/src/form/event_listener/merge_doctrine_collection_listener.rs
+Form/Type/DoctrineType.php	DoctrineType	163	ported	crates/doctrine-bridge/src/form/types/doctrine_type.rs
+Form/Type/EntityType.php	EntityType	51	ported	crates/doctrine-bridge/src/form/types/entity_type.rs
 IdGenerator/UlidGenerator.php	UlidGenerator	19	pending	
 IdGenerator/UuidGenerator.php	UuidGenerator	49	pending	
 ManagerRegistry.php	ManagerRegistry	70	pending	

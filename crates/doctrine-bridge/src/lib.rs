@@ -1,0 +1,8 @@
+//! Port of the symfony/doctrine-bridge component: Doctrine for Symfony
+//! (the manager registry, forms, validation, security and the container's
+//! Doctrine services).
+//!
+//! Upstream: none
+
+pub mod form;
+pub mod test;
