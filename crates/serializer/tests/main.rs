@@ -12,6 +12,7 @@
 )]
 
 mod attribute;
+mod declared;
 mod dependency_injection;
 mod encoder;
 mod fixtures;

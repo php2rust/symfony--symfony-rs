@@ -316,6 +316,19 @@ impl SerializerAttribute {
     /// What the constructor throws, and PHP's argument errors.
     pub fn new_instance(declared: &Attribute) -> Option<Result<Self>> {
         let short = Self::known_class(&declared.name)?;
+        // A user subclass with its own constructor passes its own
+        // arguments to the component's constructor.
+        if let Some(constructor) = attribute::constructor(&declared.name) {
+            let arguments = match constructor(&declared.arguments) {
+                Ok(arguments) => arguments,
+                Err(thrown) => return Some(Err(Error::php(thrown))),
+            };
+            return Some(Self::build(
+                short,
+                &format!("{NAMESPACE}{short}"),
+                &arguments,
+            ));
+        }
         Some(Self::build(short, &declared.name, &declared.arguments))
     }
 

@@ -3675,7 +3675,9 @@ version = "0.1.0"
 dependencies = [
  "axum",
  "base64",
+ "getrandom 0.4.3",
  "php2rust-date",
+ "php2rust-regex",
  "php2rust-symfony-console",
  "php2rust-symfony-deprecation-contracts",
  "php2rust-value",
@@ -3692,11 +3694,13 @@ dependencies = [
  "symfony-error-handler",
  "symfony-event-dispatcher",
  "symfony-expression-language",
+ "symfony-filesystem",
  "symfony-finder",
  "symfony-http-foundation",
  "symfony-routing",
  "symfony-var-dumper",
  "tokio",
+ "twox-hash",
 ]
 
 [[package]]
@@ -3946,7 +3950,9 @@ dependencies = [
  "php2rust-regex",
  "php2rust-symfony-deprecation-contracts",
  "php2rust-value",
+ "rstest",
  "serde_json",
+ "symfony-cache",
  "symfony-dependency-injection",
  "symfony-error-handler",
  "symfony-property-access",
