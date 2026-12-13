@@ -3953,7 +3953,6 @@ dependencies = [
  "rstest",
  "serde_json",
  "symfony-cache",
- "symfony-config",
  "symfony-dependency-injection",
  "symfony-error-handler",
  "symfony-property-access",
