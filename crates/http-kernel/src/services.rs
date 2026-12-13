@@ -1449,6 +1449,7 @@ fn attributes_by_event(value: &Value) -> controller_attributes_listener::Attribu
 /// and `HtmlErrorRenderer` with its two factories.
 #[expect(clippy::too_many_lines, reason = "one registration per class")]
 pub fn register_classes(registry: &mut ClassRegistry) {
+    register_fragment_classes(registry);
     add(registry, HTTP_KERNEL, |arguments| {
         let dispatcher_value = argument(arguments, 0, "dispatcher");
         let dispatcher = dispatcher_of(&dispatcher_value).ok_or_else(|| {
@@ -1724,4 +1725,57 @@ pub fn register_classes(registry: &mut ClassRegistry) {
         "getAndCleanOutputBuffer",
         html_error_renderer_output_buffer,
     );
+}
+
+/// `Symfony\Component\HttpKernel\DependencyInjection\LazyLoadingFragmentHandler`.
+pub const LAZY_LOADING_FRAGMENT_HANDLER: &str =
+    "Symfony\\Component\\HttpKernel\\DependencyInjection\\LazyLoadingFragmentHandler";
+/// `Symfony\Component\HttpKernel\Fragment\InlineFragmentRenderer`.
+pub const INLINE_FRAGMENT_RENDERER: &str =
+    "Symfony\\Component\\HttpKernel\\Fragment\\InlineFragmentRenderer";
+
+/// The constructors of the fragment services: `fragment.handler`
+/// (`LazyLoadingFragmentHandler` over the renderer locator) and
+/// `fragment.renderer.inline`.
+fn register_fragment_classes(registry: &mut ClassRegistry) {
+    add(registry, LAZY_LOADING_FRAGMENT_HANDLER, |arguments| {
+        let container_value = argument(arguments, 0, "container");
+        let container = arc_of::<ServiceLocator>(&container_value).ok_or_else(|| {
+            type_error(
+                LAZY_LOADING_FRAGMENT_HANDLER,
+                0,
+                "container",
+                "Psr\\Container\\ContainerInterface",
+                &container_value,
+            )
+        })?;
+        let handler = crate::fragment::FragmentHandler::lazy_loading(
+            container,
+            request_stack(&argument(arguments, 1, "requestStack")),
+            argument(arguments, 2, "debug").is_truthy(),
+        );
+        Ok(crate::fragment::FragmentHandlerObject::value(
+            LAZY_LOADING_FRAGMENT_HANDLER,
+            Arc::new(handler),
+        ))
+    });
+    add(registry, INLINE_FRAGMENT_RENDERER, |arguments| {
+        let kernel_value = argument(arguments, 0, "kernel");
+        let kernel = HttpKernelObject::from_value(&kernel_value).ok_or_else(|| {
+            type_error(
+                INLINE_FRAGMENT_RENDERER,
+                0,
+                "kernel",
+                "Symfony\\Component\\HttpKernel\\HttpKernelInterface",
+                &kernel_value,
+            )
+        })?;
+        let dispatcher = dispatcher_of(&argument(arguments, 1, "dispatcher"));
+        Ok(crate::fragment::FragmentRendererObject::value(Arc::new(
+            crate::fragment::InlineFragmentRenderer::new(
+                Arc::clone(kernel.http_kernel()),
+                dispatcher,
+            ),
+        )))
+    });
 }
