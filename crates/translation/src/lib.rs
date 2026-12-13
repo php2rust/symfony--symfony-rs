@@ -18,6 +18,7 @@ pub mod formatter;
 pub mod identity_translator;
 pub mod loader;
 pub mod locale_fallback_provider;
+pub mod locale_switcher;
 pub mod message_catalogue;
 pub mod php;
 pub mod reader;
@@ -36,6 +37,7 @@ pub use loader::{
     PhpFileLoader, PoFileLoader, QtFileLoader, XliffFileLoader, YamlFileLoader,
 };
 pub use locale_fallback_provider::LocaleFallbackProvider;
+pub use locale_switcher::LocaleSwitcher;
 pub use message_catalogue::{INTL_DOMAIN_SUFFIX, MessageCatalogue};
 pub use translator::{Translator, TranslatorSubclass};
 pub use util::XliffUtils;

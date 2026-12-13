@@ -28,14 +28,14 @@ use symfony_routing::request_context_object::RequestContextObject;
 use symfony_routing::url_generator::{ReferenceType, UrlGeneratorInterface};
 use symfony_twig_bridge::AppVariable;
 use symfony_twig_bridge::extension::{
-    HttpFoundationExtension, HttpKernelExtension, ProfilerExtension, RoutingExtension,
-    SerializerExtension, SerializerRuntime, TranslationExtension,
+    CsrfExtension, CsrfRuntime, HttpFoundationExtension, HttpKernelExtension, ProfilerExtension,
+    RoutingExtension, SerializerExtension, SerializerRuntime, TranslationExtension, YamlExtension,
 };
 use symfony_twig_bridge::service::{ExtensionObject, RuntimeObject};
 use twig::extension::Extension;
 use twig::profiler::profile::Profile;
 
-use crate::services::{add, argument};
+use crate::services::{add, argument, translator};
 
 /// `Twig\Profiler\Profile`.
 pub const PROFILE: &str = "Twig\\Profiler\\Profile";
@@ -184,16 +184,15 @@ pub fn register_classes(registry: &mut ClassRegistry) {
         }))
     });
     add(registry, TranslationExtension::CLASS, |arguments| {
-        if argument(arguments, 0, "translator").is_some_and(|t| !t.is_null()) {
-            return Err(not_ported(
-                TranslationExtension::CLASS,
-                "A translator service is not ported: TranslationExtension takes only null.",
-            ));
-        }
-        Ok(ExtensionObject::value(TranslationExtension::CLASS, || {
-            let extension: Rc<dyn Extension> = Rc::new(TranslationExtension::new(None));
-            Ok(extension)
-        }))
+        let translator = translator(arguments, TranslationExtension::CLASS)?;
+        Ok(ExtensionObject::value(
+            TranslationExtension::CLASS,
+            move || {
+                let extension: Rc<dyn Extension> =
+                    Rc::new(TranslationExtension::new(translator.clone()));
+                Ok(extension)
+            },
+        ))
     });
     add(registry, RoutingExtension::CLASS, |arguments| {
         let generator = argument(arguments, 0, "generator")
@@ -221,6 +220,13 @@ pub fn register_classes(registry: &mut ClassRegistry) {
         }))
     });
     register_serializer(registry);
+    register_csrf(registry);
+    add(registry, YamlExtension::CLASS, |_| {
+        Ok(ExtensionObject::value(YamlExtension::CLASS, || {
+            let extension: Rc<dyn Extension> = Rc::new(YamlExtension);
+            Ok(extension)
+        }))
+    });
     add(registry, HttpFoundationExtension::CLASS, |arguments| {
         let given = argument(arguments, 0, "urlHelper")
             .cloned()
@@ -247,6 +253,36 @@ pub fn register_classes(registry: &mut ClassRegistry) {
         Ok(Value::Object(Arc::new(AppVariable::new())))
     });
     crate::form_services::register_classes(registry);
+}
+
+/// `CsrfExtension` and the `twig.runtime.security_csrf` service
+/// (`new CsrfRuntime($csrfTokenManager)`).
+fn register_csrf(registry: &mut ClassRegistry) {
+    add(registry, CsrfExtension::CLASS, |_| {
+        Ok(ExtensionObject::value(CsrfExtension::CLASS, || {
+            let extension: Rc<dyn Extension> = Rc::new(CsrfExtension);
+            Ok(extension)
+        }))
+    });
+    add(registry, CsrfRuntime::CLASS, |arguments| {
+        let given = argument(arguments, 0, "csrfTokenManager")
+            .cloned()
+            .unwrap_or_default();
+        let manager = symfony_security_csrf::values::token_manager_of(&given).ok_or_else(|| {
+            type_error(
+                CsrfRuntime::CLASS,
+                0,
+                "csrfTokenManager",
+                "Symfony\\Component\\Security\\Csrf\\CsrfTokenManagerInterface",
+                &given,
+            )
+        })?;
+        Ok(RuntimeObject::value(CsrfRuntime::CLASS, move || {
+            let runtime: twig::runtime_loader::Runtime =
+                Rc::new(CsrfRuntime::new(Arc::clone(&manager)));
+            Ok(runtime)
+        }))
+    });
 }
 
 /// `SerializerExtension` and the `twig.runtime.serialize` service

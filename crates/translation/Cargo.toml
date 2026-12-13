@@ -46,6 +46,8 @@ php2rust-test-support = { workspace = true }
 rstest = "0.26.1"
 php-value = { workspace = true, features = ["vectors"] }
 symfony-finder = { path = "../finder" }
+# LocaleSwitcherTest: the request context.
+symfony-routing = { path = "../routing" }
 
 [lints]
 workspace = true

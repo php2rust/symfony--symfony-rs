@@ -179,7 +179,7 @@ fn path_calls_the_router_service() {
 }
 
 #[test]
-fn the_extensions_refuse_services_that_are_not_ported() {
+fn the_extensions_refuse_arguments_of_other_types() {
     let registry = registry();
     let refused = [
         (ProfilerExtension::CLASS, php_array![0 => Value::Null]),
@@ -195,7 +195,7 @@ fn the_extensions_refuse_services_that_are_not_ported() {
     assert_eq!(
         [
             Some("TypeError: Symfony\\Bridge\\Twig\\Extension\\ProfilerExtension::__construct(): Argument #1 ($profile) must be of type Twig\\Profiler\\Profile, null given".to_owned()),
-            Some("Symfony\\Bridge\\Twig\\Extension\\TranslationExtension: A translator service is not ported: TranslationExtension takes only null.".to_owned()),
+            Some("TypeError: Symfony\\Bridge\\Twig\\Extension\\TranslationExtension::__construct(): Argument #1 ($translator) must be of type ?Symfony\\Contracts\\Translation\\TranslatorInterface, string given".to_owned()),
             Some("TypeError: Symfony\\Bridge\\Twig\\Extension\\HttpFoundationExtension::__construct(): Argument #1 ($urlHelper) must be of type Symfony\\Component\\HttpFoundation\\UrlHelper, null given".to_owned()),
             Some("TypeError: Symfony\\Bridge\\Twig\\Extension\\RoutingExtension::__construct(): Argument #1 ($generator) must be of type Symfony\\Component\\Routing\\Generator\\UrlGeneratorInterface, null given".to_owned()),
         ],

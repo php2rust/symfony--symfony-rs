@@ -13,9 +13,11 @@ use std::sync::{Arc, Mutex, PoisonError};
 
 use php_value::value::Thrown;
 use php_value::{Key, Object, PhpArray, PhpObject, Value};
+use psr_cache::CacheItemInterface;
 use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry, MethodMetadata};
 use symfony_dependency_injection::exception::{Error as DiError, ErrorKind};
 use symfony_dependency_injection::service_locator::ServiceLocator;
+use symfony_translation_contracts::translator_object::TranslatorObject;
 
 use super::services::ConstraintValidatorObject;
 use crate::constraint_validator_factory::ConstraintValidatorFactoryInterface;
@@ -23,6 +25,7 @@ use crate::constraints::email::EmailValidator;
 use crate::constraints::group_sequence::GroupSequence;
 use crate::container_constraint_validator_factory::ContainerConstraintValidatorFactory;
 use crate::exception::Error;
+use crate::mapping::factory::metadata_cache::MetadataCache;
 use crate::mapping::loader::LoaderInterface;
 use crate::object_initializer_interface::ObjectInitializerInterface;
 use crate::validator::ValidatorInterface;
@@ -301,16 +304,40 @@ impl PhpObject for ValidatorObject {
 /// `Validation::createValidatorBuilder()`, as a PHP object: the method
 /// calls of `validator.builder` configure it.
 ///
-/// `setMappingCache($cache)` keeps the pool (`FrameworkBundle` sets
-/// `validator.mapping.cache.adapter` when the kernel is not in debug
-/// mode), but a container's pool service is not yet given to
-/// [`ValidatorBuilder::set_mapping_cache`]: `getValidator()` then throws a
+/// `setMappingCache($cache)` gives a pool service of symfony/cache
+/// (`FrameworkBundle` sets `validator.mapping.cache.adapter` when the
+/// kernel is not in debug mode) to [`ValidatorBuilder::set_mapping_cache`];
+/// it keeps any other value, and `getValidator()` then throws a
 /// `LogicException`.
 #[derive(Debug, Default)]
 pub struct ValidatorBuilderObject {
     builder: Mutex<ValidatorBuilder>,
     /// `$this->mappingCache`.
     mapping_cache: Mutex<Option<Value>>,
+}
+
+/// A pool service of symfony/cache as the metadata cache.
+struct PoolMetadataCache(Arc<dyn symfony_cache::AdapterInterface>);
+
+fn pool_error(error: &psr_cache::Throwable) -> Error {
+    Error::php(Thrown::new(
+        "Psr\\Cache\\InvalidArgumentException",
+        error.to_string(),
+        0,
+    ))
+}
+
+impl MetadataCache for PoolMetadataCache {
+    fn fetch(&self, key: &[u8]) -> Result<Option<Value>, Error> {
+        let item = self.0.get_item(key).map_err(|e| pool_error(&e))?;
+        Ok(item.is_hit().then(|| item.get()))
+    }
+
+    fn store(&self, key: &[u8], value: Value) -> Result<bool, Error> {
+        let mut item = self.0.get_item(key).map_err(|e| pool_error(&e))?;
+        item.set(value);
+        Ok(self.0.save(&item))
+    }
 }
 
 /// The message of `getValidator()` on a builder with a mapping cache.
@@ -395,10 +422,13 @@ impl ValidatorBuilderObject {
                     other.unwrap_or(&Value::Null),
                 )),
             },
-            "settranslator" => Err(not_ported(
-                "A translator",
-                arguments.first().unwrap_or(&Value::Null),
-            )),
+            "settranslator" => match first.and_then(TranslatorObject::of) {
+                Some(translator) => {
+                    builder.set_translator(translator);
+                    Ok(())
+                }
+                None => Err(not_ported("A translator", first.unwrap_or(&Value::Null))),
+            },
             "settranslationdomain" => {
                 builder.set_translation_domain(first.and_then(string_of).as_deref());
                 Ok(())
@@ -468,8 +498,15 @@ impl ValidatorBuilderObject {
                 Ok(())
             }
             "setmappingcache" => {
-                *self.mapping_cache() = first.cloned();
-                Ok(())
+                if let Some(pool) = first.and_then(symfony_cache::dependency_injection::pool_of) {
+                    builder
+                        .set_mapping_cache(Arc::new(PoolMetadataCache(pool)))
+                        .map(|_| ())
+                        .map_err(to_thrown)
+                } else {
+                    *self.mapping_cache() = first.cloned();
+                    Ok(())
+                }
             }
             _ => return None,
         };
