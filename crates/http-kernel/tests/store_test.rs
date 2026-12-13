@@ -22,7 +22,7 @@ use symfony_http_foundation::streamed_response::{self, CallbackOrChunks};
 use symfony_http_kernel::controller::ResponseHandle;
 use symfony_http_kernel::http_cache::{Lock, Store, StoreInterface};
 
-use crate::http_cache::{CacheDir, content, create, create_with, header, many, one, response};
+use crate::http_cache::{CacheDir, content, create, create_with, header, many, one, new_response};
 
 struct Test {
     request: RequestHandle,
@@ -36,7 +36,7 @@ fn t() -> Test {
     let dir = CacheDir::new();
     Test {
         request: create("/"),
-        response: response("hello world", 200, &[]),
+        response: new_response("hello world", 200, &[]),
         store: Store::new(dir.path(), None).unwrap(),
         _dir: dir,
     }
@@ -53,7 +53,7 @@ impl Test {
         let path = path.unwrap_or("/test");
 
         self.request = create_with(path, "get", headers, None);
-        self.response = response("test", 200, &[("Cache-Control", one("max-age=420"))]);
+        self.response = new_response("test", 200, &[("Cache-Control", one("max-age=420"))]);
 
         self.store.write(&self.request, &self.response).unwrap()
     }
@@ -121,7 +121,7 @@ fn testUnlockFileThatDoesNotExist(t: Test) {
 #[rstest]
 fn testRemovesEntriesForKeyWithPurge(t: Test) {
     let request = create("/foo");
-    t.store.write(&request, &response("foo", 200, &[])).unwrap();
+    t.store.write(&request, &new_response("foo", 200, &[])).unwrap();
 
     let metadata = t.get_store_metadata(K::Request(&request));
     assert!(!metadata.is_empty());
@@ -153,7 +153,7 @@ fn testSetsTheXContentDigestResponseHeaderBeforeStoring(mut t: Test) {
 
 #[rstest]
 fn testDoesNotTrustXContentDigestFromUpstream(t: Test) {
-    let response = response("test", 200, &[("X-Content-Digest", one("untrusted-from-elsewhere"))]);
+    let response = new_response("test", 200, &[("X-Content-Digest", one("untrusted-from-elsewhere"))]);
 
     let cache_key = t.store.write(&t.request, &response).unwrap();
     let entries = t.get_store_metadata(K::Key(&cache_key));
@@ -169,7 +169,7 @@ fn testDoesNotTrustXContentDigestFromUpstream(t: Test) {
 fn testWritesResponseEvenIfXContentDigestIsPresent(t: Test) {
     // Prime the store
     t.store
-        .write(&t.request, &response("test", 200, &[("X-Content-Digest", one("untrusted-from-elsewhere"))]))
+        .write(&t.request, &new_response("test", 200, &[("X-Content-Digest", one("untrusted-from-elsewhere"))]))
         .unwrap();
 
     let response = t.store.lookup(&t.request).unwrap();
@@ -293,7 +293,7 @@ fn testSucceedsQuietlyWhenInvalidateCalledWithNoMatchingEntries(t: Test) {
 fn testDoesNotReturnEntriesThatVaryWithLookup(t: Test) {
     let req1 = create_with("/test", "get", &[("HTTP_FOO", "Foo"), ("HTTP_BAR", "Bar")], None);
     let req2 = create_with("/test", "get", &[("HTTP_FOO", "Bling"), ("HTTP_BAR", "Bam")], None);
-    let res = response("test", 200, &[("Vary", one("Foo Bar"))]);
+    let res = new_response("test", 200, &[("Vary", one("Foo Bar"))]);
     t.store.write(&req1, &res).unwrap();
 
     assert!(t.store.lookup(&req2).unwrap().is_none());
@@ -303,7 +303,7 @@ fn testDoesNotReturnEntriesThatVaryWithLookup(t: Test) {
 fn testDoesNotReturnEntriesThatSlightlyVaryWithLookup(t: Test) {
     let req1 = create_with("/test", "get", &[("HTTP_FOO", "Foo"), ("HTTP_BAR", "Bar")], None);
     let req2 = create_with("/test", "get", &[("HTTP_FOO", "Foo"), ("HTTP_BAR", "Bam")], None);
-    let res = response("test", 200, &[("Vary", many(&["Foo", "Bar"]))]);
+    let res = new_response("test", 200, &[("Vary", many(&["Foo", "Bar"]))]);
     t.store.write(&req1, &res).unwrap();
 
     assert!(t.store.lookup(&req2).unwrap().is_none());
@@ -316,15 +316,15 @@ fn body_file(t: &Test, request: &RequestHandle) -> Option<String> {
 #[rstest]
 fn testStoresMultipleResponsesForEachVaryCombination(t: Test) {
     let req1 = create_with("/test", "get", &[("HTTP_FOO", "Foo"), ("HTTP_BAR", "Bar")], None);
-    let res1 = response("test 1", 200, &[("Vary", one("Foo Bar"))]);
+    let res1 = new_response("test 1", 200, &[("Vary", one("Foo Bar"))]);
     let key = t.store.write(&req1, &res1).unwrap();
 
     let req2 = create_with("/test", "get", &[("HTTP_FOO", "Bling"), ("HTTP_BAR", "Bam")], None);
-    let res2 = response("test 2", 200, &[("Vary", one("Foo Bar"))]);
+    let res2 = new_response("test 2", 200, &[("Vary", one("Foo Bar"))]);
     t.store.write(&req2, &res2).unwrap();
 
     let req3 = create_with("/test", "get", &[("HTTP_FOO", "Baz"), ("HTTP_BAR", "Boom")], None);
-    let res3 = response("test 3", 200, &[("Vary", one("Foo Bar"))]);
+    let res3 = new_response("test 3", 200, &[("Vary", one("Foo Bar"))]);
     t.store.write(&req3, &res3).unwrap();
 
     assert_eq!(Some(t.get_store_path(&xxh128("test 3"))), body_file(&t, &req3));
@@ -337,17 +337,17 @@ fn testStoresMultipleResponsesForEachVaryCombination(t: Test) {
 #[rstest]
 fn testOverwritesNonVaryingResponseWithStore(t: Test) {
     let req1 = create_with("/test", "get", &[("HTTP_FOO", "Foo"), ("HTTP_BAR", "Bar")], None);
-    let res1 = response("test 1", 200, &[("Vary", one("Foo Bar"))]);
+    let res1 = new_response("test 1", 200, &[("Vary", one("Foo Bar"))]);
     t.store.write(&req1, &res1).unwrap();
     assert_eq!(Some(t.get_store_path(&xxh128("test 1"))), body_file(&t, &req1));
 
     let req2 = create_with("/test", "get", &[("HTTP_FOO", "Bling"), ("HTTP_BAR", "Bam")], None);
-    let res2 = response("test 2", 200, &[("Vary", one("Foo Bar"))]);
+    let res2 = new_response("test 2", 200, &[("Vary", one("Foo Bar"))]);
     t.store.write(&req2, &res2).unwrap();
     assert_eq!(Some(t.get_store_path(&xxh128("test 2"))), body_file(&t, &req2));
 
     let req3 = create_with("/test", "get", &[("HTTP_FOO", "Foo"), ("HTTP_BAR", "Bar")], None);
-    let res3 = response("test 3", 200, &[("Vary", one("Foo Bar"))]);
+    let res3 = new_response("test 3", 200, &[("Vary", one("Foo Bar"))]);
     let key = t.store.write(&req3, &res3).unwrap();
     assert_eq!(Some(t.get_store_path(&xxh128("test 3"))), body_file(&t, &req3));
 
@@ -369,7 +369,7 @@ fn testLocking(t: Test) {
 #[rstest]
 fn testPurgeHttps(t: Test) {
     let request = create("https://example.com/foo");
-    t.store.write(&request, &response("foo", 200, &[])).unwrap();
+    t.store.write(&request, &new_response("foo", 200, &[])).unwrap();
 
     assert!(!t.get_store_metadata(K::Request(&request)).is_empty());
 
@@ -380,10 +380,10 @@ fn testPurgeHttps(t: Test) {
 #[rstest]
 fn testPurgeHttpAndHttps(t: Test) {
     let request_http = create("https://example.com/foo");
-    t.store.write(&request_http, &response("foo", 200, &[])).unwrap();
+    t.store.write(&request_http, &new_response("foo", 200, &[])).unwrap();
 
     let request_https = create("http://example.com/foo");
-    t.store.write(&request_https, &response("foo", 200, &[])).unwrap();
+    t.store.write(&request_https, &new_response("foo", 200, &[])).unwrap();
 
     assert!(!t.get_store_metadata(K::Request(&request_http)).is_empty());
     assert!(!t.get_store_metadata(K::Request(&request_https)).is_empty());
@@ -396,7 +396,7 @@ fn testPurgeHttpAndHttps(t: Test) {
 #[rstest]
 fn testDoesNotStorePrivateHeaders(t: Test) {
     let request = create("https://example.com/foo");
-    let response = response("foo", 200, &[]);
+    let response = new_response("foo", 200, &[]);
     response.with_mut(|r| r.headers_mut().set_cookie(Cookie::from_string(b"foo=bar", false).unwrap()));
 
     t.store.write(&request, &response).unwrap();
@@ -454,14 +454,14 @@ fn eval_body(a: char, b: char, closing: bool) -> String {
 #[rstest]
 fn testDiscardsInvalidBodyEval(t: Test) {
     let request = create("https://example.com/foo");
-    let response1 = response("foo", 200, &[("X-Body-Eval", one("SSI"))]);
+    let response1 = new_response("foo", 200, &[("X-Body-Eval", one("SSI"))]);
 
     t.store.write(&request, &response1).unwrap();
     assert!(t.store.lookup(&request).unwrap().is_none());
 
     let request = create("https://example.com/foo");
     let body = eval_body('a', 'b', true);
-    let response2 = response(&body, 200, &[("X-Body-Eval", one("SSI"))]);
+    let response2 = new_response(&body, 200, &[("X-Body-Eval", one("SSI"))]);
 
     t.store.write(&request, &response2).unwrap();
     assert!(t.store.lookup(&request).unwrap().is_none());
@@ -471,7 +471,7 @@ fn testDiscardsInvalidBodyEval(t: Test) {
 fn testLoadsBodyEval(t: Test) {
     let request = create("https://example.com/foo");
     let body = eval_body('a', 'b', false);
-    let response = response(&body, 200, &[("X-Body-Eval", one("SSI"))]);
+    let response = new_response(&body, 200, &[("X-Body-Eval", one("SSI"))]);
 
     t.store.write(&request, &response).unwrap();
     let response = t.store.lookup(&request).unwrap().unwrap();
@@ -480,7 +480,7 @@ fn testLoadsBodyEval(t: Test) {
 
 fn vary_write(t: &Test, server: &[(&str, &str)], body: &str, vary: &[&str]) -> RequestHandle {
     let req = create_with("/foo", "get", server, None);
-    let res = response(body, 200, &[("vary", many(vary)), ("X-Body-Eval", one("SSI"))]);
+    let res = new_response(body, 200, &[("vary", many(vary)), ("X-Body-Eval", one("SSI"))]);
     t.store.write(&req, &res).unwrap();
     req
 }
@@ -574,7 +574,7 @@ fn testWriteWithAddingVaryAndAllHeadersOnTheList(t: Test) {
 }
 
 fn max_age_response(body: &str) -> ResponseHandle {
-    response(body, 200, &[("Cache-Control", one("max-age=420"))])
+    new_response(body, 200, &[("Cache-Control", one("max-age=420"))])
 }
 
 #[rstest]

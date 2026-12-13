@@ -54,7 +54,7 @@ pub fn many(values: &[&str]) -> HeaderValues {
 }
 
 /// `new Response($content, $status, $headers)`.
-pub fn response(content: &str, status: i64, headers: Headers<'_>) -> ResponseHandle {
+pub fn new_response(content: &str, status: i64, headers: Headers<'_>) -> ResponseHandle {
     Handle::new(
         Response::new(
             Some(content),
@@ -98,4 +98,65 @@ pub fn header(response: &ResponseHandle, name: &str) -> Option<String> {
 /// `$response->getContent()`.
 pub fn content(response: &ResponseHandle) -> Option<String> {
     response.with(|r| r.get_content().map(|c| c.to_string_lossy().into_owned()))
+}
+
+/// `getCache($request, $response)`: a mocked `HttpCache` whose
+/// `getRequest()` returns the request (expected at least once) and whose
+/// `handle()` returns the responses in turn.
+pub struct MockCache {
+    pub request: RequestHandle,
+    pub responses: std::sync::Mutex<std::collections::VecDeque<ResponseHandle>>,
+    pub last: ResponseHandle,
+    pub get_request_calls: AtomicUsize,
+}
+
+impl MockCache {
+    pub fn new(request: RequestHandle, responses: Vec<ResponseHandle>) -> Self {
+        let last = responses.last().cloned().unwrap();
+        Self {
+            request,
+            responses: std::sync::Mutex::new(responses.into()),
+            last,
+            get_request_calls: AtomicUsize::new(0),
+        }
+    }
+}
+
+impl Drop for MockCache {
+    fn drop(&mut self) {
+        if !std::thread::panicking() {
+            // $cache->expects($this->atLeastOnce())->method('getRequest')
+            assert!(self.get_request_calls.load(Ordering::SeqCst) >= 1);
+        }
+    }
+}
+
+impl symfony_http_kernel::http_cache::SurrogateCache for MockCache {
+    fn get_request(&self) -> RequestHandle {
+        self.get_request_calls.fetch_add(1, Ordering::SeqCst);
+        self.request.clone()
+    }
+
+    fn handle(
+        &self,
+        _request: &RequestHandle,
+        _request_type: i64,
+        _catch: bool,
+    ) -> Result<ResponseHandle, symfony_http_kernel::exception::Throwable> {
+        Ok(self.responses.lock().unwrap().pop_front().unwrap_or_else(|| self.last.clone()))
+    }
+}
+
+/// `explode(substr($content, 0, 24), $content)`.
+pub fn explode_boundary(response: &ResponseHandle) -> Vec<String> {
+    let content = content(response).unwrap();
+    let boundary = &content[..24];
+    content.split(boundary).map(str::to_string).collect()
+}
+
+/// `new Response($content)` with `setStatusCode($status)`.
+pub fn status_response(content: &str, status: i64) -> ResponseHandle {
+    let r = new_response(content, 200, &[]);
+    r.with_mut(|r| r.set_status_code(status, None).map(|_| ())).unwrap();
+    r
 }
