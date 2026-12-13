@@ -74,7 +74,7 @@ impl PhpObject for RoleNamesToken {
 }
 
 /// The mocked `getRoleNames()`, checked to be called once.
-struct ExpectOnce(Arc<RoleNamesToken>);
+pub(crate) struct ExpectOnce(Arc<RoleNamesToken>);
 
 impl Drop for ExpectOnce {
     fn drop(&mut self) {
@@ -89,7 +89,7 @@ impl Drop for ExpectOnce {
 }
 
 /// `getTokenWithRoleNames($roles)`: the token and its expectation.
-fn get_token_with_role_names(roles: &[&str]) -> (TokenRef, ExpectOnce) {
+pub(crate) fn get_token_with_role_names(roles: &[&str]) -> (TokenRef, ExpectOnce) {
     let token = Arc::new(RoleNamesToken {
         roles: crate::common::roles(roles),
         calls: Mutex::new(0),

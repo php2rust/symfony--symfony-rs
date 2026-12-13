@@ -57,6 +57,7 @@ use crate::argument_resolver::{
     ArgumentResolver, NamedResolvers, ResolverFactory, Resolvers, ValueResolverInterface,
 };
 use crate::backed_enum_value_resolver::BackedEnumValueResolver;
+use crate::cache_attribute_listener::{self, CacheAttributeListener};
 use crate::container_controller_resolver::{
     ContainerControllerResolver, ControllerContainer, DependencyInjectionContainer,
 };
@@ -1446,7 +1447,8 @@ fn attributes_by_event(value: &Value) -> controller_attributes_listener::Attribu
 /// `ArgumentMetadataFactory` and the value resolvers, the kernel's event
 /// subscribers (`ResponseListener`, `LocaleListener`, `LocaleAwareListener`, `SessionListener`,
 /// `ValidateRequestListener`, `DisallowRobotsIndexingListener`,
-/// `ErrorListener`, `ControllerAttributesListener`), `ErrorController`,
+/// `ErrorListener`, `CacheAttributeListener`, `ControllerAttributesListener`),
+/// `ErrorController`,
 /// and `HtmlErrorRenderer` with its two factories.
 #[expect(clippy::too_many_lines, reason = "one registration per class")]
 pub fn register_classes(registry: &mut ClassRegistry) {
@@ -1667,6 +1669,13 @@ pub fn register_classes(registry: &mut ClassRegistry) {
             exceptions_mapping(&argument(arguments, 3, "exceptionsMapping")),
             loggers(&argument(arguments, 4, "loggers")),
         )))
+    });
+    // `new CacheAttributeListener($expressionLanguage)`: the listener
+    // makes its own `ExpressionLanguage` when it first evaluates one, as
+    // PHP does without the argument; the container's (with a cache pool)
+    // only caches the parsed expressions.
+    add(registry, cache_attribute_listener::CLASS, |_| {
+        Ok(subscriber(CacheAttributeListener::new()))
     });
     add(
         registry,

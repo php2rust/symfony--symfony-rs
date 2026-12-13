@@ -5,6 +5,8 @@
 pub mod access_decision;
 pub mod access_decision_manager;
 pub mod authorization_checker;
+#[cfg(feature = "expression-language")]
+pub mod expression_language;
 pub mod strategy;
 pub mod traceable_access_decision_manager;
 pub mod voter;

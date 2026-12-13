@@ -135,6 +135,12 @@ static SECURITY: LazyLock<Json> = LazyLock::new(|| {
         .expect("data/functional/Security.json")
 });
 
+/// What PHP gave for the test case `CacheAttributeListener`.
+static CACHE_ATTRIBUTE_LISTENER: LazyLock<Json> = LazyLock::new(|| {
+    serde_json::from_str(include_str!("data/functional/CacheAttributeListener.json"))
+        .expect("data/functional/CacheAttributeListener.json")
+});
+
 /// What PHP gave for the test case `ContainerLint`.
 static CONTAINER_LINT: LazyLock<Json> = LazyLock::new(|| {
     serde_json::from_str(include_str!("data/functional/ContainerLint.json"))
@@ -143,7 +149,7 @@ static CONTAINER_LINT: LazyLock<Json> = LazyLock::new(|| {
 
 /// The test cases this port has: their directories in upstream's `app/`,
 /// which the recordings are named after.
-const TEST_CASES: [&str; 14] = [
+const TEST_CASES: [&str; 15] = [
     "TestServiceContainer",
     "MimeType",
     "AnnotatedController",
@@ -151,6 +157,7 @@ const TEST_CASES: [&str; 14] = [
     "RoutingConditionService",
     "Session",
     "Security",
+    "CacheAttributeListener",
     "ControllerServiceResolution",
     "CachePoolClear",
     "CachePools",
@@ -170,6 +177,7 @@ pub fn data(test_case: &str) -> Option<&'static Json> {
         "RoutingConditionService" => Some(&ROUTING_CONDITION_SERVICE),
         "Session" => Some(&SESSION),
         "Security" => Some(&SECURITY),
+        "CacheAttributeListener" => Some(&CACHE_ATTRIBUTE_LISTENER),
         "ControllerServiceResolution" => Some(&CONTROLLER_SERVICE_RESOLUTION),
         "Psr4Routing" => Some(&PSR4_ROUTING),
         "CachePoolClear" => Some(&CACHE_POOL_CLEAR),
@@ -334,6 +342,7 @@ fn classes(root: &str, data: &Json) -> ClassRegistry {
         ClassMetadata::class(VAULT_ENV_VAR_PRIMER)
             .with_constructor(|arguments| Ok(vault_env_var_primer(arguments))),
     );
+    super::functional_cache_attribute_controller::register_services(&mut registry);
     super::functional_routing_condition_bundle::register_services(&mut registry);
     super::functional_security_controller::register_services(&mut registry);
     super::functional_session_controller::register_services(&mut registry);
