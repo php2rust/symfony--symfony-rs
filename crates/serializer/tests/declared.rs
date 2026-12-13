@@ -16,7 +16,7 @@ mod bodies;
 
 use std::collections::HashMap;
 use std::fmt;
-use std::sync::{Arc, LazyLock, Weak};
+use std::sync::{Arc, LazyLock, PoisonError, RwLock, Weak};
 
 use php_value::reflection::types::{self, Scope};
 use php_value::reflection::{
@@ -119,17 +119,139 @@ fn key(name: &str) -> String {
     name.trim_start_matches('\\').to_ascii_lowercase()
 }
 
-/// The recorded class `name`.
+/// The classes the tests define in Rust (anonymous classes and the
+/// like), by lower-case name.
+static DEFINED: LazyLock<RwLock<HashMap<String, Arc<ClassDef>>>> =
+    LazyLock::new(|| RwLock::new(HashMap::new()));
+
+/// A recorded or defined class.
+fn lookup(name: &str) -> Option<Arc<ClassDef>> {
+    let name = key(name);
+    CLASSES.get(&name).cloned().or_else(|| {
+        DEFINED
+            .read()
+            .unwrap_or_else(PoisonError::into_inner)
+            .get(&name)
+            .cloned()
+    })
+}
+
+/// The recorded (or defined) class `name`.
 ///
 /// # Panics
 ///
-/// When the class was not recorded.
+/// When the class was neither recorded nor defined.
 pub fn def(name: &str) -> Arc<ClassDef> {
     declare();
-    CLASSES
-        .get(&key(name))
-        .cloned()
-        .unwrap_or_else(|| panic!("class {name} was not recorded"))
+    lookup(name).unwrap_or_else(|| panic!("class {name} was not recorded"))
+}
+
+/// Defines a class the recording does not have (an anonymous class of a
+/// test): `info` as PHP reflects it, the bodies of its methods, the
+/// attributes of the class, its properties and methods. Declares it in
+/// the class table and registers how to create its objects.
+pub fn define(
+    info: ClassInfo,
+    bodies: &[(&str, RustBody)],
+    attributes: ClassAttributes,
+) -> Arc<ClassDef> {
+    declare();
+    let promoted = Vec::new();
+    let mut map: HashMap<String, Body> = HashMap::new();
+    for (name, body) in bodies {
+        map.insert(name.to_ascii_lowercase(), Body::Rust(*body));
+    }
+    let def = Arc::new(ClassDef {
+        info,
+        bodies: map,
+        abstract_class: false,
+        promoted,
+    });
+    let name = def.info.name.clone();
+    DEFINED
+        .write()
+        .unwrap_or_else(PoisonError::into_inner)
+        .insert(key(&name), def.clone());
+    class_table::declare_class(def.info.clone());
+    attribute::declare(&name, attributes);
+    let instantiate = def.clone();
+    symfony_serializer::php::register_class(&name, Arc::new(move || instantiate.instantiate()));
+    def
+}
+
+/// The name PHP gives an anonymous class declared in `file` at `line`.
+pub fn anonymous(file: &str, line: u32) -> String {
+    format!("class@anonymous\0{file}:{line}$0")
+}
+
+/// A method from a signature: `name(Type a, b, c=)`, an optional `: type`
+/// return type; a parameter ending with `=` is optional (default null),
+/// `...name` is variadic; a `static ` prefix makes it static; `private `
+/// and `protected ` set the visibility.
+pub fn signature(class: &str, signature: &str) -> MethodInfo {
+    let mut signature = signature.trim();
+    let mut visibility = Visibility::Public;
+    let mut binding = Binding::Instance;
+    loop {
+        if let Some(rest) = signature.strip_prefix("static ") {
+            binding = Binding::Static;
+            signature = rest;
+        } else if let Some(rest) = signature.strip_prefix("private ") {
+            visibility = Visibility::Private;
+            signature = rest;
+        } else if let Some(rest) = signature.strip_prefix("protected ") {
+            visibility = Visibility::Protected;
+            signature = rest;
+        } else {
+            break;
+        }
+    }
+    let (name, tail) = signature.split_once('(').expect("a signature");
+    let (list, return_type) = tail.rsplit_once(')').expect("a signature");
+    let mut method = MethodInfo::new(name);
+    method.class = class.to_owned();
+    method.visibility = visibility;
+    method.binding = binding;
+    for spec in list.split(',').map(str::trim).filter(|p| !p.is_empty()) {
+        let (param, optional) = match spec.strip_suffix('=') {
+            Some(p) => (p, true),
+            None => (spec, false),
+        };
+        let (ty, name) = match param.rsplit_once(' ') {
+            Some((ty, name)) => (Some(ty), name),
+            None => (None, param),
+        };
+        let (name, variadic) = match name.strip_prefix("...") {
+            Some(name) => (name, true),
+            None => (name, false),
+        };
+        let mut info = ParameterInfo::new(name);
+        if let Some(ty) = ty {
+            info = info.typed(ty);
+        }
+        if optional {
+            info = info.optional(Value::Null);
+        }
+        if variadic {
+            info.kind = ParameterKind::Variadic;
+        }
+        method = method.parameter(info);
+    }
+    if let Some(ty) = return_type.trim().strip_prefix(':') {
+        method = method.returns(ty.trim());
+    }
+    method
+}
+
+/// A property of `class`: `[visibility ][type ]name[ = default]` is not
+/// parsed; the name, visibility and type are given.
+pub fn declared_property(class: &str, name: &str, visibility: Visibility, ty: Option<&str>) -> PropertyInfo {
+    let mut info = PropertyInfo::new(name).visibility(visibility);
+    info.class = class.to_owned();
+    if let Some(ty) = ty {
+        info = info.typed(ty);
+    }
+    info
 }
 
 /// Declares every recorded class once: in the class table, its
@@ -204,9 +326,13 @@ impl ClassDef {
     }
 
     /// The body of `method` as class `declaring` declares it.
-    fn body(&self, method: &str) -> Option<(Arc<Self>, Body)> {
+    fn body(self: &Arc<Self>, method: &str) -> Option<(Arc<Self>, Body)> {
         let info = self.info.get_method(method)?;
-        let declaring = CLASSES.get(&key(&info.class))?;
+        let declaring = if info.class.eq_ignore_ascii_case(&self.info.name) {
+            self.clone()
+        } else {
+            lookup(&info.class)?
+        };
         let body = declaring.bodies.get(&info.name.to_ascii_lowercase())?;
         Some((declaring.clone(), body.clone()))
     }
@@ -277,8 +403,7 @@ impl This<'_> {
             .find(|p| p.name == name && !p.is_static());
         let value = match declared.and_then(|p| p.ty.as_ref().map(|ty| (p, ty))) {
             Some((property, ty)) => {
-                let parent = CLASSES
-                    .get(&key(&property.class))
+                let parent = lookup(&property.class)
                     .and_then(|d| d.info.parent().map(str::to_owned));
                 let scope = Scope {
                     declaring_class: &property.class,
@@ -327,7 +452,7 @@ impl This<'_> {
             .class
             .info
             .parent()
-            .and_then(|p| CLASSES.get(&key(p)))
+            .and_then(lookup)
             .unwrap_or_else(|| panic!("{} has no recorded parent", self.class.info.name));
         let Some((declaring, body)) = parent.body(name) else {
             return Err(undefined(&parent.info.name, name));
@@ -401,6 +526,7 @@ fn run_body(
             let eval = |expr: &Expr| -> Result<Value, Thrown> {
                 Ok(match expr {
                     Expr::This(name) => this.get(name)?,
+                    Expr::Var(name) if name == "this" => Value::Object(this.object()),
                     Expr::Var(name) => method
                         .parameters
                         .iter()
@@ -797,6 +923,51 @@ fn load() -> HashMap<String, Arc<ClassDef>> {
     out
 }
 
+/// For a user attribute class that extends one of the component's and
+/// whose constructor is `parent::__construct(...)`: what it passes on.
+fn declare_attribute_constructor(def: &Arc<ClassDef>) {
+    let name = def.info.name.clone();
+    let extends_component = def
+        .info
+        .parents
+        .iter()
+        .any(|p| p.starts_with("Symfony\\Component\\Serializer\\Attribute\\"));
+    let Some(method) = def.info.constructor().filter(|c| c.class == name).cloned() else {
+        return;
+    };
+    let Some(Body::Statements(statements)) = def.bodies.get("__construct").cloned() else {
+        return;
+    };
+    if !extends_component {
+        return;
+    }
+    attribute::declare_constructor(
+        &name,
+        Arc::new(move |arguments| {
+            let positional: Vec<Value> = arguments.values().cloned().collect();
+            let bound = bind(&method, &positional);
+            for statement in &statements {
+                if let Stmt::Parent(called, exprs) = statement
+                    && called.eq_ignore_ascii_case("__construct")
+                {
+                    let values = exprs.iter().map(|e| match e {
+                        Expr::Value(v) => v.clone(),
+                        Expr::Var(var) => method
+                            .parameters
+                            .iter()
+                            .position(|p| &p.name == var)
+                            .and_then(|i| bound.get(i).cloned())
+                            .unwrap_or(Value::Null),
+                        Expr::This(_) => Value::Null,
+                    });
+                    return Ok(PhpArray::list(values));
+                }
+            }
+            Ok(PhpArray::new())
+        }),
+    );
+}
+
 /// The recorded JSON of every class, parsed once.
 static RECORDS: LazyLock<Vec<Json>> = LazyLock::new(|| {
     serde_json::from_str(include_str!("data/fixtures.json")).expect("valid JSON")
@@ -890,6 +1061,7 @@ fn register(def: &Arc<ClassDef>) {
                 .collect(),
         },
     );
+    declare_attribute_constructor(def);
     if kind == ClassKind::Class {
         let def = def.clone();
         symfony_serializer::php::register_class(name, Arc::new(move || def.instantiate()));

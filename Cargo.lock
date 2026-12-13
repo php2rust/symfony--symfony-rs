@@ -3943,6 +3943,7 @@ dependencies = [
  "php2rust-regex",
  "php2rust-symfony-deprecation-contracts",
  "php2rust-value",
+ "rstest",
  "serde_json",
  "symfony-dependency-injection",
  "symfony-error-handler",
