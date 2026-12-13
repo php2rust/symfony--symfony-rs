@@ -1,0 +1,345 @@
+//! The services of symfony/translation as PHP object values, with the
+//! class registry constructors a container creates them with:
+//! `identity_translator`, `translator.formatter.default` and the
+//! `translation.loader.*` loaders. [`TranslatorObject`] holds any
+//! translator (a `TranslatorInterface` value), [`MessageFormatterObject`]
+//! a message formatter.
+//!
+//! Upstream: none
+
+use std::fmt;
+use std::sync::{Arc, Mutex, PoisonError};
+
+use php_value::{Key, PhpArray, PhpObject, PhpString, Thrown, Value};
+use symfony_dependency_injection::ClassRegistry;
+use symfony_dependency_injection::argument::rewindable_generator::RewindableGenerator;
+use symfony_dependency_injection::class_metadata::ClassMetadata;
+pub use symfony_translation_contracts::translator_object::{Methods, TranslatorObject};
+use symfony_translation_contracts::{LocaleAwareInterface, TranslatorInterface};
+
+use super::TRANSLATOR_INTERFACE;
+use crate::formatter::{IntlFormatterInterface, MessageFormatter, MessageFormatterInterface};
+use crate::identity_translator::IdentityTranslator;
+use crate::loader::{
+    CsvFileLoader, IcuDatFileLoader, IcuResFileLoader, IniFileLoader, JsonFileLoader,
+    LoaderInterface, LoaderObject, MoFileLoader, PhpFileLoader, PoFileLoader, QtFileLoader,
+    XliffFileLoader, YamlFileLoader,
+};
+use crate::locale_switcher::{self, LocaleSwitcher, LocaleSwitcherObject};
+
+/// `Symfony\Component\Translation\IdentityTranslator`.
+pub const IDENTITY_TRANSLATOR: &str = "Symfony\\Component\\Translation\\IdentityTranslator";
+/// `Symfony\Component\Translation\Formatter\MessageFormatter`.
+pub const MESSAGE_FORMATTER: &str = "Symfony\\Component\\Translation\\Formatter\\MessageFormatter";
+/// `Symfony\Contracts\Translation\LocaleAwareInterface`.
+pub const LOCALE_AWARE_INTERFACE: &str = "Symfony\\Contracts\\Translation\\LocaleAwareInterface";
+
+const MESSAGE_FORMATTER_TYPES: &[&str] = &[
+    MESSAGE_FORMATTER,
+    "Symfony\\Component\\Translation\\Formatter\\MessageFormatterInterface",
+    "Symfony\\Component\\Translation\\Formatter\\IntlFormatterInterface",
+];
+const IDENTITY_TRANSLATOR_TYPES: &[&str] = &[
+    IDENTITY_TRANSLATOR,
+    TRANSLATOR_INTERFACE,
+    LOCALE_AWARE_INTERFACE,
+];
+
+fn string_of(value: &Value) -> Option<String> {
+    value
+        .to_php_string()
+        .map(|s| s.to_string_lossy().into_owned())
+}
+
+/// `IdentityTranslator`, which `setLocale()` changes.
+#[derive(Debug, Default)]
+struct SharedIdentityTranslator(Mutex<IdentityTranslator>);
+
+impl TranslatorInterface for SharedIdentityTranslator {
+    fn trans(
+        &self,
+        id: Option<&[u8]>,
+        parameters: &PhpArray,
+        domain: Option<&str>,
+        locale: Option<&str>,
+    ) -> Result<PhpString, Thrown> {
+        self.0
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .trans(id, parameters, domain, locale)
+    }
+
+    fn get_locale(&self) -> String {
+        TranslatorInterface::get_locale(&*self.0.lock().unwrap_or_else(PoisonError::into_inner))
+    }
+}
+
+/// `new IdentityTranslator()`.
+pub fn identity_translator() -> Value {
+    let translator = Arc::new(SharedIdentityTranslator::default());
+    let setter = Arc::clone(&translator);
+    TranslatorObject::new(IDENTITY_TRANSLATOR_TYPES, translator)
+        .with_methods(Arc::new(move |name, arguments| {
+            name.eq_ignore_ascii_case("setLocale").then(|| {
+                let locale = arguments.first().and_then(string_of).unwrap_or_default();
+                setter
+                    .0
+                    .lock()
+                    .unwrap_or_else(PoisonError::into_inner)
+                    .set_locale(&locale);
+                Ok(Value::Null)
+            })
+        }))
+        .into_value()
+}
+
+/// A message formatter as a PHP object.
+#[derive(Clone)]
+pub struct MessageFormatterObject {
+    types: &'static [&'static str],
+    formatter: Arc<dyn MessageFormatterInterface>,
+}
+
+impl fmt::Debug for MessageFormatterObject {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_struct("MessageFormatterObject")
+            .field("class", &self.types.first())
+            .finish_non_exhaustive()
+    }
+}
+
+impl MessageFormatterObject {
+    /// `formatter` as an object of `types[0]`, an instance of every class
+    /// and interface in `types`.
+    pub fn value(
+        types: &'static [&'static str],
+        formatter: Arc<dyn MessageFormatterInterface>,
+    ) -> Value {
+        Value::new_object(Self { types, formatter })
+    }
+
+    /// The formatter a value holds.
+    pub fn of(value: &Value) -> Option<Arc<dyn MessageFormatterInterface>> {
+        let object = value.as_object()?.downcast_ref::<Self>()?;
+        Some(Arc::clone(&object.formatter))
+    }
+}
+
+impl PhpObject for MessageFormatterObject {
+    fn class(&self) -> &str {
+        self.types.first().copied().unwrap_or_default()
+    }
+
+    fn properties(&self) -> PhpArray {
+        PhpArray::new()
+    }
+
+    fn instance_of(&self, class: &str) -> bool {
+        let class = class.trim_start_matches('\\');
+        self.types.iter().any(|t| t.eq_ignore_ascii_case(class))
+    }
+
+    fn call_method(&self, name: &str, arguments: &[Value]) -> Option<Result<Value, Thrown>> {
+        let format = |intl: bool| {
+            let message = arguments
+                .first()
+                .and_then(Value::to_php_string)
+                .unwrap_or_default();
+            let locale = arguments.get(1).and_then(string_of).unwrap_or_default();
+            let parameters = match arguments.get(2) {
+                Some(Value::Array(parameters)) => parameters.clone(),
+                _ => PhpArray::new(),
+            };
+            let formatted = if intl {
+                match self.formatter.as_intl() {
+                    Some(intl) => intl.format_intl(message.as_bytes(), &locale, &parameters),
+                    None => {
+                        return Err(Thrown::new(
+                            "Error",
+                            format!("Call to undefined method {}::formatIntl()", self.class()),
+                            0,
+                        ));
+                    }
+                }
+            } else {
+                self.formatter
+                    .format(message.as_bytes(), &locale, &parameters)
+            };
+            formatted.map(Value::String)
+        };
+        match name.to_ascii_lowercase().as_str() {
+            "format" => Some(format(false)),
+            "formatintl" => Some(format(true)),
+            _ => None,
+        }
+    }
+}
+
+/// An argument by position or by name.
+fn argument<'a>(arguments: &'a PhpArray, position: i64, name: &str) -> Option<&'a Value> {
+    arguments
+        .get(&Key::Int(position))
+        .or_else(|| arguments.get(&Key::from(name)))
+        .filter(|value| !value.is_null())
+}
+
+/// An intl formatter that calls `formatIntl()` of any object.
+struct CallingIntlFormatter(Value);
+
+impl IntlFormatterInterface for CallingIntlFormatter {
+    fn format_intl(
+        &self,
+        message: &[u8],
+        locale: &str,
+        parameters: &PhpArray,
+    ) -> Result<PhpString, Thrown> {
+        let Value::Object(object) = &self.0 else {
+            return Err(Thrown::new(
+                "Error",
+                format!(
+                    "Call to a member function formatIntl() on {}",
+                    self.0.debug_type()
+                ),
+                0,
+            ));
+        };
+        let arguments = [
+            Value::String(PhpString::from(message)),
+            Value::from(locale),
+            Value::Array(parameters.clone()),
+        ];
+        object
+            .call_method("formatIntl", &arguments)
+            .unwrap_or_else(|| {
+                Err(Thrown::new(
+                    "Error",
+                    format!("Call to undefined method {}::formatIntl()", object.class()),
+                    0,
+                ))
+            })
+            .map(|v| v.to_php_string().unwrap_or_default())
+    }
+}
+
+/// `new MessageFormatter($translator, $intlFormatter)`.
+fn construct_message_formatter(arguments: &PhpArray) -> Value {
+    let translator = argument(arguments, 0, "translator").and_then(TranslatorObject::of);
+    let intl_formatter = argument(arguments, 1, "intlFormatter").map(|formatter| {
+        Arc::new(CallingIntlFormatter(formatter.clone())) as Arc<dyn IntlFormatterInterface>
+    });
+    MessageFormatterObject::value(
+        MESSAGE_FORMATTER_TYPES,
+        Arc::new(MessageFormatter::new(translator, intl_formatter)),
+    )
+}
+
+/// A loader class and the loader its constructor makes.
+type LoaderFactory = (&'static str, fn() -> Arc<dyn LoaderInterface>);
+
+/// The loaders of `translation.loader.*` this port has.
+const LOADERS: [LoaderFactory; 11] = [
+    (
+        "Symfony\\Component\\Translation\\Loader\\PhpFileLoader",
+        || Arc::new(PhpFileLoader),
+    ),
+    (
+        "Symfony\\Component\\Translation\\Loader\\YamlFileLoader",
+        || Arc::new(YamlFileLoader::new()),
+    ),
+    (
+        "Symfony\\Component\\Translation\\Loader\\XliffFileLoader",
+        || Arc::new(XliffFileLoader),
+    ),
+    (
+        "Symfony\\Component\\Translation\\Loader\\PoFileLoader",
+        || Arc::new(PoFileLoader),
+    ),
+    (
+        "Symfony\\Component\\Translation\\Loader\\MoFileLoader",
+        || Arc::new(MoFileLoader),
+    ),
+    (
+        "Symfony\\Component\\Translation\\Loader\\QtFileLoader",
+        || Arc::new(QtFileLoader),
+    ),
+    (
+        "Symfony\\Component\\Translation\\Loader\\CsvFileLoader",
+        || Arc::new(CsvFileLoader::new()),
+    ),
+    (
+        "Symfony\\Component\\Translation\\Loader\\IcuResFileLoader",
+        || Arc::new(IcuResFileLoader),
+    ),
+    (
+        "Symfony\\Component\\Translation\\Loader\\IcuDatFileLoader",
+        || Arc::new(IcuDatFileLoader),
+    ),
+    (
+        "Symfony\\Component\\Translation\\Loader\\IniFileLoader",
+        || Arc::new(IniFileLoader),
+    ),
+    (
+        "Symfony\\Component\\Translation\\Loader\\JsonFileLoader",
+        || Arc::new(JsonFileLoader),
+    ),
+];
+
+/// The services of an iterable argument (a `RewindableGenerator` or an
+/// array).
+fn iterable(value: &Value) -> Result<Vec<Value>, Thrown> {
+    if let Some(generator) =
+        symfony_dependency_injection::object::downcast::<RewindableGenerator>(value)
+    {
+        return generator
+            .get_iterator()
+            .map(|pair| {
+                pair.map(|(_, service)| service)
+                    .map_err(|e| Thrown::new(e.class(), e.message(), e.code()))
+            })
+            .collect();
+    }
+    Ok(value
+        .as_array()
+        .map_or_default(|array| array.iter().map(|(_, v)| v.clone()).collect()))
+}
+
+/// `new LocaleSwitcher($locale, $localeAwareServices, $requestContext)`.
+fn construct_locale_switcher(arguments: &PhpArray) -> Value {
+    let locale = argument(arguments, 0, "locale")
+        .and_then(string_of)
+        .unwrap_or_default();
+    let services = argument(arguments, 1, "localeAwareServices")
+        .cloned()
+        .unwrap_or_default();
+    let request_context = argument(arguments, 2, "requestContext")
+        .filter(|context| !context.is_null())
+        .cloned();
+    LocaleSwitcherObject::value(Arc::new(LocaleSwitcher::with_iterable(
+        &locale,
+        move || iterable(&services),
+        request_context,
+    )))
+}
+
+/// Declares to `registry` the constructors of the services: the
+/// identity translator, the message formatter, the locale switcher and
+/// the loaders. The
+/// metadata the registry already has (recorded from PHP) is kept.
+pub fn register_classes(registry: &mut ClassRegistry) {
+    let mut add = |class: &str, constructor: Arc<dyn Fn(&PhpArray) -> Value + Send + Sync>| {
+        let metadata = registry
+            .class(class)
+            .map_or_else(|| ClassMetadata::class(class), |c| (*c).clone())
+            .with_constructor(move |arguments| Ok(constructor(arguments)));
+        registry.add_class(metadata);
+    };
+    add(IDENTITY_TRANSLATOR, Arc::new(|_| identity_translator()));
+    add(MESSAGE_FORMATTER, Arc::new(construct_message_formatter));
+    add(locale_switcher::CLASS, Arc::new(construct_locale_switcher));
+    for (class, loader) in LOADERS {
+        add(
+            class,
+            Arc::new(move |_| LoaderObject::value(class, loader())),
+        );
+    }
+}

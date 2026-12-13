@@ -14,6 +14,7 @@ use std::fmt;
 use std::sync::Arc;
 
 use php_value::{Key, PhpArray, PhpObject, Value};
+use psr_cache::CacheItemInterface;
 use symfony_dependency_injection::Result;
 use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry};
 use symfony_dependency_injection::exception::Error;
@@ -23,7 +24,9 @@ use symfony_property_info::dependency_injection::extractor_objects::PropertyInfo
 use crate::Component;
 pub use crate::component_object::ComponentObject;
 use crate::encoder::JsonEncoder;
-use crate::mapping::factory::{ClassMetadataFactory, ClassMetadataFactoryInterface};
+use crate::mapping::factory::{
+    CacheClassMetadataFactory, ClassMetadataFactory, ClassMetadataFactoryInterface, MetadataCache,
+};
 use crate::mapping::loader::{AttributeLoader, LoaderChain, LoaderInterface};
 use crate::mapping::{ClassDiscriminatorFromClassMetadata, ClassDiscriminatorResolverInterface};
 use crate::name_converter::{
@@ -100,6 +103,9 @@ pub const JSON_ENCODER: &str = "Symfony\\Component\\Serializer\\Encoder\\JsonEnc
 /// `Symfony\Component\Serializer\Mapping\Factory\ClassMetadataFactory`.
 pub const CLASS_METADATA_FACTORY: &str =
     "Symfony\\Component\\Serializer\\Mapping\\Factory\\ClassMetadataFactory";
+/// `Symfony\Component\Serializer\Mapping\Factory\CacheClassMetadataFactory`.
+pub const CACHE_CLASS_METADATA_FACTORY: &str =
+    "Symfony\\Component\\Serializer\\Mapping\\Factory\\CacheClassMetadataFactory";
 /// `Symfony\Component\Serializer\Mapping\Loader\LoaderChain`.
 pub const LOADER_CHAIN: &str = "Symfony\\Component\\Serializer\\Mapping\\Loader\\LoaderChain";
 /// `Symfony\Component\Serializer\Mapping\Loader\AttributeLoader`.
@@ -172,8 +178,28 @@ const CLASS_METADATA_FACTORY_TYPES: &[&str] = &[
     CLASS_METADATA_FACTORY,
     "Symfony\\Component\\Serializer\\Mapping\\Factory\\ClassMetadataFactoryInterface",
 ];
+const CACHE_CLASS_METADATA_FACTORY_TYPES: &[&str] = &[
+    CACHE_CLASS_METADATA_FACTORY,
+    "Symfony\\Component\\Serializer\\Mapping\\Factory\\ClassMetadataFactoryInterface",
+];
 const LOADER_CHAIN_TYPES: &[&str] = &[
     LOADER_CHAIN,
+    "Symfony\\Component\\Serializer\\Mapping\\Loader\\LoaderInterface",
+];
+#[cfg(feature = "yaml")]
+const YAML_FILE_LOADER: &str = "Symfony\\Component\\Serializer\\Mapping\\Loader\\YamlFileLoader";
+#[cfg(feature = "yaml")]
+const YAML_FILE_LOADER_TYPES: &[&str] = &[
+    YAML_FILE_LOADER,
+    "Symfony\\Component\\Serializer\\Mapping\\Loader\\FileLoader",
+    "Symfony\\Component\\Serializer\\Mapping\\Loader\\LoaderInterface",
+];
+#[cfg(feature = "xml-mapping")]
+const XML_FILE_LOADER: &str = "Symfony\\Component\\Serializer\\Mapping\\Loader\\XmlFileLoader";
+#[cfg(feature = "xml-mapping")]
+const XML_FILE_LOADER_TYPES: &[&str] = &[
+    XML_FILE_LOADER,
+    "Symfony\\Component\\Serializer\\Mapping\\Loader\\FileLoader",
     "Symfony\\Component\\Serializer\\Mapping\\Loader\\LoaderInterface",
 ];
 const ATTRIBUTE_LOADER_TYPES: &[&str] = &[
@@ -590,6 +616,53 @@ fn construct_class_metadata_factory(arguments: &PhpArray) -> Result<Value> {
     Ok(Shared::value(CLASS_METADATA_FACTORY_TYPES, factory))
 }
 
+/// A pool service of symfony/cache as the metadata cache.
+struct PoolMetadataCache(Arc<dyn symfony_cache::AdapterInterface>);
+
+fn pool_error(error: &psr_cache::Throwable) -> crate::Error {
+    crate::Error::php(php_value::Thrown::new(
+        "Psr\\Cache\\InvalidArgumentException",
+        error.to_string(),
+        0,
+    ))
+}
+
+impl MetadataCache for PoolMetadataCache {
+    fn fetch(&self, key: &[u8]) -> crate::Result<Option<Value>> {
+        let item = self.0.get_item(key).map_err(|e| pool_error(&e))?;
+        Ok(item.is_hit().then(|| item.get()))
+    }
+
+    fn store(&self, key: &[u8], value: Value) -> crate::Result<bool> {
+        let mut item = self.0.get_item(key).map_err(|e| pool_error(&e))?;
+        item.set(value);
+        Ok(self.0.save(&item))
+    }
+}
+
+/// `new CacheClassMetadataFactory($decorated, $cacheItemPool)`.
+fn construct_cache_class_metadata_factory(arguments: &PhpArray) -> Result<Value> {
+    let decorated = object_argument(
+        arguments,
+        (CACHE_CLASS_METADATA_FACTORY, 0, "decorated"),
+        Shared::<dyn ClassMetadataFactoryInterface>::of,
+    )?
+    .ok_or_else(|| {
+        Error::logic("CacheClassMetadataFactory needs a $decorated factory.".to_owned())
+    })?;
+    let pool = object_argument(
+        arguments,
+        (CACHE_CLASS_METADATA_FACTORY, 1, "cacheItemPool"),
+        symfony_cache::dependency_injection::pool_of,
+    )?
+    .ok_or_else(|| Error::logic("CacheClassMetadataFactory needs a $cacheItemPool.".to_owned()))?;
+    let factory: Arc<dyn ClassMetadataFactoryInterface> = Arc::new(CacheClassMetadataFactory::new(
+        decorated,
+        Arc::new(PoolMetadataCache(pool)),
+    ));
+    Ok(Shared::value(CACHE_CLASS_METADATA_FACTORY_TYPES, factory))
+}
+
 /// `new LoaderChain($loaders)`.
 fn construct_loader_chain(arguments: &PhpArray) -> Result<Value> {
     let loaders = array_argument(arguments, 0, "loaders")
@@ -601,6 +674,28 @@ fn construct_loader_chain(arguments: &PhpArray) -> Result<Value> {
         .collect::<Result<Vec<LoaderValue>>>()?;
     let chain: LoaderValue = Arc::new(LoaderChain::new(loaders));
     Ok(Shared::value(LOADER_CHAIN_TYPES, chain))
+}
+
+/// `new YamlFileLoader($file)`.
+#[cfg(feature = "yaml")]
+fn construct_yaml_file_loader(arguments: &PhpArray) -> Result<Value> {
+    let file = argument(arguments, 0, "file").map_or_default(super::string_of);
+    let loader: LoaderValue = Arc::new(
+        crate::mapping::loader::YamlFileLoader::new(file)
+            .map_err(|error| serializer_error(&error))?,
+    );
+    Ok(Shared::value(YAML_FILE_LOADER_TYPES, loader))
+}
+
+/// `new XmlFileLoader($file)`.
+#[cfg(feature = "xml-mapping")]
+fn construct_xml_file_loader(arguments: &PhpArray) -> Result<Value> {
+    let file = argument(arguments, 0, "file").map_or_default(super::string_of);
+    let loader: LoaderValue = Arc::new(
+        crate::mapping::loader::XmlFileLoader::new(file)
+            .map_err(|error| serializer_error(&error))?,
+    );
+    Ok(Shared::value(XML_FILE_LOADER_TYPES, loader))
 }
 
 /// `new AttributeLoader($allowAnyClass, $mappedClasses)`.
@@ -736,7 +831,15 @@ const CONSTRUCTORS: &[(&str, Constructor)] = &[
     (YAML_ENCODER, construct_yaml_encoder),
     (CLASS_METADATA_FACTORY, construct_class_metadata_factory),
     (LOADER_CHAIN, construct_loader_chain),
+    (
+        CACHE_CLASS_METADATA_FACTORY,
+        construct_cache_class_metadata_factory,
+    ),
     (ATTRIBUTE_LOADER, construct_attribute_loader),
+    #[cfg(feature = "yaml")]
+    (YAML_FILE_LOADER, construct_yaml_file_loader),
+    #[cfg(feature = "xml-mapping")]
+    (XML_FILE_LOADER, construct_xml_file_loader),
     (
         CLASS_DISCRIMINATOR_FROM_CLASS_METADATA,
         construct_class_discriminator,

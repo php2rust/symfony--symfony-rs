@@ -1,7 +1,7 @@
 //! AppVariableTest.php at symfony/twig-bridge 934f61e2. Names and
 //! assertions are PHPUnit's. `new Session()` (a native session, run in a
 //! separate process upstream) is a session on a `MockArraySessionStorage`
-//! here. The locale tests wait for `LocaleSwitcher`.
+//! here.
 //!
 //! Upstream: symfony/twig-bridge Tests/AppVariableTest.php
 
@@ -18,6 +18,7 @@ use symfony_http_foundation::session::storage::mock_array_session_storage::MockA
 use symfony_security_core::authentication::token::storage::{TokenStorage, TokenStorageInterface};
 use symfony_security_core::authentication::token::{NullToken, UsernamePasswordToken};
 use symfony_security_core::user::{InMemoryUser, UserRef};
+use symfony_translation::LocaleSwitcher;
 use symfony_twig_bridge::AppVariable;
 use symfony_twig_bridge::app_variable::Error;
 
@@ -151,6 +152,14 @@ fn get_request_as_php_object() {
 }
 
 #[test]
+fn testGetLocale() {
+    let app_variable = set_up();
+    app_variable.set_locale_switcher(Arc::new(LocaleSwitcher::new("fr", Vec::new(), None)));
+
+    assert_eq!(app_variable.get_locale().unwrap(), "fr");
+}
+
+#[test]
 fn testGetEnabledLocales() {
     let app_variable = set_up();
     app_variable.set_enabled_locales(&locales(&["en".into(), "fr".into()]));
@@ -178,6 +187,14 @@ fn testGetRequestWithRequestStackNotSet() {
 #[test]
 fn testGetSessionWithRequestStackNotSet() {
     assert_runtime(set_up().get_session().map(|s| s.is_some()), None);
+}
+
+#[test]
+fn testGetLocaleWithLocaleSwitcherNotSet() {
+    assert_runtime(
+        set_up().get_locale(),
+        Some("The \"app.locale\" variable is not available."),
+    );
 }
 
 #[test]

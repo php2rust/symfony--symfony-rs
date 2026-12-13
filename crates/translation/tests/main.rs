@@ -23,6 +23,7 @@ mod identity_translator_test;
 mod ini_file_loader_test;
 mod json_file_loader_test;
 mod locale_fallback_provider_test;
+mod locale_switcher_test;
 mod merge_operation_test;
 mod message_catalogue_test;
 mod message_formatter_test;

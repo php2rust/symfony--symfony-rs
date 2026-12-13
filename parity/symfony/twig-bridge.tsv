@@ -13,8 +13,8 @@ Tests/AppVariableTest.php	AppVariableTest::testGetEnabledLocalesWithEnabledLocal
 Tests/AppVariableTest.php	AppVariableTest::testGetFlashes	ported	crates/twig-bridge/tests/app_variable_test.rs::testGetFlashes
 Tests/AppVariableTest.php	AppVariableTest::testGetFlashesWithNoRequest	ported	crates/twig-bridge/tests/app_variable_test.rs::testGetFlashesWithNoRequest
 Tests/AppVariableTest.php	AppVariableTest::testGetFlashesWithNoSessionStarted	ported	crates/twig-bridge/tests/app_variable_test.rs::testGetFlashesWithNoSessionStarted
-Tests/AppVariableTest.php	AppVariableTest::testGetLocale	pending	
-Tests/AppVariableTest.php	AppVariableTest::testGetLocaleWithLocaleSwitcherNotSet	pending	
+Tests/AppVariableTest.php	AppVariableTest::testGetLocale	ported	crates/twig-bridge/tests/app_variable_test.rs::testGetLocale
+Tests/AppVariableTest.php	AppVariableTest::testGetLocaleWithLocaleSwitcherNotSet	ported	crates/twig-bridge/tests/app_variable_test.rs::testGetLocaleWithLocaleSwitcherNotSet
 Tests/AppVariableTest.php	AppVariableTest::testGetRequest	ported	crates/twig-bridge/tests/app_variable_test.rs::testGetRequest
 Tests/AppVariableTest.php	AppVariableTest::testGetRequestWithRequestStackNotSet	ported	crates/twig-bridge/tests/app_variable_test.rs::testGetRequestWithRequestStackNotSet
 Tests/AppVariableTest.php	AppVariableTest::testGetSession	ported	crates/twig-bridge/tests/app_variable_test.rs::testGetSession

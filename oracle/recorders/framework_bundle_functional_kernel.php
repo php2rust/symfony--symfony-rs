@@ -196,6 +196,18 @@ $cases = [
         'test_file' => 'CacheAttributeListenerTest.php',
         'cache_attribute' => true,
     ],
+    'BundlePaths' => [
+        'requires' => ['symfony/console', 'symfony/twig-bundle', 'symfony/translation', 'symfony/serializer'],
+        'var_dir' => 'FBBundlePathsTest',
+        'kernels' => [
+            'config.yml' => ['config.yml', 'fbbundlepathstestbundlepaths', false],
+        ],
+        'bundle_paths' => true,
+        // assets:install ends with a table: its widths need intl
+        // (\Normalizer, grapheme_*()), which the plain image lacks; the
+        // stand-ins are exact for its ASCII cells.
+        'normalizer_stand_in' => true,
+    ],
     'ControllerServiceResolution' => [
         'requires' => ['symfony/browser-kit'],
         'var_dir' => 'FBSubRequestsTest',
@@ -392,6 +404,10 @@ $fs->copy($source.'/AppKernel.php', $app.'/AppKernel.php');
 $fs->mirror($source.'/config', $app.'/config');
 $fs->mirror($source.'/'.$testCase, $app.'/'.$testCase);
 require $app.'/AppKernel.php';
+if (isset($case['normalizer_stand_in']) && !class_exists(Normalizer::class, false)) {
+    eval('final class Normalizer { public const NONE = 2; public const FORM_D = 4; public const NFD = 4; public const FORM_KD = 8; public const NFKD = 8; public const FORM_C = 16; public const NFC = 16; public const FORM_KC = 32; public const NFKC = 32; public static function normalize(string $s, int $form = self::FORM_C): string { return $s; } public static function isNormalized(string $s, int $form = self::FORM_C): bool { return true; } }');
+    eval('function normalizer_is_normalized(string $s, int $form = Normalizer::FORM_C): bool { return true; } function normalizer_normalize(string $s, int $form = Normalizer::FORM_C): string { return $s; } function grapheme_strlen(string $s): int { return mb_strlen($s); } function grapheme_substr(string $s, int $offset, ?int $length = null): string { return mb_substr($s, $offset, $length); }');
+}
 // PHPUnit is not installed: the test file's test case class needs a
 // parent, its other classes are what the kernel uses.
 if (isset($case['test_file'])) {
@@ -591,6 +607,49 @@ foreach ($case['kernels'] as $key => [$rootConfig, $environment, $debug]) {
     }
     if (class_exists(MimeTypes::class)) {
         $kernels[$key]['guessed_mime_type'] = MimeTypes::getDefault()->guessMimeType(__FILE__);
+    }
+    // BundlePathsTest: what assets:install installs, the bundles' Twig
+    // paths and templates, their translations, validation and
+    // serialization mapping.
+    if (isset($case['bundle_paths'])) {
+        $test = $container->get('test.service_container');
+        $projectDir = sys_get_temp_dir().'/sf_bundle_paths';
+        $fs = new Filesystem();
+        $fs->remove($projectDir);
+        $fs->mkdir($projectDir.'/public');
+        $command = (new Symfony\Bundle\FrameworkBundle\Console\Application($kernel))->addCommand(new Symfony\Bundle\FrameworkBundle\Command\AssetsInstallCommand($fs, $projectDir));
+        $tester = new Symfony\Component\Console\Tester\CommandTester($command);
+        $status = $tester->execute(['target' => $projectDir.'/public']);
+        $installed = [];
+        foreach ((new Symfony\Component\Finder\Finder())->in($projectDir.'/public')->sort(static fn ($a, $b) => strcmp($a->getRelativePathname(), $b->getRelativePathname())) as $file) {
+            $installed[] = [$file->getRelativePathname(), is_link($file->getPathname()) ? 'link' : ($file->isDir() ? 'dir' : 'file')];
+        }
+        $fs->remove($projectDir);
+        $twig = $test->get('twig.alias');
+        $translator = $test->get('translator.alias');
+        $validator = $test->get('validator.alias');
+        $serializer = $test->get('serializer.alias');
+        $people = [
+            'Legacy' => Symfony\Bundle\FrameworkBundle\Tests\Functional\Bundle\LegacyBundle\Entity\LegacyPerson::class,
+            'Modern' => Symfony\Bundle\FrameworkBundle\Tests\Functional\Bundle\ModernBundle\src\Entity\ModernPerson::class,
+        ];
+        $paths = [];
+        foreach ($people as $bundle => $class) {
+            $violations = $validator->validate(new $class('john', 5));
+            $paths[$bundle] = [
+                'twig_paths' => array_map($root, $twig->getLoader()->getPaths($bundle)),
+                'render' => $twig->render('@'.$bundle.'/index.html.twig'),
+                'trans' => $translator->trans('ok_label', [], strtolower($bundle)),
+                'has_metadata' => $validator->hasMetadataFor($class),
+                'violations' => array_map(static fn ($v) => [$v->getPropertyPath(), $v->getMessage()], iterator_to_array($violations)),
+                'normalized' => $serializer->normalize(new $class('john', 5), 'json'),
+            ];
+        }
+        $kernels[$key]['bundle_paths'] = [
+            'assets_install' => ['status' => $status, 'display' => $root($tester->getDisplay()), 'installed' => $installed],
+            'bundles_metadata' => array_map(static fn (array $m) => array_map($root, $m), $container->getParameter('kernel.bundles_metadata')),
+            'bundles' => $paths,
+        ];
     }
     // What the tests use, so that PHP declares their classes: the test
     // container and the services they get, then ensureKernelShutdown().

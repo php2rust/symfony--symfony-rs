@@ -48,6 +48,7 @@ use symfony_framework_bundle::test::{
 use symfony_http_kernel::kernel::{AppKernel, Kernel, KernelMethods as _, KernelSubclass};
 use symfony_security_bundle::SecurityBundle;
 
+use super::functional_bundle_paths::{LegacyBundle, ModernBundle};
 use super::functional_config_bundles::ConfigBundle;
 use super::functional_routing_condition_bundle::RoutingConditionServiceBundle;
 use super::functional_test_bundle::{
@@ -141,6 +142,12 @@ static CACHE_ATTRIBUTE_LISTENER: LazyLock<Json> = LazyLock::new(|| {
         .expect("data/functional/CacheAttributeListener.json")
 });
 
+/// What PHP gave for the test case `BundlePaths`.
+static BUNDLE_PATHS: LazyLock<Json> = LazyLock::new(|| {
+    serde_json::from_str(include_str!("data/functional/BundlePaths.json"))
+        .expect("data/functional/BundlePaths.json")
+});
+
 /// What PHP gave for the test case `ContainerLint`.
 static CONTAINER_LINT: LazyLock<Json> = LazyLock::new(|| {
     serde_json::from_str(include_str!("data/functional/ContainerLint.json"))
@@ -149,7 +156,7 @@ static CONTAINER_LINT: LazyLock<Json> = LazyLock::new(|| {
 
 /// The test cases this port has: their directories in upstream's `app/`,
 /// which the recordings are named after.
-const TEST_CASES: [&str; 15] = [
+const TEST_CASES: [&str; 16] = [
     "TestServiceContainer",
     "MimeType",
     "AnnotatedController",
@@ -158,6 +165,7 @@ const TEST_CASES: [&str; 15] = [
     "Session",
     "Security",
     "CacheAttributeListener",
+    "BundlePaths",
     "ControllerServiceResolution",
     "CachePoolClear",
     "CachePools",
@@ -178,6 +186,7 @@ pub fn data(test_case: &str) -> Option<&'static Json> {
         "Session" => Some(&SESSION),
         "Security" => Some(&SECURITY),
         "CacheAttributeListener" => Some(&CACHE_ATTRIBUTE_LISTENER),
+        "BundlePaths" => Some(&BUNDLE_PATHS),
         "ControllerServiceResolution" => Some(&CONTROLLER_SERVICE_RESOLUTION),
         "Psr4Routing" => Some(&PSR4_ROUTING),
         "CachePoolClear" => Some(&CACHE_POOL_CLEAR),
@@ -255,6 +264,27 @@ fn validator_files(root: &str, data: &Json) {
     }
 }
 
+/// The resource directories of the installed packages that a kernel
+/// reads (upstream's, as installed): the translations of
+/// symfony/validator, symfony/form and symfony/security-core, which the
+/// translator registers, and the templates of symfony/twig-bridge, which
+/// the Twig loader registers.
+fn resource_dirs(root: &str) {
+    let upstream = Path::new(UPSTREAM_APP).join("../../../..");
+    for (package, dir) in [
+        ("validator", "Resources/translations"),
+        ("form", "Resources/translations"),
+        ("security-core", "Resources/translations"),
+        ("twig-bridge", "Resources/views"),
+    ] {
+        let source = upstream.join(format!("{package}/{dir}"));
+        let target = format!("{root}/vendor/symfony/{package}/{dir}");
+        if source.is_dir() && !Path::new(&target).is_dir() {
+            copy_dir(&source, Path::new(&target));
+        }
+    }
+}
+
 /// `vendor/composer/installed.php` of the recorded install.
 fn install(data: &Json) {
     let versions = recorded_classes::installed_versions(&data["versions"]);
@@ -318,8 +348,20 @@ fn public_service(arguments: &PhpArray) -> Value {
 fn classes(root: &str, data: &Json) -> ClassRegistry {
     let mut registry = recorded_classes::registry(&data["classes"], root);
     validator_files(root, data);
+    resource_dirs(root);
     registry.adopt_implementations(&symfony_framework_bundle::run_time_classes());
     registry.adopt_implementations(&symfony_security_bundle::run_time_classes());
+    let mut twig_bundle = ClassRegistry::new();
+    symfony_twig_bundle::register_classes(&mut twig_bundle);
+    symfony_twig_bundle::services::register_classes(&mut twig_bundle);
+    symfony_twig_bundle::bridge_services::register_classes(&mut twig_bundle);
+    symfony_twig_bundle::form_services::register_classes(&mut twig_bundle);
+    registry.adopt_implementations(&twig_bundle);
+    // Twig makes its escaper runtime at the first render, after PHP's
+    // recording of the declared classes.
+    if let Some(escaper) = twig_bundle.class("Twig\\Runtime\\EscaperRuntime") {
+        registry.add_implementation((*escaper).clone());
+    }
     symfony_dependency_injection::env_var_classes::register_classes(&mut registry);
     symfony_dependency_injection::service_locator::register_classes(&mut registry);
     registry.add_implementation(
@@ -599,6 +641,9 @@ impl KernelSubclass for AppKernelSubclass {
                     "FrameworkBundle()" => Ok(Arc::new(FrameworkBundle::new(platform(self.data)))),
                     "TestBundle()" => Ok(Arc::new(TestBundle::bundle())),
                     "SecurityBundle()" => Ok(Arc::new(SecurityBundle::new())),
+                    "TwigBundle()" => Ok(Arc::new(symfony_twig_bundle::TwigBundle::new())),
+                    "LegacyBundle()" => Ok(Arc::new(LegacyBundle::bundle())),
+                    "ModernBundle()" => Ok(Arc::new(ModernBundle::bundle())),
                     "RoutingConditionServiceBundle()" => {
                         Ok(Arc::new(RoutingConditionServiceBundle::bundle()))
                     }

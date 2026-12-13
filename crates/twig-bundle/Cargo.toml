@@ -28,6 +28,8 @@ symfony-http-foundation = { path = "../http-foundation" }
 symfony-routing = { path = "../routing" }
 # The serializer the `twig.runtime.serialize` service takes.
 symfony-serializer = { path = "../serializer" }
+# The translator the `twig.extension.trans` service takes.
+symfony-translation-contracts = { path = "../translation-contracts" }
 twig = { workspace = true }
 php-value = { workspace = true }
 

@@ -780,10 +780,10 @@ Tests/Functional/ApiAttributesTest.php	ApiAttributesTest::testSerialize	pending
 Tests/Functional/AutowiringTypesTest.php	AutowiringTypesTest::testCacheAutowiring	pending	
 Tests/Functional/AutowiringTypesTest.php	AutowiringTypesTest::testEventDispatcherAutowiring	pending	
 Tests/Functional/BundlePathsTest.php	BundlePathsTest::testBundlePublicDir	pending	
-Tests/Functional/BundlePathsTest.php	BundlePathsTest::testBundleSerializationConfigDir	pending	
-Tests/Functional/BundlePathsTest.php	BundlePathsTest::testBundleTranslationsDir	pending	
-Tests/Functional/BundlePathsTest.php	BundlePathsTest::testBundleTwigTemplatesDir	pending	
-Tests/Functional/BundlePathsTest.php	BundlePathsTest::testBundleValidationConfigDir	pending	
+Tests/Functional/BundlePathsTest.php	BundlePathsTest::testBundleSerializationConfigDir	ported	crates/framework-bundle/tests/bundle_paths_test.rs::testBundleSerializationConfigDir
+Tests/Functional/BundlePathsTest.php	BundlePathsTest::testBundleTranslationsDir	ported	crates/framework-bundle/tests/bundle_paths_test.rs::testBundleTranslationsDir
+Tests/Functional/BundlePathsTest.php	BundlePathsTest::testBundleTwigTemplatesDir	ported	crates/framework-bundle/tests/bundle_paths_test.rs::testBundleTwigTemplatesDir
+Tests/Functional/BundlePathsTest.php	BundlePathsTest::testBundleValidationConfigDir	ported	crates/framework-bundle/tests/bundle_paths_test.rs::testBundleValidationConfigDir
 Tests/Functional/CacheAttributeListenerTest.php	CacheAttributeListenerTest::testAnonymousUserWithEtag	ported	crates/framework-bundle/tests/cache_attribute_listener_test.rs::testAnonymousUserWithEtag
 Tests/Functional/CacheAttributeListenerTest.php	CacheAttributeListenerTest::testAnonymousUserWithoutEtag	ported	crates/framework-bundle/tests/cache_attribute_listener_test.rs::testAnonymousUserWithoutEtag
 Tests/Functional/CacheAttributeListenerTest.php	CacheAttributeListenerTest::testLoggedInUserWithEtag	ported	crates/framework-bundle/tests/cache_attribute_listener_test.rs::testLoggedInUserWithEtag

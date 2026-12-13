@@ -21,6 +21,8 @@ use php_value::{Key, PhpArray, PhpObject, PhpString, Thrown, Value};
 use symfony_dependency_injection::Result;
 use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry};
 use symfony_dependency_injection::exception::{Error, ErrorKind};
+use symfony_translation_contracts::TranslatorInterface;
+use symfony_translation_contracts::translator_object::TranslatorObject;
 use symfony_twig_bridge::service::{
     CONTAINER_RUNTIME_LOADER, ContainerRuntimeLoader, ENVIRONMENT, EnvironmentObject,
     ExtensionObject, FILESYSTEM_LOADER, RuntimeObject, new_filesystem_loader,
@@ -116,6 +118,26 @@ fn string(arguments: &PhpArray, position: i64, name: &str) -> Option<String> {
         .filter(|value| !value.is_null())
         .and_then(Value::to_php_string)
         .map(|s| s.to_string_lossy().into_owned())
+}
+
+/// The `translator` argument of an extension: `None` for null, else the
+/// translator the value holds.
+pub(crate) fn translator(
+    arguments: &PhpArray,
+    class: &str,
+) -> Result<Option<Arc<dyn TranslatorInterface>>> {
+    match argument(arguments, 0, "translator") {
+        None | Some(Value::Null) => Ok(None),
+        Some(given) => TranslatorObject::of(given).map(Some).ok_or_else(|| {
+            Error::new(
+                ErrorKind::Other("TypeError".to_owned()),
+                format!(
+                    "{class}::__construct(): Argument #1 ($translator) must be of type ?Symfony\\Contracts\\Translation\\TranslatorInterface, {} given",
+                    given.debug_type()
+                ),
+            )
+        }),
+    }
 }
 
 pub(crate) fn add(

@@ -53,7 +53,15 @@ impl ContainerConstraintValidatorFactory {
             .container
             .get(name.as_bytes())
             .map_err(|error| Error::php(thrown(&*error)))?;
-        ConstraintValidatorObject::of(&service)
+        if let Some(validator) = ConstraintValidatorObject::of(&service) {
+            return Ok(validator);
+        }
+        // A service of a constraint validator class this crate ports, which
+        // the container created with no Rust constructor (a validator
+        // `validator.php` loads from `Constraints/*Validator.php`).
+        service
+            .as_object()
+            .and_then(|object| constraints::new_validator(object.class()))
             .ok_or_else(|| Error::unexpected_type(&service, CONSTRAINT_VALIDATOR_INTERFACE))
     }
 }

@@ -97,6 +97,10 @@ twig = { workspace = true }
 [dev-dependencies]
 # XmlFileLoader for SerializerCacheWarmerTest.
 symfony-serializer = { path = "../serializer", features = ["xml-mapping"] }
+# TwigBundle in the functional kernel of BundlePathsTest.
+symfony-twig-bundle = { path = "../twig-bundle" }
+# BundlePathsTest: the compiled bundle templates of the `twig` service.
+symfony-twig-bridge = { path = "../twig-bridge" }
 # The XML and YAML mappings of ValidatorCacheWarmerTest.
 symfony-validator = { path = "../validator", features = ["xml", "yaml"] }
 # A real `Twig\Environment` for TemplateControllerTest.
