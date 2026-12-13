@@ -8,8 +8,9 @@
 //! The bound closures `$createCacheItem` and `$mergeByLifetime` are
 //! methods. `doSave()` gives a boolean (the ported backends never give
 //! the list of failed ids). `createSystemCache()` gives the
-//! `PhpFilesAdapter`: `APCu` is a PHP extension this port does not have, so
-//! upstream's `ApcuAdapter::isSupported()` is false. Keys are checked as upstream checks them with
+//! `PhpFilesAdapter`, as upstream does on the command line with PHP's
+//! default `apc.enable_cli=0`: the system cache does not use the `APCu`
+//! store of [`crate::php_apcu`]. Keys are checked as upstream checks them with
 //! assertions enabled (`zend.assertions = 1`, the test setting).
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
@@ -146,7 +147,8 @@ fn mt_rand() -> i64 {
 impl AbstractAdapter<PhpFiles> {
     /// `AbstractAdapter::createSystemCache($namespace, $defaultLifetime,
     /// $version, $directory, $logger)`: a `PhpFilesAdapter` in append-only
-    /// mode (`APCu` is not supported, so `$version` is not used).
+    /// mode, as on the command line without `apc.enable_cli` (so
+    /// `$version` is not used).
     pub fn create_system_cache(
         namespace: &[u8],
         default_lifetime: i64,

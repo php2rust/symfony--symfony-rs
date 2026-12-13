@@ -2,7 +2,7 @@
 Adapter/AbstractAdapter.php	AbstractAdapter	157	ported	crates/cache/src/abstract_adapter.rs
 Adapter/AbstractTagAwareAdapter.php	AbstractTagAwareAdapter	235	ported	crates/cache/src/abstract_tag_aware_adapter.rs
 Adapter/AdapterInterface.php	AdapterInterface	10	ported	crates/cache/src/adapter.rs
-Adapter/ApcuAdapter.php	ApcuAdapter	76	pending	
+Adapter/ApcuAdapter.php	ApcuAdapter	76	ported	crates/cache/src/apcu_adapter.rs
 Adapter/ArrayAdapter.php	ArrayAdapter	298	ported	crates/cache/src/array_adapter.rs
 Adapter/ChainAdapter.php	ChainAdapter	232	ported	crates/cache/src/chain_adapter.rs
 Adapter/CouchbaseCollectionAdapter.php	CouchbaseCollectionAdapter	145	pending	
