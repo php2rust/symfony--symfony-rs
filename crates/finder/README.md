@@ -31,6 +31,7 @@ assert!(finder.has_results().unwrap());
 | `embedded`: files compiled into the binary, served under `vendor://<path>` by a stream wrapper (as a phar is): read, `is_file()`/`is_dir()` on each parent directory, directory listing; mtime 0 | (Rust only) | embeddedFilesAreFilesAndTheirParentsDirectories |
 | `preg_match` on delimited patterns: delimiters, modifiers `imsxuADUSXn`, PCRE's `$`, `\Z`, `{` and byte semantics; unsupported features refused | (PHP behaviour) | 137 patterns x 62 subjects recorded from PHP |
 | `strnatcmp()`, `strnatcasecmp()`, `strcasecmp()` | (PHP behaviour) | 2,500 recorded pairs |
+| `spl_file`: PHP's `\SplFileInfo` and `\SplFileObject` as PHP objects (`getPathname()`, `getFilename()`, `openFile()`, `rewind()`, `eof()`, `fgets()`), trailing `/` as PHP drops them, `RuntimeException` texts of a stream that cannot be opened | (PHP behaviour) | spl_file unit tests (probed with PHP 8.4.27); serializer DataUriNormalizerTest (20) |
 
 The manifest (`parity/symfony/finder.tsv`) has 139 tests ported and 4
 `n/a`: FinderOpenBasedirTest (incomplete upstream; `open_basedir`), two
