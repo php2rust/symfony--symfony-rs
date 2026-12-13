@@ -10,6 +10,7 @@
 #   scripts/record.sh routing-compiled-url-generator crates/routing/tests/data/compiled_url_generator.json (CompiledUrlGenerator and its dumper)
 #   scripts/record.sh routing-compiled-url-matcher crates/routing/tests/data/compiled_url_matcher.json (CompiledUrlMatcher and its dumper)
 #   scripts/record.sh routing-find-class crates/routing/tests/data/find_class.tsv (AttributeFileLoader::findClass() of every upstream PHP file)
+#   scripts/record.sh doctrine-bridge-fixtures crates/doctrine-bridge/tests/data/fixtures.json (reflection of the doctrine-bridge test fixtures)
 #   scripts/record.sh routing-attribute-fixtures crates/routing/tests/data/attribute_fixtures.json (how PHP reflects the attribute loader fixtures)
 #   scripts/record.sh multipart    crates/http-foundation/tests/data/multipart_vectors.json
 #   scripts/record.sh request-vars crates/http-foundation/tests/data/{query,cookie,content_type}_vectors.json
@@ -78,6 +79,7 @@
 #   scripts/record.sh framework-bundle-passes crates/framework-bundle/tests/data/passes.json
 #   scripts/record.sh framework-bundle-configuration crates/framework-bundle/tests/data/configuration.json
 #   scripts/record.sh framework-bundle-services crates/framework-bundle/tests/data/services.json
+#   scripts/record.sh framework-bundle-extension-test-case crates/framework-bundle/tests/data/extension_test_case.json (FrameworkExtensionTestCase run in PHP, Fixtures/php, classes)
 #   scripts/record.sh twig-bundle-services crates/twig-bundle/tests/data/services.json
 #   scripts/record.sh twig-bundle-extension crates/twig-bundle/tests/data/extension.json
 #   scripts/record.sh security-bundle-extension crates/security-bundle/tests/data/extension.json (MainConfiguration and SecurityExtension::load(); twig/twig from $TWIG_RS, default ../twigphp--Twig-rs)
@@ -253,6 +255,17 @@ routing_attribute_fixtures() {
     python -c 'import json,sys; print(len(json.load(open(sys.argv[1]))), "classes")' "$tmp"
     mv "$tmp" "$out"
     echo "routing attribute fixture reflection written to $out"
+}
+
+doctrine_bridge_fixtures() {
+    local out=crates/doctrine-bridge/tests/data/fixtures.json tmp
+    mkdir -p oracle/out "$(dirname "$out")"
+    tmp=$(mktemp -p oracle/out)
+    docker run --rm -v "$root:/work:ro" -w /work php:8.4.27-cli-bookworm \
+        php -d display_errors=stderr oracle/recorders/doctrine_bridge_fixtures.php > "$tmp"
+    python -c 'import json,sys; print(len(json.load(open(sys.argv[1]))["classes"]), "classes")' "$tmp"
+    mv "$tmp" "$out"
+    echo "doctrine-bridge fixture reflection written to $out"
 }
 
 routing_find_class() {
@@ -1479,6 +1492,17 @@ framework_bundle_extension() {
     echo "FrameworkExtension vectors written to $out"
 }
 
+framework_bundle_extension_test_case() {
+    local out=crates/framework-bundle/tests/data/extension_test_case.json tmp
+    mkdir -p oracle/out crates/framework-bundle/tests/data
+    tmp=$(mktemp -p oracle/out)
+    docker run --rm -v "$PWD":/work:ro -w /work \
+        php:8.4.27-cli-bookworm php oracle/recorders/framework_bundle_extension_test_case.php > "$tmp"
+    python -c 'import json,sys; json.load(open(sys.argv[1], encoding="utf-8"))' "$tmp"
+    mv "$tmp" "$out"
+    echo "FrameworkExtensionTestCase vectors written to $out"
+}
+
 framework_bundle_services() {
     local out=crates/framework-bundle/tests/data/services.json tmp
     mkdir -p oracle/out crates/framework-bundle/tests/data
@@ -1713,6 +1737,7 @@ case "${1:-}" in
     routing-compiled-url-matcher) routing_compiled_url_matcher ;;
     routing-attribute-fixtures) routing_attribute_fixtures ;;
     routing-find-class) routing_find_class ;;
+    doctrine-bridge-fixtures) doctrine_bridge_fixtures ;;
     routing-route) routing_route ;;
     multipart) multipart ;;
     request-vars) request_vars ;;
@@ -1789,6 +1814,7 @@ case "${1:-}" in
     framework-bundle-form-validation) framework_bundle_form_validation ;;
     framework-bundle-security) framework_bundle_security ;;
     framework-bundle-functional-kernel) framework_bundle_functional_kernel ;;
+    framework-bundle-extension-test-case) framework_bundle_extension_test_case ;;
     twig-bundle-services) twig_bundle_services ;;
     twig-bundle-extension) twig_bundle_extension ;;
     security-bundle-extension) security_bundle_extension ;;

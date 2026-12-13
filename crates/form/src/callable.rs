@@ -14,8 +14,9 @@ use crate::exception::Error;
 /// The function behind a [`Callable`] made in Rust.
 type CallableFn = dyn Fn(&[Value]) -> Result<Value, Error> + Send + Sync;
 
-/// A `\Closure` whose body is Rust code that can throw.
-struct FormClosure(Arc<CallableFn>);
+/// A `\Closure` whose body is Rust code that can throw, and the object
+/// it is bound to (`$this`), if any.
+struct FormClosure(Arc<CallableFn>, Option<Value>);
 
 impl std::fmt::Debug for FormClosure {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
@@ -40,7 +41,22 @@ pub struct Callable(Value);
 impl Callable {
     /// A closure that runs `f`.
     pub fn new(f: impl Fn(&[Value]) -> Result<Value, Error> + Send + Sync + 'static) -> Self {
-        Self(Value::new_object(FormClosure(Arc::new(f))))
+        Self(Value::new_object(FormClosure(Arc::new(f), None)))
+    }
+
+    /// A closure bound to `this` that runs `f`, as `$this->method(...)`
+    /// makes one: `ReflectionFunction::getClosureThis()` gives `this`.
+    pub fn bound(
+        this: Value,
+        f: impl Fn(&[Value]) -> Result<Value, Error> + Send + Sync + 'static,
+    ) -> Self {
+        Self(Value::new_object(FormClosure(Arc::new(f), Some(this))))
+    }
+
+    /// `(new \ReflectionFunction($callable))->getClosureThis()`: the object
+    /// a closure made with [`Callable::bound`] is bound to.
+    pub fn closure_this(&self) -> Option<Value> {
+        self.0.as_object()?.downcast_ref::<FormClosure>()?.1.clone()
     }
 
     /// The callable a value holds: a closure, or an object with

@@ -782,6 +782,18 @@ dependencies = [
 ]
 
 [[package]]
+name = "fallible-iterator"
+version = "0.3.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "2acce4a10f12dc2fb14a218589d4f1f62ef011b2d0cc4b3cb1bba8e94da14649"
+
+[[package]]
+name = "fallible-streaming-iterator"
+version = "0.1.9"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "7360491ce676a36bf9bb3c56c1aa791658183a54d2744120f27285738d90465a"
+
+[[package]]
 name = "fancy-regex"
 version = "0.20.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1542,6 +1554,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "libsqlite3-sys"
+version = "0.40.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "b06e69070b7e12262b0cd90832f0a7396f142a2b330181255562decf9f0c6215"
+dependencies = [
+ "cc",
+ "pkg-config",
+ "vcpkg",
+]
+
+[[package]]
 name = "libz-sys"
 version = "1.1.33"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2147,11 +2170,78 @@ dependencies = [
 ]
 
 [[package]]
+name = "php2rust-doctrine-collections"
+version = "0.1.0"
+source = "git+https://github.com/php2rust/doctrine--collections-rs?rev=c801f9a3a2b7376a025fd31d67c61fd8170a19d3#c801f9a3a2b7376a025fd31d67c61fd8170a19d3"
+dependencies = [
+ "php2rust-value",
+]
+
+[[package]]
+name = "php2rust-doctrine-dbal"
+version = "0.1.0"
+source = "git+https://github.com/php2rust/doctrine--dbal-rs?rev=9c448457bf623b9fd211d6c61837fbe01d417eea#9c448457bf623b9fd211d6c61837fbe01d417eea"
+dependencies = [
+ "libsqlite3-sys",
+ "php2rust-regex",
+ "php2rust-value",
+ "psr-log 0.1.0 (git+https://github.com/php2rust/php-fig--log-rs?rev=1049c05dd431c53dfb1fa7fc688f2f3e66260bbf)",
+ "rusqlite",
+ "sha1 0.10.7",
+ "sha2 0.10.9",
+]
+
+[[package]]
+name = "php2rust-doctrine-event-manager"
+version = "0.1.0"
+source = "git+https://github.com/php2rust/doctrine--event-manager-rs?rev=6b7b1dc8689e3e58362aaed7c8da9dc87eb80543#6b7b1dc8689e3e58362aaed7c8da9dc87eb80543"
+dependencies = [
+ "php2rust-value",
+]
+
+[[package]]
+name = "php2rust-doctrine-inflector"
+version = "0.1.0"
+source = "git+https://github.com/php2rust/doctrine--inflector-rs?rev=673c385bb738f2e574cc2307a54b6ed7a28c9ae7#673c385bb738f2e574cc2307a54b6ed7a28c9ae7"
+dependencies = [
+ "php2rust-regex",
+ "php2rust-value",
+]
+
+[[package]]
 name = "php2rust-doctrine-lexer"
 version = "0.1.0"
 source = "git+https://github.com/php2rust/doctrine--lexer-rs?rev=da127be701f24b33c018fd4b1f97d99d1038dcdc#da127be701f24b33c018fd4b1f97d99d1038dcdc"
 dependencies = [
  "php2rust-regex",
+ "php2rust-value",
+]
+
+[[package]]
+name = "php2rust-doctrine-orm"
+version = "0.1.0"
+source = "git+https://github.com/php2rust/doctrine--orm-rs?rev=b0e9b02efa6b2ce9bf1b0c830867720ab014895f#b0e9b02efa6b2ce9bf1b0c830867720ab014895f"
+dependencies = [
+ "md-5",
+ "php2rust-doctrine-collections",
+ "php2rust-doctrine-dbal",
+ "php2rust-doctrine-event-manager",
+ "php2rust-doctrine-inflector",
+ "php2rust-doctrine-lexer",
+ "php2rust-doctrine-persistence",
+ "php2rust-dom",
+ "php2rust-regex",
+ "php2rust-value",
+ "sha1 0.10.7",
+]
+
+[[package]]
+name = "php2rust-doctrine-persistence"
+version = "0.1.0"
+source = "git+https://github.com/php2rust/doctrine--persistence-rs?rev=cdceca844af7dedcb99f1a24b6c4234cb2c38b9e#cdceca844af7dedcb99f1a24b6c4234cb2c38b9e"
+dependencies = [
+ "php2rust-doctrine-collections",
+ "php2rust-doctrine-event-manager",
  "php2rust-value",
 ]
 
@@ -2200,7 +2290,7 @@ dependencies = [
  "php2rust-symfony-deprecation-contracts",
  "php2rust-value",
  "psr-container",
- "psr-log",
+ "psr-log 0.1.0 (git+https://github.com/php2rust/php-fig--log-rs?rev=c57d971657cf942ac05d0a09cc379371640c5c9c)",
  "serde_json",
  "symfony-event-dispatcher",
  "symfony-event-dispatcher-contracts",
@@ -2438,6 +2528,14 @@ dependencies = [
 [[package]]
 name = "psr-log"
 version = "0.1.0"
+source = "git+https://github.com/php2rust/php-fig--log-rs?rev=1049c05dd431c53dfb1fa7fc688f2f3e66260bbf#1049c05dd431c53dfb1fa7fc688f2f3e66260bbf"
+dependencies = [
+ "php2rust-value",
+]
+
+[[package]]
+name = "psr-log"
+version = "0.1.0"
 source = "git+https://github.com/php2rust/php-fig--log-rs?rev=c57d971657cf942ac05d0a09cc379371640c5c9c#c57d971657cf942ac05d0a09cc379371640c5c9c"
 dependencies = [
  "php2rust-value",
@@ -2643,6 +2741,19 @@ dependencies = [
  "rustc_version",
  "syn 2.0.119",
  "unicode-ident",
+]
+
+[[package]]
+name = "rusqlite"
+version = "0.43.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "f172c4812a19b26d1c23cdb0070e69db335503dfa378b910eb857386e5b8beba"
+dependencies = [
+ "bitflags",
+ "fallible-iterator",
+ "fallible-streaming-iterator",
+ "libsqlite3-sys",
+ "smallvec",
 ]
 
 [[package]]
@@ -2895,7 +3006,18 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "32ee31e0190f9dc366d26b032ac36a99328532f40a237a79385a20d2d7f29810"
 dependencies = [
  "base64ct",
- "sha2",
+ "sha2 0.11.2",
+]
+
+[[package]]
+name = "sha1"
+version = "0.10.7"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "a978451301f4db1d02937a4ab3ccce137717b81826e79b7d49ffe3244a13c3b8"
+dependencies = [
+ "cfg-if",
+ "cpufeatures 0.2.17",
+ "digest 0.10.7",
 ]
 
 [[package]]
@@ -2907,6 +3029,17 @@ dependencies = [
  "cfg-if",
  "cpufeatures 0.3.1",
  "digest 0.11.3",
+]
+
+[[package]]
+name = "sha2"
+version = "0.10.9"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "a7507d819769d01a365ab707794a4084392c824f54a7a6a7862f8c3d0892b283"
+dependencies = [
+ "cfg-if",
+ "cpufeatures 0.2.17",
+ "digest 0.10.7",
 ]
 
 [[package]]
@@ -3061,7 +3194,7 @@ dependencies = [
  "php2rust-test-support",
  "php2rust-value",
  "psr-cache",
- "psr-log",
+ "psr-log 0.1.0 (git+https://github.com/php2rust/php-fig--log-rs?rev=c57d971657cf942ac05d0a09cc379371640c5c9c)",
  "serde_json",
  "symfony-asset",
  "symfony-asset-mapper",
@@ -3101,7 +3234,7 @@ dependencies = [
  "php2rust-date",
  "php2rust-value",
  "psr-cache",
- "psr-log",
+ "psr-log 0.1.0 (git+https://github.com/php2rust/php-fig--log-rs?rev=c57d971657cf942ac05d0a09cc379371640c5c9c)",
  "serde_json",
  "symfony-cache",
  "symfony-cache-contracts",
@@ -3125,7 +3258,7 @@ dependencies = [
  "php2rust-date",
  "php2rust-value",
  "psr-cache",
- "psr-log",
+ "psr-log 0.1.0 (git+https://github.com/php2rust/php-fig--log-rs?rev=c57d971657cf942ac05d0a09cc379371640c5c9c)",
 ]
 
 [[package]]
@@ -3185,7 +3318,7 @@ dependencies = [
  "php2rust-symfony-deprecation-contracts",
  "php2rust-value",
  "psr-container",
- "psr-log",
+ "psr-log 0.1.0 (git+https://github.com/php2rust/php-fig--log-rs?rev=c57d971657cf942ac05d0a09cc379371640c5c9c)",
  "serde_json",
  "symfony-config",
  "symfony-dependency-injection",
@@ -3207,6 +3340,23 @@ dependencies = [
  "symfony-config",
  "symfony-dependency-injection",
  "syn 2.0.119",
+]
+
+[[package]]
+name = "symfony-doctrine-bridge"
+version = "0.1.0"
+dependencies = [
+ "php2rust-doctrine-collections",
+ "php2rust-doctrine-dbal",
+ "php2rust-doctrine-event-manager",
+ "php2rust-doctrine-orm",
+ "php2rust-doctrine-persistence",
+ "php2rust-value",
+ "rstest",
+ "serde_json",
+ "symfony-event-dispatcher",
+ "symfony-form",
+ "symfony-options-resolver",
 ]
 
 [[package]]
@@ -3253,7 +3403,7 @@ version = "0.1.0"
 dependencies = [
  "php2rust-symfony-deprecation-contracts",
  "php2rust-value",
- "psr-log",
+ "psr-log 0.1.0 (git+https://github.com/php2rust/php-fig--log-rs?rev=c57d971657cf942ac05d0a09cc379371640c5c9c)",
  "serde_json",
  "symfony-dependency-injection",
  "symfony-event-dispatcher",
@@ -3301,7 +3451,7 @@ dependencies = [
  "php2rust-intl",
  "php2rust-regex",
  "php2rust-value",
- "sha2",
+ "sha2 0.11.2",
  "symfony-dependency-injection",
  "symfony-event-dispatcher",
  "symfony-form",
@@ -3328,9 +3478,9 @@ dependencies = [
  "php2rust-value",
  "psr-cache",
  "psr-container",
- "psr-log",
+ "psr-log 0.1.0 (git+https://github.com/php2rust/php-fig--log-rs?rev=c57d971657cf942ac05d0a09cc379371640c5c9c)",
  "serde_json",
- "sha2",
+ "sha2 0.11.2",
  "symfony-browser-kit",
  "symfony-cache",
  "symfony-clock",
@@ -3356,6 +3506,7 @@ dependencies = [
  "symfony-security-http",
  "symfony-serializer",
  "symfony-string",
+ "symfony-translation",
  "symfony-validator",
  "symfony-var-dumper",
  "symfony-yaml",
@@ -3385,12 +3536,12 @@ dependencies = [
  "psr-http-client",
  "psr-http-factory",
  "psr-http-message",
- "psr-log",
+ "psr-log 0.1.0 (git+https://github.com/php2rust/php-fig--log-rs?rev=c57d971657cf942ac05d0a09cc379371640c5c9c)",
  "rustls",
  "rustls-native-certs",
  "serde_json",
- "sha1",
- "sha2",
+ "sha1 0.11.0",
+ "sha2 0.11.2",
  "socket2",
  "symfony-cache",
  "symfony-cache-contracts",
@@ -3430,7 +3581,7 @@ dependencies = [
  "php2rust-value",
  "serde",
  "serde_json",
- "sha2",
+ "sha2 0.11.2",
  "subtle",
  "symfony-clock",
  "symfony-expression-language",
@@ -3451,7 +3602,7 @@ dependencies = [
  "php2rust-symfony-deprecation-contracts",
  "php2rust-value",
  "psr-container",
- "psr-log",
+ "psr-log 0.1.0 (git+https://github.com/php2rust/php-fig--log-rs?rev=c57d971657cf942ac05d0a09cc379371640c5c9c)",
  "regex",
  "serde_json",
  "symfony-browser-kit",
@@ -3483,8 +3634,8 @@ version = "0.1.0"
 dependencies = [
  "getrandom 0.4.3",
  "php2rust-value",
- "psr-log",
- "sha2",
+ "psr-log 0.1.0 (git+https://github.com/php2rust/php-fig--log-rs?rev=c57d971657cf942ac05d0a09cc379371640c5c9c)",
+ "sha2 0.11.2",
  "symfony-lock",
  "symfony-serializer",
 ]
@@ -3502,10 +3653,10 @@ dependencies = [
  "php2rust-symfony-deprecation-contracts",
  "php2rust-value",
  "psr-cache",
- "psr-log",
+ "psr-log 0.1.0 (git+https://github.com/php2rust/php-fig--log-rs?rev=c57d971657cf942ac05d0a09cc379371640c5c9c)",
  "serde_json",
- "sha1",
- "sha2",
+ "sha1 0.11.0",
+ "sha2 0.11.2",
  "subtle",
  "symfony-clock",
  "symfony-dependency-injection",
@@ -3560,8 +3711,8 @@ dependencies = [
  "php2rust-value",
  "serde_json",
  "sha-crypt",
- "sha1",
- "sha2",
+ "sha1 0.11.0",
+ "sha2 0.11.2",
  "subtle",
 ]
 
@@ -3600,7 +3751,7 @@ dependencies = [
  "php2rust-date",
  "php2rust-value",
  "psr-cache",
- "sha1",
+ "sha1 0.11.0",
  "symfony-options-resolver",
 ]
 
@@ -3613,7 +3764,7 @@ dependencies = [
  "php2rust-symfony-deprecation-contracts",
  "php2rust-value",
  "psr-container",
- "psr-log",
+ "psr-log 0.1.0 (git+https://github.com/php2rust/php-fig--log-rs?rev=c57d971657cf942ac05d0a09cc379371640c5c9c)",
  "serde_json",
  "symfony-config",
  "symfony-dependency-injection",
@@ -3644,7 +3795,7 @@ dependencies = [
  "php2rust-symfony-deprecation-contracts",
  "php2rust-twig",
  "php2rust-value",
- "psr-log",
+ "psr-log 0.1.0 (git+https://github.com/php2rust/php-fig--log-rs?rev=c57d971657cf942ac05d0a09cc379371640c5c9c)",
  "rstest",
  "serde_json",
  "symfony-config",
@@ -3679,7 +3830,7 @@ dependencies = [
  "getrandom 0.4.3",
  "php2rust-symfony-deprecation-contracts",
  "php2rust-value",
- "psr-log",
+ "psr-log 0.1.0 (git+https://github.com/php2rust/php-fig--log-rs?rev=c57d971657cf942ac05d0a09cc379371640c5c9c)",
  "symfony-http-foundation",
  "symfony-http-kernel",
  "twox-hash",
@@ -3691,7 +3842,7 @@ version = "0.1.0"
 dependencies = [
  "php2rust-regex",
  "php2rust-value",
- "psr-log",
+ "psr-log 0.1.0 (git+https://github.com/php2rust/php-fig--log-rs?rev=c57d971657cf942ac05d0a09cc379371640c5c9c)",
  "rstest",
  "symfony-event-dispatcher",
  "symfony-http-foundation",
@@ -3751,7 +3902,9 @@ dependencies = [
  "php2rust-value",
  "serde_json",
  "symfony-config",
+ "symfony-dependency-injection",
  "symfony-finder",
+ "symfony-translation",
  "symfony-translation-contracts",
 ]
 
@@ -3844,7 +3997,7 @@ dependencies = [
  "psr-cache",
  "psr-container",
  "serde_json",
- "sha1",
+ "sha1 0.11.0",
  "symfony-cache",
  "symfony-clock",
  "symfony-config",
