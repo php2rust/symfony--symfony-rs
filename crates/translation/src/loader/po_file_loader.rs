@@ -1,0 +1,223 @@
+//! Port of Symfony\Component\Translation\Loader\PoFileLoader.php: gettext
+//! `.po` files. Fuzzy entries are skipped, contexts are discarded, plural
+//! forms are joined with `|` (a missing form is `-`), and ids and
+//! translations are unescaped with `stripcslashes()`.
+//!
+//! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
+//!
+//! Upstream: symfony/translation Loader/PoFileLoader.php
+
+use std::collections::BTreeMap;
+use std::path::Path;
+
+use php_value::{Key, PhpArray, Value};
+
+use super::file_loader::{FileLoader, contents, file_loader_interface};
+use crate::exception::Error;
+use crate::php::stripcslashes;
+
+/// `PoFileLoader`.
+#[derive(Clone, Copy, Debug, Default)]
+pub struct PoFileLoader;
+
+/// `$item['translated']`: `null`, a string, or the `msgstr[n]` forms.
+#[derive(Debug, Default)]
+enum Translated {
+    #[default]
+    Null,
+    Single(Vec<u8>),
+    Plural(BTreeMap<i64, Vec<u8>>, Option<i64>),
+}
+
+/// `$item`.
+#[derive(Debug, Default)]
+struct Item {
+    singular: Option<Vec<u8>>,
+    plural: Option<Vec<u8>>,
+    /// The last id key written (`end($item['ids'])`).
+    last_id: Option<bool>,
+    translated: Translated,
+    context: Option<Vec<u8>>,
+}
+
+impl Item {
+    fn has_ids(&self) -> bool {
+        self.singular.is_some() || self.plural.is_some()
+    }
+}
+
+/// `trim()`'s default characters.
+fn trim(s: &[u8]) -> &[u8] {
+    let is_space = |b: &u8| b" \t\n\r\0\x0B".contains(b);
+    let start = s.iter().position(|b| !is_space(b)).unwrap_or(s.len());
+    let end = s
+        .iter()
+        .rposition(|b| !is_space(b))
+        .map_or(start, |e| e + 1);
+    &s[start..end.max(start)]
+}
+
+/// `substr($line, $start, -1)`.
+fn inner(line: &[u8], start: usize) -> Vec<u8> {
+    if line.len() <= start + 1 {
+        return Vec::new();
+    }
+    line[start..line.len() - 1].to_vec()
+}
+
+/// `(int) substr($line, 7, 1)`.
+fn plural_index(line: &[u8]) -> i64 {
+    line.get(7)
+        .filter(|b| b.is_ascii_digit())
+        .map_or(0, |b| i64::from(b - b'0'))
+}
+
+/// `fgets()`: the lines with their `\n`; `while ($line = fgets(...))`
+/// stops at a line that is `"0"` (falsy), as PHP does.
+fn lines(data: &[u8]) -> impl Iterator<Item = &[u8]> {
+    data.split_inclusive(|&b| b == b'\n')
+        .take_while(|line| *line != b"0")
+}
+
+impl FileLoader for PoFileLoader {
+    fn load_resource(&self, _resource: &[u8], path: &Path) -> Result<Value, Error> {
+        let data = contents(path);
+        let mut messages = PhpArray::new();
+        let mut item = Item::default();
+        let mut flags: Vec<Vec<u8>> = Vec::new();
+
+        for line in lines(&data) {
+            let line = trim(line);
+            if line.is_empty() {
+                // Whitespace indicated current item is done
+                save_item(&mut messages, &mut item, &mut flags);
+            } else if line.starts_with(b"#,") {
+                // flags belong to the next entry, so the previous one ends here
+                if !matches!(item.translated, Translated::Null) {
+                    save_item(&mut messages, &mut item, &mut flags);
+                }
+                flags = line[2..]
+                    .split(|&b| b == b',')
+                    .map(|f| trim(f).to_vec())
+                    .collect();
+            } else if line.starts_with(b"msgctxt \"") {
+                if !matches!(item.translated, Translated::Null) {
+                    save_item(&mut messages, &mut item, &mut flags);
+                }
+                item.context = Some(inner(line, 9));
+            } else if line.starts_with(b"msgid \"") {
+                // We start a new msg so save previous
+                if item.has_ids() {
+                    save_item(&mut messages, &mut item, &mut flags);
+                }
+                item.singular = Some(inner(line, 7));
+                item.last_id = Some(false);
+            } else if line.starts_with(b"msgstr \"") {
+                item.translated = Translated::Single(inner(line, 8));
+            } else if line[0] == b'"' {
+                let text = inner(line, 1);
+                // `isset($item['translated'])`
+                if matches!(item.translated, Translated::Null) {
+                    if item.has_ids() {
+                        // `end($item['ids'])`: the last id written
+                        let target = if item.last_id == Some(true) {
+                            &mut item.plural
+                        } else {
+                            &mut item.singular
+                        };
+                        target.get_or_insert_with(Vec::new).extend_from_slice(&text);
+                    } else {
+                        item.context
+                            .get_or_insert_with(Vec::new)
+                            .extend_from_slice(&text);
+                    }
+                } else {
+                    match &mut item.translated {
+                        Translated::Single(s) => s.extend_from_slice(&text),
+                        Translated::Plural(forms, last) => {
+                            if let Some(last) = last
+                                && let Some(form) = forms.get_mut(last)
+                            {
+                                form.extend_from_slice(&text);
+                            }
+                        }
+                        Translated::Null => {}
+                    }
+                }
+            } else if line.starts_with(b"msgid_plural \"") {
+                item.plural = Some(inner(line, 14));
+                item.last_id = Some(true);
+            } else if line.starts_with(b"msgstr[") {
+                let size = line.iter().position(|&b| b == b']').unwrap_or(line.len());
+                let index = plural_index(line);
+                let value = if line.len() > size + 3 {
+                    line[size + 3..line.len() - 1].to_vec()
+                } else {
+                    Vec::new()
+                };
+                match &mut item.translated {
+                    Translated::Plural(forms, last) => {
+                        forms.insert(index, value);
+                        *last = Some(index);
+                    }
+                    other => {
+                        // `$item['translated'][n] = ...` on null makes an
+                        // array; on a string it would write one byte (a
+                        // `msgstr` line before `msgstr[n]`, not met here).
+                        *other = Translated::Plural(BTreeMap::from([(index, value)]), Some(index));
+                    }
+                }
+            }
+        }
+        // save last item
+        save_item(&mut messages, &mut item, &mut flags);
+        Ok(Value::Array(messages))
+    }
+}
+
+/// `saveItem()`.
+fn save_item(messages: &mut PhpArray, item: &mut Item, flags: &mut Vec<Vec<u8>>) {
+    if !flags.iter().any(|f| f == b"fuzzy") {
+        add_message(messages, item);
+    }
+    *item = Item::default();
+    flags.clear();
+}
+
+/// `addMessage()`.
+fn add_message(messages: &mut PhpArray, item: &Item) {
+    // `!empty($item['ids']['singular'])`
+    let Some(singular) = item
+        .singular
+        .as_ref()
+        .filter(|s| !s.is_empty() && *s != b"0")
+    else {
+        return;
+    };
+    let mut id = stripcslashes(singular);
+    if let Some(plural) = &item.plural {
+        id.push(b'|');
+        id.extend_from_slice(&stripcslashes(plural));
+    }
+    // `(array) $item['translated']`, sorted by index, the missing
+    // indexes up to the last one filled with '-'
+    let translated: BTreeMap<i64, Vec<u8>> = match &item.translated {
+        Translated::Null => BTreeMap::new(),
+        Translated::Single(s) => BTreeMap::from([(0, s.clone())]),
+        Translated::Plural(forms, _) => forms.clone(),
+    };
+    let count = translated.keys().next_back().copied().unwrap_or(0);
+    let mut joined = Vec::new();
+    for index in 0..=count.max(0) {
+        if index > 0 {
+            joined.push(b'|');
+        }
+        match translated.get(&index) {
+            Some(form) => joined.extend_from_slice(form),
+            None => joined.push(b'-'),
+        }
+    }
+    messages.insert(Key::from_bytes(&id), Value::string(stripcslashes(&joined)));
+}
+
+file_loader_interface!(PoFileLoader);

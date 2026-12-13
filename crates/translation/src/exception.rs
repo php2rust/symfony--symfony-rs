@@ -149,6 +149,21 @@ impl Error {
     pub fn get_previous(&self) -> Option<&Previous> {
         self.previous.as_deref()
     }
+
+    /// The exception as a thrown PHP value, its previous ones chained.
+    pub fn to_thrown(&self) -> php_value::Thrown {
+        let mut thrown =
+            php_value::Thrown::new(self.class.name(), self.message.as_slice(), self.code);
+        thrown.previous = self.previous.as_deref().map(|previous| {
+            Box::new(match previous {
+                Previous::Translation(e) => e.to_thrown(),
+                Previous::Config(e) => {
+                    php_value::Thrown::new(e.class().name(), e.get_message(), e.get_code())
+                }
+            })
+        });
+        thrown
+    }
 }
 
 impl fmt::Display for Error {
