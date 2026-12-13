@@ -52,12 +52,19 @@ flate2 = "1.1.11"
 symfony-clock = { path = "../clock" }
 # TimeDataCollector's events.
 symfony-stopwatch = { path = "../stopwatch" }
+symfony-translation-contracts = { path = "../translation-contracts" }
 # ESI and SSI tags (preg_*()).
 php-pcre = { workspace = true }
 # #[Cache] expressions (CacheAttributeListener) and the events' evaluate().
 symfony-expression-language = { path = "../expression-language" }
 
 [dev-dependencies]
+# RequestPayloadValueResolver's serializer and validator in its tests
+# (a dev-dependency cycle: both depend on this crate).
+symfony-serializer = { path = "../serializer", features = ["http-kernel"] }
+symfony-validator = { path = "../validator", features = ["http-kernel"] }
+symfony-property-info = { path = "../property-info" }
+symfony-type-info = { path = "../type-info" }
 # The kernel's $_ENV and $_SERVER in the Kernel tests.
 symfony-dotenv = { path = "../dotenv" }
 base64 = "0.23.1"
