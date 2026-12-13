@@ -40,6 +40,8 @@ pub mod php_array_adapter;
 pub mod php_files_adapter;
 #[cfg(feature = "redis")]
 pub mod php_redis;
+#[cfg(feature = "redis")]
+pub mod php_redis_cluster;
 pub mod proxy_adapter;
 #[cfg(feature = "redis")]
 pub mod redis_adapter;
