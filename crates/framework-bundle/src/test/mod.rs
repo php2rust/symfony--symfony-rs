@@ -4,6 +4,7 @@
 //!
 //! Upstream: none
 
+pub mod console_command_assertions;
 pub mod kernel_test_case;
 pub mod phpunit;
 pub mod test_browser_token;

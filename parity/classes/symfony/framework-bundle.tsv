@@ -152,7 +152,7 @@ Secrets/AbstractVault.php	AbstractVault	36	ported	crates/framework-bundle/src/se
 Secrets/DotenvVault.php	DotenvVault	68	ported	crates/framework-bundle/src/secrets/dotenv_vault.rs
 Secrets/SodiumVault.php	SodiumVault	244	ported	crates/framework-bundle/src/secrets/sodium_vault.rs
 Test/BrowserKitAssertionsTrait.php	BrowserKitAssertionsTrait	208	ported	crates/framework-bundle/src/test/web_test_assertions.rs
-Test/ConsoleCommandAssertionsTrait.php	ConsoleCommandAssertionsTrait	55	pending	
+Test/ConsoleCommandAssertionsTrait.php	ConsoleCommandAssertionsTrait	55	ported	crates/framework-bundle/src/test/console_command_assertions.rs
 Test/DomCrawlerAssertionsTrait.php	DomCrawlerAssertionsTrait	115	ported	crates/framework-bundle/src/test/web_test_assertions.rs
 Test/HttpClientAssertionsTrait.php	HttpClientAssertionsTrait	89	pending	
 Test/KernelTestCase.php	KernelTestCase	112	ported	crates/framework-bundle/src/test/kernel_test_case.rs

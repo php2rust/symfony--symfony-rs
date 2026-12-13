@@ -27,7 +27,7 @@ use symfony_config::definition::ConfigurationInterface;
 use symfony_config::definition::builder::TreeBuilder;
 use symfony_config::loader::LoaderInterface;
 use symfony_dependency_injection::class_metadata::{
-    ClassMetadata, ClassRegistry, FunctionMetadata,
+    ClassMetadata, ClassRegistry, FunctionMetadata, Implementation,
 };
 use symfony_dependency_injection::container_builder::ContainerBuilder;
 use symfony_dependency_injection::container_interface::ContainerInterface;
@@ -154,9 +154,15 @@ static CONTAINER_LINT: LazyLock<Json> = LazyLock::new(|| {
         .expect("data/functional/ContainerLint.json")
 });
 
+/// What PHP gave for the test case `RunCommand`.
+static RUN_COMMAND: LazyLock<Json> = LazyLock::new(|| {
+    serde_json::from_str(include_str!("data/functional/RunCommand.json"))
+        .expect("data/functional/RunCommand.json")
+});
+
 /// The test cases this port has: their directories in upstream's `app/`,
 /// which the recordings are named after.
-const TEST_CASES: [&str; 16] = [
+const TEST_CASES: [&str; 17] = [
     "TestServiceContainer",
     "MimeType",
     "AnnotatedController",
@@ -173,6 +179,7 @@ const TEST_CASES: [&str; 16] = [
     "ConfigDump",
     "ContainerDebug",
     "ContainerLint",
+    "RunCommand",
 ];
 
 /// What PHP gave for the test case `test_case`
@@ -195,6 +202,7 @@ pub fn data(test_case: &str) -> Option<&'static Json> {
         "ConfigDump" => Some(&CONFIG_DUMP),
         "ContainerDebug" => Some(&CONTAINER_DEBUG),
         "ContainerLint" => Some(&CONTAINER_LINT),
+        "RunCommand" => Some(&RUN_COMMAND),
         _ => None,
     }
 }
@@ -389,6 +397,7 @@ fn classes(root: &str, data: &Json) -> ClassRegistry {
     super::functional_security_controller::register_services(&mut registry);
     super::functional_session_controller::register_services(&mut registry);
     super::functional_sub_request_controller::register_services(&mut registry);
+    super::functional_run_command::register_services(&mut registry);
     // PHP's internal functions and `Closure::fromCallable()`, which
     // reflection and `is_callable()` know without an autoloader.
     for name in data["functions"].as_array().expect("functions") {
@@ -397,6 +406,21 @@ fn classes(root: &str, data: &Json) -> ClassRegistry {
             ..FunctionMetadata::default()
         });
     }
+    // PHP's built-in `current($array)`, the factory of the argument
+    // locators' entries that are not references (`#[Autowire('%param%')]`).
+    registry.add_function(FunctionMetadata {
+        name: "current".to_owned(),
+        implementation: Some(Implementation::new(|arguments| {
+            Ok(match arguments.get(&php_value::Key::Int(0)) {
+                Some(Value::Array(array)) => array
+                    .iter()
+                    .next()
+                    .map_or(Value::Bool(false), |(_, v)| v.clone()),
+                _ => Value::Null,
+            })
+        })),
+        ..FunctionMetadata::default()
+    });
     symfony_dependency_injection::closure::register_classes(&mut registry);
     registry
 }

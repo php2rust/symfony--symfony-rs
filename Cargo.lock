@@ -2313,6 +2313,7 @@ dependencies = [
  "symfony-clock",
  "symfony-event-dispatcher",
  "symfony-event-dispatcher-contracts",
+ "symfony-stopwatch",
  "symfony-string",
  "symfony-var-dumper",
 ]
@@ -3360,6 +3361,7 @@ dependencies = [
  "php2rust-value",
  "psr-container",
  "serde_json",
+ "symfony-clock",
  "symfony-config",
  "symfony-dependency-injection",
  "symfony-event-dispatcher",

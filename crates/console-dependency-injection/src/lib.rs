@@ -24,6 +24,7 @@ pub mod console_config;
 pub mod dependency_injection;
 pub mod event_listener;
 pub mod lazy_command;
+pub mod services;
 
 pub use console_bundle::{CONSOLE_BUNDLE, ConsoleBundle};
 pub use dependency_injection::{
@@ -65,7 +66,9 @@ const AS_COMMAND_TARGETS: i64 = 1 | 4;
 /// Declares to `registry` this package's classes that a container build
 /// uses, as PHP's autoloader finds them: `Command`, the compiler passes
 /// (whose constructors give the pass, for `new $class()`) and
-/// `#[AsCommand]` (whose constructor gives the attribute object).
+/// `#[AsCommand]` (whose constructor gives the attribute object), and
+/// `console.argument_resolver` and its value resolvers
+/// ([`services::register_classes`]).
 /// `new Command(?string $name = null)`, as a container creates the
 /// command of an invokable service (its code comes from `setCode()`).
 fn new_command(arguments: &PhpArray) -> Result<Value> {
@@ -81,6 +84,7 @@ fn new_command(arguments: &PhpArray) -> Result<Value> {
 
 pub fn register_classes(registry: &mut ClassRegistry) {
     registry.add_class(ClassMetadata::class(COMMAND).with_constructor(new_command));
+    services::register_classes(registry);
     if registry
         .class(command_loader::COMMAND_LOADER_INTERFACE)
         .is_none()
