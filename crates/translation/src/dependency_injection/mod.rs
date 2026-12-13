@@ -1,8 +1,62 @@
 //! The compiler passes of symfony/translation (`DependencyInjection/*`),
-//! behind the `dependency-injection` feature.
+//! behind the `dependency-injection` feature, and the class registry
+//! constructors that create them (`new $class()` in a bundle's
+//! `build()`).
 //!
 //! Upstream: none
 
+pub mod data_collector_translator_pass;
+pub mod logging_translator_pass;
+pub mod translation_dumper_pass;
+pub mod translation_extractor_pass;
 pub mod translator_pass;
+pub mod translator_paths_pass;
 
+pub use data_collector_translator_pass::DataCollectorTranslatorPass;
+pub use logging_translator_pass::LoggingTranslatorPass;
+use symfony_dependency_injection::ClassRegistry;
+use symfony_dependency_injection::class_metadata::ClassMetadata;
+use symfony_dependency_injection::compiler::Pass;
+pub use translation_dumper_pass::TranslationDumperPass;
+pub use translation_extractor_pass::TranslationExtractorPass;
 pub use translator_pass::TranslatorPass;
+pub use translator_paths_pass::TranslatorPathsPass;
+
+/// `Symfony\Contracts\Translation\TranslatorInterface`.
+pub const TRANSLATOR_INTERFACE: &str = "Symfony\\Contracts\\Translation\\TranslatorInterface";
+
+/// `Symfony\Component\Translation\TranslatorBagInterface`.
+pub const TRANSLATOR_BAG_INTERFACE: &str =
+    "Symfony\\Component\\Translation\\TranslatorBagInterface";
+
+/// A pass class and the function that makes it.
+type PassFactory = (&'static str, fn() -> Pass);
+
+/// Declares to `registry` the constructors of the compiler passes.
+pub fn register_classes(registry: &mut ClassRegistry) {
+    let passes: [PassFactory; 6] = [
+        (DataCollectorTranslatorPass::CLASS, || {
+            Pass::new(DataCollectorTranslatorPass)
+        }),
+        (LoggingTranslatorPass::CLASS, || {
+            Pass::new(LoggingTranslatorPass)
+        }),
+        (TranslationDumperPass::CLASS, || {
+            Pass::new(TranslationDumperPass)
+        }),
+        (TranslationExtractorPass::CLASS, || {
+            Pass::new(TranslationExtractorPass)
+        }),
+        (TranslatorPass::CLASS, || Pass::new(TranslatorPass)),
+        (TranslatorPathsPass::CLASS, || {
+            Pass::new(TranslatorPathsPass::new())
+        }),
+    ];
+    for (class, pass) in passes {
+        let metadata = registry
+            .class(class)
+            .map_or_else(|| ClassMetadata::class(class), |c| (*c).clone())
+            .with_constructor(move |_| Ok(pass().to_value()));
+        registry.add_class(metadata);
+    }
+}
