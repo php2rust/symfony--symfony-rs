@@ -27,6 +27,7 @@ use php_value::reflection::types::{Scope, coerce};
 use crate::application::ApplicationHandle;
 use crate::argument_resolver::argument_resolver::{ArgumentResolver, ArgumentResolverInterface};
 use crate::attribute::argument::Argument;
+use crate::attribute::map_input::MapInput;
 use crate::attribute::option::Option as OptionAttribute;
 use crate::attribute::reflection::reflection_member::{
     FunctionSource, Parameter, ReflectionMember,
@@ -274,7 +275,7 @@ impl InvokableCommand {
     }
 
     /// `configure($definition)`: the arguments and options of the
-    /// callable's `#[Argument]` and `#[Option]` parameters.
+    /// callable's `#[Argument]`, `#[Option]` and `#[MapInput]` parameters.
     pub fn configure(&self, definition: &mut InputDefinition) -> Result<()> {
         let function = &self.invokable;
         for parameter in &function.parameters {
@@ -286,6 +287,26 @@ impl InvokableCommand {
 
             if let Some(option) = OptionAttribute::try_from(&member)? {
                 definition.add_option(option.to_input_option()?)?;
+                continue;
+            }
+
+            if let Some(input) = MapInput::try_from(&member)? {
+                let mut input_arguments = input
+                    .get_arguments()
+                    .iter()
+                    .map(Argument::to_input_argument)
+                    .collect::<Result<Vec<_>>>()?;
+
+                // make sure optional arguments are defined after required ones
+                input_arguments.sort_by_key(|a| !a.is_required());
+
+                for input_argument in input_arguments {
+                    definition.add_argument(input_argument)?;
+                }
+
+                for option in input.get_options() {
+                    definition.add_option(option.to_input_option()?)?;
+                }
             }
         }
         Ok(())

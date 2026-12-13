@@ -118,7 +118,15 @@ impl ConsoleError {
 
     /// `instanceof ExceptionInterface`: one of Console's own exceptions.
     pub fn is_console_exception(&self) -> bool {
-        !matches!(self, Self::Other { .. } | Self::Thrown(_))
+        match self {
+            Self::Other { .. } => false,
+            // A thrown class of `Symfony\Component\Console\Exception\` (for example
+            // `InputValidationFailedException`) implements `ExceptionInterface`.
+            Self::Thrown(Thrown { class, .. }) => class
+                .trim_start_matches('\\')
+                .starts_with("Symfony\\Component\\Console\\Exception\\"),
+            _ => true,
+        }
     }
 
     /// `instanceof \Error` (and not `\Exception`).

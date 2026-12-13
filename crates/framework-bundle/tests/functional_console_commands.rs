@@ -10,13 +10,16 @@
 //! The container gives a command's services through its argument
 //! locator (`#[Autowire]`, `#[Target]` and the type), which
 //! `RegisterCommandArgumentLocatorsPass` makes from the recorded class.
-//! `ValidatedInputCommand` (`#[MapInput]`) is not ported.
+//! `ValidatedInput` is declared to console's `#[MapInput]`, to the class
+//! table of symfony/type-info and to the validator's attributes.
 //!
-//! Upstream: symfony/framework-bundle Tests/Fixtures/Console/TestService.php Tests/Fixtures/Console/AdvancedCommand.php Tests/Fixtures/Console/CustomType.php Tests/Fixtures/Console/TestEnum.php Tests/Fixtures/Console/CustomTypeCommand.php Tests/Fixtures/Console/ResolverTestCommand.php Tests/Fixtures/Console/CustomTypeValueResolver.php Tests/Fixtures/Console/CustomOptionValueResolver.php Tests/Fixtures/Console/AutoTaggedValueResolver.php Tests/Fixtures/Console/TargetedCustomValueResolver.php
+//! Upstream: symfony/framework-bundle Tests/Fixtures/Console/TestService.php Tests/Fixtures/Console/AdvancedCommand.php Tests/Fixtures/Console/CustomType.php Tests/Fixtures/Console/TestEnum.php Tests/Fixtures/Console/CustomTypeCommand.php Tests/Fixtures/Console/ResolverTestCommand.php Tests/Fixtures/Console/CustomTypeValueResolver.php Tests/Fixtures/Console/CustomOptionValueResolver.php Tests/Fixtures/Console/AutoTaggedValueResolver.php Tests/Fixtures/Console/TargetedCustomValueResolver.php Tests/Fixtures/Console/ValidatedInput.php Tests/Fixtures/Console/ValidatedInputCommand.php
 
+use php_value::reflection::{ClassInfo, PropertyInfo};
 use php_value::{Key, Thrown, Value};
 use symfony_console::argument_resolver::value_resolver::value_resolver_interface::ValueResolverInterface;
 use symfony_console::attribute::argument::Argument;
+use symfony_console::attribute::map_input::{MapInput, register_input_class};
 use symfony_console::attribute::option::Option as OptionAttribute;
 use symfony_console::attribute::reflection::reflection_member::{Parameter, ReflectionMember};
 use symfony_console::attribute::value_resolver::ValueResolver;
@@ -28,6 +31,7 @@ use symfony_console_dependency_injection::services::ValueResolverObject;
 use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry};
 use symfony_dependency_injection::closure::Closure;
 use symfony_dependency_injection::service_object::ServiceObject;
+use symfony_validator::php::attribute::{Attribute, ClassAttributes};
 
 /// `TestService::class`.
 pub const TEST_SERVICE: &str =
@@ -68,6 +72,14 @@ pub const AUTO_TAGGED_VALUE_RESOLVER: &str =
 pub const TARGETED_CUSTOM_VALUE_RESOLVER: &str =
     "Symfony\\Bundle\\FrameworkBundle\\Tests\\Fixtures\\Console\\TargetedCustomValueResolver";
 
+/// `ValidatedInput::class`.
+pub const VALIDATED_INPUT: &str =
+    "Symfony\\Bundle\\FrameworkBundle\\Tests\\Fixtures\\Console\\ValidatedInput";
+
+/// `ValidatedInputCommand::class`.
+pub const VALIDATED_INPUT_COMMAND: &str =
+    "Symfony\\Bundle\\FrameworkBundle\\Tests\\Fixtures\\Console\\ValidatedInputCommand";
+
 /// `OutputInterface::class`.
 const OUTPUT_INTERFACE: &str = "Symfony\\Component\\Console\\Output\\OutputInterface";
 
@@ -84,7 +96,11 @@ pub fn register_services(registry: &mut ClassRegistry) {
         ClassMetadata::class(ADVANCED_COMMAND)
             .with_constructor(|_| Ok(ServiceObject::new(ADVANCED_COMMAND).into_value())),
     );
-    for class in [CUSTOM_TYPE_COMMAND, RESOLVER_TEST_COMMAND] {
+    for class in [
+        CUSTOM_TYPE_COMMAND,
+        RESOLVER_TEST_COMMAND,
+        VALIDATED_INPUT_COMMAND,
+    ] {
         registry.add_implementation(
             ClassMetadata::class(class)
                 .with_constructor(move |_| Ok(ServiceObject::new(class).into_value())),
@@ -116,6 +132,48 @@ pub fn register_services(registry: &mut ClassRegistry) {
     register_code_resolver(advanced_command);
     register_code_resolver(custom_type_command);
     register_code_resolver(resolver_test_command);
+    register_code_resolver(validated_input_command);
+    declare_validated_input();
+}
+
+/// `class ValidatedInput { #[Argument] #[Assert\NotBlank] public string
+/// $name; #[Option] #[Assert\Email] public ?string $email = null; }`.
+fn declare_validated_input() {
+    const ASSERT: &str = "Symfony\\Component\\Validator\\Constraints\\";
+    let property = |ty: &str, name: &str| {
+        let mut property = PropertyInfo::new(name).typed(ty);
+        VALIDATED_INPUT.clone_into(&mut property.class);
+        property
+    };
+    let info = ClassInfo::new(VALIDATED_INPUT)
+        .property(property("string", "name"))
+        .property(property("?string", "email").default_value(Value::Null));
+    if symfony_type_info::class_table::get(VALIDATED_INPUT).is_none() {
+        symfony_type_info::class_table::declare_class(info.clone());
+    }
+    symfony_validator::php::attribute::declare(
+        VALIDATED_INPUT,
+        ClassAttributes {
+            properties: vec![
+                (
+                    "name".to_owned(),
+                    vec![Attribute::new(&format!("{ASSERT}NotBlank"))],
+                ),
+                (
+                    "email".to_owned(),
+                    vec![Attribute::new(&format!("{ASSERT}Email"))],
+                ),
+            ],
+            ..ClassAttributes::default()
+        },
+    );
+    register_input_class(
+        info,
+        &[
+            ("name".to_owned(), vec![Argument::default().into()]),
+            ("email".to_owned(), vec![OptionAttribute::default().into()]),
+        ],
+    );
 }
 
 /// `new CustomType($value)`.
@@ -453,6 +511,41 @@ fn resolver_test_command(callable: &Value) -> std::option::Option<Code> {
             "__invoke",
             parameters,
             invoke_resolver_test,
+        )
+        .bound_to(this.clone())
+        .with_callable(this)
+        .into(),
+    )
+}
+
+/// `ValidatedInputCommand::__invoke(OutputInterface $output, #[MapInput]
+/// ValidatedInput $input)`.
+fn invoke_validated_input(invocation: &mut Invocation<'_>) -> Result<Value> {
+    let input = invocation.value(1);
+    let name = value_of_key(&input, "name");
+    let email = value_of_key(&input, "email");
+    let output = &mut *invocation.output;
+    output.writeln(&format!("Name: {name}"))?;
+    output.writeln(&format!("Email: {email}"))?;
+
+    Ok(Value::Int(0))
+}
+
+/// The code of `Closure::fromCallable($validatedInputCommand)`.
+fn validated_input_command(callable: &Value) -> std::option::Option<Code> {
+    let this = command_object(callable, VALIDATED_INPUT_COMMAND)?;
+    let parameters = vec![
+        Parameter::new("output").typed(OUTPUT_INTERFACE),
+        Parameter::new("input")
+            .typed(VALIDATED_INPUT)
+            .with(MapInput::default()),
+    ];
+    Some(
+        Function::method(
+            VALIDATED_INPUT_COMMAND,
+            "__invoke",
+            parameters,
+            invoke_validated_input,
         )
         .bound_to(this.clone())
         .with_callable(this)

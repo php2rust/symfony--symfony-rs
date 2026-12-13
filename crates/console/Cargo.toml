@@ -41,6 +41,10 @@ symfony-event-dispatcher = { path = "../event-dispatcher" }
 php-value = { workspace = true, features = ["vectors"] }
 serde_json = "1.0.154"
 rstest = "0.26.1"
+# MapInputValueResolverTest's validator: its InputValidator, and the class
+# table it reflects the input classes with.
+symfony-validator = { path = "../validator", features = ["console"] }
+symfony-type-info = { path = "../type-info" }
 
 [lib]
 name = "symfony_console"

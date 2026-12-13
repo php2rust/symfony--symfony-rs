@@ -53,7 +53,7 @@ symfony-dotenv = { path = "../dotenv" }
 # FormPass and the constructors of the form services.
 symfony-form = { path = "../form", features = ["dependency-injection"] }
 # The validator's compiler passes and the constructors of its services.
-symfony-validator = { path = "../validator", features = ["dependency-injection", "property-info"] }
+symfony-validator = { path = "../validator", features = ["dependency-injection", "property-info", "console"] }
 # The property-info compiler passes and the constructors of its services.
 symfony-property-info = { path = "../property-info", features = ["dependency-injection"] }
 symfony-serializer = { path = "../serializer", features = ["dependency-injection", "yaml"] }
