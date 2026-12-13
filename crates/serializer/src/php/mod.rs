@@ -14,6 +14,7 @@
 
 pub mod attribute;
 pub mod csv;
+pub mod date_child;
 pub mod dom;
 
 use std::collections::HashMap;

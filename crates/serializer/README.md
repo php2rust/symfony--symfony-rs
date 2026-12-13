@@ -64,9 +64,10 @@ How the Rust form differs from PHP's:
   instance (PHP keeps some of them static).
 - `json_decode_detailed_errors` needs seld/jsonlint, which is not ported:
   it throws upstream's `UnsupportedException`.
-- `DateTimeNormalizer` knows only `DateTimeImmutable` and `DateTime`:
-  a user class that extends them gives a `LogicException` (the tests
-  with `DateTimeChild` and `DateTimeImmutableChild` are pending).
+- `DateTimeNormalizer` creates `DateTimeImmutable`, `DateTime` and the
+  subclasses of them that the class table declares
+  (`php::date_child::DateChild`: the php-date object under the
+  subclass's name); another class gives a `LogicException`.
 - PHP finds an enum's cases from its class name; Rust needs them
   registered: `php::register_enum` declares the enum in the class table
   and keeps its case objects for `BackedEnumNormalizer`.
