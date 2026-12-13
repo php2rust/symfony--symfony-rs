@@ -47,8 +47,8 @@ Controller/ControllerReference.php	ControllerReference	15	ported	crates/http-ker
 Controller/ControllerResolver.php	ControllerResolver	185	ported	crates/http-kernel/src/controller_resolver.rs
 Controller/ControllerResolverInterface.php	ControllerResolverInterface	6	ported	crates/http-kernel/src/controller.rs
 Controller/ErrorController.php	ErrorController	30	ported	crates/http-kernel/src/error_controller.rs
-Controller/TraceableArgumentResolver.php	TraceableArgumentResolver	20	pending	
-Controller/TraceableControllerResolver.php	TraceableControllerResolver	20	pending	
+Controller/TraceableArgumentResolver.php	TraceableArgumentResolver	20	ported	crates/http-kernel/src/traceable_argument_resolver.rs
+Controller/TraceableControllerResolver.php	TraceableControllerResolver	20	ported	crates/http-kernel/src/traceable_controller_resolver.rs
 Controller/ValueResolverInterface.php	ValueResolverInterface	7	ported	crates/http-kernel/src/argument_resolver.rs
 ControllerMetadata/ArgumentMetadata.php	ArgumentMetadata	73	ported	crates/http-kernel/src/controller_metadata.rs
 ControllerMetadata/ArgumentMetadataFactory.php	ArgumentMetadataFactory	43	ported	crates/http-kernel/src/controller_metadata.rs

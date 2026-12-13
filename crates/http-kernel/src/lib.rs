@@ -58,6 +58,8 @@ pub mod services;
 pub mod session_listener;
 pub mod surrogate_listener;
 pub mod throwable_object;
+pub mod traceable_argument_resolver;
+pub mod traceable_controller_resolver;
 pub mod user_exception;
 pub mod validate_request_listener;
 pub mod value_resolver;
