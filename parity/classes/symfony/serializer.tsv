@@ -74,7 +74,7 @@ Mapping/ClassDiscriminatorMapping.php	ClassDiscriminatorMapping	44	ported	crates
 Mapping/ClassDiscriminatorResolverInterface.php	ClassDiscriminatorResolverInterface	7	ported	crates/serializer/src/mapping/class_discriminator.rs
 Mapping/ClassMetadata.php	ClassMetadata	55	ported	crates/serializer/src/mapping.rs
 Mapping/ClassMetadataInterface.php	ClassMetadataInterface	11	ported	crates/serializer/src/mapping.rs
-Mapping/Factory/CacheClassMetadataFactory.php	CacheClassMetadataFactory	32	pending	
+Mapping/Factory/CacheClassMetadataFactory.php	CacheClassMetadataFactory	32	ported	crates/serializer/src/mapping/factory.rs
 Mapping/Factory/ClassMetadataFactory.php	ClassMetadataFactory	34	ported	crates/serializer/src/mapping/factory.rs
 Mapping/Factory/ClassMetadataFactoryInterface.php	ClassMetadataFactoryInterface	8	ported	crates/serializer/src/mapping/factory.rs
 Mapping/Factory/ClassResolverTrait.php	ClassResolverTrait	15	ported	crates/serializer/src/mapping/factory.rs
