@@ -6,7 +6,10 @@
 //! class, the object it is bound to and its [`Parameter`]s, each a
 //! [`ParameterInfo`] with the attributes on it), and the member reads
 //! that declaration. A declared attribute is the attribute object PHP's
-//! `newInstance()` makes ([`MemberAttribute`]).
+//! `newInstance()` makes ([`MemberAttribute`]). A property of a
+//! `#[MapInput]` class is a member too ([`ReflectionMember::property`]):
+//! its declaration is a [`Parameter`] of the property's name, type,
+//! default value and attributes.
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
@@ -17,6 +20,7 @@ use php_value::reflection::{ParameterInfo, ParameterKind, Type};
 use symfony_string::{AbstractString, UnicodeString};
 
 use crate::attribute::argument::Argument;
+use crate::attribute::map_input::MapInput;
 use crate::attribute::option::Option as OptionAttribute;
 use crate::attribute::value_resolver::ValueResolver;
 
@@ -29,6 +33,8 @@ pub enum MemberAttribute {
     Option(OptionAttribute),
     /// `#[ValueResolver]` (or a subclass of it).
     ValueResolver(ValueResolver),
+    /// `#[MapInput]`.
+    MapInput(MapInput),
     /// Another attribute: its class and its object.
     Other {
         /// The attribute's class.
@@ -44,6 +50,7 @@ impl std::fmt::Debug for MemberAttribute {
             Self::Argument(_) => f.write_str("#[Argument]"),
             Self::Option(_) => f.write_str("#[Option]"),
             Self::ValueResolver(r) => write!(f, "#[ValueResolver({:?})]", r.resolver),
+            Self::MapInput(_) => f.write_str("#[MapInput]"),
             Self::Other { class, .. } => write!(f, "#[{class}]"),
         }
     }
@@ -121,6 +128,12 @@ impl From<ValueResolver> for MemberAttribute {
     }
 }
 
+impl From<MapInput> for MemberAttribute {
+    fn from(attribute: MapInput) -> Self {
+        Self::MapInput(attribute)
+    }
+}
+
 /// What reflection reports of a command's callable: its name, the class
 /// that declares it (a method), the object a closure is bound to and the
 /// class it is called in.
@@ -146,13 +159,24 @@ pub enum AttributeKind {
     Option,
     /// `ValueResolver::class` (`IS_INSTANCEOF`).
     ValueResolver,
+    /// `MapInput::class`.
+    MapInput,
 }
 
-/// `ReflectionMember`: a parameter of a declared function.
+/// What declares a member: a function (a parameter) or a class (a
+/// property).
+#[derive(Debug, Clone, Copy)]
+enum Source<'a> {
+    Function(&'a FunctionSource),
+    Property(&'a str),
+}
+
+/// `ReflectionMember`: a parameter of a declared function, or a property
+/// of a declared class.
 #[derive(Debug, Clone, Copy)]
 pub struct ReflectionMember<'a> {
     parameter: &'a Parameter,
-    function: &'a FunctionSource,
+    source: Source<'a>,
 }
 
 impl<'a> ReflectionMember<'a> {
@@ -160,18 +184,30 @@ impl<'a> ReflectionMember<'a> {
     pub fn new(parameter: &'a Parameter, function: &'a FunctionSource) -> Self {
         Self {
             parameter,
-            function,
+            source: Source::Function(function),
         }
     }
 
-    /// The declared parameter.
+    /// `new ReflectionMember($property)`: the property `property` (its
+    /// name, type, default value and attributes) of the class `class`.
+    pub fn property(property: &'a Parameter, class: &'a str) -> Self {
+        Self {
+            parameter: property,
+            source: Source::Property(class),
+        }
+    }
+
+    /// The declared parameter (or property).
     pub fn parameter(&self) -> &'a Parameter {
         self.parameter
     }
 
-    /// The function the parameter belongs to.
-    pub fn function(&self) -> &'a FunctionSource {
-        self.function
+    /// The function the parameter belongs to; `None` for a property.
+    pub fn function(&self) -> Option<&'a FunctionSource> {
+        match self.source {
+            Source::Function(function) => Some(function),
+            Source::Property(_) => None,
+        }
     }
 
     /// `getAttribute($class)`: a new instance of the first attribute of
@@ -195,6 +231,7 @@ impl<'a> ReflectionMember<'a> {
                             AttributeKind::ValueResolver,
                             MemberAttribute::ValueResolver(_)
                         )
+                        | (AttributeKind::MapInput, MemberAttribute::MapInput(_))
                 )
             })
             .cloned()
@@ -228,17 +265,21 @@ impl<'a> ReflectionMember<'a> {
             .collect()
     }
 
-    /// `getSourceName()`: `Class::method()` or `name()`.
+    /// `getSourceName()`: `Class::method()` or `name()`; a property's
+    /// class.
     pub fn get_source_name(&self) -> String {
-        match &self.function.class {
-            Some(class) => format!("{class}::{}()", self.function.name),
-            None => format!("{}()", self.function.name),
+        match self.source {
+            Source::Function(function) => match &function.class {
+                Some(class) => format!("{class}::{}()", function.name),
+                None => format!("{}()", function.name),
+            },
+            Source::Property(class) => class.to_owned(),
         }
     }
 
-    /// `getSourceThis()`.
+    /// `getSourceThis()`: `None` for a property.
     pub fn get_source_this(&self) -> Option<&'a Value> {
-        self.function.this.as_ref()
+        self.function()?.this.as_ref()
     }
 
     /// `getType()`.
@@ -279,21 +320,17 @@ impl<'a> ReflectionMember<'a> {
     }
 
     /// `getMemberName()`.
-    #[expect(
-        clippy::unused_self,
-        reason = "upstream's instance method; a member is a parameter until properties are ported"
-    )]
     pub fn get_member_name(&self) -> &'static str {
-        "parameter"
+        if self.is_parameter() {
+            "parameter"
+        } else {
+            "property"
+        }
     }
 
     /// `isParameter()`.
-    #[expect(
-        clippy::unused_self,
-        reason = "upstream's instance method; a member is a parameter until properties are ported"
-    )]
     pub fn is_parameter(&self) -> bool {
-        true
+        matches!(self.source, Source::Function(_))
     }
 
     /// `isVariadic()`.
@@ -302,12 +339,8 @@ impl<'a> ReflectionMember<'a> {
     }
 
     /// `isProperty()`.
-    #[expect(
-        clippy::unused_self,
-        reason = "upstream's instance method; a member is a parameter until properties are ported"
-    )]
     pub fn is_property(&self) -> bool {
-        false
+        !self.is_parameter()
     }
 
     /// `getInputName()`: the name in kebab case.

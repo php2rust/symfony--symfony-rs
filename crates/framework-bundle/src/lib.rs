@@ -84,6 +84,9 @@ pub fn run_time_classes() -> symfony_dependency_injection::class_metadata::Class
     symfony_cache::dependency_injection::register_classes(&mut registry);
     symfony_event_dispatcher::dependency_injection::register_classes(&mut registry);
     symfony_console_dependency_injection::register_classes(&mut registry);
+    // `console.argument_resolver.map_input` validates with the `validator`
+    // service.
+    console_map_input_resolver(&mut registry);
     symfony_http_kernel::debug_handlers_listener::register_classes(&mut registry);
     symfony_http_kernel::log::register_classes(&mut registry);
     symfony_dependency_injection::logger_object::register_classes(&mut registry);
@@ -135,4 +138,32 @@ fn register_property_info_cache(
             })
         }),
     );
+}
+
+/// The constructor of console's `MapInputValueResolver` with
+/// symfony/validator's validator, in place of console's (which knows no
+/// validator).
+fn console_map_input_resolver(
+    registry: &mut symfony_dependency_injection::class_metadata::ClassRegistry,
+) {
+    use std::sync::Arc;
+
+    use symfony_console::argument_resolver::value_resolver::map_input_value_resolver::InputValidator;
+    use symfony_console_dependency_injection::services::{
+        MAP_INPUT_VALUE_RESOLVER, map_input_value_resolver,
+    };
+    use symfony_validator::console_input::InputValidatorAdapter;
+    use symfony_validator::dependency_injection::validator_services::ValidatorObject;
+
+    let Some(class) = registry.class(MAP_INPUT_VALUE_RESOLVER) else {
+        return;
+    };
+    let class = (*class).clone().with_constructor(|arguments| {
+        map_input_value_resolver(arguments, |validator| {
+            ValidatorObject::validator_of(validator).map(|validator| {
+                Arc::new(InputValidatorAdapter(validator)) as Arc<dyn InputValidator>
+            })
+        })
+    });
+    registry.add_class(class);
 }

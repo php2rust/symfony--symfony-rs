@@ -4,9 +4,7 @@
 //! `ConsoleArgumentResolver` test case (`functional_app`; the fixtures in
 //! `functional_console_commands`). Each run's status and display are
 //! also compared with PHP's (`data/functional/ConsoleArgumentResolver.json`,
-//! with the date of the recording made today's). The two
-//! `ValidatedInputCommand` tests (`#[MapInput]` and validation) are not
-//! ported.
+//! with the date of the recording made today's).
 //!
 //! Upstream: symfony/framework-bundle Tests/Functional/ConsoleArgumentResolverTest.php
 
@@ -57,6 +55,15 @@ impl Runs {
     /// `$tester->run($input)` and `$tester->assertCommandIsSuccessful()`,
     /// checked against PHP's run; gives the display.
     fn run(&mut self, input: &[(&str, &str)]) -> String {
+        let (status, display) = self.run_any(input);
+        // assertCommandIsSuccessful()
+        assert_eq!(0, status, "the command is successful");
+        display
+    }
+
+    /// `$tester->run($input)`, checked against PHP's run; gives the
+    /// status code and the display.
+    fn run_any(&mut self, input: &[(&str, &str)]) -> (i64, String) {
         let recorded = self.recorded[self.next].clone();
         self.next += 1;
         let mut parameters = PhpArray::new();
@@ -76,9 +83,7 @@ impl Runs {
             .replace(recorded["date"].as_str().expect("date"), &today);
         assert_eq!(recorded["status"], status, "status");
         assert_eq!(expected, display, "display");
-        // assertCommandIsSuccessful()
-        assert_eq!(0, status, "the command is successful");
-        display
+        (status, display)
     }
 }
 
@@ -131,5 +136,34 @@ fn testValueResolverAutoconfiguration() {
         // Test targeted value resolver (#[AsTargetedValueResolver])
         let output = runs.run(&[("command", "app:resolver-test"), ("scenario", "targeted")]);
         assert!(output.contains("Targeted: targeted-value"));
+    });
+}
+
+#[test]
+fn testValidatedMapInputWithValidData() {
+    test("testValidatedMapInputWithValidData", |runs| {
+        let output = runs.run(&[
+            ("command", "app:validated-input"),
+            ("name", "John"),
+            ("--email", "john@example.com"),
+        ]);
+
+        assert!(output.contains("Name: John"));
+        assert!(output.contains("Email: john@example.com"));
+    });
+}
+
+#[test]
+fn testValidatedMapInputWithInvalidData() {
+    test("testValidatedMapInputWithInvalidData", |runs| {
+        let (status, output) = runs.run_any(&[
+            ("command", "app:validated-input"),
+            ("name", ""),
+            ("--email", "not-an-email"),
+        ]);
+
+        assert_ne!(0, status);
+        assert!(output.contains("name:"));
+        assert!(output.contains("email:"));
     });
 }

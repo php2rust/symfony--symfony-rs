@@ -2315,6 +2315,8 @@ dependencies = [
  "symfony-event-dispatcher-contracts",
  "symfony-stopwatch",
  "symfony-string",
+ "symfony-type-info",
+ "symfony-validator",
  "symfony-var-dumper",
 ]
 
