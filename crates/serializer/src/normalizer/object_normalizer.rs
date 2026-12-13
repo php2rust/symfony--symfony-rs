@@ -722,6 +722,10 @@ impl SerializerAwareInterface for ObjectNormalizer {
 }
 
 impl SerializerComponent for ObjectNormalizer {
+    fn default_context(&self) -> Option<PhpArray> {
+        Some(self.inner.base.default_context.clone())
+    }
+
     fn debug_type(&self) -> String {
         self.static_class().to_owned()
     }

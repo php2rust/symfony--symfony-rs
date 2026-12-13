@@ -7,9 +7,9 @@
 use std::fmt;
 use std::sync::Arc;
 
-use php_value::{PhpArray, PhpObject, Value};
+use php_value::{PhpArray, PhpObject, Thrown, Value};
 
-use crate::Component;
+use crate::{Component, Link};
 
 const NAMESPACE: &str = "Symfony\\Component\\Serializer\\";
 
@@ -64,6 +64,52 @@ impl PhpObject for ComponentObject {
 
     fn properties(&self) -> PhpArray {
         PhpArray::new()
+    }
+
+    /// `setSerializer()`, `setNormalizer()` and `setDenormalizer()` of the
+    /// aware interfaces the component implements (the method calls a
+    /// container adds); the argument is held weakly, as the serializer
+    /// gives itself to its components.
+    fn call_method(&self, name: &str, arguments: &[Value]) -> Option<Result<Value, Thrown>> {
+        let c = &self.component;
+        let (interface, set): (&str, Box<dyn Fn(Link)>) = match name.to_ascii_lowercase().as_str() {
+            "setserializer" => {
+                let aware = c.as_serializer_aware()?;
+                (
+                    "SerializerInterface",
+                    Box::new(|link| aware.set_serializer(link)),
+                )
+            }
+            "setnormalizer" => {
+                let aware = c.as_normalizer_aware()?;
+                (
+                    "Normalizer\\NormalizerInterface",
+                    Box::new(|link| aware.set_normalizer(link)),
+                )
+            }
+            "setdenormalizer" => {
+                let aware = c.as_denormalizer_aware()?;
+                (
+                    "Normalizer\\DenormalizerInterface",
+                    Box::new(|link| aware.set_denormalizer(link)),
+                )
+            }
+            _ => return None,
+        };
+        let argument = arguments.first().unwrap_or(&Value::Null);
+        let Some(component) = Self::of(argument) else {
+            return Some(Err(Thrown::new(
+                "TypeError",
+                format!(
+                    "{}::{name}(): Argument #1 must be of type {NAMESPACE}{interface}, {} given",
+                    self.class,
+                    argument.debug_type()
+                ),
+                0,
+            )));
+        };
+        set(Link::Weak(Arc::downgrade(&component)));
+        Some(Ok(Value::Null))
     }
 
     fn instance_of(&self, class: &str) -> bool {

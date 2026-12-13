@@ -495,6 +495,10 @@ impl DecoderInterface for JsonEncoder {
 }
 
 impl SerializerComponent for JsonEncoder {
+    fn default_context(&self) -> Option<PhpArray> {
+        Some(self.default_context.clone())
+    }
+
     fn debug_type(&self) -> String {
         "Symfony\\Component\\Serializer\\Encoder\\JsonEncoder".to_owned()
     }

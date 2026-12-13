@@ -141,6 +141,10 @@ impl SerializerAwareInterface for JsonSerializableNormalizer {
 }
 
 impl SerializerComponent for JsonSerializableNormalizer {
+    fn default_context(&self) -> Option<PhpArray> {
+        Some(self.base.default_context.clone())
+    }
+
     fn debug_type(&self) -> String {
         "Symfony\\Component\\Serializer\\Normalizer\\JsonSerializableNormalizer".to_owned()
     }

@@ -294,6 +294,10 @@ impl NormalizerInterface for ConstraintViolationListNormalizer {
 }
 
 impl SerializerComponent for ConstraintViolationListNormalizer {
+    fn default_context(&self) -> Option<PhpArray> {
+        Some(self.default_context.clone())
+    }
+
     fn debug_type(&self) -> String {
         "Symfony\\Component\\Serializer\\Normalizer\\ConstraintViolationListNormalizer".to_owned()
     }

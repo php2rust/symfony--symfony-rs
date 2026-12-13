@@ -137,6 +137,10 @@ impl DecoderInterface for YamlEncoder {
 }
 
 impl SerializerComponent for YamlEncoder {
+    fn default_context(&self) -> Option<PhpArray> {
+        Some(self.default_context.clone())
+    }
+
     fn debug_type(&self) -> String {
         "Symfony\\Component\\Serializer\\Encoder\\YamlEncoder".to_owned()
     }

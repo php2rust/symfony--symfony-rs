@@ -223,6 +223,10 @@ impl DenormalizerInterface for DateIntervalNormalizer {
 }
 
 impl SerializerComponent for DateIntervalNormalizer {
+    fn default_context(&self) -> Option<PhpArray> {
+        Some(self.default_context.clone())
+    }
+
     fn debug_type(&self) -> String {
         "Symfony\\Component\\Serializer\\Normalizer\\DateIntervalNormalizer".to_owned()
     }

@@ -86,6 +86,10 @@ impl NormalizerInterface for TranslatableNormalizer {
 }
 
 impl SerializerComponent for TranslatableNormalizer {
+    fn default_context(&self) -> Option<PhpArray> {
+        Some(self.default_context.clone())
+    }
+
     fn debug_type(&self) -> String {
         "Symfony\\Component\\Serializer\\Normalizer\\TranslatableNormalizer".to_owned()
     }
