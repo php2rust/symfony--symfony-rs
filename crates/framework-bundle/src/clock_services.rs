@@ -1,14 +1,15 @@
 //! The constructor of the `clock` service of `FrameworkBundle`
 //! (`Resources/config/services.php`): a `Clock` over the global clock,
-//! which the `DateTimeValueResolver` takes. The object has no methods
-//! yet. Not upstream's.
+//! which the `DateTimeValueResolver` takes. The object has `now()` (a
+//! `DateTimeImmutable`: `DatePoint` is no PHP object here).
+//! Not upstream's.
 //!
 //! Upstream: none
 
 use std::sync::Arc;
 
-use php_value::{Object, PhpArray, PhpObject, Value};
-use symfony_clock::Clock;
+use php_value::{Object, PhpArray, PhpObject, Thrown, Value};
+use symfony_clock::{Clock, PsrClockInterface};
 use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry};
 
 /// `Symfony\Component\Clock\Clock`.
@@ -57,6 +58,15 @@ impl PhpObject for ClockObject {
             || INTERFACES
                 .iter()
                 .any(|interface| class.eq_ignore_ascii_case(interface))
+    }
+
+    fn methods(&self) -> Vec<String> {
+        vec!["now".to_owned()]
+    }
+
+    fn call_method(&self, name: &str, _arguments: &[Value]) -> Option<Result<Value, Thrown>> {
+        name.eq_ignore_ascii_case("now")
+            .then(|| Ok(Value::new_object(PsrClockInterface::now(&self.0))))
     }
 }
 
