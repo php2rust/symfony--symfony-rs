@@ -25,6 +25,7 @@ use symfony_http_kernel::controller::{
     ArgumentResolverInterface, Controller, ControllerResolverInterface, ControllerResult,
     Parameter, ResponseHandle,
 };
+use symfony_http_kernel::error_listener::ErrorListener;
 use symfony_http_kernel::event::RequestEvent;
 use symfony_http_kernel::exception::{HttpException, Throwable, class_of, instance_of, message_of};
 use symfony_http_kernel::http_kernel::{
@@ -33,6 +34,7 @@ use symfony_http_kernel::http_kernel::{
 use symfony_http_kernel::router_listener::{
     Matcher, Options, RequestMatcherInterface, RouterListener, UrlMatcherInterface,
 };
+use symfony_http_kernel::validate_request_listener::ValidateRequestListener;
 use symfony_routing::exception::{Class, Error as RoutingError};
 use symfony_routing::request_context::RequestContext;
 
@@ -381,6 +383,57 @@ fn testLoggingParameter() {
         assert_eq!(log, records[0].1);
         assert_eq!(parameters, records[0].2);
     }
+}
+
+#[test]
+fn testWithBadRequest() {
+    let request_stack = RequestStack::default();
+
+    let request_matcher = RequestStub::new(Ok(PhpArray::new()));
+
+    let dispatcher = Arc::new(EventDispatcher::new());
+    dispatcher
+        .add_subscriber(Arc::new(ValidateRequestListener))
+        .unwrap();
+    dispatcher
+        .add_subscriber(Arc::new(
+            RouterListener::new(
+                Matcher::Request(request_matcher.clone()),
+                request_stack.clone(),
+                with_context(RequestContext::default()),
+            )
+            .unwrap(),
+        ))
+        .unwrap();
+    // `new ErrorListener(static fn () => new Response('Exception handled', 400))`.
+    dispatcher
+        .add_subscriber(Arc::new(ErrorListener::new(
+            Value::string("error_controller"),
+            None,
+            false,
+            Vec::new(),
+            Vec::new(),
+        )))
+        .unwrap();
+    let resolver = Arc::new(ClosureResolver::default());
+    resolver.0.lock().unwrap().insert(
+        b"error_controller".to_vec(),
+        Controller::new(|_| {
+            Ok(ControllerResult::Response(Handle::new(
+                Response::new(Some("Exception handled"), 400, ResponseHeaderBag::empty()).unwrap(),
+            )))
+        }),
+    );
+
+    let kernel = kernel(&dispatcher, resolver, &request_stack);
+
+    let request = create("http://localhost/");
+    request.with_mut(|r| {
+        r.headers_mut().set(b"host", "###", true);
+    });
+    let response = kernel.handle(&request, 1, true).unwrap();
+    assert_eq!(400, response.with(Response::get_status_code));
+    assert_eq!(0, request_matcher.calls());
 }
 
 #[test]
