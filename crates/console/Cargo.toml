@@ -23,6 +23,9 @@ symfony-event-dispatcher-contracts = { path = "../event-dispatcher-contracts" }
 # ErrorListener's logger.
 psr-log = { workspace = true }
 fancy-regex = "0.20.2"
+# DateTimeValueResolver: PHP's date extension and the PSR-20 clock.
+php-date = { workspace = true }
+symfony-clock = { path = "../clock" }
 # Helper\Dumper's CliDumper, when symfony/var-dumper is installed.
 symfony-var-dumper = { path = "../var-dumper", optional = true }
 
@@ -35,6 +38,7 @@ symfony-var-dumper = { path = "../var-dumper" }
 symfony-event-dispatcher = { path = "../event-dispatcher" }
 php-value = { workspace = true, features = ["vectors"] }
 serde_json = "1.0.154"
+rstest = "0.26.1"
 
 [lib]
 name = "symfony_console"

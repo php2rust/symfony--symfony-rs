@@ -19,6 +19,7 @@ mod command_tester;
 mod completion_input;
 mod console_output;
 mod cursor;
+mod date_time_value_resolver;
 mod default_value_resolver;
 mod descriptor;
 mod descriptor_helper;
