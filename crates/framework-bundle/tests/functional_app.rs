@@ -46,6 +46,7 @@ use symfony_framework_bundle::test::{
     KernelTestCase, KernelTestCaseHooks, TestKernel, WebTestCase,
 };
 use symfony_http_kernel::kernel::{AppKernel, Kernel, KernelMethods as _, KernelSubclass};
+use symfony_security_bundle::SecurityBundle;
 
 use super::functional_config_bundles::ConfigBundle;
 use super::functional_routing_condition_bundle::RoutingConditionServiceBundle;
@@ -128,6 +129,12 @@ static CONTAINER_DEBUG: LazyLock<Json> = LazyLock::new(|| {
         .expect("data/functional/ContainerDebug.json")
 });
 
+/// What PHP gave for the test case `Security`.
+static SECURITY: LazyLock<Json> = LazyLock::new(|| {
+    serde_json::from_str(include_str!("data/functional/Security.json"))
+        .expect("data/functional/Security.json")
+});
+
 /// What PHP gave for the test case `ContainerLint`.
 static CONTAINER_LINT: LazyLock<Json> = LazyLock::new(|| {
     serde_json::from_str(include_str!("data/functional/ContainerLint.json"))
@@ -136,13 +143,14 @@ static CONTAINER_LINT: LazyLock<Json> = LazyLock::new(|| {
 
 /// The test cases this port has: their directories in upstream's `app/`,
 /// which the recordings are named after.
-const TEST_CASES: [&str; 13] = [
+const TEST_CASES: [&str; 14] = [
     "TestServiceContainer",
     "MimeType",
     "AnnotatedController",
     "Psr4Routing",
     "RoutingConditionService",
     "Session",
+    "Security",
     "ControllerServiceResolution",
     "CachePoolClear",
     "CachePools",
@@ -161,6 +169,7 @@ pub fn data(test_case: &str) -> Option<&'static Json> {
         "AnnotatedController" => Some(&ANNOTATED_CONTROLLER),
         "RoutingConditionService" => Some(&ROUTING_CONDITION_SERVICE),
         "Session" => Some(&SESSION),
+        "Security" => Some(&SECURITY),
         "ControllerServiceResolution" => Some(&CONTROLLER_SERVICE_RESOLUTION),
         "Psr4Routing" => Some(&PSR4_ROUTING),
         "CachePoolClear" => Some(&CACHE_POOL_CLEAR),
@@ -302,6 +311,7 @@ fn classes(root: &str, data: &Json) -> ClassRegistry {
     let mut registry = recorded_classes::registry(&data["classes"], root);
     validator_files(root, data);
     registry.adopt_implementations(&symfony_framework_bundle::run_time_classes());
+    registry.adopt_implementations(&symfony_security_bundle::run_time_classes());
     symfony_dependency_injection::env_var_classes::register_classes(&mut registry);
     symfony_dependency_injection::service_locator::register_classes(&mut registry);
     registry.add_implementation(
@@ -325,6 +335,7 @@ fn classes(root: &str, data: &Json) -> ClassRegistry {
             .with_constructor(|arguments| Ok(vault_env_var_primer(arguments))),
     );
     super::functional_routing_condition_bundle::register_services(&mut registry);
+    super::functional_security_controller::register_services(&mut registry);
     super::functional_session_controller::register_services(&mut registry);
     super::functional_sub_request_controller::register_services(&mut registry);
     // PHP's internal functions and `Closure::fromCallable()`, which
@@ -559,7 +570,7 @@ impl KernelSubclass for AppKernelSubclass {
 
     /// `include $this->getProjectDir().'/'.$this->testCase.'/bundles.php'`:
     /// the file's `new <Bundle>()` lines, of which this port has
-    /// `FrameworkBundle`, `TestBundle` and `ConfigDump`'s bundles
+    /// `FrameworkBundle`, `SecurityBundle`, `TestBundle` and `ConfigDump`'s bundles
     /// (`functional_config_bundles`).
     fn register_bundles(&self, kernel: &AppKernel<Self>) -> Result<Vec<Arc<dyn BundleInterface>>> {
         let filename = format!("{}/{}/bundles.php", kernel.project_dir()?, self.test_case);
@@ -578,6 +589,7 @@ impl KernelSubclass for AppKernelSubclass {
                 match bundle.trim_end_matches(',') {
                     "FrameworkBundle()" => Ok(Arc::new(FrameworkBundle::new(platform(self.data)))),
                     "TestBundle()" => Ok(Arc::new(TestBundle::bundle())),
+                    "SecurityBundle()" => Ok(Arc::new(SecurityBundle::new())),
                     "RoutingConditionServiceBundle()" => {
                         Ok(Arc::new(RoutingConditionServiceBundle::bundle()))
                     }
