@@ -3843,6 +3843,16 @@ crates/var-exporter/src/deep_clone.rs	symfony/polyfill-deepclone	DeepClone.php	v
 crates/var-exporter/src/internal/exporter.rs	symfony/var-exporter	Internal/Exporter.php	e94442cdefc1df995528d26acb40d25c2d50504d
 crates/var-exporter/src/var_exporter.rs	symfony/var-exporter	VarExporter.php	e94442cdefc1df995528d26acb40d25c2d50504d
 crates/var-exporter/tests/var_exporter_test.rs	symfony/var-exporter	Tests/VarExporterTest.php	e94442cdefc1df995528d26acb40d25c2d50504d
+crates/web-link/src/event_listener/add_link_header_listener.rs	symfony/web-link	EventListener/AddLinkHeaderListener.php	87ca04297acf837a1de25d3f6c31b9551235dcbd
+crates/web-link/src/generic_link_provider.rs	symfony/web-link	GenericLinkProvider.php	87ca04297acf837a1de25d3f6c31b9551235dcbd
+crates/web-link/src/http_header_parser.rs	symfony/web-link	HttpHeaderParser.php	87ca04297acf837a1de25d3f6c31b9551235dcbd
+crates/web-link/src/http_header_serializer.rs	symfony/web-link	HttpHeaderSerializer.php	87ca04297acf837a1de25d3f6c31b9551235dcbd
+crates/web-link/src/link.rs	symfony/web-link	Link.php	87ca04297acf837a1de25d3f6c31b9551235dcbd
+crates/web-link/tests/event_listener/add_link_header_listener_test.rs	symfony/web-link	Tests/EventListener/AddLinkHeaderListenerTest.php	87ca04297acf837a1de25d3f6c31b9551235dcbd
+crates/web-link/tests/generic_link_provider_test.rs	symfony/web-link	Tests/GenericLinkProviderTest.php	87ca04297acf837a1de25d3f6c31b9551235dcbd
+crates/web-link/tests/http_header_parser_test.rs	symfony/web-link	Tests/HttpHeaderParserTest.php	87ca04297acf837a1de25d3f6c31b9551235dcbd
+crates/web-link/tests/http_header_serializer_test.rs	symfony/web-link	Tests/HttpHeaderSerializerTest.php	87ca04297acf837a1de25d3f6c31b9551235dcbd
+crates/web-link/tests/link_test.rs	symfony/web-link	Tests/LinkTest.php	87ca04297acf837a1de25d3f6c31b9551235dcbd
 crates/yaml/src/command/lint_command.rs	symfony/yaml	Command/LintCommand.php	6107ee26a25215c3df3af0a3315e56bb4fd0b7db
 crates/yaml/src/dumper.rs	symfony/yaml	Dumper.php	6107ee26a25215c3df3af0a3315e56bb4fd0b7db
 crates/yaml/src/escaper.rs	symfony/yaml	Escaper.php	6107ee26a25215c3df3af0a3315e56bb4fd0b7db
