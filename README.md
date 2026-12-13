@@ -273,7 +273,7 @@ percentage; later changes are authoritative in `parity/`):
 | symfony/filesystem | 157 | 49 | 0 | 108 |
 | symfony/finder | 143 | 139 | 4 | 0 |
 | symfony/form | 2,734 | 1,708 | 3 | 1,023 |
-| symfony/framework-bundle | 1,089 | 991 | 6 | 92 |
+| symfony/framework-bundle | 1089 | 991 | 6 | 92 |
 | symfony/html-sanitizer | 73 | 0 | 0 | 73 |
 | symfony/http-client-contracts | 0 | 0 | 0 | 0 |
 | symfony/http-client | 941 | 789 | 145 | 7 |
@@ -299,7 +299,7 @@ percentage; later changes are authoritative in `parity/`):
 | symfony/stopwatch | 33 | 33 | 0 | 0 |
 | symfony/string | 266 | 235 | 1 | 30 |
 | symfony/translation-contracts | 0 | 0 | 0 | 0 |
-| symfony/translation | 319 | 81 | 2 | 236 |
+| symfony/translation | 319 | 230 | 2 | 87 |
 | symfony/twig-bridge | 2,021 | 1,501 | 8 | 512 |
 | symfony/twig-bundle | 43 | 39 | 1 | 3 |
 | symfony/type-info | 175 | 174 | 1 | 0 |
@@ -309,7 +309,7 @@ percentage; later changes are authoritative in `parity/`):
 | symfony/web-link | 18 | 18 | 0 | 0 |
 | symfony/web-profiler-bundle | 90 | 0 | 0 | 90 |
 | symfony/yaml | 342 | 341 | 1 | 0 |
-| **Total** | **22,525** | **16,083** | **515** | **5,927** |
+| **Total** | **22,525** | **16,232** | **515** | **5,778** |
 
 The packages that moved to their own php2rust repositories keep their test
 manifests there. Snapshot of those manifests, December 10, 2026 (each
@@ -344,7 +344,7 @@ repository's `parity/` is authoritative):
 | [twigphp--Twig-rs](https://github.com/php2rust/twigphp--Twig-rs) | twig/markdown-extra | 6 | 5 | 1 | 0 |
 | [twigphp--Twig-rs](https://github.com/php2rust/twigphp--Twig-rs) | twig/string-extra | 2 | 1 | 1 | 0 |
 | [twigphp--Twig-rs](https://github.com/php2rust/twigphp--Twig-rs) | twig/twig | 778 | 663 | 115 | 0 |
-| **Total** | | **8,937** | **8,245** | **469** | **223** |
+| **Total** | **22,525** | **16,232** | **515** | **5,778** |
 
 Every package pinned in `parity/packages.tsv` has a manifest; those
 without a Rust port yet are all `pending`, and the contracts packages
