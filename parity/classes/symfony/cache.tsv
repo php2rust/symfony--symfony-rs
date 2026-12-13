@@ -33,7 +33,7 @@ Exception/BadMethodCallException.php	BadMethodCallException BadMethodCallExcepti
 Exception/CacheException.php	CacheException CacheException	12	ported	crates/cache/src/exception.rs
 Exception/InvalidArgumentException.php	InvalidArgumentException InvalidArgumentException	12	ported	crates/cache/src/exception.rs
 Exception/LogicException.php	LogicException LogicException	12	ported	crates/cache/src/exception.rs
-LockRegistry.php	LockRegistry	138	pending	
+LockRegistry.php	LockRegistry	138	ported	crates/cache/src/lock_registry.rs
 Marshaller/DefaultMarshaller.php	DefaultMarshaller	68	ported	crates/cache/src/marshaller.rs
 Marshaller/DeflateMarshaller.php	DeflateMarshaller	23	ported	crates/cache/src/deflate_marshaller.rs
 Marshaller/MarshallerInterface.php	MarshallerInterface	6	ported	crates/cache/src/marshaller.rs

@@ -24,16 +24,16 @@ doctrine-dbal = ["dep:php2rust-doctrine-dbal"]
 # require-dev only).
 # Adapter/RedisAdapter.php and RedisTagAwareAdapter.php over the redis
 # crate (PLAN.md stack row "Redis client").
-redis = ["dep:crc32fast", "dep:predis", "dep:redis"]
+redis = ["dep:predis", "dep:redis"]
 data-collector = ["dep:symfony-http-foundation", "dep:symfony-http-kernel", "dep:symfony-stopwatch", "dep:symfony-var-dumper"]
 
 [dependencies]
 # SodiumMarshaller: crypto_box_seal() and crypto_box_seal_open() (PLAN.md
 # stack row "Sealed boxes for SodiumMarshaller").
 crypto_box = { version = "0.9.1", default-features = false, features = ["alloc", "getrandom", "salsa20", "seal"], optional = true }
-# RedisArray: crc32() of the keys spreads them over the hosts (PLAN.md stack
-# row "Asset").
-crc32fast = { version = "1.5.0", optional = true }
+# RedisArray and LockRegistry: crc32() of the keys spreads them over the
+# hosts and the lock files (PLAN.md stack row "Asset").
+crc32fast = "1.5.0"
 # DeflateMarshaller: gzdeflate()/gzinflate() (PLAN.md stack row "gzip and
 # deflate for HttpClient").
 flate2 = "1.1.11"
@@ -73,6 +73,8 @@ symfony-var-exporter = { path = "../var-exporter" }
 twox-hash = { version = "2.1.5", default-features = false, features = ["xxhash3_128"] }
 
 [dev-dependencies]
+# LockRegistryTest: abs(crc32($key)) % 2, the slot of a key.
+crc32fast = "1.5.0"
 symfony-cache = { path = ".", features = ["data-collector", "dependency-injection", "doctrine-dbal", "pdo", "redis", "sodium"] }
 symfony-dependency-injection = { path = "../dependency-injection" }
 # CachePoolPassTest dumps a compiled container (upstream's PhpDumper).

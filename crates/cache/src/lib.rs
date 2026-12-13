@@ -32,6 +32,7 @@ pub mod exception;
 pub mod filesystem_adapter;
 pub mod filesystem_common;
 pub mod filesystem_tag_aware_adapter;
+pub mod lock_registry;
 pub mod marshaller;
 pub mod null_adapter;
 #[cfg(feature = "pdo")]
