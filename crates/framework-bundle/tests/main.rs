@@ -65,6 +65,7 @@ mod test_container;
 mod test_kernel_recorded;
 mod test_service_container_ref_passes;
 mod test_service_container_test;
+mod translator_test;
 mod unused_tags_pass;
 mod web_test_case_create_client;
 mod web_test_case_test;

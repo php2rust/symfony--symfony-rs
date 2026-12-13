@@ -162,4 +162,4 @@ Test/TestBrowserToken.php	TestBrowserToken	36	ported	crates/framework-bundle/src
 Test/TestContainer.php	TestContainer	96	ported	crates/framework-bundle/src/test/test_container.rs
 Test/WebTestAssertionsTrait.php	WebTestAssertionsTrait	7	pending	
 Test/WebTestCase.php	WebTestCase	38	ported	crates/framework-bundle/src/test/web_test_case.rs
-Translation/Translator.php	Translator	103	pending	
+Translation/Translator.php	Translator	103	ported	crates/framework-bundle/src/translation/mod.rs crates/framework-bundle/src/translation/translator.rs

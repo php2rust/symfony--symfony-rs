@@ -36,6 +36,7 @@ pub mod serializer_error_renderer;
 pub mod session_services;
 pub mod string_services;
 pub mod test;
+pub mod translation;
 
 pub use framework_bundle::FrameworkBundle;
 use php_value::Value;

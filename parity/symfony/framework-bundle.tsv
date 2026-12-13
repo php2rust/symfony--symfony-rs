@@ -1077,14 +1077,14 @@ Tests/Test/WebTestCaseTest.php	WebTestCaseTest::testAssertSelectorExists	ported	
 Tests/Test/WebTestCaseTest.php	WebTestCaseTest::testAssertSelectorNotExists	ported	crates/framework-bundle/tests/web_test_case_test.rs::testAssertSelectorNotExists
 Tests/Test/WebTestCaseTest.php	WebTestCaseTest::testAssertSelectorTextNotContains	ported	crates/framework-bundle/tests/web_test_case_test.rs::testAssertSelectorTextNotContains
 Tests/Test/WebTestCaseTest.php	WebTestCaseTest::testExceptionOnServerError	ported	crates/framework-bundle/tests/web_test_case_test.rs::testExceptionOnServerError
-Tests/Translation/TranslatorTest.php	TranslatorTest::testCachedCatalogueIsReDumpedWhenScannedDirectoriesChange	pending	
-Tests/Translation/TranslatorTest.php	TranslatorTest::testCatalogResourcesAreAddedForScannedDirectories	pending	
-Tests/Translation/TranslatorTest.php	TranslatorTest::testEnabledLocales	pending	
-Tests/Translation/TranslatorTest.php	TranslatorTest::testGetDefaultLocale	pending	
-Tests/Translation/TranslatorTest.php	TranslatorTest::testInvalidOptions	pending	
-Tests/Translation/TranslatorTest.php	TranslatorTest::testLoadResourcesWithoutCaching	pending	
-Tests/Translation/TranslatorTest.php	TranslatorTest::testLoadingTranslationFilesWithDotsInMessageDomain	pending	
-Tests/Translation/TranslatorTest.php	TranslatorTest::testResourceFilesOptionLoadsBeforeOtherAddedResources	pending	
-Tests/Translation/TranslatorTest.php	TranslatorTest::testTransWithCaching	pending	
-Tests/Translation/TranslatorTest.php	TranslatorTest::testTransWithoutCaching	pending	
-Tests/Translation/TranslatorTest.php	TranslatorTest::testWarmup	pending	
+Tests/Translation/TranslatorTest.php	TranslatorTest::testCachedCatalogueIsReDumpedWhenScannedDirectoriesChange	ported	crates/framework-bundle/tests/translator_test.rs::testCachedCatalogueIsReDumpedWhenScannedDirectoriesChange
+Tests/Translation/TranslatorTest.php	TranslatorTest::testCatalogResourcesAreAddedForScannedDirectories	ported	crates/framework-bundle/tests/translator_test.rs::testCatalogResourcesAreAddedForScannedDirectories
+Tests/Translation/TranslatorTest.php	TranslatorTest::testEnabledLocales	ported	crates/framework-bundle/tests/translator_test.rs::testEnabledLocales
+Tests/Translation/TranslatorTest.php	TranslatorTest::testGetDefaultLocale	ported	crates/framework-bundle/tests/translator_test.rs::testGetDefaultLocale
+Tests/Translation/TranslatorTest.php	TranslatorTest::testInvalidOptions	ported	crates/framework-bundle/tests/translator_test.rs::testInvalidOptions
+Tests/Translation/TranslatorTest.php	TranslatorTest::testLoadResourcesWithoutCaching	ported	crates/framework-bundle/tests/translator_test.rs::testLoadResourcesWithoutCaching
+Tests/Translation/TranslatorTest.php	TranslatorTest::testLoadingTranslationFilesWithDotsInMessageDomain	ported	crates/framework-bundle/tests/translator_test.rs::testLoadingTranslationFilesWithDotsInMessageDomain
+Tests/Translation/TranslatorTest.php	TranslatorTest::testResourceFilesOptionLoadsBeforeOtherAddedResources	ported	crates/framework-bundle/tests/translator_test.rs::testResourceFilesOptionLoadsBeforeOtherAddedResources
+Tests/Translation/TranslatorTest.php	TranslatorTest::testTransWithCaching	ported	crates/framework-bundle/tests/translator_test.rs::testTransWithCaching
+Tests/Translation/TranslatorTest.php	TranslatorTest::testTransWithoutCaching	ported	crates/framework-bundle/tests/translator_test.rs::testTransWithoutCaching
+Tests/Translation/TranslatorTest.php	TranslatorTest::testWarmup	ported	crates/framework-bundle/tests/translator_test.rs::testWarmup
