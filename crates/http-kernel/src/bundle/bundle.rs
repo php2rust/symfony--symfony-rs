@@ -96,6 +96,14 @@ pub trait BundleSubclass: Sized + Send + Sync + 'static {
     ) -> Option<ConsoleResult<()>> {
         None
     }
+
+    /// The bundle as a compiler pass, for a subclass that implements
+    /// `CompilerPassInterface`.
+    fn compiler_pass(
+        _bundle: &Bundle<Self>,
+    ) -> Option<symfony_dependency_injection::compiler::Pass> {
+        None
+    }
 }
 
 /// `abstract class Bundle`, over the subclass `B`.
@@ -298,6 +306,10 @@ impl<B: BundleSubclass> BaseBundleInterface for Bundle<B> {
             .container
             .lock()
             .unwrap_or_else(PoisonError::into_inner) = container;
+    }
+
+    fn compiler_pass(&self) -> Option<symfony_dependency_injection::compiler::Pass> {
+        B::compiler_pass(self)
     }
 
     fn instance_of(&self, class: &str) -> bool {

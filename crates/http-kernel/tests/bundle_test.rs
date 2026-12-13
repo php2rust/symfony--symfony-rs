@@ -4,21 +4,38 @@
 //! is a Rust extension the subclass creates, as `class_exists()` and `new`
 //! find it in PHP.
 //!
-//! testBundleAsCompilerPass needs a bundle that is a compiler pass, which
-//! the kernel does not register.
+//! In testBundleAsCompilerPass, `BundleAsCompilerPassBundle`'s
+//! `CompilerPassInterface` side is a separate pass object the bundle's
+//! subclass returns, and the anonymous kernel a [`KernelSubclass`] named
+//! as PHP names it.
 //!
 //! Upstream: symfony/http-kernel Tests/Bundle/BundleTest.php Tests/Fixtures/ExtensionPresentBundle/ExtensionPresentBundle.php
+//! Upstream: symfony/http-kernel Tests/Fixtures/BundleCompilerPass/BundleAsCompilerPassBundle.php
 //! Upstream: symfony/http-kernel Tests/Fixtures/ExtensionPresentBundle/DependencyInjection/ExtensionPresentExtension.php
 
-use std::sync::Arc;
+use std::sync::{Arc, Mutex};
 
 use php_value::PhpArray;
+use symfony_config::definition::configurator::DefinitionConfigurator;
+use symfony_config::definition::{ConfigurableInterface, Error as ConfigError};
+use symfony_config::loader::LoaderInterface;
 use symfony_console::application::Application;
+use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry};
+use symfony_dependency_injection::compiler::{CompilerPassInterface, Pass};
 use symfony_dependency_injection::container_builder::ContainerBuilder;
 use symfony_dependency_injection::exception::Result;
-use symfony_dependency_injection::extension::{Extension, ExtensionInterface};
-use symfony_dependency_injection::kernel::BundleInterface as _;
-use symfony_http_kernel::bundle::{Bundle, BundleInterface as _, BundleSubclass};
+use symfony_dependency_injection::extension::{
+    ConfigurableExtensionInterface, Extension, ExtensionInterface,
+};
+use symfony_dependency_injection::kernel::{
+    AbstractBundleSubclass, AbstractKernel, BundleInterface as BaseBundleInterface,
+    KernelInterface as _,
+};
+use symfony_dependency_injection::loader::SharedContainer;
+use symfony_dependency_injection::loader::configurator::ContainerConfigurator;
+use symfony_dotenv::Globals;
+use symfony_http_kernel::bundle::{AbstractBundle, Bundle, BundleInterface as _, BundleSubclass};
+use symfony_http_kernel::kernel::{AppKernel, Kernel, KernelSubclass};
 
 const FIXTURES: &str = "Symfony\\Component\\HttpKernel\\Tests\\Fixtures\\";
 
@@ -141,4 +158,145 @@ fn testRegisterCommandsIsDeprecated() {
             .map(|d| String::from_utf8_lossy(&d.message).into_owned())
             .collect::<Vec<_>>()
     );
+}
+
+// ---- testBundleAsCompilerPass ----
+
+const BUNDLE_AS_COMPILER_PASS_BUNDLE: &str = "Symfony\\Component\\HttpKernel\\Tests\\Fixtures\\BundleCompilerPass\\BundleAsCompilerPassBundle";
+
+/// `BundleAsCompilerPassBundle extends AbstractBundle implements
+/// CompilerPassInterface`.
+struct BundleAsCompilerPassBundle;
+
+impl ConfigurableInterface for BundleAsCompilerPassBundle {
+    fn configure(
+        &self,
+        _definition: &DefinitionConfigurator,
+    ) -> std::result::Result<(), ConfigError> {
+        Ok(())
+    }
+
+    fn file_name(&self) -> Vec<u8> {
+        format!(
+            "{}/../../upstream/symfony/http-kernel/Tests/Fixtures/BundleCompilerPass/BundleAsCompilerPassBundle.php",
+            env!("CARGO_MANIFEST_DIR")
+        )
+        .into_bytes()
+    }
+}
+
+impl ConfigurableExtensionInterface for BundleAsCompilerPassBundle {
+    fn prepend_extension(
+        &self,
+        _configurator: &ContainerConfigurator,
+        _container: &SharedContainer,
+    ) -> Result<()> {
+        Ok(())
+    }
+
+    fn load_extension(
+        &self,
+        _config: &PhpArray,
+        _configurator: &ContainerConfigurator,
+        _container: &SharedContainer,
+    ) -> Result<()> {
+        Ok(())
+    }
+}
+
+impl AbstractBundleSubclass for BundleAsCompilerPassBundle {
+    fn compiler_pass(&self) -> Option<Pass> {
+        Some(Pass::new(BundleAsCompilerPass))
+    }
+}
+
+/// The bundle's `process()`.
+struct BundleAsCompilerPass;
+
+impl CompilerPassInterface for BundleAsCompilerPass {
+    fn class(&self) -> &str {
+        BUNDLE_AS_COMPILER_PASS_BUNDLE
+    }
+
+    fn process(&mut self, container: &mut ContainerBuilder) -> Result<()> {
+        container
+            .register("foo", Some("stdClass"))?
+            .set_public(true);
+        Ok(())
+    }
+}
+
+/// The test's anonymous `Kernel`.
+struct BundleAsCompilerPassKernel {
+    class: String,
+    classes: Arc<ClassRegistry>,
+}
+
+impl BundleAsCompilerPassKernel {
+    fn new() -> Self {
+        let class = format!(
+            "Symfony\\Component\\HttpKernel\\Kernel@anonymous\0{}/../../upstream/symfony/http-kernel/Tests/Bundle/BundleTest.php:55$0",
+            env!("CARGO_MANIFEST_DIR")
+        );
+        let mut classes = ClassRegistry::new();
+        classes.add_class(
+            ClassMetadata::class(&class).with_parent("Symfony\\Component\\HttpKernel\\Kernel"),
+        );
+        Self {
+            class,
+            classes: Arc::new(classes),
+        }
+    }
+}
+
+impl KernelSubclass for BundleAsCompilerPassKernel {
+    fn class(&self) -> &str {
+        &self.class
+    }
+
+    fn register_bundles(
+        &self,
+        _kernel: &AppKernel<Self>,
+    ) -> Result<Vec<Arc<dyn BaseBundleInterface>>> {
+        Ok(vec![Arc::new(AbstractBundle::new(
+            BUNDLE_AS_COMPILER_PASS_BUNDLE,
+            BundleAsCompilerPassBundle,
+        ))])
+    }
+
+    fn register_container_configuration(
+        &self,
+        _kernel: &AppKernel<Self>,
+        _container: &SharedContainer,
+        _loader: &Arc<dyn LoaderInterface>,
+    ) -> Result<()> {
+        Ok(())
+    }
+
+    /// `sys_get_temp_dir().'/bundle_as_compiler_pass'`.
+    fn get_project_dir(&self, _kernel: &AppKernel<Self>) -> Result<String> {
+        Ok(format!(
+            "{}/bundle_as_compiler_pass",
+            std::env::temp_dir().to_string_lossy()
+        ))
+    }
+
+    fn class_registry(&self) -> Option<Arc<ClassRegistry>> {
+        Some(self.classes.clone())
+    }
+}
+
+#[test]
+fn testBundleAsCompilerPass() {
+    let kernel = AbstractKernel::with_globals(
+        "test",
+        true,
+        Kernel::wrap(BundleAsCompilerPassKernel::new()),
+        Arc::new(Mutex::new(Globals::default())),
+    )
+    .unwrap();
+
+    kernel.boot().unwrap();
+
+    assert!(kernel.get_container().unwrap().has("foo"));
 }

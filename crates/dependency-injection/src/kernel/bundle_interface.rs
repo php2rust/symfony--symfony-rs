@@ -55,6 +55,13 @@ pub trait BundleInterface: Send + Sync {
         false
     }
 
+    /// The bundle as a compiler pass, for a bundle that implements
+    /// `CompilerPassInterface` (`prepareContainer()` adds it before
+    /// optimization, priority -10000).
+    fn compiler_pass(&self) -> Option<crate::compiler::Pass> {
+        None
+    }
+
     /// The bundle as `Any`, for a caller that knows its concrete type;
     /// `None` for a bundle that does not offer it.
     fn as_any(&self) -> Option<&dyn Any> {
