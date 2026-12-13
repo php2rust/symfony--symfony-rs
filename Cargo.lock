@@ -3912,6 +3912,7 @@ dependencies = [
  "php2rust-value",
  "rstest",
  "symfony-event-dispatcher-contracts",
+ "symfony-expression-language",
  "symfony-http-foundation",
 ]
 

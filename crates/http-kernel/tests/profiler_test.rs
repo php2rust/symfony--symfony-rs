@@ -1,21 +1,21 @@
 //! Port of Symfony\Component\HttpKernel\Tests\Profiler\ProfilerTest.php.
 //!
-//! `testCollect` is pending: it needs `RequestDataCollector`.
-//!
 //! Upstream: symfony/http-kernel Tests/Profiler/ProfilerTest.php
 
 use std::any::Any;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
-use php_value::PhpArray;
+use php_value::{Handle, PhpArray, PhpString, Value};
 use rstest::rstest;
+use symfony_http_foundation::header_bag::ResponseHeaderBag;
 use symfony_http_foundation::request::Request;
 use symfony_http_foundation::response::Response;
-use symfony_http_kernel::data_collector::DataCollectorInterface;
+use symfony_http_kernel::data_collector::{DataCollectorInterface, RequestDataCollector};
 use symfony_http_kernel::exception::Throwable;
 use symfony_http_kernel::profiler::collector::collector;
 use symfony_http_kernel::profiler::{Find, ProfiledCollector, Profiler};
+use symfony_var_dumper::Data;
 
 use crate::file_profiler_storage_test::{Storage, storage};
 
@@ -71,6 +71,50 @@ impl ProfiledCollector for MockCollector {
     fn as_any(&self) -> &dyn Any {
         self
     }
+}
+
+#[rstest]
+fn testCollect(storage: Storage) {
+    let mut request = Request::default();
+    request
+        .query_mut()
+        .set("foo", Value::string("bar"))
+        .unwrap();
+    request
+        .server_mut()
+        .set("REMOTE_ADDR", Value::string("127.0.0.1"));
+    let request = Handle::new(request);
+    let mut response = Response::new(Some(""), 204, ResponseHeaderBag::empty()).unwrap();
+    let request_data = collector(Box::new(RequestDataCollector::default()));
+
+    let mut profiler = profiler(&storage);
+    profiler.add(request_data);
+    let profile = profiler
+        .collect(&request, &mut response, None)
+        .unwrap()
+        .unwrap();
+    profiler.save_profile(&profile).unwrap();
+
+    let request_collector = profile.get_collector("request").unwrap();
+    let foo = request_collector
+        .lock()
+        .unwrap()
+        .as_any()
+        .downcast_ref::<RequestDataCollector>()
+        .map(|c| c.get_request_query().get("foo", Value::Null));
+    let foo = foo
+        .as_ref()
+        .and_then(Data::from_value)
+        .map(|d| d.get_value(false));
+
+    assert_eq!(
+        (
+            Some(204),
+            Some(PhpString::from("GET")),
+            Some(Value::string("bar"))
+        ),
+        (profile.get_status_code(), profile.get_method(), foo)
+    );
 }
 
 #[rstest]

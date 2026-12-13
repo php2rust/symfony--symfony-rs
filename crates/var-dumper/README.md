@@ -27,6 +27,7 @@ assert_eq!(data.to_php_string().as_bytes(), b"array (count=1)");
 | `Caster::castObject()` (visibility prefixes, uninitialized and virtual properties, `__debugInfo()`, anonymous classes, class hierarchy order), `filter()`, `castPhpIncompleteClass()` | `Caster/Caster.php` | CasterTest 4 of 4 |
 | `Stub` and the stubs casters return: `CutStub`, `CutArrayStub`, `ConstStub`, `ClassStub`, `LinkStub`, `EnumStub`, `ScalarStub`, `UninitializedStub`, `VirtualStub`; `StubCaster` | `Cloner/Stub.php`, `Caster/*Stub.php`, `Caster/StubCaster.php` | DataTest `testStub`, VarClonerTest, StubCasterTest 7 of 13 |
 | `CliDumper`: keys, strings (multi-line, binary, cut, `maxStringWidth`), control and invisible characters, hashes, references, collapse, the `DUMP_*` flags, ANSI styles and color detection (`NO_COLOR`, `FORCE_COLOR`, `--ansi`, `TERM`), source links; output to standard output, a stream, a line callback or a returned string | `Dumper/CliDumper.php`, `Dumper/AbstractDumper.php`, `Dumper/DataDumperInterface.php` | CliDumperTest 9 of 19 (8 n/a) |
+| `ResourceCaster::castStream()` (the `:stream` default caster): `stream_get_meta_data()` plus the stream context's parameters (`['options' => []]`: php-value has no stream contexts), the `uri` as a `LinkStub` | `Caster/ResourceCaster.php` | http-kernel RequestDataCollectorTest `testCollect` (PHP 8.4.27's meta data and context parameters of a plain file stream) |
 | `ExceptionCaster`: `castTraceStub()`, `castFrameStub()` (source excerpts with the caller's signature), `castFlattenException()`, `castSilencedErrorContext()`, `$srcContext`, `$traceArgs`; `TraceStub`, `FrameStub`, `ArgsStub` | `Caster/ExceptionCaster.php`, `Caster/TraceStub.php`, `Caster/FrameStub.php`, `Caster/ArgsStub.php` | ExceptionCasterTest 1 of 17, StubCasterTest `testArgsStub*` 4, `traces_match_php` (12 dumps recorded from PHP: `scripts/record.sh var-dumper-traces`) |
 | `VarDumperTestTrait`: `assertDumpEquals()`, `assertDumpMatchesFormat()`, `getDump()`, `setUpVarDumper()` | `Test/VarDumperTestTrait.php` | VarDumperTestTraitTest 3 of 3 |
 
@@ -63,7 +64,7 @@ assert_eq!(data.to_php_string().as_bytes(), b"array (count=1)");
   `castThrowingCasterException()` are not ported. A Twig template's frame
   is not recognized (its excerpt is the PHP file's).
 - Not ported yet: `HtmlDumper`, `ServerDumper`, the casters
-  for dates, reflection, SPL, resources and extensions,
+  for dates, reflection, SPL, resources other than streams and extensions,
   `ClassDumpStub` and `castClassDump()`, `Stub::__serialize()`,
   `ClassStub::wrapCallable()` and the signature of a callable in a
   `ClassStub`.

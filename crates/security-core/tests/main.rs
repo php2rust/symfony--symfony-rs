@@ -14,6 +14,10 @@ mod access_decision_manager_test;
 mod authentication_trust_resolver_test;
 mod authorization_checker_test;
 mod common;
+#[cfg(feature = "expression-language")]
+mod expression_language_test;
+#[cfg(feature = "expression-language")]
+mod expression_voter_test;
 mod mocks;
 mod token_test;
 mod traceable_access_decision_manager_test;

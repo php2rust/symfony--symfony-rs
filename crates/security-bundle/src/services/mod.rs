@@ -21,6 +21,7 @@
 
 mod authenticators;
 mod bridge;
+pub mod expression;
 pub mod lazy;
 pub mod object;
 pub mod request_matchers;
@@ -506,6 +507,7 @@ fn session_tracker_enabler(
 pub fn register_classes(registry: &mut ClassRegistry) {
     authenticators::register_classes(registry);
     request_matchers::register_classes(registry);
+    expression::register_classes(registry);
     // security-core's exceptions, as the kernel's browser passes them on
     symfony_http_kernel::exception::register_throwable_conversion(|e| {
         e.downcast_ref::<symfony_security_core::exception::Error>()
