@@ -29,3 +29,25 @@ fn embeddedFilesAreFilesAndTheirParentsDirectories() {
     assert_eq!(vec![b"services.php".to_vec(), b"web.php".to_vec()], names);
     assert!(fs::read_dir(url.as_bytes()).is_err());
 }
+
+#[test]
+fn embeddedPathsResolveDotSegments() {
+    let url = embed("acme/embedded-dots/config/services.php", b"dots");
+
+    assert!(fs::is_file(
+        b"vendor://acme/embedded-dots/src/../config/services.php"
+    ));
+    assert!(fs::is_dir(b"vendor://acme/embedded-dots/src/../config/./"));
+    assert_eq!(
+        Some(b"dots".to_vec()),
+        fs::read(b"vendor://acme/embedded-dots/src/../config/services.php").ok()
+    );
+    assert_eq!(
+        url,
+        symfony_finder::embedded::resolve("vendor://acme/embedded-dots/src/../config/services.php")
+    );
+    assert_eq!(
+        "/srv/a/../b.php",
+        symfony_finder::embedded::resolve("/srv/a/../b.php")
+    );
+}

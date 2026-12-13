@@ -32,16 +32,36 @@ static REGISTER: Once = Once::new();
 
 struct Embedded;
 
-/// The path below `vendor://`, without a trailing `/`.
-fn relative(url: &[u8]) -> Option<&[u8]> {
+/// The path below `vendor://`, without a trailing `/`, with its `.` and
+/// `..` segments resolved, as the phar wrapper resolves them.
+fn relative(url: &[u8]) -> Option<Vec<u8>> {
     if url.len() < PREFIX.len() || !url[..PREFIX.len()].eq_ignore_ascii_case(PREFIX) {
         return None;
     }
-    let mut path = &url[PREFIX.len()..];
-    while let Some(rest) = path.strip_suffix(b"/") {
-        path = rest;
+    let mut segments: Vec<&[u8]> = Vec::new();
+    for segment in url[PREFIX.len()..].split(|&b| b == b'/') {
+        match segment {
+            b"" | b"." => {}
+            b".." => {
+                segments.pop();
+            }
+            _ => segments.push(segment),
+        }
     }
-    Some(path)
+    Some(segments.join(&b'/'))
+}
+
+/// The URL of the embedded file or directory `url` names, with its `.`
+/// and `..` segments resolved and no trailing `/`; any other path is
+/// returned as it is. Code that keys a registry by path (a loader's
+/// ported files) uses it so that `vendor://a/src/../config/x.php` and
+/// `vendor://a/config/x.php` are one file, as they are to PHP.
+#[must_use]
+pub fn resolve(url: &str) -> String {
+    match relative(url.as_bytes()) {
+        Some(path) => format!("{SCHEME}://{}", String::from_utf8_lossy(&path)),
+        None => url.to_owned(),
+    }
 }
 
 fn files() -> std::sync::RwLockReadGuard<'static, BTreeMap<Vec<u8>, Vec<u8>>> {
@@ -72,29 +92,29 @@ fn entries(dir: &[u8]) -> Option<Vec<Vec<u8>>> {
 impl StreamWrapper for Embedded {
     fn dir_opendir(&self, url: &[u8]) -> Option<Vec<Vec<u8>>> {
         let dir = relative(url)?;
-        if files().contains_key(dir) {
+        if files().contains_key(&dir) {
             return None;
         }
-        entries(dir)
+        entries(&dir)
     }
 
     fn url_stat(&self, url: &[u8]) -> Option<Stat> {
         let path = relative(url)?;
-        if let Some(contents) = files().get(path) {
+        if let Some(contents) = files().get(&path) {
             return Some(Stat {
                 mode: S_IFREG | 0o444,
                 size: i64::try_from(contents.len()).unwrap_or(i64::MAX),
                 ..Stat::default()
             });
         }
-        entries(path).map(|_| Stat {
+        entries(&path).map(|_| Stat {
             mode: S_IFDIR | 0o555,
             ..Stat::default()
         })
     }
 
     fn read(&self, url: &[u8]) -> Option<Vec<u8>> {
-        files().get(relative(url)?).cloned()
+        files().get(&relative(url)?).cloned()
     }
 }
 
