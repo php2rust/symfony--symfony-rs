@@ -40,7 +40,7 @@ impl RedirectableUrlMatcherInterface for Empty {
 }
 
 /// `TestCompiledRedirectableUrlMatcher` on the compiled routes; the
-/// tests that use it have no conditions, so the dumper succeeds.
+/// routes of the tests that use it compile.
 fn compiled<R: RedirectableUrlMatcherInterface>(
     routes: RouteCollection,
     context: RequestContext,
@@ -648,6 +648,36 @@ fn testExtraTrailingSlashForNonSafeMethod() -> TestResult {
 #[test]
 fn testSchemeRequirementForNonSafeMethod() -> TestResult {
     url_matcher::testSchemeRequirementForNonSafeMethod(get_url_matcher)
+}
+
+#[test]
+fn testCondition() -> TestResult {
+    url_matcher::testCondition(get_url_matcher)
+}
+
+#[test]
+fn testZeroCondition() -> TestResult {
+    url_matcher::testZeroCondition(get_url_matcher)
+}
+
+#[test]
+fn testZeroConditionNextToOtherConditions() -> TestResult {
+    url_matcher::testZeroConditionNextToOtherConditions(get_url_matcher)
+}
+
+#[test]
+fn testRequestCondition() -> TestResult {
+    url_matcher::testRequestCondition(get_url_matcher)
+}
+
+#[test]
+fn testRouteParametersCondition() -> TestResult {
+    url_matcher::testRouteParametersCondition(get_url_matcher)
+}
+
+#[test]
+fn testSiblingRoutes() -> TestResult {
+    url_matcher::testSiblingRoutes(get_url_matcher)
 }
 
 #[test]

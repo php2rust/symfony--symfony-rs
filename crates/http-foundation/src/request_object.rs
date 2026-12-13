@@ -1,5 +1,6 @@
 //! A `Request` as a PHP object, for templates (`app.request`): its getters
-//! of values and its parameter bags (`app.request.query.get('page')`). The
+//! of values and its bags (`app.request.query.get('page')`,
+//! `request.headers.get('User-Agent')` in a route condition). The
 //! object shares the request ([`RequestHandle`]); each bag property is a
 //! copy of the bag at the time it is read, so a template reads bags but
 //! does not change them. Not upstream's.
@@ -11,6 +12,7 @@ use std::sync::Arc;
 use php_value::{Object, PhpArray, PhpObject, PhpString, Thrown, Value};
 
 use crate::exception::Error;
+use crate::header_bag::HeaderBag;
 use crate::input_bag::InputBag;
 use crate::parameter_bag::ParameterBag;
 use crate::request::Request;
@@ -24,6 +26,12 @@ pub const PARAMETER_BAG_CLASS: &str = "Symfony\\Component\\HttpFoundation\\Param
 
 /// `Symfony\Component\HttpFoundation\InputBag`.
 pub const INPUT_BAG_CLASS: &str = "Symfony\\Component\\HttpFoundation\\InputBag";
+
+/// `Symfony\Component\HttpFoundation\HeaderBag`.
+pub const HEADER_BAG_CLASS: &str = "Symfony\\Component\\HttpFoundation\\HeaderBag";
+
+/// `Symfony\Component\HttpFoundation\ServerBag`.
+pub const SERVER_BAG_CLASS: &str = "Symfony\\Component\\HttpFoundation\\ServerBag";
 
 /// The getters of values that a template can call.
 const GETTERS: &[&str] = &[
@@ -93,6 +101,14 @@ impl PhpObject for RequestObject {
             properties.insert("request", input(r.request()));
             properties.insert("query", input(r.query()));
             properties.insert("cookies", input(r.cookies()));
+            properties.insert(
+                "server",
+                BagObject::value(Bag::Server(ParameterBag::clone(r.server()))),
+            );
+            properties.insert(
+                "headers",
+                BagObject::value(Bag::Header(r.headers().clone())),
+            );
         });
         properties
     }
@@ -139,6 +155,9 @@ impl PhpObject for RequestObject {
 enum Bag {
     Parameter(ParameterBag),
     Input(InputBag),
+    /// The server bag, a `ParameterBag`.
+    Server(ParameterBag),
+    Header(HeaderBag),
 }
 
 /// A bag as a PHP object: `get()`, `has()`, `all()`, `keys()`, `count()`.
@@ -152,8 +171,18 @@ impl BagObject {
 
     fn all(&self) -> PhpArray {
         match &self.0 {
-            Bag::Parameter(bag) => bag.all().clone(),
+            Bag::Parameter(bag) | Bag::Server(bag) => bag.all().clone(),
             Bag::Input(bag) => bag.all().clone(),
+            Bag::Header(bag) => bag
+                .all()
+                .iter()
+                .map(|(key, values)| {
+                    let values = values
+                        .iter()
+                        .map(|v| v.clone().map_or(Value::Null, Value::String));
+                    (key.clone(), Value::Array(PhpArray::list(values)))
+                })
+                .collect(),
         }
     }
 }
@@ -163,6 +192,8 @@ impl PhpObject for BagObject {
         match self.0 {
             Bag::Parameter(_) => PARAMETER_BAG_CLASS,
             Bag::Input(_) => INPUT_BAG_CLASS,
+            Bag::Server(_) => SERVER_BAG_CLASS,
+            Bag::Header(_) => HEADER_BAG_CLASS,
         }
     }
 
@@ -186,12 +217,24 @@ impl PhpObject for BagObject {
         let default = arguments.get(1).cloned().unwrap_or(Value::Null);
         let result = match name.to_ascii_lowercase().as_str() {
             "get" => match &self.0 {
-                Bag::Parameter(bag) => Ok(bag.get(&key, default)),
+                Bag::Parameter(bag) | Bag::Server(bag) => Ok(bag.get(&key, default)),
                 Bag::Input(bag) => bag.get(&key, default).map_err(|e| thrown(&e)),
+                Bag::Header(bag) => {
+                    let default = if default.is_null() {
+                        None
+                    } else {
+                        default.to_php_string()
+                    };
+                    let default = default.as_ref().map(|d| d.to_string_lossy());
+                    Ok(bag
+                        .get(&key, default.as_deref())
+                        .map_or(Value::Null, Value::String))
+                }
             },
             "has" => Ok(Value::Bool(match &self.0 {
-                Bag::Parameter(bag) => bag.has(&key),
+                Bag::Parameter(bag) | Bag::Server(bag) => bag.has(&key),
                 Bag::Input(bag) => bag.has(&key),
+                Bag::Header(bag) => bag.has(&key),
             })),
             "all" => Ok(Value::Array(self.all())),
             "keys" => Ok(Value::Array(
@@ -210,7 +253,7 @@ impl PhpObject for BagObject {
     fn instance_of(&self, class: &str) -> bool {
         let class = class.trim_start_matches('\\');
         class.eq_ignore_ascii_case(self.class())
-            || class.eq_ignore_ascii_case(PARAMETER_BAG_CLASS)
+            || !matches!(self.0, Bag::Header(_)) && class.eq_ignore_ascii_case(PARAMETER_BAG_CLASS)
             || class.eq_ignore_ascii_case("Countable")
             || class.eq_ignore_ascii_case("IteratorAggregate")
     }

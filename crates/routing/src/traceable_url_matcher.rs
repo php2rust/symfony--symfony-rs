@@ -15,12 +15,13 @@
 
 use php_value::PhpArray;
 use symfony_http_foundation::request::Request;
+use symfony_http_foundation::request_stack::RequestHandle;
 
 use crate::exception::Error;
 use crate::request_context::RequestContext;
 use crate::route_collection::RouteCollection;
+use crate::url_matcher::{ExpressionLanguageProvider, State, UrlMatcher};
 pub use crate::url_matcher::{ROUTE_ALMOST_MATCHES, ROUTE_DOES_NOT_MATCH, ROUTE_MATCHES, Trace};
-use crate::url_matcher::{State, UrlMatcher};
 
 const EXCEPTION_INTERFACE: &str = "Symfony\\Component\\Routing\\Exception\\ExceptionInterface";
 
@@ -53,6 +54,11 @@ impl TraceableUrlMatcher {
         self.matcher.set_context(context);
     }
 
+    /// `addExpressionLanguageProvider($provider)`.
+    pub fn add_expression_language_provider(&mut self, provider: ExpressionLanguageProvider) {
+        self.matcher.add_expression_language_provider(provider);
+    }
+
     /// `match($pathinfo)`.
     pub fn match_path(&self, pathinfo: &[u8]) -> Result<PhpArray, Error> {
         self.matcher.match_path(pathinfo)
@@ -66,22 +72,34 @@ impl TraceableUrlMatcher {
     /// `getTraces($pathinfo)`: the traces of `match($pathinfo)`; a routing
     /// exception (`ExceptionInterface`) is caught, any other is thrown.
     pub fn get_traces(&self, pathinfo: &[u8]) -> Result<Vec<Trace>, Error> {
-        self.traces_in(pathinfo, self.matcher.context())
+        self.traces_in(pathinfo, None)
     }
 
     /// `getTracesForRequest($request)`: the traces of the request's path
-    /// info, matched in the matcher's context.
+    /// info, matched in the matcher's context; route conditions see the
+    /// request as `request`.
     pub fn get_traces_for_request(&self, request: &mut Request) -> Result<Vec<Trace>, Error> {
         let pathinfo = request.get_path_info()?;
-        self.get_traces(pathinfo.as_bytes())
+        self.traces_in(
+            pathinfo.as_bytes(),
+            Some(RequestHandle::new(request.clone())),
+        )
     }
 
-    fn traces_in(&self, pathinfo: &[u8], context: &RequestContext) -> Result<Vec<Trace>, Error> {
+    fn traces_in(
+        &self,
+        pathinfo: &[u8],
+        request: Option<RequestHandle>,
+    ) -> Result<Vec<Trace>, Error> {
         let mut state = State {
             traces: Some(Vec::new()),
+            request,
             ..State::default()
         };
-        match self.matcher.match_in(pathinfo, context, &mut state, false) {
+        match self
+            .matcher
+            .match_in(pathinfo, self.matcher.context(), &mut state, false)
+        {
             Err(e) if !e.is_a(EXCEPTION_INTERFACE) => Err(e),
             _ => Ok(state.traces.unwrap_or_default()),
         }

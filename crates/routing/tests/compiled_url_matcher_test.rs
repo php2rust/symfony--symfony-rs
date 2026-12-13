@@ -35,8 +35,8 @@ impl<R: RedirectableUrlMatcherInterface> Matcher for CompiledUrlMatcher<R> {
     }
 }
 
-/// A matcher whose dumper failed (a route with a condition): each match
-/// throws the dumper's error, as `getUrlMatcher()` does upstream.
+/// A matcher whose dumper failed (a condition that does not parse, a
+/// route that does not compile): each match throws the dumper's error, as `getUrlMatcher()` does upstream.
 struct Failed(Error, RequestContext);
 
 impl Matcher for Failed {
@@ -305,6 +305,36 @@ fn testSchemeRequirement() -> TestResult {
 #[test]
 fn testSchemeRequirementForNonSafeMethod() -> TestResult {
     url_matcher::testSchemeRequirementForNonSafeMethod(get_url_matcher)
+}
+
+#[test]
+fn testCondition() -> TestResult {
+    url_matcher::testCondition(get_url_matcher)
+}
+
+#[test]
+fn testZeroCondition() -> TestResult {
+    url_matcher::testZeroCondition(get_url_matcher)
+}
+
+#[test]
+fn testZeroConditionNextToOtherConditions() -> TestResult {
+    url_matcher::testZeroConditionNextToOtherConditions(get_url_matcher)
+}
+
+#[test]
+fn testRequestCondition() -> TestResult {
+    url_matcher::testRequestCondition(get_url_matcher)
+}
+
+#[test]
+fn testRouteParametersCondition() -> TestResult {
+    url_matcher::testRouteParametersCondition(get_url_matcher)
+}
+
+#[test]
+fn testSiblingRoutes() -> TestResult {
+    url_matcher::testSiblingRoutes(get_url_matcher)
 }
 
 #[test]
