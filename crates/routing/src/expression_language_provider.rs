@@ -7,7 +7,9 @@
 //!
 //! The service provider is a [`ServiceLocator`] (upstream takes any
 //! `ServiceProviderInterface`). A function is called when the locator
-//! gives a `Closure`; any other callable is refused as not ported.
+//! gives a `Closure` (php-value's, or a container's
+//! `Closure::fromCallable()`); any other callable is refused as not
+//! ported.
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
@@ -17,9 +19,15 @@ use std::sync::Arc;
 
 use php_value::object::Closure;
 use php_value::{PhpArray, PhpString, Value};
+use symfony_dependency_injection::closure::Closure as DiClosure;
 use symfony_dependency_injection::service_locator::ServiceLocator;
 use symfony_expression_language::php::var_export;
 use symfony_expression_language::{Class, Error, ExpressionFunction, ExpressionFunctionProvider};
+
+use crate::url_matcher::ExpressionLanguageProviderObject;
+
+/// The class name.
+pub const CLASS: &str = "Symfony\\Component\\Routing\\Matcher\\ExpressionLanguageProvider";
 
 /// `ExpressionLanguageProvider`.
 #[derive(Clone)]
@@ -38,6 +46,31 @@ impl ExpressionLanguageProvider {
     /// `new ExpressionLanguageProvider($functions)`.
     pub fn new(functions: Arc<ServiceLocator>) -> Self {
         Self { functions }
+    }
+
+    /// The provider as a PHP object value, for a router's
+    /// `addExpressionLanguageProvider()`.
+    pub fn into_value(self) -> Value {
+        let functions = Arc::clone(&self.functions);
+        ExpressionLanguageProviderObject::with_methods(
+            CLASS,
+            Arc::new(self),
+            Arc::new(move |name, arguments| {
+                if !name.eq_ignore_ascii_case("get") {
+                    return None;
+                }
+                // `get(string $function): callable`.
+                let function = arguments
+                    .first()
+                    .and_then(Value::to_php_string)
+                    .map_or_default(|s| s.to_string_lossy().into_owned());
+                Some(
+                    functions
+                        .get(&function)
+                        .map_err(|e| php_value::value::Thrown::new(e.class(), e.message(), 0)),
+                )
+            }),
+        )
     }
 
     /// `get($function)`.
@@ -82,6 +115,9 @@ fn evaluate(function: &str, values: &PhpArray, args: &[Value]) -> Result<Value, 
         .unwrap_or(Value::Null);
     let functions = call(&context, "getParameter", &[Value::from("_functions")])?;
     let callable = call(&functions, "get", &[Value::from(function)])?;
+    if let Some(closure) = DiClosure::from_value(&callable) {
+        return closure.invoke(args).map_err(|e| di_error(&e));
+    }
     let Value::Object(object) = &callable else {
         return Err(not_ported(&callable));
     };

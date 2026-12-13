@@ -48,6 +48,7 @@ use symfony_framework_bundle::test::{
 use symfony_http_kernel::kernel::{AppKernel, Kernel, KernelMethods as _, KernelSubclass};
 
 use super::functional_config_bundles::ConfigBundle;
+use super::functional_routing_condition_bundle::RoutingConditionServiceBundle;
 use super::functional_test_bundle::{
     CUSTOM_MIME_TYPE_GUESSER, STATEFUL_ENV_VAR_LOADER, StatefulEnvVarLoader, TestBundle,
     VAULT_ENV_VAR_PRIMER, custom_mime_type_guesser, vault_env_var_primer,
@@ -69,6 +70,12 @@ static MIME_TYPE: LazyLock<Json> = LazyLock::new(|| {
 static ANNOTATED_CONTROLLER: LazyLock<Json> = LazyLock::new(|| {
     serde_json::from_str(include_str!("data/functional/AnnotatedController.json"))
         .expect("data/functional/AnnotatedController.json")
+});
+
+/// What PHP gave for the test case `RoutingConditionService`.
+static ROUTING_CONDITION_SERVICE: LazyLock<Json> = LazyLock::new(|| {
+    serde_json::from_str(include_str!("data/functional/RoutingConditionService.json"))
+        .expect("data/functional/RoutingConditionService.json")
 });
 
 /// What PHP gave for the test case `CachePoolClear`.
@@ -109,10 +116,11 @@ static CONTAINER_LINT: LazyLock<Json> = LazyLock::new(|| {
 
 /// The test cases this port has: their directories in upstream's `app/`,
 /// which the recordings are named after.
-const TEST_CASES: [&str; 9] = [
+const TEST_CASES: [&str; 10] = [
     "TestServiceContainer",
     "MimeType",
     "AnnotatedController",
+    "RoutingConditionService",
     "CachePoolClear",
     "CachePools",
     "RouterDebug",
@@ -128,6 +136,7 @@ pub fn data(test_case: &str) -> Option<&'static Json> {
         "TestServiceContainer" => Some(&TEST_SERVICE_CONTAINER),
         "MimeType" => Some(&MIME_TYPE),
         "AnnotatedController" => Some(&ANNOTATED_CONTROLLER),
+        "RoutingConditionService" => Some(&ROUTING_CONDITION_SERVICE),
         "CachePoolClear" => Some(&CACHE_POOL_CLEAR),
         "CachePools" => Some(&CACHE_POOLS),
         "RouterDebug" => Some(&ROUTER_DEBUG),
@@ -289,6 +298,7 @@ fn classes(root: &str, data: &Json) -> ClassRegistry {
         ClassMetadata::class(VAULT_ENV_VAR_PRIMER)
             .with_constructor(|arguments| Ok(vault_env_var_primer(arguments))),
     );
+    super::functional_routing_condition_bundle::register_services(&mut registry);
     // PHP's internal functions and `Closure::fromCallable()`, which
     // reflection and `is_callable()` know without an autoloader.
     for name in data["functions"].as_array().expect("functions") {
@@ -540,6 +550,9 @@ impl KernelSubclass for AppKernelSubclass {
                 match bundle.trim_end_matches(',') {
                     "FrameworkBundle()" => Ok(Arc::new(FrameworkBundle::new(platform(self.data)))),
                     "TestBundle()" => Ok(Arc::new(TestBundle::bundle())),
+                    "RoutingConditionServiceBundle()" => {
+                        Ok(Arc::new(RoutingConditionServiceBundle::bundle()))
+                    }
                     other => match other.strip_suffix("()").and_then(ConfigBundle::named) {
                         Some(bundle) => Ok(Arc::new(bundle.bundle())),
                         None => Err(Error::logic(format!(
