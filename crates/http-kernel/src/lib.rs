@@ -41,6 +41,7 @@ pub mod kernel;
 pub mod locale_aware_listener;
 pub mod locale_listener;
 pub mod log;
+pub mod not_tagged_controller_value_resolver;
 pub mod program;
 pub mod query_parameter_value_resolver;
 pub mod request_header_value_resolver;

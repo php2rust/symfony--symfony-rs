@@ -30,7 +30,7 @@ Controller/ArgumentResolver.php	ArgumentResolver	101	ported	crates/http-kernel/s
 Controller/ArgumentResolver/BackedEnumValueResolver.php	BackedEnumValueResolver	36	ported	crates/http-kernel/src/backed_enum_value_resolver.rs
 Controller/ArgumentResolver/DateTimeValueResolver.php	DateTimeValueResolver	83	pending	
 Controller/ArgumentResolver/DefaultValueResolver.php	DefaultValueResolver	17	ported	crates/http-kernel/src/value_resolver.rs
-Controller/ArgumentResolver/NotTaggedControllerValueResolver.php	NotTaggedControllerValueResolver	36	pending	
+Controller/ArgumentResolver/NotTaggedControllerValueResolver.php	NotTaggedControllerValueResolver	36	ported	crates/http-kernel/src/not_tagged_controller_value_resolver.rs
 Controller/ArgumentResolver/QueryParameterValueResolver.php	QueryParameterValueResolver	96	ported	crates/http-kernel/src/query_parameter_value_resolver.rs
 Controller/ArgumentResolver/RequestAttributeValueResolver.php	RequestAttributeValueResolver	47	ported	crates/http-kernel/src/value_resolver.rs
 Controller/ArgumentResolver/RequestHeaderValueResolver.php	RequestHeaderValueResolver	44	ported	crates/http-kernel/src/request_header_value_resolver.rs

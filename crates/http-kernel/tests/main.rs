@@ -17,6 +17,8 @@ mod http_cache;
 mod method_mock;
 #[path = "common/request_equals.rs"]
 mod request_equals;
+#[path = "common/sessions.rs"]
+mod sessions;
 #[path = "common/controller_resolver_test_class.rs"]
 mod test_class;
 
@@ -60,6 +62,7 @@ mod locale_listener_test;
 mod logger_pass_test;
 mod logger_test;
 mod merge_extension_configuration_pass_test;
+mod not_tagged_controller_value_resolver_test;
 mod psr6_cache_clearer_test;
 mod query_parameter_value_resolver_test;
 mod register_controller_argument_locators_pass_test;
@@ -78,6 +81,7 @@ mod router_listener_recorded;
 mod router_listener_test;
 mod service_value_resolver_test;
 mod session_listener_test;
+mod session_value_resolver_test;
 mod ssi_fragment_renderer_test;
 mod ssi_test;
 mod store_test;

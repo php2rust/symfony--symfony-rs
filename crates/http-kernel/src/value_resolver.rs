@@ -12,8 +12,9 @@
 //!
 //! `RequestValueResolver` gives the request for an argument typed
 //! `Request` (as a [`crate::controller::RequestObject`]); subclasses of
-//! `Request` do not exist in this port. Sessions are not ported, so no
-//! request has one and `SessionValueResolver` never resolves.
+//! `Request` do not exist in this port. `SessionValueResolver` gives the
+//! request's session as a `SessionObject`; a PHP subclass of `Session` is
+//! known by `session_object::declare_session_class()`.
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
@@ -24,7 +25,9 @@ use php_value::filter::{
 };
 use php_value::numeric::{int_argument, numeric_value};
 use php_value::{Number, PhpString, Value, php_array};
+use symfony_http_foundation::request::Request;
 use symfony_http_foundation::request_stack::RequestHandle;
+use symfony_http_foundation::session_object::{SESSION_INTERFACE, SessionObject, is_session_class};
 
 use crate::argument_resolver::ValueResolverInterface;
 use crate::controller::{REQUEST_CLASS, request_value};
@@ -207,9 +210,30 @@ impl ValueResolverInterface for SessionValueResolver {
         Self::CLASS
     }
 
-    /// `!$request->hasSession()`: always, as sessions are not ported.
-    fn resolve(&self, _: &RequestHandle, _: &ArgumentMetadata) -> Result<Vec<Value>, Throwable> {
-        Ok(Vec::new())
+    fn resolve(
+        &self,
+        request: &RequestHandle,
+        argument: &ArgumentMetadata,
+    ) -> Result<Vec<Value>, Throwable> {
+        if !request.with(|r| r.has_session(false)) {
+            return Ok(Vec::new());
+        }
+
+        let type_name = argument.get_type().unwrap_or_default();
+        if !type_name.eq_ignore_ascii_case(SESSION_INTERFACE) && !is_session_class(type_name) {
+            return Ok(Vec::new());
+        }
+
+        if request.with(|r| r.attributes().has(argument.get_name())) {
+            return Ok(Vec::new());
+        }
+
+        let session = request
+            .with_mut(Request::get_session)
+            .map_err(|e| -> Throwable { std::sync::Arc::new(e) })?;
+        let value = SessionObject::value(session);
+        let instance = matches!(&value, Value::Object(o) if o.instance_of(type_name));
+        Ok(if instance { vec![value] } else { Vec::new() })
     }
 }
 
