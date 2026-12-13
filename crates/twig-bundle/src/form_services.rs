@@ -40,7 +40,7 @@ use symfony_twig_bridge::service::{EnvironmentObject, ExtensionObject, RuntimeOb
 use twig::extension::Extension;
 use twig::runtime_loader::Runtime;
 
-use crate::services::{add, argument};
+use crate::services::{add, argument, translator};
 
 /// Where `FormExtension` is in the program's files.
 const FORM_EXTENSION_FILE: &str = "vendor://symfony/twig-bridge/Extension/FormExtension.php";
@@ -128,11 +128,6 @@ impl PhpObject for TwigRendererEngineObject {
     }
 }
 
-/// A constructor argument that this port cannot use.
-fn not_ported(class: &str, message: &str) -> Error {
-    Error::new(ErrorKind::Other(class.to_owned()), message.to_owned())
-}
-
 /// A constructor argument of the wrong type, as PHP's `TypeError`.
 fn type_error(class: &str, position: i64, name: &str, ty: &str, given: &Value) -> Error {
     Error::new(
@@ -156,14 +151,9 @@ pub fn register_classes(registry: &mut ClassRegistry) {
             .add_class(ClassMetadata::class(FormExtension::CLASS).with_file(FORM_EXTENSION_FILE));
     }
     add(registry, FormExtension::CLASS, |arguments| {
-        if argument(arguments, 0, "translator").is_some_and(|t| !t.is_null()) {
-            return Err(not_ported(
-                FormExtension::CLASS,
-                "A translator service is not ported: FormExtension takes only null.",
-            ));
-        }
-        Ok(ExtensionObject::value(FormExtension::CLASS, || {
-            let extension: Rc<dyn Extension> = Rc::new(FormExtension::new(None));
+        let translator = translator(arguments, FormExtension::CLASS)?;
+        Ok(ExtensionObject::value(FormExtension::CLASS, move || {
+            let extension: Rc<dyn Extension> = Rc::new(FormExtension::new(translator.clone()));
             Ok(extension)
         }))
     });

@@ -18,6 +18,8 @@ path = "tests/main.rs"
 # require-dev only).
 dependency-injection = [
     "dep:symfony-dependency-injection",
+    "dep:symfony-cache",
+    "symfony-cache/dependency-injection",
     "symfony-property-access/dependency-injection",
     "symfony-property-info/dependency-injection",
 ]
@@ -74,6 +76,10 @@ symfony-property-info = { path = "../property-info" }
 symfony-type-info = { path = "../type-info" }
 symfony-yaml = { path = "../yaml", optional = true }
 twox-hash = { version = "2.1.5", default-features = false, features = ["xxhash3_128"] }
+
+# The pool services of `CacheClassMetadataFactory` (feature
+# dependency-injection).
+symfony-cache = { path = "../cache", optional = true }
 
 [dev-dependencies]
 rstest = "0.26.1"

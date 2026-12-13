@@ -6,3 +6,6 @@
 pub mod translator;
 
 pub use translator::Translator;
+pub mod translator_object;
+
+pub use translator_object::{LocatorContainer, TRANSLATOR, translator_value};

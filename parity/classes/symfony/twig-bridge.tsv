@@ -7,8 +7,8 @@ DataCollector/TwigDataCollector.php	TwigDataCollector	137	pending
 ErrorRenderer/TwigErrorRenderer.php	TwigErrorRenderer	53	pending	
 EventListener/TemplateAttributeListener.php	TemplateAttributeListener	86	pending	
 Extension/AssetExtension.php	AssetExtension	26	pending	
-Extension/CsrfExtension.php	CsrfExtension	12	pending	
-Extension/CsrfRuntime.php	CsrfRuntime	13	pending	
+Extension/CsrfExtension.php	CsrfExtension	12	ported	crates/twig-bridge/src/extension/csrf_extension.rs
+Extension/CsrfRuntime.php	CsrfRuntime	13	ported	crates/twig-bridge/src/extension/csrf_extension.rs
 Extension/DumpExtension.php	DumpExtension	51	pending	
 Extension/EmojiExtension.php	EmojiExtension	31	pending	
 Extension/ExpressionExtension.php	ExpressionExtension	17	pending	
@@ -29,7 +29,7 @@ Extension/StopwatchExtension.php	StopwatchExtension	23	pending
 Extension/TranslationExtension.php	TranslationExtension	90	ported	crates/twig-bridge/src/extension/translation_extension.rs crates/twig-bridge/src/extension/translation_extension/definition.rs
 Extension/WebLinkExtension.php	WebLinkExtension	57	pending	
 Extension/WorkflowExtension.php	WorkflowExtension	63	pending	
-Extension/YamlExtension.php	YamlExtension	30	pending	
+Extension/YamlExtension.php	YamlExtension	30	ported	crates/twig-bridge/src/extension/yaml_extension.rs
 Form/TwigRendererEngine.php	TwigRendererEngine	125	ported	crates/twig-bridge/src/form/twig_renderer_engine.rs
 Mime/BodyRenderer.php	BodyRenderer	57	pending	
 Mime/NotificationEmail.php	NotificationEmail	185	pending	

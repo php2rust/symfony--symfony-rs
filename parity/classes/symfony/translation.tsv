@@ -56,8 +56,8 @@ IdentityTranslator.php	IdentityTranslator	12	ported	crates/translation/src/ident
 Loader/ArrayLoader.php	ArrayLoader	28	ported	crates/translation/src/loader/array_loader.rs
 Loader/CsvFileLoader.php	CsvFileLoader	29	ported	crates/translation/src/loader/csv_file_loader.rs
 Loader/FileLoader.php	FileLoader	28	ported	crates/translation/src/loader/file_loader.rs
-Loader/IcuDatFileLoader.php	IcuDatFileLoader	34	pending	
-Loader/IcuResFileLoader.php	IcuResFileLoader	46	pending	
+Loader/IcuDatFileLoader.php	IcuDatFileLoader	34	ported	crates/translation/src/loader/icu_res_file_loader.rs
+Loader/IcuResFileLoader.php	IcuResFileLoader	46	ported	crates/translation/src/loader/icu_res_file_loader.rs
 Loader/IniFileLoader.php	IniFileLoader	8	ported	crates/translation/src/loader/ini_file_loader.rs
 Loader/JsonFileLoader.php	JsonFileLoader	27	ported	crates/translation/src/loader/json_file_loader.rs
 Loader/LoaderInterface.php	LoaderInterface	8	ported	crates/translation/src/loader/xliff_file_loader.rs
@@ -68,7 +68,7 @@ Loader/QtFileLoader.php	QtFileLoader	50	ported	crates/translation/src/loader/qt_
 Loader/XliffFileLoader.php	XliffFileLoader	313	ported	crates/translation/src/loader/xliff_file_loader.rs
 Loader/YamlFileLoader.php	YamlFileLoader	28	ported	crates/translation/src/loader/yaml_file_loader.rs
 LocaleFallbackProvider.php	LocaleFallbackProvider	52	ported	crates/translation/src/locale_fallback_provider.rs
-LocaleSwitcher.php	LocaleSwitcher	46	pending	
+LocaleSwitcher.php	LocaleSwitcher	46	ported	crates/translation/src/locale_switcher.rs
 LoggingTranslator.php	LoggingTranslator	63	pending	
 MessageCatalogue.php	MessageCatalogue	238	ported	crates/translation/src/message_catalogue.rs
 MessageCatalogueInterface.php	MessageCatalogueInterface	20	ported	crates/translation/src/message_catalogue.rs

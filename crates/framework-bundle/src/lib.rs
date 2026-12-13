@@ -110,6 +110,7 @@ pub fn run_time_classes() -> symfony_dependency_injection::class_metadata::Class
     session_services::register_classes(&mut registry);
     clock_services::register_classes(&mut registry);
     symfony_translation::dependency_injection::register_classes(&mut registry);
+    translation::translator_object::register_classes(&mut registry);
     registry
 }
 

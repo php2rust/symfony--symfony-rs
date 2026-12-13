@@ -11,6 +11,7 @@
 )]
 
 mod annotated_controller_test;
+mod bundle_paths_test;
 mod cache_attribute_listener_test;
 mod cache_pool_clear_command_test;
 mod cache_pool_clear_functional_test;
@@ -39,6 +40,7 @@ mod extension_recorded;
 mod form_validation_recorded;
 mod framework_bundle;
 mod functional_app;
+mod functional_bundle_paths;
 mod functional_cache_attribute_controller;
 mod functional_config_bundles;
 mod functional_routing_condition_bundle;
