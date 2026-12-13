@@ -21,7 +21,9 @@ use std::fmt;
 use std::sync::{Arc, LazyLock, PoisonError, RwLock};
 
 use php_value::args::{self, Parameter};
-use php_value::reflection::{ClassInfo, ParameterKind, Visibility, engine};
+use php_value::reflection::{
+    ClassInfo, MethodInfo, ParameterInfo, ParameterKind, Visibility, engine,
+};
 use php_value::{Key, Object, PhpArray, PhpObject, Thrown, Value};
 use symfony_type_info::class_table::{self, ClassKind};
 
@@ -73,7 +75,35 @@ pub fn is_a(class: &str, parent: &str) -> bool {
 /// The class description of `class`, as `new \ReflectionClass($class)`
 /// sees it.
 pub fn class_info(class: &str) -> Option<ClassInfo> {
-    class_table::get(class.trim_start_matches('\\')).map(|entry| entry.info.clone())
+    let class = class.trim_start_matches('\\');
+    let info = class_table::get(class).map(|entry| entry.info.clone())?;
+    if class.eq_ignore_ascii_case("ArrayObject") && info.constructor().is_none() {
+        return Some(info.method(array_object_constructor()));
+    }
+    Some(info)
+}
+
+/// `ArrayObject::__construct(array|object $array = [], int $flags = 0,
+/// string $iteratorClass = ArrayIterator::class)`.
+fn array_object_constructor() -> MethodInfo {
+    let mut constructor = MethodInfo::new("__construct")
+        .parameter(
+            ParameterInfo::new("array")
+                .typed("array|object")
+                .optional(Value::Array(PhpArray::new())),
+        )
+        .parameter(
+            ParameterInfo::new("flags")
+                .typed("int")
+                .optional(Value::Int(0)),
+        )
+        .parameter(
+            ParameterInfo::new("iteratorClass")
+                .typed("string")
+                .optional(Value::from("ArrayIterator")),
+        );
+    "ArrayObject".clone_into(&mut constructor.class);
+    constructor
 }
 
 /// A callable that may throw: `\Closure` in PHP. Cloning the value gives
@@ -344,6 +374,24 @@ pub fn new_instance_without_constructor(class: &str) -> Result<Object, Thrown> {
 /// `ArgumentCountError`, `Error` for unknown named parameters), and
 /// PHP's `Error` for a class that is not registered.
 pub fn new_instance_args(class: &str, arguments: &PhpArray) -> Result<Object, Thrown> {
+    if class
+        .trim_start_matches('\\')
+        .eq_ignore_ascii_case("ArrayObject")
+    {
+        // `new \ArrayObject($array)`: the storage is the array, or the
+        // properties of the object.
+        let array = arguments
+            .get(&Key::Int(0))
+            .or_else(|| arguments.get(&Key::from("array")));
+        let storage = match array {
+            Some(Value::Array(array)) => array.clone(),
+            Some(Value::Object(object)) => object.properties(),
+            _ => PhpArray::new(),
+        };
+        return Ok(php_value::value::new_object(
+            php_value::object::ArrayObject::new(storage),
+        ));
+    }
     let object = new_instance_without_constructor(class)?;
     let constructor = object
         .class_info()

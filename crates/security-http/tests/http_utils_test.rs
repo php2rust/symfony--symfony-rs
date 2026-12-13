@@ -28,7 +28,7 @@ use symfony_security_http::security_request_attributes::SecurityRequestAttribute
 
 /// `createStub(UrlGeneratorInterface::class)`: `generate()` returns the
 /// URL; with `expected`, the one call it must get.
-struct StubGenerator {
+pub(crate) struct StubGenerator {
     url: &'static str,
     expected: Option<(&'static str, PhpArray, ReferenceType)>,
     calls: AtomicUsize,
@@ -62,7 +62,7 @@ impl UrlGenerator for StubGenerator {
     clippy::unnecessary_wraps,
     reason = "HttpUtils::new() takes optional collaborators"
 )]
-fn get_url_generator(generated_url: &'static str) -> Option<Arc<dyn UrlGenerator>> {
+pub(crate) fn get_url_generator(generated_url: &'static str) -> Option<Arc<dyn UrlGenerator>> {
     Some(Arc::new(StubGenerator {
         url: generated_url,
         expected: None,

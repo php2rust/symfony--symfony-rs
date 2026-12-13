@@ -69,6 +69,47 @@ fn is_attribute_allowed(this: &This<'_>, args: &[Value]) -> Result<Value, Thrown
     Ok(Value::Bool(!found))
 }
 
+/// `throw new NotNormalizableValueException('Custom exception message');`
+fn throw_not_normalizable(_: &This<'_>, _: &[Value]) -> Result<Value, Thrown> {
+    Err(Thrown::new(
+        "Symfony\\Component\\Serializer\\Exception\\NotNormalizableValueException",
+        "Custom exception message",
+        0,
+    ))
+}
+
+/// `iterator_to_array($items)`.
+fn iterator_to_array(items: &Value) -> Result<php_value::PhpArray, Thrown> {
+    let mut array = php_value::PhpArray::new();
+    for (key, value) in symfony_serializer::php::iterate(items)? {
+        let key = php_value::Key::from_value(&key).ok_or_else(|| {
+            Thrown::new(
+                "TypeError",
+                "Cannot access offset of type array on array",
+                0,
+            )
+        })?;
+        array.insert(key, value);
+    }
+    Ok(array)
+}
+
+/// `DummyWithIterableOfDtos::__construct(iterable $items)`: `$this->items =
+/// iterator_to_array((static function () use ($items) { yield from $items;
+/// })());`
+fn iterable_of_dtos_construct(this: &This<'_>, args: &[Value]) -> Result<Value, Thrown> {
+    this.set("items", Value::Array(iterator_to_array(&args[0])?))?;
+    Ok(Value::Null)
+}
+
+/// `DummyWithArrayObjectOfDtos::__construct(iterable $items)`: `$this->items =
+/// new \ArrayObject(iterator_to_array($items));`
+fn array_object_of_dtos_construct(this: &This<'_>, args: &[Value]) -> Result<Value, Thrown> {
+    let items = php_value::object::ArrayObject::new(iterator_to_array(&args[0])?);
+    this.set("items", Value::new_object(items))?;
+    Ok(Value::Null)
+}
+
 /// `$sibling = new $class(); $this->sibling0 = $this->sibling1 = $this->sibling2 = $sibling;`
 fn siblings(this: &This<'_>, class: &str) -> Result<Value, Thrown> {
     let sibling = Value::Object(super::try_new(&format!("{}{class}", super::FIXTURES), &[])?);
@@ -219,6 +260,21 @@ pub fn bodies() -> HashMap<String, RustBody> {
             "Normalizer\\SerializerConstructorTypeConversionDummy",
             "isAttributeAllowed",
             is_attribute_allowed,
+        ),
+        (
+            "Fixtures\\NotNormalizableDummy",
+            "denormalize",
+            throw_not_normalizable,
+        ),
+        (
+            "Normalizer\\DummyWithIterableOfDtos",
+            "__construct",
+            iterable_of_dtos_construct,
+        ),
+        (
+            "Normalizer\\DummyWithArrayObjectOfDtos",
+            "__construct",
+            array_object_of_dtos_construct,
         ),
     ];
     list.into_iter()
