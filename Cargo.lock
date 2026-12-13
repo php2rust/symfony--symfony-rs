@@ -3109,6 +3109,10 @@ dependencies = [
  "symfony-dependency-injection",
  "symfony-filesystem",
  "symfony-finder",
+ "symfony-http-foundation",
+ "symfony-http-kernel",
+ "symfony-stopwatch",
+ "symfony-var-dumper",
  "symfony-var-exporter",
  "twox-hash",
 ]

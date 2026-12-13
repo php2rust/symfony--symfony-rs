@@ -120,7 +120,7 @@ fn result(pairs: &[(&str, Value)]) -> Value {
 
 fn assert_timed(call: &TraceableAdapterEvent) {
     assert!(call.start != 0.0);
-    assert!(call.end != 0.0);
+    assert!(call.end.is_some_and(|end| end != 0.0));
 }
 
 /// `createCachePool()`.

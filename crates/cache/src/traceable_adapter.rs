@@ -38,8 +38,9 @@ pub struct TraceableAdapterEvent {
     pub name: String,
     /// `microtime(true)` when the call started.
     pub start: f64,
-    /// `microtime(true)` when it ended.
-    pub end: f64,
+    /// `microtime(true)` when it ended; `None` (PHP's unset property)
+    /// while the call runs.
+    pub end: Option<f64>,
     /// What the call gave: by key, or a `bool`.
     pub result: Value,
     pub hits: i64,
@@ -117,7 +118,7 @@ impl TraceableAdapter {
         let mut event = TraceableAdapterEvent {
             name: name.to_owned(),
             start: microtime(),
-            end: 0.0,
+            end: None,
             result: Value::Null,
             hits: 0,
             misses: 0,
@@ -129,7 +130,7 @@ impl TraceableAdapter {
             calls.len() - 1
         };
         let result = call(&mut event);
-        event.end = microtime();
+        event.end = Some(microtime());
         if let Some(slot) = lock(&self.calls).get_mut(index) {
             *slot = event;
         }

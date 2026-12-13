@@ -24,7 +24,7 @@ Adapter/TagAwareAdapterInterface.php	TagAwareAdapterInterface	6	ported	crates/ca
 Adapter/TraceableAdapter.php	TraceableAdapter TraceableAdapterEvent	251	ported	crates/cache/src/traceable_adapter.rs
 Adapter/TraceableTagAwareAdapter.php	TraceableTagAwareAdapter	21	ported	crates/cache/src/traceable_adapter.rs
 CacheItem.php	CacheItem	142	ported	crates/cache/src/cache_item.rs
-DataCollector/CacheDataCollector.php	CacheDataCollector	138	pending	
+DataCollector/CacheDataCollector.php	CacheDataCollector	138	ported	crates/cache/src/data_collector/cache_data_collector.rs
 DependencyInjection/CacheCollectorPass.php	CacheCollectorPass	46	ported	crates/cache/src/dependency_injection/cache_collector_pass.rs
 DependencyInjection/CachePoolClearerPass.php	CachePoolClearerPass	21	ported	crates/cache/src/dependency_injection/cache_pool_clearer_pass.rs
 DependencyInjection/CachePoolPass.php	CachePoolPass	242	ported	crates/cache/src/dependency_injection/cache_pool_pass.rs

@@ -13,6 +13,7 @@
 mod adapter_test_case;
 mod array_adapter;
 mod cache_collector_pass_test;
+mod cache_data_collector_test;
 mod cache_item;
 mod cache_pool_clearer_pass_test;
 mod cache_pool_pass_test;

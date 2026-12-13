@@ -21,6 +21,8 @@ pub mod array_adapter;
 pub mod cache_item;
 pub mod chain_adapter;
 mod contracts_trait;
+#[cfg(feature = "data-collector")]
+pub mod data_collector;
 pub mod deflate_marshaller;
 #[cfg(feature = "dependency-injection")]
 pub mod dependency_injection;

@@ -157,5 +157,5 @@ fn testInvalidateTags() {
     assert_eq!(call.hits, 0);
     assert_eq!(call.misses, 0);
     assert!(call.start != 0.0);
-    assert!(call.end != 0.0);
+    assert!(call.end.is_some_and(|end| end != 0.0));
 }

@@ -171,6 +171,7 @@ crates/cache/src/array_adapter.rs	symfony/cache	Adapter/ArrayAdapter.php	385f37a
 crates/cache/src/cache_item.rs	symfony/cache	CacheItem.php	385f37a95296a9d4bc0204c9c49ee4765d4fe989
 crates/cache/src/chain_adapter.rs	symfony/cache	Adapter/ChainAdapter.php	385f37a95296a9d4bc0204c9c49ee4765d4fe989
 crates/cache/src/contracts_trait.rs	symfony/cache	Traits/ContractsTrait.php	385f37a95296a9d4bc0204c9c49ee4765d4fe989
+crates/cache/src/data_collector/cache_data_collector.rs	symfony/cache	DataCollector/CacheDataCollector.php	385f37a95296a9d4bc0204c9c49ee4765d4fe989
 crates/cache/src/deflate_marshaller.rs	symfony/cache	Marshaller/DeflateMarshaller.php	385f37a95296a9d4bc0204c9c49ee4765d4fe989
 crates/cache/src/dependency_injection/cache_collector_pass.rs	symfony/cache	DependencyInjection/CacheCollectorPass.php	385f37a95296a9d4bc0204c9c49ee4765d4fe989
 crates/cache/src/dependency_injection/cache_pool_clearer_pass.rs	symfony/cache	DependencyInjection/CachePoolClearerPass.php	385f37a95296a9d4bc0204c9c49ee4765d4fe989
@@ -205,6 +206,7 @@ crates/cache/tests/adapter_test_case.rs	symfony/cache	Tests/Adapter/AdapterTestC
 crates/cache/tests/array_adapter.rs	symfony/cache	Tests/Adapter/ArrayAdapterTest.php	385f37a95296a9d4bc0204c9c49ee4765d4fe989
 crates/cache/tests/array_adapter.rs	symfony/cache	Tests/Adapter/AdapterTestCase.php	385f37a95296a9d4bc0204c9c49ee4765d4fe989
 crates/cache/tests/cache_collector_pass_test.rs	symfony/cache	Tests/DependencyInjection/CacheCollectorPassTest.php	385f37a95296a9d4bc0204c9c49ee4765d4fe989
+crates/cache/tests/cache_data_collector_test.rs	symfony/cache	Tests/DataCollector/CacheDataCollectorTest.php	385f37a95296a9d4bc0204c9c49ee4765d4fe989
 crates/cache/tests/cache_item.rs	symfony/cache	Tests/CacheItemTest.php	385f37a95296a9d4bc0204c9c49ee4765d4fe989
 crates/cache/tests/cache_pool_clearer_pass_test.rs	symfony/cache	Tests/DependencyInjection/CachePoolClearerPassTest.php	385f37a95296a9d4bc0204c9c49ee4765d4fe989
 crates/cache/tests/cache_pool_pass_test.rs	symfony/cache	Tests/DependencyInjection/CachePoolPassTest.php	385f37a95296a9d4bc0204c9c49ee4765d4fe989
