@@ -28,8 +28,7 @@ pub struct RegisterEventListenersAndSubscribersPass {
 /// A value as a string (PHP's string conversion of a scalar).
 fn string(v: &Value) -> String {
     v.to_php_string()
-        .map(|s| s.to_string_lossy().into_owned())
-        .unwrap_or_default()
+        .map_or_else(String::new, |s| s.to_string_lossy().into_owned())
 }
 
 impl RegisterEventListenersAndSubscribersPass {
@@ -129,13 +128,13 @@ impl RegisterEventListenersAndSubscribersPass {
                         .and_then(Value::as_array)
                         .cloned()
                         .unwrap_or_default();
-                    let index = match listener_refs.iter().position(|(c, _)| *c == con) {
-                        Some(index) => index,
-                        None => {
+                    let index =
+                        if let Some(index) = listener_refs.iter().position(|(c, _)| *c == con) {
+                            index
+                        } else {
                             listener_refs.push((con.clone(), PhpArray::new()));
                             listener_refs.len() - 1
-                        }
-                    };
+                        };
                     listener_refs[index]
                         .1
                         .insert(id.as_str(), Value::from(Reference::new(id.clone())));

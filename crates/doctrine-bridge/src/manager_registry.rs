@@ -2,7 +2,7 @@
 //! registry whose connections and managers are container services.
 //!
 //! The abstract class is a struct over a [`ManagerContainer`] (the
-//! `$container` property); DoctrineBundle's `Registry` builds it.
+//! `$container` property); `DoctrineBundle`'s `Registry` builds it.
 //!
 //! `resetService()`: upstream resets a lazy manager service in place
 //! (PHP lazy objects keep the manager's identity). Rust has no lazy

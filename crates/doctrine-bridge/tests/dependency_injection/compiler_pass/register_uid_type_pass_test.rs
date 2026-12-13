@@ -1,4 +1,4 @@
-//! Port of RegisterUidTypePassTest.
+//! Port of Symfony\Bridge\Doctrine\Tests\DependencyInjection\CompilerPass\RegisterUidTypePassTest.
 //!
 //! `class_exists(AbstractUid::class)` is true in the upstream test run:
 //! the container's class registry declares the class here.

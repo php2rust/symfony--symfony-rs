@@ -6,7 +6,7 @@
 //!
 //! Upstream: symfony/doctrine-bridge DependencyInjection/CompilerPass/DoctrineValidationPass.php
 
-use php_value::{Key, Value};
+use php_value::{Key, PhpArray, Value};
 use symfony_dependency_injection::compiler::CompilerPassInterface;
 use symfony_dependency_injection::container_builder::TrackContents;
 use symfony_dependency_injection::{ContainerBuilder, Result};
@@ -52,13 +52,12 @@ impl DoctrineValidationPass {
         let validation_path = format!("/config/validation.{}.{extension}", self.manager_type);
 
         let bundles = container.get_parameter("kernel.bundles_metadata")?;
-        for bundle in bundles.as_array().into_iter().flat_map(|a| a.values()) {
+        for bundle in bundles.as_array().into_iter().flat_map(PhpArray::values) {
             let path = bundle
                 .as_array()
                 .and_then(|b| b.get(&Key::from("path")))
                 .and_then(Value::to_php_string)
-                .map(|p| p.to_string_lossy().into_owned())
-                .unwrap_or_default();
+                .map_or_else(String::new, |p| p.to_string_lossy().into_owned());
             let resources = format!("{path}/Resources{validation_path}");
             let file = if container.file_exists(&resources, &TrackContents::Yes)? {
                 Some(resources)

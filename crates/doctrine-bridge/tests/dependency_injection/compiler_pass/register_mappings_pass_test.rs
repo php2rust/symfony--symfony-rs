@@ -1,4 +1,4 @@
-//! Port of RegisterMappingsPassTest.
+//! Port of Symfony\Bridge\Doctrine\Tests\DependencyInjection\CompilerPass\RegisterMappingsPassTest.
 //!
 //! `ConcreteMappingsPass` (an empty subclass) is the pass built with its
 //! class name.

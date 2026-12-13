@@ -114,12 +114,11 @@ impl State {
 
     /// `$this->listeners[$event]`, created when missing.
     fn event_entry(&mut self, event: &str) -> &mut EventListeners {
-        let index = match self.listeners.iter().position(|(name, _)| name == event) {
-            Some(index) => index,
-            None => {
-                self.listeners.push((event.to_owned(), Vec::new()));
-                self.listeners.len() - 1
-            }
+        let index = if let Some(index) = self.listeners.iter().position(|(name, _)| name == event) {
+            index
+        } else {
+            self.listeners.push((event.to_owned(), Vec::new()));
+            self.listeners.len() - 1
         };
         &mut self.listeners[index].1
     }
@@ -140,10 +139,6 @@ impl fmt::Debug for ContainerAwareEventManager {
 
 /// The value of a poisoned lock: the state stays usable after a panic
 /// in another thread, as PHP has no such poisoning.
-#[expect(
-    clippy::disallowed_methods,
-    reason = "a poisoned lock keeps its state; PHP has no poisoning"
-)]
 fn unpoison<T>(error: PoisonError<T>) -> T {
     error.into_inner()
 }
@@ -279,11 +274,11 @@ impl ContainerAwareEventManager {
     pub fn try_add_event_listener(
         &self,
         events: &[&str],
-        listener: ListenerRef,
+        listener: &ListenerRef,
     ) -> Result<(), ListenerError> {
         self.initialize_subscribers()?;
 
-        let hash = ListenerHash::of(&listener);
+        let hash = ListenerHash::of(listener);
         let mut state = self.lock();
         for &event in events {
             // Overrides listener if a previous one was associated already
@@ -355,7 +350,7 @@ impl ContainerAwareEventManager {
 
         let events = subscriber.get_subscribed_events();
         let events: Vec<&str> = events.iter().map(String::as_str).collect();
-        self.try_add_event_listener(&events, ListenerRef::Object(subscriber))
+        self.try_add_event_listener(&events, &ListenerRef::Object(subscriber))
     }
 
     /// `removeEventSubscriber($subscriber)`.
@@ -462,7 +457,7 @@ impl ContainerAwareEventManager {
             match listener {
                 InitialListener::Listener(events, listener) => {
                     let events: Vec<&str> = events.iter().map(String::as_str).collect();
-                    self.try_add_event_listener(&events, listener)?;
+                    self.try_add_event_listener(&events, &listener)?;
                 }
                 InitialListener::Other(debug_type) => {
                     return Err(Box::new(Thrown::new(
@@ -505,7 +500,7 @@ impl EventListenerIntrospector for ContainerAwareEventManager {
 
 impl EventListenerRegistry for ContainerAwareEventManager {
     fn add_event_listener(&mut self, events: &[&str], listener: Arc<dyn EventListener>) {
-        let _ = self.try_add_event_listener(events, ListenerRef::Object(listener));
+        let _ = self.try_add_event_listener(events, &ListenerRef::Object(listener));
     }
 
     fn remove_event_listener(&mut self, events: &[&str], listener: &Arc<dyn EventListener>) {

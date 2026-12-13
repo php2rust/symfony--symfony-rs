@@ -1,4 +1,4 @@
-//! Port of RegisterDatePointTypePassTest.
+//! Port of Symfony\Bridge\Doctrine\Tests\DependencyInjection\CompilerPass\RegisterDatePointTypePassTest.
 //!
 //! `class_exists(DatePoint::class)` is true in the upstream test run:
 //! the container's class registry declares the class here.

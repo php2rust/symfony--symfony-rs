@@ -1,4 +1,4 @@
-//! Port of ContainerAwareEventManagerTest.
+//! Port of Symfony\Bridge\Doctrine\Tests\ContainerAwareEventManagerTest.
 //!
 //! The DI `Container` is a map of listener services behind a
 //! [`ListenerLocator`]; `MyListener` and `MySubscriber` count their calls
@@ -189,23 +189,23 @@ fn add_and_dispatch(set_up: &Fixture, lazy: [&str; 3]) -> [Arc<MyListener>; 5] {
     let Fixture { container, evm } = set_up;
     let listener1 = MyListener::new();
     container.set(lazy[0], listener1.clone());
-    evm.try_add_event_listener(&["foo"], service(lazy[0]))
+    evm.try_add_event_listener(&["foo"], &service(lazy[0]))
         .unwrap();
     let listener2 = MyListener::new();
-    evm.try_add_event_listener(&["foo"], object(&listener2))
+    evm.try_add_event_listener(&["foo"], &object(&listener2))
         .unwrap();
     let listener3 = MyListener::new();
     container.set(lazy[1], listener3.clone());
-    evm.try_add_event_listener(&["bar"], service(lazy[1]))
+    evm.try_add_event_listener(&["bar"], &service(lazy[1]))
         .unwrap();
     let listener4 = MyListener::new();
-    evm.try_add_event_listener(&["bar"], object(&listener4))
+    evm.try_add_event_listener(&["bar"], &object(&listener4))
         .unwrap();
     container.set(lazy[2], MyListener::new());
     let listener5 = MyListener::new();
-    evm.try_add_event_listener(&["foo"], object(&listener5))
+    evm.try_add_event_listener(&["foo"], &object(&listener5))
         .unwrap();
-    evm.try_add_event_listener(&["bar"], object(&listener5))
+    evm.try_add_event_listener(&["bar"], &object(&listener5))
         .unwrap();
 
     evm.try_dispatch_event("foo", None).unwrap();
@@ -267,10 +267,10 @@ fn testGetListenersForEvent(set_up: Fixture) {
     let Fixture { container, evm } = set_up;
     let listener1 = MyListener::new();
     container.set("lazy", listener1.clone());
-    evm.try_add_event_listener(&["foo"], service("lazy"))
+    evm.try_add_event_listener(&["foo"], &service("lazy"))
         .unwrap();
     let listener2 = MyListener::new();
-    evm.try_add_event_listener(&["foo"], object(&listener2))
+    evm.try_add_event_listener(&["foo"], &object(&listener2))
         .unwrap();
 
     assert_eq!(
@@ -284,10 +284,10 @@ fn testGetAllListeners(set_up: Fixture) {
     let Fixture { container, evm } = set_up;
     let listener1 = MyListener::new();
     container.set("lazy", listener1.clone());
-    evm.try_add_event_listener(&["foo"], service("lazy"))
+    evm.try_add_event_listener(&["foo"], &service("lazy"))
         .unwrap();
     let listener2 = MyListener::new();
-    evm.try_add_event_listener(&["foo"], object(&listener2))
+    evm.try_add_event_listener(&["foo"], &object(&listener2))
         .unwrap();
 
     let all = evm.try_get_all_listeners().unwrap();
@@ -309,7 +309,7 @@ fn testGetListenersWhenALazyListenerAddsListeners() {
             move |id: &str| -> Result<Arc<dyn EventListener>, ListenerError> {
                 assert_eq!("lazy2", id);
                 let evm = evm_slot.get().and_then(Weak::upgrade).unwrap();
-                evm.try_add_event_listener(&["foo"], object(&listener3))?;
+                evm.try_add_event_listener(&["foo"], &object(&listener3))?;
 
                 Ok(listener2.clone())
             },
@@ -318,9 +318,9 @@ fn testGetListenersWhenALazyListenerAddsListeners() {
     let evm = Arc::new(ContainerAwareEventManager::new(container, Vec::new()));
     evm_slot.set(Arc::downgrade(&evm)).unwrap();
 
-    evm.try_add_event_listener(&["foo"], object(&listener1))
+    evm.try_add_event_listener(&["foo"], &object(&listener1))
         .unwrap();
-    evm.try_add_event_listener(&["foo"], service("lazy2"))
+    evm.try_add_event_listener(&["foo"], &service("lazy2"))
         .unwrap();
 
     let expected = expected(&[&listener1, &listener2, &listener3]);
@@ -334,10 +334,10 @@ fn testRemoveEventListener(set_up: Fixture) {
     let Fixture { container, evm } = set_up;
     let listener1 = MyListener::new();
     container.set("lazy", listener1.clone());
-    evm.try_add_event_listener(&["foo"], service("lazy"))
+    evm.try_add_event_listener(&["foo"], &service("lazy"))
         .unwrap();
     let listener2 = MyListener::new();
-    evm.try_add_event_listener(&["foo"], object(&listener2))
+    evm.try_add_event_listener(&["foo"], &object(&listener2))
         .unwrap();
 
     evm.try_remove_event_listener(&["foo"], &object(&listener2))
@@ -359,9 +359,9 @@ fn testRemoveLazyEventListenerByObject(set_up: Fixture) {
     container.set("lazy1", listener1.clone());
     let listener2 = MyListener::new();
     container.set("lazy2", listener2.clone());
-    evm.try_add_event_listener(&["foo"], service("lazy1"))
+    evm.try_add_event_listener(&["foo"], &service("lazy1"))
         .unwrap();
-    evm.try_add_event_listener(&["foo"], service("lazy2"))
+    evm.try_add_event_listener(&["foo"], &service("lazy2"))
         .unwrap();
 
     evm.try_remove_event_listener(&["foo"], &object(&listener1))
@@ -381,7 +381,7 @@ fn testRemoveLazyEventSubscriberByObject(set_up: Fixture) {
     let Fixture { container, evm } = set_up;
     let subscriber = my_subscriber(&["foo"]);
     container.set("lazy", subscriber.clone());
-    evm.try_add_event_listener(&["foo"], service("lazy"))
+    evm.try_add_event_listener(&["foo"], &service("lazy"))
         .unwrap();
 
     let subscriber: Arc<dyn EventSubscriber> = subscriber;
@@ -394,7 +394,7 @@ fn testRemoveLazyEventSubscriberByObject(set_up: Fixture) {
 fn testRemoveEventListenerOnSeveralEvents(set_up: Fixture) {
     let Fixture { container, evm } = set_up;
     container.set("lazy", MyListener::new());
-    evm.try_add_event_listener(&["foo", "bar"], service("lazy"))
+    evm.try_add_event_listener(&["foo", "bar"], &service("lazy"))
         .unwrap();
 
     evm.try_get_listeners("foo").unwrap();
@@ -409,9 +409,9 @@ fn testRemoveEventListenerOnSeveralEvents(set_up: Fixture) {
 fn testRemoveAllEventListener(set_up: Fixture) {
     let Fixture { container, evm } = set_up;
     container.set("lazy", MyListener::new());
-    evm.try_add_event_listener(&["foo"], service("lazy"))
+    evm.try_add_event_listener(&["foo"], &service("lazy"))
         .unwrap();
-    evm.try_add_event_listener(&["foo"], object(&MyListener::new()))
+    evm.try_add_event_listener(&["foo"], &object(&MyListener::new()))
         .unwrap();
 
     for (event, listeners) in evm.try_get_all_listeners().unwrap() {
@@ -429,10 +429,10 @@ fn testRemoveEventListenerAfterDispatchEvent(set_up: Fixture) {
     let Fixture { container, evm } = set_up;
     let listener1 = MyListener::new();
     container.set("lazy", listener1.clone());
-    evm.try_add_event_listener(&["foo"], service("lazy"))
+    evm.try_add_event_listener(&["foo"], &service("lazy"))
         .unwrap();
     let listener2 = MyListener::new();
-    evm.try_add_event_listener(&["foo"], object(&listener2))
+    evm.try_add_event_listener(&["foo"], &object(&listener2))
         .unwrap();
 
     evm.try_dispatch_event("foo", None).unwrap();

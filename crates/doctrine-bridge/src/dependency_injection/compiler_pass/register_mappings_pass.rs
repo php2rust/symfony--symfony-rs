@@ -2,7 +2,7 @@
 //! registers a metadata driver for some namespaces with the metadata
 //! chain driver of a manager.
 //!
-//! The abstract class is a struct here; a "subclass" (DoctrineBundle's
+//! The abstract class is a struct here; a "subclass" (`DoctrineBundle`'s
 //! `DoctrineOrmMappingsPass`) builds it with its own arguments. The
 //! deprecated `$configurationPattern`, `$registerAliasMethodName` and
 //! `$aliasMap` arguments (namespace aliases, removed in 9.0) are not
@@ -70,8 +70,7 @@ impl RegisterMappingsPass {
                 if name.is_truthy() {
                     return Ok(name
                         .to_php_string()
-                        .map(|s| s.to_string_lossy().into_owned())
-                        .unwrap_or_default());
+                        .map_or_else(String::new, |s| s.to_string_lossy().into_owned()));
                 }
             }
         }

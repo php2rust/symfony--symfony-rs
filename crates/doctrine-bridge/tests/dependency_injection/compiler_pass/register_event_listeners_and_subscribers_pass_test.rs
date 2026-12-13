@@ -1,4 +1,4 @@
-//! Port of RegisterEventListenersAndSubscribersPassTest.
+//! Port of Symfony\Bridge\Doctrine\Tests\DependencyInjection\CompilerPass\RegisterEventListenersAndSubscribersPassTest.
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
