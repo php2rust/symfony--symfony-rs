@@ -6,12 +6,18 @@
 //! Upstream: symfony/serializer Tests/Mapping/AttributeMetadataTest.php
 
 use symfony_property_access::PropertyPath;
-use symfony_serializer::mapping::AttributeMetadata;
 use symfony_serializer::mapping::serialization::{
     serialize_attribute_metadata, unserialize_attribute_metadata,
 };
+use symfony_serializer::mapping::{AttributeMetadata, AttributeMetadataInterface};
 
 use super::{contexts, groups, strings};
+
+#[test]
+fn testInterface() {
+    let attribute_metadata = AttributeMetadata::new("name");
+    let _: &dyn AttributeMetadataInterface = &attribute_metadata;
+}
 
 #[test]
 fn testGetName() {

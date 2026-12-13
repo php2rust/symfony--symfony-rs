@@ -1,0 +1,31 @@
+# symfony/uid at cb487cf30380f0b0b090973bb9c0588193c06685: upstream file	classes	code lines	status	rust files
+AbstractUid.php	AbstractUid	94	ported	crates/uid/src/abstract_uid.rs
+BinaryUtil.php	BinaryUtil	138	ported	crates/uid/src/binary_util.rs
+Command/GenerateUlidCommand.php	GenerateUlidCommand	91	ported	crates/uid/src/command/generate_ulid_command.rs
+Command/GenerateUuidCommand.php	GenerateUuidCommand	165	ported	crates/uid/src/command/generate_uuid_command.rs
+Command/InspectUlidCommand.php	InspectUlidCommand	49	ported	crates/uid/src/command/inspect_ulid_command.rs
+Command/InspectUuidCommand.php	InspectUuidCommand	63	ported	crates/uid/src/command/inspect_uuid_command.rs
+Exception/InvalidArgumentException.php	InvalidArgumentException	10	ported	crates/uid/src/exception.rs
+Exception/LogicException.php	LogicException	4	ported	crates/uid/src/exception.rs
+Factory/MockUuidFactory.php	MockUuidFactory	105	ported	crates/uid/src/factory.rs
+Factory/NameBasedUuidFactory.php	NameBasedUuidFactory	25	ported	crates/uid/src/factory.rs
+Factory/RandomBasedUuidFactory.php	RandomBasedUuidFactory	14	ported	crates/uid/src/factory.rs
+Factory/TimeBasedUuidFactory.php	TimeBasedUuidFactory	19	ported	crates/uid/src/factory.rs
+Factory/UlidFactory.php	UlidFactory	9	ported	crates/uid/src/factory.rs
+Factory/UuidFactory.php	UuidFactory	69	ported	crates/uid/src/factory.rs
+HashableInterface.php	HashableInterface HashableInterface HashableInterface	19	ported	crates/uid/src/abstract_uid.rs
+MaxUlid.php	MaxUlid	8	ported	crates/uid/src/ulid.rs
+MaxUuid.php	MaxUuid	9	ported	crates/uid/src/uuid.rs
+NilUlid.php	NilUlid	8	ported	crates/uid/src/ulid.rs
+NilUuid.php	NilUuid	9	ported	crates/uid/src/uuid.rs
+TimeBasedUidInterface.php	TimeBasedUidInterface	5	ported	crates/uid/src/abstract_uid.rs
+Ulid.php	Ulid	211	ported	crates/uid/src/generator.rs crates/uid/src/ulid.rs
+Uuid.php	Uuid	144	ported	crates/uid/src/uuid.rs
+Uuid47Transformer.php	Uuid47Transformer	44	ported	crates/uid/src/uuid47_transformer.rs
+UuidV1.php	UuidV1	52	ported	crates/uid/src/generator.rs crates/uid/src/uuid.rs
+UuidV3.php	UuidV3	9	ported	crates/uid/src/uuid.rs
+UuidV4.php	UuidV4	17	ported	crates/uid/src/generator.rs crates/uid/src/uuid.rs
+UuidV5.php	UuidV5	9	ported	crates/uid/src/uuid.rs
+UuidV6.php	UuidV6	60	ported	crates/uid/src/generator.rs crates/uid/src/uuid.rs
+UuidV7.php	UuidV7	105	ported	crates/uid/src/generator.rs crates/uid/src/uuid.rs
+UuidV8.php	UuidV8	9	ported	crates/uid/src/uuid.rs

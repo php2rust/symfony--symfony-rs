@@ -12,6 +12,7 @@
 )]
 
 mod attribute;
+mod command;
 mod context;
 mod data_collector;
 mod debug;

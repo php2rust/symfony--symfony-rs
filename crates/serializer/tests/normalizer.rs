@@ -25,4 +25,5 @@ mod property_normalizer_test;
 mod stubs;
 pub mod support;
 mod translatable_normalizer_test;
+mod uid_normalizer_test;
 mod unwrapping_denormalizer_test;
