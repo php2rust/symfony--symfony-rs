@@ -1,0 +1,705 @@
+//! Port of Symfony\Component\HttpKernel\EventListener\CacheAttributeListener.php:
+//! sets the HTTP cache headers that `#[Cache]` attributes describe, and
+//! answers `304 Not Modified` before the controller runs when the
+//! attribute's `lastModified` or `etag` matches the request.
+//!
+//! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
+//!
+//! Upstream: symfony/http-kernel EventListener/CacheAttributeListener.php
+//!
+//! `getSubscribedEvents()` asks whether `ControllerAttributesListener` is
+//! loaded (`class_exists($class, false)`): here, whether one was made
+//! ([`crate::controller_attributes_listener::is_loaded`]). `strtotime()`
+//! and `idate('Z')` use the default time zone, through `DateTimeImmutable`.
+
+use std::sync::{Arc, LazyLock, OnceLock};
+
+use php_value::{Key, PhpArray, PhpString, Value};
+use sha2::{Digest, Sha256};
+use symfony_event_dispatcher::{
+    Callable, EventDispatcherInterface, EventObject, EventSubscriber, Subscription, UndefinedMethod,
+};
+use symfony_expression_language::expression_language::ExpressionLanguage;
+use symfony_http_foundation::request_object::RequestObject;
+use symfony_http_foundation::request_stack::RequestHandle;
+use symfony_http_foundation::response::Response;
+
+use crate::cache_attribute::{self, Cache, CacheObject, Dynamic, Time};
+use crate::controller::{Controller, ControllerResult, ResponseHandle};
+use crate::controller_attribute_event::{AttributeKernelEvent, ControllerAttributeEvent};
+use crate::controller_attributes_listener;
+use crate::event::{ControllerArgumentsEvent, ResponseEvent};
+use crate::exception::{PhpClass, PhpException, Throwable};
+use crate::http_kernel::KernelEvents;
+
+/// `Symfony\Component\HttpKernel\EventListener\CacheAttributeListener`.
+pub const CLASS: &str = "Symfony\\Component\\HttpKernel\\EventListener\\CacheAttributeListener";
+
+/// The status codes whose responses get the headers.
+/// `KernelEvents::CONTROLLER_ARGUMENTS.'.'.Cache::class`.
+static CONTROLLER_ARGUMENTS_EVENT: LazyLock<String> = LazyLock::new(|| {
+    format!(
+        "{}.{}",
+        KernelEvents::CONTROLLER_ARGUMENTS,
+        cache_attribute::CLASS
+    )
+});
+
+/// `KernelEvents::RESPONSE.'.'.Cache::class`.
+static RESPONSE_EVENT: LazyLock<String> =
+    LazyLock::new(|| format!("{}.{}", KernelEvents::RESPONSE, cache_attribute::CLASS));
+
+const CACHEABLE_STATUSES: [i64; 8] = [200, 203, 300, 301, 302, 304, 404, 410];
+
+fn error(e: impl std::error::Error + Send + Sync + 'static) -> Throwable {
+    Arc::new(e)
+}
+
+fn type_error(message: String) -> Throwable {
+    PhpException::new(PhpClass::TypeError, message).throwable()
+}
+
+/// `CacheAttributeListener`.
+#[derive(Default)]
+pub struct CacheAttributeListener {
+    expression_language: OnceLock<ExpressionLanguage>,
+}
+
+impl CacheAttributeListener {
+    /// `new CacheAttributeListener()`.
+    pub fn new() -> Self {
+        Self::default()
+    }
+
+    /// `new CacheAttributeListener($expressionLanguage)`.
+    pub fn with_expression_language(expression_language: ExpressionLanguage) -> Self {
+        let listener = Self::default();
+        let _ = listener.expression_language.set(expression_language);
+        listener
+    }
+
+    /// `onKernelControllerAttribute($event)`.
+    ///
+    /// # Errors
+    ///
+    /// What an expression or a closure throws, or a `\TypeError` when
+    /// `if` is not a bool.
+    pub fn on_kernel_controller_attribute(
+        &self,
+        event: &ControllerAttributeEvent,
+    ) -> Result<(), Throwable> {
+        let Some(cache) = CacheObject::of(&event.attribute) else {
+            return Ok(());
+        };
+
+        match &event.kernel_event {
+            AttributeKernelEvent::ControllerArguments(kernel_event) => {
+                let request = kernel_event.get_request();
+                if let Some(variables) = self.get_variables(&cache.get(), &request, kernel_event) {
+                    cache.with(|c| c.variables = Some(variables));
+                }
+                self.process_attribute_before_controller(cache, &request, kernel_event)
+            }
+            AttributeKernelEvent::Response(kernel_event) => {
+                let response = kernel_event.get_response();
+                if !CACHEABLE_STATUSES.contains(&response.with(Response::get_status_code)) {
+                    return Ok(());
+                }
+                self.process_attribute_after_controller(
+                    &cache.get(),
+                    kernel_event.get_request(),
+                    response,
+                    &mut None,
+                )
+            }
+            _ => Ok(()),
+        }
+    }
+
+    /// `onKernelControllerArguments($event)` (internal since 8.1).
+    ///
+    /// # Errors
+    ///
+    /// See [`Self::on_kernel_controller_attribute`].
+    pub fn on_kernel_controller_arguments(
+        &self,
+        event: &ControllerArgumentsEvent,
+    ) -> Result<(), Throwable> {
+        let request = event.get_request();
+
+        let stored = request.with(|r| r.attributes().get("_cache", Value::Null));
+        let attributes = match stored {
+            Value::Null => Value::Array(event.get_attributes(Some(cache_attribute::CLASS))),
+            other => other,
+        };
+        if !attributes.is_truthy() {
+            return Ok(());
+        }
+
+        request.with_mut(|r| r.attributes_mut().set("_cache", attributes.clone()));
+        let mut variables: Option<PhpArray> = None;
+
+        for cache in caches(&attributes) {
+            if variables.is_none() {
+                variables = self.get_variables(&cache.get(), &request, event);
+            }
+            if let Some(variables) = &variables {
+                cache.with(|c| c.variables = Some(variables.clone()));
+            }
+            self.process_attribute_before_controller(cache, &request, event)?;
+        }
+        Ok(())
+    }
+
+    /// `onKernelResponse($event)` (internal since 8.1): the attributes in
+    /// the request's `_cache`, the last one first.
+    ///
+    /// # Errors
+    ///
+    /// A `\TypeError` when an attribute's `lastModified` or `etag` was not
+    /// evaluated, or what the response refuses.
+    pub fn on_kernel_response(&self, event: &ResponseEvent) -> Result<(), Throwable> {
+        let request = event.get_request();
+
+        let attributes = request.with(|r| r.attributes().get("_cache", Value::Null));
+        if !matches!(attributes, Value::Array(_)) {
+            return Ok(());
+        }
+        let response = event.get_response();
+
+        if !CACHEABLE_STATUSES.contains(&response.with(Response::get_status_code)) {
+            return Ok(());
+        }
+
+        let mut has_vary = None;
+        let caches: Vec<&CacheObject> = caches(&attributes).collect();
+        for cache in caches.iter().rev() {
+            self.process_attribute_after_controller(
+                &cache.get(),
+                request,
+                response,
+                &mut has_vary,
+            )?;
+        }
+        Ok(())
+    }
+
+    /// `getSubscribedEvents()`.
+    pub fn get_subscribed_events() -> Vec<(&'static str, Subscription)> {
+        if !controller_attributes_listener::is_loaded() {
+            return vec![
+                (
+                    KernelEvents::CONTROLLER_ARGUMENTS,
+                    Subscription::Prioritized("onKernelControllerArguments", 10),
+                ),
+                (
+                    KernelEvents::RESPONSE,
+                    Subscription::Prioritized("onKernelResponse", -10),
+                ),
+            ];
+        }
+
+        vec![
+            (
+                CONTROLLER_ARGUMENTS_EVENT.as_str(),
+                Subscription::Method("onKernelControllerAttribute"),
+            ),
+            (
+                RESPONSE_EVENT.as_str(),
+                Subscription::Method("onKernelControllerAttribute"),
+            ),
+        ]
+    }
+
+    /// `reset()`.
+    #[expect(
+        clippy::unused_self,
+        reason = "mirrors the upstream PHP instance method"
+    )]
+    pub fn reset(&self) {}
+
+    fn process_attribute_before_controller(
+        &self,
+        cache: &CacheObject,
+        request: &RequestHandle,
+        event: &ControllerArgumentsEvent,
+    ) -> Result<(), Throwable> {
+        let current = cache.get();
+        let variables = current.variables.clone().unwrap_or_default();
+        let condition = match &current.r#if {
+            Dynamic::Value(Value::Bool(condition)) => *condition,
+            dynamic => match self.evaluate(dynamic, &variables)? {
+                Value::Bool(condition) => {
+                    cache.with(|c| c.r#if = Dynamic::Value(Value::Bool(condition)));
+                    condition
+                }
+                other => {
+                    return Err(type_error(format!(
+                        "The value of the \"$if\" option of the \"{}\" attribute must evaluate to a boolean, \"{}\" given.",
+                        cache_attribute::CLASS,
+                        other.debug_type()
+                    )));
+                }
+            },
+        };
+
+        if !condition {
+            return Ok(());
+        }
+
+        let mut response: Option<Response> = None;
+
+        if let Some(last_modified) = &current.last_modified
+            && !is_date(last_modified)
+        {
+            let value = self.evaluate(last_modified, &variables)?;
+            set_last_modified(response.get_or_insert_with(Response::default), &value)?;
+            cache.with(|c| c.last_modified = Some(Dynamic::Value(value)));
+        }
+
+        if let Some(etag) = &current.etag {
+            let value = self.evaluate(etag, &variables)?;
+            let source = value.to_php_string().unwrap_or_default();
+            let etag = sha256_hex(source.as_bytes());
+            response
+                .get_or_insert_with(Response::default)
+                .set_etag(Some(etag.as_bytes()), false)
+                .map_err(error)?;
+            cache.with(|c| c.etag = Some(Dynamic::Value(Value::from(etag.as_str()))));
+        }
+
+        let Some(mut response) = response else {
+            return Ok(());
+        };
+        let not_modified = request
+            .with_mut(|r| response.is_not_modified(r))
+            .map_err(error)?;
+        if not_modified {
+            let response: ResponseHandle = php_value::Handle::new(response);
+            let controller =
+                Controller::new(move |_| Ok(ControllerResult::Response(response.clone())));
+            event.set_controller(controller, Some(event.get_attributes(Some("*"))));
+            event.clone().stop_propagation();
+        }
+        Ok(())
+    }
+
+    /// `processAttributeAfterController()`: `has_vary` is computed once
+    /// for all the attributes of a response.
+    #[expect(clippy::unused_self, reason = "mirrors the upstream PHP instance method")]
+    fn process_attribute_after_controller(
+        &self,
+        cache: &Cache,
+        request: &RequestHandle,
+        response: &ResponseHandle,
+        has_vary: &mut Option<bool>,
+    ) -> Result<(), Throwable> {
+        if !matches!(cache.r#if, Dynamic::Value(Value::Bool(true))) {
+            return Ok(());
+        }
+
+        let has_vary = *has_vary.get_or_insert_with(|| {
+            let accept_language_only = response.with(|r| {
+                let vary = r.get_vary();
+                vary.len() == 1 && vary[0].as_bytes() == b"Accept-Language"
+            });
+            if accept_language_only {
+                !request.with(|r| {
+                    r.attributes()
+                        .get("_vary_by_language", Value::Null)
+                        .is_truthy()
+                })
+            } else {
+                response.with(Response::has_vary)
+            }
+        });
+        // `array_key_exists($key, $headerBag->cacheControl)`: a directive
+        // set by hand, not a computed one.
+        let has_directive =
+            |key: &str| response.with(|r| r.headers().has_own_cache_control_directive(key));
+
+        response.with_mut(|r| -> Result<(), Throwable> {
+            if let Some(last_modified) = &cache.last_modified
+                && !r.headers().has("Last-Modified")
+            {
+                set_last_modified(r, &given_value(last_modified))?;
+            }
+
+            if let Some(etag) = &cache.etag
+                && !r.headers().has("ETag")
+            {
+                let etag = etag_string(etag)?;
+                r.set_etag(Some(etag.as_bytes()), false).map_err(error)?;
+            }
+            Ok(())
+        })?;
+
+        if let Some(smaxage) = &cache.smaxage
+            && !has_directive("s-maxage")
+        {
+            let seconds = to_seconds(smaxage);
+            response
+                .with_mut(|r| r.set_shared_max_age(seconds).map(|_| ()))
+                .map_err(error)?;
+        }
+
+        if cache.must_revalidate {
+            add_directive(response, "must-revalidate", Value::Bool(true))?;
+        }
+
+        if let Some(maxage) = &cache.maxage
+            && !has_directive("max-age")
+        {
+            let seconds = to_seconds(maxage);
+            response
+                .with_mut(|r| r.set_max_age(seconds).map(|_| ()))
+                .map_err(error)?;
+        }
+
+        for (key, time) in [
+            ("max-stale", &cache.max_stale),
+            ("stale-while-revalidate", &cache.stale_while_revalidate),
+            ("stale-if-error", &cache.stale_if_error),
+        ] {
+            if let Some(time) = time
+                && !has_directive(key)
+            {
+                add_directive(response, key, Value::Int(to_seconds(time)))?;
+            }
+        }
+
+        if let Some(expires) = &cache.expires
+            && !response.with(|r| r.headers().has("Expires"))
+        {
+            let date = expires_date(expires)?;
+            response
+                .with_mut(|r| r.set_expires(Some(&date)).map(|_| ()))
+                .map_err(error)?;
+        }
+
+        if !has_vary && !cache.vary.is_empty() {
+            let vary: Vec<&str> = cache.vary.iter().map(String::as_str).collect();
+            response
+                .with_mut(|r| r.set_vary(vary, false).map(|_| ()))
+                .map_err(error)?;
+        }
+
+        let has_public_or_private_directive =
+            cache.public.is_some() && (has_directive("public") || has_directive("private"));
+
+        if cache.public == Some(true) && !has_public_or_private_directive {
+            response
+                .with_mut(|r| r.set_public().map(|_| ()))
+                .map_err(error)?;
+        }
+
+        if cache.public == Some(false) && !has_public_or_private_directive {
+            response
+                .with_mut(|r| r.set_private().map(|_| ()))
+                .map_err(error)?;
+        }
+
+        if cache.no_store == Some(true) {
+            add_directive(response, "no-store", Value::Bool(true))?;
+        }
+
+        if cache.no_store == Some(false) {
+            response
+                .with_mut(|r| r.headers_mut().remove_cache_control_directive("no-store"))
+                .map_err(error)?;
+        }
+        Ok(())
+    }
+
+    /// `getVariables()`: `None` when nothing is evaluated.
+    #[expect(
+        clippy::unused_self,
+        reason = "mirrors the upstream PHP instance method"
+    )]
+    fn get_variables(
+        &self,
+        cache: &Cache,
+        request: &RequestHandle,
+        event: &ControllerArgumentsEvent,
+    ) -> Option<PhpArray> {
+        if matches!(cache.r#if, Dynamic::Value(Value::Bool(_)))
+            && cache.last_modified.is_none()
+            && cache.etag.is_none()
+        {
+            return None;
+        }
+
+        let controller = match event.get_controller().callable() {
+            Some(Value::Object(object))
+                if !object.instance_of("Closure")
+                    && object.class() != php_value::object::Closure::CLASS =>
+            {
+                Value::Object(object.clone())
+            }
+            Some(Value::Array(callable)) => match callable.get(&Key::Int(0)) {
+                Some(object @ Value::Object(_)) => object.clone(),
+                _ => Value::Null,
+            },
+            _ => Value::Null,
+        };
+
+        let arguments = event.get_named_arguments();
+        let mut variables = PhpArray::new();
+        variables.insert("request", RequestObject::value(request.clone()));
+        variables.insert("args", Value::Array(arguments.clone()));
+        variables.insert("this", controller);
+        let attributes = request.with(|r| r.attributes().all().clone());
+        array_merge(&mut variables, &attributes);
+        array_merge(&mut variables, &arguments);
+        Some(variables)
+    }
+
+    /// `evaluate($closureOrExpression, $variables)`.
+    fn evaluate(&self, dynamic: &Dynamic, variables: &PhpArray) -> Result<Value, Throwable> {
+        let argument = |name: &str| variables.get(&Key::from(name)).cloned();
+        match dynamic {
+            Dynamic::Closure(closure) => {
+                let arguments = match argument("args") {
+                    Some(Value::Array(arguments)) => arguments,
+                    _ => PhpArray::new(),
+                };
+                let request = argument("request")
+                    .as_ref()
+                    .and_then(RequestObject::handle)
+                    .ok_or_else(|| {
+                        type_error("{closure}(): Argument #2 ($request) must be of type Symfony\\Component\\HttpFoundation\\Request, null given".to_owned())
+                    })?;
+                let this = argument("this").unwrap_or(Value::Null);
+                closure(&arguments, &request, &this).map_err(error)
+            }
+            Dynamic::Expression(expression) => self
+                .expression_language()
+                .evaluate(expression, variables)
+                .map_err(error),
+            Dynamic::Value(value) => {
+                let source = value.to_php_string().unwrap_or_default();
+                self.expression_language()
+                    .evaluate(source, variables)
+                    .map_err(error)
+            }
+        }
+    }
+
+    fn expression_language(&self) -> &ExpressionLanguage {
+        self.expression_language
+            .get_or_init(ExpressionLanguage::new)
+    }
+}
+
+/// The `Cache` attributes in a list of attributes.
+fn caches(attributes: &Value) -> impl Iterator<Item = &CacheObject> {
+    let list = match attributes {
+        Value::Array(list) => Some(list),
+        _ => None,
+    };
+    list.into_iter()
+        .flat_map(PhpArray::iter)
+        .filter_map(|(_, value)| CacheObject::of(value))
+}
+
+/// What an after-controller step reads: the evaluated value, or what was
+/// given (an `Expression` or a `\Closure` object, which only a type
+/// error shows).
+fn given_value(dynamic: &Dynamic) -> Value {
+    match dynamic {
+        Dynamic::Value(value) => value.clone(),
+        Dynamic::Expression(_) => {
+            Value::new_object(Given("Symfony\\Component\\ExpressionLanguage\\Expression"))
+        }
+        Dynamic::Closure(_) => Value::new_object(Given("Closure")),
+    }
+}
+
+/// An object of a class, for a type error's message.
+#[derive(Debug)]
+struct Given(&'static str);
+
+impl php_value::PhpObject for Given {
+    fn class(&self) -> &str {
+        self.0
+    }
+
+    fn properties(&self) -> PhpArray {
+        PhpArray::new()
+    }
+}
+
+/// `$lastModified instanceof \DateTimeInterface`.
+fn is_date(value: &Dynamic) -> bool {
+    matches!(value, Dynamic::Value(Value::Object(o)) if o.instance_of("DateTimeInterface"))
+}
+
+/// `$response->setLastModified($value)`: `null` or a date.
+fn set_last_modified(response: &mut Response, value: &Value) -> Result<(), Throwable> {
+    let date = match value {
+        Value::Null => None,
+        Value::Object(object) => {
+            if let Some(date) = object.downcast_ref::<php_value::datetime::DateTimeImmutable>() {
+                Some(date.clone())
+            } else if let Some(date) = object.downcast_ref::<php_value::datetime::DateTime>() {
+                Some(date.get())
+            } else {
+                return Err(last_modified_type_error(value));
+            }
+        }
+        _ => return Err(last_modified_type_error(value)),
+    };
+    response
+        .set_last_modified(date.as_ref())
+        .map(|_| ())
+        .map_err(error)
+}
+
+fn last_modified_type_error(value: &Value) -> Throwable {
+    type_error(format!(
+        "Symfony\\Component\\HttpFoundation\\Response::setLastModified(): Argument #1 ($date) must be of type ?DateTimeInterface, {} given",
+        value.debug_type()
+    ))
+}
+
+/// The string `setEtag()` takes from an attribute's `etag`.
+fn etag_string(etag: &Dynamic) -> Result<PhpString, Throwable> {
+    let value = given_value(etag);
+    match &value {
+        Value::Object(_) | Value::Array(_) => Err(type_error(format!(
+            "Symfony\\Component\\HttpFoundation\\Response::setEtag(): Argument #1 ($etag) must be of type ?string, {} given",
+            value.debug_type()
+        ))),
+        other => Ok(other.to_php_string().unwrap_or_default()),
+    }
+}
+
+/// `hash('sha256', $data)`.
+fn sha256_hex(data: &[u8]) -> String {
+    let mut hex = String::with_capacity(64);
+    for byte in Sha256::digest(data) {
+        hex.push(char::from(b"0123456789abcdef"[usize::from(byte >> 4)]));
+        hex.push(char::from(b"0123456789abcdef"[usize::from(byte & 15)]));
+    }
+    hex
+}
+
+/// `$response->headers->addCacheControlDirective($key, $value)`.
+fn add_directive(response: &ResponseHandle, key: &str, value: Value) -> Result<(), Throwable> {
+    response
+        .with_mut(|r| r.headers_mut().add_cache_control_directive(key, value))
+        .map_err(error)
+}
+
+/// `array_merge($into, $from)`: string keys are replaced, integer keys
+/// appended.
+fn array_merge(into: &mut PhpArray, from: &PhpArray) {
+    for (key, value) in from.iter() {
+        match key {
+            Key::Int(_) => {
+                // A list grown by appending always has its next index free.
+                let _ = into.push(value.clone());
+            }
+            Key::Str(_) => {
+                into.insert(key.clone(), value.clone());
+            }
+        }
+    }
+}
+
+/// `strtotime($time, $now)` in the default time zone; `None` is `false`.
+fn strtotime(time: &str, now: i64) -> Option<i64> {
+    let zone = php_date::date_default_timezone_get();
+    php_date::DateTimeImmutable::from_parts(now, 0, zone)
+        .modify(time)
+        .ok()
+        .map(|date| date.get_timestamp())
+}
+
+/// `idate('Z', $timestamp)`: the default time zone's offset.
+fn idate_z(timestamp: i64) -> i64 {
+    let zone = php_date::date_default_timezone_get();
+    i64::from(php_date::DateTimeImmutable::from_parts(timestamp, 0, zone).get_offset())
+}
+
+/// `toSeconds($time)`: a number, or a relative time whose length ignores
+/// daylight saving time changes ("1 day" is always 86400 seconds).
+fn to_seconds(time: &Time) -> i64 {
+    match time {
+        Time::Seconds(seconds) => *seconds,
+        Time::Text(text) if php_value::numeric::is_numeric(text.as_bytes()) => {
+            php_value::numeric::int_cast(&Value::from(text.as_str()))
+        }
+        Time::Text(text) => {
+            let now = php_value::clock::time();
+            // `false - $now` is `-$now` in PHP.
+            let then = strtotime(text, now).unwrap_or(0);
+            then - now + idate_z(then) - idate_z(now)
+        }
+    }
+}
+
+/// `new \DateTimeImmutable('@'.strtotime($expires, time()))`.
+fn expires_date(expires: &str) -> Result<php_value::datetime::DateTimeImmutable, Throwable> {
+    let Some(timestamp) = strtotime(expires, php_value::clock::time()) else {
+        // `'@'.false` is `'@'`, which the constructor refuses.
+        return Err(match php_date::DateTimeImmutable::new("@", None) {
+            Err(e) => error(e),
+            Ok(_) => type_error(format!("strtotime({expires}) failed")),
+        });
+    };
+    Ok(php_value::datetime::DateTimeImmutable::from_timestamp(
+        timestamp,
+        0,
+        php_value::datetime::TimeZone::Offset(0),
+    ))
+}
+
+impl Callable for CacheAttributeListener {
+    fn class(&self) -> &'static str {
+        CLASS
+    }
+
+    fn call(
+        &self,
+        method: &str,
+        event: &mut dyn EventObject,
+        _event_name: &str,
+        _dispatcher: &dyn EventDispatcherInterface,
+    ) -> Result<(), symfony_event_dispatcher::Throwable> {
+        let result = match method {
+            "onKernelControllerAttribute" => match event.downcast_ref::<ControllerAttributeEvent>()
+            {
+                Some(event) => self.on_kernel_controller_attribute(event),
+                None => Err(argument_error(method, ControllerAttributeEvent::CLASS)),
+            },
+            "onKernelControllerArguments" => {
+                match event.downcast_ref::<ControllerArgumentsEvent>() {
+                    Some(event) => self.on_kernel_controller_arguments(event),
+                    None => Err(argument_error(method, ControllerArgumentsEvent::CLASS)),
+                }
+            }
+            "onKernelResponse" => match event.downcast_ref::<ResponseEvent>() {
+                Some(event) => self.on_kernel_response(event),
+                None => Err(argument_error(
+                    method,
+                    "Symfony\\Component\\HttpKernel\\Event\\ResponseEvent",
+                )),
+            },
+            other => return Err(UndefinedMethod::error(CLASS, other)),
+        };
+        result.map_err(|e| Box::new(e) as symfony_event_dispatcher::Throwable)
+    }
+}
+
+fn argument_error(method: &str, class: &str) -> Throwable {
+    type_error(format!(
+        "{CLASS}::{method}(): Argument #1 ($event) must be of type {class}"
+    ))
+}
+
+impl EventSubscriber for CacheAttributeListener {
+    fn subscribed_events(&self) -> Vec<(&'static str, Subscription)> {
+        Self::get_subscribed_events()
+    }
+}

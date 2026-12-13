@@ -36,6 +36,10 @@ symfony-finder = { path = "../finder" }
 symfony-routing = { path = "../routing" }
 # FlattenException and the error renderer (ErrorListener, ErrorController).
 symfony-error-handler = { path = "../error-handler" }
+# #[Cache] expressions (CacheAttributeListener).
+symfony-expression-language = { path = "../expression-language" }
+# hash('sha256') of a #[Cache] etag.
+sha2 = { version = "0.11.2", default-features = false }
 
 [dev-dependencies]
 # The kernel's $_ENV and $_SERVER in the Kernel tests.
@@ -46,6 +50,8 @@ php-value = { workspace = true, features = ["vectors"] }
 tokio = { version = "1.54.1", features = ["macros", "rt"] }
 # matchesRegularExpression() in CacheWarmerAggregateTest.
 regex = "1.13.2"
+# Data providers (CacheAttributeListenerTest).
+rstest = "0.26.1"
 
 [lints]
 workspace = true

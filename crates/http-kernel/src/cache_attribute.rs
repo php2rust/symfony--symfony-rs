@@ -1,0 +1,244 @@
+//! Port of Symfony\Component\HttpKernel\Attribute\Cache.php: the
+//! `#[Cache]` attribute, which describes the default HTTP cache headers
+//! of a controller's response.
+//!
+//! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
+//!
+//! Upstream: symfony/http-kernel Attribute/Cache.php
+//!
+//! An attribute is an object that the controller events give to their
+//! listeners, and `CacheAttributeListener` changes it (`$cache->if`,
+//! `$cache->lastModified`, `$cache->etag` and `$cache->variables` take
+//! their evaluated values). So the attribute value is a [`CacheObject`]:
+//! one shared [`Cache`] behind a lock. A string in `lastModified`,
+//! `etag` or `if` is an expression, as in PHP; a [`Dynamic::Closure`] is
+//! a `\Closure`. `variables` is not readonly here.
+
+use std::fmt;
+use std::sync::{Arc, Mutex, PoisonError};
+
+use php_value::{PhpArray, PhpObject, Thrown, Value};
+use symfony_expression_language::expression::Expression;
+use symfony_http_foundation::request_stack::RequestHandle;
+
+/// `Symfony\Component\HttpKernel\Attribute\Cache`.
+pub const CLASS: &str = "Symfony\\Component\\HttpKernel\\Attribute\\Cache";
+
+/// A closure the listener calls with the controller's named arguments,
+/// the request and the controller object (`null` for a closure
+/// controller).
+pub type CacheClosure =
+    Arc<dyn Fn(&PhpArray, &RequestHandle, &Value) -> Result<Value, Thrown> + Send + Sync>;
+
+/// `int|string`: a number of seconds, or a `strtotime()` relative time
+/// such as `"1 day"`.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Time {
+    Seconds(i64),
+    Text(String),
+}
+
+impl From<i64> for Time {
+    fn from(seconds: i64) -> Self {
+        Self::Seconds(seconds)
+    }
+}
+
+impl From<&str> for Time {
+    fn from(text: &str) -> Self {
+        Self::Text(text.to_owned())
+    }
+}
+
+impl Time {
+    fn value(&self) -> Value {
+        match self {
+            Self::Seconds(seconds) => Value::Int(*seconds),
+            Self::Text(text) => Value::from(text.as_str()),
+        }
+    }
+}
+
+/// A value that is given, or computed when the controller runs: a value
+/// (a string is an expression), an `Expression` or a `\Closure`.
+#[derive(Clone)]
+pub enum Dynamic {
+    Value(Value),
+    Expression(Expression),
+    Closure(CacheClosure),
+}
+
+impl fmt::Debug for Dynamic {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::Value(value) => f.debug_tuple("Value").field(value).finish(),
+            Self::Expression(expression) => f.debug_tuple("Expression").field(expression).finish(),
+            Self::Closure(_) => f.write_str("Closure"),
+        }
+    }
+}
+
+impl Dynamic {
+    /// A closure.
+    pub fn closure(
+        f: impl Fn(&PhpArray, &RequestHandle, &Value) -> Result<Value, Thrown> + Send + Sync + 'static,
+    ) -> Self {
+        Self::Closure(Arc::new(f))
+    }
+
+    fn value(&self) -> Value {
+        match self {
+            Self::Value(value) => value.clone(),
+            Self::Expression(expression) => Value::String(expression.as_php_string().clone()),
+            Self::Closure(_) => Value::Null,
+        }
+    }
+}
+
+impl From<Value> for Dynamic {
+    fn from(value: Value) -> Self {
+        Self::Value(value)
+    }
+}
+
+impl From<bool> for Dynamic {
+    fn from(value: bool) -> Self {
+        Self::Value(Value::Bool(value))
+    }
+}
+
+impl From<&str> for Dynamic {
+    fn from(source: &str) -> Self {
+        Self::Value(Value::from(source))
+    }
+}
+
+impl From<Expression> for Dynamic {
+    fn from(expression: Expression) -> Self {
+        Self::Expression(expression)
+    }
+}
+
+/// `new Cache(...)`: the named arguments are the fields (build one with
+/// `Cache { smaxage: Some(1.into()), ..Cache::default() }`).
+#[derive(Debug, Clone)]
+pub struct Cache {
+    /// `$expires`: a `strtotime()` date.
+    pub expires: Option<String>,
+    /// `$maxage`.
+    pub maxage: Option<Time>,
+    /// `$smaxage`.
+    pub smaxage: Option<Time>,
+    /// `$public`.
+    pub public: Option<bool>,
+    /// `$mustRevalidate`.
+    pub must_revalidate: bool,
+    /// `$vary`.
+    pub vary: Vec<String>,
+    /// `$lastModified`: a `\DateTimeInterface` value, or what computes one.
+    pub last_modified: Option<Dynamic>,
+    /// `$etag`.
+    pub etag: Option<Dynamic>,
+    /// `$maxStale`.
+    pub max_stale: Option<Time>,
+    /// `$staleWhileRevalidate`.
+    pub stale_while_revalidate: Option<Time>,
+    /// `$staleIfError`.
+    pub stale_if_error: Option<Time>,
+    /// `$noStore`.
+    pub no_store: Option<bool>,
+    /// `$if`: a bool, or what computes one.
+    pub r#if: Dynamic,
+    /// `$variables`: what the expressions and closures were given; unset
+    /// (`None`) until the listener sets it.
+    pub variables: Option<PhpArray>,
+}
+
+impl Default for Cache {
+    fn default() -> Self {
+        Self {
+            expires: None,
+            maxage: None,
+            smaxage: None,
+            public: None,
+            must_revalidate: false,
+            vary: Vec::new(),
+            last_modified: None,
+            etag: None,
+            max_stale: None,
+            stale_while_revalidate: None,
+            stale_if_error: None,
+            no_store: None,
+            r#if: Dynamic::Value(Value::Bool(true)),
+            variables: None,
+        }
+    }
+}
+
+impl Cache {
+    /// The attribute object.
+    pub fn value(self) -> Value {
+        Value::new_object(CacheObject(Mutex::new(self)))
+    }
+}
+
+/// The attribute as a PHP object: one [`Cache`] that every holder of the
+/// value shares.
+#[derive(Debug)]
+pub struct CacheObject(Mutex<Cache>);
+
+impl CacheObject {
+    /// The attribute in `value`, if it holds one.
+    pub fn of(value: &Value) -> Option<&Self> {
+        value.as_object()?.downcast_ref::<Self>()
+    }
+
+    /// A copy of the attribute's fields.
+    pub fn get(&self) -> Cache {
+        self.with(|cache| cache.clone())
+    }
+
+    /// Reads or changes the attribute.
+    pub fn with<R>(&self, f: impl FnOnce(&mut Cache) -> R) -> R {
+        f(&mut self.0.lock().unwrap_or_else(PoisonError::into_inner))
+    }
+}
+
+impl PhpObject for CacheObject {
+    fn class(&self) -> &str {
+        CLASS
+    }
+
+    fn properties(&self) -> PhpArray {
+        let cache = self.get();
+        let time = |t: &Option<Time>| t.as_ref().map_or(Value::Null, Time::value);
+        let flag = |b: Option<bool>| b.map_or(Value::Null, Value::Bool);
+        let dynamic = |d: &Option<Dynamic>| d.as_ref().map_or(Value::Null, Dynamic::value);
+        let mut properties = PhpArray::new();
+        if let Some(variables) = &cache.variables {
+            properties.insert("variables", Value::Array(variables.clone()));
+        }
+        properties.insert(
+            "expires",
+            cache.expires.as_deref().map_or(Value::Null, Value::from),
+        );
+        properties.insert("maxage", time(&cache.maxage));
+        properties.insert("smaxage", time(&cache.smaxage));
+        properties.insert("public", flag(cache.public));
+        properties.insert("mustRevalidate", Value::Bool(cache.must_revalidate));
+        properties.insert(
+            "vary",
+            Value::Array(PhpArray::list(
+                cache.vary.iter().map(|v| Value::from(v.as_str())),
+            )),
+        );
+        properties.insert("lastModified", dynamic(&cache.last_modified));
+        properties.insert("etag", dynamic(&cache.etag));
+        properties.insert("maxStale", time(&cache.max_stale));
+        properties.insert("staleWhileRevalidate", time(&cache.stale_while_revalidate));
+        properties.insert("staleIfError", time(&cache.stale_if_error));
+        properties.insert("noStore", flag(cache.no_store));
+        properties.insert("if", cache.r#if.value());
+        properties
+    }
+}

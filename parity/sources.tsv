@@ -2228,6 +2228,8 @@ crates/http-kernel/src/bundle/abstract_bundle.rs	symfony/http-kernel	Bundle/Abst
 crates/http-kernel/src/bundle/bundle.rs	symfony/http-kernel	Bundle/Bundle.php	460658504e26a2794aa614b4fbe6cf9bac2076fe
 crates/http-kernel/src/bundle/bundle_adapter.rs	symfony/http-kernel	Bundle/BundleAdapter.php	460658504e26a2794aa614b4fbe6cf9bac2076fe
 crates/http-kernel/src/bundle/bundle_interface.rs	symfony/http-kernel	Bundle/BundleInterface.php	460658504e26a2794aa614b4fbe6cf9bac2076fe
+crates/http-kernel/src/cache_attribute.rs	symfony/http-kernel	Attribute/Cache.php	460658504e26a2794aa614b4fbe6cf9bac2076fe
+crates/http-kernel/src/cache_attribute_listener.rs	symfony/http-kernel	EventListener/CacheAttributeListener.php	460658504e26a2794aa614b4fbe6cf9bac2076fe
 crates/http-kernel/src/cache_clearer/chain_cache_clearer.rs	symfony/http-kernel	CacheClearer/ChainCacheClearer.php	460658504e26a2794aa614b4fbe6cf9bac2076fe
 crates/http-kernel/src/cache_clearer/mod.rs	symfony/http-kernel	CacheClearer/CacheClearerInterface.php	460658504e26a2794aa614b4fbe6cf9bac2076fe
 crates/http-kernel/src/cache_clearer/psr6_cache_clearer.rs	symfony/http-kernel	CacheClearer/Psr6CacheClearer.php	460658504e26a2794aa614b4fbe6cf9bac2076fe
@@ -2346,6 +2348,7 @@ crates/http-kernel/tests/backed_enum_value_resolver_test.rs	symfony/http-kernel	
 crates/http-kernel/tests/bundle_test.rs	symfony/http-kernel	Tests/Bundle/BundleTest.php	460658504e26a2794aa614b4fbe6cf9bac2076fe
 crates/http-kernel/tests/bundle_test.rs	symfony/http-kernel	Tests/Fixtures/ExtensionPresentBundle/ExtensionPresentBundle.php	460658504e26a2794aa614b4fbe6cf9bac2076fe
 crates/http-kernel/tests/bundle_test.rs	symfony/http-kernel	Tests/Fixtures/ExtensionPresentBundle/DependencyInjection/ExtensionPresentExtension.php	460658504e26a2794aa614b4fbe6cf9bac2076fe
+crates/http-kernel/tests/cache_attribute_listener_test.rs	symfony/http-kernel	Tests/EventListener/CacheAttributeListenerTest.php	460658504e26a2794aa614b4fbe6cf9bac2076fe
 crates/http-kernel/tests/cache_warmer_aggregate_test.rs	symfony/http-kernel	Tests/CacheWarmer/CacheWarmerAggregateTest.php	460658504e26a2794aa614b4fbe6cf9bac2076fe
 crates/http-kernel/tests/chain_cache_clearer_test.rs	symfony/http-kernel	Tests/CacheClearer/ChainCacheClearerTest.php	460658504e26a2794aa614b4fbe6cf9bac2076fe
 crates/http-kernel/tests/common/controller_resolver_test_class.rs	symfony/http-kernel	Tests/Controller/ControllerResolverTest.php	460658504e26a2794aa614b4fbe6cf9bac2076fe

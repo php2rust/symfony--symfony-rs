@@ -13,6 +13,8 @@
 //! several configured classes. The `ExpressionLanguage` argument is not
 //! ported (`evaluate()` is not).
 
+use std::sync::atomic::{AtomicBool, Ordering};
+
 use php_value::{PhpArray, Value};
 use symfony_event_dispatcher::{
     Callable, EventDispatcherInterface, EventObject, EventSubscriber, Subscription, UndefinedMethod,
@@ -119,7 +121,7 @@ after_controller_event!(ExceptionEvent, Exception);
 after_controller_event!(FinishRequestEvent, FinishRequest);
 
 /// `ControllerAttributesListener`.
-#[derive(Debug, Clone, Default)]
+#[derive(Debug, Clone)]
 pub struct ControllerAttributesListener {
     attributes_with_listeners_by_event: AttributesByEvent,
 }
@@ -128,9 +130,26 @@ fn boxed(e: Throwable) -> symfony_event_dispatcher::Throwable {
     Box::new(e)
 }
 
+/// Whether a `ControllerAttributesListener` was made: what
+/// `class_exists(ControllerAttributesListener::class, false)` (is the class
+/// loaded?) tells `CacheAttributeListener::getSubscribedEvents()`.
+static LOADED: AtomicBool = AtomicBool::new(false);
+
+/// `class_exists(ControllerAttributesListener::class, false)`.
+pub fn is_loaded() -> bool {
+    LOADED.load(Ordering::Relaxed)
+}
+
+impl Default for ControllerAttributesListener {
+    fn default() -> Self {
+        Self::new(AttributesByEvent::new())
+    }
+}
+
 impl ControllerAttributesListener {
     /// `new ControllerAttributesListener($attributesWithListenersByEvent)`.
     pub fn new(attributes_with_listeners_by_event: AttributesByEvent) -> Self {
+        LOADED.store(true, Ordering::Relaxed);
         Self {
             attributes_with_listeners_by_event,
         }
