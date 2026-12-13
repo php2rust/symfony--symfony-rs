@@ -3557,6 +3557,7 @@ dependencies = [
  "symfony-serializer",
  "symfony-string",
  "symfony-translation",
+ "symfony-translation-contracts",
  "symfony-validator",
  "symfony-var-dumper",
  "symfony-var-exporter",
