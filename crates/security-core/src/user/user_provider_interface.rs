@@ -4,6 +4,7 @@
 //!
 //! Upstream: symfony/security-core User/UserProviderInterface.php
 
+use super::password_upgrader_interface::PasswordUpgraderInterface;
 use super::user_interface::UserRef;
 use crate::exception::Error;
 
@@ -21,5 +22,11 @@ pub trait UserProviderInterface: Send + Sync {
     /// `$provider::class`, as logs name the provider.
     fn class(&self) -> &'static str {
         "UserProviderInterface@anonymous"
+    }
+
+    /// `$provider instanceof PasswordUpgraderInterface`: the provider as
+    /// one, when it is.
+    fn as_password_upgrader(&self) -> Option<&dyn PasswordUpgraderInterface> {
+        None
     }
 }
