@@ -33,6 +33,8 @@ symfony-var-exporter = { path = "../var-exporter" }
 serde_json = { version = "1.0.154", features = ["preserve_order"] }
 # LocaleFallbackProvider (locale_parse(), locale_compose()).
 php-intl = { workspace = true }
+# The plural rules of PoFileDumper (upstream's patterns).
+php-pcre = { workspace = true }
 # hash('xxh128') of the translator's cache file names.
 twox-hash = { version = "2.1.5", default-features = false, features = ["xxhash3_128"] }
 
@@ -40,6 +42,8 @@ twox-hash = { version = "2.1.5", default-features = false, features = ["xxhash3_
 symfony-translation = { path = ".", features = ["dependency-injection"] }
 symfony-dependency-injection = { path = "../dependency-injection" }
 php2rust-test-support = { workspace = true }
+# Parameterized tests (ArrayConverterTest's provider).
+rstest = "0.26.1"
 php-value = { workspace = true, features = ["vectors"] }
 symfony-finder = { path = "../finder" }
 

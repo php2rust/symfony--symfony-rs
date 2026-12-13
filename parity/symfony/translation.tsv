@@ -79,31 +79,31 @@ Tests/DependencyInjection/TranslatorPassTest.php	TranslatorPassTest::testCommand
 Tests/DependencyInjection/TranslatorPassTest.php	TranslatorPassTest::testValidCollector	ported	crates/translation/tests/dependency_injection/translator_pass_test.rs::testValidCollector
 Tests/DependencyInjection/TranslatorPassTest.php	TranslatorPassTest::testValidCommandsViewPathsArgument	ported	crates/translation/tests/dependency_injection/translator_pass_test.rs::testValidCommandsViewPathsArgument
 Tests/DependencyInjection/TranslatorPassTest.php	TranslatorPassTest::testValidPhpAstExtractorConstraintVisitorArguments	ported	crates/translation/tests/dependency_injection/translator_pass_test.rs::testValidPhpAstExtractorConstraintVisitorArguments
-Tests/Dumper/CsvFileDumperTest.php	CsvFileDumperTest::testFormatCatalogue	pending	
-Tests/Dumper/FileDumperTest.php	FileDumperTest::testDump	pending	
-Tests/Dumper/FileDumperTest.php	FileDumperTest::testDumpCreatesNestedDirectoriesAndFile	pending	
-Tests/Dumper/FileDumperTest.php	FileDumperTest::testDumpIntl	pending	
-Tests/Dumper/IcuResFileDumperTest.php	IcuResFileDumperTest::testFormatCatalogue	pending	
-Tests/Dumper/IniFileDumperTest.php	IniFileDumperTest::testFormatCatalogue	pending	
-Tests/Dumper/JsonFileDumperTest.php	JsonFileDumperTest::testDumpWithCustomEncoding	pending	
-Tests/Dumper/JsonFileDumperTest.php	JsonFileDumperTest::testFormatCatalogue	pending	
-Tests/Dumper/MoFileDumperTest.php	MoFileDumperTest::testFormatCatalogue	pending	
-Tests/Dumper/PhpFileDumperTest.php	PhpFileDumperTest::testFormatCatalogue	pending	
-Tests/Dumper/PoFileDumperTest.php	PoFileDumperTest::testDumpIntlDomainKeepsPipes	pending	
-Tests/Dumper/PoFileDumperTest.php	PoFileDumperTest::testDumpPlurals	pending	
-Tests/Dumper/PoFileDumperTest.php	PoFileDumperTest::testFormatCatalogue	pending	
-Tests/Dumper/QtFileDumperTest.php	QtFileDumperTest::testFormatCatalogue	pending	
-Tests/Dumper/XliffFileDumperTest.php	XliffFileDumperTest::testDumpCatalogueWithXliffExtension	pending	
-Tests/Dumper/XliffFileDumperTest.php	XliffFileDumperTest::testEmptyMetadataNotes	pending	
-Tests/Dumper/XliffFileDumperTest.php	XliffFileDumperTest::testFormatCatalogue	pending	
-Tests/Dumper/XliffFileDumperTest.php	XliffFileDumperTest::testFormatCatalogueWithCustomToolInfo	pending	
-Tests/Dumper/XliffFileDumperTest.php	XliffFileDumperTest::testFormatCatalogueWithNotesMetadata	pending	
-Tests/Dumper/XliffFileDumperTest.php	XliffFileDumperTest::testFormatCatalogueWithTargetAttributesMetadata	pending	
-Tests/Dumper/XliffFileDumperTest.php	XliffFileDumperTest::testFormatCatalogueXliff2	pending	
-Tests/Dumper/XliffFileDumperTest.php	XliffFileDumperTest::testFormatCatalogueXliff2WithSegmentAttributes	pending	
-Tests/Dumper/XliffFileDumperTest.php	XliffFileDumperTest::testFormatIcuCatalogueXliff2	pending	
-Tests/Dumper/YamlFileDumperTest.php	YamlFileDumperTest::testLinearFormatCatalogue	pending	
-Tests/Dumper/YamlFileDumperTest.php	YamlFileDumperTest::testTreeFormatCatalogue	pending	
+Tests/Dumper/CsvFileDumperTest.php	CsvFileDumperTest::testFormatCatalogue	ported	crates/translation/tests/dumper/csv_file_dumper_test.rs::testFormatCatalogue
+Tests/Dumper/FileDumperTest.php	FileDumperTest::testDump	ported	crates/translation/tests/dumper/file_dumper_test.rs::testDump
+Tests/Dumper/FileDumperTest.php	FileDumperTest::testDumpCreatesNestedDirectoriesAndFile	ported	crates/translation/tests/dumper/file_dumper_test.rs::testDumpCreatesNestedDirectoriesAndFile
+Tests/Dumper/FileDumperTest.php	FileDumperTest::testDumpIntl	ported	crates/translation/tests/dumper/file_dumper_test.rs::testDumpIntl
+Tests/Dumper/IcuResFileDumperTest.php	IcuResFileDumperTest::testFormatCatalogue	ported	crates/translation/tests/dumper/icu_res_file_dumper_test.rs::testFormatCatalogue
+Tests/Dumper/IniFileDumperTest.php	IniFileDumperTest::testFormatCatalogue	ported	crates/translation/tests/dumper/ini_file_dumper_test.rs::testFormatCatalogue
+Tests/Dumper/JsonFileDumperTest.php	JsonFileDumperTest::testDumpWithCustomEncoding	ported	crates/translation/tests/dumper/json_file_dumper_test.rs::testDumpWithCustomEncoding
+Tests/Dumper/JsonFileDumperTest.php	JsonFileDumperTest::testFormatCatalogue	ported	crates/translation/tests/dumper/json_file_dumper_test.rs::testFormatCatalogue
+Tests/Dumper/MoFileDumperTest.php	MoFileDumperTest::testFormatCatalogue	ported	crates/translation/tests/dumper/mo_file_dumper_test.rs::testFormatCatalogue
+Tests/Dumper/PhpFileDumperTest.php	PhpFileDumperTest::testFormatCatalogue	ported	crates/translation/tests/dumper/php_file_dumper_test.rs::testFormatCatalogue
+Tests/Dumper/PoFileDumperTest.php	PoFileDumperTest::testDumpIntlDomainKeepsPipes	ported	crates/translation/tests/dumper/po_file_dumper_test.rs::testDumpIntlDomainKeepsPipes
+Tests/Dumper/PoFileDumperTest.php	PoFileDumperTest::testDumpPlurals	ported	crates/translation/tests/dumper/po_file_dumper_test.rs::testDumpPlurals
+Tests/Dumper/PoFileDumperTest.php	PoFileDumperTest::testFormatCatalogue	ported	crates/translation/tests/dumper/po_file_dumper_test.rs::testFormatCatalogue
+Tests/Dumper/QtFileDumperTest.php	QtFileDumperTest::testFormatCatalogue	ported	crates/translation/tests/dumper/qt_file_dumper_test.rs::testFormatCatalogue
+Tests/Dumper/XliffFileDumperTest.php	XliffFileDumperTest::testDumpCatalogueWithXliffExtension	ported	crates/translation/tests/dumper/xliff_file_dumper_test.rs::testDumpCatalogueWithXliffExtension
+Tests/Dumper/XliffFileDumperTest.php	XliffFileDumperTest::testEmptyMetadataNotes	ported	crates/translation/tests/dumper/xliff_file_dumper_test.rs::testEmptyMetadataNotes
+Tests/Dumper/XliffFileDumperTest.php	XliffFileDumperTest::testFormatCatalogue	ported	crates/translation/tests/dumper/xliff_file_dumper_test.rs::testFormatCatalogue
+Tests/Dumper/XliffFileDumperTest.php	XliffFileDumperTest::testFormatCatalogueWithCustomToolInfo	ported	crates/translation/tests/dumper/xliff_file_dumper_test.rs::testFormatCatalogueWithCustomToolInfo
+Tests/Dumper/XliffFileDumperTest.php	XliffFileDumperTest::testFormatCatalogueWithNotesMetadata	ported	crates/translation/tests/dumper/xliff_file_dumper_test.rs::testFormatCatalogueWithNotesMetadata
+Tests/Dumper/XliffFileDumperTest.php	XliffFileDumperTest::testFormatCatalogueWithTargetAttributesMetadata	ported	crates/translation/tests/dumper/xliff_file_dumper_test.rs::testFormatCatalogueWithTargetAttributesMetadata
+Tests/Dumper/XliffFileDumperTest.php	XliffFileDumperTest::testFormatCatalogueXliff2	ported	crates/translation/tests/dumper/xliff_file_dumper_test.rs::testFormatCatalogueXliff2
+Tests/Dumper/XliffFileDumperTest.php	XliffFileDumperTest::testFormatCatalogueXliff2WithSegmentAttributes	ported	crates/translation/tests/dumper/xliff_file_dumper_test.rs::testFormatCatalogueXliff2WithSegmentAttributes
+Tests/Dumper/XliffFileDumperTest.php	XliffFileDumperTest::testFormatIcuCatalogueXliff2	ported	crates/translation/tests/dumper/xliff_file_dumper_test.rs::testFormatIcuCatalogueXliff2
+Tests/Dumper/YamlFileDumperTest.php	YamlFileDumperTest::testLinearFormatCatalogue	ported	crates/translation/tests/dumper/yaml_file_dumper_test.rs::testLinearFormatCatalogue
+Tests/Dumper/YamlFileDumperTest.php	YamlFileDumperTest::testTreeFormatCatalogue	ported	crates/translation/tests/dumper/yaml_file_dumper_test.rs::testTreeFormatCatalogue
 Tests/Exception/ProviderExceptionTest.php	ProviderExceptionTest::testExceptionWithDebugMessage	pending	
 Tests/Exception/ProviderExceptionTest.php	ProviderExceptionTest::testExceptionWithNullAsDebugMessage	pending	
 Tests/Exception/UnsupportedSchemeExceptionTest.php	UnsupportedSchemeExceptionTest::testMessageWhereSchemeIsNotPartOfSchemeToPackageMap	pending	
@@ -309,12 +309,12 @@ Tests/TranslatorTest.php	TranslatorTest::testTransWithIcuRootFallbackLocale	port
 Tests/TranslatorTest.php	TranslatorTest::testTransWithIcuVariantFallbackLocale	ported	crates/translation/tests/translator_test.rs::testTransWithIcuVariantFallbackLocale
 Tests/TranslatorTest.php	TranslatorTest::testTransWithoutFallbackLocaleFile	ported	crates/translation/tests/translator_test.rs::testTransWithoutFallbackLocaleFile
 Tests/TranslatorTest.php	TranslatorTest::testWhenAResourceHasNoRegisteredLoader	ported	crates/translation/tests/translator_test.rs::testWhenAResourceHasNoRegisteredLoader
-Tests/Util/ArrayConverterTest.php	ArrayConverterTest::testDump	pending	
+Tests/Util/ArrayConverterTest.php	ArrayConverterTest::testDump	ported	crates/translation/tests/array_converter_test.rs::testDump
 Tests/Util/XliffUtilsTest.php	XliffUtilsTest::testEncodedUrlPreventsLibxmlInvalidSchemaErrors	n/a: checks libxml reading an xsd:include of a temporary file by its encoded URL; php-dom reads no file (imports only through a resolver), and the URL XliffUtils writes is pinned by testGetFileUrlEncodesPathSegments and the recorded file_urls	
 Tests/Util/XliffUtilsTest.php	XliffUtilsTest::testGetFileUrlEncodesPathSegments	ported	crates/translation/tests/xliff_utils_test.rs::testGetFileUrlEncodesPathSegments
 Tests/Util/XliffUtilsTest.php	XliffUtilsTest::testSchemaValidationInsideAPharDoesNotLeakTemporaryFiles	n/a: no phar archives; the schemas are compiled into the crate, so nothing is copied to a temporary file	
 Tests/Util/XliffUtilsTest.php	XliffUtilsTest::testValidateSchemaDoesNotResolveExternalEntities	ported	crates/translation/tests/xliff_utils_test.rs::testValidateSchemaDoesNotResolveExternalEntities
-Tests/Writer/TranslationWriterTest.php	TranslationWriterTest::testFormatIsNotSupported	pending	
-Tests/Writer/TranslationWriterTest.php	TranslationWriterTest::testGetFormats	pending	
-Tests/Writer/TranslationWriterTest.php	TranslationWriterTest::testUnwritableDirectory	pending	
-Tests/Writer/TranslationWriterTest.php	TranslationWriterTest::testWrite	pending	
+Tests/Writer/TranslationWriterTest.php	TranslationWriterTest::testFormatIsNotSupported	ported	crates/translation/tests/translation_writer_test.rs::testFormatIsNotSupported
+Tests/Writer/TranslationWriterTest.php	TranslationWriterTest::testGetFormats	ported	crates/translation/tests/translation_writer_test.rs::testGetFormats
+Tests/Writer/TranslationWriterTest.php	TranslationWriterTest::testUnwritableDirectory	ported	crates/translation/tests/translation_writer_test.rs::testUnwritableDirectory
+Tests/Writer/TranslationWriterTest.php	TranslationWriterTest::testWrite	ported	crates/translation/tests/translation_writer_test.rs::testWrite
