@@ -6,9 +6,8 @@
 //! values (`app.environment`, `app.debug`, `app.enabled_locales`,
 //! `app.current_route`, `app.current_route_parameters`, `app.flashes`),
 //! `app.request` (a [`RequestObject`]) and a container its setters of
-//! values, `app.token` and `app.user`. `app.session` and `app.locale`
-//! are Rust methods only: the session is not a PHP value yet, and the
-//! translation component's `LocaleSwitcher` is not ported.
+//! values, `app.token`, `app.user` and `app.locale`. `app.session` is a
+//! Rust method only: the session is not a PHP value yet.
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
@@ -31,6 +30,7 @@ use symfony_security_core::authentication::token::storage::token_storage::token_
 use symfony_security_core::authentication::token::token_interface::token_value;
 use symfony_security_core::user::UserRef;
 use symfony_security_core::user::user_interface::user_value;
+use symfony_translation::locale_switcher::{self, LocaleSwitcher, LocaleSwitcherObject};
 
 /// What `AppVariable`'s getters throw.
 #[derive(Debug)]
@@ -72,6 +72,7 @@ struct State {
     environment: Option<String>,
     debug: Option<bool>,
     enabled_locales: Option<PhpArray>,
+    locale_switcher: Option<Arc<LocaleSwitcher>>,
 }
 
 /// `Symfony\Bridge\Twig\AppVariable`. Its setters take `&self`, as a
@@ -113,6 +114,24 @@ impl AppVariable {
     /// `setDebug($debug)`.
     pub fn set_debug(&self, debug: bool) {
         self.state().debug = Some(debug);
+    }
+
+    /// `setLocaleSwitcher($localeSwitcher)`.
+    pub fn set_locale_switcher(&self, locale_switcher: Arc<LocaleSwitcher>) {
+        self.state().locale_switcher = Some(locale_switcher);
+    }
+
+    /// `getLocale()`: the locale switcher's locale.
+    ///
+    /// # Errors
+    ///
+    /// The `\RuntimeException` when no locale switcher was set.
+    pub fn get_locale(&self) -> Result<String, Error> {
+        self.state()
+            .locale_switcher
+            .as_ref()
+            .map(|switcher| switcher.get_locale())
+            .ok_or_else(|| not_available("locale"))
     }
 
     /// `setEnabledLocales($enabledLocales)`: the locales that are not `''`
@@ -300,10 +319,12 @@ impl PhpObject for AppVariable {
             "setRequestStack",
             "setEnvironment",
             "setDebug",
+            "setLocaleSwitcher",
             "setEnabledLocales",
             "getRequest",
             "getEnvironment",
             "getDebug",
+            "getLocale",
             "getEnabled_locales",
             "getFlashes",
             "getCurrent_route",
@@ -367,6 +388,24 @@ impl PhpObject for AppVariable {
                 self.set_debug(argument.is_truthy());
                 Ok(Value::Null)
             }
+            "setlocaleswitcher" => match LocaleSwitcherObject::of(&argument) {
+                Some(switcher) => {
+                    self.set_locale_switcher(switcher);
+                    Ok(Value::Null)
+                }
+                None => {
+                    return Some(Err(Thrown::new(
+                        "TypeError",
+                        PhpString::from(format!(
+                            "{}::setLocaleSwitcher(): Argument #1 ($localeSwitcher) must be of type {}, {} given",
+                            Self::CLASS,
+                            locale_switcher::CLASS,
+                            argument.debug_type()
+                        )),
+                        0,
+                    )));
+                }
+            },
             "setenabledlocales" => {
                 if let Value::Array(locales) = &argument {
                     self.set_enabled_locales(locales);
@@ -380,6 +419,7 @@ impl PhpObject for AppVariable {
                 .get_environment()
                 .map(|e| Value::String(PhpString::from(e))),
             "getdebug" => self.get_debug().map(Value::Bool),
+            "getlocale" => self.get_locale().map(|l| Value::String(PhpString::from(l))),
             "getenabled_locales" => self.get_enabled_locales().map(Value::Array),
             "getflashes" => self.get_flashes(&argument).map(Value::Array),
             "getcurrent_route" => self.get_current_route(),

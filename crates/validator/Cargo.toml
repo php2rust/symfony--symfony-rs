@@ -25,6 +25,8 @@ xml = ["dep:symfony-config", "dep:php-dom"]
 dependency-injection = [
     "dep:symfony-dependency-injection",
     "dep:psr-container",
+    "dep:symfony-cache",
+    "symfony-cache/dependency-injection",
     "symfony-property-info?/dependency-injection",
 ]
 # Mapping/Loader/PropertyInfoLoader.php (symfony/property-info is in
@@ -104,6 +106,10 @@ icu_normalizer = "~2.3"
 icu_properties = "~2.3"
 sha1 = "0.11.0"
 encoding_rs = "0.8.44"
+
+# The pool services `setMappingCache()` of `validator.builder` takes
+# (feature dependency-injection).
+symfony-cache = { path = "../cache", optional = true }
 
 [dev-dependencies]
 # testSchemaAcceptsTheFilesTheLoaderAccepts checks the YAML files with

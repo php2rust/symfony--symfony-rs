@@ -1810,8 +1810,10 @@ crates/framework-bundle/src/test/web_test_assertions.rs	symfony/framework-bundle
 crates/framework-bundle/src/test/web_test_case.rs	symfony/framework-bundle	Test/WebTestCase.php	2332352f43f6689c3b1289ca0bb324c006f906c3
 crates/framework-bundle/src/translation/mod.rs	symfony/framework-bundle	Translation/Translator.php	2332352f43f6689c3b1289ca0bb324c006f906c3
 crates/framework-bundle/src/translation/translator.rs	symfony/framework-bundle	Translation/Translator.php	2332352f43f6689c3b1289ca0bb324c006f906c3
+crates/framework-bundle/src/translation/translator_object.rs	symfony/framework-bundle	Translation/Translator.php	2332352f43f6689c3b1289ca0bb324c006f906c3
 crates/framework-bundle/tests/annotated_controller_test.rs	symfony/framework-bundle	Tests/Functional/AnnotatedControllerTest.php	2332352f43f6689c3b1289ca0bb324c006f906c3
 crates/framework-bundle/tests/annotated_controller_test.rs	symfony/framework-bundle	Tests/Functional/AbstractAttributeRoutingTestCase.php	2332352f43f6689c3b1289ca0bb324c006f906c3
+crates/framework-bundle/tests/bundle_paths_test.rs	symfony/framework-bundle	Tests/Functional/BundlePathsTest.php	2332352f43f6689c3b1289ca0bb324c006f906c3
 crates/framework-bundle/tests/cache_attribute_listener_test.rs	symfony/framework-bundle	Tests/Functional/CacheAttributeListenerTest.php	2332352f43f6689c3b1289ca0bb324c006f906c3
 crates/framework-bundle/tests/cache_pool_clear_command_test.rs	symfony/framework-bundle	Tests/Command/CachePoolClearCommandTest.php	2332352f43f6689c3b1289ca0bb324c006f906c3
 crates/framework-bundle/tests/cache_pool_clear_functional_test.rs	symfony/framework-bundle	Tests/Functional/CachePoolClearCommandTest.php	2332352f43f6689c3b1289ca0bb324c006f906c3
@@ -1850,6 +1852,10 @@ crates/framework-bundle/tests/functional_app.rs	symfony/framework-bundle	Tests/F
 crates/framework-bundle/tests/functional_app.rs	symfony/framework-bundle	Tests/Functional/Extension/TestDumpExtension.php	2332352f43f6689c3b1289ca0bb324c006f906c3
 crates/framework-bundle/tests/functional_app.rs	symfony/framework-bundle	Tests/Functional/Bundle/TestBundle/TestServiceContainer/PublicService.php	2332352f43f6689c3b1289ca0bb324c006f906c3
 crates/framework-bundle/tests/functional_app.rs	symfony/framework-bundle	Tests/Functional/Bundle/TestBundle/TestServiceContainer/ResettableService.php	2332352f43f6689c3b1289ca0bb324c006f906c3
+crates/framework-bundle/tests/functional_bundle_paths.rs	symfony/framework-bundle	Tests/Functional/Bundle/LegacyBundle/LegacyBundle.php	2332352f43f6689c3b1289ca0bb324c006f906c3
+crates/framework-bundle/tests/functional_bundle_paths.rs	symfony/framework-bundle	Tests/Functional/Bundle/LegacyBundle/Entity/LegacyPerson.php	2332352f43f6689c3b1289ca0bb324c006f906c3
+crates/framework-bundle/tests/functional_bundle_paths.rs	symfony/framework-bundle	Tests/Functional/Bundle/ModernBundle/src/ModernBundle.php	2332352f43f6689c3b1289ca0bb324c006f906c3
+crates/framework-bundle/tests/functional_bundle_paths.rs	symfony/framework-bundle	Tests/Functional/Bundle/ModernBundle/src/Entity/ModernPerson.php	2332352f43f6689c3b1289ca0bb324c006f906c3
 crates/framework-bundle/tests/functional_cache_attribute_controller.rs	symfony/framework-bundle	Tests/Functional/CacheAttributeListenerTest.php	2332352f43f6689c3b1289ca0bb324c006f906c3
 crates/framework-bundle/tests/functional_config_bundles.rs	symfony/framework-bundle	Tests/Functional/Bundle/DefaultConfigTestBundle/DefaultConfigTestBundle.php	2332352f43f6689c3b1289ca0bb324c006f906c3
 crates/framework-bundle/tests/functional_config_bundles.rs	symfony/framework-bundle	Tests/Functional/Bundle/DefaultConfigTestBundle/DependencyInjection/Configuration.php	2332352f43f6689c3b1289ca0bb324c006f906c3
@@ -3668,6 +3674,8 @@ crates/translation/src/identity_translator.rs	symfony/translation	IdentityTransl
 crates/translation/src/loader/array_loader.rs	symfony/translation	Loader/ArrayLoader.php	d9e1caba0d6b6f9a26710af8a2f88d37f001215a
 crates/translation/src/loader/csv_file_loader.rs	symfony/translation	Loader/CsvFileLoader.php	d9e1caba0d6b6f9a26710af8a2f88d37f001215a
 crates/translation/src/loader/file_loader.rs	symfony/translation	Loader/FileLoader.php	d9e1caba0d6b6f9a26710af8a2f88d37f001215a
+crates/translation/src/loader/icu_res_file_loader.rs	symfony/translation	Loader/IcuResFileLoader.php	d9e1caba0d6b6f9a26710af8a2f88d37f001215a
+crates/translation/src/loader/icu_res_file_loader.rs	symfony/translation	Loader/IcuDatFileLoader.php	d9e1caba0d6b6f9a26710af8a2f88d37f001215a
 crates/translation/src/loader/ini_file_loader.rs	symfony/translation	Loader/IniFileLoader.php	d9e1caba0d6b6f9a26710af8a2f88d37f001215a
 crates/translation/src/loader/json_file_loader.rs	symfony/translation	Loader/JsonFileLoader.php	d9e1caba0d6b6f9a26710af8a2f88d37f001215a
 crates/translation/src/loader/mo_file_loader.rs	symfony/translation	Loader/MoFileLoader.php	d9e1caba0d6b6f9a26710af8a2f88d37f001215a
@@ -3678,6 +3686,7 @@ crates/translation/src/loader/xliff_file_loader.rs	symfony/translation	Loader/Xl
 crates/translation/src/loader/xliff_file_loader.rs	symfony/translation	Loader/LoaderInterface.php	d9e1caba0d6b6f9a26710af8a2f88d37f001215a
 crates/translation/src/loader/yaml_file_loader.rs	symfony/translation	Loader/YamlFileLoader.php	d9e1caba0d6b6f9a26710af8a2f88d37f001215a
 crates/translation/src/locale_fallback_provider.rs	symfony/translation	LocaleFallbackProvider.php	d9e1caba0d6b6f9a26710af8a2f88d37f001215a
+crates/translation/src/locale_switcher.rs	symfony/translation	LocaleSwitcher.php	d9e1caba0d6b6f9a26710af8a2f88d37f001215a
 crates/translation/src/message_catalogue.rs	symfony/translation	MessageCatalogue.php	d9e1caba0d6b6f9a26710af8a2f88d37f001215a
 crates/translation/src/message_catalogue.rs	symfony/translation	MessageCatalogueInterface.php	d9e1caba0d6b6f9a26710af8a2f88d37f001215a
 crates/translation/src/message_catalogue.rs	symfony/translation	MetadataAwareInterface.php	d9e1caba0d6b6f9a26710af8a2f88d37f001215a
@@ -3716,6 +3725,7 @@ crates/translation/tests/identity_translator_test.rs	symfony/translation-contrac
 crates/translation/tests/ini_file_loader_test.rs	symfony/translation	Tests/Loader/IniFileLoaderTest.php	d9e1caba0d6b6f9a26710af8a2f88d37f001215a
 crates/translation/tests/json_file_loader_test.rs	symfony/translation	Tests/Loader/JsonFileLoaderTest.php	d9e1caba0d6b6f9a26710af8a2f88d37f001215a
 crates/translation/tests/locale_fallback_provider_test.rs	symfony/translation	Tests/LocaleFallbackProviderTest.php	d9e1caba0d6b6f9a26710af8a2f88d37f001215a
+crates/translation/tests/locale_switcher_test.rs	symfony/translation	Tests/LocaleSwitcherTest.php	d9e1caba0d6b6f9a26710af8a2f88d37f001215a
 crates/translation/tests/merge_operation_test.rs	symfony/translation	Tests/Catalogue/MergeOperationTest.php	d9e1caba0d6b6f9a26710af8a2f88d37f001215a
 crates/translation/tests/merge_operation_test.rs	symfony/translation	Tests/Catalogue/AbstractOperationTestCase.php	d9e1caba0d6b6f9a26710af8a2f88d37f001215a
 crates/translation/tests/message_catalogue_test.rs	symfony/translation	Tests/MessageCatalogueTest.php	d9e1caba0d6b6f9a26710af8a2f88d37f001215a
@@ -3733,6 +3743,8 @@ crates/translation/tests/xliff_file_loader_test.rs	symfony/translation	Tests/Loa
 crates/translation/tests/xliff_utils_test.rs	symfony/translation	Tests/Util/XliffUtilsTest.php	d9e1caba0d6b6f9a26710af8a2f88d37f001215a
 crates/translation/tests/yaml_file_loader_test.rs	symfony/translation	Tests/Loader/YamlFileLoaderTest.php	d9e1caba0d6b6f9a26710af8a2f88d37f001215a
 crates/twig-bridge/src/app_variable.rs	symfony/twig-bridge	AppVariable.php	934f61e24587a2028ea920b651257faf293ccb11
+crates/twig-bridge/src/extension/csrf_extension.rs	symfony/twig-bridge	Extension/CsrfExtension.php	934f61e24587a2028ea920b651257faf293ccb11
+crates/twig-bridge/src/extension/csrf_extension.rs	symfony/twig-bridge	Extension/CsrfRuntime.php	934f61e24587a2028ea920b651257faf293ccb11
 crates/twig-bridge/src/extension/form_extension.rs	symfony/twig-bridge	Extension/FormExtension.php	934f61e24587a2028ea920b651257faf293ccb11
 crates/twig-bridge/src/extension/form_extension/definition.rs	symfony/twig-bridge	Extension/FormExtension.php	934f61e24587a2028ea920b651257faf293ccb11
 crates/twig-bridge/src/extension/form_extension/definition.rs	symfony/twig-bridge	Node/SearchAndRenderBlockNode.php	934f61e24587a2028ea920b651257faf293ccb11
@@ -3750,6 +3762,7 @@ crates/twig-bridge/src/extension/serializer_extension.rs	symfony/twig-bridge	Ext
 crates/twig-bridge/src/extension/serializer_extension.rs	symfony/twig-bridge	Extension/SerializerRuntime.php	934f61e24587a2028ea920b651257faf293ccb11
 crates/twig-bridge/src/extension/translation_extension.rs	symfony/twig-bridge	Extension/TranslationExtension.php	934f61e24587a2028ea920b651257faf293ccb11
 crates/twig-bridge/src/extension/translation_extension/definition.rs	symfony/twig-bridge	Extension/TranslationExtension.php	934f61e24587a2028ea920b651257faf293ccb11
+crates/twig-bridge/src/extension/yaml_extension.rs	symfony/twig-bridge	Extension/YamlExtension.php	934f61e24587a2028ea920b651257faf293ccb11
 crates/twig-bridge/src/form/twig_renderer_engine.rs	symfony/twig-bridge	Form/TwigRendererEngine.php	934f61e24587a2028ea920b651257faf293ccb11
 crates/twig-bridge/src/undefined_callable_handler.rs	symfony/twig-bridge	UndefinedCallableHandler.php	934f61e24587a2028ea920b651257faf293ccb11
 crates/twig-bridge/tests/app_variable_test.rs	symfony/twig-bridge	Tests/AppVariableTest.php	934f61e24587a2028ea920b651257faf293ccb11

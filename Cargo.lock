@@ -3582,6 +3582,8 @@ dependencies = [
  "symfony-string",
  "symfony-translation",
  "symfony-translation-contracts",
+ "symfony-twig-bridge",
+ "symfony-twig-bundle",
  "symfony-type-info",
  "symfony-validator",
  "symfony-var-dumper",
@@ -4010,6 +4012,7 @@ dependencies = [
  "symfony-config",
  "symfony-dependency-injection",
  "symfony-finder",
+ "symfony-routing",
  "symfony-translation",
  "symfony-translation-contracts",
  "symfony-var-exporter",
@@ -4051,6 +4054,7 @@ dependencies = [
  "symfony-translation",
  "symfony-translation-contracts",
  "symfony-type-info",
+ "symfony-yaml",
 ]
 
 [[package]]
@@ -4072,6 +4076,7 @@ dependencies = [
  "symfony-routing",
  "symfony-security-csrf",
  "symfony-serializer",
+ "symfony-translation-contracts",
  "symfony-twig-bridge",
 ]
 

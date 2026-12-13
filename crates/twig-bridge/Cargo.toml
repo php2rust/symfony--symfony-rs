@@ -29,12 +29,16 @@ symfony-routing = { path = "../routing" }
 # The SecurityExtension and LogoutUrlExtension.
 symfony-security-core = { path = "../security-core" }
 symfony-security-http = { path = "../security-http" }
+# The CsrfExtension's runtime.
+symfony-security-csrf = { path = "../security-csrf" }
 # The SerializerExtension's runtime.
 symfony-serializer = { path = "../serializer" }
 symfony-stopwatch = { path = "../stopwatch" }
 # The TranslationExtension.
 symfony-translation = { path = "../translation" }
 symfony-translation-contracts = { path = "../translation-contracts" }
+# The YamlExtension's dumper.
+symfony-yaml = { path = "../yaml" }
 php-value = { workspace = true }
 
 [build-dependencies]
@@ -49,7 +53,6 @@ serde_json = "1.0.154"
 # The form layout tests: assertMatchesXpath() (\DOMDocument, \DOMXPath),
 # the CSRF extension and token manager, \Locale::setDefault('en').
 symfony-dom-crawler = { path = "../dom-crawler" }
-symfony-security-csrf = { path = "../security-csrf" }
 php-intl = { workspace = true }
 # SerializerExtensionTest: the YAML encoder.
 symfony-serializer = { path = "../serializer", features = ["yaml"] }
