@@ -6,6 +6,7 @@
 
 pub mod abstract_controller;
 pub mod controller_helper;
+pub mod controller_resolver;
 pub mod redirect_controller;
 pub mod template_controller;
 

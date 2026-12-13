@@ -371,6 +371,21 @@ impl ControllerResolverInterface for ControllerResolverObject {
 ///
 /// The first argument is not a container.
 pub fn controller_resolver(class: &str, arguments: &PhpArray) -> Result<Value> {
+    controller_resolver_with(class, arguments, None)
+}
+
+/// [`controller_resolver`] of a subclass that overrides
+/// `instantiateController()`: `hook` makes the override from the
+/// container argument.
+///
+/// # Errors
+///
+/// The first argument is not a container.
+pub fn controller_resolver_with(
+    class: &str,
+    arguments: &PhpArray,
+    hook: Option<&dyn Fn(&Value) -> crate::controller_resolver::InstantiateHook>,
+) -> Result<Value> {
     let container = argument(arguments, 0, "container");
     let Some(protected) = container_of(&container) else {
         return Err(type_error(
@@ -381,11 +396,14 @@ pub fn controller_resolver(class: &str, arguments: &PhpArray) -> Result<Value> {
             &container,
         ));
     };
-    let resolver = ContainerControllerResolver::new(
+    let mut resolver = ContainerControllerResolver::new(
         ControllerContainer::DependencyInjection(Arc::new(ServiceContainer(protected))),
         program::current().classes,
         logger(&argument(arguments, 1, "logger")),
     );
+    if let Some(hook) = hook {
+        resolver = resolver.with_instantiate_hook(hook(&container));
+    }
     Ok(ControllerResolverObject::value(
         class,
         resolver.into_inner(),

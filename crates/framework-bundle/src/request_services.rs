@@ -5,10 +5,6 @@
 //! `ControllerResolver`, `router_listener` over the `router` service, and
 //! `RuntimeModeErrorRendererSelector::select()`. Not upstream's.
 //!
-//! `ControllerResolver` is `ContainerControllerResolver`: what it adds
-//! (`setContainer()` on an `AbstractController`) waits for
-//! `AbstractController`, which is not ported.
-//!
 //! Upstream: none
 
 use std::sync::Arc;
@@ -32,8 +28,7 @@ use symfony_routing::router::RouterError;
 use crate::routing::RouterObject;
 
 /// `Symfony\Bundle\FrameworkBundle\Controller\ControllerResolver`.
-pub const CONTROLLER_RESOLVER: &str =
-    "Symfony\\Bundle\\FrameworkBundle\\Controller\\ControllerResolver";
+pub const CONTROLLER_RESOLVER: &str = crate::controller::controller_resolver::CLASS;
 
 /// The `router` service as `RouterListener`'s matcher: the router matches
 /// the request (`matchRequest()`) in its shared context.
@@ -106,9 +101,7 @@ fn router_listener(arguments: &PhpArray) -> symfony_dependency_injection::Result
 /// handle a request.
 pub fn register_classes(registry: &mut ClassRegistry) {
     symfony_http_kernel::services::register_classes(registry);
-    add(registry, CONTROLLER_RESOLVER, |arguments| {
-        symfony_http_kernel::services::controller_resolver(CONTROLLER_RESOLVER, arguments)
-    });
+    crate::controller::controller_resolver::register_class(registry);
     add(registry, router_listener::CLASS, router_listener);
     crate::error_handler::register_classes(registry);
 }
