@@ -1,11 +1,12 @@
 //! DefaultMarshallerTest.php at symfony/cache. The igbinary tests are
 //! `n/a` (upstream needs the extension; this port has none).
-//! `testNativeUnserializeInvalid` stays pending: its message has the
-//! offset of PHP's `unserialize()` notice, which php-value's
-//! `unserialize()` does not give.
+//! `testNativeUnserializeInvalid` installs an error handler that returns
+//! `false`, so PHP's standard handler runs and the notice stays the last
+//! error.
 //!
 //! Upstream: symfony/cache Tests/Marshaller/DefaultMarshallerTest.php
 
+use php_value::error_handler::{self, E_ALL};
 use php_value::object::Closure;
 use php_value::serialize::serialize;
 use php_value::{PhpString, Value, php_array};
@@ -64,6 +65,16 @@ fn testNativeUnserializeNotFoundClass() {
     let e = PhpException::of(&*e).expect("a DomainException");
     assert_eq!("DomainException", e.class);
     assert_eq!("Class not found: NotExistingClass", e.message);
+}
+
+#[test]
+fn testNativeUnserializeInvalid() {
+    let marshaller = DefaultMarshaller::new(None, false).unwrap();
+    let e = error_handler::with_handler(E_ALL, |_| Ok(false), || marshaller.unmarshall(b":::"))
+        .unwrap_err();
+    let e = PhpException::of(&*e).expect("a DomainException");
+    assert_eq!("DomainException", e.class);
+    assert_eq!("unserialize(): Error at offset 0 of 3 bytes", e.message);
 }
 
 #[test]

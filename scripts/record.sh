@@ -58,6 +58,7 @@
 #   scripts/record.sh messenger-serializer-classes crates/messenger/tests/data/serializer_classes.json (stamp declarations the Serializer reflects on)
 #   scripts/record.sh cache        crates/cache/tests/data/php.json (CacheItem::expiresAfter() of DateIntervals)
 #   scripts/record.sh cache-php-array-adapter crates/cache/tests/data/php_array_adapter.json (PhpArrayAdapter::warmUp() files, hash('xxh128'))
+#   scripts/record.sh cache-sodium crates/cache/tests/data/sodium.json (sodium_crypto_box_seal() of serialize()d values)
 #   scripts/record.sh cache-php-files-adapter crates/cache/tests/data/php_files_adapter.json (PhpFilesAdapter files, ValueWrapper export)
 #   scripts/record.sh intl-data    crates/intl/Resources/data/<type>/<locale>.json (symfony/intl's data as JSON)
 #   scripts/record.sh intl         crates/intl/tests/data/intl.json (the php-icu78 service: ICU 78.3)
@@ -1671,6 +1672,15 @@ cache_php_array_adapter() {
     echo "PhpArrayAdapter vectors written to $out"
 }
 
+cache_sodium() {
+    local out=crates/cache/tests/data/sodium.json tmp
+    mkdir -p oracle/out "$(dirname "$out")"
+    tmp=$(mktemp -p oracle/out)
+    oracle oracle/recorders/cache_sodium.php > "$tmp"
+    mv "$tmp" "$out"
+    echo "Sodium sealed boxes written to $out"
+}
+
 cache_php_files_adapter() {
     local out=crates/cache/tests/data/php_files_adapter.json tmp
     mkdir -p oracle/out "$(dirname "$out")"
@@ -1753,6 +1763,7 @@ case "${1:-}" in
     cache) cache ;;
     cache-php-array-adapter) cache_php_array_adapter ;;
     cache-php-files-adapter) cache_php_files_adapter ;;
+    cache-sodium) cache_sodium ;;
     intl-data) intl_data ;;
     intl) intl ;;
     yaml) yaml ;;

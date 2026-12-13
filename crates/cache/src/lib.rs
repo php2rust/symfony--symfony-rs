@@ -21,6 +21,7 @@ pub mod array_adapter;
 pub mod cache_item;
 pub mod chain_adapter;
 mod contracts_trait;
+pub mod deflate_marshaller;
 #[cfg(feature = "dependency-injection")]
 pub mod dependency_injection;
 pub mod exception;
@@ -32,6 +33,8 @@ pub mod null_adapter;
 pub mod php_array_adapter;
 pub mod php_files_adapter;
 pub mod proxy_adapter;
+#[cfg(feature = "sodium")]
+pub mod sodium_marshaller;
 pub mod tag_aware_adapter;
 pub mod tag_aware_marshaller;
 pub mod traceable_adapter;

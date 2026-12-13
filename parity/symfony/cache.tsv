@@ -1042,18 +1042,18 @@ Tests/Marshaller/DefaultMarshallerTest.php	DefaultMarshallerTest::testIgbinaryUn
 Tests/Marshaller/DefaultMarshallerTest.php	DefaultMarshallerTest::testIgbinaryUnserializeInvalid	n/a: upstream needs the igbinary extension, which this port has not	
 Tests/Marshaller/DefaultMarshallerTest.php	DefaultMarshallerTest::testIgbinaryUnserializeNotFoundClass	n/a: upstream needs the igbinary extension, which this port has not	
 Tests/Marshaller/DefaultMarshallerTest.php	DefaultMarshallerTest::testNativeUnserialize	ported	crates/cache/tests/default_marshaller_test.rs::testNativeUnserialize
-Tests/Marshaller/DefaultMarshallerTest.php	DefaultMarshallerTest::testNativeUnserializeInvalid	pending	
+Tests/Marshaller/DefaultMarshallerTest.php	DefaultMarshallerTest::testNativeUnserializeInvalid	ported	crates/cache/tests/default_marshaller_test.rs::testNativeUnserializeInvalid
 Tests/Marshaller/DefaultMarshallerTest.php	DefaultMarshallerTest::testNativeUnserializeNotFoundClass	ported	crates/cache/tests/default_marshaller_test.rs::testNativeUnserializeNotFoundClass
 Tests/Marshaller/DefaultMarshallerTest.php	DefaultMarshallerTest::testSerialize	ported	crates/cache/tests/default_marshaller_test.rs::testSerialize
 Tests/Marshaller/DefaultMarshallerTest.php	DefaultMarshallerTest::testSerializeDebug	ported	crates/cache/tests/default_marshaller_test.rs::testSerializeDebug
-Tests/Marshaller/DeflateMarshallerTest.php	DeflateMarshallerTest::testMarshall	pending	
-Tests/Marshaller/DeflateMarshallerTest.php	DeflateMarshallerTest::testUnmarshall	pending	
-Tests/Marshaller/SodiumMarshallerTest.php	SodiumMarshallerTest::testMarshall	pending	
-Tests/Marshaller/SodiumMarshallerTest.php	SodiumMarshallerTest::testUnmarshall	pending	
-Tests/Marshaller/SodiumMarshallerTest.php	SodiumMarshallerTest::testUnmarshallDoesNotForwardUndecryptedValues	pending	
-Tests/Marshaller/SodiumMarshallerTest.php	SodiumMarshallerTest::testUnmarshallForwardsEmptyValues	pending	
-Tests/Marshaller/SodiumMarshallerTest.php	SodiumMarshallerTest::testUnmarshallThrowsOnUnencryptedValues	pending	
-Tests/Marshaller/SodiumMarshallerTest.php	SodiumMarshallerTest::testUnmarshallThrowsWhenNoKeyMatches	pending	
+Tests/Marshaller/DeflateMarshallerTest.php	DeflateMarshallerTest::testMarshall	ported	crates/cache/tests/deflate_marshaller_test.rs::testMarshall
+Tests/Marshaller/DeflateMarshallerTest.php	DeflateMarshallerTest::testUnmarshall	ported	crates/cache/tests/deflate_marshaller_test.rs::testUnmarshall
+Tests/Marshaller/SodiumMarshallerTest.php	SodiumMarshallerTest::testMarshall	ported	crates/cache/tests/sodium_marshaller_test.rs::testMarshall
+Tests/Marshaller/SodiumMarshallerTest.php	SodiumMarshallerTest::testUnmarshall	ported	crates/cache/tests/sodium_marshaller_test.rs::testUnmarshall
+Tests/Marshaller/SodiumMarshallerTest.php	SodiumMarshallerTest::testUnmarshallDoesNotForwardUndecryptedValues	ported	crates/cache/tests/sodium_marshaller_test.rs::testUnmarshallDoesNotForwardUndecryptedValues
+Tests/Marshaller/SodiumMarshallerTest.php	SodiumMarshallerTest::testUnmarshallForwardsEmptyValues	ported	crates/cache/tests/sodium_marshaller_test.rs::testUnmarshallForwardsEmptyValues
+Tests/Marshaller/SodiumMarshallerTest.php	SodiumMarshallerTest::testUnmarshallThrowsOnUnencryptedValues	ported	crates/cache/tests/sodium_marshaller_test.rs::testUnmarshallThrowsOnUnencryptedValues
+Tests/Marshaller/SodiumMarshallerTest.php	SodiumMarshallerTest::testUnmarshallThrowsWhenNoKeyMatches	ported	crates/cache/tests/sodium_marshaller_test.rs::testUnmarshallThrowsWhenNoKeyMatches
 Tests/Messenger/EarlyExpirationDispatcherTest.php	EarlyExpirationDispatcherTest::testEarlyExpiration	pending	
 Tests/Messenger/EarlyExpirationDispatcherTest.php	EarlyExpirationDispatcherTest::testFetch	pending	
 Tests/Messenger/EarlyExpirationHandlerTest.php	EarlyExpirationHandlerTest::testHandle	pending	

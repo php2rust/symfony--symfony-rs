@@ -35,9 +35,9 @@ Exception/InvalidArgumentException.php	InvalidArgumentException InvalidArgumentE
 Exception/LogicException.php	LogicException LogicException	12	ported	crates/cache/src/exception.rs
 LockRegistry.php	LockRegistry	138	pending	
 Marshaller/DefaultMarshaller.php	DefaultMarshaller	68	ported	crates/cache/src/marshaller.rs
-Marshaller/DeflateMarshaller.php	DeflateMarshaller	23	pending	
+Marshaller/DeflateMarshaller.php	DeflateMarshaller	23	ported	crates/cache/src/deflate_marshaller.rs
 Marshaller/MarshallerInterface.php	MarshallerInterface	6	ported	crates/cache/src/marshaller.rs
-Marshaller/SodiumMarshaller.php	SodiumMarshaller	44	pending	
+Marshaller/SodiumMarshaller.php	SodiumMarshaller	44	ported	crates/cache/src/sodium_marshaller.rs
 Marshaller/TagAwareMarshaller.php	TagAwareMarshaller	50	ported	crates/cache/src/tag_aware_marshaller.rs
 Messenger/EarlyExpirationDispatcher.php	EarlyExpirationDispatcher	35	pending	
 Messenger/EarlyExpirationHandler.php	EarlyExpirationHandler	53	pending	
