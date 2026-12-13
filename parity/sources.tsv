@@ -3473,6 +3473,7 @@ crates/serializer/tests/fixtures.rs	symfony/serializer	Tests/Dummy/DummyClassOne
 crates/serializer/tests/fixtures.rs	symfony/serializer	Tests/Dummy/DummyClassTwo.php	64876a1e359955e31b7de07d795249e49bc4e7d0
 crates/serializer/tests/mapping/attribute_metadata_test.rs	symfony/serializer	Tests/Mapping/AttributeMetadataTest.php	64876a1e359955e31b7de07d795249e49bc4e7d0
 crates/serializer/tests/mapping/class_metadata_test.rs	symfony/serializer	Tests/Mapping/ClassMetadataTest.php	64876a1e359955e31b7de07d795249e49bc4e7d0
+crates/serializer/tests/mapping/loader/attribute_loader_test.rs	symfony/serializer	Tests/Mapping/Loader/AttributeLoaderTest.php	64876a1e359955e31b7de07d795249e49bc4e7d0
 crates/serializer/tests/mapping/loader/context_mapping.rs	symfony/serializer	Tests/Mapping/Loader/Features/ContextMappingTestTrait.php	64876a1e359955e31b7de07d795249e49bc4e7d0
 crates/serializer/tests/mapping/loader/xml_file_loader_test.rs	symfony/serializer	Tests/Mapping/Loader/XmlFileLoaderTest.php	64876a1e359955e31b7de07d795249e49bc4e7d0
 crates/serializer/tests/mapping/loader/yaml_file_loader_test.rs	symfony/serializer	Tests/Mapping/Loader/YamlFileLoaderTest.php	64876a1e359955e31b7de07d795249e49bc4e7d0
