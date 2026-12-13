@@ -177,12 +177,16 @@ impl EntityLoaderInterface for MockEntityLoader {
     }
 }
 
-/// A `ManagerRegistry` mock: `getManagers()` gives `managers` and counts
-/// its calls; `getManagerForClass()` gives the first manager.
+/// A `ManagerRegistry` mock: `getManager()` gives the first of
+/// `managers`, `getManagers()` all of them, `getManagerForClass()` gives
+/// `manager_for_class`; the calls are counted.
 #[derive(Default)]
 pub struct StubRegistry {
     pub managers: Vec<(String, Arc<dyn ObjectManager>)>,
+    pub manager_for_class: Option<Arc<dyn ObjectManager>>,
     pub get_managers_calls: AtomicUsize,
+    pub get_manager_calls: AtomicUsize,
+    pub get_manager_for_class_calls: Mutex<Vec<String>>,
 }
 
 impl StubRegistry {
@@ -220,6 +224,7 @@ impl php2rust_doctrine_persistence::ManagerRegistry for StubRegistry {
     }
 
     fn get_manager(&self, _name: Option<&str>) -> Result<Arc<dyn ObjectManager>, Thrown> {
+        self.get_manager_calls.fetch_add(1, Ordering::SeqCst);
         self.managers
             .first()
             .map(|(_, manager)| Arc::clone(manager))
@@ -250,7 +255,11 @@ impl php2rust_doctrine_persistence::ManagerRegistry for StubRegistry {
         self.get_manager(None)?.get_repository(persistent_object)
     }
 
-    fn get_manager_for_class(&self, _class: &str) -> Result<Option<Arc<dyn ObjectManager>>, Thrown> {
-        Ok(self.managers.first().map(|(_, manager)| Arc::clone(manager)))
+    fn get_manager_for_class(&self, class: &str) -> Result<Option<Arc<dyn ObjectManager>>, Thrown> {
+        self.get_manager_for_class_calls
+            .lock()
+            .unwrap()
+            .push(class.to_owned());
+        Ok(self.manager_for_class.clone())
     }
 }

@@ -14,9 +14,8 @@ use php2rust_doctrine_event_manager::EventManager;
 use php2rust_doctrine_orm::collection_object::downcast;
 use php2rust_doctrine_orm::configuration::Configuration;
 use php2rust_doctrine_orm::entity_manager::EntityManager;
-use php2rust_doctrine_orm::entity_manager_interface::EntityManagerInterface;
 use php2rust_doctrine_orm::mapping::driver::AttributeDriver;
-use php2rust_doctrine_orm::object::EntityObject;
+use php2rust_doctrine_orm::object::{EntityObject, method, register_method};
 use symfony_doctrine_bridge::test::recorded_classes;
 
 /// The fixtures' namespace.
@@ -28,10 +27,49 @@ pub fn declare_fixtures() {
     static ONCE: Once = Once::new();
     ONCE.call_once(|| {
         recorded_classes::declare(include_str!("data/fixtures.json")).unwrap();
+        register_methods();
         if !has_type("uuid") {
             add_type("uuid", TypeArgument::Instance(Arc::new(GuidType))).unwrap();
         }
     });
+}
+
+/// `$this->$property` of an entity.
+fn read(this: &Object, property: &str) -> Value {
+    downcast::<EntityObject>(this)
+        .and_then(|entity| entity.get(property))
+        .unwrap_or(Value::Null)
+}
+
+/// `(string) $value`.
+fn string(value: &Value) -> Value {
+    value.to_php_string().map_or_else(|| Value::from(""), Value::from)
+}
+
+/// The fixtures' `__toString()` bodies.
+fn register_methods() {
+    for short in [
+        "CompositeIntIdEntity",
+        "CompositeStringIdEntity",
+        "Person",
+        "SingleAssociationToIntIdEntity",
+        "SingleIntIdEntity",
+        "SingleIntIdWithPrivateNameEntity",
+        "SingleStringCastableIdEntity",
+        "SingleStringIdEntity",
+    ] {
+        register_method(
+            &format!("{FIXTURES}{short}"),
+            "__toString",
+            method(|this, _| Ok(string(&read(this, "name")))),
+        );
+    }
+    // SingleStringCastableIdEntity's id: StringCastableObjectIdentity.
+    register_method(
+        &format!("{FIXTURES}StringCastableObjectIdentity"),
+        "__toString",
+        method(|this, _| Ok(string(&read(this, "id")))),
+    );
 }
 
 /// `createTestConfiguration()`.
@@ -46,7 +84,7 @@ pub fn create_test_configuration() -> Configuration {
 }
 
 /// `createTestEntityManager($config)`.
-pub fn create_test_entity_manager(config: Option<Configuration>) -> Arc<dyn EntityManagerInterface> {
+pub fn create_test_entity_manager(config: Option<Configuration>) -> Arc<EntityManager> {
     let config = config.unwrap_or_else(create_test_configuration);
     let mut params = PhpArray::new();
     params.insert("driver", Value::string("pdo_sqlite"));

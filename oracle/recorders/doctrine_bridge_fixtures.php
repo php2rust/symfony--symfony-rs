@@ -9,9 +9,9 @@
 // test::recorded_classes declares them in persistence's class registry and
 // the ORM's attribute registry, as a derive macro would.
 //
-// A fixture is described when its parent, if any, is a fixture too (the
-// Doctrine classes some fixtures extend, such as EntityRepository, are
-// not declared on the Rust side). Arguments name the fixture files
+// A fixture is described when its parent, if any, is a fixture too or
+// the ORM's EntityRepository (which php2rust-doctrine-orm declares); other
+// Doctrine classes some fixtures extend are not declared on the Rust side. Arguments name the fixture files
 // (without .php) to describe instead of all of them.
 //
 // Run with scripts/record.sh doctrine-bridge-fixtures.
@@ -179,7 +179,7 @@ namespace {
         }
         $reflection = new ReflectionClass($class);
         $parent = $reflection->getParentClass();
-        if (false !== $parent && !str_starts_with($parent->name, $prefix)) {
+        if (false !== $parent && !str_starts_with($parent->name, $prefix) && Doctrine\ORM\EntityRepository::class !== $parent->name) {
             fwrite(STDERR, "skipped $class: extends {$parent->name}\n");
             continue;
         }
