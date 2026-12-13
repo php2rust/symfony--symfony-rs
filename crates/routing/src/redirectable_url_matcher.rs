@@ -22,12 +22,13 @@
 
 use php_value::{Key, PhpArray, PhpString, Value};
 use symfony_http_foundation::request::Request;
+use symfony_http_foundation::request_stack::RequestHandle;
 
 use crate::exception::Error;
 use crate::php::string_argument;
 use crate::request_context::RequestContext;
 use crate::route_collection::RouteCollection;
-use crate::url_matcher::{State, UrlMatcher};
+use crate::url_matcher::{ExpressionLanguageProvider, State, UrlMatcher};
 
 const EXCEPTION_INTERFACE: &str = "Symfony\\Component\\Routing\\Exception\\ExceptionInterface";
 const RESOURCE_NOT_FOUND: &str =
@@ -116,7 +117,7 @@ impl<R: RedirectableUrlMatcherInterface> RedirectableUrlMatcher<R> {
 
     /// `match($pathinfo)`.
     pub fn match_path(&self, pathinfo: &[u8]) -> Result<PhpArray, Error> {
-        self.match_in(pathinfo, self.matcher.context())
+        self.match_in(pathinfo, self.matcher.context(), None)
     }
 
     /// `matchRequest($request)`, inherited from `UrlMatcher`: this class's
@@ -124,12 +125,26 @@ impl<R: RedirectableUrlMatcherInterface> RedirectableUrlMatcher<R> {
     pub fn match_request(&self, request: &mut Request) -> Result<PhpArray, Error> {
         let context = self.matcher.request_context(request)?;
         let pathinfo = request.get_path_info()?;
-        self.match_in(pathinfo.as_bytes(), &context)
+        let request = RequestHandle::new(request.clone());
+        self.match_in(pathinfo.as_bytes(), &context, Some(request))
     }
 
-    /// `match()` in a context.
-    fn match_in(&self, pathinfo: &[u8], context: &RequestContext) -> Result<PhpArray, Error> {
-        let mut state = State::default();
+    /// `addExpressionLanguageProvider($provider)`.
+    pub fn add_expression_language_provider(&mut self, provider: ExpressionLanguageProvider) {
+        self.matcher.add_expression_language_provider(provider);
+    }
+
+    /// `match()` in a context; `request` is `$this->request`.
+    fn match_in(
+        &self,
+        pathinfo: &[u8],
+        context: &RequestContext,
+        request: Option<RequestHandle>,
+    ) -> Result<PhpArray, Error> {
+        let mut state = State {
+            request,
+            ..State::default()
+        };
         let e = match self.matcher.match_in(pathinfo, context, &mut state, true) {
             Ok(ret) => return Ok(ret),
             Err(e) if e.is_a(RESOURCE_NOT_FOUND) => e,

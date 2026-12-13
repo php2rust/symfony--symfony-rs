@@ -4,9 +4,9 @@
 //! routing-compiled-url-matcher`): the 15 collections of
 //! `CompiledUrlMatcherDumperTest::getRouteCollections()`, whose `testDump`
 //! compares `dump()`'s PHP file (not ported), and 1,000 generated
-//! collections. The compiled routes are compared as the whole array; a
-//! collection with a condition is refused instead (`ExpressionLanguage` is
-//! not ported). Each request is matched by `CompiledUrlMatcher` and by a
+//! collections. The compiled routes are compared as the whole array
+//! (`$checkCondition`, a closure upstream, as null), and whether
+//! `$checkCondition` is set. Each request is matched by `CompiledUrlMatcher` and by a
 //! redirecting one, compared as in `url_matcher_recorded.rs`.
 //!
 //! One collection differs in its compiled form only: the 1,000 routes of
@@ -155,13 +155,7 @@ fn compiles_and_matches_as_recorded() -> Result<(), TestError> {
         let recorded = &case[2];
         let has_condition = recorded[2].as_bool() == Some(true);
         let compiled = match (compiled, recorded[0].as_str()) {
-            (Err(e), _) if has_condition => {
-                if e.class().name() != "LogicException" {
-                    failures.push(format!("{name}: a condition refused with {e:?}"));
-                }
-                continue;
-            }
-            (Ok(compiled), Some("ok")) if !has_condition => {
+            (Ok(compiled), Some("ok")) if compiled.check_condition.is_some() == has_condition => {
                 let want = array(&recorded[1])?;
                 if compiled.to_array() != want && name != TOO_LARGE {
                     failures.push(format!(

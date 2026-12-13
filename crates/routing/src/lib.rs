@@ -27,6 +27,8 @@ pub mod compiled_url_matcher_dumper;
 #[cfg(feature = "dependency-injection")]
 pub mod dependency_injection;
 pub mod exception;
+#[cfg(feature = "dependency-injection")]
+pub mod expression_language_provider;
 pub mod generator;
 pub mod loader;
 mod ordered;

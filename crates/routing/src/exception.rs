@@ -59,6 +59,11 @@ pub enum Class {
     PhpTypeError,
     /// PHP's `\Error`.
     PhpError,
+    /// PHP's `\RuntimeException`.
+    PhpRuntime,
+    /// `Symfony\Component\ExpressionLanguage\SyntaxError`: a route
+    /// condition that does not parse.
+    ExpressionSyntax,
     /// An exception `HttpFoundation`'s Request threw while `fromRequest()`
     /// read it (`SuspiciousOperationException` for an untrusted host,
     /// `ConflictingHeadersException`, ...), passed on with its class and
@@ -73,7 +78,7 @@ const INTERFACE: &str = "Symfony\\Component\\Routing\\Exception\\ExceptionInterf
 
 impl Class {
     /// The routing classes, to find one by name.
-    const ALL: [Self; 17] = [
+    const ALL: [Self; 19] = [
         Self::InvalidArgument,
         Self::InvalidParameter,
         Self::Logic,
@@ -91,6 +96,8 @@ impl Class {
         Self::PhpException,
         Self::PhpTypeError,
         Self::PhpError,
+        Self::PhpRuntime,
+        Self::ExpressionSyntax,
     ];
 
     /// The class of that name (case-insensitive, as PHP class names are),
@@ -211,6 +218,13 @@ impl Class {
             Self::PhpException => &["Exception", "Throwable"],
             Self::PhpTypeError => &["TypeError", "Error", "Throwable"],
             Self::PhpError => &["Error", "Throwable"],
+            Self::PhpRuntime => &["RuntimeException", "Exception", "Throwable"],
+            Self::ExpressionSyntax => &[
+                "Symfony\\Component\\ExpressionLanguage\\SyntaxError",
+                "LogicException",
+                "Exception",
+                "Throwable",
+            ],
             Self::HttpFoundation(class) => class.ancestry(),
             Self::NotPorted => &["NotPorted"],
         }
@@ -345,6 +359,31 @@ impl From<symfony_http_foundation::exception::Error> for Error {
             Class::HttpFoundation(error.class()),
             error.message().clone(),
         )
+    }
+}
+
+impl From<symfony_expression_language::Error> for Error {
+    /// An exception a route condition threw while it was parsed or
+    /// evaluated. A class without a routing counterpart (`\ValueError`,
+    /// `\DivisionByZeroError`, a user function's own class, ...) is
+    /// refused as not ported, with the class name before the message.
+    fn from(error: symfony_expression_language::Error) -> Self {
+        use symfony_expression_language::Class as Expression;
+        let class = match error.class() {
+            Expression::SyntaxError => Class::ExpressionSyntax,
+            Expression::LogicException => Class::PhpLogic,
+            Expression::RuntimeException => Class::PhpRuntime,
+            Expression::InvalidArgumentException => Class::PhpInvalidArgument,
+            Expression::BadMethodCallException => Class::PhpBadMethodCall,
+            Expression::Error => Class::PhpError,
+            Expression::TypeError => Class::PhpTypeError,
+            other => {
+                let mut message = format!("{}: ", other.name()).into_bytes();
+                message.extend_from_slice(error.message().as_bytes());
+                return Self::new(Class::NotPorted, message);
+            }
+        };
+        Self::new(class, error.message().clone())
     }
 }
 

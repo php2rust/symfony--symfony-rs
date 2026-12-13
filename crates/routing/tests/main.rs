@@ -31,6 +31,7 @@ mod compiled_url_matcher_recorded;
 mod compiled_url_matcher_test;
 mod container_loader_test;
 mod directory_loader_test;
+mod expression_language_provider_test;
 mod find_class_recorded;
 mod from_request_recorded;
 mod glob_file_loader_test;

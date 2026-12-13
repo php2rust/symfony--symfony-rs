@@ -231,6 +231,36 @@ fn testSchemeRequirementForNonSafeMethod() -> TestResult {
 }
 
 #[test]
+fn testCondition() -> TestResult {
+    url_matcher::testCondition(get_url_matcher)
+}
+
+#[test]
+fn testZeroCondition() -> TestResult {
+    url_matcher::testZeroCondition(get_url_matcher)
+}
+
+#[test]
+fn testZeroConditionNextToOtherConditions() -> TestResult {
+    url_matcher::testZeroConditionNextToOtherConditions(get_url_matcher)
+}
+
+#[test]
+fn testRequestCondition() -> TestResult {
+    url_matcher::testRequestCondition(get_url_matcher)
+}
+
+#[test]
+fn testRouteParametersCondition() -> TestResult {
+    url_matcher::testRouteParametersCondition(get_url_matcher)
+}
+
+#[test]
+fn testSiblingRoutes() -> TestResult {
+    url_matcher::testSiblingRoutes(get_url_matcher)
+}
+
+#[test]
 fn testSamePathWithDifferentScheme() -> TestResult {
     url_matcher::testSamePathWithDifferentScheme(get_url_matcher)
 }

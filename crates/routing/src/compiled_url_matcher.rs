@@ -16,8 +16,9 @@
 //! An expression that is not in the dumper's form fails the match that
 //! reaches it.
 //!
-//! Route conditions are not ported (see [`CompiledUrlMatcherDumper`]).
-//! `matchRequest()` matches the request's path info on a copy of the
+//! Route conditions are checked by the dumper's [`CheckCondition`]
+//! (upstream's `$checkCondition` closure), with `request` null for a
+//! condition that does not read it, as upstream. `matchRequest()` matches the request's path info on a copy of the
 //! context filled by [`RequestContext::from_request`], as [`UrlMatcher`]'s
 //! does.
 //!
@@ -35,12 +36,13 @@ use php_pcre::{Pcre, PcreError};
 use php_value::url::rawurldecode;
 use php_value::{Key, PhpArray, PhpString, Value};
 use symfony_http_foundation::request::Request;
+use symfony_http_foundation::request_stack::RequestHandle;
 
 use crate::exception::{Class, Error, concat};
 use crate::php::{preg_match, string_argument};
 use crate::redirectable_url_matcher::RedirectableUrlMatcherInterface;
 use crate::request_context::RequestContext;
-use crate::url_matcher::{NO_EXPRESSION_LANGUAGE, merge_defaults};
+use crate::url_matcher::{Conditions, create_request, merge_defaults};
 
 const REDIRECT: &str = "Symfony\\Component\\Routing\\Matcher\\CompiledUrlMatcher::redirect";
 
@@ -96,9 +98,61 @@ impl RouteEntry {
     }
 }
 
+/// `$checkCondition`, the closure upstream builds from the routes'
+/// conditions (`case $index: return $compiled;`), as data: each index,
+/// the PHP source `compile()` gave and the condition it was compiled
+/// from. A condition is evaluated with the dumper's `ExpressionLanguage`
+/// instead of running its PHP source.
+#[derive(Debug, Clone)]
+pub struct CheckCondition {
+    conditions: Vec<(i64, PhpString, PhpString)>,
+    language: Conditions,
+}
+
+impl PartialEq for CheckCondition {
+    fn eq(&self, other: &Self) -> bool {
+        self.conditions == other.conditions
+    }
+}
+
+impl CheckCondition {
+    pub(crate) fn new(conditions: Vec<(i64, PhpString, PhpString)>, language: Conditions) -> Self {
+        Self {
+            conditions,
+            language,
+        }
+    }
+
+    /// The `case`s: each index, the compiled PHP source and the
+    /// condition.
+    pub fn conditions(&self) -> &[(i64, PhpString, PhpString)] {
+        &self.conditions
+    }
+
+    /// `($this->checkCondition)($condition, $context, $request, $params)`;
+    /// an index without a case returns null.
+    pub fn check(
+        &self,
+        condition: i64,
+        context: &RequestContext,
+        request: Option<RequestHandle>,
+        params: &PhpArray,
+    ) -> Result<bool, Error> {
+        match self
+            .conditions
+            .iter()
+            .find(|(index, _, _)| *index == condition)
+        {
+            Some((_, _, expression)) => {
+                self.language.evaluate(expression, context, request, params)
+            }
+            None => Ok(false),
+        }
+    }
+}
+
 /// What `CompiledUrlMatcherDumper::getCompiledRoutes()` returns: `[$matchHost,
-/// $staticRoutes, $regexpList, $dynamicRoutes, $checkCondition]`, the last
-/// always null (conditions are not ported).
+/// $staticRoutes, $regexpList, $dynamicRoutes, $checkCondition]`.
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct CompiledRoutes {
     pub match_host: bool,
@@ -108,10 +162,13 @@ pub struct CompiledRoutes {
     pub regexp_list: Vec<(i64, PhpString)>,
     /// The dynamic routes of each mark.
     pub dynamic_routes: Vec<(i64, Vec<RouteEntry>)>,
+    /// `$checkCondition`: `None` (null) when no route has a condition.
+    pub check_condition: Option<CheckCondition>,
 }
 
 impl CompiledRoutes {
-    /// The PHP array upstream builds.
+    /// The PHP array upstream builds, with null for `$checkCondition` (a
+    /// closure upstream).
     pub fn to_array(&self) -> PhpArray {
         let mut static_routes = PhpArray::new();
         for (url, routes) in &self.static_routes {
@@ -274,7 +331,7 @@ impl<R: RedirectableUrlMatcherInterface> CompiledUrlMatcher<R> {
 
     /// `match($pathinfo)`.
     pub fn match_path(&self, pathinfo: &[u8]) -> Result<PhpArray, Error> {
-        self.match_in(pathinfo, &self.context)
+        self.match_in(pathinfo, &self.context, None)
     }
 
     /// `matchRequest($request)`: `match($request->getPathInfo())` in the
@@ -283,13 +340,19 @@ impl<R: RedirectableUrlMatcherInterface> CompiledUrlMatcher<R> {
         let mut context = self.context.clone();
         context.from_request(request)?;
         let pathinfo = request.get_path_info()?;
-        self.match_in(pathinfo.as_bytes(), &context)
+        let request = RequestHandle::new(request.clone());
+        self.match_in(pathinfo.as_bytes(), &context, Some(&request))
     }
 
-    /// `match()` in a context.
-    fn match_in(&self, pathinfo: &[u8], context: &RequestContext) -> Result<PhpArray, Error> {
+    /// `match()` in a context; `this_request` is `$this->request`.
+    fn match_in(
+        &self,
+        pathinfo: &[u8],
+        context: &RequestContext,
+        this_request: Option<&RequestHandle>,
+    ) -> Result<PhpArray, Error> {
         let mut state = State::default();
-        let ret = self.do_match(pathinfo, context, &mut state)?;
+        let ret = self.do_match(pathinfo, context, this_request, &mut state)?;
         if !ret.is_empty() {
             return Ok(ret);
         }
@@ -326,7 +389,7 @@ impl<R: RedirectableUrlMatcherInterface> CompiledUrlMatcher<R> {
                 } else {
                     pathinfo = trimmed;
                 }
-                let ret = self.do_match(&pathinfo, context, &mut state)?;
+                let ret = self.do_match(&pathinfo, context, this_request, &mut state)?;
                 if !ret.is_empty() {
                     return Self::redirect(redirector, &pathinfo, &ret, None, context);
                 }
@@ -352,7 +415,7 @@ impl<R: RedirectableUrlMatcherInterface> CompiledUrlMatcher<R> {
             if let Some((scheme, _)) = allow_schemes.first() {
                 context.set_scheme(scheme.bytes());
             }
-            let ret = self.do_match(&pathinfo, &context, &mut State::default())?;
+            let ret = self.do_match(&pathinfo, &context, this_request, &mut State::default())?;
             if !ret.is_empty() {
                 let scheme = context.scheme().clone();
                 return Self::redirect(
@@ -392,9 +455,11 @@ impl<R: RedirectableUrlMatcherInterface> CompiledUrlMatcher<R> {
         &self,
         pathinfo: &[u8],
         context: &RequestContext,
+        this_request: Option<&RequestHandle>,
         state: &mut State,
     ) -> Result<PhpArray, Error> {
         *state = State::default();
+        let mut request: Option<RequestHandle> = None;
         let decoded = rawurldecode(pathinfo);
         let pathinfo: &[u8] = if decoded.is_empty() { b"/" } else { &decoded };
         let trimmed = rtrim_slashes(pathinfo);
@@ -447,7 +512,9 @@ impl<R: RedirectableUrlMatcherInterface> CompiledUrlMatcher<R> {
                 }
             }
 
-            check_condition(entry)?;
+            if !self.check_condition(entry, context, &mut request, this_request, pathinfo, &ret)? {
+                continue;
+            }
 
             if pathinfo != b"/" && entry.has_trailing_slash == (trimmed_pathinfo == pathinfo) {
                 if supports_redirections
@@ -549,7 +616,16 @@ impl<R: RedirectableUrlMatcherInterface> CompiledUrlMatcher<R> {
                         }
                     }
 
-                    check_condition(entry)?;
+                    if !self.check_condition(
+                        entry,
+                        context,
+                        &mut request,
+                        this_request,
+                        pathinfo,
+                        &ret,
+                    )? {
+                        continue;
+                    }
 
                     if pathinfo != b"/"
                         && !has_trailing_var
@@ -596,6 +672,41 @@ impl<R: RedirectableUrlMatcherInterface> CompiledUrlMatcher<R> {
         Ok(PhpArray::new())
     }
 
+    /// `!$condition || ($this->checkCondition)($condition, $context, 0 <
+    /// $condition ? $request ??= $this->request ?:
+    /// $this->createRequest($pathinfo) : null, $ret)`.
+    fn check_condition(
+        &self,
+        entry: &RouteEntry,
+        context: &RequestContext,
+        request: &mut Option<RequestHandle>,
+        this_request: Option<&RequestHandle>,
+        pathinfo: &[u8],
+        ret: &PhpArray,
+    ) -> Result<bool, Error> {
+        let Some(condition) = entry.condition.filter(|&c| c != 0) else {
+            return Ok(true);
+        };
+        let request = if condition > 0 {
+            if request.is_none() {
+                *request = Some(match this_request {
+                    Some(this_request) => this_request.clone(),
+                    None => create_request(context, pathinfo)?,
+                });
+            }
+            request.clone()
+        } else {
+            None
+        };
+        match &self.routes.check_condition {
+            Some(check) => check.check(condition, context, request, ret),
+            None => Err(Error::new(
+                Class::PhpError,
+                "Value of type null is not callable",
+            )),
+        }
+    }
+
     /// The compiled alternatives of an expression; `None` when PHP could
     /// not compile the expression (`preg_match()` returns false).
     fn alternatives(&self, index: usize) -> Compiled {
@@ -637,15 +748,6 @@ fn pattern(pattern: &[u8]) -> Result<Option<Pcre>, Error> {
         Ok(regex) => Ok(Some(regex)),
         Err(PcreError::Compile(_)) => Ok(None),
         Err(e @ PcreError::Unsupported(_)) => Err(Error::new(Class::NotPorted, e.to_string())),
-    }
-}
-
-/// `$condition && !($this->checkCondition)(...)`: a route with a
-/// condition needs `ExpressionLanguage`.
-fn check_condition(entry: &RouteEntry) -> Result<(), Error> {
-    match entry.condition {
-        Some(c) if c != 0 => Err(Error::new(Class::PhpLogic, NO_EXPRESSION_LANGUAGE)),
-        _ => Ok(()),
     }
 }
 

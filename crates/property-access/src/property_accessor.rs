@@ -416,7 +416,9 @@ fn call(object: &Object, name: &str, arguments: &[Value]) -> Result<Value, Fail>
 
 /// `$object->$name = $value` for the objects of a crate that keep their
 /// properties themselves (Doctrine's entities): `None` for an object
-/// that is not one of them, or a property it does not declare.
+/// that is not one of them, or a property it does not declare. A
+/// `TypeError` it gives is the assignment's own (a value the declared
+/// type refuses).
 pub type PropertyWriter = fn(&Object, &str, &Value) -> Option<Result<(), Thrown>>;
 
 /// The writers [`register_property_writer`] registered.
@@ -449,7 +451,13 @@ fn assign_property(object: &Object, name: &str, value: Value) -> Result<(), Fail
             .iter()
             .find_map(|writer| writer(object, name, &value))
         {
-            return result.map_err(Fail::from);
+            return result.map_err(|thrown| {
+                if is_a_throwable(&thrown, "TypeError") {
+                    Fail::Direct(thrown)
+                } else {
+                    Fail::from(thrown)
+                }
+            });
         }
     }
     engine::write_property(object, name, value).map_err(|thrown| {

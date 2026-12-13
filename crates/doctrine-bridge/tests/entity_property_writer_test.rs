@@ -35,3 +35,38 @@ fn the_accessor_writes_a_public_property_of_an_entity() {
 
     assert_eq!(Some(Value::from("Fabien")), entity.get("name"));
 }
+
+#[test]
+fn a_value_the_declared_type_refuses_is_an_invalid_type() {
+    declare_fixtures();
+    let class = format!("{FIXTURES}SingleStringIdEntity");
+    // a typed property, as `public string $name;` declares it
+    if class_table::get(&class).is_none() {
+        let mut property = PropertyInfo::new("name").typed("string");
+        class.clone_into(&mut property.class);
+        let mut info = ClassInfo::new(class.as_str());
+        info.properties.push(property);
+        class_table::declare_class(info);
+    }
+    entity_property_writer::register();
+
+    let entity = EntityObject::instantiate(&class).unwrap();
+    let mut value = Value::Object(entity.clone());
+    let accessor = PropertyAccess::create_property_accessor();
+    let error = accessor
+        .set_value(
+            &mut value,
+            "name".into(),
+            Value::Array(php_value::php_array!["pretzels"]),
+        )
+        .unwrap_err();
+    assert_eq!(
+        "Symfony\\Component\\PropertyAccess\\Exception\\InvalidTypeException: Expected argument of type \"string\", \"array\" given at property path \"name\".",
+        error.to_string()
+    );
+    // a scalar is coerced, as PHP's coercive mode does
+    accessor
+        .set_value(&mut value, "name".into(), Value::Int(42))
+        .unwrap();
+    assert_eq!(Some(Value::from("42")), entity.get("name"));
+}

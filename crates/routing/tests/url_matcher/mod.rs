@@ -5,10 +5,11 @@
 //! assertions; `assertEquals` on arrays ignores key order, `assertSame`
 //! does not.
 //!
-//! Not here (pending in the manifest): the tests of route conditions,
-//! which need `ExpressionLanguage` (testCondition, testZeroCondition,
-//! testZeroConditionNextToOtherConditions, testRequestCondition,
-//! testRouteParametersCondition, testSiblingRoutes).
+//! testRouteParametersCondition's last `expectExceptionMessage('No routes
+//! found for "/".')` does not hold in PHP: PHP 8.4.27 throws a
+//! `NoConfigurationException` with an empty message there, for all five
+//! matcher classes (checked in the php:8.4.27-cli-bookworm image); the
+//! port asserts what PHP throws.
 //!
 //! `assertSame($originalContext, $matcher->getContext())` compares by
 //! value: the matcher owns its context.
@@ -103,6 +104,12 @@ impl R {
 
     pub fn methods(mut self, methods: &[&str]) -> Self {
         self.arguments.methods = methods.iter().map(|s| PhpString::from(*s)).collect();
+        self
+    }
+
+    /// `$route->setCondition($condition)`.
+    pub fn condition(mut self, condition: &str) -> Self {
+        self.arguments.condition = PhpString::from(condition);
         self
     }
 
@@ -712,6 +719,142 @@ pub fn testSamePathWithDifferentScheme(get: GetUrlMatcher) -> TestResult {
     ])?;
     let matcher = get(coll, None);
     assert_equals(&[("_route", "http_route")], &matcher.match_path(b"/")?);
+    Ok(())
+}
+
+pub fn testCondition(get: GetUrlMatcher) -> TestResult {
+    let coll = coll(vec![(
+        "foo",
+        route("/foo").condition("context.getMethod() == \"POST\""),
+    )])?;
+    let matcher = get(coll, None);
+
+    expect_exception(matcher.match_path(b"/foo"), RESOURCE_NOT_FOUND);
+    Ok(())
+}
+
+pub fn testZeroCondition(get: GetUrlMatcher) -> TestResult {
+    let coll = coll(vec![
+        ("foo", route("/foo").condition("0")),
+        ("bar", route("/bar/{id}").condition("0")),
+    ])?;
+    let matcher = get(coll, None);
+
+    // A static route whose condition is "0" must not match.
+    expect_exception(matcher.match_path(b"/foo"), RESOURCE_NOT_FOUND);
+
+    expect_exception(matcher.match_path(b"/bar/1"), RESOURCE_NOT_FOUND);
+    Ok(())
+}
+
+pub fn testZeroConditionNextToOtherConditions(get: GetUrlMatcher) -> TestResult {
+    let coll = coll(vec![
+        ("foo", route("/foo").condition("0")),
+        ("bar", route("/bar").condition("1")),
+    ])?;
+    let matcher = get(coll, None);
+
+    assert_equals(&[("_route", "bar")], &matcher.match_path(b"/bar")?);
+
+    expect_exception(matcher.match_path(b"/foo"), RESOURCE_NOT_FOUND);
+    Ok(())
+}
+
+pub fn testRequestCondition(get: GetUrlMatcher) -> TestResult {
+    let coll = coll(vec![
+        (
+            "bar",
+            route("/foo/{bar}").condition("request.getBaseUrl() == \"/bar\""),
+        ),
+        (
+            "foo",
+            route("/foo/{bar}").condition(
+                "request.getBaseUrl() == \"/sub/front.php\" and request.getPathInfo() == \"/foo/bar\"",
+            ),
+        ),
+    ])?;
+    let matcher = get(coll, Some(ctx("/sub/front.php", "GET", "localhost")));
+    assert_equals(
+        &[("bar", "bar"), ("_route", "foo")],
+        &matcher.match_path(b"/foo/bar")?,
+    );
+    Ok(())
+}
+
+pub fn testRouteParametersCondition(get: GetUrlMatcher) -> TestResult {
+    let coll = coll(vec![
+        (
+            "static",
+            route("/foo").condition("params['_route'] matches '/^s[a-z]+$/'"),
+        ),
+        (
+            "static-with-host",
+            route("/bar")
+                .host("en.example.com")
+                .condition("params['_route'] matches '/^s[a-z\\-]+$/'"),
+        ),
+        (
+            "dynamic1",
+            route("/foo/{id}").condition("params['id'] < 100"),
+        ),
+        (
+            "dynamic2",
+            route("/foo/{id}").condition("params['id'] > 100 and params['id'] < 1000"),
+        ),
+        (
+            "dynamic-with-slash",
+            route("/bar/{id}/").condition("params['id'] < 100"),
+        ),
+    ])?;
+    let matcher = get(
+        coll.clone(),
+        Some(ctx("/sub/front.php", "GET", "en.example.com")),
+    );
+
+    assert_equals(&[("_route", "static")], &matcher.match_path(b"/foo")?);
+    assert_equals(
+        &[("_route", "static-with-host")],
+        &matcher.match_path(b"/bar")?,
+    );
+    assert_equals(
+        &[("_route", "dynamic1"), ("id", "10")],
+        &matcher.match_path(b"/foo/10")?,
+    );
+    assert_equals(
+        &[("_route", "dynamic2"), ("id", "200")],
+        &matcher.match_path(b"/foo/200")?,
+    );
+    assert_equals(
+        &[("_route", "dynamic-with-slash"), ("id", "10")],
+        &matcher.match_path(b"/bar/10/")?,
+    );
+
+    let matcher = get(coll, None);
+
+    // PHP throws a NoConfigurationException (a ResourceNotFoundException)
+    // with an empty message, not 'No routes found for "/".' (module doc).
+    let e = expect_exception(matcher.match_path(b"/"), NO_CONFIGURATION);
+    assert!(e.is_a(RESOURCE_NOT_FOUND));
+    assert_eq!(b"", e.message().as_bytes());
+    Ok(())
+}
+
+pub fn testSiblingRoutes(get: GetUrlMatcher) -> TestResult {
+    let coll = coll(vec![
+        ("a", route("/a{a}").methods(&["POST"])),
+        ("b", route("/a{a}").methods(&["PUT"])),
+        ("c", route("/a{a}")),
+        ("d", route("/b{a}").condition("false")),
+        ("e", route("/{b}{a}").condition("false")),
+        ("f", route("/{b}{a}").requirements(&[("b", "b")])),
+    ])?;
+
+    let matcher = get(coll, None);
+    assert_equals(&[("_route", "c"), ("a", "a")], &matcher.match_path(b"/aa")?);
+    assert_equals(
+        &[("_route", "f"), ("b", "b"), ("a", "a")],
+        &matcher.match_path(b"/ba")?,
+    );
     Ok(())
 }
 
