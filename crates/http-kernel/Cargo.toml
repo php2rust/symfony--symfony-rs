@@ -34,6 +34,8 @@ php-date = { workspace = true }
 # realpath() for the welcome page.
 symfony-finder = { path = "../finder" }
 symfony-routing = { path = "../routing" }
+# The events' evaluate() (Expression, ExpressionLanguage).
+symfony-expression-language = { path = "../expression-language" }
 # FlattenException and the error renderer (ErrorListener, ErrorController).
 symfony-error-handler = { path = "../error-handler" }
 # HttpCache's Store: tempnam(), chmod(), mkdir(), rename() of its files.

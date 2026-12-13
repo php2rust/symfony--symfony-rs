@@ -7,7 +7,7 @@
 use std::fmt;
 use std::sync::Arc;
 
-use php_value::PhpString;
+use php_value::{PhpArray, PhpObject, PhpString, Value};
 
 use crate::parsed_expression::ParsedExpression;
 
@@ -27,6 +27,36 @@ impl Expression {
     /// `(string) $expression`.
     pub fn as_php_string(&self) -> &PhpString {
         &self.expression
+    }
+}
+
+impl Expression {
+    /// `Symfony\Component\ExpressionLanguage\Expression`.
+    pub const CLASS: &'static str = "Symfony\\Component\\ExpressionLanguage\\Expression";
+
+    /// `new Expression($expression)` as a PHP value.
+    pub fn object(expression: impl Into<PhpString>) -> Value {
+        Value::new_object(Self::new(expression))
+    }
+
+    /// The expression a value holds, if it is an `Expression`.
+    pub fn of(value: &Value) -> Option<&Self> {
+        match value {
+            Value::Object(object) => object.downcast_ref::<Self>(),
+            _ => None,
+        }
+    }
+}
+
+impl PhpObject for Expression {
+    fn class(&self) -> &str {
+        Self::CLASS
+    }
+
+    fn properties(&self) -> PhpArray {
+        let mut properties = PhpArray::new();
+        properties.insert("expression", Value::String(self.expression.clone()));
+        properties
     }
 }
 

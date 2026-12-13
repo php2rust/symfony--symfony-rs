@@ -143,6 +143,8 @@ pub enum PhpClass {
     /// `\ArgumentCountError`, a `\TypeError`.
     ArgumentCountError,
     ValueError,
+    /// `\UnhandledMatchError`: a `match` without a matching arm.
+    UnhandledMatchError,
     /// `Symfony\Component\HttpKernel\Exception\NearMissValueResolverException`:
     /// a value resolver that could almost resolve an argument, with the
     /// reason.
@@ -184,6 +186,7 @@ impl PhpClass {
             Self::TypeError => &["TypeError", "Error", "Throwable"],
             Self::ArgumentCountError => &["ArgumentCountError", "TypeError", "Error", "Throwable"],
             Self::ValueError => &["ValueError", "Error", "Throwable"],
+            Self::UnhandledMatchError => &["UnhandledMatchError", "Error", "Throwable"],
             Self::NearMissValueResolverException => &[
                 "Symfony\\Component\\HttpKernel\\Exception\\NearMissValueResolverException",
                 "RuntimeException",

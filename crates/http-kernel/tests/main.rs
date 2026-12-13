@@ -11,6 +11,8 @@
     reason = "test code: PHPUnit's test names, and a panic is a test failure"
 )]
 
+#[path = "common/event_fixtures.rs"]
+mod event_fixtures;
 #[path = "common/http_cache.rs"]
 mod http_cache;
 #[path = "common/method_mock.rs"]
@@ -34,8 +36,11 @@ mod cache_warmer_aggregate_test;
 mod chain_cache_clearer_test;
 mod container_controller_resolver_test;
 mod controller_argument_value_resolver_pass_test;
+mod controller_arguments_event_test;
+mod controller_attribute_event_test;
 mod controller_attributes_listener_pass_test;
 mod controller_attributes_listener_test;
+mod controller_event_test;
 mod controller_resolver_recorded;
 mod controller_resolver_test;
 mod controller_resolver_this;
