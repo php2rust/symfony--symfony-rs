@@ -576,6 +576,10 @@ impl SerializerAwareInterface for PropertyNormalizer {
 }
 
 impl SerializerComponent for PropertyNormalizer {
+    fn default_context(&self) -> Option<PhpArray> {
+        Some(self.inner.base.default_context.clone())
+    }
+
     fn debug_type(&self) -> String {
         CLASS.to_owned()
     }

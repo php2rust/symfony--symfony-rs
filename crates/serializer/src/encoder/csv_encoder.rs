@@ -568,6 +568,10 @@ impl DecoderInterface for CsvEncoder {
 }
 
 impl SerializerComponent for CsvEncoder {
+    fn default_context(&self) -> Option<PhpArray> {
+        Some(self.default_context.clone())
+    }
+
     fn debug_type(&self) -> String {
         "Symfony\\Component\\Serializer\\Encoder\\CsvEncoder".to_owned()
     }

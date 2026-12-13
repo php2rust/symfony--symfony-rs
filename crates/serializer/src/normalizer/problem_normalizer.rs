@@ -299,6 +299,10 @@ impl SerializerAwareInterface for ProblemNormalizer {
 }
 
 impl SerializerComponent for ProblemNormalizer {
+    fn default_context(&self) -> Option<PhpArray> {
+        Some(self.default_context.clone())
+    }
+
     fn debug_type(&self) -> String {
         "Symfony\\Component\\Serializer\\Normalizer\\ProblemNormalizer".to_owned()
     }
