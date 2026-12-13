@@ -308,6 +308,21 @@ fn is_equal_to_name(this: &This<'_>, args: &[Value]) -> Result<Value, Thrown> {
 
 /// The bodies by `lower-case class::lower-case method`, the class under
 /// `Tests\`.
+/// `StaticConstructorDummy::create($foo)`: `$dummy = new self();
+/// $dummy->quz = $foo; return $dummy;`
+fn static_constructor_dummy_create(_: &This<'_>, arguments: &[Value]) -> Result<Value, Thrown> {
+    // `new self()` runs the private constructor, which does nothing
+    let dummy = symfony_serializer::php::new_instance_without_constructor(&super::fixture(
+        "StaticConstructorDummy",
+    ))?;
+    php_value::reflection::engine::write_property(
+        &dummy,
+        "quz",
+        arguments.first().cloned().unwrap_or(Value::Null),
+    )?;
+    Ok(Value::Object(dummy))
+}
+
 pub fn bodies() -> HashMap<String, RustBody> {
     let list: Vec<(&str, &str, RustBody)> = vec![
         (
@@ -422,6 +437,11 @@ pub fn bodies() -> HashMap<String, RustBody> {
         ("DummyList", "__construct", dummy_list_construct),
         ("DummyList", "count", dummy_list_count),
         ("DummyList", "getIterator", dummy_list_get_iterator),
+        (
+            "Fixtures\\StaticConstructorDummy",
+            "create",
+            static_constructor_dummy_create,
+        ),
         (
             "Fixtures\\SiblingHolder",
             "__construct",

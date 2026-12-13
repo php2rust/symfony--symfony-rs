@@ -436,18 +436,41 @@ pub fn new_instance_args(class: &str, arguments: &PhpArray) -> Result<Object, Th
                             .iter()
                             .any(|p| p.name.as_bytes() == name.as_bytes()) =>
                     {
-                        rest.push(v.clone());
+                        rest.push((k.clone(), v.clone()));
                     }
                     _ => known.insert(k.clone(), v.clone()),
                 }
             }
+            let rest_names: Vec<Key> = rest.iter().map(|(k, _)| k.clone()).collect();
             let mut values = args::bind(&function, &parameters, &known)?;
-            values.extend(rest);
+            values.extend(rest.into_iter().map(|(_, v)| v));
+            if !rest_names.is_empty() {
+                VARIADIC_NAMES.with(|names| *names.borrow_mut() = Some(rest_names));
+            }
             values
         }
     };
-    engine::call(&object, "__construct", &values)?;
+    let constructed = engine::call(&object, "__construct", &values);
+    VARIADIC_NAMES.with(|names| names.borrow_mut().take());
+    constructed?;
     Ok(object)
+}
+
+thread_local! {
+    /// The names of the named arguments a variadic constructor parameter
+    /// collects, for [`take_variadic_names`].
+    static VARIADIC_NAMES: std::cell::RefCell<Option<Vec<Key>>> =
+        const { std::cell::RefCell::new(None) };
+}
+
+/// The keys PHP gives the last arguments of the constructor that
+/// [`new_instance_args`] calls now: named arguments that a variadic
+/// parameter collects keep their names (`new C(...['a' => $x])` gives
+/// `$args === ['a' => $x]`), and the argument list of a Rust
+/// `__construct` has no keys. `None` when no named argument goes to a
+/// variadic parameter; the names are for the last arguments, in order.
+pub fn take_variadic_names() -> Option<Vec<Key>> {
+    VARIADIC_NAMES.with(|names| names.borrow_mut().take())
 }
 
 /// `new $class()`.
