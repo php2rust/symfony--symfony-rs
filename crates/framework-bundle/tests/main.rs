@@ -14,6 +14,7 @@
 #[cfg(unix)]
 mod about_command_test;
 mod annotated_controller_test;
+mod autowiring_types_test;
 mod bundle_paths_test;
 mod cache_attribute_listener_test;
 mod cache_pool_clear_command_test;

@@ -50,6 +50,11 @@ pub struct EventDispatcherObject {
     /// The dispatcher's `addListener()` and `addSubscriber()`, when it
     /// has them.
     full: Option<Arc<dyn EventDispatcherInterface>>,
+    /// The parent classes of `class`, for `instanceof`.
+    parents: &'static [&'static str],
+    /// The object's `reset()`, when it has one (a services resetter
+    /// calls it).
+    reset: Option<Arc<dyn Fn() + Send + Sync>>,
 }
 
 impl EventDispatcherObject {
@@ -71,6 +76,8 @@ impl EventDispatcherObject {
             class: class.to_owned(),
             dispatcher,
             full: None,
+            parents: &[],
+            reset: None,
         }
     }
 
@@ -81,7 +88,23 @@ impl EventDispatcherObject {
             class: class.to_owned(),
             dispatcher: Arc::clone(&dispatcher) as Arc<dyn ContractsEventDispatcherInterface>,
             full: Some(dispatcher),
+            parents: &[],
+            reset: None,
         }
+    }
+
+    /// The parent classes of the object's class.
+    #[must_use]
+    pub fn with_parents(mut self, parents: &'static [&'static str]) -> Self {
+        self.parents = parents;
+        self
+    }
+
+    /// The object's `reset()` method.
+    #[must_use]
+    pub fn with_reset(mut self, reset: impl Fn() + Send + Sync + 'static) -> Self {
+        self.reset = Some(Arc::new(reset));
+        self
     }
 
     /// The object as a PHP value.
@@ -201,17 +224,27 @@ impl PhpObject for EventDispatcherObject {
             PSR_EVENT_DISPATCHER_INTERFACE,
         ]
         .iter()
+        .chain(self.parents)
         .any(|c| c.eq_ignore_ascii_case(class))
     }
 
     fn methods(&self) -> Vec<String> {
-        match self.full {
+        let mut methods = match self.full {
             Some(_) => vec!["addListener".to_owned(), "addSubscriber".to_owned()],
             None => Vec::new(),
+        };
+        if self.reset.is_some() {
+            methods.push("reset".to_owned());
         }
+        methods
     }
 
     fn call_method(&self, name: &str, arguments: &[Value]) -> Option<Result<Value, Thrown>> {
+        if name.eq_ignore_ascii_case("reset") {
+            let reset = self.reset.as_deref()?;
+            reset();
+            return Some(Ok(Value::Null));
+        }
         let full = self.full.as_deref()?;
         if name.eq_ignore_ascii_case("addListener") {
             Some(self.add_listener(full, arguments))

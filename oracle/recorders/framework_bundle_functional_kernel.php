@@ -54,6 +54,9 @@
 // - "ContainerDebug" (ContainerDebugCommandTest): symfony/console
 //   installed too, config.yml without and with debug, no_dump.yml with
 //   debug, and debug:container's runs and completions that need no intl.
+// - "AutowiringTypes" (AutowiringTypesTest): symfony/stopwatch installed
+//   too (FrameworkBundle's require-dev), config.yml without and
+//   with debug, and the classes AutowiredServices received.
 // - "Serializer" (SerializerTest): symfony/serializer, translation,
 //   property-access, property-info, uid and the two PHPDoc parsers
 //   (as FrameworkBundle's require-dev) installed too, the test file's
@@ -426,6 +429,17 @@ $cases = [
         // not have).
         'serializer' => true,
     ],
+    'AutowiringTypes' => [
+        // debug.php (debug.event_dispatcher) needs the Stopwatch class.
+        'requires' => ['symfony/stopwatch'],
+        'var_dir' => 'FBAutowiringTypesTest',
+        'kernels' => [
+            'config.yml' => ['config.yml', 'fbautowiringtypestestautowiringtypes', false],
+            'config.yml debug' => ['config.yml', 'fbautowiringtypestestautowiringtypes', true],
+        ],
+        // The classes of AutowiredServices' dispatcher and cache pool.
+        'autowired_services' => true,
+    ],
     'RunCommand' => [
         'requires' => ['symfony/console'],
         'var_dir' => 'FBRunCommandTest',
@@ -668,6 +682,14 @@ foreach ($case['kernels'] as $key => [$rootConfig, $environment, $debug]) {
                 'date' => date('Y-m-d'),
             ];
         }
+    }
+    // AutowiringTypesTest: what AutowiredServices received.
+    if (isset($case['autowired_services'])) {
+        $services = $container->get('test.service_container')->get('test.autowiring_types.autowired_services');
+        $kernels[$key]['autowired_services'] = [
+            'dispatcher' => get_class($services->getDispatcher()),
+            'cache_pool' => get_class($services->getCachePool()),
+        ];
     }
     // SerializerTest: what each test reads of the test container.
     if (isset($case['serializer'])) {
