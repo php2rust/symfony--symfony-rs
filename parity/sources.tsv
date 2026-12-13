@@ -2914,6 +2914,7 @@ crates/routing/src/exception.rs	symfony/routing	Exception/ResourceNotFoundExcept
 crates/routing/src/exception.rs	symfony/routing	Exception/RouteCircularReferenceException.php	f3fefc6cad3748d538be970ca81b71f06d7aa8b3
 crates/routing/src/exception.rs	symfony/routing	Exception/RouteNotFoundException.php	f3fefc6cad3748d538be970ca81b71f06d7aa8b3
 crates/routing/src/exception.rs	symfony/routing	Exception/RuntimeException.php	f3fefc6cad3748d538be970ca81b71f06d7aa8b3
+crates/routing/src/expression_language_provider.rs	symfony/routing	Matcher/ExpressionLanguageProvider.php	f3fefc6cad3748d538be970ca81b71f06d7aa8b3
 crates/routing/src/generator.rs	symfony/routing	Generator/UrlGenerator.php	f3fefc6cad3748d538be970ca81b71f06d7aa8b3
 crates/routing/src/generator.rs	symfony/routing	Tests/Generator/UrlGeneratorTest.php	f3fefc6cad3748d538be970ca81b71f06d7aa8b3
 crates/routing/src/lib.rs	symfony/routing	Matcher/UrlMatcher.php	f3fefc6cad3748d538be970ca81b71f06d7aa8b3
@@ -2977,6 +2978,7 @@ crates/routing/tests/compiled_url_matcher_dumper_test.rs	symfony/routing	Tests/M
 crates/routing/tests/compiled_url_matcher_test.rs	symfony/routing	Tests/Matcher/CompiledUrlMatcherTest.php	f3fefc6cad3748d538be970ca81b71f06d7aa8b3
 crates/routing/tests/container_loader_test.rs	symfony/routing	Tests/Loader/ContainerLoaderTest.php	f3fefc6cad3748d538be970ca81b71f06d7aa8b3
 crates/routing/tests/directory_loader_test.rs	symfony/routing	Tests/Loader/DirectoryLoaderTest.php	f3fefc6cad3748d538be970ca81b71f06d7aa8b3
+crates/routing/tests/expression_language_provider_test.rs	symfony/routing	Tests/Matcher/ExpressionLanguageProviderTest.php	f3fefc6cad3748d538be970ca81b71f06d7aa8b3
 crates/routing/tests/glob_file_loader_test.rs	symfony/routing	Tests/Loader/GlobFileLoaderTest.php	f3fefc6cad3748d538be970ca81b71f06d7aa8b3
 crates/routing/tests/object_loader_test.rs	symfony/routing	Tests/Loader/ObjectLoaderTest.php	f3fefc6cad3748d538be970ca81b71f06d7aa8b3
 crates/routing/tests/php_file_loader_test.rs	symfony/routing	Tests/Loader/PhpFileLoaderTest.php	f3fefc6cad3748d538be970ca81b71f06d7aa8b3

@@ -10,9 +10,12 @@
 //! as a PHP file for `require`, is not ported (owner, November 24, as for
 //! [`CompiledUrlGeneratorDumper`]).
 //!
-//! Not ported: route conditions, which need `ExpressionLanguage`; a route
-//! with a condition throws upstream's `\LogicException` for a missing
-//! `ExpressionLanguage` component, as PHP does without that component. The
+//! Each route condition is compiled by an `ExpressionLanguage` with the
+//! providers of
+//! [`CompiledUrlMatcherDumper::add_expression_language_provider`]; equal
+//! compiled sources share an index (positive when the source reads
+//! `$request`), and `$checkCondition` is data ([`CheckCondition`]) that
+//! evaluates each condition with that `ExpressionLanguage`. The
 //! retry with smaller chunks when PCRE finds a regular expression too
 //! large is not reproduced: [`CompiledUrlMatcher`] does not compile the
 //! whole expression, so each one holds all the routes of its modifiers.
@@ -22,6 +25,7 @@
 //! Upstream: symfony/routing Matcher/Dumper/CompiledUrlMatcherDumper.php Matcher/Dumper/MatcherDumper.php Matcher/Dumper/MatcherDumperInterface.php
 //!
 //! [`CompiledUrlMatcher`]: crate::compiled_url_matcher::CompiledUrlMatcher
+//! [`CheckCondition`]: crate::compiled_url_matcher::CheckCondition
 //! [`CompiledUrlGeneratorDumper`]: crate::compiled_url_generator_dumper::CompiledUrlGeneratorDumper
 
 use std::sync::LazyLock;
@@ -29,13 +33,13 @@ use std::sync::LazyLock;
 use php_pcre::{Pcre, PcreError};
 use php_value::{Key, PhpArray, PhpString, Value};
 
-use crate::compiled_url_matcher::{CompiledRoutes, RouteEntry, Vars};
+use crate::compiled_url_matcher::{CheckCondition, CompiledRoutes, RouteEntry, Vars};
 use crate::exception::{Class, Error};
 use crate::php::{isset, preg_match};
 use crate::route::Route;
 use crate::route_collection::RouteCollection;
 use crate::static_prefix_collection::{Item, StaticPrefixCollection};
-use crate::url_matcher::NO_EXPRESSION_LANGUAGE;
+use crate::url_matcher::{Conditions, ExpressionLanguageProvider};
 
 /// `'#^.\^(.*)\$.[a-zA-Z]*$#'`: the body of a compiled route regex.
 static BODY: LazyLock<Result<Pcre, PcreError>> =
@@ -49,6 +53,34 @@ static TRAILING_VARIABLE: LazyLock<Result<Pcre, PcreError>> =
 #[derive(Debug, Clone)]
 pub struct CompiledUrlMatcherDumper {
     routes: RouteCollection,
+    conditions: Conditions,
+}
+
+/// `$conditions`: each compiled condition with its index and the
+/// condition it was compiled from.
+struct ConditionList {
+    language: Conditions,
+    list: Vec<(PhpString, i64, PhpString)>,
+}
+
+impl ConditionList {
+    /// `$conditions[$compiled] ??= (str_contains($compiled, '$request') ? 1
+    /// : -1) * \count($conditions)`, `$conditions` starting with `'' =>
+    /// null`.
+    fn index(&mut self, condition: &PhpString) -> Result<i64, Error> {
+        let compiled = self.language.compile(condition)?;
+        if let Some((_, index, _)) = self.list.iter().find(|(c, _, _)| *c == compiled) {
+            return Ok(*index);
+        }
+        let count = i64::try_from(self.list.len() + 1).unwrap_or(i64::MAX);
+        let index = if compiled.as_bytes().windows(8).any(|w| w == b"$request") {
+            count
+        } else {
+            -count
+        };
+        self.list.push((compiled, index, condition.clone()));
+        Ok(index)
+    }
 }
 
 /// A route of the dynamic tree: `[$name, $regex, $vars, $route,
@@ -101,7 +133,15 @@ type Grouped = (Vec<(PhpString, Vec<StaticRoute>)>, Vec<(PhpString, Route)>);
 impl CompiledUrlMatcherDumper {
     /// `new CompiledUrlMatcherDumper($routes)`.
     pub fn new(routes: RouteCollection) -> Self {
-        Self { routes }
+        Self {
+            routes,
+            conditions: Conditions::default(),
+        }
+    }
+
+    /// `addExpressionLanguageProvider($provider)`.
+    pub fn add_expression_language_provider(&mut self, provider: ExpressionLanguageProvider) {
+        self.conditions.add_provider(provider);
     }
 
     /// `getRoutes()`.
@@ -155,14 +195,30 @@ impl CompiledUrlMatcherDumper {
         }
 
         let (static_routes, dynamic_routes) = group_static_routes(&compiled)?;
-        let static_routes = compile_static_routes(static_routes)?;
-        let (regexp_list, dynamic_routes) = compile_dynamic_routes(&dynamic_routes, match_host)?;
+        let mut conditions = ConditionList {
+            language: self.conditions.clone(),
+            list: Vec::new(),
+        };
+        let static_routes = compile_static_routes(static_routes, &mut conditions)?;
+        let (regexp_list, dynamic_routes) =
+            compile_dynamic_routes(&dynamic_routes, match_host, &mut conditions)?;
 
+        let check_condition = (!conditions.list.is_empty()).then(|| {
+            CheckCondition::new(
+                conditions
+                    .list
+                    .into_iter()
+                    .map(|(compiled, index, condition)| (index, compiled, condition))
+                    .collect(),
+                conditions.language,
+            )
+        });
         Ok(CompiledRoutes {
             match_host,
             static_routes,
             regexp_list,
             dynamic_routes,
+            check_condition,
         })
     }
 }
@@ -288,6 +344,7 @@ fn host_pattern(host_regex: Option<&[u8]>) -> Result<Option<Pcre>, Error> {
 /// `compileStaticRoutes($staticRoutes, $conditions)`.
 fn compile_static_routes(
     static_routes: Vec<(PhpString, Vec<StaticRoute>)>,
+    conditions: &mut ConditionList,
 ) -> Result<Vec<(PhpString, Vec<RouteEntry>)>, Error> {
     let mut compiled_routes = Vec::new();
     for (url, routes) in static_routes {
@@ -312,6 +369,7 @@ fn compile_static_routes(
                 vars,
                 has_trailing_slash,
                 false,
+                conditions,
             )?);
         }
         compiled_routes.push((url, entries));
@@ -326,6 +384,7 @@ fn compile_static_routes(
 fn compile_dynamic_routes(
     collection: &[(PhpString, Route)],
     match_host: bool,
+    conditions: &mut ConditionList,
 ) -> Result<(Vec<(i64, PhpString)>, Vec<(i64, Vec<RouteEntry>)>), Error> {
     if collection.is_empty() {
         return Ok((Vec::new(), Vec::new()));
@@ -445,7 +504,7 @@ fn compile_dynamic_routes(
                 );
             }
 
-            compile_static_prefix_collection(&tree, &mut state, 0)?;
+            compile_static_prefix_collection(&tree, &mut state, 0, conditions)?;
         }
         if match_host {
             state.regex.push(b')');
@@ -557,6 +616,7 @@ fn compile_static_prefix_collection(
     tree: &StaticPrefixCollection<Leaf>,
     state: &mut State,
     prefix_len: usize,
+    conditions: &mut ConditionList,
 ) -> Result<(), Error> {
     let mut prev_regex: Option<PhpString> = None;
 
@@ -570,7 +630,12 @@ fn compile_static_prefix_collection(
                 rx.extend_from_slice(b"(?");
                 state.mark += rx.len();
                 state.regex.extend(rx);
-                compile_static_prefix_collection(route, state, prefix_len + prefix.len())?;
+                compile_static_prefix_collection(
+                    route,
+                    state,
+                    prefix_len + prefix.len(),
+                    conditions,
+                )?;
                 state.regex.push(b')');
                 state.mark_tail += 1;
                 continue;
@@ -587,6 +652,7 @@ fn compile_static_prefix_collection(
             Vars::Names(vars),
             leaf.has_trailing_slash,
             leaf.has_trailing_var,
+            conditions,
         )?;
 
         if prev_regex.as_ref() == Some(compiled.regex()) {
@@ -624,6 +690,7 @@ fn compile_route(
     vars: Vars,
     has_trailing_slash: bool,
     has_trailing_var: bool,
+    conditions: &mut ConditionList,
 ) -> Result<RouteEntry, Error> {
     let mut defaults = route.defaults().clone();
     let name = if isset(&defaults, b"_canonical_route")
@@ -634,9 +701,11 @@ fn compile_route(
         Value::String(name.clone())
     };
 
-    if !route.condition().is_empty() {
-        return Err(Error::new(Class::PhpLogic, NO_EXPRESSION_LANGUAGE));
-    }
+    let condition = if route.condition().is_empty() {
+        None
+    } else {
+        Some(conditions.index(route.condition())?)
+    };
 
     let mut ret = PhpArray::new();
     ret.insert(Key::from_bytes(b"_route"), name);
@@ -649,7 +718,7 @@ fn compile_route(
         schemes: flip(route.schemes()),
         has_trailing_slash,
         has_trailing_var,
-        condition: None,
+        condition,
     })
 }
 

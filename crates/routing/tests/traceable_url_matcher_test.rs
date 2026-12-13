@@ -1,20 +1,20 @@
 //! Port of Symfony\Component\Routing\Tests\Matcher\TraceableUrlMatcherTest.php
 //! on [`TraceableUrlMatcher`]. The class extends `UrlMatcherTest`
 //! upstream: the inherited tests run here too, from `url_matcher/mod.rs`.
-//! `test()` and `testRoutesWithConditions()` stay pending: their routes
-//! have conditions, which the matcher does not evaluate.
+//! `$context->setMethod('POST')` on the context the matcher shares is
+//! `set_context()` with the changed context: the matcher owns its context.
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
 //! Upstream: symfony/routing Tests/Matcher/TraceableUrlMatcherTest.php
 
-use php_value::PhpArray;
-use symfony_http_foundation::request::Request;
+use php_value::{Key, PhpArray, PhpString, Value};
+use symfony_http_foundation::request::{Create, Request};
 use symfony_routing::exception::Error;
 use symfony_routing::request_context::RequestContext;
 use symfony_routing::route_collection::RouteCollection;
 use symfony_routing::traceable_url_matcher::{ROUTE_ALMOST_MATCHES, Trace, TraceableUrlMatcher};
-use url_matcher::{Matcher, TestResult, coll, route};
+use url_matcher::{Matcher, TestResult, coll, request, route};
 
 use crate::url_matcher;
 
@@ -43,6 +43,117 @@ fn get_url_matcher(routes: RouteCollection, context: Option<RequestContext>) -> 
 /// `getLevels($traces)`.
 fn get_levels(traces: &[Trace]) -> Vec<i64> {
     traces.iter().map(|trace| trace.level).collect()
+}
+
+#[test]
+fn test() -> TestResult {
+    let coll = coll(vec![
+        ("foo", route("/foo").methods(&["POST"])),
+        ("bar", route("/bar/{id}").requirements(&[("id", "\\d+")])),
+        (
+            "bar1",
+            route("/bar/{name}")
+                .requirements(&[("id", "\\w+")])
+                .methods(&["POST"]),
+        ),
+        ("bar2", route("/foo").host("baz")),
+        ("bar3", route("/foo1").host("baz")),
+        (
+            "bar4",
+            route("/foo2")
+                .host("baz")
+                .condition("context.getMethod() == \"GET\""),
+        ),
+    ])?;
+
+    let mut context = RequestContext::default();
+    context.set_host("baz");
+
+    let mut matcher = TraceableUrlMatcher::new(coll, context.clone());
+    let traces = matcher.get_traces(b"/babar")?;
+    assert_eq!(vec![0, 0, 0, 0, 0, 0], get_levels(&traces));
+
+    let traces = matcher.get_traces(b"/foo")?;
+    assert_eq!(vec![1, 0, 0, 2], get_levels(&traces));
+
+    let traces = matcher.get_traces(b"/bar/12")?;
+    assert_eq!(vec![0, 2], get_levels(&traces));
+
+    let traces = matcher.get_traces(b"/bar/dd")?;
+    assert_eq!(vec![0, 1, 1, 0, 0, 0], get_levels(&traces));
+
+    let traces = matcher.get_traces(b"/foo1")?;
+    assert_eq!(vec![0, 0, 0, 0, 2], get_levels(&traces));
+
+    context.set_method("POST");
+    matcher.set_context(context);
+    let traces = matcher.get_traces(b"/foo")?;
+    assert_eq!(vec![2], get_levels(&traces));
+
+    let traces = matcher.get_traces(b"/bar/dd")?;
+    assert_eq!(vec![0, 1, 2], get_levels(&traces));
+
+    let traces = matcher.get_traces(b"/foo2")?;
+    assert_eq!(vec![0, 0, 0, 0, 0, 1], get_levels(&traces));
+    Ok(())
+}
+
+#[test]
+fn testRoutesWithConditions() -> TestResult {
+    let routes = coll(vec![
+        (
+            "foo",
+            route("/foo")
+                .host("baz")
+                .condition("request.headers.get('User-Agent') matches '/firefox/i'"),
+        ),
+        (
+            "bar",
+            route("/bar/{id}")
+                .host("baz")
+                .condition("params['id'] < 100"),
+        ),
+    ])?;
+
+    let mut context = RequestContext::default();
+    context.set_host("baz");
+
+    let matcher = TraceableUrlMatcher::new(routes, context);
+
+    let mut not_matching_request = request("/foo", "GET")?;
+    let traces = matcher.get_traces_for_request(&mut not_matching_request)?;
+    assert_eq!(
+        "Condition \"request.headers.get('User-Agent') matches '/firefox/i'\" does not evaluate to \"true\"",
+        traces[0].log
+    );
+
+    let mut server = PhpArray::new();
+    server.insert(
+        Key::from_bytes(b"HTTP_USER_AGENT"),
+        Value::string("Firefox"),
+    );
+    let mut matching_request = Request::create_with(
+        "/foo",
+        Create {
+            method: Some(PhpString::from("GET")),
+            server,
+            ..Create::default()
+        },
+    )?;
+    let traces = matcher.get_traces_for_request(&mut matching_request)?;
+    assert_eq!("Route matches!", traces[0].log);
+
+    let mut not_matching_request = request("/bar/1000", "GET")?;
+    let traces = matcher.get_traces_for_request(&mut not_matching_request)?;
+    assert_eq!(
+        "Condition \"params['id'] < 100\" does not evaluate to \"true\"",
+        traces[1].log
+    );
+
+    let mut matching_request = request("/bar/10", "GET")?;
+    let traces = matcher.get_traces_for_request(&mut matching_request)?;
+    assert_eq!("Route matches!", traces[1].log);
+    Ok(())
 }
 
 #[test]
@@ -268,6 +379,36 @@ fn testSchemeRequirement() -> TestResult {
 #[test]
 fn testSchemeRequirementForNonSafeMethod() -> TestResult {
     url_matcher::testSchemeRequirementForNonSafeMethod(get_url_matcher)
+}
+
+#[test]
+fn testCondition() -> TestResult {
+    url_matcher::testCondition(get_url_matcher)
+}
+
+#[test]
+fn testZeroCondition() -> TestResult {
+    url_matcher::testZeroCondition(get_url_matcher)
+}
+
+#[test]
+fn testZeroConditionNextToOtherConditions() -> TestResult {
+    url_matcher::testZeroConditionNextToOtherConditions(get_url_matcher)
+}
+
+#[test]
+fn testRequestCondition() -> TestResult {
+    url_matcher::testRequestCondition(get_url_matcher)
+}
+
+#[test]
+fn testRouteParametersCondition() -> TestResult {
+    url_matcher::testRouteParametersCondition(get_url_matcher)
+}
+
+#[test]
+fn testSiblingRoutes() -> TestResult {
+    url_matcher::testSiblingRoutes(get_url_matcher)
 }
 
 #[test]

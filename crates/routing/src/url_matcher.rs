@@ -16,33 +16,40 @@
 //! not compile fails the match when it is reached, as PHP's lazy
 //! `compile()` does. Path and host regexes are compiled once per matcher.
 //!
-//! Not ported: route conditions, which need `ExpressionLanguage`. A route
-//! with a condition throws upstream's `\LogicException` for a missing
-//! `ExpressionLanguage` component when it is reached, which is what PHP
-//! does without that component.
+//! A route condition is evaluated by an `ExpressionLanguage` made once
+//! per matcher with the providers of
+//! [`UrlMatcher::add_expression_language_provider`] ([`Conditions`]), on
+//! `context` (a [`RequestContextObject`] of a copy of the context: a setter
+//! a condition calls does not change the matcher's context), `request`
+//! (the request `matchRequest()` matches, else `createRequest()`'s) and
+//! `params` (the route's attributes).
 //!
 //! `matchRequest()` (RequestMatcherInterface.php) matches the request's
 //! path info on a copy of the context filled by
 //! [`RequestContext::from_request`]; the matcher's own context is never
-//! changed, which is what upstream's `finally` restores. `$this->request`,
-//! which only route conditions read, is not kept.
+//! changed, which is what upstream's `finally` restores. Conditions see a
+//! copy of the request as `request`.
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
 //! Upstream: symfony/routing Matcher/UrlMatcher.php Matcher/UrlMatcherInterface.php Matcher/RequestMatcherInterface.php
 
 use std::collections::HashMap;
-use std::sync::{Arc, LazyLock, Mutex};
+use std::sync::{Arc, LazyLock, Mutex, OnceLock};
 
 use php_pcre::{Pcre, PcreError};
 use php_value::url::rawurldecode;
 use php_value::{Key, PhpArray, PhpString, Value};
-use symfony_http_foundation::request::Request;
+use symfony_expression_language::{ExpressionFunctionProvider, ExpressionLanguage};
+use symfony_http_foundation::request::{Create, Request};
+use symfony_http_foundation::request_object::RequestObject;
+use symfony_http_foundation::request_stack::RequestHandle;
 
 use crate::compiled_route::CompiledRoute;
 use crate::exception::{Class, Error, concat};
 use crate::php::{isset, preg_match, truthy};
 use crate::request_context::RequestContext;
+use crate::request_context_object::RequestContextObject;
 use crate::route::{Arguments, Route};
 use crate::route_collection::RouteCollection;
 
@@ -66,9 +73,118 @@ impl RequirementStatus {
     }
 }
 
-/// The message `getExpressionLanguage()` throws without the
-/// `ExpressionLanguage` component.
-pub(crate) const NO_EXPRESSION_LANGUAGE: &str = "Unable to use expressions as the Symfony ExpressionLanguage component is not installed. Try running \"composer require symfony/expression-language\".";
+/// An `ExpressionFunctionProviderInterface` for route conditions.
+pub type ExpressionLanguageProvider = Arc<dyn ExpressionFunctionProvider + Send + Sync>;
+
+/// `$expressionLanguageProviders` and `getExpressionLanguage()`: the
+/// `ExpressionLanguage` of route conditions, made when the first condition
+/// needs it with the providers added before.
+#[derive(Clone, Default)]
+pub(crate) struct Conditions {
+    providers: Vec<ExpressionLanguageProvider>,
+    language: OnceLock<Arc<ExpressionLanguage>>,
+}
+
+impl std::fmt::Debug for Conditions {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("Conditions")
+            .field("providers", &self.providers.len())
+            .finish_non_exhaustive()
+    }
+}
+
+impl Conditions {
+    /// `addExpressionLanguageProvider($provider)`.
+    pub(crate) fn add_provider(&mut self, provider: ExpressionLanguageProvider) {
+        self.providers.push(provider);
+    }
+
+    /// `getExpressionLanguage()`: `new ExpressionLanguage(null,
+    /// $this->expressionLanguageProviders)`, once.
+    pub(crate) fn language(&self) -> Result<Arc<ExpressionLanguage>, Error> {
+        if let Some(language) = self.language.get() {
+            return Ok(Arc::clone(language));
+        }
+        let providers: Vec<&dyn ExpressionFunctionProvider> = self
+            .providers
+            .iter()
+            .map(|p| &**p as &dyn ExpressionFunctionProvider)
+            .collect();
+        let language = Arc::new(ExpressionLanguage::with(None, &providers)?);
+        Ok(Arc::clone(self.language.get_or_init(|| language)))
+    }
+
+    /// `getExpressionLanguage()->compile($condition, ['context',
+    /// 'request', 'params'])`.
+    pub(crate) fn compile(&self, condition: &PhpString) -> Result<PhpString, Error> {
+        let names = PhpArray::list(
+            ["context", "request", "params"]
+                .into_iter()
+                .map(Value::from),
+        );
+        Ok(self
+            .language()?
+            .compile(condition.to_string_lossy().into_owned(), &names)?)
+    }
+
+    /// Whether `$condition` evaluates to a truthy value on `context`,
+    /// `request` and `params`.
+    pub(crate) fn evaluate(
+        &self,
+        condition: &PhpString,
+        context: &RequestContext,
+        request: Option<RequestHandle>,
+        params: &PhpArray,
+    ) -> Result<bool, Error> {
+        let language = self.language()?;
+        let mut values = PhpArray::new();
+        values.insert(
+            Key::from_bytes(b"context"),
+            RequestContextObject::value(context.clone()),
+        );
+        values.insert(
+            Key::from_bytes(b"request"),
+            request.map_or(Value::Null, RequestObject::value),
+        );
+        values.insert(Key::from_bytes(b"params"), Value::Array(params.clone()));
+        let value = language.evaluate(condition.to_string_lossy().into_owned(), &values)?;
+        Ok(truthy(&value))
+    }
+}
+
+/// `createRequest($pathinfo)`: a request for the context and the path.
+pub(crate) fn create_request(
+    context: &RequestContext,
+    pathinfo: &[u8],
+) -> Result<RequestHandle, Error> {
+    let base_url = context.base_url().as_bytes();
+    let uri = concat(&[
+        context.scheme().as_bytes(),
+        b"://",
+        context.host().as_bytes(),
+        base_url,
+        pathinfo,
+    ]);
+    let mut server = PhpArray::new();
+    server.insert(
+        Key::from_bytes(b"SCRIPT_FILENAME"),
+        Value::String(context.base_url().clone()),
+    );
+    server.insert(
+        Key::from_bytes(b"SCRIPT_NAME"),
+        Value::String(context.base_url().clone()),
+    );
+    let request = Request::create_with(
+        uri,
+        Create {
+            method: Some(context.method().clone()),
+            parameters: context.parameters().clone(),
+            server,
+            ..Create::default()
+        },
+    )?;
+    Ok(RequestHandle::new(request))
+}
 
 /// `'#\{[\w\x80-\xFF]+\}/?$#'`: a path ending in a variable.
 static TRAILING_VARIABLE: LazyLock<Option<Pcre>> =
@@ -87,6 +203,8 @@ pub(crate) struct State {
     pub(crate) allow_schemes: Vec<PhpString>,
     pub(crate) trailing_slash_schemes: Vec<PhpString>,
     pub(crate) traces: Option<Vec<Trace>>,
+    /// `$this->request`: the request `matchRequest()` matches.
+    pub(crate) request: Option<RequestHandle>,
 }
 
 /// `TraceableUrlMatcher::ROUTE_DOES_NOT_MATCH`.
@@ -148,6 +266,7 @@ pub struct UrlMatcher {
     routes: RouteCollection,
     context: RequestContext,
     patterns: Mutex<HashMap<Vec<u8>, Compiled>>,
+    conditions: Conditions,
 }
 
 impl std::fmt::Debug for UrlMatcher {
@@ -173,7 +292,15 @@ impl UrlMatcher {
             routes,
             context,
             patterns: Mutex::new(HashMap::new()),
+            conditions: Conditions::default(),
         }
+    }
+
+    /// `addExpressionLanguageProvider($provider)`: its functions are
+    /// available to route conditions (once the matcher's first condition
+    /// made the `ExpressionLanguage`, later providers are not used).
+    pub fn add_expression_language_provider(&mut self, provider: ExpressionLanguageProvider) {
+        self.conditions.add_provider(provider);
     }
 
     /// `getContext()`.
@@ -209,7 +336,11 @@ impl UrlMatcher {
     pub fn match_request(&self, request: &mut Request) -> Result<PhpArray, Error> {
         let context = self.request_context(request)?;
         let pathinfo = request.get_path_info()?;
-        self.match_in(pathinfo.as_bytes(), &context, &mut State::default(), false)
+        let mut state = State {
+            request: Some(RequestHandle::new(request.clone())),
+            ..State::default()
+        };
+        self.match_in(pathinfo.as_bytes(), &context, &mut state, false)
     }
 
     /// `(clone $this->context)->fromRequest($request)`.
@@ -230,6 +361,7 @@ impl UrlMatcher {
     ) -> Result<PhpArray, Error> {
         *state = State {
             traces: state.traces.take(),
+            request: state.request.take(),
             ..State::default()
         };
         let decoded = rawurldecode(pathinfo);
@@ -374,7 +506,8 @@ impl UrlMatcher {
             }
             let attributes = get_attributes(route, name, matches);
 
-            let status = handle_route_requirements(route)?;
+            let status =
+                self.handle_route_requirements(pathinfo, context, state, route, &attributes)?;
 
             if status == RequirementStatus::Mismatch {
                 state.add_trace(
@@ -534,6 +667,35 @@ impl UrlMatcher {
         Ok(())
     }
 
+    /// `handleRouteRequirements($pathinfo, $name, $route,
+    /// $routeParameters)`: a route whose condition is not truthy does not
+    /// match.
+    fn handle_route_requirements(
+        &self,
+        pathinfo: &[u8],
+        context: &RequestContext,
+        state: &State,
+        route: &Route,
+        route_parameters: &PhpArray,
+    ) -> Result<RequirementStatus, Error> {
+        // expression condition
+        if !route.condition().is_empty() {
+            let request = match &state.request {
+                Some(request) => request.clone(),
+                None => create_request(context, pathinfo)?,
+            };
+            if !self.conditions.evaluate(
+                route.condition(),
+                context,
+                Some(request),
+                route_parameters,
+            )? {
+                return Ok(RequirementStatus::Mismatch);
+            }
+        }
+        Ok(RequirementStatus::Match)
+    }
+
     /// `preg_match($regex, ...)`'s compilation, cached.
     fn pattern(&self, pattern: &[u8]) -> Result<Compiled, Error> {
         let mut cache = match self.patterns.lock() {
@@ -627,15 +789,6 @@ fn get_attributes(route: &Route, name: &PhpString, mut attributes: PhpArray) -> 
     }
 
     merge_defaults(&attributes, defaults)
-}
-
-/// `handleRouteRequirements(...)`: a route with a condition needs
-/// `ExpressionLanguage`.
-fn handle_route_requirements(route: &Route) -> Result<RequirementStatus, Error> {
-    if !route.condition().is_empty() {
-        return Err(Error::new(Class::PhpLogic, NO_EXPRESSION_LANGUAGE));
-    }
-    Ok(RequirementStatus::Match)
 }
 
 /// `mergeDefaults($params, $defaults)`: each parameter with a string key
