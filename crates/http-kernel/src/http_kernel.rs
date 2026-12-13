@@ -166,7 +166,7 @@ fn dispatch(
         .map_err(crate::exception::from_box)
 }
 
-fn foundation(error: FoundationError) -> Throwable {
+pub(crate) fn foundation(error: FoundationError) -> Throwable {
     Arc::new(error)
 }
 

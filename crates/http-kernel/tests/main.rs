@@ -102,6 +102,7 @@ mod routable_fragment_renderer_test;
 mod router_data_collector_test;
 mod router_listener_recorded;
 mod router_listener_test;
+mod serialize_controller_result_listener_test;
 mod service_value_resolver_test;
 mod session_listener_test;
 mod session_value_resolver_test;
