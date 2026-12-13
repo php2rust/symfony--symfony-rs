@@ -37,7 +37,7 @@ impl AbstractAdapter<RedisStorage> {
     ) -> Result<Self, Throwable> {
         let adapter = Self::new(
             RedisStorage {
-                redis,
+                redis: redis.without_predis_exceptions(),
                 marshaller: marshaller.unwrap_or_else(|| Arc::new(DefaultMarshaller::default())),
             },
             namespace,
