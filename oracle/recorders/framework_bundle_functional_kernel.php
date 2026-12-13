@@ -176,6 +176,15 @@ $cases = [
         // SubRequestsTest::testStateAfterSubRequest().
         'requests' => ['https://localhost/subrequest/en'],
     ],
+    'Security' => [
+        'requires' => ['symfony/browser-kit', 'symfony/security-bundle'],
+        'var_dir' => 'FBSecurityTest',
+        'kernels' => [
+            'config.yml' => ['config.yml', 'fbsecuritytestsecurity', false],
+        ],
+        // SecurityTest's loginUser() scenarios.
+        'logins' => true,
+    ],
     'ControllerServiceResolution' => [
         'requires' => ['symfony/browser-kit'],
         'var_dir' => 'FBSubRequestsTest',
@@ -380,7 +389,7 @@ $root = static fn (string $s): string => str_replace([$tmp, $app, '/work/upstrea
 $kernels = [];
 foreach ($case['kernels'] as $key => [$rootConfig, $environment, $debug]) {
     // WebTestCase::createClient() runs the kernel in web mode.
-    if (isset($case['requests']) || isset($case['sessions'])) {
+    if (isset($case['requests']) || isset($case['sessions']) || isset($case['logins'])) {
         $_SERVER['APP_RUNTIME_MODE'] = 'web=1';
     }
     $kernel = new AppKernel($varDir, $testCase, $rootConfig, $environment, $debug);
@@ -395,7 +404,7 @@ foreach ($case['kernels'] as $key => [$rootConfig, $environment, $debug]) {
     // createClient(): a request per path to the test client, each in a
     // fresh kernel (KernelBrowser reboots it between requests), then the
     // router's URL for AnnotatedController::createTransaction().
-    if (isset($case['requests']) || isset($case['sessions'])) {
+    if (isset($case['requests']) || isset($case['sessions']) || isset($case['logins'])) {
         $client = $container->get('test.client');
         foreach ($case['requests'] ?? [] as $path) {
             $client->request('GET', $path);
@@ -466,6 +475,43 @@ foreach ($case['kernels'] as $key => [$rootConfig, $environment, $debug]) {
                 'two_clients' => $twoClients,
                 'cacheable' => [$get($newClient(), '/cacheable')],
             ];
+        }
+        // SecurityTest's scenarios, each with a client of its own; a
+        // response is [path, status, content, location].
+        if (isset($case['logins'])) {
+            $newClient = static function () use ($varDir, $testCase, $rootConfig, $environment, $debug) {
+                $kernel = new AppKernel($varDir, $testCase, $rootConfig, $environment, $debug);
+                $kernel->boot();
+
+                return $kernel->getContainer()->get('test.client');
+            };
+            $get = static function ($client, string $path): array {
+                $client->request('GET', $path);
+                $response = $client->getResponse();
+
+                return [$path, $response->getStatusCode(), $response->getContent(), $response->headers->get('location')];
+            };
+            $user = static fn (string $name, array $roles = []) => new Symfony\Component\Security\Core\User\InMemoryUser($name, 'the-password', $roles);
+            $logins = [];
+            // testLoginUser(): getUsers().
+            foreach ([['the-username', ['ROLE_FOO'], null], ['the-username', ['ROLE_FOO'], 'main'], ['other-username', ['ROLE_FOO'], 'custom'], ['stateless-username', ['ROLE_FOO'], 'stateless'], ['no-role-username', [], null]] as [$username, $roles, $firewall]) {
+                $client = $newClient();
+                null === $firewall ? $client->loginUser($user($username, $roles)) : $client->loginUser($user($username, $roles), $firewall);
+                $logins['login_user'][] = [$username, $roles, $firewall, $get($client, '/'.($firewall ?? 'main').'/user_profile')];
+            }
+            $client = $newClient();
+            $client->loginUser($user('the-username', ['ROLE_FOO']));
+            $logins['multiple_requests'] = [$get($client, '/main/user_profile'), $get($client, '/main/user_profile')];
+            $client = $newClient();
+            $logins['in_between'][] = $get($client, '/main/user_profile');
+            $client->loginUser($user('the-username', ['ROLE_FOO']));
+            $logins['in_between'][] = $get($client, '/main/user_profile');
+            $client = $newClient();
+            $client->loginUser($user('the-username', ['ROLE_FOO']));
+            $logins['multiple_times'][] = $get($client, '/main/user_profile');
+            $client->loginUser($user('no-role-username'));
+            $logins['multiple_times'][] = $get($client, '/main/user_profile');
+            $kernels[$key]['logins'] = $logins;
         }
         if (isset($case['generate'])) {
             $kernels[$key]['generated'] = $client->getContainer()->get('router')->generate($case['generate']);
