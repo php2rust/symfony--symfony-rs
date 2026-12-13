@@ -41,6 +41,7 @@ mod output_wrapper;
 mod question;
 mod question_helper;
 mod resolver_support;
+mod service_value_resolver;
 mod shared_command;
 mod string_input;
 mod strip_tags;

@@ -11,7 +11,7 @@ ArgumentResolver/ValueResolver/DateTimeValueResolver.php	DateTimeValueResolver	9
 ArgumentResolver/ValueResolver/DefaultValueResolver.php	DefaultValueResolver	16	ported	crates/console/src/argument_resolver/value_resolver/default_value_resolver.rs
 ArgumentResolver/ValueResolver/InputFileValueResolver.php	InputFileValueResolver	36	pending	
 ArgumentResolver/ValueResolver/MapInputValueResolver.php	MapInputValueResolver	88	pending	
-ArgumentResolver/ValueResolver/ServiceValueResolver.php	ServiceValueResolver	51	pending	
+ArgumentResolver/ValueResolver/ServiceValueResolver.php	ServiceValueResolver	51	ported	crates/console/src/argument_resolver/value_resolver/service_value_resolver.rs
 ArgumentResolver/ValueResolver/TraceableValueResolver.php	TraceableValueResolver	22	pending	
 ArgumentResolver/ValueResolver/UidValueResolver.php	UidValueResolver	55	pending	
 ArgumentResolver/ValueResolver/ValueResolverInterface.php	ValueResolverInterface	7	ported	crates/console/src/argument_resolver/value_resolver/value_resolver_interface.rs
