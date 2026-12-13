@@ -43,6 +43,12 @@ pub trait AbstractBundleSubclass: ConfigurableExtensionInterface + 'static {
     fn shutdown(&self, _container: Option<&Arc<dyn ContainerInterface>>) -> Result<()> {
         Ok(())
     }
+
+    /// `$this` as a compiler pass, for a subclass that implements
+    /// `CompilerPassInterface`.
+    fn compiler_pass(&self) -> Option<crate::compiler::Pass> {
+        None
+    }
 }
 
 /// `abstract class AbstractBundle`, over the subclass `B`.
@@ -137,6 +143,10 @@ impl<B: AbstractBundleSubclass> BundleInterface for AbstractBundle<B> {
 
     fn shutdown(&self) -> Result<()> {
         self.subject.shutdown(self.container().as_ref())
+    }
+
+    fn compiler_pass(&self) -> Option<crate::compiler::Pass> {
+        self.subject.compiler_pass()
     }
 
     fn build(&self, container: &mut ContainerBuilder) -> Result<()> {

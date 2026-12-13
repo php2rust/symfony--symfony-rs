@@ -318,6 +318,9 @@ impl<K: KernelSubclass> AbstractKernel<K> {
             if self.debug() {
                 container.add_object_resource(bundle.class())?;
             }
+            if let Some(pass) = bundle.compiler_pass() {
+                container.add_compiler_pass(pass, PassType::BeforeOptimization, -10000)?;
+            }
         }
 
         for (_, bundle) in &bundles {
