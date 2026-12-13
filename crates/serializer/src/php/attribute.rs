@@ -79,6 +79,33 @@ pub fn declare(class: &str, attributes: ClassAttributes) {
         .insert(key(class), Arc::new(attributes));
 }
 
+/// The constructor of a user attribute class that extends one of the
+/// component's attribute classes: from the arguments of the attribute,
+/// the arguments its `parent::__construct()` call passes on (PHP runs
+/// the subclass's constructor; Rust cannot, so a program declares what
+/// it does).
+pub type ParentConstructor = Arc<dyn Fn(&PhpArray) -> Result<PhpArray, Thrown> + Send + Sync>;
+
+static CONSTRUCTORS: LazyLock<RwLock<HashMap<String, ParentConstructor>>> =
+    LazyLock::new(|| RwLock::new(HashMap::new()));
+
+/// Declares the constructor of the user attribute class `class`.
+pub fn declare_constructor(class: &str, constructor: ParentConstructor) {
+    CONSTRUCTORS
+        .write()
+        .unwrap_or_else(PoisonError::into_inner)
+        .insert(key(class), constructor);
+}
+
+/// The constructor declared for `class`, if any.
+pub fn constructor(class: &str) -> Option<ParentConstructor> {
+    CONSTRUCTORS
+        .read()
+        .unwrap_or_else(PoisonError::into_inner)
+        .get(&key(class))
+        .cloned()
+}
+
 /// The attributes of `class` (empty when it declared none).
 pub fn get(class: &str) -> Arc<ClassAttributes> {
     DECLARED

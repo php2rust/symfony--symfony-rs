@@ -1,0 +1,232 @@
+//! The method bodies of the recorded test classes that are more than
+//! plain statements, as Rust functions.
+//!
+//! Upstream: none
+
+use std::collections::HashMap;
+
+use php_value::{Thrown, Value, ops};
+
+use super::{RustBody, This};
+
+fn runtime_exception(message: &str) -> Thrown {
+    Thrown::new("RuntimeException", message, 0)
+}
+
+/// `return $this->foo.$this->bar;`
+fn foo_dot_bar(this: &This<'_>, _: &[Value]) -> Result<Value, Thrown> {
+    ops::concat(&this.get("foo")?, &this.get("bar")?)
+}
+
+/// `throw new \RuntimeException('Dummy::otherMethod() should not be called');`
+fn other_method(_: &This<'_>, _: &[Value]) -> Result<Value, Thrown> {
+    Err(runtime_exception(
+        "Dummy::otherMethod() should not be called",
+    ))
+}
+
+/// `LazyObjectInner::__get($name)`: `'foo'` reads as 123, written first.
+fn lazy_object_inner_get(this: &This<'_>, args: &[Value]) -> Result<Value, Thrown> {
+    if args[0] == Value::from("foo") {
+        this.set("foo", Value::Int(123))?;
+        return Ok(Value::Int(123));
+    }
+    Ok(Value::Null)
+}
+
+/// `return 'foo' === $name;`
+#[expect(clippy::unnecessary_wraps, reason = "a method body returns a Result")]
+fn name_is_foo(_: &This<'_>, args: &[Value]) -> Result<Value, Thrown> {
+    Ok(Value::Bool(args[0] == Value::from("foo")))
+}
+
+/// `return 'foo';`
+#[expect(clippy::unnecessary_wraps, reason = "a method body returns a Result")]
+fn return_foo(_: &This<'_>, _: &[Value]) -> Result<Value, Thrown> {
+    Ok(Value::from("foo"))
+}
+
+/// `SerializerConstructorTypeConversionDummy::__construct(string $attributes = '')`.
+fn constructor_type_conversion(this: &This<'_>, args: &[Value]) -> Result<Value, Thrown> {
+    let list = match args[0].as_string() {
+        Some(text) if args[0].is_truthy() => php_value::PhpArray::list(
+            text.as_bytes()
+                .split(|b| *b == b',')
+                .map(|part| Value::String(part.into())),
+        ),
+        _ => php_value::PhpArray::new(),
+    };
+    this.set("attributes", Value::Array(list))?;
+    Ok(Value::Null)
+}
+
+/// `return !\in_array($attribute, $this->attributes, true);`
+fn is_attribute_allowed(this: &This<'_>, args: &[Value]) -> Result<Value, Thrown> {
+    let attributes = this.get("attributes")?;
+    let found = attributes
+        .as_array()
+        .is_some_and(|list| list.values().any(|v| v == &args[0]));
+    Ok(Value::Bool(!found))
+}
+
+/// `$sibling = new $class(); $this->sibling0 = $this->sibling1 = $this->sibling2 = $sibling;`
+fn siblings(this: &This<'_>, class: &str) -> Result<Value, Thrown> {
+    let sibling = Value::Object(super::try_new(&format!("{}{class}", super::FIXTURES), &[])?);
+    for name in ["sibling0", "sibling1", "sibling2"] {
+        this.set(name, sibling.clone())?;
+    }
+    Ok(Value::Null)
+}
+
+fn sibling_holder_construct(this: &This<'_>, _: &[Value]) -> Result<Value, Thrown> {
+    siblings(this, "Sibling")
+}
+
+fn property_sibling_holder_construct(this: &This<'_>, _: &[Value]) -> Result<Value, Thrown> {
+    siblings(this, "PropertySibling")
+}
+
+/// `return $this->buz.' Rocks';`
+fn buz_for_export(this: &This<'_>, _: &[Value]) -> Result<Value, Thrown> {
+    ops::concat(&this.get("buz")?, &Value::from(" Rocks"))
+}
+
+/// `$this->{$property}[$name] = $value;`
+fn set_entry(this: &This<'_>, property: &str, args: &[Value]) -> Result<Value, Thrown> {
+    let mut entries = this.get(property)?.as_array().cloned().unwrap_or_default();
+    let key = php_value::Key::from_value(&args[0]).unwrap_or_else(|| php_value::Key::from(""));
+    entries.insert(key, args[1].clone());
+    this.set(property, Value::Array(entries))?;
+    Ok(Value::Null)
+}
+
+/// `return $this->{$property}[$name] ?? null;`
+fn get_entry(this: &This<'_>, property: &str, args: &[Value]) -> Result<Value, Thrown> {
+    let entries = this.get(property)?;
+    Ok(php_value::Key::from_value(&args[0])
+        .and_then(|key| entries.as_array().and_then(|a| a.get(&key).cloned()))
+        .unwrap_or(Value::Null))
+}
+
+fn params_set(this: &This<'_>, args: &[Value]) -> Result<Value, Thrown> {
+    set_entry(this, "params", args)
+}
+
+fn params_get(this: &This<'_>, args: &[Value]) -> Result<Value, Thrown> {
+    get_entry(this, "params", args)
+}
+
+/// `return true;`
+#[expect(clippy::unnecessary_wraps, reason = "a method body returns a Result")]
+fn return_true(_: &This<'_>, _: &[Value]) -> Result<Value, Thrown> {
+    Ok(Value::Bool(true))
+}
+
+/// `return '' !== $this->published;`
+fn published_not_empty(this: &This<'_>, _: &[Value]) -> Result<Value, Thrown> {
+    Ok(Value::Bool(this.get("published")? != Value::from("")))
+}
+
+/// `return 'Hello i am '.$this->getName();`
+fn hello_name(this: &This<'_>, _: &[Value]) -> Result<Value, Thrown> {
+    ops::concat(&Value::from("Hello i am "), &this.call("getName", &[])?)
+}
+
+/// `return $this->name === $test->getName();`
+fn is_equal_to_name(this: &This<'_>, args: &[Value]) -> Result<Value, Thrown> {
+    let other = match &args[0] {
+        Value::Object(other) => super::call(other, "getName", &[]),
+        _ => Value::Null,
+    };
+    Ok(Value::Bool(this.get("name")? == other))
+}
+
+/// The bodies by `lower-case class::lower-case method`, the class under
+/// `Tests\`.
+pub fn bodies() -> HashMap<String, RustBody> {
+    let list: Vec<(&str, &str, RustBody)> = vec![
+        (
+            "Normalizer\\Features\\ObjectDummy",
+            "getFooBar",
+            foo_dot_bar,
+        ),
+        (
+            "Normalizer\\Features\\ObjectDummy",
+            "otherMethod",
+            other_method,
+        ),
+        (
+            "Normalizer\\ObjectConstructorDummy",
+            "otherMethod",
+            other_method,
+        ),
+        (
+            "Normalizer\\ObjectConstructorOptionalArgsDummy",
+            "otherMethod",
+            other_method,
+        ),
+        (
+            "Normalizer\\ObjectConstructorArgsWithDefaultValueDummy",
+            "otherMethod",
+            other_method,
+        ),
+        (
+            "Normalizer\\LazyObjectInner",
+            "__get",
+            lazy_object_inner_get,
+        ),
+        (
+            "Fixtures\\SiblingHolder",
+            "__construct",
+            sibling_holder_construct,
+        ),
+        (
+            "Fixtures\\PropertySiblingHolder",
+            "__construct",
+            property_sibling_holder_construct,
+        ),
+        (
+            "Fixtures\\OtherSerializedNameDummy",
+            "getBuzForExport",
+            buz_for_export,
+        ),
+        (
+            "Normalizer\\ObjectWithPublicPublishedPropertyAndIsser",
+            "isPublished",
+            published_not_empty,
+        ),
+        ("Normalizer\\ObjectWithMetadata", "getHello", hello_name),
+        (
+            "Normalizer\\ObjectWithMetadata",
+            "isEqualTo",
+            is_equal_to_name,
+        ),
+        ("Fixtures\\MagicSetDummy", "__set", params_set),
+        ("Fixtures\\MagicSetDummy", "__get", params_get),
+        ("Fixtures\\MagicSetDummy", "__isset", return_true),
+        ("Normalizer\\LazyObjectInner", "__isset", name_is_foo),
+        (
+            "Normalizer\\ObjectWithGroupedMagicGetPrivateProperty",
+            "__get",
+            return_foo,
+        ),
+        (
+            "Normalizer\\SerializerConstructorTypeConversionDummy",
+            "__construct",
+            constructor_type_conversion,
+        ),
+        (
+            "Normalizer\\SerializerConstructorTypeConversionDummy",
+            "isAttributeAllowed",
+            is_attribute_allowed,
+        ),
+    ];
+    list.into_iter()
+        .map(|(class, method, body)| {
+            (
+                format!("{}{class}::{method}", super::TESTS).to_ascii_lowercase(),
+                body,
+            )
+        })
+        .collect()
+}
