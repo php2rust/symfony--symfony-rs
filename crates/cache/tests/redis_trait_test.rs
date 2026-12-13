@@ -215,6 +215,83 @@ fn testPredisMasterAuthResolution() {
     }
 }
 
+/// A case of `providePredisSentinelAuthResolution()`.
+type SentinelAuthCase = (
+    &'static str,
+    Option<[&'static str; 2]>,
+    &'static [&'static str],
+    &'static [&'static str],
+);
+
+/// `providePredisSentinelAuthResolution()`: the DSN, the `auth` option,
+/// the master's auth and the Sentinel's auth (empty for none).
+const PREDIS_SENTINEL_AUTH_RESOLUTION: &[SentinelAuthCase] = &[
+    // master userinfo, no sentinel auth
+    (
+        "redis://master-user:master-pass@localhost?redis_sentinel=mymaster",
+        None,
+        &["master-user", "master-pass"],
+        &[],
+    ),
+    // sentinel query auth, master userinfo
+    (
+        "redis://master-user:master-pass@localhost?redis_sentinel=mymaster&auth[]=sentinel-user&auth[]=sentinel-pass",
+        None,
+        &["master-user", "master-pass"],
+        &["sentinel-user", "sentinel-pass"],
+    ),
+    // sentinel options auth when query missing
+    (
+        "redis://master-pass@localhost?redis_sentinel=mymaster",
+        Some(["sentinel-user", "sentinel-pass"]),
+        &["master-pass"],
+        &["sentinel-user", "sentinel-pass"],
+    ),
+    // sentinel query auth beats options auth
+    (
+        "redis://master-pass@localhost?redis_sentinel=mymaster&auth[]=query-user&auth[]=query-pass",
+        Some(["opt-user", "opt-pass"]),
+        &["master-pass"],
+        &["query-user", "query-pass"],
+    ),
+    // auth shared by master and sentinel when no userinfo
+    (
+        "redis://localhost?redis_sentinel=mymaster&auth=shared-pass",
+        None,
+        &["shared-pass"],
+        &["shared-pass"],
+    ),
+];
+
+/// `testPredisSentinelAuthResolution`: upstream captures the arguments
+/// of a `\Predis\Client` subclass; here they are read back from the
+/// client: the master's auth from its `parameters` option, the
+/// Sentinel's from the first Sentinel's parameters.
+#[test]
+fn testPredisSentinelAuthResolution() {
+    for (dsn, auth, master, sentinel) in PREDIS_SENTINEL_AUTH_RESOLUTION {
+        let mut pairs = vec![("class", Value::from(redis_trait::PREDIS_CLIENT_CLASS))];
+        if let Some([user, password]) = auth {
+            let mut pair = PhpArray::new();
+            pair.push(Value::from(*user)).unwrap();
+            pair.push(Value::from(*password)).unwrap();
+            pairs.push(("auth", Value::Array(pair)));
+        }
+        let connection = redis_trait::create_connection(dsn, &options(&pairs)).unwrap();
+        let client = connection.as_predis().expect("a \\Predis\\Client");
+        let parameters = match client.options().get("parameters") {
+            Some(Value::Array(parameters)) => parameters.clone(),
+            _ => PhpArray::new(),
+        };
+        assert_auth_matches_expected(master, &parameters);
+        let predis::Connection::Sentinel(replication) = &**client.connection() else {
+            panic!("a Sentinel replication: {dsn}");
+        };
+        let sentinels = replication.sentinels();
+        assert_auth_matches_expected(sentinel, sentinels.first().expect("a Sentinel"));
+    }
+}
+
 /// `testCreateConnection` with `provideCreateConnection()`: the class of
 /// the connection of the first hosts of `REDIS_CLUSTER_HOSTS` (skipped
 /// without it, as upstream's is).

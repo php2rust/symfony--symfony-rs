@@ -2464,7 +2464,7 @@ checksum = "925383efa346730478fb4838dbe9137d2a47675ad789c546d150a6e1dd4ab31c"
 [[package]]
 name = "predis"
 version = "0.1.0"
-source = "git+https://github.com/php2rust/predis--predis-rs?rev=857f0cb6ac93fab9b880ce760f7e0fd01bf2fc92#857f0cb6ac93fab9b880ce760f7e0fd01bf2fc92"
+source = "git+https://github.com/php2rust/predis--predis-rs?rev=b9b9322a72e0205ad95533cdda562073b857d370#b9b9322a72e0205ad95533cdda562073b857d370"
 dependencies = [
  "php2rust-value",
  "redis",
