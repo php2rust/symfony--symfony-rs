@@ -3355,6 +3355,7 @@ dependencies = [
  "php2rust-value",
  "rstest",
  "serde_json",
+ "symfony-dependency-injection",
  "symfony-event-dispatcher",
  "symfony-form",
  "symfony-options-resolver",
@@ -4038,6 +4039,18 @@ dependencies = [
  "php2rust-test-support",
  "php2rust-value",
  "serde_json",
+]
+
+[[package]]
+name = "symfony-web-link"
+version = "0.1.0"
+dependencies = [
+ "php2rust-regex",
+ "php2rust-value",
+ "rstest",
+ "symfony-event-dispatcher",
+ "symfony-http-foundation",
+ "symfony-http-kernel",
 ]
 
 [[package]]

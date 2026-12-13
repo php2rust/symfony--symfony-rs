@@ -1,0 +1,6 @@
+# symfony/web-link at 87ca04297acf837a1de25d3f6c31b9551235dcbd: upstream file	classes	code lines	status	rust files
+EventListener/AddLinkHeaderListener.php	AddLinkHeaderListener	29	ported	crates/web-link/src/event_listener/add_link_header_listener.rs
+GenericLinkProvider.php	GenericLinkProvider	41	ported	crates/web-link/src/generic_link_provider.rs
+HttpHeaderParser.php	HttpHeaderParser	51	ported	crates/web-link/src/http_header_parser.rs
+HttpHeaderSerializer.php	HttpHeaderSerializer	32	ported	crates/web-link/src/http_header_serializer.rs
+Link.php	Link	200	ported	crates/web-link/src/link.rs

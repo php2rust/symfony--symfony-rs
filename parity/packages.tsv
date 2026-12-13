@@ -62,6 +62,7 @@ symfony/type-info	v8.1.10	2083d4516f9041b8ac550d9029afb08fcf09d0ad	https://githu
 symfony/validator	v8.1.9	020b0f92a34367a36ffad5956501f971545a3b9b	https://github.com/symfony/validator.git
 symfony/var-dumper	v8.1.10	3412a5af7d34a19515a77890fc804fe8e50d1a4f	https://github.com/symfony/var-dumper.git
 symfony/var-exporter	v8.1.10	e94442cdefc1df995528d26acb40d25c2d50504d	https://github.com/symfony/var-exporter.git
+symfony/web-link	v8.1.0	87ca04297acf837a1de25d3f6c31b9551235dcbd	https://github.com/symfony/web-link.git
 symfony/web-profiler-bundle	v8.1.9	481a6d4b0b6bce7e83573576abcf01d9674cd934	https://github.com/symfony/web-profiler-bundle.git
 symfony/yaml	v8.1.9	6107ee26a25215c3df3af0a3315e56bb4fd0b7db	https://github.com/symfony/yaml.git
 

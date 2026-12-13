@@ -10,3 +10,4 @@ symfony/expression-language
 symfony/clock
 symfony/intl
 symfony/rate-limiter
+symfony/web-link

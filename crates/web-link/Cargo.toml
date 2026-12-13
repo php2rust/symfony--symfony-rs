@@ -1,0 +1,30 @@
+[package]
+name = "symfony-web-link"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+description = "Port of the symfony/web-link component"
+# The integration tests build as one binary (tests/main.rs) instead of one
+# per file: one link and one set of build artifacts.
+autotests = false
+
+[[test]]
+name = "integration"
+path = "tests/main.rs"
+
+[dependencies]
+# The ResponseEvent of AddLinkHeaderListener.
+symfony-event-dispatcher = { path = "../event-dispatcher" }
+symfony-http-foundation = { path = "../http-foundation" }
+symfony-http-kernel = { path = "../http-kernel" }
+# HttpHeaderParser's patterns.
+php-pcre = { workspace = true }
+# Attribute values, and links as PHP values (request attributes).
+php-value = { workspace = true }
+
+[dev-dependencies]
+rstest = "0.26.1"
+
+[lints]
+workspace = true

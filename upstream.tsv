@@ -35,7 +35,6 @@ psr/clock	https://github.com/php-fig/clock.git	1.0.0
 psr/event-dispatcher	https://github.com/php-fig/event-dispatcher.git	1.0.0
 psr/link	https://github.com/php-fig/link.git	2.0.1
 composer/semver	https://github.com/composer/semver.git	3.6.0
-symfony/web-link	https://github.com/symfony/web-link.git	v8.1.0
 symfony/polyfill-php85	https://github.com/symfony/polyfill-php85.git	v1.44.0
 symfony/polyfill-deepclone	https://github.com/symfony/polyfill-deepclone.git	v1.44.1
 symfony/polyfill-mbstring	https://github.com/symfony/polyfill-mbstring.git	v1.44.1
