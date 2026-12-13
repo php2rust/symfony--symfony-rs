@@ -9,9 +9,15 @@
 //! Upstream: symfony/framework-bundle Tests/Functional/BundlePathsTest.php
 #![allow(non_snake_case)]
 
+use std::path::Path;
+
 use php_value::compare::loose_equals;
 use php_value::{PhpArray, Value, php_array};
 use serde_json::Value as Json;
+use symfony_console::tester::command_tester::{CommandTester, ExecuteOptions};
+use symfony_filesystem::{Filesystem, php};
+use symfony_framework_bundle::command::assets_install_command::AssetsInstallCommand;
+use symfony_framework_bundle::console::Application;
 use symfony_framework_bundle::test::WebTestCase;
 use symfony_serializer::Context;
 use symfony_serializer::component_object::ComponentObject;
@@ -57,6 +63,66 @@ fn call(object: &Value, method: &str, arguments: &[Value]) -> Value {
         .call_method(method, arguments)
         .unwrap_or_else(|| panic!("no method {method}()"))
         .unwrap_or_else(|e| panic!("{method}(): {e:?}"))
+}
+
+#[test]
+fn testBundlePublicDir() {
+    with_test_case(CLASS, "testBundlePublicDir", |case| {
+        declare_people();
+        case.boot_kernel(&php_array!["test_case" => "BundlePaths"])
+            .expect("bootKernel");
+        let kernel = case.kernel().expect("static::$kernel");
+        let fs = Filesystem::new();
+        let project_dir = fs
+            .tempnam(&php::sys_get_temp_dir(), b"sf_bundle_paths_")
+            .expect("tempnam");
+        let path = |suffix: &str| {
+            let mut path = project_dir.clone();
+            path.extend_from_slice(suffix.as_bytes());
+            path
+        };
+
+        fs.remove(&[&project_dir]).expect("remove");
+        fs.mkdir(&path("/public"), 0o777).expect("mkdir");
+        let mut application = Application::new(kernel).expect("new Application");
+        application
+            .add_command(
+                AssetsInstallCommand::command(fs, &String::from_utf8_lossy(&project_dir))
+                    .expect("new AssetsInstallCommand"),
+            )
+            .expect("addCommand");
+        let mut tester =
+            CommandTester::new(application.find("assets:install").expect("assets:install"));
+        let target = String::from_utf8_lossy(&path("/public")).into_owned();
+        tester
+            .execute(php_array!["target" => target], ExecuteOptions::default())
+            .expect("execute");
+        let exit_code = tester.get_status_code().expect("the status code");
+
+        assert_eq!(0, exit_code);
+        assert!(
+            Path::new(&*String::from_utf8_lossy(&path(
+                "/public/bundles/modern/modern.css"
+            )))
+            .exists()
+        );
+        assert!(
+            Path::new(&*String::from_utf8_lossy(&path(
+                "/public/bundles/legacy/legacy.css"
+            )))
+            .exists()
+        );
+
+        let recorded = &data("BundlePaths").expect("recorded")["kernels"]["config.yml"]["bundle_paths"]
+            ["assets_install"];
+        assert_eq!(recorded["status"], 0);
+        assert_eq!(
+            recorded["display"],
+            tester.get_display(false).expect("the display")
+        );
+
+        fs.remove(&[&project_dir]).expect("remove");
+    });
 }
 
 #[test]

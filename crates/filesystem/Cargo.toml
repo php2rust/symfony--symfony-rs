@@ -21,8 +21,12 @@ getrandom = "0.4"
 php-value = { workspace = true }
 # PHP's view of the filesystem (stat(), is_link(), dirname(), file://).
 symfony-finder = { path = "../finder" }
+# mirror()'s deprecation of the "copy_on_windows" option.
+symfony-deprecation-contracts = { workspace = true }
 
 [dev-dependencies]
+# makePathRelative()'s data provider.
+rstest = "0.26.1"
 
 [lints]
 workspace = true

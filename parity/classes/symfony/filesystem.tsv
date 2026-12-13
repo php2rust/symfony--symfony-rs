@@ -5,5 +5,5 @@ Exception/IOException.php	IOException	16	ported	crates/filesystem/src/exception.
 Exception/IOExceptionInterface.php	IOExceptionInterface	5	pending	
 Exception/InvalidArgumentException.php	InvalidArgumentException	4	ported	crates/filesystem/src/exception.rs
 Exception/RuntimeException.php	RuntimeException	4	ported	crates/filesystem/src/exception.rs
-Filesystem.php	Filesystem	464	ported	crates/filesystem/src/filesystem.rs
+Filesystem.php	Filesystem	464	ported	crates/filesystem/src/filesystem.rs crates/filesystem/src/links.rs
 Path.php	Path	356	ported	crates/filesystem/src/path.rs

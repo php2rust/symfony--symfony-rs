@@ -1,6 +1,9 @@
 //! FilesystemTest.php at symfony/filesystem v8.1.9: the tests of the
 //! ported subset (`dumpFile()`, `readFile()`, `chmod()`, `tempnam()`,
-//! `copy()`, `remove()`).
+//! `copy()`, `remove()`, `symlink()`, `hardlink()`, `makePathRelative()`,
+//! `mirror()`). Tests that `chdir()` take a lock around the change, as the
+//! working directory is the process's. `mirror()`'s custom iterator is
+//! the port's `RecursiveDirectoryIterator` walk.
 //! Names and assertions are PHPUnit's. The workspace is a private
 //! temporary directory (`FilesystemTestCase::setUp()`). Rust cannot set the
 //! process umask safely, so testDumpFile expects `0666 & ~umask()` for
@@ -18,7 +21,9 @@
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
-use symfony_filesystem::{Class, Error, Filesystem, php};
+use symfony_filesystem::{
+    Class, Error, Filesystem, MirrorOptions, RecursiveDirectoryIterator, php,
+};
 
 type TestResult = Result<(), Box<dyn std::error::Error>>;
 
@@ -583,4 +588,680 @@ fn testIsAbsolutePath() {
             "{path}"
         );
     }
+}
+
+// symlink(), hardlink(), makePathRelative(), mirror().
+
+fn touch(path: &[u8]) {
+    std::fs::File::create(os(path)).expect("touch");
+}
+
+fn put(path: &[u8], content: &str) {
+    std::fs::write(os(path), content).expect("file_put_contents");
+}
+
+#[cfg(unix)]
+fn symlink(target: &[u8], link: &[u8]) {
+    std::os::unix::fs::symlink(os(target), os(link)).expect("symlink");
+}
+
+fn is_link(path: &[u8]) -> bool {
+    std::fs::symlink_metadata(os(path)).is_ok_and(|m| m.file_type().is_symlink())
+}
+
+fn readlink(path: &[u8]) -> Vec<u8> {
+    php::readlink(path).expect("readlink")
+}
+
+fn exists(path: &[u8]) -> bool {
+    Filesystem::new().exists(&[path]).expect("exists")
+}
+
+#[cfg(unix)]
+#[test]
+fn testSymlink() -> TestResult {
+    let ws = Workspace::new();
+    let file = ws.join("/file");
+    let link = ws.join("/link");
+
+    // $file does not exist right now: creating "broken" links is a wanted feature
+    Filesystem::new().symlink(&file, &link)?;
+
+    assert!(is_link(&link));
+
+    // Create the linked file AFTER creating the link
+    touch(&file);
+
+    assert_eq!(file, readlink(&link));
+    Ok(())
+}
+
+#[cfg(unix)]
+#[test]
+fn testSymlinkIsOverwrittenIfPointsToDifferentTarget() -> TestResult {
+    let ws = Workspace::new();
+    let file = ws.join("/file");
+    let link = ws.join("/link");
+
+    touch(&file);
+    symlink(&ws.real, &link);
+
+    Filesystem::new().symlink(&file, &link)?;
+
+    assert!(is_link(&link));
+    assert_eq!(file, readlink(&link));
+    Ok(())
+}
+
+#[cfg(unix)]
+#[test]
+fn testSymlinkIsNotOverwrittenIfAlreadyCreated() -> TestResult {
+    let ws = Workspace::new();
+    let file = ws.join("/file");
+    let link = ws.join("/link");
+
+    touch(&file);
+    symlink(&file, &link);
+
+    Filesystem::new().symlink(&file, &link)?;
+
+    assert!(is_link(&link));
+    assert_eq!(file, readlink(&link));
+    Ok(())
+}
+
+#[cfg(unix)]
+#[test]
+fn testSymlinkCreatesTargetDirectoryIfItDoesNotExist() -> TestResult {
+    let ws = Workspace::new();
+    let file = ws.join("/file");
+    let link1 = ws.join("/dir/link");
+    let link2 = ws.join("/dir/subdir/link");
+
+    touch(&file);
+
+    Filesystem::new().symlink(&file, &link1)?;
+    Filesystem::new().symlink(&file, &link2)?;
+
+    assert!(is_link(&link1));
+    assert_eq!(file, readlink(&link1));
+    assert!(is_link(&link2));
+    assert_eq!(file, readlink(&link2));
+    Ok(())
+}
+
+#[cfg(unix)]
+#[test]
+fn testLink() -> TestResult {
+    let ws = Workspace::new();
+    let file = ws.join("/file");
+    let link = ws.join("/link");
+
+    touch(&file);
+    Filesystem::new().hardlink(&file, &[&link])?;
+
+    assert!(os(&link).is_file());
+    assert_eq!(php::fileinode(&file), php::fileinode(&link));
+    Ok(())
+}
+
+#[cfg(unix)]
+#[test]
+fn testLinkIsOverwrittenIfPointsToDifferentTarget() -> TestResult {
+    let ws = Workspace::new();
+    let file = ws.join("/file");
+    let file2 = ws.join("/file2");
+    let link = ws.join("/link");
+
+    touch(&file);
+    touch(&file2);
+    std::fs::hard_link(os(&file2), os(&link))?;
+
+    Filesystem::new().hardlink(&file, &[&link])?;
+
+    assert!(os(&link).is_file());
+    assert_eq!(php::fileinode(&file), php::fileinode(&link));
+    Ok(())
+}
+
+#[cfg(unix)]
+#[test]
+fn testLinkIsNotOverwrittenIfAlreadyCreated() -> TestResult {
+    let ws = Workspace::new();
+    let file = ws.join("/file");
+    let link = ws.join("/link");
+
+    touch(&file);
+    std::fs::hard_link(os(&file), os(&link))?;
+
+    Filesystem::new().hardlink(&file, &[&link])?;
+
+    assert!(os(&link).is_file());
+    assert_eq!(php::fileinode(&file), php::fileinode(&link));
+    Ok(())
+}
+
+#[cfg(unix)]
+#[test]
+fn testLinkWithSeveralTargets() -> TestResult {
+    let ws = Workspace::new();
+    let file = ws.join("/file");
+    let link1 = ws.join("/link");
+    let link2 = ws.join("/link2");
+
+    touch(&file);
+
+    Filesystem::new().hardlink(&file, &[&link1, &link2])?;
+
+    assert!(os(&link1).is_file());
+    assert_eq!(php::fileinode(&file), php::fileinode(&link1));
+    assert!(os(&link2).is_file());
+    assert_eq!(php::fileinode(&file), php::fileinode(&link2));
+    Ok(())
+}
+
+#[cfg(unix)]
+#[test]
+fn testLinkWithSameTarget() -> TestResult {
+    let ws = Workspace::new();
+    let file = ws.join("/file");
+    let link = ws.join("/link");
+
+    touch(&file);
+
+    // practically same as testLinkIsNotOverwrittenIfAlreadyCreated
+    Filesystem::new().hardlink(&file, &[&link, &link])?;
+
+    assert!(os(&link).is_file());
+    assert_eq!(php::fileinode(&file), php::fileinode(&link));
+    Ok(())
+}
+
+#[rstest::rstest]
+#[case(
+    "/var/lib/symfony/src/Symfony/",
+    "/var/lib/symfony/src/Symfony/Component",
+    "../"
+)]
+#[case(
+    "/var/lib/symfony/src/Symfony/",
+    "/var/lib/symfony/src/Symfony/Component/",
+    "../"
+)]
+#[case(
+    "/var/lib/symfony/src/Symfony",
+    "/var/lib/symfony/src/Symfony/Component",
+    "../"
+)]
+#[case(
+    "/var/lib/symfony/src/Symfony",
+    "/var/lib/symfony/src/Symfony/Component/",
+    "../"
+)]
+#[case(
+    "/usr/lib/symfony/",
+    "/var/lib/symfony/src/Symfony/Component",
+    "../../../../../../usr/lib/symfony/"
+)]
+#[case("/var/lib/symfony/src/Symfony/", "/var/lib/symfony/", "src/Symfony/")]
+#[case("/aa/bb", "/aa/bb", "./")]
+#[case("/aa/bb", "/aa/bb/", "./")]
+#[case("/aa/bb/", "/aa/bb", "./")]
+#[case("/aa/bb/", "/aa/bb/", "./")]
+#[case("/aa/bb/cc", "/aa/bb/cc/dd", "../")]
+#[case("/aa/bb/cc", "/aa/bb/cc/dd/", "../")]
+#[case("/aa/bb/cc/", "/aa/bb/cc/dd", "../")]
+#[case("/aa/bb/cc/", "/aa/bb/cc/dd/", "../")]
+#[case("/aa/bb/cc", "/aa", "bb/cc/")]
+#[case("/aa/bb/cc", "/aa/", "bb/cc/")]
+#[case("/aa/bb/cc/", "/aa", "bb/cc/")]
+#[case("/aa/bb/cc/", "/aa/", "bb/cc/")]
+#[case("/a/aab/bb", "/a/aa", "../aab/bb/")]
+#[case("/a/aab/bb", "/a/aa/", "../aab/bb/")]
+#[case("/a/aab/bb/", "/a/aa", "../aab/bb/")]
+#[case("/a/aab/bb/", "/a/aa/", "../aab/bb/")]
+#[case("/a/aab/bb/", "/", "a/aab/bb/")]
+#[case("/a/aab/bb/", "/b/aab", "../../a/aab/bb/")]
+#[case("/aab/bb", "/aa", "../aab/bb/")]
+#[case("/aab", "/aa", "../aab/")]
+#[case("/aa/bb/cc", "/aa/dd/..", "bb/cc/")]
+#[case("/aa/../bb/cc", "/aa/dd/..", "../bb/cc/")]
+#[case("/aa/bb/../../cc", "/aa/../dd/..", "cc/")]
+#[case("/../aa/bb/cc", "/aa/dd/..", "bb/cc/")]
+#[case("/../../aa/../bb/cc", "/aa/dd/..", "../bb/cc/")]
+fn testMakePathRelative(
+    #[case] end_path: &str,
+    #[case] start_path: &str,
+    #[case] expected_path: &str,
+) -> TestResult {
+    let path = Filesystem::new().make_path_relative(end_path.as_bytes(), start_path.as_bytes())?;
+
+    assert_eq!(expected_path.as_bytes(), path.as_slice());
+    Ok(())
+}
+
+#[track_caller]
+fn expect_invalid_argument<T: std::fmt::Debug>(result: Result<T, Error>, message: &str) {
+    let error = result.expect_err("an InvalidArgumentException");
+    assert_eq!(error.class(), Class::InvalidArgument);
+    assert_eq!(String::from_utf8_lossy(error.message()), message);
+}
+
+#[test]
+fn testMakePathRelativeWithRelativeStartPath() {
+    expect_invalid_argument(
+        Filesystem::new().make_path_relative(
+            b"/var/lib/symfony/",
+            b"var/lib/symfony/src/Symfony/Component",
+        ),
+        "The start path \"var/lib/symfony/src/Symfony/Component\" is not absolute.",
+    );
+}
+
+#[test]
+fn testMakePathRelativeWithRelativeEndPath() {
+    expect_invalid_argument(
+        Filesystem::new().make_path_relative(
+            b"var/lib/symfony/",
+            b"/var/lib/symfony/src/Symfony/Component",
+        ),
+        "The end path \"var/lib/symfony/\" is not absolute.",
+    );
+}
+
+#[test]
+fn testMakePathRelativeWithExistingFile() -> TestResult {
+    let ws = Workspace::new();
+    let dir = ws.join("/foo/bar");
+    std::fs::create_dir_all(os(&dir))?;
+    let mut file = dir.clone();
+    file.extend_from_slice(b"/test.txt");
+    touch(&file);
+
+    // File path must not get a trailing slash
+    assert_eq!(
+        b"foo/bar/test.txt".as_slice(),
+        Filesystem::new().make_path_relative(&file, &ws.real)?
+    );
+    // Directory path must still get a trailing slash
+    assert_eq!(
+        b"foo/bar/".as_slice(),
+        Filesystem::new().make_path_relative(&dir, &ws.real)?
+    );
+    Ok(())
+}
+
+fn mirror(origin: &[u8], target: &[u8], options: MirrorOptions) -> Result<(), Error> {
+    Filesystem::new().mirror(origin, target, None, options)
+}
+
+fn delete(delete: bool) -> MirrorOptions {
+    MirrorOptions {
+        delete,
+        ..MirrorOptions::default()
+    }
+}
+
+#[test]
+fn testMirrorCopiesFilesAndDirectoriesRecursively() -> TestResult {
+    let ws = Workspace::new();
+    let source_path = ws.join("/source/");
+    let directory = ws.join("/source/directory/");
+    let file1 = ws.join("/source/directory/file1");
+    let file2 = ws.join("/source/file2");
+
+    std::fs::create_dir(os(&source_path))?;
+    std::fs::create_dir(os(&directory))?;
+    put(&file1, "FILE1");
+    put(&file2, "FILE2");
+
+    let target_path = ws.join("/target/");
+
+    mirror(&source_path, &target_path, MirrorOptions::default())?;
+
+    assert!(os(&target_path).is_dir());
+    assert!(os(&ws.join("/target/directory")).is_dir());
+    assert_eq!(
+        contents(&file1),
+        contents(&ws.join("/target/directory/file1"))
+    );
+    assert_eq!(contents(&file2), contents(&ws.join("/target/file2")));
+
+    Filesystem::new().remove(&[&file1])?;
+
+    mirror(&source_path, &target_path, delete(false))?;
+    assert!(exists(&ws.join("/target/directory/file1")));
+
+    mirror(&source_path, &target_path, delete(true))?;
+    assert!(!exists(&ws.join("/target/directory/file1")));
+
+    put(&file1, "FILE1");
+
+    mirror(&source_path, &target_path, delete(true))?;
+    assert!(exists(&ws.join("/target/directory/file1")));
+
+    Filesystem::new().remove(&[&directory])?;
+    mirror(&source_path, &target_path, delete(true))?;
+    assert!(!exists(&ws.join("/target/directory")));
+    assert!(!exists(&ws.join("/target/directory/file1")));
+    Ok(())
+}
+
+#[test]
+fn testMirrorWithCustomIteratorAndDeleteOption() -> TestResult {
+    let ws = Workspace::new();
+    let source_path = ws.join("/source-with-a-longer-name/");
+    let target_path = ws.join("/target/");
+
+    std::fs::create_dir(os(&source_path))?;
+    put(&ws.join("/source-with-a-longer-name/file1"), "FILE1");
+
+    std::fs::create_dir(os(&target_path))?;
+    put(&ws.join("/target/obsolete"), "OBSOLETE");
+
+    let mut iterator = RecursiveDirectoryIterator::new(&source_path, false)?;
+
+    Filesystem::new().mirror(
+        &source_path,
+        &target_path,
+        Some(&mut iterator),
+        delete(true),
+    )?;
+
+    assert_eq!(
+        contents(&ws.join("/source-with-a-longer-name/file1")),
+        b"FILE1"
+    );
+    assert_eq!(contents(&ws.join("/target/file1")), b"FILE1");
+    assert!(!os(&ws.join("/target/obsolete")).exists());
+    Ok(())
+}
+
+#[test]
+fn testMirrorCreatesEmptyDirectory() -> TestResult {
+    let ws = Workspace::new();
+    let source_path = ws.join("/source/");
+
+    std::fs::create_dir(os(&source_path))?;
+
+    let target_path = ws.join("/target/");
+
+    mirror(&source_path, &target_path, MirrorOptions::default())?;
+
+    assert!(os(&target_path).is_dir());
+
+    Filesystem::new().remove(&[&source_path])?;
+    Ok(())
+}
+
+/// `source/file1` and the link `source/link1` to it.
+#[cfg(unix)]
+fn linked_file(ws: &Workspace) -> TestResult {
+    std::fs::create_dir(os(&ws.join("/source/")))?;
+    put(&ws.join("/source/file1"), "FILE1");
+    symlink(&ws.join("/source/file1"), &ws.join("/source/link1"));
+    Ok(())
+}
+
+#[cfg(unix)]
+#[test]
+fn testMirrorCopiesLinks() -> TestResult {
+    let ws = Workspace::new();
+    linked_file(&ws)?;
+
+    mirror(
+        &ws.join("/source/"),
+        &ws.join("/target/"),
+        MirrorOptions::default(),
+    )?;
+
+    assert!(os(&ws.join("/target/")).is_dir());
+    assert_eq!(
+        contents(&ws.join("/source/file1")),
+        contents(&ws.join("/target/link1"))
+    );
+    assert!(is_link(&ws.join("/target//link1")));
+    Ok(())
+}
+
+#[cfg(unix)]
+#[test]
+fn testMirrorCopiesLinksByFollowingSymlinks() -> TestResult {
+    let ws = Workspace::new();
+    linked_file(&ws)?;
+
+    let options = MirrorOptions {
+        follow_symlinks: Some(true),
+        ..MirrorOptions::default()
+    };
+    mirror(&ws.join("/source/"), &ws.join("/target/"), options)?;
+
+    assert!(os(&ws.join("/target/")).is_dir());
+    assert_eq!(
+        contents(&ws.join("/source/file1")),
+        contents(&ws.join("/target/link1"))
+    );
+    assert!(!is_link(&ws.join("/target//link1")));
+    Ok(())
+}
+
+#[cfg(unix)]
+#[test]
+fn testMirrorCopyOnWindowsOptionTriggersDeprecation() -> TestResult {
+    let ws = Workspace::new();
+    linked_file(&ws)?;
+
+    let options = MirrorOptions {
+        copy_on_windows: Some(true),
+        ..MirrorOptions::default()
+    };
+    let (result, deprecations) = symfony_deprecation_contracts::collect(|| {
+        mirror(&ws.join("/source/"), &ws.join("/target/"), options)
+    });
+    result?;
+    assert_eq!(
+        deprecations
+            .iter()
+            .map(|d| String::from_utf8_lossy(&d.message).into_owned())
+            .collect::<Vec<_>>(),
+        vec![
+            "Since symfony/filesystem 8.1: Calling \"Symfony\\Component\\Filesystem\\Filesystem::mirror()\" with option \"copy_on_windows\" is deprecated, use option \"follow_symlinks\" instead."
+                .to_owned()
+        ]
+    );
+
+    assert!(os(&ws.join("/target/")).is_dir());
+    assert_eq!(
+        contents(&ws.join("/source/file1")),
+        contents(&ws.join("/target/link1"))
+    );
+    assert!(!is_link(&ws.join("/target//link1")));
+    Ok(())
+}
+
+#[cfg(unix)]
+#[test]
+fn testMirrorFollowSymlinksOverridesCopyOnWindows() -> TestResult {
+    let ws = Workspace::new();
+    linked_file(&ws)?;
+
+    let options = MirrorOptions {
+        follow_symlinks: Some(false),
+        copy_on_windows: Some(true),
+        ..MirrorOptions::default()
+    };
+    let (result, _) = symfony_deprecation_contracts::collect(|| {
+        mirror(&ws.join("/source/"), &ws.join("/target/"), options)
+    });
+    result?;
+
+    assert!(os(&ws.join("/target/")).is_dir());
+    assert_eq!(
+        contents(&ws.join("/source/file1")),
+        contents(&ws.join("/target/link1"))
+    );
+    assert!(is_link(&ws.join("/target//link1")));
+    Ok(())
+}
+
+#[cfg(unix)]
+#[test]
+fn testMirrorCopiesLinkedDirectoryContents() -> TestResult {
+    let ws = Workspace::new();
+    let source_path = ws.join("/source/");
+
+    std::fs::create_dir_all(os(&ws.join("/source/nested/")))?;
+    put(&ws.join("/source//nested/file1.txt"), "FILE1");
+    // Note: We symlink directory, not file
+    symlink(&ws.join("/source/nested"), &ws.join("/source/link1"));
+
+    let target_path = ws.join("/target/");
+
+    mirror(&source_path, &target_path, MirrorOptions::default())?;
+
+    assert!(os(&target_path).is_dir());
+    assert_eq!(
+        contents(&ws.join("/source//nested/file1.txt")),
+        contents(&ws.join("/target/link1/file1.txt"))
+    );
+    assert!(is_link(&ws.join("/target//link1")));
+    Ok(())
+}
+
+#[cfg(unix)]
+#[test]
+fn testMirrorCopiesRelativeLinkedContents() -> TestResult {
+    let ws = Workspace::new();
+    let source_path = ws.join("/source/");
+
+    std::fs::create_dir_all(os(&ws.join("/source/nested/")))?;
+    put(&ws.join("/source//nested/file1.txt"), "FILE1");
+    // Note: Create relative symlink (upstream: chdir($sourcePath),
+    // symlink('nested', 'link1'))
+    symlink(b"nested", &ws.join("/source/link1"));
+
+    let target_path = ws.join("/target/");
+
+    mirror(&source_path, &target_path, MirrorOptions::default())?;
+
+    assert!(os(&target_path).is_dir());
+    assert_eq!(
+        contents(&ws.join("/source//nested/file1.txt")),
+        contents(&ws.join("/target/link1/file1.txt"))
+    );
+    assert!(is_link(&ws.join("/target//link1")));
+    assert_eq!(b"nested".as_slice(), readlink(&ws.join("/target//link1")));
+    Ok(())
+}
+
+/// The process's working directory is shared by the tests: those that
+/// change it take this lock.
+static CWD: std::sync::Mutex<()> = std::sync::Mutex::new(());
+
+/// `chdir($dir)`, `f()`, `chdir($oldPath)`.
+fn in_dir<R>(dir: &[u8], f: impl FnOnce() -> R) -> R {
+    let _guard = CWD
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner);
+    let old_path = std::env::current_dir().expect("getcwd");
+    std::env::set_current_dir(os(dir)).expect("chdir");
+    let result = f();
+    std::env::set_current_dir(old_path).expect("chdir");
+    result
+}
+
+#[test]
+fn testMirrorContentsWithSameNameAsSourceOrTargetWithoutDeleteOption() -> TestResult {
+    let ws = Workspace::new();
+    let source_path = ws.join("/source/");
+
+    std::fs::create_dir(os(&source_path))?;
+    touch(&ws.join("/source/source"));
+    touch(&ws.join("/source/target"));
+
+    let target_path = ws.join("/target/");
+
+    in_dir(&ws.real, || {
+        mirror(b"source", &target_path, MirrorOptions::default())
+    })?;
+
+    assert!(os(&target_path).is_dir());
+    assert!(os(&ws.join("/target/source")).exists());
+    assert!(os(&ws.join("/target/target")).exists());
+    Ok(())
+}
+
+#[test]
+fn testMirrorContentsWithSameNameAsSourceOrTargetWithDeleteOption() -> TestResult {
+    let ws = Workspace::new();
+    let source_path = ws.join("/source/");
+
+    std::fs::create_dir(os(&source_path))?;
+    touch(&ws.join("/source/source"));
+
+    let target_path = ws.join("/target/");
+
+    std::fs::create_dir(os(&target_path))?;
+    touch(&ws.join("/target/source"));
+    touch(&ws.join("/target/target"));
+
+    in_dir(&ws.real, || mirror(b"source", b"target", delete(true)))?;
+
+    assert!(os(&target_path).is_dir());
+    assert!(os(&ws.join("/target/source")).exists());
+    assert!(!os(&ws.join("/target/target")).exists());
+    Ok(())
+}
+
+#[test]
+fn testMirrorAvoidCopyingTargetDirectoryIfInSourceDirectory() -> TestResult {
+    let ws = Workspace::new();
+    let source_path = ws.join("/source/");
+    let directory = ws.join("/source/directory/");
+    let file1 = ws.join("/source/directory/file1");
+    let file2 = ws.join("/source/file2");
+
+    std::fs::create_dir(os(&source_path))?;
+    std::fs::create_dir(os(&directory))?;
+    put(&file1, "FILE1");
+    put(&file2, "FILE2");
+
+    let target_path = ws.join("/source/target/");
+
+    if cfg!(unix) {
+        Filesystem::new().symlink(&target_path, &ws.join("/source/target_simlink"))?;
+    }
+
+    mirror(&source_path, &target_path, delete(true))?;
+
+    assert!(exists(&target_path));
+    assert!(exists(&ws.join("/source/target/directory")));
+
+    assert_eq!(
+        contents(&file1),
+        contents(&ws.join("/source/target/directory/file1"))
+    );
+    assert_eq!(contents(&file2), contents(&ws.join("/source/target/file2")));
+
+    assert!(!exists(&ws.join("/source/target/target_simlink")));
+    assert!(!exists(&ws.join("/source/target/target")));
+    Ok(())
+}
+
+#[test]
+fn testMirrorFromSubdirectoryInToParentDirectory() -> TestResult {
+    let ws = Workspace::new();
+    let target_path = ws.join("/foo/");
+    let source_path = ws.join("/foo/bar/");
+    let file1 = ws.join("/foo/bar/file1");
+    let file2 = ws.join("/foo/bar/file2");
+
+    Filesystem::new().mkdir(&source_path, 0o777)?;
+    put(&file1, "FILE1");
+    put(&file2, "FILE2");
+
+    mirror(&source_path, &target_path, MirrorOptions::default())?;
+
+    assert_eq!(contents(&file1), contents(&ws.join("/foo/file1")));
+    Ok(())
 }
