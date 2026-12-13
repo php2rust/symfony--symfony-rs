@@ -136,6 +136,24 @@ impl php_value::PhpObject for RequestObject {
     fn properties(&self) -> php_value::PhpArray {
         php_value::PhpArray::new()
     }
+
+    /// http-foundation's `RequestObject` getters (`getClientIp()`,
+    /// `getMethod()`, ...), for an expression or a template.
+    fn methods(&self) -> Vec<String> {
+        symfony_http_foundation::request_object::RequestObject::value(self.0.clone())
+            .as_object()
+            .map_or_else(Vec::new, |o| o.methods())
+    }
+
+    fn call_method(
+        &self,
+        name: &str,
+        arguments: &[Value],
+    ) -> Option<Result<Value, php_value::Thrown>> {
+        symfony_http_foundation::request_object::RequestObject::value(self.0.clone())
+            .as_object()
+            .and_then(|o| o.call_method(name, arguments))
+    }
 }
 
 /// The request as a controller argument.

@@ -36,6 +36,8 @@ symfony-finder = { path = "../finder" }
 symfony-routing = { path = "../routing" }
 # FlattenException and the error renderer (ErrorListener, ErrorController).
 symfony-error-handler = { path = "../error-handler" }
+# RateLimitAttributeListener.
+symfony-rate-limiter = { path = "../rate-limiter" }
 # HttpCache's Store: tempnam(), chmod(), mkdir(), rename() of its files.
 symfony-filesystem = { path = "../filesystem" }
 # HttpCache: Store's hash('sha256') cache keys and hash('xxh128') content

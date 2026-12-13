@@ -3697,6 +3697,7 @@ dependencies = [
  "symfony-filesystem",
  "symfony-finder",
  "symfony-http-foundation",
+ "symfony-rate-limiter",
  "symfony-routing",
  "symfony-var-dumper",
  "tokio",
