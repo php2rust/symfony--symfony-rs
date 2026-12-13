@@ -41,7 +41,7 @@ Marshaller/SodiumMarshaller.php	SodiumMarshaller	44	ported	crates/cache/src/sodi
 Marshaller/TagAwareMarshaller.php	TagAwareMarshaller	50	ported	crates/cache/src/tag_aware_marshaller.rs
 Messenger/EarlyExpirationDispatcher.php	EarlyExpirationDispatcher	35	pending	
 Messenger/EarlyExpirationHandler.php	EarlyExpirationHandler	53	pending	
-Messenger/EarlyExpirationMessage.php	EarlyExpirationMessage	69	pending	
+Messenger/EarlyExpirationMessage.php	EarlyExpirationMessage	69	ported	crates/cache/src/messenger/early_expiration_message.rs
 PruneableInterface.php	PruneableInterface	5	ported	crates/cache/src/lib.rs
 Psr16Cache.php	Psr16Cache	217	pending	
 ResettableInterface.php	ResettableInterface	5	ported	crates/cache/src/lib.rs

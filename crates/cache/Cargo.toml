@@ -13,6 +13,9 @@ description = "Port of symfony/cache: CacheItem, the exceptions, the adapter int
 # definitions (symfony/dependency-injection is in upstream's require-dev
 # only).
 dependency-injection = ["dep:symfony-dependency-injection"]
+# Messenger/EarlyExpirationMessage.php, whose ids come from a
+# ReverseContainer.
+messenger = ["dep:symfony-dependency-injection"]
 # SodiumMarshaller: libsodium's sealed boxes (ext-sodium is optional
 # upstream too).
 sodium = ["dep:crypto_box"]
@@ -75,7 +78,7 @@ twox-hash = { version = "2.1.5", default-features = false, features = ["xxhash3_
 [dev-dependencies]
 # LockRegistryTest: abs(crc32($key)) % 2, the slot of a key.
 crc32fast = "1.5.0"
-symfony-cache = { path = ".", features = ["data-collector", "dependency-injection", "doctrine-dbal", "pdo", "redis", "sodium"] }
+symfony-cache = { path = ".", features = ["data-collector", "dependency-injection", "doctrine-dbal", "messenger", "pdo", "redis", "sodium"] }
 symfony-dependency-injection = { path = "../dependency-injection" }
 # CachePoolPassTest dumps a compiled container (upstream's PhpDumper).
 symfony-di-emitter = { path = "../di-emitter" }
