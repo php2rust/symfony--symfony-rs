@@ -429,7 +429,10 @@ pub fn register_property_writer(writer: PropertyWriter) {
     let mut writers = PROPERTY_WRITERS
         .write()
         .unwrap_or_else(std::sync::PoisonError::into_inner);
-    if !writers.iter().any(|known| std::ptr::fn_addr_eq(*known, writer)) {
+    if !writers
+        .iter()
+        .any(|known| std::ptr::fn_addr_eq(*known, writer))
+    {
         writers.push(writer);
     }
 }
@@ -442,7 +445,10 @@ fn assign_property(object: &Object, name: &str, value: Value) -> Result<(), Fail
             .read()
             .unwrap_or_else(std::sync::PoisonError::into_inner)
             .clone();
-        if let Some(result) = writers.iter().find_map(|writer| writer(object, name, &value)) {
+        if let Some(result) = writers
+            .iter()
+            .find_map(|writer| writer(object, name, &value))
+        {
             return result.map_err(Fail::from);
         }
     }
