@@ -1,7 +1,7 @@
 # symfony/mime at 8d1232052c9cdef170ed9608b3147bca4f61ff69: upstream file	classes	code lines	status	rust files
 Address.php	Address	90	pending	
 BodyRendererInterface.php	BodyRendererInterface	5	pending	
-CharacterStream.php	CharacterStream	168	pending	
+CharacterStream.php	CharacterStream	168	ported	crates/mime/src/character_stream.rs
 Crypto/DkimOptions.php	DkimOptions	44	pending	
 Crypto/DkimSigner.php	DkimSigner	173	pending	
 Crypto/SMime.php	SMime	69	pending	
@@ -10,19 +10,19 @@ Crypto/SMimeSigner.php	SMimeSigner	34	pending
 DependencyInjection/AddMimeTypeGuesserPass.php	AddMimeTypeGuesserPass	21	ported	crates/mime/src/dependency_injection/add_mime_type_guesser_pass.rs
 DraftEmail.php	DraftEmail	20	pending	
 Email.php	Email	335	pending	
-Encoder/AddressEncoderInterface.php	AddressEncoderInterface	6	pending	
-Encoder/Base64ContentEncoder.php	Base64ContentEncoder	26	pending	
-Encoder/Base64Encoder.php	Base64Encoder	17	pending	
-Encoder/Base64MimeHeaderEncoder.php	Base64MimeHeaderEncoder	19	pending	
-Encoder/ContentEncoderInterface.php	ContentEncoderInterface	6	pending	
-Encoder/EightBitContentEncoder.php	EightBitContentEncoder	18	pending	
-Encoder/EncoderInterface.php	EncoderInterface	5	pending	
-Encoder/IdnAddressEncoder.php	IdnAddressEncoder	16	pending	
-Encoder/MimeHeaderEncoderInterface.php	MimeHeaderEncoderInterface	5	pending	
-Encoder/QpContentEncoder.php	QpContentEncoder	29	pending	
-Encoder/QpEncoder.php	QpEncoder	132	pending	
-Encoder/QpMimeHeaderEncoder.php	QpMimeHeaderEncoder	23	pending	
-Encoder/Rfc2231Encoder.php	Rfc2231Encoder	27	pending	
+Encoder/AddressEncoderInterface.php	AddressEncoderInterface	6	ported	crates/mime/src/encoder.rs
+Encoder/Base64ContentEncoder.php	Base64ContentEncoder	26	ported	crates/mime/src/encoder/base64.rs
+Encoder/Base64Encoder.php	Base64Encoder	17	ported	crates/mime/src/encoder/base64.rs
+Encoder/Base64MimeHeaderEncoder.php	Base64MimeHeaderEncoder	19	ported	crates/mime/src/encoder/base64.rs
+Encoder/ContentEncoderInterface.php	ContentEncoderInterface	6	ported	crates/mime/src/encoder.rs
+Encoder/EightBitContentEncoder.php	EightBitContentEncoder	18	ported	crates/mime/src/encoder/eight_bit.rs
+Encoder/EncoderInterface.php	EncoderInterface	5	ported	crates/mime/src/encoder.rs
+Encoder/IdnAddressEncoder.php	IdnAddressEncoder	16	ported	crates/mime/src/encoder/idn_address.rs
+Encoder/MimeHeaderEncoderInterface.php	MimeHeaderEncoderInterface	5	ported	crates/mime/src/encoder.rs
+Encoder/QpContentEncoder.php	QpContentEncoder	29	ported	crates/mime/src/encoder/qp.rs
+Encoder/QpEncoder.php	QpEncoder	132	ported	crates/mime/src/encoder/qp.rs
+Encoder/QpMimeHeaderEncoder.php	QpMimeHeaderEncoder	23	ported	crates/mime/src/encoder/qp.rs
+Encoder/Rfc2231Encoder.php	Rfc2231Encoder	27	ported	crates/mime/src/encoder/rfc2231.rs
 Exception/AddressEncoderException.php	AddressEncoderException	4	pending	
 Exception/ExceptionInterface.php	ExceptionInterface	4	ported	crates/mime/src/exception.rs
 Exception/InvalidArgumentException.php	InvalidArgumentException	4	ported	crates/mime/src/exception.rs

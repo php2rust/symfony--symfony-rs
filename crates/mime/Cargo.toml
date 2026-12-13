@@ -4,7 +4,7 @@ version = "0.1.0"
 edition = "2024"
 license = "MIT"
 publish = false
-description = "Port of the symfony/mime component (the MIME type part HttpFoundation's File uses)"
+description = "Port of the symfony/mime component (MIME types, CharacterStream and encoders so far)"
 # The integration tests build as one binary (tests/main.rs) instead of one
 # per file: one link and one set of build artifacts.
 autotests = false
@@ -17,7 +17,7 @@ path = "tests/main.rs"
 # The DependencyInjection namespace (AddMimeTypeGuesserPass), which edits
 # container definitions (symfony/dependency-injection is in upstream's
 # require-dev only).
-dependency-injection = ["dep:symfony-dependency-injection", "dep:php-value"]
+dependency-injection = ["dep:symfony-dependency-injection"]
 
 [dependencies]
 # PHP's view of the filesystem (is_file(), is_readable()).
@@ -26,7 +26,11 @@ symfony-finder = { path = "../finder" }
 # both used under their BSD-2-Clause option (PLAN.md decision 18).
 pure-magic = "=0.5.2"
 magic-db = "=0.7.2"
-php-value = { workspace = true, optional = true }
+# PHP strings and functions (base64_encode(), rawurlencode()) and PCRE.
+php-value = { workspace = true }
+php-pcre = { workspace = true }
+# idn_to_ascii() for IdnAddressEncoder (UTS #46), as symfony-http-client.
+idna = "1.1.0"
 symfony-dependency-injection = { path = "../dependency-injection", optional = true }
 
 [dev-dependencies]
