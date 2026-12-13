@@ -528,7 +528,7 @@ fn testDoesNotStorePrivateHeaders(t: Test) {
     let response = new_response("foo", 200, &[]);
     response.with_mut(|r| {
         r.headers_mut()
-            .set_cookie(Cookie::from_string(b"foo=bar", false).unwrap())
+            .set_cookie(Cookie::from_string(b"foo=bar", false).unwrap());
     });
 
     t.store.write(&request, &response).unwrap();
