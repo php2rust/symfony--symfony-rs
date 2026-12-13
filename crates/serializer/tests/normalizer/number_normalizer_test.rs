@@ -1,6 +1,5 @@
-//! NumberNormalizerTest.php at symfony/serializer. This port has no
-//! `\GMP` class (as PHP without the gmp extension): the providers' GMP
-//! cases are not yielded, and the gmp tests stay pending.
+//! NumberNormalizerTest.php at symfony/serializer, with `\GMP` objects
+//! of `symfony_serializer::php::gmp` (as PHP with the gmp extension).
 //!
 //! Upstream: symfony/serializer Tests/Normalizer/NumberNormalizerTest.php
 
@@ -10,8 +9,10 @@ use php_value::{PhpArray, Value, php_array};
 use symfony_serializer::normalizer::{
     DenormalizerInterface, NormalizerInterface, NumberNormalizer,
 };
+use symfony_serializer::php::gmp::Gmp;
 
 const NUMBER: &str = "BcMath\\Number";
+const GMP: &str = "GMP";
 const NOT_NORMALIZABLE: &str =
     "Symfony\\Component\\Serializer\\Exception\\NotNormalizableValueException";
 const INVALID_ARGUMENT: &str =
@@ -21,10 +22,16 @@ fn number(num: impl Into<Value>) -> Value {
     Value::new_object(BcNumber::new(&num.into()).unwrap())
 }
 
+/// `new \GMP($num)`.
+fn gmp(num: impl Into<Value>) -> Value {
+    Gmp::new(&num.into()).unwrap().value()
+}
+
 #[test]
 fn testSupportsNormalization() {
     let normalizer = NumberNormalizer;
     let cases: Vec<(&str, Value, bool)> = vec![
+        ("GMP object", gmp("0b111"), true),
         ("Number object", number("1.23"), true),
         (
             "object with similar properties as Number",
@@ -185,5 +192,81 @@ fn testDenormalizeUnsupportedTypeThrows() {
             "Only \"BcMath\\Number\" and \"GMP\" types are supported.",
             "data set \"{name}\""
         );
+    }
+}
+
+#[test]
+fn testNormalizeGmp() {
+    let cases = [
+        ("GMP hex", gmp("0x10"), "16"),
+        ("GMP base=10", gmp("10"), "10"),
+    ];
+    for (name, data, expected) in cases {
+        assert_eq!(
+            NumberNormalizer
+                .normalize(&data, None, &PhpArray::new())
+                .unwrap(),
+            Value::from(expected),
+            "data set \"{name}\""
+        );
+    }
+}
+
+#[test]
+fn testSupportsGmpDenormalization() {
+    assert!(
+        !NumberNormalizer
+            .supports_denormalization(&Value::Null, GMP, None, &PhpArray::new())
+            .unwrap()
+    );
+}
+
+#[test]
+fn testDenormalizeGmp() {
+    let cases = [
+        (
+            "GMP, large number",
+            Value::from("9223372036854775808"),
+            gmp("9223372036854775808"),
+        ),
+        ("GMP, integer", Value::Int(123), gmp("123")),
+    ];
+    for (name, data, expected) in cases {
+        let actual = NumberNormalizer
+            .denormalize(data, GMP, None, &PhpArray::new())
+            .unwrap();
+        let downcast = |value: &Value| {
+            value
+                .as_object()
+                .unwrap()
+                .downcast_ref::<Gmp>()
+                .unwrap()
+                .clone()
+        };
+        assert_eq!(
+            downcast(&actual),
+            downcast(&expected),
+            "data set \"{name}\""
+        );
+    }
+}
+
+#[test]
+fn testDenormalizeBadGmpValueThrows() {
+    let message = "The data must be a \"string\" representing an integer, or an \"int\".";
+    let cases = [
+        ("GMP, null", Value::Null),
+        ("GMP, boolean", Value::Bool(true)),
+        ("GMP, object", StdClass::object(PhpArray::new())),
+        ("GMP, non-numeric string", Value::from("foobar")),
+        ("GMP, scale > 0", Value::from("1.23")),
+        ("GMP, float", Value::Float(1.23)),
+    ];
+    for (name, data) in cases {
+        let error = NumberNormalizer
+            .denormalize(data, GMP, None, &PhpArray::new())
+            .unwrap_err();
+        assert!(error.is_a(NOT_NORMALIZABLE), "data set \"{name}\"");
+        assert_eq!(error.get_message(), message, "data set \"{name}\"");
     }
 }

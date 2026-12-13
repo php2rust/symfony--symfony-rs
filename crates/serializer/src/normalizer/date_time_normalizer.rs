@@ -2,14 +2,15 @@
 //! a `\DateTimeInterface` to a string (or a number) in a format and back.
 //!
 //! PHP creates any `\DateTimeInterface` class (`new $type(...)`); this
-//! port creates `\DateTime` and `\DateTimeImmutable`, and refuses a
-//! subclass with a `LogicException`.
+//! port creates `\DateTime`, `\DateTimeImmutable` and subclasses of them
+//! that the class table knows ([`DateChild`]), and refuses another class
+//! with a `LogicException`.
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
 //! Upstream: symfony/serializer Normalizer/DateTimeNormalizer.php
 
-use php_date::object::{DateTime, date_of, thrown, zone_of};
+use php_date::object::{DateTime, thrown, zone_of};
 use php_date::{DateTimeImmutable, DateTimeZone, FormatError};
 use php_value::{Key, PhpArray, Thrown, Value};
 
@@ -17,6 +18,7 @@ use super::date_time_zone_normalizer::{deserialization_path, new_date_time_zone}
 use super::{DenormalizerInterface, NormalizerInterface, SupportedTypes, SupportedTypesInterface};
 use crate::exception::Error;
 use crate::mapping::array_merge;
+use crate::php::date_child::DateChild;
 use crate::{Context, Result, SerializerComponent};
 
 /// `DateTimeNormalizer::FORMAT_KEY`.
@@ -75,10 +77,12 @@ impl DateClass {
         }
     }
 
-    fn value(self, date: DateTimeImmutable) -> Value {
-        match self {
-            Self::Immutable => Value::new_object(date),
-            Self::Mutable => DateTime::object(date),
+    /// `new $type(...)`: the date class, or its `subclass`.
+    fn value(self, subclass: Option<&str>, date: DateTimeImmutable) -> Value {
+        match (self, subclass) {
+            (_, Some(subclass)) => DateChild::value(subclass, date, self == Self::Mutable),
+            (Self::Immutable, None) => Value::new_object(date),
+            (Self::Mutable, None) => DateTime::object(date),
         }
     }
 }
@@ -202,6 +206,7 @@ impl DateTimeNormalizer {
         &self,
         data: &str,
         class: DateClass,
+        subclass: Option<&str>,
         ty: &str,
         context: &Context,
     ) -> std::result::Result<Value, DenormalizeError> {
@@ -215,6 +220,7 @@ impl DateTimeNormalizer {
                 .map_err(DenormalizeError::Php)?
             {
                 Ok(parsed) => Ok(class.value(
+                    subclass,
                     self.enforce_timezone(parsed, context)
                         .map_err(DenormalizeError::Serializer)?,
                 )),
@@ -251,6 +257,7 @@ impl DateTimeNormalizer {
                 .map_err(DenormalizeError::Php)?
         {
             return Ok(class.value(
+                subclass,
                 self.enforce_timezone(parsed, context)
                     .map_err(DenormalizeError::Serializer)?,
             ));
@@ -273,6 +280,7 @@ impl DateTimeNormalizer {
         }
 
         Ok(class.value(
+            subclass,
             self.enforce_timezone(constructed, context)
                 .map_err(DenormalizeError::Serializer)?,
         ))
@@ -298,7 +306,7 @@ impl SupportedTypesInterface for DateTimeNormalizer {
 
 impl NormalizerInterface for DateTimeNormalizer {
     fn normalize(&self, data: &Value, _format: Option<&str>, context: &Context) -> Result<Value> {
-        let Some(mut object) = date_of(data) else {
+        let Some(mut object) = DateChild::date_of(data) else {
             return Err(Error::invalid_argument(
                 "The object must implement the \"\\DateTimeInterface\".",
             ));
@@ -328,7 +336,7 @@ impl NormalizerInterface for DateTimeNormalizer {
         _format: Option<&str>,
         _context: &Context,
     ) -> Result<bool> {
-        Ok(date_of(data).is_some())
+        Ok(DateChild::date_of(data).is_some())
     }
 }
 
@@ -370,12 +378,16 @@ impl DenormalizerInterface for DateTimeNormalizer {
             }
         };
 
-        let class = if ty.eq_ignore_ascii_case(DATE_TIME_INTERFACE)
+        let (class, subclass) = if ty.eq_ignore_ascii_case(DATE_TIME_INTERFACE)
             || ty.eq_ignore_ascii_case(DATE_TIME_IMMUTABLE)
         {
-            DateClass::Immutable
+            (DateClass::Immutable, None)
         } else if ty.eq_ignore_ascii_case(DATE_TIME) {
-            DateClass::Mutable
+            (DateClass::Mutable, None)
+        } else if crate::php::is_a(ty, DATE_TIME_IMMUTABLE) {
+            (DateClass::Immutable, Some(ty))
+        } else if crate::php::is_a(ty, DATE_TIME) {
+            (DateClass::Mutable, Some(ty))
         } else {
             return Err(Error::logic(format!(
                 "This port creates only \"DateTime\" and \"DateTimeImmutable\" objects, not \"{ty}\"."
@@ -387,7 +399,7 @@ impl DenormalizerInterface for DateTimeNormalizer {
             ty
         };
 
-        match self.denormalize_string(&text, class, ty, context) {
+        match self.denormalize_string(&text, class, subclass, ty, context) {
             Ok(value) => Ok(value),
             Err(DenormalizeError::Serializer(error)) => Err(error),
             Err(DenormalizeError::Php(thrown)) => Err(Error::for_unexpected_data_type(

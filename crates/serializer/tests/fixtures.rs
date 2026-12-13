@@ -367,43 +367,9 @@ pub fn new_dummy_class(class: &str) -> Value {
     ))
 }
 
-/// `Symfony\Component\Uid\Uuid`.
-pub const UUID: &str = "Symfony\\Component\\Uid\\Uuid";
-
-/// `Symfony\Component\Uid\Exception\InvalidArgumentException`.
-const UID_INVALID_ARGUMENT: &str = "Symfony\\Component\\Uid\\Exception\\InvalidArgumentException";
-
-/// Declares a stand-in for symfony/uid (not ported): `AbstractUid` and
-/// `Uuid`, whose `fromString()` refuses what the tests give it as
-/// `Uuid::fromString()` does: a non-string with PHP's `TypeError`, a
-/// string that is no UUID with `InvalidArgumentException('Invalid UUID.')`.
+/// Declares symfony/uid's classes (`Uuid::fromString()` refuses a
+/// non-string with PHP's `TypeError` and a string that is no UUID with
+/// `InvalidArgumentException('Invalid UUID.')`).
 pub fn declare_uid() {
-    use symfony_serializer::normalizer::uid_normalizer::ABSTRACT_UID;
-
-    if symfony_serializer::php::class_exists(UUID) {
-        return;
-    }
-    class_table::declare_class(ClassInfo::new(ABSTRACT_UID));
-    class_table::declare_class(ClassInfo::new(UUID).extends_name(ABSTRACT_UID));
-    class_table::declare_class(
-        ClassInfo::new(UID_INVALID_ARGUMENT).extends_name("InvalidArgumentException"),
-    );
-    symfony_serializer::php::register_static_method(
-        UUID,
-        "fromString",
-        Arc::new(|arguments: &[Value]| {
-            let uuid = arguments.first().cloned().unwrap_or(Value::Null);
-            if !matches!(uuid, Value::String(_)) {
-                return Err(Thrown::new(
-                    "TypeError",
-                    format!(
-                        "{UUID}::fromString(): Argument #1 ($uuid) must be of type string, {} given",
-                        uuid.debug_type()
-                    ),
-                    0,
-                ));
-            }
-            Err(Thrown::new(UID_INVALID_ARGUMENT, "Invalid UUID.", 0))
-        }),
-    );
+    symfony_serializer::uid::declare_classes();
 }
