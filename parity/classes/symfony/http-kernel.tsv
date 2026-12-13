@@ -63,7 +63,7 @@ DataCollector/ExceptionDataCollector.php	ExceptionDataCollector	43	pending
 DataCollector/LateDataCollectorInterface.php	LateDataCollectorInterface	5	ported	crates/http-kernel/src/data_collector/late_data_collector_interface.rs
 DataCollector/LoggerDataCollector.php	LoggerDataCollector	262	pending	
 DataCollector/MemoryDataCollector.php	MemoryDataCollector	63	ported	crates/http-kernel/src/data_collector/memory_data_collector.rs
-DataCollector/RequestDataCollector.php	RequestDataCollector	422	pending	
+DataCollector/RequestDataCollector.php	RequestDataCollector	422	ported	crates/http-kernel/src/data_collector/request_data_collector.rs
 DataCollector/RouterDataCollector.php	RouterDataCollector	57	ported	crates/http-kernel/src/data_collector/router_data_collector.rs
 DataCollector/TimeDataCollector.php	TimeDataCollector	79	ported	crates/http-kernel/src/data_collector/time_data_collector.rs
 Debug/ErrorHandlerConfigurator.php	ErrorHandlerConfigurator	88	pending	
