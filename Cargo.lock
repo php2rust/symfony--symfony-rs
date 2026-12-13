@@ -3481,6 +3481,7 @@ dependencies = [
  "psr-cache",
  "psr-container",
  "psr-log 0.1.0 (git+https://github.com/php2rust/php-fig--log-rs?rev=c57d971657cf942ac05d0a09cc379371640c5c9c)",
+ "rstest",
  "serde_json",
  "sha2 0.11.2",
  "symfony-browser-kit",
@@ -3505,12 +3506,14 @@ dependencies = [
  "symfony-routing",
  "symfony-security-bundle",
  "symfony-security-core",
+ "symfony-security-csrf",
  "symfony-security-http",
  "symfony-serializer",
  "symfony-string",
  "symfony-translation",
  "symfony-validator",
  "symfony-var-dumper",
+ "symfony-web-link",
  "symfony-yaml",
 ]
 

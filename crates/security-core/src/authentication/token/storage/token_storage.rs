@@ -131,9 +131,65 @@ pub fn register_token_storage_of(of: TokenStorageOf) {
 pub fn token_storage_of(
     value: &php_value::Value,
 ) -> Option<std::sync::Arc<dyn TokenStorageInterface>> {
+    if let Some(object) = value
+        .as_object()
+        .and_then(|object| object.downcast_ref::<TokenStorageObject>())
+    {
+        return Some(std::sync::Arc::clone(&object.storage));
+    }
     TOKEN_STORAGE_OF
         .read()
         .unwrap_or_else(PoisonError::into_inner)
         .iter()
         .find_map(|of| of(value))
+}
+
+/// `TokenStorageInterface::class`.
+pub const TOKEN_STORAGE_INTERFACE: &str =
+    "Symfony\\Component\\Security\\Core\\Authentication\\Token\\Storage\\TokenStorageInterface";
+
+/// Any token storage as a PHP object (`$storage instanceof
+/// TokenStorageInterface`), for code that keeps services as PHP values
+/// (a container, a controller's service locator).
+pub struct TokenStorageObject {
+    class: String,
+    storage: std::sync::Arc<dyn TokenStorageInterface>,
+}
+
+impl std::fmt::Debug for TokenStorageObject {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("TokenStorageObject")
+            .field("class", &self.class)
+            .finish_non_exhaustive()
+    }
+}
+
+impl TokenStorageObject {
+    /// `storage` as an object of `class`.
+    #[must_use]
+    pub fn value(
+        class: impl Into<String>,
+        storage: std::sync::Arc<dyn TokenStorageInterface>,
+    ) -> php_value::Value {
+        php_value::Value::new_object(Self {
+            class: class.into(),
+            storage,
+        })
+    }
+}
+
+impl php_value::PhpObject for TokenStorageObject {
+    fn class(&self) -> &str {
+        &self.class
+    }
+
+    fn properties(&self) -> php_value::PhpArray {
+        php_value::PhpArray::new()
+    }
+
+    fn instance_of(&self, class: &str) -> bool {
+        let class = class.trim_start_matches('\\');
+        class.eq_ignore_ascii_case(TOKEN_STORAGE_INTERFACE)
+            || class.eq_ignore_ascii_case(&self.class)
+    }
 }

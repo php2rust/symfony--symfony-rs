@@ -87,3 +87,35 @@ impl HttpHeaderSerializer {
         Ok((!elements.is_empty()).then(|| PhpString::from(elements.join(&b","[..]))))
     }
 }
+
+/// `Symfony\Component\WebLink\HttpHeaderSerializer`.
+pub const CLASS: &str = "Symfony\\Component\\WebLink\\HttpHeaderSerializer";
+
+impl HttpHeaderSerializer {
+    /// The serializer as a PHP value (the `web_link.http_header_serializer`
+    /// service).
+    #[must_use]
+    pub fn value(self) -> Value {
+        Value::new_object(self)
+    }
+
+    /// The serializer a PHP value holds ([`HttpHeaderSerializer::value`]).
+    #[must_use]
+    pub fn of(value: &Value) -> Option<Self> {
+        value.as_object()?.downcast_ref::<Self>().copied()
+    }
+}
+
+impl php_value::PhpObject for HttpHeaderSerializer {
+    fn class(&self) -> &str {
+        CLASS
+    }
+
+    fn properties(&self) -> php_value::PhpArray {
+        php_value::PhpArray::new()
+    }
+
+    fn instance_of(&self, class: &str) -> bool {
+        class.trim_start_matches('\\').eq_ignore_ascii_case(CLASS)
+    }
+}
