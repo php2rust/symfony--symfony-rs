@@ -3507,6 +3507,7 @@ dependencies = [
 name = "symfony-framework-bundle"
 version = "0.1.0"
 dependencies = [
+ "crypto_box",
  "md-5",
  "php2rust-regex",
  "php2rust-symfony-console",
@@ -3548,6 +3549,7 @@ dependencies = [
  "symfony-translation",
  "symfony-validator",
  "symfony-var-dumper",
+ "symfony-var-exporter",
  "symfony-web-link",
  "symfony-yaml",
 ]
