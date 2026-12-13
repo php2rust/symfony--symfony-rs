@@ -354,6 +354,10 @@ impl AttributeLoader {
 }
 
 impl LoaderInterface for AttributeLoader {
+    fn mapped_classes(&self) -> Option<Result<Vec<String>>> {
+        Some(Ok(self.get_mapped_classes()))
+    }
+
     fn load_class_metadata(&self, class_metadata: &mut ClassMetadata) -> Result<bool> {
         let class_name = class_metadata.get_name().to_owned();
         let mut source_classes = self.source_classes(&class_name);

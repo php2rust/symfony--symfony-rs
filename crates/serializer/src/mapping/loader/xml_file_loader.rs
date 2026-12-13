@@ -255,6 +255,10 @@ impl XmlFileLoader {
 }
 
 impl LoaderInterface for XmlFileLoader {
+    fn mapped_classes(&self) -> Option<Result<Vec<String>>> {
+        Some(self.get_mapped_classes())
+    }
+
     fn load_class_metadata(&self, class_metadata: &mut ClassMetadata) -> Result<bool> {
         let classes = self.classes()?;
         if classes.is_empty() {
