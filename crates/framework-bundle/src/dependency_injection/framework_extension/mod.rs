@@ -77,6 +77,8 @@ pub struct FrameworkExtension {
     platform: Platform,
     /// `$configsEnabled`.
     configs_enabled: Mutex<HashMap<String, bool>>,
+    /// What a subclass's `hasConsole()` returns, when one overrides it.
+    has_console: Option<bool>,
 }
 
 impl FrameworkExtension {
@@ -87,7 +89,16 @@ impl FrameworkExtension {
             base: Extension::new(CLASS),
             platform,
             configs_enabled: Mutex::new(HashMap::new()),
+            has_console: None,
         }
+    }
+
+    /// A subclass whose `hasConsole()` returns `has_console` (upstream's
+    /// tests override it).
+    #[must_use]
+    pub const fn with_has_console(mut self, has_console: bool) -> Self {
+        self.has_console = Some(has_console);
+        self
     }
 
     /// The `Extension` base.
@@ -135,9 +146,11 @@ impl FrameworkExtension {
         Ok(())
     }
 
-    /// `hasConsole()`.
+    /// `hasConsole()`: `class_exists(Application::class)`, unless a
+    /// subclass answers.
     fn has_console(ctx: &Ctx) -> bool {
-        ctx.classes.class_exists(APPLICATION)
+        ctx.has_console
+            .unwrap_or_else(|| ctx.classes.class_exists(APPLICATION))
     }
 
     /// `\extension_loaded($name)`.
@@ -151,7 +164,8 @@ impl FrameworkExtension {
         reason = "one upstream method, kept in its order"
     )]
     fn load_shared(&self, configs: &[PhpArray], shared: &SharedContainer) -> Result<()> {
-        let ctx = Ctx::new(shared);
+        let mut ctx = Ctx::new(shared);
+        ctx.has_console = self.has_console;
         let classes = ctx.classes.clone();
 
         if !classes.will_be_available(
@@ -872,6 +886,8 @@ struct Ctx {
     shared: SharedContainer,
     classes: Classes,
     loader: Arc<PhpFileLoader>,
+    /// The extension's `hasConsole()` override.
+    has_console: Option<bool>,
 }
 
 impl Ctx {
@@ -892,6 +908,7 @@ impl Ctx {
             shared: shared.clone(),
             classes,
             loader,
+            has_console: None,
         }
     }
 

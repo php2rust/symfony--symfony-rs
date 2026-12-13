@@ -15,7 +15,7 @@ DependencyInjection/DataCollectorTranslatorPass.php	DataCollectorTranslatorPass	
 DependencyInjection/LoggingTranslatorPass.php	LoggingTranslatorPass	37	pending	
 DependencyInjection/TranslationDumperPass.php	TranslationDumperPass	17	pending	
 DependencyInjection/TranslationExtractorPass.php	TranslationExtractorPass	17	pending	
-DependencyInjection/TranslatorPass.php	TranslatorPass	66	pending	
+DependencyInjection/TranslatorPass.php	TranslatorPass	66	ported	crates/translation/src/dependency_injection/translator_pass.rs
 DependencyInjection/TranslatorPathsPass.php	TranslatorPathsPass	98	pending	
 Dumper/CsvFileDumper.php	CsvFileDumper	27	pending	
 Dumper/DumperInterface.php	DumperInterface	6	pending	

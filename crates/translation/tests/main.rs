@@ -8,6 +8,8 @@
 
 mod common;
 
+mod dependency_injection;
+
 mod catalogue_message_catalogue_test;
 mod merge_operation_test;
 mod message_catalogue_test;
