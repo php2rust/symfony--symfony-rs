@@ -3895,6 +3895,10 @@ crates/uid/src/abstract_uid.rs	symfony/uid	AbstractUid.php	cb487cf30380f0b0b0909
 crates/uid/src/abstract_uid.rs	symfony/uid	HashableInterface.php	cb487cf30380f0b0b090973bb9c0588193c06685
 crates/uid/src/abstract_uid.rs	symfony/uid	TimeBasedUidInterface.php	cb487cf30380f0b0b090973bb9c0588193c06685
 crates/uid/src/binary_util.rs	symfony/uid	BinaryUtil.php	cb487cf30380f0b0b090973bb9c0588193c06685
+crates/uid/src/command/generate_ulid_command.rs	symfony/uid	Command/GenerateUlidCommand.php	cb487cf30380f0b0b090973bb9c0588193c06685
+crates/uid/src/command/generate_uuid_command.rs	symfony/uid	Command/GenerateUuidCommand.php	cb487cf30380f0b0b090973bb9c0588193c06685
+crates/uid/src/command/inspect_ulid_command.rs	symfony/uid	Command/InspectUlidCommand.php	cb487cf30380f0b0b090973bb9c0588193c06685
+crates/uid/src/command/inspect_uuid_command.rs	symfony/uid	Command/InspectUuidCommand.php	cb487cf30380f0b0b090973bb9c0588193c06685
 crates/uid/src/exception.rs	symfony/uid	Exception/InvalidArgumentException.php	cb487cf30380f0b0b090973bb9c0588193c06685
 crates/uid/src/exception.rs	symfony/uid	Exception/LogicException.php	cb487cf30380f0b0b090973bb9c0588193c06685
 crates/uid/src/factory.rs	symfony/uid	Factory/UuidFactory.php	cb487cf30380f0b0b090973bb9c0588193c06685
@@ -3922,6 +3926,10 @@ crates/uid/src/uuid.rs	symfony/uid	UuidV6.php	cb487cf30380f0b0b090973bb9c0588193
 crates/uid/src/uuid.rs	symfony/uid	UuidV7.php	cb487cf30380f0b0b090973bb9c0588193c06685
 crates/uid/src/uuid.rs	symfony/uid	UuidV8.php	cb487cf30380f0b0b090973bb9c0588193c06685
 crates/uid/src/uuid47_transformer.rs	symfony/uid	Uuid47Transformer.php	cb487cf30380f0b0b090973bb9c0588193c06685
+crates/uid/tests/command/generate_ulid_command_test.rs	symfony/uid	Tests/Command/GenerateUlidCommandTest.php	cb487cf30380f0b0b090973bb9c0588193c06685
+crates/uid/tests/command/generate_uuid_command_test.rs	symfony/uid	Tests/Command/GenerateUuidCommandTest.php	cb487cf30380f0b0b090973bb9c0588193c06685
+crates/uid/tests/command/inspect_ulid_command_test.rs	symfony/uid	Tests/Command/InspectUlidCommandTest.php	cb487cf30380f0b0b090973bb9c0588193c06685
+crates/uid/tests/command/inspect_uuid_command_test.rs	symfony/uid	Tests/Command/InspectUuidCommandTest.php	cb487cf30380f0b0b090973bb9c0588193c06685
 crates/uid/tests/factory/mock_uuid_factory_test.rs	symfony/uid	Tests/Factory/MockUuidFactoryTest.php	cb487cf30380f0b0b090973bb9c0588193c06685
 crates/uid/tests/factory/ulid_factory_test.rs	symfony/uid	Tests/Factory/UlidFactoryTest.php	cb487cf30380f0b0b090973bb9c0588193c06685
 crates/uid/tests/factory/uuid_factory_test.rs	symfony/uid	Tests/Factory/UuidFactoryTest.php	cb487cf30380f0b0b090973bb9c0588193c06685

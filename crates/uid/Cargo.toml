@@ -13,6 +13,10 @@ autotests = false
 name = "integration"
 path = "tests/main.rs"
 
+[features]
+# The uuid:* and ulid:* commands (Command/*.php), on symfony-console.
+console = ["dep:symfony-console"]
+
 [dependencies]
 # random_bytes() and random_int() of the generators.
 getrandom = "0.4.3"
@@ -26,6 +30,8 @@ sha2 = "0.11.2"
 siphasher = "1.0.4"
 # getDateTime() and the dates the generators take.
 php-date = { workspace = true }
+# The commands.
+symfony-console = { workspace = true, optional = true }
 # The UUID patterns.
 php-pcre = { workspace = true }
 # microtime() and the mocked clock.
@@ -33,6 +39,7 @@ php-value = { workspace = true }
 
 [dev-dependencies]
 rstest = "0.26.1"
+symfony-uid = { path = ".", features = ["console"] }
 
 [lints]
 workspace = true

@@ -1,10 +1,10 @@
 # symfony/uid at cb487cf30380f0b0b090973bb9c0588193c06685: upstream file	classes	code lines	status	rust files
 AbstractUid.php	AbstractUid	94	ported	crates/uid/src/abstract_uid.rs
 BinaryUtil.php	BinaryUtil	138	ported	crates/uid/src/binary_util.rs
-Command/GenerateUlidCommand.php	GenerateUlidCommand	91	pending	
-Command/GenerateUuidCommand.php	GenerateUuidCommand	165	pending	
-Command/InspectUlidCommand.php	InspectUlidCommand	49	pending	
-Command/InspectUuidCommand.php	InspectUuidCommand	63	pending	
+Command/GenerateUlidCommand.php	GenerateUlidCommand	91	ported	crates/uid/src/command/generate_ulid_command.rs
+Command/GenerateUuidCommand.php	GenerateUuidCommand	165	ported	crates/uid/src/command/generate_uuid_command.rs
+Command/InspectUlidCommand.php	InspectUlidCommand	49	ported	crates/uid/src/command/inspect_ulid_command.rs
+Command/InspectUuidCommand.php	InspectUuidCommand	63	ported	crates/uid/src/command/inspect_uuid_command.rs
 Exception/InvalidArgumentException.php	InvalidArgumentException	10	ported	crates/uid/src/exception.rs
 Exception/LogicException.php	LogicException	4	ported	crates/uid/src/exception.rs
 Factory/MockUuidFactory.php	MockUuidFactory	105	ported	crates/uid/src/factory.rs
