@@ -177,6 +177,7 @@ crates/cache/src/dependency_injection/cache_collector_pass.rs	symfony/cache	Depe
 crates/cache/src/dependency_injection/cache_pool_clearer_pass.rs	symfony/cache	DependencyInjection/CachePoolClearerPass.php	385f37a95296a9d4bc0204c9c49ee4765d4fe989
 crates/cache/src/dependency_injection/cache_pool_pass.rs	symfony/cache	DependencyInjection/CachePoolPass.php	385f37a95296a9d4bc0204c9c49ee4765d4fe989
 crates/cache/src/dependency_injection/cache_pool_pruner_pass.rs	symfony/cache	DependencyInjection/CachePoolPrunerPass.php	385f37a95296a9d4bc0204c9c49ee4765d4fe989
+crates/cache/src/doctrine_dbal_adapter.rs	symfony/cache	Adapter/DoctrineDbalAdapter.php	385f37a95296a9d4bc0204c9c49ee4765d4fe989
 crates/cache/src/exception.rs	symfony/cache	Exception/InvalidArgumentException.php	385f37a95296a9d4bc0204c9c49ee4765d4fe989
 crates/cache/src/exception.rs	symfony/cache	Exception/LogicException.php	385f37a95296a9d4bc0204c9c49ee4765d4fe989
 crates/cache/src/exception.rs	symfony/cache	Exception/CacheException.php	385f37a95296a9d4bc0204c9c49ee4765d4fe989
@@ -190,6 +191,7 @@ crates/cache/src/lib.rs	symfony/cache	PruneableInterface.php	385f37a95296a9d4bc0
 crates/cache/src/marshaller.rs	symfony/cache	Marshaller/MarshallerInterface.php	385f37a95296a9d4bc0204c9c49ee4765d4fe989
 crates/cache/src/marshaller.rs	symfony/cache	Marshaller/DefaultMarshaller.php	385f37a95296a9d4bc0204c9c49ee4765d4fe989
 crates/cache/src/null_adapter.rs	symfony/cache	Adapter/NullAdapter.php	385f37a95296a9d4bc0204c9c49ee4765d4fe989
+crates/cache/src/pdo_adapter.rs	symfony/cache	Adapter/PdoAdapter.php	385f37a95296a9d4bc0204c9c49ee4765d4fe989
 crates/cache/src/php_array_adapter.rs	symfony/cache	Adapter/PhpArrayAdapter.php	385f37a95296a9d4bc0204c9c49ee4765d4fe989
 crates/cache/src/php_files_adapter.rs	symfony/cache	Adapter/PhpFilesAdapter.php	385f37a95296a9d4bc0204c9c49ee4765d4fe989
 crates/cache/src/php_files_adapter.rs	symfony/cache	Traits/FilesystemCommonTrait.php	385f37a95296a9d4bc0204c9c49ee4765d4fe989
@@ -215,6 +217,8 @@ crates/cache/tests/chain_adapter_test.rs	symfony/cache	Tests/Adapter/ChainAdapte
 crates/cache/tests/chain_adapter_test.rs	symfony/cache	Tests/Adapter/AdapterTestCase.php	385f37a95296a9d4bc0204c9c49ee4765d4fe989
 crates/cache/tests/default_marshaller_test.rs	symfony/cache	Tests/Marshaller/DefaultMarshallerTest.php	385f37a95296a9d4bc0204c9c49ee4765d4fe989
 crates/cache/tests/deflate_marshaller_test.rs	symfony/cache	Tests/Marshaller/DeflateMarshallerTest.php	385f37a95296a9d4bc0204c9c49ee4765d4fe989
+crates/cache/tests/doctrine_dbal_adapter_test.rs	symfony/cache	Tests/Adapter/DoctrineDbalAdapterTest.php	385f37a95296a9d4bc0204c9c49ee4765d4fe989
+crates/cache/tests/doctrine_dbal_adapter_test.rs	symfony/cache	Tests/Adapter/AdapterTestCase.php	385f37a95296a9d4bc0204c9c49ee4765d4fe989
 crates/cache/tests/external_adapter.rs	symfony/cache	Tests/Fixtures/ExternalAdapter.php	385f37a95296a9d4bc0204c9c49ee4765d4fe989
 crates/cache/tests/filesystem_adapter_test.rs	symfony/cache	Tests/Adapter/FilesystemAdapterTest.php	385f37a95296a9d4bc0204c9c49ee4765d4fe989
 crates/cache/tests/filesystem_adapter_test.rs	symfony/cache	Tests/Adapter/AdapterTestCase.php	385f37a95296a9d4bc0204c9c49ee4765d4fe989
@@ -228,6 +232,8 @@ crates/cache/tests/namespaced_proxy_adapter_test.rs	symfony/cache	Tests/Adapter/
 crates/cache/tests/namespaced_proxy_adapter_test.rs	symfony/cache	Tests/Adapter/ProxyAdapterTest.php	385f37a95296a9d4bc0204c9c49ee4765d4fe989
 crates/cache/tests/namespaced_proxy_adapter_test.rs	symfony/cache	Tests/Adapter/AdapterTestCase.php	385f37a95296a9d4bc0204c9c49ee4765d4fe989
 crates/cache/tests/null_adapter.rs	symfony/cache	Tests/Adapter/NullAdapterTest.php	385f37a95296a9d4bc0204c9c49ee4765d4fe989
+crates/cache/tests/pdo_adapter_test.rs	symfony/cache	Tests/Adapter/PdoAdapterTest.php	385f37a95296a9d4bc0204c9c49ee4765d4fe989
+crates/cache/tests/pdo_adapter_test.rs	symfony/cache	Tests/Adapter/AdapterTestCase.php	385f37a95296a9d4bc0204c9c49ee4765d4fe989
 crates/cache/tests/php_array_adapter_test.rs	symfony/cache	Tests/Adapter/PhpArrayAdapterTest.php	385f37a95296a9d4bc0204c9c49ee4765d4fe989
 crates/cache/tests/php_array_adapter_with_fallback_test.rs	symfony/cache	Tests/Adapter/PhpArrayAdapterWithFallbackTest.php	385f37a95296a9d4bc0204c9c49ee4765d4fe989
 crates/cache/tests/php_array_adapter_with_fallback_test.rs	symfony/cache	Tests/Adapter/AdapterTestCase.php	385f37a95296a9d4bc0204c9c49ee4765d4fe989

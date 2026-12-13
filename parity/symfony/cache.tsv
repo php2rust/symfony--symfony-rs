@@ -94,32 +94,32 @@ Tests/Adapter/CouchbaseCollectionAdapterTest.php	CouchbaseCollectionAdapterTest:
 Tests/Adapter/CouchbaseCollectionAdapterTest.php	CouchbaseCollectionAdapterTest::testPrune	pending	
 Tests/Adapter/CouchbaseCollectionAdapterTest.php	CouchbaseCollectionAdapterTest::testRecursiveGet	pending	
 Tests/Adapter/CouchbaseCollectionAdapterTest.php	CouchbaseCollectionAdapterTest::testWeirdDataMatchingMetadataWrappedValues	pending	
-Tests/Adapter/DoctrineDbalAdapterTest.php	DoctrineDbalAdapterTest::testClearPrefix	pending	
-Tests/Adapter/DoctrineDbalAdapterTest.php	DoctrineDbalAdapterTest::testClearPrefixWithUnderscore	pending	
-Tests/Adapter/DoctrineDbalAdapterTest.php	DoctrineDbalAdapterTest::testClearWithInvalidPrefix	pending	
-Tests/Adapter/DoctrineDbalAdapterTest.php	DoctrineDbalAdapterTest::testClearWithSubNamespaceContainingLikeWildcards	pending	
-Tests/Adapter/DoctrineDbalAdapterTest.php	DoctrineDbalAdapterTest::testClearWithSubNamespaceContainingSql	pending	
-Tests/Adapter/DoctrineDbalAdapterTest.php	DoctrineDbalAdapterTest::testConfigureSchema	pending	
-Tests/Adapter/DoctrineDbalAdapterTest.php	DoctrineDbalAdapterTest::testConfigureSchemaDecoratedDbalDriver	pending	
-Tests/Adapter/DoctrineDbalAdapterTest.php	DoctrineDbalAdapterTest::testConfigureSchemaDifferentDbalConnection	pending	
-Tests/Adapter/DoctrineDbalAdapterTest.php	DoctrineDbalAdapterTest::testConfigureSchemaTableExists	pending	
-Tests/Adapter/DoctrineDbalAdapterTest.php	DoctrineDbalAdapterTest::testDefaultLifeTime	pending	
-Tests/Adapter/DoctrineDbalAdapterTest.php	DoctrineDbalAdapterTest::testDontSaveWhenAskedNotTo	pending	
-Tests/Adapter/DoctrineDbalAdapterTest.php	DoctrineDbalAdapterTest::testDsnWithPostgreSQL	pending	
-Tests/Adapter/DoctrineDbalAdapterTest.php	DoctrineDbalAdapterTest::testDsnWithSQLite	pending	
-Tests/Adapter/DoctrineDbalAdapterTest.php	DoctrineDbalAdapterTest::testErrorsDontInvalidate	pending	
-Tests/Adapter/DoctrineDbalAdapterTest.php	DoctrineDbalAdapterTest::testExpiration	pending	
-Tests/Adapter/DoctrineDbalAdapterTest.php	DoctrineDbalAdapterTest::testGet	pending	
-Tests/Adapter/DoctrineDbalAdapterTest.php	DoctrineDbalAdapterTest::testGetMetadata	pending	
-Tests/Adapter/DoctrineDbalAdapterTest.php	DoctrineDbalAdapterTest::testNamespaces	pending	
-Tests/Adapter/DoctrineDbalAdapterTest.php	DoctrineDbalAdapterTest::testNotUnserializable	pending	
-Tests/Adapter/DoctrineDbalAdapterTest.php	DoctrineDbalAdapterTest::testNullByteInKey	pending	
-Tests/Adapter/DoctrineDbalAdapterTest.php	DoctrineDbalAdapterTest::testNumericKeysWorkAfterMemoryLeakPrevention	pending	
-Tests/Adapter/DoctrineDbalAdapterTest.php	DoctrineDbalAdapterTest::testPrune	pending	
-Tests/Adapter/DoctrineDbalAdapterTest.php	DoctrineDbalAdapterTest::testRecursiveGet	pending	
-Tests/Adapter/DoctrineDbalAdapterTest.php	DoctrineDbalAdapterTest::testSaveWithinActiveTransactionUsesSavepoint	pending	
-Tests/Adapter/DoctrineDbalAdapterTest.php	DoctrineDbalAdapterTest::testSavepointIsRolledBackOnFailure	pending	
-Tests/Adapter/DoctrineDbalAdapterTest.php	DoctrineDbalAdapterTest::testWeirdDataMatchingMetadataWrappedValues	pending	
+Tests/Adapter/DoctrineDbalAdapterTest.php	DoctrineDbalAdapterTest::testClearPrefix	ported	crates/cache/tests/doctrine_dbal_adapter_test.rs::testClearPrefix
+Tests/Adapter/DoctrineDbalAdapterTest.php	DoctrineDbalAdapterTest::testClearPrefixWithUnderscore	ported	crates/cache/tests/doctrine_dbal_adapter_test.rs::testClearPrefixWithUnderscore
+Tests/Adapter/DoctrineDbalAdapterTest.php	DoctrineDbalAdapterTest::testClearWithInvalidPrefix	ported	crates/cache/tests/doctrine_dbal_adapter_test.rs::testClearWithInvalidPrefix
+Tests/Adapter/DoctrineDbalAdapterTest.php	DoctrineDbalAdapterTest::testClearWithSubNamespaceContainingLikeWildcards	ported	crates/cache/tests/doctrine_dbal_adapter_test.rs::testClearWithSubNamespaceContainingLikeWildcards
+Tests/Adapter/DoctrineDbalAdapterTest.php	DoctrineDbalAdapterTest::testClearWithSubNamespaceContainingSql	ported	crates/cache/tests/doctrine_dbal_adapter_test.rs::testClearWithSubNamespaceContainingSql
+Tests/Adapter/DoctrineDbalAdapterTest.php	DoctrineDbalAdapterTest::testConfigureSchema	ported	crates/cache/tests/doctrine_dbal_adapter_test.rs::testConfigureSchema
+Tests/Adapter/DoctrineDbalAdapterTest.php	DoctrineDbalAdapterTest::testConfigureSchemaDecoratedDbalDriver	ported	crates/cache/tests/doctrine_dbal_adapter_test.rs::testConfigureSchemaDecoratedDbalDriver
+Tests/Adapter/DoctrineDbalAdapterTest.php	DoctrineDbalAdapterTest::testConfigureSchemaDifferentDbalConnection	ported	crates/cache/tests/doctrine_dbal_adapter_test.rs::testConfigureSchemaDifferentDbalConnection
+Tests/Adapter/DoctrineDbalAdapterTest.php	DoctrineDbalAdapterTest::testConfigureSchemaTableExists	ported	crates/cache/tests/doctrine_dbal_adapter_test.rs::testConfigureSchemaTableExists
+Tests/Adapter/DoctrineDbalAdapterTest.php	DoctrineDbalAdapterTest::testDefaultLifeTime	ported	crates/cache/tests/doctrine_dbal_adapter_test.rs::testDefaultLifeTime
+Tests/Adapter/DoctrineDbalAdapterTest.php	DoctrineDbalAdapterTest::testDontSaveWhenAskedNotTo	ported	crates/cache/tests/doctrine_dbal_adapter_test.rs::testDontSaveWhenAskedNotTo
+Tests/Adapter/DoctrineDbalAdapterTest.php	DoctrineDbalAdapterTest::testDsnWithPostgreSQL	n/a: upstream skips it without POSTGRES_HOST; no PostgreSQL server in the test environment	
+Tests/Adapter/DoctrineDbalAdapterTest.php	DoctrineDbalAdapterTest::testDsnWithSQLite	ported	crates/cache/tests/doctrine_dbal_adapter_test.rs::testDsnWithSQLite
+Tests/Adapter/DoctrineDbalAdapterTest.php	DoctrineDbalAdapterTest::testErrorsDontInvalidate	ported	crates/cache/tests/doctrine_dbal_adapter_test.rs::testErrorsDontInvalidate
+Tests/Adapter/DoctrineDbalAdapterTest.php	DoctrineDbalAdapterTest::testExpiration	ported	crates/cache/tests/doctrine_dbal_adapter_test.rs::testExpiration
+Tests/Adapter/DoctrineDbalAdapterTest.php	DoctrineDbalAdapterTest::testGet	ported	crates/cache/tests/doctrine_dbal_adapter_test.rs::testGet
+Tests/Adapter/DoctrineDbalAdapterTest.php	DoctrineDbalAdapterTest::testGetMetadata	ported	crates/cache/tests/doctrine_dbal_adapter_test.rs::testGetMetadata
+Tests/Adapter/DoctrineDbalAdapterTest.php	DoctrineDbalAdapterTest::testNamespaces	ported	crates/cache/tests/doctrine_dbal_adapter_test.rs::testNamespaces
+Tests/Adapter/DoctrineDbalAdapterTest.php	DoctrineDbalAdapterTest::testNotUnserializable	ported	crates/cache/tests/doctrine_dbal_adapter_test.rs::testNotUnserializable
+Tests/Adapter/DoctrineDbalAdapterTest.php	DoctrineDbalAdapterTest::testNullByteInKey	ported	crates/cache/tests/doctrine_dbal_adapter_test.rs::testNullByteInKey
+Tests/Adapter/DoctrineDbalAdapterTest.php	DoctrineDbalAdapterTest::testNumericKeysWorkAfterMemoryLeakPrevention	ported	crates/cache/tests/doctrine_dbal_adapter_test.rs::testNumericKeysWorkAfterMemoryLeakPrevention
+Tests/Adapter/DoctrineDbalAdapterTest.php	DoctrineDbalAdapterTest::testPrune	ported	crates/cache/tests/doctrine_dbal_adapter_test.rs::testPrune
+Tests/Adapter/DoctrineDbalAdapterTest.php	DoctrineDbalAdapterTest::testRecursiveGet	ported	crates/cache/tests/doctrine_dbal_adapter_test.rs::testRecursiveGet
+Tests/Adapter/DoctrineDbalAdapterTest.php	DoctrineDbalAdapterTest::testSaveWithinActiveTransactionUsesSavepoint	ported	crates/cache/tests/doctrine_dbal_adapter_test.rs::testSaveWithinActiveTransactionUsesSavepoint
+Tests/Adapter/DoctrineDbalAdapterTest.php	DoctrineDbalAdapterTest::testSavepointIsRolledBackOnFailure	ported	crates/cache/tests/doctrine_dbal_adapter_test.rs::testSavepointIsRolledBackOnFailure
+Tests/Adapter/DoctrineDbalAdapterTest.php	DoctrineDbalAdapterTest::testWeirdDataMatchingMetadataWrappedValues	ported	crates/cache/tests/doctrine_dbal_adapter_test.rs::testWeirdDataMatchingMetadataWrappedValues
 Tests/Adapter/FilesystemAdapterTest.php	FilesystemAdapterTest::testClearPrefix	ported	crates/cache/tests/filesystem_adapter_test.rs::testClearPrefix
 Tests/Adapter/FilesystemAdapterTest.php	FilesystemAdapterTest::testClearPrefixWithUnderscore	ported	crates/cache/tests/filesystem_adapter_test.rs::testClearPrefixWithUnderscore
 Tests/Adapter/FilesystemAdapterTest.php	FilesystemAdapterTest::testClearWithInvalidPrefix	ported	crates/cache/tests/filesystem_adapter_test.rs::testClearWithInvalidPrefix
@@ -229,29 +229,29 @@ Tests/Adapter/NullAdapterTest.php	NullAdapterTest::testInvalidateTags	ported	cra
 Tests/Adapter/NullAdapterTest.php	NullAdapterTest::testIsHit	ported	crates/cache/tests/null_adapter.rs::testIsHit
 Tests/Adapter/NullAdapterTest.php	NullAdapterTest::testSave	ported	crates/cache/tests/null_adapter.rs::testSave
 Tests/Adapter/NullAdapterTest.php	NullAdapterTest::testTaggable	ported	crates/cache/tests/null_adapter.rs::testTaggable
-Tests/Adapter/PdoAdapterTest.php	PdoAdapterTest::testCleanupExpiredItems	pending	
-Tests/Adapter/PdoAdapterTest.php	PdoAdapterTest::testClearPrefix	pending	
-Tests/Adapter/PdoAdapterTest.php	PdoAdapterTest::testClearPrefixWithUnderscore	pending	
-Tests/Adapter/PdoAdapterTest.php	PdoAdapterTest::testClearWithInvalidPrefix	pending	
-Tests/Adapter/PdoAdapterTest.php	PdoAdapterTest::testClearWithSubNamespaceContainingLikeWildcards	pending	
-Tests/Adapter/PdoAdapterTest.php	PdoAdapterTest::testClearWithSubNamespaceContainingSql	pending	
-Tests/Adapter/PdoAdapterTest.php	PdoAdapterTest::testCreateConnectionReturnsPDOWithLazyFalse	pending	
-Tests/Adapter/PdoAdapterTest.php	PdoAdapterTest::testCreateConnectionReturnsStringWithLazyTrue	pending	
-Tests/Adapter/PdoAdapterTest.php	PdoAdapterTest::testDefaultLifeTime	pending	
-Tests/Adapter/PdoAdapterTest.php	PdoAdapterTest::testDontSaveWhenAskedNotTo	pending	
-Tests/Adapter/PdoAdapterTest.php	PdoAdapterTest::testDsnWithPostgreSQL	pending	
-Tests/Adapter/PdoAdapterTest.php	PdoAdapterTest::testDsnWithSQLite	pending	
-Tests/Adapter/PdoAdapterTest.php	PdoAdapterTest::testErrorsDontInvalidate	pending	
-Tests/Adapter/PdoAdapterTest.php	PdoAdapterTest::testExpiration	pending	
-Tests/Adapter/PdoAdapterTest.php	PdoAdapterTest::testGet	pending	
-Tests/Adapter/PdoAdapterTest.php	PdoAdapterTest::testGetMetadata	pending	
-Tests/Adapter/PdoAdapterTest.php	PdoAdapterTest::testNamespaces	pending	
-Tests/Adapter/PdoAdapterTest.php	PdoAdapterTest::testNotUnserializable	pending	
-Tests/Adapter/PdoAdapterTest.php	PdoAdapterTest::testNullByteInKey	pending	
-Tests/Adapter/PdoAdapterTest.php	PdoAdapterTest::testNumericKeysWorkAfterMemoryLeakPrevention	pending	
-Tests/Adapter/PdoAdapterTest.php	PdoAdapterTest::testPrune	pending	
-Tests/Adapter/PdoAdapterTest.php	PdoAdapterTest::testRecursiveGet	pending	
-Tests/Adapter/PdoAdapterTest.php	PdoAdapterTest::testWeirdDataMatchingMetadataWrappedValues	pending	
+Tests/Adapter/PdoAdapterTest.php	PdoAdapterTest::testCleanupExpiredItems	ported	crates/cache/tests/pdo_adapter_test.rs::testCleanupExpiredItems
+Tests/Adapter/PdoAdapterTest.php	PdoAdapterTest::testClearPrefix	ported	crates/cache/tests/pdo_adapter_test.rs::testClearPrefix
+Tests/Adapter/PdoAdapterTest.php	PdoAdapterTest::testClearPrefixWithUnderscore	ported	crates/cache/tests/pdo_adapter_test.rs::testClearPrefixWithUnderscore
+Tests/Adapter/PdoAdapterTest.php	PdoAdapterTest::testClearWithInvalidPrefix	ported	crates/cache/tests/pdo_adapter_test.rs::testClearWithInvalidPrefix
+Tests/Adapter/PdoAdapterTest.php	PdoAdapterTest::testClearWithSubNamespaceContainingLikeWildcards	ported	crates/cache/tests/pdo_adapter_test.rs::testClearWithSubNamespaceContainingLikeWildcards
+Tests/Adapter/PdoAdapterTest.php	PdoAdapterTest::testClearWithSubNamespaceContainingSql	ported	crates/cache/tests/pdo_adapter_test.rs::testClearWithSubNamespaceContainingSql
+Tests/Adapter/PdoAdapterTest.php	PdoAdapterTest::testCreateConnectionReturnsPDOWithLazyFalse	ported	crates/cache/tests/pdo_adapter_test.rs::testCreateConnectionReturnsPDOWithLazyFalse
+Tests/Adapter/PdoAdapterTest.php	PdoAdapterTest::testCreateConnectionReturnsStringWithLazyTrue	ported	crates/cache/tests/pdo_adapter_test.rs::testCreateConnectionReturnsStringWithLazyTrue
+Tests/Adapter/PdoAdapterTest.php	PdoAdapterTest::testDefaultLifeTime	ported	crates/cache/tests/pdo_adapter_test.rs::testDefaultLifeTime
+Tests/Adapter/PdoAdapterTest.php	PdoAdapterTest::testDontSaveWhenAskedNotTo	ported	crates/cache/tests/pdo_adapter_test.rs::testDontSaveWhenAskedNotTo
+Tests/Adapter/PdoAdapterTest.php	PdoAdapterTest::testDsnWithPostgreSQL	n/a: upstream skips it without POSTGRES_HOST; only sqlite: DSNs connect (no pdo_pgsql driver)	
+Tests/Adapter/PdoAdapterTest.php	PdoAdapterTest::testDsnWithSQLite	ported	crates/cache/tests/pdo_adapter_test.rs::testDsnWithSQLite
+Tests/Adapter/PdoAdapterTest.php	PdoAdapterTest::testErrorsDontInvalidate	ported	crates/cache/tests/pdo_adapter_test.rs::testErrorsDontInvalidate
+Tests/Adapter/PdoAdapterTest.php	PdoAdapterTest::testExpiration	ported	crates/cache/tests/pdo_adapter_test.rs::testExpiration
+Tests/Adapter/PdoAdapterTest.php	PdoAdapterTest::testGet	ported	crates/cache/tests/pdo_adapter_test.rs::testGet
+Tests/Adapter/PdoAdapterTest.php	PdoAdapterTest::testGetMetadata	ported	crates/cache/tests/pdo_adapter_test.rs::testGetMetadata
+Tests/Adapter/PdoAdapterTest.php	PdoAdapterTest::testNamespaces	ported	crates/cache/tests/pdo_adapter_test.rs::testNamespaces
+Tests/Adapter/PdoAdapterTest.php	PdoAdapterTest::testNotUnserializable	ported	crates/cache/tests/pdo_adapter_test.rs::testNotUnserializable
+Tests/Adapter/PdoAdapterTest.php	PdoAdapterTest::testNullByteInKey	ported	crates/cache/tests/pdo_adapter_test.rs::testNullByteInKey
+Tests/Adapter/PdoAdapterTest.php	PdoAdapterTest::testNumericKeysWorkAfterMemoryLeakPrevention	ported	crates/cache/tests/pdo_adapter_test.rs::testNumericKeysWorkAfterMemoryLeakPrevention
+Tests/Adapter/PdoAdapterTest.php	PdoAdapterTest::testPrune	ported	crates/cache/tests/pdo_adapter_test.rs::testPrune
+Tests/Adapter/PdoAdapterTest.php	PdoAdapterTest::testRecursiveGet	ported	crates/cache/tests/pdo_adapter_test.rs::testRecursiveGet
+Tests/Adapter/PdoAdapterTest.php	PdoAdapterTest::testWeirdDataMatchingMetadataWrappedValues	ported	crates/cache/tests/pdo_adapter_test.rs::testWeirdDataMatchingMetadataWrappedValues
 Tests/Adapter/PhpArrayAdapterTest.php	PhpArrayAdapterTest::testClearPrefix	ported	crates/cache/tests/php_array_adapter_test.rs::testClearPrefix
 Tests/Adapter/PhpArrayAdapterTest.php	PhpArrayAdapterTest::testClearPrefixWithUnderscore	ported	crates/cache/tests/php_array_adapter_test.rs::testClearPrefixWithUnderscore
 Tests/Adapter/PhpArrayAdapterTest.php	PhpArrayAdapterTest::testClearWithInvalidPrefix	n/a: upstream skips it: PhpArrayAdapter does not validate the prefix	

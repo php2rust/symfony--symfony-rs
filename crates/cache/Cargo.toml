@@ -16,6 +16,10 @@ dependency-injection = ["dep:symfony-dependency-injection"]
 # SodiumMarshaller: libsodium's sealed boxes (ext-sodium is optional
 # upstream too).
 sodium = ["dep:crypto_box"]
+# Adapter/PdoAdapter.php, on the PDO drivers of the Doctrine DBAL port.
+pdo = ["dep:php2rust-doctrine-dbal"]
+# Adapter/DoctrineDbalAdapter.php, on the Doctrine DBAL port.
+doctrine-dbal = ["dep:php2rust-doctrine-dbal"]
 # DataCollector/CacheDataCollector.php (symfony/http-kernel is in upstream's
 # require-dev only).
 data-collector = ["dep:symfony-http-foundation", "dep:symfony-http-kernel", "dep:symfony-stopwatch", "dep:symfony-var-dumper"]
@@ -28,6 +32,10 @@ crypto_box = { version = "0.9.1", default-features = false, features = ["alloc",
 # deflate for HttpClient").
 flate2 = "1.1.11"
 getrandom = "0.4.3"
+# PdoAdapter and DoctrineDbalAdapter: the connections of the Doctrine DBAL
+# port; PdoAdapter: the driver-level connections of the Doctrine DBAL port stand
+# for PHP's \PDO (synchronous; pdo_sqlite on rusqlite).
+php2rust-doctrine-dbal = { workspace = true, optional = true }
 indexmap = "2"
 php-date = { workspace = true }
 php-value = { workspace = true }
@@ -53,10 +61,11 @@ symfony-var-exporter = { path = "../var-exporter" }
 twox-hash = { version = "2.1.5", default-features = false, features = ["xxhash3_128"] }
 
 [dev-dependencies]
-symfony-cache = { path = ".", features = ["data-collector", "dependency-injection", "sodium"] }
+symfony-cache = { path = ".", features = ["data-collector", "dependency-injection", "doctrine-dbal", "pdo", "sodium"] }
 symfony-dependency-injection = { path = "../dependency-injection" }
 php-value = { workspace = true, features = ["vectors"] }
 serde_json = "1"
+php2rust-doctrine-dbal = { workspace = true }
 symfony-http-foundation = { path = "../http-foundation" }
 symfony-http-kernel = { path = "../http-kernel" }
 

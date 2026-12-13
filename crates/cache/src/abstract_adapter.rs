@@ -65,6 +65,17 @@ pub trait Backend: Send + Sync + Sized {
     /// `doSave($values, $lifetime)`: `true` when every value was saved.
     fn do_save(&self, values: &[(Vec<u8>, Packed)], lifetime: i64) -> Result<bool, Throwable>;
 
+    /// The key that an override of `getId()` gives before the parent's
+    /// `getId()` (`DoctrineDbalAdapter` encodes some keys for
+    /// PostgreSQL); `None` keeps the key.
+    ///
+    /// # Errors
+    ///
+    /// What finding out the encoding throws.
+    fn encode_key(&self, _key: &[u8]) -> Result<Option<Vec<u8>>, Throwable> {
+        Ok(None)
+    }
+
     /// The storage of an `AbstractTagAwareAdapter`, which stores the
     /// tags beside the values; `None` for an `AbstractAdapter`.
     fn tag_storage(&self) -> Option<&dyn TagStorage> {
@@ -281,6 +292,8 @@ impl<B: Backend> AbstractAdapter<B> {
         key: &[u8],
         namespace: Option<&[u8]>,
     ) -> Result<Vec<u8>, Throwable> {
+        let encoded = self.backend.encode_key(key)?;
+        let key = encoded.as_deref().unwrap_or(key);
         let mut namespace = namespace.map_or_else(|| state.namespace.clone(), <[u8]>::to_vec);
         if !state.namespace_version.is_empty() {
             namespace.extend_from_slice(&state.namespace_version);

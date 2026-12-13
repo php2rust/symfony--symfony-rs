@@ -6,13 +6,13 @@ Adapter/ApcuAdapter.php	ApcuAdapter	76	pending
 Adapter/ArrayAdapter.php	ArrayAdapter	298	ported	crates/cache/src/array_adapter.rs
 Adapter/ChainAdapter.php	ChainAdapter	232	ported	crates/cache/src/chain_adapter.rs
 Adapter/CouchbaseCollectionAdapter.php	CouchbaseCollectionAdapter	145	pending	
-Adapter/DoctrineDbalAdapter.php	DoctrineDbalAdapter	349	pending	
+Adapter/DoctrineDbalAdapter.php	DoctrineDbalAdapter	349	ported	crates/cache/src/doctrine_dbal_adapter.rs
 Adapter/FilesystemAdapter.php	FilesystemAdapter	15	ported	crates/cache/src/filesystem_adapter.rs
 Adapter/FilesystemTagAwareAdapter.php	FilesystemTagAwareAdapter	203	ported	crates/cache/src/filesystem_tag_aware_adapter.rs
 Adapter/MemcachedAdapter.php	MemcachedAdapter	244	pending	
 Adapter/NullAdapter.php	NullAdapter	83	ported	crates/cache/src/null_adapter.rs
 Adapter/ParameterNormalizer.php	ParameterNormalizer	18	pending	
-Adapter/PdoAdapter.php	PdoAdapter	310	pending	
+Adapter/PdoAdapter.php	PdoAdapter	310	ported	crates/cache/src/pdo_adapter.rs
 Adapter/PhpArrayAdapter.php	PhpArrayAdapter	293	ported	crates/cache/src/php_array_adapter.rs
 Adapter/PhpFilesAdapter.php	PhpFilesAdapter LazyValue	242	ported	crates/cache/src/php_files_adapter.rs
 Adapter/ProxyAdapter.php	ProxyAdapter	172	ported	crates/cache/src/proxy_adapter.rs

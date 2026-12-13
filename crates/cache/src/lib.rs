@@ -26,12 +26,16 @@ pub mod data_collector;
 pub mod deflate_marshaller;
 #[cfg(feature = "dependency-injection")]
 pub mod dependency_injection;
+#[cfg(feature = "doctrine-dbal")]
+pub mod doctrine_dbal_adapter;
 pub mod exception;
 pub mod filesystem_adapter;
 pub mod filesystem_common;
 pub mod filesystem_tag_aware_adapter;
 pub mod marshaller;
 pub mod null_adapter;
+#[cfg(feature = "pdo")]
+pub mod pdo_adapter;
 pub mod php_array_adapter;
 pub mod php_files_adapter;
 pub mod proxy_adapter;

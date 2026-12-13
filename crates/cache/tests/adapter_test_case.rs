@@ -388,12 +388,24 @@ pub fn test_not_unserializable<C: Case>() {
 }
 
 /// `isPruned($cache, $name)`: the item's file is gone.
-fn is_pruned<C: FileCase>(cache: &C::Pool, name: &[u8]) -> bool {
-    let file = C::get_file(cache, name);
-    !php_value::path::to_path(&file).is_some_and(|p| p.exists())
+/// A test class whose `testPrune` runs: `isPruned($cache, $name)`.
+pub trait PruneCase: Case<Pool: PruneableInterface> {
+    fn is_pruned(cache: &Self::Pool, name: &[u8]) -> bool;
 }
 
-pub fn test_prune<C: FileCase>() {
+impl<C: FileCase> PruneCase for C {
+    /// The item's file is gone.
+    fn is_pruned(cache: &C::Pool, name: &[u8]) -> bool {
+        let file = C::get_file(cache, name);
+        !php_value::path::to_path(&file).is_some_and(|p| p.exists())
+    }
+}
+
+fn is_pruned<C: PruneCase>(cache: &C::Pool, name: &[u8]) -> bool {
+    C::is_pruned(cache, name)
+}
+
+pub fn test_prune<C: PruneCase>() {
     let _clock = time_sensitive();
     let cache = create_cache_pool::<C>("testPrune");
 
@@ -571,4 +583,54 @@ pub fn test_default_life_time<C: Case>() {
     sleep(2);
     let item = cache.get_item(b"key.dlt").unwrap();
     assert!(!item.is_hit());
+}
+
+/// `testClearWithSubNamespaceContainingSql`, for the SQL pools.
+pub fn test_clear_with_sub_namespace_containing_sql<C: Case>()
+where
+    C::Pool: NamespacedPoolInterface,
+{
+    let _clock = time_sensitive();
+    let cache = create_cache_pool::<C>("testClearWithSubNamespaceContainingSql");
+    cache.clear();
+
+    let derived: C::Pool = cache.with_sub_namespace(b"derived' OR 1=1 -- ").unwrap();
+    let other: C::Pool = cache.with_sub_namespace(b"other").unwrap();
+    save(&derived, b"foo", Value::from("Foo"));
+    save(&other, b"foo", Value::from("Bar"));
+
+    assert!(derived.clear());
+    assert!(!derived.get_item(b"foo").unwrap().is_hit());
+    assert!(other.get_item(b"foo").unwrap().is_hit());
+}
+
+/// `testClearWithSubNamespaceContainingLikeWildcards`, for the SQL pools.
+pub fn test_clear_with_sub_namespace_containing_like_wildcards<C: Case>()
+where
+    C::Pool: NamespacedPoolInterface,
+{
+    let _clock = time_sensitive();
+    let cache = create_cache_pool::<C>("testClearWithSubNamespaceContainingLikeWildcards");
+
+    for (namespace, other_namespace) in [("a%", "abc"), ("a_", "ab"), ("a!b", "ab"), ("a!_", "a!x")]
+    {
+        cache.clear();
+
+        let derived: C::Pool = cache.with_sub_namespace(namespace.as_bytes()).unwrap();
+        let other: C::Pool = cache
+            .with_sub_namespace(other_namespace.as_bytes())
+            .unwrap();
+        save(&derived, b"foo", Value::from("Foo"));
+        save(&other, b"foo", Value::from("Bar"));
+
+        assert!(derived.clear());
+        assert!(
+            !derived.get_item(b"foo").unwrap().is_hit(),
+            "Clearing \"{namespace}\" left its own item."
+        );
+        assert!(
+            other.get_item(b"foo").unwrap().is_hit(),
+            "Clearing \"{namespace}\" deleted the item of \"{other_namespace}\"."
+        );
+    }
 }
