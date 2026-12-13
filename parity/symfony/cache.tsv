@@ -1032,11 +1032,11 @@ Tests/DependencyInjection/CachePoolPrunerPassTest.php	CachePoolPrunerPassTest::t
 Tests/DependencyInjection/CachePoolPrunerPassTest.php	CachePoolPrunerPassTest::testCompilerPassReplacesCommandArgument	ported	crates/cache/tests/cache_pool_pruner_pass_test.rs::testCompilerPassReplacesCommandArgument
 Tests/DependencyInjection/CachePoolPrunerPassTest.php	CachePoolPrunerPassTest::testNonPruneablePoolsAreNotAdded	ported	crates/cache/tests/cache_pool_pruner_pass_test.rs::testNonPruneablePoolsAreNotAdded
 Tests/DependencyInjection/CachePoolPrunerPassTest.php	CachePoolPrunerPassTest::testPruneableAttributeOverridesInterfaceCheck	ported	crates/cache/tests/cache_pool_pruner_pass_test.rs::testPruneableAttributeOverridesInterfaceCheck
-Tests/LockRegistryTest.php	LockRegistryTest::testEvictingASlotKeepsTheHandlesOfTheOtherSlotsOpen	pending	
-Tests/LockRegistryTest.php	LockRegistryTest::testFiles	pending	
-Tests/LockRegistryTest.php	LockRegistryTest::testLockIsDisabledOnCli	pending	
-Tests/LockRegistryTest.php	LockRegistryTest::testWaitLoopEndsAtOnceWhenMaxExecutionTimeIsNear	pending	
-Tests/LockRegistryTest.php	LockRegistryTest::testWaitLoopEndsBeforeMaxExecutionTime	pending	
+Tests/LockRegistryTest.php	LockRegistryTest::testEvictingASlotKeepsTheHandlesOfTheOtherSlotsOpen	ported	crates/cache/tests/lock_registry_test.rs::testEvictingASlotKeepsTheHandlesOfTheOtherSlotsOpen
+Tests/LockRegistryTest.php	LockRegistryTest::testFiles	n/a: upstream's default lock files are its own Adapter/*.php sources, which a Rust build does not have (the default list is empty)	
+Tests/LockRegistryTest.php	LockRegistryTest::testLockIsDisabledOnCli	ported	crates/cache/tests/lock_registry_test.rs::testLockIsDisabledOnCli
+Tests/LockRegistryTest.php	LockRegistryTest::testWaitLoopEndsAtOnceWhenMaxExecutionTimeIsNear	ported	crates/cache/tests/lock_registry_test.rs::testWaitLoopEndsAtOnceWhenMaxExecutionTimeIsNear
+Tests/LockRegistryTest.php	LockRegistryTest::testWaitLoopEndsBeforeMaxExecutionTime	ported	crates/cache/tests/lock_registry_test.rs::testWaitLoopEndsBeforeMaxExecutionTime
 Tests/Marshaller/DefaultMarshallerTest.php	DefaultMarshallerTest::testIgbinarySerialize	n/a: upstream needs the igbinary extension, which this port has not	
 Tests/Marshaller/DefaultMarshallerTest.php	DefaultMarshallerTest::testIgbinaryUnserialize	n/a: upstream needs the igbinary extension, which this port has not	
 Tests/Marshaller/DefaultMarshallerTest.php	DefaultMarshallerTest::testIgbinaryUnserializeInvalid	n/a: upstream needs the igbinary extension, which this port has not	
