@@ -273,7 +273,7 @@ percentage; later changes are authoritative in `parity/`):
 | symfony/filesystem | 157 | 75 | 0 | 82 |
 | symfony/finder | 143 | 139 | 4 | 0 |
 | symfony/form | 2,734 | 1,708 | 3 | 1,023 |
-| symfony/framework-bundle | 1,089 | 1,001 | 7 | 81 |
+| symfony/framework-bundle | 1,089 | 1,003 | 7 | 79 |
 | symfony/html-sanitizer | 73 | 0 | 0 | 73 |
 | symfony/http-client-contracts | 0 | 0 | 0 | 0 |
 | symfony/http-client | 941 | 789 | 145 | 7 |
@@ -299,7 +299,7 @@ percentage; later changes are authoritative in `parity/`):
 | symfony/stopwatch | 33 | 33 | 0 | 0 |
 | symfony/string | 266 | 235 | 1 | 30 |
 | symfony/translation-contracts | 0 | 0 | 0 | 0 |
-| symfony/translation | 319 | 233 | 2 | 84 |
+| symfony/translation | 319 | 247 | 2 | 70 |
 | symfony/twig-bridge | 2,021 | 1,503 | 8 | 510 |
 | symfony/twig-bundle | 43 | 39 | 1 | 3 |
 | symfony/type-info | 175 | 174 | 1 | 0 |
@@ -309,7 +309,7 @@ percentage; later changes are authoritative in `parity/`):
 | symfony/web-link | 18 | 18 | 0 | 0 |
 | symfony/web-profiler-bundle | 90 | 0 | 0 | 90 |
 | symfony/yaml | 342 | 341 | 1 | 0 |
-| **Total** | **22,525** | **16,415** | **516** | **5,594** |
+| **Total** | **22,525** | **16,431** | **516** | **5,578** |
 
 The packages that moved to their own php2rust repositories keep their test
 manifests there. Snapshot of those manifests, December 10, 2026 (each

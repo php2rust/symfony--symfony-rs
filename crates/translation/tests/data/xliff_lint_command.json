@@ -1,0 +1,2040 @@
+{
+    "help": "The <info>%command.name%</info> command lints an XLIFF file and outputs to STDOUT\nthe first encountered syntax error.\n\nYou can validates XLIFF contents passed from STDIN:\n\n  <info>cat filename | php %command.full_name% -</info>\n\nYou can also validate the syntax of a file:\n\n  <info>php %command.full_name% filename</info>\n\nOr of a whole directory:\n\n  <info>php %command.full_name% dirname</info>\n\nThe <info>--format</info> option specifies the format of the command output:\n\n  <info>php %command.full_name% dirname --format=json</info>\n",
+    "files": [
+        {
+            "dir": "valid",
+            "name": "messages.en.xlf",
+            "content": "<?xml version=\"1.0\"?>\n<xliff version=\"1.2\" xmlns=\"urn:oasis:names:tc:xliff:document:1.2\">\n    <file source-language=\"en\" target-language=\"en\" datatype=\"plaintext\" original=\"file.ext\">\n        <body>\n            <trans-unit id=\"note\">\n                <source>note</source>\n                <target>NOTE</target>\n            </trans-unit>\n        </body>\n    </file>\n</xliff>"
+        },
+        {
+            "dir": "tag_mismatch",
+            "name": "messages.en.xlf",
+            "content": "<?xml version=\"1.0\"?>\n<xliff version=\"1.2\" xmlns=\"urn:oasis:names:tc:xliff:document:1.2\">\n    <file source-language=\"en\" target-language=\"en\" datatype=\"plaintext\" original=\"file.ext\">\n        <body>\n            <trans-unit id=\"note\">\n                <source>note <target></source>\n                <target>NOTE</target>\n            </trans-unit>\n        </body>\n    </file>\n</xliff>"
+        },
+        {
+            "dir": "language_mismatch",
+            "name": "messages.en.xlf",
+            "content": "<?xml version=\"1.0\"?>\n<xliff version=\"1.2\" xmlns=\"urn:oasis:names:tc:xliff:document:1.2\">\n    <file source-language=\"en\" target-language=\"es\" datatype=\"plaintext\" original=\"file.ext\">\n        <body>\n            <trans-unit id=\"note\">\n                <source>note</source>\n                <target>NOTE</target>\n            </trans-unit>\n        </body>\n    </file>\n</xliff>"
+        },
+        {
+            "dir": "case_insensitive",
+            "name": "messages.zh_CN.xlf",
+            "content": "<?xml version=\"1.0\"?>\n<xliff version=\"1.2\" xmlns=\"urn:oasis:names:tc:xliff:document:1.2\">\n    <file source-language=\"en\" target-language=\"zh-cn\" datatype=\"plaintext\" original=\"file.ext\">\n        <body>\n            <trans-unit id=\"note\">\n                <source>note</source>\n                <target>NOTE</target>\n            </trans-unit>\n        </body>\n    </file>\n</xliff>"
+        },
+        {
+            "dir": "dashes",
+            "name": "messages.en-GB.xlf",
+            "content": "<?xml version=\"1.0\"?>\n<xliff version=\"1.2\" xmlns=\"urn:oasis:names:tc:xliff:document:1.2\">\n    <file source-language=\"en\" target-language=\"en-GB\" datatype=\"plaintext\" original=\"file.ext\">\n        <body>\n            <trans-unit id=\"note\">\n                <source>note</source>\n                <target>NOTE</target>\n            </trans-unit>\n        </body>\n    </file>\n</xliff>"
+        },
+        {
+            "dir": "prefix_en",
+            "name": "en.messages.xlf",
+            "content": "<?xml version=\"1.0\"?>\n<xliff version=\"1.2\" xmlns=\"urn:oasis:names:tc:xliff:document:1.2\">\n    <file source-language=\"en\" target-language=\"en\" datatype=\"plaintext\" original=\"file.ext\">\n        <body>\n            <trans-unit id=\"note\">\n                <source>note</source>\n                <target>NOTE</target>\n            </trans-unit>\n        </body>\n    </file>\n</xliff>"
+        },
+        {
+            "dir": "prefix_es",
+            "name": "en.messages.xlf",
+            "content": "<?xml version=\"1.0\"?>\n<xliff version=\"1.2\" xmlns=\"urn:oasis:names:tc:xliff:document:1.2\">\n    <file source-language=\"en\" target-language=\"es\" datatype=\"plaintext\" original=\"file.ext\">\n        <body>\n            <trans-unit id=\"note\">\n                <source>note</source>\n                <target>NOTE</target>\n            </trans-unit>\n        </body>\n    </file>\n</xliff>"
+        },
+        {
+            "dir": "empty",
+            "name": "messages.en.xlf",
+            "content": "  \n"
+        },
+        {
+            "dir": "not_xliff",
+            "name": "messages.en.xlf",
+            "content": "<?xml version=\"1.0\"?>\n<root/>\n"
+        },
+        {
+            "dir": "schema_error",
+            "name": "messages.en.xlf",
+            "content": "<?xml version=\"1.0\"?>\n<xliff version=\"1.2\" xmlns=\"urn:oasis:names:tc:xliff:document:1.2\">\n    <file source-language=\"en\" target-language=\"en\" datatype=\"plaintext\" original=\"file.ext\">\n        <body>\n            <trans-unit id=\"note\">\n                <source>note</source>\n                <target>NOTE</target><unknown/>\n            </trans-unit>\n        </body>\n    </file>\n</xliff>"
+        },
+        {
+            "dir": "no_target_language",
+            "name": "messages.en.xlf",
+            "content": "<?xml version=\"1.0\"?>\n<xliff version=\"1.2\" xmlns=\"urn:oasis:names:tc:xliff:document:1.2\">\n    <file source-language=\"en\" datatype=\"plaintext\" original=\"file.ext\">\n        <body>\n            <trans-unit id=\"note\">\n                <source>note</source>\n                <target>NOTE</target>\n            </trans-unit>\n        </body>\n    </file>\n</xliff>"
+        },
+        {
+            "dir": "unclosed",
+            "name": "messages.en.xlf",
+            "content": "<?xml version=\"1.0\"?>\n<xliff>\n\n  <file>\n"
+        },
+        {
+            "dir": "not_xml",
+            "name": "messages.en.xlf",
+            "content": "just text\n"
+        },
+        {
+            "dir": "xxe",
+            "name": "messages.en.xlf",
+            "content": "<?xml version=\"1.0\"?>\n<!DOCTYPE xliff [<!ENTITY xxe SYSTEM \"http://127.0.0.1:1/payload.dtd\">]>\n<xliff version=\"1.2\" xmlns=\"urn:oasis:names:tc:xliff:document:1.2\">\n    <file source-language=\"en\" target-language=\"en\" datatype=\"plaintext\" original=\"file.ext\">\n        <body>\n            <trans-unit id=\"note\">\n                <source>note</source>\n                <target>NOTE</target>\n            </trans-unit>\n        </body>\n    </file>\n</xliff>"
+        },
+        {
+            "dir": "version_20",
+            "name": "messages.en.xlf",
+            "content": "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<xliff xmlns=\"urn:oasis:names:tc:xliff:document:2.0\" version=\"2.0\" srcLang=\"en-US\" trgLang=\"en\">\n    <file id=\"messages.en\">\n        <unit id=\"note\">\n            <segment>\n                <source>note</source>\n                <target>NOTE</target>\n            </segment>\n        </unit>\n    </file>\n</xliff>"
+        },
+        {
+            "dir": "dir/sub",
+            "name": "messages.en.xliff",
+            "content": "<?xml version=\"1.0\"?>\n<xliff version=\"1.2\" xmlns=\"urn:oasis:names:tc:xliff:document:1.2\">\n    <file source-language=\"en\" target-language=\"en\" datatype=\"plaintext\" original=\"file.ext\">\n        <body>\n            <trans-unit id=\"note\">\n                <source>note</source>\n                <target>NOTE</target>\n            </trans-unit>\n        </body>\n    </file>\n</xliff>"
+        },
+        {
+            "dir": "dir",
+            "name": "skipped.txt",
+            "content": "not xliff"
+        }
+    ],
+    "cases": [
+        {
+            "input": {
+                "filename": "BASE/valid/messages.en.xlf",
+                "--format": "txt"
+            },
+            "verbosity": 32,
+            "strict": true,
+            "status": 0,
+            "display": "\n [OK] All 1 XLIFF files contain valid syntax.                                   \n\n"
+        },
+        {
+            "input": {
+                "filename": "BASE/valid/messages.en.xlf",
+                "--format": "txt"
+            },
+            "verbosity": 32,
+            "strict": false,
+            "status": 0,
+            "display": "\n [OK] All 1 XLIFF files contain valid syntax.                                   \n\n"
+        },
+        {
+            "input": {
+                "filename": "BASE/valid/messages.en.xlf",
+                "--format": "txt"
+            },
+            "verbosity": 64,
+            "strict": true,
+            "status": 0,
+            "display": "\n // OK in ../../target/xl/valid/messages.en.xlf                                 \n\n [OK] All 1 XLIFF files contain valid syntax.                                   \n\n"
+        },
+        {
+            "input": {
+                "filename": "BASE/valid/messages.en.xlf",
+                "--format": "txt"
+            },
+            "verbosity": 64,
+            "strict": false,
+            "status": 0,
+            "display": "\n // OK in ../../target/xl/valid/messages.en.xlf                                 \n\n [OK] All 1 XLIFF files contain valid syntax.                                   \n\n"
+        },
+        {
+            "input": {
+                "filename": "BASE/valid/messages.en.xlf",
+                "--format": "json"
+            },
+            "verbosity": 32,
+            "strict": true,
+            "status": 0,
+            "display": "[\n    {\n        \"file\": \"../../target/xl/valid/messages.en.xlf\",\n        \"valid\": true,\n        \"messages\": []\n    }\n]\n"
+        },
+        {
+            "input": {
+                "filename": "BASE/valid/messages.en.xlf",
+                "--format": "json"
+            },
+            "verbosity": 32,
+            "strict": false,
+            "status": 0,
+            "display": "[\n    {\n        \"file\": \"../../target/xl/valid/messages.en.xlf\",\n        \"valid\": true,\n        \"messages\": []\n    }\n]\n"
+        },
+        {
+            "input": {
+                "filename": "BASE/valid/messages.en.xlf",
+                "--format": "json"
+            },
+            "verbosity": 64,
+            "strict": true,
+            "status": 0,
+            "display": "[\n    {\n        \"file\": \"../../target/xl/valid/messages.en.xlf\",\n        \"valid\": true,\n        \"messages\": []\n    }\n]\n"
+        },
+        {
+            "input": {
+                "filename": "BASE/valid/messages.en.xlf",
+                "--format": "json"
+            },
+            "verbosity": 64,
+            "strict": false,
+            "status": 0,
+            "display": "[\n    {\n        \"file\": \"../../target/xl/valid/messages.en.xlf\",\n        \"valid\": true,\n        \"messages\": []\n    }\n]\n"
+        },
+        {
+            "input": {
+                "filename": "BASE/valid/messages.en.xlf",
+                "--format": "github"
+            },
+            "verbosity": 32,
+            "strict": true,
+            "status": 0,
+            "display": "\n [OK] All 1 XLIFF files contain valid syntax.                                   \n\n"
+        },
+        {
+            "input": {
+                "filename": "BASE/valid/messages.en.xlf",
+                "--format": "github"
+            },
+            "verbosity": 32,
+            "strict": false,
+            "status": 0,
+            "display": "\n [OK] All 1 XLIFF files contain valid syntax.                                   \n\n"
+        },
+        {
+            "input": {
+                "filename": "BASE/valid/messages.en.xlf",
+                "--format": "github"
+            },
+            "verbosity": 64,
+            "strict": true,
+            "status": 0,
+            "display": "\n // OK in ../../target/xl/valid/messages.en.xlf                                 \n\n [OK] All 1 XLIFF files contain valid syntax.                                   \n\n"
+        },
+        {
+            "input": {
+                "filename": "BASE/valid/messages.en.xlf",
+                "--format": "github"
+            },
+            "verbosity": 64,
+            "strict": false,
+            "status": 0,
+            "display": "\n // OK in ../../target/xl/valid/messages.en.xlf                                 \n\n [OK] All 1 XLIFF files contain valid syntax.                                   \n\n"
+        },
+        {
+            "input": {
+                "filename": "BASE/tag_mismatch/messages.en.xlf",
+                "--format": "txt"
+            },
+            "verbosity": 32,
+            "strict": true,
+            "status": 1,
+            "display": "  ERROR  in ../../target/xl/tag_mismatch/messages.en.xlf\n * Line 6, Column 47: Opening and ending tag mismatch: target line 6 and source\n * Line 8, Column 26: Opening and ending tag mismatch: source line 6 and trans-unit\n * Line 9, Column 16: Opening and ending tag mismatch: trans-unit line 5 and body\n * Line 10, Column 12: Opening and ending tag mismatch: body line 4 and file\n * Line 11, Column 9: Opening and ending tag mismatch: file line 3 and xliff\n * Line 11, Column 9: Premature end of data in tag xliff line 2\n * The document has no document element.\n\n [WARNING] 0 XLIFF files have valid syntax and 1 contain errors.                \n\n"
+        },
+        {
+            "input": {
+                "filename": "BASE/tag_mismatch/messages.en.xlf",
+                "--format": "txt"
+            },
+            "verbosity": 32,
+            "strict": false,
+            "status": 1,
+            "display": "  ERROR  in ../../target/xl/tag_mismatch/messages.en.xlf\n * Line 6, Column 47: Opening and ending tag mismatch: target line 6 and source\n * Line 8, Column 26: Opening and ending tag mismatch: source line 6 and trans-unit\n * Line 9, Column 16: Opening and ending tag mismatch: trans-unit line 5 and body\n * Line 10, Column 12: Opening and ending tag mismatch: body line 4 and file\n * Line 11, Column 9: Opening and ending tag mismatch: file line 3 and xliff\n * Line 11, Column 9: Premature end of data in tag xliff line 2\n * The document has no document element.\n\n [WARNING] 0 XLIFF files have valid syntax and 1 contain errors.                \n\n"
+        },
+        {
+            "input": {
+                "filename": "BASE/tag_mismatch/messages.en.xlf",
+                "--format": "txt"
+            },
+            "verbosity": 64,
+            "strict": true,
+            "status": 1,
+            "display": "  ERROR  in ../../target/xl/tag_mismatch/messages.en.xlf\n * Line 6, Column 47: Opening and ending tag mismatch: target line 6 and source\n * Line 8, Column 26: Opening and ending tag mismatch: source line 6 and trans-unit\n * Line 9, Column 16: Opening and ending tag mismatch: trans-unit line 5 and body\n * Line 10, Column 12: Opening and ending tag mismatch: body line 4 and file\n * Line 11, Column 9: Opening and ending tag mismatch: file line 3 and xliff\n * Line 11, Column 9: Premature end of data in tag xliff line 2\n * The document has no document element.\n\n [WARNING] 0 XLIFF files have valid syntax and 1 contain errors.                \n\n"
+        },
+        {
+            "input": {
+                "filename": "BASE/tag_mismatch/messages.en.xlf",
+                "--format": "txt"
+            },
+            "verbosity": 64,
+            "strict": false,
+            "status": 1,
+            "display": "  ERROR  in ../../target/xl/tag_mismatch/messages.en.xlf\n * Line 6, Column 47: Opening and ending tag mismatch: target line 6 and source\n * Line 8, Column 26: Opening and ending tag mismatch: source line 6 and trans-unit\n * Line 9, Column 16: Opening and ending tag mismatch: trans-unit line 5 and body\n * Line 10, Column 12: Opening and ending tag mismatch: body line 4 and file\n * Line 11, Column 9: Opening and ending tag mismatch: file line 3 and xliff\n * Line 11, Column 9: Premature end of data in tag xliff line 2\n * The document has no document element.\n\n [WARNING] 0 XLIFF files have valid syntax and 1 contain errors.                \n\n"
+        },
+        {
+            "input": {
+                "filename": "BASE/tag_mismatch/messages.en.xlf",
+                "--format": "json"
+            },
+            "verbosity": 32,
+            "strict": true,
+            "status": 1,
+            "display": "[\n    {\n        \"file\": \"../../target/xl/tag_mismatch/messages.en.xlf\",\n        \"valid\": false,\n        \"messages\": [\n            {\n                \"line\": 6,\n                \"column\": 47,\n                \"message\": \"Opening and ending tag mismatch: target line 6 and source\"\n            },\n            {\n                \"line\": 8,\n                \"column\": 26,\n                \"message\": \"Opening and ending tag mismatch: source line 6 and trans-unit\"\n            },\n            {\n                \"line\": 9,\n                \"column\": 16,\n                \"message\": \"Opening and ending tag mismatch: trans-unit line 5 and body\"\n            },\n            {\n                \"line\": 10,\n                \"column\": 12,\n                \"message\": \"Opening and ending tag mismatch: body line 4 and file\"\n            },\n            {\n                \"line\": 11,\n                \"column\": 9,\n                \"message\": \"Opening and ending tag mismatch: file line 3 and xliff\"\n            },\n            {\n                \"line\": 11,\n                \"column\": 9,\n                \"message\": \"Premature end of data in tag xliff line 2\"\n            },\n            {\n                \"line\": -1,\n                \"column\": 0,\n                \"message\": \"The document has no document element.\"\n            }\n        ]\n    }\n]\n"
+        },
+        {
+            "input": {
+                "filename": "BASE/tag_mismatch/messages.en.xlf",
+                "--format": "json"
+            },
+            "verbosity": 32,
+            "strict": false,
+            "status": 1,
+            "display": "[\n    {\n        \"file\": \"../../target/xl/tag_mismatch/messages.en.xlf\",\n        \"valid\": false,\n        \"messages\": [\n            {\n                \"line\": 6,\n                \"column\": 47,\n                \"message\": \"Opening and ending tag mismatch: target line 6 and source\"\n            },\n            {\n                \"line\": 8,\n                \"column\": 26,\n                \"message\": \"Opening and ending tag mismatch: source line 6 and trans-unit\"\n            },\n            {\n                \"line\": 9,\n                \"column\": 16,\n                \"message\": \"Opening and ending tag mismatch: trans-unit line 5 and body\"\n            },\n            {\n                \"line\": 10,\n                \"column\": 12,\n                \"message\": \"Opening and ending tag mismatch: body line 4 and file\"\n            },\n            {\n                \"line\": 11,\n                \"column\": 9,\n                \"message\": \"Opening and ending tag mismatch: file line 3 and xliff\"\n            },\n            {\n                \"line\": 11,\n                \"column\": 9,\n                \"message\": \"Premature end of data in tag xliff line 2\"\n            },\n            {\n                \"line\": -1,\n                \"column\": 0,\n                \"message\": \"The document has no document element.\"\n            }\n        ]\n    }\n]\n"
+        },
+        {
+            "input": {
+                "filename": "BASE/tag_mismatch/messages.en.xlf",
+                "--format": "json"
+            },
+            "verbosity": 64,
+            "strict": true,
+            "status": 1,
+            "display": "[\n    {\n        \"file\": \"../../target/xl/tag_mismatch/messages.en.xlf\",\n        \"valid\": false,\n        \"messages\": [\n            {\n                \"line\": 6,\n                \"column\": 47,\n                \"message\": \"Opening and ending tag mismatch: target line 6 and source\"\n            },\n            {\n                \"line\": 8,\n                \"column\": 26,\n                \"message\": \"Opening and ending tag mismatch: source line 6 and trans-unit\"\n            },\n            {\n                \"line\": 9,\n                \"column\": 16,\n                \"message\": \"Opening and ending tag mismatch: trans-unit line 5 and body\"\n            },\n            {\n                \"line\": 10,\n                \"column\": 12,\n                \"message\": \"Opening and ending tag mismatch: body line 4 and file\"\n            },\n            {\n                \"line\": 11,\n                \"column\": 9,\n                \"message\": \"Opening and ending tag mismatch: file line 3 and xliff\"\n            },\n            {\n                \"line\": 11,\n                \"column\": 9,\n                \"message\": \"Premature end of data in tag xliff line 2\"\n            },\n            {\n                \"line\": -1,\n                \"column\": 0,\n                \"message\": \"The document has no document element.\"\n            }\n        ]\n    }\n]\n"
+        },
+        {
+            "input": {
+                "filename": "BASE/tag_mismatch/messages.en.xlf",
+                "--format": "json"
+            },
+            "verbosity": 64,
+            "strict": false,
+            "status": 1,
+            "display": "[\n    {\n        \"file\": \"../../target/xl/tag_mismatch/messages.en.xlf\",\n        \"valid\": false,\n        \"messages\": [\n            {\n                \"line\": 6,\n                \"column\": 47,\n                \"message\": \"Opening and ending tag mismatch: target line 6 and source\"\n            },\n            {\n                \"line\": 8,\n                \"column\": 26,\n                \"message\": \"Opening and ending tag mismatch: source line 6 and trans-unit\"\n            },\n            {\n                \"line\": 9,\n                \"column\": 16,\n                \"message\": \"Opening and ending tag mismatch: trans-unit line 5 and body\"\n            },\n            {\n                \"line\": 10,\n                \"column\": 12,\n                \"message\": \"Opening and ending tag mismatch: body line 4 and file\"\n            },\n            {\n                \"line\": 11,\n                \"column\": 9,\n                \"message\": \"Opening and ending tag mismatch: file line 3 and xliff\"\n            },\n            {\n                \"line\": 11,\n                \"column\": 9,\n                \"message\": \"Premature end of data in tag xliff line 2\"\n            },\n            {\n                \"line\": -1,\n                \"column\": 0,\n                \"message\": \"The document has no document element.\"\n            }\n        ]\n    }\n]\n"
+        },
+        {
+            "input": {
+                "filename": "BASE/tag_mismatch/messages.en.xlf",
+                "--format": "github"
+            },
+            "verbosity": 32,
+            "strict": true,
+            "status": 1,
+            "display": "  ERROR  in ../../target/xl/tag_mismatch/messages.en.xlf\n::error file=../../target/xl/tag_mismatch/messages.en.xlf,line=6,col=47::Opening and ending tag mismatch: target line 6 and source\n::error file=../../target/xl/tag_mismatch/messages.en.xlf,line=8,col=26::Opening and ending tag mismatch: source line 6 and trans-unit\n::error file=../../target/xl/tag_mismatch/messages.en.xlf,line=9,col=16::Opening and ending tag mismatch: trans-unit line 5 and body\n::error file=../../target/xl/tag_mismatch/messages.en.xlf,line=10,col=12::Opening and ending tag mismatch: body line 4 and file\n::error file=../../target/xl/tag_mismatch/messages.en.xlf,line=11,col=9::Opening and ending tag mismatch: file line 3 and xliff\n::error file=../../target/xl/tag_mismatch/messages.en.xlf,line=11,col=9::Premature end of data in tag xliff line 2\n::error file=../../target/xl/tag_mismatch/messages.en.xlf,line=1,col=0::The document has no document element.\n * Line 6, Column 47: Opening and ending tag mismatch: target line 6 and source\n * Line 8, Column 26: Opening and ending tag mismatch: source line 6 and trans-unit\n * Line 9, Column 16: Opening and ending tag mismatch: trans-unit line 5 and body\n * Line 10, Column 12: Opening and ending tag mismatch: body line 4 and file\n * Line 11, Column 9: Opening and ending tag mismatch: file line 3 and xliff\n * Line 11, Column 9: Premature end of data in tag xliff line 2\n * The document has no document element.\n\n [WARNING] 0 XLIFF files have valid syntax and 1 contain errors.                \n\n"
+        },
+        {
+            "input": {
+                "filename": "BASE/tag_mismatch/messages.en.xlf",
+                "--format": "github"
+            },
+            "verbosity": 32,
+            "strict": false,
+            "status": 1,
+            "display": "  ERROR  in ../../target/xl/tag_mismatch/messages.en.xlf\n::error file=../../target/xl/tag_mismatch/messages.en.xlf,line=6,col=47::Opening and ending tag mismatch: target line 6 and source\n::error file=../../target/xl/tag_mismatch/messages.en.xlf,line=8,col=26::Opening and ending tag mismatch: source line 6 and trans-unit\n::error file=../../target/xl/tag_mismatch/messages.en.xlf,line=9,col=16::Opening and ending tag mismatch: trans-unit line 5 and body\n::error file=../../target/xl/tag_mismatch/messages.en.xlf,line=10,col=12::Opening and ending tag mismatch: body line 4 and file\n::error file=../../target/xl/tag_mismatch/messages.en.xlf,line=11,col=9::Opening and ending tag mismatch: file line 3 and xliff\n::error file=../../target/xl/tag_mismatch/messages.en.xlf,line=11,col=9::Premature end of data in tag xliff line 2\n::error file=../../target/xl/tag_mismatch/messages.en.xlf,line=1,col=0::The document has no document element.\n * Line 6, Column 47: Opening and ending tag mismatch: target line 6 and source\n * Line 8, Column 26: Opening and ending tag mismatch: source line 6 and trans-unit\n * Line 9, Column 16: Opening and ending tag mismatch: trans-unit line 5 and body\n * Line 10, Column 12: Opening and ending tag mismatch: body line 4 and file\n * Line 11, Column 9: Opening and ending tag mismatch: file line 3 and xliff\n * Line 11, Column 9: Premature end of data in tag xliff line 2\n * The document has no document element.\n\n [WARNING] 0 XLIFF files have valid syntax and 1 contain errors.                \n\n"
+        },
+        {
+            "input": {
+                "filename": "BASE/tag_mismatch/messages.en.xlf",
+                "--format": "github"
+            },
+            "verbosity": 64,
+            "strict": true,
+            "status": 1,
+            "display": "  ERROR  in ../../target/xl/tag_mismatch/messages.en.xlf\n::error file=../../target/xl/tag_mismatch/messages.en.xlf,line=6,col=47::Opening and ending tag mismatch: target line 6 and source\n::error file=../../target/xl/tag_mismatch/messages.en.xlf,line=8,col=26::Opening and ending tag mismatch: source line 6 and trans-unit\n::error file=../../target/xl/tag_mismatch/messages.en.xlf,line=9,col=16::Opening and ending tag mismatch: trans-unit line 5 and body\n::error file=../../target/xl/tag_mismatch/messages.en.xlf,line=10,col=12::Opening and ending tag mismatch: body line 4 and file\n::error file=../../target/xl/tag_mismatch/messages.en.xlf,line=11,col=9::Opening and ending tag mismatch: file line 3 and xliff\n::error file=../../target/xl/tag_mismatch/messages.en.xlf,line=11,col=9::Premature end of data in tag xliff line 2\n::error file=../../target/xl/tag_mismatch/messages.en.xlf,line=1,col=0::The document has no document element.\n * Line 6, Column 47: Opening and ending tag mismatch: target line 6 and source\n * Line 8, Column 26: Opening and ending tag mismatch: source line 6 and trans-unit\n * Line 9, Column 16: Opening and ending tag mismatch: trans-unit line 5 and body\n * Line 10, Column 12: Opening and ending tag mismatch: body line 4 and file\n * Line 11, Column 9: Opening and ending tag mismatch: file line 3 and xliff\n * Line 11, Column 9: Premature end of data in tag xliff line 2\n * The document has no document element.\n\n [WARNING] 0 XLIFF files have valid syntax and 1 contain errors.                \n\n"
+        },
+        {
+            "input": {
+                "filename": "BASE/tag_mismatch/messages.en.xlf",
+                "--format": "github"
+            },
+            "verbosity": 64,
+            "strict": false,
+            "status": 1,
+            "display": "  ERROR  in ../../target/xl/tag_mismatch/messages.en.xlf\n::error file=../../target/xl/tag_mismatch/messages.en.xlf,line=6,col=47::Opening and ending tag mismatch: target line 6 and source\n::error file=../../target/xl/tag_mismatch/messages.en.xlf,line=8,col=26::Opening and ending tag mismatch: source line 6 and trans-unit\n::error file=../../target/xl/tag_mismatch/messages.en.xlf,line=9,col=16::Opening and ending tag mismatch: trans-unit line 5 and body\n::error file=../../target/xl/tag_mismatch/messages.en.xlf,line=10,col=12::Opening and ending tag mismatch: body line 4 and file\n::error file=../../target/xl/tag_mismatch/messages.en.xlf,line=11,col=9::Opening and ending tag mismatch: file line 3 and xliff\n::error file=../../target/xl/tag_mismatch/messages.en.xlf,line=11,col=9::Premature end of data in tag xliff line 2\n::error file=../../target/xl/tag_mismatch/messages.en.xlf,line=1,col=0::The document has no document element.\n * Line 6, Column 47: Opening and ending tag mismatch: target line 6 and source\n * Line 8, Column 26: Opening and ending tag mismatch: source line 6 and trans-unit\n * Line 9, Column 16: Opening and ending tag mismatch: trans-unit line 5 and body\n * Line 10, Column 12: Opening and ending tag mismatch: body line 4 and file\n * Line 11, Column 9: Opening and ending tag mismatch: file line 3 and xliff\n * Line 11, Column 9: Premature end of data in tag xliff line 2\n * The document has no document element.\n\n [WARNING] 0 XLIFF files have valid syntax and 1 contain errors.                \n\n"
+        },
+        {
+            "input": {
+                "filename": "BASE/language_mismatch/messages.en.xlf",
+                "--format": "txt"
+            },
+            "verbosity": 32,
+            "strict": true,
+            "status": 1,
+            "display": "  ERROR  in ../../target/xl/language_mismatch/messages.en.xlf\n * There is a mismatch between the language included in the file name (\"messages.en.xlf\") and the \"es\" value used in the \"target-language\" attribute of the file.\n\n [WARNING] 0 XLIFF files have valid syntax and 1 contain errors.                \n\n"
+        },
+        {
+            "input": {
+                "filename": "BASE/language_mismatch/messages.en.xlf",
+                "--format": "txt"
+            },
+            "verbosity": 32,
+            "strict": false,
+            "status": 1,
+            "display": "  ERROR  in ../../target/xl/language_mismatch/messages.en.xlf\n * There is a mismatch between the language included in the file name (\"messages.en.xlf\") and the \"es\" value used in the \"target-language\" attribute of the file.\n\n [WARNING] 0 XLIFF files have valid syntax and 1 contain errors.                \n\n"
+        },
+        {
+            "input": {
+                "filename": "BASE/language_mismatch/messages.en.xlf",
+                "--format": "txt"
+            },
+            "verbosity": 64,
+            "strict": true,
+            "status": 1,
+            "display": "  ERROR  in ../../target/xl/language_mismatch/messages.en.xlf\n * There is a mismatch between the language included in the file name (\"messages.en.xlf\") and the \"es\" value used in the \"target-language\" attribute of the file.\n\n [WARNING] 0 XLIFF files have valid syntax and 1 contain errors.                \n\n"
+        },
+        {
+            "input": {
+                "filename": "BASE/language_mismatch/messages.en.xlf",
+                "--format": "txt"
+            },
+            "verbosity": 64,
+            "strict": false,
+            "status": 1,
+            "display": "  ERROR  in ../../target/xl/language_mismatch/messages.en.xlf\n * There is a mismatch between the language included in the file name (\"messages.en.xlf\") and the \"es\" value used in the \"target-language\" attribute of the file.\n\n [WARNING] 0 XLIFF files have valid syntax and 1 contain errors.                \n\n"
+        },
+        {
+            "input": {
+                "filename": "BASE/language_mismatch/messages.en.xlf",
+                "--format": "json"
+            },
+            "verbosity": 32,
+            "strict": true,
+            "status": 1,
+            "display": "[\n    {\n        \"file\": \"../../target/xl/language_mismatch/messages.en.xlf\",\n        \"valid\": false,\n        \"messages\": [\n            {\n                \"line\": -1,\n                \"column\": -1,\n                \"message\": \"There is a mismatch between the language included in the file name (\\\"messages.en.xlf\\\") and the \\\"es\\\" value used in the \\\"target-language\\\" attribute of the file.\"\n            }\n        ]\n    }\n]\n"
+        },
+        {
+            "input": {
+                "filename": "BASE/language_mismatch/messages.en.xlf",
+                "--format": "json"
+            },
+            "verbosity": 32,
+            "strict": false,
+            "status": 1,
+            "display": "[\n    {\n        \"file\": \"../../target/xl/language_mismatch/messages.en.xlf\",\n        \"valid\": false,\n        \"messages\": [\n            {\n                \"line\": -1,\n                \"column\": -1,\n                \"message\": \"There is a mismatch between the language included in the file name (\\\"messages.en.xlf\\\") and the \\\"es\\\" value used in the \\\"target-language\\\" attribute of the file.\"\n            }\n        ]\n    }\n]\n"
+        },
+        {
+            "input": {
+                "filename": "BASE/language_mismatch/messages.en.xlf",
+                "--format": "json"
+            },
+            "verbosity": 64,
+            "strict": true,
+            "status": 1,
+            "display": "[\n    {\n        \"file\": \"../../target/xl/language_mismatch/messages.en.xlf\",\n        \"valid\": false,\n        \"messages\": [\n            {\n                \"line\": -1,\n                \"column\": -1,\n                \"message\": \"There is a mismatch between the language included in the file name (\\\"messages.en.xlf\\\") and the \\\"es\\\" value used in the \\\"target-language\\\" attribute of the file.\"\n            }\n        ]\n    }\n]\n"
+        },
+        {
+            "input": {
+                "filename": "BASE/language_mismatch/messages.en.xlf",
+                "--format": "json"
+            },
+            "verbosity": 64,
+            "strict": false,
+            "status": 1,
+            "display": "[\n    {\n        \"file\": \"../../target/xl/language_mismatch/messages.en.xlf\",\n        \"valid\": false,\n        \"messages\": [\n            {\n                \"line\": -1,\n                \"column\": -1,\n                \"message\": \"There is a mismatch between the language included in the file name (\\\"messages.en.xlf\\\") and the \\\"es\\\" value used in the \\\"target-language\\\" attribute of the file.\"\n            }\n        ]\n    }\n]\n"
+        },
+        {
+            "input": {
+                "filename": "BASE/language_mismatch/messages.en.xlf",
+                "--format": "github"
+            },
+            "verbosity": 32,
+            "strict": true,
+            "status": 1,
+            "display": "  ERROR  in ../../target/xl/language_mismatch/messages.en.xlf\n::error file=../../target/xl/language_mismatch/messages.en.xlf,line=1,col=0::There is a mismatch between the language included in the file name (\"messages.en.xlf\") and the \"es\" value used in the \"target-language\" attribute of the file.\n * There is a mismatch between the language included in the file name (\"messages.en.xlf\") and the \"es\" value used in the \"target-language\" attribute of the file.\n\n [WARNING] 0 XLIFF files have valid syntax and 1 contain errors.                \n\n"
+        },
+        {
+            "input": {
+                "filename": "BASE/language_mismatch/messages.en.xlf",
+                "--format": "github"
+            },
+            "verbosity": 32,
+            "strict": false,
+            "status": 1,
+            "display": "  ERROR  in ../../target/xl/language_mismatch/messages.en.xlf\n::error file=../../target/xl/language_mismatch/messages.en.xlf,line=1,col=0::There is a mismatch between the language included in the file name (\"messages.en.xlf\") and the \"es\" value used in the \"target-language\" attribute of the file.\n * There is a mismatch between the language included in the file name (\"messages.en.xlf\") and the \"es\" value used in the \"target-language\" attribute of the file.\n\n [WARNING] 0 XLIFF files have valid syntax and 1 contain errors.                \n\n"
+        },
+        {
+            "input": {
+                "filename": "BASE/language_mismatch/messages.en.xlf",
+                "--format": "github"
+            },
+            "verbosity": 64,
+            "strict": true,
+            "status": 1,
+            "display": "  ERROR  in ../../target/xl/language_mismatch/messages.en.xlf\n::error file=../../target/xl/language_mismatch/messages.en.xlf,line=1,col=0::There is a mismatch between the language included in the file name (\"messages.en.xlf\") and the \"es\" value used in the \"target-language\" attribute of the file.\n * There is a mismatch between the language included in the file name (\"messages.en.xlf\") and the \"es\" value used in the \"target-language\" attribute of the file.\n\n [WARNING] 0 XLIFF files have valid syntax and 1 contain errors.                \n\n"
+        },
+        {
+            "input": {
+                "filename": "BASE/language_mismatch/messages.en.xlf",
+                "--format": "github"
+            },
+            "verbosity": 64,
+            "strict": false,
+            "status": 1,
+            "display": "  ERROR  in ../../target/xl/language_mismatch/messages.en.xlf\n::error file=../../target/xl/language_mismatch/messages.en.xlf,line=1,col=0::There is a mismatch between the language included in the file name (\"messages.en.xlf\") and the \"es\" value used in the \"target-language\" attribute of the file.\n * There is a mismatch between the language included in the file name (\"messages.en.xlf\") and the \"es\" value used in the \"target-language\" attribute of the file.\n\n [WARNING] 0 XLIFF files have valid syntax and 1 contain errors.                \n\n"
+        },
+        {
+            "input": {
+                "filename": "BASE/case_insensitive/messages.zh_CN.xlf",
+                "--format": "txt"
+            },
+            "verbosity": 32,
+            "strict": true,
+            "status": 0,
+            "display": "\n [OK] All 1 XLIFF files contain valid syntax.                                   \n\n"
+        },
+        {
+            "input": {
+                "filename": "BASE/case_insensitive/messages.zh_CN.xlf",
+                "--format": "txt"
+            },
+            "verbosity": 32,
+            "strict": false,
+            "status": 0,
+            "display": "\n [OK] All 1 XLIFF files contain valid syntax.                                   \n\n"
+        },
+        {
+            "input": {
+                "filename": "BASE/case_insensitive/messages.zh_CN.xlf",
+                "--format": "txt"
+            },
+            "verbosity": 64,
+            "strict": true,
+            "status": 0,
+            "display": "\n // OK in ../../target/xl/case_insensitive/messages.zh_CN.xlf                   \n\n [OK] All 1 XLIFF files contain valid syntax.                                   \n\n"
+        },
+        {
+            "input": {
+                "filename": "BASE/case_insensitive/messages.zh_CN.xlf",
+                "--format": "txt"
+            },
+            "verbosity": 64,
+            "strict": false,
+            "status": 0,
+            "display": "\n // OK in ../../target/xl/case_insensitive/messages.zh_CN.xlf                   \n\n [OK] All 1 XLIFF files contain valid syntax.                                   \n\n"
+        },
+        {
+            "input": {
+                "filename": "BASE/case_insensitive/messages.zh_CN.xlf",
+                "--format": "json"
+            },
+            "verbosity": 32,
+            "strict": true,
+            "status": 0,
+            "display": "[\n    {\n        \"file\": \"../../target/xl/case_insensitive/messages.zh_CN.xlf\",\n        \"valid\": true,\n        \"messages\": []\n    }\n]\n"
+        },
+        {
+            "input": {
+                "filename": "BASE/case_insensitive/messages.zh_CN.xlf",
+                "--format": "json"
+            },
+            "verbosity": 32,
+            "strict": false,
+            "status": 0,
+            "display": "[\n    {\n        \"file\": \"../../target/xl/case_insensitive/messages.zh_CN.xlf\",\n        \"valid\": true,\n        \"messages\": []\n    }\n]\n"
+        },
+        {
+            "input": {
+                "filename": "BASE/case_insensitive/messages.zh_CN.xlf",
+                "--format": "json"
+            },
+            "verbosity": 64,
+            "strict": true,
+            "status": 0,
+            "display": "[\n    {\n        \"file\": \"../../target/xl/case_insensitive/messages.zh_CN.xlf\",\n        \"valid\": true,\n        \"messages\": []\n    }\n]\n"
+        },
+        {
+            "input": {
+                "filename": "BASE/case_insensitive/messages.zh_CN.xlf",
+                "--format": "json"
+            },
+            "verbosity": 64,
+            "strict": false,
+            "status": 0,
+            "display": "[\n    {\n        \"file\": \"../../target/xl/case_insensitive/messages.zh_CN.xlf\",\n        \"valid\": true,\n        \"messages\": []\n    }\n]\n"
+        },
+        {
+            "input": {
+                "filename": "BASE/case_insensitive/messages.zh_CN.xlf",
+                "--format": "github"
+            },
+            "verbosity": 32,
+            "strict": true,
+            "status": 0,
+            "display": "\n [OK] All 1 XLIFF files contain valid syntax.                                   \n\n"
+        },
+        {
+            "input": {
+                "filename": "BASE/case_insensitive/messages.zh_CN.xlf",
+                "--format": "github"
+            },
+            "verbosity": 32,
+            "strict": false,
+            "status": 0,
+            "display": "\n [OK] All 1 XLIFF files contain valid syntax.                                   \n\n"
+        },
+        {
+            "input": {
+                "filename": "BASE/case_insensitive/messages.zh_CN.xlf",
+                "--format": "github"
+            },
+            "verbosity": 64,
+            "strict": true,
+            "status": 0,
+            "display": "\n // OK in ../../target/xl/case_insensitive/messages.zh_CN.xlf                   \n\n [OK] All 1 XLIFF files contain valid syntax.                                   \n\n"
+        },
+        {
+            "input": {
+                "filename": "BASE/case_insensitive/messages.zh_CN.xlf",
+                "--format": "github"
+            },
+            "verbosity": 64,
+            "strict": false,
+            "status": 0,
+            "display": "\n // OK in ../../target/xl/case_insensitive/messages.zh_CN.xlf                   \n\n [OK] All 1 XLIFF files contain valid syntax.                                   \n\n"
+        },
+        {
+            "input": {
+                "filename": "BASE/dashes/messages.en-GB.xlf",
+                "--format": "txt"
+            },
+            "verbosity": 32,
+            "strict": true,
+            "status": 0,
+            "display": "\n [OK] All 1 XLIFF files contain valid syntax.                                   \n\n"
+        },
+        {
+            "input": {
+                "filename": "BASE/dashes/messages.en-GB.xlf",
+                "--format": "txt"
+            },
+            "verbosity": 32,
+            "strict": false,
+            "status": 0,
+            "display": "\n [OK] All 1 XLIFF files contain valid syntax.                                   \n\n"
+        },
+        {
+            "input": {
+                "filename": "BASE/dashes/messages.en-GB.xlf",
+                "--format": "txt"
+            },
+            "verbosity": 64,
+            "strict": true,
+            "status": 0,
+            "display": "\n // OK in ../../target/xl/dashes/messages.en-GB.xlf                             \n\n [OK] All 1 XLIFF files contain valid syntax.                                   \n\n"
+        },
+        {
+            "input": {
+                "filename": "BASE/dashes/messages.en-GB.xlf",
+                "--format": "txt"
+            },
+            "verbosity": 64,
+            "strict": false,
+            "status": 0,
+            "display": "\n // OK in ../../target/xl/dashes/messages.en-GB.xlf                             \n\n [OK] All 1 XLIFF files contain valid syntax.                                   \n\n"
+        },
+        {
+            "input": {
+                "filename": "BASE/dashes/messages.en-GB.xlf",
+                "--format": "json"
+            },
+            "verbosity": 32,
+            "strict": true,
+            "status": 0,
+            "display": "[\n    {\n        \"file\": \"../../target/xl/dashes/messages.en-GB.xlf\",\n        \"valid\": true,\n        \"messages\": []\n    }\n]\n"
+        },
+        {
+            "input": {
+                "filename": "BASE/dashes/messages.en-GB.xlf",
+                "--format": "json"
+            },
+            "verbosity": 32,
+            "strict": false,
+            "status": 0,
+            "display": "[\n    {\n        \"file\": \"../../target/xl/dashes/messages.en-GB.xlf\",\n        \"valid\": true,\n        \"messages\": []\n    }\n]\n"
+        },
+        {
+            "input": {
+                "filename": "BASE/dashes/messages.en-GB.xlf",
+                "--format": "json"
+            },
+            "verbosity": 64,
+            "strict": true,
+            "status": 0,
+            "display": "[\n    {\n        \"file\": \"../../target/xl/dashes/messages.en-GB.xlf\",\n        \"valid\": true,\n        \"messages\": []\n    }\n]\n"
+        },
+        {
+            "input": {
+                "filename": "BASE/dashes/messages.en-GB.xlf",
+                "--format": "json"
+            },
+            "verbosity": 64,
+            "strict": false,
+            "status": 0,
+            "display": "[\n    {\n        \"file\": \"../../target/xl/dashes/messages.en-GB.xlf\",\n        \"valid\": true,\n        \"messages\": []\n    }\n]\n"
+        },
+        {
+            "input": {
+                "filename": "BASE/dashes/messages.en-GB.xlf",
+                "--format": "github"
+            },
+            "verbosity": 32,
+            "strict": true,
+            "status": 0,
+            "display": "\n [OK] All 1 XLIFF files contain valid syntax.                                   \n\n"
+        },
+        {
+            "input": {
+                "filename": "BASE/dashes/messages.en-GB.xlf",
+                "--format": "github"
+            },
+            "verbosity": 32,
+            "strict": false,
+            "status": 0,
+            "display": "\n [OK] All 1 XLIFF files contain valid syntax.                                   \n\n"
+        },
+        {
+            "input": {
+                "filename": "BASE/dashes/messages.en-GB.xlf",
+                "--format": "github"
+            },
+            "verbosity": 64,
+            "strict": true,
+            "status": 0,
+            "display": "\n // OK in ../../target/xl/dashes/messages.en-GB.xlf                             \n\n [OK] All 1 XLIFF files contain valid syntax.                                   \n\n"
+        },
+        {
+            "input": {
+                "filename": "BASE/dashes/messages.en-GB.xlf",
+                "--format": "github"
+            },
+            "verbosity": 64,
+            "strict": false,
+            "status": 0,
+            "display": "\n // OK in ../../target/xl/dashes/messages.en-GB.xlf                             \n\n [OK] All 1 XLIFF files contain valid syntax.                                   \n\n"
+        },
+        {
+            "input": {
+                "filename": "BASE/prefix_en/en.messages.xlf",
+                "--format": "txt"
+            },
+            "verbosity": 32,
+            "strict": true,
+            "status": 1,
+            "display": "  ERROR  in ../../target/xl/prefix_en/en.messages.xlf\n * There is a mismatch between the language included in the file name (\"en.messages.xlf\") and the \"en\" value used in the \"target-language\" attribute of the file.\n\n [WARNING] 0 XLIFF files have valid syntax and 1 contain errors.                \n\n"
+        },
+        {
+            "input": {
+                "filename": "BASE/prefix_en/en.messages.xlf",
+                "--format": "txt"
+            },
+            "verbosity": 32,
+            "strict": false,
+            "status": 0,
+            "display": "\n [OK] All 1 XLIFF files contain valid syntax.                                   \n\n"
+        },
+        {
+            "input": {
+                "filename": "BASE/prefix_en/en.messages.xlf",
+                "--format": "txt"
+            },
+            "verbosity": 64,
+            "strict": true,
+            "status": 1,
+            "display": "  ERROR  in ../../target/xl/prefix_en/en.messages.xlf\n * There is a mismatch between the language included in the file name (\"en.messages.xlf\") and the \"en\" value used in the \"target-language\" attribute of the file.\n\n [WARNING] 0 XLIFF files have valid syntax and 1 contain errors.                \n\n"
+        },
+        {
+            "input": {
+                "filename": "BASE/prefix_en/en.messages.xlf",
+                "--format": "txt"
+            },
+            "verbosity": 64,
+            "strict": false,
+            "status": 0,
+            "display": "\n // OK in ../../target/xl/prefix_en/en.messages.xlf                             \n\n [OK] All 1 XLIFF files contain valid syntax.                                   \n\n"
+        },
+        {
+            "input": {
+                "filename": "BASE/prefix_en/en.messages.xlf",
+                "--format": "json"
+            },
+            "verbosity": 32,
+            "strict": true,
+            "status": 1,
+            "display": "[\n    {\n        \"file\": \"../../target/xl/prefix_en/en.messages.xlf\",\n        \"valid\": false,\n        \"messages\": [\n            {\n                \"line\": -1,\n                \"column\": -1,\n                \"message\": \"There is a mismatch between the language included in the file name (\\\"en.messages.xlf\\\") and the \\\"en\\\" value used in the \\\"target-language\\\" attribute of the file.\"\n            }\n        ]\n    }\n]\n"
+        },
+        {
+            "input": {
+                "filename": "BASE/prefix_en/en.messages.xlf",
+                "--format": "json"
+            },
+            "verbosity": 32,
+            "strict": false,
+            "status": 0,
+            "display": "[\n    {\n        \"file\": \"../../target/xl/prefix_en/en.messages.xlf\",\n        \"valid\": true,\n        \"messages\": []\n    }\n]\n"
+        },
+        {
+            "input": {
+                "filename": "BASE/prefix_en/en.messages.xlf",
+                "--format": "json"
+            },
+            "verbosity": 64,
+            "strict": true,
+            "status": 1,
+            "display": "[\n    {\n        \"file\": \"../../target/xl/prefix_en/en.messages.xlf\",\n        \"valid\": false,\n        \"messages\": [\n            {\n                \"line\": -1,\n                \"column\": -1,\n                \"message\": \"There is a mismatch between the language included in the file name (\\\"en.messages.xlf\\\") and the \\\"en\\\" value used in the \\\"target-language\\\" attribute of the file.\"\n            }\n        ]\n    }\n]\n"
+        },
+        {
+            "input": {
+                "filename": "BASE/prefix_en/en.messages.xlf",
+                "--format": "json"
+            },
+            "verbosity": 64,
+            "strict": false,
+            "status": 0,
+            "display": "[\n    {\n        \"file\": \"../../target/xl/prefix_en/en.messages.xlf\",\n        \"valid\": true,\n        \"messages\": []\n    }\n]\n"
+        },
+        {
+            "input": {
+                "filename": "BASE/prefix_en/en.messages.xlf",
+                "--format": "github"
+            },
+            "verbosity": 32,
+            "strict": true,
+            "status": 1,
+            "display": "  ERROR  in ../../target/xl/prefix_en/en.messages.xlf\n::error file=../../target/xl/prefix_en/en.messages.xlf,line=1,col=0::There is a mismatch between the language included in the file name (\"en.messages.xlf\") and the \"en\" value used in the \"target-language\" attribute of the file.\n * There is a mismatch between the language included in the file name (\"en.messages.xlf\") and the \"en\" value used in the \"target-language\" attribute of the file.\n\n [WARNING] 0 XLIFF files have valid syntax and 1 contain errors.                \n\n"
+        },
+        {
+            "input": {
+                "filename": "BASE/prefix_en/en.messages.xlf",
+                "--format": "github"
+            },
+            "verbosity": 32,
+            "strict": false,
+            "status": 0,
+            "display": "\n [OK] All 1 XLIFF files contain valid syntax.                                   \n\n"
+        },
+        {
+            "input": {
+                "filename": "BASE/prefix_en/en.messages.xlf",
+                "--format": "github"
+            },
+            "verbosity": 64,
+            "strict": true,
+            "status": 1,
+            "display": "  ERROR  in ../../target/xl/prefix_en/en.messages.xlf\n::error file=../../target/xl/prefix_en/en.messages.xlf,line=1,col=0::There is a mismatch between the language included in the file name (\"en.messages.xlf\") and the \"en\" value used in the \"target-language\" attribute of the file.\n * There is a mismatch between the language included in the file name (\"en.messages.xlf\") and the \"en\" value used in the \"target-language\" attribute of the file.\n\n [WARNING] 0 XLIFF files have valid syntax and 1 contain errors.                \n\n"
+        },
+        {
+            "input": {
+                "filename": "BASE/prefix_en/en.messages.xlf",
+                "--format": "github"
+            },
+            "verbosity": 64,
+            "strict": false,
+            "status": 0,
+            "display": "\n // OK in ../../target/xl/prefix_en/en.messages.xlf                             \n\n [OK] All 1 XLIFF files contain valid syntax.                                   \n\n"
+        },
+        {
+            "input": {
+                "filename": "BASE/prefix_es/en.messages.xlf",
+                "--format": "txt"
+            },
+            "verbosity": 32,
+            "strict": true,
+            "status": 1,
+            "display": "  ERROR  in ../../target/xl/prefix_es/en.messages.xlf\n * There is a mismatch between the language included in the file name (\"en.messages.xlf\") and the \"es\" value used in the \"target-language\" attribute of the file.\n\n [WARNING] 0 XLIFF files have valid syntax and 1 contain errors.                \n\n"
+        },
+        {
+            "input": {
+                "filename": "BASE/prefix_es/en.messages.xlf",
+                "--format": "txt"
+            },
+            "verbosity": 32,
+            "strict": false,
+            "status": 1,
+            "display": "  ERROR  in ../../target/xl/prefix_es/en.messages.xlf\n * There is a mismatch between the language included in the file name (\"en.messages.xlf\") and the \"es\" value used in the \"target-language\" attribute of the file.\n\n [WARNING] 0 XLIFF files have valid syntax and 1 contain errors.                \n\n"
+        },
+        {
+            "input": {
+                "filename": "BASE/prefix_es/en.messages.xlf",
+                "--format": "txt"
+            },
+            "verbosity": 64,
+            "strict": true,
+            "status": 1,
+            "display": "  ERROR  in ../../target/xl/prefix_es/en.messages.xlf\n * There is a mismatch between the language included in the file name (\"en.messages.xlf\") and the \"es\" value used in the \"target-language\" attribute of the file.\n\n [WARNING] 0 XLIFF files have valid syntax and 1 contain errors.                \n\n"
+        },
+        {
+            "input": {
+                "filename": "BASE/prefix_es/en.messages.xlf",
+                "--format": "txt"
+            },
+            "verbosity": 64,
+            "strict": false,
+            "status": 1,
+            "display": "  ERROR  in ../../target/xl/prefix_es/en.messages.xlf\n * There is a mismatch between the language included in the file name (\"en.messages.xlf\") and the \"es\" value used in the \"target-language\" attribute of the file.\n\n [WARNING] 0 XLIFF files have valid syntax and 1 contain errors.                \n\n"
+        },
+        {
+            "input": {
+                "filename": "BASE/prefix_es/en.messages.xlf",
+                "--format": "json"
+            },
+            "verbosity": 32,
+            "strict": true,
+            "status": 1,
+            "display": "[\n    {\n        \"file\": \"../../target/xl/prefix_es/en.messages.xlf\",\n        \"valid\": false,\n        \"messages\": [\n            {\n                \"line\": -1,\n                \"column\": -1,\n                \"message\": \"There is a mismatch between the language included in the file name (\\\"en.messages.xlf\\\") and the \\\"es\\\" value used in the \\\"target-language\\\" attribute of the file.\"\n            }\n        ]\n    }\n]\n"
+        },
+        {
+            "input": {
+                "filename": "BASE/prefix_es/en.messages.xlf",
+                "--format": "json"
+            },
+            "verbosity": 32,
+            "strict": false,
+            "status": 1,
+            "display": "[\n    {\n        \"file\": \"../../target/xl/prefix_es/en.messages.xlf\",\n        \"valid\": false,\n        \"messages\": [\n            {\n                \"line\": -1,\n                \"column\": -1,\n                \"message\": \"There is a mismatch between the language included in the file name (\\\"en.messages.xlf\\\") and the \\\"es\\\" value used in the \\\"target-language\\\" attribute of the file.\"\n            }\n        ]\n    }\n]\n"
+        },
+        {
+            "input": {
+                "filename": "BASE/prefix_es/en.messages.xlf",
+                "--format": "json"
+            },
+            "verbosity": 64,
+            "strict": true,
+            "status": 1,
+            "display": "[\n    {\n        \"file\": \"../../target/xl/prefix_es/en.messages.xlf\",\n        \"valid\": false,\n        \"messages\": [\n            {\n                \"line\": -1,\n                \"column\": -1,\n                \"message\": \"There is a mismatch between the language included in the file name (\\\"en.messages.xlf\\\") and the \\\"es\\\" value used in the \\\"target-language\\\" attribute of the file.\"\n            }\n        ]\n    }\n]\n"
+        },
+        {
+            "input": {
+                "filename": "BASE/prefix_es/en.messages.xlf",
+                "--format": "json"
+            },
+            "verbosity": 64,
+            "strict": false,
+            "status": 1,
+            "display": "[\n    {\n        \"file\": \"../../target/xl/prefix_es/en.messages.xlf\",\n        \"valid\": false,\n        \"messages\": [\n            {\n                \"line\": -1,\n                \"column\": -1,\n                \"message\": \"There is a mismatch between the language included in the file name (\\\"en.messages.xlf\\\") and the \\\"es\\\" value used in the \\\"target-language\\\" attribute of the file.\"\n            }\n        ]\n    }\n]\n"
+        },
+        {
+            "input": {
+                "filename": "BASE/prefix_es/en.messages.xlf",
+                "--format": "github"
+            },
+            "verbosity": 32,
+            "strict": true,
+            "status": 1,
+            "display": "  ERROR  in ../../target/xl/prefix_es/en.messages.xlf\n::error file=../../target/xl/prefix_es/en.messages.xlf,line=1,col=0::There is a mismatch between the language included in the file name (\"en.messages.xlf\") and the \"es\" value used in the \"target-language\" attribute of the file.\n * There is a mismatch between the language included in the file name (\"en.messages.xlf\") and the \"es\" value used in the \"target-language\" attribute of the file.\n\n [WARNING] 0 XLIFF files have valid syntax and 1 contain errors.                \n\n"
+        },
+        {
+            "input": {
+                "filename": "BASE/prefix_es/en.messages.xlf",
+                "--format": "github"
+            },
+            "verbosity": 32,
+            "strict": false,
+            "status": 1,
+            "display": "  ERROR  in ../../target/xl/prefix_es/en.messages.xlf\n::error file=../../target/xl/prefix_es/en.messages.xlf,line=1,col=0::There is a mismatch between the language included in the file name (\"en.messages.xlf\") and the \"es\" value used in the \"target-language\" attribute of the file.\n * There is a mismatch between the language included in the file name (\"en.messages.xlf\") and the \"es\" value used in the \"target-language\" attribute of the file.\n\n [WARNING] 0 XLIFF files have valid syntax and 1 contain errors.                \n\n"
+        },
+        {
+            "input": {
+                "filename": "BASE/prefix_es/en.messages.xlf",
+                "--format": "github"
+            },
+            "verbosity": 64,
+            "strict": true,
+            "status": 1,
+            "display": "  ERROR  in ../../target/xl/prefix_es/en.messages.xlf\n::error file=../../target/xl/prefix_es/en.messages.xlf,line=1,col=0::There is a mismatch between the language included in the file name (\"en.messages.xlf\") and the \"es\" value used in the \"target-language\" attribute of the file.\n * There is a mismatch between the language included in the file name (\"en.messages.xlf\") and the \"es\" value used in the \"target-language\" attribute of the file.\n\n [WARNING] 0 XLIFF files have valid syntax and 1 contain errors.                \n\n"
+        },
+        {
+            "input": {
+                "filename": "BASE/prefix_es/en.messages.xlf",
+                "--format": "github"
+            },
+            "verbosity": 64,
+            "strict": false,
+            "status": 1,
+            "display": "  ERROR  in ../../target/xl/prefix_es/en.messages.xlf\n::error file=../../target/xl/prefix_es/en.messages.xlf,line=1,col=0::There is a mismatch between the language included in the file name (\"en.messages.xlf\") and the \"es\" value used in the \"target-language\" attribute of the file.\n * There is a mismatch between the language included in the file name (\"en.messages.xlf\") and the \"es\" value used in the \"target-language\" attribute of the file.\n\n [WARNING] 0 XLIFF files have valid syntax and 1 contain errors.                \n\n"
+        },
+        {
+            "input": {
+                "filename": "BASE/empty/messages.en.xlf",
+                "--format": "txt"
+            },
+            "verbosity": 32,
+            "strict": true,
+            "status": 0,
+            "display": "\n [OK] All 1 XLIFF files contain valid syntax.                                   \n\n"
+        },
+        {
+            "input": {
+                "filename": "BASE/empty/messages.en.xlf",
+                "--format": "txt"
+            },
+            "verbosity": 32,
+            "strict": false,
+            "status": 0,
+            "display": "\n [OK] All 1 XLIFF files contain valid syntax.                                   \n\n"
+        },
+        {
+            "input": {
+                "filename": "BASE/empty/messages.en.xlf",
+                "--format": "txt"
+            },
+            "verbosity": 64,
+            "strict": true,
+            "status": 0,
+            "display": "\n // OK in ../../target/xl/empty/messages.en.xlf                                 \n\n [OK] All 1 XLIFF files contain valid syntax.                                   \n\n"
+        },
+        {
+            "input": {
+                "filename": "BASE/empty/messages.en.xlf",
+                "--format": "txt"
+            },
+            "verbosity": 64,
+            "strict": false,
+            "status": 0,
+            "display": "\n // OK in ../../target/xl/empty/messages.en.xlf                                 \n\n [OK] All 1 XLIFF files contain valid syntax.                                   \n\n"
+        },
+        {
+            "input": {
+                "filename": "BASE/empty/messages.en.xlf",
+                "--format": "json"
+            },
+            "verbosity": 32,
+            "strict": true,
+            "status": 0,
+            "display": "[\n    {\n        \"file\": \"../../target/xl/empty/messages.en.xlf\",\n        \"valid\": true\n    }\n]\n"
+        },
+        {
+            "input": {
+                "filename": "BASE/empty/messages.en.xlf",
+                "--format": "json"
+            },
+            "verbosity": 32,
+            "strict": false,
+            "status": 0,
+            "display": "[\n    {\n        \"file\": \"../../target/xl/empty/messages.en.xlf\",\n        \"valid\": true\n    }\n]\n"
+        },
+        {
+            "input": {
+                "filename": "BASE/empty/messages.en.xlf",
+                "--format": "json"
+            },
+            "verbosity": 64,
+            "strict": true,
+            "status": 0,
+            "display": "[\n    {\n        \"file\": \"../../target/xl/empty/messages.en.xlf\",\n        \"valid\": true\n    }\n]\n"
+        },
+        {
+            "input": {
+                "filename": "BASE/empty/messages.en.xlf",
+                "--format": "json"
+            },
+            "verbosity": 64,
+            "strict": false,
+            "status": 0,
+            "display": "[\n    {\n        \"file\": \"../../target/xl/empty/messages.en.xlf\",\n        \"valid\": true\n    }\n]\n"
+        },
+        {
+            "input": {
+                "filename": "BASE/empty/messages.en.xlf",
+                "--format": "github"
+            },
+            "verbosity": 32,
+            "strict": true,
+            "status": 0,
+            "display": "\n [OK] All 1 XLIFF files contain valid syntax.                                   \n\n"
+        },
+        {
+            "input": {
+                "filename": "BASE/empty/messages.en.xlf",
+                "--format": "github"
+            },
+            "verbosity": 32,
+            "strict": false,
+            "status": 0,
+            "display": "\n [OK] All 1 XLIFF files contain valid syntax.                                   \n\n"
+        },
+        {
+            "input": {
+                "filename": "BASE/empty/messages.en.xlf",
+                "--format": "github"
+            },
+            "verbosity": 64,
+            "strict": true,
+            "status": 0,
+            "display": "\n // OK in ../../target/xl/empty/messages.en.xlf                                 \n\n [OK] All 1 XLIFF files contain valid syntax.                                   \n\n"
+        },
+        {
+            "input": {
+                "filename": "BASE/empty/messages.en.xlf",
+                "--format": "github"
+            },
+            "verbosity": 64,
+            "strict": false,
+            "status": 0,
+            "display": "\n // OK in ../../target/xl/empty/messages.en.xlf                                 \n\n [OK] All 1 XLIFF files contain valid syntax.                                   \n\n"
+        },
+        {
+            "input": {
+                "filename": "BASE/not_xliff/messages.en.xlf",
+                "--format": "txt"
+            },
+            "verbosity": 32,
+            "strict": true,
+            "status": 1,
+            "display": "  ERROR  in ../../target/xl/not_xliff/messages.en.xlf\n * Line 2, Column 0: Element 'root': No matching global declaration available for the validation root.\n\n [WARNING] 0 XLIFF files have valid syntax and 1 contain errors.                \n\n"
+        },
+        {
+            "input": {
+                "filename": "BASE/not_xliff/messages.en.xlf",
+                "--format": "txt"
+            },
+            "verbosity": 32,
+            "strict": false,
+            "status": 1,
+            "display": "  ERROR  in ../../target/xl/not_xliff/messages.en.xlf\n * Line 2, Column 0: Element 'root': No matching global declaration available for the validation root.\n\n [WARNING] 0 XLIFF files have valid syntax and 1 contain errors.                \n\n"
+        },
+        {
+            "input": {
+                "filename": "BASE/not_xliff/messages.en.xlf",
+                "--format": "txt"
+            },
+            "verbosity": 64,
+            "strict": true,
+            "status": 1,
+            "display": "  ERROR  in ../../target/xl/not_xliff/messages.en.xlf\n * Line 2, Column 0: Element 'root': No matching global declaration available for the validation root.\n\n [WARNING] 0 XLIFF files have valid syntax and 1 contain errors.                \n\n"
+        },
+        {
+            "input": {
+                "filename": "BASE/not_xliff/messages.en.xlf",
+                "--format": "txt"
+            },
+            "verbosity": 64,
+            "strict": false,
+            "status": 1,
+            "display": "  ERROR  in ../../target/xl/not_xliff/messages.en.xlf\n * Line 2, Column 0: Element 'root': No matching global declaration available for the validation root.\n\n [WARNING] 0 XLIFF files have valid syntax and 1 contain errors.                \n\n"
+        },
+        {
+            "input": {
+                "filename": "BASE/not_xliff/messages.en.xlf",
+                "--format": "json"
+            },
+            "verbosity": 32,
+            "strict": true,
+            "status": 1,
+            "display": "[\n    {\n        \"file\": \"../../target/xl/not_xliff/messages.en.xlf\",\n        \"valid\": false,\n        \"messages\": [\n            {\n                \"line\": 2,\n                \"column\": 0,\n                \"message\": \"Element 'root': No matching global declaration available for the validation root.\"\n            }\n        ]\n    }\n]\n"
+        },
+        {
+            "input": {
+                "filename": "BASE/not_xliff/messages.en.xlf",
+                "--format": "json"
+            },
+            "verbosity": 32,
+            "strict": false,
+            "status": 1,
+            "display": "[\n    {\n        \"file\": \"../../target/xl/not_xliff/messages.en.xlf\",\n        \"valid\": false,\n        \"messages\": [\n            {\n                \"line\": 2,\n                \"column\": 0,\n                \"message\": \"Element 'root': No matching global declaration available for the validation root.\"\n            }\n        ]\n    }\n]\n"
+        },
+        {
+            "input": {
+                "filename": "BASE/not_xliff/messages.en.xlf",
+                "--format": "json"
+            },
+            "verbosity": 64,
+            "strict": true,
+            "status": 1,
+            "display": "[\n    {\n        \"file\": \"../../target/xl/not_xliff/messages.en.xlf\",\n        \"valid\": false,\n        \"messages\": [\n            {\n                \"line\": 2,\n                \"column\": 0,\n                \"message\": \"Element 'root': No matching global declaration available for the validation root.\"\n            }\n        ]\n    }\n]\n"
+        },
+        {
+            "input": {
+                "filename": "BASE/not_xliff/messages.en.xlf",
+                "--format": "json"
+            },
+            "verbosity": 64,
+            "strict": false,
+            "status": 1,
+            "display": "[\n    {\n        \"file\": \"../../target/xl/not_xliff/messages.en.xlf\",\n        \"valid\": false,\n        \"messages\": [\n            {\n                \"line\": 2,\n                \"column\": 0,\n                \"message\": \"Element 'root': No matching global declaration available for the validation root.\"\n            }\n        ]\n    }\n]\n"
+        },
+        {
+            "input": {
+                "filename": "BASE/not_xliff/messages.en.xlf",
+                "--format": "github"
+            },
+            "verbosity": 32,
+            "strict": true,
+            "status": 1,
+            "display": "  ERROR  in ../../target/xl/not_xliff/messages.en.xlf\n::error file=../../target/xl/not_xliff/messages.en.xlf,line=2,col=0::Element 'root': No matching global declaration available for the validation root.\n * Line 2, Column 0: Element 'root': No matching global declaration available for the validation root.\n\n [WARNING] 0 XLIFF files have valid syntax and 1 contain errors.                \n\n"
+        },
+        {
+            "input": {
+                "filename": "BASE/not_xliff/messages.en.xlf",
+                "--format": "github"
+            },
+            "verbosity": 32,
+            "strict": false,
+            "status": 1,
+            "display": "  ERROR  in ../../target/xl/not_xliff/messages.en.xlf\n::error file=../../target/xl/not_xliff/messages.en.xlf,line=2,col=0::Element 'root': No matching global declaration available for the validation root.\n * Line 2, Column 0: Element 'root': No matching global declaration available for the validation root.\n\n [WARNING] 0 XLIFF files have valid syntax and 1 contain errors.                \n\n"
+        },
+        {
+            "input": {
+                "filename": "BASE/not_xliff/messages.en.xlf",
+                "--format": "github"
+            },
+            "verbosity": 64,
+            "strict": true,
+            "status": 1,
+            "display": "  ERROR  in ../../target/xl/not_xliff/messages.en.xlf\n::error file=../../target/xl/not_xliff/messages.en.xlf,line=2,col=0::Element 'root': No matching global declaration available for the validation root.\n * Line 2, Column 0: Element 'root': No matching global declaration available for the validation root.\n\n [WARNING] 0 XLIFF files have valid syntax and 1 contain errors.                \n\n"
+        },
+        {
+            "input": {
+                "filename": "BASE/not_xliff/messages.en.xlf",
+                "--format": "github"
+            },
+            "verbosity": 64,
+            "strict": false,
+            "status": 1,
+            "display": "  ERROR  in ../../target/xl/not_xliff/messages.en.xlf\n::error file=../../target/xl/not_xliff/messages.en.xlf,line=2,col=0::Element 'root': No matching global declaration available for the validation root.\n * Line 2, Column 0: Element 'root': No matching global declaration available for the validation root.\n\n [WARNING] 0 XLIFF files have valid syntax and 1 contain errors.                \n\n"
+        },
+        {
+            "input": {
+                "filename": "BASE/schema_error/messages.en.xlf",
+                "--format": "txt"
+            },
+            "verbosity": 32,
+            "strict": true,
+            "status": 1,
+            "display": "  ERROR  in ../../target/xl/schema_error/messages.en.xlf\n * Line 7, Column 0: Element '{urn:oasis:names:tc:xliff:document:1.2}unknown': This element is not expected. Expected is one of ( {urn:oasis:names:tc:xliff:document:1.2}context-group, {urn:oasis:names:tc:xliff:document:1.2}count-group, {urn:oasis:names:tc:xliff:document:1.2}prop-group, {urn:oasis:names:tc:xliff:document:1.2}note, {urn:oasis:names:tc:xliff:document:1.2}alt-trans, ##other{urn:oasis:names:tc:xliff:document:1.2}* ).\n\n [WARNING] 0 XLIFF files have valid syntax and 1 contain errors.                \n\n"
+        },
+        {
+            "input": {
+                "filename": "BASE/schema_error/messages.en.xlf",
+                "--format": "txt"
+            },
+            "verbosity": 32,
+            "strict": false,
+            "status": 1,
+            "display": "  ERROR  in ../../target/xl/schema_error/messages.en.xlf\n * Line 7, Column 0: Element '{urn:oasis:names:tc:xliff:document:1.2}unknown': This element is not expected. Expected is one of ( {urn:oasis:names:tc:xliff:document:1.2}context-group, {urn:oasis:names:tc:xliff:document:1.2}count-group, {urn:oasis:names:tc:xliff:document:1.2}prop-group, {urn:oasis:names:tc:xliff:document:1.2}note, {urn:oasis:names:tc:xliff:document:1.2}alt-trans, ##other{urn:oasis:names:tc:xliff:document:1.2}* ).\n\n [WARNING] 0 XLIFF files have valid syntax and 1 contain errors.                \n\n"
+        },
+        {
+            "input": {
+                "filename": "BASE/schema_error/messages.en.xlf",
+                "--format": "txt"
+            },
+            "verbosity": 64,
+            "strict": true,
+            "status": 1,
+            "display": "  ERROR  in ../../target/xl/schema_error/messages.en.xlf\n * Line 7, Column 0: Element '{urn:oasis:names:tc:xliff:document:1.2}unknown': This element is not expected. Expected is one of ( {urn:oasis:names:tc:xliff:document:1.2}context-group, {urn:oasis:names:tc:xliff:document:1.2}count-group, {urn:oasis:names:tc:xliff:document:1.2}prop-group, {urn:oasis:names:tc:xliff:document:1.2}note, {urn:oasis:names:tc:xliff:document:1.2}alt-trans, ##other{urn:oasis:names:tc:xliff:document:1.2}* ).\n\n [WARNING] 0 XLIFF files have valid syntax and 1 contain errors.                \n\n"
+        },
+        {
+            "input": {
+                "filename": "BASE/schema_error/messages.en.xlf",
+                "--format": "txt"
+            },
+            "verbosity": 64,
+            "strict": false,
+            "status": 1,
+            "display": "  ERROR  in ../../target/xl/schema_error/messages.en.xlf\n * Line 7, Column 0: Element '{urn:oasis:names:tc:xliff:document:1.2}unknown': This element is not expected. Expected is one of ( {urn:oasis:names:tc:xliff:document:1.2}context-group, {urn:oasis:names:tc:xliff:document:1.2}count-group, {urn:oasis:names:tc:xliff:document:1.2}prop-group, {urn:oasis:names:tc:xliff:document:1.2}note, {urn:oasis:names:tc:xliff:document:1.2}alt-trans, ##other{urn:oasis:names:tc:xliff:document:1.2}* ).\n\n [WARNING] 0 XLIFF files have valid syntax and 1 contain errors.                \n\n"
+        },
+        {
+            "input": {
+                "filename": "BASE/schema_error/messages.en.xlf",
+                "--format": "json"
+            },
+            "verbosity": 32,
+            "strict": true,
+            "status": 1,
+            "display": "[\n    {\n        \"file\": \"../../target/xl/schema_error/messages.en.xlf\",\n        \"valid\": false,\n        \"messages\": [\n            {\n                \"line\": 7,\n                \"column\": 0,\n                \"message\": \"Element '{urn:oasis:names:tc:xliff:document:1.2}unknown': This element is not expected. Expected is one of ( {urn:oasis:names:tc:xliff:document:1.2}context-group, {urn:oasis:names:tc:xliff:document:1.2}count-group, {urn:oasis:names:tc:xliff:document:1.2}prop-group, {urn:oasis:names:tc:xliff:document:1.2}note, {urn:oasis:names:tc:xliff:document:1.2}alt-trans, ##other{urn:oasis:names:tc:xliff:document:1.2}* ).\"\n            }\n        ]\n    }\n]\n"
+        },
+        {
+            "input": {
+                "filename": "BASE/schema_error/messages.en.xlf",
+                "--format": "json"
+            },
+            "verbosity": 32,
+            "strict": false,
+            "status": 1,
+            "display": "[\n    {\n        \"file\": \"../../target/xl/schema_error/messages.en.xlf\",\n        \"valid\": false,\n        \"messages\": [\n            {\n                \"line\": 7,\n                \"column\": 0,\n                \"message\": \"Element '{urn:oasis:names:tc:xliff:document:1.2}unknown': This element is not expected. Expected is one of ( {urn:oasis:names:tc:xliff:document:1.2}context-group, {urn:oasis:names:tc:xliff:document:1.2}count-group, {urn:oasis:names:tc:xliff:document:1.2}prop-group, {urn:oasis:names:tc:xliff:document:1.2}note, {urn:oasis:names:tc:xliff:document:1.2}alt-trans, ##other{urn:oasis:names:tc:xliff:document:1.2}* ).\"\n            }\n        ]\n    }\n]\n"
+        },
+        {
+            "input": {
+                "filename": "BASE/schema_error/messages.en.xlf",
+                "--format": "json"
+            },
+            "verbosity": 64,
+            "strict": true,
+            "status": 1,
+            "display": "[\n    {\n        \"file\": \"../../target/xl/schema_error/messages.en.xlf\",\n        \"valid\": false,\n        \"messages\": [\n            {\n                \"line\": 7,\n                \"column\": 0,\n                \"message\": \"Element '{urn:oasis:names:tc:xliff:document:1.2}unknown': This element is not expected. Expected is one of ( {urn:oasis:names:tc:xliff:document:1.2}context-group, {urn:oasis:names:tc:xliff:document:1.2}count-group, {urn:oasis:names:tc:xliff:document:1.2}prop-group, {urn:oasis:names:tc:xliff:document:1.2}note, {urn:oasis:names:tc:xliff:document:1.2}alt-trans, ##other{urn:oasis:names:tc:xliff:document:1.2}* ).\"\n            }\n        ]\n    }\n]\n"
+        },
+        {
+            "input": {
+                "filename": "BASE/schema_error/messages.en.xlf",
+                "--format": "json"
+            },
+            "verbosity": 64,
+            "strict": false,
+            "status": 1,
+            "display": "[\n    {\n        \"file\": \"../../target/xl/schema_error/messages.en.xlf\",\n        \"valid\": false,\n        \"messages\": [\n            {\n                \"line\": 7,\n                \"column\": 0,\n                \"message\": \"Element '{urn:oasis:names:tc:xliff:document:1.2}unknown': This element is not expected. Expected is one of ( {urn:oasis:names:tc:xliff:document:1.2}context-group, {urn:oasis:names:tc:xliff:document:1.2}count-group, {urn:oasis:names:tc:xliff:document:1.2}prop-group, {urn:oasis:names:tc:xliff:document:1.2}note, {urn:oasis:names:tc:xliff:document:1.2}alt-trans, ##other{urn:oasis:names:tc:xliff:document:1.2}* ).\"\n            }\n        ]\n    }\n]\n"
+        },
+        {
+            "input": {
+                "filename": "BASE/schema_error/messages.en.xlf",
+                "--format": "github"
+            },
+            "verbosity": 32,
+            "strict": true,
+            "status": 1,
+            "display": "  ERROR  in ../../target/xl/schema_error/messages.en.xlf\n::error file=../../target/xl/schema_error/messages.en.xlf,line=7,col=0::Element '{urn:oasis:names:tc:xliff:document:1.2}unknown': This element is not expected. Expected is one of ( {urn:oasis:names:tc:xliff:document:1.2}context-group, {urn:oasis:names:tc:xliff:document:1.2}count-group, {urn:oasis:names:tc:xliff:document:1.2}prop-group, {urn:oasis:names:tc:xliff:document:1.2}note, {urn:oasis:names:tc:xliff:document:1.2}alt-trans, ##other{urn:oasis:names:tc:xliff:document:1.2}* ).\n * Line 7, Column 0: Element '{urn:oasis:names:tc:xliff:document:1.2}unknown': This element is not expected. Expected is one of ( {urn:oasis:names:tc:xliff:document:1.2}context-group, {urn:oasis:names:tc:xliff:document:1.2}count-group, {urn:oasis:names:tc:xliff:document:1.2}prop-group, {urn:oasis:names:tc:xliff:document:1.2}note, {urn:oasis:names:tc:xliff:document:1.2}alt-trans, ##other{urn:oasis:names:tc:xliff:document:1.2}* ).\n\n [WARNING] 0 XLIFF files have valid syntax and 1 contain errors.                \n\n"
+        },
+        {
+            "input": {
+                "filename": "BASE/schema_error/messages.en.xlf",
+                "--format": "github"
+            },
+            "verbosity": 32,
+            "strict": false,
+            "status": 1,
+            "display": "  ERROR  in ../../target/xl/schema_error/messages.en.xlf\n::error file=../../target/xl/schema_error/messages.en.xlf,line=7,col=0::Element '{urn:oasis:names:tc:xliff:document:1.2}unknown': This element is not expected. Expected is one of ( {urn:oasis:names:tc:xliff:document:1.2}context-group, {urn:oasis:names:tc:xliff:document:1.2}count-group, {urn:oasis:names:tc:xliff:document:1.2}prop-group, {urn:oasis:names:tc:xliff:document:1.2}note, {urn:oasis:names:tc:xliff:document:1.2}alt-trans, ##other{urn:oasis:names:tc:xliff:document:1.2}* ).\n * Line 7, Column 0: Element '{urn:oasis:names:tc:xliff:document:1.2}unknown': This element is not expected. Expected is one of ( {urn:oasis:names:tc:xliff:document:1.2}context-group, {urn:oasis:names:tc:xliff:document:1.2}count-group, {urn:oasis:names:tc:xliff:document:1.2}prop-group, {urn:oasis:names:tc:xliff:document:1.2}note, {urn:oasis:names:tc:xliff:document:1.2}alt-trans, ##other{urn:oasis:names:tc:xliff:document:1.2}* ).\n\n [WARNING] 0 XLIFF files have valid syntax and 1 contain errors.                \n\n"
+        },
+        {
+            "input": {
+                "filename": "BASE/schema_error/messages.en.xlf",
+                "--format": "github"
+            },
+            "verbosity": 64,
+            "strict": true,
+            "status": 1,
+            "display": "  ERROR  in ../../target/xl/schema_error/messages.en.xlf\n::error file=../../target/xl/schema_error/messages.en.xlf,line=7,col=0::Element '{urn:oasis:names:tc:xliff:document:1.2}unknown': This element is not expected. Expected is one of ( {urn:oasis:names:tc:xliff:document:1.2}context-group, {urn:oasis:names:tc:xliff:document:1.2}count-group, {urn:oasis:names:tc:xliff:document:1.2}prop-group, {urn:oasis:names:tc:xliff:document:1.2}note, {urn:oasis:names:tc:xliff:document:1.2}alt-trans, ##other{urn:oasis:names:tc:xliff:document:1.2}* ).\n * Line 7, Column 0: Element '{urn:oasis:names:tc:xliff:document:1.2}unknown': This element is not expected. Expected is one of ( {urn:oasis:names:tc:xliff:document:1.2}context-group, {urn:oasis:names:tc:xliff:document:1.2}count-group, {urn:oasis:names:tc:xliff:document:1.2}prop-group, {urn:oasis:names:tc:xliff:document:1.2}note, {urn:oasis:names:tc:xliff:document:1.2}alt-trans, ##other{urn:oasis:names:tc:xliff:document:1.2}* ).\n\n [WARNING] 0 XLIFF files have valid syntax and 1 contain errors.                \n\n"
+        },
+        {
+            "input": {
+                "filename": "BASE/schema_error/messages.en.xlf",
+                "--format": "github"
+            },
+            "verbosity": 64,
+            "strict": false,
+            "status": 1,
+            "display": "  ERROR  in ../../target/xl/schema_error/messages.en.xlf\n::error file=../../target/xl/schema_error/messages.en.xlf,line=7,col=0::Element '{urn:oasis:names:tc:xliff:document:1.2}unknown': This element is not expected. Expected is one of ( {urn:oasis:names:tc:xliff:document:1.2}context-group, {urn:oasis:names:tc:xliff:document:1.2}count-group, {urn:oasis:names:tc:xliff:document:1.2}prop-group, {urn:oasis:names:tc:xliff:document:1.2}note, {urn:oasis:names:tc:xliff:document:1.2}alt-trans, ##other{urn:oasis:names:tc:xliff:document:1.2}* ).\n * Line 7, Column 0: Element '{urn:oasis:names:tc:xliff:document:1.2}unknown': This element is not expected. Expected is one of ( {urn:oasis:names:tc:xliff:document:1.2}context-group, {urn:oasis:names:tc:xliff:document:1.2}count-group, {urn:oasis:names:tc:xliff:document:1.2}prop-group, {urn:oasis:names:tc:xliff:document:1.2}note, {urn:oasis:names:tc:xliff:document:1.2}alt-trans, ##other{urn:oasis:names:tc:xliff:document:1.2}* ).\n\n [WARNING] 0 XLIFF files have valid syntax and 1 contain errors.                \n\n"
+        },
+        {
+            "input": {
+                "filename": "BASE/no_target_language/messages.en.xlf",
+                "--format": "txt"
+            },
+            "verbosity": 32,
+            "strict": true,
+            "status": 0,
+            "display": "\n [OK] All 1 XLIFF files contain valid syntax.                                   \n\n"
+        },
+        {
+            "input": {
+                "filename": "BASE/no_target_language/messages.en.xlf",
+                "--format": "txt"
+            },
+            "verbosity": 32,
+            "strict": false,
+            "status": 0,
+            "display": "\n [OK] All 1 XLIFF files contain valid syntax.                                   \n\n"
+        },
+        {
+            "input": {
+                "filename": "BASE/no_target_language/messages.en.xlf",
+                "--format": "txt"
+            },
+            "verbosity": 64,
+            "strict": true,
+            "status": 0,
+            "display": "\n // OK in ../../target/xl/no_target_language/messages.en.xlf                    \n\n [OK] All 1 XLIFF files contain valid syntax.                                   \n\n"
+        },
+        {
+            "input": {
+                "filename": "BASE/no_target_language/messages.en.xlf",
+                "--format": "txt"
+            },
+            "verbosity": 64,
+            "strict": false,
+            "status": 0,
+            "display": "\n // OK in ../../target/xl/no_target_language/messages.en.xlf                    \n\n [OK] All 1 XLIFF files contain valid syntax.                                   \n\n"
+        },
+        {
+            "input": {
+                "filename": "BASE/no_target_language/messages.en.xlf",
+                "--format": "json"
+            },
+            "verbosity": 32,
+            "strict": true,
+            "status": 0,
+            "display": "[\n    {\n        \"file\": \"../../target/xl/no_target_language/messages.en.xlf\",\n        \"valid\": true,\n        \"messages\": []\n    }\n]\n"
+        },
+        {
+            "input": {
+                "filename": "BASE/no_target_language/messages.en.xlf",
+                "--format": "json"
+            },
+            "verbosity": 32,
+            "strict": false,
+            "status": 0,
+            "display": "[\n    {\n        \"file\": \"../../target/xl/no_target_language/messages.en.xlf\",\n        \"valid\": true,\n        \"messages\": []\n    }\n]\n"
+        },
+        {
+            "input": {
+                "filename": "BASE/no_target_language/messages.en.xlf",
+                "--format": "json"
+            },
+            "verbosity": 64,
+            "strict": true,
+            "status": 0,
+            "display": "[\n    {\n        \"file\": \"../../target/xl/no_target_language/messages.en.xlf\",\n        \"valid\": true,\n        \"messages\": []\n    }\n]\n"
+        },
+        {
+            "input": {
+                "filename": "BASE/no_target_language/messages.en.xlf",
+                "--format": "json"
+            },
+            "verbosity": 64,
+            "strict": false,
+            "status": 0,
+            "display": "[\n    {\n        \"file\": \"../../target/xl/no_target_language/messages.en.xlf\",\n        \"valid\": true,\n        \"messages\": []\n    }\n]\n"
+        },
+        {
+            "input": {
+                "filename": "BASE/no_target_language/messages.en.xlf",
+                "--format": "github"
+            },
+            "verbosity": 32,
+            "strict": true,
+            "status": 0,
+            "display": "\n [OK] All 1 XLIFF files contain valid syntax.                                   \n\n"
+        },
+        {
+            "input": {
+                "filename": "BASE/no_target_language/messages.en.xlf",
+                "--format": "github"
+            },
+            "verbosity": 32,
+            "strict": false,
+            "status": 0,
+            "display": "\n [OK] All 1 XLIFF files contain valid syntax.                                   \n\n"
+        },
+        {
+            "input": {
+                "filename": "BASE/no_target_language/messages.en.xlf",
+                "--format": "github"
+            },
+            "verbosity": 64,
+            "strict": true,
+            "status": 0,
+            "display": "\n // OK in ../../target/xl/no_target_language/messages.en.xlf                    \n\n [OK] All 1 XLIFF files contain valid syntax.                                   \n\n"
+        },
+        {
+            "input": {
+                "filename": "BASE/no_target_language/messages.en.xlf",
+                "--format": "github"
+            },
+            "verbosity": 64,
+            "strict": false,
+            "status": 0,
+            "display": "\n // OK in ../../target/xl/no_target_language/messages.en.xlf                    \n\n [OK] All 1 XLIFF files contain valid syntax.                                   \n\n"
+        },
+        {
+            "input": {
+                "filename": "BASE/unclosed/messages.en.xlf",
+                "--format": "txt"
+            },
+            "verbosity": 32,
+            "strict": true,
+            "status": 1,
+            "display": "  ERROR  in ../../target/xl/unclosed/messages.en.xlf\n * Line 5, Column 1: Premature end of data in tag file line 4\n * The document has no document element.\n\n [WARNING] 0 XLIFF files have valid syntax and 1 contain errors.                \n\n"
+        },
+        {
+            "input": {
+                "filename": "BASE/unclosed/messages.en.xlf",
+                "--format": "txt"
+            },
+            "verbosity": 32,
+            "strict": false,
+            "status": 1,
+            "display": "  ERROR  in ../../target/xl/unclosed/messages.en.xlf\n * Line 5, Column 1: Premature end of data in tag file line 4\n * The document has no document element.\n\n [WARNING] 0 XLIFF files have valid syntax and 1 contain errors.                \n\n"
+        },
+        {
+            "input": {
+                "filename": "BASE/unclosed/messages.en.xlf",
+                "--format": "txt"
+            },
+            "verbosity": 64,
+            "strict": true,
+            "status": 1,
+            "display": "  ERROR  in ../../target/xl/unclosed/messages.en.xlf\n * Line 5, Column 1: Premature end of data in tag file line 4\n * The document has no document element.\n\n [WARNING] 0 XLIFF files have valid syntax and 1 contain errors.                \n\n"
+        },
+        {
+            "input": {
+                "filename": "BASE/unclosed/messages.en.xlf",
+                "--format": "txt"
+            },
+            "verbosity": 64,
+            "strict": false,
+            "status": 1,
+            "display": "  ERROR  in ../../target/xl/unclosed/messages.en.xlf\n * Line 5, Column 1: Premature end of data in tag file line 4\n * The document has no document element.\n\n [WARNING] 0 XLIFF files have valid syntax and 1 contain errors.                \n\n"
+        },
+        {
+            "input": {
+                "filename": "BASE/unclosed/messages.en.xlf",
+                "--format": "json"
+            },
+            "verbosity": 32,
+            "strict": true,
+            "status": 1,
+            "display": "[\n    {\n        \"file\": \"../../target/xl/unclosed/messages.en.xlf\",\n        \"valid\": false,\n        \"messages\": [\n            {\n                \"line\": 5,\n                \"column\": 1,\n                \"message\": \"Premature end of data in tag file line 4\"\n            },\n            {\n                \"line\": -1,\n                \"column\": 0,\n                \"message\": \"The document has no document element.\"\n            }\n        ]\n    }\n]\n"
+        },
+        {
+            "input": {
+                "filename": "BASE/unclosed/messages.en.xlf",
+                "--format": "json"
+            },
+            "verbosity": 32,
+            "strict": false,
+            "status": 1,
+            "display": "[\n    {\n        \"file\": \"../../target/xl/unclosed/messages.en.xlf\",\n        \"valid\": false,\n        \"messages\": [\n            {\n                \"line\": 5,\n                \"column\": 1,\n                \"message\": \"Premature end of data in tag file line 4\"\n            },\n            {\n                \"line\": -1,\n                \"column\": 0,\n                \"message\": \"The document has no document element.\"\n            }\n        ]\n    }\n]\n"
+        },
+        {
+            "input": {
+                "filename": "BASE/unclosed/messages.en.xlf",
+                "--format": "json"
+            },
+            "verbosity": 64,
+            "strict": true,
+            "status": 1,
+            "display": "[\n    {\n        \"file\": \"../../target/xl/unclosed/messages.en.xlf\",\n        \"valid\": false,\n        \"messages\": [\n            {\n                \"line\": 5,\n                \"column\": 1,\n                \"message\": \"Premature end of data in tag file line 4\"\n            },\n            {\n                \"line\": -1,\n                \"column\": 0,\n                \"message\": \"The document has no document element.\"\n            }\n        ]\n    }\n]\n"
+        },
+        {
+            "input": {
+                "filename": "BASE/unclosed/messages.en.xlf",
+                "--format": "json"
+            },
+            "verbosity": 64,
+            "strict": false,
+            "status": 1,
+            "display": "[\n    {\n        \"file\": \"../../target/xl/unclosed/messages.en.xlf\",\n        \"valid\": false,\n        \"messages\": [\n            {\n                \"line\": 5,\n                \"column\": 1,\n                \"message\": \"Premature end of data in tag file line 4\"\n            },\n            {\n                \"line\": -1,\n                \"column\": 0,\n                \"message\": \"The document has no document element.\"\n            }\n        ]\n    }\n]\n"
+        },
+        {
+            "input": {
+                "filename": "BASE/unclosed/messages.en.xlf",
+                "--format": "github"
+            },
+            "verbosity": 32,
+            "strict": true,
+            "status": 1,
+            "display": "  ERROR  in ../../target/xl/unclosed/messages.en.xlf\n::error file=../../target/xl/unclosed/messages.en.xlf,line=5,col=1::Premature end of data in tag file line 4\n::error file=../../target/xl/unclosed/messages.en.xlf,line=1,col=0::The document has no document element.\n * Line 5, Column 1: Premature end of data in tag file line 4\n * The document has no document element.\n\n [WARNING] 0 XLIFF files have valid syntax and 1 contain errors.                \n\n"
+        },
+        {
+            "input": {
+                "filename": "BASE/unclosed/messages.en.xlf",
+                "--format": "github"
+            },
+            "verbosity": 32,
+            "strict": false,
+            "status": 1,
+            "display": "  ERROR  in ../../target/xl/unclosed/messages.en.xlf\n::error file=../../target/xl/unclosed/messages.en.xlf,line=5,col=1::Premature end of data in tag file line 4\n::error file=../../target/xl/unclosed/messages.en.xlf,line=1,col=0::The document has no document element.\n * Line 5, Column 1: Premature end of data in tag file line 4\n * The document has no document element.\n\n [WARNING] 0 XLIFF files have valid syntax and 1 contain errors.                \n\n"
+        },
+        {
+            "input": {
+                "filename": "BASE/unclosed/messages.en.xlf",
+                "--format": "github"
+            },
+            "verbosity": 64,
+            "strict": true,
+            "status": 1,
+            "display": "  ERROR  in ../../target/xl/unclosed/messages.en.xlf\n::error file=../../target/xl/unclosed/messages.en.xlf,line=5,col=1::Premature end of data in tag file line 4\n::error file=../../target/xl/unclosed/messages.en.xlf,line=1,col=0::The document has no document element.\n * Line 5, Column 1: Premature end of data in tag file line 4\n * The document has no document element.\n\n [WARNING] 0 XLIFF files have valid syntax and 1 contain errors.                \n\n"
+        },
+        {
+            "input": {
+                "filename": "BASE/unclosed/messages.en.xlf",
+                "--format": "github"
+            },
+            "verbosity": 64,
+            "strict": false,
+            "status": 1,
+            "display": "  ERROR  in ../../target/xl/unclosed/messages.en.xlf\n::error file=../../target/xl/unclosed/messages.en.xlf,line=5,col=1::Premature end of data in tag file line 4\n::error file=../../target/xl/unclosed/messages.en.xlf,line=1,col=0::The document has no document element.\n * Line 5, Column 1: Premature end of data in tag file line 4\n * The document has no document element.\n\n [WARNING] 0 XLIFF files have valid syntax and 1 contain errors.                \n\n"
+        },
+        {
+            "input": {
+                "filename": "BASE/not_xml/messages.en.xlf",
+                "--format": "txt"
+            },
+            "verbosity": 32,
+            "strict": true,
+            "status": 1,
+            "display": "  ERROR  in ../../target/xl/not_xml/messages.en.xlf\n * Line 1, Column 1: Start tag expected, '<' not found\n * The document has no document element.\n\n [WARNING] 0 XLIFF files have valid syntax and 1 contain errors.                \n\n"
+        },
+        {
+            "input": {
+                "filename": "BASE/not_xml/messages.en.xlf",
+                "--format": "txt"
+            },
+            "verbosity": 32,
+            "strict": false,
+            "status": 1,
+            "display": "  ERROR  in ../../target/xl/not_xml/messages.en.xlf\n * Line 1, Column 1: Start tag expected, '<' not found\n * The document has no document element.\n\n [WARNING] 0 XLIFF files have valid syntax and 1 contain errors.                \n\n"
+        },
+        {
+            "input": {
+                "filename": "BASE/not_xml/messages.en.xlf",
+                "--format": "txt"
+            },
+            "verbosity": 64,
+            "strict": true,
+            "status": 1,
+            "display": "  ERROR  in ../../target/xl/not_xml/messages.en.xlf\n * Line 1, Column 1: Start tag expected, '<' not found\n * The document has no document element.\n\n [WARNING] 0 XLIFF files have valid syntax and 1 contain errors.                \n\n"
+        },
+        {
+            "input": {
+                "filename": "BASE/not_xml/messages.en.xlf",
+                "--format": "txt"
+            },
+            "verbosity": 64,
+            "strict": false,
+            "status": 1,
+            "display": "  ERROR  in ../../target/xl/not_xml/messages.en.xlf\n * Line 1, Column 1: Start tag expected, '<' not found\n * The document has no document element.\n\n [WARNING] 0 XLIFF files have valid syntax and 1 contain errors.                \n\n"
+        },
+        {
+            "input": {
+                "filename": "BASE/not_xml/messages.en.xlf",
+                "--format": "json"
+            },
+            "verbosity": 32,
+            "strict": true,
+            "status": 1,
+            "display": "[\n    {\n        \"file\": \"../../target/xl/not_xml/messages.en.xlf\",\n        \"valid\": false,\n        \"messages\": [\n            {\n                \"line\": 1,\n                \"column\": 1,\n                \"message\": \"Start tag expected, '<' not found\"\n            },\n            {\n                \"line\": -1,\n                \"column\": 0,\n                \"message\": \"The document has no document element.\"\n            }\n        ]\n    }\n]\n"
+        },
+        {
+            "input": {
+                "filename": "BASE/not_xml/messages.en.xlf",
+                "--format": "json"
+            },
+            "verbosity": 32,
+            "strict": false,
+            "status": 1,
+            "display": "[\n    {\n        \"file\": \"../../target/xl/not_xml/messages.en.xlf\",\n        \"valid\": false,\n        \"messages\": [\n            {\n                \"line\": 1,\n                \"column\": 1,\n                \"message\": \"Start tag expected, '<' not found\"\n            },\n            {\n                \"line\": -1,\n                \"column\": 0,\n                \"message\": \"The document has no document element.\"\n            }\n        ]\n    }\n]\n"
+        },
+        {
+            "input": {
+                "filename": "BASE/not_xml/messages.en.xlf",
+                "--format": "json"
+            },
+            "verbosity": 64,
+            "strict": true,
+            "status": 1,
+            "display": "[\n    {\n        \"file\": \"../../target/xl/not_xml/messages.en.xlf\",\n        \"valid\": false,\n        \"messages\": [\n            {\n                \"line\": 1,\n                \"column\": 1,\n                \"message\": \"Start tag expected, '<' not found\"\n            },\n            {\n                \"line\": -1,\n                \"column\": 0,\n                \"message\": \"The document has no document element.\"\n            }\n        ]\n    }\n]\n"
+        },
+        {
+            "input": {
+                "filename": "BASE/not_xml/messages.en.xlf",
+                "--format": "json"
+            },
+            "verbosity": 64,
+            "strict": false,
+            "status": 1,
+            "display": "[\n    {\n        \"file\": \"../../target/xl/not_xml/messages.en.xlf\",\n        \"valid\": false,\n        \"messages\": [\n            {\n                \"line\": 1,\n                \"column\": 1,\n                \"message\": \"Start tag expected, '<' not found\"\n            },\n            {\n                \"line\": -1,\n                \"column\": 0,\n                \"message\": \"The document has no document element.\"\n            }\n        ]\n    }\n]\n"
+        },
+        {
+            "input": {
+                "filename": "BASE/not_xml/messages.en.xlf",
+                "--format": "github"
+            },
+            "verbosity": 32,
+            "strict": true,
+            "status": 1,
+            "display": "  ERROR  in ../../target/xl/not_xml/messages.en.xlf\n::error file=../../target/xl/not_xml/messages.en.xlf,line=1,col=1::Start tag expected, '<' not found\n::error file=../../target/xl/not_xml/messages.en.xlf,line=1,col=0::The document has no document element.\n * Line 1, Column 1: Start tag expected, '<' not found\n * The document has no document element.\n\n [WARNING] 0 XLIFF files have valid syntax and 1 contain errors.                \n\n"
+        },
+        {
+            "input": {
+                "filename": "BASE/not_xml/messages.en.xlf",
+                "--format": "github"
+            },
+            "verbosity": 32,
+            "strict": false,
+            "status": 1,
+            "display": "  ERROR  in ../../target/xl/not_xml/messages.en.xlf\n::error file=../../target/xl/not_xml/messages.en.xlf,line=1,col=1::Start tag expected, '<' not found\n::error file=../../target/xl/not_xml/messages.en.xlf,line=1,col=0::The document has no document element.\n * Line 1, Column 1: Start tag expected, '<' not found\n * The document has no document element.\n\n [WARNING] 0 XLIFF files have valid syntax and 1 contain errors.                \n\n"
+        },
+        {
+            "input": {
+                "filename": "BASE/not_xml/messages.en.xlf",
+                "--format": "github"
+            },
+            "verbosity": 64,
+            "strict": true,
+            "status": 1,
+            "display": "  ERROR  in ../../target/xl/not_xml/messages.en.xlf\n::error file=../../target/xl/not_xml/messages.en.xlf,line=1,col=1::Start tag expected, '<' not found\n::error file=../../target/xl/not_xml/messages.en.xlf,line=1,col=0::The document has no document element.\n * Line 1, Column 1: Start tag expected, '<' not found\n * The document has no document element.\n\n [WARNING] 0 XLIFF files have valid syntax and 1 contain errors.                \n\n"
+        },
+        {
+            "input": {
+                "filename": "BASE/not_xml/messages.en.xlf",
+                "--format": "github"
+            },
+            "verbosity": 64,
+            "strict": false,
+            "status": 1,
+            "display": "  ERROR  in ../../target/xl/not_xml/messages.en.xlf\n::error file=../../target/xl/not_xml/messages.en.xlf,line=1,col=1::Start tag expected, '<' not found\n::error file=../../target/xl/not_xml/messages.en.xlf,line=1,col=0::The document has no document element.\n * Line 1, Column 1: Start tag expected, '<' not found\n * The document has no document element.\n\n [WARNING] 0 XLIFF files have valid syntax and 1 contain errors.                \n\n"
+        },
+        {
+            "input": {
+                "filename": "BASE/xxe/messages.en.xlf",
+                "--format": "txt"
+            },
+            "verbosity": 32,
+            "strict": true,
+            "status": 0,
+            "display": "\n [OK] All 1 XLIFF files contain valid syntax.                                   \n\n"
+        },
+        {
+            "input": {
+                "filename": "BASE/xxe/messages.en.xlf",
+                "--format": "txt"
+            },
+            "verbosity": 32,
+            "strict": false,
+            "status": 0,
+            "display": "\n [OK] All 1 XLIFF files contain valid syntax.                                   \n\n"
+        },
+        {
+            "input": {
+                "filename": "BASE/xxe/messages.en.xlf",
+                "--format": "txt"
+            },
+            "verbosity": 64,
+            "strict": true,
+            "status": 0,
+            "display": "\n // OK in ../../target/xl/xxe/messages.en.xlf                                   \n\n [OK] All 1 XLIFF files contain valid syntax.                                   \n\n"
+        },
+        {
+            "input": {
+                "filename": "BASE/xxe/messages.en.xlf",
+                "--format": "txt"
+            },
+            "verbosity": 64,
+            "strict": false,
+            "status": 0,
+            "display": "\n // OK in ../../target/xl/xxe/messages.en.xlf                                   \n\n [OK] All 1 XLIFF files contain valid syntax.                                   \n\n"
+        },
+        {
+            "input": {
+                "filename": "BASE/xxe/messages.en.xlf",
+                "--format": "json"
+            },
+            "verbosity": 32,
+            "strict": true,
+            "status": 0,
+            "display": "[\n    {\n        \"file\": \"../../target/xl/xxe/messages.en.xlf\",\n        \"valid\": true,\n        \"messages\": []\n    }\n]\n"
+        },
+        {
+            "input": {
+                "filename": "BASE/xxe/messages.en.xlf",
+                "--format": "json"
+            },
+            "verbosity": 32,
+            "strict": false,
+            "status": 0,
+            "display": "[\n    {\n        \"file\": \"../../target/xl/xxe/messages.en.xlf\",\n        \"valid\": true,\n        \"messages\": []\n    }\n]\n"
+        },
+        {
+            "input": {
+                "filename": "BASE/xxe/messages.en.xlf",
+                "--format": "json"
+            },
+            "verbosity": 64,
+            "strict": true,
+            "status": 0,
+            "display": "[\n    {\n        \"file\": \"../../target/xl/xxe/messages.en.xlf\",\n        \"valid\": true,\n        \"messages\": []\n    }\n]\n"
+        },
+        {
+            "input": {
+                "filename": "BASE/xxe/messages.en.xlf",
+                "--format": "json"
+            },
+            "verbosity": 64,
+            "strict": false,
+            "status": 0,
+            "display": "[\n    {\n        \"file\": \"../../target/xl/xxe/messages.en.xlf\",\n        \"valid\": true,\n        \"messages\": []\n    }\n]\n"
+        },
+        {
+            "input": {
+                "filename": "BASE/xxe/messages.en.xlf",
+                "--format": "github"
+            },
+            "verbosity": 32,
+            "strict": true,
+            "status": 0,
+            "display": "\n [OK] All 1 XLIFF files contain valid syntax.                                   \n\n"
+        },
+        {
+            "input": {
+                "filename": "BASE/xxe/messages.en.xlf",
+                "--format": "github"
+            },
+            "verbosity": 32,
+            "strict": false,
+            "status": 0,
+            "display": "\n [OK] All 1 XLIFF files contain valid syntax.                                   \n\n"
+        },
+        {
+            "input": {
+                "filename": "BASE/xxe/messages.en.xlf",
+                "--format": "github"
+            },
+            "verbosity": 64,
+            "strict": true,
+            "status": 0,
+            "display": "\n // OK in ../../target/xl/xxe/messages.en.xlf                                   \n\n [OK] All 1 XLIFF files contain valid syntax.                                   \n\n"
+        },
+        {
+            "input": {
+                "filename": "BASE/xxe/messages.en.xlf",
+                "--format": "github"
+            },
+            "verbosity": 64,
+            "strict": false,
+            "status": 0,
+            "display": "\n // OK in ../../target/xl/xxe/messages.en.xlf                                   \n\n [OK] All 1 XLIFF files contain valid syntax.                                   \n\n"
+        },
+        {
+            "input": {
+                "filename": "BASE/version_20/messages.en.xlf",
+                "--format": "txt"
+            },
+            "verbosity": 32,
+            "strict": true,
+            "status": 0,
+            "display": "\n [OK] All 1 XLIFF files contain valid syntax.                                   \n\n"
+        },
+        {
+            "input": {
+                "filename": "BASE/version_20/messages.en.xlf",
+                "--format": "txt"
+            },
+            "verbosity": 32,
+            "strict": false,
+            "status": 0,
+            "display": "\n [OK] All 1 XLIFF files contain valid syntax.                                   \n\n"
+        },
+        {
+            "input": {
+                "filename": "BASE/version_20/messages.en.xlf",
+                "--format": "txt"
+            },
+            "verbosity": 64,
+            "strict": true,
+            "status": 0,
+            "display": "\n // OK in ../../target/xl/version_20/messages.en.xlf                            \n\n [OK] All 1 XLIFF files contain valid syntax.                                   \n\n"
+        },
+        {
+            "input": {
+                "filename": "BASE/version_20/messages.en.xlf",
+                "--format": "txt"
+            },
+            "verbosity": 64,
+            "strict": false,
+            "status": 0,
+            "display": "\n // OK in ../../target/xl/version_20/messages.en.xlf                            \n\n [OK] All 1 XLIFF files contain valid syntax.                                   \n\n"
+        },
+        {
+            "input": {
+                "filename": "BASE/version_20/messages.en.xlf",
+                "--format": "json"
+            },
+            "verbosity": 32,
+            "strict": true,
+            "status": 0,
+            "display": "[\n    {\n        \"file\": \"../../target/xl/version_20/messages.en.xlf\",\n        \"valid\": true,\n        \"messages\": []\n    }\n]\n"
+        },
+        {
+            "input": {
+                "filename": "BASE/version_20/messages.en.xlf",
+                "--format": "json"
+            },
+            "verbosity": 32,
+            "strict": false,
+            "status": 0,
+            "display": "[\n    {\n        \"file\": \"../../target/xl/version_20/messages.en.xlf\",\n        \"valid\": true,\n        \"messages\": []\n    }\n]\n"
+        },
+        {
+            "input": {
+                "filename": "BASE/version_20/messages.en.xlf",
+                "--format": "json"
+            },
+            "verbosity": 64,
+            "strict": true,
+            "status": 0,
+            "display": "[\n    {\n        \"file\": \"../../target/xl/version_20/messages.en.xlf\",\n        \"valid\": true,\n        \"messages\": []\n    }\n]\n"
+        },
+        {
+            "input": {
+                "filename": "BASE/version_20/messages.en.xlf",
+                "--format": "json"
+            },
+            "verbosity": 64,
+            "strict": false,
+            "status": 0,
+            "display": "[\n    {\n        \"file\": \"../../target/xl/version_20/messages.en.xlf\",\n        \"valid\": true,\n        \"messages\": []\n    }\n]\n"
+        },
+        {
+            "input": {
+                "filename": "BASE/version_20/messages.en.xlf",
+                "--format": "github"
+            },
+            "verbosity": 32,
+            "strict": true,
+            "status": 0,
+            "display": "\n [OK] All 1 XLIFF files contain valid syntax.                                   \n\n"
+        },
+        {
+            "input": {
+                "filename": "BASE/version_20/messages.en.xlf",
+                "--format": "github"
+            },
+            "verbosity": 32,
+            "strict": false,
+            "status": 0,
+            "display": "\n [OK] All 1 XLIFF files contain valid syntax.                                   \n\n"
+        },
+        {
+            "input": {
+                "filename": "BASE/version_20/messages.en.xlf",
+                "--format": "github"
+            },
+            "verbosity": 64,
+            "strict": true,
+            "status": 0,
+            "display": "\n // OK in ../../target/xl/version_20/messages.en.xlf                            \n\n [OK] All 1 XLIFF files contain valid syntax.                                   \n\n"
+        },
+        {
+            "input": {
+                "filename": "BASE/version_20/messages.en.xlf",
+                "--format": "github"
+            },
+            "verbosity": 64,
+            "strict": false,
+            "status": 0,
+            "display": "\n // OK in ../../target/xl/version_20/messages.en.xlf                            \n\n [OK] All 1 XLIFF files contain valid syntax.                                   \n\n"
+        },
+        {
+            "input": {
+                "filename": [
+                    "BASE/valid/messages.en.xlf",
+                    "BASE/tag_mismatch/messages.en.xlf",
+                    "BASE/language_mismatch/messages.en.xlf"
+                ]
+            },
+            "verbosity": 32,
+            "strict": true,
+            "status": 1,
+            "display": "  ERROR  in ../../target/xl/tag_mismatch/messages.en.xlf\n * Line 6, Column 47: Opening and ending tag mismatch: target line 6 and source\n * Line 8, Column 26: Opening and ending tag mismatch: source line 6 and trans-unit\n * Line 9, Column 16: Opening and ending tag mismatch: trans-unit line 5 and body\n * Line 10, Column 12: Opening and ending tag mismatch: body line 4 and file\n * Line 11, Column 9: Opening and ending tag mismatch: file line 3 and xliff\n * Line 11, Column 9: Premature end of data in tag xliff line 2\n * The document has no document element.\n\n  ERROR  in ../../target/xl/language_mismatch/messages.en.xlf\n * There is a mismatch between the language included in the file name (\"messages.en.xlf\") and the \"es\" value used in the \"target-language\" attribute of the file.\n\n [WARNING] 1 XLIFF files have valid syntax and 2 contain errors.                \n\n"
+        },
+        {
+            "input": {
+                "filename": [
+                    "BASE/valid/messages.en.xlf",
+                    "BASE/tag_mismatch/messages.en.xlf",
+                    "BASE/language_mismatch/messages.en.xlf"
+                ]
+            },
+            "verbosity": 64,
+            "strict": true,
+            "status": 1,
+            "display": "\n // OK in ../../target/xl/valid/messages.en.xlf                                 \n\n  ERROR  in ../../target/xl/tag_mismatch/messages.en.xlf\n * Line 6, Column 47: Opening and ending tag mismatch: target line 6 and source\n * Line 8, Column 26: Opening and ending tag mismatch: source line 6 and trans-unit\n * Line 9, Column 16: Opening and ending tag mismatch: trans-unit line 5 and body\n * Line 10, Column 12: Opening and ending tag mismatch: body line 4 and file\n * Line 11, Column 9: Opening and ending tag mismatch: file line 3 and xliff\n * Line 11, Column 9: Premature end of data in tag xliff line 2\n * The document has no document element.\n\n  ERROR  in ../../target/xl/language_mismatch/messages.en.xlf\n * There is a mismatch between the language included in the file name (\"messages.en.xlf\") and the \"es\" value used in the \"target-language\" attribute of the file.\n\n [WARNING] 1 XLIFF files have valid syntax and 2 contain errors.                \n\n"
+        },
+        {
+            "input": {
+                "filename": [
+                    "BASE/dir"
+                ]
+            },
+            "verbosity": 32,
+            "strict": true,
+            "status": 0,
+            "display": "\n [OK] All 1 XLIFF files contain valid syntax.                                   \n\n"
+        },
+        {
+            "input": {
+                "filename": [
+                    "BASE/dir"
+                ]
+            },
+            "verbosity": 64,
+            "strict": true,
+            "status": 0,
+            "display": "\n // OK in ../../target/xl/dir/sub/messages.en.xliff                             \n\n [OK] All 1 XLIFF files contain valid syntax.                                   \n\n"
+        },
+        {
+            "input": {
+                "filename": [
+                    "BASE/dir/"
+                ],
+                "--format": "json"
+            },
+            "verbosity": 32,
+            "strict": true,
+            "status": 0,
+            "display": "[\n    {\n        \"file\": \"../../target/xl/dir/sub/messages.en.xliff\",\n        \"valid\": true,\n        \"messages\": []\n    }\n]\n"
+        },
+        {
+            "input": {
+                "filename": [
+                    "BASE/dir/"
+                ],
+                "--format": "json"
+            },
+            "verbosity": 64,
+            "strict": true,
+            "status": 0,
+            "display": "[\n    {\n        \"file\": \"../../target/xl/dir/sub/messages.en.xliff\",\n        \"valid\": true,\n        \"messages\": []\n    }\n]\n"
+        },
+        {
+            "input": {
+                "filename": [
+                    "BASE/missing.xlf"
+                ]
+            },
+            "verbosity": 32,
+            "strict": true,
+            "throws": "Symfony\\Component\\Console\\Exception\\RuntimeException",
+            "message": "File or directory \"../../target/xl/missing.xlf\" is not readable."
+        },
+        {
+            "input": {
+                "filename": [
+                    "BASE/missing.xlf"
+                ]
+            },
+            "verbosity": 64,
+            "strict": true,
+            "throws": "Symfony\\Component\\Console\\Exception\\RuntimeException",
+            "message": "File or directory \"../../target/xl/missing.xlf\" is not readable."
+        },
+        {
+            "input": {
+                "filename": []
+            },
+            "verbosity": 32,
+            "strict": true,
+            "throws": "Symfony\\Component\\Console\\Exception\\RuntimeException",
+            "message": "Please provide a filename or pipe file content to STDIN."
+        },
+        {
+            "input": {
+                "filename": []
+            },
+            "verbosity": 64,
+            "strict": true,
+            "throws": "Symfony\\Component\\Console\\Exception\\RuntimeException",
+            "message": "Please provide a filename or pipe file content to STDIN."
+        },
+        {
+            "input": {
+                "filename": [
+                    "BASE/valid/messages.en.xlf"
+                ],
+                "--format": "xml"
+            },
+            "verbosity": 32,
+            "strict": true,
+            "throws": "Symfony\\Component\\Translation\\Exception\\InvalidArgumentException",
+            "message": "Supported formats are \"txt\", \"json\", \"github\"."
+        },
+        {
+            "input": {
+                "filename": [
+                    "BASE/valid/messages.en.xlf"
+                ],
+                "--format": "xml"
+            },
+            "verbosity": 64,
+            "strict": true,
+            "throws": "Symfony\\Component\\Translation\\Exception\\InvalidArgumentException",
+            "message": "Supported formats are \"txt\", \"json\", \"github\"."
+        },
+        {
+            "input": {
+                "filename": [
+                    "BASE/tag_mismatch/messages.en.xlf"
+                ]
+            },
+            "verbosity": 32,
+            "strict": true,
+            "github_actions": true,
+            "status": 1,
+            "display": "  ERROR  in ../../target/xl/tag_mismatch/messages.en.xlf\n::error file=../../target/xl/tag_mismatch/messages.en.xlf,line=6,col=47::Opening and ending tag mismatch: target line 6 and source\n::error file=../../target/xl/tag_mismatch/messages.en.xlf,line=8,col=26::Opening and ending tag mismatch: source line 6 and trans-unit\n::error file=../../target/xl/tag_mismatch/messages.en.xlf,line=9,col=16::Opening and ending tag mismatch: trans-unit line 5 and body\n::error file=../../target/xl/tag_mismatch/messages.en.xlf,line=10,col=12::Opening and ending tag mismatch: body line 4 and file\n::error file=../../target/xl/tag_mismatch/messages.en.xlf,line=11,col=9::Opening and ending tag mismatch: file line 3 and xliff\n::error file=../../target/xl/tag_mismatch/messages.en.xlf,line=11,col=9::Premature end of data in tag xliff line 2\n::error file=../../target/xl/tag_mismatch/messages.en.xlf,line=1,col=0::The document has no document element.\n * Line 6, Column 47: Opening and ending tag mismatch: target line 6 and source\n * Line 8, Column 26: Opening and ending tag mismatch: source line 6 and trans-unit\n * Line 9, Column 16: Opening and ending tag mismatch: trans-unit line 5 and body\n * Line 10, Column 12: Opening and ending tag mismatch: body line 4 and file\n * Line 11, Column 9: Opening and ending tag mismatch: file line 3 and xliff\n * Line 11, Column 9: Premature end of data in tag xliff line 2\n * The document has no document element.\n\n [WARNING] 0 XLIFF files have valid syntax and 1 contain errors.                \n\n"
+        }
+    ]
+}

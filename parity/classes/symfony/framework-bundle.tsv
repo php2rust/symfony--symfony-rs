@@ -33,7 +33,7 @@ Command/SecretsRevealCommand.php	SecretsRevealCommand	51	ported	crates/framework
 Command/SecretsSetCommand.php	SecretsSetCommand	107	ported	crates/framework-bundle/src/command/secrets_set_command.rs
 Command/TranslationDebugCommand.php	TranslationDebugCommand	304	ported	crates/framework-bundle/src/command/translation_debug_command.rs
 Command/TranslationExtractCommand.php	TranslationExtractCommand	383	ported	crates/framework-bundle/src/command/translation_extract_command.rs
-Command/XliffLintCommand.php	XliffLintCommand	30	pending	
+Command/XliffLintCommand.php	XliffLintCommand	30	ported	crates/framework-bundle/src/command/xliff_lint_command.rs
 Command/YamlLintCommand.php	YamlLintCommand	30	ported	crates/framework-bundle/src/command/yaml_lint_command.rs
 Console/Application.php	Application	148	ported	crates/framework-bundle/src/console/application.rs
 Console/Descriptor/Descriptor.php	Descriptor	350	ported	crates/framework-bundle/src/console/descriptor/descriptor.rs

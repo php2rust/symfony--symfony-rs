@@ -89,7 +89,7 @@ symfony-web-link = { path = "../web-link" }
 # LazyString, the secrets' env var values.
 symfony-string = { path = "../string" }
 # Translation\Translator (src/translation/translator.rs) and TranslatorPass.
-symfony-translation = { path = "../translation", features = ["dependency-injection"] }
+symfony-translation = { path = "../translation", features = ["dependency-injection", "console"] }
 symfony-translation-contracts = { path = "../translation-contracts" }
 
 [build-dependencies]
