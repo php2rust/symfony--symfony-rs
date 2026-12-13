@@ -86,6 +86,13 @@ impl ContainerControllerResolver {
         Self(self.0.with_source_file(file))
     }
 
+    /// With a subclass's `instantiateController()` override
+    /// ([`ControllerResolver::with_instantiate_hook`]).
+    #[must_use]
+    pub fn with_instantiate_hook(self, hook: crate::controller_resolver::InstantiateHook) -> Self {
+        Self(self.0.with_instantiate_hook(hook))
+    }
+
     /// The resolver as its parent class; it keeps the container.
     pub fn into_inner(self) -> ControllerResolver {
         self.0

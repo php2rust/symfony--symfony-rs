@@ -44,7 +44,7 @@ Console/Descriptor/XmlDescriptor.php	XmlDescriptor	492	ported	crates/framework-b
 Console/Helper/DescriptorHelper.php	DescriptorHelper	19	ported	crates/framework-bundle/src/console/helper/descriptor_helper.rs
 Controller/AbstractController.php	AbstractController	285	ported	crates/framework-bundle/src/controller/abstract_controller.rs
 Controller/ControllerHelper.php	ControllerHelper	280	ported	crates/framework-bundle/src/controller/controller_helper.rs
-Controller/ControllerResolver.php	ControllerResolver	16	pending	
+Controller/ControllerResolver.php	ControllerResolver	16	ported	crates/framework-bundle/src/controller/controller_resolver.rs
 Controller/RedirectController.php	RedirectController	109	ported	crates/framework-bundle/src/controller/redirect_controller.rs fixtures/converter-app/src/runtime/framework_bundle.rs
 Controller/TemplateController.php	TemplateController	36	ported	crates/framework-bundle/src/controller/template_controller.rs
 DataCollector/AbstractDataCollector.php	AbstractDataCollector	13	ported	crates/framework-bundle/src/data_collector/abstract_data_collector.rs

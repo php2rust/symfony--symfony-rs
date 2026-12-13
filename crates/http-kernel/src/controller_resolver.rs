@@ -1093,7 +1093,16 @@ pub struct ControllerResolver {
     /// Set for a `ContainerControllerResolver`, whose
     /// `instantiateController()` asks the container first.
     pub(crate) container: Option<ControllerContainer>,
+    /// A subclass's `instantiateController()` override, given the
+    /// parent's object.
+    instantiate_hook: Option<InstantiateHook>,
 }
+
+/// What a subclass's `instantiateController($class)` does with the object
+/// `parent::instantiateController($class)` returns (`FrameworkBundle`'s
+/// resolver sets the container of an `AbstractController`): the class
+/// and the object, then the controller.
+pub type InstantiateHook = Arc<dyn Fn(&[u8], Value) -> Result<Value, Throwable> + Send + Sync>;
 
 impl fmt::Debug for ControllerResolver {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
@@ -1120,7 +1129,15 @@ impl ControllerResolver {
             allowed_attributes: vec![PhpString::from(AS_CONTROLLER)],
             source_file: PhpString::from(DEFAULT_SOURCE_FILE),
             container: None,
+            instantiate_hook: None,
         }
+    }
+
+    /// With a subclass's `instantiateController()` override.
+    #[must_use]
+    pub fn with_instantiate_hook(mut self, hook: InstantiateHook) -> Self {
+        self.instantiate_hook = Some(hook);
+        self
     }
 
     /// With the path of `ControllerResolver.php` that a constructor's
@@ -1314,9 +1331,13 @@ impl ControllerResolver {
     /// `$this->instantiateController($class)`: the container's override
     /// when there is one.
     fn instantiate(&self, name: &[u8]) -> Result<Value, Throwable> {
-        match &self.container {
+        let controller = match &self.container {
             Some(container) => instantiate_controller(self, container, name),
             None => self.instantiate_class(name),
+        }?;
+        match &self.instantiate_hook {
+            Some(hook) => hook(name, controller),
+            None => Ok(controller),
         }
     }
 
