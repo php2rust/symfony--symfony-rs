@@ -46,6 +46,7 @@ pub mod locale_aware_listener;
 pub mod locale_listener;
 pub mod log;
 pub mod not_tagged_controller_value_resolver;
+pub mod profiler;
 pub mod program;
 pub mod query_parameter_value_resolver;
 pub mod rate_limit_attribute_listener;
