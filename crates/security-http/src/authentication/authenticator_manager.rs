@@ -29,6 +29,7 @@ use symfony_security_core::authentication::token::storage::TokenStorageInterface
 
 use crate::authentication::expose_security_level::ExposeSecurityLevel;
 use crate::authenticator::passport::Passport;
+use crate::entry_point::{AuthenticationEntryPointInterface, NotAnEntryPointException};
 
 /// `AuthenticatorManager::class`.
 pub const AUTHENTICATOR_MANAGER: &str =
@@ -98,6 +99,35 @@ pub trait AuthenticatorInterface: Send + Sync {
         request: &RequestHandle,
         exception: &Error,
     ) -> Result<Option<ResponseHandle>, Throwable>;
+
+    /// `$authenticator instanceof AuthenticationEntryPointInterface`: the
+    /// authenticator as an entry point, when it is one.
+    fn as_entry_point(&self) -> Option<&dyn AuthenticationEntryPointInterface> {
+        None
+    }
+
+    /// `$authenticator instanceof InteractiveAuthenticatorInterface &&
+    /// $authenticator->isInteractive()`.
+    fn is_interactive(&self) -> bool {
+        false
+    }
+}
+
+/// An authenticator service used as the firewall's entry point: its
+/// `start()`, or a `NotAnEntryPointException` when it is not one.
+pub struct AuthenticatorEntryPoint(pub Arc<dyn AuthenticatorInterface>);
+
+impl AuthenticationEntryPointInterface for AuthenticatorEntryPoint {
+    fn start(
+        &self,
+        request: &RequestHandle,
+        auth_exception: Option<&Error>,
+    ) -> Result<Response, Throwable> {
+        match self.0.as_entry_point() {
+            Some(entry_point) => entry_point.start(request, auth_exception),
+            None => Err(Arc::new(NotAnEntryPointException::default())),
+        }
+    }
 }
 
 /// An authenticator as the PHP object request attributes hold.

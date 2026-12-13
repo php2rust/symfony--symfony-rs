@@ -10,6 +10,7 @@
 
 // The recorders' dump of a container, shared with symfony-framework-bundle's
 // tests.
+mod abstract_factory_test;
 mod compiler;
 mod debug;
 #[path = "../../framework-bundle/tests/dump.rs"]

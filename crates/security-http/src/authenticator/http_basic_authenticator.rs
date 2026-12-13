@@ -82,6 +82,10 @@ impl AuthenticationEntryPointInterface for HttpBasicAuthenticator {
 }
 
 impl AuthenticatorInterface for HttpBasicAuthenticator {
+    fn as_entry_point(&self) -> Option<&dyn AuthenticationEntryPointInterface> {
+        Some(self)
+    }
+
     fn class(&self) -> &str {
         CLASS
     }

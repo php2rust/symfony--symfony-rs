@@ -1,0 +1,242 @@
+//! The constructors of the authenticator services (`form_login`,
+//! `http_basic`, their success and failure handlers, the debug
+//! `TraceableAuthenticator`) and of the firewall entry point argument.
+//!
+//! `setHttpKernel()` (`use_forward`) cannot be called on a form login
+//! authenticator service.
+//!
+//! Upstream: none
+
+use std::sync::Arc;
+
+use php_value::{PhpArray, Value};
+use symfony_dependency_injection::class_metadata::ClassRegistry;
+use symfony_dependency_injection::exception::Result;
+use symfony_http_kernel::http_kernel::HttpKernelInterface;
+use symfony_http_kernel::kernel::HttpKernelObject;
+use symfony_http_kernel::services::argument;
+use symfony_security_http::authentication::authenticator_manager::{
+    AuthenticatorEntryPoint, AuthenticatorInterface, AuthenticatorObject,
+};
+use symfony_security_http::authentication::{
+    AuthenticationFailureHandlerInterface, AuthenticationSuccessHandlerInterface,
+    DefaultAuthenticationFailureHandler, DefaultAuthenticationSuccessHandler,
+};
+use symfony_security_http::authenticator::debug::TraceableAuthenticator;
+use symfony_security_http::authenticator::{FormLoginAuthenticator, HttpBasicAuthenticator};
+use symfony_security_http::entry_point::AuthenticationEntryPointInterface;
+use symfony_security_http::http_utils::HttpUtils;
+
+use super::object::{self, ServiceObject};
+use super::{add, logger, required, string, user_provider_of};
+
+const SUCCESS_HANDLER: &str =
+    "Symfony\\Component\\Security\\Http\\Authentication\\DefaultAuthenticationSuccessHandler";
+const SUCCESS_HANDLER_INTERFACES: &[&str] =
+    &["Symfony\\Component\\Security\\Http\\Authentication\\AuthenticationSuccessHandlerInterface"];
+const FAILURE_HANDLER: &str =
+    "Symfony\\Component\\Security\\Http\\Authentication\\DefaultAuthenticationFailureHandler";
+const FAILURE_HANDLER_INTERFACES: &[&str] =
+    &["Symfony\\Component\\Security\\Http\\Authentication\\AuthenticationFailureHandlerInterface"];
+const FORM_LOGIN_AUTHENTICATOR: &str =
+    "Symfony\\Component\\Security\\Http\\Authenticator\\FormLoginAuthenticator";
+const HTTP_BASIC_AUTHENTICATOR: &str =
+    "Symfony\\Component\\Security\\Http\\Authenticator\\HttpBasicAuthenticator";
+const TRACEABLE_AUTHENTICATOR: &str =
+    "Symfony\\Component\\Security\\Http\\Authenticator\\Debug\\TraceableAuthenticator";
+const AUTHENTICATOR_INTERFACE: &str =
+    "Symfony\\Component\\Security\\Http\\Authenticator\\AuthenticatorInterface";
+const USER_PROVIDER_INTERFACE: &str =
+    "Symfony\\Component\\Security\\Core\\User\\UserProviderInterface";
+const HTTP_UTILS: &str = "Symfony\\Component\\Security\\Http\\HttpUtils";
+
+/// The array of a method's first argument.
+fn array_argument(arguments: &[Value]) -> PhpArray {
+    arguments
+        .first()
+        .and_then(Value::as_array)
+        .cloned()
+        .unwrap_or_default()
+}
+
+const SUCCESS_HANDLER_METHODS: &[object::Method<DefaultAuthenticationSuccessHandler>] = &[
+    ("setOptions", |handler, arguments| {
+        handler.set_options(&array_argument(arguments));
+        Ok(Value::Null)
+    }),
+    ("setFirewallName", |handler, arguments| {
+        let name = arguments
+            .first()
+            .and_then(Value::to_php_string)
+            .unwrap_or_default();
+        handler.set_firewall_name(&name.to_string_lossy());
+        Ok(Value::Null)
+    }),
+];
+
+const FAILURE_HANDLER_METHODS: &[object::Method<DefaultAuthenticationFailureHandler>] =
+    &[("setOptions", |handler, arguments| {
+        handler.set_options(&array_argument(arguments));
+        Ok(Value::Null)
+    })];
+
+/// The success handler a value holds.
+pub fn success_handler_of(value: &Value) -> Option<Arc<dyn AuthenticationSuccessHandlerInterface>> {
+    ServiceObject::<DefaultAuthenticationSuccessHandler>::of(value)
+        .map(|handler| handler as Arc<dyn AuthenticationSuccessHandlerInterface>)
+}
+
+/// The failure handler a value holds.
+pub fn failure_handler_of(value: &Value) -> Option<Arc<dyn AuthenticationFailureHandlerInterface>> {
+    ServiceObject::<DefaultAuthenticationFailureHandler>::of(value)
+        .map(|handler| handler as Arc<dyn AuthenticationFailureHandlerInterface>)
+}
+
+/// The firewall entry point a value holds: an authenticator service.
+pub fn entry_point_of(value: &Value) -> Option<Arc<dyn AuthenticationEntryPointInterface>> {
+    AuthenticatorObject::of(value).map(|authenticator| {
+        Arc::new(AuthenticatorEntryPoint(authenticator))
+            as Arc<dyn AuthenticationEntryPointInterface>
+    })
+}
+
+fn http_utils(arguments: &PhpArray, class: &str, position: i64) -> Result<Arc<HttpUtils>> {
+    required(
+        arguments,
+        class,
+        position,
+        "httpUtils",
+        HTTP_UTILS,
+        ServiceObject::<HttpUtils>::of,
+    )
+}
+
+/// An authenticator as an `AuthenticatorInterface`.
+fn arc<T: AuthenticatorInterface + 'static>(authenticator: T) -> Arc<dyn AuthenticatorInterface> {
+    Arc::new(authenticator)
+}
+
+fn authenticator(authenticator: &Arc<dyn AuthenticatorInterface>) -> Value {
+    AuthenticatorObject::value(authenticator)
+}
+
+/// Registers the constructors.
+pub(super) fn register_classes(registry: &mut ClassRegistry) {
+    register_handlers(registry);
+    register_authenticators(registry);
+}
+
+/// The success and failure handlers.
+fn register_handlers(registry: &mut ClassRegistry) {
+    add(registry, SUCCESS_HANDLER, |arguments| {
+        let handler = DefaultAuthenticationSuccessHandler::new(
+            http_utils(arguments, SUCCESS_HANDLER, 0)?,
+            &argument(arguments, 1, "options")
+                .as_array()
+                .cloned()
+                .unwrap_or_default(),
+            logger(&argument(arguments, 2, "logger")),
+        );
+        Ok(ServiceObject::with_methods(
+            SUCCESS_HANDLER,
+            SUCCESS_HANDLER_INTERFACES,
+            Arc::new(handler),
+            SUCCESS_HANDLER_METHODS,
+        ))
+    });
+    add(registry, FAILURE_HANDLER, |arguments| {
+        let kernel = required(
+            arguments,
+            FAILURE_HANDLER,
+            0,
+            "httpKernel",
+            "Symfony\\Component\\HttpKernel\\HttpKernelInterface",
+            |value| {
+                HttpKernelObject::from_value(value).map(|kernel| Arc::clone(kernel.http_kernel()))
+            },
+        )?;
+        let handler = DefaultAuthenticationFailureHandler::new(
+            kernel as Arc<dyn HttpKernelInterface>,
+            http_utils(arguments, FAILURE_HANDLER, 1)?,
+            &argument(arguments, 2, "options")
+                .as_array()
+                .cloned()
+                .unwrap_or_default(),
+            logger(&argument(arguments, 3, "logger")),
+        );
+        Ok(ServiceObject::with_methods(
+            FAILURE_HANDLER,
+            FAILURE_HANDLER_INTERFACES,
+            Arc::new(handler),
+            FAILURE_HANDLER_METHODS,
+        ))
+    });
+}
+
+/// The authenticators.
+fn register_authenticators(registry: &mut ClassRegistry) {
+    add(registry, FORM_LOGIN_AUTHENTICATOR, |arguments| {
+        let class = FORM_LOGIN_AUTHENTICATOR;
+        let provider = required(
+            arguments,
+            class,
+            1,
+            "userProvider",
+            USER_PROVIDER_INTERFACE,
+            user_provider_of,
+        )?;
+        let success = required(
+            arguments,
+            class,
+            2,
+            "successHandler",
+            SUCCESS_HANDLER_INTERFACES[0],
+            success_handler_of,
+        )?;
+        let failure = required(
+            arguments,
+            class,
+            3,
+            "failureHandler",
+            FAILURE_HANDLER_INTERFACES[0],
+            failure_handler_of,
+        )?;
+        Ok(authenticator(&arc(FormLoginAuthenticator::new(
+            http_utils(arguments, class, 0)?,
+            provider,
+            success,
+            failure,
+            &argument(arguments, 4, "options")
+                .as_array()
+                .cloned()
+                .unwrap_or_default(),
+        ))))
+    });
+    add(registry, HTTP_BASIC_AUTHENTICATOR, |arguments| {
+        let class = HTTP_BASIC_AUTHENTICATOR;
+        let provider = required(
+            arguments,
+            class,
+            1,
+            "userProvider",
+            USER_PROVIDER_INTERFACE,
+            user_provider_of,
+        )?;
+        Ok(authenticator(&arc(HttpBasicAuthenticator::new(
+            string(arguments, 0, "realmName").unwrap_or_default(),
+            provider,
+            logger(&argument(arguments, 2, "logger")),
+        ))))
+    });
+    add(registry, TRACEABLE_AUTHENTICATOR, |arguments| {
+        let inner = required(
+            arguments,
+            TRACEABLE_AUTHENTICATOR,
+            0,
+            "authenticator",
+            AUTHENTICATOR_INTERFACE,
+            AuthenticatorObject::of,
+        )?;
+        Ok(authenticator(&arc(TraceableAuthenticator::new(inner))))
+    });
+}

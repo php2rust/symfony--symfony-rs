@@ -20,6 +20,7 @@
 //!
 //! Upstream: none
 
+mod authenticators;
 mod bridge;
 pub mod lazy;
 pub mod object;
@@ -503,6 +504,7 @@ fn session_tracker_enabler(
     reason = "one constructor per class, as the service files list them"
 )]
 pub fn register_classes(registry: &mut ClassRegistry) {
+    authenticators::register_classes(registry);
     // security-core's exceptions, as the kernel's browser passes them on
     symfony_http_kernel::exception::register_throwable_conversion(|e| {
         e.downcast_ref::<symfony_security_core::exception::Error>()
@@ -1023,14 +1025,19 @@ fn register_http_classes(registry: &mut ClassRegistry) {
             ServiceObject::<HttpUtils>::of,
         )?;
         let firewall_name = string(arguments, 3, "firewallName").unwrap_or_default();
-        for (position, name) in [(4, "authenticationEntryPoint"), (6, "accessDeniedHandler")] {
-            let value = argument(arguments, position, name);
-            if !value.is_null() {
-                return Err(Error::new(
-                    ErrorKind::Other("LogicException".to_owned()),
-                    format!("{EXCEPTION_LISTENER}: the argument ${name} is not ported."),
-                ));
-            }
+        let entry_point = optional(
+            arguments,
+            EXCEPTION_LISTENER,
+            4,
+            "authenticationEntryPoint",
+            "Symfony\\Component\\Security\\Http\\EntryPoint\\AuthenticationEntryPointInterface",
+            authenticators::entry_point_of,
+        )?;
+        if !argument(arguments, 6, "accessDeniedHandler").is_null() {
+            return Err(Error::new(
+                ErrorKind::Other("LogicException".to_owned()),
+                format!("{EXCEPTION_LISTENER}: the argument $accessDeniedHandler is not ported."),
+            ));
         }
         let listener = ExceptionListener::new(
             token_storage,
@@ -1038,7 +1045,7 @@ fn register_http_classes(registry: &mut ClassRegistry) {
             http_utils,
             firewall_name,
             ExceptionListenerOptions {
-                authentication_entry_point: None,
+                authentication_entry_point: entry_point,
                 error_page: string(arguments, 5, "errorPage"),
                 access_denied_handler: None,
                 logger: logger(&argument(arguments, 7, "logger")),
