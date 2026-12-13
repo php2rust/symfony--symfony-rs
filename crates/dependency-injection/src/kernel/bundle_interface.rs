@@ -60,6 +60,17 @@ pub trait BundleInterface: Send + Sync {
     fn as_any(&self) -> Option<&dyn Any> {
         None
     }
+
+    /// `$bundle->registerCommands($application)` when the bundle's class
+    /// overrides `Bundle::registerCommands()` (deprecated); `None` when it
+    /// does not. The application is the console's `Application`, given as
+    /// `Any` because this crate does not depend on the console.
+    fn register_commands(
+        &self,
+        _application: &mut dyn Any,
+    ) -> Option<std::result::Result<(), Thrown>> {
+        None
+    }
 }
 
 /// A bundle as a PHP object, for run-time code that calls its methods

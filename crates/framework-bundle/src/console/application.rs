@@ -11,9 +11,10 @@
 //! runs.
 //!
 //! The version is `Kernel::MAJOR_VERSION.'.'.Kernel::MINOR_VERSION`:
-//! there is no Composer, so no `InstalledVersions`. Not ported: a
-//! bundle's deprecated `registerCommands()` override (a bundle is a
-//! `BundleInterface` here, with no such method), the console argument
+//! there is no Composer, so no `InstalledVersions`. A bundle's deprecated
+//! `registerCommands()` override is the bundle's `register_commands()`
+//! hook; the deprecation is triggered once the override returned (PHP
+//! triggers it just before the call). Not ported: the console argument
 //! resolver (`console.argument_resolver`: the console port has none) and
 //! profiling with `--profile` when the kernel has the profiler (no
 //! `TraceableCommand` or `CliRequest`): the command then runs without a
@@ -41,11 +42,15 @@ use symfony_console::output::output::OutputInterface;
 use symfony_console::style::symfony_style::SymfonyStyle;
 use symfony_console_dependency_injection::command_loader::command_loader_of;
 use symfony_dependency_injection::container_interface::{ContainerInterface, InvalidBehavior};
+use symfony_deprecation_contracts::trigger_deprecation;
 use symfony_event_dispatcher::dependency_injection::dispatcher_of;
 use symfony_http_kernel::kernel::{KernelInterface, MAJOR_VERSION, MINOR_VERSION};
 
 /// `Symfony\Bundle\FrameworkBundle\Console\Application`.
 pub const CLASS: &str = "Symfony\\Bundle\\FrameworkBundle\\Console\\Application";
+
+/// `Symfony\Component\HttpKernel\Bundle\Bundle`.
+const BUNDLE: &str = "Symfony\\Component\\HttpKernel\\Bundle\\Bundle";
 
 const SET_DISPATCHER: &str = "Symfony\\Component\\Console\\Application::setDispatcher(): Argument #1 ($dispatcher) must be of type ?Symfony\\Contracts\\EventDispatcher\\EventDispatcherInterface";
 const SET_COMMAND_LOADER: &str = "Symfony\\Component\\Console\\Application::setCommandLoader(): Argument #1 ($commandLoader) must be of type Symfony\\Component\\Console\\CommandLoader\\CommandLoaderInterface";
@@ -218,9 +223,34 @@ impl FrameworkApplication {
 
         let container = self.container()?;
 
-        // `foreach ($this->kernel->getBundles() as $bundle)`: a bundle here
-        // has no `registerCommands()` to override, so none is called.
-        let _bundles = self.kernel.get_bundles();
+        // `foreach ($this->kernel->getBundles() as $bundle)`: a `Bundle`
+        // whose class overrides `registerCommands()` answers the hook.
+        for (_, bundle) in self.kernel.get_bundles() {
+            let Some(result) = bundle.register_commands(application) else {
+                continue;
+            };
+            trigger_deprecation(
+                b"symfony/framework-bundle",
+                b"8.1",
+                format!(
+                    "Overriding the \"{BUNDLE}::registerCommands()\" method in \"{}\" is deprecated, use the \"#[AsCommand]\" attribute or the \"console.command\" service tag instead.",
+                    bundle.class()
+                )
+                .as_bytes(),
+            );
+            if let Err(e) = result {
+                return Err(ConsoleError::thrown_at(
+                    "RuntimeException",
+                    &format!(
+                        "\"{}::registerCommands()\" failed: register your commands as services tagged \"console.command\" (or with the #[AsCommand] attribute) instead of overriding this method.",
+                        bundle.class()
+                    ),
+                    0,
+                    Some(ConsoleError::Thrown(e)),
+                    None,
+                ));
+            }
+        }
 
         if container.has("console.command_loader") {
             let loader = get(&*container, "console.command_loader")?;

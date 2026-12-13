@@ -105,14 +105,14 @@ Tests/Command/YamlLintCommandTest.php	YamlLintCommandTest::testLintCorrectFile	p
 Tests/Command/YamlLintCommandTest.php	YamlLintCommandTest::testLintFileNotReadable	ported	crates/framework-bundle/tests/yaml_lint_command_test.rs::testLintFileNotReadable
 Tests/Command/YamlLintCommandTest.php	YamlLintCommandTest::testLintFilesFromBundleDirectory	ported	crates/framework-bundle/tests/yaml_lint_command_test.rs::testLintFilesFromBundleDirectory
 Tests/Command/YamlLintCommandTest.php	YamlLintCommandTest::testLintIncorrectFile	ported	crates/framework-bundle/tests/yaml_lint_command_test.rs::testLintIncorrectFile
-Tests/Console/ApplicationTest.php	ApplicationTest::testBundleCommandCanBeFound	pending	a bundle's deprecated registerCommands() override: a bundle here (DI BundleInterface) has no such method
-Tests/Console/ApplicationTest.php	ApplicationTest::testBundleCommandCanBeFoundByAlias	pending	a bundle's deprecated registerCommands() override: a bundle here (DI BundleInterface) has no such method
-Tests/Console/ApplicationTest.php	ApplicationTest::testBundleCommandCanOverriddeAPreExistingCommandWithTheSameName	pending	a bundle's deprecated registerCommands() override: a bundle here (DI BundleInterface) has no such method
-Tests/Console/ApplicationTest.php	ApplicationTest::testBundleCommandRegistrationFailureIsRethrown	pending	a bundle's deprecated registerCommands() override: a bundle here (DI BundleInterface) has no such method
-Tests/Console/ApplicationTest.php	ApplicationTest::testBundleCommandsAreRegistered	pending	a bundle's deprecated registerCommands() override: a bundle here (DI BundleInterface) has no such method
-Tests/Console/ApplicationTest.php	ApplicationTest::testBundleCommandsAreRetrievable	pending	a bundle's deprecated registerCommands() override: a bundle here (DI BundleInterface) has no such method
+Tests/Console/ApplicationTest.php	ApplicationTest::testBundleCommandCanBeFound	ported	crates/framework-bundle/tests/console_application_test.rs::testBundleCommandCanBeFound
+Tests/Console/ApplicationTest.php	ApplicationTest::testBundleCommandCanBeFoundByAlias	ported	crates/framework-bundle/tests/console_application_test.rs::testBundleCommandCanBeFoundByAlias
+Tests/Console/ApplicationTest.php	ApplicationTest::testBundleCommandCanOverriddeAPreExistingCommandWithTheSameName	ported	crates/framework-bundle/tests/console_application_test.rs::testBundleCommandCanOverriddeAPreExistingCommandWithTheSameName
+Tests/Console/ApplicationTest.php	ApplicationTest::testBundleCommandRegistrationFailureIsRethrown	ported	crates/framework-bundle/tests/console_application_test.rs::testBundleCommandRegistrationFailureIsRethrown
+Tests/Console/ApplicationTest.php	ApplicationTest::testBundleCommandsAreRegistered	ported	crates/framework-bundle/tests/console_application_test.rs::testBundleCommandsAreRegistered
+Tests/Console/ApplicationTest.php	ApplicationTest::testBundleCommandsAreRetrievable	ported	crates/framework-bundle/tests/console_application_test.rs::testBundleCommandsAreRetrievable
 Tests/Console/ApplicationTest.php	ApplicationTest::testBundleInterfaceImplementation	ported	crates/framework-bundle/tests/console_application_test.rs::testBundleInterfaceImplementation
-Tests/Console/ApplicationTest.php	ApplicationTest::testBundleSingleCommandIsRetrievable	pending	a bundle's deprecated registerCommands() override: a bundle here (DI BundleInterface) has no such method
+Tests/Console/ApplicationTest.php	ApplicationTest::testBundleSingleCommandIsRetrievable	ported	crates/framework-bundle/tests/console_application_test.rs::testBundleSingleCommandIsRetrievable
 Tests/Console/ApplicationTest.php	ApplicationTest::testEagerCommandRegistrationFailureIsRethrown	ported	crates/framework-bundle/tests/console_application_test.rs::testEagerCommandRegistrationFailureIsRethrown
 Tests/Console/ApplicationTest.php	ApplicationTest::testNotOverridingRegisterCommandsAvoidsDeprecation	ported	crates/framework-bundle/tests/console_application_test.rs::testNotOverridingRegisterCommandsAvoidsDeprecation
 Tests/Console/ApplicationTest.php	ApplicationTest::testSuggestingPackagesWithExactMatch	ported	crates/framework-bundle/tests/console_application_test.rs::testSuggestingPackagesWithExactMatch
