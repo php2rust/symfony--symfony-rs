@@ -1,7 +1,9 @@
 //! A stand-in for `Composer\InstalledVersions`: `getVersion()`, which
-//! `NodeDefinition::docUrl()` calls, and `isInstalled()` and
+//! `NodeDefinition::docUrl()` calls, `getPrettyVersion()`, which
+//! `FrameworkBundle`'s `about` command calls, and `isInstalled()` and
 //! `getRootPackage()`, which `ContainerBuilder::willBeAvailable()` calls.
-//! The installed packages, their normalized versions (`8.1.10.0`), the
+//! The installed packages, their normalized versions (`8.1.10.0`) and
+//! pretty versions (`v8.1.10`, registered apart; none until then), the
 //! packages only the root package's require-dev reaches and the root
 //! package's name are registered by the application at start-up (in PHP,
 //! `vendor/composer/installed.php`). Process-wide, as Composer's data is.
@@ -19,6 +21,9 @@ use std::sync::{PoisonError, RwLock};
 use crate::definition::exception::{Class, Error};
 
 static INSTALLED: RwLock<Vec<(String, Option<String>)>> = RwLock::new(Vec::new());
+
+/// The pretty versions (`installed.php`'s `pretty_version`) by package.
+static PRETTY: RwLock<Vec<(String, String)>> = RwLock::new(Vec::new());
 
 /// The installed packages only the root's require-dev reaches
 /// (`installed.php`'s `dev_requirement`).
@@ -53,6 +58,31 @@ pub fn get_version(package: &str) -> Result<Option<String>, Error> {
             format!("Package \"{package}\" is not installed"),
         )),
     }
+}
+
+/// Registers the pretty versions of installed packages (name, version as
+/// written: `v8.1.10`), replacing earlier entries of the same name. Each
+/// package must also be registered with [`set_installed_versions`].
+pub fn set_pretty_versions<'a>(packages: impl IntoIterator<Item = (&'a str, &'a str)>) {
+    let mut pretty = PRETTY.write().unwrap_or_else(PoisonError::into_inner);
+    for (name, version) in packages {
+        match pretty.iter_mut().find(|(n, _)| n == name) {
+            Some((_, v)) => version.clone_into(v),
+            None => pretty.push((name.to_owned(), version.to_owned())),
+        }
+    }
+}
+
+/// `InstalledVersions::getPrettyVersion($packageName)`: null for a
+/// package registered without a pretty version.
+pub fn get_pretty_version(package: &str) -> Result<Option<String>, Error> {
+    get_version(package)?;
+    Ok(PRETTY
+        .read()
+        .unwrap_or_else(PoisonError::into_inner)
+        .iter()
+        .find(|(n, _)| n == package)
+        .map(|(_, v)| v.clone()))
 }
 
 /// Registers the installed packages only the root package's require-dev
