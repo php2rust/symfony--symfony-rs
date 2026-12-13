@@ -16,6 +16,8 @@ pub mod argument_resolver;
 pub mod attribute;
 pub mod backed_enum_value_resolver;
 pub mod bundle;
+pub mod cache_attribute;
+pub mod cache_attribute_listener;
 pub mod cache_clearer;
 pub mod cache_warmer;
 pub mod container_controller_resolver;

@@ -3693,6 +3693,7 @@ dependencies = [
  "symfony-dotenv",
  "symfony-error-handler",
  "symfony-event-dispatcher",
+ "symfony-expression-language",
  "symfony-filesystem",
  "symfony-finder",
  "symfony-http-foundation",
