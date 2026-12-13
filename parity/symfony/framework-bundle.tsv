@@ -899,7 +899,7 @@ Tests/Functional/ObjectMapperTest.php	ObjectMapperTest::testObjectMapper	pending
 Tests/Functional/ProfilerTest.php	ProfilerTest::testProfilerCollectParameter	pending	
 Tests/Functional/ProfilerTest.php	ProfilerTest::testProfilerIsDisabled	pending	
 Tests/Functional/PropertyInfoTest.php	PropertyInfoTest::testPhpDocPriority	pending	
-Tests/Functional/Psr4RoutingTest.php	Psr4RoutingTest::testAnnotatedController	pending	
+Tests/Functional/Psr4RoutingTest.php	Psr4RoutingTest::testAnnotatedController	ported	crates/framework-bundle/tests/psr4_routing_test.rs::testAnnotatedController
 Tests/Functional/RouterDebugCommandTest.php	RouterDebugCommandTest::testComplete	ported	crates/framework-bundle/tests/router_debug_command_test.rs::testComplete
 Tests/Functional/RouterDebugCommandTest.php	RouterDebugCommandTest::testDumpAllRoutes	ported	crates/framework-bundle/tests/router_debug_command_test.rs::testDumpAllRoutes
 Tests/Functional/RouterDebugCommandTest.php	RouterDebugCommandTest::testDumpOneRoute	ported	crates/framework-bundle/tests/router_debug_command_test.rs::testDumpOneRoute
