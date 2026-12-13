@@ -17,8 +17,13 @@
 //! November 24): the compiled routes are built in memory as without a
 //! cache directory, and `setConfigCacheFactory()` only keeps the factory.
 //! The `matcher_dumper_class` and `generator_dumper_class` options are
-//! kept for `getOption()` and not used. Expression language providers are
-//! kept and not used: route conditions are not ported.
+//! kept for `getOption()` and not used. Expression language providers
+//! ([`ExpressionLanguageProviderObject`] values) go, as upstream's, to the
+//! matcher dumper with a `cache_dir`, else to the matcher (a matcher class
+//! whose [`RouterMatcher::add_expression_language_provider`] says it has
+//! no such method does not get them).
+//!
+//! [`ExpressionLanguageProviderObject`]: crate::url_matcher::ExpressionLanguageProviderObject
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
@@ -44,7 +49,9 @@ use crate::route_collection::{ROUTE_COLLECTION_CLASS, RouteCollection, RouteColl
 use crate::url_generator::{
     ConfigurableRequirementsInterface, ReferenceType, UrlGenerator, UrlGeneratorInterface,
 };
-use crate::url_matcher::UrlMatcher;
+use crate::url_matcher::{
+    ExpressionLanguageProvider, ExpressionLanguageProviderObject, UrlMatcher,
+};
 
 /// `Router::class`.
 pub const CLASS: &str = "Symfony\\Component\\Routing\\Router";
@@ -127,6 +134,12 @@ pub trait RouterMatcher: Any + Send + Sync {
 
     /// `setContext($context)`.
     fn set_context(&mut self, context: RequestContext);
+
+    /// `addExpressionLanguageProvider($provider)`, when the matcher has
+    /// the method (`method_exists()`): false when it has not.
+    fn add_expression_language_provider(&mut self, _provider: ExpressionLanguageProvider) -> bool {
+        false
+    }
 }
 
 impl RouterMatcher for UrlMatcher {
@@ -144,6 +157,11 @@ impl RouterMatcher for UrlMatcher {
 
     fn set_context(&mut self, context: RequestContext) {
         Self::set_context(self, context);
+    }
+
+    fn add_expression_language_provider(&mut self, provider: ExpressionLanguageProvider) -> bool {
+        Self::add_expression_language_provider(self, provider);
+        true
     }
 }
 
@@ -164,6 +182,12 @@ impl<R: RedirectableUrlMatcherInterface + Send + Sync + 'static> RouterMatcher
 
     fn set_context(&mut self, context: RequestContext) {
         Self::set_context(self, context);
+    }
+
+    /// Inherited from `UrlMatcher`: the conditions are the compiled
+    /// routes' `$checkCondition`, so the provider is not used.
+    fn add_expression_language_provider(&mut self, _provider: ExpressionLanguageProvider) -> bool {
+        true
     }
 }
 
@@ -523,7 +547,10 @@ impl Router {
         self.config_cache_factory = Some(config_cache_factory);
     }
 
-    /// `addExpressionLanguageProvider($provider)`: kept, not used.
+    /// `addExpressionLanguageProvider($provider)`: an
+    /// [`ExpressionLanguageProviderObject`] value.
+    ///
+    /// [`ExpressionLanguageProviderObject`]: crate::url_matcher::ExpressionLanguageProviderObject
     pub fn add_expression_language_provider(&mut self, provider: Value) {
         self.expression_language_providers.push(provider);
     }
@@ -583,14 +610,39 @@ impl Router {
                 .ok_or_else(|| class_not_found(&class))?;
             let collection = self.get_route_collection()?;
             let routes = collection.lock().clone();
+            let cached = self.option("cache_dir").is_truthy();
+            let providers = self
+                .expression_language_providers
+                .iter()
+                .map(|provider| {
+                    ExpressionLanguageProviderObject::of(provider).ok_or_else(|| {
+                        Error::new(
+                            Class::NotPorted,
+                            "an expression language provider that is not an ExpressionLanguageProviderObject",
+                        )
+                    })
+                })
+                .collect::<Result<Vec<_>, Error>>()?;
             let routes = if registered.compiled {
-                MatcherRoutes::Compiled(
-                    CompiledUrlMatcherDumper::new(routes).get_compiled_routes()?,
-                )
+                let mut dumper = CompiledUrlMatcherDumper::new(routes);
+                if cached {
+                    for provider in &providers {
+                        dumper.add_expression_language_provider(Arc::clone(provider));
+                    }
+                }
+                MatcherRoutes::Compiled(dumper.get_compiled_routes()?)
             } else {
                 MatcherRoutes::Collection(Box::new(routes))
             };
-            self.matcher = Some((registered.factory)(routes, self.context.clone())?);
+            let mut matcher = (registered.factory)(routes, self.context.clone())?;
+            if !cached {
+                for provider in providers {
+                    if !matcher.add_expression_language_provider(provider) {
+                        break;
+                    }
+                }
+            }
+            self.matcher = Some(matcher);
         }
         match &mut self.matcher {
             Some(matcher) => Ok(matcher.as_mut()),

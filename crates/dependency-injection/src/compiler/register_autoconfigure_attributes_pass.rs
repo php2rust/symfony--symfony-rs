@@ -13,8 +13,10 @@
 //!
 //! `$attribute->newInstance()` is done for `Autoconfigure`,
 //! `AutoconfigureTag`, `AutoconfigureResourceTag` and `Lazy`, whose
-//! constructors only store their arguments; another subclass runs PHP code
-//! in its constructor and is refused.
+//! constructors only store their arguments. Another subclass runs PHP code
+//! in its constructor: its class metadata's constructor (the container's
+//! class registry) makes the instance, whose properties are the array; a
+//! subclass without one is refused.
 //!
 //! Upstream: symfony/dependency-injection Compiler/RegisterAutoconfigureAttributesPass.php
 
@@ -129,7 +131,10 @@ fn key(class: &str) -> String {
 }
 
 /// `(array) $attribute->newInstance()`.
-fn attribute_to_array(attribute: &AttributeMetadata) -> Result<PhpArray> {
+fn attribute_to_array(
+    container: &ContainerBuilder,
+    attribute: &AttributeMetadata,
+) -> Result<PhpArray> {
     let argument = |position: i64, name: &str| {
         attribute
             .arguments
@@ -168,6 +173,28 @@ fn attribute_to_array(attribute: &AttributeMetadata) -> Result<PhpArray> {
         vec![tag("tags")]
     } else if class == key(AUTOCONFIGURE_RESOURCE_TAG) {
         vec![tag("resourceTags")]
+    } else if let Some(constructor) = container
+        .class_registry()
+        .class(&attribute.class)
+        .and_then(|class| class.constructor.clone())
+    {
+        let instance = constructor.call(&attribute.arguments)?;
+        let Value::Object(instance) = instance else {
+            return Err(Error::logic(format!(
+                "The constructor of the attribute \"{}\" gave no object.",
+                attribute.class.trim_start_matches('\\')
+            )));
+        };
+        instance
+            .properties()
+            .iter()
+            .map(|(name, value)| {
+                (
+                    String::from_utf8_lossy(&name.bytes()).into_owned(),
+                    value.clone(),
+                )
+            })
+            .collect()
     } else {
         return Err(Error::logic(format!(
             "Instantiating the attribute \"{}\" needs PHP code to run, which this build-time port does not do.",
@@ -189,7 +216,7 @@ fn register_for_autoconfiguration(
     class: &ClassMetadata,
     attribute: &AttributeMetadata,
 ) -> Result<()> {
-    let mut attribute = attribute_to_array(attribute)?;
+    let mut attribute = attribute_to_array(container, attribute)?;
 
     for type_ in ["tags", "resourceTags"] {
         let Some(Value::Array(tags)) = attribute.get(&Key::from(type_)).cloned() else {

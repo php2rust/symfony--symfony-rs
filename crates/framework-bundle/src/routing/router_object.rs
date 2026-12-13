@@ -117,6 +117,7 @@ impl PhpObject for RouterObject {
             "getOption",
             "setOption",
             "setConfigCacheFactory",
+            "addExpressionLanguageProvider",
             "getSubscribedServices",
         ]
         .map(str::to_owned)
@@ -196,6 +197,12 @@ impl PhpObject for RouterObject {
                 router
                     .base_mut()
                     .set_config_cache_factory(arguments.first().cloned().unwrap_or_default());
+                Ok(Value::Null)
+            }
+            "addexpressionlanguageprovider" => {
+                router.base_mut().add_expression_language_provider(
+                    arguments.first().cloned().unwrap_or_default(),
+                );
                 Ok(Value::Null)
             }
             "getsubscribedservices" => Ok(Value::Array(Router::get_subscribed_services())),

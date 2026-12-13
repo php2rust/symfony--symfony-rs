@@ -76,6 +76,89 @@ impl RequirementStatus {
 /// An `ExpressionFunctionProviderInterface` for route conditions.
 pub type ExpressionLanguageProvider = Arc<dyn ExpressionFunctionProvider + Send + Sync>;
 
+/// `ExpressionFunctionProviderInterface`.
+const PROVIDER_INTERFACE: &str =
+    "Symfony\\Component\\ExpressionLanguage\\ExpressionFunctionProviderInterface";
+
+/// An expression function provider as a PHP object, the argument of a
+/// router's `addExpressionLanguageProvider()`.
+pub struct ExpressionLanguageProviderObject {
+    class: String,
+    provider: ExpressionLanguageProvider,
+    methods: Option<ProviderMethods>,
+}
+
+/// The other methods of a provider class (`$provider->$name(...)`).
+pub type ProviderMethods =
+    Arc<dyn Fn(&str, &[Value]) -> Option<Result<Value, php_value::value::Thrown>> + Send + Sync>;
+
+impl std::fmt::Debug for ExpressionLanguageProviderObject {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("ExpressionLanguageProviderObject")
+            .field("class", &self.class)
+            .finish_non_exhaustive()
+    }
+}
+
+impl ExpressionLanguageProviderObject {
+    /// The provider as an object of class `class`.
+    pub fn value(class: impl Into<String>, provider: ExpressionLanguageProvider) -> Value {
+        Value::Object(Arc::new(Self {
+            class: class.into(),
+            provider,
+            methods: None,
+        }))
+    }
+
+    /// The provider as an object of class `class` that has other
+    /// methods: `methods(name, arguments)` calls one of them, or gives
+    /// `None` for a method the class does not have.
+    pub fn with_methods(
+        class: impl Into<String>,
+        provider: ExpressionLanguageProvider,
+        methods: ProviderMethods,
+    ) -> Value {
+        Value::Object(Arc::new(Self {
+            class: class.into(),
+            provider,
+            methods: Some(methods),
+        }))
+    }
+
+    /// The provider of a value that holds one.
+    pub fn of(value: &Value) -> Option<ExpressionLanguageProvider> {
+        let Value::Object(object) = value else {
+            return None;
+        };
+        object
+            .downcast_ref::<Self>()
+            .map(|object| Arc::clone(&object.provider))
+    }
+}
+
+impl php_value::PhpObject for ExpressionLanguageProviderObject {
+    fn class(&self) -> &str {
+        &self.class
+    }
+
+    fn properties(&self) -> PhpArray {
+        PhpArray::new()
+    }
+
+    fn instance_of(&self, class: &str) -> bool {
+        let class = class.trim_start_matches('\\');
+        class.eq_ignore_ascii_case(&self.class) || class.eq_ignore_ascii_case(PROVIDER_INTERFACE)
+    }
+
+    fn call_method(
+        &self,
+        name: &str,
+        arguments: &[Value],
+    ) -> Option<Result<Value, php_value::value::Thrown>> {
+        self.methods.as_ref()?(name, arguments)
+    }
+}
+
 /// `$expressionLanguageProviders` and `getExpressionLanguage()`: the
 /// `ExpressionLanguage` of route conditions, made when the first condition
 /// needs it with the providers added before.

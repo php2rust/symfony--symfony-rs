@@ -2,7 +2,8 @@
 //! services use (`Resources/config/routing.php`), for a container's class
 //! registry: the request context (`RequestContext::fromUri()`) and its
 //! resetter, the loader resolver and the route loaders, the delegating
-//! loader and the router. Each service is a PHP object wrapping the Rust
+//! loader, the router and the expression language provider of route
+//! conditions (`router.expression_language_provider`). Each service is a PHP object wrapping the Rust
 //! port: [`LoaderObject`], [`LoaderResolverObject`],
 //! [`RequestContextObject`], [`RouterObject`].
 //!
@@ -24,7 +25,9 @@ use symfony_dependency_injection::class_metadata::{
 use symfony_dependency_injection::container_interface::ContainerInterface;
 use symfony_dependency_injection::parameter_bag::container_bag_object::ContainerBagObject;
 use symfony_dependency_injection::service_locator::ServiceLocator;
+use symfony_dependency_injection::service_object::ServiceObject;
 use symfony_dependency_injection::{Error, ErrorKind};
+use symfony_routing::expression_language_provider::{self, ExpressionLanguageProvider};
 use symfony_routing::loader::{
     AttributeClassLoader, AttributeDirectoryLoader, AttributeFileLoader, AttributeServicesLoader,
     ContainerLoader, DirectoryLoader, GlobFileLoader, PhpFileLoader, Psr4DirectoryLoader,
@@ -458,4 +461,74 @@ pub fn register_classes(registry: &mut ClassRegistry) {
         },
     );
     add(registry, router::CLASS, &[], new_router);
+    register_condition_classes(registry);
 }
+
+/// The classes of route conditions: the expression language provider of
+/// `router.expression_language_provider` and `#[AsRoutingConditionService]`.
+fn register_condition_classes(registry: &mut ClassRegistry) {
+    add(
+        registry,
+        expression_language_provider::CLASS,
+        &[],
+        new_expression_language_provider,
+    );
+    add(
+        registry,
+        AS_ROUTING_CONDITION_SERVICE,
+        &[],
+        new_as_routing_condition_service,
+    );
+}
+
+/// `new ExpressionLanguageProvider($functions)`.
+fn new_expression_language_provider(
+    arguments: &PhpArray,
+) -> symfony_dependency_injection::Result<Value> {
+    let value = argument(arguments, 0, "functions").unwrap_or_default();
+    let locator = match &value {
+        Value::Object(object) => {
+            let any: Arc<dyn std::any::Any + Send + Sync> = object.clone();
+            any.downcast::<ServiceLocator>().ok()
+        }
+        _ => None,
+    };
+    let Some(locator) = locator else {
+        return Err(type_error(
+            expression_language_provider::CLASS,
+            0,
+            "functions",
+            "Symfony\\Contracts\\Service\\ServiceProviderInterface",
+            &value,
+        ));
+    };
+    Ok(ExpressionLanguageProvider::new(locator).into_value())
+}
+
+/// `new AsRoutingConditionService($alias, $priority)`:
+/// `parent::__construct('routing.condition_service', ['alias' => $alias,
+/// 'priority' => $priority])`.
+#[expect(clippy::unnecessary_wraps, reason = "a class constructor")]
+fn new_as_routing_condition_service(
+    arguments: &PhpArray,
+) -> symfony_dependency_injection::Result<Value> {
+    let alias = argument(arguments, 0, "alias").unwrap_or(Value::Null);
+    let priority = int(arguments, 1, "priority", 0);
+    let mut attributes = PhpArray::new();
+    attributes.insert("alias", alias);
+    attributes.insert("priority", Value::Int(priority));
+    let mut tag = PhpArray::new();
+    tag.insert("routing.condition_service", Value::Array(attributes));
+    Ok(ServiceObject::new(AS_ROUTING_CONDITION_SERVICE)
+        .implements(AUTOCONFIGURE_TAG)
+        .implements(AUTOCONFIGURE)
+        .with_property("tags", Value::Array(PhpArray::list([Value::Array(tag)])))
+        .into_value())
+}
+
+/// The `#[AsRoutingConditionService]` attribute class.
+const AS_ROUTING_CONDITION_SERVICE: &str =
+    "Symfony\\Bundle\\FrameworkBundle\\Routing\\Attribute\\AsRoutingConditionService";
+const AUTOCONFIGURE_TAG: &str =
+    "Symfony\\Component\\DependencyInjection\\Attribute\\AutoconfigureTag";
+const AUTOCONFIGURE: &str = "Symfony\\Component\\DependencyInjection\\Attribute\\Autoconfigure";

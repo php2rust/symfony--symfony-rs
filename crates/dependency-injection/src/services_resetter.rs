@@ -109,6 +109,26 @@ impl PhpObject for ServicesResetter {
     fn properties(&self) -> PhpArray {
         PhpArray::new()
     }
+
+    fn methods(&self) -> Vec<String> {
+        vec!["reset".to_owned()]
+    }
+
+    /// `$resetter->reset()`.
+    fn call_method(
+        &self,
+        name: &str,
+        _arguments: &[Value],
+    ) -> Option<std::result::Result<Value, php_value::value::Thrown>> {
+        if !name.eq_ignore_ascii_case("reset") {
+            return None;
+        }
+        Some(
+            self.reset()
+                .map(|()| Value::Null)
+                .map_err(|e| php_value::value::Thrown::new(e.class(), e.message(), e.code())),
+        )
+    }
 }
 
 /// A PHP array key as `$id`.

@@ -27,6 +27,11 @@
 //   requests of AbstractAttributeRoutingTestCase. (Psr4RoutingTest's case
 //   loads every TestBundle controller, which needs symfony/uid, not in
 //   upstream/.)
+// - "RoutingConditionService" (RoutingConditionServiceTest): as
+//   AnnotatedController with symfony/expression-language installed too
+//   (route conditions), the requests of its provideRoutes(), and
+//   (context_reset) the router context after the requests of its context
+//   tests.
 // - "CachePoolClear" (CachePoolClearCommandTest) and "CachePools"
 //   (CachePoolListCommandTest): symfony/console installed too, config.yml
 //   without debug, and the runs of cache:pool:clear the tests make (but
@@ -122,6 +127,25 @@ $cases = [
             'config.yml' => ['config.yml', 'fbannotatedcontrollertestannotatedcontroller', false],
         ],
         'requests' => $attributeRoutes,
+        'generate' => 'symfony_framework_tests_functional_test_annotated_createtransaction',
+    ],
+    'RoutingConditionService' => [
+        'requires' => ['symfony/browser-kit', 'symfony/expression-language'],
+        'var_dir' => 'FBRoutingConditionServiceTest',
+        'kernels' => [
+            'config.yml' => ['config.yml', 'fbroutingconditionservicetestroutingconditionservice', false],
+        ],
+        // RoutingConditionServiceTest::provideRoutes().
+        'requests' => [
+            '/allowed/manually-tagged',
+            '/allowed/auto-configured',
+            '/allowed/auto-configured-non-aliased',
+            '/denied/manually-tagged',
+            '/denied/auto-configured',
+            '/denied/auto-configured-non-aliased',
+            '/denied/overridden',
+        ],
+        'context_reset' => true,
     ],
     'CachePoolClear' => [
         'requires' => ['symfony/console'],
@@ -317,6 +341,10 @@ $root = static fn (string $s): string => str_replace([$tmp, $app, '/work/upstrea
 
 $kernels = [];
 foreach ($case['kernels'] as $key => [$rootConfig, $environment, $debug]) {
+    // WebTestCase::createClient() runs the kernel in web mode.
+    if (isset($case['requests'])) {
+        $_SERVER['APP_RUNTIME_MODE'] = 'web=1';
+    }
     $kernel = new AppKernel($varDir, $testCase, $rootConfig, $environment, $debug);
     $kernel->boot();
     $container = $kernel->getContainer();
@@ -336,7 +364,24 @@ foreach ($case['kernels'] as $key => [$rootConfig, $environment, $debug]) {
             $response = $client->getResponse();
             $kernels[$key]['responses'][$path] = [$response->getStatusCode(), $response->getContent()];
         }
-        $kernels[$key]['generated'] = $client->getContainer()->get('router')->generate('symfony_framework_tests_functional_test_annotated_createtransaction');
+        // The router context of the context tests: the client does not
+        // reboot the kernel between these requests.
+        if (isset($case['context_reset'])) {
+            $client->disableReboot();
+            $client->request('GET', '/allowed/manually-tagged');
+            $context = $client->getContainer()->get('router')->getContext();
+            $context->setParameter('tenant', 'acme');
+            $client->request('GET', '/allowed/manually-tagged');
+            $reset = ['parameters' => [$client->getResponse()->getStatusCode(), $context->getParameters()]];
+            foreach (['http://localhost:8080', 'https://localhost:8443', 'http://localhost'] as $base) {
+                $client->request('GET', $base.'/allowed/manually-tagged');
+                $reset['ports'][$base] = [$client->getResponse()->getStatusCode(), $context->getHttpPort(), $context->getHttpsPort()];
+            }
+            $kernels[$key]['context_reset'] = $reset;
+        }
+        if (isset($case['generate'])) {
+            $kernels[$key]['generated'] = $client->getContainer()->get('router')->generate($case['generate']);
+        }
     }
     // The commands, as the tests create them on the booted kernel (the
     // cache pool commands) or get them from the application (the
