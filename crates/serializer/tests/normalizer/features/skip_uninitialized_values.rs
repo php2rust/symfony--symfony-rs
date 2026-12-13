@@ -36,8 +36,14 @@ pub fn test_skip_uninitialized_values(normalizer: &Component, context: &PhpArray
             full.insert(k.clone(), v.clone());
         }
     }
-    denormalize(normalizer, php_array!["unInitialized" => "value"], &with_getters, None, &full)
-        .unwrap();
+    denormalize(
+        normalizer,
+        php_array!["unInitialized" => "value"],
+        &with_getters,
+        None,
+        &full,
+    )
+    .unwrap();
     assert_eq!(
         Value::from("value"),
         declared::call(&object_to_populate, "getUninitialized", &[])

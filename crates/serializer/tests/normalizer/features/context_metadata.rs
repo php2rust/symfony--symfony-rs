@@ -28,7 +28,9 @@ pub fn context_metadata_dummy_provider() -> Vec<String> {
 
 fn normalizer(name_converter: bool) -> Component {
     declared::declare();
-    let factory = Arc::new(ClassMetadataFactory::new(Arc::new(AttributeLoader::default())));
+    let factory = Arc::new(ClassMetadataFactory::new(Arc::new(
+        AttributeLoader::default(),
+    )));
     let normalizer: Component = Arc::new(
         ObjectNormalizer::new(ObjectNormalizerArgs {
             class_metadata_factory: Some(factory),
@@ -39,7 +41,10 @@ fn normalizer(name_converter: bool) -> Component {
         })
         .unwrap(),
     );
-    serializer(vec![Arc::new(DateTimeNormalizer::default()), normalizer.clone()]);
+    serializer(vec![
+        Arc::new(DateTimeNormalizer::default()),
+        normalizer.clone(),
+    ]);
     normalizer
 }
 
@@ -58,8 +63,12 @@ fn format(value: &Value, format: &str) -> String {
 pub fn test_context_metadata_normalize(context_metadata_dummy_class: &str) {
     let normalizer = normalizer(false);
     let dummy = declared::new(context_metadata_dummy_class, &[]);
-    php_value::reflection::engine::write_property(&dummy, "date", date("2011-07-28T08:44:00.123+00:00"))
-        .unwrap();
+    php_value::reflection::engine::write_property(
+        &dummy,
+        "date",
+        date("2011-07-28T08:44:00.123+00:00"),
+    )
+    .unwrap();
     let dummy = Value::Object(dummy);
 
     assert_equals(
@@ -69,7 +78,13 @@ pub fn test_context_metadata_normalize(context_metadata_dummy_class: &str) {
     // 'a specific normalization context is used for this group'
     assert_equals(
         php_array!["date" => "2011-07-28T08:44:00.123+00:00"],
-        &normalize(&normalizer, &dummy, None, &php_array!["groups" => "extended"]).unwrap(),
+        &normalize(
+            &normalizer,
+            &dummy,
+            None,
+            &php_array!["groups" => "extended"],
+        )
+        .unwrap(),
     );
     // 'base denormalization context is unchanged for this group'
     assert_equals(
@@ -135,6 +150,9 @@ pub fn test_context_denormalize_with_name_converter() {
     .unwrap();
     assert_eq!(
         "2011-07-28",
-        format(&declared::get(dummy.as_object().unwrap(), "createdAt"), "Y-m-d")
+        format(
+            &declared::get(dummy.as_object().unwrap(), "createdAt"),
+            "Y-m-d"
+        )
     );
 }

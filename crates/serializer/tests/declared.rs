@@ -155,6 +155,17 @@ pub fn define(
     bodies: &[(&str, RustBody)],
     attributes: ClassAttributes,
 ) -> Arc<ClassDef> {
+    define_with_source(info, bodies, attributes, ClassSource::default())
+}
+
+/// [`define`] with what PHP reads from the class's source: doc comments,
+/// constants.
+pub fn define_with_source(
+    info: ClassInfo,
+    bodies: &[(&str, RustBody)],
+    attributes: ClassAttributes,
+    source: ClassSource,
+) -> Arc<ClassDef> {
     declare();
     let promoted = Vec::new();
     let mut map: HashMap<String, Body> = HashMap::new();
@@ -172,7 +183,7 @@ pub fn define(
         .write()
         .unwrap_or_else(PoisonError::into_inner)
         .insert(key(&name), def.clone());
-    class_table::declare_class(def.info.clone());
+    class_table::declare_with_source(def.info.clone(), ClassKind::Class, source);
     attribute::declare(&name, attributes);
     let instantiate = def.clone();
     symfony_serializer::php::register_class(&name, Arc::new(move || instantiate.instantiate()));
@@ -209,7 +220,7 @@ pub fn signature(class: &str, signature: &str) -> MethodInfo {
     let (name, tail) = signature.split_once('(').expect("a signature");
     let (list, return_type) = tail.rsplit_once(')').expect("a signature");
     let mut method = MethodInfo::new(name);
-    method.class = class.to_owned();
+    class.clone_into(&mut method.class);
     method.visibility = visibility;
     method.binding = binding;
     for spec in list.split(',').map(str::trim).filter(|p| !p.is_empty()) {
@@ -245,9 +256,14 @@ pub fn signature(class: &str, signature: &str) -> MethodInfo {
 
 /// A property of `class`: `[visibility ][type ]name[ = default]` is not
 /// parsed; the name, visibility and type are given.
-pub fn declared_property(class: &str, name: &str, visibility: Visibility, ty: Option<&str>) -> PropertyInfo {
+pub fn declared_property(
+    class: &str,
+    name: &str,
+    visibility: Visibility,
+    ty: Option<&str>,
+) -> PropertyInfo {
     let mut info = PropertyInfo::new(name).visibility(visibility);
-    info.class = class.to_owned();
+    class.clone_into(&mut info.class);
     if let Some(ty) = ty {
         info = info.typed(ty);
     }
@@ -287,15 +303,6 @@ pub fn try_new(class: &str, arguments: &[Value]) -> Result<Object, Thrown> {
         engine::call(&object, "__construct", arguments)?;
     }
     Ok(object)
-}
-
-/// `$object->$name = $value` from inside the object's class (any
-/// visibility, no type check), for tests that fill private properties.
-pub fn set(object: &Object, name: &str, value: Value) {
-    object
-        .property_store()
-        .expect("a declared object")
-        .set(name, value);
 }
 
 /// `$object->$name` from inside the class (`null` when unset).
@@ -403,8 +410,8 @@ impl This<'_> {
             .find(|p| p.name == name && !p.is_static());
         let value = match declared.and_then(|p| p.ty.as_ref().map(|ty| (p, ty))) {
             Some((property, ty)) => {
-                let parent = lookup(&property.class)
-                    .and_then(|d| d.info.parent().map(str::to_owned));
+                let parent =
+                    lookup(&property.class).and_then(|d| d.info.parent().map(str::to_owned));
                 let scope = Scope {
                     declaring_class: &property.class,
                     parent_class: parent.as_deref(),
@@ -551,7 +558,8 @@ fn run_body(
                         this.set(name, Value::Array(list))?;
                     }
                     Stmt::Parent(name, arguments) => {
-                        let arguments = arguments.iter().map(eval).collect::<Result<Vec<_>, _>>()?;
+                        let arguments =
+                            arguments.iter().map(eval).collect::<Result<Vec<_>, _>>()?;
                         this.parent(name, &arguments)?;
                     }
                 }
@@ -574,11 +582,6 @@ impl Declared {
 
     fn is_a(&self, class: &str) -> bool {
         self.def.info.is_a(class)
-    }
-
-    /// The class.
-    pub fn def(&self) -> &ClassDef {
-        &self.def
     }
 }
 
@@ -690,16 +693,6 @@ impl PhpObject for Declared {
             })
         })
     }
-}
-
-/// Calls static method `$class::$name(...$arguments)`.
-pub fn call_static(class: &str, name: &str, arguments: &[Value]) -> Result<Value, Thrown> {
-    let def = def(class);
-    let Some((declaring, body)) = def.body(name) else {
-        return Err(undefined(class, name));
-    };
-    let method = def.info.get_method(name).expect("found above");
-    run_body(None, &declaring, &body, method, arguments)
 }
 
 // --- Loading the recording ---
@@ -834,7 +827,11 @@ fn statements(json: &Json) -> Vec<Stmt> {
             Some("push") => Stmt::Push(text_at(s, 1), expr(&s[2])),
             Some("parent") => Stmt::Parent(
                 text_at(s, 1),
-                s[2].as_array().expect("arguments").iter().map(expr).collect(),
+                s[2].as_array()
+                    .expect("arguments")
+                    .iter()
+                    .map(expr)
+                    .collect(),
             ),
             other => panic!("statement kind {other:?}"),
         })
@@ -923,7 +920,10 @@ fn load() -> HashMap<String, Arc<ClassDef>> {
             }),
         );
     }
-    assert!(unused.is_empty(), "Rust bodies of no recorded method: {unused:?}");
+    assert!(
+        unused.is_empty(),
+        "Rust bodies of no recorded method: {unused:?}"
+    );
     out
 }
 
@@ -973,9 +973,8 @@ fn declare_attribute_constructor(def: &Arc<ClassDef>) {
 }
 
 /// The recorded JSON of every class, parsed once.
-static RECORDS: LazyLock<Vec<Json>> = LazyLock::new(|| {
-    serde_json::from_str(include_str!("data/fixtures.json")).expect("valid JSON")
-});
+static RECORDS: LazyLock<Vec<Json>> =
+    LazyLock::new(|| serde_json::from_str(include_str!("data/fixtures.json")).expect("valid JSON"));
 
 fn register(def: &Arc<ClassDef>) {
     let name = def.info.name.as_str();
@@ -1031,7 +1030,12 @@ fn register(def: &Arc<ClassDef>) {
         constants: list(class, "constants")
             .iter()
             .filter(|c| c[1][0] != "unsupported")
-            .map(|c| (c[0].as_str().expect("a constant name").to_owned(), decode(&c[1])))
+            .map(|c| {
+                (
+                    c[0].as_str().expect("a constant name").to_owned(),
+                    decode(&c[1]),
+                )
+            })
             .collect(),
         ..ClassSource::default()
     };

@@ -20,7 +20,9 @@ fn foo_dot_bar(this: &This<'_>, _: &[Value]) -> Result<Value, Thrown> {
 
 /// `throw new \RuntimeException('Dummy::otherMethod() should not be called');`
 fn other_method(_: &This<'_>, _: &[Value]) -> Result<Value, Thrown> {
-    Err(runtime_exception("Dummy::otherMethod() should not be called"))
+    Err(runtime_exception(
+        "Dummy::otherMethod() should not be called",
+    ))
 }
 
 /// `LazyObjectInner::__get($name)`: `'foo'` reads as 123, written first.
@@ -33,11 +35,13 @@ fn lazy_object_inner_get(this: &This<'_>, args: &[Value]) -> Result<Value, Throw
 }
 
 /// `return 'foo' === $name;`
+#[expect(clippy::unnecessary_wraps, reason = "a method body returns a Result")]
 fn name_is_foo(_: &This<'_>, args: &[Value]) -> Result<Value, Thrown> {
     Ok(Value::Bool(args[0] == Value::from("foo")))
 }
 
 /// `return 'foo';`
+#[expect(clippy::unnecessary_wraps, reason = "a method body returns a Result")]
 fn return_foo(_: &This<'_>, _: &[Value]) -> Result<Value, Thrown> {
     Ok(Value::from("foo"))
 }
@@ -113,6 +117,7 @@ fn params_get(this: &This<'_>, args: &[Value]) -> Result<Value, Thrown> {
 }
 
 /// `return true;`
+#[expect(clippy::unnecessary_wraps, reason = "a method body returns a Result")]
 fn return_true(_: &This<'_>, _: &[Value]) -> Result<Value, Thrown> {
     Ok(Value::Bool(true))
 }
@@ -122,27 +127,99 @@ fn published_not_empty(this: &This<'_>, _: &[Value]) -> Result<Value, Thrown> {
     Ok(Value::Bool(this.get("published")? != Value::from("")))
 }
 
+/// `return 'Hello i am '.$this->getName();`
+fn hello_name(this: &This<'_>, _: &[Value]) -> Result<Value, Thrown> {
+    ops::concat(&Value::from("Hello i am "), &this.call("getName", &[])?)
+}
+
+/// `return $this->name === $test->getName();`
+fn is_equal_to_name(this: &This<'_>, args: &[Value]) -> Result<Value, Thrown> {
+    let other = match &args[0] {
+        Value::Object(other) => super::call(other, "getName", &[]),
+        _ => Value::Null,
+    };
+    Ok(Value::Bool(this.get("name")? == other))
+}
+
 /// The bodies by `lower-case class::lower-case method`, the class under
 /// `Tests\`.
 pub fn bodies() -> HashMap<String, RustBody> {
     let list: Vec<(&str, &str, RustBody)> = vec![
-        ("Normalizer\\Features\\ObjectDummy", "getFooBar", foo_dot_bar),
-        ("Normalizer\\Features\\ObjectDummy", "otherMethod", other_method),
-        ("Normalizer\\ObjectConstructorDummy", "otherMethod", other_method),
-        ("Normalizer\\ObjectConstructorOptionalArgsDummy", "otherMethod", other_method),
-        ("Normalizer\\ObjectConstructorArgsWithDefaultValueDummy", "otherMethod", other_method),
-        ("Normalizer\\LazyObjectInner", "__get", lazy_object_inner_get),
-        ("Fixtures\\SiblingHolder", "__construct", sibling_holder_construct),
-        ("Fixtures\\PropertySiblingHolder", "__construct", property_sibling_holder_construct),
-        ("Fixtures\\OtherSerializedNameDummy", "getBuzForExport", buz_for_export),
-        ("Normalizer\\ObjectWithPublicPublishedPropertyAndIsser", "isPublished", published_not_empty),
+        (
+            "Normalizer\\Features\\ObjectDummy",
+            "getFooBar",
+            foo_dot_bar,
+        ),
+        (
+            "Normalizer\\Features\\ObjectDummy",
+            "otherMethod",
+            other_method,
+        ),
+        (
+            "Normalizer\\ObjectConstructorDummy",
+            "otherMethod",
+            other_method,
+        ),
+        (
+            "Normalizer\\ObjectConstructorOptionalArgsDummy",
+            "otherMethod",
+            other_method,
+        ),
+        (
+            "Normalizer\\ObjectConstructorArgsWithDefaultValueDummy",
+            "otherMethod",
+            other_method,
+        ),
+        (
+            "Normalizer\\LazyObjectInner",
+            "__get",
+            lazy_object_inner_get,
+        ),
+        (
+            "Fixtures\\SiblingHolder",
+            "__construct",
+            sibling_holder_construct,
+        ),
+        (
+            "Fixtures\\PropertySiblingHolder",
+            "__construct",
+            property_sibling_holder_construct,
+        ),
+        (
+            "Fixtures\\OtherSerializedNameDummy",
+            "getBuzForExport",
+            buz_for_export,
+        ),
+        (
+            "Normalizer\\ObjectWithPublicPublishedPropertyAndIsser",
+            "isPublished",
+            published_not_empty,
+        ),
+        ("Normalizer\\ObjectWithMetadata", "getHello", hello_name),
+        (
+            "Normalizer\\ObjectWithMetadata",
+            "isEqualTo",
+            is_equal_to_name,
+        ),
         ("Fixtures\\MagicSetDummy", "__set", params_set),
         ("Fixtures\\MagicSetDummy", "__get", params_get),
         ("Fixtures\\MagicSetDummy", "__isset", return_true),
         ("Normalizer\\LazyObjectInner", "__isset", name_is_foo),
-        ("Normalizer\\ObjectWithGroupedMagicGetPrivateProperty", "__get", return_foo),
-        ("Normalizer\\SerializerConstructorTypeConversionDummy", "__construct", constructor_type_conversion),
-        ("Normalizer\\SerializerConstructorTypeConversionDummy", "isAttributeAllowed", is_attribute_allowed),
+        (
+            "Normalizer\\ObjectWithGroupedMagicGetPrivateProperty",
+            "__get",
+            return_foo,
+        ),
+        (
+            "Normalizer\\SerializerConstructorTypeConversionDummy",
+            "__construct",
+            constructor_type_conversion,
+        ),
+        (
+            "Normalizer\\SerializerConstructorTypeConversionDummy",
+            "isAttributeAllowed",
+            is_attribute_allowed,
+        ),
     ];
     list.into_iter()
         .map(|(class, method, body)| {

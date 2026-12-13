@@ -323,7 +323,11 @@ impl SerializerAttribute {
                 Ok(arguments) => arguments,
                 Err(thrown) => return Some(Err(Error::php(thrown))),
             };
-            return Some(Self::build(short, &format!("{NAMESPACE}{short}"), &arguments));
+            return Some(Self::build(
+                short,
+                &format!("{NAMESPACE}{short}"),
+                &arguments,
+            ));
         }
         Some(Self::build(short, &declared.name, &declared.arguments))
     }

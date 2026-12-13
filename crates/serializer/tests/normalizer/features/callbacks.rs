@@ -6,8 +6,8 @@ use std::sync::Arc;
 
 use php_date::DateTimeImmutable;
 use php_value::{PhpArray, Value, php_array};
-use symfony_property_info::extractor::{PhpDocExtractor, ReflectionExtractor};
 use symfony_property_info::PropertyInfoExtractor;
+use symfony_property_info::extractor::{PhpDocExtractor, ReflectionExtractor};
 use symfony_serializer::Component;
 use symfony_serializer::php::Callback;
 
@@ -37,6 +37,7 @@ fn collect_bars(args: &[Value]) -> Result<Value, php_value::Thrown> {
 }
 
 /// `static fn (array $bars) => \count($bars)`
+#[expect(clippy::unnecessary_wraps, reason = "a PHP callable returns a Result")]
 fn count_bars(args: &[Value]) -> Result<Value, php_value::Thrown> {
     Ok(Value::Int(
         i64::try_from(args[0].as_array().expect("an array").len()).unwrap(),
@@ -81,7 +82,10 @@ pub fn provide_normalize_callbacks() -> Vec<(PhpArray, Value, PhpArray)> {
         // 'Collect a property'
         (
             php_array!["bar" => Callback::object(collect_bars)],
-            Value::Array(php_array![callbacks_object(&["baz".into()]), callbacks_object(&["quux".into()])]),
+            Value::Array(php_array![
+                callbacks_object(&["baz".into()]),
+                callbacks_object(&["quux".into()])
+            ]),
             php_array!["bar" => "bazquux", "foo" => Value::Null],
         ),
         // 'Count a property'
@@ -137,7 +141,10 @@ pub fn provide_denormalize_callbacks() -> Vec<(PhpArray, Value, Value)> {
         // 'Collect a property'
         (
             php_array!["bar" => Callback::object(collect_bars)],
-            Value::Array(php_array![callbacks_object(&["baz".into()]), callbacks_object(&["quux".into()])]),
+            Value::Array(php_array![
+                callbacks_object(&["baz".into()]),
+                callbacks_object(&["quux".into()])
+            ]),
             callbacks_object(&["bazquux".into()]),
         ),
         // 'Count a property'
@@ -188,7 +195,11 @@ fn callbacks_object_without_constructor_arguments() -> String {
         let info = ClassInfo::new(&name)
             .extends(&parent.info)
             .method(declared::signature(&name, "__construct()"));
-        declared::define(info, &[("__construct", |_, _| Ok(Value::Null))], Default::default());
+        declared::define(
+            info,
+            &[("__construct", |_, _| Ok(Value::Null))],
+            symfony_serializer::php::attribute::ClassAttributes::default(),
+        );
     }
     name
 }
@@ -199,7 +210,13 @@ pub fn test_normalize_callbacks(normalizer: &Component, case: (PhpArray, Value, 
     php_value::reflection::engine::write_property(&obj, "bar", value_bar).unwrap();
     assert_eq!(
         Value::Array(result),
-        normalize(normalizer, &Value::Object(obj), Some("any"), &php_array!["callbacks" => callbacks]).unwrap()
+        normalize(
+            normalizer,
+            &Value::Object(obj),
+            Some("any"),
+            &php_array!["callbacks" => callbacks]
+        )
+        .unwrap()
     );
 }
 
@@ -212,7 +229,13 @@ pub fn test_normalize_callbacks_with_no_constructor_argument(
     php_value::reflection::engine::write_property(&obj, "bar", value_bar).unwrap();
     assert_eq!(
         Value::Array(result),
-        normalize(normalizer, &Value::Object(obj), Some("any"), &php_array!["callbacks" => callbacks]).unwrap()
+        normalize(
+            normalizer,
+            &Value::Object(obj),
+            Some("any"),
+            &php_array!["callbacks" => callbacks]
+        )
+        .unwrap()
     );
 }
 

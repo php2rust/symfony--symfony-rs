@@ -3945,6 +3945,7 @@ dependencies = [
  "php2rust-value",
  "rstest",
  "serde_json",
+ "symfony-cache",
  "symfony-dependency-injection",
  "symfony-error-handler",
  "symfony-property-access",

@@ -56,12 +56,21 @@ pub fn test_max_depth(normalizer: &Component) {
 }
 
 pub fn test_max_depth_with_subclass_inheriting_metadata(normalizer: &Component) {
-    let level1 = declared::new(&declared::fixture("Attributes\\MaxDepthRecursiveDummy"), &[]);
+    let level1 = declared::new(
+        &declared::fixture("Attributes\\MaxDepthRecursiveDummy"),
+        &[],
+    );
     set(&level1, "name", "level1");
-    let level2 = declared::new(&declared::fixture("Attributes\\MaxDepthRecursiveDummyProxy"), &[]);
+    let level2 = declared::new(
+        &declared::fixture("Attributes\\MaxDepthRecursiveDummyProxy"),
+        &[],
+    );
     set(&level2, "name", "level2");
     set(&level1, "linked", Value::Object(level2.clone()));
-    let level3 = declared::new(&declared::fixture("Attributes\\MaxDepthRecursiveDummy"), &[]);
+    let level3 = declared::new(
+        &declared::fixture("Attributes\\MaxDepthRecursiveDummy"),
+        &[],
+    );
     set(&level3, "name", "level3");
     set(&level2, "linked", Value::Object(level3));
 
@@ -92,7 +101,12 @@ pub fn test_max_depth_handler(normalizer: &Component) {
         );
         assert_eq!(Value::from("bar"), args[2]);
         assert_eq!(Value::from("test"), args[3]);
-        assert!(args[4].as_array().unwrap().contains_key(&"enable_max_depth".into()));
+        assert!(
+            args[4]
+                .as_array()
+                .unwrap()
+                .contains_key(&"enable_max_depth".into())
+        );
         called.store(true, Ordering::SeqCst);
         Ok(Value::from("handler"))
     });

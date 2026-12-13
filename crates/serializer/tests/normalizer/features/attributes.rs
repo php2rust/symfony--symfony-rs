@@ -62,7 +62,14 @@ pub fn test_attributes_context_denormalize(normalizer: &Component) {
     let context = php_array!["attributes" => php_array![0 => "bar", "inner" => php_array!["foo"]]];
     assert_equals(
         Value::Object(object_outer),
-        &denormalize(normalizer, outer_data("bar"), &class("ObjectOuter"), None, &context).unwrap(),
+        &denormalize(
+            normalizer,
+            outer_data("bar"),
+            &class("ObjectOuter"),
+            None,
+            &context,
+        )
+        .unwrap(),
     );
 }
 
@@ -76,8 +83,14 @@ pub fn test_attributes_context_denormalize_ignore_extra_attributes(normalizer: &
     let context = php_array!["attributes" => php_array!["inner" => php_array!["foo"]]];
     assert_equals(
         Value::Object(object_outer),
-        &denormalize(normalizer, outer_data("changed"), &class("ObjectOuter"), None, &context)
-            .unwrap(),
+        &denormalize(
+            normalizer,
+            outer_data("changed"),
+            &class("ObjectOuter"),
+            None,
+            &context,
+        )
+        .unwrap(),
     );
 }
 

@@ -73,7 +73,10 @@ pub fn test_constructor_with_missing_data(normalizer: &Component) {
         ),
         error.get_message()
     );
-    assert_eq!(&["foo".to_owned(), "baz".to_owned()][..], missing_arguments.as_slice());
+    assert_eq!(
+        &["foo".to_owned(), "baz".to_owned()][..],
+        missing_arguments.as_slice()
+    );
 }
 
 pub fn test_exceptions_are_collected_for_constructor_with_missing_data(normalizer: &Component) {

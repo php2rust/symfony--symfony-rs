@@ -29,7 +29,13 @@ pub fn test_groups_normalize(normalizer: &Component) {
 
     assert_equals(
         php_array!["bar" => "bar"],
-        &normalize(normalizer, &obj, None, &php_array!["groups" => php_array!["c"]]).unwrap(),
+        &normalize(
+            normalizer,
+            &obj,
+            None,
+            &php_array!["groups" => php_array!["c"]],
+        )
+        .unwrap(),
     );
     assert_equals(
         php_array![
@@ -40,7 +46,13 @@ pub fn test_groups_normalize(normalizer: &Component) {
             "kevin" => "kevin",
             "coopTilleuls" => "coopTilleuls",
         ],
-        &normalize(normalizer, &obj, None, &php_array!["groups" => php_array!["a", "c"]]).unwrap(),
+        &normalize(
+            normalizer,
+            &obj,
+            None,
+            &php_array!["groups" => php_array!["a", "c"]],
+        )
+        .unwrap(),
     );
 }
 

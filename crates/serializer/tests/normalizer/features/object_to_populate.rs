@@ -44,7 +44,10 @@ pub fn test_object_to_populate_with_proxy(denormalizer: &Component) {
         &php_array!["object_to_populate" => Value::Object(proxy_dummy.clone())],
     )
     .unwrap();
-    assert_eq!(Value::from("bar"), declared::call(&proxy_dummy, "getFoo", &[]));
+    assert_eq!(
+        Value::from("bar"),
+        declared::call(&proxy_dummy, "getFoo", &[])
+    );
 }
 
 pub fn test_deep_object_to_populate(denormalizer: &Component) {

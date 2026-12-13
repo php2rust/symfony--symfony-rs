@@ -43,7 +43,7 @@ pub fn denormalize(
 pub fn serializer(normalizers: Vec<Component>) -> Arc<Serializer> {
     let serializer = Serializer::new(normalizers.clone(), Vec::new(), PhpArray::new()).unwrap();
     let component: Component = serializer.clone();
-    for normalizer in &normalizers {
+    for normalizer in normalizers {
         if let Some(aware) = normalizer.as_serializer_aware() {
             aware.set_serializer(Link::Strong(component.clone()));
         }
@@ -65,7 +65,11 @@ pub fn component(normalizer: ObjectNormalizer) -> Component {
 /// `$this->expectException($class)` (a short name of the component's
 /// exceptions, or `\\Class` for any other class) and `expectExceptionMessage($message)`.
 #[track_caller]
-pub fn expect_error<T: std::fmt::Debug>(result: Result<T>, class: &str, message: Option<&str>) -> Error {
+pub fn expect_error<T: std::fmt::Debug>(
+    result: Result<T>,
+    class: &str,
+    message: Option<&str>,
+) -> Error {
     let error = result.expect_err("an exception");
     let full = if class.contains('\\') {
         class.trim_start_matches('\\').to_owned()
