@@ -23,7 +23,7 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use php_value::{Key, PhpArray, Value};
 use psr_cache::Throwable;
 
-use crate::exception::{Exception, Kind};
+use crate::exception::Exception;
 use crate::marshaller::{self, MarshallerInterface, PhpException};
 use crate::php_redis::{self, Auth, Command, ConnectParams, Redis};
 use crate::php_redis_cluster::{self, RedisCluster};
@@ -715,19 +715,41 @@ pub fn create_connection(dsn: &str, options: &PhpArray) -> Result<RedisConnectio
     }
 
     if normalized.eq_ignore_ascii_case(PREDIS_CLIENT_CLASS) {
-        if sentinel.is_some() {
-            // Predis' Sentinel replication is not ported
-            return Err(Exception::new(
-                Kind::Cache,
-                "Redis Sentinel support requires one of: \"predis/predis\", \"ext-redis >= 6.1\", \"ext-relay\".",
-            )
-            .thrown());
-        }
-        return predis_connection(params, hosts);
+        return predis_connection(params, hosts, sentinel_auth.as_ref());
     }
 
     // Relay is not ported: PHP without it does not have its classes
     Err(invalid(format!("Class \"{class}\" does not exist.")))
+}
+
+/// The Sentinel credentials (`sentinel_auth`) on each Sentinel host that has
+/// none of its own.
+fn add_sentinel_auth(hosts: &mut [PhpArray], sentinel_auth: Option<&Value>) {
+    let Some(auth) = sentinel_auth.filter(|a| !matches!(a, Value::Null)) else {
+        return;
+    };
+    {
+        let (username, password) = match auth {
+            Value::Array(pair) => {
+                let mut items = pair.values();
+                (
+                    items.next().cloned(),
+                    items.next().cloned().unwrap_or(Value::Null),
+                )
+            }
+            password => (None, password.clone()),
+        };
+        for host in hosts.iter_mut() {
+            if !isset(host, "password") {
+                host.insert("password", password.clone());
+            }
+            if let Some(username) = &username
+                && !isset(host, "username")
+            {
+                host.insert("username", username.clone());
+            }
+        }
+    }
 }
 
 /// `createConnection()` with a `\Predis\Client` class: the client of the
@@ -739,11 +761,18 @@ pub fn create_connection(dsn: &str, options: &PhpArray) -> Result<RedisConnectio
 fn predis_connection(
     mut params: PhpArray,
     mut hosts: Vec<PhpArray>,
+    sentinel_auth: Option<&Value>,
 ) -> Result<RedisConnection, Throwable> {
     if get(&params, "cluster").is_some_and(Value::is_truthy) {
         params.insert("cluster", Value::from("redis"));
     } else {
         params.remove(&Key::from("cluster"));
+    }
+    let sentinel = isset(&params, "sentinel");
+    if sentinel {
+        params.insert("replication", Value::from("sentinel"));
+        let service = get(&params, "sentinel").cloned().unwrap_or(Value::Null);
+        params.insert("service", service);
     }
     let mut parameters = match get(&params, "parameters") {
         Some(Value::Array(p)) => p.clone(),
@@ -783,6 +812,10 @@ fn predis_connection(
     }
     params.insert("parameters", Value::Array(parameters));
 
+    if sentinel {
+        add_sentinel_auth(&mut hosts, sentinel_auth);
+    }
+
     if let Some(ssl) = get(&params, "ssl").filter(|v| !matches!(v, Value::Null)) {
         let ssl = ssl.clone();
         for host in &mut hosts {
@@ -793,7 +826,7 @@ fn predis_connection(
     }
 
     let cluster = isset(&params, "cluster");
-    let hosts = if hosts.len() == 1 && !cluster {
+    let hosts = if hosts.len() == 1 && !cluster && !sentinel {
         Value::Array(hosts.remove(0))
     } else {
         let failover = string_of(get(&params, "failover").unwrap_or(&Value::Null));
@@ -821,6 +854,12 @@ fn predis_connection(
         }
     }
     let client = predis::Client::new(&hosts, &Value::Array(options)).map_err(predis_error)?;
+    if sentinel && let predis::Connection::Sentinel(replication) = &**client.connection() {
+        let timeout = php_value::ops::to_float(get(&params, "timeout").unwrap_or(&Value::Null));
+        replication
+            .set_sentinel_timeout(timeout)
+            .map_err(predis_error)?;
+    }
     Ok(RedisConnection::Predis(client))
 }
 
@@ -853,6 +892,29 @@ fn predis_reply(response: predis::Response) -> Reply {
         predis::Response::Error(error) => Err(error.message().to_owned()),
         other => Ok(other.to_value()),
     }
+}
+
+/// `getHosts()` of a `\Predis\Client`: a client of each node of a
+/// cluster; for a replication, the client once switched to the master
+/// (`switchToMaster()`); else the client.
+///
+/// # Errors
+///
+/// What asking the cluster for its nodes throws.
+pub(crate) fn predis_hosts(client: &predis::Client) -> Result<Vec<predis::Client>, Throwable> {
+    let connection = client.connection();
+    if connection.is_cluster() {
+        return Ok(connection
+            .nodes()
+            .map_err(predis_error)?
+            .into_iter()
+            .map(|node| predis::Client::from_connection(node, predis::Options::default()))
+            .collect());
+    }
+    if connection.is_replication() {
+        connection.switch_to_master().map_err(predis_error)?;
+    }
+    Ok(vec![client.clone()])
 }
 
 /// `$prefix` of a `\Predis\Client`: its `prefix` option.
@@ -1065,6 +1127,19 @@ impl RedisStorage {
                 }
                 _ => return Ok(Vec::new()),
             },
+            RedisConnection::Predis(client) if client.connection().is_cluster() => {
+                // a cluster: one GET per key
+                let calls = ids
+                    .iter()
+                    .map(|id| ("GET", predis_arguments(std::slice::from_ref(id))))
+                    .collect();
+                client
+                    .pipeline(calls)
+                    .map_err(predis_error)?
+                    .into_iter()
+                    .map(|r| predis_reply(r).unwrap_or(Value::Bool(false)))
+                    .collect()
+            }
             RedisConnection::Predis(client) => {
                 match predis_call(client, "MGET", predis_arguments(ids))? {
                     Value::Array(values) if values.len() == ids.len() => {
@@ -1171,10 +1246,24 @@ impl RedisStorage {
 
     /// `doClear($namespace)` on a `\Predis\Client` (of one server).
     fn predis_clear(&self, client: &predis::Client, namespace: &[u8]) -> Result<bool, Throwable> {
+        let prefix = predis_prefix(client);
+        let mut cleared = true;
+        for host in predis_hosts(client)? {
+            cleared = self.predis_clear_host(&host, &prefix, namespace)? && cleared;
+        }
+        Ok(cleared)
+    }
+
+    /// `doClear()` on one `\Predis\Client` of `getHosts()`.
+    fn predis_clear_host(
+        &self,
+        client: &predis::Client,
+        prefix: &[u8],
+        namespace: &[u8],
+    ) -> Result<bool, Throwable> {
         if namespace.is_empty() {
             return Ok(predis_call(client, "FLUSHDB", Vec::new())?.is_truthy());
         }
-        let prefix = predis_prefix(client);
         let info = predis_info(client, Some("Server"))?;
         let version = match &info {
             Value::Array(info) => {
@@ -1188,7 +1277,7 @@ impl RedisStorage {
             }
             _ => "2.0".to_owned(),
         };
-        let mut pattern = prefix.clone();
+        let mut pattern = prefix.to_vec();
         pattern.extend_from_slice(namespace);
         let mut pattern = glob_escape(&pattern);
         pattern.push(b'*');
@@ -1257,6 +1346,15 @@ impl RedisStorage {
     /// Predis 2.4 has no `UNLINK` command, so the first call fails with a
     /// `ClientException` and `DEL` is used.
     fn predis_delete(client: &predis::Client, ids: &[Vec<u8>]) -> Result<(), Throwable> {
+        if client.connection().is_cluster() {
+            // one DEL per key (Predis 2.4 has no UNLINK command class)
+            let calls = ids
+                .iter()
+                .map(|id| ("DEL", predis_arguments(std::slice::from_ref(id))))
+                .collect();
+            client.pipeline(calls).map_err(predis_error)?;
+            return Ok(());
+        }
         if UNLINK.load(Ordering::Relaxed) {
             let ok = predis_call(client, "UNLINK", predis_arguments(ids))
                 .is_ok_and(|v| !matches!(v, Value::Bool(false)));

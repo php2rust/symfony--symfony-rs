@@ -443,3 +443,38 @@ impl ResettableInterface for ChainAdapter {
         }
     }
 }
+
+/// The classes and interfaces a `ChainAdapter` is an instance of.
+const CHAIN_ADAPTER_TYPES: &[&str] = &[
+    ChainAdapter::CLASS,
+    "Symfony\\Component\\Cache\\Adapter\\AdapterInterface",
+    "Symfony\\Contracts\\Cache\\CacheInterface",
+    "Symfony\\Contracts\\Cache\\NamespacedPoolInterface",
+    "Symfony\\Component\\Cache\\PruneableInterface",
+    "Symfony\\Component\\Cache\\ResettableInterface",
+    "Psr\\Cache\\CacheItemPoolInterface",
+    "Symfony\\Contracts\\Service\\ResetInterface",
+];
+
+/// A `ChainAdapter` as a PHP object (a container service); Rust code
+/// reads its pool with
+/// [`pool_of()`](crate::dependency_injection::pool_of).
+#[derive(Debug, Clone)]
+pub struct ChainAdapterObject(pub Arc<ChainAdapter>);
+
+impl php_value::PhpObject for ChainAdapterObject {
+    fn class(&self) -> &str {
+        ChainAdapter::CLASS
+    }
+
+    fn properties(&self) -> PhpArray {
+        PhpArray::new()
+    }
+
+    fn instance_of(&self, class: &str) -> bool {
+        let class = class.trim_start_matches('\\');
+        CHAIN_ADAPTER_TYPES
+            .iter()
+            .any(|c| c.eq_ignore_ascii_case(class))
+    }
+}
