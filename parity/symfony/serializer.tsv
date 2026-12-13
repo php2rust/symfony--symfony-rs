@@ -268,7 +268,7 @@ Tests/Mapping/AttributeMetadataTest.php	AttributeMetadataTest::testGetContextsFo
 Tests/Mapping/AttributeMetadataTest.php	AttributeMetadataTest::testGetName	ported	crates/serializer/tests/mapping/attribute_metadata_test.rs::testGetName
 Tests/Mapping/AttributeMetadataTest.php	AttributeMetadataTest::testGroups	ported	crates/serializer/tests/mapping/attribute_metadata_test.rs::testGroups
 Tests/Mapping/AttributeMetadataTest.php	AttributeMetadataTest::testIgnore	ported	crates/serializer/tests/mapping/attribute_metadata_test.rs::testIgnore
-Tests/Mapping/AttributeMetadataTest.php	AttributeMetadataTest::testInterface	pending	
+Tests/Mapping/AttributeMetadataTest.php	AttributeMetadataTest::testInterface	ported	crates/serializer/tests/mapping/attribute_metadata_test.rs::testInterface
 Tests/Mapping/AttributeMetadataTest.php	AttributeMetadataTest::testMaxDepth	ported	crates/serializer/tests/mapping/attribute_metadata_test.rs::testMaxDepth
 Tests/Mapping/AttributeMetadataTest.php	AttributeMetadataTest::testMerge	ported	crates/serializer/tests/mapping/attribute_metadata_test.rs::testMerge
 Tests/Mapping/AttributeMetadataTest.php	AttributeMetadataTest::testSerialize	ported	crates/serializer/tests/mapping/attribute_metadata_test.rs::testSerialize
@@ -278,7 +278,7 @@ Tests/Mapping/AttributeMetadataTest.php	AttributeMetadataTest::testSetContexts	p
 Tests/Mapping/ClassDiscriminatorMappingTest.php	ClassDiscriminatorMappingTest::testGetClass	ported	crates/serializer/tests/mapping/class_discriminator_mapping_test.rs::testGetClass
 Tests/Mapping/ClassDiscriminatorMappingTest.php	ClassDiscriminatorMappingTest::testMappedObjectType	ported	crates/serializer/tests/mapping/class_discriminator_mapping_test.rs::testMappedObjectType
 Tests/Mapping/ClassMetadataTest.php	ClassMetadataTest::testAttributeMetadata	ported	crates/serializer/tests/mapping/class_metadata_test.rs::testAttributeMetadata
-Tests/Mapping/ClassMetadataTest.php	ClassMetadataTest::testInterface	pending	
+Tests/Mapping/ClassMetadataTest.php	ClassMetadataTest::testInterface	ported	crates/serializer/tests/mapping/class_metadata_test.rs::testInterface
 Tests/Mapping/ClassMetadataTest.php	ClassMetadataTest::testMerge	ported	crates/serializer/tests/mapping/class_metadata_test.rs::testMerge
 Tests/Mapping/ClassMetadataTest.php	ClassMetadataTest::testSerialize	ported	crates/serializer/tests/mapping/class_metadata_test.rs::testSerialize
 Tests/Mapping/Factory/CacheMetadataFactoryTest.php	CacheMetadataFactoryTest::testAnonymousClass	ported	crates/serializer/tests/mapping/factory/cache_metadata_factory_test.rs::testAnonymousClass
@@ -739,17 +739,17 @@ Tests/Normalizer/MimeMessageNormalizerTest.php	MimeMessageNormalizerTest::testDe
 Tests/Normalizer/MimeMessageNormalizerTest.php	MimeMessageNormalizerTest::testDenormalizeRejectsNonStringClassInPart	pending	
 Tests/Normalizer/MimeMessageNormalizerTest.php	MimeMessageNormalizerTest::testNormalizeAddsTheMessageClass	pending	
 Tests/Normalizer/NumberNormalizerTest.php	NumberNormalizerTest::testDenormalizeBadBcMathNumberValueThrows	ported	crates/serializer/tests/normalizer/number_normalizer_test.rs::testDenormalizeBadBcMathNumberValueThrows
-Tests/Normalizer/NumberNormalizerTest.php	NumberNormalizerTest::testDenormalizeBadGmpValueThrows	pending	
+Tests/Normalizer/NumberNormalizerTest.php	NumberNormalizerTest::testDenormalizeBadGmpValueThrows	ported	crates/serializer/tests/normalizer/number_normalizer_test.rs::testDenormalizeBadGmpValueThrows
 Tests/Normalizer/NumberNormalizerTest.php	NumberNormalizerTest::testDenormalizeBadValueThrows	ported	crates/serializer/tests/normalizer/number_normalizer_test.rs::testDenormalizeBadValueThrows
 Tests/Normalizer/NumberNormalizerTest.php	NumberNormalizerTest::testDenormalizeBcMathNumber	ported	crates/serializer/tests/normalizer/number_normalizer_test.rs::testDenormalizeBcMathNumber
-Tests/Normalizer/NumberNormalizerTest.php	NumberNormalizerTest::testDenormalizeGmp	pending	
+Tests/Normalizer/NumberNormalizerTest.php	NumberNormalizerTest::testDenormalizeGmp	ported	crates/serializer/tests/normalizer/number_normalizer_test.rs::testDenormalizeGmp
 Tests/Normalizer/NumberNormalizerTest.php	NumberNormalizerTest::testDenormalizeUnsupportedTypeThrows	ported	crates/serializer/tests/normalizer/number_normalizer_test.rs::testDenormalizeUnsupportedTypeThrows
 Tests/Normalizer/NumberNormalizerTest.php	NumberNormalizerTest::testDoesNotSupportOtherValuesDenormalization	ported	crates/serializer/tests/normalizer/number_normalizer_test.rs::testDoesNotSupportOtherValuesDenormalization
 Tests/Normalizer/NumberNormalizerTest.php	NumberNormalizerTest::testNormalizeBadValueThrows	ported	crates/serializer/tests/normalizer/number_normalizer_test.rs::testNormalizeBadValueThrows
 Tests/Normalizer/NumberNormalizerTest.php	NumberNormalizerTest::testNormalizeBcMathNumber	ported	crates/serializer/tests/normalizer/number_normalizer_test.rs::testNormalizeBcMathNumber
-Tests/Normalizer/NumberNormalizerTest.php	NumberNormalizerTest::testNormalizeGmp	pending	
+Tests/Normalizer/NumberNormalizerTest.php	NumberNormalizerTest::testNormalizeGmp	ported	crates/serializer/tests/normalizer/number_normalizer_test.rs::testNormalizeGmp
 Tests/Normalizer/NumberNormalizerTest.php	NumberNormalizerTest::testSupportsBcMathNumberDenormalization	ported	crates/serializer/tests/normalizer/number_normalizer_test.rs::testSupportsBcMathNumberDenormalization
-Tests/Normalizer/NumberNormalizerTest.php	NumberNormalizerTest::testSupportsGmpDenormalization	pending	
+Tests/Normalizer/NumberNormalizerTest.php	NumberNormalizerTest::testSupportsGmpDenormalization	ported	crates/serializer/tests/normalizer/number_normalizer_test.rs::testSupportsGmpDenormalization
 Tests/Normalizer/NumberNormalizerTest.php	NumberNormalizerTest::testSupportsNormalization	ported	crates/serializer/tests/normalizer/number_normalizer_test.rs::testSupportsNormalization
 Tests/Normalizer/ObjectNormalizerTest.php	ObjectNormalizerTest::testAcceptJsonNumber	ported	crates/serializer/tests/normalizer/object_normalizer_test.rs::testAcceptJsonNumber
 Tests/Normalizer/ObjectNormalizerTest.php	ObjectNormalizerTest::testAttributesContextDenormalize	ported	crates/serializer/tests/normalizer/object_normalizer_test.rs::testAttributesContextDenormalize

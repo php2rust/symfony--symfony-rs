@@ -66,6 +66,8 @@ uid = ["dep:symfony-uid"]
 base64 = "0.23.1"
 # The trace ids of TraceableSerializer (`random_bytes()`; PLAN.md stack table).
 getrandom = { version = "0.4.3", optional = true }
+# PHP's `\GMP` integers (NumberNormalizer; PLAN.md stack table).
+num-bigint = "0.5.1"
 php-date = { workspace = true }
 php-dom = { workspace = true }
 php-pcre = { workspace = true }

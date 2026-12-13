@@ -1868,6 +1868,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "num-bigint"
+version = "0.5.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "93e7820bc0a80a0238e650327316f929ba18d5be054b647490a3a6a339f3e7c0"
+dependencies = [
+ "num-integer",
+ "num-traits",
+]
+
+[[package]]
 name = "num-integer"
 version = "0.1.47"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1966,7 +1976,7 @@ source = "git+https://github.com/php2rust/opis--json-schema-rs?rev=fe0414d467cfc
 dependencies = [
  "idna",
  "idna_adapter",
- "num-bigint",
+ "num-bigint 0.4.8",
  "opis-string",
  "opis-uri",
  "php2rust-date",
@@ -3960,6 +3970,7 @@ version = "0.1.0"
 dependencies = [
  "base64",
  "getrandom 0.4.3",
+ "num-bigint 0.5.1",
  "php2rust-date",
  "php2rust-dom",
  "php2rust-regex",
