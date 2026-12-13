@@ -82,6 +82,9 @@ symfony-security-csrf = { path = "../security-csrf" }
 symfony-web-link = { path = "../web-link" }
 # LazyString, the secrets' env var values.
 symfony-string = { path = "../string" }
+# Translation\Translator (src/translation/translator.rs) and TranslatorPass.
+symfony-translation = { path = "../translation", features = ["dependency-injection"] }
+symfony-translation-contracts = { path = "../translation-contracts" }
 
 [build-dependencies]
 # Compiles the templates of TemplateControllerTest (tests/fixtures/template_controller).
@@ -92,8 +95,6 @@ twig = { workspace = true }
 twig = { workspace = true }
 # Parameterized tests (each controller test runs for AbstractController and ControllerHelper).
 rstest = "0.26.1"
-# TranslatorPass, which FrameworkExtensionTestCase runs before removing.
-symfony-translation = { path = "../translation", features = ["dependency-injection"] }
 # The class metadata recorded from PHP (tests/kernel_recorded.rs).
 symfony-dependency-injection = { path = "../dependency-injection", features = ["vectors"] }
 # $_SERVER for the kernels of MicroKernelTraitTest.

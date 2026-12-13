@@ -16,9 +16,8 @@
 //!
 //! Upstream: symfony/translation MessageCatalogue.php MessageCatalogueInterface.php MetadataAwareInterface.php CatalogueMetadataAwareInterface.php
 
-use std::cell::RefCell;
 use std::fmt;
-use std::rc::{Rc, Weak};
+use std::sync::{Arc, Mutex, MutexGuard, Weak};
 
 use php_value::{Key, PhpArray, PhpString, Value};
 use symfony_config::resource::ResourceInterface;
@@ -30,29 +29,21 @@ pub const INTL_DOMAIN_SUFFIX: &str = "+intl-icu";
 
 /// `MessageCatalogue`.
 #[derive(Clone)]
-#[expect(
-    clippy::disallowed_types,
-    reason = "catalogues and resources are PHP objects shared by handle"
-)]
-pub struct MessageCatalogue(Rc<RefCell<Inner>>);
+pub struct MessageCatalogue(Arc<Mutex<Inner>>);
 
-#[expect(
-    clippy::disallowed_types,
-    reason = "catalogues and resources are PHP objects shared by handle"
-)]
 struct Inner {
     locale: PhpString,
     messages: PhpArray,
     metadata: PhpArray,
     catalogue_metadata: PhpArray,
-    resources: Vec<(Vec<u8>, Rc<dyn ResourceInterface>)>,
+    resources: Vec<(Vec<u8>, Arc<dyn ResourceInterface>)>,
     fallback: Option<MessageCatalogue>,
-    parent: Option<Weak<RefCell<Self>>>,
+    parent: Option<Weak<Mutex<Self>>>,
 }
 
 impl fmt::Debug for MessageCatalogue {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        let inner = self.0.borrow();
+        let inner = self.lock();
         f.debug_struct("MessageCatalogue")
             .field("locale", &inner.locale)
             .field("messages", &inner.messages)
@@ -121,13 +112,16 @@ fn message_string(value: &Value) -> PhpString {
 }
 
 impl MessageCatalogue {
+    /// The state; a poisoned lock is taken over (the data is plain values).
+    fn lock(&self) -> MutexGuard<'_, Inner> {
+        self.0
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+    }
+
     /// `new MessageCatalogue($locale, $messages)`: messages by domain.
-    #[expect(
-        clippy::disallowed_types,
-        reason = "catalogues and resources are PHP objects shared by handle"
-    )]
     pub fn new(locale: impl Into<PhpString>, messages: PhpArray) -> Self {
-        Self(Rc::new(RefCell::new(Inner {
+        Self(Arc::new(Mutex::new(Inner {
             locale: locale.into(),
             messages,
             metadata: PhpArray::new(),
@@ -139,12 +133,12 @@ impl MessageCatalogue {
     }
 
     pub fn get_locale(&self) -> PhpString {
-        self.0.borrow().locale.clone()
+        self.lock().locale.clone()
     }
 
     /// `getDomains()`: the domains, `+intl-icu` removed, once each.
     pub fn get_domains(&self) -> PhpArray {
-        let inner = self.0.borrow();
+        let inner = self.lock();
         let mut domains = PhpArray::new();
         for (domain, _) in inner.messages.iter() {
             let bytes = key_bytes(domain);
@@ -159,7 +153,7 @@ impl MessageCatalogue {
     /// `all($domain)`: one domain's messages (its `+intl-icu` messages
     /// first), or every domain's.
     pub fn all(&self, domain: Option<&[u8]>) -> PhpArray {
-        let inner = self.0.borrow();
+        let inner = self.lock();
         if let Some(domain) = domain {
             if strip_suffix(domain).is_some() {
                 return array_at(&inner.messages, domain).unwrap_or_default();
@@ -203,7 +197,7 @@ impl MessageCatalogue {
         if self.defines(id, domain) {
             return true;
         }
-        let fallback = self.0.borrow().fallback.clone();
+        let fallback = self.lock().fallback.clone();
         match fallback {
             Some(fallback) => fallback.has(id, domain),
             None => false,
@@ -211,7 +205,7 @@ impl MessageCatalogue {
     }
 
     pub fn defines(&self, id: &[u8], domain: &[u8]) -> bool {
-        let inner = self.0.borrow();
+        let inner = self.lock();
         isset2(&inner.messages, domain, id).is_some()
             || isset2(&inner.messages, &with_suffix(domain), id).is_some()
     }
@@ -220,7 +214,7 @@ impl MessageCatalogue {
     /// the id.
     pub fn get(&self, id: &[u8], domain: &[u8]) -> PhpString {
         let fallback = {
-            let inner = self.0.borrow();
+            let inner = self.lock();
             if let Some(m) = isset2(&inner.messages, &with_suffix(domain), id) {
                 return message_string(m);
             }
@@ -237,7 +231,7 @@ impl MessageCatalogue {
 
     pub fn replace(&self, messages: &PhpArray, domain: &[u8]) {
         {
-            let mut inner = self.0.borrow_mut();
+            let mut inner = self.lock();
             inner.messages.remove(&Key::from_bytes(domain));
             inner
                 .messages
@@ -253,7 +247,7 @@ impl MessageCatalogue {
         };
         let alt_key = Key::from_bytes(&alt);
         let domain_key = Key::from_bytes(domain);
-        let mut inner = self.0.borrow_mut();
+        let mut inner = self.lock();
         for (id, message) in messages.iter() {
             if let Some(mut alt_messages) = inner
                 .messages
@@ -313,16 +307,16 @@ impl MessageCatalogue {
             self.add_resource(resource);
         }
 
-        let metadata = catalogue.0.borrow().metadata.clone();
+        let metadata = catalogue.lock().metadata.clone();
         self.merge(&metadata, false);
-        let catalogue_metadata = catalogue.0.borrow().catalogue_metadata.clone();
+        let catalogue_metadata = catalogue.lock().catalogue_metadata.clone();
         self.merge(&catalogue_metadata, true);
         Ok(())
     }
 
     /// `addMetadata()` / `addCatalogueMetadata()`.
     fn merge(&self, values: &PhpArray, catalogue_metadata: bool) {
-        let mut inner = self.0.borrow_mut();
+        let mut inner = self.lock();
         let target = if catalogue_metadata {
             &mut inner.catalogue_metadata
         } else {
@@ -338,10 +332,6 @@ impl MessageCatalogue {
         }
     }
 
-    #[expect(
-        clippy::disallowed_types,
-        reason = "catalogues and resources are PHP objects shared by handle"
-    )]
     pub fn add_fallback_catalogue(&self, catalogue: &Self) -> Result<(), Error> {
         let circular = || {
             let mut message =
@@ -369,12 +359,12 @@ impl MessageCatalogue {
             for resource in catalogue.get_resources() {
                 current.add_resource(resource);
             }
-            let parent = current.0.borrow().parent.as_ref().and_then(Weak::upgrade);
+            let parent = current.lock().parent.as_ref().and_then(Weak::upgrade);
             c = parent.map(MessageCatalogue);
         }
 
-        catalogue.0.borrow_mut().parent = Some(Rc::downgrade(&self.0));
-        self.0.borrow_mut().fallback = Some(catalogue.clone());
+        catalogue.lock().parent = Some(Arc::downgrade(&self.0));
+        self.lock().fallback = Some(catalogue.clone());
 
         for resource in catalogue.get_resources() {
             self.add_resource(resource);
@@ -383,31 +373,22 @@ impl MessageCatalogue {
     }
 
     pub fn get_fallback_catalogue(&self) -> Option<Self> {
-        self.0.borrow().fallback.clone()
+        self.lock().fallback.clone()
     }
 
-    #[expect(
-        clippy::disallowed_types,
-        reason = "catalogues and resources are PHP objects shared by handle"
-    )]
-    pub fn get_resources(&self) -> Vec<Rc<dyn ResourceInterface>> {
-        self.0
-            .borrow()
+    pub fn get_resources(&self) -> Vec<Arc<dyn ResourceInterface>> {
+        self.lock()
             .resources
             .iter()
-            .map(|(_, r)| Rc::clone(r))
+            .map(|(_, r)| Arc::clone(r))
             .collect()
     }
 
     /// `addResource()`: keyed by `__toString()`; adding one with the same
     /// text replaces it in place.
-    #[expect(
-        clippy::disallowed_types,
-        reason = "catalogues and resources are PHP objects shared by handle"
-    )]
-    pub fn add_resource(&self, resource: Rc<dyn ResourceInterface>) {
+    pub fn add_resource(&self, resource: Arc<dyn ResourceInterface>) {
         let key = resource.to_string();
-        let mut inner = self.0.borrow_mut();
+        let mut inner = self.lock();
         match inner.resources.iter_mut().find(|(k, _)| *k == key) {
             Some(entry) => entry.1 = resource,
             None => inner.resources.push((key, resource)),
@@ -418,7 +399,7 @@ impl MessageCatalogue {
     /// domain's metadata for an empty key (its `+intl-icu` domain's first),
     /// else one value; `null` when absent.
     pub fn get_metadata(&self, key: &[u8], domain: &[u8]) -> Value {
-        let inner = self.0.borrow();
+        let inner = self.lock();
         if domain.is_empty() {
             return Value::Array(inner.metadata.clone());
         }
@@ -440,7 +421,7 @@ impl MessageCatalogue {
     }
 
     pub fn set_metadata(&self, key: &[u8], value: Value, domain: &[u8]) {
-        let mut inner = self.0.borrow_mut();
+        let mut inner = self.lock();
         set2(
             &mut inner.metadata,
             Key::from_bytes(domain),
@@ -450,14 +431,14 @@ impl MessageCatalogue {
     }
 
     pub fn delete_metadata(&self, key: &[u8], domain: &[u8]) {
-        let mut inner = self.0.borrow_mut();
+        let mut inner = self.lock();
         delete(&mut inner.metadata, key, domain, <[u8]>::is_empty);
     }
 
     /// `getCatalogueMetadata($key, $domain)`; a domain or key of `"0"` counts
     /// as empty (`!$domain`).
     pub fn get_catalogue_metadata(&self, key: &[u8], domain: &[u8]) -> Value {
-        let inner = self.0.borrow();
+        let inner = self.lock();
         if falsy(domain) {
             return Value::Array(inner.catalogue_metadata.clone());
         }
@@ -477,7 +458,7 @@ impl MessageCatalogue {
     }
 
     pub fn set_catalogue_metadata(&self, key: &[u8], value: Value, domain: &[u8]) {
-        let mut inner = self.0.borrow_mut();
+        let mut inner = self.lock();
         set2(
             &mut inner.catalogue_metadata,
             Key::from_bytes(domain),
@@ -487,7 +468,7 @@ impl MessageCatalogue {
     }
 
     pub fn delete_catalogue_metadata(&self, key: &[u8], domain: &[u8]) {
-        let mut inner = self.0.borrow_mut();
+        let mut inner = self.lock();
         delete(&mut inner.catalogue_metadata, key, domain, falsy);
     }
 
@@ -495,7 +476,7 @@ impl MessageCatalogue {
     /// domain with `+intl-icu` domains apart, metadata, catalogue
     /// metadata).
     pub fn raw(&self) -> (PhpArray, PhpArray, PhpArray) {
-        let inner = self.0.borrow();
+        let inner = self.lock();
         (
             inner.messages.clone(),
             inner.metadata.clone(),

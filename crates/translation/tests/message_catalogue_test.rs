@@ -4,11 +4,7 @@
 //!
 //! Upstream: symfony/translation Tests/MessageCatalogueTest.php
 
-#[expect(
-    clippy::disallowed_types,
-    reason = "resources are shared between catalogues, as PHP objects are"
-)]
-use std::rc::Rc;
+use std::sync::Arc;
 
 use php_value::{Key, PhpArray, Value};
 use symfony_config::Error as ConfigError;
@@ -32,19 +28,11 @@ impl ResourceInterface for Stub {
     }
 }
 
-#[expect(
-    clippy::disallowed_types,
-    reason = "resources are shared between catalogues, as PHP objects are"
-)]
-fn stub(text: &'static str) -> Rc<dyn ResourceInterface> {
-    Rc::new(Stub(text))
+fn stub(text: &'static str) -> Arc<dyn ResourceInterface> {
+    Arc::new(Stub(text))
 }
 
-#[expect(
-    clippy::disallowed_types,
-    reason = "resources are shared between catalogues, as PHP objects are"
-)]
-fn texts(resources: &[Rc<dyn ResourceInterface>]) -> Vec<String> {
+fn texts(resources: &[Arc<dyn ResourceInterface>]) -> Vec<String> {
     resources
         .iter()
         .map(|r| String::from_utf8_lossy(&r.to_string()).into_owned())
@@ -258,16 +246,12 @@ fn testReplace() {
 }
 
 #[test]
-#[expect(
-    clippy::disallowed_types,
-    reason = "resources are shared between catalogues, as PHP objects are"
-)]
 fn testAddCatalogue() {
     let r = stub("r");
     let r1 = stub("r1");
 
     let catalogue = catalogue("en", &[("domain1", messages(&[("foo", "foo")]))]);
-    catalogue.add_resource(Rc::clone(&r));
+    catalogue.add_resource(Arc::clone(&r));
 
     let catalogue1 = self::catalogue(
         "en",
@@ -276,7 +260,7 @@ fn testAddCatalogue() {
             ("domain2+intl-icu", messages(&[("bar", "bar")])),
         ],
     );
-    catalogue1.add_resource(Rc::clone(&r1));
+    catalogue1.add_resource(Arc::clone(&r1));
 
     catalogue.add_catalogue(&catalogue1).expect("same locale");
 
@@ -360,15 +344,11 @@ fn testAddCatalogueWhenLocaleIsNotTheSameAsTheCurrentOne() {
 }
 
 #[test]
-#[expect(
-    clippy::disallowed_types,
-    reason = "resources are shared between catalogues, as PHP objects are"
-)]
 fn testGetAddResource() {
     let catalogue = MessageCatalogue::new("en", PhpArray::new());
     let r = stub("r");
-    catalogue.add_resource(Rc::clone(&r));
-    catalogue.add_resource(Rc::clone(&r));
+    catalogue.add_resource(Arc::clone(&r));
+    catalogue.add_resource(Arc::clone(&r));
     let r1 = stub("r1");
     catalogue.add_resource(r1);
 

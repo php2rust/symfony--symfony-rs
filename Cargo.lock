@@ -3557,6 +3557,7 @@ dependencies = [
  "symfony-serializer",
  "symfony-string",
  "symfony-translation",
+ "symfony-translation-contracts",
  "symfony-validator",
  "symfony-var-dumper",
  "symfony-var-exporter",
@@ -3950,6 +3951,7 @@ name = "symfony-translation"
 version = "0.1.0"
 dependencies = [
  "php2rust-dom",
+ "php2rust-intl",
  "php2rust-test-support",
  "php2rust-value",
  "serde_json",
@@ -3958,6 +3960,9 @@ dependencies = [
  "symfony-finder",
  "symfony-translation",
  "symfony-translation-contracts",
+ "symfony-var-exporter",
+ "symfony-yaml",
+ "twox-hash",
 ]
 
 [[package]]

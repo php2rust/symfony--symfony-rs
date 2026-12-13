@@ -23,11 +23,7 @@
 //!
 //! Upstream: symfony/translation Loader/QtFileLoader.php
 
-#[expect(
-    clippy::disallowed_types,
-    reason = "resources are shared between catalogues, as PHP objects are"
-)]
-use std::rc::Rc;
+use std::sync::Arc;
 
 use php_dom::{XPathError, libxml_use_internal_errors, xpath};
 use php_value::PhpArray;
@@ -44,10 +40,6 @@ use crate::message_catalogue::MessageCatalogue;
 pub struct QtFileLoader;
 
 impl LoaderInterface for QtFileLoader {
-    #[expect(
-        clippy::disallowed_types,
-        reason = "resources are shared between catalogues, as PHP objects are"
-    )]
     fn load(
         &self,
         resource: &[u8],
@@ -148,7 +140,7 @@ impl LoaderInterface for QtFileLoader {
 
             let file = FileResource::new(resource)
                 .map_err(|e| Error::new(Class::Config(Box::new(e.clone())), e.get_message()))?;
-            catalogue.add_resource(Rc::new(file));
+            catalogue.add_resource(Arc::new(file));
         }
 
         libxml_use_internal_errors(Some(internal_errors));
