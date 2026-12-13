@@ -25,6 +25,8 @@ pub mod dependency_injection;
 pub mod encoder;
 pub mod exception;
 pub mod extractor;
+#[cfg(feature = "http-kernel")]
+pub mod http_kernel;
 pub mod mapping;
 pub mod name_converter;
 pub mod normalizer;

@@ -39,6 +39,10 @@ data-collector = [
     "dep:symfony-http-kernel",
 ]
 
+# The serializer as RequestPayloadValueResolver's serializer
+# (symfony/http-kernel uses symfony/serializer when it is installed).
+http-kernel = ["dep:symfony-http-kernel"]
+
 [dependencies]
 # base64_encode() of DataUriNormalizer (PLAN.md stack table).
 base64 = "0.23.1"

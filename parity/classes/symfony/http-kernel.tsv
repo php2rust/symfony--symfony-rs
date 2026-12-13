@@ -5,10 +5,10 @@ Attribute/Cache.php	Cache	24	ported	crates/http-kernel/src/cache_attribute.rs
 Attribute/IsSignatureValid.php	IsSignatureValid	14	ported	crates/http-kernel/src/is_signature_valid_attribute_listener.rs
 Attribute/MapDateTime.php	MapDateTime	14	ported	crates/http-kernel/src/date_time_value_resolver.rs
 Attribute/MapQueryParameter.php	MapQueryParameter	18	ported	crates/http-kernel/src/query_parameter_value_resolver.rs
-Attribute/MapQueryString.php	MapQueryString	21	pending	
+Attribute/MapQueryString.php	MapQueryString	21	ported	crates/http-kernel/src/map_payload_attribute.rs
 Attribute/MapRequestHeader.php	MapRequestHeader	14	ported	crates/http-kernel/src/request_header_value_resolver.rs
-Attribute/MapRequestPayload.php	MapRequestPayload	22	pending	
-Attribute/MapUploadedFile.php	MapUploadedFile	18	pending	
+Attribute/MapRequestPayload.php	MapRequestPayload	22	ported	crates/http-kernel/src/map_payload_attribute.rs
+Attribute/MapUploadedFile.php	MapUploadedFile	18	ported	crates/http-kernel/src/map_payload_attribute.rs
 Attribute/RateLimit.php	RateLimit	21	ported	crates/http-kernel/src/rate_limit_attribute_listener.rs
 Attribute/Serialize.php	Serialize	11	pending	
 Attribute/ValueResolver.php	ValueResolver	11	ported	crates/http-kernel/src/argument_resolver.rs
@@ -34,7 +34,7 @@ Controller/ArgumentResolver/NotTaggedControllerValueResolver.php	NotTaggedContro
 Controller/ArgumentResolver/QueryParameterValueResolver.php	QueryParameterValueResolver	96	ported	crates/http-kernel/src/query_parameter_value_resolver.rs
 Controller/ArgumentResolver/RequestAttributeValueResolver.php	RequestAttributeValueResolver	47	ported	crates/http-kernel/src/value_resolver.rs
 Controller/ArgumentResolver/RequestHeaderValueResolver.php	RequestHeaderValueResolver	44	ported	crates/http-kernel/src/request_header_value_resolver.rs
-Controller/ArgumentResolver/RequestPayloadValueResolver.php	RequestPayloadValueResolver	285	pending	
+Controller/ArgumentResolver/RequestPayloadValueResolver.php	RequestPayloadValueResolver	285	ported	crates/http-kernel/src/request_payload_value_resolver.rs
 Controller/ArgumentResolver/RequestValueResolver.php	RequestValueResolver	21	ported	crates/http-kernel/src/value_resolver.rs
 Controller/ArgumentResolver/ServiceValueResolver.php	ServiceValueResolver	44	ported	crates/http-kernel/src/service_value_resolver.rs
 Controller/ArgumentResolver/SessionValueResolver.php	SessionValueResolver	22	ported	crates/http-kernel/src/value_resolver.rs
