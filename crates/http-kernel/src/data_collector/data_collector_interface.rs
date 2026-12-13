@@ -3,6 +3,7 @@
 //! Upstream: symfony/http-kernel DataCollector/DataCollectorInterface.php
 
 use symfony_http_foundation::request::Request;
+use symfony_http_foundation::request_stack::RequestHandle;
 use symfony_http_foundation::response::Response;
 
 use crate::exception::Throwable;
@@ -12,6 +13,30 @@ use crate::exception::Throwable;
 pub trait DataCollectorInterface {
     /// `collect($request, $response, $exception)`.
     fn collect(&mut self, request: &Request, response: &Response, exception: Option<&Throwable>);
+
+    /// `collect()` for a collector that changes the response it gets (PHP
+    /// objects are handles: `RequestDataCollector` sets a cookie). By
+    /// default the response is only read.
+    fn collect_response(
+        &mut self,
+        request: &Request,
+        response: &mut Response,
+        exception: Option<&Throwable>,
+    ) {
+        self.collect(request, response, exception);
+    }
+
+    /// `collect()` for a request handle, as the profiler calls it. A
+    /// collector that reads the request stack overrides it, as the
+    /// collected request is locked during `collect_response`.
+    fn collect_handle(
+        &mut self,
+        request: &RequestHandle,
+        response: &mut Response,
+        exception: Option<&Throwable>,
+    ) {
+        request.with(|r| self.collect_response(r, response, exception));
+    }
 
     /// `getName()`: the collector's name.
     fn get_name(&self) -> String;
