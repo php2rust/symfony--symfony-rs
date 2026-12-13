@@ -79,7 +79,7 @@ fn testRouteRedirectControllerWithRouteAttribute() {
         Handle::new(Request::create("http://test.com/foo?bar=baz").expect("request"));
     request.with_mut(|r| {
         r.attributes_mut()
-            .set("_route", Value::from("current-route"))
+            .set("_route", Value::from("current-route"));
     });
 
     let response = redirect();
