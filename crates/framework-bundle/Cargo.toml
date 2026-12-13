@@ -68,6 +68,14 @@ psr-container = { workspace = true }
 psr-log = { workspace = true }
 # SodiumVault's derived secret env var: hash('sha256').
 sha2 = { version = "0.11.2", default-features = false }
+# SodiumVault's sealed boxes (sodium_crypto_box_*; PLAN.md stack row
+# "Sealed boxes"), as symfony-cache's SodiumMarshaller.
+crypto_box = { version = "0.9.1", default-features = false, features = ["alloc", "getrandom", "salsa20", "seal"] }
+# SodiumVault's file names: md5($name) (and AppKernel::getContainerClass()
+# in tests/functional_app.rs).
+md-5 = "0.11.0"
+# SodiumVault's files: `include` of what it wrote, VarExporter::export() of the list.
+symfony-var-exporter = { path = "../var-exporter" }
 # The CSRF token manager of AbstractController::isCsrfTokenValid().
 symfony-security-csrf = { path = "../security-csrf" }
 # AbstractController::addLink() and sendEarlyHints().
@@ -86,8 +94,6 @@ twig = { workspace = true }
 rstest = "0.26.1"
 # TranslatorPass, which FrameworkExtensionTestCase runs before removing.
 symfony-translation = { path = "../translation", features = ["dependency-injection"] }
-# md5() for AppKernel::getContainerClass() (tests/functional_app.rs).
-md-5 = "0.11.0"
 # The class metadata recorded from PHP (tests/kernel_recorded.rs).
 symfony-dependency-injection = { path = "../dependency-injection", features = ["vectors"] }
 # $_SERVER for the kernels of MicroKernelTraitTest.

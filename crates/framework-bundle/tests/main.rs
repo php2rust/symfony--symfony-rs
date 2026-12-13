@@ -30,6 +30,7 @@ mod controller;
 mod debug_autowiring_command_test;
 mod deprecate_json_streamer_value_transformer_tag_pass;
 mod descriptor;
+mod dotenv_vault_test;
 mod dump;
 mod error_logger_compiler_pass;
 mod extension_recorded;
