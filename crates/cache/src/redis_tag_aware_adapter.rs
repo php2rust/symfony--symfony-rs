@@ -103,16 +103,8 @@ impl RedisTagAware {
 
     /// The `\Redis` of each host (`getHosts()`; none for Predis, whose
     /// one host is the client itself).
-    fn hosts(&self) -> Vec<Arc<Redis>> {
-        match self.connection() {
-            RedisConnection::Redis(redis) => vec![Arc::clone(redis)],
-            RedisConnection::Array(array) => array
-                .hosts()
-                .iter()
-                .filter_map(|host| array.instance(host).cloned())
-                .collect(),
-            RedisConnection::Predis(_) => Vec::new(),
-        }
+    fn hosts(&self) -> Result<Vec<Arc<Redis>>, Throwable> {
+        self.redis.hosts()
     }
 
     /// `getRedisEvictionPolicy()`: asked once, then kept.
@@ -131,7 +123,7 @@ impl RedisTagAware {
         let policy = if let RedisConnection::Predis(client) = self.connection() {
             eviction_policy([|section: Option<&str>| redis_trait::predis_info(client, section)])?
         } else {
-            let hosts = self.hosts();
+            let hosts = self.hosts()?;
             eviction_policy(
                 hosts
                     .iter()
@@ -144,11 +136,12 @@ impl RedisTagAware {
 
     /// `$redis->getOption(Redis::OPT_PREFIX)` (of the first host of a
     /// `\RedisArray`), or the `prefix` option of a `\Predis\Client`.
-    fn prefix(&self) -> Vec<u8> {
-        if let RedisConnection::Predis(client) = self.connection() {
-            return redis_trait::predis_prefix(client);
-        }
-        self.hosts().first().map_or_else(Vec::new, |h| h.prefix())
+    fn prefix(&self) -> Result<Vec<u8>, Throwable> {
+        Ok(match self.connection() {
+            RedisConnection::Predis(client) => redis_trait::predis_prefix(client),
+            RedisConnection::Cluster(cluster) => cluster.prefix(),
+            _ => self.hosts()?.first().map_or_else(Vec::new, |h| h.prefix()),
+        })
     }
 }
 
@@ -460,7 +453,7 @@ impl TagStorage for RedisTagAware {
         if tag_ids.is_empty() {
             return Ok(true);
         }
-        let prefix = self.prefix();
+        let prefix = self.prefix()?;
         let commands = tag_ids
             .iter()
             .map(|id| {

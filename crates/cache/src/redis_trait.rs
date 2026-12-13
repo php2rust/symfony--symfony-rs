@@ -3,11 +3,12 @@
 //! over a connection ([`RedisConnection`]).
 //!
 //! The connections are PHP's ext-redis classes as [`php_redis`] ports
-//! them: `\Redis` (and the lazy `RedisProxy`) and `\RedisArray`, and a
+//! them: `\Redis` (and the lazy `RedisProxy`), `\RedisArray` and
+//! `\RedisCluster` (and the lazy `RedisClusterProxy`, [`php_redis_cluster`]), and a
 //! `\Predis\Client` of one server (the `predis` crate,
 //! php2rust/predis--predis-rs). The other classes upstream accepts are
 //! those of extensions and packages that this port does not have
-//! (`\RedisCluster`, Relay, Predis' cluster, replication and Sentinel
+//! (Relay, Predis' cluster, replication and Sentinel
 //! connections): a DSN or a `class` option that needs one is refused as
 //! PHP refuses a class that does not exist, with upstream's messages.
 //!
@@ -24,6 +25,7 @@ use psr_cache::Throwable;
 use crate::exception::{Exception, Kind};
 use crate::marshaller::{self, MarshallerInterface, PhpException};
 use crate::php_redis::{self, Auth, Command, ConnectParams, Redis};
+use crate::php_redis_cluster::{self, RedisCluster};
 use crate::value_wrapper::Packed;
 
 /// `RedisArray::class`.
@@ -38,6 +40,8 @@ pub enum RedisConnection {
     Redis(Arc<Redis>),
     /// `\RedisArray`.
     Array(Arc<RedisArray>),
+    /// `\RedisCluster` or `RedisClusterProxy`.
+    Cluster(Arc<RedisCluster>),
     /// `\Predis\Client`.
     Predis(predis::Client),
 }
@@ -48,6 +52,7 @@ impl RedisConnection {
         match self {
             Self::Redis(redis) => redis.class(),
             Self::Array(_) => REDIS_ARRAY_CLASS,
+            Self::Cluster(cluster) => cluster.class(),
             Self::Predis(_) => PREDIS_CLIENT_CLASS,
         }
     }
@@ -56,7 +61,7 @@ impl RedisConnection {
     pub fn as_redis(&self) -> Option<&Arc<Redis>> {
         match self {
             Self::Redis(redis) => Some(redis),
-            Self::Array(_) | Self::Predis(_) => None,
+            Self::Array(_) | Self::Cluster(_) | Self::Predis(_) => None,
         }
     }
 
@@ -64,7 +69,15 @@ impl RedisConnection {
     pub fn as_array(&self) -> Option<&Arc<RedisArray>> {
         match self {
             Self::Array(array) => Some(array),
-            Self::Redis(_) | Self::Predis(_) => None,
+            Self::Redis(_) | Self::Cluster(_) | Self::Predis(_) => None,
+        }
+    }
+
+    /// The `\RedisCluster` of a `Cluster` connection.
+    pub fn as_cluster(&self) -> Option<&Arc<RedisCluster>> {
+        match self {
+            Self::Cluster(cluster) => Some(cluster),
+            Self::Redis(_) | Self::Array(_) | Self::Predis(_) => None,
         }
     }
 
@@ -72,7 +85,7 @@ impl RedisConnection {
     pub fn as_predis(&self) -> Option<&predis::Client> {
         match self {
             Self::Predis(client) => Some(client),
-            Self::Redis(_) | Self::Array(_) => None,
+            Self::Redis(_) | Self::Array(_) | Self::Cluster(_) => None,
         }
     }
 
@@ -104,6 +117,7 @@ impl RedisConnection {
                 .collect::<Vec<_>>()
                 .into_iter()
                 .all(|set| set),
+            Self::Cluster(cluster) => cluster.set_option(option, value),
             // a \Predis\Client has no setOption()
             Self::Predis(_) => false,
         }
@@ -521,8 +535,7 @@ pub fn create_connection(dsn: &str, options: &PhpArray) -> Result<RedisConnectio
     let class = match get(&params, "class") {
         Some(Value::Null) | None => {
             if cluster {
-                // \RedisCluster is not ported
-                "RedisCluster".to_owned()
+                php_redis_cluster::REDIS_CLUSTER_CLASS.to_owned()
             } else if hosts.len() > 1 {
                 REDIS_ARRAY_CLASS.to_owned()
             } else {
@@ -619,12 +632,48 @@ pub fn create_connection(dsn: &str, options: &PhpArray) -> Result<RedisConnectio
         return Ok(RedisConnection::Array(Arc::new(array)));
     }
 
+    if normalized.eq_ignore_ascii_case(php_redis_cluster::REDIS_CLUSTER_CLASS)
+        || normalized.eq_ignore_ascii_case(php_redis_cluster::REDIS_CLUSTER_PROXY_CLASS)
+    {
+        let seeds: Vec<String> = hosts
+            .iter()
+            .map(
+                |host| match string_of(get(host, "scheme").unwrap_or(&Value::Null)).as_str() {
+                    "tcp" => format!(
+                        "{}:{}",
+                        string_of(get(host, "host").unwrap_or(&Value::Null)),
+                        string_of(get(host, "port").unwrap_or(&Value::Null))
+                    ),
+                    "tls" => format!(
+                        "tls://{}:{}",
+                        string_of(get(host, "host").unwrap_or(&Value::Null)),
+                        string_of(get(host, "port").unwrap_or(&Value::Null))
+                    ),
+                    _ => string_of(get(host, "path").unwrap_or(&Value::Null)),
+                },
+            )
+            .collect();
+        let initializer = move || -> Result<RedisCluster, Throwable> {
+            let cluster = RedisCluster::connect(&seeds, timeout, read_timeout, auth.as_ref())
+                .map_err(|e| invalid(format!("Redis connection failed: {e}")))?;
+            if tcp_keepalive > 0 {
+                cluster.set_option(php_redis::OPT_TCP_KEEPALIVE, &Value::Int(tcp_keepalive));
+            }
+            Ok(cluster)
+        };
+        let cluster = if get(&params, "lazy").is_some_and(Value::is_truthy) {
+            RedisCluster::lazy(Box::new(initializer))
+        } else {
+            initializer()?
+        };
+        return Ok(RedisConnection::Cluster(Arc::new(cluster)));
+    }
+
     if normalized.eq_ignore_ascii_case(PREDIS_CLIENT_CLASS) {
         return predis_connection(params, hosts);
     }
 
-    // \RedisCluster and Relay are not ported: PHP without them does not
-    // have their classes
+    // Relay is not ported: PHP without it does not have its classes
     Err(invalid(format!("Class \"{class}\" does not exist.")))
 }
 
@@ -840,6 +889,28 @@ impl RedisStorage {
     ) -> Result<Vec<(Vec<u8>, Reply)>, Throwable> {
         let is_eval = commands.last().is_some_and(|(_, c)| c.name == "EVAL");
         let results = match &self.redis {
+            RedisConnection::Cluster(cluster) => {
+                // phpredis' \RedisCluster has no pipeline: one command at a
+                // time
+                let cmds: Vec<Command> = commands.iter().map(|(_, c)| c.clone()).collect();
+                if is_eval {
+                    cluster.clear_last_error();
+                }
+                let results = cluster.pipeline(&cmds)?;
+                let error = if is_eval {
+                    cluster.get_last_error()
+                } else {
+                    None
+                };
+                commands
+                    .into_iter()
+                    .zip(results)
+                    .map(|((id, _), v)| match (&v, &error) {
+                        (Value::Bool(false), Some(e)) => (id, Err(e.clone())),
+                        _ => (id, Ok(v)),
+                    })
+                    .collect()
+            }
             RedisConnection::Predis(client) => {
                 let calls = commands
                     .iter()
@@ -899,13 +970,20 @@ impl RedisStorage {
         Ok(results)
     }
 
-    /// The `\Redis` of each host (`getHosts()`; none for Predis).
-    fn hosts(&self) -> Vec<Arc<Redis>> {
-        match &self.redis {
+    /// The `\Redis` of each host (`getHosts()`: the masters of a
+    /// cluster, as `RedisClusterNodeProxy` runs commands on them; none for
+    /// Predis).
+    ///
+    /// # Errors
+    ///
+    /// What connecting a lazy `RedisClusterProxy` throws.
+    pub(crate) fn hosts(&self) -> Result<Vec<Arc<Redis>>, Throwable> {
+        Ok(match &self.redis {
             RedisConnection::Redis(redis) => vec![Arc::clone(redis)],
             RedisConnection::Array(array) => array.instances.clone(),
+            RedisConnection::Cluster(cluster) => cluster.master_connections()?,
             RedisConnection::Predis(_) => Vec::new(),
-        }
+        })
     }
 
     /// `doFetch($ids)`.
@@ -928,6 +1006,12 @@ impl RedisStorage {
                 }
                 out
             }
+            RedisConnection::Cluster(cluster) => match cluster.mget(ids)? {
+                Value::Array(values) if values.len() == ids.len() => {
+                    values.iter().map(|(_, v)| v.clone()).collect()
+                }
+                _ => return Ok(Vec::new()),
+            },
             RedisConnection::Predis(client) => {
                 match predis_call(client, "MGET", predis_arguments(ids))? {
                     Value::Array(values) if values.len() == ids.len() => {
@@ -957,6 +1041,7 @@ impl RedisStorage {
         let redis = match &self.redis {
             RedisConnection::Redis(redis) => redis,
             RedisConnection::Array(array) => array.instance_for(id),
+            RedisConnection::Cluster(cluster) => return Ok(cluster.exists(id)?.is_truthy()),
             RedisConnection::Predis(client) => {
                 return Ok(
                     predis_call(client, "EXISTS", predis_arguments(&[id.to_vec()]))?.is_truthy(),
@@ -972,7 +1057,7 @@ impl RedisStorage {
             return self.predis_clear(client, namespace);
         }
         let mut cleared = true;
-        for host in self.hosts() {
+        for host in self.hosts()? {
             if namespace.is_empty() {
                 cleared = host.flush_db()? && cleared;
                 continue;
@@ -1154,6 +1239,17 @@ impl RedisStorage {
             RedisConnection::Array(array) => {
                 for id in ids {
                     Self::delete_on(array.instance_for(id), std::slice::from_ref(id))?;
+                }
+            }
+            RedisConnection::Cluster(cluster) => {
+                if UNLINK.load(Ordering::Relaxed) {
+                    let ok = cluster
+                        .unlink(ids)
+                        .is_ok_and(|v| !matches!(v, Value::Bool(false)));
+                    UNLINK.store(ok, Ordering::Relaxed);
+                }
+                if !UNLINK.load(Ordering::Relaxed) {
+                    cluster.del(ids)?;
                 }
             }
             RedisConnection::Predis(client) => Self::predis_delete(client, ids)?,

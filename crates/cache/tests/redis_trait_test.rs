@@ -214,3 +214,40 @@ fn testPredisMasterAuthResolution() {
         assert_auth_matches_expected(expected, &parameters);
     }
 }
+
+/// `testCreateConnection` with `provideCreateConnection()`: the class of
+/// the connection of the first hosts of `REDIS_CLUSTER_HOSTS` (skipped
+/// without it, as upstream's is).
+#[test]
+fn testCreateConnection() {
+    if !redis_available() {
+        return;
+    }
+    let Some(hosts) = std::env::var("REDIS_CLUSTER_HOSTS")
+        .ok()
+        .filter(|h| !h.is_empty())
+    else {
+        eprintln!("REDIS_CLUSTER_HOSTS env var is not defined.");
+        return;
+    };
+    let hosts: Vec<String> = hosts.split(' ').map(|h| format!("host[{h}]")).collect();
+    let cases = [
+        (
+            format!("redis:?{}&redis_cluster=1", hosts[0]),
+            "RedisCluster",
+        ),
+        (
+            format!("redis:?{}&redis_cluster=true", hosts[0]),
+            "RedisCluster",
+        ),
+        (format!("redis:?{}", hosts[0]), php_redis::REDIS_CLASS),
+        (
+            format!("redis:?{}", hosts[..2.min(hosts.len())].join("&")),
+            redis_trait::REDIS_ARRAY_CLASS,
+        ),
+    ];
+    for (dsn, expected) in cases {
+        let connection = redis_trait::create_connection(&dsn, &PhpArray::new()).unwrap();
+        assert_eq!(expected, connection.class(), "{dsn}");
+    }
+}
