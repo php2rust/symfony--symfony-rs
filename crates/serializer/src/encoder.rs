@@ -55,6 +55,12 @@ pub trait EncoderInterface: Send + Sync {
         let _ = (format, context);
         None
     }
+
+    /// `TraceableEncoder::needsNormalization()` when this is a traceable
+    /// encoder (`$encoder instanceof TraceableEncoder`).
+    fn traceable_needs_normalization(&self) -> Option<bool> {
+        None
+    }
 }
 
 /// `DecoderInterface` (with `ContextAwareDecoderInterface`'s context).
@@ -132,6 +138,9 @@ impl ChainEncoder {
     /// `RuntimeException` when no encoder supports the format.
     pub fn needs_normalization(&self, format: &str, context: &Context) -> Result<bool> {
         let encoder = self.get_encoder(format, context)?;
+        if let Some(needs) = encoder.traceable_needs_normalization() {
+            return Ok(needs);
+        }
         if !encoder.is_normalization_aware() {
             return Ok(true);
         }

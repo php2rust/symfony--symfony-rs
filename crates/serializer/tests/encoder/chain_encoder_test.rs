@@ -192,3 +192,57 @@ fn testNeedsNormalizationNormalizationAware() {
 
     assert!(!sut.needs_normalization(FORMAT_1, &PhpArray::new()).unwrap());
 }
+
+/// `createStub(TraceableEncoder::class)` with `needsNormalization()` and
+/// `supportsEncoding()` configured.
+#[derive(Debug)]
+struct TraceableEncoderStub {
+    needs_normalization: bool,
+}
+
+impl EncoderInterface for TraceableEncoderStub {
+    fn encode(&self, _data: &Value, _format: &str, _context: &Context) -> Result<PhpString> {
+        Ok(PhpString::from(""))
+    }
+
+    fn supports_encoding(&self, _format: &str, _context: &Context) -> bool {
+        true
+    }
+
+    fn traceable_needs_normalization(&self) -> Option<bool> {
+        Some(self.needs_normalization)
+    }
+}
+
+impl SerializerComponent for TraceableEncoderStub {
+    fn debug_type(&self) -> String {
+        "MockObject_TraceableEncoder".to_owned()
+    }
+
+    fn as_encoder(&self) -> Option<&dyn EncoderInterface> {
+        Some(self)
+    }
+}
+
+#[test]
+fn testNeedsNormalizationTraceableEncoder() {
+    let traceable_encoder: Component = Arc::new(TraceableEncoderStub {
+        needs_normalization: true,
+    });
+
+    assert!(
+        ChainEncoder::new(vec![traceable_encoder])
+            .needs_normalization("format", &PhpArray::new())
+            .unwrap()
+    );
+
+    let traceable_encoder: Component = Arc::new(TraceableEncoderStub {
+        needs_normalization: false,
+    });
+
+    assert!(
+        !ChainEncoder::new(vec![traceable_encoder])
+            .needs_normalization("format", &PhpArray::new())
+            .unwrap()
+    );
+}

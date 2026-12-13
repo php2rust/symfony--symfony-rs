@@ -20,7 +20,7 @@ ErrorRenderer/FileLinkFormatter.php	FileLinkFormatter	64	ported	crates/error-han
 ErrorRenderer/HtmlErrorRenderer.php	HtmlErrorRenderer	241	ported	crates/error-handler/src/error_renderer/html_error_renderer.rs
 ErrorRenderer/SerializerErrorRenderer.php	SerializerErrorRenderer	52	ported	crates/framework-bundle/src/serializer_error_renderer.rs
 Exception/FlattenException.php	FlattenException	307	ported	crates/error-handler/src/exception/flatten_exception.rs
-Exception/SilencedErrorContext.php	SilencedErrorContext	40	pending	
+Exception/SilencedErrorContext.php	SilencedErrorContext	40	ported	crates/error-handler/src/exception/silenced_error_context.rs
 Internal/TentativeTypes.php	TentativeTypes	1626	pending	
 Resources/assets/images/symfony-ghost.svg.php	-	1	ported	crates/error-handler/src/error_renderer/views.rs
 Resources/bin/extract-tentative-return-types.php	-	55	pending	

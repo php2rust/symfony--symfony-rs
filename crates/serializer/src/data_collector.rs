@@ -1,0 +1,659 @@
+//! Port of Symfony\Component\Serializer\DataCollector\SerializerDataCollector.php:
+//! what the traceable serializer, normalizers and encoders report during
+//! a request, formatted for the profiler on kernel terminate.
+//!
+//! The `collect*()` methods take `&self` (the traceable objects share the
+//! collector, as PHP shares an object handle); they are the methods of
+//! [`TraceCollector`], which tests implement where upstream's tests mock
+//! the collector. `getMethodLocation()` gives `false` for `file` and
+//! `line`: a ported class has no PHP source file, as PHP's reflection
+//! answers for an internal class.
+//!
+//! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
+//!
+//! Upstream: symfony/serializer DataCollector/SerializerDataCollector.php
+
+use std::sync::{Mutex, PoisonError};
+
+use php_value::{Key, PhpArray, Value};
+use symfony_http_foundation::request::Request;
+use symfony_http_foundation::response::Response;
+use symfony_http_kernel::data_collector::{
+    DataCollector, DataCollectorInterface, LateDataCollectorInterface,
+};
+use symfony_http_kernel::exception::Throwable;
+
+use crate::Context;
+use crate::debug::DEBUG_TRACE_ID;
+use crate::php::ArrayExt as _;
+
+/// The methods of `DATA_TEMPLATE`, in its order.
+const METHODS: [&str; 6] = [
+    "serialize",
+    "deserialize",
+    "normalize",
+    "denormalize",
+    "encode",
+    "decode",
+];
+
+/// `DATA_TEMPLATE`.
+fn data_template() -> PhpArray {
+    let mut template = PhpArray::new();
+    for method in METHODS {
+        template.insert(method, Value::Array(PhpArray::new()));
+    }
+    template
+}
+
+/// What the traceable objects report: the `collect*()` methods of
+/// `SerializerDataCollector`.
+pub trait TraceCollector: Send + Sync {
+    /// `collectSerialize(...)`.
+    #[expect(clippy::too_many_arguments, reason = "upstream's signature")]
+    fn collect_serialize(
+        &self,
+        trace_id: &str,
+        data: &Value,
+        format: &str,
+        context: &Context,
+        time: f64,
+        caller: &PhpArray,
+        name: &str,
+    );
+
+    /// `collectDeserialize(...)`.
+    #[expect(clippy::too_many_arguments, reason = "upstream's signature")]
+    fn collect_deserialize(
+        &self,
+        trace_id: &str,
+        data: &Value,
+        ty: &str,
+        format: &str,
+        context: &Context,
+        time: f64,
+        caller: &PhpArray,
+        name: &str,
+    );
+
+    /// `collectNormalize(...)`.
+    #[expect(clippy::too_many_arguments, reason = "upstream's signature")]
+    fn collect_normalize(
+        &self,
+        trace_id: &str,
+        data: &Value,
+        format: Option<&str>,
+        context: &Context,
+        time: f64,
+        caller: &PhpArray,
+        name: &str,
+    );
+
+    /// `collectDenormalize(...)`.
+    #[expect(clippy::too_many_arguments, reason = "upstream's signature")]
+    fn collect_denormalize(
+        &self,
+        trace_id: &str,
+        data: &Value,
+        ty: &str,
+        format: Option<&str>,
+        context: &Context,
+        time: f64,
+        caller: &PhpArray,
+        name: &str,
+    );
+
+    /// `collectEncode(...)`.
+    #[expect(clippy::too_many_arguments, reason = "upstream's signature")]
+    fn collect_encode(
+        &self,
+        trace_id: &str,
+        data: &Value,
+        format: Option<&str>,
+        context: &Context,
+        time: f64,
+        caller: &PhpArray,
+        name: &str,
+    );
+
+    /// `collectDecode(...)`.
+    #[expect(clippy::too_many_arguments, reason = "upstream's signature")]
+    fn collect_decode(
+        &self,
+        trace_id: &str,
+        data: &Value,
+        format: Option<&str>,
+        context: &Context,
+        time: f64,
+        caller: &PhpArray,
+        name: &str,
+    );
+
+    /// `collectNormalization($traceId, $normalizer, $time, $name)`.
+    fn collect_normalization(&self, trace_id: &str, normalizer: &str, time: f64, name: &str);
+
+    /// `collectDenormalization($traceId, $normalizer, $time, $name)`.
+    fn collect_denormalization(&self, trace_id: &str, normalizer: &str, time: f64, name: &str);
+
+    /// `collectEncoding($traceId, $encoder, $time, $name)`.
+    fn collect_encoding(&self, trace_id: &str, encoder: &str, time: f64, name: &str);
+
+    /// `collectDecoding($traceId, $encoder, $time, $name)`.
+    fn collect_decoding(&self, trace_id: &str, encoder: &str, time: f64, name: &str);
+}
+
+#[derive(Default)]
+struct State {
+    base: DataCollector,
+    /// `$dataGroupedByName`, `None` when unset.
+    data_grouped_by_name: Option<PhpArray>,
+    /// `$collected`: trace id => what was collected for it.
+    collected: PhpArray,
+}
+
+/// `SerializerDataCollector`.
+#[derive(Default)]
+pub struct SerializerDataCollector {
+    state: Mutex<State>,
+}
+
+impl std::fmt::Debug for SerializerDataCollector {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("SerializerDataCollector")
+            .finish_non_exhaustive()
+    }
+}
+
+fn format_value(format: Option<&str>) -> Value {
+    format.map_or(Value::Null, Value::from)
+}
+
+fn array_of(value: Option<&Value>) -> PhpArray {
+    match value {
+        Some(Value::Array(array)) => array.clone(),
+        _ => PhpArray::new(),
+    }
+}
+
+fn float_of(value: Option<&Value>) -> f64 {
+    match value {
+        Some(Value::Float(f)) => *f,
+        #[expect(clippy::cast_precision_loss, reason = "PHP's int to float")]
+        Some(Value::Int(i)) => *i as f64,
+        _ => 0.0,
+    }
+}
+
+fn string_of(value: Option<&Value>) -> String {
+    value
+        .and_then(Value::to_php_string)
+        .map_or_else(String::new, |s| s.to_string_lossy().into_owned())
+}
+
+/// `getMethodLocation($class, $method)`: the short name of the class;
+/// `false` for its file and line (see the module documentation).
+fn method_location(class: &str) -> PhpArray {
+    let short = class.rsplit('\\').next().unwrap_or(class);
+    let mut location = PhpArray::new();
+    location.insert("class", Value::from(short));
+    location.insert("file", Value::Bool(false));
+    location.insert("line", Value::Bool(false));
+    location
+}
+
+/// `$a + $b`: the entries of `b` whose keys `a` lacks are added.
+fn union(mut a: PhpArray, b: &PhpArray) -> PhpArray {
+    for (key, value) in b.iter() {
+        if a.get(key).is_none() {
+            a.insert(key.clone(), value.clone());
+        }
+    }
+    a
+}
+
+impl State {
+    /// `$this->collected[$traceId] = array_merge($this->collected[$traceId]
+    /// ?? [], $entries, ['method' => $method])`.
+    fn merge(&mut self, trace_id: &str, entries: Vec<(&str, Value)>, method: &str) {
+        let key = Key::from(trace_id);
+        let mut collected = array_of(self.collected.get(&key));
+        for (name, value) in entries {
+            collected.insert(name, value);
+        }
+        collected.insert("method", Value::from(method));
+        self.collected.insert(key, Value::Array(collected));
+    }
+
+    /// `$this->collected[$traceId][$list][] = $entry`.
+    fn push(&mut self, trace_id: &str, list: &str, entry: PhpArray) {
+        let key = Key::from(trace_id);
+        let mut collected = array_of(self.collected.get(&key));
+        let mut items = array_of(collected.get_str(list));
+        let _ = items.push(Value::Array(entry));
+        collected.insert(list, Value::Array(items));
+        self.collected.insert(key, Value::Array(collected));
+    }
+
+    fn data(&self) -> PhpArray {
+        array_of(Some(&self.base.data))
+    }
+
+    /// `getDataGroupedByName()`.
+    fn grouped_by_name(&mut self) -> PhpArray {
+        if let Some(grouped) = &self.data_grouped_by_name {
+            return grouped.clone();
+        }
+        let mut grouped = PhpArray::new();
+        for (method, items) in self.data().iter() {
+            for item in array_of(Some(items)).values() {
+                let name = Key::from(string_of(array_of(Some(item)).get_str("name")).as_str());
+                let mut by_method = match grouped.get(&name) {
+                    Some(Value::Array(existing)) => existing.clone(),
+                    _ => data_template(),
+                };
+                let mut list = array_of(by_method.get(method));
+                let _ = list.push(item.clone());
+                by_method.insert(method.clone(), Value::Array(list));
+                grouped.insert(name, Value::Array(by_method));
+            }
+        }
+        self.data_grouped_by_name = Some(grouped.clone());
+        grouped
+    }
+
+    /// The `normalization`/`encoding` part of `lateCollect()`: the main
+    /// call (the last one) under `main_key`, and the others counted by
+    /// class.
+    fn calls(
+        data: &mut PhpArray,
+        collected: &PhpArray,
+        list: &str,
+        main_key: &str,
+        class_key: &str,
+    ) {
+        let mut calls: Vec<PhpArray> = match collected.get_str(list) {
+            Some(Value::Array(calls)) => calls.values().map(|v| array_of(Some(v))).collect(),
+            _ => return,
+        };
+        let Some(main) = calls.pop() else {
+            return;
+        };
+        let mut main_entry = PhpArray::new();
+        main_entry.insert("time", main.get_str("time").cloned().unwrap_or(Value::Null));
+        let main_class = string_of(main.get_str(class_key));
+        data.insert(
+            main_key,
+            Value::Array(union(main_entry, &method_location(&main_class))),
+        );
+
+        let mut by_class = PhpArray::new();
+        for call in calls {
+            let class = string_of(call.get_str(class_key));
+            let key = Key::from(class.as_str());
+            let mut entry = if let Some(Value::Array(entry)) = by_class.get(&key) {
+                entry.clone()
+            } else {
+                let mut entry = PhpArray::new();
+                entry.insert("time", Value::Int(0));
+                entry.insert("calls", Value::Int(0));
+                union(entry, &method_location(&class))
+            };
+            let count = match entry.get_str("calls") {
+                Some(Value::Int(count)) => *count,
+                _ => 0,
+            };
+            entry.insert("calls", Value::Int(count + 1));
+            let time = match entry.get_str("time") {
+                Some(Value::Int(0)) => float_of(call.get_str("time")),
+                other => float_of(other) + float_of(call.get_str("time")),
+            };
+            entry.insert("time", Value::Float(time));
+            by_class.insert(key, Value::Array(entry));
+        }
+        data.insert(list, Value::Array(by_class));
+    }
+}
+
+impl SerializerDataCollector {
+    /// `new SerializerDataCollector()`.
+    pub fn new() -> Self {
+        Self::default()
+    }
+
+    fn state(&self) -> std::sync::MutexGuard<'_, State> {
+        self.state.lock().unwrap_or_else(PoisonError::into_inner)
+    }
+
+    /// `getData($name)`: the data of all calls, or of the serializer
+    /// named `name`.
+    ///
+    /// # Panics
+    ///
+    /// For a name no call had ("Undefined array key" in PHP).
+    pub fn get_data(&self, name: Option<&str>) -> PhpArray {
+        let mut state = self.state();
+        match name {
+            None => state.data(),
+            Some(name) => match state.grouped_by_name().get_str(name) {
+                Some(Value::Array(data)) => data.clone(),
+                _ => panic!("Undefined array key \"{name}\""),
+            },
+        }
+    }
+
+    /// `getHandledCount($name)`.
+    pub fn get_handled_count(&self, name: Option<&str>) -> usize {
+        self.get_data(name)
+            .values()
+            .map(|items| array_of(Some(items)).len())
+            .sum()
+    }
+
+    /// `getTotalTime()`.
+    pub fn get_total_time(&self) -> f64 {
+        let mut total = 0.0;
+        let data = self.state().data();
+        for handled in data.values() {
+            for item in array_of(Some(handled)).values() {
+                total += float_of(array_of(Some(item)).get_str("time"));
+            }
+        }
+        total
+    }
+
+    /// `getSerializerNames()`.
+    pub fn get_serializer_names(&self) -> Vec<String> {
+        self.state()
+            .grouped_by_name()
+            .keys()
+            .map(|key| String::from_utf8_lossy(&key.bytes()).into_owned())
+            .collect()
+    }
+
+    fn collect_call(&self, trace_id: &str, entries: Vec<(&str, Value)>, method: &str) {
+        self.state().merge(trace_id, entries, method);
+    }
+}
+
+/// `unset($context[TraceableSerializer::DEBUG_TRACE_ID])`.
+fn without_trace_id(context: &Context) -> Value {
+    let mut context = context.clone();
+    context.remove(&Key::from(DEBUG_TRACE_ID));
+    Value::Array(context)
+}
+
+impl TraceCollector for SerializerDataCollector {
+    fn collect_serialize(
+        &self,
+        trace_id: &str,
+        data: &Value,
+        format: &str,
+        context: &Context,
+        time: f64,
+        caller: &PhpArray,
+        name: &str,
+    ) {
+        self.collect_call(
+            trace_id,
+            vec![
+                ("data", data.clone()),
+                ("format", Value::from(format)),
+                ("context", without_trace_id(context)),
+                ("time", Value::Float(time)),
+                ("caller", Value::Array(caller.clone())),
+                ("name", Value::from(name)),
+            ],
+            "serialize",
+        );
+    }
+
+    fn collect_deserialize(
+        &self,
+        trace_id: &str,
+        data: &Value,
+        ty: &str,
+        format: &str,
+        context: &Context,
+        time: f64,
+        caller: &PhpArray,
+        name: &str,
+    ) {
+        self.collect_call(
+            trace_id,
+            vec![
+                ("data", data.clone()),
+                ("format", Value::from(format)),
+                ("type", Value::from(ty)),
+                ("context", without_trace_id(context)),
+                ("time", Value::Float(time)),
+                ("caller", Value::Array(caller.clone())),
+                ("name", Value::from(name)),
+            ],
+            "deserialize",
+        );
+    }
+
+    fn collect_normalize(
+        &self,
+        trace_id: &str,
+        data: &Value,
+        format: Option<&str>,
+        context: &Context,
+        time: f64,
+        caller: &PhpArray,
+        name: &str,
+    ) {
+        self.collect_call(
+            trace_id,
+            vec![
+                ("data", data.clone()),
+                ("format", format_value(format)),
+                ("context", without_trace_id(context)),
+                ("time", Value::Float(time)),
+                ("caller", Value::Array(caller.clone())),
+                ("name", Value::from(name)),
+            ],
+            "normalize",
+        );
+    }
+
+    fn collect_denormalize(
+        &self,
+        trace_id: &str,
+        data: &Value,
+        ty: &str,
+        format: Option<&str>,
+        context: &Context,
+        time: f64,
+        caller: &PhpArray,
+        name: &str,
+    ) {
+        self.collect_call(
+            trace_id,
+            vec![
+                ("data", data.clone()),
+                ("format", format_value(format)),
+                ("type", Value::from(ty)),
+                ("context", without_trace_id(context)),
+                ("time", Value::Float(time)),
+                ("caller", Value::Array(caller.clone())),
+                ("name", Value::from(name)),
+            ],
+            "denormalize",
+        );
+    }
+
+    fn collect_encode(
+        &self,
+        trace_id: &str,
+        data: &Value,
+        format: Option<&str>,
+        context: &Context,
+        time: f64,
+        caller: &PhpArray,
+        name: &str,
+    ) {
+        self.collect_call(
+            trace_id,
+            vec![
+                ("data", data.clone()),
+                ("format", format_value(format)),
+                ("context", without_trace_id(context)),
+                ("time", Value::Float(time)),
+                ("caller", Value::Array(caller.clone())),
+                ("name", Value::from(name)),
+            ],
+            "encode",
+        );
+    }
+
+    fn collect_decode(
+        &self,
+        trace_id: &str,
+        data: &Value,
+        format: Option<&str>,
+        context: &Context,
+        time: f64,
+        caller: &PhpArray,
+        name: &str,
+    ) {
+        self.collect_call(
+            trace_id,
+            vec![
+                ("data", data.clone()),
+                ("format", format_value(format)),
+                ("context", without_trace_id(context)),
+                ("time", Value::Float(time)),
+                ("caller", Value::Array(caller.clone())),
+                ("name", Value::from(name)),
+            ],
+            "decode",
+        );
+    }
+
+    fn collect_normalization(&self, trace_id: &str, normalizer: &str, time: f64, name: &str) {
+        self.state().push(
+            trace_id,
+            "normalization",
+            call_entry("normalizer", normalizer, "normalize", time, name),
+        );
+    }
+
+    fn collect_denormalization(&self, trace_id: &str, normalizer: &str, time: f64, name: &str) {
+        self.state().push(
+            trace_id,
+            "normalization",
+            call_entry("normalizer", normalizer, "denormalize", time, name),
+        );
+    }
+
+    fn collect_encoding(&self, trace_id: &str, encoder: &str, time: f64, name: &str) {
+        self.state().push(
+            trace_id,
+            "encoding",
+            call_entry("encoder", encoder, "encode", time, name),
+        );
+    }
+
+    fn collect_decoding(&self, trace_id: &str, encoder: &str, time: f64, name: &str) {
+        self.state().push(
+            trace_id,
+            "encoding",
+            call_entry("encoder", encoder, "decode", time, name),
+        );
+    }
+}
+
+/// `compact('normalizer'|'encoder', 'method', 'time', 'name')`.
+fn call_entry(class_key: &str, class: &str, method: &str, time: f64, name: &str) -> PhpArray {
+    let mut entry = PhpArray::new();
+    entry.insert(class_key, Value::from(class));
+    entry.insert("method", Value::from(method));
+    entry.insert("time", Value::Float(time));
+    entry.insert("name", Value::from(name));
+    entry
+}
+
+impl DataCollectorInterface for SerializerDataCollector {
+    fn collect(
+        &mut self,
+        _request: &Request,
+        _response: &Response,
+        _exception: Option<&Throwable>,
+    ) {
+        // Everything is collected during the request, and formatted on kernel terminate.
+    }
+
+    fn get_name(&self) -> String {
+        "serializer".to_owned()
+    }
+
+    fn reset(&mut self) {
+        let mut state = self.state();
+        state.base.data = Value::Array(PhpArray::new());
+        state.data_grouped_by_name = None;
+        state.collected = PhpArray::new();
+    }
+}
+
+impl LateDataCollectorInterface for SerializerDataCollector {
+    fn late_collect(&mut self) {
+        let mut state = self.state();
+        let mut result = data_template();
+        let collected = std::mem::take(&mut state.collected);
+        for collected in collected.values() {
+            let collected = array_of(Some(collected));
+            // `isset($collected['data'])`
+            let Some(data_value) = collected
+                .get_str("data")
+                .filter(|v| !matches!(v, Value::Null))
+            else {
+                continue;
+            };
+            let mut data = PhpArray::new();
+            data.insert("data", Value::new_object(state.base.clone_var(data_value)));
+            data.insert("dataType", Value::from(data_value.debug_type()));
+            data.insert(
+                "type",
+                collected.get_str("type").cloned().unwrap_or(Value::Null),
+            );
+            data.insert(
+                "format",
+                collected.get_str("format").cloned().unwrap_or(Value::Null),
+            );
+            data.insert(
+                "time",
+                collected.get_str("time").cloned().unwrap_or(Value::Null),
+            );
+            let context = collected.get_str("context").cloned().unwrap_or(Value::Null);
+            data.insert("context", Value::new_object(state.base.clone_var(&context)));
+            data.insert("normalization", Value::Array(PhpArray::new()));
+            data.insert("encoding", Value::Array(PhpArray::new()));
+            data.insert(
+                "caller",
+                collected.get_str("caller").cloned().unwrap_or(Value::Null),
+            );
+            data.insert(
+                "name",
+                collected.get_str("name").cloned().unwrap_or(Value::Null),
+            );
+
+            State::calls(
+                &mut data,
+                &collected,
+                "normalization",
+                "normalizer",
+                "normalizer",
+            );
+            State::calls(&mut data, &collected, "encoding", "encoder", "encoder");
+
+            let method = string_of(collected.get_str("method"));
+            let mut list = array_of(result.get_str(&method));
+            let _ = list.push(Value::Array(data));
+            result.insert(method.as_str(), Value::Array(list));
+        }
+        state.collected = collected;
+        state.base.data = Value::Array(result);
+        state.data_grouped_by_name = None;
+    }
+}

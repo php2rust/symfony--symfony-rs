@@ -61,7 +61,7 @@ DataCollector/DumpDataCollector.php	DumpDataCollector	246	pending
 DataCollector/EventDataCollector.php	EventDataCollector	83	pending	
 DataCollector/ExceptionDataCollector.php	ExceptionDataCollector	43	pending	
 DataCollector/LateDataCollectorInterface.php	LateDataCollectorInterface	5	ported	crates/http-kernel/src/data_collector/late_data_collector_interface.rs
-DataCollector/LoggerDataCollector.php	LoggerDataCollector	262	pending	
+DataCollector/LoggerDataCollector.php	LoggerDataCollector	262	ported	crates/http-kernel/src/data_collector/logger_data_collector.rs
 DataCollector/MemoryDataCollector.php	MemoryDataCollector	63	ported	crates/http-kernel/src/data_collector/memory_data_collector.rs
 DataCollector/RequestDataCollector.php	RequestDataCollector	422	ported	crates/http-kernel/src/data_collector/request_data_collector.rs
 DataCollector/RouterDataCollector.php	RouterDataCollector	57	ported	crates/http-kernel/src/data_collector/router_data_collector.rs
@@ -167,7 +167,7 @@ Kernel.php	Kernel	230	ported	crates/http-kernel/src/kernel.rs
 KernelEvents.php	KernelEvents	30	ported	crates/http-kernel/src/http_kernel.rs
 KernelInterface.php	KernelInterface	12	ported	crates/http-kernel/src/kernel.rs
 Log/DebugLoggerConfigurator.php	DebugLoggerConfigurator	33	pending	
-Log/DebugLoggerInterface.php	DebugLoggerInterface	8	pending	
+Log/DebugLoggerInterface.php	DebugLoggerInterface	8	ported	crates/http-kernel/src/log/debug_logger_interface.rs
 Log/Logger.php	Logger	140	ported	crates/http-kernel/src/log/logger.rs
 Profiler/FileProfilerStorage.php	FileProfilerStorage	255	ported	crates/http-kernel/src/profiler/file_profiler_storage.rs
 Profiler/Profile.php	Profile	162	ported	crates/http-kernel/src/profiler/profile.rs

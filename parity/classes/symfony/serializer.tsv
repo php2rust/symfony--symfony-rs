@@ -29,10 +29,10 @@ Context/Normalizer/PropertyNormalizerContextBuilder.php	PropertyNormalizerContex
 Context/Normalizer/UidNormalizerContextBuilder.php	UidNormalizerContextBuilder	16	ported	crates/serializer/src/context/normalizer.rs
 Context/Normalizer/UnwrappingDenormalizerContextBuilder.php	UnwrappingDenormalizerContextBuilder	23	ported	crates/serializer/src/context/normalizer.rs
 Context/SerializerContextBuilder.php	SerializerContextBuilder	19	ported	crates/serializer/src/context.rs
-DataCollector/SerializerDataCollector.php	SerializerDataCollector	193	pending	
-Debug/TraceableEncoder.php	TraceableEncoder	71	pending	
-Debug/TraceableNormalizer.php	TraceableNormalizer	86	pending	
-Debug/TraceableSerializer.php	TraceableSerializer	120	pending	
+DataCollector/SerializerDataCollector.php	SerializerDataCollector	193	ported	crates/serializer/src/data_collector.rs
+Debug/TraceableEncoder.php	TraceableEncoder	71	ported	crates/serializer/src/debug.rs
+Debug/TraceableNormalizer.php	TraceableNormalizer	86	ported	crates/serializer/src/debug.rs
+Debug/TraceableSerializer.php	TraceableSerializer	120	ported	crates/serializer/src/debug.rs
 DependencyInjection/AttributeMetadataPass.php	AttributeMetadataPass	102	ported	crates/serializer/src/dependency_injection/attribute_metadata_pass.rs
 DependencyInjection/NamedSerializerNestedNormalizersPass.php	NamedSerializerNestedNormalizersPass	149	ported	crates/serializer/src/dependency_injection/named_serializer_nested_normalizers_pass.rs
 DependencyInjection/SerializerPass.php	SerializerPass	228	ported	crates/serializer/src/dependency_injection/serializer_pass.rs
