@@ -524,6 +524,12 @@ impl CacheItemPoolInterface for ArrayAdapter {
 }
 
 impl AdapterInterface for ArrayAdapter {
+    fn as_cache(
+        &self,
+    ) -> Option<&dyn symfony_cache_contracts::CacheInterface<Item = crate::CacheItem>> {
+        Some(self)
+    }
+
     fn clear_prefix(&self, prefix: &[u8]) -> bool {
         if !prefix.is_empty() {
             let now = self.current_time();

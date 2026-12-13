@@ -16,10 +16,12 @@ use php_value::date_interval::DateInterval;
 use php_value::{Key, PhpArray, PhpString, Value};
 use psr_cache::{CacheItemInterface, Throwable, Ttl};
 use psr_log::{LoggerInterface, context};
-use symfony_cache_contracts::{ItemInterface, METADATA_TAGS, RESERVED_CHARACTERS};
+use symfony_cache_contracts::{ItemInterface, METADATA_EXPIRY, METADATA_TAGS, RESERVED_CHARACTERS};
 use symfony_clock::PsrClockInterface;
 
 use crate::exception::Exception;
+use crate::proxy_adapter::InnerItem;
+use crate::value_wrapper::{self, Packed, ValueWrapper};
 
 /// A clock a pool and its items share (`?ClockInterface $clock`).
 pub type SharedPsrClock = Arc<dyn PsrClockInterface>;
@@ -72,6 +74,11 @@ pub struct CacheItem {
     pub(crate) new_metadata: PhpArray,
     pub(crate) is_taggable: bool,
     pub(crate) clock: Option<SharedPsrClock>,
+    /// `innerItem`: the item of the pool a `ProxyAdapter` wraps, which
+    /// the proxy saves again when this item comes back to it.
+    pub(crate) inner_item: Option<Arc<dyn InnerItem>>,
+    /// `poolHash`: the id of the pool `inner_item` comes from.
+    pub(crate) pool_hash: Option<usize>,
 }
 
 impl CacheItem {
@@ -111,6 +118,13 @@ impl CacheItem {
             key: key.to_vec(),
             ..Self::default()
         }
+    }
+
+    /// The `expiry` property, which upstream's tests read with
+    /// reflection: the Unix time the item expires at, `None` for the
+    /// pool's default.
+    pub const fn expiry(&self) -> Option<f64> {
+        self.expiry
     }
 
     /// The tags `tag()` added, as `newMetadata[METADATA_TAGS]` holds them
@@ -179,6 +193,55 @@ impl CacheItem {
         Some(text)
     }
 
+    /// `pack()`: the value, or a `ValueWrapper` (as the object a pool
+    /// stores) with the new metadata and the expiry, merged with the
+    /// metadata of a value that is a wrapper already.
+    pub(crate) fn pack(&self) -> Value {
+        if self.new_metadata.is_empty() {
+            return self.value.clone();
+        }
+        let mut metadata = self.new_metadata.clone();
+        if metadata.get(&Key::from(METADATA_EXPIRY)).is_none() {
+            metadata.insert(
+                METADATA_EXPIRY,
+                self.expiry.map_or(Value::Null, Value::Float),
+            );
+        }
+        let wrapper = match crate::marshaller::unpack(self.value.clone()) {
+            Some(Packed::Wrapped(inner)) => {
+                for (key, value) in inner.metadata.iter() {
+                    if metadata.get(key).is_none() {
+                        metadata.insert(key.clone(), value.clone());
+                    }
+                }
+                ValueWrapper::new(inner.value, metadata)
+            }
+            _ => ValueWrapper::new(self.value.clone(), metadata),
+        };
+        crate::marshaller::pack(&Packed::Wrapped(wrapper))
+    }
+
+    /// `unpack()`: takes the value and metadata out of a `ValueWrapper`
+    /// (or the array of a pool populated before Symfony 6.1); `false` when
+    /// the value is neither.
+    pub(crate) fn unpack(&mut self) -> bool {
+        match crate::marshaller::unpack(self.value.clone()) {
+            Some(Packed::Wrapped(wrapper)) => {
+                self.value = wrapper.value;
+                self.metadata = wrapper.metadata.into();
+                true
+            }
+            _ => match value_wrapper::unpack_legacy(&self.value) {
+                Some((value, metadata)) => {
+                    self.value = value;
+                    self.metadata = metadata.into();
+                    true
+                }
+                None => false,
+            },
+        }
+    }
+
     /// The current time as the item sees it: its clock, or
     /// `microtime(true)`.
     pub(crate) fn now(&self) -> f64 {
@@ -195,6 +258,12 @@ pub(crate) fn now(clock: Option<&dyn PsrClockInterface>) -> f64 {
 /// phpunit-bridge's `ClockMock` does).
 pub(crate) fn microtime() -> f64 {
     php_value::clock::microtime()
+}
+
+/// `\DateTimeImmutable::createFromFormat('U.u', \sprintf('%.6F',
+/// $expiry))`: the date an expiry stands for, to the microsecond.
+pub(crate) fn expiry_date(expiry: f64) -> Option<DateTimeImmutable> {
+    DateTimeImmutable::create_from_format("U.u", &format!("{expiry:.6}"), None).ok()
 }
 
 /// `(float) $date->format('U.u')`.

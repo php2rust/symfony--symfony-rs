@@ -15,10 +15,10 @@
 //! upstream's `RuntimeException`.
 //!
 //! When `unserialize()` fails, PHP's notice gives the offset where it
-//! failed (`unserialize(): Error at offset X of Y bytes`); php-value's
-//! `unserialize()` gives no offset, so the `DomainException` says
-//! "Failed to unserialize values.", upstream's message when there is no
-//! last error.
+//! failed (`unserialize(): Error at offset X of Y bytes`, read again
+//! from a second `unserialize()` that collects its warnings, as
+//! php-value has no `error_get_last()`); "Failed to unserialize values."
+//! when there is none.
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
@@ -30,8 +30,8 @@ use std::sync::{Arc, LazyLock, PoisonError, RwLock};
 
 use php_value::constants::Registry;
 use php_value::object::GenericObject;
-use php_value::serialize::{Classes, Constructor, serialize, unserialize};
-use php_value::{PhpArray, PhpString, Value};
+use php_value::serialize::{Classes, Constructor, Unserializer, serialize};
+use php_value::{PhpArray, PhpString, Value, error_handler};
 use psr_cache::Throwable;
 
 use crate::exception::{Exception, Kind};
@@ -48,7 +48,7 @@ pub struct PhpException {
 }
 
 impl PhpException {
-    fn thrown(class: &'static str, message: impl Into<String>) -> Throwable {
+    pub(crate) fn thrown(class: &'static str, message: impl Into<String>) -> Throwable {
         Arc::new(Self {
             class,
             message: message.into(),
@@ -194,11 +194,21 @@ impl MarshallerInterface for DefaultMarshaller {
             ));
         }
         let classes = CLASSES.read().unwrap_or_else(PoisonError::into_inner);
-        let Some(unserialized) = unserialize(value, &classes, &Registry::empty()) else {
-            return Err(PhpException::thrown(
-                "DomainException",
-                "Failed to unserialize values.",
-            ));
+        let constants = Registry::empty();
+        let reader = Unserializer::new(&classes, &constants);
+        // the warnings go to the error handler, which may throw
+        let Some(unserialized) = reader
+            .unserialize(value)
+            .map_err(|thrown| Arc::new(thrown) as Throwable)?
+        else {
+            // error_get_last(): the warning of the failed unserialize(),
+            // read again without the error handler
+            let (_, errors) = error_handler::collect(|| reader.unserialize(value));
+            let message = errors.last().map_or_else(
+                || "Failed to unserialize values.".to_owned(),
+                |e| String::from_utf8_lossy(e.message.as_bytes()).into_owned(),
+            );
+            return Err(PhpException::thrown("DomainException", message));
         };
         if let Some(class) = incomplete_class(&unserialized) {
             return Err(PhpException::thrown(

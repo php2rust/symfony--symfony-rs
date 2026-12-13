@@ -23,22 +23,17 @@ use indexmap::IndexMap;
 use php_value::{Key, PhpArray, PhpString, Value};
 use psr_cache::{CacheItemInterface, CacheItemPoolInterface, Throwable};
 use psr_log::LoggerInterface;
-use symfony_cache_contracts::{
-    CacheInterface, Callback, METADATA_CTIME, METADATA_EXPIRY, NamespacedPoolInterface,
-};
+use symfony_cache_contracts::{CacheInterface, Callback, METADATA_EXPIRY, NamespacedPoolInterface};
 
+use crate::abstract_tag_aware_adapter::TagStorage;
 use crate::cache_item::{CacheItem, microtime};
 use crate::exception::Exception;
 use crate::php_files_adapter::PhpFiles;
-use crate::value_wrapper::{Packed, ValueWrapper};
+use crate::value_wrapper::{self, Packed, ValueWrapper};
 use crate::{PruneableInterface, ResettableInterface, contracts_trait};
 
 /// `AbstractAdapter::class`.
 pub const CLASS: &str = "Symfony\\Component\\Cache\\Adapter\\AbstractAdapter";
-
-/// `CacheItem::METADATA_EXPIRY_OFFSET`, for the packed metadata of pools
-/// written before Symfony 6.1.
-const METADATA_EXPIRY_OFFSET: i64 = 1_527_506_807;
 
 /// The storage an [`AbstractAdapter`] works on: the methods a subclass
 /// implements.
@@ -70,6 +65,12 @@ pub trait Backend: Send + Sync + Sized {
     /// `doSave($values, $lifetime)`: `true` when every value was saved.
     fn do_save(&self, values: &[(Vec<u8>, Packed)], lifetime: i64) -> Result<bool, Throwable>;
 
+    /// The storage of an `AbstractTagAwareAdapter`, which stores the
+    /// tags beside the values; `None` for an `AbstractAdapter`.
+    fn tag_storage(&self) -> Option<&dyn TagStorage> {
+        None
+    }
+
     /// `prune()` when the storage implements `PruneableInterface`, else
     /// `None`.
     fn prune_storage(&self) -> Option<bool> {
@@ -82,14 +83,14 @@ pub trait Backend: Send + Sync + Sized {
 }
 
 #[derive(Debug, Clone)]
-struct State {
+pub(crate) struct State {
     /// `$this->rootNamespace`.
-    root_namespace: Vec<u8>,
-    namespace: Vec<u8>,
-    default_lifetime: i64,
+    pub(crate) root_namespace: Vec<u8>,
+    pub(crate) namespace: Vec<u8>,
+    pub(crate) default_lifetime: i64,
     namespace_version: Vec<u8>,
     versioning_is_enabled: bool,
-    deferred: IndexMap<Vec<u8>, CacheItem>,
+    pub(crate) deferred: IndexMap<Vec<u8>, CacheItem>,
     ids: IndexMap<Vec<u8>, Vec<u8>>,
 }
 
@@ -112,11 +113,11 @@ fn lock<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
     mutex.lock().unwrap_or_else(PoisonError::into_inner)
 }
 
-fn bytes(text: &[u8]) -> Value {
+pub(crate) fn bytes(text: &[u8]) -> Value {
     Value::String(PhpString::from(text.to_vec()))
 }
 
-fn shown(text: &[u8]) -> String {
+pub(crate) fn shown(text: &[u8]) -> String {
     String::from_utf8_lossy(text).into_owned()
 }
 
@@ -207,13 +208,18 @@ impl<B: Backend> AbstractAdapter<B> {
         *lock(&self.logger) = Some(logger);
     }
 
-    fn state(&self) -> MutexGuard<'_, State> {
+    pub(crate) fn state(&self) -> MutexGuard<'_, State> {
         lock(&self.state)
     }
 
     /// `CacheItem::log($this->logger, $message, $context)` with
     /// `'cache-adapter' => get_debug_type($this)`.
-    fn log(&self, message: &str, mut pairs: Vec<(&str, Value)>, error: Option<&Throwable>) {
+    pub(crate) fn log(
+        &self,
+        message: &str,
+        mut pairs: Vec<(&str, Value)>,
+        error: Option<&Throwable>,
+    ) {
         let logger = lock(&self.logger).clone();
         if let Some(error) = error {
             pairs.push(("exception", Value::from(error.to_string())));
@@ -263,8 +269,19 @@ impl<B: Backend> AbstractAdapter<B> {
     }
 
     /// `getId($key)`.
-    fn get_id(&self, state: &mut State, key: &[u8]) -> Result<Vec<u8>, Throwable> {
-        let mut namespace = state.namespace.clone();
+    pub(crate) fn get_id(&self, state: &mut State, key: &[u8]) -> Result<Vec<u8>, Throwable> {
+        self.get_id_in(state, key, None)
+    }
+
+    /// `getId($key, $namespace)`: the id under another namespace than
+    /// the pool's (`None`).
+    pub(crate) fn get_id_in(
+        &self,
+        state: &mut State,
+        key: &[u8],
+        namespace: Option<&[u8]>,
+    ) -> Result<Vec<u8>, Throwable> {
+        let mut namespace = namespace.map_or_else(|| state.namespace.clone(), <[u8]>::to_vec);
         if !state.namespace_version.is_empty() {
             namespace.extend_from_slice(&state.namespace_version);
         } else if state.versioning_is_enabled {
@@ -330,8 +347,12 @@ impl<B: Backend> AbstractAdapter<B> {
         Ok(namespace)
     }
 
-    /// `$createCacheItem($key, $value, $isHit)`, with `unpack()`.
-    fn create_cache_item(key: &[u8], value: Option<Packed>, is_hit: bool) -> CacheItem {
+    /// `$createCacheItem($key, $value, $isHit)`, with `unpack()`; an
+    /// `AbstractTagAwareAdapter`'s for a tag storage.
+    fn create_cache_item(&self, key: &[u8], value: Option<Packed>, is_hit: bool) -> CacheItem {
+        if self.backend.tag_storage().is_some() {
+            return crate::abstract_tag_aware_adapter::create_cache_item(key, value, is_hit);
+        }
         let mut item = CacheItem::with_key(key);
         item.is_hit = is_hit;
         match value {
@@ -341,7 +362,7 @@ impl<B: Backend> AbstractAdapter<B> {
                 item.metadata = wrapper.metadata.into();
             }
             Some(Packed::Value(value)) => {
-                if let Some((value, metadata)) = unpack_legacy(&value) {
+                if let Some((value, metadata)) = value_wrapper::unpack_legacy(&value) {
                     item.value = value;
                     item.metadata = metadata.into();
                 } else {
@@ -391,7 +412,7 @@ impl<B: Backend> AbstractAdapter<B> {
         Ok((by_lifetime, expired_ids))
     }
 
-    fn log_save_failure(
+    pub(crate) fn log_save_failure(
         &self,
         state: &State,
         id: &[u8],
@@ -407,7 +428,10 @@ impl<B: Backend> AbstractAdapter<B> {
         self.log(&message, vec![("key", bytes(key))], error);
     }
 
-    fn commit_locked(&self, state: &mut State) -> bool {
+    pub(crate) fn commit_locked(&self, state: &mut State) -> bool {
+        if let Some(storage) = self.backend.tag_storage() {
+            return self.commit_tagged(state, storage);
+        }
         let mut ok = true;
         let deferred = std::mem::take(&mut state.deferred);
         let Ok((by_lifetime, expired_ids)) = self.merge_by_lifetime(state, deferred) else {
@@ -453,6 +477,14 @@ impl<B: Backend> AbstractAdapter<B> {
             self.log_save_failure(state, &id, &value, result.as_ref().err());
         }
         ok
+    }
+
+    /// `getId($key)`, which is protected: upstream's tests call it with
+    /// reflection. Errs with an `InvalidArgumentException` for an invalid
+    /// key.
+    pub fn id(&self, key: &[u8]) -> Result<Vec<u8>, Throwable> {
+        let mut state = self.state();
+        self.get_id(&mut state, key)
     }
 
     /// `enableVersioning($enable)`: the previous state.
@@ -546,32 +578,6 @@ fn pack(item: &CacheItem) -> Packed {
     Packed::Wrapped(ValueWrapper::new(item.value.clone(), metadata))
 }
 
-/// `unpack()` of a value packed before Symfony 6.1: an array of one
-/// element under a 10-byte key `"\x9D" . pack('VN', $expiry, $ctime) .
-/// "\x5F"`.
-fn unpack_legacy(value: &Value) -> Option<(Value, PhpArray)> {
-    let Value::Array(array) = value else {
-        return None;
-    };
-    if array.len() != 1 {
-        return None;
-    }
-    let (key, inner) = array.first()?;
-    let k = match key {
-        Key::Int(i) => i.to_string().into_bytes(),
-        Key::Str(s) => s.as_bytes().to_vec(),
-    };
-    if k.len() != 10 || k[0] != 0x9d || k[5] != 0 || k[9] != 0x5f {
-        return None;
-    }
-    let expiry = i64::from(u32::from_le_bytes([k[1], k[2], k[3], k[4]]));
-    let ctime = i64::from(u32::from_be_bytes([k[5], k[6], k[7], k[8]]));
-    let mut metadata = PhpArray::new();
-    metadata.insert(METADATA_EXPIRY, Value::Int(expiry + METADATA_EXPIRY_OFFSET));
-    metadata.insert(METADATA_CTIME, Value::Int(ctime));
-    Some((inner.clone(), metadata))
-}
-
 impl<B: Backend> CacheItemPoolInterface for AbstractAdapter<B> {
     type Item = CacheItem;
 
@@ -586,7 +592,7 @@ impl<B: Backend> CacheItemPoolInterface for AbstractAdapter<B> {
             Ok(values) => {
                 let value = values.into_iter().last().map(|(_, v)| v);
                 let is_hit = value.is_some();
-                Ok(Self::create_cache_item(key, value, is_hit))
+                Ok(self.create_cache_item(key, value, is_hit))
             }
             Err(e) => {
                 self.log(
@@ -594,7 +600,7 @@ impl<B: Backend> CacheItemPoolInterface for AbstractAdapter<B> {
                     vec![("key", bytes(key))],
                     Some(&e),
                 );
-                Ok(Self::create_cache_item(key, None, false))
+                Ok(self.create_cache_item(key, None, false))
             }
         }
     }
@@ -655,10 +661,10 @@ impl<B: Backend> CacheItemPoolInterface for AbstractAdapter<B> {
                 );
                 break;
             };
-            items.push(Self::create_cache_item(&key, Some(value), true));
+            items.push(self.create_cache_item(&key, Some(value), true));
         }
         for key in by_id.into_values() {
-            items.push(Self::create_cache_item(&key, None, false));
+            items.push(self.create_cache_item(&key, None, false));
         }
         Ok(items)
     }
@@ -700,6 +706,9 @@ impl<B: Backend> CacheItemPoolInterface for AbstractAdapter<B> {
             state.deferred.shift_remove(key);
         }
         drop(state);
+        if let Some(storage) = self.backend.tag_storage() {
+            return Ok(self.delete_tagged(&ids, storage));
+        }
         let all: Vec<Vec<u8>> = ids.values().cloned().collect();
         if matches!(self.backend.do_delete(&all), Ok(true)) {
             return Ok(true);
@@ -744,6 +753,12 @@ impl<B: Backend> CacheItemPoolInterface for AbstractAdapter<B> {
 }
 
 impl<B: Backend + 'static> crate::AdapterInterface for AbstractAdapter<B> {
+    fn as_cache(
+        &self,
+    ) -> Option<&dyn symfony_cache_contracts::CacheInterface<Item = crate::CacheItem>> {
+        Some(self)
+    }
+
     fn clear_prefix(&self, prefix: &[u8]) -> bool {
         self.clear_with_prefix(prefix)
     }
@@ -792,6 +807,7 @@ impl<B: Backend> CacheInterface for AbstractAdapter<B> {
             callback,
             beta,
             metadata,
+            None,
         )
     }
 

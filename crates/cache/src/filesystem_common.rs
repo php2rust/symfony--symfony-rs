@@ -89,6 +89,12 @@ impl FilesystemCommon {
     /// `getFile($id, $mkdir)`: the file of an id, in a two-level directory
     /// named after its hash (created when `mkdir`).
     pub fn get_file(&self, id: &[u8], mkdir: bool) -> Vec<u8> {
+        self.get_file_in(id, mkdir, None)
+    }
+
+    /// `getFile($id, $mkdir, $directory)`: in another directory than the
+    /// pool's (`None`), which ends with a `/`.
+    pub fn get_file_in(&self, id: &[u8], mkdir: bool, directory: Option<&[u8]>) -> Vec<u8> {
         // Use xxh128 to favor speed over security, which is not an issue here
         let mut input = self.class.as_bytes().to_vec();
         input.extend_from_slice(id);
@@ -98,7 +104,7 @@ impl FilesystemCommon {
             .into_iter()
             .map(|c| if c == b'/' { b'-' } else { c })
             .collect();
-        let mut dir = self.directory.clone();
+        let mut dir = directory.unwrap_or(&self.directory).to_vec();
         dir.push(hash[0].to_ascii_uppercase());
         dir.push(b'/');
         dir.push(hash[1].to_ascii_uppercase());
@@ -112,7 +118,12 @@ impl FilesystemCommon {
 
     /// `scanHashDir($directory)`: the files of the hashed directories.
     pub(crate) fn scan_hash_dir(&self) -> Vec<Vec<u8>> {
-        let directory = &self.directory;
+        Self::scan_hash_dir_in(&self.directory)
+    }
+
+    /// `scanHashDir($directory)` of another directory (ending with a `/`).
+    pub(crate) fn scan_hash_dir_in(directory: &[u8]) -> Vec<Vec<u8>> {
+        let directory = &directory.to_vec();
         let mut files = Vec::new();
         if !finder::is_dir(directory) {
             return files;
@@ -185,6 +196,17 @@ impl FilesystemCommon {
             .into_iter()
             .map(|c| if c == b'/' { b'-' } else { c })
             .collect())
+    }
+
+    /// `$this->tmpSuffix ??= ...`: the suffix of the temporary names.
+    pub(crate) fn tmp_suffix(&self) -> Result<Vec<u8>, Throwable> {
+        let mut suffix = lock(&self.tmp_suffix);
+        if let Some(suffix) = suffix.as_ref() {
+            return Ok(suffix.clone());
+        }
+        let new_suffix = Self::new_tmp_suffix()?;
+        *suffix = Some(new_suffix.clone());
+        Ok(new_suffix)
     }
 
     /// `write($file, $data, $expiresAt)`: writes a temporary file, sets

@@ -31,13 +31,20 @@ use symfony_cache_contracts::{
 /// A test class: the pool its `createCachePool()` makes.
 pub trait Case {
     /// The pool.
-    type Pool: AdapterInterface + CacheInterface<Item = CacheItem> + NamespacedPoolInterface;
+    type Pool: AdapterInterface + CacheInterface<Item = CacheItem>;
 
     /// A name for the test's directory.
     const LABEL: &'static str;
 
     /// `createCachePool($defaultLifetime)`, in `dir`.
     fn create(dir: &[u8], default_lifetime: i64) -> Self::Pool;
+
+    /// `createCachePool($defaultLifetime, $testMethod)`: the pool of a
+    /// test method that wants another one, else [`Case::create`].
+    fn create_for(dir: &[u8], default_lifetime: i64, test: &str) -> Self::Pool {
+        let _ = test;
+        Self::create(dir, default_lifetime)
+    }
 }
 
 /// A test class whose pool keeps one file per item and prunes them.
@@ -132,7 +139,7 @@ pub fn create_cache_pool_with<C: Case>(test: &str, default_lifetime: i64) -> Poo
     ));
     let _ = std::fs::remove_dir_all(&dir);
     let bytes = php_value::path::from_path(&dir);
-    let cache = C::create(&bytes, default_lifetime);
+    let cache = C::create_for(&bytes, default_lifetime, test);
     Pool { cache, dir }
 }
 
@@ -528,7 +535,10 @@ pub fn test_errors_dont_invalidate<C: Case>() {
     assert_eq!(cache.get_item(b"foo").unwrap().get(), Value::from("bar"));
 }
 
-pub fn test_namespaces<C: Case>() {
+pub fn test_namespaces<C: Case>()
+where
+    C::Pool: NamespacedPoolInterface,
+{
     let _clock = time_sensitive();
     let cache = create_cache_pool::<C>("testNamespaces");
 
