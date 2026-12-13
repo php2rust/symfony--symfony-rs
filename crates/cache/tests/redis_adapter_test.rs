@@ -67,7 +67,7 @@ pub fn options(pairs: &[(&str, Value)]) -> PhpArray {
 
 /// `self::$redis`: `createConnection('redis://'.REDIS_HOST, ['lazy' =>
 /// true])`, a `RedisProxy`.
-fn shared_redis() -> RedisConnection {
+pub fn shared_redis() -> RedisConnection {
     static REDIS: OnceLock<RedisConnection> = OnceLock::new();
     REDIS
         .get_or_init(|| {
@@ -263,6 +263,11 @@ fn redis_of(connection: &RedisConnection) -> &Redis {
 
 #[test]
 fn testCreateHostConnection() {
+    create_host_connection();
+}
+
+/// `testCreateHostConnection`, which RedisTagAwareAdapterTest.php inherits.
+pub fn create_host_connection() {
     if !redis_available() {
         return;
     }
@@ -280,6 +285,11 @@ fn testCreateHostConnection() {
 
 #[test]
 fn testCreateSocketConnection() {
+    create_socket_connection();
+}
+
+/// `testCreateSocketConnection`, which RedisTagAwareAdapterTest.php inherits.
+pub fn create_socket_connection() {
     let socket = std::env::var("REDIS_SOCKET")
         .unwrap_or_else(|_| "/var/run/redis/redis-server.sock".to_owned());
     if !std::path::Path::new(&socket).exists() {
@@ -322,6 +332,11 @@ fn do_test_create_connection(uri: &str) {
 
 #[test]
 fn testCreateTlsConnection() {
+    create_tls_connection();
+}
+
+/// `testCreateTlsConnection`, which RedisTagAwareAdapterTest.php inherits.
+pub fn create_tls_connection() {
     if !redis_available() {
         return;
     }
@@ -354,6 +369,11 @@ fn invalid_argument_message(dsn: &str) -> String {
 /// `provideFailedCreateConnection()`.
 #[test]
 fn testFailedCreateConnection() {
+    failed_create_connection();
+}
+
+/// `testFailedCreateConnection`, which RedisTagAwareAdapterTest.php inherits.
+pub fn failed_create_connection() {
     if !redis_available() {
         return;
     }
@@ -371,6 +391,11 @@ fn testFailedCreateConnection() {
 /// `provideInvalidCreateConnection()`.
 #[test]
 fn testInvalidCreateConnection() {
+    invalid_create_connection();
+}
+
+/// `testInvalidCreateConnection`, which RedisTagAwareAdapterTest.php inherits.
+pub fn invalid_create_connection() {
     if !redis_available() {
         return;
     }
@@ -382,6 +407,11 @@ fn testInvalidCreateConnection() {
 
 #[test]
 fn testAclUserPasswordAuth() {
+    acl_user_password_auth();
+}
+
+/// `testAclUserPasswordAuth`, which RedisTagAwareAdapterTest.php inherits.
+pub fn acl_user_password_auth() {
     if !redis_available() {
         return;
     }
@@ -445,6 +475,11 @@ fn testAclUserPasswordAuth() {
 
 #[test]
 fn testClearWithGlobCharactersInConnectionPrefix() {
+    clear_with_glob_characters_in_connection_prefix();
+}
+
+/// `testClearWithGlobCharactersInConnectionPrefix`, which RedisTagAwareAdapterTest.php inherits.
+pub fn clear_with_glob_characters_in_connection_prefix() {
     if !redis_available() {
         return;
     }

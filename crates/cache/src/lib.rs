@@ -44,6 +44,8 @@ pub mod proxy_adapter;
 #[cfg(feature = "redis")]
 pub mod redis_adapter;
 #[cfg(feature = "redis")]
+pub mod redis_tag_aware_adapter;
+#[cfg(feature = "redis")]
 pub mod redis_trait;
 #[cfg(feature = "sodium")]
 pub mod sodium_marshaller;

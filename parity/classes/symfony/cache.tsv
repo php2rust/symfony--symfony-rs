@@ -18,7 +18,7 @@ Adapter/PhpFilesAdapter.php	PhpFilesAdapter LazyValue	242	ported	crates/cache/sr
 Adapter/ProxyAdapter.php	ProxyAdapter	172	ported	crates/cache/src/proxy_adapter.rs
 Adapter/Psr16Adapter.php	Psr16Adapter	41	pending	
 Adapter/RedisAdapter.php	RedisAdapter	11	ported	crates/cache/src/redis_adapter.rs
-Adapter/RedisTagAwareAdapter.php	RedisTagAwareAdapter	236	pending	
+Adapter/RedisTagAwareAdapter.php	RedisTagAwareAdapter	236	ported	crates/cache/src/redis_tag_aware_adapter.rs
 Adapter/TagAwareAdapter.php	TagAwareAdapter	317	ported	crates/cache/src/tag_aware_adapter.rs
 Adapter/TagAwareAdapterInterface.php	TagAwareAdapterInterface	6	ported	crates/cache/src/adapter.rs
 Adapter/TraceableAdapter.php	TraceableAdapter TraceableAdapterEvent	251	ported	crates/cache/src/traceable_adapter.rs
