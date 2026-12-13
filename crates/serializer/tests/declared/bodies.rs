@@ -25,6 +25,99 @@ fn other_method(_: &This<'_>, _: &[Value]) -> Result<Value, Thrown> {
     ))
 }
 
+/// `throw new \RuntimeException('Dummy::getPrivate() should not be called');`
+fn get_private(_: &This<'_>, _: &[Value]) -> Result<Value, Thrown> {
+    Err(runtime_exception(
+        "Dummy::getPrivate() should not be called",
+    ))
+}
+
+/// `GetSetDummy::$staticObject`.
+static GET_SET_DUMMY_STATIC_OBJECT: std::sync::Mutex<Value> = std::sync::Mutex::new(Value::Null);
+
+/// `GetSetDummy::getStaticObject()`: `return self::$staticObject;`
+pub fn get_set_dummy_static_object() -> Value {
+    GET_SET_DUMMY_STATIC_OBJECT
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner)
+        .clone()
+}
+
+#[expect(clippy::unnecessary_wraps, reason = "a method body returns a Result")]
+fn get_static_object(_: &This<'_>, _: &[Value]) -> Result<Value, Thrown> {
+    Ok(get_set_dummy_static_object())
+}
+
+/// `GetSetDummy::setStaticObject($object)`: `self::$staticObject = $object;`
+#[expect(clippy::unnecessary_wraps, reason = "a method body returns a Result")]
+fn set_static_object(_: &This<'_>, args: &[Value]) -> Result<Value, Thrown> {
+    *GET_SET_DUMMY_STATIC_OBJECT
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner) = args[0].clone();
+    Ok(Value::Null)
+}
+
+/// `throw new \TypeError('intentional getter failure');`
+fn intentional_getter_failure(_: &This<'_>, _: &[Value]) -> Result<Value, Thrown> {
+    Err(Thrown::new("TypeError", "intentional getter failure", 0))
+}
+
+/// `$this->setFoo($foo);`
+fn set_foo_from_constructor(this: &This<'_>, args: &[Value]) -> Result<Value, Thrown> {
+    this.call("setFoo", &args[..1])?;
+    Ok(Value::Null)
+}
+
+/// `throw new \RuntimeException('__call should not be called. Called with: '.$key);`
+fn magic_call_not_called(_: &This<'_>, args: &[Value]) -> Result<Value, Thrown> {
+    let key = ops::concat(
+        &Value::from("__call should not be called. Called with: "),
+        &args[0],
+    )?;
+    Err(runtime_exception(
+        &key.as_string()
+            .map_or_else(String::new, |s| s.to_string_lossy().into_owned()),
+    ))
+}
+
+/// `VirtualPropertiesDummy::$readOnly { get => strtoupper($this->name); }`
+fn upper_name(this: &This<'_>, _: &[Value]) -> Result<Value, Thrown> {
+    let name = ops::to_string(&this.get("name")?)?;
+    Ok(Value::from(name.to_string_lossy().to_ascii_uppercase()))
+}
+
+/// `VirtualPropertiesDummy::$writeOnly { set (string $value) { $this->name = $value; } }`
+fn set_name(this: &This<'_>, args: &[Value]) -> Result<Value, Thrown> {
+    this.set("name", args[0].clone())?;
+    Ok(Value::Null)
+}
+
+/// `get => null;`
+#[expect(clippy::unnecessary_wraps, reason = "a method body returns a Result")]
+fn return_null(_: &This<'_>, _: &[Value]) -> Result<Value, Thrown> {
+    Ok(Value::Null)
+}
+
+/// `get => 'secret';`
+#[expect(clippy::unnecessary_wraps, reason = "a method body returns a Result")]
+fn return_secret(_: &This<'_>, _: &[Value]) -> Result<Value, Thrown> {
+    Ok(Value::from("secret"))
+}
+
+/// `get => 'virtual';`
+#[expect(clippy::unnecessary_wraps, reason = "a method body returns a Result")]
+fn return_virtual(_: &This<'_>, _: &[Value]) -> Result<Value, Thrown> {
+    Ok(Value::from("virtual"))
+}
+
+/// `$this->occurredOn = new \DateTimeImmutable();`
+fn occurred_now(this: &This<'_>, _: &[Value]) -> Result<Value, Thrown> {
+    let now = php_date::DateTimeImmutable::new("now", None)
+        .map_err(|e| Thrown::new(e.class(), e.message(), 0))?;
+    this.set("occurredOn", Value::new_object(now))?;
+    Ok(Value::Null)
+}
+
 /// `LazyObjectInner::__get($name)`: `'foo'` reads as 123, written first.
 fn lazy_object_inner_get(this: &This<'_>, args: &[Value]) -> Result<Value, Thrown> {
     if args[0] == Value::from("foo") {
@@ -210,6 +303,84 @@ pub fn bodies() -> HashMap<String, RustBody> {
             "Normalizer\\ObjectConstructorArgsWithDefaultValueDummy",
             "otherMethod",
             other_method,
+        ),
+        ("Normalizer\\GetSetDummy", "getFooBar", foo_dot_bar),
+        ("Normalizer\\GetSetDummy", "otherMethod", other_method),
+        ("Normalizer\\GetSetDummy", "getPrivate", get_private),
+        (
+            "Normalizer\\GetSetDummy",
+            "getStaticObject",
+            get_static_object,
+        ),
+        (
+            "Normalizer\\GetSetDummy",
+            "setStaticObject",
+            set_static_object,
+        ),
+        (
+            "Normalizer\\GetConstructorDummy",
+            "otherMethod",
+            other_method,
+        ),
+        (
+            "Normalizer\\GetConstructorOptionalArgsDummy",
+            "otherMethod",
+            other_method,
+        ),
+        (
+            "Normalizer\\GetConstructorArgsWithDefaultValueDummy",
+            "otherMethod",
+            other_method,
+        ),
+        (
+            "Normalizer\\GetSetDummyWithThrowingGetter",
+            "getValue",
+            intentional_getter_failure,
+        ),
+        (
+            "Normalizer\\ObjectConstructorArgsWithPrivateMutatorDummy",
+            "__construct",
+            set_foo_from_constructor,
+        ),
+        (
+            "Normalizer\\ObjectWithMagicMethod",
+            "__call",
+            magic_call_not_called,
+        ),
+        (
+            "Fixtures\\VirtualPropertiesDummy",
+            "$readOnly::get",
+            upper_name,
+        ),
+        (
+            "Fixtures\\VirtualPropertiesDummy",
+            "$writeOnly::set",
+            set_name,
+        ),
+        (
+            "Fixtures\\VirtualPropertiesDummy",
+            "$untypedNull::get",
+            return_null,
+        ),
+        (
+            "Fixtures\\VirtualPropertiesDummy",
+            "$privateUntyped::get",
+            return_secret,
+        ),
+        (
+            "Fixtures\\VirtualDiscriminatorDummy",
+            "$type::get",
+            return_virtual,
+        ),
+        (
+            "Normalizer\\LazyPropertyDummy",
+            "__get",
+            lazy_object_inner_get,
+        ),
+        (
+            "Normalizer\\InheritedPrivatePropertyParent",
+            "__construct",
+            occurred_now,
         ),
         (
             "Normalizer\\LazyObjectInner",

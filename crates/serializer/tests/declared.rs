@@ -12,7 +12,7 @@
 //!
 //! Upstream: none
 
-mod bodies;
+pub mod bodies;
 
 use std::collections::HashMap;
 use std::fmt;
@@ -47,7 +47,6 @@ const RUST_CLASSES: &[&str] = &[
     "Fixtures\\DenormalizableDummy",
     "Dummy\\DummyClassOne",
     "Dummy\\DummyClassTwo",
-    "Normalizer\\PropertyDummy",
 ];
 
 /// `Tests\$name::class`.
@@ -620,6 +619,21 @@ impl PhpObject for Declared {
         self.run(name, arguments)
     }
 
+    fn hook(&self, name: &str, value: Option<Value>) -> Option<Result<Value, Thrown>> {
+        let kind = if value.is_some() { "set" } else { "get" };
+        let key = format!("${name}::{kind}").to_ascii_lowercase();
+        let mut class = Some(self.def.clone());
+        while let Some(def) = class {
+            if let Some(body) = def.bodies.get(&key) {
+                let method = signature(&def.info.name, &format!("{kind}(value)"));
+                let arguments: Vec<Value> = value.into_iter().collect();
+                return Some(run_body(Some(self), &def, body, &method, &arguments));
+            }
+            class = def.info.parent().and_then(lookup);
+        }
+        None
+    }
+
     fn to_php_string(&self) -> Option<PhpString> {
         if !self.def.info.has_method("__toString") {
             return None;
@@ -905,6 +919,29 @@ fn load() -> HashMap<String, Arc<ClassDef>> {
                 Body::Missing
             };
             bodies.insert(lower, body);
+        }
+        // Property hooks (PHP 8.4): Rust bodies only, under `$name::get`
+        // and `$name::set`.
+        for p in list(class, "properties") {
+            if p["class"] != name.as_str() {
+                continue;
+            }
+            let property = text(p, "name");
+            for (kind, present) in [
+                ("get", flag(p, "get_hook")),
+                ("set", !p["set_hook"].is_null()),
+            ] {
+                if !present {
+                    continue;
+                }
+                let lower = format!("${property}::{kind}").to_ascii_lowercase();
+                let rust_key = format!("{}::{lower}", name.to_ascii_lowercase());
+                let body = rust.get(&rust_key).map_or(Body::Missing, |f| {
+                    unused.retain(|k| **k != rust_key);
+                    Body::Rust(*f)
+                });
+                bodies.insert(lower, body);
+            }
         }
         out.insert(
             key(&name),
