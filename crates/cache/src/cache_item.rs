@@ -127,6 +127,13 @@ impl CacheItem {
         self.expiry
     }
 
+    /// Sets the `expiry` property, as upstream's tests do by binding a
+    /// closure to `CacheItem` (`0` there is `Some(0.0)`: no expiry).
+    #[doc(hidden)]
+    pub const fn set_expiry(&mut self, expiry: Option<f64>) {
+        self.expiry = expiry;
+    }
+
     /// The tags `tag()` added, as `newMetadata[METADATA_TAGS]` holds them
     /// (`$tag => $tag`).
     pub fn new_tags(&self) -> PhpArray {

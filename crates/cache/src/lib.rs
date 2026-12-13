@@ -38,7 +38,13 @@ pub mod null_adapter;
 pub mod pdo_adapter;
 pub mod php_array_adapter;
 pub mod php_files_adapter;
+#[cfg(feature = "redis")]
+pub mod php_redis;
 pub mod proxy_adapter;
+#[cfg(feature = "redis")]
+pub mod redis_adapter;
+#[cfg(feature = "redis")]
+pub mod redis_trait;
 #[cfg(feature = "sodium")]
 pub mod sodium_marshaller;
 pub mod tag_aware_adapter;
