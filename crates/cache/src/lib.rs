@@ -26,6 +26,8 @@ pub mod data_collector;
 pub mod deflate_marshaller;
 #[cfg(feature = "dependency-injection")]
 pub mod dependency_injection;
+#[cfg(feature = "doctrine-dbal")]
+pub mod doctrine_dbal_adapter;
 pub mod exception;
 pub mod filesystem_adapter;
 pub mod filesystem_common;

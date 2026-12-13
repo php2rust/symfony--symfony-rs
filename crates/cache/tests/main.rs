@@ -21,6 +21,7 @@ mod cache_pool_pruner_pass_test;
 mod chain_adapter_test;
 mod default_marshaller_test;
 mod deflate_marshaller_test;
+mod doctrine_dbal_adapter_test;
 mod external_adapter;
 mod filesystem_adapter_test;
 mod filesystem_tag_aware_adapter_test;
