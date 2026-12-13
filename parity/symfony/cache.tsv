@@ -1071,7 +1071,7 @@ Tests/Psr16CacheTest.php	Psr16CacheTest::testPrune	pending
 Tests/Traits/RedisProxiesTest.php	RedisProxiesTest::testRedisProxy	n/a: checks the PHP source of the generated Traits/*Proxy.php class against the extension's reflection; the port has no generated PHP proxy class	
 Tests/Traits/RedisProxiesTest.php	RedisProxiesTest::testRelayClusterProxy	n/a: checks the PHP source of the generated Traits/*Proxy.php class against the extension's reflection; the port has no generated PHP proxy class	
 Tests/Traits/RedisProxiesTest.php	RedisProxiesTest::testRelayProxy	n/a: checks the PHP source of the generated Traits/*Proxy.php class against the extension's reflection; the port has no generated PHP proxy class	
-Tests/Traits/RedisTraitTcpKeepaliveTest.php	RedisTraitTcpKeepaliveTest::testCreateConnectionForRedisArrayWithTcpKeepalive	pending	
+Tests/Traits/RedisTraitTcpKeepaliveTest.php	RedisTraitTcpKeepaliveTest::testCreateConnectionForRedisArrayWithTcpKeepalive	ported	crates/cache/tests/redis_trait_tcp_keepalive_test.rs::testCreateConnectionForRedisArrayWithTcpKeepalive
 Tests/Traits/RedisTraitTest.php	RedisTraitTest::testCreateConnection	ported	crates/cache/tests/redis_trait_test.rs::testCreateConnection
 Tests/Traits/RedisTraitTest.php	RedisTraitTest::testDbIndexDsnParameter	ported	crates/cache/tests/redis_trait_test.rs::testDbIndexDsnParameter
 Tests/Traits/RedisTraitTest.php	RedisTraitTest::testInvalidDbIndexDsnParameter	ported	crates/cache/tests/redis_trait_test.rs::testInvalidDbIndexDsnParameter

@@ -56,6 +56,7 @@ mod redis_tag_aware_adapter_policy_test;
 mod redis_tag_aware_adapter_test;
 mod redis_tag_aware_array_adapter_test;
 mod redis_tag_aware_cluster_adapter_test;
+mod redis_trait_tcp_keepalive_test;
 mod redis_trait_test;
 mod sodium_marshaller_test;
 mod tag_aware_adapter_test;
