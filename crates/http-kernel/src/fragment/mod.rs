@@ -17,7 +17,7 @@ pub mod inline_fragment_renderer;
 
 use std::sync::{Arc, Mutex, PoisonError};
 
-pub use fragment_handler::FragmentHandler;
+pub use fragment_handler::{FragmentHandler, FragmentHandlerObject};
 pub use fragment_uri_generator::{FragmentUriGenerator, FragmentUriGeneratorInterface};
 pub use hinclude_fragment_renderer::{HIncludeFragmentRenderer, TemplateEngine};
 pub use inline_fragment_renderer::InlineFragmentRenderer;
@@ -62,6 +62,12 @@ pub trait FragmentRendererInterface: Send + Sync {
 
     /// `getName()`.
     fn get_name(&self) -> PhpString;
+
+    /// `setFragmentPath($path)` of a `RoutableFragmentRenderer`; `false`
+    /// for a renderer without that method.
+    fn set_fragment_path(&self, _path: PhpString) -> bool {
+        false
+    }
 }
 
 /// A renderer as a container service: a PHP object holding it.
@@ -83,6 +89,22 @@ impl PhpObject for FragmentRendererObject {
 
     fn properties(&self) -> PhpArray {
         PhpArray::new()
+    }
+
+    /// `setFragmentPath($path)`, the method call of the renderer services.
+    fn call_method(
+        &self,
+        name: &str,
+        arguments: &[Value],
+    ) -> Option<Result<Value, php_value::value::Thrown>> {
+        if !name.eq_ignore_ascii_case("setFragmentPath") {
+            return None;
+        }
+        let path = arguments
+            .first()
+            .and_then(Value::to_php_string)
+            .unwrap_or_default();
+        self.0.set_fragment_path(path).then_some(Ok(Value::Null))
     }
 }
 

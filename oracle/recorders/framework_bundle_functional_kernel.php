@@ -37,7 +37,11 @@
 // - "Session" (SessionTest): as AnnotatedController with symfony/uid
 //   installed too (TestBundle's routes load UidController), and
 //   (sessions) the responses of each test's requests, without
-//   insulation, each test with its own client(s);
+//   insulation, each test with its own client(s), and the request of
+//   SubRequestsTest::testStateAfterSubRequest();
+// - "ControllerServiceResolution" (SubRequestsTest): symfony/browser-kit
+//   installed too, and the request of
+//   testSubRequestControllerServicesAreResolved();
 // - "CachePoolClear" (CachePoolClearCommandTest) and "CachePools"
 //   (CachePoolListCommandTest): symfony/console installed too, config.yml
 //   without debug, and the runs of cache:pool:clear the tests make (but
@@ -169,6 +173,17 @@ $cases = [
             'config.yml' => ['config.yml', 'fbsessiontestsession', false],
         ],
         'sessions' => true,
+        // SubRequestsTest::testStateAfterSubRequest().
+        'requests' => ['https://localhost/subrequest/en'],
+    ],
+    'ControllerServiceResolution' => [
+        'requires' => ['symfony/browser-kit'],
+        'var_dir' => 'FBSubRequestsTest',
+        'kernels' => [
+            'config.yml' => ['config.yml', 'fbsubrequeststestcontrollerserviceresolution', false],
+        ],
+        // SubRequestsTest::testSubRequestControllerServicesAreResolved().
+        'requests' => ['https://localhost/subrequest'],
     ],
     'CachePoolClear' => [
         'requires' => ['symfony/console'],

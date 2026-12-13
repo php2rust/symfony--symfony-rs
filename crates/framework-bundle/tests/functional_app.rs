@@ -78,6 +78,14 @@ static PSR4_ROUTING: LazyLock<Json> = LazyLock::new(|| {
         .expect("data/functional/Psr4Routing.json")
 });
 
+/// What PHP gave for the test case `ControllerServiceResolution`.
+static CONTROLLER_SERVICE_RESOLUTION: LazyLock<Json> = LazyLock::new(|| {
+    serde_json::from_str(include_str!(
+        "data/functional/ControllerServiceResolution.json"
+    ))
+    .expect("data/functional/ControllerServiceResolution.json")
+});
+
 /// What PHP gave for the test case `Session`.
 static SESSION: LazyLock<Json> = LazyLock::new(|| {
     serde_json::from_str(include_str!("data/functional/Session.json"))
@@ -128,13 +136,14 @@ static CONTAINER_LINT: LazyLock<Json> = LazyLock::new(|| {
 
 /// The test cases this port has: their directories in upstream's `app/`,
 /// which the recordings are named after.
-const TEST_CASES: [&str; 12] = [
+const TEST_CASES: [&str; 13] = [
     "TestServiceContainer",
     "MimeType",
     "AnnotatedController",
     "Psr4Routing",
     "RoutingConditionService",
     "Session",
+    "ControllerServiceResolution",
     "CachePoolClear",
     "CachePools",
     "RouterDebug",
@@ -152,6 +161,7 @@ pub fn data(test_case: &str) -> Option<&'static Json> {
         "AnnotatedController" => Some(&ANNOTATED_CONTROLLER),
         "RoutingConditionService" => Some(&ROUTING_CONDITION_SERVICE),
         "Session" => Some(&SESSION),
+        "ControllerServiceResolution" => Some(&CONTROLLER_SERVICE_RESOLUTION),
         "Psr4Routing" => Some(&PSR4_ROUTING),
         "CachePoolClear" => Some(&CACHE_POOL_CLEAR),
         "CachePools" => Some(&CACHE_POOLS),
@@ -316,6 +326,7 @@ fn classes(root: &str, data: &Json) -> ClassRegistry {
     );
     super::functional_routing_condition_bundle::register_services(&mut registry);
     super::functional_session_controller::register_services(&mut registry);
+    super::functional_sub_request_controller::register_services(&mut registry);
     // PHP's internal functions and `Closure::fromCallable()`, which
     // reflection and `is_callable()` know without an autoloader.
     for name in data["functions"].as_array().expect("functions") {

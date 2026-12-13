@@ -211,3 +211,75 @@ impl FragmentHandler {
         Ok(None)
     }
 }
+
+/// `fragment.handler` as a PHP object: `render($uri, $renderer =
+/// 'inline', $options = [])`.
+#[derive(Debug)]
+pub struct FragmentHandlerObject {
+    class: String,
+    handler: Arc<FragmentHandler>,
+}
+
+impl FragmentHandlerObject {
+    /// The handler as a PHP value of class `class`.
+    pub fn value(class: impl Into<String>, handler: Arc<FragmentHandler>) -> Value {
+        Value::Object(Arc::new(Self {
+            class: class.into(),
+            handler,
+        }))
+    }
+
+    /// The handler a PHP value holds, if it is one.
+    pub fn of(value: &Value) -> Option<Arc<FragmentHandler>> {
+        match value {
+            Value::Object(o) => o.downcast_ref::<Self>().map(|h| Arc::clone(&h.handler)),
+            _ => None,
+        }
+    }
+}
+
+impl php_value::value::PhpObject for FragmentHandlerObject {
+    fn class(&self) -> &str {
+        &self.class
+    }
+
+    fn properties(&self) -> PhpArray {
+        PhpArray::new()
+    }
+
+    fn instance_of(&self, class: &str) -> bool {
+        let class = class.trim_start_matches('\\');
+        class.eq_ignore_ascii_case(&self.class)
+            || class
+                .eq_ignore_ascii_case("Symfony\\Component\\HttpKernel\\Fragment\\FragmentHandler")
+    }
+
+    fn call_method(
+        &self,
+        name: &str,
+        arguments: &[Value],
+    ) -> Option<Result<Value, php_value::value::Thrown>> {
+        if !name.eq_ignore_ascii_case("render") {
+            return None;
+        }
+        let uri = arguments.first().cloned().unwrap_or_default();
+        let uri = match crate::controller_reference::ControllerReference::of(&uri) {
+            Some(reference) => FragmentUri::Controller(reference),
+            None => FragmentUri::Uri(uri.to_php_string().unwrap_or_default()),
+        };
+        let renderer = arguments
+            .get(1)
+            .and_then(Value::to_php_string)
+            .map_or_else(|| "inline".to_owned(), |r| r.to_string_lossy().into_owned());
+        let options = match arguments.get(2) {
+            Some(Value::Array(options)) => options.clone(),
+            _ => PhpArray::new(),
+        };
+        Some(
+            self.handler
+                .render(uri, &renderer, options)
+                .map(|content| content.map_or(Value::Null, Value::String))
+                .map_err(|e| crate::exception::to_thrown(&*e)),
+        )
+    }
+}
