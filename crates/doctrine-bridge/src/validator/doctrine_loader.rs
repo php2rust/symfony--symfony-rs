@@ -127,7 +127,10 @@ impl LoaderInterface for DoctrineLoader {
                     {
                         metadata.add_property_constraint(
                             declared_field,
-                            Arc::new(Valid::new(Default::default(), None)),
+                            Arc::new(Valid::new(
+                                symfony_validator::constraints::Common::default(),
+                                None,
+                            )),
                         )?;
                         loaded = true;
                     } else if property_exists(&class_name, &mapping.field_name)

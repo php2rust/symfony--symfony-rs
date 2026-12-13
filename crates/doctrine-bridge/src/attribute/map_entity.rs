@@ -80,7 +80,7 @@ impl MapEntity {
     /// # Errors
     ///
     /// A `LogicException` when `id` is used with `mapping` or `exclude`.
-    pub fn new(mut self) -> Result<Self, Thrown> {
+    pub fn validated(mut self) -> Result<Self, Thrown> {
         self.self_validate()?;
         Ok(self)
     }
@@ -106,7 +106,7 @@ impl MapEntity {
             match *name {
                 "class" => map_entity.class = Some(string(&value).ok_or_else(wrong)?),
                 "objectManager" => {
-                    map_entity.object_manager = Some(string(&value).ok_or_else(wrong)?)
+                    map_entity.object_manager = Some(string(&value).ok_or_else(wrong)?);
                 }
                 "expr" => map_entity.expr = Some(string(&value).ok_or_else(wrong)?),
                 "mapping" => match &value {
@@ -135,7 +135,7 @@ impl MapEntity {
                 _ => map_entity.message = Some(string(&value).ok_or_else(wrong)?),
             }
         }
-        map_entity.new()
+        map_entity.validated()
     }
 
     /// `withDefaults($defaults, $class)`.

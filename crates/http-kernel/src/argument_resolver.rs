@@ -314,7 +314,7 @@ impl ArgumentResolver {
                     continue;
                 };
                 if attribute.disabled {
-                    disabled_resolvers.insert(attribute.resolver.clone());
+                    disabled_resolvers.insert(attribute.resolver);
                 } else if resolver_name.as_deref().is_some_and(truthy) {
                     return Err(PhpException::new(
                         PhpClass::LogicException,
@@ -326,7 +326,7 @@ impl ArgumentResolver {
                     )
                     .throwable());
                 } else {
-                    resolver_name = Some(attribute.resolver.clone());
+                    resolver_name = Some(attribute.resolver);
                 }
             }
 
@@ -430,8 +430,7 @@ fn value_resolver(attribute: &Value) -> Option<ValueResolver> {
         resolver: properties
             .get(&php_value::Key::from("resolver"))
             .and_then(Value::to_php_string)
-            .map(|s| s.to_string_lossy().into_owned())
-            .unwrap_or_default(),
+            .map_or_else(String::new, |s| s.to_string_lossy().into_owned()),
         disabled: properties
             .get(&php_value::Key::from("disabled"))
             .is_some_and(Value::is_truthy),

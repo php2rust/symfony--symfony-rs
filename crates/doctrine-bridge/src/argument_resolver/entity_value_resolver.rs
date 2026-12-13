@@ -226,8 +226,7 @@ fn get_identifier(
             for (_, field) in fields.iter() {
                 let mut field = field
                     .to_php_string()
-                    .map(|s| s.to_string_lossy().into_owned())
-                    .unwrap_or_default();
+                    .map_or_default(|s| s.to_string_lossy().into_owned());
                 // Convert "%s_uuid" to "foobar_uuid"
                 if field.contains("%s") {
                     field = field.replacen("%s", argument.get_name(), 1);
@@ -244,8 +243,7 @@ fn get_identifier(
             let name = options
                 .id
                 .to_php_string()
-                .map(|s| s.to_string_lossy().into_owned())
-                .unwrap_or_default();
+                .map_or_default(|s| s.to_string_lossy().into_owned());
             return or_null(attributes.get(&name, Value::Null));
         }
 
@@ -256,7 +254,7 @@ fn get_identifier(
                 return Value::Bool(false);
             }
 
-            if !options.mapping.as_ref().is_some_and(|m| !m.is_empty())
+            if options.mapping.as_ref().is_none_or(PhpArray::is_empty)
                 && let Value::Array(route_mapping) = attributes.get("_route_mapping", Value::Null)
             {
                 for (parameter, attribute) in route_mapping.iter() {
@@ -411,12 +409,11 @@ fn find_via_expression(
 
     // The repository as a PHP object: the ORM's (other managers' have
     // none here).
-    let repository = match entity_manager_of(Arc::clone(manager)) {
-        Some(entity_manager) => EntityRepositoryObject::value(entity_manager, class),
-        None => {
-            let _ = manager.get_repository(class)?;
-            Value::Null
-        }
+    let repository = if let Some(entity_manager) = entity_manager_of(Arc::clone(manager)) {
+        EntityRepositoryObject::value(entity_manager, class)
+    } else {
+        let _ = manager.get_repository(class)?;
+        Value::Null
     };
     variables.insert("repository", repository);
 
