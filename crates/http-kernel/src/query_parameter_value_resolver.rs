@@ -12,8 +12,10 @@
 //!
 //! Enums are declared in a [`Registry`] the resolver is given (PHP knows
 //! them all); the backing type is the type of the cases' values.
-//! symfony/uid is not ported: an `AbstractUid` argument type is not
-//! known, so it gets the "cannot be used" `\LogicException`.
+//! A uid argument type is one of symfony/uid's classes, or an
+//! application's subclass of one declared in the `DependencyInjection`
+//! class registry given to [`QueryParameterValueResolver::with_uid_classes`]
+//! (see [`UidValueResolver`]).
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
@@ -35,6 +37,7 @@ use symfony_http_foundation::request_stack::RequestHandle;
 use crate::argument_resolver::{VALUE_RESOLVER_CLASS, ValueResolverInterface};
 use crate::controller_metadata::ArgumentMetadata;
 use crate::exception::{HttpArgs, HttpException, PhpClass, PhpException, Throwable};
+use crate::uid_value_resolver::{self, UidClass, UidValueResolver};
 
 /// `#[MapQueryParameter($name, $filter, $flags, $options, $resolver,
 /// $validationFailedStatusCode)]`.
@@ -140,6 +143,7 @@ fn attribute_of(attribute: &Value) -> MapQueryParameter {
 #[derive(Debug, Clone, Default)]
 pub struct QueryParameterValueResolver {
     enums: Arc<Registry>,
+    uids: UidValueResolver,
 }
 
 impl QueryParameterValueResolver {
@@ -150,7 +154,21 @@ impl QueryParameterValueResolver {
     /// `new QueryParameterValueResolver()`, knowing the enums declared in
     /// `enums`.
     pub fn new(enums: Arc<Registry>) -> Self {
-        Self { enums }
+        Self {
+            enums,
+            uids: UidValueResolver::new(),
+        }
+    }
+
+    /// The resolver, also knowing the application's uid classes declared
+    /// in `classes`.
+    #[must_use]
+    pub fn with_uid_classes(
+        mut self,
+        classes: Option<Arc<symfony_dependency_injection::class_metadata::ClassRegistry>>,
+    ) -> Self {
+        self.uids = UidValueResolver::with_classes(classes);
+        self
     }
 
     /// The filter the argument's type calls for, and the enum type for a
@@ -198,6 +216,37 @@ impl QueryParameterValueResolver {
         Ok((filter, enum_type))
     }
 
+    /// `$type::from()` of a backed enum's values (`null` when not one) and
+    /// `$uidType::fromString()` of a uid's.
+    fn convert(
+        &self,
+        mut value: Value,
+        enum_type: Option<&str>,
+        uid_type: Option<&UidClass>,
+    ) -> Result<Value, Throwable> {
+        if let Some(enum_type) = enum_type
+            && !value.is_null()
+        {
+            let cases = self.enums.cases(enum_type).unwrap_or_default();
+            value = match value {
+                Value::Array(array) => {
+                    let mut mapped = PhpArray::new();
+                    for (key, item) in array.iter() {
+                        mapped.insert(key.clone(), enum_from(enum_type, cases, item));
+                    }
+                    Value::Array(mapped)
+                }
+                scalar => enum_from(enum_type, cases, &scalar),
+            };
+        }
+
+        if let Some(uid_type) = uid_type {
+            value = uid_from(uid_type, value)?;
+        }
+
+        Ok(value)
+    }
+
     /// `(new \ReflectionEnum($type))->getBackingType()->getName()` when
     /// `$type` is a backed enum.
     fn backing_type(&self, type_name: &str) -> Option<&'static str> {
@@ -220,6 +269,19 @@ fn enum_from(type_name: &str, cases: &[php_value::value::Object], value: &Value)
         Some(Ok(case)) => Value::Object(case),
         _ => Value::Null,
     }
+}
+
+/// `is_array($value) ? array_map([$uidType, 'fromString'], $value) :
+/// $uidType::fromString($value)`.
+fn uid_from(uid_type: &UidClass, value: Value) -> Result<Value, Throwable> {
+    let Value::Array(array) = value else {
+        return uid_value_resolver::from_value(uid_type, &value);
+    };
+    let mut mapped = PhpArray::new();
+    for (key, item) in array.iter() {
+        mapped.insert(key.clone(), uid_value_resolver::from_value(uid_type, item)?);
+    }
+    Ok(Value::Array(mapped))
 }
 
 /// `(array) $value`.
@@ -464,30 +526,23 @@ impl ValueResolverInterface for QueryParameterValueResolver {
             flags |= FILTER_REQUIRE_SCALAR;
         }
 
-        let (filter, enum_type) = self.filter_for(argument, type_name, &attribute)?;
+        // `is_subclass_of($type, AbstractUid::class)`: the filter of
+        // `'uid'`.
+        let uid_type = type_name.and_then(|t| self.uids.uid_class(t));
+        let (filter, enum_type) = if uid_type.is_some() {
+            (FILTER_DEFAULT, None)
+        } else {
+            self.filter_for(argument, type_name, &attribute)?
+        };
 
-        let mut value = filter_value(
+        let value = filter_value(
             &value,
             attribute.filter.unwrap_or(filter),
             flags,
             &attribute.options,
         )?;
 
-        if let Some(enum_type) = enum_type
-            && !value.is_null()
-        {
-            let cases = self.enums.cases(enum_type).unwrap_or_default();
-            value = match value {
-                Value::Array(array) => {
-                    let mut mapped = PhpArray::new();
-                    for (key, item) in array.iter() {
-                        mapped.insert(key.clone(), enum_from(enum_type, cases, item));
-                    }
-                    Value::Array(mapped)
-                }
-                scalar => enum_from(enum_type, cases, &scalar),
-            };
-        }
+        let value = self.convert(value, enum_type, uid_type.as_ref())?;
 
         if value.is_null() && !null_on_failure {
             return Err(invalid(validation_failed_code, &name_str));

@@ -84,6 +84,7 @@ use crate::router_listener::RequestContextAwareInterface;
 use crate::service_value_resolver::ServiceValueResolver;
 use crate::session_listener::{self, SessionListener};
 use crate::throwable_object::throwable_of;
+use crate::uid_value_resolver::UidValueResolver;
 use crate::validate_request_listener::{self, ValidateRequestListener};
 use crate::value_resolver::{
     DefaultValueResolver, RequestAttributeValueResolver, RequestValueResolver,
@@ -581,52 +582,6 @@ impl symfony_clock::PsrClockInterface for ValueClock {
             .and_then(std::result::Result::ok)
             .and_then(|now| php_date::object::date_of(&now))
             .unwrap_or_else(php_date::DateTimeImmutable::now)
-    }
-}
-
-/// `UidValueResolver`, whose uid classes are not ported (there is no
-/// symfony/uid crate): an argument it does not resolve gives nothing, as
-/// upstream's; one it would resolve (a string request attribute for a
-/// subclass of `AbstractUid`, as the class registry of the container that
-/// created it knows them) is a `LogicException`.
-pub struct UnportedUidValueResolver {
-    classes: Option<Arc<ClassRegistry>>,
-}
-
-/// `Symfony\Component\Uid\AbstractUid`.
-const ABSTRACT_UID: &str = "Symfony\\Component\\Uid\\AbstractUid";
-
-impl ValueResolverInterface for UnportedUidValueResolver {
-    fn class(&self) -> &str {
-        UID_VALUE_RESOLVER
-    }
-
-    fn resolve(
-        &self,
-        request: &RequestHandle,
-        argument: &ArgumentMetadata,
-    ) -> std::result::Result<Vec<Value>, Throwable> {
-        let name = argument.get_name();
-        let is_string =
-            request.with(|r| matches!(r.attributes().get(name, Value::Null), Value::String(_)));
-        let is_uid = argument.get_type().is_some_and(|t| {
-            let t = t.trim_start_matches('\\');
-            !t.eq_ignore_ascii_case(ABSTRACT_UID)
-                && self
-                    .classes
-                    .as_ref()
-                    .is_some_and(|c| c.is_a(t, ABSTRACT_UID))
-        });
-        if argument.is_variadic() || !is_string || !is_uid {
-            return Ok(Vec::new());
-        }
-        Err(PhpException::new(
-            PhpClass::LogicException,
-            format!(
-                "{UID_VALUE_RESOLVER} is not ported: the argument \"${name}\" cannot be resolved."
-            ),
-        )
-        .throwable())
     }
 }
 
@@ -1586,9 +1541,9 @@ pub fn register_classes(registry: &mut ClassRegistry) {
         )))
     });
     add(registry, UID_VALUE_RESOLVER, |_| {
-        Ok(ValueResolverObject::value(UnportedUidValueResolver {
-            classes: symfony_dependency_injection::class_metadata::current_class_registry(),
-        }))
+        Ok(ValueResolverObject::value(UidValueResolver::with_classes(
+            symfony_dependency_injection::class_metadata::current_class_registry(),
+        )))
     });
     add(registry, ServiceValueResolver::CLASS, |arguments| {
         let container = argument(arguments, 0, "container");

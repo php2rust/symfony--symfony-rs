@@ -3727,6 +3727,7 @@ dependencies = [
  "symfony-stopwatch",
  "symfony-translation-contracts",
  "symfony-type-info",
+ "symfony-uid",
  "symfony-validator",
  "symfony-var-dumper",
  "tokio",
