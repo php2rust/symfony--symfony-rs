@@ -7,7 +7,7 @@ Attribute/Ignore.php	Ignore	5	ported	crates/serializer/src/attribute.rs
 Attribute/MaxDepth.php	MaxDepth	13	ported	crates/serializer/src/attribute.rs
 Attribute/SerializedName.php	SerializedName	13	ported	crates/serializer/src/attribute.rs
 Attribute/SerializedPath.php	SerializedPath	17	ported	crates/serializer/src/attribute.rs
-Command/DebugCommand.php	DebugCommand	81	pending	
+Command/DebugCommand.php	DebugCommand	81	ported	crates/serializer/src/command/debug_command.rs
 Context/ContextBuilderInterface.php	ContextBuilderInterface	6	ported	crates/serializer/src/context.rs
 Context/ContextBuilderTrait.php	ContextBuilderTrait	24	ported	crates/serializer/src/context.rs
 Context/Encoder/CsvEncoderContextBuilder.php	CsvEncoderContextBuilder	51	ported	crates/serializer/src/context/encoder.rs

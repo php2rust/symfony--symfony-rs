@@ -14,6 +14,8 @@
 //! Upstream: symfony/serializer SerializerInterface.php SerializerAwareInterface.php SerializerAwareTrait.php
 
 pub mod attribute;
+#[cfg(feature = "console")]
+pub mod command;
 pub mod component_object;
 pub mod context;
 #[cfg(feature = "data-collector")]
