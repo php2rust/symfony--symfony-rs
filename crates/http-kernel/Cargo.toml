@@ -48,6 +48,8 @@ twox-hash = { version = "2.1.5", default-features = false, features = ["xxhash3_
 getrandom = "0.4"
 # FileProfilerStorage's gzencode()/gzdecode() (PLAN.md stack row).
 flate2 = "1.1.11"
+# TimeDataCollector's events.
+symfony-stopwatch = { path = "../stopwatch" }
 # ESI and SSI tags (preg_*()).
 php-pcre = { workspace = true }
 # #[Cache] expressions (CacheAttributeListener) and the events' evaluate().

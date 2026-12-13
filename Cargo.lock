@@ -3700,6 +3700,7 @@ dependencies = [
  "symfony-http-foundation",
  "symfony-rate-limiter",
  "symfony-routing",
+ "symfony-stopwatch",
  "symfony-var-dumper",
  "tokio",
  "twox-hash",
