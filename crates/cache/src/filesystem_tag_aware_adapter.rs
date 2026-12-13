@@ -436,3 +436,43 @@ impl symfony_cache_contracts::TagAwareCacheInterface for FilesystemTagAwareAdapt
         self.invalidate_tags_of(tags)
     }
 }
+
+/// The classes and interfaces a `FilesystemTagAwareAdapter` is an
+/// instance of.
+const FILESYSTEM_TAG_AWARE_ADAPTER_TYPES: &[&str] = &[
+    CLASS,
+    "Symfony\\Component\\Cache\\Adapter\\AbstractTagAwareAdapter",
+    "Symfony\\Component\\Cache\\Adapter\\TagAwareAdapterInterface",
+    "Symfony\\Contracts\\Cache\\TagAwareCacheInterface",
+    "Symfony\\Component\\Cache\\Adapter\\AdapterInterface",
+    "Symfony\\Contracts\\Cache\\NamespacedPoolInterface",
+    "Psr\\Log\\LoggerAwareInterface",
+    "Symfony\\Component\\Cache\\ResettableInterface",
+    "Psr\\Cache\\CacheItemPoolInterface",
+    "Symfony\\Contracts\\Cache\\CacheInterface",
+    "Symfony\\Contracts\\Service\\ResetInterface",
+    "Symfony\\Component\\Cache\\PruneableInterface",
+];
+
+/// A `FilesystemTagAwareAdapter` as a PHP object (a container service);
+/// Rust code reads its pool with
+/// [`pool_of()`](crate::dependency_injection::pool_of).
+#[derive(Debug, Clone)]
+pub struct FilesystemTagAwareAdapterObject(pub Arc<FilesystemTagAwareAdapter>);
+
+impl php_value::PhpObject for FilesystemTagAwareAdapterObject {
+    fn class(&self) -> &str {
+        CLASS
+    }
+
+    fn properties(&self) -> php_value::PhpArray {
+        php_value::PhpArray::new()
+    }
+
+    fn instance_of(&self, class: &str) -> bool {
+        let class = class.trim_start_matches('\\');
+        FILESYSTEM_TAG_AWARE_ADAPTER_TYPES
+            .iter()
+            .any(|c| c.eq_ignore_ascii_case(class))
+    }
+}

@@ -3285,6 +3285,7 @@ dependencies = [
  "symfony-cache-contracts",
  "symfony-clock",
  "symfony-dependency-injection",
+ "symfony-di-emitter",
  "symfony-filesystem",
  "symfony-finder",
  "symfony-http-foundation",

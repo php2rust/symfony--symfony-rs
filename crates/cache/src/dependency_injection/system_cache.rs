@@ -21,11 +21,16 @@ use symfony_dependency_injection::exception::{Error, ErrorKind, Result};
 use crate::abstract_adapter::{self, AbstractAdapter, ObjectLogger};
 use crate::adapter::{AdapterInterface, SharedAdapter};
 use crate::array_adapter::{ArrayAdapter, ArrayAdapterObject};
+use crate::chain_adapter::{ChainAdapter, ChainAdapterObject};
 use crate::exception::Exception;
 use crate::filesystem_adapter::{self, FilesystemAdapter, FilesystemAdapterObject};
+use crate::filesystem_tag_aware_adapter::{
+    self, FilesystemTagAwareAdapter, FilesystemTagAwareAdapterObject,
+};
 use crate::marshaller::{
     DEFAULT_MARSHALLER, DefaultMarshaller, MARSHALLER_INTERFACE, MarshallerObject,
 };
+use crate::null_adapter::{NullAdapter, NullAdapterObject};
 use crate::php_array_adapter::{PhpArrayAdapter, PhpArrayAdapterObject};
 use crate::php_files_adapter::{self, PhpFilesAdapter, PhpFilesAdapterObject};
 
@@ -119,6 +124,63 @@ fn new_filesystem_adapter(arguments: &PhpArray) -> Result<Value> {
     ))))
 }
 
+/// `new FilesystemTagAwareAdapter(string $namespace = '', int
+/// $defaultLifetime = 0, ?string $directory = null, ?MarshallerInterface
+/// $marshaller = null)`: a marshaller made here, else the default one.
+fn new_filesystem_tag_aware_adapter(arguments: &PhpArray) -> Result<Value> {
+    let marshaller = argument(arguments, 3, "marshaller").and_then(|value| {
+        value
+            .as_object()?
+            .downcast_ref::<MarshallerObject>()
+            .map(|m| Arc::clone(&m.0))
+    });
+    let directory = argument(arguments, 2, "directory")
+        .filter(|v| !v.is_null())
+        .and_then(|v| v.to_php_string())
+        .map(|s| s.as_bytes().to_vec());
+    let adapter = FilesystemTagAwareAdapter::create(
+        &string_argument(arguments, 0, "namespace", b""),
+        int_argument(arguments, 1, "defaultLifetime"),
+        directory.as_deref(),
+        marshaller,
+    )
+    .map_err(|e| error(&e))?;
+    Ok(Value::new_object(FilesystemTagAwareAdapterObject(
+        Arc::new(adapter),
+    )))
+}
+
+/// `new NullAdapter()`.
+#[expect(
+    clippy::unnecessary_wraps,
+    reason = "a constructor implementation returns a Result"
+)]
+fn new_null_adapter(_arguments: &PhpArray) -> Result<Value> {
+    Ok(Value::new_object(NullAdapterObject))
+}
+
+/// `new ChainAdapter(array $adapters, int $defaultLifetime = 0)`: each
+/// adapter a pool made here (a pool of another class is not ported).
+fn new_chain_adapter(arguments: &PhpArray) -> Result<Value> {
+    let adapters = match argument(arguments, 0, "adapters") {
+        Some(Value::Array(adapters)) => adapters,
+        _ => PhpArray::new(),
+    };
+    let mut pools = Vec::new();
+    for adapter in adapters.values() {
+        let Some(pool) = pool_of(adapter) else {
+            return Err(Error::logic(format!(
+                "An adapter of type \"{}\" is not ported: ChainAdapter takes the pools this crate makes.",
+                adapter.debug_type()
+            )));
+        };
+        pools.push(pool);
+    }
+    let adapter = ChainAdapter::new(pools, int_argument(arguments, 1, "defaultLifetime"))
+        .map_err(|e| error(&e))?;
+    Ok(Value::new_object(ChainAdapterObject(Arc::new(adapter))))
+}
+
 /// `new DefaultMarshaller(?bool $useIgbinarySerialize = null, bool
 /// $throwOnSerializationFailure = false)`.
 fn new_default_marshaller(arguments: &PhpArray) -> Result<Value> {
@@ -153,8 +215,9 @@ fn new_array_adapter(arguments: &PhpArray) -> Result<Value> {
     Ok(Value::new_object(ArrayAdapterObject(adapter)))
 }
 
-/// The pool a container value is: a `PhpFilesAdapter`, an `ArrayAdapter`
-/// or a `PhpArrayAdapter` made here.
+/// The pool a container value is: a `PhpFilesAdapter`, an `ArrayAdapter`,
+/// a `FilesystemAdapter`, a `FilesystemTagAwareAdapter`, a `ChainAdapter`,
+/// a `NullAdapter` or a `PhpArrayAdapter` made here.
 pub fn pool_of(value: &Value) -> Option<Arc<dyn AdapterInterface>> {
     let object = value.as_object()?;
     if let Some(pool) = object.downcast_ref::<PhpFilesAdapterObject>() {
@@ -165,6 +228,15 @@ pub fn pool_of(value: &Value) -> Option<Arc<dyn AdapterInterface>> {
     }
     if let Some(pool) = object.downcast_ref::<FilesystemAdapterObject>() {
         return Some(pool.0.clone());
+    }
+    if let Some(pool) = object.downcast_ref::<FilesystemTagAwareAdapterObject>() {
+        return Some(pool.0.clone());
+    }
+    if let Some(pool) = object.downcast_ref::<ChainAdapterObject>() {
+        return Some(pool.0.clone());
+    }
+    if object.downcast_ref::<NullAdapterObject>().is_some() {
+        return Some(Arc::new(NullAdapter::new()));
     }
     object
         .downcast_ref::<PhpArrayAdapterObject>()
@@ -189,9 +261,40 @@ fn create_php_array_adapter(arguments: &PhpArray) -> Result<Value> {
     Ok(Value::new_object(PhpArrayAdapterObject(Arc::new(adapter))))
 }
 
+/// `AbstractTagAwareAdapter::class`.
+const ABSTRACT_TAG_AWARE_ADAPTER: &str =
+    "Symfony\\Component\\Cache\\Adapter\\AbstractTagAwareAdapter";
+
+/// Gives `class` the constructor `new`; the class is the registry's
+/// metadata (recorded from PHP) if it has some, else a class with
+/// `parent` and `interfaces`.
+fn add_constructor(
+    registry: &mut ClassRegistry,
+    class: &str,
+    parent: Option<&str>,
+    interfaces: &[&str],
+    new: fn(&PhpArray) -> Result<Value>,
+) {
+    let metadata = registry
+        .class(class)
+        .map_or_else(
+            || {
+                let metadata = ClassMetadata::class(class).with_interfaces(interfaces);
+                match parent {
+                    Some(parent) => metadata.with_parent(parent),
+                    None => metadata,
+                }
+            },
+            |c| (*c).clone(),
+        )
+        .with_constructor(new);
+    registry.add_class(metadata);
+}
+
 /// Registers `AbstractAdapter::createSystemCache()`,
-/// `PhpArrayAdapter::create()` and the `PhpFilesAdapter` and `ArrayAdapter`
-/// constructors; the metadata the registry already has (recorded from PHP)
+/// `PhpArrayAdapter::create()` and the constructors of `PhpFilesAdapter`,
+/// `ArrayAdapter`, `FilesystemAdapter`, `FilesystemTagAwareAdapter`,
+/// `NullAdapter`, `ChainAdapter` and `DefaultMarshaller`; the metadata the registry already has (recorded from PHP)
 /// is kept.
 pub fn register_classes(registry: &mut ClassRegistry) {
     let mut abstract_adapter = registry.class(abstract_adapter::CLASS).map_or_else(
@@ -216,49 +319,43 @@ pub fn register_classes(registry: &mut ClassRegistry) {
     }
     registry.add_class(abstract_adapter);
 
-    let php_files = registry
-        .class(php_files_adapter::CLASS)
-        .map_or_else(
-            || {
-                ClassMetadata::class(php_files_adapter::CLASS)
-                    .with_parent(abstract_adapter::CLASS)
-                    .with_interfaces(&[super::PRUNEABLE_INTERFACE])
-            },
-            |c| (*c).clone(),
-        )
-        .with_constructor(new_php_files_adapter);
-    registry.add_class(php_files);
-
-    let array = registry
-        .class(ArrayAdapter::CLASS)
-        .map_or_else(
-            || ClassMetadata::class(ArrayAdapter::CLASS),
-            |c| (*c).clone(),
-        )
-        .with_constructor(new_array_adapter);
-    registry.add_class(array);
-
-    let filesystem = registry
-        .class(filesystem_adapter::CLASS)
-        .map_or_else(
-            || {
-                ClassMetadata::class(filesystem_adapter::CLASS)
-                    .with_parent(abstract_adapter::CLASS)
-                    .with_interfaces(&[super::PRUNEABLE_INTERFACE])
-            },
-            |c| (*c).clone(),
-        )
-        .with_constructor(new_filesystem_adapter);
-    registry.add_class(filesystem);
-
-    let marshaller = registry
-        .class(DEFAULT_MARSHALLER)
-        .map_or_else(
-            || ClassMetadata::class(DEFAULT_MARSHALLER).with_interfaces(&[MARSHALLER_INTERFACE]),
-            |c| (*c).clone(),
-        )
-        .with_constructor(new_default_marshaller);
-    registry.add_class(marshaller);
+    add_constructor(
+        registry,
+        php_files_adapter::CLASS,
+        Some(abstract_adapter::CLASS),
+        &[super::PRUNEABLE_INTERFACE],
+        new_php_files_adapter,
+    );
+    add_constructor(registry, ArrayAdapter::CLASS, None, &[], new_array_adapter);
+    add_constructor(
+        registry,
+        filesystem_adapter::CLASS,
+        Some(abstract_adapter::CLASS),
+        &[super::PRUNEABLE_INTERFACE],
+        new_filesystem_adapter,
+    );
+    add_constructor(
+        registry,
+        filesystem_tag_aware_adapter::CLASS,
+        Some(ABSTRACT_TAG_AWARE_ADAPTER),
+        &[super::PRUNEABLE_INTERFACE],
+        new_filesystem_tag_aware_adapter,
+    );
+    add_constructor(registry, NullAdapter::CLASS, None, &[], new_null_adapter);
+    add_constructor(
+        registry,
+        ChainAdapter::CLASS,
+        None,
+        &[super::PRUNEABLE_INTERFACE],
+        new_chain_adapter,
+    );
+    add_constructor(
+        registry,
+        DEFAULT_MARSHALLER,
+        None,
+        &[MARSHALLER_INTERFACE],
+        new_default_marshaller,
+    );
 
     let class = PhpArrayAdapter::<SharedAdapter>::CLASS;
     let mut php_array = registry.class(class).map_or_else(
@@ -289,4 +386,17 @@ pub fn register_classes(registry: &mut ClassRegistry) {
         ),
     }
     registry.add_class(php_array);
+
+    // the parents and interfaces named above, unless recorded
+    for interface in [
+        super::PRUNEABLE_INTERFACE,
+        "Symfony\\Component\\Cache\\Adapter\\AdapterInterface",
+    ] {
+        if registry.class(interface).is_none() {
+            registry.add_class(ClassMetadata::interface(interface));
+        }
+    }
+    if registry.class(ABSTRACT_TAG_AWARE_ADAPTER).is_none() {
+        registry.add_class(ClassMetadata::class(ABSTRACT_TAG_AWARE_ADAPTER).with_abstract(true));
+    }
 }
