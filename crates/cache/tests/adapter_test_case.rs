@@ -38,6 +38,13 @@ pub trait Case {
 
     /// `createCachePool($defaultLifetime)`, in `dir`.
     fn create(dir: &[u8], default_lifetime: i64) -> Self::Pool;
+
+    /// `createCachePool($defaultLifetime, $testMethod)`: the pool of a
+    /// test method that wants another one, else [`Case::create`].
+    fn create_for(dir: &[u8], default_lifetime: i64, test: &str) -> Self::Pool {
+        let _ = test;
+        Self::create(dir, default_lifetime)
+    }
 }
 
 /// A test class whose pool keeps one file per item and prunes them.
@@ -132,7 +139,7 @@ pub fn create_cache_pool_with<C: Case>(test: &str, default_lifetime: i64) -> Poo
     ));
     let _ = std::fs::remove_dir_all(&dir);
     let bytes = php_value::path::from_path(&dir);
-    let cache = C::create(&bytes, default_lifetime);
+    let cache = C::create_for(&bytes, default_lifetime, test);
     Pool { cache, dir }
 }
 

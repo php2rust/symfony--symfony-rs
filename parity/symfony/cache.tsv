@@ -50,32 +50,32 @@ Tests/Adapter/ArrayAdapterTest.php	ArrayAdapterTest::testNumericKeysWorkAfterMem
 Tests/Adapter/ArrayAdapterTest.php	ArrayAdapterTest::testPrune	n/a: upstream skips it: ArrayAdapter is not a PruneableInterface	
 Tests/Adapter/ArrayAdapterTest.php	ArrayAdapterTest::testRecursiveGet	ported	crates/cache/tests/array_adapter.rs::testRecursiveGet
 Tests/Adapter/ArrayAdapterTest.php	ArrayAdapterTest::testWeirdDataMatchingMetadataWrappedValues	ported	crates/cache/tests/array_adapter.rs::testWeirdDataMatchingMetadataWrappedValues
-Tests/Adapter/ChainAdapterTest.php	ChainAdapterTest::testClearPrefix	pending	
-Tests/Adapter/ChainAdapterTest.php	ChainAdapterTest::testClearPrefixWithUnderscore	pending	
-Tests/Adapter/ChainAdapterTest.php	ChainAdapterTest::testClearWithInvalidPrefix	pending	
-Tests/Adapter/ChainAdapterTest.php	ChainAdapterTest::testClearWithSubNamespaceContainingLikeWildcards	pending	
-Tests/Adapter/ChainAdapterTest.php	ChainAdapterTest::testClearWithSubNamespaceContainingSql	pending	
-Tests/Adapter/ChainAdapterTest.php	ChainAdapterTest::testDefaultLifeTime	pending	
-Tests/Adapter/ChainAdapterTest.php	ChainAdapterTest::testDontSaveWhenAskedNotTo	pending	
-Tests/Adapter/ChainAdapterTest.php	ChainAdapterTest::testEmptyAdaptersException	pending	
-Tests/Adapter/ChainAdapterTest.php	ChainAdapterTest::testErrorsDontInvalidate	pending	
-Tests/Adapter/ChainAdapterTest.php	ChainAdapterTest::testExpiration	pending	
-Tests/Adapter/ChainAdapterTest.php	ChainAdapterTest::testExpirationOnAllAdapters	pending	
-Tests/Adapter/ChainAdapterTest.php	ChainAdapterTest::testGet	pending	
-Tests/Adapter/ChainAdapterTest.php	ChainAdapterTest::testGetMetadata	pending	
-Tests/Adapter/ChainAdapterTest.php	ChainAdapterTest::testInvalidAdapterException	pending	
-Tests/Adapter/ChainAdapterTest.php	ChainAdapterTest::testItemExpiryIsPreservedWhenPropagatedToPreviousAdapters	pending	
-Tests/Adapter/ChainAdapterTest.php	ChainAdapterTest::testItemExpiryIsPreservedWhenPropagatedToPreviousAdaptersUsingGetMethod	pending	
-Tests/Adapter/ChainAdapterTest.php	ChainAdapterTest::testMultipleCachesExpirationWhenCommonTtlIsNotSet	pending	
-Tests/Adapter/ChainAdapterTest.php	ChainAdapterTest::testMultipleCachesExpirationWhenCommonTtlIsSet	pending	
-Tests/Adapter/ChainAdapterTest.php	ChainAdapterTest::testNamespaces	pending	
-Tests/Adapter/ChainAdapterTest.php	ChainAdapterTest::testNotUnserializable	pending	
-Tests/Adapter/ChainAdapterTest.php	ChainAdapterTest::testNullByteInKey	pending	
-Tests/Adapter/ChainAdapterTest.php	ChainAdapterTest::testNumericKeysWorkAfterMemoryLeakPrevention	pending	
-Tests/Adapter/ChainAdapterTest.php	ChainAdapterTest::testPrune	pending	
-Tests/Adapter/ChainAdapterTest.php	ChainAdapterTest::testRecursiveGet	pending	
-Tests/Adapter/ChainAdapterTest.php	ChainAdapterTest::testSetCallbackWrapperPropagation	pending	
-Tests/Adapter/ChainAdapterTest.php	ChainAdapterTest::testWeirdDataMatchingMetadataWrappedValues	pending	
+Tests/Adapter/ChainAdapterTest.php	ChainAdapterTest::testClearPrefix	ported	crates/cache/tests/chain_adapter_test.rs::testClearPrefix
+Tests/Adapter/ChainAdapterTest.php	ChainAdapterTest::testClearPrefixWithUnderscore	ported	crates/cache/tests/chain_adapter_test.rs::testClearPrefixWithUnderscore
+Tests/Adapter/ChainAdapterTest.php	ChainAdapterTest::testClearWithInvalidPrefix	ported	crates/cache/tests/chain_adapter_test.rs::testClearWithInvalidPrefix
+Tests/Adapter/ChainAdapterTest.php	ChainAdapterTest::testClearWithSubNamespaceContainingLikeWildcards	n/a: upstream skips it: only SQL adapters are tested	
+Tests/Adapter/ChainAdapterTest.php	ChainAdapterTest::testClearWithSubNamespaceContainingSql	n/a: upstream skips it: only SQL adapters are tested	
+Tests/Adapter/ChainAdapterTest.php	ChainAdapterTest::testDefaultLifeTime	ported	crates/cache/tests/chain_adapter_test.rs::testDefaultLifeTime
+Tests/Adapter/ChainAdapterTest.php	ChainAdapterTest::testDontSaveWhenAskedNotTo	ported	crates/cache/tests/chain_adapter_test.rs::testDontSaveWhenAskedNotTo
+Tests/Adapter/ChainAdapterTest.php	ChainAdapterTest::testEmptyAdaptersException	ported	crates/cache/tests/chain_adapter_test.rs::testEmptyAdaptersException
+Tests/Adapter/ChainAdapterTest.php	ChainAdapterTest::testErrorsDontInvalidate	ported	crates/cache/tests/chain_adapter_test.rs::testErrorsDontInvalidate
+Tests/Adapter/ChainAdapterTest.php	ChainAdapterTest::testExpiration	ported	crates/cache/tests/chain_adapter_test.rs::testExpiration
+Tests/Adapter/ChainAdapterTest.php	ChainAdapterTest::testExpirationOnAllAdapters	ported	crates/cache/tests/chain_adapter_test.rs::testExpirationOnAllAdapters
+Tests/Adapter/ChainAdapterTest.php	ChainAdapterTest::testGet	ported	crates/cache/tests/chain_adapter_test.rs::testGet
+Tests/Adapter/ChainAdapterTest.php	ChainAdapterTest::testGetMetadata	ported	crates/cache/tests/chain_adapter_test.rs::testGetMetadata
+Tests/Adapter/ChainAdapterTest.php	ChainAdapterTest::testInvalidAdapterException	n/a: a pool is an Arc<dyn AdapterInterface> by type; a stdClass cannot be passed	
+Tests/Adapter/ChainAdapterTest.php	ChainAdapterTest::testItemExpiryIsPreservedWhenPropagatedToPreviousAdapters	ported	crates/cache/tests/chain_adapter_test.rs::testItemExpiryIsPreservedWhenPropagatedToPreviousAdapters
+Tests/Adapter/ChainAdapterTest.php	ChainAdapterTest::testItemExpiryIsPreservedWhenPropagatedToPreviousAdaptersUsingGetMethod	ported	crates/cache/tests/chain_adapter_test.rs::testItemExpiryIsPreservedWhenPropagatedToPreviousAdaptersUsingGetMethod
+Tests/Adapter/ChainAdapterTest.php	ChainAdapterTest::testMultipleCachesExpirationWhenCommonTtlIsNotSet	ported	crates/cache/tests/chain_adapter_test.rs::testMultipleCachesExpirationWhenCommonTtlIsNotSet
+Tests/Adapter/ChainAdapterTest.php	ChainAdapterTest::testMultipleCachesExpirationWhenCommonTtlIsSet	ported	crates/cache/tests/chain_adapter_test.rs::testMultipleCachesExpirationWhenCommonTtlIsSet
+Tests/Adapter/ChainAdapterTest.php	ChainAdapterTest::testNamespaces	ported	crates/cache/tests/chain_adapter_test.rs::testNamespaces
+Tests/Adapter/ChainAdapterTest.php	ChainAdapterTest::testNotUnserializable	ported	crates/cache/tests/chain_adapter_test.rs::testNotUnserializable
+Tests/Adapter/ChainAdapterTest.php	ChainAdapterTest::testNullByteInKey	ported	crates/cache/tests/chain_adapter_test.rs::testNullByteInKey
+Tests/Adapter/ChainAdapterTest.php	ChainAdapterTest::testNumericKeysWorkAfterMemoryLeakPrevention	ported	crates/cache/tests/chain_adapter_test.rs::testNumericKeysWorkAfterMemoryLeakPrevention
+Tests/Adapter/ChainAdapterTest.php	ChainAdapterTest::testPrune	ported	crates/cache/tests/chain_adapter_test.rs::testPrune
+Tests/Adapter/ChainAdapterTest.php	ChainAdapterTest::testRecursiveGet	ported	crates/cache/tests/chain_adapter_test.rs::testRecursiveGet
+Tests/Adapter/ChainAdapterTest.php	ChainAdapterTest::testSetCallbackWrapperPropagation	ported	crates/cache/tests/chain_adapter_test.rs::testSetCallbackWrapperPropagation
+Tests/Adapter/ChainAdapterTest.php	ChainAdapterTest::testWeirdDataMatchingMetadataWrappedValues	ported	crates/cache/tests/chain_adapter_test.rs::testWeirdDataMatchingMetadataWrappedValues
 Tests/Adapter/CouchbaseCollectionAdapterTest.php	CouchbaseCollectionAdapterTest::testClearPrefix	pending	
 Tests/Adapter/CouchbaseCollectionAdapterTest.php	CouchbaseCollectionAdapterTest::testClearPrefixWithUnderscore	pending	
 Tests/Adapter/CouchbaseCollectionAdapterTest.php	CouchbaseCollectionAdapterTest::testClearWithInvalidPrefix	pending	
@@ -166,9 +166,9 @@ Tests/Adapter/FilesystemTagAwareAdapterTest.php	FilesystemTagAwareAdapterTest::t
 Tests/Adapter/FilesystemTagAwareAdapterTest.php	FilesystemTagAwareAdapterTest::testTagsAreCleanedOnSave	pending	
 Tests/Adapter/FilesystemTagAwareAdapterTest.php	FilesystemTagAwareAdapterTest::testTagsAreKeptOnSaveAfterConcurrentRemoval	pending	
 Tests/Adapter/FilesystemTagAwareAdapterTest.php	FilesystemTagAwareAdapterTest::testWeirdDataMatchingMetadataWrappedValues	pending	
-Tests/Adapter/MaxIdLengthAdapterTest.php	MaxIdLengthAdapterTest::testLongKey	pending	
-Tests/Adapter/MaxIdLengthAdapterTest.php	MaxIdLengthAdapterTest::testLongKeyVersioning	pending	
-Tests/Adapter/MaxIdLengthAdapterTest.php	MaxIdLengthAdapterTest::testTooLongNamespace	pending	
+Tests/Adapter/MaxIdLengthAdapterTest.php	MaxIdLengthAdapterTest::testLongKey	ported	crates/cache/tests/max_id_length_adapter_test.rs::testLongKey
+Tests/Adapter/MaxIdLengthAdapterTest.php	MaxIdLengthAdapterTest::testLongKeyVersioning	ported	crates/cache/tests/max_id_length_adapter_test.rs::testLongKeyVersioning
+Tests/Adapter/MaxIdLengthAdapterTest.php	MaxIdLengthAdapterTest::testTooLongNamespace	ported	crates/cache/tests/max_id_length_adapter_test.rs::testTooLongNamespace
 Tests/Adapter/MemcachedAdapterTest.php	MemcachedAdapterTest::testBadOptions	pending	
 Tests/Adapter/MemcachedAdapterTest.php	MemcachedAdapterTest::testClear	pending	
 Tests/Adapter/MemcachedAdapterTest.php	MemcachedAdapterTest::testClearPrefix	pending	
@@ -197,25 +197,25 @@ Tests/Adapter/MemcachedAdapterTest.php	MemcachedAdapterTest::testPrune	pending
 Tests/Adapter/MemcachedAdapterTest.php	MemcachedAdapterTest::testRecursiveGet	pending	
 Tests/Adapter/MemcachedAdapterTest.php	MemcachedAdapterTest::testServersSetting	pending	
 Tests/Adapter/MemcachedAdapterTest.php	MemcachedAdapterTest::testWeirdDataMatchingMetadataWrappedValues	pending	
-Tests/Adapter/NamespacedProxyAdapterTest.php	NamespacedProxyAdapterTest::testClearPrefix	pending	
-Tests/Adapter/NamespacedProxyAdapterTest.php	NamespacedProxyAdapterTest::testClearPrefixWithUnderscore	pending	
-Tests/Adapter/NamespacedProxyAdapterTest.php	NamespacedProxyAdapterTest::testClearWithInvalidPrefix	pending	
-Tests/Adapter/NamespacedProxyAdapterTest.php	NamespacedProxyAdapterTest::testClearWithSubNamespaceContainingLikeWildcards	pending	
-Tests/Adapter/NamespacedProxyAdapterTest.php	NamespacedProxyAdapterTest::testClearWithSubNamespaceContainingSql	pending	
-Tests/Adapter/NamespacedProxyAdapterTest.php	NamespacedProxyAdapterTest::testDefaultLifeTime	pending	
-Tests/Adapter/NamespacedProxyAdapterTest.php	NamespacedProxyAdapterTest::testDontSaveWhenAskedNotTo	pending	
-Tests/Adapter/NamespacedProxyAdapterTest.php	NamespacedProxyAdapterTest::testErrorsDontInvalidate	pending	
-Tests/Adapter/NamespacedProxyAdapterTest.php	NamespacedProxyAdapterTest::testExpiration	pending	
-Tests/Adapter/NamespacedProxyAdapterTest.php	NamespacedProxyAdapterTest::testGet	pending	
-Tests/Adapter/NamespacedProxyAdapterTest.php	NamespacedProxyAdapterTest::testGetMetadata	pending	
-Tests/Adapter/NamespacedProxyAdapterTest.php	NamespacedProxyAdapterTest::testNamespaces	pending	
-Tests/Adapter/NamespacedProxyAdapterTest.php	NamespacedProxyAdapterTest::testNotUnserializable	pending	
-Tests/Adapter/NamespacedProxyAdapterTest.php	NamespacedProxyAdapterTest::testNullByteInKey	pending	
-Tests/Adapter/NamespacedProxyAdapterTest.php	NamespacedProxyAdapterTest::testNumericKeysWorkAfterMemoryLeakPrevention	pending	
-Tests/Adapter/NamespacedProxyAdapterTest.php	NamespacedProxyAdapterTest::testProxyfiedItem	pending	
-Tests/Adapter/NamespacedProxyAdapterTest.php	NamespacedProxyAdapterTest::testPrune	pending	
-Tests/Adapter/NamespacedProxyAdapterTest.php	NamespacedProxyAdapterTest::testRecursiveGet	pending	
-Tests/Adapter/NamespacedProxyAdapterTest.php	NamespacedProxyAdapterTest::testWeirdDataMatchingMetadataWrappedValues	pending	
+Tests/Adapter/NamespacedProxyAdapterTest.php	NamespacedProxyAdapterTest::testClearPrefix	ported	crates/cache/tests/namespaced_proxy_adapter_test.rs::testClearPrefix
+Tests/Adapter/NamespacedProxyAdapterTest.php	NamespacedProxyAdapterTest::testClearPrefixWithUnderscore	ported	crates/cache/tests/namespaced_proxy_adapter_test.rs::testClearPrefixWithUnderscore
+Tests/Adapter/NamespacedProxyAdapterTest.php	NamespacedProxyAdapterTest::testClearWithInvalidPrefix	n/a: upstream skips it: Inner ArrayAdapter does not validate the prefix	
+Tests/Adapter/NamespacedProxyAdapterTest.php	NamespacedProxyAdapterTest::testClearWithSubNamespaceContainingLikeWildcards	n/a: upstream skips it: only SQL adapters are tested	
+Tests/Adapter/NamespacedProxyAdapterTest.php	NamespacedProxyAdapterTest::testClearWithSubNamespaceContainingSql	n/a: upstream skips it: only SQL adapters are tested	
+Tests/Adapter/NamespacedProxyAdapterTest.php	NamespacedProxyAdapterTest::testDefaultLifeTime	ported	crates/cache/tests/namespaced_proxy_adapter_test.rs::testDefaultLifeTime
+Tests/Adapter/NamespacedProxyAdapterTest.php	NamespacedProxyAdapterTest::testDontSaveWhenAskedNotTo	ported	crates/cache/tests/namespaced_proxy_adapter_test.rs::testDontSaveWhenAskedNotTo
+Tests/Adapter/NamespacedProxyAdapterTest.php	NamespacedProxyAdapterTest::testErrorsDontInvalidate	ported	crates/cache/tests/namespaced_proxy_adapter_test.rs::testErrorsDontInvalidate
+Tests/Adapter/NamespacedProxyAdapterTest.php	NamespacedProxyAdapterTest::testExpiration	ported	crates/cache/tests/namespaced_proxy_adapter_test.rs::testExpiration
+Tests/Adapter/NamespacedProxyAdapterTest.php	NamespacedProxyAdapterTest::testGet	ported	crates/cache/tests/namespaced_proxy_adapter_test.rs::testGet
+Tests/Adapter/NamespacedProxyAdapterTest.php	NamespacedProxyAdapterTest::testGetMetadata	ported	crates/cache/tests/namespaced_proxy_adapter_test.rs::testGetMetadata
+Tests/Adapter/NamespacedProxyAdapterTest.php	NamespacedProxyAdapterTest::testNamespaces	ported	crates/cache/tests/namespaced_proxy_adapter_test.rs::testNamespaces
+Tests/Adapter/NamespacedProxyAdapterTest.php	NamespacedProxyAdapterTest::testNotUnserializable	ported	crates/cache/tests/namespaced_proxy_adapter_test.rs::testNotUnserializable
+Tests/Adapter/NamespacedProxyAdapterTest.php	NamespacedProxyAdapterTest::testNullByteInKey	ported	crates/cache/tests/namespaced_proxy_adapter_test.rs::testNullByteInKey
+Tests/Adapter/NamespacedProxyAdapterTest.php	NamespacedProxyAdapterTest::testNumericKeysWorkAfterMemoryLeakPrevention	ported	crates/cache/tests/namespaced_proxy_adapter_test.rs::testNumericKeysWorkAfterMemoryLeakPrevention
+Tests/Adapter/NamespacedProxyAdapterTest.php	NamespacedProxyAdapterTest::testProxyfiedItem	ported	crates/cache/tests/namespaced_proxy_adapter_test.rs::testProxyfiedItem
+Tests/Adapter/NamespacedProxyAdapterTest.php	NamespacedProxyAdapterTest::testPrune	n/a: upstream skips it: ProxyAdapter just proxies	
+Tests/Adapter/NamespacedProxyAdapterTest.php	NamespacedProxyAdapterTest::testRecursiveGet	ported	crates/cache/tests/namespaced_proxy_adapter_test.rs::testRecursiveGet
+Tests/Adapter/NamespacedProxyAdapterTest.php	NamespacedProxyAdapterTest::testWeirdDataMatchingMetadataWrappedValues	ported	crates/cache/tests/namespaced_proxy_adapter_test.rs::testWeirdDataMatchingMetadataWrappedValues
 Tests/Adapter/NullAdapterTest.php	NullAdapterTest::testClear	ported	crates/cache/tests/null_adapter.rs::testClear
 Tests/Adapter/NullAdapterTest.php	NullAdapterTest::testCommit	ported	crates/cache/tests/null_adapter.rs::testCommit
 Tests/Adapter/NullAdapterTest.php	NullAdapterTest::testDeferredSave	ported	crates/cache/tests/null_adapter.rs::testDeferredSave
@@ -561,25 +561,25 @@ Tests/Adapter/ProxyAdapterAndRedisAdapterTest.php	ProxyAdapterAndRedisAdapterTes
 Tests/Adapter/ProxyAdapterAndRedisAdapterTest.php	ProxyAdapterAndRedisAdapterTest::testRecursiveGet	pending	
 Tests/Adapter/ProxyAdapterAndRedisAdapterTest.php	ProxyAdapterAndRedisAdapterTest::testSaveItemPermanently	pending	
 Tests/Adapter/ProxyAdapterAndRedisAdapterTest.php	ProxyAdapterAndRedisAdapterTest::testWeirdDataMatchingMetadataWrappedValues	pending	
-Tests/Adapter/ProxyAdapterTest.php	ProxyAdapterTest::testClearPrefix	pending	
-Tests/Adapter/ProxyAdapterTest.php	ProxyAdapterTest::testClearPrefixWithUnderscore	pending	
-Tests/Adapter/ProxyAdapterTest.php	ProxyAdapterTest::testClearWithInvalidPrefix	pending	
-Tests/Adapter/ProxyAdapterTest.php	ProxyAdapterTest::testClearWithSubNamespaceContainingLikeWildcards	pending	
-Tests/Adapter/ProxyAdapterTest.php	ProxyAdapterTest::testClearWithSubNamespaceContainingSql	pending	
-Tests/Adapter/ProxyAdapterTest.php	ProxyAdapterTest::testDefaultLifeTime	pending	
-Tests/Adapter/ProxyAdapterTest.php	ProxyAdapterTest::testDontSaveWhenAskedNotTo	pending	
-Tests/Adapter/ProxyAdapterTest.php	ProxyAdapterTest::testErrorsDontInvalidate	pending	
-Tests/Adapter/ProxyAdapterTest.php	ProxyAdapterTest::testExpiration	pending	
-Tests/Adapter/ProxyAdapterTest.php	ProxyAdapterTest::testGet	pending	
-Tests/Adapter/ProxyAdapterTest.php	ProxyAdapterTest::testGetMetadata	pending	
-Tests/Adapter/ProxyAdapterTest.php	ProxyAdapterTest::testNamespaces	pending	
-Tests/Adapter/ProxyAdapterTest.php	ProxyAdapterTest::testNotUnserializable	pending	
-Tests/Adapter/ProxyAdapterTest.php	ProxyAdapterTest::testNullByteInKey	pending	
-Tests/Adapter/ProxyAdapterTest.php	ProxyAdapterTest::testNumericKeysWorkAfterMemoryLeakPrevention	pending	
-Tests/Adapter/ProxyAdapterTest.php	ProxyAdapterTest::testProxyfiedItem	pending	
-Tests/Adapter/ProxyAdapterTest.php	ProxyAdapterTest::testPrune	pending	
-Tests/Adapter/ProxyAdapterTest.php	ProxyAdapterTest::testRecursiveGet	pending	
-Tests/Adapter/ProxyAdapterTest.php	ProxyAdapterTest::testWeirdDataMatchingMetadataWrappedValues	pending	
+Tests/Adapter/ProxyAdapterTest.php	ProxyAdapterTest::testClearPrefix	ported	crates/cache/tests/proxy_adapter_test.rs::testClearPrefix
+Tests/Adapter/ProxyAdapterTest.php	ProxyAdapterTest::testClearPrefixWithUnderscore	ported	crates/cache/tests/proxy_adapter_test.rs::testClearPrefixWithUnderscore
+Tests/Adapter/ProxyAdapterTest.php	ProxyAdapterTest::testClearWithInvalidPrefix	n/a: upstream skips it: Inner ArrayAdapter does not validate the prefix	
+Tests/Adapter/ProxyAdapterTest.php	ProxyAdapterTest::testClearWithSubNamespaceContainingLikeWildcards	n/a: upstream skips it: only SQL adapters are tested	
+Tests/Adapter/ProxyAdapterTest.php	ProxyAdapterTest::testClearWithSubNamespaceContainingSql	n/a: upstream skips it: only SQL adapters are tested	
+Tests/Adapter/ProxyAdapterTest.php	ProxyAdapterTest::testDefaultLifeTime	ported	crates/cache/tests/proxy_adapter_test.rs::testDefaultLifeTime
+Tests/Adapter/ProxyAdapterTest.php	ProxyAdapterTest::testDontSaveWhenAskedNotTo	ported	crates/cache/tests/proxy_adapter_test.rs::testDontSaveWhenAskedNotTo
+Tests/Adapter/ProxyAdapterTest.php	ProxyAdapterTest::testErrorsDontInvalidate	ported	crates/cache/tests/proxy_adapter_test.rs::testErrorsDontInvalidate
+Tests/Adapter/ProxyAdapterTest.php	ProxyAdapterTest::testExpiration	ported	crates/cache/tests/proxy_adapter_test.rs::testExpiration
+Tests/Adapter/ProxyAdapterTest.php	ProxyAdapterTest::testGet	ported	crates/cache/tests/proxy_adapter_test.rs::testGet
+Tests/Adapter/ProxyAdapterTest.php	ProxyAdapterTest::testGetMetadata	ported	crates/cache/tests/proxy_adapter_test.rs::testGetMetadata
+Tests/Adapter/ProxyAdapterTest.php	ProxyAdapterTest::testNamespaces	ported	crates/cache/tests/proxy_adapter_test.rs::testNamespaces
+Tests/Adapter/ProxyAdapterTest.php	ProxyAdapterTest::testNotUnserializable	ported	crates/cache/tests/proxy_adapter_test.rs::testNotUnserializable
+Tests/Adapter/ProxyAdapterTest.php	ProxyAdapterTest::testNullByteInKey	ported	crates/cache/tests/proxy_adapter_test.rs::testNullByteInKey
+Tests/Adapter/ProxyAdapterTest.php	ProxyAdapterTest::testNumericKeysWorkAfterMemoryLeakPrevention	ported	crates/cache/tests/proxy_adapter_test.rs::testNumericKeysWorkAfterMemoryLeakPrevention
+Tests/Adapter/ProxyAdapterTest.php	ProxyAdapterTest::testProxyfiedItem	ported	crates/cache/tests/proxy_adapter_test.rs::testProxyfiedItem
+Tests/Adapter/ProxyAdapterTest.php	ProxyAdapterTest::testPrune	n/a: upstream skips it: ProxyAdapter just proxies	
+Tests/Adapter/ProxyAdapterTest.php	ProxyAdapterTest::testRecursiveGet	ported	crates/cache/tests/proxy_adapter_test.rs::testRecursiveGet
+Tests/Adapter/ProxyAdapterTest.php	ProxyAdapterTest::testWeirdDataMatchingMetadataWrappedValues	ported	crates/cache/tests/proxy_adapter_test.rs::testWeirdDataMatchingMetadataWrappedValues
 Tests/Adapter/Psr16AdapterTest.php	Psr16AdapterTest::testClearPrefix	pending	
 Tests/Adapter/Psr16AdapterTest.php	Psr16AdapterTest::testClearPrefixWithUnderscore	pending	
 Tests/Adapter/Psr16AdapterTest.php	Psr16AdapterTest::testClearWithInvalidPrefix	pending	
@@ -938,65 +938,65 @@ Tests/Adapter/TagAwareAdapterTest.php	TagAwareAdapterTest::testToleranceForStrin
 Tests/Adapter/TagAwareAdapterTest.php	TagAwareAdapterTest::testToleranceForStringsAsTagVersionsCase4	ported	crates/cache/tests/tag_aware_adapter_test.rs::testToleranceForStringsAsTagVersionsCase4
 Tests/Adapter/TagAwareAdapterTest.php	TagAwareAdapterTest::testToleranceForStringsAsTagVersionsCase5	ported	crates/cache/tests/tag_aware_adapter_test.rs::testToleranceForStringsAsTagVersionsCase5
 Tests/Adapter/TagAwareAdapterTest.php	TagAwareAdapterTest::testWeirdDataMatchingMetadataWrappedValues	ported	crates/cache/tests/tag_aware_adapter_test.rs::testWeirdDataMatchingMetadataWrappedValues
-Tests/Adapter/TagAwareAndProxyAdapterIntegrationTest.php	TagAwareAndProxyAdapterIntegrationTest::testIntegrationUsingProxiedAdapter	pending	
-Tests/Adapter/TagAwareAndProxyAdapterIntegrationTest.php	TagAwareAndProxyAdapterIntegrationTest::testIntegrationUsingProxiedAdapterForTagsPool	pending	
-Tests/Adapter/TraceableAdapterTest.php	TraceableAdapterTest::testClearPrefix	pending	
-Tests/Adapter/TraceableAdapterTest.php	TraceableAdapterTest::testClearPrefixWithUnderscore	pending	
-Tests/Adapter/TraceableAdapterTest.php	TraceableAdapterTest::testClearWithInvalidPrefix	pending	
-Tests/Adapter/TraceableAdapterTest.php	TraceableAdapterTest::testClearWithSubNamespaceContainingLikeWildcards	pending	
-Tests/Adapter/TraceableAdapterTest.php	TraceableAdapterTest::testClearWithSubNamespaceContainingSql	pending	
-Tests/Adapter/TraceableAdapterTest.php	TraceableAdapterTest::testCommitTrace	pending	
-Tests/Adapter/TraceableAdapterTest.php	TraceableAdapterTest::testDefaultLifeTime	pending	
-Tests/Adapter/TraceableAdapterTest.php	TraceableAdapterTest::testDeleteItemTrace	pending	
-Tests/Adapter/TraceableAdapterTest.php	TraceableAdapterTest::testDeleteItemsTrace	pending	
-Tests/Adapter/TraceableAdapterTest.php	TraceableAdapterTest::testDontSaveWhenAskedNotTo	pending	
-Tests/Adapter/TraceableAdapterTest.php	TraceableAdapterTest::testErrorsDontInvalidate	pending	
-Tests/Adapter/TraceableAdapterTest.php	TraceableAdapterTest::testExpiration	pending	
-Tests/Adapter/TraceableAdapterTest.php	TraceableAdapterTest::testGet	pending	
-Tests/Adapter/TraceableAdapterTest.php	TraceableAdapterTest::testGetItemHitTrace	pending	
-Tests/Adapter/TraceableAdapterTest.php	TraceableAdapterTest::testGetItemMissTrace	pending	
-Tests/Adapter/TraceableAdapterTest.php	TraceableAdapterTest::testGetItemsMissTrace	pending	
-Tests/Adapter/TraceableAdapterTest.php	TraceableAdapterTest::testGetMetadata	pending	
-Tests/Adapter/TraceableAdapterTest.php	TraceableAdapterTest::testHasItemHitTrace	pending	
-Tests/Adapter/TraceableAdapterTest.php	TraceableAdapterTest::testHasItemMissTrace	pending	
-Tests/Adapter/TraceableAdapterTest.php	TraceableAdapterTest::testNamespaces	pending	
-Tests/Adapter/TraceableAdapterTest.php	TraceableAdapterTest::testNotUnserializable	pending	
-Tests/Adapter/TraceableAdapterTest.php	TraceableAdapterTest::testNullByteInKey	pending	
-Tests/Adapter/TraceableAdapterTest.php	TraceableAdapterTest::testNumericKeysWorkAfterMemoryLeakPrevention	pending	
-Tests/Adapter/TraceableAdapterTest.php	TraceableAdapterTest::testPrune	pending	
-Tests/Adapter/TraceableAdapterTest.php	TraceableAdapterTest::testRecursiveGet	pending	
-Tests/Adapter/TraceableAdapterTest.php	TraceableAdapterTest::testSaveDeferredTrace	pending	
-Tests/Adapter/TraceableAdapterTest.php	TraceableAdapterTest::testSaveTrace	pending	
-Tests/Adapter/TraceableAdapterTest.php	TraceableAdapterTest::testWeirdDataMatchingMetadataWrappedValues	pending	
-Tests/Adapter/TraceableTagAwareAdapterTest.php	TraceableTagAwareAdapterTest::testClearPrefix	pending	
-Tests/Adapter/TraceableTagAwareAdapterTest.php	TraceableTagAwareAdapterTest::testClearPrefixWithUnderscore	pending	
-Tests/Adapter/TraceableTagAwareAdapterTest.php	TraceableTagAwareAdapterTest::testClearWithInvalidPrefix	pending	
-Tests/Adapter/TraceableTagAwareAdapterTest.php	TraceableTagAwareAdapterTest::testClearWithSubNamespaceContainingLikeWildcards	pending	
-Tests/Adapter/TraceableTagAwareAdapterTest.php	TraceableTagAwareAdapterTest::testClearWithSubNamespaceContainingSql	pending	
-Tests/Adapter/TraceableTagAwareAdapterTest.php	TraceableTagAwareAdapterTest::testCommitTrace	pending	
-Tests/Adapter/TraceableTagAwareAdapterTest.php	TraceableTagAwareAdapterTest::testDefaultLifeTime	pending	
-Tests/Adapter/TraceableTagAwareAdapterTest.php	TraceableTagAwareAdapterTest::testDeleteItemTrace	pending	
-Tests/Adapter/TraceableTagAwareAdapterTest.php	TraceableTagAwareAdapterTest::testDeleteItemsTrace	pending	
-Tests/Adapter/TraceableTagAwareAdapterTest.php	TraceableTagAwareAdapterTest::testDontSaveWhenAskedNotTo	pending	
-Tests/Adapter/TraceableTagAwareAdapterTest.php	TraceableTagAwareAdapterTest::testErrorsDontInvalidate	pending	
-Tests/Adapter/TraceableTagAwareAdapterTest.php	TraceableTagAwareAdapterTest::testExpiration	pending	
-Tests/Adapter/TraceableTagAwareAdapterTest.php	TraceableTagAwareAdapterTest::testGet	pending	
-Tests/Adapter/TraceableTagAwareAdapterTest.php	TraceableTagAwareAdapterTest::testGetItemHitTrace	pending	
-Tests/Adapter/TraceableTagAwareAdapterTest.php	TraceableTagAwareAdapterTest::testGetItemMissTrace	pending	
-Tests/Adapter/TraceableTagAwareAdapterTest.php	TraceableTagAwareAdapterTest::testGetItemsMissTrace	pending	
-Tests/Adapter/TraceableTagAwareAdapterTest.php	TraceableTagAwareAdapterTest::testGetMetadata	pending	
-Tests/Adapter/TraceableTagAwareAdapterTest.php	TraceableTagAwareAdapterTest::testHasItemHitTrace	pending	
-Tests/Adapter/TraceableTagAwareAdapterTest.php	TraceableTagAwareAdapterTest::testHasItemMissTrace	pending	
-Tests/Adapter/TraceableTagAwareAdapterTest.php	TraceableTagAwareAdapterTest::testInvalidateTags	pending	
-Tests/Adapter/TraceableTagAwareAdapterTest.php	TraceableTagAwareAdapterTest::testNamespaces	pending	
-Tests/Adapter/TraceableTagAwareAdapterTest.php	TraceableTagAwareAdapterTest::testNotUnserializable	pending	
-Tests/Adapter/TraceableTagAwareAdapterTest.php	TraceableTagAwareAdapterTest::testNullByteInKey	pending	
-Tests/Adapter/TraceableTagAwareAdapterTest.php	TraceableTagAwareAdapterTest::testNumericKeysWorkAfterMemoryLeakPrevention	pending	
-Tests/Adapter/TraceableTagAwareAdapterTest.php	TraceableTagAwareAdapterTest::testPrune	pending	
-Tests/Adapter/TraceableTagAwareAdapterTest.php	TraceableTagAwareAdapterTest::testRecursiveGet	pending	
-Tests/Adapter/TraceableTagAwareAdapterTest.php	TraceableTagAwareAdapterTest::testSaveDeferredTrace	pending	
-Tests/Adapter/TraceableTagAwareAdapterTest.php	TraceableTagAwareAdapterTest::testSaveTrace	pending	
-Tests/Adapter/TraceableTagAwareAdapterTest.php	TraceableTagAwareAdapterTest::testWeirdDataMatchingMetadataWrappedValues	pending	
+Tests/Adapter/TagAwareAndProxyAdapterIntegrationTest.php	TagAwareAndProxyAdapterIntegrationTest::testIntegrationUsingProxiedAdapter	ported	crates/cache/tests/tag_aware_and_proxy_adapter_integration_test.rs::testIntegrationUsingProxiedAdapter
+Tests/Adapter/TagAwareAndProxyAdapterIntegrationTest.php	TagAwareAndProxyAdapterIntegrationTest::testIntegrationUsingProxiedAdapterForTagsPool	ported	crates/cache/tests/tag_aware_and_proxy_adapter_integration_test.rs::testIntegrationUsingProxiedAdapterForTagsPool
+Tests/Adapter/TraceableAdapterTest.php	TraceableAdapterTest::testClearPrefix	ported	crates/cache/tests/traceable_adapter_test.rs::testClearPrefix
+Tests/Adapter/TraceableAdapterTest.php	TraceableAdapterTest::testClearPrefixWithUnderscore	ported	crates/cache/tests/traceable_adapter_test.rs::testClearPrefixWithUnderscore
+Tests/Adapter/TraceableAdapterTest.php	TraceableAdapterTest::testClearWithInvalidPrefix	ported	crates/cache/tests/traceable_adapter_test.rs::testClearWithInvalidPrefix
+Tests/Adapter/TraceableAdapterTest.php	TraceableAdapterTest::testClearWithSubNamespaceContainingLikeWildcards	n/a: upstream skips it: only SQL adapters are tested	
+Tests/Adapter/TraceableAdapterTest.php	TraceableAdapterTest::testClearWithSubNamespaceContainingSql	n/a: upstream skips it: only SQL adapters are tested	
+Tests/Adapter/TraceableAdapterTest.php	TraceableAdapterTest::testCommitTrace	ported	crates/cache/tests/traceable_adapter_test.rs::testCommitTrace
+Tests/Adapter/TraceableAdapterTest.php	TraceableAdapterTest::testDefaultLifeTime	ported	crates/cache/tests/traceable_adapter_test.rs::testDefaultLifeTime
+Tests/Adapter/TraceableAdapterTest.php	TraceableAdapterTest::testDeleteItemTrace	ported	crates/cache/tests/traceable_adapter_test.rs::testDeleteItemTrace
+Tests/Adapter/TraceableAdapterTest.php	TraceableAdapterTest::testDeleteItemsTrace	ported	crates/cache/tests/traceable_adapter_test.rs::testDeleteItemsTrace
+Tests/Adapter/TraceableAdapterTest.php	TraceableAdapterTest::testDontSaveWhenAskedNotTo	ported	crates/cache/tests/traceable_adapter_test.rs::testDontSaveWhenAskedNotTo
+Tests/Adapter/TraceableAdapterTest.php	TraceableAdapterTest::testErrorsDontInvalidate	ported	crates/cache/tests/traceable_adapter_test.rs::testErrorsDontInvalidate
+Tests/Adapter/TraceableAdapterTest.php	TraceableAdapterTest::testExpiration	ported	crates/cache/tests/traceable_adapter_test.rs::testExpiration
+Tests/Adapter/TraceableAdapterTest.php	TraceableAdapterTest::testGet	ported	crates/cache/tests/traceable_adapter_test.rs::testGet
+Tests/Adapter/TraceableAdapterTest.php	TraceableAdapterTest::testGetItemHitTrace	ported	crates/cache/tests/traceable_adapter_test.rs::testGetItemHitTrace
+Tests/Adapter/TraceableAdapterTest.php	TraceableAdapterTest::testGetItemMissTrace	ported	crates/cache/tests/traceable_adapter_test.rs::testGetItemMissTrace
+Tests/Adapter/TraceableAdapterTest.php	TraceableAdapterTest::testGetItemsMissTrace	ported	crates/cache/tests/traceable_adapter_test.rs::testGetItemsMissTrace
+Tests/Adapter/TraceableAdapterTest.php	TraceableAdapterTest::testGetMetadata	ported	crates/cache/tests/traceable_adapter_test.rs::testGetMetadata
+Tests/Adapter/TraceableAdapterTest.php	TraceableAdapterTest::testHasItemHitTrace	ported	crates/cache/tests/traceable_adapter_test.rs::testHasItemHitTrace
+Tests/Adapter/TraceableAdapterTest.php	TraceableAdapterTest::testHasItemMissTrace	ported	crates/cache/tests/traceable_adapter_test.rs::testHasItemMissTrace
+Tests/Adapter/TraceableAdapterTest.php	TraceableAdapterTest::testNamespaces	ported	crates/cache/tests/traceable_adapter_test.rs::testNamespaces
+Tests/Adapter/TraceableAdapterTest.php	TraceableAdapterTest::testNotUnserializable	ported	crates/cache/tests/traceable_adapter_test.rs::testNotUnserializable
+Tests/Adapter/TraceableAdapterTest.php	TraceableAdapterTest::testNullByteInKey	ported	crates/cache/tests/traceable_adapter_test.rs::testNullByteInKey
+Tests/Adapter/TraceableAdapterTest.php	TraceableAdapterTest::testNumericKeysWorkAfterMemoryLeakPrevention	ported	crates/cache/tests/traceable_adapter_test.rs::testNumericKeysWorkAfterMemoryLeakPrevention
+Tests/Adapter/TraceableAdapterTest.php	TraceableAdapterTest::testPrune	n/a: upstream skips it: TraceableAdapter just proxies	
+Tests/Adapter/TraceableAdapterTest.php	TraceableAdapterTest::testRecursiveGet	ported	crates/cache/tests/traceable_adapter_test.rs::testRecursiveGet
+Tests/Adapter/TraceableAdapterTest.php	TraceableAdapterTest::testSaveDeferredTrace	ported	crates/cache/tests/traceable_adapter_test.rs::testSaveDeferredTrace
+Tests/Adapter/TraceableAdapterTest.php	TraceableAdapterTest::testSaveTrace	ported	crates/cache/tests/traceable_adapter_test.rs::testSaveTrace
+Tests/Adapter/TraceableAdapterTest.php	TraceableAdapterTest::testWeirdDataMatchingMetadataWrappedValues	ported	crates/cache/tests/traceable_adapter_test.rs::testWeirdDataMatchingMetadataWrappedValues
+Tests/Adapter/TraceableTagAwareAdapterTest.php	TraceableTagAwareAdapterTest::testClearPrefix	ported	crates/cache/tests/traceable_tag_aware_adapter_test.rs::testClearPrefix
+Tests/Adapter/TraceableTagAwareAdapterTest.php	TraceableTagAwareAdapterTest::testClearPrefixWithUnderscore	ported	crates/cache/tests/traceable_tag_aware_adapter_test.rs::testClearPrefixWithUnderscore
+Tests/Adapter/TraceableTagAwareAdapterTest.php	TraceableTagAwareAdapterTest::testClearWithInvalidPrefix	ported	crates/cache/tests/traceable_tag_aware_adapter_test.rs::testClearWithInvalidPrefix
+Tests/Adapter/TraceableTagAwareAdapterTest.php	TraceableTagAwareAdapterTest::testClearWithSubNamespaceContainingLikeWildcards	n/a: upstream skips it: only SQL adapters are tested	
+Tests/Adapter/TraceableTagAwareAdapterTest.php	TraceableTagAwareAdapterTest::testClearWithSubNamespaceContainingSql	n/a: upstream skips it: only SQL adapters are tested	
+Tests/Adapter/TraceableTagAwareAdapterTest.php	TraceableTagAwareAdapterTest::testCommitTrace	ported	crates/cache/tests/traceable_tag_aware_adapter_test.rs::testCommitTrace
+Tests/Adapter/TraceableTagAwareAdapterTest.php	TraceableTagAwareAdapterTest::testDefaultLifeTime	ported	crates/cache/tests/traceable_tag_aware_adapter_test.rs::testDefaultLifeTime
+Tests/Adapter/TraceableTagAwareAdapterTest.php	TraceableTagAwareAdapterTest::testDeleteItemTrace	ported	crates/cache/tests/traceable_tag_aware_adapter_test.rs::testDeleteItemTrace
+Tests/Adapter/TraceableTagAwareAdapterTest.php	TraceableTagAwareAdapterTest::testDeleteItemsTrace	ported	crates/cache/tests/traceable_tag_aware_adapter_test.rs::testDeleteItemsTrace
+Tests/Adapter/TraceableTagAwareAdapterTest.php	TraceableTagAwareAdapterTest::testDontSaveWhenAskedNotTo	ported	crates/cache/tests/traceable_tag_aware_adapter_test.rs::testDontSaveWhenAskedNotTo
+Tests/Adapter/TraceableTagAwareAdapterTest.php	TraceableTagAwareAdapterTest::testErrorsDontInvalidate	ported	crates/cache/tests/traceable_tag_aware_adapter_test.rs::testErrorsDontInvalidate
+Tests/Adapter/TraceableTagAwareAdapterTest.php	TraceableTagAwareAdapterTest::testExpiration	ported	crates/cache/tests/traceable_tag_aware_adapter_test.rs::testExpiration
+Tests/Adapter/TraceableTagAwareAdapterTest.php	TraceableTagAwareAdapterTest::testGet	ported	crates/cache/tests/traceable_tag_aware_adapter_test.rs::testGet
+Tests/Adapter/TraceableTagAwareAdapterTest.php	TraceableTagAwareAdapterTest::testGetItemHitTrace	ported	crates/cache/tests/traceable_tag_aware_adapter_test.rs::testGetItemHitTrace
+Tests/Adapter/TraceableTagAwareAdapterTest.php	TraceableTagAwareAdapterTest::testGetItemMissTrace	ported	crates/cache/tests/traceable_tag_aware_adapter_test.rs::testGetItemMissTrace
+Tests/Adapter/TraceableTagAwareAdapterTest.php	TraceableTagAwareAdapterTest::testGetItemsMissTrace	ported	crates/cache/tests/traceable_tag_aware_adapter_test.rs::testGetItemsMissTrace
+Tests/Adapter/TraceableTagAwareAdapterTest.php	TraceableTagAwareAdapterTest::testGetMetadata	ported	crates/cache/tests/traceable_tag_aware_adapter_test.rs::testGetMetadata
+Tests/Adapter/TraceableTagAwareAdapterTest.php	TraceableTagAwareAdapterTest::testHasItemHitTrace	ported	crates/cache/tests/traceable_tag_aware_adapter_test.rs::testHasItemHitTrace
+Tests/Adapter/TraceableTagAwareAdapterTest.php	TraceableTagAwareAdapterTest::testHasItemMissTrace	ported	crates/cache/tests/traceable_tag_aware_adapter_test.rs::testHasItemMissTrace
+Tests/Adapter/TraceableTagAwareAdapterTest.php	TraceableTagAwareAdapterTest::testInvalidateTags	ported	crates/cache/tests/traceable_tag_aware_adapter_test.rs::testInvalidateTags
+Tests/Adapter/TraceableTagAwareAdapterTest.php	TraceableTagAwareAdapterTest::testNamespaces	ported	crates/cache/tests/traceable_tag_aware_adapter_test.rs::testNamespaces
+Tests/Adapter/TraceableTagAwareAdapterTest.php	TraceableTagAwareAdapterTest::testNotUnserializable	ported	crates/cache/tests/traceable_tag_aware_adapter_test.rs::testNotUnserializable
+Tests/Adapter/TraceableTagAwareAdapterTest.php	TraceableTagAwareAdapterTest::testNullByteInKey	ported	crates/cache/tests/traceable_tag_aware_adapter_test.rs::testNullByteInKey
+Tests/Adapter/TraceableTagAwareAdapterTest.php	TraceableTagAwareAdapterTest::testNumericKeysWorkAfterMemoryLeakPrevention	ported	crates/cache/tests/traceable_tag_aware_adapter_test.rs::testNumericKeysWorkAfterMemoryLeakPrevention
+Tests/Adapter/TraceableTagAwareAdapterTest.php	TraceableTagAwareAdapterTest::testPrune	n/a: upstream skips it: TraceableAdapter just proxies	
+Tests/Adapter/TraceableTagAwareAdapterTest.php	TraceableTagAwareAdapterTest::testRecursiveGet	ported	crates/cache/tests/traceable_tag_aware_adapter_test.rs::testRecursiveGet
+Tests/Adapter/TraceableTagAwareAdapterTest.php	TraceableTagAwareAdapterTest::testSaveDeferredTrace	ported	crates/cache/tests/traceable_tag_aware_adapter_test.rs::testSaveDeferredTrace
+Tests/Adapter/TraceableTagAwareAdapterTest.php	TraceableTagAwareAdapterTest::testSaveTrace	ported	crates/cache/tests/traceable_tag_aware_adapter_test.rs::testSaveTrace
+Tests/Adapter/TraceableTagAwareAdapterTest.php	TraceableTagAwareAdapterTest::testWeirdDataMatchingMetadataWrappedValues	ported	crates/cache/tests/traceable_tag_aware_adapter_test.rs::testWeirdDataMatchingMetadataWrappedValues
 Tests/CacheItemTest.php	CacheItemTest::testInvalidKey	ported	crates/cache/tests/cache_item.rs::testInvalidKey
 Tests/CacheItemTest.php	CacheItemTest::testInvalidTag	ported	crates/cache/tests/cache_item.rs::testInvalidTag
 Tests/CacheItemTest.php	CacheItemTest::testNonTaggableItem	ported	crates/cache/tests/cache_item.rs::testNonTaggableItem

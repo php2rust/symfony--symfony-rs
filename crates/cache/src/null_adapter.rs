@@ -78,6 +78,12 @@ impl CacheItemPoolInterface for NullAdapter {
 }
 
 impl AdapterInterface for NullAdapter {
+    fn as_cache(
+        &self,
+    ) -> Option<&dyn symfony_cache_contracts::CacheInterface<Item = crate::CacheItem>> {
+        Some(self)
+    }
+
     fn clear_prefix(&self, _: &[u8]) -> bool {
         true
     }

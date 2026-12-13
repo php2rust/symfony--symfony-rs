@@ -4,7 +4,7 @@ Adapter/AbstractTagAwareAdapter.php	AbstractTagAwareAdapter	235	pending
 Adapter/AdapterInterface.php	AdapterInterface	10	ported	crates/cache/src/adapter.rs
 Adapter/ApcuAdapter.php	ApcuAdapter	76	pending	
 Adapter/ArrayAdapter.php	ArrayAdapter	298	ported	crates/cache/src/array_adapter.rs
-Adapter/ChainAdapter.php	ChainAdapter	232	pending	
+Adapter/ChainAdapter.php	ChainAdapter	232	ported	crates/cache/src/chain_adapter.rs
 Adapter/CouchbaseCollectionAdapter.php	CouchbaseCollectionAdapter	145	pending	
 Adapter/DoctrineDbalAdapter.php	DoctrineDbalAdapter	349	pending	
 Adapter/FilesystemAdapter.php	FilesystemAdapter	15	ported	crates/cache/src/filesystem_adapter.rs
@@ -15,14 +15,14 @@ Adapter/ParameterNormalizer.php	ParameterNormalizer	18	pending
 Adapter/PdoAdapter.php	PdoAdapter	310	pending	
 Adapter/PhpArrayAdapter.php	PhpArrayAdapter	293	ported	crates/cache/src/php_array_adapter.rs
 Adapter/PhpFilesAdapter.php	PhpFilesAdapter LazyValue	242	ported	crates/cache/src/php_files_adapter.rs
-Adapter/ProxyAdapter.php	ProxyAdapter	172	pending	
+Adapter/ProxyAdapter.php	ProxyAdapter	172	ported	crates/cache/src/proxy_adapter.rs
 Adapter/Psr16Adapter.php	Psr16Adapter	41	pending	
 Adapter/RedisAdapter.php	RedisAdapter	11	pending	
 Adapter/RedisTagAwareAdapter.php	RedisTagAwareAdapter	236	pending	
 Adapter/TagAwareAdapter.php	TagAwareAdapter	317	ported	crates/cache/src/tag_aware_adapter.rs
 Adapter/TagAwareAdapterInterface.php	TagAwareAdapterInterface	6	ported	crates/cache/src/adapter.rs
-Adapter/TraceableAdapter.php	TraceableAdapter TraceableAdapterEvent	251	pending	
-Adapter/TraceableTagAwareAdapter.php	TraceableTagAwareAdapter	21	pending	
+Adapter/TraceableAdapter.php	TraceableAdapter TraceableAdapterEvent	251	ported	crates/cache/src/traceable_adapter.rs
+Adapter/TraceableTagAwareAdapter.php	TraceableTagAwareAdapter	21	ported	crates/cache/src/traceable_adapter.rs
 CacheItem.php	CacheItem	142	ported	crates/cache/src/cache_item.rs
 DataCollector/CacheDataCollector.php	CacheDataCollector	138	pending	
 DependencyInjection/CacheCollectorPass.php	CacheCollectorPass	46	ported	crates/cache/src/dependency_injection/cache_collector_pass.rs
@@ -50,7 +50,7 @@ Traits/CachedValueInterface.php	CachedValueInterface	5	ported	crates/cache/src/p
 Traits/ContractsTrait.php	ContractsTrait	72	ported	crates/cache/src/abstract_adapter.rs crates/cache/src/contracts_trait.rs
 Traits/FilesystemCommonTrait.php	FilesystemCommonTrait	140	ported	crates/cache/src/filesystem_common.rs crates/cache/src/php_files_adapter.rs
 Traits/FilesystemTrait.php	FilesystemTrait	77	ported	crates/cache/src/filesystem_adapter.rs
-Traits/ProxyTrait.php	ProxyTrait	17	pending	
+Traits/ProxyTrait.php	ProxyTrait	17	ported	crates/cache/src/proxy_adapter.rs
 Traits/Redis62ProxyTrait.php	Redis62ProxyTrait Redis62ProxyTrait	30	pending	
 Traits/Redis63ProxyTrait.php	Redis63ProxyTrait Redis63ProxyTrait	118	pending	
 Traits/RedisCluster62ProxyTrait.php	RedisCluster62ProxyTrait RedisCluster62ProxyTrait	26	pending	
