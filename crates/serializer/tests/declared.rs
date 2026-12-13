@@ -490,9 +490,23 @@ fn bind(method: &MethodInfo, arguments: &[Value]) -> Vec<Value> {
     let mut bound = Vec::with_capacity(method.parameters.len());
     for (index, parameter) in method.parameters.iter().enumerate() {
         if parameter.kind == ParameterKind::Variadic {
-            bound.push(Value::Array(PhpArray::list(
-                arguments.iter().skip(index).cloned(),
-            )));
+            let collected: Vec<Value> = arguments.iter().skip(index).cloned().collect();
+            let names = method
+                .name
+                .eq_ignore_ascii_case("__construct")
+                .then(symfony_serializer::php::take_variadic_names)
+                .flatten()
+                .unwrap_or_default();
+            // the named arguments are the last ones, and keep their names
+            let positional = collected.len().saturating_sub(names.len());
+            let mut variadic = PhpArray::list(collected.iter().take(positional).cloned());
+            for (name, value) in names
+                .into_iter()
+                .zip(collected.into_iter().skip(positional))
+            {
+                variadic.insert(name, value);
+            }
+            bound.push(Value::Array(variadic));
             break;
         }
         bound.push(
@@ -1107,6 +1121,23 @@ fn register(def: &Arc<ClassDef>) {
         },
     );
     declare_attribute_constructor(def);
+    // static methods written in Rust: `Class::method()` through the
+    // serializer's static-call table
+    for method in def.info.methods.iter().filter(|m| m.is_static()) {
+        let key = method.name.to_ascii_lowercase();
+        if matches!(def.bodies.get(&key), Some(Body::Rust(_))) {
+            let def = def.clone();
+            let method = method.clone();
+            symfony_serializer::php::register_static_method(
+                name,
+                &method.name.clone(),
+                Arc::new(move |arguments: &[Value]| {
+                    let body = def.bodies.get(&key).expect("a Rust body");
+                    run_body(None, &def, body, &method, arguments)
+                }),
+            );
+        }
+    }
     if kind == ClassKind::Class {
         let def = def.clone();
         symfony_serializer::php::register_class(name, Arc::new(move || def.instantiate()));
