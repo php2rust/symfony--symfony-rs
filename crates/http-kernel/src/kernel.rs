@@ -626,6 +626,15 @@ pub trait KernelSubclass: Send + Sync + Sized + 'static {
         None
     }
 
+    /// `$this` as a compiler pass, for a kernel that implements
+    /// `CompilerPassInterface`.
+    fn compiler_pass(
+        &self,
+        _kernel: &AppKernel<Self>,
+    ) -> Option<symfony_dependency_injection::compiler::Pass> {
+        None
+    }
+
     /// `getHttpKernel()`.
     fn get_http_kernel(&self, kernel: &AppKernel<Self>) -> Result<HttpKernelObject> {
         kernel.parent_get_http_kernel()
@@ -806,6 +815,13 @@ impl<K: KernelSubclass> BaseKernelSubclass for Kernel<K> {
         kernel: &AppKernel<K>,
     ) -> Option<Arc<dyn symfony_dependency_injection::extension::ExtensionInterface>> {
         self.subclass.extension(kernel)
+    }
+
+    fn compiler_pass(
+        &self,
+        kernel: &AppKernel<K>,
+    ) -> Option<symfony_dependency_injection::compiler::Pass> {
+        self.subclass.compiler_pass(kernel)
     }
 
     fn bundle_classes(&self) -> &BundleClasses {
@@ -1321,6 +1337,10 @@ impl<K: KernelSubclass> HttpKernelInterface for AppKernel<K> {
         catch: bool,
     ) -> Result<ResponseHandle, Throwable> {
         self.handle_request(request, request_type, catch)
+    }
+
+    fn as_terminable_kernel(&self) -> Option<&dyn TerminableInterface> {
+        Some(self)
     }
 }
 

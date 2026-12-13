@@ -293,6 +293,13 @@ pub trait KernelSubclass: Send + Sync + Sized + 'static {
         None
     }
 
+    /// `$this` as a compiler pass, for a kernel that implements
+    /// `CompilerPassInterface` (`getContainerBuilder()` adds it before
+    /// optimization, priority -10000).
+    fn compiler_pass(&self, _kernel: &AbstractKernel<Self>) -> Option<crate::compiler::Pass> {
+        None
+    }
+
     /// The bundle classes `config/bundles.php` and `#[RequiredBundle]`
     /// name.
     fn bundle_classes(&self) -> &BundleClasses {
