@@ -1,27 +1,27 @@
 # symfony/cache at 385f37a95296a9d4bc0204c9c49ee4765d4fe989: upstream test	method	status	rust test
-Tests/Adapter/ApcuAdapterTest.php	ApcuAdapterTest::testCacheItemValueRunsThroughMarshaller	pending	
-Tests/Adapter/ApcuAdapterTest.php	ApcuAdapterTest::testClearPrefix	pending	
-Tests/Adapter/ApcuAdapterTest.php	ApcuAdapterTest::testClearPrefixWithUnderscore	pending	
-Tests/Adapter/ApcuAdapterTest.php	ApcuAdapterTest::testClearWithInvalidPrefix	pending	
-Tests/Adapter/ApcuAdapterTest.php	ApcuAdapterTest::testClearWithSubNamespaceContainingLikeWildcards	pending	
-Tests/Adapter/ApcuAdapterTest.php	ApcuAdapterTest::testClearWithSubNamespaceContainingSql	pending	
-Tests/Adapter/ApcuAdapterTest.php	ApcuAdapterTest::testDefaultLifeTime	pending	
-Tests/Adapter/ApcuAdapterTest.php	ApcuAdapterTest::testDontSaveWhenAskedNotTo	pending	
-Tests/Adapter/ApcuAdapterTest.php	ApcuAdapterTest::testErrorsDontInvalidate	pending	
-Tests/Adapter/ApcuAdapterTest.php	ApcuAdapterTest::testExpiration	pending	
-Tests/Adapter/ApcuAdapterTest.php	ApcuAdapterTest::testGet	pending	
-Tests/Adapter/ApcuAdapterTest.php	ApcuAdapterTest::testGetMetadata	pending	
-Tests/Adapter/ApcuAdapterTest.php	ApcuAdapterTest::testNamespace	pending	
-Tests/Adapter/ApcuAdapterTest.php	ApcuAdapterTest::testNamespaces	pending	
-Tests/Adapter/ApcuAdapterTest.php	ApcuAdapterTest::testNotUnserializable	pending	
-Tests/Adapter/ApcuAdapterTest.php	ApcuAdapterTest::testNullByteInKey	pending	
-Tests/Adapter/ApcuAdapterTest.php	ApcuAdapterTest::testNumericKeysWorkAfterMemoryLeakPrevention	pending	
-Tests/Adapter/ApcuAdapterTest.php	ApcuAdapterTest::testPrune	pending	
-Tests/Adapter/ApcuAdapterTest.php	ApcuAdapterTest::testRecursiveGet	pending	
-Tests/Adapter/ApcuAdapterTest.php	ApcuAdapterTest::testUnserializable	pending	
-Tests/Adapter/ApcuAdapterTest.php	ApcuAdapterTest::testVersion	pending	
-Tests/Adapter/ApcuAdapterTest.php	ApcuAdapterTest::testWeirdDataMatchingMetadataWrappedValues	pending	
-Tests/Adapter/ApcuAdapterTest.php	ApcuAdapterTest::testWithCliSapi	pending	
+Tests/Adapter/ApcuAdapterTest.php	ApcuAdapterTest::testCacheItemValueRunsThroughMarshaller	ported	crates/cache/tests/apcu_adapter_test.rs::testCacheItemValueRunsThroughMarshaller
+Tests/Adapter/ApcuAdapterTest.php	ApcuAdapterTest::testClearPrefix	ported	crates/cache/tests/apcu_adapter_test.rs::testClearPrefix
+Tests/Adapter/ApcuAdapterTest.php	ApcuAdapterTest::testClearPrefixWithUnderscore	ported	crates/cache/tests/apcu_adapter_test.rs::testClearPrefixWithUnderscore
+Tests/Adapter/ApcuAdapterTest.php	ApcuAdapterTest::testClearWithInvalidPrefix	ported	crates/cache/tests/apcu_adapter_test.rs::testClearWithInvalidPrefix
+Tests/Adapter/ApcuAdapterTest.php	ApcuAdapterTest::testClearWithSubNamespaceContainingLikeWildcards	n/a: upstream skips it: only SQL adapters are tested	
+Tests/Adapter/ApcuAdapterTest.php	ApcuAdapterTest::testClearWithSubNamespaceContainingSql	n/a: upstream skips it: only SQL adapters are tested	
+Tests/Adapter/ApcuAdapterTest.php	ApcuAdapterTest::testDefaultLifeTime	n/a: upstream skips it: testing expiration slows down the test suite	
+Tests/Adapter/ApcuAdapterTest.php	ApcuAdapterTest::testDontSaveWhenAskedNotTo	ported	crates/cache/tests/apcu_adapter_test.rs::testDontSaveWhenAskedNotTo
+Tests/Adapter/ApcuAdapterTest.php	ApcuAdapterTest::testErrorsDontInvalidate	ported	crates/cache/tests/apcu_adapter_test.rs::testErrorsDontInvalidate
+Tests/Adapter/ApcuAdapterTest.php	ApcuAdapterTest::testExpiration	n/a: upstream skips it: testing expiration slows down the test suite	
+Tests/Adapter/ApcuAdapterTest.php	ApcuAdapterTest::testGet	ported	crates/cache/tests/apcu_adapter_test.rs::testGet
+Tests/Adapter/ApcuAdapterTest.php	ApcuAdapterTest::testGetMetadata	ported	crates/cache/tests/apcu_adapter_test.rs::testGetMetadata
+Tests/Adapter/ApcuAdapterTest.php	ApcuAdapterTest::testNamespace	ported	crates/cache/tests/apcu_adapter_test.rs::testNamespace
+Tests/Adapter/ApcuAdapterTest.php	ApcuAdapterTest::testNamespaces	ported	crates/cache/tests/apcu_adapter_test.rs::testNamespaces
+Tests/Adapter/ApcuAdapterTest.php	ApcuAdapterTest::testNotUnserializable	ported	crates/cache/tests/apcu_adapter_test.rs::testNotUnserializable
+Tests/Adapter/ApcuAdapterTest.php	ApcuAdapterTest::testNullByteInKey	ported	crates/cache/tests/apcu_adapter_test.rs::testNullByteInKey
+Tests/Adapter/ApcuAdapterTest.php	ApcuAdapterTest::testNumericKeysWorkAfterMemoryLeakPrevention	ported	crates/cache/tests/apcu_adapter_test.rs::testNumericKeysWorkAfterMemoryLeakPrevention
+Tests/Adapter/ApcuAdapterTest.php	ApcuAdapterTest::testPrune	n/a: upstream skips it: not a pruneable cache pool	
+Tests/Adapter/ApcuAdapterTest.php	ApcuAdapterTest::testRecursiveGet	ported	crates/cache/tests/apcu_adapter_test.rs::testRecursiveGet
+Tests/Adapter/ApcuAdapterTest.php	ApcuAdapterTest::testUnserializable	ported	crates/cache/tests/apcu_adapter_test.rs::testUnserializable
+Tests/Adapter/ApcuAdapterTest.php	ApcuAdapterTest::testVersion	ported	crates/cache/tests/apcu_adapter_test.rs::testVersion
+Tests/Adapter/ApcuAdapterTest.php	ApcuAdapterTest::testWeirdDataMatchingMetadataWrappedValues	ported	crates/cache/tests/apcu_adapter_test.rs::testWeirdDataMatchingMetadataWrappedValues
+Tests/Adapter/ApcuAdapterTest.php	ApcuAdapterTest::testWithCliSapi	ported	crates/cache/tests/apcu_adapter_test.rs::testWithCliSapi
 Tests/Adapter/ArrayAdapterTest.php	ArrayAdapterTest::testClearPrefix	ported	crates/cache/tests/array_adapter.rs::testClearPrefix
 Tests/Adapter/ArrayAdapterTest.php	ArrayAdapterTest::testClearPrefixWithUnderscore	ported	crates/cache/tests/array_adapter.rs::testClearPrefixWithUnderscore
 Tests/Adapter/ArrayAdapterTest.php	ArrayAdapterTest::testClearWithInvalidPrefix	n/a: upstream skips it: ArrayAdapter does not validate the prefix	

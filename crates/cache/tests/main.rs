@@ -11,6 +11,7 @@
 )]
 
 mod adapter_test_case;
+mod apcu_adapter_test;
 mod array_adapter;
 mod cache_collector_pass_test;
 mod cache_data_collector_test;

@@ -167,6 +167,7 @@ crates/cache/src/abstract_adapter.rs	symfony/cache	Traits/ContractsTrait.php	385
 crates/cache/src/abstract_tag_aware_adapter.rs	symfony/cache	Adapter/AbstractTagAwareAdapter.php	385f37a95296a9d4bc0204c9c49ee4765d4fe989
 crates/cache/src/adapter.rs	symfony/cache	Adapter/AdapterInterface.php	385f37a95296a9d4bc0204c9c49ee4765d4fe989
 crates/cache/src/adapter.rs	symfony/cache	Adapter/TagAwareAdapterInterface.php	385f37a95296a9d4bc0204c9c49ee4765d4fe989
+crates/cache/src/apcu_adapter.rs	symfony/cache	Adapter/ApcuAdapter.php	385f37a95296a9d4bc0204c9c49ee4765d4fe989
 crates/cache/src/array_adapter.rs	symfony/cache	Adapter/ArrayAdapter.php	385f37a95296a9d4bc0204c9c49ee4765d4fe989
 crates/cache/src/cache_item.rs	symfony/cache	CacheItem.php	385f37a95296a9d4bc0204c9c49ee4765d4fe989
 crates/cache/src/chain_adapter.rs	symfony/cache	Adapter/ChainAdapter.php	385f37a95296a9d4bc0204c9c49ee4765d4fe989
@@ -212,6 +213,8 @@ crates/cache/src/traceable_adapter.rs	symfony/cache	Adapter/TraceableAdapter.php
 crates/cache/src/traceable_adapter.rs	symfony/cache	Adapter/TraceableTagAwareAdapter.php	385f37a95296a9d4bc0204c9c49ee4765d4fe989
 crates/cache/src/value_wrapper.rs	symfony/cache	Traits/ValueWrapper.php	385f37a95296a9d4bc0204c9c49ee4765d4fe989
 crates/cache/tests/adapter_test_case.rs	symfony/cache	Tests/Adapter/AdapterTestCase.php	385f37a95296a9d4bc0204c9c49ee4765d4fe989
+crates/cache/tests/apcu_adapter_test.rs	symfony/cache	Tests/Adapter/ApcuAdapterTest.php	385f37a95296a9d4bc0204c9c49ee4765d4fe989
+crates/cache/tests/apcu_adapter_test.rs	symfony/cache	Tests/Adapter/AdapterTestCase.php	385f37a95296a9d4bc0204c9c49ee4765d4fe989
 crates/cache/tests/array_adapter.rs	symfony/cache	Tests/Adapter/ArrayAdapterTest.php	385f37a95296a9d4bc0204c9c49ee4765d4fe989
 crates/cache/tests/array_adapter.rs	symfony/cache	Tests/Adapter/AdapterTestCase.php	385f37a95296a9d4bc0204c9c49ee4765d4fe989
 crates/cache/tests/cache_collector_pass_test.rs	symfony/cache	Tests/DependencyInjection/CacheCollectorPassTest.php	385f37a95296a9d4bc0204c9c49ee4765d4fe989
