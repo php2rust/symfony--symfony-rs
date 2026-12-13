@@ -1,8 +1,8 @@
 //! DateTimeNormalizerTest.php at symfony/serializer.
 //!
 //! The tests with `DateTimeChild` and `DateTimeImmutableChild` (user
-//! subclasses of the date classes) and the two tests that read PHP's
-//! deprecation output stay pending.
+//! subclasses of the date classes) stay pending. The deprecations are
+//! read with `symfony_deprecation_contracts::collect`.
 //!
 //! Upstream: symfony/serializer Tests/Normalizer/DateTimeNormalizerTest.php
 
@@ -10,6 +10,7 @@ use php_date::object::{DateTime, date_of};
 use php_date::{DateTimeImmutable, DateTimeZone, FormatError};
 use php_value::object::StdClass;
 use php_value::{PhpArray, Value, php_array};
+use symfony_deprecation_contracts::{Deprecation, collect};
 use symfony_serializer::exception::Class;
 use symfony_serializer::normalizer::date_time_normalizer::{
     CAST_KEY, FORCE_TIMEZONE_KEY, FORMAT_KEY, TIMEZONE_KEY,
@@ -651,4 +652,61 @@ fn testDenormalizeNullByteUsingFormatPassedInContextThrowsException() {
     )
     .unwrap_err();
     assert!(matches!(error.class, Class::NotNormalizableValue(_)));
+}
+
+/// The message of the loose-parsing deprecation for `data`, `ty` and
+/// `format`.
+fn loose_deprecation(data: &str, ty: &str, format: &str) -> String {
+    format!(
+        "Since symfony/serializer 8.1: Parsing date \"{data}\" for type \"{ty}\" using the loose constructor is deprecated and will throw a \"Symfony\\Component\\Serializer\\Exception\\NotNormalizableValueException\" in 9.0 when it does not match the default format \"{format}\". Either fix the input to match the format, or pass \"datetime_format\" => null in the denormalization context to opt in to the loose parser explicitly."
+    )
+}
+
+fn messages(deprecations: &[Deprecation]) -> Vec<String> {
+    deprecations
+        .iter()
+        .map(|d| String::from_utf8_lossy(&d.message).into_owned())
+        .collect()
+}
+
+#[test]
+fn testDenormalizeAndShowDeprecationForDateTime() {
+    let (result, deprecations) = collect(|| {
+        denormalize(
+            &DateTimeNormalizer::default(),
+            Value::from("  2016-01-01T00:00:00+00:00  "),
+            "DateTime",
+            &PhpArray::new(),
+        )
+    });
+    assert_eq!(
+        vec![loose_deprecation(
+            "  2016-01-01T00:00:00+00:00  ",
+            "DateTime",
+            "Y-m-d\\TH:i:sP"
+        )],
+        messages(&deprecations)
+    );
+    assert_eq!(immutable("2016/01/01", Some("UTC")), result.unwrap());
+}
+
+#[test]
+fn testDenormalizeDateTimeStringWithDefaultContextAllowsErrorFormat() {
+    let format = "d/m/Y"; // the default format
+    let string = "2020-01-01"; // the value which is in the wrong format, but is accepted because of `new \DateTimeImmutable` in DateTimeNormalizer::denormalize
+
+    let normalizer = DateTimeNormalizer::new(&php_array![FORMAT_KEY => format]);
+    let (denormalized_date, deprecations) = collect(|| {
+        denormalize(
+            &normalizer,
+            Value::from(string),
+            "DateTimeInterface",
+            &PhpArray::new(),
+        )
+    });
+    assert_eq!(
+        vec![loose_deprecation(string, "DateTimeImmutable", format)],
+        messages(&deprecations)
+    );
+    assert_eq!("2020-01-01", denormalized_date.unwrap().format("Y-m-d"));
 }

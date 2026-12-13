@@ -3957,6 +3957,7 @@ dependencies = [
  "php2rust-regex",
  "php2rust-symfony-deprecation-contracts",
  "php2rust-value",
+ "psr-cache",
  "rstest",
  "serde_json",
  "symfony-cache",

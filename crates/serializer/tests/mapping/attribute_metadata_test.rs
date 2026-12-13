@@ -1,13 +1,15 @@
 //! AttributeMetadataTest.php at symfony/serializer.
 //!
 //! `testInterface` (no `AttributeMetadataInterface` trait: the metadata is
-//! one struct) and `testSerialize` (PHP `serialize()` of the metadata, for
-//! the PSR-6 metadata cache, which is not ported) stay pending.
+//! one struct) stays pending.
 //!
 //! Upstream: symfony/serializer Tests/Mapping/AttributeMetadataTest.php
 
 use symfony_property_access::PropertyPath;
 use symfony_serializer::mapping::AttributeMetadata;
+use symfony_serializer::mapping::serialization::{
+    serialize_attribute_metadata, unserialize_attribute_metadata,
+};
 
 use super::{contexts, groups, strings};
 
@@ -213,5 +215,22 @@ fn testContextsNotMergedIfAlreadyDefined() {
     assert_eq!(
         *attribute_metadata_1.get_denormalization_contexts(),
         contexts(&[("b", strings(&[("baz", "not overridden")]))])
+    );
+}
+
+#[test]
+fn testSerialize() {
+    let mut attribute_metadata = AttributeMetadata::new("attribute");
+    attribute_metadata.add_group("a");
+    attribute_metadata.add_group("b");
+    attribute_metadata.set_max_depth(Some(3));
+    attribute_metadata.set_serialized_name(Some("serialized_name".to_owned()));
+    let serialized_path = PropertyPath::new("[serialized][path]").unwrap();
+    attribute_metadata.set_serialized_path(Some(serialized_path));
+
+    let serialized = serialize_attribute_metadata(&attribute_metadata);
+    assert_eq!(
+        attribute_metadata,
+        unserialize_attribute_metadata(serialized.as_bytes()).unwrap()
     );
 }
