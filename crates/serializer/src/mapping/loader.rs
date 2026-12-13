@@ -36,6 +36,18 @@ pub trait LoaderInterface: Send + Sync {
     /// `MappingException` for invalid mapping, and what the class's
     /// attributes throw.
     fn load_class_metadata(&self, class_metadata: &mut ClassMetadata) -> Result<bool>;
+
+    /// `getMappedClasses()`, for the loaders that have the method
+    /// (`method_exists($loader, 'getMappedClasses')`): `None` for the
+    /// others.
+    fn mapped_classes(&self) -> Option<Result<Vec<String>>> {
+        None
+    }
+
+    /// `getLoaders()` of a `LoaderChain`: `None` for the other loaders.
+    fn chained_loaders(&self) -> Option<&[Arc<dyn LoaderInterface>]> {
+        None
+    }
 }
 
 /// `LoaderChain`: runs every loader.
@@ -70,5 +82,9 @@ impl LoaderInterface for LoaderChain {
             success = loader.load_class_metadata(class_metadata)? || success;
         }
         Ok(success)
+    }
+
+    fn chained_loaders(&self) -> Option<&[Arc<dyn LoaderInterface>]> {
+        Some(&self.loaders)
     }
 }
