@@ -80,6 +80,44 @@ fn magic_call_not_called(_: &This<'_>, args: &[Value]) -> Result<Value, Thrown> 
     ))
 }
 
+/// `VirtualPropertiesDummy::$readOnly { get => strtoupper($this->name); }`
+fn upper_name(this: &This<'_>, _: &[Value]) -> Result<Value, Thrown> {
+    let name = ops::to_string(&this.get("name")?)?;
+    Ok(Value::from(name.to_string_lossy().to_ascii_uppercase()))
+}
+
+/// `VirtualPropertiesDummy::$writeOnly { set (string $value) { $this->name = $value; } }`
+fn set_name(this: &This<'_>, args: &[Value]) -> Result<Value, Thrown> {
+    this.set("name", args[0].clone())?;
+    Ok(Value::Null)
+}
+
+/// `get => null;`
+#[expect(clippy::unnecessary_wraps, reason = "a method body returns a Result")]
+fn return_null(_: &This<'_>, _: &[Value]) -> Result<Value, Thrown> {
+    Ok(Value::Null)
+}
+
+/// `get => 'secret';`
+#[expect(clippy::unnecessary_wraps, reason = "a method body returns a Result")]
+fn return_secret(_: &This<'_>, _: &[Value]) -> Result<Value, Thrown> {
+    Ok(Value::from("secret"))
+}
+
+/// `get => 'virtual';`
+#[expect(clippy::unnecessary_wraps, reason = "a method body returns a Result")]
+fn return_virtual(_: &This<'_>, _: &[Value]) -> Result<Value, Thrown> {
+    Ok(Value::from("virtual"))
+}
+
+/// `$this->occurredOn = new \DateTimeImmutable();`
+fn occurred_now(this: &This<'_>, _: &[Value]) -> Result<Value, Thrown> {
+    let now = php_date::DateTimeImmutable::new("now", None)
+        .map_err(|e| Thrown::new(e.class(), e.message(), 0))?;
+    this.set("occurredOn", Value::new_object(now))?;
+    Ok(Value::Null)
+}
+
 /// `LazyObjectInner::__get($name)`: `'foo'` reads as 123, written first.
 fn lazy_object_inner_get(this: &This<'_>, args: &[Value]) -> Result<Value, Thrown> {
     if args[0] == Value::from("foo") {
@@ -172,6 +210,37 @@ fn siblings(this: &This<'_>, class: &str) -> Result<Value, Thrown> {
         this.set(name, sibling.clone())?;
     }
     Ok(Value::Null)
+}
+
+/// `Baz::__construct(array $list)`: `$this->list = new DummyList($list);`
+fn baz_construct(this: &This<'_>, args: &[Value]) -> Result<Value, Thrown> {
+    let list = super::try_new(&format!("{}DummyList", super::TESTS), &args[..1])?;
+    this.set("list", Value::Object(list))?;
+    Ok(Value::Null)
+}
+
+/// `DummyList::__construct(array $list)`: `$this->list = $list;
+/// $this->setFlags(\ArrayObject::STD_PROP_LIST);` The flag changes
+/// nothing the serializer reads (PHP no longer uses it), so it is not kept.
+fn dummy_list_construct(this: &This<'_>, args: &[Value]) -> Result<Value, Thrown> {
+    this.set("list", args[0].clone())?;
+    Ok(Value::Null)
+}
+
+/// `DummyList::count()`: `return \count($this->list);`
+fn dummy_list_count(this: &This<'_>, _: &[Value]) -> Result<Value, Thrown> {
+    let list = this.get("list")?;
+    let count = list.as_array().map_or(0, php_value::PhpArray::len);
+    Ok(Value::Int(i64::try_from(count).unwrap_or(i64::MAX)))
+}
+
+/// `DummyList::getIterator()`: `return new \ArrayIterator($this->list);`
+fn dummy_list_get_iterator(this: &This<'_>, _: &[Value]) -> Result<Value, Thrown> {
+    let list = this.get("list")?;
+    let array = list.as_array().cloned().unwrap_or_default();
+    Ok(Value::new_object(php_value::object::ArrayIterator::new(
+        array,
+    )))
 }
 
 fn sibling_holder_construct(this: &This<'_>, _: &[Value]) -> Result<Value, Thrown> {
@@ -310,10 +379,49 @@ pub fn bodies() -> HashMap<String, RustBody> {
             magic_call_not_called,
         ),
         (
+            "Fixtures\\VirtualPropertiesDummy",
+            "$readOnly::get",
+            upper_name,
+        ),
+        (
+            "Fixtures\\VirtualPropertiesDummy",
+            "$writeOnly::set",
+            set_name,
+        ),
+        (
+            "Fixtures\\VirtualPropertiesDummy",
+            "$untypedNull::get",
+            return_null,
+        ),
+        (
+            "Fixtures\\VirtualPropertiesDummy",
+            "$privateUntyped::get",
+            return_secret,
+        ),
+        (
+            "Fixtures\\VirtualDiscriminatorDummy",
+            "$type::get",
+            return_virtual,
+        ),
+        (
+            "Normalizer\\LazyPropertyDummy",
+            "__get",
+            lazy_object_inner_get,
+        ),
+        (
+            "Normalizer\\InheritedPrivatePropertyParent",
+            "__construct",
+            occurred_now,
+        ),
+        (
             "Normalizer\\LazyObjectInner",
             "__get",
             lazy_object_inner_get,
         ),
+        ("Baz", "__construct", baz_construct),
+        ("DummyList", "__construct", dummy_list_construct),
+        ("DummyList", "count", dummy_list_count),
+        ("DummyList", "getIterator", dummy_list_get_iterator),
         (
             "Fixtures\\SiblingHolder",
             "__construct",
