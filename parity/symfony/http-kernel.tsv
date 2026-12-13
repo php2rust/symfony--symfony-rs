@@ -597,11 +597,11 @@ Tests/Exception/GoneHttpExceptionTest.php	GoneHttpExceptionTest::testHeadersCons
 Tests/Exception/GoneHttpExceptionTest.php	GoneHttpExceptionTest::testHeadersDefault	ported	crates/http-kernel/tests/http_exception_test.rs::testHeadersDefault
 Tests/Exception/GoneHttpExceptionTest.php	GoneHttpExceptionTest::testHeadersSetter	ported	crates/http-kernel/tests/http_exception_test.rs::testHeadersSetter
 Tests/Exception/GoneHttpExceptionTest.php	GoneHttpExceptionTest::testThrowableIsAllowedForPrevious	ported	crates/http-kernel/tests/http_exception_test.rs::testThrowableIsAllowedForPrevious
-Tests/Exception/HttpExceptionTest.php	HttpExceptionTest::testFromStatusCode	pending	
-Tests/Exception/HttpExceptionTest.php	HttpExceptionTest::testHeadersConstructor	pending	
-Tests/Exception/HttpExceptionTest.php	HttpExceptionTest::testHeadersDefault	pending	
-Tests/Exception/HttpExceptionTest.php	HttpExceptionTest::testHeadersSetter	pending	
-Tests/Exception/HttpExceptionTest.php	HttpExceptionTest::testThrowableIsAllowedForPrevious	pending	
+Tests/Exception/HttpExceptionTest.php	HttpExceptionTest::testFromStatusCode	ported	crates/http-kernel/tests/http_exception_test.rs::http_exception_test::testFromStatusCode
+Tests/Exception/HttpExceptionTest.php	HttpExceptionTest::testHeadersConstructor	ported	crates/http-kernel/tests/http_exception_test.rs::http_exception_test::testHeadersConstructor
+Tests/Exception/HttpExceptionTest.php	HttpExceptionTest::testHeadersDefault	ported	crates/http-kernel/tests/http_exception_test.rs::http_exception_test::testHeadersDefault
+Tests/Exception/HttpExceptionTest.php	HttpExceptionTest::testHeadersSetter	ported	crates/http-kernel/tests/http_exception_test.rs::http_exception_test::testHeadersSetter
+Tests/Exception/HttpExceptionTest.php	HttpExceptionTest::testThrowableIsAllowedForPrevious	ported	crates/http-kernel/tests/http_exception_test.rs::http_exception_test::testThrowableIsAllowedForPrevious
 Tests/Exception/LengthRequiredHttpExceptionTest.php	LengthRequiredHttpExceptionTest::testFromStatusCode	ported	crates/http-kernel/tests/http_exception_test.rs::testFromStatusCode
 Tests/Exception/LengthRequiredHttpExceptionTest.php	LengthRequiredHttpExceptionTest::testHeadersConstructor	ported	crates/http-kernel/tests/http_exception_test.rs::testHeadersConstructor
 Tests/Exception/LengthRequiredHttpExceptionTest.php	LengthRequiredHttpExceptionTest::testHeadersDefault	ported	crates/http-kernel/tests/http_exception_test.rs::testHeadersDefault
