@@ -1,0 +1,457 @@
+//! Port of Symfony\Component\Security\Http\Authenticator\FormLoginAuthenticator.php:
+//! authenticates the username and password a login form posts.
+//!
+//! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
+//!
+//! Upstream: symfony/security-http Authenticator/FormLoginAuthenticator.php
+
+use std::sync::{Arc, Mutex, PoisonError};
+
+use php_value::{Handle, PhpArray, PhpString, Value, php_array};
+use symfony_http_foundation::request::Request;
+use symfony_http_foundation::request_stack::RequestHandle;
+use symfony_http_foundation::response::Response;
+use symfony_http_kernel::controller::ResponseHandle;
+use symfony_http_kernel::exception::{HttpArgs, HttpException, Throwable};
+use symfony_http_kernel::http_kernel::HttpKernelInterface;
+use symfony_security_core::Error;
+use symfony_security_core::authentication::token::{TokenRef, UsernamePasswordToken};
+use symfony_security_core::exception::Class;
+use symfony_security_core::user::user_provider_interface::UserProviderInterface;
+
+use super::abstract_login_form_authenticator as login_form;
+use super::passport::Passport;
+use super::passport::badge::{
+    BadgeRef, CsrfTokenBadge, PasswordUpgradeBadge, RememberMeBadge, UserBadge,
+};
+use super::passport::credentials::PasswordCredentials;
+use crate::authentication::authenticator_manager::AuthenticatorInterface;
+use crate::authentication::{
+    AuthenticationFailureHandlerInterface, AuthenticationSuccessHandlerInterface,
+};
+use crate::entry_point::AuthenticationEntryPointInterface;
+use crate::http_utils::HttpUtils;
+use crate::parameter_bag_utils;
+use crate::security_request_attributes::SecurityRequestAttributes;
+
+/// `FormLoginAuthenticator::class`.
+pub const CLASS: &str = "Symfony\\Component\\Security\\Http\\Authenticator\\FormLoginAuthenticator";
+
+/// A user provider shared with the badges' loaders.
+pub type UserProviderRef = Arc<dyn UserProviderInterface>;
+
+/// `FormLoginAuthenticator`.
+pub struct FormLoginAuthenticator {
+    http_utils: Arc<HttpUtils>,
+    user_provider: UserProviderRef,
+    success_handler: Arc<dyn AuthenticationSuccessHandlerInterface>,
+    failure_handler: Arc<dyn AuthenticationFailureHandlerInterface>,
+    options: PhpArray,
+    http_kernel: Mutex<Option<Arc<dyn HttpKernelInterface>>>,
+}
+
+fn boxed(e: symfony_http_foundation::exception::Error) -> Throwable {
+    Arc::new(e)
+}
+
+fn security(e: Error) -> Throwable {
+    Arc::new(e)
+}
+
+/// `gettype($value)`.
+pub(crate) fn gettype(value: &Value) -> &'static str {
+    match value {
+        Value::Null => "NULL",
+        Value::Bool(_) => "boolean",
+        Value::Int(_) => "integer",
+        Value::Float(_) => "double",
+        Value::String(_) => "string",
+        Value::Array(_) => "array",
+        Value::Object(_) => "object",
+        Value::Resource(_) => "resource",
+    }
+}
+
+/// A string, or a `\Stringable` object's string.
+fn string_of(value: &Value) -> Option<PhpString> {
+    match value {
+        Value::String(s) => Some(s.clone()),
+        Value::Object(o) if o.is_stringable() => o.to_php_string(),
+        _ => None,
+    }
+}
+
+/// `trim($s)`.
+fn trim(s: &[u8]) -> &[u8] {
+    const WHITESPACE: &[u8] = b" \t\n\r\0\x0B";
+    let start = s
+        .iter()
+        .position(|b| !WHITESPACE.contains(b))
+        .unwrap_or(s.len());
+    let end = s
+        .iter()
+        .rposition(|b| !WHITESPACE.contains(b))
+        .map_or(start, |p| p + 1);
+    &s[start..end]
+}
+
+/// What `getCredentials()` reads.
+struct Credentials {
+    username: String,
+    password: String,
+    csrf_token: Option<String>,
+}
+
+impl FormLoginAuthenticator {
+    /// `new FormLoginAuthenticator($httpUtils, $userProvider,
+    /// $successHandler, $failureHandler, $options)`.
+    pub fn new(
+        http_utils: Arc<HttpUtils>,
+        user_provider: UserProviderRef,
+        success_handler: Arc<dyn AuthenticationSuccessHandlerInterface>,
+        failure_handler: Arc<dyn AuthenticationFailureHandlerInterface>,
+        options: &PhpArray,
+    ) -> Self {
+        let mut merged = php_array![
+            "username_parameter" => "_username",
+            "password_parameter" => "_password",
+            "check_path" => "/login_check",
+            "post_only" => true,
+            "form_only" => false,
+            "enable_csrf" => false,
+            "csrf_parameter" => "_csrf_token",
+            "csrf_token_id" => "authenticate",
+        ];
+        for (key, value) in options.iter() {
+            merged.insert(key.clone(), value.clone());
+        }
+        Self {
+            http_utils,
+            user_provider,
+            success_handler,
+            failure_handler,
+            options: merged,
+            http_kernel: Mutex::new(None),
+        }
+    }
+
+    fn option(&self, key: &str) -> Value {
+        self.options
+            .get(&php_value::Key::from_bytes(key.as_bytes()))
+            .cloned()
+            .unwrap_or(Value::Null)
+    }
+
+    fn string_option(&self, key: &str) -> String {
+        let value = self.option(key).to_php_string().unwrap_or_default();
+        String::from_utf8_lossy(value.as_bytes()).into_owned()
+    }
+
+    /// `getLoginUrl($request)`.
+    fn get_login_url(&self, request: &mut Request) -> Result<PhpString, Throwable> {
+        self.http_utils
+            .generate_uri(request, self.string_option("login_path").as_bytes())
+    }
+
+    /// `setHttpKernel($httpKernel)`.
+    pub fn set_http_kernel(&self, http_kernel: Arc<dyn HttpKernelInterface>) {
+        *self
+            .http_kernel
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner) = Some(http_kernel);
+    }
+
+    fn kernel(&self) -> Option<Arc<dyn HttpKernelInterface>> {
+        self.http_kernel
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .clone()
+    }
+
+    fn bad_request(&self, parameter: &str, value: &Value) -> Throwable {
+        HttpException::bad_request(HttpArgs::message(format!(
+            "The key \"{}\" must be a string, \"{}\" given.",
+            self.string_option(parameter),
+            gettype(value)
+        )))
+        .throwable()
+    }
+
+    fn non_empty(&self, parameter: &str) -> Throwable {
+        security(Error::new(
+            Class::BadCredentials,
+            format!(
+                "The key \"{}\" must be a non-empty string.",
+                self.string_option(parameter)
+            ),
+        ))
+    }
+
+    /// `getCredentials($request)`.
+    fn get_credentials(&self, request: &mut Request) -> Result<Credentials, Throwable> {
+        let none = PhpArray::new();
+        let csrf_token = parameter_bag_utils::get_request_parameter_value(
+            request,
+            &self.string_option("csrf_parameter"),
+            &none,
+        )?;
+        let username_parameter = self.string_option("username_parameter");
+        let password_parameter = self.string_option("password_parameter");
+        let (username, password) = if self.option("post_only").is_truthy() {
+            let post = request.request().all().clone();
+            (
+                parameter_bag_utils::get_parameter_bag_value(&post, &username_parameter)?,
+                parameter_bag_utils::get_parameter_bag_value(&post, &password_parameter)?,
+            )
+        } else {
+            (
+                parameter_bag_utils::get_request_parameter_value(
+                    request,
+                    &username_parameter,
+                    &none,
+                )?,
+                parameter_bag_utils::get_request_parameter_value(
+                    request,
+                    &password_parameter,
+                    &none,
+                )?,
+            )
+        };
+        let password = if password.is_null() {
+            Value::from("")
+        } else {
+            password
+        };
+
+        let Some(username) = string_of(&username) else {
+            return Err(self.bad_request("username_parameter", &username));
+        };
+        let username = String::from_utf8_lossy(trim(username.as_bytes())).into_owned();
+        if username.is_empty() {
+            return Err(self.non_empty("username_parameter"));
+        }
+
+        request
+            .get_session()
+            .map_err(boxed)?
+            .set(
+                SecurityRequestAttributes::LAST_USERNAME,
+                Value::from(username.as_str()),
+            )
+            .map_err(boxed)?;
+
+        let Some(password) = string_of(&password) else {
+            return Err(self.bad_request("password_parameter", &password));
+        };
+        if password.as_bytes().is_empty() {
+            return Err(self.non_empty("password_parameter"));
+        }
+
+        let csrf_token = match &csrf_token {
+            Value::Null => None,
+            other => match string_of(other) {
+                Some(token) => Some(String::from_utf8_lossy(token.as_bytes()).into_owned()),
+                None => return Err(self.bad_request("csrf_parameter", other)),
+            },
+        };
+
+        Ok(Credentials {
+            username,
+            password: String::from_utf8_lossy(password.as_bytes()).into_owned(),
+            csrf_token,
+        })
+    }
+}
+
+/// `$userProvider->loadUserByIdentifier(...)` as a badge's loader.
+pub(crate) fn loader_of(
+    user_provider: &UserProviderRef,
+) -> super::passport::badge::user_badge::UserLoader {
+    let provider = Arc::clone(user_provider);
+    Arc::new(move |identifier, _| provider.load_user_by_identifier(identifier).map(Some))
+}
+
+/// The provider as a `PasswordUpgraderInterface`, when it is one.
+pub(crate) fn password_upgrade_badge(
+    user_provider: &UserProviderRef,
+    password: &str,
+) -> Option<BadgeRef> {
+    user_provider.as_password_upgrader()?;
+    let upgrader: Arc<
+        dyn symfony_security_core::user::password_upgrader_interface::PasswordUpgraderInterface,
+    > = Arc::new(ProviderUpgrader(Arc::clone(user_provider)));
+    Some(Arc::new(PasswordUpgradeBadge::new(
+        password,
+        Some(upgrader),
+    )))
+}
+
+/// A user provider used as its `PasswordUpgraderInterface`.
+struct ProviderUpgrader(UserProviderRef);
+
+impl symfony_security_core::user::password_upgrader_interface::PasswordUpgraderInterface
+    for ProviderUpgrader
+{
+    fn upgrade_password(
+        &self,
+        user: &symfony_security_core::user::UserRef,
+        new_hashed_password: &str,
+    ) -> Result<(), Error> {
+        match self.0.as_password_upgrader() {
+            Some(upgrader) => upgrader.upgrade_password(user, new_hashed_password),
+            None => Ok(()),
+        }
+    }
+}
+
+impl AuthenticatorInterface for FormLoginAuthenticator {
+    fn class(&self) -> &str {
+        CLASS
+    }
+
+    fn supports(&self, request: &RequestHandle) -> Result<Option<bool>, Throwable> {
+        request.with_mut(|r| {
+            if self.option("post_only").is_truthy() && !r.is_method("POST").map_err(boxed)? {
+                return Ok(Some(false));
+            }
+            let check_path = self.string_option("check_path");
+            if !self
+                .http_utils
+                .check_request_path(r, check_path.as_bytes())?
+            {
+                return Ok(Some(false));
+            }
+            if self.option("form_only").is_truthy() {
+                let format = r.get_content_type_format();
+                return Ok(Some(format.is_some_and(|f| f.as_bytes() == b"form")));
+            }
+            Ok(Some(true))
+        })
+    }
+
+    fn authenticate(&self, request: &RequestHandle) -> Result<Passport, Throwable> {
+        let credentials = request.with_mut(|r| self.get_credentials(r))?;
+        let user_badge = UserBadge::new(
+            &credentials.username,
+            Some(loader_of(&self.user_provider)),
+            None,
+            None,
+        )
+        .map_err(security)?;
+        let mut passport = Passport::new(
+            user_badge,
+            PasswordCredentials::new(credentials.password.as_str()),
+            vec![Arc::new(RememberMeBadge::default())],
+        );
+        if self.option("enable_csrf").is_truthy() {
+            passport.add_badge(
+                Arc::new(CsrfTokenBadge::new(
+                    self.string_option("csrf_token_id"),
+                    credentials.csrf_token,
+                )),
+                None,
+            );
+        }
+
+        if let Some(badge) = password_upgrade_badge(&self.user_provider, &credentials.password) {
+            passport.add_badge(badge, None);
+        }
+
+        Ok(passport)
+    }
+
+    fn create_token(
+        &self,
+        passport: &mut Passport,
+        firewall_name: &str,
+    ) -> Result<TokenRef, Throwable> {
+        let user = passport.get_user().map_err(security)?;
+        let roles = user.get_roles();
+        let token = UsernamePasswordToken::new(user, firewall_name, roles).map_err(security)?;
+        Ok(Arc::new(token))
+    }
+
+    fn on_authentication_success(
+        &self,
+        request: &RequestHandle,
+        token: &TokenRef,
+        _firewall_name: &str,
+    ) -> Result<Option<ResponseHandle>, Throwable> {
+        self.success_handler
+            .on_authentication_success(request, token)
+    }
+
+    fn on_authentication_failure(
+        &self,
+        request: &RequestHandle,
+        exception: &Error,
+    ) -> Result<Option<ResponseHandle>, Throwable> {
+        self.failure_handler
+            .on_authentication_failure(request, exception)
+            .map(Some)
+    }
+}
+
+impl AuthenticationEntryPointInterface for FormLoginAuthenticator {
+    fn start(
+        &self,
+        request: &RequestHandle,
+        _auth_exception: Option<&Error>,
+    ) -> Result<Response, Throwable> {
+        if !self.option("use_forward").is_truthy() {
+            let login_url = request.with_mut(|r| self.get_login_url(r))?;
+            return login_form::start(login_url);
+        }
+
+        let login_path = self.string_option("login_path");
+        let sub_request =
+            request.with_mut(|r| self.http_utils.create_request(r, login_path.as_bytes()))?;
+        let Some(kernel) = self.kernel() else {
+            return Err(symfony_http_kernel::exception::PhpException::new(
+                symfony_http_kernel::exception::PhpClass::Error,
+                format!(
+                    "Typed property {CLASS}::$httpKernel must not be accessed before initialization"
+                ),
+            )
+            .throwable());
+        };
+        let response = kernel.handle(
+            &Handle::new(sub_request),
+            <dyn HttpKernelInterface>::SUB_REQUEST,
+            true,
+        )?;
+        response.with_mut(|r| -> Result<(), Throwable> {
+            if r.get_status_code() == 200 {
+                r.set_status_code(401, None).map_err(boxed)?;
+            }
+            Ok(())
+        })?;
+        Ok(response.with(Clone::clone))
+    }
+}
+
+impl FormLoginAuthenticator {
+    /// `onAuthenticationFailure()` of `AbstractLoginFormAuthenticator`,
+    /// which this class overrides (the failure handler decides).
+    ///
+    /// # Errors
+    ///
+    /// What the session or the redirect throws.
+    pub fn parent_on_authentication_failure(
+        &self,
+        request: &RequestHandle,
+        exception: &Error,
+    ) -> Result<ResponseHandle, Throwable> {
+        let login_url = request.with_mut(|r| self.get_login_url(r))?;
+        login_form::on_authentication_failure(request, exception, login_url)
+    }
+
+    /// `isInteractive()`.
+    #[expect(
+        clippy::unused_self,
+        reason = "mirrors the upstream PHP instance method"
+    )]
+    pub const fn is_interactive(&self) -> bool {
+        login_form::is_interactive()
+    }
+}

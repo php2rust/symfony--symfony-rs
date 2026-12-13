@@ -81,3 +81,57 @@ impl AuthorizationCheckerInterface for MockAuthorizationChecker {
 pub fn security_error(e: &Throwable) -> &Error {
     e.downcast_ref::<Error>().expect("a security-core error")
 }
+
+/// `$this->createStub(AuthenticationSuccessHandlerInterface::class)`.
+pub struct StubSuccessHandler;
+
+impl symfony_security_http::authentication::AuthenticationSuccessHandlerInterface
+    for StubSuccessHandler
+{
+    fn on_authentication_success(
+        &self,
+        _: &RequestHandle,
+        _: &symfony_security_core::authentication::token::TokenRef,
+    ) -> Result<Option<ResponseHandle>, Throwable> {
+        Ok(None)
+    }
+}
+
+/// `$this->createStub(AuthenticationFailureHandlerInterface::class)`.
+pub struct StubFailureHandler;
+
+impl symfony_security_http::authentication::AuthenticationFailureHandlerInterface
+    for StubFailureHandler
+{
+    fn on_authentication_failure(
+        &self,
+        _: &RequestHandle,
+        _: &Error,
+    ) -> Result<ResponseHandle, Throwable> {
+        Ok(Handle::new(Response::default()))
+    }
+}
+
+/// `new Session(new MockArraySessionStorage())`.
+pub fn mock_session()
+-> Arc<dyn symfony_http_foundation::session::session_interface::SessionInterface> {
+    use symfony_http_foundation::session::Session;
+    use symfony_http_foundation::session::storage::mock_array_session_storage::MockArraySessionStorage;
+    let storage = Arc::new(MockArraySessionStorage::new("MOCKSESSID", None));
+    Arc::new(Session::new(storage, None, None, None).unwrap())
+}
+
+/// `Request::create($uri, 'POST', $parameters)` with a mock session.
+pub fn post_request(uri: &str, parameters: php_value::PhpArray) -> RequestHandle {
+    let mut request = Request::create_with(
+        uri,
+        symfony_http_foundation::request::Create {
+            method: Some("POST".into()),
+            parameters,
+            ..Default::default()
+        },
+    )
+    .unwrap();
+    request.set_session(mock_session());
+    Handle::new(request)
+}

@@ -3935,9 +3935,11 @@ dependencies = [
  "symfony-event-dispatcher",
  "symfony-http-foundation",
  "symfony-http-kernel",
+ "symfony-property-access",
  "symfony-routing",
  "symfony-security-core",
  "symfony-security-csrf",
+ "symfony-string",
 ]
 
 [[package]]
