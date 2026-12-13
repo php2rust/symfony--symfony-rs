@@ -3952,6 +3952,7 @@ name = "symfony-serializer"
 version = "0.1.0"
 dependencies = [
  "base64",
+ "getrandom 0.4.3",
  "php2rust-date",
  "php2rust-dom",
  "php2rust-regex",
@@ -3964,11 +3965,14 @@ dependencies = [
  "symfony-config",
  "symfony-dependency-injection",
  "symfony-error-handler",
+ "symfony-http-foundation",
+ "symfony-http-kernel",
  "symfony-property-access",
  "symfony-property-info",
  "symfony-serializer",
  "symfony-type-info",
  "symfony-validator",
+ "symfony-var-dumper",
  "symfony-yaml",
  "twox-hash",
 ]

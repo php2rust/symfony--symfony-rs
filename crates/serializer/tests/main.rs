@@ -13,6 +13,8 @@
 
 mod attribute;
 mod context;
+mod data_collector;
+mod debug;
 mod declared;
 mod dependency_injection;
 mod deserialize_nested_array_of_objects_test;
