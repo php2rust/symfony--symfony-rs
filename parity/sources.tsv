@@ -3443,6 +3443,7 @@ crates/serializer/src/mapping/class_discriminator.rs	symfony/serializer	Mapping/
 crates/serializer/src/mapping/factory.rs	symfony/serializer	Mapping/Factory/ClassMetadataFactoryInterface.php	64876a1e359955e31b7de07d795249e49bc4e7d0
 crates/serializer/src/mapping/factory.rs	symfony/serializer	Mapping/Factory/ClassMetadataFactory.php	64876a1e359955e31b7de07d795249e49bc4e7d0
 crates/serializer/src/mapping/factory.rs	symfony/serializer	Mapping/Factory/ClassResolverTrait.php	64876a1e359955e31b7de07d795249e49bc4e7d0
+crates/serializer/src/mapping/factory.rs	symfony/serializer	Mapping/Factory/CacheClassMetadataFactory.php	64876a1e359955e31b7de07d795249e49bc4e7d0
 crates/serializer/src/mapping/loader.rs	symfony/serializer	Mapping/Loader/LoaderInterface.php	64876a1e359955e31b7de07d795249e49bc4e7d0
 crates/serializer/src/mapping/loader.rs	symfony/serializer	Mapping/Loader/LoaderChain.php	64876a1e359955e31b7de07d795249e49bc4e7d0
 crates/serializer/src/mapping/loader/accessor_collision_resolver.rs	symfony/serializer	Mapping/Loader/AccessorCollisionResolverTrait.php	64876a1e359955e31b7de07d795249e49bc4e7d0
@@ -3529,6 +3530,7 @@ crates/serializer/tests/fixtures.rs	symfony/serializer	Tests/Dummy/DummyClassTwo
 crates/serializer/tests/mapping/attribute_metadata_test.rs	symfony/serializer	Tests/Mapping/AttributeMetadataTest.php	64876a1e359955e31b7de07d795249e49bc4e7d0
 crates/serializer/tests/mapping/class_discriminator_mapping_test.rs	symfony/serializer	Tests/Mapping/ClassDiscriminatorMappingTest.php	64876a1e359955e31b7de07d795249e49bc4e7d0
 crates/serializer/tests/mapping/class_metadata_test.rs	symfony/serializer	Tests/Mapping/ClassMetadataTest.php	64876a1e359955e31b7de07d795249e49bc4e7d0
+crates/serializer/tests/mapping/factory/cache_metadata_factory_test.rs	symfony/serializer	Tests/Mapping/Factory/CacheMetadataFactoryTest.php	64876a1e359955e31b7de07d795249e49bc4e7d0
 crates/serializer/tests/mapping/factory/class_metadata_factory_test.rs	symfony/serializer	Tests/Mapping/Factory/ClassMetadataFactoryTest.php	64876a1e359955e31b7de07d795249e49bc4e7d0
 crates/serializer/tests/mapping/loader/attribute_loader_test.rs	symfony/serializer	Tests/Mapping/Loader/AttributeLoaderTest.php	64876a1e359955e31b7de07d795249e49bc4e7d0
 crates/serializer/tests/mapping/loader/context_mapping.rs	symfony/serializer	Tests/Mapping/Loader/Features/ContextMappingTestTrait.php	64876a1e359955e31b7de07d795249e49bc4e7d0

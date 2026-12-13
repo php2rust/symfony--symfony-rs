@@ -4,15 +4,20 @@
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
-//! Upstream: symfony/serializer Mapping/Factory/ClassMetadataFactoryInterface.php Mapping/Factory/ClassMetadataFactory.php Mapping/Factory/ClassResolverTrait.php
+//! Upstream: symfony/serializer Mapping/Factory/ClassMetadataFactoryInterface.php Mapping/Factory/ClassMetadataFactory.php Mapping/Factory/ClassResolverTrait.php Mapping/Factory/CacheClassMetadataFactory.php
 
 use std::collections::HashMap;
 use std::fmt;
 use std::sync::{Arc, PoisonError, RwLock};
 
+use php_value::url::rawurlencode;
+use php_value::{Thrown, Value};
+use psr_cache::{CacheItemInterface, CacheItemPoolInterface};
+
 use crate::exception::Error;
 use crate::mapping::ClassMetadata;
 use crate::mapping::loader::LoaderInterface;
+use crate::mapping::serialization::{ClassMetadataObject, class_metadata_of};
 use crate::{ClassOrObject, Result, php};
 
 /// `ClassMetadataFactoryInterface`.
@@ -118,5 +123,106 @@ impl ClassMetadataFactoryInterface for ClassMetadataFactory {
             ClassOrObject::Object(_) => true,
             ClassOrObject::Class(class) => php::class_exists(class) || php::interface_exists(class),
         }
+    }
+}
+
+/// A cache pool as `CacheClassMetadataFactory` uses it: `getItem()`,
+/// `isHit()`, `get()`, `set()` and `save()`.
+pub trait MetadataCache: Send + Sync {
+    /// The value stored under `key`, `None` on a miss.
+    ///
+    /// # Errors
+    ///
+    /// What the pool throws (an invalid key).
+    fn fetch(&self, key: &[u8]) -> Result<Option<Value>>;
+
+    /// Stores `value` under `key`: whether the pool saved it.
+    ///
+    /// # Errors
+    ///
+    /// What the pool throws (an invalid key).
+    fn store(&self, key: &[u8], value: Value) -> Result<bool>;
+}
+
+fn pool_error(error: &psr_cache::Throwable) -> Error {
+    Error::php(Thrown::new(
+        "Psr\\Cache\\InvalidArgumentException",
+        error.to_string(),
+        0,
+    ))
+}
+
+impl<P: CacheItemPoolInterface + 'static> MetadataCache for P {
+    fn fetch(&self, key: &[u8]) -> Result<Option<Value>> {
+        let item = self.get_item(key).map_err(|e| pool_error(&e))?;
+        Ok(item.is_hit().then(|| item.get()))
+    }
+
+    fn store(&self, key: &[u8], value: Value) -> Result<bool> {
+        let mut item = self.get_item(key).map_err(|e| pool_error(&e))?;
+        item.set(value);
+        Ok(self.save(&item))
+    }
+}
+
+/// `CacheClassMetadataFactory`: caches the metadata of a decorated
+/// factory in a PSR-6 pool.
+pub struct CacheClassMetadataFactory {
+    decorated: Arc<dyn ClassMetadataFactoryInterface>,
+    cache_item_pool: Arc<dyn MetadataCache>,
+    loaded_classes: RwLock<HashMap<String, Arc<ClassMetadata>>>,
+}
+
+impl fmt::Debug for CacheClassMetadataFactory {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_struct("CacheClassMetadataFactory")
+            .finish_non_exhaustive()
+    }
+}
+
+impl CacheClassMetadataFactory {
+    /// `new CacheClassMetadataFactory($decorated, $cacheItemPool)`.
+    pub fn new(
+        decorated: Arc<dyn ClassMetadataFactoryInterface>,
+        cache_item_pool: Arc<dyn MetadataCache>,
+    ) -> Self {
+        Self {
+            decorated,
+            cache_item_pool,
+            loaded_classes: RwLock::new(HashMap::new()),
+        }
+    }
+}
+
+impl ClassMetadataFactoryInterface for CacheClassMetadataFactory {
+    fn get_metadata_for(&self, value: ClassOrObject<'_>) -> Result<Arc<ClassMetadata>> {
+        let class = get_class(value)?;
+        if let Some(metadata) = self
+            .loaded_classes
+            .read()
+            .unwrap_or_else(PoisonError::into_inner)
+            .get(&class)
+        {
+            return Ok(metadata.clone());
+        }
+
+        let key = rawurlencode(class.replace('\\', "_").as_bytes());
+        let metadata = if let Some(cached) = self.cache_item_pool.fetch(&key)? {
+            Arc::new(class_metadata_of(&cached)?)
+        } else {
+            let metadata = self.decorated.get_metadata_for(value)?;
+            self.cache_item_pool
+                .store(&key, ClassMetadataObject::value((*metadata).clone()))?;
+            metadata
+        };
+        self.loaded_classes
+            .write()
+            .unwrap_or_else(PoisonError::into_inner)
+            .insert(class, metadata.clone());
+        Ok(metadata)
+    }
+
+    fn has_metadata_for(&self, value: ClassOrObject<'_>) -> bool {
+        self.decorated.has_metadata_for(value)
     }
 }
