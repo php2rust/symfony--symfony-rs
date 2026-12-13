@@ -98,8 +98,8 @@ Tests/Command/TranslationExtractCommandTest.php	TranslationExtractCommandTest::t
 Tests/Command/TranslationExtractCommandTest.php	TranslationExtractCommandTest::testWriteMessagesInRootDirectory	ported	crates/framework-bundle/tests/translation_command/translation_extract_command_test.rs::testWriteMessagesInRootDirectory
 Tests/Command/TranslationExtractCommandTest.php	TranslationExtractCommandTest::testWriteReverseSortedMessages	ported	crates/framework-bundle/tests/translation_command/translation_extract_command_test.rs::testWriteReverseSortedMessages
 Tests/Command/TranslationExtractCommandTest.php	TranslationExtractCommandTest::testWriteSortMessages	ported	crates/framework-bundle/tests/translation_command/translation_extract_command_test.rs::testWriteSortMessages
-Tests/Command/XliffLintCommandTest.php	XliffLintCommandTest::testGetHelp	pending	
-Tests/Command/XliffLintCommandTest.php	XliffLintCommandTest::testLintFilesFromBundleDirectory	pending	
+Tests/Command/XliffLintCommandTest.php	XliffLintCommandTest::testGetHelp	ported	crates/framework-bundle/tests/xliff_lint_command_test.rs::testGetHelp
+Tests/Command/XliffLintCommandTest.php	XliffLintCommandTest::testLintFilesFromBundleDirectory	ported	crates/framework-bundle/tests/xliff_lint_command_test.rs::testLintFilesFromBundleDirectory
 Tests/Command/YamlLintCommandTest.php	YamlLintCommandTest::testGetHelp	ported	crates/framework-bundle/tests/yaml_lint_command_test.rs::testGetHelp
 Tests/Command/YamlLintCommandTest.php	YamlLintCommandTest::testLintCorrectFile	ported	crates/framework-bundle/tests/yaml_lint_command_test.rs::testLintCorrectFile
 Tests/Command/YamlLintCommandTest.php	YamlLintCommandTest::testLintFileNotReadable	ported	crates/framework-bundle/tests/yaml_lint_command_test.rs::testLintFileNotReadable
@@ -779,7 +779,7 @@ Tests/Functional/ApiAttributesTest.php	ApiAttributesTest::testMapRequestPayload	
 Tests/Functional/ApiAttributesTest.php	ApiAttributesTest::testSerialize	pending	
 Tests/Functional/AutowiringTypesTest.php	AutowiringTypesTest::testCacheAutowiring	pending	
 Tests/Functional/AutowiringTypesTest.php	AutowiringTypesTest::testEventDispatcherAutowiring	pending	
-Tests/Functional/BundlePathsTest.php	BundlePathsTest::testBundlePublicDir	pending	
+Tests/Functional/BundlePathsTest.php	BundlePathsTest::testBundlePublicDir	ported	crates/framework-bundle/tests/bundle_paths_test.rs::testBundlePublicDir
 Tests/Functional/BundlePathsTest.php	BundlePathsTest::testBundleSerializationConfigDir	ported	crates/framework-bundle/tests/bundle_paths_test.rs::testBundleSerializationConfigDir
 Tests/Functional/BundlePathsTest.php	BundlePathsTest::testBundleTranslationsDir	ported	crates/framework-bundle/tests/bundle_paths_test.rs::testBundleTranslationsDir
 Tests/Functional/BundlePathsTest.php	BundlePathsTest::testBundleTwigTemplatesDir	ported	crates/framework-bundle/tests/bundle_paths_test.rs::testBundleTwigTemplatesDir

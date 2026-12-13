@@ -1,6 +1,7 @@
 //! Port of the symfony/filesystem component: the part `ConfigCache` and
 //! `ResourceCheckerConfigCache` use (`dumpFile()`, `readFile()`, `chmod()`
-//! and what they call), and `Path`'s canonicalization. See README.md for
+//! and what they call), the link and mirror methods (`links`), and
+//! `Path`'s canonicalization. See README.md for
 //! the contract.
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
@@ -11,9 +12,11 @@
 
 pub mod exception;
 pub mod filesystem;
+pub mod links;
 pub mod path;
 pub mod php;
 
 pub use exception::{Class, Error};
 pub use filesystem::Filesystem;
+pub use links::{MirrorOptions, RecursiveDirectoryIterator};
 pub use path::{Env, Path};

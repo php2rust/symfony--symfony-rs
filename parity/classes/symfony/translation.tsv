@@ -8,7 +8,7 @@ Command/TranslationLintCommand.php	TranslationLintCommand	95	pending
 Command/TranslationPullCommand.php	TranslationPullCommand	134	pending	
 Command/TranslationPushCommand.php	TranslationPushCommand	128	pending	
 Command/TranslationTrait.php	TranslationTrait	50	pending	
-Command/XliffLintCommand.php	XliffLintCommand	212	pending	
+Command/XliffLintCommand.php	XliffLintCommand	212	ported	crates/translation/src/command/xliff_lint_command.rs
 DataCollector/TranslationDataCollector.php	TranslationDataCollector	107	pending	
 DataCollectorTranslator.php	DataCollectorTranslator	103	pending	
 DependencyInjection/DataCollectorTranslatorPass.php	DataCollectorTranslatorPass	18	ported	crates/translation/src/dependency_injection/data_collector_translator_pass.rs

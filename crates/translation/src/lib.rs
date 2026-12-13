@@ -9,6 +9,8 @@
 #![forbid(unsafe_code)]
 
 pub mod catalogue;
+#[cfg(feature = "console")]
+pub mod command;
 #[cfg(feature = "dependency-injection")]
 pub mod dependency_injection;
 pub mod dumper;

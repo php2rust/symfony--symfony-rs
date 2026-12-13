@@ -103,6 +103,7 @@
 #   scripts/record.sh di-create-service crates/dependency-injection/tests/data/create_service.json
 #   scripts/record.sh config-cache crates/config/tests/data/cache.json (Filesystem calls included)
 #   scripts/record.sh translation-xliff crates/translation/tests/data/xliff.json
+#   scripts/record.sh translation-xliff-lint crates/translation/tests/data/xliff_lint_command.json (lint:xliff outputs)
 #   scripts/record.sh translation-catalogue crates/translation/tests/data/catalogue.json
 #   scripts/record.sh translation-qt crates/translation/tests/data/qt.json
 #   scripts/record.sh string       crates/string/tests/data/{unicode,wordwrap,builtins,case,inflector,lazy,*_test}.*
@@ -1064,6 +1065,17 @@ translation_xliff() {
     echo "Translation XLIFF vectors written to $out"
 }
 
+translation_xliff_lint() {
+    local out=crates/translation/tests/data/xliff_lint_command.json tmp
+    mkdir -p oracle/out "$(dirname "$out")"
+    tmp=$(mktemp -p oracle/out)
+    docker run --rm -v "$PWD":/work:ro -w /work \
+        php:8.4.27-cli-bookworm php oracle/recorders/translation_xliff_lint.php > "$tmp"
+    python -c 'import json,sys; print(len(json.load(open(sys.argv[1], encoding="utf-8"))["cases"]), "lint:xliff runs")' "$tmp"
+    mv "$tmp" "$out"
+    echo "lint:xliff outputs written to $out"
+}
+
 config_cache() {
     local out=crates/config/tests/data/cache.json tmp
     mkdir -p oracle/out "$(dirname "$out")"
@@ -1905,6 +1917,7 @@ case "${1:-}" in
     http-kernel-bundle) http_kernel_bundle ;;
     di-create-service) di_create_service ;;
     translation-xliff) translation_xliff ;;
+    translation-xliff-lint) translation_xliff_lint ;;
     translation-catalogue) translation_catalogue ;;
     translation-qt) translation_qt ;;
     config-cache) config_cache ;;

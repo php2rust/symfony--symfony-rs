@@ -38,6 +38,8 @@ symfony-dependency-injection = { path = "../dependency-injection" }
 symfony-event-dispatcher = { path = "../event-dispatcher", features = ["dependency-injection"] }
 symfony-filesystem = { path = "../filesystem" }
 symfony-finder = { path = "../finder" }
+# assets:install reads composer.json's "extra.public-dir".
+serde_json = "1.0.154"
 symfony-http-foundation = { path = "../http-foundation" }
 # KernelBrowser.
 symfony-browser-kit = { path = "../browser-kit" }
@@ -87,7 +89,7 @@ symfony-web-link = { path = "../web-link" }
 # LazyString, the secrets' env var values.
 symfony-string = { path = "../string" }
 # Translation\Translator (src/translation/translator.rs) and TranslatorPass.
-symfony-translation = { path = "../translation", features = ["dependency-injection"] }
+symfony-translation = { path = "../translation", features = ["dependency-injection", "console"] }
 symfony-translation-contracts = { path = "../translation-contracts" }
 
 [build-dependencies]

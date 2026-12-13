@@ -4,6 +4,7 @@
 //! Upstream: none
 
 pub mod abstract_config_command;
+pub mod assets_install_command;
 pub mod build_debug_container_trait;
 pub mod cache_pool_clear_command;
 pub mod cache_pool_delete_command;
@@ -29,6 +30,7 @@ pub mod secrets_set_command;
 pub mod translation_debug_command;
 pub mod translation_extract_command;
 mod translation_paths;
+pub mod xliff_lint_command;
 pub mod yaml_lint_command;
 
 use std::sync::Arc;

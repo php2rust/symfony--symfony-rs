@@ -1,9 +1,10 @@
 //! The serializer as `RequestPayloadValueResolver`'s
-//! `SerializerInterface&DenormalizerInterface`: symfony/http-kernel's
-//! resolver cannot depend on this crate (this crate depends on it for its
-//! data collector), so it is given a [`PayloadSerializer`] and this module
-//! implements it, sorting the serializer's exceptions as the resolver's
-//! `catch` blocks do.
+//! `SerializerInterface&DenormalizerInterface` and as
+//! `SerializeControllerResultAttributeListener`'s `SerializerInterface`:
+//! symfony/http-kernel cannot depend on this crate (this crate depends on
+//! it for its data collector), so it is given a [`PayloadSerializer`] and a
+//! [`ResultSerializer`], and this module implements them, sorting the
+//! serializer's exceptions as their `catch` blocks do.
 //!
 //! Upstream: none
 
@@ -12,6 +13,9 @@ use std::sync::Arc;
 use php_value::{PhpArray, PhpString, Value};
 use symfony_http_kernel::request_payload_value_resolver::{
     NotNormalizableError, PayloadError, PayloadSerializer,
+};
+use symfony_http_kernel::serialize_controller_result_attribute_listener::{
+    ResultSerializer, SerializeError,
 };
 
 use crate::SerializerInterface;
@@ -116,4 +120,37 @@ where
             .deserialize(&Value::String(data.clone()), type_, format, context)
             .map_err(payload_error)
     }
+}
+
+/// A serializer as the listener's serializer.
+pub struct ResultSerializerAdapter<S: ?Sized>(pub Arc<S>);
+
+impl<S: ?Sized> std::fmt::Debug for ResultSerializerAdapter<S> {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str("ResultSerializerAdapter")
+    }
+}
+
+impl<S: SerializerInterface + ?Sized> ResultSerializer for ResultSerializerAdapter<S> {
+    fn serialize(
+        &self,
+        data: &Value,
+        format: &str,
+        context: &PhpArray,
+    ) -> Result<PhpString, SerializeError> {
+        self.0
+            .serialize(data, format, context)
+            .map_err(serialize_error)
+    }
+}
+
+/// What the serializer threw, as the listener's `catch` block sees it.
+pub fn serialize_error(error: Error) -> SerializeError {
+    if error.is_a(&format!("{NAMESPACE}UnsupportedFormatException")) {
+        let previous = error
+            .previous
+            .map(|previous| Arc::new(*previous) as symfony_http_kernel::exception::Throwable);
+        return SerializeError::UnsupportedFormat { previous };
+    }
+    SerializeError::Other(Arc::new(error))
 }
