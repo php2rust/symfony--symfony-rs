@@ -113,7 +113,7 @@ EventListener/ResponseListener.php	ResponseListener	35	ported	crates/http-kernel
 EventListener/RouterListener.php	RouterListener	161	ported	crates/http-kernel/src/router_listener.rs
 EventListener/SerializeControllerResultAttributeListener.php	SerializeControllerResultAttributeListener	55	pending	
 EventListener/SessionListener.php	SessionListener	20	ported	crates/http-kernel/src/session_listener.rs
-EventListener/SurrogateListener.php	SurrogateListener	37	pending	
+EventListener/SurrogateListener.php	SurrogateListener	37	ported	crates/http-kernel/src/surrogate_listener.rs
 EventListener/ValidateRequestListener.php	ValidateRequestListener	26	ported	crates/http-kernel/src/validate_request_listener.rs
 Exception/AccessDeniedHttpException.php	AccessDeniedHttpException	8	ported	crates/http-kernel/src/exception.rs
 Exception/BadRequestHttpException.php	BadRequestHttpException	8	ported	crates/http-kernel/src/exception.rs
@@ -138,8 +138,8 @@ Exception/UnauthorizedHttpException.php	UnauthorizedHttpException	9	ported	crate
 Exception/UnexpectedSessionUsageException.php	UnexpectedSessionUsageException	4	pending	
 Exception/UnprocessableEntityHttpException.php	UnprocessableEntityHttpException	8	ported	crates/http-kernel/src/exception.rs
 Exception/UnsupportedMediaTypeHttpException.php	UnsupportedMediaTypeHttpException	8	ported	crates/http-kernel/src/exception.rs
-Fragment/AbstractSurrogateFragmentRenderer.php	AbstractSurrogateFragmentRenderer	51	pending	
-Fragment/EsiFragmentRenderer.php	EsiFragmentRenderer	8	pending	
+Fragment/AbstractSurrogateFragmentRenderer.php	AbstractSurrogateFragmentRenderer	51	ported	crates/http-kernel/src/fragment/abstract_surrogate_fragment_renderer.rs
+Fragment/EsiFragmentRenderer.php	EsiFragmentRenderer	8	ported	crates/http-kernel/src/fragment/abstract_surrogate_fragment_renderer.rs
 Fragment/FragmentHandler.php	FragmentHandler	48	ported	crates/http-kernel/src/fragment/fragment_handler.rs
 Fragment/FragmentRendererInterface.php	FragmentRendererInterface	9	ported	crates/http-kernel/src/fragment/mod.rs
 Fragment/FragmentUriGenerator.php	FragmentUriGenerator	51	ported	crates/http-kernel/src/fragment/fragment_uri_generator.rs
@@ -147,7 +147,7 @@ Fragment/FragmentUriGeneratorInterface.php	FragmentUriGeneratorInterface	7	porte
 Fragment/HIncludeFragmentRenderer.php	HIncludeFragmentRenderer	53	ported	crates/http-kernel/src/fragment/hinclude_fragment_renderer.rs
 Fragment/InlineFragmentRenderer.php	InlineFragmentRenderer	92	ported	crates/http-kernel/src/fragment/inline_fragment_renderer.rs
 Fragment/RoutableFragmentRenderer.php	RoutableFragmentRenderer	16	ported	crates/http-kernel/src/fragment/mod.rs
-Fragment/SsiFragmentRenderer.php	SsiFragmentRenderer	8	pending	
+Fragment/SsiFragmentRenderer.php	SsiFragmentRenderer	8	ported	crates/http-kernel/src/fragment/abstract_surrogate_fragment_renderer.rs
 HttpCache/AbstractSurrogate.php	AbstractSurrogate	78	ported	crates/http-kernel/src/http_cache/abstract_surrogate.rs
 HttpCache/CacheWasLockedException.php	CacheWasLockedException	4	ported	crates/http-kernel/src/http_cache/http_cache.rs
 HttpCache/Esi.php	Esi	62	ported	crates/http-kernel/src/http_cache/esi.rs

@@ -1080,6 +1080,10 @@ impl HttpKernelInterface for HttpCache {
     fn as_terminable_kernel(&self) -> Option<&dyn TerminableInterface> {
         Some(self)
     }
+
+    fn as_http_cache(&self) -> Option<&HttpCache> {
+        Some(self)
+    }
 }
 
 impl TerminableInterface for HttpCache {

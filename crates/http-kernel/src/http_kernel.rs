@@ -97,6 +97,11 @@ pub trait HttpKernelInterface: Send + Sync {
     fn as_terminable_kernel(&self) -> Option<&dyn TerminableInterface> {
         None
     }
+
+    /// `$kernel instanceof HttpCache`: the kernel as one, when it is.
+    fn as_http_cache(&self) -> Option<&crate::http_cache::HttpCache> {
+        None
+    }
 }
 
 impl dyn HttpKernelInterface {
