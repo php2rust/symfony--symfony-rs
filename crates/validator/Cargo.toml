@@ -39,6 +39,9 @@ http-client = ["dep:symfony-http-client"]
 # collector (symfony/http-kernel and symfony/var-dumper are in upstream's
 # require-dev only).
 data-collector = ["dep:symfony-http-kernel", "dep:symfony-var-dumper"]
+# The validator as RequestPayloadValueResolver's ValidatorInterface
+# (symfony/http-kernel uses symfony/validator when it is installed).
+http-kernel = ["dep:symfony-http-kernel"]
 # Command/DebugCommand.php (symfony/console and symfony/finder are in
 # upstream's require-dev only); the options are dumped with var-dumper.
 console = ["dep:symfony-console", "symfony-console/var-dumper", "dep:symfony-finder"]

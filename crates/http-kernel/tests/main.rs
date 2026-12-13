@@ -17,6 +17,8 @@ mod event_fixtures;
 mod http_cache;
 #[path = "common/method_mock.rs"]
 mod method_mock;
+#[path = "common/payload_fixtures.rs"]
+mod payload_fixtures;
 #[path = "common/request_equals.rs"]
 mod request_equals;
 #[path = "common/sessions.rs"]
@@ -91,6 +93,7 @@ mod request_attribute_value_resolver_test;
 mod request_data_collector_test;
 mod request_header_value_resolver_test;
 mod request_payload_value_resolver_stand_in;
+mod request_payload_value_resolver_test;
 mod request_value_resolver_test;
 mod response_cache_strategy_test;
 mod response_listener_recorded;
@@ -110,5 +113,6 @@ mod surrogate_listener_test;
 mod time_data_collector_test;
 mod traceable_event_dispatcher_test;
 mod traceable_resolvers_test;
+mod uploaded_file_value_resolver_test;
 mod validate_request_listener_test;
 mod with_log_level_test;

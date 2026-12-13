@@ -23,6 +23,8 @@ pub mod data_collector;
 pub mod dependency_injection;
 pub mod exception;
 pub mod groups;
+#[cfg(feature = "http-kernel")]
+pub mod http_kernel;
 pub mod mapping;
 pub mod object_initializer_interface;
 pub mod php;
