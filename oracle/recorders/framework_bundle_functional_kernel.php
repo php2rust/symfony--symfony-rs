@@ -387,6 +387,22 @@ $cases = [
             'Symfony\\Bundle\\FrameworkBundle\\Tests\\Fixtures\\TaggedItem',
         ],
     ],
+    'RunCommand' => [
+        'requires' => ['symfony/console'],
+        'var_dir' => 'FBRunCommandTest',
+        // Argument's name conversion uses symfony/string (see above).
+        'normalizer_stand_in' => true,
+        'kernels' => [
+            'config.yml' => ['config.yml', 'fbruncommandtestruncommand', false],
+        ],
+        // RunCommandTest's runs, as ConsoleCommandAssertionsTrait's
+        // runCommand() makes them: [command name, input].
+        'run_commands' => [
+            ['list', []],
+            ['list', ['namespace' => 'debug']],
+            ['app:advanced', ['name' => 'test-advanced']],
+        ],
+    ],
 ];
 $testCase = $argv[1] ?? '';
 if (!isset($cases[$testCase])) {
@@ -406,7 +422,7 @@ $fs->mirror($source.'/'.$testCase, $app.'/'.$testCase);
 require $app.'/AppKernel.php';
 if (isset($case['normalizer_stand_in']) && !class_exists(Normalizer::class, false)) {
     eval('final class Normalizer { public const NONE = 2; public const FORM_D = 4; public const NFD = 4; public const FORM_KD = 8; public const NFKD = 8; public const FORM_C = 16; public const NFC = 16; public const FORM_KC = 32; public const NFKC = 32; public static function normalize(string $s, int $form = self::FORM_C): string { return $s; } public static function isNormalized(string $s, int $form = self::FORM_C): bool { return true; } }');
-    eval('function normalizer_is_normalized(string $s, int $form = Normalizer::FORM_C): bool { return true; } function normalizer_normalize(string $s, int $form = Normalizer::FORM_C): string { return $s; } function grapheme_strlen(string $s): int { return mb_strlen($s); } function grapheme_substr(string $s, int $offset, ?int $length = null): string { return mb_substr($s, $offset, $length); }');
+    eval('function normalizer_is_normalized(string $s, int $form = Normalizer::FORM_C): bool { return true; } function normalizer_normalize(string $s, int $form = Normalizer::FORM_C): string { return $s; } function grapheme_strlen(string $s): int { return mb_strlen($s); } function grapheme_substr(string $s, int $offset, ?int $length = null): string { return mb_substr($s, $offset, $length); } function grapheme_strpos(string $h, string $n, int $o = 0): int|false { return mb_strpos($h, $n, $o); } function grapheme_stripos(string $h, string $n, int $o = 0): int|false { return mb_stripos($h, $n, $o); }');
 }
 // PHPUnit is not installed: the test file's test case class needs a
 // parent, its other classes are what the kernel uses.
@@ -596,6 +612,25 @@ foreach ($case['kernels'] as $key => [$rootConfig, $environment, $debug]) {
             }
             $kernels[$key]['commands'][$name][] = $run;
         }
+    }
+    // ConsoleCommandAssertionsTrait::runCommand(): an application of the
+    // container's kernel with its argument resolver, then the command's
+    // CommandTester::run(), on the test container (getContainer()).
+    foreach ($case['run_commands'] ?? [] as [$name, $input]) {
+        $test = $container->get('test.service_container');
+        $application = new Symfony\Bundle\FrameworkBundle\Console\Application($test->get('kernel'));
+        if ($test->has('console.argument_resolver')) {
+            $application->setArgumentResolver($test->get('console.argument_resolver'));
+        }
+        $result = (new Symfony\Component\Console\Tester\CommandTester($application->find($name)))->run($input);
+        $kernels[$key]['run_commands'][] = [
+            'name' => $name,
+            'input' => $input,
+            'status' => $result->statusCode,
+            'output' => $root($result->getOutput()),
+            'error_output' => $root($result->getErrorOutput()),
+            'display' => $root($result->getDisplay()),
+        ];
     }
     // The completions of a command, as CommandCompletionTester gives them.
     foreach ($case['completions'] ?? [] as $name => $inputs) {

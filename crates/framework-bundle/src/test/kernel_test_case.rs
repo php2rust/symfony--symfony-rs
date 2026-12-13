@@ -13,9 +13,9 @@
 //! their absence: the port has neither (its kernels build their container
 //! in memory on each boot), so nothing is reset. `gc_collect_cycles()`
 //! has no counterpart: a service is dropped when the container forgets
-//! it. The assertion traits (`ConsoleCommandAssertionsTrait`,
-//! `MailerAssertionsTrait`, `NotificationAssertionsTrait`) are not
-//! ported.
+//! it. `ConsoleCommandAssertionsTrait` is in `console_command_assertions`;
+//! the other assertion traits (`MailerAssertionsTrait`,
+//! `NotificationAssertionsTrait`) are not ported.
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
