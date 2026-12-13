@@ -4,12 +4,13 @@
 //!
 //! PHP's `\SplFileInfo`/`\SplFileObject` and http-foundation's `File` are
 //! read through their PHP methods (`getPathname()`, `openFile()`,
-//! `rewind()`, `eof()`, `fgets()`, `getMimeType()`), and created with
-//! the classes a port registers ([`php::register_class`]); the MIME type
-//! guesser is any object with `guessMimeType()`. Without a guesser this
-//! port has no `MimeTypes::getDefault()` (symfony/mime is not a
-//! dependency of the serializer): `FrameworkBundle` passes its
-//! `mime_types` service.
+//! `rewind()`, `eof()`, `fgets()`, `getMimeType()`), so any object of
+//! those classes is normalized. A `data:` URI is denormalized into the
+//! `\SplFileObject` of `symfony_finder::spl_file`, or (feature
+//! `http-foundation`) a `File` of symfony-http-foundation. The MIME type
+//! guesser is any object with `guessMimeType()`; without one, the
+//! feature `mime` gives `MimeTypes::getDefault()` of symfony-mime, as
+//! upstream does when that component is installed.
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
@@ -19,12 +20,55 @@ use std::sync::LazyLock;
 
 use base64::Engine as _;
 use php_pcre::Pcre;
-use php_value::{Key, PhpArray, PhpString, Thrown, Value};
+use php_value::{PhpString, Thrown, Value};
+use symfony_finder::spl_file;
 
 use super::date_time_zone_normalizer::deserialization_path;
 use super::{DenormalizerInterface, NormalizerInterface, SupportedTypes, SupportedTypesInterface};
 use crate::exception::Error;
 use crate::{Context, Result, SerializerComponent, php};
+
+/// `File::class` and `UploadedFile::class` in the class table, as
+/// subclasses of `\SplFileInfo`, once (`class_exists(File::class)`).
+#[cfg(feature = "http-foundation")]
+fn declare_file_classes() {
+    use php_value::reflection::ClassInfo;
+    use symfony_type_info::class_table;
+
+    static DECLARED: std::sync::Once = std::sync::Once::new();
+    DECLARED.call_once(|| {
+        if !class_table::class_exists(FILE) {
+            let mut file = ClassInfo::new(FILE).implements("Stringable");
+            file.parents = vec![SPL_FILE_INFO.to_owned()];
+            class_table::declare_class(file);
+        }
+        if !class_table::class_exists(UPLOADED_FILE) {
+            let mut uploaded = ClassInfo::new(UPLOADED_FILE).implements("Stringable");
+            uploaded.parents = vec![FILE.to_owned(), SPL_FILE_INFO.to_owned()];
+            class_table::declare_class(uploaded);
+        }
+    });
+}
+
+#[cfg(not(feature = "http-foundation"))]
+const fn declare_file_classes() {}
+
+/// `UploadedFile::class`.
+#[cfg(feature = "http-foundation")]
+const UPLOADED_FILE: &str = "Symfony\\Component\\HttpFoundation\\File\\UploadedFile";
+
+/// Whether an exception of `class` is a `\LogicException`: symfony/mime's
+/// `InvalidArgumentException` and `LogicException` are.
+fn is_logic_exception(class: &str) -> bool {
+    php::is_a(class, "LogicException")
+        || [
+            "Symfony\\Component\\Mime\\Exception\\InvalidArgumentException",
+            "Symfony\\Component\\Mime\\Exception\\LogicException",
+            "InvalidArgumentException",
+        ]
+        .iter()
+        .any(|c| c.eq_ignore_ascii_case(class.trim_start_matches('\\')))
+}
 
 /// `\SplFileInfo::class`.
 const SPL_FILE_INFO: &str = "SplFileInfo";
@@ -65,7 +109,7 @@ impl DataUriNormalizer {
             call(object, "getMimeType", &[])
         } else {
             match &self.mime_type_guesser {
-                None => Ok(Value::Null),
+                None => default_guess(object),
                 Some(guesser) => call(object, "getPathname", &[])
                     .and_then(|path| call(guesser, "guessMimeType", &[path])),
             }
@@ -74,7 +118,7 @@ impl DataUriNormalizer {
             Ok(mime_type) => Ok(text(&mime_type)
                 .filter(|m| !m.is_empty() && m != "0")
                 .unwrap_or_else(|| "application/octet-stream".to_owned())),
-            Err(thrown) if php::is_a(&thrown.class, "LogicException") => {
+            Err(thrown) if is_logic_exception(&thrown.class) => {
                 let path = call(object, "getPathname", &[]).map_err(Error::php)?;
                 let path = text(&path).unwrap_or_default();
                 let groups = match &*DATA_PATH {
@@ -98,6 +142,29 @@ impl DataUriNormalizer {
             Err(thrown) => Err(Error::php(thrown)),
         }
     }
+}
+
+/// `MimeTypes::getDefault()->guessMimeType($object->getPathname())`.
+#[cfg(feature = "mime")]
+fn default_guess(object: &Value) -> std::result::Result<Value, Thrown> {
+    use symfony_mime::{MimeTypeGuesser as _, MimeTypes};
+
+    let path = call(object, "getPathname", &[])?;
+    let path = path.to_php_string().unwrap_or_default();
+    match MimeTypes::get_default().guess_mime_type(path.as_bytes()) {
+        Ok(guessed) => Ok(guessed.map_or(Value::Null, |m| Value::from(m.as_str()))),
+        Err(error) => Err(Thrown::new(error.class().name(), error.message(), 0)),
+    }
+}
+
+/// No guesser: `null`.
+#[cfg(not(feature = "mime"))]
+#[expect(
+    clippy::unnecessary_wraps,
+    reason = "the same signature as with the feature mime"
+)]
+fn default_guess(_object: &Value) -> std::result::Result<Value, Thrown> {
+    Ok(Value::Null)
 }
 
 /// `$object->$method(...$arguments)`.
@@ -197,6 +264,7 @@ impl DenormalizerInterface for DataUriNormalizer {
         _format: Option<&str>,
         context: &Context,
     ) -> Result<Value> {
+        declare_file_classes();
         if php::value_instance_of(&data, SPL_FILE_INFO) && php::value_instance_of(&data, ty) {
             return Ok(data);
         }
@@ -232,28 +300,21 @@ impl DenormalizerInterface for DataUriNormalizer {
         let bytes = data.to_php_string().unwrap_or_default();
         let mut uri = b"data:".to_vec();
         uri.extend_from_slice(bytes.as_bytes().get(5..).unwrap_or_default());
-        let uri = Value::String(PhpString::from(uri));
+        let uri = PhpString::from(uri);
 
         let created = match ty {
-            FILE => {
-                let mut arguments = PhpArray::new();
-                arguments.insert(Key::Int(0), uri.clone());
-                arguments.insert(Key::Int(1), Value::Bool(false));
-                Some(php::new_instance_args(FILE, &arguments))
-            }
+            FILE => Some(new_file(uri.as_bytes())),
             SPL_FILE_OBJECT | SPL_FILE_INFO => {
-                let mut arguments = PhpArray::new();
-                arguments.insert(Key::Int(0), uri.clone());
-                Some(php::new_instance_args(SPL_FILE_OBJECT, &arguments))
+                Some(spl_file::FileObject::new(uri.as_bytes()).map(Value::new_object))
             }
             _ => None,
         };
         match created {
-            Some(Ok(object)) => Ok(Value::Object(object)),
+            Some(Ok(object)) => Ok(object),
             Some(Err(thrown)) if php::is_a(&thrown.class, "RuntimeException") => {
                 Err(Error::for_unexpected_data_type(
                     thrown.message.to_string_lossy(),
-                    &uri,
+                    &Value::String(uri),
                     &["string"],
                     deserialization_path(context).as_deref(),
                     false,
@@ -274,8 +335,48 @@ impl DenormalizerInterface for DataUriNormalizer {
         _format: Option<&str>,
         _context: &Context,
     ) -> Result<bool> {
+        declare_file_classes();
         Ok(is_supported(ty) || php::is_a(ty, SPL_FILE_INFO))
     }
+}
+
+/// `new File($data, false)`, after the trailing `/` of the data (which
+/// `\SplFileInfo` drops) are moved into an encoded payload.
+#[cfg(feature = "http-foundation")]
+fn new_file(uri: &[u8]) -> std::result::Result<Value, Thrown> {
+    use symfony_http_foundation::file::File;
+
+    let mut data = uri.to_vec();
+    // \SplFileInfo trims trailing slashes, but they are part of the data
+    if data.ends_with(b"/")
+        && let Some(content) = spl_file::file_get_contents(&data)
+    {
+        let comma = data.iter().position(|&c| c == b',').unwrap_or(data.len());
+        let mut media_type = data[..comma].to_vec();
+        if media_type.len() >= 7
+            && media_type[media_type.len() - 7..].eq_ignore_ascii_case(b";base64")
+        {
+            media_type.truncate(media_type.len() - 7);
+        }
+        media_type.push(b',');
+        media_type.extend_from_slice(&php_value::url::rawurlencode(&content));
+        data = media_type;
+    }
+    File::new(data, false)
+        .map(Value::new_object)
+        .map_err(|e| Thrown::new(e.class().name(), e.message().clone(), 0))
+}
+
+/// `File::class` without symfony/http-foundation.
+#[cfg(not(feature = "http-foundation"))]
+fn new_file(_uri: &[u8]) -> std::result::Result<Value, Thrown> {
+    Err(Thrown::new(
+        "Symfony\\Component\\Serializer\\Exception\\InvalidArgumentException",
+        format!(
+            "Cannot denormalize to a \"{FILE}\" without the HttpFoundation component installed. Try running \"composer require symfony/http-foundation\"."
+        ),
+        0,
+    ))
 }
 
 impl SerializerComponent for DataUriNormalizer {
