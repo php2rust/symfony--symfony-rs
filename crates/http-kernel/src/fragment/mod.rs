@@ -10,6 +10,7 @@
 //!
 //! Upstream: symfony/http-kernel Fragment/FragmentRendererInterface.php Fragment/RoutableFragmentRenderer.php
 
+pub mod abstract_surrogate_fragment_renderer;
 pub mod fragment_handler;
 pub mod fragment_uri_generator;
 pub mod hinclude_fragment_renderer;
@@ -17,6 +18,9 @@ pub mod inline_fragment_renderer;
 
 use std::sync::{Arc, Mutex, PoisonError};
 
+pub use abstract_surrogate_fragment_renderer::{
+    AbstractSurrogateFragmentRenderer, EsiFragmentRenderer, SsiFragmentRenderer,
+};
 pub use fragment_handler::{FragmentHandler, FragmentHandlerObject};
 pub use fragment_uri_generator::{FragmentUriGenerator, FragmentUriGeneratorInterface};
 pub use hinclude_fragment_renderer::{HIncludeFragmentRenderer, TemplateEngine};
