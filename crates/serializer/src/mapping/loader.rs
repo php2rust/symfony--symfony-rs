@@ -7,11 +7,17 @@
 
 pub(crate) mod accessor_collision_resolver;
 mod attribute_loader;
+#[cfg(feature = "yaml")]
+mod file_loader;
+#[cfg(feature = "yaml")]
+mod yaml_file_loader;
 
 use std::fmt;
 use std::sync::Arc;
 
 pub use attribute_loader::AttributeLoader;
+#[cfg(feature = "yaml")]
+pub use yaml_file_loader::YamlFileLoader;
 
 use crate::Result;
 use crate::mapping::ClassMetadata;
