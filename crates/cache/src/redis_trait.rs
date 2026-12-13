@@ -140,8 +140,8 @@ impl RedisArray {
     }
 }
 
-/// The connection of a `\RedisArray` host: `host:port`, `tls://host:port`
-/// or a socket's path.
+/// The connection of a `\RedisArray` host: `host:port`, `tls://host:port`,
+/// a host (on port 6379) or a socket's path.
 fn host_params(host: &str, timeout: f64, read_timeout: f64, auth: Option<Auth>) -> ConnectParams {
     let (scheme, rest) = match host.strip_prefix("tls://") {
         Some(rest) => ("tls://", rest),
@@ -152,7 +152,10 @@ fn host_params(host: &str, timeout: f64, read_timeout: f64, auth: Option<Auth>) 
             format!("{scheme}{}", &rest[..at]),
             rest[at + 1..].parse().unwrap_or(6379),
         ),
-        _ => (rest.to_owned(), 0),
+        // phpredis' `ra_load_hosts()`: a path is a socket, a host without
+        // a port is on 6379
+        _ if rest.contains('/') => (rest.to_owned(), 0),
+        _ => (format!("{scheme}{rest}"), 6379),
     };
     ConnectParams {
         host,
