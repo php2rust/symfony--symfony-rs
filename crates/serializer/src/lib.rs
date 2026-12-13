@@ -20,6 +20,7 @@ pub mod context;
 pub mod dependency_injection;
 pub mod encoder;
 pub mod exception;
+pub mod extractor;
 pub mod mapping;
 pub mod name_converter;
 pub mod normalizer;

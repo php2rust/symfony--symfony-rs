@@ -65,8 +65,8 @@ Exception/UnexpectedPropertyException.php	UnexpectedPropertyException	11	ported	
 Exception/UnexpectedValueException.php	UnexpectedValueException	4	ported	crates/serializer/src/exception.rs
 Exception/UnsupportedException.php	UnsupportedException	4	ported	crates/serializer/src/exception.rs
 Exception/UnsupportedFormatException.php	UnsupportedFormatException	4	ported	crates/serializer/src/exception.rs
-Extractor/ObjectPropertyListExtractor.php	ObjectPropertyListExtractor	17	pending	
-Extractor/ObjectPropertyListExtractorInterface.php	ObjectPropertyListExtractorInterface	5	pending	
+Extractor/ObjectPropertyListExtractor.php	ObjectPropertyListExtractor	17	ported	crates/serializer/src/extractor.rs
+Extractor/ObjectPropertyListExtractorInterface.php	ObjectPropertyListExtractorInterface	5	ported	crates/serializer/src/extractor.rs
 Mapping/AttributeMetadata.php	AttributeMetadata	134	ported	crates/serializer/src/mapping.rs
 Mapping/AttributeMetadataInterface.php	AttributeMetadataInterface	23	ported	crates/serializer/src/mapping.rs
 Mapping/ClassDiscriminatorFromClassMetadata.php	ClassDiscriminatorFromClassMetadata	53	ported	crates/serializer/src/mapping/class_discriminator.rs
