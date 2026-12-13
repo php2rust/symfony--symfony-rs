@@ -10,7 +10,7 @@ Attribute/MapRequestHeader.php	MapRequestHeader	14	ported	crates/http-kernel/src
 Attribute/MapRequestPayload.php	MapRequestPayload	22	ported	crates/http-kernel/src/map_payload_attribute.rs
 Attribute/MapUploadedFile.php	MapUploadedFile	18	ported	crates/http-kernel/src/map_payload_attribute.rs
 Attribute/RateLimit.php	RateLimit	21	ported	crates/http-kernel/src/rate_limit_attribute_listener.rs
-Attribute/Serialize.php	Serialize	11	pending	
+Attribute/Serialize.php	Serialize	11	ported	crates/http-kernel/src/serialize_attribute.rs
 Attribute/ValueResolver.php	ValueResolver	11	ported	crates/http-kernel/src/argument_resolver.rs
 Attribute/WithHttpStatus.php	WithHttpStatus	10	ported	crates/http-kernel/src/attribute.rs
 Attribute/WithLogLevel.php	WithLogLevel	12	ported	crates/http-kernel/src/attribute.rs
@@ -59,7 +59,7 @@ DataCollector/DataCollector.php	DataCollector	59	ported	crates/http-kernel/src/d
 DataCollector/DataCollectorInterface.php	DataCollectorInterface	9	ported	crates/http-kernel/src/data_collector/data_collector_interface.rs
 DataCollector/DumpDataCollector.php	DumpDataCollector	246	pending	
 DataCollector/EventDataCollector.php	EventDataCollector	83	ported	crates/http-kernel/src/data_collector/event_data_collector.rs
-DataCollector/ExceptionDataCollector.php	ExceptionDataCollector	43	pending	
+DataCollector/ExceptionDataCollector.php	ExceptionDataCollector	43	ported	crates/http-kernel/src/data_collector/exception_data_collector.rs
 DataCollector/LateDataCollectorInterface.php	LateDataCollectorInterface	5	ported	crates/http-kernel/src/data_collector/late_data_collector_interface.rs
 DataCollector/LoggerDataCollector.php	LoggerDataCollector	262	ported	crates/http-kernel/src/data_collector/logger_data_collector.rs
 DataCollector/MemoryDataCollector.php	MemoryDataCollector	63	ported	crates/http-kernel/src/data_collector/memory_data_collector.rs
@@ -111,7 +111,7 @@ EventListener/ProfilerListener.php	ProfilerListener	98	ported	crates/http-kernel
 EventListener/RateLimitAttributeListener.php	RateLimitAttributeListener	42	ported	crates/http-kernel/src/rate_limit_attribute_listener.rs
 EventListener/ResponseListener.php	ResponseListener	35	ported	crates/http-kernel/src/response_listener.rs
 EventListener/RouterListener.php	RouterListener	161	ported	crates/http-kernel/src/router_listener.rs
-EventListener/SerializeControllerResultAttributeListener.php	SerializeControllerResultAttributeListener	55	pending	
+EventListener/SerializeControllerResultAttributeListener.php	SerializeControllerResultAttributeListener	55	ported	crates/http-kernel/src/serialize_controller_result_attribute_listener.rs
 EventListener/SessionListener.php	SessionListener	20	ported	crates/http-kernel/src/session_listener.rs
 EventListener/SurrogateListener.php	SurrogateListener	37	ported	crates/http-kernel/src/surrogate_listener.rs
 EventListener/ValidateRequestListener.php	ValidateRequestListener	26	ported	crates/http-kernel/src/validate_request_listener.rs
