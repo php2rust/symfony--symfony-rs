@@ -2,8 +2,7 @@
 //! decorates the authenticator manager listener to collect the
 //! authenticators of the request.
 //!
-//! `TraceableAuthenticator` is not ported (it needs `Passport`): the
-//! authenticators are collected as they are, unwrapped, and
+//! The authenticators are collected as they are, unwrapped, and
 //! `getAuthenticatorsInfo()` is not ported.
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
