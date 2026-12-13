@@ -13,10 +13,9 @@
 //! them ([`lazy`]); the router is read through its own methods
 //! ([`router`]).
 //!
-//! Not ported, and refused when the container makes them: request
-//! matchers in the firewall map and access map (only `null` ones), an
-//! authentication entry point or access denied handler in an exception
-//! listener, and a logout listener in a firewall context.
+//! Not ported, and refused when the container makes them: an access
+//! denied handler in an exception listener, and a logout listener in a
+//! firewall context.
 //!
 //! Upstream: none
 
@@ -24,6 +23,7 @@ mod authenticators;
 mod bridge;
 pub mod lazy;
 pub mod object;
+pub mod request_matchers;
 pub mod router;
 
 use std::any::Any;
@@ -68,7 +68,7 @@ use symfony_security_core::authorization::{
 };
 use symfony_security_core::user::in_memory_user_provider::InMemoryUserProvider;
 use symfony_security_core::user::user_provider_interface::UserProviderInterface;
-use symfony_security_http::access_map::{AccessMap, AccessMapInterface};
+use symfony_security_http::access_map::AccessMapInterface;
 use symfony_security_http::attribute::IsGrantedContext;
 use symfony_security_http::authentication::ExposeSecurityLevel;
 use symfony_security_http::authentication::authenticator_manager::{
@@ -505,6 +505,7 @@ fn session_tracker_enabler(
 )]
 pub fn register_classes(registry: &mut ClassRegistry) {
     authenticators::register_classes(registry);
+    request_matchers::register_classes(registry);
     // security-core's exceptions, as the kernel's browser passes them on
     symfony_http_kernel::exception::register_throwable_conversion(|e| {
         e.downcast_ref::<symfony_security_core::exception::Error>()
@@ -796,7 +797,7 @@ impl AuthenticationTrustResolverInterface for SharedTrustResolver {
 
 /// The access map a value holds.
 fn access_map_of(value: &Value) -> Option<Arc<dyn AccessMapInterface>> {
-    ServiceObject::<AccessMap>::of(value).map(|map| map as Arc<dyn AccessMapInterface>)
+    request_matchers::access_map_of(value)
 }
 
 /// The router argument, `null` when there is none.
@@ -821,10 +822,9 @@ fn int(arguments: &PhpArray, position: i64, name: &str, default: i64) -> i64 {
 )]
 fn register_http_classes(registry: &mut ClassRegistry) {
     add(registry, ACCESS_MAP, |_| {
-        Ok(ServiceObject::value(
+        Ok(request_matchers::access_map(
             ACCESS_MAP,
             ACCESS_MAP_INTERFACES,
-            Arc::new(AccessMap::new()),
         ))
     });
     add(registry, CHANNEL_LISTENER, |arguments| {
@@ -1219,14 +1219,23 @@ fn register_bundle_classes(registry: &mut ClassRegistry) {
             let mut entries = Vec::new();
             for element in generator.get_iterator() {
                 let (key, matcher) = element.map_err(|e| Arc::new(e) as Throwable)?;
-                if !matcher.is_null() {
-                    return Err(Arc::new(Error::new(
-                        ErrorKind::Other("LogicException".to_owned()),
-                        format!("{FIREWALL_MAP}: a firewall request matcher is not ported."),
-                    )) as Throwable);
-                }
+                let matcher = if matcher.is_null() {
+                    None
+                } else {
+                    Some(
+                        request_matchers::request_matcher_of(&matcher).ok_or_else(|| {
+                            Arc::new(type_error(
+                                FIREWALL_MAP,
+                                1,
+                                "map",
+                                "?Symfony\\Component\\HttpFoundation\\RequestMatcherInterface",
+                                &matcher,
+                            )) as Throwable
+                        })?,
+                    )
+                };
                 let key = key.to_php_string().unwrap_or_default();
-                entries.push((key.to_string_lossy().into_owned(), None));
+                entries.push((key.to_string_lossy().into_owned(), matcher));
             }
             Ok(entries)
         };
