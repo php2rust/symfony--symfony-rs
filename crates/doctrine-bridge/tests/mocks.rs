@@ -176,3 +176,81 @@ impl EntityLoaderInterface for MockEntityLoader {
         Ok(self.entities.clone())
     }
 }
+
+/// A `ManagerRegistry` mock: `getManagers()` gives `managers` and counts
+/// its calls; `getManagerForClass()` gives the first manager.
+#[derive(Default)]
+pub struct StubRegistry {
+    pub managers: Vec<(String, Arc<dyn ObjectManager>)>,
+    pub get_managers_calls: AtomicUsize,
+}
+
+impl StubRegistry {
+    pub fn get_managers_calls(&self) -> usize {
+        self.get_managers_calls.load(Ordering::SeqCst)
+    }
+}
+
+impl php2rust_doctrine_persistence::ConnectionRegistry for StubRegistry {
+    fn get_default_connection_name(&self) -> String {
+        "default".to_owned()
+    }
+
+    fn get_connection(
+        &self,
+        _name: Option<&str>,
+    ) -> Result<php2rust_doctrine_persistence::Connection, Thrown> {
+        Err(Thrown::new("LogicException", "no connections", 0))
+    }
+
+    fn get_connections(
+        &self,
+    ) -> Result<Vec<(String, php2rust_doctrine_persistence::Connection)>, Thrown> {
+        Ok(Vec::new())
+    }
+
+    fn get_connection_names(&self) -> Vec<(String, String)> {
+        Vec::new()
+    }
+}
+
+impl php2rust_doctrine_persistence::ManagerRegistry for StubRegistry {
+    fn get_default_manager_name(&self) -> String {
+        "default".to_owned()
+    }
+
+    fn get_manager(&self, _name: Option<&str>) -> Result<Arc<dyn ObjectManager>, Thrown> {
+        self.managers
+            .first()
+            .map(|(_, manager)| Arc::clone(manager))
+            .ok_or_else(|| Thrown::new("InvalidArgumentException", "no manager", 0))
+    }
+
+    fn get_managers(&self) -> Result<Vec<(String, Arc<dyn ObjectManager>)>, Thrown> {
+        self.get_managers_calls.fetch_add(1, Ordering::SeqCst);
+        Ok(self.managers.clone())
+    }
+
+    fn reset_manager(&self, name: Option<&str>) -> Result<Arc<dyn ObjectManager>, Thrown> {
+        self.get_manager(name)
+    }
+
+    fn get_manager_names(&self) -> Vec<(String, String)> {
+        self.managers
+            .iter()
+            .map(|(name, _)| (name.clone(), name.clone()))
+            .collect()
+    }
+
+    fn get_repository(
+        &self,
+        persistent_object: &str,
+        _persistent_manager_name: Option<&str>,
+    ) -> Result<Arc<dyn ObjectRepository>, Thrown> {
+        self.get_manager(None)?.get_repository(persistent_object)
+    }
+
+    fn get_manager_for_class(&self, _class: &str) -> Result<Option<Arc<dyn ObjectManager>>, Thrown> {
+        Ok(self.managers.first().map(|(_, manager)| Arc::clone(manager)))
+    }
+}
