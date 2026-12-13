@@ -3367,6 +3367,7 @@ dependencies = [
  "symfony-security-http",
  "symfony-serializer",
  "symfony-string",
+ "symfony-translation",
  "symfony-validator",
  "symfony-var-dumper",
  "symfony-yaml",
@@ -3762,7 +3763,9 @@ dependencies = [
  "php2rust-value",
  "serde_json",
  "symfony-config",
+ "symfony-dependency-injection",
  "symfony-finder",
+ "symfony-translation",
  "symfony-translation-contracts",
 ]
 

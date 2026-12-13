@@ -101,6 +101,16 @@ Every section is ported. Upstream's
 refusal of the `symfony/symfony` package (`InstalledVersions`) is not
 ported: the port has no Composer install to ask.
 
+The test case of the extension (`FrameworkExtensionTestCase` with
+`PhpFrameworkExtensionTest` and `YamlFrameworkExtensionTest`) runs in
+`tests/framework_extension/` on upstream's fixture files: the YAML files
+through `YamlFileLoader`, the PHP files through a port that replays what
+each one did to the container in PHP (`scripts/record.sh
+framework-bundle-extension-test-case`, `tests/data/extension_test_case.json`,
+which also records PHPUnit's results, the classes and the platform).
+Pending: the workflow validation tests (no `WorkflowValidatorPass`) and the
+two tests that create the validator service at run time.
+
 ## The bundle
 
 `FrameworkBundle` is `FrameworkBundle.php`. `addCompilerPassIfExists()`

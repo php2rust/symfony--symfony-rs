@@ -9,6 +9,8 @@
 #![forbid(unsafe_code)]
 
 pub mod catalogue;
+#[cfg(feature = "dependency-injection")]
+pub mod dependency_injection;
 pub mod exception;
 pub mod loader;
 pub mod message_catalogue;
