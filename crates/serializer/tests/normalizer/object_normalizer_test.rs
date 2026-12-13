@@ -1296,3 +1296,530 @@ fn testDenormalizeSerializedNameOfGroupedAttributeWithoutContextGroups() {
         .unwrap(),
     );
 }
+
+#[test]
+fn testUnableToNormalizeObjectAttribute() {
+    use symfony_serializer::{Link, SerializerAwareInterface};
+    let (normalizer, _serializer) = normalizer();
+    normalizer.set_serializer(Link::Strong(Arc::new(stubs::SerializerOnly)));
+    let obj = new_object_dummy();
+    declared::call(&obj, "setObject", &[StdClass::object(PhpArray::new())]);
+    crate::normalizer::support::expect_error(
+        normalizer.normalize(&Value::Object(obj), Some("any"), &PhpArray::new()),
+        "LogicException",
+        Some("Cannot normalize attribute \"object\" because the injected serializer is not a normalizer"),
+    );
+}
+
+#[test]
+fn testDenormalizeNonExistingAttribute() {
+    let (normalizer, _serializer) = normalizer();
+    assert_equals(
+        Value::Object(new_object_dummy()),
+        &denorm(&normalizer, php_array!["non_existing" => true], &features("ObjectDummy"), None, &PhpArray::new())
+            .unwrap(),
+    );
+}
+
+#[test]
+fn testDenormalizeMagicSet() {
+    let (normalizer, _serializer) = normalizer();
+    let obj = denorm(
+        &normalizer,
+        php_array!["param1" => "test", "param2" => 42],
+        &declared::fixture("MagicSetDummy"),
+        Some("any"),
+        &php_array!["allow_extra_attributes" => true],
+    )
+    .unwrap();
+    let params = read(&obj, "params");
+    let params = params.as_array().unwrap();
+    assert_eq!(Some(&Value::from("test")), params.get(&php_value::array::Key::from("param1")));
+    assert_eq!(Some(&Value::from(42)), params.get(&php_value::array::Key::from("param2")));
+}
+
+type CachedInfo = symfony_property_info::PropertyInfoCacheExtractor<PropertyInfoExtractor, symfony_cache::ArrayAdapter>;
+
+/// `new PropertyInfoCacheExtractor(new PropertyInfoExtractor([], [new
+/// ReflectionExtractor()], [], [new ReflectionExtractor()]), $cache)`
+/// and the ObjectNormalizer that uses it as type and access extractor.
+fn cached_property_info() -> (symfony_cache::ArrayAdapter, ObjectNormalizer) {
+    declared::declare();
+    let cache = symfony_cache::ArrayAdapter::default();
+    let property_info: Arc<CachedInfo> = Arc::new(symfony_property_info::PropertyInfoCacheExtractor::new(
+        PropertyInfoExtractor::new(
+            vec![],
+            vec![Arc::new(ReflectionExtractor::default())],
+            vec![],
+            vec![Arc::new(ReflectionExtractor::default())],
+            vec![],
+        ),
+        cache.clone(),
+    ));
+    let normalizer = ObjectNormalizer::new(ObjectNormalizerArgs {
+        property_type_extractor: Some(property_info.clone()),
+        property_info_extractor: Some(property_info),
+        ..ObjectNormalizerArgs::default()
+    })
+    .unwrap();
+    (cache, normalizer)
+}
+
+/// `$cache->getValues()`, comparable.
+fn cache_values(cache: &symfony_cache::ArrayAdapter) -> Vec<String> {
+    cache
+        .get_values(false)
+        .iter()
+        .map(|(key, value)| format!("{}={value:?}", String::from_utf8_lossy(key)))
+        .collect()
+}
+
+#[test]
+fn testDenormalizeDoesNotLookUpUnknownAttributes() {
+    let (cache, normalizer) = cached_property_info();
+    denorm(&normalizer, php_array!["foo" => "foo"], &features("ObjectDummy"), None, &PhpArray::new()).unwrap();
+    let cached_values = cache_values(&cache);
+
+    let obj = denorm(
+        &normalizer,
+        php_array!["foo" => "foo", "foo_" => "bar", "unknown1" => 1, "unknown2" => 2],
+        &features("ObjectDummy"),
+        None,
+        &PhpArray::new(),
+    )
+    .unwrap();
+    assert_equals("bar", &call(&obj, "getFoo"));
+    assert_eq!(cached_values, cache_values(&cache));
+}
+
+/// `new class { public $foo; public $values = []; public function
+/// __set(string $name, $value): void { $this->values[$name] = $value; } }`
+fn magic_set_object() -> php_value::Object {
+    use php_value::reflection::ClassInfo;
+    use php_value::reflection::Visibility;
+    let name = declared::anonymous(
+        "/work/upstream/symfony/serializer/Tests/Normalizer/ObjectNormalizerTest.php",
+        981,
+    );
+    if !symfony_serializer::php::class_exists(&name) {
+        let info = ClassInfo::new(&name)
+            .property(declared_property_default(&name, "foo", Value::Null))
+            .property(declared_property_default(&name, "values", Value::Array(PhpArray::new())))
+            .method(declared::signature(&name, "__set(string name, value): void"));
+        let _ = Visibility::Public;
+        declared::define(
+            info,
+            &[("__set", |this, args| {
+                let mut values = this.get("values")?.as_array().cloned().unwrap_or_default();
+                values.insert(php_value::array::Key::from_value(&args[0]).expect("a key"), args[1].clone());
+                this.set("values", Value::Array(values))?;
+                Ok(Value::Null)
+            })],
+            Default::default(),
+        );
+    }
+    declared::new(&name, &[])
+}
+
+fn declared_property_default(class: &str, name: &str, default: Value) -> php_value::reflection::PropertyInfo {
+    declared::declared_property(class, name, php_value::reflection::Visibility::Public, None).default_value(default)
+}
+
+#[test]
+fn testDenormalizeDoesNotLookUpMagicAttributes() {
+    let object = magic_set_object();
+    let class = object.class().to_owned();
+    let (cache, normalizer) = cached_property_info();
+    let context = php_array!["object_to_populate" => Value::Object(object.clone())];
+    denorm(&normalizer, php_array!["foo" => "foo"], &class, None, &context).unwrap();
+    let cached_values = cache_values(&cache);
+
+    denorm(&normalizer, php_array!["foo" => "foo", "bar" => "bar", "baz" => "baz"], &class, None, &context).unwrap();
+    assert_eq!(
+        Value::Array(php_array!["bar" => "bar", "baz" => "baz"]),
+        declared::get(&object, "values")
+    );
+    assert_eq!(cached_values, cache_values(&cache));
+}
+
+#[test]
+fn testDenormalizeLooksUpCaseVariantsByTheirDeclaredName() {
+    let (cache, normalizer) = cached_property_info();
+    let serializer = serializer(vec![component(normalizer)]);
+    serializer
+        .denormalize(php_array!["inner" => php_array!["foo" => "foo"]].into(), &local("ObjectOuter"), None, &PhpArray::new())
+        .unwrap();
+    let cached_values = cache_values(&cache);
+
+    for attribute in ["INNER", "Inner", "iNnEr"] {
+        let mut data = PhpArray::new();
+        data.insert(attribute, php_array!["foo" => "foo"].into());
+        let obj = serializer.denormalize(data.into(), &local("ObjectOuter"), None, &PhpArray::new()).unwrap();
+        let inner = call(&obj, "getInner");
+        assert_eq!(local("ObjectInner"), inner.as_object().unwrap().class());
+        assert_eq!(Value::from("foo"), read(&inner, "foo"));
+    }
+    assert_eq!(cached_values, cache_values(&cache));
+}
+
+#[test]
+fn testNoTraversableSupport() {
+    let (normalizer, _serializer) = normalizer();
+    let array_object = Value::new_object(php_value::object::ArrayObject::new(PhpArray::new()));
+    assert!(!normalizer.supports_normalization(&array_object, None, &PhpArray::new()).unwrap());
+}
+
+#[test]
+fn testNormalizeStatic() {
+    let (normalizer, _serializer) = normalizer();
+    assert_equals(
+        php_array!["foo" => "K"],
+        &norm(&normalizer, &declared::value(&local("ObjectWithStaticPropertiesAndMethods"), &[]), None, &PhpArray::new()),
+    );
+}
+
+#[test]
+fn testNormalizeStaticWithGroups() {
+    let (normalizer, _serializer) = create_normalizer(ObjectNormalizerArgs {
+        class_metadata_factory: Some(class_metadata_factory()),
+        ..ObjectNormalizerArgs::default()
+    });
+    assert_equals(
+        php_array!["baz" => "L"],
+        &norm(
+            &normalizer,
+            &declared::value(&local("ObjectWithStaticMethodWithGroups"), &[]),
+            None,
+            &php_array!["groups" => php_array!["test"]],
+        ),
+    );
+}
+
+#[test]
+fn testNormalizeUpperCaseAttributes() {
+    let (normalizer, _serializer) = normalizer();
+    assert_equals(
+        php_array!["Foo" => "Foo", "Bar" => "BarBar"],
+        &norm(&normalizer, &declared::value(&local("ObjectWithUpperCaseAttributeNames"), &[]), None, &PhpArray::new()),
+    );
+}
+
+#[test]
+fn testNormalizeNotSerializableContext() {
+    let (normalizer, _serializer) = normalizer();
+    let expected = php_array![
+        "foo" => Value::Null,
+        "baz" => Value::Null,
+        "fooBar" => "",
+        "camelCase" => Value::Null,
+        "object" => Value::Null,
+        "bar" => Value::Null,
+        "go" => Value::Null,
+    ];
+    let context = php_array!["not_serializable" => symfony_serializer::php::Callback::object(|_| Ok(Value::Null))];
+    assert_equals(expected, &norm(&normalizer, &Value::Object(new_object_dummy()), None, &context));
+}
+
+#[test]
+fn testIsWritableCacheSizeLimit() {
+    let (normalizer, _serializer) = normalizer();
+    for i in 0..2000 {
+        let mut data = PhpArray::new();
+        data.insert(format!("unknown{i}"), "value".into());
+        denorm(&normalizer, data, &features("ObjectDummy"), None, &PhpArray::new()).unwrap();
+    }
+    assert!(normalizer.is_writable_cache_len() <= 1001);
+}
+
+#[test]
+fn testThrowUnexpectedValueException() {
+    let (normalizer, _serializer) = normalizer();
+    crate::normalizer::support::expect_error(
+        denorm(&normalizer, php_array!["foo" => "bar"], &local("ObjectTypeHinted"), None, &PhpArray::new()),
+        "UnexpectedValueException",
+        None,
+    );
+}
+
+/// `new Serializer([new ArrayDenormalizer(), new DateTimeNormalizer(),
+/// new ObjectNormalizer(null, null, null, new PropertyInfoExtractor([],
+/// [new PhpDocExtractor(), new ReflectionExtractor()]))])`.
+fn php_doc_serializer() -> Arc<Serializer> {
+    let extractor = Arc::new(PropertyInfoExtractor::new(
+        vec![],
+        vec![Arc::new(PhpDocExtractor::default()), Arc::new(ReflectionExtractor::default())],
+        vec![],
+        vec![],
+        vec![],
+    ));
+    let normalizer = object_normalizer(ObjectNormalizerArgs {
+        property_type_extractor: Some(extractor),
+        ..ObjectNormalizerArgs::default()
+    });
+    serializer(vec![
+        Arc::new(ArrayDenormalizer::default()),
+        Arc::new(symfony_serializer::normalizer::DateTimeNormalizer::new(&PhpArray::new())),
+        normalizer,
+    ])
+}
+
+#[test]
+fn testDenomalizeRecursive() {
+    let serializer = php_doc_serializer();
+    let obj = serializer
+        .denormalize(
+            php_array![
+                "inner" => php_array!["foo" => "foo", "bar" => "bar"],
+                "date" => "1988/01/21",
+                "inners" => php_array![php_array!["foo" => 1], php_array!["foo" => 2]],
+            ]
+            .into(),
+            &local("ObjectOuter"),
+            None,
+            &php_array!["datetime_format" => "Y/m/d"],
+        )
+        .unwrap();
+    let inner = call(&obj, "getInner");
+    assert_eq!(Value::from("foo"), read(&inner, "foo"));
+    assert_eq!(Value::from("bar"), read(&inner, "bar"));
+    let date = call(&obj, "getDate");
+    let date = date.as_object().unwrap().call_method("format", &["Y-m-d".into()]).unwrap().unwrap();
+    assert_eq!(Value::from("1988-01-21"), date);
+    let inners = call(&obj, "getInners");
+    let inners = inners.as_array().unwrap();
+    assert_eq!(Value::from(1), read(inners.get(&0.into()).unwrap(), "foo"));
+    assert_eq!(Value::from(2), read(inners.get(&1.into()).unwrap(), "foo"));
+}
+
+#[test]
+fn testAcceptJsonNumber() {
+    let serializer = php_doc_serializer();
+    for format in ["json", "jsonld"] {
+        let obj = serializer
+            .denormalize(php_array!["number" => 10].into(), &local("JsonNumber"), Some(format), &PhpArray::new())
+            .unwrap();
+        assert_eq!(Value::Float(10.0), read(&obj, "number"));
+    }
+}
+
+#[test]
+fn testJsonIntegerStaysIntWhenUnionAcceptsInt() {
+    let serializer = php_doc_serializer();
+    let denormalize = |data: PhpArray| {
+        serializer.denormalize(data.into(), &local("JsonIntOrFloat"), Some("json"), &PhpArray::new()).unwrap()
+    };
+    assert_eq!(Value::from(50), read(&denormalize(php_array!["number" => 50]), "number"));
+    assert_eq!(Value::from(50), read(&denormalize(php_array!["nullableNumber" => 50]), "nullableNumber"));
+    assert_eq!(Value::Float(1.5), read(&denormalize(php_array!["number" => 1.5]), "number"));
+}
+
+#[test]
+fn testExtractAttributesRespectsContext() {
+    declared::declare();
+    let normalizer = ObjectNormalizer::new(ObjectNormalizerArgs::default()).unwrap();
+    let data = new_object_dummy();
+    declared::call(&data, "setFoo", &["bar".into()]);
+    write(&data, "bar", "foo");
+    assert_eq!(
+        Value::Array(php_array!["foo" => "bar", "bar" => "foo"]),
+        norm(&normalizer, &Value::Object(data), None, &php_array!["attributes" => php_array!["foo", "bar"]]),
+    );
+}
+
+#[test]
+fn testDenormalizeFalsePseudoType() {
+    let normalizer = object_normalizer(ObjectNormalizerArgs {
+        property_type_extractor: Some(Arc::new(PropertyInfoExtractor::new(
+            vec![],
+            vec![Arc::new(ReflectionExtractor::default())],
+            vec![],
+            vec![],
+            vec![],
+        ))),
+        ..ObjectNormalizerArgs::default()
+    });
+    let serializer = serializer(vec![normalizer]);
+    let object = serializer
+        .denormalize(
+            php_array!["canBeFalseOrString" => false].into(),
+            &declared::fixture("Php80Dummy"),
+            None,
+            &PhpArray::new(),
+        )
+        .unwrap();
+    assert_eq!(Value::Bool(false), read(&object, "canBeFalseOrString"));
+}
+
+/// The anonymous `NameConverterInterface` of testNameConverterProperties.
+#[derive(Debug)]
+struct FormatNameConverter;
+
+impl symfony_serializer::name_converter::NameConverterInterface for FormatNameConverter {
+    fn normalize(&self, property_name: &str, class: Option<&str>, format: Option<&str>, context: &Context) -> Result<String> {
+        let foo = context.get(&php_value::array::Key::from("foo")).map(|v| v.to_php_string().map_or_default(|s| s.to_string_lossy().into_owned()));
+        Ok(format!("{property_name}-{}-{}-{}", class.unwrap_or_default(), format.unwrap_or_default(), foo.unwrap_or_default()))
+    }
+
+    fn denormalize(&self, property_name: &str, class: Option<&str>, format: Option<&str>, context: &Context) -> Result<String> {
+        self.normalize(property_name, class, format, context)
+    }
+}
+
+#[test]
+fn testNameConverterProperties() {
+    declared::declare();
+    let normalizer = ObjectNormalizer::new(ObjectNormalizerArgs {
+        name_converter: Some(Arc::new(FormatNameConverter)),
+        ..ObjectNormalizerArgs::default()
+    })
+    .unwrap();
+    let result = norm(&normalizer, &Value::Object(new_object_dummy()), Some("json"), &php_array!["foo" => "bar"]);
+    assert!(result
+        .as_array()
+        .unwrap()
+        .contains_key(&php_value::array::Key::from("foo-Symfony\\Component\\Serializer\\Tests\\Normalizer\\Features\\ObjectDummy-json-bar")));
+}
+
+fn filled_object_dummy(class: &str) -> php_value::Object {
+    let obj = declared::new(class, &[]);
+    declared::call(&obj, "setFoo", &["foo".into()]);
+    write(&obj, "bar", "bar");
+    declared::call(&obj, "setBaz", &[true.into()]);
+    declared::call(&obj, "setCamelCase", &["camelcase".into()]);
+    write(&obj, "unwantedProperty", "notwanted");
+    obj
+}
+
+#[test]
+fn testDefaultObjectClassResolver() {
+    declared::declare();
+    let normalizer = ObjectNormalizer::new(ObjectNormalizerArgs::default()).unwrap();
+    let obj = filled_object_dummy(&features("ObjectDummy"));
+    declared::call(&obj, "setGo", &[false.into()]);
+    assert_equals(
+        php_array![
+            "foo" => "foo",
+            "bar" => "bar",
+            "baz" => true,
+            "fooBar" => "foobar",
+            "camelCase" => "camelcase",
+            "object" => Value::Null,
+            "go" => false,
+        ],
+        &norm(&normalizer, &Value::Object(obj), Some("any"), &PhpArray::new()),
+    );
+}
+
+#[test]
+fn testObjectClassResolver() {
+    declared::declare();
+    let class = features("ObjectDummy");
+    let normalizer = ObjectNormalizer::new(ObjectNormalizerArgs {
+        object_class_resolver: Some(symfony_serializer::php::Callback::object(move |_| Ok(Value::from(class.as_str())))),
+        ..ObjectNormalizerArgs::default()
+    })
+    .unwrap();
+    let obj = filled_object_dummy(&local("ProxyObjectDummy"));
+    assert_equals(
+        php_array![
+            "foo" => "foo",
+            "bar" => "bar",
+            "baz" => true,
+            "fooBar" => "foobar",
+            "camelCase" => "camelcase",
+            "object" => Value::Null,
+            "go" => Value::Null,
+        ],
+        &norm(&normalizer, &Value::Object(obj), Some("any"), &PhpArray::new()),
+    );
+}
+
+#[test]
+fn testNormalizeStdClass() {
+    let (normalizer, _serializer) = normalizer();
+    let o1 = StdClass::object(php_array!["foo" => "f", "bar" => "b"]);
+    assert_eq!(Value::Array(php_array!["foo" => "f", "bar" => "b"]), norm(&normalizer, &o1, None, &PhpArray::new()));
+    let o2 = StdClass::object(php_array!["baz" => "baz"]);
+    assert_eq!(Value::Array(php_array!["baz" => "baz"]), norm(&normalizer, &o2, None, &PhpArray::new()));
+}
+
+#[test]
+fn testNotNormalizableValueInvalidType() {
+    let (normalizer, _serializer) = normalizer();
+    let error = crate::normalizer::support::expect_error(
+        denorm(
+            &normalizer,
+            php_array!["initialized" => php_array!["not a string"]],
+            &features("TypedPropertiesObject"),
+            Some("array"),
+            &PhpArray::new(),
+        ),
+        "NotNormalizableValueException",
+        Some("Expected argument of type \"string\", \"array\" given at property path \"initialized\""),
+    );
+    let symfony_serializer::exception::Class::NotNormalizableValue(details) = &error.class else {
+        panic!("a NotNormalizableValueException: {error:?}");
+    };
+    assert_eq!(Some(vec!["string".to_owned()]), details.expected_types);
+}
+
+#[test]
+fn testNormalizeWithoutSerializerSet() {
+    declared::declare();
+    let normalizer = ObjectNormalizer::new(ObjectNormalizerArgs {
+        class_metadata_factory: Some(class_metadata_factory()),
+        ..ObjectNormalizerArgs::default()
+    })
+    .unwrap();
+    let empty = || Value::Array(PhpArray::new());
+    crate::normalizer::support::expect_error(
+        normalizer.normalize(
+            &declared::value(&local("ObjectConstructorDummy"), &[empty(), empty(), empty()]),
+            None,
+            &PhpArray::new(),
+        ),
+        "LogicException",
+        Some("Cannot normalize attribute \"foo\" because the injected serializer is not a normalizer."),
+    );
+}
+
+#[test]
+fn testNormalizeWithIgnoreAttributeAndPrivateProperties() {
+    declared::declare();
+    let normalizer = ObjectNormalizer::new(ObjectNormalizerArgs {
+        class_metadata_factory: Some(class_metadata_factory()),
+        ..ObjectNormalizerArgs::default()
+    })
+    .unwrap();
+    assert_eq!(
+        Value::Array(php_array!["foo" => "foo"]),
+        norm(
+            &normalizer,
+            &declared::value(&local("ObjectDummyWithIgnoreAttributeAndPrivateProperty"), &[]),
+            None,
+            &PhpArray::new()
+        ),
+    );
+}
+
+#[test]
+fn testDenormalizeWithIgnoreAttributeAndPrivateProperties() {
+    declared::declare();
+    let normalizer = ObjectNormalizer::new(ObjectNormalizerArgs {
+        class_metadata_factory: Some(class_metadata_factory()),
+        ..ObjectNormalizerArgs::default()
+    })
+    .unwrap();
+    let class = local("ObjectDummyWithIgnoreAttributeAndPrivateProperty");
+    let obj = denorm(
+        &normalizer,
+        php_array!["foo" => "set", "ignore" => "set", "private" => "set"],
+        &class,
+        None,
+        &PhpArray::new(),
+    )
+    .unwrap();
+    let expected = declared::new(&class, &[]);
+    write(&expected, "foo", "set");
+    assert_equals(Value::Object(expected), &obj);
+}

@@ -87,6 +87,36 @@ fn buz_for_export(this: &This<'_>, _: &[Value]) -> Result<Value, Thrown> {
     ops::concat(&this.get("buz")?, &Value::from(" Rocks"))
 }
 
+/// `$this->{$property}[$name] = $value;`
+fn set_entry(this: &This<'_>, property: &str, args: &[Value]) -> Result<Value, Thrown> {
+    let mut entries = this.get(property)?.as_array().cloned().unwrap_or_default();
+    let key = php_value::Key::from_value(&args[0]).unwrap_or_else(|| php_value::Key::from(""));
+    entries.insert(key, args[1].clone());
+    this.set(property, Value::Array(entries))?;
+    Ok(Value::Null)
+}
+
+/// `return $this->{$property}[$name] ?? null;`
+fn get_entry(this: &This<'_>, property: &str, args: &[Value]) -> Result<Value, Thrown> {
+    let entries = this.get(property)?;
+    Ok(php_value::Key::from_value(&args[0])
+        .and_then(|key| entries.as_array().and_then(|a| a.get(&key).cloned()))
+        .unwrap_or(Value::Null))
+}
+
+fn params_set(this: &This<'_>, args: &[Value]) -> Result<Value, Thrown> {
+    set_entry(this, "params", args)
+}
+
+fn params_get(this: &This<'_>, args: &[Value]) -> Result<Value, Thrown> {
+    get_entry(this, "params", args)
+}
+
+/// `return true;`
+fn return_true(_: &This<'_>, _: &[Value]) -> Result<Value, Thrown> {
+    Ok(Value::Bool(true))
+}
+
 /// The bodies by `lower-case class::lower-case method`, the class under
 /// `Tests\`.
 pub fn bodies() -> HashMap<String, RustBody> {
@@ -100,6 +130,9 @@ pub fn bodies() -> HashMap<String, RustBody> {
         ("Fixtures\\SiblingHolder", "__construct", sibling_holder_construct),
         ("Fixtures\\PropertySiblingHolder", "__construct", property_sibling_holder_construct),
         ("Fixtures\\OtherSerializedNameDummy", "getBuzForExport", buz_for_export),
+        ("Fixtures\\MagicSetDummy", "__set", params_set),
+        ("Fixtures\\MagicSetDummy", "__get", params_get),
+        ("Fixtures\\MagicSetDummy", "__isset", return_true),
         ("Normalizer\\LazyObjectInner", "__isset", name_is_foo),
         ("Normalizer\\ObjectWithGroupedMagicGetPrivateProperty", "__get", return_foo),
         ("Normalizer\\SerializerConstructorTypeConversionDummy", "__construct", constructor_type_conversion),

@@ -44,6 +44,8 @@ twox-hash = { version = "2.1.5", default-features = false, features = ["xxhash3_
 rstest = "0.26.1"
 php-value = { workspace = true, features = ["vectors"] }
 serde_json = "1.0.154"
+# `ArrayAdapter` behind `PropertyInfoCacheExtractor` in ObjectNormalizerTest.
+symfony-cache = { path = "../cache" }
 symfony-dependency-injection = { path = "../dependency-injection" }
 # `FlattenException` for ProblemNormalizerTest.
 symfony-error-handler = { path = "../error-handler" }

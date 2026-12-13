@@ -176,6 +176,15 @@ impl ObjectNormalizer {
         })
     }
 
+    /// How many entries `$isWritableCache` holds (its size is kept under
+    /// about 1,000).
+    pub fn is_writable_cache_len(&self) -> usize {
+        self.is_writable_cache
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .len()
+    }
+
     /// `new ObjectNormalizer()` with a default context.
     ///
     /// # Errors
