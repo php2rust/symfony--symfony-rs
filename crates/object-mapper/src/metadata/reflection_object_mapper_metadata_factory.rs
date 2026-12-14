@@ -1,0 +1,113 @@
+//! Port of
+//! Symfony\Component\ObjectMapper\Metadata\ReflectionObjectMapperMetadataFactory.php:
+//! the mappings the `#[Map]` attributes of a class and its properties
+//! give.
+//!
+//! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
+//!
+//! Upstream: symfony/object-mapper Metadata/ReflectionObjectMapperMetadataFactory.php
+
+use std::collections::HashMap;
+use std::sync::{Mutex, PoisonError};
+
+use php_value::{Object, PhpArray};
+
+use crate::attribute::{Map, map};
+use crate::exception::Result;
+use crate::metadata::{Mapping, ObjectMapperMetadataFactoryInterface};
+use crate::php::{self, Attribute};
+
+/// `getAttributes(Map::class, \ReflectionAttribute::IS_INSTANCEOF)`, each
+/// attribute instantiated.
+pub(crate) fn map_attributes(attributes: &[Attribute]) -> Result<Vec<Map>> {
+    attributes
+        .iter()
+        .filter(|a| php::is_a(&a.name, map::CLASS))
+        .map(|a| Map::from_attribute(a).map_err(Into::into))
+        .collect()
+}
+
+/// `final class ReflectionObjectMapperMetadataFactory`.
+#[derive(Debug, Default)]
+pub struct ReflectionObjectMapperMetadataFactory {
+    attributes_cache: Mutex<HashMap<String, Vec<Mapping>>>,
+}
+
+impl ReflectionObjectMapperMetadataFactory {
+    pub fn new() -> Self {
+        Self::default()
+    }
+}
+
+impl ObjectMapperMetadataFactoryInterface for ReflectionObjectMapperMetadataFactory {
+    fn create(
+        &self,
+        object: &Object,
+        property: Option<&str>,
+        _context: &PhpArray,
+    ) -> Result<Vec<Mapping>> {
+        let key = format!("{}{}", object.class(), property.unwrap_or(""));
+        if let Some(cached) = self
+            .attributes_cache
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .get(&key)
+        {
+            return Ok(cached.clone());
+        }
+        let refl = php::object_info(object);
+        let attributes = match property.filter(|p| !p.is_empty()) {
+            Some(property) => match get_property_from_hierarchy(&refl, property) {
+                Some(property) => php::property_attributes(&property),
+                None => Vec::new(),
+            },
+            None => php::class_attributes(&refl.name),
+        };
+        let mappings: Vec<Mapping> = map_attributes(&attributes)?
+            .into_iter()
+            .map(Mapping::from_map)
+            .collect();
+        self.attributes_cache
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .insert(key, mappings.clone());
+        Ok(mappings)
+    }
+}
+
+/// `ClassHierarchyTrait::getAllProperties()`: the properties of the class
+/// and its parents (a parent's private ones included), the nearest
+/// declaration of each name first.
+pub fn get_all_properties(
+    refl: &php_value::reflection::ClassInfo,
+) -> Vec<php_value::reflection::PropertyInfo> {
+    let mut properties = Vec::new();
+    let mut seen: Vec<String> = Vec::new();
+    let mut current = Some(refl.clone());
+    while let Some(info) = current {
+        for property in php::properties(&info) {
+            if seen.contains(&property.name) {
+                continue;
+            }
+            seen.push(property.name.clone());
+            properties.push(property);
+        }
+        current = php::parent_info(&info);
+    }
+    properties
+}
+
+/// `ClassHierarchyTrait::getPropertyFromHierarchy()`.
+pub fn get_property_from_hierarchy(
+    refl: &php_value::reflection::ClassInfo,
+    name: &str,
+) -> Option<php_value::reflection::PropertyInfo> {
+    let mut current = Some(refl.clone());
+    while let Some(info) = current {
+        if let Some(property) = php::property(&info, name) {
+            return Some(property);
+        }
+        current = php::parent_info(&info);
+    }
+    None
+}

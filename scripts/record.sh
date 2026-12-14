@@ -146,6 +146,7 @@
 #   scripts/record.sh serializer-csv crates/serializer/tests/data/csv.json (fgetcsv() and fputcsv() with an empty escape)
 #   scripts/record.sh serializer-mime crates/serializer/tests/data/mime.json (MimeMessageNormalizer on symfony/mime values)
 #   scripts/record.sh serializer-fixtures crates/serializer/tests/data/fixtures.json (the test classes as PHP reflects them, plain method bodies as statements)
+#   scripts/record.sh object-mapper-fixtures crates/object-mapper/tests/data/fixtures.json (symfony/object-mapper's test classes as PHP reflects them, attribute objects with their private properties)
 #   scripts/record.sh di-env-var-processor crates/dependency-injection/tests/data/env_var_processor.json (EnvVarProcessor)
 #   scripts/record.sh di-dumpers   crates/dependency-injection/tests/data/dumpers.json (XmlDumper, YamlDumper, GraphvizDumper; needs upstream/)
 #   scripts/record.sh di-yaml-windows-file crates/dependency-injection/tests/data/yaml_windows_file.yml
@@ -1398,6 +1399,17 @@ serializer_fixtures() {
     echo "serializer test classes written to $out"
 }
 
+object_mapper_fixtures() {
+    local out=crates/object-mapper/tests/data/fixtures.json tmp
+    mkdir -p oracle/out "$(dirname "$out")"
+    tmp=$(mktemp -p oracle/out)
+    docker run --rm -v "$root:/work:ro" -w /work php:8.4.27-cli-bookworm \
+        php -d display_errors=stderr oracle/recorders/object_mapper_fixtures.php > "$tmp"
+    python -c 'import json,sys; print(len(json.load(open(sys.argv[1], encoding="utf-8"))), "classes")' "$tmp"
+    mv "$tmp" "$out"
+    echo "object-mapper test classes written to $out"
+}
+
 serializer_mime() {
     local out=crates/serializer/tests/data/mime.json tmp
     mkdir -p oracle/out "$(dirname "$out")"
@@ -2059,6 +2071,7 @@ case "${1:-}" in
     serializer-csv) serializer_csv ;;
     serializer-mime) serializer_mime ;;
     serializer-fixtures) serializer_fixtures ;;
+    object-mapper-fixtures) object_mapper_fixtures ;;
     di-env-var-processor) di_env_var_processor ;;
     di-dumpers) di_dumpers ;;
     di-yaml-windows-file) di_yaml_windows_file ;;

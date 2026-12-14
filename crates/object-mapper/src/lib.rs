@@ -1,0 +1,26 @@
+//! Port of the symfony/object-mapper component: maps an object to another
+//! object, as `#[Map]` attributes (or another metadata factory) describe
+//! it. See README.md for the contract.
+//!
+//! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
+//!
+//! Upstream: none
+
+#![forbid(unsafe_code)]
+
+pub mod attribute;
+pub mod condition;
+pub mod condition_callable_interface;
+#[cfg(feature = "dependency-injection")]
+pub mod dependency_injection;
+pub mod exception;
+pub mod metadata;
+pub mod object_mapper;
+pub mod object_mapper_aware_interface;
+pub mod object_mapper_interface;
+pub mod php;
+pub mod transform;
+pub mod transform_callable_interface;
+
+pub use object_mapper::ObjectMapper;
+pub use object_mapper_interface::{ObjectMapperInterface, Target};

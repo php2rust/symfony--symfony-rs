@@ -42,7 +42,6 @@ symfony/polyfill-mbstring	https://github.com/symfony/polyfill-mbstring.git	v1.44
 # beyond the packages above, for FrameworkExtensionTestCase run by
 # oracle/recorders/framework_bundle_extension_test_case.php.
 twig/twig	https://github.com/twigphp/Twig.git	v3.30.0
-symfony/object-mapper	https://github.com/symfony/object-mapper.git	v8.1.9
 phpstan/phpdoc-parser	https://github.com/phpstan/phpdoc-parser.git	2.6.1
 phpdocumentor/reflection-common	https://github.com/phpDocumentor/ReflectionCommon.git	2.2.1
 phpdocumentor/type-resolver	https://github.com/phpDocumentor/TypeResolver.git	2.1.0
