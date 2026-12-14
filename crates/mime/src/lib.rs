@@ -18,6 +18,7 @@ pub mod encoder;
 pub mod exception;
 pub mod file_binary_mime_type_guesser;
 pub mod fileinfo_mime_type_guesser;
+pub mod header;
 mod map;
 pub mod mime_types;
 pub mod php;

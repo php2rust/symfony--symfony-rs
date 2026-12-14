@@ -267,4 +267,3 @@ fn testEncodeNameIfNameIsNotValidUtf8() {
         address.to_string().unwrap()
     );
 }
-

@@ -20,6 +20,7 @@ mod encoder;
 mod file_binary_mime_type_guesser_test;
 mod fileinfo_mime_type_guesser_test;
 mod fileinfo_recorded;
+mod header;
 mod mime_types_object_test;
 mod mime_types_test;
 mod php;

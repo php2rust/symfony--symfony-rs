@@ -240,6 +240,10 @@ fn is_valid_addr_spec(address: &[u8]) -> bool {
     if !validator.is_valid(address, &mut MessageIdValidation::new()) {
         return false;
     }
+    #[expect(
+        clippy::naive_bytecount,
+        reason = "addresses are short; no bytecount dependency"
+    )]
     let ats = address.iter().filter(|&&b| b == b'@').count();
     if ats < 2 || validator.is_valid(address, &mut RfcValidation::new()) {
         return true;

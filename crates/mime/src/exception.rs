@@ -24,6 +24,8 @@ pub enum Class {
     RfcCompliance,
     /// `Symfony\Component\Mime\Exception\AddressEncoderException`.
     AddressEncoder,
+    /// PHP's `TypeError`: an argument of the wrong type.
+    Type,
     /// Input this port does not reproduce; not a PHP class. It is refused
     /// rather than approximated.
     NotPorted,
@@ -77,6 +79,7 @@ impl Class {
                 "Exception",
                 "Throwable",
             ],
+            Self::Type => &["TypeError", "Error", "Throwable"],
             Self::NotPorted => &["NotPorted"],
         }
     }
