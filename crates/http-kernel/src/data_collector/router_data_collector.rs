@@ -9,6 +9,7 @@
 //!
 //! Upstream: symfony/http-kernel DataCollector/RouterDataCollector.php
 
+use std::any::Any;
 use std::sync::Arc;
 
 use php_value::{Key, PhpArray, PhpString, Value};
@@ -20,18 +21,25 @@ use super::{DataCollector, DataCollectorInterface};
 use crate::controller::Controller;
 use crate::event::ControllerEvent;
 use crate::exception::Throwable;
+use crate::profiler::ProfiledCollector;
 
 /// A subclass's `guessRoute($request, $controller)`: `None` calls the
 /// parent's.
 pub type GuessRoute = Arc<dyn Fn(&Request, &Controller) -> Option<PhpString> + Send + Sync>;
 
+/// `RouterDataCollector::class`.
+pub const CLASS: &str = "Symfony\\Component\\HttpKernel\\DataCollector\\RouterDataCollector";
+
 /// `Symfony\Component\HttpKernel\DataCollector\RouterDataCollector`.
+#[derive(Clone)]
 pub struct RouterDataCollector {
     /// `DataCollector`'s `$data`.
     pub base: DataCollector,
     /// `$controllers`: the request's address, its handle, the controller.
     controllers: Vec<(usize, RequestHandle, Controller)>,
     guess_route: Option<GuessRoute>,
+    /// The collector's class: this one, or a subclass.
+    class: &'static str,
 }
 
 impl std::fmt::Debug for RouterDataCollector {
@@ -61,8 +69,30 @@ impl RouterDataCollector {
             base: DataCollector::new(),
             controllers: Vec::new(),
             guess_route: None,
+            class: CLASS,
         };
         collector.reset();
+        collector
+    }
+
+    /// The collector as an object of the subclass `class`.
+    #[must_use]
+    pub const fn with_class(mut self, class: &'static str) -> Self {
+        self.class = class;
+        self
+    }
+
+    /// The class of the collector object (`RouterDataCollector` or a
+    /// subclass).
+    pub const fn class_name(&self) -> &'static str {
+        self.class
+    }
+
+    /// The collector `unserialize()` gives from its `__serialize()` data,
+    /// of class `class`.
+    pub fn from_serialized(class: &'static str, data: &PhpArray) -> Self {
+        let mut collector = Self::new().with_class(class);
+        collector.base.unserialize(data);
         collector
     }
 
@@ -166,5 +196,27 @@ impl DataCollectorInterface for RouterDataCollector {
         data.insert("url", Value::Null);
         data.insert("route", Value::Null);
         self.base.data = Value::Array(data);
+    }
+}
+
+impl ProfiledCollector for RouterDataCollector {
+    fn class(&self) -> &str {
+        self.class
+    }
+
+    fn serialize(&self) -> PhpArray {
+        self.base.serialize()
+    }
+
+    fn clone_collector(&self) -> Box<dyn ProfiledCollector> {
+        Box::new(self.clone())
+    }
+
+    fn as_any(&self) -> &dyn Any {
+        self
+    }
+
+    fn as_any_mut(&mut self) -> &mut dyn Any {
+        self
     }
 }

@@ -190,9 +190,23 @@ static ERROR_HANDLER: LazyLock<Json> = LazyLock::new(|| {
         .expect("data/functional/ErrorHandler.json")
 });
 
+/// What PHP gave for the test case `Profiler`.
+static PROFILER: LazyLock<Json> = LazyLock::new(|| {
+    serde_json::from_str(include_str!("data/functional/Profiler.json"))
+        .expect("data/functional/Profiler.json")
+});
+
+/// What PHP gave for the test case `ProfilerCollectParameter`.
+static PROFILER_COLLECT_PARAMETER: LazyLock<Json> = LazyLock::new(|| {
+    serde_json::from_str(include_str!(
+        "data/functional/ProfilerCollectParameter.json"
+    ))
+    .expect("data/functional/ProfilerCollectParameter.json")
+});
+
 /// The test cases this port has: their directories in upstream's `app/`,
 /// which the recordings are named after.
-const TEST_CASES: [&str; 22] = [
+const TEST_CASES: [&str; 24] = [
     "TestServiceContainer",
     "MimeType",
     "AnnotatedController",
@@ -215,6 +229,8 @@ const TEST_CASES: [&str; 22] = [
     "AutowiringTypes",
     "ContainerDump",
     "ErrorHandler",
+    "Profiler",
+    "ProfilerCollectParameter",
 ];
 
 /// What PHP gave for the test case `test_case`
@@ -243,6 +259,8 @@ pub fn data(test_case: &str) -> Option<&'static Json> {
         "AutowiringTypes" => Some(&AUTOWIRING_TYPES),
         "ContainerDump" => Some(&CONTAINER_DUMP),
         "ErrorHandler" => Some(&ERROR_HANDLER),
+        "Profiler" => Some(&PROFILER),
+        "ProfilerCollectParameter" => Some(&PROFILER_COLLECT_PARAMETER),
         _ => None,
     }
 }

@@ -25,6 +25,7 @@ use symfony_http_kernel::data_collector::{
     DataCollector, DataCollectorInterface, LateDataCollectorInterface,
 };
 use symfony_http_kernel::exception::Throwable;
+use symfony_http_kernel::profiler::ProfiledCollector;
 use symfony_var_dumper::Data;
 
 use crate::cache_item::microtime;
@@ -74,6 +75,7 @@ impl TraceableInstance for TraceableTagAwareAdapter {
 }
 
 /// `CacheDataCollector`.
+#[derive(Clone)]
 pub struct CacheDataCollector {
     base: DataCollector,
     /// `$this->instances`, by name.
@@ -161,6 +163,17 @@ fn set_ratio(statistics: &mut PhpArray) {
 }
 
 impl CacheDataCollector {
+    /// `CacheDataCollector::class`.
+    pub const CLASS: &'static str = "Symfony\\Component\\Cache\\DataCollector\\CacheDataCollector";
+
+    /// The collector `unserialize()` gives from its `__serialize()` data
+    /// (no instances).
+    pub fn from_serialized(data: &PhpArray) -> Self {
+        let mut collector = Self::new();
+        collector.base.unserialize(data);
+        collector
+    }
+
     /// `new CacheDataCollector()`.
     pub fn new() -> Self {
         Self {
@@ -304,7 +317,7 @@ impl DataCollectorInterface for CacheDataCollector {
         _response: &Response,
         _exception: Option<&Throwable>,
     ) {
-        self.late_collect();
+        LateDataCollectorInterface::late_collect(self);
     }
 
     fn get_name(&self) -> String {
@@ -370,5 +383,32 @@ impl LateDataCollectorInterface for CacheDataCollector {
         data.insert("instances", Value::Array(instances));
         data.insert("total", Value::Array(total));
         self.base.data = Value::Array(data);
+    }
+}
+
+impl ProfiledCollector for CacheDataCollector {
+    fn class(&self) -> &str {
+        Self::CLASS
+    }
+
+    fn serialize(&self) -> PhpArray {
+        self.base.serialize()
+    }
+
+    fn clone_collector(&self) -> Box<dyn ProfiledCollector> {
+        Box::new(self.clone())
+    }
+
+    fn late_collect(&mut self) -> bool {
+        LateDataCollectorInterface::late_collect(self);
+        true
+    }
+
+    fn as_any(&self) -> &dyn std::any::Any {
+        self
+    }
+
+    fn as_any_mut(&mut self) -> &mut dyn std::any::Any {
+        self
     }
 }

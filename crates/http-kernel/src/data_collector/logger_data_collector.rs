@@ -178,6 +178,14 @@ impl LoggerDataCollector {
         }
     }
 
+    /// The collector `unserialize()` gives from its `__serialize()` data:
+    /// without a logger or a request stack.
+    pub fn from_serialized(data: &PhpArray) -> Self {
+        let mut collector = Self::new(None, None, None);
+        collector.base.unserialize(data);
+        collector
+    }
+
     /// `$this->data[$key] ?? null`, from the array or the `Data` of its
     /// clone.
     fn data(&self, key: &str) -> Option<Value> {
