@@ -1,0 +1,9 @@
+# Oracle cases (data/oracle.json) where this crate's CLDR 49 rules give
+# another result than ICU 72.1's rules (CLDR 42): id, input, reason.
+# PLAN.md "Decisions for the owner": the transform data is CLDR 49.
+any-latin	Қазақстан Кыргызстан Монгол Түркменистан Oʻzbekiston Ўзбекистон	CLDR 49's Cyrillic-Latin maps ү to ü; CLDR 42's leaves it
+Any-Latin	Қазақстан Кыргызстан Монгол Түркменистан Oʻzbekiston Ўзбекистон	CLDR 49's Cyrillic-Latin maps ү to ü; CLDR 42's leaves it
+Cyrillic-Latin	Қазақстан Кыргызстан Монгол Түркменистан Oʻzbekiston Ўзбекистон	CLDR 49's Cyrillic-Latin maps ү to ü; CLDR 42's leaves it
+Cyrillic-Latin/BGN	Қазақстан Кыргызстан Монгол Түркменистан Oʻzbekiston Ўзбекистон	CLDR 49's Cyrillic-Latin maps ү to ü; CLDR 42's leaves it
+Han-Latin	ﾀﾜｰ ｶﾞｷﾞ ｶﾟ ｶ･ｶ｡ ｶ｢ｶ｣ ｶ￥ ﾝｰ　ｶ ﾞ	CLDR 49's Han-Spacedhan also normalizes 、。々《-』〜・ (NFKC), so ･｢｣ become ‧‘’
+Han-Latin/BGN	ﾀﾜｰ ｶﾞｷﾞ ｶﾟ ｶ･ｶ｡ ｶ｢ｶ｣ ｶ￥ ﾝｰ　ｶ ﾞ	CLDR 49's Han-Spacedhan also normalizes 、。々《-』〜・ (NFKC), so ･｢｣ become ‧‘’

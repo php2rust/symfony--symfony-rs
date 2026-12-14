@@ -69,8 +69,8 @@ Tests/ByteStringTest.php	ByteStringTest::testWordwrap	ported	crates/string/tests
 Tests/ByteStringTest.php	ByteStringTest::testWrap	ported	crates/string/tests/byte_string_test.rs::testWrap
 Tests/CodePointStringTest.php	CodePointStringTest::testAppend	ported	crates/string/tests/code_point_string_test.rs::testAppend
 Tests/CodePointStringTest.php	CodePointStringTest::testAppendInvalidUtf8String	ported	crates/string/tests/code_point_string_test.rs::testAppendInvalidUtf8String
-Tests/CodePointStringTest.php	CodePointStringTest::testAscii	pending	
-Tests/CodePointStringTest.php	CodePointStringTest::testAsciiClosureRule	pending	
+Tests/CodePointStringTest.php	CodePointStringTest::testAscii	ported	crates/string/tests/code_point_string_test.rs::testAscii
+Tests/CodePointStringTest.php	CodePointStringTest::testAsciiClosureRule	ported	crates/string/tests/code_point_string_test.rs::testAsciiClosureRule
 Tests/CodePointStringTest.php	CodePointStringTest::testBeforeAfter	ported	crates/string/tests/code_point_string_test.rs::testBeforeAfter
 Tests/CodePointStringTest.php	CodePointStringTest::testBeforeAfterIgnoreCase	ported	crates/string/tests/code_point_string_test.rs::testBeforeAfterIgnoreCase
 Tests/CodePointStringTest.php	CodePointStringTest::testBeforeAfterLast	ported	crates/string/tests/code_point_string_test.rs::testBeforeAfterLast
@@ -104,9 +104,9 @@ Tests/CodePointStringTest.php	CodePointStringTest::testJoin	ported	crates/string
 Tests/CodePointStringTest.php	CodePointStringTest::testJoinWithLastGlue	ported	crates/string/tests/code_point_string_test.rs::testJoinWithLastGlue
 Tests/CodePointStringTest.php	CodePointStringTest::testKebab	ported	crates/string/tests/code_point_string_test.rs::testKebab
 Tests/CodePointStringTest.php	CodePointStringTest::testLength	ported	crates/string/tests/code_point_string_test.rs::testLength
-Tests/CodePointStringTest.php	CodePointStringTest::testLocaleLower	pending	
-Tests/CodePointStringTest.php	CodePointStringTest::testLocaleTitle	pending	
-Tests/CodePointStringTest.php	CodePointStringTest::testLocaleUpper	pending	
+Tests/CodePointStringTest.php	CodePointStringTest::testLocaleLower	ported	crates/string/tests/code_point_string_test.rs::testLocaleLower
+Tests/CodePointStringTest.php	CodePointStringTest::testLocaleTitle	ported	crates/string/tests/code_point_string_test.rs::testLocaleTitle
+Tests/CodePointStringTest.php	CodePointStringTest::testLocaleUpper	ported	crates/string/tests/code_point_string_test.rs::testLocaleUpper
 Tests/CodePointStringTest.php	CodePointStringTest::testLower	ported	crates/string/tests/code_point_string_test.rs::testLower
 Tests/CodePointStringTest.php	CodePointStringTest::testPadBoth	ported	crates/string/tests/code_point_string_test.rs::testPadBoth
 Tests/CodePointStringTest.php	CodePointStringTest::testPadEnd	ported	crates/string/tests/code_point_string_test.rs::testPadEnd
@@ -164,30 +164,30 @@ Tests/LazyStringTest.php	LazyStringTest::testLazyCallable	ported	crates/string/t
 Tests/LazyStringTest.php	LazyStringTest::testLazyString	ported	crates/string/tests/lazy_string_test.rs::testLazyString
 Tests/LazyStringTest.php	LazyStringTest::testResolve	ported	crates/string/tests/lazy_string_test.rs::testResolve
 Tests/LazyStringTest.php	LazyStringTest::testReturnTypeError	ported	crates/string/tests/lazy_string_test.rs::testReturnTypeError
-Tests/Slugger/AsciiSluggerTest.php	AsciiSluggerTest::testGetLocaleDefaultsToEmptyString	pending	
-Tests/Slugger/AsciiSluggerTest.php	AsciiSluggerTest::testHyphenatedArabicLocaleUsesParentSymbolsMap	pending	
+Tests/Slugger/AsciiSluggerTest.php	AsciiSluggerTest::testGetLocaleDefaultsToEmptyString	ported	crates/string/tests/ascii_slugger_test.rs::testGetLocaleDefaultsToEmptyString
+Tests/Slugger/AsciiSluggerTest.php	AsciiSluggerTest::testHyphenatedArabicLocaleUsesParentSymbolsMap	ported	crates/string/tests/ascii_slugger_test.rs::testHyphenatedArabicLocaleUsesParentSymbolsMap
 Tests/Slugger/AsciiSluggerTest.php	AsciiSluggerTest::testHyphenatedLocaleUsesParentEmojiTransliterator	pending	
-Tests/Slugger/AsciiSluggerTest.php	AsciiSluggerTest::testHyphenatedLocaleUsesParentTransliterator	pending	
-Tests/Slugger/AsciiSluggerTest.php	AsciiSluggerTest::testHyphenatedLocaleUsesScriptTransliterator	pending	
-Tests/Slugger/AsciiSluggerTest.php	AsciiSluggerTest::testHyphenatedParentSymbolsMap	pending	
-Tests/Slugger/AsciiSluggerTest.php	AsciiSluggerTest::testParentSymbolsMapPreservesHyphens	pending	
-Tests/Slugger/AsciiSluggerTest.php	AsciiSluggerTest::testSlug	pending	
+Tests/Slugger/AsciiSluggerTest.php	AsciiSluggerTest::testHyphenatedLocaleUsesParentTransliterator	ported	crates/string/tests/ascii_slugger_test.rs::testHyphenatedLocaleUsesParentTransliterator
+Tests/Slugger/AsciiSluggerTest.php	AsciiSluggerTest::testHyphenatedLocaleUsesScriptTransliterator	ported	crates/string/tests/ascii_slugger_test.rs::testHyphenatedLocaleUsesScriptTransliterator
+Tests/Slugger/AsciiSluggerTest.php	AsciiSluggerTest::testHyphenatedParentSymbolsMap	ported	crates/string/tests/ascii_slugger_test.rs::testHyphenatedParentSymbolsMap
+Tests/Slugger/AsciiSluggerTest.php	AsciiSluggerTest::testParentSymbolsMapPreservesHyphens	ported	crates/string/tests/ascii_slugger_test.rs::testParentSymbolsMapPreservesHyphens
+Tests/Slugger/AsciiSluggerTest.php	AsciiSluggerTest::testSlug	ported	crates/string/tests/ascii_slugger_test.rs::testSlug
 Tests/Slugger/AsciiSluggerTest.php	AsciiSluggerTest::testSlugEmoji	pending	
 Tests/Slugger/AsciiSluggerTest.php	AsciiSluggerTest::testSlugEmojiWithSetLocale	pending	
-Tests/Slugger/AsciiSluggerTest.php	AsciiSluggerTest::testSluggingParentLocaleDoesNotDependOnPreviousCalls	pending	
-Tests/SluggerTest.php	SluggerTest::testSeparatorWithoutLocale	pending	
-Tests/SluggerTest.php	SluggerTest::testSlug	pending	
-Tests/SluggerTest.php	SluggerTest::testSlugCharReplacementLocaleConstruct	pending	
-Tests/SluggerTest.php	SluggerTest::testSlugCharReplacementLocaleConstructWithoutSymbolsMap	pending	
-Tests/SluggerTest.php	SluggerTest::testSlugCharReplacementLocaleMethod	pending	
-Tests/SluggerTest.php	SluggerTest::testSlugCharReplacementParentLocaleConstruct	pending	
-Tests/SluggerTest.php	SluggerTest::testSlugCharReplacementParentLocaleConstructWithoutSymbolsMap	pending	
-Tests/SluggerTest.php	SluggerTest::testSlugCharReplacementParentLocaleMethod	pending	
-Tests/SluggerTest.php	SluggerTest::testSlugClosure	pending	
+Tests/Slugger/AsciiSluggerTest.php	AsciiSluggerTest::testSluggingParentLocaleDoesNotDependOnPreviousCalls	ported	crates/string/tests/ascii_slugger_test.rs::testSluggingParentLocaleDoesNotDependOnPreviousCalls
+Tests/SluggerTest.php	SluggerTest::testSeparatorWithoutLocale	ported	crates/string/tests/slugger_test.rs::testSeparatorWithoutLocale
+Tests/SluggerTest.php	SluggerTest::testSlug	ported	crates/string/tests/slugger_test.rs::testSlug
+Tests/SluggerTest.php	SluggerTest::testSlugCharReplacementLocaleConstruct	ported	crates/string/tests/slugger_test.rs::testSlugCharReplacementLocaleConstruct
+Tests/SluggerTest.php	SluggerTest::testSlugCharReplacementLocaleConstructWithoutSymbolsMap	ported	crates/string/tests/slugger_test.rs::testSlugCharReplacementLocaleConstructWithoutSymbolsMap
+Tests/SluggerTest.php	SluggerTest::testSlugCharReplacementLocaleMethod	ported	crates/string/tests/slugger_test.rs::testSlugCharReplacementLocaleMethod
+Tests/SluggerTest.php	SluggerTest::testSlugCharReplacementParentLocaleConstruct	ported	crates/string/tests/slugger_test.rs::testSlugCharReplacementParentLocaleConstruct
+Tests/SluggerTest.php	SluggerTest::testSlugCharReplacementParentLocaleConstructWithoutSymbolsMap	ported	crates/string/tests/slugger_test.rs::testSlugCharReplacementParentLocaleConstructWithoutSymbolsMap
+Tests/SluggerTest.php	SluggerTest::testSlugCharReplacementParentLocaleMethod	ported	crates/string/tests/slugger_test.rs::testSlugCharReplacementParentLocaleMethod
+Tests/SluggerTest.php	SluggerTest::testSlugClosure	ported	crates/string/tests/slugger_test.rs::testSlugClosure
 Tests/UnicodeStringTest.php	UnicodeStringTest::testAppend	ported	crates/string/tests/unicode_string_test.rs::testAppend
 Tests/UnicodeStringTest.php	UnicodeStringTest::testAppendInvalidUtf8String	ported	crates/string/tests/unicode_string_test.rs::testAppendInvalidUtf8String
-Tests/UnicodeStringTest.php	UnicodeStringTest::testAscii	pending	
-Tests/UnicodeStringTest.php	UnicodeStringTest::testAsciiClosureRule	pending	
+Tests/UnicodeStringTest.php	UnicodeStringTest::testAscii	ported	crates/string/tests/unicode_string_test.rs::testAscii
+Tests/UnicodeStringTest.php	UnicodeStringTest::testAsciiClosureRule	ported	crates/string/tests/unicode_string_test.rs::testAsciiClosureRule
 Tests/UnicodeStringTest.php	UnicodeStringTest::testBeforeAfter	ported	crates/string/tests/unicode_string_test.rs::testBeforeAfter
 Tests/UnicodeStringTest.php	UnicodeStringTest::testBeforeAfterIgnoreCase	ported	crates/string/tests/unicode_string_test.rs::testBeforeAfterIgnoreCase
 Tests/UnicodeStringTest.php	UnicodeStringTest::testBeforeAfterLast	ported	crates/string/tests/unicode_string_test.rs::testBeforeAfterLast
@@ -221,9 +221,9 @@ Tests/UnicodeStringTest.php	UnicodeStringTest::testJoin	ported	crates/string/tes
 Tests/UnicodeStringTest.php	UnicodeStringTest::testJoinWithLastGlue	ported	crates/string/tests/unicode_string_test.rs::testJoinWithLastGlue
 Tests/UnicodeStringTest.php	UnicodeStringTest::testKebab	ported	crates/string/tests/unicode_string_test.rs::testKebab
 Tests/UnicodeStringTest.php	UnicodeStringTest::testLength	ported	crates/string/tests/unicode_string_test.rs::testLength
-Tests/UnicodeStringTest.php	UnicodeStringTest::testLocaleLower	pending	
-Tests/UnicodeStringTest.php	UnicodeStringTest::testLocaleTitle	pending	
-Tests/UnicodeStringTest.php	UnicodeStringTest::testLocaleUpper	pending	
+Tests/UnicodeStringTest.php	UnicodeStringTest::testLocaleLower	ported	crates/string/tests/unicode_string_test.rs::testLocaleLower
+Tests/UnicodeStringTest.php	UnicodeStringTest::testLocaleTitle	ported	crates/string/tests/unicode_string_test.rs::testLocaleTitle
+Tests/UnicodeStringTest.php	UnicodeStringTest::testLocaleUpper	ported	crates/string/tests/unicode_string_test.rs::testLocaleUpper
 Tests/UnicodeStringTest.php	UnicodeStringTest::testLower	ported	crates/string/tests/unicode_string_test.rs::testLower
 Tests/UnicodeStringTest.php	UnicodeStringTest::testPadBoth	ported	crates/string/tests/unicode_string_test.rs::testPadBoth
 Tests/UnicodeStringTest.php	UnicodeStringTest::testPadEnd	ported	crates/string/tests/unicode_string_test.rs::testPadEnd

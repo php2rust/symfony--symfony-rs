@@ -273,10 +273,14 @@ static TRANS_DEBUG: LazyLock<Json> = LazyLock::new(|| {
     serde_json::from_str(include_str!("data/functional/TransDebug.json"))
         .expect("data/functional/TransDebug.json")
 });
+static SLUGGER: LazyLock<Json> = LazyLock::new(|| {
+    serde_json::from_str(include_str!("data/functional/Slugger.json"))
+        .expect("data/functional/Slugger.json")
+});
 
 /// The test cases this port has: their directories in upstream's `app/`,
 /// which the recordings are named after.
-const TEST_CASES: [&str; 36] = [
+const TEST_CASES: [&str; 37] = [
     "TestServiceContainer",
     "MimeType",
     "AnnotatedController",
@@ -313,6 +317,7 @@ const TEST_CASES: [&str; 36] = [
     "JsonStreamer",
     "Notifier",
     "TransDebug",
+    "Slugger",
 ];
 
 /// The recording of a kernel of `test_case` with `root_config`: the
@@ -366,6 +371,7 @@ pub fn data(test_case: &str) -> Option<&'static Json> {
         "JsonStreamer" => Some(&JSON_STREAMER),
         "Notifier" => Some(&NOTIFIER),
         "TransDebug" => Some(&TRANS_DEBUG),
+        "Slugger" => Some(&SLUGGER),
         "CachePoolsRedis" => Some(&CACHE_POOLS_REDIS),
         _ => None,
     }
@@ -608,6 +614,7 @@ fn classes(root: &str, data: &Json) -> ClassRegistry {
         ClassMetadata::class(VAULT_ENV_VAR_PRIMER)
             .with_constructor(|arguments| Ok(vault_env_var_primer(arguments))),
     );
+    super::slugger_locale_aware_test::register_services(&mut registry);
     super::functional_cache_attribute_controller::register_services(&mut registry);
     super::functional_email_controller::register_services(&mut registry);
     super::functional_notifier::register_services(&mut registry);

@@ -1,0 +1,18 @@
+# Exports the CLDR transform rules that crates/icu-transliterator bakes in
+# (scripts/icu-data.sh runs it). Not a workspace member: its data-generation
+# dependencies stay out of the workspace's lock file.
+[package]
+name = "icu-data"
+version = "0.1.0"
+edition = "2024"
+publish = false
+license = "MIT"
+
+[workspace]
+
+[dependencies]
+icu_experimental = { version = "0.6.0", default-features = false, features = ["datagen"] }
+icu_provider_export = "~2.3.0"
+icu_provider_fs = { version = "~2.3.0", features = ["export"] }
+icu_provider_source = { version = "~2.3.0", features = ["icu_experimental", "unstable"] }
+serde_json = "1"

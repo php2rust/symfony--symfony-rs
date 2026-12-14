@@ -14,7 +14,7 @@ LazyString.php	LazyString	94	ported	crates/string/src/lazy_string.rs
 Resources/data/wcswidth_table_wide.php	-	1194	ported	crates/string/src/tables.rs
 Resources/data/wcswidth_table_zero.php	-	1494	ported	crates/string/src/tables.rs
 Resources/functions.php	-	20	ported	crates/string/src/lib.rs
-Slugger/AsciiSlugger.php	AsciiSlugger	150	pending	
-Slugger/SluggerInterface.php	SluggerInterface	6	pending	
+Slugger/AsciiSlugger.php	AsciiSlugger	150	ported	crates/string/src/slugger/ascii_slugger.rs
+Slugger/SluggerInterface.php	SluggerInterface	6	ported	crates/string/src/slugger/mod.rs
 TruncateMode.php	TruncateMode	7	ported	crates/string/src/abstract_string.rs
 UnicodeString.php	UnicodeString	345	ported	crates/string/src/unicode_string.rs

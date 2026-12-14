@@ -86,7 +86,7 @@ fn ascii(string: String) -> Result<String> {
     if string.is_ascii() {
         return Ok(string);
     }
-    match UnicodeString::new(&string).ascii() {
+    match UnicodeString::new(&string).ascii(&[]) {
         Ok(ascii) => Ok(ascii.into_string()),
         Err(e) => Err(ConsoleError::Logic(e.to_string())),
     }

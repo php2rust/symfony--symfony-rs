@@ -17,6 +17,7 @@ members = [
     "crates/notifier",
     "crates/clock",
     "crates/string",
+    "crates/icu-transliterator",
     "crates/console",
     "crates/console-dependency-injection",
     "crates/framework-bundle",

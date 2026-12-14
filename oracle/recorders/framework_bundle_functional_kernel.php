@@ -646,6 +646,15 @@ $cases = [
         // ConsoleProfilerTest's runs: the listener each test adds.
         'console_profile_runs' => ['disabled', 'throwing', 'runs'],
     ],
+    'Slugger' => [
+        // The configuration enables the translator (symfony/translation);
+        // the slugger service is symfony/string's AsciiSlugger.
+        'requires' => ['symfony/translation', 'symfony/string'],
+        'var_dir' => 'FBSluggerLocaleAwareTest',
+        'kernels' => [
+            'config.yml' => ['config.yml', 'fbsluggerlocaleawaretestslugger', false],
+        ],
+    ],
     'TransDebug' => [
         'requires' => ['symfony/console', 'symfony/translation', 'nikic/php-parser'],
         'var_dir' => 'FBTranslationDebugCommandTest',
