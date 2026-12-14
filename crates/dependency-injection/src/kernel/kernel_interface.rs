@@ -11,6 +11,8 @@
 
 use std::sync::Arc;
 
+use php_value::Value;
+
 use crate::container_interface::ContainerInterface;
 use crate::exception::Result;
 use crate::extension::ExtensionInterface;
@@ -81,6 +83,12 @@ pub trait KernelInterface: Send + Sync {
     /// commands call through a closure bound to the kernel or by
     /// reflection: `None` for a kernel without `KernelTrait`.
     fn build_container(&self) -> Option<Result<SharedContainer>> {
+        None
+    }
+
+    /// `$_SERVER[$name] ?? null` of the globals the kernel reads and
+    /// writes (PHP's superglobals): `None` for a kernel without them.
+    fn server_value(&self, _name: &str) -> Option<Value> {
         None
     }
 }

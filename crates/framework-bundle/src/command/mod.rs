@@ -7,6 +7,7 @@ pub mod about_command;
 pub mod abstract_config_command;
 pub mod assets_install_command;
 pub mod build_debug_container_trait;
+pub mod cache_clear_command;
 pub mod cache_pool_clear_command;
 pub mod cache_pool_delete_command;
 pub mod cache_pool_invalidate_tags_command;
@@ -59,6 +60,7 @@ pub fn register_classes(registry: &mut ClassRegistry) {
     cache_pool_invalidate_tags_command::register_classes(registry);
     cache_pool_list_command::register_classes(registry);
     cache_pool_prune_command::register_classes(registry);
+    cache_clear_command::register_classes(registry);
     cache_warmup_command::register_classes(registry);
     config_debug_command::register_classes(registry);
     config_dump_reference_command::register_classes(registry);
