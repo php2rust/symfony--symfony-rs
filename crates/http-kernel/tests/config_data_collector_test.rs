@@ -1,0 +1,106 @@
+//! Port of Symfony\Component\HttpKernel\Tests\DataCollector\ConfigDataCollectorTest.php.
+//!
+//! What PHP compares with its own runtime (`PHP_VERSION`, `PHP_INT_SIZE`,
+//! the intl locale, the extensions) is compared with the [`Runtime`] the
+//! collector reports. `KernelForTest` is the part of the kernel the
+//! collector reads: environment `test`, debug, no bundles.
+//!
+//! Upstream: symfony/http-kernel Tests/DataCollector/ConfigDataCollectorTest.php
+
+use std::sync::Arc;
+
+use php_date::DateTimeImmutable;
+use php_value::Value;
+use symfony_http_foundation::request::Request;
+use symfony_http_foundation::response::Response;
+use symfony_http_kernel::data_collector::config_data_collector::{KernelInfo, Runtime};
+use symfony_http_kernel::data_collector::{ConfigDataCollector, DataCollectorInterface};
+use symfony_http_kernel::kernel::{END_OF_LIFE, END_OF_MAINTENANCE, MAJOR_VERSION, MINOR_VERSION};
+
+/// `new KernelForTest('test', true)`.
+struct KernelForTest;
+
+impl KernelInfo for KernelForTest {
+    fn environment(&self) -> String {
+        "test".to_owned()
+    }
+
+    fn debug(&self) -> bool {
+        true
+    }
+
+    fn bundles(&self) -> Vec<(String, String)> {
+        Vec::new()
+    }
+}
+
+/// `\DateTimeImmutable::createFromFormat('d/m/Y', '01/'.$date)->format('F Y')`.
+fn month(date: &str) -> String {
+    DateTimeImmutable::create_from_format("d/m/Y", &format!("01/{date}"), None)
+        .expect("a date")
+        .format("F Y")
+}
+
+/// The assertions both tests share.
+fn assert_runtime(c: &ConfigDataCollector) {
+    let runtime = Runtime::default();
+    assert_eq!("config", c.get_name());
+    assert!(runtime.php_version.starts_with(&c.get_php_version()));
+    assert!(
+        runtime
+            .php_version
+            .ends_with(&c.get_php_version_extra().unwrap_or_default())
+    );
+    assert_eq!(runtime.php_int_size * 8, c.get_php_architecture());
+    assert_eq!(
+        runtime.intl_locale.as_deref().unwrap_or("n/a"),
+        c.get_php_intl_locale()
+    );
+    assert_eq!(
+        php_date::date_default_timezone_get().get_name(),
+        c.get_php_timezone()
+    );
+    let version = ["symfony/http-kernel", "symfony/symfony"]
+        .into_iter()
+        .find_map(|p| {
+            symfony_config::composer::get_pretty_version(p)
+                .ok()
+                .flatten()
+        })
+        .map_or(Value::Null, Value::from);
+    assert_eq!(version, c.get_symfony_version());
+    assert_eq!(4 == MINOR_VERSION, c.is_symfony_lts());
+    assert_eq!(None, c.get_token());
+    assert_eq!(runtime.xdebug_mode.is_some(), c.has_xdebug());
+    assert_eq!(runtime.opcache_enabled == Some(true), c.has_zend_opcache());
+    assert_eq!(runtime.apcu_enabled == Some(true), c.has_apcu());
+    assert_eq!(
+        format!("{MAJOR_VERSION}.{MINOR_VERSION}"),
+        c.get_symfony_minor_version()
+    );
+    assert!(["eol", "eom", "dev", "stable"].contains(&c.get_symfony_state().as_str()));
+
+    assert_eq!(month(END_OF_MAINTENANCE), c.get_symfony_eom());
+    assert_eq!(month(END_OF_LIFE), c.get_symfony_eol());
+}
+
+#[test]
+fn testCollect() {
+    let mut c = ConfigDataCollector::new();
+    c.set_kernel(Arc::new(KernelForTest));
+    c.collect(&Request::default(), &Response::default(), None);
+
+    assert_eq!("test", c.get_env());
+    assert_eq!(Value::Bool(true), c.is_debug());
+    assert_runtime(&c);
+}
+
+#[test]
+fn testCollectWithoutKernel() {
+    let mut c = ConfigDataCollector::new();
+    c.collect(&Request::default(), &Response::default(), None);
+
+    assert_eq!("n/a", c.get_env());
+    assert_eq!(Value::from("n/a"), c.is_debug());
+    assert_runtime(&c);
+}

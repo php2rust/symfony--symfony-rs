@@ -15,6 +15,7 @@ use php_value::value::Thrown;
 use php_value::{Key, Object, PhpArray, PhpObject, Value};
 use psr_cache::CacheItemInterface;
 use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry, MethodMetadata};
+use symfony_dependency_injection::closure::Closure;
 use symfony_dependency_injection::exception::{Error as DiError, ErrorKind};
 use symfony_dependency_injection::service_locator::ServiceLocator;
 use symfony_translation_contracts::translator_object::TranslatorObject;
@@ -25,12 +26,14 @@ use crate::constraints::email::EmailValidator;
 use crate::constraints::group_sequence::GroupSequence;
 use crate::container_constraint_validator_factory::ContainerConstraintValidatorFactory;
 use crate::exception::Error;
+use crate::mapping::factory::MetadataFactoryInterface;
 use crate::mapping::factory::metadata_cache::MetadataCache;
 use crate::mapping::loader::LoaderInterface;
 use crate::object_initializer_interface::ObjectInitializerInterface;
 use crate::validator::ValidatorInterface;
 use crate::validator::recursive_contextual_validator::GroupProviderLocator;
 use crate::validator::recursive_validator::RecursiveValidator;
+use crate::validator::traceable_validator::{Disabled, TraceableValidator};
 use crate::validator_builder::ValidatorBuilder;
 
 /// `Symfony\Component\Validator\Validation`.
@@ -281,10 +284,110 @@ impl ValidatorObject {
         Some(Arc::clone(&object.0))
     }
 
-    /// The validator a value holds, as a `ValidatorInterface`.
+    /// The validator a value holds, as a `ValidatorInterface`: a
+    /// [`ValidatorObject`] or a [`TraceableValidatorObject`] (`validator`
+    /// decorated by `debug.validator`).
     pub fn validator_of(value: &Value) -> Option<Arc<dyn ValidatorInterface>> {
-        Self::of(value).map(|v| v as Arc<dyn ValidatorInterface>)
+        Self::of(value)
+            .map(|v| v as Arc<dyn ValidatorInterface>)
+            .or_else(|| {
+                TraceableValidatorObject::of(value).map(|v| v as Arc<dyn ValidatorInterface>)
+            })
     }
+
+    /// The validator a value holds, as a `MetadataFactoryInterface`.
+    pub fn metadata_factory_of(value: &Value) -> Option<Arc<dyn MetadataFactoryInterface>> {
+        Self::of(value)
+            .map(|v| v as Arc<dyn MetadataFactoryInterface>)
+            .or_else(|| {
+                TraceableValidatorObject::of(value).map(|v| v as Arc<dyn MetadataFactoryInterface>)
+            })
+    }
+}
+
+/// `TraceableValidator::class`.
+pub const TRACEABLE_VALIDATOR: &str =
+    "Symfony\\Component\\Validator\\Validator\\TraceableValidator";
+
+/// The types of a [`TraceableValidatorObject`].
+const TRACEABLE_VALIDATOR_TYPES: &[&str] = &[
+    TRACEABLE_VALIDATOR,
+    "Symfony\\Component\\Validator\\Validator\\ValidatorInterface",
+    "Symfony\\Component\\Validator\\Mapping\\Factory\\MetadataFactoryInterface",
+    "Symfony\\Contracts\\Service\\ResetInterface",
+];
+
+/// A `TraceableValidator` (`debug.validator`) as a PHP object, with
+/// `reset()` (its `kernel.reset` tag).
+#[derive(Debug, Clone)]
+pub struct TraceableValidatorObject(pub Arc<TraceableValidator>);
+
+impl TraceableValidatorObject {
+    /// The traceable validator a value holds.
+    pub fn of(value: &Value) -> Option<Arc<TraceableValidator>> {
+        let object = value.as_object()?.downcast_ref::<Self>()?;
+        Some(Arc::clone(&object.0))
+    }
+}
+
+impl PhpObject for TraceableValidatorObject {
+    fn class(&self) -> &str {
+        TRACEABLE_VALIDATOR
+    }
+
+    fn properties(&self) -> PhpArray {
+        PhpArray::new()
+    }
+
+    fn instance_of(&self, class: &str) -> bool {
+        is_one_of(TRACEABLE_VALIDATOR_TYPES, class)
+    }
+
+    fn call_method(&self, name: &str, _arguments: &[Value]) -> Option<Result<Value, Thrown>> {
+        name.eq_ignore_ascii_case("reset").then(|| {
+            self.0.reset();
+            Ok(Value::Null)
+        })
+    }
+}
+
+/// `new TraceableValidator($validator, $disabled)` (`debug.validator`):
+/// `$disabled` is a `\Closure` (`profiler.is_disabled_state_checker`) or
+/// `null`.
+fn construct_traceable_validator(arguments: &PhpArray) -> Result<Value, DiError> {
+    let given = argument(arguments, 0, "validator").unwrap_or(Value::Null);
+    let validator = ValidatorObject::validator_of(&given).ok_or_else(|| {
+        DiError::new(
+            ErrorKind::Other("TypeError".to_owned()),
+            format!(
+                "{TRACEABLE_VALIDATOR}::__construct(): Argument #1 ($validator) must be of type Symfony\\Component\\Validator\\Validator\\ValidatorInterface, {} given",
+                given.debug_type()
+            ),
+        )
+    })?;
+    let disabled = match argument(arguments, 1, "disabled") {
+        None | Some(Value::Null) => None,
+        Some(closure) => {
+            if Closure::from_value(&closure).is_none() {
+                return Err(DiError::new(
+                    ErrorKind::Other("TypeError".to_owned()),
+                    format!(
+                        "{TRACEABLE_VALIDATOR}::__construct(): Argument #2 ($disabled) must be of type ?Closure, {} given",
+                        closure.debug_type()
+                    ),
+                ));
+            }
+            let disabled: Disabled = Box::new(move || {
+                Closure::from_value(&closure)
+                    .and_then(|c| c.invoke(&[]).ok())
+                    .is_some_and(|v| v.is_truthy())
+            });
+            Some(disabled)
+        }
+    };
+    Ok(Value::new_object(TraceableValidatorObject(Arc::new(
+        TraceableValidator::new(validator, disabled),
+    ))))
 }
 
 impl PhpObject for ValidatorObject {
@@ -701,6 +804,7 @@ pub(super) fn register_classes(registry: &mut ClassRegistry) {
         construct_validator_factory,
     );
     add_constructor(registry, EMAIL_VALIDATOR, construct_email_validator);
+    add_constructor(registry, TRACEABLE_VALIDATOR, construct_traceable_validator);
     #[cfg(feature = "property-info")]
     add_constructor(
         registry,

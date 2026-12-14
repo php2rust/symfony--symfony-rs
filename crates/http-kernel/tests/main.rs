@@ -38,6 +38,7 @@ mod cache_attribute_listener_test;
 mod cache_warmer_aggregate_test;
 mod cache_warmer_test;
 mod chain_cache_clearer_test;
+mod config_data_collector_test;
 mod config_file_locator_test;
 mod container_controller_resolver_test;
 mod controller_argument_value_resolver_pass_test;

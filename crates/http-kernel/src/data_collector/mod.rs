@@ -2,6 +2,8 @@
 //!
 //! Upstream: none
 
+pub mod ajax_data_collector;
+pub mod config_data_collector;
 #[expect(
     clippy::module_inception,
     reason = "DataCollector.php in the DataCollector directory"
@@ -18,6 +20,8 @@ pub mod request_data_collector;
 pub mod router_data_collector;
 pub mod time_data_collector;
 
+pub use ajax_data_collector::AjaxDataCollector;
+pub use config_data_collector::ConfigDataCollector;
 pub use data_collector::DataCollector;
 pub use data_collector_interface::DataCollectorInterface;
 pub use dump_data_collector::DumpDataCollector;

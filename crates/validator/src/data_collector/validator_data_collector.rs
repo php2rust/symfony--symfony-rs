@@ -10,6 +10,7 @@
 //!
 //! Upstream: symfony/validator DataCollector/ValidatorDataCollector.php
 
+use std::any::Any;
 use std::sync::Arc;
 
 use php_value::{Key, PhpArray, Thrown, Value};
@@ -19,6 +20,7 @@ use symfony_http_kernel::data_collector::{
     DataCollector, DataCollectorInterface, LateDataCollectorInterface,
 };
 use symfony_http_kernel::exception::Throwable;
+use symfony_http_kernel::profiler::collector::ProfiledCollector;
 use symfony_var_dumper::Data;
 use symfony_var_dumper::caster::caster::Caster;
 use symfony_var_dumper::caster::class_stub;
@@ -26,14 +28,18 @@ use symfony_var_dumper::cloner::abstract_cloner::{CasterFn, caster};
 
 use crate::validator::traceable_validator::TraceableValidator;
 
+/// `ValidatorDataCollector::class`.
+pub const CLASS: &str = "Symfony\\Component\\Validator\\DataCollector\\ValidatorDataCollector";
+
 /// `FormInterface::class`.
 const FORM_INTERFACE: &str = "Symfony\\Component\\Form\\FormInterface";
 
 /// `ValidatorDataCollector`.
-#[derive(Debug)]
+#[derive(Debug, Clone)]
 pub struct ValidatorDataCollector {
     base: DataCollector,
-    validator: Arc<TraceableValidator>,
+    /// `null` in a collector `unserialize()` gives.
+    validator: Option<Arc<TraceableValidator>>,
 }
 
 impl ValidatorDataCollector {
@@ -41,10 +47,26 @@ impl ValidatorDataCollector {
     pub fn new(validator: Arc<TraceableValidator>) -> Self {
         let mut collector = Self {
             base: DataCollector::new(),
-            validator,
+            validator: Some(validator),
         };
         collector.reset();
         collector
+    }
+
+    /// The collector `unserialize()` gives from its `__serialize()` data:
+    /// without a validator.
+    pub fn from_serialized(data: &PhpArray) -> Self {
+        let mut base = DataCollector::new();
+        base.unserialize(data);
+        Self {
+            base,
+            validator: None,
+        }
+    }
+
+    /// `__serialize()`.
+    pub fn serialize(&self) -> PhpArray {
+        self.base.serialize()
     }
 
     fn get(&self, name: &str) -> Value {
@@ -172,13 +194,43 @@ impl DataCollectorInterface for ValidatorDataCollector {
 
 impl LateDataCollectorInterface for ValidatorDataCollector {
     fn late_collect(&mut self) {
-        let collected = self.validator.get_collected_data();
+        let Some(validator) = self.validator.clone() else {
+            return;
+        };
+        let collected = validator.get_collected_data();
         let violations_count = collected
             .iter()
             .map(|call| i64::try_from(call.violations.len()).unwrap_or(i64::MAX))
             .sum();
-        let calls = self.clone_var(&self.validator.collected_data_value());
+        let calls = self.clone_var(&validator.collected_data_value());
         self.set("calls", calls.to_value());
         self.set("violations_count", Value::Int(violations_count));
+    }
+}
+
+impl ProfiledCollector for ValidatorDataCollector {
+    fn class(&self) -> &str {
+        CLASS
+    }
+
+    fn serialize(&self) -> PhpArray {
+        Self::serialize(self)
+    }
+
+    fn clone_collector(&self) -> Box<dyn ProfiledCollector> {
+        Box::new(self.clone())
+    }
+
+    fn late_collect(&mut self) -> bool {
+        LateDataCollectorInterface::late_collect(self);
+        true
+    }
+
+    fn as_any(&self) -> &dyn Any {
+        self
+    }
+
+    fn as_any_mut(&mut self) -> &mut dyn Any {
+        self
     }
 }

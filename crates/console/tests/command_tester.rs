@@ -12,17 +12,27 @@
 use std::sync::Arc;
 
 use php_value::{PhpArray, Value, php_array};
+use rstest::rstest;
 use symfony_console::application::Application;
+use symfony_console::attribute::argument::Argument;
+use symfony_console::attribute::ask_choice::AskChoice;
+use symfony_console::attribute::reflection::reflection_member::Parameter;
 use symfony_console::command::command::{Code, Command};
+use symfony_console::command::invokable_command::Function;
 use symfony_console::exception::Result;
 use symfony_console::helper::helper_set::HelperSet;
 use symfony_console::helper::question_helper::QuestionHelper;
 use symfony_console::input::SuggestedValues;
 use symfony_console::input::input::Input;
-use symfony_console::output::output::{OutputInterface, VERBOSITY_VERBOSE, VERBOSITY_VERY_VERBOSE};
+use symfony_console::output::output::{
+    BufferedOutput, OutputInterface, VERBOSITY_VERBOSE, VERBOSITY_VERY_VERBOSE,
+};
 use symfony_console::question::question::Question;
 use symfony_console::style::symfony_style::SymfonyStyle;
 use symfony_console::tester::command_tester::{CommandTester, ExecuteOptions, RunOptions};
+use symfony_var_dumper::test::var_dumper_test_trait::string_matches_format;
+
+use super::invokable_fixtures;
 
 const QUESTIONS: [&str; 3] = [
     "What's your name?",
@@ -480,5 +490,353 @@ fn testItProvidesUserInputs() {
             result.get_display(true)
         ),
         (0, String::new(), QUESTIONS.join(""), QUESTIONS.join(""))
+    );
+}
+
+/// `new CommandTester(new $class())` for an invokable fixture.
+fn invokable_tester(function: Function) -> CommandTester {
+    CommandTester::from_code(Code::from(function)).expect("CommandTester")
+}
+
+/// `execute([], ['interactive' => true])` after `setInputs($inputs)`,
+/// asserting `assertCommandIsSuccessful()`; the display.
+fn execute_interactively(function: Function, inputs: &[&str]) -> String {
+    let mut tester = invokable_tester(function);
+    tester.set_inputs(inputs.iter().copied());
+    let status = tester.execute(
+        PhpArray::new(),
+        ExecuteOptions {
+            interactive: Some(true),
+            ..ExecuteOptions::default()
+        },
+    );
+
+    // assertCommandIsSuccessful()
+    assert_eq!(0, status.expect("status"));
+    tester.get_display(false).expect("display")
+}
+
+#[rstest]
+#[case::all_set(
+    php_array![
+        "username" => "user1",
+        "email" => "user1@example.com",
+        "password" => "password123",
+        "--admin" => true,
+        "--active" => false,
+        "--status" => "verified",
+        "--group" => "admins",
+        "--group-description" => "Super Administrators",
+    ],
+    "user1\nuser1@example.com\npassword123\nyes\nno\nverified\nadmins\nSuper Administrators\n"
+)]
+#[case::only_required_arguments(
+    php_array!["username" => "test", "email" => "test@example.com", "password" => "password123"],
+    "test\ntest@example.com\npassword123\nno\nyes\nunverified\nusers\nStandard Users\n"
+)]
+#[case::admin_enabled_with_defaults(
+    php_array![
+        "username" => "admin",
+        "email" => "admin@example.com",
+        "password" => "admin123",
+        "--admin" => true,
+    ],
+    "admin\nadmin@example.com\nadmin123\nyes\nyes\nunverified\nusers\nStandard Users\n"
+)]
+#[case::custom_group_with_defaults(
+    php_array![
+        "username" => "user",
+        "email" => "user@custom.com",
+        "password" => "custom123",
+        "--group" => "moderators",
+        "--group-description" => "System Moderators",
+    ],
+    "user\nuser@custom.com\ncustom123\nno\nyes\nunverified\nmoderators\nSystem Moderators\n"
+)]
+#[case::defaults_with_interactive(
+    php_array!["username" => "user"],
+    "user\nuser.interactive@command.com\nuser-dto-interactive-password\nno\nyes\nunverified\nusers\nStandard Users\n"
+)]
+fn testInvokableWithInputAttribute(#[case] input: PhpArray, #[case] output: &str) {
+    let mut tester = invokable_tester(invokable_fixtures::input_command());
+    let status = tester.execute(input, ExecuteOptions::default());
+
+    // assertCommandIsSuccessful()
+    assert_eq!(0, status.expect("status"));
+    assert_eq!(output, tester.get_display(true).expect("display"));
+}
+
+#[test]
+fn testInvokableDefinitionWithInputAttribute() {
+    let mut application = Application::new("UNKNOWN", "UNKNOWN");
+    application
+        .add_command(
+            Command::new(None, Some(Code::from(invokable_fixtures::input_command())))
+                .expect("command"),
+        )
+        .expect("addCommand");
+    application.set_auto_exit(false);
+
+    let mut output = BufferedOutput::new(None, false, None);
+    let mut input = Input::array(
+        php_array!["command" => "help", "command_name" => "invokable:input:test"],
+        None,
+    )
+    .expect("input");
+    let status_code = application.run(&mut input, &mut output).expect("run");
+
+    assert_eq!(0, status_code);
+    let display = output.fetch();
+    let expected = [
+        "Usage:",
+        "  invokable:input:test [options] [--] <username> <email> <password>",
+        "",
+        "Arguments:",
+        "  username %S",
+        "  email %S",
+        "  password %S",
+        "",
+        "Options:",
+        "      --group=GROUP                           [default: \"users\"]",
+        "      --group-description=GROUP-DESCRIPTION   [default: \"Standard Users\"]",
+        "      --admin %S",
+        "      --active|--no-active %S",
+        "      --status=STATUS                         [default: \"unverified\"]",
+        "%A",
+    ]
+    .join("\n");
+    assert!(
+        string_matches_format(expected.as_bytes(), display.as_bytes()),
+        "{display}"
+    );
+}
+
+#[test]
+fn testInvokableWithFalsyAnswerInArrayQuestion() {
+    let display = execute_interactively(
+        invokable_fixtures::ask_array_command(),
+        &["v1", "0", "v2", ""],
+    );
+
+    assert!(display.contains("Values: v1,0,v2"), "{display}");
+}
+
+#[test]
+fn testInvokableWithInteractiveQuestionParameter() {
+    let display = execute_interactively(
+        invokable_fixtures::interactive_attributes_command(),
+        &[
+            "arg1-value",
+            "arg2-value",
+            "arg3-value",
+            "arg6-value",
+            "arg7-value",
+            "yes",
+            "arg9-v1",
+            "arg9-v2",
+            "",
+            "arg4-value",
+            "arg5-value",
+        ],
+    );
+
+    for expected in [
+        "Enter arg1",
+        "Arg1: arg1-value",
+        "Enter arg2",
+        "Arg2: arg2-value",
+        "Enter arg3",
+        "Arg3: arg3-value",
+        "Enter arg6",
+        "Arg6: arg6-value",
+        "Enter arg7",
+        "Arg7: arg7-value",
+        "Enter arg8 (yes/no) [no]",
+        "Arg8: yes",
+        "Enter arg9",
+        "Arg9: arg9-v1,arg9-v2",
+        "Enter arg4",
+        "Arg4: arg4-value",
+        "Enter arg5",
+        "Arg5: arg5-value",
+    ] {
+        assert!(display.contains(expected), "{expected} in {display}");
+    }
+}
+
+#[test]
+fn testInvokableWithInteractiveHiddenQuestionParameter() {
+    let display = execute_interactively(
+        invokable_fixtures::interactive_hidden_question_command(),
+        &["arg1-value"],
+    );
+
+    assert!(display.contains("Enter arg1"), "{display}");
+    assert!(display.contains("Arg1: arg1-value"), "{display}");
+}
+
+#[test]
+fn testInvokableWithInteractiveChoiceAttribute() {
+    let display = execute_interactively(
+        invokable_fixtures::interactive_choice_command(),
+        &["green", "", "active", "auth,cache"],
+    );
+
+    for expected in [
+        "Select a color",
+        "Color: green",
+        "Select a size",
+        "Size: medium",
+        "Select a status",
+        "Status: active",
+        "Select features",
+        "Features: auth,cache",
+    ] {
+        assert!(display.contains(expected), "{expected} in {display}");
+    }
+}
+
+#[test]
+fn testInvokableWithInteractiveChoiceAttributeNonDefaultValues() {
+    let display = execute_interactively(
+        invokable_fixtures::interactive_choice_command(),
+        &["blue", "large", "pending", "api"],
+    );
+
+    for expected in [
+        "Color: blue",
+        "Size: large",
+        "Status: pending",
+        "Features: api",
+    ] {
+        assert!(display.contains(expected), "{expected} in {display}");
+    }
+}
+
+#[test]
+fn testInvokableWithInteractiveChoiceAttributeInvalidThenValid() {
+    // First input 'yellow' is invalid, then 'red' is valid
+    let display = execute_interactively(
+        invokable_fixtures::interactive_choice_command(),
+        &["yellow", "red", "medium", "active", "auth"],
+    );
+
+    assert!(display.contains("Value \"yellow\" is invalid"), "{display}");
+    assert!(display.contains("Color: red"), "{display}");
+}
+
+#[test]
+fn testInvokableWithInteractiveChoiceAttributeInvalidEnumValue() {
+    // 'unknown' is not a valid enum value, then 'inactive' is valid
+    let display = execute_interactively(
+        invokable_fixtures::interactive_choice_command(),
+        &["red", "medium", "unknown", "inactive", "api"],
+    );
+
+    assert!(
+        display.contains("Value \"unknown\" is invalid"),
+        "{display}"
+    );
+    assert!(display.contains("Status: inactive"), "{display}");
+}
+
+#[test]
+fn testInvokableWithInteractiveChoiceAttributeInvalidChoiceNumber() {
+    // '5' is not a valid choice number, then '1' (inactive) is valid
+    let display = execute_interactively(
+        invokable_fixtures::interactive_choice_command(),
+        &["red", "medium", "5", "1", "api"],
+    );
+
+    assert!(display.contains("Value \"5\" is invalid"), "{display}");
+    assert!(display.contains("Status: inactive"), "{display}");
+}
+
+#[test]
+fn testChoiceWithoutChoicesAndWithoutEnumThrowsException() {
+    let mut command = Command::new(Some("foo"), None).expect("command");
+    command.set_code(Code::from(Function::closure(
+        vec![
+            Parameter::new("color")
+                .typed("string")
+                .with(Argument::default())
+                .with(AskChoice::new("Select a color", Vec::<Value>::new())),
+        ],
+        |_| Ok(Value::Int(0)),
+    )));
+
+    let error = command.try_get_definition().expect_err("a LogicException");
+
+    assert_eq!(
+        "Symfony\\Component\\Console\\Exception\\LogicException",
+        error.class()
+    );
+    assert!(
+        error
+            .message()
+            .contains("requires either explicit choices or a BackedEnum type"),
+        "{}",
+        error.message()
+    );
+}
+
+#[test]
+fn testAInvokableCommand() {
+    let mut tester = invokable_tester(invokable_fixtures::invokable_test_command());
+    let status = tester.execute(PhpArray::new(), ExecuteOptions::default());
+
+    // assertCommandIsSuccessful()
+    assert_eq!(0, status.expect("status"));
+}
+
+#[test]
+fn testCallableMethodCommands() {
+    for (method, display) in [("__invoke", "cmd0"), ("cmd1", "cmd1"), ("cmd2", "cmd2")] {
+        let mut tester = invokable_tester(invokable_fixtures::method_based_test_command(method));
+        let status = tester.execute(PhpArray::new(), ExecuteOptions::default());
+        // assertCommandIsSuccessful()
+        assert_eq!(0, status.expect("status"));
+        assert_eq!(display, tester.get_display(false).expect("display"));
+    }
+}
+
+#[test]
+fn testMethodBasedCommandWithApplication() {
+    let mut application = Application::new("UNKNOWN", "UNKNOWN");
+    application
+        .add_command(
+            Command::new(
+                None,
+                Some(Code::from(invokable_fixtures::method_based_test_command(
+                    "cmd1",
+                ))),
+            )
+            .expect("command"),
+        )
+        .expect("addCommand");
+    application.set_auto_exit(false);
+
+    let mut output = BufferedOutput::new(None, false, None);
+    let mut input = Input::array(
+        php_array!["command" => "help", "command_name" => "app:cmd0:cmd1"],
+        None,
+    )
+    .expect("input");
+    let status_code = application.run(&mut input, &mut output).expect("run");
+
+    let expected = [
+        "Usage:",
+        "  app:cmd0:cmd1 [<name>]",
+        "",
+        "Arguments:",
+        "  name %S",
+        "%A",
+    ]
+    .join("\n");
+    assert_eq!(0, status_code);
+    let display = output.fetch();
+    assert!(
+        string_matches_format(expected.as_bytes(), display.as_bytes()),
+        "{display}"
     );
 }

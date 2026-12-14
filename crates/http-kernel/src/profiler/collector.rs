@@ -37,6 +37,9 @@ pub trait ProfiledCollector: DataCollectorInterface + Send + Any {
 
     /// The collector, for a downcast to its type.
     fn as_any(&self) -> &dyn Any;
+
+    /// The collector, for a downcast to its type that changes it.
+    fn as_any_mut(&mut self) -> &mut dyn Any;
 }
 
 /// A collector shared by the profiler or a profile and its callers (PHP
