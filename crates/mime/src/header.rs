@@ -69,6 +69,7 @@ pub use mailbox_header::MailboxHeader;
 pub use mailbox_list_header::MailboxListHeader;
 pub use parameterized_header::ParameterizedHeader;
 pub use path_header::PathHeader;
+pub use phrase::is_phrase;
 pub use unstructured_header::UnstructuredHeader;
 
 use crate::address::Address;

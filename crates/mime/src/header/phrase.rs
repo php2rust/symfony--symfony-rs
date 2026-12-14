@@ -52,12 +52,17 @@ fn is_atext(b: u8) -> bool {
     b.is_ascii_alphanumeric() || b"!#$%&'*+-/=?^_`{}|~".contains(&b)
 }
 
-/// `\\[\x00-\x08\x0B\x0C\x0E-\x7F]`: a quoted pair.
+/// The pattern's `quoted-pair`. Upstream writes it as `(?:\\[\x00-...])`
+/// in a single-quoted PHP string, where `\\` is one backslash: PCRE gets
+/// `\[` (a literal `[`), then the bytes `\x00 - \x08 \x0B \x0C \x0E -
+/// \x7F` and `]` one after the other, not a backslash and a class. So a
+/// backslash never makes a quoted pair; this 10-byte sequence does
+/// (recorded: `"Fab\"ien"` is not a phrase in PHP).
 fn quoted_pair(s: &[u8], i: usize) -> Option<usize> {
-    (s.get(i) == Some(&b'\\')
-        && s.get(i + 1)
-            .is_some_and(|&b| matches!(b, 0x00..=0x08 | 0x0B | 0x0C | 0x0E..=0x7F)))
-    .then_some(i + 2)
+    const LITERAL: &[u8] = b"[\x00-\x08\x0B\x0C\x0E-\x7F]";
+    s.get(i..)
+        .is_some_and(|rest| rest.starts_with(LITERAL))
+        .then_some(i + LITERAL.len())
 }
 
 /// Every position reachable from `start` by repeating `step` (zero or
@@ -175,7 +180,7 @@ fn quoted_string(s: &[u8], i: usize) -> Ends {
 
 /// `preg_match('/^'.PHRASE_PATTERN.'$/D', $string)`: one or more words
 /// (atoms or quoted strings), the whole string.
-pub(crate) fn is_phrase(s: &[u8]) -> bool {
+pub fn is_phrase(s: &[u8]) -> bool {
     let word = |p: usize| {
         let mut ends = atom(s, p);
         for end in quoted_string(s, p) {

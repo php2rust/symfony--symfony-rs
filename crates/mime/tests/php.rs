@@ -3,3 +3,4 @@
 //! Upstream: none
 
 mod quoted_printable_encode_test;
+mod phrase_test;
