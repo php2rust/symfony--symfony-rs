@@ -8,8 +8,9 @@
 //! objects; `FrameworkBundle` is what creates it.
 //!
 //! The `exception` the serializer's context gets is a view of the
-//! throwable (its class, message and code, and `HttpExceptionInterface`'s
-//! getters when it has a status): the renderer reads a throwable through
+//! throwable (its class, message and code, `HttpExceptionInterface`'s
+//! getters when it has a status, and its previous one as the PHP object
+//! its crate gives): the renderer reads a throwable through
 //! symfony-error-handler's `Throwable`, which does not keep the PHP
 //! object. `$format` and `$debug` are what `serializer.php` passes:
 //! a string or `getPreferredFormat()`'s closure, a bool or
@@ -249,6 +250,7 @@ struct ExceptionView {
     message: PhpString,
     code: Value,
     http: Option<(i64, PhpArray)>,
+    previous: Option<Value>,
 }
 
 impl ExceptionView {
@@ -258,6 +260,7 @@ impl ExceptionView {
             message: exception.message(),
             code: exception.code(),
             http: exception.http_status(),
+            previous: exception.previous_object(),
         }
     }
 }
@@ -298,7 +301,7 @@ impl PhpObject for ExceptionView {
         Some(Ok(match name.to_ascii_lowercase().as_str() {
             "getmessage" => Value::String(self.message.clone()),
             "getcode" => self.code.clone(),
-            "getprevious" => Value::Null,
+            "getprevious" => self.previous.clone().unwrap_or_default(),
             "getstatuscode" => Value::Int(self.http.as_ref()?.0),
             "getheaders" => Value::Array(self.http.as_ref()?.1.clone()),
             _ => return None,

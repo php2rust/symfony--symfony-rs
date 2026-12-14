@@ -1,0 +1,459 @@
+//! The classes `ApiAttributesTest.php` declares: the controllers of the
+//! `ApiAttributesTest` test case as the program a kernel's controller
+//! resolver finds (`symfony_http_kernel::program`), and the classes they
+//! map and return (`QueryString`, `Filter`, `RequestBody`, `Product`).
+//! Each class is declared in symfony-type-info's class table with its
+//! promoted constructor, its validator attributes are declared to
+//! symfony-validator, and the serializer creates its objects through
+//! `symfony_serializer::php::register_class`; an object keeps its
+//! property values in a [`PropertyStore`].
+//!
+//! Upstream: symfony/framework-bundle Tests/Functional/ApiAttributesTest.php
+
+use std::fmt;
+use std::sync::{Arc, Once};
+
+use php_date::DateTimeImmutable;
+use php_value::constants::Registry;
+use php_value::reflection::{
+    ClassInfo, MethodInfo, ParameterInfo, PropertyInfo, PropertyKind, PropertyStore, Visibility,
+};
+use php_value::{Handle, Key, Object, PhpArray, PhpObject, PhpString, Thrown, Value, php_array};
+use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry as DiRegistry};
+use symfony_dependency_injection::service_object::ServiceObject;
+use symfony_http_foundation::header_bag::ResponseHeaderBag;
+use symfony_http_foundation::json_response::JsonResponse;
+use symfony_http_foundation::request_object::RequestObject;
+use symfony_http_foundation::request_stack::RequestHandle;
+use symfony_http_foundation::response::Response;
+use symfony_http_kernel::controller::{Controller, ControllerResult, Parameter, as_request};
+use symfony_http_kernel::controller_resolver::{Class, ClassRegistry, Method};
+use symfony_http_kernel::exception::{PhpClass, PhpException, Throwable};
+use symfony_http_kernel::map_payload_attribute::{MapQueryString, MapRequestPayload};
+use symfony_http_kernel::program::Program;
+use symfony_http_kernel::serialize_attribute::Serialize;
+use symfony_type_info::class_table::{self, ClassKind, ClassSource};
+use symfony_validator::php::attribute::{self, Argument, Attribute, ClassAttributes};
+
+/// The namespace of the test file.
+const NAMESPACE: &str = "Symfony\\Bundle\\FrameworkBundle\\Tests\\Functional\\";
+
+const ASSERT: &str = "Symfony\\Component\\Validator\\Constraints\\";
+
+/// `$name::class` of a class of the test file.
+fn class(name: &str) -> String {
+    format!("{NAMESPACE}{name}")
+}
+
+/// A declared class.
+struct Model {
+    info: ClassInfo,
+    promoted: Vec<String>,
+}
+
+/// An object of a declared class.
+struct Declared {
+    model: Arc<Model>,
+    store: PropertyStore,
+}
+
+impl fmt::Debug for Declared {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_struct("Declared")
+            .field("class", &self.model.info.name)
+            .field("properties", &self.store.to_array())
+            .finish()
+    }
+}
+
+impl PhpObject for Declared {
+    fn class(&self) -> &str {
+        &self.model.info.name
+    }
+
+    fn properties(&self) -> PhpArray {
+        self.store.to_array()
+    }
+
+    fn property_store(&self) -> Option<&PropertyStore> {
+        Some(&self.store)
+    }
+
+    fn class_info(&self) -> Option<&ClassInfo> {
+        Some(&self.model.info)
+    }
+
+    fn instance_of(&self, class: &str) -> bool {
+        self.model.info.is_a(class)
+    }
+
+    fn methods(&self) -> Vec<String> {
+        vec!["__construct".to_owned()]
+    }
+
+    /// `__construct()` assigns the promoted parameters.
+    fn call_method(&self, name: &str, arguments: &[Value]) -> Option<Result<Value, Thrown>> {
+        if !name.eq_ignore_ascii_case("__construct") {
+            return None;
+        }
+        for (name, value) in self.model.promoted.iter().zip(arguments) {
+            self.store.set(name, value.clone());
+        }
+        Some(Ok(Value::Null))
+    }
+}
+
+/// `class $name { public function __construct(public readonly $ty $name,
+/// ...) {} }`: each promoted parameter is (type, name, attributes).
+fn declare_class(name: &str, parameters: Vec<(&str, &str, Vec<Attribute>)>) {
+    let mut info = ClassInfo::new(&class(name));
+    let mut constructor = MethodInfo::new("__construct");
+    let mut attributes = ClassAttributes::default();
+    let mut promoted = Vec::new();
+    for (ty, parameter, parameter_attributes) in parameters {
+        let mut property = PropertyInfo::new(parameter)
+            .visibility(Visibility::Public)
+            .typed(ty);
+        property.kind = PropertyKind::Readonly;
+        info.name.clone_into(&mut property.class);
+        info = info.property(property);
+        constructor = constructor.parameter(ParameterInfo::new(parameter).typed(ty));
+        if !parameter_attributes.is_empty() {
+            attributes
+                .properties
+                .push((parameter.to_owned(), parameter_attributes));
+        }
+        promoted.push(parameter.to_owned());
+    }
+    info = info.method(constructor);
+    let model = Arc::new(Model { info, promoted });
+    let source = ClassSource {
+        promoted_properties: model.promoted.clone(),
+        ..ClassSource::default()
+    };
+    class_table::declare_with_source(model.info.clone(), ClassKind::Class, source);
+    attribute::declare(&model.info.name, attributes);
+    let name = model.info.name.clone();
+    symfony_serializer::php::register_class(
+        &name,
+        Arc::new(move || {
+            Arc::new(Declared {
+                model: Arc::clone(&model),
+                store: PropertyStore::new(&model.info),
+            }) as Object
+        }),
+    );
+}
+
+fn constraint(name: &str) -> Attribute {
+    Attribute::new(&format!("{ASSERT}{name}"))
+}
+
+/// Declares the classes once.
+pub fn declare() {
+    static DECLARED: Once = Once::new();
+    DECLARED.call_once(|| {
+        declare_class(
+            "QueryString",
+            vec![(&class("Filter"), "filter", vec![constraint("Valid")])],
+        );
+        declare_class(
+            "Filter",
+            vec![
+                ("string", "status", vec![]),
+                (
+                    "int",
+                    "quantity",
+                    vec![constraint("LessThan").named("value", Argument::Value(Value::Int(10)))],
+                ),
+            ],
+        );
+        declare_class(
+            "RequestBody",
+            vec![
+                (
+                    "string",
+                    "comment",
+                    vec![
+                        constraint("NotBlank"),
+                        constraint("Length").named("min", Argument::Value(Value::Int(10))),
+                    ],
+                ),
+                ("bool", "approved", vec![]),
+            ],
+        );
+        declare_class(
+            "Product",
+            vec![
+                ("int", "id", vec![]),
+                ("string", "name", vec![]),
+                ("DateTimeImmutable", "createdAt", vec![]),
+            ],
+        );
+    });
+}
+
+/// `new $name(...$arguments)` of a class of the test file.
+fn new(name: &str, arguments: &[Value]) -> Value {
+    declare();
+    let object = symfony_serializer::php::new_instance_args(
+        &class(name),
+        &PhpArray::list(arguments.iter().cloned()),
+    )
+    .unwrap_or_else(|e| panic!("new {name}: {e:?}"));
+    Value::Object(object)
+}
+
+/// `$object->$name` (`null` when unset or not an object).
+fn get(object: &Value, name: &str) -> Value {
+    object
+        .as_object()
+        .and_then(|o| o.property_store())
+        .and_then(|s| s.get(name))
+        .unwrap_or(Value::Null)
+}
+
+fn response(
+    result: Result<Response, symfony_http_foundation::exception::Error>,
+) -> Result<ControllerResult, Throwable> {
+    let response = result.map_err(|e| Arc::new(e) as Throwable)?;
+    Ok(ControllerResult::Response(Handle::new(response)))
+}
+
+/// `new JsonResponse($data)`.
+fn json(data: PhpArray) -> Result<ControllerResult, Throwable> {
+    let response = JsonResponse::new(Value::Array(data), 200, Vec::<(&str, &str)>::new(), false)
+        .map_err(|e| Arc::new(e) as Throwable)?;
+    Ok(ControllerResult::Response(Handle::new(Response::from(
+        response,
+    ))))
+}
+
+/// `new Response($content, $status)`.
+fn plain(content: &str, status: i64) -> Result<ControllerResult, Throwable> {
+    response(Response::new(
+        Some(PhpString::from(content)),
+        status,
+        ResponseHeaderBag::empty(),
+    ))
+}
+
+/// The request an argument holds.
+fn request_of(value: &Value) -> Option<RequestHandle> {
+    as_request(value).or_else(|| RequestObject::handle(value))
+}
+
+/// `"$value"` of a scalar.
+fn string(value: &Value) -> String {
+    value
+        .to_php_string()
+        .map_or_else(String::new, |s| s.to_string_lossy().into_owned())
+}
+
+/// The query string controllers: `['filter' => ['status' => ...,
+/// 'quantity' => ...]]` of the query (a 204 for the nullable one without).
+fn query_string_action(
+    nullable: bool,
+) -> impl Fn(&Value, &[Value]) -> Result<ControllerResult, Throwable> {
+    move |_, arguments| {
+        let query = arguments.first().cloned().unwrap_or_default();
+        if nullable && query.is_null() {
+            return plain("", 204);
+        }
+        let filter = get(&query, "filter");
+        json(php_array![
+            "filter" => php_array![
+                "status" => get(&filter, "status"),
+                "quantity" => get(&filter, "quantity"),
+            ],
+        ])
+    }
+}
+
+/// The request payload controllers: the body as JSON when the request
+/// prefers it, else as XML (a 204 for the nullable one without body).
+fn request_action(
+    nullable: bool,
+    body_position: usize,
+) -> impl Fn(&Value, &[Value]) -> Result<ControllerResult, Throwable> {
+    move |_, arguments| {
+        let body = arguments.get(body_position).cloned().unwrap_or_default();
+        let request = arguments
+            .get(1 - body_position)
+            .and_then(request_of)
+            .ok_or_else(|| {
+                PhpException::new(PhpClass::TypeError, "no request".to_owned()).throwable()
+            })?;
+        let format = request
+            .with_mut(|r| r.get_preferred_format(Some("json")))
+            .map_err(|e| Arc::new(e) as Throwable)?;
+        if format.is_some_and(|f| f.as_bytes() == b"json") {
+            if nullable && body.is_null() {
+                return plain("", 204);
+            }
+            return json(php_array![
+                "comment" => get(&body, "comment"),
+                "approved" => get(&body, "approved"),
+            ]);
+        }
+        plain(
+            &format!(
+                "<response>\n    <comment>{}</comment>\n    <approved>{}</approved>\n</response>",
+                string(&get(&body, "comment")),
+                string(&get(&body, "approved")),
+            ),
+            200,
+        )
+    }
+}
+
+/// `WithSerializeAttributeController::__invoke()`: a `Product`.
+fn serialize_action(_: &Value, _: &[Value]) -> Result<ControllerResult, Throwable> {
+    let created_at = DateTimeImmutable::new("2021-12-31T12:34:56+00:00", None)
+        .map_err(|e| PhpException::new(PhpClass::Exception, format!("{e:?}")).throwable())?;
+    Ok(ControllerResult::Value(new(
+        "Product",
+        &[
+            Value::Int(101),
+            Value::from("Laptop"),
+            Value::new_object(created_at),
+        ],
+    )))
+}
+
+/// The invokable controller class `name` with the parameters and
+/// attributes of its `__invoke()`.
+fn controller(
+    classes: &mut ClassRegistry,
+    name: &str,
+    parameters: Vec<Parameter>,
+    attributes: Vec<Value>,
+    invoke: impl Fn(&Value, &[Value]) -> Result<ControllerResult, Throwable> + Send + Sync + 'static,
+) {
+    let class = class(name);
+    let method = format!("{class}::__invoke");
+    let message = format!("Non-static method {method}() cannot be called statically");
+    let unbound = Controller::new(move |_| {
+        Err(PhpException::new(PhpClass::Error, message.clone()).throwable())
+    })
+    .with_name(&method)
+    .with_parameters(parameters)
+    .with_attributes(attributes);
+    if let Err(error) = classes.declare_class(
+        Class::new(&class).with_method(Method::new("__invoke", unbound).with_this(invoke)),
+    ) {
+        panic!("{name}: {error:?}");
+    }
+}
+
+/// The controller names.
+const CONTROLLERS: [&str; 7] = [
+    "WithMapQueryStringToNullableAttributeController",
+    "WithMapQueryStringToAttributeWithDefaultValueController",
+    "WithMapQueryStringToNonNullableAttributeWithoutDefaultValueController",
+    "WithMapRequestToNullableAttributeController",
+    "WithMapRequestToAttributeWithDefaultValueController",
+    "WithMapRequestToNonNullableAttributeWithoutDefaultValueController",
+    "WithSerializeAttributeController",
+];
+
+/// The program the controllers are.
+pub fn api_attributes_program() -> Program {
+    declare();
+    let query_string = class("QueryString");
+    let request_body = class("RequestBody");
+    let request = "Symfony\\Component\\HttpFoundation\\Request";
+    let map_query_string = || {
+        Parameter::new("query")
+            .typed(&query_string)
+            .with_attributes([MapQueryString::default().object()])
+    };
+    let map_request = || {
+        Parameter::new("body")
+            .typed(&request_body)
+            .with_attributes([MapRequestPayload::default().object()])
+    };
+    let mut classes = ClassRegistry::new();
+    controller(
+        &mut classes,
+        CONTROLLERS[0],
+        vec![map_query_string().nullable()],
+        vec![],
+        query_string_action(true),
+    );
+    controller(
+        &mut classes,
+        CONTROLLERS[1],
+        vec![map_query_string().with_default(new(
+            "QueryString",
+            &[new("Filter", &[Value::from("approved"), Value::Int(5)])],
+        ))],
+        vec![],
+        query_string_action(false),
+    );
+    controller(
+        &mut classes,
+        CONTROLLERS[2],
+        vec![map_query_string()],
+        vec![],
+        query_string_action(false),
+    );
+    controller(
+        &mut classes,
+        CONTROLLERS[3],
+        vec![
+            map_request().nullable(),
+            Parameter::new("request").typed(request),
+        ],
+        vec![],
+        request_action(true, 0),
+    );
+    controller(
+        &mut classes,
+        CONTROLLERS[4],
+        vec![
+            Parameter::new("request").typed(request),
+            map_request().with_default(new(
+                "RequestBody",
+                &[Value::from("Hello everyone!"), Value::Bool(false)],
+            )),
+        ],
+        vec![],
+        request_action(false, 1),
+    );
+    controller(
+        &mut classes,
+        CONTROLLERS[5],
+        vec![Parameter::new("request").typed(request), map_request()],
+        vec![],
+        request_action(false, 1),
+    );
+    let mut context = PhpArray::new();
+    context.insert(Key::from("datetime_format"), Value::from("d.m.Y H:i:s"));
+    controller(
+        &mut classes,
+        CONTROLLERS[6],
+        vec![],
+        vec![
+            Serialize {
+                code: 201,
+                headers: php_array!["X-Custom-Header" => "abc"],
+                context,
+            }
+            .value(),
+        ],
+        serialize_action,
+    );
+    Program::new(classes, Registry::default())
+}
+
+/// The container's constructors of the controllers.
+pub fn register_services(registry: &mut DiRegistry) {
+    for name in CONTROLLERS {
+        let class = class(name);
+        registry.add_implementation(
+            ClassMetadata::class(&class)
+                .with_constructor(move |_| Ok(ServiceObject::new(&class).into_value())),
+        );
+    }
+}

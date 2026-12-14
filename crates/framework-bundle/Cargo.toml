@@ -53,10 +53,10 @@ symfony-dotenv = { path = "../dotenv" }
 # FormPass and the constructors of the form services.
 symfony-form = { path = "../form", features = ["dependency-injection", "data-collector"] }
 # The validator's compiler passes and the constructors of its services.
-symfony-validator = { path = "../validator", features = ["dependency-injection", "property-info", "console", "data-collector"] }
+symfony-validator = { path = "../validator", features = ["dependency-injection", "property-info", "console", "data-collector", "http-kernel"] }
 # The property-info compiler passes and the constructors of its services.
 symfony-property-info = { path = "../property-info", features = ["dependency-injection"] }
-symfony-serializer = { path = "../serializer", features = ["dependency-injection", "yaml"] }
+symfony-serializer = { path = "../serializer", features = ["dependency-injection", "yaml", "http-kernel"] }
 symfony-yaml = { path = "../yaml", features = ["console"] }
 # The cache warmers' ArrayAdapter pool (Psr\Cache errors).
 psr-cache = { workspace = true }
@@ -116,6 +116,8 @@ symfony-twig-bundle = { path = "../twig-bundle" }
 symfony-twig-bridge = { path = "../twig-bridge" }
 # The XML and YAML mappings of ValidatorCacheWarmerTest.
 symfony-validator = { path = "../validator", features = ["xml", "yaml"] }
+# The `\DateTimeImmutable` ApiAttributesTest's controller returns.
+php-date = { workspace = true }
 # A real `Twig\Environment` for TemplateControllerTest.
 twig = { workspace = true }
 # Parameterized tests (each controller test runs for AbstractController and ControllerHelper).
