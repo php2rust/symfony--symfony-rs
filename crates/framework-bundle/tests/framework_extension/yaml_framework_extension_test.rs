@@ -1226,3 +1226,16 @@ fn testWorkflowWithComplexPlaceFollowedBySimplisticPlaceWithAlternativeSyntax() 
         );
     });
 }
+
+#[test]
+fn testValidationService() {
+    run(Loader::Yaml, test_case::testValidationService);
+}
+
+#[test]
+fn testComparisonAndRangeValidatorsUseTheClock() {
+    run(
+        Loader::Yaml,
+        test_case::testComparisonAndRangeValidatorsUseTheClock,
+    );
+}
