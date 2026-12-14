@@ -32,7 +32,7 @@ Extension/WorkflowExtension.php	WorkflowExtension	63	pending
 Extension/YamlExtension.php	YamlExtension	30	ported	crates/twig-bridge/src/extension/yaml_extension.rs
 Form/TwigRendererEngine.php	TwigRendererEngine	125	ported	crates/twig-bridge/src/form/twig_renderer_engine.rs
 Mime/BodyRenderer.php	BodyRenderer	57	ported	crates/twig-bridge/src/mime/body_renderer.rs
-Mime/NotificationEmail.php	NotificationEmail	185	pending	
+Mime/NotificationEmail.php	NotificationEmail	185	ported	crates/twig-bridge/src/mime/notification_email.rs
 Mime/TemplatedEmail.php	TemplatedEmail	71	ported	crates/twig-bridge/src/mime/templated_email.rs
 Mime/WrappedTemplatedEmail.php	WrappedTemplatedEmail	103	ported	crates/twig-bridge/src/mime/wrapped_templated_email.rs
 Node/DumpNode.php	DumpNode	74	pending	

@@ -9,9 +9,30 @@
 //! Upstream: none
 
 pub mod body_renderer;
+pub mod notification_email;
 pub mod templated_email;
 pub mod wrapped_templated_email;
 
 pub use body_renderer::{BodyRenderer, EnvironmentFn, TwigEnvironment};
-pub use templated_email::{TemplatedEmail, TemplatedEmailExt};
+pub use notification_email::{NotificationEmail, NotificationEmailExt};
+use php_value::{Key, PhpArray};
+pub use templated_email::{TemplatedEmail, TemplatedEmailExt, register};
 pub use wrapped_templated_email::WrappedTemplatedEmail;
+
+/// `array_merge(...$arrays)`: string keys are replaced, integer keys are
+/// numbered again.
+pub(crate) fn array_merge(arrays: &[&PhpArray]) -> PhpArray {
+    let mut merged = PhpArray::new();
+    for array in arrays {
+        for (key, value) in array.iter() {
+            match key {
+                Key::Int(_) => {
+                    let index = merged.next_index().unwrap_or_default();
+                    merged.insert(index, value.clone());
+                }
+                Key::Str(_) => merged.insert(key.clone(), value.clone()),
+            }
+        }
+    }
+    merged
+}

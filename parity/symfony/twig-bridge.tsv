@@ -1973,17 +1973,17 @@ Tests/Mime/BodyRendererTest.php	BodyRendererTest::testRenderWithContextReservedE
 Tests/Mime/BodyRendererTest.php	BodyRendererTest::testRenderWithLocale	ported	crates/twig-bridge/tests/mime/body_renderer_test.rs::testRenderWithLocale
 Tests/Mime/BodyRendererTest.php	BodyRendererTest::testRenderedOnce	ported	crates/twig-bridge/tests/mime/body_renderer_test.rs::testRenderedOnce
 Tests/Mime/BodyRendererTest.php	BodyRendererTest::testRenderedOnceUnserializableContext	ported	crates/twig-bridge/tests/mime/body_renderer_test.rs::testRenderedOnceUnserializableContext
-Tests/Mime/NotificationEmailTest.php	NotificationEmailTest::test	pending	
-Tests/Mime/NotificationEmailTest.php	NotificationEmailTest::testContext	pending	
-Tests/Mime/NotificationEmailTest.php	NotificationEmailTest::testPublicMail	pending	
-Tests/Mime/NotificationEmailTest.php	NotificationEmailTest::testPublicMailSubject	pending	
-Tests/Mime/NotificationEmailTest.php	NotificationEmailTest::testSerialize	pending	
-Tests/Mime/NotificationEmailTest.php	NotificationEmailTest::testSubject	pending	
-Tests/Mime/NotificationEmailTest.php	NotificationEmailTest::testTheme	pending	
+Tests/Mime/NotificationEmailTest.php	NotificationEmailTest::test	ported	crates/twig-bridge/tests/mime/notification_email_test.rs::test
+Tests/Mime/NotificationEmailTest.php	NotificationEmailTest::testContext	ported	crates/twig-bridge/tests/mime/notification_email_test.rs::testContext
+Tests/Mime/NotificationEmailTest.php	NotificationEmailTest::testPublicMail	ported	crates/twig-bridge/tests/mime/notification_email_test.rs::testPublicMail
+Tests/Mime/NotificationEmailTest.php	NotificationEmailTest::testPublicMailSubject	ported	crates/twig-bridge/tests/mime/notification_email_test.rs::testPublicMailSubject
+Tests/Mime/NotificationEmailTest.php	NotificationEmailTest::testSerialize	ported	crates/twig-bridge/tests/mime/notification_email_test.rs::testSerialize
+Tests/Mime/NotificationEmailTest.php	NotificationEmailTest::testSubject	ported	crates/twig-bridge/tests/mime/notification_email_test.rs::testSubject
+Tests/Mime/NotificationEmailTest.php	NotificationEmailTest::testTheme	ported	crates/twig-bridge/tests/mime/notification_email_test.rs::testTheme
 Tests/Mime/TemplatedEmailTest.php	TemplatedEmailTest::test	ported	crates/twig-bridge/tests/mime/templated_email_test.rs::test
-Tests/Mime/TemplatedEmailTest.php	TemplatedEmailTest::testSerialize	pending	
+Tests/Mime/TemplatedEmailTest.php	TemplatedEmailTest::testSerialize	ported	crates/twig-bridge/tests/mime/templated_email_test.rs::testSerialize
 Tests/Mime/TemplatedEmailTest.php	TemplatedEmailTest::testSymfonySerialize	pending	
-Tests/Mime/TemplatedEmailTest.php	TemplatedEmailTest::testUnserializeRejectsObjectInTypedStringProperty	pending	
+Tests/Mime/TemplatedEmailTest.php	TemplatedEmailTest::testUnserializeRejectsObjectInTypedStringProperty	ported	crates/twig-bridge/tests/mime/templated_email_test.rs::testUnserializeRejectsObjectInTypedStringProperty
 Tests/Mime/WrappedTemplatedEmailTest.php	WrappedTemplatedEmailTest::testEmailAttach	ported	crates/twig-bridge/tests/mime/wrapped_templated_email_test.rs::testEmailAttach
 Tests/Mime/WrappedTemplatedEmailTest.php	WrappedTemplatedEmailTest::testEmailImage	ported	crates/twig-bridge/tests/mime/wrapped_templated_email_test.rs::testEmailImage
 Tests/Mime/WrappedTemplatedEmailTest.php	WrappedTemplatedEmailTest::testGetReturnPathWhenNull	ported	crates/twig-bridge/tests/mime/wrapped_templated_email_test.rs::testGetReturnPathWhenNull

@@ -65,6 +65,7 @@ symfony/var-dumper	v8.1.10	3412a5af7d34a19515a77890fc804fe8e50d1a4f	https://gith
 symfony/var-exporter	v8.1.10	e94442cdefc1df995528d26acb40d25c2d50504d	https://github.com/symfony/var-exporter.git
 symfony/web-link	v8.1.0	87ca04297acf837a1de25d3f6c31b9551235dcbd	https://github.com/symfony/web-link.git
 symfony/web-profiler-bundle	v8.1.9	481a6d4b0b6bce7e83573576abcf01d9674cd934	https://github.com/symfony/web-profiler-bundle.git
+symfony/workflow	v8.1.12	cac1ee8e28edb771d63a913e1d73b5145c0f7795	https://github.com/symfony/workflow.git
 symfony/yaml	v8.1.9	6107ee26a25215c3df3af0a3315e56bb4fd0b7db	https://github.com/symfony/yaml.git
 
 symfony/console	v8.1.9	630e74196a2635ec0f06c12bd3fb47cfedf85157	https://github.com/symfony/console.git

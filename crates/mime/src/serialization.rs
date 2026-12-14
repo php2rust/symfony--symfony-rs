@@ -6,8 +6,10 @@
 //!
 //! Like PHP, `serialize()` first turns a stream body of a `TextPart` (or
 //! `DataPart`) and an `Email` text or HTML body into its contents, so it
-//! takes the value to change. Only the classes of this crate are read back:
-//! PHP subclasses of the parts do not exist here. A value that a Rust type
+//! takes the value to change. Only the classes of this crate, and the
+//! `Email` subclasses that another crate registers with
+//! [`register_email_subclass()`], are read back: PHP subclasses of the parts
+//! do not exist here. A value that a Rust type
 //! cannot hold (a `FormDataPart` field that is not a string, a part or an
 //! array) is refused with [`Class::NotPorted`].
 //!
@@ -25,6 +27,7 @@ use php_value::{Key, Object, PhpArray, PhpObject, PhpString, Thrown, Value};
 
 use crate::address::{self, Address};
 use crate::email::Email;
+use crate::email_subclass::EmailSubclassReader;
 use crate::exception::{Class, Error, Result};
 use crate::header::{
     DateHeader, Header, HeaderBase, Headers, IdentificationHeader, MailboxHeader,
@@ -377,26 +380,24 @@ fn message_data(message: &AnyMessage) -> Result<PhpArray> {
     Ok(match message {
         AnyMessage::Raw(m) => PhpArray::list([bytes(&m.to_string()?)]),
         AnyMessage::Message(m) => base_message_data(m)?,
-        AnyMessage::Email(e) if e.subclass().is_some() => {
-            return Err(Error::new(
-                Class::NotPorted,
-                format!("The serialization of a \"{}\" is not ported.", e.class()),
-            ));
-        }
         AnyMessage::Email(e) => {
             let body = |body: Option<&Body>| body.map_or(Ok(Value::Null), body_value);
             let mut attachments = Vec::new();
             for attachment in e.get_attachments() {
                 attachments.push(part_value(&Part::Data(attachment))?);
             }
-            PhpArray::list([
+            let email_data = PhpArray::list([
                 body(e.get_text_body())?,
                 opt_str(e.get_text_charset()),
                 body(e.get_html_body())?,
                 opt_str(e.get_html_charset()),
                 list(attachments),
                 Value::Array(base_message_data(e.as_message())?),
-            ])
+            ]);
+            match e.subclass() {
+                Some(subclass) => subclass.serialize(email_data)?,
+                None => email_data,
+            }
         }
     })
 }
@@ -519,6 +520,42 @@ pub fn serialize_payload(class: &str, data: &PhpArray) -> Vec<u8> {
 
 // ---------------------------------------------------------------------
 // unserialize()
+
+/// The PHP subclasses of `Email` that other crates registered, with their
+/// `__unserialize()`.
+static EMAIL_SUBCLASSES: std::sync::RwLock<Vec<(&'static str, EmailSubclassReader)>> =
+    std::sync::RwLock::new(Vec::new());
+
+/// Registers a PHP subclass of `Email` (twig-bridge's `TemplatedEmail`):
+/// `unserialize()` reads its objects with `read`.
+pub fn register_email_subclass(class: &'static str, read: EmailSubclassReader) {
+    let mut subclasses = EMAIL_SUBCLASSES
+        .write()
+        .unwrap_or_else(std::sync::PoisonError::into_inner);
+    if !subclasses.iter().any(|(c, _)| *c == class) {
+        subclasses.push((class, read));
+    }
+}
+
+/// The `__unserialize()` of a registered subclass of `Email`.
+fn email_subclass(class: &str) -> Option<EmailSubclassReader> {
+    EMAIL_SUBCLASSES
+        .read()
+        .unwrap_or_else(std::sync::PoisonError::into_inner)
+        .iter()
+        .find(|(c, _)| c.eq_ignore_ascii_case(class))
+        .map(|(_, read)| *read)
+}
+
+/// The registered subclasses of `Email`.
+fn email_subclasses() -> Vec<&'static str> {
+    EMAIL_SUBCLASSES
+        .read()
+        .unwrap_or_else(std::sync::PoisonError::into_inner)
+        .iter()
+        .map(|(class, _)| *class)
+        .collect()
+}
 
 fn bad_method_call(class: &str) -> Error {
     Error::new(Class::BadMethodCall, format!("Cannot unserialize {class}"))
@@ -1065,6 +1102,7 @@ fn is_message(value: &Value) -> bool {
         ]
         .iter()
         .any(|c| c.eq_ignore_ascii_case(&s.class))
+            || email_subclass(&s.class).is_some()
     })
 }
 
@@ -1120,7 +1158,15 @@ fn message_from(value: &Value) -> Result<AnyMessage> {
             base_message_from(Some(&data))?.into()
         }
         Email::CLASS | Email::DRAFT_CLASS => email_from(class, data)?.into(),
-        _ => return Err(not_ported("a message of another class")),
+        class => match email_subclass(class) {
+            Some(read) => {
+                let (subclass, email_data) = read(data)?;
+                email_from(Email::CLASS, &email_data)?
+                    .with_subclass(subclass)
+                    .into()
+            }
+            None => return Err(not_ported("a message of another class")),
+        },
     })
 }
 
@@ -1190,7 +1236,12 @@ fn date_time_immutable(properties: &PhpArray) -> std::result::Result<Object, Thr
 
 fn classes() -> Classes {
     let mut classes = Classes::new();
-    for (list_of, magic) in [(MAGIC, true), (NATIVE, false)] {
+    let subclasses = email_subclasses();
+    for (list_of, magic) in [
+        (MAGIC, true),
+        (NATIVE, false),
+        (subclasses.as_slice(), true),
+    ] {
         for class in list_of {
             let name = (*class).to_owned();
             let build: Constructor = Arc::new(move |data| {
@@ -1211,7 +1262,13 @@ fn classes() -> Classes {
 /// `unserialize($data)` with any class allowed: `None` where PHP returns
 /// `false`.
 fn read(data: &[u8]) -> Result<Option<Value>> {
-    let classes = classes();
+    read_with(data, |_| {})
+}
+
+/// [`read`], with the classes `declare` adds.
+fn read_with(data: &[u8], declare: impl FnOnce(&mut Classes)) -> Result<Option<Value>> {
+    let mut classes = classes();
+    declare(&mut classes);
     let constants = Registry::default();
     Unserializer::new(&classes, &constants)
         .allow_all()
@@ -1243,7 +1300,20 @@ pub fn unserialize_part(data: &[u8]) -> Result<Option<Part>> {
 /// What `__unserialize()` throws, or [`Class::Type`] when the value is not
 /// a message.
 pub fn unserialize_message(data: &[u8]) -> Result<Option<AnyMessage>> {
-    match read(data)? {
+    unserialize_message_with(data, |_| {})
+}
+
+/// [`unserialize_message`], with the classes `declare` adds: the classes a
+/// PHP test file declares.
+///
+/// # Errors
+///
+/// See [`unserialize_message`].
+pub fn unserialize_message_with(
+    data: &[u8],
+    declare: impl FnOnce(&mut Classes),
+) -> Result<Option<AnyMessage>> {
+    match read_with(data, declare)? {
         None => Ok(None),
         Some(v) if is_message(&v) => message_from(&v).map(Some),
         Some(v) => Err(Error::new(
