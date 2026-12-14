@@ -4,7 +4,7 @@
 //! is a declared [`Function`]; each input class is declared with its
 //! properties, their attributes and its methods; each enum with its cases.
 //!
-//! Upstream: symfony/console Tests/Fixtures/InvokableWithInteractiveAttributesTestCommand.php Tests/Fixtures/InvokableWithInteractiveChoiceAttributeTestCommand.php Tests/Fixtures/InvokableWithInteractiveHiddenQuestionAttributeTestCommand.php Tests/Fixtures/InvokableWithAskArrayCommand.php Tests/Fixtures/InvokableWithInputTestCommand.php Tests/Fixtures/InvokableWithCustomValidatorTestCommand.php Tests/Fixtures/InvokableWithInputFileTestCommand.php
+//! Upstream: symfony/console Tests/Fixtures/InvokableWithInteractiveAttributesTestCommand.php Tests/Fixtures/InvokableWithInteractiveChoiceAttributeTestCommand.php Tests/Fixtures/InvokableWithInteractiveHiddenQuestionAttributeTestCommand.php Tests/Fixtures/InvokableWithAskCommand.php Tests/Fixtures/InvokableWithAskArrayCommand.php Tests/Fixtures/InvokableWithInputTestCommand.php Tests/Fixtures/InvokableWithCustomValidatorTestCommand.php Tests/Fixtures/InvokableWithInputFileTestCommand.php
 
 #![expect(
     clippy::expect_used,
@@ -388,6 +388,28 @@ pub fn interactive_hidden_question_command() -> Function {
             },
         ),
         "invokable:interactive:question",
+    )
+}
+
+/// `InvokableWithAskCommand`.
+pub fn ask_command() -> Function {
+    named(
+        Function::method(
+            &class("InvokableWithAskCommand"),
+            "__invoke",
+            vec![
+                Parameter::new("io").typed(SYMFONY_STYLE),
+                Parameter::new("name")
+                    .typed("string")
+                    .with(Argument::default())
+                    .with(Ask::new("What is your name?")),
+            ],
+            |invocation| {
+                let name = text(&invocation.value(1));
+                writeln(invocation, &[format!("Hello {name}")])
+            },
+        ),
+        "invokable:ask",
     )
 }
 
