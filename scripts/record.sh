@@ -138,6 +138,7 @@
 #   scripts/record.sh mime-phrase crates/mime/tests/data/phrase.json (AbstractHeader::PHRASE_PATTERN)
 #   scripts/record.sh mime-serialize crates/mime/tests/data/serialize.json (serialize() of parts and messages)
 #   scripts/record.sh mime-strip-tags crates/mime/tests/data/strip_tags.json (strip_tags())
+#   scripts/record.sh workflow-dumpers crates/workflow/tests/data/dumpers.json (needs upstream/; the assertions of the dumper tests)
 #   scripts/record.sh expression-language crates/expression-language/tests/data/php.json (needs upstream/)
 #   scripts/record.sh password-hasher crates/password-hasher/tests/data/php.json (needs upstream/; verifies tests/data/rust_hashes.json)
 #   scripts/record.sh http-foundation-releases oracle/out/{ip,header}_utils_<tag>.json (earlier releases, advisory checks)
@@ -1317,6 +1318,17 @@ mime_phrase() {
     echo "PHRASE_PATTERN answers written to $out"
 }
 
+# The assertions of symfony/workflow's dumper tests: loads upstream/symfony/workflow.
+workflow_dumpers() {
+    local out=crates/workflow/tests/data/dumpers.json tmp
+    mkdir -p oracle/out "$(dirname "$out")"
+    tmp=$(mktemp -p oracle/out)
+    oracle oracle/recorders/workflow_dumpers.php > "$tmp"
+    python -c 'import json,sys; print(len(json.load(open(sys.argv[1]))), "cases")' "$tmp"
+    mv "$tmp" "$out"
+    echo "dumper test assertions written to $out"
+}
+
 # strip_tags() (DefaultHtmlToTextConverter): loads no package.
 mime_strip_tags() {
     local out=crates/mime/tests/data/strip_tags.json tmp
@@ -2039,6 +2051,7 @@ case "${1:-}" in
     mime-phrase) mime_phrase ;;
     mime-serialize) mime_serialize ;;
     mime-strip-tags) mime_strip_tags ;;
+    workflow-dumpers) workflow_dumpers ;;
     expression-language) expression_language ;;
     password-hasher) password_hasher ;;
     http-foundation-releases) http_foundation_releases ;;

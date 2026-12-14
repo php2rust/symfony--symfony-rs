@@ -47,7 +47,7 @@ included, with 0 failed and 3 ignored (December 8, 2026, after
 | [`symfony-runtime`](crates/runtime/README.md) | `symfony/runtime` | HttpKernelRunner; the Axum adapter serving a ported kernel as nginx and PHP-FPM serve a front controller |
 | [`symfony-mailer`](crates/mailer/README.md) | `symfony/mailer` | Envelopes, sent messages, the events and listeners, the null, round-robin, failover, routing, SMTP/ESMTP (TLS, STARTTLS, authenticators), sendmail and native transports, DSNs, `Transport::fromString()`, `Mailer` (message bus with feature `messenger`) |
 | [`symfony-mime`](crates/mime/README.md) | `symfony/mime` | MimeTypes and its guessers (the `file` command, and finfo on a pure-Rust libmagic); encoders, headers, parts, `Message` and `Email` |
-| [`symfony-workflow`](crates/workflow/README.md) | `symfony/workflow` | Workflows and state machines: `Definition`, `Marking`, arcs with weights, the guard and transition events, transition blockers, `MethodMarkingStore`, `Registry`, the validators, `AuditTrailListener`, the listener attributes |
+| [`symfony-workflow`](crates/workflow/README.md) | `symfony/workflow` | Workflows and state machines: `Definition`, `Marking`, arcs with weights, the guard and transition events, transition blockers, `MethodMarkingStore`, `Registry`, the validators, `AuditTrailListener`, the listener attributes, the Graphviz, Mermaid and PlantUML dumpers, `GuardListener` (feature `security`), `TraceableWorkflow`, `ListenerExtractor`, the compiler passes and run-time constructors (feature `dependency-injection`), `WorkflowDataCollector` (feature `data-collector`), `workflow:dump` (feature `console`) |
 | [`symfony-config`](crates/config/README.md) | `symfony/config` | Definition, Builder, dumpers, XmlUtils, loaders, resources, ConfigCache |
 | `symfony-console` | `symfony/console` | The Yaml and Dotenv commands use the [workspace Console crate](crates/console) |
 | [`symfony-console-dependency-injection`](crates/console-dependency-injection/README.md) | `symfony/console` (`DependencyInjection/`) | AddConsoleCommandPass, ConsoleArgumentValueResolverPass, RegisterCommandArgumentLocatorsPass, RemoveEmptyCommandArgumentLocatorsPass, ConsoleBundle |
@@ -275,7 +275,7 @@ percentage; later changes are authoritative in `parity/`):
 | symfony/filesystem | 157 | 75 | 0 | 82 |
 | symfony/finder | 143 | 139 | 4 | 0 |
 | symfony/form | 2,734 | 1,738 | 3 | 993 |
-| symfony/framework-bundle | 1,089 | 1,058 | 7 | 24 |
+| symfony/framework-bundle | 1,089 | 1,063 | 7 | 19 |
 | symfony/html-sanitizer | 73 | 0 | 0 | 73 |
 | symfony/http-client-contracts | 0 | 0 | 0 | 0 |
 | symfony/http-client | 941 | 795 | 145 | 1 |
@@ -311,9 +311,9 @@ percentage; later changes are authoritative in `parity/`):
 | symfony/var-exporter | 119 | 2 | 0 | 117 |
 | symfony/web-link | 18 | 18 | 0 | 0 |
 | symfony/web-profiler-bundle | 90 | 0 | 0 | 90 |
-| symfony/workflow | 161 | 117 | 0 | 44 |
+| symfony/workflow | 161 | 161 | 0 | 0 |
 | symfony/yaml | 342 | 341 | 1 | 0 |
-| **Total** | **22,839** | **17,752** | **538** | **4,549** |
+| **Total** | **22,839** | **17,801** | **538** | **4,500** |
 
 The packages that moved to their own php2rust repositories keep their test
 manifests there. Snapshot of those manifests, December 10, 2026 (each

@@ -201,6 +201,16 @@ fn testWorkflowGlobPlaces() {
 }
 
 #[test]
+fn testWorkflows() {
+    run(Loader::Yaml, test_case::testWorkflows);
+}
+
+#[test]
+fn testWorkflowAreValidated() {
+    run(Loader::Yaml, test_case::testWorkflowAreValidated);
+}
+
+#[test]
 fn testWorkflowGuardExpressions() {
     run(Loader::Yaml, test_case::testWorkflowGuardExpressions);
 }

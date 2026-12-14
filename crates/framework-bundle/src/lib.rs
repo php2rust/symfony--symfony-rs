@@ -86,6 +86,7 @@ pub fn run_time_classes() -> symfony_dependency_injection::class_metadata::Class
     symfony_http_client::dependency_injection::register_classes(&mut registry);
     symfony_messenger::dependency_injection::services::register_classes(&mut registry);
     symfony_mailer::dependency_injection::register_classes(&mut registry);
+    symfony_workflow::dependency_injection::services::register_classes(&mut registry);
     symfony_type_info::services::register_classes(&mut registry);
     symfony_event_dispatcher::dependency_injection::register_classes(&mut registry);
     symfony_console_dependency_injection::register_classes(&mut registry);

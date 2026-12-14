@@ -4908,3 +4908,261 @@ pub fn testComparisonAndRangeValidatorsUseTheClock(t: &Case) {
         ))
     );
 }
+
+/// `Fixtures\Workflow\Validator\DefinitionValidator`.
+const DEFINITION_VALIDATOR: &str = "Symfony\\Bundle\\FrameworkBundle\\Tests\\DependencyInjection\\Fixtures\\Workflow\\Validator\\DefinitionValidator";
+
+thread_local! {
+    /// `DefinitionValidator::$called`: per thread, as each test runs on
+    /// its own thread.
+    static DEFINITION_VALIDATOR_CALLED: std::cell::Cell<bool> =
+        const { std::cell::Cell::new(false) };
+}
+
+/// `class DefinitionValidator implements DefinitionValidatorInterface`.
+struct DefinitionValidator;
+
+impl symfony_workflow::validator::DefinitionValidatorInterface for DefinitionValidator {
+    fn validate(
+        &self,
+        _definition: &symfony_workflow::Definition,
+        _name: &str,
+    ) -> symfony_workflow::Result<()> {
+        DEFINITION_VALIDATOR_CALLED.set(true);
+        Ok(())
+    }
+}
+
+/// Gives the recorded `DefinitionValidator` fixture its constructor.
+pub fn register_definition_validator(
+    registry: &mut symfony_dependency_injection::class_metadata::ClassRegistry,
+) {
+    let Some(class) = registry.class(DEFINITION_VALIDATOR) else {
+        return;
+    };
+    registry.add_class((*class).clone().with_constructor(|_| {
+        Ok(
+            symfony_workflow::dependency_injection::services::definition_validator_value(
+                DEFINITION_VALIDATOR,
+                Arc::new(DefinitionValidator),
+            ),
+        )
+    }));
+}
+
+/// `$container->addCompilerPass(new WorkflowValidatorPass())`.
+fn add_workflow_validator_pass(container: &mut ContainerBuilder) {
+    container
+        .add_compiler_pass(
+            Pass::new(symfony_workflow::dependency_injection::WorkflowValidatorPass::new()),
+            PassType::BeforeOptimization,
+            0,
+        )
+        .expect("addCompilerPass");
+}
+
+#[expect(
+    clippy::too_many_lines,
+    reason = "one upstream test, kept in its order"
+)]
+pub fn testWorkflows(t: &Case) {
+    DEFINITION_VALIDATOR_CALLED.set(false);
+
+    let mut container = t
+        .try_create_container_from_file(
+            "workflows",
+            FromFile {
+                compile: false,
+                ..FromFile::default()
+            },
+        )
+        .unwrap_or_else(|e| panic!("{}: {}", e.class(), e.message()));
+    add_workflow_validator_pass(&mut container);
+    container
+        .compile(false)
+        .unwrap_or_else(|e| panic!("{}: {}", e.class(), e.message()));
+
+    assert!(
+        container.has_definition("workflow.article"),
+        "Workflow is registered as a service"
+    );
+    assert_eq!(
+        Some("workflow.abstract".to_owned()),
+        definition(&container, "workflow.article").parent()
+    );
+
+    let args = Value::Array(definition(&container, "workflow.article").arguments());
+    assert_has_key("index_0", &args);
+    assert_has_key("index_1", &args);
+    assert_has_key("index_3", &args);
+    assert_has_key("index_4", &args);
+    assert!(
+        at(&args, "index_4").is_null(),
+        "Workflows has eventsToDispatch=null"
+    );
+
+    let tags = Value::Array(definition(&container, "workflow.article").tags());
+    assert_has_key("workflow", &tags);
+    assert_has_key("workflow.workflow", &tags);
+    assert_same(
+        php_array![php_array!["name" => "article"]],
+        at(&tags, "workflow.workflow"),
+    );
+    assert_same("article", at(&at(&at(&tags, "workflow"), 0), "name"));
+    assert_same(
+        php_array![
+            "title" => "article workflow",
+            "description" => "workflow for articles",
+        ],
+        at(&at(&at(&tags, "workflow"), 0), "metadata"),
+    );
+
+    assert!(
+        container.has_definition("workflow.article.definition"),
+        "Workflow definition is registered as a service"
+    );
+    assert!(
+        DEFINITION_VALIDATOR_CALLED.get(),
+        "DefinitionValidator is called"
+    );
+
+    let workflow_definition = definition(&container, "workflow.article.definition");
+
+    assert_same(
+        php_array![
+            "draft",
+            "wait_for_journalist",
+            "approved_by_journalist",
+            "wait_for_spellchecker",
+            "approved_by_spellchecker",
+            "published",
+        ],
+        argument(&workflow_definition, 0_i64),
+    );
+    assert_eq!(4, count(&argument(&workflow_definition, 1_i64)));
+    assert_same(php_array!["draft"], argument(&workflow_definition, 2_i64));
+    let metadata_store_definition = definition(&container, "workflow.article.metadata_store");
+    assert_eq!(
+        Some("Symfony\\Component\\Workflow\\Metadata\\InMemoryMetadataStore".to_owned()),
+        metadata_store_definition.class()
+    );
+    assert_same(
+        php_array![
+            "title" => "article workflow",
+            "description" => "workflow for articles",
+        ],
+        argument(&metadata_store_definition, 0_i64),
+    );
+
+    assert!(
+        container.has_definition("state_machine.pull_request"),
+        "State machine is registered as a service"
+    );
+    assert_eq!(
+        Some("state_machine.abstract".to_owned()),
+        definition(&container, "state_machine.pull_request").parent()
+    );
+    assert!(
+        container.has_definition("state_machine.pull_request.definition"),
+        "State machine definition is registered as a service"
+    );
+
+    let tags = Value::Array(definition(&container, "state_machine.pull_request").tags());
+    assert_has_key("workflow", &tags);
+    assert_has_key("workflow.state_machine", &tags);
+    assert_same(
+        php_array![php_array!["name" => "pull_request"]],
+        at(&tags, "workflow.state_machine"),
+    );
+    assert_same("pull_request", at(&at(&at(&tags, "workflow"), 0), "name"));
+    assert_same(
+        php_array!["title" => "workflow title"],
+        at(&at(&at(&tags, "workflow"), 0), "metadata"),
+    );
+
+    let state_machine_definition = definition(&container, "state_machine.pull_request.definition");
+
+    assert_same(
+        php_array!["start", "coding", "travis", "review", "merged", "closed"],
+        argument(&state_machine_definition, 0_i64),
+    );
+    assert_eq!(9, count(&argument(&state_machine_definition, 1_i64)));
+    assert_same(
+        php_array!["start"],
+        argument(&state_machine_definition, 2_i64),
+    );
+
+    let metadata_store_reference = argument(&state_machine_definition, 3_i64);
+    assert!(Reference::from_value(&metadata_store_reference).is_some());
+    assert_eq!(
+        "state_machine.pull_request.metadata_store",
+        id_of(&metadata_store_reference)
+    );
+
+    let metadata_store_definition =
+        definition(&container, "state_machine.pull_request.metadata_store");
+    assert_eq!(
+        Some("Symfony\\Component\\Workflow\\Metadata\\InMemoryMetadataStore".to_owned()),
+        metadata_store_definition.class()
+    );
+
+    let workflow_metadata = argument(&metadata_store_definition, 0_i64);
+    assert_same(php_array!["title" => "workflow title"], workflow_metadata);
+
+    let places_metadata = argument(&metadata_store_definition, 1_i64);
+    assert_has_key("start", &places_metadata);
+    assert_same(
+        php_array!["title" => "place start title"],
+        at(&places_metadata, "start"),
+    );
+
+    let transitions_metadata = inline(&argument(&metadata_store_definition, 2_i64));
+    assert_eq!(
+        Some("SplObjectStorage".to_owned()),
+        transitions_metadata.class()
+    );
+    let transitions_metadata_call = at(&Value::Array(transitions_metadata.method_calls()), 0);
+    assert_same("offsetSet", at(&transitions_metadata_call, 0));
+    let params = at(&transitions_metadata_call, 1);
+    assert_eq!(2, count(&params));
+    assert!(Reference::from_value(&at(&params, 0)).is_some());
+    assert_eq!(
+        ".state_machine.pull_request.transition.0",
+        id_of(&at(&params, 0))
+    );
+
+    let service_marking_store_workflow_definition =
+        definition(&container, "workflow.service_marking_store_workflow");
+    let marking_store_ref = argument(&service_marking_store_workflow_definition, 1_i64);
+    assert!(Reference::from_value(&marking_store_ref).is_some());
+    assert_eq!("workflow_service", id_of(&marking_store_ref));
+
+    assert!(
+        container.has_definition("workflow.registry"),
+        "Workflow registry is registered as a service"
+    );
+    let registry_definition = definition(&container, "workflow.registry");
+    assert!(!registry_definition.method_calls().is_empty());
+}
+
+pub fn testWorkflowAreValidated(t: &Case) {
+    let result = t
+        .try_create_container_from_file(
+            "workflow_not_valid",
+            FromFile {
+                compile: false,
+                ..FromFile::default()
+            },
+        )
+        .and_then(|mut container| {
+            add_workflow_validator_pass(&mut container);
+            container.compile(false)
+        });
+    assert_throws(
+        result,
+        "Symfony\\Component\\Workflow\\Exception\\InvalidDefinitionException",
+        Some(
+            "A transition from a place/state must have an unique name. Multiple transitions named \"go\" from place/state \"first\" were found on StateMachine \"my_workflow\".",
+        ),
+    );
+}

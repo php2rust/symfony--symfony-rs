@@ -20,11 +20,60 @@ symfony-event-dispatcher-contracts = { path = "../event-dispatcher-contracts" }
 # Subjects, contexts and metadata are PHP values; MethodMarkingStore calls
 # the subject's methods and properties as PHP code would.
 php-value = { workspace = true }
+# TraceableWorkflow times each call.
+symfony-stopwatch = { path = "../stopwatch" }
 # AuditTrailListener's logger.
 psr-log = { workspace = true }
+# The Graphviz dumpers' node ids (`hash('sha1', $id)`).
+sha1 = "0.11.0"
+# GuardListener and its ExpressionLanguage (feature `security`; upstream
+# suggests symfony/security-core and symfony/expression-language).
+symfony-expression-language = { path = "../expression-language", optional = true }
+symfony-security-core = { path = "../security-core", features = ["expression-language"], optional = true }
+# The compiler passes and the run-time constructors of the workflow
+# classes (feature `dependency-injection`; upstream's DependencyInjection
+# namespace needs symfony/dependency-injection and its FileResource).
+symfony-dependency-injection = { path = "../dependency-injection", optional = true }
+symfony-config = { path = "../config", optional = true }
+
+# WorkflowDataCollector (feature `data-collector`; upstream requires
+# symfony/http-kernel in require-dev): the collector base, the cloner, and
+# `hash('xxh128')` and `zlib_encode()` of the Mermaid links.
+symfony-http-foundation = { path = "../http-foundation", optional = true }
+symfony-http-kernel = { path = "../http-kernel", optional = true }
+symfony-var-dumper = { path = "../var-dumper", optional = true }
+twox-hash = { version = "2.1.5", default-features = false, features = ["xxhash3_128"], optional = true }
+flate2 = { version = "1.1.11", optional = true }
+
+# WorkflowDumpCommand (feature `console`; upstream requires symfony/console
+# in require-dev).
+symfony-console = { workspace = true, optional = true }
+
+[features]
+security = ["dep:symfony-expression-language", "dep:symfony-security-core"]
+dependency-injection = ["dep:symfony-dependency-injection", "dep:symfony-config"]
+console = ["dep:symfony-console"]
+data-collector = [
+    "dep:symfony-http-foundation",
+    "dep:symfony-http-kernel",
+    "dep:symfony-var-dumper",
+    "dep:twox-hash",
+    "dep:flate2",
+]
 
 [dev-dependencies]
 rstest = "0.26.1"
+# GuardListenerTest's token, user and role hierarchy.
+symfony-security-core = { path = "../security-core", features = ["expression-language"] }
+# The recorded dumper assertions (tests/data/dumpers.json).
+serde_json = "1.0.154"
+symfony-dependency-injection = { path = "../dependency-injection" }
+# TraceableWorkflowTest's stopwatch, the listener tests' dispatcher and
+# WorkflowDataCollectorTest's LateDataCollectorInterface.
+symfony-stopwatch = { path = "../stopwatch" }
+symfony-http-kernel = { path = "../http-kernel" }
+# WorkflowDumpCommandTest's testers.
+symfony-console = { workspace = true }
 
 [lints]
 workspace = true

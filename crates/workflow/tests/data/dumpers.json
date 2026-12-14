@@ -1,0 +1,268 @@
+{
+    "GraphvizDumperTest::testDumpCoercesNonStringMetadataValuesInHtmlLabels": [
+        [
+            "contains",
+            "count: 42"
+        ],
+        [
+            "contains",
+            "ratio: 1.5"
+        ],
+        [
+            "contains",
+            "tags: [&quot;x&quot;,&quot;y&quot;]"
+        ]
+    ],
+    "GraphvizDumperTest::testDumpEscapesBackslashesInHtmlLabels": [
+        [
+            "contains",
+            "<<B>App\\\\Place</B>"
+        ],
+        [
+            "contains",
+            "step: App\\\\Workflow\\\\NotifyCustomer"
+        ],
+        [
+            "contains",
+            "<<B>App\\\\Title</B>"
+        ],
+        [
+            "contains",
+            "class: App\\\\Workflow\\\\Order"
+        ]
+    ],
+    "GraphvizDumperTest::testDumpEscapesSpecialCharactersInHtmlLabels": [
+        [
+            "contains",
+            "<<B>A &amp; B &lt;tag&gt;</B>"
+        ],
+        [
+            "contains",
+            "<BR/><I>has &quot;quotes&quot; &amp; &lt;html&gt;</I>"
+        ],
+        [
+            "contains",
+            "<<B>Run &lt;script&gt;alert(1)&lt;/script&gt;</B>"
+        ],
+        [
+            "contains",
+            "note: a &gt; b &amp; c &lt; d"
+        ],
+        [
+            "contains",
+            "<<B>Title with &lt;b&gt;bold&lt;/b&gt; &amp; &quot;quotes&quot;</B>"
+        ],
+        [
+            "not_contains",
+            "<script>alert(1)</script>"
+        ],
+        [
+            "not_contains",
+            "<tag>"
+        ]
+    ],
+    "GraphvizDumperTest::testDumpFiltersWorkflowLevelMetadata": [
+        [
+            "not_contains",
+            "bg_color"
+        ],
+        [
+            "contains",
+            "<BR/><I>Workflow description</I>"
+        ],
+        [
+            "contains",
+            "extra: value"
+        ],
+        [
+            "not_contains",
+            "bg_color"
+        ],
+        [
+            "contains",
+            "<<B>Title</B>"
+        ],
+        [
+            "contains",
+            "<BR/><I>Workflow description</I>"
+        ]
+    ],
+    "GraphvizDumperTest::testDumpWithListenersFoldsListenersIntoTransitionMetadata": [
+        [
+            "contains",
+            "Listener #0: App\\\\Listener\\\\OnTransition::__invoke()"
+        ],
+        [
+            "contains",
+            "Listener #1: Guard: is_granted(&quot;ROLE_USER&quot;)"
+        ]
+    ],
+    "GraphvizDumperTest::testDumpWithMarking#0": [
+        [
+            "equals",
+            "digraph workflow {\n  ratio=\"compress\" rankdir=\"LR\"\n  node [fontsize=\"9\" fontname=\"Arial\" color=\"#333333\" fillcolor=\"lightblue\" fixedsize=\"false\" width=\"1\"];\n  edge [fontsize=\"9\" fontname=\"Arial\" color=\"#333333\" arrowhead=\"normal\" arrowsize=\"0.5\"];\n\n  place_86f7e437faa5a7fce15d1ddcb9eaeaea377667b8 [label=<<B>a</B>>, shape=circle style=\"filled\"];\n  place_e9d71f5ee7c92d6dc9e92ffdad17b8bd49418f98 [label=<<B>b</B>>, shape=circle color=\"#FF0000\" shape=\"doublecircle\"];\n  place_84a516841ba77a5b4648de2cd0dfcb30ea46dbb4 [label=<<B>c</B>>, shape=circle];\n  place_3c363836cf4e16666669a25da280a1865c2d2874 [label=<<B>d</B>>, shape=circle];\n  place_58e6b3a414a1e090dfc6029add0f3555ccba127f [label=<<B>e</B>>, shape=circle];\n  place_4a0a19218e082a343a1b17e5333409af9d98f0f5 [label=<<B>f</B>>, shape=circle];\n  place_54fd1711209fb1c0781092374132c66e79e2241b [label=<<B>g</B>>, shape=circle];\n  transition_b6589fc6ab0dc82cf12099d1c2d40ab994e8410c [label=<<B>t1</B>>, shape=\"box\" regular=\"1\"];\n  transition_356a192b7913b04c54574d18c28d46e6395428ab [label=<<B>t2</B>>, shape=\"box\" regular=\"1\"];\n  transition_da4b9237bacccdf19c0760cab7aec4a8359010b0 [label=<<B>My custom transition label 1</B>>, shape=\"box\" regular=\"1\"];\n  transition_77de68daecd823babbb58edb1c8e14d7106e83bb [label=<<B>t4</B>>, shape=\"box\" regular=\"1\"];\n  transition_1b6453892473a467d07372d45eb05abc2031647a [label=<<B>t5</B>>, shape=\"box\" regular=\"1\"];\n  transition_ac3478d69a3c81fa62e60f5c3696165a4e5e6ac4 [label=<<B>t6</B>>, shape=\"box\" regular=\"1\"];\n  place_86f7e437faa5a7fce15d1ddcb9eaeaea377667b8 -> transition_b6589fc6ab0dc82cf12099d1c2d40ab994e8410c [style=\"solid\"];\n  transition_b6589fc6ab0dc82cf12099d1c2d40ab994e8410c -> place_e9d71f5ee7c92d6dc9e92ffdad17b8bd49418f98 [style=\"solid\"];\n  transition_b6589fc6ab0dc82cf12099d1c2d40ab994e8410c -> place_84a516841ba77a5b4648de2cd0dfcb30ea46dbb4 [style=\"solid\"];\n  place_e9d71f5ee7c92d6dc9e92ffdad17b8bd49418f98 -> transition_356a192b7913b04c54574d18c28d46e6395428ab [style=\"solid\"];\n  place_84a516841ba77a5b4648de2cd0dfcb30ea46dbb4 -> transition_356a192b7913b04c54574d18c28d46e6395428ab [style=\"solid\"];\n  transition_356a192b7913b04c54574d18c28d46e6395428ab -> place_3c363836cf4e16666669a25da280a1865c2d2874 [style=\"solid\"];\n  place_3c363836cf4e16666669a25da280a1865c2d2874 -> transition_da4b9237bacccdf19c0760cab7aec4a8359010b0 [style=\"solid\"];\n  transition_da4b9237bacccdf19c0760cab7aec4a8359010b0 -> place_58e6b3a414a1e090dfc6029add0f3555ccba127f [style=\"solid\"];\n  place_3c363836cf4e16666669a25da280a1865c2d2874 -> transition_77de68daecd823babbb58edb1c8e14d7106e83bb [style=\"solid\"];\n  transition_77de68daecd823babbb58edb1c8e14d7106e83bb -> place_4a0a19218e082a343a1b17e5333409af9d98f0f5 [style=\"solid\"];\n  place_58e6b3a414a1e090dfc6029add0f3555ccba127f -> transition_1b6453892473a467d07372d45eb05abc2031647a [style=\"solid\"];\n  transition_1b6453892473a467d07372d45eb05abc2031647a -> place_54fd1711209fb1c0781092374132c66e79e2241b [style=\"solid\"];\n  place_4a0a19218e082a343a1b17e5333409af9d98f0f5 -> transition_ac3478d69a3c81fa62e60f5c3696165a4e5e6ac4 [style=\"solid\"];\n  transition_ac3478d69a3c81fa62e60f5c3696165a4e5e6ac4 -> place_54fd1711209fb1c0781092374132c66e79e2241b [style=\"solid\"];\n}\n"
+        ]
+    ],
+    "GraphvizDumperTest::testDumpWithMarking#1": [
+        [
+            "equals",
+            "digraph workflow {\n  ratio=\"compress\" rankdir=\"LR\"\n  node [fontsize=\"9\" fontname=\"Arial\" color=\"#333333\" fillcolor=\"lightblue\" fixedsize=\"false\" width=\"1\"];\n  edge [fontsize=\"9\" fontname=\"Arial\" color=\"#333333\" arrowhead=\"normal\" arrowsize=\"0.5\"];\n\n  place_86f7e437faa5a7fce15d1ddcb9eaeaea377667b8 [label=<<B>a</B>>, shape=circle style=\"filled\"];\n  place_e9d71f5ee7c92d6dc9e92ffdad17b8bd49418f98 [label=<<B>b</B>>, shape=circle];\n  place_84a516841ba77a5b4648de2cd0dfcb30ea46dbb4 [label=<<B>c</B>>, shape=circle color=\"#FF0000\" shape=\"doublecircle\" style=\"filled\" fillcolor=\"DeepSkyBlue\"];\n  transition_b6589fc6ab0dc82cf12099d1c2d40ab994e8410c [label=<<B>My custom transition label 2</B>>, shape=\"box\" regular=\"1\"];\n  transition_356a192b7913b04c54574d18c28d46e6395428ab [label=<<B>t2</B>>, shape=\"box\" regular=\"1\"];\n  place_86f7e437faa5a7fce15d1ddcb9eaeaea377667b8 -> transition_b6589fc6ab0dc82cf12099d1c2d40ab994e8410c [style=\"solid\"];\n  transition_b6589fc6ab0dc82cf12099d1c2d40ab994e8410c -> place_e9d71f5ee7c92d6dc9e92ffdad17b8bd49418f98 [style=\"solid\"];\n  place_e9d71f5ee7c92d6dc9e92ffdad17b8bd49418f98 -> transition_356a192b7913b04c54574d18c28d46e6395428ab [style=\"solid\"];\n  transition_356a192b7913b04c54574d18c28d46e6395428ab -> place_84a516841ba77a5b4648de2cd0dfcb30ea46dbb4 [style=\"solid\"];\n}\n"
+        ]
+    ],
+    "GraphvizDumperTest::testDumpWithMarking#2": [
+        [
+            "equals",
+            "digraph workflow {\n  ratio=\"compress\" rankdir=\"LR\"\n  node [fontsize=\"9\" fontname=\"Arial\" color=\"#333333\" fillcolor=\"lightblue\" fixedsize=\"false\" width=\"1\"];\n  edge [fontsize=\"9\" fontname=\"Arial\" color=\"#333333\" arrowhead=\"normal\" arrowsize=\"0.5\"];\n\n  place_86f7e437faa5a7fce15d1ddcb9eaeaea377667b8 [label=<<B>a</B>>, shape=circle style=\"filled\"];\n  place_e9d71f5ee7c92d6dc9e92ffdad17b8bd49418f98 [label=<<B>b</B>>, shape=circle color=\"#FF0000\" shape=\"doublecircle\"];\n  place_84a516841ba77a5b4648de2cd0dfcb30ea46dbb4 [label=<<B>c</B>>, shape=circle];\n  place_3c363836cf4e16666669a25da280a1865c2d2874 [label=<<B>d</B>>, shape=circle];\n  place_58e6b3a414a1e090dfc6029add0f3555ccba127f [label=<<B>e</B>>, shape=circle];\n  place_4a0a19218e082a343a1b17e5333409af9d98f0f5 [label=<<B>f</B>>, shape=circle];\n  place_54fd1711209fb1c0781092374132c66e79e2241b [label=<<B>g</B>>, shape=circle];\n  transition_b6589fc6ab0dc82cf12099d1c2d40ab994e8410c [label=<<B>t1</B>>, shape=\"box\" regular=\"1\"];\n  transition_356a192b7913b04c54574d18c28d46e6395428ab [label=<<B>t2</B>>, shape=\"box\" regular=\"1\"];\n  transition_da4b9237bacccdf19c0760cab7aec4a8359010b0 [label=<<B>My custom transition label 1</B><BR/>color: Red<BR/>arrow_color: Green>, shape=\"box\" regular=\"1\"];\n  transition_77de68daecd823babbb58edb1c8e14d7106e83bb [label=<<B>t4</B>>, shape=\"box\" regular=\"1\"];\n  transition_1b6453892473a467d07372d45eb05abc2031647a [label=<<B>t5</B>>, shape=\"box\" regular=\"1\"];\n  transition_ac3478d69a3c81fa62e60f5c3696165a4e5e6ac4 [label=<<B>t6</B>>, shape=\"box\" regular=\"1\"];\n  place_86f7e437faa5a7fce15d1ddcb9eaeaea377667b8 -> transition_b6589fc6ab0dc82cf12099d1c2d40ab994e8410c [style=\"solid\"];\n  transition_b6589fc6ab0dc82cf12099d1c2d40ab994e8410c -> place_e9d71f5ee7c92d6dc9e92ffdad17b8bd49418f98 [style=\"solid\"];\n  transition_b6589fc6ab0dc82cf12099d1c2d40ab994e8410c -> place_84a516841ba77a5b4648de2cd0dfcb30ea46dbb4 [style=\"solid\"];\n  place_e9d71f5ee7c92d6dc9e92ffdad17b8bd49418f98 -> transition_356a192b7913b04c54574d18c28d46e6395428ab [style=\"solid\"];\n  place_84a516841ba77a5b4648de2cd0dfcb30ea46dbb4 -> transition_356a192b7913b04c54574d18c28d46e6395428ab [style=\"solid\"];\n  transition_356a192b7913b04c54574d18c28d46e6395428ab -> place_3c363836cf4e16666669a25da280a1865c2d2874 [style=\"solid\"];\n  place_3c363836cf4e16666669a25da280a1865c2d2874 -> transition_da4b9237bacccdf19c0760cab7aec4a8359010b0 [style=\"solid\"];\n  transition_da4b9237bacccdf19c0760cab7aec4a8359010b0 -> place_58e6b3a414a1e090dfc6029add0f3555ccba127f [style=\"solid\"];\n  place_3c363836cf4e16666669a25da280a1865c2d2874 -> transition_77de68daecd823babbb58edb1c8e14d7106e83bb [style=\"solid\"];\n  transition_77de68daecd823babbb58edb1c8e14d7106e83bb -> place_4a0a19218e082a343a1b17e5333409af9d98f0f5 [style=\"solid\"];\n  place_58e6b3a414a1e090dfc6029add0f3555ccba127f -> transition_1b6453892473a467d07372d45eb05abc2031647a [style=\"solid\"];\n  transition_1b6453892473a467d07372d45eb05abc2031647a -> place_54fd1711209fb1c0781092374132c66e79e2241b [style=\"solid\"];\n  place_4a0a19218e082a343a1b17e5333409af9d98f0f5 -> transition_ac3478d69a3c81fa62e60f5c3696165a4e5e6ac4 [style=\"solid\"];\n  transition_ac3478d69a3c81fa62e60f5c3696165a4e5e6ac4 -> place_54fd1711209fb1c0781092374132c66e79e2241b [style=\"solid\"];\n}\n"
+        ]
+    ],
+    "GraphvizDumperTest::testDumpWithMarking#3": [
+        [
+            "equals",
+            "digraph workflow {\n  ratio=\"compress\" rankdir=\"LR\"\n  node [fontsize=\"9\" fontname=\"Arial\" color=\"#333333\" fillcolor=\"lightblue\" fixedsize=\"false\" width=\"1\"];\n  edge [fontsize=\"9\" fontname=\"Arial\" color=\"#333333\" arrowhead=\"normal\" arrowsize=\"0.5\"];\n\n  place_86f7e437faa5a7fce15d1ddcb9eaeaea377667b8 [label=<<B>a</B>>, shape=circle style=\"filled\"];\n  place_e9d71f5ee7c92d6dc9e92ffdad17b8bd49418f98 [label=<<B>b</B>>, shape=circle];\n  place_84a516841ba77a5b4648de2cd0dfcb30ea46dbb4 [label=<<B>c</B><BR/><I>My custom place description</I>>, shape=circle color=\"#FF0000\" shape=\"doublecircle\" style=\"filled\" fillcolor=\"DeepSkyBlue\"];\n  transition_b6589fc6ab0dc82cf12099d1c2d40ab994e8410c [label=<<B>My custom transition label 2</B><BR/>color: Grey<BR/>arrow_color: Purple>, shape=\"box\" regular=\"1\"];\n  transition_356a192b7913b04c54574d18c28d46e6395428ab [label=<<B>t2</B><BR/>arrow_color: Pink>, shape=\"box\" regular=\"1\"];\n  place_86f7e437faa5a7fce15d1ddcb9eaeaea377667b8 -> transition_b6589fc6ab0dc82cf12099d1c2d40ab994e8410c [style=\"solid\"];\n  transition_b6589fc6ab0dc82cf12099d1c2d40ab994e8410c -> place_e9d71f5ee7c92d6dc9e92ffdad17b8bd49418f98 [style=\"solid\"];\n  place_e9d71f5ee7c92d6dc9e92ffdad17b8bd49418f98 -> transition_356a192b7913b04c54574d18c28d46e6395428ab [style=\"solid\"];\n  transition_356a192b7913b04c54574d18c28d46e6395428ab -> place_84a516841ba77a5b4648de2cd0dfcb30ea46dbb4 [style=\"solid\"];\n}\n"
+        ]
+    ],
+    "GraphvizDumperTest::testDumpWithMetadataEdgeCases": [
+        [
+            "equals",
+            "digraph workflow {\n  ratio=\"compress\" rankdir=\"LR\"\n  node [fontsize=\"9\" fontname=\"Arial\" color=\"#333333\" fillcolor=\"lightblue\" fixedsize=\"false\" width=\"1\"];\n  edge [fontsize=\"9\" fontname=\"Arial\" color=\"#333333\" arrowhead=\"normal\" arrowsize=\"0.5\"];\n\n  place_86f7e437faa5a7fce15d1ddcb9eaeaea377667b8 [label=<<B>a</B>>, shape=circle style=\"filled\"];\n  place_e9d71f5ee7c92d6dc9e92ffdad17b8bd49418f98 [label=<<B>b</B>>, shape=circle style=\"filled\" fillcolor=\"Orange\"];\n  place_84a516841ba77a5b4648de2cd0dfcb30ea46dbb4 [label=<<B>c</B><BR/><I>A &lt;bold&gt; description with &quot;special&quot; chars &amp; entities</I>>, shape=circle];\n  place_3c363836cf4e16666669a25da280a1865c2d2874 [label=<<B>d</B><BR/><I>First line\nSecond line</I>>, shape=circle style=\"filled\" fillcolor=\"Lime\"];\n  transition_b6589fc6ab0dc82cf12099d1c2d40ab994e8410c [label=<<B>t1</B>>, shape=\"box\" regular=\"1\"];\n  transition_356a192b7913b04c54574d18c28d46e6395428ab [label=<<B>t2</B>>, shape=\"box\" regular=\"1\"];\n  transition_da4b9237bacccdf19c0760cab7aec4a8359010b0 [label=<<B>t3</B><BR/><I>Transition description</I>>, shape=\"box\" regular=\"1\" style=\"filled\" fillcolor=\"LightCoral\"];\n  place_86f7e437faa5a7fce15d1ddcb9eaeaea377667b8 -> transition_b6589fc6ab0dc82cf12099d1c2d40ab994e8410c [style=\"solid\"];\n  transition_b6589fc6ab0dc82cf12099d1c2d40ab994e8410c -> place_e9d71f5ee7c92d6dc9e92ffdad17b8bd49418f98 [style=\"solid\"];\n  place_e9d71f5ee7c92d6dc9e92ffdad17b8bd49418f98 -> transition_356a192b7913b04c54574d18c28d46e6395428ab [style=\"solid\"];\n  transition_356a192b7913b04c54574d18c28d46e6395428ab -> place_84a516841ba77a5b4648de2cd0dfcb30ea46dbb4 [style=\"solid\"];\n  place_84a516841ba77a5b4648de2cd0dfcb30ea46dbb4 -> transition_da4b9237bacccdf19c0760cab7aec4a8359010b0 [style=\"solid\"];\n  transition_da4b9237bacccdf19c0760cab7aec4a8359010b0 -> place_3c363836cf4e16666669a25da280a1865c2d2874 [style=\"solid\"];\n}\n"
+        ]
+    ],
+    "GraphvizDumperTest::testDumpWithoutMarking#0": [
+        [
+            "equals",
+            "digraph workflow {\n  ratio=\"compress\" rankdir=\"LR\"\n  node [fontsize=\"9\" fontname=\"Arial\" color=\"#333333\" fillcolor=\"lightblue\" fixedsize=\"false\" width=\"1\"];\n  edge [fontsize=\"9\" fontname=\"Arial\" color=\"#333333\" arrowhead=\"normal\" arrowsize=\"0.5\"];\n\n  place_86f7e437faa5a7fce15d1ddcb9eaeaea377667b8 [label=<<B>a</B>>, shape=circle style=\"filled\"];\n  place_e9d71f5ee7c92d6dc9e92ffdad17b8bd49418f98 [label=<<B>b</B>>, shape=circle];\n  place_84a516841ba77a5b4648de2cd0dfcb30ea46dbb4 [label=<<B>c</B>>, shape=circle];\n  place_3c363836cf4e16666669a25da280a1865c2d2874 [label=<<B>d</B>>, shape=circle];\n  place_58e6b3a414a1e090dfc6029add0f3555ccba127f [label=<<B>e</B>>, shape=circle];\n  place_4a0a19218e082a343a1b17e5333409af9d98f0f5 [label=<<B>f</B>>, shape=circle];\n  place_54fd1711209fb1c0781092374132c66e79e2241b [label=<<B>g</B>>, shape=circle];\n  transition_b6589fc6ab0dc82cf12099d1c2d40ab994e8410c [label=<<B>t1</B>>, shape=\"box\" regular=\"1\"];\n  transition_356a192b7913b04c54574d18c28d46e6395428ab [label=<<B>t2</B>>, shape=\"box\" regular=\"1\"];\n  transition_da4b9237bacccdf19c0760cab7aec4a8359010b0 [label=<<B>My custom transition label 1</B>>, shape=\"box\" regular=\"1\"];\n  transition_77de68daecd823babbb58edb1c8e14d7106e83bb [label=<<B>t4</B>>, shape=\"box\" regular=\"1\"];\n  transition_1b6453892473a467d07372d45eb05abc2031647a [label=<<B>t5</B>>, shape=\"box\" regular=\"1\"];\n  transition_ac3478d69a3c81fa62e60f5c3696165a4e5e6ac4 [label=<<B>t6</B>>, shape=\"box\" regular=\"1\"];\n  place_86f7e437faa5a7fce15d1ddcb9eaeaea377667b8 -> transition_b6589fc6ab0dc82cf12099d1c2d40ab994e8410c [style=\"solid\"];\n  transition_b6589fc6ab0dc82cf12099d1c2d40ab994e8410c -> place_e9d71f5ee7c92d6dc9e92ffdad17b8bd49418f98 [style=\"solid\"];\n  transition_b6589fc6ab0dc82cf12099d1c2d40ab994e8410c -> place_84a516841ba77a5b4648de2cd0dfcb30ea46dbb4 [style=\"solid\"];\n  place_e9d71f5ee7c92d6dc9e92ffdad17b8bd49418f98 -> transition_356a192b7913b04c54574d18c28d46e6395428ab [style=\"solid\"];\n  place_84a516841ba77a5b4648de2cd0dfcb30ea46dbb4 -> transition_356a192b7913b04c54574d18c28d46e6395428ab [style=\"solid\"];\n  transition_356a192b7913b04c54574d18c28d46e6395428ab -> place_3c363836cf4e16666669a25da280a1865c2d2874 [style=\"solid\"];\n  place_3c363836cf4e16666669a25da280a1865c2d2874 -> transition_da4b9237bacccdf19c0760cab7aec4a8359010b0 [style=\"solid\"];\n  transition_da4b9237bacccdf19c0760cab7aec4a8359010b0 -> place_58e6b3a414a1e090dfc6029add0f3555ccba127f [style=\"solid\"];\n  place_3c363836cf4e16666669a25da280a1865c2d2874 -> transition_77de68daecd823babbb58edb1c8e14d7106e83bb [style=\"solid\"];\n  transition_77de68daecd823babbb58edb1c8e14d7106e83bb -> place_4a0a19218e082a343a1b17e5333409af9d98f0f5 [style=\"solid\"];\n  place_58e6b3a414a1e090dfc6029add0f3555ccba127f -> transition_1b6453892473a467d07372d45eb05abc2031647a [style=\"solid\"];\n  transition_1b6453892473a467d07372d45eb05abc2031647a -> place_54fd1711209fb1c0781092374132c66e79e2241b [style=\"solid\"];\n  place_4a0a19218e082a343a1b17e5333409af9d98f0f5 -> transition_ac3478d69a3c81fa62e60f5c3696165a4e5e6ac4 [style=\"solid\"];\n  transition_ac3478d69a3c81fa62e60f5c3696165a4e5e6ac4 -> place_54fd1711209fb1c0781092374132c66e79e2241b [style=\"solid\"];\n}\n"
+        ]
+    ],
+    "GraphvizDumperTest::testDumpWithoutMarking#1": [
+        [
+            "equals",
+            "digraph workflow {\n  ratio=\"compress\" rankdir=\"LR\"\n  node [fontsize=\"9\" fontname=\"Arial\" color=\"#333333\" fillcolor=\"lightblue\" fixedsize=\"false\" width=\"1\"];\n  edge [fontsize=\"9\" fontname=\"Arial\" color=\"#333333\" arrowhead=\"normal\" arrowsize=\"0.5\"];\n\n  place_86f7e437faa5a7fce15d1ddcb9eaeaea377667b8 [label=<<B>a</B>>, shape=circle style=\"filled\"];\n  place_e9d71f5ee7c92d6dc9e92ffdad17b8bd49418f98 [label=<<B>b</B>>, shape=circle];\n  place_84a516841ba77a5b4648de2cd0dfcb30ea46dbb4 [label=<<B>c</B>>, shape=circle style=\"filled\" fillcolor=\"DeepSkyBlue\"];\n  transition_b6589fc6ab0dc82cf12099d1c2d40ab994e8410c [label=<<B>My custom transition label 2</B>>, shape=\"box\" regular=\"1\"];\n  transition_356a192b7913b04c54574d18c28d46e6395428ab [label=<<B>t2</B>>, shape=\"box\" regular=\"1\"];\n  place_86f7e437faa5a7fce15d1ddcb9eaeaea377667b8 -> transition_b6589fc6ab0dc82cf12099d1c2d40ab994e8410c [style=\"solid\"];\n  transition_b6589fc6ab0dc82cf12099d1c2d40ab994e8410c -> place_e9d71f5ee7c92d6dc9e92ffdad17b8bd49418f98 [style=\"solid\"];\n  place_e9d71f5ee7c92d6dc9e92ffdad17b8bd49418f98 -> transition_356a192b7913b04c54574d18c28d46e6395428ab [style=\"solid\"];\n  transition_356a192b7913b04c54574d18c28d46e6395428ab -> place_84a516841ba77a5b4648de2cd0dfcb30ea46dbb4 [style=\"solid\"];\n}\n"
+        ]
+    ],
+    "GraphvizDumperTest::testDumpWithoutMarking#2": [
+        [
+            "equals",
+            "digraph workflow {\n  ratio=\"compress\" rankdir=\"LR\"\n  node [fontsize=\"9\" fontname=\"Arial\" color=\"#333333\" fillcolor=\"lightblue\" fixedsize=\"false\" width=\"1\"];\n  edge [fontsize=\"9\" fontname=\"Arial\" color=\"#333333\" arrowhead=\"normal\" arrowsize=\"0.5\"];\n\n  place_86f7e437faa5a7fce15d1ddcb9eaeaea377667b8 [label=<<B>a</B>>, shape=circle style=\"filled\"];\n  place_e9d71f5ee7c92d6dc9e92ffdad17b8bd49418f98 [label=<<B>b</B>>, shape=circle];\n  place_84a516841ba77a5b4648de2cd0dfcb30ea46dbb4 [label=<<B>c</B>>, shape=circle];\n  place_3c363836cf4e16666669a25da280a1865c2d2874 [label=<<B>d</B>>, shape=circle];\n  place_58e6b3a414a1e090dfc6029add0f3555ccba127f [label=<<B>e</B>>, shape=circle];\n  place_4a0a19218e082a343a1b17e5333409af9d98f0f5 [label=<<B>f</B>>, shape=circle];\n  place_54fd1711209fb1c0781092374132c66e79e2241b [label=<<B>g</B>>, shape=circle];\n  transition_b6589fc6ab0dc82cf12099d1c2d40ab994e8410c [label=<<B>t1</B>>, shape=\"box\" regular=\"1\"];\n  transition_356a192b7913b04c54574d18c28d46e6395428ab [label=<<B>t2</B>>, shape=\"box\" regular=\"1\"];\n  transition_da4b9237bacccdf19c0760cab7aec4a8359010b0 [label=<<B>My custom transition label 1</B><BR/>color: Red<BR/>arrow_color: Green>, shape=\"box\" regular=\"1\"];\n  transition_77de68daecd823babbb58edb1c8e14d7106e83bb [label=<<B>t4</B>>, shape=\"box\" regular=\"1\"];\n  transition_1b6453892473a467d07372d45eb05abc2031647a [label=<<B>t5</B>>, shape=\"box\" regular=\"1\"];\n  transition_ac3478d69a3c81fa62e60f5c3696165a4e5e6ac4 [label=<<B>t6</B>>, shape=\"box\" regular=\"1\"];\n  place_86f7e437faa5a7fce15d1ddcb9eaeaea377667b8 -> transition_b6589fc6ab0dc82cf12099d1c2d40ab994e8410c [style=\"solid\"];\n  transition_b6589fc6ab0dc82cf12099d1c2d40ab994e8410c -> place_e9d71f5ee7c92d6dc9e92ffdad17b8bd49418f98 [style=\"solid\"];\n  transition_b6589fc6ab0dc82cf12099d1c2d40ab994e8410c -> place_84a516841ba77a5b4648de2cd0dfcb30ea46dbb4 [style=\"solid\"];\n  place_e9d71f5ee7c92d6dc9e92ffdad17b8bd49418f98 -> transition_356a192b7913b04c54574d18c28d46e6395428ab [style=\"solid\"];\n  place_84a516841ba77a5b4648de2cd0dfcb30ea46dbb4 -> transition_356a192b7913b04c54574d18c28d46e6395428ab [style=\"solid\"];\n  transition_356a192b7913b04c54574d18c28d46e6395428ab -> place_3c363836cf4e16666669a25da280a1865c2d2874 [style=\"solid\"];\n  place_3c363836cf4e16666669a25da280a1865c2d2874 -> transition_da4b9237bacccdf19c0760cab7aec4a8359010b0 [style=\"solid\"];\n  transition_da4b9237bacccdf19c0760cab7aec4a8359010b0 -> place_58e6b3a414a1e090dfc6029add0f3555ccba127f [style=\"solid\"];\n  place_3c363836cf4e16666669a25da280a1865c2d2874 -> transition_77de68daecd823babbb58edb1c8e14d7106e83bb [style=\"solid\"];\n  transition_77de68daecd823babbb58edb1c8e14d7106e83bb -> place_4a0a19218e082a343a1b17e5333409af9d98f0f5 [style=\"solid\"];\n  place_58e6b3a414a1e090dfc6029add0f3555ccba127f -> transition_1b6453892473a467d07372d45eb05abc2031647a [style=\"solid\"];\n  transition_1b6453892473a467d07372d45eb05abc2031647a -> place_54fd1711209fb1c0781092374132c66e79e2241b [style=\"solid\"];\n  place_4a0a19218e082a343a1b17e5333409af9d98f0f5 -> transition_ac3478d69a3c81fa62e60f5c3696165a4e5e6ac4 [style=\"solid\"];\n  transition_ac3478d69a3c81fa62e60f5c3696165a4e5e6ac4 -> place_54fd1711209fb1c0781092374132c66e79e2241b [style=\"solid\"];\n}\n"
+        ]
+    ],
+    "GraphvizDumperTest::testDumpWithoutMarking#3": [
+        [
+            "equals",
+            "digraph workflow {\n  ratio=\"compress\" rankdir=\"LR\"\n  node [fontsize=\"9\" fontname=\"Arial\" color=\"#333333\" fillcolor=\"lightblue\" fixedsize=\"false\" width=\"1\"];\n  edge [fontsize=\"9\" fontname=\"Arial\" color=\"#333333\" arrowhead=\"normal\" arrowsize=\"0.5\"];\n\n  place_86f7e437faa5a7fce15d1ddcb9eaeaea377667b8 [label=<<B>a</B>>, shape=circle style=\"filled\"];\n  place_e9d71f5ee7c92d6dc9e92ffdad17b8bd49418f98 [label=<<B>b</B>>, shape=circle];\n  place_84a516841ba77a5b4648de2cd0dfcb30ea46dbb4 [label=<<B>c</B><BR/><I>My custom place description</I>>, shape=circle style=\"filled\" fillcolor=\"DeepSkyBlue\"];\n  transition_b6589fc6ab0dc82cf12099d1c2d40ab994e8410c [label=<<B>My custom transition label 2</B><BR/>color: Grey<BR/>arrow_color: Purple>, shape=\"box\" regular=\"1\"];\n  transition_356a192b7913b04c54574d18c28d46e6395428ab [label=<<B>t2</B><BR/>arrow_color: Pink>, shape=\"box\" regular=\"1\"];\n  place_86f7e437faa5a7fce15d1ddcb9eaeaea377667b8 -> transition_b6589fc6ab0dc82cf12099d1c2d40ab994e8410c [style=\"solid\"];\n  transition_b6589fc6ab0dc82cf12099d1c2d40ab994e8410c -> place_e9d71f5ee7c92d6dc9e92ffdad17b8bd49418f98 [style=\"solid\"];\n  place_e9d71f5ee7c92d6dc9e92ffdad17b8bd49418f98 -> transition_356a192b7913b04c54574d18c28d46e6395428ab [style=\"solid\"];\n  transition_356a192b7913b04c54574d18c28d46e6395428ab -> place_84a516841ba77a5b4648de2cd0dfcb30ea46dbb4 [style=\"solid\"];\n}\n"
+        ]
+    ],
+    "MermaidDumperTest::testDumpAsStateMachine#0": [
+        [
+            "equals",
+            "graph LR\nplace0([\"a\"])\nplace1((\"b\"))\nplace2((\"c\"))\nplace3((\"d\"))\nplace0-->|\"t1\"|place1\nplace3-->|\"My custom transition label 3\"|place1\nlinkStyle 1 stroke:Grey\nplace1-->|\"t2\"|place2\nplace1-->|\"t3\"|place3"
+        ]
+    ],
+    "MermaidDumperTest::testDumpWithReservedWordsAsPlacenames#0": [
+        [
+            "equals",
+            "graph LR\nplace0([\"start\"])\nplace1((\"subgraph\"))\nplace2((\"end\"))\nplace3((\"finish\"))\ntransition0[\"t0\"]\nplace0-->transition0\ntransition0-->place2\nplace1-->transition0\ntransition1[\"t1\"]\nplace2-->transition1\ntransition1-->place3"
+        ]
+    ],
+    "MermaidDumperTest::testDumpWithoutMarking#0": [
+        [
+            "equals",
+            "graph LR\nplace0([\"a\"])\nplace1((\"b\"))\nplace2((\"c\"))\nplace3((\"d\"))\nplace4((\"e\"))\nplace5((\"f\"))\nplace6((\"g\"))\ntransition0[\"t1\"]\nplace0-->transition0\ntransition0-->place1\ntransition0-->place2\ntransition1[\"t2\"]\nplace1-->transition1\ntransition1-->place3\nplace2-->transition1\ntransition2[\"My custom transition label 1\"]\nplace3-->transition2\nlinkStyle 6 stroke:Red\ntransition2-->place4\nlinkStyle 7 stroke:Red\ntransition3[\"t4\"]\nplace3-->transition3\ntransition3-->place5\ntransition4[\"t5\"]\nplace4-->transition4\ntransition4-->place6\ntransition5[\"t6\"]\nplace5-->transition5\ntransition5-->place6"
+        ]
+    ],
+    "MermaidDumperTest::testDumpWithoutMarking#1": [
+        [
+            "equals",
+            "graph LR\nplace0([\"a\"])\nplace1((\"b\"))\nplace2((\"c\"))\ntransition0[\"a_to_bc\"]\nplace0-->transition0\ntransition0-->place1\ntransition0-->place2\ntransition1[\"b_to_c\"]\nplace1-->transition1\ntransition1-->place2\ntransition2[\"to_a\"]\nplace1-->transition2\ntransition2-->place0\ntransition3[\"to_a\"]\nplace2-->transition3\ntransition3-->place0"
+        ]
+    ],
+    "MermaidDumperTest::testDumpWithoutMarking#2": [
+        [
+            "equals",
+            "graph LR\nplace0([\"a\"])\nplace1((\"b\"))\nplace2((\"c\"))\nstyle place2 fill:DeepSkyBlue\ntransition0[\"My custom transition label 2\"]\nplace0-->transition0\nlinkStyle 0 stroke:Grey\ntransition0-->place1\nlinkStyle 1 stroke:Grey\ntransition1[\"t2\"]\nplace1-->transition1\ntransition1-->place2"
+        ]
+    ],
+    "MermaidDumperTest::testDumpWorkflowWithMarking#0": [
+        [
+            "equals",
+            "graph LR\nplace0([\"a\"])\nplace1((\"b\"))\nstyle place1 stroke-width:4px\nplace2((\"c\"))\nstyle place2 fill:DeepSkyBlue,stroke-width:4px\ntransition0[\"My custom transition label 2\"]\nplace0-->transition0\nlinkStyle 0 stroke:Grey\ntransition0-->place1\nlinkStyle 1 stroke:Grey\ntransition1[\"t2\"]\nplace1-->transition1\ntransition1-->place2"
+        ]
+    ],
+    "MermaidDumperTest::testLabelCannotEndItsOwnNode": [
+        [
+            "contains",
+            "place1((\"a#35;quot;]-->EVIL[x\"))"
+        ]
+    ],
+    "PlantUmlDumperTest::testDumpStateMachineWithoutMarking#0": [
+        [
+            "equals",
+            "@startuml\nallow_mixing\ntitle SimpleDiagram\nskinparam titleBorderRoundCorner 15\nskinparam titleBorderThickness 2\nskinparam state {\n    BackgroundColor<<initial>> #87b741\n    BackgroundColor<<marked>> #3887C6\n    BorderColor #3887C6\n    BorderColor<<marked>> Black\n    FontColor<<marked>> White\n}\nstate \"a\" <<initial>>\nstate \"b\"\nstate \"c\"\nstate \"d\"\n\"a\" --> \"b\": \"t1\"\n\"d\" -[#Red]-> \"b\": \"<font color=Grey>My custom transition</font>\\n<font color=Grey>label 3</font>\"\n\"b\" -[#Blue]-> \"c\": \"t2\"\n\"b\" --> \"d\": \"t3\"\n@enduml\n"
+        ]
+    ],
+    "PlantUmlDumperTest::testDumpStateMachineWithoutMarking#1": [
+        [
+            "equals",
+            "@startuml\nallow_mixing\ntitle SimpleDiagram\nskinparam titleBorderRoundCorner 15\nskinparam titleBorderThickness 2\nskinparam state {\n    BackgroundColor<<initial>> #87b741\n    BackgroundColor<<marked>> #3887C6\n    BorderColor #3887C6\n    BorderColor<<marked>> Black\n    FontColor<<marked>> White\n}\nstate \"a\" <<initial>>\nstate \"b\"\nstate \"c\" <<marked>>\nstate \"d\"\n\"a\" --> \"b\": \"t1\"\n\"d\" -[#Red]-> \"b\": \"<font color=Grey>My custom transition</font>\\n<font color=Grey>label 3</font>\"\n\"b\" -[#Blue]-> \"c\": \"t2\"\n\"b\" --> \"d\": \"t3\"\n@enduml\n"
+        ]
+    ],
+    "PlantUmlDumperTest::testDumpWorkflowWithSpacesInTheStateNamesAndDescription": [
+        [
+            "equals",
+            "@startuml\nallow_mixing\ntitle SimpleDiagram\nskinparam titleBorderRoundCorner 15\nskinparam titleBorderThickness 2\nskinparam state {\n    BackgroundColor<<initial>> #87b741\n    BackgroundColor<<marked>> #3887C6\n    BorderColor #3887C6\n    BorderColor<<marked>> Black\n    FontColor<<marked>> White\n}\nskinparam agent {\n    BackgroundColor #ffffff\n    BorderColor #3887C6\n}\nstate \"place a\" <<initial>>\n\"place a\" : My custom\n\"place a\" : place description\nstate \"place b\"\nagent \"t 1\"\n\"place a\" --> \"t 1\"\n\"t 1\" --> \"place b\"\n@enduml\n"
+        ]
+    ],
+    "PlantUmlDumperTest::testDumpWorkflowWithoutMarking#0": [
+        [
+            "equals",
+            "@startuml\nallow_mixing\ntitle SimpleDiagram\nskinparam titleBorderRoundCorner 15\nskinparam titleBorderThickness 2\nskinparam state {\n    BackgroundColor<<initial>> #87b741\n    BackgroundColor<<marked>> #3887C6\n    BorderColor #3887C6\n    BorderColor<<marked>> Black\n    FontColor<<marked>> White\n    BackgroundColor<<DeepSkyBlue>> DeepSkyBlue\n}\nskinparam agent {\n    BackgroundColor #ffffff\n    BorderColor #3887C6\n}\nstate \"a\" <<initial>>\nstate \"b\"\nstate \"c\" <<DeepSkyBlue>>\n\"c\" : My custom place description\nagent \"t1\"\nagent \"t2\"\n\"a\" -[#Purple]-> \"t1\": \"<font color=Grey>My custom transition label 2</font>\"\n\"t1\" -[#Purple]-> \"b\": \"<font color=Grey>My custom transition label 2</font>\"\n\"b\" -[#Pink]-> \"t2\"\n\"t2\" -[#Pink]-> \"c\"\n@enduml\n"
+        ]
+    ],
+    "PlantUmlDumperTest::testDumpWorkflowWithoutMarking#1": [
+        [
+            "equals",
+            "@startuml\nallow_mixing\ntitle ComplexDiagram\nskinparam titleBorderRoundCorner 15\nskinparam titleBorderThickness 2\nskinparam state {\n    BackgroundColor<<initial>> #87b741\n    BackgroundColor<<marked>> #3887C6\n    BorderColor #3887C6\n    BorderColor<<marked>> Black\n    FontColor<<marked>> White\n}\nskinparam agent {\n    BackgroundColor #ffffff\n    BorderColor #3887C6\n}\nstate \"a\" <<initial>>\nstate \"b\"\nstate \"c\"\nstate \"d\"\nstate \"e\"\nstate \"f\"\nstate \"g\"\nagent \"t1\"\nagent \"t2\"\nagent \"t3\"\nagent \"t4\"\nagent \"t5\"\nagent \"t6\"\n\"a\" --> \"t1\"\n\"t1\" --> \"b\"\n\"t1\" --> \"c\"\n\"b\" --> \"t2\"\n\"t2\" --> \"d\"\n\"c\" --> \"t2\"\n\"d\" -[#Green]-> \"t3\": \"<font color=Red>My custom transition label 1</font>\"\n\"t3\" -[#Green]-> \"e\": \"<font color=Red>My custom transition label 1</font>\"\n\"d\" --> \"t4\"\n\"t4\" --> \"f\"\n\"e\" --> \"t5\"\n\"t5\" --> \"g\"\n\"f\" --> \"t6\"\n\"t6\" --> \"g\"\n@enduml\n"
+        ]
+    ],
+    "PlantUmlDumperTest::testDumpWorkflowWithoutMarking#2": [
+        [
+            "equals",
+            "@startuml\nallow_mixing\ntitle SimpleDiagram\nskinparam titleBorderRoundCorner 15\nskinparam titleBorderThickness 2\nskinparam state {\n    BackgroundColor<<initial>> #87b741\n    BackgroundColor<<marked>> #3887C6\n    BorderColor #3887C6\n    BorderColor<<marked>> Black\n    FontColor<<marked>> White\n    BackgroundColor<<DeepSkyBlue>> DeepSkyBlue\n}\nskinparam agent {\n    BackgroundColor #ffffff\n    BorderColor #3887C6\n}\nstate \"a\" <<initial>>\nstate \"b\" <<marked>>\nstate \"c\" <<DeepSkyBlue>>\n\"c\" : My custom place description\nagent \"t1\"\nagent \"t2\"\n\"a\" -[#Purple]-> \"t1\": \"<font color=Grey>My custom transition label 2</font>\"\n\"t1\" -[#Purple]-> \"b\": \"<font color=Grey>My custom transition label 2</font>\"\n\"b\" -[#Pink]-> \"t2\"\n\"t2\" -[#Pink]-> \"c\"\n@enduml\n"
+        ]
+    ],
+    "PlantUmlDumperTest::testDumpWorkflowWithoutMarking#3": [
+        [
+            "equals",
+            "@startuml\nallow_mixing\ntitle ComplexDiagram\nskinparam titleBorderRoundCorner 15\nskinparam titleBorderThickness 2\nskinparam state {\n    BackgroundColor<<initial>> #87b741\n    BackgroundColor<<marked>> #3887C6\n    BorderColor #3887C6\n    BorderColor<<marked>> Black\n    FontColor<<marked>> White\n}\nskinparam agent {\n    BackgroundColor #ffffff\n    BorderColor #3887C6\n}\nstate \"a\" <<initial>>\nstate \"b\"\nstate \"c\" <<marked>>\nstate \"d\"\nstate \"e\" <<marked>>\nstate \"f\"\nstate \"g\"\nagent \"t1\"\nagent \"t2\"\nagent \"t3\"\nagent \"t4\"\nagent \"t5\"\nagent \"t6\"\n\"a\" --> \"t1\"\n\"t1\" --> \"b\"\n\"t1\" --> \"c\"\n\"b\" --> \"t2\"\n\"t2\" --> \"d\"\n\"c\" --> \"t2\"\n\"d\" -[#Green]-> \"t3\": \"<font color=Red>My custom transition label 1</font>\"\n\"t3\" -[#Green]-> \"e\": \"<font color=Red>My custom transition label 1</font>\"\n\"d\" --> \"t4\"\n\"t4\" --> \"f\"\n\"e\" --> \"t5\"\n\"t5\" --> \"g\"\n\"f\" --> \"t6\"\n\"t6\" --> \"g\"\n@enduml\n"
+        ]
+    ],
+    "StateMachineGraphvizDumperTest::testDumpWithMarking": [
+        [
+            "equals",
+            "digraph workflow {\n  ratio=\"compress\" rankdir=\"LR\"\n  node [fontsize=\"9\" fontname=\"Arial\" color=\"#333333\" fillcolor=\"lightblue\" fixedsize=\"false\" width=\"1\"];\n  edge [fontsize=\"9\" fontname=\"Arial\" color=\"#333333\" arrowhead=\"normal\" arrowsize=\"0.5\"];\n\n  place_86f7e437faa5a7fce15d1ddcb9eaeaea377667b8 [label=<<B>a</B>>, shape=circle style=\"filled\"];\n  place_e9d71f5ee7c92d6dc9e92ffdad17b8bd49418f98 [label=<<B>b</B>>, shape=circle color=\"#FF0000\" shape=\"doublecircle\"];\n  place_84a516841ba77a5b4648de2cd0dfcb30ea46dbb4 [label=<<B>c</B>>, shape=circle];\n  place_3c363836cf4e16666669a25da280a1865c2d2874 [label=<<B>d</B>>, shape=circle];\n  place_86f7e437faa5a7fce15d1ddcb9eaeaea377667b8 -> place_e9d71f5ee7c92d6dc9e92ffdad17b8bd49418f98 [label=\"t1\" style=\"solid\"];\n  place_3c363836cf4e16666669a25da280a1865c2d2874 -> place_e9d71f5ee7c92d6dc9e92ffdad17b8bd49418f98 [label=\"My custom transition\nlabel 3\" style=\"solid\" fontcolor=\"Grey\" color=\"Red\"];\n  place_e9d71f5ee7c92d6dc9e92ffdad17b8bd49418f98 -> place_84a516841ba77a5b4648de2cd0dfcb30ea46dbb4 [label=\"t2\" style=\"solid\" color=\"Blue\"];\n  place_e9d71f5ee7c92d6dc9e92ffdad17b8bd49418f98 -> place_3c363836cf4e16666669a25da280a1865c2d2874 [label=\"t3\" style=\"solid\"];\n}\n"
+        ]
+    ],
+    "StateMachineGraphvizDumperTest::testDumpWithMetadata": [
+        [
+            "contains",
+            "fillcolor=\"Gold\""
+        ],
+        [
+            "not_contains",
+            "bg_color"
+        ],
+        [
+            "contains",
+            "<I>Initial state</I>"
+        ],
+        [
+            "contains",
+            "fillcolor=\"LimeGreen\""
+        ]
+    ],
+    "StateMachineGraphvizDumperTest::testDumpWithoutMarking": [
+        [
+            "equals",
+            "digraph workflow {\n  ratio=\"compress\" rankdir=\"LR\"\n  node [fontsize=\"9\" fontname=\"Arial\" color=\"#333333\" fillcolor=\"lightblue\" fixedsize=\"false\" width=\"1\"];\n  edge [fontsize=\"9\" fontname=\"Arial\" color=\"#333333\" arrowhead=\"normal\" arrowsize=\"0.5\"];\n\n  place_86f7e437faa5a7fce15d1ddcb9eaeaea377667b8 [label=<<B>a</B>>, shape=circle style=\"filled\"];\n  place_e9d71f5ee7c92d6dc9e92ffdad17b8bd49418f98 [label=<<B>b</B>>, shape=circle];\n  place_84a516841ba77a5b4648de2cd0dfcb30ea46dbb4 [label=<<B>c</B>>, shape=circle];\n  place_3c363836cf4e16666669a25da280a1865c2d2874 [label=<<B>d</B>>, shape=circle];\n  place_86f7e437faa5a7fce15d1ddcb9eaeaea377667b8 -> place_e9d71f5ee7c92d6dc9e92ffdad17b8bd49418f98 [label=\"t1\" style=\"solid\"];\n  place_3c363836cf4e16666669a25da280a1865c2d2874 -> place_e9d71f5ee7c92d6dc9e92ffdad17b8bd49418f98 [label=\"My custom transition\nlabel 3\" style=\"solid\" fontcolor=\"Grey\" color=\"Red\"];\n  place_e9d71f5ee7c92d6dc9e92ffdad17b8bd49418f98 -> place_84a516841ba77a5b4648de2cd0dfcb30ea46dbb4 [label=\"t2\" style=\"solid\" color=\"Blue\"];\n  place_e9d71f5ee7c92d6dc9e92ffdad17b8bd49418f98 -> place_3c363836cf4e16666669a25da280a1865c2d2874 [label=\"t3\" style=\"solid\"];\n}\n"
+        ]
+    ]
+}
