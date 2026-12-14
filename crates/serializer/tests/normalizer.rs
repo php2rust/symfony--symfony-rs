@@ -17,6 +17,7 @@ mod form_error_normalizer_test;
 mod get_set_method_normalizer_test;
 mod json_serializable_normalizer_test;
 mod map_denormalization_test;
+mod mime_message_normalizer_test;
 mod number_normalizer_test;
 pub mod object_normalizer_test;
 mod object_to_populate_trait_test;

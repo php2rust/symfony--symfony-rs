@@ -1697,3 +1697,216 @@ fn testCircularParentDefinitionsAreLeftToResolveChildDefinitionsPass() {
         "{error:?}"
     );
 }
+
+/// `testNamedSerializerMimeMessageNormalizersDoNotShareState($namedSerializerFirst)`:
+/// the e-mail is a value of the Rust Mime component, given to the
+/// serializers as a PHP object (`symfony_serializer::mime`).
+#[rstest::rstest]
+#[case::default_first(false)]
+#[case::named_first(true)]
+fn testNamedSerializerMimeMessageNormalizersDoNotShareState(#[case] named_serializer_first: bool) {
+    use std::sync::Arc;
+
+    use symfony_dependency_injection::InvalidBehavior;
+    use symfony_dependency_injection::compiler::{Pass, PassType};
+    use symfony_mime::{AnyMessage, Email};
+    use symfony_property_access::dependency_injection as property_access_dependency_injection;
+    use symfony_serializer::dependency_injection::service_objects::ComponentObject;
+    use symfony_serializer::mime;
+
+    // The reflection of the classes the passes read, then the objects the
+    // compiled container creates.
+    let Ok(mut registry) = Arc::try_unwrap(serializer_classes()) else {
+        unreachable!("a new registry")
+    };
+    let default_context = || {
+        ParameterMetadata::new("defaultContext", Some("array"))
+            .with_default(Value::Array(PhpArray::new()))
+    };
+    registry.add_class(
+        ClassMetadata::class("Symfony\\Component\\Serializer\\Normalizer\\DateTimeNormalizer")
+            .with_method(
+                MethodMetadata::public("__construct").with_parameters(vec![default_context()]),
+            ),
+    );
+    registry.add_class(
+        ClassMetadata::class("Symfony\\Component\\Serializer\\Encoder\\JsonEncoder").with_method(
+            MethodMetadata::public("__construct").with_parameters(vec![
+                ParameterMetadata::new(
+                    "encodingImpl",
+                    Some("?Symfony\\Component\\Serializer\\Encoder\\JsonEncode"),
+                )
+                .with_default(Value::Null),
+                ParameterMetadata::new(
+                    "decodingImpl",
+                    Some("?Symfony\\Component\\Serializer\\Encoder\\JsonDecode"),
+                )
+                .with_default(Value::Null),
+                default_context(),
+            ]),
+        ),
+    );
+    registry.add_class(
+        ClassMetadata::class("Symfony\\Component\\Serializer\\Normalizer\\MimeMessageNormalizer")
+            .with_method(MethodMetadata::public("__construct").with_parameters(vec![
+                ParameterMetadata::new("normalizer", Some(PROPERTY_NORMALIZER)),
+            ])),
+    );
+    property_access_dependency_injection::register_classes(&mut registry);
+    symfony_serializer::dependency_injection::register_classes(&mut registry);
+    let mut container = container(false);
+    container.set_class_registry(Arc::new(registry));
+    container
+        .set_parameter(
+            ".serializer.named_serializers",
+            php_array![
+                "api" => php_array![
+                    "name_converter" => "some.converter",
+                    "default_context" => php_array!["datetime_format" => "Y", "skip_null_values" => true],
+                ],
+            ],
+        )
+        .unwrap();
+
+    container
+        .register("serializer", Some(SERIALIZER))
+        .unwrap()
+        .set_arguments(php_array![
+            PhpArray::new(),
+            PhpArray::new(),
+            PhpArray::new()
+        ])
+        .set_public(true);
+    container
+        .register(
+            "metadata.loader",
+            Some("Symfony\\Component\\Serializer\\Mapping\\Loader\\AttributeLoader"),
+        )
+        .unwrap();
+    container
+        .register(
+            "metadata.factory",
+            Some("Symfony\\Component\\Serializer\\Mapping\\Factory\\ClassMetadataFactory"),
+        )
+        .unwrap()
+        .set_arguments(php_array![reference("metadata.loader")]);
+    container
+        .register(
+            "serializer.name_converter.metadata_aware.abstract",
+            Some("Symfony\\Component\\Serializer\\NameConverter\\MetadataAwareNameConverter"),
+        )
+        .unwrap()
+        .set_abstract(true)
+        .set_arguments(php_array![reference("metadata.factory")]);
+    container
+        .register_child(
+            "serializer.name_converter.metadata_aware",
+            "serializer.name_converter.metadata_aware.abstract",
+        )
+        .unwrap();
+    container
+        .register(
+            "some.converter",
+            Some(
+                "Symfony\\Component\\Serializer\\NameConverter\\CamelCaseToSnakeCaseNameConverter",
+            ),
+        )
+        .unwrap();
+    container
+        .register("serializer.normalizer.property", Some(PROPERTY_NORMALIZER))
+        .unwrap()
+        .set_arguments(php_array![
+            Value::Null,
+            reference("serializer.name_converter.metadata_aware"),
+            Value::Null,
+            Value::Null,
+            Value::Null,
+        ]);
+    container
+        .register(
+            "serializer.normalizer.mime_message",
+            Some("Symfony\\Component\\Serializer\\Normalizer\\MimeMessageNormalizer"),
+        )
+        .unwrap()
+        .set_arguments(php_array![reference("serializer.normalizer.property")])
+        .add_tag("serializer.normalizer", php_array!["serializer" => "*"]);
+    container
+        .register(
+            "serializer.normalizer.datetime",
+            Some("Symfony\\Component\\Serializer\\Normalizer\\DateTimeNormalizer"),
+        )
+        .unwrap()
+        .add_tag("serializer.normalizer", php_array!["serializer" => "*"]);
+    container
+        .register(
+            "serializer.encoder.json",
+            Some("Symfony\\Component\\Serializer\\Encoder\\JsonEncoder"),
+        )
+        .unwrap()
+        .set_arguments(php_array![Value::Null, Value::Null])
+        .add_tag("serializer.encoder", php_array!["serializer" => "*"]);
+
+    SerializerPass::new().process(&mut container).unwrap();
+    container
+        .get_definition("serializer.api")
+        .unwrap()
+        .set_public(true);
+    container
+        .add_compiler_pass(
+            Pass::new(NamedSerializerNestedNormalizersPass::new()),
+            PassType::BeforeRemoving,
+            0,
+        )
+        .unwrap();
+    container.compile(false).unwrap();
+
+    let mut get = |id: &str| {
+        container
+            .get(id, InvalidBehavior::Exception)
+            .unwrap()
+            .unwrap()
+    };
+    let (first, second) = if named_serializer_first {
+        ("serializer.api", "serializer")
+    } else {
+        ("serializer", "serializer.api")
+    };
+    get(first);
+    get(second);
+
+    let mut email = Email::default();
+    email.text(Some("Body".into()), "utf-8").unwrap();
+    email
+        .date(php_date::DateTimeImmutable::new("2020-01-02 03:04:05 +00:00", None).unwrap())
+        .unwrap();
+    let email = mime::message_to_value(&AnyMessage::from(email)).unwrap();
+    let normalize = |service: &Value| {
+        ComponentObject::of(service)
+            .unwrap()
+            .as_normalizer()
+            .unwrap()
+            .normalize(&email, None, &PhpArray::new())
+            .unwrap()
+    };
+    let default_data = normalize(&get("serializer"));
+    let named_data = normalize(&get("serializer.api"));
+
+    let has = |data: &Value, key: &str| data.as_array().unwrap().get(&Key::from(key)).is_some();
+    let date = |data: &Value, key: &str| {
+        let item = |value: &Value, key: Key| value.as_array().unwrap().get(&key).unwrap().clone();
+        let header = item(
+            &item(&item(data, Key::from("headers")), Key::from("date")),
+            Key::Int(0),
+        );
+        item(&header, Key::from(key))
+    };
+    assert!(has(&default_data, "textCharset"));
+    assert!(has(&default_data, "html"));
+    assert_eq!(
+        Value::from("2020-01-02T03:04:05+00:00"),
+        date(&default_data, "dateTime")
+    );
+    assert!(has(&named_data, "text_charset"));
+    assert!(!has(&named_data, "html"));
+    assert_eq!(Value::from("2020"), date(&named_data, "date_time"));
+}
