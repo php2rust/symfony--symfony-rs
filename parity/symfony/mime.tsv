@@ -27,19 +27,19 @@ Tests/CharacterStreamTest.php	CharacterStreamTest::testPointerOffsetCanBeSet	por
 Tests/CharacterStreamTest.php	CharacterStreamTest::testReadCharactersAreInTact	ported	crates/mime/tests/character_stream_test.rs::testReadCharactersAreInTact
 Tests/CharacterStreamTest.php	CharacterStreamTest::testRequestingByteArrayCountPastEndOfStream	ported	crates/mime/tests/character_stream_test.rs::testRequestingByteArrayCountPastEndOfStream
 Tests/CharacterStreamTest.php	CharacterStreamTest::testRequestingLargeCharCountPastEndOfStream	ported	crates/mime/tests/character_stream_test.rs::testRequestingLargeCharCountPastEndOfStream
-Tests/Crypto/DkimSignerTest.php	DkimSignerTest::testCanonicalizeHeader	pending	
-Tests/Crypto/DkimSignerTest.php	DkimSignerTest::testSign	pending	
-Tests/Crypto/DkimSignerTest.php	DkimSignerTest::testSignWithUnsupportedAlgorithm	pending	
-Tests/Crypto/SMimeEncrypterTest.php	SMimeEncrypterTest::testEncryptMessage	pending	
-Tests/Crypto/SMimeEncrypterTest.php	SMimeEncrypterTest::testEncryptMessageWithMultipleCerts	pending	
-Tests/Crypto/SMimeEncrypterTest.php	SMimeEncrypterTest::testEncryptSignedMessage	pending	
-Tests/Crypto/SMimeSignerTest.php	SMimeSignerTest::testProperSerialiable	pending	
-Tests/Crypto/SMimeSignerTest.php	SMimeSignerTest::testSignEncryptedMessage	pending	
-Tests/Crypto/SMimeSignerTest.php	SMimeSignerTest::testSignedMessage	pending	
-Tests/Crypto/SMimeSignerTest.php	SMimeSignerTest::testSignedMessageExtraCerts	pending	
-Tests/Crypto/SMimeSignerTest.php	SMimeSignerTest::testSignedMessageWithAttachments	pending	
-Tests/Crypto/SMimeSignerTest.php	SMimeSignerTest::testSignedMessageWithBcc	pending	
-Tests/Crypto/SMimeSignerTest.php	SMimeSignerTest::testSignedMessageWithPassphrase	pending	
+Tests/Crypto/DkimSignerTest.php	DkimSignerTest::testCanonicalizeHeader	ported	crates/mime/tests/crypto/dkim_signer_test.rs::testCanonicalizeHeader
+Tests/Crypto/DkimSignerTest.php	DkimSignerTest::testSign	ported	crates/mime/tests/crypto/dkim_signer_test.rs::testSign
+Tests/Crypto/DkimSignerTest.php	DkimSignerTest::testSignWithUnsupportedAlgorithm	ported	crates/mime/tests/crypto/dkim_signer_test.rs::testSignWithUnsupportedAlgorithm
+Tests/Crypto/SMimeEncrypterTest.php	SMimeEncrypterTest::testEncryptMessage	ported	crates/mime/tests/crypto/smime_encrypter_test.rs::testEncryptMessage
+Tests/Crypto/SMimeEncrypterTest.php	SMimeEncrypterTest::testEncryptMessageWithMultipleCerts	ported	crates/mime/tests/crypto/smime_encrypter_test.rs::testEncryptMessageWithMultipleCerts
+Tests/Crypto/SMimeEncrypterTest.php	SMimeEncrypterTest::testEncryptSignedMessage	ported	crates/mime/tests/crypto/smime_encrypter_test.rs::testEncryptSignedMessage
+Tests/Crypto/SMimeSignerTest.php	SMimeSignerTest::testProperSerialiable	ported	crates/mime/tests/crypto/smime_signer_test.rs::testProperSerialiable
+Tests/Crypto/SMimeSignerTest.php	SMimeSignerTest::testSignEncryptedMessage	ported	crates/mime/tests/crypto/smime_signer_test.rs::testSignEncryptedMessage
+Tests/Crypto/SMimeSignerTest.php	SMimeSignerTest::testSignedMessage	ported	crates/mime/tests/crypto/smime_signer_test.rs::testSignedMessage
+Tests/Crypto/SMimeSignerTest.php	SMimeSignerTest::testSignedMessageExtraCerts	ported	crates/mime/tests/crypto/smime_signer_test.rs::testSignedMessageExtraCerts
+Tests/Crypto/SMimeSignerTest.php	SMimeSignerTest::testSignedMessageWithAttachments	ported	crates/mime/tests/crypto/smime_signer_test.rs::testSignedMessageWithAttachments
+Tests/Crypto/SMimeSignerTest.php	SMimeSignerTest::testSignedMessageWithBcc	ported	crates/mime/tests/crypto/smime_signer_test.rs::testSignedMessageWithBcc
+Tests/Crypto/SMimeSignerTest.php	SMimeSignerTest::testSignedMessageWithPassphrase	ported	crates/mime/tests/crypto/smime_signer_test.rs::testSignedMessageWithPassphrase
 Tests/DependencyInjection/AddMimeTypeGuesserPassTest.php	AddMimeTypeGuesserPassTest::testMimeTypesIsMadePublicWhenGuessersAreTagged	ported	crates/mime/tests/add_mime_type_guesser_pass_test.rs::testMimeTypesIsMadePublicWhenGuessersAreTagged
 Tests/DependencyInjection/AddMimeTypeGuesserPassTest.php	AddMimeTypeGuesserPassTest::testMimeTypesStaysPrivateWhenNoGuesserIsTagged	ported	crates/mime/tests/add_mime_type_guesser_pass_test.rs::testMimeTypesStaysPrivateWhenNoGuesserIsTagged
 Tests/DependencyInjection/AddMimeTypeGuesserPassTest.php	AddMimeTypeGuesserPassTest::testTags	ported	crates/mime/tests/add_mime_type_guesser_pass_test.rs::testTags

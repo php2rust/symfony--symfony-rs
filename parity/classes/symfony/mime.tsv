@@ -2,11 +2,11 @@
 Address.php	Address	90	ported	crates/mime/src/address.rs
 BodyRendererInterface.php	BodyRendererInterface	5	pending	
 CharacterStream.php	CharacterStream	168	ported	crates/mime/src/character_stream.rs
-Crypto/DkimOptions.php	DkimOptions	44	pending	
-Crypto/DkimSigner.php	DkimSigner	173	pending	
-Crypto/SMime.php	SMime	69	pending	
-Crypto/SMimeEncrypter.php	SMimeEncrypter	35	pending	
-Crypto/SMimeSigner.php	SMimeSigner	34	pending	
+Crypto/DkimOptions.php	DkimOptions	44	ported	crates/mime/src/crypto/dkim_options.rs
+Crypto/DkimSigner.php	DkimSigner	173	ported	crates/mime/src/crypto/dkim_signer.rs
+Crypto/SMime.php	SMime	69	ported	crates/mime/src/crypto/smime.rs
+Crypto/SMimeEncrypter.php	SMimeEncrypter	35	ported	crates/mime/src/crypto/smime_encrypter.rs
+Crypto/SMimeSigner.php	SMimeSigner	34	ported	crates/mime/src/crypto/smime_signer.rs
 DependencyInjection/AddMimeTypeGuesserPass.php	AddMimeTypeGuesserPass	21	ported	crates/mime/src/dependency_injection/add_mime_type_guesser_pass.rs
 DraftEmail.php	DraftEmail	20	ported	crates/mime/src/email.rs
 Email.php	Email	335	ported	crates/mime/src/email.rs crates/mime/src/serialization.rs
