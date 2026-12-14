@@ -610,6 +610,9 @@ crates/console/src/helper/table_cell.rs	symfony/console	Helper/TableCellStyle.ph
 crates/console/src/helper/table_cell.rs	symfony/console	Helper/TableSeparator.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
 crates/console/src/helper/table_style.rs	symfony/console	Helper/TableStyle.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
 crates/console/src/helper/terminal_input_helper.rs	symfony/console	Helper/TerminalInputHelper.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
+crates/console/src/helper/tree_helper.rs	symfony/console	Helper/TreeHelper.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
+crates/console/src/helper/tree_node.rs	symfony/console	Helper/TreeNode.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
+crates/console/src/helper/tree_style.rs	symfony/console	Helper/TreeStyle.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
 crates/console/src/input/file/input_file.rs	symfony/console	Input/File/InputFile.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
 crates/console/src/input/file/input_file.rs	symfony/console	Exception/InvalidFileException.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
 crates/console/src/input/input.rs	symfony/console	Input/Input.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
@@ -748,6 +751,9 @@ crates/console/tests/table.rs	symfony/console	Tests/Helper/TableCellStyleTest.ph
 crates/console/tests/terminal.rs	symfony/console	Tests/TerminalTest.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
 crates/console/tests/traceable_argument_resolver.rs	symfony/console	Tests/ArgumentResolver/TraceableArgumentResolverTest.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
 crates/console/tests/traceable_command.rs	symfony/console	Tests/Command/TraceableCommandTest.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
+crates/console/tests/tree_helper.rs	symfony/console	Tests/Helper/TreeHelperTest.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
+crates/console/tests/tree_node.rs	symfony/console	Tests/Helper/TreeNodeTest.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
+crates/console/tests/tree_style.rs	symfony/console	Tests/Helper/TreeStyleTest.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
 crates/console/tests/variadic_value_resolver.rs	symfony/console	Tests/ArgumentResolver/ValueResolver/VariadicValueResolverTest.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
 crates/css-selector/src/css_selector_converter.rs	symfony/css-selector	CssSelectorConverter.php	08e2905152a39cf3fd1745d83f8c483e258887d9
 crates/css-selector/src/exception.rs	symfony/css-selector	Exception/ExceptionInterface.php	08e2905152a39cf3fd1745d83f8c483e258887d9

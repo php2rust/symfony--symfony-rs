@@ -67,4 +67,7 @@ mod table_vectors;
 mod terminal;
 mod traceable_argument_resolver;
 mod traceable_command;
+mod tree_helper;
+mod tree_node;
+mod tree_style;
 mod variadic_value_resolver;
