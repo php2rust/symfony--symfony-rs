@@ -2,6 +2,8 @@
 //!
 //! Upstream: none
 
+pub mod null_output_formatter;
+pub mod null_output_formatter_style;
 pub mod output_formatter;
 pub mod output_formatter_style;
 pub mod output_formatter_style_stack;
