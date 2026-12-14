@@ -23,7 +23,6 @@ symfony/semaphore	https://github.com/symfony/semaphore.git	v8.1.12
 symfony/notifier	https://github.com/symfony/notifier.git	v8.1.11
 symfony/webhook	https://github.com/symfony/webhook.git	v8.1.7
 symfony/remote-event	https://github.com/symfony/remote-event.git	v8.1.0
-symfony/json-streamer	https://github.com/symfony/json-streamer.git	v8.1.12
 
 # What a FrameworkBundle test kernel's install has beyond upstream/'s
 # Symfony packages (the asset-mapper test install: symfony/asset-mapper with

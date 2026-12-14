@@ -1,0 +1,34 @@
+[package]
+name = "symfony-json-streamer"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+description = "Port of the symfony/json-streamer component"
+# The integration tests build as one binary (tests/main.rs) instead of one
+# per file: one link and one set of build artifacts.
+autotests = false
+
+[[test]]
+name = "integration"
+path = "tests/main.rs"
+
+[dependencies]
+# Values, `json_encode()` and `json_decode()` as PHP has them.
+php-value = { workspace = true }
+# The date transformers: DateTimeImmutable, DateTimeZone and their
+# parse errors.
+php-date = { workspace = true }
+# DateIntervalValueObjectTransformer's patterns (`preg_match()`).
+php-pcre = { workspace = true }
+# The types that drive the streams.
+symfony-type-info = { path = "../type-info" }
+# The deprecated classes' `trigger_deprecation()`.
+symfony-deprecation-contracts = { workspace = true }
+
+[dev-dependencies]
+rstest = "0.26.1"
+php-date = { workspace = true }
+
+[lints]
+workspace = true

@@ -62,6 +62,7 @@ members = [
     "crates/property-access",
     "crates/serializer",
     "crates/doctrine-bridge",
+    "crates/json-streamer",
     "examples/request-lab",
     "fixtures/converter-app",
     "fixtures/compiled-container",
