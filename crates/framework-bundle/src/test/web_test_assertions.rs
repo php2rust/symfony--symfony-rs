@@ -6,7 +6,7 @@
 //! thread-local [`WebClient`], set with [`get_client`] (`Some(client)`). The
 //! failure of a missing client names `WebTestCase` (PHP names the test
 //! class, `__CLASS__` of the trait).
-//! `HttpClientAssertionsTrait` (which needs profiles) is not ported.
+//! `HttpClientAssertionsTrait` is in [`super::http_client_assertions`].
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!

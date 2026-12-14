@@ -210,9 +210,15 @@ static CONSOLE_PROFILER: LazyLock<Json> = LazyLock::new(|| {
         .expect("data/functional/ConsoleProfiler.json")
 });
 
+/// What PHP gave for the test case `HttpClient`.
+static HTTP_CLIENT: LazyLock<Json> = LazyLock::new(|| {
+    serde_json::from_str(include_str!("data/functional/HttpClient.json"))
+        .expect("data/functional/HttpClient.json")
+});
+
 /// The test cases this port has: their directories in upstream's `app/`,
 /// which the recordings are named after.
-const TEST_CASES: [&str; 25] = [
+const TEST_CASES: [&str; 26] = [
     "TestServiceContainer",
     "MimeType",
     "AnnotatedController",
@@ -238,6 +244,7 @@ const TEST_CASES: [&str; 25] = [
     "Profiler",
     "ProfilerCollectParameter",
     "ConsoleProfiler",
+    "HttpClient",
 ];
 
 /// What PHP gave for the test case `test_case`
@@ -269,6 +276,7 @@ pub fn data(test_case: &str) -> Option<&'static Json> {
         "Profiler" => Some(&PROFILER),
         "ProfilerCollectParameter" => Some(&PROFILER_COLLECT_PARAMETER),
         "ConsoleProfiler" => Some(&CONSOLE_PROFILER),
+        "HttpClient" => Some(&HTTP_CLIENT),
         _ => None,
     }
 }
@@ -465,6 +473,7 @@ fn classes(root: &str, data: &Json) -> ClassRegistry {
     super::functional_sub_request_controller::register_services(&mut registry);
     super::functional_console_commands::register_services(&mut registry);
     super::functional_serializer::register_services(&mut registry);
+    super::functional_http_client::register_services(&mut registry);
     super::autowiring_types_test::register_services(&mut registry);
     // PHP's internal functions and `Closure::fromCallable()`, which
     // reflection and `is_callable()` know without an autoloader.

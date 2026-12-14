@@ -35,12 +35,28 @@ impl TraceableControllerResolver {
     }
 }
 
-impl ControllerResolverInterface for TraceableControllerResolver {
-    fn get_controller(&self, request: &RequestHandle) -> Result<Option<Controller>, Throwable> {
-        let e = self.stopwatch.start("controller.get_callable", None);
-        let controller = self.resolver.get_controller(request);
+impl TraceableControllerResolver {
+    /// `getController()`'s timing: `get_controller` run as the
+    /// `controller.get_callable` stopwatch event, stopped also when it
+    /// throws.
+    ///
+    /// # Errors
+    ///
+    /// What `get_controller` throws.
+    pub fn time(
+        stopwatch: &Stopwatch,
+        get_controller: impl FnOnce() -> Result<Option<Controller>, Throwable>,
+    ) -> Result<Option<Controller>, Throwable> {
+        let e = stopwatch.start("controller.get_callable", None);
+        let controller = get_controller();
         // The event was just started: stop() cannot fail.
         let _ = e.stop();
         controller
+    }
+}
+
+impl ControllerResolverInterface for TraceableControllerResolver {
+    fn get_controller(&self, request: &RequestHandle) -> Result<Option<Controller>, Throwable> {
+        Self::time(&self.stopwatch, || self.resolver.get_controller(request))
     }
 }
