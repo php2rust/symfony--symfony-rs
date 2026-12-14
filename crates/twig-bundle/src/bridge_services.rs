@@ -26,6 +26,7 @@ use symfony_dependency_injection::class_metadata::ClassRegistry;
 use symfony_dependency_injection::exception::{Error, ErrorKind};
 use symfony_dependency_injection::service_object::initialize_lazy_object;
 use symfony_http_foundation::url_helper_object::{self, UrlHelperObject};
+use symfony_http_kernel::debug::services::StopwatchObject;
 use symfony_http_kernel::fragment::{FragmentHandlerObject, FragmentUriGeneratorObject};
 use symfony_routing::exception::{Class, Error as RoutingError};
 use symfony_routing::request_context::RequestContext;
@@ -61,11 +62,6 @@ impl PhpObject for ProfileObject {
     fn properties(&self) -> PhpArray {
         PhpArray::new()
     }
-}
-
-/// A constructor argument that this port cannot use.
-fn not_ported(class: &str, message: &str) -> Error {
-    Error::new(ErrorKind::Other(class.to_owned()), message.to_owned())
 }
 
 /// A constructor argument of the wrong type, as PHP's `TypeError`.
@@ -159,37 +155,57 @@ impl UrlGeneratorInterface for ServiceUrlGenerator {
     }
 }
 
+/// `new ProfilerExtension($profile, $stopwatch)`.
+fn construct_profiler_extension(arguments: &PhpArray) -> Result<Value, Error> {
+    let profile = argument(arguments, 0, "profile")
+        .cloned()
+        .unwrap_or_default();
+    if !matches!(&profile, Value::Object(object) if object.class() == PROFILE) {
+        return Err(type_error(
+            ProfilerExtension::CLASS,
+            0,
+            "profile",
+            PROFILE,
+            &profile,
+        ));
+    }
+    // ?Stopwatch $stopwatch = null: the `debug.stopwatch` service.
+    let stopwatch = match argument(arguments, 1, "stopwatch") {
+        None => None,
+        Some(value) if value.is_null() => None,
+        Some(value) => Some(StopwatchObject::of(value).ok_or_else(|| {
+            type_error(
+                ProfilerExtension::CLASS,
+                1,
+                "stopwatch",
+                "?Symfony\\Component\\Stopwatch\\Stopwatch",
+                value,
+            )
+        })?),
+    };
+    Ok(ExtensionObject::value(
+        ProfilerExtension::CLASS,
+        move || {
+            let extension: Rc<dyn Extension> = Rc::new(ProfilerExtension::new(
+                Rc::new(Profile::default()),
+                stopwatch.clone(),
+            ));
+            Ok(extension)
+        },
+    ))
+}
+
 /// Declares to `registry` the constructors of the bridge's run-time Twig
 /// services.
 pub fn register_classes(registry: &mut ClassRegistry) {
     add(registry, PROFILE, |_| {
         Ok(Value::Object(Arc::new(ProfileObject)))
     });
-    add(registry, ProfilerExtension::CLASS, |arguments| {
-        let profile = argument(arguments, 0, "profile")
-            .cloned()
-            .unwrap_or_default();
-        if !matches!(&profile, Value::Object(object) if object.class() == PROFILE) {
-            return Err(type_error(
-                ProfilerExtension::CLASS,
-                0,
-                "profile",
-                PROFILE,
-                &profile,
-            ));
-        }
-        if argument(arguments, 1, "stopwatch").is_some_and(|s| !s.is_null()) {
-            return Err(not_ported(
-                ProfilerExtension::CLASS,
-                "A stopwatch service is not ported: ProfilerExtension takes only null.",
-            ));
-        }
-        Ok(ExtensionObject::value(ProfilerExtension::CLASS, || {
-            let extension: Rc<dyn Extension> =
-                Rc::new(ProfilerExtension::new(Rc::new(Profile::default()), None));
-            Ok(extension)
-        }))
-    });
+    add(
+        registry,
+        ProfilerExtension::CLASS,
+        construct_profiler_extension,
+    );
     add(registry, TranslationExtension::CLASS, |arguments| {
         let translator = translator(arguments, TranslationExtension::CLASS)?;
         Ok(ExtensionObject::value(
