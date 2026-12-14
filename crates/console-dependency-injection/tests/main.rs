@@ -11,6 +11,7 @@
 )]
 
 mod add_console_command_pass;
+mod add_console_command_pass_services;
 mod application_container;
 mod argument_locators_vectors;
 mod console_argument_value_resolver_pass;

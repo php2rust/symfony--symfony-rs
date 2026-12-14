@@ -3,10 +3,9 @@
 //! is `phpunit_equals`; a data provider's cases run in one test, in order.
 //!
 //! The fixture classes are class metadata (`#[AsCommand]` as attribute
-//! arguments). The tests that get commands from the compiled container
-//! (`LazyCommand`, `ContainerCommandLoader`, `CommandTester`) are pending:
-//! those classes are not ported; what the pass registers for them is
-//! recorded from PHP (`tests/di_passes_vectors.rs`).
+//! arguments). The tests that get commands from the container are in
+//! `add_console_command_pass_services.rs`; what the pass registers for
+//! them is also recorded from PHP (`tests/di_passes_vectors.rs`).
 //!
 //! Upstream: symfony/console Tests/DependencyInjection/AddConsoleCommandPassTest.php
 
