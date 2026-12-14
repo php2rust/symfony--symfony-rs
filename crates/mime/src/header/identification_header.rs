@@ -56,6 +56,11 @@ impl IdentificationHeader {
         Ok(())
     }
 
+    /// `$idsAsAddresses`: the ids as addresses.
+    pub(crate) fn ids_as_addresses(&self) -> &[Address] {
+        &self.ids_as_addresses
+    }
+
     /// `getIds()`.
     pub fn get_ids(&self) -> &[Vec<u8>] {
         &self.ids

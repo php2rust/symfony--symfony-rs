@@ -2999,6 +2999,9 @@ crates/mime/src/part/multipart/form_data_part.rs	symfony/mime	Part/Multipart/For
 crates/mime/src/part/smime_part.rs	symfony/mime	Part/SMimePart.php	8d1232052c9cdef170ed9608b3147bca4f61ff69
 crates/mime/src/part/text_part.rs	symfony/mime	Part/TextPart.php	8d1232052c9cdef170ed9608b3147bca4f61ff69
 crates/mime/src/raw_message.rs	symfony/mime	RawMessage.php	8d1232052c9cdef170ed9608b3147bca4f61ff69
+crates/mime/src/serialization.rs	symfony/mime	RawMessage.php	8d1232052c9cdef170ed9608b3147bca4f61ff69
+crates/mime/src/serialization.rs	symfony/mime	Message.php	8d1232052c9cdef170ed9608b3147bca4f61ff69
+crates/mime/src/serialization.rs	symfony/mime	Email.php	8d1232052c9cdef170ed9608b3147bca4f61ff69
 crates/mime/src/test/constraint/email_address_contains.rs	symfony/mime	Test/Constraint/EmailAddressContains.php	8d1232052c9cdef170ed9608b3147bca4f61ff69
 crates/mime/src/test/constraint/email_attachment_count.rs	symfony/mime	Test/Constraint/EmailAttachmentCount.php	8d1232052c9cdef170ed9608b3147bca4f61ff69
 crates/mime/src/test/constraint/email_has_header.rs	symfony/mime	Test/Constraint/EmailHasHeader.php	8d1232052c9cdef170ed9608b3147bca4f61ff69
@@ -3039,6 +3042,7 @@ crates/mime/tests/part/form_data_part_test.rs	symfony/mime	Tests/Part/Multipart/
 crates/mime/tests/part/message_part_test.rs	symfony/mime	Tests/Part/MessagePartTest.php	8d1232052c9cdef170ed9608b3147bca4f61ff69
 crates/mime/tests/part/mixed_part_test.rs	symfony/mime	Tests/Part/Multipart/MixedPartTest.php	8d1232052c9cdef170ed9608b3147bca4f61ff69
 crates/mime/tests/part/related_part_test.rs	symfony/mime	Tests/Part/Multipart/RelatedPartTest.php	8d1232052c9cdef170ed9608b3147bca4f61ff69
+crates/mime/tests/part/smime_part_test.rs	symfony/mime	Tests/Part/SMimePartTest.php	8d1232052c9cdef170ed9608b3147bca4f61ff69
 crates/mime/tests/part/text_part_test.rs	symfony/mime	Tests/Part/TextPartTest.php	8d1232052c9cdef170ed9608b3147bca4f61ff69
 crates/mime/tests/raw_message_test.rs	symfony/mime	Tests/RawMessageTest.php	8d1232052c9cdef170ed9608b3147bca4f61ff69
 crates/mime/tests/test/constraint/email_address_contains_test.rs	symfony/mime	Tests/Test/Constraint/EmailAddressContainsTest.php	8d1232052c9cdef170ed9608b3147bca4f61ff69

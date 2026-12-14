@@ -26,6 +26,12 @@ pub enum Class {
     AddressEncoder,
     /// PHP's `TypeError`: an argument of the wrong type.
     Type,
+    /// PHP's `BadMethodCallException`: `unserialize()` data a class
+    /// refuses.
+    BadMethodCall,
+    /// PHP's `Error` (not a `TypeError`): e.g. invalid serialization data
+    /// for a `DateTimeImmutable`.
+    PhpError,
     /// Input this port does not reproduce; not a PHP class. It is refused
     /// rather than approximated.
     NotPorted,
@@ -80,6 +86,14 @@ impl Class {
                 "Throwable",
             ],
             Self::Type => &["TypeError", "Error", "Throwable"],
+            Self::BadMethodCall => &[
+                "BadMethodCallException",
+                "BadFunctionCallException",
+                "LogicException",
+                "Exception",
+                "Throwable",
+            ],
+            Self::PhpError => &["Error", "Throwable"],
             Self::NotPorted => &["NotPorted"],
         }
     }

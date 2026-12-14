@@ -161,6 +161,11 @@ impl Header {
         each!(self, h => &mut h.base)
     }
 
+    /// Replaces the `AbstractHeader` state, as `unserialize()` restores it.
+    pub(crate) fn set_base(&mut self, base: HeaderBase) {
+        *self.base_mut() = base;
+    }
+
     /// `getName()`.
     pub fn get_name(&self) -> &str {
         self.base().name()

@@ -27,6 +27,7 @@ pub mod mime_types;
 pub mod part;
 pub mod php;
 pub mod raw_message;
+pub mod serialization;
 pub mod stream;
 pub mod test;
 

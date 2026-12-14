@@ -110,6 +110,36 @@ impl MultipartPart {
         part
     }
 
+    /// A part made from stored properties, as `unserialize()` restores it.
+    pub(crate) fn from_raw(
+        kind: Multipart,
+        headers: Headers,
+        parts: Vec<Part>,
+        boundary: Option<String>,
+    ) -> Self {
+        Self {
+            headers,
+            kind,
+            parts,
+            boundary: boundary.map_or_else(OnceLock::new, OnceLock::from),
+        }
+    }
+
+    /// `$parts` as stored (a `RelatedPart`'s main part is not one).
+    pub(crate) fn own_parts(&self) -> &[Part] {
+        &self.parts
+    }
+
+    /// `$parts` and the subclass state, to change them.
+    pub(crate) fn parts_and_kind_mut(&mut self) -> (&mut Vec<Part>, &mut Multipart) {
+        (&mut self.parts, &mut self.kind)
+    }
+
+    /// `$boundary`: `None` until the part is rendered or the boundary set.
+    pub(crate) fn stored_boundary(&self) -> Option<&str> {
+        self.boundary.get().map(String::as_str)
+    }
+
     /// The subclass.
     pub fn kind(&self) -> &Multipart {
         &self.kind
@@ -145,6 +175,22 @@ impl MultipartPart {
                 .collect()),
             Multipart::FormData { fields } => form_data_part::prepare_fields(fields),
             _ => Ok(self.parts.clone()),
+        }
+    }
+
+    /// Runs `f` on each part of `getParts()`: the stored parts themselves,
+    /// not copies, so that a nested part keeps the boundary it generates
+    /// (PHP's parts are shared objects).
+    fn each_part(&self, mut f: impl FnMut(&Part) -> Result<()>) -> Result<()> {
+        match &self.kind {
+            Multipart::Related { main } => {
+                f(main)?;
+                self.parts.iter().try_for_each(f)
+            }
+            Multipart::FormData { fields } => form_data_part::prepare_fields(fields)?
+                .iter()
+                .try_for_each(f),
+            _ => self.parts.iter().try_for_each(f),
         }
     }
 
@@ -208,13 +254,14 @@ impl MultipartPart {
     pub fn body_to_string(&self) -> Result<Vec<u8>> {
         let boundary = self.boundary()?.as_bytes();
         let mut string = Vec::new();
-        for part in self.get_parts()? {
+        self.each_part(|part| {
             string.extend_from_slice(b"--");
             string.extend_from_slice(boundary);
             string.extend_from_slice(b"\r\n");
             string.extend_from_slice(&part.to_string()?);
             string.extend_from_slice(b"\r\n");
-        }
+            Ok(())
+        })?;
         string.extend_from_slice(b"--");
         string.extend_from_slice(boundary);
         string.extend_from_slice(b"--\r\n");
@@ -225,11 +272,12 @@ impl MultipartPart {
     pub fn body_to_iterable(&self) -> Result<Vec<Vec<u8>>> {
         let boundary = self.boundary()?;
         let mut chunks = Vec::new();
-        for part in self.get_parts()? {
+        self.each_part(|part| {
             chunks.push(format!("--{boundary}\r\n").into_bytes());
             chunks.extend(part.to_iterable()?);
             chunks.push(b"\r\n".to_vec());
-        }
+            Ok(())
+        })?;
         chunks.push(format!("--{boundary}--\r\n").into_bytes());
         Ok(chunks)
     }
@@ -237,7 +285,7 @@ impl MultipartPart {
     /// `asDebugString()`: the parts as a tree.
     pub fn as_debug_string(&self) -> Result<String> {
         let mut str = format!("{}/{}", self.get_media_type(), self.get_media_subtype());
-        for part in self.get_parts()? {
+        self.each_part(|part| {
             let debug = part.as_debug_string()?;
             let mut lines = debug.split('\n');
             str.push_str("\n  └ ");
@@ -246,7 +294,8 @@ impl MultipartPart {
                 str.push_str("\n  |");
                 str.push_str(line);
             }
-        }
+            Ok(())
+        })?;
         Ok(str)
     }
 
