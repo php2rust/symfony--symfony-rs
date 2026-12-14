@@ -1,0 +1,260 @@
+//! Port of Symfony\Component\Mime\Part\AbstractMultipartPart and its
+//! subclasses but `FormDataPart` (`multipart::form_data_part`): one
+//! [`MultipartPart`] with a [`Multipart`] kind.
+//!
+//! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
+//!
+//! Upstream: symfony/mime Part/AbstractMultipartPart.php Part/Multipart/AlternativePart.php Part/Multipart/MixedPart.php Part/Multipart/DigestPart.php Part/Multipart/RelatedPart.php
+
+use std::sync::OnceLock;
+
+use php_value::base64;
+
+use super::multipart::form_data_part::{self, FormKey, FormValue};
+use super::{MessagePart, Part, random_bytes, random_hex};
+use crate::exception::Result;
+use crate::header::{HeaderBody, HeaderType, Headers};
+
+/// The subclass of a [`MultipartPart`].
+#[derive(Debug, Clone, PartialEq)]
+pub enum Multipart {
+    /// `AlternativePart`.
+    Alternative,
+    /// `MixedPart`.
+    Mixed,
+    /// `DigestPart` (of `MessagePart`s).
+    Digest,
+    /// `RelatedPart`: the main part comes first.
+    Related { main: Box<Part> },
+    /// `FormDataPart`: the parts are made from the fields.
+    FormData { fields: Vec<(FormKey, FormValue)> },
+}
+
+/// `AbstractMultipartPart`: parts joined by a boundary.
+#[derive(Debug, Clone, PartialEq)]
+pub struct MultipartPart {
+    headers: Headers,
+    kind: Multipart,
+    parts: Vec<Part>,
+    /// `$boundary`, made on first use.
+    boundary: OnceLock<String>,
+}
+
+impl MultipartPart {
+    fn with(kind: Multipart, parts: Vec<Part>) -> Self {
+        Self {
+            headers: Headers::default(),
+            kind,
+            parts,
+            boundary: OnceLock::new(),
+        }
+    }
+
+    /// `new AlternativePart(...$parts)`.
+    pub fn alternative(parts: impl IntoIterator<Item = Part>) -> Self {
+        Self::with(Multipart::Alternative, parts.into_iter().collect())
+    }
+
+    /// `new MixedPart(...$parts)`.
+    pub fn mixed(parts: impl IntoIterator<Item = Part>) -> Self {
+        Self::with(Multipart::Mixed, parts.into_iter().collect())
+    }
+
+    /// `new DigestPart(...$parts)`.
+    pub fn digest(parts: impl IntoIterator<Item = MessagePart>) -> Self {
+        Self::with(
+            Multipart::Digest,
+            parts.into_iter().map(Part::Message).collect(),
+        )
+    }
+
+    /// `new RelatedPart($mainPart, $part, ...$parts)`: each related part
+    /// without a `Content-ID` gets a random one.
+    pub fn related(main: Part, part: Part, parts: impl IntoIterator<Item = Part>) -> Result<Self> {
+        let mut related: Vec<Part> = std::iter::once(part).chain(parts).collect();
+        for part in &mut related {
+            if !part.get_headers().has("Content-ID") {
+                let cid = format!("{}@symfony", random_hex(16)?);
+                part.get_headers_mut().set_header_body(
+                    HeaderType::Id,
+                    "Content-ID",
+                    HeaderBody::Text(cid.into_bytes()),
+                )?;
+            }
+        }
+        Ok(Self::with(
+            Multipart::Related {
+                main: Box::new(main),
+            },
+            related,
+        ))
+    }
+
+    /// `new FormDataPart($fields)`: header lines are never folded (HTTP
+    /// does not support CRLF in header values).
+    pub fn form_data(fields: impl IntoIterator<Item = (FormKey, FormValue)>) -> Self {
+        let mut part = Self::with(
+            Multipart::FormData {
+                fields: fields.into_iter().collect(),
+            },
+            Vec::new(),
+        );
+        part.headers.set_max_line_length(i64::MAX);
+        part
+    }
+
+    /// The subclass.
+    pub fn kind(&self) -> &Multipart {
+        &self.kind
+    }
+
+    /// The PHP class.
+    pub fn class(&self) -> &'static str {
+        match self.kind {
+            Multipart::Alternative => "Symfony\\Component\\Mime\\Part\\Multipart\\AlternativePart",
+            Multipart::Mixed => "Symfony\\Component\\Mime\\Part\\Multipart\\MixedPart",
+            Multipart::Digest => "Symfony\\Component\\Mime\\Part\\Multipart\\DigestPart",
+            Multipart::Related { .. } => "Symfony\\Component\\Mime\\Part\\Multipart\\RelatedPart",
+            Multipart::FormData { .. } => form_data_part::CLASS,
+        }
+    }
+
+    /// `getHeaders()`.
+    pub fn get_headers(&self) -> &Headers {
+        &self.headers
+    }
+
+    /// `getHeaders()`, to change them.
+    pub fn get_headers_mut(&mut self) -> &mut Headers {
+        &mut self.headers
+    }
+
+    /// `getParts()`: a `RelatedPart`'s main part first; a
+    /// `FormDataPart`'s made from its fields.
+    pub fn get_parts(&self) -> Result<Vec<Part>> {
+        match &self.kind {
+            Multipart::Related { main } => Ok(std::iter::once((**main).clone())
+                .chain(self.parts.iter().cloned())
+                .collect()),
+            Multipart::FormData { fields } => form_data_part::prepare_fields(fields),
+            _ => Ok(self.parts.clone()),
+        }
+    }
+
+    /// `getMediaType()`.
+    #[expect(clippy::unused_self, reason = "a method of every part class")]
+    pub fn get_media_type(&self) -> &'static str {
+        "multipart"
+    }
+
+    /// `getMediaSubtype()`.
+    pub fn get_media_subtype(&self) -> &str {
+        match self.kind {
+            Multipart::Alternative => "alternative",
+            Multipart::Mixed => "mixed",
+            Multipart::Digest => "digest",
+            Multipart::Related { .. } => "related",
+            Multipart::FormData { .. } => "form-data",
+        }
+    }
+
+    /// `getBoundary()`: 6 random bytes in URL-safe base64.
+    fn boundary(&self) -> Result<&str> {
+        if let Some(boundary) = self.boundary.get() {
+            return Ok(boundary);
+        }
+        let generated: String = base64::encode(&random_bytes(6)?)
+            .chars()
+            .map(|c| match c {
+                '+' => '-',
+                '/' => '_',
+                c => c,
+            })
+            .collect();
+        Ok(self.boundary.get_or_init(|| generated))
+    }
+
+    /// Sets `$boundary` (a payload made by PHP's `serialize()` carries it).
+    pub fn set_boundary(&mut self, boundary: &str) {
+        self.boundary = OnceLock::from(boundary.to_owned());
+    }
+
+    /// `getPreparedHeaders()`: the `Content-Type` and its boundary.
+    pub fn get_prepared_headers(&self) -> Result<Headers> {
+        let mut headers = self.headers.clone();
+        headers.set_header_body(
+            HeaderType::Parameterized,
+            "Content-Type",
+            HeaderBody::Text(
+                format!("{}/{}", self.get_media_type(), self.get_media_subtype()).into_bytes(),
+            ),
+        )?;
+        headers.set_header_parameter(
+            "Content-Type",
+            "boundary",
+            Some(self.boundary()?.as_bytes()),
+        )?;
+        Ok(headers)
+    }
+
+    /// `bodyToString()`.
+    pub fn body_to_string(&self) -> Result<Vec<u8>> {
+        let boundary = self.boundary()?.as_bytes();
+        let mut string = Vec::new();
+        for part in self.get_parts()? {
+            string.extend_from_slice(b"--");
+            string.extend_from_slice(boundary);
+            string.extend_from_slice(b"\r\n");
+            string.extend_from_slice(&part.to_string()?);
+            string.extend_from_slice(b"\r\n");
+        }
+        string.extend_from_slice(b"--");
+        string.extend_from_slice(boundary);
+        string.extend_from_slice(b"--\r\n");
+        Ok(string)
+    }
+
+    /// `bodyToIterable()`.
+    pub fn body_to_iterable(&self) -> Result<Vec<Vec<u8>>> {
+        let boundary = self.boundary()?;
+        let mut chunks = Vec::new();
+        for part in self.get_parts()? {
+            chunks.push(format!("--{boundary}\r\n").into_bytes());
+            chunks.extend(part.to_iterable()?);
+            chunks.push(b"\r\n".to_vec());
+        }
+        chunks.push(format!("--{boundary}--\r\n").into_bytes());
+        Ok(chunks)
+    }
+
+    /// `asDebugString()`: the parts as a tree.
+    pub fn as_debug_string(&self) -> Result<String> {
+        let mut str = format!("{}/{}", self.get_media_type(), self.get_media_subtype());
+        for part in self.get_parts()? {
+            let debug = part.as_debug_string()?;
+            let mut lines = debug.split('\n');
+            str.push_str("\n  └ ");
+            str.push_str(lines.next().unwrap_or_default());
+            for line in lines {
+                str.push_str("\n  |");
+                str.push_str(line);
+            }
+        }
+        Ok(str)
+    }
+
+    /// `toString()`.
+    pub fn to_string(&self) -> Result<Vec<u8>> {
+        let mut string = self.get_prepared_headers()?.to_string()?;
+        string.extend_from_slice(b"\r\n");
+        string.extend_from_slice(&self.body_to_string()?);
+        Ok(string)
+    }
+
+    /// `toIterable()`.
+    pub fn to_iterable(&self) -> Result<Vec<Vec<u8>>> {
+        let mut chunks = vec![self.get_prepared_headers()?.to_string()?, b"\r\n".to_vec()];
+        chunks.extend(self.body_to_iterable()?);
+        Ok(chunks)
+    }
+}
