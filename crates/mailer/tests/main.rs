@@ -18,6 +18,10 @@ mod envelope_test;
 mod event_listener;
 mod failover_transport_test;
 mod mailer_test;
+#[cfg(feature = "messenger")]
+mod message_events_test;
+#[cfg(feature = "messenger")]
+mod messenger_support;
 mod null_transport_factory_test;
 mod null_transport_test;
 mod round_robin_transport_test;

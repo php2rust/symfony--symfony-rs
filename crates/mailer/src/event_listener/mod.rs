@@ -6,6 +6,8 @@ pub mod dkim_signed_message_listener;
 pub mod envelope_listener;
 pub mod message_listener;
 pub mod message_logger_listener;
+#[cfg(feature = "messenger")]
+pub mod messenger_transport_listener;
 mod signing;
 pub mod smime_certificate_repository_interface;
 pub mod smime_encrypted_message_listener;
@@ -15,6 +17,8 @@ pub use dkim_signed_message_listener::DkimSignedMessageListener;
 pub use envelope_listener::EnvelopeListener;
 pub use message_listener::MessageListener;
 pub use message_logger_listener::MessageLoggerListener;
+#[cfg(feature = "messenger")]
+pub use messenger_transport_listener::MessengerTransportListener;
 pub use smime_certificate_repository_interface::SmimeCertificateRepositoryInterface;
 pub use smime_encrypted_message_listener::SmimeEncryptedMessageListener;
 pub use smime_signed_message_listener::SmimeSignedMessageListener;

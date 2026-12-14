@@ -26,6 +26,14 @@ psr-log = { workspace = true }
 php-value = { workspace = true }
 php-pcre = { workspace = true }
 getrandom = "0.4"
+# The message bus path (feature `messenger`): SendEmailMessage,
+# MessageHandler, the stamps of MessageEvent (symfony/messenger is in
+# upstream's require-dev only).
+symfony-messenger = { path = "../messenger", optional = true }
+symfony-error-handler = { path = "../error-handler", optional = true }
+
+[features]
+messenger = ["dep:symfony-messenger", "dep:symfony-error-handler"]
 
 [dev-dependencies]
 rstest = "0.26.1"

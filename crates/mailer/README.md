@@ -29,10 +29,9 @@ in PHP is `clone_message()` and `clone_envelope()`.
 | `AbstractTransport` (events around `doSend()`, throttling of `setMaxPerSecond()`), `NullTransport`, `RoundRobinTransport` and `FailoverTransport` (dead transports by object, retry period), `Transports` (`X-Transport` header) | `Transport/*.php` | AbstractTransportTest, NullTransportTest, RoundRobinTransportTest, FailoverTransportTest, TransportsTest |
 | `Dsn` (`parse_url()`, `rawurldecode()`, `parse_str()`, `FILTER_VALIDATE_BOOLEAN` from php-value) | `Transport/Dsn.php` | DsnTest |
 | `Transport` (`fromString()` with `failover(...)`, `roundrobin(...)` and `retry_period`), `TransportFactoryInterface`, `AbstractTransportFactory`, `NullTransportFactory` | `Transport.php`, `Transport/*Factory*.php` | TransportTest, NullTransportFactoryTest |
-| `Mailer` without a message bus | `Mailer.php` | MailerTest::testRejectMessage |
+| `Mailer`, with a message bus (feature `messenger`: the queued `MessageEvent` on a copy, its stamps, the transport exception of a failed handler) or without | `Mailer.php` | MailerTest |
+| `SendEmailMessage`, `MessageHandler` (as a `HandlerDescriptor`; the handled result is `null`), `MessengerTransportListener` (feature `messenger`) | `Messenger/*.php`, `EventListener/MessengerTransportListener.php` | MessageEventsTest, MessengerTransportListenerTest |
 | The listeners: `EnvelopeListener`, `MessageListener` (header rules, body renderer), `MessageLoggerListener`, `DkimSignedMessageListener`, `SmimeSignedMessageListener`, `SmimeEncryptedMessageListener` (on symfony-mime's signers) | `EventListener/*.php` | the listener tests |
 
-Not ported yet: the message bus path (`SendEmailMessage`,
-`MessageHandler`, stamps, `MessengerTransportListener`), the SMTP,
-sendmail and native transports and their factories, `AbstractApiTransport`,
+Not ported yet: the SMTP, sendmail and native transports and their factories, `AbstractApiTransport`,
 `mailer:test`, the data collector, and twig-bridge's `TemplatedEmail`.
