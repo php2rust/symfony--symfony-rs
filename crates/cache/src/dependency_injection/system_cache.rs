@@ -219,6 +219,10 @@ fn new_array_adapter(arguments: &PhpArray) -> Result<Value> {
 /// a `FilesystemAdapter`, a `FilesystemTagAwareAdapter`, a `ChainAdapter`,
 /// a `NullAdapter` or a `PhpArrayAdapter` made here.
 pub fn pool_of(value: &Value) -> Option<Arc<dyn AdapterInterface>> {
+    #[cfg(feature = "data-collector")]
+    if let Some(pool) = super::data_collector_services::traceable_pool_of(value) {
+        return Some(pool);
+    }
     let object = value.as_object()?;
     if let Some(pool) = object.downcast_ref::<PhpFilesAdapterObject>() {
         return Some(pool.0.clone());
@@ -297,6 +301,8 @@ fn add_constructor(
 /// `NullAdapter`, `ChainAdapter` and `DefaultMarshaller`; the metadata the registry already has (recorded from PHP)
 /// is kept.
 pub fn register_classes(registry: &mut ClassRegistry) {
+    #[cfg(feature = "data-collector")]
+    super::data_collector_services::register_classes(registry);
     let mut abstract_adapter = registry.class(abstract_adapter::CLASS).map_or_else(
         || ClassMetadata::class(abstract_adapter::CLASS).with_abstract(true),
         |c| (*c).clone(),

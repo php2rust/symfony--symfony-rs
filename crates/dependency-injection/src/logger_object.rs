@@ -32,6 +32,7 @@ pub struct LoggerObject {
     logger: Arc<dyn LoggerInterface>,
     methods: Vec<String>,
     call: Option<Arc<Methods>>,
+    source: Option<Arc<dyn std::any::Any + Send + Sync>>,
 }
 
 impl fmt::Debug for LoggerObject {
@@ -50,6 +51,7 @@ impl LoggerObject {
             logger,
             methods: Vec::new(),
             call: None,
+            source: None,
         }
     }
 
@@ -69,6 +71,14 @@ impl LoggerObject {
     ) -> Self {
         self.methods = methods.iter().map(|m| (*m).to_owned()).collect();
         self.call = Some(Arc::new(call));
+        self
+    }
+
+    /// The Rust logger the object was made from, for the classes that
+    /// take the logger's own type ([`logger_source_of`]).
+    #[must_use]
+    pub fn with_source(mut self, source: Arc<dyn std::any::Any + Send + Sync>) -> Self {
+        self.source = Some(source);
         self
     }
 
@@ -175,6 +185,13 @@ impl PhpObject for LoggerObject {
 pub fn logger_of(value: &Value) -> Option<Arc<dyn LoggerInterface>> {
     let object = value.as_object()?.downcast_ref::<LoggerObject>()?;
     Some(Arc::clone(&object.logger))
+}
+
+/// The Rust logger a logger object was made from
+/// ([`LoggerObject::with_source`]).
+pub fn logger_source_of(value: &Value) -> Option<Arc<dyn std::any::Any + Send + Sync>> {
+    let object = value.as_object()?.downcast_ref::<LoggerObject>()?;
+    object.source.clone()
 }
 
 /// `Psr\Log\NullLogger`.
