@@ -216,9 +216,15 @@ static HTTP_CLIENT: LazyLock<Json> = LazyLock::new(|| {
         .expect("data/functional/HttpClient.json")
 });
 
+/// What PHP gave for the test case `Uid`.
+static UID: LazyLock<Json> = LazyLock::new(|| {
+    serde_json::from_str(include_str!("data/functional/Uid.json"))
+        .expect("data/functional/Uid.json")
+});
+
 /// The test cases this port has: their directories in upstream's `app/`,
 /// which the recordings are named after.
-const TEST_CASES: [&str; 26] = [
+const TEST_CASES: [&str; 27] = [
     "TestServiceContainer",
     "MimeType",
     "AnnotatedController",
@@ -245,6 +251,7 @@ const TEST_CASES: [&str; 26] = [
     "ProfilerCollectParameter",
     "ConsoleProfiler",
     "HttpClient",
+    "Uid",
 ];
 
 /// What PHP gave for the test case `test_case`
@@ -277,6 +284,7 @@ pub fn data(test_case: &str) -> Option<&'static Json> {
         "ProfilerCollectParameter" => Some(&PROFILER_COLLECT_PARAMETER),
         "ConsoleProfiler" => Some(&CONSOLE_PROFILER),
         "HttpClient" => Some(&HTTP_CLIENT),
+        "Uid" => Some(&UID),
         _ => None,
     }
 }
