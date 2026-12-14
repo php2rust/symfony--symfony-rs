@@ -544,102 +544,102 @@ Tests/Helper/HelperSetTest.php	HelperSetTest::testGet	ported	crates/console/test
 Tests/Helper/HelperSetTest.php	HelperSetTest::testHas	ported	crates/console/tests/helper_set.rs::testHas
 Tests/Helper/HelperSetTest.php	HelperSetTest::testIteration	ported	crates/console/tests/helper_set.rs::testIteration
 Tests/Helper/HelperSetTest.php	HelperSetTest::testSet	ported	crates/console/tests/helper_set.rs::testSet
-Tests/Helper/HelperTest.php	HelperTest::testFormatTime	pending	
-Tests/Helper/HelperTest.php	HelperTest::testRemoveDecoration	pending	
+Tests/Helper/HelperTest.php	HelperTest::testFormatTime	ported	crates/console/tests/helper.rs::testFormatTime
+Tests/Helper/HelperTest.php	HelperTest::testRemoveDecoration	ported	crates/console/tests/helper.rs::testRemoveDecoration
 Tests/Helper/OutputWrapperTest.php	OutputWrapperTest::testBasicWrap	ported	crates/console/tests/output_wrapper.rs::testBasicWrap
 Tests/Helper/OutputWrapperTest.php	OutputWrapperTest::testWrapBreaksMalformedUtf8LikeValidText	n/a: Console strings are UTF-8 here, so a malformed byte cannot reach it (PLAN.md decision 11)	
 Tests/Helper/OutputWrapperTest.php	OutputWrapperTest::testWrapDoesNotDropBytesOfMalformedUtf8	n/a: Console strings are UTF-8 here, so a malformed byte cannot reach it (PLAN.md decision 11)	
 Tests/Helper/OutputWrapperTest.php	OutputWrapperTest::testWrapKeepsMalformedUtf8	n/a: Console strings are UTF-8 here, so a malformed byte cannot reach it (PLAN.md decision 11)	
 Tests/Helper/ProcessHelperTest.php	ProcessHelperTest::testPassedCallbackIsExecuted	pending	
 Tests/Helper/ProcessHelperTest.php	ProcessHelperTest::testVariousProcessRuns	pending	
-Tests/Helper/ProgressBarTest.php	ProgressBarTest::testAddingInstancePlaceholderFormatter	pending	
-Tests/Helper/ProgressBarTest.php	ProgressBarTest::testAddingPlaceholderFormatter	pending	
-Tests/Helper/ProgressBarTest.php	ProgressBarTest::testAdvance	pending	
-Tests/Helper/ProgressBarTest.php	ProgressBarTest::testAdvanceMultipleTimes	pending	
-Tests/Helper/ProgressBarTest.php	ProgressBarTest::testAdvanceOverMax	pending	
-Tests/Helper/ProgressBarTest.php	ProgressBarTest::testAdvanceWithStep	pending	
-Tests/Helper/ProgressBarTest.php	ProgressBarTest::testAnsiColorsAndEmojis	pending	
-Tests/Helper/ProgressBarTest.php	ProgressBarTest::testBarWidthWithMultilineFormat	pending	
-Tests/Helper/ProgressBarTest.php	ProgressBarTest::testClear	pending	
-Tests/Helper/ProgressBarTest.php	ProgressBarTest::testCustomizations	pending	
-Tests/Helper/ProgressBarTest.php	ProgressBarTest::testDisplayWithQuietVerbosity	pending	
-Tests/Helper/ProgressBarTest.php	ProgressBarTest::testDisplayWithoutStart	pending	
-Tests/Helper/ProgressBarTest.php	ProgressBarTest::testEmptyInputWithDebugFormat	pending	
-Tests/Helper/ProgressBarTest.php	ProgressBarTest::testEstimatedWithoutMaxThrowsLogicException	pending	
-Tests/Helper/ProgressBarTest.php	ProgressBarTest::testFinishWithoutStart	pending	
-Tests/Helper/ProgressBarTest.php	ProgressBarTest::testFormat	pending	
-Tests/Helper/ProgressBarTest.php	ProgressBarTest::testFormatsWithoutMax	pending	
-Tests/Helper/ProgressBarTest.php	ProgressBarTest::testGetNotSetMessage	pending	
-Tests/Helper/ProgressBarTest.php	ProgressBarTest::testIterate	pending	
-Tests/Helper/ProgressBarTest.php	ProgressBarTest::testIterateUncountable	pending	
-Tests/Helper/ProgressBarTest.php	ProgressBarTest::testMaxSecondsBetweenRedraws	pending	
-Tests/Helper/ProgressBarTest.php	ProgressBarTest::testMinAndMaxSecondsBetweenRedraws	pending	
-Tests/Helper/ProgressBarTest.php	ProgressBarTest::testMinSecondsBetweenRedraws	pending	
-Tests/Helper/ProgressBarTest.php	ProgressBarTest::testMultiByteSupport	pending	
-Tests/Helper/ProgressBarTest.php	ProgressBarTest::testMultiCharProgressCharacterNearCompletion	pending	
-Tests/Helper/ProgressBarTest.php	ProgressBarTest::testMultiLineFormatIsFullyCleared	pending	
-Tests/Helper/ProgressBarTest.php	ProgressBarTest::testMultiLineFormatIsFullyCorrectlyWithManuallyCleanup	pending	
-Tests/Helper/ProgressBarTest.php	ProgressBarTest::testMultilineFormat	pending	
-Tests/Helper/ProgressBarTest.php	ProgressBarTest::testMultipleSectionsWithCustomFormat	pending	
-Tests/Helper/ProgressBarTest.php	ProgressBarTest::testMultipleStart	pending	
-Tests/Helper/ProgressBarTest.php	ProgressBarTest::testNoWriteWhenMessageIsSame	pending	
-Tests/Helper/ProgressBarTest.php	ProgressBarTest::testNonDecoratedOutput	pending	
-Tests/Helper/ProgressBarTest.php	ProgressBarTest::testNonDecoratedOutputWithClear	pending	
-Tests/Helper/ProgressBarTest.php	ProgressBarTest::testNonDecoratedOutputWithoutMax	pending	
-Tests/Helper/ProgressBarTest.php	ProgressBarTest::testOscProgressDeterminate	pending	
-Tests/Helper/ProgressBarTest.php	ProgressBarTest::testOscProgressIndeterminate	pending	
-Tests/Helper/ProgressBarTest.php	ProgressBarTest::testOscProgressMultipleBarsCollapseToIndeterminate	pending	
-Tests/Helper/ProgressBarTest.php	ProgressBarTest::testOscProgressNotEmittedWhenOutputIsNotDecorated	pending	
-Tests/Helper/ProgressBarTest.php	ProgressBarTest::testOscProgressPauseAllIsReentrant	pending	
-Tests/Helper/ProgressBarTest.php	ProgressBarTest::testOscProgressPauseResume	pending	
-Tests/Helper/ProgressBarTest.php	ProgressBarTest::testOscProgressResetOnFinish	pending	
-Tests/Helper/ProgressBarTest.php	ProgressBarTest::testOscProgressTreatsZeroMaxAsComplete	pending	
-Tests/Helper/ProgressBarTest.php	ProgressBarTest::testOverwritWithNewlinesInMessage	pending	
-Tests/Helper/ProgressBarTest.php	ProgressBarTest::testOverwriteMultipleProgressBarsWithSectionOutputs	pending	
-Tests/Helper/ProgressBarTest.php	ProgressBarTest::testOverwriteWithAnsiSectionOutput	pending	
-Tests/Helper/ProgressBarTest.php	ProgressBarTest::testOverwriteWithSectionOutput	pending	
-Tests/Helper/ProgressBarTest.php	ProgressBarTest::testOverwriteWithSectionOutputAndEol	pending	
-Tests/Helper/ProgressBarTest.php	ProgressBarTest::testOverwriteWithSectionOutputAndEolWithEmptyMessage	pending	
-Tests/Helper/ProgressBarTest.php	ProgressBarTest::testOverwriteWithSectionOutputAndEolWithEmptyMessageComment	pending	
-Tests/Helper/ProgressBarTest.php	ProgressBarTest::testOverwriteWithSectionOutputWithNewlinesInMessage	pending	
-Tests/Helper/ProgressBarTest.php	ProgressBarTest::testOverwriteWithShorterLine	pending	
-Tests/Helper/ProgressBarTest.php	ProgressBarTest::testParallelBars	pending	
-Tests/Helper/ProgressBarTest.php	ProgressBarTest::testPercent	pending	
-Tests/Helper/ProgressBarTest.php	ProgressBarTest::testPercentNotHundredBeforeComplete	pending	
-Tests/Helper/ProgressBarTest.php	ProgressBarTest::testRedrawFrequency	pending	
-Tests/Helper/ProgressBarTest.php	ProgressBarTest::testRedrawFrequencyIsAtLeastOneIfSmallerOneGiven	pending	
-Tests/Helper/ProgressBarTest.php	ProgressBarTest::testRedrawFrequencyIsAtLeastOneIfZeroGiven	pending	
-Tests/Helper/ProgressBarTest.php	ProgressBarTest::testRegress	pending	
-Tests/Helper/ProgressBarTest.php	ProgressBarTest::testRegressBelowMin	pending	
-Tests/Helper/ProgressBarTest.php	ProgressBarTest::testRegressMultipleTimes	pending	
-Tests/Helper/ProgressBarTest.php	ProgressBarTest::testRegressWithStep	pending	
-Tests/Helper/ProgressBarTest.php	ProgressBarTest::testRegularTimeEstimation	pending	
-Tests/Helper/ProgressBarTest.php	ProgressBarTest::testRegularTimeRemainingWithDifferentStartAtAndCustomDisplay	pending	
-Tests/Helper/ProgressBarTest.php	ProgressBarTest::testRemainingWithoutMaxThrowsLogicException	pending	
-Tests/Helper/ProgressBarTest.php	ProgressBarTest::testResumeNoMax	pending	
-Tests/Helper/ProgressBarTest.php	ProgressBarTest::testResumeWithMax	pending	
-Tests/Helper/ProgressBarTest.php	ProgressBarTest::testResumedTimeEstimation	pending	
-Tests/Helper/ProgressBarTest.php	ProgressBarTest::testSetCurrentBeforeStarting	pending	
-Tests/Helper/ProgressBarTest.php	ProgressBarTest::testSetCurrentProgress	pending	
-Tests/Helper/ProgressBarTest.php	ProgressBarTest::testSetFormat	pending	
-Tests/Helper/ProgressBarTest.php	ProgressBarTest::testSetFormatWithTimes	pending	
-Tests/Helper/ProgressBarTest.php	ProgressBarTest::testSettingMaxStepsDuringProgressing	pending	
-Tests/Helper/ProgressBarTest.php	ProgressBarTest::testStartWithMax	pending	
-Tests/Helper/ProgressBarTest.php	ProgressBarTest::testUnicode	pending	
-Tests/Helper/ProgressBarTest.php	ProgressBarTest::testWithSmallScreen	pending	
-Tests/Helper/ProgressBarTest.php	ProgressBarTest::testWithoutMax	pending	
-Tests/Helper/ProgressIndicatorTest.php	ProgressIndicatorTest::testCannotAdvanceUnstartedIndicator	pending	
-Tests/Helper/ProgressIndicatorTest.php	ProgressIndicatorTest::testCannotFinishUnstartedIndicator	pending	
-Tests/Helper/ProgressIndicatorTest.php	ProgressIndicatorTest::testCannotSetInvalidIndicatorCharacters	pending	
-Tests/Helper/ProgressIndicatorTest.php	ProgressIndicatorTest::testCannotStartAlreadyStartedIndicator	pending	
-Tests/Helper/ProgressIndicatorTest.php	ProgressIndicatorTest::testCustomFinishedIndicatorValue	pending	
-Tests/Helper/ProgressIndicatorTest.php	ProgressIndicatorTest::testCustomFinishedIndicatorWhenFinishingProcess	pending	
-Tests/Helper/ProgressIndicatorTest.php	ProgressIndicatorTest::testCustomIndicatorValues	pending	
-Tests/Helper/ProgressIndicatorTest.php	ProgressIndicatorTest::testDefaultIndicator	pending	
-Tests/Helper/ProgressIndicatorTest.php	ProgressIndicatorTest::testFormats	pending	
-Tests/Helper/ProgressIndicatorTest.php	ProgressIndicatorTest::testMultipleSectionsWithProgressIndicators	pending	
-Tests/Helper/ProgressIndicatorTest.php	ProgressIndicatorTest::testNonDecoratedOutput	pending	
-Tests/Helper/ProgressIndicatorTest.php	ProgressIndicatorTest::testWithConsoleSectionOutput	pending	
+Tests/Helper/ProgressBarTest.php	ProgressBarTest::testAddingInstancePlaceholderFormatter	ported	crates/console/tests/progress_bar.rs::testAddingInstancePlaceholderFormatter
+Tests/Helper/ProgressBarTest.php	ProgressBarTest::testAddingPlaceholderFormatter	ported	crates/console/tests/progress_bar.rs::testAddingPlaceholderFormatter
+Tests/Helper/ProgressBarTest.php	ProgressBarTest::testAdvance	ported	crates/console/tests/progress_bar.rs::testAdvance
+Tests/Helper/ProgressBarTest.php	ProgressBarTest::testAdvanceMultipleTimes	ported	crates/console/tests/progress_bar.rs::testAdvanceMultipleTimes
+Tests/Helper/ProgressBarTest.php	ProgressBarTest::testAdvanceOverMax	ported	crates/console/tests/progress_bar.rs::testAdvanceOverMax
+Tests/Helper/ProgressBarTest.php	ProgressBarTest::testAdvanceWithStep	ported	crates/console/tests/progress_bar.rs::testAdvanceWithStep
+Tests/Helper/ProgressBarTest.php	ProgressBarTest::testAnsiColorsAndEmojis	ported	crates/console/tests/progress_bar.rs::testAnsiColorsAndEmojis
+Tests/Helper/ProgressBarTest.php	ProgressBarTest::testBarWidthWithMultilineFormat	ported	crates/console/tests/progress_bar.rs::testBarWidthWithMultilineFormat
+Tests/Helper/ProgressBarTest.php	ProgressBarTest::testClear	ported	crates/console/tests/progress_bar.rs::testClear
+Tests/Helper/ProgressBarTest.php	ProgressBarTest::testCustomizations	ported	crates/console/tests/progress_bar.rs::testCustomizations
+Tests/Helper/ProgressBarTest.php	ProgressBarTest::testDisplayWithQuietVerbosity	ported	crates/console/tests/progress_bar.rs::testDisplayWithQuietVerbosity
+Tests/Helper/ProgressBarTest.php	ProgressBarTest::testDisplayWithoutStart	ported	crates/console/tests/progress_bar.rs::testDisplayWithoutStart
+Tests/Helper/ProgressBarTest.php	ProgressBarTest::testEmptyInputWithDebugFormat	ported	crates/console/tests/progress_bar.rs::testEmptyInputWithDebugFormat
+Tests/Helper/ProgressBarTest.php	ProgressBarTest::testEstimatedWithoutMaxThrowsLogicException	ported	crates/console/tests/progress_bar.rs::testEstimatedWithoutMaxThrowsLogicException
+Tests/Helper/ProgressBarTest.php	ProgressBarTest::testFinishWithoutStart	ported	crates/console/tests/progress_bar.rs::testFinishWithoutStart
+Tests/Helper/ProgressBarTest.php	ProgressBarTest::testFormat	ported	crates/console/tests/progress_bar.rs::testFormat
+Tests/Helper/ProgressBarTest.php	ProgressBarTest::testFormatsWithoutMax	ported	crates/console/tests/progress_bar.rs::testFormatsWithoutMax
+Tests/Helper/ProgressBarTest.php	ProgressBarTest::testGetNotSetMessage	ported	crates/console/tests/progress_bar.rs::testGetNotSetMessage
+Tests/Helper/ProgressBarTest.php	ProgressBarTest::testIterate	ported	crates/console/tests/progress_bar.rs::testIterate
+Tests/Helper/ProgressBarTest.php	ProgressBarTest::testIterateUncountable	ported	crates/console/tests/progress_bar.rs::testIterateUncountable
+Tests/Helper/ProgressBarTest.php	ProgressBarTest::testMaxSecondsBetweenRedraws	ported	crates/console/tests/progress_bar.rs::testMaxSecondsBetweenRedraws
+Tests/Helper/ProgressBarTest.php	ProgressBarTest::testMinAndMaxSecondsBetweenRedraws	ported	crates/console/tests/progress_bar.rs::testMinAndMaxSecondsBetweenRedraws
+Tests/Helper/ProgressBarTest.php	ProgressBarTest::testMinSecondsBetweenRedraws	ported	crates/console/tests/progress_bar.rs::testMinSecondsBetweenRedraws
+Tests/Helper/ProgressBarTest.php	ProgressBarTest::testMultiByteSupport	ported	crates/console/tests/progress_bar.rs::testMultiByteSupport
+Tests/Helper/ProgressBarTest.php	ProgressBarTest::testMultiCharProgressCharacterNearCompletion	ported	crates/console/tests/progress_bar.rs::testMultiCharProgressCharacterNearCompletion
+Tests/Helper/ProgressBarTest.php	ProgressBarTest::testMultiLineFormatIsFullyCleared	ported	crates/console/tests/progress_bar.rs::testMultiLineFormatIsFullyCleared
+Tests/Helper/ProgressBarTest.php	ProgressBarTest::testMultiLineFormatIsFullyCorrectlyWithManuallyCleanup	ported	crates/console/tests/progress_bar.rs::testMultiLineFormatIsFullyCorrectlyWithManuallyCleanup
+Tests/Helper/ProgressBarTest.php	ProgressBarTest::testMultilineFormat	ported	crates/console/tests/progress_bar.rs::testMultilineFormat
+Tests/Helper/ProgressBarTest.php	ProgressBarTest::testMultipleSectionsWithCustomFormat	ported	crates/console/tests/progress_bar.rs::testMultipleSectionsWithCustomFormat
+Tests/Helper/ProgressBarTest.php	ProgressBarTest::testMultipleStart	ported	crates/console/tests/progress_bar.rs::testMultipleStart
+Tests/Helper/ProgressBarTest.php	ProgressBarTest::testNoWriteWhenMessageIsSame	ported	crates/console/tests/progress_bar.rs::testNoWriteWhenMessageIsSame
+Tests/Helper/ProgressBarTest.php	ProgressBarTest::testNonDecoratedOutput	ported	crates/console/tests/progress_bar.rs::testNonDecoratedOutput
+Tests/Helper/ProgressBarTest.php	ProgressBarTest::testNonDecoratedOutputWithClear	ported	crates/console/tests/progress_bar.rs::testNonDecoratedOutputWithClear
+Tests/Helper/ProgressBarTest.php	ProgressBarTest::testNonDecoratedOutputWithoutMax	ported	crates/console/tests/progress_bar.rs::testNonDecoratedOutputWithoutMax
+Tests/Helper/ProgressBarTest.php	ProgressBarTest::testOscProgressDeterminate	ported	crates/console/tests/progress_bar.rs::testOscProgressDeterminate
+Tests/Helper/ProgressBarTest.php	ProgressBarTest::testOscProgressIndeterminate	ported	crates/console/tests/progress_bar.rs::testOscProgressIndeterminate
+Tests/Helper/ProgressBarTest.php	ProgressBarTest::testOscProgressMultipleBarsCollapseToIndeterminate	ported	crates/console/tests/progress_bar.rs::testOscProgressMultipleBarsCollapseToIndeterminate
+Tests/Helper/ProgressBarTest.php	ProgressBarTest::testOscProgressNotEmittedWhenOutputIsNotDecorated	ported	crates/console/tests/progress_bar.rs::testOscProgressNotEmittedWhenOutputIsNotDecorated
+Tests/Helper/ProgressBarTest.php	ProgressBarTest::testOscProgressPauseAllIsReentrant	ported	crates/console/tests/progress_bar.rs::testOscProgressPauseAllIsReentrant
+Tests/Helper/ProgressBarTest.php	ProgressBarTest::testOscProgressPauseResume	ported	crates/console/tests/progress_bar.rs::testOscProgressPauseResume
+Tests/Helper/ProgressBarTest.php	ProgressBarTest::testOscProgressResetOnFinish	ported	crates/console/tests/progress_bar.rs::testOscProgressResetOnFinish
+Tests/Helper/ProgressBarTest.php	ProgressBarTest::testOscProgressTreatsZeroMaxAsComplete	ported	crates/console/tests/progress_bar.rs::testOscProgressTreatsZeroMaxAsComplete
+Tests/Helper/ProgressBarTest.php	ProgressBarTest::testOverwritWithNewlinesInMessage	ported	crates/console/tests/progress_bar.rs::testOverwritWithNewlinesInMessage
+Tests/Helper/ProgressBarTest.php	ProgressBarTest::testOverwriteMultipleProgressBarsWithSectionOutputs	ported	crates/console/tests/progress_bar.rs::testOverwriteMultipleProgressBarsWithSectionOutputs
+Tests/Helper/ProgressBarTest.php	ProgressBarTest::testOverwriteWithAnsiSectionOutput	ported	crates/console/tests/progress_bar.rs::testOverwriteWithAnsiSectionOutput
+Tests/Helper/ProgressBarTest.php	ProgressBarTest::testOverwriteWithSectionOutput	ported	crates/console/tests/progress_bar.rs::testOverwriteWithSectionOutput
+Tests/Helper/ProgressBarTest.php	ProgressBarTest::testOverwriteWithSectionOutputAndEol	ported	crates/console/tests/progress_bar.rs::testOverwriteWithSectionOutputAndEol
+Tests/Helper/ProgressBarTest.php	ProgressBarTest::testOverwriteWithSectionOutputAndEolWithEmptyMessage	ported	crates/console/tests/progress_bar.rs::testOverwriteWithSectionOutputAndEolWithEmptyMessage
+Tests/Helper/ProgressBarTest.php	ProgressBarTest::testOverwriteWithSectionOutputAndEolWithEmptyMessageComment	ported	crates/console/tests/progress_bar.rs::testOverwriteWithSectionOutputAndEolWithEmptyMessageComment
+Tests/Helper/ProgressBarTest.php	ProgressBarTest::testOverwriteWithSectionOutputWithNewlinesInMessage	ported	crates/console/tests/progress_bar.rs::testOverwriteWithSectionOutputWithNewlinesInMessage
+Tests/Helper/ProgressBarTest.php	ProgressBarTest::testOverwriteWithShorterLine	ported	crates/console/tests/progress_bar.rs::testOverwriteWithShorterLine
+Tests/Helper/ProgressBarTest.php	ProgressBarTest::testParallelBars	ported	crates/console/tests/progress_bar.rs::testParallelBars
+Tests/Helper/ProgressBarTest.php	ProgressBarTest::testPercent	ported	crates/console/tests/progress_bar.rs::testPercent
+Tests/Helper/ProgressBarTest.php	ProgressBarTest::testPercentNotHundredBeforeComplete	ported	crates/console/tests/progress_bar.rs::testPercentNotHundredBeforeComplete
+Tests/Helper/ProgressBarTest.php	ProgressBarTest::testRedrawFrequency	ported	crates/console/tests/progress_bar.rs::testRedrawFrequency
+Tests/Helper/ProgressBarTest.php	ProgressBarTest::testRedrawFrequencyIsAtLeastOneIfSmallerOneGiven	ported	crates/console/tests/progress_bar.rs::testRedrawFrequencyIsAtLeastOneIfSmallerOneGiven
+Tests/Helper/ProgressBarTest.php	ProgressBarTest::testRedrawFrequencyIsAtLeastOneIfZeroGiven	ported	crates/console/tests/progress_bar.rs::testRedrawFrequencyIsAtLeastOneIfZeroGiven
+Tests/Helper/ProgressBarTest.php	ProgressBarTest::testRegress	ported	crates/console/tests/progress_bar.rs::testRegress
+Tests/Helper/ProgressBarTest.php	ProgressBarTest::testRegressBelowMin	ported	crates/console/tests/progress_bar.rs::testRegressBelowMin
+Tests/Helper/ProgressBarTest.php	ProgressBarTest::testRegressMultipleTimes	ported	crates/console/tests/progress_bar.rs::testRegressMultipleTimes
+Tests/Helper/ProgressBarTest.php	ProgressBarTest::testRegressWithStep	ported	crates/console/tests/progress_bar.rs::testRegressWithStep
+Tests/Helper/ProgressBarTest.php	ProgressBarTest::testRegularTimeEstimation	ported	crates/console/tests/progress_bar.rs::testRegularTimeEstimation
+Tests/Helper/ProgressBarTest.php	ProgressBarTest::testRegularTimeRemainingWithDifferentStartAtAndCustomDisplay	ported	crates/console/tests/progress_bar.rs::testRegularTimeRemainingWithDifferentStartAtAndCustomDisplay
+Tests/Helper/ProgressBarTest.php	ProgressBarTest::testRemainingWithoutMaxThrowsLogicException	ported	crates/console/tests/progress_bar.rs::testRemainingWithoutMaxThrowsLogicException
+Tests/Helper/ProgressBarTest.php	ProgressBarTest::testResumeNoMax	ported	crates/console/tests/progress_bar.rs::testResumeNoMax
+Tests/Helper/ProgressBarTest.php	ProgressBarTest::testResumeWithMax	ported	crates/console/tests/progress_bar.rs::testResumeWithMax
+Tests/Helper/ProgressBarTest.php	ProgressBarTest::testResumedTimeEstimation	ported	crates/console/tests/progress_bar.rs::testResumedTimeEstimation
+Tests/Helper/ProgressBarTest.php	ProgressBarTest::testSetCurrentBeforeStarting	ported	crates/console/tests/progress_bar.rs::testSetCurrentBeforeStarting
+Tests/Helper/ProgressBarTest.php	ProgressBarTest::testSetCurrentProgress	ported	crates/console/tests/progress_bar.rs::testSetCurrentProgress
+Tests/Helper/ProgressBarTest.php	ProgressBarTest::testSetFormat	ported	crates/console/tests/progress_bar.rs::testSetFormat
+Tests/Helper/ProgressBarTest.php	ProgressBarTest::testSetFormatWithTimes	ported	crates/console/tests/progress_bar.rs::testSetFormatWithTimes
+Tests/Helper/ProgressBarTest.php	ProgressBarTest::testSettingMaxStepsDuringProgressing	ported	crates/console/tests/progress_bar.rs::testSettingMaxStepsDuringProgressing
+Tests/Helper/ProgressBarTest.php	ProgressBarTest::testStartWithMax	ported	crates/console/tests/progress_bar.rs::testStartWithMax
+Tests/Helper/ProgressBarTest.php	ProgressBarTest::testUnicode	ported	crates/console/tests/progress_bar.rs::testUnicode
+Tests/Helper/ProgressBarTest.php	ProgressBarTest::testWithSmallScreen	ported	crates/console/tests/progress_bar.rs::testWithSmallScreen
+Tests/Helper/ProgressBarTest.php	ProgressBarTest::testWithoutMax	ported	crates/console/tests/progress_bar.rs::testWithoutMax
+Tests/Helper/ProgressIndicatorTest.php	ProgressIndicatorTest::testCannotAdvanceUnstartedIndicator	ported	crates/console/tests/progress_indicator.rs::testCannotAdvanceUnstartedIndicator
+Tests/Helper/ProgressIndicatorTest.php	ProgressIndicatorTest::testCannotFinishUnstartedIndicator	ported	crates/console/tests/progress_indicator.rs::testCannotFinishUnstartedIndicator
+Tests/Helper/ProgressIndicatorTest.php	ProgressIndicatorTest::testCannotSetInvalidIndicatorCharacters	ported	crates/console/tests/progress_indicator.rs::testCannotSetInvalidIndicatorCharacters
+Tests/Helper/ProgressIndicatorTest.php	ProgressIndicatorTest::testCannotStartAlreadyStartedIndicator	ported	crates/console/tests/progress_indicator.rs::testCannotStartAlreadyStartedIndicator
+Tests/Helper/ProgressIndicatorTest.php	ProgressIndicatorTest::testCustomFinishedIndicatorValue	ported	crates/console/tests/progress_indicator.rs::testCustomFinishedIndicatorValue
+Tests/Helper/ProgressIndicatorTest.php	ProgressIndicatorTest::testCustomFinishedIndicatorWhenFinishingProcess	ported	crates/console/tests/progress_indicator.rs::testCustomFinishedIndicatorWhenFinishingProcess
+Tests/Helper/ProgressIndicatorTest.php	ProgressIndicatorTest::testCustomIndicatorValues	ported	crates/console/tests/progress_indicator.rs::testCustomIndicatorValues
+Tests/Helper/ProgressIndicatorTest.php	ProgressIndicatorTest::testDefaultIndicator	ported	crates/console/tests/progress_indicator.rs::testDefaultIndicator
+Tests/Helper/ProgressIndicatorTest.php	ProgressIndicatorTest::testFormats	ported	crates/console/tests/progress_indicator.rs::testFormats
+Tests/Helper/ProgressIndicatorTest.php	ProgressIndicatorTest::testMultipleSectionsWithProgressIndicators	ported	crates/console/tests/progress_indicator.rs::testMultipleSectionsWithProgressIndicators
+Tests/Helper/ProgressIndicatorTest.php	ProgressIndicatorTest::testNonDecoratedOutput	ported	crates/console/tests/progress_indicator.rs::testNonDecoratedOutput
+Tests/Helper/ProgressIndicatorTest.php	ProgressIndicatorTest::testWithConsoleSectionOutput	ported	crates/console/tests/progress_indicator.rs::testWithConsoleSectionOutput
 Tests/Helper/QuestionHelperTest.php	QuestionHelperTest::testAmbiguousChoiceFromChoicelist	ported	crates/console/tests/question_helper.rs::testAmbiguousChoiceFromChoicelist
 Tests/Helper/QuestionHelperTest.php	QuestionHelperTest::testAsk	ported	crates/console/tests/question_helper.rs::testAsk
 Tests/Helper/QuestionHelperTest.php	QuestionHelperTest::testAskAndValidate	ported	crates/console/tests/question_helper.rs::testAskAndValidate
@@ -737,37 +737,37 @@ Tests/Helper/TableTest.php	TableTest::testVerticalRender	ported	crates/console/t
 Tests/Helper/TableTest.php	TableTest::testWithColspanAndMaxWith	ported	crates/console/tests/table.rs::testWithColspanAndMaxWith
 Tests/Helper/TableTest.php	TableTest::testWithHyperlinkAndMaxWidth	ported	crates/console/tests/table.rs::testWithHyperlinkAndMaxWidth
 Tests/Helper/TerminalInputHelperTest.php	TerminalInputHelperTest::testFinishFallsBackToSttySaneWhenInitialStateIsInvalid	pending	
-Tests/Helper/TreeHelperTest.php	TreeHelperTest::testCreateWithEmptyArray	pending	
-Tests/Helper/TreeHelperTest.php	TreeHelperTest::testCreateWithNestedArray	pending	
-Tests/Helper/TreeHelperTest.php	TreeHelperTest::testCreateWithRoot	pending	
-Tests/Helper/TreeHelperTest.php	TreeHelperTest::testCreateWithoutRoot	pending	
-Tests/Helper/TreeHelperTest.php	TreeHelperTest::testRenderDeeplyNestedTree	pending	
-Tests/Helper/TreeHelperTest.php	TreeHelperTest::testRenderEmptyTree	pending	
-Tests/Helper/TreeHelperTest.php	TreeHelperTest::testRenderMultiLevelTree	pending	
-Tests/Helper/TreeHelperTest.php	TreeHelperTest::testRenderNodeWithMultipleChildren	pending	
-Tests/Helper/TreeHelperTest.php	TreeHelperTest::testRenderNodeWithMultipleChildrenWithStringConversion	pending	
-Tests/Helper/TreeHelperTest.php	TreeHelperTest::testRenderSingleNode	pending	
-Tests/Helper/TreeHelperTest.php	TreeHelperTest::testRenderSingleNodeTree	pending	
-Tests/Helper/TreeHelperTest.php	TreeHelperTest::testRenderThreeLevelTree	pending	
-Tests/Helper/TreeHelperTest.php	TreeHelperTest::testRenderTreeWithComplexNodeNames	pending	
-Tests/Helper/TreeHelperTest.php	TreeHelperTest::testRenderTreeWithCycle	pending	
-Tests/Helper/TreeHelperTest.php	TreeHelperTest::testRenderTreeWithDuplicateNodeNames	pending	
-Tests/Helper/TreeHelperTest.php	TreeHelperTest::testRenderTwoLevelTree	pending	
-Tests/Helper/TreeHelperTest.php	TreeHelperTest::testRenderWideTree	pending	
-Tests/Helper/TreeHelperTest.php	TreeHelperTest::testRenderWithoutNode	pending	
-Tests/Helper/TreeNodeTest.php	TreeNodeTest::testAddingChildren	pending	
-Tests/Helper/TreeNodeTest.php	TreeNodeTest::testAddingChildrenAsString	pending	
-Tests/Helper/TreeNodeTest.php	TreeNodeTest::testAddingChildrenWithGenerators	pending	
-Tests/Helper/TreeNodeTest.php	TreeNodeTest::testNodeInitialization	pending	
-Tests/Helper/TreeNodeTest.php	TreeNodeTest::testRecursiveStructure	pending	
-Tests/Helper/TreeStyleTest.php	TreeStyleTest::testBoxDoubleStyle	pending	
-Tests/Helper/TreeStyleTest.php	TreeStyleTest::testBoxStyle	pending	
-Tests/Helper/TreeStyleTest.php	TreeStyleTest::testCompactStyle	pending	
-Tests/Helper/TreeStyleTest.php	TreeStyleTest::testCustomPrefix	pending	
-Tests/Helper/TreeStyleTest.php	TreeStyleTest::testDefaultStyle	pending	
-Tests/Helper/TreeStyleTest.php	TreeStyleTest::testLightStyle	pending	
-Tests/Helper/TreeStyleTest.php	TreeStyleTest::testMinimalStyle	pending	
-Tests/Helper/TreeStyleTest.php	TreeStyleTest::testRoundedStyle	pending	
+Tests/Helper/TreeHelperTest.php	TreeHelperTest::testCreateWithEmptyArray	ported	crates/console/tests/tree_helper.rs::testCreateWithEmptyArray
+Tests/Helper/TreeHelperTest.php	TreeHelperTest::testCreateWithNestedArray	ported	crates/console/tests/tree_helper.rs::testCreateWithNestedArray
+Tests/Helper/TreeHelperTest.php	TreeHelperTest::testCreateWithRoot	ported	crates/console/tests/tree_helper.rs::testCreateWithRoot
+Tests/Helper/TreeHelperTest.php	TreeHelperTest::testCreateWithoutRoot	ported	crates/console/tests/tree_helper.rs::testCreateWithoutRoot
+Tests/Helper/TreeHelperTest.php	TreeHelperTest::testRenderDeeplyNestedTree	ported	crates/console/tests/tree_helper.rs::testRenderDeeplyNestedTree
+Tests/Helper/TreeHelperTest.php	TreeHelperTest::testRenderEmptyTree	ported	crates/console/tests/tree_helper.rs::testRenderEmptyTree
+Tests/Helper/TreeHelperTest.php	TreeHelperTest::testRenderMultiLevelTree	ported	crates/console/tests/tree_helper.rs::testRenderMultiLevelTree
+Tests/Helper/TreeHelperTest.php	TreeHelperTest::testRenderNodeWithMultipleChildren	ported	crates/console/tests/tree_helper.rs::testRenderNodeWithMultipleChildren
+Tests/Helper/TreeHelperTest.php	TreeHelperTest::testRenderNodeWithMultipleChildrenWithStringConversion	ported	crates/console/tests/tree_helper.rs::testRenderNodeWithMultipleChildrenWithStringConversion
+Tests/Helper/TreeHelperTest.php	TreeHelperTest::testRenderSingleNode	ported	crates/console/tests/tree_helper.rs::testRenderSingleNode
+Tests/Helper/TreeHelperTest.php	TreeHelperTest::testRenderSingleNodeTree	ported	crates/console/tests/tree_helper.rs::testRenderSingleNodeTree
+Tests/Helper/TreeHelperTest.php	TreeHelperTest::testRenderThreeLevelTree	ported	crates/console/tests/tree_helper.rs::testRenderThreeLevelTree
+Tests/Helper/TreeHelperTest.php	TreeHelperTest::testRenderTreeWithComplexNodeNames	ported	crates/console/tests/tree_helper.rs::testRenderTreeWithComplexNodeNames
+Tests/Helper/TreeHelperTest.php	TreeHelperTest::testRenderTreeWithCycle	ported	crates/console/tests/tree_helper.rs::testRenderTreeWithCycle
+Tests/Helper/TreeHelperTest.php	TreeHelperTest::testRenderTreeWithDuplicateNodeNames	ported	crates/console/tests/tree_helper.rs::testRenderTreeWithDuplicateNodeNames
+Tests/Helper/TreeHelperTest.php	TreeHelperTest::testRenderTwoLevelTree	ported	crates/console/tests/tree_helper.rs::testRenderTwoLevelTree
+Tests/Helper/TreeHelperTest.php	TreeHelperTest::testRenderWideTree	ported	crates/console/tests/tree_helper.rs::testRenderWideTree
+Tests/Helper/TreeHelperTest.php	TreeHelperTest::testRenderWithoutNode	ported	crates/console/tests/tree_helper.rs::testRenderWithoutNode
+Tests/Helper/TreeNodeTest.php	TreeNodeTest::testAddingChildren	ported	crates/console/tests/tree_node.rs::testAddingChildren
+Tests/Helper/TreeNodeTest.php	TreeNodeTest::testAddingChildrenAsString	ported	crates/console/tests/tree_node.rs::testAddingChildrenAsString
+Tests/Helper/TreeNodeTest.php	TreeNodeTest::testAddingChildrenWithGenerators	ported	crates/console/tests/tree_node.rs::testAddingChildrenWithGenerators
+Tests/Helper/TreeNodeTest.php	TreeNodeTest::testNodeInitialization	ported	crates/console/tests/tree_node.rs::testNodeInitialization
+Tests/Helper/TreeNodeTest.php	TreeNodeTest::testRecursiveStructure	ported	crates/console/tests/tree_node.rs::testRecursiveStructure
+Tests/Helper/TreeStyleTest.php	TreeStyleTest::testBoxDoubleStyle	ported	crates/console/tests/tree_style.rs::testBoxDoubleStyle
+Tests/Helper/TreeStyleTest.php	TreeStyleTest::testBoxStyle	ported	crates/console/tests/tree_style.rs::testBoxStyle
+Tests/Helper/TreeStyleTest.php	TreeStyleTest::testCompactStyle	ported	crates/console/tests/tree_style.rs::testCompactStyle
+Tests/Helper/TreeStyleTest.php	TreeStyleTest::testCustomPrefix	ported	crates/console/tests/tree_style.rs::testCustomPrefix
+Tests/Helper/TreeStyleTest.php	TreeStyleTest::testDefaultStyle	ported	crates/console/tests/tree_style.rs::testDefaultStyle
+Tests/Helper/TreeStyleTest.php	TreeStyleTest::testLightStyle	ported	crates/console/tests/tree_style.rs::testLightStyle
+Tests/Helper/TreeStyleTest.php	TreeStyleTest::testMinimalStyle	ported	crates/console/tests/tree_style.rs::testMinimalStyle
+Tests/Helper/TreeStyleTest.php	TreeStyleTest::testRoundedStyle	ported	crates/console/tests/tree_style.rs::testRoundedStyle
 Tests/Input/ArgvInputTest.php	ArgvInputTest::testConstructor	ported	crates/console/tests/input_argv.rs::testConstructor
 Tests/Input/ArgvInputTest.php	ArgvInputTest::testGetFirstArgument	ported	crates/console/tests/input_argv.rs::testGetFirstArgument
 Tests/Input/ArgvInputTest.php	ArgvInputTest::testGetParameterOptionEqualSign	ported	crates/console/tests/input_argv.rs::testGetParameterOptionEqualSign
@@ -936,24 +936,24 @@ Tests/Output/ConsoleOutputTest.php	ConsoleOutputTest::testConstructorWithoutForm
 Tests/Output/ConsoleOutputTest.php	ConsoleOutputTest::testSetFormatter	ported	crates/console/tests/console_output.rs::testSetFormatter
 Tests/Output/ConsoleOutputTest.php	ConsoleOutputTest::testSetVerbosity	ported	crates/console/tests/console_output.rs::testSetVerbosity
 Tests/Output/ConsoleOutputTest.php	ConsoleOutputTest::testStdoutAndStderrAreDecoratedIndependently	ported	crates/console/tests/console_output.rs::testStdoutAndStderrAreDecoratedIndependently
-Tests/Output/ConsoleSectionOutputTest.php	ConsoleSectionOutputTest::testAddingMultipleSections	pending	
-Tests/Output/ConsoleSectionOutputTest.php	ConsoleSectionOutputTest::testClearAfterOverwriteClearsCorrectNumberOfLines	pending	
-Tests/Output/ConsoleSectionOutputTest.php	ConsoleSectionOutputTest::testClearAll	pending	
-Tests/Output/ConsoleSectionOutputTest.php	ConsoleSectionOutputTest::testClearNumberOfLines	pending	
-Tests/Output/ConsoleSectionOutputTest.php	ConsoleSectionOutputTest::testClearNumberOfLinesWithMultipleSections	pending	
-Tests/Output/ConsoleSectionOutputTest.php	ConsoleSectionOutputTest::testClearPreservingEmptyLines	pending	
-Tests/Output/ConsoleSectionOutputTest.php	ConsoleSectionOutputTest::testClearSectionContainingQuestion	pending	
-Tests/Output/ConsoleSectionOutputTest.php	ConsoleSectionOutputTest::testMaxHeight	pending	
-Tests/Output/ConsoleSectionOutputTest.php	ConsoleSectionOutputTest::testMaxHeightAfterClearingMoreLinesThanTheSectionContains	pending	
-Tests/Output/ConsoleSectionOutputTest.php	ConsoleSectionOutputTest::testMaxHeightMultipleSections	pending	
-Tests/Output/ConsoleSectionOutputTest.php	ConsoleSectionOutputTest::testMaxHeightWithoutNewLine	pending	
-Tests/Output/ConsoleSectionOutputTest.php	ConsoleSectionOutputTest::testMultipleSectionsOutput	pending	
-Tests/Output/ConsoleSectionOutputTest.php	ConsoleSectionOutputTest::testMultipleSectionsOutputWithoutNewline	pending	
-Tests/Output/ConsoleSectionOutputTest.php	ConsoleSectionOutputTest::testOverwrite	pending	
-Tests/Output/ConsoleSectionOutputTest.php	ConsoleSectionOutputTest::testOverwriteFormatsMessage	pending	
-Tests/Output/ConsoleSectionOutputTest.php	ConsoleSectionOutputTest::testOverwriteMultipleLines	pending	
-Tests/Output/ConsoleSectionOutputTest.php	ConsoleSectionOutputTest::testOverwriteWithMaxHeightOverflow	pending	
-Tests/Output/ConsoleSectionOutputTest.php	ConsoleSectionOutputTest::testWriteWithoutNewLine	pending	
+Tests/Output/ConsoleSectionOutputTest.php	ConsoleSectionOutputTest::testAddingMultipleSections	ported	crates/console/tests/console_section_output.rs::testAddingMultipleSections
+Tests/Output/ConsoleSectionOutputTest.php	ConsoleSectionOutputTest::testClearAfterOverwriteClearsCorrectNumberOfLines	ported	crates/console/tests/console_section_output.rs::testClearAfterOverwriteClearsCorrectNumberOfLines
+Tests/Output/ConsoleSectionOutputTest.php	ConsoleSectionOutputTest::testClearAll	ported	crates/console/tests/console_section_output.rs::testClearAll
+Tests/Output/ConsoleSectionOutputTest.php	ConsoleSectionOutputTest::testClearNumberOfLines	ported	crates/console/tests/console_section_output.rs::testClearNumberOfLines
+Tests/Output/ConsoleSectionOutputTest.php	ConsoleSectionOutputTest::testClearNumberOfLinesWithMultipleSections	ported	crates/console/tests/console_section_output.rs::testClearNumberOfLinesWithMultipleSections
+Tests/Output/ConsoleSectionOutputTest.php	ConsoleSectionOutputTest::testClearPreservingEmptyLines	ported	crates/console/tests/console_section_output.rs::testClearPreservingEmptyLines
+Tests/Output/ConsoleSectionOutputTest.php	ConsoleSectionOutputTest::testClearSectionContainingQuestion	ported	crates/console/tests/console_section_output.rs::testClearSectionContainingQuestion
+Tests/Output/ConsoleSectionOutputTest.php	ConsoleSectionOutputTest::testMaxHeight	ported	crates/console/tests/console_section_output.rs::testMaxHeight
+Tests/Output/ConsoleSectionOutputTest.php	ConsoleSectionOutputTest::testMaxHeightAfterClearingMoreLinesThanTheSectionContains	ported	crates/console/tests/console_section_output.rs::testMaxHeightAfterClearingMoreLinesThanTheSectionContains
+Tests/Output/ConsoleSectionOutputTest.php	ConsoleSectionOutputTest::testMaxHeightMultipleSections	ported	crates/console/tests/console_section_output.rs::testMaxHeightMultipleSections
+Tests/Output/ConsoleSectionOutputTest.php	ConsoleSectionOutputTest::testMaxHeightWithoutNewLine	ported	crates/console/tests/console_section_output.rs::testMaxHeightWithoutNewLine
+Tests/Output/ConsoleSectionOutputTest.php	ConsoleSectionOutputTest::testMultipleSectionsOutput	ported	crates/console/tests/console_section_output.rs::testMultipleSectionsOutput
+Tests/Output/ConsoleSectionOutputTest.php	ConsoleSectionOutputTest::testMultipleSectionsOutputWithoutNewline	ported	crates/console/tests/console_section_output.rs::testMultipleSectionsOutputWithoutNewline
+Tests/Output/ConsoleSectionOutputTest.php	ConsoleSectionOutputTest::testOverwrite	ported	crates/console/tests/console_section_output.rs::testOverwrite
+Tests/Output/ConsoleSectionOutputTest.php	ConsoleSectionOutputTest::testOverwriteFormatsMessage	ported	crates/console/tests/console_section_output.rs::testOverwriteFormatsMessage
+Tests/Output/ConsoleSectionOutputTest.php	ConsoleSectionOutputTest::testOverwriteMultipleLines	ported	crates/console/tests/console_section_output.rs::testOverwriteMultipleLines
+Tests/Output/ConsoleSectionOutputTest.php	ConsoleSectionOutputTest::testOverwriteWithMaxHeightOverflow	ported	crates/console/tests/console_section_output.rs::testOverwriteWithMaxHeightOverflow
+Tests/Output/ConsoleSectionOutputTest.php	ConsoleSectionOutputTest::testWriteWithoutNewLine	ported	crates/console/tests/console_section_output.rs::testWriteWithoutNewLine
 Tests/Output/NullOutputTest.php	NullOutputTest::testConstructor	ported	crates/console/tests/string_input.rs::testConstructor
 Tests/Output/NullOutputTest.php	NullOutputTest::testGetFormatter	n/a: NullOutputFormatter is not ported; OutputInterface returns the concrete OutputFormatter (crate README)	
 Tests/Output/NullOutputTest.php	NullOutputTest::testIsDebug	ported	crates/console/tests/string_input.rs::testIsDebug
