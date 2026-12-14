@@ -75,7 +75,7 @@ Handler/HandlersLocator.php	HandlersLocator	59	ported	crates/messenger/src/handl
 Handler/HandlersLocatorInterface.php	HandlersLocatorInterface	6	ported	crates/messenger/src/handler/handlers_locator.rs
 Handler/RedispatchMessageHandler.php	RedispatchMessageHandler	17	pending	
 Message/DefaultStampsProviderInterface.php	DefaultStampsProviderInterface	6	ported	crates/messenger/src/message.rs
-Message/RedispatchMessage.php	RedispatchMessage	15	pending	
+Message/RedispatchMessage.php	RedispatchMessage	15	ported	crates/messenger/src/redispatch_message.rs
 MessageBus.php	MessageBus	41	ported	crates/messenger/src/message_bus.rs
 MessageBusInterface.php	MessageBusInterface	7	ported	crates/messenger/src/message_bus.rs
 Middleware/ActivationMiddleware.php	ActivationMiddleware	19	ported	crates/messenger/src/middleware/simple.rs

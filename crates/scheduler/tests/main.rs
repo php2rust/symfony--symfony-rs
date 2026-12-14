@@ -12,7 +12,15 @@
     reason = "test code: PHPUnit's test names, and a panic is a test failure"
 )]
 
+#[cfg(feature = "console")]
+mod command;
+#[cfg(feature = "dependency-injection")]
+mod dependency_injection;
+#[cfg(feature = "messenger")]
+mod event_listener;
 mod generator;
+#[cfg(feature = "messenger")]
+mod messenger;
 mod recurring_message_test;
 mod schedule_test;
 mod scheduler_test;

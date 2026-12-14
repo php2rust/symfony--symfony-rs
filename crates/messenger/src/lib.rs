@@ -26,6 +26,7 @@ pub mod handler;
 pub mod message;
 pub mod message_bus;
 pub mod middleware;
+pub mod redispatch_message;
 pub mod retry;
 pub mod routable_message_bus;
 #[cfg(feature = "console")]

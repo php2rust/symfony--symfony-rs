@@ -225,3 +225,26 @@ mod flaky {
         }
     }
 }
+
+/// `Tests/Fixtures/SomeScheduleProvider.php`: a new schedule with the
+/// messages at each `getSchedule()`.
+#[cfg(feature = "messenger")]
+pub struct SomeScheduleProvider {
+    messages: Vec<symfony_scheduler::RecurringMessage>,
+}
+
+#[cfg(feature = "messenger")]
+impl SomeScheduleProvider {
+    pub const fn new(messages: Vec<symfony_scheduler::RecurringMessage>) -> Self {
+        Self { messages }
+    }
+}
+
+#[cfg(feature = "messenger")]
+impl symfony_scheduler::ScheduleProviderInterface for SomeScheduleProvider {
+    fn get_schedule(&self) -> std::sync::Arc<symfony_scheduler::Schedule> {
+        let schedule = symfony_scheduler::Schedule::new(None);
+        schedule.add(self.messages.clone()).unwrap();
+        schedule
+    }
+}
