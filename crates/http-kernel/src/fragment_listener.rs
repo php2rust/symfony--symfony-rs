@@ -20,6 +20,7 @@ use symfony_http_foundation::uri_signer::UriSigner;
 
 use crate::event::RequestEvent;
 use crate::exception::{HttpArgs, HttpException, PhpClass, PhpException, Throwable};
+use crate::fragment::LazyUriSigner;
 use crate::http_kernel::KernelEvents;
 
 /// `Symfony\Component\HttpKernel\EventListener\FragmentListener`.
@@ -28,7 +29,7 @@ pub const CLASS: &str = "Symfony\\Component\\HttpKernel\\EventListener\\Fragment
 /// `FragmentListener`.
 #[derive(Debug, Clone)]
 pub struct FragmentListener {
-    signer: Arc<UriSigner>,
+    signer: LazyUriSigner,
     fragment_path: String,
 }
 
@@ -40,6 +41,12 @@ impl FragmentListener {
     /// `new FragmentListener($signer, $fragmentPath)`; `None` is
     /// `/_fragment`.
     pub fn new(signer: Arc<UriSigner>, fragment_path: Option<&str>) -> Self {
+        Self::with_lazy_signer(LazyUriSigner::ready(signer), fragment_path)
+    }
+
+    /// [`Self::new`] with a signer that a lazy service gives at its first
+    /// use.
+    pub fn with_lazy_signer(signer: LazyUriSigner, fragment_path: Option<&str>) -> Self {
         Self {
             signer,
             fragment_path: fragment_path.unwrap_or("/_fragment").to_owned(),
@@ -108,7 +115,12 @@ impl FragmentListener {
         }
 
         // is the Request signed?
-        if self.signer.check_request(request).map_err(foundation)? {
+        if self
+            .signer
+            .get()?
+            .check_request(request)
+            .map_err(foundation)?
+        {
             return Ok(());
         }
 

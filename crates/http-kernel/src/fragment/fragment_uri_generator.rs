@@ -18,6 +18,7 @@ use symfony_http_foundation::uri_signer::UriSigner;
 
 use crate::controller_reference::ControllerReference;
 use crate::exception::{PhpClass, PhpException, Throwable};
+use crate::fragment::LazyUriSigner;
 
 /// `FragmentUriGeneratorInterface`.
 pub trait FragmentUriGeneratorInterface: Send + Sync {
@@ -37,7 +38,7 @@ pub trait FragmentUriGeneratorInterface: Send + Sync {
 #[derive(Debug, Clone)]
 pub struct FragmentUriGenerator {
     fragment_path: PhpString,
-    signer: Option<UriSigner>,
+    signer: Option<LazyUriSigner>,
     request_stack: Option<RequestStack>,
 }
 
@@ -87,6 +88,20 @@ impl FragmentUriGenerator {
     pub fn new(
         fragment_path: impl Into<PhpString>,
         signer: Option<UriSigner>,
+        request_stack: Option<RequestStack>,
+    ) -> Self {
+        Self::with_lazy_signer(
+            fragment_path,
+            signer.map(|signer| LazyUriSigner::ready(std::sync::Arc::new(signer))),
+            request_stack,
+        )
+    }
+
+    /// [`Self::new`] with a signer that a lazy service gives at its first
+    /// use.
+    pub fn with_lazy_signer(
+        fragment_path: impl Into<PhpString>,
+        signer: Option<LazyUriSigner>,
         request_stack: Option<RequestStack>,
     ) -> Self {
         Self {
@@ -174,6 +189,7 @@ impl FragmentUriGeneratorInterface for FragmentUriGenerator {
             };
 
             let fragment_uri = signer
+                .get()?
                 .sign(fragment_uri.as_bytes(), None)
                 .map_err(foundation)?;
 
@@ -188,5 +204,94 @@ impl FragmentUriGeneratorInterface for FragmentUriGenerator {
                     .unwrap_or_default(),
             ))
         })
+    }
+}
+
+/// `FragmentUriGenerator::class`.
+pub const FRAGMENT_URI_GENERATOR: &str =
+    "Symfony\\Component\\HttpKernel\\Fragment\\FragmentUriGenerator";
+
+/// `FragmentUriGeneratorInterface::class`.
+pub const FRAGMENT_URI_GENERATOR_INTERFACE: &str =
+    "Symfony\\Component\\HttpKernel\\Fragment\\FragmentUriGeneratorInterface";
+
+/// A `fragment.uri_generator` service as a PHP value: `generate()`.
+#[derive(Clone)]
+pub struct FragmentUriGeneratorObject(pub std::sync::Arc<dyn FragmentUriGeneratorInterface>);
+
+impl std::fmt::Debug for FragmentUriGeneratorObject {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str("FragmentUriGenerator")
+    }
+}
+
+impl FragmentUriGeneratorObject {
+    /// The generator as a value.
+    pub fn value(generator: std::sync::Arc<dyn FragmentUriGeneratorInterface>) -> Value {
+        Value::new_object(Self(generator))
+    }
+
+    /// The generator a value holds.
+    #[must_use]
+    pub fn of(value: &Value) -> Option<std::sync::Arc<dyn FragmentUriGeneratorInterface>> {
+        let object = value.as_object()?.downcast_ref::<Self>()?;
+        Some(std::sync::Arc::clone(&object.0))
+    }
+}
+
+impl php_value::PhpObject for FragmentUriGeneratorObject {
+    fn class(&self) -> &str {
+        FRAGMENT_URI_GENERATOR
+    }
+
+    fn properties(&self) -> PhpArray {
+        PhpArray::new()
+    }
+
+    fn instance_of(&self, class: &str) -> bool {
+        let class = class.trim_start_matches('\\');
+        class.eq_ignore_ascii_case(FRAGMENT_URI_GENERATOR)
+            || class.eq_ignore_ascii_case(FRAGMENT_URI_GENERATOR_INTERFACE)
+    }
+
+    fn methods(&self) -> Vec<String> {
+        vec!["generate".to_owned()]
+    }
+
+    /// `generate($controller, $request = null, $absolute = false,
+    /// $strict = true, $sign = true)`.
+    fn call_method(
+        &self,
+        name: &str,
+        arguments: &[Value],
+    ) -> Option<Result<Value, php_value::value::Thrown>> {
+        if !name.eq_ignore_ascii_case("generate") {
+            return None;
+        }
+        let controller = arguments.first().cloned().unwrap_or_default();
+        let Some(mut controller) = ControllerReference::of(&controller) else {
+            return Some(Err(crate::exception::to_thrown(&*PhpException::new(
+                PhpClass::TypeError,
+                format!(
+                    "{FRAGMENT_URI_GENERATOR}::generate(): Argument #1 ($controller) must be of type Symfony\\Component\\HttpKernel\\Controller\\ControllerReference, {} given",
+                    controller.debug_type()
+                ),
+            )
+            .throwable())));
+        };
+        let request = arguments.get(1).and_then(crate::controller::as_request);
+        let flag = |i: usize, default: bool| arguments.get(i).map_or(default, Value::is_truthy);
+        Some(
+            self.0
+                .generate(
+                    &mut controller,
+                    request.as_ref(),
+                    flag(2, false),
+                    flag(3, true),
+                    flag(4, true),
+                )
+                .map(Value::String)
+                .map_err(|e| crate::exception::to_thrown(&*e)),
+        )
     }
 }
