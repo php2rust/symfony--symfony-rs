@@ -70,6 +70,7 @@ mod service_value_resolver;
 mod shared_command;
 mod signal_map;
 mod signal_registry;
+mod single_command_application;
 mod string_input;
 mod strip_tags;
 mod symfony_question_helper;

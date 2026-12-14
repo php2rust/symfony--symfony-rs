@@ -142,7 +142,7 @@ Tests/ApplicationTest.php	ApplicationTest::testSignalableInvokableCommandThatExt
 Tests/ApplicationTest.php	ApplicationTest::testSignalableRestoresStty	n/a: runs a PHP fixture script through symfony/process	
 Tests/ApplicationTest.php	ApplicationTest::testSignalableWithEventCommandDoesNotInterruptedOnTermSignals	ported	crates/console/tests/application_signals.rs::testSignalableWithEventCommandDoesNotInterruptedOnTermSignals
 Tests/ApplicationTest.php	ApplicationTest::testSilentHelp	ported	crates/console/tests/application_run.rs::testSilentHelp
-Tests/ApplicationTest.php	ApplicationTest::testTerminalInputHelperRestoresStty	pending	
+Tests/ApplicationTest.php	ApplicationTest::testTerminalInputHelperRestoresStty	n/a: runs a PHP fixture script through symfony/process in a terminal and sends it SIGINT (like testSignalableRestoresStty)	
 Tests/ApplicationTest.php	ApplicationTest::testThrowingErrorListener	ported	crates/console/tests/application_run.rs::testThrowingErrorListener
 Tests/ApplicationTest.php	ApplicationTest::testVerboseValueNotBreakArguments	ported	crates/console/tests/application_run.rs::testVerboseValueNotBreakArguments
 Tests/ApplicationTest.php	ApplicationTest::testsPreservedHelpOptionWhenItsAnAlternative	ported	crates/console/tests/application_run.rs::testsPreservedHelpOptionWhenItsAnAlternative
@@ -345,7 +345,7 @@ Tests/Command/LockableTraitTest.php	LockableTraitTest::testLockInvokableCommandR
 Tests/Command/LockableTraitTest.php	LockableTraitTest::testLockIsReleased	ported	crates/lock/tests/lockable_trait_test.rs::testLockIsReleased
 Tests/Command/LockableTraitTest.php	LockableTraitTest::testLockReturnsFalseIfAlreadyLockedByAnotherCommand	ported	crates/lock/tests/lockable_trait_test.rs::testLockReturnsFalseIfAlreadyLockedByAnotherCommand
 Tests/Command/LockableTraitTest.php	LockableTraitTest::testMultipleLockCallsThrowLogicException	ported	crates/lock/tests/lockable_trait_test.rs::testMultipleLockCallsThrowLogicException
-Tests/Command/SingleCommandApplicationTest.php	SingleCommandApplicationTest::testRun	pending	
+Tests/Command/SingleCommandApplicationTest.php	SingleCommandApplicationTest::testRun	ported	crates/console/tests/single_command_application.rs::testRun
 Tests/Command/TraceableCommandTest.php	TraceableCommandTest::testArgumentsCaptureValueSetDuringInteract	ported	crates/console/tests/traceable_command.rs::testArgumentsCaptureValueSetDuringInteract
 Tests/Command/TraceableCommandTest.php	TraceableCommandTest::testRunIsNotOverriddenWithProfile	ported	crates/console/tests/traceable_command.rs::testRunIsNotOverriddenWithProfile
 Tests/Command/TraceableCommandTest.php	TraceableCommandTest::testRunIsOverriddenWithoutProfile	ported	crates/console/tests/traceable_command.rs::testRunIsOverriddenWithoutProfile
@@ -736,7 +736,7 @@ Tests/Helper/TableTest.php	TableTest::testThrowsWhenTheCellInAnArray	ported	crat
 Tests/Helper/TableTest.php	TableTest::testVerticalRender	ported	crates/console/tests/table.rs::testVerticalRender
 Tests/Helper/TableTest.php	TableTest::testWithColspanAndMaxWith	ported	crates/console/tests/table.rs::testWithColspanAndMaxWith
 Tests/Helper/TableTest.php	TableTest::testWithHyperlinkAndMaxWidth	ported	crates/console/tests/table.rs::testWithHyperlinkAndMaxWidth
-Tests/Helper/TerminalInputHelperTest.php	TerminalInputHelperTest::testFinishFallsBackToSttySaneWhenInitialStateIsInvalid	pending	
+Tests/Helper/TerminalInputHelperTest.php	TerminalInputHelperTest::testFinishFallsBackToSttySaneWhenInitialStateIsInvalid	n/a: runs a PHP fixture script through symfony/process in a terminal (like testSignalableRestoresStty)	
 Tests/Helper/TreeHelperTest.php	TreeHelperTest::testCreateWithEmptyArray	ported	crates/console/tests/tree_helper.rs::testCreateWithEmptyArray
 Tests/Helper/TreeHelperTest.php	TreeHelperTest::testCreateWithNestedArray	ported	crates/console/tests/tree_helper.rs::testCreateWithNestedArray
 Tests/Helper/TreeHelperTest.php	TreeHelperTest::testCreateWithRoot	ported	crates/console/tests/tree_helper.rs::testCreateWithRoot
@@ -1140,7 +1140,7 @@ Tests/Tester/CommandTesterTest.php	CommandTesterTest::testInvokableWithInteracti
 Tests/Tester/CommandTesterTest.php	CommandTesterTest::testItCanConfigureTheExecutedCommand	ported	crates/console/tests/command_tester.rs::testItCanConfigureTheExecutedCommand
 Tests/Tester/CommandTesterTest.php	CommandTesterTest::testItCanTestACommandWritingAGenerator	ported	crates/console/tests/command_tester.rs::testItCanTestACommandWritingAGenerator
 Tests/Tester/CommandTesterTest.php	CommandTesterTest::testItCanTestTheExecutionResult	ported	crates/console/tests/command_tester.rs::testItCanTestTheExecutionResult
-Tests/Tester/CommandTesterTest.php	CommandTesterTest::testItDoesNotConsumeAGeneratorDiscardedByVerbosity	pending	
+Tests/Tester/CommandTesterTest.php	CommandTesterTest::testItDoesNotConsumeAGeneratorDiscardedByVerbosity	ported	crates/console/tests/command_tester.rs::testItDoesNotConsumeAGeneratorDiscardedByVerbosity
 Tests/Tester/CommandTesterTest.php	CommandTesterTest::testItExecutesTheTestedCommandWithTheSameConfigAsThePreviousApiByDefault	ported	crates/console/tests/command_tester.rs::testItExecutesTheTestedCommandWithTheSameConfigAsThePreviousApiByDefault
 Tests/Tester/CommandTesterTest.php	CommandTesterTest::testItProvidesUserInputs	ported	crates/console/tests/command_tester.rs::testItProvidesUserInputs
 Tests/Tester/CommandTesterTest.php	CommandTesterTest::testMethodBasedCommandWithApplication	ported	crates/console/tests/command_tester.rs::testMethodBasedCommandWithApplication

@@ -876,3 +876,30 @@ fn testAInvokableExtendedCommand() {
     // assertCommandIsSuccessful()
     assert_eq!(0, status.expect("status"));
 }
+
+#[test]
+fn testItDoesNotConsumeAGeneratorDiscardedByVerbosity() {
+    use std::sync::atomic::{AtomicBool, Ordering};
+
+    let consumed = Arc::new(AtomicBool::new(false));
+    let mut command = Command::new(Some("foo"), None).expect("command");
+    let flag = Arc::clone(&consumed);
+    command.set_code(Code::closure(move |_, output| {
+        // (static function () use (&$consumed) { $consumed = true; yield 'bar'; })()
+        let flag = Arc::clone(&flag);
+        let mut generator = std::iter::once_with(move || {
+            flag.store(true, Ordering::SeqCst);
+            "bar".to_owned()
+        });
+        output.write_iterable(&mut generator, true, VERBOSITY_VERBOSE)?;
+
+        Ok(0)
+    }));
+
+    let result = CommandTester::new(command)
+        .run(PhpArray::new(), RunOptions::default())
+        .expect("run");
+
+    assert!(!consumed.load(Ordering::SeqCst));
+    assert_eq!("", result.get_display(false));
+}

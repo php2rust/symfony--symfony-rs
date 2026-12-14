@@ -31,6 +31,7 @@ pub mod pcntl;
 pub mod php;
 pub mod question;
 pub mod signal_registry;
+pub mod single_command_application;
 pub mod style;
 pub mod terminal;
 pub mod tester;
