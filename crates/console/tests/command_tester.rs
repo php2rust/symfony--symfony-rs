@@ -15,9 +15,10 @@ use php_value::{PhpArray, Value, php_array};
 use rstest::rstest;
 use symfony_console::application::Application;
 use symfony_console::attribute::argument::Argument;
+use symfony_console::attribute::as_command::AsCommand;
 use symfony_console::attribute::ask_choice::AskChoice;
 use symfony_console::attribute::reflection::reflection_member::Parameter;
-use symfony_console::command::command::{Code, Command};
+use symfony_console::command::command::{Code, Command, CommandHandler, SUCCESS};
 use symfony_console::command::invokable_command::Function;
 use symfony_console::exception::Result;
 use symfony_console::helper::helper_set::HelperSet;
@@ -839,4 +840,39 @@ fn testMethodBasedCommandWithApplication() {
         string_matches_format(expected.as_bytes(), display.as_bytes()),
         "{display}"
     );
+}
+
+/// `InvokableExtendingCommandTestCommand`: `#[AsCommand('invokable:test')]`,
+/// extends Command, `__invoke()` returns `Command::SUCCESS`.
+struct InvokableExtendingCommandTestCommand;
+
+impl CommandHandler for InvokableExtendingCommandTestCommand {
+    fn class(&self) -> &'static str {
+        "Symfony\\Component\\Console\\Tests\\Fixtures\\InvokableExtendingCommandTestCommand"
+    }
+
+    fn attribute(&self) -> Option<AsCommand> {
+        Some(AsCommand::new("invokable:test"))
+    }
+
+    fn invoke(&self) -> Option<Function> {
+        Some(Function::method(
+            self.class(),
+            "__invoke",
+            Vec::new(),
+            |_| Ok(Value::Int(SUCCESS)),
+        ))
+    }
+}
+
+#[test]
+fn testAInvokableExtendedCommand() {
+    let command =
+        Command::with_handler(InvokableExtendingCommandTestCommand, None).expect("command");
+
+    let mut tester = CommandTester::new(command);
+    let status = tester.execute(PhpArray::new(), ExecuteOptions::default());
+
+    // assertCommandIsSuccessful()
+    assert_eq!(0, status.expect("status"));
 }
