@@ -10,8 +10,9 @@
 //! A callable (`new Command($name, $code)`, `setCode()`) is a `Code`: a
 //! closure, an object's method with the attributes found on it and its
 //! class, or a declared callable whose parameters are resolved
-//! (`Code::Function`, see `invokable_command`). Not ported yet: an
-//! invokable subclass of Command, and signals. PHP binds an unbound closure to the command
+//! (`Code::Function`, see `invokable_command`); a subclass with
+//! `__invoke()` and without its own `execute()` runs its `__invoke()`
+//! ([`CommandHandler::invoke`]). Not ported yet: signals. PHP binds an unbound closure to the command
 //! (`$this`); a Rust closure captures what it uses instead.
 //!
 //! The process title is kept (`get_process_title()`) but the process is
@@ -177,6 +178,18 @@ pub trait CommandHandler: std::any::Any + Send {
     /// keeps that reads `$this->getApplication()` later (a suggestion
     /// closure).
     fn set_application(&mut self, _application: Option<&ApplicationHandle>) {}
+
+    /// The subclass's `__invoke()`, as a declared method; `None` when it
+    /// has none.
+    fn invoke(&self) -> Option<Function> {
+        None
+    }
+
+    /// Whether the subclass overrides `execute()`, which then has priority
+    /// over its `__invoke()`.
+    fn overrides_execute(&self) -> bool {
+        false
+    }
 
     /// `isEnabled()`.
     fn is_enabled(&self, _command: &Command) -> bool {
@@ -360,7 +373,23 @@ impl Command {
             command.add_usage(&usage);
         }
 
+        // Upstream sets the code before configure() and configures the
+        // definition from it when it is still empty after: set_code()
+        // configures at once, so it comes after configure() here (a code
+        // that configure() sets wins in both).
+        let invoke = command
+            .handler
+            .as_ref()
+            .filter(|handler| !handler.overrides_execute())
+            .and_then(|handler| handler.invoke());
+
         command.with_handler_mut(CommandHandler::configure)?;
+
+        if command.code.is_none()
+            && let Some(invoke) = invoke
+        {
+            command.set_code(Code::Function(Arc::new(invoke)));
+        }
         Ok(command)
     }
 

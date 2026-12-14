@@ -307,7 +307,7 @@ Tests/Command/InvokableCommandTest.php	InvokableCommandTest::testAskDefaultIsRej
 Tests/Command/InvokableCommandTest.php	InvokableCommandTest::testAskWithCustomValidatorIsNotOverwritten	ported	crates/console/tests/invokable_command.rs::testAskWithCustomValidatorIsNotOverwritten
 Tests/Command/InvokableCommandTest.php	InvokableCommandTest::testAskWithInputFileAndConstraints	pending	
 Tests/Command/InvokableCommandTest.php	InvokableCommandTest::testBinaryInputOptions	ported	crates/console/tests/invokable_command.rs::testBinaryInputOptions
-Tests/Command/InvokableCommandTest.php	InvokableCommandTest::testCallInvokeMethodWhenExtendingCommandClass	pending	
+Tests/Command/InvokableCommandTest.php	InvokableCommandTest::testCallInvokeMethodWhenExtendingCommandClass	ported	crates/console/tests/invokable_command.rs::testCallInvokeMethodWhenExtendingCommandClass
 Tests/Command/InvokableCommandTest.php	InvokableCommandTest::testCommandInjection	ported	crates/console/tests/invokable_command.rs::testCommandInjection
 Tests/Command/InvokableCommandTest.php	InvokableCommandTest::testCommandInputArgumentDefinition	ported	crates/console/tests/invokable_command.rs::testCommandInputArgumentDefinition
 Tests/Command/InvokableCommandTest.php	InvokableCommandTest::testCommandInputOptionDefinition	ported	crates/console/tests/invokable_command.rs::testCommandInputOptionDefinition
@@ -316,7 +316,7 @@ Tests/Command/InvokableCommandTest.php	InvokableCommandTest::testDefaultArgument
 Tests/Command/InvokableCommandTest.php	InvokableCommandTest::testDefaultArgumentResolversWithoutApplication	ported	crates/console/tests/invokable_command.rs::testDefaultArgumentResolversWithoutApplication
 Tests/Command/InvokableCommandTest.php	InvokableCommandTest::testEnumArgument	ported	crates/console/tests/invokable_command.rs::testEnumArgument
 Tests/Command/InvokableCommandTest.php	InvokableCommandTest::testEnumOption	ported	crates/console/tests/invokable_command.rs::testEnumOption
-Tests/Command/InvokableCommandTest.php	InvokableCommandTest::testExecuteHasPriorityOverInvokeMethod	pending	
+Tests/Command/InvokableCommandTest.php	InvokableCommandTest::testExecuteHasPriorityOverInvokeMethod	ported	crates/console/tests/invokable_command.rs::testExecuteHasPriorityOverInvokeMethod
 Tests/Command/InvokableCommandTest.php	InvokableCommandTest::testGetCode	ported	crates/console/tests/invokable_command.rs::testGetCode
 Tests/Command/InvokableCommandTest.php	InvokableCommandTest::testHelpersInjection	ported	crates/console/tests/invokable_command.rs::testHelpersInjection
 Tests/Command/InvokableCommandTest.php	InvokableCommandTest::testInputArguments	ported	crates/console/tests/invokable_command.rs::testInputArguments
@@ -1110,7 +1110,7 @@ Tests/Tester/ApplicationTesterTest.php	ApplicationTesterTest::testRun	ported	cra
 Tests/Tester/ApplicationTesterTest.php	ApplicationTesterTest::testSetInputs	ported	crates/console/tests/application_tester.rs::testSetInputs
 Tests/Tester/ApplicationTesterTest.php	ApplicationTesterTest::testShellVerbosityDoesNotOverrideInteractiveAndVerbosity	ported	crates/console/tests/application_tester.rs::testShellVerbosityDoesNotOverrideInteractiveAndVerbosity
 Tests/Tester/CommandTesterTest.php	CommandTesterTest::testAInvokableCommand	ported	crates/console/tests/command_tester.rs::testAInvokableCommand
-Tests/Tester/CommandTesterTest.php	CommandTesterTest::testAInvokableExtendedCommand	pending	
+Tests/Tester/CommandTesterTest.php	CommandTesterTest::testAInvokableExtendedCommand	ported	crates/console/tests/command_tester.rs::testAInvokableExtendedCommand
 Tests/Tester/CommandTesterTest.php	CommandTesterTest::testCallableMethodCommands	ported	crates/console/tests/command_tester.rs::testCallableMethodCommands
 Tests/Tester/CommandTesterTest.php	CommandTesterTest::testChoiceWithoutChoicesAndWithoutEnumThrowsException	ported	crates/console/tests/command_tester.rs::testChoiceWithoutChoicesAndWithoutEnumThrowsException
 Tests/Tester/CommandTesterTest.php	CommandTesterTest::testCommandFromApplication	ported	crates/console/tests/command_tester.rs::testCommandFromApplication
