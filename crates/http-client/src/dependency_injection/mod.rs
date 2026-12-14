@@ -5,6 +5,8 @@
 //! Upstream: none
 
 mod http_client_pass;
+#[cfg(feature = "data-collector")]
+pub mod services;
 
 pub use http_client_pass::HttpClientPass;
 use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry};
@@ -26,4 +28,6 @@ pub fn register_classes(registry: &mut ClassRegistry) {
         .with_constructor(|_| Ok(Pass::new(HttpClientPass::new()).to_value()));
     pass.is_final = true;
     registry.add_class(pass);
+    #[cfg(feature = "data-collector")]
+    services::register_classes(registry);
 }

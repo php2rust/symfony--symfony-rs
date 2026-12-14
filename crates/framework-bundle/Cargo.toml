@@ -93,6 +93,13 @@ symfony-stopwatch = { path = "../stopwatch" }
 # Translation\Translator (src/translation/translator.rs) and TranslatorPass.
 symfony-translation = { path = "../translation", features = ["dependency-injection", "console"] }
 symfony-translation-contracts = { path = "../translation-contracts" }
+# The http-client services (HttpClientPass, the clients and the
+# data_collector.http_client collector) of http_client.php.
+symfony-http-client = { path = "../http-client", features = ["dependency-injection", "data-collector"] }
+# The traces of HttpClientAssertionsTrait (src/test/http_client_assertions.rs)
+# are var-dumper Data; also PHPUnit's assertStringMatchesFormat() in
+# tests/container_debug_command_test.rs.
+symfony-var-dumper = { path = "../var-dumper" }
 
 [build-dependencies]
 # Compiles the templates of TemplateControllerTest (tests/fixtures/template_controller).
@@ -123,12 +130,8 @@ serde_json = "1.0.154"
 # CachePoolClearCommandTest (tests/cache_pool_clear_functional_test.rs).
 psr-cache = { workspace = true }
 symfony-deprecation-contracts = { workspace = true }
-# HttpClientPass, for the asset-mapper test kernel (tests/test_kernel_recorded.rs).
-symfony-http-client = { path = "../http-client", features = ["dependency-injection"] }
 # The security kernel (tests/security_recorded.rs): SecurityBundle.
 symfony-security-bundle = { path = "../security-bundle" }
-# PHPUnit's assertStringMatchesFormat() (tests/container_debug_command_test.rs).
-symfony-var-dumper = { path = "../var-dumper" }
 
 [lints]
 workspace = true

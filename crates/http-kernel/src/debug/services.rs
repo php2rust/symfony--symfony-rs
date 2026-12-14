@@ -62,6 +62,21 @@ impl PhpObject for StopwatchObject {
             .trim_start_matches('\\')
             .eq_ignore_ascii_case("Symfony\\Contracts\\Service\\ResetInterface")
     }
+
+    fn methods(&self) -> Vec<String> {
+        vec!["reset".to_owned()]
+    }
+
+    fn call_method(
+        &self,
+        name: &str,
+        _arguments: &[Value],
+    ) -> Option<std::result::Result<Value, php_value::Thrown>> {
+        name.eq_ignore_ascii_case("reset").then(|| {
+            self.0.reset();
+            Ok(Value::Null)
+        })
+    }
 }
 
 /// `RequestStack::getCurrentRequest()` reduced to its identity, for the

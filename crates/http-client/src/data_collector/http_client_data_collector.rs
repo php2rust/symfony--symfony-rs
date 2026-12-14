@@ -18,6 +18,7 @@ use symfony_http_kernel::data_collector::{
     DataCollector, DataCollectorInterface, LateDataCollectorInterface,
 };
 use symfony_http_kernel::exception::Throwable;
+use symfony_http_kernel::profiler::collector::ProfiledCollector;
 
 use crate::contracts::HttpClientInterface;
 use crate::http_client_trait::{json_encode, normalize_body};
@@ -43,7 +44,7 @@ impl<C: HttpClientInterface + 'static> TracedClient for TraceableHttpClient<C> {
 }
 
 /// `HttpClientDataCollector`.
-#[derive(Default)]
+#[derive(Default, Clone)]
 pub struct HttpClientDataCollector {
     base: DataCollector,
     clients: Vec<(String, Arc<dyn TracedClient>)>,
@@ -117,9 +118,21 @@ fn pcre(pattern: &str) -> Option<Pcre> {
 }
 
 impl HttpClientDataCollector {
+    /// `HttpClientDataCollector::class`.
+    pub const CLASS: &'static str =
+        "Symfony\\Component\\HttpClient\\DataCollector\\HttpClientDataCollector";
+
     /// `new HttpClientDataCollector()`.
     pub fn new() -> Self {
         Self::default()
+    }
+
+    /// The collector of a profile a storage read back: `$data` of its
+    /// `__serialize()` properties, no clients.
+    pub fn from_serialized(data: &PhpArray) -> Self {
+        let mut collector = Self::new();
+        collector.base.unserialize(data);
+        collector
     }
 
     /// `registerClient($name, $client)`.
@@ -439,7 +452,7 @@ impl DataCollectorInterface for HttpClientDataCollector {
         _response: &Response,
         _exception: Option<&Throwable>,
     ) {
-        self.late_collect();
+        LateDataCollectorInterface::late_collect(self);
     }
 
     fn get_name(&self) -> String {
@@ -452,5 +465,32 @@ impl DataCollectorInterface for HttpClientDataCollector {
         data.insert("request_count", Value::Int(0));
         data.insert("error_count", Value::Int(0));
         self.base.data = Value::Array(data);
+    }
+}
+
+impl ProfiledCollector for HttpClientDataCollector {
+    fn class(&self) -> &str {
+        Self::CLASS
+    }
+
+    fn serialize(&self) -> PhpArray {
+        self.base.serialize()
+    }
+
+    fn clone_collector(&self) -> Box<dyn ProfiledCollector> {
+        Box::new(self.clone())
+    }
+
+    fn late_collect(&mut self) -> bool {
+        LateDataCollectorInterface::late_collect(self);
+        true
+    }
+
+    fn as_any(&self) -> &dyn std::any::Any {
+        self
+    }
+
+    fn as_any_mut(&mut self) -> &mut dyn std::any::Any {
+        self
     }
 }

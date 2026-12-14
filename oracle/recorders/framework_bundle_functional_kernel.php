@@ -481,6 +481,16 @@ $cases = [
         // testProfilerCollectParameter().
         'profiler_runs' => [['/profiler', false], ['/profiler?profile=1', false], ['/profiler', false]],
     ],
+    'HttpClient' => [
+        // The TestBundle routes load UidController (symfony/uid).
+        'requires' => ['symfony/browser-kit', 'symfony/uid', 'symfony/http-client', 'symfony/stopwatch'],
+        'var_dir' => 'FBHttpClientTest',
+        'kernels' => [
+            'config.yml' => ['config.yml', 'fbhttpclienttesthttpclient', true],
+        ],
+        // HttpClientTest's runs, each with a client of its own.
+        'http_client_runs' => true,
+    ],
     'ConsoleProfiler' => [
         'requires' => ['symfony/console', 'symfony/stopwatch'],
         'var_dir' => 'FBConsoleProfilerTest',
@@ -541,7 +551,7 @@ $root = static fn (string $s): string => str_replace([$tmp, $app, '/work/upstrea
 $kernels = [];
 foreach ($case['kernels'] as $key => [$rootConfig, $environment, $debug]) {
     // WebTestCase::createClient() runs the kernel in web mode.
-    if (isset($case['requests']) || isset($case['sessions']) || isset($case['logins']) || isset($case['cache_attribute']) || isset($case['profiler_runs'])) {
+    if (isset($case['requests']) || isset($case['sessions']) || isset($case['logins']) || isset($case['cache_attribute']) || isset($case['profiler_runs']) || isset($case['http_client_runs'])) {
         $_SERVER['APP_RUNTIME_MODE'] = 'web=1';
     }
     $kernelClass = $case['kernel_class'] ?? AppKernel::class;
@@ -857,6 +867,79 @@ foreach ($case['kernels'] as $key => [$rootConfig, $environment, $debug]) {
             'name' => $profile->getCollector('command')->getArguments()['name']->getValue(),
             'has_exception' => $profile->getCollector('exception')->hasException(),
         ];
+        $runKernel->shutdown();
+    }
+    // HttpClientTest: the profiled call of /http_client_call (the traces
+    // of each client, as HttpClientAssertionsTrait reads them, and the
+    // requests TransportDecorator saw), the mocked /http_client_mock and
+    // the transport chains of collectTransportChain().
+    if (isset($case['http_client_runs'])) {
+        $chain = static function (object $client): array {
+            $chain = [];
+            while (true) {
+                $chain[] = $client::class;
+                $inner = null;
+                for ($r = new ReflectionObject($client); $r; $r = $r->getParentClass()) {
+                    foreach ($r->getProperties() as $property) {
+                        if ($property->isStatic() || !$property->isInitialized($client)) {
+                            continue;
+                        }
+                        $value = $property->getValue($client);
+                        if ($value instanceof Symfony\Contracts\HttpClient\HttpClientInterface) {
+                            $inner = $value;
+                            break 2;
+                        }
+                    }
+                }
+                if (null === $inner) {
+                    return $chain;
+                }
+                $client = $inner;
+            }
+        };
+        $value = static fn ($v) => $v instanceof Symfony\Component\VarDumper\Cloner\Data ? $v->getValue(true) : $v;
+        $decorator = Symfony\Bundle\FrameworkBundle\Tests\Functional\Bundle\TestBundle\Tests\TransportDecorator::class;
+        $decorator::$requests = [];
+        $runKernel = new $kernelClass($varDir, $testCase, $rootConfig, $environment, $debug);
+        $runKernel->boot();
+        $client = $runKernel->getContainer()->get('test.client');
+        $client->enableProfiler();
+        $client->request('GET', '/http_client_call');
+        $clients = [];
+        foreach ($client->getProfile()->getCollector('http_client')->getClients() as $id => $data) {
+            foreach ($data['traces'] as $trace) {
+                $clients[$id][] = [
+                    'method' => $trace['method'],
+                    'url' => $trace['url'],
+                    'info_url' => $trace['info']['url'] ?? null,
+                    'body' => $value($trace['options']['body'] ?? null),
+                    'json' => $value($trace['options']['json'] ?? null),
+                    'headers' => $value($trace['options']['headers'] ?? null),
+                ];
+            }
+            $clients[$id] ??= [];
+        }
+        $test = $client->getContainer()->get('test.service_container');
+        $kernels[$key]['http_client_runs'] = [
+            'call' => [
+                'status' => $client->getResponse()->getStatusCode(),
+                'transport_requests' => $decorator::$requests,
+                'clients' => $clients,
+            ],
+            'chains' => [
+                'http_client' => $chain($test->get('http_client')),
+                'test.not_mocked.http_client' => $chain($test->get('test.not_mocked.http_client')),
+                'symfony.http_client' => $chain($test->get('symfony.http_client')),
+            ],
+        ];
+        $runKernel->shutdown();
+
+        $runKernel = new $kernelClass($varDir, $testCase, $rootConfig, $environment, $debug);
+        $runKernel->boot();
+        $client = $runKernel->getContainer()->get('test.client');
+        $client->getContainer()->get('test.service_container')->set(Symfony\Contracts\HttpClient\HttpClientInterface::class, new Symfony\Component\HttpClient\MockHttpClient(new Symfony\Component\HttpClient\Response\MockResponse('Request Mocked successfully!')));
+        $client->request('GET', '/http_client_mock');
+        $kernels[$key]['http_client_runs']['mock'] = [$client->getResponse()->getStatusCode(), $client->getResponse()->getContent()];
         $runKernel->shutdown();
     }
     // The completions of a command, as CommandCompletionTester gives them.

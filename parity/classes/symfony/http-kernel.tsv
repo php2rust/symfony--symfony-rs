@@ -38,7 +38,7 @@ Controller/ArgumentResolver/RequestPayloadValueResolver.php	RequestPayloadValueR
 Controller/ArgumentResolver/RequestValueResolver.php	RequestValueResolver	21	ported	crates/http-kernel/src/value_resolver.rs
 Controller/ArgumentResolver/ServiceValueResolver.php	ServiceValueResolver	44	ported	crates/http-kernel/src/service_value_resolver.rs
 Controller/ArgumentResolver/SessionValueResolver.php	SessionValueResolver	22	ported	crates/http-kernel/src/value_resolver.rs
-Controller/ArgumentResolver/TraceableValueResolver.php	TraceableValueResolver	20	pending	
+Controller/ArgumentResolver/TraceableValueResolver.php	TraceableValueResolver	20	ported	crates/http-kernel/src/traceable_value_resolver.rs
 Controller/ArgumentResolver/UidValueResolver.php	UidValueResolver	24	ported	crates/http-kernel/src/uid_value_resolver.rs
 Controller/ArgumentResolver/VariadicValueResolver.php	VariadicValueResolver	18	ported	crates/http-kernel/src/value_resolver.rs
 Controller/ArgumentResolverInterface.php	ArgumentResolverInterface	6	ported	crates/http-kernel/src/controller.rs

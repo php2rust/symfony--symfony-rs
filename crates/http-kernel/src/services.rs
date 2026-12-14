@@ -282,10 +282,21 @@ impl DependencyInjectionContainer for ServiceContainer {
 // ---------------------------------------------------------------------
 // Controller resolver.
 
+/// `TraceableControllerResolver::class`.
+const TRACEABLE_CONTROLLER_RESOLVER: &str =
+    "Symfony\\Component\\HttpKernel\\Controller\\TraceableControllerResolver";
+
+/// `TraceableArgumentResolver::class`.
+const TRACEABLE_ARGUMENT_RESOLVER: &str =
+    "Symfony\\Component\\HttpKernel\\Controller\\TraceableArgumentResolver";
+
 /// A controller resolver service: `controller_resolver`.
 pub struct ControllerResolverObject {
     class: String,
-    resolver: RwLock<ControllerResolver>,
+    resolver: Arc<RwLock<ControllerResolver>>,
+    /// The stopwatch of a `TraceableControllerResolver` over the resolver
+    /// (`debug.controller_resolver`).
+    stopwatch: Option<Arc<symfony_stopwatch::Stopwatch>>,
 }
 
 impl std::fmt::Debug for ControllerResolverObject {
@@ -301,7 +312,19 @@ impl ControllerResolverObject {
     pub fn value(class: impl Into<String>, resolver: ControllerResolver) -> Value {
         Value::new_object(Self {
             class: class.into(),
-            resolver: RwLock::new(resolver),
+            resolver: Arc::new(RwLock::new(resolver)),
+            stopwatch: None,
+        })
+    }
+
+    /// `new TraceableControllerResolver($this, $stopwatch)`: the same
+    /// resolver, its `getController()` timed as the
+    /// `controller.get_callable` stopwatch event.
+    pub fn traceable(&self, stopwatch: Arc<symfony_stopwatch::Stopwatch>) -> Value {
+        Value::new_object(Self {
+            class: TRACEABLE_CONTROLLER_RESOLVER.to_owned(),
+            resolver: Arc::clone(&self.resolver),
+            stopwatch: Some(stopwatch),
         })
     }
 
@@ -328,6 +351,7 @@ impl PhpObject for ControllerResolverObject {
         [
             self.class.as_str(),
             CONTAINER_CONTROLLER_RESOLVER,
+            TRACEABLE_CONTROLLER_RESOLVER,
             "Symfony\\Component\\HttpKernel\\Controller\\ControllerResolver",
             "Symfony\\Component\\HttpKernel\\Controller\\ControllerResolverInterface",
         ]
@@ -363,10 +387,16 @@ impl ControllerResolverInterface for ControllerResolverObject {
         &self,
         request: &RequestHandle,
     ) -> std::result::Result<Option<Controller>, Throwable> {
-        self.resolver
-            .read()
-            .unwrap_or_else(PoisonError::into_inner)
-            .get_controller(request)
+        let resolver = self.resolver.read().unwrap_or_else(PoisonError::into_inner);
+        match &self.stopwatch {
+            Some(stopwatch) => {
+                crate::traceable_controller_resolver::TraceableControllerResolver::time(
+                    stopwatch,
+                    || resolver.get_controller(request),
+                )
+            }
+            None => resolver.get_controller(request),
+        }
     }
 }
 
@@ -1413,6 +1443,7 @@ pub fn register_classes(registry: &mut ClassRegistry) {
     crate::dependency_injection::resettable_service_pass::register_classes(registry);
     crate::debug::services::register_classes(registry);
     crate::profiler::services::register_classes(registry);
+    register_traceable_resolvers(registry);
     add(registry, HTTP_KERNEL, |arguments| {
         let dispatcher_value = argument(arguments, 0, "dispatcher");
         let dispatcher = dispatcher_of(&dispatcher_value).ok_or_else(|| {
@@ -1752,4 +1783,82 @@ fn register_fragment_classes(registry: &mut ClassRegistry) {
             ),
         )))
     });
+}
+
+/// The stopwatch argument of a traceable resolver.
+fn stopwatch_argument(
+    class: &str,
+    arguments: &PhpArray,
+) -> Result<Arc<symfony_stopwatch::Stopwatch>> {
+    let value = argument(arguments, 1, "stopwatch");
+    crate::debug::services::StopwatchObject::of(&value).ok_or_else(|| {
+        type_error(
+            class,
+            1,
+            "stopwatch",
+            "Symfony\\Component\\Stopwatch\\Stopwatch",
+            &value,
+        )
+    })
+}
+
+/// Declares the constructors of `TraceableControllerResolver`
+/// (`debug.controller_resolver`) and `TraceableArgumentResolver`
+/// (`debug.argument_resolver`).
+fn register_traceable_resolvers(registry: &mut ClassRegistry) {
+    add(registry, TRACEABLE_CONTROLLER_RESOLVER, |arguments| {
+        let value = initialize_lazy_object(&argument(arguments, 0, "resolver"))?;
+        let resolver = arc_of::<ControllerResolverObject>(&value).ok_or_else(|| {
+            type_error(
+                TRACEABLE_CONTROLLER_RESOLVER,
+                0,
+                "resolver",
+                "Symfony\\Component\\HttpKernel\\Controller\\ControllerResolverInterface",
+                &value,
+            )
+        })?;
+        let stopwatch = stopwatch_argument(TRACEABLE_CONTROLLER_RESOLVER, arguments)?;
+        Ok(resolver.traceable(stopwatch))
+    });
+    add(registry, TRACEABLE_ARGUMENT_RESOLVER, |arguments| {
+        let value = initialize_lazy_object(&argument(arguments, 0, "resolver"))?;
+        let resolver = value
+            .as_object()
+            .and_then(|o| o.downcast_ref::<ArgumentResolverObject>())
+            .map(|object| Arc::clone(&object.0))
+            .ok_or_else(|| {
+                type_error(
+                    TRACEABLE_ARGUMENT_RESOLVER,
+                    0,
+                    "resolver",
+                    "Symfony\\Component\\HttpKernel\\Controller\\ArgumentResolverInterface",
+                    &value,
+                )
+            })?;
+        let stopwatch = stopwatch_argument(TRACEABLE_ARGUMENT_RESOLVER, arguments)?;
+        Ok(Value::new_object(ArgumentResolverObject(Arc::new(
+            crate::traceable_argument_resolver::TraceableArgumentResolver::new(resolver, stopwatch),
+        ))))
+    });
+    add(
+        registry,
+        crate::traceable_value_resolver::TraceableValueResolver::CLASS,
+        |arguments| {
+            let class = crate::traceable_value_resolver::TraceableValueResolver::CLASS;
+            let value = initialize_lazy_object(&argument(arguments, 0, "inner"))?;
+            let inner = ValueResolverObject::of(&value).ok_or_else(|| {
+                type_error(
+                    class,
+                    0,
+                    "inner",
+                    "Symfony\\Component\\HttpKernel\\Controller\\ValueResolverInterface",
+                    &value,
+                )
+            })?;
+            let stopwatch = stopwatch_argument(class, arguments)?;
+            Ok(ValueResolverObject::value(
+                crate::traceable_value_resolver::TraceableValueResolver::new(inner, stopwatch),
+            ))
+        },
+    );
 }
