@@ -15,6 +15,7 @@ pub mod fragment_handler;
 pub mod fragment_uri_generator;
 pub mod hinclude_fragment_renderer;
 pub mod inline_fragment_renderer;
+pub mod lazy_uri_signer;
 
 use std::sync::{Arc, Mutex, PoisonError};
 
@@ -22,9 +23,12 @@ pub use abstract_surrogate_fragment_renderer::{
     AbstractSurrogateFragmentRenderer, EsiFragmentRenderer, SsiFragmentRenderer,
 };
 pub use fragment_handler::{FragmentHandler, FragmentHandlerObject};
-pub use fragment_uri_generator::{FragmentUriGenerator, FragmentUriGeneratorInterface};
+pub use fragment_uri_generator::{
+    FragmentUriGenerator, FragmentUriGeneratorInterface, FragmentUriGeneratorObject,
+};
 pub use hinclude_fragment_renderer::{HIncludeFragmentRenderer, TemplateEngine};
 pub use inline_fragment_renderer::InlineFragmentRenderer;
+pub use lazy_uri_signer::LazyUriSigner;
 use php_value::value::PhpObject;
 use php_value::{PhpArray, PhpString, Value};
 use symfony_http_foundation::request_stack::RequestHandle;

@@ -503,6 +503,16 @@ $cases = [
         // UidTest's requests, with fixed ids instead of new ones.
         'uid_runs' => true,
     ],
+    'Fragment' => [
+        // The TestBundle routes load UidController.
+        'requires' => ['symfony/browser-kit', 'symfony/uid', 'symfony/twig-bundle'],
+        'var_dir' => 'FBFragmentTest',
+        'kernels' => [
+            'config.yml' => ['config.yml', 'fbfragmenttestfragment', true],
+        ],
+        // FragmentTest's requests (testFragment without insulation).
+        'requests' => ['/fragment_home', '/fragment_uri'],
+    ],
     'TypeInfo' => [
         'requires' => ['symfony/type-info', 'phpstan/phpdoc-parser'],
         'var_dir' => 'FBTypeInfoTest',
@@ -553,6 +563,8 @@ $fs = new Filesystem();
 $fs->copy($source.'/AppKernel.php', $app.'/AppKernel.php');
 $fs->mirror($source.'/config', $app.'/config');
 $fs->mirror($source.'/'.$testCase, $app.'/'.$testCase);
+// Twig's default path (%kernel.project_dir%/templates).
+$fs->mirror($source.'/templates', $app.'/templates');
 require $app.'/AppKernel.php';
 if (isset($case['normalizer_stand_in']) && !class_exists(Normalizer::class, false)) {
     eval('final class Normalizer { public const NONE = 2; public const FORM_D = 4; public const NFD = 4; public const FORM_KD = 8; public const NFKD = 8; public const FORM_C = 16; public const NFC = 16; public const FORM_KC = 32; public const NFKC = 32; public static function normalize(string $s, int $form = self::FORM_C): string { return $s; } public static function isNormalized(string $s, int $form = self::FORM_C): bool { return true; } }');

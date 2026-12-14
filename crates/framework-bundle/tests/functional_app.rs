@@ -222,6 +222,12 @@ static UID: LazyLock<Json> = LazyLock::new(|| {
         .expect("data/functional/Uid.json")
 });
 
+/// What PHP gave for the test case `Fragment`.
+static FRAGMENT: LazyLock<Json> = LazyLock::new(|| {
+    serde_json::from_str(include_str!("data/functional/Fragment.json"))
+        .expect("data/functional/Fragment.json")
+});
+
 /// What PHP gave for the test case `TypeInfo`.
 static TYPE_INFO: LazyLock<Json> = LazyLock::new(|| {
     serde_json::from_str(include_str!("data/functional/TypeInfo.json"))
@@ -230,7 +236,7 @@ static TYPE_INFO: LazyLock<Json> = LazyLock::new(|| {
 
 /// The test cases this port has: their directories in upstream's `app/`,
 /// which the recordings are named after.
-const TEST_CASES: [&str; 28] = [
+const TEST_CASES: [&str; 29] = [
     "TestServiceContainer",
     "MimeType",
     "AnnotatedController",
@@ -259,6 +265,7 @@ const TEST_CASES: [&str; 28] = [
     "HttpClient",
     "Uid",
     "TypeInfo",
+    "Fragment",
 ];
 
 /// What PHP gave for the test case `test_case`
@@ -293,6 +300,7 @@ pub fn data(test_case: &str) -> Option<&'static Json> {
         "HttpClient" => Some(&HTTP_CLIENT),
         "Uid" => Some(&UID),
         "TypeInfo" => Some(&TYPE_INFO),
+        "Fragment" => Some(&FRAGMENT),
         _ => None,
     }
 }
@@ -323,7 +331,8 @@ static ROOT: LazyLock<Option<String>> = LazyLock::new(|| {
         std::process::id()
     ));
     let project = dir.join("project");
-    for name in std::iter::once("config").chain(TEST_CASES) {
+    // `templates`: Twig's default path (`%kernel.project_dir%/templates`).
+    for name in ["config", "templates"].into_iter().chain(TEST_CASES) {
         copy_dir(&source.join(name), &project.join(name));
     }
     let real = symfony_finder::fs::realpath(dir.to_string_lossy().as_bytes()).expect("realpath");
@@ -490,6 +499,7 @@ fn classes(root: &str, data: &Json) -> ClassRegistry {
     super::functional_console_commands::register_services(&mut registry);
     super::functional_serializer::register_services(&mut registry);
     super::functional_http_client::register_services(&mut registry);
+    super::functional_fragment_controller::register_services(&mut registry);
     super::autowiring_types_test::register_services(&mut registry);
     // PHP's internal functions and `Closure::fromCallable()`, which
     // reflection and `is_callable()` know without an autoloader.
