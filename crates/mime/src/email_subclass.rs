@@ -1,5 +1,5 @@
 //! A PHP subclass of `Email` that another library defines, such as
-//! twig-bridge's `TemplatedEmail`: the [`Email`](crate::Email) carries its
+//! twig-bridge's `TemplatedEmail`: the [`Email`] carries its
 //! state ([`Email::with_subclass`](crate::Email::with_subclass)), and its
 //! class is the subclass's.
 //!
@@ -11,6 +11,12 @@
 
 use std::any::Any;
 use std::fmt;
+
+use php_value::PhpArray;
+
+use crate::email::Email;
+use crate::exception::{Class, Error, Result};
+use crate::header::Headers;
 
 /// The state and the class of a PHP subclass of `Email`.
 pub trait EmailSubclass: Any + Send + Sync + fmt::Debug {
@@ -49,4 +55,34 @@ pub trait EmailSubclass: Any + Send + Sync + fmt::Debug {
     fn is_rendered(&self) -> bool {
         true
     }
+
+    /// What the subclass's `getPreparedHeaders()` changes in the headers
+    /// that `Email::getPreparedHeaders()` prepared for `email`.
+    ///
+    /// # Errors
+    ///
+    /// What the subclass throws.
+    fn prepare_headers(&self, email: &Email, headers: &mut Headers) -> Result<()> {
+        let _ = (email, headers);
+        Ok(())
+    }
+
+    /// The subclass's `__serialize()`, around `email_data`, the
+    /// `__serialize()` array of `Email`.
+    ///
+    /// # Errors
+    ///
+    /// [`Class::NotPorted`] for a subclass that does not serialize; what
+    /// the subclass throws.
+    fn serialize(&self, email_data: PhpArray) -> Result<PhpArray> {
+        let _ = email_data;
+        Err(Error::new(
+            Class::NotPorted,
+            format!("The serialization of a \"{}\" is not ported.", self.class()),
+        ))
+    }
 }
+
+/// The subclass's `__unserialize()`: its state, and the `__serialize()`
+/// array of `Email` it gives to `parent::__unserialize()`.
+pub type EmailSubclassReader = fn(&PhpArray) -> Result<(Box<dyn EmailSubclass>, PhpArray)>;
