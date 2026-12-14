@@ -23,8 +23,11 @@
 //! returned (the command holds it while it runs), and are lost when the
 //! handler ends the process.
 //!
-//! Not ported yet (M7): the container, the argument resolver,
-//! `LazyCommand`, and `InputAwareInterface` helpers (none is ported). An anonymous class in
+//! The container (`ApplicationContainer`) gives the PHP values of its
+//! services; it says which value is an event dispatcher, an argument
+//! resolver or a command loader.
+//!
+//! Not ported yet: `InputAwareInterface` helpers (none is ported). An anonymous class in
 //! an exception message is not rewritten (Rust has none). The trace that
 //! `renderThrowable()` prints at verbose level holds only the place the
 //! exception was thrown. Of the default commands, `help` and `list` run;
@@ -51,9 +54,11 @@
 use std::fmt::Write as _;
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError, TryLockError};
 
-use php_value::Value;
+use php_value::array::Key;
+use php_value::{PhpArray, Value};
 use symfony_event_dispatcher_contracts::EventDispatcherInterface;
 
+pub use crate::application_container::{ApplicationContainer, ContainerParameters, PsrContainer};
 use crate::argument_resolver::argument_resolver::ArgumentResolverInterface;
 use crate::command::command::{Code, Command};
 use crate::command::default_commands::{self, HelpCommand};
@@ -558,6 +563,8 @@ struct Core {
     signals_to_dispatch_event: Vec<i64>,
     /// `$alarmInterval`.
     alarm_interval: Option<i64>,
+    /// `$container`.
+    container: Option<Arc<dyn ApplicationContainer>>,
 }
 
 /// The parts of an Application a command reads.
@@ -832,6 +839,7 @@ impl Application {
                     Vec::new()
                 },
                 alarm_interval: None,
+                container: None,
             }))),
             terminal: Terminal,
         }
@@ -839,6 +847,17 @@ impl Application {
 
     fn core(&self) -> MutexGuard<'_, Core> {
         lock(&self.handle.0)
+    }
+
+    /// `new Application($name, $version, $container)`.
+    pub fn with_container(
+        name: &str,
+        version: &str,
+        container: Arc<dyn ApplicationContainer>,
+    ) -> Self {
+        let application = Self::new(name, version);
+        application.core().container = Some(container);
+        application
     }
 
     /// Makes this application an instance of a subclass: `subclass`'s
@@ -1167,12 +1186,36 @@ impl Application {
         Ok((exit_code, error))
     }
 
-    /// `reset()`: the container's `services_resetter` (no container yet).
-    #[expect(
-        clippy::unused_self,
-        reason = "mirrors the upstream PHP instance method"
-    )]
-    pub fn reset(&mut self) {}
+    /// `reset()`: resets the container's `services_resetter`.
+    ///
+    /// # Errors
+    ///
+    /// The container's exception, or the resetter's.
+    pub fn reset(&mut self) -> Result<()> {
+        let Some(container) = self.core().container.clone() else {
+            return Ok(());
+        };
+        if !container.has("services_resetter") {
+            return Ok(());
+        }
+        let resetter = container.get("services_resetter")?;
+        match resetter
+            .as_object()
+            .and_then(|object| object.call_method("reset", &[]))
+        {
+            Some(result) => result.map(drop).map_err(ConsoleError::Thrown),
+            None => Err(ConsoleError::thrown_at(
+                "Error",
+                &format!(
+                    "Call to undefined method {}::reset()",
+                    resetter.debug_type()
+                ),
+                0,
+                None,
+                None,
+            )),
+        }
+    }
 
     /// `areExceptionsCaught()`.
     pub fn are_exceptions_caught(&self) -> bool {
@@ -1751,13 +1794,36 @@ impl Application {
     /// `parent::getLongVersion()` calls it.
     pub fn parent_get_long_version(&self) -> String {
         let (name, version) = (self.get_name(), self.get_version());
-        if name == "UNKNOWN" {
+        let mut long_version = if name == "UNKNOWN" {
             "Console Tool".to_owned()
         } else if version == "UNKNOWN" {
             name
         } else {
             format!("{name} <info>{version}</info>")
+        };
+
+        let container = self.core().container.clone();
+        if let Some(parameters) = container.as_deref().and_then(|c| c.parameters())
+            && parameters.has_parameter("kernel.environment")
+        {
+            let text = |value: Result<Value>| {
+                value
+                    .ok()
+                    .and_then(|v| v.to_php_string())
+                    .map_or_else(String::new, |s| s.to_string_lossy().into_owned())
+            };
+            let debug = parameters
+                .get_parameter("kernel.debug")
+                .is_ok_and(|v| v.is_truthy());
+            let _ = write!(
+                long_version,
+                " (env: <comment>{}</>, debug: <comment>{}</>)",
+                text(parameters.get_parameter("kernel.environment")),
+                if debug { "true" } else { "false" }
+            );
         }
+
+        long_version
     }
 
     /// `register($name)`.
@@ -2349,8 +2415,90 @@ impl Application {
         for command in commands {
             self.add_command(command)?;
         }
+
+        self.register_container_services()
+    }
+
+    /// `registerContainerServices()`.
+    fn register_container_services(&mut self) -> Result<()> {
+        let Some(container) = self.core().container.clone() else {
+            return Ok(());
+        };
+
+        if container.has("event_dispatcher") {
+            let service = container.get("event_dispatcher")?;
+            let dispatcher = container
+                .dispatcher_of(&service)
+                .ok_or_else(|| type_error(SET_DISPATCHER, &service))?;
+            self.set_dispatcher(dispatcher);
+        }
+        if container.has("console.argument_resolver") {
+            let service = container.get("console.argument_resolver")?;
+            let resolver = container
+                .argument_resolver_of(&service)
+                .ok_or_else(|| type_error(SET_ARGUMENT_RESOLVER, &service))?;
+            self.set_argument_resolver(resolver);
+        }
+        if container.has("console.command_loader") {
+            let service = container.get("console.command_loader")?;
+            let loader = container
+                .command_loader_of(&service)
+                .ok_or_else(|| type_error(SET_COMMAND_LOADER, &service))?;
+            self.set_command_loader(loader);
+        }
+
+        let ids = |name: &str| -> Result<Value> {
+            match container.parameters() {
+                None if container.has(name) => container.get(name),
+                Some(parameters) if parameters.has_parameter(name) => {
+                    parameters.get_parameter(name)
+                }
+                _ => Ok(Value::Array(PhpArray::new())),
+            }
+        };
+        let command_ids = ids("console.command.ids")?;
+        if !command_ids.is_truthy() {
+            return Ok(());
+        }
+        let lazy_command_ids = ids("console.lazy_command.ids")?;
+
+        let command_ids: Vec<Value> = command_ids
+            .as_array()
+            .map_or_else(Vec::new, |ids| ids.values().cloned().collect());
+        for id in command_ids {
+            let id = id
+                .to_php_string()
+                .map_or_else(String::new, |s| s.to_string_lossy().into_owned());
+            // isset($lazyCommandIds[$id])
+            let is_lazy = lazy_command_ids.as_array().is_some_and(|lazy| {
+                lazy.get(&Key::from(id.as_str()))
+                    .is_some_and(|v| !matches!(v, Value::Null))
+            });
+            if !is_lazy {
+                let service = container.get(&id)?;
+                let command = SharedCommand::from_value(&service)
+                    .ok_or_else(|| type_error(ADD_COMMAND, &service))?;
+                self.add_command(command)?;
+            }
+        }
         Ok(())
     }
+}
+
+const SET_DISPATCHER: &str = "Symfony\\Component\\Console\\Application::setDispatcher(): Argument #1 ($dispatcher) must be of type ?Symfony\\Contracts\\EventDispatcher\\EventDispatcherInterface";
+const SET_ARGUMENT_RESOLVER: &str = "Symfony\\Component\\Console\\Application::setArgumentResolver(): Argument #1 ($argumentResolver) must be of type Symfony\\Component\\Console\\ArgumentResolver\\ArgumentResolverInterface";
+const SET_COMMAND_LOADER: &str = "Symfony\\Component\\Console\\Application::setCommandLoader(): Argument #1 ($commandLoader) must be of type Symfony\\Component\\Console\\CommandLoader\\CommandLoaderInterface";
+const ADD_COMMAND: &str = "Symfony\\Component\\Console\\Application::addCommand(): Argument #1 ($command) must be of type Symfony\\Component\\Console\\Command\\Command|callable";
+
+/// PHP's `TypeError` for a parameter given `value`.
+fn type_error(message: &str, value: &Value) -> ConsoleError {
+    ConsoleError::thrown_at(
+        "TypeError",
+        &format!("{message}, {} given", value.value_name()),
+        0,
+        None,
+        None,
+    )
 }
 
 /// `Application::getDefaultInputDefinition()` itself, as a subclass's

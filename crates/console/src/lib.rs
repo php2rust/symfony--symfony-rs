@@ -6,6 +6,7 @@
 #![forbid(unsafe_code)]
 
 pub mod application;
+pub mod application_container;
 pub mod argument_resolver;
 pub mod attribute;
 pub mod ci;

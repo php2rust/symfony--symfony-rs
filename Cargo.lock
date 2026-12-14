@@ -3473,6 +3473,7 @@ dependencies = [
  "symfony-config",
  "symfony-dependency-injection",
  "symfony-event-dispatcher",
+ "symfony-event-dispatcher-contracts",
  "symfony-finder",
  "symfony-stopwatch",
  "symfony-uid",
