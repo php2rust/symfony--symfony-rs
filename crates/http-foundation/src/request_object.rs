@@ -33,8 +33,9 @@ pub const HEADER_BAG_CLASS: &str = "Symfony\\Component\\HttpFoundation\\HeaderBa
 /// `Symfony\Component\HttpFoundation\ServerBag`.
 pub const SERVER_BAG_CLASS: &str = "Symfony\\Component\\HttpFoundation\\ServerBag";
 
-/// The getters of values that a template can call.
+/// The methods a template can call: getters, and `setLocale()`.
 const GETTERS: &[&str] = &[
+    "setLocale",
     "getLocale",
     "getDefaultLocale",
     "getMethod",
@@ -117,8 +118,17 @@ impl PhpObject for RequestObject {
         GETTERS.iter().map(|&m| m.to_owned()).collect()
     }
 
-    fn call_method(&self, name: &str, _arguments: &[Value]) -> Option<Result<Value, Thrown>> {
+    fn call_method(&self, name: &str, arguments: &[Value]) -> Option<Result<Value, Thrown>> {
         let result = match name.to_ascii_lowercase().as_str() {
+            // `setLocale(string $locale): void`.
+            "setlocale" => {
+                let locale = arguments
+                    .first()
+                    .and_then(Value::to_php_string)
+                    .unwrap_or_default();
+                self.0.with_mut(|r| r.set_locale(locale));
+                Ok(Value::Null)
+            }
             "getlocale" => Ok(Value::String(self.0.with(Request::get_locale))),
             "getdefaultlocale" => Ok(Value::String(self.0.with(Request::get_default_locale))),
             "getmethod" => self.string(Request::get_method),

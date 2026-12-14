@@ -1,7 +1,9 @@
 //! Compiles the templates that `TemplateControllerTest` gives its
 //! `ArrayLoader` (`tests/fixtures/template_controller`) and the bundle
 //! templates `BundlePathsTest` renders (`tests/fixtures/bundle_paths`,
-//! the code of the Legacy and Modern bundles' `index.html.twig`), as an
+//! the code of the Legacy and Modern bundles' `index.html.twig`) and the
+//! template `FragmentTest` renders (`tests/fixtures/fragment`, a copy of
+//! `app/templates/fragment.html.twig`), as an
 //! application compiles the templates its `twig` service loads.
 //!
 //! Upstream: none
@@ -13,17 +15,34 @@
 )]
 
 use std::path::Path;
+#[expect(
+    clippy::disallowed_types,
+    reason = "twig's Environment takes its extensions as Rc, as PHP shares them"
+)]
+use std::rc::Rc;
 use std::{env, fs};
 
+use symfony_twig_bridge::extension::http_kernel_extension::HttpKernelExtension;
+use twig::extension::Extension;
 use twig::{Environment, compiler};
 
+#[expect(
+    clippy::disallowed_types,
+    reason = "twig's Environment takes its extensions as Rc, as PHP shares them"
+)]
 fn main() {
-    compile("template_controller");
-    compile("bundle_paths");
+    compile("template_controller", Vec::new());
+    compile("bundle_paths", Vec::new());
+    compile("fragment", vec![Rc::new(HttpKernelExtension)]);
 }
 
-/// Compiles the templates of `tests/fixtures/<set>` into `<set>.rs`.
-fn compile(set: &str) {
+/// Compiles the templates of `tests/fixtures/<set>` into `<set>.rs`, with
+/// `extensions` (what the template's functions are).
+#[expect(
+    clippy::disallowed_types,
+    reason = "twig's Environment takes its extensions as Rc, as PHP shares them"
+)]
+fn compile(set: &str, extensions: Vec<Rc<dyn Extension>>) {
     let dir = Path::new("tests/fixtures").join(set);
     println!("cargo:rerun-if-changed={}", dir.display());
 
@@ -37,7 +56,7 @@ fn compile(set: &str) {
         .collect();
     templates.sort();
 
-    let module = compiler::compile_set(&Environment::new(Vec::new()).unwrap(), &templates)
+    let module = compiler::compile_set(&Environment::new(extensions).unwrap(), &templates)
         .unwrap_or_else(|e| panic!("{set}: {e}"));
     fs::write(
         Path::new(&env::var("OUT_DIR").unwrap()).join(format!("{set}.rs")),

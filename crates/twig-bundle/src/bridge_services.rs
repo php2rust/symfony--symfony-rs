@@ -2,7 +2,8 @@
 //! (`Resources/config/twig.php`) that the Twig bridge gives:
 //! `twig.app_variable` (`AppVariable`), `twig.profile`,
 //! `twig.extension.profiler`, `twig.extension.trans`,
-//! `twig.extension.routing`, `twig.extension.httpkernel` and
+//! `twig.extension.routing`, `twig.extension.httpkernel` with
+//! `twig.runtime.httpkernel` (`HttpKernelRuntime`), and
 //! `twig.extension.httpfoundation`, and the form services
 //! ([`crate::form_services`]). Each extension service is an
 //! [`ExtensionObject`] that makes the extension for each thread's
@@ -21,12 +22,15 @@ use std::sync::{Arc, OnceLock};
 use php_value::{PhpArray, PhpObject, PhpString, Thrown, Value};
 use symfony_dependency_injection::class_metadata::ClassRegistry;
 use symfony_dependency_injection::exception::{Error, ErrorKind};
+use symfony_dependency_injection::service_object::initialize_lazy_object;
 use symfony_http_foundation::url_helper_object::{self, UrlHelperObject};
+use symfony_http_kernel::fragment::{FragmentHandlerObject, FragmentUriGeneratorObject};
 use symfony_routing::exception::{Class, Error as RoutingError};
 use symfony_routing::request_context::RequestContext;
 use symfony_routing::request_context_object::RequestContextObject;
 use symfony_routing::url_generator::{ReferenceType, UrlGeneratorInterface};
 use symfony_twig_bridge::AppVariable;
+use symfony_twig_bridge::extension::http_kernel_extension::HttpKernelRuntime;
 use symfony_twig_bridge::extension::{
     CsrfExtension, CsrfRuntime, HttpFoundationExtension, HttpKernelExtension, ProfilerExtension,
     RoutingExtension, SerializerExtension, SerializerRuntime, TranslationExtension, YamlExtension,
@@ -219,6 +223,7 @@ pub fn register_classes(registry: &mut ClassRegistry) {
             Ok(extension)
         }))
     });
+    register_http_kernel_runtime(registry);
     register_serializer(registry);
     register_csrf(registry);
     add(registry, YamlExtension::CLASS, |_| {
@@ -253,6 +258,49 @@ pub fn register_classes(registry: &mut ClassRegistry) {
         Ok(Value::Object(Arc::new(AppVariable::new())))
     });
     crate::form_services::register_classes(registry);
+}
+
+/// The `twig.runtime.httpkernel` service (`new
+/// HttpKernelRuntime($handler, $fragmentUriGenerator)`).
+fn register_http_kernel_runtime(registry: &mut ClassRegistry) {
+    add(registry, HttpKernelRuntime::CLASS, |arguments| {
+        let given = argument(arguments, 0, "handler")
+            .cloned()
+            .unwrap_or_default();
+        let given = initialize_lazy_object(&given)?;
+        let handler = FragmentHandlerObject::of(&given).ok_or_else(|| {
+            type_error(
+                HttpKernelRuntime::CLASS,
+                0,
+                "handler",
+                "Symfony\\Component\\HttpKernel\\Fragment\\FragmentHandler",
+                &given,
+            )
+        })?;
+        let generator = argument(arguments, 1, "fragmentUriGenerator")
+            .cloned()
+            .unwrap_or_default();
+        let generator = if generator.is_null() {
+            None
+        } else {
+            Some(FragmentUriGeneratorObject::of(&generator).ok_or_else(|| {
+                type_error(
+                    HttpKernelRuntime::CLASS,
+                    1,
+                    "fragmentUriGenerator",
+                    "?Symfony\\Component\\HttpKernel\\Fragment\\FragmentUriGeneratorInterface",
+                    &generator,
+                )
+            })?)
+        };
+        Ok(RuntimeObject::value(HttpKernelRuntime::CLASS, move || {
+            let runtime: twig::runtime_loader::Runtime = Rc::new(HttpKernelRuntime::new(
+                Arc::clone(&handler),
+                generator.clone(),
+            ));
+            Ok(runtime)
+        }))
+    });
 }
 
 /// `CsrfExtension` and the `twig.runtime.security_csrf` service

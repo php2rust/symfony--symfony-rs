@@ -12,6 +12,7 @@
 
 pub mod address;
 pub mod character_stream;
+pub mod crypto;
 #[cfg(feature = "dependency-injection")]
 pub mod dependency_injection;
 pub mod email;

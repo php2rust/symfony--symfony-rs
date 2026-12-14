@@ -29,6 +29,8 @@ pub enum Class {
     /// PHP's `BadMethodCallException`: `unserialize()` data a class
     /// refuses.
     BadMethodCall,
+    /// PHP's own `RuntimeException` (not the component's).
+    SplRuntime,
     /// PHP's `Error` (not a `TypeError`): e.g. invalid serialization data
     /// for a `DateTimeImmutable`.
     PhpError,
@@ -93,6 +95,7 @@ impl Class {
                 "Exception",
                 "Throwable",
             ],
+            Self::SplRuntime => &["RuntimeException", "Exception", "Throwable"],
             Self::PhpError => &["Error", "Throwable"],
             Self::NotPorted => &["NotPorted"],
         }
