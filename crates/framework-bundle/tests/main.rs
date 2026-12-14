@@ -67,6 +67,7 @@ mod mime_type_guesser_boot_test;
 mod passes_vectors;
 mod php_config_reference_dump_pass;
 mod profiler_pass;
+mod profiler_test;
 mod property_info_test;
 mod psr4_routing_test;
 mod router_cache_warmer_test;

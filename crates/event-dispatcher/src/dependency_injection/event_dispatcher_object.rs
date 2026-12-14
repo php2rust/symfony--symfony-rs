@@ -55,6 +55,9 @@ pub struct EventDispatcherObject {
     /// The object's `reset()`, when it has one (a services resetter
     /// calls it).
     reset: Option<Arc<dyn Fn() + Send + Sync>>,
+    /// The Rust dispatcher the object was made from, for the classes that
+    /// take its own type ([`Self::with_source`]).
+    source: Option<Arc<dyn std::any::Any + Send + Sync>>,
 }
 
 impl EventDispatcherObject {
@@ -78,6 +81,7 @@ impl EventDispatcherObject {
             full: None,
             parents: &[],
             reset: None,
+            source: None,
         }
     }
 
@@ -90,6 +94,7 @@ impl EventDispatcherObject {
             full: Some(dispatcher),
             parents: &[],
             reset: None,
+            source: None,
         }
     }
 
@@ -104,6 +109,13 @@ impl EventDispatcherObject {
     #[must_use]
     pub fn with_reset(mut self, reset: impl Fn() + Send + Sync + 'static) -> Self {
         self.reset = Some(Arc::new(reset));
+        self
+    }
+
+    /// The Rust dispatcher the object was made from ([`source_of`]).
+    #[must_use]
+    pub fn with_source(mut self, source: Arc<dyn std::any::Any + Send + Sync>) -> Self {
+        self.source = Some(source);
         self
     }
 
@@ -254,6 +266,13 @@ impl PhpObject for EventDispatcherObject {
             None
         }
     }
+}
+
+/// The Rust dispatcher a dispatcher object was made from
+/// ([`EventDispatcherObject::with_source`]).
+pub fn source_of(value: &Value) -> Option<Arc<dyn std::any::Any + Send + Sync>> {
+    let object = value.as_object()?.downcast_ref::<EventDispatcherObject>()?;
+    object.source.clone()
 }
 
 /// The dispatcher a PHP value holds, if it is one.

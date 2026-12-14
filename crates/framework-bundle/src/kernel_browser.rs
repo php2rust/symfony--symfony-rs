@@ -28,8 +28,10 @@ use symfony_http_foundation::request_stack::RequestHandle;
 use symfony_http_foundation::session::session_interface::SessionInterface;
 use symfony_http_foundation::session_object::SessionObject;
 use symfony_http_kernel::controller::ResponseHandle;
+use symfony_http_kernel::exception::to_thrown;
 use symfony_http_kernel::http_kernel_browser::HttpKernelBrowser;
 use symfony_http_kernel::kernel::{HttpKernelObject, KernelInterface};
+use symfony_http_kernel::profiler::services::{ProfileObject, ProfilerObject};
 use symfony_security_core::authentication::token::abstract_token::AbstractTokenSubclass as _;
 use symfony_security_core::authentication::token::token_interface::token_value;
 use symfony_security_core::user::UserRef;
@@ -216,12 +218,14 @@ pub trait KernelBrowserMethods {
     /// `getKernel()`.
     fn get_kernel(&self) -> Arc<dyn KernelInterface>;
 
-    /// `getProfile()`: `None` is `false`, before a request or without a
-    /// `profiler` service.
+    /// `getProfile()`: the `profiler` service's
+    /// `loadProfileFromResponse()` of the last response (a `Profile`
+    /// object, or `None` without one); `None` is also `false`, before a
+    /// request or without a `profiler` service.
     ///
     /// # Errors
     ///
-    /// A kernel with a `profiler` service: profiles are not ported.
+    /// What the container or the profiler storage throws.
     fn get_profile(&self) -> Result<Option<Value>, Error>;
 
     /// `enableProfiler()`.
@@ -274,14 +278,33 @@ impl KernelBrowserMethods for AbstractBrowser<KernelBrowser> {
     }
 
     fn get_profile(&self) -> Result<Option<Value>, Error> {
-        if self.get_response().is_err() || !self.get_container()?.has("profiler")? {
+        let Ok(response) = self.get_response() else {
+            return Ok(None);
+        };
+        let container = self.get_container()?;
+        if !container.has("profiler")? {
             return Ok(None);
         }
-        Err(Error::Thrown(Thrown::new(
-            "LogicException",
-            "KernelBrowser::getProfile(): the profiler is not ported",
-            0,
-        )))
+        let profiler_value = container.get("profiler")?;
+        let Some(profiler) = ProfilerObject::of(&profiler_value) else {
+            return Err(Error::Thrown(Thrown::new(
+                "Error",
+                format!(
+                    "Call to undefined method {}::loadProfileFromResponse()",
+                    profiler_value.debug_type()
+                ),
+                0,
+            )));
+        };
+        let profile = response
+            .with(|response| {
+                profiler
+                    .lock()
+                    .unwrap_or_else(std::sync::PoisonError::into_inner)
+                    .load_profile_from_response(response)
+            })
+            .map_err(|e| Error::Thrown(to_thrown(&*e)))?;
+        Ok(profile.map(|profile| Value::new_object(ProfileObject(profile))))
     }
 
     fn enable_profiler(&mut self) -> Result<(), Error> {

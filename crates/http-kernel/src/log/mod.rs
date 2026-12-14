@@ -31,7 +31,9 @@ const DEBUG_LOGGER_INTERFACE: &str = "Symfony\\Component\\HttpKernel\\Log\\Debug
 /// A `Logger` as a PHP object, with `clear()` and `enableDebug()`.
 pub fn logger_object(logger: Arc<Logger>) -> LoggerObject {
     let own = Arc::clone(&logger);
+    let source: Arc<dyn std::any::Any + Send + Sync> = Arc::clone(&logger) as _;
     LoggerObject::new(LOGGER, logger)
+        .with_source(source)
         .with_interfaces(&[DEBUG_LOGGER_INTERFACE])
         .with_methods(&["clear", "enableDebug"], move |method, _| {
             match method {
@@ -40,6 +42,16 @@ pub fn logger_object(logger: Arc<Logger>) -> LoggerObject {
             }
             Some(Ok(Value::Null))
         })
+}
+
+/// The `DebugLoggerInterface` a logger value is: a [`Logger`] made by
+/// [`logger_object`].
+pub fn debug_logger_of(value: &Value) -> Option<Arc<dyn DebugLoggerInterface>> {
+    let source = symfony_dependency_injection::logger_object::logger_source_of(value)?;
+    source
+        .downcast::<Logger>()
+        .ok()
+        .map(|logger| logger as Arc<dyn DebugLoggerInterface>)
 }
 
 /// `(int) ($_ENV['SHELL_VERBOSITY'] ?? $_SERVER['SHELL_VERBOSITY'] ??

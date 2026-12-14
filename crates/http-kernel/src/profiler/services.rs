@@ -24,10 +24,14 @@ use std::sync::{Arc, Mutex, PoisonError};
 
 use php_value::value::{PhpObject, Thrown};
 use php_value::{PhpArray, Value};
+use symfony_dependency_injection::argument::rewindable_generator::RewindableGenerator;
 use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry};
 use symfony_dependency_injection::exception::{Error, ErrorKind, Result};
 use symfony_dependency_injection::logger_object::logger_of;
-use symfony_event_dispatcher::dependency_injection::{CallableObject, callable_of};
+use symfony_event_dispatcher::debug::TraceableEventDispatcher as BaseTraceableEventDispatcher;
+use symfony_event_dispatcher::dependency_injection::{
+    CallableObject, callable_of, full_dispatcher_of, source_of,
+};
 use symfony_event_dispatcher::{
     Callable, EventDispatcherInterface, EventObject, EventSubscriber, Subscription, UndefinedMethod,
 };
@@ -35,13 +39,19 @@ use symfony_http_foundation::request_stack_object::RequestStackObject;
 
 use super::collector::{Collector, ProfiledCollector, collector};
 use super::file_profiler_storage::{CollectorFactory, FileProfilerStorage};
+use super::profile::ProfileRef;
 use super::profiler::Profiler;
 use super::profiler_storage_interface::ProfilerStorageInterface;
 use crate::data_collector::config_data_collector::{self, KernelInfo};
+use crate::data_collector::event_data_collector::{
+    EventDataCollector, EventDispatcherEntry, LazyDispatchers,
+};
+use crate::data_collector::logger_data_collector::LoggerDataCollector;
+use crate::data_collector::router_data_collector::RouterDataCollector;
 use crate::data_collector::{
     AjaxDataCollector, ConfigDataCollector, ExceptionDataCollector, MemoryDataCollector,
-    RequestDataCollector, TimeDataCollector, ajax_data_collector, exception_data_collector,
-    memory_data_collector, time_data_collector,
+    RequestDataCollector, TimeDataCollector, ajax_data_collector, event_data_collector,
+    exception_data_collector, memory_data_collector, router_data_collector, time_data_collector,
 };
 use crate::debug::services::StopwatchObject;
 use crate::event::ControllerEvent;
@@ -136,6 +146,42 @@ impl PhpObject for ProfilerStorageObject {
         class.trim_start_matches('\\').eq_ignore_ascii_case(
             "Symfony\\Component\\HttpKernel\\Profiler\\ProfilerStorageInterface",
         )
+    }
+}
+
+/// `Profile::class`.
+pub const PROFILE: &str = "Symfony\\Component\\HttpKernel\\Profiler\\Profile";
+
+/// A `Profile` as a PHP object (what `KernelBrowser::getProfile()`
+/// gives).
+#[derive(Clone)]
+pub struct ProfileObject(pub ProfileRef);
+
+impl fmt::Debug for ProfileObject {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_tuple("ProfileObject")
+            .field(&self.0.get_token())
+            .finish()
+    }
+}
+
+impl ProfileObject {
+    /// The profile a PHP value holds.
+    pub fn of(value: &Value) -> Option<ProfileRef> {
+        value
+            .as_object()?
+            .downcast_ref::<Self>()
+            .map(|object| Arc::clone(&object.0))
+    }
+}
+
+impl PhpObject for ProfileObject {
+    fn class(&self) -> &str {
+        PROFILE
+    }
+
+    fn properties(&self) -> PhpArray {
+        PhpArray::new()
     }
 }
 
@@ -575,9 +621,8 @@ fn add(registry: &mut ClassRegistry, class: &str, constructor: Constructor) {
     registry.add_class(metadata);
 }
 
-/// Declares the profiler service constructors to `registry`, and the
-/// collector classes of this crate to the storages.
-pub fn register_classes(registry: &mut ClassRegistry) {
+/// Declares the collector classes of this crate to the storages.
+fn register_collector_classes() {
     register_collector_class(
         ajax_data_collector::CLASS,
         Arc::new(|data| Box::new(AjaxDataCollector::from_serialized(data))),
@@ -599,6 +644,23 @@ pub fn register_classes(registry: &mut ClassRegistry) {
         Arc::new(|data| Box::new(ExceptionDataCollector::from_serialized(data))),
     );
     register_collector_class(
+        LoggerDataCollector::CLASS,
+        Arc::new(|data| Box::new(LoggerDataCollector::from_serialized(data))),
+    );
+    register_collector_class(
+        event_data_collector::CLASS,
+        Arc::new(|data| Box::new(EventDataCollector::from_serialized(data))),
+    );
+    register_collector_class(
+        router_data_collector::CLASS,
+        Arc::new(|data| {
+            Box::new(RouterDataCollector::from_serialized(
+                router_data_collector::CLASS,
+                data,
+            ))
+        }),
+    );
+    register_collector_class(
         RequestDataCollector::CLASS,
         Arc::new(|data| {
             let mut collector = RequestDataCollector::default();
@@ -606,7 +668,12 @@ pub fn register_classes(registry: &mut ClassRegistry) {
             Box::new(collector)
         }),
     );
+}
 
+/// Declares the profiler service constructors to `registry`, and the
+/// collector classes of this crate to the storages.
+pub fn register_classes(registry: &mut ClassRegistry) {
+    register_collector_classes();
     add(registry, PROFILER, construct_profiler);
     add(
         registry,
@@ -669,48 +736,199 @@ pub fn register_classes(registry: &mut ClassRegistry) {
     add(registry, config_data_collector::CLASS, |_| {
         Ok(config_collector_value(ConfigDataCollector::new()))
     });
+    add(registry, LoggerDataCollector::CLASS, |arguments| {
+        Ok(construct_logger_data_collector(arguments))
+    });
+    add(
+        registry,
+        event_data_collector::CLASS,
+        construct_event_data_collector,
+    );
+    add(registry, router_data_collector::CLASS, |_| {
+        Ok(router_collector_value(RouterDataCollector::new()))
+    });
+}
+
+/// `new LoggerDataCollector($logger, $containerPathPrefix, $requestStack)`.
+fn construct_logger_data_collector(arguments: &PhpArray) -> Value {
+    let logger = crate::log::debug_logger_of(&argument(arguments, 0, "logger"));
+    let prefix = match argument(arguments, 1, "containerPathPrefix") {
+        Value::Null => None,
+        prefix => Some(
+            prefix
+                .to_php_string()
+                .map_or_default(|s| s.to_string_lossy().into_owned()),
+        ),
+    };
+    let request_stack = RequestStackObject::stack(&argument(arguments, 2, "requestStack"));
+    collector_value(
+        LoggerDataCollector::CLASS,
+        collector(Box::new(LoggerDataCollector::new(
+            logger,
+            prefix,
+            request_stack,
+        ))),
+        LATE_COLLECTOR,
+        Vec::new(),
+        None,
+    )
+}
+
+/// One dispatcher of `EventDataCollector`'s `$dispatchers`: a
+/// `TraceableEventDispatcher` made by this crate, or another one.
+fn event_dispatcher_entry(value: &Value) -> Option<EventDispatcherEntry> {
+    if let Some(traceable) = source_of(value).and_then(|source| {
+        source
+            .downcast::<BaseTraceableEventDispatcher<Arc<dyn EventDispatcherInterface>>>()
+            .ok()
+    }) {
+        return Some(EventDispatcherEntry::Traceable(traceable));
+    }
+    full_dispatcher_of(value).map(EventDispatcherEntry::Other)
+}
+
+/// `new EventDataCollector($dispatchers, $requestStack)`: `$dispatchers`
+/// is the `event_dispatcher.dispatcher` services by name.
+fn construct_event_data_collector(arguments: &PhpArray) -> Result<Value> {
+    let class = event_data_collector::CLASS;
+    let dispatchers_value = argument(arguments, 0, "dispatchers");
+    let name = |key: &Value| {
+        key.to_php_string()
+            .map_or_default(|s| s.to_string_lossy().into_owned())
+    };
+    let entries = move |pairs: Vec<(Value, Value)>| {
+        pairs
+            .iter()
+            .filter_map(|(key, dispatcher)| Some((name(key), event_dispatcher_entry(dispatcher)?)))
+            .collect::<Vec<_>>()
+    };
+    let request_stack = RequestStackObject::stack(&argument(arguments, 1, "requestStack"));
+    let event_collector = if symfony_dependency_injection::object::downcast::<RewindableGenerator>(
+        &dispatchers_value,
+    )
+    .is_some()
+    {
+        // The container cannot give the iterator's services while it makes
+        // this one: they are walked at each use, as PHP does.
+        let lazy: LazyDispatchers = Arc::new(move || {
+            symfony_dependency_injection::object::downcast::<RewindableGenerator>(
+                &dispatchers_value,
+            )
+            .map_or_else(Vec::new, |generator| {
+                entries(generator.get_iterator().filter_map(Result::ok).collect())
+            })
+        });
+        EventDataCollector::with_lazy_dispatchers(lazy, request_stack)
+    } else if let Some(array) = dispatchers_value.as_array() {
+        let pairs = array
+            .iter()
+            .map(|(key, value)| (Value::from(key.clone()), value.clone()))
+            .collect();
+        EventDataCollector::new(entries(pairs), request_stack, None)
+    } else if let Some(entry) = event_dispatcher_entry(&dispatchers_value) {
+        EventDataCollector::with_dispatcher(entry, request_stack, None)
+    } else {
+        return Err(type_error(
+            class,
+            0,
+            "dispatchers",
+            "Symfony\\Contracts\\EventDispatcher\\EventDispatcherInterface|iterable",
+            &dispatchers_value,
+        ));
+    };
+    Ok(collector_value(
+        class,
+        collector(Box::new(event_collector)),
+        LATE_COLLECTOR,
+        Vec::new(),
+        None,
+    ))
+}
+
+/// A `RouterDataCollector` service: also the `kernel.controller`
+/// listener (`onKernelController`).
+pub fn router_collector_value(router: RouterDataCollector) -> Value {
+    let class = router.class_name();
+    let handler: EventHandler = Arc::new(move |collector, method, event| {
+        if method != "onKernelController" {
+            return Err(UndefinedMethod::error(class, method));
+        }
+        if let (Some(collector), Some(event)) = (
+            collector.as_any_mut().downcast_mut::<RouterDataCollector>(),
+            event.downcast_ref::<ControllerEvent>(),
+        ) {
+            collector.on_kernel_controller(event);
+        }
+        Ok(())
+    });
+    collector_value(
+        class,
+        collector(Box::new(router)),
+        COLLECTOR,
+        Vec::new(),
+        Some(handler),
+    )
+}
+
+/// The other methods of a collector service: by name, called with the
+/// collector and the arguments; `None` for a method it does not have.
+pub type CollectorMethod = Arc<
+    dyn Fn(&str, &[Value], &mut dyn ProfiledCollector) -> Option<std::result::Result<Value, Thrown>>
+        + Send
+        + Sync,
+>;
+
+/// A collector's service object, as [`collector_value`] makes it (no
+/// events), with `reset()`, `getName()` and the methods `names`, which
+/// `call` calls.
+pub fn collector_value_with_methods(
+    class: &'static str,
+    collector: Collector,
+    interfaces: &'static [&'static str],
+    names: &[&str],
+    call: CollectorMethod,
+) -> Value {
+    let base = collector_value(class, Arc::clone(&collector), interfaces, Vec::new(), None);
+    let Some(callable) = base
+        .as_object()
+        .and_then(|object| object.downcast_ref::<CallableObject>())
+        .cloned()
+    else {
+        return base;
+    };
+    let mut all = vec!["reset", "getName"];
+    all.extend_from_slice(names);
+    callable
+        .with_methods(&all, move |name, arguments| {
+            let mut collector = collector.lock().unwrap_or_else(PoisonError::into_inner);
+            match name.to_ascii_lowercase().as_str() {
+                "reset" => {
+                    collector.reset();
+                    Some(Ok(Value::Null))
+                }
+                "getname" => Some(Ok(Value::from(collector.get_name()))),
+                _ => call(name, arguments, &mut **collector),
+            }
+        })
+        .into_value()
 }
 
 /// The `data_collector.config` service: with `setKernel()`.
 fn config_collector_value(config: ConfigDataCollector) -> Value {
-    let shared = collector(Box::new(config));
-    let base = collector_value(
+    collector_value_with_methods(
         config_data_collector::CLASS,
-        Arc::clone(&shared),
+        collector(Box::new(config)),
         LATE_COLLECTOR,
-        Vec::new(),
-        None,
-    );
-    let Some(object) = base.as_object() else {
-        return base;
-    };
-    let Some(callable) = object.downcast_ref::<CallableObject>() else {
-        return base;
-    };
-    callable
-        .clone()
-        .with_methods(
-            &["reset", "getName", "setKernel"],
-            move |name, arguments| {
-                let mut collector = shared.lock().unwrap_or_else(PoisonError::into_inner);
-                match name.to_ascii_lowercase().as_str() {
-                    "reset" => {
-                        collector.reset();
-                        Some(Ok(Value::Null))
-                    }
-                    "getname" => Some(Ok(Value::from(collector.get_name()))),
-                    "setkernel" => {
-                        let kernel = arguments.first().cloned().unwrap_or_default();
-                        if let Some(config) =
-                            collector.as_any_mut().downcast_mut::<ConfigDataCollector>()
-                        {
-                            config.set_kernel(Arc::new(KernelValue(kernel)));
-                        }
-                        Some(Ok(Value::Null))
-                    }
-                    _ => None,
-                }
-            },
-        )
-        .into_value()
+        &["setKernel"],
+        Arc::new(|name, arguments, collector| {
+            if !name.eq_ignore_ascii_case("setKernel") {
+                return None;
+            }
+            let kernel = arguments.first().cloned().unwrap_or_default();
+            if let Some(config) = collector.as_any_mut().downcast_mut::<ConfigDataCollector>() {
+                config.set_kernel(Arc::new(KernelValue(kernel)));
+            }
+            Some(Ok(Value::Null))
+        }),
+    )
 }
