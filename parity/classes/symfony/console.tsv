@@ -156,7 +156,7 @@ Question/Question.php	Question	153	ported	crates/console/src/question/question.r
 Resources/config/console.php	-	65	ported	crates/console-dependency-injection/src/console_config.rs crates/console-dependency-injection/src/services.rs
 SignalRegistry/SignalMap.php	SignalMap	18	ported	crates/console/src/signal_registry/signal_map.rs
 SignalRegistry/SignalRegistry.php	SignalRegistry	68	ported	crates/console/src/signal_registry/signal_registry.rs
-SingleCommandApplication.php	SingleCommandApplication	38	pending	
+SingleCommandApplication.php	SingleCommandApplication	38	ported	crates/console/src/single_command_application.rs
 Style/OutputStyle.php	OutputStyle	79	ported	crates/console/src/style/symfony_style.rs
 Style/StyleInterface.php	StyleInterface	22	ported	crates/console/src/style/symfony_style.rs
 Style/SymfonyStyle.php	SymfonyStyle	425	ported	crates/console/src/style/symfony_style.rs

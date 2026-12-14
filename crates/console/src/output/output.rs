@@ -38,6 +38,32 @@ pub trait OutputInterface {
         self.write_messages(&[message], false, OUTPUT_NORMAL)
     }
 
+    /// `write($messages, $newline, $options)` with an iterable of messages
+    /// (a generator): the messages are not read when the verbosity in
+    /// `options` discards them.
+    fn write_iterable(
+        &mut self,
+        messages: &mut dyn Iterator<Item = String>,
+        newline: bool,
+        options: i64,
+    ) -> Result<()> {
+        let verbosities = VERBOSITY_QUIET
+            | VERBOSITY_NORMAL
+            | VERBOSITY_VERBOSE
+            | VERBOSITY_VERY_VERBOSE
+            | VERBOSITY_DEBUG;
+        let verbosity = match verbosities & options {
+            0 => VERBOSITY_NORMAL,
+            v => v,
+        };
+        if verbosity > self.get_verbosity() {
+            return Ok(());
+        }
+        let messages: Vec<String> = messages.collect();
+        let messages: Vec<&str> = messages.iter().map(String::as_str).collect();
+        self.write_messages(&messages, newline, options)
+    }
+
     fn writeln(&mut self, message: &str) -> Result<()> {
         self.write_messages(&[message], true, OUTPUT_NORMAL)
     }

@@ -446,6 +446,17 @@ impl Command {
         self.handler.as_ref().map_or(COMMAND_CLASS, |h| h.class())
     }
 
+    /// Replaces the subclass's methods (a command moved into another
+    /// command's place while it runs).
+    pub(crate) fn set_handler(&mut self, handler: Box<dyn CommandHandler>) {
+        self.handler = Some(handler);
+    }
+
+    /// Takes the subclass's methods out.
+    pub(crate) fn take_handler(&mut self) -> Option<Box<dyn CommandHandler>> {
+        self.handler.take()
+    }
+
     /// The handler as its concrete type, to reach a subclass's own state.
     pub fn handler<T: CommandHandler + 'static>(&self) -> Option<&T> {
         let handler: &dyn CommandHandler = self.handler.as_deref()?;
