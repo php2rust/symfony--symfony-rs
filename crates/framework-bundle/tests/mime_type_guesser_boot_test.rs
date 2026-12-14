@@ -11,7 +11,7 @@
 //!
 //! Upstream: symfony/framework-bundle Tests/Functional/MimeTypeGuesserBootTest.php
 
-use std::sync::Arc;
+use std::sync::{Arc, Mutex, PoisonError};
 
 use php_value::php_array;
 use symfony_framework_bundle::test::KernelTestCaseHooks as _;
@@ -20,6 +20,10 @@ use symfony_mime::mime_types::MimeTypes;
 
 use super::functional_app::{APP_KERNEL, booted, data, with_test_case};
 use super::functional_test_bundle::FAKE_MIME_TYPE;
+
+/// `MimeTypes`' default is process-wide: the tests of this file take it in
+/// turn, as PHP runs them one after the other.
+static DEFAULT_GUESSER: Mutex<()> = Mutex::new(());
 
 const CLASS: &str = "Symfony\\Bundle\\FrameworkBundle\\Tests\\Functional\\MimeTypeGuesserBootTest";
 
@@ -31,6 +35,9 @@ const FILE: &str = concat!(
 
 #[test]
 fn testCustomGuesserIsAppliedAfterKernelBootEvenWithoutExplicitContainerLookup() {
+    let _turn = DEFAULT_GUESSER
+        .lock()
+        .unwrap_or_else(PoisonError::into_inner);
     with_test_case(CLASS, "custom_guesser", |case| {
         // Reset the MimeTypes static default so any prior test cannot leak
         // its instance into this one.
@@ -61,6 +68,9 @@ fn testCustomGuesserIsAppliedAfterKernelBootEvenWithoutExplicitContainerLookup()
 #[test]
 fn the_booted_container_holds_the_services_php_holds() {
     let recorded = &data("MimeType").expect("recorded")["kernels"]["config.yml"];
+    let _turn = DEFAULT_GUESSER
+        .lock()
+        .unwrap_or_else(PoisonError::into_inner);
     with_test_case(CLASS, "recorded", |case| {
         MimeTypes::set_default(Arc::new(MimeTypes::default()));
         let kernel = case
