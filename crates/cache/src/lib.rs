@@ -43,6 +43,7 @@ pub mod memcached_adapter;
 #[cfg(feature = "messenger")]
 pub mod messenger;
 pub mod null_adapter;
+pub mod parameter_normalizer;
 #[cfg(feature = "pdo")]
 pub mod pdo_adapter;
 pub mod php_apcu;
