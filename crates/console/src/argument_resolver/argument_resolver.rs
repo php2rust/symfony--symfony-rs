@@ -19,6 +19,7 @@ use super::value_resolver::backed_enum_value_resolver::BackedEnumValueResolver;
 use super::value_resolver::builtin_type_value_resolver::BuiltinTypeValueResolver;
 use super::value_resolver::date_time_value_resolver::DateTimeValueResolver;
 use super::value_resolver::default_value_resolver::DefaultValueResolver;
+use super::value_resolver::input_file_value_resolver::InputFileValueResolver;
 use super::value_resolver::map_input_value_resolver::MapInputValueResolver;
 use super::value_resolver::value_resolver_interface::ValueResolverInterface;
 use super::value_resolver::variadic_value_resolver::VariadicValueResolver;
@@ -145,8 +146,8 @@ impl ArgumentResolver {
     /// `ArgumentResolver::getDefaultArgumentValueResolvers()`.
     ///
     /// Only the resolvers this port has so far, in upstream's order:
-    /// backed enum, built-in type, map input, date, default value and
-    /// variadic (no Uid and input-file resolvers).
+    /// backed enum, input file, built-in type, map input, date, default
+    /// value and variadic (no Uid resolver).
     pub fn get_default_argument_value_resolvers() -> Vec<Arc<dyn ValueResolverInterface>> {
         let builtin_type_resolver: Arc<dyn ValueResolverInterface> =
             Arc::new(BuiltinTypeValueResolver);
@@ -156,6 +157,7 @@ impl ArgumentResolver {
             Arc::new(DateTimeValueResolver::default());
         vec![
             Arc::clone(&backed_enum_resolver),
+            Arc::new(InputFileValueResolver),
             Arc::clone(&builtin_type_resolver),
             Arc::new(MapInputValueResolver::new(
                 Arc::clone(&builtin_type_resolver),

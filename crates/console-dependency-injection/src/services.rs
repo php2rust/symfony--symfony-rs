@@ -8,9 +8,8 @@
 //! arguments, as PHP's `foreach` reaches them then, not when the
 //! container makes it.
 //!
-//! `UidValueResolver` and `InputFileValueResolver` are not ported (no
-//! symfony/uid or `InputFile` in the console port): their services
-//! resolve nothing. `MapInputValueResolver` validates with the validator
+//! `UidValueResolver` is not ported (no symfony/uid in the console
+//! port): its service resolves nothing. `MapInputValueResolver` validates with the validator
 //! service only through [`map_input_value_resolver`]'s `validator_of`
 //! (`FrameworkBundle` gives symfony/validator's).
 //!
@@ -29,6 +28,7 @@ use symfony_console::argument_resolver::value_resolver::date_time_value_resolver
     DateTimeValueResolver, ResolverClock,
 };
 use symfony_console::argument_resolver::value_resolver::default_value_resolver::DefaultValueResolver;
+use symfony_console::argument_resolver::value_resolver::input_file_value_resolver::InputFileValueResolver;
 use symfony_console::argument_resolver::value_resolver::map_input_value_resolver::{
     InputValidator, MapInputValueResolver,
 };
@@ -473,9 +473,12 @@ pub fn register_classes(registry: &mut ClassRegistry) {
     add(registry, MAP_INPUT_VALUE_RESOLVER, resolver, |arguments| {
         map_input_value_resolver(arguments, |_| None)
     });
-    for class in [UID_VALUE_RESOLVER, INPUT_FILE_VALUE_RESOLVER] {
-        add(registry, class, resolver, move |_| {
-            Ok(ValueResolverObject::value(UnportedValueResolver(class)))
-        });
-    }
+    add(registry, INPUT_FILE_VALUE_RESOLVER, resolver, |_| {
+        Ok(ValueResolverObject::value(InputFileValueResolver))
+    });
+    add(registry, UID_VALUE_RESOLVER, resolver, |_| {
+        Ok(ValueResolverObject::value(UnportedValueResolver(
+            UID_VALUE_RESOLVER,
+        )))
+    });
 }
