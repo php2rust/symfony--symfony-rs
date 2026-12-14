@@ -37,12 +37,12 @@ Mapping/Write/AttributePropertyMetadataLoader.php	AttributePropertyMetadataLoade
 Mapping/Write/DateTimeTypePropertyMetadataLoader.php	DateTimeTypePropertyMetadataLoader	14	ported	crates/json-streamer/src/mapping/write/date_time_type_property_metadata_loader.rs
 PhpGeneratorTrait.php	PhpGeneratorTrait	28	ported	crates/json-streamer/src/transformers.rs
 Read/Decoder.php	Decoder	25	ported	crates/json-streamer/src/read/decoder.rs
-Read/Instantiator.php	Instantiator	17	pending	
-Read/LazyInstantiator.php	LazyInstantiator	22	pending	
+Read/Instantiator.php	Instantiator	17	ported	crates/json-streamer/src/read/instantiator.rs
+Read/LazyInstantiator.php	LazyInstantiator	22	ported	crates/json-streamer/src/read/lazy_instantiator.rs
 Read/Lexer.php	Lexer	201	ported	crates/json-streamer/src/read/lexer.rs
-Read/PhpGenerator.php	PhpGenerator	309	pending	
+Read/PhpGenerator.php	PhpGenerator	309	ported	crates/json-streamer/src/read/php_generator.rs
 Read/Splitter.php	Splitter	118	ported	crates/json-streamer/src/read/splitter.rs
-Read/StreamReaderGenerator.php	StreamReaderGenerator	130	pending	
+Read/StreamReaderGenerator.php	StreamReaderGenerator	130	ported	crates/json-streamer/src/read/stream_reader_generator.rs
 StreamReaderInterface.php	StreamReaderInterface	6	pending	
 StreamWriterInterface.php	StreamWriterInterface	6	pending	
 StreamerDumper.php	StreamerDumper	63	ported	crates/json-streamer/src/streamer_dumper.rs

@@ -2,4 +2,4 @@
 //!
 //! Upstream: none
 
-mod stream_writer_generator_test;
+pub(crate) mod stream_writer_generator_test;

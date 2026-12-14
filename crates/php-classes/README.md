@@ -25,5 +25,5 @@ assert_eq!("App\\Dummy", object.class());
 | Contract | Source | Evidence |
 |---|---|---|
 | Declared classes: `class_exists()`, `is_a()`, `newInstanceWithoutConstructor()`, `new $class(...)` with promoted constructor parameters, plain method bodies and Rust bodies, property hooks | PHP's object model (no PHP file) | symfony/object-mapper's ObjectMapperTest, symfony/json-streamer's tests |
-| Lazy ghosts and proxies (`newLazyGhost()`, `newLazyProxy()`, `initializeLazyObject()`, `isUninitializedLazyObject()`) | PHP 8.4's `ReflectionClass` | ObjectMapperTest, json-streamer's LazyInstantiatorTest |
+| Lazy ghosts and proxies (`newLazyGhost()`, `newLazyProxy()`, `initializeLazyObject()`, `isUninitializedLazyObject()`; the initializer runs at the first property access, which throws what it threw) | PHP 8.4's `ReflectionClass` | ObjectMapperTest, json-streamer's LazyInstantiatorTest |
 | Callables: closures, invokable objects, function names, `Class::method`, `[$objectOrClass, 'method']`; registered functions | PHP's callables | ObjectMapperTest, json-streamer's tests |

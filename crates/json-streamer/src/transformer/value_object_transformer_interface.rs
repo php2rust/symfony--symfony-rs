@@ -23,4 +23,7 @@ pub trait ValueObjectTransformerInterface: Send + Sync {
 
     /// `static getValueObjectClassName()`.
     fn value_object_class_name(&self) -> &'static str;
+
+    /// `$transformer::class`, for messages.
+    fn class(&self) -> &'static str;
 }

@@ -144,12 +144,12 @@ impl ValueObjectTransformerInterface for HeightValueObjectTransformer {
     fn value_object_class_name(&self) -> &'static str {
         "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\ValueObject\\Height"
     }
+
+    fn class(&self) -> &'static str {
+        "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Transformer\\HeightValueObjectTransformer"
+    }
 }
 
-#[expect(
-    dead_code,
-    reason = "used by the JsonStreamWriter and JsonStreamReader tests of the next stage"
-)]
 /// `UnsupportedStreamValueTypeObjectTransformer`.
 pub struct UnsupportedStreamValueTypeObjectTransformer;
 
@@ -176,6 +176,10 @@ impl ValueObjectTransformerInterface for UnsupportedStreamValueTypeObjectTransfo
 
     fn value_object_class_name(&self) -> &'static str {
         "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Model\\DummyWithValueObjectAndUnion"
+    }
+
+    fn class(&self) -> &'static str {
+        "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Transformer\\UnsupportedStreamValueTypeObjectTransformer"
     }
 }
 

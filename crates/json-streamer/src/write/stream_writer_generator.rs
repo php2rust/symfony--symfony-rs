@@ -42,7 +42,7 @@ pub(crate) fn xxh128(data: &[u8]) -> String {
 }
 
 /// `$context['generated_classes'][$typeString] ??= false` and its read.
-fn generated(context: &mut Context, type_string: &str) -> bool {
+pub(crate) fn generated(context: &mut Context, type_string: &str) -> bool {
     if let Some((_, generated)) = context
         .generated_classes
         .iter()
@@ -56,7 +56,7 @@ fn generated(context: &mut Context, type_string: &str) -> bool {
     false
 }
 
-fn set_generated(context: &mut Context, type_string: &str) {
+pub(crate) fn set_generated(context: &mut Context, type_string: &str) {
     if let Some(entry) = context
         .generated_classes
         .iter_mut()

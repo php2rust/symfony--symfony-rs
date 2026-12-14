@@ -395,20 +395,12 @@ pub fn declare() {
 
 // --- PHP operations for tests and bodies ---
 
-#[expect(
-    dead_code,
-    reason = "used by the JsonStreamWriter and JsonStreamReader tests of the next stage"
-)]
 /// `new $class(...$arguments)`, or what the constructor throws.
 pub fn try_new(class: &str, arguments: &[Value]) -> Result<Object, Thrown> {
     declare();
     php::new_instance(class, arguments)
 }
 
-#[expect(
-    dead_code,
-    reason = "used by the JsonStreamWriter and JsonStreamReader tests of the next stage"
-)]
 /// `new $class(...$arguments)`.
 #[track_caller]
 pub fn new(class: &str, arguments: &[Value]) -> Object {
@@ -425,10 +417,6 @@ pub fn value(class: &str, arguments: &[Value]) -> Value {
     Value::Object(new(class, arguments))
 }
 
-#[expect(
-    dead_code,
-    reason = "used by the JsonStreamWriter and JsonStreamReader tests of the next stage"
-)]
 /// `$object->$name` from global scope.
 #[track_caller]
 pub fn get(object: &Object, name: &str) -> Value {
@@ -436,10 +424,6 @@ pub fn get(object: &Object, name: &str) -> Value {
         .unwrap_or_else(|e| panic!("{}->{name}: {e:?}", object.class()))
 }
 
-#[expect(
-    dead_code,
-    reason = "used by the JsonStreamWriter and JsonStreamReader tests of the next stage"
-)]
 /// `$object->$name = $value` from global scope.
 #[track_caller]
 pub fn set(object: &Object, name: &str, value: impl Into<Value>) {
@@ -466,10 +450,6 @@ pub fn enum_case(class: &str, case: &str) -> Value {
     )
 }
 
-#[expect(
-    dead_code,
-    reason = "used by the JsonStreamWriter and JsonStreamReader tests of the next stage"
-)]
 /// PHPUnit's `assertEquals()`: arrays by key, objects by class and every
 /// property (private ones included), scalars loosely.
 pub fn equals(expected: &Value, actual: &Value) -> bool {
@@ -512,10 +492,6 @@ pub fn equals(expected: &Value, actual: &Value) -> bool {
     walk(expected, actual, &mut Vec::new())
 }
 
-#[expect(
-    dead_code,
-    reason = "used by the JsonStreamWriter and JsonStreamReader tests of the next stage"
-)]
 /// `$this->assertEquals($expected, $actual)`.
 #[track_caller]
 pub fn assert_equals(expected: &Value, actual: &Value) {
