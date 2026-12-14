@@ -3,6 +3,11 @@
 //!
 //! Upstream: symfony/console Tests/Input/InputTest.php Tests/Input/ArrayInputTest.php
 
+#![allow(
+    clippy::expect_used,
+    reason = "test helpers; a panic is a test failure"
+)]
+
 use php_value::{Key, PhpArray, Value};
 use symfony_console::ConsoleError;
 use symfony_console::input::SuggestedValues;
@@ -13,6 +18,7 @@ use symfony_console::input::input_option::{
     InputOption, Shortcut, VALUE_IS_ARRAY, VALUE_NEGATABLE, VALUE_NONE, VALUE_OPTIONAL,
     VALUE_REQUIRED,
 };
+use symfony_console::input::input_stream::InputStream;
 
 type R = Result<(), ConsoleError>;
 
@@ -786,5 +792,18 @@ fn testUnparse() -> R {
         let actual = input.unparse(parsed_options.as_deref())?;
         assert_eq!(expected, actual, "{name}");
     }
+    Ok(())
+}
+
+#[test]
+fn testSetGetStream() -> R {
+    let mut input = Input::array(PhpArray::new(), None)?;
+    let stream = php_value::stream::fopen(b"php://memory", b"r+")
+        .ok()
+        .flatten()
+        .expect("php://memory");
+    input.set_stream(InputStream::Resource(stream.clone()));
+    // assertSame(): the same resource
+    assert_eq!(Some(&InputStream::Resource(stream)), input.get_stream());
     Ok(())
 }

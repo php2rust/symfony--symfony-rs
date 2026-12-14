@@ -45,10 +45,10 @@ CommandLoader/ContainerCommandLoader.php	ContainerCommandLoader	27	ported	crates
 CommandLoader/FactoryCommandLoader.php	FactoryCommandLoader	26	ported	crates/console/src/command_loader/factory_command_loader.rs
 Completion/CompletionInput.php	CompletionInput	147	ported	crates/console/src/completion/completion_input.rs
 Completion/CompletionSuggestions.php	CompletionSuggestions	39	ported	crates/console/src/completion/suggestion.rs
-Completion/Output/BashCompletionOutput.php	BashCompletionOutput	17	pending	
-Completion/Output/CompletionOutputInterface.php	CompletionOutputInterface	7	pending	
-Completion/Output/FishCompletionOutput.php	FishCompletionOutput	20	pending	
-Completion/Output/ZshCompletionOutput.php	ZshCompletionOutput	20	pending	
+Completion/Output/BashCompletionOutput.php	BashCompletionOutput	17	ported	crates/console/src/completion/output/bash_completion_output.rs
+Completion/Output/CompletionOutputInterface.php	CompletionOutputInterface	7	ported	crates/console/src/completion/output/completion_output_interface.rs
+Completion/Output/FishCompletionOutput.php	FishCompletionOutput	20	ported	crates/console/src/completion/output/fish_completion_output.rs
+Completion/Output/ZshCompletionOutput.php	ZshCompletionOutput	20	ported	crates/console/src/completion/output/zsh_completion_output.rs
 Completion/Suggestion.php	Suggestion	21	ported	crates/console/src/completion/suggestion.rs
 ConsoleBundle.php	ConsoleBundle	73	ported	crates/console-dependency-injection/src/console_bundle.rs
 ConsoleEvents.php	ConsoleEvents	21	ported	crates/console/src/console_events.rs
@@ -87,8 +87,8 @@ Exception/MissingInputException.php	MissingInputException	4	ported	crates/consol
 Exception/NamespaceNotFoundException.php	NamespaceNotFoundException	4	ported	crates/console/src/exception.rs
 Exception/RunCommandFailedException.php	RunCommandFailedException	13	pending	
 Exception/RuntimeException.php	RuntimeException	4	ported	crates/console/src/exception.rs
-Formatter/NullOutputFormatter.php	NullOutputFormatter	27	pending	
-Formatter/NullOutputFormatterStyle.php	NullOutputFormatterStyle	23	pending	
+Formatter/NullOutputFormatter.php	NullOutputFormatter	27	ported	crates/console/src/formatter/null_output_formatter.rs
+Formatter/NullOutputFormatterStyle.php	NullOutputFormatterStyle	23	ported	crates/console/src/formatter/null_output_formatter_style.rs
 Formatter/OutputFormatter.php	OutputFormatter	192	ported	crates/console/src/formatter/output_formatter.rs
 Formatter/OutputFormatterInterface.php	OutputFormatterInterface	10	ported	crates/console/src/formatter/output_formatter.rs
 Formatter/OutputFormatterStyle.php	OutputFormatterStyle	54	ported	crates/console/src/formatter/output_formatter_style.rs
@@ -133,7 +133,7 @@ Input/RawInputInterface.php	RawInputInterface	7	pending
 Input/StreamableInputInterface.php	StreamableInputInterface	6	ported	crates/console/src/input/input.rs
 Input/StringInput.php	StringInput	45	ported	crates/console/src/input/string_input.rs
 Interaction/Interaction.php	Interaction	29	ported	crates/console/src/interaction/interaction.rs
-Logger/ConsoleLogger.php	ConsoleLogger	79	pending	
+Logger/ConsoleLogger.php	ConsoleLogger	79	ported	crates/console/src/logger/console_logger.rs
 Messenger/RunCommandContext.php	RunCommandContext	10	pending	
 Messenger/RunCommandMessage.php	RunCommandMessage	15	pending	
 Messenger/RunCommandMessageHandler.php	RunCommandMessageHandler	35	pending	
@@ -168,8 +168,8 @@ Tester/ApplicationTester.php	ApplicationTester	42	ported	crates/console/src/test
 Tester/CommandCompletionTester.php	CommandCompletionTester	28	ported	crates/console/src/tester/command_completion_tester.rs
 Tester/CommandTester.php	CommandTester	68	ported	crates/console/src/tester/command_tester.rs
 Tester/ConsoleAssertionsTrait.php	ConsoleAssertionsTrait	41	pending	
-Tester/Constraint/CommandFailed.php	CommandFailed	26	ported	crates/framework-bundle/src/test/console_command_assertions.rs
-Tester/Constraint/CommandIsInvalid.php	CommandIsInvalid	26	ported	crates/framework-bundle/src/test/console_command_assertions.rs
-Tester/Constraint/CommandIsSuccessful.php	CommandIsSuccessful	26	ported	crates/framework-bundle/src/test/console_command_assertions.rs
+Tester/Constraint/CommandFailed.php	CommandFailed	26	ported	crates/console/src/tester/constraint/command_failed.rs crates/framework-bundle/src/test/console_command_assertions.rs
+Tester/Constraint/CommandIsInvalid.php	CommandIsInvalid	26	ported	crates/console/src/tester/constraint/command_is_invalid.rs crates/framework-bundle/src/test/console_command_assertions.rs
+Tester/Constraint/CommandIsSuccessful.php	CommandIsSuccessful	26	ported	crates/console/src/tester/constraint/command_is_successful.rs crates/framework-bundle/src/test/console_command_assertions.rs
 Tester/ExecutionResult.php	ExecutionResult	55	ported	crates/console/src/tester/execution_result.rs
 Tester/TesterTrait.php	TesterTrait	110	ported	crates/console/src/tester/application_tester.rs crates/console/src/tester/command_tester.rs

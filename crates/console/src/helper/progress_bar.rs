@@ -19,6 +19,7 @@
 //!
 //! Upstream: symfony/console Helper/ProgressBar.php
 
+use std::borrow::BorrowMut;
 use std::cell::{Cell, RefCell};
 use std::collections::HashMap;
 use std::sync::{Arc, LazyLock, Mutex, PoisonError, Weak};
@@ -507,7 +508,21 @@ impl ProgressBar {
         &mut self,
         iterable: I,
         max: Option<i64>,
-    ) -> Iterate<'_, I::IntoIter> {
+    ) -> Iterate<&mut Self, I::IntoIter> {
+        Iterate {
+            bar: self,
+            iter: iterable.into_iter(),
+            max,
+            state: IterateState::NotStarted,
+        }
+    }
+
+    /// [`iterate`](Self::iterate) over a bar the iterator owns.
+    pub fn into_iterate<I: IntoIterator>(
+        self,
+        iterable: I,
+        max: Option<i64>,
+    ) -> Iterate<Self, I::IntoIter> {
         Iterate {
             bar: self,
             iter: iterable.into_iter(),
@@ -1103,16 +1118,18 @@ enum IterateState {
     Done,
 }
 
-/// The generator `iterate()` returns.
-pub struct Iterate<'a, I> {
-    bar: &'a mut ProgressBar,
+/// The generator `iterate()` returns, over the bar `B` (borrowed, or
+/// owned as by [`ProgressBar::into_iterate`]).
+pub struct Iterate<B, I> {
+    bar: B,
     iter: I,
     max: Option<i64>,
     state: IterateState,
 }
 
-impl<I: Iterator> Iterate<'_, I> {
+impl<B: BorrowMut<ProgressBar>, I: Iterator> Iterate<B, I> {
     fn step(&mut self) -> Result<Option<I::Item>> {
+        let bar = self.bar.borrow_mut();
         match self.state {
             IterateState::Done => return Ok(None),
             IterateState::NotStarted => {
@@ -1127,18 +1144,18 @@ impl<I: Iterator> Iterate<'_, I> {
 
                 if Some(0) == max {
                     self.state = IterateState::Done;
-                    self.bar.max = Some(0);
-                    self.bar.step_width = 2;
-                    self.bar.sync_osc();
-                    self.bar.finish()?;
+                    bar.max = Some(0);
+                    bar.step_width = 2;
+                    bar.sync_osc();
+                    bar.finish()?;
                     return Ok(None);
                 }
 
-                self.bar.start(max, 0)?;
+                bar.start(max, 0)?;
                 self.state = IterateState::Running { yielded: false };
             }
             IterateState::Running { yielded: true } => {
-                self.bar.advance(1)?;
+                bar.advance(1)?;
             }
             IterateState::Running { yielded: false } => {}
         }
@@ -1149,12 +1166,12 @@ impl<I: Iterator> Iterate<'_, I> {
         }
 
         self.state = IterateState::Done;
-        self.bar.finish()?;
+        bar.finish()?;
         Ok(None)
     }
 }
 
-impl<I: Iterator> Iterator for Iterate<'_, I> {
+impl<B: BorrowMut<ProgressBar>, I: Iterator> Iterator for Iterate<B, I> {
     type Item = Result<I::Item>;
 
     fn next(&mut self) -> Option<Self::Item> {

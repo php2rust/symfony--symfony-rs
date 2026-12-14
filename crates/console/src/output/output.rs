@@ -82,6 +82,12 @@ pub trait OutputInterface {
         None
     }
 
+    /// `$output instanceof ConsoleOutputInterface ? $output->section()`:
+    /// a new section, when this output is a `ConsoleOutputInterface`.
+    fn section(&mut self) -> Result<Option<super::console_section_output::ConsoleSectionOutput>> {
+        Ok(None)
+    }
+
     /// `$output instanceof ConsoleOutputInterface`: whether
     /// [`get_error_output`](Self::get_error_output) gives an output.
     fn has_error_output(&self) -> bool {

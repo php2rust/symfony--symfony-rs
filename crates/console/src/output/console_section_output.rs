@@ -130,6 +130,25 @@ impl ConsoleSectionOutput {
         }
     }
 
+    /// A second handle on this section, as when two PHP variables hold one
+    /// section object: both write the same lines.
+    #[must_use]
+    pub fn handle(&mut self) -> Self {
+        let formatter = self.output.get_formatter().clone();
+        Self {
+            id: self.id,
+            output: Output::with_sink(
+                SectionStream(Arc::clone(&self.stream)),
+                Some(self.output.get_verbosity()),
+                self.output.is_decorated(),
+                Some(formatter),
+            ),
+            stream: Arc::clone(&self.stream),
+            sections: self.sections.clone(),
+            terminal: Terminal,
+        }
+    }
+
     /// `getStream()`.
     pub fn get_stream(&self) -> SharedStream {
         Arc::clone(&self.stream)
