@@ -10,9 +10,8 @@
 //! A callable (`new Command($name, $code)`, `setCode()`) is a `Code`: a
 //! closure, an object's method with the attributes found on it and its
 //! class, or a declared callable whose parameters are resolved
-//! (`Code::Function`, see `invokable_command`). Not ported yet:
-//! `#[MapInput]` and the interactive attributes, an invokable subclass of
-//! Command, and signals. PHP binds an unbound closure to the command
+//! (`Code::Function`, see `invokable_command`). Not ported yet: an
+//! invokable subclass of Command, and signals. PHP binds an unbound closure to the command
 //! (`$this`); a Rust closure captures what it uses instead.
 //!
 //! The process title is kept (`get_process_title()`) but the process is
@@ -463,19 +462,28 @@ impl Command {
         // cli_set_process_title(): the title is kept, the process is not
         // renamed (module documentation).
 
+        let invokable = match &self.code {
+            Some(Code::Function(function)) => Some(InvokableCommand::new(function.clone(), None)),
+            _ => None,
+        };
+
         if input.is_interactive() {
             self.with_handler_mut(|h, c| h.interact(c, input, output))?;
+
+            if let Some(invokable) = &invokable
+                && invokable.is_interactive()?
+            {
+                invokable.interact(self, input, output)?;
+            }
         }
 
         input.validate()?;
 
         if let Some(code) = self.code.clone() {
-            return match (&code, code.call()) {
-                (_, Some(call)) => call(input, output),
-                (Code::Function(function), None) => {
-                    InvokableCommand::new(function.clone(), None).invoke(self, input, output)
-                }
-                (_, None) => Ok(SUCCESS),
+            return match (code.call(), &invokable) {
+                (Some(call), _) => call(input, output),
+                (None, Some(invokable)) => invokable.invoke(self, input, output),
+                (None, None) => Ok(SUCCESS),
             };
         }
 

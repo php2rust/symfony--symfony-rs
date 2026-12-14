@@ -409,3 +409,18 @@ pub fn backed_enum_value(value: &php_value::Value) -> Option<php_value::Value> {
         .get(&php_value::Key::from("value"))
         .cloned()
 }
+
+/// `$class::from($value)` of a declared backed enum: the case, or PHP's
+/// `\TypeError` or `\ValueError`; `None` when `$class` is not a declared
+/// backed enum.
+pub fn backed_enum_from(
+    class: &str,
+    value: &php_value::Value,
+) -> Option<Result<php_value::Value, php_value::object::EnumFromError>> {
+    let cases: Vec<php_value::Object> = enum_cases(class)?
+        .into_iter()
+        .map(php_value::object::EnumCase::object)
+        .collect();
+    php_value::object::backed_enum_from(class, &cases, value)
+        .map(|found| found.map(php_value::Value::Object))
+}

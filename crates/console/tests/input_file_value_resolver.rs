@@ -1,8 +1,7 @@
 //! Port of Symfony\Component\Console\Tests\ArgumentResolver\ValueResolver\InputFileValueResolverTest.php.
 //!
 //! The anonymous commands' `__invoke()` parameters are declared
-//! ([`Parameter`]). testResolvesInputFileInNonInteractiveMode stays
-//! pending: its command asks for the file with `#[Ask]`.
+//! ([`Parameter`]). `__FILE__` is this port's own test file.
 //!
 //! Upstream: symfony/console Tests/ArgumentResolver/ValueResolver/InputFileValueResolverTest.php
 
@@ -19,6 +18,7 @@ use symfony_console::attribute::option::Option as OptionAttribute;
 use symfony_console::attribute::reflection::reflection_member::{
     FunctionSource, Parameter, ReflectionMember,
 };
+use symfony_console::command::command::Code;
 use symfony_console::command::invokable_command::Function;
 use symfony_console::exception::Result;
 use symfony_console::input::file::input_file::{
@@ -28,8 +28,10 @@ use symfony_console::input::input::Input;
 use symfony_console::input::input_argument::{InputArgument, OPTIONAL};
 use symfony_console::input::input_definition::Item;
 use symfony_console::input::input_option::{InputOption, VALUE_REQUIRED};
+use symfony_console::tester::command_tester::{CommandTester, ExecuteOptions};
 
 use super::input_file::TempDir;
+use super::invokable_fixtures;
 use super::resolver_support::{closure, input, invoke};
 
 /// `$resolver->resolve($name, $input, new ReflectionMember($parameter))`.
@@ -222,4 +224,30 @@ fn testArgumentResolverResolvesInputFile() {
 
     assert_eq!(1, arguments.len());
     assert_eq!(b"test content".to_vec(), contents(&arguments[0]));
+}
+
+#[test]
+fn testResolvesInputFileInNonInteractiveMode() {
+    let file = concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/tests/input_file_value_resolver.rs"
+    );
+    let mut tester = CommandTester::from_code(Code::from(invokable_fixtures::input_file_command()))
+        .expect("CommandTester");
+    let status = tester.execute(
+        php_array!["file" => file],
+        ExecuteOptions {
+            interactive: Some(false),
+            ..ExecuteOptions::default()
+        },
+    );
+
+    // assertCommandIsSuccessful()
+    assert_eq!(0, status.expect("status"));
+    let display = tester.get_display(false).expect("display");
+    assert!(
+        display.contains("Filename: input_file_value_resolver.rs"),
+        "{display}"
+    );
+    assert!(display.contains("Valid: yes"), "{display}");
 }
