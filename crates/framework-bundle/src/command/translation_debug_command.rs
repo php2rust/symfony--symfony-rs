@@ -511,3 +511,92 @@ impl CommandHandler for TranslationDebugCommand {
         Ok(())
     }
 }
+
+/// A container's translator: a translator with catalogues gives its
+/// fallback locales.
+struct ContainerTranslator(
+    Option<Arc<dyn symfony_translation::data_collector_translator::TranslatorBag>>,
+);
+
+impl DebugTranslator for ContainerTranslator {
+    fn fallback_locales(&self) -> Option<Vec<String>> {
+        self.0.as_ref().and_then(|bag| bag.get_fallback_locales())
+    }
+}
+
+/// A `?string` argument.
+fn optional_string(value: Option<Value>) -> Option<String> {
+    value.filter(|v| !v.is_null()).map(|v| super::text(&v))
+}
+
+/// `new TranslationDebugCommand($translator, $reader, $extractor,
+/// $defaultTransPath, $defaultViewsPath, $transPaths, $codePaths,
+/// $enabledLocales)` for a container's class registry, the command as a
+/// PHP object. The metadata the registry already has (recorded from PHP)
+/// is kept.
+pub fn register_classes(
+    registry: &mut symfony_dependency_injection::class_metadata::ClassRegistry,
+) {
+    use symfony_console::application::SharedCommand;
+    use symfony_dependency_injection::class_metadata::ClassMetadata;
+    use symfony_translation::dependency_injection::extractor_services::{
+        ExtractorObject, ReaderObject,
+    };
+    use symfony_translation::dependency_injection::services::translator_bag_of;
+
+    use super::{argument, constructor_error, strings};
+
+    let class = registry
+        .class(CLASS)
+        .map_or_else(|| ClassMetadata::class(CLASS), |c| (*c).clone())
+        .with_constructor(|arguments: &PhpArray| {
+            let translator = argument(arguments, 0, "translator").unwrap_or_default();
+            let reader_value = argument(arguments, 1, "reader").unwrap_or_default();
+            let extractor_value = argument(arguments, 2, "extractor").unwrap_or_default();
+            let type_error = |position: usize, name: &str, expected: &str, given: &Value| {
+                symfony_dependency_injection::Error::new(
+                    symfony_dependency_injection::ErrorKind::Other("TypeError".to_owned()),
+                    format!(
+                        "{CLASS}::__construct(): Argument #{position} (${name}) must be of type {expected}, {} given",
+                        given.debug_type()
+                    ),
+                )
+            };
+            let reader = ReaderObject::of(&reader_value).ok_or_else(|| {
+                type_error(
+                    2,
+                    "reader",
+                    "Symfony\\Component\\Translation\\Reader\\TranslationReaderInterface",
+                    &reader_value,
+                )
+            })?;
+            let extractor = ExtractorObject::of(&extractor_value).ok_or_else(|| {
+                type_error(
+                    3,
+                    "extractor",
+                    "Symfony\\Component\\Translation\\Extractor\\ExtractorInterface",
+                    &extractor_value,
+                )
+            })?;
+            let command = TranslationDebugCommand::new(
+                Arc::new(ContainerTranslator(translator_bag_of(&translator))),
+                reader,
+                extractor,
+            )
+            .with_default_paths(
+                optional_string(argument(arguments, 3, "defaultTransPath")).as_deref(),
+                optional_string(argument(arguments, 4, "defaultViewsPath")).as_deref(),
+            )
+            .with_paths(
+                strings(&argument(arguments, 5, "transPaths").unwrap_or_default()),
+                strings(&argument(arguments, 6, "codePaths").unwrap_or_default()),
+            )
+            .with_enabled_locales(strings(
+                &argument(arguments, 7, "enabledLocales").unwrap_or_default(),
+            ))
+            .command()
+            .map_err(|e| constructor_error(&e))?;
+            Ok(SharedCommand::new(command).to_value())
+        });
+    registry.add_implementation(class);
+}

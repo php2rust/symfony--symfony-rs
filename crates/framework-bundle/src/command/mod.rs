@@ -66,6 +66,7 @@ pub fn register_classes(registry: &mut ClassRegistry) {
     container_lint_command::register_classes(registry);
     debug_autowiring_command::register_classes(registry);
     router_debug_command::register_classes(registry);
+    translation_debug_command::register_classes(registry);
 }
 
 /// A secrets vault, as the `secrets:*` commands hold it.

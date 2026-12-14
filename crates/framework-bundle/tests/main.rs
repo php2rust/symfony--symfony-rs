@@ -113,6 +113,7 @@ mod test_kernel_recorded;
 mod test_service_container_ref_passes;
 mod test_service_container_test;
 mod translation_command;
+mod translation_debug_functional_test;
 mod translator_test;
 mod type_info_test;
 mod uid_test;

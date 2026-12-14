@@ -6,6 +6,7 @@
 //! Upstream: none
 
 pub mod data_collector_translator_pass;
+pub mod extractor_services;
 pub mod logging_translator_pass;
 pub mod services;
 pub mod translation_dumper_pass;
@@ -38,6 +39,7 @@ type PassFactory = (&'static str, fn() -> Pass);
 /// the services (`services::register_classes`).
 pub fn register_classes(registry: &mut ClassRegistry) {
     services::register_classes(registry);
+    extractor_services::register_classes(registry);
     let passes: [PassFactory; 6] = [
         (DataCollectorTranslatorPass::CLASS, || {
             Pass::new(DataCollectorTranslatorPass)

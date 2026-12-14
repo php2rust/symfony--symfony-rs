@@ -64,3 +64,9 @@ doctrine/deprecations	https://github.com/doctrine/deprecations.git	1.1.5
 # newest tag December 14): the oracle runs it to record the next run dates
 # the croner crate must give (scripts/record.sh scheduler-cron). Not ported.
 dragonmantank/cron-expression	https://github.com/dragonmantank/cron-expression.git	4189372ffeff09bf14f731f67a9de90c7b413ebe
+
+# symfony/symfony's require-dev nikic/php-parser (^5.0, the newest tag
+# December 14): translation's PhpAstExtractor parses PHP with it, and the
+# FrameworkBundle TransDebug recording runs it. Not ported (mago-syntax
+# parses in the port).
+nikic/php-parser	https://github.com/nikic/PHP-Parser.git	v5.10.0
