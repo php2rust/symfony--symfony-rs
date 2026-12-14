@@ -259,6 +259,12 @@ static JSON_STREAMER: LazyLock<Json> = LazyLock::new(|| {
     serde_json::from_str(include_str!("data/functional/JsonStreamer.json"))
         .expect("data/functional/JsonStreamer.json")
 });
+/// What PHP gave for `CachePoolsTest`'s Redis configs (the `CachePools`
+/// directory; not in [`TEST_CASES`]).
+static CACHE_POOLS_REDIS: LazyLock<Json> = LazyLock::new(|| {
+    serde_json::from_str(include_str!("data/functional/CachePoolsRedis.json"))
+        .expect("data/functional/CachePoolsRedis.json")
+});
 static NOTIFIER: LazyLock<Json> = LazyLock::new(|| {
     serde_json::from_str(include_str!("data/functional/Notifier.json"))
         .expect("data/functional/Notifier.json")
@@ -304,6 +310,17 @@ const TEST_CASES: [&str; 35] = [
     "Notifier",
 ];
 
+/// The recording of a kernel of `test_case` with `root_config`: the
+/// Redis configs of `CachePools` have a recording of their own
+/// (`CachePoolsRedis`), else [`data()`].
+fn recording(test_case: &str, root_config: &str) -> Option<&'static Json> {
+    let file_name = root_config.rsplit('/').next().unwrap_or_default();
+    if test_case == "CachePools" && CACHE_POOLS_REDIS["kernels"].get(file_name).is_some() {
+        return Some(&CACHE_POOLS_REDIS);
+    }
+    data(test_case)
+}
+
 /// What PHP gave for the test case `test_case`
 /// (`data/functional/<test case>.json`), if it was recorded.
 pub fn data(test_case: &str) -> Option<&'static Json> {
@@ -343,6 +360,7 @@ pub fn data(test_case: &str) -> Option<&'static Json> {
         "Scheduler" => Some(&SCHEDULER),
         "JsonStreamer" => Some(&JSON_STREAMER),
         "Notifier" => Some(&NOTIFIER),
+        "CachePoolsRedis" => Some(&CACHE_POOLS_REDIS),
         _ => None,
     }
 }
@@ -720,7 +738,7 @@ impl AppKernelSubclass {
                 )));
             }
         }
-        let data = data(test_case).ok_or_else(|| {
+        let data = recording(test_case, &root_config).ok_or_else(|| {
             Error::logic(format!("The test case \"{test_case}\" is not recorded."))
         })?;
         {

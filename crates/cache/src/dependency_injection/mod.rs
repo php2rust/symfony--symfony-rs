@@ -10,6 +10,8 @@ mod cache_pool_pass;
 mod cache_pool_pruner_pass;
 #[cfg(feature = "data-collector")]
 pub mod data_collector_services;
+#[cfg(feature = "redis")]
+pub mod redis_services;
 mod system_cache;
 
 pub use cache_collector_pass::CacheCollectorPass;

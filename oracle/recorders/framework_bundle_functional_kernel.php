@@ -268,6 +268,19 @@ $cases = [
         // CachePoolsTest::doTestCachePools() on the test container.
         'cache_pools_runs' => true,
     ],
+    'CachePoolsRedis' => [
+        // CachePoolsTest's Redis tests: the CachePools directory with its
+        // redis configs, on ext-redis (phpredis) and a Redis server at
+        // REDIS_HOST (record.sh framework-bundle-functional-kernel-redis).
+        'test_case' => 'CachePools',
+        'requires' => ['symfony/console'],
+        'var_dir' => 'FBCachePoolsTest',
+        'kernels' => [
+            'redis_config.yml' => ['redis_config.yml', 'redis_cache', false],
+            'redis_custom_config.yml' => ['redis_custom_config.yml', 'custom_redis_cache', false],
+        ],
+        'cache_pools_runs' => true,
+    ],
     'RouterDebug' => [
         'requires' => ['symfony/console'],
         'var_dir' => 'FBRouterDebugCommandTest',
@@ -651,6 +664,8 @@ if (!isset($cases[$testCase])) {
     exit(1);
 }
 $case = $cases[$testCase];
+// A case of another case's directory.
+$testCase = $case['test_case'] ?? $testCase;
 
 $versions = upstream_install('symfony/framework-bundle', ['symfony/form', 'symfony/validator', 'symfony/security-csrf', 'symfony/yaml', ...$case['requires']]);
 

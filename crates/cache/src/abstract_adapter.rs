@@ -947,6 +947,26 @@ pub fn call_object_method<B: Backend + PruneableInterface>(
     name: &str,
     arguments: &[Value],
 ) -> Option<Result<Value, php_value::value::Thrown>> {
+    if name.eq_ignore_ascii_case("prune") {
+        return Some(Ok(Value::Bool(adapter.prune())));
+    }
+    call_unpruneable_object_method(adapter, name, arguments)
+}
+
+/// The methods [`call_unpruneable_object_method`] calls by name.
+pub fn unpruneable_object_methods() -> Vec<String> {
+    object_methods()
+        .into_iter()
+        .filter(|m| m != "prune")
+        .collect()
+}
+
+/// [`call_object_method`] for a pool without `prune()`.
+pub fn call_unpruneable_object_method<B: Backend>(
+    adapter: &AbstractAdapter<B>,
+    name: &str,
+    arguments: &[Value],
+) -> Option<Result<Value, php_value::value::Thrown>> {
     use psr_cache::CacheItemPoolInterface as _;
 
     use crate::ResettableInterface as _;
@@ -961,7 +981,6 @@ pub fn call_object_method<B: Backend + PruneableInterface>(
     Some(match name.to_ascii_lowercase().as_str() {
         "clear" => Ok(Value::Bool(adapter.clear_with_prefix(&string(0)))),
         "commit" => Ok(Value::Bool(adapter.commit())),
-        "prune" => Ok(Value::Bool(adapter.prune())),
         "setlogger" => {
             if let Some(Value::Object(logger)) = arguments.first() {
                 adapter.set_logger(Arc::new(ObjectLogger(logger.clone())));

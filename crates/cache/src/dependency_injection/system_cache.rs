@@ -36,25 +36,25 @@ use crate::php_array_adapter::{PhpArrayAdapter, PhpArrayAdapterObject};
 use crate::php_files_adapter::{self, PhpFilesAdapter, PhpFilesAdapterObject};
 use crate::tag_aware_adapter::{TagAwareAdapter, TagAwareAdapterObject};
 
-fn argument(arguments: &PhpArray, i: i64, name: &str) -> Option<Value> {
+pub(super) fn argument(arguments: &PhpArray, i: i64, name: &str) -> Option<Value> {
     arguments
         .get(&Key::Int(i))
         .or_else(|| arguments.get(&Key::from(name)))
         .cloned()
 }
 
-fn string_argument(arguments: &PhpArray, i: i64, name: &str, default: &[u8]) -> Vec<u8> {
+pub(super) fn string_argument(arguments: &PhpArray, i: i64, name: &str, default: &[u8]) -> Vec<u8> {
     argument(arguments, i, name)
         .filter(|v| !v.is_null())
         .and_then(|v| v.to_php_string())
         .map_or_else(|| default.to_vec(), |s| s.as_bytes().to_vec())
 }
 
-fn int_argument(arguments: &PhpArray, i: i64, name: &str) -> i64 {
+pub(super) fn int_argument(arguments: &PhpArray, i: i64, name: &str) -> i64 {
     argument(arguments, i, name).map_or(0, |v| php_value::ops::to_int(&v))
 }
 
-fn error(e: &psr_cache::Throwable) -> Error {
+pub(super) fn error(e: &psr_cache::Throwable) -> Error {
     match Exception::of(&**e) {
         Some(e) => Error::new(ErrorKind::Other(e.class().to_owned()), e.message.clone()),
         None => Error::logic(e.to_string()),
@@ -262,7 +262,8 @@ fn new_array_adapter(arguments: &PhpArray) -> Result<Value> {
 /// The pool a container value is: a `PhpFilesAdapter`, an `ArrayAdapter`,
 /// a `FilesystemAdapter`, a `FilesystemTagAwareAdapter`, a `ChainAdapter`, a
 /// `TagAwareAdapter`,
-/// a `NullAdapter` or a `PhpArrayAdapter` made here.
+/// a `NullAdapter`, a `RedisAdapter` (feature `redis`) or a
+/// `PhpArrayAdapter` made here.
 pub fn pool_of(value: &Value) -> Option<Arc<dyn AdapterInterface>> {
     #[cfg(feature = "data-collector")]
     if let Some(pool) = super::data_collector_services::traceable_pool_of(value) {
@@ -286,6 +287,10 @@ pub fn pool_of(value: &Value) -> Option<Arc<dyn AdapterInterface>> {
     }
     if let Some(pool) = object.downcast_ref::<TagAwareAdapterObject>() {
         return Some(pool.adapter.clone());
+    }
+    #[cfg(feature = "redis")]
+    if let Some(pool) = super::redis_services::redis_pool_of(object) {
+        return Some(pool);
     }
     if object.downcast_ref::<NullAdapterObject>().is_some() {
         return Some(Arc::new(NullAdapter::new()));
@@ -320,7 +325,7 @@ const ABSTRACT_TAG_AWARE_ADAPTER: &str =
 /// Gives `class` the constructor `new`; the class is the registry's
 /// metadata (recorded from PHP) if it has some, else a class with
 /// `parent` and `interfaces`.
-fn add_constructor(
+pub(super) fn add_constructor(
     registry: &mut ClassRegistry,
     class: &str,
     parent: Option<&str>,
@@ -346,7 +351,7 @@ fn add_constructor(
 /// `metadata` with the static method `name` implemented by
 /// `implementation`: the recorded method if there is one, else a public
 /// one returning `return_type`.
-fn with_static_method(
+pub(super) fn with_static_method(
     mut metadata: ClassMetadata,
     name: &str,
     return_type: &str,
@@ -465,7 +470,14 @@ pub fn register_classes(registry: &mut ClassRegistry) {
         create_php_array_adapter,
     ));
 
-    // the parents and interfaces named above, unless recorded
+    register_parents(registry);
+    #[cfg(feature = "redis")]
+    super::redis_services::register_classes(registry);
+}
+
+/// The parents and interfaces [`register_classes`] names, unless
+/// recorded.
+fn register_parents(registry: &mut ClassRegistry) {
     for interface in [
         super::PRUNEABLE_INTERFACE,
         "Symfony\\Component\\Cache\\Adapter\\AdapterInterface",
