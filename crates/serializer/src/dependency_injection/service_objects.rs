@@ -21,6 +21,7 @@ use symfony_dependency_injection::exception::Error;
 use symfony_property_access::dependency_injection::PropertyAccessorObject;
 use symfony_property_info::dependency_injection::extractor_objects::PropertyInfoExtractorObject;
 
+use super::component_of;
 use crate::Component;
 pub use crate::component_object::ComponentObject;
 use crate::encoder::JsonEncoder;
@@ -266,7 +267,7 @@ fn array_argument(arguments: &PhpArray, position: i64, name: &str) -> PhpArray {
 fn components(arguments: &PhpArray, (position, name): (i64, &str)) -> Result<Vec<Component>> {
     array_argument(arguments, position, name)
         .values()
-        .map(|value| ComponentObject::of(value).ok_or_else(|| not_ported(SERIALIZER, name, value)))
+        .map(|value| component_of(value).ok_or_else(|| not_ported(SERIALIZER, name, value)))
         .collect()
 }
 
@@ -791,6 +792,92 @@ fn construct_metadata_aware_name_converter(arguments: &PhpArray) -> Result<Value
     Ok(Shared::value(METADATA_AWARE_TYPES, converter))
 }
 
+/// `Symfony\Component\Serializer\DataCollector\SerializerDataCollector`.
+#[cfg(feature = "data-collector")]
+pub const SERIALIZER_DATA_COLLECTOR: &str =
+    "Symfony\\Component\\Serializer\\DataCollector\\SerializerDataCollector";
+/// `Symfony\Component\Serializer\Debug\TraceableNormalizer`.
+#[cfg(feature = "data-collector")]
+pub const TRACEABLE_NORMALIZER: &str = "Symfony\\Component\\Serializer\\Debug\\TraceableNormalizer";
+/// `Symfony\Component\Serializer\Debug\TraceableEncoder`.
+#[cfg(feature = "data-collector")]
+pub const TRACEABLE_ENCODER: &str = "Symfony\\Component\\Serializer\\Debug\\TraceableEncoder";
+/// `Symfony\Component\Serializer\Debug\TraceableSerializer`.
+#[cfg(feature = "data-collector")]
+pub const TRACEABLE_SERIALIZER: &str = "Symfony\\Component\\Serializer\\Debug\\TraceableSerializer";
+#[cfg(feature = "data-collector")]
+const SERIALIZER_DATA_COLLECTOR_TYPES: &[&str] = &[
+    SERIALIZER_DATA_COLLECTOR,
+    "Symfony\\Component\\HttpKernel\\DataCollector\\DataCollector",
+    "Symfony\\Component\\HttpKernel\\DataCollector\\DataCollectorInterface",
+    "Symfony\\Component\\HttpKernel\\DataCollector\\LateDataCollectorInterface",
+];
+
+/// `new SerializerDataCollector()`: a [`Shared`] data collector, which
+/// the traceable services read with [`Shared::of`].
+#[cfg(feature = "data-collector")]
+#[expect(clippy::unnecessary_wraps, reason = "a class registry constructor")]
+fn construct_serializer_data_collector(_: &PhpArray) -> Result<Value> {
+    let collector = Arc::new(crate::data_collector::SerializerDataCollector::new());
+    Ok(Shared::value(SERIALIZER_DATA_COLLECTOR_TYPES, collector))
+}
+
+/// The arguments of the three traceable classes: `($inner,
+/// SerializerDataCollector $dataCollector, string $serializerName =
+/// 'default')`.
+#[cfg(feature = "data-collector")]
+fn traceable_arguments(
+    arguments: &PhpArray,
+    (class, inner): (&str, &str),
+) -> Result<(
+    Component,
+    Arc<dyn crate::data_collector::TraceCollector>,
+    String,
+)> {
+    let missing = |name: &str| Error::logic(format!("{class} takes a ${name} in this port."));
+    let component = argument(arguments, 0, inner).ok_or_else(|| missing(inner))?;
+    let component = component_of(component).ok_or_else(|| not_ported(class, inner, component))?;
+    let collector =
+        argument(arguments, 1, "dataCollector").ok_or_else(|| missing("dataCollector"))?;
+    let collector = Shared::<crate::data_collector::SerializerDataCollector>::of(collector)
+        .ok_or_else(|| not_ported(class, "dataCollector", collector))?;
+    let name = argument(arguments, 2, "serializerName")
+        .and_then(Value::to_php_string)
+        .map_or_else(
+            || "default".to_owned(),
+            |name| name.to_string_lossy().into_owned(),
+        );
+    Ok((component, collector, name))
+}
+
+/// `new TraceableNormalizer($normalizer, $dataCollector, $serializerName)`.
+#[cfg(feature = "data-collector")]
+fn construct_traceable_normalizer(arguments: &PhpArray) -> Result<Value> {
+    let (normalizer, collector, name) =
+        traceable_arguments(arguments, (TRACEABLE_NORMALIZER, "normalizer"))?;
+    let traceable = crate::debug::TraceableNormalizer::new(normalizer, collector, &name);
+    Ok(ComponentObject::value(Arc::new(traceable) as Component))
+}
+
+/// `new TraceableEncoder($encoder, $dataCollector, $serializerName)`.
+#[cfg(feature = "data-collector")]
+fn construct_traceable_encoder(arguments: &PhpArray) -> Result<Value> {
+    let (encoder, collector, name) =
+        traceable_arguments(arguments, (TRACEABLE_ENCODER, "encoder"))?;
+    let traceable = crate::debug::TraceableEncoder::new(encoder, collector, &name);
+    Ok(ComponentObject::value(Arc::new(traceable) as Component))
+}
+
+/// `new TraceableSerializer($serializer, $dataCollector, $serializerName)`.
+#[cfg(feature = "data-collector")]
+fn construct_traceable_serializer(arguments: &PhpArray) -> Result<Value> {
+    let (serializer, collector, name) =
+        traceable_arguments(arguments, (TRACEABLE_SERIALIZER, "serializer"))?;
+    let traceable = crate::debug::TraceableSerializer::new(serializer, collector, &name)
+        .map_err(|error| serializer_error(&error))?;
+    Ok(ComponentObject::value(Arc::new(traceable) as Component))
+}
+
 /// A service constructor.
 type Constructor = fn(&PhpArray) -> Result<Value>;
 
@@ -850,6 +937,17 @@ const CONSTRUCTORS: &[(&str, Constructor)] = &[
         METADATA_AWARE_NAME_CONVERTER,
         construct_metadata_aware_name_converter,
     ),
+    #[cfg(feature = "data-collector")]
+    (
+        SERIALIZER_DATA_COLLECTOR,
+        construct_serializer_data_collector,
+    ),
+    #[cfg(feature = "data-collector")]
+    (TRACEABLE_NORMALIZER, construct_traceable_normalizer),
+    #[cfg(feature = "data-collector")]
+    (TRACEABLE_ENCODER, construct_traceable_encoder),
+    #[cfg(feature = "data-collector")]
+    (TRACEABLE_SERIALIZER, construct_traceable_serializer),
 ];
 
 /// Gives `registry` the constructors of the serializer services. A class

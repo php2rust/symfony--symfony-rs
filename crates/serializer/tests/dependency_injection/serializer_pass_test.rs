@@ -1,9 +1,11 @@
 //! SerializerPassTest.php at symfony/serializer.
 //!
-//! The tests that compile a container, dump it and normalize with the
-//! named serializers stay pending (the dumper and the `DeepObjectPopulate`
-//! normalizer fixtures are not ported). The container's class registry
-//! holds the serializer classes the named serializer tests reflect.
+//! The tests that compile a container and normalize with the named
+//! serializers check the compiled container builder only: the half that
+//! dumps it with `PhpDumper` and `eval()`s the PHP is not ported (Daniel's
+//! choice, 2026-12-14). The container's class registry holds the serializer
+//! classes the named serializer tests reflect, and the
+//! `DeepObjectPopulateChild*Normalizer` fixtures are Rust components.
 //!
 //! Upstream: symfony/serializer Tests/DependencyInjection/SerializerPassTest.php
 
@@ -1710,50 +1712,10 @@ fn testNamedSerializerMimeMessageNormalizersDoNotShareState(#[case] named_serial
     use symfony_dependency_injection::InvalidBehavior;
     use symfony_dependency_injection::compiler::{Pass, PassType};
     use symfony_mime::{AnyMessage, Email};
-    use symfony_property_access::dependency_injection as property_access_dependency_injection;
     use symfony_serializer::dependency_injection::service_objects::ComponentObject;
     use symfony_serializer::mime;
 
-    // The reflection of the classes the passes read, then the objects the
-    // compiled container creates.
-    let Ok(mut registry) = Arc::try_unwrap(serializer_classes()) else {
-        unreachable!("a new registry")
-    };
-    let default_context = || {
-        ParameterMetadata::new("defaultContext", Some("array"))
-            .with_default(Value::Array(PhpArray::new()))
-    };
-    registry.add_class(
-        ClassMetadata::class("Symfony\\Component\\Serializer\\Normalizer\\DateTimeNormalizer")
-            .with_method(
-                MethodMetadata::public("__construct").with_parameters(vec![default_context()]),
-            ),
-    );
-    registry.add_class(
-        ClassMetadata::class("Symfony\\Component\\Serializer\\Encoder\\JsonEncoder").with_method(
-            MethodMetadata::public("__construct").with_parameters(vec![
-                ParameterMetadata::new(
-                    "encodingImpl",
-                    Some("?Symfony\\Component\\Serializer\\Encoder\\JsonEncode"),
-                )
-                .with_default(Value::Null),
-                ParameterMetadata::new(
-                    "decodingImpl",
-                    Some("?Symfony\\Component\\Serializer\\Encoder\\JsonDecode"),
-                )
-                .with_default(Value::Null),
-                default_context(),
-            ]),
-        ),
-    );
-    registry.add_class(
-        ClassMetadata::class("Symfony\\Component\\Serializer\\Normalizer\\MimeMessageNormalizer")
-            .with_method(MethodMetadata::public("__construct").with_parameters(vec![
-                ParameterMetadata::new("normalizer", Some(PROPERTY_NORMALIZER)),
-            ])),
-    );
-    property_access_dependency_injection::register_classes(&mut registry);
-    symfony_serializer::dependency_injection::register_classes(&mut registry);
+    let registry = compiled_classes(&[]);
     let mut container = container(false);
     container.set_class_registry(Arc::new(registry));
     container
@@ -1909,4 +1871,503 @@ fn testNamedSerializerMimeMessageNormalizersDoNotShareState(#[case] named_serial
     assert!(has(&named_data, "text_charset"));
     assert!(!has(&named_data, "html"));
     assert_eq!(Value::from("2020"), date(&named_data, "date_time"));
+}
+
+/// The reflection of the classes the passes read, then the objects the
+/// compiled container creates, with `fixtures` (the test's own classes).
+fn compiled_classes(fixtures: &[ClassMetadata]) -> ClassRegistry {
+    use symfony_property_access::dependency_injection as property_access_dependency_injection;
+
+    let Ok(mut registry) = std::sync::Arc::try_unwrap(serializer_classes()) else {
+        unreachable!("a new registry")
+    };
+    let nullable = |parameter: &str, ty: &str| {
+        ParameterMetadata::new(parameter, Some(ty)).with_default(Value::Null)
+    };
+    let default_context = || {
+        ParameterMetadata::new("defaultContext", Some("array"))
+            .with_default(Value::Array(PhpArray::new()))
+    };
+    registry.add_class(
+        ClassMetadata::class("Symfony\\Component\\Serializer\\Normalizer\\DateTimeNormalizer")
+            .with_method(
+                MethodMetadata::public("__construct").with_parameters(vec![default_context()]),
+            ),
+    );
+    registry.add_class(
+        ClassMetadata::class("Symfony\\Component\\Serializer\\Encoder\\JsonEncoder").with_method(
+            MethodMetadata::public("__construct").with_parameters(vec![
+                ParameterMetadata::new(
+                    "encodingImpl",
+                    Some("?Symfony\\Component\\Serializer\\Encoder\\JsonEncode"),
+                )
+                .with_default(Value::Null),
+                ParameterMetadata::new(
+                    "decodingImpl",
+                    Some("?Symfony\\Component\\Serializer\\Encoder\\JsonDecode"),
+                )
+                .with_default(Value::Null),
+                default_context(),
+            ]),
+        ),
+    );
+    registry.add_class(
+        ClassMetadata::class("Symfony\\Component\\Serializer\\Normalizer\\MimeMessageNormalizer")
+            .with_method(MethodMetadata::public("__construct").with_parameters(vec![
+                ParameterMetadata::new("normalizer", Some(PROPERTY_NORMALIZER)),
+            ])),
+    );
+    registry.add_class(
+        ClassMetadata::class(OBJECT_NORMALIZER)
+            .with_parent("Symfony\\Component\\Serializer\\Normalizer\\AbstractObjectNormalizer")
+            .with_method(MethodMetadata::public("__construct").with_parameters(vec![
+                nullable(
+                    "classMetadataFactory",
+                    "?Symfony\\Component\\Serializer\\Mapping\\Factory\\ClassMetadataFactoryInterface",
+                ),
+                nullable(
+                    "nameConverter",
+                    "?Symfony\\Component\\Serializer\\NameConverter\\NameConverterInterface",
+                ),
+                nullable(
+                    "propertyAccessor",
+                    "?Symfony\\Component\\PropertyAccess\\PropertyAccessorInterface",
+                ),
+                nullable(
+                    "propertyTypeExtractor",
+                    "?Symfony\\Component\\PropertyInfo\\PropertyTypeExtractorInterface",
+                ),
+                nullable(
+                    "classDiscriminatorResolver",
+                    "?Symfony\\Component\\Serializer\\Mapping\\ClassDiscriminatorResolverInterface",
+                ),
+                nullable("objectClassResolver", "?callable"),
+                default_context(),
+                nullable(
+                    "propertyInfoExtractor",
+                    "?Symfony\\Component\\PropertyInfo\\PropertyInfoExtractorInterface",
+                ),
+            ])),
+    );
+    registry.add_class(ClassMetadata::class(
+        "Symfony\\Component\\Serializer\\DataCollector\\SerializerDataCollector",
+    ));
+    registry.add_class(
+        ClassMetadata::class(TRACEABLE_SERIALIZER)
+            .with_interfaces(&[
+                SERIALIZER_INTERFACE,
+                NORMALIZER_INTERFACE,
+                DENORMALIZER_INTERFACE,
+                "Symfony\\Component\\Serializer\\Encoder\\EncoderInterface",
+                "Symfony\\Component\\Serializer\\Encoder\\DecoderInterface",
+            ])
+            .with_method(MethodMetadata::public("__construct").with_parameters(vec![
+                ParameterMetadata::new("serializer", Some(SERIALIZER_INTERFACE)),
+                ParameterMetadata::new(
+                    "dataCollector",
+                    Some("Symfony\\Component\\Serializer\\DataCollector\\SerializerDataCollector"),
+                ),
+                ParameterMetadata::new("serializerName", Some("string"))
+                    .with_default(Value::from("default")),
+            ])),
+    );
+    for interface in ["EncoderInterface", "DecoderInterface"] {
+        registry.add_class(ClassMetadata::interface(&format!(
+            "Symfony\\Component\\Serializer\\Encoder\\{interface}"
+        )));
+    }
+    for fixture in fixtures {
+        registry.add_class(fixture.clone());
+    }
+    property_access_dependency_injection::register_classes(&mut registry);
+    symfony_serializer::dependency_injection::register_classes(&mut registry);
+    registry
+}
+
+/// `DeepObjectPopulateChildNormalizer` and
+/// `DeepObjectPopulateChildTypedNormalizer` (Tests/Fixtures): normalize
+/// a `DeepObjectPopulateChildDummy` with the normalizer they take.
+#[derive(Debug)]
+struct DeepObjectPopulateChildNormalizer {
+    class: &'static str,
+    normalizer: symfony_serializer::Component,
+}
+
+const DEEP_OBJECT_POPULATE_CHILD_NORMALIZER: &str =
+    "Symfony\\Component\\Serializer\\Tests\\Fixtures\\DeepObjectPopulateChildNormalizer";
+const DEEP_OBJECT_POPULATE_CHILD_TYPED_NORMALIZER: &str =
+    "Symfony\\Component\\Serializer\\Tests\\Fixtures\\DeepObjectPopulateChildTypedNormalizer";
+
+fn deep_object_populate_child_dummy() -> String {
+    crate::declared::fixture("DeepObjectPopulateChildDummy")
+}
+
+impl symfony_serializer::normalizer::SupportedTypesInterface for DeepObjectPopulateChildNormalizer {
+    fn get_supported_types(
+        &self,
+        _: Option<&str>,
+    ) -> symfony_serializer::normalizer::SupportedTypes {
+        vec![(deep_object_populate_child_dummy(), Some(true))]
+    }
+}
+
+impl symfony_serializer::normalizer::NormalizerInterface for DeepObjectPopulateChildNormalizer {
+    fn normalize(
+        &self,
+        data: &Value,
+        format: Option<&str>,
+        context: &PhpArray,
+    ) -> symfony_serializer::Result<Value> {
+        let Some(normalizer) = self.normalizer.as_normalizer() else {
+            unreachable!("the constructor takes a normalizer")
+        };
+        normalizer.normalize(data, format, context)
+    }
+
+    fn supports_normalization(
+        &self,
+        data: &Value,
+        _: Option<&str>,
+        _: &PhpArray,
+    ) -> symfony_serializer::Result<bool> {
+        Ok(data
+            .as_object()
+            .is_some_and(|object| object.instance_of(&deep_object_populate_child_dummy())))
+    }
+}
+
+impl symfony_serializer::SerializerComponent for DeepObjectPopulateChildNormalizer {
+    fn debug_type(&self) -> String {
+        self.class.to_owned()
+    }
+
+    fn as_normalizer(&self) -> Option<&dyn symfony_serializer::normalizer::NormalizerInterface> {
+        Some(self)
+    }
+}
+
+/// The class of a `DeepObjectPopulateChild*Normalizer`, which the
+/// container creates with its `$normalizer`.
+fn deep_object_populate_child_normalizer_class(
+    class: &'static str,
+    normalizer: ParameterMetadata,
+) -> ClassMetadata {
+    use symfony_serializer::dependency_injection::service_objects::ComponentObject;
+
+    ClassMetadata::class(class)
+        .with_interfaces(&[NORMALIZER_INTERFACE])
+        .with_method(MethodMetadata::public("__construct").with_parameters(vec![normalizer]))
+        .with_constructor(move |arguments| {
+            let normalizer = arguments
+                .get(&Key::Int(0))
+                .or_else(|| arguments.get(&Key::from("$normalizer")))
+                .and_then(symfony_serializer::dependency_injection::component_of)
+                .expect("a normalizer");
+            let component: symfony_serializer::Component =
+                std::sync::Arc::new(DeepObjectPopulateChildNormalizer { class, normalizer });
+            Ok(ComponentObject::value(component))
+        })
+}
+
+/// The two fixture normalizers: `#[Autowire(service:
+/// 'serializer.normalizer.object')] NormalizerInterface $normalizer` and
+/// `ObjectNormalizer $normalizer`.
+fn deep_object_populate_child_normalizers() -> [ClassMetadata; 2] {
+    use symfony_dependency_injection::class_metadata::AttributeMetadata;
+
+    let mut autowired = ParameterMetadata::new("normalizer", Some(NORMALIZER_INTERFACE));
+    autowired.attributes.push(AttributeMetadata {
+        class: "Symfony\\Component\\DependencyInjection\\Attribute\\Autowire".to_owned(),
+        arguments: php_array!["service" => "serializer.normalizer.object"],
+    });
+    [
+        deep_object_populate_child_normalizer_class(
+            DEEP_OBJECT_POPULATE_CHILD_NORMALIZER,
+            autowired,
+        ),
+        deep_object_populate_child_normalizer_class(
+            DEEP_OBJECT_POPULATE_CHILD_TYPED_NORMALIZER,
+            ParameterMetadata::new("normalizer", Some(OBJECT_NORMALIZER)),
+        ),
+    ]
+}
+
+/// `createContainerWithObjectNormalizer($debug, $includeBuiltInNormalizers)`.
+#[expect(
+    clippy::fn_params_excessive_bools,
+    reason = "the parameters of the upstream helper"
+)]
+fn create_container_with_object_normalizer(
+    debug: bool,
+    include_built_in_normalizers: bool,
+) -> ContainerBuilder {
+    let mut container = container(debug);
+    container.set_class_registry(std::sync::Arc::new(compiled_classes(
+        &deep_object_populate_child_normalizers(),
+    )));
+    container
+        .set_parameter(
+            ".serializer.named_serializers",
+            php_array![
+                "api" => php_array![
+                    "include_built_in_normalizers" => include_built_in_normalizers,
+                    "default_context" => php_array!["datetime_format" => "Y"],
+                ],
+            ],
+        )
+        .unwrap();
+
+    container
+        .register("serializer", Some(SERIALIZER))
+        .unwrap()
+        .set_arguments(php_array![
+            PhpArray::new(),
+            PhpArray::new(),
+            PhpArray::new()
+        ])
+        .set_public(true);
+    container
+        .register("serializer.normalizer.object", Some(OBJECT_NORMALIZER))
+        .unwrap()
+        .set_arguments(php_array![
+            Value::Null,
+            Value::Null,
+            Value::Null,
+            Value::Null,
+            Value::Null,
+            Value::Null
+        ])
+        .add_tag(
+            "serializer.normalizer",
+            php_array!["built_in" => true, "priority" => -1000],
+        );
+    container
+        .register(
+            "serializer.normalizer.datetime",
+            Some("Symfony\\Component\\Serializer\\Normalizer\\DateTimeNormalizer"),
+        )
+        .unwrap()
+        .add_tag("serializer.normalizer", php_array!["serializer" => "*"]);
+    container
+        .register(
+            "serializer.encoder.json",
+            Some("Symfony\\Component\\Serializer\\Encoder\\JsonEncoder"),
+        )
+        .unwrap()
+        .set_arguments(php_array![Value::Null, Value::Null])
+        .add_tag("serializer.encoder", php_array!["serializer" => "*"]);
+
+    if debug {
+        container
+            .register("serializer.data_collector", Some(SERIALIZER_DATA_COLLECTOR))
+            .unwrap();
+        let serializer = container
+            .register("debug.serializer", Some(TRACEABLE_SERIALIZER))
+            .unwrap();
+        serializer
+            .set_decorated_service(
+                Some("serializer"),
+                None,
+                0,
+                symfony_dependency_injection::InvalidBehavior::Exception,
+            )
+            .unwrap();
+        serializer.set_arguments(php_array![
+            reference("debug.serializer.inner"),
+            reference("serializer.data_collector"),
+            "default"
+        ]);
+    }
+
+    container
+}
+
+const SERIALIZER_DATA_COLLECTOR: &str =
+    "Symfony\\Component\\Serializer\\DataCollector\\SerializerDataCollector";
+
+/// `assertEachSerializerNormalizesWithItsOwnContext($container,
+/// $serializerIds)`, on the compiled container only: this port has no
+/// `PhpDumper` (Daniel's choice: the dumped container half stays out).
+///
+/// The compiled builder is shared, as a kernel's is: its lazy services are
+/// proxies that create the real service with it.
+fn assert_each_serializer_normalizes_with_its_own_context(
+    mut container: ContainerBuilder,
+    serializer_ids: &[&str],
+) -> std::sync::Arc<std::sync::Mutex<ContainerBuilder>> {
+    use symfony_dependency_injection::InvalidBehavior;
+    use symfony_dependency_injection::compiler::{Pass, PassType};
+
+    SerializerPass::new().process(&mut container).unwrap();
+    container
+        .get_definition("serializer.api")
+        .unwrap()
+        .set_public(true);
+    container
+        .add_compiler_pass(
+            Pass::new(NamedSerializerNestedNormalizersPass::new()),
+            PassType::BeforeRemoving,
+            0,
+        )
+        .unwrap();
+    container.compile(false).unwrap();
+    let container = std::sync::Arc::new(std::sync::Mutex::new(container));
+    container
+        .lock()
+        .unwrap()
+        .set_shared(std::sync::Arc::downgrade(&container));
+
+    let child = crate::declared::new(&deep_object_populate_child_dummy(), &[]);
+    php_value::reflection::engine::write_property(
+        &child,
+        "foo",
+        Value::new_object(
+            php_date::DateTimeImmutable::new("2020-01-02 03:04:05 +00:00", None).unwrap(),
+        ),
+    )
+    .unwrap();
+    let child = Value::Object(child);
+    let expected = |id: &str| {
+        if id == "serializer" {
+            php_array!["foo" => "2020-01-02T03:04:05+00:00", "bar" => Value::Null]
+        } else {
+            php_array!["foo" => "2020", "bar" => Value::Null]
+        }
+    };
+
+    let get = |id: &str| {
+        container
+            .lock()
+            .unwrap()
+            .get(id, InvalidBehavior::Exception)
+            .unwrap()
+            .unwrap()
+    };
+    for id in serializer_ids {
+        get(id);
+    }
+    for id in serializer_ids {
+        let service = get(id);
+        let normalized = symfony_serializer::dependency_injection::component_of(&service)
+            .unwrap()
+            .as_normalizer()
+            .unwrap()
+            .normalize(&child, None, &PhpArray::new())
+            .unwrap();
+        assert_eq!(Value::Array(expected(id)), normalized, "{id}");
+    }
+    container
+}
+
+#[rstest::rstest]
+#[case::api(false, &["serializer.api"])]
+#[case::default_then_api(false, &["serializer", "serializer.api"])]
+#[case::api_then_default(false, &["serializer.api", "serializer"])]
+#[case::debug_api(true, &["serializer.api"])]
+#[case::debug_default_then_api(true, &["serializer", "serializer.api"])]
+#[case::debug_api_then_default(true, &["serializer.api", "serializer"])]
+fn testNamedSerializerIsSetOnItsCopiesOfTheNormalizersItDoesNotInclude(
+    #[case] debug: bool,
+    #[case] serializer_ids: &[&str],
+) {
+    let mut container = create_container_with_object_normalizer(debug, false);
+    container
+        .register(
+            "app.normalizer",
+            Some(DEEP_OBJECT_POPULATE_CHILD_NORMALIZER),
+        )
+        .unwrap()
+        .set_arguments(php_array![reference("serializer.normalizer.object")])
+        .add_tag("serializer.normalizer", php_array!["serializer" => "*"]);
+
+    assert_each_serializer_normalizes_with_its_own_context(container, serializer_ids);
+}
+
+/// `provideAutowiredNestedNormalizers()`: for each class, the 6 cases of
+/// `$debug` and `$serializerIds`, then one with the built-in normalizers
+/// and one with a lazy object normalizer.
+#[rstest::rstest]
+#[case::untyped_api(DEEP_OBJECT_POPULATE_CHILD_NORMALIZER, false, false, false, &["serializer.api"])]
+#[case::untyped_default_then_api(DEEP_OBJECT_POPULATE_CHILD_NORMALIZER, false, false, false, &["serializer", "serializer.api"])]
+#[case::untyped_api_then_default(DEEP_OBJECT_POPULATE_CHILD_NORMALIZER, false, false, false, &["serializer.api", "serializer"])]
+#[case::untyped_debug_api(DEEP_OBJECT_POPULATE_CHILD_NORMALIZER, false, false, true, &["serializer.api"])]
+#[case::untyped_debug_default_then_api(DEEP_OBJECT_POPULATE_CHILD_NORMALIZER, false, false, true, &["serializer", "serializer.api"])]
+#[case::untyped_debug_api_then_default(DEEP_OBJECT_POPULATE_CHILD_NORMALIZER, false, false, true, &["serializer.api", "serializer"])]
+#[case::untyped_built_in(DEEP_OBJECT_POPULATE_CHILD_NORMALIZER, true, false, false, &["serializer.api"])]
+#[case::untyped_lazy(DEEP_OBJECT_POPULATE_CHILD_NORMALIZER, false, true, false, &["serializer.api", "serializer"])]
+#[case::typed_api(DEEP_OBJECT_POPULATE_CHILD_TYPED_NORMALIZER, false, false, false, &["serializer.api"])]
+#[case::typed_default_then_api(DEEP_OBJECT_POPULATE_CHILD_TYPED_NORMALIZER, false, false, false, &["serializer", "serializer.api"])]
+#[case::typed_api_then_default(DEEP_OBJECT_POPULATE_CHILD_TYPED_NORMALIZER, false, false, false, &["serializer.api", "serializer"])]
+#[case::typed_debug_api(DEEP_OBJECT_POPULATE_CHILD_TYPED_NORMALIZER, false, false, true, &["serializer.api"])]
+#[case::typed_debug_default_then_api(DEEP_OBJECT_POPULATE_CHILD_TYPED_NORMALIZER, false, false, true, &["serializer", "serializer.api"])]
+#[case::typed_debug_api_then_default(DEEP_OBJECT_POPULATE_CHILD_TYPED_NORMALIZER, false, false, true, &["serializer.api", "serializer"])]
+#[case::typed_built_in(DEEP_OBJECT_POPULATE_CHILD_TYPED_NORMALIZER, true, false, false, &["serializer.api"])]
+#[case::typed_lazy(DEEP_OBJECT_POPULATE_CHILD_TYPED_NORMALIZER, false, true, false, &["serializer.api", "serializer"])]
+fn testNamedSerializerGetsItsOwnInstanceOfAutowiredNestedNormalizers(
+    #[case] class: &str,
+    #[case] include_built_in_normalizers: bool,
+    #[case] lazy: bool,
+    #[case] debug: bool,
+    #[case] serializer_ids: &[&str],
+) {
+    let mut container =
+        create_container_with_object_normalizer(debug, include_built_in_normalizers);
+    container
+        .get_definition("serializer.normalizer.object")
+        .unwrap()
+        .set_lazy(lazy);
+    container
+        .set_alias(OBJECT_NORMALIZER, "serializer.normalizer.object")
+        .unwrap();
+    container
+        .register("app.normalizer", Some(class))
+        .unwrap()
+        .set_autowired(true)
+        .add_tag("serializer.normalizer", php_array!["serializer" => "*"]);
+
+    assert_each_serializer_normalizes_with_its_own_context(container, serializer_ids);
+}
+
+#[rstest::rstest]
+#[case::api(&["serializer.api"])]
+#[case::default_then_api(&["serializer", "serializer.api"])]
+#[case::api_then_default(&["serializer.api", "serializer"])]
+fn testNamedSerializerGetsItsOwnInstanceOfDecoratedNestedNormalizers(
+    #[case] serializer_ids: &[&str],
+) {
+    let mut container = create_container_with_object_normalizer(false, false);
+    container
+        .register("serializer.data_collector", Some(SERIALIZER_DATA_COLLECTOR))
+        .unwrap();
+    let decorator = container
+        .register("app.decorator", Some(TRACEABLE_NORMALIZER))
+        .unwrap();
+    decorator
+        .set_decorated_service(
+            Some("serializer.normalizer.object"),
+            None,
+            0,
+            symfony_dependency_injection::InvalidBehavior::Exception,
+        )
+        .unwrap();
+    decorator.set_arguments(php_array![
+        reference("app.decorator.inner"),
+        reference("serializer.data_collector"),
+        "default"
+    ]);
+    container
+        .register(
+            "app.normalizer",
+            Some(DEEP_OBJECT_POPULATE_CHILD_NORMALIZER),
+        )
+        .unwrap()
+        .set_autowired(true)
+        .add_tag("serializer.normalizer", php_array!["serializer" => "*"]);
+
+    let container =
+        assert_each_serializer_normalizes_with_its_own_context(container, serializer_ids);
+    let container = container.lock().unwrap();
+    let removed = container.get_removed_ids();
+    assert!(removed.contains_key("app.decorator.api"));
+    assert!(removed.contains_key("app.decorator.inner.api"));
 }
