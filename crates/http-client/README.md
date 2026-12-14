@@ -14,7 +14,7 @@ clients.
 | Contract | Source | Evidence |
 |---|---|---|
 | `prepareRequest()`: method check; options merged with the defaults (`mergeDefaultOptions()`: headers, `resolve`, `query` not inherited, `extra`, "Unsupported option ... did you mean" with Levenshtein alternatives); `buffer`, `json`, `body`, `peer_fingerprint`, `crypto_method`, `on_progress`, `auth_basic` and `auth_bearer` checks with upstream's messages; `Authorization`, `Accept`, `Content-Type` and `Content-Length` headers; a chunked string body decoded; the URL parsed and resolved against `base_uri` with the default query; `timeout` (60 s, a negative value is two days), `max_duration`, `max_connect_duration`, `http_version` | `HttpClientTrait.php` | `tests/http_client_trait_test.rs`; `json` and unknown-option cases checked against PHP 8.4.27 |
-| `normalizeHeaders()`, `normalizeBody()` (strings, closures, stream resources; form arrays URL-encoded or as a multipart body pulled in pieces, objects cast to their public properties), `dechunk()`, `normalizePeerFingerprint()`, `jsonEncode()`, `parseUrl()` (backslash, control character and scheme checks, IDN hosts, default ports dropped, RFC 3986 percent-encoding fixed), `resolveUrl()`, `removeDotSegments()`, `mergeQueryString()`, `shouldBuffer()` | `HttpClientTrait.php` | `tests/http_client_trait_test.rs`; the multipart body of a file stream checked against PHP 8.4.27 |
+| `normalizeHeaders()`, `normalizeBody()` (strings, closures, stream resources; form arrays URL-encoded or as a multipart body pulled in pieces, objects cast to their public properties), `dechunk()`, `normalizePeerFingerprint()`, `jsonEncode()`, `parseUrl()` (backslash, control character and scheme checks, IDN hosts, default ports dropped, RFC 3986 percent-encoding fixed), `resolveUrl()`, `removeDotSegments()`, `mergeQueryString()`, `shouldBuffer()` | `HttpClientTrait.php` | `tests/http_client_trait_test.rs` (with `testNormalizeBodyMultipart`); the multipart body of a file stream checked against PHP 8.4.27 |
 | `HttpOptions`: every setter and `toArray()` | `HttpOptions.php` | `tests/http_options_test.rs` |
 | `Dechunker`: the chunked transfer coding, in any pieces, with upstream's errors | `Internal/Dechunker.php` | `tests/dechunker_test.rs` |
 | The exceptions (`InvalidArgument`, `Transport`, `Timeout`, `Json`, `EventSource`, `Client`, `Redirection`, `Server`), with `instanceof` for their PHP parents and the contract interfaces, `getPrevious()`, and the HTTP exception message from the status line or the `hydra:`/`title`/`detail` fields of a JSON error body (only the first 32 KiB, so an unbuffered body stays readable) | `Exception/*.php` | `tests/http_exception_trait_test.rs` |
@@ -68,11 +68,13 @@ php-value does not model (details in `src/http_client_trait.rs`):
   methods are PHP's stream functions. `stream_select()` on it
   (`stream_cast()`) is not there. The wrapper's `E_USER_WARNING`s are
   kept for `take_warnings()`.
-- php-value's streams have no contexts, so a multipart file part takes
-  its file name from the stream URI only. For this reason
-  `testNormalizeBodyMultipart` stays pending, and so does
-  `testNormalizeBodyMultipartForwardStream` (group `network`, needs a
-  client).
+- A multipart file part reads its file name and content type from the
+  `http` options of the stream's context, as PHP does (php-value keeps
+  context options since compatibility-tools 9ce36c8).
+  `testNormalizeBodyMultipartForwardStream` (group `network`) stays
+  pending: it needs an `https://` stream from PHP's native wrapper and a
+  `toStream()` stream as stream resources in a form body, and php-value's
+  streams have neither.
 - Multipart boundaries and stream keys are fresh random bytes (PHP chains
   xxh128 hashes from a random seed).
 - `idn_to_ascii()` is UTS #46 from the `idna` crate; PHP's `intl`

@@ -1,9 +1,6 @@
 //! QueryParameterValueResolverTest.php at symfony/http-kernel v8.1.11, on
 //! `QueryParameterValueResolver`, with the `Suit` fixture declared in an
-//! enum registry. Names, cases and assertions are PHPUnit's; the
-//! `parameter found and ULID` case of `testResolvingSuccessfully` is left
-//! out (symfony/uid is not ported), so that test stays pending in the
-//! parity manifest.
+//! enum registry. Names, cases and assertions are PHPUnit's.
 //!
 //! Upstream: symfony/http-kernel Tests/Controller/ArgumentResolver/QueryParameterValueResolverTest.php Tests/Fixtures/Suit.php
 
@@ -22,6 +19,8 @@ use symfony_http_kernel::exception::{HttpException, instance_of, message_of};
 use symfony_http_kernel::query_parameter_value_resolver::{
     MapQueryParameter, QueryParameterValueResolver,
 };
+use symfony_http_kernel::uid_value_resolver::{Uid, UidValue};
+use symfony_uid::{Ulid, UlidClass, ulid};
 
 const SUIT: &str = "Symfony\\Component\\HttpKernel\\Tests\\Fixtures\\Suit";
 
@@ -173,6 +172,12 @@ fn testSkipWhenNoAttribute(resolver: QueryParameterValueResolver) {
 enum Expected {
     Values(Vec<Value>),
     Suits(Vec<&'static str>),
+    Uids(Vec<Uid>),
+}
+
+/// `Ulid::fromString($ulid)`.
+fn ulid_from_string(text: &str) -> Uid {
+    Uid::Ulid(Ulid::from_string_as(ulid::Static::Class(UlidClass::Ulid), text.as_bytes()).unwrap())
 }
 
 #[rstest]
@@ -301,21 +306,32 @@ enum Expected {
     metadata("firstName", "string", false, true, false, attr()),
     Expected::Values(vec![])
 )]
+#[case::parameter_found_and_ulid(
+    vec![("groupId", s("01E439TP9XJZ9RPFH3T1PYBCR8"))],
+    metadata("groupId", UlidClass::Ulid.name(), false, true, false, attr()),
+    Expected::Uids(vec![ulid_from_string("01E439TP9XJZ9RPFH3T1PYBCR8")])
+)]
 fn testResolvingSuccessfully(
     resolver: QueryParameterValueResolver,
     #[case] parameters: Vec<(&str, Value)>,
     #[case] metadata: ArgumentMetadata,
     #[case] expected: Expected,
 ) {
+    let resolved = resolver.resolve(&request(parameters), &metadata).unwrap();
     let expected = match expected {
         Expected::Values(values) => values,
         Expected::Suits(names) => names.into_iter().map(|n| suit(&resolver, n)).collect(),
+        Expected::Uids(uids) => {
+            // `assertEquals()` of uid objects: their class and `$uid`.
+            assert_eq!(
+                resolved.iter().map(UidValue::of).collect::<Vec<_>>(),
+                uids.into_iter().map(Some).collect::<Vec<_>>()
+            );
+            return;
+        }
     };
 
-    assert_eq!(
-        resolver.resolve(&request(parameters), &metadata).unwrap(),
-        expected
-    );
+    assert_eq!(resolved, expected);
 }
 
 #[rstest]

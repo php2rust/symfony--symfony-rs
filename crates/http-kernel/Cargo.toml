@@ -57,6 +57,8 @@ symfony-translation-contracts = { path = "../translation-contracts" }
 php-pcre = { workspace = true }
 # #[Cache] expressions (CacheAttributeListener) and the events' evaluate().
 symfony-expression-language = { path = "../expression-language" }
+# UidValueResolver and the uid arguments of QueryParameterValueResolver.
+symfony-uid = { path = "../uid" }
 
 [dev-dependencies]
 # RequestPayloadValueResolver's serializer and validator in its tests

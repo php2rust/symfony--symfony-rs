@@ -18,6 +18,7 @@ pub use symfony_translation_contracts::translator_object::{Methods, TranslatorOb
 use symfony_translation_contracts::{LocaleAwareInterface, TranslatorInterface};
 
 use super::TRANSLATOR_INTERFACE;
+use crate::data_collector_translator::{DataCollectorTranslator, TranslatorBag};
 use crate::formatter::{IntlFormatterInterface, MessageFormatter, MessageFormatterInterface};
 use crate::identity_translator::IdentityTranslator;
 use crate::loader::{
@@ -326,6 +327,7 @@ fn construct_locale_switcher(arguments: &PhpArray) -> Value {
 /// the loaders. The
 /// metadata the registry already has (recorded from PHP) is kept.
 pub fn register_classes(registry: &mut ClassRegistry) {
+    register_data_collector_translator(registry);
     let mut add = |class: &str, constructor: Arc<dyn Fn(&PhpArray) -> Value + Send + Sync>| {
         let metadata = registry
             .class(class)
@@ -342,4 +344,136 @@ pub fn register_classes(registry: &mut ClassRegistry) {
             Arc::new(move |_| LoaderObject::value(class, loader())),
         );
     }
+}
+
+/// `Symfony\Component\Translation\DataCollectorTranslator`.
+pub const DATA_COLLECTOR_TRANSLATOR: &str =
+    "Symfony\\Component\\Translation\\DataCollectorTranslator";
+
+/// The classes and interfaces a `DataCollectorTranslator` is an instance
+/// of.
+const DATA_COLLECTOR_TRANSLATOR_TYPES: &[&str] = &[
+    DATA_COLLECTOR_TRANSLATOR,
+    TRANSLATOR_INTERFACE,
+    super::TRANSLATOR_BAG_INTERFACE,
+    LOCALE_AWARE_INTERFACE,
+    "Symfony\\Component\\HttpKernel\\CacheWarmer\\WarmableInterface",
+    "Symfony\\Contracts\\Service\\ResetInterface",
+];
+
+/// The translator a translator object value was made from, when it is a
+/// [`TranslatorBag`] (`with_source(Arc::new(bag))` with `bag` an
+/// `Arc<dyn TranslatorBag>`).
+pub fn translator_bag_of(value: &Value) -> Option<Arc<dyn TranslatorBag>> {
+    let source = TranslatorObject::source_of(value)?;
+    source.downcast_ref::<Arc<dyn TranslatorBag>>().cloned()
+}
+
+/// `translator` as a translator object value whose source is
+/// `translator` as a [`TranslatorBag`], with `methods`.
+pub fn translator_bag_value(
+    types: &[&str],
+    translator: Arc<dyn TranslatorBag>,
+    methods: Methods,
+) -> Value {
+    TranslatorObject::new(
+        types,
+        Arc::clone(&translator) as Arc<dyn TranslatorInterface>,
+    )
+    .with_methods(methods)
+    .with_source(Arc::new(translator))
+    .into_value()
+}
+
+/// The `DataCollectorTranslator` methods beyond `trans()` and
+/// `getLocale()`; another method goes to the decorated translator
+/// (`__call()`).
+fn data_collector_translator_call(
+    collector: &DataCollectorTranslator,
+    inner: &Value,
+    name: &str,
+    arguments: &[Value],
+) -> Option<Result<Value, Thrown>> {
+    let argument = |i: usize| arguments.get(i).and_then(string_of).unwrap_or_default();
+    Some(match name.to_ascii_lowercase().as_str() {
+        "reset" => {
+            collector.reset();
+            Ok(Value::Null)
+        }
+        "setlocale" => collector.set_locale(&argument(0)).map(|()| Value::Null),
+        "getfallbacklocales" => Ok(Value::Array(PhpArray::list(
+            collector
+                .get_fallback_locales()
+                .unwrap_or_default()
+                .into_iter()
+                .map(Value::from),
+        ))),
+        "getglobalparameters" => Ok(Value::Array(
+            collector.get_global_parameters().unwrap_or_default(),
+        )),
+        "warmup" => {
+            let build_dir = arguments
+                .get(1)
+                .filter(|v| !v.is_null())
+                .and_then(string_of);
+            collector
+                .warm_up(&argument(0), build_dir.as_deref())
+                .unwrap_or_else(|| Ok(Vec::new()))
+                .map(|files| Value::Array(PhpArray::list(files.into_iter().map(Value::from))))
+        }
+        "getcollectedmessages" => Ok(Value::Array(collector.get_collected_messages())),
+        "trans" | "getlocale" => return None,
+        _ => return inner.as_object()?.call_method(name, arguments),
+    })
+}
+
+/// `new DataCollectorTranslator($translator)`.
+///
+/// # Errors
+///
+/// `TypeError` when `$translator` is not a translator with catalogues.
+fn construct_data_collector_translator(
+    arguments: &PhpArray,
+) -> symfony_dependency_injection::Result<Value> {
+    let inner = arguments
+        .get(&Key::Int(0))
+        .or_else(|| arguments.get(&Key::from("translator")))
+        .cloned()
+        .unwrap_or_default();
+    let translator = translator_bag_of(&inner).ok_or_else(|| {
+        symfony_dependency_injection::exception::Error::new(
+            symfony_dependency_injection::exception::ErrorKind::Other("TypeError".to_owned()),
+            format!(
+                "{DATA_COLLECTOR_TRANSLATOR}::__construct(): Argument #1 ($translator) must be of type {TRANSLATOR_INTERFACE}&{}&{LOCALE_AWARE_INTERFACE}, {} given",
+                super::TRANSLATOR_BAG_INTERFACE,
+                inner.debug_type()
+            ),
+        )
+    })?;
+    let collector = Arc::new(DataCollectorTranslator::new(translator));
+    let methods_collector = Arc::clone(&collector);
+    Ok(translator_bag_value(
+        DATA_COLLECTOR_TRANSLATOR_TYPES,
+        collector,
+        Arc::new(move |name, arguments| {
+            data_collector_translator_call(&methods_collector, &inner, name, arguments)
+        }),
+    ))
+}
+
+/// Declares to `registry` the constructor of `DataCollectorTranslator`
+/// (`translator.data_collector`). The metadata the registry already has
+/// is kept.
+fn register_data_collector_translator(registry: &mut ClassRegistry) {
+    let metadata = registry
+        .class(DATA_COLLECTOR_TRANSLATOR)
+        .map_or_else(
+            || {
+                ClassMetadata::class(DATA_COLLECTOR_TRANSLATOR)
+                    .with_interfaces(&DATA_COLLECTOR_TRANSLATOR_TYPES[1..])
+            },
+            |c| (*c).clone(),
+        )
+        .with_constructor(construct_data_collector_translator);
+    registry.add_class(metadata);
 }

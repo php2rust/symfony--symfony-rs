@@ -56,6 +56,9 @@ pub enum Kind {
     Choice(Choice),
     /// `ConfirmationQuestion`.
     Confirmation,
+    /// `FileQuestion`: whether a pasted file and a typed path are
+    /// accepted.
+    File { allow_paste: bool, allow_path: bool },
 }
 
 /// `Question`.

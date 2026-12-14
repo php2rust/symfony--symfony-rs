@@ -5,6 +5,7 @@
 //!
 //! Upstream: none
 
+use std::any::Any;
 use std::fmt;
 use std::sync::Arc;
 
@@ -26,6 +27,9 @@ pub struct TranslatorObject {
     types: Vec<String>,
     translator: Arc<dyn TranslatorInterface>,
     methods: Option<Methods>,
+    /// What the object was made from, for code that needs more than
+    /// `TranslatorInterface` (see [`TranslatorObject::source_of`]).
+    source: Option<Arc<dyn Any + Send + Sync>>,
 }
 
 impl fmt::Debug for TranslatorObject {
@@ -50,7 +54,25 @@ impl TranslatorObject {
             types: types.iter().map(|t| (*t).to_owned()).collect(),
             translator,
             methods: None,
+            source: None,
         }
+    }
+
+    /// With what the object was made from: [`TranslatorObject::source_of`]
+    /// gives it back.
+    #[must_use]
+    pub fn with_source(mut self, source: Arc<dyn Any + Send + Sync>) -> Self {
+        self.source = Some(source);
+        self
+    }
+
+    /// What a [`TranslatorObject`] value was made from
+    /// ([`TranslatorObject::with_source`]).
+    pub fn source_of(value: &Value) -> Option<Arc<dyn Any + Send + Sync>> {
+        let Value::Object(object) = value else {
+            return None;
+        };
+        object.downcast_ref::<Self>()?.source.clone()
     }
 
     /// With the other methods the object has.

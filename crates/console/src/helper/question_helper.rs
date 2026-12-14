@@ -6,7 +6,7 @@
 //!
 //! Like the rest of this port, it behaves as on Linux on every system:
 //! the Windows paths (`hiddeninput.exe`, code pages, the Ctrl+Z hint) are
-//! not taken. Not ported: `FileQuestion` (`FileInputHelper`), constraints
+//! not taken. Not ported: question constraints
 //! and the event dispatcher (symfony/validator), `ConsoleSectionOutput`
 //! (not ported in this crate), `ProgressBar::pauseAll()` (no progress
 //! bars here), and non-blocking streams (every stream here blocks).
@@ -23,6 +23,7 @@ use std::time::Duration;
 use php_value::{Key, PhpArray, PhpString, Value, string};
 use symfony_string::{AbstractString, UnicodeString};
 
+use super::file_input_helper::FileInputHelper;
 use super::formatter_helper::FormatterHelper;
 use super::helper::Helper;
 use super::helper_set::{HelperInterface, HelperSet};
@@ -31,6 +32,7 @@ use crate::cursor::Cursor;
 use crate::exception::{ConsoleError, Result};
 use crate::formatter::output_formatter::OutputFormatter;
 use crate::formatter::output_formatter_style::OutputFormatterStyle;
+use crate::input::file::input_file::InputFile;
 use crate::input::input::Input;
 use crate::input::input_stream::InputStream;
 use crate::output::output::{OUTPUT_NORMAL, OutputInterface};
@@ -198,6 +200,14 @@ impl QuestionHelper {
         output: &mut dyn OutputInterface,
         question: &Question,
     ) -> Result<Value> {
+        if question.is_file_question() {
+            self.write_prompt(output, question)?;
+
+            return FileInputHelper::new()
+                .read_file_input(input_stream, output, question)
+                .map(InputFile::into_value);
+        }
+
         self.write_prompt(output, question)?;
 
         let autocomplete = question.get_autocompleter_callback();

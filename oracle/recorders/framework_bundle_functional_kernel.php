@@ -440,6 +440,27 @@ $cases = [
         // The classes of AutowiredServices' dispatcher and cache pool.
         'autowired_services' => true,
     ],
+    'ContainerDump' => [
+        // The bundles' configured features need these packages.
+        'requires' => [
+            'symfony/browser-kit', 'symfony/serializer', 'symfony/translation',
+            'symfony/validator', 'symfony/form', 'symfony/security-csrf',
+            'symfony/property-info', 'symfony/property-access', 'symfony/asset',
+        ],
+        'var_dir' => 'FBContainerDumpTest',
+        'kernels' => [
+            'config.yml debug' => ['config.yml', 'fbcontainerdumptestcontainerdump', true],
+            'config.yml' => ['config.yml', 'fbcontainerdumptestcontainerdump', false],
+        ],
+    ],
+    'ErrorHandler' => [
+        'requires' => ['symfony/browser-kit'],
+        'var_dir' => 'FBErrorHandlerWebTestCase',
+        'kernels' => [
+            'config.yml' => ['config.yml', 'fberrorhandlerwebtestcaseerrorhandler', false],
+        ],
+        'requests' => ['/_error/500.html'],
+    ],
     'RunCommand' => [
         'requires' => ['symfony/console'],
         'var_dir' => 'FBRunCommandTest',
