@@ -259,10 +259,14 @@ static JSON_STREAMER: LazyLock<Json> = LazyLock::new(|| {
     serde_json::from_str(include_str!("data/functional/JsonStreamer.json"))
         .expect("data/functional/JsonStreamer.json")
 });
+static NOTIFIER: LazyLock<Json> = LazyLock::new(|| {
+    serde_json::from_str(include_str!("data/functional/Notifier.json"))
+        .expect("data/functional/Notifier.json")
+});
 
 /// The test cases this port has: their directories in upstream's `app/`,
 /// which the recordings are named after.
-const TEST_CASES: [&str; 34] = [
+const TEST_CASES: [&str; 35] = [
     "TestServiceContainer",
     "MimeType",
     "AnnotatedController",
@@ -297,6 +301,7 @@ const TEST_CASES: [&str; 34] = [
     "ObjectMapper",
     "Scheduler",
     "JsonStreamer",
+    "Notifier",
 ];
 
 /// What PHP gave for the test case `test_case`
@@ -337,6 +342,7 @@ pub fn data(test_case: &str) -> Option<&'static Json> {
         "ObjectMapper" => Some(&OBJECT_MAPPER),
         "Scheduler" => Some(&SCHEDULER),
         "JsonStreamer" => Some(&JSON_STREAMER),
+        "Notifier" => Some(&NOTIFIER),
         _ => None,
     }
 }
@@ -529,6 +535,7 @@ fn classes(root: &str, data: &Json) -> ClassRegistry {
     );
     super::functional_cache_attribute_controller::register_services(&mut registry);
     super::functional_email_controller::register_services(&mut registry);
+    super::functional_notifier::register_services(&mut registry);
     super::functional_routing_condition_bundle::register_services(&mut registry);
     super::functional_security_controller::register_services(&mut registry);
     super::functional_session_controller::register_services(&mut registry);
@@ -793,8 +800,9 @@ impl KernelSubclass for AppKernelSubclass {
 
     /// `include $this->getProjectDir().'/'.$this->testCase.'/bundles.php'`:
     /// the file's `new <Bundle>()` lines, of which this port has
-    /// `FrameworkBundle`, `SecurityBundle`, `TestBundle` and `ConfigDump`'s bundles
-    /// (`functional_config_bundles`).
+    /// `FrameworkBundle`, `SecurityBundle`, `TestBundle`, `ConfigDump`'s bundles
+    /// (`functional_config_bundles`) and a `MercureBundle` stand-in
+    /// (`functional_notifier`).
     fn register_bundles(&self, kernel: &AppKernel<Self>) -> Result<Vec<Arc<dyn BundleInterface>>> {
         let filename = format!("{}/{}/bundles.php", kernel.project_dir()?, self.test_case);
         if !Path::new(&filename).exists() {
@@ -816,6 +824,9 @@ impl KernelSubclass for AppKernelSubclass {
                     "TwigBundle()" => Ok(Arc::new(symfony_twig_bundle::TwigBundle::new())),
                     "LegacyBundle()" => Ok(Arc::new(LegacyBundle::bundle())),
                     "ModernBundle()" => Ok(Arc::new(ModernBundle::bundle())),
+                    "MercureBundle()" => {
+                        Ok(Arc::new(super::functional_notifier::MercureBundle::bundle()))
+                    }
                     "RoutingConditionServiceBundle()" => {
                         Ok(Arc::new(RoutingConditionServiceBundle::bundle()))
                     }

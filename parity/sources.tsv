@@ -1927,6 +1927,7 @@ crates/framework-bundle/src/test/console_command_assertions.rs	symfony/console	T
 crates/framework-bundle/src/test/http_client_assertions.rs	symfony/framework-bundle	Test/HttpClientAssertionsTrait.php	2332352f43f6689c3b1289ca0bb324c006f906c3
 crates/framework-bundle/src/test/kernel_test_case.rs	symfony/framework-bundle	Test/KernelTestCase.php	2332352f43f6689c3b1289ca0bb324c006f906c3
 crates/framework-bundle/src/test/mailer_assertions.rs	symfony/framework-bundle	Test/MailerAssertionsTrait.php	2332352f43f6689c3b1289ca0bb324c006f906c3
+crates/framework-bundle/src/test/notification_assertions.rs	symfony/framework-bundle	Test/NotificationAssertionsTrait.php	2332352f43f6689c3b1289ca0bb324c006f906c3
 crates/framework-bundle/src/test/test_browser_token.rs	symfony/framework-bundle	Test/TestBrowserToken.php	2332352f43f6689c3b1289ca0bb324c006f906c3
 crates/framework-bundle/src/test/test_container.rs	symfony/framework-bundle	Test/TestContainer.php	2332352f43f6689c3b1289ca0bb324c006f906c3
 crates/framework-bundle/src/test/web_test_assertions.rs	symfony/framework-bundle	Test/BrowserKitAssertionsTrait.php	2332352f43f6689c3b1289ca0bb324c006f906c3
@@ -2016,6 +2017,7 @@ crates/framework-bundle/tests/functional_http_client.rs	symfony/framework-bundle
 crates/framework-bundle/tests/functional_http_client.rs	symfony/framework-bundle	Tests/Functional/Bundle/TestBundle/Controller/HttpClientMockingController.php	2332352f43f6689c3b1289ca0bb324c006f906c3
 crates/framework-bundle/tests/functional_http_client.rs	symfony/framework-bundle	Tests/Functional/Bundle/TestBundle/Tests/MockClientCallback.php	2332352f43f6689c3b1289ca0bb324c006f906c3
 crates/framework-bundle/tests/functional_http_client.rs	symfony/framework-bundle	Tests/Functional/Bundle/TestBundle/Tests/TransportDecorator.php	2332352f43f6689c3b1289ca0bb324c006f906c3
+crates/framework-bundle/tests/functional_notifier.rs	symfony/framework-bundle	Tests/Functional/Bundle/TestBundle/Controller/NotificationController.php	2332352f43f6689c3b1289ca0bb324c006f906c3
 crates/framework-bundle/tests/functional_routing_condition_bundle.rs	symfony/framework-bundle	Tests/Functional/Bundle/RoutingConditionServiceBundle/RoutingConditionServiceBundle.php	2332352f43f6689c3b1289ca0bb324c006f906c3
 crates/framework-bundle/tests/functional_routing_condition_bundle.rs	symfony/framework-bundle	Tests/Functional/Bundle/RoutingConditionServiceBundle/Controller/DefaultController.php	2332352f43f6689c3b1289ca0bb324c006f906c3
 crates/framework-bundle/tests/functional_routing_condition_bundle.rs	symfony/framework-bundle	Tests/Functional/Bundle/RoutingConditionServiceBundle/Service/AutoConfiguredNonAliasedService.php	2332352f43f6689c3b1289ca0bb324c006f906c3
@@ -2051,6 +2053,7 @@ crates/framework-bundle/tests/kernel_test_case_test.rs	symfony/framework-bundle	
 crates/framework-bundle/tests/mailer_test.rs	symfony/framework-bundle	Tests/Functional/MailerTest.php	2332352f43f6689c3b1289ca0bb324c006f906c3
 crates/framework-bundle/tests/micro_kernel_trait.rs	symfony/framework-bundle	Tests/Kernel/MicroKernelTraitTest.php	2332352f43f6689c3b1289ca0bb324c006f906c3
 crates/framework-bundle/tests/mime_type_guesser_boot_test.rs	symfony/framework-bundle	Tests/Functional/MimeTypeGuesserBootTest.php	2332352f43f6689c3b1289ca0bb324c006f906c3
+crates/framework-bundle/tests/notification_test.rs	symfony/framework-bundle	Tests/Functional/NotificationTest.php	2332352f43f6689c3b1289ca0bb324c006f906c3
 crates/framework-bundle/tests/object_mapper_test.rs	symfony/framework-bundle	Tests/Functional/ObjectMapperTest.php	2332352f43f6689c3b1289ca0bb324c006f906c3
 crates/framework-bundle/tests/php_config_reference_dump_pass.rs	symfony/framework-bundle	Tests/DependencyInjection/Compiler/PhpConfigReferenceDumpPassTest.php	2332352f43f6689c3b1289ca0bb324c006f906c3
 crates/framework-bundle/tests/profiler_pass.rs	symfony/framework-bundle	Tests/DependencyInjection/Compiler/ProfilerPassTest.php	2332352f43f6689c3b1289ca0bb324c006f906c3
@@ -3349,6 +3352,7 @@ crates/notifier/src/chatter.rs	symfony/notifier	Chatter.php	056e5c8e0f485d993a24
 crates/notifier/src/chatter.rs	symfony/notifier	Texter.php	056e5c8e0f485d993a24e557ba6a09a957c0b489
 crates/notifier/src/chatter.rs	symfony/notifier	ChatterInterface.php	056e5c8e0f485d993a24e557ba6a09a957c0b489
 crates/notifier/src/chatter.rs	symfony/notifier	TexterInterface.php	056e5c8e0f485d993a24e557ba6a09a957c0b489
+crates/notifier/src/data_collector.rs	symfony/notifier	DataCollector/NotificationDataCollector.php	056e5c8e0f485d993a24e557ba6a09a957c0b489
 crates/notifier/src/event/failed_message_event.rs	symfony/notifier	Event/FailedMessageEvent.php	056e5c8e0f485d993a24e557ba6a09a957c0b489
 crates/notifier/src/event/message_event.rs	symfony/notifier	Event/MessageEvent.php	056e5c8e0f485d993a24e557ba6a09a957c0b489
 crates/notifier/src/event/notification_events.rs	symfony/notifier	Event/NotificationEvents.php	056e5c8e0f485d993a24e557ba6a09a957c0b489

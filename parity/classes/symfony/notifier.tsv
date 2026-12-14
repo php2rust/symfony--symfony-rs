@@ -11,7 +11,7 @@ Channel/PushChannel.php	PushChannel	28	ported	crates/notifier/src/channel.rs
 Channel/SmsChannel.php	SmsChannel	29	ported	crates/notifier/src/channel.rs
 Chatter.php	Chatter	33	ported	crates/notifier/src/chatter.rs
 ChatterInterface.php	ChatterInterface	5	ported	crates/notifier/src/chatter.rs
-DataCollector/NotificationDataCollector.php	NotificationDataCollector	29	pending	
+DataCollector/NotificationDataCollector.php	NotificationDataCollector	29	ported	crates/notifier/src/data_collector.rs
 Event/FailedMessageEvent.php	FailedMessageEvent	19	ported	crates/notifier/src/event/failed_message_event.rs
 Event/MessageEvent.php	MessageEvent	19	ported	crates/notifier/src/event/message_event.rs
 Event/NotificationEvents.php	NotificationEvents	38	ported	crates/notifier/src/event/notification_events.rs

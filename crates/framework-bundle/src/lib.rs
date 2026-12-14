@@ -91,6 +91,7 @@ pub fn run_time_classes() -> symfony_dependency_injection::class_metadata::Class
     symfony_object_mapper::dependency_injection::services::register_classes(&mut registry);
     symfony_scheduler::dependency_injection::services::register_classes(&mut registry);
     symfony_json_streamer::dependency_injection::services::register_classes(&mut registry);
+    symfony_notifier::dependency_injection::register_classes(&mut registry);
     symfony_lock::dependency_injection::register_classes(&mut registry);
     php_functions::register_functions(&mut registry);
     console::services::register_classes(&mut registry);

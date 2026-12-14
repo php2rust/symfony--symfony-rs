@@ -893,7 +893,7 @@ Tests/Functional/KernelTestCaseFreshCacheTest.php	KernelTestCaseFreshCacheTest::
 Tests/Functional/MailerTest.php	MailerTest::testEnvelopeListener	ported	crates/framework-bundle/tests/mailer_test.rs::testEnvelopeListener
 Tests/Functional/MailerTest.php	MailerTest::testMailerAssertions	ported	crates/framework-bundle/tests/mailer_test.rs::testMailerAssertions
 Tests/Functional/MimeTypeGuesserBootTest.php	MimeTypeGuesserBootTest::testCustomGuesserIsAppliedAfterKernelBootEvenWithoutExplicitContainerLookup	ported	crates/framework-bundle/tests/mime_type_guesser_boot_test.rs::testCustomGuesserIsAppliedAfterKernelBootEvenWithoutExplicitContainerLookup
-Tests/Functional/NotificationTest.php	NotificationTest::testNotifierAssertion	pending	
+Tests/Functional/NotificationTest.php	NotificationTest::testNotifierAssertion	ported	crates/framework-bundle/tests/notification_test.rs::testNotifierAssertion
 Tests/Functional/ObjectMapperTest.php	ObjectMapperTest::testMapCollectionUsesContainerObjectMapper	ported	crates/framework-bundle/tests/object_mapper_test.rs::testMapCollectionUsesContainerObjectMapper
 Tests/Functional/ObjectMapperTest.php	ObjectMapperTest::testObjectMapper	ported	crates/framework-bundle/tests/object_mapper_test.rs::testObjectMapper
 Tests/Functional/ProfilerTest.php	ProfilerTest::testProfilerCollectParameter	ported	crates/framework-bundle/tests/profiler_test.rs::testProfilerCollectParameter

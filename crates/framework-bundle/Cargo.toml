@@ -116,6 +116,9 @@ symfony-scheduler = { path = "../scheduler", features = ["dependency-injection"]
 # The json-streamer services (json_streamer.php), StreamablePass and
 # TransformerPass.
 symfony-json-streamer = { path = "../json-streamer", features = ["dependency-injection"] }
+# The notifier services (notifier.php, notifier_transports.php), the
+# notifier data collector and NotificationAssertionsTrait.
+symfony-notifier = { path = "../notifier", features = ["dependency-injection", "data-collector"] }
 # The traces of HttpClientAssertionsTrait (src/test/http_client_assertions.rs)
 # are var-dumper Data; also PHPUnit's assertStringMatchesFormat() in
 # tests/container_debug_command_test.rs.
