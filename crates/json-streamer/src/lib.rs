@@ -8,6 +8,7 @@
 pub mod attribute;
 pub mod data_model;
 pub mod exception;
+pub mod json_stream_reader;
 pub mod json_stream_writer;
 pub mod mapping;
 pub mod php;
@@ -20,6 +21,7 @@ pub mod value_transformer;
 pub mod write;
 
 pub use exception::{Class, Error};
+pub use json_stream_reader::JsonStreamReader;
 pub use json_stream_writer::JsonStreamWriter;
 
 /// A result with this crate's [`Error`].

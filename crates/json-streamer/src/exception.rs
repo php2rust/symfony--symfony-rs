@@ -217,6 +217,67 @@ impl Error {
     pub const fn previous(&self) -> Option<&Previous> {
         self.previous.as_ref()
     }
+
+    /// The error as a PHP exception object, for a place that takes any
+    /// `\Throwable` (a lazy object's initializer): the class, message,
+    /// code and previous exceptions are kept.
+    pub fn to_thrown(&self) -> Thrown {
+        if let (Class::Php, Some(Previous::Thrown(thrown))) = (&self.class, &self.previous) {
+            return thrown.clone();
+        }
+        let mut thrown = Thrown::new(self.class_name(), self.message.clone(), self.code);
+        thrown.previous = match &self.previous {
+            None => None,
+            Some(Previous::Thrown(previous)) => Some(Box::new(previous.clone())),
+            Some(Previous::Error(previous)) => Some(Box::new(previous.to_thrown())),
+            Some(Previous::Json(json)) => Some(Box::new(Thrown::new(
+                "JsonException",
+                json.message(),
+                json.code(),
+            ))),
+        };
+        thrown
+    }
+
+    /// An exception that [`Error::to_thrown`] made, back as this crate's
+    /// error; any other exception goes through as [`Error::php`].
+    pub fn from_thrown(thrown: Thrown) -> Self {
+        let class = [
+            Class::InvalidArgument,
+            Class::InvalidStream,
+            Class::Logic,
+            Class::NotEncodableValue,
+            Class::Runtime,
+            Class::UnexpectedValue,
+            Class::Unsupported,
+        ]
+        .into_iter()
+        .find(|class| class.name() == thrown.class);
+        let Some(class) = class else {
+            return Self::php(thrown);
+        };
+        let previous = thrown.previous.map(|previous| {
+            if previous.class == "JsonException"
+                && let Some(json) = json_error(previous.code)
+            {
+                return Previous::Json(json);
+            }
+            match Self::from_thrown(*previous) {
+                Self {
+                    class: Class::Php,
+                    previous: Some(Previous::Thrown(thrown)),
+                    ..
+                } => Previous::Thrown(thrown),
+                error => Previous::Error(Box::new(error)),
+            }
+        });
+        Self {
+            class,
+            message: thrown.message.to_string_lossy().into_owned(),
+            code: thrown.code,
+            previous,
+        }
+    }
 }
 
 impl fmt::Display for Error {
@@ -226,6 +287,24 @@ impl fmt::Display for Error {
 }
 
 impl std::error::Error for Error {}
+
+/// The `JsonError` of a `\JsonException` code.
+fn json_error(code: i64) -> Option<JsonError> {
+    [
+        JsonError::Depth,
+        JsonError::StateMismatch,
+        JsonError::CtrlChar,
+        JsonError::Syntax,
+        JsonError::Utf8,
+        JsonError::InfOrNan,
+        JsonError::InvalidPropertyName,
+        JsonError::Utf16,
+        JsonError::NonBackedEnum,
+        JsonError::UnsupportedType,
+    ]
+    .into_iter()
+    .find(|json| json.code() == code)
+}
 
 /// A type-info exception goes through as PHP lets it.
 impl From<symfony_type_info::Exception> for Error {

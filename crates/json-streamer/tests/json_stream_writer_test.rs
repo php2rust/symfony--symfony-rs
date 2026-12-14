@@ -283,6 +283,37 @@ fn testWriteDictionaryOfCollectionsOrMixedValues() {
 }
 
 #[test]
+fn testWrittenEmptyDictionaryCanBeReadFromStream() {
+    let stream = symfony_json_streamer::stream::Stream::temp();
+    let ty = dict(Type::int());
+    for chunk in writer("empty_dictionary_read", Vec::new())
+        .write(Value::Array(PhpArray::new()), &ty, &PhpArray::new())
+        .unwrap()
+    {
+        stream.write(chunk.as_bytes());
+    }
+    stream.rewind();
+    let dir = std::env::temp_dir()
+        .join("symfony_json_streamer_test")
+        .join("json_stream_writer")
+        .join("empty_dictionary_read_reader");
+    let reader = symfony_json_streamer::JsonStreamReader::create(
+        Vec::new(),
+        Some(dir.to_string_lossy().as_bytes()),
+    );
+    assert_eq!(
+        Value::Array(PhpArray::new()),
+        reader
+            .read(
+                symfony_json_streamer::json_stream_reader::Input::Stream(&stream),
+                &ty,
+                &PhpArray::new()
+            )
+            .unwrap()
+    );
+}
+
+#[test]
 fn testThrowWhenDictionaryKeyCannotBeEncoded() {
     declare();
     let mut data = PhpArray::new();
