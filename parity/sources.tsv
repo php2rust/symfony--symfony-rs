@@ -584,6 +584,7 @@ crates/console/src/formatter/output_formatter_style.rs	symfony/console	Formatter
 crates/console/src/formatter/output_formatter_style_stack.rs	symfony/console	Formatter/OutputFormatterStyleStack.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
 crates/console/src/helper/descriptor_helper.rs	symfony/console	Helper/DescriptorHelper.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
 crates/console/src/helper/dumper.rs	symfony/console	Helper/Dumper.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
+crates/console/src/helper/file_input_helper.rs	symfony/console	Helper/FileInputHelper.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
 crates/console/src/helper/formatter_helper.rs	symfony/console	Helper/FormatterHelper.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
 crates/console/src/helper/helper.rs	symfony/console	Helper/Helper.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
 crates/console/src/helper/helper_set.rs	symfony/console	Helper/HelperSet.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
@@ -622,11 +623,15 @@ crates/console/src/output/test_output.rs	symfony/console	Output/CombinedOutput.p
 crates/console/src/output/trimmed_buffer_output.rs	symfony/console	Output/TrimmedBufferOutput.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
 crates/console/src/question/choice_question.rs	symfony/console	Question/ChoiceQuestion.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
 crates/console/src/question/confirmation_question.rs	symfony/console	Question/ConfirmationQuestion.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
+crates/console/src/question/file_question.rs	symfony/console	Question/FileQuestion.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
 crates/console/src/question/question.rs	symfony/console	Question/Question.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
 crates/console/src/style/symfony_style.rs	symfony/console	Style/SymfonyStyle.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
 crates/console/src/style/symfony_style.rs	symfony/console	Style/OutputStyle.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
 crates/console/src/style/symfony_style.rs	symfony/console	Style/StyleInterface.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
 crates/console/src/terminal.rs	symfony/console	Terminal.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
+crates/console/src/terminal/image/image_protocol_interface.rs	symfony/console	Terminal/Image/ImageProtocolInterface.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
+crates/console/src/terminal/image/iterm2_protocol.rs	symfony/console	Terminal/Image/ITerm2Protocol.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
+crates/console/src/terminal/image/kitty_graphics_protocol.rs	symfony/console	Terminal/Image/KittyGraphicsProtocol.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
 crates/console/src/tester/application_tester.rs	symfony/console	Tester/ApplicationTester.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
 crates/console/src/tester/application_tester.rs	symfony/console	Tester/TesterTrait.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
 crates/console/src/tester/command_completion_tester.rs	symfony/console	Tester/CommandCompletionTester.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
@@ -669,6 +674,8 @@ crates/console/tests/dumper.rs	symfony/console	Tests/Helper/DumperTest.php	630e7
 crates/console/tests/dumper.rs	symfony/console	Tests/Helper/DumperNativeFallbackTest.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
 crates/console/tests/error_listener.rs	symfony/console	Tests/EventListener/ErrorListenerTest.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
 crates/console/tests/factory_command_loader.rs	symfony/console	Tests/CommandLoader/FactoryCommandLoaderTest.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
+crates/console/tests/file_input_helper.rs	symfony/console	Tests/Helper/FileInputHelperTest.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
+crates/console/tests/file_question.rs	symfony/console	Tests/Question/FileQuestionTest.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
 crates/console/tests/formatter.rs	symfony/console	Tests/Formatter/OutputFormatterTest.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
 crates/console/tests/formatter.rs	symfony/console	Tests/Formatter/OutputFormatterStyleTest.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
 crates/console/tests/formatter.rs	symfony/console	Tests/Formatter/OutputFormatterStyleStackTest.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
@@ -686,6 +693,8 @@ crates/console/tests/input_definition.rs	symfony/console	Tests/Input/InputDefini
 crates/console/tests/input_file.rs	symfony/console	Tests/Input/File/InputFileTest.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
 crates/console/tests/input_file_value_resolver.rs	symfony/console	Tests/ArgumentResolver/ValueResolver/InputFileValueResolverTest.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
 crates/console/tests/invokable_command.rs	symfony/console	Tests/Command/InvokableCommandTest.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
+crates/console/tests/iterm2_protocol.rs	symfony/console	Tests/Terminal/Image/ITerm2ProtocolTest.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
+crates/console/tests/kitty_graphics_protocol.rs	symfony/console	Tests/Terminal/Image/KittyGraphicsProtocolTest.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
 crates/console/tests/list_command.rs	symfony/console	Tests/Command/ListCommandTest.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
 crates/console/tests/list_command.rs	symfony/console	Tests/Fixtures/FooCommand.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
 crates/console/tests/list_command.rs	symfony/console	Tests/Fixtures/Foo6Command.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
@@ -706,6 +715,7 @@ crates/console/tests/symfony_style.rs	symfony/console	Tests/Style/SymfonyStyleTe
 crates/console/tests/table.rs	symfony/console	Tests/Helper/TableTest.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
 crates/console/tests/table.rs	symfony/console	Tests/Helper/TableStyleTest.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
 crates/console/tests/table.rs	symfony/console	Tests/Helper/TableCellStyleTest.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
+crates/console/tests/terminal.rs	symfony/console	Tests/TerminalTest.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
 crates/console/tests/traceable_argument_resolver.rs	symfony/console	Tests/ArgumentResolver/TraceableArgumentResolverTest.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
 crates/console/tests/variadic_value_resolver.rs	symfony/console	Tests/ArgumentResolver/ValueResolver/VariadicValueResolverTest.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
 crates/css-selector/src/css_selector_converter.rs	symfony/css-selector	CssSelectorConverter.php	08e2905152a39cf3fd1745d83f8c483e258887d9
