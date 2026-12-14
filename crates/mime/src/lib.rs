@@ -1,8 +1,8 @@
-//! Port of the symfony/mime component: the MIME type part that
-//! `HttpFoundation`'s `File` and `UploadedFile` use (`MimeTypes`, its
+//! Port of the symfony/mime component, in progress: the MIME type part
+//! that `HttpFoundation`'s `File` and `UploadedFile` use (`MimeTypes`, its
 //! guesser interface, `FileBinaryMimeTypeGuesser` and
-//! `FileinfoMimeTypeGuesser`). See README.md for
-//! the contract.
+//! `FileinfoMimeTypeGuesser`), `CharacterStream` and the encoders. See
+//! README.md for the contract.
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
@@ -10,13 +10,16 @@
 
 #![forbid(unsafe_code)]
 
+pub mod character_stream;
 #[cfg(feature = "dependency-injection")]
 pub mod dependency_injection;
+pub mod encoder;
 pub mod exception;
 pub mod file_binary_mime_type_guesser;
 pub mod fileinfo_mime_type_guesser;
 mod map;
 pub mod mime_types;
+pub mod php;
 
 pub use exception::{Class, Error, Result};
 pub use file_binary_mime_type_guesser::FileBinaryMimeTypeGuesser;
