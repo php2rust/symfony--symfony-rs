@@ -6,14 +6,15 @@
 //! (`expects($this->once())`, `never()`), and `terminate()` is the
 //! kernel's, which does nothing on a kernel that was not booted. The
 //! stubbed `KernelInterface` of `testGetProfileWithoutRequest` is the
-//! same kind of kernel.
+//! same kind of kernel. `testRequestAfterKernelShutdownAndPerformedRequest`
+//! runs on upstream's functional `AppKernel` (`functional_app`).
 //!
 //! Upstream: symfony/framework-bundle Tests/KernelBrowserTest.php
 
 use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
-use php_value::{Handle, PhpArray, PhpString};
+use php_value::{Handle, PhpArray, PhpString, php_array};
 use symfony_browser_kit::{AbstractBrowser, RequestOptions};
 use symfony_dependency_injection::container::Container;
 use symfony_dependency_injection::container_interface::ContainerInterface;
@@ -28,6 +29,10 @@ use symfony_http_kernel::controller::ResponseHandle;
 use symfony_http_kernel::exception::Throwable;
 use symfony_http_kernel::http_kernel::{HttpKernelInterface, TerminableInterface};
 use symfony_http_kernel::kernel::KernelInterface;
+
+use super::functional_app::with_test_case;
+
+const CLASS: &str = "Symfony\\Bundle\\FrameworkBundle\\Tests\\KernelBrowserTest";
 
 /// `getKernelMock()`.
 #[derive(Default)]
@@ -189,6 +194,29 @@ fn testEnableRebootKernel() {
     get(&mut client);
 
     assert_eq!(1, shutdowns(&mock));
+}
+
+#[test]
+fn testRequestAfterKernelShutdownAndPerformedRequest() {
+    with_test_case(
+        CLASS,
+        "testRequestAfterKernelShutdownAndPerformedRequest",
+        |case| {
+            let client = case
+                .create_client(
+                    &php_array!["test_case" => "TestServiceContainer"],
+                    &PhpArray::new(),
+                )
+                .expect("createClient");
+            client
+                .with_mut(|browser| browser.request("GET", "/", RequestOptions::default()))
+                .expect("request");
+            case.ensure_kernel_shutdown().expect("ensureKernelShutdown");
+            client
+                .with_mut(|browser| browser.request("GET", "/", RequestOptions::default()))
+                .expect("request after ensureKernelShutdown()");
+        },
+    );
 }
 
 #[test]

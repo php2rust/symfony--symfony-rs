@@ -12,6 +12,8 @@ pub mod class_table;
 mod exception;
 mod php;
 pub mod reflection;
+#[cfg(feature = "dependency-injection")]
+pub mod services;
 pub mod ty;
 pub mod type_context;
 pub mod type_context_factory;
