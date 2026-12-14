@@ -32,7 +32,7 @@ assert!(mapper.map(&source, Target::None).is_err());
 | `ClassRule`, `ClassRuleList`, `IsNotNull`, `SourceClass`, `TargetClass` | `Condition/*.php` | ObjectMapperTest |
 | `MapCollection` | `Transform/MapCollection.php` | ObjectMapperTest |
 | The exceptions as one error with a class | `Exception/*.php` | ObjectMapperTest |
-| `ReverseMappingPass` (feature `dependency-injection`) | `DependencyInjection/ReverseMappingPass.php` | ReverseMappingPassTest |
+| `ReverseMappingPass` and the run-time constructors of FrameworkBundle's `object_mapper.php` services: `ObjectMapper`, the metadata factories, `MapCollection` (feature `dependency-injection`) | `DependencyInjection/ReverseMappingPass.php` | ReverseMappingPassTest, FrameworkBundle's ObjectMapperTest |
 
 The test fixtures (`Tests/Fixtures`) are declared from a recording of
 PHP's reflection (`scripts/record.sh object-mapper-fixtures`, into

@@ -3,5 +3,6 @@
 //! Upstream: none
 
 pub mod reverse_mapping_pass;
+pub mod services;
 
 pub use reverse_mapping_pass::ReverseMappingPass;

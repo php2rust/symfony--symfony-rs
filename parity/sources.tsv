@@ -2040,6 +2040,7 @@ crates/framework-bundle/tests/kernel_test_case_test.rs	symfony/framework-bundle	
 crates/framework-bundle/tests/mailer_test.rs	symfony/framework-bundle	Tests/Functional/MailerTest.php	2332352f43f6689c3b1289ca0bb324c006f906c3
 crates/framework-bundle/tests/micro_kernel_trait.rs	symfony/framework-bundle	Tests/Kernel/MicroKernelTraitTest.php	2332352f43f6689c3b1289ca0bb324c006f906c3
 crates/framework-bundle/tests/mime_type_guesser_boot_test.rs	symfony/framework-bundle	Tests/Functional/MimeTypeGuesserBootTest.php	2332352f43f6689c3b1289ca0bb324c006f906c3
+crates/framework-bundle/tests/object_mapper_test.rs	symfony/framework-bundle	Tests/Functional/ObjectMapperTest.php	2332352f43f6689c3b1289ca0bb324c006f906c3
 crates/framework-bundle/tests/php_config_reference_dump_pass.rs	symfony/framework-bundle	Tests/DependencyInjection/Compiler/PhpConfigReferenceDumpPassTest.php	2332352f43f6689c3b1289ca0bb324c006f906c3
 crates/framework-bundle/tests/profiler_pass.rs	symfony/framework-bundle	Tests/DependencyInjection/Compiler/ProfilerPassTest.php	2332352f43f6689c3b1289ca0bb324c006f906c3
 crates/framework-bundle/tests/profiler_test.rs	symfony/framework-bundle	Tests/Functional/ProfilerTest.php	2332352f43f6689c3b1289ca0bb324c006f906c3

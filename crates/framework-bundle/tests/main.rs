@@ -76,6 +76,7 @@ mod kernel_test_case_test;
 mod mailer_test;
 mod micro_kernel_trait;
 mod mime_type_guesser_boot_test;
+mod object_mapper_test;
 mod passes_vectors;
 mod php_config_reference_dump_pass;
 mod profiler_pass;
