@@ -551,6 +551,7 @@ crates/console/src/command/default_commands.rs	symfony/console	Command/ListComma
 crates/console/src/command/default_commands.rs	symfony/console	Command/CompleteCommand.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
 crates/console/src/command/default_commands.rs	symfony/console	Command/DumpCompletionCommand.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
 crates/console/src/command/invokable_command.rs	symfony/console	Command/InvokableCommand.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
+crates/console/src/command/signalable_command_interface.rs	symfony/console	Command/SignalableCommandInterface.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
 crates/console/src/command/traceable_command.rs	symfony/console	Command/TraceableCommand.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
 crates/console/src/command_loader/command_loader_interface.rs	symfony/console	CommandLoader/CommandLoaderInterface.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
 crates/console/src/command_loader/container_command_loader.rs	symfony/console	CommandLoader/ContainerCommandLoader.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
@@ -568,9 +569,11 @@ crates/console/src/descriptor/markdown_descriptor.rs	symfony/console	Descriptor/
 crates/console/src/descriptor/re_structured_text_descriptor.rs	symfony/console	Descriptor/ReStructuredTextDescriptor.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
 crates/console/src/descriptor/text_descriptor.rs	symfony/console	Descriptor/TextDescriptor.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
 crates/console/src/descriptor/xml_descriptor.rs	symfony/console	Descriptor/XmlDescriptor.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
+crates/console/src/event/console_alarm_event.rs	symfony/console	Event/ConsoleAlarmEvent.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
 crates/console/src/event/console_command_event.rs	symfony/console	Event/ConsoleCommandEvent.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
 crates/console/src/event/console_error_event.rs	symfony/console	Event/ConsoleErrorEvent.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
 crates/console/src/event/console_event.rs	symfony/console	Event/ConsoleEvent.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
+crates/console/src/event/console_signal_event.rs	symfony/console	Event/ConsoleSignalEvent.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
 crates/console/src/event/console_terminate_event.rs	symfony/console	Event/ConsoleTerminateEvent.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
 crates/console/src/event_listener/error_listener.rs	symfony/console	EventListener/ErrorListener.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
 crates/console/src/exception.rs	symfony/console	Exception/ExceptionInterface.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
@@ -631,6 +634,8 @@ crates/console/src/question/choice_question.rs	symfony/console	Question/ChoiceQu
 crates/console/src/question/confirmation_question.rs	symfony/console	Question/ConfirmationQuestion.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
 crates/console/src/question/file_question.rs	symfony/console	Question/FileQuestion.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
 crates/console/src/question/question.rs	symfony/console	Question/Question.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
+crates/console/src/signal_registry/signal_map.rs	symfony/console	SignalRegistry/SignalMap.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
+crates/console/src/signal_registry/signal_registry.rs	symfony/console	SignalRegistry/SignalRegistry.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
 crates/console/src/style/symfony_style.rs	symfony/console	Style/SymfonyStyle.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
 crates/console/src/style/symfony_style.rs	symfony/console	Style/OutputStyle.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
 crates/console/src/style/symfony_style.rs	symfony/console	Style/StyleInterface.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
@@ -646,6 +651,7 @@ crates/console/src/tester/command_tester.rs	symfony/console	Tester/TesterTrait.p
 crates/console/src/tester/execution_result.rs	symfony/console	Tester/ExecutionResult.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
 crates/console/tests/application.rs	symfony/console	Tests/ApplicationTest.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
 crates/console/tests/application_run.rs	symfony/console	Tests/ApplicationTest.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
+crates/console/tests/application_signals.rs	symfony/console	Tests/ApplicationTest.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
 crates/console/tests/application_tester.rs	symfony/console	Tests/Tester/ApplicationTesterTest.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
 crates/console/tests/backed_enum_value_resolver.rs	symfony/console	Tests/ArgumentResolver/ValueResolver/BackedEnumValueResolverTest.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
 crates/console/tests/builtin_type_value_resolver.rs	symfony/console	Tests/ArgumentResolver/ValueResolver/BuiltinTypeValueResolverTest.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
@@ -722,6 +728,8 @@ crates/console/tests/question.rs	symfony/console	Tests/Question/ConfirmationQues
 crates/console/tests/question_helper.rs	symfony/console	Tests/Helper/QuestionHelperTest.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
 crates/console/tests/question_helper.rs	symfony/console	Tests/Helper/AbstractQuestionHelperTestCase.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
 crates/console/tests/service_value_resolver.rs	symfony/console	Tests/ArgumentResolver/ValueResolver/ServiceValueResolverTest.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
+crates/console/tests/signal_map.rs	symfony/console	Tests/SignalRegistry/SignalMapTest.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
+crates/console/tests/signal_registry.rs	symfony/console	Tests/SignalRegistry/SignalRegistryTest.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
 crates/console/tests/string_input.rs	symfony/console	Tests/Input/StringInputTest.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
 crates/console/tests/string_input.rs	symfony/console	Tests/Output/NullOutputTest.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
 crates/console/tests/symfony_question_helper.rs	symfony/console	Tests/Helper/SymfonyQuestionHelperTest.php	630e74196a2635ec0f06c12bd3fb47cfedf85157

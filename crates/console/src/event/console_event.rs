@@ -60,6 +60,11 @@ impl ConsoleEvent {
         self.event.stop_propagation();
     }
 
+    /// What listeners wrote so far, for the application.
+    pub(crate) fn take_output(&mut self) -> EventOutput {
+        self.output.take()
+    }
+
     /// The input and what listeners wrote, for the application.
     pub fn into_parts(self) -> (Input, EventOutput) {
         (self.input, self.output)
