@@ -18,6 +18,7 @@
 
 #![forbid(unsafe_code)]
 
+pub mod application_container;
 pub mod command_loader;
 pub mod console_bundle;
 pub mod console_config;
@@ -85,14 +86,7 @@ fn new_command(arguments: &PhpArray) -> Result<Value> {
 pub fn register_classes(registry: &mut ClassRegistry) {
     registry.add_class(ClassMetadata::class(COMMAND).with_constructor(new_command));
     services::register_classes(registry);
-    if registry
-        .class(command_loader::COMMAND_LOADER_INTERFACE)
-        .is_none()
-    {
-        registry.add_class(ClassMetadata::interface(
-            command_loader::COMMAND_LOADER_INTERFACE,
-        ));
-    }
+    command_loader::register_classes(registry);
     registry.add_implementation(
         ClassMetadata::class(symfony_console::application::LAZY_COMMAND)
             .with_parent(COMMAND)
@@ -102,11 +96,6 @@ pub fn register_classes(registry: &mut ClassRegistry) {
         ClassMetadata::class(console_config::ERROR_LISTENER)
             .with_interfaces(&[EVENT_SUBSCRIBER_INTERFACE])
             .with_constructor(event_listener::construct),
-    );
-    registry.add_class(
-        ClassMetadata::class(command_loader::CONTAINER_COMMAND_LOADER)
-            .with_interfaces(&[command_loader::COMMAND_LOADER_INTERFACE])
-            .with_constructor(command_loader::construct),
     );
     if registry.class(COMPILER_PASS_INTERFACE).is_none() {
         registry.add_class(ClassMetadata::interface(COMPILER_PASS_INTERFACE));

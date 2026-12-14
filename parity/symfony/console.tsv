@@ -25,9 +25,9 @@ Tests/ApplicationTest.php	ApplicationTest::testCanRunAlternativeCommandName	port
 Tests/ApplicationTest.php	ApplicationTest::testCommandNameMismatchWithCommandLoaderKeyThrows	ported	crates/console/tests/application_run.rs::testCommandNameMismatchWithCommandLoaderKeyThrows
 Tests/ApplicationTest.php	ApplicationTest::testConsoleErrorEventIsTriggeredOnCommandNotFound	ported	crates/console/tests/application_run.rs::testConsoleErrorEventIsTriggeredOnCommandNotFound
 Tests/ApplicationTest.php	ApplicationTest::testConstructor	ported	crates/console/tests/application.rs::testConstructor
-Tests/ApplicationTest.php	ApplicationTest::testContainerWiresCommandLoader	pending	
-Tests/ApplicationTest.php	ApplicationTest::testContainerWiresEagerCommands	pending	
-Tests/ApplicationTest.php	ApplicationTest::testContainerWiresEventDispatcher	pending	
+Tests/ApplicationTest.php	ApplicationTest::testContainerWiresCommandLoader	ported	crates/console-dependency-injection/tests/application_container.rs::testContainerWiresCommandLoader
+Tests/ApplicationTest.php	ApplicationTest::testContainerWiresEagerCommands	ported	crates/console-dependency-injection/tests/application_container.rs::testContainerWiresEagerCommands
+Tests/ApplicationTest.php	ApplicationTest::testContainerWiresEventDispatcher	ported	crates/console-dependency-injection/tests/application_container.rs::testContainerWiresEventDispatcher
 Tests/ApplicationTest.php	ApplicationTest::testDoesNotFindHiddenCommandAsAlternativeIfHelpOptionIsPresent	ported	crates/console/tests/application_run.rs::testDoesNotFindHiddenCommandAsAlternativeIfHelpOptionIsPresent
 Tests/ApplicationTest.php	ApplicationTest::testDontRunAlternativeCommandName	ported	crates/console/tests/application_run.rs::testDontRunAlternativeCommandName
 Tests/ApplicationTest.php	ApplicationTest::testDontRunAlternativeNamespaceName	ported	crates/console/tests/application_run.rs::testDontRunAlternativeNamespaceName
@@ -69,7 +69,7 @@ Tests/ApplicationTest.php	ApplicationTest::testGetDefaultInputDefinitionReturnsD
 Tests/ApplicationTest.php	ApplicationTest::testGetDisabledLazyCommand	ported	crates/console/tests/application_registry.rs::testGetDisabledLazyCommand
 Tests/ApplicationTest.php	ApplicationTest::testGetInvalidCommand	ported	crates/console/tests/application.rs::testGetInvalidCommand
 Tests/ApplicationTest.php	ApplicationTest::testGetLongVersion	ported	crates/console/tests/application.rs::testGetLongVersion
-Tests/ApplicationTest.php	ApplicationTest::testGetLongVersionWithContainer	pending	
+Tests/ApplicationTest.php	ApplicationTest::testGetLongVersionWithContainer	ported	crates/console-dependency-injection/tests/application_container.rs::testGetLongVersionWithContainer
 Tests/ApplicationTest.php	ApplicationTest::testGetNamespaces	ported	crates/console/tests/application.rs::testGetNamespaces
 Tests/ApplicationTest.php	ApplicationTest::testHasGet	ported	crates/console/tests/application_run.rs::testHasGet
 Tests/ApplicationTest.php	ApplicationTest::testHasGetWithCommandLoader	ported	crates/console/tests/application_run.rs::testHasGetWithCommandLoader
@@ -80,8 +80,8 @@ Tests/ApplicationTest.php	ApplicationTest::testNestedCommandsIsolateSignalHandle
 Tests/ApplicationTest.php	ApplicationTest::testOriginalHandlerRestoredAfterPop	ported	crates/console/tests/application_signals.rs::testOriginalHandlerRestoredAfterPop
 Tests/ApplicationTest.php	ApplicationTest::testOverwritingDefaultHelperSetOverwritesDefaultValues	ported	crates/console/tests/application_registry.rs::testOverwritingDefaultHelperSetOverwritesDefaultValues
 Tests/ApplicationTest.php	ApplicationTest::testOverwritingDefaultInputDefinitionOverwritesDefaultValues	ported	crates/console/tests/application_registry.rs::testOverwritingDefaultInputDefinitionOverwritesDefaultValues
-Tests/ApplicationTest.php	ApplicationTest::testPsrContainerSkipsLazyCommands	pending	
-Tests/ApplicationTest.php	ApplicationTest::testPsrContainerWiresEagerCommands	pending	
+Tests/ApplicationTest.php	ApplicationTest::testPsrContainerSkipsLazyCommands	ported	crates/console-dependency-injection/tests/application_container.rs::testPsrContainerSkipsLazyCommands
+Tests/ApplicationTest.php	ApplicationTest::testPsrContainerWiresEagerCommands	ported	crates/console-dependency-injection/tests/application_container.rs::testPsrContainerWiresEagerCommands
 Tests/ApplicationTest.php	ApplicationTest::testRegister	ported	crates/console/tests/application.rs::testRegister
 Tests/ApplicationTest.php	ApplicationTest::testRegisterAmbiguous	ported	crates/console/tests/application_registry.rs::testRegisterAmbiguous
 Tests/ApplicationTest.php	ApplicationTest::testRenderAnonymousException	n/a: throws instances of anonymous classes (class@anonymous); Rust has no anonymous classes	
@@ -98,7 +98,7 @@ Tests/ApplicationTest.php	ApplicationTest::testRunDispatchesAllEventsWithExcepti
 Tests/ApplicationTest.php	ApplicationTest::testRunDispatchesAllEventsWithExceptionInListener	ported	crates/console/tests/application_run.rs::testRunDispatchesAllEventsWithExceptionInListener
 Tests/ApplicationTest.php	ApplicationTest::testRunDispatchesExitCodeOneForExceptionCodeZero	ported	crates/console/tests/application_run.rs::testRunDispatchesExitCodeOneForExceptionCodeZero
 Tests/ApplicationTest.php	ApplicationTest::testRunDispatchesIntegerExitCode	ported	crates/console/tests/application_run.rs::testRunDispatchesIntegerExitCode
-Tests/ApplicationTest.php	ApplicationTest::testRunLazyCommandService	pending	
+Tests/ApplicationTest.php	ApplicationTest::testRunLazyCommandService	ported	crates/console-dependency-injection/tests/application_container.rs::testRunLazyCommandService
 Tests/ApplicationTest.php	ApplicationTest::testRunNamespace	ported	crates/console/tests/application_run.rs::testRunNamespace
 Tests/ApplicationTest.php	ApplicationTest::testRunReturnsExitCodeOneForExceptionCodeZero	ported	crates/console/tests/application_run.rs::testRunReturnsExitCodeOneForExceptionCodeZero
 Tests/ApplicationTest.php	ApplicationTest::testRunReturnsExitCodeOneForNegativeExceptionCode	ported	crates/console/tests/application_run.rs::testRunReturnsExitCodeOneForNegativeExceptionCode
