@@ -246,9 +246,15 @@ static MAILER: LazyLock<Json> = LazyLock::new(|| {
         .expect("data/functional/Mailer.json")
 });
 
+/// What PHP gave for the test case `ObjectMapper`.
+static OBJECT_MAPPER: LazyLock<Json> = LazyLock::new(|| {
+    serde_json::from_str(include_str!("data/functional/ObjectMapper.json"))
+        .expect("data/functional/ObjectMapper.json")
+});
+
 /// The test cases this port has: their directories in upstream's `app/`,
 /// which the recordings are named after.
-const TEST_CASES: [&str; 31] = [
+const TEST_CASES: [&str; 32] = [
     "TestServiceContainer",
     "MimeType",
     "AnnotatedController",
@@ -280,6 +286,7 @@ const TEST_CASES: [&str; 31] = [
     "Fragment",
     "ApiAttributesTest",
     "Mailer",
+    "ObjectMapper",
 ];
 
 /// What PHP gave for the test case `test_case`
@@ -317,6 +324,7 @@ pub fn data(test_case: &str) -> Option<&'static Json> {
         "Fragment" => Some(&FRAGMENT),
         "ApiAttributesTest" => Some(&API_ATTRIBUTES_TEST),
         "Mailer" => Some(&MAILER),
+        "ObjectMapper" => Some(&OBJECT_MAPPER),
         _ => None,
     }
 }
@@ -519,6 +527,7 @@ fn classes(root: &str, data: &Json) -> ClassRegistry {
     super::functional_fragment_controller::register_services(&mut registry);
     super::functional_api_attributes::register_services(&mut registry);
     super::autowiring_types_test::register_services(&mut registry);
+    super::object_mapper_test::register_services(&mut registry);
     // PHP's internal functions and `Closure::fromCallable()`, which
     // reflection and `is_callable()` know without an autoloader.
     for name in data["functions"].as_array().expect("functions") {

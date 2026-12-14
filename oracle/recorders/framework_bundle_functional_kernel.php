@@ -558,6 +558,18 @@ $cases = [
         // TypeInfoTest's resolutions, as strings.
         'type_info_runs' => true,
     ],
+    'ObjectMapper' => [
+        // The object mapper reads private source properties and writes
+        // private target properties through the property accessor, as in
+        // upstream's own run (framework-bundle's require-dev has it).
+        'requires' => ['symfony/object-mapper', 'symfony/property-access'],
+        'var_dir' => 'FBObjectMapperTest',
+        'kernels' => [
+            'config.yml' => ['config.yml', 'fbobjectmappertestobjectmapper', false],
+        ],
+        // ObjectMapperTest's mappings: what the test reads of each result.
+        'object_mapper_runs' => true,
+    ],
     'ConsoleProfiler' => [
         'requires' => ['symfony/console', 'symfony/stopwatch'],
         'var_dir' => 'FBConsoleProfilerTest',
@@ -1102,6 +1114,21 @@ foreach ($case['kernels'] as $key => [$rootConfig, $environment, $debug]) {
     }
     // TypeInfoTest: what type_info.resolver gives for Dummy's properties
     // and the type strings.
+    if (isset($case['object_mapper_runs'])) {
+        $fixtures = 'Symfony\\Bundle\\FrameworkBundle\\Tests\\Fixtures\\ObjectMapper\\';
+        $objectMapper = $container->get('test.service_container')->get('object_mapper.alias');
+        $mapped = $objectMapper->map(new ($fixtures.'ObjectToBeMapped')());
+        $source = new ($fixtures.'CollectionSource')([
+            new ($fixtures.'CollectionSourceItem')('foo'),
+            new ($fixtures.'CollectionSourceItem')('bar'),
+        ]);
+        $collection = $objectMapper->map($source);
+        $kernels[$key]['object_mapper_runs'] = [
+            'a' => $mapped->a,
+            'class' => $collection::class,
+            'items' => array_map(static fn ($item) => [$item::class, $item->getName()], $collection->items),
+        ];
+    }
     if (isset($case['type_info_runs'])) {
         $resolver = $container->get('test.service_container')->get('type_info.resolver');
         $dummy = Symfony\Bundle\FrameworkBundle\Tests\Functional\app\TypeInfo\Dummy::class;

@@ -3652,6 +3652,7 @@ dependencies = [
  "symfony-mailer",
  "symfony-messenger",
  "symfony-mime",
+ "symfony-object-mapper",
  "symfony-property-access",
  "symfony-property-info",
  "symfony-routing",
