@@ -119,6 +119,31 @@ impl ExceptionClass {
         }
     }
 
+    /// The class named `fqcn` (a leading `\` is ignored), with empty
+    /// fields: an exception object that came back without them (a
+    /// command's error, for example).
+    pub fn from_fqcn(fqcn: &str) -> Option<Self> {
+        let short = fqcn.trim_start_matches('\\').strip_prefix(NS)?;
+        Some(match short {
+            "InvalidArgumentException" => Self::InvalidArgument,
+            "InvalidMessageSignatureException" => Self::InvalidMessageSignature,
+            "LogicException" => Self::Logic,
+            "MessageDecodingFailedException" => Self::MessageDecodingFailed(PhpArray::new()),
+            "NoHandlerForMessageException" => Self::NoHandlerForMessage,
+            "NoSenderForMessageException" => Self::NoSenderForMessage,
+            "RecoverableMessageHandlingException" => Self::RecoverableMessageHandling {
+                retry_delay: None,
+                force_retry: false,
+            },
+            "RejectRedeliveredMessageException" => Self::RejectRedeliveredMessage,
+            "RuntimeException" => Self::Runtime,
+            "StopWorkerException" => Self::StopWorker,
+            "TransportException" => Self::Transport,
+            "UnrecoverableMessageHandlingException" => Self::UnrecoverableMessageHandling,
+            _ => return None,
+        })
+    }
+
     /// `instanceof $class` for this class.
     pub fn is_a(&self, class: &str) -> bool {
         let class = class.trim_start_matches('\\');
