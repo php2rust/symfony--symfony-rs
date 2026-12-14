@@ -1,0 +1,281 @@
+//! What the mapper asks of PHP at run time: the declared classes
+//! (`class_exists()`, `is_a()`, `new \ReflectionClass($class)`),
+//! `newInstanceWithoutConstructor()`, lazy ghosts and proxies, attributes
+//! and callables.
+//!
+//! PHP creates an object of any declared class; Rust needs the code of
+//! the class, so a program declares the classes it maps from and to
+//! ([`declare`]): their description as PHP reflects it, their `#[Map]`
+//! attributes and the bodies of their methods ([`UserClass`]).
+//!
+//! Upstream: none
+
+pub mod callable;
+pub mod user_class;
+pub mod user_object;
+
+use std::collections::HashMap;
+use std::sync::{Arc, LazyLock, PoisonError, RwLock};
+
+use php_value::object::StdClass;
+use php_value::reflection::{ClassInfo, PropertyInfo, Visibility, display_class_name};
+use php_value::{Object, PhpArray, Thrown, Value};
+
+pub use self::callable::{Callback, call, call_static, is_callable, register_function};
+pub use self::user_class::{Attribute, Attributes, Body, Expr, RustBody, Stmt, This, UserClass};
+pub use self::user_object::{GhostInitializer, ProxyFactory, UserObject};
+
+/// The declared classes, by lower-case name.
+static CLASSES: LazyLock<RwLock<HashMap<String, Arc<UserClass>>>> =
+    LazyLock::new(|| RwLock::new(HashMap::new()));
+
+fn key(name: &str) -> String {
+    name.trim_start_matches('\\').to_ascii_lowercase()
+}
+
+/// Declares `class` (it replaces a class of the same name).
+pub fn declare(class: UserClass) -> Arc<UserClass> {
+    let class = Arc::new(class);
+    CLASSES
+        .write()
+        .unwrap_or_else(PoisonError::into_inner)
+        .insert(key(class.name()), class.clone());
+    class
+}
+
+/// The declared class `name`.
+pub fn class(name: &str) -> Option<Arc<UserClass>> {
+    CLASSES
+        .read()
+        .unwrap_or_else(PoisonError::into_inner)
+        .get(&key(name))
+        .cloned()
+}
+
+/// `stdClass` as PHP reflects it.
+fn std_class() -> ClassInfo {
+    let mut info = ClassInfo::new(StdClass::CLASS).internal();
+    info.dynamic_properties = php_value::reflection::DynamicProperties::Internal;
+    info
+}
+
+/// `new \ReflectionClass($name)` of a declared class or `stdClass`.
+pub fn class_info(name: &str) -> Option<ClassInfo> {
+    if name
+        .trim_start_matches('\\')
+        .eq_ignore_ascii_case(StdClass::CLASS)
+    {
+        return Some(std_class());
+    }
+    class(name).map(|c| c.info.clone())
+}
+
+/// `new \ReflectionClass($object)`.
+pub fn object_info(object: &Object) -> ClassInfo {
+    object
+        .class_info()
+        .cloned()
+        .or_else(|| class_info(object.class()))
+        .unwrap_or_else(|| ClassInfo::new(object.class()))
+}
+
+/// `class_exists($name)`.
+pub fn class_exists(name: &str) -> bool {
+    class(name).is_some_and(|c| !c.is_interface)
+        || name
+            .trim_start_matches('\\')
+            .eq_ignore_ascii_case(StdClass::CLASS)
+}
+
+/// `is_a($class, $parent, true)` for class names.
+pub fn is_a(class: &str, parent: &str) -> bool {
+    let class = class.trim_start_matches('\\');
+    let parent = parent.trim_start_matches('\\');
+    class.eq_ignore_ascii_case(parent) || class_info(class).is_some_and(|info| info.is_a(parent))
+}
+
+/// `$object instanceof $class`.
+pub fn instance_of(object: &Object, class: &str) -> bool {
+    let class = class.trim_start_matches('\\');
+    object.class().eq_ignore_ascii_case(class)
+        || object.instance_of(class)
+        || object.class_info().is_some_and(|info| info.is_a(class))
+        || is_a(object.class(), class)
+}
+
+/// `get_debug_type($object)`.
+pub fn debug_type(object: &Object) -> String {
+    Value::Object(object.clone()).debug_type()
+}
+
+/// `(new \ReflectionClass($class))->newInstanceWithoutConstructor()`.
+///
+/// # Errors
+///
+/// `ReflectionException` for a class that is not declared, PHP's `Error`
+/// for an abstract one.
+pub fn new_instance_without_constructor(name: &str) -> Result<Object, Thrown> {
+    if name
+        .trim_start_matches('\\')
+        .eq_ignore_ascii_case(StdClass::CLASS)
+    {
+        return Ok(php_value::value::new_object(StdClass::from_array(
+            PhpArray::new(),
+        )));
+    }
+    let class = declared(name)?;
+    Ok(UserObject::instantiate(&class))
+}
+
+fn declared(name: &str) -> Result<Arc<UserClass>, Thrown> {
+    let Some(class) = class(name) else {
+        return Err(Thrown::new(
+            "ReflectionException",
+            format!("Class \"{name}\" does not exist"),
+            -1,
+        ));
+    };
+    if class.is_abstract {
+        return Err(Thrown::new(
+            "Error",
+            format!(
+                "Cannot instantiate abstract class {}",
+                display_class_name(class.name())
+            ),
+            0,
+        ));
+    }
+    Ok(class)
+}
+
+/// `(new \ReflectionClass($class))->newLazyGhost($initializer)`.
+///
+/// # Errors
+///
+/// As [`new_instance_without_constructor`].
+pub fn new_lazy_ghost(name: &str, initializer: GhostInitializer) -> Result<Object, Thrown> {
+    Ok(UserObject::ghost(&declared(name)?, initializer))
+}
+
+/// `(new \ReflectionClass($class))->newLazyProxy($factory)`.
+///
+/// # Errors
+///
+/// As [`new_instance_without_constructor`].
+pub fn new_lazy_proxy(name: &str, factory: ProxyFactory) -> Result<Object, Thrown> {
+    Ok(UserObject::proxy(&declared(name)?, factory))
+}
+
+/// `(new \ReflectionClass($object))->isUninitializedLazyObject($object)`.
+pub fn is_uninitialized_lazy_object(object: &Object) -> bool {
+    object
+        .downcast_ref::<UserObject>()
+        .is_some_and(UserObject::is_uninitialized_lazy)
+}
+
+/// `(new \ReflectionClass($object))->initializeLazyObject($object)`.
+///
+/// # Errors
+///
+/// What the initializer throws.
+pub fn initialize_lazy_object(object: &Object) -> Result<(), Thrown> {
+    object
+        .downcast_ref::<UserObject>()
+        .map_or(Ok(()), UserObject::initialize)
+}
+
+/// `clone $object` for an object of a declared class or `stdClass`.
+///
+/// # Errors
+///
+/// PHP's `Error` for an object the runtime cannot copy.
+pub fn clone_object(object: &Object) -> Result<Object, Thrown> {
+    if let Some(user) = object.downcast_ref::<UserObject>() {
+        return Ok(user.clone_object());
+    }
+    if let Some(std) = object.downcast_ref::<StdClass>() {
+        return Ok(php_value::value::new_object(std.clone()));
+    }
+    Err(Thrown::new(
+        "Error",
+        format!(
+            "Trying to clone an uncloneable object of class {}",
+            object.class()
+        ),
+        0,
+    ))
+}
+
+/// `$property->isInitialized($object)`, without initializing a lazy
+/// object.
+pub fn is_initialized(object: &Object, property: &str) -> bool {
+    if let Some(user) = object.downcast_ref::<UserObject>() {
+        return user.raw_store().contains(property);
+    }
+    object.property_store().map_or_else(
+        || {
+            object
+                .properties()
+                .contains_key(&php_value::Key::from(property))
+        },
+        |s| s.contains(property),
+    )
+}
+
+/// `method_exists($object, $method)`.
+pub fn method_exists(object: &Object, method: &str) -> bool {
+    object.class_info().map_or_else(
+        || {
+            object
+                .methods()
+                .iter()
+                .any(|m| m.eq_ignore_ascii_case(method))
+        },
+        |info| info.has_method(method),
+    )
+}
+
+/// `$refl->getParentClass()`.
+pub fn parent_info(info: &ClassInfo) -> Option<ClassInfo> {
+    let parent = info.parent()?;
+    Some(class_info(parent).unwrap_or_else(|| ClassInfo::new(parent)))
+}
+
+/// `$refl->getProperties()` of `info`: its own properties (all
+/// visibilities) and the non-private ones it inherits.
+pub fn properties(info: &ClassInfo) -> Vec<PropertyInfo> {
+    info.properties.clone()
+}
+
+/// `$refl->hasProperty($name)` then `$refl->getProperty($name)`.
+pub fn property(info: &ClassInfo, name: &str) -> Option<PropertyInfo> {
+    info.get_property(name).cloned()
+}
+
+/// `ReflectionProperty::getAttributes()`: the attributes of the property
+/// as the class that declares it declares them.
+pub fn property_attributes(property: &PropertyInfo) -> Vec<Attribute> {
+    class(&property.class).map_or_else(Vec::new, |c| c.attributes.property(&property.name).to_vec())
+}
+
+/// `ReflectionClass::getAttributes()`.
+pub fn class_attributes(name: &str) -> Vec<Attribute> {
+    class(name).map_or_else(Vec::new, |c| c.attributes.class.clone())
+}
+
+/// `ReflectionMethod::getAttributes()` of `$class::$method`.
+pub fn method_attributes(name: &str, method: &str) -> Vec<Attribute> {
+    let Some(class) = class(name) else {
+        return Vec::new();
+    };
+    let declaring = class
+        .info
+        .get_method(method)
+        .map_or_else(|| class.name().to_owned(), |m| m.class.clone());
+    self::class(&declaring).map_or_else(Vec::new, |c| c.attributes.method(method).to_vec())
+}
+
+/// Whether the property is public.
+pub fn is_public(property: &PropertyInfo) -> bool {
+    property.visibility == Visibility::Public
+}

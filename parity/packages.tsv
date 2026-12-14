@@ -38,6 +38,7 @@ symfony/mailer	v8.1.7	8783380ecdafa23d36fc90c5873fd44b635c6e10	https://github.co
 symfony/messenger	v8.1.12	68de0f2959fbdd2d4318f5523db073651a3075d9	https://github.com/symfony/messenger.git
 symfony/mime	v8.1.10	8d1232052c9cdef170ed9608b3147bca4f61ff69	https://github.com/symfony/mime.git
 symfony/monolog-bridge	v8.1.6	90747e82447b92c0fc701bfaf99bac0d54127039	https://github.com/symfony/monolog-bridge.git
+symfony/object-mapper	v8.1.9	81e5c97bd58c3b0ede2fa0aeedfd23cd4e1a15a3	https://github.com/symfony/object-mapper.git
 symfony/options-resolver	v8.1.0	88f9c561f678a02d54b897014049fa839e33ff82	https://github.com/symfony/options-resolver.git
 symfony/password-hasher	v8.1.0	6934d16beaa4677f2c4584229fff1b51099dd7af	https://github.com/symfony/password-hasher.git
 symfony/process	v8.1.10	08aa69fa0998bb65a089f9e148a2c0f8b391398e	https://github.com/symfony/process.git

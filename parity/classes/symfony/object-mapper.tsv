@@ -1,0 +1,27 @@
+# symfony/object-mapper at 81e5c97bd58c3b0ede2fa0aeedfd23cd4e1a15a3: upstream file	classes	code lines	status	rust files
+Attribute/Map.php	Map	12	ported	crates/object-mapper/src/attribute/map.rs
+ClassHierarchyTrait.php	ClassHierarchyTrait	29	ported	crates/object-mapper/src/object_mapper.rs
+Condition/ClassRule.php	ClassRule	31	ported	crates/object-mapper/src/condition/class_rule.rs
+Condition/ClassRuleConditionCallableInterface.php	ClassRuleConditionCallableInterface	5	ported	crates/object-mapper/src/condition/class_rule_condition_callable_interface.rs
+Condition/ClassRuleList.php	ClassRuleList	15	ported	crates/object-mapper/src/condition/class_rule_list.rs
+Condition/IsNotNull.php	IsNotNull	9	ported	crates/object-mapper/src/condition/is_not_null.rs
+Condition/SourceClass.php	SourceClass	18	ported	crates/object-mapper/src/condition/source_class.rs
+Condition/TargetClass.php	TargetClass	18	ported	crates/object-mapper/src/condition/target_class.rs
+ConditionCallableInterface.php	ConditionCallableInterface	5	ported	crates/object-mapper/src/condition_callable_interface.rs
+DependencyInjection/ReverseMappingPass.php	ReverseMappingPass	25	ported	crates/object-mapper/src/dependency_injection/reverse_mapping_pass.rs
+Exception/ExceptionInterface.php	ExceptionInterface	4	ported	crates/object-mapper/src/exception.rs
+Exception/InvalidArgumentException.php	InvalidArgumentException	4	ported	crates/object-mapper/src/exception.rs
+Exception/MappingException.php	MappingException	4	ported	crates/object-mapper/src/exception.rs
+Exception/MappingTransformException.php	MappingTransformException	4	ported	crates/object-mapper/src/exception.rs
+Exception/NoSuchCallableException.php	NoSuchCallableException	4	ported	crates/object-mapper/src/exception.rs
+Exception/NoSuchPropertyException.php	NoSuchPropertyException	4	ported	crates/object-mapper/src/exception.rs
+Exception/RuntimeException.php	RuntimeException	4	ported	crates/object-mapper/src/exception.rs
+Metadata/Mapping.php	Mapping	14	ported	crates/object-mapper/src/metadata/mapping.rs
+Metadata/ObjectMapperMetadataFactoryInterface.php	ObjectMapperMetadataFactoryInterface	5	ported	crates/object-mapper/src/metadata/object_mapper_metadata_factory_interface.rs
+Metadata/ReflectionObjectMapperMetadataFactory.php	ReflectionObjectMapperMetadataFactory	33	ported	crates/object-mapper/src/metadata/reflection_object_mapper_metadata_factory.rs
+Metadata/ReverseClassObjectMapperMetadataFactory.php	ReverseClassObjectMapperMetadataFactory	57	ported	crates/object-mapper/src/metadata/reverse_class_object_mapper_metadata_factory.rs
+ObjectMapper.php	ObjectMapper	416	ported	crates/object-mapper/src/object_mapper.rs
+ObjectMapperAwareInterface.php	ObjectMapperAwareInterface	5	ported	crates/object-mapper/src/object_mapper_aware_interface.rs
+ObjectMapperInterface.php	ObjectMapperInterface	8	ported	crates/object-mapper/src/object_mapper_interface.rs
+Transform/MapCollection.php	MapCollection	32	ported	crates/object-mapper/src/transform/map_collection.rs
+TransformCallableInterface.php	TransformCallableInterface	5	ported	crates/object-mapper/src/transform_callable_interface.rs
