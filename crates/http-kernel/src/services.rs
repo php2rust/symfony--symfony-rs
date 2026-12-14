@@ -50,6 +50,7 @@ use symfony_event_dispatcher::EventSubscriber;
 use symfony_event_dispatcher::dependency_injection::{CallableObject, dispatcher_of};
 use symfony_http_foundation::request_stack::{RequestHandle, RequestStack};
 use symfony_http_foundation::request_stack_object::RequestStackObject;
+use symfony_http_foundation::uri_signer::UriSigner;
 use symfony_routing::request_context::RequestContext;
 use symfony_routing::request_context_object::RequestContextObject;
 
@@ -1438,6 +1439,7 @@ fn attributes_by_event(value: &Value) -> controller_attributes_listener::Attribu
 #[expect(clippy::too_many_lines, reason = "one registration per class")]
 pub fn register_classes(registry: &mut ClassRegistry) {
     register_fragment_classes(registry);
+    register_uri_signer_classes(registry);
     crate::config::file_locator::register_classes(registry);
     crate::dependency_injection::services_resetter::register_classes(registry);
     crate::dependency_injection::resettable_service_pass::register_classes(registry);
@@ -1738,6 +1740,106 @@ pub const LAZY_LOADING_FRAGMENT_HANDLER: &str =
 /// `Symfony\Component\HttpKernel\Fragment\InlineFragmentRenderer`.
 pub const INLINE_FRAGMENT_RENDERER: &str =
     "Symfony\\Component\\HttpKernel\\Fragment\\InlineFragmentRenderer";
+
+/// `Symfony\Component\HttpFoundation\UriSigner`.
+pub const URI_SIGNER: &str = "Symfony\\Component\\HttpFoundation\\UriSigner";
+
+/// A `uri_signer` service as a PHP value.
+#[derive(Debug, Clone)]
+pub struct UriSignerObject(pub Arc<UriSigner>);
+
+impl UriSignerObject {
+    /// The signer as a value.
+    pub fn value(signer: Arc<UriSigner>) -> Value {
+        Value::new_object(Self(signer))
+    }
+
+    /// The signer a value holds.
+    #[must_use]
+    pub fn of(value: &Value) -> Option<Arc<UriSigner>> {
+        Some(Arc::clone(&value.as_object()?.downcast_ref::<Self>()?.0))
+    }
+}
+
+impl PhpObject for UriSignerObject {
+    fn class(&self) -> &str {
+        URI_SIGNER
+    }
+
+    fn properties(&self) -> PhpArray {
+        PhpArray::new()
+    }
+}
+
+/// The `UriSigner` argument `i` (`$name`) of `class`'s constructor: a
+/// lazy service (`uri_signer` is lazy) gives its signer at its first use.
+fn uri_signer_argument(
+    arguments: &PhpArray,
+    class: &'static str,
+    i: i64,
+    name: &'static str,
+) -> crate::fragment::LazyUriSigner {
+    let value = argument(arguments, i, name);
+    crate::fragment::LazyUriSigner::new(move || {
+        let value = initialize_lazy_object(&value).map_err(throwable)?;
+        UriSignerObject::of(&value)
+            .ok_or_else(|| throwable(type_error(class, i, name, URI_SIGNER, &value)))
+    })
+}
+
+/// The constructors of `uri_signer`, `fragment.uri_generator` and
+/// `fragment.listener`.
+fn register_uri_signer_classes(registry: &mut ClassRegistry) {
+    add(registry, URI_SIGNER, |arguments| {
+        let secret = string(&argument(arguments, 0, "secret"));
+        let hash = argument(arguments, 1, "hashParameter");
+        let expiration = argument(arguments, 2, "expirationParameter");
+        let text = |value: &Value| string(value).to_string_lossy().into_owned();
+        let hash = (!hash.is_null()).then(|| text(&hash));
+        let expiration = (!expiration.is_null()).then(|| text(&expiration));
+        let clock = ValueClock::of(&argument(arguments, 3, "clock"))
+            .map(|clock| Arc::new(clock) as ResolverClock);
+        let signer = UriSigner::new(
+            secret.as_bytes().to_vec(),
+            hash.as_deref(),
+            expiration.as_deref(),
+            clock,
+        )
+        .map_err(|e| {
+            Error::new(
+                ErrorKind::Other(e.class().name().to_owned()),
+                e.message().to_string_lossy().into_owned(),
+            )
+        })?;
+        Ok(UriSignerObject::value(Arc::new(signer)))
+    });
+    add(
+        registry,
+        crate::fragment::fragment_uri_generator::FRAGMENT_URI_GENERATOR,
+        |arguments| {
+            let class = crate::fragment::fragment_uri_generator::FRAGMENT_URI_GENERATOR;
+            let signer = (!argument(arguments, 1, "signer").is_null())
+                .then(|| uri_signer_argument(arguments, class, 1, "signer"));
+            let stack = argument(arguments, 2, "requestStack");
+            let stack = (!stack.is_null()).then(|| request_stack(&stack));
+            Ok(crate::fragment::FragmentUriGeneratorObject::value(
+                Arc::new(crate::fragment::FragmentUriGenerator::with_lazy_signer(
+                    string(&argument(arguments, 0, "fragmentPath")),
+                    signer,
+                    stack,
+                )),
+            ))
+        },
+    );
+    add(registry, crate::fragment_listener::CLASS, |arguments| {
+        let signer = uri_signer_argument(arguments, crate::fragment_listener::CLASS, 0, "signer");
+        let path = argument(arguments, 1, "fragmentPath");
+        let path = (!path.is_null()).then(|| string(&path).to_string_lossy().into_owned());
+        Ok(subscriber(
+            crate::fragment_listener::FragmentListener::with_lazy_signer(signer, path.as_deref()),
+        ))
+    });
+}
 
 /// The constructors of the fragment services: `fragment.handler`
 /// (`LazyLoadingFragmentHandler` over the renderer locator) and

@@ -104,6 +104,8 @@ symfony-var-dumper = { path = "../var-dumper" }
 [build-dependencies]
 # Compiles the templates of TemplateControllerTest (tests/fixtures/template_controller).
 twig = { workspace = true }
+# HttpKernelExtension (render(), controller()) for FragmentTest's template.
+symfony-twig-bridge = { path = "../twig-bridge" }
 
 [dev-dependencies]
 # XmlFileLoader for SerializerCacheWarmerTest.
