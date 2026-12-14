@@ -15,7 +15,9 @@
 //! The interactive attributes (`#[Ask]`, `#[AskChoice]` on an argument,
 //! `#[Interact]` on a method the callable's class declares in
 //! [`Function::methods`]) run before the command when the input is
-//! interactive. Not ported yet: signals.
+//! interactive. The callable's object (`getClosureThis()`) answers the
+//! command's signals when it implements `SignalableCommandInterface` and
+//! is not a command ([`Function::signalable`]).
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
@@ -35,7 +37,10 @@ use crate::attribute::option::Option as OptionAttribute;
 use crate::attribute::reflection::reflection_member::{
     FunctionSource, Parameter, ReflectionMember,
 };
-use crate::command::command::Command;
+use crate::command::command::{COMMAND_CLASS, Command};
+use crate::command::signalable_command_interface::{
+    SIGNALABLE_COMMAND_INTERFACE, SignalableCommandInterface,
+};
 use crate::exception::{ConsoleError, Result};
 use crate::input::input::Input;
 use crate::input::input_definition::InputDefinition;
@@ -227,6 +232,67 @@ impl Function {
     /// Runs the code.
     pub fn call(&self, invocation: &mut Invocation<'_>) -> Result<Value> {
         (self.code)(invocation)
+    }
+
+    /// `$signalableCommand`: the callable's object when it implements
+    /// `SignalableCommandInterface`; the container wraps the service in a
+    /// closure; a closure bound to the command itself must not handle its
+    /// signals.
+    pub fn signalable(&self) -> Option<Arc<dyn SignalableCommandInterface>> {
+        match &self.source.this {
+            Some(Value::Object(object))
+                if object.instance_of(SIGNALABLE_COMMAND_INTERFACE)
+                    && !object.instance_of(COMMAND_CLASS) =>
+            {
+                Some(Arc::new(SignalableObject(Value::Object(object.clone()))))
+            }
+            _ => None,
+        }
+    }
+}
+
+/// A PHP object that implements `SignalableCommandInterface`, called
+/// through its methods.
+struct SignalableObject(Value);
+
+impl SignalableObject {
+    fn call(&self, method: &str, arguments: &[Value]) -> Result<Value> {
+        let Value::Object(object) = &self.0 else {
+            return Ok(Value::Null);
+        };
+        match object.call_method(method, arguments) {
+            Some(Ok(value)) => Ok(value),
+            Some(Err(thrown)) => Err(ConsoleError::Thrown(thrown)),
+            None => Err(ConsoleError::Other {
+                class: "Error".to_owned(),
+                message: format!("Call to undefined method {}::{method}()", object.class()),
+            }),
+        }
+    }
+}
+
+impl SignalableCommandInterface for SignalableObject {
+    fn get_subscribed_signals(&self) -> Result<Vec<i64>> {
+        Ok(match self.call("getSubscribedSignals", &[])? {
+            Value::Array(signals) => signals
+                .values()
+                .filter_map(|v| match v {
+                    Value::Int(signal) => Some(*signal),
+                    _ => None,
+                })
+                .collect(),
+            _ => Vec::new(),
+        })
+    }
+
+    fn handle_signal(&self, signal: i64, previous_exit_code: Option<i64>) -> Result<Option<i64>> {
+        let previous = previous_exit_code.map_or(Value::Bool(false), Value::Int);
+        Ok(
+            match self.call("handleSignal", &[Value::Int(signal), previous])? {
+                Value::Int(code) => Some(code),
+                _ => None,
+            },
+        )
     }
 }
 

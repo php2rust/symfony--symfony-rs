@@ -16,9 +16,15 @@
 //! `doRunCommand()` dispatches the events with the input moved into the
 //! event and an `EventOutput` for the output (`crate::event`).
 //!
-//! Not ported yet (M7): the container, signals and alarms (no
-//! `SignalRegistry`), the argument resolver, `LazyCommand`, and
-//! `InputAwareInterface` helpers (none is ported). An anonymous class in
+//! Signals and alarms go through this port's pcntl emulation
+//! (`crate::pcntl`): a signal the process sends itself, or an alarm,
+//! reaches the handlers `doRunCommand()` registers. A signal listener's
+//! writes to the event's output reach the output once the command has
+//! returned (the command holds it while it runs), and are lost when the
+//! handler ends the process.
+//!
+//! Not ported yet (M7): the container, the argument resolver,
+//! `LazyCommand`, and `InputAwareInterface` helpers (none is ported). An anonymous class in
 //! an exception message is not rewritten (Rust has none). The trace that
 //! `renderThrowable()` prints at verbose level holds only the place the
 //! exception was thrown. Of the default commands, `help` and `list` run;
@@ -51,15 +57,18 @@ use symfony_event_dispatcher_contracts::EventDispatcherInterface;
 use crate::argument_resolver::argument_resolver::ArgumentResolverInterface;
 use crate::command::command::{Code, Command};
 use crate::command::default_commands::{self, HelpCommand};
+use crate::command::signalable_command_interface::SignalableCommandInterface;
 use crate::command_loader::command_loader_interface::CommandLoaderInterface;
 use crate::completion::completion_input::{
     CompletionInput, TYPE_ARGUMENT_VALUE, TYPE_OPTION_NAME, TYPE_OPTION_VALUE,
 };
 use crate::completion::suggestion::{CompletionSuggestions, Suggestion};
 use crate::descriptor::descriptor::{Describable, DescribeOptions};
+use crate::event::console_alarm_event::ConsoleAlarmEvent;
 use crate::event::console_command_event::{self, ConsoleCommandEvent};
 use crate::event::console_error_event::ConsoleErrorEvent;
 use crate::event::console_event::ConsoleEvent;
+use crate::event::console_signal_event::ConsoleSignalEvent;
 use crate::event::console_terminate_event::ConsoleTerminateEvent;
 use crate::event::event_output::EventOutput;
 use crate::exception::{ConsoleError, Result};
@@ -80,9 +89,32 @@ use crate::output::output::{
     VERBOSITY_VERY_VERBOSE,
 };
 use crate::php::{levenshtein, sort_strings, sprintf_s, strnatcasecmp};
+use crate::signal_registry::signal_registry::SignalRegistry;
 use crate::style::symfony_style::SymfonyStyle;
 use crate::terminal::Terminal;
-use crate::{console_events, env};
+use crate::{console_events, env, pcntl};
+
+/// What signal listeners wrote, for the output once the command returns.
+type SignalOutput = Arc<Mutex<Vec<EventOutput>>>;
+
+/// What `doRunCommand()` registers signal handlers with.
+struct SignalHandling<'a> {
+    signal_registry: &'a SignalRegistry,
+    command: &'a SharedCommand,
+    input: &'a Input,
+    /// The output's state, for the events.
+    output: EventOutput,
+    dispatcher: Option<&'a Arc<dyn EventDispatcherInterface>>,
+    signals_to_dispatch_event: &'a [i64],
+    command_signals: Vec<i64>,
+    signalable: Option<Arc<dyn SignalableCommandInterface>>,
+    signal_output: &'a SignalOutput,
+}
+
+/// PHP's `exit($status)` from a signal handler: ends the process.
+fn exit(status: i64) -> ! {
+    std::process::exit(i32::try_from(status & 0xff).unwrap_or(255))
+}
 
 fn lock<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
     mutex.lock().unwrap_or_else(PoisonError::into_inner)
@@ -100,6 +132,11 @@ pub struct SharedCommand(Arc<SharedInner>);
 
 struct SharedInner {
     class: String,
+    /// [`CommandHandler::properties`] of the command, kept outside its
+    /// lock.
+    ///
+    /// [`CommandHandler::properties`]: crate::command::command::CommandHandler::properties
+    properties: Option<Arc<dyn std::any::Any + Send + Sync>>,
     command: Mutex<Command>,
     meta: Mutex<Meta>,
     lazy: Option<Lazy>,
@@ -171,6 +208,7 @@ impl SharedCommand {
         let meta = Mutex::new(Meta::of(&command));
         Self(Arc::new(SharedInner {
             class: command.class().to_owned(),
+            properties: command.properties(),
             command: Mutex::new(command),
             meta,
             lazy: None,
@@ -202,6 +240,7 @@ impl SharedCommand {
         let meta = Mutex::new(Meta::of(&command));
         Ok(Self(Arc::new(SharedInner {
             class: LAZY_COMMAND.to_owned(),
+            properties: None,
             command: Mutex::new(command),
             meta,
             lazy: Some(Lazy {
@@ -211,6 +250,21 @@ impl SharedCommand {
                 resolving: Mutex::new(()),
             }),
         })))
+    }
+
+    /// The command's properties as type `T` (see
+    /// [`CommandHandler::properties`]), also while it runs; a lazy
+    /// command gives its real command's, once made.
+    ///
+    /// [`CommandHandler::properties`]: crate::command::command::CommandHandler::properties
+    pub fn properties<T: std::any::Any + Send + Sync>(&self) -> Option<Arc<T>> {
+        if let Some(lazy) = &self.0.lazy {
+            return lazy.real.get().and_then(Self::properties);
+        }
+        self.0
+            .properties
+            .clone()
+            .and_then(|properties| properties.downcast::<T>().ok())
     }
 
     /// `$command instanceof LazyCommand`.
@@ -498,6 +552,12 @@ struct Core {
     subclass: Option<Arc<dyn ApplicationSubclass>>,
     default_commands: Option<Vec<SharedCommand>>,
     argument_resolver: Option<Arc<dyn ArgumentResolverInterface>>,
+    /// `$signalRegistry`.
+    signal_registry: Option<SignalRegistry>,
+    /// `$signalsToDispatchEvent`.
+    signals_to_dispatch_event: Vec<i64>,
+    /// `$alarmInterval`.
+    alarm_interval: Option<i64>,
 }
 
 /// The parts of an Application a command reads.
@@ -505,6 +565,41 @@ struct Core {
 pub struct ApplicationHandle(Arc<Mutex<Core>>);
 
 impl ApplicationHandle {
+    /// `getSignalRegistry()`.
+    ///
+    /// # Errors
+    ///
+    /// `RuntimeException` when signals are not supported.
+    pub fn get_signal_registry(&self) -> Result<SignalRegistry> {
+        lock(&self.0).signal_registry.clone().ok_or_else(|| {
+            ConsoleError::Runtime("Signals are not supported. Make sure that the \"pcntl\" extension is installed and that \"pcntl_*\" functions are not disabled by your php.ini's \"disable_functions\" directive.".to_owned())
+        })
+    }
+
+    /// `setAlarmInterval($seconds)`: the interval to schedule a `SIGALRM`
+    /// signal in seconds.
+    ///
+    /// # Errors
+    ///
+    /// `RuntimeException` when signals are not supported.
+    pub fn set_alarm_interval(&self, seconds: Option<i64>) -> Result<()> {
+        lock(&self.0).alarm_interval = seconds;
+        self.schedule_alarm()
+    }
+
+    /// `getAlarmInterval()`.
+    pub fn get_alarm_interval(&self) -> Option<i64> {
+        lock(&self.0).alarm_interval
+    }
+
+    /// `scheduleAlarm()`.
+    fn schedule_alarm(&self) -> Result<()> {
+        if let Some(seconds) = self.get_alarm_interval() {
+            self.get_signal_registry()?.schedule_alarm(seconds);
+        }
+        Ok(())
+    }
+
     /// `getArgumentResolver()`.
     pub fn get_argument_resolver(&self) -> Option<Arc<dyn ArgumentResolverInterface>> {
         lock(&self.0).argument_resolver.clone()
@@ -679,6 +774,20 @@ impl Application {
                 default_commands: None,
                 argument_resolver: None,
                 subclass: None,
+                signal_registry: SignalRegistry::is_supported().then(SignalRegistry::new),
+                signals_to_dispatch_event: if SignalRegistry::is_supported() {
+                    vec![
+                        pcntl::SIGINT,
+                        pcntl::SIGQUIT,
+                        pcntl::SIGTERM,
+                        pcntl::SIGUSR1,
+                        pcntl::SIGUSR2,
+                        pcntl::SIGALRM,
+                    ]
+                } else {
+                    Vec::new()
+                },
+                alarm_interval: None,
             }))),
             terminal: Terminal,
         }
@@ -697,6 +806,34 @@ impl Application {
     /// The subclass this application is an instance of, if any.
     pub fn subclass(&self) -> Option<Arc<dyn ApplicationSubclass>> {
         self.core().subclass.clone()
+    }
+
+    /// `getSignalRegistry()`.
+    ///
+    /// # Errors
+    ///
+    /// `RuntimeException` when signals are not supported.
+    pub fn get_signal_registry(&self) -> Result<SignalRegistry> {
+        self.handle.get_signal_registry()
+    }
+
+    /// `setSignalsToDispatchEvent(...$signalsToDispatchEvent)`.
+    pub fn set_signals_to_dispatch_event(&mut self, signals_to_dispatch_event: &[i64]) {
+        self.core().signals_to_dispatch_event = signals_to_dispatch_event.to_vec();
+    }
+
+    /// `setAlarmInterval($seconds)`.
+    ///
+    /// # Errors
+    ///
+    /// `RuntimeException` when signals are not supported.
+    pub fn set_alarm_interval(&mut self, seconds: Option<i64>) -> Result<()> {
+        self.handle.set_alarm_interval(seconds)
+    }
+
+    /// `getAlarmInterval()`.
+    pub fn get_alarm_interval(&self) -> Option<i64> {
+        self.handle.get_alarm_interval()
     }
 
     /// `setDispatcher($dispatcher)`.
@@ -1237,9 +1374,51 @@ impl Application {
         input: &mut Input,
         output: &mut dyn OutputInterface,
     ) -> Result<i64> {
+        let (command_signals, signalable) = {
+            let command = command.lock();
+            (command.get_subscribed_signals()?, command.signalable())
+        };
         let dispatcher = self.core().dispatcher.clone();
+        let signals_to_dispatch_event = self.core().signals_to_dispatch_event.clone();
+        let signal_output: SignalOutput = Arc::default();
+        let mut registered_signals = None;
+        if !command_signals.is_empty()
+            || dispatcher.is_some() && !signals_to_dispatch_event.is_empty()
+        {
+            let signal_registry = self.get_signal_registry()?;
+            signal_registry.push_current_handlers()?;
+            registered_signals = Some(signal_registry.clone());
+            let registered = self.register_signal_handlers(&SignalHandling {
+                signal_registry: &signal_registry,
+                command,
+                input,
+                output: EventOutput::of(output),
+                dispatcher: dispatcher.as_ref(),
+                signals_to_dispatch_event: &signals_to_dispatch_event,
+                command_signals,
+                signalable,
+                signal_output: &signal_output,
+            });
+            if let Err(e) = registered {
+                signal_registry.pop_previous_handlers()?;
+                return Err(e);
+            }
+        }
+        let pop_signals = |output: &mut dyn OutputInterface| -> Result<()> {
+            if let Some(signal_registry) = &registered_signals {
+                signal_registry.pop_previous_handlers()?;
+            }
+            let written = std::mem::take(&mut *lock(&signal_output));
+            for event_output in written {
+                event_output.replay(output)?;
+            }
+            Ok(())
+        };
+
         let Some(dispatcher) = dispatcher else {
-            return command.lock().run(input, output);
+            let result = command.lock().run(input, output);
+            pop_signals(output)?;
+            return result;
         };
 
         // bind before the console.command event, so the listeners have access to input options/arguments
@@ -1273,14 +1452,14 @@ impl Application {
                     Ok(console_command_event::RETURN_CODE_DISABLED)
                 }
             });
-        let (exit_code, error) = match result {
-            Ok(exit_code) => (exit_code, None),
-            Err(e) => {
-                let (exit_code, e) =
-                    self.dispatch_error(e, Some(command.clone()), input, output)?;
-                (exit_code, (exit_code != 0).then_some(e))
-            }
+        let outcome = match result {
+            Ok(exit_code) => Ok((exit_code, None)),
+            Err(e) => self
+                .dispatch_error(e, Some(command.clone()), input, output)
+                .map(|(exit_code, e)| (exit_code, (exit_code != 0).then_some(e))),
         };
+        pop_signals(output)?;
+        let (exit_code, error) = outcome?;
 
         let base = ConsoleEvent::new(Some(command.clone()), input.take(), EventOutput::of(output));
         let mut event = ConsoleTerminateEvent::new(base, exit_code, None);
@@ -1296,6 +1475,107 @@ impl Application {
         }
 
         Ok(exit_code)
+    }
+
+    /// The handlers `doRunCommand()` registers: the application's
+    /// signals, which dispatch the events, then the command's own.
+    fn register_signal_handlers(&self, h: &SignalHandling<'_>) -> Result<()> {
+        let mut command_signals = h.command_signals.clone();
+        if let Some(dispatcher) = h.dispatcher {
+            let output = &h.output;
+            // We register application signals, so that we can dispatch the event
+            for &signal in h.signals_to_dispatch_event {
+                let event_base =
+                    || ConsoleEvent::new(Some(h.command.clone()), h.input.clone(), output.clone());
+                let signal_event =
+                    Mutex::new(ConsoleSignalEvent::new(event_base(), signal, Some(0)));
+                let alarm_event = (pcntl::SIGALRM == signal)
+                    .then(|| Mutex::new(ConsoleAlarmEvent::new(event_base(), Some(0))));
+                // The input and output state the terminate event gets.
+                let terminate_parts = Mutex::new((h.input.clone(), output.clone()));
+                let terminate_command = h.command.clone();
+                let dispatcher = Arc::clone(dispatcher);
+                let application = self.handle.clone();
+                let command_signals = h.command_signals.clone();
+                let signalable = h.signalable.clone();
+                let signal_output = Arc::clone(h.signal_output);
+                h.signal_registry.register(
+                    signal,
+                    Arc::new(move |signal, _has_next| {
+                        let mut exit_code = {
+                            let mut signal_event = lock(&signal_event);
+                            let listeners = dispatcher
+                                .dispatch(&mut *signal_event, Some(console_events::SIGNAL));
+                            lock(&signal_output).push(signal_event.take_output());
+                            listeners.map_err(ConsoleError::from_throwable)?;
+                            signal_event.get_exit_code()
+                        };
+
+                        if let Some(alarm_event) = &alarm_event {
+                            let mut alarm_event = lock(alarm_event);
+                            match exit_code {
+                                Some(exit_code) => alarm_event.set_exit_code(exit_code)?,
+                                None => alarm_event.abort_exit(),
+                            }
+                            let listeners = dispatcher.dispatch(&mut *alarm_event, None);
+                            lock(&signal_output).push(alarm_event.take_output());
+                            listeners.map_err(ConsoleError::from_throwable)?;
+                            exit_code = alarm_event.get_exit_code();
+                        }
+
+                        // If the command is signalable, we call the handleSignal() method
+                        if command_signals.contains(&signal)
+                            && let Some(signalable) = &signalable
+                        {
+                            exit_code = signalable.handle_signal(signal, exit_code)?;
+                        }
+
+                        if pcntl::SIGALRM == signal {
+                            application.schedule_alarm()?;
+                        }
+
+                        if let Some(exit_code) = exit_code {
+                            let (input, output) = lock(&terminate_parts).clone();
+                            let mut event = ConsoleTerminateEvent::new(
+                                ConsoleEvent::new(Some(terminate_command.clone()), input, output),
+                                exit_code,
+                                Some(signal),
+                            );
+                            dispatcher
+                                .dispatch(&mut event, Some(console_events::TERMINATE))
+                                .map_err(ConsoleError::from_throwable)?;
+
+                            exit(event.get_exit_code());
+                        }
+                        Ok(())
+                    }),
+                )?;
+            }
+
+            // then we register command signals, but not if already handled after the dispatcher
+            command_signals.retain(|signal| !h.signals_to_dispatch_event.contains(signal));
+        }
+
+        for signal in command_signals {
+            let application = self.handle.clone();
+            let signalable = h.signalable.clone();
+            h.signal_registry.register(
+                signal,
+                Arc::new(move |signal, _has_next| {
+                    if pcntl::SIGALRM == signal {
+                        application.schedule_alarm()?;
+                    }
+
+                    if let Some(signalable) = &signalable
+                        && let Some(exit_code) = signalable.handle_signal(signal, Some(0))?
+                    {
+                        exit(exit_code);
+                    }
+                    Ok(())
+                }),
+            )?;
+        }
+        Ok(())
     }
 
     /// `getCommandName($input)`: the name of the command based on input.

@@ -1530,3 +1530,105 @@ fn testCallInvokeMethodWhenExtendingCommandClass() {
 fn testExecuteHasPriorityOverInvokeMethod() {
     assert_eq!("execute", run_subclass(true));
 }
+
+/// `new class implements SignalableCommandInterface` of
+/// testSignalsOfAnInvokableWrappedInAClosure.
+#[derive(Debug, Default)]
+struct SignalableInvokable {
+    handled: Mutex<Vec<i64>>,
+}
+
+const SIGNALABLE_INVOKABLE: &str = "SignalableCommandInterface@anonymous";
+
+impl PhpObject for SignalableInvokable {
+    fn class(&self) -> &str {
+        SIGNALABLE_INVOKABLE
+    }
+
+    fn properties(&self) -> PhpArray {
+        let handled: Vec<Value> = self
+            .handled
+            .lock()
+            .expect("not poisoned")
+            .iter()
+            .map(|s| Value::Int(*s))
+            .collect();
+        php_array!["handled" => Value::Array(PhpArray::list(handled))]
+    }
+
+    fn instance_of(&self, class: &str) -> bool {
+        let class = class.trim_start_matches('\\');
+        class.eq_ignore_ascii_case(SIGNALABLE_INVOKABLE)
+            || class.eq_ignore_ascii_case(
+                symfony_console::command::signalable_command_interface::SIGNALABLE_COMMAND_INTERFACE,
+            )
+    }
+
+    fn methods(&self) -> Vec<String> {
+        ["__invoke", "run", "getSubscribedSignals", "handleSignal"]
+            .map(str::to_owned)
+            .to_vec()
+    }
+
+    fn call_method(&self, name: &str, arguments: &[Value]) -> Option<Result<Value, Thrown>> {
+        if name.eq_ignore_ascii_case("getSubscribedSignals") {
+            return Some(Ok(Value::Array(php_array![1, 2])));
+        }
+        if name.eq_ignore_ascii_case("handleSignal") {
+            if let Some(Value::Int(signal)) = arguments.first() {
+                self.handled.lock().expect("not poisoned").push(*signal);
+            }
+            return Some(Ok(Value::Int(3)));
+        }
+        if name.eq_ignore_ascii_case("__invoke") || name.eq_ignore_ascii_case("run") {
+            return Some(Ok(Value::Int(0)));
+        }
+        None
+    }
+}
+
+#[test]
+fn testSignalsOfAnInvokableWrappedInAClosure() {
+    let invokable = Arc::new(SignalableInvokable::default());
+    let value = Value::Object(invokable.clone());
+
+    // \Closure::fromCallable($invokable), \Closure::fromCallable([$invokable, 'run']), $invokable->run(...)
+    for method in ["__invoke", "run", "run"] {
+        let code = Function::method(SIGNALABLE_INVOKABLE, method, Vec::new(), |_| {
+            Ok(Value::Int(0))
+        })
+        .bound_to(value.clone());
+        let mut command = Command::new(Some("signal"), None).expect("ok");
+        command.set_code(Code::from(code));
+
+        assert_eq!(vec![1, 2], command.get_subscribed_signals().expect("ok"));
+        assert_eq!(Some(3), command.handle_signal(1, Some(0)).expect("ok"));
+    }
+
+    assert_eq!(
+        vec![1, 1, 1],
+        *invokable.handled.lock().expect("not poisoned")
+    );
+}
+
+/// `new class('signal') extends Command`, whose constructor sets a
+/// static closure as its code.
+struct StaticClosureCommand;
+
+impl CommandHandler for StaticClosureCommand {
+    fn configure(&mut self, command: &mut Command) -> Result<(), ConsoleError> {
+        command.set_code(Code::closure(|_, _| Ok(0)));
+        Ok(())
+    }
+}
+
+#[test]
+fn testAClosureBoundToTheCommandDoesNotHandleItsSignals() {
+    let command = Command::with_handler(StaticClosureCommand, Some("signal")).expect("ok");
+
+    assert_eq!(
+        Vec::<i64>::new(),
+        command.get_subscribed_signals().expect("ok")
+    );
+    assert_eq!(None, command.handle_signal(1, Some(0)).expect("ok"));
+}
