@@ -30,7 +30,7 @@ use std::sync::{Arc, LazyLock, PoisonError, RwLock};
 
 use php_value::constants::Registry;
 use php_value::object::GenericObject;
-use php_value::serialize::{Classes, Constructor, Unserializer, serialize};
+use php_value::serialize::{Classes, Constructor, Unserializer, try_serialize};
 use php_value::{PhpArray, PhpString, Value, error_handler};
 use psr_cache::Throwable;
 
@@ -145,22 +145,12 @@ impl DefaultMarshaller {
 }
 
 /// The exception `serialize()` throws for a value, if any: PHP refuses
-/// closures and generators.
+/// closures, generators, `\SplFileInfo` and other built-in classes
+/// (`php_value::serialize::try_serialize()`).
 pub(crate) fn not_serializable(value: &Value) -> Option<String> {
-    match value {
-        Value::Array(array) => array.iter().find_map(|(_, v)| not_serializable(v)),
-        Value::Object(object) => {
-            let class = object.class();
-            if class == "Closure" || class == "Generator" {
-                return Some(format!("Serialization of '{class}' is not allowed"));
-            }
-            object
-                .properties()
-                .iter()
-                .find_map(|(_, v)| not_serializable(v))
-        }
-        _ => None,
-    }
+    try_serialize(value)
+        .err()
+        .map(|thrown| thrown.message.to_string_lossy().into_owned())
 }
 
 impl MarshallerInterface for DefaultMarshaller {
@@ -168,14 +158,16 @@ impl MarshallerInterface for DefaultMarshaller {
         let mut serialized = Vec::new();
         let mut failed = Vec::new();
         for (id, value) in values {
-            if let Some(message) = not_serializable(value) {
-                if self.throw_on_serialization_failure {
-                    return Err(PhpException::thrown("ValueError", message));
+            match try_serialize(value) {
+                Ok(data) => serialized.push((id.clone(), data)),
+                Err(thrown) if self.throw_on_serialization_failure => {
+                    return Err(PhpException::thrown(
+                        "ValueError",
+                        thrown.message.to_string_lossy().into_owned(),
+                    ));
                 }
-                failed.push(id.clone());
-                continue;
+                Err(_) => failed.push(id.clone()),
             }
-            serialized.push((id.clone(), serialize(value)));
         }
         Ok((serialized, failed))
     }

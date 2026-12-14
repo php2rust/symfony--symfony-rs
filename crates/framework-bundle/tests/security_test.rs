@@ -3,22 +3,24 @@
 //! The kernel is upstream's functional `AppKernel` with the `Security`
 //! test case (`functional_app`); `SecurityController` is
 //! `functional_security_controller`. Each response is also compared with
-//! PHP's (`data/functional/Security.json`).
+//! PHP's (`data/functional/Security.json`). The two user classes the test
+//! file declares are [`TestUser`]; `\SplFileInfo` is a stand-in.
 //!
 //! Upstream: symfony/framework-bundle Tests/Functional/SecurityTest.php
 #![allow(non_snake_case)]
 
 use std::sync::Arc;
 
-use php_value::{PhpArray, php_array};
+use php_value::{Key, PhpArray, PhpObject, Value, php_array};
 use rstest::rstest;
 use serde_json::Value as Json;
+use symfony_browser_kit::Error;
 use symfony_browser_kit::abstract_browser::RequestOptions;
 use symfony_framework_bundle::kernel_browser::KernelBrowserMethods;
 use symfony_framework_bundle::test::{SharedClient, WebTestCase};
 use symfony_http_kernel::program;
 use symfony_security_core::user::InMemoryUser;
-use symfony_security_core::user::user_interface::UserRef;
+use symfony_security_core::user::user_interface::{USER_INTERFACE, UserInterface, UserRef};
 
 use super::functional_app::{AbstractWebTestCase, data, with_test_case};
 use super::functional_security_controller::security_controller_program;
@@ -180,4 +182,149 @@ fn testLoginUserMultipleTimes() {
         assert_eq!("Welcome no-role-username!", content(&response));
         assert_eq!(recorded[1], response);
     });
+}
+
+/// An `\SplFileInfo`: `serialize()` refuses it.
+#[derive(Debug)]
+struct SplFileInfo;
+
+impl PhpObject for SplFileInfo {
+    fn class(&self) -> &'static str {
+        "SplFileInfo"
+    }
+
+    fn properties(&self) -> PhpArray {
+        PhpArray::new()
+    }
+}
+
+/// The user classes of the test file: `SecurityTestUserWithUnserializableField`
+/// (an `\SplFileInfo` in a public property) and
+/// `SecurityTestUserWithBrokenSerialize` (one in what `__serialize()`
+/// gives).
+#[derive(Debug)]
+enum TestUser {
+    UnserializableField {
+        username: String,
+        roles: Vec<String>,
+    },
+    BrokenSerialize,
+}
+
+impl TestUser {
+    const UNSERIALIZABLE_FIELD: &'static str = "Symfony\\Bundle\\FrameworkBundle\\Tests\\Functional\\SecurityTestUserWithUnserializableField";
+    const BROKEN_SERIALIZE: &'static str =
+        "Symfony\\Bundle\\FrameworkBundle\\Tests\\Functional\\SecurityTestUserWithBrokenSerialize";
+}
+
+impl PhpObject for TestUser {
+    fn class(&self) -> &'static str {
+        match self {
+            Self::UnserializableField { .. } => Self::UNSERIALIZABLE_FIELD,
+            Self::BrokenSerialize => Self::BROKEN_SERIALIZE,
+        }
+    }
+
+    fn properties(&self) -> PhpArray {
+        let class = self.class();
+        let private = |name: &str| Key::from_bytes(format!("\0{class}\0{name}").as_bytes());
+        match self {
+            Self::UnserializableField { username, roles } => {
+                let mut properties = PhpArray::new();
+                properties.insert("file", Value::new_object(SplFileInfo));
+                properties.insert(private("username"), Value::from(username.as_str()));
+                properties.insert(
+                    private("roles"),
+                    Value::Array(PhpArray::list(
+                        roles.iter().map(|role| Value::from(role.as_str())),
+                    )),
+                );
+                properties
+            }
+            Self::BrokenSerialize => PhpArray::new(),
+        }
+    }
+
+    fn instance_of(&self, class: &str) -> bool {
+        class.eq_ignore_ascii_case(USER_INTERFACE)
+    }
+
+    fn magic_serialize(&self) -> Option<PhpArray> {
+        match self {
+            Self::UnserializableField { .. } => None,
+            Self::BrokenSerialize => Some(php_array!["file" => Value::new_object(SplFileInfo)]),
+        }
+    }
+}
+
+impl UserInterface for TestUser {
+    fn get_roles(&self) -> Vec<String> {
+        match self {
+            Self::UnserializableField { roles, .. } => roles.clone(),
+            Self::BrokenSerialize => vec!["ROLE_USER".to_owned()],
+        }
+    }
+
+    fn get_user_identifier(&self) -> String {
+        match self {
+            Self::UnserializableField { username, .. } => username.clone(),
+            Self::BrokenSerialize => "broken-serialize-user".to_owned(),
+        }
+    }
+}
+
+/// `$client->loginUser($user)`: the `LogicException`'s message.
+fn login_user_error(client: &SharedClient, user: UserRef) -> String {
+    let error = client
+        .with_mut(|browser| browser.login_user(user, "main", PhpArray::new()))
+        .expect_err("Expected LogicException was not thrown.");
+    let Error::Thrown(thrown) = error else {
+        panic!("a LogicException, not {error:?}");
+    };
+    assert_eq!("LogicException", thrown.class);
+    thrown.message.to_string_lossy().into_owned()
+}
+
+#[test]
+fn testLoginUserThrowsContextualErrorWhenUserGraphIsNotSerializable() {
+    program::declare(security_controller_program());
+    with_test_case(
+        CLASS,
+        "testLoginUserThrowsContextualErrorWhenUserGraphIsNotSerializable",
+        |case| {
+            let user = Arc::new(TestUser::UnserializableField {
+                username: "the-username".to_owned(),
+                roles: vec!["ROLE_FOO".to_owned()],
+            });
+            let client = create_client(case);
+            let message = login_user_error(&client, user);
+            assert!(
+                message.contains(TestUser::UNSERIALIZABLE_FIELD),
+                "{message}"
+            );
+            assert!(message.contains("not serializable"), "{message}");
+            assert!(
+                message.contains("Implement \"__serialize()\"/\"__unserialize()\""),
+                "{message}"
+            );
+        },
+    );
+}
+
+#[test]
+fn testLoginUserSuggestsReviewWhenUserAlreadyImplementsSerialize() {
+    program::declare(security_controller_program());
+    with_test_case(
+        CLASS,
+        "testLoginUserSuggestsReviewWhenUserAlreadyImplementsSerialize",
+        |case| {
+            let client = create_client(case);
+            let message = login_user_error(&client, Arc::new(TestUser::BrokenSerialize));
+            assert!(message.contains(TestUser::BROKEN_SERIALIZE), "{message}");
+            assert!(
+                message.contains("Review the \"__serialize()\" implementation"),
+                "{message}"
+            );
+        },
+    );
 }
