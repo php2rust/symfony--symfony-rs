@@ -119,8 +119,7 @@ fn dummy_file_cache_warmer() -> Value {
             let cache_dir = arguments
                 .first()
                 .and_then(Value::to_php_string)
-                .map(|s| s.to_string_lossy().into_owned())
-                .unwrap_or_default();
+                .map_or_else(String::new, |s| s.to_string_lossy().into_owned());
             std::fs::write(format!("{cache_dir}/dummy.txt"), "Hello").map_err(|e| {
                 symfony_dependency_injection::Error::logic(format!("file_put_contents: {e}"))
             })?;

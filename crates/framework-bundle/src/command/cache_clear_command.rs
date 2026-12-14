@@ -333,6 +333,10 @@ fn thrown(thrown: Thrown) -> ConsoleError {
     ConsoleError::Thrown(thrown)
 }
 
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "used as `map_err(filesystem_error)`"
+)]
 fn filesystem_error(e: FilesystemError) -> ConsoleError {
     thrown(Thrown::new(
         e.class().name(),
@@ -349,7 +353,7 @@ fn sibling_dir(dir: &str, last: char, other: char) -> String {
     String::from_utf8_lossy(&sibling).into_owned()
 }
 
-/// `isNfs($dir)`: whether the directory is on an NFS or a VirtualBox
+/// `isNfs($dir)`: whether the directory is on an NFS or a `VirtualBox`
 /// shared folder mount (`/proc/mounts`, read once).
 fn is_nfs(dir: &str) -> bool {
     static MOUNTS: OnceLock<Vec<String>> = OnceLock::new();
@@ -398,8 +402,7 @@ fn string_parameter(container: &Arc<dyn ContainerInterface>, name: &str) -> Resu
         .map_err(|e| console_error(&e))?;
     Ok(value
         .to_php_string()
-        .map(|s| s.to_string_lossy().into_owned())
-        .unwrap_or_default())
+        .map_or_else(String::new, |s| s.to_string_lossy().into_owned()))
 }
 
 impl CommandHandler for CacheClearCommand {

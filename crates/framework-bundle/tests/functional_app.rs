@@ -470,7 +470,7 @@ fn resource_dirs(root: &str) {
     }
 }
 
-/// The bundles FrameworkBundle requires: ConsoleBundle when the test case
+/// The bundles `FrameworkBundle` requires: `ConsoleBundle` when the test case
 /// installs symfony/console.
 fn bundle_classes(data: &Json) -> BundleClasses {
     let framework_platform = platform(data);
