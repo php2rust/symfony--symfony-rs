@@ -1,0 +1,54 @@
+# Symfony Scheduler
+
+Private workspace crate: a port of `symfony/scheduler` v8.1.12
+(`85e7a2cc`). MIT; Symfony source and tests copyright Fabien Potencier.
+No PHP source code is used. Unofficial, not affiliated with or endorsed
+by Symfony or PHP.
+
+Messages are PHP objects (`php_value::Object`); dates are
+`php_date::DateTimeImmutable`. A schedule, a recurring message, a trigger
+and a checkpoint are shared objects (`Arc`), as PHP shares them.
+
+```rust
+use std::sync::Arc;
+
+use php_value::object::StdClass;
+use symfony_scheduler::{RecurringMessage, Schedule};
+
+let schedule = Schedule::new(None);
+let message = RecurringMessage::every("1 hour", Arc::new(StdClass::default()) as php_value::Object, None, None)?;
+schedule.add([message])?;
+assert_eq!(schedule.get_recurring_messages().len(), 1);
+# Ok::<(), symfony_scheduler::Error>(())
+```
+
+| Contract | Source | Evidence |
+|---|---|---|
+| `PeriodicalTrigger`: seconds (int, float, numeric strings and `N unit` texts), ISO durations, `DateInterval`, relative texts (`createFromDateString()`, stepped as `DatePeriod` does), `from`/`until`, the "does not move the run date forward" error | `Trigger/PeriodicalTrigger.php` | PeriodicalTriggerTest |
+| `CronExpressionTrigger`: five-field expressions and the `@` aliases, hashed expressions (`#`, `#(a-b)`, `#daily`...) from PHP's `Randomizer(new Xoshiro256StarStar(hash('sha256', $context, true)))`, time zones | `Trigger/CronExpressionTrigger.php` | CronExpressionTriggerTest, RecurringMessageTest |
+| `CallbackTrigger`, `JitterTrigger`, `ExcludeTimeTrigger`, `AbstractDecoratedTrigger` (`inner()`, `decorators()`), `StatefulTriggerInterface` | `Trigger/*.php` | the trigger tests |
+| `StaticMessageProvider`, `CallbackMessageProvider` (arrays and generators) | `Trigger/*MessageProvider.php` | CallbackMessageProviderTest |
+| `RecurringMessage`: `every()`, `cron()`, `trigger()`, `withJitter()`, ids (`crc32c`, and `xxh128` of `serialize()` for static messages), descriptions, Messenger envelopes (feature `messenger`, default) | `RecurringMessage.php` | RecurringMessageTest |
+| `Schedule`: messages by id, restart flag, lock, state cache, only-last-missed runs, `before()`/`after()`/`onFailure()` listeners | `Schedule.php`, `ScheduleProviderInterface.php` | ScheduleTest, MessageGeneratorTest |
+| `Checkpoint`: the state `[time, index, from, time in UTC, from in UTC]` in a cache pool or a `CacheInterface`, the lock (acquire, refresh, release), the save error | `Generator/Checkpoint.php`, `Generator/CheckpointInterface.php` | CheckpointTest |
+| `MessageGenerator` (a lazy iterator; the generator's `finally` runs when a run's messages are used up or the iterator is dropped), `TriggerHeap`, `MessageContext` | `Generator/*.php` | MessageGeneratorTest |
+| `Scheduler::run()` with `PreRunEvent`, `PostRunEvent`, `FailureEvent`; `stop()` | `Scheduler.php`, `Event/*.php` | SchedulerTest |
+| The exceptions as one error with a class | `Exception/*.php` | the tests above |
+
+Differences:
+
+- Cron expressions are read by the `croner` crate (PLAN.md row
+  "Scheduler cron expressions"), not by `dragonmantank/cron-expression`.
+  Of 840 next run dates recorded from PHP (`scripts/record.sh
+  scheduler-cron`), 813 are the same. The other 27 are pinned in
+  `tests/trigger/cron_expression_test.rs` (PLAN.md decision 27): in the
+  repeated hour of a fall-back transition PHP can give a time before the
+  start (01:10-05:00 gives 01:00-05:00), and PHP reads `LW` (last weekday
+  of the month) wrongly (2024-03-29 from 2024-01-01). The port gives the
+  next matching time. A time in a spring-forward gap moves forward by the
+  gap, as in PHP. An invalid expression gives upstream's message.
+- `Scheduler` takes its handlers as Rust closures by message class;
+  `stop()` from a handler goes through `Scheduler::stopper()`.
+- Not ported yet: the Messenger transport and its factory, the trigger
+  normalizer, `DispatchSchedulerEventListener`, `AddScheduleMessengerPass`,
+  the attributes and `debug:scheduler`.

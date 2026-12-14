@@ -47,6 +47,7 @@ symfony/property-info	v8.1.10	cb5bfc9fbc9da75fdb1b8860a29d9c4fefb2b924	https://g
 symfony/rate-limiter	v8.1.12	737874c97a621c546661f060357b96a33d2bf367	https://github.com/symfony/rate-limiter.git
 symfony/routing	v8.1.11	f3fefc6cad3748d538be970ca81b71f06d7aa8b3	https://github.com/symfony/routing.git
 symfony/runtime	v8.1.9	8670c7b20dacb5b1bcc07891dc35546376685af1	https://github.com/symfony/runtime.git
+symfony/scheduler	v8.1.12	85e7a2cc8bbe4504607f85f8db415a9f7f6b7d3b	https://github.com/symfony/scheduler.git
 symfony/security-bundle	v8.1.9	31993005911620056ea14e282b9c5cb11223ea6c	https://github.com/symfony/security-bundle.git
 symfony/security-core	v8.1.9	41968f1068f89edf881ef4ae0e691e0d9dd5d448	https://github.com/symfony/security-core.git
 symfony/security-csrf	v8.1.0	c865a8ee0d30b14545d7e5349b8e443f4fa9dc3f	https://github.com/symfony/security-csrf.git

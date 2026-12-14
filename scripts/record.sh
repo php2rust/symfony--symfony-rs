@@ -146,6 +146,7 @@
 #   scripts/record.sh serializer-csv crates/serializer/tests/data/csv.json (fgetcsv() and fputcsv() with an empty escape)
 #   scripts/record.sh serializer-mime crates/serializer/tests/data/mime.json (MimeMessageNormalizer on symfony/mime values)
 #   scripts/record.sh serializer-fixtures crates/serializer/tests/data/fixtures.json (the test classes as PHP reflects them, plain method bodies as statements)
+#   scripts/record.sh scheduler-cron crates/scheduler/tests/data/cron.json (needs upstream/; next run dates of dragonmantank/cron-expression, as symfony/scheduler's CronExpressionTrigger asks for them)
 #   scripts/record.sh object-mapper-fixtures crates/object-mapper/tests/data/fixtures.json (symfony/object-mapper's test classes as PHP reflects them, attribute objects with their private properties)
 #   scripts/record.sh di-env-var-processor crates/dependency-injection/tests/data/env_var_processor.json (EnvVarProcessor)
 #   scripts/record.sh di-dumpers   crates/dependency-injection/tests/data/dumpers.json (XmlDumper, YamlDumper, GraphvizDumper; needs upstream/)
@@ -1410,6 +1411,17 @@ object_mapper_fixtures() {
     echo "object-mapper test classes written to $out"
 }
 
+scheduler_cron() {
+    local out=crates/scheduler/tests/data/cron.json tmp
+    mkdir -p oracle/out "$(dirname "$out")"
+    tmp=$(mktemp -p oracle/out)
+    docker run --rm -v "$root:/work:ro" -w /work php:8.4.27-cli-bookworm \
+        php -d display_errors=stderr oracle/recorders/scheduler_cron.php > "$tmp"
+    python -c 'import json,sys; print(len(json.load(open(sys.argv[1], encoding="utf-8"))), "cases")' "$tmp"
+    mv "$tmp" "$out"
+    echo "cron next run dates written to $out"
+}
+
 serializer_mime() {
     local out=crates/serializer/tests/data/mime.json tmp
     mkdir -p oracle/out "$(dirname "$out")"
@@ -2072,6 +2084,7 @@ case "${1:-}" in
     serializer-mime) serializer_mime ;;
     serializer-fixtures) serializer_fixtures ;;
     object-mapper-fixtures) object_mapper_fixtures ;;
+    scheduler-cron) scheduler_cron ;;
     di-env-var-processor) di_env_var_processor ;;
     di-dumpers) di_dumpers ;;
     di-yaml-windows-file) di_yaml_windows_file ;;

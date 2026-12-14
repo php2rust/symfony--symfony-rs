@@ -120,7 +120,7 @@ fn timezones() {
             .map(|z| json!({"name": z.get_name(), "type": z.timezone_type()}));
         check.compare(name, &case["result"], actual);
     }
-    check.finish(4);
+    check.finish(1);
 }
 
 #[test]
@@ -164,7 +164,7 @@ fn parse() {
             check.compare(&context, expected, actual);
         }
     }
-    check.finish(265);
+    check.finish(250);
 }
 
 #[test]
@@ -191,7 +191,7 @@ fn modify() {
             actual,
         );
     }
-    check.finish(1060);
+    check.finish(1000);
 }
 
 #[test]

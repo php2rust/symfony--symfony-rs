@@ -47,7 +47,7 @@ impl std::fmt::Debug for FixedWindowLimiter {
 /// on the calendar.
 enum FixedWindow {
     Plain(Window),
-    Calendar(CalendarAlignedWindow),
+    Calendar(Box<CalendarAlignedWindow>),
 }
 
 impl FixedWindow {
@@ -75,7 +75,7 @@ impl FixedWindow {
     fn into_state(self) -> State {
         match self {
             Self::Plain(window) => Arc::new(window),
-            Self::Calendar(window) => Arc::new(window),
+            Self::Calendar(window) => Arc::new(*window),
         }
     }
 }
@@ -147,7 +147,7 @@ impl FixedWindowLimiter {
                 }
             };
             window.configure(self.interval, self.limit, anchor_at, now)?;
-            return Ok(FixedWindow::Calendar(window));
+            return Ok(FixedWindow::Calendar(Box::new(window)));
         }
 
         Ok(FixedWindow::Plain(

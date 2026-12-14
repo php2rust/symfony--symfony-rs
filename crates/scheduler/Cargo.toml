@@ -1,0 +1,57 @@
+[package]
+name = "symfony-scheduler"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+description = "Port of the symfony/scheduler component"
+# The integration tests build as one binary (tests/main.rs) instead of one
+# per file: one link and one set of build artifacts.
+autotests = false
+
+[[test]]
+name = "integration"
+path = "tests/main.rs"
+
+[dependencies]
+# Messages are PHP objects; dates are PHP dates.
+php-value = { workspace = true }
+php-date = { workspace = true }
+# The clock of MessageGenerator and Scheduler.
+symfony-clock = { path = "../clock" }
+# Schedule::lock() and the checkpoint's lock.
+symfony-lock = { path = "../lock" }
+# Schedule::stateful(): the checkpoint state in a cache pool.
+symfony-cache = { path = "../cache" }
+symfony-cache-contracts = { path = "../cache-contracts" }
+psr-cache = { workspace = true }
+# The PreRun, PostRun and Failure events.
+symfony-event-dispatcher = { path = "../event-dispatcher" }
+symfony-event-dispatcher-contracts = { path = "../event-dispatcher-contracts" }
+# Cron expressions (dragonmantank/cron-expression upstream; PLAN.md row
+# "Scheduler cron expressions").
+croner = { version = "5.0.2", default-features = false, features = ["std", "jiff"] }
+# croner's wall-clock dates (jiff is already php-date's zone database).
+jiff = { version = "1.0.3", default-features = false, features = ["std"] }
+# Hashed cron expressions: `hash('sha256', $context, true)` seeds the
+# Randomizer.
+sha2 = "0.11.2"
+# RecurringMessage ids: `hash('xxh128', serialize($message))`.
+twox-hash = { version = "2.1.5", default-features = false, features = ["xxhash3_128"] }
+# JitterTrigger's random_int().
+rand = "0.8.8"
+# Envelope messages, SchedulerTransport and the worker listener (feature
+# `messenger`; upstream requires symfony/messenger in require-dev).
+symfony-messenger = { path = "../messenger", optional = true }
+
+[features]
+default = ["messenger"]
+messenger = ["dep:symfony-messenger"]
+
+[dev-dependencies]
+rstest = "0.26.1"
+# Reads the vectors recorded from PHP (tests/data).
+serde_json = "1.0.154"
+
+[lints]
+workspace = true
