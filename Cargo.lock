@@ -4139,6 +4139,7 @@ dependencies = [
  "regex",
  "rstest",
  "serde_json",
+ "symfony-asset-mapper",
  "symfony-dom-crawler",
  "symfony-finder",
  "symfony-form",

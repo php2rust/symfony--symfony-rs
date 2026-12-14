@@ -17,8 +17,8 @@ Extension/HtmlSanitizerExtension.php	HtmlSanitizerExtension	22	pending
 Extension/HttpFoundationExtension.php	HttpFoundationExtension	27	ported	crates/twig-bridge/src/extension/http_foundation_extension.rs
 Extension/HttpKernelExtension.php	HttpKernelExtension	20	ported	crates/twig-bridge/src/extension/http_kernel_extension.rs
 Extension/HttpKernelRuntime.php	HttpKernelRuntime	29	ported	crates/twig-bridge/src/extension/http_kernel_extension.rs
-Extension/ImportMapExtension.php	ImportMapExtension	12	pending	
-Extension/ImportMapRuntime.php	ImportMapRuntime	13	pending	
+Extension/ImportMapExtension.php	ImportMapExtension	12	ported	crates/twig-bridge/src/extension/import_map_extension.rs
+Extension/ImportMapRuntime.php	ImportMapRuntime	13	ported	crates/twig-bridge/src/extension/import_map_extension.rs
 Extension/LogoutUrlExtension.php	LogoutUrlExtension	26	ported	crates/twig-bridge/src/extension/logout_url_extension.rs
 Extension/ProfilerExtension.php	ProfilerExtension	31	ported	crates/twig-bridge/src/extension/profiler_extension.rs crates/twig-bridge/tests/handler_profiler_recorded.rs
 Extension/RoutingExtension.php	RoutingExtension	41	ported	crates/twig-bridge/src/extension/routing_extension.rs

@@ -3,8 +3,10 @@
 //! `twig.app_variable` (`AppVariable`), `twig.profile`,
 //! `twig.extension.profiler`, `twig.extension.trans`,
 //! `twig.extension.routing`, `twig.extension.httpkernel` with
-//! `twig.runtime.httpkernel` (`HttpKernelRuntime`), and
-//! `twig.extension.httpfoundation`, and the form services
+//! `twig.runtime.httpkernel` (`HttpKernelRuntime`),
+//! `twig.extension.httpfoundation`, `twig.extension.importmap` (the
+//! `twig.runtime.importmap` runtime waits for a run-time
+//! `asset_mapper.importmap.renderer` service), and the form services
 //! ([`crate::form_services`]). Each extension service is an
 //! [`ExtensionObject`] that makes the extension for each thread's
 //! environment.
@@ -32,8 +34,9 @@ use symfony_routing::url_generator::{ReferenceType, UrlGeneratorInterface};
 use symfony_twig_bridge::AppVariable;
 use symfony_twig_bridge::extension::http_kernel_extension::HttpKernelRuntime;
 use symfony_twig_bridge::extension::{
-    CsrfExtension, CsrfRuntime, HttpFoundationExtension, HttpKernelExtension, ProfilerExtension,
-    RoutingExtension, SerializerExtension, SerializerRuntime, TranslationExtension, YamlExtension,
+    CsrfExtension, CsrfRuntime, HttpFoundationExtension, HttpKernelExtension, ImportMapExtension,
+    ProfilerExtension, RoutingExtension, SerializerExtension, SerializerRuntime,
+    TranslationExtension, YamlExtension,
 };
 use symfony_twig_bridge::service::{ExtensionObject, RuntimeObject};
 use twig::extension::Extension;
@@ -224,6 +227,7 @@ pub fn register_classes(registry: &mut ClassRegistry) {
         }))
     });
     register_http_kernel_runtime(registry);
+    register_import_map(registry);
     register_serializer(registry);
     register_csrf(registry);
     add(registry, YamlExtension::CLASS, |_| {
@@ -329,6 +333,18 @@ fn register_csrf(registry: &mut ClassRegistry) {
             let runtime: twig::runtime_loader::Runtime =
                 Rc::new(CsrfRuntime::new(Arc::clone(&manager)));
             Ok(runtime)
+        }))
+    });
+}
+
+/// `ImportMapExtension`. The `twig.runtime.importmap` service
+/// (`new ImportMapRuntime($importMapRenderer)`) waits for a run-time
+/// `asset_mapper.importmap.renderer` service.
+fn register_import_map(registry: &mut ClassRegistry) {
+    add(registry, ImportMapExtension::CLASS, |_| {
+        Ok(ExtensionObject::value(ImportMapExtension::CLASS, || {
+            let extension: Rc<dyn Extension> = Rc::new(ImportMapExtension);
+            Ok(extension)
         }))
     });
 }

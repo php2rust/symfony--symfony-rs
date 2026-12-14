@@ -67,6 +67,7 @@ use crate::dependency_injection::compiler::{
 };
 use crate::dependency_injection::{FrameworkExtension, Platform, VirtualRequestStackPass};
 use crate::php_error;
+use crate::resources::config;
 
 /// `ConsoleBundle::class`.
 const CONSOLE_BUNDLE: &str = "Symfony\\Component\\Console\\ConsoleBundle";
@@ -169,6 +170,8 @@ impl FrameworkBundle {
 
     /// `new FrameworkBundle()`, with the platform its extension sees.
     pub fn new(platform: Platform) -> Bundle<Self> {
+        // The package's files exist before its extension loads them.
+        config::embed_files();
         Bundle::new(Self::CLASS, Self { platform })
     }
 

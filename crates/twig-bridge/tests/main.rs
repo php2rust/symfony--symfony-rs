@@ -16,6 +16,7 @@ mod form_extension_field_helpers_test;
 mod handler_profiler_recorded;
 mod http_foundation_extension_test;
 mod http_kernel_extension_test;
+mod import_map_extension_test;
 mod node;
 mod routing_extension_test;
 mod security_extension_test;

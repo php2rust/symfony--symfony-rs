@@ -23,6 +23,8 @@ symfony-form = { path = "../form" }
 symfony-http-foundation = { path = "../http-foundation" }
 # The `vendor://` directories of the files compiled into the program.
 symfony-finder = { path = "../finder" }
+# The ImportMapExtension's runtime (ImportMapRenderer).
+symfony-asset-mapper = { path = "../asset-mapper" }
 # The fragment handler of the HttpKernel extension.
 symfony-http-kernel = { path = "../http-kernel" }
 symfony-routing = { path = "../routing" }
