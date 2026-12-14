@@ -1,0 +1,28 @@
+//! The integration tests, built as one binary: one link instead of one per
+//! file. Each `tests/*.rs` file is a module; the shared helpers are
+//! compiled once here.
+//!
+//! Upstream: none
+
+#![allow(
+    clippy::expect_used,
+    clippy::unwrap_used,
+    clippy::panic,
+    non_snake_case,
+    reason = "test code: PHPUnit's test names, and a panic is a test failure"
+)]
+
+mod abstract_transport_test;
+mod dsn_test;
+mod envelope_test;
+mod event_listener;
+mod failover_transport_test;
+mod mailer_test;
+mod null_transport_factory_test;
+mod null_transport_test;
+mod round_robin_transport_test;
+mod sent_message_test;
+mod support;
+mod transport_test;
+mod transports_test;
+mod unsupported_scheme_exception_test;

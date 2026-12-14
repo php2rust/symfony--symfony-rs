@@ -1,0 +1,34 @@
+[package]
+name = "symfony-mailer"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+description = "Port of the symfony/mailer component"
+# The integration tests build as one binary (tests/main.rs) instead of one
+# per file: one link and one set of build artifacts.
+autotests = false
+
+[[test]]
+name = "integration"
+path = "tests/main.rs"
+
+[dependencies]
+# Messages, addresses and headers.
+symfony-mime = { path = "../mime" }
+# MessageEvent, SentMessageEvent and FailedMessageEvent.
+symfony-event-dispatcher-contracts = { path = "../event-dispatcher-contracts" }
+# The listeners are event subscribers.
+symfony-event-dispatcher = { path = "../event-dispatcher" }
+# The transports' loggers.
+psr-log = { workspace = true }
+# parse_url(), parse_str(), rawurldecode(), filter_var() for Dsn; random_int().
+php-value = { workspace = true }
+php-pcre = { workspace = true }
+getrandom = "0.4"
+
+[dev-dependencies]
+rstest = "0.26.1"
+
+[lints]
+workspace = true
