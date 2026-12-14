@@ -100,7 +100,7 @@ impl PhpObject for State {
         self.data.clone()
     }
 
-    fn serialize_data(&self) -> Option<PhpArray> {
+    fn magic_serialize(&self) -> Option<PhpArray> {
         self.magic.then(|| self.data.clone())
     }
 }
