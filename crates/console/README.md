@@ -15,7 +15,8 @@ refer to the symfony-rs plan, where this crate came from.
 | Output: verbosity levels and per-message verbosity, `OUTPUT_NORMAL` / `RAW` / `PLAIN` (PHP's `strip_tags()` written from the manual), decoration, buffered and stream outputs, color support detection (`NO_COLOR`, `FORCE_COLOR`, TTY, `TERM`) | `Output/Output.php`, `Output/StreamOutput.php`, `Output/BufferedOutput.php` | OutputTest (11 of 11), StreamOutputTest (4 of 6, 2 `n/a`); `strip_tags()` on 6,137 calls recorded from PHP |
 | Input: arguments and options (modes, defaults, shortcuts, negation, suggested values, deprecations), definitions and synopsis, ArrayInput and ArgvInput parsing (tokens from a list or `$_SERVER['argv']`), `getFirstArgument()`, `hasParameterOption()` / `getParameterOption()`, `getRawTokens()`, `__toString()`, `unparse()`; CompletionInput: tokens from a list or a string, what is being completed | `Input/*.php`, `Completion/CompletionInput.php`, `Completion/CompletionSuggestions.php`, `Completion/Suggestion.php` | InputArgumentTest (15 of 15), InputOptionTest (24 of 24), InputDefinitionTest (32 of 32), InputTest (11 of 12), ArrayInputTest (8 of 8), ArgvInputTest (23 of 23), CompletionInputTest (5 of 5) |
 | Color mode from `COLORTERM` / `TERM`; width and height from `COLUMNS` / `LINES`, else `stty -a` | `Terminal.php` | Formatter tests; `stty` parsing unit test |
-| `Helper::width()`, `length()`, `substr()`, `removeDecoration()`, `formatMemory()` | `Helper/Helper.php` | Through the formatter and style tests; `formatMemory()` through FrameworkBundle's AboutCommandTest |
+| `Helper::width()`, `length()`, `substr()`, `removeDecoration()`, `formatTime()`, `formatMemory()` | `Helper/Helper.php` | HelperTest (2 of 2); the formatter and style tests; `formatMemory()` through FrameworkBundle's AboutCommandTest |
+| Progress bars (formats and their `_nomax` variants, placeholders and custom formatters, `sprintf()` specs, redraw frequency and throttling, multi-line formats, narrow terminals, `iterate()`, the OSC 9;4 taskbar progress with `pauseAll()`/`resumeAll()`, which `QuestionHelper::ask()` calls) and progress indicators, on a shared output (`SharedOutput`); console sections (`ConsoleSectionOutput`: clear, overwrite, maximum height, several sections on one stream, a question asked in a section) | `Helper/ProgressBar.php`, `Helper/ProgressIndicator.php`, `Output/ConsoleSectionOutput.php` | ProgressBarTest (76 of 76), ProgressIndicatorTest (12 of 12), ConsoleSectionOutputTest (18 of 18), on a mocked clock as upstream's `time-sensitive` group. `memory_get_usage(true)` (the `%memory%` placeholder) reports 0 |
 | Commands: name, aliases and hidden flag from the name or `#[AsCommand]` (as a value), description, help and `getProcessedHelp()`, usages, synopsis, definition and its merge with the application's, `run()` (bind, `initialize()`, `interact()` when interactive, validate, code or `execute()`), `complete()`, helpers, code from a closure or an object's method with the method- and class-level attribute rules | `Command/Command.php`, `Command/InvokableCommand.php` (plain callables), `Attribute/AsCommand.php` | CommandTest (40 of 43, 3 `n/a`) |
 | Helper sets and the formatter helper (`formatSection()`, `formatBlock()`, `truncate()`) | `Helper/HelperSet.php`, `Helper/HelperInterface.php`, `Helper/FormatterHelper.php` | HelperSetTest (5 of 5), FormatterHelperTest (9 of 9) |
 | StringInput's tokens; NullOutput | `Input/StringInput.php`, `Output/NullOutput.php` | StringInputTest (3 of 3), NullOutputTest (10 of 11, 1 `n/a`); 3,015 `stripcslashes()` calls and 4,000 tokenized strings recorded from PHP |
@@ -151,9 +152,13 @@ refer to the symfony-rs plan, where this crate came from.
   set has a `formatter` when it joins the set. A question that runs out
   of input turns the input's interaction off through a shared borrow
   (PHP's input object is shared).
-- SymfonyStyle's progress bars and trees, and ConsoleOutput's
-  sections (which `appendRow()` and SymfonyStyle's tables use when the
-  output has them) are M7 work; `appendRow()` refuses every output here.
+- SymfonyStyle's progress bars and trees, and `ConsoleOutput::section()`
+  (which `appendRow()` and SymfonyStyle's tables use when the output has
+  sections) are M7 work; `appendRow()` refuses every output here. A
+  `ConsoleSectionOutput` is made on a shared stream directly.
+- ProgressBar's and ProgressIndicator's static state (format and
+  placeholder definitions, the active bars, the pause count) is per
+  thread. A dropped bar is no longer active, as with PHP's `WeakMap`.
 - Table's style registry (`setStyleDefinition()`) is per thread.
 - PHP binds an unbound closure given as code to the command (`$this`); a
   Rust closure captures what it uses instead (CommandTest's three binding

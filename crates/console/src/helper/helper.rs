@@ -1,6 +1,6 @@
 //! Port of Symfony\Component\Console\Helper\Helper.php's static functions
-//! `width()`, `length()`, `substr()`, `removeDecoration()` and
-//! `formatMemory()`. Not ported: `formatTime()` (no caller).
+//! `width()`, `length()`, `substr()`, `removeDecoration()`,
+//! `formatTime()` and `formatMemory()`.
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
@@ -13,7 +13,63 @@ use crate::formatter::output_formatter::OutputFormatter;
 
 pub struct Helper;
 
+/// `formatTime()`'s `static $timeFormats`.
+const TIME_FORMATS: [(i64, &str); 5] = [
+    (1, "ms"),
+    (1000, "s"),
+    (60_000, "min"),
+    (3_600_000, "h"),
+    (86_400_000, "d"),
+];
+
 impl Helper {
+    /// `formatTime($secs, $precision)`.
+    #[expect(
+        clippy::cast_possible_truncation,
+        reason = "PHP's (int) cast of a float truncates"
+    )]
+    pub fn format_time(secs: f64, precision: usize) -> String {
+        let mut ms = (secs * 1000.0) as i64;
+
+        if 0 == ms {
+            return "< 1 ms".to_owned();
+        }
+
+        // `$times`, keyed by the index of the format.
+        let mut times: Vec<(usize, String)> = Vec::new();
+        for (index, (unit, name)) in TIME_FORMATS.iter().enumerate() {
+            let milli_seconds = match TIME_FORMATS.get(index + 1) {
+                Some((next, _)) => ms % next,
+                None => ms,
+            };
+
+            if let Some(old) = index.checked_sub(precision) {
+                times.retain(|(key, _)| *key != old);
+            }
+
+            if 0 == milli_seconds {
+                continue;
+            }
+
+            // The division is exact: the smaller units were taken off.
+            let unit_count = milli_seconds / unit;
+            times.push((index, format!("{unit_count} {name}")));
+
+            if ms == milli_seconds {
+                break;
+            }
+
+            ms -= milli_seconds;
+        }
+
+        times
+            .into_iter()
+            .rev()
+            .map(|(_, time)| time)
+            .collect::<Vec<_>>()
+            .join(", ")
+    }
+
     /// `formatMemory($memory)`.
     #[expect(
         clippy::cast_precision_loss,
