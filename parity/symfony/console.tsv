@@ -737,37 +737,37 @@ Tests/Helper/TableTest.php	TableTest::testVerticalRender	ported	crates/console/t
 Tests/Helper/TableTest.php	TableTest::testWithColspanAndMaxWith	ported	crates/console/tests/table.rs::testWithColspanAndMaxWith
 Tests/Helper/TableTest.php	TableTest::testWithHyperlinkAndMaxWidth	ported	crates/console/tests/table.rs::testWithHyperlinkAndMaxWidth
 Tests/Helper/TerminalInputHelperTest.php	TerminalInputHelperTest::testFinishFallsBackToSttySaneWhenInitialStateIsInvalid	pending	
-Tests/Helper/TreeHelperTest.php	TreeHelperTest::testCreateWithEmptyArray	pending	
-Tests/Helper/TreeHelperTest.php	TreeHelperTest::testCreateWithNestedArray	pending	
-Tests/Helper/TreeHelperTest.php	TreeHelperTest::testCreateWithRoot	pending	
-Tests/Helper/TreeHelperTest.php	TreeHelperTest::testCreateWithoutRoot	pending	
-Tests/Helper/TreeHelperTest.php	TreeHelperTest::testRenderDeeplyNestedTree	pending	
-Tests/Helper/TreeHelperTest.php	TreeHelperTest::testRenderEmptyTree	pending	
-Tests/Helper/TreeHelperTest.php	TreeHelperTest::testRenderMultiLevelTree	pending	
-Tests/Helper/TreeHelperTest.php	TreeHelperTest::testRenderNodeWithMultipleChildren	pending	
-Tests/Helper/TreeHelperTest.php	TreeHelperTest::testRenderNodeWithMultipleChildrenWithStringConversion	pending	
-Tests/Helper/TreeHelperTest.php	TreeHelperTest::testRenderSingleNode	pending	
-Tests/Helper/TreeHelperTest.php	TreeHelperTest::testRenderSingleNodeTree	pending	
-Tests/Helper/TreeHelperTest.php	TreeHelperTest::testRenderThreeLevelTree	pending	
-Tests/Helper/TreeHelperTest.php	TreeHelperTest::testRenderTreeWithComplexNodeNames	pending	
-Tests/Helper/TreeHelperTest.php	TreeHelperTest::testRenderTreeWithCycle	pending	
-Tests/Helper/TreeHelperTest.php	TreeHelperTest::testRenderTreeWithDuplicateNodeNames	pending	
-Tests/Helper/TreeHelperTest.php	TreeHelperTest::testRenderTwoLevelTree	pending	
-Tests/Helper/TreeHelperTest.php	TreeHelperTest::testRenderWideTree	pending	
-Tests/Helper/TreeHelperTest.php	TreeHelperTest::testRenderWithoutNode	pending	
-Tests/Helper/TreeNodeTest.php	TreeNodeTest::testAddingChildren	pending	
-Tests/Helper/TreeNodeTest.php	TreeNodeTest::testAddingChildrenAsString	pending	
-Tests/Helper/TreeNodeTest.php	TreeNodeTest::testAddingChildrenWithGenerators	pending	
-Tests/Helper/TreeNodeTest.php	TreeNodeTest::testNodeInitialization	pending	
-Tests/Helper/TreeNodeTest.php	TreeNodeTest::testRecursiveStructure	pending	
-Tests/Helper/TreeStyleTest.php	TreeStyleTest::testBoxDoubleStyle	pending	
-Tests/Helper/TreeStyleTest.php	TreeStyleTest::testBoxStyle	pending	
-Tests/Helper/TreeStyleTest.php	TreeStyleTest::testCompactStyle	pending	
-Tests/Helper/TreeStyleTest.php	TreeStyleTest::testCustomPrefix	pending	
-Tests/Helper/TreeStyleTest.php	TreeStyleTest::testDefaultStyle	pending	
-Tests/Helper/TreeStyleTest.php	TreeStyleTest::testLightStyle	pending	
-Tests/Helper/TreeStyleTest.php	TreeStyleTest::testMinimalStyle	pending	
-Tests/Helper/TreeStyleTest.php	TreeStyleTest::testRoundedStyle	pending	
+Tests/Helper/TreeHelperTest.php	TreeHelperTest::testCreateWithEmptyArray	ported	crates/console/tests/tree_helper.rs::testCreateWithEmptyArray
+Tests/Helper/TreeHelperTest.php	TreeHelperTest::testCreateWithNestedArray	ported	crates/console/tests/tree_helper.rs::testCreateWithNestedArray
+Tests/Helper/TreeHelperTest.php	TreeHelperTest::testCreateWithRoot	ported	crates/console/tests/tree_helper.rs::testCreateWithRoot
+Tests/Helper/TreeHelperTest.php	TreeHelperTest::testCreateWithoutRoot	ported	crates/console/tests/tree_helper.rs::testCreateWithoutRoot
+Tests/Helper/TreeHelperTest.php	TreeHelperTest::testRenderDeeplyNestedTree	ported	crates/console/tests/tree_helper.rs::testRenderDeeplyNestedTree
+Tests/Helper/TreeHelperTest.php	TreeHelperTest::testRenderEmptyTree	ported	crates/console/tests/tree_helper.rs::testRenderEmptyTree
+Tests/Helper/TreeHelperTest.php	TreeHelperTest::testRenderMultiLevelTree	ported	crates/console/tests/tree_helper.rs::testRenderMultiLevelTree
+Tests/Helper/TreeHelperTest.php	TreeHelperTest::testRenderNodeWithMultipleChildren	ported	crates/console/tests/tree_helper.rs::testRenderNodeWithMultipleChildren
+Tests/Helper/TreeHelperTest.php	TreeHelperTest::testRenderNodeWithMultipleChildrenWithStringConversion	ported	crates/console/tests/tree_helper.rs::testRenderNodeWithMultipleChildrenWithStringConversion
+Tests/Helper/TreeHelperTest.php	TreeHelperTest::testRenderSingleNode	ported	crates/console/tests/tree_helper.rs::testRenderSingleNode
+Tests/Helper/TreeHelperTest.php	TreeHelperTest::testRenderSingleNodeTree	ported	crates/console/tests/tree_helper.rs::testRenderSingleNodeTree
+Tests/Helper/TreeHelperTest.php	TreeHelperTest::testRenderThreeLevelTree	ported	crates/console/tests/tree_helper.rs::testRenderThreeLevelTree
+Tests/Helper/TreeHelperTest.php	TreeHelperTest::testRenderTreeWithComplexNodeNames	ported	crates/console/tests/tree_helper.rs::testRenderTreeWithComplexNodeNames
+Tests/Helper/TreeHelperTest.php	TreeHelperTest::testRenderTreeWithCycle	ported	crates/console/tests/tree_helper.rs::testRenderTreeWithCycle
+Tests/Helper/TreeHelperTest.php	TreeHelperTest::testRenderTreeWithDuplicateNodeNames	ported	crates/console/tests/tree_helper.rs::testRenderTreeWithDuplicateNodeNames
+Tests/Helper/TreeHelperTest.php	TreeHelperTest::testRenderTwoLevelTree	ported	crates/console/tests/tree_helper.rs::testRenderTwoLevelTree
+Tests/Helper/TreeHelperTest.php	TreeHelperTest::testRenderWideTree	ported	crates/console/tests/tree_helper.rs::testRenderWideTree
+Tests/Helper/TreeHelperTest.php	TreeHelperTest::testRenderWithoutNode	ported	crates/console/tests/tree_helper.rs::testRenderWithoutNode
+Tests/Helper/TreeNodeTest.php	TreeNodeTest::testAddingChildren	ported	crates/console/tests/tree_node.rs::testAddingChildren
+Tests/Helper/TreeNodeTest.php	TreeNodeTest::testAddingChildrenAsString	ported	crates/console/tests/tree_node.rs::testAddingChildrenAsString
+Tests/Helper/TreeNodeTest.php	TreeNodeTest::testAddingChildrenWithGenerators	ported	crates/console/tests/tree_node.rs::testAddingChildrenWithGenerators
+Tests/Helper/TreeNodeTest.php	TreeNodeTest::testNodeInitialization	ported	crates/console/tests/tree_node.rs::testNodeInitialization
+Tests/Helper/TreeNodeTest.php	TreeNodeTest::testRecursiveStructure	ported	crates/console/tests/tree_node.rs::testRecursiveStructure
+Tests/Helper/TreeStyleTest.php	TreeStyleTest::testBoxDoubleStyle	ported	crates/console/tests/tree_style.rs::testBoxDoubleStyle
+Tests/Helper/TreeStyleTest.php	TreeStyleTest::testBoxStyle	ported	crates/console/tests/tree_style.rs::testBoxStyle
+Tests/Helper/TreeStyleTest.php	TreeStyleTest::testCompactStyle	ported	crates/console/tests/tree_style.rs::testCompactStyle
+Tests/Helper/TreeStyleTest.php	TreeStyleTest::testCustomPrefix	ported	crates/console/tests/tree_style.rs::testCustomPrefix
+Tests/Helper/TreeStyleTest.php	TreeStyleTest::testDefaultStyle	ported	crates/console/tests/tree_style.rs::testDefaultStyle
+Tests/Helper/TreeStyleTest.php	TreeStyleTest::testLightStyle	ported	crates/console/tests/tree_style.rs::testLightStyle
+Tests/Helper/TreeStyleTest.php	TreeStyleTest::testMinimalStyle	ported	crates/console/tests/tree_style.rs::testMinimalStyle
+Tests/Helper/TreeStyleTest.php	TreeStyleTest::testRoundedStyle	ported	crates/console/tests/tree_style.rs::testRoundedStyle
 Tests/Input/ArgvInputTest.php	ArgvInputTest::testConstructor	ported	crates/console/tests/input_argv.rs::testConstructor
 Tests/Input/ArgvInputTest.php	ArgvInputTest::testGetFirstArgument	ported	crates/console/tests/input_argv.rs::testGetFirstArgument
 Tests/Input/ArgvInputTest.php	ArgvInputTest::testGetParameterOptionEqualSign	ported	crates/console/tests/input_argv.rs::testGetParameterOptionEqualSign

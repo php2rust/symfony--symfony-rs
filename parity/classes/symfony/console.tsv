@@ -117,9 +117,9 @@ Helper/TableRows.php	TableRows	12	ported	crates/console/src/helper/table.rs
 Helper/TableSeparator.php	TableSeparator	8	ported	crates/console/src/helper/table_cell.rs
 Helper/TableStyle.php	TableStyle	180	ported	crates/console/src/helper/table_style.rs
 Helper/TerminalInputHelper.php	TerminalInputHelper	85	ported	crates/console/src/helper/terminal_input_helper.rs
-Helper/TreeHelper.php	TreeHelper	68	pending	
-Helper/TreeNode.php	TreeNode	67	pending	
-Helper/TreeStyle.php	TreeStyle	50	pending	
+Helper/TreeHelper.php	TreeHelper	68	ported	crates/console/src/helper/tree_helper.rs
+Helper/TreeNode.php	TreeNode	67	ported	crates/console/src/helper/tree_node.rs
+Helper/TreeStyle.php	TreeStyle	50	ported	crates/console/src/helper/tree_style.rs
 Input/ArgvInput.php	ArgvInput	254	ported	crates/console/src/input/input.rs
 Input/ArrayInput.php	ArrayInput	124	ported	crates/console/src/input/input.rs
 Input/File/InputFile.php	InputFile	182	ported	crates/console/src/input/file/input_file.rs
