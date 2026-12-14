@@ -40,6 +40,8 @@ mod reset_services_listener_test;
 mod retry_test;
 mod routable_message_bus_test;
 mod router_context_middleware_test;
+mod run_command_failed_exception_test;
+mod run_command_message_handler_test;
 mod send_failed_message_for_retry_listener_test;
 mod send_failed_message_to_failure_transport_listener_test;
 mod send_message_middleware_test;

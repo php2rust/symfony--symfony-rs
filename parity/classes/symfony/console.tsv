@@ -85,7 +85,7 @@ Exception/InvalidOptionException.php	InvalidOptionException	16	ported	crates/con
 Exception/LogicException.php	LogicException	4	ported	crates/console/src/exception.rs
 Exception/MissingInputException.php	MissingInputException	4	ported	crates/console/src/exception.rs
 Exception/NamespaceNotFoundException.php	NamespaceNotFoundException	4	ported	crates/console/src/exception.rs
-Exception/RunCommandFailedException.php	RunCommandFailedException	13	pending	
+Exception/RunCommandFailedException.php	RunCommandFailedException	13	ported	crates/messenger/src/run_command/run_command_failed_exception.rs
 Exception/RuntimeException.php	RuntimeException	4	ported	crates/console/src/exception.rs
 Formatter/NullOutputFormatter.php	NullOutputFormatter	27	ported	crates/console/src/formatter/null_output_formatter.rs
 Formatter/NullOutputFormatterStyle.php	NullOutputFormatterStyle	23	ported	crates/console/src/formatter/null_output_formatter_style.rs
@@ -134,9 +134,9 @@ Input/StreamableInputInterface.php	StreamableInputInterface	6	ported	crates/cons
 Input/StringInput.php	StringInput	45	ported	crates/console/src/input/string_input.rs
 Interaction/Interaction.php	Interaction	29	ported	crates/console/src/interaction/interaction.rs
 Logger/ConsoleLogger.php	ConsoleLogger	79	ported	crates/console/src/logger/console_logger.rs
-Messenger/RunCommandContext.php	RunCommandContext	10	pending	
-Messenger/RunCommandMessage.php	RunCommandMessage	15	pending	
-Messenger/RunCommandMessageHandler.php	RunCommandMessageHandler	35	pending	
+Messenger/RunCommandContext.php	RunCommandContext	10	ported	crates/messenger/src/run_command/run_command_context.rs
+Messenger/RunCommandMessage.php	RunCommandMessage	15	ported	crates/messenger/src/run_command/run_command_message.rs
+Messenger/RunCommandMessageHandler.php	RunCommandMessageHandler	35	ported	crates/messenger/src/run_command/run_command_message_handler.rs
 Output/AnsiColorMode.php	AnsiColorMode	55	ported	crates/console/src/output/ansi_color_mode.rs
 Output/BufferedOutput.php	BufferedOutput	18	ported	crates/console/src/output/output.rs
 Output/CombinedOutput.php	CombinedOutput	93	ported	crates/console/src/output/test_output.rs

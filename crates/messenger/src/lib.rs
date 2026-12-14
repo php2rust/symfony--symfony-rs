@@ -28,6 +28,8 @@ pub mod message_bus;
 pub mod middleware;
 pub mod retry;
 pub mod routable_message_bus;
+#[cfg(feature = "console")]
+pub mod run_command;
 pub mod stamp;
 pub mod traceable_message_bus;
 pub mod transport;
