@@ -1,10 +1,12 @@
-//! MessagePartTest.php at symfony/mime v8.1.10. testSerialize waits for
-//! PHP `serialize()` of parts.
+//! MessagePartTest.php at symfony/mime v8.1.10. testSerialize uses
+//! `symfony_mime::serialization`.
 //!
 //! Upstream: symfony/mime Tests/Part/MessagePartTest.php
 
+use php_date::DateTimeImmutable;
 use symfony_mime::Email;
-use symfony_mime::part::MessagePart;
+use symfony_mime::part::{MessagePart, Part};
+use symfony_mime::serialization::{serialize_part, unserialize_part};
 
 use super::{headers, join, parameterized, unstructured};
 
@@ -50,4 +52,30 @@ fn testHeaders() {
         ]),
         p.get_prepared_headers().unwrap()
     );
+}
+
+#[test]
+fn testSerialize() {
+    let mut email = Email::new(None, None);
+    email
+        .date(DateTimeImmutable::new("now", None).unwrap())
+        .unwrap()
+        .from(["fabien@symfony.com"])
+        .unwrap()
+        .to(["you@example.com"])
+        .unwrap()
+        .text(Some("content".into()), "utf-8")
+        .unwrap();
+    let id = email.generate_message_id().unwrap();
+    email
+        .get_headers_mut()
+        .add_id_header("Message-ID", [id])
+        .unwrap();
+
+    let p = MessagePart::new(email).unwrap();
+    let expected = p.clone();
+    let n = unserialize_part(&serialize_part(&mut Part::Message(p)).unwrap())
+        .unwrap()
+        .unwrap();
+    assert_eq!(expected.to_string().unwrap(), n.to_string().unwrap());
 }

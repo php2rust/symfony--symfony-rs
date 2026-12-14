@@ -1,11 +1,13 @@
 //! RawMessageTest.php at symfony/mime v8.1.10. `provideMessages()` is
 //! [`messages`]: an `ArrayObject` and an array are lists of chunks, a
-//! generator an iterator. testSerialization waits for PHP serialization
-//! of messages.
+//! generator an iterator. testSerialization uses
+//! `symfony_mime::serialization`.
 //!
 //! Upstream: symfony/mime Tests/RawMessageTest.php
 
+use symfony_mime::AnyMessage;
 use symfony_mime::raw_message::RawMessage;
+use symfony_mime::serialization::{serialize_message, unserialize_message};
 use symfony_mime::stream::Stream;
 
 /// `provideMessages()`: the message, and whether it can be read again.
@@ -104,4 +106,23 @@ fn testDestructClosesResource() {
     drop(message);
 
     assert!(handle.is_closed());
+}
+
+#[test]
+fn testSerialization() {
+    let reread = |message: &RawMessage| {
+        let mut message = AnyMessage::Raw(message.clone());
+        let message = unserialize_message(&serialize_message(&mut message).unwrap())
+            .unwrap()
+            .unwrap();
+        String::from_utf8(message.to_string().unwrap()).unwrap()
+    };
+    for (name, message, support_reuse) in messages() {
+        assert_eq!("some string", reread(&message), "{name}");
+
+        if support_reuse {
+            // calling methods more than once work
+            assert_eq!("some string", reread(&message), "{name}");
+        }
+    }
 }

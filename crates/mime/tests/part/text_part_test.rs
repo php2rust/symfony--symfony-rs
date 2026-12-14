@@ -1,20 +1,24 @@
 //! TextPartTest.php at symfony/mime v8.1.10. A resource is a
 //! `symfony_mime::stream::Stream`. testConstructorWithNonStringOrResource
-//! is `n/a` (Rust's types refuse a `stdClass` body); the `serialize()`
-//! tests wait for PHP serialization of parts.
+//! is `n/a` (Rust's types refuse a `stdClass` body). The `serialize()`
+//! tests use `symfony_mime::serialization`.
 //!
 //! Upstream: symfony/mime Tests/Part/TextPartTest.php
 
 use std::io::Read;
 use std::sync::Arc;
 
-use php_value::base64;
+use php_value::{PhpArray, Value, base64};
+use symfony_mime::Class;
 use symfony_mime::encoder::{ContentEncoderInterface, EncoderInterface};
-use symfony_mime::part::{File, TextPart};
+use symfony_mime::part::{File, Part, TextPart};
+use symfony_mime::serialization::{
+    serialize_part, serialize_part_data, serialize_payload, unserialize_part,
+};
 use symfony_mime::stream::Stream;
 
 use super::{headers, join, parameterized, unstructured};
-use crate::common::fixture;
+use crate::common::{fixture, gadget, std_class};
 
 #[test]
 fn testConstructor() {
@@ -202,4 +206,57 @@ fn testCustomEncoding() {
         ]),
         p.get_prepared_headers().unwrap()
     );
+}
+
+#[test]
+fn testSerialize() {
+    let mut p = TextPart::plain(Stream::memory("Text content")).unwrap();
+    p.get_headers_mut().add_text_header("foo", "bar").unwrap();
+    let expected = p.clone();
+    let mut p = Part::Text(p);
+    let n = unserialize_part(&serialize_part(&mut p).unwrap())
+        .unwrap()
+        .unwrap();
+    assert_eq!(expected.to_string().unwrap(), p.to_string().unwrap());
+    assert_eq!(expected.to_string().unwrap(), n.to_string().unwrap());
+}
+
+/// `(new TextPart('body content'))->__serialize()`.
+fn template() -> PhpArray {
+    serialize_part_data(&mut TextPart::plain("body content").unwrap().into()).unwrap()
+}
+
+/// `provideTrampolineKeys()`.
+const TRAMPOLINE_KEYS: [&str; 5] = ["charset", "subtype", "disposition", "name", "encoding"];
+
+#[test]
+fn testUnserializeRejectsObjectInTypedStringProperty() {
+    for key in TRAMPOLINE_KEYS {
+        let mut template = template();
+        template.insert(key, gadget("TextPartTestToStringGadget"));
+        let e = unserialize_part(&serialize_payload(TextPart::CLASS, &template)).unwrap_err();
+        assert_eq!(Class::BadMethodCall, e.class(), "{key}");
+    }
+}
+
+/// `provideNonStringValues()`.
+fn non_string_values() -> Vec<(String, &'static str, Value)> {
+    let mut values = Vec::new();
+    for key in TRAMPOLINE_KEYS {
+        values.push((format!("{key} int"), key, Value::Int(123)));
+        values.push((format!("{key} object"), key, std_class()));
+    }
+    values.push(("subtype null".to_owned(), "subtype", Value::Null));
+    values.push(("encoding null".to_owned(), "encoding", Value::Null));
+    values
+}
+
+#[test]
+fn testUnserializeRejectsNonStringValue() {
+    for (name, key, value) in non_string_values() {
+        let mut template = template();
+        template.insert(key, value);
+        let e = unserialize_part(&serialize_payload(TextPart::CLASS, &template)).unwrap_err();
+        assert_eq!(Class::BadMethodCall, e.class(), "{name}");
+    }
 }

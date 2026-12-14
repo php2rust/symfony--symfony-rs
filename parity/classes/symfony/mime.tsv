@@ -9,7 +9,7 @@ Crypto/SMimeEncrypter.php	SMimeEncrypter	35	pending
 Crypto/SMimeSigner.php	SMimeSigner	34	pending	
 DependencyInjection/AddMimeTypeGuesserPass.php	AddMimeTypeGuesserPass	21	ported	crates/mime/src/dependency_injection/add_mime_type_guesser_pass.rs
 DraftEmail.php	DraftEmail	20	ported	crates/mime/src/email.rs
-Email.php	Email	335	ported	crates/mime/src/email.rs
+Email.php	Email	335	ported	crates/mime/src/email.rs crates/mime/src/serialization.rs
 Encoder/AddressEncoderInterface.php	AddressEncoderInterface	6	ported	crates/mime/src/encoder.rs
 Encoder/Base64ContentEncoder.php	Base64ContentEncoder	26	ported	crates/mime/src/encoder/base64.rs
 Encoder/Base64Encoder.php	Base64Encoder	17	ported	crates/mime/src/encoder/base64.rs
@@ -44,7 +44,7 @@ Header/UnstructuredHeader.php	UnstructuredHeader	30	ported	crates/mime/src/heade
 HtmlToTextConverter/DefaultHtmlToTextConverter.php	DefaultHtmlToTextConverter	8	pending	
 HtmlToTextConverter/HtmlToTextConverterInterface.php	HtmlToTextConverterInterface	5	pending	
 HtmlToTextConverter/LeagueHtmlToMarkdownConverter.php	LeagueHtmlToMarkdownConverter	18	pending	
-Message.php	Message	111	ported	crates/mime/src/message.rs
+Message.php	Message	111	ported	crates/mime/src/message.rs crates/mime/src/serialization.rs
 MessageConverter.php	MessageConverter	87	ported	crates/mime/src/message_converter.rs
 MimeTypeGuesserInterface.php	MimeTypeGuesserInterface	6	ported	crates/mime/src/mime_types.rs
 MimeTypes.php	MimeTypes	3796	ported	crates/mime/src/map.rs crates/mime/src/mime_types.rs
@@ -61,7 +61,7 @@ Part/Multipart/MixedPart.php	MixedPart	9	ported	crates/mime/src/part/abstract_mu
 Part/Multipart/RelatedPart.php	RelatedPart	49	ported	crates/mime/src/part/abstract_multipart_part.rs
 Part/SMimePart.php	SMimePart	82	ported	crates/mime/src/part/smime_part.rs
 Part/TextPart.php	TextPart	201	ported	crates/mime/src/part/text_part.rs
-RawMessage.php	RawMessage	71	ported	crates/mime/src/raw_message.rs
+RawMessage.php	RawMessage	71	ported	crates/mime/src/raw_message.rs crates/mime/src/serialization.rs
 Test/Constraint/EmailAddressContains.php	EmailAddressContains	39	ported	crates/mime/src/test/constraint/email_address_contains.rs
 Test/Constraint/EmailAttachmentCount.php	EmailAttachmentCount	26	ported	crates/mime/src/test/constraint/email_attachment_count.rs
 Test/Constraint/EmailHasHeader.php	EmailHasHeader	25	ported	crates/mime/src/test/constraint/email_has_header.rs
