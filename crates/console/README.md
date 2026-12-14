@@ -95,8 +95,9 @@ refer to the symfony-rs plan, where this crate came from.
 ## Differences
 
 - Not ported yet (M7): signals and alarms, the container in Application,
-  `SingleCommandApplication`, the Uid value
-  resolver, question constraints (`setConstraints()` and `#[Ask(constraints: ...)]`, symfony/validator),
+  `SingleCommandApplication` (the Uid value resolver is symfony-uid's,
+  behind its `console` feature, and not among the default resolvers),
+  question constraints (`setConstraints()` and `#[Ask(constraints: ...)]`, symfony/validator),
   `TraceableValueResolverTest` (its resolver yields from a
   generator),
   and the `_complete` and

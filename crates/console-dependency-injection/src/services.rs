@@ -8,8 +8,8 @@
 //! arguments, as PHP's `foreach` reaches them then, not when the
 //! container makes it.
 //!
-//! `UidValueResolver` is not ported (no symfony/uid in the console
-//! port): its service resolves nothing. `MapInputValueResolver` validates with the validator
+//! `UidValueResolver` is symfony-uid's (it depends on console).
+//! `MapInputValueResolver` validates with the validator
 //! service only through [`map_input_value_resolver`]'s `validator_of`
 //! (`FrameworkBundle` gives symfony/validator's).
 //!
@@ -35,7 +35,6 @@ use symfony_console::argument_resolver::value_resolver::map_input_value_resolver
 use symfony_console::argument_resolver::value_resolver::service_value_resolver::ServiceValueResolver;
 use symfony_console::argument_resolver::value_resolver::value_resolver_interface::ValueResolverInterface;
 use symfony_console::argument_resolver::value_resolver::variadic_value_resolver::VariadicValueResolver;
-use symfony_console::attribute::reflection::reflection_member::ReflectionMember;
 use symfony_console::command::invokable_command::Function;
 use symfony_console::exception::{ConsoleError, Result as ConsoleResult};
 use symfony_console::input::input::Input;
@@ -44,6 +43,7 @@ use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry}
 use symfony_dependency_injection::service_locator::ServiceLocator;
 use symfony_dependency_injection::service_object::initialize_lazy_object;
 use symfony_dependency_injection::{Error, ErrorKind, Result};
+use symfony_uid::uid_value_resolver::UidValueResolver;
 
 use crate::VALUE_RESOLVER_INTERFACE;
 use crate::lazy_command::console_error;
@@ -138,25 +138,6 @@ impl PhpObject for ArgumentResolverObject {
         let class = class.trim_start_matches('\\');
         class.eq_ignore_ascii_case(ARGUMENT_RESOLVER)
             || class.eq_ignore_ascii_case(ARGUMENT_RESOLVER_INTERFACE)
-    }
-}
-
-/// A value resolver whose class is not ported: it resolves nothing.
-#[derive(Debug, Clone, Copy)]
-struct UnportedValueResolver(&'static str);
-
-impl ValueResolverInterface for UnportedValueResolver {
-    fn class(&self) -> &str {
-        self.0
-    }
-
-    fn resolve(
-        &self,
-        _argument_name: &str,
-        _input: &Input,
-        _member: &ReflectionMember<'_>,
-    ) -> ConsoleResult<Vec<Value>> {
-        Ok(Vec::new())
     }
 }
 
@@ -477,8 +458,6 @@ pub fn register_classes(registry: &mut ClassRegistry) {
         Ok(ValueResolverObject::value(InputFileValueResolver))
     });
     add(registry, UID_VALUE_RESOLVER, resolver, |_| {
-        Ok(ValueResolverObject::value(UnportedValueResolver(
-            UID_VALUE_RESOLVER,
-        )))
+        Ok(ValueResolverObject::value(UidValueResolver))
     });
 }

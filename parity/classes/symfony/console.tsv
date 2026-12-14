@@ -13,7 +13,7 @@ ArgumentResolver/ValueResolver/InputFileValueResolver.php	InputFileValueResolver
 ArgumentResolver/ValueResolver/MapInputValueResolver.php	MapInputValueResolver	88	ported	crates/console/src/argument_resolver/value_resolver/map_input_value_resolver.rs
 ArgumentResolver/ValueResolver/ServiceValueResolver.php	ServiceValueResolver	51	ported	crates/console/src/argument_resolver/value_resolver/service_value_resolver.rs
 ArgumentResolver/ValueResolver/TraceableValueResolver.php	TraceableValueResolver	22	ported	crates/console/src/argument_resolver/value_resolver/traceable_value_resolver.rs
-ArgumentResolver/ValueResolver/UidValueResolver.php	UidValueResolver	55	pending	
+ArgumentResolver/ValueResolver/UidValueResolver.php	UidValueResolver	55	ported	crates/uid/src/uid_value_resolver.rs
 ArgumentResolver/ValueResolver/ValueResolverInterface.php	ValueResolverInterface	7	ported	crates/console/src/argument_resolver/value_resolver/value_resolver_interface.rs
 ArgumentResolver/ValueResolver/VariadicValueResolver.php	VariadicValueResolver	29	ported	crates/console/src/argument_resolver/value_resolver/variadic_value_resolver.rs
 Attribute/Argument.php	Argument	69	ported	crates/console/src/attribute/argument.rs
