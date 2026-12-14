@@ -4194,6 +4194,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "symfony-process"
+version = "0.1.0"
+dependencies = [
+ "php2rust-value",
+ "rstest",
+ "rustix",
+]
+
+[[package]]
 name = "symfony-property-access"
 version = "0.1.0"
 dependencies = [

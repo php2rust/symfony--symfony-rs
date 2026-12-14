@@ -1,24 +1,24 @@
 # symfony/process at 08aa69fa0998bb65a089f9e148a2c0f8b391398e: upstream file	classes	code lines	status	rust files
-Exception/ExceptionInterface.php	ExceptionInterface	4	pending	
-Exception/InvalidArgumentException.php	InvalidArgumentException	4	pending	
-Exception/LogicException.php	LogicException	4	pending	
-Exception/ProcessFailedException.php	ProcessFailedException	30	pending	
-Exception/ProcessSignaledException.php	ProcessSignaledException	18	pending	
-Exception/ProcessStartFailedException.php	ProcessStartFailedException	23	pending	
-Exception/ProcessTimedOutException.php	ProcessTimedOutException	37	pending	
-Exception/RunProcessFailedException.php	RunProcessFailedException	9	pending	
-Exception/RuntimeException.php	RuntimeException	4	pending	
-ExecutableFinder.php	ExecutableFinder	57	pending	
-InputStream.php	InputStream	49	pending	
-Messenger/RunProcessContext.php	RunProcessContext	16	pending	
-Messenger/RunProcessMessage.php	RunProcessMessage	23	pending	
-Messenger/RunProcessMessageHandler.php	RunProcessMessageHandler	19	pending	
-PhpExecutableFinder.php	PhpExecutableFinder	56	pending	
+Exception/ExceptionInterface.php	ExceptionInterface	4	ported	crates/process/src/exception.rs
+Exception/InvalidArgumentException.php	InvalidArgumentException	4	ported	crates/process/src/exception.rs
+Exception/LogicException.php	LogicException	4	ported	crates/process/src/exception.rs
+Exception/ProcessFailedException.php	ProcessFailedException	30	ported	crates/process/src/exception.rs
+Exception/ProcessSignaledException.php	ProcessSignaledException	18	ported	crates/process/src/exception.rs
+Exception/ProcessStartFailedException.php	ProcessStartFailedException	23	ported	crates/process/src/exception.rs
+Exception/ProcessTimedOutException.php	ProcessTimedOutException	37	ported	crates/process/src/exception.rs
+Exception/RunProcessFailedException.php	RunProcessFailedException	9	ported	crates/process/src/exception.rs
+Exception/RuntimeException.php	RuntimeException	4	ported	crates/process/src/exception.rs
+ExecutableFinder.php	ExecutableFinder	57	ported	crates/process/src/executable_finder.rs
+InputStream.php	InputStream	49	ported	crates/process/src/input_stream.rs
+Messenger/RunProcessContext.php	RunProcessContext	16	ported	crates/process/src/messenger.rs
+Messenger/RunProcessMessage.php	RunProcessMessage	23	ported	crates/process/src/messenger.rs
+Messenger/RunProcessMessageHandler.php	RunProcessMessageHandler	19	ported	crates/process/src/messenger.rs
+PhpExecutableFinder.php	PhpExecutableFinder	56	ported	crates/process/src/php_executable_finder.rs
 PhpProcess.php	PhpProcess	38	pending	
 PhpSubprocess.php	PhpSubprocess	89	pending	
-Pipes/AbstractPipes.php	AbstractPipes	147	pending	
-Pipes/PipesInterface.php	PipesInterface	11	pending	
-Pipes/UnixPipes.php	UnixPipes	99	pending	
+Pipes/AbstractPipes.php	AbstractPipes	147	ported	crates/process/src/pipes.rs
+Pipes/PipesInterface.php	PipesInterface	11	ported	crates/process/src/pipes.rs
+Pipes/UnixPipes.php	UnixPipes	99	ported	crates/process/src/pipes.rs
 Pipes/WindowsPipes.php	WindowsPipes	137	pending	
-Process.php	Process	955	pending	
-ProcessUtils.php	ProcessUtils	30	pending	
+Process.php	Process	955	ported	crates/process/src/process.rs
+ProcessUtils.php	ProcessUtils	30	ported	crates/process/src/process_utils.rs
