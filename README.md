@@ -49,7 +49,7 @@ included, with 0 failed and 3 ignored (December 8, 2026, after
 | [`symfony-mime`](crates/mime/README.md) | `symfony/mime` | MimeTypes and its guessers (the `file` command, and finfo on a pure-Rust libmagic); encoders, headers, parts, `Message` and `Email` |
 | [`symfony-object-mapper`](crates/object-mapper/README.md) | `symfony/object-mapper` | Object to object mapping with `#[Map]` (targets, sources, conditions, transforms, class maps, lazy nested objects), the conditions, `MapCollection`, `ReverseMappingPass` (feature `dependency-injection`), and the small PHP class runtime the mapped objects live in |
 | [`symfony-scheduler`](crates/scheduler/README.md) | `symfony/scheduler` | Recurring messages and their triggers (periodical, cron with hashed expressions, callback, jitter, excluded times), `Schedule`, the `Checkpoint` shared by workers through a lock and a cache, `MessageGenerator`, `Scheduler` with its events, the Messenger transport and event listener, the trigger normalizer, `AddScheduleMessengerPass` and `debug:scheduler` |
-| [`symfony-json-streamer`](crates/json-streamer/README.md) | `symfony/json-streamer` | JSON streams: the lexer, splitter and decoder of the stream reader, the date value object transformers (more to come) |
+| [`symfony-json-streamer`](crates/json-streamer/README.md) | `symfony/json-streamer` | JSON streams: JsonStreamWriter and JsonStreamReader (they run the data model), the generated PHP files, the cache warmer and the compiler passes |
 | [`symfony-workflow`](crates/workflow/README.md) | `symfony/workflow` | Workflows and state machines: `Definition`, `Marking`, arcs with weights, the guard and transition events, transition blockers, `MethodMarkingStore`, `Registry`, the validators, `AuditTrailListener`, the listener attributes, the Graphviz, Mermaid and PlantUML dumpers, `GuardListener` (feature `security`), `TraceableWorkflow`, `ListenerExtractor`, the compiler passes and run-time constructors (feature `dependency-injection`), `WorkflowDataCollector` (feature `data-collector`), `workflow:dump` (feature `console`) |
 | [`symfony-config`](crates/config/README.md) | `symfony/config` | Definition, Builder, dumpers, XmlUtils, loaders, resources, ConfigCache |
 | `symfony-console` | `symfony/console` | The Yaml and Dotenv commands use the [workspace Console crate](crates/console) |
@@ -278,14 +278,14 @@ percentage; later changes are authoritative in `parity/`):
 | symfony/filesystem | 157 | 75 | 0 | 82 |
 | symfony/finder | 143 | 139 | 4 | 0 |
 | symfony/form | 2,734 | 1,738 | 3 | 993 |
-| symfony/framework-bundle | 1,089 | 1,069 | 7 | 13 |
+| symfony/framework-bundle | 1,089 | 1,072 | 7 | 10 |
 | symfony/html-sanitizer | 73 | 0 | 0 | 73 |
 | symfony/http-client-contracts | 0 | 0 | 0 | 0 |
 | symfony/http-client | 941 | 795 | 145 | 1 |
 | symfony/http-foundation | 959 | 814 | 16 | 129 |
 | symfony/http-kernel | 1,045 | 1,007 | 19 | 19 |
 | symfony/intl | 209 | 183 | 26 | 0 |
-| symfony/json-streamer | 212 | 197 | 3 | 12 |
+| symfony/json-streamer | 212 | 208 | 3 | 1 |
 | symfony/mailer | 125 | 124 | 1 | 0 |
 | symfony/mime | 395 | 379 | 16 | 0 |
 | symfony/monolog-bridge | 75 | 0 | 0 | 75 |
@@ -319,7 +319,7 @@ percentage; later changes are authoritative in `parity/`):
 | symfony/web-profiler-bundle | 90 | 0 | 0 | 90 |
 | symfony/workflow | 161 | 161 | 0 | 0 |
 | symfony/yaml | 342 | 341 | 1 | 0 |
-| **Total** | **23,268** | **18,345** | **545** | **4,378** |
+| **Total** | **23,268** | **18,359** | **545** | **4,364** |
 
 The packages that moved to their own php2rust repositories keep their test
 manifests there. Snapshot of those manifests, December 10, 2026 (each

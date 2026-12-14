@@ -583,6 +583,18 @@ $cases = [
         // SchedulerTest's runs, each on a fresh kernel as each test has.
         'scheduler_runs' => true,
     ],
+    'JsonStreamer' => [
+        // The writer and the reader read the types with type-info (and
+        // phpdoc-parser for the generic types).
+        'requires' => ['symfony/json-streamer', 'symfony/type-info', 'phpstan/phpdoc-parser'],
+        'var_dir' => 'FBJsonStreamerTest',
+        'kernels' => [
+            'config.yml' => ['config.yml', 'fbjsonstreamertestjsonstreamer', false],
+            'config.yml debug' => ['config.yml', 'fbjsonstreamertestjsonstreamer', true],
+        ],
+        // JsonStreamerTest's write, read and cache warm-up.
+        'json_streamer_runs' => true,
+    ],
     'ConsoleProfiler' => [
         'requires' => ['symfony/console', 'symfony/stopwatch'],
         'var_dir' => 'FBConsoleProfilerTest',
@@ -1185,6 +1197,41 @@ foreach ($case['kernels'] as $key => [$rootConfig, $environment, $debug]) {
             'same' => $test->get('scheduler_custom_receiver') === $test->get('receivers')->get('scheduler_custom_receiver'),
         ];
         $kernels[$key]['scheduler_runs'] = $runs;
+    }
+    // JsonStreamerTest: what the writer writes, what the reader reads
+    // (the object's class and properties) and, in debug, the files the
+    // cache warmer writes.
+    if (isset($case['json_streamer_runs'])) {
+        $app = 'Symfony\\Bundle\\FrameworkBundle\\Tests\\Functional\\app\\JsonStreamer\\';
+        $test = $container->get('test.service_container');
+        $type = Symfony\Component\TypeInfo\Type::object($app.'Dto\\Dummy');
+        $runs = [];
+        if (!$debug) {
+            $dummy = new ($app.'Dto\\Dummy')();
+            $dummy->height = new ($app.'Height')(10, 'meters');
+            $runs['write'] = (string) $test->get('json_streamer.stream_writer.alias')->write($dummy, $type);
+            $read = $test->get('json_streamer.stream_reader.alias')->read('{"@name": "DUMMY", "range": "0..1", "height": "10 meters"}', $type);
+            $runs['read'] = [
+                'class' => $read::class,
+                'name' => $read->name,
+                'range' => $read->range,
+                'height' => [$read->height::class, $read->height->value, $read->height->unit],
+            ];
+        } else {
+            $dir = sprintf('%s/json_streamer/stream_writer/', $container->getParameter('kernel.cache_dir'));
+            $fs->remove($dir);
+            $test->get('json_streamer.cache_warmer.streamer.alias')->warmUp($container->getParameter('kernel.cache_dir'));
+            $names = array_map('basename', glob($dir.'/*'));
+            sort($names);
+            $runs['warm_up'] = [
+                'exists' => file_exists($dir),
+                'files' => $names,
+                'php' => count(glob($dir.'/*.php')),
+                'meta' => count(glob($dir.'/*.php.meta')),
+                'meta_json' => count(glob($dir.'/*.php.meta.json')),
+            ];
+        }
+        $kernels[$key]['json_streamer_runs'] = $runs;
     }
     if (isset($case['object_mapper_runs'])) {
         $fixtures = 'Symfony\\Bundle\\FrameworkBundle\\Tests\\Fixtures\\ObjectMapper\\';

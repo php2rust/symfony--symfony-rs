@@ -55,6 +55,17 @@ impl StreamReaderGenerator {
         }
     }
 
+    /// The generator with `$configCacheFactory`.
+    #[cfg(feature = "config")]
+    #[must_use]
+    pub fn with_cache_factory(
+        mut self,
+        cache_factory: Option<crate::streamer_dumper::CacheFactory>,
+    ) -> Self {
+        self.dumper.set_cache_factory(cache_factory);
+        self
+    }
+
     pub(crate) fn ids(&self) -> Arc<ValueObjectTransformerIds> {
         Arc::clone(
             self.value_object_transformer_ids

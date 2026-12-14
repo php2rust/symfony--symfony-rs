@@ -1,8 +1,8 @@
 # symfony/json-streamer at 20acdd40b0e2f1703b522a045488e9a494c7601d: upstream file	classes	code lines	status	rust files
-Attribute/JsonStreamable.php	JsonStreamable	10	pending	
+Attribute/JsonStreamable.php	JsonStreamable	10	ported	crates/json-streamer/src/attribute/json_streamable.rs
 Attribute/StreamedName.php	StreamedName	13	ported	crates/json-streamer/src/attribute/streamed_name.rs
 Attribute/ValueTransformer.php	ValueTransformer	33	ported	crates/json-streamer/src/attribute/value_transformer.rs
-CacheWarmer/StreamerCacheWarmer.php	StreamerCacheWarmer	80	pending	
+CacheWarmer/StreamerCacheWarmer.php	StreamerCacheWarmer	80	ported	crates/json-streamer/src/cache_warmer.rs
 DataModel/Read/BackedEnumNode.php	BackedEnumNode	17	ported	crates/json-streamer/src/data_model/read.rs
 DataModel/Read/CollectionNode.php	CollectionNode	22	ported	crates/json-streamer/src/data_model/read.rs
 DataModel/Read/CompositeNode.php	CompositeNode	41	ported	crates/json-streamer/src/data_model/read.rs
@@ -15,8 +15,8 @@ DataModel/Write/CompositeNode.php	CompositeNode	49	ported	crates/json-streamer/s
 DataModel/Write/DataModelNodeInterface.php	DataModelNodeInterface	9	ported	crates/json-streamer/src/data_model/write.rs
 DataModel/Write/ObjectNode.php	ObjectNode	45	ported	crates/json-streamer/src/data_model/write.rs
 DataModel/Write/ScalarNode.php	ScalarNode	26	ported	crates/json-streamer/src/data_model/write.rs
-DependencyInjection/StreamablePass.php	StreamablePass	22	pending	
-DependencyInjection/TransformerPass.php	TransformerPass	39	pending	
+DependencyInjection/StreamablePass.php	StreamablePass	22	ported	crates/json-streamer/src/dependency_injection/streamable_pass.rs
+DependencyInjection/TransformerPass.php	TransformerPass	39	ported	crates/json-streamer/src/dependency_injection/transformer_pass.rs
 Exception/ExceptionInterface.php	ExceptionInterface	4	ported	crates/json-streamer/src/exception.rs
 Exception/InvalidArgumentException.php	InvalidArgumentException	4	ported	crates/json-streamer/src/exception.rs
 Exception/InvalidStreamException.php	InvalidStreamException	4	ported	crates/json-streamer/src/exception.rs

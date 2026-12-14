@@ -113,6 +113,9 @@ twox-hash = { version = "2.1.5", default-features = false, features = ["xxhash64
 # The scheduler services (scheduler.php), AddScheduleMessengerPass and
 # what it defines for each schedule.
 symfony-scheduler = { path = "../scheduler", features = ["dependency-injection"] }
+# The json-streamer services (json_streamer.php), StreamablePass and
+# TransformerPass.
+symfony-json-streamer = { path = "../json-streamer", features = ["dependency-injection"] }
 # The traces of HttpClientAssertionsTrait (src/test/http_client_assertions.rs)
 # are var-dumper Data; also PHPUnit's assertStringMatchesFormat() in
 # tests/container_debug_command_test.rs.
@@ -153,6 +156,8 @@ psr-cache = { workspace = true }
 symfony-deprecation-contracts = { workspace = true }
 # The security kernel (tests/security_recorded.rs): SecurityBundle.
 symfony-security-bundle = { path = "../security-bundle" }
+# The classes of JsonStreamerTest's app (tests/json_streamer_test.rs).
+symfony-php-classes = { path = "../php-classes" }
 
 [lints]
 workspace = true

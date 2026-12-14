@@ -33,8 +33,27 @@ twox-hash = { version = "2.1.5", default-features = false, features = ["xxhash3_
 symfony-php-classes = { path = "../php-classes" }
 # The deprecated classes' `trigger_deprecation()`.
 symfony-deprecation-contracts = { workspace = true }
+# The cache warmer's logger (`Psr\Log\LoggerInterface`).
+psr-log = { workspace = true }
+# The config cache the generated files are written through (feature
+# `config`; upstream takes an optional ConfigCacheFactoryInterface).
+symfony-config = { path = "../config", optional = true }
+# The compiler passes and the services' run-time constructors (feature
+# `dependency-injection`).
+symfony-dependency-injection = { path = "../dependency-injection", optional = true }
+
+[features]
+config = ["dep:symfony-config"]
+# StreamablePass, TransformerPass and the constructors of the services
+# FrameworkBundle's json_streamer.php defines (src/dependency_injection).
+dependency-injection = [
+  "dep:symfony-dependency-injection",
+  "config",
+  "symfony-type-info/dependency-injection",
+]
 
 [dev-dependencies]
+symfony-config = { path = "../config" }
 symfony-type-info = { path = "../type-info" }
 symfony-php-classes = { path = "../php-classes" }
 php-value = { workspace = true, features = ["vectors"] }

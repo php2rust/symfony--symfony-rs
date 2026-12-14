@@ -2043,6 +2043,7 @@ crates/framework-bundle/tests/functional_test_bundle.rs	symfony/framework-bundle
 crates/framework-bundle/tests/functional_uid_controller.rs	symfony/framework-bundle	Tests/Functional/Bundle/TestBundle/Controller/UidController.php	2332352f43f6689c3b1289ca0bb324c006f906c3
 crates/framework-bundle/tests/http_client_test.rs	symfony/framework-bundle	Tests/Functional/HttpClientTest.php	2332352f43f6689c3b1289ca0bb324c006f906c3
 crates/framework-bundle/tests/json_path_pass.rs	symfony/framework-bundle	Tests/DependencyInjection/Compiler/JsonPathPassTest.php	2332352f43f6689c3b1289ca0bb324c006f906c3
+crates/framework-bundle/tests/json_streamer_test.rs	symfony/framework-bundle	Tests/Functional/JsonStreamerTest.php	2332352f43f6689c3b1289ca0bb324c006f906c3
 crates/framework-bundle/tests/kernel_browser_test.rs	symfony/framework-bundle	Tests/KernelBrowserTest.php	2332352f43f6689c3b1289ca0bb324c006f906c3
 crates/framework-bundle/tests/kernel_test_case_fresh_cache_test.rs	symfony/framework-bundle	Tests/Functional/KernelTestCaseFreshCacheTest.php	2332352f43f6689c3b1289ca0bb324c006f906c3
 crates/framework-bundle/tests/kernel_test_case_http_cache_test.rs	symfony/framework-bundle	Tests/Test/KernelTestCaseHttpCacheTest.php	2332352f43f6689c3b1289ca0bb324c006f906c3
@@ -2746,8 +2747,10 @@ crates/intl/tests/resource_bundle_test_case.rs	symfony/intl	Tests/ResourceBundle
 crates/intl/tests/ring_buffer_test.rs	symfony/intl	Tests/Data/Util/RingBufferTest.php	9a8ba3a0af4db32bf228ca841c319d5dc97f7d02
 crates/intl/tests/scripts_test.rs	symfony/intl	Tests/ScriptsTest.php	9a8ba3a0af4db32bf228ca841c319d5dc97f7d02
 crates/intl/tests/timezones_test.rs	symfony/intl	Tests/TimezonesTest.php	9a8ba3a0af4db32bf228ca841c319d5dc97f7d02
+crates/json-streamer/src/attribute/json_streamable.rs	symfony/json-streamer	Attribute/JsonStreamable.php	20acdd40b0e2f1703b522a045488e9a494c7601d
 crates/json-streamer/src/attribute/streamed_name.rs	symfony/json-streamer	Attribute/StreamedName.php	20acdd40b0e2f1703b522a045488e9a494c7601d
 crates/json-streamer/src/attribute/value_transformer.rs	symfony/json-streamer	Attribute/ValueTransformer.php	20acdd40b0e2f1703b522a045488e9a494c7601d
+crates/json-streamer/src/cache_warmer.rs	symfony/json-streamer	CacheWarmer/StreamerCacheWarmer.php	20acdd40b0e2f1703b522a045488e9a494c7601d
 crates/json-streamer/src/data_model/read.rs	symfony/json-streamer	DataModel/Read/DataModelNodeInterface.php	20acdd40b0e2f1703b522a045488e9a494c7601d
 crates/json-streamer/src/data_model/read.rs	symfony/json-streamer	DataModel/Read/BackedEnumNode.php	20acdd40b0e2f1703b522a045488e9a494c7601d
 crates/json-streamer/src/data_model/read.rs	symfony/json-streamer	DataModel/Read/CollectionNode.php	20acdd40b0e2f1703b522a045488e9a494c7601d
@@ -2760,6 +2763,8 @@ crates/json-streamer/src/data_model/write.rs	symfony/json-streamer	DataModel/Wri
 crates/json-streamer/src/data_model/write.rs	symfony/json-streamer	DataModel/Write/CompositeNode.php	20acdd40b0e2f1703b522a045488e9a494c7601d
 crates/json-streamer/src/data_model/write.rs	symfony/json-streamer	DataModel/Write/ObjectNode.php	20acdd40b0e2f1703b522a045488e9a494c7601d
 crates/json-streamer/src/data_model/write.rs	symfony/json-streamer	DataModel/Write/ScalarNode.php	20acdd40b0e2f1703b522a045488e9a494c7601d
+crates/json-streamer/src/dependency_injection/streamable_pass.rs	symfony/json-streamer	DependencyInjection/StreamablePass.php	20acdd40b0e2f1703b522a045488e9a494c7601d
+crates/json-streamer/src/dependency_injection/transformer_pass.rs	symfony/json-streamer	DependencyInjection/TransformerPass.php	20acdd40b0e2f1703b522a045488e9a494c7601d
 crates/json-streamer/src/exception.rs	symfony/json-streamer	Exception/ExceptionInterface.php	20acdd40b0e2f1703b522a045488e9a494c7601d
 crates/json-streamer/src/exception.rs	symfony/json-streamer	Exception/InvalidArgumentException.php	20acdd40b0e2f1703b522a045488e9a494c7601d
 crates/json-streamer/src/exception.rs	symfony/json-streamer	Exception/InvalidStreamException.php	20acdd40b0e2f1703b522a045488e9a494c7601d
@@ -2798,9 +2803,12 @@ crates/json-streamer/src/value_transformer/value_transformer_interface.rs	symfon
 crates/json-streamer/src/write/php_generator.rs	symfony/json-streamer	Write/PhpGenerator.php	20acdd40b0e2f1703b522a045488e9a494c7601d
 crates/json-streamer/src/write/stream_writer_generator.rs	symfony/json-streamer	Write/StreamWriterGenerator.php	20acdd40b0e2f1703b522a045488e9a494c7601d
 crates/json-streamer/tests/attribute/value_transformer_test.rs	symfony/json-streamer	Tests/Attribute/ValueTransformerTest.php	20acdd40b0e2f1703b522a045488e9a494c7601d
+crates/json-streamer/tests/cache_warmer/streamer_cache_warmer_test.rs	symfony/json-streamer	Tests/CacheWarmer/StreamerCacheWarmerTest.php	20acdd40b0e2f1703b522a045488e9a494c7601d
 crates/json-streamer/tests/data_model/read/composite_node_test.rs	symfony/json-streamer	Tests/DataModel/Read/CompositeNodeTest.php	20acdd40b0e2f1703b522a045488e9a494c7601d
 crates/json-streamer/tests/data_model/write/composite_node_test.rs	symfony/json-streamer	Tests/DataModel/Write/CompositeNodeTest.php	20acdd40b0e2f1703b522a045488e9a494c7601d
 crates/json-streamer/tests/data_model/write/object_node_test.rs	symfony/json-streamer	Tests/DataModel/Write/ObjectNodeTest.php	20acdd40b0e2f1703b522a045488e9a494c7601d
+crates/json-streamer/tests/dependency_injection/streamable_pass_test.rs	symfony/json-streamer	Tests/DependencyInjection/StreamablePassTest.php	20acdd40b0e2f1703b522a045488e9a494c7601d
+crates/json-streamer/tests/dependency_injection/transformer_pass_test.rs	symfony/json-streamer	Tests/DependencyInjection/TransformerPassTest.php	20acdd40b0e2f1703b522a045488e9a494c7601d
 crates/json-streamer/tests/json_stream_reader_test.rs	symfony/json-streamer	Tests/JsonStreamReaderTest.php	20acdd40b0e2f1703b522a045488e9a494c7601d
 crates/json-streamer/tests/json_stream_writer_test.rs	symfony/json-streamer	Tests/JsonStreamWriterTest.php	20acdd40b0e2f1703b522a045488e9a494c7601d
 crates/json-streamer/tests/mapping/generic_type_property_metadata_loader_test.rs	symfony/json-streamer	Tests/Mapping/GenericTypePropertyMetadataLoaderTest.php	20acdd40b0e2f1703b522a045488e9a494c7601d
@@ -2813,6 +2821,7 @@ crates/json-streamer/tests/read/lazy_instantiator_test.rs	symfony/json-streamer	
 crates/json-streamer/tests/read/lexer_test.rs	symfony/json-streamer	Tests/Read/LexerTest.php	20acdd40b0e2f1703b522a045488e9a494c7601d
 crates/json-streamer/tests/read/splitter_test.rs	symfony/json-streamer	Tests/Read/SplitterTest.php	20acdd40b0e2f1703b522a045488e9a494c7601d
 crates/json-streamer/tests/read/stream_reader_generator_test.rs	symfony/json-streamer	Tests/Read/StreamReaderGeneratorTest.php	20acdd40b0e2f1703b522a045488e9a494c7601d
+crates/json-streamer/tests/streamer_dumper_test.rs	symfony/json-streamer	Tests/StreamerDumperTest.php	20acdd40b0e2f1703b522a045488e9a494c7601d
 crates/json-streamer/tests/transformer/date_interval_value_object_transformer_test.rs	symfony/json-streamer	Tests/Transformer/DateIntervalValueObjectTransformerTest.php	20acdd40b0e2f1703b522a045488e9a494c7601d
 crates/json-streamer/tests/transformer/date_time_value_object_transformer_test.rs	symfony/json-streamer	Tests/Transformer/DateTimeValueObjectTransformerTest.php	20acdd40b0e2f1703b522a045488e9a494c7601d
 crates/json-streamer/tests/transformer/date_time_zone_value_object_transformer_test.rs	symfony/json-streamer	Tests/Transformer/DateTimeZoneValueObjectTransformerTest.php	20acdd40b0e2f1703b522a045488e9a494c7601d

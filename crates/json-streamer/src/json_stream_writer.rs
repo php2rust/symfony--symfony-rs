@@ -94,6 +94,19 @@ impl JsonStreamWriter {
         }
     }
 
+    /// The writer with `$configCacheFactory`.
+    #[cfg(feature = "config")]
+    #[must_use]
+    pub fn with_cache_factory(
+        mut self,
+        cache_factory: Option<crate::streamer_dumper::CacheFactory>,
+    ) -> Self {
+        self.stream_writer_generator = self
+            .stream_writer_generator
+            .with_cache_factory(cache_factory);
+        self
+    }
+
     /// `JsonStreamWriter::create($transformers, $streamWritersDir)`.
     pub fn create(
         transformers: Vec<(String, Transformer)>,

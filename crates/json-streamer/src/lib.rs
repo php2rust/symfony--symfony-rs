@@ -6,7 +6,10 @@
 //! Upstream: none
 
 pub mod attribute;
+pub mod cache_warmer;
 pub mod data_model;
+#[cfg(feature = "dependency-injection")]
+pub mod dependency_injection;
 pub mod exception;
 pub mod json_stream_reader;
 pub mod json_stream_writer;

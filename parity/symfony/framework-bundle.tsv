@@ -886,9 +886,9 @@ Tests/Functional/HttpClientTest.php	HttpClientTest::testHttpClientAssertions	por
 Tests/Functional/HttpClientTest.php	HttpClientTest::testHttpClientCanBeOverriddenInWebTestCase	ported	crates/framework-bundle/tests/http_client_test.rs::testHttpClientCanBeOverriddenInWebTestCase
 Tests/Functional/HttpClientTest.php	HttpClientTest::testScopedClientCanOptOutFromTheMockResponseFactory	ported	crates/framework-bundle/tests/http_client_test.rs::testScopedClientCanOptOutFromTheMockResponseFactory
 Tests/Functional/HttpClientTest.php	HttpClientTest::testTransportDecoratorsKeepRunningWhenMockResponseFactoryIsSet	ported	crates/framework-bundle/tests/http_client_test.rs::testTransportDecoratorsKeepRunningWhenMockResponseFactoryIsSet
-Tests/Functional/JsonStreamerTest.php	JsonStreamerTest::testRead	pending	
-Tests/Functional/JsonStreamerTest.php	JsonStreamerTest::testWarmupStreamableClasses	pending	
-Tests/Functional/JsonStreamerTest.php	JsonStreamerTest::testWrite	pending	
+Tests/Functional/JsonStreamerTest.php	JsonStreamerTest::testRead	ported	crates/framework-bundle/tests/json_streamer_test.rs::testRead
+Tests/Functional/JsonStreamerTest.php	JsonStreamerTest::testWarmupStreamableClasses	ported	crates/framework-bundle/tests/json_streamer_test.rs::testWarmupStreamableClasses
+Tests/Functional/JsonStreamerTest.php	JsonStreamerTest::testWrite	ported	crates/framework-bundle/tests/json_streamer_test.rs::testWrite
 Tests/Functional/KernelTestCaseFreshCacheTest.php	KernelTestCaseFreshCacheTest::testContainerIsRebuiltWhenTrackedFileAppears	ported	crates/framework-bundle/tests/kernel_test_case_fresh_cache_test.rs::testContainerIsRebuiltWhenTrackedFileAppears
 Tests/Functional/MailerTest.php	MailerTest::testEnvelopeListener	ported	crates/framework-bundle/tests/mailer_test.rs::testEnvelopeListener
 Tests/Functional/MailerTest.php	MailerTest::testMailerAssertions	ported	crates/framework-bundle/tests/mailer_test.rs::testMailerAssertions
