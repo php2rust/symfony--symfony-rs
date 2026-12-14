@@ -2,10 +2,10 @@
 //! an `AbstractUid` as its canonical, base 58, base 32 or RFC 4122 string,
 //! and back with the class's `fromString()`.
 //!
-//! symfony/uid is not ported: a uid is any PHP object that is an
-//! `AbstractUid` (its `__toString()`, `toBase58()`, `toBase32()` and
-//! `toRfc4122()` methods), and a uid class gives `fromString()` with
-//! [`php::register_static_method`].
+//! A uid is any PHP object that is an `AbstractUid` (its `__toString()`,
+//! `toBase58()`, `toBase32()` and `toRfc4122()` methods), and a uid class
+//! gives `fromString()` with [`php::register_static_method`]: feature
+//! `uid` declares symfony/uid's classes (`crate::uid`).
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!

@@ -28,6 +28,18 @@ php-date = { workspace = true }
 symfony-clock = { path = "../clock" }
 # The Traceable argument and value resolvers.
 symfony-stopwatch = { path = "../stopwatch" }
+# InputFile: PHP's file functions (umask(), chmod(), rename(), mkdir()),
+# its view of the filesystem, and the random temporary file names
+# (getrandom, PLAN.md decision 15).
+symfony-filesystem = { path = "../filesystem" }
+symfony-finder = { path = "../finder" }
+getrandom = "0.4"
+# InputFile::getMimeType() without symfony/mime: finfo's libmagic rules,
+# as symfony-mime's FileinfoMimeTypeGuesser (PLAN.md decision 18).
+# symfony-mime itself would be a cargo cycle (its dependency-injection
+# feature reaches console through config and yaml).
+pure-magic = "=0.5.2"
+magic-db = "=0.7.2"
 # Helper\Dumper's CliDumper, when symfony/var-dumper is installed.
 symfony-var-dumper = { path = "../var-dumper", optional = true }
 

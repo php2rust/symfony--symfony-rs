@@ -1,14 +1,15 @@
 //! DateTimeNormalizerTest.php at symfony/serializer.
 //!
-//! The tests with `DateTimeChild` and `DateTimeImmutableChild` (user
-//! subclasses of the date classes) stay pending. The deprecations are
-//! read with `symfony_deprecation_contracts::collect`.
+//! `DateTimeChild` and `DateTimeImmutableChild` (the test file's
+//! subclasses of the date classes) are declared in the class table. The
+//! deprecations are read with `symfony_deprecation_contracts::collect`.
 //!
 //! Upstream: symfony/serializer Tests/Normalizer/DateTimeNormalizerTest.php
 
 use php_date::object::{DateTime, date_of};
 use php_date::{DateTimeImmutable, DateTimeZone, FormatError};
 use php_value::object::StdClass;
+use php_value::reflection::ClassInfo;
 use php_value::{PhpArray, Value, php_array};
 use symfony_deprecation_contracts::{Deprecation, collect};
 use symfony_serializer::exception::Class;
@@ -18,6 +19,8 @@ use symfony_serializer::normalizer::date_time_normalizer::{
 use symfony_serializer::normalizer::{
     DateTimeNormalizer, DenormalizerInterface, NormalizerInterface,
 };
+use symfony_serializer::php::date_child::DateChild;
+use symfony_type_info::class_table;
 
 fn zone(name: &str) -> DateTimeZone {
     DateTimeZone::new(name).unwrap()
@@ -709,4 +712,130 @@ fn testDenormalizeDateTimeStringWithDefaultContextAllowsErrorFormat() {
         messages(&deprecations)
     );
     assert_eq!("2020-01-01", denormalized_date.unwrap().format("Y-m-d"));
+}
+
+/// `Symfony\Component\Serializer\Tests\Normalizer\DateTimeChild`.
+const DATE_TIME_CHILD: &str = "Symfony\\Component\\Serializer\\Tests\\Normalizer\\DateTimeChild";
+
+/// `Symfony\Component\Serializer\Tests\Normalizer\DateTimeImmutableChild`.
+const DATE_TIME_IMMUTABLE_CHILD: &str =
+    "Symfony\\Component\\Serializer\\Tests\\Normalizer\\DateTimeImmutableChild";
+
+/// The test file's `class DateTimeChild extends \DateTime {}` and
+/// `class DateTimeImmutableChild extends \DateTimeImmutable {}`.
+fn declare_children() {
+    class_table::declare_class(ClassInfo::new(DATE_TIME_CHILD).extends_name("DateTime"));
+    class_table::declare_class(
+        ClassInfo::new(DATE_TIME_IMMUTABLE_CHILD).extends_name("DateTimeImmutable"),
+    );
+}
+
+/// `assertEquals($expected, $actual)` of two date objects (PHPUnit's
+/// `DateTimeComparator`: the same instant), and the same class.
+fn assert_equals(expected: &Value, actual: &Value) {
+    let instant = |value: &Value| {
+        let date = DateChild::date_of(value).unwrap();
+        (date.get_timestamp(), date.get_microsecond())
+    };
+    let class = |value: &Value| value.as_object().unwrap().class().to_owned();
+    assert_eq!(
+        (class(expected), instant(expected)),
+        (class(actual), instant(actual))
+    );
+}
+
+/// `new $class('2016/01/01', new \DateTimeZone('UTC'))`.
+fn child(class: &str, mutable: bool) -> Value {
+    DateChild::value(class, immutable("2016/01/01", Some("UTC")), mutable)
+}
+
+#[test]
+fn testSupportsDenormalization() {
+    declare_children();
+    let normalizer = DateTimeNormalizer::default();
+    let supports = |ty: &str, data: &str| {
+        normalizer
+            .supports_denormalization(&Value::from(data), ty, None, &PhpArray::new())
+            .unwrap()
+    };
+    let data = "2016-01-01T00:00:00+00:00";
+    assert!(supports("DateTimeInterface", data));
+    assert!(supports("DateTime", data));
+    assert!(supports("DateTimeImmutable", data));
+    assert!(supports(DATE_TIME_IMMUTABLE_CHILD, data));
+    assert!(supports(DATE_TIME_CHILD, data));
+    assert!(!supports("Bar", "foo"));
+}
+
+#[test]
+fn testDenormalize() {
+    declare_children();
+    let normalizer = DateTimeNormalizer::default();
+    let denormalize = |data: Value, ty: &str, context: &PhpArray| {
+        normalizer.denormalize(data, ty, None, context).unwrap()
+    };
+    let data = || Value::from("2016-01-01T00:00:00+00:00");
+    let empty = PhpArray::new();
+    assert_equals(
+        &immutable_value("2016/01/01", Some("UTC")),
+        &denormalize(data(), "DateTimeInterface", &empty),
+    );
+    assert_equals(
+        &immutable_value("2016/01/01", Some("UTC")),
+        &denormalize(data(), "DateTimeImmutable", &empty),
+    );
+    assert_equals(
+        &mutable_value("2016/01/01", Some("UTC")),
+        &denormalize(data(), "DateTime", &empty),
+    );
+    assert_equals(
+        &child(DATE_TIME_IMMUTABLE_CHILD, false),
+        &denormalize(data(), DATE_TIME_IMMUTABLE_CHILD, &empty),
+    );
+    assert_equals(
+        &child(DATE_TIME_IMMUTABLE_CHILD, false),
+        &denormalize(data(), DATE_TIME_IMMUTABLE_CHILD, &empty),
+    );
+    assert_equals(
+        &child(DATE_TIME_CHILD, true),
+        &denormalize(data(), DATE_TIME_CHILD, &empty),
+    );
+    assert_equals(
+        &immutable_value("2023-05-06T17:35:34.000000+0000", Some("UTC")),
+        &denormalize(
+            Value::Int(1_683_394_534),
+            "DateTimeImmutable",
+            &php_array![FORMAT_KEY => "U"],
+        ),
+    );
+    assert_equals(
+        &immutable_value("2023-05-06T17:35:34.123400+0000", Some("UTC")),
+        &denormalize(
+            Value::Float(1_683_394_534.123_4),
+            "DateTimeImmutable",
+            &php_array![FORMAT_KEY => "U.u"],
+        ),
+    );
+}
+
+#[test]
+fn testDenormalizeAndShowDeprecationForDateTimeChild() {
+    declare_children();
+    let (result, deprecations) = collect(|| {
+        DateTimeNormalizer::default().denormalize(
+            Value::from("  2016-01-01T00:00:00+00:00  "),
+            DATE_TIME_CHILD,
+            None,
+            &PhpArray::new(),
+        )
+    });
+    assert_eq!(
+        vec![loose_deprecation(
+            "  2016-01-01T00:00:00+00:00  ",
+            DATE_TIME_CHILD,
+            "Y-m-d\\TH:i:sP"
+        )],
+        messages(&deprecations)
+    );
+    assert_equals(&child(DATE_TIME_CHILD, true), &result.unwrap());
 }

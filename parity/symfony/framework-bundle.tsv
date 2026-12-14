@@ -777,8 +777,8 @@ Tests/Functional/AnnotatedControllerTest.php	AnnotatedControllerTest::testAnnota
 Tests/Functional/ApiAttributesTest.php	ApiAttributesTest::testMapQueryString	pending	
 Tests/Functional/ApiAttributesTest.php	ApiAttributesTest::testMapRequestPayload	pending	
 Tests/Functional/ApiAttributesTest.php	ApiAttributesTest::testSerialize	pending	
-Tests/Functional/AutowiringTypesTest.php	AutowiringTypesTest::testCacheAutowiring	pending	
-Tests/Functional/AutowiringTypesTest.php	AutowiringTypesTest::testEventDispatcherAutowiring	pending	
+Tests/Functional/AutowiringTypesTest.php	AutowiringTypesTest::testCacheAutowiring	ported	crates/framework-bundle/tests/autowiring_types_test.rs::testCacheAutowiring
+Tests/Functional/AutowiringTypesTest.php	AutowiringTypesTest::testEventDispatcherAutowiring	ported	crates/framework-bundle/tests/autowiring_types_test.rs::testEventDispatcherAutowiring
 Tests/Functional/BundlePathsTest.php	BundlePathsTest::testBundlePublicDir	ported	crates/framework-bundle/tests/bundle_paths_test.rs::testBundlePublicDir
 Tests/Functional/BundlePathsTest.php	BundlePathsTest::testBundleSerializationConfigDir	ported	crates/framework-bundle/tests/bundle_paths_test.rs::testBundleSerializationConfigDir
 Tests/Functional/BundlePathsTest.php	BundlePathsTest::testBundleTranslationsDir	ported	crates/framework-bundle/tests/bundle_paths_test.rs::testBundleTranslationsDir

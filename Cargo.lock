@@ -1868,6 +1868,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "num-bigint"
+version = "0.5.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "93e7820bc0a80a0238e650327316f929ba18d5be054b647490a3a6a339f3e7c0"
+dependencies = [
+ "num-integer",
+ "num-traits",
+]
+
+[[package]]
 name = "num-integer"
 version = "0.1.47"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1966,7 +1976,7 @@ source = "git+https://github.com/php2rust/opis--json-schema-rs?rev=fe0414d467cfc
 dependencies = [
  "idna",
  "idna_adapter",
- "num-bigint",
+ "num-bigint 0.4.8",
  "opis-string",
  "opis-uri",
  "php2rust-date",
@@ -2302,17 +2312,22 @@ name = "php2rust-symfony-console"
 version = "0.1.0"
 dependencies = [
  "fancy-regex",
+ "getrandom 0.4.3",
+ "magic-db",
  "php2rust-date",
  "php2rust-regex",
  "php2rust-symfony-deprecation-contracts",
  "php2rust-value",
  "psr-container",
  "psr-log 0.1.0 (git+https://github.com/php2rust/php-fig--log-rs?rev=c57d971657cf942ac05d0a09cc379371640c5c9c)",
+ "pure-magic",
  "rstest",
  "serde_json",
  "symfony-clock",
  "symfony-event-dispatcher",
  "symfony-event-dispatcher-contracts",
+ "symfony-filesystem",
+ "symfony-finder",
  "symfony-stopwatch",
  "symfony-string",
  "symfony-type-info",
@@ -3971,9 +3986,11 @@ version = "0.1.0"
 dependencies = [
  "base64",
  "getrandom 0.4.3",
+ "num-bigint 0.5.1",
  "php2rust-date",
  "php2rust-dom",
  "php2rust-regex",
+ "php2rust-symfony-console",
  "php2rust-symfony-deprecation-contracts",
  "php2rust-value",
  "psr-cache",
@@ -3991,6 +4008,7 @@ dependencies = [
  "symfony-property-info",
  "symfony-serializer",
  "symfony-type-info",
+ "symfony-uid",
  "symfony-validator",
  "symfony-var-dumper",
  "symfony-yaml",
@@ -4106,6 +4124,23 @@ dependencies = [
  "php2rust-value",
  "phpstan-phpdoc-parser",
  "serde_json",
+]
+
+[[package]]
+name = "symfony-uid"
+version = "0.1.0"
+dependencies = [
+ "getrandom 0.4.3",
+ "md-5",
+ "php2rust-date",
+ "php2rust-regex",
+ "php2rust-symfony-console",
+ "php2rust-value",
+ "rstest",
+ "sha1 0.11.0",
+ "sha2 0.11.2",
+ "siphasher",
+ "symfony-uid",
 ]
 
 [[package]]
