@@ -1,5 +1,5 @@
 # symfony/mime at 8d1232052c9cdef170ed9608b3147bca4f61ff69: upstream file	classes	code lines	status	rust files
-Address.php	Address	90	pending	
+Address.php	Address	90	ported	crates/mime/src/address.rs
 BodyRendererInterface.php	BodyRendererInterface	5	pending	
 CharacterStream.php	CharacterStream	168	ported	crates/mime/src/character_stream.rs
 Crypto/DkimOptions.php	DkimOptions	44	pending	
@@ -23,24 +23,24 @@ Encoder/QpContentEncoder.php	QpContentEncoder	29	ported	crates/mime/src/encoder/
 Encoder/QpEncoder.php	QpEncoder	132	ported	crates/mime/src/encoder/qp.rs
 Encoder/QpMimeHeaderEncoder.php	QpMimeHeaderEncoder	23	ported	crates/mime/src/encoder/qp.rs
 Encoder/Rfc2231Encoder.php	Rfc2231Encoder	27	ported	crates/mime/src/encoder/rfc2231.rs
-Exception/AddressEncoderException.php	AddressEncoderException	4	pending	
+Exception/AddressEncoderException.php	AddressEncoderException	4	ported	crates/mime/src/exception.rs
 Exception/ExceptionInterface.php	ExceptionInterface	4	ported	crates/mime/src/exception.rs
 Exception/InvalidArgumentException.php	InvalidArgumentException	4	ported	crates/mime/src/exception.rs
 Exception/LogicException.php	LogicException	4	ported	crates/mime/src/exception.rs
-Exception/RfcComplianceException.php	RfcComplianceException	4	pending	
+Exception/RfcComplianceException.php	RfcComplianceException	4	ported	crates/mime/src/exception.rs
 Exception/RuntimeException.php	RuntimeException	4	ported	crates/mime/src/exception.rs
 FileBinaryMimeTypeGuesser.php	FileBinaryMimeTypeGuesser	35	ported	crates/mime/src/file_binary_mime_type_guesser.rs
 FileinfoMimeTypeGuesser.php	FileinfoMimeTypeGuesser	36	ported	crates/mime/src/fileinfo_mime_type_guesser.rs
-Header/AbstractHeader.php	AbstractHeader	192	pending	
-Header/DateHeader.php	DateHeader	30	pending	
-Header/HeaderInterface.php	HeaderInterface	15	pending	
-Header/Headers.php	Headers	214	pending	
-Header/IdentificationHeader.php	IdentificationHeader	50	pending	
-Header/MailboxHeader.php	MailboxHeader	40	pending	
-Header/MailboxListHeader.php	MailboxListHeader	59	pending	
-Header/ParameterizedHeader.php	ParameterizedHeader	114	pending	
-Header/PathHeader.php	PathHeader	32	pending	
-Header/UnstructuredHeader.php	UnstructuredHeader	30	pending	
+Header/AbstractHeader.php	AbstractHeader	192	ported	crates/mime/src/header/abstract_header.rs
+Header/DateHeader.php	DateHeader	30	ported	crates/mime/src/header/date_header.rs
+Header/HeaderInterface.php	HeaderInterface	15	ported	crates/mime/src/header.rs
+Header/Headers.php	Headers	214	ported	crates/mime/src/header/headers.rs
+Header/IdentificationHeader.php	IdentificationHeader	50	ported	crates/mime/src/header/identification_header.rs
+Header/MailboxHeader.php	MailboxHeader	40	ported	crates/mime/src/header/mailbox_header.rs
+Header/MailboxListHeader.php	MailboxListHeader	59	ported	crates/mime/src/header/mailbox_list_header.rs
+Header/ParameterizedHeader.php	ParameterizedHeader	114	ported	crates/mime/src/header/parameterized_header.rs
+Header/PathHeader.php	PathHeader	32	ported	crates/mime/src/header/path_header.rs
+Header/UnstructuredHeader.php	UnstructuredHeader	30	ported	crates/mime/src/header/unstructured_header.rs
 HtmlToTextConverter/DefaultHtmlToTextConverter.php	DefaultHtmlToTextConverter	8	pending	
 HtmlToTextConverter/HtmlToTextConverterInterface.php	HtmlToTextConverterInterface	5	pending	
 HtmlToTextConverter/LeagueHtmlToMarkdownConverter.php	LeagueHtmlToMarkdownConverter	18	pending	

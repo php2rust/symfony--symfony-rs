@@ -4,15 +4,14 @@
 //! class uses the trait, so `__CLASS__` is the test class.
 //!
 //! Not ported here (pending in the parity manifest):
-//! `testNormalizeBodyMultipart` sets the file name and content type with
-//! `stream_context_set_option()`, and php-value's streams have no
-//! contexts; `testNormalizeBodyMultipartForwardStream` (group `network`)
-//! downloads a file with the native stream wrapper and with a client.
+//! `testNormalizeBodyMultipartForwardStream` (group `network`) downloads
+//! a file with the native stream wrapper and with a client.
 //!
 //! Upstream: symfony/http-client Tests/HttpClientTraitTest.php
 
 use md5::Md5;
 use php_value::object::StdClass;
+use php_value::stream::{self, WrapperOrOptions};
 use php_value::{PhpArray, Value};
 use sha1::Sha1;
 use sha2::{Digest, Sha256};
@@ -167,6 +166,56 @@ fn testNormalizeBodyWithObjectWithoutPublicProperties() {
     .unwrap();
 
     assert!(s("foo=bar").identical(&body));
+}
+
+#[test]
+fn testNormalizeBodyMultipart() {
+    let file = stream::fopen(b"php://memory", b"r+").unwrap().unwrap();
+    stream::stream_context_set_option(
+        &file,
+        WrapperOrOptions::Wrapper(b"http"),
+        Some(b"filename"),
+        Some(s("test.txt")),
+    )
+    .unwrap();
+    stream::stream_context_set_option(
+        &file,
+        WrapperOrOptions::Wrapper(b"http"),
+        Some(b"content_type"),
+        Some(s("text/plain")),
+    )
+    .unwrap();
+    stream::fwrite(&file, b"foobarbaz").unwrap();
+    stream::rewind(&file).unwrap();
+
+    let mut headers = assoc([(
+        "content-type",
+        Value::Array(list([s(
+            "Content-Type: multipart/form-data; boundary=ABCDEF",
+        )])),
+    )]);
+    let body = assoc([
+        ("foo[]", s("bar")),
+        ("bar", Value::Array(list([Value::Resource(file)]))),
+    ]);
+
+    let body = normalize_body(Value::Array(body), &mut headers).unwrap();
+    let callback = body
+        .as_object()
+        .and_then(|o| o.downcast_ref::<BodyCallback>())
+        .unwrap();
+
+    let mut result = Vec::new();
+    loop {
+        let data = callback.read(CHUNK_SIZE).unwrap();
+        if data.is_empty() {
+            break;
+        }
+        result.extend(data);
+    }
+
+    let expected = "--ABCDEF\r\nContent-Disposition: form-data; name=\"foo[]\"\r\n\r\nbar\r\n--ABCDEF\r\nContent-Disposition: form-data; name=\"bar[0]\"; filename=\"test.txt\"\r\nContent-Type: text/plain\r\n\r\nfoobarbaz\r\n--ABCDEF--\r\n";
+    assert_eq!(expected, String::from_utf8(result).unwrap());
 }
 
 #[test]
@@ -618,8 +667,8 @@ fn testNormalizePeerFingerprintTypeException() {
     );
 }
 
-// Not upstream tests: the multipart body of a file stream, which is what
-// php-value's streams can give (see the module documentation).
+// Not upstream tests: the multipart body of a file stream, with its
+// content length.
 
 #[test]
 fn multipart_body_from_a_file_stream() {

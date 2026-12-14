@@ -10,6 +10,7 @@
 
 #![forbid(unsafe_code)]
 
+pub mod address;
 pub mod character_stream;
 #[cfg(feature = "dependency-injection")]
 pub mod dependency_injection;
@@ -17,10 +18,12 @@ pub mod encoder;
 pub mod exception;
 pub mod file_binary_mime_type_guesser;
 pub mod fileinfo_mime_type_guesser;
+pub mod header;
 mod map;
 pub mod mime_types;
 pub mod php;
 
+pub use address::Address;
 pub use exception::{Class, Error, Result};
 pub use file_binary_mime_type_guesser::FileBinaryMimeTypeGuesser;
 pub use fileinfo_mime_type_guesser::FileinfoMimeTypeGuesser;

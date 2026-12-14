@@ -150,6 +150,10 @@ pub enum Static<'a> {
     Class(UuidClass),
     /// A subclass of `Uuid` itself.
     Subclass(&'a str),
+    /// A subclass of another class of this component (`class
+    /// TestCustomUid extends UuidV1`): its `TYPE` and constructor are
+    /// the parent's.
+    SubclassOf(UuidClass, &'a str),
 }
 
 impl Static<'_> {
@@ -157,6 +161,7 @@ impl Static<'_> {
         match self {
             Self::Class(class) => class,
             Self::Subclass(_) => UuidClass::Uuid,
+            Self::SubclassOf(parent, _) => parent,
         }
     }
 }
@@ -205,7 +210,7 @@ impl Uuid {
         Ok(Self {
             class: base,
             subclass: match class {
-                Static::Subclass(name) => Some(name.to_owned()),
+                Static::Subclass(name) | Static::SubclassOf(_, name) => Some(name.to_owned()),
                 Static::Class(_) => None,
             },
             uid: lowered,
@@ -273,7 +278,20 @@ impl Uuid {
         if class != Static::Class(UuidClass::Uuid) || uuid.len() != 36 {
             return match class {
                 Static::Class(c) => Self::new_of(c, Some(&uuid_text)),
-                Static::Subclass(_) => Self::construct(class, &uuid_text, false),
+                Static::Subclass(_) | Static::SubclassOf(UuidClass::Uuid, _) => {
+                    Self::construct(class, &uuid_text, false)
+                }
+                // `NilUuid::__construct()` and `MaxUuid::__construct()`
+                // take no argument: PHP drops the extra one.
+                Static::SubclassOf(parent @ (UuidClass::Nil | UuidClass::Max), name) => {
+                    Self::new_of(parent, None).map(|uuid| Self {
+                        subclass: Some(name.to_owned()),
+                        ..uuid
+                    })
+                }
+                // The versioned constructors call
+                // `parent::__construct($uuid, true)`.
+                Static::SubclassOf(_, _) => Self::construct(class, &uuid_text, true),
             };
         }
 
@@ -500,6 +518,7 @@ impl Uuid {
         let class = class.trim_start_matches('\\');
         let is = |name: &str| name.eq_ignore_ascii_case(class);
         is(AbstractUid::class(self))
+            || is(self.class.name())
             || is(UuidClass::Uuid.name())
             || is("Symfony\\Component\\Uid\\AbstractUid")
             || is("Symfony\\Component\\Uid\\HashableInterface")

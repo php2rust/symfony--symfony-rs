@@ -98,7 +98,7 @@ Formatter/WrappableOutputFormatterInterface.php	WrappableOutputFormatterInterfac
 Helper/DebugFormatterHelper.php	DebugFormatterHelper	56	pending	
 Helper/DescriptorHelper.php	DescriptorHelper	48	ported	crates/console/src/helper/descriptor_helper.rs
 Helper/Dumper.php	Dumper	34	ported	crates/console/src/helper/dumper.rs
-Helper/FileInputHelper.php	FileInputHelper	178	pending	
+Helper/FileInputHelper.php	FileInputHelper	178	ported	crates/console/src/helper/file_input_helper.rs
 Helper/FormatterHelper.php	FormatterHelper	45	ported	crates/console/src/helper/formatter_helper.rs
 Helper/Helper.php	Helper	113	ported	crates/console/src/helper/helper.rs
 Helper/HelperInterface.php	HelperInterface	7	ported	crates/console/src/helper/helper_set.rs
@@ -151,7 +151,7 @@ Output/TestOutput.php	TestOutput	125	ported	crates/console/src/output/test_outpu
 Output/TrimmedBufferOutput.php	TrimmedBufferOutput	30	ported	crates/console/src/output/trimmed_buffer_output.rs
 Question/ChoiceQuestion.php	ChoiceQuestion	101	ported	crates/console/src/question/choice_question.rs
 Question/ConfirmationQuestion.php	ConfirmationQuestion	27	ported	crates/console/src/question/confirmation_question.rs
-Question/FileQuestion.php	FileQuestion	24	pending	
+Question/FileQuestion.php	FileQuestion	24	ported	crates/console/src/question/file_question.rs
 Question/Question.php	Question	153	ported	crates/console/src/question/question.rs
 Resources/config/console.php	-	65	ported	crates/console-dependency-injection/src/console_config.rs crates/console-dependency-injection/src/services.rs
 SignalRegistry/SignalMap.php	SignalMap	18	pending	
@@ -161,9 +161,9 @@ Style/OutputStyle.php	OutputStyle	79	ported	crates/console/src/style/symfony_sty
 Style/StyleInterface.php	StyleInterface	22	ported	crates/console/src/style/symfony_style.rs
 Style/SymfonyStyle.php	SymfonyStyle	425	ported	crates/console/src/style/symfony_style.rs
 Terminal.php	Terminal	180	ported	crates/console/src/terminal.rs
-Terminal/Image/ITerm2Protocol.php	ITerm2Protocol	59	pending	
-Terminal/Image/ImageProtocolInterface.php	ImageProtocolInterface	8	pending	
-Terminal/Image/KittyGraphicsProtocol.php	KittyGraphicsProtocol	100	pending	
+Terminal/Image/ITerm2Protocol.php	ITerm2Protocol	59	ported	crates/console/src/terminal/image/iterm2_protocol.rs
+Terminal/Image/ImageProtocolInterface.php	ImageProtocolInterface	8	ported	crates/console/src/terminal/image/image_protocol_interface.rs
+Terminal/Image/KittyGraphicsProtocol.php	KittyGraphicsProtocol	100	ported	crates/console/src/terminal/image/kitty_graphics_protocol.rs
 Tester/ApplicationTester.php	ApplicationTester	42	ported	crates/console/src/tester/application_tester.rs
 Tester/CommandCompletionTester.php	CommandCompletionTester	28	ported	crates/console/src/tester/command_completion_tester.rs
 Tester/CommandTester.php	CommandTester	68	ported	crates/console/src/tester/command_tester.rs

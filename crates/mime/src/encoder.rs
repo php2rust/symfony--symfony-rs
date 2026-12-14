@@ -63,7 +63,7 @@ pub trait MimeHeaderEncoderInterface: EncoderInterface {
 pub trait AddressEncoderInterface: Send + Sync {
     /// `encodeString($address)`; an `AddressEncoderException` when the
     /// address cannot be encoded.
-    fn encode_string(&self, address: &str) -> Result<String>;
+    fn encode_string(&self, address: &[u8]) -> Result<Vec<u8>>;
 }
 
 /// The whole of a stream (`stream_get_contents()`, `fread()` loops), a

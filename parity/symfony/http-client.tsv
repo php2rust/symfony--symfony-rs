@@ -572,7 +572,7 @@ Tests/HttpClientTest.php	HttpClientTest::testCreateClient	n/a: it asserts a clie
 Tests/HttpClientTraitTest.php	HttpClientTraitTest::testAuthBearerOption	ported	crates/http-client/tests/http_client_trait_test.rs::testAuthBearerOption
 Tests/HttpClientTraitTest.php	HttpClientTraitTest::testInvalidAuthBearerOption	ported	crates/http-client/tests/http_client_trait_test.rs::testInvalidAuthBearerOption
 Tests/HttpClientTraitTest.php	HttpClientTraitTest::testInvalidAuthBearerValue	ported	crates/http-client/tests/http_client_trait_test.rs::testInvalidAuthBearerValue
-Tests/HttpClientTraitTest.php	HttpClientTraitTest::testNormalizeBodyMultipart	pending	
+Tests/HttpClientTraitTest.php	HttpClientTraitTest::testNormalizeBodyMultipart	ported	crates/http-client/tests/http_client_trait_test.rs::testNormalizeBodyMultipart
 Tests/HttpClientTraitTest.php	HttpClientTraitTest::testNormalizeBodyMultipartForwardStream	pending	
 Tests/HttpClientTraitTest.php	HttpClientTraitTest::testNormalizeBodyWithObjectWithoutPublicProperties	ported	crates/http-client/tests/http_client_trait_test.rs::testNormalizeBodyWithObjectWithoutPublicProperties
 Tests/HttpClientTraitTest.php	HttpClientTraitTest::testNormalizePeerFingerprint	ported	crates/http-client/tests/http_client_trait_test.rs::testNormalizePeerFingerprint
