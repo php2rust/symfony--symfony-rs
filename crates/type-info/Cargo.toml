@@ -13,7 +13,13 @@ autotests = false
 name = "integration"
 path = "tests/main.rs"
 
+[features]
+# Constructors of the services FrameworkBundle's type_info.php defines
+# (src/services.rs), for a container's class registry.
+dependency-injection = ["dep:symfony-dependency-injection"]
+
 [dependencies]
+symfony-dependency-injection = { path = "../dependency-injection", optional = true }
 # Values for accepts() and fromValue(), and the class model
 # (php_value::reflection) the class table keeps.
 php-value = { workspace = true }
