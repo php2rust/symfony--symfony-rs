@@ -1,0 +1,214 @@
+//! Upstream: symfony/mailer Tests/Transport/SendmailTransportTest.php
+//!
+//! The fake sendmail commands are shell scripts (`tests/fixtures/*.sh`)
+//! with the PHP fixtures' behaviour. Each test copies them to a directory
+//! of its own, where they write `sendmail_args`, so that the tests can run
+//! at the same time (upstream's file is in `sys_get_temp_dir()`).
+
+use std::path::{Path, PathBuf};
+use std::sync::Arc;
+use std::sync::atomic::{AtomicUsize, Ordering};
+use std::{fmt, fs};
+
+use symfony_mailer::envelope::Recipient;
+use symfony_mailer::transport::smtp::SmtpTransport;
+use symfony_mailer::transport::{SendmailTransport, TransportInterface};
+use symfony_mailer::{Envelope, EnvelopeRef, Result, SentMessage, SharedMessage};
+use symfony_mime::Email;
+use symfony_mime::part::Body;
+
+use crate::support::address;
+
+/// A directory with the fake sendmail scripts.
+struct Fixtures {
+    dir: PathBuf,
+}
+
+impl Fixtures {
+    fn new() -> Self {
+        static COUNTER: AtomicUsize = AtomicUsize::new(0);
+        let dir = std::env::temp_dir().join(format!(
+            "symfony-mailer-sendmail-{}-{}",
+            std::process::id(),
+            COUNTER.fetch_add(1, Ordering::SeqCst)
+        ));
+        fs::create_dir_all(&dir).unwrap();
+        let source = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures");
+        for script in ["fake-sendmail.sh", "fake-failing-sendmail.sh"] {
+            fs::copy(source.join(script), dir.join(script)).unwrap();
+        }
+        Self { dir }
+    }
+
+    fn script(&self, name: &str) -> String {
+        self.dir.join(name).display().to_string()
+    }
+
+    /// `FAKE_SENDMAIL`.
+    fn fake_sendmail(&self) -> String {
+        format!("{} -t", self.script("fake-sendmail.sh"))
+    }
+
+    /// `FAKE_FAILING_SENDMAIL`.
+    fn fake_failing_sendmail(&self) -> String {
+        format!("{} -t", self.script("fake-failing-sendmail.sh"))
+    }
+
+    /// `FAKE_INTERACTIVE_SENDMAIL`.
+    fn fake_interactive_sendmail(&self) -> String {
+        format!("{} -bs", self.script("fake-failing-sendmail.sh"))
+    }
+
+    /// The content of `$this->argsPath`.
+    fn args(&self) -> String {
+        fs::read_to_string(self.dir.join("sendmail_args")).unwrap()
+    }
+}
+
+impl Drop for Fixtures {
+    /// `tearDown()`.
+    fn drop(&mut self) {
+        let _ = fs::remove_dir_all(&self.dir);
+    }
+}
+
+fn mail() -> SharedMessage {
+    let mut mail = Email::new(None, None);
+    mail.from(["from@mail.com"]).expect("from");
+    mail.to(["to@mail.com"]).expect("to");
+    mail.subject("Subject").expect("subject");
+    mail.text(Some(Body::from("Some text")), "utf-8")
+        .expect("text");
+    SharedMessage::new(mail)
+}
+
+/// `defaultMailAndEnvelope()`.
+fn default_mail_and_envelope() -> (SharedMessage, EnvelopeRef) {
+    let mail = mail();
+    let mut envelope = Envelope::create(&mail).unwrap();
+    envelope
+        .set_recipients(vec![Recipient::Address(address("recipient@mail.com"))])
+        .unwrap();
+    (mail, EnvelopeRef::new(envelope))
+}
+
+#[test]
+fn testToString() {
+    let t = SendmailTransport::new(None, None, None).unwrap();
+    assert_eq!("smtp://sendmail", t.to_string());
+}
+
+#[test]
+fn testToIsUsedWhenRecipientsAreNotSet() {
+    let fixtures = Fixtures::new();
+    let mail = mail();
+    let envelope = EnvelopeRef::new(Envelope::create(&mail).unwrap());
+
+    let transport = SendmailTransport::new(Some(&fixtures.fake_sendmail()), None, None).unwrap();
+    transport.send(&mail, Some(&envelope)).unwrap();
+
+    assert_eq!(
+        format!(
+            "{} -ffrom@mail.com -- to@mail.com",
+            fixtures.script("fake-sendmail.sh")
+        ),
+        fixtures.args()
+    );
+}
+
+#[test]
+fn testRecipientsAreUsedWhenSet() {
+    let fixtures = Fixtures::new();
+    let (mail, envelope) = default_mail_and_envelope();
+
+    let transport = SendmailTransport::new(Some(&fixtures.fake_sendmail()), None, None).unwrap();
+    transport.send(&mail, Some(&envelope)).unwrap();
+
+    assert_eq!(
+        format!(
+            "{} -ffrom@mail.com -- recipient@mail.com",
+            fixtures.script("fake-sendmail.sh")
+        ),
+        fixtures.args()
+    );
+}
+
+#[test]
+fn testThrowsTransportExceptionOnFailure() {
+    let fixtures = Fixtures::new();
+    let (mail, envelope) = default_mail_and_envelope();
+
+    let transport =
+        SendmailTransport::new(Some(&fixtures.fake_failing_sendmail()), None, None).unwrap();
+    let error = transport.send(&mail, Some(&envelope)).unwrap_err();
+    assert!(error.is_a("Symfony\\Component\\Mailer\\Exception\\TransportException"));
+    assert!(
+        error
+            .message()
+            .contains("Process failed with exit code 42: Sending failed"),
+        "{}",
+        error.message()
+    );
+}
+
+#[test]
+fn testStreamIsClearedOnFailure() {
+    let fixtures = Fixtures::new();
+    let (mail, envelope) = default_mail_and_envelope();
+
+    let transport =
+        SendmailTransport::new(Some(&fixtures.fake_failing_sendmail()), None, None).unwrap();
+    let _ = transport.send(&mail, Some(&envelope));
+
+    // the process resource of the stream (`ProcessStream::$stream`)
+    assert!(!transport.with_stream(|stream| stream.is_running()));
+}
+
+/// The anonymous `SmtpTransport` that runs the stream's methods.
+struct Interactive {
+    transport: Arc<SmtpTransport>,
+}
+
+impl fmt::Display for Interactive {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str("Interactive mode test")
+    }
+}
+
+impl TransportInterface for Interactive {
+    fn send(
+        &self,
+        message: &SharedMessage,
+        envelope: Option<&EnvelopeRef>,
+    ) -> Result<Option<SentMessage>> {
+        self.transport.with_stream(|stream| -> Result<()> {
+            stream.initialize()?;
+            stream.write(b"SMTP", true)?;
+            stream.terminate()
+        })?;
+        let envelope = envelope.cloned().expect("an envelope");
+        Ok(Some(SentMessage::new(message, envelope)?))
+    }
+}
+
+#[test]
+fn testDoesNotThrowWhenInteractive() {
+    let fixtures = Fixtures::new();
+    let (mail, envelope) = default_mail_and_envelope();
+
+    let mut transport =
+        SendmailTransport::new(Some(&fixtures.fake_interactive_sendmail()), None, None).unwrap();
+    // Replace the transport with an anonymous consumer that trigger the stream methods
+    let inner = transport
+        .smtp_transport()
+        .expect("an SMTP transport")
+        .clone();
+    transport.set_transport(Arc::new(Interactive { transport: inner }));
+
+    transport.send(&mail, Some(&envelope)).unwrap();
+
+    assert_eq!(
+        format!("{} -bs", fixtures.script("fake-failing-sendmail.sh")),
+        fixtures.args()
+    );
+}

@@ -1,6 +1,4 @@
 //! Upstream: symfony/mailer Tests/TransportTest.php
-//!
-//! testFromDsn needs `EsmtpTransport`: not ported yet.
 
 use std::any::Any;
 use std::fmt;
@@ -8,6 +6,7 @@ use std::sync::Arc;
 
 use rstest::rstest;
 use symfony_mailer::transport::round_robin_transport::Kind;
+use symfony_mailer::transport::smtp::EsmtpTransport;
 use symfony_mailer::transport::{
     Dsn, RoundRobinTransport, SharedTransport, TransportFactoryInterface, TransportInterface,
 };
@@ -48,6 +47,8 @@ impl TransportFactoryInterface for DummyTransportFactory {
 /// The transport `assertEquals()` expects.
 enum Expected {
     Dummy(&'static str),
+    /// `new EsmtpTransport($host)`, compared by its properties (`Debug`).
+    Esmtp(&'static str),
     Group(Kind, Vec<Self>, i64),
 }
 
@@ -68,6 +69,18 @@ fn assert_equals(expected: &Expected, actual: &SharedTransport) {
                 .downcast_ref::<DummyTransport>()
                 .expect("a DummyTransport");
             assert_eq!(*host, dummy.host);
+        }
+        Expected::Esmtp(host) => {
+            let esmtp = actual
+                .downcast_ref::<EsmtpTransport>()
+                .expect("an EsmtpTransport");
+            assert_eq!(
+                format!(
+                    "{:?}",
+                    EsmtpTransport::new(host, 0, None, None, None, None, None)
+                ),
+                format!("{esmtp:?}")
+            );
         }
         Expected::Group(kind, transports, retry_period) => {
             let group = actual
@@ -108,6 +121,18 @@ fn testFromString(#[case] dsn: &str, #[case] transport: Expected) {
     assert_equals(
         &transport,
         &factory().from_string(dsn).expect("a transport"),
+    );
+}
+
+#[rstest]
+#[case::multiple_transports(
+    "failover(smtp://a smtp://b)",
+    Expected::Group(Kind::Failover, vec![Expected::Esmtp("a"), Expected::Esmtp("b")], 60)
+)]
+fn testFromDsn(#[case] dsn: &str, #[case] transport: Expected) {
+    assert_equals(
+        &transport,
+        &Transport::from_dsn(dsn, None, None).expect("a transport"),
     );
 }
 

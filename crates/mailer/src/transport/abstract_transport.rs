@@ -48,8 +48,14 @@ pub struct AbstractTransport {
 
 impl fmt::Debug for AbstractTransport {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        let rate = self
+            .throttle
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .rate;
         f.debug_struct("AbstractTransport")
             .field("dispatcher", &self.dispatcher.is_some())
+            .field("rate", &rate)
             .finish_non_exhaustive()
     }
 }

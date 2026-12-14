@@ -10,10 +10,7 @@
 //! only when the ones before it do not support the DSN. `fromStrings()`
 //! gives transports that are made at their first use: the container
 //! cannot give the iterator's factories while it makes the
-//! `mailer.transports` service. The SMTP,
-//! sendmail and native transports are not ported: their factories
-//! support their schemes and their `create()` throws a `LogicException`
-//! that says so.
+//! `mailer.transports` service.
 //!
 //! Upstream: none
 
@@ -36,11 +33,11 @@ use crate::exception::Error as MailerError;
 use crate::mailer::{Mailer, MailerInterface};
 use crate::messenger::message_handler::MessageHandler;
 use crate::transport::abstract_transport_factory::AbstractTransportFactory;
-use crate::transport::dsn::Dsn;
+use crate::transport::native_transport_factory::NativeTransportFactory;
 use crate::transport::null_transport_factory::NullTransportFactory;
-use crate::transport::transport_factory_interface::{
-    SharedTransportFactory, TransportFactoryInterface,
-};
+use crate::transport::sendmail_transport_factory::SendmailTransportFactory;
+use crate::transport::smtp::EsmtpTransportFactory;
+use crate::transport::transport_factory_interface::SharedTransportFactory;
 use crate::transport::transport_interface::{SharedTransport, TransportInterface};
 use crate::transport::transports::Transports;
 use crate::transport_factory::Transport;
@@ -62,22 +59,6 @@ const TRANSPORT_FACTORY_INTERFACE: &str =
 /// `NullTransportFactory::class`.
 pub const NULL_TRANSPORT_FACTORY: &str =
     "Symfony\\Component\\Mailer\\Transport\\NullTransportFactory";
-/// The factories of the transports that are not ported, and their
-/// schemes (`getSupportedSchemes()`).
-const NOT_PORTED_FACTORIES: [(&str, &[&str]); 3] = [
-    (
-        "Symfony\\Component\\Mailer\\Transport\\NativeTransportFactory",
-        &["native"],
-    ),
-    (
-        "Symfony\\Component\\Mailer\\Transport\\SendmailTransportFactory",
-        &["sendmail", "sendmail+smtp"],
-    ),
-    (
-        "Symfony\\Component\\Mailer\\Transport\\Smtp\\EsmtpTransportFactory",
-        &["smtp", "smtps"],
-    ),
-];
 /// `EnvelopeListener::class`.
 const ENVELOPE_LISTENER: &str = "Symfony\\Component\\Mailer\\EventListener\\EnvelopeListener";
 /// `MessengerTransportListener::class`.
@@ -209,25 +190,6 @@ fn transport_factory_of(value: &Value) -> Option<SharedTransportFactory> {
     Some(Arc::clone(&object.factory))
 }
 
-/// A factory of a transport that is not ported.
-struct NotPortedTransportFactory {
-    class: &'static str,
-    schemes: &'static [&'static str],
-}
-
-impl TransportFactoryInterface for NotPortedTransportFactory {
-    fn create(&self, _dsn: &Dsn) -> crate::Result<SharedTransport> {
-        Err(MailerError::logic(format!(
-            "The transports of \"{}\" are not ported.",
-            self.class
-        )))
-    }
-
-    fn supports(&self, dsn: &Dsn) -> bool {
-        AbstractTransportFactory::supports(dsn, self.schemes)
-    }
-}
-
 /// `__construct($dispatcher, $client, $logger)` of a transport factory.
 fn factory_base(arguments: &PhpArray) -> AbstractTransportFactory {
     AbstractTransportFactory::new(
@@ -241,6 +203,30 @@ fn new_null_transport_factory(arguments: &PhpArray) -> Value {
     Value::new_object(TransportFactoryObject {
         class: NULL_TRANSPORT_FACTORY,
         factory: Arc::new(NullTransportFactory::new(factory_base(arguments))),
+    })
+}
+
+/// `new SendmailTransportFactory($dispatcher, $client, $logger)`.
+fn new_sendmail_transport_factory(arguments: &PhpArray) -> Value {
+    Value::new_object(TransportFactoryObject {
+        class: SendmailTransportFactory::CLASS,
+        factory: Arc::new(SendmailTransportFactory::new(factory_base(arguments))),
+    })
+}
+
+/// `new EsmtpTransportFactory($dispatcher, $client, $logger)`.
+fn new_esmtp_transport_factory(arguments: &PhpArray) -> Value {
+    Value::new_object(TransportFactoryObject {
+        class: EsmtpTransportFactory::CLASS,
+        factory: Arc::new(EsmtpTransportFactory::new(factory_base(arguments))),
+    })
+}
+
+/// `new NativeTransportFactory($dispatcher, $client, $logger)`.
+fn new_native_transport_factory(arguments: &PhpArray) -> Value {
+    Value::new_object(TransportFactoryObject {
+        class: NativeTransportFactory::CLASS,
+        factory: Arc::new(NativeTransportFactory::new(factory_base(arguments))),
     })
 }
 
@@ -529,18 +515,15 @@ pub fn register_classes(registry: &mut ClassRegistry) {
     add(registry, NULL_TRANSPORT_FACTORY, |a| {
         Ok(new_null_transport_factory(a))
     });
-    for (class, schemes) in NOT_PORTED_FACTORIES {
-        let metadata = registry
-            .class(class)
-            .map_or_else(|| ClassMetadata::class(class), |c| (*c).clone())
-            .with_constructor(move |_| {
-                Ok(Value::new_object(TransportFactoryObject {
-                    class,
-                    factory: Arc::new(NotPortedTransportFactory { class, schemes }),
-                }))
-            });
-        registry.add_class(metadata);
-    }
+    add(registry, SendmailTransportFactory::CLASS, |a| {
+        Ok(new_sendmail_transport_factory(a))
+    });
+    add(registry, EsmtpTransportFactory::CLASS, |a| {
+        Ok(new_esmtp_transport_factory(a))
+    });
+    add(registry, NativeTransportFactory::CLASS, |a| {
+        Ok(new_native_transport_factory(a))
+    });
     add(registry, MessageHandler::CLASS, new_message_handler);
     add(registry, ENVELOPE_LISTENER, new_envelope_listener);
     add(registry, MessageLoggerListener::CLASS, |_| {
