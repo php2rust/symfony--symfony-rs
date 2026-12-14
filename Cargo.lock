@@ -3550,6 +3550,7 @@ dependencies = [
  "symfony-event-dispatcher",
  "symfony-form",
  "symfony-http-foundation",
+ "symfony-http-kernel",
  "symfony-intl",
  "symfony-options-resolver",
  "symfony-password-hasher",
@@ -3559,6 +3560,7 @@ dependencies = [
  "symfony-translation-contracts",
  "symfony-type-info",
  "symfony-validator",
+ "symfony-var-dumper",
 ]
 
 [[package]]
