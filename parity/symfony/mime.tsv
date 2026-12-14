@@ -43,62 +43,62 @@ Tests/Crypto/SMimeSignerTest.php	SMimeSignerTest::testSignedMessageWithPassphras
 Tests/DependencyInjection/AddMimeTypeGuesserPassTest.php	AddMimeTypeGuesserPassTest::testMimeTypesIsMadePublicWhenGuessersAreTagged	ported	crates/mime/tests/add_mime_type_guesser_pass_test.rs::testMimeTypesIsMadePublicWhenGuessersAreTagged
 Tests/DependencyInjection/AddMimeTypeGuesserPassTest.php	AddMimeTypeGuesserPassTest::testMimeTypesStaysPrivateWhenNoGuesserIsTagged	ported	crates/mime/tests/add_mime_type_guesser_pass_test.rs::testMimeTypesStaysPrivateWhenNoGuesserIsTagged
 Tests/DependencyInjection/AddMimeTypeGuesserPassTest.php	AddMimeTypeGuesserPassTest::testTags	ported	crates/mime/tests/add_mime_type_guesser_pass_test.rs::testTags
-Tests/DraftEmailTest.php	DraftEmailTest::testBccIsRemoved	pending	
-Tests/DraftEmailTest.php	DraftEmailTest::testCanHaveJustBody	pending	
-Tests/DraftEmailTest.php	DraftEmailTest::testEnsureValidityAlwaysFails	pending	
-Tests/DraftEmailTest.php	DraftEmailTest::testMustHaveBody	pending	
+Tests/DraftEmailTest.php	DraftEmailTest::testBccIsRemoved	ported	crates/mime/tests/draft_email_test.rs::testBccIsRemoved
+Tests/DraftEmailTest.php	DraftEmailTest::testCanHaveJustBody	ported	crates/mime/tests/draft_email_test.rs::testCanHaveJustBody
+Tests/DraftEmailTest.php	DraftEmailTest::testEnsureValidityAlwaysFails	ported	crates/mime/tests/draft_email_test.rs::testEnsureValidityAlwaysFails
+Tests/DraftEmailTest.php	DraftEmailTest::testMustHaveBody	ported	crates/mime/tests/draft_email_test.rs::testMustHaveBody
 Tests/EmailTest.php	EmailTest::testAttachmentBodyIsNotPartOfTheSerializationEmailPayloadWhenUsingAttachFromPathMethod	pending	
 Tests/EmailTest.php	EmailTest::testAttachmentBodyIsPartOfTheSerializationEmailPayloadWhenUsingAttachMethod	pending	
-Tests/EmailTest.php	EmailTest::testAttachments	pending	
-Tests/EmailTest.php	EmailTest::testBcc	pending	
-Tests/EmailTest.php	EmailTest::testBodyCache	pending	
-Tests/EmailTest.php	EmailTest::testBodyWithHtmlIsValid	pending	
-Tests/EmailTest.php	EmailTest::testBodyWithTextIsValid	pending	
-Tests/EmailTest.php	EmailTest::testCc	pending	
-Tests/EmailTest.php	EmailTest::testDate	pending	
+Tests/EmailTest.php	EmailTest::testAttachments	ported	crates/mime/tests/email_test.rs::testAttachments
+Tests/EmailTest.php	EmailTest::testBcc	ported	crates/mime/tests/email_test.rs::testBcc
+Tests/EmailTest.php	EmailTest::testBodyCache	ported	crates/mime/tests/email_test.rs::testBodyCache
+Tests/EmailTest.php	EmailTest::testBodyWithHtmlIsValid	ported	crates/mime/tests/email_test.rs::testBodyWithHtmlIsValid
+Tests/EmailTest.php	EmailTest::testBodyWithTextIsValid	ported	crates/mime/tests/email_test.rs::testBodyWithTextIsValid
+Tests/EmailTest.php	EmailTest::testCc	ported	crates/mime/tests/email_test.rs::testCc
+Tests/EmailTest.php	EmailTest::testDate	ported	crates/mime/tests/email_test.rs::testDate
 Tests/EmailTest.php	EmailTest::testEmailsWithAttachmentsWhichAreAFileInstanceCanBeUnserialized	pending	
-Tests/EmailTest.php	EmailTest::testEmptyBodyWithAttachmentsIsValid	pending	
-Tests/EmailTest.php	EmailTest::testFrom	pending	
-Tests/EmailTest.php	EmailTest::testFromWithNoAddress	pending	
-Tests/EmailTest.php	EmailTest::testGenerateBodyThrowsWhenEmptyBody	pending	
-Tests/EmailTest.php	EmailTest::testGenerateBodyWithAttachedFileOnly	pending	
-Tests/EmailTest.php	EmailTest::testGenerateBodyWithEmbeddedImageOnly	pending	
-Tests/EmailTest.php	EmailTest::testGenerateBodyWithHtmlAndInlinedImageTwiceReferencedViaCid	pending	
-Tests/EmailTest.php	EmailTest::testGenerateBodyWithHtmlContentAndAttachedFile	pending	
-Tests/EmailTest.php	EmailTest::testGenerateBodyWithHtmlContentAndInlineImageNotreferenced	pending	
-Tests/EmailTest.php	EmailTest::testGenerateBodyWithHtmlOnly	pending	
-Tests/EmailTest.php	EmailTest::testGenerateBodyWithInlineImageOnly	pending	
-Tests/EmailTest.php	EmailTest::testGenerateBodyWithInlinedImageReferencedByAContentIdPrefixedByAnotherName	pending	
-Tests/EmailTest.php	EmailTest::testGenerateBodyWithInlinedImagesWhoseCidNamesAreNested	pending	
-Tests/EmailTest.php	EmailTest::testGenerateBodyWithInlinedImagesWhoseCidNamesArePrefixesOfEachOther	pending	
-Tests/EmailTest.php	EmailTest::testGenerateBodyWithInlinedImagesWhoseCidNamesDoNotCollide	pending	
-Tests/EmailTest.php	EmailTest::testGenerateBodyWithTextAndAttachedFileAndAttachedImageNotReferenced	pending	
-Tests/EmailTest.php	EmailTest::testGenerateBodyWithTextAndHtml	pending	
-Tests/EmailTest.php	EmailTest::testGenerateBodyWithTextAndHtmlAndAttachedFileAndAttachedImageNotReferenced	pending	
-Tests/EmailTest.php	EmailTest::testGenerateBodyWithTextAndHtmlAndAttachedFileAndAttachedImageNotReferencedViaCid	pending	
-Tests/EmailTest.php	EmailTest::testGenerateBodyWithTextAndHtmlAndAttachedFileAndAttachedImageReferencedViaCid	pending	
-Tests/EmailTest.php	EmailTest::testGenerateBodyWithTextAndHtmlAndAttachedFileAndAttachedImageReferencedViaCidAndContentId	pending	
-Tests/EmailTest.php	EmailTest::testGenerateBodyWithTextAndHtmlContentAndAttachedFile	pending	
-Tests/EmailTest.php	EmailTest::testGenerateBodyWithTextAndHtmlNotUtf8	pending	
-Tests/EmailTest.php	EmailTest::testGenerateBodyWithTextContentAndAttachedFile	pending	
-Tests/EmailTest.php	EmailTest::testGenerateBodyWithTextOnly	pending	
-Tests/EmailTest.php	EmailTest::testGetBody	pending	
-Tests/EmailTest.php	EmailTest::testHtmlBodyAcceptedTypes	pending	
-Tests/EmailTest.php	EmailTest::testHtmlBodyExpectStringOrResourceOrNull	pending	
-Tests/EmailTest.php	EmailTest::testInlinedPartReferencedViaCidPreservesFilename	pending	
-Tests/EmailTest.php	EmailTest::testInvalidBodyWithEmptyEmail	pending	
+Tests/EmailTest.php	EmailTest::testEmptyBodyWithAttachmentsIsValid	ported	crates/mime/tests/email_test.rs::testEmptyBodyWithAttachmentsIsValid
+Tests/EmailTest.php	EmailTest::testFrom	ported	crates/mime/tests/email_test.rs::testFrom
+Tests/EmailTest.php	EmailTest::testFromWithNoAddress	ported	crates/mime/tests/email_test.rs::testFromWithNoAddress
+Tests/EmailTest.php	EmailTest::testGenerateBodyThrowsWhenEmptyBody	ported	crates/mime/tests/email_test.rs::testGenerateBodyThrowsWhenEmptyBody
+Tests/EmailTest.php	EmailTest::testGenerateBodyWithAttachedFileOnly	ported	crates/mime/tests/email_test.rs::testGenerateBodyWithAttachedFileOnly
+Tests/EmailTest.php	EmailTest::testGenerateBodyWithEmbeddedImageOnly	ported	crates/mime/tests/email_test.rs::testGenerateBodyWithEmbeddedImageOnly
+Tests/EmailTest.php	EmailTest::testGenerateBodyWithHtmlAndInlinedImageTwiceReferencedViaCid	ported	crates/mime/tests/email_test.rs::testGenerateBodyWithHtmlAndInlinedImageTwiceReferencedViaCid
+Tests/EmailTest.php	EmailTest::testGenerateBodyWithHtmlContentAndAttachedFile	ported	crates/mime/tests/email_test.rs::testGenerateBodyWithHtmlContentAndAttachedFile
+Tests/EmailTest.php	EmailTest::testGenerateBodyWithHtmlContentAndInlineImageNotreferenced	ported	crates/mime/tests/email_test.rs::testGenerateBodyWithHtmlContentAndInlineImageNotreferenced
+Tests/EmailTest.php	EmailTest::testGenerateBodyWithHtmlOnly	ported	crates/mime/tests/email_test.rs::testGenerateBodyWithHtmlOnly
+Tests/EmailTest.php	EmailTest::testGenerateBodyWithInlineImageOnly	ported	crates/mime/tests/email_test.rs::testGenerateBodyWithInlineImageOnly
+Tests/EmailTest.php	EmailTest::testGenerateBodyWithInlinedImageReferencedByAContentIdPrefixedByAnotherName	ported	crates/mime/tests/email_test.rs::testGenerateBodyWithInlinedImageReferencedByAContentIdPrefixedByAnotherName
+Tests/EmailTest.php	EmailTest::testGenerateBodyWithInlinedImagesWhoseCidNamesAreNested	ported	crates/mime/tests/email_test.rs::testGenerateBodyWithInlinedImagesWhoseCidNamesAreNested
+Tests/EmailTest.php	EmailTest::testGenerateBodyWithInlinedImagesWhoseCidNamesArePrefixesOfEachOther	ported	crates/mime/tests/email_test.rs::testGenerateBodyWithInlinedImagesWhoseCidNamesArePrefixesOfEachOther
+Tests/EmailTest.php	EmailTest::testGenerateBodyWithInlinedImagesWhoseCidNamesDoNotCollide	ported	crates/mime/tests/email_test.rs::testGenerateBodyWithInlinedImagesWhoseCidNamesDoNotCollide
+Tests/EmailTest.php	EmailTest::testGenerateBodyWithTextAndAttachedFileAndAttachedImageNotReferenced	ported	crates/mime/tests/email_test.rs::testGenerateBodyWithTextAndAttachedFileAndAttachedImageNotReferenced
+Tests/EmailTest.php	EmailTest::testGenerateBodyWithTextAndHtml	ported	crates/mime/tests/email_test.rs::testGenerateBodyWithTextAndHtml
+Tests/EmailTest.php	EmailTest::testGenerateBodyWithTextAndHtmlAndAttachedFileAndAttachedImageNotReferenced	ported	crates/mime/tests/email_test.rs::testGenerateBodyWithTextAndHtmlAndAttachedFileAndAttachedImageNotReferenced
+Tests/EmailTest.php	EmailTest::testGenerateBodyWithTextAndHtmlAndAttachedFileAndAttachedImageNotReferencedViaCid	ported	crates/mime/tests/email_test.rs::testGenerateBodyWithTextAndHtmlAndAttachedFileAndAttachedImageNotReferencedViaCid
+Tests/EmailTest.php	EmailTest::testGenerateBodyWithTextAndHtmlAndAttachedFileAndAttachedImageReferencedViaCid	ported	crates/mime/tests/email_test.rs::testGenerateBodyWithTextAndHtmlAndAttachedFileAndAttachedImageReferencedViaCid
+Tests/EmailTest.php	EmailTest::testGenerateBodyWithTextAndHtmlAndAttachedFileAndAttachedImageReferencedViaCidAndContentId	ported	crates/mime/tests/email_test.rs::testGenerateBodyWithTextAndHtmlAndAttachedFileAndAttachedImageReferencedViaCidAndContentId
+Tests/EmailTest.php	EmailTest::testGenerateBodyWithTextAndHtmlContentAndAttachedFile	ported	crates/mime/tests/email_test.rs::testGenerateBodyWithTextAndHtmlContentAndAttachedFile
+Tests/EmailTest.php	EmailTest::testGenerateBodyWithTextAndHtmlNotUtf8	ported	crates/mime/tests/email_test.rs::testGenerateBodyWithTextAndHtmlNotUtf8
+Tests/EmailTest.php	EmailTest::testGenerateBodyWithTextContentAndAttachedFile	ported	crates/mime/tests/email_test.rs::testGenerateBodyWithTextContentAndAttachedFile
+Tests/EmailTest.php	EmailTest::testGenerateBodyWithTextOnly	ported	crates/mime/tests/email_test.rs::testGenerateBodyWithTextOnly
+Tests/EmailTest.php	EmailTest::testGetBody	ported	crates/mime/tests/email_test.rs::testGetBody
+Tests/EmailTest.php	EmailTest::testHtmlBodyAcceptedTypes	ported	crates/mime/tests/email_test.rs::testHtmlBodyAcceptedTypes
+Tests/EmailTest.php	EmailTest::testHtmlBodyExpectStringOrResourceOrNull	n/a: Rust types refuse a bool body before the call	
+Tests/EmailTest.php	EmailTest::testInlinedPartReferencedViaCidPreservesFilename	ported	crates/mime/tests/email_test.rs::testInlinedPartReferencedViaCidPreservesFilename
+Tests/EmailTest.php	EmailTest::testInvalidBodyWithEmptyEmail	ported	crates/mime/tests/email_test.rs::testInvalidBodyWithEmptyEmail
 Tests/EmailTest.php	EmailTest::testMissingHeaderDoesNotThrowError	pending	
-Tests/EmailTest.php	EmailTest::testPriority	pending	
-Tests/EmailTest.php	EmailTest::testReplyTo	pending	
-Tests/EmailTest.php	EmailTest::testReturnPath	pending	
-Tests/EmailTest.php	EmailTest::testSender	pending	
+Tests/EmailTest.php	EmailTest::testPriority	ported	crates/mime/tests/email_test.rs::testPriority
+Tests/EmailTest.php	EmailTest::testReplyTo	ported	crates/mime/tests/email_test.rs::testReplyTo
+Tests/EmailTest.php	EmailTest::testReturnPath	ported	crates/mime/tests/email_test.rs::testReturnPath
+Tests/EmailTest.php	EmailTest::testSender	ported	crates/mime/tests/email_test.rs::testSender
 Tests/EmailTest.php	EmailTest::testSerialize	pending	
-Tests/EmailTest.php	EmailTest::testSetBodyIsValid	pending	
-Tests/EmailTest.php	EmailTest::testSubject	pending	
+Tests/EmailTest.php	EmailTest::testSetBodyIsValid	ported	crates/mime/tests/email_test.rs::testSetBodyIsValid
+Tests/EmailTest.php	EmailTest::testSubject	ported	crates/mime/tests/email_test.rs::testSubject
 Tests/EmailTest.php	EmailTest::testSymfonySerialize	pending	
-Tests/EmailTest.php	EmailTest::testTextBodyAcceptedTypes	pending	
-Tests/EmailTest.php	EmailTest::testTextBodyExpectStringOrResourceOrNull	pending	
-Tests/EmailTest.php	EmailTest::testTo	pending	
+Tests/EmailTest.php	EmailTest::testTextBodyAcceptedTypes	ported	crates/mime/tests/email_test.rs::testTextBodyAcceptedTypes
+Tests/EmailTest.php	EmailTest::testTextBodyExpectStringOrResourceOrNull	n/a: Rust types refuse a bool body before the call	
+Tests/EmailTest.php	EmailTest::testTo	ported	crates/mime/tests/email_test.rs::testTo
 Tests/EmailTest.php	EmailTest::testUnserializeRejectsNonStringCharset	pending	
 Tests/EmailTest.php	EmailTest::testUnserializeRejectsObjectInTypedCharsetProperty	pending	
 Tests/Encoder/Base64EncoderTest.php	Base64EncoderTest::testFirstLineLengthCanBeDifferent	ported	crates/mime/tests/encoder/base64_encoder_test.rs::testFirstLineLengthCanBeDifferent
@@ -288,7 +288,7 @@ Tests/Header/UnstructuredHeaderTest.php	UnstructuredHeaderTest::testValidNamesAr
 Tests/Header/UnstructuredHeaderTest.php	UnstructuredHeaderTest::testWhitespaceRunsBetweenEncodedWordsAreEncodedTogether	ported	crates/mime/tests/header/unstructured_header_test.rs::testWhitespaceRunsBetweenEncodedWordsAreEncodedTogether
 Tests/HtmlToTextConverter/DefaultHtmlToTextConverterTest.php	DefaultHtmlToTextConverterTest::testConvert	pending	
 Tests/HtmlToTextConverter/LeagueHtmlToMarkdownConverterTest.php	LeagueHtmlToMarkdownConverterTest::testConvert	pending	
-Tests/MessageConverterTest.php	MessageConverterTest::testToEmail	pending	
+Tests/MessageConverterTest.php	MessageConverterTest::testToEmail	ported	crates/mime/tests/message_converter_test.rs::testToEmail
 Tests/MessageTest.php	MessageTest::testConstruct	ported	crates/mime/tests/message_test.rs::testConstruct
 Tests/MessageTest.php	MessageTest::testEnsureValidity	ported	crates/mime/tests/message_test.rs::testEnsureValidity
 Tests/MessageTest.php	MessageTest::testGenerateMessageIdThrowsWhenHasFromButNoAddresses	ported	crates/mime/tests/message_test.rs::testGenerateMessageIdThrowsWhenHasFromButNoAddresses
@@ -340,8 +340,8 @@ Tests/Part/DataPartTest.php	DataPartTest::testSetContentIdInvalid	ported	crates/
 Tests/Part/DataPartTest.php	DataPartTest::testUnserializeNativePayloadWithContentId	pending	
 Tests/Part/DataPartTest.php	DataPartTest::testUnserializeRejectsNonStringValue	pending	
 Tests/Part/DataPartTest.php	DataPartTest::testUnserializeRejectsObjectInTypedStringProperty	pending	
-Tests/Part/MessagePartTest.php	MessagePartTest::testConstructor	pending	
-Tests/Part/MessagePartTest.php	MessagePartTest::testHeaders	pending	
+Tests/Part/MessagePartTest.php	MessagePartTest::testConstructor	ported	crates/mime/tests/part/message_part_test.rs::testConstructor
+Tests/Part/MessagePartTest.php	MessagePartTest::testHeaders	ported	crates/mime/tests/part/message_part_test.rs::testHeaders
 Tests/Part/MessagePartTest.php	MessagePartTest::testSerialize	pending	
 Tests/Part/Multipart/AlternativePartTest.php	AlternativePartTest::testConstructor	ported	crates/mime/tests/part/alternative_part_test.rs::testConstructor
 Tests/Part/Multipart/DigestPartTest.php	DigestPartTest::testConstructor	ported	crates/mime/tests/part/digest_part_test.rs::testConstructor

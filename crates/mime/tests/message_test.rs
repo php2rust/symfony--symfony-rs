@@ -5,11 +5,12 @@
 //! Upstream: symfony/mime Tests/MessageTest.php
 
 use php_date::DateTimeImmutable;
-use php_pcre::Pcre;
 use symfony_mime::Address;
 use symfony_mime::header::{Header, HeaderBody, Headers, MailboxListHeader, UnstructuredHeader};
 use symfony_mime::message::Message;
 use symfony_mime::part::{Part, TextPart};
+
+use crate::common::assert_matches_format;
 
 fn from(addresses: &[&str]) -> Message {
     let mut message = Message::default();
@@ -22,25 +23,6 @@ fn from(addresses: &[&str]) -> Message {
 
 fn is_logic_exception(error: &symfony_mime::Error) -> bool {
     error.is_a("LogicException")
-}
-
-/// `assertStringMatchesFormat()` with `%s` (anything but a line end).
-fn assert_matches_format(format: &str, subject: &str) {
-    let mut pattern = String::from("/^");
-    for (i, piece) in format.split("%s").enumerate() {
-        if i > 0 {
-            pattern.push_str("[^\\r\\n]+");
-        }
-        for c in piece.chars() {
-            if "\\^$.|?*+()[]{}/-".contains(c) {
-                pattern.push('\\');
-            }
-            pattern.push(c);
-        }
-    }
-    pattern.push_str("$/s");
-    let pcre = Pcre::new(pattern.as_bytes()).unwrap();
-    assert!(pcre.is_match(subject.as_bytes()).unwrap(), "{subject}");
 }
 
 #[test]

@@ -11,6 +11,7 @@
 use php_date::DateTimeImmutable;
 
 use crate::address::Address;
+use crate::email::Email;
 use crate::exception::{Class, Error, Result};
 use crate::header::{Header, HeaderBody, Headers};
 use crate::part::{Part, TextPart, random_hex};
@@ -215,6 +216,14 @@ pub enum AnyMessage {
     Raw(RawMessage),
     /// A `Message`.
     Message(Box<Message>),
+    /// An `Email` or a `DraftEmail`.
+    Email(Box<Email>),
+}
+
+impl From<Email> for AnyMessage {
+    fn from(email: Email) -> Self {
+        Self::Email(Box::new(email))
+    }
 }
 
 impl From<RawMessage> for AnyMessage {
@@ -235,6 +244,7 @@ impl AnyMessage {
         match self {
             Self::Raw(m) => m.to_string(),
             Self::Message(m) => m.to_string(),
+            Self::Email(m) => m.to_string(),
         }
     }
 
@@ -243,6 +253,7 @@ impl AnyMessage {
         match self {
             Self::Raw(m) => m.to_iterable(),
             Self::Message(m) => m.to_iterable(),
+            Self::Email(m) => m.to_iterable(),
         }
     }
 
@@ -251,6 +262,7 @@ impl AnyMessage {
         match self {
             Self::Raw(m) => m.ensure_validity(),
             Self::Message(m) => m.ensure_validity(),
+            Self::Email(m) => m.ensure_validity(),
         }
     }
 
@@ -258,6 +270,7 @@ impl AnyMessage {
     pub fn as_message(&self) -> Option<&Message> {
         match self {
             Self::Message(m) => Some(m),
+            Self::Email(m) => Some(m.as_message()),
             Self::Raw(_) => None,
         }
     }
