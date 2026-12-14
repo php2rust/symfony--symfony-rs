@@ -126,6 +126,8 @@ predis = { git = "https://github.com/php2rust/predis--predis-rs", rev = "b9b9322
 # `opis_json_schema`), for the YAML schema tests of validator, routing and
 # dependency-injection.
 opis-json-schema = { git = "https://github.com/php2rust/opis--json-schema-rs", rev = "fe0414d467cfc114929c9a7711f0eebd819312ab" }
+# league/html-to-markdown (symfony/mime LeagueHtmlToMarkdownConverter).
+php2rust-html-to-markdown = { git = "https://github.com/php2rust/thephpleague--html-to-markdown-rs", rev = "6483cab5e7d5cfd88be4d0e07c28ad074517b309" }
 # phpstan/phpdoc-parser (php2rust/phpstan--phpdoc-parser-rs; library name
 # `phpdoc_parser`), for symfony/type-info's string and PHPDoc resolvers.
 phpstan-phpdoc-parser = { git = "https://github.com/php2rust/phpstan--phpdoc-parser-rs", rev = "09ef49ce82f0ccc860978029557b527bc5df34c0" }

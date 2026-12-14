@@ -286,8 +286,8 @@ Tests/Header/UnstructuredHeaderTest.php	UnstructuredHeaderTest::testPrintableAsc
 Tests/Header/UnstructuredHeaderTest.php	UnstructuredHeaderTest::testSetBody	ported	crates/mime/tests/header/unstructured_header_test.rs::testSetBody
 Tests/Header/UnstructuredHeaderTest.php	UnstructuredHeaderTest::testValidNamesAreAccepted	ported	crates/mime/tests/header/unstructured_header_test.rs::testValidNamesAreAccepted
 Tests/Header/UnstructuredHeaderTest.php	UnstructuredHeaderTest::testWhitespaceRunsBetweenEncodedWordsAreEncodedTogether	ported	crates/mime/tests/header/unstructured_header_test.rs::testWhitespaceRunsBetweenEncodedWordsAreEncodedTogether
-Tests/HtmlToTextConverter/DefaultHtmlToTextConverterTest.php	DefaultHtmlToTextConverterTest::testConvert	pending	
-Tests/HtmlToTextConverter/LeagueHtmlToMarkdownConverterTest.php	LeagueHtmlToMarkdownConverterTest::testConvert	pending	
+Tests/HtmlToTextConverter/DefaultHtmlToTextConverterTest.php	DefaultHtmlToTextConverterTest::testConvert	ported	crates/mime/tests/html_to_text_converter/default_html_to_text_converter_test.rs::testConvert
+Tests/HtmlToTextConverter/LeagueHtmlToMarkdownConverterTest.php	LeagueHtmlToMarkdownConverterTest::testConvert	ported	crates/mime/tests/html_to_text_converter/league_html_to_markdown_converter_test.rs::testConvert
 Tests/MessageConverterTest.php	MessageConverterTest::testToEmail	ported	crates/mime/tests/message_converter_test.rs::testToEmail
 Tests/MessageTest.php	MessageTest::testConstruct	ported	crates/mime/tests/message_test.rs::testConstruct
 Tests/MessageTest.php	MessageTest::testEnsureValidity	ported	crates/mime/tests/message_test.rs::testEnsureValidity

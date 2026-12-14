@@ -20,6 +20,7 @@ pub mod exception;
 pub mod file_binary_mime_type_guesser;
 pub mod fileinfo_mime_type_guesser;
 pub mod header;
+pub mod html_to_text_converter;
 mod map;
 pub mod message;
 pub mod message_converter;
