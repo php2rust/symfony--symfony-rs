@@ -1,0 +1,367 @@
+//! Port of Symfony\Component\Scheduler\Trigger\PeriodicalTrigger.php: a
+//! run every interval, from a start date until an end date.
+//!
+//! An interval that converts to seconds (a number, `PT…` without days,
+//! months or years, `N sec|min|hour` texts) is computed from the start
+//! date with the floating-point arithmetic PHP uses; any other interval
+//! walks a `DatePeriod` from the start date (php-date's
+//! `period_step()`/`period_step_iso()`).
+//!
+//! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
+//!
+//! Upstream: symfony/scheduler Trigger/PeriodicalTrigger.php
+
+use std::sync::{Mutex, PoisonError};
+
+use php_date::{DateError, DateTimeImmutable, RelativeInterval};
+use php_value::date_interval::DateInterval;
+use php_value::numeric::float_to_string;
+
+use super::stateful_trigger_interface::StatefulTriggerInterface;
+use super::trigger_interface::TriggerInterface;
+use crate::exception::{Error, Result};
+use crate::php::timestamp;
+
+/// The `string|int|float|\DateInterval $interval` argument.
+#[derive(Debug, Clone)]
+pub enum Frequency {
+    Int(i64),
+    Float(f64),
+    String(String),
+    /// `new \DateInterval($duration)`.
+    Interval(DateInterval),
+    /// `\DateInterval::createFromDateString($text)`.
+    RelativeInterval(RelativeInterval),
+}
+
+impl From<i64> for Frequency {
+    fn from(value: i64) -> Self {
+        Self::Int(value)
+    }
+}
+
+impl From<f64> for Frequency {
+    fn from(value: f64) -> Self {
+        Self::Float(value)
+    }
+}
+
+impl From<&str> for Frequency {
+    fn from(value: &str) -> Self {
+        Self::String(value.to_owned())
+    }
+}
+
+impl From<DateInterval> for Frequency {
+    fn from(value: DateInterval) -> Self {
+        Self::Interval(value)
+    }
+}
+
+impl From<RelativeInterval> for Frequency {
+    fn from(value: RelativeInterval) -> Self {
+        Self::RelativeInterval(value)
+    }
+}
+
+/// A `string|\DateTimeImmutable` date argument.
+#[derive(Debug, Clone)]
+pub enum DateInput {
+    String(String),
+    Date(DateTimeImmutable),
+}
+
+impl From<&str> for DateInput {
+    fn from(value: &str) -> Self {
+        Self::String(value.to_owned())
+    }
+}
+
+impl From<DateTimeImmutable> for DateInput {
+    fn from(value: DateTimeImmutable) -> Self {
+        Self::Date(value)
+    }
+}
+
+impl From<&DateTimeImmutable> for DateInput {
+    fn from(value: &DateTimeImmutable) -> Self {
+        Self::Date(value.clone())
+    }
+}
+
+impl DateInput {
+    /// `\is_string($date) ? new \DateTimeImmutable($date) : $date`.
+    pub(crate) fn resolve(self) -> Result<DateTimeImmutable> {
+        match self {
+            Self::String(text) => DateTimeImmutable::new(&text, None).map_err(|e| date_error(&e)),
+            Self::Date(date) => Ok(date),
+        }
+    }
+}
+
+/// A date exception as the scheduler lets it through.
+pub(crate) fn date_error(error: &DateError) -> Error {
+    Error::other(error.class(), error.message())
+}
+
+/// An interval that does not convert to seconds.
+#[derive(Debug, Clone)]
+enum CalendarInterval {
+    Iso(DateInterval),
+    Relative(RelativeInterval),
+}
+
+impl CalendarInterval {
+    fn step(&self, date: &DateTimeImmutable) -> Result<DateTimeImmutable> {
+        match self {
+            Self::Iso(i) => date.period_step_iso(i),
+            Self::Relative(i) => date.period_step(i),
+        }
+        .map_err(|e| date_error(&e))
+    }
+}
+
+const GREATER_THAN_ZERO: &str = "The \"$interval\" argument must be greater than zero.";
+
+/// `PeriodicalTrigger`.
+#[derive(Debug)]
+pub struct PeriodicalTrigger {
+    from: Mutex<Option<DateTimeImmutable>>,
+    until: DateTimeImmutable,
+    /// `$intervalInSeconds` (0 when the interval does not convert).
+    interval_in_seconds: f64,
+    interval: Option<CalendarInterval>,
+    description: String,
+}
+
+/// `(float) $date->format('U.u')`.
+/// `preg_match('#^\s*\d+\s*(sec|second|min|minute|hour)s?\s*$#', $s)`.
+fn is_seconds_text(text: &str) -> bool {
+    let is_space = |c: char| matches!(c, ' ' | '\t' | '\n' | '\r' | '\x0b' | '\x0c');
+    let rest = text.trim_start_matches(is_space);
+    let digits = rest.len() - rest.trim_start_matches(|c: char| c.is_ascii_digit()).len();
+    if digits == 0 {
+        return false;
+    }
+    let rest = rest[digits..].trim_start_matches(is_space);
+    let rest = rest.trim_end_matches(is_space);
+    let rest = rest.strip_suffix('s').map_or(rest, |without| {
+        if ["sec", "second", "min", "minute", "hour"].contains(&without) {
+            without
+        } else {
+            rest
+        }
+    });
+    ["sec", "second", "min", "minute", "hour"].contains(&rest)
+}
+
+/// `calcInterval()`: the seconds `(new \DateTimeImmutable('@0'))->add()`
+/// moves.
+fn seconds_of(moved: std::result::Result<DateTimeImmutable, DateError>) -> Result<f64> {
+    let seconds = timestamp(&moved.map_err(|e| date_error(&e))?);
+    if 0.0 >= seconds {
+        return Err(Error::invalid_argument(GREATER_THAN_ZERO));
+    }
+    Ok(seconds)
+}
+
+fn epoch() -> Result<DateTimeImmutable> {
+    DateTimeImmutable::create_from_timestamp(0).map_err(|e| date_error(&e))
+}
+
+impl PeriodicalTrigger {
+    pub const CLASS: &'static str = "Symfony\\Component\\Scheduler\\Trigger\\PeriodicalTrigger";
+
+    /// `new PeriodicalTrigger($interval, $from, $until)`; `until` is
+    /// `new \DateTimeImmutable('3000-01-01')` when `None`.
+    ///
+    /// # Errors
+    ///
+    /// An `InvalidArgumentException` for an interval that is not greater
+    /// than zero or cannot be read.
+    pub fn new(
+        interval: impl Into<Frequency>,
+        from: Option<DateInput>,
+        until: Option<DateInput>,
+    ) -> Result<Self> {
+        let from = from.map(DateInput::resolve).transpose()?;
+        let until = until
+            .unwrap_or_else(|| DateInput::from("3000-01-01"))
+            .resolve()?;
+        let mut trigger = Self {
+            from: Mutex::new(from),
+            until,
+            interval_in_seconds: 0.0,
+            interval: None,
+            description: String::new(),
+        };
+        let interval = interval.into();
+        let seconds = match &interval {
+            Frequency::Int(n) => {
+                #[expect(clippy::cast_precision_loss, reason = "PHP's int to float")]
+                let seconds = *n as f64;
+                Some(seconds)
+            }
+            Frequency::Float(f) => Some(*f),
+            Frequency::String(s) if !s.is_empty() && s.bytes().all(|b| b.is_ascii_digit()) => {
+                Some(s.parse::<f64>().unwrap_or(f64::INFINITY))
+            }
+            _ => None,
+        };
+        if let Some(seconds) = seconds {
+            if !seconds.is_finite() || 0.0 >= seconds {
+                return Err(Error::invalid_argument(GREATER_THAN_ZERO));
+            }
+            trigger.interval_in_seconds = seconds;
+            trigger.description = format!("every {} seconds", float_to_string(seconds));
+            return Ok(trigger);
+        }
+        let shown = match &interval {
+            Frequency::String(s) => s.clone(),
+            _ => "instance of \\DateInterval".to_owned(),
+        };
+        let invalid = |message: &str| {
+            Error::invalid_argument(format!("Invalid interval \"{shown}\": {message}"))
+        };
+        match interval {
+            Frequency::String(text) if text.starts_with('P') => {
+                let i = match DateInterval::new(text.as_bytes()) {
+                    Ok(Ok(i)) => i,
+                    Ok(Err(message)) => {
+                        return Err(invalid(&String::from_utf8_lossy(message.as_bytes())));
+                    }
+                    Err(unsupported) => {
+                        return Err(Error::other("Unsupported", format!("{unsupported:?}")));
+                    }
+                };
+                if i.y != 0 || i.m != 0 || i.d != 0 {
+                    trigger.interval = Some(CalendarInterval::Iso(i));
+                    trigger.description = format!("every {text}");
+                    return Ok(trigger);
+                }
+                trigger.interval_in_seconds = seconds_of(epoch()?.add(&i))?;
+                // sprintf('%d'): the seconds as an integer.
+                #[expect(clippy::cast_possible_truncation, reason = "sprintf('%d')")]
+                let whole = trigger.interval_in_seconds.trunc() as i64;
+                trigger.description = format!("every {whole} seconds ({text})");
+            }
+            Frequency::String(text) => {
+                trigger.description = format!("every {text}");
+                let i = RelativeInterval::create_from_date_string(&text).map_err(|e| match e {
+                    DateError::Unsupported(_) => date_error(&e),
+                    _ => invalid(e.message()),
+                })?;
+                trigger.set_relative(i)?;
+            }
+            Frequency::RelativeInterval(i) => {
+                i.date_string().clone_into(&mut trigger.description);
+                trigger.set_relative(i)?;
+            }
+            Frequency::Interval(i) => {
+                if i.y != 0 || i.m != 0 || i.d != 0 {
+                    "DateInterval".clone_into(&mut trigger.description);
+                    trigger.interval = Some(CalendarInterval::Iso(i));
+                } else {
+                    trigger.interval_in_seconds = seconds_of(epoch()?.add(&i))?;
+                    trigger.description = format!(
+                        "every {} seconds",
+                        float_to_string(trigger.interval_in_seconds)
+                    );
+                }
+            }
+            // Numbers were read as seconds above.
+            Frequency::Int(_) | Frequency::Float(_) => {}
+        }
+        Ok(trigger)
+    }
+
+    fn set_relative(&mut self, i: RelativeInterval) -> Result<()> {
+        if is_seconds_text(i.date_string()) {
+            self.interval_in_seconds = seconds_of(epoch()?.add_relative(&i))?;
+        } else {
+            self.interval = Some(CalendarInterval::Relative(i));
+        }
+        Ok(())
+    }
+
+    /// The `$intervalInSeconds` property (0 when the interval walks the
+    /// calendar), for the tests' `ReflectionProperty`.
+    pub const fn interval_in_seconds(&self) -> f64 {
+        self.interval_in_seconds
+    }
+
+    fn start_or(&self, run: &DateTimeImmutable) -> DateTimeImmutable {
+        self.from
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .get_or_insert_with(|| run.clone())
+            .clone()
+    }
+
+    fn at(timestamp: f64, from: &DateTimeImmutable) -> Result<DateTimeImmutable> {
+        DateTimeImmutable::create_from_format("U.u", &format!("{timestamp:.6}"), None)
+            .map(|d| d.set_timezone(&from.get_timezone()))
+            .map_err(|e| Error::other("Unsupported", format!("{e:?}")))
+    }
+}
+
+impl TriggerInterface for PeriodicalTrigger {
+    fn to_php_string(&self) -> String {
+        self.description.clone()
+    }
+
+    fn class(&self) -> &str {
+        Self::CLASS
+    }
+
+    fn as_stateful(&self) -> Option<&dyn StatefulTriggerInterface> {
+        Some(self)
+    }
+
+    fn get_next_run_date(&self, run: &DateTimeImmutable) -> Result<Option<DateTimeImmutable>> {
+        let from = self.start_or(run);
+        let Some(interval) = &self.interval else {
+            if self.until <= *run {
+                return Ok(None);
+            }
+            let start = timestamp(&from);
+            let delta = timestamp(run) - start;
+            let passed = (delta / self.interval_in_seconds).floor();
+            let mut next = Self::at((passed + 1.0) * self.interval_in_seconds + start, &from)?;
+            if next <= *run {
+                // floor() can be one too low because of rounding errors.
+                next = Self::at((passed + 2.0) * self.interval_in_seconds + start, &from)?;
+            }
+            if from > next {
+                return Ok(Some(from));
+            }
+            return Ok((self.until > next).then_some(next));
+        };
+        // new \DatePeriod($from, $interval, $until), walked from the start.
+        if from >= self.until {
+            return Ok(None);
+        }
+        let mut next = from;
+        let mut previous: Option<DateTimeImmutable> = None;
+        while *run >= next {
+            if previous.as_ref().is_some_and(|p| next <= *p) {
+                return Err(Error::invalid_argument(format!(
+                    "The interval of the \"{}\" trigger does not move the run date forward. Consider using a cron expression instead.",
+                    self.description
+                )));
+            }
+            let current = interval.step(&next)?;
+            previous = Some(std::mem::replace(&mut next, current));
+            if next >= self.until {
+                return Ok(None);
+            }
+        }
+        Ok(Some(next))
+    }
+}
+
+impl StatefulTriggerInterface for PeriodicalTrigger {
+    fn continue_from(&self, started_at: &DateTimeImmutable) {
+        self.start_or(started_at);
+    }
+}
