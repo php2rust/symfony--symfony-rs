@@ -89,11 +89,26 @@ impl std::fmt::Debug for EventDispatcherEntry {
     }
 }
 
+/// The dispatchers of an iterable `$dispatchers` that is walked at each
+/// use (a container's tagged iterator).
+pub type LazyDispatchers = Arc<dyn Fn() -> Vec<(String, EventDispatcherEntry)> + Send + Sync>;
+
+/// [`LazyDispatchers`] in a collector.
+#[derive(Clone)]
+struct Lazy(LazyDispatchers);
+
+impl std::fmt::Debug for Lazy {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str("iterable")
+    }
+}
+
 /// `EventDataCollector` (`@final`).
 #[derive(Debug, Clone)]
 pub struct EventDataCollector {
     base: DataCollector,
     dispatchers: Vec<(String, EventDispatcherEntry)>,
+    lazy_dispatchers: Option<Lazy>,
     request_stack: Option<RequestStack>,
     current_request: Option<RequestHandle>,
     default_dispatcher: String,
@@ -117,10 +132,30 @@ impl EventDataCollector {
         Self {
             base: DataCollector::new(),
             dispatchers,
+            lazy_dispatchers: None,
             request_stack,
             current_request: None,
             default_dispatcher: default_dispatcher.unwrap_or("event_dispatcher").to_owned(),
         }
+    }
+
+    /// `new EventDataCollector($dispatchers, $requestStack)` for an
+    /// iterable `$dispatchers` that `dispatchers` walks at each use.
+    pub fn with_lazy_dispatchers(
+        dispatchers: LazyDispatchers,
+        request_stack: Option<RequestStack>,
+    ) -> Self {
+        Self {
+            lazy_dispatchers: Some(Lazy(dispatchers)),
+            ..Self::new(Vec::new(), request_stack, None)
+        }
+    }
+
+    /// The dispatchers by name.
+    fn dispatchers(&self) -> Vec<(String, EventDispatcherEntry)> {
+        self.lazy_dispatchers
+            .as_ref()
+            .map_or_else(|| self.dispatchers.clone(), |lazy| (lazy.0)())
     }
 
     /// `new EventDataCollector($dispatcher, ...)` for one dispatcher.
@@ -271,7 +306,7 @@ impl DataCollectorInterface for EventDataCollector {
     fn reset(&mut self) {
         self.base.reset();
 
-        for (_, dispatcher) in &self.dispatchers {
+        for (_, dispatcher) in &self.dispatchers() {
             if let EventDispatcherEntry::Traceable(dispatcher) = dispatcher {
                 dispatcher.reset();
             }
@@ -285,7 +320,7 @@ impl LateDataCollectorInterface for EventDataCollector {
             .current_request
             .as_ref()
             .and_then(|request| request.with(request_id));
-        for (name, dispatcher) in self.dispatchers.clone() {
+        for (name, dispatcher) in self.dispatchers() {
             let EventDispatcherEntry::Traceable(dispatcher) = dispatcher else {
                 continue;
             };

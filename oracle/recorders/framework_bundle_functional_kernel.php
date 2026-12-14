@@ -461,6 +461,26 @@ $cases = [
         ],
         'requests' => ['/_error/500.html'],
     ],
+    'Profiler' => [
+        // The TestBundle routes load UidController (symfony/uid).
+        'requires' => ['symfony/browser-kit', 'symfony/uid'],
+        'var_dir' => 'FBProfilerTest',
+        'kernels' => [
+            'config.yml' => ['config.yml', 'fbprofilertestprofiler', false],
+        ],
+        // testProfilerIsDisabled().
+        'profiler_runs' => [['/profiler', false], ['/profiler', true], ['/profiler', false]],
+    ],
+    'ProfilerCollectParameter' => [
+        // The TestBundle routes load UidController (symfony/uid).
+        'requires' => ['symfony/browser-kit', 'symfony/uid'],
+        'var_dir' => 'FBProfilerTest',
+        'kernels' => [
+            'config.yml' => ['config.yml', 'fbprofilertestprofilercollectparameter', false],
+        ],
+        // testProfilerCollectParameter().
+        'profiler_runs' => [['/profiler', false], ['/profiler?profile=1', false], ['/profiler', false]],
+    ],
     'RunCommand' => [
         'requires' => ['symfony/console'],
         'var_dir' => 'FBRunCommandTest',
@@ -512,7 +532,7 @@ $root = static fn (string $s): string => str_replace([$tmp, $app, '/work/upstrea
 $kernels = [];
 foreach ($case['kernels'] as $key => [$rootConfig, $environment, $debug]) {
     // WebTestCase::createClient() runs the kernel in web mode.
-    if (isset($case['requests']) || isset($case['sessions']) || isset($case['logins']) || isset($case['cache_attribute'])) {
+    if (isset($case['requests']) || isset($case['sessions']) || isset($case['logins']) || isset($case['cache_attribute']) || isset($case['profiler_runs'])) {
         $_SERVER['APP_RUNTIME_MODE'] = 'web=1';
     }
     $kernelClass = $case['kernel_class'] ?? AppKernel::class;
@@ -528,12 +548,28 @@ foreach ($case['kernels'] as $key => [$rootConfig, $environment, $debug]) {
     // createClient(): a request per path to the test client, each in a
     // fresh kernel (KernelBrowser reboots it between requests), then the
     // router's URL for AnnotatedController::createTransaction().
-    if (isset($case['requests']) || isset($case['sessions']) || isset($case['logins']) || isset($case['cache_attribute'])) {
+    if (isset($case['requests']) || isset($case['sessions']) || isset($case['logins']) || isset($case['cache_attribute']) || isset($case['profiler_runs'])) {
         $client = $container->get('test.client');
         foreach ($case['requests'] ?? [] as $path) {
             $client->request('GET', $path);
             $response = $client->getResponse();
             $kernels[$key]['responses'][$path] = [$response->getStatusCode(), $response->getContent()];
+        }
+        // ProfilerTest's requests (without insulation): [path, whether
+        // enableProfiler() comes first]; per request the status, the
+        // profile's class (or what getProfile() gave) and its collectors.
+        foreach ($case['profiler_runs'] ?? [] as [$path, $enable]) {
+            if ($enable) {
+                $client->enableProfiler();
+            }
+            $client->request('GET', $path);
+            $profile = $client->getProfile();
+            $kernels[$key]['profiler_runs'][] = [
+                $path,
+                $client->getResponse()->getStatusCode(),
+                is_object($profile) ? get_class($profile) : $profile,
+                is_object($profile) ? array_keys($profile->getCollectors()) : null,
+            ];
         }
         // The router context of the context tests: the client does not
         // reboot the kernel between these requests.

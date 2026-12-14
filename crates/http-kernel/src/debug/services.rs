@@ -135,7 +135,9 @@ fn construct_traceable_event_dispatcher(arguments: &PhpArray) -> Result<Value> {
         disabled,
     );
     let reset = Arc::clone(&traceable);
+    let source: Arc<dyn std::any::Any + Send + Sync> = traceable.clone();
     Ok(EventDispatcherObject::full(class, traceable)
+        .with_source(source)
         .with_parents(&[BASE_TRACEABLE_EVENT_DISPATCHER])
         .with_reset(move || reset.reset())
         .into_value())

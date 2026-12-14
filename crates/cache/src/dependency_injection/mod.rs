@@ -8,6 +8,8 @@ mod cache_collector_pass;
 mod cache_pool_clearer_pass;
 mod cache_pool_pass;
 mod cache_pool_pruner_pass;
+#[cfg(feature = "data-collector")]
+pub mod data_collector_services;
 mod system_cache;
 
 pub use cache_collector_pass::CacheCollectorPass;
