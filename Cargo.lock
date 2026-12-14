@@ -4169,6 +4169,7 @@ dependencies = [
  "serde_json",
  "symfony-asset-mapper",
  "symfony-dom-crawler",
+ "symfony-error-handler",
  "symfony-finder",
  "symfony-form",
  "symfony-http-foundation",

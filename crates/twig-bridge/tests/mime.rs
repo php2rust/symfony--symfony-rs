@@ -3,6 +3,7 @@
 //! Upstream: none
 
 pub mod body_renderer_test;
+mod notification_email_test;
 mod templated_email_test;
 mod wrapped_templated_email_test;
 

@@ -46,6 +46,8 @@ php-value = { workspace = true }
 # is installed with the bridge's tests, so the renderer's default
 # converter is League's).
 symfony-mime = { path = "../mime", features = ["html-to-markdown"] }
+# NotificationEmail::exception(): FlattenException::getAsString().
+symfony-error-handler = { path = "../error-handler" }
 
 [build-dependencies]
 # Compiles the templates of the `service` tests.

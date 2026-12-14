@@ -850,6 +850,16 @@ impl Email {
     /// `getPreparedHeaders()`; a draft only gets `MIME-Version` and loses
     /// `Bcc`.
     pub fn get_prepared_headers(&self) -> Result<Headers> {
+        if let Some(subclass) = &self.subclass {
+            let mut headers = self.base_prepared_headers()?;
+            subclass.prepare_headers(self, &mut headers)?;
+            return Ok(headers);
+        }
+        self.base_prepared_headers()
+    }
+
+    /// `Email::getPreparedHeaders()`, without the subclass's changes.
+    fn base_prepared_headers(&self) -> Result<Headers> {
         if !self.draft {
             return self.message.get_prepared_headers();
         }

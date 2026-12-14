@@ -117,24 +117,6 @@ fn twig_error(error: twig::Error) -> Error {
     )
 }
 
-/// `array_merge(...$arrays)`: string keys are replaced, integer keys are
-/// numbered again.
-fn array_merge(arrays: &[&PhpArray]) -> PhpArray {
-    let mut merged = PhpArray::new();
-    for array in arrays {
-        for (key, value) in array.iter() {
-            match key {
-                Key::Int(_) => {
-                    let index = merged.next_index().unwrap_or_default();
-                    merged.insert(index, value.clone());
-                }
-                Key::Str(_) => merged.insert(key.clone(), value.clone()),
-            }
-        }
-    }
-    merged
-}
-
 /// `!$body` of a text body: none, `''` or `'0'`.
 fn is_empty(body: Option<&Body>) -> bool {
     match body {
@@ -186,7 +168,7 @@ impl BodyRenderer {
         let wrapped = WrappedTemplatedEmail::new(Arc::clone(&self.twig), Arc::clone(&shared));
         let mut email = PhpArray::new();
         email.insert("email", Value::new_object(wrapped));
-        let vars = array_merge(&[&self.context, &message_context, &email]);
+        let vars = super::array_merge(&[&self.context, &message_context, &email]);
         drop(email);
 
         let rendered = self.render_with(&shared, vars);
