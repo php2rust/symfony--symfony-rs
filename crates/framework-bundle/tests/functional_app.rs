@@ -251,10 +251,14 @@ static OBJECT_MAPPER: LazyLock<Json> = LazyLock::new(|| {
     serde_json::from_str(include_str!("data/functional/ObjectMapper.json"))
         .expect("data/functional/ObjectMapper.json")
 });
+static SCHEDULER: LazyLock<Json> = LazyLock::new(|| {
+    serde_json::from_str(include_str!("data/functional/Scheduler.json"))
+        .expect("data/functional/Scheduler.json")
+});
 
 /// The test cases this port has: their directories in upstream's `app/`,
 /// which the recordings are named after.
-const TEST_CASES: [&str; 32] = [
+const TEST_CASES: [&str; 33] = [
     "TestServiceContainer",
     "MimeType",
     "AnnotatedController",
@@ -287,6 +291,7 @@ const TEST_CASES: [&str; 32] = [
     "ApiAttributesTest",
     "Mailer",
     "ObjectMapper",
+    "Scheduler",
 ];
 
 /// What PHP gave for the test case `test_case`
@@ -325,6 +330,7 @@ pub fn data(test_case: &str) -> Option<&'static Json> {
         "ApiAttributesTest" => Some(&API_ATTRIBUTES_TEST),
         "Mailer" => Some(&MAILER),
         "ObjectMapper" => Some(&OBJECT_MAPPER),
+        "Scheduler" => Some(&SCHEDULER),
         _ => None,
     }
 }
@@ -528,13 +534,18 @@ fn classes(root: &str, data: &Json) -> ClassRegistry {
     super::functional_api_attributes::register_services(&mut registry);
     super::autowiring_types_test::register_services(&mut registry);
     super::object_mapper_test::register_services(&mut registry);
+    super::scheduler_test::register_services(&mut registry);
     // PHP's internal functions and `Closure::fromCallable()`, which
     // reflection and `is_callable()` know without an autoloader.
     for name in data["functions"].as_array().expect("functions") {
-        registry.add_function(FunctionMetadata {
-            name: name.as_str().expect("a function name").to_owned(),
-            ..FunctionMetadata::default()
-        });
+        let name = name.as_str().expect("a function name");
+        // the run-time classes implement some (`implode()`, ...)
+        if registry.function(name).is_none() {
+            registry.add_function(FunctionMetadata {
+                name: name.to_owned(),
+                ..FunctionMetadata::default()
+            });
+        }
     }
     // PHP's built-in `current($array)`, the factory of the argument
     // locators' entries that are not references (`#[Autowire('%param%')]`).

@@ -35,6 +35,7 @@ assert!(DatePoint::new("Bad Date", None, None).is_err());
 | `DatePoint`: the constructor (the clock's now as reference, `date_parse()`, midnight default, the DST fall-back hour), `createFromFormat()`, `createFromTimestamp()`, `modify()`, the setters, `setMicrosecond()` | `DatePoint.php` | DatePointTest (11); oracle `datepoint` (2,464), `setters` (264) |
 | `now()` | `Resources/now.php` | ClockTest `testNowModifier`, `testInvalidNowModifier` |
 | `ClockSensitiveTrait::mock_time()`, save and restore of the global clock | `Test/ClockSensitiveTrait.php` | ClockTest, DatePointTest |
+| `object`: a clock as a PHP object (`now()`, `sleep()`, `withTimeZone()`) and `clock_of()`, which reads a clock service (a Rust clock or any object with `now()`) | Upstream: none | symfony-validator comparison services; FrameworkBundle SchedulerTest |
 | PHP's `DateTimeImmutable` and `DateTimeZone` subset: identifiers, offsets and abbreviations; `format()` (all characters); `createFromFormat()` with its warnings and errors; `createFromTimestamp()`; `modify()`; gap and fold rules | php2rust-date (Upstream: none) | Oracle `timezones`, `parse`, `modify` (5,840), `format`, `from_format`, `timestamps` |
 | Exception messages, e.g. `Failed to parse time string (Bad Date) at position 0 (B): The timezone could not be found in the database` | All | Upstream tests; oracle answers compare class and message |
 

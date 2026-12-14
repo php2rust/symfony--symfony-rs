@@ -48,6 +48,14 @@ use crate::transport::sender::{SenderInterface, SendersLocator, SendersLocatorIn
 use crate::transport::serialization::SerializerInterface;
 use crate::{Envelope, MessageBus, MessageBusInterface, TraceableMessageBus};
 
+mod transport;
+
+pub use transport::{
+    IN_MEMORY_TRANSPORT_FACTORY, ROUTABLE_MESSAGE_BUS, SERIALIZER, SYNC_TRANSPORT_FACTORY,
+    TRANSPORT_FACTORY, TRANSPORT_FACTORY_INTERFACE, TRANSPORT_INTERFACE, TransportFactoryObject,
+    TransportObject, receiver_of, transport_factory_of, transport_of,
+};
+
 /// `MessageBusInterface::class`.
 pub const MESSAGE_BUS_INTERFACE: &str = "Symfony\\Component\\Messenger\\MessageBusInterface";
 /// `MessageBus::class`.
@@ -469,7 +477,9 @@ impl PhpObject for SenderObject {
 
 /// The sender a PHP value holds, if it is a sender service.
 fn sender_of(value: &Value) -> Option<Arc<dyn SenderInterface>> {
-    let object = value.as_object()?.downcast_ref::<SenderObject>()?;
+    let Some(object) = value.as_object()?.downcast_ref::<SenderObject>() else {
+        return transport::transport_sender_of(value);
+    };
     Some(Arc::clone(&object.sender))
 }
 
@@ -508,9 +518,56 @@ impl PhpObject for SerializerObject {
 }
 
 /// The serializer a PHP value holds, if it is a serializer service.
-fn serializer_of(value: &Value) -> Option<Arc<dyn SerializerInterface>> {
+pub fn serializer_of(value: &Value) -> Option<Arc<dyn SerializerInterface>> {
     let object = value.as_object()?.downcast_ref::<SerializerObject>()?;
     Some(Arc::clone(&object.serializer))
+}
+
+/// `new DeduplicateMiddleware($lockFactory)` (feature `lock`).
+#[cfg(feature = "lock")]
+fn new_deduplicate(arguments: &PhpArray) -> Result<Value> {
+    use crate::middleware::DeduplicateMiddleware;
+
+    let factory = argument(arguments, 0, "lockFactory");
+    let Some(factory) = symfony_lock::dependency_injection::lock_factory_of(&factory) else {
+        return Err(type_error(
+            "Symfony\\Component\\Messenger\\Middleware\\DeduplicateMiddleware::__construct",
+            1,
+            "lockFactory",
+            symfony_lock::dependency_injection::LOCK_FACTORY,
+            &factory,
+        ));
+    };
+    Ok(simple_middleware(
+        DeduplicateMiddleware::CLASS,
+        Arc::new(DeduplicateMiddleware::new(factory)),
+    ))
+}
+
+/// `new RunCommandMessage($input, $throwOnFailure, $catchExceptions)`
+/// (feature `console`).
+#[cfg(feature = "console")]
+fn new_run_command_message(arguments: &PhpArray) -> Result<Value> {
+    use crate::run_command::RunCommandMessage;
+
+    const METHOD: &str = "Symfony\\Component\\Console\\Messenger\\RunCommandMessage::__construct";
+    let input = match argument(arguments, 0, "input") {
+        Value::String(input) => input.to_string_lossy().into_owned(),
+        other => return Err(type_error(METHOD, 1, "input", "string", &other)),
+    };
+    let flag = |position: i64, name: &str, default: bool| match argument(arguments, position, name)
+    {
+        Value::Null => Ok(default),
+        Value::Bool(flag) => Ok(flag),
+        other => Err(type_error(METHOD, position + 1, name, "bool", &other)),
+    };
+    let throw_on_failure = flag(1, "throwOnFailure", true)?;
+    let catch_exceptions = flag(2, "catchExceptions", false)?;
+    Ok(Value::from(RunCommandMessage::new(
+        &input,
+        throw_on_failure,
+        catch_exceptions,
+    )))
 }
 
 /// `new DecodeFailedMessageMiddleware($serializerLocator)`.
@@ -916,6 +973,39 @@ pub fn register_classes(registry: &mut ClassRegistry) {
     add(registry, HANDLERS_LOCATOR, |a| Ok(new_handlers_locator(a)));
     add(registry, HANDLE_MESSAGE, new_handle_message);
     add(registry, HandlerDescriptor::CLASS, new_handler_descriptor);
+    add(registry, TRANSPORT_FACTORY, |a| {
+        Ok(transport::new_transport_factory(a))
+    });
+    add(
+        registry,
+        SYNC_TRANSPORT_FACTORY,
+        transport::new_sync_transport_factory,
+    );
+    add(registry, IN_MEMORY_TRANSPORT_FACTORY, |a| {
+        Ok(transport::new_in_memory_transport_factory(a))
+    });
+    add(registry, ROUTABLE_MESSAGE_BUS, |a| {
+        Ok(transport::new_routable_message_bus(a))
+    });
+    add(
+        registry,
+        crate::transport::serialization::PhpSerializer::CLASS,
+        |_| Ok(transport::new_php_serializer()),
+    );
+    #[cfg(feature = "serializer")]
+    add(registry, SERIALIZER, transport::new_serializer);
+    #[cfg(feature = "lock")]
+    add(
+        registry,
+        crate::middleware::DeduplicateMiddleware::CLASS,
+        new_deduplicate,
+    );
+    #[cfg(feature = "console")]
+    add(
+        registry,
+        crate::run_command::RunCommandMessage::CLASS,
+        new_run_command_message,
+    );
     #[cfg(feature = "data-collector")]
     collector::register_classes(registry);
 }

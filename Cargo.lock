@@ -3441,6 +3441,7 @@ name = "symfony-clock"
 version = "0.1.0"
 dependencies = [
  "php2rust-date",
+ "php2rust-value",
  "serde_json",
 ]
 
@@ -3691,6 +3692,7 @@ dependencies = [
  "symfony-http-client",
  "symfony-http-foundation",
  "symfony-http-kernel",
+ "symfony-lock",
  "symfony-mailer",
  "symfony-messenger",
  "symfony-mime",
@@ -3698,6 +3700,7 @@ dependencies = [
  "symfony-property-access",
  "symfony-property-info",
  "symfony-routing",
+ "symfony-scheduler",
  "symfony-security-bundle",
  "symfony-security-core",
  "symfony-security-csrf",
@@ -3716,6 +3719,7 @@ dependencies = [
  "symfony-web-link",
  "symfony-workflow",
  "symfony-yaml",
+ "twox-hash",
 ]
 
 [[package]]
@@ -3860,6 +3864,7 @@ dependencies = [
  "php2rust-value",
  "psr-log 0.1.0 (git+https://github.com/php2rust/php-fig--log-rs?rev=c57d971657cf942ac05d0a09cc379371640c5c9c)",
  "sha2 0.11.2",
+ "symfony-dependency-injection",
  "symfony-lock",
  "symfony-serializer",
 ]

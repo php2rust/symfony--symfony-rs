@@ -23,7 +23,7 @@ pub(crate) use messenger_exception::FlattenRef;
 pub use messenger_exception::{ExceptionClass, MessengerException};
 pub use throwable::{
     Throwable, ThrowableError, ThrowableInterface, builtin_is_a, downcast, from_dispatcher_error,
-    thrown,
+    thrown, to_thrown,
 };
 #[cfg(feature = "validator")]
 pub use validation_failed::{ValidationFailedException, ValidatorException};

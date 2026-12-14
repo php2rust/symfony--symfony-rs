@@ -202,10 +202,9 @@ fn build_adds_the_passes_the_class_registry_knows() {
 #[test]
 fn build_fails_on_a_known_pass_without_constructor() {
     let mut registry = ClassRegistry::new();
-    // The scheduler is not ported, so no constructor of its pass is registered.
-    registry.add_class(ClassMetadata::class(
-        optional_passes::ADD_SCHEDULE_MESSENGER_PASS,
-    ));
+    // The json-streamer is not ported, so no constructor of its pass is
+    // registered.
+    registry.add_class(ClassMetadata::class(optional_passes::STREAMABLE_PASS));
     let mut container = ContainerBuilder::new();
     container.set_class_registry(Arc::new(registry));
     container.set_parameter("kernel.debug", false).unwrap();
@@ -213,7 +212,7 @@ fn build_fails_on_a_known_pass_without_constructor() {
         .build(&mut container)
         .unwrap_err();
     assert_eq!(
-        "Instantiating \"Symfony\\Component\\Scheduler\\DependencyInjection\\AddScheduleMessengerPass\" needs PHP code to run, which this build-time port does not do; the class metadata must give its constructor.",
+        "Instantiating \"Symfony\\Component\\JsonStreamer\\DependencyInjection\\StreamablePass\" needs PHP code to run, which this build-time port does not do; the class metadata must give its constructor.",
         error.message()
     );
 }

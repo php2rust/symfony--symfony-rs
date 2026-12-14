@@ -512,7 +512,19 @@ impl ClassRegistry {
     /// them: the constructor, and the static method implementations and
     /// return values they lack.
     /// A class `from` has and this registry has not stays undeclared.
+    /// The functions `from` implements (PHP's internal functions, which
+    /// always exist) replace this registry's that have no implementation.
     pub fn adopt_implementations(&mut self, from: &Self) {
+        for (name, source) in &from.functions {
+            if source.implementation.is_some()
+                && self
+                    .functions
+                    .get(name)
+                    .is_none_or(|target| target.implementation.is_none())
+            {
+                self.functions.insert(name.clone(), Arc::clone(source));
+            }
+        }
         for (name, source) in &from.classes {
             let Some(target) = self.classes.get(name) else {
                 continue;
