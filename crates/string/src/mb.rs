@@ -1,6 +1,6 @@
 //! PHP's mbstring functions as symfony/string calls them, on UTF-8:
 //! `mb_strtolower()` (with the conditional final sigma), `mb_strtoupper()`,
-//! `mb_convert_case()` (title of one code point, full and simple fold),
+//! `mb_convert_case()` (title, full and simple fold),
 //! `mb_strlen()`, `mb_substr()`, the `mb_*pos()` family, `mb_ord()`, and
 //! `mb_convert_encoding()` / `mb_detect_encoding()` for the code pages
 //! symfony/string's tests name.
@@ -54,33 +54,60 @@ fn is_case_ignorable(c: char) -> bool {
     in_ranges(t::CASE_IGNORABLE, c as u32)
 }
 
-/// `mb_strtolower($s, 'UTF-8')`. A capital sigma becomes final (`ς`) after
-/// a cased letter and not before one, case-ignorable characters skipped on
-/// both sides.
+/// The lowercase of `chars[i]` as `mb_strtolower()` maps it: a capital
+/// sigma becomes final (`ς`) after a cased letter and not before one,
+/// case-ignorable characters skipped on both sides.
+fn lower_at(chars: &[char], i: usize, out: &mut String) {
+    let c = chars[i];
+    if c == '\u{3A3}' {
+        let before = chars[..i]
+            .iter()
+            .rev()
+            .find(|&&p| !is_case_ignorable(p))
+            .is_some_and(|&p| is_cased(p));
+        let after = chars[i + 1..]
+            .iter()
+            .find(|&&n| !is_case_ignorable(n))
+            .is_some_and(|&n| is_cased(n));
+        out.push(if before && !after {
+            '\u{3C2}'
+        } else {
+            '\u{3C3}'
+        });
+        return;
+    }
+    match lookup(t::LOWER, c) {
+        Some(m) => out.push_str(m),
+        None => out.push(c),
+    }
+}
+
+/// `mb_strtolower($s, 'UTF-8')`, with the conditional final sigma.
 pub fn strtolower(s: &str) -> String {
     let chars: Vec<char> = s.chars().collect();
     let mut out = String::with_capacity(s.len());
+    for i in 0..chars.len() {
+        lower_at(&chars, i, &mut out);
+    }
+    out
+}
+
+/// `mb_convert_case($s, MB_CASE_TITLE, 'UTF-8')`: the title case of a
+/// character that follows neither a cased nor a case-ignorable one (or
+/// starts the string), the lower case of the others; a case-ignorable
+/// character leaves the mode as it was.
+pub fn convert_case_title(s: &str) -> String {
+    let chars: Vec<char> = s.chars().collect();
+    let mut out = String::with_capacity(s.len());
+    let mut title_mode = true;
     for (i, &c) in chars.iter().enumerate() {
-        if c == '\u{3A3}' {
-            let before = chars[..i]
-                .iter()
-                .rev()
-                .find(|&&p| !is_case_ignorable(p))
-                .is_some_and(|&p| is_cased(p));
-            let after = chars[i + 1..]
-                .iter()
-                .find(|&&n| !is_case_ignorable(n))
-                .is_some_and(|&n| is_cased(n));
-            out.push(if before && !after {
-                '\u{3C2}'
-            } else {
-                '\u{3C3}'
-            });
-            continue;
+        if title_mode {
+            out.push_str(&title_char(c));
+        } else {
+            lower_at(&chars, i, &mut out);
         }
-        match lookup(t::LOWER, c) {
-            Some(m) => out.push_str(m),
-            None => out.push(c),
+        if !is_case_ignorable(c) {
+            title_mode = !is_cased(c);
         }
     }
     out

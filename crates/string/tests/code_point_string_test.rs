@@ -377,3 +377,28 @@ fn testReplaceWithInvalidUtf8PatternReplacement() {
 fn testSpliceMultibyte() {
     run_testSpliceMultibyte();
 }
+
+#[test]
+fn testAscii() {
+    run_testAscii();
+}
+
+#[test]
+fn testAsciiClosureRule() {
+    run_testAsciiClosureRule();
+}
+
+#[test]
+fn testLocaleLower() {
+    run_testLocaleLower();
+}
+
+#[test]
+fn testLocaleUpper() {
+    run_testLocaleUpper();
+}
+
+#[test]
+fn testLocaleTitle() {
+    run_testLocaleTitle();
+}

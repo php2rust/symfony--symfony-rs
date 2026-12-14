@@ -9,6 +9,7 @@
 #[macro_use]
 mod common;
 
+mod ascii_slugger_test;
 mod builtins;
 mod byte_string_test;
 mod code_point_string_test;
@@ -19,6 +20,7 @@ mod inflector_vectors;
 mod lazy_string_object;
 mod lazy_string_test;
 mod lazy_string_vectors;
+mod slugger_test;
 mod spanish_inflector_test;
 mod unicode;
 mod unicode_string_test;

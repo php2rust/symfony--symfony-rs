@@ -4,12 +4,19 @@
 //! The case functions use mbstring's mappings ([`crate::mb`]), the fixed
 //! patterns of `camel()`, `snake()` and `title()` run on php-pcre, and
 //! `trim()`'s character class is matched by hand (code points, with
-//! upstream's `x..y` ranges). `ascii()` and the `locale*()` methods need
-//! ICU's transliterators and are refused (README, "Not ported").
+//! upstream's `x..y` ranges). `ascii()` and the `locale*()` methods use
+//! ext-intl's `Transliterator` from crates/icu-transliterator; `ascii()`'s
+//! last fallback, glibc's `iconv('UTF-8', 'ASCII//TRANSLIT', $c)`, is a
+//! table recorded from the oracle (`data/iconv_translit.tsv`).
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
 //! Upstream: symfony/string AbstractUnicodeString.php
+
+use std::collections::{HashMap, VecDeque};
+use std::sync::{Arc, LazyLock};
+
+use icu_transliterator::Transliterator;
 
 use crate::abstract_string::{AbstractString, Needle};
 use crate::exception::{Error, Result};
@@ -141,6 +148,505 @@ const FOLD_FROM_TO: [(&str, &str); 115] = [
     ("\u{FB16}", "\u{57E}\u{576}"),
     ("\u{FB17}", "\u{574}\u{56D}"),
 ];
+
+/// `TRANSLIT_FROM` and `TRANSLIT_TO`: the `latin-ascii` rule of `ascii()`,
+/// applied in order (`str_replace()` with arrays).
+#[rustfmt::skip]
+const TRANSLIT_FROM_TO: [(&str, &str); 301] = [
+    ("\u{C6}", "AE"),
+    ("\u{D0}", "D"),
+    ("\u{D8}", "O"),
+    ("\u{DE}", "TH"),
+    ("\u{DF}", "ss"),
+    ("\u{E6}", "ae"),
+    ("\u{F0}", "d"),
+    ("\u{F8}", "o"),
+    ("\u{FE}", "th"),
+    ("\u{110}", "D"),
+    ("\u{111}", "d"),
+    ("\u{126}", "H"),
+    ("\u{127}", "h"),
+    ("\u{131}", "i"),
+    ("\u{138}", "q"),
+    ("\u{13F}", "L"),
+    ("\u{140}", "l"),
+    ("\u{141}", "L"),
+    ("\u{142}", "l"),
+    ("\u{149}", "'n"),
+    ("\u{14A}", "N"),
+    ("\u{14B}", "n"),
+    ("\u{152}", "OE"),
+    ("\u{153}", "oe"),
+    ("\u{166}", "T"),
+    ("\u{167}", "t"),
+    ("\u{180}", "b"),
+    ("\u{181}", "B"),
+    ("\u{182}", "B"),
+    ("\u{183}", "b"),
+    ("\u{187}", "C"),
+    ("\u{188}", "c"),
+    ("\u{189}", "D"),
+    ("\u{18A}", "D"),
+    ("\u{18B}", "D"),
+    ("\u{18C}", "d"),
+    ("\u{190}", "E"),
+    ("\u{191}", "F"),
+    ("\u{192}", "f"),
+    ("\u{193}", "G"),
+    ("\u{195}", "hv"),
+    ("\u{196}", "I"),
+    ("\u{197}", "I"),
+    ("\u{198}", "K"),
+    ("\u{199}", "k"),
+    ("\u{19A}", "l"),
+    ("\u{19D}", "N"),
+    ("\u{19E}", "n"),
+    ("\u{1A2}", "OI"),
+    ("\u{1A3}", "oi"),
+    ("\u{1A4}", "P"),
+    ("\u{1A5}", "p"),
+    ("\u{1AB}", "t"),
+    ("\u{1AC}", "T"),
+    ("\u{1AD}", "t"),
+    ("\u{1AE}", "T"),
+    ("\u{1B2}", "V"),
+    ("\u{1B3}", "Y"),
+    ("\u{1B4}", "y"),
+    ("\u{1B5}", "Z"),
+    ("\u{1B6}", "z"),
+    ("\u{1C4}", "DZ"),
+    ("\u{1C5}", "Dz"),
+    ("\u{1C6}", "dz"),
+    ("\u{1E4}", "G"),
+    ("\u{1E5}", "g"),
+    ("\u{221}", "d"),
+    ("\u{224}", "Z"),
+    ("\u{225}", "z"),
+    ("\u{234}", "l"),
+    ("\u{235}", "n"),
+    ("\u{236}", "t"),
+    ("\u{237}", "j"),
+    ("\u{238}", "db"),
+    ("\u{239}", "qp"),
+    ("\u{23A}", "A"),
+    ("\u{23B}", "C"),
+    ("\u{23C}", "c"),
+    ("\u{23D}", "L"),
+    ("\u{23E}", "T"),
+    ("\u{23F}", "s"),
+    ("\u{240}", "z"),
+    ("\u{243}", "B"),
+    ("\u{244}", "U"),
+    ("\u{246}", "E"),
+    ("\u{247}", "e"),
+    ("\u{248}", "J"),
+    ("\u{249}", "j"),
+    ("\u{24C}", "R"),
+    ("\u{24D}", "r"),
+    ("\u{24E}", "Y"),
+    ("\u{24F}", "y"),
+    ("\u{253}", "b"),
+    ("\u{255}", "c"),
+    ("\u{256}", "d"),
+    ("\u{257}", "d"),
+    ("\u{25B}", "e"),
+    ("\u{25F}", "j"),
+    ("\u{260}", "g"),
+    ("\u{261}", "g"),
+    ("\u{262}", "G"),
+    ("\u{266}", "h"),
+    ("\u{267}", "h"),
+    ("\u{268}", "i"),
+    ("\u{26A}", "I"),
+    ("\u{26B}", "l"),
+    ("\u{26C}", "l"),
+    ("\u{26D}", "l"),
+    ("\u{271}", "m"),
+    ("\u{272}", "n"),
+    ("\u{273}", "n"),
+    ("\u{274}", "N"),
+    ("\u{276}", "OE"),
+    ("\u{27C}", "r"),
+    ("\u{27D}", "r"),
+    ("\u{27E}", "r"),
+    ("\u{280}", "R"),
+    ("\u{282}", "s"),
+    ("\u{288}", "t"),
+    ("\u{289}", "u"),
+    ("\u{28B}", "v"),
+    ("\u{28F}", "Y"),
+    ("\u{290}", "z"),
+    ("\u{291}", "z"),
+    ("\u{299}", "B"),
+    ("\u{29B}", "G"),
+    ("\u{29C}", "H"),
+    ("\u{29D}", "j"),
+    ("\u{29F}", "L"),
+    ("\u{2A0}", "q"),
+    ("\u{2A3}", "dz"),
+    ("\u{2A5}", "dz"),
+    ("\u{2A6}", "ts"),
+    ("\u{2AA}", "ls"),
+    ("\u{2AB}", "lz"),
+    ("\u{1D00}", "A"),
+    ("\u{1D01}", "AE"),
+    ("\u{1D03}", "B"),
+    ("\u{1D04}", "C"),
+    ("\u{1D05}", "D"),
+    ("\u{1D06}", "D"),
+    ("\u{1D07}", "E"),
+    ("\u{1D0A}", "J"),
+    ("\u{1D0B}", "K"),
+    ("\u{1D0C}", "L"),
+    ("\u{1D0D}", "M"),
+    ("\u{1D0F}", "O"),
+    ("\u{1D18}", "P"),
+    ("\u{1D1B}", "T"),
+    ("\u{1D1C}", "U"),
+    ("\u{1D20}", "V"),
+    ("\u{1D21}", "W"),
+    ("\u{1D22}", "Z"),
+    ("\u{1D6B}", "ue"),
+    ("\u{1D6C}", "b"),
+    ("\u{1D6D}", "d"),
+    ("\u{1D6E}", "f"),
+    ("\u{1D6F}", "m"),
+    ("\u{1D70}", "n"),
+    ("\u{1D71}", "p"),
+    ("\u{1D72}", "r"),
+    ("\u{1D73}", "r"),
+    ("\u{1D74}", "s"),
+    ("\u{1D75}", "t"),
+    ("\u{1D76}", "z"),
+    ("\u{1D7A}", "th"),
+    ("\u{1D7B}", "I"),
+    ("\u{1D7D}", "p"),
+    ("\u{1D7E}", "U"),
+    ("\u{1D80}", "b"),
+    ("\u{1D81}", "d"),
+    ("\u{1D82}", "f"),
+    ("\u{1D83}", "g"),
+    ("\u{1D84}", "k"),
+    ("\u{1D85}", "l"),
+    ("\u{1D86}", "m"),
+    ("\u{1D87}", "n"),
+    ("\u{1D88}", "p"),
+    ("\u{1D89}", "r"),
+    ("\u{1D8A}", "s"),
+    ("\u{1D8C}", "v"),
+    ("\u{1D8D}", "x"),
+    ("\u{1D8E}", "z"),
+    ("\u{1D8F}", "a"),
+    ("\u{1D91}", "d"),
+    ("\u{1D92}", "e"),
+    ("\u{1D93}", "e"),
+    ("\u{1D96}", "i"),
+    ("\u{1D99}", "u"),
+    ("\u{1E9A}", "a"),
+    ("\u{1E9C}", "s"),
+    ("\u{1E9D}", "s"),
+    ("\u{1E9E}", "SS"),
+    ("\u{1EFA}", "LL"),
+    ("\u{1EFB}", "ll"),
+    ("\u{1EFC}", "V"),
+    ("\u{1EFD}", "v"),
+    ("\u{1EFE}", "Y"),
+    ("\u{1EFF}", "y"),
+    ("\u{A9}", "(C)"),
+    ("\u{AE}", "(R)"),
+    ("\u{20A0}", "CE"),
+    ("\u{20A2}", "Cr"),
+    ("\u{20A3}", "Fr."),
+    ("\u{20A4}", "L."),
+    ("\u{20A7}", "Pts"),
+    ("\u{20BA}", "TL"),
+    ("\u{20B9}", "Rs"),
+    ("\u{210C}", "x"),
+    ("\u{211E}", "Rx"),
+    ("\u{33A7}", "m/s"),
+    ("\u{33AE}", "rad/s"),
+    ("\u{33C6}", "C/kg"),
+    ("\u{33D7}", "pH"),
+    ("\u{33DE}", "V/m"),
+    ("\u{33DF}", "A/m"),
+    ("\u{BC}", " 1/4"),
+    ("\u{BD}", " 1/2"),
+    ("\u{BE}", " 3/4"),
+    ("\u{2153}", " 1/3"),
+    ("\u{2154}", " 2/3"),
+    ("\u{2155}", " 1/5"),
+    ("\u{2156}", " 2/5"),
+    ("\u{2157}", " 3/5"),
+    ("\u{2158}", " 4/5"),
+    ("\u{2159}", " 1/6"),
+    ("\u{215A}", " 5/6"),
+    ("\u{215B}", " 1/8"),
+    ("\u{215C}", " 3/8"),
+    ("\u{215D}", " 5/8"),
+    ("\u{215E}", " 7/8"),
+    ("\u{215F}", " 1/"),
+    ("\u{3007}", "0"),
+    ("\u{2018}", "'"),
+    ("\u{2019}", "'"),
+    ("\u{201A}", ","),
+    ("\u{201B}", "'"),
+    ("\u{201C}", "\""),
+    ("\u{201D}", "\""),
+    ("\u{201E}", ",,"),
+    ("\u{201F}", "\""),
+    ("\u{2032}", "'"),
+    ("\u{2033}", "\""),
+    ("\u{301D}", "\""),
+    ("\u{301E}", "\""),
+    ("\u{AB}", "<<"),
+    ("\u{BB}", ">>"),
+    ("\u{2039}", "<"),
+    ("\u{203A}", ">"),
+    ("\u{2010}", "-"),
+    ("\u{2011}", "-"),
+    ("\u{2012}", "-"),
+    ("\u{2013}", "-"),
+    ("\u{2014}", "-"),
+    ("\u{2015}", "-"),
+    ("\u{FE31}", "-"),
+    ("\u{FE32}", "-"),
+    ("\u{FE58}", "-"),
+    ("\u{2016}", "||"),
+    ("\u{2044}", "/"),
+    ("\u{2045}", "["),
+    ("\u{2046}", "]"),
+    ("\u{204E}", "*"),
+    ("\u{3001}", ","),
+    ("\u{3002}", "."),
+    ("\u{3008}", "<"),
+    ("\u{3009}", ">"),
+    ("\u{300A}", "<<"),
+    ("\u{300B}", ">>"),
+    ("\u{3014}", "["),
+    ("\u{3015}", "]"),
+    ("\u{3018}", "["),
+    ("\u{3019}", "]"),
+    ("\u{301A}", "["),
+    ("\u{301B}", "]"),
+    ("\u{FE11}", ","),
+    ("\u{FE12}", "."),
+    ("\u{FE39}", "["),
+    ("\u{FE3A}", "]"),
+    ("\u{FE3D}", "<<"),
+    ("\u{FE3E}", ">>"),
+    ("\u{FE3F}", "<"),
+    ("\u{FE40}", ">"),
+    ("\u{FE51}", ","),
+    ("\u{FE5D}", "["),
+    ("\u{FE5E}", "]"),
+    ("\u{FF5F}", "(("),
+    ("\u{FF60}", "))"),
+    ("\u{FF61}", "."),
+    ("\u{FF64}", ","),
+    ("\u{D7}", "*"),
+    ("\u{F7}", "/"),
+    ("\u{2212}", "-"),
+    ("\u{2215}", "/"),
+    ("\u{2216}", "\\"),
+    ("\u{2223}", "|"),
+    ("\u{2225}", "||"),
+    ("\u{226A}", "<<"),
+    ("\u{226B}", ">>"),
+    ("\u{2985}", "(("),
+    ("\u{2986}", "))"),
+];
+
+/// What glibc's `iconv('UTF-8', 'ASCII//TRANSLIT', $c)` gives each code
+/// point in the "C" locale, after `ascii()`'s `ltrim()` of ``'`"^~``: the
+/// code points whose answer is not `?`
+/// (`oracle/recorders/string_iconv_translit.php`).
+static ICONV_TRANSLIT: LazyLock<HashMap<char, &'static str>> = LazyLock::new(|| {
+    include_str!("../data/iconv_translit.tsv")
+        .lines()
+        .filter(|line| !line.starts_with('#'))
+        .filter_map(|line| {
+            let (code, ascii) = line.split_once('\t')?;
+            Some((char::from_u32(u32::from_str_radix(code, 16).ok()?)?, ascii))
+        })
+        .collect()
+});
+
+/// A rule of `ascii($rules)`: a rule name (a transliterator id or one of
+/// `nfd`, `nfkd`, `latin-ascii`, `de-ascii`, `[:nonspacing mark:] remove`),
+/// a `Transliterator` or a closure.
+#[derive(Clone)]
+pub enum AsciiRule {
+    Rule(String),
+    Transliterator(Transliterator),
+    Closure(Arc<dyn Fn(&str) -> String + Send + Sync>),
+}
+
+impl std::fmt::Debug for AsciiRule {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::Rule(rule) => f.debug_tuple("Rule").field(rule).finish(),
+            Self::Transliterator(t) => f.debug_tuple("Transliterator").field(&t.id()).finish(),
+            Self::Closure(_) => f.write_str("Closure"),
+        }
+    }
+}
+
+impl AsciiRule {
+    /// A rule name.
+    pub fn rule(rule: &str) -> Self {
+        Self::Rule(rule.to_owned())
+    }
+
+    /// A closure rule.
+    pub fn closure(f: impl Fn(&str) -> String + Send + Sync + 'static) -> Self {
+        Self::Closure(Arc::new(f))
+    }
+
+    /// PHP's truthiness of the rule: an empty or `"0"` name is false.
+    fn is_truthy(&self) -> bool {
+        !matches!(self, Self::Rule(rule) if rule.is_empty() || rule == "0")
+    }
+}
+
+/// `ascii($rules)`: applies `nfd`, the rules, `latin-ascii`,
+/// `any-latin/bgn` (`any-latin` where ICU has no such transliterator),
+/// `nfkd` and `[:nonspacing mark:] remove` in turn while non-ASCII text
+/// remains, keeping the ASCII prefix out of each rule but its last
+/// character; once the rules run out (or an empty rule stops them), each
+/// remaining character becomes iconv's transliteration.
+pub(crate) fn ascii<S: AbstractString>(s: &S, rules: &[AsciiRule]) -> Result<S> {
+    let mut rules: VecDeque<AsciiRule> = rules.iter().cloned().collect();
+    rules.push_front(AsciiRule::rule("nfd"));
+    rules.push_back(AsciiRule::rule("latin-ascii"));
+    rules.push_back(AsciiRule::rule("any-latin/bgn"));
+    rules.push_back(AsciiRule::rule("nfkd"));
+    rules.push_back(AsciiRule::rule("[:nonspacing mark:] remove"));
+
+    let mut out = String::new();
+    let mut rest = text(s).to_owned();
+    loop {
+        let ascii_prefix = rest.bytes().take_while(u8::is_ascii).count();
+        if ascii_prefix + 1 >= rest.len() {
+            break;
+        }
+        if ascii_prefix > 1 {
+            out.push_str(&rest[..ascii_prefix - 1]);
+            rest.drain(..ascii_prefix - 1);
+        }
+        let rule = rules.pop_front().filter(AsciiRule::is_truthy);
+        if rule.is_none() {
+            // An empty rule interrupts the next ones
+            rules.clear();
+        }
+        rest = match rule {
+            Some(AsciiRule::Transliterator(t)) => t.transliterate(&rest),
+            Some(AsciiRule::Closure(f)) => f(&rest),
+            Some(AsciiRule::Rule(rule)) => apply_ascii_rule(&rest, &rule.to_lowercase())?,
+            None => rest
+                .chars()
+                .map(|c| {
+                    if c.is_ascii() {
+                        c.to_string()
+                    } else {
+                        ICONV_TRANSLIT
+                            .get(&c)
+                            .map_or_else(|| "?".to_owned(), |&a| a.to_owned())
+                    }
+                })
+                .collect(),
+        };
+    }
+    out.push_str(&rest);
+    Ok(s.with_string(out.into_bytes()))
+}
+
+/// One rule name of `ascii()` (lowercase).
+fn apply_ascii_rule(s: &str, rule: &str) -> Result<String> {
+    Ok(match rule {
+        "nfd" => intl::normalized(s, Form::Nfd),
+        "nfkd" => intl::normalized(s, Form::Nfkd),
+        "[:nonspacing mark:] remove" => String::from_utf8_lossy(
+            &Regex::new(b"/\\p{Mn}++/u", "preg_replace")?.replace(s.as_bytes(), b"", None)?,
+        )
+        .into_owned(),
+        "latin-ascii" => {
+            let mut s = s.to_owned();
+            for (from, to) in TRANSLIT_FROM_TO {
+                if s.contains(from) {
+                    s = s.replace(from, to);
+                }
+            }
+            s
+        }
+        "de-ascii" => {
+            let s = Regex::new(b"/([AUO])\\x{0308}(?=\\p{Ll})/u", "preg_replace")?.replace(
+                s.as_bytes(),
+                b"$1e",
+                None,
+            )?;
+            let mut s = String::from_utf8_lossy(&s).into_owned();
+            for (from, to) in [
+                ("a\u{308}", "ae"),
+                ("o\u{308}", "oe"),
+                ("u\u{308}", "ue"),
+                ("A\u{308}", "AE"),
+                ("O\u{308}", "OE"),
+                ("U\u{308}", "UE"),
+            ] {
+                s = s.replace(from, to);
+            }
+            s
+        }
+        _ => {
+            let transliterator = match Transliterator::create(rule) {
+                Some(t) => t,
+                None if rule == "any-latin/bgn" => {
+                    Transliterator::create("any-latin").ok_or_else(|| unknown_rule("any-latin"))?
+                }
+                None => return Err(unknown_rule(rule)),
+            };
+            transliterator.transliterate(s)
+        }
+    })
+}
+
+fn unknown_rule(rule: &str) -> Error {
+    Error::invalid(format!("Unknown transliteration rule \"{rule}\"."))
+}
+
+/// `getLocaleTransliterator($locale, $id)`: the `<locale>-<id>`
+/// transliterator, else its parent locale's (`nl_BE` -> `nl`).
+fn locale_transliterator(locale: &str, id: &str) -> Option<Transliterator> {
+    Transliterator::create(&format!("{locale}-{id}")).or_else(|| {
+        let i = locale.find('_')?;
+        Transliterator::create(&format!("{}-{id}", &locale[..i]))
+    })
+}
+
+/// `localeLower($locale)`.
+pub(crate) fn locale_lower<S: AbstractString>(s: &S, locale: &str) -> S {
+    match locale_transliterator(locale, "Lower") {
+        Some(t) => s.with_string(t.transliterate(text(s)).into_bytes()),
+        None => s.lower(),
+    }
+}
+
+/// `localeUpper($locale)`.
+pub(crate) fn locale_upper<S: AbstractString>(s: &S, locale: &str) -> S {
+    match locale_transliterator(locale, "Upper") {
+        Some(t) => s.with_string(t.transliterate(text(s)).into_bytes()),
+        None => s.upper(),
+    }
+}
+
+/// `localeTitle($locale)`.
+pub(crate) fn locale_title<S: AbstractString>(s: &S, locale: &str) -> S {
+    let string = match locale_transliterator(locale, "Title") {
+        Some(t) => t.transliterate(text(s)),
+        None => mb::convert_case_title(text(s)),
+    };
+    s.with_string(string.into_bytes())
+}
 
 pub(crate) fn utf8(bytes: &[u8]) -> Result<&str> {
     std::str::from_utf8(bytes).map_err(|_| Error::invalid_utf8())

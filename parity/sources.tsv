@@ -2086,6 +2086,7 @@ crates/framework-bundle/tests/serializer_cache_warmer_test.rs	symfony/framework-
 crates/framework-bundle/tests/serializer_error_renderer_test.rs	symfony/error-handler	Tests/ErrorRenderer/SerializerErrorRendererTest.php	84c6d73f990ae22dbd45625c056d7ff99ca6810d
 crates/framework-bundle/tests/serializer_test.rs	symfony/framework-bundle	Tests/Functional/SerializerTest.php	2332352f43f6689c3b1289ca0bb324c006f906c3
 crates/framework-bundle/tests/session_test.rs	symfony/framework-bundle	Tests/Functional/SessionTest.php	2332352f43f6689c3b1289ca0bb324c006f906c3
+crates/framework-bundle/tests/slugger_locale_aware_test.rs	symfony/framework-bundle	Tests/Functional/SluggerLocaleAwareTest.php	2332352f43f6689c3b1289ca0bb324c006f906c3
 crates/framework-bundle/tests/sodium_vault_test.rs	symfony/framework-bundle	Tests/Secrets/SodiumVaultTest.php	2332352f43f6689c3b1289ca0bb324c006f906c3
 crates/framework-bundle/tests/sub_requests_test.rs	symfony/framework-bundle	Tests/Functional/SubRequestsTest.php	2332352f43f6689c3b1289ca0bb324c006f906c3
 crates/framework-bundle/tests/test_browser_token_test.rs	symfony/framework-bundle	Tests/Test/TestBrowserTokenTest.php	2332352f43f6689c3b1289ca0bb324c006f906c3
@@ -4324,9 +4325,12 @@ crates/string/src/inflector/mod.rs	symfony/string	Inflector/InflectorInterface.p
 crates/string/src/inflector/spanish.rs	symfony/string	Inflector/SpanishInflector.php	6c6110979c0150393bbb336170e286d51ab4d76c
 crates/string/src/lazy_string.rs	symfony/string	LazyString.php	6c6110979c0150393bbb336170e286d51ab4d76c
 crates/string/src/lib.rs	symfony/string	Resources/functions.php	6c6110979c0150393bbb336170e286d51ab4d76c
+crates/string/src/slugger/ascii_slugger.rs	symfony/string	Slugger/AsciiSlugger.php	6c6110979c0150393bbb336170e286d51ab4d76c
+crates/string/src/slugger/mod.rs	symfony/string	Slugger/SluggerInterface.php	6c6110979c0150393bbb336170e286d51ab4d76c
 crates/string/src/tables.rs	symfony/string	Resources/data/wcswidth_table_wide.php	6c6110979c0150393bbb336170e286d51ab4d76c
 crates/string/src/tables.rs	symfony/string	Resources/data/wcswidth_table_zero.php	6c6110979c0150393bbb336170e286d51ab4d76c
 crates/string/src/unicode_string.rs	symfony/string	UnicodeString.php	6c6110979c0150393bbb336170e286d51ab4d76c
+crates/string/tests/ascii_slugger_test.rs	symfony/string	Tests/Slugger/AsciiSluggerTest.php	6c6110979c0150393bbb336170e286d51ab4d76c
 crates/string/tests/byte_string_test.rs	symfony/string	Tests/ByteStringTest.php	6c6110979c0150393bbb336170e286d51ab4d76c
 crates/string/tests/code_point_string_test.rs	symfony/string	Tests/CodePointStringTest.php	6c6110979c0150393bbb336170e286d51ab4d76c
 crates/string/tests/common/mod.rs	symfony/string	Tests/AbstractAsciiTestCase.php	6c6110979c0150393bbb336170e286d51ab4d76c
@@ -4335,6 +4339,7 @@ crates/string/tests/english_inflector_test.rs	symfony/string	Tests/Inflector/Eng
 crates/string/tests/french_inflector_test.rs	symfony/string	Tests/Inflector/FrenchInflectorTest.php	6c6110979c0150393bbb336170e286d51ab4d76c
 crates/string/tests/functions_test.rs	symfony/string	Tests/FunctionsTest.php	6c6110979c0150393bbb336170e286d51ab4d76c
 crates/string/tests/lazy_string_test.rs	symfony/string	Tests/LazyStringTest.php	6c6110979c0150393bbb336170e286d51ab4d76c
+crates/string/tests/slugger_test.rs	symfony/string	Tests/SluggerTest.php	6c6110979c0150393bbb336170e286d51ab4d76c
 crates/string/tests/spanish_inflector_test.rs	symfony/string	Tests/Inflector/SpanishInflectorTest.php	6c6110979c0150393bbb336170e286d51ab4d76c
 crates/string/tests/unicode_string_test.rs	symfony/string	Tests/UnicodeStringTest.php	6c6110979c0150393bbb336170e286d51ab4d76c
 crates/translation-contracts/src/lib.rs	symfony/translation-contracts	TranslatorInterface.php	ccb206b98faccc511ebae8e5fad50f2dc0b30621

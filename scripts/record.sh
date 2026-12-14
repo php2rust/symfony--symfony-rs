@@ -108,7 +108,8 @@
 #   scripts/record.sh translation-xliff-lint crates/translation/tests/data/xliff_lint_command.json (lint:xliff outputs)
 #   scripts/record.sh translation-catalogue crates/translation/tests/data/catalogue.json
 #   scripts/record.sh translation-qt crates/translation/tests/data/qt.json
-#   scripts/record.sh string       crates/string/tests/data/{unicode,wordwrap,builtins,case,inflector,lazy,*_test}.*
+#   scripts/record.sh string       crates/string/tests/data/{unicode,wordwrap,builtins,case,inflector,lazy,*_test}.*, crates/string/data/iconv_translit.tsv
+#   scripts/record.sh icu-transliterator crates/icu-transliterator/tests/data/oracle.json (ext-intl's Transliterator on the oracle's ICU 72.1)
 #   scripts/record.sh css-selector crates/css-selector/tests/data/php.json
 #   scripts/record.sh options-resolver crates/options-resolver/tests/data/*.json
 #   scripts/record.sh finder       crates/finder/tests/data/{providers,php}.json
@@ -1125,6 +1126,16 @@ translation_qt() {
 }
 
 
+icu_transliterator() {
+    local out=crates/icu-transliterator/tests/data/oracle.json tmp
+    mkdir -p oracle/out
+    tmp=$(mktemp -p oracle/out)
+    oracle oracle/recorders/icu_transliterator.php > "$tmp"
+    python -c 'import json,sys; d = json.load(open(sys.argv[1], encoding="utf-8")); assert d["versions"]["icu"] == "72.1"' "$tmp"
+    mv "$tmp" "$out"
+    echo "Transliterator cases written to $out"
+}
+
 string() {
     local out tmp name
     mkdir -p oracle/out crates/string/tests/data
@@ -1142,6 +1153,12 @@ string() {
     python -c 'import json,sys; json.load(open(sys.argv[1], encoding="utf-8"))' "$tmp"
     mv "$tmp" "$out"
     echo "String built-in calls written to $out"
+    out=crates/string/data/iconv_translit.tsv
+    tmp=$(mktemp -p oracle/out)
+    oracle oracle/recorders/string_iconv_translit.php > "$tmp"
+    grep -q '^# glibc ' "$tmp"
+    mv "$tmp" "$out"
+    echo "iconv ASCII//TRANSLIT answers written to $out"
     out=crates/string/tests/data/case.tsv
     tmp=$(mktemp -p oracle/out)
     oracle oracle/recorders/string_case.php > "$tmp"
@@ -1636,7 +1653,7 @@ framework_bundle_security() {
 framework_bundle_functional_kernel() {
     local dir=crates/framework-bundle/tests/data/functional tmp case
     mkdir -p oracle/out "$dir"
-    for case in TestServiceContainer MimeType AnnotatedController Psr4Routing RoutingConditionService Session Security CacheAttributeListener ControllerServiceResolution CachePoolClear CachePools RouterDebug ConfigDump ContainerDebug ContainerLint BundlePaths RunCommand ConsoleArgumentResolver Serializer AutowiringTypes ContainerDump ErrorHandler Profiler ProfilerCollectParameter ConsoleProfiler HttpClient Uid TypeInfo Fragment ApiAttributesTest Mailer ObjectMapper Scheduler JsonStreamer Notifier TransDebug; do
+    for case in TestServiceContainer MimeType AnnotatedController Psr4Routing RoutingConditionService Session Security CacheAttributeListener ControllerServiceResolution CachePoolClear CachePools RouterDebug ConfigDump ContainerDebug ContainerLint BundlePaths RunCommand ConsoleArgumentResolver Serializer AutowiringTypes ContainerDump ErrorHandler Profiler ProfilerCollectParameter ConsoleProfiler HttpClient Uid TypeInfo Fragment ApiAttributesTest Mailer ObjectMapper Scheduler JsonStreamer Notifier TransDebug Slugger; do
         tmp=$(mktemp -p oracle/out)
         docker run --rm -v "$PWD":/work:ro -w /work \
             php:8.4.27-cli-bookworm php oracle/recorders/framework_bundle_functional_kernel.php "$case" > "$tmp"
@@ -2132,6 +2149,7 @@ case "${1:-}" in
     di-dumpers) di_dumpers ;;
     di-yaml-windows-file) di_yaml_windows_file ;;
     twig-trial) twig_trial ;;
+    icu-transliterator) icu_transliterator ;;
     all) routing; routing_route; routing_request_context; routing_url_generator; routing_url_matcher; routing_compiled_url_generator; multipart; request_vars; event_dispatcher; stopwatch; clock; intl_data; intl; yaml; dotenv; config; string; console; css_selector; options_resolver; finder; http_foundation; http_foundation_files; http_foundation_request; http_foundation_response; http_foundation_streamed_response; http_foundation_event_stream; http_foundation_streamed_json; http_foundation_binary_file; http_foundation_request_matchers; http_foundation_session; http_foundation_session_handlers; http_foundation_native_session; http_foundation_request_session; http_foundation_json_redirect; http_kernel_lifecycle; http_kernel_router_listener; http_kernel_welcome; http_kernel_argument_resolver; http_kernel_controller_resolver; http_kernel_container_controller_resolver; http_kernel_response_listener; runtime_fpm; routing_from_request; mime_fileinfo; password_hasher; expression_language; translation_xliff; translation_qt; config_cache; di_parameter_bag; di_env_var_processor; di_dumpers; di_yaml_windows_file; di_abstract_extension; di_kernel_bundle; http_kernel_bundle; di_create_service ;;
     *) echo "usage: scripts/record.sh intl-data|intl|routing|routing-route|routing-request-context|routing-from-request|routing-url-generator|routing-url-matcher|routing-compiled-url-generator|routing-compiled-url-matcher|multipart|request-vars|second-app-w1|converter-fixture|di-trial|event-dispatcher|stopwatch|http-client-test-server|http-client-native-wrapper|http-client-user-stream|http-client-filter-ip|clock|cache|yaml|yaml-unreadable|dotenv|config|config-xml-utils|config-loaders|config-definition-loader|string|console|console-pcntl|css-selector|options-resolver|finder|http-foundation|http-foundation-files|http-foundation-request|http-foundation-response|http-foundation-streamed-response|http-foundation-event-stream|http-foundation-streamed-json|http-foundation-binary-file|http-foundation-request-matchers|http-foundation-session|http-foundation-session-handlers|http-foundation-native-session|http-foundation-request-session|http-foundation-json-redirect|http-kernel-lifecycle|http-kernel-router-listener|http-kernel-welcome|http-kernel-argument-resolver|http-kernel-controller-resolver|http-kernel-container-controller-resolver|http-kernel-response-listener|mime-fileinfo|mime-quoted-printable|mime-phrase|mime-serialize|mime-strip-tags|password-hasher|expression-language|http-foundation-releases|translation-xliff|translation-qt|config-cache|twig-trial|di-parameter-bag|di-env-var-processor|di-dumpers|di-abstract-extension|di-kernel-bundle|http-kernel-bundle|di-create-service|di-yaml-windows-file|all" >&2; exit 2 ;;
 esac

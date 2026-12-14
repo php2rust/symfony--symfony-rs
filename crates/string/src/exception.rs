@@ -44,6 +44,9 @@ pub enum Error {
     /// Input PHP accepts that this port does not reproduce (a pattern
     /// feature php-pcre does not translate, an ICU transliterator).
     Unsupported(String),
+    /// A PHP `\LogicException` (`AsciiSlugger::withEmoji()` without
+    /// symfony/emoji).
+    Logic(String),
 }
 
 impl Error {
@@ -65,7 +68,7 @@ impl Error {
         match self {
             Self::InvalidArgument(e) => &e.0,
             Self::Runtime(e) => &e.0,
-            Self::Php(m) | Self::Unsupported(m) => m,
+            Self::Php(m) | Self::Unsupported(m) | Self::Logic(m) => m,
         }
     }
 

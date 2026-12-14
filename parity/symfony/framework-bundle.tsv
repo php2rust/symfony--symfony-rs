@@ -937,7 +937,7 @@ Tests/Functional/SessionTest.php	SessionTest::testCorrectCacheControlHeadersForC
 Tests/Functional/SessionTest.php	SessionTest::testFlash	ported	crates/framework-bundle/tests/session_test.rs::testFlash
 Tests/Functional/SessionTest.php	SessionTest::testTwoClients	ported	crates/framework-bundle/tests/session_test.rs::testTwoClients
 Tests/Functional/SessionTest.php	SessionTest::testWelcome	ported	crates/framework-bundle/tests/session_test.rs::testWelcome
-Tests/Functional/SluggerLocaleAwareTest.php	SluggerLocaleAwareTest::testLocalizedSlugger	pending	
+Tests/Functional/SluggerLocaleAwareTest.php	SluggerLocaleAwareTest::testLocalizedSlugger	ported	crates/framework-bundle/tests/slugger_locale_aware_test.rs::testLocalizedSlugger
 Tests/Functional/SubRequestsTest.php	SubRequestsTest::testStateAfterSubRequest	ported	crates/framework-bundle/tests/sub_requests_test.rs::testStateAfterSubRequest
 Tests/Functional/SubRequestsTest.php	SubRequestsTest::testSubRequestControllerServicesAreResolved	ported	crates/framework-bundle/tests/sub_requests_test.rs::testSubRequestControllerServicesAreResolved
 Tests/Functional/TestServiceContainerTest.php	TestServiceContainerTest::testBootKernel	ported	crates/framework-bundle/tests/test_service_container_test.rs::testBootKernel

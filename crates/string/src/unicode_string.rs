@@ -128,15 +128,27 @@ impl UnicodeString {
         Ok(str)
     }
 
-    /// `ascii($rules)`: needs ICU's transliterators; refused.
-    #[expect(
-        clippy::unused_self,
-        reason = "mirrors the upstream PHP instance method"
-    )]
-    pub fn ascii(&self) -> Result<Self> {
-        Err(Error::Unsupported(
-            "ascii() needs ICU transliterators".into(),
-        ))
+    /// `ascii($rules)`.
+    pub fn ascii(&self, rules: &[au::AsciiRule]) -> Result<Self> {
+        au::ascii(self, rules)
+    }
+
+    /// `localeLower($locale)`.
+    #[must_use]
+    pub fn locale_lower(&self, locale: &str) -> Self {
+        au::locale_lower(self, locale)
+    }
+
+    /// `localeUpper($locale)`.
+    #[must_use]
+    pub fn locale_upper(&self, locale: &str) -> Self {
+        au::locale_upper(self, locale)
+    }
+
+    /// `localeTitle($locale)`.
+    #[must_use]
+    pub fn locale_title(&self, locale: &str) -> Self {
+        au::locale_title(self, locale)
     }
 
     /// `search($haystack, $needle, &$length)`: the byte offset and length of

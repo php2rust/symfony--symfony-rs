@@ -162,6 +162,8 @@ pub fn icu_21661_fixed() -> bool {
 pub trait UnicodeMethods: AbstractString {
     fn normalize_form(&self, form: i64) -> Self;
     fn code_points(&self, offset: i64) -> Vec<u32>;
+    fn ascii_with(&self, rules: &[symfony_string::AsciiRule]) -> Self;
+    fn locale_case(&self, case: &str, locale: &str) -> Self;
 }
 
 impl UnicodeMethods for UnicodeString {
@@ -172,6 +174,16 @@ impl UnicodeMethods for UnicodeString {
     fn code_points(&self, offset: i64) -> Vec<u32> {
         self.code_points_at(offset)
     }
+    fn ascii_with(&self, rules: &[symfony_string::AsciiRule]) -> Self {
+        self.ascii(rules).unwrap_or_else(|e| panic!("ascii: {e}"))
+    }
+    fn locale_case(&self, case: &str, locale: &str) -> Self {
+        match case {
+            "lower" => self.locale_lower(locale),
+            "upper" => self.locale_upper(locale),
+            _ => self.locale_title(locale),
+        }
+    }
 }
 
 impl UnicodeMethods for CodePointString {
@@ -181,6 +193,16 @@ impl UnicodeMethods for CodePointString {
     }
     fn code_points(&self, offset: i64) -> Vec<u32> {
         self.code_points_at(offset)
+    }
+    fn ascii_with(&self, rules: &[symfony_string::AsciiRule]) -> Self {
+        self.ascii(rules).unwrap_or_else(|e| panic!("ascii: {e}"))
+    }
+    fn locale_case(&self, case: &str, locale: &str) -> Self {
+        match case {
+            "lower" => self.locale_lower(locale),
+            "upper" => self.locale_upper(locale),
+            _ => self.locale_title(locale),
+        }
     }
 }
 
@@ -953,6 +975,52 @@ macro_rules! ascii_tests {
 macro_rules! unicode_tests {
     () => {
         use common::UnicodeMethods;
+
+        pub(crate) fn run_testAscii() {
+            let s = c("Dieser Wert sollte größer oder gleich");
+            assert_eq!(
+                b"Dieser Wert sollte grosser oder gleich",
+                s.ascii_with(&[]).as_bytes()
+            );
+            assert_eq!(
+                b"Dieser Wert sollte groesser oder gleich",
+                s.ascii_with(&[symfony_string::AsciiRule::rule("de-ASCII")])
+                    .as_bytes()
+            );
+        }
+
+        pub(crate) fn run_testAsciiClosureRule() {
+            // upstream's closure replaces the decomposed "o\u{308}"
+            let rule = symfony_string::AsciiRule::closure(|c| c.replace("o\u{308}", "OE"));
+            let s = c("Dieser Wert sollte größer oder gleich");
+            assert_eq!(
+                b"Dieser Wert sollte grOEsser oder gleich",
+                s.ascii_with(&[rule]).as_bytes()
+            );
+        }
+
+        fn run_locale_case(test: &str, case: &str) {
+            for (name, a) in rows(test) {
+                let (locale, expected, origin) = (a[0].bytes(), a[1].bytes(), a[2].bytes());
+                let locale = String::from_utf8(locale).expect("a UTF-8 locale");
+                // assertNotSame(): a new value always
+                let instance = c(&origin).locale_case(case, &locale);
+                assert_eq!(c(&expected), instance, "{name}");
+                assert_eq!(expected, instance.as_bytes(), "{name}");
+            }
+        }
+
+        pub(crate) fn run_testLocaleLower() {
+            run_locale_case("testLocaleLower", "lower");
+        }
+
+        pub(crate) fn run_testLocaleUpper() {
+            run_locale_case("testLocaleUpper", "upper");
+        }
+
+        pub(crate) fn run_testLocaleTitle() {
+            run_locale_case("testLocaleTitle", "title");
+        }
 
         pub(crate) fn run_testCreateFromStringWithInvalidUtf8Input() {
             assert!(S::create(b"\xE9").is_err_and(|e| e.is_invalid_argument()));

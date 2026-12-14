@@ -21,13 +21,16 @@ pub mod lazy_string;
 pub mod mb;
 pub mod php;
 pub mod preg;
+pub mod slugger;
 mod tables;
 pub mod unicode_string;
 
 pub use abstract_string::{AbstractString, Needle, Replacement, TruncateMode, Wrapped};
+pub use abstract_unicode_string::AsciiRule;
 pub use byte_string::ByteString;
 pub use code_point_string::CodePointString;
 pub use exception::{Error, InvalidArgumentException, RuntimeException};
+pub use icu_transliterator::Transliterator;
 pub use inflector::{EnglishInflector, FrenchInflector, Inflector, SpanishInflector};
 pub use lazy_string::LazyString;
 pub use unicode_string::UnicodeString;
