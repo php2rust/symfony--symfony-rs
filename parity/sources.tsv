@@ -2744,6 +2744,7 @@ crates/lock/tests/shared_lock_store_test_trait.rs	symfony/lock	Tests/Store/Share
 crates/lock/tests/store_factory_test.rs	symfony/lock	Tests/Store/StoreFactoryTest.php	2af660644c6a52d5fbb65b459b55f63c13c37066
 crates/lock/tests/unanimous_strategy_test.rs	symfony/lock	Tests/Strategy/UnanimousStrategyTest.php	2af660644c6a52d5fbb65b459b55f63c13c37066
 crates/lock/tests/unserializable_test_trait.rs	symfony/lock	Tests/Store/UnserializableTestTrait.php	2af660644c6a52d5fbb65b459b55f63c13c37066
+crates/mailer/src/command/mailer_test_command.rs	symfony/mailer	Command/MailerTestCommand.php	8783380ecdafa23d36fc90c5873fd44b635c6e10
 crates/mailer/src/data_collector/message_data_collector.rs	symfony/mailer	DataCollector/MessageDataCollector.php	8783380ecdafa23d36fc90c5873fd44b635c6e10
 crates/mailer/src/envelope.rs	symfony/mailer	Envelope.php	8783380ecdafa23d36fc90c5873fd44b635c6e10
 crates/mailer/src/envelope.rs	symfony/mailer	DelayedEnvelope.php	8783380ecdafa23d36fc90c5873fd44b635c6e10
@@ -2775,6 +2776,8 @@ crates/mailer/src/messenger/send_email_message.rs	symfony/mailer	Messenger/SendE
 crates/mailer/src/sent_message.rs	symfony/mailer	SentMessage.php	8783380ecdafa23d36fc90c5873fd44b635c6e10
 crates/mailer/src/test/constraint/email_count.rs	symfony/mailer	Test/Constraint/EmailCount.php	8783380ecdafa23d36fc90c5873fd44b635c6e10
 crates/mailer/src/test/constraint/email_is_queued.rs	symfony/mailer	Test/Constraint/EmailIsQueued.php	8783380ecdafa23d36fc90c5873fd44b635c6e10
+crates/mailer/src/transport/abstract_api_transport.rs	symfony/mailer	Transport/AbstractApiTransport.php	8783380ecdafa23d36fc90c5873fd44b635c6e10
+crates/mailer/src/transport/abstract_http_transport.rs	symfony/mailer	Transport/AbstractHttpTransport.php	8783380ecdafa23d36fc90c5873fd44b635c6e10
 crates/mailer/src/transport/abstract_transport.rs	symfony/mailer	Transport/AbstractTransport.php	8783380ecdafa23d36fc90c5873fd44b635c6e10
 crates/mailer/src/transport/abstract_transport_factory.rs	symfony/mailer	Transport/AbstractTransportFactory.php	8783380ecdafa23d36fc90c5873fd44b635c6e10
 crates/mailer/src/transport/dsn.rs	symfony/mailer	Transport/Dsn.php	8783380ecdafa23d36fc90c5873fd44b635c6e10
@@ -2800,7 +2803,9 @@ crates/mailer/src/transport/transport_factory_interface.rs	symfony/mailer	Transp
 crates/mailer/src/transport/transport_interface.rs	symfony/mailer	Transport/TransportInterface.php	8783380ecdafa23d36fc90c5873fd44b635c6e10
 crates/mailer/src/transport/transports.rs	symfony/mailer	Transport/Transports.php	8783380ecdafa23d36fc90c5873fd44b635c6e10
 crates/mailer/src/transport_factory.rs	symfony/mailer	Transport.php	8783380ecdafa23d36fc90c5873fd44b635c6e10
+crates/mailer/tests/abstract_api_transport_test.rs	symfony/mailer	Tests/Transport/AbstractApiTransportTest.php	8783380ecdafa23d36fc90c5873fd44b635c6e10
 crates/mailer/tests/abstract_transport_test.rs	symfony/mailer	Tests/Transport/AbstractTransportTest.php	8783380ecdafa23d36fc90c5873fd44b635c6e10
+crates/mailer/tests/command/mailer_test_command_test.rs	symfony/mailer	Tests/Command/MailerTestCommandTest.php	8783380ecdafa23d36fc90c5873fd44b635c6e10
 crates/mailer/tests/dsn_test.rs	symfony/mailer	Tests/Transport/DsnTest.php	8783380ecdafa23d36fc90c5873fd44b635c6e10
 crates/mailer/tests/envelope_test.rs	symfony/mailer	Tests/EnvelopeTest.php	8783380ecdafa23d36fc90c5873fd44b635c6e10
 crates/mailer/tests/event_listener/dkim_signed_message_listener_test.rs	symfony/mailer	Tests/EventListener/DkimSignedMessageListenerTest.php	8783380ecdafa23d36fc90c5873fd44b635c6e10

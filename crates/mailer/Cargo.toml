@@ -43,14 +43,24 @@ symfony-dependency-injection = { path = "../dependency-injection", optional = tr
 # upstream's require-dev only).
 symfony-http-foundation = { path = "../http-foundation", optional = true }
 symfony-http-kernel = { path = "../http-kernel", optional = true }
+# The `mailer:test` command (feature `console`; symfony/console is in
+# upstream's require-dev only).
+symfony-console = { workspace = true, optional = true }
+# AbstractHttpTransport and AbstractApiTransport (feature `http-client`).
+symfony-http-client = { path = "../http-client", optional = true }
 
 [features]
 messenger = ["dep:symfony-messenger", "dep:symfony-error-handler"]
 dependency-injection = ["messenger", "dep:symfony-dependency-injection", "symfony-event-dispatcher/dependency-injection"]
+console = ["dep:symfony-console"]
+http-client = ["dep:symfony-http-client"]
 data-collector = ["dependency-injection", "dep:symfony-http-foundation", "dep:symfony-http-kernel"]
 
 [dev-dependencies]
 rstest = "0.26.1"
+symfony-mailer = { path = ".", features = ["console", "http-client"] }
+symfony-http-client = { path = "../http-client" }
+symfony-console = { workspace = true }
 
 [lints]
 workspace = true

@@ -40,5 +40,8 @@ in PHP is `clone_message()` and `clone_envelope()`.
 | `MessageDataCollector` (feature `data-collector`): the logged events, with the messages as serialized mime data | `DataCollector/MessageDataCollector.php` | FrameworkBundle MailerTest |
 | `Test\Constraint\EmailCount` and `EmailIsQueued` (texts of `toString()` and `failureDescription()`) | `Test/Constraint/*.php` | FrameworkBundle MailerTest |
 
-Not ported yet: `AbstractApiTransport` (and `AbstractHttpTransport`),
-`mailer:test`, and twig-bridge's `TemplatedEmail`.
+| `AbstractHttpTransport` (the client, `HttpClient::create()` when none is given; the response's `debug` info appended to the message or to the `HttpTransportException`) and `AbstractApiTransport` (only a `Message` is sent, `MessageConverter::toEmail()`) (feature `http-client`) | `Transport/AbstractHttpTransport.php`, `Transport/AbstractApiTransport.php`, `Exception/HttpTransportException.php` | AbstractApiTransportTest |
+| The `mailer:test` command (feature `console`) | `Command/MailerTestCommand.php` | MailerTestCommandTest |
+
+Not ported yet: `AbstractApiTransport::getRecipients()` (it compares the
+addresses by object identity), and twig-bridge's `TemplatedEmail`.

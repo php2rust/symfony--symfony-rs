@@ -1,5 +1,5 @@
 # symfony/mailer at 8783380ecdafa23d36fc90c5873fd44b635c6e10: upstream file	classes	code lines	status	rust files
-Command/MailerTestCommand.php	MailerTestCommand	53	pending	
+Command/MailerTestCommand.php	MailerTestCommand	53	ported	crates/mailer/src/command/mailer_test_command.rs
 DataCollector/MessageDataCollector.php	MessageDataCollector	34	ported	crates/mailer/src/data_collector/message_data_collector.rs
 DelayedEnvelope.php	DelayedEnvelope	63	ported	crates/mailer/src/envelope.rs
 Envelope.php	Envelope	62	ported	crates/mailer/src/envelope.rs
@@ -37,8 +37,8 @@ Test/Constraint/EmailCount.php	EmailCount	37	ported	crates/mailer/src/test/const
 Test/Constraint/EmailIsQueued.php	EmailIsQueued	18	ported	crates/mailer/src/test/constraint/email_is_queued.rs
 Test/IncompleteDsnTestTrait.php	IncompleteDsnTestTrait	15	pending	
 Transport.php	Transport	156	ported	crates/mailer/src/transport_factory.rs
-Transport/AbstractApiTransport.php	AbstractApiTransport	30	pending	
-Transport/AbstractHttpTransport.php	AbstractHttpTransport	47	pending	
+Transport/AbstractApiTransport.php	AbstractApiTransport	30	ported	crates/mailer/src/transport/abstract_api_transport.rs
+Transport/AbstractHttpTransport.php	AbstractHttpTransport	47	ported	crates/mailer/src/transport/abstract_http_transport.rs
 Transport/AbstractTransport.php	AbstractTransport	90	ported	crates/mailer/src/transport/abstract_transport.rs
 Transport/AbstractTransportFactory.php	AbstractTransportFactory	27	ported	crates/mailer/src/transport/abstract_transport_factory.rs
 Transport/Dsn.php	Dsn	59	ported	crates/mailer/src/transport/dsn.rs
