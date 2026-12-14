@@ -4,6 +4,7 @@
 
 mod core;
 mod csrf;
+mod data_collector;
 mod dependency_injection;
 mod http_foundation;
 mod password_hasher;

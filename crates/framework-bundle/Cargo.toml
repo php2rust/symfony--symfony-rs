@@ -51,7 +51,7 @@ symfony-error-handler = { path = "../error-handler" }
 symfony-routing = { path = "../routing", features = ["attribute", "dependency-injection", "yaml"] }
 symfony-dotenv = { path = "../dotenv" }
 # FormPass and the constructors of the form services.
-symfony-form = { path = "../form", features = ["dependency-injection"] }
+symfony-form = { path = "../form", features = ["dependency-injection", "data-collector"] }
 # The validator's compiler passes and the constructors of its services.
 symfony-validator = { path = "../validator", features = ["dependency-injection", "property-info", "console", "data-collector"] }
 # The property-info compiler passes and the constructors of its services.
