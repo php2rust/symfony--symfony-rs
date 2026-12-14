@@ -2496,8 +2496,45 @@ fn find_placeholders(text: &[u8]) -> Vec<&[u8]> {
 /// after `compile()`): `ContainerBuilder extends Container`, whose methods
 /// a `&self` caller reaches through the lock.
 impl crate::container_interface::ContainerInterface for std::sync::Mutex<ContainerBuilder> {
+    /// The dumped container's `Container::set()`: a public service that
+    /// is not created yet can be replaced (as `KernelTestCase` tests do
+    /// with `self::getContainer()->set()`); a private one cannot.
     fn set(&self, id: &str, service: Option<Value>) -> Result<()> {
-        lock(self).set(id, service)
+        let mut builder = lock(self);
+        if builder.compiled
+            && let Some(definition) = builder.definitions.get(id)
+            && !definition.is_synthetic()
+        {
+            if !definition.is_public() {
+                return Err(Error::invalid_argument(if service.is_none() {
+                    format!("The \"{id}\" service is private, you cannot unset it.")
+                } else {
+                    format!("The \"{id}\" service is private, you cannot replace it.")
+                }));
+            }
+            if builder.services.contains_key(id) {
+                return Err(Error::invalid_argument(format!(
+                    "The \"{id}\" service is already initialized, you cannot replace it."
+                )));
+            }
+            match service {
+                None => {
+                    builder.services.remove(id);
+                }
+                Some(service) => {
+                    builder.services.insert(id, service);
+                }
+            }
+            return Ok(());
+        }
+        if builder.compiled && builder.removed_ids.contains_key(id) {
+            return Err(Error::invalid_argument(if service.is_none() {
+                format!("The \"{id}\" service is private, you cannot unset it.")
+            } else {
+                format!("The \"{id}\" service is private, you cannot replace it.")
+            }));
+        }
+        builder.set(id, service)
     }
 
     fn get(&self, id: &str, invalid_behavior: InvalidBehavior) -> Result<Option<Value>> {
