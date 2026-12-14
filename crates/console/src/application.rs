@@ -392,6 +392,21 @@ impl SharedCommand {
         lock(&self.target().meta).description.clone()
     }
 
+    /// `isEnabled()`: a lazy command's own flag when it has one, without
+    /// making its real command; otherwise the command's.
+    ///
+    /// # Errors
+    ///
+    /// What a lazy command's factory throws.
+    pub fn is_enabled(&self) -> Result<bool> {
+        if let Some(lazy) = &self.0.lazy
+            && let Some(is_enabled) = lazy.is_enabled
+        {
+            return Ok(is_enabled);
+        }
+        Ok(self.get_command()?.lock().is_enabled())
+    }
+
     /// `===`.
     pub fn ptr_eq(&self, other: &Self) -> bool {
         Arc::ptr_eq(&self.0, &other.0)
