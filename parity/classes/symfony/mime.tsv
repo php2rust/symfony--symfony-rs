@@ -62,10 +62,10 @@ Part/Multipart/RelatedPart.php	RelatedPart	49	ported	crates/mime/src/part/abstra
 Part/SMimePart.php	SMimePart	82	ported	crates/mime/src/part/smime_part.rs
 Part/TextPart.php	TextPart	201	ported	crates/mime/src/part/text_part.rs
 RawMessage.php	RawMessage	71	ported	crates/mime/src/raw_message.rs
-Test/Constraint/EmailAddressContains.php	EmailAddressContains	39	pending	
-Test/Constraint/EmailAttachmentCount.php	EmailAttachmentCount	26	pending	
-Test/Constraint/EmailHasHeader.php	EmailHasHeader	25	pending	
-Test/Constraint/EmailHeaderSame.php	EmailHeaderSame	34	pending	
-Test/Constraint/EmailHtmlBodyContains.php	EmailHtmlBodyContains	26	pending	
-Test/Constraint/EmailSubjectContains.php	EmailSubjectContains	29	pending	
-Test/Constraint/EmailTextBodyContains.php	EmailTextBodyContains	26	pending	
+Test/Constraint/EmailAddressContains.php	EmailAddressContains	39	ported	crates/mime/src/test/constraint/email_address_contains.rs
+Test/Constraint/EmailAttachmentCount.php	EmailAttachmentCount	26	ported	crates/mime/src/test/constraint/email_attachment_count.rs
+Test/Constraint/EmailHasHeader.php	EmailHasHeader	25	ported	crates/mime/src/test/constraint/email_has_header.rs
+Test/Constraint/EmailHeaderSame.php	EmailHeaderSame	34	ported	crates/mime/src/test/constraint/email_header_same.rs
+Test/Constraint/EmailHtmlBodyContains.php	EmailHtmlBodyContains	26	ported	crates/mime/src/test/constraint/email_html_body_contains.rs
+Test/Constraint/EmailSubjectContains.php	EmailSubjectContains	29	ported	crates/mime/src/test/constraint/email_subject_contains.rs
+Test/Constraint/EmailTextBodyContains.php	EmailTextBodyContains	26	ported	crates/mime/src/test/constraint/email_text_body_contains.rs

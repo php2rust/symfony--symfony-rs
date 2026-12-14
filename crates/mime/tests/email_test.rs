@@ -8,7 +8,8 @@
 use symfony_mime::address::AddressArg;
 use symfony_mime::part::{Body, DataPart, File, MultipartPart, Part, TextPart};
 use symfony_mime::stream::Stream;
-use symfony_mime::{Address, Email};
+use symfony_mime::test::constraint::{Constraint, EmailHeaderSame, Error};
+use symfony_mime::{Address, AnyMessage, Email};
 
 use crate::common::{assert_matches_format, fixture};
 
@@ -829,4 +830,17 @@ fn testSetBodyIsValid() {
     let mut email = valid_email();
     email.set_body(Some(text_part("foo")));
     email.ensure_validity().unwrap();
+}
+
+#[test]
+fn testMissingHeaderDoesNotThrowError() {
+    let e = Email::default();
+    let email_header_same = EmailHeaderSame::new("foo", "bar");
+    match email_header_same.evaluate(&AnyMessage::from(e), "", false) {
+        Err(Error::ExpectationFailed(message)) => assert_eq!(
+            "Failed asserting that the Email has header \"foo\" with value \"bar\" (value is null).",
+            message
+        ),
+        other => panic!("expected an ExpectationFailedException, got {other:?}"),
+    }
 }

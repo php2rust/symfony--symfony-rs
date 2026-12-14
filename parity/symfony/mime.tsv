@@ -87,7 +87,7 @@ Tests/EmailTest.php	EmailTest::testHtmlBodyAcceptedTypes	ported	crates/mime/test
 Tests/EmailTest.php	EmailTest::testHtmlBodyExpectStringOrResourceOrNull	n/a: Rust types refuse a bool body before the call	
 Tests/EmailTest.php	EmailTest::testInlinedPartReferencedViaCidPreservesFilename	ported	crates/mime/tests/email_test.rs::testInlinedPartReferencedViaCidPreservesFilename
 Tests/EmailTest.php	EmailTest::testInvalidBodyWithEmptyEmail	ported	crates/mime/tests/email_test.rs::testInvalidBodyWithEmptyEmail
-Tests/EmailTest.php	EmailTest::testMissingHeaderDoesNotThrowError	pending	
+Tests/EmailTest.php	EmailTest::testMissingHeaderDoesNotThrowError	ported	crates/mime/tests/email_test.rs::testMissingHeaderDoesNotThrowError
 Tests/EmailTest.php	EmailTest::testPriority	ported	crates/mime/tests/email_test.rs::testPriority
 Tests/EmailTest.php	EmailTest::testReplyTo	ported	crates/mime/tests/email_test.rs::testReplyTo
 Tests/EmailTest.php	EmailTest::testReturnPath	ported	crates/mime/tests/email_test.rs::testReturnPath
@@ -384,13 +384,13 @@ Tests/RawMessageTest.php	RawMessageTest::testToIterableLegacy	ported	crates/mime
 Tests/RawMessageTest.php	RawMessageTest::testToIterableOnResourceRewindsAndYieldsLines	ported	crates/mime/tests/raw_message_test.rs::testToIterableOnResourceRewindsAndYieldsLines
 Tests/RawMessageTest.php	RawMessageTest::testToIterableOnResourceYieldsAFinalFalsyLine	ported	crates/mime/tests/raw_message_test.rs::testToIterableOnResourceYieldsAFinalFalsyLine
 Tests/RawMessageTest.php	RawMessageTest::testToString	ported	crates/mime/tests/raw_message_test.rs::testToString
-Tests/Test/Constraint/EmailAddressContainsTest.php	EmailAddressContainsTest::testFailureDescription	pending	
-Tests/Test/Constraint/EmailAddressContainsTest.php	EmailAddressContainsTest::testToString	pending	
-Tests/Test/Constraint/EmailAttachmentCountTest.php	EmailAttachmentCountTest::testFailureDescription	pending	
-Tests/Test/Constraint/EmailAttachmentCountTest.php	EmailAttachmentCountTest::testToString	pending	
-Tests/Test/Constraint/EmailHasHeaderTest.php	EmailHasHeaderTest::testFailureDescription	pending	
-Tests/Test/Constraint/EmailHasHeaderTest.php	EmailHasHeaderTest::testToString	pending	
-Tests/Test/Constraint/EmailHtmlBodyContainsTest.php	EmailHtmlBodyContainsTest::testFailureDescription	pending	
-Tests/Test/Constraint/EmailHtmlBodyContainsTest.php	EmailHtmlBodyContainsTest::testToString	pending	
-Tests/Test/Constraint/EmailTextBodyContainsTest.php	EmailTextBodyContainsTest::testFailureDescription	pending	
-Tests/Test/Constraint/EmailTextBodyContainsTest.php	EmailTextBodyContainsTest::testToString	pending	
+Tests/Test/Constraint/EmailAddressContainsTest.php	EmailAddressContainsTest::testFailureDescription	ported	crates/mime/tests/test/constraint/email_address_contains_test.rs::testFailureDescription
+Tests/Test/Constraint/EmailAddressContainsTest.php	EmailAddressContainsTest::testToString	ported	crates/mime/tests/test/constraint/email_address_contains_test.rs::testToString
+Tests/Test/Constraint/EmailAttachmentCountTest.php	EmailAttachmentCountTest::testFailureDescription	ported	crates/mime/tests/test/constraint/email_attachment_count_test.rs::testFailureDescription
+Tests/Test/Constraint/EmailAttachmentCountTest.php	EmailAttachmentCountTest::testToString	ported	crates/mime/tests/test/constraint/email_attachment_count_test.rs::testToString
+Tests/Test/Constraint/EmailHasHeaderTest.php	EmailHasHeaderTest::testFailureDescription	ported	crates/mime/tests/test/constraint/email_has_header_test.rs::testFailureDescription
+Tests/Test/Constraint/EmailHasHeaderTest.php	EmailHasHeaderTest::testToString	ported	crates/mime/tests/test/constraint/email_has_header_test.rs::testToString
+Tests/Test/Constraint/EmailHtmlBodyContainsTest.php	EmailHtmlBodyContainsTest::testFailureDescription	ported	crates/mime/tests/test/constraint/email_html_body_contains_test.rs::testFailureDescription
+Tests/Test/Constraint/EmailHtmlBodyContainsTest.php	EmailHtmlBodyContainsTest::testToString	ported	crates/mime/tests/test/constraint/email_html_body_contains_test.rs::testToString
+Tests/Test/Constraint/EmailTextBodyContainsTest.php	EmailTextBodyContainsTest::testFailureDescription	ported	crates/mime/tests/test/constraint/email_text_body_contains_test.rs::testFailureDescription
+Tests/Test/Constraint/EmailTextBodyContainsTest.php	EmailTextBodyContainsTest::testToString	ported	crates/mime/tests/test/constraint/email_text_body_contains_test.rs::testToString

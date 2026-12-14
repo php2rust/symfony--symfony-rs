@@ -28,6 +28,7 @@ pub mod part;
 pub mod php;
 pub mod raw_message;
 pub mod stream;
+pub mod test;
 
 pub use address::Address;
 pub use email::Email;
