@@ -93,6 +93,8 @@ fn add_pass<P: CompilerPassInterface + Copy + Sync>(
 /// the metadata the registry already has for them.
 pub fn register_classes(registry: &mut ClassRegistry) {
     super::validator_services::register_classes(registry);
+    #[cfg(feature = "data-collector")]
+    crate::data_collector::services::register_classes(registry);
     if registry.class(COMPILER_PASS_INTERFACE).is_none() {
         registry.add_class(ClassMetadata::interface(COMPILER_PASS_INTERFACE));
     }
