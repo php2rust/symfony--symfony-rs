@@ -1,0 +1,4491 @@
+[
+    {
+        "name": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Attribute\\BooleanStringValueTransformer",
+        "kind": "class",
+        "abstract": false,
+        "final": true,
+        "readonly": false,
+        "file": "Fixtures/Attribute/BooleanStringValueTransformer.php",
+        "parent": "Symfony\\Component\\JsonStreamer\\Attribute\\ValueTransformer",
+        "interfaces": [],
+        "traits": [],
+        "doc": null,
+        "attributes": [
+            [
+                "Attribute",
+                [
+                    "array",
+                    [
+                        [
+                            [
+                                "int",
+                                0
+                            ],
+                            [
+                                "int",
+                                8
+                            ]
+                        ]
+                    ]
+                ]
+            ]
+        ],
+        "backing": null,
+        "cases": [],
+        "methods": [
+            {
+                "name": "__construct",
+                "class": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Attribute\\BooleanStringValueTransformer",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": null,
+                "doc": null,
+                "attributes": [],
+                "parameters": [],
+                "body": null
+            },
+            {
+                "name": "getStreamToNative",
+                "class": "Symfony\\Component\\JsonStreamer\\Attribute\\ValueTransformer",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": "Closure|string|null",
+                "doc": null,
+                "attributes": [],
+                "parameters": []
+            },
+            {
+                "name": "getNativeToStream",
+                "class": "Symfony\\Component\\JsonStreamer\\Attribute\\ValueTransformer",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": "Closure|string|null",
+                "doc": null,
+                "attributes": [],
+                "parameters": []
+            }
+        ],
+        "properties": [],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Enum\\DummyBackedEnum",
+        "kind": "enum",
+        "abstract": false,
+        "final": true,
+        "readonly": false,
+        "file": "Fixtures/Enum/DummyBackedEnum.php",
+        "parent": null,
+        "interfaces": [
+            "UnitEnum",
+            "BackedEnum"
+        ],
+        "traits": [],
+        "doc": null,
+        "attributes": [],
+        "backing": "int",
+        "cases": [
+            [
+                "ONE",
+                [
+                    "int",
+                    1
+                ]
+            ],
+            [
+                "TWO",
+                [
+                    "int",
+                    2
+                ]
+            ]
+        ],
+        "methods": [
+            {
+                "name": "cases",
+                "class": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Enum\\DummyBackedEnum",
+                "visibility": "public",
+                "static": true,
+                "abstract": false,
+                "by_ref": false,
+                "return": "array",
+                "doc": null,
+                "attributes": [],
+                "parameters": []
+            },
+            {
+                "name": "from",
+                "class": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Enum\\DummyBackedEnum",
+                "visibility": "public",
+                "static": true,
+                "abstract": false,
+                "by_ref": false,
+                "return": "static",
+                "doc": null,
+                "attributes": [],
+                "parameters": [
+                    {
+                        "name": "value",
+                        "type": "string|int",
+                        "optional": false,
+                        "variadic": false,
+                        "reference": false,
+                        "promoted": false,
+                        "attributes": []
+                    }
+                ]
+            },
+            {
+                "name": "tryFrom",
+                "class": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Enum\\DummyBackedEnum",
+                "visibility": "public",
+                "static": true,
+                "abstract": false,
+                "by_ref": false,
+                "return": "?static",
+                "doc": null,
+                "attributes": [],
+                "parameters": [
+                    {
+                        "name": "value",
+                        "type": "string|int",
+                        "optional": false,
+                        "variadic": false,
+                        "reference": false,
+                        "promoted": false,
+                        "attributes": []
+                    }
+                ]
+            }
+        ],
+        "properties": [
+            {
+                "name": "name",
+                "class": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Enum\\DummyBackedEnum",
+                "visibility": "public",
+                "set_visibility": "protected",
+                "static": false,
+                "readonly": true,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": "string",
+                "default": null,
+                "doc": null,
+                "attributes": []
+            },
+            {
+                "name": "value",
+                "class": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Enum\\DummyBackedEnum",
+                "visibility": "public",
+                "set_visibility": "protected",
+                "static": false,
+                "readonly": true,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": "int",
+                "default": null,
+                "doc": null,
+                "attributes": []
+            }
+        ],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Enum\\DummyEnum",
+        "kind": "enum",
+        "abstract": false,
+        "final": true,
+        "readonly": false,
+        "file": "Fixtures/Enum/DummyEnum.php",
+        "parent": null,
+        "interfaces": [
+            "UnitEnum"
+        ],
+        "traits": [],
+        "doc": null,
+        "attributes": [],
+        "backing": null,
+        "cases": [
+            [
+                "ONE",
+                null
+            ],
+            [
+                "TWO",
+                null
+            ]
+        ],
+        "methods": [
+            {
+                "name": "cases",
+                "class": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Enum\\DummyEnum",
+                "visibility": "public",
+                "static": true,
+                "abstract": false,
+                "by_ref": false,
+                "return": "array",
+                "doc": null,
+                "attributes": [],
+                "parameters": []
+            }
+        ],
+        "properties": [
+            {
+                "name": "name",
+                "class": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Enum\\DummyEnum",
+                "visibility": "public",
+                "set_visibility": "protected",
+                "static": false,
+                "readonly": true,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": "string",
+                "default": null,
+                "doc": null,
+                "attributes": []
+            }
+        ],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Mapping\\SyntheticPropertyMetadataLoader",
+        "kind": "class",
+        "abstract": false,
+        "final": true,
+        "readonly": false,
+        "file": "Fixtures/Mapping/SyntheticPropertyMetadataLoader.php",
+        "parent": null,
+        "interfaces": [
+            "Symfony\\Component\\JsonStreamer\\Mapping\\PropertyMetadataLoaderInterface"
+        ],
+        "traits": [],
+        "doc": null,
+        "attributes": [],
+        "backing": null,
+        "cases": [],
+        "methods": [
+            {
+                "name": "load",
+                "class": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Mapping\\SyntheticPropertyMetadataLoader",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": "array",
+                "doc": null,
+                "attributes": [],
+                "parameters": [
+                    {
+                        "name": "className",
+                        "type": "string",
+                        "optional": false,
+                        "variadic": false,
+                        "reference": false,
+                        "promoted": false,
+                        "attributes": []
+                    },
+                    {
+                        "name": "options",
+                        "type": "array",
+                        "optional": true,
+                        "variadic": false,
+                        "reference": false,
+                        "promoted": false,
+                        "attributes": [],
+                        "default": [
+                            "array",
+                            []
+                        ]
+                    },
+                    {
+                        "name": "context",
+                        "type": "array",
+                        "optional": true,
+                        "variadic": false,
+                        "reference": false,
+                        "promoted": false,
+                        "attributes": [],
+                        "default": [
+                            "array",
+                            []
+                        ]
+                    }
+                ],
+                "body": null
+            },
+            {
+                "name": "true",
+                "class": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Mapping\\SyntheticPropertyMetadataLoader",
+                "visibility": "public",
+                "static": true,
+                "abstract": false,
+                "by_ref": false,
+                "return": "true",
+                "doc": null,
+                "attributes": [],
+                "parameters": [],
+                "body": [
+                    [
+                        "return",
+                        [
+                            "value",
+                            [
+                                "bool",
+                                true
+                            ]
+                        ]
+                    ]
+                ]
+            }
+        ],
+        "properties": [],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Model\\AbstractDummy",
+        "kind": "class",
+        "abstract": true,
+        "final": false,
+        "readonly": false,
+        "file": "Fixtures/Model/AbstractDummy.php",
+        "parent": null,
+        "interfaces": [],
+        "traits": [],
+        "doc": null,
+        "attributes": [],
+        "backing": null,
+        "cases": [],
+        "methods": [],
+        "properties": [],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Model\\ClassicDummy",
+        "kind": "class",
+        "abstract": false,
+        "final": false,
+        "readonly": false,
+        "file": "Fixtures/Model/ClassicDummy.php",
+        "parent": null,
+        "interfaces": [],
+        "traits": [],
+        "doc": null,
+        "attributes": [],
+        "backing": null,
+        "cases": [],
+        "methods": [],
+        "properties": [
+            {
+                "name": "id",
+                "class": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Model\\ClassicDummy",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": "int",
+                "default": [
+                    "int",
+                    1
+                ],
+                "doc": null,
+                "attributes": []
+            },
+            {
+                "name": "name",
+                "class": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Model\\ClassicDummy",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": "string",
+                "default": [
+                    "string",
+                    "ZHVtbXk="
+                ],
+                "doc": null,
+                "attributes": []
+            }
+        ],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Model\\DummyWithArray",
+        "kind": "class",
+        "abstract": false,
+        "final": false,
+        "readonly": false,
+        "file": "Fixtures/Model/DummyWithArray.php",
+        "parent": null,
+        "interfaces": [],
+        "traits": [],
+        "doc": null,
+        "attributes": [],
+        "backing": null,
+        "cases": [],
+        "methods": [],
+        "properties": [
+            {
+                "name": "dummies",
+                "class": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Model\\DummyWithArray",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": "array",
+                "default": null,
+                "doc": "/** @var ClassicDummy[] */",
+                "attributes": []
+            },
+            {
+                "name": "customProperty",
+                "class": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Model\\DummyWithArray",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": "string",
+                "default": null,
+                "doc": null,
+                "attributes": []
+            }
+        ],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Model\\DummyWithBackedEnumValueTransformer",
+        "kind": "class",
+        "abstract": false,
+        "final": false,
+        "readonly": false,
+        "file": "Fixtures/Model/DummyWithBackedEnumValueTransformer.php",
+        "parent": null,
+        "interfaces": [],
+        "traits": [],
+        "doc": null,
+        "attributes": [],
+        "backing": null,
+        "cases": [],
+        "methods": [
+            {
+                "name": "enumToName",
+                "class": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Model\\DummyWithBackedEnumValueTransformer",
+                "visibility": "public",
+                "static": true,
+                "abstract": false,
+                "by_ref": false,
+                "return": "string",
+                "doc": null,
+                "attributes": [],
+                "parameters": [
+                    {
+                        "name": "enum",
+                        "type": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Enum\\DummyBackedEnum",
+                        "optional": false,
+                        "variadic": false,
+                        "reference": false,
+                        "promoted": false,
+                        "attributes": []
+                    }
+                ],
+                "body": null
+            },
+            {
+                "name": "nullableEnumToName",
+                "class": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Model\\DummyWithBackedEnumValueTransformer",
+                "visibility": "public",
+                "static": true,
+                "abstract": false,
+                "by_ref": false,
+                "return": "?string",
+                "doc": null,
+                "attributes": [],
+                "parameters": [
+                    {
+                        "name": "enum",
+                        "type": "?Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Enum\\DummyBackedEnum",
+                        "optional": false,
+                        "variadic": false,
+                        "reference": false,
+                        "promoted": false,
+                        "attributes": []
+                    }
+                ],
+                "body": null
+            }
+        ],
+        "properties": [
+            {
+                "name": "enum",
+                "class": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Model\\DummyWithBackedEnumValueTransformer",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": "string",
+                "default": [
+                    "string",
+                    "REVGQVVMVA=="
+                ],
+                "doc": null,
+                "attributes": [
+                    [
+                        "Symfony\\Component\\JsonStreamer\\Attribute\\ValueTransformer",
+                        [
+                            "array",
+                            [
+                                [
+                                    [
+                                        "string",
+                                        "c3RyZWFtVG9OYXRpdmU="
+                                    ],
+                                    [
+                                        "array",
+                                        [
+                                            [
+                                                [
+                                                    "int",
+                                                    0
+                                                ],
+                                                [
+                                                    "string",
+                                                    "U3ltZm9ueVxDb21wb25lbnRcSnNvblN0cmVhbWVyXFRlc3RzXEZpeHR1cmVzXE1vZGVsXER1bW15V2l0aEJhY2tlZEVudW1WYWx1ZVRyYW5zZm9ybWVy"
+                                                ]
+                                            ],
+                                            [
+                                                [
+                                                    "int",
+                                                    1
+                                                ],
+                                                [
+                                                    "string",
+                                                    "ZW51bVRvTmFtZQ=="
+                                                ]
+                                            ]
+                                        ]
+                                    ]
+                                ]
+                            ]
+                        ]
+                    ]
+                ]
+            },
+            {
+                "name": "nullableEnum",
+                "class": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Model\\DummyWithBackedEnumValueTransformer",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": "?string",
+                "default": [
+                    "string",
+                    "REVGQVVMVA=="
+                ],
+                "doc": null,
+                "attributes": [
+                    [
+                        "Symfony\\Component\\JsonStreamer\\Attribute\\ValueTransformer",
+                        [
+                            "array",
+                            [
+                                [
+                                    [
+                                        "string",
+                                        "c3RyZWFtVG9OYXRpdmU="
+                                    ],
+                                    [
+                                        "array",
+                                        [
+                                            [
+                                                [
+                                                    "int",
+                                                    0
+                                                ],
+                                                [
+                                                    "string",
+                                                    "U3ltZm9ueVxDb21wb25lbnRcSnNvblN0cmVhbWVyXFRlc3RzXEZpeHR1cmVzXE1vZGVsXER1bW15V2l0aEJhY2tlZEVudW1WYWx1ZVRyYW5zZm9ybWVy"
+                                                ]
+                                            ],
+                                            [
+                                                [
+                                                    "int",
+                                                    1
+                                                ],
+                                                [
+                                                    "string",
+                                                    "bnVsbGFibGVFbnVtVG9OYW1l"
+                                                ]
+                                            ]
+                                        ]
+                                    ]
+                                ]
+                            ]
+                        ]
+                    ]
+                ]
+            },
+            {
+                "name": "requiredEnum",
+                "class": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Model\\DummyWithBackedEnumValueTransformer",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": "string",
+                "default": null,
+                "doc": null,
+                "attributes": [
+                    [
+                        "Symfony\\Component\\JsonStreamer\\Attribute\\ValueTransformer",
+                        [
+                            "array",
+                            [
+                                [
+                                    [
+                                        "string",
+                                        "c3RyZWFtVG9OYXRpdmU="
+                                    ],
+                                    [
+                                        "array",
+                                        [
+                                            [
+                                                [
+                                                    "int",
+                                                    0
+                                                ],
+                                                [
+                                                    "string",
+                                                    "U3ltZm9ueVxDb21wb25lbnRcSnNvblN0cmVhbWVyXFRlc3RzXEZpeHR1cmVzXE1vZGVsXER1bW15V2l0aEJhY2tlZEVudW1WYWx1ZVRyYW5zZm9ybWVy"
+                                                ]
+                                            ],
+                                            [
+                                                [
+                                                    "int",
+                                                    1
+                                                ],
+                                                [
+                                                    "string",
+                                                    "ZW51bVRvTmFtZQ=="
+                                                ]
+                                            ]
+                                        ]
+                                    ]
+                                ]
+                            ]
+                        ]
+                    ]
+                ]
+            }
+        ],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Model\\DummyWithConcreteInheritedGenerics",
+        "kind": "class",
+        "abstract": false,
+        "final": false,
+        "readonly": false,
+        "file": "Fixtures/Model/DummyWithConcreteInheritedGenerics.php",
+        "parent": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Model\\DummyWithInheritedGenerics",
+        "interfaces": [],
+        "traits": [],
+        "doc": "/**\n * @extends DummyWithInheritedGenerics<int, ClassicDummy>\n */",
+        "attributes": [],
+        "backing": null,
+        "cases": [],
+        "methods": [],
+        "properties": [
+            {
+                "name": "extra",
+                "class": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Model\\DummyWithInheritedGenerics",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": "mixed",
+                "default": [
+                    "null"
+                ],
+                "doc": "/**\n     * @var T\n     */",
+                "attributes": []
+            },
+            {
+                "name": "dummies",
+                "class": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Model\\DummyWithGenerics",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": "array",
+                "default": [
+                    "array",
+                    []
+                ],
+                "doc": "/**\n     * @var list<T>\n     */",
+                "attributes": []
+            }
+        ],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Model\\DummyWithDateIntervals",
+        "kind": "class",
+        "abstract": false,
+        "final": false,
+        "readonly": false,
+        "file": "Fixtures/Model/DummyWithDateIntervals.php",
+        "parent": null,
+        "interfaces": [],
+        "traits": [],
+        "doc": null,
+        "attributes": [],
+        "backing": null,
+        "cases": [],
+        "methods": [],
+        "properties": [
+            {
+                "name": "interval",
+                "class": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Model\\DummyWithDateIntervals",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": "DateInterval",
+                "default": null,
+                "doc": null,
+                "attributes": []
+            }
+        ],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Model\\DummyWithDateTimeZones",
+        "kind": "class",
+        "abstract": false,
+        "final": false,
+        "readonly": false,
+        "file": "Fixtures/Model/DummyWithDateTimeZones.php",
+        "parent": null,
+        "interfaces": [],
+        "traits": [],
+        "doc": null,
+        "attributes": [],
+        "backing": null,
+        "cases": [],
+        "methods": [],
+        "properties": [
+            {
+                "name": "timezone",
+                "class": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Model\\DummyWithDateTimeZones",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": "DateTimeZone",
+                "default": null,
+                "doc": null,
+                "attributes": []
+            }
+        ],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Model\\DummyWithDateTimes",
+        "kind": "class",
+        "abstract": false,
+        "final": false,
+        "readonly": false,
+        "file": "Fixtures/Model/DummyWithDateTimes.php",
+        "parent": null,
+        "interfaces": [],
+        "traits": [],
+        "doc": null,
+        "attributes": [],
+        "backing": null,
+        "cases": [],
+        "methods": [],
+        "properties": [
+            {
+                "name": "interface",
+                "class": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Model\\DummyWithDateTimes",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": "DateTimeInterface",
+                "default": null,
+                "doc": null,
+                "attributes": []
+            },
+            {
+                "name": "immutable",
+                "class": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Model\\DummyWithDateTimes",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": "DateTimeImmutable",
+                "default": null,
+                "doc": null,
+                "attributes": []
+            },
+            {
+                "name": "union",
+                "class": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Model\\DummyWithDateTimes",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": "DateTimeImmutable|int",
+                "default": null,
+                "doc": null,
+                "attributes": []
+            }
+        ],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Model\\DummyWithDeeplyInheritedGenerics",
+        "kind": "class",
+        "abstract": false,
+        "final": false,
+        "readonly": false,
+        "file": "Fixtures/Model/DummyWithDeeplyInheritedGenerics.php",
+        "parent": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Model\\DummyWithInheritedGenerics",
+        "interfaces": [],
+        "traits": [],
+        "doc": "/**\n * @template T of object\n *\n * @extends DummyWithInheritedGenerics<int, T>\n */",
+        "attributes": [],
+        "backing": null,
+        "cases": [],
+        "methods": [],
+        "properties": [
+            {
+                "name": "extra",
+                "class": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Model\\DummyWithInheritedGenerics",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": "mixed",
+                "default": [
+                    "null"
+                ],
+                "doc": "/**\n     * @var T\n     */",
+                "attributes": []
+            },
+            {
+                "name": "dummies",
+                "class": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Model\\DummyWithGenerics",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": "array",
+                "default": [
+                    "array",
+                    []
+                ],
+                "doc": "/**\n     * @var list<T>\n     */",
+                "attributes": []
+            }
+        ],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Model\\DummyWithDollarNamedProperties",
+        "kind": "class",
+        "abstract": false,
+        "final": false,
+        "readonly": false,
+        "file": "Fixtures/Model/DummyWithDollarNamedProperties.php",
+        "parent": null,
+        "interfaces": [],
+        "traits": [],
+        "doc": null,
+        "attributes": [],
+        "backing": null,
+        "cases": [],
+        "methods": [],
+        "properties": [
+            {
+                "name": "foo",
+                "class": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Model\\DummyWithDollarNamedProperties",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": "bool",
+                "default": [
+                    "bool",
+                    true
+                ],
+                "doc": null,
+                "attributes": [
+                    [
+                        "Symfony\\Component\\JsonStreamer\\Attribute\\StreamedName",
+                        [
+                            "array",
+                            [
+                                [
+                                    [
+                                        "int",
+                                        0
+                                    ],
+                                    [
+                                        "string",
+                                        "JGZvbw=="
+                                    ]
+                                ]
+                            ]
+                        ]
+                    ]
+                ]
+            },
+            {
+                "name": "bar",
+                "class": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Model\\DummyWithDollarNamedProperties",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": "bool",
+                "default": [
+                    "bool",
+                    true
+                ],
+                "doc": null,
+                "attributes": [
+                    [
+                        "Symfony\\Component\\JsonStreamer\\Attribute\\StreamedName",
+                        [
+                            "array",
+                            [
+                                [
+                                    [
+                                        "int",
+                                        0
+                                    ],
+                                    [
+                                        "string",
+                                        "eyRmb28tPmJhcn0="
+                                    ]
+                                ]
+                            ]
+                        ]
+                    ]
+                ]
+            }
+        ],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Model\\DummyWithDoublingGenerics",
+        "kind": "class",
+        "abstract": false,
+        "final": false,
+        "readonly": false,
+        "file": "Fixtures/Model/DummyWithDoublingGenerics.php",
+        "parent": null,
+        "interfaces": [],
+        "traits": [],
+        "doc": "/**\n * @template T\n */",
+        "attributes": [],
+        "backing": null,
+        "cases": [],
+        "methods": [],
+        "properties": [
+            {
+                "name": "children",
+                "class": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Model\\DummyWithDoublingGenerics",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": "array",
+                "default": [
+                    "array",
+                    []
+                ],
+                "doc": "/**\n     * @var list<DummyWithDoublingGenerics<array{a: T, b: T}>>\n     */",
+                "attributes": []
+            }
+        ],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Model\\DummyWithGenerics",
+        "kind": "class",
+        "abstract": false,
+        "final": false,
+        "readonly": false,
+        "file": "Fixtures/Model/DummyWithGenerics.php",
+        "parent": null,
+        "interfaces": [],
+        "traits": [],
+        "doc": "/**\n * @template T of object\n */",
+        "attributes": [],
+        "backing": null,
+        "cases": [],
+        "methods": [],
+        "properties": [
+            {
+                "name": "dummies",
+                "class": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Model\\DummyWithGenerics",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": "array",
+                "default": [
+                    "array",
+                    []
+                ],
+                "doc": "/**\n     * @var list<T>\n     */",
+                "attributes": []
+            }
+        ],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Model\\DummyWithGrowingGenerics",
+        "kind": "class",
+        "abstract": false,
+        "final": false,
+        "readonly": false,
+        "file": "Fixtures/Model/DummyWithGrowingGenerics.php",
+        "parent": null,
+        "interfaces": [],
+        "traits": [],
+        "doc": "/**\n * @template T\n */",
+        "attributes": [],
+        "backing": null,
+        "cases": [],
+        "methods": [],
+        "properties": [
+            {
+                "name": "children",
+                "class": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Model\\DummyWithGrowingGenerics",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": "array",
+                "default": [
+                    "array",
+                    []
+                ],
+                "doc": "/**\n     * @var list<DummyWithGrowingGenerics<list<T>>>\n     */",
+                "attributes": []
+            }
+        ],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Model\\DummyWithInheritedGenerics",
+        "kind": "class",
+        "abstract": false,
+        "final": false,
+        "readonly": false,
+        "file": "Fixtures/Model/DummyWithInheritedGenerics.php",
+        "parent": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Model\\DummyWithGenerics",
+        "interfaces": [],
+        "traits": [],
+        "doc": "/**\n * @template T\n * @template U of object\n *\n * @extends DummyWithGenerics<U>\n */",
+        "attributes": [],
+        "backing": null,
+        "cases": [],
+        "methods": [],
+        "properties": [
+            {
+                "name": "extra",
+                "class": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Model\\DummyWithInheritedGenerics",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": "mixed",
+                "default": [
+                    "null"
+                ],
+                "doc": "/**\n     * @var T\n     */",
+                "attributes": []
+            },
+            {
+                "name": "dummies",
+                "class": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Model\\DummyWithGenerics",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": "array",
+                "default": [
+                    "array",
+                    []
+                ],
+                "doc": "/**\n     * @var list<T>\n     */",
+                "attributes": []
+            }
+        ],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Model\\DummyWithIterable",
+        "kind": "class",
+        "abstract": false,
+        "final": false,
+        "readonly": false,
+        "file": "Fixtures/Model/DummyWithIterable.php",
+        "parent": null,
+        "interfaces": [],
+        "traits": [],
+        "doc": null,
+        "attributes": [],
+        "backing": null,
+        "cases": [],
+        "methods": [],
+        "properties": [
+            {
+                "name": "customProperty",
+                "class": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Model\\DummyWithIterable",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": "string",
+                "default": null,
+                "doc": null,
+                "attributes": []
+            },
+            {
+                "name": "dummies",
+                "class": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Model\\DummyWithIterable",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": "iterable",
+                "default": null,
+                "doc": "/** @var iterable<int, ClassicDummy> */",
+                "attributes": []
+            }
+        ],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Model\\DummyWithList",
+        "kind": "class",
+        "abstract": false,
+        "final": false,
+        "readonly": false,
+        "file": "Fixtures/Model/DummyWithList.php",
+        "parent": null,
+        "interfaces": [],
+        "traits": [],
+        "doc": null,
+        "attributes": [],
+        "backing": null,
+        "cases": [],
+        "methods": [],
+        "properties": [
+            {
+                "name": "dummies",
+                "class": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Model\\DummyWithList",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": "array",
+                "default": null,
+                "doc": "/** @var list<ClassicDummy> */",
+                "attributes": []
+            },
+            {
+                "name": "customProperty",
+                "class": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Model\\DummyWithList",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": "string",
+                "default": null,
+                "doc": null,
+                "attributes": []
+            }
+        ],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Model\\DummyWithMethods",
+        "kind": "class",
+        "abstract": false,
+        "final": false,
+        "readonly": false,
+        "file": "Fixtures/Model/DummyWithMethods.php",
+        "parent": null,
+        "interfaces": [],
+        "traits": [],
+        "doc": null,
+        "attributes": [],
+        "backing": null,
+        "cases": [],
+        "methods": [
+            {
+                "name": "nonStatic",
+                "class": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Model\\DummyWithMethods",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": "string",
+                "doc": null,
+                "attributes": [],
+                "parameters": [
+                    {
+                        "name": "value",
+                        "type": "int",
+                        "optional": false,
+                        "variadic": false,
+                        "reference": false,
+                        "promoted": false,
+                        "attributes": []
+                    }
+                ],
+                "body": null
+            }
+        ],
+        "properties": [
+            {
+                "name": "id",
+                "class": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Model\\DummyWithMethods",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": "int",
+                "default": [
+                    "int",
+                    1
+                ],
+                "doc": null,
+                "attributes": []
+            }
+        ],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Model\\DummyWithNameAttributes",
+        "kind": "class",
+        "abstract": false,
+        "final": false,
+        "readonly": false,
+        "file": "Fixtures/Model/DummyWithNameAttributes.php",
+        "parent": null,
+        "interfaces": [],
+        "traits": [],
+        "doc": null,
+        "attributes": [],
+        "backing": null,
+        "cases": [],
+        "methods": [],
+        "properties": [
+            {
+                "name": "id",
+                "class": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Model\\DummyWithNameAttributes",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": "int",
+                "default": [
+                    "int",
+                    1
+                ],
+                "doc": null,
+                "attributes": [
+                    [
+                        "Symfony\\Component\\JsonStreamer\\Attribute\\StreamedName",
+                        [
+                            "array",
+                            [
+                                [
+                                    [
+                                        "int",
+                                        0
+                                    ],
+                                    [
+                                        "string",
+                                        "QGlk"
+                                    ]
+                                ]
+                            ]
+                        ]
+                    ]
+                ]
+            },
+            {
+                "name": "name",
+                "class": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Model\\DummyWithNameAttributes",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": "string",
+                "default": [
+                    "string",
+                    "ZHVtbXk="
+                ],
+                "doc": null,
+                "attributes": []
+            }
+        ],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Model\\DummyWithNestedArray",
+        "kind": "class",
+        "abstract": false,
+        "final": false,
+        "readonly": false,
+        "file": "Fixtures/Model/DummyWithNestedArray.php",
+        "parent": null,
+        "interfaces": [],
+        "traits": [],
+        "doc": null,
+        "attributes": [],
+        "backing": null,
+        "cases": [],
+        "methods": [],
+        "properties": [
+            {
+                "name": "dummies",
+                "class": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Model\\DummyWithNestedArray",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": "array",
+                "default": null,
+                "doc": "/** @var DummyWithArray[] */",
+                "attributes": []
+            },
+            {
+                "name": "stringProperty",
+                "class": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Model\\DummyWithNestedArray",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": "string",
+                "default": null,
+                "doc": null,
+                "attributes": []
+            }
+        ],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Model\\DummyWithNestedDictDummies",
+        "kind": "class",
+        "abstract": false,
+        "final": false,
+        "readonly": false,
+        "file": "Fixtures/Model/DummyWithNestedDictDummies.php",
+        "parent": null,
+        "interfaces": [],
+        "traits": [],
+        "doc": null,
+        "attributes": [],
+        "backing": null,
+        "cases": [],
+        "methods": [],
+        "properties": [
+            {
+                "name": "dummies",
+                "class": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Model\\DummyWithNestedDictDummies",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": "array",
+                "default": [
+                    "array",
+                    []
+                ],
+                "doc": "/** @var array<string, DummyWithNestedDictDummies>  */",
+                "attributes": []
+            }
+        ],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Model\\DummyWithNestedGenerics",
+        "kind": "class",
+        "abstract": false,
+        "final": false,
+        "readonly": false,
+        "file": "Fixtures/Model/DummyWithNestedGenerics.php",
+        "parent": null,
+        "interfaces": [],
+        "traits": [],
+        "doc": null,
+        "attributes": [],
+        "backing": null,
+        "cases": [],
+        "methods": [],
+        "properties": [
+            {
+                "name": "dummies",
+                "class": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Model\\DummyWithNestedGenerics",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Model\\DummyWithGenerics",
+                "default": null,
+                "doc": "/**\n     * @var DummyWithGenerics<ClassicDummy>\n     */",
+                "attributes": []
+            },
+            {
+                "name": "dummiesList",
+                "class": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Model\\DummyWithNestedGenerics",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": "array",
+                "default": [
+                    "array",
+                    []
+                ],
+                "doc": "/**\n     * @var list<DummyWithGenerics<ClassicDummy>>\n     */",
+                "attributes": []
+            },
+            {
+                "name": "nullableDummies",
+                "class": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Model\\DummyWithNestedGenerics",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": "?Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Model\\DummyWithGenerics",
+                "default": [
+                    "null"
+                ],
+                "doc": "/**\n     * @var ?DummyWithGenerics<ClassicDummy>\n     */",
+                "attributes": []
+            },
+            {
+                "name": "nestedDummies",
+                "class": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Model\\DummyWithNestedGenerics",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Model\\DummyWithGenerics",
+                "default": null,
+                "doc": "/**\n     * @var DummyWithGenerics<DummyWithGenerics<ClassicDummy>>\n     */",
+                "attributes": []
+            },
+            {
+                "name": "namedDummies",
+                "class": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Model\\DummyWithNestedGenerics",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": "?Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Model\\DummyWithGenerics",
+                "default": [
+                    "null"
+                ],
+                "doc": "/**\n     * @var ?DummyWithGenerics<DummyWithNameAttributes>\n     */",
+                "attributes": []
+            }
+        ],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Model\\DummyWithNestedList",
+        "kind": "class",
+        "abstract": false,
+        "final": false,
+        "readonly": false,
+        "file": "Fixtures/Model/DummyWithNestedList.php",
+        "parent": null,
+        "interfaces": [],
+        "traits": [],
+        "doc": null,
+        "attributes": [],
+        "backing": null,
+        "cases": [],
+        "methods": [],
+        "properties": [
+            {
+                "name": "dummies",
+                "class": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Model\\DummyWithNestedList",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": "array",
+                "default": null,
+                "doc": "/** @var list<DummyWithList> */",
+                "attributes": []
+            },
+            {
+                "name": "stringProperty",
+                "class": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Model\\DummyWithNestedList",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": "string",
+                "default": null,
+                "doc": null,
+                "attributes": []
+            }
+        ],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Model\\DummyWithNestedListDummies",
+        "kind": "class",
+        "abstract": false,
+        "final": false,
+        "readonly": false,
+        "file": "Fixtures/Model/DummyWithNestedListDummies.php",
+        "parent": null,
+        "interfaces": [],
+        "traits": [],
+        "doc": null,
+        "attributes": [],
+        "backing": null,
+        "cases": [],
+        "methods": [],
+        "properties": [
+            {
+                "name": "dummies",
+                "class": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Model\\DummyWithNestedListDummies",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": "array",
+                "default": [
+                    "array",
+                    []
+                ],
+                "doc": "/** @var DummyWithNestedListDummies[] */",
+                "attributes": []
+            }
+        ],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Model\\DummyWithNonNullableProperties",
+        "kind": "class",
+        "abstract": false,
+        "final": false,
+        "readonly": false,
+        "file": "Fixtures/Model/DummyWithNonNullableProperties.php",
+        "parent": null,
+        "interfaces": [],
+        "traits": [],
+        "doc": null,
+        "attributes": [],
+        "backing": null,
+        "cases": [],
+        "methods": [],
+        "properties": [
+            {
+                "name": "name",
+                "class": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Model\\DummyWithNonNullableProperties",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": "string",
+                "default": [
+                    "string",
+                    "ZGVmYXVsdA=="
+                ],
+                "doc": null,
+                "attributes": []
+            },
+            {
+                "name": "union",
+                "class": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Model\\DummyWithNonNullableProperties",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": "string|int",
+                "default": [
+                    "string",
+                    "ZGVmYXVsdA=="
+                ],
+                "doc": null,
+                "attributes": []
+            },
+            {
+                "name": "enum",
+                "class": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Model\\DummyWithNonNullableProperties",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Enum\\DummyBackedEnum",
+                "default": [
+                    "enum",
+                    "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Enum\\DummyBackedEnum",
+                    "ONE",
+                    [
+                        "int",
+                        1
+                    ]
+                ],
+                "doc": null,
+                "attributes": []
+            },
+            {
+                "name": "dummy",
+                "class": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Model\\DummyWithNonNullableProperties",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Model\\ClassicDummy",
+                "default": null,
+                "doc": null,
+                "attributes": []
+            },
+            {
+                "name": "date",
+                "class": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Model\\DummyWithNonNullableProperties",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": "DateTimeImmutable",
+                "default": null,
+                "doc": null,
+                "attributes": []
+            },
+            {
+                "name": "list",
+                "class": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Model\\DummyWithNonNullableProperties",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": "array",
+                "default": [
+                    "array",
+                    [
+                        [
+                            [
+                                "int",
+                                0
+                            ],
+                            [
+                                "int",
+                                1
+                            ]
+                        ]
+                    ]
+                ],
+                "doc": "/** @var list<int> */",
+                "attributes": []
+            }
+        ],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Model\\DummyWithNullableProperties",
+        "kind": "class",
+        "abstract": false,
+        "final": false,
+        "readonly": false,
+        "file": "Fixtures/Model/DummyWithNullableProperties.php",
+        "parent": null,
+        "interfaces": [],
+        "traits": [],
+        "doc": null,
+        "attributes": [],
+        "backing": null,
+        "cases": [],
+        "methods": [],
+        "properties": [
+            {
+                "name": "name",
+                "class": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Model\\DummyWithNullableProperties",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": "?string",
+                "default": [
+                    "null"
+                ],
+                "doc": null,
+                "attributes": []
+            },
+            {
+                "name": "enum",
+                "class": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Model\\DummyWithNullableProperties",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": "?Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Enum\\DummyBackedEnum",
+                "default": [
+                    "null"
+                ],
+                "doc": null,
+                "attributes": []
+            }
+        ],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Model\\DummyWithNullablePropertiesAndDefaults",
+        "kind": "class",
+        "abstract": false,
+        "final": false,
+        "readonly": false,
+        "file": "Fixtures/Model/DummyWithNullablePropertiesAndDefaults.php",
+        "parent": null,
+        "interfaces": [],
+        "traits": [],
+        "doc": null,
+        "attributes": [],
+        "backing": null,
+        "cases": [],
+        "methods": [],
+        "properties": [
+            {
+                "name": "name",
+                "class": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Model\\DummyWithNullablePropertiesAndDefaults",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": "?string",
+                "default": [
+                    "string",
+                    "ZGVmYXVsdA=="
+                ],
+                "doc": null,
+                "attributes": []
+            },
+            {
+                "name": "enum",
+                "class": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Model\\DummyWithNullablePropertiesAndDefaults",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": "?Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Enum\\DummyBackedEnum",
+                "default": [
+                    "enum",
+                    "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Enum\\DummyBackedEnum",
+                    "ONE",
+                    [
+                        "int",
+                        1
+                    ]
+                ],
+                "doc": null,
+                "attributes": []
+            },
+            {
+                "name": "mixed",
+                "class": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Model\\DummyWithNullablePropertiesAndDefaults",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": "mixed",
+                "default": [
+                    "string",
+                    "ZGVmYXVsdA=="
+                ],
+                "doc": null,
+                "attributes": []
+            },
+            {
+                "name": "list",
+                "class": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Model\\DummyWithNullablePropertiesAndDefaults",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": "?array",
+                "default": [
+                    "array",
+                    [
+                        [
+                            [
+                                "int",
+                                0
+                            ],
+                            [
+                                "int",
+                                1
+                            ]
+                        ]
+                    ]
+                ],
+                "doc": "/** @var list<int>|null */",
+                "attributes": []
+            }
+        ],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Model\\DummyWithNullableRepeatedDummies",
+        "kind": "class",
+        "abstract": false,
+        "final": false,
+        "readonly": false,
+        "file": "Fixtures/Model/DummyWithNullableRepeatedDummies.php",
+        "parent": null,
+        "interfaces": [],
+        "traits": [],
+        "doc": null,
+        "attributes": [],
+        "backing": null,
+        "cases": [],
+        "methods": [],
+        "properties": [
+            {
+                "name": "first",
+                "class": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Model\\DummyWithNullableRepeatedDummies",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": "?Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Model\\ClassicDummy",
+                "default": [
+                    "null"
+                ],
+                "doc": null,
+                "attributes": []
+            },
+            {
+                "name": "second",
+                "class": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Model\\DummyWithNullableRepeatedDummies",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": "?Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Model\\ClassicDummy",
+                "default": [
+                    "null"
+                ],
+                "doc": null,
+                "attributes": []
+            }
+        ],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Model\\DummyWithNumericStreamedNames",
+        "kind": "class",
+        "abstract": false,
+        "final": false,
+        "readonly": false,
+        "file": "Fixtures/Model/DummyWithNumericStreamedNames.php",
+        "parent": null,
+        "interfaces": [],
+        "traits": [],
+        "doc": null,
+        "attributes": [],
+        "backing": null,
+        "cases": [],
+        "methods": [],
+        "properties": [
+            {
+                "name": "first",
+                "class": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Model\\DummyWithNumericStreamedNames",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": "int",
+                "default": [
+                    "int",
+                    1
+                ],
+                "doc": null,
+                "attributes": [
+                    [
+                        "Symfony\\Component\\JsonStreamer\\Attribute\\StreamedName",
+                        [
+                            "array",
+                            [
+                                [
+                                    [
+                                        "int",
+                                        0
+                                    ],
+                                    [
+                                        "string",
+                                        "MA=="
+                                    ]
+                                ]
+                            ]
+                        ]
+                    ]
+                ]
+            },
+            {
+                "name": "second",
+                "class": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Model\\DummyWithNumericStreamedNames",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": "int",
+                "default": [
+                    "int",
+                    2
+                ],
+                "doc": null,
+                "attributes": [
+                    [
+                        "Symfony\\Component\\JsonStreamer\\Attribute\\StreamedName",
+                        [
+                            "array",
+                            [
+                                [
+                                    [
+                                        "int",
+                                        0
+                                    ],
+                                    [
+                                        "string",
+                                        "MQ=="
+                                    ]
+                                ]
+                            ]
+                        ]
+                    ]
+                ]
+            },
+            {
+                "name": "third",
+                "class": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Model\\DummyWithNumericStreamedNames",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": "string",
+                "default": [
+                    "string",
+                    "dGhyZWU="
+                ],
+                "doc": null,
+                "attributes": [
+                    [
+                        "Symfony\\Component\\JsonStreamer\\Attribute\\StreamedName",
+                        [
+                            "array",
+                            [
+                                [
+                                    [
+                                        "int",
+                                        0
+                                    ],
+                                    [
+                                        "string",
+                                        "MTI="
+                                    ]
+                                ]
+                            ]
+                        ]
+                    ]
+                ]
+            }
+        ],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Model\\DummyWithOtherDummies",
+        "kind": "class",
+        "abstract": false,
+        "final": true,
+        "readonly": false,
+        "file": "Fixtures/Model/DummyWithOtherDummies.php",
+        "parent": null,
+        "interfaces": [],
+        "traits": [],
+        "doc": null,
+        "attributes": [],
+        "backing": null,
+        "cases": [],
+        "methods": [],
+        "properties": [
+            {
+                "name": "name",
+                "class": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Model\\DummyWithOtherDummies",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": "string",
+                "default": null,
+                "doc": null,
+                "attributes": []
+            },
+            {
+                "name": "otherDummyOne",
+                "class": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Model\\DummyWithOtherDummies",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Model\\DummyWithNameAttributes",
+                "default": null,
+                "doc": null,
+                "attributes": []
+            },
+            {
+                "name": "otherDummyTwo",
+                "class": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Model\\DummyWithOtherDummies",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Model\\ClassicDummy",
+                "default": null,
+                "doc": null,
+                "attributes": []
+            }
+        ],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Model\\DummyWithPhpDoc",
+        "kind": "class",
+        "abstract": false,
+        "final": false,
+        "readonly": false,
+        "file": "Fixtures/Model/DummyWithPhpDoc.php",
+        "parent": null,
+        "interfaces": [],
+        "traits": [],
+        "doc": null,
+        "attributes": [],
+        "backing": null,
+        "cases": [],
+        "methods": [],
+        "properties": [
+            {
+                "name": "arrayOfDummies",
+                "class": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Model\\DummyWithPhpDoc",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": "mixed",
+                "default": [
+                    "array",
+                    []
+                ],
+                "doc": "/**\n     * @var array<DummyWithNameAttributes>\n     */",
+                "attributes": []
+            },
+            {
+                "name": "array",
+                "class": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Model\\DummyWithPhpDoc",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": "array",
+                "default": [
+                    "array",
+                    []
+                ],
+                "doc": "/**\n     * @var list<mixed>\n     */",
+                "attributes": []
+            }
+        ],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Model\\DummyWithQuotes",
+        "kind": "class",
+        "abstract": false,
+        "final": false,
+        "readonly": false,
+        "file": "Fixtures/Model/DummyWithQuotes.php",
+        "parent": null,
+        "interfaces": [],
+        "traits": [],
+        "doc": null,
+        "attributes": [],
+        "backing": null,
+        "cases": [],
+        "methods": [],
+        "properties": [
+            {
+                "name": "name",
+                "class": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Model\\DummyWithQuotes",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": "int",
+                "default": [
+                    "int",
+                    1
+                ],
+                "doc": null,
+                "attributes": [
+                    [
+                        "Symfony\\Component\\JsonStreamer\\Attribute\\StreamedName",
+                        [
+                            "array",
+                            [
+                                [
+                                    [
+                                        "int",
+                                        0
+                                    ],
+                                    [
+                                        "string",
+                                        "aXQncyBcJyBxdW90ZWQ="
+                                    ]
+                                ]
+                            ]
+                        ]
+                    ]
+                ]
+            },
+            {
+                "name": "transformed",
+                "class": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Model\\DummyWithQuotes",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": "int",
+                "default": [
+                    "int",
+                    10
+                ],
+                "doc": null,
+                "attributes": [
+                    [
+                        "Symfony\\Component\\JsonStreamer\\Attribute\\ValueTransformer",
+                        [
+                            "array",
+                            [
+                                [
+                                    [
+                                        "string",
+                                        "bmF0aXZlVG9TdHJlYW0="
+                                    ],
+                                    [
+                                        "string",
+                                        "ZG91YmxlJ2l0"
+                                    ]
+                                ],
+                                [
+                                    [
+                                        "string",
+                                        "c3RyZWFtVG9OYXRpdmU="
+                                    ],
+                                    [
+                                        "string",
+                                        "ZGl2aWRlJ2l0"
+                                    ]
+                                ]
+                            ]
+                        ]
+                    ]
+                ]
+            }
+        ],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Model\\DummyWithRepeatedOtherDummy",
+        "kind": "class",
+        "abstract": false,
+        "final": true,
+        "readonly": false,
+        "file": "Fixtures/Model/DummyWithRepeatedOtherDummy.php",
+        "parent": null,
+        "interfaces": [],
+        "traits": [],
+        "doc": null,
+        "attributes": [],
+        "backing": null,
+        "cases": [],
+        "methods": [],
+        "properties": [
+            {
+                "name": "one",
+                "class": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Model\\DummyWithRepeatedOtherDummy",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": "?Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Model\\ClassicDummy",
+                "default": [
+                    "null"
+                ],
+                "doc": null,
+                "attributes": []
+            },
+            {
+                "name": "two",
+                "class": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Model\\DummyWithRepeatedOtherDummy",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": "?Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Model\\ClassicDummy",
+                "default": [
+                    "null"
+                ],
+                "doc": null,
+                "attributes": []
+            },
+            {
+                "name": "three",
+                "class": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Model\\DummyWithRepeatedOtherDummy",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": "?Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Model\\ClassicDummy",
+                "default": [
+                    "null"
+                ],
+                "doc": null,
+                "attributes": []
+            },
+            {
+                "name": "four",
+                "class": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Model\\DummyWithRepeatedOtherDummy",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": "?Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Model\\ClassicDummy",
+                "default": [
+                    "null"
+                ],
+                "doc": null,
+                "attributes": []
+            },
+            {
+                "name": "five",
+                "class": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Model\\DummyWithRepeatedOtherDummy",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": "?Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Model\\ClassicDummy",
+                "default": [
+                    "null"
+                ],
+                "doc": null,
+                "attributes": []
+            }
+        ],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Model\\DummyWithScalarProperties",
+        "kind": "class",
+        "abstract": false,
+        "final": false,
+        "readonly": false,
+        "file": "Fixtures/Model/DummyWithScalarProperties.php",
+        "parent": null,
+        "interfaces": [],
+        "traits": [],
+        "doc": null,
+        "attributes": [],
+        "backing": null,
+        "cases": [],
+        "methods": [],
+        "properties": [
+            {
+                "name": "active",
+                "class": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Model\\DummyWithScalarProperties",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": "bool",
+                "default": [
+                    "bool",
+                    false
+                ],
+                "doc": null,
+                "attributes": []
+            },
+            {
+                "name": "count",
+                "class": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Model\\DummyWithScalarProperties",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": "int",
+                "default": [
+                    "int",
+                    0
+                ],
+                "doc": null,
+                "attributes": []
+            },
+            {
+                "name": "ratio",
+                "class": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Model\\DummyWithScalarProperties",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": "float",
+                "default": [
+                    "float",
+                    "0000000000000000"
+                ],
+                "doc": null,
+                "attributes": []
+            },
+            {
+                "name": "name",
+                "class": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Model\\DummyWithScalarProperties",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": "string",
+                "default": [
+                    "string",
+                    ""
+                ],
+                "doc": null,
+                "attributes": []
+            }
+        ],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Model\\DummyWithSelfReferencingDummy",
+        "kind": "class",
+        "abstract": false,
+        "final": true,
+        "readonly": false,
+        "file": "Fixtures/Model/DummyWithSelfReferencingDummy.php",
+        "parent": null,
+        "interfaces": [],
+        "traits": [],
+        "doc": null,
+        "attributes": [],
+        "backing": null,
+        "cases": [],
+        "methods": [],
+        "properties": [
+            {
+                "name": "otherDummy",
+                "class": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Model\\DummyWithSelfReferencingDummy",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Model\\ClassicDummy",
+                "default": null,
+                "doc": null,
+                "attributes": []
+            },
+            {
+                "name": "selfReferencing",
+                "class": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Model\\DummyWithSelfReferencingDummy",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": "?Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Model\\SelfReferencingDummyWithOtherDummy",
+                "default": [
+                    "null"
+                ],
+                "doc": null,
+                "attributes": []
+            }
+        ],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Model\\DummyWithSpecialCharacterNamedProperties",
+        "kind": "class",
+        "abstract": false,
+        "final": false,
+        "readonly": false,
+        "file": "Fixtures/Model/DummyWithSpecialCharacterNamedProperties.php",
+        "parent": null,
+        "interfaces": [],
+        "traits": [],
+        "doc": null,
+        "attributes": [],
+        "backing": null,
+        "cases": [],
+        "methods": [],
+        "properties": [
+            {
+                "name": "url",
+                "class": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Model\\DummyWithSpecialCharacterNamedProperties",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": "int",
+                "default": [
+                    "int",
+                    1
+                ],
+                "doc": null,
+                "attributes": [
+                    [
+                        "Symfony\\Component\\JsonStreamer\\Attribute\\StreamedName",
+                        [
+                            "array",
+                            [
+                                [
+                                    [
+                                        "int",
+                                        0
+                                    ],
+                                    [
+                                        "string",
+                                        "aHR0cHM6Ly9zeW1mb255LmNvbS/DqWNvbGU="
+                                    ]
+                                ]
+                            ]
+                        ]
+                    ]
+                ]
+            },
+            {
+                "name": "lineSeparator",
+                "class": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Model\\DummyWithSpecialCharacterNamedProperties",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": "int",
+                "default": [
+                    "int",
+                    2
+                ],
+                "doc": null,
+                "attributes": [
+                    [
+                        "Symfony\\Component\\JsonStreamer\\Attribute\\StreamedName",
+                        [
+                            "array",
+                            [
+                                [
+                                    [
+                                        "int",
+                                        0
+                                    ],
+                                    [
+                                        "string",
+                                        "bGluZeKAqHNlcGFyYXRvcg=="
+                                    ]
+                                ]
+                            ]
+                        ]
+                    ]
+                ]
+            }
+        ],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Model\\DummyWithStaticProperty",
+        "kind": "class",
+        "abstract": false,
+        "final": false,
+        "readonly": false,
+        "file": "Fixtures/Model/DummyWithStaticProperty.php",
+        "parent": null,
+        "interfaces": [],
+        "traits": [],
+        "doc": null,
+        "attributes": [],
+        "backing": null,
+        "cases": [],
+        "methods": [],
+        "properties": [
+            {
+                "name": "instances",
+                "class": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Model\\DummyWithStaticProperty",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": true,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": "int",
+                "default": [
+                    "int",
+                    0
+                ],
+                "doc": null,
+                "attributes": []
+            },
+            {
+                "name": "id",
+                "class": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Model\\DummyWithStaticProperty",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": "int",
+                "default": [
+                    "int",
+                    1
+                ],
+                "doc": null,
+                "attributes": []
+            }
+        ],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Model\\DummyWithSyntheticProperties",
+        "kind": "class",
+        "abstract": false,
+        "final": false,
+        "readonly": false,
+        "file": "Fixtures/Model/DummyWithSyntheticProperties.php",
+        "parent": null,
+        "interfaces": [],
+        "traits": [],
+        "doc": null,
+        "attributes": [],
+        "backing": null,
+        "cases": [],
+        "methods": [],
+        "properties": [],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Model\\DummyWithUndeclaredInheritedGenerics",
+        "kind": "class",
+        "abstract": false,
+        "final": false,
+        "readonly": false,
+        "file": "Fixtures/Model/DummyWithUndeclaredInheritedGenerics.php",
+        "parent": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Model\\DummyWithGenerics",
+        "interfaces": [],
+        "traits": [],
+        "doc": "/**\n * @template T of object\n */",
+        "attributes": [],
+        "backing": null,
+        "cases": [],
+        "methods": [],
+        "properties": [
+            {
+                "name": "dummies",
+                "class": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Model\\DummyWithGenerics",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": "array",
+                "default": [
+                    "array",
+                    []
+                ],
+                "doc": "/**\n     * @var list<T>\n     */",
+                "attributes": []
+            }
+        ],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Model\\DummyWithUnionProperties",
+        "kind": "class",
+        "abstract": false,
+        "final": false,
+        "readonly": false,
+        "file": "Fixtures/Model/DummyWithUnionProperties.php",
+        "parent": null,
+        "interfaces": [],
+        "traits": [],
+        "doc": null,
+        "attributes": [],
+        "backing": null,
+        "cases": [],
+        "methods": [],
+        "properties": [
+            {
+                "name": "value",
+                "class": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Model\\DummyWithUnionProperties",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Enum\\DummyBackedEnum|string|null",
+                "default": [
+                    "enum",
+                    "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Enum\\DummyBackedEnum",
+                    "ONE",
+                    [
+                        "int",
+                        1
+                    ]
+                ],
+                "doc": null,
+                "attributes": []
+            }
+        ],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Model\\DummyWithValueObjectTransformerAttributes",
+        "kind": "class",
+        "abstract": false,
+        "final": false,
+        "readonly": false,
+        "file": "Fixtures/Model/DummyWithValueObjectTransformerAttributes.php",
+        "parent": null,
+        "interfaces": [],
+        "traits": [],
+        "doc": null,
+        "attributes": [],
+        "backing": null,
+        "cases": [],
+        "methods": [],
+        "properties": [
+            {
+                "name": "id",
+                "class": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Model\\DummyWithValueObjectTransformerAttributes",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": "int",
+                "default": [
+                    "int",
+                    1
+                ],
+                "doc": null,
+                "attributes": [
+                    [
+                        "Symfony\\Component\\JsonStreamer\\Attribute\\ValueTransformer",
+                        [
+                            "array",
+                            [
+                                [
+                                    [
+                                        "string",
+                                        "bmF0aXZlVG9TdHJlYW0="
+                                    ],
+                                    [
+                                        "string",
+                                        "U3ltZm9ueVxDb21wb25lbnRcSnNvblN0cmVhbWVyXFRyYW5zZm9ybWVyXERhdGVUaW1lVmFsdWVPYmplY3RUcmFuc2Zvcm1lcg=="
+                                    ]
+                                ],
+                                [
+                                    [
+                                        "string",
+                                        "c3RyZWFtVG9OYXRpdmU="
+                                    ],
+                                    [
+                                        "string",
+                                        "U3ltZm9ueVxDb21wb25lbnRcSnNvblN0cmVhbWVyXFRyYW5zZm9ybWVyXERhdGVUaW1lVmFsdWVPYmplY3RUcmFuc2Zvcm1lcg=="
+                                    ]
+                                ]
+                            ]
+                        ]
+                    ]
+                ]
+            }
+        ],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Model\\DummyWithValueObjects",
+        "kind": "class",
+        "abstract": false,
+        "final": false,
+        "readonly": false,
+        "file": "Fixtures/Model/DummyWithValueObjects.php",
+        "parent": null,
+        "interfaces": [],
+        "traits": [],
+        "doc": null,
+        "attributes": [],
+        "backing": null,
+        "cases": [],
+        "methods": [],
+        "properties": [
+            {
+                "name": "height",
+                "class": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Model\\DummyWithValueObjects",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\ValueObject\\Height",
+                "default": null,
+                "doc": null,
+                "attributes": []
+            },
+            {
+                "name": "nullableHeight",
+                "class": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Model\\DummyWithValueObjects",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": "?Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\ValueObject\\Height",
+                "default": null,
+                "doc": null,
+                "attributes": []
+            },
+            {
+                "name": "unionHeight",
+                "class": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Model\\DummyWithValueObjects",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\ValueObject\\Height|int",
+                "default": null,
+                "doc": null,
+                "attributes": []
+            }
+        ],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Model\\DummyWithValueTransformerAttributes",
+        "kind": "class",
+        "abstract": false,
+        "final": false,
+        "readonly": false,
+        "file": "Fixtures/Model/DummyWithValueTransformerAttributes.php",
+        "parent": null,
+        "interfaces": [],
+        "traits": [],
+        "doc": null,
+        "attributes": [],
+        "backing": null,
+        "cases": [],
+        "methods": [
+            {
+                "name": "concatRange",
+                "class": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Model\\DummyWithValueTransformerAttributes",
+                "visibility": "public",
+                "static": true,
+                "abstract": false,
+                "by_ref": false,
+                "return": "string",
+                "doc": "/**\n     * @param array{0: int, 1: int} $range\n     */",
+                "attributes": [],
+                "parameters": [
+                    {
+                        "name": "range",
+                        "type": "array",
+                        "optional": false,
+                        "variadic": false,
+                        "reference": false,
+                        "promoted": false,
+                        "attributes": []
+                    }
+                ],
+                "body": null
+            },
+            {
+                "name": "explodeRange",
+                "class": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Model\\DummyWithValueTransformerAttributes",
+                "visibility": "public",
+                "static": true,
+                "abstract": false,
+                "by_ref": false,
+                "return": "array",
+                "doc": "/**\n     * @return array{0: int, 1: int}\n     */",
+                "attributes": [],
+                "parameters": [
+                    {
+                        "name": "range",
+                        "type": "string",
+                        "optional": false,
+                        "variadic": false,
+                        "reference": false,
+                        "promoted": false,
+                        "attributes": []
+                    }
+                ],
+                "body": null
+            }
+        ],
+        "properties": [
+            {
+                "name": "id",
+                "class": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Model\\DummyWithValueTransformerAttributes",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": "int",
+                "default": [
+                    "int",
+                    1
+                ],
+                "doc": null,
+                "attributes": [
+                    [
+                        "Symfony\\Component\\JsonStreamer\\Attribute\\ValueTransformer",
+                        [
+                            "array",
+                            [
+                                [
+                                    [
+                                        "string",
+                                        "bmF0aXZlVG9TdHJlYW0="
+                                    ],
+                                    [
+                                        "string",
+                                        "U3ltZm9ueVxDb21wb25lbnRcSnNvblN0cmVhbWVyXFRlc3RzXEZpeHR1cmVzXFRyYW5zZm9ybWVyXERvdWJsZUludEFuZENhc3RUb1N0cmluZ1ZhbHVlVHJhbnNmb3JtZXI="
+                                    ]
+                                ],
+                                [
+                                    [
+                                        "string",
+                                        "c3RyZWFtVG9OYXRpdmU="
+                                    ],
+                                    [
+                                        "string",
+                                        "U3ltZm9ueVxDb21wb25lbnRcSnNvblN0cmVhbWVyXFRlc3RzXEZpeHR1cmVzXFRyYW5zZm9ybWVyXERpdmlkZVN0cmluZ0FuZENhc3RUb0ludFZhbHVlVHJhbnNmb3JtZXI="
+                                    ]
+                                ]
+                            ]
+                        ]
+                    ]
+                ]
+            },
+            {
+                "name": "active",
+                "class": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Model\\DummyWithValueTransformerAttributes",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": "bool",
+                "default": [
+                    "bool",
+                    false
+                ],
+                "doc": null,
+                "attributes": [
+                    [
+                        "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Attribute\\BooleanStringValueTransformer",
+                        [
+                            "array",
+                            []
+                        ]
+                    ]
+                ]
+            },
+            {
+                "name": "name",
+                "class": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Model\\DummyWithValueTransformerAttributes",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": "string",
+                "default": [
+                    "string",
+                    "RFVNTVk="
+                ],
+                "doc": null,
+                "attributes": [
+                    [
+                        "Symfony\\Component\\JsonStreamer\\Attribute\\ValueTransformer",
+                        [
+                            "array",
+                            [
+                                [
+                                    [
+                                        "string",
+                                        "bmF0aXZlVG9TdHJlYW0="
+                                    ],
+                                    [
+                                        "string",
+                                        "c3RydG9sb3dlcg=="
+                                    ]
+                                ],
+                                [
+                                    [
+                                        "string",
+                                        "c3RyZWFtVG9OYXRpdmU="
+                                    ],
+                                    [
+                                        "string",
+                                        "c3RydG91cHBlcg=="
+                                    ]
+                                ]
+                            ]
+                        ]
+                    ]
+                ]
+            },
+            {
+                "name": "range",
+                "class": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Model\\DummyWithValueTransformerAttributes",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": "array",
+                "default": [
+                    "array",
+                    [
+                        [
+                            [
+                                "int",
+                                0
+                            ],
+                            [
+                                "int",
+                                10
+                            ]
+                        ],
+                        [
+                            [
+                                "int",
+                                1
+                            ],
+                            [
+                                "int",
+                                20
+                            ]
+                        ]
+                    ]
+                ],
+                "doc": null,
+                "attributes": [
+                    [
+                        "Symfony\\Component\\JsonStreamer\\Attribute\\ValueTransformer",
+                        [
+                            "array",
+                            [
+                                [
+                                    [
+                                        "string",
+                                        "bmF0aXZlVG9TdHJlYW0="
+                                    ],
+                                    [
+                                        "array",
+                                        [
+                                            [
+                                                [
+                                                    "int",
+                                                    0
+                                                ],
+                                                [
+                                                    "string",
+                                                    "U3ltZm9ueVxDb21wb25lbnRcSnNvblN0cmVhbWVyXFRlc3RzXEZpeHR1cmVzXE1vZGVsXER1bW15V2l0aFZhbHVlVHJhbnNmb3JtZXJBdHRyaWJ1dGVz"
+                                                ]
+                                            ],
+                                            [
+                                                [
+                                                    "int",
+                                                    1
+                                                ],
+                                                [
+                                                    "string",
+                                                    "Y29uY2F0UmFuZ2U="
+                                                ]
+                                            ]
+                                        ]
+                                    ]
+                                ],
+                                [
+                                    [
+                                        "string",
+                                        "c3RyZWFtVG9OYXRpdmU="
+                                    ],
+                                    [
+                                        "array",
+                                        [
+                                            [
+                                                [
+                                                    "int",
+                                                    0
+                                                ],
+                                                [
+                                                    "string",
+                                                    "U3ltZm9ueVxDb21wb25lbnRcSnNvblN0cmVhbWVyXFRlc3RzXEZpeHR1cmVzXE1vZGVsXER1bW15V2l0aFZhbHVlVHJhbnNmb3JtZXJBdHRyaWJ1dGVz"
+                                                ]
+                                            ],
+                                            [
+                                                [
+                                                    "int",
+                                                    1
+                                                ],
+                                                [
+                                                    "string",
+                                                    "ZXhwbG9kZVJhbmdl"
+                                                ]
+                                            ]
+                                        ]
+                                    ]
+                                ]
+                            ]
+                        ]
+                    ]
+                ]
+            }
+        ],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Model\\DummyWithVirtualProperties",
+        "kind": "class",
+        "abstract": false,
+        "final": false,
+        "readonly": false,
+        "file": "Fixtures/Model/DummyWithVirtualProperties.php",
+        "parent": null,
+        "interfaces": [],
+        "traits": [],
+        "doc": null,
+        "attributes": [],
+        "backing": null,
+        "cases": [],
+        "methods": [],
+        "properties": [
+            {
+                "name": "name",
+                "class": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Model\\DummyWithVirtualProperties",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": "string",
+                "default": [
+                    "string",
+                    "QWxpY2U="
+                ],
+                "doc": null,
+                "attributes": []
+            },
+            {
+                "name": "upperName",
+                "class": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Model\\DummyWithVirtualProperties",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": true,
+                "get_hook": true,
+                "set_hook": null,
+                "promoted": false,
+                "type": "string",
+                "default": null,
+                "doc": null,
+                "attributes": []
+            },
+            {
+                "name": "writeOnlyName",
+                "class": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Model\\DummyWithVirtualProperties",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": true,
+                "get_hook": false,
+                "set_hook": [
+                    {
+                        "name": "value",
+                        "type": "string",
+                        "optional": false,
+                        "variadic": false,
+                        "reference": false,
+                        "promoted": false,
+                        "attributes": []
+                    }
+                ],
+                "promoted": false,
+                "type": "string",
+                "default": null,
+                "doc": null,
+                "attributes": []
+            }
+        ],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Model\\SelfReferencingDummy",
+        "kind": "class",
+        "abstract": false,
+        "final": false,
+        "readonly": false,
+        "file": "Fixtures/Model/SelfReferencingDummy.php",
+        "parent": null,
+        "interfaces": [],
+        "traits": [],
+        "doc": null,
+        "attributes": [],
+        "backing": null,
+        "cases": [],
+        "methods": [],
+        "properties": [
+            {
+                "name": "self",
+                "class": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Model\\SelfReferencingDummy",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": "?self",
+                "default": [
+                    "null"
+                ],
+                "doc": null,
+                "attributes": [
+                    [
+                        "Symfony\\Component\\JsonStreamer\\Attribute\\StreamedName",
+                        [
+                            "array",
+                            [
+                                [
+                                    [
+                                        "int",
+                                        0
+                                    ],
+                                    [
+                                        "string",
+                                        "QHNlbGY="
+                                    ]
+                                ]
+                            ]
+                        ]
+                    ]
+                ]
+            }
+        ],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Model\\SelfReferencingDummyDict",
+        "kind": "class",
+        "abstract": false,
+        "final": false,
+        "readonly": false,
+        "file": "Fixtures/Model/SelfReferencingDummyDict.php",
+        "parent": null,
+        "interfaces": [],
+        "traits": [],
+        "doc": null,
+        "attributes": [],
+        "backing": null,
+        "cases": [],
+        "methods": [],
+        "properties": [
+            {
+                "name": "items",
+                "class": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Model\\SelfReferencingDummyDict",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": "array",
+                "default": [
+                    "array",
+                    []
+                ],
+                "doc": "/**\n     * @var array<string, self>\n     */",
+                "attributes": []
+            }
+        ],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Model\\SelfReferencingDummyList",
+        "kind": "class",
+        "abstract": false,
+        "final": false,
+        "readonly": false,
+        "file": "Fixtures/Model/SelfReferencingDummyList.php",
+        "parent": null,
+        "interfaces": [],
+        "traits": [],
+        "doc": null,
+        "attributes": [],
+        "backing": null,
+        "cases": [],
+        "methods": [],
+        "properties": [
+            {
+                "name": "items",
+                "class": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Model\\SelfReferencingDummyList",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": "array",
+                "default": [
+                    "array",
+                    []
+                ],
+                "doc": "/**\n     * @var self[]\n     */",
+                "attributes": []
+            }
+        ],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Model\\SelfReferencingDummyWithOtherDummy",
+        "kind": "class",
+        "abstract": false,
+        "final": true,
+        "readonly": false,
+        "file": "Fixtures/Model/SelfReferencingDummyWithOtherDummy.php",
+        "parent": null,
+        "interfaces": [],
+        "traits": [],
+        "doc": null,
+        "attributes": [],
+        "backing": null,
+        "cases": [],
+        "methods": [],
+        "properties": [
+            {
+                "name": "otherDummy",
+                "class": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Model\\SelfReferencingDummyWithOtherDummy",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Model\\ClassicDummy",
+                "default": null,
+                "doc": null,
+                "attributes": []
+            },
+            {
+                "name": "self",
+                "class": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Model\\SelfReferencingDummyWithOtherDummy",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": "?self",
+                "default": [
+                    "null"
+                ],
+                "doc": null,
+                "attributes": []
+            }
+        ],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Transformer\\BooleanToStringValueTransformer",
+        "kind": "class",
+        "abstract": false,
+        "final": true,
+        "readonly": false,
+        "file": "Fixtures/Transformer/BooleanToStringValueTransformer.php",
+        "parent": null,
+        "interfaces": [
+            "Symfony\\Component\\JsonStreamer\\Transformer\\PropertyValueTransformerInterface"
+        ],
+        "traits": [],
+        "doc": null,
+        "attributes": [],
+        "backing": null,
+        "cases": [],
+        "methods": [
+            {
+                "name": "transform",
+                "class": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Transformer\\BooleanToStringValueTransformer",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": "mixed",
+                "doc": null,
+                "attributes": [],
+                "parameters": [
+                    {
+                        "name": "value",
+                        "type": "mixed",
+                        "optional": false,
+                        "variadic": false,
+                        "reference": false,
+                        "promoted": false,
+                        "attributes": []
+                    },
+                    {
+                        "name": "options",
+                        "type": "array",
+                        "optional": true,
+                        "variadic": false,
+                        "reference": false,
+                        "promoted": false,
+                        "attributes": [],
+                        "default": [
+                            "array",
+                            []
+                        ]
+                    }
+                ],
+                "body": null
+            },
+            {
+                "name": "getStreamValueType",
+                "class": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Transformer\\BooleanToStringValueTransformer",
+                "visibility": "public",
+                "static": true,
+                "abstract": false,
+                "by_ref": false,
+                "return": "Symfony\\Component\\TypeInfo\\Type",
+                "doc": null,
+                "attributes": [],
+                "parameters": [],
+                "body": null
+            }
+        ],
+        "properties": [],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Transformer\\DivideStringAndCastToIntValueTransformer",
+        "kind": "class",
+        "abstract": false,
+        "final": true,
+        "readonly": false,
+        "file": "Fixtures/Transformer/DivideStringAndCastToIntValueTransformer.php",
+        "parent": null,
+        "interfaces": [
+            "Symfony\\Component\\JsonStreamer\\Transformer\\PropertyValueTransformerInterface"
+        ],
+        "traits": [],
+        "doc": null,
+        "attributes": [],
+        "backing": null,
+        "cases": [],
+        "methods": [
+            {
+                "name": "transform",
+                "class": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Transformer\\DivideStringAndCastToIntValueTransformer",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": "mixed",
+                "doc": null,
+                "attributes": [],
+                "parameters": [
+                    {
+                        "name": "value",
+                        "type": "mixed",
+                        "optional": false,
+                        "variadic": false,
+                        "reference": false,
+                        "promoted": false,
+                        "attributes": []
+                    },
+                    {
+                        "name": "options",
+                        "type": "array",
+                        "optional": true,
+                        "variadic": false,
+                        "reference": false,
+                        "promoted": false,
+                        "attributes": [],
+                        "default": [
+                            "array",
+                            []
+                        ]
+                    }
+                ],
+                "body": null
+            },
+            {
+                "name": "getStreamValueType",
+                "class": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Transformer\\DivideStringAndCastToIntValueTransformer",
+                "visibility": "public",
+                "static": true,
+                "abstract": false,
+                "by_ref": false,
+                "return": "Symfony\\Component\\TypeInfo\\Type",
+                "doc": null,
+                "attributes": [],
+                "parameters": [],
+                "body": null
+            }
+        ],
+        "properties": [],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Transformer\\DoubleIntAndCastToStringValueTransformer",
+        "kind": "class",
+        "abstract": false,
+        "final": true,
+        "readonly": false,
+        "file": "Fixtures/Transformer/DoubleIntAndCastToStringValueTransformer.php",
+        "parent": null,
+        "interfaces": [
+            "Symfony\\Component\\JsonStreamer\\Transformer\\PropertyValueTransformerInterface"
+        ],
+        "traits": [],
+        "doc": null,
+        "attributes": [],
+        "backing": null,
+        "cases": [],
+        "methods": [
+            {
+                "name": "transform",
+                "class": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Transformer\\DoubleIntAndCastToStringValueTransformer",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": "mixed",
+                "doc": null,
+                "attributes": [],
+                "parameters": [
+                    {
+                        "name": "value",
+                        "type": "mixed",
+                        "optional": false,
+                        "variadic": false,
+                        "reference": false,
+                        "promoted": false,
+                        "attributes": []
+                    },
+                    {
+                        "name": "options",
+                        "type": "array",
+                        "optional": true,
+                        "variadic": false,
+                        "reference": false,
+                        "promoted": false,
+                        "attributes": [],
+                        "default": [
+                            "array",
+                            []
+                        ]
+                    }
+                ],
+                "body": null
+            },
+            {
+                "name": "getStreamValueType",
+                "class": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Transformer\\DoubleIntAndCastToStringValueTransformer",
+                "visibility": "public",
+                "static": true,
+                "abstract": false,
+                "by_ref": false,
+                "return": "Symfony\\Component\\TypeInfo\\Type",
+                "doc": null,
+                "attributes": [],
+                "parameters": [],
+                "body": null
+            }
+        ],
+        "properties": [],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Transformer\\HeightValueObjectTransformer",
+        "kind": "class",
+        "abstract": false,
+        "final": false,
+        "readonly": false,
+        "file": "Fixtures/Transformer/HeightValueObjectTransformer.php",
+        "parent": null,
+        "interfaces": [
+            "Symfony\\Component\\JsonStreamer\\Transformer\\ValueObjectTransformerInterface"
+        ],
+        "traits": [],
+        "doc": "/**\n * @implements ValueObjectTransformerInterface<Height, string>\n */",
+        "attributes": [],
+        "backing": null,
+        "cases": [],
+        "methods": [
+            {
+                "name": "transform",
+                "class": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Transformer\\HeightValueObjectTransformer",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": "string|int|float|bool|null",
+                "doc": null,
+                "attributes": [],
+                "parameters": [
+                    {
+                        "name": "object",
+                        "type": "object",
+                        "optional": false,
+                        "variadic": false,
+                        "reference": false,
+                        "promoted": false,
+                        "attributes": []
+                    },
+                    {
+                        "name": "options",
+                        "type": "array",
+                        "optional": true,
+                        "variadic": false,
+                        "reference": false,
+                        "promoted": false,
+                        "attributes": [],
+                        "default": [
+                            "array",
+                            []
+                        ]
+                    }
+                ],
+                "body": null
+            },
+            {
+                "name": "reverseTransform",
+                "class": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Transformer\\HeightValueObjectTransformer",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": "object",
+                "doc": null,
+                "attributes": [],
+                "parameters": [
+                    {
+                        "name": "scalar",
+                        "type": "string|int|float|bool|null",
+                        "optional": false,
+                        "variadic": false,
+                        "reference": false,
+                        "promoted": false,
+                        "attributes": []
+                    },
+                    {
+                        "name": "options",
+                        "type": "array",
+                        "optional": true,
+                        "variadic": false,
+                        "reference": false,
+                        "promoted": false,
+                        "attributes": [],
+                        "default": [
+                            "array",
+                            []
+                        ]
+                    }
+                ],
+                "body": null
+            },
+            {
+                "name": "getStreamValueType",
+                "class": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Transformer\\HeightValueObjectTransformer",
+                "visibility": "public",
+                "static": true,
+                "abstract": false,
+                "by_ref": false,
+                "return": "Symfony\\Component\\TypeInfo\\Type\\BuiltinType",
+                "doc": null,
+                "attributes": [],
+                "parameters": [],
+                "body": null
+            },
+            {
+                "name": "getValueObjectClassName",
+                "class": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Transformer\\HeightValueObjectTransformer",
+                "visibility": "public",
+                "static": true,
+                "abstract": false,
+                "by_ref": false,
+                "return": "string",
+                "doc": null,
+                "attributes": [],
+                "parameters": [],
+                "body": [
+                    [
+                        "return",
+                        [
+                            "value",
+                            [
+                                "string",
+                                "U3ltZm9ueVxDb21wb25lbnRcSnNvblN0cmVhbWVyXFRlc3RzXEZpeHR1cmVzXFZhbHVlT2JqZWN0XEhlaWdodA=="
+                            ]
+                        ]
+                    ]
+                ]
+            }
+        ],
+        "properties": [],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Transformer\\StringToBooleanValueTransformer",
+        "kind": "class",
+        "abstract": false,
+        "final": true,
+        "readonly": false,
+        "file": "Fixtures/Transformer/StringToBooleanValueTransformer.php",
+        "parent": null,
+        "interfaces": [
+            "Symfony\\Component\\JsonStreamer\\Transformer\\PropertyValueTransformerInterface"
+        ],
+        "traits": [],
+        "doc": null,
+        "attributes": [],
+        "backing": null,
+        "cases": [],
+        "methods": [
+            {
+                "name": "transform",
+                "class": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Transformer\\StringToBooleanValueTransformer",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": "mixed",
+                "doc": null,
+                "attributes": [],
+                "parameters": [
+                    {
+                        "name": "value",
+                        "type": "mixed",
+                        "optional": false,
+                        "variadic": false,
+                        "reference": false,
+                        "promoted": false,
+                        "attributes": []
+                    },
+                    {
+                        "name": "options",
+                        "type": "array",
+                        "optional": true,
+                        "variadic": false,
+                        "reference": false,
+                        "promoted": false,
+                        "attributes": [],
+                        "default": [
+                            "array",
+                            []
+                        ]
+                    }
+                ],
+                "body": null
+            },
+            {
+                "name": "getStreamValueType",
+                "class": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Transformer\\StringToBooleanValueTransformer",
+                "visibility": "public",
+                "static": true,
+                "abstract": false,
+                "by_ref": false,
+                "return": "Symfony\\Component\\TypeInfo\\Type",
+                "doc": null,
+                "attributes": [],
+                "parameters": [],
+                "body": null
+            }
+        ],
+        "properties": [],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Transformer\\UnsupportedStreamValueTypeObjectTransformer",
+        "kind": "class",
+        "abstract": false,
+        "final": true,
+        "readonly": false,
+        "file": "Fixtures/Transformer/UnsupportedStreamValueTypeObjectTransformer.php",
+        "parent": null,
+        "interfaces": [
+            "Symfony\\Component\\JsonStreamer\\Transformer\\ValueObjectTransformerInterface"
+        ],
+        "traits": [],
+        "doc": "/**\n * @implements ValueObjectTransformerInterface<DummyWithValueObjectAndUnion, mixed>\n */",
+        "attributes": [],
+        "backing": null,
+        "cases": [],
+        "methods": [
+            {
+                "name": "transform",
+                "class": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Transformer\\UnsupportedStreamValueTypeObjectTransformer",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": "string|int|float|bool|null",
+                "doc": null,
+                "attributes": [],
+                "parameters": [
+                    {
+                        "name": "object",
+                        "type": "object",
+                        "optional": false,
+                        "variadic": false,
+                        "reference": false,
+                        "promoted": false,
+                        "attributes": []
+                    },
+                    {
+                        "name": "options",
+                        "type": "array",
+                        "optional": true,
+                        "variadic": false,
+                        "reference": false,
+                        "promoted": false,
+                        "attributes": [],
+                        "default": [
+                            "array",
+                            []
+                        ]
+                    }
+                ],
+                "body": null
+            },
+            {
+                "name": "reverseTransform",
+                "class": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Transformer\\UnsupportedStreamValueTypeObjectTransformer",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": "object",
+                "doc": null,
+                "attributes": [],
+                "parameters": [
+                    {
+                        "name": "scalar",
+                        "type": "string|int|float|bool|null",
+                        "optional": false,
+                        "variadic": false,
+                        "reference": false,
+                        "promoted": false,
+                        "attributes": []
+                    },
+                    {
+                        "name": "options",
+                        "type": "array",
+                        "optional": true,
+                        "variadic": false,
+                        "reference": false,
+                        "promoted": false,
+                        "attributes": [],
+                        "default": [
+                            "array",
+                            []
+                        ]
+                    }
+                ],
+                "body": null
+            },
+            {
+                "name": "getStreamValueType",
+                "class": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Transformer\\UnsupportedStreamValueTypeObjectTransformer",
+                "visibility": "public",
+                "static": true,
+                "abstract": false,
+                "by_ref": false,
+                "return": "Symfony\\Component\\TypeInfo\\Type\\BuiltinType",
+                "doc": "/**\n     * @return BuiltinType<TypeIdentifier::MIXED>\n     */",
+                "attributes": [],
+                "parameters": [],
+                "body": null
+            },
+            {
+                "name": "getValueObjectClassName",
+                "class": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\Transformer\\UnsupportedStreamValueTypeObjectTransformer",
+                "visibility": "public",
+                "static": true,
+                "abstract": false,
+                "by_ref": false,
+                "return": "string",
+                "doc": null,
+                "attributes": [],
+                "parameters": [],
+                "body": [
+                    [
+                        "return",
+                        [
+                            "value",
+                            [
+                                "string",
+                                "U3ltZm9ueVxDb21wb25lbnRcSnNvblN0cmVhbWVyXFRlc3RzXEZpeHR1cmVzXE1vZGVsXER1bW15V2l0aFZhbHVlT2JqZWN0QW5kVW5pb24="
+                            ]
+                        ]
+                    ]
+                ]
+            }
+        ],
+        "properties": [],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\ValueObject\\Height",
+        "kind": "class",
+        "abstract": false,
+        "final": true,
+        "readonly": false,
+        "file": "Fixtures/ValueObject/Height.php",
+        "parent": null,
+        "interfaces": [],
+        "traits": [],
+        "doc": null,
+        "attributes": [],
+        "backing": null,
+        "cases": [],
+        "methods": [
+            {
+                "name": "__construct",
+                "class": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\ValueObject\\Height",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": null,
+                "doc": null,
+                "attributes": [],
+                "parameters": [
+                    {
+                        "name": "value",
+                        "type": "int",
+                        "optional": false,
+                        "variadic": false,
+                        "reference": false,
+                        "promoted": true,
+                        "attributes": []
+                    },
+                    {
+                        "name": "unit",
+                        "type": "string",
+                        "optional": false,
+                        "variadic": false,
+                        "reference": false,
+                        "promoted": true,
+                        "attributes": []
+                    }
+                ],
+                "body": []
+            }
+        ],
+        "properties": [
+            {
+                "name": "value",
+                "class": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\ValueObject\\Height",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": true,
+                "type": "int",
+                "default": null,
+                "doc": null,
+                "attributes": []
+            },
+            {
+                "name": "unit",
+                "class": "Symfony\\Component\\JsonStreamer\\Tests\\Fixtures\\ValueObject\\Height",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": true,
+                "type": "string",
+                "default": null,
+                "doc": null,
+                "attributes": []
+            }
+        ],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\JsonStreamer\\Tests\\Read\\ReadonlyDummy",
+        "kind": "class",
+        "abstract": false,
+        "final": true,
+        "readonly": false,
+        "file": "Read/LazyInstantiatorTest.php",
+        "parent": null,
+        "interfaces": [],
+        "traits": [],
+        "doc": null,
+        "attributes": [],
+        "backing": null,
+        "cases": [],
+        "methods": [
+            {
+                "name": "__construct",
+                "class": "Symfony\\Component\\JsonStreamer\\Tests\\Read\\ReadonlyDummy",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": null,
+                "doc": null,
+                "attributes": [],
+                "parameters": [
+                    {
+                        "name": "id",
+                        "type": "int",
+                        "optional": true,
+                        "variadic": false,
+                        "reference": false,
+                        "promoted": true,
+                        "attributes": [],
+                        "default": [
+                            "int",
+                            0
+                        ]
+                    }
+                ],
+                "body": []
+            }
+        ],
+        "properties": [
+            {
+                "name": "id",
+                "class": "Symfony\\Component\\JsonStreamer\\Tests\\Read\\ReadonlyDummy",
+                "visibility": "public",
+                "set_visibility": "protected",
+                "static": false,
+                "readonly": true,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": true,
+                "type": "int",
+                "default": null,
+                "doc": null,
+                "attributes": []
+            }
+        ],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\JsonStreamer\\Tests\\ServiceContainer",
+        "kind": "class",
+        "abstract": false,
+        "final": false,
+        "readonly": false,
+        "file": "ServiceContainer.php",
+        "parent": null,
+        "interfaces": [
+            "Psr\\Container\\ContainerInterface"
+        ],
+        "traits": [],
+        "doc": "/**\n * A basic container implementation.\n */",
+        "attributes": [],
+        "backing": null,
+        "cases": [],
+        "methods": [
+            {
+                "name": "__construct",
+                "class": "Symfony\\Component\\JsonStreamer\\Tests\\ServiceContainer",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": null,
+                "doc": "/**\n     * @param array<string, mixed> $services\n     */",
+                "attributes": [],
+                "parameters": [
+                    {
+                        "name": "services",
+                        "type": "array",
+                        "optional": true,
+                        "variadic": false,
+                        "reference": false,
+                        "promoted": true,
+                        "attributes": [],
+                        "default": [
+                            "array",
+                            []
+                        ]
+                    }
+                ],
+                "body": []
+            },
+            {
+                "name": "has",
+                "class": "Symfony\\Component\\JsonStreamer\\Tests\\ServiceContainer",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": "bool",
+                "doc": null,
+                "attributes": [],
+                "parameters": [
+                    {
+                        "name": "id",
+                        "type": "string",
+                        "optional": false,
+                        "variadic": false,
+                        "reference": false,
+                        "promoted": false,
+                        "attributes": []
+                    }
+                ],
+                "body": null
+            },
+            {
+                "name": "get",
+                "class": "Symfony\\Component\\JsonStreamer\\Tests\\ServiceContainer",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": "mixed",
+                "doc": null,
+                "attributes": [],
+                "parameters": [
+                    {
+                        "name": "id",
+                        "type": "string",
+                        "optional": false,
+                        "variadic": false,
+                        "reference": false,
+                        "promoted": false,
+                        "attributes": []
+                    }
+                ],
+                "body": null
+            }
+        ],
+        "properties": [
+            {
+                "name": "services",
+                "class": "Symfony\\Component\\JsonStreamer\\Tests\\ServiceContainer",
+                "visibility": "private",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": true,
+                "type": "array",
+                "default": null,
+                "doc": null,
+                "attributes": []
+            }
+        ],
+        "constants": []
+    }
+]

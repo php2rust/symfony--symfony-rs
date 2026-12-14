@@ -20,6 +20,10 @@
 // method a Rust body. The statements are read with PHP's own tokenizer.
 //
 //   scripts/record.sh serializer-fixtures
+//
+// The package is the first argument (default symfony/serializer): the same
+// recorder records symfony/json-streamer's test classes
+// (scripts/record.sh json-streamer-fixtures).
 
 require __DIR__.'/lib/typed.php';
 require __DIR__.'/lib/upstream_install.php';
@@ -41,9 +45,10 @@ spl_autoload_register(static function (string $class): void {
     }
 });
 
-upstream_install('symfony/serializer');
+$package = $argv[1] ?? 'symfony/serializer';
+upstream_install($package);
 
-$base = '/work/upstream/symfony/serializer/Tests';
+$base = '/work/upstream/'.$package.'/Tests';
 $files = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($base, FilesystemIterator::SKIP_DOTS));
 $paths = [];
 foreach ($files as $file) {

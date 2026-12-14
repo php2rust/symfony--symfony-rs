@@ -23,10 +23,23 @@ php-date = { workspace = true }
 php-pcre = { workspace = true }
 # The types that drive the streams.
 symfony-type-info = { path = "../type-info" }
+# GenericTypePropertyMetadataLoader reads `@extends` and `@implements`
+# tags, as upstream does with phpstan/phpdoc-parser.
+phpstan-phpdoc-parser = { workspace = true }
+# The generated files' names: `hash('xxh128', (string) $type)`.
+twox-hash = { version = "2.1.5", default-features = false, features = ["xxhash3_128"] }
+# The user classes the streams read and write: their objects, attributes,
+# lazy ghosts and callables.
+symfony-php-classes = { path = "../php-classes" }
 # The deprecated classes' `trigger_deprecation()`.
 symfony-deprecation-contracts = { workspace = true }
 
 [dev-dependencies]
+symfony-type-info = { path = "../type-info" }
+symfony-php-classes = { path = "../php-classes" }
+php-value = { workspace = true, features = ["vectors"] }
+# The recorded fixture classes (tests/data/fixtures.json).
+serde_json = "1.0.154"
 rstest = "0.26.1"
 php-date = { workspace = true }
 

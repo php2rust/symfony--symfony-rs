@@ -1,0 +1,484 @@
+//! Port of symfony/json-streamer Tests/Write/StreamWriterGeneratorTest.php.
+//!
+//! Each case writes to a directory of its own (upstream's tests share one
+//! and run one at a time).
+//!
+//! Upstream: symfony/json-streamer Tests/Write/StreamWriterGeneratorTest.php
+
+use std::sync::{Arc, Mutex};
+
+use php_value::{Key, PhpArray};
+use rstest::rstest;
+use symfony_json_streamer::mapping::write::AttributePropertyMetadataLoader;
+use symfony_json_streamer::mapping::{
+    Context, GenericTypePropertyMetadataLoader, Metadata, PropertyMetadata, PropertyMetadataLoader,
+    PropertyMetadataLoaderInterface, ValueTransformerRef,
+};
+use symfony_json_streamer::php::Closure;
+use symfony_json_streamer::transformer::DateTimeValueObjectTransformer;
+use symfony_json_streamer::write::StreamWriterGenerator;
+use symfony_json_streamer::{Error, Result};
+use symfony_type_info::Type;
+use symfony_type_info::type_context_factory::TypeContextFactory;
+use symfony_type_info::type_resolver::StringTypeResolver;
+
+use crate::declared::{declare, model, upstream_tests};
+use crate::fixtures::{
+    BooleanToStringValueTransformer, DoubleIntAndCastToStringValueTransformer,
+    SyntheticPropertyMetadataLoader, property, service_container, transformer_class, value_object,
+};
+use crate::mapping::type_resolver;
+
+const UNSUPPORTED: &str = "Symfony\\Component\\JsonStreamer\\Exception\\UnsupportedException";
+const RUNTIME: &str = "Symfony\\Component\\JsonStreamer\\Exception\\RuntimeException";
+
+/// `sys_get_temp_dir().'/symfony_json_streamer_test/stream_writer'`, one
+/// per case, emptied.
+fn stream_writers_dir(case: &str) -> String {
+    let dir = std::env::temp_dir()
+        .join("symfony_json_streamer_test")
+        .join("stream_writer")
+        .join(case);
+    let _ = std::fs::remove_dir_all(&dir);
+    dir.to_string_lossy().into_owned()
+}
+
+fn type_context_factory() -> Arc<TypeContextFactory> {
+    Arc::new(TypeContextFactory::with_string_type_resolver(
+        Arc::new(StringTypeResolver::default()),
+        Vec::new(),
+    ))
+}
+
+fn default_loader() -> Arc<dyn PropertyMetadataLoaderInterface> {
+    Arc::new(GenericTypePropertyMetadataLoader::new(
+        Arc::new(AttributePropertyMetadataLoader::new(
+            Arc::new(PropertyMetadataLoader::new(type_resolver())),
+            service_container(vec![
+                (
+                    transformer_class("DoubleIntAndCastToStringValueTransformer"),
+                    property(DoubleIntAndCastToStringValueTransformer),
+                ),
+                (
+                    transformer_class("BooleanToStringValueTransformer"),
+                    property(BooleanToStringValueTransformer),
+                ),
+            ]),
+            type_resolver(),
+        )),
+        type_context_factory(),
+    ))
+}
+
+fn object(name: &str) -> Type {
+    Type::object_of(&model(name))
+}
+
+fn backed_enum(backing: Option<Type>) -> Type {
+    let backing = backing.map(|b| match b {
+        Type::Builtin(b) => b,
+        _ => unreachable!("a builtin type"),
+    });
+    Type::enum_of(&crate::declared::fixture("Enum\\DummyBackedEnum"), backing).unwrap()
+}
+
+fn list(value: Type) -> Type {
+    Type::list(Some(value)).unwrap()
+}
+
+fn dict(value: Type) -> Type {
+    Type::dict(Some(value)).unwrap()
+}
+
+fn nullable(ty: Type) -> Type {
+    Type::nullable(ty).unwrap()
+}
+
+#[rstest]
+#[case::scalar("scalar", Type::int(), None)]
+#[case::null("null", Type::null(), None)]
+#[case::bool("bool", Type::bool(), None)]
+#[case::mixed("mixed", Type::mixed(), None)]
+#[case::backed_enum("backed_enum", backed_enum(Some(Type::string())), None)]
+#[case::nullable_backed_enum(
+    "nullable_backed_enum",
+    nullable(backed_enum(Some(Type::string()))),
+    None
+)]
+#[case::list("list", Type::list(None).unwrap(), None)]
+#[case::bool_list("bool_list", list(Type::bool()), None)]
+#[case::null_list("null_list", list(Type::null()), None)]
+#[case::object_list("object_list", list(object("DummyWithNameAttributes")), None)]
+#[case::nullable_object_list(
+    "nullable_object_list",
+    nullable(list(object("DummyWithNameAttributes"))),
+    None
+)]
+#[case::nested_list("nested_list", list(object("DummyWithList")), None)]
+#[case::double_nested_list("double_nested_list", list(object("DummyWithNestedList")), None)]
+#[case::object_with_nested_list_self(
+    "object_with_nested_list_self",
+    object("DummyWithNestedListDummies"),
+    None
+)]
+#[case::object_with_nested_dict_self(
+    "object_with_nested_dict_self",
+    object("DummyWithNestedDictDummies"),
+    None
+)]
+#[case::nested_array("nested_array", list(object("DummyWithArray")), None)]
+#[case::double_nested_array("double_nested_array", list(object("DummyWithNestedArray")), None)]
+#[case::dict("dict", Type::dict(None).unwrap(), None)]
+#[case::scalar_dict("scalar_dict", dict(Type::int()), None)]
+#[case::scalar_dict_list("scalar_dict_list", list(dict(Type::int())), None)]
+#[case::object_dict("object_dict", dict(object("DummyWithNameAttributes")), None)]
+#[case::nullable_object_dict(
+    "nullable_object_dict",
+    nullable(dict(object("DummyWithNameAttributes"))),
+    None
+)]
+#[case::iterable("iterable", Type::iterable(None, None).unwrap(), None)]
+#[case::object_iterable("object_iterable", Type::iterable(Some(object("ClassicDummy")), None).unwrap(), None)]
+#[case::object("object", object("DummyWithNameAttributes"), None)]
+#[case::nullable_object("nullable_object", nullable(object("DummyWithNameAttributes")), None)]
+#[case::object_in_object("object_in_object", object("DummyWithOtherDummies"), None)]
+#[case::object_with_nullable_repeated_dummies(
+    "object_with_nullable_repeated_dummies",
+    object("DummyWithNullableRepeatedDummies"),
+    None
+)]
+#[case::object_with_value_transformer(
+    "object_with_value_transformer",
+    object("DummyWithValueTransformerAttributes"),
+    None
+)]
+#[case::object_with_value_object("object_with_value_object", object("DummyWithDateTimes"), None)]
+#[case::self_referencing_object("self_referencing_object", object("SelfReferencingDummy"), None)]
+#[case::self_referencing_object_list(
+    "self_referencing_object_list",
+    object("SelfReferencingDummyList"),
+    None
+)]
+#[case::self_referencing_object_dict(
+    "self_referencing_object_dict",
+    object("SelfReferencingDummyDict"),
+    None
+)]
+#[case::object_with_dollar_named_properties(
+    "object_with_dollar_named_properties",
+    object("DummyWithDollarNamedProperties"),
+    None
+)]
+#[case::object_with_synthetic_properties("object_with_synthetic_properties", object("DummyWithSyntheticProperties"), Some(Arc::new(SyntheticPropertyMetadataLoader) as Arc<dyn PropertyMetadataLoaderInterface>))]
+#[case::union("union", Type::union(vec![Type::int(), list(backed_enum(None)), object("DummyWithNameAttributes")]).unwrap(), None)]
+#[case::object_with_union("object_with_union", object("DummyWithUnionProperties"), None)]
+fn testGeneratedStreamWriter(
+    #[case] fixture: &str,
+    #[case] ty: Type,
+    #[case] property_metadata_loader: Option<Arc<dyn PropertyMetadataLoaderInterface>>,
+) {
+    declare();
+    let property_metadata_loader = property_metadata_loader.unwrap_or_else(default_loader);
+    let generator = StreamWriterGenerator::new(
+        property_metadata_loader,
+        service_container(vec![(
+            "DateTimeInterface".to_owned(),
+            value_object(DateTimeValueObjectTransformer),
+        )]),
+        stream_writers_dir(fixture),
+    );
+    let expected = std::fs::read_to_string(
+        upstream_tests().join(format!("Fixtures/stream_writer/{fixture}.php")),
+    )
+    .unwrap();
+    let path = generator.generate(&ty, &PhpArray::new()).unwrap();
+    let actual = std::fs::read_to_string(String::from_utf8(path).unwrap()).unwrap();
+    assert_eq!(expected, actual);
+}
+
+fn plain_generator(
+    loader: Arc<dyn PropertyMetadataLoaderInterface>,
+    case: &str,
+) -> StreamWriterGenerator {
+    declare();
+    StreamWriterGenerator::new(
+        loader,
+        service_container(Vec::new()),
+        stream_writers_dir(case),
+    )
+}
+
+fn generic_loader() -> Arc<dyn PropertyMetadataLoaderInterface> {
+    Arc::new(GenericTypePropertyMetadataLoader::new(
+        Arc::new(PropertyMetadataLoader::new(type_resolver())),
+        type_context_factory(),
+    ))
+}
+
+#[track_caller]
+fn assert_error(error: &Error, class: &str, message: &str) {
+    assert!(error.is_a(class), "{error}");
+    assert_eq!(message, error.message());
+}
+
+#[test]
+fn testDoNotSupportIntersectionType() {
+    let generator = plain_generator(
+        Arc::new(PropertyMetadataLoader::new(type_resolver())),
+        "intersection",
+    );
+    let ty = Type::intersection(vec![
+        Type::object_of("Traversable"),
+        Type::object_of("Stringable"),
+    ])
+    .unwrap();
+    let error = generator.generate(&ty, &PhpArray::new()).unwrap_err();
+    assert_error(
+        &error,
+        UNSUPPORTED,
+        "Intersection types are not supported (\"Stringable&Traversable\").",
+    );
+}
+
+#[test]
+fn testDoNotSupportEnumType() {
+    let generator = plain_generator(
+        Arc::new(PropertyMetadataLoader::new(type_resolver())),
+        "enum",
+    );
+    let class = crate::declared::fixture("Enum\\DummyEnum");
+    let error = generator
+        .generate(&Type::enum_of(&class, None).unwrap(), &PhpArray::new())
+        .unwrap_err();
+    assert_error(
+        &error,
+        UNSUPPORTED,
+        &format!("\"{class}\" type is not supported."),
+    );
+}
+
+#[test]
+fn testDoNotSupportGrowingGenericTypes() {
+    let generator = plain_generator(generic_loader(), "growing");
+    let class = model("DummyWithGrowingGenerics");
+    let ty = Type::generic(Type::object_of(&class), vec![Type::int()]).unwrap();
+    let error = generator.generate(&ty, &PhpArray::new()).unwrap_err();
+    assert_error(
+        &error,
+        UNSUPPORTED,
+        &format!(
+            "\"{class}\" contains itself with generic types that keep growing, which is not supported."
+        ),
+    );
+}
+
+#[test]
+fn testDoNotSupportDoublingGenericTypes() {
+    let generator = plain_generator(generic_loader(), "doubling");
+    let class = model("DummyWithDoublingGenerics");
+    let ty = Type::generic(Type::object_of(&class), vec![Type::int()]).unwrap();
+    let error = generator.generate(&ty, &PhpArray::new()).unwrap_err();
+    assert_error(
+        &error,
+        UNSUPPORTED,
+        &format!(
+            "\"{class}\" contains itself with generic types that keep growing, which is not supported."
+        ),
+    );
+}
+
+/// A stub loader: the same metadata for every class (`willReturn()`).
+struct Stub(Metadata);
+
+impl PropertyMetadataLoaderInterface for Stub {
+    fn load(&self, _class_name: &str, _options: &PhpArray, _context: &Context) -> Result<Metadata> {
+        Ok(self.0.clone())
+    }
+}
+
+fn stub(entries: Vec<(Key, PropertyMetadata)>) -> Arc<dyn PropertyMetadataLoaderInterface> {
+    let mut metadata = Metadata::default();
+    for (key, value) in entries {
+        metadata.set(key, value);
+    }
+    Arc::new(Stub(metadata))
+}
+
+#[test]
+fn testThrowWhenStreamedNameCannotBeEncoded() {
+    let streamed_name = b"invalid\xB1name".to_vec();
+    let generator = plain_generator(
+        stub(vec![(
+            Key::from(php_value::PhpString::from(streamed_name)),
+            PropertyMetadata::new(Some("id".to_owned()), Type::int(), Vec::new()),
+        )]),
+        "invalid_name",
+    );
+    let error = generator
+        .generate(&object("ClassicDummy"), &PhpArray::new())
+        .unwrap_err();
+    assert!(error.is_a(RUNTIME), "{error}");
+    assert!(
+        error.message().contains("Cannot encode \"invalid"),
+        "{error}"
+    );
+}
+
+/// A mock loader that counts its calls and records their contexts.
+struct Recording {
+    calls: Mutex<Vec<(String, Context)>>,
+    answer: fn(&str) -> Metadata,
+}
+
+impl PropertyMetadataLoaderInterface for Recording {
+    fn load(&self, class_name: &str, _options: &PhpArray, context: &Context) -> Result<Metadata> {
+        self.calls
+            .lock()
+            .unwrap()
+            .push((class_name.to_owned(), context.clone()));
+        Ok((self.answer)(class_name))
+    }
+}
+
+#[test]
+fn testGenerateRepeatedNullableObjectsOnlyOnce() {
+    declare();
+    let loader = Arc::new(Recording {
+        calls: Mutex::new(Vec::new()),
+        answer: |class| {
+            let mut metadata = Metadata::default();
+            if class == model("DummyWithNullableRepeatedDummies") {
+                let classic = nullable(object("ClassicDummy"));
+                metadata.set(
+                    "first",
+                    PropertyMetadata::new(Some("first".to_owned()), classic.clone(), Vec::new()),
+                );
+                metadata.set(
+                    "second",
+                    PropertyMetadata::new(Some("second".to_owned()), classic, Vec::new()),
+                );
+            }
+            metadata
+        },
+    });
+    let generator = plain_generator(loader.clone(), "repeated");
+    generator
+        .generate(
+            &object("DummyWithNullableRepeatedDummies"),
+            &PhpArray::new(),
+        )
+        .unwrap();
+    assert_eq!(2, loader.calls.lock().unwrap().len());
+}
+
+#[test]
+fn testCallPropertyMetadataLoaderWithProperContext() {
+    declare();
+    let class = "Symfony\\Component\\JsonStreamer\\Tests\\Write\\StreamWriterGeneratorTest";
+    symfony_type_info::class_table::declare_class(php_value::reflection::ClassInfo::new(class));
+    let ty = Type::object_of(class);
+    let loader = Arc::new(Recording {
+        calls: Mutex::new(Vec::new()),
+        answer: |_| Metadata::default(),
+    });
+    let generator = plain_generator(loader.clone(), "context");
+    generator.generate(&ty, &PhpArray::new()).unwrap();
+    let mut expected = Context::new(ty);
+    expected.generated_classes = vec![(class.to_owned(), true)];
+    expected.depth = Some(0);
+    assert_eq!(
+        vec![(class.to_owned(), expected)],
+        *loader.calls.lock().unwrap()
+    );
+}
+
+fn callable(parts: &[&str]) -> Closure {
+    let value = if let [name] = parts {
+        php_value::Value::string(*name)
+    } else {
+        php_value::Value::Array(PhpArray::list(
+            parts.iter().map(|p| php_value::Value::string(*p)),
+        ))
+    };
+    Closure::from_callable(&value).unwrap()
+}
+
+#[test]
+fn testAcceptsClosureFromNamedCallable() {
+    declare();
+    symfony_php_classes::register_function("strval", |arguments| {
+        Ok(php_value::Value::string(
+            arguments
+                .first()
+                .and_then(php_value::Value::to_php_string)
+                .unwrap_or_default(),
+        ))
+    });
+    let dummy = model("DummyWithValueTransformerAttributes");
+    let generator = plain_generator(
+        stub(vec![
+            (
+                Key::from("id"),
+                PropertyMetadata::new(
+                    Some("id".to_owned()),
+                    Type::int(),
+                    vec![ValueTransformerRef::Closure(callable(&["strval"]))],
+                ),
+            ),
+            (
+                Key::from("range"),
+                PropertyMetadata::new(
+                    Some("name".to_owned()),
+                    Type::string(),
+                    vec![ValueTransformerRef::Closure(callable(&[
+                        &dummy,
+                        "concatRange",
+                    ]))],
+                ),
+            ),
+        ]),
+        "named_callable",
+    );
+    let path = generator
+        .generate(&object("ClassicDummy"), &PhpArray::new())
+        .unwrap();
+    let code = std::fs::read_to_string(String::from_utf8(path).unwrap()).unwrap();
+    assert!(code.contains("strval("), "{code}");
+    assert!(code.contains(&format!("{dummy}::concatRange(")), "{code}");
+}
+
+#[test]
+fn testRejectsAnonymousClosureValueTransformer() {
+    declare();
+    let closure = Closure::from_callable(&php_value::Value::new_object(
+        symfony_php_classes::Callback::new(|arguments| {
+            Ok(php_value::Value::Int(
+                php_value::ops::to_int(arguments.first().unwrap_or(&php_value::Value::Null)) + 1,
+            ))
+        }),
+    ))
+    .unwrap();
+    let generator = plain_generator(
+        stub(vec![(
+            Key::from("id"),
+            PropertyMetadata::new(
+                Some("id".to_owned()),
+                Type::int(),
+                vec![ValueTransformerRef::Closure(closure)],
+            ),
+        )]),
+        "anonymous",
+    );
+    let error = generator
+        .generate(&object("ClassicDummy"), &PhpArray::new())
+        .unwrap_err();
+    assert!(error.is_a(RUNTIME), "{error}");
+    assert!(
+        error
+            .message()
+            .starts_with("Cannot generate accessor for anonymous function \"")
+            && error.message().contains("{closure")
+            && error.message().ends_with("\"."),
+        "{error}"
+    );
+}

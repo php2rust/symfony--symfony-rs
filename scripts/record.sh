@@ -147,6 +147,7 @@
 #   scripts/record.sh serializer-mime crates/serializer/tests/data/mime.json (MimeMessageNormalizer on symfony/mime values)
 #   scripts/record.sh serializer-fixtures crates/serializer/tests/data/fixtures.json (the test classes as PHP reflects them, plain method bodies as statements)
 #   scripts/record.sh scheduler-cron crates/scheduler/tests/data/cron.json (needs upstream/; next run dates of dragonmantank/cron-expression, as symfony/scheduler's CronExpressionTrigger asks for them)
+#   scripts/record.sh json-streamer-fixtures crates/json-streamer/tests/data/fixtures.json (symfony/json-streamer's test classes, same recorder as serializer-fixtures)
 #   scripts/record.sh object-mapper-fixtures crates/object-mapper/tests/data/fixtures.json (symfony/object-mapper's test classes as PHP reflects them, attribute objects with their private properties)
 #   scripts/record.sh di-env-var-processor crates/dependency-injection/tests/data/env_var_processor.json (EnvVarProcessor)
 #   scripts/record.sh di-dumpers   crates/dependency-injection/tests/data/dumpers.json (XmlDumper, YamlDumper, GraphvizDumper; needs upstream/)
@@ -1400,6 +1401,17 @@ serializer_fixtures() {
     echo "serializer test classes written to $out"
 }
 
+json_streamer_fixtures() {
+    local out=crates/json-streamer/tests/data/fixtures.json tmp
+    mkdir -p oracle/out "$(dirname "$out")"
+    tmp=$(mktemp -p oracle/out)
+    docker run --rm -v "$root:/work:ro" -w /work php:8.4.27-cli-bookworm \
+        php -d display_errors=stderr oracle/recorders/serializer_fixtures.php symfony/json-streamer > "$tmp"
+    python -c 'import json,sys; print(len(json.load(open(sys.argv[1], encoding="utf-8"))), "classes")' "$tmp"
+    mv "$tmp" "$out"
+    echo "json-streamer test classes written to $out"
+}
+
 object_mapper_fixtures() {
     local out=crates/object-mapper/tests/data/fixtures.json tmp
     mkdir -p oracle/out "$(dirname "$out")"
@@ -2083,6 +2095,7 @@ case "${1:-}" in
     serializer-csv) serializer_csv ;;
     serializer-mime) serializer_mime ;;
     serializer-fixtures) serializer_fixtures ;;
+    json-streamer-fixtures) json_streamer_fixtures ;;
     object-mapper-fixtures) object_mapper_fixtures ;;
     scheduler-cron) scheduler_cron ;;
     di-env-var-processor) di_env_var_processor ;;

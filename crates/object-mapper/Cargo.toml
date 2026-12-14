@@ -18,6 +18,8 @@ required-features = ["property-access"]
 # Sources and targets are PHP objects; the mapper reads and writes them as
 # PHP code would (php_value::reflection::engine).
 php-value = { workspace = true }
+# The user classes the mapper maps from and to (re-exported as `php`).
+symfony-php-classes = { path = "../php-classes" }
 # The transform and condition service locators.
 psr-container = { workspace = true }
 # ObjectMapper's optional PropertyAccessorInterface (upstream: require-dev
