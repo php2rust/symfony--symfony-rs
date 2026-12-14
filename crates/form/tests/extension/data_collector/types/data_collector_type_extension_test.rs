@@ -1,0 +1,60 @@
+//! Port of Symfony\Component\Form\Tests\Extension\DataCollector\Type\DataCollectorTypeExtensionTest.php.
+//!
+//! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
+//!
+//! Upstream: symfony/form Tests/Extension/DataCollector/Type/DataCollectorTypeExtensionTest.php
+
+use std::sync::{Arc, Mutex};
+
+use php_value::PhpArray;
+use symfony_event_dispatcher::{EventDispatcher, EventDispatcherInterface};
+use symfony_form::exception::Error;
+use symfony_form::extension::data_collector::types::DataCollectorTypeExtension;
+use symfony_form::extension::data_collector::{FormDataCollector, FormDataExtractor};
+use symfony_form::form_type_extension_interface::FormTypeExtensionInterface;
+use symfony_form::resolved_form_type_factory::ResolvedFormTypeFactory;
+use symfony_form::{FormBuilder, FormFactory, FormRegistry, form_events};
+
+/// `setUp()`.
+fn extension() -> DataCollectorTypeExtension {
+    DataCollectorTypeExtension::new(Arc::new(Mutex::new(FormDataCollector::new(Arc::new(
+        FormDataExtractor::new(),
+    )))))
+}
+
+#[test]
+fn testGetExtendedType() {
+    assert_eq!(
+        vec!["Symfony\\Component\\Form\\Extension\\Core\\Type\\FormType".to_owned()],
+        extension().get_extended_types()
+    );
+}
+
+#[test]
+fn testBuildForm() -> Result<(), Error> {
+    let event_dispatcher = Arc::new(EventDispatcher::new());
+    assert!(!event_dispatcher.has_listeners(Some(form_events::PRE_SET_DATA)));
+    assert!(!event_dispatcher.has_listeners(Some(form_events::POST_SET_DATA)));
+    assert!(!event_dispatcher.has_listeners(Some(form_events::PRE_SUBMIT)));
+    assert!(!event_dispatcher.has_listeners(Some(form_events::SUBMIT)));
+    assert!(!event_dispatcher.has_listeners(Some(form_events::POST_SUBMIT)));
+
+    let builder = FormBuilder::new(
+        None,
+        None,
+        Arc::clone(&event_dispatcher) as _,
+        FormFactory::new(Arc::new(FormRegistry::new(
+            Vec::new(),
+            Arc::new(ResolvedFormTypeFactory),
+        ))),
+        PhpArray::new(),
+    )?;
+    extension().build_form(&*builder, &PhpArray::new())?;
+
+    assert!(!event_dispatcher.has_listeners(Some(form_events::PRE_SET_DATA)));
+    assert!(event_dispatcher.has_listeners(Some(form_events::POST_SET_DATA)));
+    assert!(!event_dispatcher.has_listeners(Some(form_events::PRE_SUBMIT)));
+    assert!(!event_dispatcher.has_listeners(Some(form_events::SUBMIT)));
+    assert!(event_dispatcher.has_listeners(Some(form_events::POST_SUBMIT)));
+    Ok(())
+}

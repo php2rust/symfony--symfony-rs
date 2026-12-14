@@ -5,6 +5,8 @@
 //!
 //! Upstream: none
 
+#[cfg(feature = "data-collector")]
+pub mod data_collector_services;
 mod form_pass;
 pub mod services;
 

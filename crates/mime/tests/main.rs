@@ -30,3 +30,4 @@ mod mime_types_test;
 mod part;
 mod php;
 mod raw_message_test;
+mod test;

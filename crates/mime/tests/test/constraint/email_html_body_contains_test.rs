@@ -1,0 +1,31 @@
+//! EmailHtmlBodyContainsTest.php at symfony/mime v8.1.10.
+//!
+//! Upstream: symfony/mime Tests/Test/Constraint/EmailHtmlBodyContainsTest.php
+
+use symfony_mime::Email;
+use symfony_mime::test::constraint::{Constraint, EmailHtmlBodyContains};
+
+use super::failure;
+
+#[test]
+fn testToString() {
+    let constraint = EmailHtmlBodyContains::new("expectedValue");
+
+    assert_eq!("contains \"expectedValue\"", constraint.to_string());
+}
+
+#[test]
+fn testFailureDescription() {
+    let expected_value = "expectedValue";
+    let mut email = Email::default();
+    email
+        .html(Some("actualValue".into()), "utf-8")
+        .unwrap()
+        .text(Some(expected_value.into()), "utf-8")
+        .unwrap();
+
+    assert_eq!(
+        "Failed asserting that the Email HTML body contains \"expectedValue\".",
+        failure(&EmailHtmlBodyContains::new(expected_value), email)
+    );
+}
