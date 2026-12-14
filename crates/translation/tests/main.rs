@@ -29,6 +29,7 @@ mod merge_operation_test;
 mod message_catalogue_test;
 mod message_formatter_test;
 mod mo_file_loader_test;
+mod php_ast_extractor_test;
 mod php_file_loader_test;
 mod po_file_loader_test;
 mod qt_file_loader_test;

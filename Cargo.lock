@@ -4266,6 +4266,10 @@ dependencies = [
 name = "symfony-translation"
 version = "0.1.0"
 dependencies = [
+ "mago-allocator",
+ "mago-database",
+ "mago-span",
+ "mago-syntax",
  "php2rust-dom",
  "php2rust-intl",
  "php2rust-regex",
