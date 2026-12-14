@@ -33,11 +33,19 @@ symfony-http-foundation = { path = "../http-foundation", optional = true }
 # symfony/mailer when it is installed.
 symfony-mailer = { path = "../mailer", optional = true }
 symfony-mime = { path = "../mime", optional = true }
+# The container services of FrameworkBundle's notifier configuration
+# (feature `dependency-injection`).
+symfony-dependency-injection = { path = "../dependency-injection", optional = true }
+# NotificationDataCollector (feature `data-collector`; symfony/http-kernel
+# is in upstream's require-dev only).
+symfony-http-kernel = { path = "../http-kernel", optional = true }
 
 [features]
 messenger = ["dep:symfony-messenger"]
 http-foundation = ["dep:symfony-http-foundation"]
 mailer = ["dep:symfony-mailer", "dep:symfony-mime"]
+dependency-injection = ["messenger", "dep:symfony-dependency-injection", "symfony-event-dispatcher/dependency-injection"]
+data-collector = ["dependency-injection", "http-foundation", "dep:symfony-http-kernel"]
 
 [dev-dependencies]
 rstest = "0.26.1"

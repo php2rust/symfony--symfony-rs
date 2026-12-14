@@ -8,6 +8,10 @@
 pub mod bus;
 pub mod channel;
 pub mod chatter;
+#[cfg(feature = "data-collector")]
+pub mod data_collector;
+#[cfg(feature = "dependency-injection")]
+pub mod dependency_injection;
 pub mod event;
 pub mod event_listener;
 pub mod exception;

@@ -70,6 +70,10 @@
 //   installed too (FrameworkBundle's require-dev: the mailer sends through
 //   the message bus), config.yml without debug (testEnvelopeListener's
 //   envelope) and with debug (testMailerAssertions' events and messages).
+// - "Notifier" (NotificationTest): symfony/notifier, symfony/mailer and
+//   symfony/messenger installed, stand-ins for egulias/email-validator and
+//   MercureBundle, config.yml with debug, and the notifications of
+//   /send_notification.
 // (scripts/record.sh framework-bundle-functional-kernel)
 //
 // The checkout is mounted read-only and the kernel writes
@@ -595,6 +599,26 @@ $cases = [
         // JsonStreamerTest's write, read and cache warm-up.
         'json_streamer_runs' => true,
     ],
+    'Notifier' => [
+        // The TestBundle routes load UidController (symfony/uid); the
+        // configuration enables the mailer (symfony/mailer) and the
+        // notifier, and messenger is enabled when it is installed
+        // (framework-bundle's require-dev has it), so the channels send
+        // through the bus.
+        'requires' => ['symfony/browser-kit', 'symfony/uid', 'symfony/notifier', 'symfony/mailer', 'symfony/messenger'],
+        'var_dir' => 'FBNotificationTest',
+        'egulias_stand_in' => true,
+        // symfony/mercure-bundle (symfony/symfony's require-dev) is not in
+        // upstream/: the kernel only needs its bundle and an extension that
+        // takes the `mercure` configuration (symfony/mercure-notifier is
+        // not installed either, so no notifier service uses it).
+        'mercure_stand_in' => true,
+        'kernels' => [
+            'config.yml debug' => ['config.yml', 'fbnotificationtestnotifier', true],
+        ],
+        // NotificationTest's events and messages (/send_notification).
+        'notifier_runs' => true,
+    ],
     'ConsoleProfiler' => [
         'requires' => ['symfony/console', 'symfony/stopwatch'],
         'var_dir' => 'FBConsoleProfilerTest',
@@ -651,6 +675,10 @@ if (isset($case['egulias_stand_in'])) {
         }
     });
 }
+if (isset($case['mercure_stand_in'])) {
+    eval('namespace Symfony\\Bundle\\MercureBundle\\DependencyInjection; final class MercureExtension extends \\Symfony\\Component\\DependencyInjection\\Extension\\Extension { public function load(array $configs, \\Symfony\\Component\\DependencyInjection\\ContainerBuilder $container): void {} }');
+    eval('namespace Symfony\\Bundle\\MercureBundle; final class MercureBundle extends \\Symfony\\Component\\HttpKernel\\Bundle\\Bundle {}');
+}
 // PHPUnit is not installed: the test file's test case class needs a
 // parent, its other classes are what the kernel uses.
 if (isset($case['test_file'])) {
@@ -665,7 +693,7 @@ $root = static fn (string $s): string => str_replace([$tmp, $app, '/work/upstrea
 $kernels = [];
 foreach ($case['kernels'] as $key => [$rootConfig, $environment, $debug]) {
     // WebTestCase::createClient() runs the kernel in web mode.
-    if (isset($case['requests']) || isset($case['sessions']) || isset($case['logins']) || isset($case['cache_attribute']) || isset($case['profiler_runs']) || isset($case['http_client_runs']) || isset($case['uid_runs']) || isset($case['api_attributes_runs']) || isset($case['mailer_runs'])) {
+    if (isset($case['requests']) || isset($case['sessions']) || isset($case['logins']) || isset($case['cache_attribute']) || isset($case['profiler_runs']) || isset($case['http_client_runs']) || isset($case['uid_runs']) || isset($case['api_attributes_runs']) || isset($case['mailer_runs']) || isset($case['notifier_runs'])) {
         $_SERVER['APP_RUNTIME_MODE'] = 'web=1';
     }
     $kernelClass = $case['kernel_class'] ?? AppKernel::class;
@@ -1136,6 +1164,21 @@ foreach ($case['kernels'] as $key => [$rootConfig, $environment, $debug]) {
             ];
             $runKernel->shutdown();
         }
+    }
+    // NotificationTest: the events and messages of /send_notification.
+    if (isset($case['notifier_runs'])) {
+        $runKernel = new $kernelClass($varDir, $testCase, $rootConfig, $environment, $debug);
+        $runKernel->boot();
+        $client = $runKernel->getContainer()->get('test.client');
+        $client->request('GET', '/send_notification');
+        $events = $client->getContainer()->get('notifier.notification_logger_listener')->getEvents();
+        $kernels[$key]['notifier_runs'] = [
+            'status' => $client->getResponse()->getStatusCode(),
+            'transports' => $events->getTransports(),
+            'events' => array_map(static fn ($e) => ['queued' => $e->isQueued(), 'message_class' => $e->getMessage()::class], $events->getEvents()),
+            'messages' => array_map(static fn ($m) => ['class' => $m::class, 'subject' => $m->getSubject(), 'transport' => $m->getTransport()], $events->getMessages()),
+        ];
+        $runKernel->shutdown();
     }
     // TypeInfoTest: what type_info.resolver gives for Dummy's properties
     // and the type strings.
