@@ -68,6 +68,19 @@ impl JsonStreamReader {
         }
     }
 
+    /// The reader with `$configCacheFactory`.
+    #[cfg(feature = "config")]
+    #[must_use]
+    pub fn with_cache_factory(
+        mut self,
+        cache_factory: Option<crate::streamer_dumper::CacheFactory>,
+    ) -> Self {
+        self.stream_reader_generator = self
+            .stream_reader_generator
+            .with_cache_factory(cache_factory);
+        self
+    }
+
     /// `JsonStreamReader::create($transformers, $streamReadersDir)`.
     pub fn create(
         transformers: Vec<(String, Transformer)>,

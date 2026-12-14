@@ -12,13 +12,17 @@
 
 mod attribute;
 mod bodies;
+mod cache_warmer;
 mod data_model;
 mod declared;
+#[cfg(feature = "dependency-injection")]
+mod dependency_injection;
 mod fixtures;
 mod json_stream_reader_test;
 mod json_stream_writer_test;
 mod mapping;
 mod read;
+mod streamer_dumper_test;
 mod support;
 mod transformer;
 mod value_transformer;
