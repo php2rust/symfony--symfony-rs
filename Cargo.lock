@@ -4144,6 +4144,7 @@ dependencies = [
  "php2rust-value",
  "phpstan-phpdoc-parser",
  "serde_json",
+ "symfony-dependency-injection",
 ]
 
 [[package]]

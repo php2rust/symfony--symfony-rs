@@ -20,6 +20,10 @@
             "dev_requirement": true,
             "version": "8.1.9.0"
         },
+        "symfony/browser-kit": {
+            "dev_requirement": true,
+            "version": "8.1.9.0"
+        },
         "symfony/cache": {
             "dev_requirement": false,
             "version": "8.1.10.0"
@@ -131,6 +135,10 @@
         "symfony/security-core": {
             "dev_requirement": true,
             "version": "8.1.9.0"
+        },
+        "symfony/dom-crawler": {
+            "dev_requirement": true,
+            "version": "8.1.5.0"
         },
         "psr/cache": {
             "dev_requirement": false,
@@ -11206,6 +11214,300 @@
             "constants": []
         },
         {
+            "name": "Symfony\\Bundle\\FrameworkBundle\\KernelBrowser",
+            "kind": "class",
+            "internal": false,
+            "file": "ROOT/vendor/symfony/framework-bundle/KernelBrowser.php",
+            "abstract": false,
+            "final": false,
+            "parent": "Symfony\\Component\\HttpKernel\\HttpKernelBrowser",
+            "interfaces": [],
+            "traits": [],
+            "doc": "/**\n * Simulates a browser and makes requests to a Kernel object.\n *\n * @author Fabien Potencier <fabien@symfony.com>\n */",
+            "attributes": [],
+            "methods": [
+                {
+                    "name": "__construct",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "kernel",
+                            "type": "Symfony\\Component\\HttpKernel\\KernelInterface",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "server",
+                            "type": "array",
+                            "default": [
+                                "array",
+                                []
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "history",
+                            "type": "?Symfony\\Component\\BrowserKit\\History",
+                            "default": [
+                                "null"
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "cookieJar",
+                            "type": "?Symfony\\Component\\BrowserKit\\CookieJar",
+                            "default": [
+                                "null"
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": null,
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "getContainer",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [],
+                    "return": "Symfony\\Component\\DependencyInjection\\ContainerInterface",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "getKernel",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [],
+                    "return": "Symfony\\Component\\HttpKernel\\KernelInterface",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "getProfile",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [],
+                    "return": "Symfony\\Component\\HttpKernel\\Profiler\\Profile|false|null",
+                    "doc": "/**\n     * Gets the profile associated with the current Response.\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "getSession",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [],
+                    "return": "?Symfony\\Component\\HttpFoundation\\Session\\SessionInterface",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "enableProfiler",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [],
+                    "return": "void",
+                    "doc": "/**\n     * Enables the profiler for the very next request.\n     *\n     * If the profiler is not enabled, the call to this method does nothing.\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "disableReboot",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [],
+                    "return": "void",
+                    "doc": "/**\n     * Disables kernel reboot between requests.\n     *\n     * By default, the Client reboots the Kernel for each request. This method\n     * allows to keep the same kernel across requests.\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "enableReboot",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [],
+                    "return": "void",
+                    "doc": "/**\n     * Enables kernel reboot between requests.\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "loginUser",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "user",
+                            "type": "object",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "firewallContext",
+                            "type": "string",
+                            "default": [
+                                "string",
+                                "bWFpbg=="
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "tokenAttributes",
+                            "type": "array",
+                            "default": [
+                                "array",
+                                []
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "static",
+                    "doc": "/**\n     * @param UserInterface        $user\n     * @param array<string, mixed> $tokenAttributes\n     *\n     * @return $this\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "doRequest",
+                    "returns": null,
+                    "visibility": "protected",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "request",
+                            "type": "object",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "Symfony\\Component\\HttpFoundation\\Response",
+                    "doc": "/**\n     * @param Request $request\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "doRequestInProcess",
+                    "returns": null,
+                    "visibility": "protected",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "request",
+                            "type": "object",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "Symfony\\Component\\HttpFoundation\\Response",
+                    "doc": "/**\n     * @param Request $request\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "getScript",
+                    "returns": null,
+                    "visibility": "protected",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "request",
+                            "type": "object",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "string",
+                    "doc": "/**\n     * Returns the script to execute when the request must be insulated.\n     *\n     * It assumes that the autoloader is named 'autoload.php' and that it is\n     * stored in the same directory as the kernel (this is the case for the\n     * Symfony Standard Edition). If this is not your case, create your own\n     * client and override this method.\n     *\n     * @param Request $request\n     */",
+                    "attributes": []
+                }
+            ],
+            "properties": [
+                {
+                    "name": "hasPerformedRequest",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": false,
+                    "type": "bool",
+                    "attributes": [],
+                    "default": [
+                        "bool",
+                        false
+                    ]
+                },
+                {
+                    "name": "profiler",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": false,
+                    "type": "bool",
+                    "attributes": [],
+                    "default": [
+                        "bool",
+                        false
+                    ]
+                },
+                {
+                    "name": "reboot",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": false,
+                    "type": "bool",
+                    "attributes": [],
+                    "default": [
+                        "bool",
+                        true
+                    ]
+                }
+            ],
+            "constants": []
+        },
+        {
             "name": "Symfony\\Bundle\\FrameworkBundle\\Routing\\AttributeRouteControllerLoader",
             "kind": "class",
             "internal": false,
@@ -13418,6 +13720,1764 @@
                     "type": "string",
                     "attributes": [],
                     "default": null
+                }
+            ],
+            "constants": []
+        },
+        {
+            "name": "Symfony\\Component\\BrowserKit\\AbstractBrowser",
+            "kind": "class",
+            "internal": false,
+            "file": "ROOT/vendor/symfony/browser-kit/AbstractBrowser.php",
+            "abstract": true,
+            "final": false,
+            "parent": null,
+            "interfaces": [],
+            "traits": [],
+            "doc": "/**\n * Simulates a browser.\n *\n * To make the actual request, you need to implement the doRequest() method.\n *\n * If you want to be able to run requests in their own process (insulated flag),\n * you need to also implement the getScript() method.\n *\n * @author Fabien Potencier <fabien@symfony.com>\n *\n * @template TRequest of object\n * @template TResponse of object\n */",
+            "attributes": [],
+            "methods": [
+                {
+                    "name": "__construct",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "server",
+                            "type": "array",
+                            "default": [
+                                "array",
+                                []
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "history",
+                            "type": "?Symfony\\Component\\BrowserKit\\History",
+                            "default": [
+                                "null"
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "cookieJar",
+                            "type": "?Symfony\\Component\\BrowserKit\\CookieJar",
+                            "default": [
+                                "null"
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": null,
+                    "doc": "/**\n     * @param array $server The server parameters (equivalent of $_SERVER)\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "followRedirects",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "followRedirects",
+                            "type": "bool",
+                            "default": [
+                                "bool",
+                                true
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "void",
+                    "doc": "/**\n     * Sets whether to automatically follow redirects or not.\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "followMetaRefresh",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "followMetaRefresh",
+                            "type": "bool",
+                            "default": [
+                                "bool",
+                                true
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "void",
+                    "doc": "/**\n     * Sets whether to automatically follow meta refresh redirects or not.\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "isFollowingRedirects",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [],
+                    "return": "bool",
+                    "doc": "/**\n     * Returns whether client automatically follows redirects or not.\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "setMaxRedirects",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "maxRedirects",
+                            "type": "int",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "void",
+                    "doc": "/**\n     * Sets the maximum number of redirects that crawler can follow.\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "getMaxRedirects",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [],
+                    "return": "int",
+                    "doc": "/**\n     * Returns the maximum number of redirects that crawler can follow.\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "insulate",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "insulated",
+                            "type": "bool",
+                            "default": [
+                                "bool",
+                                true
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "void",
+                    "doc": "/**\n     * Sets the insulated flag.\n     *\n     * @throws LogicException When Symfony Process Component is not installed\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "setServerParameters",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "server",
+                            "type": "array",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "void",
+                    "doc": "/**\n     * Sets server parameters.\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "setServerParameter",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "key",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "value",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "void",
+                    "doc": "/**\n     * Sets single server parameter.\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "getServerParameter",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "key",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "default",
+                            "type": "mixed",
+                            "default": [
+                                "string",
+                                ""
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "mixed",
+                    "doc": "/**\n     * Gets single server parameter for specified key.\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "xmlHttpRequest",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "method",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "uri",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "parameters",
+                            "type": "array",
+                            "default": [
+                                "array",
+                                []
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "files",
+                            "type": "array",
+                            "default": [
+                                "array",
+                                []
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "server",
+                            "type": "array",
+                            "default": [
+                                "array",
+                                []
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "content",
+                            "type": "?string",
+                            "default": [
+                                "null"
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "changeHistory",
+                            "type": "bool",
+                            "default": [
+                                "bool",
+                                true
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "Symfony\\Component\\DomCrawler\\Crawler",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "jsonRequest",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "method",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "uri",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "parameters",
+                            "type": "array",
+                            "default": [
+                                "array",
+                                []
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "server",
+                            "type": "array",
+                            "default": [
+                                "array",
+                                []
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "changeHistory",
+                            "type": "bool",
+                            "default": [
+                                "bool",
+                                true
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "Symfony\\Component\\DomCrawler\\Crawler",
+                    "doc": "/**\n     * Converts the request parameters into a JSON string and uses it as request content.\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "getHistory",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [],
+                    "return": "Symfony\\Component\\BrowserKit\\History",
+                    "doc": "/**\n     * Returns the History instance.\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "getCookieJar",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [],
+                    "return": "Symfony\\Component\\BrowserKit\\CookieJar",
+                    "doc": "/**\n     * Returns the CookieJar instance.\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "getCrawler",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [],
+                    "return": "Symfony\\Component\\DomCrawler\\Crawler",
+                    "doc": "/**\n     * Returns the current Crawler instance.\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "wrapContent",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "pattern",
+                            "type": "string|false",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "void",
+                    "doc": "/**\n     * Sets the content wrapper format.\n     *\n     * @example <table>%s</table>\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "getInternalResponse",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [],
+                    "return": "Symfony\\Component\\BrowserKit\\Response",
+                    "doc": "/**\n     * Returns the current BrowserKit Response instance.\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "getResponse",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [],
+                    "return": "object",
+                    "doc": "/**\n     * Returns the current origin response instance.\n     *\n     * The origin response is the response instance that is returned\n     * by the code that handles requests.\n     *\n     * @psalm-return TResponse\n     *\n     * @see doRequest()\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "getInternalRequest",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [],
+                    "return": "Symfony\\Component\\BrowserKit\\Request",
+                    "doc": "/**\n     * Returns the current BrowserKit Request instance.\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "getRequest",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [],
+                    "return": "object",
+                    "doc": "/**\n     * Returns the current origin Request instance.\n     *\n     * The origin request is the request instance that is sent\n     * to the code that handles requests.\n     *\n     * @psalm-return TRequest\n     *\n     * @see doRequest()\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "click",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "link",
+                            "type": "Symfony\\Component\\DomCrawler\\Link",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "serverParameters",
+                            "type": "array",
+                            "default": [
+                                "array",
+                                []
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "Symfony\\Component\\DomCrawler\\Crawler",
+                    "doc": "/**\n     * Clicks on a given link.\n     *\n     * @param array $serverParameters An array of server parameters\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "clickLink",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "linkText",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "serverParameters",
+                            "type": "array",
+                            "default": [
+                                "array",
+                                []
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "Symfony\\Component\\DomCrawler\\Crawler",
+                    "doc": "/**\n     * Clicks the first link (or clickable image) that contains the given text.\n     *\n     * @param string $linkText         The text of the link or the alt attribute of the clickable image\n     * @param array  $serverParameters An array of server parameters\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "submit",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "form",
+                            "type": "Symfony\\Component\\DomCrawler\\Form",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "values",
+                            "type": "array",
+                            "default": [
+                                "array",
+                                []
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "serverParameters",
+                            "type": "array",
+                            "default": [
+                                "array",
+                                []
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "Symfony\\Component\\DomCrawler\\Crawler",
+                    "doc": "/**\n     * Submits a form.\n     *\n     * @param array $values           An array of form field values\n     * @param array $serverParameters An array of server parameters\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "submitForm",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "button",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "fieldValues",
+                            "type": "array",
+                            "default": [
+                                "array",
+                                []
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "method",
+                            "type": "string",
+                            "default": [
+                                "string",
+                                "UE9TVA=="
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "serverParameters",
+                            "type": "array",
+                            "default": [
+                                "array",
+                                []
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "Symfony\\Component\\DomCrawler\\Crawler",
+                    "doc": "/**\n     * Finds the first form that contains a button with the given content and\n     * uses it to submit the given form field values.\n     *\n     * @param string $button           The text content, id, value or name of the form <button> or <input type=\"submit\">\n     * @param array  $fieldValues      Use this syntax: ['my_form[name]' => '...', 'my_form[email]' => '...']\n     * @param string $method           The HTTP method used to submit the form\n     * @param array  $serverParameters These values override the ones stored in $_SERVER (HTTP headers must include an HTTP_ prefix as PHP does)\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "request",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "method",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "uri",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "parameters",
+                            "type": "array",
+                            "default": [
+                                "array",
+                                []
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "files",
+                            "type": "array",
+                            "default": [
+                                "array",
+                                []
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "server",
+                            "type": "array",
+                            "default": [
+                                "array",
+                                []
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "content",
+                            "type": "?string",
+                            "default": [
+                                "null"
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "changeHistory",
+                            "type": "bool",
+                            "default": [
+                                "bool",
+                                true
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "Symfony\\Component\\DomCrawler\\Crawler",
+                    "doc": "/**\n     * Calls a URI.\n     *\n     * @param string $method        The request method\n     * @param string $uri           The URI to fetch\n     * @param array  $parameters    The Request parameters\n     * @param array  $files         The files\n     * @param array  $server        The server parameters (HTTP headers are referenced with an HTTP_ prefix as PHP does)\n     * @param string $content       The raw body data\n     * @param bool   $changeHistory Whether to update the history or not (only used internally for back(), forward(), and reload())\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "doRequestInProcess",
+                    "returns": null,
+                    "visibility": "protected",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "request",
+                            "type": "object",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "object",
+                    "doc": "/**\n     * Makes a request in another process.\n     *\n     * @psalm-param TRequest $request\n     *\n     * @psalm-return TResponse\n     *\n     * @throws \\RuntimeException When processing returns exit code\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "doRequest",
+                    "returns": null,
+                    "visibility": "protected",
+                    "static": false,
+                    "abstract": true,
+                    "parameters": [
+                        {
+                            "name": "request",
+                            "type": "object",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "object",
+                    "doc": "/**\n     * Makes a request.\n     *\n     * @psalm-param TRequest $request\n     *\n     * @psalm-return TResponse\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "getScript",
+                    "returns": null,
+                    "visibility": "protected",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "request",
+                            "type": "object",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "string",
+                    "doc": "/**\n     * Returns the script to execute when the request must be insulated.\n     *\n     * @param object $request An origin request instance\n     *\n     * @psalm-param TRequest $request\n     *\n     * @throws LogicException When this abstract class is not implemented\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "filterRequest",
+                    "returns": null,
+                    "visibility": "protected",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "request",
+                            "type": "Symfony\\Component\\BrowserKit\\Request",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "object",
+                    "doc": "/**\n     * Filters the BrowserKit request to the origin one.\n     *\n     * @psalm-return TRequest\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "filterResponse",
+                    "returns": null,
+                    "visibility": "protected",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "response",
+                            "type": "object",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "Symfony\\Component\\BrowserKit\\Response",
+                    "doc": "/**\n     * Filters the origin response to the BrowserKit one.\n     *\n     * @psalm-param TResponse $response\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "createCrawlerFromContent",
+                    "returns": null,
+                    "visibility": "protected",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "uri",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "content",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "type",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "?Symfony\\Component\\DomCrawler\\Crawler",
+                    "doc": "/**\n     * Creates a crawler.\n     *\n     * This method returns null if the DomCrawler component is not available.\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "back",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [],
+                    "return": "Symfony\\Component\\DomCrawler\\Crawler",
+                    "doc": "/**\n     * Goes back in the browser history.\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "forward",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [],
+                    "return": "Symfony\\Component\\DomCrawler\\Crawler",
+                    "doc": "/**\n     * Goes forward in the browser history.\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "reload",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [],
+                    "return": "Symfony\\Component\\DomCrawler\\Crawler",
+                    "doc": "/**\n     * Reloads the current browser.\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "followRedirect",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [],
+                    "return": "Symfony\\Component\\DomCrawler\\Crawler",
+                    "doc": "/**\n     * Follow redirects?\n     *\n     * @throws LogicException If request was not a redirect\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "getMetaRefreshUrl",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [],
+                    "return": "?string",
+                    "doc": "/**\n     * @see https://dev.w3.org/html5/spec-preview/the-meta-element.html#attr-meta-http-equiv-refresh\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "restart",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [],
+                    "return": "void",
+                    "doc": "/**\n     * Restarts the client.\n     *\n     * It flushes history and all cookies.\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "getAbsoluteUri",
+                    "returns": null,
+                    "visibility": "protected",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "uri",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "string",
+                    "doc": "/**\n     * Takes a URI and converts it to absolute if it is not already absolute.\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "requestFromRequest",
+                    "returns": null,
+                    "visibility": "protected",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "request",
+                            "type": "Symfony\\Component\\BrowserKit\\Request",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "changeHistory",
+                            "type": "bool",
+                            "default": [
+                                "bool",
+                                true
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "Symfony\\Component\\DomCrawler\\Crawler",
+                    "doc": "/**\n     * Makes a request from a Request object directly.\n     *\n     * @param bool $changeHistory Whether to update the history or not (only used internally for back(), forward(), and reload())\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "updateServerFromUri",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "server",
+                            "type": "array",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "uri",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "array",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "extractHost",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "uri",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "?string",
+                    "doc": null,
+                    "attributes": []
+                }
+            ],
+            "properties": [
+                {
+                    "name": "history",
+                    "visibility": "protected",
+                    "static": false,
+                    "readonly": false,
+                    "type": "Symfony\\Component\\BrowserKit\\History",
+                    "attributes": [],
+                    "default": null
+                },
+                {
+                    "name": "cookieJar",
+                    "visibility": "protected",
+                    "static": false,
+                    "readonly": false,
+                    "type": "Symfony\\Component\\BrowserKit\\CookieJar",
+                    "attributes": [],
+                    "default": null
+                },
+                {
+                    "name": "server",
+                    "visibility": "protected",
+                    "static": false,
+                    "readonly": false,
+                    "type": "array",
+                    "attributes": [],
+                    "default": [
+                        "array",
+                        []
+                    ]
+                },
+                {
+                    "name": "internalRequest",
+                    "visibility": "protected",
+                    "static": false,
+                    "readonly": false,
+                    "type": "Symfony\\Component\\BrowserKit\\Request",
+                    "attributes": [],
+                    "default": null
+                },
+                {
+                    "name": "request",
+                    "visibility": "protected",
+                    "static": false,
+                    "readonly": false,
+                    "type": "object",
+                    "attributes": [],
+                    "default": null
+                },
+                {
+                    "name": "internalResponse",
+                    "visibility": "protected",
+                    "static": false,
+                    "readonly": false,
+                    "type": "Symfony\\Component\\BrowserKit\\Response",
+                    "attributes": [],
+                    "default": null
+                },
+                {
+                    "name": "response",
+                    "visibility": "protected",
+                    "static": false,
+                    "readonly": false,
+                    "type": "object",
+                    "attributes": [],
+                    "default": null
+                },
+                {
+                    "name": "crawler",
+                    "visibility": "protected",
+                    "static": false,
+                    "readonly": false,
+                    "type": "Symfony\\Component\\DomCrawler\\Crawler",
+                    "attributes": [],
+                    "default": null
+                },
+                {
+                    "name": "wrapContentPattern",
+                    "visibility": "protected",
+                    "static": false,
+                    "readonly": false,
+                    "type": "string|false",
+                    "attributes": [],
+                    "default": [
+                        "bool",
+                        false
+                    ]
+                },
+                {
+                    "name": "insulated",
+                    "visibility": "protected",
+                    "static": false,
+                    "readonly": false,
+                    "type": "bool",
+                    "attributes": [],
+                    "default": [
+                        "bool",
+                        false
+                    ]
+                },
+                {
+                    "name": "redirect",
+                    "visibility": "protected",
+                    "static": false,
+                    "readonly": false,
+                    "type": "?string",
+                    "attributes": [],
+                    "default": null
+                },
+                {
+                    "name": "followRedirects",
+                    "visibility": "protected",
+                    "static": false,
+                    "readonly": false,
+                    "type": "bool",
+                    "attributes": [],
+                    "default": [
+                        "bool",
+                        true
+                    ]
+                },
+                {
+                    "name": "followMetaRefresh",
+                    "visibility": "protected",
+                    "static": false,
+                    "readonly": false,
+                    "type": "bool",
+                    "attributes": [],
+                    "default": [
+                        "bool",
+                        false
+                    ]
+                },
+                {
+                    "name": "maxRedirects",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": false,
+                    "type": "int",
+                    "attributes": [],
+                    "default": [
+                        "int",
+                        -1
+                    ]
+                },
+                {
+                    "name": "redirectCount",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": false,
+                    "type": "int",
+                    "attributes": [],
+                    "default": [
+                        "int",
+                        0
+                    ]
+                },
+                {
+                    "name": "redirects",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": false,
+                    "type": "array",
+                    "attributes": [],
+                    "default": [
+                        "array",
+                        []
+                    ]
+                },
+                {
+                    "name": "isMainRequest",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": false,
+                    "type": "bool",
+                    "attributes": [],
+                    "default": [
+                        "bool",
+                        true
+                    ]
+                }
+            ],
+            "constants": []
+        },
+        {
+            "name": "Symfony\\Component\\BrowserKit\\CookieJar",
+            "kind": "class",
+            "internal": false,
+            "file": "ROOT/vendor/symfony/browser-kit/CookieJar.php",
+            "abstract": false,
+            "final": false,
+            "parent": null,
+            "interfaces": [],
+            "traits": [],
+            "doc": "/**\n * CookieJar.\n *\n * @author Fabien Potencier <fabien@symfony.com>\n */",
+            "attributes": [],
+            "methods": [
+                {
+                    "name": "set",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "cookie",
+                            "type": "Symfony\\Component\\BrowserKit\\Cookie",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "void",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "get",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "name",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "path",
+                            "type": "string",
+                            "default": [
+                                "string",
+                                "Lw=="
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "domain",
+                            "type": "?string",
+                            "default": [
+                                "null"
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "?Symfony\\Component\\BrowserKit\\Cookie",
+                    "doc": "/**\n     * Gets a cookie by name.\n     *\n     * When several cookies match, the one with the longest path is returned,\n     * then the one with the most specific domain.\n     *\n     * You should never use an empty domain, but if you do so,\n     * this method matches cookies of any domain (this behavior ensures\n     * a BC behavior with previous versions of Symfony).\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "expire",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "name",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "path",
+                            "type": "?string",
+                            "default": [
+                                "string",
+                                "Lw=="
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "domain",
+                            "type": "?string",
+                            "default": [
+                                "null"
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "void",
+                    "doc": "/**\n     * Removes a cookie by name.\n     *\n     * You should never use an empty domain, but if you do so,\n     * all cookies for the given name/path expire (this behavior\n     * ensures a BC behavior with previous versions of Symfony).\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "clear",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [],
+                    "return": "void",
+                    "doc": "/**\n     * Removes all the cookies from the jar.\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "updateFromSetCookie",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "setCookies",
+                            "type": "array",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "uri",
+                            "type": "?string",
+                            "default": [
+                                "null"
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "void",
+                    "doc": "/**\n     * Updates the cookie jar from a response Set-Cookie headers.\n     *\n     * @param string[] $setCookies Set-Cookie headers from an HTTP response\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "updateFromResponse",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "response",
+                            "type": "Symfony\\Component\\BrowserKit\\Response",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "uri",
+                            "type": "?string",
+                            "default": [
+                                "null"
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "void",
+                    "doc": "/**\n     * Updates the cookie jar from a Response object.\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "all",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [],
+                    "return": "array",
+                    "doc": "/**\n     * Returns not yet expired cookies.\n     *\n     * @return Cookie[]\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "allValues",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "uri",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "returnsRawValue",
+                            "type": "bool",
+                            "default": [
+                                "bool",
+                                false
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "array",
+                    "doc": "/**\n     * Returns not yet expired cookie values for the given URI.\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "allRawValues",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "uri",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "array",
+                    "doc": "/**\n     * Returns not yet expired raw cookie values for the given URI.\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "flushExpiredCookies",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [],
+                    "return": "void",
+                    "doc": "/**\n     * Removes all expired cookies.\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "isMoreSpecific",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": true,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "cookie",
+                            "type": "Symfony\\Component\\BrowserKit\\Cookie",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "other",
+                            "type": "Symfony\\Component\\BrowserKit\\Cookie",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "bool",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "pathMatches",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": true,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "cookiePath",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "requestPath",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "bool",
+                    "doc": null,
+                    "attributes": []
+                }
+            ],
+            "properties": [
+                {
+                    "name": "cookieJar",
+                    "visibility": "protected",
+                    "static": false,
+                    "readonly": false,
+                    "type": "array",
+                    "attributes": [],
+                    "default": [
+                        "array",
+                        []
+                    ]
+                }
+            ],
+            "constants": []
+        },
+        {
+            "name": "Symfony\\Component\\BrowserKit\\History",
+            "kind": "class",
+            "internal": false,
+            "file": "ROOT/vendor/symfony/browser-kit/History.php",
+            "abstract": false,
+            "final": false,
+            "parent": null,
+            "interfaces": [],
+            "traits": [],
+            "doc": "/**\n * History.\n *\n * @author Fabien Potencier <fabien@symfony.com>\n */",
+            "attributes": [],
+            "methods": [
+                {
+                    "name": "clear",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [],
+                    "return": "void",
+                    "doc": "/**\n     * Clears the history.\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "add",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "request",
+                            "type": "Symfony\\Component\\BrowserKit\\Request",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "void",
+                    "doc": "/**\n     * Adds a Request to the history.\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "isEmpty",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [],
+                    "return": "bool",
+                    "doc": "/**\n     * Returns true if the history is empty.\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "isFirstPage",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [],
+                    "return": "bool",
+                    "doc": "/**\n     * Returns true if the stack is on the first page.\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "isLastPage",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [],
+                    "return": "bool",
+                    "doc": "/**\n     * Returns true if the stack is on the last page.\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "back",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [],
+                    "return": "Symfony\\Component\\BrowserKit\\Request",
+                    "doc": "/**\n     * Goes back in the history.\n     *\n     * @throws LogicException if the stack is already on the first page\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "forward",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [],
+                    "return": "Symfony\\Component\\BrowserKit\\Request",
+                    "doc": "/**\n     * Goes forward in the history.\n     *\n     * @throws LogicException if the stack is already on the last page\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "current",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [],
+                    "return": "Symfony\\Component\\BrowserKit\\Request",
+                    "doc": "/**\n     * Returns the current element in the history.\n     *\n     * @throws LogicException if the stack is empty\n     */",
+                    "attributes": []
+                }
+            ],
+            "properties": [
+                {
+                    "name": "stack",
+                    "visibility": "protected",
+                    "static": false,
+                    "readonly": false,
+                    "type": "array",
+                    "attributes": [],
+                    "default": [
+                        "array",
+                        []
+                    ]
+                },
+                {
+                    "name": "position",
+                    "visibility": "protected",
+                    "static": false,
+                    "readonly": false,
+                    "type": "int",
+                    "attributes": [],
+                    "default": [
+                        "int",
+                        -1
+                    ]
                 }
             ],
             "constants": []
@@ -94320,6 +96380,260 @@
                     "static": false,
                     "readonly": false,
                     "type": "bool",
+                    "attributes": [],
+                    "default": null
+                }
+            ],
+            "constants": []
+        },
+        {
+            "name": "Symfony\\Component\\HttpKernel\\HttpKernelBrowser",
+            "kind": "class",
+            "internal": false,
+            "file": "ROOT/vendor/symfony/http-kernel/HttpKernelBrowser.php",
+            "abstract": false,
+            "final": false,
+            "parent": "Symfony\\Component\\BrowserKit\\AbstractBrowser",
+            "interfaces": [],
+            "traits": [],
+            "doc": "/**\n * Simulates a browser and makes requests to an HttpKernel instance.\n *\n * @author Fabien Potencier <fabien@symfony.com>\n *\n * @template-extends AbstractBrowser<Request, Response>\n */",
+            "attributes": [],
+            "methods": [
+                {
+                    "name": "__construct",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "kernel",
+                            "type": "Symfony\\Component\\HttpKernel\\HttpKernelInterface",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "server",
+                            "type": "array",
+                            "default": [
+                                "array",
+                                []
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "history",
+                            "type": "?Symfony\\Component\\BrowserKit\\History",
+                            "default": [
+                                "null"
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "cookieJar",
+                            "type": "?Symfony\\Component\\BrowserKit\\CookieJar",
+                            "default": [
+                                "null"
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": null,
+                    "doc": "/**\n     * @param array $server The server parameters (equivalent of $_SERVER)\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "catchExceptions",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "catchExceptions",
+                            "type": "bool",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "void",
+                    "doc": "/**\n     * Sets whether to catch exceptions when the kernel is handling a request.\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "doRequest",
+                    "returns": null,
+                    "visibility": "protected",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "request",
+                            "type": "object",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "Symfony\\Component\\HttpFoundation\\Response",
+                    "doc": "/**\n     * @param Request $request\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "getScript",
+                    "returns": null,
+                    "visibility": "protected",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "request",
+                            "type": "object",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "string",
+                    "doc": "/**\n     * @param Request $request\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "getHandleScript",
+                    "returns": null,
+                    "visibility": "protected",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [],
+                    "return": "string",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "filterRequest",
+                    "returns": null,
+                    "visibility": "protected",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "request",
+                            "type": "Symfony\\Component\\BrowserKit\\Request",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "Symfony\\Component\\HttpFoundation\\Request",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "filterFiles",
+                    "returns": null,
+                    "visibility": "protected",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "files",
+                            "type": "array",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "array",
+                    "doc": "/**\n     * Filters an array of files.\n     *\n     * This method created test instances of UploadedFile so that the move()\n     * method can be called on those instances.\n     *\n     * If the size of a file is greater than the allowed size (from php.ini) then\n     * an invalid UploadedFile is returned with an error set to UPLOAD_ERR_INI_SIZE.\n     *\n     * @see UploadedFile\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "filterResponse",
+                    "returns": null,
+                    "visibility": "protected",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "response",
+                            "type": "object",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "Symfony\\Component\\BrowserKit\\Response",
+                    "doc": "/**\n     * @param Response $response\n     */",
+                    "attributes": []
+                }
+            ],
+            "properties": [
+                {
+                    "name": "catchExceptions",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": false,
+                    "type": "bool",
+                    "attributes": [],
+                    "default": [
+                        "bool",
+                        true
+                    ]
+                },
+                {
+                    "name": "sentResponse",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": false,
+                    "type": "?object",
+                    "attributes": [],
+                    "default": [
+                        "null"
+                    ]
+                },
+                {
+                    "name": "sentContent",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": false,
+                    "type": "string",
+                    "attributes": [],
+                    "default": [
+                        "string",
+                        ""
+                    ]
+                },
+                {
+                    "name": "kernel",
+                    "visibility": "protected",
+                    "static": false,
+                    "readonly": false,
+                    "type": "Symfony\\Component\\HttpKernel\\HttpKernelInterface",
                     "attributes": [],
                     "default": null
                 }

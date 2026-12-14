@@ -13,7 +13,8 @@
 //
 // Test cases:
 // - "TestServiceContainer" (TestServiceContainerTest,
-//   KernelTestCaseFreshCacheTest): var directory
+//   KernelTestCaseFreshCacheTest, KernelBrowserTest's functional test):
+//   symfony/browser-kit installed (test.client), var directory
 //   "FBTestServiceContainerTest", the root configs config.yml (environment
 //   "fbtestservicecontainertesttestservicecontainer"), test_disabled.yml
 //   (environment "test_disabled"), both without debug, and config.yml with
@@ -123,7 +124,7 @@ $attributeRoutes = [
 ];
 $cases = [
     'TestServiceContainer' => [
-        'requires' => [],
+        'requires' => ['symfony/browser-kit'],
         'var_dir' => 'FBTestServiceContainerTest',
         'kernels' => [
             'config.yml' => ['config.yml', 'fbtestservicecontainertesttestservicecontainer', false],
@@ -501,6 +502,15 @@ $cases = [
         ],
         // UidTest's requests, with fixed ids instead of new ones.
         'uid_runs' => true,
+    ],
+    'TypeInfo' => [
+        'requires' => ['symfony/type-info', 'phpstan/phpdoc-parser'],
+        'var_dir' => 'FBTypeInfoTest',
+        'kernels' => [
+            'config.yml' => ['config.yml', 'fbtypeinfotesttypeinfo', false],
+        ],
+        // TypeInfoTest's resolutions, as strings.
+        'type_info_runs' => true,
     ],
     'ConsoleProfiler' => [
         'requires' => ['symfony/console', 'symfony/stopwatch'],
@@ -995,6 +1005,18 @@ foreach ($case['kernels'] as $key => [$rootConfig, $environment, $debug]) {
             }
         }
         $runKernel->shutdown();
+    }
+    // TypeInfoTest: what type_info.resolver gives for Dummy's properties
+    // and the type strings.
+    if (isset($case['type_info_runs'])) {
+        $resolver = $container->get('test.service_container')->get('type_info.resolver');
+        $dummy = Symfony\Bundle\FrameworkBundle\Tests\Functional\app\TypeInfo\Dummy::class;
+        $kernels[$key]['type_info_runs'] = [
+            'name' => (string) $resolver->resolve(new ReflectionProperty($dummy, 'name')),
+            'int' => (string) $resolver->resolve('int'),
+            'customAlias' => (string) $resolver->resolve(new ReflectionProperty($dummy, 'customAlias')),
+            'CustomAlias' => (string) $resolver->resolve('CustomAlias'),
+        ];
     }
     // The completions of a command, as CommandCompletionTester gives them.
     foreach ($case['completions'] ?? [] as $name => $inputs) {
