@@ -2777,8 +2777,12 @@ crates/json-streamer/src/mapping/read/date_time_type_property_metadata_loader.rs
 crates/json-streamer/src/mapping/write/attribute_property_metadata_loader.rs	symfony/json-streamer	Mapping/Write/AttributePropertyMetadataLoader.php	20acdd40b0e2f1703b522a045488e9a494c7601d
 crates/json-streamer/src/mapping/write/date_time_type_property_metadata_loader.rs	symfony/json-streamer	Mapping/Write/DateTimeTypePropertyMetadataLoader.php	20acdd40b0e2f1703b522a045488e9a494c7601d
 crates/json-streamer/src/read/decoder.rs	symfony/json-streamer	Read/Decoder.php	20acdd40b0e2f1703b522a045488e9a494c7601d
+crates/json-streamer/src/read/instantiator.rs	symfony/json-streamer	Read/Instantiator.php	20acdd40b0e2f1703b522a045488e9a494c7601d
+crates/json-streamer/src/read/lazy_instantiator.rs	symfony/json-streamer	Read/LazyInstantiator.php	20acdd40b0e2f1703b522a045488e9a494c7601d
 crates/json-streamer/src/read/lexer.rs	symfony/json-streamer	Read/Lexer.php	20acdd40b0e2f1703b522a045488e9a494c7601d
+crates/json-streamer/src/read/php_generator.rs	symfony/json-streamer	Read/PhpGenerator.php	20acdd40b0e2f1703b522a045488e9a494c7601d
 crates/json-streamer/src/read/splitter.rs	symfony/json-streamer	Read/Splitter.php	20acdd40b0e2f1703b522a045488e9a494c7601d
+crates/json-streamer/src/read/stream_reader_generator.rs	symfony/json-streamer	Read/StreamReaderGenerator.php	20acdd40b0e2f1703b522a045488e9a494c7601d
 crates/json-streamer/src/streamer_dumper.rs	symfony/json-streamer	StreamerDumper.php	20acdd40b0e2f1703b522a045488e9a494c7601d
 crates/json-streamer/src/transformer/date_interval_value_object_transformer.rs	symfony/json-streamer	Transformer/DateIntervalValueObjectTransformer.php	20acdd40b0e2f1703b522a045488e9a494c7601d
 crates/json-streamer/src/transformer/date_time_value_object_transformer.rs	symfony/json-streamer	Transformer/DateTimeValueObjectTransformer.php	20acdd40b0e2f1703b522a045488e9a494c7601d
@@ -2800,8 +2804,11 @@ crates/json-streamer/tests/mapping/property_metadata_loader_test.rs	symfony/json
 crates/json-streamer/tests/mapping/read/attribute_property_metadata_loader_test.rs	symfony/json-streamer	Tests/Mapping/Read/AttributePropertyMetadataLoaderTest.php	20acdd40b0e2f1703b522a045488e9a494c7601d
 crates/json-streamer/tests/mapping/write/attribute_property_metadata_loader_test.rs	symfony/json-streamer	Tests/Mapping/Write/AttributePropertyMetadataLoaderTest.php	20acdd40b0e2f1703b522a045488e9a494c7601d
 crates/json-streamer/tests/read/decoder_test.rs	symfony/json-streamer	Tests/Read/DecoderTest.php	20acdd40b0e2f1703b522a045488e9a494c7601d
+crates/json-streamer/tests/read/instantiator_test.rs	symfony/json-streamer	Tests/Read/InstantiatorTest.php	20acdd40b0e2f1703b522a045488e9a494c7601d
+crates/json-streamer/tests/read/lazy_instantiator_test.rs	symfony/json-streamer	Tests/Read/LazyInstantiatorTest.php	20acdd40b0e2f1703b522a045488e9a494c7601d
 crates/json-streamer/tests/read/lexer_test.rs	symfony/json-streamer	Tests/Read/LexerTest.php	20acdd40b0e2f1703b522a045488e9a494c7601d
 crates/json-streamer/tests/read/splitter_test.rs	symfony/json-streamer	Tests/Read/SplitterTest.php	20acdd40b0e2f1703b522a045488e9a494c7601d
+crates/json-streamer/tests/read/stream_reader_generator_test.rs	symfony/json-streamer	Tests/Read/StreamReaderGeneratorTest.php	20acdd40b0e2f1703b522a045488e9a494c7601d
 crates/json-streamer/tests/transformer/date_interval_value_object_transformer_test.rs	symfony/json-streamer	Tests/Transformer/DateIntervalValueObjectTransformerTest.php	20acdd40b0e2f1703b522a045488e9a494c7601d
 crates/json-streamer/tests/transformer/date_time_value_object_transformer_test.rs	symfony/json-streamer	Tests/Transformer/DateTimeValueObjectTransformerTest.php	20acdd40b0e2f1703b522a045488e9a494c7601d
 crates/json-streamer/tests/transformer/date_time_zone_value_object_transformer_test.rs	symfony/json-streamer	Tests/Transformer/DateTimeZoneValueObjectTransformerTest.php	20acdd40b0e2f1703b522a045488e9a494c7601d

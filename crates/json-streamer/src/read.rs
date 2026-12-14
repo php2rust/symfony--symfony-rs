@@ -3,5 +3,13 @@
 //! Upstream: none
 
 pub mod decoder;
+pub mod instantiator;
+pub mod lazy_instantiator;
 pub mod lexer;
+pub mod php_generator;
 pub mod splitter;
+pub mod stream_reader_generator;
+
+pub use instantiator::Instantiator;
+pub use lazy_instantiator::LazyInstantiator;
+pub use stream_reader_generator::StreamReaderGenerator;

@@ -43,7 +43,7 @@ fn stream_writers_dir(case: &str) -> String {
     dir.to_string_lossy().into_owned()
 }
 
-fn type_context_factory() -> Arc<TypeContextFactory> {
+pub(crate) fn type_context_factory() -> Arc<TypeContextFactory> {
     Arc::new(TypeContextFactory::with_string_type_resolver(
         Arc::new(StringTypeResolver::default()),
         Vec::new(),
@@ -70,11 +70,11 @@ fn default_loader() -> Arc<dyn PropertyMetadataLoaderInterface> {
     ))
 }
 
-fn object(name: &str) -> Type {
+pub(crate) fn object(name: &str) -> Type {
     Type::object_of(&model(name))
 }
 
-fn backed_enum(backing: Option<Type>) -> Type {
+pub(crate) fn backed_enum(backing: Option<Type>) -> Type {
     let backing = backing.map(|b| match b {
         Type::Builtin(b) => b,
         _ => unreachable!("a builtin type"),
@@ -82,15 +82,15 @@ fn backed_enum(backing: Option<Type>) -> Type {
     Type::enum_of(&crate::declared::fixture("Enum\\DummyBackedEnum"), backing).unwrap()
 }
 
-fn list(value: Type) -> Type {
+pub(crate) fn list(value: Type) -> Type {
     Type::list(Some(value)).unwrap()
 }
 
-fn dict(value: Type) -> Type {
+pub(crate) fn dict(value: Type) -> Type {
     Type::dict(Some(value)).unwrap()
 }
 
-fn nullable(ty: Type) -> Type {
+pub(crate) fn nullable(ty: Type) -> Type {
     Type::nullable(ty).unwrap()
 }
 
@@ -208,7 +208,7 @@ fn plain_generator(
     )
 }
 
-fn generic_loader() -> Arc<dyn PropertyMetadataLoaderInterface> {
+pub(crate) fn generic_loader() -> Arc<dyn PropertyMetadataLoaderInterface> {
     Arc::new(GenericTypePropertyMetadataLoader::new(
         Arc::new(PropertyMetadataLoader::new(type_resolver())),
         type_context_factory(),
@@ -216,7 +216,7 @@ fn generic_loader() -> Arc<dyn PropertyMetadataLoaderInterface> {
 }
 
 #[track_caller]
-fn assert_error(error: &Error, class: &str, message: &str) {
+pub(crate) fn assert_error(error: &Error, class: &str, message: &str) {
     assert!(error.is_a(class), "{error}");
     assert_eq!(message, error.message());
 }
@@ -288,7 +288,7 @@ fn testDoNotSupportDoublingGenericTypes() {
 }
 
 /// A stub loader: the same metadata for every class (`willReturn()`).
-struct Stub(Metadata);
+pub(crate) struct Stub(Metadata);
 
 impl PropertyMetadataLoaderInterface for Stub {
     fn load(&self, _class_name: &str, _options: &PhpArray, _context: &Context) -> Result<Metadata> {
@@ -296,7 +296,9 @@ impl PropertyMetadataLoaderInterface for Stub {
     }
 }
 
-fn stub(entries: Vec<(Key, PropertyMetadata)>) -> Arc<dyn PropertyMetadataLoaderInterface> {
+pub(crate) fn stub(
+    entries: Vec<(Key, PropertyMetadata)>,
+) -> Arc<dyn PropertyMetadataLoaderInterface> {
     let mut metadata = Metadata::default();
     for (key, value) in entries {
         metadata.set(key, value);
@@ -325,9 +327,9 @@ fn testThrowWhenStreamedNameCannotBeEncoded() {
 }
 
 /// A mock loader that counts its calls and records their contexts.
-struct Recording {
-    calls: Mutex<Vec<(String, Context)>>,
-    answer: fn(&str) -> Metadata,
+pub(crate) struct Recording {
+    pub(crate) calls: Mutex<Vec<(String, Context)>>,
+    pub(crate) answer: fn(&str) -> Metadata,
 }
 
 impl PropertyMetadataLoaderInterface for Recording {
@@ -392,7 +394,7 @@ fn testCallPropertyMetadataLoaderWithProperContext() {
     );
 }
 
-fn callable(parts: &[&str]) -> Closure {
+pub(crate) fn callable(parts: &[&str]) -> Closure {
     let value = if let [name] = parts {
         php_value::Value::string(*name)
     } else {

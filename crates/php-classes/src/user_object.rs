@@ -214,6 +214,15 @@ impl PhpObject for UserObject {
         Some(self.store())
     }
 
+    /// The initializer runs on the first property access. PHP keeps an
+    /// object whose initializer threw lazy, and runs the initializer again
+    /// at the next access; the initializer is run once here, and each
+    /// later access throws what it threw.
+    fn initialize_lazy(&self) -> Result<(), Thrown> {
+        self.initialize()?;
+        self.initialization_failure().map_or(Ok(()), Err)
+    }
+
     fn instance_of(&self, class: &str) -> bool {
         self.class.info.is_a(class)
     }

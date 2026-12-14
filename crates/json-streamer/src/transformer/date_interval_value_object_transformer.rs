@@ -119,4 +119,8 @@ impl ValueObjectTransformerInterface for DateIntervalValueObjectTransformer {
     fn value_object_class_name(&self) -> &'static str {
         "DateInterval"
     }
+
+    fn class(&self) -> &'static str {
+        "Symfony\\Component\\JsonStreamer\\Transformer\\DateIntervalValueObjectTransformer"
+    }
 }

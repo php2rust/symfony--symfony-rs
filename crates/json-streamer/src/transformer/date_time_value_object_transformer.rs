@@ -144,6 +144,10 @@ impl ValueObjectTransformerInterface for DateTimeValueObjectTransformer {
     fn value_object_class_name(&self) -> &'static str {
         "DateTimeInterface"
     }
+
+    fn class(&self) -> &'static str {
+        "Symfony\\Component\\JsonStreamer\\Transformer\\DateTimeValueObjectTransformer"
+    }
 }
 
 /// `trim($string)`: PHP's default characters.

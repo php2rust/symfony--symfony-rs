@@ -48,4 +48,8 @@ impl ValueObjectTransformerInterface for DateTimeZoneValueObjectTransformer {
     fn value_object_class_name(&self) -> &'static str {
         "DateTimeZone"
     }
+
+    fn class(&self) -> &'static str {
+        "Symfony\\Component\\JsonStreamer\\Transformer\\DateTimeZoneValueObjectTransformer"
+    }
 }
