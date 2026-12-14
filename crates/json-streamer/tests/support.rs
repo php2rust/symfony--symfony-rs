@@ -48,3 +48,68 @@ pub fn options(entries: &[(&str, Value)]) -> PhpArray {
 pub fn std_class() -> Value {
     php_value::object::StdClass::object(PhpArray::new())
 }
+
+/// An internal `\Traversable` (`\ArrayObject`, `\ArrayIterator`, a
+/// `\Generator`): its class and the entries `foreach` gives.
+#[derive(Debug)]
+pub struct Traversable {
+    class: &'static str,
+    entries: Vec<(Value, Value)>,
+}
+
+impl Traversable {
+    /// `new $class($array)`.
+    pub fn value(class: &'static str, array: &PhpArray) -> Value {
+        let entries = array
+            .iter()
+            .map(|(key, value)| {
+                let key = match key {
+                    php_value::Key::Int(i) => Value::Int(*i),
+                    php_value::Key::Str(s) => Value::String(s.clone()),
+                };
+                (key, value.clone())
+            })
+            .collect();
+        Value::new_object(Self { class, entries })
+    }
+
+    /// A `\Generator` that yields `values` (keys 0, 1, ...).
+    pub fn generator(values: &[Value]) -> Value {
+        Self::value("Generator", &PhpArray::list(values.iter().cloned()))
+    }
+}
+
+impl php_value::PhpObject for Traversable {
+    fn class(&self) -> &str {
+        self.class
+    }
+
+    fn properties(&self) -> PhpArray {
+        PhpArray::new()
+    }
+
+    fn instance_of(&self, class: &str) -> bool {
+        let interfaces: &[&str] = match self.class {
+            "ArrayObject" => &[
+                "ArrayObject",
+                "IteratorAggregate",
+                "ArrayAccess",
+                "Countable",
+            ],
+            "ArrayIterator" => &[
+                "ArrayIterator",
+                "SeekableIterator",
+                "Iterator",
+                "ArrayAccess",
+                "Countable",
+            ],
+            _ => &["Generator", "Iterator"],
+        };
+        class.eq_ignore_ascii_case("Traversable")
+            || interfaces.iter().any(|i| i.eq_ignore_ascii_case(class))
+    }
+
+    fn traverse(&self) -> Option<Result<Vec<(Value, Value)>, php_value::Thrown>> {
+        Some(Ok(self.entries.clone()))
+    }
+}

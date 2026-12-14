@@ -407,10 +407,6 @@ pub fn new(class: &str, arguments: &[Value]) -> Object {
     try_new(class, arguments).unwrap_or_else(|e| panic!("new {class}: {e:?}"))
 }
 
-#[expect(
-    dead_code,
-    reason = "used by the JsonStreamWriter and JsonStreamReader tests of the next stage"
-)]
 /// `new $class(...$arguments)` as a value.
 #[track_caller]
 pub fn value(class: &str, arguments: &[Value]) -> Value {
@@ -431,10 +427,6 @@ pub fn set(object: &Object, name: &str, value: impl Into<Value>) {
         .unwrap_or_else(|e| panic!("{}->{name} = ...: {e:?}", object.class()));
 }
 
-#[expect(
-    dead_code,
-    reason = "used by the JsonStreamWriter and JsonStreamReader tests of the next stage"
-)]
 /// `DummyBackedEnum::$case` (or another recorded enum's case).
 pub fn enum_case(class: &str, case: &str) -> Value {
     declare();

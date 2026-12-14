@@ -26,7 +26,7 @@ Exception/RuntimeException.php	RuntimeException	4	ported	crates/json-streamer/sr
 Exception/UnexpectedValueException.php	UnexpectedValueException	4	ported	crates/json-streamer/src/exception.rs
 Exception/UnsupportedException.php	UnsupportedException	4	ported	crates/json-streamer/src/exception.rs
 JsonStreamReader.php	JsonStreamReader	78	pending	
-JsonStreamWriter.php	JsonStreamWriter	90	pending	
+JsonStreamWriter.php	JsonStreamWriter	90	ported	crates/json-streamer/src/json_stream_writer.rs
 Mapping/GenericTypePropertyMetadataLoader.php	GenericTypePropertyMetadataLoader	201	ported	crates/json-streamer/src/mapping/generic_type_property_metadata_loader.rs
 Mapping/PropertyMetadata.php	PropertyMetadata	46	ported	crates/json-streamer/src/mapping/property_metadata.rs
 Mapping/PropertyMetadataLoader.php	PropertyMetadataLoader	28	ported	crates/json-streamer/src/mapping/property_metadata_loader.rs

@@ -96,13 +96,13 @@ fn is_nullable(ty: &Type) -> bool {
     matches!(ty, Type::Nullable(_))
 }
 
-fn identified_by(ty: &Type, identifiers: &[TypeIdentifier]) -> bool {
+pub(crate) fn identified_by(ty: &Type, identifiers: &[TypeIdentifier]) -> bool {
     let identifiers: Vec<Identifier<'_>> = identifiers.iter().map(|i| (*i).into()).collect();
     ty.is_identified_by(&identifiers)
 }
 
 /// The key type of a collection node is an `int` builtin type.
-fn collection_key_is(node: &Node, identifier: TypeIdentifier) -> bool {
+pub(crate) fn collection_key_is(node: &Node, identifier: TypeIdentifier) -> bool {
     match node {
         Node::Collection {
             ty: Type::Collection(collection),
@@ -231,7 +231,7 @@ pub(crate) fn is_nullable_composite(node: &Node) -> bool {
 }
 
 /// The type a composite node item's condition tests, wrappers removed.
-fn unwrapped(ty: &Type) -> &Type {
+pub(crate) fn unwrapped(ty: &Type) -> &Type {
     match ty {
         Type::Generic(g) => unwrapped(g.get_wrapped_type()),
         Type::Collection(c) => unwrapped(c.get_wrapped_type()),

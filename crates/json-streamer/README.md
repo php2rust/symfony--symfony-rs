@@ -36,6 +36,7 @@ generators do: the tokens before an error come first.
 | `PropertyMetadataLoader` (public non-static properties, types from type-info's resolver), `GenericTypePropertyMetadataLoader` (`@template` values replaced, from the class and its parents' `@extends`), the Read and Write `AttributePropertyMetadataLoader` (streamed names, value transformer services and callables, their messages), the deprecated `DateTimeTypePropertyMetadataLoader`s | `Mapping/**/*.php` | PropertyMetadataLoaderTest, GenericTypePropertyMetadataLoaderTest, Read and Write AttributePropertyMetadataLoaderTest |
 | `StreamWriterGenerator`: the data model of a type (generic depth checks, mocks for repeated classes, virtual properties without a get hook skipped, transformer accessors) and the generated PHP file, byte-equal to upstream's fixtures; the file name is `hash('xxh128', $type).'.json.php'` | `Write/StreamWriterGenerator.php`, `Write/PhpGenerator.php`, `StreamerDumper.php` | StreamWriterGeneratorTest (10 of 10, 37 fixtures) |
 | `StreamReaderGenerator`: the data model of a type (virtual properties without a set hook skipped, transformer accessors) and the generated PHP files (from a string and from a stream), byte-equal to upstream's fixtures | `Read/StreamReaderGenerator.php`, `Read/PhpGenerator.php` | StreamReaderGeneratorTest (12 of 12, 25 fixtures; the file upstream only `require`s is compared with the one PHP generated and required, `scripts/record.sh json-streamer-generated`) |
+| `JsonStreamWriter`: `create()` with the date transformers by default, `write()` gives the JSON chunks. It does not run the generated PHP file: it runs the same data model branch by branch, with the same chunks as the PHP generator's `yield`s (the write accessor expressions are parsed and evaluated); `json_encode()` errors as `NotEncodableValueException`, the maximum depth of 512 | `JsonStreamWriter.php`, `Write/PhpGenerator.php` | JsonStreamWriterTest (42 of 44, 1 `n/a`: it plants a PHP file for PHP to run) |
 | `Instantiator` (`new $class()` and public property writes, a `TypeError` as `UnexpectedValueException`) and `LazyInstantiator` (lazy ghosts of the declared classes; `stdClass` and `DateTimeImmutable` made at once) | `Read/Instantiator.php`, `Read/LazyInstantiator.php` | InstantiatorTest, LazyInstantiatorTest |
 
 After `new \DateTimeImmutable()` fails, `getLastErrors()` is read from
@@ -46,6 +47,6 @@ The test fixture classes are recorded from PHP
 PHP class runtime `symfony-php-classes`; the generated PHP files are text
 and are not run. Callables are `Closure` values (`php::Closure`).
 
-Not ported yet: `JsonStreamWriter`, `JsonStreamReader`,
+Not ported yet: `JsonStreamReader`,
 `StreamerDumper`'s config cache
 (`ReflectionClassResource`), the cache warmer and the compiler passes.

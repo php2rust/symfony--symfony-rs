@@ -179,6 +179,7 @@ const INTERNAL: &[(&str, ClassKind, &[&str], &[&str])] = &[
         &[],
         &["DateTimeInterface"],
     ),
+    ("DateInterval", ClassKind::Class, &[], &[]),
     ("DateTimeZone", ClassKind::Class, &[], &[]),
     ("SplFileInfo", ClassKind::Class, &[], &["Stringable"]),
     (
