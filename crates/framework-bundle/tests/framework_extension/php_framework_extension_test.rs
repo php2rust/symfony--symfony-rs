@@ -1803,3 +1803,16 @@ fn testMailerWebhookDebugAddsLocalhost() {
         );
     });
 }
+
+#[test]
+fn testValidationService() {
+    run(Loader::Php, test_case::testValidationService);
+}
+
+#[test]
+fn testComparisonAndRangeValidatorsUseTheClock() {
+    run(
+        Loader::Php,
+        test_case::testComparisonAndRangeValidatorsUseTheClock,
+    );
+}

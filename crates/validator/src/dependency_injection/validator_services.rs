@@ -804,6 +804,7 @@ pub(super) fn register_classes(registry: &mut ClassRegistry) {
         construct_validator_factory,
     );
     add_constructor(registry, EMAIL_VALIDATOR, construct_email_validator);
+    super::comparison_services::register_classes(registry);
     add_constructor(registry, TRACEABLE_VALIDATOR, construct_traceable_validator);
     #[cfg(feature = "property-info")]
     add_constructor(

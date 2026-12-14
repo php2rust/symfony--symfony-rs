@@ -4756,3 +4756,155 @@ impl Drop for RemoveDir {
         let _ = std::fs::remove_dir_all(&self.0);
     }
 }
+
+pub fn testValidationService(t: &Case) {
+    let container = t
+        .try_create_container_from_file(
+            "validation_attributes",
+            FromFile {
+                data: php_array!["kernel.charset" => "UTF-8"],
+                reset_compiler_passes: false,
+                ..FromFile::default()
+            },
+        )
+        .unwrap_or_else(|e| panic!("{}: {}", e.class(), e.message()));
+
+    let (_container, validator) = validator_of(container);
+    assert!(
+        validator.as_object().is_some_and(
+            |o| o.instance_of("Symfony\\Component\\Validator\\Validator\\ValidatorInterface")
+        ),
+        "{validator:?}"
+    );
+}
+
+/// `MockClock` as a service object: `now()`.
+#[derive(Debug)]
+struct MockClockObject(symfony_clock::MockClock);
+
+impl php_value::PhpObject for MockClockObject {
+    fn class(&self) -> &'static str {
+        "Symfony\\Component\\Clock\\MockClock"
+    }
+
+    fn properties(&self) -> PhpArray {
+        PhpArray::new()
+    }
+
+    fn methods(&self) -> Vec<String> {
+        vec!["now".to_owned()]
+    }
+
+    fn call_method(
+        &self,
+        name: &str,
+        _arguments: &[Value],
+    ) -> Option<Result<Value, php_value::Thrown>> {
+        name.eq_ignore_ascii_case("now")
+            .then(|| Ok(Value::new_object(self.0.now().into_inner())))
+    }
+}
+
+/// A compiled container shared as a booted kernel's is, so its services
+/// can be created (the validator resolves closures through it).
+type Shared = Arc<std::sync::Mutex<symfony_dependency_injection::ContainerBuilder>>;
+
+/// `$container->get('validator.alias')`, with the shared container that
+/// must outlive the validator.
+fn validator_of(container: symfony_dependency_injection::ContainerBuilder) -> (Shared, Value) {
+    let container = Arc::new(std::sync::Mutex::new(container));
+    let validator = {
+        let mut builder = container
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        builder.set_shared(Arc::downgrade(&container));
+        builder
+            .get("validator.alias", InvalidBehavior::Exception)
+            .unwrap_or_else(|e| panic!("{}: {}", e.class(), e.message()))
+            .unwrap_or_default()
+    };
+    (container, validator)
+}
+
+pub fn testComparisonAndRangeValidatorsUseTheClock(t: &Case) {
+    use symfony_validator::constraints::abstract_comparison::ComparisonOptions;
+    use symfony_validator::constraints::comparisons::{GreaterThan, LessThan};
+    use symfony_validator::constraints::range::{Range, RangeOptions};
+    use symfony_validator::dependency_injection::validator_services::ValidatorObject;
+    use symfony_validator::validator::Constraints;
+
+    let mut container = t
+        .try_create_container_from_file(
+            "validation_attributes",
+            FromFile {
+                data: php_array!["kernel.charset" => "UTF-8"],
+                reset_compiler_passes: false,
+                compile: false,
+                ..FromFile::default()
+            },
+        )
+        .unwrap_or_else(|e| panic!("{}: {}", e.class(), e.message()));
+    let mut classes = (*container.class_registry()).clone();
+    classes.add_implementation(
+        symfony_dependency_injection::class_metadata::ClassMetadata::class(
+            "Symfony\\Component\\Clock\\MockClock",
+        )
+        .with_constructor(|arguments| {
+            let now = arguments
+                .get(&Key::Int(0))
+                .and_then(Value::to_php_string)
+                .map_or_else(|| "now".to_owned(), |s| s.to_string_lossy().into_owned());
+            let clock = symfony_clock::MockClock::new(now.as_str(), None)
+                .map_err(|e| symfony_dependency_injection::Error::logic(format!("{e:?}")))?;
+            Ok(Value::new_object(MockClockObject(clock)))
+        }),
+    );
+    container.set_class_registry(Arc::new(classes));
+    container
+        .register("clock", Some("Symfony\\Component\\Clock\\MockClock"))
+        .unwrap()
+        .set_arguments(php_array!["2020-01-01 12:00:00"]);
+    container.compile(false).unwrap();
+
+    let (_container, validator) = validator_of(container);
+    let validator = ValidatorObject::validator_of(&validator).expect("a validator");
+    let value = Value::new_object(php_date::DateTimeImmutable::new("2020-02-01", None).unwrap());
+    let count = |constraint: symfony_validator::constraint::ConstraintRef| {
+        validator
+            .validate(&value, Some(Constraints::One(constraint)), None)
+            .unwrap()
+            .count()
+    };
+
+    assert_eq!(
+        0,
+        count(Arc::new(
+            Range::new(RangeOptions {
+                min: Value::from("+48 hours"),
+                max: Value::from("+1 year"),
+                ..RangeOptions::default()
+            })
+            .unwrap()
+        ))
+    );
+    assert_eq!(
+        0,
+        count(Arc::new(
+            GreaterThan::new(ComparisonOptions {
+                value: Value::from("+48 hours"),
+                ..ComparisonOptions::default()
+            })
+            .unwrap()
+        ))
+    );
+    assert_eq!(
+        0,
+        count(Arc::new(
+            LessThan::new(ComparisonOptions {
+                value: Value::from("+1 year"),
+                ..ComparisonOptions::default()
+            })
+            .unwrap()
+        ))
+    );
+}

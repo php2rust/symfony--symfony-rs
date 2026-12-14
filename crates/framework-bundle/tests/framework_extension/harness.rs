@@ -93,6 +93,8 @@ static CLASSES: LazyLock<Option<Arc<ClassRegistry>>> = LazyLock::new(|| {
     let root = ROOT.as_ref()?;
     let mut registry = recorded_classes::registry(&DATA["classes"], root);
     registry.adopt_implementations(&symfony_framework_bundle::run_time_classes());
+    // `$container->get()` of a compiled container (testValidationService).
+    symfony_dependency_injection::service_locator::register_classes(&mut registry);
     let versions = recorded_classes::installed_versions(&DATA["versions"]);
     symfony_config::composer::set_installed_versions(
         versions.iter().map(|(n, v)| (n.as_str(), v.as_deref())),
