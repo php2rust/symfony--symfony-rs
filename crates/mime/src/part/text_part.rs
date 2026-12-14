@@ -189,6 +189,39 @@ impl TextPart {
         })
     }
 
+    /// A part made from stored properties, as `unserialize()` restores it
+    /// (no check of the encoding).
+    pub(crate) fn from_raw(
+        headers: Headers,
+        body: Body,
+        charset: Option<String>,
+        subtype: String,
+        disposition: Option<String>,
+        name: Option<Vec<u8>>,
+        encoding: String,
+    ) -> Self {
+        Self {
+            headers,
+            body,
+            charset,
+            subtype,
+            disposition,
+            name,
+            encoding,
+            seekable: None,
+        }
+    }
+
+    /// What `__serialize()` does first: a stream body becomes its
+    /// contents.
+    pub(crate) fn freeze_body(&mut self) -> Result<()> {
+        if self.seekable.is_some() {
+            self.body = Body::String(self.get_body()?);
+            self.seekable = None;
+        }
+        Ok(())
+    }
+
     /// `new TextPart($body)`: UTF-8 `text/plain`.
     pub fn plain(body: impl Into<Body>) -> Result<Self> {
         Self::new(body, Some("utf-8"), "plain", None)

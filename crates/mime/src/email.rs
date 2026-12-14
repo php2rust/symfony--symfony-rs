@@ -158,6 +158,29 @@ impl Email {
         Ok(email)
     }
 
+    /// An e-mail made from stored properties, as `unserialize()` restores
+    /// it.
+    pub(crate) fn from_raw(
+        message: Message,
+        draft: bool,
+        text: (Option<Body>, Option<String>),
+        html: (Option<Body>, Option<String>),
+        attachments: Vec<DataPart>,
+    ) -> Self {
+        Self {
+            message,
+            draft,
+            text: text.0,
+            text_charset: text.1,
+            html: html.0,
+            html_charset: html.1,
+            generated: Mutex::new(Generated {
+                attachments,
+                cached_body: None,
+            }),
+        }
+    }
+
     /// The PHP class.
     pub fn class(&self) -> &'static str {
         if self.draft {
@@ -464,6 +487,23 @@ impl Email {
             .ok()
             .and_then(|digits| digits.parse().ok())
             .unwrap_or(PRIORITY_NORMAL)
+    }
+
+    /// What `__serialize()` does first: a stream body becomes its
+    /// contents (`(new TextPart($text))->getBody()`).
+    pub(crate) fn freeze_bodies(&mut self) -> Result<()> {
+        for body in [&mut self.text, &mut self.html] {
+            if let Some(Body::Stream(stream)) = body {
+                let part = TextPart::plain(Body::Stream(stream.clone()))?;
+                *body = Some(Body::String(part.get_body()?));
+            }
+        }
+        Ok(())
+    }
+
+    /// The message state, to change it in place.
+    pub(crate) fn message_mut(&mut self) -> &mut Message {
+        &mut self.message
     }
 
     /// `text($body, $charset)`: a string, a stream or `None`.

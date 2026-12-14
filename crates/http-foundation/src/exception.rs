@@ -542,7 +542,10 @@ impl From<symfony_mime::Error> for Error {
             | symfony_mime::Class::RfcCompliance
             | symfony_mime::Class::AddressEncoder => Class::MimeInvalidArgument,
             symfony_mime::Class::Runtime => Class::MimeRuntime,
-            symfony_mime::Class::NotPorted | symfony_mime::Class::Type => Class::NotPorted,
+            symfony_mime::Class::NotPorted
+            | symfony_mime::Class::Type
+            | symfony_mime::Class::BadMethodCall
+            | symfony_mime::Class::PhpError => Class::NotPorted,
         };
         Self::new(class, error.message())
     }

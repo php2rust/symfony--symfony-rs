@@ -47,8 +47,8 @@ Tests/DraftEmailTest.php	DraftEmailTest::testBccIsRemoved	ported	crates/mime/tes
 Tests/DraftEmailTest.php	DraftEmailTest::testCanHaveJustBody	ported	crates/mime/tests/draft_email_test.rs::testCanHaveJustBody
 Tests/DraftEmailTest.php	DraftEmailTest::testEnsureValidityAlwaysFails	ported	crates/mime/tests/draft_email_test.rs::testEnsureValidityAlwaysFails
 Tests/DraftEmailTest.php	DraftEmailTest::testMustHaveBody	ported	crates/mime/tests/draft_email_test.rs::testMustHaveBody
-Tests/EmailTest.php	EmailTest::testAttachmentBodyIsNotPartOfTheSerializationEmailPayloadWhenUsingAttachFromPathMethod	pending	
-Tests/EmailTest.php	EmailTest::testAttachmentBodyIsPartOfTheSerializationEmailPayloadWhenUsingAttachMethod	pending	
+Tests/EmailTest.php	EmailTest::testAttachmentBodyIsNotPartOfTheSerializationEmailPayloadWhenUsingAttachFromPathMethod	ported	crates/mime/tests/email_test.rs::testAttachmentBodyIsNotPartOfTheSerializationEmailPayloadWhenUsingAttachFromPathMethod
+Tests/EmailTest.php	EmailTest::testAttachmentBodyIsPartOfTheSerializationEmailPayloadWhenUsingAttachMethod	ported	crates/mime/tests/email_test.rs::testAttachmentBodyIsPartOfTheSerializationEmailPayloadWhenUsingAttachMethod
 Tests/EmailTest.php	EmailTest::testAttachments	ported	crates/mime/tests/email_test.rs::testAttachments
 Tests/EmailTest.php	EmailTest::testBcc	ported	crates/mime/tests/email_test.rs::testBcc
 Tests/EmailTest.php	EmailTest::testBodyCache	ported	crates/mime/tests/email_test.rs::testBodyCache
@@ -56,7 +56,7 @@ Tests/EmailTest.php	EmailTest::testBodyWithHtmlIsValid	ported	crates/mime/tests/
 Tests/EmailTest.php	EmailTest::testBodyWithTextIsValid	ported	crates/mime/tests/email_test.rs::testBodyWithTextIsValid
 Tests/EmailTest.php	EmailTest::testCc	ported	crates/mime/tests/email_test.rs::testCc
 Tests/EmailTest.php	EmailTest::testDate	ported	crates/mime/tests/email_test.rs::testDate
-Tests/EmailTest.php	EmailTest::testEmailsWithAttachmentsWhichAreAFileInstanceCanBeUnserialized	pending	
+Tests/EmailTest.php	EmailTest::testEmailsWithAttachmentsWhichAreAFileInstanceCanBeUnserialized	ported	crates/mime/tests/email_test.rs::testEmailsWithAttachmentsWhichAreAFileInstanceCanBeUnserialized
 Tests/EmailTest.php	EmailTest::testEmptyBodyWithAttachmentsIsValid	ported	crates/mime/tests/email_test.rs::testEmptyBodyWithAttachmentsIsValid
 Tests/EmailTest.php	EmailTest::testFrom	ported	crates/mime/tests/email_test.rs::testFrom
 Tests/EmailTest.php	EmailTest::testFromWithNoAddress	ported	crates/mime/tests/email_test.rs::testFromWithNoAddress
@@ -92,15 +92,15 @@ Tests/EmailTest.php	EmailTest::testPriority	ported	crates/mime/tests/email_test.
 Tests/EmailTest.php	EmailTest::testReplyTo	ported	crates/mime/tests/email_test.rs::testReplyTo
 Tests/EmailTest.php	EmailTest::testReturnPath	ported	crates/mime/tests/email_test.rs::testReturnPath
 Tests/EmailTest.php	EmailTest::testSender	ported	crates/mime/tests/email_test.rs::testSender
-Tests/EmailTest.php	EmailTest::testSerialize	pending	
+Tests/EmailTest.php	EmailTest::testSerialize	ported	crates/mime/tests/email_test.rs::testSerialize
 Tests/EmailTest.php	EmailTest::testSetBodyIsValid	ported	crates/mime/tests/email_test.rs::testSetBodyIsValid
 Tests/EmailTest.php	EmailTest::testSubject	ported	crates/mime/tests/email_test.rs::testSubject
 Tests/EmailTest.php	EmailTest::testSymfonySerialize	pending	
 Tests/EmailTest.php	EmailTest::testTextBodyAcceptedTypes	ported	crates/mime/tests/email_test.rs::testTextBodyAcceptedTypes
 Tests/EmailTest.php	EmailTest::testTextBodyExpectStringOrResourceOrNull	n/a: Rust types refuse a bool body before the call	
 Tests/EmailTest.php	EmailTest::testTo	ported	crates/mime/tests/email_test.rs::testTo
-Tests/EmailTest.php	EmailTest::testUnserializeRejectsNonStringCharset	pending	
-Tests/EmailTest.php	EmailTest::testUnserializeRejectsObjectInTypedCharsetProperty	pending	
+Tests/EmailTest.php	EmailTest::testUnserializeRejectsNonStringCharset	ported	crates/mime/tests/email_test.rs::testUnserializeRejectsNonStringCharset
+Tests/EmailTest.php	EmailTest::testUnserializeRejectsObjectInTypedCharsetProperty	ported	crates/mime/tests/email_test.rs::testUnserializeRejectsObjectInTypedCharsetProperty
 Tests/Encoder/Base64EncoderTest.php	Base64EncoderTest::testFirstLineLengthCanBeDifferent	ported	crates/mime/tests/encoder/base64_encoder_test.rs::testFirstLineLengthCanBeDifferent
 Tests/Encoder/Base64EncoderTest.php	Base64EncoderTest::testInputOutputRatioIs3to4Bytes	ported	crates/mime/tests/encoder/base64_encoder_test.rs::testInputOutputRatioIs3to4Bytes
 Tests/Encoder/Base64EncoderTest.php	Base64EncoderTest::testMaximumLineLengthCanBeSpecified	ported	crates/mime/tests/encoder/base64_encoder_test.rs::testMaximumLineLengthCanBeSpecified
@@ -315,11 +315,11 @@ Tests/MimeTypesTest.php	MimeTypesTest::testGuessWithIncorrectPath	ported	crates/
 Tests/MimeTypesTest.php	MimeTypesTest::testGuessWithLeadingDash	ported	crates/mime/tests/mime_types_test.rs::testGuessWithLeadingDash
 Tests/MimeTypesTest.php	MimeTypesTest::testGuessWithNonReadablePath	ported	crates/mime/tests/mime_types_test.rs::testGuessWithNonReadablePath
 Tests/MimeTypesTest.php	MimeTypesTest::testUnsupportedGuesser	ported	crates/mime/tests/mime_types_test.rs::testUnsupportedGuesser
-Tests/Part/AbstractPartTest.php	AbstractPartTest::testSerializeKeepsThePropertiesOfMultipartSubclasses	pending	
-Tests/Part/AbstractPartTest.php	AbstractPartTest::testSerializeKeepsThePropertiesOfSubclasses	pending	
-Tests/Part/AbstractPartTest.php	AbstractPartTest::testUnserializeNativePayloadOfSubclass	pending	
-Tests/Part/AbstractPartTest.php	AbstractPartTest::testUnserializeRejectsObjectInTypedStringPropertyOfSubclass	pending	
-Tests/Part/AbstractPartTest.php	AbstractPartTest::testUnserializeRejectsPropertiesOfOtherClasses	pending	
+Tests/Part/AbstractPartTest.php	AbstractPartTest::testSerializeKeepsThePropertiesOfMultipartSubclasses	n/a: tests PHP subclasses of AbstractPart that the test file declares; Rust parts are a closed set of the mime classes	
+Tests/Part/AbstractPartTest.php	AbstractPartTest::testSerializeKeepsThePropertiesOfSubclasses	n/a: tests PHP subclasses of AbstractPart that the test file declares; Rust parts are a closed set of the mime classes	
+Tests/Part/AbstractPartTest.php	AbstractPartTest::testUnserializeNativePayloadOfSubclass	n/a: tests PHP subclasses of AbstractPart that the test file declares; Rust parts are a closed set of the mime classes	
+Tests/Part/AbstractPartTest.php	AbstractPartTest::testUnserializeRejectsObjectInTypedStringPropertyOfSubclass	n/a: tests PHP subclasses of AbstractPart that the test file declares; Rust parts are a closed set of the mime classes	
+Tests/Part/AbstractPartTest.php	AbstractPartTest::testUnserializeRejectsPropertiesOfOtherClasses	n/a: tests PHP subclasses of AbstractPart that the test file declares; Rust parts are a closed set of the mime classes	
 Tests/Part/DataPartTest.php	DataPartTest::testAsInline	ported	crates/mime/tests/part/data_part_test.rs::testAsInline
 Tests/Part/DataPartTest.php	DataPartTest::testAsInlineWithCID	ported	crates/mime/tests/part/data_part_test.rs::testAsInlineWithCID
 Tests/Part/DataPartTest.php	DataPartTest::testConstructor	ported	crates/mime/tests/part/data_part_test.rs::testConstructor
@@ -333,16 +333,16 @@ Tests/Part/DataPartTest.php	DataPartTest::testGetContentType	ported	crates/mime/
 Tests/Part/DataPartTest.php	DataPartTest::testGetFilename	ported	crates/mime/tests/part/data_part_test.rs::testGetFilename
 Tests/Part/DataPartTest.php	DataPartTest::testHasContentId	ported	crates/mime/tests/part/data_part_test.rs::testHasContentId
 Tests/Part/DataPartTest.php	DataPartTest::testHeaders	ported	crates/mime/tests/part/data_part_test.rs::testHeaders
-Tests/Part/DataPartTest.php	DataPartTest::testSerialize	pending	
-Tests/Part/DataPartTest.php	DataPartTest::testSerializePreservesContentId	pending	
+Tests/Part/DataPartTest.php	DataPartTest::testSerialize	ported	crates/mime/tests/part/data_part_test.rs::testSerialize
+Tests/Part/DataPartTest.php	DataPartTest::testSerializePreservesContentId	ported	crates/mime/tests/part/data_part_test.rs::testSerializePreservesContentId
 Tests/Part/DataPartTest.php	DataPartTest::testSetContentId	ported	crates/mime/tests/part/data_part_test.rs::testSetContentId
 Tests/Part/DataPartTest.php	DataPartTest::testSetContentIdInvalid	ported	crates/mime/tests/part/data_part_test.rs::testSetContentIdInvalid
-Tests/Part/DataPartTest.php	DataPartTest::testUnserializeNativePayloadWithContentId	pending	
-Tests/Part/DataPartTest.php	DataPartTest::testUnserializeRejectsNonStringValue	pending	
-Tests/Part/DataPartTest.php	DataPartTest::testUnserializeRejectsObjectInTypedStringProperty	pending	
+Tests/Part/DataPartTest.php	DataPartTest::testUnserializeNativePayloadWithContentId	ported	crates/mime/tests/part/data_part_test.rs::testUnserializeNativePayloadWithContentId
+Tests/Part/DataPartTest.php	DataPartTest::testUnserializeRejectsNonStringValue	ported	crates/mime/tests/part/data_part_test.rs::testUnserializeRejectsNonStringValue
+Tests/Part/DataPartTest.php	DataPartTest::testUnserializeRejectsObjectInTypedStringProperty	ported	crates/mime/tests/part/data_part_test.rs::testUnserializeRejectsObjectInTypedStringProperty
 Tests/Part/MessagePartTest.php	MessagePartTest::testConstructor	ported	crates/mime/tests/part/message_part_test.rs::testConstructor
 Tests/Part/MessagePartTest.php	MessagePartTest::testHeaders	ported	crates/mime/tests/part/message_part_test.rs::testHeaders
-Tests/Part/MessagePartTest.php	MessagePartTest::testSerialize	pending	
+Tests/Part/MessagePartTest.php	MessagePartTest::testSerialize	ported	crates/mime/tests/part/message_part_test.rs::testSerialize
 Tests/Part/Multipart/AlternativePartTest.php	AlternativePartTest::testConstructor	ported	crates/mime/tests/part/alternative_part_test.rs::testConstructor
 Tests/Part/Multipart/DigestPartTest.php	DigestPartTest::testConstructor	ported	crates/mime/tests/part/digest_part_test.rs::testConstructor
 Tests/Part/Multipart/FormDataPartTest.php	FormDataPartTest::testBoundaryContentTypeHeader	ported	crates/mime/tests/part/form_data_part_test.rs::testBoundaryContentTypeHeader
@@ -352,18 +352,18 @@ Tests/Part/Multipart/FormDataPartTest.php	FormDataPartTest::testExceptionOnFormF
 Tests/Part/Multipart/FormDataPartTest.php	FormDataPartTest::testExceptionOnFormFieldsWithIntegerKeysAndMultipleValues	ported	crates/mime/tests/part/form_data_part_test.rs::testExceptionOnFormFieldsWithIntegerKeysAndMultipleValues
 Tests/Part/Multipart/FormDataPartTest.php	FormDataPartTest::testGetPartsThrowsOnUnexpectedFieldType	n/a: Rust types refuse a stdClass field value before the call	
 Tests/Part/Multipart/FormDataPartTest.php	FormDataPartTest::testNestedArrayParts	ported	crates/mime/tests/part/form_data_part_test.rs::testNestedArrayParts
-Tests/Part/Multipart/FormDataPartTest.php	FormDataPartTest::testSerialize	pending	
+Tests/Part/Multipart/FormDataPartTest.php	FormDataPartTest::testSerialize	ported	crates/mime/tests/part/form_data_part_test.rs::testSerialize
 Tests/Part/Multipart/FormDataPartTest.php	FormDataPartTest::testToString	ported	crates/mime/tests/part/form_data_part_test.rs::testToString
-Tests/Part/Multipart/FormDataPartTest.php	FormDataPartTest::testUnserializeNativePayload	pending	
+Tests/Part/Multipart/FormDataPartTest.php	FormDataPartTest::testUnserializeNativePayload	ported	crates/mime/tests/part/form_data_part_test.rs::testUnserializeNativePayload
 Tests/Part/Multipart/MixedPartTest.php	MixedPartTest::testConstructor	ported	crates/mime/tests/part/mixed_part_test.rs::testConstructor
-Tests/Part/Multipart/MixedPartTest.php	MixedPartTest::testSerialize	pending	
-Tests/Part/Multipart/MixedPartTest.php	MixedPartTest::testUnserializeNativePayload	pending	
-Tests/Part/Multipart/MixedPartTest.php	MixedPartTest::testUnserializeRejectsObjectInBoundary	pending	
+Tests/Part/Multipart/MixedPartTest.php	MixedPartTest::testSerialize	ported	crates/mime/tests/part/mixed_part_test.rs::testSerialize
+Tests/Part/Multipart/MixedPartTest.php	MixedPartTest::testUnserializeNativePayload	ported	crates/mime/tests/part/mixed_part_test.rs::testUnserializeNativePayload
+Tests/Part/Multipart/MixedPartTest.php	MixedPartTest::testUnserializeRejectsObjectInBoundary	ported	crates/mime/tests/part/mixed_part_test.rs::testUnserializeRejectsObjectInBoundary
 Tests/Part/Multipart/RelatedPartTest.php	RelatedPartTest::testConstructor	ported	crates/mime/tests/part/related_part_test.rs::testConstructor
-Tests/Part/Multipart/RelatedPartTest.php	RelatedPartTest::testSerialize	pending	
-Tests/Part/Multipart/RelatedPartTest.php	RelatedPartTest::testUnserializeNativePayload	pending	
-Tests/Part/SMimePartTest.php	SMimePartTest::testUnserializeRejectsNonStringValue	pending	
-Tests/Part/SMimePartTest.php	SMimePartTest::testUnserializeRejectsObjectInTypedStringProperty	pending	
+Tests/Part/Multipart/RelatedPartTest.php	RelatedPartTest::testSerialize	ported	crates/mime/tests/part/related_part_test.rs::testSerialize
+Tests/Part/Multipart/RelatedPartTest.php	RelatedPartTest::testUnserializeNativePayload	ported	crates/mime/tests/part/related_part_test.rs::testUnserializeNativePayload
+Tests/Part/SMimePartTest.php	SMimePartTest::testUnserializeRejectsNonStringValue	ported	crates/mime/tests/part/smime_part_test.rs::testUnserializeRejectsNonStringValue
+Tests/Part/SMimePartTest.php	SMimePartTest::testUnserializeRejectsObjectInTypedStringProperty	ported	crates/mime/tests/part/smime_part_test.rs::testUnserializeRejectsObjectInTypedStringProperty
 Tests/Part/TextPartTest.php	TextPartTest::testConstructor	ported	crates/mime/tests/part/text_part_test.rs::testConstructor
 Tests/Part/TextPartTest.php	TextPartTest::testConstructorWithFile	ported	crates/mime/tests/part/text_part_test.rs::testConstructorWithFile
 Tests/Part/TextPartTest.php	TextPartTest::testConstructorWithNonStringOrResource	n/a: Rust types refuse a stdClass body before the call	
@@ -374,11 +374,11 @@ Tests/Part/TextPartTest.php	TextPartTest::testCustomEncoding	ported	crates/mime/
 Tests/Part/TextPartTest.php	TextPartTest::testEncoding	ported	crates/mime/tests/part/text_part_test.rs::testEncoding
 Tests/Part/TextPartTest.php	TextPartTest::testHeaders	ported	crates/mime/tests/part/text_part_test.rs::testHeaders
 Tests/Part/TextPartTest.php	TextPartTest::testOverwriteDefaultEncoder	ported	crates/mime/tests/part/text_part_test.rs::testOverwriteDefaultEncoder
-Tests/Part/TextPartTest.php	TextPartTest::testSerialize	pending	
-Tests/Part/TextPartTest.php	TextPartTest::testUnserializeRejectsNonStringValue	pending	
-Tests/Part/TextPartTest.php	TextPartTest::testUnserializeRejectsObjectInTypedStringProperty	pending	
+Tests/Part/TextPartTest.php	TextPartTest::testSerialize	ported	crates/mime/tests/part/text_part_test.rs::testSerialize
+Tests/Part/TextPartTest.php	TextPartTest::testUnserializeRejectsNonStringValue	ported	crates/mime/tests/part/text_part_test.rs::testUnserializeRejectsNonStringValue
+Tests/Part/TextPartTest.php	TextPartTest::testUnserializeRejectsObjectInTypedStringProperty	ported	crates/mime/tests/part/text_part_test.rs::testUnserializeRejectsObjectInTypedStringProperty
 Tests/RawMessageTest.php	RawMessageTest::testDestructClosesResource	ported	crates/mime/tests/raw_message_test.rs::testDestructClosesResource
-Tests/RawMessageTest.php	RawMessageTest::testSerialization	pending	
+Tests/RawMessageTest.php	RawMessageTest::testSerialization	ported	crates/mime/tests/raw_message_test.rs::testSerialization
 Tests/RawMessageTest.php	RawMessageTest::testToIterable	ported	crates/mime/tests/raw_message_test.rs::testToIterable
 Tests/RawMessageTest.php	RawMessageTest::testToIterableLegacy	ported	crates/mime/tests/raw_message_test.rs::testToIterableLegacy
 Tests/RawMessageTest.php	RawMessageTest::testToIterableOnResourceRewindsAndYieldsLines	ported	crates/mime/tests/raw_message_test.rs::testToIterableOnResourceRewindsAndYieldsLines

@@ -1,17 +1,21 @@
 //! DataPartTest.php at symfony/mime v8.1.10. testConstructorWithNonStringOrResource
 //! is `n/a` (Rust's types refuse a `stdClass` body); testFromPathWithUrl
-//! is `n/a` (a `File` is a local path: no `http://` stream wrapper); the
-//! `serialize()` tests wait for PHP serialization of parts.
+//! is `n/a` (a `File` is a local path: no `http://` stream wrapper). The
+//! `serialize()` tests use `symfony_mime::serialization`.
 //!
 //! Upstream: symfony/mime Tests/Part/DataPartTest.php
 
-use php_value::base64;
+use php_value::{PhpArray, Value, base64};
+use symfony_mime::Class;
 use symfony_mime::header::{Header, IdentificationHeader};
-use symfony_mime::part::DataPart;
+use symfony_mime::part::{DataPart, Part};
+use symfony_mime::serialization::{
+    serialize_part, serialize_part_data, serialize_payload, unserialize_part,
+};
 use symfony_mime::stream::Stream;
 
 use super::{headers, join, parameterized, unstructured};
-use crate::common::{fixture, fixtures};
+use crate::common::{fixture, fixtures, gadget, new_headers, std_class};
 
 fn part(body: &str, filename: Option<&str>, content_type: Option<&str>) -> DataPart {
     DataPart::new(body, filename.map(str::as_bytes), content_type, None).unwrap()
@@ -209,4 +213,99 @@ fn testGetContentType() {
 
     let p = part("content", None, Some("application/pdf"));
     assert_eq!("application/pdf", p.get_content_type());
+}
+
+#[test]
+fn testSerialize() {
+    let mut p = DataPart::new(Stream::memory("Text content"), None, None, None).unwrap();
+    p.get_headers_mut().add_text_header("foo", "bar").unwrap();
+    let expected = p.clone();
+    let n = unserialize_part(&serialize_part(&mut p.into()).unwrap())
+        .unwrap()
+        .unwrap();
+    assert_eq!(expected.to_string().unwrap(), n.to_string().unwrap());
+}
+
+#[test]
+fn testSerializePreservesContentId() {
+    let mut p = part("content", Some("image.jpg"), Some("image/jpeg"));
+    p.as_inline();
+    let cid = p.get_content_id().unwrap();
+
+    let unserialized = unserialize_part(&serialize_part(&mut p.into()).unwrap())
+        .unwrap()
+        .unwrap();
+    let Part::Data(unserialized) = unserialized else {
+        panic!("not a DataPart");
+    };
+
+    assert!(unserialized.has_content_id());
+    assert_eq!(cid, unserialized.get_content_id().unwrap());
+}
+
+#[test]
+fn testUnserializeNativePayloadWithContentId() {
+    let class = DataPart::CLASS;
+    let mut parent = PhpArray::new();
+    parent.insert("body", Value::from("content"));
+    parent.insert("charset", Value::Null);
+    parent.insert("subtype", Value::from("pdf"));
+    parent.insert("disposition", Value::from("attachment"));
+    parent.insert("name", Value::from("file.pdf"));
+    parent.insert("encoding", Value::from("base64"));
+    let mut data = PhpArray::new();
+    data.insert("\0*\0_headers", new_headers());
+    data.insert("\0*\0_parent", Value::Array(parent));
+    data.insert(format!("\0{class}\0filename"), Value::from("file.pdf"));
+    data.insert(format!("\0{class}\0mediaType"), Value::from("application"));
+    data.insert(format!("\0{class}\0cid"), Value::from("foo@example.com"));
+
+    let part = unserialize_part(&serialize_payload(class, &data))
+        .unwrap()
+        .unwrap();
+
+    let mut expected = part_of("content", "file.pdf", "application/pdf");
+    expected.set_content_id("foo@example.com").unwrap();
+    assert_eq!(
+        String::from_utf8(expected.to_string().unwrap()).unwrap(),
+        String::from_utf8(part.to_string().unwrap()).unwrap()
+    );
+}
+
+fn part_of(body: &str, filename: &str, content_type: &str) -> DataPart {
+    part(body, Some(filename), Some(content_type))
+}
+
+/// `(new DataPart('content'))->__serialize()`.
+fn template() -> PhpArray {
+    serialize_part_data(&mut DataPart::new("content", None, None, None).unwrap().into()).unwrap()
+}
+
+/// `provideTrampolineKeys()`.
+const TRAMPOLINE_KEYS: [&str; 3] = ["filename", "mediaType", "cid"];
+
+#[test]
+fn testUnserializeRejectsObjectInTypedStringProperty() {
+    for key in TRAMPOLINE_KEYS {
+        let mut template = template();
+        template.insert(key, gadget("DataPartTestToStringGadget"));
+        let e = unserialize_part(&serialize_payload(DataPart::CLASS, &template)).unwrap_err();
+        assert_eq!(Class::BadMethodCall, e.class(), "{key}");
+    }
+}
+
+#[test]
+fn testUnserializeRejectsNonStringValue() {
+    let mut values = Vec::new();
+    for key in TRAMPOLINE_KEYS {
+        values.push((format!("{key} int"), key, Value::Int(123)));
+        values.push((format!("{key} object"), key, std_class()));
+    }
+    values.push(("mediaType null".to_owned(), "mediaType", Value::Null));
+    for (name, key, value) in values {
+        let mut template = template();
+        template.insert(key, value);
+        let e = unserialize_part(&serialize_payload(DataPart::CLASS, &template)).unwrap_err();
+        assert_eq!(Class::BadMethodCall, e.class(), "{name}");
+    }
 }

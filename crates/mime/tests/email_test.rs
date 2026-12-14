@@ -1,17 +1,24 @@
 //! EmailTest.php at symfony/mime v8.1.10. `assertSame()` of addresses and
-//! parts compares values. The serialization tests wait for PHP
-//! `serialize()` of e-mails; testSymfonySerialize needs symfony/serializer;
-//! testMissingHeaderDoesNotThrowError needs the Test/Constraint classes.
+//! parts compares values. The serialization tests use
+//! `symfony_mime::serialization`; testSymfonySerialize needs
+//! symfony/serializer. The `...ToStringGadget` class does not exist in
+//! Rust: it reads as an object of an unknown class, and no `__toString()`
+//! can run.
 //!
 //! Upstream: symfony/mime Tests/EmailTest.php
 
+use php_pcre::Pcre;
+use php_value::Value;
 use symfony_mime::address::AddressArg;
 use symfony_mime::part::{Body, DataPart, File, MultipartPart, Part, TextPart};
+use symfony_mime::serialization::{
+    serialize_message, serialize_message_data, serialize_payload, unserialize_message,
+};
 use symfony_mime::stream::Stream;
 use symfony_mime::test::constraint::{Constraint, EmailHeaderSame, Error};
-use symfony_mime::{Address, AnyMessage, Email};
+use symfony_mime::{Address, AnyMessage, Class, Email};
 
-use crate::common::{assert_matches_format, fixture};
+use crate::common::{assert_matches_format, fixture, fixtures, gadget, std_class};
 
 fn path(name: &str) -> String {
     String::from_utf8(fixture(name)).unwrap()
@@ -842,5 +849,128 @@ fn testMissingHeaderDoesNotThrowError() {
             message
         ),
         other => panic!("expected an ExpectationFailedException, got {other:?}"),
+    }
+}
+
+fn serialized(email: Email) -> Vec<u8> {
+    serialize_message(&mut AnyMessage::from(email)).unwrap()
+}
+
+fn reread(email: Email) -> Email {
+    match unserialize_message(&serialized(email)).unwrap() {
+        Some(AnyMessage::Email(email)) => *email,
+        other => panic!("not an Email: {other:?}"),
+    }
+}
+
+fn foo_attachment() -> String {
+    format!("{}/foo_attachment.txt", fixtures())
+}
+
+fn contains(haystack: &[u8], needle: &[u8]) -> bool {
+    haystack.windows(needle.len()).any(|w| w == needle)
+}
+
+#[test]
+fn testAttachmentBodyIsNotPartOfTheSerializationEmailPayloadWhenUsingAttachFromPathMethod() {
+    let mut email = Email::new(None, None);
+    email
+        .attach_from_path(foo_attachment(), None, None)
+        .unwrap();
+
+    assert!(!contains(&serialized(email), b"foo_bar_xyz_123"));
+}
+
+#[test]
+fn testAttachmentBodyIsPartOfTheSerializationEmailPayloadWhenUsingAttachMethod() {
+    let mut email = Email::new(None, None);
+    let contents = std::fs::read(foo_attachment()).unwrap_or_default();
+    email.attach(contents, None, None).unwrap();
+
+    assert!(contains(&serialized(email), b"foo_bar_xyz_123"));
+}
+
+#[test]
+fn testEmailsWithAttachmentsWhichAreAFileInstanceCanBeUnserialized() {
+    let mut email = Email::new(None, None);
+    email
+        .attach_from_path(foo_attachment(), None, None)
+        .unwrap();
+
+    let email = reread(email);
+
+    let attachments = email.get_attachments();
+
+    assert_eq!(1, attachments.len());
+    assert!(contains(
+        &attachments[0].get_body().unwrap(),
+        b"foo_bar_xyz_123"
+    ));
+}
+
+#[test]
+fn testSerialize() {
+    let stream = Stream::memory("Text content");
+
+    let mut email = Email::new(None, None);
+    email.from(["fabien@symfony.com"]).unwrap();
+    email.to(["you@example.com"]).unwrap();
+    email.text(Some(stream.clone().into()), "utf-8").unwrap();
+    email.html(Some(stream.into()), "utf-8").unwrap();
+    let name = format!("{}/mimetypes/test", fixtures());
+    let file = Stream::seekable(std::fs::File::open(&name).unwrap());
+    email.add_part(DataPart::new(file, Some(b"test"), None, None).unwrap());
+    email
+        .attach_from_path(&name, Some(b"same_test"), None)
+        .unwrap();
+    let expected = email.clone();
+    let mut message = AnyMessage::from(email);
+    let reread = unserialize_message(&serialize_message(&mut message).unwrap())
+        .unwrap()
+        .unwrap();
+    let (AnyMessage::Email(email), AnyMessage::Email(reread)) = (message, reread) else {
+        panic!("not an Email");
+    };
+    assert_eq!(expected.get_headers(), reread.get_headers());
+    let normalize = |body: Vec<u8>| {
+        let boundary = Pcre::new(b"{boundary=.+\r\n}").unwrap();
+        let line = Pcre::new(b"{^\\-\\-.+\r\n}m").unwrap();
+        let body = boundary.replace(&body, b"boundary=x").unwrap();
+        String::from_utf8(line.replace(&body, b"--x").unwrap()).unwrap()
+    };
+    let left = normalize(email.get_body().unwrap().to_string().unwrap());
+    let right = normalize(reread.get_body().unwrap().to_string().unwrap());
+    assert_eq!(left, right);
+}
+
+/// `$email->__serialize()` of an e-mail with a text and an HTML body.
+fn template() -> php_value::PhpArray {
+    let mut email = Email::new(None, None);
+    email.text(Some("text body".into()), "utf-8").unwrap();
+    email.html(Some("html body".into()), "utf-8").unwrap();
+    serialize_message_data(&mut email.into()).unwrap()
+}
+
+#[test]
+fn testUnserializeRejectsObjectInTypedCharsetProperty() {
+    // provideTrampolineSlots()
+    for (name, slot) in [("textCharset", 1), ("htmlCharset", 3)] {
+        let mut data = template();
+        data.insert(slot, gadget("EmailTestToStringGadget"));
+        let e = unserialize_message(&serialize_payload(Email::CLASS, &data)).unwrap_err();
+        assert_eq!(Class::BadMethodCall, e.class(), "{name}");
+    }
+}
+
+#[test]
+fn testUnserializeRejectsNonStringCharset() {
+    // provideNonStringCharsets()
+    for (name, slot) in [("textCharset", 1), ("htmlCharset", 3)] {
+        for (kind, value) in [("int", Value::Int(123)), ("object", std_class())] {
+            let mut data = template();
+            data.insert(slot, value);
+            let e = unserialize_message(&serialize_payload(Email::CLASS, &data)).unwrap_err();
+            assert_eq!(Class::BadMethodCall, e.class(), "{name} {kind}");
+        }
     }
 }

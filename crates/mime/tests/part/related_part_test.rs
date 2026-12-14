@@ -1,11 +1,17 @@
 //! RelatedPartTest.php at symfony/mime v8.1.10. The parts are moved into
 //! the `RelatedPart`, so the `Content-ID` checks read them from
-//! `getParts()` (PHP's are the same objects). The `serialize()` tests wait
-//! for PHP serialization of parts.
+//! `getParts()` (PHP's are the same objects). The `serialize()` tests use
+//! `symfony_mime::serialization`.
 //!
 //! Upstream: symfony/mime Tests/Part/Multipart/RelatedPartTest.php
 
-use symfony_mime::part::{MultipartPart, Part, TextPart};
+use php_value::{PhpArray, Value};
+use symfony_mime::part::{DataPart, MultipartPart, Part, TextPart};
+use symfony_mime::serialization::{
+    part_object, serialize_part, serialize_payload, unserialize_part,
+};
+
+use crate::common::new_headers;
 
 #[test]
 fn testConstructor() {
@@ -28,4 +34,54 @@ fn testConstructor() {
         part.get_headers_mut().add(id).unwrap();
     }
     assert_eq!(vec![a, b, c], parts);
+}
+
+#[test]
+fn testSerialize() {
+    let main = TextPart::new("<img src=\"cid:logo\">", Some("utf-8"), "html", None).unwrap();
+    let mut image = DataPart::new("image", Some(b"logo"), Some("image/png"), None).unwrap();
+    image.as_inline();
+    let mut part = Part::Multipart(MultipartPart::related(main.into(), image.into(), []).unwrap());
+    let expected = part.to_string().unwrap();
+
+    let n = unserialize_part(&serialize_part(&mut part).unwrap())
+        .unwrap()
+        .unwrap();
+    assert_eq!(expected, n.to_string().unwrap());
+}
+
+#[test]
+fn testUnserializeNativePayload() {
+    let class = "Symfony\\Component\\Mime\\Part\\Multipart\\RelatedPart";
+    let multipart = "Symfony\\Component\\Mime\\Part\\AbstractMultipartPart";
+    let text = |body: &str| part_object(&mut TextPart::plain(body).unwrap().into()).unwrap();
+    let mut data = PhpArray::new();
+    data.insert(
+        "\0Symfony\\Component\\Mime\\Part\\AbstractPart\0headers",
+        new_headers(),
+    );
+    data.insert(
+        format!("\0{multipart}\0boundary"),
+        Value::from("native-boundary"),
+    );
+    data.insert(
+        format!("\0{multipart}\0parts"),
+        Value::Array(PhpArray::list([text("related")])),
+    );
+    data.insert(format!("\0{class}\0mainPart"), text("main"));
+
+    let Some(Part::Multipart(part)) = unserialize_part(&serialize_payload(class, &data)).unwrap()
+    else {
+        panic!("not a RelatedPart");
+    };
+
+    assert_eq!(
+        vec![
+            Part::Text(TextPart::plain("main").unwrap()),
+            Part::Text(TextPart::plain("related").unwrap())
+        ],
+        part.get_parts().unwrap()
+    );
+    let string = String::from_utf8(part.to_string().unwrap()).unwrap();
+    assert!(string.contains("--native-boundary\r\n"));
 }

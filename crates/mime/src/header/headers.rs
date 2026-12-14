@@ -142,6 +142,20 @@ impl Default for Headers {
 impl Headers {
     pub const CLASS: &'static str = "Symfony\\Component\\Mime\\Header\\Headers";
 
+    /// `$headers` (by lowercase name) and `$lineLength` as they are stored.
+    pub(crate) fn entries(&self) -> &[(String, Vec<Header>)] {
+        &self.headers
+    }
+
+    /// Headers made from stored `$headers` and `$lineLength`, as
+    /// `unserialize()` restores them (no check).
+    pub(crate) fn from_entries(headers: Vec<(String, Vec<Header>)>, line_length: i64) -> Self {
+        Self {
+            headers,
+            line_length,
+        }
+    }
+
     /// `new Headers(...$headers)`.
     pub fn new(headers: impl IntoIterator<Item = Header>) -> Result<Self> {
         let mut this = Self::default();

@@ -40,12 +40,12 @@ impl DataPart {
         content_type: Option<&str>,
         encoding: Option<&str>,
     ) -> Result<Self> {
-        let body = body.into();
+        let mut body = body.into();
         let mut filename = filename.map(<[u8]>::to_vec);
-        if let Body::File(file) = &body
+        if let Body::File(file) = &mut body
             && filename.as_deref().is_none_or(falsy)
         {
-            filename = Some(file.get_filename());
+            filename = Some(file.cache_filename());
         }
         let content_type = match (content_type, &body) {
             (Some(content_type), _) => content_type.to_owned(),
@@ -74,6 +74,26 @@ impl DataPart {
             media_type,
             cid: OnceLock::new(),
         })
+    }
+
+    /// A part made from stored properties, as `unserialize()` restores it.
+    pub(crate) fn from_raw(
+        text: TextPart,
+        filename: Option<Vec<u8>>,
+        media_type: String,
+        cid: Option<String>,
+    ) -> Self {
+        Self {
+            text,
+            filename,
+            media_type,
+            cid: cid.map_or_else(OnceLock::new, OnceLock::from),
+        }
+    }
+
+    /// `$cid`: `None` before `getContentId()` or `setContentId()`.
+    pub(crate) fn cid(&self) -> Option<&str> {
+        self.cid.get().map(String::as_str)
     }
 
     /// `DataPart::fromPath($path, $name, $contentType)`.
