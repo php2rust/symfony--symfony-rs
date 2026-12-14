@@ -1,0 +1,107 @@
+//! Port of Message/RedispatchMessage.php: a message to dispatch again, to
+//! the transports it names.
+//!
+//! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
+//!
+//! Upstream: symfony/messenger Message/RedispatchMessage.php
+
+use std::sync::Arc;
+
+use php_value::{Object, PhpArray, PhpObject, PhpString, Value};
+
+use crate::envelope::Envelope;
+
+/// `array|string $transportNames`.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum TransportNames {
+    /// One name, as a string.
+    Name(String),
+    /// A list of names.
+    List(Vec<String>),
+}
+
+impl TransportNames {
+    /// `(array) $transportNames`.
+    pub fn names(&self) -> Vec<String> {
+        match self {
+            Self::Name(name) => vec![name.clone()],
+            Self::List(names) => names.clone(),
+        }
+    }
+
+    fn value(&self) -> Value {
+        match self {
+            Self::Name(name) => Value::from(name.as_str()),
+            Self::List(names) => {
+                let mut list = PhpArray::new();
+                for name in names {
+                    list.push(Value::from(name.as_str())).ok();
+                }
+                Value::Array(list)
+            }
+        }
+    }
+}
+
+/// `RedispatchMessage` (final, `\Stringable`).
+#[derive(Debug, Clone)]
+pub struct RedispatchMessage {
+    /// The message, or the message already wrapped in an [`Envelope`].
+    pub envelope: Object,
+    /// The transports to use.
+    pub transport_names: TransportNames,
+}
+
+impl RedispatchMessage {
+    pub const CLASS: &'static str = "Symfony\\Component\\Messenger\\Message\\RedispatchMessage";
+
+    /// `new RedispatchMessage($envelope, $transportNames)`.
+    pub const fn new(envelope: Object, transport_names: TransportNames) -> Self {
+        Self {
+            envelope,
+            transport_names,
+        }
+    }
+
+    /// The message as an [`Object`].
+    pub fn into_object(self) -> Object {
+        Arc::new(self)
+    }
+
+    /// `$message instanceof RedispatchMessage`, as one.
+    pub fn of(message: &Object) -> Option<&Self> {
+        message.downcast_ref::<Self>()
+    }
+}
+
+impl PhpObject for RedispatchMessage {
+    fn class(&self) -> &str {
+        Self::CLASS
+    }
+
+    fn properties(&self) -> PhpArray {
+        let mut properties = PhpArray::new();
+        properties.insert("envelope", Value::Object(Arc::clone(&self.envelope)));
+        properties.insert("transportNames", self.transport_names.value());
+        properties
+    }
+
+    fn to_php_string(&self) -> Option<PhpString> {
+        let message = self
+            .envelope
+            .downcast_ref::<Envelope>()
+            .map_or(&self.envelope, Envelope::get_message);
+        let message = message.to_php_string().map_or_else(
+            || message.class().to_owned(),
+            |text| text.to_string_lossy().into_owned(),
+        );
+        Some(PhpString::from(format!(
+            "{message} via {}",
+            self.transport_names.names().join(", ")
+        )))
+    }
+
+    fn is_stringable(&self) -> bool {
+        true
+    }
+}

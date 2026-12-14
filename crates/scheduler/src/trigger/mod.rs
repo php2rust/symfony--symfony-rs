@@ -16,6 +16,7 @@ mod randomizer;
 pub mod stateful_trigger_interface;
 pub mod static_message_provider;
 pub mod trigger_interface;
+pub mod trigger_object;
 
 pub use callback_message_provider::CallbackMessageProvider;
 pub use callback_trigger::CallbackTrigger;
@@ -28,3 +29,4 @@ pub use periodical_trigger::{DateInput, Frequency, PeriodicalTrigger};
 pub use stateful_trigger_interface::StatefulTriggerInterface;
 pub use static_message_provider::StaticMessageProvider;
 pub use trigger_interface::{Trigger, TriggerInterface, same_trigger};
+pub use trigger_object::{TRIGGER_INTERFACE, TriggerObject};

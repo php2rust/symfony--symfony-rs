@@ -43,15 +43,37 @@ rand = "0.8.8"
 # Envelope messages, SchedulerTransport and the worker listener (feature
 # `messenger`; upstream requires symfony/messenger in require-dev).
 symfony-messenger = { path = "../messenger", optional = true }
+# A scheduler error as a messenger `\Throwable` (feature `messenger`).
+symfony-error-handler = { path = "../error-handler", optional = true }
+# SchedulerTriggerNormalizer (feature `serializer`; upstream requires
+# symfony/serializer in require-dev).
+symfony-serializer = { path = "../serializer", optional = true }
+# AddScheduleMessengerPass and the debug:scheduler command (feature
+# `dependency-injection`; upstream requires both in require-dev).
+symfony-dependency-injection = { path = "../dependency-injection", optional = true }
+symfony-console = { workspace = true, optional = true }
+symfony-console-dependency-injection = { path = "../console-dependency-injection", optional = true }
 
 [features]
 default = ["messenger"]
-messenger = ["dep:symfony-messenger"]
+messenger = ["dep:symfony-messenger", "dep:symfony-error-handler"]
+serializer = ["messenger", "dep:symfony-serializer"]
+console = ["dep:symfony-console"]
+dependency-injection = [
+    "messenger",
+    "console",
+    "dep:symfony-dependency-injection",
+    "dep:symfony-console-dependency-injection",
+]
 
 [dev-dependencies]
 rstest = "0.26.1"
 # Reads the vectors recorded from PHP (tests/data).
 serde_json = "1.0.154"
+# DebugCommandTest's assertMatchesRegularExpression().
+php-pcre = { workspace = true }
+# The tests of the optional features.
+symfony-scheduler = { path = ".", features = ["console", "dependency-injection", "serializer"] }
 
 [lints]
 workspace = true

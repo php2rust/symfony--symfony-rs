@@ -55,10 +55,34 @@ impl StateCache {
 
     /// `$cache->get($key, $callback, $beta)`.
     fn get(&self, key: &str, state: &PhpArray, beta: Option<f64>) -> Result<Value> {
-        let mut callback = |item: &mut CacheItem, _: &mut bool| {
+        self.get_with(key, beta, |item: &mut CacheItem, _: &mut bool| {
             item.expires_after(Some(Ttl::Seconds(CACHE_EXPIRY)));
             Ok(Value::Array(state.clone()))
-        };
+        })
+    }
+
+    /// `$cache->get($key, fn ($item, &$save) => null)` with `$save =
+    /// false`: the cached value, or null without storing anything.
+    ///
+    /// # Errors
+    ///
+    /// What the cache throws.
+    pub fn peek(&self, key: &str) -> Result<Value> {
+        self.get_with(key, None, |_: &mut CacheItem, save: &mut bool| {
+            *save = false;
+            Ok(Value::Null)
+        })
+    }
+
+    fn get_with(
+        &self,
+        key: &str,
+        beta: Option<f64>,
+        mut callback: impl FnMut(
+            &mut CacheItem,
+            &mut bool,
+        ) -> std::result::Result<Value, psr_cache::Throwable>,
+    ) -> Result<Value> {
         let mut metadata = PhpArray::new();
         let result = match self {
             Self::Pool(pool) => match pool.as_cache() {
