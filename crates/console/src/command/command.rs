@@ -12,7 +12,11 @@
 //! class, or a declared callable whose parameters are resolved
 //! (`Code::Function`, see `invokable_command`); a subclass with
 //! `__invoke()` and without its own `execute()` runs its `__invoke()`
-//! ([`CommandHandler::invoke`]). Not ported yet: signals. PHP binds an unbound closure to the command
+//! ([`CommandHandler::invoke`]). Signals: a subclass overrides
+//! `getSubscribedSignals()` and `handleSignal()` through
+//! [`CommandHandler::signalable`]; a callable on an object that
+//! implements `SignalableCommandInterface` (and is not a command) answers
+//! for the plain command. PHP binds an unbound closure to the command
 //! (`$this`); a Rust closure captures what it uses instead.
 //!
 //! The process title is kept (`get_process_title()`) but the process is
@@ -28,6 +32,7 @@ use std::sync::Arc;
 use crate::application::ApplicationHandle;
 use crate::attribute::as_command::AsCommand;
 use crate::command::invokable_command::{Function, InvokableCommand};
+use crate::command::signalable_command_interface::SignalableCommandInterface;
 use crate::completion::completion_input::{
     CompletionInput, TYPE_ARGUMENT_VALUE, TYPE_OPTION_VALUE,
 };
@@ -194,6 +199,25 @@ pub trait CommandHandler: std::any::Any + Send {
     /// `isEnabled()`.
     fn is_enabled(&self, _command: &Command) -> bool {
         true
+    }
+
+    /// The subclass's `getSubscribedSignals()` and `handleSignal()`, when
+    /// it overrides them; `None` keeps the parent's, which ask the code.
+    /// The application keeps this object while the command runs (it
+    /// calls it from a signal handler), so it shares the state it changes
+    /// with the handler.
+    fn signalable(&self) -> Option<Arc<dyn SignalableCommandInterface>> {
+        None
+    }
+
+    /// The object's properties that code holding the command reaches
+    /// while it runs (a listener's `$event->getCommand()->signaled =
+    /// true`): PHP objects are shared, a running Rust command is
+    /// borrowed. [`SharedCommand::properties`] gives them.
+    ///
+    /// [`SharedCommand::properties`]: crate::application::SharedCommand::properties
+    fn properties(&self) -> Option<Arc<dyn std::any::Any + Send + Sync>> {
+        None
     }
 
     /// `initialize($input, $output)`.
@@ -586,6 +610,47 @@ impl Command {
                 .complete(input, suggestions)?;
         }
         Ok(())
+    }
+
+    /// What answers `getSubscribedSignals()` and `handleSignal()`: the
+    /// subclass's override, else the code's (`$this->code?->...`).
+    pub fn signalable(&self) -> Option<Arc<dyn SignalableCommandInterface>> {
+        if let Some(signalable) = self.handler.as_ref().and_then(|h| h.signalable()) {
+            return Some(signalable);
+        }
+        match &self.code {
+            Some(Code::Function(function)) => function.signalable(),
+            _ => None,
+        }
+    }
+
+    /// `getSubscribedSignals()`.
+    ///
+    /// # Errors
+    ///
+    /// What the method throws.
+    pub fn get_subscribed_signals(&self) -> Result<Vec<i64>> {
+        self.signalable()
+            .map_or_else(|| Ok(Vec::new()), |s| s.get_subscribed_signals())
+    }
+
+    /// `handleSignal($signal, $previousExitCode)`; `None` is `false`.
+    ///
+    /// # Errors
+    ///
+    /// What the method throws.
+    pub fn handle_signal(
+        &self,
+        signal: i64,
+        previous_exit_code: Option<i64>,
+    ) -> Result<Option<i64>> {
+        self.signalable()
+            .map_or(Ok(None), |s| s.handle_signal(signal, previous_exit_code))
+    }
+
+    /// The handler's [`CommandHandler::properties`].
+    pub fn properties(&self) -> Option<Arc<dyn std::any::Any + Send + Sync>> {
+        self.handler.as_ref().and_then(|h| h.properties())
     }
 
     /// `getCode()`.

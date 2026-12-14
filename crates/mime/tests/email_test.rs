@@ -1,7 +1,8 @@
 //! EmailTest.php at symfony/mime v8.1.10. `assertSame()` of addresses and
 //! parts compares values. The serialization tests use
 //! `symfony_mime::serialization`; testSymfonySerialize needs
-//! symfony/serializer. The `...ToStringGadget` class does not exist in
+//! symfony/serializer and is in the serializer crate
+//! (`crates/serializer/tests/mime_component/email_test.rs`). The `...ToStringGadget` class does not exist in
 //! Rust: it reads as an object of an unknown class, and no `__toString()`
 //! can run.
 //!

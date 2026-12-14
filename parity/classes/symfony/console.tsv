@@ -38,7 +38,7 @@ Command/InvokableCommand.php	InvokableCommand	182	ported	crates/console/src/comm
 Command/LazyCommand.php	LazyCommand	142	pending	
 Command/ListCommand.php	ListCommand	52	ported	crates/console/src/command/default_commands.rs
 Command/LockableTrait.php	LockableTrait	51	pending	
-Command/SignalableCommandInterface.php	SignalableCommandInterface	6	pending	
+Command/SignalableCommandInterface.php	SignalableCommandInterface	6	ported	crates/console/src/command/signalable_command_interface.rs
 Command/TraceableCommand.php	TraceableCommand	251	ported	crates/console/src/command/traceable_command.rs
 CommandLoader/CommandLoaderInterface.php	CommandLoaderInterface	9	ported	crates/console/src/command_loader/command_loader_interface.rs
 CommandLoader/ContainerCommandLoader.php	ContainerCommandLoader	27	ported	crates/console/src/command_loader/container_command_loader.rs
@@ -67,11 +67,11 @@ Descriptor/MarkdownDescriptor.php	MarkdownDescriptor	130	ported	crates/console/s
 Descriptor/ReStructuredTextDescriptor.php	ReStructuredTextDescriptor	218	ported	crates/console/src/descriptor/re_structured_text_descriptor.rs
 Descriptor/TextDescriptor.php	TextDescriptor	235	ported	crates/console/src/descriptor/text_descriptor.rs
 Descriptor/XmlDescriptor.php	XmlDescriptor	165	ported	crates/console/src/descriptor/xml_descriptor.rs
-Event/ConsoleAlarmEvent.php	ConsoleAlarmEvent	30	pending	
+Event/ConsoleAlarmEvent.php	ConsoleAlarmEvent	30	ported	crates/console/src/event/console_alarm_event.rs
 Event/ConsoleCommandEvent.php	ConsoleCommandEvent	18	ported	crates/console/src/event/console_command_event.rs
 Event/ConsoleErrorEvent.php	ConsoleErrorEvent	34	ported	crates/console/src/event/console_error_event.rs
 Event/ConsoleEvent.php	ConsoleEvent	26	ported	crates/console/src/event/console_event.rs
-Event/ConsoleSignalEvent.php	ConsoleSignalEvent	35	pending	
+Event/ConsoleSignalEvent.php	ConsoleSignalEvent	35	ported	crates/console/src/event/console_signal_event.rs
 Event/ConsoleTerminateEvent.php	ConsoleTerminateEvent	28	ported	crates/console/src/event/console_terminate_event.rs
 Event/QuestionAnsweredEvent.php	QuestionAnsweredEvent	23	pending	
 EventListener/ErrorListener.php	ErrorListener	57	ported	crates/console/src/event_listener/error_listener.rs
@@ -154,8 +154,8 @@ Question/ConfirmationQuestion.php	ConfirmationQuestion	27	ported	crates/console/
 Question/FileQuestion.php	FileQuestion	24	ported	crates/console/src/question/file_question.rs
 Question/Question.php	Question	153	ported	crates/console/src/question/question.rs
 Resources/config/console.php	-	65	ported	crates/console-dependency-injection/src/console_config.rs crates/console-dependency-injection/src/services.rs
-SignalRegistry/SignalMap.php	SignalMap	18	pending	
-SignalRegistry/SignalRegistry.php	SignalRegistry	68	pending	
+SignalRegistry/SignalMap.php	SignalMap	18	ported	crates/console/src/signal_registry/signal_map.rs
+SignalRegistry/SignalRegistry.php	SignalRegistry	68	ported	crates/console/src/signal_registry/signal_registry.rs
 SingleCommandApplication.php	SingleCommandApplication	38	pending	
 Style/OutputStyle.php	OutputStyle	79	ported	crates/console/src/style/symfony_style.rs
 Style/StyleInterface.php	StyleInterface	22	ported	crates/console/src/style/symfony_style.rs

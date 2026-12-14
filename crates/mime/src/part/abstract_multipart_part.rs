@@ -136,7 +136,7 @@ impl MultipartPart {
     }
 
     /// `$boundary`: `None` until the part is rendered or the boundary set.
-    pub(crate) fn stored_boundary(&self) -> Option<&str> {
+    pub fn stored_boundary(&self) -> Option<&str> {
         self.boundary.get().map(String::as_str)
     }
 

@@ -91,11 +91,45 @@ impl PhpObject for ThrowableObject {
             "getCode" => symfony_error_handler::Throwable::code(&view),
             "getFile" => Value::String(symfony_error_handler::Throwable::file(&view)),
             "getLine" => Value::Int(symfony_error_handler::Throwable::line(&view)),
-            "getPrevious" => previous_of(&*self.0).map_or(Value::Null, Self::value),
+            "getPrevious" => previous_of(&*self.0).map_or(Value::Null, |p| throwable_value(&p)),
             "getStatusCode" => Value::Int(http?.get_status_code()),
             _ => Value::Array(http?.get_headers().clone()),
         }))
     }
+}
+
+/// A conversion of another crate's throwable to its PHP object (the
+/// validator's `ValidationFailedException`, whose `getViolations()` this
+/// crate does not know): `None` for a throwable of another type.
+pub type ObjectConversion = fn(&Throwable) -> Option<Value>;
+
+/// The conversions [`register_object_conversion`] registered.
+static OBJECT_CONVERSIONS: std::sync::RwLock<Vec<ObjectConversion>> =
+    std::sync::RwLock::new(Vec::new());
+
+/// Registers the conversion of a crate's throwables to PHP objects (once).
+pub fn register_object_conversion(conversion: ObjectConversion) {
+    let mut conversions = OBJECT_CONVERSIONS
+        .write()
+        .unwrap_or_else(std::sync::PoisonError::into_inner);
+    if !conversions
+        .iter()
+        .any(|known| std::ptr::fn_addr_eq(*known, conversion))
+    {
+        conversions.push(conversion);
+    }
+}
+
+/// A throwable as a PHP object: the object a registered conversion gives,
+/// else a [`ThrowableObject`].
+pub fn throwable_value(throwable: &Throwable) -> Value {
+    let conversions = OBJECT_CONVERSIONS
+        .read()
+        .unwrap_or_else(std::sync::PoisonError::into_inner);
+    conversions
+        .iter()
+        .find_map(|conversion| conversion(throwable))
+        .unwrap_or_else(|| ThrowableObject::value(Arc::clone(throwable)))
 }
 
 /// `getPrevious()` of a throwable this crate knows.
@@ -220,6 +254,10 @@ impl symfony_error_handler::Throwable for ErrorView<'_> {
         self.0
             .source()
             .map(|p| Box::new(ErrorView(p)) as Box<dyn symfony_error_handler::Throwable + '_>)
+    }
+
+    fn previous_object(&self) -> Option<Value> {
+        previous_of(self.0).map(|previous| throwable_value(&previous))
     }
 
     fn http_status(&self) -> Option<(i64, PhpArray)> {

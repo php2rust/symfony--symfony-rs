@@ -16,6 +16,7 @@ use crate::exception::Result;
 use crate::formatter::output_formatter::OutputFormatter;
 use crate::output::output::OutputInterface;
 
+#[derive(Clone)]
 enum Change {
     Write {
         messages: Vec<String>,
@@ -28,6 +29,7 @@ enum Change {
 }
 
 /// What a listener sees as `$event->getOutput()`.
+#[derive(Clone)]
 pub struct EventOutput {
     verbosity: i64,
     formatter: OutputFormatter,
@@ -43,6 +45,18 @@ impl EventOutput {
             verbosity: output.get_verbosity(),
             formatter,
             changes: Vec::new(),
+        }
+    }
+
+    /// What was recorded so far, leaving this one with the same state
+    /// and nothing recorded (an event dispatched more than once: a
+    /// signal's).
+    #[must_use]
+    pub fn take(&mut self) -> Self {
+        Self {
+            verbosity: self.verbosity,
+            formatter: self.formatter.clone(),
+            changes: std::mem::take(&mut self.changes),
         }
     }
 

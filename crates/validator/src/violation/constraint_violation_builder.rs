@@ -110,7 +110,15 @@ impl<'a> ConstraintViolationBuilder<'a> {
     /// `setParameter($key, $value)`.
     #[must_use]
     pub fn set_parameter(mut self, key: &str, value: impl Into<Value>) -> Self {
-        self.parameters.insert(key, value.into());
+        // `string $value`: PHP's coercive mode turns a scalar into its
+        // string.
+        let value = match value.into() {
+            scalar @ (Value::Int(_) | Value::Float(_) | Value::Bool(_)) => {
+                Value::String(scalar.to_php_string().unwrap_or_default())
+            }
+            other => other,
+        };
+        self.parameters.insert(key, value);
         self
     }
 

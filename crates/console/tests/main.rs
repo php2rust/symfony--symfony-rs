@@ -10,6 +10,7 @@ mod common;
 
 mod application;
 mod application_run;
+mod application_signals;
 mod application_tester;
 mod backed_enum_value_resolver;
 mod builtin_type_value_resolver;
@@ -51,6 +52,8 @@ mod question_helper;
 mod resolver_support;
 mod service_value_resolver;
 mod shared_command;
+mod signal_map;
+mod signal_registry;
 mod string_input;
 mod strip_tags;
 mod symfony_question_helper;

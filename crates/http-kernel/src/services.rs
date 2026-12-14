@@ -475,6 +475,11 @@ impl ValueResolverObject {
         }
         // a value resolver that is also an event subscriber
         let callable = symfony_event_dispatcher::dependency_injection::callable_of(value)?;
+        if let Some(resolver) = callable
+            .downcast_ref::<crate::request_payload_value_resolver::RequestPayloadValueResolver>(
+        ) {
+            return Some(Arc::new(resolver.clone()));
+        }
         callable
             .downcast_ref::<UnportedRequestPayloadValueResolver>()
             .map(|resolver| Arc::new(*resolver) as Arc<dyn ValueResolverInterface>)

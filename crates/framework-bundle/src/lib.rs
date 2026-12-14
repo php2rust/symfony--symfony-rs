@@ -28,6 +28,7 @@ pub mod framework_bundle;
 pub mod http_services;
 pub mod kernel;
 pub mod kernel_browser;
+pub mod payload_services;
 pub mod request_services;
 pub mod resources;
 pub mod routing;
@@ -112,6 +113,7 @@ pub fn run_time_classes() -> symfony_dependency_injection::class_metadata::Class
     symfony_property_info::dependency_injection::register_classes(&mut registry);
     symfony_serializer::dependency_injection::register_classes(&mut registry);
     serializer_error_renderer::register_classes(&mut registry);
+    payload_services::register_classes(&mut registry);
     symfony_validator::dependency_injection::register_classes(&mut registry);
     register_property_info_cache(&mut registry);
     symfony_mime::dependency_injection::register_classes(&mut registry);
