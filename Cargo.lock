@@ -3856,6 +3856,18 @@ dependencies = [
 ]
 
 [[package]]
+name = "symfony-json-streamer"
+version = "0.1.0"
+dependencies = [
+ "php2rust-date",
+ "php2rust-regex",
+ "php2rust-symfony-deprecation-contracts",
+ "php2rust-value",
+ "rstest",
+ "symfony-type-info",
+]
+
+[[package]]
 name = "symfony-lock"
 version = "0.1.0"
 dependencies = [
