@@ -94,7 +94,19 @@ refer to the symfony-rs plan, where this crate came from.
 
 ## Differences
 
-- Not ported yet (M7): signals and alarms, the container in Application,
+- Signals and alarms run on an emulation of PHP's `pcntl` and `posix`
+  functions (`pcntl` module): installing an operating-system handler
+  needs `unsafe` code. A signal the process sends itself
+  (`posix_kill(posix_getpid(), ...)`) or a `pcntl_alarm()` reaches the
+  handlers; a signal from another process (Ctrl+C) gets the system's
+  default. A due alarm runs its handler at the next `pcntl::tick()`
+  (`pcntl::usleep()` calls it). A signal listener's writes to the event's
+  output appear once the command returns, and are lost when the handler
+  ends the process. The table of handlers is per thread. Lazy listeners
+  are not built before the command runs (the contracts dispatcher has no
+  `getListeners()`), so the two tests of a signal that interrupts PHP's
+  autoloader are `n/a`.
+- Not ported yet (M7): the container in Application,
   `SingleCommandApplication` (the Uid value resolver is symfony-uid's,
   behind its `console` feature, and not among the default resolvers),
   question constraints (`setConstraints()` and `#[Ask(constraints: ...)]`, symfony/validator),
