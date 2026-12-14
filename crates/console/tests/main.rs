@@ -24,6 +24,7 @@ mod command_failed;
 mod command_is_invalid;
 mod command_is_successful;
 mod command_tester;
+mod complete_command;
 mod completion_input;
 mod completion_output;
 mod console_logger;

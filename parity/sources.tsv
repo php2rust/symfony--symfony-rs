@@ -685,6 +685,8 @@ crates/console/tests/command_failed.rs	symfony/console	Tests/Tester/Constraint/C
 crates/console/tests/command_is_invalid.rs	symfony/console	Tests/Tester/Constraint/CommandIsInvalidTest.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
 crates/console/tests/command_is_successful.rs	symfony/console	Tests/Tester/Constraint/CommandIsSuccessfulTest.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
 crates/console/tests/command_tester.rs	symfony/console	Tests/Tester/CommandTesterTest.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
+crates/console/tests/complete_command.rs	symfony/console	Tests/Command/CompleteCommandTest.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
+crates/console/tests/complete_command.rs	symfony/console	Tests/Command/DumpCompletionCommandTest.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
 crates/console/tests/completion_input.rs	symfony/console	Tests/Completion/CompletionInputTest.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
 crates/console/tests/completion_output.rs	symfony/console	Tests/Completion/Output/CompletionOutputTestCase.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
 crates/console/tests/console_logger.rs	symfony/console	Tests/Logger/ConsoleLoggerTest.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
