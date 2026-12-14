@@ -1,7 +1,7 @@
 //! Port of Symfony\Component\Console\Tests\Question\FileQuestionTest.php.
 //!
-//! testSupportsConstraints stays pending: question constraints are not
-//! ported.
+//! testSupportsConstraints: a constraint is symfony-validator's `File`,
+//! as a question's opaque constraint; `assertSame()` is `Arc::ptr_eq`.
 //!
 //! Upstream: symfony/console Tests/Question/FileQuestionTest.php
 
@@ -55,4 +55,29 @@ fn testIsNotTrimmableByDefault() {
     let question = Question::file("Provide a file:", true, true).expect("FileQuestion");
 
     assert!(!question.is_trimmable());
+}
+
+#[test]
+fn testSupportsConstraints() {
+    use std::sync::Arc;
+
+    use php_value::{PhpArray, Value};
+    use symfony_validator::console_question::constraint;
+    use symfony_validator::constraints::file::{File, FileOptions};
+
+    let mut question = Question::file("Provide a file:", true, true).expect("FileQuestion");
+    let constraint = constraint(Arc::new(
+        File::new(FileOptions {
+            max_size: Some(Value::from("5M")),
+            mime_types: Some(Value::Array(PhpArray::list([Value::from("image/png")]))),
+            ..FileOptions::default()
+        })
+        .expect("File"),
+    ));
+
+    question.set_constraints(vec![constraint.clone()]);
+
+    let constraints = question.get_constraints();
+    assert_eq!(1, constraints.len());
+    assert!(Arc::ptr_eq(&constraint, &constraints[0]));
 }

@@ -4355,6 +4355,7 @@ dependencies = [
  "symfony-clock",
  "symfony-config",
  "symfony-dependency-injection",
+ "symfony-event-dispatcher",
  "symfony-expression-language",
  "symfony-finder",
  "symfony-http-client",

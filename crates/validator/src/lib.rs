@@ -10,6 +10,8 @@ pub mod attribute;
 pub mod command;
 #[cfg(feature = "console")]
 pub mod console_input;
+#[cfg(feature = "console")]
+pub mod console_question;
 pub mod constraint;
 pub mod constraint_validator;
 pub mod constraint_validator_factory;

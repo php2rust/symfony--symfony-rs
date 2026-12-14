@@ -1141,6 +1141,39 @@ fn testAskDefaultIsRejectedForArrayArgument() {
 }
 
 #[test]
+fn testAskWithInputFileAndConstraints() {
+    symfony_validator::console_question::register();
+    let png_data = php_value::base64::decode(
+        b"iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==",
+    );
+    let temp_file = std::env::temp_dir().join(format!("test_image_{}.png", std::process::id()));
+    std::fs::write(&temp_file, png_data).expect("file_put_contents");
+    let path = temp_file.to_string_lossy().into_owned();
+
+    let mut tester = CommandTester::from_code(Code::from(
+        invokable_fixtures::input_file_and_constraints_command(),
+    ))
+    .expect("CommandTester");
+    tester.set_inputs([path.as_str()]);
+    let status = tester.execute(
+        PhpArray::new(),
+        ExecuteOptions {
+            interactive: Some(true),
+            ..ExecuteOptions::default()
+        },
+    );
+    let display = tester.get_display(false);
+    let _ = std::fs::remove_file(&temp_file);
+
+    // assertCommandIsSuccessful()
+    assert_eq!(0, status.expect("status"));
+    let display = display.expect("display");
+    assert!(display.contains("Provide an image file:"), "{display}");
+    assert!(display.contains("Filename:"), "{display}");
+    assert!(display.contains("Valid: yes"), "{display}");
+}
+
+#[test]
 fn testAskWithCustomValidatorIsNotOverwritten() {
     let mut tester =
         CommandTester::from_code(Code::from(invokable_fixtures::custom_validator_command()))

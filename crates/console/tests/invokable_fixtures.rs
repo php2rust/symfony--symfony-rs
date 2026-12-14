@@ -11,10 +11,10 @@
     reason = "a fixture's failed step is a test failure"
 )]
 
-use std::sync::Once;
+use std::sync::{Arc, Once};
 
 use php_value::reflection::{ClassInfo, PropertyInfo};
-use php_value::{Thrown, Value};
+use php_value::{PhpArray, Thrown, Value};
 use symfony_console::attribute::argument::Argument;
 use symfony_console::attribute::as_command::AsCommand;
 use symfony_console::attribute::ask::Ask;
@@ -632,6 +632,49 @@ pub fn input_file_command() -> Function {
             },
         ),
         "app:input-file",
+    )
+}
+
+/// `InvokableWithInputFileAndConstraintsTestCommand`.
+pub fn input_file_and_constraints_command() -> Function {
+    use symfony_validator::console_question::constraint;
+    use symfony_validator::constraints::file::{File, FileOptions};
+
+    let image = File::new(FileOptions {
+        mime_types: Some(Value::Array(PhpArray::list([
+            Value::from("image/png"),
+            Value::from("image/jpeg"),
+        ]))),
+        ..FileOptions::default()
+    })
+    .expect("File");
+    named(
+        Function::method(
+            &class("InvokableWithInputFileAndConstraintsTestCommand"),
+            "__invoke",
+            vec![
+                Parameter::new("output").typed(OUTPUT_INTERFACE),
+                Parameter::new("file")
+                    .typed(INPUT_FILE_CLASS)
+                    .with(Argument::default())
+                    .with(
+                        Ask::new("Provide an image file:")
+                            .with_constraints(vec![constraint(Arc::new(image))]),
+                    ),
+            ],
+            |invocation| {
+                let value = invocation.value(1);
+                let file = InputFile::of(&value).expect("an InputFile");
+                let filename = String::from_utf8_lossy(file.get_filename()).into_owned();
+                let valid = if file.is_valid() { "yes" } else { "no" };
+                invocation
+                    .output
+                    .writeln(&format!("Filename: {filename}"))?;
+                invocation.output.writeln(&format!("Valid: {valid}"))?;
+                Ok(Value::Int(SUCCESS))
+            },
+        ),
+        "app:input-file-constraints",
     )
 }
 

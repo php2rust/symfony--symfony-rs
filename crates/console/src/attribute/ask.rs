@@ -26,7 +26,7 @@ use crate::input::SuggestedValues;
 use crate::input::file::input_file::INPUT_FILE_CLASS;
 use crate::input::input::Input;
 use crate::output::output::OutputInterface;
-use crate::question::question::{Callback, Question};
+use crate::question::question::{Callback, Constraint, Question};
 use crate::style::symfony_style::SymfonyStyle;
 
 /// What the closure of an interactive attribute captures of its member.
@@ -177,6 +177,8 @@ pub struct Ask {
     /// The maximum number of attempts allowed to answer the question;
     /// `None` means an unlimited number of attempts.
     pub max_attempts: Option<i64>,
+    /// `$constraints`: symfony/validator constraints.
+    pub constraints: Vec<Constraint>,
     member: InteractiveMember,
 }
 
@@ -205,6 +207,7 @@ impl Ask {
             normalizer: None,
             validator: None,
             max_attempts: None,
+            constraints: Vec::new(),
             member: InteractiveMember::default(),
         }
     }
@@ -230,6 +233,13 @@ impl Ask {
         validator: impl Fn(Value) -> Result<Value> + Send + Sync + 'static,
     ) -> Self {
         self.validator = Some(Arc::new(validator));
+        self
+    }
+
+    /// `constraints: $constraints`.
+    #[must_use]
+    pub fn with_constraints(mut self, constraints: Vec<Constraint>) -> Self {
+        self.constraints = constraints;
         self
     }
 
@@ -292,6 +302,7 @@ impl Ask {
             let mut question = Question::file(self.question.clone(), true, true)?;
             question.set_validator(self.validator.clone());
             question.set_max_attempts(self.max_attempts)?;
+            question.set_constraints(self.constraints.clone());
             let value = SymfonyStyle::new(input, output)?.ask_question(&question)?;
 
             return member.store(this, input, value);
@@ -327,6 +338,7 @@ impl Ask {
 
         question.set_validator(validator);
         question.set_max_attempts(self.max_attempts)?;
+        question.set_constraints(self.constraints.clone());
 
         if let Some(normalizer) = &self.normalizer {
             question.set_normalizer(normalizer.clone());

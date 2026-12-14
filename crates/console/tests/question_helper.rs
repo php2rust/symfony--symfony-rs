@@ -1491,3 +1491,163 @@ fn testAutocompleteMoveCursorBackwards() {
 
     assert!(contents(&mut output).ends_with("\x1b[1D\x1b[K\x1b[2D\x1b[K\x1b[1D\x1b[K"));
 }
+
+#[test]
+fn testQuestionValidatorRepeatsThePrompt() -> Result<()> {
+    use std::sync::atomic::{AtomicUsize, Ordering};
+
+    use symfony_console::application::Application;
+    use symfony_console::command::command::Code;
+    use symfony_console::tester::application_tester::{ApplicationTester, RunOptions};
+
+    let tries = Arc::new(AtomicUsize::new(0));
+    let mut application = Application::default();
+    application.set_auto_exit(false);
+    let command = application.register("question")?.expect("registered");
+    let counter = Arc::clone(&tries);
+    command.lock().set_code(Code::closure(move |input, output| {
+        let mut question = Question::new("This is a promptable question", Value::Null);
+        let counter = Arc::clone(&counter);
+        question.set_validator(Some(Arc::new(move |value: Value| {
+            counter.fetch_add(1, Ordering::SeqCst);
+            if !value.is_truthy() {
+                return Err(ConsoleError::Other {
+                    class: "Exception".to_owned(),
+                    message: String::new(),
+                });
+            }
+
+            Ok(value)
+        })));
+
+        QuestionHelper::new().ask(input, output, &question)?;
+
+        Ok(0)
+    }));
+
+    let mut tester = ApplicationTester::new(application);
+    tester.set_inputs(["", "not-empty"]);
+
+    let status_code = tester.run(
+        php_value::php_array!["command" => "question"],
+        RunOptions {
+            interactive: Some(true),
+            ..RunOptions::default()
+        },
+    )?;
+
+    assert_eq!(2, tries.load(Ordering::SeqCst));
+    assert_eq!(status_code, 0);
+    Ok(())
+}
+
+/// `$question->setConstraints([new Url()])`.
+fn url_question() -> Question {
+    use symfony_validator::console_question::constraint;
+    use symfony_validator::constraints::url::{Url, UrlOptions};
+
+    symfony_validator::console_question::register();
+    let mut question = Question::new("Enter a URL", Value::Null);
+    question.set_constraints(vec![constraint(Arc::new(Url::new(UrlOptions::default())))]);
+    question
+}
+
+#[test]
+fn testAskWithConstraintsWithoutDispatcherValidValue() {
+    let dialog = QuestionHelper::new();
+
+    let question = url_question();
+
+    let input_stream = get_input_stream("https://symfony.com\n");
+
+    assert_eq!(
+        Value::from("https://symfony.com"),
+        dialog
+            .ask(
+                &streamable(&input_stream),
+                &mut create_output_interface(),
+                &question
+            )
+            .expect("answer")
+    );
+}
+
+#[test]
+fn testAskWithConstraintsWithoutDispatcherInvalidThenValid() {
+    let dialog = QuestionHelper::new();
+
+    let question = url_question();
+
+    let input_stream = get_input_stream("not-a-url\nhttps://symfony.com\n");
+
+    let mut output = create_output_interface();
+    assert_eq!(
+        Value::from("https://symfony.com"),
+        dialog
+            .ask(&streamable(&input_stream), &mut output, &question)
+            .expect("answer")
+    );
+
+    let output_content = contents(&mut output);
+    assert!(
+        output_content.contains("This value is not a valid URL."),
+        "{output_content}"
+    );
+}
+
+#[test]
+fn testAskWithConstraintsWithoutDispatcherExceedsMaxAttempts() {
+    let dialog = QuestionHelper::new();
+
+    let mut question = url_question();
+    question.set_max_attempts(Some(1)).expect("setMaxAttempts");
+
+    let input_stream = get_input_stream("not-a-url\n");
+
+    let error = dialog
+        .ask(
+            &streamable(&input_stream),
+            &mut create_output_interface(),
+            &question,
+        )
+        .expect_err("Exception");
+    assert_eq!("This value is not a valid URL.", error.message());
+}
+
+#[test]
+fn testAskWithConstraintsWithDispatcher() {
+    use symfony_event_dispatcher::{EventDispatcher, EventDispatcherInterface as _};
+    use symfony_validator::console_question::ValidateQuestionInputListener;
+
+    let dispatcher = EventDispatcher::new();
+    dispatcher
+        .add_subscriber(Arc::new(ValidateQuestionInputListener::new(
+            symfony_validator::validation::create_validator(),
+        )))
+        .expect("addSubscriber");
+
+    let dialog = QuestionHelper::with_dispatcher(Arc::new(dispatcher));
+
+    let mut question = Question::new("Enter a URL", Value::Null);
+    question.set_constraints(vec![symfony_validator::console_question::constraint(
+        Arc::new(symfony_validator::constraints::url::Url::new(
+            symfony_validator::constraints::url::UrlOptions::default(),
+        )),
+    )]);
+
+    let input_stream = get_input_stream("not-a-url\nhttps://symfony.com\n");
+
+    let mut output = create_output_interface();
+    assert_eq!(
+        Value::from("https://symfony.com"),
+        dialog
+            .ask(&streamable(&input_stream), &mut output, &question)
+            .expect("answer")
+    );
+
+    let output_content = contents(&mut output);
+    assert!(
+        output_content.contains("This value is not a valid URL."),
+        "{output_content}"
+    );
+}
