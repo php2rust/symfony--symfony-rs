@@ -30,7 +30,6 @@ use symfony_dependency_injection::{ErrorKind, Result as DiResult};
 use symfony_http_foundation::request_stack_object::RequestStackObject;
 use symfony_property_access::dependency_injection::PropertyAccessorObject;
 use symfony_validator::dependency_injection::validator_services::ValidatorObject;
-use symfony_validator::mapping::factory::MetadataFactoryInterface;
 
 use super::FormPass;
 use crate::choice_list::factory::{
@@ -605,7 +604,7 @@ fn register_validator_classes(registry: &mut ClassRegistry) {
                 "metadataFactory",
                 "Symfony\\Component\\Validator\\Mapping\\Factory\\MetadataFactoryInterface",
             ),
-            |value| ValidatorObject::of(value).map(|v| v as Arc<dyn MetadataFactoryInterface>),
+            ValidatorObject::metadata_factory_of,
         )?;
         Ok(form_type_guesser_value(
             VALIDATOR_TYPE_GUESSER,

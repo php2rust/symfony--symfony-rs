@@ -13,6 +13,7 @@ pub mod profile;
 )]
 pub mod profiler;
 pub mod profiler_storage_interface;
+pub mod services;
 
 pub use collector::{Collector, ProfiledCollector};
 pub use csv::{fputcsv, str_getcsv};

@@ -289,19 +289,19 @@ Tests/Header/UnstructuredHeaderTest.php	UnstructuredHeaderTest::testWhitespaceRu
 Tests/HtmlToTextConverter/DefaultHtmlToTextConverterTest.php	DefaultHtmlToTextConverterTest::testConvert	pending	
 Tests/HtmlToTextConverter/LeagueHtmlToMarkdownConverterTest.php	LeagueHtmlToMarkdownConverterTest::testConvert	pending	
 Tests/MessageConverterTest.php	MessageConverterTest::testToEmail	pending	
-Tests/MessageTest.php	MessageTest::testConstruct	pending	
-Tests/MessageTest.php	MessageTest::testEnsureValidity	pending	
-Tests/MessageTest.php	MessageTest::testGenerateMessageIdThrowsWhenHasFromButNoAddresses	pending	
-Tests/MessageTest.php	MessageTest::testGenerateMessageIdThrowsWhenNeitherFromNorSenderIsPresent	pending	
-Tests/MessageTest.php	MessageTest::testGetPreparedHeaders	pending	
-Tests/MessageTest.php	MessageTest::testGetPreparedHeadersCloneHeaders	pending	
-Tests/MessageTest.php	MessageTest::testGetPreparedHeadersHasSenderWhenNeeded	pending	
-Tests/MessageTest.php	MessageTest::testGetPreparedHeadersSetRequiredHeaders	pending	
-Tests/MessageTest.php	MessageTest::testGetPreparedHeadersThrowsWhenNoFrom	pending	
-Tests/MessageTest.php	MessageTest::testGetPreparedHeadersWithNamedFrom	pending	
-Tests/MessageTest.php	MessageTest::testGetPreparedHeadersWithNoFrom	pending	
+Tests/MessageTest.php	MessageTest::testConstruct	ported	crates/mime/tests/message_test.rs::testConstruct
+Tests/MessageTest.php	MessageTest::testEnsureValidity	ported	crates/mime/tests/message_test.rs::testEnsureValidity
+Tests/MessageTest.php	MessageTest::testGenerateMessageIdThrowsWhenHasFromButNoAddresses	ported	crates/mime/tests/message_test.rs::testGenerateMessageIdThrowsWhenHasFromButNoAddresses
+Tests/MessageTest.php	MessageTest::testGenerateMessageIdThrowsWhenNeitherFromNorSenderIsPresent	ported	crates/mime/tests/message_test.rs::testGenerateMessageIdThrowsWhenNeitherFromNorSenderIsPresent
+Tests/MessageTest.php	MessageTest::testGetPreparedHeaders	ported	crates/mime/tests/message_test.rs::testGetPreparedHeaders
+Tests/MessageTest.php	MessageTest::testGetPreparedHeadersCloneHeaders	ported	crates/mime/tests/message_test.rs::testGetPreparedHeadersCloneHeaders
+Tests/MessageTest.php	MessageTest::testGetPreparedHeadersHasSenderWhenNeeded	ported	crates/mime/tests/message_test.rs::testGetPreparedHeadersHasSenderWhenNeeded
+Tests/MessageTest.php	MessageTest::testGetPreparedHeadersSetRequiredHeaders	ported	crates/mime/tests/message_test.rs::testGetPreparedHeadersSetRequiredHeaders
+Tests/MessageTest.php	MessageTest::testGetPreparedHeadersThrowsWhenNoFrom	ported	crates/mime/tests/message_test.rs::testGetPreparedHeadersThrowsWhenNoFrom
+Tests/MessageTest.php	MessageTest::testGetPreparedHeadersWithNamedFrom	ported	crates/mime/tests/message_test.rs::testGetPreparedHeadersWithNamedFrom
+Tests/MessageTest.php	MessageTest::testGetPreparedHeadersWithNoFrom	ported	crates/mime/tests/message_test.rs::testGetPreparedHeadersWithNoFrom
 Tests/MessageTest.php	MessageTest::testSymfonySerialize	pending	
-Tests/MessageTest.php	MessageTest::testToString	pending	
+Tests/MessageTest.php	MessageTest::testToString	ported	crates/mime/tests/message_test.rs::testToString
 Tests/MimeTypesTest.php	MimeTypesTest::testCsvExtension	ported	crates/mime/tests/mime_types_test.rs::testCsvExtension
 Tests/MimeTypesTest.php	MimeTypesTest::testCustomMimeTypes	ported	crates/mime/tests/mime_types_test.rs::testCustomMimeTypes
 Tests/MimeTypesTest.php	MimeTypesTest::testGetExtensions	ported	crates/mime/tests/mime_types_test.rs::testGetExtensions
@@ -320,70 +320,70 @@ Tests/Part/AbstractPartTest.php	AbstractPartTest::testSerializeKeepsThePropertie
 Tests/Part/AbstractPartTest.php	AbstractPartTest::testUnserializeNativePayloadOfSubclass	pending	
 Tests/Part/AbstractPartTest.php	AbstractPartTest::testUnserializeRejectsObjectInTypedStringPropertyOfSubclass	pending	
 Tests/Part/AbstractPartTest.php	AbstractPartTest::testUnserializeRejectsPropertiesOfOtherClasses	pending	
-Tests/Part/DataPartTest.php	DataPartTest::testAsInline	pending	
-Tests/Part/DataPartTest.php	DataPartTest::testAsInlineWithCID	pending	
-Tests/Part/DataPartTest.php	DataPartTest::testConstructor	pending	
-Tests/Part/DataPartTest.php	DataPartTest::testConstructorWithNonStringOrResource	pending	
-Tests/Part/DataPartTest.php	DataPartTest::testConstructorWithResource	pending	
-Tests/Part/DataPartTest.php	DataPartTest::testFromPath	pending	
-Tests/Part/DataPartTest.php	DataPartTest::testFromPathWithMeta	pending	
-Tests/Part/DataPartTest.php	DataPartTest::testFromPathWithNotAFile	pending	
-Tests/Part/DataPartTest.php	DataPartTest::testFromPathWithUrl	pending	
-Tests/Part/DataPartTest.php	DataPartTest::testGetContentType	pending	
-Tests/Part/DataPartTest.php	DataPartTest::testGetFilename	pending	
-Tests/Part/DataPartTest.php	DataPartTest::testHasContentId	pending	
-Tests/Part/DataPartTest.php	DataPartTest::testHeaders	pending	
+Tests/Part/DataPartTest.php	DataPartTest::testAsInline	ported	crates/mime/tests/part/data_part_test.rs::testAsInline
+Tests/Part/DataPartTest.php	DataPartTest::testAsInlineWithCID	ported	crates/mime/tests/part/data_part_test.rs::testAsInlineWithCID
+Tests/Part/DataPartTest.php	DataPartTest::testConstructor	ported	crates/mime/tests/part/data_part_test.rs::testConstructor
+Tests/Part/DataPartTest.php	DataPartTest::testConstructorWithNonStringOrResource	n/a: Rust types refuse a stdClass body before the call	
+Tests/Part/DataPartTest.php	DataPartTest::testConstructorWithResource	ported	crates/mime/tests/part/data_part_test.rs::testConstructorWithResource
+Tests/Part/DataPartTest.php	DataPartTest::testFromPath	ported	crates/mime/tests/part/data_part_test.rs::testFromPath
+Tests/Part/DataPartTest.php	DataPartTest::testFromPathWithMeta	ported	crates/mime/tests/part/data_part_test.rs::testFromPathWithMeta
+Tests/Part/DataPartTest.php	DataPartTest::testFromPathWithNotAFile	ported	crates/mime/tests/part/data_part_test.rs::testFromPathWithNotAFile
+Tests/Part/DataPartTest.php	DataPartTest::testFromPathWithUrl	n/a: a File is a local path (no http:// stream wrapper, no PHP built-in server)	
+Tests/Part/DataPartTest.php	DataPartTest::testGetContentType	ported	crates/mime/tests/part/data_part_test.rs::testGetContentType
+Tests/Part/DataPartTest.php	DataPartTest::testGetFilename	ported	crates/mime/tests/part/data_part_test.rs::testGetFilename
+Tests/Part/DataPartTest.php	DataPartTest::testHasContentId	ported	crates/mime/tests/part/data_part_test.rs::testHasContentId
+Tests/Part/DataPartTest.php	DataPartTest::testHeaders	ported	crates/mime/tests/part/data_part_test.rs::testHeaders
 Tests/Part/DataPartTest.php	DataPartTest::testSerialize	pending	
 Tests/Part/DataPartTest.php	DataPartTest::testSerializePreservesContentId	pending	
-Tests/Part/DataPartTest.php	DataPartTest::testSetContentId	pending	
-Tests/Part/DataPartTest.php	DataPartTest::testSetContentIdInvalid	pending	
+Tests/Part/DataPartTest.php	DataPartTest::testSetContentId	ported	crates/mime/tests/part/data_part_test.rs::testSetContentId
+Tests/Part/DataPartTest.php	DataPartTest::testSetContentIdInvalid	ported	crates/mime/tests/part/data_part_test.rs::testSetContentIdInvalid
 Tests/Part/DataPartTest.php	DataPartTest::testUnserializeNativePayloadWithContentId	pending	
 Tests/Part/DataPartTest.php	DataPartTest::testUnserializeRejectsNonStringValue	pending	
 Tests/Part/DataPartTest.php	DataPartTest::testUnserializeRejectsObjectInTypedStringProperty	pending	
 Tests/Part/MessagePartTest.php	MessagePartTest::testConstructor	pending	
 Tests/Part/MessagePartTest.php	MessagePartTest::testHeaders	pending	
 Tests/Part/MessagePartTest.php	MessagePartTest::testSerialize	pending	
-Tests/Part/Multipart/AlternativePartTest.php	AlternativePartTest::testConstructor	pending	
-Tests/Part/Multipart/DigestPartTest.php	DigestPartTest::testConstructor	pending	
-Tests/Part/Multipart/FormDataPartTest.php	FormDataPartTest::testBoundaryContentTypeHeader	pending	
-Tests/Part/Multipart/FormDataPartTest.php	FormDataPartTest::testConstructor	pending	
-Tests/Part/Multipart/FormDataPartTest.php	FormDataPartTest::testContentLineLength	pending	
-Tests/Part/Multipart/FormDataPartTest.php	FormDataPartTest::testExceptionOnFormFieldsWithDisallowedTypesInsideArray	pending	
-Tests/Part/Multipart/FormDataPartTest.php	FormDataPartTest::testExceptionOnFormFieldsWithIntegerKeysAndMultipleValues	pending	
-Tests/Part/Multipart/FormDataPartTest.php	FormDataPartTest::testGetPartsThrowsOnUnexpectedFieldType	pending	
-Tests/Part/Multipart/FormDataPartTest.php	FormDataPartTest::testNestedArrayParts	pending	
+Tests/Part/Multipart/AlternativePartTest.php	AlternativePartTest::testConstructor	ported	crates/mime/tests/part/alternative_part_test.rs::testConstructor
+Tests/Part/Multipart/DigestPartTest.php	DigestPartTest::testConstructor	ported	crates/mime/tests/part/digest_part_test.rs::testConstructor
+Tests/Part/Multipart/FormDataPartTest.php	FormDataPartTest::testBoundaryContentTypeHeader	ported	crates/mime/tests/part/form_data_part_test.rs::testBoundaryContentTypeHeader
+Tests/Part/Multipart/FormDataPartTest.php	FormDataPartTest::testConstructor	ported	crates/mime/tests/part/form_data_part_test.rs::testConstructor
+Tests/Part/Multipart/FormDataPartTest.php	FormDataPartTest::testContentLineLength	ported	crates/mime/tests/part/form_data_part_test.rs::testContentLineLength
+Tests/Part/Multipart/FormDataPartTest.php	FormDataPartTest::testExceptionOnFormFieldsWithDisallowedTypesInsideArray	n/a: Rust types refuse an int field value before the call	
+Tests/Part/Multipart/FormDataPartTest.php	FormDataPartTest::testExceptionOnFormFieldsWithIntegerKeysAndMultipleValues	ported	crates/mime/tests/part/form_data_part_test.rs::testExceptionOnFormFieldsWithIntegerKeysAndMultipleValues
+Tests/Part/Multipart/FormDataPartTest.php	FormDataPartTest::testGetPartsThrowsOnUnexpectedFieldType	n/a: Rust types refuse a stdClass field value before the call	
+Tests/Part/Multipart/FormDataPartTest.php	FormDataPartTest::testNestedArrayParts	ported	crates/mime/tests/part/form_data_part_test.rs::testNestedArrayParts
 Tests/Part/Multipart/FormDataPartTest.php	FormDataPartTest::testSerialize	pending	
-Tests/Part/Multipart/FormDataPartTest.php	FormDataPartTest::testToString	pending	
+Tests/Part/Multipart/FormDataPartTest.php	FormDataPartTest::testToString	ported	crates/mime/tests/part/form_data_part_test.rs::testToString
 Tests/Part/Multipart/FormDataPartTest.php	FormDataPartTest::testUnserializeNativePayload	pending	
-Tests/Part/Multipart/MixedPartTest.php	MixedPartTest::testConstructor	pending	
+Tests/Part/Multipart/MixedPartTest.php	MixedPartTest::testConstructor	ported	crates/mime/tests/part/mixed_part_test.rs::testConstructor
 Tests/Part/Multipart/MixedPartTest.php	MixedPartTest::testSerialize	pending	
 Tests/Part/Multipart/MixedPartTest.php	MixedPartTest::testUnserializeNativePayload	pending	
 Tests/Part/Multipart/MixedPartTest.php	MixedPartTest::testUnserializeRejectsObjectInBoundary	pending	
-Tests/Part/Multipart/RelatedPartTest.php	RelatedPartTest::testConstructor	pending	
+Tests/Part/Multipart/RelatedPartTest.php	RelatedPartTest::testConstructor	ported	crates/mime/tests/part/related_part_test.rs::testConstructor
 Tests/Part/Multipart/RelatedPartTest.php	RelatedPartTest::testSerialize	pending	
 Tests/Part/Multipart/RelatedPartTest.php	RelatedPartTest::testUnserializeNativePayload	pending	
 Tests/Part/SMimePartTest.php	SMimePartTest::testUnserializeRejectsNonStringValue	pending	
 Tests/Part/SMimePartTest.php	SMimePartTest::testUnserializeRejectsObjectInTypedStringProperty	pending	
-Tests/Part/TextPartTest.php	TextPartTest::testConstructor	pending	
-Tests/Part/TextPartTest.php	TextPartTest::testConstructorWithFile	pending	
-Tests/Part/TextPartTest.php	TextPartTest::testConstructorWithNonStringOrResource	pending	
-Tests/Part/TextPartTest.php	TextPartTest::testConstructorWithResource	pending	
-Tests/Part/TextPartTest.php	TextPartTest::testConstructorWithUnknownFile	pending	
-Tests/Part/TextPartTest.php	TextPartTest::testCustomEncoderNeedsToRegisterFirst	pending	
-Tests/Part/TextPartTest.php	TextPartTest::testCustomEncoding	pending	
-Tests/Part/TextPartTest.php	TextPartTest::testEncoding	pending	
-Tests/Part/TextPartTest.php	TextPartTest::testHeaders	pending	
-Tests/Part/TextPartTest.php	TextPartTest::testOverwriteDefaultEncoder	pending	
+Tests/Part/TextPartTest.php	TextPartTest::testConstructor	ported	crates/mime/tests/part/text_part_test.rs::testConstructor
+Tests/Part/TextPartTest.php	TextPartTest::testConstructorWithFile	ported	crates/mime/tests/part/text_part_test.rs::testConstructorWithFile
+Tests/Part/TextPartTest.php	TextPartTest::testConstructorWithNonStringOrResource	n/a: Rust types refuse a stdClass body before the call	
+Tests/Part/TextPartTest.php	TextPartTest::testConstructorWithResource	ported	crates/mime/tests/part/text_part_test.rs::testConstructorWithResource
+Tests/Part/TextPartTest.php	TextPartTest::testConstructorWithUnknownFile	ported	crates/mime/tests/part/text_part_test.rs::testConstructorWithUnknownFile
+Tests/Part/TextPartTest.php	TextPartTest::testCustomEncoderNeedsToRegisterFirst	ported	crates/mime/tests/part/text_part_test.rs::testCustomEncoderNeedsToRegisterFirst
+Tests/Part/TextPartTest.php	TextPartTest::testCustomEncoding	ported	crates/mime/tests/part/text_part_test.rs::testCustomEncoding
+Tests/Part/TextPartTest.php	TextPartTest::testEncoding	ported	crates/mime/tests/part/text_part_test.rs::testEncoding
+Tests/Part/TextPartTest.php	TextPartTest::testHeaders	ported	crates/mime/tests/part/text_part_test.rs::testHeaders
+Tests/Part/TextPartTest.php	TextPartTest::testOverwriteDefaultEncoder	ported	crates/mime/tests/part/text_part_test.rs::testOverwriteDefaultEncoder
 Tests/Part/TextPartTest.php	TextPartTest::testSerialize	pending	
 Tests/Part/TextPartTest.php	TextPartTest::testUnserializeRejectsNonStringValue	pending	
 Tests/Part/TextPartTest.php	TextPartTest::testUnserializeRejectsObjectInTypedStringProperty	pending	
-Tests/RawMessageTest.php	RawMessageTest::testDestructClosesResource	pending	
+Tests/RawMessageTest.php	RawMessageTest::testDestructClosesResource	ported	crates/mime/tests/raw_message_test.rs::testDestructClosesResource
 Tests/RawMessageTest.php	RawMessageTest::testSerialization	pending	
-Tests/RawMessageTest.php	RawMessageTest::testToIterable	pending	
-Tests/RawMessageTest.php	RawMessageTest::testToIterableLegacy	pending	
-Tests/RawMessageTest.php	RawMessageTest::testToIterableOnResourceRewindsAndYieldsLines	pending	
-Tests/RawMessageTest.php	RawMessageTest::testToIterableOnResourceYieldsAFinalFalsyLine	pending	
-Tests/RawMessageTest.php	RawMessageTest::testToString	pending	
+Tests/RawMessageTest.php	RawMessageTest::testToIterable	ported	crates/mime/tests/raw_message_test.rs::testToIterable
+Tests/RawMessageTest.php	RawMessageTest::testToIterableLegacy	ported	crates/mime/tests/raw_message_test.rs::testToIterableLegacy
+Tests/RawMessageTest.php	RawMessageTest::testToIterableOnResourceRewindsAndYieldsLines	ported	crates/mime/tests/raw_message_test.rs::testToIterableOnResourceRewindsAndYieldsLines
+Tests/RawMessageTest.php	RawMessageTest::testToIterableOnResourceYieldsAFinalFalsyLine	ported	crates/mime/tests/raw_message_test.rs::testToIterableOnResourceYieldsAFinalFalsyLine
+Tests/RawMessageTest.php	RawMessageTest::testToString	ported	crates/mime/tests/raw_message_test.rs::testToString
 Tests/Test/Constraint/EmailAddressContainsTest.php	EmailAddressContainsTest::testFailureDescription	pending	
 Tests/Test/Constraint/EmailAddressContainsTest.php	EmailAddressContainsTest::testToString	pending	
 Tests/Test/Constraint/EmailAttachmentCountTest.php	EmailAttachmentCountTest::testFailureDescription	pending	

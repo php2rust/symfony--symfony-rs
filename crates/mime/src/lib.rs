@@ -20,8 +20,12 @@ pub mod file_binary_mime_type_guesser;
 pub mod fileinfo_mime_type_guesser;
 pub mod header;
 mod map;
+pub mod message;
 pub mod mime_types;
+pub mod part;
 pub mod php;
+pub mod raw_message;
+pub mod stream;
 
 pub use address::Address;
 pub use exception::{Class, Error, Result};

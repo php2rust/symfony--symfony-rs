@@ -251,8 +251,8 @@ Tests/ControllerMetadata/ArgumentMetadataTest.php	ArgumentMetadataTest::testDefa
 Tests/ControllerMetadata/ArgumentMetadataTest.php	ArgumentMetadataTest::testGetAttributes	ported	crates/http-kernel/tests/argument_metadata_test.rs::testGetAttributes
 Tests/ControllerMetadata/ArgumentMetadataTest.php	ArgumentMetadataTest::testGetAttributesOfType	ported	crates/http-kernel/tests/argument_metadata_test.rs::testGetAttributesOfType
 Tests/ControllerMetadata/ArgumentMetadataTest.php	ArgumentMetadataTest::testWithBcLayerWithDefault	ported	crates/http-kernel/tests/argument_metadata_test.rs::testWithBcLayerWithDefault
-Tests/DataCollector/ConfigDataCollectorTest.php	ConfigDataCollectorTest::testCollect	pending	
-Tests/DataCollector/ConfigDataCollectorTest.php	ConfigDataCollectorTest::testCollectWithoutKernel	pending	
+Tests/DataCollector/ConfigDataCollectorTest.php	ConfigDataCollectorTest::testCollect	ported	crates/http-kernel/tests/config_data_collector_test.rs::testCollect
+Tests/DataCollector/ConfigDataCollectorTest.php	ConfigDataCollectorTest::testCollectWithoutKernel	ported	crates/http-kernel/tests/config_data_collector_test.rs::testCollectWithoutKernel
 Tests/DataCollector/DataCollectorTest.php	DataCollectorTest::testClassPublicObjectProperty	ported	crates/http-kernel/tests/data_collector_test.rs::testClassPublicObjectProperty
 Tests/DataCollector/DataCollectorTest.php	DataCollectorTest::testClassPublicObjectPropertyAsReference	n/a: PHP references (&$value) do not exist in php-value	
 Tests/DataCollector/DataCollectorTest.php	DataCollectorTest::testClassUsePropertyAsReferenceInDestruct	n/a: PHP references (&$value) do not exist in php-value	
