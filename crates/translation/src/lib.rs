@@ -11,6 +11,7 @@
 pub mod catalogue;
 #[cfg(feature = "console")]
 pub mod command;
+pub mod data_collector_translator;
 #[cfg(feature = "dependency-injection")]
 pub mod dependency_injection;
 pub mod dumper;

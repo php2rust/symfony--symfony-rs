@@ -860,8 +860,8 @@ Tests/Functional/ContainerDebugCommandTest.php	ContainerDebugCommandTest::testNo
 Tests/Functional/ContainerDebugCommandTest.php	ContainerDebugCommandTest::testNoDumpedXML	ported	crates/framework-bundle/tests/container_debug_command_test.rs::testNoDumpedXML
 Tests/Functional/ContainerDebugCommandTest.php	ContainerDebugCommandTest::testPrivateAlias	ported	crates/framework-bundle/tests/container_debug_command_test.rs::testPrivateAlias
 Tests/Functional/ContainerDebugCommandTest.php	ContainerDebugCommandTest::testTagsPartialSearch	ported	crates/framework-bundle/tests/container_debug_command_test.rs::testTagsPartialSearch
-Tests/Functional/ContainerDumpTest.php	ContainerDumpTest::testContainerCompilation	pending	
-Tests/Functional/ContainerDumpTest.php	ContainerDumpTest::testContainerCompilationInDebug	pending	
+Tests/Functional/ContainerDumpTest.php	ContainerDumpTest::testContainerCompilation	ported	crates/framework-bundle/tests/container_dump_test.rs::testContainerCompilation
+Tests/Functional/ContainerDumpTest.php	ContainerDumpTest::testContainerCompilationInDebug	ported	crates/framework-bundle/tests/container_dump_test.rs::testContainerCompilationInDebug
 Tests/Functional/ContainerLintCommandTest.php	ContainerLintCommandTest::testLintContainer	ported	crates/framework-bundle/tests/container_lint_command_test.rs::testLintContainer
 Tests/Functional/ContainerLintCommandTest.php	ContainerLintCommandTest::testLintContainerChecksServicesOnlyReferencedByTaggedIterators	ported	crates/framework-bundle/tests/container_lint_command_test.rs::testLintContainerChecksServicesOnlyReferencedByTaggedIterators
 Tests/Functional/DebugAutowiringCommandTest.php	DebugAutowiringCommandTest::testBasicFunctionality	ported	crates/framework-bundle/tests/debug_autowiring_command_test.rs::testBasicFunctionality
@@ -875,7 +875,7 @@ Tests/Functional/DebugAutowiringCommandTest.php	DebugAutowiringCommandTest::test
 Tests/Functional/DebugAutowiringCommandTest.php	DebugAutowiringCommandTest::testSearchNoResults	ported	crates/framework-bundle/tests/debug_autowiring_command_test.rs::testSearchNoResults
 Tests/Functional/DebugAutowiringCommandTest.php	DebugAutowiringCommandTest::testSearchNotAliasedService	ported	crates/framework-bundle/tests/debug_autowiring_command_test.rs::testSearchNotAliasedService
 Tests/Functional/DebugAutowiringCommandTest.php	DebugAutowiringCommandTest::testSearchNotAliasedServiceWithAll	ported	crates/framework-bundle/tests/debug_autowiring_command_test.rs::testSearchNotAliasedServiceWithAll
-Tests/Functional/ErrorHandlerWebTestCase.php	ErrorHandlerWebTestCase::testHtmlErrorResponseOnCliContext	pending	
+Tests/Functional/ErrorHandlerWebTestCase.php	ErrorHandlerWebTestCase::testHtmlErrorResponseOnCliContext	ported	crates/framework-bundle/tests/error_handler_web_test_case.rs::testHtmlErrorResponseOnCliContext
 Tests/Functional/FragmentTest.php	FragmentTest::testFragment	pending	
 Tests/Functional/FragmentTest.php	FragmentTest::testGenerateFragmentUri	pending	
 Tests/Functional/HttpClientTest.php	HttpClientTest::testAssertHttpClientRequestFailsWhenBodyDoesNotMatch	pending	
@@ -898,7 +898,7 @@ Tests/Functional/ObjectMapperTest.php	ObjectMapperTest::testMapCollectionUsesCon
 Tests/Functional/ObjectMapperTest.php	ObjectMapperTest::testObjectMapper	pending	
 Tests/Functional/ProfilerTest.php	ProfilerTest::testProfilerCollectParameter	pending	
 Tests/Functional/ProfilerTest.php	ProfilerTest::testProfilerIsDisabled	pending	
-Tests/Functional/PropertyInfoTest.php	PropertyInfoTest::testPhpDocPriority	pending	
+Tests/Functional/PropertyInfoTest.php	PropertyInfoTest::testPhpDocPriority	ported	crates/framework-bundle/tests/property_info_test.rs::testPhpDocPriority
 Tests/Functional/Psr4RoutingTest.php	Psr4RoutingTest::testAnnotatedController	ported	crates/framework-bundle/tests/psr4_routing_test.rs::testAnnotatedController
 Tests/Functional/RouterDebugCommandTest.php	RouterDebugCommandTest::testComplete	ported	crates/framework-bundle/tests/router_debug_command_test.rs::testComplete
 Tests/Functional/RouterDebugCommandTest.php	RouterDebugCommandTest::testDumpAllRoutes	ported	crates/framework-bundle/tests/router_debug_command_test.rs::testDumpAllRoutes
