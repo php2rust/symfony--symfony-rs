@@ -99,6 +99,7 @@
 #   scripts/record.sh framework-bundle-form-validation crates/framework-bundle/tests/data/form_validation.json (a kernel with forms and validation submits forms)
 #   scripts/record.sh framework-bundle-security crates/framework-bundle/tests/data/security.json (a kernel with SecurityBundle answers public and secured requests)
 #   scripts/record.sh framework-bundle-functional-kernel crates/framework-bundle/tests/data/functional/*.json (FrameworkBundle's functional AppKernel, one file per test case)
+#   scripts/record.sh framework-bundle-functional-kernel-redis crates/framework-bundle/tests/data/functional/CachePoolsRedis.json (CachePoolsTest's Redis configs; PHPREDIS_SRC, a Redis server)
 #   scripts/record.sh di-services-bundle crates/dependency-injection/tests/data/services_bundle.json
 #   scripts/record.sh http-kernel-bundle crates/http-kernel/tests/data/bundle.json
 #   scripts/record.sh di-create-service crates/dependency-injection/tests/data/create_service.json
@@ -1645,6 +1646,22 @@ framework_bundle_functional_kernel() {
     done
 }
 
+# CachePoolsTest's Redis tests: phpredis (PHPREDIS_SRC, a checkout of
+# phpredis 6.3.0) is built in the container from a read-only copy, and a
+# Redis server answers at REDIS_HOST (default 127.0.0.1:6379).
+framework_bundle_functional_kernel_redis() {
+    local dir=crates/framework-bundle/tests/data/functional tmp
+    : "${PHPREDIS_SRC:?set PHPREDIS_SRC to a phpredis 6.3.0 checkout}"
+    mkdir -p oracle/out "$dir"
+    tmp=$(mktemp -p oracle/out)
+    docker run --rm --network host -e REDIS_HOST="${REDIS_HOST:-127.0.0.1:6379}" \
+        -v "$PWD":/work:ro -v "$PHPREDIS_SRC":/phpredis:ro -w /work \
+        php:8.4.27-cli-bookworm sh -c 'cp -r /phpredis /tmp/phpredis && cd /tmp/phpredis && phpize >/dev/null && ./configure -q >/dev/null && make -s >/dev/null 2>&1 && cd /work && php -d extension=/tmp/phpredis/modules/redis.so oracle/recorders/framework_bundle_functional_kernel.php CachePoolsRedis' > "$tmp"
+    python -c 'import json,sys; json.load(open(sys.argv[1], encoding="utf-8"))' "$tmp"
+    mv "$tmp" "$dir/CachePoolsRedis.json"
+    echo "FrameworkBundle functional kernel vectors written to $dir/CachePoolsRedis.json"
+}
+
 framework_bundle_extension() {
     local out=crates/framework-bundle/tests/data/extension.json tmp
     mkdir -p oracle/out crates/framework-bundle/tests/data
@@ -2051,6 +2068,7 @@ case "${1:-}" in
     framework-bundle-form-validation) framework_bundle_form_validation ;;
     framework-bundle-security) framework_bundle_security ;;
     framework-bundle-functional-kernel) framework_bundle_functional_kernel ;;
+    framework-bundle-functional-kernel-redis) framework_bundle_functional_kernel_redis ;;
     framework-bundle-extension-test-case) framework_bundle_extension_test_case ;;
     framework-bundle-sodium-vault) framework_bundle_sodium_vault ;;
     twig-bundle-services) twig_bundle_services ;;
