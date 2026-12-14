@@ -95,6 +95,11 @@ pub fn run_time_classes() -> symfony_dependency_injection::class_metadata::Class
         symfony_http_kernel::debug::services::StopwatchObject::of,
     );
     symfony_http_kernel::debug_handlers_listener::register_classes(&mut registry);
+    // The debug services (`debug.php`: `debug.stopwatch`,
+    // `debug.event_dispatcher`). Not in `request_services`: a registry
+    // that records PHP's classes declares `Stopwatch` only when
+    // symfony/stopwatch is installed.
+    symfony_http_kernel::debug::services::register_classes(&mut registry);
     symfony_http_kernel::log::register_classes(&mut registry);
     symfony_dependency_injection::logger_object::register_classes(&mut registry);
     symfony_dependency_injection::services_resetter::register_classes(&mut registry);

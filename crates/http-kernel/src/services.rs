@@ -1448,7 +1448,6 @@ pub fn register_classes(registry: &mut ClassRegistry) {
     crate::config::file_locator::register_classes(registry);
     crate::dependency_injection::services_resetter::register_classes(registry);
     crate::dependency_injection::resettable_service_pass::register_classes(registry);
-    crate::debug::services::register_classes(registry);
     crate::profiler::services::register_classes(registry);
     register_traceable_resolvers(registry);
     add(registry, HTTP_KERNEL, |arguments| {
