@@ -21,7 +21,10 @@ fn part(name: &str, inline: bool) -> DataPart {
     part
 }
 
-#[expect(clippy::unnecessary_wraps, reason = "a string body for text() and html()")]
+#[expect(
+    clippy::unnecessary_wraps,
+    reason = "a string body for text() and html()"
+)]
 fn body(value: &str) -> Option<Body> {
     Some(value.into())
 }
