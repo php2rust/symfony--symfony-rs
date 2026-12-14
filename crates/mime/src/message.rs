@@ -82,6 +82,11 @@ impl Message {
         self.body.as_ref()
     }
 
+    /// `$body`, to change it in place.
+    pub(crate) fn get_body_mut(&mut self) -> Option<&mut Part> {
+        self.body.as_mut()
+    }
+
     /// `setHeaders()`.
     pub fn set_headers(&mut self, headers: Headers) -> &mut Self {
         self.headers = headers;

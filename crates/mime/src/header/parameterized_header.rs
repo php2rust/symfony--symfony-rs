@@ -4,6 +4,8 @@
 //!
 //! Upstream: symfony/mime Header/ParameterizedHeader.php
 
+use php_value::Key;
+
 use super::abstract_header::{
     HeaderBase, NeedsEncoding, generate_token_lines, split_crlf, to_tokens,
 };
@@ -106,14 +108,28 @@ impl ParameterizedHeader {
         }
     }
 
-    /// `setParameter()`: a new name goes last, a known one keeps its place.
+    /// `setParameter()`: `array_merge($parameters, [$parameter => $value])`,
+    /// so a new name goes last and a known one keeps its place, but a name
+    /// that is a PHP integer key (`"5"`) is appended and every such key is
+    /// numbered again from 0, as `array_merge()` does.
     pub fn set_parameter(&mut self, parameter: &str, value: Option<&[u8]>) -> Result<()> {
-        let mut parameters = self.parameters.clone();
         let value = value.map(<[u8]>::to_vec);
-        if let Some(slot) = parameters.iter_mut().find(|(k, _)| k == parameter) {
-            slot.1 = value;
-        } else {
-            parameters.push((parameter.to_owned(), value));
+        let mut parameters: Vec<(String, Option<Vec<u8>>)> = Vec::new();
+        let mut next = 0_u64;
+        for (k, v) in self
+            .parameters
+            .iter()
+            .cloned()
+            .chain(std::iter::once((parameter.to_owned(), value)))
+        {
+            if let Key::Int(_) = Key::from_bytes(k.as_bytes()) {
+                parameters.push((next.to_string(), v));
+                next += 1;
+            } else if let Some(slot) = parameters.iter_mut().find(|(n, _)| *n == k) {
+                slot.1 = v;
+            } else {
+                parameters.push((k, v));
+            }
         }
         self.set_parameters(parameters)
     }

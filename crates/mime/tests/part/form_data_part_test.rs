@@ -2,19 +2,20 @@
 //! array of [`FormKey`]s and [`FormValue`]s, with the keys PHP gives them.
 //! testExceptionOnFormFieldsWithDisallowedTypesInsideArray and
 //! testGetPartsThrowsOnUnexpectedFieldType are `n/a` (Rust's types refuse
-//! an `int` and a `stdClass` value); the `serialize()` tests wait for PHP
-//! serialization of parts. PHP's `clone $p1` shares `$p1`'s `Headers`
+//! an `int` and a `stdClass` value). The `serialize()` tests use
+//! `symfony_mime::serialization`. PHP's `clone $p1` shares `$p1`'s `Headers`
 //! object, so `configurePart()` unfolds the headers of the expected parts
 //! too: they are unfolded here by hand.
 //!
 //! Upstream: symfony/mime Tests/Part/Multipart/FormDataPartTest.php
 
 use php_pcre::Pcre;
-use php_value::base64;
+use php_value::{PhpArray, Value, base64};
 use symfony_mime::part::multipart::{FormKey, FormValue};
 use symfony_mime::part::{DataPart, File, MultipartPart, Part, TextPart};
+use symfony_mime::serialization::{serialize_part, serialize_payload, unserialize_part};
 
-use crate::common::fixture;
+use crate::common::{fixture, new_headers};
 
 fn configured(mut part: TextPart, name: &str) -> TextPart {
     part.set_disposition("form-data");
@@ -208,5 +209,73 @@ fn testBoundaryContentTypeHeader() {
         pattern.is_match(&headers[0]).unwrap(),
         "{}",
         String::from_utf8_lossy(&headers[0])
+    );
+}
+
+#[test]
+fn testSerialize() {
+    let part = MultipartPart::form_data([
+        (FormKey::from("foo"), FormValue::from("bar")),
+        (
+            FormKey::from("baz"),
+            FormValue::array([("qux", FormValue::from("quux"))]),
+        ),
+        (
+            FormKey::from("file"),
+            DataPart::new("data", Some(b"data.csv"), Some("text/csv"), None)
+                .unwrap()
+                .into(),
+        ),
+    ]);
+    let expected = part.body_to_string().unwrap();
+
+    let mut serialized = Part::Multipart(part);
+    let unserialized = unserialize_part(&serialize_part(&mut serialized).unwrap())
+        .unwrap()
+        .unwrap();
+    let (Part::Multipart(part), Part::Multipart(unserialized)) = (serialized, unserialized) else {
+        panic!("not a FormDataPart");
+    };
+
+    assert_eq!(part.get_parts().unwrap(), unserialized.get_parts().unwrap());
+    assert_eq!(expected, unserialized.body_to_string().unwrap());
+}
+
+#[test]
+fn testUnserializeNativePayload() {
+    let class = "Symfony\\Component\\Mime\\Part\\Multipart\\FormDataPart";
+    let multipart = "Symfony\\Component\\Mime\\Part\\AbstractMultipartPart";
+    let mut fields = PhpArray::new();
+    fields.insert("foo", Value::from("bar"));
+    let mut data = PhpArray::new();
+    data.insert(
+        "\0Symfony\\Component\\Mime\\Part\\AbstractPart\0headers",
+        new_headers(),
+    );
+    data.insert(
+        format!("\0{multipart}\0boundary"),
+        Value::from("native-boundary"),
+    );
+    data.insert(
+        format!("\0{multipart}\0parts"),
+        Value::Array(PhpArray::new()),
+    );
+    data.insert(format!("\0{class}\0fields"), Value::Array(fields));
+
+    let Some(Part::Multipart(part)) = unserialize_part(&serialize_payload(class, &data)).unwrap()
+    else {
+        panic!("not a FormDataPart");
+    };
+
+    assert_eq!(
+        MultipartPart::form_data([(FormKey::from("foo"), FormValue::from("bar"))])
+            .get_parts()
+            .unwrap(),
+        part.get_parts().unwrap()
+    );
+    assert!(
+        part.body_to_string()
+            .unwrap()
+            .starts_with(b"--native-boundary\r\n")
     );
 }

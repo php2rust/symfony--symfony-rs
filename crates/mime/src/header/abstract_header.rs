@@ -45,6 +45,22 @@ pub struct HeaderBase {
 }
 
 impl HeaderBase {
+    /// The state made from stored properties, as `unserialize()` restores
+    /// it (no check).
+    pub(crate) fn from_raw(
+        name: String,
+        line_length: i64,
+        lang: Option<String>,
+        charset: String,
+    ) -> Self {
+        Self {
+            name,
+            line_length,
+            lang,
+            charset,
+        }
+    }
+
     /// `parent::__construct($name)`: a name of printable ASCII
     /// characters but space.
     pub(crate) fn new(name: &str) -> Result<Self> {

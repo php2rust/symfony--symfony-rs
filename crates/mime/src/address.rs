@@ -61,6 +61,12 @@ pub(crate) fn trim_chars<'a>(bytes: &'a [u8], chars: &[u8]) -> &'a [u8] {
 }
 
 impl Address {
+    /// An address made from stored properties, as `unserialize()` restores
+    /// it (no check).
+    pub(crate) fn from_raw(address: Vec<u8>, name: Vec<u8>) -> Self {
+        Self { address, name }
+    }
+
     /// `new Address($address, $name)`.
     pub fn new(address: impl AsRef<[u8]>, name: impl AsRef<[u8]>) -> Result<Self> {
         let raw = address.as_ref();

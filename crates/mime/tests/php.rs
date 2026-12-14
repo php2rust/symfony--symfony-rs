@@ -4,3 +4,4 @@
 
 mod phrase_test;
 mod quoted_printable_encode_test;
+mod serialize_test;

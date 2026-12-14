@@ -52,6 +52,16 @@ impl SMimePart {
         Self::new(body, media_type, subtype, parameters)
     }
 
+    /// `$body`.
+    pub(crate) fn body(&self) -> &[u8] {
+        &self.body
+    }
+
+    /// `$parameters`.
+    pub fn get_parameters(&self) -> &[(String, Option<Vec<u8>>)] {
+        &self.parameters
+    }
+
     /// `getHeaders()`.
     pub fn get_headers(&self) -> &Headers {
         &self.headers

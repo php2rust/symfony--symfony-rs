@@ -63,6 +63,20 @@ impl File {
         })
     }
 
+    /// `$filename`: the given name, or the `basename()` that
+    /// `getFilename()` stored; `None` before then.
+    pub(crate) fn filename(&self) -> Option<&[u8]> {
+        self.filename.as_deref()
+    }
+
+    /// `getFilename()` on PHP's object: the `basename()` is stored, as
+    /// `??=` does.
+    pub(crate) fn cache_filename(&mut self) -> Vec<u8> {
+        self.filename
+            .get_or_insert_with(|| path::basename(&self.path).to_vec())
+            .clone()
+    }
+
     /// `getFilename()`: the given name, or the path's `basename()`.
     pub fn get_filename(&self) -> Vec<u8> {
         self.filename

@@ -12,6 +12,23 @@ use symfony_mime::{Class, MimeTypeGuesser};
 
 pub type TestResult = Result<(), Box<dyn std::error::Error>>;
 
+/// A test's `...ToStringGadget` object: a class with `__toString()`.
+/// Rust defines no such class, so `unserialize()` reads it as PHP reads
+/// an object of a class it does not know, and no PHP code ever runs.
+pub fn gadget(class: &str) -> php_value::Value {
+    php_value::object::StringableObject::object(class, "")
+}
+
+/// `new \stdClass()`.
+pub fn std_class() -> php_value::Value {
+    php_value::object::StdClass::object(php_value::PhpArray::new())
+}
+
+/// `new Headers()` as `serialize()` writes it.
+pub fn new_headers() -> php_value::Value {
+    symfony_mime::serialization::headers_object(&symfony_mime::header::Headers::default())
+}
+
 /// `__DIR__.'/Fixtures'`.
 pub fn fixtures() -> String {
     format!("{}/tests/fixtures", env!("CARGO_MANIFEST_DIR"))
