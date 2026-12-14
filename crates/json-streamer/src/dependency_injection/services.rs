@@ -14,6 +14,7 @@ use std::any::Any;
 use std::fmt;
 use std::sync::Arc;
 
+use php_value::object::GenericObject;
 use php_value::{Key, PhpArray, PhpObject, Thrown, Value};
 use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry, MethodMetadata};
 use symfony_dependency_injection::compiler::Pass;
@@ -27,6 +28,7 @@ use super::{
     COMPILER_PASS_INTERFACE, PROPERTY_VALUE_TRANSFORMER_INTERFACE, StreamablePass, TransformerPass,
     VALUE_OBJECT_TRANSFORMER_INTERFACE,
 };
+use crate::attribute::{JsonStreamable, json_streamable};
 use crate::cache_warmer::{Streamable, StreamerCacheWarmer};
 use crate::mapping::{
     GenericTypePropertyMetadataLoader, PropertyMetadataLoader, PropertyMetadataLoaderInterface,
@@ -478,6 +480,15 @@ pub fn register_classes(registry: &mut ClassRegistry) {
     }
     register_loaders(registry);
     register_streams(registry);
+    // `#[JsonStreamable]`: the attribute object FrameworkBundle's
+    // autoconfiguration reads.
+    add(registry, json_streamable::CLASS, &[], |arguments| {
+        let vars = JsonStreamable::from_arguments(arguments).vars();
+        Ok(Value::new_object(GenericObject::new(
+            json_streamable::CLASS,
+            vars,
+        )))
+    });
 }
 
 fn register_loaders(registry: &mut ClassRegistry) {

@@ -200,21 +200,14 @@ fn build_adds_the_passes_the_class_registry_knows() {
 }
 
 #[test]
-fn build_fails_on_a_known_pass_without_constructor() {
+fn build_gives_a_known_pass_its_run_time_constructor() {
+    // The registry declares StreamablePass without a constructor, as a
+    // registry recorded from PHP does; every pass FrameworkBundle knows
+    // has a constructor in `run_time_classes()`, which build() adopts.
     let mut registry = ClassRegistry::new();
-    // The json-streamer is not ported, so no constructor of its pass is
-    // registered.
     registry.add_class(ClassMetadata::class(optional_passes::STREAMABLE_PASS));
-    let mut container = ContainerBuilder::new();
-    container.set_class_registry(Arc::new(registry));
-    container.set_parameter("kernel.debug", false).unwrap();
-    let error = FrameworkBundle::new(Platform::default())
-        .build(&mut container)
-        .unwrap_err();
-    assert_eq!(
-        "Instantiating \"Symfony\\Component\\JsonStreamer\\DependencyInjection\\StreamablePass\" needs PHP code to run, which this build-time port does not do; the class metadata must give its constructor.",
-        error.message()
-    );
+    let (before_optimization, _, _) = built(false, registry);
+    assert!(before_optimization.iter().any(|p| p == "StreamablePass"));
 }
 
 #[test]

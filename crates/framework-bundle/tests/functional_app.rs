@@ -255,10 +255,14 @@ static SCHEDULER: LazyLock<Json> = LazyLock::new(|| {
     serde_json::from_str(include_str!("data/functional/Scheduler.json"))
         .expect("data/functional/Scheduler.json")
 });
+static JSON_STREAMER: LazyLock<Json> = LazyLock::new(|| {
+    serde_json::from_str(include_str!("data/functional/JsonStreamer.json"))
+        .expect("data/functional/JsonStreamer.json")
+});
 
 /// The test cases this port has: their directories in upstream's `app/`,
 /// which the recordings are named after.
-const TEST_CASES: [&str; 33] = [
+const TEST_CASES: [&str; 34] = [
     "TestServiceContainer",
     "MimeType",
     "AnnotatedController",
@@ -292,6 +296,7 @@ const TEST_CASES: [&str; 33] = [
     "Mailer",
     "ObjectMapper",
     "Scheduler",
+    "JsonStreamer",
 ];
 
 /// What PHP gave for the test case `test_case`
@@ -331,6 +336,7 @@ pub fn data(test_case: &str) -> Option<&'static Json> {
         "Mailer" => Some(&MAILER),
         "ObjectMapper" => Some(&OBJECT_MAPPER),
         "Scheduler" => Some(&SCHEDULER),
+        "JsonStreamer" => Some(&JSON_STREAMER),
         _ => None,
     }
 }
@@ -535,6 +541,7 @@ fn classes(root: &str, data: &Json) -> ClassRegistry {
     super::autowiring_types_test::register_services(&mut registry);
     super::object_mapper_test::register_services(&mut registry);
     super::scheduler_test::register_services(&mut registry);
+    super::json_streamer_test::register_services(&mut registry);
     // PHP's internal functions and `Closure::fromCallable()`, which
     // reflection and `is_callable()` know without an autoloader.
     for name in data["functions"].as_array().expect("functions") {

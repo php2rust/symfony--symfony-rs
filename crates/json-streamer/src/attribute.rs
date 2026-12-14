@@ -1,5 +1,5 @@
-//! The Attribute namespace of symfony/json-streamer: `#[StreamedName]` and
-//! `#[ValueTransformer]`, and `ReflectionAttribute::newInstance()` for
+//! The Attribute namespace of symfony/json-streamer: `#[JsonStreamable]`,
+//! `#[StreamedName]` and `#[ValueTransformer]`, and `ReflectionAttribute::newInstance()` for
 //! them.
 //!
 //! A class's attributes are those it declares in the class runtime
@@ -9,12 +9,14 @@
 //!
 //! Upstream: none
 
+pub mod json_streamable;
 pub mod streamed_name;
 pub mod value_transformer;
 
 use std::collections::HashMap;
 use std::sync::{Arc, LazyLock, PoisonError, RwLock};
 
+pub use json_streamable::JsonStreamable;
 pub use streamed_name::StreamedName;
 use symfony_php_classes::Attribute;
 pub use value_transformer::ValueTransformer;

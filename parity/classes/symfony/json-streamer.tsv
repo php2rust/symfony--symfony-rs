@@ -1,5 +1,5 @@
 # symfony/json-streamer at 20acdd40b0e2f1703b522a045488e9a494c7601d: upstream file	classes	code lines	status	rust files
-Attribute/JsonStreamable.php	JsonStreamable	10	pending	
+Attribute/JsonStreamable.php	JsonStreamable	10	ported	crates/json-streamer/src/attribute/json_streamable.rs
 Attribute/StreamedName.php	StreamedName	13	ported	crates/json-streamer/src/attribute/streamed_name.rs
 Attribute/ValueTransformer.php	ValueTransformer	33	ported	crates/json-streamer/src/attribute/value_transformer.rs
 CacheWarmer/StreamerCacheWarmer.php	StreamerCacheWarmer	80	ported	crates/json-streamer/src/cache_warmer.rs

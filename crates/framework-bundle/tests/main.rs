@@ -68,6 +68,7 @@ mod functional_test_bundle;
 mod functional_uid_controller;
 mod http_client_test;
 mod json_path_pass;
+mod json_streamer_test;
 mod kernel_browser_test;
 mod kernel_recorded;
 mod kernel_test_case_fresh_cache_test;
