@@ -347,8 +347,8 @@ Tests/Command/LockableTraitTest.php	LockableTraitTest::testLockReturnsFalseIfAlr
 Tests/Command/LockableTraitTest.php	LockableTraitTest::testMultipleLockCallsThrowLogicException	ported	crates/lock/tests/lockable_trait_test.rs::testMultipleLockCallsThrowLogicException
 Tests/Command/SingleCommandApplicationTest.php	SingleCommandApplicationTest::testRun	pending	
 Tests/Command/TraceableCommandTest.php	TraceableCommandTest::testArgumentsCaptureValueSetDuringInteract	ported	crates/console/tests/traceable_command.rs::testArgumentsCaptureValueSetDuringInteract
-Tests/Command/TraceableCommandTest.php	TraceableCommandTest::testRunIsNotOverriddenWithProfile	pending	
-Tests/Command/TraceableCommandTest.php	TraceableCommandTest::testRunIsOverriddenWithoutProfile	pending	
+Tests/Command/TraceableCommandTest.php	TraceableCommandTest::testRunIsNotOverriddenWithProfile	ported	crates/console/tests/traceable_command.rs::testRunIsNotOverriddenWithProfile
+Tests/Command/TraceableCommandTest.php	TraceableCommandTest::testRunIsOverriddenWithoutProfile	ported	crates/console/tests/traceable_command.rs::testRunIsOverriddenWithoutProfile
 Tests/Command/TraceableCommandTest.php	TraceableCommandTest::testRunOnInvokableCommand	ported	crates/console/tests/traceable_command.rs::testRunOnInvokableCommand
 Tests/Command/TraceableCommandTest.php	TraceableCommandTest::testRunOnInvokableCommandWithAskAttribute	ported	crates/console/tests/traceable_command.rs::testRunOnInvokableCommandWithAskAttribute
 Tests/CommandLoader/ContainerCommandLoaderTest.php	ContainerCommandLoaderTest::testGet	ported	crates/console-dependency-injection/tests/container_command_loader.rs::testGet
@@ -679,7 +679,7 @@ Tests/Helper/QuestionHelperTest.php	QuestionHelperTest::testDisableStty	ported	c
 Tests/Helper/QuestionHelperTest.php	QuestionHelperTest::testEmptyChoices	ported	crates/console/tests/question_helper.rs::testEmptyChoices
 Tests/Helper/QuestionHelperTest.php	QuestionHelperTest::testExitCommandOnInputSIGINT	n/a: needs pcntl signal handlers and symfony/process, not ported	
 Tests/Helper/QuestionHelperTest.php	QuestionHelperTest::testNoInteraction	ported	crates/console/tests/question_helper.rs::testNoInteraction
-Tests/Helper/QuestionHelperTest.php	QuestionHelperTest::testQuestionValidatorRepeatsThePrompt	pending	
+Tests/Helper/QuestionHelperTest.php	QuestionHelperTest::testQuestionValidatorRepeatsThePrompt	ported	crates/console/tests/question_helper.rs::testQuestionValidatorRepeatsThePrompt
 Tests/Helper/QuestionHelperTest.php	QuestionHelperTest::testSelectChoiceFromChoiceList	ported	crates/console/tests/question_helper.rs::testSelectChoiceFromChoiceList
 Tests/Helper/QuestionHelperTest.php	QuestionHelperTest::testSelectChoiceFromSimpleChoices	ported	crates/console/tests/question_helper.rs::testSelectChoiceFromSimpleChoices
 Tests/Helper/QuestionHelperTest.php	QuestionHelperTest::testSpecialCharacterChoiceFromMultipleChoiceList	ported	crates/console/tests/question_helper.rs::testSpecialCharacterChoiceFromMultipleChoiceList

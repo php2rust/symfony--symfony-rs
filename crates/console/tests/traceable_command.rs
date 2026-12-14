@@ -1,8 +1,8 @@
 //! Port of Symfony\Component\Console\Tests\Command\TraceableCommandTest.php.
 //!
-//! The two tests on `LoopExampleCommand` stay pending: its
-//! `AbstractLoopCommand::run()` draws a progress bar (`SymfonyStyle`'s
-//! `progressStart()`), and progress bars are not ported.
+//! `LoopExampleCommand` overrides `run()` (`AbstractLoopCommand`) through
+//! [`CommandHandler::run`]; its `SymfonyStyle` reads a copy of the input,
+//! so that `parent::run()` can bind the input itself.
 //!
 //! Upstream: symfony/console Tests/Command/TraceableCommandTest.php
 
@@ -16,9 +16,14 @@ use std::sync::Arc;
 use php_value::{PhpArray, Value, php_array};
 use rstest::{fixture, rstest};
 use symfony_console::application::Application;
-use symfony_console::command::command::{Code, Command};
+use symfony_console::attribute::as_command::AsCommand;
+use symfony_console::command::command::{Code, Command, CommandHandler, FAILURE, SUCCESS};
 use symfony_console::command::invokable_command::Function;
 use symfony_console::command::traceable_command::TraceableCommand;
+use symfony_console::exception::Result;
+use symfony_console::input::input::Input;
+use symfony_console::output::output::OutputInterface;
+use symfony_console::style::symfony_style::SymfonyStyle;
 use symfony_console::tester::command_tester::{CommandTester, ExecuteOptions};
 use symfony_stopwatch::Stopwatch;
 
@@ -28,15 +33,126 @@ fn command(function: Function) -> Command {
     Command::new(None, Some(Code::from(function))).expect("command")
 }
 
-/// `setUp()`: an application with `InvokableTestCommand`
-/// (`LoopExampleCommand` is not ported).
+/// `LoopExampleCommand` (Tests/Fixtures/LoopExampleCommand.php), with
+/// `AbstractLoopCommand::run()`.
+struct LoopExampleCommand;
+
+impl LoopExampleCommand {
+    /// `AbstractLoopCommand::run()`.
+    fn run_loop(
+        &mut self,
+        command: &mut Command,
+        input: &mut Input,
+        output: &mut dyn OutputInterface,
+    ) -> Result<i64> {
+        let style_input = input.clone();
+        let mut io = SymfonyStyle::new(&style_input, output)?;
+        let contexts = [1, 2, 3];
+        io.progress_start(3, None)?;
+        let mut code = SUCCESS;
+
+        for _ignored in contexts {
+            io.progress_advance(1)?;
+            if command.parent_run(self, input, io.output()).is_err() {
+                code = FAILURE;
+            }
+        }
+        io.progress_finish()?;
+        io.output().writeln("\nLoop finished.")?;
+
+        Ok(code)
+    }
+}
+
+impl CommandHandler for LoopExampleCommand {
+    fn class(&self) -> &'static str {
+        "Symfony\\Component\\Console\\Tests\\Fixtures\\LoopExampleCommand"
+    }
+
+    fn attribute(&self) -> Option<AsCommand> {
+        Some(AsCommand::new("app:loop:example"))
+    }
+
+    fn run(
+        &mut self,
+        command: &mut Command,
+        input: &mut Input,
+        output: &mut dyn OutputInterface,
+    ) -> Option<Result<i64>> {
+        Some(self.run_loop(command, input, output))
+    }
+
+    fn execute(
+        &mut self,
+        _command: &mut Command,
+        _input: &mut Input,
+        output: &mut dyn OutputInterface,
+    ) -> Result<i64> {
+        output.writeln(" Hello world")?;
+        Ok(SUCCESS)
+    }
+}
+
+fn loop_example_command() -> Command {
+    Command::with_handler(LoopExampleCommand, None).expect("LoopExampleCommand")
+}
+
+/// `setUp()`: an application with `LoopExampleCommand` and
+/// `InvokableTestCommand`.
 #[fixture]
 fn application() -> Application {
     let mut application = Application::new("UNKNOWN", "UNKNOWN");
     application
+        .add_command(loop_example_command())
+        .expect("addCommand");
+    application
         .add_command(command(invokable_test_command()))
         .expect("addCommand");
     application
+}
+
+/// `assertLoopOutputCorrectness($output)` (`DIRECTORY_SEPARATOR` is '/').
+fn assert_loop_output_correctness(output: &str) {
+    let complete_char = '▓';
+    let pattern =
+        fancy_regex::Regex::new(&format!("3/3\\s+\\[{complete_char}+]\\s+100%")).expect("regex");
+    assert!(pattern.is_match(output).expect("match"), "{output}");
+    assert!(output.contains("Loop finished."), "{output}");
+    assert_eq!(3, output.matches("Hello world").count(), "{output}");
+}
+
+#[rstest]
+fn testRunIsOverriddenWithoutProfile(mut application: Application) {
+    let command = application.find("app:loop:example").expect("find");
+    let mut tester = CommandTester::new(command);
+    let status = tester.execute(PhpArray::new(), ExecuteOptions::default());
+    // assertCommandIsSuccessful()
+    assert_eq!(0, status.expect("status"));
+
+    let output = tester.get_display(false).expect("display");
+    assert_loop_output_correctness(&output);
+}
+
+#[rstest]
+fn testRunIsNotOverriddenWithProfile(mut application: Application) {
+    // Simulate the bug environment by wrapping
+    // our command in TraceableCommand, which is what Symfony does
+    // when you use the --profile option.
+    let command = loop_example_command();
+    let traceable = TraceableCommand::new(&command.into(), Arc::new(Stopwatch::new(false)))
+        .expect("TraceableCommand");
+
+    application
+        .add_command(traceable.shared().clone())
+        .expect("addCommand");
+
+    let mut tester = CommandTester::new(traceable.shared().clone());
+    let status = tester.execute(PhpArray::new(), ExecuteOptions::default());
+    // assertCommandIsSuccessful()
+    assert_eq!(0, status.expect("status"));
+
+    let output = tester.get_display(false).expect("display");
+    assert_loop_output_correctness(&output);
 }
 
 fn traceable(application: &mut Application, name: &str) -> TraceableCommand {

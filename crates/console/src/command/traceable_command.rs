@@ -28,7 +28,7 @@ use symfony_stopwatch::Stopwatch;
 use symfony_stopwatch::php::Number;
 
 use super::command::{Command, CommandHandler};
-use crate::application::SharedCommand;
+use crate::application::{ApplicationHandle, SharedCommand};
 use crate::exception::Result;
 use crate::input::input::Input;
 use crate::output::output::OutputInterface;
@@ -117,6 +117,11 @@ impl CommandHandler for Handler {
 
     fn is_enabled(&self, _command: &Command) -> bool {
         self.command.lock().is_enabled()
+    }
+
+    /// `setApplication($application)`: the traced command's.
+    fn set_application(&mut self, application: Option<&ApplicationHandle>) {
+        self.command.lock().set_application(application.cloned());
     }
 
     fn run(
