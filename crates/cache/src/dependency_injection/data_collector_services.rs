@@ -64,6 +64,14 @@ impl PhpObject for TraceableAdapterObject {
     fn instance_of(&self, class: &str) -> bool {
         is_type(TRACEABLE_ADAPTER_TYPES, class)
     }
+
+    fn methods(&self) -> Vec<String> {
+        pool_methods()
+    }
+
+    fn call_method(&self, name: &str, arguments: &[Value]) -> Option<Result<Value, Thrown>> {
+        call_pool_method(&*self.0, name, arguments)
+    }
 }
 
 /// A `TraceableTagAwareAdapter` as a PHP object (a container service).
@@ -82,6 +90,70 @@ impl PhpObject for TraceableTagAwareAdapterObject {
     fn instance_of(&self, class: &str) -> bool {
         is_type(TRACEABLE_TAG_AWARE_ADAPTER_TYPES, class) || is_type(TRACEABLE_ADAPTER_TYPES, class)
     }
+
+    fn methods(&self) -> Vec<String> {
+        pool_methods()
+    }
+
+    fn call_method(&self, name: &str, arguments: &[Value]) -> Option<Result<Value, Thrown>> {
+        call_pool_method(&*self.0, name, arguments)
+    }
+}
+
+/// The PHP pool methods a recorder service answers.
+fn pool_methods() -> Vec<String> {
+    [
+        "clear",
+        "commit",
+        "deleteItem",
+        "deleteItems",
+        "hasItem",
+        "prune",
+        "reset",
+    ]
+    .map(str::to_owned)
+    .to_vec()
+}
+
+/// Calls a PHP pool method on a recorder.
+fn call_pool_method(
+    pool: &dyn AdapterInterface,
+    name: &str,
+    arguments: &[Value],
+) -> Option<std::result::Result<Value, Thrown>> {
+    let thrown = |e| crate::abstract_adapter::to_thrown(&e);
+    let string = |i: usize| -> Vec<u8> {
+        arguments
+            .get(i)
+            .and_then(Value::to_php_string)
+            .map_or_else(Vec::new, |s| s.as_bytes().to_vec())
+    };
+    Some(match name.to_ascii_lowercase().as_str() {
+        "clear" => Ok(Value::Bool(pool.clear_prefix(&string(0)))),
+        "commit" => Ok(Value::Bool(pool.commit())),
+        "prune" => Ok(Value::Bool(pool.prune_pool().unwrap_or(false))),
+        "reset" => {
+            pool.reset_pool();
+            Ok(Value::Null)
+        }
+        "hasitem" => pool.has_item(&string(0)).map(Value::Bool).map_err(thrown),
+        "deleteitem" => pool
+            .delete_item(&string(0))
+            .map(Value::Bool)
+            .map_err(thrown),
+        "deleteitems" => {
+            let keys: Vec<Vec<u8>> = match arguments.first() {
+                Some(Value::Array(keys)) => keys
+                    .values()
+                    .map(|k| k.to_php_string().unwrap_or_default().as_bytes().to_vec())
+                    .collect(),
+                _ => Vec::new(),
+            };
+            let keys: Vec<&[u8]> = keys.iter().map(Vec::as_slice).collect();
+            pool.delete_items(&keys).map(Value::Bool).map_err(thrown)
+        }
+        _ => return None,
+    })
 }
 
 /// The pool a recorder service is.

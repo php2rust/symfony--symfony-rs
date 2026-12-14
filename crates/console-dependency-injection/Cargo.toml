@@ -28,6 +28,8 @@ symfony-uid = { path = "../uid", features = ["console"] }
 # The listener objects of console's event listeners (event_listener.rs);
 # also AddEventAliasesPass, which ConsoleBundle adds when its class exists.
 symfony-event-dispatcher = { path = "../event-dispatcher", features = ["dependency-injection"] }
+# The stopwatch of the traceable resolvers (services.rs).
+symfony-stopwatch = { path = "../stopwatch" }
 
 [dev-dependencies]
 # PHPUnit's assertEquals() for the pass tests.

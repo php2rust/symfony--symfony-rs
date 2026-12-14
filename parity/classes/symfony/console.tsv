@@ -39,7 +39,7 @@ Command/LazyCommand.php	LazyCommand	142	pending
 Command/ListCommand.php	ListCommand	52	ported	crates/console/src/command/default_commands.rs
 Command/LockableTrait.php	LockableTrait	51	pending	
 Command/SignalableCommandInterface.php	SignalableCommandInterface	6	pending	
-Command/TraceableCommand.php	TraceableCommand	251	pending	
+Command/TraceableCommand.php	TraceableCommand	251	ported	crates/console/src/command/traceable_command.rs
 CommandLoader/CommandLoaderInterface.php	CommandLoaderInterface	9	ported	crates/console/src/command_loader/command_loader_interface.rs
 CommandLoader/ContainerCommandLoader.php	ContainerCommandLoader	27	ported	crates/console/src/command_loader/container_command_loader.rs
 CommandLoader/FactoryCommandLoader.php	FactoryCommandLoader	26	ported	crates/console/src/command_loader/factory_command_loader.rs
@@ -53,8 +53,8 @@ Completion/Suggestion.php	Suggestion	21	ported	crates/console/src/completion/sug
 ConsoleBundle.php	ConsoleBundle	73	ported	crates/console-dependency-injection/src/console_bundle.rs
 ConsoleEvents.php	ConsoleEvents	21	ported	crates/console/src/console_events.rs
 Cursor.php	Cursor	96	ported	crates/console/src/cursor.rs
-DataCollector/CommandDataCollector.php	CommandDataCollector	167	pending	
-Debug/CliRequest.php	CliRequest	43	pending	
+DataCollector/CommandDataCollector.php	CommandDataCollector	167	ported	crates/http-kernel/src/console/command_data_collector.rs
+Debug/CliRequest.php	CliRequest	43	ported	crates/http-kernel/src/console/cli_request.rs
 DependencyInjection/AddConsoleCommandPass.php	AddConsoleCommandPass	171	ported	crates/console-dependency-injection/src/dependency_injection/add_console_command_pass.rs
 DependencyInjection/ConsoleArgumentValueResolverPass.php	ConsoleArgumentValueResolverPass	46	ported	crates/console-dependency-injection/src/dependency_injection/console_argument_value_resolver_pass.rs
 DependencyInjection/RegisterCommandArgumentLocatorsPass.php	RegisterCommandArgumentLocatorsPass	140	ported	crates/console-dependency-injection/src/dependency_injection/register_command_argument_locators_pass.rs

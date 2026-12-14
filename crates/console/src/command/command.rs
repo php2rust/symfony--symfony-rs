@@ -216,6 +216,18 @@ pub trait CommandHandler: std::any::Any + Send {
         Ok(())
     }
 
+    /// `run($input, $output)` when the subclass overrides it; `None`
+    /// runs the parent's. An override calls the parent's through
+    /// [`Command::parent_run`] with itself as the handler.
+    fn run(
+        &mut self,
+        _command: &mut Command,
+        _input: &mut Input,
+        _output: &mut dyn OutputInterface,
+    ) -> Option<Result<i64>> {
+        None
+    }
+
     /// `execute($input, $output)`.
     fn execute(
         &mut self,
@@ -427,6 +439,12 @@ impl Command {
         self.ignore_validation_errors = true;
     }
 
+    /// Whether `ignoreValidationErrors()` was called (PHP's
+    /// `$ignoreValidationErrors`).
+    pub fn ignores_validation_errors(&self) -> bool {
+        self.ignore_validation_errors
+    }
+
     /// `setApplication($application)`.
     pub fn set_application(&mut self, application: Option<ApplicationHandle>) {
         match &application {
@@ -460,8 +478,29 @@ impl Command {
         self.handler.as_ref().is_none_or(|h| h.is_enabled(self))
     }
 
-    /// `run($input, $output)`.
+    /// `run($input, $output)`: the subclass's override, if it has one.
     pub fn run(&mut self, input: &mut Input, output: &mut dyn OutputInterface) -> Result<i64> {
+        let mut handler = self.handler.take().unwrap_or_else(|| Box::new(BaseCommand));
+        let result = match handler.run(self, input, output) {
+            Some(result) => result,
+            None => self.parent_run(handler.as_mut(), input, output),
+        };
+        self.handler = Some(handler);
+        result
+    }
+
+    /// `Command::run($input, $output)` (`parent::run()` of a subclass),
+    /// whose `initialize()`, `interact()` and `execute()` are `handler`'s.
+    ///
+    /// # Errors
+    ///
+    /// What binding, validating or running the command gives.
+    pub fn parent_run(
+        &mut self,
+        handler: &mut dyn CommandHandler,
+        input: &mut Input,
+        output: &mut dyn OutputInterface,
+    ) -> Result<i64> {
         if let Some(e) = &self.code_error {
             return Err(e.clone());
         }
@@ -486,7 +525,7 @@ impl Command {
             input.set_argument("command", name.into())?;
         }
 
-        self.with_handler_mut(|h, c| h.initialize(c, input, output))?;
+        handler.initialize(self, input, output)?;
 
         // cli_set_process_title(): the title is kept, the process is not
         // renamed (module documentation).
@@ -497,7 +536,7 @@ impl Command {
         };
 
         if input.is_interactive() {
-            self.with_handler_mut(|h, c| h.interact(c, input, output))?;
+            handler.interact(self, input, output)?;
 
             if let Some(invokable) = &invokable
                 && invokable.is_interactive()?
@@ -516,7 +555,7 @@ impl Command {
             };
         }
 
-        self.with_handler_mut(|h, c| h.execute(c, input, output))
+        handler.execute(self, input, output)
     }
 
     /// `complete($input, $suggestions)`.

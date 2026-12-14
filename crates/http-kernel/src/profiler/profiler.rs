@@ -49,8 +49,12 @@ fn foundation(error: symfony_http_foundation::exception::Error) -> Throwable {
     Arc::new(error)
 }
 
-/// `bin2hex(random_bytes(3))`.
-fn token() -> Result<String, Throwable> {
+/// `bin2hex(random_bytes(3))`, a profile token.
+///
+/// # Errors
+///
+/// A `RuntimeException` when the system has no random bytes.
+pub fn token() -> Result<String, Throwable> {
     let mut bytes = [0u8; 3];
     getrandom::fill(&mut bytes)
         .map_err(|e| PhpException::new(PhpClass::RuntimeException, e.to_string()).throwable())?;
@@ -197,17 +201,24 @@ impl Profiler {
 
         let profile = Profile::new(token()?);
         profile.set_time(clock::time());
-        profile.set_url(Some(
-            request.with_mut(Request::get_uri).map_err(foundation)?,
-        ));
-        profile.set_method(request.with_mut(Request::get_method).map_err(foundation)?);
         profile.set_status_code(response.get_status_code());
-        match request.with_mut(Request::get_client_ip) {
-            Ok(ip) => profile.set_ip(ip),
-            Err(e) if FoundationClass::ConflictingHeaders == e.class() => {
-                profile.set_ip(Some(PhpString::from("Unknown")));
+        if let Some(cli) = crate::console::cli_request::of(request) {
+            // A `CliRequest` overrides getUri(), getMethod() and getClientIp().
+            profile.set_url(Some(PhpString::from(cli.get_uri())));
+            profile.set_method(PhpString::from(cli.get_method()));
+            profile.set_ip(Some(PhpString::from(cli.get_client_ip())));
+        } else {
+            profile.set_url(Some(
+                request.with_mut(Request::get_uri).map_err(foundation)?,
+            ));
+            profile.set_method(request.with_mut(Request::get_method).map_err(foundation)?);
+            match request.with_mut(Request::get_client_ip) {
+                Ok(ip) => profile.set_ip(ip),
+                Err(e) if FoundationClass::ConflictingHeaders == e.class() => {
+                    profile.set_ip(Some(PhpString::from("Unknown")));
+                }
+                Err(e) => return Err(foundation(e)),
             }
-            Err(e) => return Err(foundation(e)),
         }
 
         let virtual_type = request.with(|r| {

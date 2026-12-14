@@ -624,6 +624,10 @@ fn add(registry: &mut ClassRegistry, class: &str, constructor: Constructor) {
 /// Declares the collector classes of this crate to the storages.
 fn register_collector_classes() {
     register_collector_class(
+        crate::console::command_data_collector::CLASS,
+        Arc::new(|data| Box::new(crate::console::CommandDataCollector::from_serialized(data))),
+    );
+    register_collector_class(
         ajax_data_collector::CLASS,
         Arc::new(|data| Box::new(AjaxDataCollector::from_serialized(data))),
     );
@@ -743,6 +747,19 @@ pub fn register_classes(registry: &mut ClassRegistry) {
         registry,
         event_data_collector::CLASS,
         construct_event_data_collector,
+    );
+    add(
+        registry,
+        crate::console::command_data_collector::CLASS,
+        |_| {
+            Ok(collector_value(
+                crate::console::command_data_collector::CLASS,
+                collector(Box::new(crate::console::CommandDataCollector::new())),
+                COLLECTOR,
+                Vec::new(),
+                None,
+            ))
+        },
     );
     add(registry, router_data_collector::CLASS, |_| {
         Ok(router_collector_value(RouterDataCollector::new()))
