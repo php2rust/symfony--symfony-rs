@@ -15,6 +15,8 @@ pub mod key;
 pub mod lock;
 pub mod lock_factory;
 pub mod lock_interface;
+#[cfg(feature = "console")]
+pub mod lockable_trait;
 pub mod no_lock;
 pub mod persisting_store_interface;
 pub mod php;

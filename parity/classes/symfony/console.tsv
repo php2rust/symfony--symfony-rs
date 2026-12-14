@@ -37,7 +37,7 @@ Command/HelpCommand.php	HelpCommand	51	ported	crates/console/src/command/default
 Command/InvokableCommand.php	InvokableCommand	182	ported	crates/console/src/command/command.rs crates/console/src/command/invokable_command.rs
 Command/LazyCommand.php	LazyCommand	142	pending	
 Command/ListCommand.php	ListCommand	52	ported	crates/console/src/command/default_commands.rs
-Command/LockableTrait.php	LockableTrait	51	pending	
+Command/LockableTrait.php	LockableTrait	51	ported	crates/lock/src/lockable_trait.rs
 Command/SignalableCommandInterface.php	SignalableCommandInterface	6	ported	crates/console/src/command/signalable_command_interface.rs
 Command/TraceableCommand.php	TraceableCommand	251	ported	crates/console/src/command/traceable_command.rs
 CommandLoader/CommandLoaderInterface.php	CommandLoaderInterface	9	ported	crates/console/src/command_loader/command_loader_interface.rs
