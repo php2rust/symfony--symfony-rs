@@ -74,6 +74,11 @@
 //   symfony/messenger installed, stand-ins for egulias/email-validator and
 //   MercureBundle, config.yml with debug, and the notifications of
 //   /send_notification.
+// - "TransDebug" (TranslationDebugCommandTest): symfony/translation and
+//   nikic/php-parser (FrameworkBundle's require-dev: the PHP extractor)
+//   installed too, config.yml without debug, and testDumpAllTrans's run
+//   of debug:translation (its table measures text with intl's
+//   Normalizer: the stand-in, see above).
 // (scripts/record.sh framework-bundle-functional-kernel)
 //
 // The checkout is mounted read-only and the kernel writes
@@ -641,6 +646,20 @@ $cases = [
         // ConsoleProfilerTest's runs: the listener each test adds.
         'console_profile_runs' => ['disabled', 'throwing', 'runs'],
     ],
+    'TransDebug' => [
+        'requires' => ['symfony/console', 'symfony/translation', 'nikic/php-parser'],
+        'var_dir' => 'FBTranslationDebugCommandTest',
+        'normalizer_stand_in' => true,
+        'kernels' => [
+            'config.yml' => ['config.yml', 'fbtranslationdebugcommandtesttransdebug', false],
+        ],
+        // testDumpAllTrans's run.
+        'commands' => [
+            'translation' => [
+                [null, ['locale' => 'en']],
+            ],
+        ],
+    ],
     'RunCommand' => [
         'requires' => ['symfony/console'],
         'var_dir' => 'FBRunCommandTest',
@@ -879,7 +898,7 @@ foreach ($case['kernels'] as $key => [$rootConfig, $environment, $debug]) {
         foreach ($runs as $run) {
             [$poolNames, $input] = $run;
             $application = new Symfony\Bundle\FrameworkBundle\Console\Application($kernel);
-            if ('router' === $name || 'config' === $name || 'container' === $name) {
+            if ('router' === $name || 'config' === $name || 'container' === $name || 'translation' === $name) {
                 $command = $application->get('debug:'.$name);
             } elseif ('reference' === $name) {
                 $command = $application->get('config:dump-reference');

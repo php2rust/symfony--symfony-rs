@@ -93,7 +93,7 @@ symfony-string = { path = "../string" }
 # ConsoleProfilerListener and the TraceableCommand of `--profile`.
 symfony-stopwatch = { path = "../stopwatch" }
 # Translation\Translator (src/translation/translator.rs) and TranslatorPass.
-symfony-translation = { path = "../translation", features = ["dependency-injection", "console"] }
+symfony-translation = { path = "../translation", features = ["dependency-injection", "console", "php-ast"] }
 symfony-translation-contracts = { path = "../translation-contracts" }
 # The http-client services (HttpClientPass, the clients and the
 # data_collector.http_client collector) of http_client.php.

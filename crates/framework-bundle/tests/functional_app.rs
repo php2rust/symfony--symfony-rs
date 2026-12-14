@@ -269,10 +269,14 @@ static NOTIFIER: LazyLock<Json> = LazyLock::new(|| {
     serde_json::from_str(include_str!("data/functional/Notifier.json"))
         .expect("data/functional/Notifier.json")
 });
+static TRANS_DEBUG: LazyLock<Json> = LazyLock::new(|| {
+    serde_json::from_str(include_str!("data/functional/TransDebug.json"))
+        .expect("data/functional/TransDebug.json")
+});
 
 /// The test cases this port has: their directories in upstream's `app/`,
 /// which the recordings are named after.
-const TEST_CASES: [&str; 35] = [
+const TEST_CASES: [&str; 36] = [
     "TestServiceContainer",
     "MimeType",
     "AnnotatedController",
@@ -308,6 +312,7 @@ const TEST_CASES: [&str; 35] = [
     "Scheduler",
     "JsonStreamer",
     "Notifier",
+    "TransDebug",
 ];
 
 /// The recording of a kernel of `test_case` with `root_config`: the
@@ -360,6 +365,7 @@ pub fn data(test_case: &str) -> Option<&'static Json> {
         "Scheduler" => Some(&SCHEDULER),
         "JsonStreamer" => Some(&JSON_STREAMER),
         "Notifier" => Some(&NOTIFIER),
+        "TransDebug" => Some(&TRANS_DEBUG),
         "CachePoolsRedis" => Some(&CACHE_POOLS_REDIS),
         _ => None,
     }
@@ -428,6 +434,18 @@ fn validator_files(root: &str, data: &Json) {
         if file.starts_with(DIR) && !file[DIR.len()..].contains('/') {
             std::fs::write(file.replace("ROOT", root), b"").expect("validator file");
         }
+    }
+}
+
+/// The PHP files of `TestBundle` (upstream's, as installed), which
+/// `debug:translation` extracts messages from (`TransDebug`'s services
+/// and controller, by their recorded files).
+fn test_bundle_files(root: &str) {
+    let source = Path::new(UPSTREAM_APP).join("../Bundle/TestBundle");
+    let target =
+        format!("{root}/vendor/symfony/framework-bundle/Tests/Functional/Bundle/TestBundle");
+    if source.is_dir() && !Path::new(&target).is_dir() {
+        copy_dir(&source, Path::new(&target));
     }
 }
 
@@ -516,6 +534,7 @@ fn classes(root: &str, data: &Json) -> ClassRegistry {
     let mut registry = recorded_classes::registry(&data["classes"], root);
     validator_files(root, data);
     resource_dirs(root);
+    test_bundle_files(root);
     registry.adopt_implementations(&symfony_framework_bundle::run_time_classes());
     registry.adopt_implementations(&symfony_security_bundle::run_time_classes());
     let mut twig_bundle = ClassRegistry::new();

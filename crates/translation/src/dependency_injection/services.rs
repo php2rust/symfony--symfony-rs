@@ -46,7 +46,7 @@ const IDENTITY_TRANSLATOR_TYPES: &[&str] = &[
     LOCALE_AWARE_INTERFACE,
 ];
 
-fn string_of(value: &Value) -> Option<String> {
+pub(super) fn string_of(value: &Value) -> Option<String> {
     value
         .to_php_string()
         .map(|s| s.to_string_lossy().into_owned())
@@ -177,7 +177,11 @@ impl PhpObject for MessageFormatterObject {
 }
 
 /// An argument by position or by name.
-fn argument<'a>(arguments: &'a PhpArray, position: i64, name: &str) -> Option<&'a Value> {
+pub(super) fn argument<'a>(
+    arguments: &'a PhpArray,
+    position: i64,
+    name: &str,
+) -> Option<&'a Value> {
     arguments
         .get(&Key::Int(position))
         .or_else(|| arguments.get(&Key::from(name)))
@@ -287,7 +291,7 @@ const LOADERS: [LoaderFactory; 11] = [
 
 /// The services of an iterable argument (a `RewindableGenerator` or an
 /// array).
-fn iterable(value: &Value) -> Result<Vec<Value>, Thrown> {
+pub(super) fn iterable(value: &Value) -> Result<Vec<Value>, Thrown> {
     if let Some(generator) =
         symfony_dependency_injection::object::downcast::<RewindableGenerator>(value)
     {
