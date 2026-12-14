@@ -599,6 +599,8 @@ crates/console/src/helper/helper.rs	symfony/console	Helper/Helper.php	630e74196a
 crates/console/src/helper/helper_set.rs	symfony/console	Helper/HelperSet.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
 crates/console/src/helper/helper_set.rs	symfony/console	Helper/HelperInterface.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
 crates/console/src/helper/output_wrapper.rs	symfony/console	Helper/OutputWrapper.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
+crates/console/src/helper/progress_bar.rs	symfony/console	Helper/ProgressBar.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
+crates/console/src/helper/progress_indicator.rs	symfony/console	Helper/ProgressIndicator.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
 crates/console/src/helper/question_helper.rs	symfony/console	Helper/QuestionHelper.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
 crates/console/src/helper/symfony_question_helper.rs	symfony/console	Helper/SymfonyQuestionHelper.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
 crates/console/src/helper/table.rs	symfony/console	Helper/Table.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
@@ -623,6 +625,7 @@ crates/console/src/interaction/interaction.rs	symfony/console	Interaction/Intera
 crates/console/src/output/ansi_color_mode.rs	symfony/console	Output/AnsiColorMode.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
 crates/console/src/output/console_output.rs	symfony/console	Output/ConsoleOutput.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
 crates/console/src/output/console_output.rs	symfony/console	Output/ConsoleOutputInterface.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
+crates/console/src/output/console_section_output.rs	symfony/console	Output/ConsoleSectionOutput.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
 crates/console/src/output/null_output.rs	symfony/console	Output/NullOutput.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
 crates/console/src/output/output.rs	symfony/console	Output/Output.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
 crates/console/src/output/output.rs	symfony/console	Output/OutputInterface.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
@@ -663,6 +666,7 @@ crates/console/tests/command.rs	symfony/console	Tests/Fixtures/MethodBasedTestCo
 crates/console/tests/command_tester.rs	symfony/console	Tests/Tester/CommandTesterTest.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
 crates/console/tests/completion_input.rs	symfony/console	Tests/Completion/CompletionInputTest.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
 crates/console/tests/console_output.rs	symfony/console	Tests/Output/ConsoleOutputTest.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
+crates/console/tests/console_section_output.rs	symfony/console	Tests/Output/ConsoleSectionOutputTest.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
 crates/console/tests/cursor.rs	symfony/console	Tests/CursorTest.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
 crates/console/tests/date_time_value_resolver.rs	symfony/console	Tests/ArgumentResolver/ValueResolver/DateTimeValueResolverTest.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
 crates/console/tests/default_value_resolver.rs	symfony/console	Tests/ArgumentResolver/ValueResolver/DefaultValueResolverTest.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
@@ -695,6 +699,7 @@ crates/console/tests/formatter.rs	symfony/console	Tests/Formatter/OutputFormatte
 crates/console/tests/github_action_reporter.rs	symfony/console	Tests/CI/GithubActionReporterTest.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
 crates/console/tests/help_command.rs	symfony/console	Tests/Command/HelpCommandTest.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
 crates/console/tests/help_command.rs	symfony/console	Tests/Fixtures/FooCommand.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
+crates/console/tests/helper.rs	symfony/console	Tests/Helper/HelperTest.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
 crates/console/tests/helper_set.rs	symfony/console	Tests/Helper/HelperSetTest.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
 crates/console/tests/helper_set.rs	symfony/console	Tests/Helper/FormatterHelperTest.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
 crates/console/tests/input_argument_option.rs	symfony/console	Tests/Input/InputArgumentTest.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
@@ -723,6 +728,8 @@ crates/console/tests/map_input_value_resolver.rs	symfony/console	Tests/ArgumentR
 crates/console/tests/output.rs	symfony/console	Tests/Output/OutputTest.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
 crates/console/tests/output.rs	symfony/console	Tests/Output/StreamOutputTest.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
 crates/console/tests/output_wrapper.rs	symfony/console	Tests/Helper/OutputWrapperTest.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
+crates/console/tests/progress_bar.rs	symfony/console	Tests/Helper/ProgressBarTest.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
+crates/console/tests/progress_indicator.rs	symfony/console	Tests/Helper/ProgressIndicatorTest.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
 crates/console/tests/question.rs	symfony/console	Tests/Question/QuestionTest.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
 crates/console/tests/question.rs	symfony/console	Tests/Question/ChoiceQuestionTest.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
 crates/console/tests/question.rs	symfony/console	Tests/Question/ConfirmationQuestionTest.php	630e74196a2635ec0f06c12bd3fb47cfedf85157

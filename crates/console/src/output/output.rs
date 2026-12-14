@@ -49,6 +49,11 @@ pub trait OutputInterface {
     fn set_formatter(&mut self, formatter: OutputFormatter);
     fn get_formatter(&mut self) -> &mut OutputFormatter;
 
+    /// `$output instanceof ConsoleSectionOutput`.
+    fn as_section(&mut self) -> Option<&mut super::console_section_output::ConsoleSectionOutput> {
+        None
+    }
+
     fn is_silent(&self) -> bool {
         self.get_verbosity() == VERBOSITY_SILENT
     }
@@ -132,8 +137,16 @@ impl<S: Sink> Output<S> {
     }
 }
 
-impl<S: Sink> OutputInterface for Output<S> {
-    fn write_messages(&mut self, messages: &[&str], newline: bool, options: i64) -> Result<()> {
+impl<S: Sink> Output<S> {
+    /// What `write($messages, $newline, $options)` passes to
+    /// `doWrite()`: the messages, formatted as `$options` asks, or none
+    /// when the verbosity is too high (for a subclass that overrides
+    /// `doWrite()`).
+    ///
+    /// # Errors
+    ///
+    /// What the formatter throws.
+    pub fn format_messages(&mut self, messages: &[&str], options: i64) -> Result<Vec<String>> {
         let types = OUTPUT_NORMAL | OUTPUT_RAW | OUTPUT_PLAIN;
         let kind = match types & options {
             0 => OUTPUT_NORMAL,
@@ -149,16 +162,25 @@ impl<S: Sink> OutputInterface for Output<S> {
             v => v,
         };
         if verbosity > self.verbosity {
-            return Ok(());
+            return Ok(Vec::new());
         }
+        let mut formatted = Vec::with_capacity(messages.len());
         for message in messages {
             // switch ($type): a combination of types matches no case and is
             // written unformatted.
-            let message = match kind {
+            formatted.push(match kind {
                 OUTPUT_NORMAL => self.formatter.format(Some(message))?,
                 OUTPUT_PLAIN => strip_tags(&self.formatter.format(Some(message))?),
                 _ => (*message).to_owned(),
-            };
+            });
+        }
+        Ok(formatted)
+    }
+}
+
+impl<S: Sink> OutputInterface for Output<S> {
+    fn write_messages(&mut self, messages: &[&str], newline: bool, options: i64) -> Result<()> {
+        for message in self.format_messages(messages, options)? {
             self.sink.do_write(&message, newline);
         }
         Ok(())

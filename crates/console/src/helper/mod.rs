@@ -10,6 +10,8 @@ pub mod formatter_helper;
 pub mod helper;
 pub mod helper_set;
 pub mod output_wrapper;
+pub mod progress_bar;
+pub mod progress_indicator;
 pub mod question_helper;
 pub mod symfony_question_helper;
 pub mod table;

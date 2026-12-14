@@ -7,9 +7,7 @@
 //! Like the rest of this port, it behaves as on Linux on every system:
 //! the Windows paths (`hiddeninput.exe`, code pages, the Ctrl+Z hint) are
 //! not taken. Not ported: question constraints
-//! and the event dispatcher (symfony/validator), `ConsoleSectionOutput`
-//! (not ported in this crate), `ProgressBar::pauseAll()` (no progress
-//! bars here), and non-blocking streams (every stream here blocks).
+//! and the event dispatcher (symfony/validator), and non-blocking streams (every stream here blocks).
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
@@ -27,6 +25,7 @@ use super::file_input_helper::FileInputHelper;
 use super::formatter_helper::FormatterHelper;
 use super::helper::Helper;
 use super::helper_set::{HelperInterface, HelperSet};
+use super::progress_bar::ProgressBar;
 use super::terminal_input_helper::TerminalInputHelper;
 use crate::cursor::Cursor;
 use crate::exception::{ConsoleError, Result};
@@ -177,21 +176,26 @@ impl QuestionHelper {
 
         let input_stream = input.get_stream().cloned().unwrap_or(InputStream::Stdin);
 
+        ProgressBar::pause_all()?;
+
         let result = if question.get_validator().is_none() {
             self.do_ask(&input_stream, output, question)
         } else {
             self.validate_attempts(&input_stream, output, question)
         };
-        match result {
+        let result = match result {
             Err(exception @ ConsoleError::MissingInput(_)) => {
                 input.set_interactive(false);
-                match Self::get_default_answer(question)? {
-                    Value::Null => Err(exception),
-                    fallback_output => Ok(fallback_output),
+                match Self::get_default_answer(question) {
+                    Ok(Value::Null) => Err(exception),
+                    fallback_output => fallback_output,
                 }
             }
             other => other,
-        }
+        };
+        // finally: an exception there replaces the answer.
+        ProgressBar::resume_all()?;
+        result
     }
 
     fn do_ask(
@@ -258,6 +262,11 @@ impl QuestionHelper {
                 }
             }
         };
+
+        if let Some(section) = output.as_section() {
+            section.add_content("", true)?; // add EOL to the question
+            section.add_content(&String::from_utf8_lossy(&ret), true)?;
+        }
 
         let ret = if ret.is_empty() {
             question.get_default().clone()
