@@ -377,6 +377,12 @@ fn message_data(message: &AnyMessage) -> Result<PhpArray> {
     Ok(match message {
         AnyMessage::Raw(m) => PhpArray::list([bytes(&m.to_string()?)]),
         AnyMessage::Message(m) => base_message_data(m)?,
+        AnyMessage::Email(e) if e.subclass().is_some() => {
+            return Err(Error::new(
+                Class::NotPorted,
+                format!("The serialization of a \"{}\" is not ported.", e.class()),
+            ));
+        }
         AnyMessage::Email(e) => {
             let body = |body: Option<&Body>| body.map_or(Ok(Value::Null), body_value);
             let mut attachments = Vec::new();

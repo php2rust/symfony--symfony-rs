@@ -1962,17 +1962,17 @@ Tests/Form/TwigRendererEngineTest.php	TwigRendererEngineTest::testNestedCollecti
 Tests/Form/TwigRendererEngineTest.php	TwigRendererEngineTest::testNoBlockIsFoundWhenAViewHasNeitherOwnNorDefaultThemes	ported	crates/twig-bridge/tests/form/twig_renderer_engine_test.rs::testNoBlockIsFoundWhenAViewHasNeitherOwnNorDefaultThemes
 Tests/Form/TwigRendererEngineTest.php	TwigRendererEngineTest::testTheLastThemeWins	ported	crates/twig-bridge/tests/form/twig_renderer_engine_test.rs::testTheLastThemeWins
 Tests/Form/TwigRendererEngineTest.php	TwigRendererEngineTest::testThemesCanBeChangedAfterABlockHasBeenLoaded	ported	crates/twig-bridge/tests/form/twig_renderer_engine_test.rs::testThemesCanBeChangedAfterABlockHasBeenLoaded
-Tests/Mime/BodyRendererTest.php	BodyRendererTest::testImageReturnsDataPartContentId	pending	
-Tests/Mime/BodyRendererTest.php	BodyRendererTest::testRenderHtmlOnlyWithDefaultConverter	pending	
-Tests/Mime/BodyRendererTest.php	BodyRendererTest::testRenderHtmlOnlyWithLeagueConverter	pending	
-Tests/Mime/BodyRendererTest.php	BodyRendererTest::testRenderHtmlOnlyWithTextSet	pending	
-Tests/Mime/BodyRendererTest.php	BodyRendererTest::testRenderMultiLineHtmlOnly	pending	
-Tests/Mime/BodyRendererTest.php	BodyRendererTest::testRenderTextAndHtml	pending	
-Tests/Mime/BodyRendererTest.php	BodyRendererTest::testRenderTextOnly	pending	
-Tests/Mime/BodyRendererTest.php	BodyRendererTest::testRenderWithContextReservedEmailEntry	pending	
-Tests/Mime/BodyRendererTest.php	BodyRendererTest::testRenderWithLocale	pending	
-Tests/Mime/BodyRendererTest.php	BodyRendererTest::testRenderedOnce	pending	
-Tests/Mime/BodyRendererTest.php	BodyRendererTest::testRenderedOnceUnserializableContext	pending	
+Tests/Mime/BodyRendererTest.php	BodyRendererTest::testImageReturnsDataPartContentId	ported	crates/twig-bridge/tests/mime/body_renderer_test.rs::testImageReturnsDataPartContentId
+Tests/Mime/BodyRendererTest.php	BodyRendererTest::testRenderHtmlOnlyWithDefaultConverter	ported	crates/twig-bridge/tests/mime/body_renderer_test.rs::testRenderHtmlOnlyWithDefaultConverter
+Tests/Mime/BodyRendererTest.php	BodyRendererTest::testRenderHtmlOnlyWithLeagueConverter	ported	crates/twig-bridge/tests/mime/body_renderer_test.rs::testRenderHtmlOnlyWithLeagueConverter
+Tests/Mime/BodyRendererTest.php	BodyRendererTest::testRenderHtmlOnlyWithTextSet	ported	crates/twig-bridge/tests/mime/body_renderer_test.rs::testRenderHtmlOnlyWithTextSet
+Tests/Mime/BodyRendererTest.php	BodyRendererTest::testRenderMultiLineHtmlOnly	ported	crates/twig-bridge/tests/mime/body_renderer_test.rs::testRenderMultiLineHtmlOnly
+Tests/Mime/BodyRendererTest.php	BodyRendererTest::testRenderTextAndHtml	ported	crates/twig-bridge/tests/mime/body_renderer_test.rs::testRenderTextAndHtml
+Tests/Mime/BodyRendererTest.php	BodyRendererTest::testRenderTextOnly	ported	crates/twig-bridge/tests/mime/body_renderer_test.rs::testRenderTextOnly
+Tests/Mime/BodyRendererTest.php	BodyRendererTest::testRenderWithContextReservedEmailEntry	ported	crates/twig-bridge/tests/mime/body_renderer_test.rs::testRenderWithContextReservedEmailEntry
+Tests/Mime/BodyRendererTest.php	BodyRendererTest::testRenderWithLocale	ported	crates/twig-bridge/tests/mime/body_renderer_test.rs::testRenderWithLocale
+Tests/Mime/BodyRendererTest.php	BodyRendererTest::testRenderedOnce	ported	crates/twig-bridge/tests/mime/body_renderer_test.rs::testRenderedOnce
+Tests/Mime/BodyRendererTest.php	BodyRendererTest::testRenderedOnceUnserializableContext	ported	crates/twig-bridge/tests/mime/body_renderer_test.rs::testRenderedOnceUnserializableContext
 Tests/Mime/NotificationEmailTest.php	NotificationEmailTest::test	pending	
 Tests/Mime/NotificationEmailTest.php	NotificationEmailTest::testContext	pending	
 Tests/Mime/NotificationEmailTest.php	NotificationEmailTest::testPublicMail	pending	
@@ -1980,14 +1980,14 @@ Tests/Mime/NotificationEmailTest.php	NotificationEmailTest::testPublicMailSubjec
 Tests/Mime/NotificationEmailTest.php	NotificationEmailTest::testSerialize	pending	
 Tests/Mime/NotificationEmailTest.php	NotificationEmailTest::testSubject	pending	
 Tests/Mime/NotificationEmailTest.php	NotificationEmailTest::testTheme	pending	
-Tests/Mime/TemplatedEmailTest.php	TemplatedEmailTest::test	pending	
+Tests/Mime/TemplatedEmailTest.php	TemplatedEmailTest::test	ported	crates/twig-bridge/tests/mime/templated_email_test.rs::test
 Tests/Mime/TemplatedEmailTest.php	TemplatedEmailTest::testSerialize	pending	
 Tests/Mime/TemplatedEmailTest.php	TemplatedEmailTest::testSymfonySerialize	pending	
 Tests/Mime/TemplatedEmailTest.php	TemplatedEmailTest::testUnserializeRejectsObjectInTypedStringProperty	pending	
-Tests/Mime/WrappedTemplatedEmailTest.php	WrappedTemplatedEmailTest::testEmailAttach	pending	
-Tests/Mime/WrappedTemplatedEmailTest.php	WrappedTemplatedEmailTest::testEmailImage	pending	
-Tests/Mime/WrappedTemplatedEmailTest.php	WrappedTemplatedEmailTest::testGetReturnPathWhenNull	pending	
-Tests/Mime/WrappedTemplatedEmailTest.php	WrappedTemplatedEmailTest::testGetReturnPathWhenSet	pending	
+Tests/Mime/WrappedTemplatedEmailTest.php	WrappedTemplatedEmailTest::testEmailAttach	ported	crates/twig-bridge/tests/mime/wrapped_templated_email_test.rs::testEmailAttach
+Tests/Mime/WrappedTemplatedEmailTest.php	WrappedTemplatedEmailTest::testEmailImage	ported	crates/twig-bridge/tests/mime/wrapped_templated_email_test.rs::testEmailImage
+Tests/Mime/WrappedTemplatedEmailTest.php	WrappedTemplatedEmailTest::testGetReturnPathWhenNull	ported	crates/twig-bridge/tests/mime/wrapped_templated_email_test.rs::testGetReturnPathWhenNull
+Tests/Mime/WrappedTemplatedEmailTest.php	WrappedTemplatedEmailTest::testGetReturnPathWhenSet	ported	crates/twig-bridge/tests/mime/wrapped_templated_email_test.rs::testGetReturnPathWhenSet
 Tests/Node/DumpNodeTest.php	DumpNodeTest::testIndented	pending	
 Tests/Node/DumpNodeTest.php	DumpNodeTest::testMultiVars	pending	
 Tests/Node/DumpNodeTest.php	DumpNodeTest::testNoVar	pending	

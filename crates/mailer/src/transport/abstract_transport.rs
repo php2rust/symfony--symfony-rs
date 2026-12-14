@@ -5,8 +5,8 @@
 //!
 //! A transport holds an [`AbstractTransport`] and calls
 //! [`AbstractTransport::send`] with its `doSend()` and its name
-//! (`(string) $this`). `TemplatedEmail` (twig-bridge) is not a class here:
-//! no message is refused as unrendered.
+//! (`(string) $this`). A twig-bridge `TemplatedEmail` is an `Email` with
+//! a subclass state ([`symfony_mime::EmailSubclass`]).
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
@@ -18,13 +18,33 @@ use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 use psr_log::{LoggerInterface, NullLogger};
 use symfony_event_dispatcher_contracts::EventDispatcherInterface;
-use symfony_mime::Address;
+use symfony_mime::{Address, AnyMessage};
 
 use crate::envelope::Envelope;
 use crate::event::{FailedMessageEvent, MessageEvent, SentMessageEvent};
 use crate::exception::{Error, Result};
 use crate::sent_message::SentMessage;
 use crate::shared::{EnvelopeRef, SharedMessage};
+
+/// The class of `message` when it is a twig-bridge `TemplatedEmail`
+/// that is not rendered (`$message instanceof TemplatedEmail &&
+/// !$message->isRendered()`).
+fn unrendered_templated_email(message: &SharedMessage) -> Option<&'static str> {
+    match &*message.lock() {
+        AnyMessage::Email(email)
+            if email.is_a(TEMPLATED_EMAIL)
+                && email
+                    .subclass()
+                    .is_some_and(|subclass| !subclass.is_rendered()) =>
+        {
+            Some(email.class())
+        }
+        _ => None,
+    }
+}
+
+/// `Symfony\Bridge\Twig\Mime\TemplatedEmail`.
+const TEMPLATED_EMAIL: &str = "Symfony\\Bridge\\Twig\\Mime\\TemplatedEmail";
 
 /// `microtime(true)`.
 pub(crate) fn microtime() -> f64 {
@@ -150,6 +170,12 @@ impl AbstractTransport {
         }
         let envelope = event.get_envelope().clone();
         let message = event.get_message().clone();
+
+        if let Some(class) = unrendered_templated_email(&message) {
+            return Err(Error::logic(format!(
+                "You must configure a \"Symfony\\Component\\Mime\\BodyRendererInterface\" when a \"{class}\" instance has a text or HTML template set."
+            )));
+        }
 
         let mut sent_message = SentMessage::new(&message, envelope)?;
         if let Err(error) = do_send(&mut sent_message) {

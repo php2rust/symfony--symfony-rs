@@ -168,7 +168,7 @@ impl PhpObject for MimeTypesObject {
             "guessmimetype" => match self.0.guess_mime_type(string().as_bytes()) {
                 Ok(guess) => Ok(guess.map_or(Value::Null, Value::from)),
                 Err(e) => Err(php_value::value::Thrown::new(
-                    e.class().name(),
+                    e.class_name(),
                     e.message().to_owned(),
                     0,
                 )),

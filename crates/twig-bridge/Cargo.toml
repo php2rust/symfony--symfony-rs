@@ -42,6 +42,10 @@ symfony-translation-contracts = { path = "../translation-contracts" }
 # The YamlExtension's dumper.
 symfony-yaml = { path = "../yaml" }
 php-value = { workspace = true }
+# The Mime namespace: TemplatedEmail, BodyRenderer (league/html-to-markdown
+# is installed with the bridge's tests, so the renderer's default
+# converter is League's).
+symfony-mime = { path = "../mime", features = ["html-to-markdown"] }
 
 [build-dependencies]
 # Compiles the templates of the `service` tests.

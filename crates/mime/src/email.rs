@@ -22,6 +22,7 @@ use php_date::DateTimeImmutable;
 use php_pcre::Pcre;
 
 use crate::address::{Address, AddressArg};
+use crate::email_subclass::EmailSubclass;
 use crate::exception::{Class, Error, Result};
 use crate::header::{Header, HeaderBody, HeaderType, Headers};
 use crate::message::Message;
@@ -68,6 +69,8 @@ pub struct Email {
     html: Option<Body>,
     html_charset: Option<String>,
     generated: Mutex<Generated>,
+    /// The state of a PHP subclass (`TemplatedEmail`).
+    subclass: Option<Box<dyn EmailSubclass>>,
 }
 
 impl Clone for Email {
@@ -80,6 +83,7 @@ impl Clone for Email {
             html: self.html.clone(),
             html_charset: self.html_charset.clone(),
             generated: Mutex::new(self.lock().clone()),
+            subclass: self.subclass.as_ref().map(|subclass| subclass.clone_box()),
         }
     }
 }
@@ -95,6 +99,11 @@ impl PartialEq for Email {
             && self.html == other.html
             && self.html_charset == other.html_charset
             && self.lock().attachments == other.lock().attachments
+            && match (&self.subclass, &other.subclass) {
+                (None, None) => true,
+                (Some(a), Some(b)) => a.eq_dyn(b.as_ref()),
+                _ => false,
+            }
     }
 }
 
@@ -144,6 +153,7 @@ impl Email {
             html: None,
             html_charset: None,
             generated: Mutex::new(Generated::default()),
+            subclass: None,
         }
     }
 
@@ -178,11 +188,61 @@ impl Email {
                 attachments,
                 cached_body: None,
             }),
+            subclass: None,
         }
+    }
+
+    /// The e-mail as an instance of a PHP subclass, whose state is
+    /// `subclass`.
+    #[must_use]
+    pub fn with_subclass(mut self, subclass: Box<dyn EmailSubclass>) -> Self {
+        self.subclass = Some(subclass);
+        self
+    }
+
+    /// The state of the PHP subclass, if any.
+    pub fn subclass(&self) -> Option<&dyn EmailSubclass> {
+        self.subclass.as_deref()
+    }
+
+    /// The state of the PHP subclass, if any, to change.
+    pub fn subclass_mut(&mut self) -> Option<&mut (dyn EmailSubclass + 'static)> {
+        self.subclass.as_deref_mut()
+    }
+
+    /// The state of the PHP subclass, if it is a `T`.
+    pub fn subclass_of<T: EmailSubclass>(&self) -> Option<&T> {
+        self.subclass()?.as_any().downcast_ref()
+    }
+
+    /// The state of the PHP subclass, if it is a `T`, to change.
+    pub fn subclass_of_mut<T: EmailSubclass>(&mut self) -> Option<&mut T> {
+        self.subclass_mut()?.as_any_mut().downcast_mut()
+    }
+
+    /// `$email instanceof $class`.
+    pub fn is_a(&self, class: &str) -> bool {
+        let class = class.trim_start_matches('\\');
+        self.subclass().is_some_and(|subclass| {
+            subclass
+                .ancestry()
+                .iter()
+                .any(|c| c.eq_ignore_ascii_case(class))
+        }) || [
+            self.class(),
+            Self::CLASS,
+            Message::CLASS,
+            crate::raw_message::RawMessage::CLASS,
+        ]
+        .iter()
+        .any(|c| c.eq_ignore_ascii_case(class))
     }
 
     /// The PHP class.
     pub fn class(&self) -> &'static str {
+        if let Some(subclass) = &self.subclass {
+            return subclass.class();
+        }
         if self.draft {
             Self::DRAFT_CLASS
         } else {

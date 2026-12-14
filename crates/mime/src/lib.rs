@@ -17,6 +17,7 @@ pub mod crypto;
 #[cfg(feature = "dependency-injection")]
 pub mod dependency_injection;
 pub mod email;
+pub mod email_subclass;
 pub mod encoder;
 pub mod exception;
 pub mod file_binary_mime_type_guesser;
@@ -37,6 +38,7 @@ pub mod test;
 pub use address::Address;
 pub use body_renderer_interface::BodyRendererInterface;
 pub use email::Email;
+pub use email_subclass::EmailSubclass;
 pub use exception::{Class, Error, Result};
 pub use file_binary_mime_type_guesser::FileBinaryMimeTypeGuesser;
 pub use fileinfo_mime_type_guesser::FileinfoMimeTypeGuesser;

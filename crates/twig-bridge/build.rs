@@ -17,6 +17,7 @@
     reason = "build script: a panic is a build failure"
 )]
 
+use std::fmt::Write as _;
 use std::path::Path;
 #[expect(
     clippy::disallowed_types,
@@ -173,6 +174,83 @@ impl Extension for ServiceTestExtension {
     }
 }
 
+/// The tests' extension of the Mime tests, as the compiler sees it:
+/// `locale_switcher_locale()` (the `TwigFunction` of `BodyRendererTest`).
+struct MimeTestExtension;
+
+impl Extension for MimeTestExtension {
+    fn name(&self) -> &'static str {
+        "MimeTestExtension"
+    }
+
+    fn functions(&self) -> Vec<TwigCallable> {
+        vec![TwigCallable::function("locale_switcher_locale", None).rust(
+            "crate::mime::body_renderer_test::locale_switcher_locale",
+            Vec::new(),
+        )]
+    }
+}
+
+/// The templates of the Mime tests (`tests/fixtures/mime`): the
+/// `ArrayLoader` templates of `BodyRendererTest` (`body_renderer.json`)
+/// and the files of `WrappedTemplatedEmailTest` (`templates/`).
+#[expect(
+    clippy::disallowed_types,
+    reason = "twig's Environment takes its extensions as Rc, as PHP shares them"
+)]
+fn compile_mime_templates() {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/mime");
+    println!("cargo:rerun-if-changed={}", root.display());
+    let json: serde_json::Value =
+        serde_json::from_str(&fs::read_to_string(root.join("body_renderer.json")).unwrap())
+            .unwrap();
+    let array: Vec<(Vec<u8>, Vec<u8>)> = json["templates"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|entry| {
+            (
+                entry[0].as_str().unwrap().as_bytes().to_vec(),
+                entry[1].as_str().unwrap().as_bytes().to_vec(),
+            )
+        })
+        .collect();
+    let mut files = Vec::new();
+    templates(&root.join("templates"), "", &mut files);
+    let out = env::var("OUT_DIR").unwrap();
+    let out = Path::new(&out);
+    let compile = |sources: &[(Vec<u8>, Vec<u8>)], file: &str| {
+        let extensions: Vec<Rc<dyn Extension>> = vec![Rc::new(MimeTestExtension)];
+        let environment = Environment::new(extensions).unwrap();
+        let module = compiler::compile_set_with(&environment, sources, &[], false)
+            .unwrap_or_else(|e| panic!("{e}"));
+        fs::write(out.join(file), module).unwrap();
+    };
+    // The `ArrayLoader` templates share their names ("text", "html"), and
+    // a set names its modules by template name: one set per template, and
+    // `mime_array_templates.rs` lists them (`templates()`).
+    let mut index = String::new();
+    let mut lists = Vec::new();
+    for (i, entry) in array.iter().enumerate() {
+        let file = format!("mime_array_{i}.rs");
+        compile(std::slice::from_ref(entry), &file);
+        writeln!(
+            index,
+            "pub mod e{i} {{ include!(concat!(env!(\"OUT_DIR\"), \"/{file}\")); }}"
+        )
+        .unwrap();
+        lists.push(format!("e{i}::TEMPLATES"));
+    }
+    writeln!(
+        index,
+        "pub fn templates() -> Vec<::twig::loader::CompiledEntry> {{ [{}].concat() }}",
+        lists.join(", ")
+    )
+    .unwrap();
+    fs::write(out.join("mime_array_templates.rs"), index).unwrap();
+    compile(&files, "mime_file_templates.rs");
+}
+
 /// The files under `dir`, as `(prefix + relative name, code)`.
 fn templates(dir: &Path, prefix: &str, out: &mut Vec<(Vec<u8>, Vec<u8>)>) {
     let mut entries: Vec<_> = fs::read_dir(dir)
@@ -197,6 +275,7 @@ fn templates(dir: &Path, prefix: &str, out: &mut Vec<(Vec<u8>, Vec<u8>)>) {
 )]
 fn main() {
     compile_form_templates();
+    compile_mime_templates();
 
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/service");
     println!("cargo:rerun-if-changed={}", root.display());

@@ -16,6 +16,9 @@
 pub enum Class {
     /// `Symfony\Component\Mime\Exception\LogicException`.
     Logic,
+    /// A class of another library (a Twig error a body renderer throws):
+    /// the error carries its ancestry ([`Error::foreign`]).
+    Foreign,
     /// `Symfony\Component\Mime\Exception\InvalidArgumentException`.
     InvalidArgument,
     /// `Symfony\Component\Mime\Exception\RuntimeException`.
@@ -98,6 +101,7 @@ impl Class {
             Self::SplRuntime => &["RuntimeException", "Exception", "Throwable"],
             Self::PhpError => &["Error", "Throwable"],
             Self::NotPorted => &["NotPorted"],
+            Self::Foreign => &["Throwable"],
         }
     }
 }
@@ -107,6 +111,8 @@ impl Class {
 pub struct Error {
     class: Class,
     message: String,
+    /// The ancestry of a [`Class::Foreign`] error, itself first.
+    foreign: Vec<String>,
 }
 
 impl Error {
@@ -114,6 +120,33 @@ impl Error {
         Self {
             class,
             message: message.into(),
+            foreign: Vec::new(),
+        }
+    }
+
+    /// An exception of another library: its class and the classes it
+    /// extends or implements (`ancestry`, itself first), and its message.
+    pub fn foreign(ancestry: Vec<String>, message: impl Into<String>) -> Self {
+        Self {
+            class: Class::Foreign,
+            message: message.into(),
+            foreign: ancestry,
+        }
+    }
+
+    /// The class name (`get_class()`).
+    pub fn class_name(&self) -> &str {
+        match self.class {
+            Class::Foreign => self.foreign.first().map_or("Throwable", String::as_str),
+            class => class.name(),
+        }
+    }
+
+    /// The class and the classes it extends or implements, itself first.
+    pub fn ancestry(&self) -> Vec<&str> {
+        match self.class {
+            Class::Foreign => self.foreign.iter().map(String::as_str).collect(),
+            class => class.ancestry().to_vec(),
         }
     }
 
@@ -128,13 +161,13 @@ impl Error {
 
     /// `$e instanceof $class`.
     pub fn is_a(&self, class: &str) -> bool {
-        self.class.ancestry().contains(&class)
+        self.ancestry().contains(&class)
     }
 }
 
 impl std::fmt::Display for Error {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        write!(f, "{}: {}", self.class.name(), self.message)
+        write!(f, "{}: {}", self.class_name(), self.message)
     }
 }
 
