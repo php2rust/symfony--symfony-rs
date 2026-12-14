@@ -43,10 +43,12 @@ rand = "0.8.8"
 # Envelope messages, SchedulerTransport and the worker listener (feature
 # `messenger`; upstream requires symfony/messenger in require-dev).
 symfony-messenger = { path = "../messenger", optional = true }
+# A scheduler error as a messenger `\Throwable` (feature `messenger`).
+symfony-error-handler = { path = "../error-handler", optional = true }
 
 [features]
 default = ["messenger"]
-messenger = ["dep:symfony-messenger"]
+messenger = ["dep:symfony-messenger", "dep:symfony-error-handler"]
 
 [dev-dependencies]
 rstest = "0.26.1"

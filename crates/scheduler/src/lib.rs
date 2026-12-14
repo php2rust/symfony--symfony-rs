@@ -9,8 +9,12 @@
 //! Upstream: none
 
 pub mod event;
+#[cfg(feature = "messenger")]
+pub mod event_listener;
 pub mod exception;
 pub mod generator;
+#[cfg(feature = "messenger")]
+pub mod messenger;
 mod php;
 pub mod recurring_message;
 pub mod schedule;

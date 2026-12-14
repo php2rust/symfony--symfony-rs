@@ -58,6 +58,7 @@ assert_eq!(&Value::from("done"), handled.get_result());
 | `MultiplierRetryStrategy`: retries, multiplied and capped delays, jitter from the OS (`random_int()`), overflow to `PHP_INT_MAX` | `Retry/*.php` | MultiplierRetryStrategyTest |
 | Exceptions: classes and `instanceof`, `HandlerFailedException` and `DelayedMessageHandlingException` messages, codes and `getWrappedExceptions()` (with `array_merge()` keys) | `Exception/*.php` | HandlerFailedExceptionTest |
 | Stamps: `DelayStamp` (`delayFor()` in UTC, `delayUntil()`, rounding to milliseconds), `RedeliveryStamp`, `HandledStamp`, `TransportNamesStamp`, ... | `Stamp/*.php` | DelayStampTest, RedeliveryStampTest, HandledStampTest, TransportNamesStampTest, SerializerStampTest, ValidationStampTest (1 of 2), SentToFailureTransportStampTest |
+| `RedispatchMessage`: the message (or its envelope), the transport names, `__toString()` | `Message/RedispatchMessage.php` | symfony/scheduler's SchedulerTransportTest |
 
 ## Differences
 

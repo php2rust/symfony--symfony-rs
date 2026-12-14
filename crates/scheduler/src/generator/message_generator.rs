@@ -85,6 +85,16 @@ impl MessageGenerator {
         }
     }
 
+    /// The generator's name (`$name`).
+    pub fn name(&self) -> &str {
+        &self.name
+    }
+
+    /// The generator's clock (`$clock`).
+    pub const fn clock(&self) -> &SharedClock {
+        &self.clock
+    }
+
     /// `getMessages()`: the due messages, as `(context, message)` pairs.
     /// An error ends the iteration.
     pub fn get_messages(&mut self) -> GeneratedMessages<'_> {

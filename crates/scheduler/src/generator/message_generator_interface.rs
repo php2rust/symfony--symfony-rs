@@ -4,6 +4,8 @@
 //!
 //! Upstream: symfony/scheduler Generator/MessageGeneratorInterface.php
 
+use std::any::Any;
+
 use php_value::Object;
 
 use super::message_context::MessageContext;
@@ -11,7 +13,7 @@ use crate::exception::Result;
 
 /// `MessageGeneratorInterface`: `getMessages()` gives `context =>
 /// message` pairs.
-pub trait MessageGeneratorInterface {
+pub trait MessageGeneratorInterface: Any {
     /// `getMessages()`, as an iterator of `(context, message)`; an error
     /// ends it.
     fn messages(&mut self) -> Box<dyn Iterator<Item = Result<(MessageContext, Object)>> + '_>;

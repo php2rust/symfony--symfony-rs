@@ -4074,6 +4074,7 @@ dependencies = [
  "symfony-cache",
  "symfony-cache-contracts",
  "symfony-clock",
+ "symfony-error-handler",
  "symfony-event-dispatcher",
  "symfony-event-dispatcher-contracts",
  "symfony-lock",
