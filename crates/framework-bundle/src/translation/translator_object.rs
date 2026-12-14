@@ -20,11 +20,12 @@ use symfony_dependency_injection::config::run_time::ConfigCacheFactoryObject;
 use symfony_dependency_injection::container_interface::{ContainerInterface, InvalidBehavior};
 use symfony_dependency_injection::exception::{Error, ErrorKind};
 use symfony_dependency_injection::service_locator::ServiceLocator;
+use symfony_translation::data_collector_translator::TranslatorBag;
 use symfony_translation::dependency_injection::services::{
-    LOCALE_AWARE_INTERFACE, MessageFormatterObject, TranslatorObject,
+    LOCALE_AWARE_INTERFACE, MessageFormatterObject, translator_bag_value,
 };
 use symfony_translation::dependency_injection::{TRANSLATOR_BAG_INTERFACE, TRANSLATOR_INTERFACE};
-use symfony_translation_contracts::TranslatorInterface;
+use symfony_translation::message_catalogue::MessageCatalogue;
 
 use super::Translator;
 
@@ -158,8 +159,7 @@ fn call(translator: &Translator, name: &str, arguments: &[Value]) -> Option<Resu
                 .map(|()| Value::Null)
         }
         "getfallbacklocales" => Ok(Value::Array(PhpArray::list(
-            translator
-                .get_fallback_locales()
+            symfony_translation::translator::Translator::get_fallback_locales(translator)
                 .into_iter()
                 .map(Value::from),
         ))),
@@ -184,7 +184,9 @@ fn call(translator: &Translator, name: &str, arguments: &[Value]) -> Option<Resu
             translator.add_global_parameter(&string_of(&argument(0)), argument(1));
             Ok(Value::Null)
         }
-        "getglobalparameters" => Ok(Value::Array(translator.get_global_parameters())),
+        "getglobalparameters" => Ok(Value::Array(
+            symfony_translation::translator::Translator::get_global_parameters(translator),
+        )),
         "warmup" => {
             let build_dir = optional(1);
             translator
@@ -198,11 +200,41 @@ fn call(translator: &Translator, name: &str, arguments: &[Value]) -> Option<Resu
 /// `translator` as the PHP object a container holds.
 pub fn translator_value(translator: Arc<Translator>) -> Value {
     let methods = Arc::clone(&translator);
-    TranslatorObject::new(TRANSLATOR_TYPES, translator as Arc<dyn TranslatorInterface>)
-        .with_methods(Arc::new(move |name, arguments| {
-            call(&methods, name, arguments)
-        }))
-        .into_value()
+    translator_bag_value(
+        TRANSLATOR_TYPES,
+        translator,
+        Arc::new(move |name, arguments| call(&methods, name, arguments)),
+    )
+}
+
+impl TranslatorBag for Translator {
+    fn get_catalogue(&self, locale: Option<&str>) -> Result<MessageCatalogue, Thrown> {
+        (**self).get_catalogue(locale)
+    }
+
+    fn get_catalogues(&self) -> Vec<MessageCatalogue> {
+        (**self).get_catalogues()
+    }
+
+    fn set_locale(&self, locale: &str) -> Result<(), Thrown> {
+        (**self).set_locale(locale)
+    }
+
+    fn get_fallback_locales(&self) -> Option<Vec<String>> {
+        Some((**self).get_fallback_locales())
+    }
+
+    fn get_global_parameters(&self) -> Option<PhpArray> {
+        Some((**self).get_global_parameters())
+    }
+
+    fn warm_up(
+        &self,
+        cache_dir: &str,
+        build_dir: Option<&str>,
+    ) -> Option<Result<Vec<String>, Thrown>> {
+        Some(Self::warm_up(self, cache_dir, build_dir))
+    }
 }
 
 fn thrown_error(thrown: &Thrown) -> Error {

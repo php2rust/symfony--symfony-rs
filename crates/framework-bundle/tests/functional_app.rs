@@ -178,9 +178,21 @@ static AUTOWIRING_TYPES: LazyLock<Json> = LazyLock::new(|| {
         .expect("data/functional/AutowiringTypes.json")
 });
 
+/// What PHP gave for the test case `ContainerDump`.
+static CONTAINER_DUMP: LazyLock<Json> = LazyLock::new(|| {
+    serde_json::from_str(include_str!("data/functional/ContainerDump.json"))
+        .expect("data/functional/ContainerDump.json")
+});
+
+/// What PHP gave for the test case `ErrorHandler`.
+static ERROR_HANDLER: LazyLock<Json> = LazyLock::new(|| {
+    serde_json::from_str(include_str!("data/functional/ErrorHandler.json"))
+        .expect("data/functional/ErrorHandler.json")
+});
+
 /// The test cases this port has: their directories in upstream's `app/`,
 /// which the recordings are named after.
-const TEST_CASES: [&str; 20] = [
+const TEST_CASES: [&str; 22] = [
     "TestServiceContainer",
     "MimeType",
     "AnnotatedController",
@@ -201,6 +213,8 @@ const TEST_CASES: [&str; 20] = [
     "ConsoleArgumentResolver",
     "Serializer",
     "AutowiringTypes",
+    "ContainerDump",
+    "ErrorHandler",
 ];
 
 /// What PHP gave for the test case `test_case`
@@ -227,6 +241,8 @@ pub fn data(test_case: &str) -> Option<&'static Json> {
         "ConsoleArgumentResolver" => Some(&CONSOLE_ARGUMENT_RESOLVER),
         "Serializer" => Some(&SERIALIZER),
         "AutowiringTypes" => Some(&AUTOWIRING_TYPES),
+        "ContainerDump" => Some(&CONTAINER_DUMP),
+        "ErrorHandler" => Some(&ERROR_HANDLER),
         _ => None,
     }
 }
