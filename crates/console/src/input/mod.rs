@@ -9,6 +9,7 @@ use php_value::Value;
 use crate::completion::completion_input::CompletionInput;
 use crate::exception::{ConsoleError, Result};
 
+pub mod file;
 #[allow(clippy::module_inception)]
 pub mod input;
 pub mod input_argument;

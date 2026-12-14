@@ -192,16 +192,16 @@ Tests/ArgumentResolver/ValueResolver/DefaultValueResolverTest.php	DefaultValueRe
 Tests/ArgumentResolver/ValueResolver/DefaultValueResolverTest.php	DefaultValueResolverTest::testResolveParameterWithDefaultValue	ported	crates/console/tests/default_value_resolver.rs::testResolveParameterWithDefaultValue
 Tests/ArgumentResolver/ValueResolver/DefaultValueResolverTest.php	DefaultValueResolverTest::testResolveRequiredParameterWithoutDefaultReturnsEmpty	ported	crates/console/tests/default_value_resolver.rs::testResolveRequiredParameterWithoutDefaultReturnsEmpty
 Tests/ArgumentResolver/ValueResolver/DefaultValueResolverTest.php	DefaultValueResolverTest::testResolveVariadicParameterReturnsEmpty	ported	crates/console/tests/default_value_resolver.rs::testResolveVariadicParameterReturnsEmpty
-Tests/ArgumentResolver/ValueResolver/InputFileValueResolverTest.php	InputFileValueResolverTest::testAlreadyResolvedInputFile	pending	
-Tests/ArgumentResolver/ValueResolver/InputFileValueResolverTest.php	InputFileValueResolverTest::testArgumentResolverResolvesInputFile	pending	
-Tests/ArgumentResolver/ValueResolver/InputFileValueResolverTest.php	InputFileValueResolverTest::testInvalidFileThrowsException	pending	
-Tests/ArgumentResolver/ValueResolver/InputFileValueResolverTest.php	InputFileValueResolverTest::testNullableWithEmptyArgument	pending	
-Tests/ArgumentResolver/ValueResolver/InputFileValueResolverTest.php	InputFileValueResolverTest::testNullableWithNullArgument	pending	
-Tests/ArgumentResolver/ValueResolver/InputFileValueResolverTest.php	InputFileValueResolverTest::testRequiresExplicitAttribute	pending	
-Tests/ArgumentResolver/ValueResolver/InputFileValueResolverTest.php	InputFileValueResolverTest::testResolvesInputFileFromPath	pending	
+Tests/ArgumentResolver/ValueResolver/InputFileValueResolverTest.php	InputFileValueResolverTest::testAlreadyResolvedInputFile	ported	crates/console/tests/input_file_value_resolver.rs::testAlreadyResolvedInputFile
+Tests/ArgumentResolver/ValueResolver/InputFileValueResolverTest.php	InputFileValueResolverTest::testArgumentResolverResolvesInputFile	ported	crates/console/tests/input_file_value_resolver.rs::testArgumentResolverResolvesInputFile
+Tests/ArgumentResolver/ValueResolver/InputFileValueResolverTest.php	InputFileValueResolverTest::testInvalidFileThrowsException	ported	crates/console/tests/input_file_value_resolver.rs::testInvalidFileThrowsException
+Tests/ArgumentResolver/ValueResolver/InputFileValueResolverTest.php	InputFileValueResolverTest::testNullableWithEmptyArgument	ported	crates/console/tests/input_file_value_resolver.rs::testNullableWithEmptyArgument
+Tests/ArgumentResolver/ValueResolver/InputFileValueResolverTest.php	InputFileValueResolverTest::testNullableWithNullArgument	ported	crates/console/tests/input_file_value_resolver.rs::testNullableWithNullArgument
+Tests/ArgumentResolver/ValueResolver/InputFileValueResolverTest.php	InputFileValueResolverTest::testRequiresExplicitAttribute	ported	crates/console/tests/input_file_value_resolver.rs::testRequiresExplicitAttribute
+Tests/ArgumentResolver/ValueResolver/InputFileValueResolverTest.php	InputFileValueResolverTest::testResolvesInputFileFromPath	ported	crates/console/tests/input_file_value_resolver.rs::testResolvesInputFileFromPath
 Tests/ArgumentResolver/ValueResolver/InputFileValueResolverTest.php	InputFileValueResolverTest::testResolvesInputFileInNonInteractiveMode	pending	
-Tests/ArgumentResolver/ValueResolver/InputFileValueResolverTest.php	InputFileValueResolverTest::testUnsupportedArgumentType	pending	
-Tests/ArgumentResolver/ValueResolver/InputFileValueResolverTest.php	InputFileValueResolverTest::testWithOption	pending	
+Tests/ArgumentResolver/ValueResolver/InputFileValueResolverTest.php	InputFileValueResolverTest::testUnsupportedArgumentType	ported	crates/console/tests/input_file_value_resolver.rs::testUnsupportedArgumentType
+Tests/ArgumentResolver/ValueResolver/InputFileValueResolverTest.php	InputFileValueResolverTest::testWithOption	ported	crates/console/tests/input_file_value_resolver.rs::testWithOption
 Tests/ArgumentResolver/ValueResolver/MapInputValueResolverTest.php	MapInputValueResolverTest::testDoesNotResolveBuiltinTypes	ported	crates/console/tests/map_input_value_resolver.rs::testDoesNotResolveBuiltinTypes
 Tests/ArgumentResolver/ValueResolver/MapInputValueResolverTest.php	MapInputValueResolverTest::testDoesNotResolveWithoutAttribute	ported	crates/console/tests/map_input_value_resolver.rs::testDoesNotResolveWithoutAttribute
 Tests/ArgumentResolver/ValueResolver/MapInputValueResolverTest.php	MapInputValueResolverTest::testResolveMapInput	ported	crates/console/tests/map_input_value_resolver.rs::testResolveMapInput
@@ -799,30 +799,30 @@ Tests/Input/ArrayInputTest.php	ArrayInputTest::testParseInvalidInput	ported	crat
 Tests/Input/ArrayInputTest.php	ArrayInputTest::testParseOptions	ported	crates/console/tests/input_array.rs::testParseOptions
 Tests/Input/ArrayInputTest.php	ArrayInputTest::testToString	ported	crates/console/tests/input_array.rs::testToString
 Tests/Input/ArrayInputTest.php	ArrayInputTest::testUnparse	ported	crates/console/tests/input_array.rs::testUnparse
-Tests/Input/File/InputFileTest.php	InputFileTest::testCleanupDoesNothingForNonTempFile	pending	
-Tests/Input/File/InputFileTest.php	InputFileTest::testCleanupRemovesTempFile	pending	
-Tests/Input/File/InputFileTest.php	InputFileTest::testFromDataCreatesTemporaryFile	pending	
-Tests/Input/File/InputFileTest.php	InputFileTest::testFromDataRestoresUmaskOnFailure	pending	
-Tests/Input/File/InputFileTest.php	InputFileTest::testFromDataRestoresUmaskOnSuccess	pending	
-Tests/Input/File/InputFileTest.php	InputFileTest::testFromDataRestrictsTempFilePermissions	pending	
-Tests/Input/File/InputFileTest.php	InputFileTest::testFromDataWithFormat	pending	
-Tests/Input/File/InputFileTest.php	InputFileTest::testFromPathWithDoubleQuotes	pending	
-Tests/Input/File/InputFileTest.php	InputFileTest::testFromPathWithEscapedSpaces	pending	
-Tests/Input/File/InputFileTest.php	InputFileTest::testFromPathWithExistingFile	pending	
-Tests/Input/File/InputFileTest.php	InputFileTest::testFromPathWithFileUri	pending	
-Tests/Input/File/InputFileTest.php	InputFileTest::testFromPathWithFileUriAndEncodedSpaces	pending	
-Tests/Input/File/InputFileTest.php	InputFileTest::testFromPathWithNonExistentFile	pending	
-Tests/Input/File/InputFileTest.php	InputFileTest::testFromPathWithSingleQuotes	pending	
-Tests/Input/File/InputFileTest.php	InputFileTest::testFromPathWithSpacesInName	pending	
-Tests/Input/File/InputFileTest.php	InputFileTest::testGetContentsThrowsForInvalidFile	pending	
-Tests/Input/File/InputFileTest.php	InputFileTest::testGetHumanReadableSize	pending	
-Tests/Input/File/InputFileTest.php	InputFileTest::testGetMimeType	pending	
-Tests/Input/File/InputFileTest.php	InputFileTest::testGuessExtension	pending	
-Tests/Input/File/InputFileTest.php	InputFileTest::testIsValid	pending	
-Tests/Input/File/InputFileTest.php	InputFileTest::testMoveCreatesDirectory	pending	
-Tests/Input/File/InputFileTest.php	InputFileTest::testMoveNonTemporaryFileCopies	pending	
-Tests/Input/File/InputFileTest.php	InputFileTest::testMoveTemporaryFile	pending	
-Tests/Input/File/InputFileTest.php	InputFileTest::testMoveToNonWritableDirectory	pending	
+Tests/Input/File/InputFileTest.php	InputFileTest::testCleanupDoesNothingForNonTempFile	ported	crates/console/tests/input_file.rs::testCleanupDoesNothingForNonTempFile
+Tests/Input/File/InputFileTest.php	InputFileTest::testCleanupRemovesTempFile	ported	crates/console/tests/input_file.rs::testCleanupRemovesTempFile
+Tests/Input/File/InputFileTest.php	InputFileTest::testFromDataCreatesTemporaryFile	ported	crates/console/tests/input_file.rs::testFromDataCreatesTemporaryFile
+Tests/Input/File/InputFileTest.php	InputFileTest::testFromDataRestoresUmaskOnFailure	ported	crates/console/tests/input_file.rs::testFromDataRestoresUmaskOnFailure
+Tests/Input/File/InputFileTest.php	InputFileTest::testFromDataRestoresUmaskOnSuccess	ported	crates/console/tests/input_file.rs::testFromDataRestoresUmaskOnSuccess
+Tests/Input/File/InputFileTest.php	InputFileTest::testFromDataRestrictsTempFilePermissions	ported	crates/console/tests/input_file.rs::testFromDataRestrictsTempFilePermissions
+Tests/Input/File/InputFileTest.php	InputFileTest::testFromDataWithFormat	ported	crates/console/tests/input_file.rs::testFromDataWithFormat
+Tests/Input/File/InputFileTest.php	InputFileTest::testFromPathWithDoubleQuotes	ported	crates/console/tests/input_file.rs::testFromPathWithDoubleQuotes
+Tests/Input/File/InputFileTest.php	InputFileTest::testFromPathWithEscapedSpaces	ported	crates/console/tests/input_file.rs::testFromPathWithEscapedSpaces
+Tests/Input/File/InputFileTest.php	InputFileTest::testFromPathWithExistingFile	ported	crates/console/tests/input_file.rs::testFromPathWithExistingFile
+Tests/Input/File/InputFileTest.php	InputFileTest::testFromPathWithFileUri	ported	crates/console/tests/input_file.rs::testFromPathWithFileUri
+Tests/Input/File/InputFileTest.php	InputFileTest::testFromPathWithFileUriAndEncodedSpaces	ported	crates/console/tests/input_file.rs::testFromPathWithFileUriAndEncodedSpaces
+Tests/Input/File/InputFileTest.php	InputFileTest::testFromPathWithNonExistentFile	ported	crates/console/tests/input_file.rs::testFromPathWithNonExistentFile
+Tests/Input/File/InputFileTest.php	InputFileTest::testFromPathWithSingleQuotes	ported	crates/console/tests/input_file.rs::testFromPathWithSingleQuotes
+Tests/Input/File/InputFileTest.php	InputFileTest::testFromPathWithSpacesInName	ported	crates/console/tests/input_file.rs::testFromPathWithSpacesInName
+Tests/Input/File/InputFileTest.php	InputFileTest::testGetContentsThrowsForInvalidFile	ported	crates/console/tests/input_file.rs::testGetContentsThrowsForInvalidFile
+Tests/Input/File/InputFileTest.php	InputFileTest::testGetHumanReadableSize	ported	crates/console/tests/input_file.rs::testGetHumanReadableSize
+Tests/Input/File/InputFileTest.php	InputFileTest::testGetMimeType	ported	crates/console/tests/input_file.rs::testGetMimeType
+Tests/Input/File/InputFileTest.php	InputFileTest::testGuessExtension	ported	crates/console/tests/input_file.rs::testGuessExtension
+Tests/Input/File/InputFileTest.php	InputFileTest::testIsValid	ported	crates/console/tests/input_file.rs::testIsValid
+Tests/Input/File/InputFileTest.php	InputFileTest::testMoveCreatesDirectory	ported	crates/console/tests/input_file.rs::testMoveCreatesDirectory
+Tests/Input/File/InputFileTest.php	InputFileTest::testMoveNonTemporaryFileCopies	ported	crates/console/tests/input_file.rs::testMoveNonTemporaryFileCopies
+Tests/Input/File/InputFileTest.php	InputFileTest::testMoveTemporaryFile	ported	crates/console/tests/input_file.rs::testMoveTemporaryFile
+Tests/Input/File/InputFileTest.php	InputFileTest::testMoveToNonWritableDirectory	ported	crates/console/tests/input_file.rs::testMoveToNonWritableDirectory
 Tests/Input/InputArgumentTest.php	InputArgumentTest::testAmbiguousRequirementSpecifierMode	ported	crates/console/tests/input_argument_option.rs::testAmbiguousRequirementSpecifierMode
 Tests/Input/InputArgumentTest.php	InputArgumentTest::testCompleteArray	ported	crates/console/tests/input_argument_option.rs::testCompleteArray
 Tests/Input/InputArgumentTest.php	InputArgumentTest::testCompleteClosure	ported	crates/console/tests/input_argument_option.rs::testCompleteClosure
