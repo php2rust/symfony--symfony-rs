@@ -16,6 +16,7 @@ mod decode_failed_message_middleware;
 mod deduplicate_middleware;
 mod dispatch_after_current_bus_middleware;
 mod handle_message_middleware;
+mod reject_redelivered_message_middleware;
 #[cfg(feature = "routing")]
 mod router_context_middleware;
 mod send_message_middleware;
@@ -31,6 +32,7 @@ pub use decode_failed_message_middleware::DecodeFailedMessageMiddleware;
 pub use deduplicate_middleware::DeduplicateMiddleware;
 pub use dispatch_after_current_bus_middleware::DispatchAfterCurrentBusMiddleware;
 pub use handle_message_middleware::HandleMessageMiddleware;
+pub use reject_redelivered_message_middleware::RejectRedeliveredMessageMiddleware;
 #[cfg(feature = "routing")]
 pub use router_context_middleware::RouterContextMiddleware;
 pub use send_message_middleware::SendMessageMiddleware;

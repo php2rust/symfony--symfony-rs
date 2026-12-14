@@ -240,9 +240,15 @@ static API_ATTRIBUTES_TEST: LazyLock<Json> = LazyLock::new(|| {
         .expect("data/functional/ApiAttributesTest.json")
 });
 
+/// What PHP gave for the test case `Mailer`.
+static MAILER: LazyLock<Json> = LazyLock::new(|| {
+    serde_json::from_str(include_str!("data/functional/Mailer.json"))
+        .expect("data/functional/Mailer.json")
+});
+
 /// The test cases this port has: their directories in upstream's `app/`,
 /// which the recordings are named after.
-const TEST_CASES: [&str; 30] = [
+const TEST_CASES: [&str; 31] = [
     "TestServiceContainer",
     "MimeType",
     "AnnotatedController",
@@ -273,6 +279,7 @@ const TEST_CASES: [&str; 30] = [
     "TypeInfo",
     "Fragment",
     "ApiAttributesTest",
+    "Mailer",
 ];
 
 /// What PHP gave for the test case `test_case`
@@ -309,6 +316,7 @@ pub fn data(test_case: &str) -> Option<&'static Json> {
         "TypeInfo" => Some(&TYPE_INFO),
         "Fragment" => Some(&FRAGMENT),
         "ApiAttributesTest" => Some(&API_ATTRIBUTES_TEST),
+        "Mailer" => Some(&MAILER),
         _ => None,
     }
 }
@@ -500,6 +508,7 @@ fn classes(root: &str, data: &Json) -> ClassRegistry {
             .with_constructor(|arguments| Ok(vault_env_var_primer(arguments))),
     );
     super::functional_cache_attribute_controller::register_services(&mut registry);
+    super::functional_email_controller::register_services(&mut registry);
     super::functional_routing_condition_bundle::register_services(&mut registry);
     super::functional_security_controller::register_services(&mut registry);
     super::functional_session_controller::register_services(&mut registry);

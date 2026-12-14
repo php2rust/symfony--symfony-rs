@@ -30,24 +30,49 @@ const KEYWORDS: [(&str, Kind); 2] = [
     ("roundrobin", Kind::RoundRobin),
 ];
 
+/// What gives the factories of an `iterable` that is no array (a
+/// container's `RewindableGenerator`), each time they are walked.
+pub type FactoryIterable =
+    Arc<dyn Fn() -> Box<dyn Iterator<Item = SharedTransportFactory>> + Send + Sync>;
+
+/// The `iterable $factories`.
+#[derive(Clone)]
+enum Factories {
+    List(Vec<SharedTransportFactory>),
+    Iterable(FactoryIterable),
+}
+
 /// `final class Transport`.
 #[derive(Clone)]
 pub struct Transport {
-    factories: Vec<SharedTransportFactory>,
+    factories: Factories,
 }
 
 impl std::fmt::Debug for Transport {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        f.debug_struct("Transport")
-            .field("factories", &self.factories.len())
-            .finish()
+        let mut debug = f.debug_struct("Transport");
+        match &self.factories {
+            Factories::List(list) => debug.field("factories", &list.len()),
+            Factories::Iterable(_) => debug.field("factories", &"iterable"),
+        };
+        debug.finish()
     }
 }
 
 impl Transport {
     /// `new Transport($factories)`.
     pub fn new(factories: Vec<SharedTransportFactory>) -> Self {
-        Self { factories }
+        Self {
+            factories: Factories::List(factories),
+        }
+    }
+
+    /// The same for an iterable that is walked at each use: a factory is
+    /// made only when the factories before it do not support the DSN.
+    pub fn with_iterable(factories: FactoryIterable) -> Self {
+        Self {
+            factories: Factories::Iterable(factories),
+        }
     }
 
     /// `Transport::fromDsn($dsn, $dispatcher, $client, $logger)`.
@@ -208,7 +233,11 @@ impl Transport {
     /// what the factory throws.
     #[expect(clippy::wrong_self_convention, reason = "upstream's method name")]
     pub fn from_dsn_object(&self, dsn: &Dsn) -> Result<SharedTransport> {
-        for factory in &self.factories {
+        let factories: Box<dyn Iterator<Item = SharedTransportFactory>> = match &self.factories {
+            Factories::List(list) => Box::new(list.clone().into_iter()),
+            Factories::Iterable(iterable) => iterable(),
+        };
+        for factory in factories {
             if factory.supports(dsn) {
                 return factory.create(dsn);
             }

@@ -7,6 +7,7 @@
 pub mod console_command_assertions;
 pub mod http_client_assertions;
 pub mod kernel_test_case;
+pub mod mailer_assertions;
 pub mod phpunit;
 pub mod test_browser_token;
 pub mod test_container;

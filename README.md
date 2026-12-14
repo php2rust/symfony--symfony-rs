@@ -274,7 +274,7 @@ percentage; later changes are authoritative in `parity/`):
 | symfony/filesystem | 157 | 75 | 0 | 82 |
 | symfony/finder | 143 | 139 | 4 | 0 |
 | symfony/form | 2,734 | 1,738 | 3 | 993 |
-| symfony/framework-bundle | 1,089 | 1,056 | 7 | 26 |
+| symfony/framework-bundle | 1,089 | 1,058 | 7 | 24 |
 | symfony/html-sanitizer | 73 | 0 | 0 | 73 |
 | symfony/http-client-contracts | 0 | 0 | 0 | 0 |
 | symfony/http-client | 941 | 795 | 145 | 1 |
@@ -311,7 +311,7 @@ percentage; later changes are authoritative in `parity/`):
 | symfony/web-link | 18 | 18 | 0 | 0 |
 | symfony/web-profiler-bundle | 90 | 0 | 0 | 90 |
 | symfony/yaml | 342 | 341 | 1 | 0 |
-| **Total** | **22,678** | **17,417** | **537** | **4,724** |
+| **Total** | **22,678** | **17,419** | **537** | **4,722** |
 
 The packages that moved to their own php2rust repositories keep their test
 manifests there. Snapshot of those manifests, December 10, 2026 (each

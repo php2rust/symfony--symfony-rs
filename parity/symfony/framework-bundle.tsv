@@ -890,8 +890,8 @@ Tests/Functional/JsonStreamerTest.php	JsonStreamerTest::testRead	pending
 Tests/Functional/JsonStreamerTest.php	JsonStreamerTest::testWarmupStreamableClasses	pending	
 Tests/Functional/JsonStreamerTest.php	JsonStreamerTest::testWrite	pending	
 Tests/Functional/KernelTestCaseFreshCacheTest.php	KernelTestCaseFreshCacheTest::testContainerIsRebuiltWhenTrackedFileAppears	ported	crates/framework-bundle/tests/kernel_test_case_fresh_cache_test.rs::testContainerIsRebuiltWhenTrackedFileAppears
-Tests/Functional/MailerTest.php	MailerTest::testEnvelopeListener	pending	
-Tests/Functional/MailerTest.php	MailerTest::testMailerAssertions	pending	
+Tests/Functional/MailerTest.php	MailerTest::testEnvelopeListener	ported	crates/framework-bundle/tests/mailer_test.rs::testEnvelopeListener
+Tests/Functional/MailerTest.php	MailerTest::testMailerAssertions	ported	crates/framework-bundle/tests/mailer_test.rs::testMailerAssertions
 Tests/Functional/MimeTypeGuesserBootTest.php	MimeTypeGuesserBootTest::testCustomGuesserIsAppliedAfterKernelBootEvenWithoutExplicitContainerLookup	ported	crates/framework-bundle/tests/mime_type_guesser_boot_test.rs::testCustomGuesserIsAppliedAfterKernelBootEvenWithoutExplicitContainerLookup
 Tests/Functional/NotificationTest.php	NotificationTest::testNotifierAssertion	pending	
 Tests/Functional/ObjectMapperTest.php	ObjectMapperTest::testMapCollectionUsesContainerObjectMapper	pending	

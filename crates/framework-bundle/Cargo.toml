@@ -96,6 +96,10 @@ symfony-translation-contracts = { path = "../translation-contracts" }
 # The http-client services (HttpClientPass, the clients and the
 # data_collector.http_client collector) of http_client.php.
 symfony-http-client = { path = "../http-client", features = ["dependency-injection", "data-collector"] }
+# The mailer and messenger services (mailer.php, messenger.php) and
+# MailerAssertionsTrait.
+symfony-mailer = { path = "../mailer", features = ["dependency-injection", "data-collector"] }
+symfony-messenger = { path = "../messenger", features = ["data-collector"] }
 # The traces of HttpClientAssertionsTrait (src/test/http_client_assertions.rs)
 # are var-dumper Data; also PHPUnit's assertStringMatchesFormat() in
 # tests/container_debug_command_test.rs.

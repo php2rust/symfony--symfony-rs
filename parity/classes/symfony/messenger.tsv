@@ -87,7 +87,7 @@ Middleware/DispatchAfterCurrentBusMiddleware.php	DispatchAfterCurrentBusMiddlewa
 Middleware/FailedMessageProcessingMiddleware.php	FailedMessageProcessingMiddleware	14	ported	crates/messenger/src/middleware/simple.rs
 Middleware/HandleMessageMiddleware.php	HandleMessageMiddleware	121	ported	crates/messenger/src/middleware/handle_message_middleware.rs
 Middleware/MiddlewareInterface.php	MiddlewareInterface	7	ported	crates/messenger/src/middleware/mod.rs
-Middleware/RejectRedeliveredMessageMiddleware.php	RejectRedeliveredMessageMiddleware	14	pending	
+Middleware/RejectRedeliveredMessageMiddleware.php	RejectRedeliveredMessageMiddleware	14	ported	crates/messenger/src/middleware/reject_redelivered_message_middleware.rs
 Middleware/RouterContextMiddleware.php	RouterContextMiddleware	61	ported	crates/messenger/src/middleware/router_context_middleware.rs
 Middleware/SendMessageMiddleware.php	SendMessageMiddleware	55	ported	crates/messenger/src/middleware/send_message_middleware.rs
 Middleware/StackInterface.php	StackInterface	5	ported	crates/messenger/src/middleware/mod.rs
