@@ -22,10 +22,14 @@ mod mailer_test;
 mod message_events_test;
 #[cfg(feature = "messenger")]
 mod messenger_support;
+mod native_transport_factory_test;
 mod null_transport_factory_test;
 mod null_transport_test;
 mod round_robin_transport_test;
+mod sendmail_transport_factory_test;
+mod sendmail_transport_test;
 mod sent_message_test;
+mod smtp;
 mod support;
 mod transport_test;
 mod transports_test;

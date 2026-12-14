@@ -1,0 +1,55 @@
+//! Upstream: symfony/mailer Tests/Transport/Smtp/Stream/SocketStreamTest.php
+//!
+//! `testSocketErrorBeforeConnectError` connects to `smtp.gmail.com:465`
+//! upstream, so it needs the internet: PHP reads the `cafile` after the
+//! TCP connection (recorded from PHP 8.4.27 against a local listener:
+//! ``no valid certs found cafile stream: `…'``). Here the listener is
+//! local, so the test runs offline; the assertion is upstream's.
+
+use std::net::TcpListener;
+
+use php_pcre::Pcre;
+use php_value::{PhpArray, Value};
+use symfony_mailer::transport::smtp::stream::{SocketStream, Stream};
+
+fn matches(pattern: &str, subject: &str) -> bool {
+    Pcre::new(pattern.as_bytes())
+        .unwrap()
+        .is_match(subject.as_bytes())
+        .unwrap()
+}
+
+#[test]
+fn testSocketErrorNoConnection() {
+    let mut s = SocketStream::new().with_port(9999).with_timeout(0.1);
+    let error = s.initialize().unwrap_err();
+    assert!(error.is_a("Symfony\\Component\\Mailer\\Exception\\TransportException"));
+    assert!(
+        matches("/Connection refused|unable to connect/i", error.message()),
+        "{}",
+        error.message()
+    );
+}
+
+#[test]
+fn testSocketErrorBeforeConnectError() {
+    let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+    let port = i64::from(listener.local_addr().unwrap().port());
+    let mut ssl = PhpArray::new();
+    // not a CA file :)
+    ssl.insert("cafile", Value::string(file!()));
+    let mut options = PhpArray::new();
+    options.insert("ssl", Value::Array(ssl));
+    let mut s = SocketStream::new().with_host("127.0.0.1").with_port(port);
+    s.set_stream_options(options);
+    let error = s.initialize().unwrap_err();
+    assert!(error.is_a("Symfony\\Component\\Mailer\\Exception\\TransportException"));
+    assert!(
+        matches(
+            r#"/no valid certs found cafile stream|Unable to find the socket transport "ssl"/"#,
+            error.message()
+        ),
+        "{}",
+        error.message()
+    );
+}

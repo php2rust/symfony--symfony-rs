@@ -56,10 +56,10 @@ Tests/Transport/FailoverTransportTest.php	FailoverTransportTest::testSendOneDead
 Tests/Transport/FailoverTransportTest.php	FailoverTransportTest::testSendOneDeadAndRecoveryWithinRetryPeriod	ported	crates/mailer/tests/failover_transport_test.rs::testSendOneDeadAndRecoveryWithinRetryPeriod
 Tests/Transport/FailoverTransportTest.php	FailoverTransportTest::testSendOneDeadButRecover	ported	crates/mailer/tests/failover_transport_test.rs::testSendOneDeadButRecover
 Tests/Transport/FailoverTransportTest.php	FailoverTransportTest::testToString	ported	crates/mailer/tests/failover_transport_test.rs::testToString
-Tests/Transport/NativeTransportFactoryTest.php	NativeTransportFactoryTest::testCreate	pending	
-Tests/Transport/NativeTransportFactoryTest.php	NativeTransportFactoryTest::testCreateSendmailWithNoHostOrNoPort	pending	
-Tests/Transport/NativeTransportFactoryTest.php	NativeTransportFactoryTest::testCreateSendmailWithNoSendmailPath	pending	
-Tests/Transport/NativeTransportFactoryTest.php	NativeTransportFactoryTest::testCreateWithNotSupportedScheme	pending	
+Tests/Transport/NativeTransportFactoryTest.php	NativeTransportFactoryTest::testCreate	ported	crates/mailer/tests/native_transport_factory_test.rs::testCreate
+Tests/Transport/NativeTransportFactoryTest.php	NativeTransportFactoryTest::testCreateSendmailWithNoHostOrNoPort	n/a: Windows only (upstream skips it elsewhere: the SMTP and smtp_port settings are read on Windows only)	
+Tests/Transport/NativeTransportFactoryTest.php	NativeTransportFactoryTest::testCreateSendmailWithNoSendmailPath	ported	crates/mailer/tests/native_transport_factory_test.rs::testCreateSendmailWithNoSendmailPath
+Tests/Transport/NativeTransportFactoryTest.php	NativeTransportFactoryTest::testCreateWithNotSupportedScheme	ported	crates/mailer/tests/native_transport_factory_test.rs::testCreateWithNotSupportedScheme
 Tests/Transport/NullTransportFactoryTest.php	NullTransportFactoryTest::testCreate	ported	crates/mailer/tests/null_transport_factory_test.rs::testCreate
 Tests/Transport/NullTransportFactoryTest.php	NullTransportFactoryTest::testSupports	ported	crates/mailer/tests/null_transport_factory_test.rs::testSupports
 Tests/Transport/NullTransportFactoryTest.php	NullTransportFactoryTest::testUnsupportedSchemeException	ported	crates/mailer/tests/null_transport_factory_test.rs::testUnsupportedSchemeException
@@ -74,53 +74,53 @@ Tests/Transport/RoundRobinTransportTest.php	RoundRobinTransportTest::testSendOne
 Tests/Transport/RoundRobinTransportTest.php	RoundRobinTransportTest::testSendOneDeadAndRecoveryWithinRetryPeriod	ported	crates/mailer/tests/round_robin_transport_test.rs::testSendOneDeadAndRecoveryWithinRetryPeriod
 Tests/Transport/RoundRobinTransportTest.php	RoundRobinTransportTest::testSendOneDeadMessageAlterationsDoNotPersist	ported	crates/mailer/tests/round_robin_transport_test.rs::testSendOneDeadMessageAlterationsDoNotPersist
 Tests/Transport/RoundRobinTransportTest.php	RoundRobinTransportTest::testToString	ported	crates/mailer/tests/round_robin_transport_test.rs::testToString
-Tests/Transport/SendmailTransportFactoryTest.php	SendmailTransportFactoryTest::testCreate	pending	
-Tests/Transport/SendmailTransportFactoryTest.php	SendmailTransportFactoryTest::testSupports	pending	
-Tests/Transport/SendmailTransportFactoryTest.php	SendmailTransportFactoryTest::testUnsupportedSchemeException	pending	
-Tests/Transport/SendmailTransportTest.php	SendmailTransportTest::testDoesNotThrowWhenInteractive	pending	
-Tests/Transport/SendmailTransportTest.php	SendmailTransportTest::testRecipientsAreUsedWhenSet	pending	
-Tests/Transport/SendmailTransportTest.php	SendmailTransportTest::testStreamIsClearedOnFailure	pending	
-Tests/Transport/SendmailTransportTest.php	SendmailTransportTest::testThrowsTransportExceptionOnFailure	pending	
-Tests/Transport/SendmailTransportTest.php	SendmailTransportTest::testToIsUsedWhenRecipientsAreNotSet	pending	
-Tests/Transport/SendmailTransportTest.php	SendmailTransportTest::testToString	pending	
-Tests/Transport/Smtp/EsmtpTransportFactoryTest.php	EsmtpTransportFactoryTest::testCreate	pending	
-Tests/Transport/Smtp/EsmtpTransportFactoryTest.php	EsmtpTransportFactoryTest::testSupports	pending	
-Tests/Transport/Smtp/EsmtpTransportFactoryTest.php	EsmtpTransportFactoryTest::testUnsupportedSchemeException	pending	
-Tests/Transport/Smtp/EsmtpTransportTest.php	EsmtpTransportTest::testConstructorWithDefaultAuthenticators	pending	
-Tests/Transport/Smtp/EsmtpTransportTest.php	EsmtpTransportTest::testConstructorWithEmptyAuthenticator	pending	
-Tests/Transport/Smtp/EsmtpTransportTest.php	EsmtpTransportTest::testConstructorWithRedefinedAuthenticators	pending	
-Tests/Transport/Smtp/EsmtpTransportTest.php	EsmtpTransportTest::testExtensibility	pending	
-Tests/Transport/Smtp/EsmtpTransportTest.php	EsmtpTransportTest::testMissingSmtpUtf8	pending	
-Tests/Transport/Smtp/EsmtpTransportTest.php	EsmtpTransportTest::testRequireTls	pending	
-Tests/Transport/Smtp/EsmtpTransportTest.php	EsmtpTransportTest::testSetAuthenticators	pending	
-Tests/Transport/Smtp/EsmtpTransportTest.php	EsmtpTransportTest::testSmtpUtf8	pending	
-Tests/Transport/Smtp/EsmtpTransportTest.php	EsmtpTransportTest::testSmtpUtf8FallbackToIDN	pending	
-Tests/Transport/Smtp/EsmtpTransportTest.php	EsmtpTransportTest::testSocketTimeout	pending	
-Tests/Transport/Smtp/EsmtpTransportTest.php	EsmtpTransportTest::testToString	pending	
-Tests/Transport/Smtp/SmtpTransportTest.php	SmtpTransportTest::testAssertResponseCodeNoCodes	pending	
-Tests/Transport/Smtp/SmtpTransportTest.php	SmtpTransportTest::testAssertResponseCodeWithEmptyResponse	pending	
-Tests/Transport/Smtp/SmtpTransportTest.php	SmtpTransportTest::testAssertResponseCodeWithNotValidCode	pending	
-Tests/Transport/Smtp/SmtpTransportTest.php	SmtpTransportTest::testConnectionIsResetAfterServiceUnavailableGreeting	pending	
-Tests/Transport/Smtp/SmtpTransportTest.php	SmtpTransportTest::testConnectionIsResetAfterServiceUnavailableResponse	pending	
-Tests/Transport/Smtp/SmtpTransportTest.php	SmtpTransportTest::testConnectionIsResetAfterTimeoutToPreventResponseDesync	pending	
-Tests/Transport/Smtp/SmtpTransportTest.php	SmtpTransportTest::testMessageIdFromServerIsEmbeddedInSentMessageEvent	pending	
-Tests/Transport/Smtp/SmtpTransportTest.php	SmtpTransportTest::testPingReconnectsWhenTheServerQueuedAnotherReply	pending	
-Tests/Transport/Smtp/SmtpTransportTest.php	SmtpTransportTest::testSendDoesNotPingBelowThreshold	pending	
-Tests/Transport/Smtp/SmtpTransportTest.php	SmtpTransportTest::testSendDoesPingAboveThreshold	pending	
-Tests/Transport/Smtp/SmtpTransportTest.php	SmtpTransportTest::testSendInvalidMessage	pending	
-Tests/Transport/Smtp/SmtpTransportTest.php	SmtpTransportTest::testSendPingAfterTransportException	pending	
-Tests/Transport/Smtp/SmtpTransportTest.php	SmtpTransportTest::testSetLocalDomainRejectsControlCharacters	pending	
-Tests/Transport/Smtp/SmtpTransportTest.php	SmtpTransportTest::testStop	pending	
-Tests/Transport/Smtp/SmtpTransportTest.php	SmtpTransportTest::testToString	pending	
-Tests/Transport/Smtp/SmtpTransportTest.php	SmtpTransportTest::testWriteEncodedRecipientAndSenderAddresses	pending	
-Tests/Transport/Smtp/Stream/AbstractStreamTest.php	AbstractStreamTest::testHasPendingData	pending	
-Tests/Transport/Smtp/Stream/AbstractStreamTest.php	AbstractStreamTest::testReplace	pending	
-Tests/Transport/Smtp/Stream/SocketStreamTest.php	SocketStreamTest::testSocketErrorBeforeConnectError	pending	
-Tests/Transport/Smtp/Stream/SocketStreamTest.php	SocketStreamTest::testSocketErrorNoConnection	pending	
+Tests/Transport/SendmailTransportFactoryTest.php	SendmailTransportFactoryTest::testCreate	ported	crates/mailer/tests/sendmail_transport_factory_test.rs::testCreate
+Tests/Transport/SendmailTransportFactoryTest.php	SendmailTransportFactoryTest::testSupports	ported	crates/mailer/tests/sendmail_transport_factory_test.rs::testSupports
+Tests/Transport/SendmailTransportFactoryTest.php	SendmailTransportFactoryTest::testUnsupportedSchemeException	ported	crates/mailer/tests/sendmail_transport_factory_test.rs::testUnsupportedSchemeException
+Tests/Transport/SendmailTransportTest.php	SendmailTransportTest::testDoesNotThrowWhenInteractive	ported	crates/mailer/tests/sendmail_transport_test.rs::testDoesNotThrowWhenInteractive
+Tests/Transport/SendmailTransportTest.php	SendmailTransportTest::testRecipientsAreUsedWhenSet	ported	crates/mailer/tests/sendmail_transport_test.rs::testRecipientsAreUsedWhenSet
+Tests/Transport/SendmailTransportTest.php	SendmailTransportTest::testStreamIsClearedOnFailure	ported	crates/mailer/tests/sendmail_transport_test.rs::testStreamIsClearedOnFailure
+Tests/Transport/SendmailTransportTest.php	SendmailTransportTest::testThrowsTransportExceptionOnFailure	ported	crates/mailer/tests/sendmail_transport_test.rs::testThrowsTransportExceptionOnFailure
+Tests/Transport/SendmailTransportTest.php	SendmailTransportTest::testToIsUsedWhenRecipientsAreNotSet	ported	crates/mailer/tests/sendmail_transport_test.rs::testToIsUsedWhenRecipientsAreNotSet
+Tests/Transport/SendmailTransportTest.php	SendmailTransportTest::testToString	ported	crates/mailer/tests/sendmail_transport_test.rs::testToString
+Tests/Transport/Smtp/EsmtpTransportFactoryTest.php	EsmtpTransportFactoryTest::testCreate	ported	crates/mailer/tests/smtp/esmtp_transport_factory_test.rs::testCreate
+Tests/Transport/Smtp/EsmtpTransportFactoryTest.php	EsmtpTransportFactoryTest::testSupports	ported	crates/mailer/tests/smtp/esmtp_transport_factory_test.rs::testSupports
+Tests/Transport/Smtp/EsmtpTransportFactoryTest.php	EsmtpTransportFactoryTest::testUnsupportedSchemeException	ported	crates/mailer/tests/smtp/esmtp_transport_factory_test.rs::testUnsupportedSchemeException
+Tests/Transport/Smtp/EsmtpTransportTest.php	EsmtpTransportTest::testConstructorWithDefaultAuthenticators	ported	crates/mailer/tests/smtp/esmtp_transport_test.rs::testConstructorWithDefaultAuthenticators
+Tests/Transport/Smtp/EsmtpTransportTest.php	EsmtpTransportTest::testConstructorWithEmptyAuthenticator	ported	crates/mailer/tests/smtp/esmtp_transport_test.rs::testConstructorWithEmptyAuthenticator
+Tests/Transport/Smtp/EsmtpTransportTest.php	EsmtpTransportTest::testConstructorWithRedefinedAuthenticators	ported	crates/mailer/tests/smtp/esmtp_transport_test.rs::testConstructorWithRedefinedAuthenticators
+Tests/Transport/Smtp/EsmtpTransportTest.php	EsmtpTransportTest::testExtensibility	ported	crates/mailer/tests/smtp/esmtp_transport_test.rs::testExtensibility
+Tests/Transport/Smtp/EsmtpTransportTest.php	EsmtpTransportTest::testMissingSmtpUtf8	ported	crates/mailer/tests/smtp/esmtp_transport_test.rs::testMissingSmtpUtf8
+Tests/Transport/Smtp/EsmtpTransportTest.php	EsmtpTransportTest::testRequireTls	ported	crates/mailer/tests/smtp/esmtp_transport_test.rs::testRequireTls
+Tests/Transport/Smtp/EsmtpTransportTest.php	EsmtpTransportTest::testSetAuthenticators	ported	crates/mailer/tests/smtp/esmtp_transport_test.rs::testSetAuthenticators
+Tests/Transport/Smtp/EsmtpTransportTest.php	EsmtpTransportTest::testSmtpUtf8	ported	crates/mailer/tests/smtp/esmtp_transport_test.rs::testSmtpUtf8
+Tests/Transport/Smtp/EsmtpTransportTest.php	EsmtpTransportTest::testSmtpUtf8FallbackToIDN	ported	crates/mailer/tests/smtp/esmtp_transport_test.rs::testSmtpUtf8FallbackToIDN
+Tests/Transport/Smtp/EsmtpTransportTest.php	EsmtpTransportTest::testSocketTimeout	ported	crates/mailer/tests/smtp/esmtp_transport_test.rs::testSocketTimeout
+Tests/Transport/Smtp/EsmtpTransportTest.php	EsmtpTransportTest::testToString	ported	crates/mailer/tests/smtp/esmtp_transport_test.rs::testToString
+Tests/Transport/Smtp/SmtpTransportTest.php	SmtpTransportTest::testAssertResponseCodeNoCodes	ported	crates/mailer/tests/smtp/smtp_transport_test.rs::testAssertResponseCodeNoCodes
+Tests/Transport/Smtp/SmtpTransportTest.php	SmtpTransportTest::testAssertResponseCodeWithEmptyResponse	ported	crates/mailer/tests/smtp/smtp_transport_test.rs::testAssertResponseCodeWithEmptyResponse
+Tests/Transport/Smtp/SmtpTransportTest.php	SmtpTransportTest::testAssertResponseCodeWithNotValidCode	ported	crates/mailer/tests/smtp/smtp_transport_test.rs::testAssertResponseCodeWithNotValidCode
+Tests/Transport/Smtp/SmtpTransportTest.php	SmtpTransportTest::testConnectionIsResetAfterServiceUnavailableGreeting	ported	crates/mailer/tests/smtp/smtp_transport_test.rs::testConnectionIsResetAfterServiceUnavailableGreeting
+Tests/Transport/Smtp/SmtpTransportTest.php	SmtpTransportTest::testConnectionIsResetAfterServiceUnavailableResponse	ported	crates/mailer/tests/smtp/smtp_transport_test.rs::testConnectionIsResetAfterServiceUnavailableResponse
+Tests/Transport/Smtp/SmtpTransportTest.php	SmtpTransportTest::testConnectionIsResetAfterTimeoutToPreventResponseDesync	ported	crates/mailer/tests/smtp/smtp_transport_test.rs::testConnectionIsResetAfterTimeoutToPreventResponseDesync
+Tests/Transport/Smtp/SmtpTransportTest.php	SmtpTransportTest::testMessageIdFromServerIsEmbeddedInSentMessageEvent	ported	crates/mailer/tests/smtp/smtp_transport_test.rs::testMessageIdFromServerIsEmbeddedInSentMessageEvent
+Tests/Transport/Smtp/SmtpTransportTest.php	SmtpTransportTest::testPingReconnectsWhenTheServerQueuedAnotherReply	ported	crates/mailer/tests/smtp/smtp_transport_test.rs::testPingReconnectsWhenTheServerQueuedAnotherReply
+Tests/Transport/Smtp/SmtpTransportTest.php	SmtpTransportTest::testSendDoesNotPingBelowThreshold	ported	crates/mailer/tests/smtp/smtp_transport_test.rs::testSendDoesNotPingBelowThreshold
+Tests/Transport/Smtp/SmtpTransportTest.php	SmtpTransportTest::testSendDoesPingAboveThreshold	ported	crates/mailer/tests/smtp/smtp_transport_test.rs::testSendDoesPingAboveThreshold
+Tests/Transport/Smtp/SmtpTransportTest.php	SmtpTransportTest::testSendInvalidMessage	ported	crates/mailer/tests/smtp/smtp_transport_test.rs::testSendInvalidMessage
+Tests/Transport/Smtp/SmtpTransportTest.php	SmtpTransportTest::testSendPingAfterTransportException	ported	crates/mailer/tests/smtp/smtp_transport_test.rs::testSendPingAfterTransportException
+Tests/Transport/Smtp/SmtpTransportTest.php	SmtpTransportTest::testSetLocalDomainRejectsControlCharacters	ported	crates/mailer/tests/smtp/smtp_transport_test.rs::testSetLocalDomainRejectsControlCharacters
+Tests/Transport/Smtp/SmtpTransportTest.php	SmtpTransportTest::testStop	ported	crates/mailer/tests/smtp/smtp_transport_test.rs::testStop
+Tests/Transport/Smtp/SmtpTransportTest.php	SmtpTransportTest::testToString	ported	crates/mailer/tests/smtp/smtp_transport_test.rs::testToString
+Tests/Transport/Smtp/SmtpTransportTest.php	SmtpTransportTest::testWriteEncodedRecipientAndSenderAddresses	ported	crates/mailer/tests/smtp/smtp_transport_test.rs::testWriteEncodedRecipientAndSenderAddresses
+Tests/Transport/Smtp/Stream/AbstractStreamTest.php	AbstractStreamTest::testHasPendingData	ported	crates/mailer/tests/smtp/stream/abstract_stream_test.rs::testHasPendingData
+Tests/Transport/Smtp/Stream/AbstractStreamTest.php	AbstractStreamTest::testReplace	ported	crates/mailer/tests/smtp/stream/abstract_stream_test.rs::testReplace
+Tests/Transport/Smtp/Stream/SocketStreamTest.php	SocketStreamTest::testSocketErrorBeforeConnectError	ported	crates/mailer/tests/smtp/stream/socket_stream_test.rs::testSocketErrorBeforeConnectError
+Tests/Transport/Smtp/Stream/SocketStreamTest.php	SocketStreamTest::testSocketErrorNoConnection	ported	crates/mailer/tests/smtp/stream/socket_stream_test.rs::testSocketErrorNoConnection
 Tests/Transport/TransportsTest.php	TransportsTest::testDefaultTransport	ported	crates/mailer/tests/transports_test.rs::testDefaultTransport
 Tests/Transport/TransportsTest.php	TransportsTest::testOverrideTransport	ported	crates/mailer/tests/transports_test.rs::testOverrideTransport
 Tests/Transport/TransportsTest.php	TransportsTest::testTransportDoesNotExist	ported	crates/mailer/tests/transports_test.rs::testTransportDoesNotExist
 Tests/Transport/TransportsTest.php	TransportsTest::testTransportRestoredAfterFailure	ported	crates/mailer/tests/transports_test.rs::testTransportRestoredAfterFailure
-Tests/TransportTest.php	TransportTest::testFromDsn	pending	
+Tests/TransportTest.php	TransportTest::testFromDsn	ported	crates/mailer/tests/transport_test.rs::testFromDsn
 Tests/TransportTest.php	TransportTest::testFromString	ported	crates/mailer/tests/transport_test.rs::testFromString
 Tests/TransportTest.php	TransportTest::testFromWrongString	ported	crates/mailer/tests/transport_test.rs::testFromWrongString

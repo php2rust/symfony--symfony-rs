@@ -26,6 +26,11 @@ psr-log = { workspace = true }
 php-value = { workspace = true }
 php-pcre = { workspace = true }
 getrandom = "0.4"
+# The SMTP transports: TLS (`ssl://`, STARTTLS) and CRAM-MD5's MD5 on the
+# OpenSSL library PHP's ext-openssl uses, the source IP (`bindto`) with
+# socket2 (PLAN.md row "Mailer SMTP sockets").
+openssl = "0.10.82"
+socket2 = "0.6.5"
 # The message bus path (feature `messenger`): SendEmailMessage,
 # MessageHandler, the stamps of MessageEvent (symfony/messenger is in
 # upstream's require-dev only).

@@ -18,8 +18,11 @@ use symfony_event_dispatcher_contracts::EventDispatcherInterface;
 use crate::exception::{Error, Result};
 use crate::transport::abstract_transport_factory::AbstractTransportFactory;
 use crate::transport::dsn::Dsn;
+use crate::transport::native_transport_factory::NativeTransportFactory;
 use crate::transport::null_transport_factory::NullTransportFactory;
 use crate::transport::round_robin_transport::{Kind, RoundRobinTransport};
+use crate::transport::sendmail_transport_factory::SendmailTransportFactory;
+use crate::transport::smtp::EsmtpTransportFactory;
 use crate::transport::transport_factory_interface::SharedTransportFactory;
 use crate::transport::transport_interface::SharedTransport;
 use crate::transport::transports::Transports;
@@ -251,7 +254,12 @@ impl Transport {
         logger: Option<Arc<dyn LoggerInterface>>,
     ) -> Vec<SharedTransportFactory> {
         let base = AbstractTransportFactory::new(dispatcher, logger);
-        vec![Arc::new(NullTransportFactory::new(base))]
+        vec![
+            Arc::new(NullTransportFactory::new(base.clone())),
+            Arc::new(SendmailTransportFactory::new(base.clone())),
+            Arc::new(EsmtpTransportFactory::new(base.clone())),
+            Arc::new(NativeTransportFactory::new(base)),
+        ]
     }
 }
 

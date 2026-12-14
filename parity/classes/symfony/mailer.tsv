@@ -43,23 +43,23 @@ Transport/AbstractTransport.php	AbstractTransport	90	ported	crates/mailer/src/tr
 Transport/AbstractTransportFactory.php	AbstractTransportFactory	27	ported	crates/mailer/src/transport/abstract_transport_factory.rs
 Transport/Dsn.php	Dsn	59	ported	crates/mailer/src/transport/dsn.rs
 Transport/FailoverTransport.php	FailoverTransport	20	ported	crates/mailer/src/transport/round_robin_transport.rs
-Transport/NativeTransportFactory.php	NativeTransportFactory	36	pending	
+Transport/NativeTransportFactory.php	NativeTransportFactory	36	ported	crates/mailer/src/transport/native_transport_factory.rs
 Transport/NullTransport.php	NullTransport	12	ported	crates/mailer/src/transport/null_transport.rs
 Transport/NullTransportFactory.php	NullTransportFactory	16	ported	crates/mailer/src/transport/null_transport_factory.rs
 Transport/RoundRobinTransport.php	RoundRobinTransport	80	ported	crates/mailer/src/transport/round_robin_transport.rs
-Transport/SendmailTransport.php	SendmailTransport	74	pending	
-Transport/SendmailTransportFactory.php	SendmailTransportFactory	16	pending	
-Transport/Smtp/Auth/AuthenticatorInterface.php	AuthenticatorInterface	8	pending	
-Transport/Smtp/Auth/CramMd5Authenticator.php	CramMd5Authenticator	33	pending	
-Transport/Smtp/Auth/LoginAuthenticator.php	LoginAuthenticator	15	pending	
-Transport/Smtp/Auth/PlainAuthenticator.php	PlainAuthenticator	13	pending	
-Transport/Smtp/Auth/XOAuth2Authenticator.php	XOAuth2Authenticator	13	pending	
-Transport/Smtp/EsmtpTransport.php	EsmtpTransport	189	pending	
-Transport/Smtp/EsmtpTransportFactory.php	EsmtpTransportFactory	58	pending	
-Transport/Smtp/SmtpTransport.php	SmtpTransport	264	pending	
-Transport/Smtp/Stream/AbstractStream.php	AbstractStream	104	pending	
-Transport/Smtp/Stream/ProcessStream.php	ProcessStream	53	pending	
-Transport/Smtp/Stream/SocketStream.php	SocketStream	117	pending	
+Transport/SendmailTransport.php	SendmailTransport	74	ported	crates/mailer/src/transport/sendmail_transport.rs
+Transport/SendmailTransportFactory.php	SendmailTransportFactory	16	ported	crates/mailer/src/transport/sendmail_transport_factory.rs
+Transport/Smtp/Auth/AuthenticatorInterface.php	AuthenticatorInterface	8	ported	crates/mailer/src/transport/smtp/auth/authenticator_interface.rs
+Transport/Smtp/Auth/CramMd5Authenticator.php	CramMd5Authenticator	33	ported	crates/mailer/src/transport/smtp/auth/cram_md5_authenticator.rs
+Transport/Smtp/Auth/LoginAuthenticator.php	LoginAuthenticator	15	ported	crates/mailer/src/transport/smtp/auth/login_authenticator.rs
+Transport/Smtp/Auth/PlainAuthenticator.php	PlainAuthenticator	13	ported	crates/mailer/src/transport/smtp/auth/plain_authenticator.rs
+Transport/Smtp/Auth/XOAuth2Authenticator.php	XOAuth2Authenticator	13	ported	crates/mailer/src/transport/smtp/auth/xoauth2_authenticator.rs
+Transport/Smtp/EsmtpTransport.php	EsmtpTransport	189	ported	crates/mailer/src/transport/smtp/esmtp_transport.rs
+Transport/Smtp/EsmtpTransportFactory.php	EsmtpTransportFactory	58	ported	crates/mailer/src/transport/smtp/esmtp_transport_factory.rs
+Transport/Smtp/SmtpTransport.php	SmtpTransport	264	ported	crates/mailer/src/transport/smtp/smtp_transport.rs
+Transport/Smtp/Stream/AbstractStream.php	AbstractStream	104	ported	crates/mailer/src/transport/smtp/stream/abstract_stream.rs
+Transport/Smtp/Stream/ProcessStream.php	ProcessStream	53	ported	crates/mailer/src/transport/smtp/stream/process_stream.rs
+Transport/Smtp/Stream/SocketStream.php	SocketStream	117	ported	crates/mailer/src/transport/smtp/stream/socket_stream.rs
 Transport/TransportFactoryInterface.php	TransportFactoryInterface	8	ported	crates/mailer/src/transport/transport_factory_interface.rs
 Transport/TransportInterface.php	TransportInterface	9	ported	crates/mailer/src/transport/transport_interface.rs
 Transport/Transports.php	Transports	44	ported	crates/mailer/src/transport/transports.rs

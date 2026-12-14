@@ -1,0 +1,34 @@
+//! Port of Symfony\Component\Mailer\Transport\Smtp\Auth\XOAuth2Authenticator.php:
+//! `AUTH XOAUTH2` (the password is the OAuth token).
+//!
+//! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
+//!
+//! Upstream: symfony/mailer Transport/Smtp/Auth/XOAuth2Authenticator.php
+
+use super::authenticator_interface::AuthenticatorInterface;
+use crate::exception::Result;
+use crate::transport::smtp::esmtp_transport::EsmtpClient;
+
+/// `class XOAuth2Authenticator`.
+#[derive(Debug, Clone, Copy, Default)]
+pub struct XOAuth2Authenticator;
+
+impl AuthenticatorInterface for XOAuth2Authenticator {
+    fn get_auth_keyword(&self) -> &'static str {
+        "XOAUTH2"
+    }
+
+    fn authenticate(&self, client: &mut EsmtpClient<'_>) -> Result<()> {
+        let token = format!(
+            "user={}\u{1}auth=Bearer {}\u{1}\u{1}",
+            client.get_username(),
+            client.get_password()
+        );
+        let command = format!(
+            "AUTH XOAUTH2 {}\r\n",
+            php_value::base64::encode(token.as_bytes())
+        );
+        client.execute_command(command.as_bytes(), &[235])?;
+        Ok(())
+    }
+}
