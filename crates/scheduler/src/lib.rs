@@ -8,6 +8,7 @@
 //!
 //! Upstream: none
 
+pub mod attribute;
 #[cfg(feature = "console")]
 pub mod command;
 #[cfg(feature = "dependency-injection")]

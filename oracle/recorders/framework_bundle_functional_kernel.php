@@ -570,6 +570,19 @@ $cases = [
         // ObjectMapperTest's mappings: what the test reads of each result.
         'object_mapper_runs' => true,
     ],
+    'Scheduler' => [
+        // DummySchedule's schedule keeps its state in an ArrayAdapter and
+        // locks with symfony/lock; the custom receiver uses the
+        // messenger Serializer (symfony/serializer); DummyCommand is a
+        // console command; cron tasks need dragonmantank/cron-expression.
+        'requires' => ['symfony/scheduler', 'symfony/messenger', 'symfony/lock', 'symfony/console', 'symfony/serializer', 'symfony/clock', 'dragonmantank/cron-expression'],
+        'var_dir' => 'FBSchedulerTest',
+        'kernels' => [
+            'config.yml' => ['config.yml', 'fbschedulertestscheduler', false],
+        ],
+        // SchedulerTest's runs, each on a fresh kernel as each test has.
+        'scheduler_runs' => true,
+    ],
     'ConsoleProfiler' => [
         'requires' => ['symfony/console', 'symfony/stopwatch'],
         'var_dir' => 'FBConsoleProfilerTest',
@@ -1114,6 +1127,65 @@ foreach ($case['kernels'] as $key => [$rootConfig, $environment, $debug]) {
     }
     // TypeInfoTest: what type_info.resolver gives for Dummy's properties
     // and the type strings.
+    // SchedulerTest: per test what the transports give (the messages'
+    // classes, or the calls the fixtures recorded), each test on a fresh
+    // kernel.
+    if (isset($case['scheduler_runs'])) {
+        $fixtures = 'Symfony\\Bundle\\FrameworkBundle\\Tests\\Fixtures\\Messenger\\';
+        $fresh = static function () use ($kernelClass, $varDir, $testCase, $rootConfig, $environment, $debug) {
+            $runKernel = new $kernelClass($varDir, $testCase, $rootConfig, $environment, $debug);
+            $runKernel->boot();
+
+            return $runKernel->getContainer()->get('test.service_container');
+        };
+        $runs = [];
+        // testScheduler
+        $test = $fresh();
+        $foo = new ($fixtures.'FooMessage')();
+        $bar = new ($fixtures.'BarMessage')();
+        ($fixtures.'DummySchedule')::$recurringMessages = [
+            Symfony\Component\Scheduler\RecurringMessage::every('5 minutes', $foo, new DateTimeImmutable('2020-01-01T00:00:00Z')),
+            Symfony\Component\Scheduler\RecurringMessage::every('5 minutes', $bar, new DateTimeImmutable('2020-01-01T00:01:00Z')),
+        ];
+        $test->set('clock', $clock = new Symfony\Component\Clock\MockClock('2020-01-01T00:09:59Z'));
+        $cron = $test->get('receivers')->get('scheduler_dummy');
+        $runs['scheduler'] = ['has' => $test->get('receivers')->has('scheduler_dummy'), 'class' => $cron::class];
+        foreach ([0.0, 1.0, 1.0, 60.0, 600.0] as $sleep) {
+            if (0 < $sleep) {
+                $clock->sleep($sleep);
+            }
+            $messages = [];
+            foreach ($cron->get() as $k => $envelope) {
+                $messages[] = [$k, $envelope->getMessage() === $foo ? 'foo' : ($envelope->getMessage() === $bar ? 'bar' : get_class($envelope->getMessage()))];
+            }
+            $runs['scheduler']['fetches'][] = $messages;
+        }
+        // testAutoconfiguredScheduler, testAutoconfiguredSchedulerCommand
+        foreach ([['dummy_task', 'DummyTask', [0, 1, 5, 5, 3595]], ['dummy_command', 'DummyCommand', [0, 1]]] as [$schedule, $fixture, $sleeps]) {
+            $test = $fresh();
+            $test->set('clock', $clock = new Symfony\Component\Clock\MockClock('2023-10-26T08:59:59Z'));
+            $cron = $test->get('receivers')->get('scheduler_'.$schedule);
+            $bus = $test->get(Symfony\Component\Messenger\MessageBusInterface::class);
+            $run = ['has' => $test->get('receivers')->has('scheduler_'.$schedule), 'class' => $cron::class];
+            foreach ($sleeps as $sleep) {
+                ($fixtures.$fixture)::$calls = [];
+                $clock->sleep($sleep);
+                foreach ($cron->get() as $message) {
+                    $bus->dispatch($message->with(new Symfony\Component\Messenger\Stamp\ReceivedStamp('scheduler_'.$schedule)));
+                }
+                $run['calls'][] = ($fixtures.$fixture)::$calls;
+            }
+            $runs[$schedule] = $run;
+        }
+        // testSchedulerWithCustomTransport
+        $test = $fresh();
+        $test->set('clock', new Symfony\Component\Clock\MockClock('2023-10-26T08:59:59Z'));
+        $runs['custom_receiver'] = [
+            'has' => $test->get('receivers')->has('scheduler_custom_receiver'),
+            'same' => $test->get('scheduler_custom_receiver') === $test->get('receivers')->get('scheduler_custom_receiver'),
+        ];
+        $kernels[$key]['scheduler_runs'] = $runs;
+    }
     if (isset($case['object_mapper_runs'])) {
         $fixtures = 'Symfony\\Bundle\\FrameworkBundle\\Tests\\Fixtures\\ObjectMapper\\';
         $objectMapper = $container->get('test.service_container')->get('object_mapper.alias');

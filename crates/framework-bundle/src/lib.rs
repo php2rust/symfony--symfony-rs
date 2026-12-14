@@ -29,6 +29,7 @@ pub mod http_services;
 pub mod kernel;
 pub mod kernel_browser;
 pub mod payload_services;
+pub mod php_functions;
 pub mod request_services;
 pub mod resources;
 pub mod routing;
@@ -88,6 +89,10 @@ pub fn run_time_classes() -> symfony_dependency_injection::class_metadata::Class
     symfony_mailer::dependency_injection::register_classes(&mut registry);
     symfony_workflow::dependency_injection::services::register_classes(&mut registry);
     symfony_object_mapper::dependency_injection::services::register_classes(&mut registry);
+    symfony_scheduler::dependency_injection::services::register_classes(&mut registry);
+    symfony_lock::dependency_injection::register_classes(&mut registry);
+    php_functions::register_functions(&mut registry);
+    console::services::register_classes(&mut registry);
     symfony_type_info::services::register_classes(&mut registry);
     symfony_event_dispatcher::dependency_injection::register_classes(&mut registry);
     symfony_console_dependency_injection::register_classes(&mut registry);

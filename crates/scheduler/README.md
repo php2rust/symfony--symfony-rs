@@ -38,6 +38,8 @@ assert_eq!(schedule.get_recurring_messages().len(), 1);
 | Feature `serializer`: `SchedulerTriggerNormalizer` (a trigger as its description in messenger messages; `TriggerObject` holds a trigger as a PHP value) | `Messenger/Serializer/Normalizer/SchedulerTriggerNormalizer.php` | SchedulerTriggerNormalizerTest |
 | Feature `dependency-injection`: `AddScheduleMessengerPass` (`scheduler.task` tags to recurring messages: `RunCommandMessage` for commands with `ArrayInput` arguments, `ServiceCallMessage`, `RedispatchMessage` for `transports`; one provider per schedule; `scheduler_<name>` transports) | `DependencyInjection/AddScheduleMessengerPass.php` | AddScheduleMessengerPassTest, RegisterProviderTest |
 | Feature `console`: `debug:scheduler` (`DebugCommand`: `--date`, `--all`, `--sort`, the checkpoint of a stateful schedule) | `Command/DebugCommand.php` | DebugCommandTest |
+| The attributes `AsSchedule`, `AsCronTask`, `AsPeriodicTask` as PHP objects (their promoted parameters), and `ServiceCallMessageHandler` (positional and named arguments, `__call()` when the method is not declared) | `Attribute/*.php`, `Messenger/ServiceCallMessageHandler.php` | FrameworkBundle SchedulerTest |
+| Feature `dependency-injection`, `services`: the container constructors of `Schedule`, `RecurringMessage::every()`/`cron()` (`withJitter()`, `getId()`), `ServiceCallMessage`, `SchedulerTransportFactory`, `ServiceCallMessageHandler`, `AddScheduleMessengerPass` and the attributes | `Resources/config/scheduler.php` of symfony/framework-bundle | FrameworkBundle SchedulerTest |
 | The exceptions as one error with a class | `Exception/*.php` | the tests above |
 
 Differences:
