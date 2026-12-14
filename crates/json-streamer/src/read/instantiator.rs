@@ -12,7 +12,23 @@ use crate::{Error, Result};
 /// `catch (\TypeError $e) { throw new UnexpectedValueException(
 /// $e->getMessage(), previous: $e); }` around a property write.
 pub(crate) fn write_property(object: &Object, name: &str, value: Value) -> Result<()> {
-    php_value::reflection::engine::write_property(object, name, value).map_err(|thrown| {
+    type_error_as_unexpected_value(php_value::reflection::engine::write_property(
+        object, name, value,
+    ))
+}
+
+/// [`write_property`] from a file with `declare(strict_types=1)` (the
+/// generated stream readers): no scalar is converted.
+pub(crate) fn write_property_strict(object: &Object, name: &str, value: Value) -> Result<()> {
+    type_error_as_unexpected_value(php_value::reflection::engine::write_property_strict(
+        object, name, value,
+    ))
+}
+
+fn type_error_as_unexpected_value(
+    result: std::result::Result<(), php_value::Thrown>,
+) -> Result<()> {
+    result.map_err(|thrown| {
         if thrown.class == "TypeError" {
             Error::unexpected_value(thrown.message.to_string_lossy().into_owned())
                 .with_previous(Previous::Thrown(thrown))
