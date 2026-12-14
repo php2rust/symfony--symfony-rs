@@ -1,4 +1,4 @@
-//! A class a program declares for the mapper: its description as PHP
+//! A class a program declares: its description as PHP
 //! reflects it ([`ClassInfo`]), its attributes, and the bodies of its
 //! methods. A body is a few plain statements (`return $this->foo;`,
 //! `$this->foo = $foo;`, `parent::__construct(...)`) or a Rust function.
@@ -14,7 +14,7 @@ use php_value::reflection::types::{self, Scope};
 use php_value::reflection::{ClassInfo, MethodInfo, ParameterKind, display_class_name};
 use php_value::{Object, PhpArray, Thrown, Value};
 
-use super::user_object::UserObject;
+use crate::user_object::UserObject;
 
 /// A method body written in Rust: `$this` (none for a static method) and
 /// the arguments, one per parameter, defaults filled in.
@@ -160,6 +160,15 @@ impl UserClass {
         self
     }
 
+    /// The `get` hook (`set` false) or the `set` hook of the property
+    /// `name` the class declares (PHP 8.4): a Rust body; a `set` hook
+    /// takes the value.
+    #[must_use]
+    pub fn hook(mut self, name: &str, set: bool, body: Body) -> Self {
+        self.bodies.insert(hook_key(name, set), body);
+        self
+    }
+
     /// The constructor parameters the class promotes to properties.
     #[must_use]
     pub fn promoted(mut self, names: &[&str]) -> Self {
@@ -198,7 +207,7 @@ impl UserClass {
         let declaring = if info.class.eq_ignore_ascii_case(&self.info.name) {
             self.clone()
         } else {
-            super::class(&info.class)?
+            crate::class(&info.class)?
         };
         let body = declaring
             .bodies
@@ -206,6 +215,21 @@ impl UserClass {
             .clone();
         Some((declaring, body))
     }
+
+    /// The hook of the property `name` (the class's or a parent's) and
+    /// the class that declares it.
+    pub(crate) fn find_hook(self: &Arc<Self>, name: &str, set: bool) -> Option<(Arc<Self>, Body)> {
+        let key = hook_key(name, set);
+        if let Some(body) = self.bodies.get(&key) {
+            return Some((self.clone(), body.clone()));
+        }
+        let parent = crate::class(self.info.parent()?)?;
+        parent.find_hook(name, set)
+    }
+}
+
+fn hook_key(name: &str, set: bool) -> String {
+    format!("${name}::{}", if set { "set" } else { "get" })
 }
 
 /// `$this` and `self` inside a method body.
@@ -283,7 +307,7 @@ impl This<'_> {
         let value = match object.declared_property(name) {
             Some(property) => match &property.ty {
                 Some(ty) => {
-                    let parent = super::class(&property.class)
+                    let parent = crate::class(&property.class)
                         .and_then(|c| c.info.parent().map(str::to_owned));
                     let scope = Scope {
                         declaring_class: &property.class,
@@ -334,7 +358,7 @@ impl This<'_> {
     ///
     /// What the method throws.
     pub fn call_static(&self, name: &str, arguments: &[Value]) -> Result<Value, Thrown> {
-        super::callable::call_static(self.class.name(), name, arguments)
+        crate::callable::call_static(self.class.name(), name, arguments)
     }
 
     /// `parent::$name(...$arguments)`.
@@ -343,7 +367,7 @@ impl This<'_> {
     ///
     /// What the method throws; PHP's `Error` when the parent has none.
     pub fn parent(&self, name: &str, arguments: &[Value]) -> Result<Value, Thrown> {
-        let Some(parent) = self.class.info.parent().and_then(super::class) else {
+        let Some(parent) = self.class.info.parent().and_then(crate::class) else {
             return Err(undefined(self.class.name(), name));
         };
         let Some((declaring, body)) = parent.find_body(name) else {

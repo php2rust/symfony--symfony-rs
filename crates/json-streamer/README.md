@@ -31,11 +31,19 @@ generators do: the tokens before an error come first.
 | `Decoder`: `decodeString()`, `decodeStream()`, `isNull()` | `Read/Decoder.php` | DecoderTest |
 | `DateTimeValueObjectTransformer`, `DateIntervalValueObjectTransformer`, `DateTimeZoneValueObjectTransformer`, the deprecated `DateTimeToStringValueTransformer` and `StringToDateTimeValueTransformer` (their deprecation is triggered when the first one is made), `PropertyValueTransformerInterface`, `ValueObjectTransformerInterface` | `Transformer/*.php`, `ValueTransformer/*.php` | DateTimeValueObjectTransformerTest, DateIntervalValueObjectTransformerTest, DateTimeZoneValueObjectTransformerTest, DateTimeToStringValueTransformerTest, StringToDateTimeValueTransformerTest |
 | The exceptions as one error with a class (and PHP's own exceptions going through) | `Exception/*.php` | the tests above |
+| The data model: write and read nodes (`ScalarNode`, `BackedEnumNode`, `ObjectNode` with mocks, `CollectionNode`, `CompositeNode` and its sorting and checks) | `DataModel/**/*.php` | CompositeNodeTest (Read and Write), ObjectNodeTest |
+| `#[StreamedName]` and `#[ValueTransformer]` (a service id or a callable, `LogicException` without either) | `Attribute/*.php` | ValueTransformerTest |
+| `PropertyMetadataLoader` (public non-static properties, types from type-info's resolver), `GenericTypePropertyMetadataLoader` (`@template` values replaced, from the class and its parents' `@extends`), the Read and Write `AttributePropertyMetadataLoader` (streamed names, value transformer services and callables, their messages), the deprecated `DateTimeTypePropertyMetadataLoader`s | `Mapping/**/*.php` | PropertyMetadataLoaderTest, GenericTypePropertyMetadataLoaderTest, Read and Write AttributePropertyMetadataLoaderTest |
+| `StreamWriterGenerator`: the data model of a type (generic depth checks, mocks for repeated classes, virtual properties without a get hook skipped, transformer accessors) and the generated PHP file, byte-equal to upstream's fixtures; the file name is `hash('xxh128', $type).'.json.php'` | `Write/StreamWriterGenerator.php`, `Write/PhpGenerator.php`, `StreamerDumper.php` | StreamWriterGeneratorTest (10 of 10, 37 fixtures) |
 
 After `new \DateTimeImmutable()` fails, `getLastErrors()` is read from
 the exception, which names one error (its position and message).
 
-Not ported yet: the data model, the stream writer and reader generators,
-`JsonStreamWriter`, `JsonStreamReader`, the instantiators, the property
-metadata loaders, the attributes, `StreamerDumper`, the cache warmer and
-the compiler passes.
+The test fixture classes are recorded from PHP
+(`scripts/record.sh json-streamer-fixtures`) and declared on the shared
+PHP class runtime `symfony-php-classes`; the generated PHP files are text
+and are not run. Callables are `Closure` values (`php::Closure`).
+
+Not ported yet: the stream reader generator, `JsonStreamWriter`,
+`JsonStreamReader`, the instantiators, `StreamerDumper`'s config cache
+(`ReflectionClassResource`), the cache warmer and the compiler passes.

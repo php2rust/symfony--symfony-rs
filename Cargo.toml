@@ -8,6 +8,7 @@ members = [
     "crates/rate-limiter",
     "crates/lock",
     "crates/web-link",
+    "crates/php-classes",
     "crates/object-mapper",
     "crates/workflow",
     "crates/uid",

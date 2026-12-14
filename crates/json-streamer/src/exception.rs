@@ -226,3 +226,13 @@ impl fmt::Display for Error {
 }
 
 impl std::error::Error for Error {}
+
+/// A type-info exception goes through as PHP lets it.
+impl From<symfony_type_info::Exception> for Error {
+    fn from(exception: symfony_type_info::Exception) -> Self {
+        match exception {
+            symfony_type_info::Exception::Thrown(thrown) => Self::php(thrown),
+            other => Self::php(Thrown::new(other.class(), other.message(), 0)),
+        }
+    }
+}

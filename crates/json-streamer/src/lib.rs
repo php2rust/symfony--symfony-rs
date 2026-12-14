@@ -5,11 +5,18 @@
 //!
 //! Upstream: none
 
+pub mod attribute;
+pub mod data_model;
 pub mod exception;
+pub mod mapping;
+pub mod php;
 pub mod read;
 pub mod stream;
+pub mod streamer_dumper;
 pub mod transformer;
+pub mod transformers;
 pub mod value_transformer;
+pub mod write;
 
 pub use exception::{Class, Error};
 

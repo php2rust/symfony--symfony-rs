@@ -1,5 +1,5 @@
-//! PHP callables as the mapper meets them in `#[Map(if: ..., transform:
-//! ...)]`: a closure, an invokable object, the name of a function, a
+//! PHP callables as attributes give them (`#[Map(if: ..., transform:
+//! ...)]`, `#[ValueTransformer(...)]`): a closure, an invokable object, the name of a function, a
 //! `Class::method` string, or `[$objectOrClass, 'method']`. Functions are
 //! the ones a program registers ([`register_function`]) and the few PHP
 //! functions upstream's tests name.
@@ -14,7 +14,7 @@ use php_value::reflection::types::{self, Mismatch, Scope};
 use php_value::reflection::{MethodInfo, ParameterKind, engine};
 use php_value::{Key, Object, PhpArray, PhpObject, Thrown, Value};
 
-use super::user_class::{run_body, undefined};
+use crate::user_class::{run_body, undefined};
 
 /// A function: the arguments as passed.
 pub type Function = Arc<dyn Fn(&[Value]) -> Result<Value, Thrown> + Send + Sync>;
@@ -127,7 +127,7 @@ pub fn function_exists(name: &str) -> bool {
 
 /// The public static method `method` of the declared class `class`.
 fn static_method(class: &str, method: &str) -> Option<MethodInfo> {
-    super::class(class)?
+    crate::class(class)?
         .info
         .get_method(method)
         .filter(|m| m.is_public() && m.is_static())
@@ -243,7 +243,7 @@ pub fn call(callable: &Value, arguments: &[Value]) -> Result<Value, Thrown> {
 /// What the method throws; PHP's `TypeError`, `ArgumentCountError` and
 /// `Error` for an undefined method.
 pub fn call_static(class: &str, method: &str, arguments: &[Value]) -> Result<Value, Thrown> {
-    let Some(user) = super::class(class) else {
+    let Some(user) = crate::class(class) else {
         return Err(Thrown::new(
             "Error",
             format!("Class \"{class}\" not found"),

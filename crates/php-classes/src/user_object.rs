@@ -12,10 +12,10 @@
 use std::fmt;
 use std::sync::{Arc, Mutex, OnceLock, PoisonError, Weak};
 
-use php_value::reflection::{ClassInfo, PropertyInfo, PropertyStore, engine};
+use php_value::reflection::{ClassInfo, MethodInfo, PropertyInfo, PropertyStore, engine};
 use php_value::{Object, PhpArray, PhpObject, Thrown, Value};
 
-use super::user_class::{UserClass, run_body, undefined};
+use crate::user_class::{UserClass, run_body, undefined};
 
 /// What initializes a lazy ghost: it receives the ghost.
 pub type GhostInitializer = Box<dyn FnOnce(&Object) -> Result<(), Thrown> + Send>;
@@ -233,6 +233,23 @@ impl PhpObject for UserObject {
             return Some(Err(undefined(&self.class.info.name, name)));
         }
         self.run(name, arguments)
+    }
+
+    fn hook(&self, name: &str, value: Option<Value>) -> Option<Result<Value, Thrown>> {
+        let (declaring, body) = self.class.find_hook(name, value.is_some())?;
+        if let Err(thrown) = self.initialize() {
+            return Some(Err(thrown));
+        }
+        let mut method = MethodInfo::new(&format!(
+            "${name}::{}",
+            if value.is_some() { "set" } else { "get" }
+        ));
+        declaring.info.name.clone_into(&mut method.class);
+        let arguments: Vec<Value> = value.into_iter().collect();
+        if !arguments.is_empty() {
+            method = method.parameter(php_value::reflection::ParameterInfo::new("value"));
+        }
+        Some(run_body(Some(self), &declaring, &body, &method, &arguments))
     }
 
     fn traverse(&self) -> Option<Result<Vec<(Value, Value)>, Thrown>> {

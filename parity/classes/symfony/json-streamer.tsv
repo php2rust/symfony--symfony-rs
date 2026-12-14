@@ -1,20 +1,20 @@
 # symfony/json-streamer at 20acdd40b0e2f1703b522a045488e9a494c7601d: upstream file	classes	code lines	status	rust files
 Attribute/JsonStreamable.php	JsonStreamable	10	pending	
-Attribute/StreamedName.php	StreamedName	13	pending	
-Attribute/ValueTransformer.php	ValueTransformer	33	pending	
+Attribute/StreamedName.php	StreamedName	13	ported	crates/json-streamer/src/attribute/streamed_name.rs
+Attribute/ValueTransformer.php	ValueTransformer	33	ported	crates/json-streamer/src/attribute/value_transformer.rs
 CacheWarmer/StreamerCacheWarmer.php	StreamerCacheWarmer	80	pending	
-DataModel/Read/BackedEnumNode.php	BackedEnumNode	17	pending	
-DataModel/Read/CollectionNode.php	CollectionNode	22	pending	
-DataModel/Read/CompositeNode.php	CompositeNode	41	pending	
-DataModel/Read/DataModelNodeInterface.php	DataModelNodeInterface	7	pending	
-DataModel/Read/ObjectNode.php	ObjectNode	33	pending	
-DataModel/Read/ScalarNode.php	ScalarNode	17	pending	
-DataModel/Write/BackedEnumNode.php	BackedEnumNode	26	pending	
-DataModel/Write/CollectionNode.php	CollectionNode	36	pending	
-DataModel/Write/CompositeNode.php	CompositeNode	49	pending	
-DataModel/Write/DataModelNodeInterface.php	DataModelNodeInterface	9	pending	
-DataModel/Write/ObjectNode.php	ObjectNode	45	pending	
-DataModel/Write/ScalarNode.php	ScalarNode	26	pending	
+DataModel/Read/BackedEnumNode.php	BackedEnumNode	17	ported	crates/json-streamer/src/data_model/read.rs
+DataModel/Read/CollectionNode.php	CollectionNode	22	ported	crates/json-streamer/src/data_model/read.rs
+DataModel/Read/CompositeNode.php	CompositeNode	41	ported	crates/json-streamer/src/data_model/read.rs
+DataModel/Read/DataModelNodeInterface.php	DataModelNodeInterface	7	ported	crates/json-streamer/src/data_model/read.rs
+DataModel/Read/ObjectNode.php	ObjectNode	33	ported	crates/json-streamer/src/data_model/read.rs
+DataModel/Read/ScalarNode.php	ScalarNode	17	ported	crates/json-streamer/src/data_model/read.rs
+DataModel/Write/BackedEnumNode.php	BackedEnumNode	26	ported	crates/json-streamer/src/data_model/write.rs
+DataModel/Write/CollectionNode.php	CollectionNode	36	ported	crates/json-streamer/src/data_model/write.rs
+DataModel/Write/CompositeNode.php	CompositeNode	49	ported	crates/json-streamer/src/data_model/write.rs
+DataModel/Write/DataModelNodeInterface.php	DataModelNodeInterface	9	ported	crates/json-streamer/src/data_model/write.rs
+DataModel/Write/ObjectNode.php	ObjectNode	45	ported	crates/json-streamer/src/data_model/write.rs
+DataModel/Write/ScalarNode.php	ScalarNode	26	ported	crates/json-streamer/src/data_model/write.rs
 DependencyInjection/StreamablePass.php	StreamablePass	22	pending	
 DependencyInjection/TransformerPass.php	TransformerPass	39	pending	
 Exception/ExceptionInterface.php	ExceptionInterface	4	ported	crates/json-streamer/src/exception.rs
@@ -27,15 +27,15 @@ Exception/UnexpectedValueException.php	UnexpectedValueException	4	ported	crates/
 Exception/UnsupportedException.php	UnsupportedException	4	ported	crates/json-streamer/src/exception.rs
 JsonStreamReader.php	JsonStreamReader	78	pending	
 JsonStreamWriter.php	JsonStreamWriter	90	pending	
-Mapping/GenericTypePropertyMetadataLoader.php	GenericTypePropertyMetadataLoader	201	pending	
-Mapping/PropertyMetadata.php	PropertyMetadata	46	pending	
-Mapping/PropertyMetadataLoader.php	PropertyMetadataLoader	28	pending	
-Mapping/PropertyMetadataLoaderInterface.php	PropertyMetadataLoaderInterface	5	pending	
-Mapping/Read/AttributePropertyMetadataLoader.php	AttributePropertyMetadataLoader	86	pending	
-Mapping/Read/DateTimeTypePropertyMetadataLoader.php	DateTimeTypePropertyMetadataLoader	14	pending	
-Mapping/Write/AttributePropertyMetadataLoader.php	AttributePropertyMetadataLoader	83	pending	
-Mapping/Write/DateTimeTypePropertyMetadataLoader.php	DateTimeTypePropertyMetadataLoader	14	pending	
-PhpGeneratorTrait.php	PhpGeneratorTrait	28	pending	
+Mapping/GenericTypePropertyMetadataLoader.php	GenericTypePropertyMetadataLoader	201	ported	crates/json-streamer/src/mapping/generic_type_property_metadata_loader.rs
+Mapping/PropertyMetadata.php	PropertyMetadata	46	ported	crates/json-streamer/src/mapping/property_metadata.rs
+Mapping/PropertyMetadataLoader.php	PropertyMetadataLoader	28	ported	crates/json-streamer/src/mapping/property_metadata_loader.rs
+Mapping/PropertyMetadataLoaderInterface.php	PropertyMetadataLoaderInterface	5	ported	crates/json-streamer/src/mapping/property_metadata_loader_interface.rs
+Mapping/Read/AttributePropertyMetadataLoader.php	AttributePropertyMetadataLoader	86	ported	crates/json-streamer/src/mapping/read/attribute_property_metadata_loader.rs
+Mapping/Read/DateTimeTypePropertyMetadataLoader.php	DateTimeTypePropertyMetadataLoader	14	ported	crates/json-streamer/src/mapping/read/date_time_type_property_metadata_loader.rs
+Mapping/Write/AttributePropertyMetadataLoader.php	AttributePropertyMetadataLoader	83	ported	crates/json-streamer/src/mapping/write/attribute_property_metadata_loader.rs
+Mapping/Write/DateTimeTypePropertyMetadataLoader.php	DateTimeTypePropertyMetadataLoader	14	ported	crates/json-streamer/src/mapping/write/date_time_type_property_metadata_loader.rs
+PhpGeneratorTrait.php	PhpGeneratorTrait	28	ported	crates/json-streamer/src/transformers.rs
 Read/Decoder.php	Decoder	25	ported	crates/json-streamer/src/read/decoder.rs
 Read/Instantiator.php	Instantiator	17	pending	
 Read/LazyInstantiator.php	LazyInstantiator	22	pending	
@@ -45,7 +45,7 @@ Read/Splitter.php	Splitter	118	ported	crates/json-streamer/src/read/splitter.rs
 Read/StreamReaderGenerator.php	StreamReaderGenerator	130	pending	
 StreamReaderInterface.php	StreamReaderInterface	6	pending	
 StreamWriterInterface.php	StreamWriterInterface	6	pending	
-StreamerDumper.php	StreamerDumper	63	pending	
+StreamerDumper.php	StreamerDumper	63	ported	crates/json-streamer/src/streamer_dumper.rs
 Transformer/DateIntervalValueObjectTransformer.php	DateIntervalValueObjectTransformer	57	ported	crates/json-streamer/src/transformer/date_interval_value_object_transformer.rs
 Transformer/DateTimeValueObjectTransformer.php	DateTimeValueObjectTransformer	68	ported	crates/json-streamer/src/transformer/date_time_value_object_transformer.rs
 Transformer/DateTimeZoneValueObjectTransformer.php	DateTimeZoneValueObjectTransformer	34	ported	crates/json-streamer/src/transformer/date_time_zone_value_object_transformer.rs
@@ -54,5 +54,5 @@ Transformer/ValueObjectTransformerInterface.php	ValueObjectTransformerInterface	
 ValueTransformer/DateTimeToStringValueTransformer.php	DateTimeToStringValueTransformer	22	ported	crates/json-streamer/src/value_transformer/date_time_to_string_value_transformer.rs
 ValueTransformer/StringToDateTimeValueTransformer.php	StringToDateTimeValueTransformer	46	ported	crates/json-streamer/src/value_transformer/string_to_date_time_value_transformer.rs
 ValueTransformer/ValueTransformerInterface.php	ValueTransformerInterface	6	ported	crates/json-streamer/src/value_transformer/value_transformer_interface.rs
-Write/PhpGenerator.php	PhpGenerator	386	pending	
-Write/StreamWriterGenerator.php	StreamWriterGenerator	137	pending	
+Write/PhpGenerator.php	PhpGenerator	386	ported	crates/json-streamer/src/write/php_generator.rs
+Write/StreamWriterGenerator.php	StreamWriterGenerator	137	ported	crates/json-streamer/src/write/stream_writer_generator.rs

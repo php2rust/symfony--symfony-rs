@@ -10,7 +10,14 @@
     reason = "test code: PHPUnit's test names, and a panic is a test failure"
 )]
 
+mod attribute;
+mod bodies;
+mod data_model;
+mod declared;
+mod fixtures;
+mod mapping;
 mod read;
 mod support;
 mod transformer;
 mod value_transformer;
+mod write;

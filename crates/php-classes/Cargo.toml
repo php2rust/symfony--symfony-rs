@@ -1,0 +1,14 @@
+[package]
+name = "symfony-php-classes"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+description = "A small PHP class runtime (user classes, lazy objects, callables) for the Symfony ports"
+
+[dependencies]
+# Objects, reflection and the property engine as PHP has them.
+php-value = { workspace = true }
+
+[lints]
+workspace = true
