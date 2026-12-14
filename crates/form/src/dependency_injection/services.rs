@@ -107,10 +107,6 @@ const UNPORTED_TYPE_EXTENSIONS: &[(&str, &str)] = &[
         "Symfony\\Component\\Form\\Extension\\Csrf\\Type\\FormTypeCsrfExtension",
         FORM_TYPE,
     ),
-    (
-        "Symfony\\Component\\Form\\Extension\\DataCollector\\Type\\DataCollectorTypeExtension",
-        FORM_TYPE,
-    ),
 ];
 
 /// A method of a service object: its name and what it does.
@@ -275,7 +271,7 @@ pub fn choice_list_factory_of(value: &Value) -> Option<ChoiceListFactoryRef> {
     ServiceObject::<dyn crate::choice_list::factory::ChoiceListFactoryInterface>::of(value)
 }
 
-fn resolved_type_factory_of(value: &Value) -> Option<ResolvedFormTypeFactoryRef> {
+pub(super) fn resolved_type_factory_of(value: &Value) -> Option<ResolvedFormTypeFactoryRef> {
     ServiceObject::<dyn crate::resolved_form_type_factory::ResolvedFormTypeFactoryInterface>::of(
         value,
     )
@@ -299,7 +295,7 @@ fn to_container(error: &Error) -> symfony_dependency_injection::Error {
 }
 
 /// PHP's `TypeError` for an argument of the wrong type.
-fn type_error(
+pub(super) fn type_error(
     class: &str,
     position: i64,
     name: &str,
@@ -317,7 +313,7 @@ fn type_error(
 }
 
 /// The constructor argument at `position` (or named `name`).
-fn argument(arguments: &PhpArray, position: i64, name: &str) -> Value {
+pub(super) fn argument(arguments: &PhpArray, position: i64, name: &str) -> Value {
     arguments
         .get(&Key::Int(position))
         .or_else(|| arguments.get(&Key::from(name)))
@@ -326,7 +322,7 @@ fn argument(arguments: &PhpArray, position: i64, name: &str) -> Value {
 }
 
 /// The argument at `position`, converted by `of`; `TypeError` otherwise.
-fn required<T>(
+pub(super) fn required<T>(
     arguments: &PhpArray,
     (class, position, name, expected): (&str, i64, &str, &str),
     of: impl Fn(&Value) -> Option<T>,
@@ -474,7 +470,7 @@ fn reset_choice_lists(
 
 /// Adds `constructor` to the class `class` of `registry` (its recorded
 /// metadata kept, else a new class).
-fn add(
+pub(super) fn add(
     registry: &mut ClassRegistry,
     class: &str,
     constructor: impl Fn(&PhpArray) -> DiResult<Value> + Send + Sync + 'static,
@@ -980,4 +976,6 @@ pub fn register_classes(registry: &mut ClassRegistry) {
     for (class, type_) in UNPORTED_TYPE_EXTENSIONS {
         extended_types(registry, class, &[(*type_).to_owned()]);
     }
+    #[cfg(feature = "data-collector")]
+    super::data_collector_services::register_classes(registry);
 }

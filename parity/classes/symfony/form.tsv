@@ -146,15 +146,15 @@ Extension/Core/Type/WeekType.php	WeekType	128	pending
 Extension/Csrf/CsrfExtension.php	CsrfExtension	19	ported	crates/form/src/extension/csrf/csrf_extension.rs
 Extension/Csrf/EventListener/CsrfValidationListener.php	CsrfValidationListener	51	ported	crates/form/src/extension/csrf/event_listener/csrf_validation_listener.rs
 Extension/Csrf/Type/FormTypeCsrfExtension.php	FormTypeCsrfExtension	92	ported	crates/form/src/extension/csrf/types/form_type_csrf_extension.rs
-Extension/DataCollector/DataCollectorExtension.php	DataCollectorExtension	15	pending	
-Extension/DataCollector/EventListener/DataCollectorListener.php	DataCollectorListener	33	pending	
-Extension/DataCollector/FormDataCollector.php	FormDataCollector	194	pending	
-Extension/DataCollector/FormDataCollectorInterface.php	FormDataCollectorInterface	16	pending	
-Extension/DataCollector/FormDataExtractor.php	FormDataExtractor	105	pending	
-Extension/DataCollector/FormDataExtractorInterface.php	FormDataExtractorInterface	10	pending	
-Extension/DataCollector/Proxy/ResolvedTypeDataCollectorProxy.php	ResolvedTypeDataCollectorProxy	65	pending	
-Extension/DataCollector/Proxy/ResolvedTypeFactoryDataCollectorProxy.php	ResolvedTypeFactoryDataCollectorProxy	20	pending	
-Extension/DataCollector/Type/DataCollectorTypeExtension.php	DataCollectorTypeExtension	22	pending	
+Extension/DataCollector/DataCollectorExtension.php	DataCollectorExtension	15	ported	crates/form/src/extension/data_collector/data_collector_extension.rs
+Extension/DataCollector/EventListener/DataCollectorListener.php	DataCollectorListener	33	ported	crates/form/src/extension/data_collector/event_listener/data_collector_listener.rs
+Extension/DataCollector/FormDataCollector.php	FormDataCollector	194	ported	crates/form/src/extension/data_collector/form_data_collector.rs
+Extension/DataCollector/FormDataCollectorInterface.php	FormDataCollectorInterface	16	ported	crates/form/src/extension/data_collector/form_data_collector_interface.rs
+Extension/DataCollector/FormDataExtractor.php	FormDataExtractor	105	ported	crates/form/src/extension/data_collector/form_data_extractor.rs
+Extension/DataCollector/FormDataExtractorInterface.php	FormDataExtractorInterface	10	ported	crates/form/src/extension/data_collector/form_data_extractor_interface.rs
+Extension/DataCollector/Proxy/ResolvedTypeDataCollectorProxy.php	ResolvedTypeDataCollectorProxy	65	ported	crates/form/src/extension/data_collector/proxy/resolved_type_data_collector_proxy.rs
+Extension/DataCollector/Proxy/ResolvedTypeFactoryDataCollectorProxy.php	ResolvedTypeFactoryDataCollectorProxy	20	ported	crates/form/src/extension/data_collector/proxy/resolved_type_factory_data_collector_proxy.rs
+Extension/DataCollector/Type/DataCollectorTypeExtension.php	DataCollectorTypeExtension	22	ported	crates/form/src/extension/data_collector/types/data_collector_type_extension.rs
 Extension/DependencyInjection/DependencyInjectionExtension.php	DependencyInjectionExtension	65	ported	crates/form/src/extension/dependency_injection/dependency_injection_extension.rs
 Extension/HtmlSanitizer/HtmlSanitizerExtension.php	HtmlSanitizerExtension	17	pending	
 Extension/HtmlSanitizer/Type/TextTypeHtmlSanitizerExtension.php	TextTypeHtmlSanitizerExtension	45	pending	
