@@ -59,4 +59,5 @@ mod table;
 mod table_vectors;
 mod terminal;
 mod traceable_argument_resolver;
+mod traceable_command;
 mod variadic_value_resolver;

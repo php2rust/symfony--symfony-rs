@@ -929,6 +929,15 @@ pub fn object_methods() -> Vec<String> {
     .to_vec()
 }
 
+/// A cache error as a PHP throwable.
+pub(crate) fn to_thrown(e: &Throwable) -> php_value::value::Thrown {
+    let (class, message) = Exception::of(&**e).map_or_else(
+        || ("Exception".to_owned(), e.to_string()),
+        |e| (e.class().to_owned(), e.message.clone()),
+    );
+    php_value::value::Thrown::new(class, message, 0)
+}
+
 /// `$adapter->$name(...$arguments)` on a pool that is a PHP object (a
 /// container service): `clear()`, `prune()`, `reset()`, `commit()`,
 /// `hasItem()`, `deleteItem()`, `deleteItems()`, `enableVersioning()` and
@@ -948,13 +957,7 @@ pub fn call_object_method<B: Backend + PruneableInterface>(
             .and_then(Value::to_php_string)
             .map_or_else(Vec::new, |s| s.as_bytes().to_vec())
     };
-    let thrown = |e: Throwable| {
-        let (class, message) = Exception::of(&*e).map_or_else(
-            || ("Exception".to_owned(), e.to_string()),
-            |e| (e.class().to_owned(), e.message.clone()),
-        );
-        php_value::value::Thrown::new(class, message, 0)
-    };
+    let thrown = |e: Throwable| to_thrown(&e);
     Some(match name.to_ascii_lowercase().as_str() {
         "clear" => Ok(Value::Bool(adapter.clear_with_prefix(&string(0)))),
         "commit" => Ok(Value::Bool(adapter.commit())),

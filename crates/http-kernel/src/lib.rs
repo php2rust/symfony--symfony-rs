@@ -21,6 +21,7 @@ pub mod cache_attribute_listener;
 pub mod cache_clearer;
 pub mod cache_warmer;
 pub mod config;
+pub mod console;
 pub mod container_controller_resolver;
 pub mod controller;
 pub mod controller_attribute_event;
