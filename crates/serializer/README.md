@@ -41,8 +41,9 @@ assert_eq!(json.to_string_lossy(), "\"a\"");
 | `ConstraintViolationListNormalizer`: a validator violation list (any object that is a `ConstraintViolationListInterface`; its violations through their getters) as an RFC 7807 problem, with the name converter on each segment of a property path | `Normalizer/ConstraintViolationListNormalizer.php` | ConstraintViolationListNormalizerTest |
 | `DateIntervalNormalizer` (php-value's `DateInterval`, `dateinterval_format`) and `NumberNormalizer` (php-value's `BcMath\Number`, and `\GMP` objects of `php::gmp` on num-bigint) | `Normalizer/DateIntervalNormalizer.php`, `Normalizer/NumberNormalizer.php` | DateIntervalNormalizerTest, NumberNormalizerTest |
 | `CustomNormalizer`: an object's own `normalize()`/`denormalize()`, called with the serializer as a `ComponentObject` | `Normalizer/CustomNormalizer.php` | CustomNormalizerTest |
-| `FormErrorNormalizer` (a form's errors and its children's, through the form's methods), `PropertyNormalizer` (properties through reflection, `normalize_visibility`; readonly and typed properties) and `UidNormalizer` and `MimeMessageNormalizer` (duck-typed; the MimeMessageNormalizer tests need symfony/mime messages and stay pending) | `Normalizer/FormErrorNormalizer.php`, `Normalizer/PropertyNormalizer.php`, `Normalizer/UidNormalizer.php`, `Normalizer/MimeMessageNormalizer.php` | FormErrorNormalizerTest, PropertyNormalizerTest (7 tests on `PropertyDummy`), UidNormalizerTest |
+| `FormErrorNormalizer` (a form's errors and its children's, through the form's methods), `PropertyNormalizer` (properties through reflection, `normalize_visibility`; readonly and typed properties) and `UidNormalizer` and `MimeMessageNormalizer` (on the PHP objects of the Mime classes below) | `Normalizer/FormErrorNormalizer.php`, `Normalizer/PropertyNormalizer.php`, `Normalizer/UidNormalizer.php`, `Normalizer/MimeMessageNormalizer.php` | FormErrorNormalizerTest, PropertyNormalizerTest (7 tests on `PropertyDummy`), UidNormalizerTest, MimeMessageNormalizerTest |
 | `DebugCommand` (feature `console`): `debug:serializer`, a class's attribute metadata dumped with the console `Dumper` (var-dumper) in a table | `Command/DebugCommand.php` | DebugCommandTest |
+| symfony/mime values as PHP objects (feature `mime`): `RawMessage`, `Message`, `Email`, `TextPart`, `DataPart`, `Headers`, the seven header classes and `Address` declared with PHP's private properties; `*_to_value()` and `*_from_value()` convert the `symfony-mime` crate's values, and the constructors and setters the normalizers call run on that crate. Not held: multipart, message and S/MIME parts, a `DraftEmail`, stream or file bodies, generator messages | none | MimeMessageNormalizerTest (+ JSON recorded from PHP, `tests/data/mime.json`), SerializerPassTest (`testNamedSerializerMimeMessageNormalizersDoNotShareState`) |
 | symfony/uid objects as PHP values (feature `uid`): `UidObject` over the `symfony-uid` crate's `Uuid` and `Ulid`, the component's classes in the class table with their `fromString()`, and applications' subclasses | none | UidNormalizerTest, SerializerTest (uid denormalization errors) |
 | `DataUriNormalizer` (duck-typed: PHP's `\SplFileInfo`/`\SplFileObject` and http-foundation's `File` through their methods, created with the classes a port registers; the MIME type guesser is any object with `guessMimeType()`, no `MimeTypes::getDefault()` without one) | `Normalizer/DataUriNormalizer.php` | DataUriNormalizerTest (5: the tests that need no file object) |
 | `YamlEncoder` (feature `yaml`): the YAML component's dumper and parser, `yaml_indentation`, `preserve_empty_objects` | `Encoder/YamlEncoder.php` | YamlEncoderTest |
@@ -83,6 +84,12 @@ How the Rust form differs from PHP's:
   `LIBXML_NONET`, `LIBXML_NOBLANKS` and `LIBXML_COMPACT` (other load
   options are refused). Decoding parses the data twice: php-dom's
   `loadXML()` for libxml's errors, its `Dom\XMLDocument` for the tree.
-- The other normalizers (constraint violations, form errors, data URI,
-  UID, MIME message), the PSR-6 metadata cache
-  and the debug (traceable) classes are not ported yet.
+- The Mime classes are PHP objects (`mime::MimeObject`) whose state
+  is PHP's private properties; Rust code gives the serializer a
+  `symfony-mime` value through `mime::message_to_value()` (and the other
+  `*_to_value()` functions) and gets one back with
+  `mime::message_from_value()`. An `Email`'s generated body
+  (`cachedBody`) is written out but not read back: the Rust e-mail makes
+  it again. The `ObjectNormalizer` gives `[]` for a php-date object
+  (PHP reads its getters), so a `DateHeader`'s date needs a
+  `DateTimeNormalizer`, as a FrameworkBundle serializer has.

@@ -30,6 +30,8 @@ pub mod extractor;
 #[cfg(feature = "http-kernel")]
 pub mod http_kernel;
 pub mod mapping;
+#[cfg(feature = "mime")]
+pub mod mime;
 pub mod name_converter;
 pub mod normalizer;
 pub mod php;
