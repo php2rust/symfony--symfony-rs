@@ -3801,7 +3801,9 @@ dependencies = [
 name = "symfony-mime"
 version = "0.1.0"
 dependencies = [
+ "idna",
  "magic-db",
+ "php2rust-regex",
  "php2rust-value",
  "pure-magic",
  "serde_json",
