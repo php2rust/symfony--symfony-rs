@@ -9,7 +9,7 @@
 //! of them is read from the `DependencyInjection` class registry the
 //! resolver is given ([`UidValueResolver::with_classes`]): its parent
 //! chain names the component class whose `fromString()` it inherits.
-//! The uids are [`UidValue`] objects.
+//! The uids are [`UidValue`] objects (symfony-uid's).
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
@@ -17,10 +17,10 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpArray, PhpObject, PhpString, Thrown, Value};
+use php_value::{PhpString, Value};
 use symfony_dependency_injection::class_metadata::ClassRegistry;
 use symfony_http_foundation::request_stack::RequestHandle;
-use symfony_uid::{AbstractUid, Ulid, UlidClass, Uuid, UuidClass, ulid, uuid};
+use symfony_uid::{Ulid, UlidClass, Uuid, UuidClass, ulid, uuid};
 
 use crate::argument_resolver::ValueResolverInterface;
 use crate::controller_metadata::ArgumentMetadata;
@@ -46,107 +46,7 @@ const UUID_CLASSES: [UuidClass; 10] = [
 /// The ULID classes of symfony/uid.
 const ULID_CLASSES: [UlidClass; 3] = [UlidClass::Ulid, UlidClass::Nil, UlidClass::Max];
 
-/// A uid: a UUID or a ULID.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub enum Uid {
-    /// A `Uuid` (or a subclass).
-    Uuid(Uuid),
-    /// A `Ulid` (or a subclass).
-    Ulid(Ulid),
-}
-
-impl Uid {
-    /// The uid as symfony/uid's `AbstractUid`.
-    pub fn as_abstract(&self) -> &dyn AbstractUid {
-        match self {
-            Self::Uuid(uuid) => uuid,
-            Self::Ulid(ulid) => ulid,
-        }
-    }
-}
-
-/// A uid object as a PHP value: its class, `protected $uid`, the string
-/// conversions, `jsonSerialize()` and the `to*()` methods.
-#[derive(Debug, Clone)]
-pub struct UidValue {
-    uid: Uid,
-}
-
-impl UidValue {
-    /// The uid as a value.
-    pub fn value(uid: Uid) -> Value {
-        Value::new_object(Self { uid })
-    }
-
-    /// The uid of a value that holds a `UidValue`.
-    #[must_use]
-    pub fn of(value: &Value) -> Option<Uid> {
-        let object = value.as_object()?.downcast_ref::<Self>()?;
-        Some(object.uid.clone())
-    }
-}
-
-impl PhpObject for UidValue {
-    fn class(&self) -> &str {
-        self.uid.as_abstract().class()
-    }
-
-    fn properties(&self) -> PhpArray {
-        let mut properties = PhpArray::new();
-        properties.insert("\0*\0uid", Value::from(self.uid.as_abstract().uid()));
-        properties
-    }
-
-    fn to_php_string(&self) -> Option<PhpString> {
-        Some(PhpString::from(self.uid.as_abstract().to_string()))
-    }
-
-    fn is_stringable(&self) -> bool {
-        true
-    }
-
-    fn json_serialize(&self) -> Option<Result<Value, Thrown>> {
-        Some(Ok(Value::from(self.uid.as_abstract().to_string())))
-    }
-
-    fn instance_of(&self, class: &str) -> bool {
-        match &self.uid {
-            Uid::Uuid(uuid) => uuid.instance_of(class),
-            Uid::Ulid(ulid) => ulid.instance_of(class),
-        }
-    }
-
-    fn methods(&self) -> Vec<String> {
-        [
-            "toBinary",
-            "toBase58",
-            "toBase32",
-            "toRfc4122",
-            "toRfc9562",
-            "toHex",
-            "hash",
-            "toString",
-            "__toString",
-            "jsonSerialize",
-        ]
-        .map(str::to_owned)
-        .to_vec()
-    }
-
-    fn call_method(&self, name: &str, _arguments: &[Value]) -> Option<Result<Value, Thrown>> {
-        let uid = self.uid.as_abstract();
-        let value = match name.to_ascii_lowercase().as_str() {
-            "tobinary" => Value::String(PhpString::from(uid.to_binary())),
-            "tobase58" => Value::from(uid.to_base58()),
-            "tobase32" => Value::from(uid.to_base32()),
-            "torfc4122" | "torfc9562" => Value::from(uid.to_rfc4122()),
-            "tohex" => Value::from(uid.to_hex()),
-            "hash" | "tostring" | "__tostring" | "jsonserialize" => Value::from(uid.to_string()),
-            _ => return None,
-        };
-        Some(Ok(value))
-    }
-}
+pub use symfony_uid::value::{Uid, UidValue};
 
 /// The component class a uid class is or extends.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

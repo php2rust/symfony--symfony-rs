@@ -36,6 +36,8 @@ idna = "1.1.0"
 egulias-email-validator = { workspace = true }
 # DateHeader's DateTimeImmutable.
 php-date = { workspace = true }
+# random_bytes() for content ids, boundaries and message ids.
+getrandom = "0.4"
 symfony-dependency-injection = { path = "../dependency-injection", optional = true }
 
 [dev-dependencies]

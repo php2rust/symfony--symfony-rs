@@ -3383,6 +3383,7 @@ dependencies = [
  "symfony-dependency-injection",
  "symfony-event-dispatcher",
  "symfony-finder",
+ "symfony-uid",
 ]
 
 [[package]]
@@ -3805,6 +3806,7 @@ name = "symfony-mime"
 version = "0.1.0"
 dependencies = [
  "egulias-email-validator",
+ "getrandom 0.4.3",
  "idna",
  "magic-db",
  "php2rust-date",

@@ -1,0 +1,832 @@
+//! EmailTest.php at symfony/mime v8.1.10. `assertSame()` of addresses and
+//! parts compares values. The serialization tests wait for PHP
+//! `serialize()` of e-mails; testSymfonySerialize needs symfony/serializer;
+//! testMissingHeaderDoesNotThrowError needs the Test/Constraint classes.
+//!
+//! Upstream: symfony/mime Tests/EmailTest.php
+
+use symfony_mime::address::AddressArg;
+use symfony_mime::part::{Body, DataPart, File, MultipartPart, Part, TextPart};
+use symfony_mime::stream::Stream;
+use symfony_mime::{Address, Email};
+
+use crate::common::{assert_matches_format, fixture};
+
+fn path(name: &str) -> String {
+    String::from_utf8(fixture(name)).unwrap()
+}
+
+/// `fopen($name, 'r')`.
+fn fopen(name: &str) -> Stream {
+    Stream::seekable(std::fs::File::open(path(name)).unwrap())
+}
+
+#[expect(
+    clippy::unnecessary_wraps,
+    reason = "a string body for text() and html()"
+)]
+fn s(value: &str) -> Option<Body> {
+    Some(value.into())
+}
+
+/// `(new Email())->from('me@example.com')->to('you@example.com')`.
+fn email() -> Email {
+    let mut e = Email::default();
+    e.from(["me@example.com"])
+        .unwrap()
+        .to(["you@example.com"])
+        .unwrap();
+    e
+}
+
+fn data(body: impl Into<Body>, name: Option<&str>) -> DataPart {
+    DataPart::new(body, name.map(str::as_bytes), None, None).unwrap()
+}
+
+fn inline(mut part: DataPart) -> DataPart {
+    part.as_inline();
+    part
+}
+
+fn text_part(body: &str) -> Part {
+    TextPart::new(body, Some("utf-8"), "plain", None)
+        .unwrap()
+        .into()
+}
+
+fn html_part(body: &str) -> Part {
+    TextPart::new(body, Some("utf-8"), "html", None)
+        .unwrap()
+        .into()
+}
+
+fn mixed(parts: Vec<Part>) -> Part {
+    MultipartPart::mixed(parts).into()
+}
+
+fn alternative(parts: Vec<Part>) -> Part {
+    MultipartPart::alternative(parts).into()
+}
+
+/// `$part->getParts()` of a multipart part.
+fn parts(part: &Part) -> Vec<Part> {
+    match part {
+        Part::Multipart(m) => m.get_parts().unwrap(),
+        other => panic!("not a multipart part: {}", other.class()),
+    }
+}
+
+/// `$part->getBody()` of a text part.
+fn text_body(part: &Part) -> Vec<u8> {
+    match part {
+        Part::Text(p) => p.get_body().unwrap(),
+        Part::Data(p) => p.get_body().unwrap(),
+        other => panic!("not a text part: {}", other.class()),
+    }
+}
+
+fn data_part(part: &Part) -> &DataPart {
+    match part {
+        Part::Data(p) => p,
+        other => panic!("not a data part: {}", other.class()),
+    }
+}
+
+const RELATED: &str = "Symfony\\Component\\Mime\\Part\\Multipart\\RelatedPart";
+const MIXED: &str = "Symfony\\Component\\Mime\\Part\\Multipart\\MixedPart";
+const ALTERNATIVE: &str = "Symfony\\Component\\Mime\\Part\\Multipart\\AlternativePart";
+
+/// `generateSomeParts()`: text, html, filePart, file, imagePart, image.
+struct SomeParts {
+    text: Part,
+    html: Part,
+    file_part: DataPart,
+    file: Stream,
+    image_part: DataPart,
+    image: Stream,
+}
+
+fn generate_some_parts() -> SomeParts {
+    let file = fopen("mimetypes/test");
+    let image = fopen("mimetypes/test.gif");
+    SomeParts {
+        text: text_part("text content"),
+        html: html_part("html content"),
+        file_part: data(file.clone(), None),
+        file,
+        image_part: data(image.clone(), Some("test.gif")),
+        image,
+    }
+}
+
+#[test]
+fn testSubject() {
+    let mut e = Email::default();
+    e.subject("Subject").unwrap();
+    assert_eq!(Some(b"Subject".to_vec()), e.get_subject());
+}
+
+#[test]
+fn testDate() {
+    let mut e = Email::default();
+    let d = php_date::DateTimeImmutable::now();
+    e.date(d.clone()).unwrap();
+    assert_eq!(Some(d), e.get_date());
+}
+
+#[test]
+fn testReturnPath() {
+    let mut e = Email::default();
+    e.return_path("fabien@symfony.com").unwrap();
+    assert_eq!(
+        Some(Address::new("fabien@symfony.com", "").unwrap()),
+        e.get_return_path()
+    );
+}
+
+#[test]
+fn testSender() {
+    let mut e = Email::default();
+    e.sender("fabien@symfony.com").unwrap();
+    assert_eq!(
+        Some(Address::new("fabien@symfony.com", "").unwrap()),
+        e.get_sender()
+    );
+
+    let fabien = Address::new("fabien@symfony.com", "").unwrap();
+    e.sender(fabien.clone()).unwrap();
+    assert_eq!(Some(fabien), e.get_sender());
+}
+
+#[test]
+fn testFromWithNoAddress() {
+    let mut e = Email::default();
+    let error = e.from(Vec::<AddressArg>::new()).unwrap_err();
+    assert!(error.is_a("Symfony\\Component\\Mime\\Exception\\LogicException"));
+}
+
+type Set = fn(&mut Email, Vec<AddressArg>) -> symfony_mime::Result<&mut Email>;
+type Get = fn(&Email) -> Vec<Address>;
+
+/// The body of testFrom, testReplyTo, testTo, testCc and testBcc.
+fn check_list(set: Set, add: Set, get: Get) {
+    let mut e = Email::default();
+    let helene = Address::new("helene@symfony.com", "").unwrap();
+    let thomas = Address::new("thomas@symfony.com", "Thomas").unwrap();
+    let caramel = Address::new("caramel@symfony.com", "").unwrap();
+    let fabien = Address::new("fabien@symfony.com", "").unwrap();
+    let lucas = Address::new("lucas@symfony.com", "").unwrap();
+
+    set(
+        &mut e,
+        vec![
+            "fabien@symfony.com".into(),
+            helene.clone().into(),
+            thomas.clone().into(),
+        ],
+    )
+    .unwrap();
+    let v = get(&e);
+    assert_eq!(3, v.len());
+    assert_eq!(fabien, v[0]);
+    assert_eq!(helene, v[1]);
+    assert_eq!(thomas, v[2]);
+
+    add(
+        &mut e,
+        vec!["lucas@symfony.com".into(), caramel.clone().into()],
+    )
+    .unwrap();
+    let v = get(&e);
+    assert_eq!(5, v.len());
+    assert_eq!(fabien, v[0]);
+    assert_eq!(helene, v[1]);
+    assert_eq!(thomas, v[2]);
+    assert_eq!(lucas, v[3]);
+    assert_eq!(caramel, v[4]);
+
+    let mut e = Email::default();
+    add(
+        &mut e,
+        vec!["lucas@symfony.com".into(), caramel.clone().into()],
+    )
+    .unwrap();
+    assert_eq!(2, get(&e).len());
+
+    let mut e = Email::default();
+    set(&mut e, vec!["lucas@symfony.com".into()]).unwrap();
+    set(&mut e, vec![caramel.clone().into()]).unwrap();
+    assert_eq!(vec![caramel], get(&e));
+}
+
+#[test]
+fn testFrom() {
+    check_list(Email::from, Email::add_from, Email::get_from);
+}
+
+#[test]
+fn testReplyTo() {
+    check_list(Email::reply_to, Email::add_reply_to, Email::get_reply_to);
+}
+
+#[test]
+fn testTo() {
+    check_list(Email::to, Email::add_to, Email::get_to);
+}
+
+#[test]
+fn testCc() {
+    check_list(Email::cc, Email::add_cc, Email::get_cc);
+}
+
+#[test]
+fn testBcc() {
+    check_list(Email::bcc, Email::add_bcc, Email::get_bcc);
+}
+
+#[test]
+fn testPriority() {
+    let mut e = Email::default();
+    assert_eq!(3, e.get_priority());
+
+    e.priority(1).unwrap();
+    assert_eq!(1, e.get_priority());
+    e.priority(10).unwrap();
+    assert_eq!(5, e.get_priority());
+    e.priority(-10).unwrap();
+    assert_eq!(1, e.get_priority());
+}
+
+#[test]
+fn testGenerateBodyThrowsWhenEmptyBody() {
+    let error = Email::default().get_body().unwrap_err();
+    assert!(error.is_a("LogicException"));
+}
+
+#[test]
+fn testGetBody() {
+    let mut e = Email::default();
+    let text = text_part("text content");
+    e.set_body(Some(text.clone()));
+    assert_eq!(text, e.get_body().unwrap());
+}
+
+#[test]
+fn testGenerateBodyWithTextOnly() {
+    let text = text_part("text content");
+    let mut e = email();
+    e.text(s("text content"), "utf-8").unwrap();
+    assert_eq!(text, e.get_body().unwrap());
+    assert_eq!(Some(&Body::from("text content")), e.get_text_body());
+}
+
+#[test]
+fn testGenerateBodyWithHtmlOnly() {
+    let html = html_part("html content");
+    let mut e = email();
+    e.html(s("html content"), "utf-8").unwrap();
+    assert_eq!(html, e.get_body().unwrap());
+    assert_eq!(Some(&Body::from("html content")), e.get_html_body());
+}
+
+#[test]
+fn testGenerateBodyWithTextAndHtml() {
+    let text = text_part("text content");
+    let html = html_part("html content");
+    let mut e = email();
+    e.html(s("html content"), "utf-8").unwrap();
+    e.text(s("text content"), "utf-8").unwrap();
+    assert_eq!(alternative(vec![text, html]), e.get_body().unwrap());
+}
+
+#[test]
+fn testGenerateBodyWithTextAndHtmlNotUtf8() {
+    let mut e = email();
+    e.html(s("html content"), "iso-8859-1").unwrap();
+    e.text(s("text content"), "iso-8859-1").unwrap();
+    assert_eq!(Some("iso-8859-1"), e.get_text_charset());
+    assert_eq!(Some("iso-8859-1"), e.get_html_charset());
+    assert_eq!(
+        alternative(vec![
+            TextPart::new("text content", Some("iso-8859-1"), "plain", None)
+                .unwrap()
+                .into(),
+            TextPart::new("html content", Some("iso-8859-1"), "html", None)
+                .unwrap()
+                .into(),
+        ]),
+        e.get_body().unwrap()
+    );
+}
+
+#[test]
+fn testGenerateBodyWithTextContentAndAttachedFile() {
+    let p = generate_some_parts();
+    let mut e = email();
+    e.add_part(data(p.file.clone(), None));
+    e.text(s("text content"), "utf-8").unwrap();
+    assert_eq!(
+        mixed(vec![p.text, p.file_part.into()]),
+        e.get_body().unwrap()
+    );
+}
+
+#[test]
+fn testGenerateBodyWithHtmlContentAndAttachedFile() {
+    let p = generate_some_parts();
+    let mut e = email();
+    e.add_part(data(p.file.clone(), None));
+    e.html(s("html content"), "utf-8").unwrap();
+    assert_eq!(
+        mixed(vec![p.html, p.file_part.into()]),
+        e.get_body().unwrap()
+    );
+}
+
+#[test]
+fn testGenerateBodyWithHtmlContentAndInlineImageNotreferenced() {
+    let p = generate_some_parts();
+    let image = fopen("mimetypes/test.gif");
+    let image_part = inline(data(image.clone(), None));
+    let mut e = email();
+    e.add_part(inline(data(image, None)));
+    e.html(s("html content"), "utf-8").unwrap();
+    assert_eq!(
+        mixed(vec![p.html, image_part.into()]),
+        e.get_body().unwrap()
+    );
+}
+
+#[test]
+fn testGenerateBodyWithAttachedFileOnly() {
+    let p = generate_some_parts();
+    let mut e = email();
+    e.add_part(data(p.file.clone(), None));
+    assert_eq!(mixed(vec![p.file_part.into()]), e.get_body().unwrap());
+}
+
+#[test]
+fn testGenerateBodyWithInlineImageOnly() {
+    let image = fopen("mimetypes/test.gif");
+    let image_part = inline(data(image.clone(), None));
+    let mut e = email();
+    e.add_part(inline(data(image, None)));
+    assert_eq!(mixed(vec![image_part.into()]), e.get_body().unwrap());
+}
+
+#[test]
+fn testGenerateBodyWithEmbeddedImageOnly() {
+    let image = fopen("mimetypes/test.gif");
+    let mut image_part = data(image.clone(), None);
+    let mut e = email();
+    e.add_part(inline(data(image, None)));
+    image_part.as_inline();
+    assert_eq!(mixed(vec![image_part.into()]), e.get_body().unwrap());
+}
+
+#[test]
+fn testGenerateBodyWithTextAndHtmlContentAndAttachedFile() {
+    let p = generate_some_parts();
+    let mut e = email();
+    e.html(s("html content"), "utf-8").unwrap();
+    e.text(s("text content"), "utf-8").unwrap();
+    e.add_part(data(p.file.clone(), None));
+    assert_eq!(
+        mixed(vec![alternative(vec![p.text, p.html]), p.file_part.into()]),
+        e.get_body().unwrap()
+    );
+}
+
+#[test]
+fn testGenerateBodyWithTextAndHtmlAndAttachedFileAndAttachedImageNotReferenced() {
+    let p = generate_some_parts();
+    let mut e = email();
+    e.html(s("html content"), "utf-8").unwrap();
+    e.text(s("text content"), "utf-8").unwrap();
+    e.add_part(data(p.file.clone(), None));
+    e.add_part(data(p.image.clone(), Some("test.gif")));
+    assert_eq!(
+        mixed(vec![
+            alternative(vec![p.text, p.html]),
+            p.file_part.into(),
+            p.image_part.into(),
+        ]),
+        e.get_body().unwrap()
+    );
+}
+
+#[test]
+fn testGenerateBodyWithTextAndAttachedFileAndAttachedImageNotReferenced() {
+    let p = generate_some_parts();
+    let mut e = email();
+    e.text(s("text content"), "utf-8").unwrap();
+    e.add_part(data(p.file.clone(), None));
+    e.add_part(data(p.image.clone(), Some("test.gif")));
+    assert_eq!(
+        mixed(vec![p.text, p.file_part.into(), p.image_part.into()]),
+        e.get_body().unwrap()
+    );
+}
+
+#[test]
+fn testGenerateBodyWithTextAndHtmlAndAttachedFileAndAttachedImageNotReferencedViaCid() {
+    let p = generate_some_parts();
+    let mut e = email();
+    let content = "html content <img src=\"test.gif\">";
+    e.html(s(content), "utf-8").unwrap();
+    e.text(s("text content"), "utf-8").unwrap();
+    e.add_part(data(p.file.clone(), None));
+    e.add_part(data(p.image.clone(), Some("test.gif")));
+    let fullhtml = html_part(content);
+    assert_eq!(
+        mixed(vec![
+            alternative(vec![p.text, fullhtml]),
+            p.file_part.into(),
+            p.image_part.into(),
+        ]),
+        e.get_body().unwrap()
+    );
+}
+
+#[test]
+fn testGenerateBodyWithTextAndHtmlAndAttachedFileAndAttachedImageReferencedViaCid() {
+    let p = generate_some_parts();
+    let mut e = email();
+    e.html(s("html content <img src=\"cid:test.gif\">"), "utf-8")
+        .unwrap();
+    e.text(s("text content"), "utf-8").unwrap();
+    e.add_part(data(p.file.clone(), None));
+    e.add_part(data(p.image.clone(), Some("test.gif")));
+    let body = e.get_body().unwrap();
+    assert_eq!(MIXED, body.class());
+    let related = parts(&body);
+    assert_eq!(2, related.len());
+    assert_eq!(RELATED, related[0].class());
+    assert_eq!(Part::from(p.file_part), related[1]);
+    let parts = parts(&related[0]);
+    assert_eq!(2, parts.len());
+    assert_eq!(ALTERNATIVE, parts[0].class());
+    let generated_html = &self::parts(&parts[0])[1];
+    let cid = format!("cid:{}", data_part(&parts[1]).get_content_id().unwrap());
+    let html = String::from_utf8(text_body(generated_html)).unwrap();
+    assert!(html.contains(&cid), "{html}");
+}
+
+#[test]
+fn testGenerateBodyWithTextAndHtmlAndAttachedFileAndAttachedImageReferencedViaCidAndContentId() {
+    let p = generate_some_parts();
+    let mut e = email();
+    e.text(s("text content"), "utf-8").unwrap();
+    e.add_part(data(p.file.clone(), None));
+    let img = data(p.image.clone(), Some("test.gif"));
+    let content = format!(
+        "html content <img src=\"cid:{}\">",
+        img.get_content_id().unwrap()
+    );
+    e.add_part(img);
+    e.html(s(&content), "utf-8").unwrap();
+    let body = e.get_body().unwrap();
+    assert_eq!(MIXED, body.class());
+    let related = parts(&body);
+    assert_eq!(2, related.len());
+    assert_eq!(RELATED, related[0].class());
+    assert_eq!(Part::from(p.file_part), related[1]);
+    let parts = parts(&related[0]);
+    assert_eq!(2, parts.len());
+    assert_eq!(ALTERNATIVE, parts[0].class());
+}
+
+#[test]
+fn testGenerateBodyWithHtmlAndInlinedImageTwiceReferencedViaCid() {
+    // inline image (twice) referenced in the HTML content
+    let content = "html content <img src=\"cid:test.gif\">";
+    let r = Stream::memory(content);
+    r.rewind().unwrap();
+
+    let mut e = email();
+    e.html(Some(r.into()), "utf-8").unwrap();
+    // embedding the same image twice results in one image only in the email
+    let image = fopen("mimetypes/test.gif");
+    e.add_part(inline(data(image.clone(), Some("test.gif"))));
+    e.add_part(inline(data(image.clone(), Some("test.gif"))));
+    let body = e.get_body().unwrap();
+    assert_eq!(RELATED, body.class());
+    // 2 parts only, not 3 (text + embedded image once)
+    let p = parts(&body);
+    assert_eq!(2, p.len());
+    assert_matches_format(
+        "html content <img src=3D\"cid:%s@symfony\">",
+        &String::from_utf8(p[0].body_to_string().unwrap()).unwrap(),
+    );
+
+    let mut e = email();
+    e.html(s("<div background=\"cid:test.gif\"></div>"), "utf-8")
+        .unwrap();
+    e.add_part(inline(data(image, Some("test.gif"))));
+    let body = e.get_body().unwrap();
+    assert_eq!(RELATED, body.class());
+    let p = parts(&body);
+    assert_eq!(2, p.len());
+    assert_matches_format(
+        "<div background=3D\"cid:%s@symfony\"></div>",
+        &String::from_utf8(p[0].body_to_string().unwrap()).unwrap(),
+    );
+}
+
+#[test]
+fn testInlinedPartReferencedViaCidPreservesFilename() {
+    let image = fopen("mimetypes/test.gif");
+    let mut e = email();
+    e.html(s("html content <img src=\"cid:logo-image.gif\">"), "utf-8")
+        .unwrap();
+    e.add_part(inline(data(image, Some("logo-image.gif"))));
+
+    let body = e.get_body().unwrap();
+    assert_eq!(RELATED, body.class());
+    let parts = parts(&body);
+    let inline_part = data_part(&parts[1]);
+
+    assert_eq!(Some(&b"logo-image.gif"[..]), inline_part.get_name());
+    let headers = String::from_utf8(
+        inline_part
+            .get_prepared_headers()
+            .unwrap()
+            .to_string()
+            .unwrap(),
+    )
+    .unwrap();
+    assert!(headers.contains("name=logo-image.gif"), "{headers}");
+    let by_cid = format!("name={}", inline_part.get_content_id().unwrap());
+    assert!(!headers.contains(&by_cid), "{headers}");
+}
+
+fn gif(name: &str) -> DataPart {
+    inline(data(fopen("mimetypes/test.gif"), Some(name)))
+}
+
+#[test]
+fn testGenerateBodyWithInlinedImagesWhoseCidNamesArePrefixesOfEachOther() {
+    // "logo" is a strict prefix of "logo_2", the shorter one is added first
+    let mut e = email();
+    e.html(
+        s("html content <img src=\"cid:logo\"> <img src=\"cid:logo_2\">"),
+        "utf-8",
+    )
+    .unwrap();
+    e.add_part(gif("logo"));
+    e.add_part(gif("logo_2"));
+    assert_inlined_images_are_referenced_via_their_content_id(&e, 2);
+
+    // same pair, the longer one is added first
+    let mut e = email();
+    e.html(
+        s("html content <img src=\"cid:logo\"> <img src=\"cid:logo_2\">"),
+        "utf-8",
+    )
+    .unwrap();
+    e.add_part(gif("logo_2"));
+    e.add_part(gif("logo"));
+    assert_inlined_images_are_referenced_via_their_content_id(&e, 2);
+}
+
+#[test]
+fn testGenerateBodyWithInlinedImagesWhoseCidNamesAreNested() {
+    let mut e = email();
+    e.html(
+        s("html content <img src=\"cid:logo\"> <img src=\"cid:logo_2\"> <img src=\"cid:logo_2_3\">"),
+        "utf-8",
+    )
+    .unwrap();
+    e.add_part(gif("logo"));
+    e.add_part(gif("logo_2"));
+    e.add_part(gif("logo_2_3"));
+    assert_inlined_images_are_referenced_via_their_content_id(&e, 3);
+}
+
+#[test]
+fn testGenerateBodyWithInlinedImagesWhoseCidNamesDoNotCollide() {
+    let mut e = email();
+    e.html(
+        s("html content <img src=\"cid:one.gif\"> <img src=\"cid:two.gif\">"),
+        "utf-8",
+    )
+    .unwrap();
+    e.add_part(gif("one.gif"));
+    e.add_part(gif("two.gif"));
+    assert_inlined_images_are_referenced_via_their_content_id(&e, 2);
+}
+
+#[test]
+fn testGenerateBodyWithInlinedImageReferencedByAContentIdPrefixedByAnotherName() {
+    let mut e = email();
+    e.html(
+        s("html content <img src=\"cid:logo\"> <img src=\"cid:logo@example.com\">"),
+        "utf-8",
+    )
+    .unwrap();
+    e.add_part(gif("logo"));
+    let mut by_id = data(fopen("mimetypes/test.gif"), None);
+    by_id
+        .set_content_id("logo@example.com")
+        .unwrap()
+        .as_inline();
+    e.add_part(by_id);
+    assert_inlined_images_are_referenced_via_their_content_id(&e, 2);
+}
+
+/// `preg_match_all('/cid:([^"\s>]++)/', $html)`: the ids.
+fn cid_references(html: &[u8]) -> Vec<Vec<u8>> {
+    let mut ids = Vec::new();
+    let mut i = 0;
+    while let Some(at) = html[i..].windows(4).position(|w| w == b"cid:") {
+        let start = i + at + 4;
+        let len = html[start..]
+            .iter()
+            .position(|&b| b == b'"' || b == b'>' || b.is_ascii_whitespace() || b == 0x0b)
+            .unwrap_or(html.len() - start);
+        if len > 0 {
+            ids.push(html[start..start + len].to_vec());
+        }
+        i = start + len;
+    }
+    ids
+}
+
+fn assert_inlined_images_are_referenced_via_their_content_id(e: &Email, expected_images: usize) {
+    let body = e.get_body().unwrap();
+    assert_eq!(RELATED, body.class());
+    let mut parts = parts(&body);
+    let html_part = parts.remove(0);
+    assert_eq!(expected_images, parts.len());
+
+    let content_ids: Vec<Vec<u8>> = parts
+        .iter()
+        .map(|p| data_part(p).get_content_id().unwrap().into_bytes())
+        .collect();
+    let matches = cid_references(&text_body(&html_part));
+    assert_eq!(expected_images, matches.len());
+    for content_id in &matches {
+        assert!(
+            content_ids.contains(content_id),
+            "\"cid:{}\" does not reference any related part.",
+            String::from_utf8_lossy(content_id)
+        );
+    }
+    let mut unique = matches;
+    unique.sort();
+    unique.dedup();
+    assert_eq!(
+        expected_images,
+        unique.len(),
+        "Several references point to the same related part."
+    );
+}
+
+#[test]
+fn testAttachments() {
+    // inline part
+    let name = path("mimetypes/test");
+    let contents = std::fs::read(&name).unwrap();
+    let file = fopen("mimetypes/test");
+    let att = data(file.clone(), Some("test"));
+    let inline_part = inline(data(contents.clone(), Some("test")));
+    let mut e = Email::default();
+    e.add_part(data(file, Some("test")));
+    e.add_part(inline(data(contents, Some("test"))));
+    assert_eq!(vec![att, inline_part], e.get_attachments());
+
+    // inline part from path
+    let att = DataPart::from_path(&name, Some(b"test"), None).unwrap();
+    let inline_part = inline(DataPart::from_path(&name, Some(b"test"), None).unwrap());
+    let mut e = Email::default();
+    e.add_part(data(File::new(&name, None), None));
+    e.add_part(inline(data(File::new(&name, None), None)));
+    let attachments = e.get_attachments();
+    assert_eq!(
+        vec![
+            att.body_to_string().unwrap(),
+            inline_part.body_to_string().unwrap()
+        ],
+        attachments
+            .iter()
+            .map(|a| a.body_to_string().unwrap())
+            .collect::<Vec<_>>()
+    );
+    assert_eq!(
+        vec![
+            att.get_prepared_headers().unwrap(),
+            inline_part.get_prepared_headers().unwrap()
+        ],
+        attachments
+            .iter()
+            .map(|a| a.get_prepared_headers().unwrap())
+            .collect::<Vec<_>>()
+    );
+}
+
+#[test]
+fn testHtmlBodyAcceptedTypes() {
+    let mut email = Email::default();
+
+    email.html(s("foo"), "utf-8").unwrap();
+    assert_eq!(Some(&Body::from("foo")), email.get_html_body());
+
+    email.html(None, "utf-8").unwrap();
+    assert_eq!(None, email.get_html_body());
+
+    let contents = std::fs::read(path("mimetypes/test")).unwrap();
+    email.html(Some(contents.clone().into()), "utf-8").unwrap();
+    assert_eq!(Some(&Body::from(contents)), email.get_html_body());
+}
+
+#[test]
+fn testTextBodyAcceptedTypes() {
+    let mut email = Email::default();
+
+    email.text(s("foo"), "utf-8").unwrap();
+    assert_eq!(Some(&Body::from("foo")), email.get_text_body());
+
+    email.text(None, "utf-8").unwrap();
+    assert_eq!(None, email.get_text_body());
+
+    let contents = std::fs::read(path("mimetypes/test")).unwrap();
+    email.text(Some(contents.clone().into()), "utf-8").unwrap();
+    assert_eq!(Some(&Body::from(contents)), email.get_text_body());
+}
+
+#[test]
+fn testBodyCache() {
+    let mut email = Email::default();
+    email.from(["fabien@symfony.com"]).unwrap();
+    email.to(["fabien@symfony.com"]).unwrap();
+    email.text(s("foo"), "utf-8").unwrap();
+    let body1 = email.get_body().unwrap();
+    let body2 = email.get_body().unwrap();
+    // the same object: the cached body is given back
+    assert_eq!(Some(&body1), email.get_cached_body().as_ref());
+    assert_eq!(
+        body1, body2,
+        "The two bodies must reference the same object, so the body cache ensures that the hash for the DKIM signature is unique."
+    );
+
+    let mut email = Email::default();
+    email.from(["fabien@symfony.com"]).unwrap();
+    email.to(["fabien@symfony.com"]).unwrap();
+    email.text(s("foo"), "utf-8").unwrap();
+    let body1 = email.get_body().unwrap();
+    email.html(s("<b>bar</b>"), "utf-8").unwrap(); // We change a part to reset the body cache.
+    assert_eq!(None, email.get_cached_body());
+    let body2 = email.get_body().unwrap();
+    assert_ne!(
+        body1, body2,
+        "The two bodies must not reference the same object, so the body cache does not ensure that the hash for the DKIM signature is unique."
+    );
+}
+
+#[test]
+fn testInvalidBodyWithEmptyEmail() {
+    let error = Email::default().ensure_validity().unwrap_err();
+    assert!(error.is_a("LogicException"));
+    assert_eq!(
+        "A message must have a text or an HTML part or attachments.",
+        error.message()
+    );
+}
+
+fn valid_email() -> Email {
+    let mut email = Email::default();
+    email
+        .to(["test@example.com"])
+        .unwrap()
+        .from(["test@example.com"])
+        .unwrap();
+    email
+}
+
+#[test]
+fn testBodyWithTextIsValid() {
+    let mut email = valid_email();
+    email.text(s("foo"), "utf-8").unwrap();
+    email.ensure_validity().unwrap();
+}
+
+#[test]
+fn testBodyWithHtmlIsValid() {
+    let mut email = valid_email();
+    email.html(s("foo"), "utf-8").unwrap();
+    email.ensure_validity().unwrap();
+}
+
+#[test]
+fn testEmptyBodyWithAttachmentsIsValid() {
+    let mut email = valid_email();
+    email.add_part(data("foo", None));
+    email.ensure_validity().unwrap();
+}
+
+#[test]
+fn testSetBodyIsValid() {
+    let mut email = valid_email();
+    email.set_body(Some(text_part("foo")));
+    email.ensure_validity().unwrap();
+}
