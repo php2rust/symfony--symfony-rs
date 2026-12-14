@@ -11,6 +11,7 @@
 #![forbid(unsafe_code)]
 
 pub mod address;
+pub mod body_renderer_interface;
 pub mod character_stream;
 pub mod crypto;
 #[cfg(feature = "dependency-injection")]
@@ -34,6 +35,7 @@ pub mod stream;
 pub mod test;
 
 pub use address::Address;
+pub use body_renderer_interface::BodyRendererInterface;
 pub use email::Email;
 pub use exception::{Class, Error, Result};
 pub use file_binary_mime_type_guesser::FileBinaryMimeTypeGuesser;

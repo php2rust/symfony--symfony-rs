@@ -10,6 +10,7 @@ members = [
     "crates/web-link",
     "crates/uid",
     "crates/messenger",
+    "crates/mailer",
     "crates/clock",
     "crates/string",
     "crates/console",

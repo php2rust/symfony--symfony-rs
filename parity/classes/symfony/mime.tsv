@@ -1,6 +1,6 @@
 # symfony/mime at 8d1232052c9cdef170ed9608b3147bca4f61ff69: upstream file	classes	code lines	status	rust files
 Address.php	Address	90	ported	crates/mime/src/address.rs
-BodyRendererInterface.php	BodyRendererInterface	5	pending	
+BodyRendererInterface.php	BodyRendererInterface	5	ported	crates/mime/src/body_renderer_interface.rs
 CharacterStream.php	CharacterStream	168	ported	crates/mime/src/character_stream.rs
 Crypto/DkimOptions.php	DkimOptions	44	ported	crates/mime/src/crypto/dkim_options.rs
 Crypto/DkimSigner.php	DkimSigner	173	ported	crates/mime/src/crypto/dkim_signer.rs

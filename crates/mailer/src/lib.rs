@@ -1,0 +1,24 @@
+//! Port of the symfony/mailer component: envelopes, sent messages, the
+//! mailer events, the transports (null, round-robin, failover, routing by
+//! `X-Transport`), DSNs and the `Mailer`.
+//!
+//! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
+//!
+//! Upstream: none
+
+pub mod envelope;
+pub mod event;
+pub mod event_listener;
+pub mod exception;
+pub mod mailer;
+pub mod sent_message;
+pub mod shared;
+pub mod transport;
+pub mod transport_factory;
+
+pub use envelope::Envelope;
+pub use exception::{Error, Result};
+pub use mailer::{Mailer, MailerInterface};
+pub use sent_message::SentMessage;
+pub use shared::{EnvelopeRef, SharedMessage};
+pub use transport_factory::Transport;

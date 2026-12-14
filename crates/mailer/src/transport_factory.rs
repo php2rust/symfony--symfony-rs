@@ -1,0 +1,249 @@
+//! Port of Symfony\Component\Mailer\Transport.php: builds a transport from
+//! a DSN string, with `failover(...)` and `roundrobin(...)` groups.
+//!
+//! No bridge is ported, so the default factories are the null factory
+//! only: the SMTP, sendmail and native factories come with their
+//! transports.
+//!
+//! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
+//!
+//! Upstream: symfony/mailer Transport.php
+
+use std::sync::Arc;
+
+use php_value::{Key, Value};
+use psr_log::LoggerInterface;
+use symfony_event_dispatcher_contracts::EventDispatcherInterface;
+
+use crate::exception::{Error, Result};
+use crate::transport::abstract_transport_factory::AbstractTransportFactory;
+use crate::transport::dsn::Dsn;
+use crate::transport::null_transport_factory::NullTransportFactory;
+use crate::transport::round_robin_transport::{Kind, RoundRobinTransport};
+use crate::transport::transport_factory_interface::SharedTransportFactory;
+use crate::transport::transport_interface::SharedTransport;
+use crate::transport::transports::Transports;
+
+/// The group keywords, in the order upstream tries them.
+const KEYWORDS: [(&str, Kind); 2] = [
+    ("failover", Kind::Failover),
+    ("roundrobin", Kind::RoundRobin),
+];
+
+/// `final class Transport`.
+#[derive(Clone)]
+pub struct Transport {
+    factories: Vec<SharedTransportFactory>,
+}
+
+impl std::fmt::Debug for Transport {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("Transport")
+            .field("factories", &self.factories.len())
+            .finish()
+    }
+}
+
+impl Transport {
+    /// `new Transport($factories)`.
+    pub fn new(factories: Vec<SharedTransportFactory>) -> Self {
+        Self { factories }
+    }
+
+    /// `Transport::fromDsn($dsn, $dispatcher, $client, $logger)`.
+    ///
+    /// # Errors
+    ///
+    /// What [`Transport::from_string`] throws.
+    pub fn from_dsn(
+        dsn: &str,
+        dispatcher: Option<Arc<dyn EventDispatcherInterface>>,
+        logger: Option<Arc<dyn LoggerInterface>>,
+    ) -> Result<SharedTransport> {
+        Self::new(Self::get_default_factories(dispatcher, logger)).from_string(dsn)
+    }
+
+    /// `Transport::fromDsns($dsns, $dispatcher, $client, $logger)`.
+    ///
+    /// # Errors
+    ///
+    /// What [`Transport::from_strings`] throws.
+    pub fn from_dsns(
+        dsns: Vec<(String, String)>,
+        dispatcher: Option<Arc<dyn EventDispatcherInterface>>,
+        logger: Option<Arc<dyn LoggerInterface>>,
+    ) -> Result<Transports> {
+        Self::new(Self::get_default_factories(dispatcher, logger)).from_strings(dsns)
+    }
+
+    /// `fromStrings($dsns)`: a transport by name.
+    ///
+    /// # Errors
+    ///
+    /// What [`Transport::from_string`] and `new Transports()` throw.
+    #[expect(clippy::wrong_self_convention, reason = "upstream's method name")]
+    pub fn from_strings(&self, dsns: Vec<(String, String)>) -> Result<Transports> {
+        let mut transports = Vec::with_capacity(dsns.len());
+        for (name, dsn) in dsns {
+            transports.push((name, self.from_string(&dsn)?));
+        }
+        Transports::new(transports)
+    }
+
+    /// `fromString($dsn)`.
+    ///
+    /// # Errors
+    ///
+    /// The `InvalidArgumentException` for an invalid DSN or text after it,
+    /// and what the factories throw.
+    #[expect(clippy::wrong_self_convention, reason = "upstream's method name")]
+    pub fn from_string(&self, dsn: &str) -> Result<SharedTransport> {
+        let (transport, offset) = self.parse_dsn(dsn.as_bytes(), 0)?;
+        if offset != dsn.len() {
+            return Err(Error::invalid_argument(
+                "The mailer DSN has some garbage at the end.",
+            ));
+        }
+        Ok(transport)
+    }
+
+    /// `parseDsn($dsn, $offset)`: the transport and the offset after it.
+    fn parse_dsn(&self, dsn: &[u8], offset: usize) -> Result<(SharedTransport, usize)> {
+        let mut offset = offset;
+        for (name, kind) in KEYWORDS {
+            let keyword = format!("{name}(");
+            if dsn
+                .get(offset..)
+                .is_some_and(|rest| rest.starts_with(keyword.as_bytes()))
+            {
+                offset += keyword.len() - 1;
+                // preg_match('{\(([^()]|(?R))*\)}A', ...): a balanced group
+                if !balanced_group_at(dsn, offset) {
+                    continue;
+                }
+                offset += 1;
+                let mut args = Vec::new();
+                loop {
+                    let (arg, next) = self.parse_dsn(dsn, offset)?;
+                    offset = next;
+                    args.push(arg);
+                    if offset == dsn.len() {
+                        break;
+                    }
+                    offset += 1;
+                    if dsn[offset - 1] == b')' {
+                        break;
+                    }
+                }
+                let query = php_value::vars::parse_str(dsn.get(offset + 1..).unwrap_or_default());
+                let period = query
+                    .get(&Key::from("retry_period"))
+                    .cloned()
+                    .unwrap_or(Value::Null);
+                let transport = if period.is_truthy() {
+                    // (int) $period; 'retry_period='.$period ("Array" for
+                    // an array)
+                    let length = period
+                        .to_php_string()
+                        .map_or("Array".len(), |text| text.len());
+                    let transport = Self::group(kind, args, Some(php_value::ops::to_int(&period)))?;
+                    (transport, offset + "retry_period=".len() + length + 1)
+                } else {
+                    (Self::group(kind, args, None)?, offset)
+                };
+                return Ok(transport);
+            }
+        }
+
+        // preg_match('{(\w+)\(}A', ...)
+        let word = dsn
+            .get(offset..)
+            .unwrap_or_default()
+            .iter()
+            .take_while(|b| b.is_ascii_alphanumeric() || **b == b'_')
+            .count();
+        if word > 0 && dsn.get(offset + word) == Some(&b'(') {
+            let names: Vec<&str> = KEYWORDS.iter().map(|(name, _)| *name).collect();
+            return Err(Error::invalid_argument(format!(
+                "The \"{}\" keyword is not valid (valid ones are \"{}\"), ",
+                String::from_utf8_lossy(&dsn[offset..offset + word]),
+                names.join("\", \"")
+            )));
+        }
+
+        // strcspn($dsn, ' )', $offset)
+        let rest = dsn.get(offset..).unwrap_or_default();
+        let pos = rest
+            .iter()
+            .take_while(|b| **b != b' ' && **b != b')')
+            .count();
+        if pos > 0 {
+            let part = String::from_utf8_lossy(&rest[..pos]);
+            return Ok((
+                self.from_dsn_object(&Dsn::from_string(&part)?)?,
+                offset + pos,
+            ));
+        }
+        let part = String::from_utf8_lossy(rest);
+        Ok((self.from_dsn_object(&Dsn::from_string(&part)?)?, dsn.len()))
+    }
+
+    fn group(
+        kind: Kind,
+        args: Vec<SharedTransport>,
+        period: Option<i64>,
+    ) -> Result<SharedTransport> {
+        Ok(Arc::new(match kind {
+            Kind::Failover => RoundRobinTransport::failover(args, period, None)?,
+            Kind::RoundRobin => RoundRobinTransport::new(args, period, None)?,
+        }))
+    }
+
+    /// `fromDsnObject($dsn)`: the transport of the first factory that
+    /// supports the DSN.
+    ///
+    /// # Errors
+    ///
+    /// The `UnsupportedSchemeException` when no factory supports it, and
+    /// what the factory throws.
+    #[expect(clippy::wrong_self_convention, reason = "upstream's method name")]
+    pub fn from_dsn_object(&self, dsn: &Dsn) -> Result<SharedTransport> {
+        for factory in &self.factories {
+            if factory.supports(dsn) {
+                return factory.create(dsn);
+            }
+        }
+        Err(Error::unsupported_scheme(dsn, None, &[]))
+    }
+
+    /// `Transport::getDefaultFactories($dispatcher, $client, $logger)`.
+    pub fn get_default_factories(
+        dispatcher: Option<Arc<dyn EventDispatcherInterface>>,
+        logger: Option<Arc<dyn LoggerInterface>>,
+    ) -> Vec<SharedTransportFactory> {
+        let base = AbstractTransportFactory::new(dispatcher, logger);
+        vec![Arc::new(NullTransportFactory::new(base))]
+    }
+}
+
+/// Whether a parenthesized group with balanced parentheses starts at
+/// `offset`.
+fn balanced_group_at(dsn: &[u8], offset: usize) -> bool {
+    if dsn.get(offset) != Some(&b'(') {
+        return false;
+    }
+    let mut depth = 0usize;
+    for &byte in &dsn[offset..] {
+        match byte {
+            b'(' => depth += 1,
+            b')' => {
+                depth -= 1;
+                if depth == 0 {
+                    return true;
+                }
+            }
+            _ => {}
+        }
+    }
+    false
+}
