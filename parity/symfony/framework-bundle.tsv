@@ -955,8 +955,8 @@ Tests/Functional/TestServiceContainerTest.php	TestServiceContainerTest::testThat
 Tests/Functional/TestServiceContainerTest.php	TestServiceContainerTest::testThrowsExceptionWhenNonSharedServiceIsReplacedByNonCallable	ported	crates/framework-bundle/tests/test_service_container_test.rs::testThrowsExceptionWhenNonSharedServiceIsReplacedByNonCallable
 Tests/Functional/TranslationDebugCommandTest.php	TranslationDebugCommandTest::testDumpAllTrans	pending	
 Tests/Functional/TypeInfoTest.php	TypeInfoTest::testComponent	pending	
-Tests/Functional/UidTest.php	UidTest::testArgumentValueResolverDisabled	pending	
-Tests/Functional/UidTest.php	UidTest::testArgumentValueResolverEnabled	pending	
+Tests/Functional/UidTest.php	UidTest::testArgumentValueResolverDisabled	ported	crates/framework-bundle/tests/uid_test.rs::testArgumentValueResolverDisabled
+Tests/Functional/UidTest.php	UidTest::testArgumentValueResolverEnabled	ported	crates/framework-bundle/tests/uid_test.rs::testArgumentValueResolverEnabled
 Tests/Kernel/MicroKernelTraitTest.php	MicroKernelTraitTest::test	ported	crates/framework-bundle/tests/micro_kernel_trait.rs::test
 Tests/Kernel/MicroKernelTraitTest.php	MicroKernelTraitTest::testAllowedEnvsRestrictsKnownEnvs	ported	crates/framework-bundle/tests/micro_kernel_trait.rs::testAllowedEnvsRestrictsKnownEnvs
 Tests/Kernel/MicroKernelTraitTest.php	MicroKernelTraitTest::testAllowedEnvsThrowsWhenCurrentEnvNotAllowed	ported	crates/framework-bundle/tests/micro_kernel_trait.rs::testAllowedEnvsThrowsWhenCurrentEnvNotAllowed

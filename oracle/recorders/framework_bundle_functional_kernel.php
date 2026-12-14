@@ -491,6 +491,17 @@ $cases = [
         // HttpClientTest's runs, each with a client of its own.
         'http_client_runs' => true,
     ],
+    'Uid' => [
+        // The TestBundle routes load UidController.
+        'requires' => ['symfony/browser-kit', 'symfony/uid'],
+        'var_dir' => 'FBUidTest',
+        'kernels' => [
+            'config_disabled.yml' => ['config_disabled.yml', 'fbuidtestuid', false],
+            'config_enabled.yml' => ['config_enabled.yml', 'fbuidtestuid', false],
+        ],
+        // UidTest's requests, with fixed ids instead of new ones.
+        'uid_runs' => true,
+    ],
     'ConsoleProfiler' => [
         'requires' => ['symfony/console', 'symfony/stopwatch'],
         'var_dir' => 'FBConsoleProfilerTest',
@@ -551,7 +562,7 @@ $root = static fn (string $s): string => str_replace([$tmp, $app, '/work/upstrea
 $kernels = [];
 foreach ($case['kernels'] as $key => [$rootConfig, $environment, $debug]) {
     // WebTestCase::createClient() runs the kernel in web mode.
-    if (isset($case['requests']) || isset($case['sessions']) || isset($case['logins']) || isset($case['cache_attribute']) || isset($case['profiler_runs']) || isset($case['http_client_runs'])) {
+    if (isset($case['requests']) || isset($case['sessions']) || isset($case['logins']) || isset($case['cache_attribute']) || isset($case['profiler_runs']) || isset($case['http_client_runs']) || isset($case['uid_runs'])) {
         $_SERVER['APP_RUNTIME_MODE'] = 'web=1';
     }
     $kernelClass = $case['kernel_class'] ?? AppKernel::class;
@@ -940,6 +951,49 @@ foreach ($case['kernels'] as $key => [$rootConfig, $environment, $debug]) {
         $client->getContainer()->get('test.service_container')->set(Symfony\Contracts\HttpClient\HttpClientInterface::class, new Symfony\Component\HttpClient\MockHttpClient(new Symfony\Component\HttpClient\Response\MockResponse('Request Mocked successfully!')));
         $client->request('GET', '/http_client_mock');
         $kernels[$key]['http_client_runs']['mock'] = [$client->getResponse()->getStatusCode(), $client->getResponse()->getContent()];
+        $runKernel->shutdown();
+    }
+    // UidTest: with catchExceptions(false) the exception of the disabled
+    // resolver, else per request [path, status, content]. The ids are
+    // fixed: the test makes new ones.
+    if (isset($case['uid_runs'])) {
+        $uuidV1 = new Symfony\Component\Uid\UuidV1('a9cbf4d0-0b1e-11ef-9262-0242ac120002');
+        $uuidV4 = new Symfony\Component\Uid\UuidV4('1d6d0a3c-7b3f-4d8e-9b1a-2f3c4d5e6f70');
+        $uuidV6 = new Symfony\Component\Uid\UuidV6('1ef0b1e9-cbf4-6d00-9262-0242ac120002');
+        $ulid = new Symfony\Component\Uid\Ulid('01J9Q8ZK3V5N6M7P8R9S0T1W2X');
+        $runKernel = new $kernelClass($varDir, $testCase, $rootConfig, $environment, $debug);
+        $runKernel->boot();
+        $client = $runKernel->getContainer()->get('test.client');
+        if ('config_disabled.yml' === $key) {
+            $client->catchExceptions(false);
+            try {
+                $client->request('GET', '/1/uuid-v1/'.$uuidV1);
+                $kernels[$key]['uid_runs'] = ['no exception', $client->getResponse()->getStatusCode()];
+            } catch (Throwable $e) {
+                $kernels[$key]['uid_runs'] = [$e::class, $e->getMessage()];
+            }
+        } else {
+            foreach ([
+                '/1/uuid-v1/'.$uuidV1,
+                '/1/uuid-v1/'.$uuidV1->toBase58(),
+                '/1/uuid-v1/'.$uuidV1->toRfc4122(),
+                '/1/uuid-v1/'.$uuidV4,
+                '/2/ulid/'.$ulid->toBase58(),
+                '/2/ulid/'.$ulid,
+                '/2/ulid/'.$ulid->toRfc4122(),
+                '/3/uuid-v1/'.$uuidV1->toBase32(),
+                '/3/uuid-v1/'.$uuidV1,
+                '/3/uuid-v1/'.$uuidV1->toBase58(),
+                '/3/uuid-v1/'.$uuidV6->toBase32(),
+                '/4/uuid-v1/'.$uuidV1.'/custom-uid/'.$ulid->toRfc4122(),
+                '/4/uuid-v1/'.$uuidV1->toBase58().'/custom-uid/'.$ulid->toBase58(),
+                '/4/uuid-v1/'.$uuidV4.'/custom-uid/'.$ulid,
+            ] as $path) {
+                $client->request('GET', $path);
+                $response = $client->getResponse();
+                $kernels[$key]['uid_runs'][] = [$path, $response->getStatusCode(), 200 === $response->getStatusCode() ? $response->getContent() : null];
+            }
+        }
         $runKernel->shutdown();
     }
     // The completions of a command, as CommandCompletionTester gives them.
