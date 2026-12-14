@@ -12,8 +12,10 @@
 //! goes through the parameter's declared type as PHP passes an argument
 //! without `strict_types` (`"007"` to an `int` gives `7`).
 //!
-//! Not ported yet: the interactive attributes (`#[Ask]`, `#[AskChoice]`,
-//! `#[Interact]`), `#[MapInput]`, and signals.
+//! The interactive attributes (`#[Ask]`, `#[AskChoice]` on an argument,
+//! `#[Interact]` on a method the callable's class declares in
+//! [`Function::methods`]) run before the command when the input is
+//! interactive. Not ported yet: signals.
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
@@ -27,6 +29,7 @@ use php_value::reflection::types::{Scope, coerce};
 use crate::application::ApplicationHandle;
 use crate::argument_resolver::argument_resolver::{ArgumentResolver, ArgumentResolverInterface};
 use crate::attribute::argument::Argument;
+use crate::attribute::interact::{ClassMethod, Interact, InteractiveAttribute};
 use crate::attribute::map_input::MapInput;
 use crate::attribute::option::Option as OptionAttribute;
 use crate::attribute::reflection::reflection_member::{
@@ -36,6 +39,7 @@ use crate::command::command::Command;
 use crate::exception::{ConsoleError, Result};
 use crate::input::input::Input;
 use crate::input::input_definition::InputDefinition;
+use crate::interaction::interaction::{Interaction, Owner};
 use crate::output::output::OutputInterface;
 
 /// `InputInterface::class`.
@@ -104,6 +108,9 @@ pub struct Invocation<'a> {
     pub command: &'a Command,
     /// `$this->command->getApplication()`.
     pub application: Option<ApplicationHandle>,
+    /// `$this` of the callable, if it is a PHP value (for an
+    /// `#[Interact]` method of a `#[MapInput]` class: the input object).
+    pub this: Option<Value>,
     /// One per parameter (a variadic one gets all that remain).
     pub arguments: Vec<Arg>,
 }
@@ -133,6 +140,9 @@ pub struct Function {
     pub class_attribute: Option<crate::attribute::as_command::AsCommand>,
     /// `#[AsCommand]` on the method.
     pub method_attribute: Option<crate::attribute::as_command::AsCommand>,
+    /// The methods of the class it is called in
+    /// (`getClosureCalledClass()->getMethods()`), as far as declared.
+    pub methods: Vec<ClassMethod>,
     code: FunctionCode,
 }
 
@@ -160,6 +170,7 @@ impl Function {
             callable: None,
             class_attribute: None,
             method_attribute: None,
+            methods: Vec::new(),
             code: Arc::new(code),
         }
     }
@@ -183,6 +194,7 @@ impl Function {
             callable: None,
             class_attribute: None,
             method_attribute: None,
+            methods: Vec::new(),
             code: Arc::new(code),
         }
     }
@@ -194,6 +206,14 @@ impl Function {
             self.source.this_class = Some(object.class().to_owned());
         }
         self.source.this = Some(this);
+        self
+    }
+
+    /// The methods of the callable's class (`#[Interact]` ones among
+    /// them).
+    #[must_use]
+    pub fn with_methods(mut self, methods: Vec<ClassMethod>) -> Self {
+        self.methods = methods;
         self
     }
 
@@ -248,12 +268,13 @@ impl InvokableCommand {
         input: &mut Input,
         output: &mut dyn OutputInterface,
     ) -> Result<i64> {
-        let arguments = self.get_parameters(command, input)?;
+        let arguments = self.get_parameters(&self.invokable, command, input)?;
         let mut invocation = Invocation {
             input,
             output,
             command,
             application: command.get_application().cloned(),
+            this: self.invokable.source.this.clone(),
             arguments,
         };
         let status_code = self.invokable.call(&mut invocation)?;
@@ -317,9 +338,77 @@ impl InvokableCommand {
         self.invokable.callable.as_ref()
     }
 
-    /// `getParameters($function, $input, $output)`.
-    fn get_parameters(&self, command: &Command, input: &Input) -> Result<Vec<Arg>> {
+    /// `isInteractive()`: whether an argument or a method has an
+    /// interactive attribute.
+    ///
+    /// # Errors
+    ///
+    /// What reading the attributes throws.
+    pub fn is_interactive(&self) -> Result<bool> {
+        Ok(!self.collect_interactions()?.is_empty())
+    }
+
+    /// `interact($input, $output)`: runs the interactions in order.
+    ///
+    /// # Errors
+    ///
+    /// What reading the attributes or an interaction throws.
+    pub fn interact(
+        &self,
+        command: &Command,
+        input: &mut Input,
+        output: &mut dyn OutputInterface,
+    ) -> Result<()> {
+        for interaction in self.collect_interactions()? {
+            interaction.interact(self, command, input, output)?;
+        }
+        Ok(())
+    }
+
+    /// `collectInteractions()`.
+    fn collect_interactions(&self) -> Result<Vec<Interaction>> {
         let function = &self.invokable;
+        let invokable_this = function.source.this.clone();
+
+        let mut interactions = Vec::new();
+        for parameter in &function.parameters {
+            let member = ReflectionMember::new(parameter, &function.source);
+            if let Some(spec) = Argument::try_from(&member)? {
+                if let Some(attribute) = spec.get_interactive_attribute() {
+                    interactions.push(Interaction::new(
+                        Owner::Invokable(invokable_this.clone()),
+                        attribute.clone(),
+                    ));
+                }
+
+                continue;
+            }
+
+            if let Some(spec) = MapInput::try_from(&member)? {
+                interactions.extend(spec.get_property_interactions());
+                interactions.extend(spec.get_method_interactions());
+            }
+        }
+
+        for method in &function.methods {
+            if let Some(attribute) = Interact::try_from(method)? {
+                interactions.push(Interaction::new(
+                    Owner::Invokable(invokable_this.clone()),
+                    InteractiveAttribute::Interact(attribute),
+                ));
+            }
+        }
+
+        Ok(interactions)
+    }
+
+    /// `getParameters($function, $input, $output)`.
+    pub(crate) fn get_parameters(
+        &self,
+        function: &Function,
+        command: &Command,
+        input: &Input,
+    ) -> Result<Vec<Arg>> {
         let mut core_utilities: Vec<Option<Arg>> = Vec::with_capacity(function.parameters.len());
         let mut needs_argument_resolver = false;
 

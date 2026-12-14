@@ -47,7 +47,7 @@ impl PhpObject for DummyService {
 
 /// `new stdClass()`.
 #[derive(Debug)]
-struct StdClass;
+pub struct StdClass;
 
 impl PhpObject for StdClass {
     fn class(&self) -> &'static str {
@@ -60,11 +60,11 @@ impl PhpObject for StdClass {
 }
 
 /// A service factory (`static fn () => ...`).
-type Factory = Arc<dyn Fn() -> std::result::Result<Value, Thrown> + Send + Sync>;
+pub type Factory = Arc<dyn Fn() -> std::result::Result<Value, Thrown> + Send + Sync>;
 
 /// `new ServiceLocator($factories)`.
 #[derive(Clone, Default)]
-struct ServiceLocator(BTreeMap<String, Factory>);
+pub struct ServiceLocator(BTreeMap<String, Factory>);
 
 impl std::fmt::Debug for ServiceLocator {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
@@ -73,7 +73,7 @@ impl std::fmt::Debug for ServiceLocator {
 }
 
 impl ServiceLocator {
-    fn with(mut self, id: &str, factory: Factory) -> Self {
+    pub fn with(mut self, id: &str, factory: Factory) -> Self {
         self.0.insert(id.to_owned(), factory);
         self
     }
@@ -134,7 +134,7 @@ impl PhpObject for ServiceLocator {
 }
 
 /// `static fn () => $value`.
-fn returns(value: Value) -> Factory {
+pub fn returns(value: Value) -> Factory {
     Arc::new(move || Ok(value.clone()))
 }
 

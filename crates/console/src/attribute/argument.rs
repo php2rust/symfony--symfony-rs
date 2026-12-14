@@ -2,8 +2,8 @@
 //! `#[Argument]` of a command's parameter, which defines a console
 //! `<argument>`.
 //!
-//! The interactive attributes (`#[Ask]`, `#[AskChoice]`) and properties
-//! (`#[MapInput]`) are not ported yet.
+//! An `#[Ask]` or `#[AskChoice]` on the member is kept as the argument's
+//! interactive attribute.
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
@@ -13,6 +13,9 @@ use std::sync::Arc;
 
 use php_value::Value;
 
+use crate::attribute::ask::Ask;
+use crate::attribute::ask_choice::AskChoice;
+use crate::attribute::interact::InteractiveAttribute;
 use crate::attribute::reflection::reflection_member::ReflectionMember;
 use crate::exception::{ConsoleError, Result};
 use crate::input::SuggestedValues;
@@ -28,6 +31,7 @@ pub struct Argument {
     /// `$typeName` (`@internal`).
     pub type_name: String,
     mode: Option<i64>,
+    interactive_attribute: Option<Box<InteractiveAttribute>>,
 }
 
 impl Argument {
@@ -100,6 +104,21 @@ impl Argument {
             this.suggested_values = SuggestedValues::list(values);
         }
 
+        this.interactive_attribute = match Ask::try_from(member, &this.name)? {
+            Some(ask) => Some(InteractiveAttribute::Ask(ask)),
+            None => AskChoice::try_from(member, &this.name)?.map(InteractiveAttribute::AskChoice),
+        }
+        .map(Box::new);
+
+        if this.interactive_attribute.is_some() && is_optional {
+            return Err(ConsoleError::Logic(format!(
+                "The {} \"${}\" argument of \"{}\" cannot be both interactive and optional.",
+                member.get_member_name(),
+                this.name,
+                member.get_source_name()
+            )));
+        }
+
         Ok(Some(this))
     }
 
@@ -112,6 +131,11 @@ impl Argument {
             self.default.clone(),
             self.suggested_values.clone(),
         )
+    }
+
+    /// `getInteractiveAttribute()`.
+    pub fn get_interactive_attribute(&self) -> Option<&InteractiveAttribute> {
+        self.interactive_attribute.as_deref()
     }
 
     /// `isRequired()`.

@@ -1,4 +1,4 @@
-//! The `InvokableCommandTest` tests of `#[Argument]` and `#[Option]`
+//! The `InvokableCommandTest` tests of `#[Argument]`, `#[Option]` and `#[Ask]`
 //! parameters, the helpers and the return type, with upstream's names
 //! and assertions. A closure is a declared [`Function`]: its parameters
 //! as PHP declares them, and Rust code that checks what it gets.
@@ -14,13 +14,20 @@ use std::sync::{Arc, Mutex};
 
 use php_value::{PhpArray, PhpObject, Thrown, Value, php_array};
 use symfony_console::application::Application;
+use symfony_console::argument_resolver::argument_resolver::ArgumentResolver;
+use symfony_console::argument_resolver::value_resolver::service_value_resolver::ServiceValueResolver;
+use symfony_console::argument_resolver::value_resolver::value_resolver_interface::ValueResolverInterface;
 use symfony_console::attribute::argument::Argument;
+use symfony_console::attribute::as_command::AsCommand;
+use symfony_console::attribute::ask::Ask;
+use symfony_console::attribute::interact::ClassMethod;
+use symfony_console::attribute::map_date_time::MapDateTime;
 use symfony_console::attribute::option::Option as OptionAttribute;
-use symfony_console::attribute::reflection::reflection_member::Parameter;
+use symfony_console::attribute::reflection::reflection_member::{Parameter, ReflectionMember};
 use symfony_console::command::command::{Code, Command, SUCCESS};
 use symfony_console::command::invokable_command::{
-    APPLICATION, Arg, COMMAND, CURSOR, Function, INPUT_INTERFACE, Invocation, OUTPUT_INTERFACE,
-    SYMFONY_STYLE,
+    APPLICATION, Arg, COMMAND, CURSOR, Function, INPUT_INTERFACE, Invocation, InvokableCommand,
+    OUTPUT_INTERFACE, SYMFONY_STYLE,
 };
 use symfony_console::completion::completion_input::CompletionInput;
 use symfony_console::completion::suggestion::CompletionSuggestions;
@@ -29,7 +36,11 @@ use symfony_console::input::SuggestedValues;
 use symfony_console::input::input::Input;
 use symfony_console::output::null_output::NullOutput;
 use symfony_console::php::{enum_cases, register_enum};
+use symfony_console::tester::application_tester::{ApplicationTester, RunOptions as AppRunOptions};
 use symfony_console::tester::command_tester::{CommandTester, ExecuteOptions};
+
+use super::invokable_fixtures;
+use super::service_value_resolver::{Factory, ServiceLocator, StdClass, returns};
 
 /// `InvokableCommandTest::class`.
 const TEST_CLASS: &str = "Symfony\\Component\\Console\\Tests\\Command\\InvokableCommandTest";
@@ -1078,5 +1089,371 @@ fn testVariadicEnumOption() {
     assert_eq!(
         "The value \"incorrect\" is not valid for the \"enums\" option. Supported values are \"image\", \"video\".",
         error.message()
+    );
+}
+
+#[test]
+fn testGetCode() {
+    let invokable_test_command = Value::Object(Arc::new(TestCase));
+    let mut function = Function::method(TEST_CLASS, "__invoke", Vec::new(), returns_zero)
+        .with_callable(invokable_test_command.clone());
+    // #[AsCommand('invokable:test')] of InvokableTestCommand
+    function.class_attribute = Some(AsCommand::new("invokable:test"));
+    let command = Command::new(None, Some(Code::from(function))).expect("command");
+
+    let Some(Code::Function(function)) = command.get_code() else {
+        panic!("an invokable code");
+    };
+    let code = InvokableCommand::new(function.clone(), None)
+        .get_code()
+        .cloned()
+        .expect("the callable");
+    assert!(invokable_test_command.identical(&code));
+}
+
+#[test]
+fn testAskDefaultIsRejectedForArrayArgument() {
+    let mut command = Command::new(Some("foo"), None).expect("command");
+    command.set_code(Code::from(Function::closure(
+        vec![
+            Parameter::new("values")
+                .typed("array")
+                .with(argument())
+                .with(Ask::new("Add a value").with_default(0)),
+        ],
+        |_| Ok(Value::Null),
+    )));
+
+    let error = command.try_get_definition().expect_err("a LogicException");
+
+    assert_eq!(
+        "Symfony\\Component\\Console\\Exception\\LogicException",
+        error.class()
+    );
+    assert!(
+        error.message().contains(
+            "The \"Symfony\\Component\\Console\\Attribute\\Ask::$default\" value is not supported for the array \"$values\""
+        ),
+        "{}",
+        error.message()
+    );
+}
+
+#[test]
+fn testAskWithCustomValidatorIsNotOverwritten() {
+    let mut tester =
+        CommandTester::from_code(Code::from(invokable_fixtures::custom_validator_command()))
+            .expect("CommandTester");
+    tester.set_inputs(["invalid", "valid"]);
+    let status = tester.execute(
+        PhpArray::new(),
+        ExecuteOptions {
+            interactive: Some(true),
+            ..ExecuteOptions::default()
+        },
+    );
+
+    // assertCommandIsSuccessful()
+    assert_eq!(0, status.expect("status"));
+    let display = tester.get_display(false).expect("display");
+    assert!(display.contains("Enter a value:"), "{display}");
+    assert!(display.contains("Value must be \"valid\""), "{display}");
+    assert!(display.contains("Value: valid"), "{display}");
+}
+
+#[test]
+fn testCommandInjection() {
+    let mut application = Application::new("UNKNOWN", "UNKNOWN");
+
+    let mut command = Command::new(Some("test-cmd"), None).expect("command");
+    command.set_code(Code::from(Function::closure(
+        vec![
+            Parameter::new("cmd").typed(COMMAND),
+            Parameter::new("arg")
+                .typed("string")
+                .optional("default")
+                .with(argument()),
+        ],
+        |invocation| {
+            assert!(matches!(invocation.arguments.first(), Some(Arg::Command)));
+            assert_eq!(Some("test-cmd"), invocation.command.get_name());
+            assert!(invocation.value(1).identical(&Value::from("value")));
+
+            Ok(Value::Int(0))
+        },
+    )));
+
+    let command = application
+        .add_command(command)
+        .expect("addCommand")
+        .expect("added");
+
+    let mut tester = CommandTester::new(command);
+    tester
+        .execute(php_array!["arg" => "value"], ExecuteOptions::default())
+        .expect("execute");
+
+    // assertCommandIsSuccessful()
+    assert_eq!(Ok(0), tester.get_status_code());
+}
+
+#[test]
+fn testDefaultArgumentResolversWithoutApplication() {
+    let command = command(Function::closure(
+        vec![
+            Parameter::new("date").typed("DateTime"),
+            Parameter::new("name")
+                .typed("string")
+                .optional("default")
+                .with(argument()),
+        ],
+        |invocation| {
+            assert!(matches!(&invocation.value(0), Value::Object(o) if o.instance_of("DateTime")));
+            assert!(invocation.value(1).identical(&Value::from("test")));
+
+            Ok(Value::Int(0))
+        },
+    ));
+
+    let mut tester = CommandTester::new(command);
+    tester
+        .execute(php_array!["name" => "test"], ExecuteOptions::default())
+        .expect("execute");
+
+    // assertCommandIsSuccessful()
+    assert_eq!(Ok(0), tester.get_status_code());
+}
+
+/// `CustomType::class`.
+const CUSTOM_TYPE: &str = "Symfony\\Component\\Console\\Tests\\Command\\CustomType";
+
+/// `new CustomType($value)`.
+#[derive(Debug)]
+struct CustomType(String);
+
+impl PhpObject for CustomType {
+    fn class(&self) -> &str {
+        CUSTOM_TYPE
+    }
+
+    fn properties(&self) -> PhpArray {
+        php_array!["value" => self.0.as_str()]
+    }
+
+    fn instance_of(&self, class: &str) -> bool {
+        class
+            .trim_start_matches('\\')
+            .eq_ignore_ascii_case(CUSTOM_TYPE)
+    }
+}
+
+/// `CustomTypeValueResolver`.
+#[derive(Debug)]
+struct CustomTypeValueResolver;
+
+impl ValueResolverInterface for CustomTypeValueResolver {
+    #[expect(clippy::unnecessary_literal_bound, reason = "the trait's signature")]
+    fn class(&self) -> &str {
+        "Symfony\\Component\\Console\\Tests\\Command\\CustomTypeValueResolver"
+    }
+
+    fn resolve(
+        &self,
+        _argument_name: &str,
+        input: &Input,
+        member: &ReflectionMember<'_>,
+    ) -> Result<Vec<Value>, ConsoleError> {
+        if member.get_type_name() != Some(CUSTOM_TYPE) {
+            return Ok(Vec::new());
+        }
+
+        let name = if input.has_argument("name") {
+            input
+                .get_argument("name")?
+                .to_php_string()
+                .map_or_default(|s| s.to_string_lossy().into_owned())
+        } else {
+            "default".to_owned()
+        };
+
+        Ok(vec![Value::new_object(CustomType(format!(
+            "resolved:from-{name}"
+        )))])
+    }
+}
+
+#[test]
+fn testCustomArgumentResolverViaApplication() {
+    let mut resolvers: Vec<Arc<dyn ValueResolverInterface>> =
+        vec![Arc::new(CustomTypeValueResolver)];
+    resolvers.extend(ArgumentResolver::get_default_argument_value_resolvers());
+    let custom_argument_resolver = ArgumentResolver::with_resolvers(resolvers);
+
+    let mut application = Application::new("UNKNOWN", "UNKNOWN");
+    application.set_argument_resolver(Arc::new(custom_argument_resolver));
+
+    let mut command = Command::new(Some("foo"), None).expect("command");
+    command.set_code(Code::from(Function::closure(
+        vec![
+            Parameter::new("custom").typed(CUSTOM_TYPE),
+            Parameter::new("name")
+                .typed("string")
+                .optional("default")
+                .with(argument()),
+        ],
+        |invocation| {
+            let custom = invocation.value(0);
+            assert!(
+                matches!(&custom, Value::Object(o) if o.instance_of(CUSTOM_TYPE)),
+                "{custom:?}"
+            );
+            let value = custom
+                .as_object()
+                .and_then(|o| o.properties().get(&php_value::Key::from("value")).cloned())
+                .unwrap_or(Value::Null);
+            assert!(value.identical(&Value::from("resolved:from-app-test")));
+            assert!(invocation.value(1).identical(&Value::from("app-test")));
+
+            Ok(Value::Int(0))
+        },
+    )));
+
+    let command = application
+        .add_command(command)
+        .expect("addCommand")
+        .expect("added");
+
+    let mut tester = CommandTester::new(command);
+    tester
+        .execute(php_array!["name" => "app-test"], ExecuteOptions::default())
+        .expect("execute");
+
+    // assertCommandIsSuccessful()
+    assert_eq!(Ok(0), tester.get_status_code());
+}
+
+#[test]
+fn testDefaultArgumentResolversWithMapDateTimeArgument() {
+    let command = command(Function::closure(
+        vec![
+            Parameter::new("date")
+                .typed("DateTimeImmutable")
+                .with(argument())
+                .with(MapDateTime::new(None, None, None).expect("MapDateTime")),
+        ],
+        |invocation| {
+            let date = invocation.value(0);
+            assert!(matches!(&date, Value::Object(o) if o.instance_of("DateTimeImmutable")));
+            let formatted = php_date::object::date_of(&date)
+                .expect("a date")
+                .format("Y-m-d");
+            assert_eq!("2026-01-15", formatted);
+
+            Ok(Value::Int(0))
+        },
+    ));
+
+    let mut tester = CommandTester::new(command);
+    tester
+        .execute(
+            php_array!["date" => "2026-01-15"],
+            ExecuteOptions::default(),
+        )
+        .expect("execute");
+
+    // assertCommandIsSuccessful()
+    assert_eq!(Ok(0), tester.get_status_code());
+}
+
+/// `new Application()` whose argument resolver resolves the services of
+/// `test:method` (`s`) from a service locator.
+fn application_with_services(service: Factory) -> Application {
+    let command_locator = ServiceLocator::default().with("s", service);
+    let locator = ServiceLocator::default().with(
+        "test:method",
+        Arc::new(move || Ok(Value::new_object(command_locator.clone()))),
+    );
+    let mut application = Application::new("UNKNOWN", "UNKNOWN");
+    application.set_argument_resolver(Arc::new(ArgumentResolver::with_resolvers(vec![Arc::new(
+        ServiceValueResolver::new(Arc::new(locator)),
+    )])));
+    application
+}
+
+#[test]
+fn testServiceArgumentIsResolvedWhenCommandIsInvokedByAbbreviation() {
+    let service = Value::new_object(StdClass);
+
+    let mut application = application_with_services(returns(service.clone()));
+
+    let mut command = Command::new(Some("test:method"), None).expect("command");
+    command.set_code(Code::from(Function::closure(
+        vec![Parameter::new("s").typed("stdClass")],
+        move |invocation| {
+            assert!(service.identical(&invocation.value(0)));
+
+            Ok(Value::Int(0))
+        },
+    )));
+
+    application.add_command(command).expect("addCommand");
+    application.set_auto_exit(false);
+
+    // "t:m" is an abbreviation resolved by Application::find() to "test:method"; the service locator
+    // registered by RegisterCommandArgumentLocatorsPass is only keyed by the canonical command name,
+    // so the resolver must not key its lookup off the raw, still-abbreviated user input.
+    let mut tester = ApplicationTester::new(application);
+    let status = tester.run(php_array!["command" => "t:m"], AppRunOptions::default());
+
+    // assertCommandIsSuccessful()
+    assert_eq!(
+        0,
+        status.expect("status"),
+        "{:?}",
+        tester.get_display(false)
+    );
+}
+
+#[test]
+fn testServiceArgumentIsResolvedDuringInteractWhenCommandIsInvokedByAbbreviation() {
+    let mut application = application_with_services(Arc::new(|| Ok(Value::new_object(StdClass))));
+
+    let class = "Symfony\\Component\\Console\\Tests\\Fixtures\\InvokableWithServiceArgumentDuringInteractTestCommand";
+    let mut command = Command::new(Some("test:method"), None).expect("command");
+    command.set_code(Code::from(
+        Function::method(
+            class,
+            "__invoke",
+            vec![Parameter::new("s").typed("stdClass")],
+            returns_zero,
+        )
+        .with_methods(vec![ClassMethod::interact(Function::method(
+            class,
+            "before",
+            vec![Parameter::new("s").typed("stdClass")],
+            |_| Ok(Value::Null),
+        ))]),
+    ));
+
+    application.add_command(command).expect("addCommand");
+    application.set_auto_exit(false);
+
+    // The #[Interact] method runs before Command::run() gets a chance to validate its input, so the
+    // "command" argument normalization must happen early enough to also cover this resolution pass.
+    let mut tester = ApplicationTester::new(application);
+    let status = tester.run(
+        php_array!["command" => "t:m"],
+        AppRunOptions {
+            interactive: Some(true),
+            ..AppRunOptions::default()
+        },
+    );
+
+    // assertCommandIsSuccessful()
+    assert_eq!(
+        0,
+        status.expect("status"),
+        "{:?}",
+        tester.get_display(false)
     );
 }

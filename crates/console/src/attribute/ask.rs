@@ -1,0 +1,399 @@
+//! Port of Symfony\Component\Console\Attribute\Ask.php: `#[Ask]` on an
+//! `#[Argument]` parameter or property asks for its value when the
+//! command runs interactively and the value is missing.
+//!
+//! PHP builds a closure in `tryFrom()` and binds it to the object that
+//! owns the member. Here `try_from()` keeps what the closure captures (the
+//! member's names, type and nullability: [`InteractiveMember`]), and
+//! [`Ask::interact`] runs the closure's body with the object as `this`.
+//! The validator constraints (`$constraints`, which need
+//! symfony/validator) are not ported.
+//!
+//! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
+//!
+//! Upstream: symfony/console Attribute/Ask.php
+
+use std::sync::Arc;
+
+use php_value::{PhpArray, Value};
+
+use crate::argument_resolver::value_resolver::backed_enum_value_resolver::invalid_argument_enum;
+use crate::attribute::reflection::reflection_member::{
+    AttributeKind, MemberAttribute, ReflectionMember,
+};
+use crate::exception::{ConsoleError, Result};
+use crate::input::SuggestedValues;
+use crate::input::file::input_file::INPUT_FILE_CLASS;
+use crate::input::input::Input;
+use crate::output::output::OutputInterface;
+use crate::question::question::{Callback, Question};
+use crate::style::symfony_style::SymfonyStyle;
+
+/// What the closure of an interactive attribute captures of its member.
+#[derive(Debug, Clone, Default)]
+#[expect(
+    clippy::struct_excessive_bools,
+    reason = "what reflection reports of the member"
+)]
+pub struct InteractiveMember {
+    /// `$name`: the input argument's name.
+    pub name: String,
+    /// `$reflection->getName()`: the parameter's or property's name.
+    pub member_name: String,
+    /// `$type->getName()`.
+    pub type_name: String,
+    /// `$reflection->isNullable()`.
+    pub nullable: bool,
+    /// `$reflection->isProperty()`.
+    pub is_property: bool,
+    /// `$reflection->getMemberName()`.
+    pub kind: &'static str,
+    /// `$reflection->getSourceName()`.
+    pub source_name: String,
+}
+
+impl InteractiveMember {
+    /// What `tryFrom()` reads of the member, or the `LogicException` for a
+    /// member without a named type (`what`: "interactive questions",
+    /// "choice questions").
+    pub(crate) fn of(member: &ReflectionMember<'_>, name: &str, what: &str) -> Result<Self> {
+        let Some(type_name) = member.get_type_name() else {
+            return Err(ConsoleError::Logic(format!(
+                "The {} \"${name}\" of \"{}\" must have a named type. Untyped, Union or Intersection types are not supported for {what}.",
+                member.get_member_name(),
+                member.get_source_name()
+            )));
+        };
+        Ok(Self {
+            name: name.to_owned(),
+            member_name: member.get_name().to_owned(),
+            type_name: type_name.to_owned(),
+            nullable: member.is_nullable(),
+            is_property: member.is_property(),
+            kind: member.get_member_name(),
+            source_name: member.get_source_name(),
+        })
+    }
+
+    /// The start of the closure: whether the value is there already
+    /// (`isset($this->{$name})` for a property, a non-empty argument for
+    /// a parameter).
+    pub(crate) fn is_answered(&self, this: Option<&Value>, input: &Input) -> Result<bool> {
+        if self.is_property {
+            return Ok(this
+                .and_then(|this| property(this, &self.member_name))
+                .is_some_and(|v| !v.is_null()));
+        }
+        Ok(!is_empty(&input.get_argument(&self.name)?))
+    }
+
+    /// The end of the closure: the answer to the property or the input
+    /// argument; nothing for a `null` answer to a member that is not
+    /// nullable.
+    pub(crate) fn store(
+        &self,
+        this: Option<&Value>,
+        input: &mut Input,
+        value: Value,
+    ) -> Result<()> {
+        if value.is_null() && !self.nullable {
+            return Ok(());
+        }
+
+        if self.is_property {
+            if let Some(this) = this {
+                set_property(this, &self.member_name, value);
+            }
+            Ok(())
+        } else {
+            input.set_argument(&self.name, value)
+        }
+    }
+
+    /// `fn (mixed $value): mixed => $this->{$name} = $value`, the
+    /// validator of a property's question that has none.
+    pub(crate) fn property_setter(&self, this: Option<&Value>) -> Option<Callback> {
+        let this = this?.clone();
+        let name = self.member_name.clone();
+        Some(Arc::new(move |value: Value| {
+            set_property(&this, &name, value.clone());
+            Ok(value)
+        }))
+    }
+}
+
+/// `\in_array($value, [null, []], true)`.
+pub(crate) fn is_empty(value: &Value) -> bool {
+    match value {
+        Value::Null => true,
+        Value::Array(array) => array.is_empty(),
+        _ => false,
+    }
+}
+
+/// `$this->{$name}`: `None` when the property is not initialized.
+pub(crate) fn property(this: &Value, name: &str) -> Option<Value> {
+    let Value::Object(object) = this else {
+        return None;
+    };
+    match object.property_store() {
+        Some(store) => store.get(name),
+        None => object.property(name.as_bytes()),
+    }
+}
+
+/// `$this->{$name} = $value`.
+pub(crate) fn set_property(this: &Value, name: &str, value: Value) {
+    if let Value::Object(object) = this
+        && let Some(store) = object.property_store()
+    {
+        store.set(name, value);
+    }
+}
+
+/// `#[Ask]`.
+#[derive(Clone)]
+#[expect(
+    clippy::struct_excessive_bools,
+    reason = "the attribute's arguments, as upstream declares them"
+)]
+pub struct Ask {
+    /// The question to ask the user.
+    pub question: String,
+    /// The default answer to return if the user enters nothing.
+    pub default: Value,
+    /// Whether the user response must be hidden or not.
+    pub hidden: bool,
+    /// Whether the user response should accept newline characters.
+    pub multiline: bool,
+    /// Whether the user response must be trimmed or not.
+    pub trimmable: bool,
+    /// The maximum time the user has to answer the question in seconds.
+    pub timeout: Option<i64>,
+    /// `$normalizer`.
+    pub normalizer: Option<Callback>,
+    /// `$validator`.
+    pub validator: Option<Callback>,
+    /// The maximum number of attempts allowed to answer the question;
+    /// `None` means an unlimited number of attempts.
+    pub max_attempts: Option<i64>,
+    member: InteractiveMember,
+}
+
+impl std::fmt::Debug for Ask {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("Ask")
+            .field("question", &self.question)
+            .field("member", &self.member)
+            .finish_non_exhaustive()
+    }
+}
+
+impl Ask {
+    /// `Ask::class`.
+    pub const CLASS: &'static str = "Symfony\\Component\\Console\\Attribute\\Ask";
+
+    /// `new Ask($question)`.
+    pub fn new(question: &str) -> Self {
+        Self {
+            question: question.to_owned(),
+            default: Value::Null,
+            hidden: false,
+            multiline: false,
+            trimmable: true,
+            timeout: None,
+            normalizer: None,
+            validator: None,
+            max_attempts: None,
+            member: InteractiveMember::default(),
+        }
+    }
+
+    /// `default: $default`.
+    #[must_use]
+    pub fn with_default(mut self, default: impl Into<Value>) -> Self {
+        self.default = default.into();
+        self
+    }
+
+    /// `hidden: true`.
+    #[must_use]
+    pub fn hidden(mut self) -> Self {
+        self.hidden = true;
+        self
+    }
+
+    /// `validator: $validator`.
+    #[must_use]
+    pub fn with_validator(
+        mut self,
+        validator: impl Fn(Value) -> Result<Value> + Send + Sync + 'static,
+    ) -> Self {
+        self.validator = Some(Arc::new(validator));
+        self
+    }
+
+    /// `normalizer: $normalizer`.
+    #[must_use]
+    pub fn with_normalizer(
+        mut self,
+        normalizer: impl Fn(Value) -> Result<Value> + Send + Sync + 'static,
+    ) -> Self {
+        self.normalizer = Some(Arc::new(normalizer));
+        self
+    }
+
+    /// `Ask::tryFrom($member, $name)`: the attribute on the member, ready
+    /// to ask for the argument `$name`, or `None`.
+    ///
+    /// # Errors
+    ///
+    /// A `LogicException` for a member without a named type, or an array
+    /// with a default answer.
+    pub fn try_from(member: &ReflectionMember<'_>, name: &str) -> Result<Option<Self>> {
+        let Some(MemberAttribute::Ask(mut this)) = member.get_attribute(AttributeKind::Ask) else {
+            return Ok(None);
+        };
+
+        this.member = InteractiveMember::of(member, name, "interactive questions")?;
+
+        if this.member.type_name == "array" && !this.default.is_null() {
+            return Err(ConsoleError::Logic(format!(
+                "The \"{}::$default\" value is not supported for the array \"${name}\" of \"{}\", because an empty answer ends the collection.",
+                Self::CLASS,
+                this.member.source_name
+            )));
+        }
+
+        Ok(Some(this))
+    }
+
+    /// The closure `tryFrom()` makes, bound to `this` (the object that owns
+    /// a property).
+    ///
+    /// # Errors
+    ///
+    /// What asking throws; a `LogicException` for a boolean member whose
+    /// default is not a boolean.
+    pub fn interact(
+        &self,
+        this: Option<&Value>,
+        input: &mut Input,
+        output: &mut dyn OutputInterface,
+    ) -> Result<()> {
+        let member = &self.member;
+        if member.is_answered(this, input)? {
+            return Ok(());
+        }
+
+        let type_name = member.type_name.as_str();
+
+        if type_name.trim_start_matches('\\') == INPUT_FILE_CLASS {
+            let mut question = Question::file(self.question.clone(), true, true)?;
+            question.set_validator(self.validator.clone());
+            question.set_max_attempts(self.max_attempts)?;
+            let value = SymfonyStyle::new(input, output)?.ask_question(&question)?;
+
+            return member.store(this, input, value);
+        }
+
+        let mut question = if type_name == "bool" {
+            let default = match &self.default {
+                Value::Null => false,
+                Value::Bool(default) => *default,
+                _ => {
+                    return Err(ConsoleError::Logic(format!(
+                        "The \"{}::$default\" value for the {} \"${}\" of \"{}\" must be a boolean.",
+                        Self::CLASS,
+                        member.kind,
+                        member.name,
+                        member.source_name
+                    )));
+                }
+            };
+            Question::confirmation(self.question.clone(), default, None)
+        } else {
+            Question::new(self.question.clone(), self.default.clone())
+        };
+        question.set_hidden(self.hidden)?;
+        question.set_multiline(self.multiline);
+        question.set_trimmable(self.trimmable);
+        question.set_timeout(self.timeout);
+
+        let validator = match &self.validator {
+            None if member.is_property && type_name != "array" => member.property_setter(this),
+            validator => validator.clone(),
+        };
+
+        question.set_validator(validator);
+        question.set_max_attempts(self.max_attempts)?;
+
+        if let Some(normalizer) = &self.normalizer {
+            question.set_normalizer(normalizer.clone());
+        } else if crate::php::is_backed_enum(type_name) {
+            question.set_normalizer(enum_normalizer(type_name, &member.member_name));
+        }
+
+        let value = if type_name == "array" {
+            let mut values = Vec::new();
+            let mut io = SymfonyStyle::new(input, output)?;
+            loop {
+                let answer = io.ask_question(&question)?;
+                if answer.is_null() {
+                    break;
+                }
+                let mut answer = answer
+                    .to_php_string()
+                    .map_or_default(|s| s.as_bytes().to_vec());
+                if question.is_trimmable() {
+                    answer = php_value::string::trim(&answer).to_vec();
+                }
+                if answer == b"\x04" || answer == b"\n" || answer.is_empty() {
+                    break;
+                }
+                values.push(Value::String(php_value::PhpString::from(answer)));
+            }
+            Value::Array(PhpArray::list(values))
+        } else {
+            SymfonyStyle::new(input, output)?.ask_question(&question)?
+        };
+
+        member.store(this, input, value)
+    }
+}
+
+/// `static fn (string|int $value) => $backedType::tryFrom($value) ?? throw
+/// InvalidArgumentException::fromEnumValue($name, $value, $values)`.
+fn enum_normalizer(type_name: &str, name: &str) -> Callback {
+    let type_name = type_name.to_owned();
+    let name = name.to_owned();
+    Arc::new(move |value: Value| {
+        if !matches!(value, Value::String(_) | Value::Int(_)) {
+            return Err(ConsoleError::Thrown(php_value::Thrown::new(
+                "TypeError",
+                format!(
+                    "{{closure}}(): Argument #1 ($value) must be of type string|int, {} given",
+                    value.debug_type()
+                ),
+                0,
+            )));
+        }
+        match crate::php::backed_enum_from(&type_name, &value) {
+            Some(Ok(case)) => Ok(case),
+            Some(Err(php_value::object::EnumFromError::TypeError(message))) => Err(
+                ConsoleError::Thrown(php_value::Thrown::new("TypeError", message, 0)),
+            ),
+            _ => {
+                let text = value
+                    .to_php_string()
+                    .map_or_default(|s| s.to_string_lossy().into_owned());
+                let values = crate::php::backed_enum_values(&type_name).unwrap_or_default();
+                Err(invalid_argument_enum(
+                    &name,
+                    &text,
+                    &SuggestedValues::list(values),
+                ))
+            }
+        }
+    })
+}

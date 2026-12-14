@@ -19,10 +19,10 @@ ArgumentResolver/ValueResolver/VariadicValueResolver.php	VariadicValueResolver	2
 Attribute/Argument.php	Argument	69	ported	crates/console/src/attribute/argument.rs
 Attribute/AsCommand.php	AsCommand	23	ported	crates/console/src/attribute/as_command.rs
 Attribute/AsTargetedValueResolver.php	AsTargetedValueResolver	8	ported	crates/console/src/attribute/as_targeted_value_resolver.rs
-Attribute/Ask.php	Ask	124	pending	
-Attribute/AskChoice.php	AskChoice	86	pending	
-Attribute/Interact.php	Interact	25	pending	
-Attribute/InteractiveAttributeInterface.php	InteractiveAttributeInterface	5	pending	
+Attribute/Ask.php	Ask	124	ported	crates/console/src/attribute/ask.rs
+Attribute/AskChoice.php	AskChoice	86	ported	crates/console/src/attribute/ask_choice.rs
+Attribute/Interact.php	Interact	25	ported	crates/console/src/attribute/interact.rs
+Attribute/InteractiveAttributeInterface.php	InteractiveAttributeInterface	5	ported	crates/console/src/attribute/interact.rs
 Attribute/MapDateTime.php	MapDateTime	14	ported	crates/console/src/attribute/map_date_time.rs
 Attribute/MapInput.php	MapInput	155	ported	crates/console/src/attribute/map_input.rs
 Attribute/Option.php	Option	99	ported	crates/console/src/attribute/option.rs
@@ -132,7 +132,7 @@ Input/InputOption.php	InputOption	146	ported	crates/console/src/input/input_opti
 Input/RawInputInterface.php	RawInputInterface	7	pending	
 Input/StreamableInputInterface.php	StreamableInputInterface	6	ported	crates/console/src/input/input.rs
 Input/StringInput.php	StringInput	45	ported	crates/console/src/input/string_input.rs
-Interaction/Interaction.php	Interaction	29	pending	
+Interaction/Interaction.php	Interaction	29	ported	crates/console/src/interaction/interaction.rs
 Logger/ConsoleLogger.php	ConsoleLogger	79	pending	
 Messenger/RunCommandContext.php	RunCommandContext	10	pending	
 Messenger/RunCommandMessage.php	RunCommandMessage	15	pending	
