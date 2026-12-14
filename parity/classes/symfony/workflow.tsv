@@ -1,0 +1,65 @@
+# symfony/workflow at cac1ee8e28edb771d63a913e1d73b5145c0f7795: upstream file	classes	code lines	status	rust files
+Arc.php	Arc	15	ported	crates/workflow/src/arc.rs
+Attribute/AsAnnounceListener.php	AsAnnounceListener	16	ported	crates/workflow/src/attribute.rs
+Attribute/AsCompletedListener.php	AsCompletedListener	16	pending	
+Attribute/AsEnterListener.php	AsEnterListener	16	pending	
+Attribute/AsEnteredListener.php	AsEnteredListener	16	pending	
+Attribute/AsGuardListener.php	AsGuardListener	16	pending	
+Attribute/AsLeaveListener.php	AsLeaveListener	16	pending	
+Attribute/AsTransitionListener.php	AsTransitionListener	16	pending	
+Attribute/BuildEventNameTrait.php	BuildEventNameTrait	18	pending	
+Command/WorkflowDumpCommand.php	WorkflowDumpCommand	114	pending	
+DataCollector/WorkflowDataCollector.php	WorkflowDataCollector	113	pending	
+Debug/ListenerExtractor.php	ListenerExtractor	116	pending	
+Debug/TraceableWorkflow.php	TraceableWorkflow	106	pending	
+Definition.php	Definition	72	ported	crates/workflow/src/definition.rs
+DefinitionBuilder.php	DefinitionBuilder	63	ported	crates/workflow/src/definition_builder.rs
+DependencyInjection/WorkflowDebugPass.php	WorkflowDebugPass	22	pending	
+DependencyInjection/WorkflowGuardListenerPass.php	WorkflowGuardListenerPass	25	pending	
+DependencyInjection/WorkflowValidatorPass.php	WorkflowValidatorPass	19	pending	
+Dumper/DumperInterface.php	DumperInterface	7	pending	
+Dumper/GraphvizDumper.php	GraphvizDumper	257	pending	
+Dumper/MermaidDumper.php	MermaidDumper	188	pending	
+Dumper/PlantUmlDumper.php	PlantUmlDumper	185	pending	
+Dumper/StateMachineGraphvizDumper.php	StateMachineGraphvizDumper	63	pending	
+Event/AnnounceEvent.php	AnnounceEvent	16	pending	
+Event/CompletedEvent.php	CompletedEvent	16	pending	
+Event/EnterEvent.php	EnterEvent	16	pending	
+Event/EnteredEvent.php	EnteredEvent	16	pending	
+Event/Event.php	Event	35	ported	crates/workflow/src/event/workflow_event.rs
+Event/EventNameTrait.php	EventNameTrait	27	pending	
+Event/GuardEvent.php	GuardEvent	42	ported	crates/workflow/src/event/guard_event.rs
+Event/HasContextTrait.php	HasContextTrait	9	ported	crates/workflow/src/event/workflow_event.rs
+Event/LeaveEvent.php	LeaveEvent	16	ported	crates/workflow/src/event/events.rs
+Event/TransitionEvent.php	TransitionEvent	20	pending	
+EventListener/AuditTrailListener.php	AuditTrailListener	35	ported	crates/workflow/src/event_listener/audit_trail_listener.rs
+EventListener/ExpressionLanguage.php	ExpressionLanguage	19	pending	
+EventListener/GuardExpression.php	GuardExpression	18	pending	
+EventListener/GuardListener.php	GuardListener	67	pending	
+Exception/ExceptionInterface.php	ExceptionInterface	4	ported	crates/workflow/src/exception.rs
+Exception/InvalidArgumentException.php	InvalidArgumentException	4	pending	
+Exception/InvalidDefinitionException.php	InvalidDefinitionException	4	pending	
+Exception/LogicException.php	LogicException	4	pending	
+Exception/NotEnabledTransitionException.php	NotEnabledTransitionException	19	pending	
+Exception/RuntimeException.php	RuntimeException	4	pending	
+Exception/TransitionException.php	TransitionException	30	pending	
+Exception/UndefinedTransitionException.php	UndefinedTransitionException	9	pending	
+Marking.php	Marking	58	ported	crates/workflow/src/marking.rs
+MarkingStore/MarkingStoreInterface.php	MarkingStoreInterface	7	ported	crates/workflow/src/marking_store/marking_store_interface.rs
+MarkingStore/MethodMarkingStore.php	MethodMarkingStore MarkingStoreMethod	86	ported	crates/workflow/src/marking_store/method_marking_store.rs
+Metadata/GetMetadataTrait.php	GetMetadataTrait	13	pending	
+Metadata/InMemoryMetadataStore.php	InMemoryMetadataStore	26	ported	crates/workflow/src/metadata/in_memory_metadata_store.rs
+Metadata/MetadataStoreInterface.php	MetadataStoreInterface	9	ported	crates/workflow/src/metadata/metadata_store_interface.rs
+Registry.php	Registry	54	ported	crates/workflow/src/registry.rs
+StateMachine.php	StateMachine	11	ported	crates/workflow/src/workflow.rs
+SupportStrategy/InstanceOfSupportStrategy.php	InstanceOfSupportStrategy	17	ported	crates/workflow/src/support_strategy/instance_of_support_strategy.rs
+SupportStrategy/WorkflowSupportStrategyInterface.php	WorkflowSupportStrategyInterface	6	ported	crates/workflow/src/support_strategy/workflow_support_strategy_interface.rs
+Transition.php	Transition	42	ported	crates/workflow/src/transition.rs
+TransitionBlocker.php	TransitionBlocker	48	ported	crates/workflow/src/transition_blocker.rs
+TransitionBlockerList.php	TransitionBlockerList	41	ported	crates/workflow/src/transition_blocker_list.rs
+Validator/DefinitionValidatorInterface.php	DefinitionValidatorInterface	7	ported	crates/workflow/src/validator/definition_validator_interface.rs
+Validator/StateMachineValidator.php	StateMachineValidator	39	ported	crates/workflow/src/validator/state_machine_validator.rs
+Validator/WorkflowValidator.php	WorkflowValidator	45	ported	crates/workflow/src/validator/workflow_validator.rs
+Workflow.php	Workflow	319	ported	crates/workflow/src/workflow.rs
+WorkflowEvents.php	WorkflowEvents	30	ported	crates/workflow/src/workflow_events.rs
+WorkflowInterface.php	WorkflowInterface	18	ported	crates/workflow/src/workflow_interface.rs
