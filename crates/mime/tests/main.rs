@@ -12,6 +12,7 @@
 )]
 
 mod common;
+mod crypto;
 
 mod add_mime_type_guesser_pass_test;
 mod address_test;
