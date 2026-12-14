@@ -344,16 +344,45 @@ impl<'a> Table<'a> {
         self
     }
 
-    /// `appendRow($row)`: needs a `ConsoleSectionOutput`, which is not
-    /// ported, so it is always refused as PHP refuses another output.
-    #[expect(
-        clippy::unused_self,
-        reason = "mirrors the upstream PHP instance method"
-    )]
-    pub fn append_row(&mut self, _row: Row) -> Result<&mut Self> {
-        Err(ConsoleError::Runtime(
-            "Output should be an instance of \"Symfony\\Component\\Console\\Output\\ConsoleSectionOutput\" when calling \"Symfony\\Component\\Console\\Helper\\Table::appendRow\".".to_owned(),
-        ))
+    /// `appendRow($row)`: on a `ConsoleSectionOutput`, clears the
+    /// rendered table and renders it again with the row.
+    pub fn append_row(&mut self, row: Row) -> Result<&mut Self> {
+        if self.output.as_section().is_none() {
+            return Err(ConsoleError::Runtime(
+                "Output should be an instance of \"Symfony\\Component\\Console\\Output\\ConsoleSectionOutput\" when calling \"Symfony\\Component\\Console\\Helper\\Table::appendRow\".".to_owned(),
+            ));
+        }
+
+        if self.rendered {
+            let row_count = self.calculate_row_count()?;
+            if let Some(section) = self.output.as_section() {
+                section.clear(Some(row_count));
+            }
+        }
+
+        self.add_row(row);
+        self.render()?;
+
+        Ok(self)
+    }
+
+    /// `calculateRowCount()`.
+    fn calculate_row_count(&mut self) -> Result<i64> {
+        let mut merged: Vec<Row> = self.headers.clone();
+        merged.push(Row::separator());
+        merged.extend(self.rows.values().cloned());
+        let mut number_of_rows =
+            i64::try_from(self.build_table_rows(Arr::list(merged))?.len()).unwrap_or(i64::MAX);
+
+        if !self.headers.is_empty() {
+            number_of_rows += 1; // Add row for header separator
+        }
+
+        if !self.rows.is_empty() {
+            number_of_rows += 1; // Add row for footer separator
+        }
+
+        Ok(number_of_rows)
     }
 
     /// `setRow($column, $row)`: kept as given.

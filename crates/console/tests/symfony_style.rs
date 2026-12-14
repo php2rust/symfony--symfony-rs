@@ -13,17 +13,26 @@
     reason = "test helpers; a panic is a test failure"
 )]
 
-use php_value::PhpArray;
+use std::sync::{Arc, Mutex};
+
+use php_value::{Key, PhpArray, Value};
 use symfony_console::ConsoleError;
 use symfony_console::command::command::{Code, Command, SUCCESS};
 use symfony_console::env::putenv;
 use symfony_console::formatter::output_formatter::OutputFormatter;
 use symfony_console::helper::table::Row;
 use symfony_console::helper::table_cell::{Cell, CellOption, TableCell};
+use symfony_console::helper::tree_helper::TreeHelper;
 use symfony_console::input::input::Input;
+use symfony_console::output::console_section_output::{
+    ConsoleSectionOutput, Sections, SharedStream,
+};
 use symfony_console::output::output::{OutputInterface, StreamOutput, VERBOSITY_NORMAL};
+use symfony_console::output::test_output::MemoryStream;
 use symfony_console::style::symfony_style::{DefinitionItem, SymfonyStyle};
 use symfony_console::tester::command_tester::{CommandTester, ExecuteOptions};
+
+use crate::question_helper::{get_input_stream, streamable};
 
 type R = Result<(), ConsoleError>;
 type Fixture = fn(&mut Input, &mut dyn OutputInterface) -> Result<i64, ConsoleError>;
@@ -150,6 +159,36 @@ fn command_6(input: &mut Input, output: &mut dyn OutputInterface) -> Result<i64,
     let mut output = SymfonyStyle::new(input, output)?;
     output.listing(&["Lorem ipsum dolor sit amet", "consectetur adipiscing elit"])?;
     output.success(&["Lorem ipsum dolor sit amet"])?;
+    Ok(0)
+}
+
+/// `command_7.php`: questions write nothing when the input is not
+/// interactive.
+fn command_7(input: &mut Input, output: &mut dyn OutputInterface) -> Result<i64, ConsoleError> {
+    let mut output = SymfonyStyle::new(input, output)?;
+    output.title("Title")?;
+    output.ask_hidden("Hidden question", None)?;
+    output.choice(
+        "Choice question with default",
+        PhpArray::list(["choice1", "choice2"].map(Value::from)),
+        Value::from("choice1"),
+        false,
+    )?;
+    output.confirm("Confirmation with yes default", true)?;
+    output.text(&["Duis aute irure dolor in reprehenderit in voluptate velit esse"])?;
+    Ok(0)
+}
+
+/// `interactive_command_1.php`: questions have the expected outputs.
+fn interactive_command_1(
+    input: &mut Input,
+    output: &mut dyn OutputInterface,
+) -> Result<i64, ConsoleError> {
+    input.set_stream(get_input_stream("Foo\nBar\nBaz"));
+    let mut output = SymfonyStyle::new(input, output)?;
+    output.ask("What's your name?", None, None)?;
+    output.ask("How are you?", None, None)?;
+    output.ask("Where do you come from?", None, None)?;
     Ok(0)
 }
 
@@ -359,7 +398,7 @@ fn command_26(input: &mut Input, output: &mut dyn OutputInterface) -> Result<i64
     Ok(0)
 }
 
-/// `inputCommandToOutputFilesProvider()` without `command_7`.
+/// `inputCommandToOutputFilesProvider()`.
 fn fixtures() -> Vec<(&'static str, Fixture, &'static str)> {
     macro_rules! out {
         ($n:literal) => {
@@ -400,18 +439,28 @@ fn fixtures() -> Vec<(&'static str, Fixture, &'static str)> {
         ),
         ("command_5", command_5, out!("5")),
         ("command_6", command_6, out!("6")),
+        ("command_7", command_7, out!("7")),
         ("command_8", command_8, out!("8")),
         ("command_9", command_9, out!("9")),
     ]
 }
 
-/// `testOutputs` on every fixture but `command_7` (questions, M7).
 #[test]
-fn outputs_without_questions() -> R {
+fn testOutputs() -> R {
     let _columns = Columns::set();
     for (name, code, expected) in fixtures() {
         assert_eq!(expected, run(code, false)?, "{name}");
     }
+    Ok(())
+}
+
+#[test]
+fn testInteractiveOutputs() -> R {
+    let _columns = Columns::set();
+    assert_eq!(
+        include_str!("Fixtures/Style/SymfonyStyle/output/interactive_output_1.txt"),
+        run(interactive_command_1, true)?
+    );
     Ok(())
 }
 
@@ -538,12 +587,14 @@ impl OutputInterface for CountingOutput {
 }
 
 /// `createMock(ConsoleOutputInterface::class)`: counts `getErrorOutput()`
-/// calls.
+/// and `section()` calls.
 #[derive(Default)]
 struct MockConsoleOutput {
     formatter: OutputFormatter,
     error_output: CountingOutput,
     error_output_calls: usize,
+    section_calls: usize,
+    sections: Sections,
 }
 
 impl OutputInterface for MockConsoleOutput {
@@ -579,6 +630,12 @@ impl OutputInterface for MockConsoleOutput {
     fn has_error_output(&self) -> bool {
         true
     }
+
+    /// `->willReturn($this->createStub(ConsoleSectionOutput::class))`.
+    fn section(&mut self) -> Result<Option<ConsoleSectionOutput>, ConsoleError> {
+        self.section_calls += 1;
+        Ok(Some(memory_section(&self.sections).0))
+    }
 }
 
 #[test]
@@ -591,5 +648,277 @@ fn testGetErrorStyle() -> R {
 
     assert_eq!(1, output.error_output_calls);
     assert_eq!(1, output.error_output.writes);
+    Ok(())
+}
+
+/// A section over `fopen('php://memory', 'r+', false)`, and the memory.
+fn memory_section(sections: &Sections) -> (ConsoleSectionOutput, MemoryStream) {
+    let memory = MemoryStream::default();
+    let shared: SharedStream = Arc::new(Mutex::new(memory.clone()));
+    let section = ConsoleSectionOutput::new(
+        shared,
+        sections,
+        VERBOSITY_NORMAL,
+        true,
+        OutputFormatter::new(false, vec![]),
+    );
+    (section, memory)
+}
+
+#[test]
+fn testAskAndClearExpectFullSectionCleared() -> R {
+    let answer = "Answer";
+    let input = streamable(&get_input_stream(&format!("{answer}\n")));
+    let sections = Sections::default();
+    let (mut output, memory) = memory_section(&sections);
+
+    let mut style = SymfonyStyle::new(&input, &mut output)?;
+
+    style.writeln("start")?;
+    style.write("foo")?;
+    style.writeln(" and bar")?;
+    let given_answer = style.ask("Dummy question?", None, None)?;
+    style.write("foo2\n")?;
+    drop(style);
+    output.write("bar2")?;
+    output.clear(None);
+
+    assert_eq!(Value::from(answer), given_answer);
+    assert_eq!(
+        concat!(
+            "start\n",                                    // write start
+            "foo\n",                                      // write foo
+            "\x1b[1A\x1b[0Jfoo and bar\n",                // complete line
+            "\n \x1b[32mDummy question?\x1b[39m:\n > \n", // question
+            "foo2\n",                                     // write foo2
+            "bar2\n",                                     // write bar
+            "\x1b[8A\x1b[0J", // clear 8 lines (7 output lines and one from the answer input return)
+        ),
+        String::from_utf8_lossy(&memory.contents())
+    );
+    Ok(())
+}
+
+/// `$render`: before, a question, after.
+fn render_question(output: &mut dyn OutputInterface) -> R {
+    let input = streamable(&get_input_stream("Answer\n"));
+    let mut style = SymfonyStyle::new(&input, output)?;
+    style.writeln("before")?;
+    style.ask("Dummy question?", None, None)?;
+    style.writeln("after")?;
+    Ok(())
+}
+
+#[test]
+fn testAskQuestionInSectionMatchesNonSectionOutput() -> R {
+    // asking a question inside a ConsoleSectionOutput must not leave an extra
+    // blank line below the answer: the output must match a regular StreamOutput.
+    let sections = Sections::default();
+    let (mut section, memory) = memory_section(&sections);
+    render_question(&mut section)?;
+    let section_output = String::from_utf8_lossy(&memory.contents()).into_owned();
+
+    let mut stream = StreamOutput::new(
+        Vec::new(),
+        false,
+        VERBOSITY_NORMAL,
+        Some(true),
+        Some(OutputFormatter::new(false, vec![])),
+    );
+    render_question(&mut stream)?;
+    let stream_output = String::from_utf8_lossy(stream.get_stream()).into_owned();
+
+    assert_eq!(stream_output, section_output);
+    assert!(!section_output.contains(" > \n\n"));
+    Ok(())
+}
+
+/// `command_progress_iterate.php`.
+fn command_progress_iterate(
+    input: &mut Input,
+    output: &mut dyn OutputInterface,
+) -> Result<i64, ConsoleError> {
+    let mut style = SymfonyStyle::new(input, output)?;
+
+    for step in style.progress_iterate(1..=10, None, None)? {
+        step?; // noop
+    }
+
+    style.writeln("end of progressbar")?;
+    Ok(0)
+}
+
+#[test]
+fn testOutputProgressIterate() -> R {
+    let _columns = Columns::set();
+    // DIRECTORY_SEPARATOR is '/' and TERM_PROGRAM is not Hyper: the shade
+    // output
+    assert_eq!(
+        include_str!("Fixtures/Style/SymfonyStyle/progress/output_progress_iterate_shade.txt"),
+        run(command_progress_iterate, false)?
+    );
+    Ok(())
+}
+
+/// `%memory:6s%`: a size.
+fn assert_memory_size(display: &str) {
+    let pattern = fancy_regex::Regex::new(r"\d+(\.\d+)? (GiB|MiB|KiB|B)").expect("regex");
+    assert!(pattern.is_match(display).expect("match"), "{display}");
+}
+
+#[test]
+fn testProgressIterateWithCustomFormat() -> R {
+    let _columns = Columns::set();
+    let display = run(
+        |input, output| {
+            let mut io = SymfonyStyle::new(input, output)?;
+
+            for step in
+                io.progress_iterate(1..=3, None, Some(" %current%/%max% [%bar%] %memory:6s%"))?
+            {
+                step?; // noop
+            }
+
+            Ok(SUCCESS)
+        },
+        false,
+    )?;
+
+    assert_memory_size(&display);
+    Ok(())
+}
+
+#[test]
+fn testProgressStartWithCustomFormat() -> R {
+    let _columns = Columns::set();
+    let display = run(
+        |input, output| {
+            let mut io = SymfonyStyle::new(input, output)?;
+            io.progress_start(3, Some(" %current%/%max% [%bar%] %memory:6s%"))?;
+            io.progress_advance(3)?;
+            io.progress_finish()?;
+
+            Ok(SUCCESS)
+        },
+        false,
+    )?;
+
+    assert_memory_size(&display);
+    Ok(())
+}
+
+#[test]
+fn testCreateTableWithConsoleOutput() -> R {
+    let input = Input::array(PhpArray::new(), None)?;
+    let mut output = MockConsoleOutput::default();
+
+    let mut style = SymfonyStyle::new(&input, &mut output)?;
+
+    style.create_table()?;
+    drop(style);
+
+    assert_eq!(1, output.section_calls);
+    Ok(())
+}
+
+/// `['A', 'B' => ['B1' => ['B11', 'B12'], 'B2'], 'C']`.
+fn tree_nodes() -> PhpArray {
+    let mut b1 = PhpArray::new();
+    b1.push(Value::from("B11")).expect("push");
+    b1.push(Value::from("B12")).expect("push");
+    let mut b = PhpArray::new();
+    b.insert(Key::from("B1"), Value::Array(b1));
+    b.push(Value::from("B2")).expect("push");
+    let mut nodes = PhpArray::new();
+    nodes.push(Value::from("A")).expect("push");
+    nodes.insert(Key::from("B"), Value::Array(b));
+    nodes.push(Value::from("C")).expect("push");
+    nodes
+}
+
+const TREE: &str = "root
+├── A
+├── B
+│   ├── B1
+│   │   ├── B11
+│   │   └── B12
+│   └── B2
+└── C";
+
+/// `new BufferedOutput()`: an undecorated output over memory.
+fn buffered_output() -> StreamOutput<Vec<u8>> {
+    StreamOutput::new(Vec::new(), false, VERBOSITY_NORMAL, Some(false), None)
+}
+
+#[test]
+fn testCreateTree() -> R {
+    let mut output = buffered_output();
+    let input = Input::array(PhpArray::new(), None)?;
+    let mut style = SymfonyStyle::new(&input, &mut output)?;
+
+    let tree: TreeHelper<'_> = style.create_tree(&PhpArray::new(), "")?;
+    // assertInstanceOf(TreeHelper::class, $tree): the type says it
+    tree.render()?;
+    Ok(())
+}
+
+#[test]
+fn testTree() -> R {
+    let input = Input::array(PhpArray::new(), None)?;
+    let mut output = buffered_output();
+    let mut style = SymfonyStyle::new(&input, &mut output)?;
+
+    let tree = style.create_tree(&tree_nodes(), "root")?;
+    tree.render()?;
+    drop(style);
+
+    assert_eq!(TREE, String::from_utf8_lossy(output.get_stream()).trim());
+    Ok(())
+}
+
+#[test]
+fn testCreateTreeWithArray() -> R {
+    let input = Input::array(PhpArray::new(), None)?;
+    let mut output = buffered_output();
+    let mut style = SymfonyStyle::new(&input, &mut output)?;
+
+    let tree = style.create_tree(&tree_nodes(), "root")?;
+    tree.render()?;
+    drop(style);
+
+    assert_eq!(TREE, String::from_utf8_lossy(output.get_stream()).trim());
+    Ok(())
+}
+
+/// `new \ArrayIterator([...])`: the same entries as the array.
+#[test]
+fn testCreateTreeWithIterable() -> R {
+    let input = Input::array(PhpArray::new(), None)?;
+    let mut output = buffered_output();
+    let mut style = SymfonyStyle::new(&input, &mut output)?;
+
+    let mut iterator = PhpArray::new();
+    for (key, value) in tree_nodes().iter() {
+        iterator.insert(key.clone(), value.clone());
+    }
+    let tree = style.create_tree(&iterator, "root")?;
+    tree.render()?;
+    drop(style);
+
+    assert_eq!(TREE, String::from_utf8_lossy(output.get_stream()).trim());
+    Ok(())
+}
+
+#[test]
+fn testCreateTreeWithConsoleOutput() -> R {
+    let input = Input::array(PhpArray::new(), None)?;
+    let mut output = MockConsoleOutput::default();
+
+    let mut style = SymfonyStyle::new(&input, &mut output)?;
+
+    style.create_tree(&PhpArray::new(), "")?;
+    drop(style);
+
+    assert_eq!(1, output.section_calls);
     Ok(())
 }

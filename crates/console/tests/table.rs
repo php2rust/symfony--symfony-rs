@@ -12,14 +12,21 @@
     reason = "test helpers; a panic is a test failure"
 )]
 
+use std::sync::{Arc, Mutex};
+
 use common::{rows, set_headers, text};
 use php_value::vectors::decode;
 use php_value::{PhpArray, Value};
 use symfony_console::ConsoleError;
+use symfony_console::formatter::output_formatter::OutputFormatter;
 use symfony_console::helper::table::{Row, Table};
 use symfony_console::helper::table_cell::{Cell, CellOption, TableCell, TableCellStyle};
 use symfony_console::helper::table_style::TableStyle;
-use symfony_console::output::output::{StreamOutput, VERBOSITY_NORMAL};
+use symfony_console::output::console_section_output::{
+    ConsoleSectionOutput, Sections, SharedStream,
+};
+use symfony_console::output::output::{OutputInterface, StreamOutput, VERBOSITY_NORMAL};
+use symfony_console::output::test_output::MemoryStream;
 
 use crate::common;
 
@@ -802,4 +809,145 @@ fn testCreateTableCellStyle() -> R {
     let error = TableCellStyle::new(&[("wrong_key", None)]).expect_err("InvalidArgumentException");
     assert!(matches!(error, ConsoleError::InvalidArgument(_)));
     Ok(())
+}
+
+/// `new ConsoleSectionOutput($stream->getStream(), $sections,
+/// $stream->getVerbosity(), $stream->isDecorated(), new OutputFormatter())`
+/// on a `php://memory` stream, and that stream.
+fn section_output(decorated: bool) -> (ConsoleSectionOutput, MemoryStream) {
+    let memory = MemoryStream::default();
+    let stream: SharedStream = Arc::new(Mutex::new(memory.clone()));
+    let output = ConsoleSectionOutput::new(
+        stream,
+        &Sections::default(),
+        VERBOSITY_NORMAL,
+        decorated,
+        OutputFormatter::new(false, vec![]),
+    );
+    (output, memory)
+}
+
+fn memory_content(memory: &MemoryStream) -> String {
+    String::from_utf8_lossy(&memory.contents()).into_owned()
+}
+
+fn divine_comedy_table(output: &mut ConsoleSectionOutput) -> Table<'_> {
+    let mut table = Table::new(output);
+    table
+        .set_headers(["ISBN", "Title", "Author", "Price"])
+        .set_rows(vec![row(&[
+            "99921-58-10-7",
+            "Divine Comedy",
+            "Dante Alighieri",
+            "9.95",
+        ])]);
+    table
+}
+
+fn tale_of_two_cities() -> Row {
+    row(&[
+        "9971-5-0210-0",
+        "A Tale of Two Cities",
+        "Charles Dickens",
+        "139.25",
+    ])
+}
+
+#[test]
+fn testSectionOutput() {
+    let (mut output, memory) = section_output(true);
+    let mut table = divine_comedy_table(&mut output);
+
+    table.render().expect("render");
+
+    table.append_row(tale_of_two_cities()).expect("append_row");
+
+    let expected = concat!(
+        "+---------------+---------------+-----------------+-------+\n",
+        "|\x1b[32m ISBN          \x1b[39m|\x1b[32m Title         \x1b[39m|\x1b[32m Author          \x1b[39m|\x1b[32m Price \x1b[39m|\n",
+        "+---------------+---------------+-----------------+-------+\n",
+        "| 99921-58-10-7 | Divine Comedy | Dante Alighieri | 9.95  |\n",
+        "+---------------+---------------+-----------------+-------+\n",
+        "\x1b[5A\x1b[0J+---------------+----------------------+-----------------+--------+\n",
+        "|\x1b[32m ISBN          \x1b[39m|\x1b[32m Title                \x1b[39m|\x1b[32m Author          \x1b[39m|\x1b[32m Price  \x1b[39m|\n",
+        "+---------------+----------------------+-----------------+--------+\n",
+        "| 99921-58-10-7 | Divine Comedy        | Dante Alighieri | 9.95   |\n",
+        "| 9971-5-0210-0 | A Tale of Two Cities | Charles Dickens | 139.25 |\n",
+        "+---------------+----------------------+-----------------+--------+\n",
+    );
+
+    assert_eq!(expected, memory_content(&memory));
+}
+
+#[test]
+fn testSectionOutputDoesntClearIfTableIsntRendered() {
+    let (mut output, memory) = section_output(true);
+    let mut table = divine_comedy_table(&mut output);
+
+    table.append_row(tale_of_two_cities()).expect("append_row");
+
+    let expected = concat!(
+        "+---------------+----------------------+-----------------+--------+\n",
+        "|\x1b[32m ISBN          \x1b[39m|\x1b[32m Title                \x1b[39m|\x1b[32m Author          \x1b[39m|\x1b[32m Price  \x1b[39m|\n",
+        "+---------------+----------------------+-----------------+--------+\n",
+        "| 99921-58-10-7 | Divine Comedy        | Dante Alighieri | 9.95   |\n",
+        "| 9971-5-0210-0 | A Tale of Two Cities | Charles Dickens | 139.25 |\n",
+        "+---------------+----------------------+-----------------+--------+\n",
+    );
+
+    assert_eq!(expected, memory_content(&memory));
+}
+
+#[test]
+fn testSectionOutputWithoutDecoration() {
+    let (mut output, memory) = section_output(false);
+    let mut table = divine_comedy_table(&mut output);
+
+    table.render().expect("render");
+
+    table.append_row(tale_of_two_cities()).expect("append_row");
+
+    let expected = concat!(
+        "+---------------+---------------+-----------------+-------+\n",
+        "| ISBN          | Title         | Author          | Price |\n",
+        "+---------------+---------------+-----------------+-------+\n",
+        "| 99921-58-10-7 | Divine Comedy | Dante Alighieri | 9.95  |\n",
+        "+---------------+---------------+-----------------+-------+\n",
+        "+---------------+----------------------+-----------------+--------+\n",
+        "| ISBN          | Title                | Author          | Price  |\n",
+        "+---------------+----------------------+-----------------+--------+\n",
+        "| 99921-58-10-7 | Divine Comedy        | Dante Alighieri | 9.95   |\n",
+        "| 9971-5-0210-0 | A Tale of Two Cities | Charles Dickens | 139.25 |\n",
+        "+---------------+----------------------+-----------------+--------+\n",
+    );
+
+    assert_eq!(expected, memory_content(&memory));
+}
+
+#[test]
+fn testSectionOutputHandlesZeroRowsAfterRender() {
+    let (mut output, memory) = section_output(true);
+    output.writeln("My Table").expect("writeln");
+    let mut table = Table::new(&mut output);
+    table
+        .set_headers(["ISBN", "Title", "Author", "Price"])
+        .set_rows(vec![]);
+
+    table.render().expect("render");
+
+    table.append_row(tale_of_two_cities()).expect("append_row");
+
+    let expected = concat!(
+        "My Table\n",
+        "+------+-------+--------+-------+\n",
+        "|\x1b[32m ISBN \x1b[39m|\x1b[32m Title \x1b[39m|\x1b[32m Author \x1b[39m|\x1b[32m Price \x1b[39m|\n",
+        "+------+-------+--------+-------+\n",
+        "\x1b[3A\x1b[0J+---------------+----------------------+-----------------+--------+\n",
+        "|\x1b[32m ISBN          \x1b[39m|\x1b[32m Title                \x1b[39m|\x1b[32m Author          \x1b[39m|\x1b[32m Price  \x1b[39m|\n",
+        "+---------------+----------------------+-----------------+--------+\n",
+        "| 9971-5-0210-0 | A Tale of Two Cities | Charles Dickens | 139.25 |\n",
+        "+---------------+----------------------+-----------------+--------+\n",
+    );
+
+    assert_eq!(expected, memory_content(&memory));
 }
