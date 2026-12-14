@@ -16015,6 +16015,400 @@
             "constants": []
         },
         {
+            "name": "Symfony\\Bundle\\FrameworkBundle\\Test\\TestContainer",
+            "kind": "class",
+            "internal": false,
+            "file": "ROOT/vendor/symfony/framework-bundle/Test/TestContainer.php",
+            "abstract": false,
+            "final": false,
+            "parent": "Symfony\\Component\\DependencyInjection\\Container",
+            "interfaces": [],
+            "traits": [],
+            "doc": "/**\n * A special container used in tests. This gives access to both public and\n * private services. The container will not include private services that have\n * been inlined or removed. Private services will be removed when they are not\n * used by other services.\n *\n * @author Nicolas Grekas <p@tchwork.com>\n *\n * @internal\n */",
+            "attributes": [],
+            "methods": [
+                {
+                    "name": "__construct",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "kernel",
+                            "type": "Symfony\\Component\\HttpKernel\\KernelInterface",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "privateServicesLocatorId",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "renamedIds",
+                            "type": "array",
+                            "default": [
+                                "array",
+                                []
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "nonSharedServices",
+                            "type": "array",
+                            "default": [
+                                "array",
+                                []
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "privateServiceIds",
+                            "type": "array",
+                            "default": [
+                                "array",
+                                []
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": null,
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "compile",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [],
+                    "return": "void",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "isCompiled",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [],
+                    "return": "bool",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "getParameterBag",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [],
+                    "return": "Symfony\\Component\\DependencyInjection\\ParameterBag\\ParameterBagInterface",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "getParameter",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "name",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "UnitEnum|array|string|int|float|bool|null",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "hasParameter",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "name",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "bool",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "setParameter",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "name",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "value",
+                            "type": "mixed",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "void",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "set",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "id",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "service",
+                            "type": "mixed",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "void",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "has",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "id",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "bool",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "get",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "id",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "invalidBehavior",
+                            "type": "int",
+                            "default": [
+                                "int",
+                                1
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "?object",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "initialized",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "id",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "bool",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "reset",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [],
+                    "return": "void",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "getServiceIds",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [],
+                    "return": "array",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "getRemovedIds",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [],
+                    "return": "array",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "getPublicContainer",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [],
+                    "return": "Symfony\\Component\\DependencyInjection\\Container",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "getPrivateContainer",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [],
+                    "return": "Psr\\Container\\ContainerInterface",
+                    "doc": null,
+                    "attributes": []
+                }
+            ],
+            "properties": [
+                {
+                    "name": "kernel",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": false,
+                    "type": "Symfony\\Component\\HttpKernel\\KernelInterface",
+                    "attributes": [],
+                    "default": null
+                },
+                {
+                    "name": "privateServicesLocatorId",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": false,
+                    "type": "string",
+                    "attributes": [],
+                    "default": null
+                },
+                {
+                    "name": "renamedIds",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": false,
+                    "type": "array",
+                    "attributes": [],
+                    "default": null
+                },
+                {
+                    "name": "nonSharedServices",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": false,
+                    "type": "array",
+                    "attributes": [],
+                    "default": null
+                },
+                {
+                    "name": "privateServiceIds",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": false,
+                    "type": "array",
+                    "attributes": [],
+                    "default": null
+                }
+            ],
+            "constants": []
+        },
+        {
             "name": "Symfony\\Bundle\\FrameworkBundle\\Tests\\Functional\\Extension\\TestDumpExtension",
             "kind": "class",
             "internal": false,
@@ -19550,6 +19944,44 @@
             "constants": []
         },
         {
+            "name": "Symfony\\Component\\Cache\\Adapter\\ParameterNormalizer",
+            "kind": "class",
+            "internal": false,
+            "file": "ROOT/vendor/symfony/cache/Adapter/ParameterNormalizer.php",
+            "abstract": false,
+            "final": true,
+            "parent": null,
+            "interfaces": [],
+            "traits": [],
+            "doc": "/**\n * @author Lars Strojny <lars@strojny.net>\n */",
+            "attributes": [],
+            "methods": [
+                {
+                    "name": "normalizeDuration",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": true,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "duration",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "int",
+                    "doc": null,
+                    "attributes": []
+                }
+            ],
+            "properties": [],
+            "constants": []
+        },
+        {
             "name": "Symfony\\Component\\Cache\\Adapter\\PhpArrayAdapter",
             "kind": "class",
             "internal": false,
@@ -22224,6 +22656,225 @@
                     ],
                     "return": "void",
                     "doc": null,
+                    "attributes": []
+                }
+            ],
+            "properties": [],
+            "constants": []
+        },
+        {
+            "name": "Symfony\\Component\\Cache\\Marshaller\\DefaultMarshaller",
+            "kind": "class",
+            "internal": false,
+            "file": "ROOT/vendor/symfony/cache/Marshaller/DefaultMarshaller.php",
+            "abstract": false,
+            "final": false,
+            "parent": null,
+            "interfaces": [
+                "Symfony\\Component\\Cache\\Marshaller\\MarshallerInterface"
+            ],
+            "traits": [],
+            "doc": "/**\n * Serializes/unserializes values using igbinary_serialize() if available, serialize() otherwise.\n *\n * @author Nicolas Grekas <p@tchwork.com>\n */",
+            "attributes": [],
+            "methods": [
+                {
+                    "name": "__construct",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "useIgbinarySerialize",
+                            "type": "?bool",
+                            "default": [
+                                "null"
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "throwOnSerializationFailure",
+                            "type": "bool",
+                            "default": [
+                                "bool",
+                                false
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": null,
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "marshall",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "values",
+                            "type": "array",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "failed",
+                            "type": "?array",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": true,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "array",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "unmarshall",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "value",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "mixed",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "handleUnserializeCallback",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": true,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "class",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "never",
+                    "doc": "/**\n     * @internal\n     */",
+                    "attributes": []
+                }
+            ],
+            "properties": [
+                {
+                    "name": "useIgbinarySerialize",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": false,
+                    "type": "bool",
+                    "attributes": [],
+                    "default": [
+                        "bool",
+                        false
+                    ]
+                },
+                {
+                    "name": "throwOnSerializationFailure",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": false,
+                    "type": "bool",
+                    "attributes": [],
+                    "default": [
+                        "bool",
+                        false
+                    ]
+                }
+            ],
+            "constants": []
+        },
+        {
+            "name": "Symfony\\Component\\Cache\\Marshaller\\MarshallerInterface",
+            "kind": "interface",
+            "internal": false,
+            "file": "ROOT/vendor/symfony/cache/Marshaller/MarshallerInterface.php",
+            "abstract": false,
+            "final": false,
+            "parent": null,
+            "interfaces": [],
+            "traits": [],
+            "doc": "/**\n * Serializes/unserializes PHP values.\n *\n * Implementations of this interface MUST deal with errors carefully. They MUST\n * also deal with forward and backward compatibility at the storage format level.\n *\n * @author Nicolas Grekas <p@tchwork.com>\n */",
+            "attributes": [],
+            "methods": [
+                {
+                    "name": "marshall",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": true,
+                    "parameters": [
+                        {
+                            "name": "values",
+                            "type": "array",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "failed",
+                            "type": "?array",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": true,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "array",
+                    "doc": "/**\n     * Serializes a list of values.\n     *\n     * When serialization fails for a specific value, no exception should be\n     * thrown. Instead, its key should be listed in $failed.\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "unmarshall",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": true,
+                    "parameters": [
+                        {
+                            "name": "value",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "mixed",
+                    "doc": "/**\n     * Unserializes a single value and throws an exception if anything goes wrong.\n     *\n     * @throws \\Exception Whenever unserialization fails\n     */",
                     "attributes": []
                 }
             ],
@@ -131228,7 +131879,25 @@
                     "secrets.env_var_loader"
                 ]
             },
-            "has_test_service_container": true
+            "has_test_service_container": true,
+            "cache_pools_runs": {
+                "classes": {
+                    "cache.pool1": "Symfony\\Component\\Cache\\Adapter\\PhpFilesAdapter",
+                    "cache.pool2": "Symfony\\Component\\Cache\\Adapter\\FilesystemAdapter",
+                    "cache.pool4": "Symfony\\Component\\Cache\\Adapter\\TagAwareAdapter",
+                    "cache.pool5": "Symfony\\Component\\Cache\\Adapter\\TagAwareAdapter",
+                    "cache.pool6": "Symfony\\Component\\Cache\\Adapter\\TagAwareAdapter",
+                    "cache.pool7": "Symfony\\Component\\Cache\\Adapter\\FilesystemAdapter"
+                },
+                "hits": [
+                    false,
+                    true,
+                    true
+                ],
+                "pool4_tags_is_its_pool": true,
+                "pool5_tags_is_pool2": true,
+                "pool6_tags_is_pool4_pool": true
+            }
         }
     }
 }

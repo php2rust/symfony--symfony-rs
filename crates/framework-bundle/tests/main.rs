@@ -24,6 +24,7 @@ mod cache_pool_clearer_cache_warmer;
 mod cache_pool_delete_command_test;
 mod cache_pool_invalidate_tags_command_test;
 mod cache_pool_list_functional_test;
+mod cache_pools_test;
 mod cache_prune_command_test;
 mod command_mocks;
 mod config_debug_command_test;

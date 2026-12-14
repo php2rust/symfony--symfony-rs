@@ -800,7 +800,7 @@ Tests/Functional/CachePoolClearCommandTest.php	CachePoolClearCommandTest::testCl
 Tests/Functional/CachePoolClearCommandTest.php	CachePoolClearCommandTest::testExcludedPool	ported	crates/framework-bundle/tests/cache_pool_clear_functional_test.rs::testExcludedPool
 Tests/Functional/CachePoolListCommandTest.php	CachePoolListCommandTest::testEmptyList	ported	crates/framework-bundle/tests/cache_pool_list_functional_test.rs::testEmptyList
 Tests/Functional/CachePoolListCommandTest.php	CachePoolListCommandTest::testListPools	ported	crates/framework-bundle/tests/cache_pool_list_functional_test.rs::testListPools
-Tests/Functional/CachePoolsTest.php	CachePoolsTest::testCachePools	pending	
+Tests/Functional/CachePoolsTest.php	CachePoolsTest::testCachePools	ported	crates/framework-bundle/tests/cache_pools_test.rs::testCachePools
 Tests/Functional/CachePoolsTest.php	CachePoolsTest::testRedisCachePools	pending	
 Tests/Functional/CachePoolsTest.php	CachePoolsTest::testRedisCustomCachePools	pending	
 Tests/Functional/ConfigDebugCommandTest.php	ConfigDebugCommandTest::testComplete	ported	crates/framework-bundle/tests/config_debug_command_test.rs::testComplete

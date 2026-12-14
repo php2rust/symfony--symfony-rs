@@ -11,7 +11,7 @@ Adapter/FilesystemAdapter.php	FilesystemAdapter	15	ported	crates/cache/src/files
 Adapter/FilesystemTagAwareAdapter.php	FilesystemTagAwareAdapter	203	ported	crates/cache/src/filesystem_tag_aware_adapter.rs
 Adapter/MemcachedAdapter.php	MemcachedAdapter	244	ported	crates/cache/src/memcached_adapter.rs
 Adapter/NullAdapter.php	NullAdapter	83	ported	crates/cache/src/null_adapter.rs
-Adapter/ParameterNormalizer.php	ParameterNormalizer	18	pending	
+Adapter/ParameterNormalizer.php	ParameterNormalizer	18	ported	crates/cache/src/parameter_normalizer.rs
 Adapter/PdoAdapter.php	PdoAdapter	310	ported	crates/cache/src/pdo_adapter.rs
 Adapter/PhpArrayAdapter.php	PhpArrayAdapter	293	ported	crates/cache/src/php_array_adapter.rs
 Adapter/PhpFilesAdapter.php	PhpFilesAdapter LazyValue	242	ported	crates/cache/src/php_files_adapter.rs

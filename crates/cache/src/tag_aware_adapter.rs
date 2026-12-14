@@ -595,3 +595,129 @@ impl Drop for TagAwareAdapter {
         self.commit();
     }
 }
+
+/// The classes and interfaces a `TagAwareAdapter` is an instance of.
+pub const TAG_AWARE_ADAPTER_TYPES: &[&str] = &[
+    TagAwareAdapter::CLASS,
+    "Symfony\\Component\\Cache\\Adapter\\TagAwareAdapterInterface",
+    "Symfony\\Component\\Cache\\Adapter\\AdapterInterface",
+    "Psr\\Cache\\CacheItemPoolInterface",
+    "Symfony\\Contracts\\Cache\\TagAwareCacheInterface",
+    "Symfony\\Contracts\\Cache\\CacheInterface",
+    "Symfony\\Contracts\\Cache\\NamespacedPoolInterface",
+    "Psr\\Log\\LoggerAwareInterface",
+    "Symfony\\Component\\Cache\\ResettableInterface",
+    "Symfony\\Contracts\\Service\\ResetInterface",
+    "Symfony\\Component\\Cache\\PruneableInterface",
+];
+
+/// A `TagAwareAdapter` as a PHP object (a container service), with the
+/// PHP values of its items pool and tags pool: its `(array)` cast gives
+/// them as the private properties `pool` and `tags`.
+#[derive(Debug)]
+pub struct TagAwareAdapterObject {
+    /// The adapter.
+    pub adapter: Arc<TagAwareAdapter>,
+    /// `$this->pool`, as the PHP value it was made from.
+    pub pool: Value,
+    /// `$this->tags`, as the PHP value it was made from.
+    pub tags: Value,
+}
+
+impl php_value::PhpObject for TagAwareAdapterObject {
+    fn class(&self) -> &str {
+        TagAwareAdapter::CLASS
+    }
+
+    fn properties(&self) -> PhpArray {
+        let private = |name: &str| {
+            Key::from_bytes(format!("\0{}\0{name}", TagAwareAdapter::CLASS).as_bytes())
+        };
+        let mut properties = PhpArray::new();
+        properties.insert(private("pool"), self.pool.clone());
+        properties.insert(private("tags"), self.tags.clone());
+        properties
+    }
+
+    fn instance_of(&self, class: &str) -> bool {
+        let class = class.trim_start_matches('\\');
+        TAG_AWARE_ADAPTER_TYPES
+            .iter()
+            .any(|c| c.eq_ignore_ascii_case(class))
+    }
+
+    fn methods(&self) -> Vec<String> {
+        [
+            "clear",
+            "commit",
+            "deleteItem",
+            "deleteItems",
+            "hasItem",
+            "invalidateTags",
+            "prune",
+            "reset",
+            "setLogger",
+        ]
+        .map(str::to_owned)
+        .to_vec()
+    }
+
+    fn call_method(
+        &self,
+        name: &str,
+        arguments: &[Value],
+    ) -> Option<Result<Value, php_value::value::Thrown>> {
+        let bytes = |value: &Value| {
+            value
+                .to_php_string()
+                .map_or_else(Vec::new, |s| s.as_bytes().to_vec())
+        };
+        let list = || -> Vec<Vec<u8>> {
+            match arguments.first() {
+                Some(Value::Array(values)) => values.values().map(bytes).collect(),
+                _ => Vec::new(),
+            }
+        };
+        let first = || arguments.first().map_or_else(Vec::new, bytes);
+        let thrown = |e: Throwable| crate::abstract_adapter::to_thrown(&e);
+        let adapter = &*self.adapter;
+        Some(match name.to_ascii_lowercase().as_str() {
+            "clear" => Ok(Value::Bool(adapter.clear_prefix(&first()))),
+            "commit" => Ok(Value::Bool(CacheItemPoolInterface::commit(adapter))),
+            "prune" => Ok(Value::Bool(PruneableInterface::prune(adapter))),
+            "reset" => {
+                ResettableInterface::reset(adapter);
+                Ok(Value::Null)
+            }
+            "setlogger" => {
+                if let Some(Value::Object(logger)) = arguments.first() {
+                    adapter.set_logger(Arc::new(crate::abstract_adapter::ObjectLogger(
+                        logger.clone(),
+                    )));
+                }
+                Ok(Value::Null)
+            }
+            "hasitem" => CacheItemPoolInterface::has_item(adapter, &first())
+                .map(Value::Bool)
+                .map_err(thrown),
+            "deleteitem" => CacheItemPoolInterface::delete_item(adapter, &first())
+                .map(Value::Bool)
+                .map_err(thrown),
+            "deleteitems" => {
+                let keys = list();
+                let keys: Vec<&[u8]> = keys.iter().map(Vec::as_slice).collect();
+                CacheItemPoolInterface::delete_items(adapter, &keys)
+                    .map(Value::Bool)
+                    .map_err(thrown)
+            }
+            "invalidatetags" => {
+                let tags = list();
+                let tags: Vec<&[u8]> = tags.iter().map(Vec::as_slice).collect();
+                TagAwareAdapterInterface::invalidate_tags(adapter, &tags)
+                    .map(Value::Bool)
+                    .map_err(thrown)
+            }
+            _ => return None,
+        })
+    }
+}
