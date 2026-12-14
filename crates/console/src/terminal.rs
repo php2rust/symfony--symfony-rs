@@ -4,11 +4,13 @@
 //! As symfony-demo-rs's console does, this behaves as Symfony does on
 //! Linux on every system: without `COLUMNS` / `LINES`, the size comes from
 //! `stty -a` (Windows' `ANSICON` and `mode CON` paths are not taken). The
-//! static caches are per thread. Not ported: the image-protocol probes.
+//! static caches are per thread.
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
 //! Upstream: symfony/console Terminal.php
+
+pub mod image;
 
 use std::cell::Cell;
 use std::process::{Command, Stdio};
@@ -22,6 +24,10 @@ thread_local! {
     static DIMENSIONS: Cell<Option<(Option<i64>, Option<i64>)>> = const { Cell::new(None) };
     /// `self::$stty`.
     static STTY: Cell<Option<bool>> = const { Cell::new(None) };
+    /// `self::$kittyGraphics`.
+    static KITTY_GRAPHICS: Cell<Option<bool>> = const { Cell::new(None) };
+    /// `self::$iterm2Images`.
+    static ITERM2_IMAGES: Cell<Option<bool>> = const { Cell::new(None) };
 }
 
 #[derive(Debug, Default, Clone, Copy)]
@@ -65,6 +71,45 @@ impl Terminal {
         let stty = shell_exec("stty 2> /dev/null").is_some_and(|out| out != "0");
         STTY.set(Some(stty));
         stty
+    }
+
+    /// `supportsKittyGraphics()`: kitty, `WezTerm`, ghostty and Konsole.
+    pub fn supports_kitty_graphics() -> bool {
+        if let Some(supported) = KITTY_GRAPHICS.get() {
+            return supported;
+        }
+        let term_program = getenv("TERM_PROGRAM").unwrap_or_default();
+        let supported = ["kitty", "WezTerm", "ghostty"].contains(&term_program.as_str())
+            || getenv("TERM").unwrap_or_default().contains("kitty")
+            || getenv("GHOSTTY_RESOURCES_DIR").is_some()
+            || getenv("KONSOLE_VERSION").is_some();
+        KITTY_GRAPHICS.set(Some(supported));
+        supported
+    }
+
+    /// `supportsITerm2Images()`.
+    pub fn supports_iterm2_images() -> bool {
+        if let Some(supported) = ITERM2_IMAGES.get() {
+            return supported;
+        }
+        let supported = getenv("TERM_PROGRAM").as_deref() == Some("iTerm.app");
+        ITERM2_IMAGES.set(Some(supported));
+        supported
+    }
+
+    /// `supportsImageProtocol()`.
+    pub fn supports_image_protocol() -> bool {
+        Self::supports_kitty_graphics() || Self::supports_iterm2_images()
+    }
+
+    /// `setKittyGraphicsSupport($supported)`; `None` detects it again.
+    pub fn set_kitty_graphics_support(supported: Option<bool>) {
+        KITTY_GRAPHICS.set(supported);
+    }
+
+    /// `setITerm2ImagesSupport($supported)`; `None` detects it again.
+    pub fn set_iterm2_images_support(supported: Option<bool>) {
+        ITERM2_IMAGES.set(supported);
     }
 
     #[expect(

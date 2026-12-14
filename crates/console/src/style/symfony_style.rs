@@ -6,8 +6,7 @@
 //! how many blank lines to put before a block or text. Tables are written
 //! to the decorated output directly, as upstream's are.
 //!
-//! Not ported: `askFile()` (`FileQuestion`), progress bars, trees, and
-//! sections of a `ConsoleOutput`.
+//! Not ported: progress bars, trees, and sections of a `ConsoleOutput`.
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
@@ -414,6 +413,12 @@ impl<'a> SymfonyStyle<'a> {
         Ok(self
             .ask_question(&Question::confirmation(question, default, None))?
             .is_truthy())
+    }
+
+    /// `askFile($question)`: an `InputFile` value, or null (a
+    /// non-interactive input's default).
+    pub fn ask_file(&mut self, question: &str) -> Result<Value> {
+        self.ask_question(&Question::file(question, true, true)?)
     }
 
     /// `choice($question, $choices, $default, $multiSelect)`.
