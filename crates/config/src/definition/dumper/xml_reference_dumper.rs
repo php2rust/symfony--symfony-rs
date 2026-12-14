@@ -41,7 +41,7 @@ impl XmlReferenceDumper {
         configuration: &dyn ConfigurationInterface,
         namespace: Option<&[u8]>,
     ) -> Result<Vec<u8>, Error> {
-        let tree = configuration.get_config_tree_builder()?.build_tree()?;
+        let tree = configuration.build_config_tree()?;
         self.dump_node(&tree, namespace)
     }
 

@@ -185,8 +185,7 @@ fn psalm_type(
         return Ok(None);
     };
     let tree = configuration
-        .get_config_tree_builder()
-        .and_then(|b| b.build_tree())
+        .build_config_tree()
         .map_err(|e| config_error(&e))?;
     if tree.is_array_node()
         && !tree.is_prototyped_array_node()

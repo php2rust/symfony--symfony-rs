@@ -28,7 +28,7 @@ impl YamlReferenceDumper {
 
     /// `dump($configuration)`.
     pub fn dump(&mut self, configuration: &dyn ConfigurationInterface) -> Result<Vec<u8>, Error> {
-        let tree = configuration.get_config_tree_builder()?.build_tree()?;
+        let tree = configuration.build_config_tree()?;
         self.dump_node(&tree)
     }
 
@@ -39,7 +39,7 @@ impl YamlReferenceDumper {
         configuration: &dyn ConfigurationInterface,
         path: &[u8],
     ) -> Result<Vec<u8>, Error> {
-        let root_node = configuration.get_config_tree_builder()?.build_tree()?;
+        let root_node = configuration.build_config_tree()?;
         self.dump_node_at_path(&root_node, path)
     }
 
