@@ -3621,6 +3621,7 @@ version = "0.1.0"
 dependencies = [
  "crypto_box",
  "md-5",
+ "php2rust-date",
  "php2rust-regex",
  "php2rust-symfony-console",
  "php2rust-symfony-deprecation-contracts",

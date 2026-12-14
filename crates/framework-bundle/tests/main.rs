@@ -14,6 +14,7 @@
 #[cfg(unix)]
 mod about_command_test;
 mod annotated_controller_test;
+mod api_attributes_test;
 mod autowiring_types_test;
 mod bundle_paths_test;
 mod cache_attribute_listener_test;
@@ -48,6 +49,7 @@ mod extension_recorded;
 mod form_validation_recorded;
 mod fragment_test;
 mod framework_bundle;
+mod functional_api_attributes;
 mod functional_app;
 mod functional_bundle_paths;
 mod functional_cache_attribute_controller;

@@ -164,3 +164,72 @@ impl PayloadValidator for PayloadValidatorAdapter {
         validation_failed(value, violations)
     }
 }
+
+/// A `ValidationFailedException` as a PHP object: `getViolations()` and
+/// `getValue()`, with `\Throwable`'s `getMessage()`, `getCode()` and
+/// `getPrevious()` (what the serializer's `ProblemNormalizer` reads of an
+/// HTTP exception's previous one).
+#[derive(Debug, Clone)]
+pub struct ValidationFailedObject {
+    error: Error,
+    class: String,
+}
+
+impl php_value::PhpObject for ValidationFailedObject {
+    fn class(&self) -> &str {
+        &self.class
+    }
+
+    fn properties(&self) -> php_value::PhpArray {
+        php_value::PhpArray::new()
+    }
+
+    fn instance_of(&self, class: &str) -> bool {
+        self.error.is_a(class)
+    }
+
+    fn methods(&self) -> Vec<String> {
+        [
+            "getValue",
+            "getViolations",
+            "getMessage",
+            "getCode",
+            "getPrevious",
+        ]
+        .map(str::to_owned)
+        .to_vec()
+    }
+
+    fn call_method(
+        &self,
+        name: &str,
+        _arguments: &[Value],
+    ) -> Option<Result<Value, php_value::Thrown>> {
+        let crate::exception::Class::ValidationFailed(failed) = &self.error.class else {
+            return None;
+        };
+        Some(Ok(match name.to_ascii_lowercase().as_str() {
+            "getvalue" => failed.0.clone(),
+            "getviolations" => {
+                crate::constraint_violation_list::ListObject::value(failed.1.clone())
+            }
+            "getmessage" => Value::from(self.error.message.as_str()),
+            "getcode" => Value::Int(0),
+            "getprevious" => Value::Null,
+            _ => return None,
+        }))
+    }
+}
+
+/// A kernel throwable as a PHP object, when it is the validator's
+/// `ValidationFailedException` (for
+/// `symfony_http_kernel::throwable_object::register_object_conversion`).
+pub fn throwable_object(throwable: &Throwable) -> Option<Value> {
+    let error = throwable.downcast_ref::<Error>()?;
+    matches!(error.class, crate::exception::Class::ValidationFailed(_)).then(|| {
+        Value::new_object(ValidationFailedObject {
+            class: error.class_name(),
+            error: error.clone(),
+        })
+    })
+}

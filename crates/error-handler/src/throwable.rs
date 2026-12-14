@@ -48,6 +48,13 @@ pub trait Throwable {
         None
     }
 
+    /// `getPrevious()` as a PHP object, for code that reads the exception
+    /// through `PhpObject` (the serializer's `exception` context): `None`
+    /// when it has none, or none of its crate gives one.
+    fn previous_object(&self) -> Option<Value> {
+        None
+    }
+
     /// `instanceof HttpExceptionInterface`: its `getStatusCode()` and
     /// `getHeaders()`.
     fn http_status(&self) -> Option<(i64, PhpArray)> {

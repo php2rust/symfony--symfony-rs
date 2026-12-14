@@ -154,3 +154,91 @@ pub fn serialize_error(error: Error) -> SerializeError {
     }
     SerializeError::Other(Arc::new(error))
 }
+
+/// A component (the `serializer` service) as the resolver's and the
+/// listener's serializer: [`ComponentAdapter::of`] checks that it is a
+/// `SerializerInterface` (and a `DenormalizerInterface` for
+/// [`ComponentAdapter::payload`]), as the constructors' parameter types
+/// do.
+#[derive(Clone)]
+pub struct ComponentAdapter(crate::Component);
+
+impl std::fmt::Debug for ComponentAdapter {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str("ComponentAdapter")
+    }
+}
+
+impl ComponentAdapter {
+    /// The component as a `SerializerInterface`, if it is one.
+    #[must_use]
+    pub fn of(component: crate::Component) -> Option<Self> {
+        component
+            .as_serializer()
+            .is_some()
+            .then_some(Self(component))
+    }
+
+    /// The component as a `SerializerInterface&DenormalizerInterface`, if
+    /// it is one.
+    #[must_use]
+    pub fn payload(component: crate::Component) -> Option<Self> {
+        Self::of(component).filter(|adapter| adapter.0.as_denormalizer().is_some())
+    }
+
+    fn serializer(&self) -> &dyn SerializerInterface {
+        self.0
+            .as_serializer()
+            .unwrap_or_else(|| unreachable!("checked by ComponentAdapter::of"))
+    }
+}
+
+impl PayloadSerializer for ComponentAdapter {
+    fn denormalize(
+        &self,
+        data: &Value,
+        type_: &str,
+        format: Option<&str>,
+        context: &PhpArray,
+    ) -> Result<Value, PayloadError> {
+        self.0
+            .as_denormalizer()
+            .unwrap_or_else(|| unreachable!("checked by ComponentAdapter::payload"))
+            .denormalize(data.clone(), type_, format, context)
+            .map_err(payload_error)
+    }
+
+    fn deserialize(
+        &self,
+        data: &PhpString,
+        type_: &str,
+        format: &str,
+        context: &PhpArray,
+    ) -> Result<Value, PayloadError> {
+        self.serializer()
+            .deserialize(&Value::String(data.clone()), type_, format, context)
+            .map_err(payload_error)
+    }
+}
+
+impl ResultSerializer for ComponentAdapter {
+    fn serialize(
+        &self,
+        data: &Value,
+        format: &str,
+        context: &PhpArray,
+    ) -> Result<PhpString, SerializeError> {
+        self.serializer()
+            .serialize(data, format, context)
+            .map_err(serialize_error)
+    }
+}
+
+/// A kernel throwable as a PHP object, when it is one of the serializer's
+/// exceptions (for
+/// `symfony_http_kernel::throwable_object::register_object_conversion`).
+pub fn throwable_object(throwable: &symfony_http_kernel::exception::Throwable) -> Option<Value> {
+    throwable
+        .downcast_ref::<Error>()
+        .map(|error| crate::exception::ErrorObject::value(error.clone()))
+}

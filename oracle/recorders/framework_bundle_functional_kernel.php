@@ -513,6 +513,18 @@ $cases = [
         // FragmentTest's requests (testFragment without insulation).
         'requests' => ['/fragment_home', '/fragment_uri'],
     ],
+    'ApiAttributesTest' => [
+        'requires' => ['symfony/browser-kit', 'symfony/serializer', 'symfony/translation', 'symfony/property-access', 'symfony/property-info'],
+        'var_dir' => 'FBApiAttributesTest',
+        // The controllers and the QueryString, Filter, RequestBody and
+        // Product classes.
+        'test_file' => 'ApiAttributesTest.php',
+        'kernels' => [
+            'config.yml' => ['config.yml', 'fbapiattributestestapiattributestest', false],
+        ],
+        // ApiAttributesTest's data sets, each with a client of its own.
+        'api_attributes_runs' => true,
+    ],
     'TypeInfo' => [
         'requires' => ['symfony/type-info', 'phpstan/phpdoc-parser'],
         'var_dir' => 'FBTypeInfoTest',
@@ -584,7 +596,7 @@ $root = static fn (string $s): string => str_replace([$tmp, $app, '/work/upstrea
 $kernels = [];
 foreach ($case['kernels'] as $key => [$rootConfig, $environment, $debug]) {
     // WebTestCase::createClient() runs the kernel in web mode.
-    if (isset($case['requests']) || isset($case['sessions']) || isset($case['logins']) || isset($case['cache_attribute']) || isset($case['profiler_runs']) || isset($case['http_client_runs']) || isset($case['uid_runs'])) {
+    if (isset($case['requests']) || isset($case['sessions']) || isset($case['logins']) || isset($case['cache_attribute']) || isset($case['profiler_runs']) || isset($case['http_client_runs']) || isset($case['uid_runs']) || isset($case['api_attributes_runs'])) {
         $_SERVER['APP_RUNTIME_MODE'] = 'web=1';
     }
     $kernelClass = $case['kernel_class'] ?? AppKernel::class;
@@ -1029,6 +1041,40 @@ foreach ($case['kernels'] as $key => [$rootConfig, $environment, $debug]) {
             'customAlias' => (string) $resolver->resolve(new ReflectionProperty($dummy, 'customAlias')),
             'CustomAlias' => (string) $resolver->resolve('CustomAlias'),
         ];
+    }
+    // ApiAttributesTest: per data set the request the test makes and
+    // the response (status, content, the headers testSerialize reads).
+    // The response assertions are closures: the content is recorded.
+    if (isset($case['api_attributes_runs'])) {
+        $test = Symfony\Bundle\FrameworkBundle\Tests\Functional\ApiAttributesTest::class;
+        $run = static function (string $method, string $uri, array $parameters, array $server, ?string $content) use ($kernelClass, $varDir, $testCase, $rootConfig, $environment, $debug): array {
+            $runKernel = new $kernelClass($varDir, $testCase, $rootConfig, $environment, $debug);
+            $runKernel->boot();
+            $client = $runKernel->getContainer()->get('test.client');
+            $client->request($method, $uri, $parameters, [], $server, $content);
+            $response = $client->getResponse();
+            $result = ['response' => [
+                'status' => $response->getStatusCode(),
+                'content' => $response->getContent(),
+                'content_type' => $response->headers->get('Content-Type'),
+                'x_custom_header' => $response->headers->get('X-Custom-Header'),
+            ]];
+            $runKernel->shutdown();
+
+            return $result;
+        };
+        foreach ($test::mapQueryStringProvider() as $name => $set) {
+            $kernels[$key]['api_attributes_runs']['map_query_string'][] = ['name' => $name] + $set + $run('GET', $set['uri'], $set['query'], [], null);
+        }
+        $accept = ['json' => 'application/json', 'xml' => 'text/xml', 'dummy' => 'application/dummy'];
+        foreach ($test::mapRequestPayloadProvider() as $name => $set) {
+            unset($set['responseAssertion']);
+            $header = $accept[$set['format']];
+            $kernels[$key]['api_attributes_runs']['map_request_payload'][] = ['name' => $name] + $set + $run('POST', $set['uri'], $set['parameters'], ['HTTP_ACCEPT' => $header, 'CONTENT_TYPE' => $header], $set['content']);
+        }
+        foreach ($test::serializeProvider() as $name => $set) {
+            $kernels[$key]['api_attributes_runs']['serialize'][] = ['name' => $name] + $set + $run('GET', $set['uri'], [], [], null);
+        }
     }
     // The completions of a command, as CommandCompletionTester gives them.
     foreach ($case['completions'] ?? [] as $name => $inputs) {
