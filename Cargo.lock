@@ -3814,6 +3814,7 @@ name = "symfony-lock"
 version = "0.1.0"
 dependencies = [
  "getrandom 0.4.3",
+ "php2rust-symfony-console",
  "php2rust-value",
  "psr-log 0.1.0 (git+https://github.com/php2rust/php-fig--log-rs?rev=c57d971657cf942ac05d0a09cc379371640c5c9c)",
  "sha2 0.11.2",

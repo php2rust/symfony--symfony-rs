@@ -20,6 +20,7 @@ mod key_test;
 mod lock_factory_test;
 mod lock_key_normalizer_test;
 mod lock_test;
+mod lockable_trait_test;
 mod null_store_test;
 mod shared_lock_store_test_trait;
 mod store_factory_test;

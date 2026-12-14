@@ -22,12 +22,16 @@ psr-log = { workspace = true }
 sha2 = "0.11.2"
 # LockKeyNormalizer (symfony/serializer is in upstream's require-dev only).
 symfony-serializer = { path = "../serializer", optional = true }
+# symfony/console's LockableTrait (symfony/console uses symfony/lock, which
+# cannot depend back on it here).
+symfony-console = { workspace = true, optional = true }
 
 [features]
 serializer = ["dep:symfony-serializer"]
+console = ["dep:symfony-console"]
 
 [dev-dependencies]
-symfony-lock = { path = ".", features = ["serializer"] }
+symfony-lock = { path = ".", features = ["console", "serializer"] }
 
 [lints]
 workspace = true

@@ -2749,6 +2749,7 @@ crates/lock/src/lock.rs	symfony/lock	Lock.php	2af660644c6a52d5fbb65b459b55f63c13
 crates/lock/src/lock_factory.rs	symfony/lock	LockFactory.php	2af660644c6a52d5fbb65b459b55f63c13c37066
 crates/lock/src/lock_interface.rs	symfony/lock	LockInterface.php	2af660644c6a52d5fbb65b459b55f63c13c37066
 crates/lock/src/lock_interface.rs	symfony/lock	SharedLockInterface.php	2af660644c6a52d5fbb65b459b55f63c13c37066
+crates/lock/src/lockable_trait.rs	symfony/console	Command/LockableTrait.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
 crates/lock/src/no_lock.rs	symfony/lock	NoLock.php	2af660644c6a52d5fbb65b459b55f63c13c37066
 crates/lock/src/persisting_store_interface.rs	symfony/lock	PersistingStoreInterface.php	2af660644c6a52d5fbb65b459b55f63c13c37066
 crates/lock/src/persisting_store_interface.rs	symfony/lock	BlockingStoreInterface.php	2af660644c6a52d5fbb65b459b55f63c13c37066
@@ -2775,6 +2776,11 @@ crates/lock/tests/key_test.rs	symfony/lock	Tests/KeyTest.php	2af660644c6a52d5fbb
 crates/lock/tests/lock_factory_test.rs	symfony/lock	Tests/LockFactoryTest.php	2af660644c6a52d5fbb65b459b55f63c13c37066
 crates/lock/tests/lock_key_normalizer_test.rs	symfony/lock	Tests/Serializer/LockKeyNormalizerTest.php	2af660644c6a52d5fbb65b459b55f63c13c37066
 crates/lock/tests/lock_test.rs	symfony/lock	Tests/LockTest.php	2af660644c6a52d5fbb65b459b55f63c13c37066
+crates/lock/tests/lockable_trait_test.rs	symfony/console	Tests/Command/LockableTraitTest.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
+crates/lock/tests/lockable_trait_test.rs	symfony/console	Tests/Fixtures/FooLockCommand.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
+crates/lock/tests/lockable_trait_test.rs	symfony/console	Tests/Fixtures/FooLock2Command.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
+crates/lock/tests/lockable_trait_test.rs	symfony/console	Tests/Fixtures/FooLock3Command.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
+crates/lock/tests/lockable_trait_test.rs	symfony/console	Tests/Fixtures/FooLock4InvokableCommand.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
 crates/lock/tests/null_store_test.rs	symfony/lock	Tests/Store/NullStoreTest.php	2af660644c6a52d5fbb65b459b55f63c13c37066
 crates/lock/tests/shared_lock_store_test_trait.rs	symfony/lock	Tests/Store/SharedLockStoreTestTrait.php	2af660644c6a52d5fbb65b459b55f63c13c37066
 crates/lock/tests/store_factory_test.rs	symfony/lock	Tests/Store/StoreFactoryTest.php	2af660644c6a52d5fbb65b459b55f63c13c37066
