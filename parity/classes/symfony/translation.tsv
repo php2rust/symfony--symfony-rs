@@ -43,11 +43,11 @@ Exception/UnsupportedSchemeException.php	UnsupportedSchemeException	41	pending
 Extractor/AbstractFileExtractor.php	AbstractFileExtractor	34	ported	crates/translation/src/extractor/abstract_file_extractor.rs
 Extractor/ChainExtractor.php	ChainExtractor	22	ported	crates/translation/src/extractor/mod.rs
 Extractor/ExtractorInterface.php	ExtractorInterface	7	ported	crates/translation/src/extractor/mod.rs
-Extractor/PhpAstExtractor.php	PhpAstExtractor	52	pending	
-Extractor/Visitor/AbstractVisitor.php	AbstractVisitor	97	pending	
-Extractor/Visitor/ConstraintVisitor.php	ConstraintVisitor	73	pending	
-Extractor/Visitor/TransMethodVisitor.php	TransMethodVisitor	39	pending	
-Extractor/Visitor/TranslatableMessageVisitor.php	TranslatableMessageVisitor	40	pending	
+Extractor/PhpAstExtractor.php	PhpAstExtractor	52	ported	crates/translation/src/extractor/php_ast_extractor.rs
+Extractor/Visitor/AbstractVisitor.php	AbstractVisitor	97	ported	crates/translation/src/extractor/visitor/mod.rs
+Extractor/Visitor/ConstraintVisitor.php	ConstraintVisitor	73	ported	crates/translation/src/extractor/visitor/constraint_visitor.rs
+Extractor/Visitor/TransMethodVisitor.php	TransMethodVisitor	39	ported	crates/translation/src/extractor/visitor/trans_method_visitor.rs
+Extractor/Visitor/TranslatableMessageVisitor.php	TranslatableMessageVisitor	40	ported	crates/translation/src/extractor/visitor/translatable_message_visitor.rs
 Formatter/IntlFormatter.php	IntlFormatter	34	ported	crates/translation/src/formatter/mod.rs
 Formatter/IntlFormatterInterface.php	IntlFormatterInterface	5	ported	crates/translation/src/formatter/mod.rs
 Formatter/MessageFormatter.php	MessageFormatter	22	ported	crates/translation/src/formatter/mod.rs

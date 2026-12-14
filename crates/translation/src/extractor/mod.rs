@@ -1,16 +1,24 @@
 //! Port of Symfony\Component\Translation\Extractor: messages extracted
-//! from source files into a catalogue. `PhpAstExtractor` (nikic/php-parser)
-//! is not ported.
+//! from source files into a catalogue. `PhpAstExtractor` (feature
+//! `php-ast`) parses PHP with mago-syntax in place of nikic/php-parser.
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
 //! Upstream: symfony/translation Extractor/ExtractorInterface.php Extractor/ChainExtractor.php
 
 pub mod abstract_file_extractor;
+#[cfg(feature = "php-ast")]
+pub mod php_ast;
+#[cfg(feature = "php-ast")]
+pub mod php_ast_extractor;
+#[cfg(feature = "php-ast")]
+pub mod visitor;
 
 use std::sync::Arc;
 
 pub use abstract_file_extractor::AbstractFileExtractor;
+#[cfg(feature = "php-ast")]
+pub use php_ast_extractor::PhpAstExtractor;
 
 use crate::exception::Error;
 use crate::message_catalogue::MessageCatalogue;
