@@ -10,7 +10,7 @@ use symfony_console::helper::tree_style::TreeStyle;
 use crate::tree_helper::Buffered;
 
 /// `createTree($output, $style)`.
-fn create_tree(output: &Buffered, style: Option<TreeStyle>) -> TreeHelper {
+fn create_tree(output: &Buffered, style: Option<TreeStyle>) -> TreeHelper<'static> {
     let root = TreeNode::new("root");
     root.add_child(
         TreeNode::new("A")

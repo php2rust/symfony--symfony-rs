@@ -4,8 +4,9 @@
 //!
 //! The streams are `STDOUT` and `STDERR` (`new()`), or the writers a
 //! caller gives (`with_streams()`; `ApplicationTester` writes to memory).
-//! `stream_isatty()` is `IsTerminal` for the standard streams. Not
-//! ported: `section()` (`ConsoleSectionOutput`) and the OS/400 check
+//! `stream_isatty()` is `IsTerminal` for the standard streams. The
+//! standard stream is a [`SharedStream`], so that the sections that
+//! `section()` makes write to it too. Not ported: the OS/400 check
 //! (`php://output`).
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
@@ -13,7 +14,9 @@
 //! Upstream: symfony/console Output/ConsoleOutput.php Output/ConsoleOutputInterface.php
 
 use std::io::{IsTerminal, Write};
+use std::sync::{Arc, Mutex, PoisonError};
 
+use super::console_section_output::{ConsoleSectionOutput, Sections, SharedStream};
 use super::output::{OutputInterface, StreamOutput, VERBOSITY_NORMAL};
 use crate::exception::Result;
 use crate::formatter::output_formatter::OutputFormatter;
@@ -21,10 +24,33 @@ use crate::formatter::output_formatter::OutputFormatter;
 /// A writer for `ConsoleOutput`'s stream.
 pub type BoxedWriter = Box<dyn Write + Send>;
 
+/// The standard stream: one PHP resource, written by the output and by
+/// its sections.
+pub struct SharedWriter(SharedStream);
+
+impl Write for SharedWriter {
+    fn write(&mut self, buf: &[u8]) -> std::io::Result<usize> {
+        self.0
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .write(buf)
+    }
+
+    fn flush(&mut self) -> std::io::Result<()> {
+        self.0
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .flush()
+    }
+}
+
 /// `ConsoleOutput`.
 pub struct ConsoleOutput {
-    stdout: StreamOutput<BoxedWriter>,
+    stdout: StreamOutput<SharedWriter>,
+    stream: SharedStream,
     stderr: Box<dyn OutputInterface + Send>,
+    /// `$consoleSectionOutputs`.
+    sections: Sections,
 }
 
 impl Default for ConsoleOutput {
@@ -63,8 +89,17 @@ impl ConsoleOutput {
         // stderr gets its own formatter: decoration is held by the formatter, so a shared one
         // would force both streams to the same state instead of detecting each independently
         let stderr_formatter = formatter.clone();
+        let stream: SharedStream = Arc::new(Mutex::new(stdout.0));
         Self {
-            stdout: StreamOutput::new(stdout.0, stdout.1, verbosity, decorated, formatter),
+            stdout: StreamOutput::new(
+                SharedWriter(Arc::clone(&stream)),
+                stdout.1,
+                verbosity,
+                decorated,
+                formatter,
+            ),
+            stream,
+            sections: Sections::default(),
             stderr: Box::new(StreamOutput::new(
                 stderr.0,
                 stderr.1,
@@ -86,8 +121,20 @@ impl ConsoleOutput {
     }
 
     /// `getStream()`.
-    pub fn get_stream(&mut self) -> &mut BoxedWriter {
-        self.stdout.get_stream()
+    pub fn get_stream(&self) -> SharedStream {
+        Arc::clone(&self.stream)
+    }
+
+    /// `section()`: a new section of the standard stream.
+    pub fn section(&mut self) -> ConsoleSectionOutput {
+        let formatter = self.get_formatter().clone();
+        ConsoleSectionOutput::new(
+            Arc::clone(&self.stream),
+            &self.sections,
+            self.get_verbosity(),
+            self.is_decorated(),
+            formatter,
+        )
     }
 }
 
@@ -129,6 +176,10 @@ impl OutputInterface for ConsoleOutput {
 
     fn has_error_output(&self) -> bool {
         true
+    }
+
+    fn section(&mut self) -> Result<Option<ConsoleSectionOutput>> {
+        Ok(Some(Self::section(self)))
     }
 
     fn split_error_output(

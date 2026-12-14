@@ -723,10 +723,10 @@ Tests/Helper/TableTest.php	TableTest::testRenderHorizontal	ported	crates/console
 Tests/Helper/TableTest.php	TableTest::testRenderMultiByte	ported	crates/console/tests/table.rs::testRenderMultiByte
 Tests/Helper/TableTest.php	TableTest::testRenderMultiCalls	ported	crates/console/tests/table.rs::testRenderMultiCalls
 Tests/Helper/TableTest.php	TableTest::testRowSeparator	ported	crates/console/tests/table.rs::testRowSeparator
-Tests/Helper/TableTest.php	TableTest::testSectionOutput	pending	
-Tests/Helper/TableTest.php	TableTest::testSectionOutputDoesntClearIfTableIsntRendered	pending	
-Tests/Helper/TableTest.php	TableTest::testSectionOutputHandlesZeroRowsAfterRender	pending	
-Tests/Helper/TableTest.php	TableTest::testSectionOutputWithoutDecoration	pending	
+Tests/Helper/TableTest.php	TableTest::testSectionOutput	ported	crates/console/tests/table.rs::testSectionOutput
+Tests/Helper/TableTest.php	TableTest::testSectionOutputDoesntClearIfTableIsntRendered	ported	crates/console/tests/table.rs::testSectionOutputDoesntClearIfTableIsntRendered
+Tests/Helper/TableTest.php	TableTest::testSectionOutputHandlesZeroRowsAfterRender	ported	crates/console/tests/table.rs::testSectionOutputHandlesZeroRowsAfterRender
+Tests/Helper/TableTest.php	TableTest::testSectionOutputWithoutDecoration	ported	crates/console/tests/table.rs::testSectionOutputWithoutDecoration
 Tests/Helper/TableTest.php	TableTest::testSetTitle	ported	crates/console/tests/table.rs::testSetTitle
 Tests/Helper/TableTest.php	TableTest::testSetTitleWithoutHeaders	ported	crates/console/tests/table.rs::testSetTitleWithoutHeaders
 Tests/Helper/TableTest.php	TableTest::testStyle	ported	crates/console/tests/table.rs::testStyle
@@ -1032,27 +1032,27 @@ Tests/SignalRegistry/SignalRegistryTest.php	SignalRegistryTest::testTwoCallbacks
 Tests/SignalRegistry/SignalRegistryTest.php	SignalRegistryTest::testTwoCallbacksForASignalPreviousAndRegisteredCallbacksWereCalled	ported	crates/console/tests/signal_registry.rs::testTwoCallbacksForASignalPreviousAndRegisteredCallbacksWereCalled
 Tests/SignalRegistry/SignalRegistryTest.php	SignalRegistryTest::testTwoCallbacksForASignalPreviousCallbackFromAnotherRegistry	ported	crates/console/tests/signal_registry.rs::testTwoCallbacksForASignalPreviousCallbackFromAnotherRegistry
 Tests/SignalRegistry/SignalRegistryTest.php	SignalRegistryTest::testTwoSignalsSignalsAreHandled	ported	crates/console/tests/signal_registry.rs::testTwoSignalsSignalsAreHandled
-Tests/Style/SymfonyStyleTest.php	SymfonyStyleTest::testAskAndClearExpectFullSectionCleared	pending	
-Tests/Style/SymfonyStyleTest.php	SymfonyStyleTest::testAskQuestionInSectionMatchesNonSectionOutput	pending	
+Tests/Style/SymfonyStyleTest.php	SymfonyStyleTest::testAskAndClearExpectFullSectionCleared	ported	crates/console/tests/symfony_style.rs::testAskAndClearExpectFullSectionCleared
+Tests/Style/SymfonyStyleTest.php	SymfonyStyleTest::testAskQuestionInSectionMatchesNonSectionOutput	ported	crates/console/tests/symfony_style.rs::testAskQuestionInSectionMatchesNonSectionOutput
 Tests/Style/SymfonyStyleTest.php	SymfonyStyleTest::testBlockWithWindowsLineEndings	ported	crates/console/tests/symfony_style.rs::testBlockWithWindowsLineEndings
-Tests/Style/SymfonyStyleTest.php	SymfonyStyleTest::testCreateTableWithConsoleOutput	pending	
+Tests/Style/SymfonyStyleTest.php	SymfonyStyleTest::testCreateTableWithConsoleOutput	ported	crates/console/tests/symfony_style.rs::testCreateTableWithConsoleOutput
 Tests/Style/SymfonyStyleTest.php	SymfonyStyleTest::testCreateTableWithoutConsoleOutput	ported	crates/console/tests/symfony_style.rs::testCreateTableWithoutConsoleOutput
-Tests/Style/SymfonyStyleTest.php	SymfonyStyleTest::testCreateTree	pending	
-Tests/Style/SymfonyStyleTest.php	SymfonyStyleTest::testCreateTreeWithArray	pending	
-Tests/Style/SymfonyStyleTest.php	SymfonyStyleTest::testCreateTreeWithConsoleOutput	pending	
-Tests/Style/SymfonyStyleTest.php	SymfonyStyleTest::testCreateTreeWithIterable	pending	
+Tests/Style/SymfonyStyleTest.php	SymfonyStyleTest::testCreateTree	ported	crates/console/tests/symfony_style.rs::testCreateTree
+Tests/Style/SymfonyStyleTest.php	SymfonyStyleTest::testCreateTreeWithArray	ported	crates/console/tests/symfony_style.rs::testCreateTreeWithArray
+Tests/Style/SymfonyStyleTest.php	SymfonyStyleTest::testCreateTreeWithConsoleOutput	ported	crates/console/tests/symfony_style.rs::testCreateTreeWithConsoleOutput
+Tests/Style/SymfonyStyleTest.php	SymfonyStyleTest::testCreateTreeWithIterable	ported	crates/console/tests/symfony_style.rs::testCreateTreeWithIterable
 Tests/Style/SymfonyStyleTest.php	SymfonyStyleTest::testErrorWithMalformedUtf8	n/a: Console strings are UTF-8 here, so a malformed byte cannot reach it (PLAN.md decision 11)	
 Tests/Style/SymfonyStyleTest.php	SymfonyStyleTest::testGetErrorStyle	ported	crates/console/tests/symfony_style.rs::testGetErrorStyle
 Tests/Style/SymfonyStyleTest.php	SymfonyStyleTest::testGetErrorStyleUsesTheCurrentOutputIfNoErrorOutputIsAvailable	ported	crates/console/tests/symfony_style.rs::testGetErrorStyleUsesTheCurrentOutputIfNoErrorOutputIsAvailable
-Tests/Style/SymfonyStyleTest.php	SymfonyStyleTest::testInteractiveOutputs	pending	
+Tests/Style/SymfonyStyleTest.php	SymfonyStyleTest::testInteractiveOutputs	ported	crates/console/tests/symfony_style.rs::testInteractiveOutputs
 Tests/Style/SymfonyStyleTest.php	SymfonyStyleTest::testMemoryConsumption	n/a: measures memory_get_usage(), which has no Rust equivalent	
-Tests/Style/SymfonyStyleTest.php	SymfonyStyleTest::testOutputProgressIterate	pending	
-Tests/Style/SymfonyStyleTest.php	SymfonyStyleTest::testOutputs	pending	
-Tests/Style/SymfonyStyleTest.php	SymfonyStyleTest::testProgressIterateWithCustomFormat	pending	
-Tests/Style/SymfonyStyleTest.php	SymfonyStyleTest::testProgressStartWithCustomFormat	pending	
+Tests/Style/SymfonyStyleTest.php	SymfonyStyleTest::testOutputProgressIterate	ported	crates/console/tests/symfony_style.rs::testOutputProgressIterate
+Tests/Style/SymfonyStyleTest.php	SymfonyStyleTest::testOutputs	ported	crates/console/tests/symfony_style.rs::testOutputs
+Tests/Style/SymfonyStyleTest.php	SymfonyStyleTest::testProgressIterateWithCustomFormat	ported	crates/console/tests/symfony_style.rs::testProgressIterateWithCustomFormat
+Tests/Style/SymfonyStyleTest.php	SymfonyStyleTest::testProgressStartWithCustomFormat	ported	crates/console/tests/symfony_style.rs::testProgressStartWithCustomFormat
 Tests/Style/SymfonyStyleTest.php	SymfonyStyleTest::testStyledBlockKeepsSpacePaddingWhenNotDecorated	ported	crates/console/tests/symfony_style.rs::testStyledBlockKeepsSpacePaddingWhenNotDecorated
 Tests/Style/SymfonyStyleTest.php	SymfonyStyleTest::testStyledBlockUsesEchPaddingWhenDecorated	ported	crates/console/tests/symfony_style.rs::testStyledBlockUsesEchPaddingWhenDecorated
-Tests/Style/SymfonyStyleTest.php	SymfonyStyleTest::testTree	pending	
+Tests/Style/SymfonyStyleTest.php	SymfonyStyleTest::testTree	ported	crates/console/tests/symfony_style.rs::testTree
 Tests/Style/SymfonyStyleTest.php	SymfonyStyleTest::testUnstyledBlockKeepsSpacePaddingEvenWhenDecorated	ported	crates/console/tests/symfony_style.rs::testUnstyledBlockKeepsSpacePaddingEvenWhenDecorated
 Tests/Terminal/Image/ITerm2ProtocolTest.php	ITerm2ProtocolTest::testDecodeDetectsGifFormat	ported	crates/console/tests/iterm2_protocol.rs::testDecodeDetectsGifFormat
 Tests/Terminal/Image/ITerm2ProtocolTest.php	ITerm2ProtocolTest::testDecodeDetectsJpegFormat	ported	crates/console/tests/iterm2_protocol.rs::testDecodeDetectsJpegFormat
