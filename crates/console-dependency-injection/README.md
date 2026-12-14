@@ -31,14 +31,4 @@ container's class registry, as PHP's autoloader finds them.
 | `services`: the run-time constructors of `console.argument_resolver` (built from its iterated value resolvers and its named-resolver locator at the first `getArguments()`) and of the backed-enum, builtin-type, date-time (the `clock` service), service (the commands' locator), default and variadic value resolvers; the map-input resolver (its validator through `map_input_value_resolver()`'s `validator_of`); the Uid and input-file resolvers are stand-ins that resolve nothing (not ported). `register_classes()` declares them | `Resources/config/console.php` | FrameworkBundle's RunCommandTest (4 of 4): `runCommand()` resolves an invokable command's `#[Autowire]`, `#[Target]` and autowired services and its `#[Argument]` |
 | `RemoveEmptyCommandArgumentLocatorsPass`: empty argument locators removed from the command locator, through factories, with the compiler log | `DependencyInjection/RemoveEmptyCommandArgumentLocatorsPass.php` | RemoveEmptyCommandArgumentLocatorsPassTest (5 of 5); 4 recorded cases |
 | An `Application` with a container (`SymfonyContainer`; console's `PsrContainer` for any PSR-11 container): `registerContainerServices()` sets `event_dispatcher`, `console.argument_resolver` and `console.command_loader` and adds the eager commands of `console.command.ids` (not those in `console.lazy_command.ids`); `getLongVersion()` with `kernel.environment` and `kernel.debug`; `reset()` resets `services_resetter`. The run-time constructor of `FactoryCommandLoader` (closures) | `Application.php` (`$container`), `CommandLoader/FactoryCommandLoader.php` | ApplicationTest (7 container tests, in tests/application_container.rs) |
-
-## Not ported yet
-
-- ConsoleBundleTest (6 tests) and ConsoleEventsTest: they boot a kernel
-  and run an `Application` on services its container builds at run time,
-  which this build-time port does not do yet. What the bundle registers
-  is pinned by the recorded cases.
-- RegisterCommandArgumentLocatorsPassTest's
-  `testProcessTargetedArgumentIsAutowired`, which gets the argument's
-  service from the compiled container through the command's locator:
-  `ContainerBuilder::get()` does not resolve service closures.
+| An `Application` as a container service (`application_object`): `new Application($name, $version, $container)` and the `setAutoExit()`, `setDispatcher()` and `addCommand()` method calls; `application_of()` gives the application back. `ErrorListener::getSubscribedEvents()` as class metadata, for `RegisterListenersPass` | `Application.php`, `EventListener/ErrorListener.php` | ConsoleBundleTest (6 of 6: a booted kernel with `ConsoleBundle`), ConsoleEventsTest (1 of 1), RegisterCommandArgumentLocatorsPassTest's testProcessTargetedArgumentIsAutowired |

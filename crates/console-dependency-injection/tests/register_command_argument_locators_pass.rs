@@ -2,13 +2,14 @@
 //! symfony/console. Names and assertions are PHPUnit's; `assertEquals()`
 //! is `phpunit_equals`. The fixture classes are class metadata.
 //!
-//! Not ported: `testProcessTargetedArgumentIsAutowired`, which gets the
-//! command's service from the compiled container through its locator;
-//! `ContainerBuilder::get()` does not resolve service closures.
+//! `testProcessTargetedArgumentIsAutowired` gets the command's service
+//! from the compiled container, shared so that its service closures
+//! resolve; psr/log's `NullLogger` comes from symfony-dependency-injection's
+//! `logger_object`.
 //!
 //! Upstream: symfony/console Tests/DependencyInjection/RegisterCommandArgumentLocatorsPassTest.php
 
-use std::sync::Arc;
+use std::sync::{Arc, Mutex};
 
 use php_value::array::Key;
 use php_value::object::GenericObject;
@@ -20,6 +21,8 @@ use symfony_dependency_injection::class_metadata::{
     AttributeMetadata, ClassMetadata, ClassRegistry, MethodMetadata, ParameterMetadata,
 };
 use symfony_dependency_injection::compiler::CompilerPassInterface;
+use symfony_dependency_injection::container_interface::ContainerInterface;
+use symfony_dependency_injection::logger_object::NULL_LOGGER;
 use symfony_dependency_injection::{
     ContainerBuilder, Definition, Error, InvalidBehavior, Reference,
 };
@@ -57,6 +60,9 @@ fn registry() -> Arc<ClassRegistry> {
     let mut r = ClassRegistry::new();
     symfony_console_dependency_injection::register_classes(&mut r);
     r.add_class(ClassMetadata::interface(LOGGER_INTERFACE));
+    symfony_dependency_injection::logger_object::register_classes(&mut r);
+    symfony_dependency_injection::service_locator::register_classes(&mut r);
+    symfony_dependency_injection::closure::register_classes(&mut r);
     let logger = || ParameterMetadata::new("logger", Some(LOGGER_INTERFACE));
     r.add_class(invokable("CommandWithServiceArguments", vec![logger()]));
     r.add_class(invokable(
@@ -388,6 +394,67 @@ fn testProcessForwardsTargetAttribute() {
         &Value::Array(expected),
         &locator.argument(0).unwrap()
     ));
+}
+
+/// `$service->get($id)` of a `ServiceLocator` value.
+fn locator_get(locator: &Value, id: &str) -> Value {
+    locator
+        .as_object()
+        .expect("a ServiceLocator")
+        .call_method("get", &[Value::from(id)])
+        .expect("a get() method")
+        .unwrap()
+}
+
+#[test]
+fn testProcessTargetedArgumentIsAutowired() {
+    let mut container = container();
+    container
+        .register("console.argument_resolver.service", Some("stdClass"))
+        .unwrap()
+        .add_argument(Value::Null);
+
+    container
+        .register("request.logger", Some(NULL_LOGGER))
+        .unwrap();
+    container
+        .register_alias_for_argument("request.logger", LOGGER_INTERFACE, None, None)
+        .unwrap();
+
+    let command = command("CommandWithTarget");
+    command.set_autowired(true);
+    command.add_tag("console.command", tag(&[("command", "test:command")]));
+    command.add_tag("console.command.service_arguments", PhpArray::new());
+    container.set_definition("test.command", command).unwrap();
+
+    let mut pass = RegisterCommandArgumentLocatorsPass::new();
+    pass.process(&mut container).unwrap();
+
+    let resolver = container
+        .get_definition("console.argument_resolver.service")
+        .unwrap();
+    let locator_id = Reference::from_value(&resolver.argument(0).unwrap())
+        .unwrap()
+        .id()
+        .to_owned();
+    container
+        .get_definition(&locator_id)
+        .unwrap()
+        .set_public(true);
+
+    container.compile(false).unwrap();
+    let container = Arc::new(Mutex::new(container));
+    container
+        .lock()
+        .unwrap()
+        .set_shared(Arc::downgrade(&container));
+
+    let commands = ContainerInterface::get(&*container, &locator_id, InvalidBehavior::Exception)
+        .unwrap()
+        .unwrap();
+    let locator = locator_get(&commands, "test:command");
+    let logger = locator_get(&locator, "logger");
+    assert!(logger.as_object().unwrap().instance_of(NULL_LOGGER));
 }
 
 #[test]

@@ -7,13 +7,14 @@
 
 use std::sync::Arc;
 
-use php_value::Value;
 use php_value::array::Key;
 use php_value::value::Thrown;
+use php_value::{PhpArray, Value};
 use symfony_console::event::console_error_event::ConsoleErrorEvent;
 use symfony_console::event::console_terminate_event::ConsoleTerminateEvent;
 use symfony_console::event_listener::ErrorListener;
 use symfony_console::event_listener::error_listener::CLASS;
+use symfony_dependency_injection::class_metadata::MethodMetadata;
 use symfony_dependency_injection::logger_object::{LOGGER_INTERFACE, logger_of};
 use symfony_dependency_injection::{Error, ErrorKind, Result};
 use symfony_event_dispatcher::dependency_injection::CallableObject;
@@ -72,6 +73,24 @@ impl EventSubscriber for ErrorListenerObject {
             .map(|(event, method, priority)| (event, Subscription::Prioritized(method, priority)))
             .collect()
     }
+}
+
+/// `public static function getSubscribedEvents(): array` as method
+/// metadata, for `RegisterListenersPass`: `[event => [method, priority]]`.
+pub fn get_subscribed_events_method() -> MethodMetadata {
+    let events = ErrorListener::get_subscribed_events()
+        .into_iter()
+        .map(|(event, method, priority)| {
+            (
+                Key::from(event),
+                Value::Array(PhpArray::list([Value::from(method), Value::Int(priority)])),
+            )
+        })
+        .collect::<PhpArray>();
+    MethodMetadata::public("getSubscribedEvents")
+        .with_static(true)
+        .with_return_type("array")
+        .with_returns(Value::Array(events))
 }
 
 /// `new ErrorListener($logger)`, from a container's arguments.
