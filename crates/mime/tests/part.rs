@@ -6,6 +6,7 @@ mod alternative_part_test;
 mod data_part_test;
 mod digest_part_test;
 mod form_data_part_test;
+mod message_part_test;
 mod mixed_part_test;
 mod related_part_test;
 mod text_part_test;

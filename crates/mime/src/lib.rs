@@ -14,6 +14,7 @@ pub mod address;
 pub mod character_stream;
 #[cfg(feature = "dependency-injection")]
 pub mod dependency_injection;
+pub mod email;
 pub mod encoder;
 pub mod exception;
 pub mod file_binary_mime_type_guesser;
@@ -21,6 +22,7 @@ pub mod fileinfo_mime_type_guesser;
 pub mod header;
 mod map;
 pub mod message;
+pub mod message_converter;
 pub mod mime_types;
 pub mod part;
 pub mod php;
@@ -28,7 +30,10 @@ pub mod raw_message;
 pub mod stream;
 
 pub use address::Address;
+pub use email::Email;
 pub use exception::{Class, Error, Result};
 pub use file_binary_mime_type_guesser::FileBinaryMimeTypeGuesser;
 pub use fileinfo_mime_type_guesser::FileinfoMimeTypeGuesser;
+pub use message::{AnyMessage, Message};
+pub use message_converter::MessageConverter;
 pub use mime_types::{MimeTypeGuesser, MimeTypes};

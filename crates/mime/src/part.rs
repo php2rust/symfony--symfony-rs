@@ -14,6 +14,7 @@ pub mod multipart;
 mod smime_part;
 mod text_part;
 
+pub(crate) use abstract_multipart_part::ensure_content_id;
 pub use abstract_multipart_part::{Multipart, MultipartPart};
 pub use data_part::DataPart;
 pub use file::File;

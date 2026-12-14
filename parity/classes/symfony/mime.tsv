@@ -8,8 +8,8 @@ Crypto/SMime.php	SMime	69	pending
 Crypto/SMimeEncrypter.php	SMimeEncrypter	35	pending	
 Crypto/SMimeSigner.php	SMimeSigner	34	pending	
 DependencyInjection/AddMimeTypeGuesserPass.php	AddMimeTypeGuesserPass	21	ported	crates/mime/src/dependency_injection/add_mime_type_guesser_pass.rs
-DraftEmail.php	DraftEmail	20	pending	
-Email.php	Email	335	pending	
+DraftEmail.php	DraftEmail	20	ported	crates/mime/src/email.rs
+Email.php	Email	335	ported	crates/mime/src/email.rs
 Encoder/AddressEncoderInterface.php	AddressEncoderInterface	6	ported	crates/mime/src/encoder.rs
 Encoder/Base64ContentEncoder.php	Base64ContentEncoder	26	ported	crates/mime/src/encoder/base64.rs
 Encoder/Base64Encoder.php	Base64Encoder	17	ported	crates/mime/src/encoder/base64.rs
@@ -45,7 +45,7 @@ HtmlToTextConverter/DefaultHtmlToTextConverter.php	DefaultHtmlToTextConverter	8	
 HtmlToTextConverter/HtmlToTextConverterInterface.php	HtmlToTextConverterInterface	5	pending	
 HtmlToTextConverter/LeagueHtmlToMarkdownConverter.php	LeagueHtmlToMarkdownConverter	18	pending	
 Message.php	Message	111	ported	crates/mime/src/message.rs
-MessageConverter.php	MessageConverter	87	pending	
+MessageConverter.php	MessageConverter	87	ported	crates/mime/src/message_converter.rs
 MimeTypeGuesserInterface.php	MimeTypeGuesserInterface	6	ported	crates/mime/src/mime_types.rs
 MimeTypes.php	MimeTypes	3796	ported	crates/mime/src/map.rs crates/mime/src/mime_types.rs
 MimeTypesInterface.php	MimeTypesInterface	6	ported	crates/mime/src/mime_types.rs

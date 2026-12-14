@@ -7,6 +7,7 @@
 //! Upstream: symfony/mime Tests/AbstractMimeTypeGuesserTestCase.php
 #![allow(dead_code)]
 
+use php_pcre::Pcre;
 use symfony_mime::{Class, MimeTypeGuesser};
 
 pub type TestResult = Result<(), Box<dyn std::error::Error>>;
@@ -154,4 +155,23 @@ fn non_readable(guesser: &dyn MimeTypeGuesser) -> TestResult {
 #[expect(clippy::unnecessary_wraps, reason = "same signature as the Unix test")]
 fn non_readable(_guesser: &dyn MimeTypeGuesser) -> TestResult {
     Ok(())
+}
+
+/// `assertStringMatchesFormat()` with `%s` (anything but a line end).
+pub fn assert_matches_format(format: &str, subject: &str) {
+    let mut pattern = String::from("/^");
+    for (i, piece) in format.split("%s").enumerate() {
+        if i > 0 {
+            pattern.push_str("[^\\r\\n]+");
+        }
+        for c in piece.chars() {
+            if "\\^$.|?*+()[]{}/-".contains(c) {
+                pattern.push('\\');
+            }
+            pattern.push(c);
+        }
+    }
+    pattern.push_str("$/s");
+    let pcre = Pcre::new(pattern.as_bytes()).unwrap();
+    assert!(pcre.is_match(subject.as_bytes()).unwrap(), "{subject}");
 }

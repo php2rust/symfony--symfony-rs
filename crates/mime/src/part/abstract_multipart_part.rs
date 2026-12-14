@@ -15,6 +15,20 @@ use super::{MessagePart, Part, random_bytes, random_hex};
 use crate::exception::Result;
 use crate::header::{HeaderBody, HeaderType, Headers};
 
+/// What `new RelatedPart()` does to each related part: a random
+/// `Content-ID` header when it has none.
+pub(crate) fn ensure_content_id(headers: &mut Headers) -> Result<()> {
+    if !headers.has("Content-ID") {
+        let cid = format!("{}@symfony", random_hex(16)?);
+        headers.set_header_body(
+            HeaderType::Id,
+            "Content-ID",
+            HeaderBody::Text(cid.into_bytes()),
+        )?;
+    }
+    Ok(())
+}
+
 /// The subclass of a [`MultipartPart`].
 #[derive(Debug, Clone, PartialEq)]
 pub enum Multipart {
@@ -73,14 +87,7 @@ impl MultipartPart {
     pub fn related(main: Part, part: Part, parts: impl IntoIterator<Item = Part>) -> Result<Self> {
         let mut related: Vec<Part> = std::iter::once(part).chain(parts).collect();
         for part in &mut related {
-            if !part.get_headers().has("Content-ID") {
-                let cid = format!("{}@symfony", random_hex(16)?);
-                part.get_headers_mut().set_header_body(
-                    HeaderType::Id,
-                    "Content-ID",
-                    HeaderBody::Text(cid.into_bytes()),
-                )?;
-            }
+            ensure_content_id(part.get_headers_mut())?;
         }
         Ok(Self::with(
             Multipart::Related {
