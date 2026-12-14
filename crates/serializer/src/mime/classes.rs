@@ -198,6 +198,34 @@ fn data_part(parent: &ClassInfo) -> ClassInfo {
     )
 }
 
+/// `Symfony\Component\Mime\Part\AbstractMultipartPart`.
+pub const ABSTRACT_MULTIPART_PART: &str = "Symfony\\Component\\Mime\\Part\\AbstractMultipartPart";
+/// `Symfony\Component\Mime\Part\Multipart\AlternativePart`.
+pub const ALTERNATIVE_PART: &str = "Symfony\\Component\\Mime\\Part\\Multipart\\AlternativePart";
+/// `Symfony\Component\Mime\Part\Multipart\MixedPart`.
+pub const MIXED_PART: &str = "Symfony\\Component\\Mime\\Part\\Multipart\\MixedPart";
+
+fn abstract_multipart_part(parent: &ClassInfo) -> ClassInfo {
+    with_methods(
+        ClassInfo::new(ABSTRACT_MULTIPART_PART)
+            .extends(parent)
+            .property(private("boundary", Some("?string"), Some(Value::Null)))
+            .property(private(
+                "parts",
+                Some("array"),
+                Some(Value::Array(PhpArray::new())),
+            )),
+        vec![
+            method(
+                "__construct",
+                vec![param("parts", ABSTRACT_PART).variadic()],
+                "",
+            ),
+            method("getParts", vec![], "array"),
+        ],
+    )
+}
+
 fn headers() -> ClassInfo {
     with_methods(
         ClassInfo::new(Headers::CLASS)
@@ -439,6 +467,9 @@ static CLASSES: LazyLock<HashMap<String, (Arc<ClassInfo>, bool)>> = LazyLock::ne
     let part = abstract_part();
     let text = text_part(&part);
     let data = data_part(&text);
+    let multipart = abstract_multipart_part(&part);
+    let alternative = ClassInfo::new(ALTERNATIVE_PART).extends(&multipart);
+    let mixed = ClassInfo::new(MIXED_PART).extends(&multipart);
     let base = abstract_header();
     let unstructured = unstructured(&base);
     let parameterized = parameterized(&unstructured);
@@ -450,6 +481,9 @@ static CLASSES: LazyLock<HashMap<String, (Arc<ClassInfo>, bool)>> = LazyLock::ne
         (part, true),
         (text, false),
         (data, false),
+        (alternative, false),
+        (mixed, false),
+        (multipart, true),
         (headers(), false),
         (date(&base), false),
         (address_header(MailboxHeader::CLASS, &base), false),
@@ -479,6 +513,59 @@ pub fn info(class: &str) -> Option<Arc<ClassInfo>> {
         .map(|(info, _)| info.clone())
 }
 
+/// The doc comments of a class's methods that give the types of what
+/// the serializer denormalizes (`Address[]`, `AbstractPart[]`,
+/// `DataPart[]`). The names are fully qualified: PHP resolves them with
+/// the use statements of the class's file, which phpDocumentor reads from
+/// disk, and these classes have no file.
+fn source(class: &str) -> ClassSource {
+    const ADDRESSES: &str = "\\Symfony\\Component\\Mime\\Address[]";
+    let docs: Vec<(&str, String)> = match class {
+        _ if class == MailboxListHeader::CLASS => vec![
+            (
+                "__construct",
+                format!("/**\n     * @param {ADDRESSES} $addresses\n     */"),
+            ),
+            (
+                "setBody",
+                format!("/**\n     * @param {ADDRESSES} $body\n     */"),
+            ),
+            (
+                "getBody",
+                format!("/**\n     * @return {ADDRESSES}\n     */"),
+            ),
+            (
+                "setAddresses",
+                format!("/**\n     * @param {ADDRESSES} $addresses\n     */"),
+            ),
+            (
+                "addAddresses",
+                format!("/**\n     * @param {ADDRESSES} $addresses\n     */"),
+            ),
+            (
+                "getAddresses",
+                format!("/**\n     * @return {ADDRESSES}\n     */"),
+            ),
+        ],
+        ABSTRACT_MULTIPART_PART => vec![(
+            "getParts",
+            format!("/**\n     * @return \\{ABSTRACT_PART}[]\n     */"),
+        )],
+        _ if class == Email::CLASS => vec![(
+            "getAttachments",
+            format!("/**\n     * @return \\{}[]\n     */", DataPart::CLASS),
+        )],
+        _ => Vec::new(),
+    };
+    ClassSource {
+        method_doc_comments: docs
+            .into_iter()
+            .map(|(method, doc)| (method.to_owned(), doc))
+            .collect(),
+        ..ClassSource::default()
+    }
+}
+
 /// Declares the classes in the class table (once) and registers how to
 /// create their objects.
 pub fn declare() {
@@ -492,7 +579,7 @@ pub fn declare() {
                 ClassKind::Class,
                 ClassSource {
                     is_abstract: *is_abstract,
-                    ..ClassSource::default()
+                    ..source(&info.name)
                 },
             );
             if !is_abstract {

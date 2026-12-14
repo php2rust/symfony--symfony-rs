@@ -113,6 +113,7 @@ impl MimeObject {
         } else if self.info.is_a(ABSTRACT_PART) {
             match name.to_ascii_lowercase().as_str() {
                 "getheaders" => Ok(self.get("headers")),
+                "getparts" => Ok(self.get("parts")),
                 "getbody" => Ok(self.get("body")),
                 "getdisposition" => Ok(self.get("disposition")),
                 "getname" => Ok(self.get("name")),
@@ -187,6 +188,19 @@ impl MimeObject {
             self.set("body", body);
         } else if class == TextPart::CLASS || class == DataPart::CLASS {
             self.construct_part(&class, arguments)?;
+        } else if self.info.is_a(classes::ABSTRACT_MULTIPART_PART) {
+            // `AbstractPart ...$parts`
+            for (i, part) in arguments.iter().enumerate() {
+                if !php_value_is_a(part, ABSTRACT_PART) {
+                    return Err(type_error(
+                        &self.argument("__construct", i, "parts"),
+                        ABSTRACT_PART,
+                        part,
+                    ));
+                }
+            }
+            self.set("headers", Value::Object(new_object(Headers::CLASS)));
+            self.set("parts", Value::Array(PhpArray::list(arguments.to_vec())));
         } else if class == Headers::CLASS {
             for header in arguments {
                 self.add_header(header.clone())?;

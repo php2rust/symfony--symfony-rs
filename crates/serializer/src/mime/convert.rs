@@ -11,7 +11,7 @@ use symfony_mime::header::{
     DateHeader, Header, HeaderBody, Headers, IdentificationHeader, MailboxHeader,
     MailboxListHeader, ParameterizedHeader, PathHeader, UnstructuredHeader,
 };
-use symfony_mime::part::{Body, DataPart, Part, TextPart};
+use symfony_mime::part::{Body, DataPart, Multipart, MultipartPart, Part, TextPart};
 use symfony_mime::raw_message::{RawBody, RawMessage};
 use symfony_mime::{AnyMessage, Email, Message};
 
@@ -381,7 +381,20 @@ pub(super) fn write_text(object: &Object, part: &TextPart) -> Result<(), Thrown>
     write_text_part(object, part)
 }
 
-/// A part as a PHP object of its class: a `TextPart` or a `DataPart`.
+fn write_multipart(object: &Object, part: &MultipartPart) -> Result<(), Thrown> {
+    set(object, "headers", headers_to_value(part.get_headers())?);
+    set(object, "boundary", optional_str(part.stored_boundary()));
+    let parts = part.get_parts().map_err(|e| thrown(&e))?;
+    let parts = parts
+        .iter()
+        .map(part_to_value)
+        .collect::<Result<Vec<_>, _>>()?;
+    set(object, "parts", Value::Array(PhpArray::list(parts)));
+    Ok(())
+}
+
+/// A part as a PHP object of its class: a `TextPart`, a `DataPart`, an
+/// `AlternativePart` or a `MixedPart`.
 ///
 /// # Errors
 ///
@@ -391,6 +404,9 @@ pub fn part_to_value(part: &Part) -> Result<Value, Thrown> {
     match part {
         Part::Text(p) => write_text_part(&object, p)?,
         Part::Data(p) => write_data_part(&object, p)?,
+        Part::Multipart(p) if matches!(p.kind(), Multipart::Alternative | Multipart::Mixed) => {
+            write_multipart(&object, p)?;
+        }
         other => return Err(not_shown(&format!("A part of class {}", other.class()))),
     }
     Ok(Value::Object(object))
@@ -459,9 +475,30 @@ pub fn part_from_value(value: &Value) -> Result<Part, Thrown> {
         data_part_of(object).map(Part::Data)
     } else if class == TextPart::CLASS {
         text_part_of(object).map(Part::Text)
+    } else if class == classes::ALTERNATIVE_PART || class == classes::MIXED_PART {
+        multipart_of(object, &class).map(Part::Multipart)
     } else {
         Err(not_shown(&format!("A part of class {class}")))
     }
+}
+
+fn multipart_of(object: &Object, class: &str) -> Result<MultipartPart, Thrown> {
+    let parts = array_of(&get(object, "parts"), "AbstractMultipartPart::$parts")?
+        .values()
+        .map(part_from_value)
+        .collect::<Result<Vec<_>, _>>()?;
+    let mut part = if class == classes::MIXED_PART {
+        MultipartPart::mixed(parts)
+    } else {
+        MultipartPart::alternative(parts)
+    };
+    if let Some(boundary) =
+        optional_string_of(&get(object, "boundary"), "AbstractMultipartPart::$boundary")?
+    {
+        part.set_boundary(&utf8(&boundary));
+    }
+    *part.get_headers_mut() = headers_from_value(&get(object, "headers"))?;
+    Ok(part)
 }
 
 fn optional_part_value(part: Option<&Part>) -> Result<Value, Thrown> {

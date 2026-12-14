@@ -12,3 +12,4 @@ symfony/intl
 symfony/rate-limiter
 symfony/web-link
 symfony/uid
+symfony/mime
