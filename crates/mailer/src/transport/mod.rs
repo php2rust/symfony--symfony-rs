@@ -2,6 +2,10 @@
 //!
 //! Upstream: none
 
+#[cfg(feature = "http-client")]
+pub mod abstract_api_transport;
+#[cfg(feature = "http-client")]
+pub mod abstract_http_transport;
 pub mod abstract_transport;
 pub mod abstract_transport_factory;
 pub mod dsn;
@@ -16,6 +20,10 @@ pub mod transport_factory_interface;
 pub mod transport_interface;
 pub mod transports;
 
+#[cfg(feature = "http-client")]
+pub use abstract_api_transport::AbstractApiTransport;
+#[cfg(feature = "http-client")]
+pub use abstract_http_transport::AbstractHttpTransport;
 pub use abstract_transport::AbstractTransport;
 pub use abstract_transport_factory::AbstractTransportFactory;
 pub use dsn::Dsn;

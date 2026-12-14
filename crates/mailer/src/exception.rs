@@ -44,6 +44,8 @@ pub enum Class {
     Transport,
     /// `Symfony\Component\Mailer\Exception\UnexpectedResponseException`.
     UnexpectedResponse,
+    /// `Symfony\Component\Mailer\Exception\HttpTransportException`.
+    HttpTransport,
     /// A class of another library, with its ancestry (itself first).
     Other(Vec<String>),
 }
@@ -117,6 +119,16 @@ impl Class {
                 "Exception",
                 "Throwable",
             ],
+            Self::HttpTransport => &[
+                "Symfony\\Component\\Mailer\\Exception\\HttpTransportException",
+                "Symfony\\Component\\Mailer\\Exception\\TransportException",
+                "Symfony\\Component\\Mailer\\Exception\\RuntimeException",
+                TRANSPORT_EXCEPTION_INTERFACE,
+                EXCEPTION_INTERFACE,
+                "RuntimeException",
+                "Exception",
+                "Throwable",
+            ],
             Self::Other(_) => &[],
         }
     }
@@ -142,6 +154,9 @@ pub struct Error {
     code: i64,
     debug: String,
     previous: Option<Arc<dyn std::error::Error + Send + Sync>>,
+    /// The response of an `HttpTransportException`.
+    #[cfg(feature = "http-client")]
+    response: Option<symfony_http_client::Response>,
 }
 
 impl Error {
@@ -153,7 +168,26 @@ impl Error {
             code: 0,
             debug: String::new(),
             previous: None,
+            #[cfg(feature = "http-client")]
+            response: None,
         }
+    }
+
+    /// `new HttpTransportException($message, $response)`.
+    #[cfg(feature = "http-client")]
+    pub fn http_transport(
+        message: impl Into<String>,
+        response: symfony_http_client::Response,
+    ) -> Self {
+        let mut error = Self::new(Class::HttpTransport, message);
+        error.response = Some(response);
+        error
+    }
+
+    /// `getResponse()` of an `HttpTransportException`.
+    #[cfg(feature = "http-client")]
+    pub fn get_response(&self) -> Option<&symfony_http_client::Response> {
+        self.response.as_ref()
     }
 
     /// `new TransportException($message)`.

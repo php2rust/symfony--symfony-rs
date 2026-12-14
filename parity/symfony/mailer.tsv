@@ -1,6 +1,6 @@
 # symfony/mailer at 8783380ecdafa23d36fc90c5873fd44b635c6e10: upstream test	method	status	rust test
-Tests/Command/MailerTestCommandTest.php	MailerTestCommandTest::testSendsEmail	pending	
-Tests/Command/MailerTestCommandTest.php	MailerTestCommandTest::testUsesCustomTransport	pending	
+Tests/Command/MailerTestCommandTest.php	MailerTestCommandTest::testSendsEmail	ported	crates/mailer/tests/command/mailer_test_command_test.rs::testSendsEmail
+Tests/Command/MailerTestCommandTest.php	MailerTestCommandTest::testUsesCustomTransport	ported	crates/mailer/tests/command/mailer_test_command_test.rs::testUsesCustomTransport
 Tests/EnvelopeTest.php	EnvelopeTest::testConstructorWithAddressRecipients	ported	crates/mailer/tests/envelope_test.rs::testConstructorWithAddressRecipients
 Tests/EnvelopeTest.php	EnvelopeTest::testConstructorWithAddressSender	ported	crates/mailer/tests/envelope_test.rs::testConstructorWithAddressSender
 Tests/EnvelopeTest.php	EnvelopeTest::testConstructorWithAddressSenderAndNonAsciiCharactersInLocalPartOfAddress	ported	crates/mailer/tests/envelope_test.rs::testConstructorWithAddressSenderAndNonAsciiCharactersInLocalPartOfAddress
@@ -38,7 +38,7 @@ Tests/MailerTest.php	MailerTest::testRejectMessage	ported	crates/mailer/tests/ma
 Tests/MailerTest.php	MailerTest::testSendMessageToBus	ported	crates/mailer/tests/mailer_test.rs::testSendMessageToBus
 Tests/MailerTest.php	MailerTest::testSendingRawMessages	ported	crates/mailer/tests/mailer_test.rs::testSendingRawMessages
 Tests/SentMessageTest.php	SentMessageTest::test	ported	crates/mailer/tests/sent_message_test.rs::test
-Tests/Transport/AbstractApiTransportTest.php	AbstractApiTransportTest::testSendThrowsWhenTheOriginalMessageIsNotAMimeMessage	pending	
+Tests/Transport/AbstractApiTransportTest.php	AbstractApiTransportTest::testSendThrowsWhenTheOriginalMessageIsNotAMimeMessage	ported	crates/mailer/tests/abstract_api_transport_test.rs::testSendThrowsWhenTheOriginalMessageIsNotAMimeMessage
 Tests/Transport/AbstractTransportTest.php	AbstractTransportTest::testNotRenderedTemplatedEmail	pending	
 Tests/Transport/AbstractTransportTest.php	AbstractTransportTest::testRejectMessage	ported	crates/mailer/tests/abstract_transport_test.rs::testRejectMessage
 Tests/Transport/AbstractTransportTest.php	AbstractTransportTest::testRenderedTemplatedEmail	pending	

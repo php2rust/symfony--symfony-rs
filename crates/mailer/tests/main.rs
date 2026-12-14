@@ -12,7 +12,9 @@
     reason = "test code: PHPUnit's test names, and a panic is a test failure"
 )]
 
+mod abstract_api_transport_test;
 mod abstract_transport_test;
+mod command;
 mod dsn_test;
 mod envelope_test;
 mod event_listener;
