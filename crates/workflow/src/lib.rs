@@ -10,8 +10,15 @@
 
 pub mod arc;
 pub mod attribute;
+#[cfg(feature = "console")]
+pub mod command;
+#[cfg(feature = "data-collector")]
+pub mod data_collector;
+pub mod debug;
 pub mod definition;
 pub mod definition_builder;
+#[cfg(feature = "dependency-injection")]
+pub mod dependency_injection;
 pub mod dumper;
 pub mod event;
 pub mod event_listener;

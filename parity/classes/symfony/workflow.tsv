@@ -8,15 +8,15 @@ Attribute/AsGuardListener.php	AsGuardListener	16	pending
 Attribute/AsLeaveListener.php	AsLeaveListener	16	pending	
 Attribute/AsTransitionListener.php	AsTransitionListener	16	pending	
 Attribute/BuildEventNameTrait.php	BuildEventNameTrait	18	pending	
-Command/WorkflowDumpCommand.php	WorkflowDumpCommand	114	pending	
-DataCollector/WorkflowDataCollector.php	WorkflowDataCollector	113	pending	
-Debug/ListenerExtractor.php	ListenerExtractor	116	pending	
-Debug/TraceableWorkflow.php	TraceableWorkflow	106	pending	
+Command/WorkflowDumpCommand.php	WorkflowDumpCommand	114	ported	crates/workflow/src/command/workflow_dump_command.rs
+DataCollector/WorkflowDataCollector.php	WorkflowDataCollector	113	ported	crates/workflow/src/data_collector/workflow_data_collector.rs
+Debug/ListenerExtractor.php	ListenerExtractor	116	ported	crates/workflow/src/debug/listener_extractor.rs
+Debug/TraceableWorkflow.php	TraceableWorkflow	106	ported	crates/workflow/src/debug/traceable_workflow.rs
 Definition.php	Definition	72	ported	crates/workflow/src/definition.rs
 DefinitionBuilder.php	DefinitionBuilder	63	ported	crates/workflow/src/definition_builder.rs
-DependencyInjection/WorkflowDebugPass.php	WorkflowDebugPass	22	pending	
-DependencyInjection/WorkflowGuardListenerPass.php	WorkflowGuardListenerPass	25	pending	
-DependencyInjection/WorkflowValidatorPass.php	WorkflowValidatorPass	19	pending	
+DependencyInjection/WorkflowDebugPass.php	WorkflowDebugPass	22	ported	crates/workflow/src/dependency_injection/workflow_debug_pass.rs
+DependencyInjection/WorkflowGuardListenerPass.php	WorkflowGuardListenerPass	25	ported	crates/workflow/src/dependency_injection/workflow_guard_listener_pass.rs
+DependencyInjection/WorkflowValidatorPass.php	WorkflowValidatorPass	19	ported	crates/workflow/src/dependency_injection/workflow_validator_pass.rs
 Dumper/DumperInterface.php	DumperInterface	7	ported	crates/workflow/src/dumper/dumper_interface.rs
 Dumper/GraphvizDumper.php	GraphvizDumper	257	ported	crates/workflow/src/dumper/graphviz_dumper.rs
 Dumper/MermaidDumper.php	MermaidDumper	188	ported	crates/workflow/src/dumper/mermaid_dumper.rs

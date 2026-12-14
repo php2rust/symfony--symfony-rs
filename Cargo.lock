@@ -3671,6 +3671,7 @@ dependencies = [
  "symfony-var-dumper",
  "symfony-var-exporter",
  "symfony-web-link",
+ "symfony-workflow",
  "symfony-yaml",
 ]
 
@@ -4318,15 +4319,24 @@ dependencies = [
 name = "symfony-workflow"
 version = "0.1.0"
 dependencies = [
+ "flate2",
+ "php2rust-symfony-console",
  "php2rust-value",
  "psr-log 0.1.0 (git+https://github.com/php2rust/php-fig--log-rs?rev=c57d971657cf942ac05d0a09cc379371640c5c9c)",
  "rstest",
  "serde_json",
  "sha1 0.11.0",
+ "symfony-config",
+ "symfony-dependency-injection",
  "symfony-event-dispatcher",
  "symfony-event-dispatcher-contracts",
  "symfony-expression-language",
+ "symfony-http-foundation",
+ "symfony-http-kernel",
  "symfony-security-core",
+ "symfony-stopwatch",
+ "symfony-var-dumper",
+ "twox-hash",
 ]
 
 [[package]]

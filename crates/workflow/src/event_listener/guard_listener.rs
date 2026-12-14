@@ -11,6 +11,9 @@
 use std::sync::Arc;
 
 use php_value::{Object, PhpArray, Thrown, Value};
+use symfony_event_dispatcher::{
+    Callable, EventDispatcherInterface, EventObject, Throwable, UndefinedMethod,
+};
 use symfony_expression_language::expression_language::ExpressionLanguage;
 use symfony_security_core::authentication::token::storage::token_storage::TokenStorageInterface;
 use symfony_security_core::authentication::token::token_interface::token_value;
@@ -183,5 +186,42 @@ impl GuardListener {
             Value::Array(PhpArray::list(role_names.into_iter().map(Value::from))),
         );
         Ok(variables)
+    }
+}
+
+impl GuardListener {
+    /// The `configuration` property (`ListenerExtractor` reads it by
+    /// reflection).
+    pub(crate) fn configuration(&self) -> &[(String, Vec<Guard>)] {
+        &self.configuration
+    }
+}
+
+/// `[$guardListener, 'onTransition']` as an event listener.
+impl Callable for GuardListener {
+    fn class(&self) -> &'static str {
+        Self::CLASS
+    }
+
+    fn call(
+        &self,
+        method: &str,
+        event: &mut dyn EventObject,
+        event_name: &str,
+        _dispatcher: &dyn EventDispatcherInterface,
+    ) -> std::result::Result<(), Throwable> {
+        if !method.eq_ignore_ascii_case("onTransition") {
+            return Err(UndefinedMethod::error(Self::CLASS, method));
+        }
+        let class = event.class().to_owned();
+        let Some(event) = event.downcast_mut::<GuardEvent>() else {
+            return Err(format!(
+                "{}::onTransition(): Argument #1 ($event) must be of type Symfony\\Component\\Workflow\\Event\\GuardEvent, {class} given",
+                Self::CLASS,
+            )
+            .into());
+        };
+        self.on_transition(event, event_name)
+            .map_err(|e| Box::new(e) as Throwable)
     }
 }

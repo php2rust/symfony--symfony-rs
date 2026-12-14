@@ -14,8 +14,15 @@
 
 mod arc_test;
 mod attribute;
+#[cfg(feature = "console")]
+mod command;
+#[cfg(all(feature = "data-collector", feature = "security"))]
+mod data_collector;
+mod debug;
 mod definition_builder_test;
 mod definition_test;
+#[cfg(feature = "dependency-injection")]
+mod dependency_injection;
 mod dumper;
 mod event;
 mod event_listener;

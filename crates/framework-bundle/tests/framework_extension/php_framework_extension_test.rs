@@ -8,7 +8,9 @@
 
 use php_value::{PhpArray, Value, php_array};
 use symfony_dependency_injection::argument::IteratorArgument;
+use symfony_dependency_injection::compiler::{Pass, PassType};
 use symfony_dependency_injection::{ContainerBuilder, Result};
+use symfony_workflow::dependency_injection::WorkflowValidatorPass;
 
 use crate::harness::{
     Loader, class_exists, class_metadata, create_container_from_closure, run,
@@ -208,6 +210,16 @@ fn testWorkflowEnumPlaces() {
 #[test]
 fn testWorkflowGlobPlaces() {
     run(Loader::Php, test_case::testWorkflowGlobPlaces);
+}
+
+#[test]
+fn testWorkflows() {
+    run(Loader::Php, test_case::testWorkflows);
+}
+
+#[test]
+fn testWorkflowAreValidated() {
+    run(Loader::Php, test_case::testWorkflowAreValidated);
 }
 
 #[test]
@@ -1277,6 +1289,49 @@ fn provide_workflow_validation_custom_tests() -> [(&'static str, &'static str); 
             "Invalid configuration for path \"framework.workflows.workflows.article.definition_validators.0\": The \"Symfony\\\\Bundle\\\\FrameworkBundle\\\\Tests\\\\DependencyInjection\\\\WorkflowValidatorWithConstructor\" validation class constructor must not have any arguments.",
         ),
     ]
+}
+
+#[test]
+fn testWorkflowValidationStateMachine() {
+    php(|| {
+        let result = try_create_container_from_closure(
+            |container| {
+                container.load_from_extension(
+                    "framework",
+                    Some(php_array![
+                        "workflows" => php_array![
+                            "article" => php_array![
+                                "type" => "state_machine",
+                                "supports" => php_array![CLASS],
+                                "places" => php_array!["a", "b", "c"],
+                                "transitions" => php_array![
+                                    "a_to_b" => php_array![
+                                        "from" => php_array!["a"],
+                                        "to" => php_array!["b", "c"],
+                                    ],
+                                ],
+                            ],
+                        ],
+                    ]),
+                )?;
+                container.add_compiler_pass(
+                    Pass::new(WorkflowValidatorPass::new()),
+                    PassType::BeforeOptimization,
+                    0,
+                )?;
+                Ok(())
+            },
+            &PhpArray::new(),
+            true,
+        );
+        assert_throws(
+            result,
+            "Symfony\\Component\\Workflow\\Exception\\InvalidDefinitionException",
+            Some(
+                "A transition from a place/state must have an unique name. Multiple transitions named \"a_to_b\" from place/state \"a\" were found on StateMachine \"article\".",
+            ),
+        );
+    });
 }
 
 #[test]
