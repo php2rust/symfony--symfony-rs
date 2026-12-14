@@ -333,12 +333,7 @@ fn bridge_package(provider: &str) -> Option<&'static str> {
 
 impl From<symfony_mime::Error> for Error {
     fn from(error: symfony_mime::Error) -> Self {
-        let ancestry = error
-            .class()
-            .ancestry()
-            .iter()
-            .map(|c| (*c).to_owned())
-            .collect();
+        let ancestry = error.ancestry().iter().map(|c| (*c).to_owned()).collect();
         Self::new(Class::Other(ancestry), error.message())
     }
 }

@@ -21,7 +21,7 @@ use crate::php::date_child::DateChild;
 
 /// A Mime error as the PHP exception.
 pub(super) fn thrown(error: &symfony_mime::Error) -> Thrown {
-    Thrown::new(error.class().name(), error.message(), 0)
+    Thrown::new(error.class_name(), error.message(), 0)
 }
 
 /// A value the PHP view does not hold (a stream or a file body, a

@@ -39,9 +39,9 @@ Tests/MailerTest.php	MailerTest::testSendMessageToBus	ported	crates/mailer/tests
 Tests/MailerTest.php	MailerTest::testSendingRawMessages	ported	crates/mailer/tests/mailer_test.rs::testSendingRawMessages
 Tests/SentMessageTest.php	SentMessageTest::test	ported	crates/mailer/tests/sent_message_test.rs::test
 Tests/Transport/AbstractApiTransportTest.php	AbstractApiTransportTest::testSendThrowsWhenTheOriginalMessageIsNotAMimeMessage	ported	crates/mailer/tests/abstract_api_transport_test.rs::testSendThrowsWhenTheOriginalMessageIsNotAMimeMessage
-Tests/Transport/AbstractTransportTest.php	AbstractTransportTest::testNotRenderedTemplatedEmail	pending	
+Tests/Transport/AbstractTransportTest.php	AbstractTransportTest::testNotRenderedTemplatedEmail	ported	crates/mailer/tests/abstract_transport_test.rs::testNotRenderedTemplatedEmail
 Tests/Transport/AbstractTransportTest.php	AbstractTransportTest::testRejectMessage	ported	crates/mailer/tests/abstract_transport_test.rs::testRejectMessage
-Tests/Transport/AbstractTransportTest.php	AbstractTransportTest::testRenderedTemplatedEmail	pending	
+Tests/Transport/AbstractTransportTest.php	AbstractTransportTest::testRenderedTemplatedEmail	ported	crates/mailer/tests/abstract_transport_test.rs::testRenderedTemplatedEmail
 Tests/Transport/AbstractTransportTest.php	AbstractTransportTest::testSendingRawMessages	ported	crates/mailer/tests/abstract_transport_test.rs::testSendingRawMessages
 Tests/Transport/AbstractTransportTest.php	AbstractTransportTest::testThrottling	ported	crates/mailer/tests/abstract_transport_test.rs::testThrottling
 Tests/Transport/DsnTest.php	DsnTest::testFromString	ported	crates/mailer/tests/dsn_test.rs::testFromString

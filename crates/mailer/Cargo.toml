@@ -56,8 +56,15 @@ console = ["dep:symfony-console"]
 http-client = ["dep:symfony-http-client"]
 data-collector = ["dependency-injection", "dep:symfony-http-foundation", "dep:symfony-http-kernel"]
 
+[build-dependencies]
+# Compiles the Twig template of AbstractTransportTest (build.rs).
+twig = { workspace = true }
+
 [dev-dependencies]
 rstest = "0.26.1"
+# AbstractTransportTest's TemplatedEmail and BodyRenderer.
+symfony-twig-bridge = { path = "../twig-bridge" }
+twig = { workspace = true }
 symfony-mailer = { path = ".", features = ["console", "http-client"] }
 symfony-http-client = { path = "../http-client" }
 symfony-console = { workspace = true }

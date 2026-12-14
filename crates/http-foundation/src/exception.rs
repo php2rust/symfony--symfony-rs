@@ -546,7 +546,8 @@ impl From<symfony_mime::Error> for Error {
             | symfony_mime::Class::Type
             | symfony_mime::Class::BadMethodCall
             | symfony_mime::Class::PhpError
-            | symfony_mime::Class::SplRuntime => Class::NotPorted,
+            | symfony_mime::Class::SplRuntime
+            | symfony_mime::Class::Foreign => Class::NotPorted,
         };
         Self::new(class, error.message())
     }

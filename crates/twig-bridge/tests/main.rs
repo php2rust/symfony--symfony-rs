@@ -17,6 +17,7 @@ mod handler_profiler_recorded;
 mod http_foundation_extension_test;
 mod http_kernel_extension_test;
 mod import_map_extension_test;
+mod mime;
 mod node;
 mod routing_extension_test;
 mod security_extension_test;

@@ -3827,6 +3827,7 @@ dependencies = [
  "openssl",
  "php2rust-regex",
  "php2rust-symfony-console",
+ "php2rust-twig",
  "php2rust-value",
  "psr-log 0.1.0 (git+https://github.com/php2rust/php-fig--log-rs?rev=c57d971657cf942ac05d0a09cc379371640c5c9c)",
  "rstest",
@@ -3841,6 +3842,7 @@ dependencies = [
  "symfony-mailer",
  "symfony-messenger",
  "symfony-mime",
+ "symfony-twig-bridge",
 ]
 
 [[package]]
@@ -4171,6 +4173,7 @@ dependencies = [
  "symfony-form",
  "symfony-http-foundation",
  "symfony-http-kernel",
+ "symfony-mime",
  "symfony-routing",
  "symfony-security-core",
  "symfony-security-csrf",

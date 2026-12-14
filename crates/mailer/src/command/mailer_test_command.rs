@@ -41,7 +41,7 @@ impl MailerTestCommand {
 #[expect(clippy::needless_pass_by_value, reason = "used as map_err(mime_error)")]
 fn mime_error(error: symfony_mime::Error) -> ConsoleError {
     ConsoleError::Other {
-        class: error.class().name().to_owned(),
+        class: error.class_name().to_owned(),
         message: error.message().to_owned(),
     }
 }

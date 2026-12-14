@@ -43,5 +43,9 @@ in PHP is `clone_message()` and `clone_envelope()`.
 | `AbstractHttpTransport` (the client, `HttpClient::create()` when none is given; the response's `debug` info appended to the message or to the `HttpTransportException`) and `AbstractApiTransport` (only a `Message` is sent, `MessageConverter::toEmail()`) (feature `http-client`) | `Transport/AbstractHttpTransport.php`, `Transport/AbstractApiTransport.php`, `Exception/HttpTransportException.php` | AbstractApiTransportTest |
 | The `mailer:test` command (feature `console`) | `Command/MailerTestCommand.php` | MailerTestCommandTest |
 
+`AbstractTransport` refuses a twig-bridge `TemplatedEmail` that was not
+rendered (an `Email` whose subclass state is not rendered:
+`symfony_mime::EmailSubclass`).
+
 Not ported yet: `AbstractApiTransport::getRecipients()` (it compares the
-addresses by object identity), and twig-bridge's `TemplatedEmail`.
+addresses by object identity).

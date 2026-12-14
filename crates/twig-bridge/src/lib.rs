@@ -18,6 +18,7 @@ extern crate self as symfony_twig_bridge;
 pub mod app_variable;
 pub mod extension;
 pub mod form;
+pub mod mime;
 mod php;
 pub mod service;
 pub mod undefined_callable_handler;

@@ -1,0 +1,29 @@
+{
+  "//": "The ArrayLoader templates of BodyRendererTest (upstream Tests/Mime/BodyRendererTest.php), compiled by build.rs.",
+  "templates": [
+    [
+      "text",
+      "Text"
+    ],
+    [
+      "html",
+      "<head><meta charset=\"utf-8\"></head><b>HTML</b><style>css</style>"
+    ],
+    [
+      "html",
+      "<head>\n<style type=\"text/css\">\ncss\n</style>\n</head>\n<b>HTML</b>"
+    ],
+    [
+      "html",
+      "<b>HTML</b>"
+    ],
+    [
+      "html",
+      "Locale: {{ locale_switcher_locale() }}"
+    ],
+    [
+      "html",
+      "{{ email.image(\"image.jpg\") }}"
+    ]
+  ]
+}
