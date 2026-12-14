@@ -17,11 +17,11 @@ DefinitionBuilder.php	DefinitionBuilder	63	ported	crates/workflow/src/definition
 DependencyInjection/WorkflowDebugPass.php	WorkflowDebugPass	22	pending	
 DependencyInjection/WorkflowGuardListenerPass.php	WorkflowGuardListenerPass	25	pending	
 DependencyInjection/WorkflowValidatorPass.php	WorkflowValidatorPass	19	pending	
-Dumper/DumperInterface.php	DumperInterface	7	pending	
-Dumper/GraphvizDumper.php	GraphvizDumper	257	pending	
-Dumper/MermaidDumper.php	MermaidDumper	188	pending	
-Dumper/PlantUmlDumper.php	PlantUmlDumper	185	pending	
-Dumper/StateMachineGraphvizDumper.php	StateMachineGraphvizDumper	63	pending	
+Dumper/DumperInterface.php	DumperInterface	7	ported	crates/workflow/src/dumper/dumper_interface.rs
+Dumper/GraphvizDumper.php	GraphvizDumper	257	ported	crates/workflow/src/dumper/graphviz_dumper.rs
+Dumper/MermaidDumper.php	MermaidDumper	188	ported	crates/workflow/src/dumper/mermaid_dumper.rs
+Dumper/PlantUmlDumper.php	PlantUmlDumper	185	ported	crates/workflow/src/dumper/plant_uml_dumper.rs
+Dumper/StateMachineGraphvizDumper.php	StateMachineGraphvizDumper	63	ported	crates/workflow/src/dumper/state_machine_graphviz_dumper.rs
 Event/AnnounceEvent.php	AnnounceEvent	16	pending	
 Event/CompletedEvent.php	CompletedEvent	16	pending	
 Event/EnterEvent.php	EnterEvent	16	pending	
@@ -33,9 +33,9 @@ Event/HasContextTrait.php	HasContextTrait	9	ported	crates/workflow/src/event/wor
 Event/LeaveEvent.php	LeaveEvent	16	ported	crates/workflow/src/event/events.rs
 Event/TransitionEvent.php	TransitionEvent	20	pending	
 EventListener/AuditTrailListener.php	AuditTrailListener	35	ported	crates/workflow/src/event_listener/audit_trail_listener.rs
-EventListener/ExpressionLanguage.php	ExpressionLanguage	19	pending	
-EventListener/GuardExpression.php	GuardExpression	18	pending	
-EventListener/GuardListener.php	GuardListener	67	pending	
+EventListener/ExpressionLanguage.php	ExpressionLanguage	19	ported	crates/workflow/src/event_listener/expression_language.rs
+EventListener/GuardExpression.php	GuardExpression	18	ported	crates/workflow/src/event_listener/guard_expression.rs
+EventListener/GuardListener.php	GuardListener	67	ported	crates/workflow/src/event_listener/guard_listener.rs
 Exception/ExceptionInterface.php	ExceptionInterface	4	ported	crates/workflow/src/exception.rs
 Exception/InvalidArgumentException.php	InvalidArgumentException	4	pending	
 Exception/InvalidDefinitionException.php	InvalidDefinitionException	4	pending	

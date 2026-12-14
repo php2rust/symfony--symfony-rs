@@ -16,6 +16,7 @@ mod arc_test;
 mod attribute;
 mod definition_builder_test;
 mod definition_test;
+mod dumper;
 mod event;
 mod event_listener;
 mod fixtures;

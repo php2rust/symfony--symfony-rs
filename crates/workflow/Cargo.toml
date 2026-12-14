@@ -22,9 +22,22 @@ symfony-event-dispatcher-contracts = { path = "../event-dispatcher-contracts" }
 php-value = { workspace = true }
 # AuditTrailListener's logger.
 psr-log = { workspace = true }
+# The Graphviz dumpers' node ids (`hash('sha1', $id)`).
+sha1 = "0.11.0"
+# GuardListener and its ExpressionLanguage (feature `security`; upstream
+# suggests symfony/security-core and symfony/expression-language).
+symfony-expression-language = { path = "../expression-language", optional = true }
+symfony-security-core = { path = "../security-core", features = ["expression-language"], optional = true }
+
+[features]
+security = ["dep:symfony-expression-language", "dep:symfony-security-core"]
 
 [dev-dependencies]
 rstest = "0.26.1"
+# GuardListenerTest's token, user and role hierarchy.
+symfony-security-core = { path = "../security-core", features = ["expression-language"] }
+# The recorded dumper assertions (tests/data/dumpers.json).
+serde_json = "1.0.154"
 
 [lints]
 workspace = true
