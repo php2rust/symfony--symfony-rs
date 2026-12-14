@@ -242,10 +242,10 @@ Tests/ArgumentResolver/ValueResolver/VariadicValueResolverTest.php	VariadicValue
 Tests/ArgumentResolver/ValueResolver/VariadicValueResolverTest.php	VariadicValueResolverTest::testThrowsWhenOptionValueIsNotArray	ported	crates/console/tests/variadic_value_resolver.rs::testThrowsWhenOptionValueIsNotArray
 Tests/CI/GithubActionReporterTest.php	GithubActionReporterTest::testAnnotationsFormat	ported	crates/console/tests/github_action_reporter.rs::testAnnotationsFormat
 Tests/CI/GithubActionReporterTest.php	GithubActionReporterTest::testIsGithubActionEnvironment	ported	crates/console/tests/github_action_reporter.rs::testIsGithubActionEnvironment
-Tests/ColorTest.php	ColorTest::testAnsi4Colors	pending	
-Tests/ColorTest.php	ColorTest::testDegradedTrueColorsToAnsi4	pending	
-Tests/ColorTest.php	ColorTest::testDegradedTrueColorsToAnsi8	pending	
-Tests/ColorTest.php	ColorTest::testTrueColors	pending	
+Tests/ColorTest.php	ColorTest::testAnsi4Colors	ported	crates/console/tests/color.rs::testAnsi4Colors
+Tests/ColorTest.php	ColorTest::testDegradedTrueColorsToAnsi4	ported	crates/console/tests/color.rs::testDegradedTrueColorsToAnsi4
+Tests/ColorTest.php	ColorTest::testDegradedTrueColorsToAnsi8	ported	crates/console/tests/color.rs::testDegradedTrueColorsToAnsi8
+Tests/ColorTest.php	ColorTest::testTrueColors	ported	crates/console/tests/color.rs::testTrueColors
 Tests/Command/CommandTest.php	CommandTest::testAddArgument	ported	crates/console/tests/command.rs::testAddArgument
 Tests/Command/CommandTest.php	CommandTest::testAddArgumentFull	ported	crates/console/tests/command.rs::testAddArgumentFull
 Tests/Command/CommandTest.php	CommandTest::testAddGetUsages	ported	crates/console/tests/command.rs::testAddGetUsages
@@ -364,12 +364,12 @@ Tests/Completion/CompletionInputTest.php	CompletionInputTest::testBindArgumentWi
 Tests/Completion/CompletionInputTest.php	CompletionInputTest::testBindWithLastArrayArgument	ported	crates/console/tests/completion_input.rs::testBindWithLastArrayArgument
 Tests/Completion/CompletionInputTest.php	CompletionInputTest::testFromString	ported	crates/console/tests/completion_input.rs::testFromString
 Tests/Completion/CompletionInputTest.php	CompletionInputTest::testToString	ported	crates/console/tests/completion_input.rs::testToString
-Tests/Completion/Output/BashCompletionOutputTest.php	BashCompletionOutputTest::testOptionsOutput	pending	
-Tests/Completion/Output/BashCompletionOutputTest.php	BashCompletionOutputTest::testValuesOutput	pending	
-Tests/Completion/Output/FishCompletionOutputTest.php	FishCompletionOutputTest::testOptionsOutput	pending	
-Tests/Completion/Output/FishCompletionOutputTest.php	FishCompletionOutputTest::testValuesOutput	pending	
-Tests/Completion/Output/ZshCompletionOutputTest.php	ZshCompletionOutputTest::testOptionsOutput	pending	
-Tests/Completion/Output/ZshCompletionOutputTest.php	ZshCompletionOutputTest::testValuesOutput	pending	
+Tests/Completion/Output/BashCompletionOutputTest.php	BashCompletionOutputTest::testOptionsOutput	ported	crates/console/tests/bash_completion_output.rs::testOptionsOutput
+Tests/Completion/Output/BashCompletionOutputTest.php	BashCompletionOutputTest::testValuesOutput	ported	crates/console/tests/bash_completion_output.rs::testValuesOutput
+Tests/Completion/Output/FishCompletionOutputTest.php	FishCompletionOutputTest::testOptionsOutput	ported	crates/console/tests/fish_completion_output.rs::testOptionsOutput
+Tests/Completion/Output/FishCompletionOutputTest.php	FishCompletionOutputTest::testValuesOutput	ported	crates/console/tests/fish_completion_output.rs::testValuesOutput
+Tests/Completion/Output/ZshCompletionOutputTest.php	ZshCompletionOutputTest::testOptionsOutput	ported	crates/console/tests/zsh_completion_output.rs::testOptionsOutput
+Tests/Completion/Output/ZshCompletionOutputTest.php	ZshCompletionOutputTest::testValuesOutput	ported	crates/console/tests/zsh_completion_output.rs::testValuesOutput
 Tests/ConsoleBundleTest.php	ConsoleBundleTest::testApplicationWiresServicesFromContainer	pending	needs a booted kernel whose container builds services at run time (Application, ContainerCommandLoader); the build-time side is pinned by console_bundle_vectors
 Tests/ConsoleBundleTest.php	ConsoleBundleTest::testArgumentResolverIsRegistered	pending	needs a booted kernel whose container builds services at run time (Application, ContainerCommandLoader); the build-time side is pinned by console_bundle_vectors
 Tests/ConsoleBundleTest.php	ConsoleBundleTest::testCommandCanBeRun	pending	needs a booted kernel whose container builds services at run time (Application, ContainerCommandLoader); the build-time side is pinned by console_bundle_vectors
@@ -470,16 +470,16 @@ Tests/EventListener/ErrorListenerTest.php	ErrorListenerTest::testOnConsoleTermin
 Tests/EventListener/ErrorListenerTest.php	ErrorListenerTest::testOnConsoleTerminateForZeroExitCodeDoesNotWriteToLog	ported	crates/console/tests/error_listener.rs::testOnConsoleTerminateForZeroExitCodeDoesNotWriteToLog
 Tests/Exception/RunCommandFailedExceptionTest.php	RunCommandFailedExceptionTest::testDefaultExceptionProvidesCode	pending	
 Tests/Exception/RunCommandFailedExceptionTest.php	RunCommandFailedExceptionTest::testNonIntegerCodeProvidesZero	pending	
-Tests/Formatter/NullOutputFormatterStyleTest.php	NullOutputFormatterStyleTest::testApply	pending	
-Tests/Formatter/NullOutputFormatterStyleTest.php	NullOutputFormatterStyleTest::testOptions	pending	
-Tests/Formatter/NullOutputFormatterStyleTest.php	NullOutputFormatterStyleTest::testSetBackground	pending	
-Tests/Formatter/NullOutputFormatterStyleTest.php	NullOutputFormatterStyleTest::testSetForeground	pending	
-Tests/Formatter/NullOutputFormatterTest.php	NullOutputFormatterTest::testFormat	pending	
-Tests/Formatter/NullOutputFormatterTest.php	NullOutputFormatterTest::testGetStyle	pending	
-Tests/Formatter/NullOutputFormatterTest.php	NullOutputFormatterTest::testHasStyle	pending	
-Tests/Formatter/NullOutputFormatterTest.php	NullOutputFormatterTest::testIsDecorated	pending	
-Tests/Formatter/NullOutputFormatterTest.php	NullOutputFormatterTest::testSetDecorated	pending	
-Tests/Formatter/NullOutputFormatterTest.php	NullOutputFormatterTest::testSetStyle	pending	
+Tests/Formatter/NullOutputFormatterStyleTest.php	NullOutputFormatterStyleTest::testApply	ported	crates/console/tests/null_output_formatter.rs::testApply
+Tests/Formatter/NullOutputFormatterStyleTest.php	NullOutputFormatterStyleTest::testOptions	ported	crates/console/tests/null_output_formatter.rs::testOptions
+Tests/Formatter/NullOutputFormatterStyleTest.php	NullOutputFormatterStyleTest::testSetBackground	ported	crates/console/tests/null_output_formatter.rs::testSetBackground
+Tests/Formatter/NullOutputFormatterStyleTest.php	NullOutputFormatterStyleTest::testSetForeground	ported	crates/console/tests/null_output_formatter.rs::testSetForeground
+Tests/Formatter/NullOutputFormatterTest.php	NullOutputFormatterTest::testFormat	ported	crates/console/tests/null_output_formatter.rs::testFormat
+Tests/Formatter/NullOutputFormatterTest.php	NullOutputFormatterTest::testGetStyle	ported	crates/console/tests/null_output_formatter.rs::testGetStyle
+Tests/Formatter/NullOutputFormatterTest.php	NullOutputFormatterTest::testHasStyle	ported	crates/console/tests/null_output_formatter.rs::testHasStyle
+Tests/Formatter/NullOutputFormatterTest.php	NullOutputFormatterTest::testIsDecorated	ported	crates/console/tests/null_output_formatter.rs::testIsDecorated
+Tests/Formatter/NullOutputFormatterTest.php	NullOutputFormatterTest::testSetDecorated	ported	crates/console/tests/null_output_formatter.rs::testSetDecorated
+Tests/Formatter/NullOutputFormatterTest.php	NullOutputFormatterTest::testSetStyle	ported	crates/console/tests/null_output_formatter.rs::testSetStyle
 Tests/Formatter/OutputFormatterStyleStackTest.php	OutputFormatterStyleStackTest::testInvalidPop	ported	crates/console/tests/formatter.rs::testInvalidPop
 Tests/Formatter/OutputFormatterStyleStackTest.php	OutputFormatterStyleStackTest::testPop	ported	crates/console/tests/formatter.rs::testPop
 Tests/Formatter/OutputFormatterStyleStackTest.php	OutputFormatterStyleStackTest::testPopEmpty	ported	crates/console/tests/formatter.rs::testPopEmpty
@@ -900,7 +900,7 @@ Tests/Input/InputTest.php	InputTest::testGetInvalidArgument	ported	crates/consol
 Tests/Input/InputTest.php	InputTest::testGetInvalidOption	ported	crates/console/tests/input_array.rs::testGetInvalidOption
 Tests/Input/InputTest.php	InputTest::testOptions	ported	crates/console/tests/input_array.rs::testOptions
 Tests/Input/InputTest.php	InputTest::testSetGetInteractive	ported	crates/console/tests/input_array.rs::testSetGetInteractive
-Tests/Input/InputTest.php	InputTest::testSetGetStream	pending	
+Tests/Input/InputTest.php	InputTest::testSetGetStream	ported	crates/console/tests/input_array.rs::testSetGetStream
 Tests/Input/InputTest.php	InputTest::testSetInvalidArgument	ported	crates/console/tests/input_array.rs::testSetInvalidArgument
 Tests/Input/InputTest.php	InputTest::testSetInvalidOption	ported	crates/console/tests/input_array.rs::testSetInvalidOption
 Tests/Input/InputTest.php	InputTest::testValidate	ported	crates/console/tests/input_array.rs::testValidate
@@ -909,15 +909,15 @@ Tests/Input/InputTest.php	InputTest::testValidateWithMissingRequiredArguments	po
 Tests/Input/StringInputTest.php	StringInputTest::testInputOptionWithGivenString	ported	crates/console/tests/string_input.rs::testInputOptionWithGivenString
 Tests/Input/StringInputTest.php	StringInputTest::testToString	ported	crates/console/tests/string_input.rs::testToString
 Tests/Input/StringInputTest.php	StringInputTest::testTokenize	ported	crates/console/tests/string_input.rs::testTokenize
-Tests/Logger/ConsoleLoggerTest.php	ConsoleLoggerTest::testContextCanContainAnything	pending	
-Tests/Logger/ConsoleLoggerTest.php	ConsoleLoggerTest::testContextExceptionKeyCanBeExceptionOrOtherValues	pending	
-Tests/Logger/ConsoleLoggerTest.php	ConsoleLoggerTest::testContextReplacement	pending	
-Tests/Logger/ConsoleLoggerTest.php	ConsoleLoggerTest::testHasErrored	pending	
-Tests/Logger/ConsoleLoggerTest.php	ConsoleLoggerTest::testImplements	pending	
-Tests/Logger/ConsoleLoggerTest.php	ConsoleLoggerTest::testLogsAtAllLevels	pending	
-Tests/Logger/ConsoleLoggerTest.php	ConsoleLoggerTest::testObjectCastToString	pending	
-Tests/Logger/ConsoleLoggerTest.php	ConsoleLoggerTest::testOutputMapping	pending	
-Tests/Logger/ConsoleLoggerTest.php	ConsoleLoggerTest::testThrowsOnInvalidLevel	pending	
+Tests/Logger/ConsoleLoggerTest.php	ConsoleLoggerTest::testContextCanContainAnything	ported	crates/console/tests/console_logger.rs::testContextCanContainAnything
+Tests/Logger/ConsoleLoggerTest.php	ConsoleLoggerTest::testContextExceptionKeyCanBeExceptionOrOtherValues	ported	crates/console/tests/console_logger.rs::testContextExceptionKeyCanBeExceptionOrOtherValues
+Tests/Logger/ConsoleLoggerTest.php	ConsoleLoggerTest::testContextReplacement	ported	crates/console/tests/console_logger.rs::testContextReplacement
+Tests/Logger/ConsoleLoggerTest.php	ConsoleLoggerTest::testHasErrored	ported	crates/console/tests/console_logger.rs::testHasErrored
+Tests/Logger/ConsoleLoggerTest.php	ConsoleLoggerTest::testImplements	ported	crates/console/tests/console_logger.rs::testImplements
+Tests/Logger/ConsoleLoggerTest.php	ConsoleLoggerTest::testLogsAtAllLevels	ported	crates/console/tests/console_logger.rs::testLogsAtAllLevels
+Tests/Logger/ConsoleLoggerTest.php	ConsoleLoggerTest::testObjectCastToString	ported	crates/console/tests/console_logger.rs::testObjectCastToString
+Tests/Logger/ConsoleLoggerTest.php	ConsoleLoggerTest::testOutputMapping	ported	crates/console/tests/console_logger.rs::testOutputMapping
+Tests/Logger/ConsoleLoggerTest.php	ConsoleLoggerTest::testThrowsOnInvalidLevel	n/a: psr-log's level is a closed enum, so an unknown level cannot reach the logger	
 Tests/Messenger/RunCommandMessageHandlerTest.php	RunCommandMessageHandlerTest::testCatchExceptionsIsRestored	pending	
 Tests/Messenger/RunCommandMessageHandlerTest.php	RunCommandMessageHandlerTest::testCatchExceptionsIsRestoredWhenCommandFails	pending	
 Tests/Messenger/RunCommandMessageHandlerTest.php	RunCommandMessageHandlerTest::testExecutesCommand	pending	
@@ -926,11 +926,11 @@ Tests/Messenger/RunCommandMessageHandlerTest.php	RunCommandMessageHandlerTest::t
 Tests/Messenger/RunCommandMessageHandlerTest.php	RunCommandMessageHandlerTest::testExecutesCommandThatThrownUnrecoverableException	pending	
 Tests/Messenger/RunCommandMessageHandlerTest.php	RunCommandMessageHandlerTest::testExecutesCommandThatThrowsException	pending	
 Tests/Messenger/RunCommandMessageHandlerTest.php	RunCommandMessageHandlerTest::testThrowOnNonSuccess	pending	
-Tests/Output/AnsiColorModeTest.php	AnsiColorModeTest::testColorsConversionToAnsi4	pending	
-Tests/Output/AnsiColorModeTest.php	AnsiColorModeTest::testColorsConversionToAnsi8	pending	
-Tests/Output/AnsiColorModeTest.php	AnsiColorModeTest::testColorsConversionWithout3Characters	pending	
-Tests/Output/AnsiColorModeTest.php	AnsiColorModeTest::testColorsConversionWithoutSharp	pending	
-Tests/Output/AnsiColorModeTest.php	AnsiColorModeTest::testInvalidHexCode	pending	
+Tests/Output/AnsiColorModeTest.php	AnsiColorModeTest::testColorsConversionToAnsi4	ported	crates/console/tests/ansi_color_mode.rs::testColorsConversionToAnsi4
+Tests/Output/AnsiColorModeTest.php	AnsiColorModeTest::testColorsConversionToAnsi8	ported	crates/console/tests/ansi_color_mode.rs::testColorsConversionToAnsi8
+Tests/Output/AnsiColorModeTest.php	AnsiColorModeTest::testColorsConversionWithout3Characters	ported	crates/console/tests/ansi_color_mode.rs::testColorsConversionWithout3Characters
+Tests/Output/AnsiColorModeTest.php	AnsiColorModeTest::testColorsConversionWithoutSharp	ported	crates/console/tests/ansi_color_mode.rs::testColorsConversionWithoutSharp
+Tests/Output/AnsiColorModeTest.php	AnsiColorModeTest::testInvalidHexCode	ported	crates/console/tests/ansi_color_mode.rs::testInvalidHexCode
 Tests/Output/ConsoleOutputTest.php	ConsoleOutputTest::testConstructorWithFormatter	ported	crates/console/tests/console_output.rs::testConstructorWithFormatter
 Tests/Output/ConsoleOutputTest.php	ConsoleOutputTest::testConstructorWithoutFormatter	ported	crates/console/tests/console_output.rs::testConstructorWithoutFormatter
 Tests/Output/ConsoleOutputTest.php	ConsoleOutputTest::testSetFormatter	ported	crates/console/tests/console_output.rs::testSetFormatter
@@ -1145,9 +1145,9 @@ Tests/Tester/CommandTesterTest.php	CommandTesterTest::testItExecutesTheTestedCom
 Tests/Tester/CommandTesterTest.php	CommandTesterTest::testItProvidesUserInputs	ported	crates/console/tests/command_tester.rs::testItProvidesUserInputs
 Tests/Tester/CommandTesterTest.php	CommandTesterTest::testMethodBasedCommandWithApplication	ported	crates/console/tests/command_tester.rs::testMethodBasedCommandWithApplication
 Tests/Tester/CommandTesterTest.php	CommandTesterTest::testSymfonyStyleCommandWithInputs	ported	crates/console/tests/command_tester.rs::testSymfonyStyleCommandWithInputs
-Tests/Tester/Constraint/CommandFailedTest.php	CommandFailedTest::testConstraint	pending	
-Tests/Tester/Constraint/CommandFailedTest.php	CommandFailedTest::testUnsuccessfulCommand	pending	
-Tests/Tester/Constraint/CommandIsInvalidTest.php	CommandIsInvalidTest::testConstraint	pending	
-Tests/Tester/Constraint/CommandIsInvalidTest.php	CommandIsInvalidTest::testUnsuccessfulCommand	pending	
-Tests/Tester/Constraint/CommandIsSuccessfulTest.php	CommandIsSuccessfulTest::testConstraint	pending	
-Tests/Tester/Constraint/CommandIsSuccessfulTest.php	CommandIsSuccessfulTest::testUnsuccessfulCommand	pending	
+Tests/Tester/Constraint/CommandFailedTest.php	CommandFailedTest::testConstraint	ported	crates/console/tests/command_failed.rs::testConstraint
+Tests/Tester/Constraint/CommandFailedTest.php	CommandFailedTest::testUnsuccessfulCommand	ported	crates/console/tests/command_failed.rs::testUnsuccessfulCommand
+Tests/Tester/Constraint/CommandIsInvalidTest.php	CommandIsInvalidTest::testConstraint	ported	crates/console/tests/command_is_invalid.rs::testConstraint
+Tests/Tester/Constraint/CommandIsInvalidTest.php	CommandIsInvalidTest::testUnsuccessfulCommand	ported	crates/console/tests/command_is_invalid.rs::testUnsuccessfulCommand
+Tests/Tester/Constraint/CommandIsSuccessfulTest.php	CommandIsSuccessfulTest::testConstraint	ported	crates/console/tests/command_is_successful.rs::testConstraint
+Tests/Tester/Constraint/CommandIsSuccessfulTest.php	CommandIsSuccessfulTest::testUnsuccessfulCommand	ported	crates/console/tests/command_is_successful.rs::testUnsuccessfulCommand
