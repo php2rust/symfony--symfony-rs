@@ -17,6 +17,9 @@ pub struct MessageEvents {
 }
 
 impl MessageEvents {
+    /// `MessageEvents::class`.
+    pub const CLASS: &'static str = "Symfony\\Component\\Mailer\\Event\\MessageEvents";
+
     /// `new MessageEvents()`.
     pub fn new() -> Self {
         Self::default()

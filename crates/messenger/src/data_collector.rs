@@ -27,7 +27,7 @@ use crate::stamp::Stamp;
 use crate::traceable_message_bus::{DispatchedMessage, TraceableMessageBus};
 
 /// `MessengerDataCollector`.
-#[derive(Default)]
+#[derive(Default, Clone)]
 pub struct MessengerDataCollector {
     base: DataCollector,
     traceable_buses: Vec<(String, Arc<TraceableMessageBus>)>,
@@ -82,9 +82,21 @@ fn pairs(pairs: Vec<(&str, Value)>) -> Value {
 }
 
 impl MessengerDataCollector {
+    /// `MessengerDataCollector::class`.
+    pub const CLASS: &'static str =
+        "Symfony\\Component\\Messenger\\DataCollector\\MessengerDataCollector";
+
     /// `new MessengerDataCollector()`.
     pub fn new() -> Self {
         Self::default()
+    }
+
+    /// A collector made again from its `__serialize()` data (a profile
+    /// read back from a storage).
+    pub fn from_serialized(data: &PhpArray) -> Self {
+        let mut collector = Self::new();
+        collector.base.unserialize(data);
+        collector
     }
 
     /// `registerBus($name, $bus)`.
@@ -247,5 +259,34 @@ impl DataCollectorInterface for MessengerDataCollector {
         for (_, traceable_bus) in &self.traceable_buses {
             traceable_bus.reset();
         }
+    }
+}
+
+impl symfony_http_kernel::profiler::collector::ProfiledCollector for MessengerDataCollector {
+    fn class(&self) -> &str {
+        Self::CLASS
+    }
+
+    fn serialize(&self) -> PhpArray {
+        self.base.serialize()
+    }
+
+    fn clone_collector(
+        &self,
+    ) -> Box<dyn symfony_http_kernel::profiler::collector::ProfiledCollector> {
+        Box::new(self.clone())
+    }
+
+    fn late_collect(&mut self) -> bool {
+        LateDataCollectorInterface::late_collect(self);
+        true
+    }
+
+    fn as_any(&self) -> &dyn std::any::Any {
+        self
+    }
+
+    fn as_any_mut(&mut self) -> &mut dyn std::any::Any {
+        self
     }
 }

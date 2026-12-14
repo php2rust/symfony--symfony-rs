@@ -32,6 +32,9 @@ in PHP is `clone_message()` and `clone_envelope()`.
 | `Mailer`, with a message bus (feature `messenger`: the queued `MessageEvent` on a copy, its stamps, the transport exception of a failed handler) or without | `Mailer.php` | MailerTest |
 | `SendEmailMessage`, `MessageHandler` (as a `HandlerDescriptor`; the handled result is `null`), `MessengerTransportListener` (feature `messenger`) | `Messenger/*.php`, `EventListener/MessengerTransportListener.php` | MessageEventsTest, MessengerTransportListenerTest |
 | The listeners: `EnvelopeListener`, `MessageListener` (header rules, body renderer), `MessageLoggerListener`, `DkimSignedMessageListener`, `SmimeSignedMessageListener`, `SmimeEncryptedMessageListener` (on symfony-mime's signers) | `EventListener/*.php` | the listener tests |
+| Run-time services for the container (feature `dependency-injection`): `mailer.mailer`, `mailer.transports` (`Transport::fromStrings()`; the transports are made at the first send, because the factory iterator cannot resolve while the container builder makes a service), `mailer.messenger.message_handler`, the listeners; the `native`, `sendmail` and `smtp` factories give a `LogicException` when they create a transport (not ported) | `Resources/config/mailer*.php` of FrameworkBundle | FrameworkBundle MailerTest |
+| `MessageDataCollector` (feature `data-collector`): the logged events, with the messages as serialized mime data | `DataCollector/MessageDataCollector.php` | FrameworkBundle MailerTest |
+| `Test\Constraint\EmailCount` and `EmailIsQueued` (texts of `toString()` and `failureDescription()`) | `Test/Constraint/*.php` | FrameworkBundle MailerTest |
 
 Not ported yet: the SMTP, sendmail and native transports and their factories, `AbstractApiTransport`,
 `mailer:test`, the data collector, and twig-bridge's `TemplatedEmail`.

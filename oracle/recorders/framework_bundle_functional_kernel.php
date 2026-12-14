@@ -66,6 +66,10 @@
 // - "ContainerLint" (ContainerLintCommandTest): symfony/console installed
 //   too, config.yml, escaped_percent.yml and missing_env_var.yml with
 //   debug, and the fixture classes lint:container reflects.
+// - "Mailer" (MailerTest): symfony/mailer and symfony/messenger
+//   installed too (FrameworkBundle's require-dev: the mailer sends through
+//   the message bus), config.yml without debug (testEnvelopeListener's
+//   envelope) and with debug (testMailerAssertions' events and messages).
 // (scripts/record.sh framework-bundle-functional-kernel)
 //
 // The checkout is mounted read-only and the kernel writes
@@ -505,6 +509,24 @@ $cases = [
         // UidTest's requests, with fixed ids instead of new ones.
         'uid_runs' => true,
     ],
+    'Mailer' => [
+        // The TestBundle routes load UidController. MailerTest's queued
+        // path needs symfony/messenger (FrameworkBundle's require-dev;
+        // FullStack is not declared, as in a standalone checkout).
+        'requires' => ['symfony/browser-kit', 'symfony/uid', 'symfony/mailer', 'symfony/messenger'],
+        'var_dir' => 'FBMailerTest',
+        // egulias/email-validator (symfony/mailer requires it) is not in
+        // upstream/: Address only asks it whether an address is valid, and
+        // the test's addresses are, so a stand-in that says yes is enough.
+        'egulias_stand_in' => true,
+        'kernels' => [
+            'config.yml' => ['config.yml', 'fbmailertestmailer', false],
+            'config.yml debug' => ['config.yml', 'fbmailertestmailer', true],
+        ],
+        // MailerTest's runs: testEnvelopeListener's envelope (no debug),
+        // testMailerAssertions' events and messages (debug).
+        'mailer_runs' => true,
+    ],
     'Fragment' => [
         // The TestBundle routes load UidController.
         'requires' => ['symfony/browser-kit', 'symfony/uid', 'symfony/twig-bundle'],
@@ -584,6 +606,14 @@ if (isset($case['normalizer_stand_in']) && !class_exists(Normalizer::class, fals
     eval('final class Normalizer { public const NONE = 2; public const FORM_D = 4; public const NFD = 4; public const FORM_KD = 8; public const NFKD = 8; public const FORM_C = 16; public const NFC = 16; public const FORM_KC = 32; public const NFKC = 32; public static function normalize(string $s, int $form = self::FORM_C): string { return $s; } public static function isNormalized(string $s, int $form = self::FORM_C): bool { return true; } }');
     eval('function normalizer_is_normalized(string $s, int $form = Normalizer::FORM_C): bool { return true; } function normalizer_normalize(string $s, int $form = Normalizer::FORM_C): string { return $s; } function grapheme_strlen(string $s): int { return mb_strlen($s); } function grapheme_substr(string $s, int $offset, ?int $length = null): string { return mb_substr($s, $offset, $length); } function grapheme_strpos(string $h, string $n, int $o = 0): int|false { return mb_strpos($h, $n, $o); } function grapheme_stripos(string $h, string $n, int $o = 0): int|false { return mb_stripos($h, $n, $o); }');
 }
+if (isset($case['egulias_stand_in'])) {
+    spl_autoload_register(static function (string $class): void {
+        if (str_starts_with($class, 'Egulias\\EmailValidator\\')) {
+            $pos = strrpos($class, '\\');
+            eval('namespace '.substr($class, 0, $pos).'; class '.substr($class, $pos + 1).' { public function isValid(...$a): bool { return true; } }');
+        }
+    });
+}
 // PHPUnit is not installed: the test file's test case class needs a
 // parent, its other classes are what the kernel uses.
 if (isset($case['test_file'])) {
@@ -598,7 +628,7 @@ $root = static fn (string $s): string => str_replace([$tmp, $app, '/work/upstrea
 $kernels = [];
 foreach ($case['kernels'] as $key => [$rootConfig, $environment, $debug]) {
     // WebTestCase::createClient() runs the kernel in web mode.
-    if (isset($case['requests']) || isset($case['sessions']) || isset($case['logins']) || isset($case['cache_attribute']) || isset($case['profiler_runs']) || isset($case['http_client_runs']) || isset($case['uid_runs']) || isset($case['api_attributes_runs'])) {
+    if (isset($case['requests']) || isset($case['sessions']) || isset($case['logins']) || isset($case['cache_attribute']) || isset($case['profiler_runs']) || isset($case['http_client_runs']) || isset($case['uid_runs']) || isset($case['api_attributes_runs']) || isset($case['mailer_runs'])) {
         $_SERVER['APP_RUNTIME_MODE'] = 'web=1';
     }
     $kernelClass = $case['kernel_class'] ?? AppKernel::class;
@@ -1031,6 +1061,44 @@ foreach ($case['kernels'] as $key => [$rootConfig, $environment, $debug]) {
             }
         }
         $runKernel->shutdown();
+    }
+    // MailerTest: testEnvelopeListener's envelope (a transport of its
+    // own over the container's event dispatcher and logger), and
+    // testMailerAssertions' events (/send_email) and their messages.
+    if (isset($case['mailer_runs'])) {
+        if (!$debug) {
+            eval('namespace Symfony\\Bundle\\FrameworkBundle\\Tests\\Functional; final class RecordingTransport extends \\Symfony\\Component\\Mailer\\Transport\\AbstractTransport { public ?\\Symfony\\Component\\Mailer\\Envelope $envelope = null; public function __toString(): string { return "dummy://local"; } protected function doSend(\\Symfony\\Component\\Mailer\\SentMessage $message): void { $this->envelope = $message->getEnvelope(); } }');
+            $transport = new Symfony\Bundle\FrameworkBundle\Tests\Functional\RecordingTransport($container->get('test.service_container')->get(Symfony\Component\EventDispatcher\EventDispatcherInterface::class), $container->get('test.service_container')->get('logger'));
+            (new Symfony\Component\Mailer\Mailer($transport))->send((new Symfony\Component\Mime\Email())->subject('Test subject')->text('Hello world')->from('from@example.org')->to('to@example.org'));
+            $kernels[$key]['mailer_runs'] = [
+                'recipients' => array_map(static fn ($a) => $a->toString(), $transport->envelope->getRecipients()),
+                'sender' => $transport->envelope->getSender()->toString(),
+            ];
+        } else {
+            $runKernel = new $kernelClass($varDir, $testCase, $rootConfig, $environment, $debug);
+            $runKernel->boot();
+            $client = $runKernel->getContainer()->get('test.client');
+            $client->request('GET', '/send_email');
+            $events = $client->getContainer()->get('mailer.message_logger_listener')->getEvents();
+            $addresses = static fn ($email, string $name): array => $email->getHeaders()->has($name) ? array_map(static fn ($a) => $a->toString(), $email->getHeaders()->get($name)->getAddresses()) : [];
+            $kernels[$key]['mailer_runs'] = [
+                'status' => $client->getResponse()->getStatusCode(),
+                'transports' => $events->getTransports(),
+                'events' => array_map(static fn ($e) => ['queued' => $e->isQueued(), 'transport' => $e->getTransport(), 'message_class' => $e->getMessage()::class], $events->getEvents()),
+                'messages' => array_map(static fn ($m) => [
+                    'class' => $m::class,
+                    'subject' => $m->getSubject(),
+                    'to_header' => $m->getHeaders()->get('To')?->getBodyAsString(),
+                    'to' => $addresses($m, 'To'),
+                    'reply_to' => $addresses($m, 'Reply-To'),
+                    'cc' => $addresses($m, 'Cc'),
+                    'text' => $m->getTextBody(),
+                    'html' => $m->getHtmlBody(),
+                    'attachments' => array_map(static fn ($a) => $a->getFilename(), $m->getAttachments()),
+                ], $events->getMessages()),
+            ];
+            $runKernel->shutdown();
+        }
     }
     // TypeInfoTest: what type_info.resolver gives for Dummy's properties
     // and the type strings.

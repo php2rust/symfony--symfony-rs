@@ -6,7 +6,7 @@
 //! Upstream: symfony/messenger MessageBus.php MessageBusInterface.php
 
 use std::fmt;
-use std::sync::{Mutex, PoisonError};
+use std::sync::{Arc, Mutex, PoisonError};
 
 use php_value::Object;
 
@@ -32,10 +32,16 @@ pub trait MessageBusInterface: Send + Sync {
 
 type LazyMiddleware = Box<dyn Iterator<Item = Middleware> + Send>;
 
-/// The middleware, read from a lazy iterator on the first dispatch.
+/// What gives the middleware of an `\IteratorAggregate`, at each
+/// dispatch (`getIterator()`).
+pub type MiddlewareAggregate = Arc<dyn Fn() -> Vec<Middleware> + Send + Sync>;
+
+/// The middleware: a list, a lazy iterator read on the first dispatch, or
+/// an `\IteratorAggregate` read at each dispatch.
 enum Aggregate {
     List(Vec<Middleware>),
     Lazy(Option<LazyMiddleware>),
+    Aggregated(MiddlewareAggregate),
 }
 
 /// `MessageBus`.
@@ -72,19 +78,33 @@ impl MessageBus {
         }
     }
 
+    /// The same for an `\IteratorAggregate` (a container's
+    /// `RewindableGenerator`): `aggregate` gives the middleware at each
+    /// dispatch.
+    pub fn aggregate(aggregate: MiddlewareAggregate) -> Self {
+        Self {
+            middleware: Mutex::new(Aggregate::Aggregated(aggregate)),
+        }
+    }
+
     fn middleware(&self) -> Vec<Middleware> {
-        let mut aggregate = self
-            .middleware
-            .lock()
-            .unwrap_or_else(PoisonError::into_inner);
-        if let Aggregate::Lazy(iterator) = &mut *aggregate {
-            let list = iterator.take().map_or_else(Vec::new, Iterator::collect);
-            *aggregate = Aggregate::List(list);
-        }
-        match &*aggregate {
-            Aggregate::List(list) => list.clone(),
-            Aggregate::Lazy(_) => Vec::new(),
-        }
+        let aggregate = {
+            let mut aggregate = self
+                .middleware
+                .lock()
+                .unwrap_or_else(PoisonError::into_inner);
+            if let Aggregate::Lazy(iterator) = &mut *aggregate {
+                let list = iterator.take().map_or_else(Vec::new, Iterator::collect);
+                *aggregate = Aggregate::List(list);
+            }
+            match &*aggregate {
+                Aggregate::List(list) => return list.clone(),
+                Aggregate::Lazy(_) => return Vec::new(),
+                Aggregate::Aggregated(aggregate) => Arc::clone(aggregate),
+            }
+        };
+        // Unlocked: the aggregate may make services that dispatch.
+        aggregate()
     }
 }
 

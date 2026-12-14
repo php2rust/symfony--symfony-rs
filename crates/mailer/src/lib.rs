@@ -6,6 +6,10 @@
 //!
 //! Upstream: none
 
+#[cfg(feature = "data-collector")]
+pub mod data_collector;
+#[cfg(feature = "dependency-injection")]
+pub mod dependency_injection;
 pub mod envelope;
 pub mod event;
 pub mod event_listener;
@@ -15,6 +19,7 @@ pub mod mailer;
 pub mod messenger;
 pub mod sent_message;
 pub mod shared;
+pub mod test;
 pub mod transport;
 pub mod transport_factory;
 
