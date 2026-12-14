@@ -1,10 +1,10 @@
 # symfony/console at 630e74196a2635ec0f06c12bd3fb47cfedf85157: upstream test	method	status	rust test
 Tests/ApplicationTest.php	ApplicationTest::testAddCommand	ported	crates/console/tests/application.rs::testAddCommand
 Tests/ApplicationTest.php	ApplicationTest::testAddCommandThrowsExceptionOnInvalidCommand	ported	crates/console/tests/application.rs::testAddCommandThrowsExceptionOnInvalidCommand
-Tests/ApplicationTest.php	ApplicationTest::testAddCommandWithEmptyConstructor	pending	
+Tests/ApplicationTest.php	ApplicationTest::testAddCommandWithEmptyConstructor	n/a: a subclass that skips parent::__construct() cannot be written in Rust: every command is built by Command's constructor	
 Tests/ApplicationTest.php	ApplicationTest::testAddCommandWithExtendedCommand	ported	crates/console/tests/application.rs::testAddCommandWithExtendedCommand
 Tests/ApplicationTest.php	ApplicationTest::testAddCommandWithInvokableCommand	ported	crates/console/tests/application.rs::testAddCommandWithInvokableCommand
-Tests/ApplicationTest.php	ApplicationTest::testAddCommandWithInvokableExtendedCommand	pending	
+Tests/ApplicationTest.php	ApplicationTest::testAddCommandWithInvokableExtendedCommand	ported	crates/console/tests/application_registry.rs::testAddCommandWithInvokableExtendedCommand
 Tests/ApplicationTest.php	ApplicationTest::testAddingAlreadySetDefinitionElementData	ported	crates/console/tests/application_run.rs::testAddingAlreadySetDefinitionElementData
 Tests/ApplicationTest.php	ApplicationTest::testAddingOptionWithDuplicateShortcut	ported	crates/console/tests/application_run.rs::testAddingOptionWithDuplicateShortcut
 Tests/ApplicationTest.php	ApplicationTest::testAddingSingleHelperSetOverwritesDefaultValues	ported	crates/console/tests/application.rs::testAddingSingleHelperSetOverwritesDefaultValues
@@ -17,7 +17,7 @@ Tests/ApplicationTest.php	ApplicationTest::testAlarmSubscriberNotCalledForOtherS
 Tests/ApplicationTest.php	ApplicationTest::testAlarmableCommandHandlerCalledAfterEventListener	ported	crates/console/tests/application_signals.rs::testAlarmableCommandHandlerCalledAfterEventListener
 Tests/ApplicationTest.php	ApplicationTest::testAlarmableCommandWithoutInterval	ported	crates/console/tests/application_signals.rs::testAlarmableCommandWithoutInterval
 Tests/ApplicationTest.php	ApplicationTest::testAll	ported	crates/console/tests/application.rs::testAll
-Tests/ApplicationTest.php	ApplicationTest::testAllExcludesDisabledLazyCommand	pending	
+Tests/ApplicationTest.php	ApplicationTest::testAllExcludesDisabledLazyCommand	ported	crates/console/tests/application_registry.rs::testAllExcludesDisabledLazyCommand
 Tests/ApplicationTest.php	ApplicationTest::testAllWithCommandLoader	ported	crates/console/tests/application_run.rs::testAllWithCommandLoader
 Tests/ApplicationTest.php	ApplicationTest::testApplicationWithoutContainer	ported	crates/console/tests/application.rs::testApplicationWithoutContainer
 Tests/ApplicationTest.php	ApplicationTest::testAutoExitSetting	ported	crates/console/tests/application_run.rs::testAutoExitSetting
@@ -35,7 +35,7 @@ Tests/ApplicationTest.php	ApplicationTest::testErrorIsRethrownIfNotHandledByCons
 Tests/ApplicationTest.php	ApplicationTest::testErrorIsRethrownIfNotHandledByConsoleErrorEventWithCatchingEnabled	ported	crates/console/tests/application_run.rs::testErrorIsRethrownIfNotHandledByConsoleErrorEventWithCatchingEnabled
 Tests/ApplicationTest.php	ApplicationTest::testFind	ported	crates/console/tests/application.rs::testFind
 Tests/ApplicationTest.php	ApplicationTest::testFindAlternativeCommands	ported	crates/console/tests/application.rs::testFindAlternativeCommands
-Tests/ApplicationTest.php	ApplicationTest::testFindAlternativeCommandsWithAnAlias	pending	
+Tests/ApplicationTest.php	ApplicationTest::testFindAlternativeCommandsWithAnAlias	ported	crates/console/tests/application_registry.rs::testFindAlternativeCommandsWithAnAlias
 Tests/ApplicationTest.php	ApplicationTest::testFindAlternativeExceptionMessageMultiple	ported	crates/console/tests/application.rs::testFindAlternativeExceptionMessageMultiple
 Tests/ApplicationTest.php	ApplicationTest::testFindAlternativeExceptionMessageSingle	ported	crates/console/tests/application.rs::testFindAlternativeExceptionMessageSingle
 Tests/ApplicationTest.php	ApplicationTest::testFindAlternativeNamespace	ported	crates/console/tests/application.rs::testFindAlternativeNamespace
@@ -55,7 +55,7 @@ Tests/ApplicationTest.php	ApplicationTest::testFindCommandWithMissingNamespace	p
 Tests/ApplicationTest.php	ApplicationTest::testFindHiddenWithExactName	ported	crates/console/tests/application.rs::testFindHiddenWithExactName
 Tests/ApplicationTest.php	ApplicationTest::testFindInvalidNamespace	ported	crates/console/tests/application.rs::testFindInvalidNamespace
 Tests/ApplicationTest.php	ApplicationTest::testFindNamespace	ported	crates/console/tests/application.rs::testFindNamespace
-Tests/ApplicationTest.php	ApplicationTest::testFindNamespaceDoesNotFailOnDeepSimilarNamespaces	pending	
+Tests/ApplicationTest.php	ApplicationTest::testFindNamespaceDoesNotFailOnDeepSimilarNamespaces	ported	crates/console/tests/application_registry.rs::testFindNamespaceDoesNotFailOnDeepSimilarNamespaces
 Tests/ApplicationTest.php	ApplicationTest::testFindNamespaceWithSubnamespaces	ported	crates/console/tests/application.rs::testFindNamespaceWithSubnamespaces
 Tests/ApplicationTest.php	ApplicationTest::testFindNonAmbiguous	ported	crates/console/tests/application.rs::testFindNonAmbiguous
 Tests/ApplicationTest.php	ApplicationTest::testFindSingleWithAmbiguousAliases	ported	crates/console/tests/application.rs::testFindSingleWithAmbiguousAliases
@@ -66,24 +66,24 @@ Tests/ApplicationTest.php	ApplicationTest::testFindWithCommandLoader	ported	crat
 Tests/ApplicationTest.php	ApplicationTest::testFindWithDoubleColonInNameThrowsException	ported	crates/console/tests/application.rs::testFindWithDoubleColonInNameThrowsException
 Tests/ApplicationTest.php	ApplicationTest::testGetDefaultHelperSetReturnsDefaultValues	ported	crates/console/tests/application.rs::testGetDefaultHelperSetReturnsDefaultValues
 Tests/ApplicationTest.php	ApplicationTest::testGetDefaultInputDefinitionReturnsDefaultValues	ported	crates/console/tests/application.rs::testGetDefaultInputDefinitionReturnsDefaultValues
-Tests/ApplicationTest.php	ApplicationTest::testGetDisabledLazyCommand	pending	
+Tests/ApplicationTest.php	ApplicationTest::testGetDisabledLazyCommand	ported	crates/console/tests/application_registry.rs::testGetDisabledLazyCommand
 Tests/ApplicationTest.php	ApplicationTest::testGetInvalidCommand	ported	crates/console/tests/application.rs::testGetInvalidCommand
 Tests/ApplicationTest.php	ApplicationTest::testGetLongVersion	ported	crates/console/tests/application.rs::testGetLongVersion
 Tests/ApplicationTest.php	ApplicationTest::testGetLongVersionWithContainer	pending	
 Tests/ApplicationTest.php	ApplicationTest::testGetNamespaces	ported	crates/console/tests/application.rs::testGetNamespaces
 Tests/ApplicationTest.php	ApplicationTest::testHasGet	ported	crates/console/tests/application_run.rs::testHasGet
 Tests/ApplicationTest.php	ApplicationTest::testHasGetWithCommandLoader	ported	crates/console/tests/application_run.rs::testHasGetWithCommandLoader
-Tests/ApplicationTest.php	ApplicationTest::testHasReturnsFalseForDisabledLazyCommand	pending	
+Tests/ApplicationTest.php	ApplicationTest::testHasReturnsFalseForDisabledLazyCommand	ported	crates/console/tests/application_registry.rs::testHasReturnsFalseForDisabledLazyCommand
 Tests/ApplicationTest.php	ApplicationTest::testHelp	ported	crates/console/tests/application.rs::testHelp
 Tests/ApplicationTest.php	ApplicationTest::testItRemovesArgumentsFromInputDefinitionOnSingleCommandApplication	ported	crates/console/tests/application_run.rs::testItRemovesArgumentsFromInputDefinitionOnSingleCommandApplication
 Tests/ApplicationTest.php	ApplicationTest::testNestedCommandsIsolateSignalHandlers	ported	crates/console/tests/application_signals.rs::testNestedCommandsIsolateSignalHandlers
 Tests/ApplicationTest.php	ApplicationTest::testOriginalHandlerRestoredAfterPop	ported	crates/console/tests/application_signals.rs::testOriginalHandlerRestoredAfterPop
-Tests/ApplicationTest.php	ApplicationTest::testOverwritingDefaultHelperSetOverwritesDefaultValues	pending	
-Tests/ApplicationTest.php	ApplicationTest::testOverwritingDefaultInputDefinitionOverwritesDefaultValues	pending	
+Tests/ApplicationTest.php	ApplicationTest::testOverwritingDefaultHelperSetOverwritesDefaultValues	ported	crates/console/tests/application_registry.rs::testOverwritingDefaultHelperSetOverwritesDefaultValues
+Tests/ApplicationTest.php	ApplicationTest::testOverwritingDefaultInputDefinitionOverwritesDefaultValues	ported	crates/console/tests/application_registry.rs::testOverwritingDefaultInputDefinitionOverwritesDefaultValues
 Tests/ApplicationTest.php	ApplicationTest::testPsrContainerSkipsLazyCommands	pending	
 Tests/ApplicationTest.php	ApplicationTest::testPsrContainerWiresEagerCommands	pending	
 Tests/ApplicationTest.php	ApplicationTest::testRegister	ported	crates/console/tests/application.rs::testRegister
-Tests/ApplicationTest.php	ApplicationTest::testRegisterAmbiguous	pending	
+Tests/ApplicationTest.php	ApplicationTest::testRegisterAmbiguous	ported	crates/console/tests/application_registry.rs::testRegisterAmbiguous
 Tests/ApplicationTest.php	ApplicationTest::testRenderAnonymousException	n/a: throws instances of anonymous classes (class@anonymous); Rust has no anonymous classes	
 Tests/ApplicationTest.php	ApplicationTest::testRenderException	ported	crates/console/tests/application_run.rs::testRenderException
 Tests/ApplicationTest.php	ApplicationTest::testRenderExceptionEscapesLines	ported	crates/console/tests/application_run.rs::testRenderExceptionEscapesLines

@@ -1,0 +1,304 @@
+//! `ApplicationTest`'s tests of the command registry with disabled lazy
+//! commands, aliases, ambiguous names, and subclasses that change the
+//! defaults, with upstream's names and assertions. A PHP subclass is an
+//! [`ApplicationSubclass`]; PHPUnit's mock of `getNamespaces()` is one
+//! too.
+//!
+//! Upstream: symfony/console Tests/ApplicationTest.php
+
+#![allow(
+    clippy::unwrap_used,
+    clippy::expect_used,
+    reason = "test helpers; a panic is a test failure"
+)]
+
+use std::any::Any;
+use std::sync::Arc;
+use std::sync::atomic::{AtomicUsize, Ordering};
+
+use php_value::{PhpArray, Value};
+use symfony_console::ConsoleError;
+use symfony_console::application::{Application, ApplicationSubclass, SharedCommand};
+use symfony_console::attribute::as_command::AsCommand;
+use symfony_console::command::command::{Code, Command, CommandHandler, SUCCESS};
+use symfony_console::command::invokable_command::Function;
+use symfony_console::command_loader::factory_command_loader::{
+    CommandFactory, FactoryCommandLoader,
+};
+use symfony_console::helper::formatter_helper::FormatterHelper;
+use symfony_console::helper::helper_set::HelperSet;
+use symfony_console::input::input_definition::InputDefinition;
+use symfony_console::input::input_option::{InputOption, VALUE_NONE};
+use symfony_console::tester::application_tester::{ApplicationTester, RunOptions};
+
+type R = Result<(), ConsoleError>;
+
+/// `FooCommand` (Tests/Fixtures/FooCommand.php).
+struct FooCommand;
+
+impl CommandHandler for FooCommand {
+    fn class(&self) -> &'static str {
+        "FooCommand"
+    }
+
+    fn configure(&mut self, command: &mut Command) -> R {
+        command.set_name("foo:bar")?;
+        command.set_description("The foo:bar command");
+        command.set_aliases(["afoobar"])?;
+        Ok(())
+    }
+}
+
+/// `DisabledCommand` (ApplicationTest.php): `isEnabled()` is false.
+struct DisabledCommand;
+
+impl CommandHandler for DisabledCommand {
+    fn class(&self) -> &'static str {
+        "Symfony\\Component\\Console\\Tests\\DisabledCommand"
+    }
+
+    fn is_enabled(&self, _command: &Command) -> bool {
+        false
+    }
+}
+
+/// `InvokableExtendingCommandTestCommand`
+/// (Tests/Fixtures/InvokableExtendingCommandTestCommand.php).
+struct InvokableExtendingCommandTestCommand;
+
+impl CommandHandler for InvokableExtendingCommandTestCommand {
+    fn class(&self) -> &'static str {
+        "Symfony\\Component\\Console\\Tests\\Fixtures\\InvokableExtendingCommandTestCommand"
+    }
+
+    fn attribute(&self) -> Option<AsCommand> {
+        Some(AsCommand::new("invokable:test"))
+    }
+
+    fn invoke(&self) -> Option<Function> {
+        Some(Function::method(
+            self.class(),
+            "__invoke",
+            Vec::new(),
+            |_| Ok(Value::Int(SUCCESS)),
+        ))
+    }
+}
+
+/// `FactoryCommandLoader(['disabled' => static fn () => new DisabledCommand()])`.
+fn disabled_loader() -> Arc<FactoryCommandLoader> {
+    let factory: CommandFactory = Arc::new(|| {
+        Ok(SharedCommand::new(Command::with_handler(
+            DisabledCommand,
+            None,
+        )?))
+    });
+    Arc::new(FactoryCommandLoader::new(vec![(
+        "disabled".to_owned(),
+        factory,
+    )]))
+}
+
+#[test]
+fn testAddCommandWithInvokableExtendedCommand() -> R {
+    let mut application = Application::default();
+    let foo = SharedCommand::new(Command::with_handler(
+        InvokableExtendingCommandTestCommand,
+        None,
+    )?);
+    application.add_command(foo.clone())?;
+    let commands = application.all(None)?;
+
+    let command = &commands
+        .iter()
+        .find(|(name, _)| name == "invokable:test")
+        .expect("invokable:test")
+        .1;
+    assert!(foo.ptr_eq(command));
+    Ok(())
+}
+
+#[test]
+fn testAllExcludesDisabledLazyCommand() -> R {
+    let mut application = Application::default();
+    application.set_command_loader(disabled_loader());
+    assert!(
+        !application
+            .all(None)?
+            .iter()
+            .any(|(name, _)| name == "disabled")
+    );
+    Ok(())
+}
+
+#[test]
+fn testGetDisabledLazyCommand() {
+    let mut application = Application::default();
+    application.set_command_loader(disabled_loader());
+
+    let error = application.get("disabled").expect_err("an exception");
+    std::assert_matches!(error, ConsoleError::CommandNotFound(..));
+}
+
+#[test]
+fn testHasReturnsFalseForDisabledLazyCommand() -> R {
+    let mut application = Application::default();
+    application.set_command_loader(disabled_loader());
+    assert!(!application.has("disabled")?);
+    Ok(())
+}
+
+#[test]
+fn testFindAlternativeCommandsWithAnAlias() -> R {
+    let foo_command = SharedCommand::new(Command::with_handler(FooCommand, None)?);
+    foo_command.lock().set_aliases(["foo2"])?;
+
+    let mut application = Application::default();
+    let loaded = foo_command.clone();
+    let factory: CommandFactory = Arc::new(move || Ok(loaded.clone()));
+    application.set_command_loader(Arc::new(FactoryCommandLoader::new(vec![(
+        "foo3".to_owned(),
+        factory,
+    )])));
+    application.add_command(foo_command.clone())?;
+
+    let result = application.find("foo")?;
+
+    assert!(foo_command.ptr_eq(&result));
+    Ok(())
+}
+
+/// The mock: `getNamespaces()` is expected once and returns `namespaces`.
+struct NamespacesMock {
+    namespaces: &'static [&'static str],
+    calls: AtomicUsize,
+}
+
+impl ApplicationSubclass for NamespacesMock {
+    fn get_namespaces(&self, _application: &mut Application) -> Result<Vec<String>, ConsoleError> {
+        self.calls.fetch_add(1, Ordering::SeqCst);
+        Ok(self.namespaces.iter().map(|&n| n.to_owned()).collect())
+    }
+
+    fn as_any(&self) -> &dyn Any {
+        self
+    }
+}
+
+#[test]
+fn testFindNamespaceDoesNotFailOnDeepSimilarNamespaces() -> R {
+    let mock = Arc::new(NamespacesMock {
+        namespaces: &["foo:sublong", "bar:sub"],
+        calls: AtomicUsize::new(0),
+    });
+    let mut application = Application::default();
+    application.set_subclass(mock.clone());
+
+    assert_eq!("foo:sublong", application.find_namespace("f:sub")?);
+    assert_eq!(1, mock.calls.load(Ordering::SeqCst));
+    Ok(())
+}
+
+#[test]
+fn testRegisterAmbiguous() -> R {
+    let code = || {
+        Code::closure(|_, output| {
+            output.writeln("It works!")?;
+            Ok(0)
+        })
+    };
+
+    let mut application = Application::default();
+    application.set_auto_exit(false);
+    let test_foo = application.register("test-foo")?.expect("registered");
+    test_foo.lock().set_aliases(["test"])?;
+    test_foo.lock().set_code(code());
+
+    let test_bar = application.register("test-bar")?.expect("registered");
+    test_bar.lock().set_code(code());
+
+    let mut tester = ApplicationTester::new(application);
+    let mut input = PhpArray::new();
+    input.push(Value::from("test")).expect("push");
+    let _exit_code = tester.run(input, RunOptions::default())?;
+    assert!(tester.get_display(true)?.contains("It works!"));
+    Ok(())
+}
+
+/// `CustomApplication` (ApplicationTest.php): its own default input
+/// definition and helper set.
+struct CustomApplication;
+
+impl ApplicationSubclass for CustomApplication {
+    fn get_default_input_definition(
+        &self,
+        _default_command: &str,
+    ) -> Result<InputDefinition, ConsoleError> {
+        InputDefinition::new(vec![
+            InputOption::simple(
+                "--custom",
+                Some("-c"),
+                Some(VALUE_NONE),
+                "Set the custom input definition.",
+            )?
+            .into(),
+        ])
+    }
+
+    fn get_default_helper_set(&self) -> Arc<HelperSet> {
+        Arc::new(HelperSet::new(vec![(None, Arc::new(FormatterHelper))]))
+    }
+
+    fn as_any(&self) -> &dyn Any {
+        self
+    }
+}
+
+fn custom_application() -> Application {
+    let mut application = Application::default();
+    application.set_subclass(Arc::new(CustomApplication));
+    application
+}
+
+#[test]
+fn testOverwritingDefaultHelperSetOverwritesDefaultValues() {
+    let mut application = custom_application();
+    application.set_auto_exit(false);
+    application.set_catch_exceptions(false);
+
+    application.set_helper_set(Arc::new(HelperSet::new(vec![(
+        None,
+        Arc::new(FormatterHelper),
+    )])));
+
+    let helper_set = application.get_helper_set();
+
+    assert!(helper_set.has("formatter"));
+
+    // no other default helper set should be returned
+    assert!(!helper_set.has("dialog"));
+    assert!(!helper_set.has("progress"));
+}
+
+#[test]
+fn testOverwritingDefaultInputDefinitionOverwritesDefaultValues() -> R {
+    let mut application = custom_application();
+    application.set_auto_exit(false);
+    application.set_catch_exceptions(false);
+
+    let input_definition = application.get_definition()?;
+
+    // check whether the default arguments and options are not returned any more
+    assert!(!input_definition.has_argument("command"));
+
+    assert!(!input_definition.has_option("help"));
+    assert!(!input_definition.has_option("quiet"));
+    assert!(!input_definition.has_option("verbose"));
+    assert!(!input_definition.has_option("version"));
+    assert!(!input_definition.has_option("ansi"));
+    assert!(!input_definition.has_negation("no-ansi"));
+    assert!(!input_definition.has_option("no-interaction"));
+
+    assert!(input_definition.has_option("custom"));
+    Ok(())
+}

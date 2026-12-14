@@ -668,6 +668,7 @@ crates/console/src/tester/constraint/command_is_successful.rs	symfony/console	Te
 crates/console/src/tester/execution_result.rs	symfony/console	Tester/ExecutionResult.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
 crates/console/tests/ansi_color_mode.rs	symfony/console	Tests/Output/AnsiColorModeTest.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
 crates/console/tests/application.rs	symfony/console	Tests/ApplicationTest.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
+crates/console/tests/application_registry.rs	symfony/console	Tests/ApplicationTest.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
 crates/console/tests/application_run.rs	symfony/console	Tests/ApplicationTest.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
 crates/console/tests/application_signals.rs	symfony/console	Tests/ApplicationTest.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
 crates/console/tests/application_tester.rs	symfony/console	Tests/Tester/ApplicationTesterTest.php	630e74196a2635ec0f06c12bd3fb47cfedf85157

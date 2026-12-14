@@ -18,6 +18,7 @@ mod wrapped;
 
 #[cfg(feature = "lock")]
 pub use lock_exception::LockThrowable;
+#[cfg(feature = "console")]
 pub(crate) use messenger_exception::FlattenRef;
 pub use messenger_exception::{ExceptionClass, MessengerException};
 pub use throwable::{

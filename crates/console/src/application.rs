@@ -607,8 +607,19 @@ impl ApplicationHandle {
 
     /// `getHelperSet()`.
     pub fn get_helper_set(&self) -> Arc<HelperSet> {
-        let mut core = lock(&self.0);
-        Arc::clone(core.helper_set.get_or_insert_with(default_helper_set))
+        let subclass = {
+            let core = lock(&self.0);
+            if let Some(helper_set) = &core.helper_set {
+                return Arc::clone(helper_set);
+            }
+            core.subclass.clone()
+        };
+        // The subclass runs without the lock held.
+        let helper_set = match subclass {
+            Some(subclass) => subclass.get_default_helper_set(),
+            None => default_helper_set(),
+        };
+        Arc::clone(lock(&self.0).helper_set.get_or_insert(helper_set))
     }
 
     /// `getDefinition()`: a copy (see `with_definition()` to change it).
@@ -621,12 +632,29 @@ impl ApplicationHandle {
         &self,
         f: impl FnOnce(&mut InputDefinition) -> Result<R>,
     ) -> Result<R> {
+        let (default_command, subclass, initialized) = {
+            let core = lock(&self.0);
+            (
+                core.default_command.clone(),
+                core.subclass.clone(),
+                core.definition.is_some(),
+            )
+        };
+        // The subclass runs without the lock held.
+        let default = if initialized {
+            None
+        } else {
+            Some(match subclass {
+                Some(subclass) => subclass.get_default_input_definition(&default_command)?,
+                None => default_input_definition(&default_command)?,
+            })
+        };
         let mut core = lock(&self.0);
-        let default_command = core.default_command.clone();
         let single_command = core.single_command;
-        let definition = match &mut core.definition {
-            Some(d) => d,
-            slot => slot.insert(default_input_definition(&default_command)?),
+        let definition = match (&mut core.definition, default) {
+            (Some(d), _) => d,
+            (slot, Some(default)) => slot.insert(default),
+            (slot, None) => slot.insert(default_input_definition(&default_command)?),
         };
         if single_command {
             definition.set_arguments(Vec::new())?;
@@ -726,6 +754,22 @@ pub trait ApplicationSubclass: Send + Sync {
     /// `getLongVersion()`.
     fn get_long_version(&self, application: &Application) -> String {
         application.parent_get_long_version()
+    }
+
+    /// `getNamespaces()`.
+    fn get_namespaces(&self, application: &mut Application) -> Result<Vec<String>> {
+        application.parent_get_namespaces()
+    }
+
+    /// `getDefaultInputDefinition()`: `default_command` is the
+    /// application's `$defaultCommand`.
+    fn get_default_input_definition(&self, default_command: &str) -> Result<InputDefinition> {
+        default_input_definition(default_command)
+    }
+
+    /// `getDefaultHelperSet()`.
+    fn get_default_helper_set(&self) -> Arc<HelperSet> {
+        default_helper_set()
     }
 
     /// The subclass as `Any`, for a caller that knows its type
@@ -1889,8 +1933,17 @@ impl Application {
         Ok(loader.has(name)? && self.add_command(loader.get(name)?)?.is_some())
     }
 
-    /// `getNamespaces()`.
+    /// `getNamespaces()` (a subclass's override when there is one).
     pub fn get_namespaces(&mut self) -> Result<Vec<String>> {
+        match self.subclass() {
+            Some(subclass) => subclass.get_namespaces(self),
+            None => self.parent_get_namespaces(),
+        }
+    }
+
+    /// `Application::getNamespaces()` itself, as a subclass's
+    /// `parent::getNamespaces()` calls it.
+    pub fn parent_get_namespaces(&mut self) -> Result<Vec<String>> {
         let mut namespaces: Vec<String> = Vec::new();
         for (_, command) in self.all(None)? {
             if command.is_hidden() {
@@ -2300,8 +2353,13 @@ impl Application {
     }
 }
 
-/// `getDefaultInputDefinition()`.
-fn default_input_definition(default_command: &str) -> Result<InputDefinition> {
+/// `Application::getDefaultInputDefinition()` itself, as a subclass's
+/// `parent::getDefaultInputDefinition()` calls it.
+///
+/// # Errors
+///
+/// None in practice: the default options are valid.
+pub fn default_input_definition(default_command: &str) -> Result<InputDefinition> {
     let flag = |name: &str, shortcut: Shortcut<'_>, description: &str| -> Result<Item> {
         Ok(InputOption::new(
             name,
@@ -2364,7 +2422,7 @@ fn default_input_definition(default_command: &str) -> Result<InputDefinition> {
 
 /// `getDefaultHelperSet()`: the formatter and question helpers. PHP's
 /// set also has `DebugFormatterHelper` and `ProcessHelper` (not ported).
-fn default_helper_set() -> Arc<HelperSet> {
+pub fn default_helper_set() -> Arc<HelperSet> {
     Arc::new(HelperSet::new(vec![
         (None, Arc::new(FormatterHelper)),
         (None, Arc::new(QuestionHelper::new())),

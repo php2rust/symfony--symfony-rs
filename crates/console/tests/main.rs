@@ -10,6 +10,7 @@ mod common;
 
 mod ansi_color_mode;
 mod application;
+mod application_registry;
 mod application_run;
 mod application_signals;
 mod application_tester;
