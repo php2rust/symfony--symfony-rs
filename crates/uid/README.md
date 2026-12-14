@@ -15,7 +15,7 @@ assert_eq!("1BihbxwwQ4NZZpKRH9JDCz", uuid.to_base58());
 
 | Contract | Source | Evidence |
 |---|---|---|
-| `Uuid` and its classes (`NilUuid`, `MaxUuid`, `UuidV1` to `UuidV8`) as one type with a class: `fromString()` from RFC 4122, base-58, base-32 and binary forms, `isValid()` per format and class, the `to*()` forms, `getDateTime()`, `getNode()`, `toV6()`, `toV7()`, an application's subclass by name | `Uuid.php`, `UuidV*.php` | UuidTest |
+| `Uuid` and its classes (`NilUuid`, `MaxUuid`, `UuidV1` to `UuidV8`) as one type with a class: `fromString()` from RFC 4122, base-58, base-32 and binary forms, `isValid()` per format and class, the `to*()` forms, `getDateTime()`, `getNode()`, `toV6()`, `toV7()`, an application's subclass by name (of `Uuid`, or of another class: `uuid::Static::SubclassOf`, with the parent's `TYPE` and constructor) | `Uuid.php`, `UuidV*.php` | UuidTest |
 | `Ulid`, `NilUlid`, `MaxUlid` | `Ulid.php` | UlidTest |
 | The generators and the state PHP keeps in static properties (one copy per thread here, as one per PHP process): symfony/polyfill-uuid's time UUIDs (no APCu), UuidV1's clock sequence for given times, UuidV6's random node, UuidV7's sub-millisecond bits and seeded increments, the ULID random part that grows by 1 within a millisecond; `microtime()` follows the mocked clock of `php_value::clock` | `UuidV1.php`, `UuidV4.php`, `UuidV6.php`, `UuidV7.php`, `Ulid.php` | UuidTest, UlidTest (the `time-sensitive` tests) |
 | `BinaryUtil` (base conversions, UUID timestamps before and after 1970) | `BinaryUtil.php` | UuidTest |

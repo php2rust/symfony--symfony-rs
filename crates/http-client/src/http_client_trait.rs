@@ -15,9 +15,6 @@
 //!   exist in php-value: a body that streams is a [`BodyCallback`].
 //! - The `buffer` closure is kept as given; the client checks what it
 //!   returns.
-//! - Stream contexts do not exist in php-value: a multipart file part takes
-//!   its file name from the stream's URI, never from the `http` context
-//!   options.
 //! - The multipart boundary and the keys that stand for streams are fresh
 //!   random bytes, where PHP chains xxh128 hashes from a random seed: both
 //!   are only unique tokens.
@@ -850,7 +847,7 @@ fn stream_part_head(
     stream: &Resource,
     content_length: &mut i64,
 ) -> Result<()> {
-    let Ok(meta) = stream::stream_get_meta_data(stream) else {
+    let Ok(mut meta) = stream::stream_get_meta_data(stream) else {
         return Err(Exception::transport(concat(&[
             b"Invalid \"",
             stream::get_resource_type(stream).as_bytes(),
@@ -865,6 +862,17 @@ fn stream_part_head(
             k,
             b"\".",
         ])));
+    }
+
+    // `$m += stream_context_get_options($v)['http'] ?? []`
+    if let Some(Value::Array(http)) =
+        stream::stream_context_get_options(stream)?.get(&Key::from("http"))
+    {
+        for (key, value) in http.iter() {
+            if meta.get(key).is_none() {
+                meta.insert(key.clone(), value.clone());
+            }
+        }
     }
 
     let meta_string = |name: &str| match meta.get(&Key::from(name)) {
