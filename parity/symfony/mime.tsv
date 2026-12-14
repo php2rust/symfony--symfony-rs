@@ -95,7 +95,7 @@ Tests/EmailTest.php	EmailTest::testSender	ported	crates/mime/tests/email_test.rs
 Tests/EmailTest.php	EmailTest::testSerialize	ported	crates/mime/tests/email_test.rs::testSerialize
 Tests/EmailTest.php	EmailTest::testSetBodyIsValid	ported	crates/mime/tests/email_test.rs::testSetBodyIsValid
 Tests/EmailTest.php	EmailTest::testSubject	ported	crates/mime/tests/email_test.rs::testSubject
-Tests/EmailTest.php	EmailTest::testSymfonySerialize	pending	
+Tests/EmailTest.php	EmailTest::testSymfonySerialize	ported	crates/serializer/tests/mime_component/email_test.rs::testSymfonySerialize
 Tests/EmailTest.php	EmailTest::testTextBodyAcceptedTypes	ported	crates/mime/tests/email_test.rs::testTextBodyAcceptedTypes
 Tests/EmailTest.php	EmailTest::testTextBodyExpectStringOrResourceOrNull	n/a: Rust types refuse a bool body before the call	
 Tests/EmailTest.php	EmailTest::testTo	ported	crates/mime/tests/email_test.rs::testTo
@@ -300,7 +300,7 @@ Tests/MessageTest.php	MessageTest::testGetPreparedHeadersSetRequiredHeaders	port
 Tests/MessageTest.php	MessageTest::testGetPreparedHeadersThrowsWhenNoFrom	ported	crates/mime/tests/message_test.rs::testGetPreparedHeadersThrowsWhenNoFrom
 Tests/MessageTest.php	MessageTest::testGetPreparedHeadersWithNamedFrom	ported	crates/mime/tests/message_test.rs::testGetPreparedHeadersWithNamedFrom
 Tests/MessageTest.php	MessageTest::testGetPreparedHeadersWithNoFrom	ported	crates/mime/tests/message_test.rs::testGetPreparedHeadersWithNoFrom
-Tests/MessageTest.php	MessageTest::testSymfonySerialize	pending	
+Tests/MessageTest.php	MessageTest::testSymfonySerialize	ported	crates/serializer/tests/mime_component/message_test.rs::testSymfonySerialize
 Tests/MessageTest.php	MessageTest::testToString	ported	crates/mime/tests/message_test.rs::testToString
 Tests/MimeTypesTest.php	MimeTypesTest::testCsvExtension	ported	crates/mime/tests/mime_types_test.rs::testCsvExtension
 Tests/MimeTypesTest.php	MimeTypesTest::testCustomMimeTypes	ported	crates/mime/tests/mime_types_test.rs::testCustomMimeTypes

@@ -23,6 +23,8 @@ mod encoder;
 mod extractor;
 mod fixtures;
 mod mapping;
+#[cfg(feature = "mime")]
+mod mime_component;
 mod name_converter;
 mod normalizer;
 mod php;
