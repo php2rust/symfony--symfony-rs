@@ -119,6 +119,18 @@ impl RawMessage {
         self.0.lock().unwrap_or_else(PoisonError::into_inner)
     }
 
+    /// `$message` as it is now (a generator that was read is a stream),
+    /// for a caller that shows the object's state, such as a PHP view of
+    /// it; `f` must not use this message.
+    pub fn with_message<R>(&self, f: impl FnOnce(&RawBody) -> R) -> R {
+        f(&self.state().message)
+    }
+
+    /// `$isGeneratorClosed`: whether `toIterable()` read a generator.
+    pub fn is_generator_closed(&self) -> bool {
+        self.state().generator_closed
+    }
+
     /// `toString()`: a generator is read and kept as the string.
     pub fn to_string(&self) -> Result<Vec<u8>> {
         let mut state = self.state();
