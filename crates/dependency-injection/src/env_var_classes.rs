@@ -13,7 +13,7 @@ use php_value::value::{PhpObject, Thrown};
 use php_value::{Object, PhpArray, Value};
 
 use crate::argument::RewindableGenerator;
-use crate::class_metadata::{ClassMetadata, ClassRegistry};
+use crate::class_metadata::{ClassMetadata, ClassRegistry, MethodMetadata};
 use crate::container::EnvProcessorObject;
 use crate::env_var_loader_interface::EnvVarLoaderInterface;
 use crate::env_var_processor::{EnvVarLoaders, EnvVarProcessor};
@@ -218,6 +218,27 @@ pub fn register_classes(registry: &mut ClassRegistry) {
                 .with_reset(move || reset.reset()),
         ))
     });
+    // `public static function getProvidedTypes(): array`, which
+    // `RegisterEnvVarProcessorsPass` calls on a kernel's processor
+    let processor = if processor
+        .methods
+        .iter()
+        .any(|m| m.name.eq_ignore_ascii_case("getProvidedTypes"))
+    {
+        processor
+    } else {
+        let types = PhpArray::from_iter(
+            <EnvVarProcessor as crate::env_var_processor_interface::EnvVarProcessorInterface>::get_provided_types()
+                .into_iter()
+                .map(|(prefix, types)| (Key::from(prefix.as_str()), Value::from(types))),
+        );
+        processor.with_method(
+            MethodMetadata::public("getProvidedTypes")
+                .with_static(true)
+                .with_return_type("array")
+                .with_returns(Value::Array(types)),
+        )
+    };
     let loader = class(registry, STATIC_ENV_VAR_LOADER, &[ENV_VAR_LOADER_INTERFACE])
         .with_constructor(|arguments| {
             let inner = loader_of(&argument(arguments, 0, "envVarLoader").unwrap_or_default())?;

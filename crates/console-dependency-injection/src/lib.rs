@@ -19,6 +19,7 @@
 #![forbid(unsafe_code)]
 
 pub mod application_container;
+pub mod application_object;
 pub mod command_loader;
 pub mod console_bundle;
 pub mod console_config;
@@ -87,6 +88,7 @@ pub fn register_classes(registry: &mut ClassRegistry) {
     registry.add_class(ClassMetadata::class(COMMAND).with_constructor(new_command));
     services::register_classes(registry);
     command_loader::register_classes(registry);
+    application_object::register_classes(registry);
     registry.add_implementation(
         ClassMetadata::class(symfony_console::application::LAZY_COMMAND)
             .with_parent(COMMAND)
@@ -95,6 +97,7 @@ pub fn register_classes(registry: &mut ClassRegistry) {
     registry.add_implementation(
         ClassMetadata::class(console_config::ERROR_LISTENER)
             .with_interfaces(&[EVENT_SUBSCRIBER_INTERFACE])
+            .with_method(event_listener::get_subscribed_events_method())
             .with_constructor(event_listener::construct),
     );
     if registry.class(COMPILER_PASS_INTERFACE).is_none() {
