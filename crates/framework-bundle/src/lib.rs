@@ -87,6 +87,10 @@ pub fn run_time_classes() -> symfony_dependency_injection::class_metadata::Class
     // `console.argument_resolver.map_input` validates with the `validator`
     // service.
     console_map_input_resolver(&mut registry);
+    symfony_console_dependency_injection::services::register_traceable_resolvers(
+        &mut registry,
+        symfony_http_kernel::debug::services::StopwatchObject::of,
+    );
     symfony_http_kernel::debug_handlers_listener::register_classes(&mut registry);
     symfony_http_kernel::log::register_classes(&mut registry);
     symfony_dependency_injection::logger_object::register_classes(&mut registry);

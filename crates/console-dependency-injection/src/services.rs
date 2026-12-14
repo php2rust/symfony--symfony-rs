@@ -22,6 +22,7 @@ use php_value::{PhpArray, PhpObject, Value};
 use symfony_console::argument_resolver::argument_resolver::{
     ArgumentResolver, ArgumentResolverInterface, KeyedResolver, NamedResolvers,
 };
+use symfony_console::argument_resolver::traceable_argument_resolver::TraceableArgumentResolver;
 use symfony_console::argument_resolver::value_resolver::backed_enum_value_resolver::BackedEnumValueResolver;
 use symfony_console::argument_resolver::value_resolver::builtin_type_value_resolver::BuiltinTypeValueResolver;
 use symfony_console::argument_resolver::value_resolver::date_time_value_resolver::{
@@ -33,6 +34,7 @@ use symfony_console::argument_resolver::value_resolver::map_input_value_resolver
     InputValidator, MapInputValueResolver,
 };
 use symfony_console::argument_resolver::value_resolver::service_value_resolver::ServiceValueResolver;
+use symfony_console::argument_resolver::value_resolver::traceable_value_resolver::TraceableValueResolver;
 use symfony_console::argument_resolver::value_resolver::value_resolver_interface::ValueResolverInterface;
 use symfony_console::argument_resolver::value_resolver::variadic_value_resolver::VariadicValueResolver;
 use symfony_console::command::invokable_command::Function;
@@ -43,6 +45,7 @@ use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry}
 use symfony_dependency_injection::service_locator::ServiceLocator;
 use symfony_dependency_injection::service_object::initialize_lazy_object;
 use symfony_dependency_injection::{Error, ErrorKind, Result};
+use symfony_stopwatch::Stopwatch;
 use symfony_uid::uid_value_resolver::UidValueResolver;
 
 use crate::VALUE_RESOLVER_INTERFACE;
@@ -460,4 +463,72 @@ pub fn register_classes(registry: &mut ClassRegistry) {
     add(registry, UID_VALUE_RESOLVER, resolver, |_| {
         Ok(ValueResolverObject::value(UidValueResolver))
     });
+}
+
+/// The stopwatch a `debug.stopwatch` service value holds.
+pub type StopwatchOf = fn(&Value) -> Option<Arc<Stopwatch>>;
+
+/// The stopwatch argument at `position` of a traceable resolver.
+fn stopwatch_argument(
+    arguments: &PhpArray,
+    class: &str,
+    position: i64,
+    stopwatch_of: StopwatchOf,
+) -> Result<Arc<Stopwatch>> {
+    let stopwatch = argument(arguments, position, "stopwatch");
+    stopwatch_of(&stopwatch).ok_or_else(|| {
+        type_error(
+            class,
+            position,
+            "stopwatch",
+            "Symfony\\Component\\Stopwatch\\Stopwatch",
+            &stopwatch,
+        )
+    })
+}
+
+/// Declares the constructors of `TraceableArgumentResolver`
+/// (`debug.console.argument_resolver`) and `TraceableValueResolver` to
+/// `registry`. The stopwatch service is the http-kernel's, so the caller
+/// says how to read it.
+pub fn register_traceable_resolvers(registry: &mut ClassRegistry, stopwatch_of: StopwatchOf) {
+    add(
+        registry,
+        TraceableArgumentResolver::CLASS,
+        &[ARGUMENT_RESOLVER_INTERFACE],
+        move |arguments| {
+            let class = TraceableArgumentResolver::CLASS;
+            let inner = argument(arguments, 0, "argumentResolver");
+            let inner = initialize_lazy_object(&inner)?;
+            let resolver = ArgumentResolverObject::of(&inner).ok_or_else(|| {
+                type_error(
+                    class,
+                    0,
+                    "argumentResolver",
+                    ARGUMENT_RESOLVER_INTERFACE,
+                    &inner,
+                )
+            })?;
+            let stopwatch = stopwatch_argument(arguments, class, 1, stopwatch_of)?;
+            Ok(Value::new_object(ArgumentResolverObject(Arc::new(
+                TraceableArgumentResolver::new(resolver, stopwatch),
+            ))))
+        },
+    );
+    add(
+        registry,
+        TraceableValueResolver::CLASS,
+        &[VALUE_RESOLVER_INTERFACE],
+        move |arguments| {
+            let class = TraceableValueResolver::CLASS;
+            let inner = argument(arguments, 0, "inner");
+            let inner = initialize_lazy_object(&inner)?;
+            let resolver = ValueResolverObject::of(&inner)
+                .ok_or_else(|| type_error(class, 0, "inner", VALUE_RESOLVER_INTERFACE, &inner))?;
+            let stopwatch = stopwatch_argument(arguments, class, 1, stopwatch_of)?;
+            Ok(ValueResolverObject::value(TraceableValueResolver::new(
+                resolver, stopwatch,
+            )))
+        },
+    );
 }

@@ -103,11 +103,41 @@ impl DataCollector {
             .get(&Key::from("data"))
             .or_else(|| data.get(&Key::from_bytes(b"\0*\0data")))
             .cloned()
-            .unwrap_or(Value::Null);
+            .map_or(Value::Null, |data| restore_data(&data));
     }
 
     /// `reset()`: `$data` is an empty array again.
     pub fn reset(&mut self) {
         self.data = Value::Array(PhpArray::new());
+    }
+}
+
+/// `$data` as `unserialize()` makes it with var-dumper's classes loaded:
+/// the `Data` objects that a storage read back as other objects (an
+/// `__PHP_Incomplete_Class` or a generic object) are `Data` again.
+fn restore_data(value: &Value) -> Value {
+    match value {
+        Value::Array(array) => Value::Array(
+            array
+                .iter()
+                .map(|(key, value)| (key.clone(), restore_data(value)))
+                .collect(),
+        ),
+        Value::Object(object) if object.downcast_ref::<Data>().is_none() => {
+            let properties = object.properties();
+            let incomplete_name = properties
+                .get(&Key::from("__PHP_Incomplete_Class_Name"))
+                .and_then(Value::to_php_string);
+            let class = incomplete_name.map_or_else(
+                || object.class().to_owned(),
+                |name| name.to_string_lossy().into_owned(),
+            );
+            if class.eq_ignore_ascii_case(symfony_var_dumper::cloner::data::CLASS) {
+                Data::from_properties(&properties).map_or_else(|| value.clone(), |d| d.to_value())
+            } else {
+                value.clone()
+            }
+        }
+        _ => value.clone(),
     }
 }

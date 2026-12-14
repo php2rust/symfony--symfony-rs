@@ -3383,6 +3383,7 @@ dependencies = [
  "symfony-dependency-injection",
  "symfony-event-dispatcher",
  "symfony-finder",
+ "symfony-stopwatch",
  "symfony-uid",
 ]
 
@@ -3606,6 +3607,7 @@ dependencies = [
  "symfony-security-csrf",
  "symfony-security-http",
  "symfony-serializer",
+ "symfony-stopwatch",
  "symfony-string",
  "symfony-translation",
  "symfony-translation-contracts",

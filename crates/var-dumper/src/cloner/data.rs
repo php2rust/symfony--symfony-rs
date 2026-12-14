@@ -61,6 +61,42 @@ impl Data {
         }
     }
 
+    /// The `Data` of its serialized properties (what
+    /// [`PhpObject::properties`] gives): `unserialize()` of a `Data`
+    /// object. `None` when `$data` is not an array of arrays.
+    pub fn from_properties(properties: &PhpArray) -> Option<Self> {
+        let get =
+            |name: &str| properties.get(&Key::from_bytes(format!("\0{CLASS}\0{name}").as_bytes()));
+        let int = |name: &str, default: i64| match get(name) {
+            Some(Value::Int(i)) => *i,
+            _ => default,
+        };
+        let Some(Value::Array(rows)) = get("data") else {
+            return None;
+        };
+        let rows = rows
+            .values()
+            .map(|row| row.as_array().cloned())
+            .collect::<Option<Vec<_>>>()?;
+        let mut data = Self::new(rows);
+        data.position = usize::try_from(int("position", 0)).unwrap_or(0);
+        data.key = match get("key") {
+            Some(Value::Int(i)) => Key::Int(*i),
+            Some(key) => key
+                .to_php_string()
+                .map_or(Key::Int(0), |s| Key::from_bytes(s.as_bytes())),
+            None => Key::Int(0),
+        };
+        data.max_depth = int("maxDepth", 20);
+        data.max_items_per_depth = int("maxItemsPerDepth", -1);
+        data.use_ref_handles = int("useRefHandles", -1);
+        data.context = get("context")
+            .and_then(Value::as_array)
+            .cloned()
+            .unwrap_or_default();
+        Some(data)
+    }
+
     /// The queue (the private `$data`).
     pub fn raw(&self) -> &[PhpArray] {
         &self.data

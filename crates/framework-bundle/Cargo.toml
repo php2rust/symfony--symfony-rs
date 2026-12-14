@@ -88,6 +88,8 @@ symfony-security-csrf = { path = "../security-csrf" }
 symfony-web-link = { path = "../web-link" }
 # LazyString, the secrets' env var values.
 symfony-string = { path = "../string" }
+# ConsoleProfilerListener and the TraceableCommand of `--profile`.
+symfony-stopwatch = { path = "../stopwatch" }
 # Translation\Translator (src/translation/translator.rs) and TranslatorPass.
 symfony-translation = { path = "../translation", features = ["dependency-injection", "console"] }
 symfony-translation-contracts = { path = "../translation-contracts" }

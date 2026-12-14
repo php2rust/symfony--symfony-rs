@@ -15,11 +15,10 @@
 //! `registerCommands()` override is the bundle's `register_commands()`
 //! hook; the deprecation is triggered once the override returned (PHP
 //! triggers it just before the call). The console argument resolver is
-//! the container's `console.argument_resolver` when it has one. Not
-//! ported: profiling with `--profile` when the kernel has the profiler (no
-//! `TraceableCommand` or `CliRequest`): the command then runs without a
-//! profile. The warnings that `--profile` gives without debug, the
-//! Stopwatch component or the profiler are ported.
+//! the container's `console.argument_resolver` when it has one. With
+//! `--profile`, a debug kernel with the profiler runs the command in a
+//! `TraceableCommand` whose `CliRequest` is on the `.virtual_request_stack`
+//! (`$_SERVER` is the process's environment, `argv` and `argc`).
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
@@ -29,11 +28,12 @@ use std::ops::{Deref, DerefMut};
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 
-use php_value::Value;
 use php_value::value::Thrown;
+use php_value::{Key, PhpArray, Value};
 use symfony_console::application::{
     Application as BaseApplication, ApplicationSubclass, SharedCommand,
 };
+use symfony_console::command::traceable_command::TraceableCommand;
 use symfony_console::exception::{ConsoleError, Result};
 use symfony_console::input::SuggestedValues;
 use symfony_console::input::input::Input;
@@ -45,6 +45,10 @@ use symfony_console_dependency_injection::services::ArgumentResolverObject;
 use symfony_dependency_injection::container_interface::{ContainerInterface, InvalidBehavior};
 use symfony_deprecation_contracts::trigger_deprecation;
 use symfony_event_dispatcher::dependency_injection::dispatcher_of;
+use symfony_http_foundation::request_stack_object::RequestStackObject;
+use symfony_http_kernel::console::CliRequest;
+use symfony_http_kernel::debug::services::StopwatchObject;
+use symfony_http_kernel::exception::to_thrown;
 use symfony_http_kernel::kernel::{KernelInterface, MAJOR_VERSION, MINOR_VERSION};
 
 /// `Symfony\Bundle\FrameworkBundle\Console\Application`.
@@ -330,6 +334,67 @@ fn parameter(container: &dyn ContainerInterface, name: &str) -> Result<Value> {
     container.get_parameter(name).map_err(|e| console_error(&e))
 }
 
+impl FrameworkApplication {
+    /// The profiled run of `doRunCommand()`: the command in a
+    /// `TraceableCommand`, run while its `CliRequest` is on the
+    /// `.virtual_request_stack`.
+    fn run_profiled(
+        application: &mut BaseApplication,
+        container: &dyn ContainerInterface,
+        command: &SharedCommand,
+        input: &mut Input,
+        output: &mut dyn OutputInterface,
+    ) -> Result<i64> {
+        let stopwatch_value = get(container, "debug.stopwatch")?;
+        let Some(stopwatch) = StopwatchObject::of(&stopwatch_value) else {
+            return Err(ConsoleError::Thrown(Thrown::new(
+                "TypeError",
+                format!(
+                    "Symfony\\Component\\Console\\Command\\TraceableCommand::__construct(): Argument #2 ($stopwatch) must be of type Symfony\\Component\\Stopwatch\\Stopwatch, {} given",
+                    stopwatch_value.debug_type()
+                ),
+                0,
+            )));
+        };
+        let command = TraceableCommand::new(command, stopwatch)?;
+
+        let stack_value = get(container, ".virtual_request_stack")?;
+        let request_stack = RequestStackObject::stack(&stack_value);
+        let request = CliRequest::new(command.clone(), server())
+            .map_err(|e| ConsoleError::Thrown(to_thrown(&e)))?;
+        if let Some(stack) = &request_stack {
+            stack.push(request.request().clone());
+        }
+
+        let result = application.parent_do_run_command(command.shared(), input, output);
+
+        if let Some(stack) = &request_stack {
+            stack.pop();
+        }
+        request.forget();
+
+        result
+    }
+}
+
+/// `$_SERVER` of the process: its environment, `argv` and `argc`.
+fn server() -> PhpArray {
+    let mut server = PhpArray::new();
+    for (name, value) in std::env::vars_os() {
+        server.insert(
+            Key::from(name.to_string_lossy().as_ref()),
+            Value::from(value.to_string_lossy().as_ref()),
+        );
+    }
+    let argv: Vec<Value> = std::env::args_os()
+        .map(|arg| Value::from(arg.to_string_lossy().as_ref()))
+        .collect();
+    let count = i64::try_from(argv.len()).unwrap_or(i64::MAX);
+    server.insert("argv", Value::Array(PhpArray::list(argv)));
+    server.insert("argc", Value::Int(count));
+    server
+}
+
 impl ApplicationSubclass for FrameworkApplication {
     fn do_run(
         &self,
@@ -385,6 +450,8 @@ impl ApplicationSubclass for FrameworkApplication {
                     output,
                     "The \"--profile\" option needs the profiler integration. Try enabling the \"framework.profiler\" option.",
                 )?;
+            } else {
+                return Self::run_profiled(application, &*container, command, input, output);
             }
         }
 

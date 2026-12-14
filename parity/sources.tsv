@@ -551,6 +551,7 @@ crates/console/src/command/default_commands.rs	symfony/console	Command/ListComma
 crates/console/src/command/default_commands.rs	symfony/console	Command/CompleteCommand.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
 crates/console/src/command/default_commands.rs	symfony/console	Command/DumpCompletionCommand.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
 crates/console/src/command/invokable_command.rs	symfony/console	Command/InvokableCommand.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
+crates/console/src/command/traceable_command.rs	symfony/console	Command/TraceableCommand.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
 crates/console/src/command_loader/command_loader_interface.rs	symfony/console	CommandLoader/CommandLoaderInterface.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
 crates/console/src/command_loader/container_command_loader.rs	symfony/console	CommandLoader/ContainerCommandLoader.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
 crates/console/src/command_loader/factory_command_loader.rs	symfony/console	CommandLoader/FactoryCommandLoader.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
@@ -701,6 +702,7 @@ crates/console/tests/invokable_command.rs	symfony/console	Tests/Command/Invokabl
 crates/console/tests/invokable_fixtures.rs	symfony/console	Tests/Fixtures/InvokableWithInteractiveAttributesTestCommand.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
 crates/console/tests/invokable_fixtures.rs	symfony/console	Tests/Fixtures/InvokableWithInteractiveChoiceAttributeTestCommand.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
 crates/console/tests/invokable_fixtures.rs	symfony/console	Tests/Fixtures/InvokableWithInteractiveHiddenQuestionAttributeTestCommand.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
+crates/console/tests/invokable_fixtures.rs	symfony/console	Tests/Fixtures/InvokableWithAskCommand.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
 crates/console/tests/invokable_fixtures.rs	symfony/console	Tests/Fixtures/InvokableWithAskArrayCommand.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
 crates/console/tests/invokable_fixtures.rs	symfony/console	Tests/Fixtures/InvokableWithInputTestCommand.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
 crates/console/tests/invokable_fixtures.rs	symfony/console	Tests/Fixtures/InvokableWithCustomValidatorTestCommand.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
@@ -729,6 +731,7 @@ crates/console/tests/table.rs	symfony/console	Tests/Helper/TableStyleTest.php	63
 crates/console/tests/table.rs	symfony/console	Tests/Helper/TableCellStyleTest.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
 crates/console/tests/terminal.rs	symfony/console	Tests/TerminalTest.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
 crates/console/tests/traceable_argument_resolver.rs	symfony/console	Tests/ArgumentResolver/TraceableArgumentResolverTest.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
+crates/console/tests/traceable_command.rs	symfony/console	Tests/Command/TraceableCommandTest.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
 crates/console/tests/variadic_value_resolver.rs	symfony/console	Tests/ArgumentResolver/ValueResolver/VariadicValueResolverTest.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
 crates/css-selector/src/css_selector_converter.rs	symfony/css-selector	CssSelectorConverter.php	08e2905152a39cf3fd1745d83f8c483e258887d9
 crates/css-selector/src/exception.rs	symfony/css-selector	Exception/ExceptionInterface.php	08e2905152a39cf3fd1745d83f8c483e258887d9
@@ -1781,6 +1784,7 @@ crates/framework-bundle/src/dependency_injection/framework_extension/validation.
 crates/framework-bundle/src/dependency_injection/framework_extension/workflow.rs	symfony/framework-bundle	DependencyInjection/FrameworkExtension.php	2332352f43f6689c3b1289ca0bb324c006f906c3
 crates/framework-bundle/src/dependency_injection/virtual_request_stack_pass.rs	symfony/framework-bundle	DependencyInjection/VirtualRequestStackPass.php	2332352f43f6689c3b1289ca0bb324c006f906c3
 crates/framework-bundle/src/error_handler.rs	symfony/framework-bundle	ErrorHandler/ErrorRenderer/RuntimeModeErrorRendererSelector.php	2332352f43f6689c3b1289ca0bb324c006f906c3
+crates/framework-bundle/src/event_listener/console_profiler_listener.rs	symfony/framework-bundle	EventListener/ConsoleProfilerListener.php	2332352f43f6689c3b1289ca0bb324c006f906c3
 crates/framework-bundle/src/event_listener/suggest_missing_package_subscriber.rs	symfony/framework-bundle	EventListener/SuggestMissingPackageSubscriber.php	2332352f43f6689c3b1289ca0bb324c006f906c3
 crates/framework-bundle/src/framework_bundle.rs	symfony/framework-bundle	FrameworkBundle.php	2332352f43f6689c3b1289ca0bb324c006f906c3
 crates/framework-bundle/src/kernel/micro_kernel_trait.rs	symfony/framework-bundle	Kernel/MicroKernelTrait.php	2332352f43f6689c3b1289ca0bb324c006f906c3
@@ -1893,6 +1897,7 @@ crates/framework-bundle/tests/config_dump_reference_command_test.rs	symfony/fram
 crates/framework-bundle/tests/configuration_test.rs	symfony/framework-bundle	Tests/DependencyInjection/ConfigurationTest.php	2332352f43f6689c3b1289ca0bb324c006f906c3
 crates/framework-bundle/tests/console_application_test.rs	symfony/framework-bundle	Tests/Console/ApplicationTest.php	2332352f43f6689c3b1289ca0bb324c006f906c3
 crates/framework-bundle/tests/console_argument_resolver_test.rs	symfony/framework-bundle	Tests/Functional/ConsoleArgumentResolverTest.php	2332352f43f6689c3b1289ca0bb324c006f906c3
+crates/framework-bundle/tests/console_profiler_test.rs	symfony/framework-bundle	Tests/Functional/ConsoleProfilerTest.php	2332352f43f6689c3b1289ca0bb324c006f906c3
 crates/framework-bundle/tests/container_debug_command_test.rs	symfony/framework-bundle	Tests/Functional/ContainerDebugCommandTest.php	2332352f43f6689c3b1289ca0bb324c006f906c3
 crates/framework-bundle/tests/container_dump_test.rs	symfony/framework-bundle	Tests/Functional/ContainerDumpTest.php	2332352f43f6689c3b1289ca0bb324c006f906c3
 crates/framework-bundle/tests/container_lint_command_test.rs	symfony/framework-bundle	Tests/Functional/ContainerLintCommandTest.php	2332352f43f6689c3b1289ca0bb324c006f906c3
@@ -2344,6 +2349,8 @@ crates/http-kernel/src/cache_warmer/mod.rs	symfony/http-kernel	CacheWarmer/Cache
 crates/http-kernel/src/cache_warmer/mod.rs	symfony/http-kernel	CacheWarmer/CacheWarmerInterface.php	460658504e26a2794aa614b4fbe6cf9bac2076fe
 crates/http-kernel/src/cache_warmer/mod.rs	symfony/http-kernel	CacheWarmer/WarmableInterface.php	460658504e26a2794aa614b4fbe6cf9bac2076fe
 crates/http-kernel/src/config/file_locator.rs	symfony/http-kernel	Config/FileLocator.php	460658504e26a2794aa614b4fbe6cf9bac2076fe
+crates/http-kernel/src/console/cli_request.rs	symfony/console	Debug/CliRequest.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
+crates/http-kernel/src/console/command_data_collector.rs	symfony/console	DataCollector/CommandDataCollector.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
 crates/http-kernel/src/container_controller_resolver.rs	symfony/http-kernel	Controller/ContainerControllerResolver.php	460658504e26a2794aa614b4fbe6cf9bac2076fe
 crates/http-kernel/src/controller.rs	symfony/http-kernel	Controller/ControllerResolverInterface.php	460658504e26a2794aa614b4fbe6cf9bac2076fe
 crates/http-kernel/src/controller.rs	symfony/http-kernel	Controller/ArgumentResolverInterface.php	460658504e26a2794aa614b4fbe6cf9bac2076fe

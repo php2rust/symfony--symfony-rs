@@ -6,3 +6,4 @@
 pub mod command;
 pub mod default_commands;
 pub mod invokable_command;
+pub mod traceable_command;

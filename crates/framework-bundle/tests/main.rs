@@ -31,6 +31,7 @@ mod configuration_recorded;
 mod configuration_test;
 mod console_application_test;
 mod console_argument_resolver_test;
+mod console_profiler_test;
 mod container_debug_command_test;
 mod container_dump_test;
 mod container_lint_command_test;

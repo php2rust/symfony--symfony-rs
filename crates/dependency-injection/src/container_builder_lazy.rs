@@ -85,6 +85,10 @@ struct Run {
 
 impl Run {
     fn next_value(&mut self) -> Result<Option<(Value, Value)>> {
+        // ended (also after an error): the builder is not needed again
+        if self.values.as_slice().is_empty() {
+            return Ok(None);
+        }
         let builder = upgrade(&self.builder)?;
         let mut builder = lock(&builder)?;
         for (key, value) in self.values.by_ref() {

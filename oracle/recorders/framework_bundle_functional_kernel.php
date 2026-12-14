@@ -481,6 +481,15 @@ $cases = [
         // testProfilerCollectParameter().
         'profiler_runs' => [['/profiler', false], ['/profiler?profile=1', false], ['/profiler', false]],
     ],
+    'ConsoleProfiler' => [
+        'requires' => ['symfony/console', 'symfony/stopwatch'],
+        'var_dir' => 'FBConsoleProfilerTest',
+        'kernels' => [
+            'config.yml' => ['config.yml', 'fbconsoleprofilertestconsoleprofiler', true],
+        ],
+        // ConsoleProfilerTest's runs: the listener each test adds.
+        'console_profile_runs' => ['disabled', 'throwing', 'runs'],
+    ],
     'RunCommand' => [
         'requires' => ['symfony/console'],
         'var_dir' => 'FBRunCommandTest',
@@ -798,6 +807,57 @@ foreach ($case['kernels'] as $key => [$rootConfig, $environment, $debug]) {
             'error_output' => $root($result->getErrorOutput()),
             'display' => $root($result->getDisplay()),
         ];
+    }
+    // ConsoleProfilerTest: each test in a kernel of its own (setUp()
+    // boots it), the app:profiled command run with --profile, then the
+    // profile the profiler finds.
+    foreach ($case['console_profile_runs'] ?? [] as $run) {
+        $runKernel = new $kernelClass($varDir, $testCase, $rootConfig, $environment, $debug);
+        $runKernel->boot();
+        $test = $runKernel->getContainer()->get('test.service_container');
+        $test->get('public_profiler')->purge();
+        $command = new Symfony\Component\Console\Command\Command('app:profiled');
+        $command->addArgument('name', Symfony\Component\Console\Input\InputArgument::REQUIRED);
+        // The test's closure is made in the test class: TraceableCommand
+        // reads its scope class.
+        if (!class_exists('Symfony\\Bundle\\FrameworkBundle\\Tests\\Functional\\ConsoleProfilerTest', false)) {
+            eval('namespace Symfony\\Bundle\\FrameworkBundle\\Tests\\Functional; final class ConsoleProfilerTest { public static function code(): \\Closure { return static fn (): int => \\Symfony\\Component\\Console\\Command\\Command::SUCCESS; } }');
+        }
+        $command->setCode(Symfony\Bundle\FrameworkBundle\Tests\Functional\ConsoleProfilerTest::code());
+        $application = new Symfony\Bundle\FrameworkBundle\Console\Application($runKernel);
+        $application->setAutoExit(false);
+        $application->setCatchExceptions(false);
+        $application->addCommand($command);
+        if ('disabled' === $run) {
+            $test->get('event_dispatcher')->addListener(Symfony\Component\Console\ConsoleEvents::COMMAND, static fn (Symfony\Component\Console\Event\ConsoleCommandEvent $event) => $event->disableCommand());
+        } elseif ('throwing' === $run) {
+            $test->get('event_dispatcher')->addListener(Symfony\Component\Console\ConsoleEvents::COMMAND, static fn () => throw new RuntimeException('Access denied.'));
+        }
+        $exitCode = $error = null;
+        try {
+            $exitCode = $application->run(new Symfony\Component\Console\Input\ArrayInput(['command' => 'app:profiled', 'name' => 'Fabien', '--profile' => true]), new Symfony\Component\Console\Output\NullOutput());
+        } catch (RuntimeException $e) {
+            $error = $e->getMessage();
+        }
+        $profiler = $test->get('public_profiler');
+        $tokens = $profiler->find('', '', 2, '', '', '');
+        $profile = $profiler->loadProfile($tokens[0]['token']);
+        $url = $profile->getUrl();
+        $kernels[$key]['console_profile_runs'][] = [
+            'run' => $run,
+            'exit_code' => $exitCode,
+            'error' => $error,
+            'tokens' => count($tokens),
+            // The URL after the console binary (argv[0]).
+            'url_input' => substr($url, strpos($url, ' ') + 1),
+            'method' => $profile->getMethod(),
+            'ip' => $profile->getIp(),
+            'status_code' => $profile->getStatusCode(),
+            'collectors' => array_keys($profile->getCollectors()),
+            'name' => $profile->getCollector('command')->getArguments()['name']->getValue(),
+            'has_exception' => $profile->getCollector('exception')->hasException(),
+        ];
+        $runKernel->shutdown();
     }
     // The completions of a command, as CommandCompletionTester gives them.
     foreach ($case['completions'] ?? [] as $name => $inputs) {
