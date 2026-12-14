@@ -2999,6 +2999,13 @@ crates/mime/src/part/multipart/form_data_part.rs	symfony/mime	Part/Multipart/For
 crates/mime/src/part/smime_part.rs	symfony/mime	Part/SMimePart.php	8d1232052c9cdef170ed9608b3147bca4f61ff69
 crates/mime/src/part/text_part.rs	symfony/mime	Part/TextPart.php	8d1232052c9cdef170ed9608b3147bca4f61ff69
 crates/mime/src/raw_message.rs	symfony/mime	RawMessage.php	8d1232052c9cdef170ed9608b3147bca4f61ff69
+crates/mime/src/test/constraint/email_address_contains.rs	symfony/mime	Test/Constraint/EmailAddressContains.php	8d1232052c9cdef170ed9608b3147bca4f61ff69
+crates/mime/src/test/constraint/email_attachment_count.rs	symfony/mime	Test/Constraint/EmailAttachmentCount.php	8d1232052c9cdef170ed9608b3147bca4f61ff69
+crates/mime/src/test/constraint/email_has_header.rs	symfony/mime	Test/Constraint/EmailHasHeader.php	8d1232052c9cdef170ed9608b3147bca4f61ff69
+crates/mime/src/test/constraint/email_header_same.rs	symfony/mime	Test/Constraint/EmailHeaderSame.php	8d1232052c9cdef170ed9608b3147bca4f61ff69
+crates/mime/src/test/constraint/email_html_body_contains.rs	symfony/mime	Test/Constraint/EmailHtmlBodyContains.php	8d1232052c9cdef170ed9608b3147bca4f61ff69
+crates/mime/src/test/constraint/email_subject_contains.rs	symfony/mime	Test/Constraint/EmailSubjectContains.php	8d1232052c9cdef170ed9608b3147bca4f61ff69
+crates/mime/src/test/constraint/email_text_body_contains.rs	symfony/mime	Test/Constraint/EmailTextBodyContains.php	8d1232052c9cdef170ed9608b3147bca4f61ff69
 crates/mime/tests/add_mime_type_guesser_pass_test.rs	symfony/mime	Tests/DependencyInjection/AddMimeTypeGuesserPassTest.php	8d1232052c9cdef170ed9608b3147bca4f61ff69
 crates/mime/tests/address_test.rs	symfony/mime	Tests/AddressTest.php	8d1232052c9cdef170ed9608b3147bca4f61ff69
 crates/mime/tests/character_stream_test.rs	symfony/mime	Tests/CharacterStreamTest.php	8d1232052c9cdef170ed9608b3147bca4f61ff69
@@ -3034,6 +3041,11 @@ crates/mime/tests/part/mixed_part_test.rs	symfony/mime	Tests/Part/Multipart/Mixe
 crates/mime/tests/part/related_part_test.rs	symfony/mime	Tests/Part/Multipart/RelatedPartTest.php	8d1232052c9cdef170ed9608b3147bca4f61ff69
 crates/mime/tests/part/text_part_test.rs	symfony/mime	Tests/Part/TextPartTest.php	8d1232052c9cdef170ed9608b3147bca4f61ff69
 crates/mime/tests/raw_message_test.rs	symfony/mime	Tests/RawMessageTest.php	8d1232052c9cdef170ed9608b3147bca4f61ff69
+crates/mime/tests/test/constraint/email_address_contains_test.rs	symfony/mime	Tests/Test/Constraint/EmailAddressContainsTest.php	8d1232052c9cdef170ed9608b3147bca4f61ff69
+crates/mime/tests/test/constraint/email_attachment_count_test.rs	symfony/mime	Tests/Test/Constraint/EmailAttachmentCountTest.php	8d1232052c9cdef170ed9608b3147bca4f61ff69
+crates/mime/tests/test/constraint/email_has_header_test.rs	symfony/mime	Tests/Test/Constraint/EmailHasHeaderTest.php	8d1232052c9cdef170ed9608b3147bca4f61ff69
+crates/mime/tests/test/constraint/email_html_body_contains_test.rs	symfony/mime	Tests/Test/Constraint/EmailHtmlBodyContainsTest.php	8d1232052c9cdef170ed9608b3147bca4f61ff69
+crates/mime/tests/test/constraint/email_text_body_contains_test.rs	symfony/mime	Tests/Test/Constraint/EmailTextBodyContainsTest.php	8d1232052c9cdef170ed9608b3147bca4f61ff69
 crates/options-resolver/src/debug/mod.rs	symfony/options-resolver	Debug/OptionsResolverIntrospector.php	88f9c561f678a02d54b897014049fa839e33ff82
 crates/options-resolver/src/exception.rs	symfony/options-resolver	Exception/ExceptionInterface.php	88f9c561f678a02d54b897014049fa839e33ff82
 crates/options-resolver/src/exception.rs	symfony/options-resolver	Exception/AccessException.php	88f9c561f678a02d54b897014049fa839e33ff82
