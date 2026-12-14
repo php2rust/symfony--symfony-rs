@@ -20,6 +20,8 @@ use php_value::reflection::{ParameterInfo, ParameterKind, Type};
 use symfony_string::{AbstractString, UnicodeString};
 
 use crate::attribute::argument::Argument;
+use crate::attribute::ask::Ask;
+use crate::attribute::ask_choice::AskChoice;
 use crate::attribute::map_input::MapInput;
 use crate::attribute::option::Option as OptionAttribute;
 use crate::attribute::value_resolver::ValueResolver;
@@ -35,6 +37,10 @@ pub enum MemberAttribute {
     ValueResolver(ValueResolver),
     /// `#[MapInput]`.
     MapInput(MapInput),
+    /// `#[Ask]`.
+    Ask(Ask),
+    /// `#[AskChoice]`.
+    AskChoice(AskChoice),
     /// Another attribute: its class and its object.
     Other {
         /// The attribute's class.
@@ -51,6 +57,8 @@ impl std::fmt::Debug for MemberAttribute {
             Self::Option(_) => f.write_str("#[Option]"),
             Self::ValueResolver(r) => write!(f, "#[ValueResolver({:?})]", r.resolver),
             Self::MapInput(_) => f.write_str("#[MapInput]"),
+            Self::Ask(_) => f.write_str("#[Ask]"),
+            Self::AskChoice(_) => f.write_str("#[AskChoice]"),
             Self::Other { class, .. } => write!(f, "#[{class}]"),
         }
     }
@@ -134,6 +142,18 @@ impl From<MapInput> for MemberAttribute {
     }
 }
 
+impl From<Ask> for MemberAttribute {
+    fn from(attribute: Ask) -> Self {
+        Self::Ask(attribute)
+    }
+}
+
+impl From<AskChoice> for MemberAttribute {
+    fn from(attribute: AskChoice) -> Self {
+        Self::AskChoice(attribute)
+    }
+}
+
 /// What reflection reports of a command's callable: its name, the class
 /// that declares it (a method), the object a closure is bound to and the
 /// class it is called in.
@@ -161,6 +181,10 @@ pub enum AttributeKind {
     ValueResolver,
     /// `MapInput::class`.
     MapInput,
+    /// `Ask::class`.
+    Ask,
+    /// `AskChoice::class`.
+    AskChoice,
 }
 
 /// What declares a member: a function (a parameter) or a class (a
@@ -232,6 +256,8 @@ impl<'a> ReflectionMember<'a> {
                             MemberAttribute::ValueResolver(_)
                         )
                         | (AttributeKind::MapInput, MemberAttribute::MapInput(_))
+                        | (AttributeKind::Ask, MemberAttribute::Ask(_))
+                        | (AttributeKind::AskChoice, MemberAttribute::AskChoice(_))
                 )
             })
             .cloned()

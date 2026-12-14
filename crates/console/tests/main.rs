@@ -39,6 +39,7 @@ mod input_definition;
 mod input_file;
 mod input_file_value_resolver;
 mod invokable_command;
+mod invokable_fixtures;
 mod iterm2_protocol;
 mod kitty_graphics_protocol;
 mod list_command;

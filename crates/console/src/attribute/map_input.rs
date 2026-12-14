@@ -7,10 +7,8 @@
 //! types, defaults, visibility) and the attributes on its properties. An
 //! instance ([`InputObject`]) keeps its property values in a
 //! `PropertyStore`, as `newInstanceWithoutConstructor()` leaves typed
-//! properties uninitialized. Not ported: the interactive attributes
-//! (`#[Interact]`, `#[Ask]`; `getPropertyInteractions()`,
-//! `getMethodInteractions()`) and what only they use (`setValue()`,
-//! `createInstance()`).
+//! properties uninitialized. The class's methods are declared too
+//! ([`register_input_class_with_methods`]), for its `#[Interact]` ones.
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
@@ -24,11 +22,15 @@ use php_value::reflection::{
 use php_value::{PhpArray, PhpObject, Value};
 
 use super::argument::Argument;
+use super::ask::{is_empty, property};
+use super::interact::{ClassMethod, Interact, InteractiveAttribute};
 use super::option::Option as OptionAttribute;
 use super::reflection::reflection_member::{
     AttributeKind, MemberAttribute, Parameter, ReflectionMember,
 };
 use crate::exception::{ConsoleError, Result};
+use crate::input::input::Input;
+use crate::interaction::interaction::{Interaction, Owner};
 
 /// A property of a declared input class, as a member.
 #[derive(Debug, Clone)]
@@ -48,6 +50,8 @@ pub struct InputClass {
     pub info: Arc<ClassInfo>,
     /// Its properties in declaration order, with their attributes.
     pub properties: Vec<InputProperty>,
+    /// Its methods (`getMethods()`), as far as declared.
+    pub methods: Vec<ClassMethod>,
 }
 
 impl InputClass {
@@ -85,6 +89,15 @@ static INPUT_CLASSES: Mutex<Vec<(String, Arc<InputClass>)>> = Mutex::new(Vec::ne
 /// Declares the class `info` with the attributes on its properties (by
 /// property name), replacing an earlier declaration of the same name.
 pub fn register_input_class(info: ClassInfo, attributes: &[(String, Vec<MemberAttribute>)]) {
+    register_input_class_with_methods(info, attributes, Vec::new());
+}
+
+/// [`register_input_class`] with the class's methods.
+pub fn register_input_class_with_methods(
+    info: ClassInfo,
+    attributes: &[(String, Vec<MemberAttribute>)],
+    methods: Vec<ClassMethod>,
+) {
     let properties = info
         .properties
         .iter()
@@ -103,6 +116,7 @@ pub fn register_input_class(info: ClassInfo, attributes: &[(String, Vec<MemberAt
     let class = Arc::new(InputClass {
         info: Arc::new(info),
         properties,
+        methods,
     });
     let key = class.name().trim_start_matches('\\').to_ascii_lowercase();
     let mut classes = INPUT_CLASSES.lock().unwrap_or_else(PoisonError::into_inner);
@@ -180,6 +194,8 @@ pub struct MapInput {
     definition: Vec<(String, Spec)>,
     /// `$class`, once read from a member.
     class: Option<Arc<InputClass>>,
+    /// `$interactiveAttributes`: the class's `#[Interact]` methods.
+    interactive_attributes: Vec<Interact>,
 }
 
 impl MapInput {
@@ -256,9 +272,122 @@ impl MapInput {
             )));
         }
 
+        for method in &class.methods {
+            if let Some(attribute) = Interact::try_from(method)? {
+                this.interactive_attributes.push(attribute);
+            }
+        }
+
         this.definition = definition;
         this.class = Some(class);
         Ok(Some(this))
+    }
+
+    /// `setValue($input, $object)`: the object's set properties back to
+    /// the input.
+    ///
+    /// # Errors
+    ///
+    /// What setting an argument or an option throws.
+    pub fn set_value(&self, input: &mut Input, object: &Value) -> Result<()> {
+        for (name, spec) in &self.definition {
+            let Some(value) = property(object, name) else {
+                continue;
+            };
+            if is_empty(&value) {
+                continue;
+            }
+
+            match spec {
+                Spec::Argument(argument) => input.set_argument(&argument.name, value)?,
+                Spec::Option(option) => input.set_option(&option.name, value)?,
+                Spec::MapInput(nested) => nested.set_value(input, &value)?,
+            }
+        }
+        Ok(())
+    }
+
+    /// `createInstance($input)`: an object of the class filled from the
+    /// input (a required argument not given yet is left uninitialized).
+    ///
+    /// # Errors
+    ///
+    /// What reading the input throws; for a date-time property, what
+    /// making the date throws.
+    pub fn create_instance(&self, input: &Input) -> Result<Value> {
+        let Some(class) = &self.class else {
+            return Err(ConsoleError::Logic(
+                "Unexpected specification type.".to_owned(),
+            ));
+        };
+        let instance = class.new_instance_without_constructor();
+
+        for (name, spec) in &self.definition {
+            match spec {
+                Spec::Argument(argument) => {
+                    let value = input.get_argument(&argument.name)?;
+                    if argument.is_required() && is_empty(&value) {
+                        continue;
+                    }
+                    instance.set(
+                        name,
+                        resolve_value(&argument.type_name, value, &argument.default)?,
+                    );
+                }
+                Spec::Option(option) => {
+                    let value = input.get_option(&option.name)?;
+                    instance.set(
+                        name,
+                        resolve_value(&option.type_name, value, &option.default)?,
+                    );
+                }
+                Spec::MapInput(nested) => instance.set(name, nested.create_instance(input)?),
+            }
+        }
+
+        Ok(instance.into_value())
+    }
+
+    /// `getPropertyInteractions()`: the interactive attributes of the
+    /// arguments, nested inputs' first where they are declared.
+    pub fn get_property_interactions(&self) -> Vec<Interaction> {
+        let owner = Arc::new(self.clone());
+        let mut interactions = Vec::new();
+        for (_, spec) in &self.definition {
+            match spec {
+                Spec::MapInput(nested) => interactions.extend(nested.get_property_interactions()),
+                Spec::Argument(argument) => {
+                    if let Some(attribute) = argument.get_interactive_attribute() {
+                        interactions.push(Interaction::new(
+                            Owner::MapInput(Arc::clone(&owner)),
+                            attribute.clone(),
+                        ));
+                    }
+                }
+                Spec::Option(_) => {}
+            }
+        }
+        interactions
+    }
+
+    /// `getMethodInteractions()`: the `#[Interact]` methods, nested
+    /// inputs' first.
+    pub fn get_method_interactions(&self) -> Vec<Interaction> {
+        let mut interactions = Vec::new();
+        for (_, spec) in &self.definition {
+            if let Spec::MapInput(nested) = spec {
+                interactions.extend(nested.get_method_interactions());
+            }
+        }
+
+        let owner = Arc::new(self.clone());
+        for attribute in &self.interactive_attributes {
+            interactions.push(Interaction::new(
+                Owner::MapInput(Arc::clone(&owner)),
+                InteractiveAttribute::Interact(attribute.clone()),
+            ));
+        }
+        interactions
     }
 
     /// `getArguments()`: the arguments, nested inputs' included.
@@ -294,4 +423,55 @@ impl MapInput {
     pub fn get_definition(&self) -> &[(String, Spec)] {
         &self.definition
     }
+}
+
+/// `resolveValue($typeName, $value, $default)`.
+fn resolve_value(type_name: &str, value: Value, default: &Value) -> Result<Value> {
+    if value.is_null() {
+        return Ok(default.clone());
+    }
+
+    if matches!(&value, Value::String(s) if s.is_empty()) {
+        return Ok(value);
+    }
+
+    if crate::php::is_backed_enum(type_name) {
+        if let Value::Object(object) = &value
+            && object.instance_of(type_name)
+        {
+            return Ok(value);
+        }
+        return match crate::php::backed_enum_from(type_name, &value) {
+            Some(Err(php_value::object::EnumFromError::TypeError(message))) => Err(
+                ConsoleError::Thrown(php_value::Thrown::new("TypeError", message, 0)),
+            ),
+            Some(Ok(case)) => Ok(case),
+            _ => Ok(Value::Null),
+        };
+    }
+
+    let date_class = type_name.trim_start_matches('\\');
+    let is_mutable = date_class.eq_ignore_ascii_case("DateTime");
+    if is_mutable
+        || date_class.eq_ignore_ascii_case("DateTimeImmutable")
+        || date_class.eq_ignore_ascii_case("DateTimeInterface")
+    {
+        if let Value::Object(object) = &value
+            && object.instance_of("DateTimeInterface")
+        {
+            return Ok(value);
+        }
+        let text = value
+            .to_php_string()
+            .map_or_default(|s| s.to_string_lossy().into_owned());
+        let date = php_date::DateTimeImmutable::new(&text, None)
+            .map_err(|e| ConsoleError::Thrown(php_date::object::thrown(&e)))?;
+        return Ok(if is_mutable {
+            php_date::object::DateTime::object(date)
+        } else {
+            Value::new_object(date)
+        });
+    }
+
+    Ok(value)
 }
