@@ -25,6 +25,8 @@ pub struct MessageEvent {
     transport: String,
     queued: bool,
     rejected: bool,
+    #[cfg(feature = "messenger")]
+    stamps: Vec<symfony_messenger::stamp::Stamp>,
 }
 
 impl MessageEvent {
@@ -45,6 +47,8 @@ impl MessageEvent {
             transport: transport.into(),
             queued,
             rejected: false,
+            #[cfg(feature = "messenger")]
+            stamps: Vec::new(),
         }
     }
 
@@ -101,13 +105,40 @@ impl MessageEvent {
         ))
     }
 
-    /// `getStamps()`: the `LogicException` for a message that is not
-    /// queued. Stamps (symfony/messenger) are not ported yet, so a queued
-    /// message has none.
+    /// `addStamp()`.
     ///
     /// # Errors
     ///
     /// The `LogicException` for a message that is not queued.
+    #[cfg(feature = "messenger")]
+    pub fn add_stamp(&mut self, stamp: symfony_messenger::stamp::Stamp) -> Result<()> {
+        if !self.queued {
+            return Err(Self::not_queued("addStamp"));
+        }
+        self.stamps.push(stamp);
+        Ok(())
+    }
+
+    /// `getStamps()`.
+    ///
+    /// # Errors
+    ///
+    /// The `LogicException` for a message that is not queued.
+    #[cfg(feature = "messenger")]
+    pub fn get_stamps(&self) -> Result<&[symfony_messenger::stamp::Stamp]> {
+        if !self.queued {
+            return Err(Self::not_queued("getStamps"));
+        }
+        Ok(&self.stamps)
+    }
+
+    /// `getStamps()` without the `messenger` feature: the
+    /// `LogicException` for a message that is not queued, else no stamp.
+    ///
+    /// # Errors
+    ///
+    /// The `LogicException` for a message that is not queued.
+    #[cfg(not(feature = "messenger"))]
     pub fn get_stamps(&self) -> Result<()> {
         if !self.queued {
             return Err(Self::not_queued("getStamps"));

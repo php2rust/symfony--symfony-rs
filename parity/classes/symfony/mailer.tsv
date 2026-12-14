@@ -11,7 +11,7 @@ EventListener/DkimSignedMessageListener.php	DkimSignedMessageListener	26	ported	
 EventListener/EnvelopeListener.php	EnvelopeListener	60	ported	crates/mailer/src/event_listener/envelope_listener.rs
 EventListener/MessageListener.php	MessageListener	96	ported	crates/mailer/src/event_listener/message_listener.rs
 EventListener/MessageLoggerListener.php	MessageLoggerListener	35	ported	crates/mailer/src/event_listener/message_logger_listener.rs
-EventListener/MessengerTransportListener.php	MessengerTransportListener	28	pending	
+EventListener/MessengerTransportListener.php	MessengerTransportListener	28	ported	crates/mailer/src/event_listener/messenger_transport_listener.rs
 EventListener/SmimeCertificateRepositoryInterface.php	SmimeCertificateRepositoryInterface	5	ported	crates/mailer/src/event_listener/smime_certificate_repository_interface.rs
 EventListener/SmimeEncryptedMessageListener.php	SmimeEncryptedMessageListener	43	ported	crates/mailer/src/event_listener/smime_encrypted_message_listener.rs
 EventListener/SmimeSignedMessageListener.php	SmimeSignedMessageListener	26	ported	crates/mailer/src/event_listener/smime_signed_message_listener.rs
@@ -28,9 +28,9 @@ Exception/UnsupportedSchemeException.php	UnsupportedSchemeException	105	ported	c
 Header/MetadataHeader.php	MetadataHeader	15	pending	
 Header/TagHeader.php	TagHeader	9	pending	
 Mailer.php	Mailer	46	ported	crates/mailer/src/mailer.rs
-MailerInterface.php	MailerInterface	7	pending	
-Messenger/MessageHandler.php	MessageHandler	14	pending	
-Messenger/SendEmailMessage.php	SendEmailMessage	19	pending	
+MailerInterface.php	MailerInterface	7	ported	crates/mailer/src/mailer.rs
+Messenger/MessageHandler.php	MessageHandler	14	ported	crates/mailer/src/messenger/message_handler.rs
+Messenger/SendEmailMessage.php	SendEmailMessage	19	ported	crates/mailer/src/messenger/send_email_message.rs
 SentMessage.php	SentMessage	64	ported	crates/mailer/src/sent_message.rs
 Test/AbstractTransportFactoryTestCase.php	AbstractTransportFactoryTestCase	41	pending	
 Test/Constraint/EmailCount.php	EmailCount	37	pending	

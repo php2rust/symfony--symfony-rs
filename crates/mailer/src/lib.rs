@@ -11,6 +11,8 @@ pub mod event;
 pub mod event_listener;
 pub mod exception;
 pub mod mailer;
+#[cfg(feature = "messenger")]
+pub mod messenger;
 pub mod sent_message;
 pub mod shared;
 pub mod transport;
