@@ -7,9 +7,9 @@ use symfony_mime::encoder::{AddressEncoderInterface, IdnAddressEncoder};
 #[test]
 fn testEncodeString() {
     assert_eq!(
-        "test@xn--fuball-cta.test",
+        b"test@xn--fuball-cta.test".to_vec(),
         IdnAddressEncoder
-            .encode_string("test@fußball.test")
+            .encode_string("test@fußball.test".as_bytes())
             .unwrap()
     );
 }

@@ -535,9 +535,14 @@ impl From<symfony_mime::Error> for Error {
     fn from(error: symfony_mime::Error) -> Self {
         let class = match error.class() {
             symfony_mime::Class::Logic => Class::MimeLogic,
-            symfony_mime::Class::InvalidArgument => Class::MimeInvalidArgument,
+            // RfcComplianceException and AddressEncoderException extend
+            // InvalidArgumentException; HttpFoundation's MIME calls (types
+            // and guessers) raise neither, nor a TypeError.
+            symfony_mime::Class::InvalidArgument
+            | symfony_mime::Class::RfcCompliance
+            | symfony_mime::Class::AddressEncoder => Class::MimeInvalidArgument,
             symfony_mime::Class::Runtime => Class::MimeRuntime,
-            symfony_mime::Class::NotPorted => Class::NotPorted,
+            symfony_mime::Class::NotPorted | symfony_mime::Class::Type => Class::NotPorted,
         };
         Self::new(class, error.message())
     }

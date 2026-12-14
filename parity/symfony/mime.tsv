@@ -1,26 +1,26 @@
 # symfony/mime at 8d1232052c9cdef170ed9608b3147bca4f61ff69: upstream test	method	status	rust test
-Tests/AddressTest.php	AddressTest::testConstructor	pending	
-Tests/AddressTest.php	AddressTest::testConstructorKeepsTheOnlyControlCharacterLegalInAPhrase	pending	
-Tests/AddressTest.php	AddressTest::testConstructorRejectsControlCharactersInAddress	pending	
-Tests/AddressTest.php	AddressTest::testConstructorStripsControlCharactersFromName	pending	
-Tests/AddressTest.php	AddressTest::testConstructorWithACommentAfterADomainLiteral	pending	
-Tests/AddressTest.php	AddressTest::testConstructorWithAtSignInDomainLiteral	pending	
-Tests/AddressTest.php	AddressTest::testConstructorWithInvalidAddress	pending	
-Tests/AddressTest.php	AddressTest::testConstructorWithQuotedAtSignInLocalPart	pending	
-Tests/AddressTest.php	AddressTest::testConstructorWithQuotedAtSignInLocalPartAndDomainLiteral	pending	
-Tests/AddressTest.php	AddressTest::testConstructorWithUnquotedAtSignInLocalPart	pending	
-Tests/AddressTest.php	AddressTest::testConstructorWithUnquotedAtSignInLocalPartAndDomainLiteral	pending	
-Tests/AddressTest.php	AddressTest::testCreate	pending	
-Tests/AddressTest.php	AddressTest::testCreateArray	pending	
-Tests/AddressTest.php	AddressTest::testCreateArrayWrongArg	pending	
-Tests/AddressTest.php	AddressTest::testCreateWithInvalidFormat	pending	
-Tests/AddressTest.php	AddressTest::testCreateWithString	pending	
-Tests/AddressTest.php	AddressTest::testCreateWrongArg	pending	
-Tests/AddressTest.php	AddressTest::testEncodeNameIfNameContainsBackslashes	pending	
-Tests/AddressTest.php	AddressTest::testEncodeNameIfNameContainsCommas	pending	
-Tests/AddressTest.php	AddressTest::testEncodeNameIfNameIsNotValidUtf8	pending	
-Tests/AddressTest.php	AddressTest::testNameEmpty	pending	
-Tests/AddressTest.php	AddressTest::testUnicodeLocalpart	pending	
+Tests/AddressTest.php	AddressTest::testConstructor	ported	crates/mime/tests/address_test.rs::testConstructor
+Tests/AddressTest.php	AddressTest::testConstructorKeepsTheOnlyControlCharacterLegalInAPhrase	ported	crates/mime/tests/address_test.rs::testConstructorKeepsTheOnlyControlCharacterLegalInAPhrase
+Tests/AddressTest.php	AddressTest::testConstructorRejectsControlCharactersInAddress	ported	crates/mime/tests/address_test.rs::testConstructorRejectsControlCharactersInAddress
+Tests/AddressTest.php	AddressTest::testConstructorStripsControlCharactersFromName	ported	crates/mime/tests/address_test.rs::testConstructorStripsControlCharactersFromName
+Tests/AddressTest.php	AddressTest::testConstructorWithACommentAfterADomainLiteral	n/a: fails in PHP too with egulias/email-validator 4.0.5 (Unexpected data after domain literal)	
+Tests/AddressTest.php	AddressTest::testConstructorWithAtSignInDomainLiteral	ported	crates/mime/tests/address_test.rs::testConstructorWithAtSignInDomainLiteral
+Tests/AddressTest.php	AddressTest::testConstructorWithInvalidAddress	ported	crates/mime/tests/address_test.rs::testConstructorWithInvalidAddress
+Tests/AddressTest.php	AddressTest::testConstructorWithQuotedAtSignInLocalPart	ported	crates/mime/tests/address_test.rs::testConstructorWithQuotedAtSignInLocalPart
+Tests/AddressTest.php	AddressTest::testConstructorWithQuotedAtSignInLocalPartAndDomainLiteral	ported	crates/mime/tests/address_test.rs::testConstructorWithQuotedAtSignInLocalPartAndDomainLiteral
+Tests/AddressTest.php	AddressTest::testConstructorWithUnquotedAtSignInLocalPart	ported	crates/mime/tests/address_test.rs::testConstructorWithUnquotedAtSignInLocalPart
+Tests/AddressTest.php	AddressTest::testConstructorWithUnquotedAtSignInLocalPartAndDomainLiteral	ported	crates/mime/tests/address_test.rs::testConstructorWithUnquotedAtSignInLocalPartAndDomainLiteral
+Tests/AddressTest.php	AddressTest::testCreate	ported	crates/mime/tests/address_test.rs::testCreate
+Tests/AddressTest.php	AddressTest::testCreateArray	ported	crates/mime/tests/address_test.rs::testCreateArray
+Tests/AddressTest.php	AddressTest::testCreateArrayWrongArg	n/a: Rust types refuse a stdClass argument before the call	
+Tests/AddressTest.php	AddressTest::testCreateWithInvalidFormat	ported	crates/mime/tests/address_test.rs::testCreateWithInvalidFormat
+Tests/AddressTest.php	AddressTest::testCreateWithString	ported	crates/mime/tests/address_test.rs::testCreateWithString
+Tests/AddressTest.php	AddressTest::testCreateWrongArg	n/a: Rust types refuse a stdClass argument before the call	
+Tests/AddressTest.php	AddressTest::testEncodeNameIfNameContainsBackslashes	ported	crates/mime/tests/address_test.rs::testEncodeNameIfNameContainsBackslashes
+Tests/AddressTest.php	AddressTest::testEncodeNameIfNameContainsCommas	ported	crates/mime/tests/address_test.rs::testEncodeNameIfNameContainsCommas
+Tests/AddressTest.php	AddressTest::testEncodeNameIfNameIsNotValidUtf8	ported	crates/mime/tests/address_test.rs::testEncodeNameIfNameIsNotValidUtf8
+Tests/AddressTest.php	AddressTest::testNameEmpty	ported	crates/mime/tests/address_test.rs::testNameEmpty
+Tests/AddressTest.php	AddressTest::testUnicodeLocalpart	ported	crates/mime/tests/address_test.rs::testUnicodeLocalpart
 Tests/CharacterStreamTest.php	CharacterStreamTest::testAlgorithmWithFixedWidthCharsets	ported	crates/mime/tests/character_stream_test.rs::testAlgorithmWithFixedWidthCharsets
 Tests/CharacterStreamTest.php	CharacterStreamTest::testCharactersCanBeReadAsByteArrays	ported	crates/mime/tests/character_stream_test.rs::testCharactersCanBeReadAsByteArrays
 Tests/CharacterStreamTest.php	CharacterStreamTest::testPointerOffsetCanBeSet	ported	crates/mime/tests/character_stream_test.rs::testPointerOffsetCanBeSet
@@ -147,145 +147,145 @@ Tests/FileinfoMimeTypeGuesserTest.php	FileinfoMimeTypeGuesserTest::testGuessWith
 Tests/FileinfoMimeTypeGuesserTest.php	FileinfoMimeTypeGuesserTest::testGuessWithIncorrectPath	ported	crates/mime/tests/fileinfo_mime_type_guesser_test.rs::testGuessWithIncorrectPath
 Tests/FileinfoMimeTypeGuesserTest.php	FileinfoMimeTypeGuesserTest::testGuessWithLeadingDash	ported	crates/mime/tests/fileinfo_mime_type_guesser_test.rs::testGuessWithLeadingDash
 Tests/FileinfoMimeTypeGuesserTest.php	FileinfoMimeTypeGuesserTest::testGuessWithNonReadablePath	ported	crates/mime/tests/fileinfo_mime_type_guesser_test.rs::testGuessWithNonReadablePath
-Tests/Header/DateHeaderTest.php	DateHeaderTest::testDateTimeCanBeSetBySetter	pending	
-Tests/Header/DateHeaderTest.php	DateHeaderTest::testDateTimeIsConvertedToImmutable	pending	
-Tests/Header/DateHeaderTest.php	DateHeaderTest::testDateTimeIsConvertedToRfc2822Date	pending	
-Tests/Header/DateHeaderTest.php	DateHeaderTest::testDateTimeIsImmutable	pending	
-Tests/Header/DateHeaderTest.php	DateHeaderTest::testGetBody	pending	
-Tests/Header/DateHeaderTest.php	DateHeaderTest::testGetDateTime	pending	
-Tests/Header/DateHeaderTest.php	DateHeaderTest::testSetBody	pending	
-Tests/Header/DateHeaderTest.php	DateHeaderTest::testToString	pending	
-Tests/Header/HeadersTest.php	HeadersTest::testAddDateHeaderDelegatesToFactory	pending	
-Tests/Header/HeadersTest.php	HeadersTest::testAddHeader	pending	
-Tests/Header/HeadersTest.php	HeadersTest::testAddHeaderIsNotCaseSensitive	pending	
-Tests/Header/HeadersTest.php	HeadersTest::testAddIdHeaderDelegatesToFactory	pending	
-Tests/Header/HeadersTest.php	HeadersTest::testAddMailboxListHeaderDelegatesToFactory	pending	
-Tests/Header/HeadersTest.php	HeadersTest::testAddParameterizedHeaderDelegatesToFactory	pending	
-Tests/Header/HeadersTest.php	HeadersTest::testAddPathHeaderDelegatesToFactory	pending	
-Tests/Header/HeadersTest.php	HeadersTest::testAddTextHeaderDelegatesToFactory	pending	
-Tests/Header/HeadersTest.php	HeadersTest::testAddedDateHeaderIsSeenByHas	pending	
-Tests/Header/HeadersTest.php	HeadersTest::testAddedIdHeaderIsSeenByHas	pending	
-Tests/Header/HeadersTest.php	HeadersTest::testAddedMailboxListHeaderIsSeenByHas	pending	
-Tests/Header/HeadersTest.php	HeadersTest::testAddedParameterizedHeaderIsSeenByHas	pending	
-Tests/Header/HeadersTest.php	HeadersTest::testAddedPathHeaderIsSeenByHas	pending	
-Tests/Header/HeadersTest.php	HeadersTest::testAddedTextHeaderIsSeenByHas	pending	
-Tests/Header/HeadersTest.php	HeadersTest::testAllIsNotCaseSensitive	pending	
-Tests/Header/HeadersTest.php	HeadersTest::testAllReturnsAllHeadersIfNoArguments	pending	
-Tests/Header/HeadersTest.php	HeadersTest::testAllReturnsAllHeadersMatchingName	pending	
-Tests/Header/HeadersTest.php	HeadersTest::testAllReturnsEmptyArrayIfNoneSet	pending	
-Tests/Header/HeadersTest.php	HeadersTest::testGet	pending	
-Tests/Header/HeadersTest.php	HeadersTest::testGetIsNotCaseSensitive	pending	
-Tests/Header/HeadersTest.php	HeadersTest::testGetReturnsNullIfHeaderNotSet	pending	
-Tests/Header/HeadersTest.php	HeadersTest::testHasCanDistinguishMultipleHeaders	pending	
-Tests/Header/HeadersTest.php	HeadersTest::testHasIsNotCaseSensitive	pending	
-Tests/Header/HeadersTest.php	HeadersTest::testHasReturnsFalseWhenNoHeaders	pending	
-Tests/Header/HeadersTest.php	HeadersTest::testHeaderBody	pending	
-Tests/Header/HeadersTest.php	HeadersTest::testHeaderParameter	pending	
-Tests/Header/HeadersTest.php	HeadersTest::testHeaderParameterNotDefined	pending	
-Tests/Header/HeadersTest.php	HeadersTest::testHeadersWithoutBodiesAreNotDisplayed	pending	
-Tests/Header/HeadersTest.php	HeadersTest::testInReplyToAcceptsIdentifierValues	pending	
-Tests/Header/HeadersTest.php	HeadersTest::testInReplyToAcceptsNonIdentifierValues	pending	
-Tests/Header/HeadersTest.php	HeadersTest::testInvalidHeaderNameIsRejected	pending	
-Tests/Header/HeadersTest.php	HeadersTest::testIsUniqueHeaderIsNotCaseSensitive	pending	
-Tests/Header/HeadersTest.php	HeadersTest::testNewlySetHeaderIsSeenByHas	pending	
-Tests/Header/HeadersTest.php	HeadersTest::testPathHeaderHasNoName	pending	
-Tests/Header/HeadersTest.php	HeadersTest::testReferencesAcceptsIdentifierValues	pending	
-Tests/Header/HeadersTest.php	HeadersTest::testReferencesAcceptsNonIdentifierValues	pending	
-Tests/Header/HeadersTest.php	HeadersTest::testRemoveIsNotCaseSensitive	pending	
-Tests/Header/HeadersTest.php	HeadersTest::testRemoveRemovesAllHeadersWithName	pending	
-Tests/Header/HeadersTest.php	HeadersTest::testSetHeaderParameterNotParameterized	pending	
-Tests/Header/HeadersTest.php	HeadersTest::testToArray	pending	
-Tests/Header/HeadersTest.php	HeadersTest::testToStringJoinsHeadersTogether	pending	
-Tests/Header/IdentificationHeaderTest.php	IdentificationHeaderTest::testGetBody	pending	
-Tests/Header/IdentificationHeaderTest.php	IdentificationHeaderTest::testIdCanBeRetrievedVerbatim	pending	
-Tests/Header/IdentificationHeaderTest.php	IdentificationHeaderTest::testIdLeftCanBeDotAtom	pending	
-Tests/Header/IdentificationHeaderTest.php	IdentificationHeaderTest::testIdLeftCanBeQuoted	pending	
-Tests/Header/IdentificationHeaderTest.php	IdentificationHeaderTest::testIdLeftCanContainAnglesAsQuotedPairs	pending	
-Tests/Header/IdentificationHeaderTest.php	IdentificationHeaderTest::testIdRightCanBeDotAtom	pending	
-Tests/Header/IdentificationHeaderTest.php	IdentificationHeaderTest::testIdRightCanBeLiteral	pending	
-Tests/Header/IdentificationHeaderTest.php	IdentificationHeaderTest::testIdRigthIsIdnEncoded	pending	
-Tests/Header/IdentificationHeaderTest.php	IdentificationHeaderTest::testInvalidIdLeftThrowsException	pending	
-Tests/Header/IdentificationHeaderTest.php	IdentificationHeaderTest::testInvalidIdRightThrowsException	pending	
-Tests/Header/IdentificationHeaderTest.php	IdentificationHeaderTest::testMissingAtSignThrowsException	pending	
-Tests/Header/IdentificationHeaderTest.php	IdentificationHeaderTest::testMultipleIdsCanBeSet	pending	
-Tests/Header/IdentificationHeaderTest.php	IdentificationHeaderTest::testSetBody	pending	
-Tests/Header/IdentificationHeaderTest.php	IdentificationHeaderTest::testSettingMultipleIdsProducesAListValue	pending	
-Tests/Header/IdentificationHeaderTest.php	IdentificationHeaderTest::testStringValue	pending	
-Tests/Header/IdentificationHeaderTest.php	IdentificationHeaderTest::testValueMatchesMsgIdSpec	pending	
-Tests/Header/MailboxHeaderTest.php	MailboxHeaderTest::testAddress	pending	
-Tests/Header/MailboxHeaderTest.php	MailboxHeaderTest::testConstructor	pending	
-Tests/Header/MailboxHeaderTest.php	MailboxHeaderTest::testSpacesBetweenEncodedWordsAreNotDropped	pending	
-Tests/Header/MailboxHeaderTest.php	MailboxHeaderTest::testToString	pending	
-Tests/Header/MailboxHeaderTest.php	MailboxHeaderTest::testUtf8CharsInLocalPart	pending	
-Tests/Header/MailboxHeaderTest.php	MailboxHeaderTest::testgetBodyAsString	pending	
-Tests/Header/MailboxListHeaderTest.php	MailboxListHeaderTest::testAddressCanBeReturnedForAddress	pending	
-Tests/Header/MailboxListHeaderTest.php	MailboxListHeaderTest::testEncodingLineLengthCalculations	pending	
-Tests/Header/MailboxListHeaderTest.php	MailboxListHeaderTest::testEscapeCharsInNameAreQuoted	pending	
-Tests/Header/MailboxListHeaderTest.php	MailboxListHeaderTest::testGetBody	pending	
-Tests/Header/MailboxListHeaderTest.php	MailboxListHeaderTest::testGetMailboxesReturnsNameValuePairs	pending	
-Tests/Header/MailboxListHeaderTest.php	MailboxListHeaderTest::testGetValueReturnsMailboxStringValue	pending	
-Tests/Header/MailboxListHeaderTest.php	MailboxListHeaderTest::testGetValueReturnsMailboxStringValueForMultipleMailboxes	pending	
-Tests/Header/MailboxListHeaderTest.php	MailboxListHeaderTest::testMailboxIsRenderedForNameAddress	pending	
-Tests/Header/MailboxListHeaderTest.php	MailboxListHeaderTest::testMailboxIsSetForAddress	pending	
-Tests/Header/MailboxListHeaderTest.php	MailboxListHeaderTest::testMultipleAddressesAsMailboxStrings	pending	
-Tests/Header/MailboxListHeaderTest.php	MailboxListHeaderTest::testNameIsEncodedIfNonAscii	pending	
-Tests/Header/MailboxListHeaderTest.php	MailboxListHeaderTest::testParenthesesInNameAreQuoted	pending	
-Tests/Header/MailboxListHeaderTest.php	MailboxListHeaderTest::testQuotesInNameAreQuoted	pending	
-Tests/Header/MailboxListHeaderTest.php	MailboxListHeaderTest::testSetBody	pending	
-Tests/Header/MailboxListHeaderTest.php	MailboxListHeaderTest::testToString	pending	
-Tests/Header/MailboxListHeaderTest.php	MailboxListHeaderTest::testToStringNeverEmitsControlCharactersFromTheName	pending	
-Tests/Header/MailboxListHeaderTest.php	MailboxListHeaderTest::testUtf8CharsInDomainAreIdnEncoded	pending	
-Tests/Header/MailboxListHeaderTest.php	MailboxListHeaderTest::testUtf8CharsInLocalPart	pending	
-Tests/Header/ParameterizedHeaderTest.php	ParameterizedHeaderTest::testConstructorRejectsInvalidParameterName	pending	
-Tests/Header/ParameterizedHeaderTest.php	ParameterizedHeaderTest::testEncodedParamDataIncludesCharsetAndLanguage	pending	
-Tests/Header/ParameterizedHeaderTest.php	ParameterizedHeaderTest::testFormDataResultsInQuotedString	pending	
-Tests/Header/ParameterizedHeaderTest.php	ParameterizedHeaderTest::testFormDataUtf8	pending	
-Tests/Header/ParameterizedHeaderTest.php	ParameterizedHeaderTest::testGetBody	pending	
-Tests/Header/ParameterizedHeaderTest.php	ParameterizedHeaderTest::testGetParameter	pending	
-Tests/Header/ParameterizedHeaderTest.php	ParameterizedHeaderTest::testLanguageInformationAppearsInEncodedWords	pending	
-Tests/Header/ParameterizedHeaderTest.php	ParameterizedHeaderTest::testLongParamsAreBrokenIntoMultipleAttributeStrings	pending	
-Tests/Header/ParameterizedHeaderTest.php	ParameterizedHeaderTest::testMultipleEncodedParamLinesAreFormattedCorrectly	pending	
-Tests/Header/ParameterizedHeaderTest.php	ParameterizedHeaderTest::testParametersAreAppended	pending	
-Tests/Header/ParameterizedHeaderTest.php	ParameterizedHeaderTest::testParamsAreEncodedIfNonAscii	pending	
-Tests/Header/ParameterizedHeaderTest.php	ParameterizedHeaderTest::testParamsAreEncodedIfTheyHoldAControlCharacter	pending	
-Tests/Header/ParameterizedHeaderTest.php	ParameterizedHeaderTest::testParamsAreEncodedIfTheyHoldAControlCharacterWithLegacyEncodingEnabled	pending	
-Tests/Header/ParameterizedHeaderTest.php	ParameterizedHeaderTest::testParamsAreEncodedWithLegacyEncodingEnabled	pending	
-Tests/Header/ParameterizedHeaderTest.php	ParameterizedHeaderTest::testQuotesAndBackslashesAreEscapedInQuotedString	pending	
-Tests/Header/ParameterizedHeaderTest.php	ParameterizedHeaderTest::testSetBody	pending	
-Tests/Header/ParameterizedHeaderTest.php	ParameterizedHeaderTest::testSetParameter	pending	
-Tests/Header/ParameterizedHeaderTest.php	ParameterizedHeaderTest::testSetParameterRejectsInvalidParameterName	pending	
-Tests/Header/ParameterizedHeaderTest.php	ParameterizedHeaderTest::testSetParametersRejectsInvalidParameterName	pending	
-Tests/Header/ParameterizedHeaderTest.php	ParameterizedHeaderTest::testSpaceInParamResultsInQuotedString	pending	
-Tests/Header/ParameterizedHeaderTest.php	ParameterizedHeaderTest::testToString	pending	
-Tests/Header/ParameterizedHeaderTest.php	ParameterizedHeaderTest::testValueAndParamCanBeEncodedIfNonAscii	pending	
-Tests/Header/ParameterizedHeaderTest.php	ParameterizedHeaderTest::testValueCanBeEncodedIfNonAscii	pending	
-Tests/Header/ParameterizedHeaderTest.php	ParameterizedHeaderTest::testValueIsReturnedVerbatim	pending	
-Tests/Header/PathHeaderTest.php	PathHeaderTest::testAddressIsIdnEncoded	pending	
-Tests/Header/PathHeaderTest.php	PathHeaderTest::testAddressMustBeEncodableWithUtf8CharsInLocalPart	pending	
-Tests/Header/PathHeaderTest.php	PathHeaderTest::testAddressMustComplyWithRfc2822	pending	
-Tests/Header/PathHeaderTest.php	PathHeaderTest::testGetBody	pending	
-Tests/Header/PathHeaderTest.php	PathHeaderTest::testSetBody	pending	
-Tests/Header/PathHeaderTest.php	PathHeaderTest::testSingleAddressCanBeSetAndFetched	pending	
-Tests/Header/PathHeaderTest.php	PathHeaderTest::testToString	pending	
-Tests/Header/PathHeaderTest.php	PathHeaderTest::testValueIsAngleAddrWithValidAddress	pending	
-Tests/Header/UnstructuredHeaderTest.php	UnstructuredHeaderTest::testAdjacentWordsAreEncodedTogether	pending	
-Tests/Header/UnstructuredHeaderTest.php	UnstructuredHeaderTest::testBasicStructureIsKeyValuePair	pending	
-Tests/Header/UnstructuredHeaderTest.php	UnstructuredHeaderTest::testEncodedWordIncludesCharsetAndEncodingMethodAndText	pending	
-Tests/Header/UnstructuredHeaderTest.php	UnstructuredHeaderTest::testEncodedWordsAreNoMoreThan75CharsPerLine	pending	
-Tests/Header/UnstructuredHeaderTest.php	UnstructuredHeaderTest::testEncodedWordsAreUsedToEncode8BitOctets	pending	
-Tests/Header/UnstructuredHeaderTest.php	UnstructuredHeaderTest::testEncodedWordsAreUsedToEncodedNonPrintableAscii	pending	
-Tests/Header/UnstructuredHeaderTest.php	UnstructuredHeaderTest::testEncodedWordsFollowGeneralStructure	pending	
-Tests/Header/UnstructuredHeaderTest.php	UnstructuredHeaderTest::testFWSPIsUsedWhenEncoderReturnsMultipleLines	pending	
-Tests/Header/UnstructuredHeaderTest.php	UnstructuredHeaderTest::testGetBody	pending	
-Tests/Header/UnstructuredHeaderTest.php	UnstructuredHeaderTest::testGetNameReturnsNameVerbatim	pending	
-Tests/Header/UnstructuredHeaderTest.php	UnstructuredHeaderTest::testGetValueReturnsValueVerbatim	pending	
-Tests/Header/UnstructuredHeaderTest.php	UnstructuredHeaderTest::testInvalidNameIsRejected	pending	
-Tests/Header/UnstructuredHeaderTest.php	UnstructuredHeaderTest::testLanguageInformationAppearsInEncodedWords	pending	
-Tests/Header/UnstructuredHeaderTest.php	UnstructuredHeaderTest::testLongHeadersAreFoldedAtWordBoundary	pending	
-Tests/Header/UnstructuredHeaderTest.php	UnstructuredHeaderTest::testPrintableAsciiOnlyAppearsInHeaders	pending	
-Tests/Header/UnstructuredHeaderTest.php	UnstructuredHeaderTest::testSetBody	pending	
-Tests/Header/UnstructuredHeaderTest.php	UnstructuredHeaderTest::testValidNamesAreAccepted	pending	
-Tests/Header/UnstructuredHeaderTest.php	UnstructuredHeaderTest::testWhitespaceRunsBetweenEncodedWordsAreEncodedTogether	pending	
+Tests/Header/DateHeaderTest.php	DateHeaderTest::testDateTimeCanBeSetBySetter	ported	crates/mime/tests/header/date_header_test.rs::testDateTimeCanBeSetBySetter
+Tests/Header/DateHeaderTest.php	DateHeaderTest::testDateTimeIsConvertedToImmutable	ported	crates/mime/tests/header/date_header_test.rs::testDateTimeIsConvertedToImmutable
+Tests/Header/DateHeaderTest.php	DateHeaderTest::testDateTimeIsConvertedToRfc2822Date	ported	crates/mime/tests/header/date_header_test.rs::testDateTimeIsConvertedToRfc2822Date
+Tests/Header/DateHeaderTest.php	DateHeaderTest::testDateTimeIsImmutable	ported	crates/mime/tests/header/date_header_test.rs::testDateTimeIsImmutable
+Tests/Header/DateHeaderTest.php	DateHeaderTest::testGetBody	ported	crates/mime/tests/header/date_header_test.rs::testGetBody
+Tests/Header/DateHeaderTest.php	DateHeaderTest::testGetDateTime	ported	crates/mime/tests/header/date_header_test.rs::testGetDateTime
+Tests/Header/DateHeaderTest.php	DateHeaderTest::testSetBody	ported	crates/mime/tests/header/date_header_test.rs::testSetBody
+Tests/Header/DateHeaderTest.php	DateHeaderTest::testToString	ported	crates/mime/tests/header/date_header_test.rs::testToString
+Tests/Header/HeadersTest.php	HeadersTest::testAddDateHeaderDelegatesToFactory	ported	crates/mime/tests/header/headers_test.rs::testAddDateHeaderDelegatesToFactory
+Tests/Header/HeadersTest.php	HeadersTest::testAddHeader	ported	crates/mime/tests/header/headers_test.rs::testAddHeader
+Tests/Header/HeadersTest.php	HeadersTest::testAddHeaderIsNotCaseSensitive	ported	crates/mime/tests/header/headers_test.rs::testAddHeaderIsNotCaseSensitive
+Tests/Header/HeadersTest.php	HeadersTest::testAddIdHeaderDelegatesToFactory	ported	crates/mime/tests/header/headers_test.rs::testAddIdHeaderDelegatesToFactory
+Tests/Header/HeadersTest.php	HeadersTest::testAddMailboxListHeaderDelegatesToFactory	ported	crates/mime/tests/header/headers_test.rs::testAddMailboxListHeaderDelegatesToFactory
+Tests/Header/HeadersTest.php	HeadersTest::testAddParameterizedHeaderDelegatesToFactory	ported	crates/mime/tests/header/headers_test.rs::testAddParameterizedHeaderDelegatesToFactory
+Tests/Header/HeadersTest.php	HeadersTest::testAddPathHeaderDelegatesToFactory	ported	crates/mime/tests/header/headers_test.rs::testAddPathHeaderDelegatesToFactory
+Tests/Header/HeadersTest.php	HeadersTest::testAddTextHeaderDelegatesToFactory	ported	crates/mime/tests/header/headers_test.rs::testAddTextHeaderDelegatesToFactory
+Tests/Header/HeadersTest.php	HeadersTest::testAddedDateHeaderIsSeenByHas	ported	crates/mime/tests/header/headers_test.rs::testAddedDateHeaderIsSeenByHas
+Tests/Header/HeadersTest.php	HeadersTest::testAddedIdHeaderIsSeenByHas	ported	crates/mime/tests/header/headers_test.rs::testAddedIdHeaderIsSeenByHas
+Tests/Header/HeadersTest.php	HeadersTest::testAddedMailboxListHeaderIsSeenByHas	ported	crates/mime/tests/header/headers_test.rs::testAddedMailboxListHeaderIsSeenByHas
+Tests/Header/HeadersTest.php	HeadersTest::testAddedParameterizedHeaderIsSeenByHas	ported	crates/mime/tests/header/headers_test.rs::testAddedParameterizedHeaderIsSeenByHas
+Tests/Header/HeadersTest.php	HeadersTest::testAddedPathHeaderIsSeenByHas	ported	crates/mime/tests/header/headers_test.rs::testAddedPathHeaderIsSeenByHas
+Tests/Header/HeadersTest.php	HeadersTest::testAddedTextHeaderIsSeenByHas	ported	crates/mime/tests/header/headers_test.rs::testAddedTextHeaderIsSeenByHas
+Tests/Header/HeadersTest.php	HeadersTest::testAllIsNotCaseSensitive	ported	crates/mime/tests/header/headers_test.rs::testAllIsNotCaseSensitive
+Tests/Header/HeadersTest.php	HeadersTest::testAllReturnsAllHeadersIfNoArguments	ported	crates/mime/tests/header/headers_test.rs::testAllReturnsAllHeadersIfNoArguments
+Tests/Header/HeadersTest.php	HeadersTest::testAllReturnsAllHeadersMatchingName	ported	crates/mime/tests/header/headers_test.rs::testAllReturnsAllHeadersMatchingName
+Tests/Header/HeadersTest.php	HeadersTest::testAllReturnsEmptyArrayIfNoneSet	ported	crates/mime/tests/header/headers_test.rs::testAllReturnsEmptyArrayIfNoneSet
+Tests/Header/HeadersTest.php	HeadersTest::testGet	ported	crates/mime/tests/header/headers_test.rs::testGet
+Tests/Header/HeadersTest.php	HeadersTest::testGetIsNotCaseSensitive	ported	crates/mime/tests/header/headers_test.rs::testGetIsNotCaseSensitive
+Tests/Header/HeadersTest.php	HeadersTest::testGetReturnsNullIfHeaderNotSet	ported	crates/mime/tests/header/headers_test.rs::testGetReturnsNullIfHeaderNotSet
+Tests/Header/HeadersTest.php	HeadersTest::testHasCanDistinguishMultipleHeaders	ported	crates/mime/tests/header/headers_test.rs::testHasCanDistinguishMultipleHeaders
+Tests/Header/HeadersTest.php	HeadersTest::testHasIsNotCaseSensitive	ported	crates/mime/tests/header/headers_test.rs::testHasIsNotCaseSensitive
+Tests/Header/HeadersTest.php	HeadersTest::testHasReturnsFalseWhenNoHeaders	ported	crates/mime/tests/header/headers_test.rs::testHasReturnsFalseWhenNoHeaders
+Tests/Header/HeadersTest.php	HeadersTest::testHeaderBody	ported	crates/mime/tests/header/headers_test.rs::testHeaderBody
+Tests/Header/HeadersTest.php	HeadersTest::testHeaderParameter	ported	crates/mime/tests/header/headers_test.rs::testHeaderParameter
+Tests/Header/HeadersTest.php	HeadersTest::testHeaderParameterNotDefined	ported	crates/mime/tests/header/headers_test.rs::testHeaderParameterNotDefined
+Tests/Header/HeadersTest.php	HeadersTest::testHeadersWithoutBodiesAreNotDisplayed	ported	crates/mime/tests/header/headers_test.rs::testHeadersWithoutBodiesAreNotDisplayed
+Tests/Header/HeadersTest.php	HeadersTest::testInReplyToAcceptsIdentifierValues	ported	crates/mime/tests/header/headers_test.rs::testInReplyToAcceptsIdentifierValues
+Tests/Header/HeadersTest.php	HeadersTest::testInReplyToAcceptsNonIdentifierValues	ported	crates/mime/tests/header/headers_test.rs::testInReplyToAcceptsNonIdentifierValues
+Tests/Header/HeadersTest.php	HeadersTest::testInvalidHeaderNameIsRejected	ported	crates/mime/tests/header/headers_test.rs::testInvalidHeaderNameIsRejected
+Tests/Header/HeadersTest.php	HeadersTest::testIsUniqueHeaderIsNotCaseSensitive	ported	crates/mime/tests/header/headers_test.rs::testIsUniqueHeaderIsNotCaseSensitive
+Tests/Header/HeadersTest.php	HeadersTest::testNewlySetHeaderIsSeenByHas	ported	crates/mime/tests/header/headers_test.rs::testNewlySetHeaderIsSeenByHas
+Tests/Header/HeadersTest.php	HeadersTest::testPathHeaderHasNoName	ported	crates/mime/tests/header/headers_test.rs::testPathHeaderHasNoName
+Tests/Header/HeadersTest.php	HeadersTest::testReferencesAcceptsIdentifierValues	ported	crates/mime/tests/header/headers_test.rs::testReferencesAcceptsIdentifierValues
+Tests/Header/HeadersTest.php	HeadersTest::testReferencesAcceptsNonIdentifierValues	ported	crates/mime/tests/header/headers_test.rs::testReferencesAcceptsNonIdentifierValues
+Tests/Header/HeadersTest.php	HeadersTest::testRemoveIsNotCaseSensitive	ported	crates/mime/tests/header/headers_test.rs::testRemoveIsNotCaseSensitive
+Tests/Header/HeadersTest.php	HeadersTest::testRemoveRemovesAllHeadersWithName	ported	crates/mime/tests/header/headers_test.rs::testRemoveRemovesAllHeadersWithName
+Tests/Header/HeadersTest.php	HeadersTest::testSetHeaderParameterNotParameterized	ported	crates/mime/tests/header/headers_test.rs::testSetHeaderParameterNotParameterized
+Tests/Header/HeadersTest.php	HeadersTest::testToArray	ported	crates/mime/tests/header/headers_test.rs::testToArray
+Tests/Header/HeadersTest.php	HeadersTest::testToStringJoinsHeadersTogether	ported	crates/mime/tests/header/headers_test.rs::testToStringJoinsHeadersTogether
+Tests/Header/IdentificationHeaderTest.php	IdentificationHeaderTest::testGetBody	ported	crates/mime/tests/header/identification_header_test.rs::testGetBody
+Tests/Header/IdentificationHeaderTest.php	IdentificationHeaderTest::testIdCanBeRetrievedVerbatim	ported	crates/mime/tests/header/identification_header_test.rs::testIdCanBeRetrievedVerbatim
+Tests/Header/IdentificationHeaderTest.php	IdentificationHeaderTest::testIdLeftCanBeDotAtom	ported	crates/mime/tests/header/identification_header_test.rs::testIdLeftCanBeDotAtom
+Tests/Header/IdentificationHeaderTest.php	IdentificationHeaderTest::testIdLeftCanBeQuoted	ported	crates/mime/tests/header/identification_header_test.rs::testIdLeftCanBeQuoted
+Tests/Header/IdentificationHeaderTest.php	IdentificationHeaderTest::testIdLeftCanContainAnglesAsQuotedPairs	ported	crates/mime/tests/header/identification_header_test.rs::testIdLeftCanContainAnglesAsQuotedPairs
+Tests/Header/IdentificationHeaderTest.php	IdentificationHeaderTest::testIdRightCanBeDotAtom	ported	crates/mime/tests/header/identification_header_test.rs::testIdRightCanBeDotAtom
+Tests/Header/IdentificationHeaderTest.php	IdentificationHeaderTest::testIdRightCanBeLiteral	ported	crates/mime/tests/header/identification_header_test.rs::testIdRightCanBeLiteral
+Tests/Header/IdentificationHeaderTest.php	IdentificationHeaderTest::testIdRigthIsIdnEncoded	ported	crates/mime/tests/header/identification_header_test.rs::testIdRigthIsIdnEncoded
+Tests/Header/IdentificationHeaderTest.php	IdentificationHeaderTest::testInvalidIdLeftThrowsException	ported	crates/mime/tests/header/identification_header_test.rs::testInvalidIdLeftThrowsException
+Tests/Header/IdentificationHeaderTest.php	IdentificationHeaderTest::testInvalidIdRightThrowsException	ported	crates/mime/tests/header/identification_header_test.rs::testInvalidIdRightThrowsException
+Tests/Header/IdentificationHeaderTest.php	IdentificationHeaderTest::testMissingAtSignThrowsException	ported	crates/mime/tests/header/identification_header_test.rs::testMissingAtSignThrowsException
+Tests/Header/IdentificationHeaderTest.php	IdentificationHeaderTest::testMultipleIdsCanBeSet	ported	crates/mime/tests/header/identification_header_test.rs::testMultipleIdsCanBeSet
+Tests/Header/IdentificationHeaderTest.php	IdentificationHeaderTest::testSetBody	ported	crates/mime/tests/header/identification_header_test.rs::testSetBody
+Tests/Header/IdentificationHeaderTest.php	IdentificationHeaderTest::testSettingMultipleIdsProducesAListValue	ported	crates/mime/tests/header/identification_header_test.rs::testSettingMultipleIdsProducesAListValue
+Tests/Header/IdentificationHeaderTest.php	IdentificationHeaderTest::testStringValue	ported	crates/mime/tests/header/identification_header_test.rs::testStringValue
+Tests/Header/IdentificationHeaderTest.php	IdentificationHeaderTest::testValueMatchesMsgIdSpec	ported	crates/mime/tests/header/identification_header_test.rs::testValueMatchesMsgIdSpec
+Tests/Header/MailboxHeaderTest.php	MailboxHeaderTest::testAddress	ported	crates/mime/tests/header/mailbox_header_test.rs::testAddress
+Tests/Header/MailboxHeaderTest.php	MailboxHeaderTest::testConstructor	ported	crates/mime/tests/header/mailbox_header_test.rs::testConstructor
+Tests/Header/MailboxHeaderTest.php	MailboxHeaderTest::testSpacesBetweenEncodedWordsAreNotDropped	ported	crates/mime/tests/header/mailbox_header_test.rs::testSpacesBetweenEncodedWordsAreNotDropped
+Tests/Header/MailboxHeaderTest.php	MailboxHeaderTest::testToString	ported	crates/mime/tests/header/mailbox_header_test.rs::testToString
+Tests/Header/MailboxHeaderTest.php	MailboxHeaderTest::testUtf8CharsInLocalPart	ported	crates/mime/tests/header/mailbox_header_test.rs::testUtf8CharsInLocalPart
+Tests/Header/MailboxHeaderTest.php	MailboxHeaderTest::testgetBodyAsString	ported	crates/mime/tests/header/mailbox_header_test.rs::testgetBodyAsString
+Tests/Header/MailboxListHeaderTest.php	MailboxListHeaderTest::testAddressCanBeReturnedForAddress	ported	crates/mime/tests/header/mailbox_list_header_test.rs::testAddressCanBeReturnedForAddress
+Tests/Header/MailboxListHeaderTest.php	MailboxListHeaderTest::testEncodingLineLengthCalculations	ported	crates/mime/tests/header/mailbox_list_header_test.rs::testEncodingLineLengthCalculations
+Tests/Header/MailboxListHeaderTest.php	MailboxListHeaderTest::testEscapeCharsInNameAreQuoted	ported	crates/mime/tests/header/mailbox_list_header_test.rs::testEscapeCharsInNameAreQuoted
+Tests/Header/MailboxListHeaderTest.php	MailboxListHeaderTest::testGetBody	ported	crates/mime/tests/header/mailbox_list_header_test.rs::testGetBody
+Tests/Header/MailboxListHeaderTest.php	MailboxListHeaderTest::testGetMailboxesReturnsNameValuePairs	ported	crates/mime/tests/header/mailbox_list_header_test.rs::testGetMailboxesReturnsNameValuePairs
+Tests/Header/MailboxListHeaderTest.php	MailboxListHeaderTest::testGetValueReturnsMailboxStringValue	ported	crates/mime/tests/header/mailbox_list_header_test.rs::testGetValueReturnsMailboxStringValue
+Tests/Header/MailboxListHeaderTest.php	MailboxListHeaderTest::testGetValueReturnsMailboxStringValueForMultipleMailboxes	ported	crates/mime/tests/header/mailbox_list_header_test.rs::testGetValueReturnsMailboxStringValueForMultipleMailboxes
+Tests/Header/MailboxListHeaderTest.php	MailboxListHeaderTest::testMailboxIsRenderedForNameAddress	ported	crates/mime/tests/header/mailbox_list_header_test.rs::testMailboxIsRenderedForNameAddress
+Tests/Header/MailboxListHeaderTest.php	MailboxListHeaderTest::testMailboxIsSetForAddress	ported	crates/mime/tests/header/mailbox_list_header_test.rs::testMailboxIsSetForAddress
+Tests/Header/MailboxListHeaderTest.php	MailboxListHeaderTest::testMultipleAddressesAsMailboxStrings	ported	crates/mime/tests/header/mailbox_list_header_test.rs::testMultipleAddressesAsMailboxStrings
+Tests/Header/MailboxListHeaderTest.php	MailboxListHeaderTest::testNameIsEncodedIfNonAscii	ported	crates/mime/tests/header/mailbox_list_header_test.rs::testNameIsEncodedIfNonAscii
+Tests/Header/MailboxListHeaderTest.php	MailboxListHeaderTest::testParenthesesInNameAreQuoted	ported	crates/mime/tests/header/mailbox_list_header_test.rs::testParenthesesInNameAreQuoted
+Tests/Header/MailboxListHeaderTest.php	MailboxListHeaderTest::testQuotesInNameAreQuoted	ported	crates/mime/tests/header/mailbox_list_header_test.rs::testQuotesInNameAreQuoted
+Tests/Header/MailboxListHeaderTest.php	MailboxListHeaderTest::testSetBody	ported	crates/mime/tests/header/mailbox_list_header_test.rs::testSetBody
+Tests/Header/MailboxListHeaderTest.php	MailboxListHeaderTest::testToString	ported	crates/mime/tests/header/mailbox_list_header_test.rs::testToString
+Tests/Header/MailboxListHeaderTest.php	MailboxListHeaderTest::testToStringNeverEmitsControlCharactersFromTheName	ported	crates/mime/tests/header/mailbox_list_header_test.rs::testToStringNeverEmitsControlCharactersFromTheName
+Tests/Header/MailboxListHeaderTest.php	MailboxListHeaderTest::testUtf8CharsInDomainAreIdnEncoded	ported	crates/mime/tests/header/mailbox_list_header_test.rs::testUtf8CharsInDomainAreIdnEncoded
+Tests/Header/MailboxListHeaderTest.php	MailboxListHeaderTest::testUtf8CharsInLocalPart	ported	crates/mime/tests/header/mailbox_list_header_test.rs::testUtf8CharsInLocalPart
+Tests/Header/ParameterizedHeaderTest.php	ParameterizedHeaderTest::testConstructorRejectsInvalidParameterName	ported	crates/mime/tests/header/parameterized_header_test.rs::testConstructorRejectsInvalidParameterName
+Tests/Header/ParameterizedHeaderTest.php	ParameterizedHeaderTest::testEncodedParamDataIncludesCharsetAndLanguage	ported	crates/mime/tests/header/parameterized_header_test.rs::testEncodedParamDataIncludesCharsetAndLanguage
+Tests/Header/ParameterizedHeaderTest.php	ParameterizedHeaderTest::testFormDataResultsInQuotedString	ported	crates/mime/tests/header/parameterized_header_test.rs::testFormDataResultsInQuotedString
+Tests/Header/ParameterizedHeaderTest.php	ParameterizedHeaderTest::testFormDataUtf8	ported	crates/mime/tests/header/parameterized_header_test.rs::testFormDataUtf8
+Tests/Header/ParameterizedHeaderTest.php	ParameterizedHeaderTest::testGetBody	ported	crates/mime/tests/header/parameterized_header_test.rs::testGetBody
+Tests/Header/ParameterizedHeaderTest.php	ParameterizedHeaderTest::testGetParameter	ported	crates/mime/tests/header/parameterized_header_test.rs::testGetParameter
+Tests/Header/ParameterizedHeaderTest.php	ParameterizedHeaderTest::testLanguageInformationAppearsInEncodedWords	ported	crates/mime/tests/header/parameterized_header_test.rs::testLanguageInformationAppearsInEncodedWords
+Tests/Header/ParameterizedHeaderTest.php	ParameterizedHeaderTest::testLongParamsAreBrokenIntoMultipleAttributeStrings	ported	crates/mime/tests/header/parameterized_header_test.rs::testLongParamsAreBrokenIntoMultipleAttributeStrings
+Tests/Header/ParameterizedHeaderTest.php	ParameterizedHeaderTest::testMultipleEncodedParamLinesAreFormattedCorrectly	ported	crates/mime/tests/header/parameterized_header_test.rs::testMultipleEncodedParamLinesAreFormattedCorrectly
+Tests/Header/ParameterizedHeaderTest.php	ParameterizedHeaderTest::testParametersAreAppended	ported	crates/mime/tests/header/parameterized_header_test.rs::testParametersAreAppended
+Tests/Header/ParameterizedHeaderTest.php	ParameterizedHeaderTest::testParamsAreEncodedIfNonAscii	ported	crates/mime/tests/header/parameterized_header_test.rs::testParamsAreEncodedIfNonAscii
+Tests/Header/ParameterizedHeaderTest.php	ParameterizedHeaderTest::testParamsAreEncodedIfTheyHoldAControlCharacter	ported	crates/mime/tests/header/parameterized_header_test.rs::testParamsAreEncodedIfTheyHoldAControlCharacter
+Tests/Header/ParameterizedHeaderTest.php	ParameterizedHeaderTest::testParamsAreEncodedIfTheyHoldAControlCharacterWithLegacyEncodingEnabled	ported	crates/mime/tests/header/parameterized_header_test.rs::testParamsAreEncodedIfTheyHoldAControlCharacterWithLegacyEncodingEnabled
+Tests/Header/ParameterizedHeaderTest.php	ParameterizedHeaderTest::testParamsAreEncodedWithLegacyEncodingEnabled	ported	crates/mime/tests/header/parameterized_header_test.rs::testParamsAreEncodedWithLegacyEncodingEnabled
+Tests/Header/ParameterizedHeaderTest.php	ParameterizedHeaderTest::testQuotesAndBackslashesAreEscapedInQuotedString	ported	crates/mime/tests/header/parameterized_header_test.rs::testQuotesAndBackslashesAreEscapedInQuotedString
+Tests/Header/ParameterizedHeaderTest.php	ParameterizedHeaderTest::testSetBody	ported	crates/mime/tests/header/parameterized_header_test.rs::testSetBody
+Tests/Header/ParameterizedHeaderTest.php	ParameterizedHeaderTest::testSetParameter	ported	crates/mime/tests/header/parameterized_header_test.rs::testSetParameter
+Tests/Header/ParameterizedHeaderTest.php	ParameterizedHeaderTest::testSetParameterRejectsInvalidParameterName	ported	crates/mime/tests/header/parameterized_header_test.rs::testSetParameterRejectsInvalidParameterName
+Tests/Header/ParameterizedHeaderTest.php	ParameterizedHeaderTest::testSetParametersRejectsInvalidParameterName	ported	crates/mime/tests/header/parameterized_header_test.rs::testSetParametersRejectsInvalidParameterName
+Tests/Header/ParameterizedHeaderTest.php	ParameterizedHeaderTest::testSpaceInParamResultsInQuotedString	ported	crates/mime/tests/header/parameterized_header_test.rs::testSpaceInParamResultsInQuotedString
+Tests/Header/ParameterizedHeaderTest.php	ParameterizedHeaderTest::testToString	ported	crates/mime/tests/header/parameterized_header_test.rs::testToString
+Tests/Header/ParameterizedHeaderTest.php	ParameterizedHeaderTest::testValueAndParamCanBeEncodedIfNonAscii	ported	crates/mime/tests/header/parameterized_header_test.rs::testValueAndParamCanBeEncodedIfNonAscii
+Tests/Header/ParameterizedHeaderTest.php	ParameterizedHeaderTest::testValueCanBeEncodedIfNonAscii	ported	crates/mime/tests/header/parameterized_header_test.rs::testValueCanBeEncodedIfNonAscii
+Tests/Header/ParameterizedHeaderTest.php	ParameterizedHeaderTest::testValueIsReturnedVerbatim	ported	crates/mime/tests/header/parameterized_header_test.rs::testValueIsReturnedVerbatim
+Tests/Header/PathHeaderTest.php	PathHeaderTest::testAddressIsIdnEncoded	ported	crates/mime/tests/header/path_header_test.rs::testAddressIsIdnEncoded
+Tests/Header/PathHeaderTest.php	PathHeaderTest::testAddressMustBeEncodableWithUtf8CharsInLocalPart	ported	crates/mime/tests/header/path_header_test.rs::testAddressMustBeEncodableWithUtf8CharsInLocalPart
+Tests/Header/PathHeaderTest.php	PathHeaderTest::testAddressMustComplyWithRfc2822	ported	crates/mime/tests/header/path_header_test.rs::testAddressMustComplyWithRfc2822
+Tests/Header/PathHeaderTest.php	PathHeaderTest::testGetBody	ported	crates/mime/tests/header/path_header_test.rs::testGetBody
+Tests/Header/PathHeaderTest.php	PathHeaderTest::testSetBody	ported	crates/mime/tests/header/path_header_test.rs::testSetBody
+Tests/Header/PathHeaderTest.php	PathHeaderTest::testSingleAddressCanBeSetAndFetched	ported	crates/mime/tests/header/path_header_test.rs::testSingleAddressCanBeSetAndFetched
+Tests/Header/PathHeaderTest.php	PathHeaderTest::testToString	ported	crates/mime/tests/header/path_header_test.rs::testToString
+Tests/Header/PathHeaderTest.php	PathHeaderTest::testValueIsAngleAddrWithValidAddress	ported	crates/mime/tests/header/path_header_test.rs::testValueIsAngleAddrWithValidAddress
+Tests/Header/UnstructuredHeaderTest.php	UnstructuredHeaderTest::testAdjacentWordsAreEncodedTogether	ported	crates/mime/tests/header/unstructured_header_test.rs::testAdjacentWordsAreEncodedTogether
+Tests/Header/UnstructuredHeaderTest.php	UnstructuredHeaderTest::testBasicStructureIsKeyValuePair	ported	crates/mime/tests/header/unstructured_header_test.rs::testBasicStructureIsKeyValuePair
+Tests/Header/UnstructuredHeaderTest.php	UnstructuredHeaderTest::testEncodedWordIncludesCharsetAndEncodingMethodAndText	ported	crates/mime/tests/header/unstructured_header_test.rs::testEncodedWordIncludesCharsetAndEncodingMethodAndText
+Tests/Header/UnstructuredHeaderTest.php	UnstructuredHeaderTest::testEncodedWordsAreNoMoreThan75CharsPerLine	ported	crates/mime/tests/header/unstructured_header_test.rs::testEncodedWordsAreNoMoreThan75CharsPerLine
+Tests/Header/UnstructuredHeaderTest.php	UnstructuredHeaderTest::testEncodedWordsAreUsedToEncode8BitOctets	ported	crates/mime/tests/header/unstructured_header_test.rs::testEncodedWordsAreUsedToEncode8BitOctets
+Tests/Header/UnstructuredHeaderTest.php	UnstructuredHeaderTest::testEncodedWordsAreUsedToEncodedNonPrintableAscii	ported	crates/mime/tests/header/unstructured_header_test.rs::testEncodedWordsAreUsedToEncodedNonPrintableAscii
+Tests/Header/UnstructuredHeaderTest.php	UnstructuredHeaderTest::testEncodedWordsFollowGeneralStructure	ported	crates/mime/tests/header/unstructured_header_test.rs::testEncodedWordsFollowGeneralStructure
+Tests/Header/UnstructuredHeaderTest.php	UnstructuredHeaderTest::testFWSPIsUsedWhenEncoderReturnsMultipleLines	ported	crates/mime/tests/header/unstructured_header_test.rs::testFWSPIsUsedWhenEncoderReturnsMultipleLines
+Tests/Header/UnstructuredHeaderTest.php	UnstructuredHeaderTest::testGetBody	ported	crates/mime/tests/header/unstructured_header_test.rs::testGetBody
+Tests/Header/UnstructuredHeaderTest.php	UnstructuredHeaderTest::testGetNameReturnsNameVerbatim	ported	crates/mime/tests/header/unstructured_header_test.rs::testGetNameReturnsNameVerbatim
+Tests/Header/UnstructuredHeaderTest.php	UnstructuredHeaderTest::testGetValueReturnsValueVerbatim	ported	crates/mime/tests/header/unstructured_header_test.rs::testGetValueReturnsValueVerbatim
+Tests/Header/UnstructuredHeaderTest.php	UnstructuredHeaderTest::testInvalidNameIsRejected	ported	crates/mime/tests/header/unstructured_header_test.rs::testInvalidNameIsRejected
+Tests/Header/UnstructuredHeaderTest.php	UnstructuredHeaderTest::testLanguageInformationAppearsInEncodedWords	ported	crates/mime/tests/header/unstructured_header_test.rs::testLanguageInformationAppearsInEncodedWords
+Tests/Header/UnstructuredHeaderTest.php	UnstructuredHeaderTest::testLongHeadersAreFoldedAtWordBoundary	ported	crates/mime/tests/header/unstructured_header_test.rs::testLongHeadersAreFoldedAtWordBoundary
+Tests/Header/UnstructuredHeaderTest.php	UnstructuredHeaderTest::testPrintableAsciiOnlyAppearsInHeaders	ported	crates/mime/tests/header/unstructured_header_test.rs::testPrintableAsciiOnlyAppearsInHeaders
+Tests/Header/UnstructuredHeaderTest.php	UnstructuredHeaderTest::testSetBody	ported	crates/mime/tests/header/unstructured_header_test.rs::testSetBody
+Tests/Header/UnstructuredHeaderTest.php	UnstructuredHeaderTest::testValidNamesAreAccepted	ported	crates/mime/tests/header/unstructured_header_test.rs::testValidNamesAreAccepted
+Tests/Header/UnstructuredHeaderTest.php	UnstructuredHeaderTest::testWhitespaceRunsBetweenEncodedWordsAreEncodedTogether	ported	crates/mime/tests/header/unstructured_header_test.rs::testWhitespaceRunsBetweenEncodedWordsAreEncodedTogether
 Tests/HtmlToTextConverter/DefaultHtmlToTextConverterTest.php	DefaultHtmlToTextConverterTest::testConvert	pending	
 Tests/HtmlToTextConverter/LeagueHtmlToMarkdownConverterTest.php	LeagueHtmlToMarkdownConverterTest::testConvert	pending	
 Tests/MessageConverterTest.php	MessageConverterTest::testToEmail	pending	
