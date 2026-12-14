@@ -1,0 +1,49 @@
+[package]
+name = "symfony-notifier"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+description = "Port of the symfony/notifier component"
+# The integration tests build as one binary (tests/main.rs) instead of one
+# per file: one link and one set of build artifacts.
+autotests = false
+
+[[test]]
+name = "integration"
+path = "tests/main.rs"
+required-features = ["mailer", "http-foundation", "messenger"]
+
+[dependencies]
+# parse_url(), parse_str(), rawurldecode(), FILTER_VALIDATE_BOOLEAN for Dsn;
+# the messages are PHP objects.
+php-value = { workspace = true }
+# MessageEvent, SentMessageEvent and FailedMessageEvent.
+symfony-event-dispatcher-contracts = { path = "../event-dispatcher-contracts" }
+# The listeners are event subscribers.
+symfony-event-dispatcher = { path = "../event-dispatcher" }
+# random_int() of RoundRobinTransport.
+getrandom = "0.4"
+# The message bus (feature `messenger`): SendFailedMessageToNotifierListener,
+# MessengerBus (symfony/messenger is in upstream's require-dev only).
+symfony-messenger = { path = "../messenger", optional = true }
+# BrowserChannel (feature `http-foundation`, require-dev upstream).
+symfony-http-foundation = { path = "../http-foundation", optional = true }
+# EmailChannel and EmailMessage (feature `mailer`): upstream uses
+# symfony/mailer when it is installed.
+symfony-mailer = { path = "../mailer", optional = true }
+symfony-mime = { path = "../mime", optional = true }
+
+[features]
+messenger = ["dep:symfony-messenger"]
+http-foundation = ["dep:symfony-http-foundation"]
+mailer = ["dep:symfony-mailer", "dep:symfony-mime"]
+
+[dev-dependencies]
+rstest = "0.26.1"
+# The tests' messages, envelopes and sessions.
+symfony-messenger = { path = "../messenger" }
+symfony-http-foundation = { path = "../http-foundation" }
+
+[lints]
+workspace = true

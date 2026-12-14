@@ -3974,6 +3974,21 @@ dependencies = [
 ]
 
 [[package]]
+name = "symfony-notifier"
+version = "0.1.0"
+dependencies = [
+ "getrandom 0.4.3",
+ "php2rust-value",
+ "rstest",
+ "symfony-event-dispatcher",
+ "symfony-event-dispatcher-contracts",
+ "symfony-http-foundation",
+ "symfony-mailer",
+ "symfony-messenger",
+ "symfony-mime",
+]
+
+[[package]]
 name = "symfony-object-mapper"
 version = "0.1.0"
 dependencies = [

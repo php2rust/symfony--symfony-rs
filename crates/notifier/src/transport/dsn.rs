@@ -1,0 +1,146 @@
+//! Port of symfony/notifier Transport/Dsn.php.
+//!
+//! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
+//!
+//! Upstream: symfony/notifier Transport/Dsn.php
+
+use php_value::{Key, PhpArray, Value};
+
+use crate::{Error, Result};
+
+/// `final class Dsn`.
+#[derive(Debug, Clone, PartialEq)]
+#[expect(clippy::struct_field_names, reason = "upstream's property name")]
+pub struct Dsn {
+    scheme: String,
+    host: String,
+    user: Option<String>,
+    password: Option<String>,
+    port: Option<i64>,
+    path: Option<String>,
+    options: PhpArray,
+    original_dsn: String,
+}
+
+fn text(part: &[u8]) -> String {
+    String::from_utf8_lossy(part).into_owned()
+}
+
+impl Dsn {
+    /// `new Dsn($dsn)`.
+    ///
+    /// # Errors
+    ///
+    /// `InvalidArgumentException` for a DSN `parse_url()` refuses, or one
+    /// without a scheme or a host.
+    pub fn new(dsn: &str) -> Result<Self> {
+        let Some(params) = php_value::url::parse_url(dsn.as_bytes()) else {
+            return Err(Error::invalid_argument("The notifier DSN is invalid."));
+        };
+        let Some(scheme) = params.scheme.as_deref().map(text) else {
+            return Err(Error::invalid_argument(
+                "The notifier DSN must contain a scheme.",
+            ));
+        };
+        let Some(host) = params.host.as_deref().map(text) else {
+            return Err(Error::invalid_argument(
+                "The notifier DSN must contain a host (use \"default\" by default).",
+            ));
+        };
+        let decoded = |part: Option<&Vec<u8>>| {
+            part.filter(|b| !b.is_empty())
+                .map(|b| String::from_utf8_lossy(&php_value::url::rawurldecode(b)).into_owned())
+        };
+        Ok(Self {
+            scheme,
+            host,
+            user: decoded(params.user.as_ref()),
+            password: decoded(params.pass.as_ref()),
+            port: params.port,
+            path: params.path.as_deref().map(text),
+            options: php_value::vars::parse_str(&params.query.unwrap_or_default()),
+            original_dsn: dsn.to_owned(),
+        })
+    }
+
+    /// `getScheme()`.
+    pub fn get_scheme(&self) -> &str {
+        &self.scheme
+    }
+
+    /// `getHost()`.
+    pub fn get_host(&self) -> &str {
+        &self.host
+    }
+
+    /// `getUser()`.
+    pub fn get_user(&self) -> Option<&str> {
+        self.user.as_deref()
+    }
+
+    /// `getPassword()`.
+    pub fn get_password(&self) -> Option<&str> {
+        self.password.as_deref()
+    }
+
+    /// `getPort($default)`.
+    pub fn get_port(&self, default: Option<i64>) -> Option<i64> {
+        self.port.or(default)
+    }
+
+    /// `getOption($key, $default)`: `$this->options[$key] ?? $default`.
+    pub fn get_option(&self, key: &str, default: Value) -> Value {
+        match self.options.get(&Key::from(key)) {
+            Some(value) if !value.is_null() => value.clone(),
+            _ => default,
+        }
+    }
+
+    /// `getRequiredOption($key)`.
+    ///
+    /// # Errors
+    ///
+    /// `MissingRequiredOptionException` when the option is missing or
+    /// blank.
+    pub fn get_required_option(&self, key: &str) -> Result<Value> {
+        let value = self.options.get(&Key::from(key));
+        let blank = value.is_none_or(|v| {
+            v.to_php_string().is_none_or(|s| {
+                s.to_string_lossy()
+                    .trim_matches([' ', '\t', '\n', '\r', '\0', '\x0B'])
+                    .is_empty()
+            })
+        });
+        match value {
+            Some(value) if !blank => Ok(value.clone()),
+            _ => Err(Error::missing_required_option(key, None)),
+        }
+    }
+
+    /// `getBooleanOption($key, $default)`: `filter_var(...,
+    /// FILTER_VALIDATE_BOOLEAN)`.
+    pub fn get_boolean_option(&self, key: &str, default: bool) -> bool {
+        let value = self.get_option(key, Value::Bool(default));
+        php_value::filter::filter_var(
+            &value,
+            php_value::filter::FILTER_VALIDATE_BOOLEAN,
+            &Value::Null,
+        )
+        .is_ok_and(|v| v.is_truthy())
+    }
+
+    /// `getOptions()`.
+    pub fn get_options(&self) -> &PhpArray {
+        &self.options
+    }
+
+    /// `getPath()`.
+    pub fn get_path(&self) -> Option<&str> {
+        self.path.as_deref()
+    }
+
+    /// `getOriginalDsn()`.
+    pub fn get_original_dsn(&self) -> &str {
+        &self.original_dsn
+    }
+}

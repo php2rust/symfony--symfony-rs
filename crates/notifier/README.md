@@ -1,0 +1,37 @@
+# Symfony Notifier
+
+Private workspace crate: a port of `symfony/notifier` v8.1.11
+(`056e5c8e`). MIT; Symfony source and tests copyright Fabien Potencier. No
+PHP source code is used. Unofficial, not affiliated with or endorsed by
+Symfony or PHP.
+
+```rust
+use std::sync::Arc;
+
+use symfony_notifier::channel::{Kind, MessageChannel};
+use symfony_notifier::notifier::Channels;
+use symfony_notifier::transport::NullTransport;
+use symfony_notifier::{Notification, Notifier, NotifierInterface};
+
+let chat = MessageChannel::new(Kind::Chat, Some(Arc::new(NullTransport::new(None))), None).unwrap();
+let notifier = Notifier::new(Channels::Map(vec![("chat".to_owned(), Arc::new(chat))]), None);
+notifier
+    .send(&Notification::shared("Hello", &["chat/slack"]), &[])
+    .unwrap();
+```
+
+A PHP object that is shared (a notification, a message, a transport) is an
+`Arc` here; the setters take `&self`. No transport bridge is ported:
+`class_exists()` of a bridge factory is false, as in this package alone
+(tests mock it with `exception::with_bridge_classes()`).
+
+| Contract | Source | Evidence |
+|---|---|---|
+| The exceptions as one error with a class, `UnsupportedSchemeException` with the bridge package map | `Exception/*.php` | UnsupportedSchemeExceptionTest, MultipleExclusiveOptionsUsedExceptionTest |
+| `Notification` (importance, emoji, exception subject), the recipients | `Notification/*.php`, `Recipient/*.php` | RecipientTest |
+| The chat, SMS, push, desktop and null messages, `SentMessage`; `EmailMessage` (feature `mailer`; a plain `Email`, the branch PHP takes without twig-bridge) | `Message/*.php` | the message tests |
+| `ChatChannel`, `SmsChannel`, `PushChannel`, `DesktopChannel` (one `MessageChannel` with a `Kind`), `ChannelPolicy`, `EmailChannel` (feature `mailer`), `BrowserChannel` and the flash message mappers (feature `http-foundation`) | `Channel/*.php`, `FlashMessage/*.php` | AbstractChannelTest, ChannelPolicyTest, BrowserChannelTest |
+| `Notifier` (channels as a map or a locator, the policy, admin recipients; each channel is checked and notified before the next, as the PHP generator does) | `Notifier.php` | NotifierTest |
+| `Dsn`, `Transport` (`fromDsn()`, `fromDsns()`, `||` and `&&` lists), `AbstractTransport` (events around `doSend()`), `NullTransport`, `FailoverTransport` and `RoundRobinTransport` (dead transports, retry period), `Transports` | `Transport.php`, `Transport/*.php` | DsnTest, TransportTest, FailoverTransportTest, NullTransportTest, NullTransportFactoryTest, TransportsTest, AbstractTransportFactoryTest |
+| `Chatter`, `Texter` (transport or bus) | `Chatter.php`, `Texter.php` | ChatterTest, TexterTest |
+| The events, `NotificationLoggerListener`, `SendFailedMessageToNotifierListener` and `MessageHandler` (feature `messenger`), the test constraints | `Event/*.php`, `EventListener/*.php`, `Messenger/*.php`, `Test/Constraint/*.php` | FailedMessageEventTest, SentMessageEventTest, the listener tests |
