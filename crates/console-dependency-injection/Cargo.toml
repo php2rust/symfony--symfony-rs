@@ -22,6 +22,9 @@ php-value = { workspace = true }
 psr-container = { workspace = true }
 # DateTimeValueResolver's clock (services.rs).
 symfony-clock = { path = "../clock" }
+# UidValueResolver (services.rs), which symfony-uid holds behind its console
+# feature.
+symfony-uid = { path = "../uid", features = ["console"] }
 # The listener objects of console's event listeners (event_listener.rs);
 # also AddEventAliasesPass, which ConsoleBundle adds when its class exists.
 symfony-event-dispatcher = { path = "../event-dispatcher", features = ["dependency-injection"] }

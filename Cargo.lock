@@ -3383,6 +3383,7 @@ dependencies = [
  "symfony-dependency-injection",
  "symfony-event-dispatcher",
  "symfony-finder",
+ "symfony-uid",
 ]
 
 [[package]]

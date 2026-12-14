@@ -7,6 +7,7 @@
 
 mod command;
 mod factory;
+mod uid_value_resolver_test;
 mod ulid_test;
 mod uuid47_transformer_test;
 mod uuid_test;
