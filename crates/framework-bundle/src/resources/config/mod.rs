@@ -169,6 +169,21 @@ fn class_exists(container: &SharedContainer, class: &str) -> bool {
         .is_some_and(|c| matches!(c.kind, ClassKind::Class | ClassKind::Enum))
 }
 
+/// Embeds the service files (an empty file each), so that `is_file()`
+/// sees them before the extension loads them, as PHP sees the files of
+/// the installed package: `StimulusExtension::prepend()` and the other
+/// UX extensions' look for `Resources/config/asset_mapper.php` while
+/// the extensions prepend their configuration. `FrameworkBundle::new()`
+/// calls it.
+pub fn embed_files() {
+    for (name, _) in FILES {
+        symfony_finder::embedded::embed(&format!("{CONFIG_DIR}/{name}"), b"");
+    }
+    for name in ["messenger.php", "validator.php"] {
+        symfony_finder::embedded::embed(&format!("{CONFIG_DIR}/{name}"), b"");
+    }
+}
+
 /// The service files, embedded, with their Rust ports: each file's URL
 /// (`vendor://symfony/framework-bundle/Resources/config/<name>.php`) and
 /// the port, for `PhpFileLoader::register()`.

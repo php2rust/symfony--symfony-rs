@@ -1919,7 +1919,7 @@ Tests/Extension/HttpKernelExtensionTest.php	HttpKernelExtensionTest::testFragmen
 Tests/Extension/HttpKernelExtensionTest.php	HttpKernelExtensionTest::testGenerateFragmentUri	ported	crates/twig-bridge/tests/http_kernel_extension_test.rs::testGenerateFragmentUri
 Tests/Extension/HttpKernelExtensionTest.php	HttpKernelExtensionTest::testRenderFragment	ported	crates/twig-bridge/tests/http_kernel_extension_test.rs::testRenderFragment
 Tests/Extension/HttpKernelExtensionTest.php	HttpKernelExtensionTest::testUnknownFragmentRenderer	ported	crates/twig-bridge/tests/http_kernel_extension_test.rs::testUnknownFragmentRenderer
-Tests/Extension/ImportMapExtensionTest.php	ImportMapExtensionTest::testItRendersTheImportmap	pending	
+Tests/Extension/ImportMapExtensionTest.php	ImportMapExtensionTest::testItRendersTheImportmap	ported	crates/twig-bridge/tests/import_map_extension_test.rs::testItRendersTheImportmap
 Tests/Extension/RoutingExtensionTest.php	RoutingExtensionTest::testEscaping	ported	crates/twig-bridge/tests/routing_extension_test.rs::testEscaping
 Tests/Extension/SecurityExtensionTest.php	SecurityExtensionTest::testAccessDecision	ported	crates/twig-bridge/tests/security_extension_test.rs::testAccessDecision
 Tests/Extension/SecurityExtensionTest.php	SecurityExtensionTest::testAccessDecisionForUser	ported	crates/twig-bridge/tests/security_extension_test.rs::testAccessDecisionForUser

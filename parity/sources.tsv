@@ -4001,6 +4001,8 @@ crates/twig-bridge/src/extension/form_extension/definition.rs	symfony/twig-bridg
 crates/twig-bridge/src/extension/http_foundation_extension.rs	symfony/twig-bridge	Extension/HttpFoundationExtension.php	934f61e24587a2028ea920b651257faf293ccb11
 crates/twig-bridge/src/extension/http_kernel_extension.rs	symfony/twig-bridge	Extension/HttpKernelExtension.php	934f61e24587a2028ea920b651257faf293ccb11
 crates/twig-bridge/src/extension/http_kernel_extension.rs	symfony/twig-bridge	Extension/HttpKernelRuntime.php	934f61e24587a2028ea920b651257faf293ccb11
+crates/twig-bridge/src/extension/import_map_extension.rs	symfony/twig-bridge	Extension/ImportMapExtension.php	934f61e24587a2028ea920b651257faf293ccb11
+crates/twig-bridge/src/extension/import_map_extension.rs	symfony/twig-bridge	Extension/ImportMapRuntime.php	934f61e24587a2028ea920b651257faf293ccb11
 crates/twig-bridge/src/extension/logout_url_extension.rs	symfony/twig-bridge	Extension/LogoutUrlExtension.php	934f61e24587a2028ea920b651257faf293ccb11
 crates/twig-bridge/src/extension/profiler_extension.rs	symfony/twig-bridge	Extension/ProfilerExtension.php	934f61e24587a2028ea920b651257faf293ccb11
 crates/twig-bridge/src/extension/routing_extension.rs	symfony/twig-bridge	Extension/RoutingExtension.php	934f61e24587a2028ea920b651257faf293ccb11
@@ -4041,6 +4043,7 @@ crates/twig-bridge/tests/handler_profiler_recorded.rs	symfony/twig-bridge	Undefi
 crates/twig-bridge/tests/handler_profiler_recorded.rs	symfony/twig-bridge	Extension/ProfilerExtension.php	934f61e24587a2028ea920b651257faf293ccb11
 crates/twig-bridge/tests/http_foundation_extension_test.rs	symfony/twig-bridge	Tests/Extension/HttpFoundationExtensionTest.php	934f61e24587a2028ea920b651257faf293ccb11
 crates/twig-bridge/tests/http_kernel_extension_test.rs	symfony/twig-bridge	Tests/Extension/HttpKernelExtensionTest.php	934f61e24587a2028ea920b651257faf293ccb11
+crates/twig-bridge/tests/import_map_extension_test.rs	symfony/twig-bridge	Tests/Extension/ImportMapExtensionTest.php	934f61e24587a2028ea920b651257faf293ccb11
 crates/twig-bridge/tests/node/form_theme_test.rs	symfony/twig-bridge	Tests/Node/FormThemeTest.php	934f61e24587a2028ea920b651257faf293ccb11
 crates/twig-bridge/tests/routing_extension_test.rs	symfony/twig-bridge	Tests/Extension/RoutingExtensionTest.php	934f61e24587a2028ea920b651257faf293ccb11
 crates/twig-bridge/tests/security_extension_test.rs	symfony/twig-bridge	Tests/Extension/SecurityExtensionTest.php	934f61e24587a2028ea920b651257faf293ccb11
