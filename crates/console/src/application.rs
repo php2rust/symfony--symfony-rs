@@ -1563,6 +1563,9 @@ impl Application {
         pop_signals(output)?;
         let (exit_code, error) = outcome?;
 
+        // `$this->dispatcher`: the command may have set another one
+        // (`cache:clear` does).
+        let dispatcher = self.core().dispatcher.clone().unwrap_or(dispatcher);
         let base = ConsoleEvent::new(Some(command.clone()), input.take(), EventOutput::of(output));
         let mut event = ConsoleTerminateEvent::new(base, exit_code, None);
         let terminate_listeners = dispatcher.dispatch(&mut event, Some(console_events::TERMINATE));

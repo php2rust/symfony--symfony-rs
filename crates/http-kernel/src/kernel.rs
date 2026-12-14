@@ -1423,10 +1423,19 @@ pub trait KernelInterface: HttpKernelInterface + BaseKernelInterface {
     fn as_terminable(&self) -> Option<&dyn TerminableInterface> {
         None
     }
+
+    /// `$kernel instanceof RebootableInterface ? $kernel : null`.
+    fn as_rebootable(&self) -> Option<&dyn RebootableInterface> {
+        None
+    }
 }
 
 impl<K: KernelSubclass> KernelInterface for AppKernel<K> {
     fn as_terminable(&self) -> Option<&dyn TerminableInterface> {
+        Some(self)
+    }
+
+    fn as_rebootable(&self) -> Option<&dyn RebootableInterface> {
         Some(self)
     }
 

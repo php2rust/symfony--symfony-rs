@@ -9,7 +9,7 @@ Command/AboutCommand.php	AboutCommand	97	ported	crates/framework-bundle/src/comm
 Command/AbstractConfigCommand.php	AbstractConfigCommand	140	ported	crates/framework-bundle/src/command/abstract_config_command.rs
 Command/AssetsInstallCommand.php	AssetsInstallCommand	190	ported	crates/framework-bundle/src/command/assets_install_command.rs
 Command/BuildDebugContainerTrait.php	BuildDebugContainerTrait	39	ported	crates/framework-bundle/src/command/build_debug_container_trait.rs
-Command/CacheClearCommand.php	CacheClearCommand	211	pending	
+Command/CacheClearCommand.php	CacheClearCommand	211	ported	crates/framework-bundle/src/command/cache_clear_command.rs
 Command/CachePoolClearCommand.php	CachePoolClearCommand	104	ported	crates/framework-bundle/src/command/cache_pool_clear_command.rs
 Command/CachePoolDeleteCommand.php	CachePoolDeleteCommand	57	ported	crates/framework-bundle/src/command/cache_pool_delete_command.rs
 Command/CachePoolInvalidateTagsCommand.php	CachePoolInvalidateTagsCommand	77	ported	crates/framework-bundle/src/command/cache_pool_invalidate_tags_command.rs

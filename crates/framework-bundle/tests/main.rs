@@ -18,6 +18,7 @@ mod api_attributes_test;
 mod autowiring_types_test;
 mod bundle_paths_test;
 mod cache_attribute_listener_test;
+mod cache_clear_command_test;
 mod cache_pool_clear_command_test;
 mod cache_pool_clear_functional_test;
 mod cache_pool_clearer_cache_warmer;

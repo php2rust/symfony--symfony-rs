@@ -862,6 +862,14 @@ impl<K: KernelSubclass> KernelInterface for AbstractKernel<K> {
         self.start_time()
     }
 
+    fn server_value(&self, name: &str) -> Option<Value> {
+        self.globals()
+            .server
+            .get(&Key::from(name))
+            .filter(|v| !matches!(v, Value::Null))
+            .cloned()
+    }
+
     fn get_project_dir(&self) -> String {
         self.project_dir().unwrap_or_default()
     }

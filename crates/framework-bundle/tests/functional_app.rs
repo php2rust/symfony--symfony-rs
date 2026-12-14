@@ -470,6 +470,44 @@ fn resource_dirs(root: &str) {
     }
 }
 
+/// The bundles `FrameworkBundle` requires: `ConsoleBundle` when the test case
+/// installs symfony/console.
+fn bundle_classes(data: &Json) -> BundleClasses {
+    let framework_platform = platform(data);
+    let mut bundle_classes = BundleClasses::new()
+        .with(SERVICES_BUNDLE, Vec::new(), || {
+            Arc::new(ServicesBundle::bundle())
+        })
+        .with(
+            FrameworkBundle::CLASS,
+            FrameworkBundle::required_bundles(),
+            move || Arc::new(FrameworkBundle::new(framework_platform.clone())),
+        );
+    if data["versions"].get("symfony/console").is_some() {
+        bundle_classes = bundle_classes.with(
+            symfony_console_dependency_injection::CONSOLE_BUNDLE,
+            symfony_console_dependency_injection::ConsoleBundle::required_bundles(),
+            || Arc::new(symfony_console_dependency_injection::ConsoleBundle::bundle()),
+        );
+    }
+    bundle_classes
+}
+
+/// The class registry, the bundle classes and the platform of the
+/// recorded test case
+/// `test_case`, with its install's versions set, for a test's own kernel
+/// (a kernel that is not `AppKernel`); `None` when upstream is not
+/// fetched.
+pub fn recorded_kernel_parts(test_case: &str) -> Option<(ClassRegistry, BundleClasses, Platform)> {
+    let root = ROOT.as_deref()?;
+    let data = data(test_case)?;
+    {
+        let _guard = INSTALL.lock().unwrap_or_else(PoisonError::into_inner);
+        install(data);
+    }
+    Some((classes(root, data), bundle_classes(data), platform(data)))
+}
+
 /// `vendor/composer/installed.php` of the recorded install.
 fn install(data: &Json) {
     let versions = recorded_classes::installed_versions(&data["versions"]);
@@ -764,25 +802,7 @@ impl AppKernelSubclass {
             let _guard = INSTALL.lock().unwrap_or_else(PoisonError::into_inner);
             install(data);
         }
-        let framework_platform = platform(data);
-        // The bundles FrameworkBundle requires: ConsoleBundle when the
-        // test case installs symfony/console.
-        let mut bundle_classes = BundleClasses::new()
-            .with(SERVICES_BUNDLE, Vec::new(), || {
-                Arc::new(ServicesBundle::bundle())
-            })
-            .with(
-                FrameworkBundle::CLASS,
-                FrameworkBundle::required_bundles(),
-                move || Arc::new(FrameworkBundle::new(framework_platform.clone())),
-            );
-        if data["versions"].get("symfony/console").is_some() {
-            bundle_classes = bundle_classes.with(
-                symfony_console_dependency_injection::CONSOLE_BUNDLE,
-                symfony_console_dependency_injection::ConsoleBundle::required_bundles(),
-                || Arc::new(symfony_console_dependency_injection::ConsoleBundle::bundle()),
-            );
-        }
+        let bundle_classes = bundle_classes(data);
         Ok(Self {
             class: APP_KERNEL,
             build: None,
