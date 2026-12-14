@@ -2967,6 +2967,11 @@ crates/messenger/tests/worker_metadata_test.rs	symfony/messenger	Tests/WorkerMet
 crates/messenger/tests/worker_test.rs	symfony/messenger	Tests/WorkerTest.php	68de0f2959fbdd2d4318f5523db073651a3075d9
 crates/mime/src/address.rs	symfony/mime	Address.php	8d1232052c9cdef170ed9608b3147bca4f61ff69
 crates/mime/src/character_stream.rs	symfony/mime	CharacterStream.php	8d1232052c9cdef170ed9608b3147bca4f61ff69
+crates/mime/src/crypto/dkim_options.rs	symfony/mime	Crypto/DkimOptions.php	8d1232052c9cdef170ed9608b3147bca4f61ff69
+crates/mime/src/crypto/dkim_signer.rs	symfony/mime	Crypto/DkimSigner.php	8d1232052c9cdef170ed9608b3147bca4f61ff69
+crates/mime/src/crypto/smime.rs	symfony/mime	Crypto/SMime.php	8d1232052c9cdef170ed9608b3147bca4f61ff69
+crates/mime/src/crypto/smime_encrypter.rs	symfony/mime	Crypto/SMimeEncrypter.php	8d1232052c9cdef170ed9608b3147bca4f61ff69
+crates/mime/src/crypto/smime_signer.rs	symfony/mime	Crypto/SMimeSigner.php	8d1232052c9cdef170ed9608b3147bca4f61ff69
 crates/mime/src/dependency_injection/add_mime_type_guesser_pass.rs	symfony/mime	DependencyInjection/AddMimeTypeGuesserPass.php	8d1232052c9cdef170ed9608b3147bca4f61ff69
 crates/mime/src/email.rs	symfony/mime	Email.php	8d1232052c9cdef170ed9608b3147bca4f61ff69
 crates/mime/src/email.rs	symfony/mime	DraftEmail.php	8d1232052c9cdef170ed9608b3147bca4f61ff69
@@ -3037,6 +3042,10 @@ crates/mime/tests/add_mime_type_guesser_pass_test.rs	symfony/mime	Tests/Dependen
 crates/mime/tests/address_test.rs	symfony/mime	Tests/AddressTest.php	8d1232052c9cdef170ed9608b3147bca4f61ff69
 crates/mime/tests/character_stream_test.rs	symfony/mime	Tests/CharacterStreamTest.php	8d1232052c9cdef170ed9608b3147bca4f61ff69
 crates/mime/tests/common/mod.rs	symfony/mime	Tests/AbstractMimeTypeGuesserTestCase.php	8d1232052c9cdef170ed9608b3147bca4f61ff69
+crates/mime/tests/crypto/dkim_signer_test.rs	symfony/mime	Tests/Crypto/DkimSignerTest.php	8d1232052c9cdef170ed9608b3147bca4f61ff69
+crates/mime/tests/crypto/smime_encrypter_test.rs	symfony/mime	Tests/Crypto/SMimeEncrypterTest.php	8d1232052c9cdef170ed9608b3147bca4f61ff69
+crates/mime/tests/crypto/smime_signer_test.rs	symfony/mime	Tests/Crypto/SMimeSignerTest.php	8d1232052c9cdef170ed9608b3147bca4f61ff69
+crates/mime/tests/crypto/smime_test_case.rs	symfony/mime	Tests/Crypto/SMimeTestCase.php	8d1232052c9cdef170ed9608b3147bca4f61ff69
 crates/mime/tests/draft_email_test.rs	symfony/mime	Tests/DraftEmailTest.php	8d1232052c9cdef170ed9608b3147bca4f61ff69
 crates/mime/tests/email_test.rs	symfony/mime	Tests/EmailTest.php	8d1232052c9cdef170ed9608b3147bca4f61ff69
 crates/mime/tests/encoder/base64_encoder_test.rs	symfony/mime	Tests/Encoder/Base64EncoderTest.php	8d1232052c9cdef170ed9608b3147bca4f61ff69
