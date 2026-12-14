@@ -44,7 +44,9 @@ data-collector = ["dep:symfony-http-kernel", "dep:symfony-var-dumper"]
 http-kernel = ["dep:symfony-http-kernel"]
 # Command/DebugCommand.php (symfony/console and symfony/finder are in
 # upstream's require-dev only); the options are dumped with var-dumper.
-console = ["dep:symfony-console", "symfony-console/var-dumper", "dep:symfony-finder"]
+# Also the validator of console questions with constraints and its
+# ValidateQuestionInputListener (an event subscriber).
+console = ["dep:symfony-console", "symfony-console/var-dumper", "dep:symfony-finder", "dep:symfony-event-dispatcher"]
 # Email's strict mode (egulias/email-validator is in upstream's suggest
 # only); without it a strict validation is an error.
 email-strict = ["dep:egulias-email-validator"]
@@ -95,6 +97,7 @@ symfony-http-client = { path = "../http-client", optional = true }
 symfony-http-kernel = { path = "../http-kernel", optional = true }
 symfony-var-dumper = { path = "../var-dumper", optional = true }
 symfony-console = { workspace = true, optional = true }
+symfony-event-dispatcher = { path = "../event-dispatcher", optional = true }
 symfony-finder = { path = "../finder", optional = true }
 # NotCompromisedPassword: sha1() of the password and mb_convert_encoding()
 # from a single-byte charset.

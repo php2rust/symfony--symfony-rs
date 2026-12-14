@@ -584,6 +584,7 @@ crates/console/src/event/console_error_event.rs	symfony/console	Event/ConsoleErr
 crates/console/src/event/console_event.rs	symfony/console	Event/ConsoleEvent.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
 crates/console/src/event/console_signal_event.rs	symfony/console	Event/ConsoleSignalEvent.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
 crates/console/src/event/console_terminate_event.rs	symfony/console	Event/ConsoleTerminateEvent.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
+crates/console/src/event/question_answered_event.rs	symfony/console	Event/QuestionAnsweredEvent.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
 crates/console/src/event_listener/error_listener.rs	symfony/console	EventListener/ErrorListener.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
 crates/console/src/exception.rs	symfony/console	Exception/ExceptionInterface.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
 crates/console/src/exception.rs	symfony/console	Exception/InvalidArgumentException.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
@@ -4445,6 +4446,7 @@ crates/uid/tests/uuid47_transformer_test.rs	symfony/uid	Tests/Uuid47TransformerT
 crates/uid/tests/uuid_test.rs	symfony/uid	Tests/UuidTest.php	cb487cf30380f0b0b090973bb9c0588193c06685
 crates/validator/src/attribute/extends_validation_for.rs	symfony/validator	Attribute/ExtendsValidationFor.php	020b0f92a34367a36ffad5956501f971545a3b9b
 crates/validator/src/command/debug_command.rs	symfony/validator	Command/DebugCommand.php	020b0f92a34367a36ffad5956501f971545a3b9b
+crates/validator/src/console_question.rs	symfony/console	EventListener/ValidateQuestionInputListener.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
 crates/validator/src/constraint.rs	symfony/validator	Constraint.php	020b0f92a34367a36ffad5956501f971545a3b9b
 crates/validator/src/constraint_validator.rs	symfony/validator	ConstraintValidator.php	020b0f92a34367a36ffad5956501f971545a3b9b
 crates/validator/src/constraint_validator.rs	symfony/validator	ConstraintValidatorInterface.php	020b0f92a34367a36ffad5956501f971545a3b9b

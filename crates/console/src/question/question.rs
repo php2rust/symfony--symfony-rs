@@ -8,8 +8,10 @@
 //! [`Validator::Choice`], which reads the question when it runs, as
 //! upstream's closure reads `$this->isTrimmable()`.
 //!
-//! Not ported: `setConstraints()`/`getConstraints()` (symfony/validator is
-//! not ported).
+//! The constraints of `setConstraints()` are symfony/validator's, which
+//! this crate cannot depend on (a cargo cycle): each is an opaque
+//! [`Constraint`] that symfony-validator's `console` feature makes and
+//! validates (see [`crate::helper::question_helper`]).
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
@@ -21,6 +23,11 @@ use php_value::{Key, PhpArray, Value};
 
 use super::choice_question::Choice;
 use crate::exception::{ConsoleError, Result};
+
+/// A symfony/validator `Constraint` object, opaque to the console;
+/// compared by identity (`Arc::ptr_eq`), as PHP compares objects with
+/// `===`.
+pub type Constraint = Arc<dyn std::any::Any + Send + Sync>;
 
 /// A validator or normalizer (`callable(mixed): mixed`).
 pub type Callback = Arc<dyn Fn(Value) -> Result<Value> + Send + Sync>;
@@ -80,6 +87,7 @@ pub struct Question {
     trimmable: bool,
     multiline: bool,
     timeout: Option<i64>,
+    constraints: Vec<Constraint>,
     pub(super) kind: Kind,
 }
 
@@ -107,6 +115,7 @@ impl Question {
             trimmable: true,
             multiline: false,
             timeout: None,
+            constraints: Vec::new(),
             kind: Kind::Plain,
         }
     }
@@ -266,6 +275,17 @@ impl Question {
     /// `getValidator()`.
     pub fn get_validator(&self) -> Option<&Validator> {
         self.validator.as_ref()
+    }
+
+    /// `setConstraints($constraints)`.
+    pub fn set_constraints(&mut self, constraints: Vec<Constraint>) -> &mut Self {
+        self.constraints = constraints;
+        self
+    }
+
+    /// `getConstraints()`.
+    pub fn get_constraints(&self) -> &[Constraint] {
+        &self.constraints
     }
 
     /// `$validator($value)` for the question's validator, if it has one.

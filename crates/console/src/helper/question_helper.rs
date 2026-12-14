@@ -15,10 +15,11 @@
 
 use std::io::IsTerminal;
 use std::sync::atomic::{AtomicBool, Ordering};
-use std::sync::{Mutex, OnceLock, PoisonError};
+use std::sync::{Arc, Mutex, OnceLock, PoisonError};
 use std::time::Duration;
 
 use php_value::{Key, PhpArray, PhpString, Value, string};
+use symfony_event_dispatcher_contracts::EventDispatcherInterface;
 use symfony_string::{AbstractString, UnicodeString};
 
 use super::file_input_helper::FileInputHelper;
@@ -27,7 +28,9 @@ use super::helper::Helper;
 use super::helper_set::{HelperInterface, HelperSet};
 use super::progress_bar::ProgressBar;
 use super::terminal_input_helper::TerminalInputHelper;
+use crate::console_events;
 use crate::cursor::Cursor;
+use crate::event::question_answered_event::QuestionAnsweredEvent;
 use crate::exception::{ConsoleError, Result};
 use crate::formatter::output_formatter::OutputFormatter;
 use crate::formatter::output_formatter_style::OutputFormatterStyle;
@@ -36,7 +39,7 @@ use crate::input::input::Input;
 use crate::input::input_stream::InputStream;
 use crate::output::output::{OUTPUT_NORMAL, OutputInterface};
 use crate::question::choice_question::{Choice, to_string};
-use crate::question::question::{AutocompleterCallback, Question};
+use crate::question::question::{AutocompleterCallback, Constraint, Question};
 use crate::terminal::{Terminal, shell_exec};
 
 /// `self::$stty`.
@@ -52,14 +55,39 @@ pub enum PromptStyle {
 }
 
 /// `QuestionHelper` (and `SymfonyQuestionHelper`).
-#[derive(Debug)]
 pub struct QuestionHelper {
     style: PromptStyle,
+    /// `$dispatcher`: answers to questions with constraints are validated
+    /// through a `QuestionAnsweredEvent` it dispatches.
+    dispatcher: Option<Arc<dyn EventDispatcherInterface>>,
     /// Whether the helper set it belongs to has a `formatter` helper,
     /// recorded when it joins the set (`getHelperSet()->has('formatter')`;
     /// a set does not gain or lose helpers after a question helper joins
     /// it in upstream's uses).
     has_formatter: Mutex<bool>,
+}
+
+impl std::fmt::Debug for QuestionHelper {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("QuestionHelper")
+            .field("style", &self.style)
+            .field("dispatcher", &self.dispatcher.is_some())
+            .finish_non_exhaustive()
+    }
+}
+
+/// What `Validation::createValidator()->validate($value, $constraints)`
+/// gives: the violations' messages, in order.
+pub type ConstraintValidator =
+    fn(&Value, &[Constraint]) -> std::result::Result<Vec<String>, ConsoleError>;
+
+static CONSTRAINT_VALIDATOR: OnceLock<ConstraintValidator> = OnceLock::new();
+
+/// Installs symfony/validator's `Validation::createValidator()` for the
+/// questions with constraints a helper without a dispatcher asks
+/// (symfony-validator's `console` feature does). The first one stays.
+pub fn register_constraint_validator(validator: ConstraintValidator) {
+    let _ = CONSTRAINT_VALIDATOR.set(validator);
 }
 
 impl Default for QuestionHelper {
@@ -130,9 +158,17 @@ impl QuestionHelper {
         Self::with_style(PromptStyle::Default)
     }
 
+    /// `new QuestionHelper($dispatcher)`.
+    pub fn with_dispatcher(dispatcher: Arc<dyn EventDispatcherInterface>) -> Self {
+        let mut helper = Self::new();
+        helper.dispatcher = Some(dispatcher);
+        helper
+    }
+
     pub(crate) fn with_style(style: PromptStyle) -> Self {
         Self {
             style,
+            dispatcher: None,
             has_formatter: Mutex::new(false),
         }
     }
@@ -178,7 +214,8 @@ impl QuestionHelper {
 
         ProgressBar::pause_all()?;
 
-        let result = if question.get_validator().is_none() {
+        let result = if question.get_validator().is_none() && question.get_constraints().is_empty()
+        {
             self.do_ask(&input_stream, output, question)
         } else {
             self.validate_attempts(&input_stream, output, question)
@@ -647,6 +684,34 @@ impl QuestionHelper {
     }
 
     /// `validateAttempts($interviewer, $output, $question)`.
+    /// `validateConstraints($value, $constraints)`.
+    fn validate_constraints(&self, value: &Value, constraints: &[Constraint]) -> Result<()> {
+        if let Some(dispatcher) = &self.dispatcher {
+            let mut event = QuestionAnsweredEvent::new(value.clone(), constraints.to_vec());
+            dispatcher
+                .dispatch(&mut event, Some(console_events::QUESTION_ANSWERED))
+                .map_err(ConsoleError::from_throwable)?;
+
+            if let Some(violation) = event.get_violations().first() {
+                return Err(ConsoleError::InvalidArgument(violation.clone()));
+            }
+
+            return Ok(());
+        }
+
+        let Some(validator) = CONSTRAINT_VALIDATOR.get() else {
+            return Err(ConsoleError::Thrown(php_value::value::Thrown::new(
+                "Error",
+                "Class \"Symfony\\Component\\Validator\\Validation\" not found",
+                0,
+            )));
+        };
+        if let Some(violation) = validator(value, constraints)?.into_iter().next() {
+            return Err(ConsoleError::InvalidArgument(violation));
+        }
+        Ok(())
+    }
+
     fn validate_attempts(
         &self,
         input_stream: &InputStream,
@@ -667,7 +732,13 @@ impl QuestionHelper {
 
             let result = self
                 .do_ask(input_stream, output, question)
-                .and_then(|value| question.validate(value.clone()).unwrap_or(Ok(value)));
+                .and_then(|value| {
+                    let constraints = question.get_constraints();
+                    if !constraints.is_empty() {
+                        self.validate_constraints(&value, constraints)?;
+                    }
+                    question.validate(value.clone()).unwrap_or(Ok(value))
+                });
             match result {
                 Ok(value) => return Ok(value),
                 Err(e @ ConsoleError::MissingInput(_)) => return Err(error.unwrap_or(e)),
