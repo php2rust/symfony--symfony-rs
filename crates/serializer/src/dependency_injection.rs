@@ -4,11 +4,13 @@
 //! Upstream: none
 
 mod attribute_metadata_pass;
+mod lazy_component;
 mod named_serializer_nested_normalizers_pass;
 mod serializer_pass;
 pub mod service_objects;
 
 pub use attribute_metadata_pass::AttributeMetadataPass;
+pub use lazy_component::{LazyComponent, component_of};
 pub use named_serializer_nested_normalizers_pass::NamedSerializerNestedNormalizersPass;
 use php_value::{PhpArray, Value};
 pub use serializer_pass::SerializerPass;

@@ -2282,6 +2282,16 @@ version = "0.1.0"
 source = "git+https://github.com/php2rust/compatibility-tools-rs?rev=463cb48f7604d6d484dc5fa819623f44b8620f9e#463cb48f7604d6d484dc5fa819623f44b8620f9e"
 
 [[package]]
+name = "php2rust-html-to-markdown"
+version = "0.1.0"
+source = "git+https://github.com/php2rust/thephpleague--html-to-markdown-rs?rev=6483cab5e7d5cfd88be4d0e07c28ad074517b309#6483cab5e7d5cfd88be4d0e07c28ad074517b309"
+dependencies = [
+ "php2rust-dom-html",
+ "php2rust-regex",
+ "php2rust-value",
+]
+
+[[package]]
 name = "php2rust-iconv"
 version = "0.1.0"
 source = "git+https://github.com/php2rust/twigphp--Twig-rs?rev=b86307de6f19a24373076b7e1ba0546651ee3623#b86307de6f19a24373076b7e1ba0546651ee3623"
@@ -3812,6 +3822,7 @@ dependencies = [
  "idna",
  "magic-db",
  "php2rust-date",
+ "php2rust-html-to-markdown",
  "php2rust-regex",
  "php2rust-value",
  "pure-magic",

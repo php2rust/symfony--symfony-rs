@@ -2995,6 +2995,9 @@ crates/mime/src/header/mailbox_list_header.rs	symfony/mime	Header/MailboxListHea
 crates/mime/src/header/parameterized_header.rs	symfony/mime	Header/ParameterizedHeader.php	8d1232052c9cdef170ed9608b3147bca4f61ff69
 crates/mime/src/header/path_header.rs	symfony/mime	Header/PathHeader.php	8d1232052c9cdef170ed9608b3147bca4f61ff69
 crates/mime/src/header/unstructured_header.rs	symfony/mime	Header/UnstructuredHeader.php	8d1232052c9cdef170ed9608b3147bca4f61ff69
+crates/mime/src/html_to_text_converter.rs	symfony/mime	HtmlToTextConverter/HtmlToTextConverterInterface.php	8d1232052c9cdef170ed9608b3147bca4f61ff69
+crates/mime/src/html_to_text_converter/default_html_to_text_converter.rs	symfony/mime	HtmlToTextConverter/DefaultHtmlToTextConverter.php	8d1232052c9cdef170ed9608b3147bca4f61ff69
+crates/mime/src/html_to_text_converter/league_html_to_markdown_converter.rs	symfony/mime	HtmlToTextConverter/LeagueHtmlToMarkdownConverter.php	8d1232052c9cdef170ed9608b3147bca4f61ff69
 crates/mime/src/map.rs	symfony/mime	MimeTypes.php	8d1232052c9cdef170ed9608b3147bca4f61ff69
 crates/mime/src/message.rs	symfony/mime	Message.php	8d1232052c9cdef170ed9608b3147bca4f61ff69
 crates/mime/src/message_converter.rs	symfony/mime	MessageConverter.php	8d1232052c9cdef170ed9608b3147bca4f61ff69
@@ -3047,6 +3050,8 @@ crates/mime/tests/header/mailbox_list_header_test.rs	symfony/mime	Tests/Header/M
 crates/mime/tests/header/parameterized_header_test.rs	symfony/mime	Tests/Header/ParameterizedHeaderTest.php	8d1232052c9cdef170ed9608b3147bca4f61ff69
 crates/mime/tests/header/path_header_test.rs	symfony/mime	Tests/Header/PathHeaderTest.php	8d1232052c9cdef170ed9608b3147bca4f61ff69
 crates/mime/tests/header/unstructured_header_test.rs	symfony/mime	Tests/Header/UnstructuredHeaderTest.php	8d1232052c9cdef170ed9608b3147bca4f61ff69
+crates/mime/tests/html_to_text_converter/default_html_to_text_converter_test.rs	symfony/mime	Tests/HtmlToTextConverter/DefaultHtmlToTextConverterTest.php	8d1232052c9cdef170ed9608b3147bca4f61ff69
+crates/mime/tests/html_to_text_converter/league_html_to_markdown_converter_test.rs	symfony/mime	Tests/HtmlToTextConverter/LeagueHtmlToMarkdownConverterTest.php	8d1232052c9cdef170ed9608b3147bca4f61ff69
 crates/mime/tests/message_converter_test.rs	symfony/mime	Tests/MessageConverterTest.php	8d1232052c9cdef170ed9608b3147bca4f61ff69
 crates/mime/tests/message_test.rs	symfony/mime	Tests/MessageTest.php	8d1232052c9cdef170ed9608b3147bca4f61ff69
 crates/mime/tests/mime_types_test.rs	symfony/mime	Tests/MimeTypesTest.php	8d1232052c9cdef170ed9608b3147bca4f61ff69

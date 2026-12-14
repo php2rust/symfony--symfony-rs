@@ -41,9 +41,9 @@ Header/MailboxListHeader.php	MailboxListHeader	59	ported	crates/mime/src/header/
 Header/ParameterizedHeader.php	ParameterizedHeader	114	ported	crates/mime/src/header/parameterized_header.rs
 Header/PathHeader.php	PathHeader	32	ported	crates/mime/src/header/path_header.rs
 Header/UnstructuredHeader.php	UnstructuredHeader	30	ported	crates/mime/src/header/unstructured_header.rs
-HtmlToTextConverter/DefaultHtmlToTextConverter.php	DefaultHtmlToTextConverter	8	pending	
-HtmlToTextConverter/HtmlToTextConverterInterface.php	HtmlToTextConverterInterface	5	pending	
-HtmlToTextConverter/LeagueHtmlToMarkdownConverter.php	LeagueHtmlToMarkdownConverter	18	pending	
+HtmlToTextConverter/DefaultHtmlToTextConverter.php	DefaultHtmlToTextConverter	8	ported	crates/mime/src/html_to_text_converter/default_html_to_text_converter.rs
+HtmlToTextConverter/HtmlToTextConverterInterface.php	HtmlToTextConverterInterface	5	ported	crates/mime/src/html_to_text_converter.rs
+HtmlToTextConverter/LeagueHtmlToMarkdownConverter.php	LeagueHtmlToMarkdownConverter	18	ported	crates/mime/src/html_to_text_converter/league_html_to_markdown_converter.rs
 Message.php	Message	111	ported	crates/mime/src/message.rs crates/mime/src/serialization.rs
 MessageConverter.php	MessageConverter	87	ported	crates/mime/src/message_converter.rs
 MimeTypeGuesserInterface.php	MimeTypeGuesserInterface	6	ported	crates/mime/src/mime_types.rs
