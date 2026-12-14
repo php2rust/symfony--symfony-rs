@@ -114,7 +114,26 @@ pub fn run_time_classes() -> symfony_dependency_injection::class_metadata::Class
     clock_services::register_classes(&mut registry);
     symfony_translation::dependency_injection::register_classes(&mut registry);
     translation::translator_object::register_classes(&mut registry);
+    register_consider_profiler_enabled(&mut registry);
     registry
+}
+
+/// `FrameworkBundle::considerProfilerEnabled()`, the factory of the
+/// `profiler` service's `enabled` argument: `true` unless `$GLOBALS['app']`
+/// is a console `Application` and `--profile` is not given. The port runs
+/// no console `Application` from `$GLOBALS`, so it is `true`.
+fn register_consider_profiler_enabled(
+    registry: &mut symfony_dependency_injection::class_metadata::ClassRegistry,
+) {
+    use symfony_dependency_injection::class_metadata::{ClassMetadata, MethodMetadata};
+    registry.add_implementation(
+        ClassMetadata::class("Symfony\\Bundle\\FrameworkBundle\\FrameworkBundle").with_method(
+            MethodMetadata::public("considerProfilerEnabled")
+                .with_static(true)
+                .with_return_type("bool")
+                .with_implementation(|_| Ok(Value::Bool(true))),
+        ),
+    );
 }
 
 /// `new PropertyInfoCacheExtractor($propertyInfoExtractor,
