@@ -34,6 +34,10 @@ assert_eq!(schedule.get_recurring_messages().len(), 1);
 | `MessageGenerator` (a lazy iterator; the generator's `finally` runs when a run's messages are used up or the iterator is dropped), `TriggerHeap`, `MessageContext` | `Generator/*.php` | MessageGeneratorTest |
 | `Scheduler::run()` with `PreRunEvent`, `PostRunEvent`, `FailureEvent`; `stop()` | `Scheduler.php`, `Event/*.php` | SchedulerTest |
 | Feature `messenger` (default): `SchedulerTransport` (a receiver over a message generator; `RedispatchMessage` envelopes get the stamp too), `SchedulerTransportFactory` (`schedule://<name>` DSNs), `ScheduledStamp`, `DispatchSchedulerEventListener` (worker events to `PreRunEvent`, `PostRunEvent`, `FailureEvent`; a cancelled message is rejected), scheduler errors as messenger `\Throwable`s | `Messenger/SchedulerTransport*.php`, `Messenger/ScheduledStamp.php`, `EventListener/DispatchSchedulerEventListener.php` | SchedulerTransportTest, SchedulerTransportFactoryTest, DispatchSchedulerEventListenerTest |
+| `ServiceCallMessage` (`@service::method`) | `Messenger/ServiceCallMessage.php` | AddScheduleMessengerPassTest |
+| Feature `serializer`: `SchedulerTriggerNormalizer` (a trigger as its description in messenger messages; `TriggerObject` holds a trigger as a PHP value) | `Messenger/Serializer/Normalizer/SchedulerTriggerNormalizer.php` | SchedulerTriggerNormalizerTest |
+| Feature `dependency-injection`: `AddScheduleMessengerPass` (`scheduler.task` tags to recurring messages: `RunCommandMessage` for commands with `ArrayInput` arguments, `ServiceCallMessage`, `RedispatchMessage` for `transports`; one provider per schedule; `scheduler_<name>` transports) | `DependencyInjection/AddScheduleMessengerPass.php` | AddScheduleMessengerPassTest, RegisterProviderTest |
+| Feature `console`: `debug:scheduler` (`DebugCommand`: `--date`, `--all`, `--sort`, the checkpoint of a stateful schedule) | `Command/DebugCommand.php` | DebugCommandTest |
 | The exceptions as one error with a class | `Exception/*.php` | the tests above |
 
 Differences:
@@ -53,5 +57,8 @@ Differences:
 - `SchedulerTransport::get()` gives the messages of one run of the
   generator as a list, where PHP yields them one by one. `ScheduledStamp`'s
   `messageContext` property holds only the name and the id.
-- Not ported yet: the trigger normalizer, `AddScheduleMessengerPass`,
-  `ServiceCallMessage`, the attributes and `debug:scheduler`.
+- `AddScheduleMessengerPass` reads `#[AsCommand]` from the container's
+  class metadata, as the other passes of this workspace do.
+- Not ported yet: `ServiceCallMessageHandler` and the attributes
+  (`#[AsSchedule]`, `#[AsCronTask]`, `#[AsPeriodicTask]`), which only the
+  FrameworkBundle configuration uses.

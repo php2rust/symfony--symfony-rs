@@ -2,8 +2,8 @@
 Attribute/AsCronTask.php	AsCronTask	15	pending	
 Attribute/AsPeriodicTask.php	AsPeriodicTask	16	pending	
 Attribute/AsSchedule.php	AsSchedule	9	pending	
-Command/DebugCommand.php	DebugCommand	117	pending	
-DependencyInjection/AddScheduleMessengerPass.php	AddScheduleMessengerPass	113	pending	
+Command/DebugCommand.php	DebugCommand	117	ported	crates/scheduler/src/command/debug_command.rs
+DependencyInjection/AddScheduleMessengerPass.php	AddScheduleMessengerPass	113	ported	crates/scheduler/src/dependency_injection/add_schedule_messenger_pass.rs
 Event/FailureEvent.php	FailureEvent	37	ported	crates/scheduler/src/event/failure_event.rs
 Event/PostRunEvent.php	PostRunEvent	29	ported	crates/scheduler/src/event/post_run_event.rs
 Event/PreRunEvent.php	PreRunEvent	32	ported	crates/scheduler/src/event/pre_run_event.rs
@@ -21,8 +21,8 @@ Generator/TriggerHeap.php	TriggerHeap	13	ported	crates/scheduler/src/generator/t
 Messenger/ScheduledStamp.php	ScheduledStamp	9	ported	crates/scheduler/src/messenger/scheduled_stamp.rs
 Messenger/SchedulerTransport.php	SchedulerTransport	40	ported	crates/scheduler/src/messenger/scheduler_transport.rs
 Messenger/SchedulerTransportFactory.php	SchedulerTransportFactory	35	ported	crates/scheduler/src/messenger/scheduler_transport_factory.rs
-Messenger/Serializer/Normalizer/SchedulerTriggerNormalizer.php	SchedulerTriggerNormalizer	42	pending	
-Messenger/ServiceCallMessage.php	ServiceCallMessage	26	pending	
+Messenger/Serializer/Normalizer/SchedulerTriggerNormalizer.php	SchedulerTriggerNormalizer	42	ported	crates/scheduler/src/messenger/scheduler_trigger_normalizer.rs
+Messenger/ServiceCallMessage.php	ServiceCallMessage	26	ported	crates/scheduler/src/messenger/service_call_message.rs
 Messenger/ServiceCallMessageHandler.php	ServiceCallMessageHandler	12	pending	
 RecurringMessage.php	RecurringMessage	81	ported	crates/scheduler/src/recurring_message.rs
 Schedule.php	Schedule	124	ported	crates/scheduler/src/schedule.rs
