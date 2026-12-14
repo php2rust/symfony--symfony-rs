@@ -24,7 +24,7 @@ use symfony_console::attribute::interact::ClassMethod;
 use symfony_console::attribute::map_date_time::MapDateTime;
 use symfony_console::attribute::option::Option as OptionAttribute;
 use symfony_console::attribute::reflection::reflection_member::{Parameter, ReflectionMember};
-use symfony_console::command::command::{Code, Command, SUCCESS};
+use symfony_console::command::command::{BaseCommand, Code, Command, CommandHandler, SUCCESS};
 use symfony_console::command::invokable_command::{
     APPLICATION, Arg, COMMAND, CURSOR, Function, INPUT_INTERFACE, Invocation, InvokableCommand,
     OUTPUT_INTERFACE, SYMFONY_STYLE,
@@ -35,6 +35,7 @@ use symfony_console::exception::ConsoleError;
 use symfony_console::input::SuggestedValues;
 use symfony_console::input::input::Input;
 use symfony_console::output::null_output::NullOutput;
+use symfony_console::output::output::OutputInterface;
 use symfony_console::php::{enum_cases, register_enum};
 use symfony_console::tester::application_tester::{ApplicationTester, RunOptions as AppRunOptions};
 use symfony_console::tester::command_tester::{CommandTester, ExecuteOptions};
@@ -1456,4 +1457,76 @@ fn testServiceArgumentIsResolvedDuringInteractWhenCommandIsInvokedByAbbreviation
         "{:?}",
         tester.get_display(false)
     );
+}
+
+/// What an anonymous subclass's method keeps in `$this->called`.
+type Called = Arc<Mutex<String>>;
+
+/// `new class extends Command { public function __invoke(): int; ... }`,
+/// with `execute()` too when `overrides_execute`.
+struct InvokableSubclass {
+    called: Called,
+    overrides_execute: bool,
+}
+
+impl CommandHandler for InvokableSubclass {
+    fn class(&self) -> &'static str {
+        "Symfony\\Component\\Console\\Command\\Command@anonymous"
+    }
+
+    fn invoke(&self) -> Option<Function> {
+        let called = self.called.clone();
+        Some(Function::method(
+            "Symfony\\Component\\Console\\Command\\Command@anonymous",
+            "__invoke",
+            Vec::new(),
+            move |_| {
+                "__invoke".clone_into(&mut called.lock().expect("lock"));
+                Ok(Value::Int(0))
+            },
+        ))
+    }
+
+    fn overrides_execute(&self) -> bool {
+        self.overrides_execute
+    }
+
+    fn execute(
+        &mut self,
+        command: &mut Command,
+        input: &mut Input,
+        output: &mut dyn OutputInterface,
+    ) -> Result<i64, ConsoleError> {
+        if !self.overrides_execute {
+            return BaseCommand.execute(command, input, output);
+        }
+        "execute".clone_into(&mut self.called.lock().expect("lock"));
+        Ok(0)
+    }
+}
+
+/// Runs the subclass and returns `$command->called`.
+fn run_subclass(overrides_execute: bool) -> String {
+    let called = Called::default();
+    let mut command = Command::with_handler(
+        InvokableSubclass {
+            called: called.clone(),
+            overrides_execute,
+        },
+        None,
+    )
+    .expect("command");
+
+    run(&mut command, PhpArray::new()).expect("run");
+    called.lock().expect("lock").clone()
+}
+
+#[test]
+fn testCallInvokeMethodWhenExtendingCommandClass() {
+    assert_eq!("__invoke", run_subclass(false));
+}
+
+#[test]
+fn testExecuteHasPriorityOverInvokeMethod() {
+    assert_eq!("execute", run_subclass(true));
 }
