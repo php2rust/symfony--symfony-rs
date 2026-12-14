@@ -257,6 +257,8 @@ $cases = [
         // CachePoolListCommandTest's runs are not recorded: the table
         // they render measures its cells with symfony/string, which needs
         // intl's Normalizer, and this image has no intl.
+        // CachePoolsTest::doTestCachePools() on the test container.
+        'cache_pools_runs' => true,
     ],
     'RouterDebug' => [
         'requires' => ['symfony/console'],
@@ -1075,6 +1077,34 @@ foreach ($case['kernels'] as $key => [$rootConfig, $environment, $debug]) {
         foreach ($test::serializeProvider() as $name => $set) {
             $kernels[$key]['api_attributes_runs']['serialize'][] = ['name' => $name] + $set + $run('GET', $set['uri'], [], [], null);
         }
+    }
+    // CachePoolsTest::doTestCachePools(): the pools' classes, the hits
+    // and whether the tag-aware pools share their pools, as the test
+    // asserts them.
+    if (isset($case['cache_pools_runs'])) {
+        $testContainer = $container->get('test.service_container');
+        $prefix = "\0".Symfony\Component\Cache\Adapter\TagAwareAdapter::class."\0";
+        $pool1 = $testContainer->get('cache.pool1');
+        $pool1->deleteItem('foobar');
+        $hits = [$pool1->getItem('foobar')->isHit()];
+        $item = $pool1->getItem('foobar');
+        $item->set('baz');
+        $pool1->save($item);
+        $item = $pool1->getItem('foobar');
+        $hits[] = $item->isHit();
+        $pool2 = $testContainer->get('cache.pool2');
+        $pool2->save($item);
+        $hits[] = $pool2->getItem('foobar')->isHit();
+        $pool4 = (array) $testContainer->get('cache.pool4');
+        $pool5 = (array) $testContainer->get('cache.pool5');
+        $pool6 = (array) $testContainer->get('cache.pool6');
+        $kernels[$key]['cache_pools_runs'] = [
+            'classes' => array_map(static fn (string $id): string => get_debug_type($testContainer->get($id)), ['cache.pool1' => 'cache.pool1', 'cache.pool2' => 'cache.pool2', 'cache.pool4' => 'cache.pool4', 'cache.pool5' => 'cache.pool5', 'cache.pool6' => 'cache.pool6', 'cache.pool7' => 'cache.pool7']),
+            'hits' => $hits,
+            'pool4_tags_is_its_pool' => $pool4[$prefix.'pool'] === ($pool4[$prefix.'tags'] ?? $pool4['tags']),
+            'pool5_tags_is_pool2' => $pool2 === ($pool5[$prefix.'tags'] ?? $pool5['tags']),
+            'pool6_tags_is_pool4_pool' => $pool4[$prefix.'pool'] === ($pool6[$prefix.'tags'] ?? $pool6['tags']),
+        ];
     }
     // The completions of a command, as CommandCompletionTester gives them.
     foreach ($case['completions'] ?? [] as $name => $inputs) {

@@ -2,13 +2,9 @@
 //! The bundles are the container builder's bundle classes (the kernel's,
 //! for `new $bundle()`); the extensions and configurations are Rust
 //! types. `assertFileMatchesFormatFile()` is PHPUnit's format matching
-//! (`%s`, `%A`, `%w`, ...) as a PCRE pattern.
-//!
-//! Not ported (pending): testProcessGeneratesExpectedReferenceFile, whose
-//! `AppConfiguration` has a boolean root (`new TreeBuilder('app',
-//! 'boolean')`), which a Rust `ConfigurationInterface` cannot return (its
-//! tree builder has an array root). `reference_file_matches_the_fixture_without_app`
-//! checks the same output against the fixture without the `app` lines.
+//! (`%s`, `%A`, `%w`, ...) as a PCRE pattern. `AppConfiguration` has a
+//! boolean root (`new TreeBuilder('app', 'boolean')`): it builds its tree
+//! in `build_config_tree()`, as a Rust `TreeBuilder` names its root class.
 //!
 //! Upstream: symfony/framework-bundle Tests/DependencyInjection/Compiler/PhpConfigReferenceDumpPassTest.php
 
@@ -17,7 +13,9 @@ use std::sync::Arc;
 
 use php_value::{PhpArray, Value, php_array};
 use symfony_config::definition::ConfigurationInterface;
+use symfony_config::definition::base_node::Node;
 use symfony_config::definition::builder::TreeBuilder;
+use symfony_config::definition::builder::node_definition::class;
 use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry};
 use symfony_dependency_injection::compiler::CompilerPassInterface;
 use symfony_dependency_injection::container_interface::ContainerInterface;
@@ -109,6 +107,20 @@ impl ConfigurationInterface for TestConfiguration {
     }
 }
 
+struct AppConfiguration;
+
+impl ConfigurationInterface for AppConfiguration {
+    /// `new TreeBuilder('app', 'boolean')` as a tree builder of an array
+    /// root: the `TypeError` of its root's class.
+    fn get_config_tree_builder(&self) -> std::result::Result<TreeBuilder, symfony_config::Error> {
+        TreeBuilder::with_type("app", "boolean", None)
+    }
+
+    fn build_config_tree(&self) -> std::result::Result<Node, symfony_config::Error> {
+        TreeBuilder::<class::Boolean>::with_type("app", "boolean", None)?.build_tree()
+    }
+}
+
 struct EmptyConfiguration;
 
 impl ConfigurationInterface for EmptyConfiguration {
@@ -151,6 +163,15 @@ impl TestExtension {
             alias: "test",
             configuration: |from_bundle| Box::new(TestConfiguration { from_bundle }),
             from_bundle,
+        })
+    }
+
+    fn app() -> Arc<dyn ExtensionInterface> {
+        Arc::new(Self {
+            class: c("AppExtension"),
+            alias: "app",
+            configuration: |_| Box::new(AppConfiguration),
+            from_bundle: false,
         })
     }
 
@@ -415,7 +436,7 @@ fn assert_matches_format(format: &str, actual: &str) {
 }
 
 #[test]
-fn reference_file_matches_the_fixture_without_app() {
+fn testProcessGeneratesExpectedReferenceFile() {
     let fixture = concat!(
         env!("CARGO_MANIFEST_DIR"),
         "/../../upstream/symfony/framework-bundle/Tests/Fixtures/reference.php"
@@ -424,16 +445,13 @@ fn reference_file_matches_the_fixture_without_app() {
         eprintln!("upstream/ not fetched: skipping the reference.php fixture");
         return;
     };
-    // AppExtension's lines: its boolean root cannot be built here.
-    let fixture = fixture
-        .replace(" * @psalm-type AppConfig = bool|Param\n", "")
-        .replace(" *     app?: AppConfig,\n", "");
 
     let dirs = Dirs::new("fixture");
     let mut container = container();
     known_envs(&mut container, &["dev", "prod", "test"]);
 
     container.register_extension(TestExtension::test(false));
+    container.register_extension(TestExtension::app());
     container.register_extension(TestExtension::empty_config());
     container.register_extension(TestExtension::prototyped_config());
 
@@ -448,5 +466,16 @@ fn reference_file_matches_the_fixture_without_app() {
 
     let actual = std::fs::read_to_string(dirs.temp_dir.join("reference.php")).unwrap();
     assert_matches_format(&fixture, &actual);
-    assert_eq!(1, resources(&container).len());
+    let expected = format!(
+        "{}{}reference.php",
+        realpath(&dirs.temp_dir),
+        std::path::MAIN_SEPARATOR
+    );
+    assert_eq!(
+        vec![expected.replace('\\', "/")],
+        resources(&container)
+            .iter()
+            .map(|r| r.replace('\\', "/"))
+            .collect::<Vec<_>>()
+    );
 }

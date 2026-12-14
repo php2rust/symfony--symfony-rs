@@ -60,7 +60,7 @@ impl Processor {
         configuration: &dyn ConfigurationInterface,
         configs: &PhpArray,
     ) -> Result<PhpArray, Error> {
-        let tree = configuration.get_config_tree_builder()?.build_tree()?;
+        let tree = configuration.build_config_tree()?;
         self.process(&tree, configs)
     }
 

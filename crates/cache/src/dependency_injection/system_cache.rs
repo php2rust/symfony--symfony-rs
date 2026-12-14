@@ -3,7 +3,8 @@
 //! `cache.adapter.system`) and `new PhpFilesAdapter(...)`, giving a
 //! [`PhpFilesAdapterObject`], `new ArrayAdapter(...)`, `new
 //! FilesystemAdapter(...)` (with a [`MarshallerObject`] from `new
-//! DefaultMarshaller(...)`), giving a [`FilesystemAdapterObject`], and
+//! DefaultMarshaller(...)`), giving a [`FilesystemAdapterObject`],
+//! `new TagAwareAdapter(...)`, giving a [`TagAwareAdapterObject`], and
 //! `PhpArrayAdapter::create($file, $fallbackPool)` (the factory of
 //! `validator.mapping.cache.adapter`), giving a [`PhpArrayAdapterObject`]
 //! over one of those pools. A logger argument is a container object:
@@ -33,6 +34,7 @@ use crate::marshaller::{
 use crate::null_adapter::{NullAdapter, NullAdapterObject};
 use crate::php_array_adapter::{PhpArrayAdapter, PhpArrayAdapterObject};
 use crate::php_files_adapter::{self, PhpFilesAdapter, PhpFilesAdapterObject};
+use crate::tag_aware_adapter::{TagAwareAdapter, TagAwareAdapterObject};
 
 fn argument(arguments: &PhpArray, i: i64, name: &str) -> Option<Value> {
     arguments
@@ -57,6 +59,21 @@ fn error(e: &psr_cache::Throwable) -> Error {
         Some(e) => Error::new(ErrorKind::Other(e.class().to_owned()), e.message.clone()),
         None => Error::logic(e.to_string()),
     }
+}
+
+/// `ParameterNormalizer::normalizeDuration($duration)`.
+fn normalize_duration(arguments: &PhpArray) -> Result<Value, Error> {
+    let duration = argument(arguments, 0, "duration")
+        .and_then(|v| v.to_php_string())
+        .unwrap_or_default();
+    crate::parameter_normalizer::normalize_duration(&duration)
+        .map(Value::Int)
+        .map_err(|message| {
+            Error::new(
+                ErrorKind::Other("InvalidArgumentException".to_owned()),
+                message,
+            )
+        })
 }
 
 fn object(adapter: PhpFilesAdapter) -> Value {
@@ -150,6 +167,33 @@ fn new_filesystem_tag_aware_adapter(arguments: &PhpArray) -> Result<Value> {
     )))
 }
 
+/// `new TagAwareAdapter(AdapterInterface $itemsPool, ?AdapterInterface
+/// $tagsPool = null, float $knownTagVersionsTtl = 0.15)`: each pool one
+/// made here.
+fn new_tag_aware_adapter(arguments: &PhpArray) -> Result<Value> {
+    let pool_argument = |value: &Value| {
+        pool_of(value).ok_or_else(|| {
+            Error::logic(format!(
+                "A pool of type \"{}\" is not ported: TagAwareAdapter takes the pools this crate makes.",
+                value.debug_type()
+            ))
+        })
+    };
+    let pool = argument(arguments, 0, "itemsPool").unwrap_or_default();
+    let items = pool_argument(&pool)?;
+    let tags = argument(arguments, 1, "tagsPool").filter(|v| !v.is_null());
+    let tags_pool = tags.as_ref().map(pool_argument).transpose()?;
+    let ttl = argument(arguments, 2, "knownTagVersionsTtl")
+        .filter(|v| !v.is_null())
+        .map(|v| php_value::ops::to_float(&v));
+    let adapter = TagAwareAdapter::new(items, tags_pool, ttl);
+    Ok(Value::new_object(TagAwareAdapterObject {
+        adapter: Arc::new(adapter),
+        tags: tags.unwrap_or_else(|| pool.clone()),
+        pool,
+    }))
+}
+
 /// `new NullAdapter()`.
 #[expect(
     clippy::unnecessary_wraps,
@@ -216,7 +260,8 @@ fn new_array_adapter(arguments: &PhpArray) -> Result<Value> {
 }
 
 /// The pool a container value is: a `PhpFilesAdapter`, an `ArrayAdapter`,
-/// a `FilesystemAdapter`, a `FilesystemTagAwareAdapter`, a `ChainAdapter`,
+/// a `FilesystemAdapter`, a `FilesystemTagAwareAdapter`, a `ChainAdapter`, a
+/// `TagAwareAdapter`,
 /// a `NullAdapter` or a `PhpArrayAdapter` made here.
 pub fn pool_of(value: &Value) -> Option<Arc<dyn AdapterInterface>> {
     #[cfg(feature = "data-collector")]
@@ -238,6 +283,9 @@ pub fn pool_of(value: &Value) -> Option<Arc<dyn AdapterInterface>> {
     }
     if let Some(pool) = object.downcast_ref::<ChainAdapterObject>() {
         return Some(pool.0.clone());
+    }
+    if let Some(pool) = object.downcast_ref::<TagAwareAdapterObject>() {
+        return Some(pool.adapter.clone());
     }
     if object.downcast_ref::<NullAdapterObject>().is_some() {
         return Some(Arc::new(NullAdapter::new()));
@@ -295,35 +343,60 @@ fn add_constructor(
     registry.add_class(metadata);
 }
 
+/// `metadata` with the static method `name` implemented by
+/// `implementation`: the recorded method if there is one, else a public
+/// one returning `return_type`.
+fn with_static_method(
+    mut metadata: ClassMetadata,
+    name: &str,
+    return_type: &str,
+    implementation: fn(&PhpArray) -> Result<Value>,
+) -> ClassMetadata {
+    let method = MethodMetadata::public(name)
+        .with_static(true)
+        .with_return_type(return_type)
+        .with_implementation(implementation);
+    match metadata
+        .methods
+        .iter_mut()
+        .find(|m| m.name.eq_ignore_ascii_case(name))
+    {
+        Some(recorded) => recorded.implementation = method.implementation,
+        None => metadata.methods.push(method),
+    }
+    metadata
+}
+
 /// Registers `AbstractAdapter::createSystemCache()`,
 /// `PhpArrayAdapter::create()` and the constructors of `PhpFilesAdapter`,
 /// `ArrayAdapter`, `FilesystemAdapter`, `FilesystemTagAwareAdapter`,
-/// `NullAdapter`, `ChainAdapter` and `DefaultMarshaller`; the metadata the registry already has (recorded from PHP)
+/// `NullAdapter`, `ChainAdapter`, `TagAwareAdapter` and `DefaultMarshaller`; the metadata the registry already has (recorded from PHP)
 /// is kept.
 pub fn register_classes(registry: &mut ClassRegistry) {
     #[cfg(feature = "data-collector")]
     super::data_collector_services::register_classes(registry);
-    let mut abstract_adapter = registry.class(abstract_adapter::CLASS).map_or_else(
+    let abstract_adapter = registry.class(abstract_adapter::CLASS).map_or_else(
         || ClassMetadata::class(abstract_adapter::CLASS).with_abstract(true),
         |c| (*c).clone(),
     );
-    let implementation = MethodMetadata::default()
-        .with_implementation(create_system_cache)
-        .implementation;
-    match abstract_adapter
-        .methods
-        .iter_mut()
-        .find(|m| m.name.eq_ignore_ascii_case("createSystemCache"))
-    {
-        Some(method) => method.implementation = implementation,
-        None => abstract_adapter.methods.push(
-            MethodMetadata::public("createSystemCache")
-                .with_static(true)
-                .with_return_type("Symfony\\Component\\Cache\\Adapter\\AdapterInterface")
-                .with_implementation(create_system_cache),
-        ),
-    }
-    registry.add_class(abstract_adapter);
+    registry.add_class(with_static_method(
+        abstract_adapter,
+        "createSystemCache",
+        "Symfony\\Component\\Cache\\Adapter\\AdapterInterface",
+        create_system_cache,
+    ));
+    let normalizer = registry
+        .class(crate::parameter_normalizer::CLASS)
+        .map_or_else(
+            || ClassMetadata::class(crate::parameter_normalizer::CLASS),
+            |c| (*c).clone(),
+        );
+    registry.add_class(with_static_method(
+        normalizer,
+        "normalizeDuration",
+        "int",
+        normalize_duration,
+    ));
 
     add_constructor(
         registry,
@@ -347,6 +420,16 @@ pub fn register_classes(registry: &mut ClassRegistry) {
         &[super::PRUNEABLE_INTERFACE],
         new_filesystem_tag_aware_adapter,
     );
+    add_constructor(
+        registry,
+        TagAwareAdapter::CLASS,
+        None,
+        &[
+            "Symfony\\Component\\Cache\\Adapter\\TagAwareAdapterInterface",
+            super::PRUNEABLE_INTERFACE,
+        ],
+        new_tag_aware_adapter,
+    );
     add_constructor(registry, NullAdapter::CLASS, None, &[], new_null_adapter);
     add_constructor(
         registry,
@@ -364,7 +447,7 @@ pub fn register_classes(registry: &mut ClassRegistry) {
     );
 
     let class = PhpArrayAdapter::<SharedAdapter>::CLASS;
-    let mut php_array = registry.class(class).map_or_else(
+    let php_array = registry.class(class).map_or_else(
         || {
             ClassMetadata::class(class).with_interfaces(&[
                 "Symfony\\Component\\Cache\\Adapter\\AdapterInterface",
@@ -375,23 +458,12 @@ pub fn register_classes(registry: &mut ClassRegistry) {
         },
         |c| (*c).clone(),
     );
-    let implementation = MethodMetadata::default()
-        .with_implementation(create_php_array_adapter)
-        .implementation;
-    match php_array
-        .methods
-        .iter_mut()
-        .find(|m| m.name.eq_ignore_ascii_case("create"))
-    {
-        Some(method) => method.implementation = implementation,
-        None => php_array.methods.push(
-            MethodMetadata::public("create")
-                .with_static(true)
-                .with_return_type("Psr\\Cache\\CacheItemPoolInterface")
-                .with_implementation(create_php_array_adapter),
-        ),
-    }
-    registry.add_class(php_array);
+    registry.add_class(with_static_method(
+        php_array,
+        "create",
+        "Psr\\Cache\\CacheItemPoolInterface",
+        create_php_array_adapter,
+    ));
 
     // the parents and interfaces named above, unless recorded
     for interface in [
