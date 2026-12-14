@@ -11,14 +11,13 @@
 //! gives the `AbstractBrowser`; [`KernelBrowserMethods`] holds the
 //! methods upstream adds to it. `gc_collect_cycles()` has no counterpart:
 //! a service is dropped when the container forgets it. `loginUser()`
-//! takes a [`UserRef`] (a `UserInterface` by its type), and the token it
-//! serializes always serializes. Not ported: `getProfile()` of a kernel
+//! takes a [`UserRef`] (a `UserInterface` by its type). Not ported: `getProfile()` of a kernel
 //! with a profiler (no `profiler` service) and the insulated
 //! `doRequestInProcess()`.
 
 use std::sync::Arc;
 
-use php_value::serialize::serialize;
+use php_value::serialize::try_serialize;
 use php_value::{PhpArray, Thrown, Value};
 use symfony_browser_kit::{
     AbstractBrowser, Client, Cookie, CookieJar, Error, History, Request, Response,
@@ -35,6 +34,7 @@ use symfony_http_kernel::profiler::services::{ProfileObject, ProfilerObject};
 use symfony_security_core::authentication::token::abstract_token::AbstractTokenSubclass as _;
 use symfony_security_core::authentication::token::token_interface::token_value;
 use symfony_security_core::user::UserRef;
+use symfony_security_core::user::user_interface::user_value;
 
 use crate::test::{TestBrowserToken, TestContainer};
 
@@ -259,7 +259,9 @@ pub trait KernelBrowserMethods {
     ///
     /// # Errors
     ///
-    /// What the container, the token storage or the session throws.
+    /// What the container, the token storage or the session throws; a
+    /// `LogicException` when `serialize()` of the token throws (an object
+    /// of a class that refuses it, in the user).
     fn login_user(
         &mut self,
         user: UserRef,
@@ -394,6 +396,7 @@ impl KernelBrowserMethods for AbstractBrowser<KernelBrowser> {
         firewall_context: &str,
         token_attributes: PhpArray,
     ) -> Result<(), Error> {
+        let user_value = user_value(&user);
         let token = TestBrowserToken::new(user.get_roles(), Some(user), firewall_context);
         token.abstract_token().set_attributes(token_attributes);
         let token = token_value(&token.into_ref());
@@ -406,16 +409,45 @@ impl KernelBrowserMethods for AbstractBrowser<KernelBrowser> {
             return Ok(());
         };
 
+        let serialized = try_serialize(&token).map_err(|e| not_serializable(&user_value, e))?;
         session
             .set(
                 &format!("_security_{firewall_context}"),
-                Value::String(serialize(&token)),
+                Value::String(serialized),
             )
             .map_err(|e| session_error(&e))?;
         session.save().map_err(|e| session_error(&e))?;
 
         Ok(())
     }
+}
+
+/// The `LogicException` `loginUser()` throws when `serialize()` of the
+/// token threw `previous`: its hint depends on whether the user's class
+/// has `__serialize()`.
+fn not_serializable(user: &Value, previous: Thrown) -> Error {
+    let has_magic_serialize = user.as_object().is_some_and(|user| {
+        user.magic_serialize().is_some()
+            || user
+                .methods()
+                .iter()
+                .any(|m| m.eq_ignore_ascii_case("__serialize"))
+    });
+    let hint = if has_magic_serialize {
+        "Review the \"__serialize()\" implementation to exclude any fields that cannot or should not be persisted there"
+    } else {
+        "Implement \"__serialize()\"/\"__unserialize()\" to control what is serialized into the session, and exclude any fields that should not be persisted there"
+    };
+    let mut thrown = Thrown::new(
+        "LogicException",
+        format!(
+            "Cannot store the security token in the session: the user object of class \"{}\" (or one of its referenced objects) is not serializable. {hint} (e.g. Doctrine relations). See https://symfony.com/doc/current/security.html#understanding-how-users-are-refreshed-from-the-session for details.",
+            user.as_object().map_or("", |user| user.class())
+        ),
+        0,
+    );
+    thrown.previous = Some(Box::new(previous));
+    Error::Thrown(thrown)
 }
 
 /// An http-foundation error as browser-kit passes it on.
