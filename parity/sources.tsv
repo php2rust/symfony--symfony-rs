@@ -2768,6 +2768,7 @@ crates/json-streamer/src/exception.rs	symfony/json-streamer	Exception/NotEncodab
 crates/json-streamer/src/exception.rs	symfony/json-streamer	Exception/RuntimeException.php	20acdd40b0e2f1703b522a045488e9a494c7601d
 crates/json-streamer/src/exception.rs	symfony/json-streamer	Exception/UnexpectedValueException.php	20acdd40b0e2f1703b522a045488e9a494c7601d
 crates/json-streamer/src/exception.rs	symfony/json-streamer	Exception/UnsupportedException.php	20acdd40b0e2f1703b522a045488e9a494c7601d
+crates/json-streamer/src/json_stream_writer.rs	symfony/json-streamer	JsonStreamWriter.php	20acdd40b0e2f1703b522a045488e9a494c7601d
 crates/json-streamer/src/mapping/generic_type_property_metadata_loader.rs	symfony/json-streamer	Mapping/GenericTypePropertyMetadataLoader.php	20acdd40b0e2f1703b522a045488e9a494c7601d
 crates/json-streamer/src/mapping/property_metadata.rs	symfony/json-streamer	Mapping/PropertyMetadata.php	20acdd40b0e2f1703b522a045488e9a494c7601d
 crates/json-streamer/src/mapping/property_metadata_loader.rs	symfony/json-streamer	Mapping/PropertyMetadataLoader.php	20acdd40b0e2f1703b522a045488e9a494c7601d
@@ -2799,6 +2800,7 @@ crates/json-streamer/tests/attribute/value_transformer_test.rs	symfony/json-stre
 crates/json-streamer/tests/data_model/read/composite_node_test.rs	symfony/json-streamer	Tests/DataModel/Read/CompositeNodeTest.php	20acdd40b0e2f1703b522a045488e9a494c7601d
 crates/json-streamer/tests/data_model/write/composite_node_test.rs	symfony/json-streamer	Tests/DataModel/Write/CompositeNodeTest.php	20acdd40b0e2f1703b522a045488e9a494c7601d
 crates/json-streamer/tests/data_model/write/object_node_test.rs	symfony/json-streamer	Tests/DataModel/Write/ObjectNodeTest.php	20acdd40b0e2f1703b522a045488e9a494c7601d
+crates/json-streamer/tests/json_stream_writer_test.rs	symfony/json-streamer	Tests/JsonStreamWriterTest.php	20acdd40b0e2f1703b522a045488e9a494c7601d
 crates/json-streamer/tests/mapping/generic_type_property_metadata_loader_test.rs	symfony/json-streamer	Tests/Mapping/GenericTypePropertyMetadataLoaderTest.php	20acdd40b0e2f1703b522a045488e9a494c7601d
 crates/json-streamer/tests/mapping/property_metadata_loader_test.rs	symfony/json-streamer	Tests/Mapping/PropertyMetadataLoaderTest.php	20acdd40b0e2f1703b522a045488e9a494c7601d
 crates/json-streamer/tests/mapping/read/attribute_property_metadata_loader_test.rs	symfony/json-streamer	Tests/Mapping/Read/AttributePropertyMetadataLoaderTest.php	20acdd40b0e2f1703b522a045488e9a494c7601d

@@ -117,7 +117,7 @@ impl StreamWriterGenerator {
         }
     }
 
-    fn ids(&self) -> Arc<ValueObjectTransformerIds> {
+    pub(crate) fn ids(&self) -> Arc<ValueObjectTransformerIds> {
         Arc::clone(
             self.value_object_transformer_ids
                 .lock()

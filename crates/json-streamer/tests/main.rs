@@ -15,6 +15,7 @@ mod bodies;
 mod data_model;
 mod declared;
 mod fixtures;
+mod json_stream_writer_test;
 mod mapping;
 mod read;
 mod support;

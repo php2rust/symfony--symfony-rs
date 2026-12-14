@@ -107,10 +107,6 @@ impl PropertyValueTransformerInterface for DivideStringAndCastToIntValueTransfor
     }
 }
 
-#[expect(
-    dead_code,
-    reason = "used by the JsonStreamWriter and JsonStreamReader tests of the next stage"
-)]
 /// `HeightValueObjectTransformer`.
 pub struct HeightValueObjectTransformer;
 
