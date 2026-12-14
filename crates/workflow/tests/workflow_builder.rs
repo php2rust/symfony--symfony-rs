@@ -158,3 +158,38 @@ pub fn create_workflow_with_same_name_back_transition() -> Definition {
         ],
     )
 }
+
+pub fn create_workflow_with_metadata_edge_cases() -> Definition {
+    let t3 = transition("t3", ["c"], ["d"]);
+    let transitions = vec![
+        transition("t1", ["a"], ["b"]),
+        transition("t2", ["b"], ["c"]),
+        t3.clone(),
+    ];
+    let places = php_array![
+        // bg_color only, no description
+        "b" => php_array!["bg_color" => "Orange"],
+        // description only, no bg_color
+        "c" => php_array!["description" => "A <bold> description with \"special\" chars & entities"],
+        // multiline description with bg_color
+        "d" => php_array!["bg_color" => "Lime", "description" => "First line\nSecond line"],
+    ];
+    let store = InMemoryMetadataStore::new(
+        PhpArray::new(),
+        places,
+        vec![(
+            t3,
+            metadata(&[
+                ("bg_color", "LightCoral"),
+                ("description", "Transition description"),
+            ]),
+        )],
+    );
+    Definition::new(
+        range('a', 'd'),
+        transitions,
+        InitialPlaces::None,
+        Some(Arc::new(store)),
+    )
+    .unwrap()
+}

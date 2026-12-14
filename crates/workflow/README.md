@@ -41,9 +41,13 @@ metadata is kept by transition identity, as upstream's
 | `Registry`, `InstanceOfSupportStrategy` (a closure is a strategy too) | `Registry.php`, `SupportStrategy/*.php` | RegistryTest, InstanceOfSupportStrategyTest |
 | `WorkflowValidator`, `StateMachineValidator` | `Validator/*.php` | WorkflowValidatorTest, StateMachineValidatorTest |
 | `AuditTrailListener` (an event subscriber with a PSR-3 logger) | `EventListener/AuditTrailListener.php` | AuditTrailListenerTest |
+| `GraphvizDumper`, `StateMachineGraphvizDumper` (node ids by `hash('sha1')`, `addslashes()`, `htmlspecialchars()` with `ENT_XML1`, metadata as `json_encode()`, the listeners as metadata), `MermaidDumper`, `PlantUmlDumper` | `Dumper/*.php` | GraphvizDumperTest, StateMachineGraphvizDumperTest, MermaidDumperTest, PlantUmlDumperTest (assertions recorded from the upstream tests: `scripts/record.sh workflow-dumpers`) |
+| `GuardListener` with `GuardExpression` and the workflow `ExpressionLanguage` (`is_granted()`, `is_valid()`) on security-core's expression language, the token, the user and the reachable role names (feature `security`). The `validator` variable is a `GuardValidatorObject`: what `is_valid()` needs of a validator (`count($validator->validate(...))`) | `EventListener/GuardListener.php`, `EventListener/ExpressionLanguage.php`, `EventListener/GuardExpression.php` | GuardListenerTest |
 | The listener attributes (`#[AsGuardListener]` and the others) as `AsListener` with a `Kind` | `Attribute/*.php` | AsListenerTest |
 
-Not ported yet: the dumpers (Graphviz, Mermaid, PlantUML), `GuardListener`
-(expression language and security), `TraceableWorkflow`,
-`WorkflowDataCollector`, `ListenerExtractor`, `WorkflowDumpCommand` and the
-dependency-injection passes.
+| `TraceableWorkflow` (each call timed with a `Stopwatch`; a call records its arguments, the marking before `apply()`, and what was returned or the class and message of what was thrown), `ListenerExtractor` (the listener titles; `file` is always `null`, as listeners are Rust code) | `Debug/*.php` | TraceableWorkflowTest, ListenerExtractorTest |
+| `WorkflowDataCollector` (the Mermaid dump, the calls cloned with the collector's casters, the listeners; feature `data-collector`) | `DataCollector/WorkflowDataCollector.php` | WorkflowDataCollectorTest |
+| `workflow:dump` (`WorkflowDumpCommand`; the workflows are a list of names and factories; feature `console`) | `Command/WorkflowDumpCommand.php` | WorkflowDumpCommandTest |
+| `WorkflowGuardListenerPass`, `WorkflowValidatorPass` (`new $validatorClass()` is the class registry's constructor), `WorkflowDebugPass`, and the run-time constructors of `Arc`, `Transition`, `Definition`, `InMemoryMetadataStore` (over an `SplObjectStorage`) and the validators (feature `dependency-injection`) | `DependencyInjection/*.php` | WorkflowGuardListenerPassTest, WorkflowValidatorPassTest, FrameworkBundle's `testWorkflows` and `testWorkflowAreValidated` |
+
+All 161 upstream tests are ported.

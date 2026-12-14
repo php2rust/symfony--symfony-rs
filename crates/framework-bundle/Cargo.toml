@@ -99,6 +99,9 @@ symfony-http-client = { path = "../http-client", features = ["dependency-injecti
 # The mailer and messenger services (mailer.php, messenger.php) and
 # MailerAssertionsTrait.
 symfony-mailer = { path = "../mailer", features = ["dependency-injection", "data-collector"] }
+# The workflow compiler passes and the classes of a workflow definition
+# (WorkflowValidatorPass builds the definitions).
+symfony-workflow = { path = "../workflow", features = ["dependency-injection"] }
 symfony-messenger = { path = "../messenger", features = ["data-collector"] }
 # The traces of HttpClientAssertionsTrait (src/test/http_client_assertions.rs)
 # are var-dumper Data; also PHPUnit's assertStringMatchesFormat() in
