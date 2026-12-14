@@ -50,6 +50,7 @@ included, with 0 failed and 3 ignored (December 8, 2026, after
 | [`symfony-object-mapper`](crates/object-mapper/README.md) | `symfony/object-mapper` | Object to object mapping with `#[Map]` (targets, sources, conditions, transforms, class maps, lazy nested objects), the conditions, `MapCollection`, `ReverseMappingPass` (feature `dependency-injection`), and the small PHP class runtime the mapped objects live in |
 | [`symfony-scheduler`](crates/scheduler/README.md) | `symfony/scheduler` | Recurring messages and their triggers (periodical, cron with hashed expressions, callback, jitter, excluded times), `Schedule`, the `Checkpoint` shared by workers through a lock and a cache, `MessageGenerator`, `Scheduler` with its events, the Messenger transport and event listener, the trigger normalizer, `AddScheduleMessengerPass` and `debug:scheduler` |
 | [`symfony-json-streamer`](crates/json-streamer/README.md) | `symfony/json-streamer` | JSON streams: JsonStreamWriter and JsonStreamReader (they run the data model), the generated PHP files, the cache warmer and the compiler passes |
+| [`symfony-notifier`](crates/notifier/README.md) | `symfony/notifier` | Notifications, the chat, SMS, push, desktop, e-mail (feature `mailer`) and browser (feature `http-foundation`) channels, the channel policy, `Notifier`, `Chatter` and `Texter`, the messages, DSNs, the null, failover and round-robin transports, `Transports`, the events, the listeners and the test constraints |
 | [`symfony-workflow`](crates/workflow/README.md) | `symfony/workflow` | Workflows and state machines: `Definition`, `Marking`, arcs with weights, the guard and transition events, transition blockers, `MethodMarkingStore`, `Registry`, the validators, `AuditTrailListener`, the listener attributes, the Graphviz, Mermaid and PlantUML dumpers, `GuardListener` (feature `security`), `TraceableWorkflow`, `ListenerExtractor`, the compiler passes and run-time constructors (feature `dependency-injection`), `WorkflowDataCollector` (feature `data-collector`), `workflow:dump` (feature `console`) |
 | [`symfony-config`](crates/config/README.md) | `symfony/config` | Definition, Builder, dumpers, XmlUtils, loaders, resources, ConfigCache |
 | `symfony-console` | `symfony/console` | The Yaml and Dotenv commands use the [workspace Console crate](crates/console) |
@@ -289,6 +290,7 @@ percentage; later changes are authoritative in `parity/`):
 | symfony/mailer | 125 | 124 | 1 | 0 |
 | symfony/mime | 395 | 379 | 16 | 0 |
 | symfony/monolog-bridge | 75 | 0 | 0 | 75 |
+| symfony/notifier | 77 | 76 | 1 | 0 |
 | symfony/object-mapper | 109 | 109 | 0 | 0 |
 | symfony/options-resolver | 234 | 234 | 0 | 0 |
 | symfony/password-hasher | 87 | 63 | 0 | 24 |
@@ -319,7 +321,7 @@ percentage; later changes are authoritative in `parity/`):
 | symfony/web-profiler-bundle | 90 | 0 | 0 | 90 |
 | symfony/workflow | 161 | 161 | 0 | 0 |
 | symfony/yaml | 342 | 341 | 1 | 0 |
-| **Total** | **23,268** | **18,359** | **545** | **4,364** |
+| **Total** | **23,345** | **18,435** | **546** | **4,364** |
 
 The packages that moved to their own php2rust repositories keep their test
 manifests there. Snapshot of those manifests, December 10, 2026 (each
