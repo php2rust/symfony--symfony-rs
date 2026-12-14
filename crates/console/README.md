@@ -14,6 +14,7 @@ refer to the symfony-rs plan, where this crate came from.
 | The null formatter and style (format nothing, keep no style) | `Formatter/NullOutputFormatter.php`, `Formatter/NullOutputFormatterStyle.php` | NullOutputFormatterTest (6 of 6), NullOutputFormatterStyleTest (4 of 4) |
 | ConsoleLogger: PSR-3 levels to verbosities and formats, the error output of a `ConsoleOutput` for error levels, `hasErrored()`, context interpolation | `Logger/ConsoleLogger.php` | ConsoleLoggerTest (8 of 9, 1 `n/a`: psr-log's levels are a closed enum) |
 | Completion outputs for bash, fish and zsh | `Completion/Output/*.php` | BashCompletionOutputTest, FishCompletionOutputTest, ZshCompletionOutputTest (2 of 2 each) |
+| The `_complete` command: the API version check, the shell's completion output (bash, fish, zsh and added ones), the completion input bound to the application's and then the command's definition, command names (shortcut names expanded), option names, the command's own suggestions or the application's | `Command/CompleteCommand.php` | CompleteCommandTest (6 of 6), DumpCompletionCommandTest (1 of 1) |
 | Style stack: push, pop, pop to a matching style, nesting errors | `Formatter/OutputFormatterStyleStack.php` | OutputFormatterStyleStackTest (5 of 5) |
 | Output: verbosity levels and per-message verbosity, `OUTPUT_NORMAL` / `RAW` / `PLAIN` (PHP's `strip_tags()` written from the manual), decoration, buffered and stream outputs, color support detection (`NO_COLOR`, `FORCE_COLOR`, TTY, `TERM`) | `Output/Output.php`, `Output/StreamOutput.php`, `Output/BufferedOutput.php` | OutputTest (11 of 11), StreamOutputTest (4 of 6, 2 `n/a`); `strip_tags()` on 6,137 calls recorded from PHP |
 | Input: arguments and options (modes, defaults, shortcuts, negation, suggested values, deprecations), definitions and synopsis, ArrayInput and ArgvInput parsing (tokens from a list or `$_SERVER['argv']`), `getFirstArgument()`, `hasParameterOption()` / `getParameterOption()`, `getRawTokens()`, `__toString()`, `unparse()`; CompletionInput: tokens from a list or a string, what is being completed | `Input/*.php`, `Completion/CompletionInput.php`, `Completion/CompletionSuggestions.php`, `Completion/Suggestion.php` | InputArgumentTest (15 of 15), InputOptionTest (24 of 24), InputDefinitionTest (32 of 32), InputTest (11 of 12), ArrayInputTest (8 of 8), ArgvInputTest (23 of 23), CompletionInputTest (5 of 5) |
@@ -112,16 +113,16 @@ refer to the symfony-rs plan, where this crate came from.
   are not built before the command runs (the contracts dispatcher has no
   `getListeners()`), so the two tests of a signal that interrupts PHP's
   autoloader are `n/a`.
-- Not ported yet (M7): the container in Application,
-  `SingleCommandApplication` (the Uid value resolver is symfony-uid's,
+- Not ported yet (M7): `SingleCommandApplication` (the Uid value resolver is symfony-uid's,
   behind its `console` feature, and not among the default resolvers),
   question constraints (`setConstraints()` and `#[Ask(constraints: ...)]`, symfony/validator),
   `TraceableValueResolverTest` (its resolver yields from a
   generator),
-  and the `_complete` and
-  `completion` commands' work: they are registered with their names,
-  definitions and help, but running one is refused, and their suggestion
-  closures are not ported.
+  and the `completion` command's work: it is registered with its name,
+  definition, help and suggested shells, but running it is refused (it
+  needs Process).
+- `_complete`'s debug log (`SYMFONY_COMPLETION_DEBUG`) writes an
+  exception as its class and message: this port has no PHP traces.
 - `InputFile`: Rust has no safe hook that runs when the process ends, so
   the temporary files of `fromData()` are removed by `cleanup()`,
   `move()` or `InputFile::cleanup_all()`, not by a shutdown function.

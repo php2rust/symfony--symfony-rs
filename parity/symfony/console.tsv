@@ -289,13 +289,13 @@ Tests/Command/CommandTest.php	CommandTest::testSetCodeWithStaticClosure	n/a: PHP
 Tests/Command/CommandTest.php	CommandTest::testSetGetDefinition	ported	crates/console/tests/command.rs::testSetGetDefinition
 Tests/Command/CommandTest.php	CommandTest::testSetHidden	ported	crates/console/tests/command.rs::testSetHidden
 Tests/Command/CommandTest.php	CommandTest::testTheAttributeCannotBeOnBothTheClassAndItsInvokeMethod	ported	crates/console/tests/command.rs::testTheAttributeCannotBeOnBothTheClassAndItsInvokeMethod
-Tests/Command/CompleteCommandTest.php	CompleteCommandTest::testAdditionalShellSupport	pending	
-Tests/Command/CompleteCommandTest.php	CompleteCommandTest::testCompleteCommandInputDefinition	pending	
-Tests/Command/CompleteCommandTest.php	CompleteCommandTest::testCompleteCommandName	pending	
-Tests/Command/CompleteCommandTest.php	CompleteCommandTest::testInputAndCurrentOptionValidation	pending	
-Tests/Command/CompleteCommandTest.php	CompleteCommandTest::testRequiredShellOption	pending	
-Tests/Command/CompleteCommandTest.php	CompleteCommandTest::testUnsupportedShellOption	pending	
-Tests/Command/DumpCompletionCommandTest.php	DumpCompletionCommandTest::testComplete	pending	
+Tests/Command/CompleteCommandTest.php	CompleteCommandTest::testAdditionalShellSupport	ported	crates/console/tests/complete_command.rs::testAdditionalShellSupport
+Tests/Command/CompleteCommandTest.php	CompleteCommandTest::testCompleteCommandInputDefinition	ported	crates/console/tests/complete_command.rs::testCompleteCommandInputDefinition
+Tests/Command/CompleteCommandTest.php	CompleteCommandTest::testCompleteCommandName	ported	crates/console/tests/complete_command.rs::testCompleteCommandName
+Tests/Command/CompleteCommandTest.php	CompleteCommandTest::testInputAndCurrentOptionValidation	ported	crates/console/tests/complete_command.rs::testInputAndCurrentOptionValidation
+Tests/Command/CompleteCommandTest.php	CompleteCommandTest::testRequiredShellOption	ported	crates/console/tests/complete_command.rs::testRequiredShellOption
+Tests/Command/CompleteCommandTest.php	CompleteCommandTest::testUnsupportedShellOption	ported	crates/console/tests/complete_command.rs::testUnsupportedShellOption
+Tests/Command/DumpCompletionCommandTest.php	DumpCompletionCommandTest::testComplete	ported	crates/console/tests/complete_command.rs::testComplete
 Tests/Command/HelpCommandTest.php	HelpCommandTest::testComplete	ported	crates/console/tests/help_command.rs::testComplete
 Tests/Command/HelpCommandTest.php	HelpCommandTest::testExecuteForApplicationCommand	ported	crates/console/tests/help_command.rs::testExecuteForApplicationCommand
 Tests/Command/HelpCommandTest.php	HelpCommandTest::testExecuteForApplicationCommandWithXmlOption	ported	crates/console/tests/help_command.rs::testExecuteForApplicationCommandWithXmlOption
