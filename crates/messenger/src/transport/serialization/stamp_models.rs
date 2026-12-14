@@ -39,6 +39,10 @@ fn stamp(class: &str) -> ClassModel {
 
 /// The sendable stamps: what a transport carries.
 fn sendable() -> Vec<ClassModel> {
+    #[cfg_attr(
+        not(feature = "lock"),
+        expect(unused_mut, reason = "only feature lock adds a model")
+    )]
     let mut models = vec![
         stamp(BusNameStamp::CLASS)
             .promoted(PRIVATE, "string", "busName")
@@ -258,6 +262,10 @@ pub fn declare() {
 /// The models of the sendable stamps (and of `GroupSequence`), for a
 /// check against PHP's reflection.
 pub fn sendable_models() -> Vec<ClassModel> {
+    #[cfg_attr(
+        not(feature = "validator"),
+        expect(unused_mut, reason = "only feature validator adds a model")
+    )]
     let mut models = sendable();
     #[cfg(feature = "validator")]
     models.push(group_sequence());

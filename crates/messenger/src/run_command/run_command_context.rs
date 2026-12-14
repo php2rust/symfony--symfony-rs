@@ -4,6 +4,8 @@
 //!
 //! Upstream: symfony/console Messenger/RunCommandContext.php
 
+use php_value::{PhpArray, PhpObject, PhpString, Value};
+
 use super::RunCommandMessage;
 
 /// `RunCommandContext`: a command's message, exit code and output.
@@ -25,5 +27,33 @@ impl RunCommandContext {
             exit_code,
             output,
         }
+    }
+}
+
+impl RunCommandContext {
+    /// `RunCommandContext::class`.
+    pub const CLASS: &'static str = "Symfony\\Component\\Console\\Messenger\\RunCommandContext";
+}
+
+/// The context as a PHP object (`extends RunCommandMessage`): its public
+/// properties.
+impl PhpObject for RunCommandContext {
+    fn class(&self) -> &str {
+        Self::CLASS
+    }
+
+    fn properties(&self) -> PhpArray {
+        let mut properties = self.message.properties();
+        properties.insert("exitCode", Value::Int(self.exit_code));
+        properties.insert("output", Value::from(self.output.as_str()));
+        properties
+    }
+
+    fn to_php_string(&self) -> Option<PhpString> {
+        self.message.to_php_string()
+    }
+
+    fn instance_of(&self, class: &str) -> bool {
+        class.eq_ignore_ascii_case(RunCommandMessage::CLASS) || self.message.instance_of(class)
     }
 }

@@ -22,7 +22,6 @@ pub use failed_messages_retry_command::{
 };
 pub use failed_messages_show_command::FailedMessagesShowCommand;
 use php_value::Thrown;
-use php_value::numeric::int_cast;
 pub use setup_transports_command::SetupTransportsCommand;
 pub use stats_command::StatsCommand;
 pub use stop_workers_command::StopWorkersCommand;
@@ -47,11 +46,7 @@ pub(crate) fn console_error(error: Throwable) -> ConsoleError {
 /// A messenger exception as a PHP exception object, with its previous
 /// ones.
 pub(crate) fn thrown(error: &Throwable) -> Thrown {
-    let mut thrown = Thrown::new(error.class(), error.message(), int_cast(&error.code()));
-    thrown.previous = error
-        .previous()
-        .map(|previous| Box::new(self::thrown(&previous)));
-    thrown
+    crate::exception::to_thrown(error)
 }
 
 /// `$container->get($id)` of a service the container does not hold.

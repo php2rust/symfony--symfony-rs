@@ -918,10 +918,10 @@ Tests/Functional/RunCommandTest.php	RunCommandTest::testRunCommandIsSuccessful	p
 Tests/Functional/RunCommandTest.php	RunCommandTest::testRunCommandResolvesArgumentsFromTheContainer	ported	crates/framework-bundle/tests/run_command_test.rs::testRunCommandResolvesArgumentsFromTheContainer
 Tests/Functional/RunCommandTest.php	RunCommandTest::testRunCommandReturnsExecutionResult	ported	crates/framework-bundle/tests/run_command_test.rs::testRunCommandReturnsExecutionResult
 Tests/Functional/RunCommandTest.php	RunCommandTest::testRunCommandWithArguments	ported	crates/framework-bundle/tests/run_command_test.rs::testRunCommandWithArguments
-Tests/Functional/SchedulerTest.php	SchedulerTest::testAutoconfiguredScheduler	pending	
-Tests/Functional/SchedulerTest.php	SchedulerTest::testAutoconfiguredSchedulerCommand	pending	
-Tests/Functional/SchedulerTest.php	SchedulerTest::testScheduler	pending	
-Tests/Functional/SchedulerTest.php	SchedulerTest::testSchedulerWithCustomTransport	pending	
+Tests/Functional/SchedulerTest.php	SchedulerTest::testAutoconfiguredScheduler	ported	crates/framework-bundle/tests/scheduler_test.rs::testAutoconfiguredScheduler
+Tests/Functional/SchedulerTest.php	SchedulerTest::testAutoconfiguredSchedulerCommand	ported	crates/framework-bundle/tests/scheduler_test.rs::testAutoconfiguredSchedulerCommand
+Tests/Functional/SchedulerTest.php	SchedulerTest::testScheduler	ported	crates/framework-bundle/tests/scheduler_test.rs::testScheduler
+Tests/Functional/SchedulerTest.php	SchedulerTest::testSchedulerWithCustomTransport	ported	crates/framework-bundle/tests/scheduler_test.rs::testSchedulerWithCustomTransport
 Tests/Functional/SecurityTest.php	SecurityTest::testLoginInBetweenRequests	ported	crates/framework-bundle/tests/security_test.rs::testLoginInBetweenRequests
 Tests/Functional/SecurityTest.php	SecurityTest::testLoginUser	ported	crates/framework-bundle/tests/security_test.rs::testLoginUser
 Tests/Functional/SecurityTest.php	SecurityTest::testLoginUserMultipleRequests	ported	crates/framework-bundle/tests/security_test.rs::testLoginUserMultipleRequests

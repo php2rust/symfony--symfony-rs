@@ -368,6 +368,7 @@ impl<K: KernelSubclass> Kernel<K> {
     /// `subclass` (for `AbstractKernel::with_globals()`).
     pub fn wrap(subclass: K) -> Self {
         register_listener_resolver(kernel_listener::<K>);
+        register_kernel_resolver(kernel_interface::<K>);
         Self {
             subclass,
             state: Mutex::new(State::default()),
@@ -408,6 +409,38 @@ impl<K: KernelSubclass> Callable for KernelListener<K> {
             None => Err(UndefinedMethod::error(self.class, method)),
         }
     }
+}
+
+/// Gives the kernel of a `kernel` service value, for one kernel type.
+type KernelResolver = fn(&Value) -> Option<Arc<dyn KernelInterface>>;
+
+static KERNEL_RESOLVERS: Mutex<Vec<KernelResolver>> = Mutex::new(Vec::new());
+
+fn register_kernel_resolver(resolver: KernelResolver) {
+    let mut resolvers = KERNEL_RESOLVERS
+        .lock()
+        .unwrap_or_else(PoisonError::into_inner);
+    if !resolvers.iter().any(|r| std::ptr::fn_addr_eq(*r, resolver)) {
+        resolvers.push(resolver);
+    }
+}
+
+/// The kernel of a `kernel` service of type `AppKernel<K>`.
+fn kernel_interface<K: KernelSubclass>(service: &Value) -> Option<Arc<dyn KernelInterface>> {
+    let kernel = service.as_object()?.downcast_ref::<AppKernel<K>>()?;
+    let kernel: Arc<dyn KernelInterface> = kernel.arc().ok()?;
+    Some(kernel)
+}
+
+/// The kernel that a `kernel` service value is (`$container->get('kernel')`
+/// handed to a service's constructor), for an application kernel made
+/// by [`Kernel::create`] or [`Kernel::wrap`].
+pub fn kernel_of(service: &Value) -> Option<Arc<dyn KernelInterface>> {
+    let resolvers = KERNEL_RESOLVERS
+        .lock()
+        .unwrap_or_else(PoisonError::into_inner)
+        .clone();
+    resolvers.iter().find_map(|resolve| resolve(service))
 }
 
 /// The listener object of a `kernel` service of type `AppKernel<K>`.

@@ -145,3 +145,17 @@ pub fn from_dispatcher_error(error: Box<dyn std::error::Error + Send + Sync>) ->
         Err(error) => thrown("Exception", error.to_string()),
     }
 }
+
+/// A messenger exception as a PHP exception object, with its previous
+/// ones.
+pub fn to_thrown(error: &Throwable) -> Thrown {
+    let mut thrown = Thrown::new(
+        error.class(),
+        error.message(),
+        php_value::numeric::int_cast(&error.code()),
+    );
+    thrown.previous = error
+        .previous()
+        .map(|previous| Box::new(to_thrown(&previous)));
+    thrown
+}

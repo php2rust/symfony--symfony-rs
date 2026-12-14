@@ -6,6 +6,8 @@
 
 use std::fmt;
 
+use php_value::{PhpArray, PhpObject, PhpString, Value, php_array};
+
 /// `RunCommandMessage`: the command line to run.
 #[derive(Debug, Clone, PartialEq, Eq)]
 #[expect(
@@ -36,6 +38,9 @@ impl RunCommandMessage {
         }
     }
 
+    /// `RunCommandMessage::class`.
+    pub const CLASS: &'static str = "Symfony\\Component\\Console\\Messenger\\RunCommandMessage";
+
     /// `new RunCommandMessage($input)`: throw on failure, do not catch
     /// exceptions.
     pub fn command(input: &str) -> Self {
@@ -47,5 +52,34 @@ impl RunCommandMessage {
 impl fmt::Display for RunCommandMessage {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         f.write_str(&self.input)
+    }
+}
+
+/// The message as a PHP object: its public properties.
+impl PhpObject for RunCommandMessage {
+    fn class(&self) -> &str {
+        Self::CLASS
+    }
+
+    fn properties(&self) -> PhpArray {
+        php_array![
+            "input" => self.input.as_str(),
+            "throwOnFailure" => self.throw_on_failure,
+            "catchExceptions" => self.catch_exceptions,
+        ]
+    }
+
+    fn to_php_string(&self) -> Option<PhpString> {
+        Some(PhpString::from(self.input.as_str()))
+    }
+
+    fn instance_of(&self, class: &str) -> bool {
+        class.eq_ignore_ascii_case("Stringable")
+    }
+}
+
+impl From<RunCommandMessage> for Value {
+    fn from(message: RunCommandMessage) -> Self {
+        Self::new_object(message)
     }
 }

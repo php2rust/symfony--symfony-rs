@@ -93,6 +93,7 @@ mod routing_delegating_loader_test;
 mod routing_redirectable_compiled_url_matcher_test;
 mod routing_router_test;
 mod run_command_test;
+mod scheduler_test;
 mod secrets_command;
 mod security_recorded;
 mod security_test;

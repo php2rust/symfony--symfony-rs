@@ -104,7 +104,15 @@ symfony-mailer = { path = "../mailer", features = ["dependency-injection", "data
 symfony-workflow = { path = "../workflow", features = ["dependency-injection"] }
 # The object mapper services (object_mapper.php) and ReverseMappingPass.
 symfony-object-mapper = { path = "../object-mapper", features = ["dependency-injection"] }
-symfony-messenger = { path = "../messenger", features = ["data-collector"] }
+symfony-messenger = { path = "../messenger", features = ["data-collector", "serializer", "lock", "console"] }
+# The lock services (lock.php) and sys_get_temp_dir() of the flock store's
+# path (src/php_functions.rs).
+symfony-lock = { path = "../lock", features = ["dependency-injection"] }
+# hash('xxh64') of the flock store's path (src/php_functions.rs).
+twox-hash = { version = "2.1.5", default-features = false, features = ["xxhash64"] }
+# The scheduler services (scheduler.php), AddScheduleMessengerPass and
+# what it defines for each schedule.
+symfony-scheduler = { path = "../scheduler", features = ["dependency-injection"] }
 # The traces of HttpClientAssertionsTrait (src/test/http_client_assertions.rs)
 # are var-dumper Data; also PHPUnit's assertStringMatchesFormat() in
 # tests/container_debug_command_test.rs.

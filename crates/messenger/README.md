@@ -59,6 +59,7 @@ assert_eq!(&Value::from("done"), handled.get_result());
 | Exceptions: classes and `instanceof`, `HandlerFailedException` and `DelayedMessageHandlingException` messages, codes and `getWrappedExceptions()` (with `array_merge()` keys) | `Exception/*.php` | HandlerFailedExceptionTest |
 | Stamps: `DelayStamp` (`delayFor()` in UTC, `delayUntil()`, rounding to milliseconds), `RedeliveryStamp`, `HandledStamp`, `TransportNamesStamp`, ... | `Stamp/*.php` | DelayStampTest, RedeliveryStampTest, HandledStampTest, TransportNamesStampTest, SerializerStampTest, ValidationStampTest (1 of 2), SentToFailureTransportStampTest |
 | `RedispatchMessage`: the message (or its envelope), the transport names, `__toString()` | `Message/RedispatchMessage.php` | symfony/scheduler's SchedulerTransportTest |
+| Feature `dependency-injection`, `services::transport`: the container constructors of `TransportFactory` (factories tried in order, the transport made on first use), `SyncTransportFactory`, `InMemoryTransportFactory`, `RoutableMessageBus`, `PhpSerializer`, `Serializer`; `DeduplicateMiddleware` (feature `lock`) and `RunCommandMessage` (feature `console`) as PHP objects | `Resources/config/messenger.php` of symfony/framework-bundle | FrameworkBundle SchedulerTest |
 
 ## Differences
 
