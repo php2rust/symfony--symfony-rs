@@ -51,7 +51,8 @@ impl FormTypeInterface for ChildType {
             BuilderChild::from("name"),
             Some(text_type::CLASS),
             PhpArray::new(),
-        )
+        )?;
+        Ok(())
     }
 
     fn as_any(&self) -> &dyn Any {

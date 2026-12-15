@@ -1,12 +1,13 @@
 //! Port of FormBuilderTest.php.
 //!
-//! The tests that add a button wait for the button classes.
+//! testNoSetName is n/a: it asks `method_exists()`, and the Rust
+//! `FormBuilder` has no `set_name`, which the compiler checks.
 //!
 //! Upstream: symfony/form Tests/FormBuilderTest.php
 
 use std::sync::Arc;
 
-use php_value::PhpArray;
+use php_value::{PhpArray, Value};
 use symfony_event_dispatcher::EventDispatcher;
 use symfony_form::exception::Error;
 use symfony_form::extension::core::types::{TextType, submit_type};
@@ -48,7 +49,39 @@ fn builder() -> Result<Arc<FormBuilder>, Error> {
 
 /// `$builder->add($name, $type)`.
 fn add(builder: &FormBuilder, name: &str, type_: Option<&str>) -> Result<(), Error> {
-    builder.add(BuilderChild::Name(name.to_owned()), type_, PhpArray::new())
+    builder.add(BuilderChild::Name(name.to_owned()), type_, PhpArray::new())?;
+    Ok(())
+}
+
+#[test]
+fn testAddWithGuessFluent() -> Result<(), Error> {
+    let root_form_builder = FormBuilder::new(
+        Some("name"),
+        Some("stdClass"),
+        Arc::new(EventDispatcher::new()),
+        factory(),
+        PhpArray::new(),
+    )?;
+    let child_form_builder =
+        root_form_builder.add(BuilderChild::from("foo"), None, PhpArray::new())?;
+    assert!(std::ptr::addr_eq(
+        std::ptr::from_ref(child_form_builder),
+        Arc::as_ptr(&root_form_builder)
+    ));
+    Ok(())
+}
+
+#[test]
+fn testAddIsFluent() -> Result<(), Error> {
+    let builder = builder()?;
+    let mut options = PhpArray::new();
+    options.insert("bar", Value::from("baz"));
+    let returned = builder.add(BuilderChild::from("foo"), Some(TEXT_TYPE), options)?;
+    assert!(std::ptr::addr_eq(
+        std::ptr::from_ref(returned),
+        Arc::as_ptr(&builder)
+    ));
+    Ok(())
 }
 
 #[test]

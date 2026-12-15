@@ -84,7 +84,8 @@ impl FormTypeInterface for RepeatedType {
             BuilderChild::from(string_option(options, "second_name")?.as_str()),
             Some(&type_),
             php::array_merge(&[&child_options, &second_options, &default_options]),
-        )
+        )?;
+        Ok(())
     }
 
     fn configure_options(&self, resolver: &OptionsResolver) -> Result<(), Error> {

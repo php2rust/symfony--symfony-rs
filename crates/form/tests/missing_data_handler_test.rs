@@ -46,7 +46,8 @@ fn create_compound(name: &str, options: PhpArray) -> Result<Arc<FormBuilder>> {
 /// `$parent->add($child)`.
 fn add(parent: &FormBuilder, child: Arc<FormBuilder>) -> Result {
     let child: FormBuilderRef = child;
-    parent.add(BuilderChild::Builder(child), None, PhpArray::new())
+    parent.add(BuilderChild::Builder(child), None, PhpArray::new())?;
+    Ok(())
 }
 
 #[test]

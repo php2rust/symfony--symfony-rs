@@ -44,7 +44,8 @@ impl FormTypeInterface for CheckboxCollectionEntryType {
             BuilderChild::from("active"),
             Some(checkbox_type::CLASS),
             arr!["required" => false],
-        )
+        )?;
+        Ok(())
     }
 
     fn as_any(&self) -> &dyn Any {
@@ -81,7 +82,8 @@ impl FormTypeInterface for ItemFileType {
             BuilderChild::from("file"),
             Some(file_type::CLASS),
             PhpArray::new(),
-        )
+        )?;
+        Ok(())
     }
 
     fn as_any(&self) -> &dyn Any {

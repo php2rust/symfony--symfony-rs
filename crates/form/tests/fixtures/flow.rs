@@ -356,7 +356,8 @@ impl FormTypeInterface for UserSignUpNavigatorType {
                 "clear_submission" => true,
                 "include_if" => list!["professional"],
             ],
-        )
+        )?;
+        Ok(())
     }
 
     fn configure_options(&self, resolver: &OptionsResolver) -> Result<(), Error> {
