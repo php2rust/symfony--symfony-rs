@@ -11,7 +11,7 @@ use std::sync::Arc;
 
 use php_value::{PhpArray, Value};
 use symfony_dependency_injection::class_metadata::ClassRegistry;
-use symfony_event_dispatcher::dependency_injection::CallableObject;
+use symfony_event_dispatcher::dependency_injection::{CallableObject, full_dispatcher_of};
 use symfony_http_kernel::services::argument;
 use symfony_password_hasher::PasswordHasherFactoryInterface;
 use symfony_security_core::Error as SecurityError;
@@ -27,13 +27,18 @@ use symfony_security_http::event_listener::{
     csrf_protection_listener, password_migrating_listener, session_strategy_listener,
     user_checker_listener, user_provider_listener,
 };
+use symfony_security_http::firewall::switch_user_listener::SwitchUserListener;
+use symfony_security_http::http_utils::UrlGenerator;
 use symfony_security_http::session::{
     SessionAuthenticationStrategy, SessionAuthenticationStrategyInterface,
 };
 
 use super::logout::clearable_storage_of;
 use super::object::ServiceObject;
-use super::{add, iterable, required, string, subscriber, user_provider_of};
+use super::{
+    access_decision_manager_of, add, container_error, iterable, listener, logger, optional,
+    required, router, string, subscriber, token_storage_argument, user_provider_of,
+};
 
 /// `PasswordHasherFactoryInterface::class`.
 const PASSWORD_HASHER_FACTORY_INTERFACE: &str =
@@ -103,8 +108,71 @@ fn hasher_factory(
     )
 }
 
+/// `SwitchUserListener::class`.
+const SWITCH_USER_LISTENER: &str =
+    "Symfony\\Component\\Security\\Http\\Firewall\\SwitchUserListener";
+
+/// `new SwitchUserListener(...)` (`security.authentication.switchuser_listener`).
+fn switch_user_listener(arguments: &PhpArray) -> symfony_dependency_injection::Result<Value> {
+    let class = SWITCH_USER_LISTENER;
+    let token_storage = token_storage_argument(arguments, class, 0)?;
+    let provider = required(
+        arguments,
+        class,
+        1,
+        "provider",
+        "Symfony\\Component\\Security\\Core\\User\\UserProviderInterface",
+        user_provider_of,
+    )?;
+    let checker = required(
+        arguments,
+        class,
+        2,
+        "userChecker",
+        USER_CHECKER_INTERFACE,
+        user_checker_of,
+    )?;
+    let firewall_name = string(arguments, 3, "firewallName").unwrap_or_default();
+    let manager = required(
+        arguments,
+        class,
+        4,
+        "accessDecisionManager",
+        "Symfony\\Component\\Security\\Core\\Authorization\\AccessDecisionManagerInterface",
+        access_decision_manager_of,
+    )?;
+    let dispatcher = optional(
+        arguments,
+        class,
+        8,
+        "dispatcher",
+        "Symfony\\Contracts\\EventDispatcher\\EventDispatcherInterface",
+        full_dispatcher_of,
+    )?;
+    let url_generator =
+        router(arguments, 10, "urlGenerator").map(|router| router as Arc<dyn UrlGenerator>);
+    let target_route = string(arguments, 11, "targetRoute");
+    let switch_user =
+        SwitchUserListener::new(token_storage, provider, checker, &firewall_name, manager)
+            .map_err(|e| container_error(&e))?
+            .with_logger(logger(&argument(arguments, 5, "logger")))
+            .with_username_parameter(
+                &string(arguments, 6, "usernameParameter")
+                    .unwrap_or_else(|| "_switch_user".to_owned()),
+            )
+            .with_role(
+                &string(arguments, 7, "role")
+                    .unwrap_or_else(|| "ROLE_ALLOWED_TO_SWITCH".to_owned()),
+            )
+            .with_dispatcher(dispatcher)
+            .with_stateless(argument(arguments, 9, "stateless").is_truthy())
+            .with_target_route(url_generator, target_route.as_deref());
+    Ok(listener(class, Arc::new(switch_user)))
+}
+
 /// Declares to `registry` the constructors of these services.
 pub(super) fn register_classes(registry: &mut ClassRegistry) {
+    add(registry, SWITCH_USER_LISTENER, switch_user_listener);
     add(registry, user_provider_listener::CLASS, |arguments| {
         let provider = required(
             arguments,

@@ -988,4 +988,14 @@ pub fn register_classes(registry: &mut ClassRegistry) {
             .with_constructor(*construct);
         registry.add_class(metadata);
     }
+    // A stored profile's collector, read back.
+    #[cfg(feature = "data-collector")]
+    symfony_http_kernel::profiler::services::register_collector_class(
+        SERIALIZER_DATA_COLLECTOR,
+        Arc::new(|data| {
+            Box::new(crate::data_collector::ProfiledSerializerDataCollector(
+                Arc::new(crate::data_collector::SerializerDataCollector::from_serialized(data)),
+            ))
+        }),
+    );
 }

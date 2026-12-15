@@ -22,7 +22,9 @@ use symfony_http_foundation::request::Request;
 use symfony_http_foundation::request_stack_object::RequestStackObject;
 use symfony_http_foundation::response::Response;
 use symfony_http_kernel::event::RequestEvent;
+use symfony_http_kernel::profiler::services::ProfileObject;
 use symfony_security_bundle::Security;
+use symfony_security_bundle::data_collector::SecurityDataCollector;
 use symfony_security_bundle::login_link::firewall_aware_login_link_handler::login_link_handler_of;
 use symfony_security_bundle::services::object::ServiceObject;
 use symfony_security_bundle::services::token_storage_of;
@@ -124,6 +126,12 @@ pub enum Step {
     /// The session usage index of `request_tracker_subscriber`'s last
     /// request.
     UsageIndex,
+    /// `$client->followRedirects(true)`.
+    FollowRedirects,
+    /// `$client->getProfile()->getCollector('security')->getUser()`.
+    ProfileUser,
+    /// `$client->request($method, $path, [], [], $server, $content)`.
+    Content(&'static str, &'static str, PhpArray, &'static str),
 }
 
 /// A cookie of the client's jar: path, domain, secure, httpOnly and
@@ -457,6 +465,16 @@ pub fn run_with(
                             ..RequestOptions::default()
                         },
                     ),
+                    Step::Content(method, path, server, content) => request(
+                        client,
+                        method,
+                        path,
+                        RequestOptions {
+                            server,
+                            content: Some(PhpString::from(content)),
+                            ..RequestOptions::default()
+                        },
+                    ),
                     Step::Json(method, path, content) => request(
                         client,
                         method,
@@ -559,6 +577,11 @@ fn page_step(client: &SharedClient, step: Step) -> Outcome {
                 Err(e) => Outcome::Thrown(chain(e)),
             }
         }
+        Step::FollowRedirects => {
+            client.with_mut(|browser| browser.follow_redirects(true));
+            Outcome::None
+        }
+        Step::ProfileUser => profile_user(client),
         Step::Text => Outcome::Text(client.with(|browser| {
             browser
                 .get_crawler()
@@ -913,4 +936,25 @@ pub fn assert_recorded_masked(
     let expected: Vec<Outcome> = recorded(class, name).iter().map(masked).collect();
     let actual: Vec<Outcome> = outcomes.iter().map(masked).collect();
     assert_eq!(expected, actual, "{name}");
+}
+
+/// `$client->getProfile()->getCollector('security')->getUser()`.
+fn profile_user(client: &SharedClient) -> Outcome {
+    let profile = client
+        .with(symfony_framework_bundle::kernel_browser::KernelBrowserMethods::get_profile)
+        .expect("getProfile")
+        .expect("a profile");
+    let profile = profile
+        .as_object()
+        .and_then(|o| o.downcast_ref::<ProfileObject>())
+        .expect("a Profile")
+        .0
+        .clone();
+    let collector = profile.get_collector("security").expect("getCollector");
+    let collector = collector.lock().unwrap_or_else(PoisonError::into_inner);
+    let security = collector
+        .as_any()
+        .downcast_ref::<SecurityDataCollector>()
+        .expect("the security collector");
+    Outcome::Text(security.get_user())
 }
