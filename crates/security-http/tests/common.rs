@@ -13,6 +13,7 @@ use symfony_http_kernel::exception::Throwable;
 use symfony_http_kernel::http_kernel::{HttpKernelInterface, KernelRef};
 use symfony_security_core::Error;
 use symfony_security_core::authorization::{AccessDecision, AuthorizationCheckerInterface};
+use symfony_security_csrf::{CsrfToken, CsrfTokenManagerInterface, Error as CsrfError};
 
 /// `$this->createStub(HttpKernelInterface::class)`.
 struct StubKernel;
@@ -265,4 +266,40 @@ pub fn request_with_session(
     let request = request();
     request.with_mut(|r| r.set_session(session));
     request
+}
+
+/// `$this->createMock(CsrfTokenManagerInterface::class)`: `isTokenValid()`
+/// answers `valid` and records its token.
+#[derive(Debug)]
+pub struct MockCsrfTokenManager {
+    valid: bool,
+    pub checked: Mutex<Vec<CsrfToken>>,
+}
+
+impl MockCsrfTokenManager {
+    pub fn returning(valid: bool) -> Arc<Self> {
+        Arc::new(Self {
+            valid,
+            checked: Mutex::default(),
+        })
+    }
+}
+
+impl CsrfTokenManagerInterface for MockCsrfTokenManager {
+    fn get_token(&self, token_id: &str) -> Result<CsrfToken, CsrfError> {
+        Ok(CsrfToken::new(token_id, None))
+    }
+
+    fn refresh_token(&self, token_id: &str) -> Result<CsrfToken, CsrfError> {
+        Ok(CsrfToken::new(token_id, None))
+    }
+
+    fn remove_token(&self, _token_id: &str) -> Result<Option<String>, CsrfError> {
+        Ok(None)
+    }
+
+    fn is_token_valid(&self, token: &CsrfToken) -> Result<bool, CsrfError> {
+        self.checked.lock().unwrap().push(token.clone());
+        Ok(self.valid)
+    }
 }

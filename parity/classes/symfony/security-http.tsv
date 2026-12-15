@@ -70,22 +70,22 @@ Event/InteractiveLoginEvent.php	InteractiveLoginEvent	20	ported	crates/security-
 Event/LazyResponseEvent.php	LazyResponseEvent	35	ported	crates/security-http/src/event/lazy_response_event.rs
 Event/LoginFailureEvent.php	LoginFailureEvent	48	ported	crates/security-http/src/event/login_failure_event.rs
 Event/LoginSuccessEvent.php	LoginSuccessEvent	58	ported	crates/security-http/src/event/login_success_event.rs
-Event/LogoutEvent.php	LogoutEvent	30	pending	
+Event/LogoutEvent.php	LogoutEvent	30	ported	crates/security-http/src/event/logout_event.rs
 Event/SwitchUserEvent.php	SwitchUserEvent	30	pending	
 Event/TokenDeauthenticatedEvent.php	TokenDeauthenticatedEvent	20	ported	crates/security-http/src/event/token_deauthenticated_event.rs
 EventListener/CheckCredentialsListener.php	CheckCredentialsListener	58	ported	crates/security-http/src/event_listener/check_credentials_listener.rs
 EventListener/CheckRememberMeConditionsListener.php	CheckRememberMeConditionsListener	36	pending	
-EventListener/ClearSiteDataLogoutListener.php	ClearSiteDataLogoutListener	22	pending	
-EventListener/CookieClearingLogoutListener.php	CookieClearingLogoutListener	25	pending	
+EventListener/ClearSiteDataLogoutListener.php	ClearSiteDataLogoutListener	22	ported	crates/security-http/src/event_listener/clear_site_data_logout_listener.rs
+EventListener/CookieClearingLogoutListener.php	CookieClearingLogoutListener	25	ported	crates/security-http/src/event_listener/cookie_clearing_logout_listener.rs
 EventListener/CsrfProtectionListener.php	CsrfProtectionListener	34	ported	crates/security-http/src/event_listener/csrf_protection_listener.rs
-EventListener/CsrfTokenClearingLogoutListener.php	CsrfTokenClearingLogoutListener	25	pending	
-EventListener/DefaultLogoutListener.php	DefaultLogoutListener	25	pending	
+EventListener/CsrfTokenClearingLogoutListener.php	CsrfTokenClearingLogoutListener	25	ported	crates/security-http/src/event_listener/csrf_token_clearing_logout_listener.rs
+EventListener/DefaultLogoutListener.php	DefaultLogoutListener	25	ported	crates/security-http/src/event_listener/default_logout_listener.rs
 EventListener/IsCsrfTokenValidAttributeListener.php	IsCsrfTokenValidAttributeListener	77	pending	
 EventListener/IsGrantedAttributeListener.php	IsGrantedAttributeListener	94	ported	crates/security-http/src/event_listener/is_granted_attribute_listener.rs
 EventListener/LoginThrottlingListener.php	LoginThrottlingListener	62	pending	
 EventListener/PasswordMigratingListener.php	PasswordMigratingListener	60	ported	crates/security-http/src/event_listener/password_migrating_listener.rs
 EventListener/RememberMeListener.php	RememberMeListener	46	pending	
-EventListener/SessionLogoutListener.php	SessionLogoutListener	18	pending	
+EventListener/SessionLogoutListener.php	SessionLogoutListener	18	ported	crates/security-http/src/event_listener/session_logout_listener.rs
 EventListener/SessionStrategyListener.php	SessionStrategyListener	32	ported	crates/security-http/src/event_listener/session_strategy_listener.rs
 EventListener/UserCheckerListener.php	UserCheckerListener	37	ported	crates/security-http/src/event_listener/user_checker_listener.rs
 EventListener/UserProviderListener.php	UserProviderListener	23	ported	crates/security-http/src/event_listener/user_provider_listener.rs
@@ -97,7 +97,7 @@ Firewall/ChannelListener.php	ChannelListener	59	ported	crates/security-http/src/
 Firewall/ContextListener.php	ContextListener	255	ported	crates/security-http/src/firewall/context_listener.rs
 Firewall/ExceptionListener.php	ExceptionListener	151	ported	crates/security-http/src/firewall/exception_listener.rs
 Firewall/FirewallListenerInterface.php	FirewallListenerInterface	9	ported	crates/security-http/src/firewall/firewall_listener_interface.rs
-Firewall/LogoutListener.php	LogoutListener	57	pending	
+Firewall/LogoutListener.php	LogoutListener	57	ported	crates/security-http/src/firewall/logout_listener.rs
 Firewall/SwitchUserListener.php	SwitchUserListener	141	pending	
 FirewallMap.php	FirewallMap	23	ported	crates/security-http/src/firewall_map.rs
 FirewallMapInterface.php	FirewallMapInterface	9	ported	crates/security-http/src/firewall_map.rs

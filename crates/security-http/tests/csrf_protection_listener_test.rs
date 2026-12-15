@@ -2,10 +2,10 @@
 //!
 //! Upstream: symfony/security-http Tests/EventListener/CsrfProtectionListenerTest.php
 
-use std::sync::{Arc, Mutex};
+use std::sync::Arc;
 
 use symfony_security_core::user::{InMemoryUser, UserRef};
-use symfony_security_csrf::{CsrfToken, CsrfTokenManagerInterface, Error};
+use symfony_security_csrf::CsrfToken;
 use symfony_security_http::authenticator::passport::Passport;
 use symfony_security_http::authenticator::passport::badge::{
     BadgeInterface, CsrfTokenBadge, UserBadge,
@@ -13,43 +13,8 @@ use symfony_security_http::authenticator::passport::badge::{
 use symfony_security_http::event::CheckPassportEvent;
 use symfony_security_http::event_listener::CsrfProtectionListener;
 
+use crate::common::MockCsrfTokenManager;
 use crate::fixtures::DummyAuthenticator;
-
-/// `$this->createMock(CsrfTokenManagerInterface::class)`: `isTokenValid()`
-/// answers `valid` and records its token.
-#[derive(Debug)]
-struct MockCsrfTokenManager {
-    valid: bool,
-    checked: Mutex<Vec<CsrfToken>>,
-}
-
-impl MockCsrfTokenManager {
-    fn returning(valid: bool) -> Arc<Self> {
-        Arc::new(Self {
-            valid,
-            checked: Mutex::default(),
-        })
-    }
-}
-
-impl CsrfTokenManagerInterface for MockCsrfTokenManager {
-    fn get_token(&self, token_id: &str) -> Result<CsrfToken, Error> {
-        Ok(CsrfToken::new(token_id, None))
-    }
-
-    fn refresh_token(&self, token_id: &str) -> Result<CsrfToken, Error> {
-        Ok(CsrfToken::new(token_id, None))
-    }
-
-    fn remove_token(&self, _token_id: &str) -> Result<Option<String>, Error> {
-        Ok(None)
-    }
-
-    fn is_token_valid(&self, token: &CsrfToken) -> Result<bool, Error> {
-        self.checked.lock().unwrap().push(token.clone());
-        Ok(self.valid)
-    }
-}
 
 /// `createEvent($passport)`.
 fn create_event(passport: Passport) -> CheckPassportEvent {
