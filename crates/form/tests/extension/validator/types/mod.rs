@@ -9,6 +9,7 @@ mod collection_type_validator_extension_test;
 mod color_type_validator_extension_test;
 mod country_type_validator_extension_test;
 mod currency_type_validator_extension_test;
+mod date_interval_type_validator_extension_test;
 mod email_type_validator_extension_test;
 mod file_type_validator_extension_test;
 mod form_type_validator_extension_test;
