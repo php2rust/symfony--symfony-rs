@@ -40,6 +40,7 @@ mod http_basic_authenticator_test;
 mod http_utils_test;
 mod is_csrf_token_valid_attribute_listener_test;
 mod is_granted_attribute_listener_test;
+mod is_granted_attribute_with_closure_listener_test;
 mod json_login_authenticator_test;
 mod logout_listener_test;
 mod logout_url_generator_test;
