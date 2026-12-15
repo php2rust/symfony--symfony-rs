@@ -19,6 +19,10 @@ pub mod event;
 pub mod exception;
 pub mod php;
 pub mod role;
+#[cfg(feature = "signature")]
+pub mod signature;
 pub mod user;
+#[cfg(feature = "cache")]
+mod util;
 
 pub use exception::Error;

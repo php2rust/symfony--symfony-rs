@@ -21,6 +21,10 @@ mod expression_language_test;
 mod expression_voter_test;
 mod mermaid_dumper_test;
 mod mocks;
+#[cfg(feature = "cache")]
+mod remember_me_test;
+#[cfg(feature = "signature")]
+mod signature_test;
 mod token_test;
 mod traceable_access_decision_manager_test;
 #[cfg(feature = "event-dispatcher")]
