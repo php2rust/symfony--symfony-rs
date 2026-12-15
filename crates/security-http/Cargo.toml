@@ -39,6 +39,9 @@ symfony-security-csrf = { path = "../security-csrf" }
 # hash('sha256') and hash_equals() of the persistent remember-me tokens.
 sha2 = { version = "0.11.2", default-features = false }
 subtle = { version = "2.6.1", default-features = false }
+# JsonLoginAuthenticator's translated failure messages (strtr() without
+# a translator).
+symfony-translation-contracts = { path = "../translation-contracts" }
 # Tokens, users, the authorization checker; remember-me tokens and
 # signatures.
 symfony-security-core = { path = "../security-core", features = ["http-foundation", "event-dispatcher", "signature"] }
@@ -47,6 +50,8 @@ symfony-security-core = { path = "../security-core", features = ["http-foundatio
 # CacheTokenVerifier's pool in PersistentRememberMeHandlerTest.
 symfony-cache = { path = "../cache" }
 rstest = "0.26.1"
+# The translator of JsonLoginAuthenticatorTest.
+symfony-translation = { path = "../translation" }
 symfony-string = { path = "../string" }
 
 [lints]

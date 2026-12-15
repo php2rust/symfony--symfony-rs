@@ -30,7 +30,7 @@ Authentication/DefaultAuthenticationFailureHandler.php	DefaultAuthenticationFail
 Authentication/DefaultAuthenticationSuccessHandler.php	DefaultAuthenticationSuccessHandler	75	ported	crates/security-http/src/authentication/default_authentication_success_handler.rs
 Authentication/ExposeSecurityLevel.php	ExposeSecurityLevel	7	ported	crates/security-http/src/authentication/expose_security_level.rs
 Authentication/UserAuthenticatorInterface.php	UserAuthenticatorInterface	10	ported	crates/security-http/src/authentication/authenticator_manager.rs
-Authenticator/AbstractAuthenticator.php	AbstractAuthenticator	11	pending	
+Authenticator/AbstractAuthenticator.php	AbstractAuthenticator	11	ported	crates/security-http/src/authenticator/abstract_authenticator.rs
 Authenticator/AbstractLoginFormAuthenticator.php	AbstractLoginFormAuthenticator	32	ported	crates/security-http/src/authenticator/abstract_login_form_authenticator.rs
 Authenticator/AbstractPreAuthenticatedAuthenticator.php	AbstractPreAuthenticatedAuthenticator	76	ported	crates/security-http/src/authenticator/abstract_pre_authenticated_authenticator.rs
 Authenticator/AccessTokenAuthenticator.php	AccessTokenAuthenticator	88	pending	
@@ -41,7 +41,7 @@ Authenticator/FallbackUserLoader.php	FallbackUserLoader	12	pending
 Authenticator/FormLoginAuthenticator.php	FormLoginAuthenticator	126	ported	crates/security-http/src/authenticator/form_login_authenticator.rs
 Authenticator/HttpBasicAuthenticator.php	HttpBasicAuthenticator	58	ported	crates/security-http/src/authenticator/http_basic_authenticator.rs
 Authenticator/InteractiveAuthenticatorInterface.php	InteractiveAuthenticatorInterface	5	ported	crates/security-http/src/authentication/authenticator_manager.rs crates/security-http/src/authenticator/abstract_login_form_authenticator.rs
-Authenticator/JsonLoginAuthenticator.php	JsonLoginAuthenticator	131	pending	
+Authenticator/JsonLoginAuthenticator.php	JsonLoginAuthenticator	131	ported	crates/security-http/src/authenticator/json_login_authenticator.rs
 Authenticator/LoginLinkAuthenticator.php	LoginLinkAuthenticator	60	pending	
 Authenticator/Passport/Badge/BadgeInterface.php	BadgeInterface	5	ported	crates/security-http/src/authenticator/passport/badge/mod.rs
 Authenticator/Passport/Badge/CsrfTokenBadge.php	CsrfTokenBadge	27	ported	crates/security-http/src/authenticator/passport/badge/csrf_token_badge.rs

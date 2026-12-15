@@ -10,6 +10,8 @@
     reason = "test code: PHPUnit's test names, and a panic is a test failure"
 )]
 
+mod abstract_authenticator_test;
+mod abstract_login_form_authenticator_test;
 mod access_listener_test;
 mod access_map_test;
 mod authentication_utils_test;
@@ -33,6 +35,7 @@ mod form_login_authenticator_test;
 mod http_basic_authenticator_test;
 mod http_utils_test;
 mod is_granted_attribute_listener_test;
+mod json_login_authenticator_test;
 mod logout_listener_test;
 mod logout_url_generator_test;
 mod password_migrating_listener_test;

@@ -4391,6 +4391,8 @@ dependencies = [
  "symfony-security-core",
  "symfony-security-csrf",
  "symfony-string",
+ "symfony-translation",
+ "symfony-translation-contracts",
 ]
 
 [[package]]
