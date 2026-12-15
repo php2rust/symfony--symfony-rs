@@ -2,8 +2,18 @@
 //!
 //! Upstream: none
 
+pub mod authentication_token_created_event;
+pub mod check_passport_event;
+pub mod interactive_login_event;
 pub mod lazy_response_event;
+pub mod login_failure_event;
+pub mod login_success_event;
 pub mod token_deauthenticated_event;
 
+pub use authentication_token_created_event::AuthenticationTokenCreatedEvent;
+pub use check_passport_event::CheckPassportEvent;
+pub use interactive_login_event::InteractiveLoginEvent;
 pub use lazy_response_event::LazyResponseEvent;
+pub use login_failure_event::LoginFailureEvent;
+pub use login_success_event::LoginSuccessEvent;
 pub use token_deauthenticated_event::TokenDeauthenticatedEvent;

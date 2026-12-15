@@ -29,7 +29,7 @@ Authentication/CustomAuthenticationSuccessHandler.php	CustomAuthenticationSucces
 Authentication/DefaultAuthenticationFailureHandler.php	DefaultAuthenticationFailureHandler	58	ported	crates/security-http/src/authentication/default_authentication_failure_handler.rs
 Authentication/DefaultAuthenticationSuccessHandler.php	DefaultAuthenticationSuccessHandler	75	ported	crates/security-http/src/authentication/default_authentication_success_handler.rs
 Authentication/ExposeSecurityLevel.php	ExposeSecurityLevel	7	ported	crates/security-http/src/authentication/expose_security_level.rs
-Authentication/UserAuthenticatorInterface.php	UserAuthenticatorInterface	10	pending	
+Authentication/UserAuthenticatorInterface.php	UserAuthenticatorInterface	10	ported	crates/security-http/src/authentication/authenticator_manager.rs
 Authenticator/AbstractAuthenticator.php	AbstractAuthenticator	11	pending	
 Authenticator/AbstractLoginFormAuthenticator.php	AbstractLoginFormAuthenticator	32	ported	crates/security-http/src/authenticator/abstract_login_form_authenticator.rs
 Authenticator/AbstractPreAuthenticatedAuthenticator.php	AbstractPreAuthenticatedAuthenticator	76	pending	
@@ -40,7 +40,7 @@ Authenticator/Debug/TraceableAuthenticatorManagerListener.php	TraceableAuthentic
 Authenticator/FallbackUserLoader.php	FallbackUserLoader	12	pending	
 Authenticator/FormLoginAuthenticator.php	FormLoginAuthenticator	126	ported	crates/security-http/src/authenticator/form_login_authenticator.rs
 Authenticator/HttpBasicAuthenticator.php	HttpBasicAuthenticator	58	ported	crates/security-http/src/authenticator/http_basic_authenticator.rs
-Authenticator/InteractiveAuthenticatorInterface.php	InteractiveAuthenticatorInterface	5	ported	crates/security-http/src/authenticator/abstract_login_form_authenticator.rs
+Authenticator/InteractiveAuthenticatorInterface.php	InteractiveAuthenticatorInterface	5	ported	crates/security-http/src/authentication/authenticator_manager.rs crates/security-http/src/authenticator/abstract_login_form_authenticator.rs
 Authenticator/JsonLoginAuthenticator.php	JsonLoginAuthenticator	131	pending	
 Authenticator/LoginLinkAuthenticator.php	LoginLinkAuthenticator	60	pending	
 Authenticator/Passport/Badge/BadgeInterface.php	BadgeInterface	5	ported	crates/security-http/src/authenticator/passport/badge/mod.rs
@@ -64,12 +64,12 @@ Controller/SecurityTokenValueResolver.php	SecurityTokenValueResolver	27	ported	c
 Controller/UserValueResolver.php	UserValueResolver	40	ported	crates/security-http/src/controller/user_value_resolver.rs
 EntryPoint/AuthenticationEntryPointInterface.php	AuthenticationEntryPointInterface	8	ported	crates/security-http/src/entry_point/mod.rs
 EntryPoint/Exception/NotAnEntryPointException.php	NotAnEntryPointException	6	ported	crates/security-http/src/entry_point/mod.rs
-Event/AuthenticationTokenCreatedEvent.php	AuthenticationTokenCreatedEvent	24	pending	
-Event/CheckPassportEvent.php	CheckPassportEvent	21	pending	
-Event/InteractiveLoginEvent.php	InteractiveLoginEvent	20	pending	
+Event/AuthenticationTokenCreatedEvent.php	AuthenticationTokenCreatedEvent	24	ported	crates/security-http/src/event/authentication_token_created_event.rs
+Event/CheckPassportEvent.php	CheckPassportEvent	21	ported	crates/security-http/src/event/check_passport_event.rs
+Event/InteractiveLoginEvent.php	InteractiveLoginEvent	20	ported	crates/security-http/src/event/interactive_login_event.rs
 Event/LazyResponseEvent.php	LazyResponseEvent	35	ported	crates/security-http/src/event/lazy_response_event.rs
-Event/LoginFailureEvent.php	LoginFailureEvent	48	pending	
-Event/LoginSuccessEvent.php	LoginSuccessEvent	58	pending	
+Event/LoginFailureEvent.php	LoginFailureEvent	48	ported	crates/security-http/src/event/login_failure_event.rs
+Event/LoginSuccessEvent.php	LoginSuccessEvent	58	ported	crates/security-http/src/event/login_success_event.rs
 Event/LogoutEvent.php	LogoutEvent	30	pending	
 Event/SwitchUserEvent.php	SwitchUserEvent	30	pending	
 Event/TokenDeauthenticatedEvent.php	TokenDeauthenticatedEvent	20	ported	crates/security-http/src/event/token_deauthenticated_event.rs
@@ -120,7 +120,7 @@ RememberMe/RememberMeDetails.php	RememberMeDetails	54	pending
 RememberMe/RememberMeHandlerInterface.php	RememberMeHandlerInterface	9	pending	
 RememberMe/ResponseListener.php	ResponseListener	23	pending	
 RememberMe/SignatureRememberMeHandler.php	SignatureRememberMeHandler	50	pending	
-SecurityEvents.php	SecurityEvents	12	pending	
+SecurityEvents.php	SecurityEvents	12	ported	crates/security-http/src/security_events.rs
 SecurityRequestAttributes.php	SecurityRequestAttributes	7	ported	crates/security-http/src/security_request_attributes.rs
 Session/SessionAuthenticationStrategy.php	SessionAuthenticationStrategy	36	pending	
 Session/SessionAuthenticationStrategyInterface.php	SessionAuthenticationStrategyInterface	7	pending	

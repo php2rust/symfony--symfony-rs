@@ -168,6 +168,10 @@ impl AuthenticatorInterface for TraceableAuthenticator {
     fn is_interactive(&self) -> bool {
         self.authenticator.is_interactive()
     }
+
+    fn decorated(&self) -> Option<&Arc<dyn AuthenticatorInterface>> {
+        Some(&self.authenticator)
+    }
 }
 
 impl AuthenticationEntryPointInterface for TraceableAuthenticator {

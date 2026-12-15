@@ -13,7 +13,7 @@ pub use authentication_handlers::{
 };
 pub use authenticator_manager::{
     AuthenticatorInterface, AuthenticatorManager, AuthenticatorManagerInterface,
-    AuthenticatorObject,
+    AuthenticatorObject, UserAuthenticatorInterface, undecorated,
 };
 pub use default_authentication_failure_handler::DefaultAuthenticationFailureHandler;
 pub use default_authentication_success_handler::DefaultAuthenticationSuccessHandler;

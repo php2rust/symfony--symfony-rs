@@ -3928,6 +3928,7 @@ crates/security-core/src/authentication/token/switch_user_token.rs	symfony/secur
 crates/security-core/src/authentication/token/token_interface.rs	symfony/security-core	Authentication/Token/TokenInterface.php	41968f1068f89edf881ef4ae0e691e0d9dd5d448
 crates/security-core/src/authentication/token/token_interface.rs	symfony/security-core	Authentication/Token/OfflineTokenInterface.php	41968f1068f89edf881ef4ae0e691e0d9dd5d448
 crates/security-core/src/authentication/token/username_password_token.rs	symfony/security-core	Authentication/Token/UsernamePasswordToken.php	41968f1068f89edf881ef4ae0e691e0d9dd5d448
+crates/security-core/src/authentication_events.rs	symfony/security-core	AuthenticationEvents.php	41968f1068f89edf881ef4ae0e691e0d9dd5d448
 crates/security-core/src/authorization/access_decision.rs	symfony/security-core	Authorization/AccessDecision.php	41968f1068f89edf881ef4ae0e691e0d9dd5d448
 crates/security-core/src/authorization/access_decision_manager.rs	symfony/security-core	Authorization/AccessDecisionManager.php	41968f1068f89edf881ef4ae0e691e0d9dd5d448
 crates/security-core/src/authorization/access_decision_manager.rs	symfony/security-core	Authorization/AccessDecisionManagerInterface.php	41968f1068f89edf881ef4ae0e691e0d9dd5d448
@@ -3954,6 +3955,8 @@ crates/security-core/src/authorization/voter/voter_interface.rs	symfony/security
 crates/security-core/src/authorization/voter/voter_interface.rs	symfony/security-core	Authorization/Voter/Vote.php	41968f1068f89edf881ef4ae0e691e0d9dd5d448
 crates/security-core/src/dumper/mermaid_dumper.rs	symfony/security-core	Dumper/MermaidDumper.php	41968f1068f89edf881ef4ae0e691e0d9dd5d448
 crates/security-core/src/dumper/mermaid_dumper.rs	symfony/security-core	Dumper/MermaidDirection.php	41968f1068f89edf881ef4ae0e691e0d9dd5d448
+crates/security-core/src/event/authentication_event.rs	symfony/security-core	Event/AuthenticationEvent.php	41968f1068f89edf881ef4ae0e691e0d9dd5d448
+crates/security-core/src/event/authentication_event.rs	symfony/security-core	Event/AuthenticationSuccessEvent.php	41968f1068f89edf881ef4ae0e691e0d9dd5d448
 crates/security-core/src/event/vote_event.rs	symfony/security-core	Event/VoteEvent.php	41968f1068f89edf881ef4ae0e691e0d9dd5d448
 crates/security-core/src/exception.rs	symfony/security-core	Exception/AccessDeniedException.php	41968f1068f89edf881ef4ae0e691e0d9dd5d448
 crates/security-core/src/exception.rs	symfony/security-core	Exception/AccountExpiredException.php	41968f1068f89edf881ef4ae0e691e0d9dd5d448
@@ -4074,7 +4077,9 @@ crates/security-http/src/authentication/authentication_handlers.rs	symfony/secur
 crates/security-http/src/authentication/authentication_handlers.rs	symfony/security-http	Authentication/AuthenticationFailureHandlerInterface.php	f3733837bb5ac0b0eed6895b14e374892547c97e
 crates/security-http/src/authentication/authenticator_manager.rs	symfony/security-http	Authentication/AuthenticatorManager.php	f3733837bb5ac0b0eed6895b14e374892547c97e
 crates/security-http/src/authentication/authenticator_manager.rs	symfony/security-http	Authentication/AuthenticatorManagerInterface.php	f3733837bb5ac0b0eed6895b14e374892547c97e
+crates/security-http/src/authentication/authenticator_manager.rs	symfony/security-http	Authentication/UserAuthenticatorInterface.php	f3733837bb5ac0b0eed6895b14e374892547c97e
 crates/security-http/src/authentication/authenticator_manager.rs	symfony/security-http	Authenticator/AuthenticatorInterface.php	f3733837bb5ac0b0eed6895b14e374892547c97e
+crates/security-http/src/authentication/authenticator_manager.rs	symfony/security-http	Authenticator/InteractiveAuthenticatorInterface.php	f3733837bb5ac0b0eed6895b14e374892547c97e
 crates/security-http/src/authentication/default_authentication_failure_handler.rs	symfony/security-http	Authentication/DefaultAuthenticationFailureHandler.php	f3733837bb5ac0b0eed6895b14e374892547c97e
 crates/security-http/src/authentication/default_authentication_success_handler.rs	symfony/security-http	Authentication/DefaultAuthenticationSuccessHandler.php	f3733837bb5ac0b0eed6895b14e374892547c97e
 crates/security-http/src/authentication/expose_security_level.rs	symfony/security-http	Authentication/ExposeSecurityLevel.php	f3733837bb5ac0b0eed6895b14e374892547c97e
@@ -4098,7 +4103,12 @@ crates/security-http/src/controller/security_token_value_resolver.rs	symfony/sec
 crates/security-http/src/controller/user_value_resolver.rs	symfony/security-http	Controller/UserValueResolver.php	f3733837bb5ac0b0eed6895b14e374892547c97e
 crates/security-http/src/entry_point/mod.rs	symfony/security-http	EntryPoint/AuthenticationEntryPointInterface.php	f3733837bb5ac0b0eed6895b14e374892547c97e
 crates/security-http/src/entry_point/mod.rs	symfony/security-http	EntryPoint/Exception/NotAnEntryPointException.php	f3733837bb5ac0b0eed6895b14e374892547c97e
+crates/security-http/src/event/authentication_token_created_event.rs	symfony/security-http	Event/AuthenticationTokenCreatedEvent.php	f3733837bb5ac0b0eed6895b14e374892547c97e
+crates/security-http/src/event/check_passport_event.rs	symfony/security-http	Event/CheckPassportEvent.php	f3733837bb5ac0b0eed6895b14e374892547c97e
+crates/security-http/src/event/interactive_login_event.rs	symfony/security-http	Event/InteractiveLoginEvent.php	f3733837bb5ac0b0eed6895b14e374892547c97e
 crates/security-http/src/event/lazy_response_event.rs	symfony/security-http	Event/LazyResponseEvent.php	f3733837bb5ac0b0eed6895b14e374892547c97e
+crates/security-http/src/event/login_failure_event.rs	symfony/security-http	Event/LoginFailureEvent.php	f3733837bb5ac0b0eed6895b14e374892547c97e
+crates/security-http/src/event/login_success_event.rs	symfony/security-http	Event/LoginSuccessEvent.php	f3733837bb5ac0b0eed6895b14e374892547c97e
 crates/security-http/src/event/token_deauthenticated_event.rs	symfony/security-http	Event/TokenDeauthenticatedEvent.php	f3733837bb5ac0b0eed6895b14e374892547c97e
 crates/security-http/src/event_listener/is_granted_attribute_listener.rs	symfony/security-http	EventListener/IsGrantedAttributeListener.php	f3733837bb5ac0b0eed6895b14e374892547c97e
 crates/security-http/src/firewall/access_listener.rs	symfony/security-http	Firewall/AccessListener.php	f3733837bb5ac0b0eed6895b14e374892547c97e
@@ -4115,6 +4125,7 @@ crates/security-http/src/http_utils.rs	symfony/security-http	HttpUtils.php	f3733
 crates/security-http/src/impersonate/impersonate_url_generator.rs	symfony/security-http	Impersonate/ImpersonateUrlGenerator.php	f3733837bb5ac0b0eed6895b14e374892547c97e
 crates/security-http/src/logout/logout_url_generator.rs	symfony/security-http	Logout/LogoutUrlGenerator.php	f3733837bb5ac0b0eed6895b14e374892547c97e
 crates/security-http/src/parameter_bag_utils.rs	symfony/security-http	ParameterBagUtils.php	f3733837bb5ac0b0eed6895b14e374892547c97e
+crates/security-http/src/security_events.rs	symfony/security-http	SecurityEvents.php	f3733837bb5ac0b0eed6895b14e374892547c97e
 crates/security-http/src/security_request_attributes.rs	symfony/security-http	SecurityRequestAttributes.php	f3733837bb5ac0b0eed6895b14e374892547c97e
 crates/security-http/src/util/target_path_trait.rs	symfony/security-http	Util/TargetPathTrait.php	f3733837bb5ac0b0eed6895b14e374892547c97e
 crates/security-http/tests/access_listener_test.rs	symfony/security-http	Tests/Firewall/AccessListenerTest.php	f3733837bb5ac0b0eed6895b14e374892547c97e
