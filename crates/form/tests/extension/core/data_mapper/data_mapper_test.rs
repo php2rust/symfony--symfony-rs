@@ -8,17 +8,26 @@
 use std::any::Any;
 use std::sync::{Arc, Mutex};
 
-use php_value::reflection::{ClassInfo, PropertyInfo, PropertyStore};
+use php_date::object::DateTime;
+use php_date::{DateTimeImmutable, DateTimeZone};
+use php_value::reflection::{ClassInfo, MethodInfo, ParameterInfo, PropertyInfo, PropertyStore};
 use php_value::{PhpArray, PhpObject, Thrown, Value};
 use symfony_event_dispatcher::EventDispatcher;
 use symfony_form::data_mapper_interface::DataMapperInterface;
 use symfony_form::exception::Error;
+use symfony_form::extension::core::data_accessor::property_path_accessor::PropertyPathAccessor;
 use symfony_form::extension::core::data_mapper::DataMapper;
+use symfony_form::extension::core::types::{date_type, form_type, text_type};
+use symfony_form::form_builder_interface::BuilderChild;
 use symfony_form::form_config_interface::{FormConfigBuilderInterface, FormConfigRef};
 use symfony_form::form_error_iterator::FormErrorIterator;
+use symfony_form::form_factory_builder::FormFactoryBuilder;
+use symfony_form::form_factory_interface::FormFactoryInterface;
 use symfony_form::form_interface::{Child, FormInterface, FormRef};
 use symfony_form::{Callable, Form, FormConfigBuilder, FormErrorRef, FormViewRef};
-use symfony_property_access::PropertyPath;
+use symfony_property_access::{PropertyAccess, PropertyPath};
+
+use crate::common::assert_equals;
 
 /// `new PropertyPath($path)`.
 fn path(path: &str) -> Result<Option<PropertyPath>, Error> {
@@ -284,13 +293,21 @@ impl PhpObject for TypehintedPropertiesCar {
 #[derive(Debug)]
 struct DummyPerson {
     name: Mutex<String>,
+    info: ClassInfo,
 }
 
 impl DummyPerson {
     /// `new DummyPerson($name)`.
     fn object(name: &str) -> Value {
+        let one = |method: &str| MethodInfo::new(method).parameter(ParameterInfo::new("name"));
+        let info = ClassInfo::new(DUMMY_PERSON)
+            .method(MethodInfo::new("__construct").parameter(ParameterInfo::new("name")))
+            .method(MethodInfo::new("myName").returns("string"))
+            .method(one("rename").returns("void"))
+            .method(one("setName").returns("void"));
         Value::new_object(Self {
             name: Mutex::new(name.to_owned()),
+            info,
         })
     }
 
@@ -304,9 +321,13 @@ impl DummyPerson {
     }
 }
 
+/// `DummyPerson::class`.
+const DUMMY_PERSON: &str =
+    "Symfony\\Component\\Form\\Tests\\Extension\\Core\\DataMapper\\DummyPerson";
+
 impl PhpObject for DummyPerson {
     fn class(&self) -> &'static str {
-        "Symfony\\Component\\Form\\Tests\\Extension\\Core\\DataMapper\\DummyPerson"
+        DUMMY_PERSON
     }
 
     fn properties(&self) -> PhpArray {
@@ -317,6 +338,10 @@ impl PhpObject for DummyPerson {
         ["__construct", "myName", "rename", "setName"]
             .map(str::to_owned)
             .to_vec()
+    }
+
+    fn class_info(&self) -> Option<&ClassInfo> {
+        Some(&self.info)
     }
 
     fn call_method(&self, name: &str, arguments: &[Value]) -> Option<Result<Value, Thrown>> {
@@ -364,7 +389,7 @@ fn testMapDataToFormsPassesObjectCloneIfNotByReference() -> Result<(), Error> {
     mapper().map_data_to_forms(&car, &[Arc::clone(&form)])?;
 
     assert!(!engine.identical(&form.get_data()?));
-    crate::common::assert_equals(&engine, &form.get_data()?);
+    assert_equals(&engine, &form.get_data()?);
     Ok(())
 }
 
@@ -455,7 +480,7 @@ fn testMapFormsToDataWritesBackIfNotByReference() -> Result<(), Error> {
 
     mapper().map_forms_to_data(&[form], &mut car)?;
 
-    crate::common::assert_equals(&engine, &property(&car, "engine"));
+    assert_equals(&engine, &property(&car, "engine"));
     assert!(!engine.identical(&property(&car, "engine")));
     Ok(())
 }
@@ -570,10 +595,7 @@ fn testMapFormsToUninitializedProperties() -> Result<(), Error> {
 fn provide_date() -> [(Value, Value); 2] {
     let now = php_date::DateTimeImmutable::now();
     [
-        (
-            php_date::object::DateTime::object(now.clone()),
-            php_date::object::DateTime::object(now.clone()),
-        ),
+        (DateTime::object(now.clone()), DateTime::object(now.clone())),
         (Value::new_object(now.clone()), Value::new_object(now)),
     ]
 }
@@ -645,5 +667,77 @@ fn testMapFormsToDataUsingSetCallbackOption() -> Result<(), Error> {
     mapper().map_forms_to_data(&[form], &mut person)?;
 
     assert!(Value::from("Jane Doe").identical(&DummyPerson::my_name(&person)));
+    Ok(())
+}
+
+/// `new \DateTime($text, new \DateTimeZone($zone))`.
+fn date_time_in_zone(text: &str, zone: &str) -> Value {
+    let zone = match DateTimeZone::new(zone) {
+        Ok(zone) => zone,
+        Err(error) => panic!("{zone}: {error:?}"),
+    };
+    match DateTimeImmutable::new(text, Some(&zone)) {
+        Ok(date) => DateTime::object(date),
+        Err(error) => panic!("{text}: {error:?}"),
+    }
+}
+
+#[test]
+fn testMapFormsToDataMapsDateTimeInstanceToArrayIfNotSetBefore() -> Result<(), Error> {
+    let mut builder = PropertyAccess::create_property_accessor_builder();
+    let property_accessor = builder
+        .enable_exception_on_invalid_index()
+        .get_property_accessor();
+    let form = FormFactoryBuilder::new(false)
+        .get_form_factory()
+        .create_builder(form_type::CLASS, Value::Null, PhpArray::new())?;
+    form.set_data_mapper(Some(Arc::new(DataMapper::new(Some(Arc::new(
+        PropertyPathAccessor::new(Some(Arc::new(property_accessor))),
+    ))))))?;
+    form.add(
+        BuilderChild::from("date"),
+        Some(date_type::CLASS),
+        arr![
+            "auto_initialize" => false,
+            "format" => "dd/MM/yyyy",
+            "html5" => false,
+            "model_timezone" => "UTC",
+            "view_timezone" => "UTC",
+            "widget" => "single_text",
+        ],
+    )?;
+    let form = form.get_form()?;
+
+    form.submit(Value::from(arr!["date" => "04/08/2022"]), true)?;
+
+    assert_equals(
+        &Value::from(arr!["date" => date_time_in_zone("2022-08-04", "UTC")]),
+        &form.get_data()?,
+    );
+    Ok(())
+}
+
+#[test]
+fn testMapFormToDataWithOnlyGetterConfigured() -> Result<(), Error> {
+    let person = DummyPerson::object("foo");
+    // The fixture class is declared in the test file.
+    symfony_form::php::declare_class(DUMMY_PERSON);
+    let form = FormFactoryBuilder::new(false)
+        .get_form_factory()
+        .create_builder(form_type::CLASS, person.clone(), PhpArray::new())?;
+    form.add(
+        BuilderChild::from("name"),
+        Some(text_type::CLASS),
+        arr![
+            "getter" => Callable::new(|arguments| {
+                Ok(arguments.first().map_or(Value::Null, DummyPerson::my_name))
+            })
+            .to_value(),
+        ],
+    )?;
+    let form = form.get_form()?;
+    form.submit(Value::from(arr!["name" => "bar"]), true)?;
+
+    assert!(Value::from("bar").identical(&DummyPerson::my_name(&person)));
     Ok(())
 }

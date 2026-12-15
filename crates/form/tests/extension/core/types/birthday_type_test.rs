@@ -587,6 +587,22 @@ fn testDateTimeImmutableInputTimezoneNotMatchingModelTimezone() {
 }
 
 #[test]
+fn testSubmitWithCustomCalendarOption() -> Result<(), Error> {
+    with_tested(
+        birthday_type::CLASS,
+        date::testSubmitWithCustomCalendarOption,
+    )
+}
+
+#[test]
+fn testSetDataWithCustomCalendarOption() -> Result<(), Error> {
+    with_tested(
+        birthday_type::CLASS,
+        date::testSetDataWithCustomCalendarOption,
+    )
+}
+
+#[test]
 fn testPassLabelsAsArray() -> Result<(), Error> {
     with_tested(birthday_type::CLASS, date::testPassLabelsAsArray)
 }

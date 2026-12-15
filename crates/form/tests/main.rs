@@ -16,6 +16,7 @@ mod button_test;
 mod callback_transformer_test;
 mod choice_list;
 mod command;
+mod compound_form_performance_test;
 mod compound_form_test;
 mod console;
 mod dependency_injection;

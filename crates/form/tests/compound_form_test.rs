@@ -6,12 +6,17 @@
 
 use std::sync::Arc;
 
+use php_date::object::DateTime;
+use php_date::{DateTimeImmutable, DateTimeZone};
 use php_value::{Handle, PhpArray, PhpString, Value};
 use symfony_event_dispatcher::EventDispatcher;
 use symfony_form::data_mapper_interface::DataMapperRef;
 use symfony_form::exception::Error;
+use symfony_form::extension::core::data_accessor::property_path_accessor::PropertyPathAccessor;
 use symfony_form::extension::core::data_mapper::DataMapper;
-use symfony_form::extension::core::types::{TextType, submit_type, text_type};
+use symfony_form::extension::core::types::{
+    TextType, date_type, form_type, submit_type, text_type,
+};
 use symfony_form::extension::http_foundation::HttpFoundationRequestHandler;
 use symfony_form::form_builder_interface::{BuilderChild, FormBuilderInterface};
 use symfony_form::form_config_interface::FormConfigBuilderInterface;
@@ -29,6 +34,7 @@ use symfony_form::{
 use symfony_http_foundation::request::{Parameters, Request};
 use symfony_http_foundation::request_object::RequestObject;
 use symfony_http_foundation::uploaded_file::UploadedFile;
+use symfony_property_access::PropertyAccess;
 
 use crate::common::{assert_equals, assert_exception, assert_same};
 use crate::fixtures::fixed_data_transformer::FixedDataTransformer;
@@ -1268,5 +1274,43 @@ fn testSubmitPostOrPutRequestWithSingleChildFormUploadedFile() -> Result<(), Err
 
         assert_equals(&Value::from("Bernhard"), &form.get_data()?);
     }
+    Ok(())
+}
+
+#[test]
+fn testMapDateTimeObjectsWithEmptyArrayDataUsingDataMapper() -> Result<(), Error> {
+    let mut accessor_builder = PropertyAccess::create_property_accessor_builder();
+    let property_accessor = accessor_builder
+        .enable_exception_on_invalid_index()
+        .get_property_accessor();
+    let builder = factory().create_builder(form_type::CLASS, Value::Null, PhpArray::new())?;
+    builder.set_data_mapper(Some(Arc::new(DataMapper::new(Some(Arc::new(
+        PropertyPathAccessor::new(Some(Arc::new(property_accessor))),
+    )))) as DataMapperRef))?;
+    builder.add(
+        BuilderChild::from("date"),
+        Some(date_type::CLASS),
+        arr![
+            "auto_initialize" => false,
+            "format" => "dd/MM/yyyy",
+            "html5" => false,
+            "model_timezone" => "UTC",
+            "view_timezone" => "UTC",
+            "widget" => "single_text",
+        ],
+    )?;
+    let form = builder.get_form()?;
+
+    form.submit(Value::from(arr!["date" => "04/08/2022"]), true)?;
+
+    let utc = match DateTimeZone::new("UTC") {
+        Ok(zone) => zone,
+        Err(error) => panic!("UTC: {error:?}"),
+    };
+    let date = match DateTimeImmutable::new("2022-08-04", Some(&utc)) {
+        Ok(date) => DateTime::object(date),
+        Err(error) => panic!("2022-08-04: {error:?}"),
+    };
+    assert_equals(&Value::from(arr!["date" => date]), &form.get_data()?);
     Ok(())
 }

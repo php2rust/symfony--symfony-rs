@@ -8,12 +8,13 @@ use std::cell::Cell;
 use php_date::object::DateTime;
 use php_date::{DateTimeImmutable, date_default_timezone_get};
 use php_intl::Locale;
-use php_intl_format::IntlDateFormatter;
+use php_intl_format::{IntlCalendar, IntlDateFormatter};
 use php_value::{PhpArray, Value};
 use symfony_clock::DatePoint;
 use symfony_form::callable::Callable;
 use symfony_form::exception::Error;
 use symfony_form::extension::core::types::date_type;
+use symfony_form::extension::core::types::intl_date_formatter_object::IntlCalendarObject;
 use symfony_form::form_interface::form_of;
 use symfony_form::{FormRef, FormViewRef};
 
@@ -1131,6 +1132,64 @@ pub fn testDateTimeImmutableInputTimezoneNotMatchingModelTimezone() {
             ],
         ),
     );
+}
+
+/// `\IntlCalendar::createInstance(null, 'zh_TW@calendar=roc')`.
+fn roc_calendar() -> Value {
+    match IntlCalendar::create_instance(None, Some("zh_TW@calendar=roc")) {
+        Ok(calendar) => IntlCalendarObject::value(calendar),
+        Err(error) => panic!("roc calendar: {error:?}"),
+    }
+}
+
+#[test]
+pub fn testSubmitWithCustomCalendarOption() -> Result<(), Error> {
+    // Creates a new form using the "roc" (Republic Of China) calendar. This calendar starts in 1912, the year 2024 in
+    // the Gregorian calendar is the year 113 in the "roc" calendar.
+    let form = create(
+        Value::Null,
+        arr![
+            "format" => "y-MM-dd",
+            "html5" => false,
+            "input" => "array",
+            "calendar" => roc_calendar(),
+        ],
+    )?;
+    form.submit(Value::from("113-03-31"), true)?;
+
+    let data = form.get_data()?;
+    let part = |name: &str| match &data {
+        Value::Array(data) => data.get(&php_value::Key::from(name)).cloned(),
+        _ => None,
+    };
+    // The year should be converted to the default locale (en)
+    assert_identical(&Value::from("2024"), &part("year").unwrap_or(Value::Null));
+    assert_identical(&Value::from("31"), &part("day").unwrap_or(Value::Null));
+    assert_identical(&Value::from("3"), &part("month").unwrap_or(Value::Null));
+
+    assert_identical(&Value::from("113-03-31"), &form.get_view_data()?);
+    Ok(())
+}
+
+#[test]
+pub fn testSetDataWithCustomCalendarOption() -> Result<(), Error> {
+    // Creates a new form using the "roc" (Republic Of China) calendar. This calendar starts in 1912, the year 2024 in
+    // the Gregorian calendar is the year 113 in the "roc" calendar.
+    let form = create(
+        Value::Null,
+        arr![
+            "format" => "y-MM-dd",
+            "html5" => false,
+            "input" => "array",
+            "calendar" => roc_calendar(),
+        ],
+    )?;
+    form.set_data(Value::from(
+        arr!["year" => "2024", "month" => "3", "day" => "31"],
+    ))?;
+
+    assert_identical(&Value::from("113-03-31"), &form.get_view_data()?);
+    Ok(())
 }
 
 #[test]
