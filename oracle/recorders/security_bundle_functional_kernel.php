@@ -46,7 +46,15 @@
 // 'service'|'authorization'] (SecurityTest's checks on the helper);
 // ['header', name] (the last response's header, or null);
 // ['catch_exceptions', bool]; ['cas_mock'] (AccessTokenTest's CAS
-// response in a MockHttpClient as the HttpClientInterface service). A
+// response in a MockHttpClient as the HttpClientInterface service);
+// ['submit', button, fields] (the current page's form of the button, with
+// the fields set, submitted); ['follow_redirect']; ['text'] (the page's
+// normalized text); ['links', text] (the URIs of selectLink(text));
+// ['server', params] (setServerParameters()); ['new_client', server]
+// (ensureKernelShutdown(), then a new client; earlier clients keep their
+// kernel) and ['use_client', index]; ['cache_directive', name];
+// ['usage_index'] (the session usage index of request_tracker_subscriber's
+// last request). A
 // kernel that does not boot gives one result: the error chain.
 //
 // SecurityTest's own classes (UserWithoutEquatable, the controllers) are
@@ -276,6 +284,78 @@ $cases = [
             ]],
         ],
     ],
+    'FormLoginTest' => (static function (): array {
+        $login = static fn (array $fields): array => [['request', 'GET', '/login', [], []], ['submit', 'login', $fields]];
+        $scenarios = [];
+        foreach (['base_config.yml', 'routes_as_path.yml'] as $i => $config) {
+            $scenarios['testFormLogin #'.$i] = ['StandardFormLogin', $config, [...$login(['_username' => 'johannes', '_password' => 'test']), ['follow_redirect'], ['text']]];
+            $scenarios['testFormLogout #'.$i] = ['StandardFormLogin', $config, [...$login(['_username' => 'johannes', '_password' => 'test']), ['follow_redirect'], ['text'], ['links', 'Log out']]];
+            $scenarios['testFormLoginWithCustomTargetPath #'.$i] = ['StandardFormLogin', $config, [...$login(['_username' => 'johannes', '_password' => 'test', '_target_path' => '/foo']), ['follow_redirect'], ['text']]];
+            $scenarios['testFormLoginRedirectsToProtectedResourceAfterLogin #'.$i] = ['StandardFormLogin', $config, [
+                ['request', 'GET', '/protected_resource', [], []],
+                ['follow_redirect'],
+                ['submit', 'login', ['_username' => 'johannes', '_password' => 'test']],
+                ['follow_redirect'],
+                ['text'],
+            ]];
+        }
+        $throttling = [];
+        foreach ([['johannes', 'wrong'], ['johannes', 'also_wrong'], ['wrong', 'wrong'], ['johannes', 'wrong_again']] as [$username, $password]) {
+            array_push($throttling, ...$login(['_username' => $username, '_password' => $password]), ...[['follow_redirect'], ['text']]);
+        }
+        $scenarios['testLoginThrottling'] = ['StandardFormLogin', 'login_throttling.yml', $throttling];
+
+        return ['requires' => ['symfony/twig-bundle', 'symfony/expression-language', 'symfony/rate-limiter', 'symfony/lock'], 'scenarios' => $scenarios];
+    })(),
+    'AuthenticationCommencingTest' => [
+        'requires' => ['symfony/twig-bundle', 'symfony/expression-language'],
+        'scenarios' => [
+            'testAuthenticationIsCommencingIfAccessDeniedExceptionIsWrapped' => ['StandardFormLogin', 'base_config.yml', [['request', 'GET', '/secure-but-not-covered-by-access-control', [], []]]],
+        ],
+    ],
+    'SecurityRoutingIntegrationTest' => (static function (): array {
+        $get = static fn (string $path): array => ['request', 'GET', $path, [], []];
+        $login = [['request', 'GET', '/login', [], []], ['submit', 'login', ['_username' => 'johannes', '_password' => 'test']]];
+        $scenarios = [];
+        foreach (['base_config.yml', 'routes_as_path.yml'] as $i => $config) {
+            $scenarios['testRoutingErrorIsNotExposedForProtectedResourceWhenAnonymous #'.$i] = ['StandardFormLogin', $config, [$get('/protected_resource')]];
+            $scenarios['testRoutingErrorIsExposedWhenNotProtected #'.$i] = ['StandardFormLogin', $config, [$get('/unprotected_resource')]];
+            $scenarios['testRoutingErrorIsNotExposedForProtectedResourceWhenLoggedInWithInsufficientRights #'.$i] = ['StandardFormLogin', $config, [...$login, $get('/highly_protected_resource')]];
+            $scenarios['testSecurityConfigurationForSingleIPAddress #'.$i] = ['StandardFormLogin', $config, [
+                ['server', ['REMOTE_ADDR' => '10.10.10.10']],
+                ['new_client', ['REMOTE_ADDR' => '10.10.20.10']],
+                ['use_client', 0], $get('/secured-by-one-ip'),
+                ['use_client', 1], $get('/secured-by-one-ip'),
+            ]];
+            $scenarios['testSecurityConfigurationForMultipleIPAddresses #'.$i] = ['StandardFormLogin', $config, [
+                ['server', ['REMOTE_ADDR' => '1.1.1.1']],
+                ['new_client', ['REMOTE_ADDR' => '2.2.2.2']],
+                ['new_client', ['REMOTE_ADDR' => '203.0.113.0']],
+                ['new_client', ['REMOTE_ADDR' => '192.168.1.1']],
+                ['use_client', 0], $get('/secured-by-two-ips'),
+                ['use_client', 1], $get('/secured-by-two-ips'),
+                ['use_client', 0], $get('/secured-by-one-real-ip'),
+                ['use_client', 0], $get('/secured-by-one-real-ipv6'),
+                ['use_client', 2], $get('/secured-by-one-real-ip-with-mask'),
+                ['use_client', 3], $get('/secured-by-two-ips'),
+            ]];
+            $scenarios['testSecurityConfigurationForExpression #'.$i] = ['StandardFormLogin', $config, [
+                ['server', ['HTTP_USER_AGENT' => 'Firefox 1.0']],
+                $get('/protected-via-expression'),
+                ['new_client', []],
+                $get('/protected-via-expression'),
+                ['new_client', []],
+                $get('/protected-via-expression'),
+                ['follow_redirect'],
+                ['submit', 'login', ['_username' => 'johannes', '_password' => 'test']],
+                $get('/protected-via-expression'),
+            ]];
+        }
+        $scenarios['testInvalidIpsInAccessControl'] = ['StandardFormLogin', 'invalid_ip_access_control.yml', []];
+        $scenarios['testPublicHomepage'] = ['StandardFormLogin', 'base_config.yml', [$get('/en/'), ['cache_directive', 'public'], ['usage_index']]];
+
+        return ['requires' => ['symfony/twig-bundle', 'symfony/expression-language'], 'scenarios' => $scenarios];
+    })(),
     'AccessTokenTest' => (static function (): array {
         // Each request, then the response's WWW-Authenticate header.
         $get = static fn (string $path, array $server = []): array => [['request', 'GET', $path, [], $server], ['header', 'WWW-Authenticate']];
@@ -386,6 +466,14 @@ $chain = static function (Throwable $e) use ($root): array {
     return $chain;
 };
 
+// A response as a step's result.
+$responseOf = static fn ($response): array => [
+    $response->getStatusCode(),
+    $response->getContent(),
+    $response->headers->get('location'),
+    array_map(static fn ($c) => [$c->getName(), $c->getValue(), $c->getPath(), $c->getDomain(), $c->isSecure(), $c->isHttpOnly(), $c->getSameSite()], $response->headers->getCookies()),
+];
+
 $kernels = [];
 $scenarios = [];
 foreach ($case['scenarios'] ?? [] as $name => $scenario) {
@@ -407,6 +495,7 @@ foreach ($case['scenarios'] ?? [] as $name => $scenario) {
         continue;
     }
     $client = $kernel->getContainer()->get('test.client');
+    $clients = [$client];
     $results = [];
     foreach ($steps as $step) {
         switch ($step[0]) {
@@ -436,6 +525,58 @@ foreach ($case['scenarios'] ?? [] as $name => $scenario) {
                     $response->headers->get('location'),
                     array_map(static fn ($c) => [$c->getName(), $c->getValue(), $c->getPath(), $c->getDomain(), $c->isSecure(), $c->isHttpOnly(), $c->getSameSite()], $response->headers->getCookies()),
                 ];
+                break;
+            case 'submit':
+                // The form of the current page's button $step[1], with the
+                // field values $step[2], submitted.
+                try {
+                    $form = $client->getCrawler()->selectButton($step[1])->form();
+                    foreach ($step[2] as $field => $value) {
+                        $form[$field] = $value;
+                    }
+                    $client->submit($form);
+                    $results[] = $responseOf($client->getResponse());
+                } catch (Throwable $e) {
+                    $results[] = $chain($e);
+                }
+                break;
+            case 'follow_redirect':
+                try {
+                    $client->followRedirect();
+                    $results[] = $responseOf($client->getResponse());
+                } catch (Throwable $e) {
+                    $results[] = $chain($e);
+                }
+                break;
+            case 'text':
+                $results[] = $client->getCrawler()->text(null, true);
+                break;
+            case 'links':
+                $results[] = array_map(static fn ($link) => $link->getUri(), $client->getCrawler()->selectLink($step[1])->links());
+                break;
+            case 'server':
+                $client->setServerParameters($step[1]);
+                $results[] = null;
+                break;
+            case 'new_client':
+                // ensureKernelShutdown(), then createClient($options,
+                // $server): the clients made before keep their kernel.
+                $kernel->shutdown();
+                $kernel = new AppKernel($varDir, $testCase, $rootConfig, $environment($testCase), $debug);
+                $kernel->boot();
+                $clients[] = $client = $kernel->getContainer()->get('test.client');
+                $client->setServerParameters($step[1]);
+                $results[] = null;
+                break;
+            case 'use_client':
+                $client = $clients[$step[1]];
+                $results[] = null;
+                break;
+            case 'cache_directive':
+                $results[] = $client->getResponse()->headers->getCacheControlDirective($step[1]);
+                break;
+            case 'usage_index':
+                $results[] = $kernel->getContainer()->get('test.service_container')->get('request_tracker_subscriber')->getLastRequest()->getSession()->getUsageIndex();
                 break;
             case 'header':
                 $results[] = $client->getResponse()->headers->get($step[1]);

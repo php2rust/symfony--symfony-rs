@@ -27,6 +27,7 @@ mod data_collector;
 pub mod expression;
 pub mod lazy;
 mod login_link;
+mod login_throttling;
 mod logout;
 pub mod object;
 mod remember_me;
@@ -549,6 +550,11 @@ pub fn register_classes(registry: &mut ClassRegistry) {
     authentication_listeners::register_classes(registry);
     remember_me::register_classes(registry);
     login_link::register_classes(registry);
+    login_throttling::register_classes(registry);
+    // A login failure stores its exception in the session.
+    symfony_http_foundation::session::storage::mock_file_session_storage::register_classes(
+        session_classes,
+    );
     request_matchers::register_classes(registry);
     expression::register_classes(registry);
     // security-core's exceptions, as the kernel's browser passes them on
@@ -1417,4 +1423,10 @@ fn register_bundle_classes(registry: &mut ClassRegistry) {
         )?;
         Ok(subscriber(Arc::new(VoteListener::new(manager)), &[]))
     });
+}
+
+/// Adds the security classes to the table a session is unserialized
+/// with.
+fn session_classes(classes: &mut php_value::serialize::Classes) {
+    symfony_security_core::php::allow_classes(classes);
 }

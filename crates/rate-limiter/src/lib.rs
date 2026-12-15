@@ -21,6 +21,7 @@ pub mod rate_limit;
 pub mod rate_limiter_factory;
 pub mod rate_limiter_factory_interface;
 pub mod reservation;
+pub mod service_object;
 pub mod state_classes;
 pub mod storage;
 pub mod util;

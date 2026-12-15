@@ -1,6 +1,8 @@
 //! The constructors of the expression services of `security.php`: the
 //! security `ExpressionLanguage`, `ExpressionVoter` and the
-//! `RoleHierarchy` it reads.
+//! `RoleHierarchy` it reads, `ExpressionCacheWarmer`, and the
+//! `Expression`s of `access_control`'s `allow_if` that the voter and the
+//! warmer get.
 //!
 //! `ExpressionLanguage`'s cache pool only keeps parsed expressions: the
 //! language parses each one again without it.
@@ -9,12 +11,15 @@
 
 use std::sync::Arc;
 
+use php_value::value::Thrown;
 use php_value::{PhpArray, Value};
 use symfony_dependency_injection::class_metadata::ClassRegistry;
 use symfony_dependency_injection::exception::{Error, ErrorKind};
+use symfony_expression_language::expression::Expression;
+use symfony_expression_language::syntax_error::Error as SyntaxError;
 use symfony_http_kernel::services::argument;
 use symfony_security_core::authorization::expression_language::{
-    EXPRESSION_LANGUAGE, ExpressionLanguageObject, expression_language,
+    EXPRESSION_LANGUAGE, Evaluate, ExpressionLanguageObject, expression_language,
 };
 use symfony_security_core::authorization::voter::VoterInterface;
 use symfony_security_core::authorization::voter::expression_voter::{
@@ -22,8 +27,12 @@ use symfony_security_core::authorization::voter::expression_voter::{
 };
 use symfony_security_core::role::{RoleHierarchy, RoleHierarchyInterface};
 
+use super::lazy::Iterable;
 use super::object::ServiceObject;
-use super::{VOTER_INTERFACES, add, authorization_checker_of, optional, required, type_error};
+use super::{
+    VOTER_INTERFACES, add, authorization_checker_of, iterable, optional, required, type_error,
+};
+use crate::cache_warmer::{ExpressionCacheWarmer, ParseExpression};
 
 /// `Symfony\Component\Security\Core\Role\RoleHierarchy`.
 const ROLE_HIERARCHY: &str = "Symfony\\Component\\Security\\Core\\Role\\RoleHierarchy";
@@ -31,6 +40,75 @@ const ROLE_HIERARCHY: &str = "Symfony\\Component\\Security\\Core\\Role\\RoleHier
 /// `Symfony\Component\Security\Core\Role\RoleHierarchyInterface`.
 const ROLE_HIERARCHY_INTERFACE: &str =
     "Symfony\\Component\\Security\\Core\\Role\\RoleHierarchyInterface";
+
+/// `Symfony\Bundle\SecurityBundle\CacheWarmer\ExpressionCacheWarmer`.
+const EXPRESSION_CACHE_WARMER: &str =
+    "Symfony\\Bundle\\SecurityBundle\\CacheWarmer\\ExpressionCacheWarmer";
+
+/// The interfaces of `ExpressionCacheWarmer`.
+const CACHE_WARMER_INTERFACES: &[&str] = &[
+    "Symfony\\Component\\HttpKernel\\CacheWarmer\\CacheWarmerInterface",
+    "Symfony\\Component\\HttpKernel\\CacheWarmer\\WarmableInterface",
+];
+
+/// The security `ExpressionLanguage` service, as the warmer parses with
+/// it.
+struct Parser(Arc<dyn Evaluate>);
+
+impl ParseExpression for Parser {
+    fn parse(&self, expression: &Expression, names: &[&str]) -> Result<(), SyntaxError> {
+        let names = PhpArray::list(names.iter().map(|&name| Value::from(name)));
+        self.0.parse(expression, &names)
+    }
+}
+
+/// `ExpressionCacheWarmer` as the container makes it: its iterable of
+/// expressions is iterated when it warms up, as PHP's `foreach` does.
+struct LazyExpressionCacheWarmer {
+    expressions: Iterable,
+    language: Arc<dyn Evaluate>,
+}
+
+impl LazyExpressionCacheWarmer {
+    /// `warmUp($cacheDir, $buildDir)`.
+    fn warm_up(&self, arguments: &[Value]) -> Result<Value, Thrown> {
+        let mut expressions = Vec::new();
+        for value in self
+            .expressions
+            .values()
+            .map_err(|e| symfony_http_kernel::exception::to_thrown(&e))?
+        {
+            // `$expression` is a string or an `Expression`.
+            let expression = match Expression::of(&value) {
+                Some(expression) => expression.clone(),
+                None => Expression::new(value.to_php_string().unwrap_or_default()),
+            };
+            expressions.push(expression);
+        }
+        let string = |value: Option<&Value>| {
+            value.filter(|v| !v.is_null()).map(|v| {
+                v.to_php_string()
+                    .unwrap_or_default()
+                    .to_string_lossy()
+                    .into_owned()
+            })
+        };
+        let cache_dir = string(arguments.first()).unwrap_or_default();
+        let build_dir = string(arguments.get(1));
+        ExpressionCacheWarmer::new(expressions, Arc::new(Parser(Arc::clone(&self.language))))
+            .warm_up(&cache_dir, build_dir.as_deref())
+            .map(|classes| Value::Array(PhpArray::list(classes.into_iter().map(Value::from))))
+            .map_err(|e| Thrown::new(e.class().name(), e.message().clone(), 0))
+    }
+}
+
+/// The methods PHP calls on the warmer.
+const WARMER_METHODS: &[super::object::Method<LazyExpressionCacheWarmer>] = &[
+    ("warmUp", |warmer, arguments| warmer.warm_up(arguments)),
+    ("isOptional", |_, _| {
+        Ok(Value::Bool(ExpressionCacheWarmer::is_optional()))
+    }),
+];
 
 /// The role hierarchy a value holds.
 pub fn role_hierarchy_of(value: &Value) -> Option<Arc<dyn RoleHierarchyInterface>> {
@@ -82,6 +160,33 @@ pub fn register_classes(registry: &mut ClassRegistry) {
             )
         })?;
         Ok(ExpressionLanguageObject::value(Arc::new(language)))
+    });
+    // `new Expression($expression)`.
+    add(registry, Expression::CLASS, |arguments: &PhpArray| {
+        let expression = argument(arguments, 0, "expression");
+        Ok(Expression::object(
+            expression.to_php_string().unwrap_or_default(),
+        ))
+    });
+    add(registry, EXPRESSION_CACHE_WARMER, |arguments: &PhpArray| {
+        let expressions = iterable(arguments, EXPRESSION_CACHE_WARMER, 0, "expressions")?;
+        let language = required(
+            arguments,
+            EXPRESSION_CACHE_WARMER,
+            1,
+            "expressionLanguage",
+            EXPRESSION_LANGUAGE,
+            ExpressionLanguageObject::of,
+        )?;
+        Ok(ServiceObject::with_methods(
+            EXPRESSION_CACHE_WARMER,
+            CACHE_WARMER_INTERFACES,
+            Arc::new(LazyExpressionCacheWarmer {
+                expressions,
+                language,
+            }),
+            WARMER_METHODS,
+        ))
     });
     add(registry, EXPRESSION_VOTER, |arguments: &PhpArray| {
         let language = required(

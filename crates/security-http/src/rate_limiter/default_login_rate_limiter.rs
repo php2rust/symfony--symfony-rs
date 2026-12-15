@@ -16,7 +16,7 @@ use php_value::{PhpString, Value, base64};
 use sha2::Sha256;
 use symfony_http_foundation::rate_limiter::{AbstractRequestRateLimiter, Error};
 use symfony_http_foundation::request::Request;
-use symfony_rate_limiter::{LimiterInterface, RateLimiterFactory, RateLimiterFactoryInterface};
+use symfony_rate_limiter::{LimiterInterface, RateLimiterFactoryInterface};
 use symfony_security_core::Error as SecurityError;
 use symfony_security_core::exception::Class;
 
@@ -25,8 +25,8 @@ use crate::security_request_attributes::SecurityRequestAttributes;
 /// `final class DefaultLoginRateLimiter extends
 /// AbstractRequestRateLimiter`.
 pub struct DefaultLoginRateLimiter {
-    global_factory: RateLimiterFactory,
-    local_factory: RateLimiterFactory,
+    global_factory: Arc<dyn RateLimiterFactoryInterface>,
+    local_factory: Arc<dyn RateLimiterFactoryInterface>,
     secret: Vec<u8>,
 }
 
@@ -34,8 +34,6 @@ impl fmt::Debug for DefaultLoginRateLimiter {
     /// `#[\SensitiveParameter]`: the secret is not shown.
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         f.debug_struct("DefaultLoginRateLimiter")
-            .field("global_factory", &self.global_factory)
-            .field("local_factory", &self.local_factory)
             .finish_non_exhaustive()
     }
 }
@@ -48,8 +46,8 @@ impl DefaultLoginRateLimiter {
     ///
     /// `InvalidArgumentException` for an empty secret (or `"0"`).
     pub fn new(
-        global_factory: RateLimiterFactory,
-        local_factory: RateLimiterFactory,
+        global_factory: Arc<dyn RateLimiterFactoryInterface>,
+        local_factory: Arc<dyn RateLimiterFactoryInterface>,
         secret: &str,
     ) -> Result<Self, SecurityError> {
         // `!$secret`.

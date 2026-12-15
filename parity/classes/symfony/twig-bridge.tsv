@@ -3,15 +3,15 @@ AppVariable.php	AppVariable	135	ported	crates/twig-bridge/src/app_variable.rs
 Attribute/Template.php	Template	12	pending	
 Command/DebugCommand.php	DebugCommand	477	pending	
 Command/LintCommand.php	LintCommand	243	pending	
-DataCollector/TwigDataCollector.php	TwigDataCollector	137	pending	
-ErrorRenderer/TwigErrorRenderer.php	TwigErrorRenderer	53	pending	
+DataCollector/TwigDataCollector.php	TwigDataCollector	137	ported	crates/twig-bridge/src/data_collector.rs
+ErrorRenderer/TwigErrorRenderer.php	TwigErrorRenderer	53	ported	crates/twig-bridge/src/error_renderer/twig_error_renderer.rs
 EventListener/TemplateAttributeListener.php	TemplateAttributeListener	86	pending	
-Extension/AssetExtension.php	AssetExtension	26	pending	
+Extension/AssetExtension.php	AssetExtension	26	ported	crates/twig-bridge/src/extension/asset_extension.rs
 Extension/CsrfExtension.php	CsrfExtension	12	ported	crates/twig-bridge/src/extension/csrf_extension.rs
 Extension/CsrfRuntime.php	CsrfRuntime	13	ported	crates/twig-bridge/src/extension/csrf_extension.rs
 Extension/DumpExtension.php	DumpExtension	51	pending	
 Extension/EmojiExtension.php	EmojiExtension	31	pending	
-Extension/ExpressionExtension.php	ExpressionExtension	17	pending	
+Extension/ExpressionExtension.php	ExpressionExtension	17	ported	crates/twig-bridge/src/extension/expression_extension.rs
 Extension/FormExtension.php	FormExtension	209	ported	crates/twig-bridge/src/extension/form_extension.rs crates/twig-bridge/src/extension/form_extension/definition.rs
 Extension/HtmlSanitizerExtension.php	HtmlSanitizerExtension	22	pending	
 Extension/HttpFoundationExtension.php	HttpFoundationExtension	27	ported	crates/twig-bridge/src/extension/http_foundation_extension.rs

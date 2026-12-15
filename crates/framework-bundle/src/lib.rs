@@ -15,6 +15,7 @@
 
 #![forbid(unsafe_code)]
 
+pub mod asset_services;
 pub mod cache_warmer;
 pub mod clock_services;
 pub mod command;
@@ -30,6 +31,7 @@ pub mod kernel;
 pub mod kernel_browser;
 pub mod payload_services;
 pub mod php_functions;
+pub mod rate_limiter_services;
 pub mod request_services;
 pub mod resources;
 pub mod routing;
@@ -119,6 +121,8 @@ pub fn run_time_classes() -> symfony_dependency_injection::class_metadata::Class
     event_listener::register_classes(&mut registry);
     routing::register_classes(&mut registry);
     http_services::register_classes(&mut registry);
+    asset_services::register_classes(&mut registry);
+    rate_limiter_services::register_classes(&mut registry);
     request_services::register_classes(&mut registry);
     symfony_dependency_injection::kernel::file_locator::register_classes(&mut registry);
     symfony_dependency_injection::config::run_time::register_classes(&mut registry);

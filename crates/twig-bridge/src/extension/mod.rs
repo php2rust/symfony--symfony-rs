@@ -2,7 +2,9 @@
 //!
 //! Upstream: none
 
+pub mod asset_extension;
 pub mod csrf_extension;
+pub mod expression_extension;
 pub mod form_extension;
 pub mod http_foundation_extension;
 pub mod http_kernel_extension;
@@ -15,7 +17,9 @@ pub mod serializer_extension;
 pub mod translation_extension;
 pub mod yaml_extension;
 
+pub use asset_extension::AssetExtension;
 pub use csrf_extension::{CsrfExtension, CsrfRuntime};
+pub use expression_extension::ExpressionExtension;
 pub use form_extension::FormExtension;
 pub use http_foundation_extension::HttpFoundationExtension;
 pub use http_kernel_extension::{HttpKernelExtension, HttpKernelRuntime};

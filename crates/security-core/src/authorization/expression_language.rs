@@ -161,11 +161,26 @@ pub trait Evaluate: Send + Sync {
     ///
     /// What the expression throws, or a syntax error.
     fn evaluate(&self, expression: &Expression, values: &PhpArray) -> Result<Value, Error>;
+
+    /// `parse($expression, $names)` (what `ExpressionCacheWarmer`
+    /// calls); a language that only evaluates (a test double) parses
+    /// nothing.
+    ///
+    /// # Errors
+    ///
+    /// A syntax error.
+    fn parse(&self, _expression: &Expression, _names: &PhpArray) -> Result<(), Error> {
+        Ok(())
+    }
 }
 
 impl Evaluate for BaseExpressionLanguage {
     fn evaluate(&self, expression: &Expression, values: &PhpArray) -> Result<Value, Error> {
         Self::evaluate(self, expression, values)
+    }
+
+    fn parse(&self, expression: &Expression, names: &PhpArray) -> Result<(), Error> {
+        Self::parse(self, expression, names, 0).map(|_| ())
     }
 }
 

@@ -77,6 +77,14 @@ pub const CONTAINER_CLASS: &str = "Symfony\\Component\\DependencyInjection\\Cont
 /// `ContainerBuilder::ANONYMOUS_ID_REGEXP`.
 pub const ANONYMOUS_ID_REGEXP: &str = "/^\\.\\d+_[^~]*+~[._a-zA-Z\\d]{7}$/";
 
+/// The parameters [`ContainerBuilder::add_build_parameters`] adds.
+const BUILD_PARAMETERS: [&str; 4] = [
+    "container.build_hash",
+    "container.build_id",
+    "container.build_time",
+    "container.runtime_mode",
+];
+
 /// `INTERNAL_TYPES`.
 const INTERNAL_TYPES: [&str; 11] = [
     "int", "float", "string", "bool", "resource", "object", "array", "null", "callable",
@@ -1791,6 +1799,20 @@ impl ContainerBuilder {
         PhpString::from(current)
     }
 
+    /// `value` with its env placeholders back to `%env(NAME)%`.
+    fn env_names_in(&self, value: &Value) -> Value {
+        match value {
+            Value::String(text) => Value::String(self.env_placeholders_to_names(text)),
+            Value::Array(array) => Value::Array(
+                array
+                    .iter()
+                    .map(|(key, item)| (key.clone(), self.env_names_in(item)))
+                    .collect(),
+            ),
+            other => other.clone(),
+        }
+    }
+
     /// `getEnvCounters()`: every env var with a placeholder counts, if
     /// only as 0.
     pub fn get_env_counters(&mut self) -> IdMap<i64> {
@@ -1855,9 +1877,16 @@ impl ContainerBuilder {
     /// compiled builder standing in for it. Upstream hashes the dumped
     /// code, which this build does not write: the hash here is that of
     /// the compiled parameters, and the id the crc-sized start of the
-    /// xxh128 of the hash and time.
+    /// xxh128 of the hash and time. The env placeholders, which are
+    /// random, count as their `%env(NAME)%`, as the dumped code calls
+    /// `getEnv()`, and the build parameters of an earlier build do not
+    /// count: a rebuilt container then has the same hash.
     pub fn add_build_parameters(&mut self, build_time: i64) {
-        let parameters = Value::Array(self.parameter_bag.all().clone());
+        let mut parameters = self.parameter_bag.all().clone();
+        for name in BUILD_PARAMETERS {
+            parameters.remove(&Key::from(name));
+        }
+        let parameters = self.env_names_in(&Value::Array(parameters));
         let mut hash = Self::hash(&parameters).replace(['.', '_'], "x");
         if let Some(first) = hash.get(..1) {
             let upper = first.to_ascii_uppercase();
