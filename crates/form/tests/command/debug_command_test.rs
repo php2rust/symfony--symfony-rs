@@ -219,6 +219,21 @@ fn testDebugSingleFormType() -> TestResult {
 }
 
 #[test]
+fn testDebugDateTimeType() -> TestResult {
+    let mut tester = create_command_tester(None, &[])?;
+    let ret = tester.execute(
+        input(&[("class", Value::from("DateTime"))]),
+        undecorated(Some(false)),
+    )?;
+
+    assert_eq!(0, ret, "Returns 0 in case of success");
+    assert!(tester.get_display(false)?.contains(
+        "Symfony\\Component\\Form\\Extension\\Core\\Type\\DateTimeType (Block prefix: \"datetime\")"
+    ));
+    Ok(())
+}
+
+#[test]
 fn testDebugFormTypeOption() -> TestResult {
     let mut tester = create_command_tester(None, &[])?;
     let ret = tester.execute(

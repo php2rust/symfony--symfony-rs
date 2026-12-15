@@ -3,6 +3,7 @@
 //! Upstream: none
 
 mod base_validator_extension_test_case;
+mod birthday_type_validator_extension_test;
 mod checkbox_type_validator_extension_test;
 mod choice_type_validator_extension_test;
 mod collection_type_validator_extension_test;
@@ -10,6 +11,8 @@ mod color_type_validator_extension_test;
 mod country_type_validator_extension_test;
 mod currency_type_validator_extension_test;
 mod date_interval_type_validator_extension_test;
+mod date_time_type_validator_extension_test;
+mod date_type_validator_extension_test;
 mod email_type_validator_extension_test;
 mod file_type_validator_extension_test;
 mod form_type_validator_extension_test;
@@ -27,6 +30,7 @@ mod repeated_type_validator_extension_test;
 mod search_type_validator_extension_test;
 mod submit_type_validator_extension_test;
 mod tel_type_validator_extension_test;
+mod time_type_validator_extension_test;
 mod timezone_type_validator_extension_test;
 mod upload_validator_extension_test;
 mod url_type_validator_extension_test;

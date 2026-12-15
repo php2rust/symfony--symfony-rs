@@ -13,7 +13,9 @@ use php_value::reflection::{Binding, ClassInfo, MethodInfo, PropertyInfo, Proper
 use php_value::{Key, PhpArray, PhpObject, Value};
 use symfony_form::callback_transformer::CallbackTransformer;
 use symfony_form::exception::Error;
-use symfony_form::extension::core::types::{collection_type, form_type, integer_type, text_type};
+use symfony_form::extension::core::types::{
+    collection_type, date_type, form_type, integer_type, text_type,
+};
 use symfony_form::extension::validator::validator_extension::validator_extension;
 use symfony_form::form_builder_interface::{BuilderChild, FormBuilderInterface};
 use symfony_form::form_error_iterator::FormErrorIterator;
@@ -911,5 +913,40 @@ fn testDoNotAddInvalidMessageIfChildFormIsAlreadyNotSynchronized() -> Result {
     assert_eq!(0, error_count(&form.get("field1")?)?);
     assert!(!form.get("field2")?.is_valid()?);
     assert_eq!(1, error_count(&form.get("field2")?)?);
+    Ok(())
+}
+
+#[test]
+fn testSubmitFormChoiceInvalid() -> Result {
+    let t = set_up()?;
+    let form = t.create(
+        date_type::CLASS,
+        options(vec![
+            ("widget", Value::from("choice")),
+            ("years", Value::Array(list![2021])),
+        ]),
+    )?;
+
+    form.submit(
+        Value::Array(arr! { "year" => "2020", "month" => "13", "day" => "13" }),
+        true,
+    )?;
+
+    assert!(form.is_submitted());
+    assert!(!form.is_valid()?);
+    let errors = form.get_errors(false, true)?;
+    assert_eq!(2, errors.count());
+    for (i, child) in [(0, "year"), (1, "month")] {
+        let error = errors
+            .offset_get(i)
+            .ok()
+            .and_then(|item| item.error().cloned())
+            .unwrap_or_else(|| panic!("no error {i}"));
+        assert_eq!("Please enter a valid date.", error.get_message());
+        let origin = error
+            .get_origin()
+            .unwrap_or_else(|| panic!("error {i} has no origin"));
+        assert!(Arc::ptr_eq(&form.get(child)?, &origin));
+    }
     Ok(())
 }
