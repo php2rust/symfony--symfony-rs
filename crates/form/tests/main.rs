@@ -19,6 +19,7 @@ mod compound_form_test;
 mod dependency_injection;
 mod extension;
 mod fixtures;
+mod flow;
 mod form_builder_test;
 mod form_config_test;
 mod form_factory_builder_test;

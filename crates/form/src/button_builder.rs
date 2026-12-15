@@ -16,7 +16,7 @@ use php_value::{Key, PhpArray, Thrown, Value};
 use symfony_event_dispatcher::{EventSubscriber, Listener};
 use symfony_property_access::PropertyPath;
 
-use crate::button::Button;
+use crate::button::{Button, Kind};
 use crate::callable::Callable;
 use crate::data_mapper_interface::DataMapperRef;
 use crate::data_transformer_interface::DataTransformerRef;
@@ -35,6 +35,8 @@ use crate::resolved_form_type_interface::ResolvedFormTypeRef;
 pub const CLASS: &str = "Symfony\\Component\\Form\\ButtonBuilder";
 /// `SubmitButtonBuilder::class`.
 pub const SUBMIT_CLASS: &str = "Symfony\\Component\\Form\\SubmitButtonBuilder";
+/// `ButtonFlowBuilder::class`.
+pub const FLOW_CLASS: &str = "Symfony\\Component\\Form\\Flow\\ButtonFlowBuilder";
 
 /// The state that the setters change.
 #[derive(Clone, Default)]
@@ -53,7 +55,8 @@ struct State {
 pub struct ButtonBuilder {
     name: String,
     options: PhpArray,
-    submit: bool,
+    /// A `ButtonFlowBuilder`'s form is a `ButtonFlow`.
+    kind: Kind,
     state: Mutex<State>,
 }
 
@@ -97,6 +100,23 @@ impl ButtonBuilder {
         Self::with_kind(name, options, true)
     }
 
+    /// `new ButtonFlowBuilder($name, $options)`: a submit button builder
+    /// whose form is a `ButtonFlow`.
+    ///
+    /// # Errors
+    ///
+    /// As [`ButtonBuilder::new`].
+    pub fn flow(name: Option<&str>, options: PhpArray) -> Result<Self, Error> {
+        let mut builder = Self::with_kind(name, options, true)?;
+        builder.kind = Kind::Flow;
+        Ok(builder)
+    }
+
+    /// Whether this is a `ButtonFlowBuilder`.
+    pub fn is_flow(&self) -> bool {
+        self.kind == Kind::Flow
+    }
+
     fn with_kind(name: Option<&str>, options: PhpArray, submit: bool) -> Result<Self, Error> {
         let name = match name {
             None | Some("") => {
@@ -111,19 +131,25 @@ impl ButtonBuilder {
         Ok(Self {
             name: name.to_owned(),
             options,
-            submit,
+            kind: if submit { Kind::Submit } else { Kind::Button },
             state: Mutex::default(),
         })
     }
 
     /// Whether this is a `SubmitButtonBuilder`.
     pub fn is_submit(&self) -> bool {
-        self.submit
+        self.kind.is_submit()
     }
 
     /// The class name.
     pub fn class(&self) -> &'static str {
-        if self.submit { SUBMIT_CLASS } else { CLASS }
+        if self.is_flow() {
+            FLOW_CLASS
+        } else if self.is_submit() {
+            SUBMIT_CLASS
+        } else {
+            CLASS
+        }
     }
 
     fn state(&self) -> MutexGuard<'_, State> {
@@ -137,7 +163,7 @@ impl ButtonBuilder {
         Self {
             name: self.name.clone(),
             options: self.options.clone(),
-            submit: self.submit,
+            kind: self.kind,
             state: Mutex::new(state),
         }
     }
@@ -458,7 +484,9 @@ impl FormBuilderInterface for ButtonBuilder {
 
     fn get_form(&self) -> Result<FormRef, Error> {
         let config = self.get_form_config()?;
-        let button = if self.submit {
+        let button = if self.is_flow() {
+            Button::flow(config)
+        } else if self.is_submit() {
             Button::submit(config)
         } else {
             Button::new(config)
