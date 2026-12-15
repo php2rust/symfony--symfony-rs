@@ -91,6 +91,7 @@
 #   scripts/record.sh twig-bundle-extension crates/twig-bundle/tests/data/extension.json
 #   scripts/record.sh security-bundle-extension crates/security-bundle/tests/data/extension.json (MainConfiguration and SecurityExtension::load(); twig/twig from $TWIG_RS, default ../twigphp--Twig-rs)
 #   scripts/record.sh security-bundle-passes crates/security-bundle/tests/data/passes.json (the classes of the compiler-pass tests' compiled containers; twig/twig as above)
+#   scripts/record.sh security-bundle-session-domain crates/security-bundle/tests/data/session_domain.json (AddSessionDomainConstraintPassTest's containers: packages, classes, redirects)
 #   scripts/record.sh twig-bridge-handler crates/twig-bridge/tests/data/handler_profiler.json (UndefinedCallableHandler, ProfilerExtension)
 #   scripts/record.sh twig-bridge-translation crates/twig-bridge/tests/data/translation.json (TranslationExtension without a translator; twig/twig from $TWIG_RS, default ../twigphp--Twig-rs)
 #   scripts/record.sh framework-bundle-extension crates/framework-bundle/tests/data/extension.json
@@ -1828,6 +1829,17 @@ security_bundle_passes() {
     echo "SecurityBundle compiler-pass classes written to $out"
 }
 
+security_bundle_session_domain() {
+    local out=crates/security-bundle/tests/data/session_domain.json tmp
+    mkdir -p oracle/out crates/security-bundle/tests/data
+    tmp=$(mktemp -p oracle/out)
+    docker run --rm -v "$PWD":/work:ro -w /work \
+        php:8.4.27-cli-bookworm php oracle/recorders/security_bundle_session_domain.php > "$tmp"
+    python -c 'import json,sys; json.load(open(sys.argv[1], encoding="utf-8"))' "$tmp"
+    mv "$tmp" "$out"
+    echo "AddSessionDomainConstraintPassTest's containers written to $out"
+}
+
 security_bundle_functional_kernel() {
     local dir=crates/security-bundle/tests/data/functional tmp case
     mkdir -p oracle/out "$dir"
@@ -2132,6 +2144,7 @@ case "${1:-}" in
     twig-bundle-extension) twig_bundle_extension ;;
     security-bundle-extension) security_bundle_extension ;;
     security-bundle-passes) security_bundle_passes ;;
+    security-bundle-session-domain) security_bundle_session_domain ;;
     security-bundle-functional-kernel) security_bundle_functional_kernel ;;
     twig-bridge-handler) twig_bridge_handler ;;
     twig-bridge-translation) twig_bridge_translation ;;

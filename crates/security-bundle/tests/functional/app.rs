@@ -189,6 +189,16 @@ pub fn project_dir() -> Option<String> {
     ROOT.as_ref().map(|root| format!("{root}/project"))
 }
 
+/// `ROOT`, with the installed packages' files a kernel reads
+/// ([`validator_files`], [`resource_dirs`]) for the classes of `data`;
+/// `None` when `upstream/` is not fetched.
+pub fn vendor_root(data: &Json) -> Option<&'static str> {
+    let root = ROOT.as_deref()?;
+    validator_files(root, data);
+    resource_dirs(root);
+    Some(root)
+}
+
 /// The files of symfony/validator's constraint validators, empty:
 /// `validator.php` loads `{validators_dir}/*Validator.php` as services,
 /// which globs the directory.

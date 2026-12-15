@@ -77,7 +77,7 @@ fn php_error(message: String) -> Error {
 /// `PropertyInfoCacheExtractor` over a cache pool of symfony/cache), the
 /// `mime_types` service and `AddMimeTypeGuesserPass`, and the `slugger`
 /// service's locale (`string_services`), and the CSRF services
-/// (`security_csrf_services`).
+/// (`security_csrf_services`), and an empty `Container`.
 /// `FrameworkBundle::build()` gives them to the classes its container's
 /// registry declares.
 pub fn run_time_classes() -> symfony_dependency_injection::class_metadata::ClassRegistry {
@@ -118,6 +118,7 @@ pub fn run_time_classes() -> symfony_dependency_injection::class_metadata::Class
     symfony_http_kernel::log::register_classes(&mut registry);
     symfony_dependency_injection::logger_object::register_classes(&mut registry);
     symfony_dependency_injection::services_resetter::register_classes(&mut registry);
+    symfony_dependency_injection::container::register_classes(&mut registry);
     event_listener::register_classes(&mut registry);
     routing::register_classes(&mut registry);
     http_services::register_classes(&mut registry);

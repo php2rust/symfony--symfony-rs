@@ -49,8 +49,9 @@ impl CompilerPassInterface for AddSessionDomainConstraintPass {
             "%%s".to_owned()
         } else {
             let domain = string(cookie_domain);
+            // `sprintf('(?:%%%%s|(?:.+\.)?%s)', ...)`: `%%%%` is `%%`.
             format!(
-                "(?:%%%%s|(?:.+\\.)?{})",
+                "(?:%%s|(?:.+\\.)?{})",
                 String::from_utf8_lossy(&php_pcre::preg_quote(
                     domain.trim_matches('.').as_bytes(),
                     None
