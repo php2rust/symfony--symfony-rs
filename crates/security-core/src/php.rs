@@ -1,5 +1,5 @@
-//! `unserialize()` for this crate's classes: the users and tokens a
-//! session stores.
+//! `unserialize()` for this crate's classes: the users, tokens and
+//! authentication exceptions a session stores.
 //!
 //! [`allow_classes`] adds the classes to an `unserialize()` class table;
 //! each class is built from its `__serialize()` array (its private
@@ -23,6 +23,7 @@ use crate::authentication::token::{
     UsernamePasswordToken,
 };
 use crate::exception::Error;
+use crate::exception_object::{AUTHENTICATION_EXCEPTION_CLASSES, ExceptionObject};
 use crate::user::in_memory_user::IN_MEMORY_USER;
 use crate::user::user_interface::user_of;
 use crate::user::{InMemoryUser, UserRef};
@@ -135,6 +136,18 @@ pub fn allow_classes(classes: &mut Classes) -> &mut Classes {
         NULL_TOKEN,
         constructor(|_| Ok(token_object(NullToken::new_ref()))),
     );
+    for short in AUTHENTICATION_EXCEPTION_CLASSES {
+        let class = format!("Symfony\\Component\\Security\\Core\\Exception\\{short}");
+        let name = class.clone();
+        classes.allow_with_try(
+            &class,
+            Arc::new(move |data: PhpArray| {
+                ExceptionObject::unserialize(&name, &data)
+                    .map(|object| Arc::new(object) as Object)
+                    .map_err(|e| e.to_thrown())
+            }),
+        );
+    }
     classes
 }
 

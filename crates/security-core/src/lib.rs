@@ -17,6 +17,7 @@ pub mod dumper;
 #[cfg(feature = "event-dispatcher")]
 pub mod event;
 pub mod exception;
+pub mod exception_object;
 pub mod php;
 pub mod role;
 #[cfg(feature = "signature")]

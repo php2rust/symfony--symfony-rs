@@ -33,5 +33,6 @@ mod traceable_access_decision_manager_test;
 mod traceable_voter_test;
 #[cfg(feature = "http-foundation")]
 mod usage_tracking_token_storage_test;
+mod unserialize_trampoline_test;
 mod user_test;
 mod voter_test;
