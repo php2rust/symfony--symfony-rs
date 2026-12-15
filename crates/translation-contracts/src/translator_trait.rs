@@ -278,21 +278,27 @@ fn replace_double_pipes(part: &[u8]) -> Vec<u8> {
 
 /// `strtr($subject, $pairs)`: at each position the longest key is
 /// replaced, and replaced text is not searched again; empty keys are
-/// ignored. Every value is converted to a string first.
+/// ignored. A value is converted to a string when its key matches, or
+/// first thing when it is the only pair, as PHP does.
 pub fn strtr(subject: &[u8], pairs: &PhpArray) -> Result<PhpString, Thrown> {
-    let mut replacements = Vec::with_capacity(pairs.len());
-    for (key, value) in pairs.iter() {
-        replacements.push((key.bytes().into_owned(), to_string(value)?));
+    let pairs: Vec<(Vec<u8>, &Value)> = pairs
+        .iter()
+        .map(|(key, value)| (key.bytes().into_owned(), value))
+        .collect();
+    if let [(from, to)] = pairs.as_slice()
+        && !from.is_empty()
+    {
+        to_string(to)?;
     }
     let mut out = Vec::with_capacity(subject.len());
     let mut i = 0;
     while i < subject.len() {
-        let found = replacements
+        let found = pairs
             .iter()
             .filter(|(from, _)| !from.is_empty() && subject[i..].starts_with(from))
             .max_by_key(|(from, _)| from.len());
         if let Some((from, to)) = found {
-            out.extend_from_slice(to.as_bytes());
+            out.extend_from_slice(to_string(to)?.as_bytes());
             i += from.len();
         } else {
             out.push(subject[i]);
