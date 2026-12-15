@@ -31,7 +31,9 @@ use crate::dependency_injection::compiler::{
     RegisterLdapLocatorPass, RegisterTokenUsageTrackingPass, ReplaceDecoratedRememberMeHandlerPass,
     SortFirewallListenersPass,
 };
-use crate::dependency_injection::security::factory::{FormLoginFactory, HttpBasicFactory};
+use crate::dependency_injection::security::factory::{
+    FormLoginFactory, HttpBasicFactory, LoginLinkFactory, LoginThrottlingFactory, RememberMeFactory,
+};
 use crate::dependency_injection::security::user_provider::InMemoryFactory;
 
 /// `array_merge(AuthenticationEvents::ALIASES, SecurityEvents::ALIASES)`.
@@ -193,6 +195,9 @@ impl BundleSubclass for SecurityBundle {
         let extension = SecurityExtension::new();
         extension.add_authenticator_factory(Arc::new(FormLoginFactory::new()));
         extension.add_authenticator_factory(Arc::new(HttpBasicFactory));
+        extension.add_authenticator_factory(Arc::new(RememberMeFactory::new()));
+        extension.add_authenticator_factory(Arc::new(LoginThrottlingFactory));
+        extension.add_authenticator_factory(Arc::new(LoginLinkFactory::new()));
         extension.add_user_provider_factory(Arc::new(InMemoryFactory));
         Ok(Some(Arc::new(extension)))
     }

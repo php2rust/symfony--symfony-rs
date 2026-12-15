@@ -155,6 +155,13 @@ pub(crate) fn invalid_configuration(message: impl Into<String>) -> Error {
     ))
 }
 
+/// `new PhpFileLoader($container, new FileLocator(...Resources/config))`
+/// then `$loader->load($file)`: what a factory does to load the service
+/// file of its authenticator.
+pub(crate) fn load_service_file(container: &mut ContainerBuilder, file: &str) -> Result<()> {
+    with_shared(container, |shared| Ctx::new(shared).load(file))
+}
+
 pub(crate) fn ref_value(id: &str) -> Value {
     Value::from(Reference::new(id))
 }

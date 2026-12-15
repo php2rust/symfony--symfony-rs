@@ -80,6 +80,15 @@ impl AbstractFactory {
         &self.options
     }
 
+    /// `array_merge($defaultSuccessHandlerOptions, $defaultFailureHandlerOptions)`.
+    pub fn handler_options(&self) -> PhpArray {
+        let mut merged = self.default_success_handler_options.clone();
+        for (key, value) in self.default_failure_handler_options.iter() {
+            merged.insert(key.clone(), value.clone());
+        }
+        merged
+    }
+
     /// `addOption($name, $default)`.
     pub fn add_option(&mut self, name: &str, default: impl Into<Value>) {
         self.options.insert(name, default.into());

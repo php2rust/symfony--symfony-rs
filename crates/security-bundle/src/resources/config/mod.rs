@@ -2,10 +2,6 @@
 //! is embedded under [`CONFIG_DIR`] (see [`symfony_finder::embedded`]) and
 //! its Rust port is what the `PhpFileLoader` that loads it runs.
 //!
-//! The files the remember-me and login link factories load
-//! (`security_authenticator_remember_me.php`,
-//! `security_authenticator_login_link.php`) are not ported with them.
-//!
 //! Upstream: none
 
 mod collectors;
@@ -15,6 +11,8 @@ mod password_hasher;
 mod security;
 mod security_authenticator;
 mod security_authenticator_access_token;
+mod security_authenticator_login_link;
+mod security_authenticator_remember_me;
 mod security_debug;
 mod security_listeners;
 mod security_role_hierarchy_dump_command;
@@ -44,6 +42,14 @@ const FILES: &[(&str, Configure)] = &[
     (
         "security_authenticator_access_token.php",
         security_authenticator_access_token::configure,
+    ),
+    (
+        "security_authenticator_login_link.php",
+        security_authenticator_login_link::configure,
+    ),
+    (
+        "security_authenticator_remember_me.php",
+        security_authenticator_remember_me::configure,
     ),
     ("security_debug.php", security_debug::configure),
     ("security_listeners.php", security_listeners::configure),
