@@ -194,4 +194,12 @@ impl AuthenticationSuccessHandlerInterface for DefaultAuthenticationSuccessHandl
             Ok(Some(Handle::new(Response::from(response))))
         })
     }
+
+    fn set_options(&self, options: &PhpArray) {
+        Self::set_options(self, options);
+    }
+
+    fn set_firewall_name(&self, firewall_name: &str) {
+        Self::set_firewall_name(self, firewall_name);
+    }
 }

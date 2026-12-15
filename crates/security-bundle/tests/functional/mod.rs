@@ -8,6 +8,8 @@ mod autowiring_types_test;
 mod bundles;
 mod event_alias_test;
 mod firewall_entry_point_test;
+mod json_login_bundle;
+mod json_login_test;
 mod logout_test;
 mod missing_user_provider_test;
 mod remember_me_cookie_test;

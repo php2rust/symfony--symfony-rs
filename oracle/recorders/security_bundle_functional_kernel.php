@@ -134,6 +134,23 @@ $cases = [
             ]],
         ],
     ],
+    'JsonLoginTest' => [
+        'requires' => ['symfony/serializer'],
+        'scenarios' => [
+            'testDefaultJsonLoginSuccess' => ['JsonLogin', 'config.yml', [
+                ['request', 'POST', '/chk', [], ['CONTENT_TYPE' => 'application/json'], '{"user": {"login": "dunglas", "password": "foo"}}'],
+            ]],
+            'testDefaultJsonLoginFailure' => ['JsonLogin', 'config.yml', [
+                ['request', 'POST', '/chk', [], ['CONTENT_TYPE' => 'application/json'], '{"user": {"login": "dunglas", "password": "bad"}}'],
+            ]],
+            'testCustomJsonLoginSuccess' => ['JsonLogin', 'custom_handlers.yml', [
+                ['request', 'POST', '/chk', [], ['CONTENT_TYPE' => 'application/json'], '{"user": {"login": "dunglas", "password": "foo"}}'],
+            ]],
+            'testCustomJsonLoginFailure' => ['JsonLogin', 'custom_handlers.yml', [
+                ['request', 'POST', '/chk', [], ['CONTENT_TYPE' => 'application/json'], '{"user": {"login": "dunglas", "password": "bad"}}'],
+            ]],
+        ],
+    ],
 ];
 $testClass = $argv[1] ?? '';
 if (!isset($cases[$testClass])) {
@@ -216,7 +233,7 @@ foreach ($case['scenarios'] ?? [] as $name => [$testCase, $rootConfig, $steps]) 
                 break;
             case 'request':
                 try {
-                    $client->request($step[1], $step[2], $step[3], [], $step[4]);
+                    $client->request($step[1], $step[2], $step[3], [], $step[4], $step[5] ?? null);
                     $response = $client->getResponse();
                     $results[] = [
                         $response->getStatusCode(),

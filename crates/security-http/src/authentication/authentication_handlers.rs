@@ -6,6 +6,7 @@
 //!
 //! Upstream: symfony/security-http Authentication/AuthenticationSuccessHandlerInterface.php Authentication/AuthenticationFailureHandlerInterface.php
 
+use php_value::PhpArray;
 use symfony_http_foundation::request_stack::RequestHandle;
 use symfony_http_kernel::controller::ResponseHandle;
 use symfony_http_kernel::exception::Throwable;
@@ -24,6 +25,19 @@ pub trait AuthenticationSuccessHandlerInterface: Send + Sync {
         request: &RequestHandle,
         token: &TokenRef,
     ) -> Result<Option<ResponseHandle>, Throwable>;
+
+    /// `setOptions($options)`, for a handler that has the method
+    /// (`CustomAuthenticationSuccessHandler` checks it with
+    /// `method_exists()`): a handler without it does nothing.
+    fn set_options(&self, options: &PhpArray) {
+        let _ = options;
+    }
+
+    /// `setFirewallName($firewallName)`, for a handler that has the
+    /// method: a handler without it does nothing.
+    fn set_firewall_name(&self, firewall_name: &str) {
+        let _ = firewall_name;
+    }
 }
 
 /// `interface AuthenticationFailureHandlerInterface`.
@@ -39,4 +53,11 @@ pub trait AuthenticationFailureHandlerInterface: Send + Sync {
         request: &RequestHandle,
         exception: &Error,
     ) -> Result<ResponseHandle, Throwable>;
+
+    /// `setOptions($options)`, for a handler that has the method
+    /// (`CustomAuthenticationFailureHandler` checks it with
+    /// `method_exists()`): a handler without it does nothing.
+    fn set_options(&self, options: &PhpArray) {
+        let _ = options;
+    }
 }

@@ -13,7 +13,7 @@
 //!
 //! Upstream: symfony/serializer DataCollector/SerializerDataCollector.php
 
-use std::sync::{Mutex, PoisonError};
+use std::sync::{Arc, Mutex, PoisonError};
 
 use php_value::{Key, PhpArray, Value};
 use symfony_http_foundation::request::Request;
@@ -22,6 +22,7 @@ use symfony_http_kernel::data_collector::{
     DataCollector, DataCollectorInterface, LateDataCollectorInterface,
 };
 use symfony_http_kernel::exception::Throwable;
+use symfony_http_kernel::profiler::ProfiledCollector;
 
 use crate::Context;
 use crate::debug::DEBUG_TRACE_ID;
@@ -142,7 +143,7 @@ pub trait TraceCollector: Send + Sync {
     fn collect_decoding(&self, trace_id: &str, encoder: &str, time: f64, name: &str);
 }
 
-#[derive(Default)]
+#[derive(Default, Clone)]
 struct State {
     base: DataCollector,
     /// `$dataGroupedByName`, `None` when unset.
@@ -589,15 +590,39 @@ impl DataCollectorInterface for SerializerDataCollector {
     }
 
     fn reset(&mut self) {
-        let mut state = self.state();
-        state.base.data = Value::Array(PhpArray::new());
-        state.data_grouped_by_name = None;
-        state.collected = PhpArray::new();
+        self.reset_data();
     }
 }
 
 impl LateDataCollectorInterface for SerializerDataCollector {
     fn late_collect(&mut self) {
+        self.late_collect_data();
+    }
+}
+
+impl SerializerDataCollector {
+    /// `reset()`, through the shared collector.
+    fn reset_data(&self) {
+        let mut state = self.state();
+        state.base.data = Value::Array(PhpArray::new());
+        state.data_grouped_by_name = None;
+        state.collected = PhpArray::new();
+    }
+
+    /// `clone $collector`: a collector with a copy of this one's data.
+    fn cloned(&self) -> Self {
+        Self {
+            state: Mutex::new(self.state().clone()),
+        }
+    }
+
+    /// `__serialize()`: `DataCollector`'s `data`.
+    fn serialize_data(&self) -> PhpArray {
+        self.state().base.serialize()
+    }
+
+    /// `lateCollect()`, through the shared collector.
+    fn late_collect_data(&self) {
         let mut state = self.state();
         let mut result = data_template();
         let collected = std::mem::take(&mut state.collected);
@@ -655,5 +680,53 @@ impl LateDataCollectorInterface for SerializerDataCollector {
         state.collected = collected;
         state.base.data = Value::Array(result);
         state.data_grouped_by_name = None;
+    }
+}
+
+/// The collector as the profiler holds it (`Profiler::add()`): it
+/// shares the [`SerializerDataCollector`] with the traceable serializer,
+/// normalizers and encoders, as PHP shares the object.
+#[derive(Debug, Clone)]
+pub struct ProfiledSerializerDataCollector(pub Arc<SerializerDataCollector>);
+
+impl DataCollectorInterface for ProfiledSerializerDataCollector {
+    fn collect(&mut self, request: &Request, response: &Response, exception: Option<&Throwable>) {
+        let _ = (request, response, exception);
+        // Everything is collected during the request, and formatted on kernel terminate.
+    }
+
+    fn get_name(&self) -> String {
+        "serializer".to_owned()
+    }
+
+    fn reset(&mut self) {
+        self.0.reset_data();
+    }
+}
+
+impl ProfiledCollector for ProfiledSerializerDataCollector {
+    fn class(&self) -> &'static str {
+        "Symfony\\Component\\Serializer\\DataCollector\\SerializerDataCollector"
+    }
+
+    fn serialize(&self) -> PhpArray {
+        self.0.serialize_data()
+    }
+
+    fn clone_collector(&self) -> Box<dyn ProfiledCollector> {
+        Box::new(Self(Arc::new(self.0.cloned())))
+    }
+
+    fn late_collect(&mut self) -> bool {
+        self.0.late_collect_data();
+        true
+    }
+
+    fn as_any(&self) -> &dyn std::any::Any {
+        self
+    }
+
+    fn as_any_mut(&mut self) -> &mut dyn std::any::Any {
+        self
     }
 }

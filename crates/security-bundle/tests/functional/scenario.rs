@@ -7,7 +7,7 @@
 
 use std::sync::{Arc, Mutex, PoisonError};
 
-use php_value::{PhpArray, Value, php_array};
+use php_value::{PhpArray, PhpString, Value, php_array};
 use serde_json::Value as Json;
 use symfony_browser_kit::Error;
 use symfony_browser_kit::abstract_browser::RequestOptions;
@@ -25,6 +25,9 @@ use super::app::{Case, data};
 pub enum Step {
     /// `$client->request($method, $path, $parameters, [], $server)`.
     Request(&'static str, &'static str, PhpArray, PhpArray),
+    /// `$client->request($method, $path, [], [], ['CONTENT_TYPE' =>
+    /// 'application/json'], $content)`.
+    Json(&'static str, &'static str, &'static str),
     /// `$client->getCookieJar()->set(new Cookie($name, $value,
     /// strtotime('+N seconds'), $path, $domain))`.
     Cookie(
@@ -75,6 +78,14 @@ impl Outcome {
     pub fn status(&self) -> i64 {
         match self {
             Self::Response(status, ..) => *status,
+            other => panic!("not a response: {other:?}"),
+        }
+    }
+
+    /// The response's content.
+    pub fn content(&self) -> &str {
+        match self {
+            Self::Response(_, content, ..) => content,
             other => panic!("not a response: {other:?}"),
         }
     }
@@ -256,6 +267,16 @@ pub fn run(case: &Case, test_case: &str, root_config: &str, steps: Vec<Step>) ->
                 RequestOptions {
                     parameters,
                     server,
+                    ..RequestOptions::default()
+                },
+            ),
+            Step::Json(method, path, content) => request(
+                &client,
+                method,
+                path,
+                RequestOptions {
+                    server: php_array!["CONTENT_TYPE" => "application/json"],
+                    content: Some(PhpString::from(content)),
                     ..RequestOptions::default()
                 },
             ),

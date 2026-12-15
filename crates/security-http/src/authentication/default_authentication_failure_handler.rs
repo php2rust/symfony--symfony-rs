@@ -75,6 +75,10 @@ impl DefaultAuthenticationFailureHandler {
 }
 
 impl AuthenticationFailureHandlerInterface for DefaultAuthenticationFailureHandler {
+    fn set_options(&self, options: &PhpArray) {
+        Self::set_options(self, options);
+    }
+
     fn on_authentication_failure(
         &self,
         request: &RequestHandle,
