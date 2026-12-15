@@ -4582,6 +4582,7 @@ dependencies = [
  "symfony-security-csrf",
  "symfony-security-http",
  "symfony-twig-bridge",
+ "symfony-var-dumper",
 ]
 
 [[package]]

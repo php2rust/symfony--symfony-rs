@@ -2,7 +2,7 @@
 CacheWarmer/ExpressionCacheWarmer.php	ExpressionCacheWarmer	23	pending	
 Command/DebugFirewallCommand.php	DebugFirewallCommand	199	pending	
 Command/SecurityRoleHierarchyDumpCommand.php	SecurityRoleHierarchyDumpCommand	55	pending	
-DataCollector/SecurityDataCollector.php	SecurityDataCollector	271	pending	
+DataCollector/SecurityDataCollector.php	SecurityDataCollector	271	ported	crates/security-bundle/src/data_collector/security_data_collector.rs
 Debug/TraceableFirewallListener.php	TraceableFirewallListener	66	ported	crates/security-bundle/src/debug/traceable_firewall_listener.rs
 Debug/WrappedLazyListener.php	WrappedLazyListener	49	ported	crates/security-bundle/src/debug/wrapped_lazy_listener.rs
 DependencyInjection/Compiler/AddExpressionLanguageProvidersPass.php	AddExpressionLanguageProvidersPass	20	ported	crates/security-bundle/src/dependency_injection/compiler/add_expression_language_providers_pass.rs

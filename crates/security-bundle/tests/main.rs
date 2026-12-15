@@ -12,6 +12,7 @@
 // tests.
 mod abstract_factory_test;
 mod compiler;
+mod data_collector;
 mod debug;
 #[path = "../../framework-bundle/tests/dump.rs"]
 mod dump;
