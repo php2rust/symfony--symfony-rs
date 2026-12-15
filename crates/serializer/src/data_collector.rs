@@ -321,6 +321,13 @@ impl SerializerDataCollector {
         Self::default()
     }
 
+    /// The collector `unserialize()` gives from its `__serialize()` data.
+    pub fn from_serialized(data: &PhpArray) -> Self {
+        let collector = Self::new();
+        collector.state().base.unserialize(data);
+        collector
+    }
+
     fn state(&self) -> std::sync::MutexGuard<'_, State> {
         self.state.lock().unwrap_or_else(PoisonError::into_inner)
     }

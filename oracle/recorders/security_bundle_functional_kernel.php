@@ -53,6 +53,8 @@
 // ['server', params] (setServerParameters()); ['new_client', server]
 // (ensureKernelShutdown(), then a new client; earlier clients keep their
 // kernel) and ['use_client', index]; ['cache_directive', name];
+// ['follow_redirects'] (followRedirects(true)); ['profile_user'] (the
+// security collector's user of the profile of the last response);
 // ['usage_index'] (the session usage index of request_tracker_subscriber's
 // last request). A
 // kernel that does not boot gives one result: the error chain.
@@ -307,6 +309,64 @@ $cases = [
 
         return ['requires' => ['symfony/twig-bundle', 'symfony/expression-language', 'symfony/rate-limiter', 'symfony/lock'], 'scenarios' => $scenarios];
     })(),
+    'LocalizedRoutesAsPathTest' => (static function (): array {
+        $scenarios = [];
+        foreach (['en', 'de'] as $i => $locale) {
+            $scenarios['testLoginLogoutProcedure #'.$i] = ['StandardFormLogin', 'localized_routes.yml', [
+                ['request', 'GET', '/'.$locale.'/login', [], []],
+                ['submit', 'login', ['_username' => 'johannes', '_password' => 'test']],
+                ['follow_redirect'], ['text'],
+                ['request', 'GET', '/'.$locale.'/logout', [], []],
+                ['follow_redirect'], ['text'],
+            ]];
+            $scenarios['testLoginFailureWithLocalizedFailurePath #'.$i] = ['StandardFormLogin', 'localized_form_failure_handler.yml', [
+                ['request', 'GET', '/'.$locale.'/login', [], []],
+                ['submit', 'login', ['_username' => 'johannes', '_password' => 'foobar']],
+            ]];
+            $scenarios['testAccessRestrictedResource #'.$i] = ['StandardFormLogin', 'localized_routes.yml', [['request', 'GET', '/'.$locale.'/secure/', [], []]]];
+            $scenarios['testAccessRestrictedResourceWithForward #'.$i] = ['StandardFormLogin', 'localized_routes_with_forward.yml', [['request', 'GET', '/'.$locale.'/secure/', [], []]]];
+        }
+
+        return ['requires' => ['symfony/twig-bundle', 'symfony/expression-language'], 'scenarios' => $scenarios];
+    })(),
+    'SwitchUserTest' => (static function (): array {
+        $authenticated = static fn (string $username): array => [
+            ['follow_redirects'],
+            ['request', 'GET', '/login', [], []],
+            ['submit', 'login', ['_username' => $username, '_password' => 'test']],
+        ];
+        $scenarios = [];
+        foreach ([
+            'unauthorized_user_cannot_switch' => ['user_cannot_switch_1', 'user_cannot_switch_1'],
+            'authorized_user_can_switch' => ['user_can_switch', 'user_cannot_switch_1'],
+            'authorized_user_cannot_switch_to_non_existent' => ['user_can_switch', 'user_does_not_exist'],
+            'authorized_user_can_switch_to_himself' => ['user_can_switch', 'user_can_switch'],
+        ] as $set => [$original, $target]) {
+            $scenarios['testSwitchUser '.$set] = ['StandardFormLogin', 'switchuser.yml', [
+                ...$authenticated($original),
+                ['request', 'GET', '/profile?_switch_user='.$target, [], []],
+                ['profile_user'],
+            ]];
+        }
+        $scenarios['testSwitchedUserCanSwitchToOther'] = ['StandardFormLogin', 'switchuser.yml', [
+            ...$authenticated('user_can_switch'),
+            ['request', 'GET', '/profile?_switch_user=user_cannot_switch_1', [], []],
+            ['request', 'GET', '/profile?_switch_user=user_cannot_switch_2', [], []],
+            ['profile_user'],
+        ]];
+        $scenarios['testSwitchedUserExit'] = ['StandardFormLogin', 'switchuser.yml', [
+            ...$authenticated('user_can_switch'),
+            ['request', 'GET', '/profile?_switch_user=user_cannot_switch_1', [], []],
+            ['request', 'GET', '/profile?_switch_user=_exit', [], []],
+            ['profile_user'],
+        ]];
+        $scenarios['testSwitchUserStateless'] = ['JsonLogin', 'switchuser_stateless.yml', [
+            ['request', 'POST', '/chk', [], ['HTTP_X_SWITCH_USER' => 'dunglas', 'CONTENT_TYPE' => 'application/json'], '{"user": {"login": "user_can_switch", "password": "test"}}'],
+            ['profile_user'],
+        ]];
+
+        return ['requires' => ['symfony/twig-bundle', 'symfony/expression-language', 'symfony/serializer'], 'scenarios' => $scenarios];
+    })(),
     'AuthenticationCommencingTest' => [
         'requires' => ['symfony/twig-bundle', 'symfony/expression-language'],
         'scenarios' => [
@@ -550,6 +610,13 @@ foreach ($case['scenarios'] ?? [] as $name => $scenario) {
                 break;
             case 'text':
                 $results[] = $client->getCrawler()->text(null, true);
+                break;
+            case 'follow_redirects':
+                $client->followRedirects(true);
+                $results[] = null;
+                break;
+            case 'profile_user':
+                $results[] = $client->getProfile()->getCollector('security')->getUser();
                 break;
             case 'links':
                 $results[] = array_map(static fn ($link) => $link->getUri(), $client->getCrawler()->selectLink($step[1])->links());
