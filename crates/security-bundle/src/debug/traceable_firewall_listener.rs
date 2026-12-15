@@ -2,10 +2,6 @@
 //! the firewall of a debug kernel, which wraps each listener to collect
 //! what it did.
 //!
-//! `getAuthenticatorsInfo()` is not ported (`TraceableAuthenticator` is
-//! not): [`TraceableFirewallListener::get_authenticator_manager_listener`]
-//! gives the listener it would ask.
-//!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
 //! Upstream: symfony/security-bundle Debug/TraceableFirewallListener.php
@@ -18,6 +14,7 @@ use symfony_event_dispatcher::{
 use symfony_http_kernel::event::{FinishRequestEvent, RequestEvent};
 use symfony_http_kernel::exception::{PhpClass, PhpException, Throwable};
 use symfony_security_http::authenticator::debug::TraceableAuthenticatorManagerListener;
+use symfony_security_http::authenticator::debug::traceable_authenticator::TraceableAuthenticatorInfo;
 use symfony_security_http::firewall::FirewallListenerInterface;
 use symfony_security_http::firewall::firewall_listener_interface::downcast;
 use symfony_security_http::logout::LogoutUrlGenerator;
@@ -70,6 +67,14 @@ impl TraceableFirewallListener {
             .iter()
             .map(|listener| listener.get_info())
             .collect()
+    }
+
+    /// `getAuthenticatorsInfo()`.
+    pub fn get_authenticators_info(&self) -> Vec<TraceableAuthenticatorInfo> {
+        self.state()
+            .authenticator_manager_listener
+            .as_ref()
+            .map_or_default(|listener| listener.get_authenticators_info())
     }
 
     /// The listener `getAuthenticatorsInfo()` asks.

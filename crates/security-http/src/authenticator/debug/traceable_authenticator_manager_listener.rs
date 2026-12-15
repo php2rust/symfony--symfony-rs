@@ -2,9 +2,6 @@
 //! decorates the authenticator manager listener to collect the
 //! authenticators of the request.
 //!
-//! The authenticators are collected as they are, unwrapped, and
-//! `getAuthenticatorsInfo()` is not ported.
-//!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
 //! Upstream: symfony/security-http Authenticator/Debug/TraceableAuthenticatorManagerListener.php
@@ -16,6 +13,8 @@ use symfony_http_foundation::request_stack::RequestHandle;
 use symfony_http_kernel::event::RequestEvent;
 use symfony_http_kernel::exception::Throwable;
 
+use super::traceable_authenticator::{TraceableAuthenticator, TraceableAuthenticatorInfo};
+use crate::authentication::authenticator_manager::{AuthenticatorInterface, AuthenticatorObject};
 use crate::firewall::AuthenticatorManagerListener;
 use crate::firewall::firewall_listener_interface::FirewallListenerInterface;
 
@@ -29,15 +28,27 @@ const SKIPPED_AUTHENTICATORS: &str = "_security_skipped_authenticators";
 /// AbstractListener implements ResetInterface`.
 pub struct TraceableAuthenticatorManagerListener {
     authentication_manager_listener: Arc<AuthenticatorManagerListener>,
-    authenticators: Mutex<Vec<Value>>,
+    authenticators: Mutex<Vec<Arc<TraceableAuthenticator>>>,
 }
 
-/// `foreach ($value as $authenticator)` over a request attribute.
-fn values(value: &Value) -> Vec<Value> {
-    match value {
-        Value::Array(array) => array.values().cloned().collect(),
-        _ => Vec::new(),
-    }
+/// `foreach ($value as $authenticator)` over a request attribute, each
+/// authenticator as a `TraceableAuthenticator` (`$authenticator
+/// instanceof TraceableAuthenticator ? $authenticator : new
+/// TraceableAuthenticator($authenticator)`). A value that is no
+/// authenticator is left out.
+fn traceable_authenticators(value: &Value) -> Vec<Arc<TraceableAuthenticator>> {
+    let Value::Array(array) = value else {
+        return Vec::new();
+    };
+    array
+        .values()
+        .filter_map(AuthenticatorObject::of)
+        .map(|authenticator| {
+            Arc::clone(&authenticator)
+                .traceable()
+                .unwrap_or_else(|| Arc::new(TraceableAuthenticator::new(authenticator)))
+        })
+        .collect()
 }
 
 impl TraceableAuthenticatorManagerListener {
@@ -54,13 +65,14 @@ impl TraceableAuthenticatorManagerListener {
         &self.authentication_manager_listener
     }
 
-    /// The authenticators collected so far (the skipped ones and the
-    /// supported ones of each request).
-    pub fn get_authenticators(&self) -> Vec<Value> {
+    /// `getAuthenticatorsInfo()`.
+    pub fn get_authenticators_info(&self) -> Vec<TraceableAuthenticatorInfo> {
         self.authenticators
             .lock()
             .unwrap_or_else(PoisonError::into_inner)
-            .clone()
+            .iter()
+            .map(|authenticator| authenticator.get_info())
+            .collect()
     }
 
     /// `reset()`.
@@ -82,8 +94,8 @@ impl FirewallListenerInterface for TraceableAuthenticatorManagerListener {
 
         let (skipped, supported) = request.with(|r| {
             (
-                values(&r.attributes().get(SKIPPED_AUTHENTICATORS, Value::Null)),
-                values(&r.attributes().get(AUTHENTICATORS, Value::Null)),
+                traceable_authenticators(&r.attributes().get(SKIPPED_AUTHENTICATORS, Value::Null)),
+                traceable_authenticators(&r.attributes().get(AUTHENTICATORS, Value::Null)),
             )
         });
         let mut authenticators = self
@@ -95,8 +107,12 @@ impl FirewallListenerInterface for TraceableAuthenticatorManagerListener {
         drop(authenticators);
 
         request.with_mut(|r| {
-            r.attributes_mut()
-                .set(AUTHENTICATORS, Value::Array(PhpArray::list(supported)));
+            r.attributes_mut().set(
+                AUTHENTICATORS,
+                Value::Array(PhpArray::list(supported.into_iter().map(|authenticator| {
+                    AuthenticatorObject::value(&(authenticator as Arc<dyn AuthenticatorInterface>))
+                }))),
+            );
         });
 
         Ok(supports)

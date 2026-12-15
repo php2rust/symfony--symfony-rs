@@ -172,6 +172,10 @@ impl AuthenticatorInterface for TraceableAuthenticator {
     fn decorated(&self) -> Option<&Arc<dyn AuthenticatorInterface>> {
         Some(&self.authenticator)
     }
+
+    fn traceable(self: Arc<Self>) -> Option<Arc<Self>> {
+        Some(self)
+    }
 }
 
 impl AuthenticationEntryPointInterface for TraceableAuthenticator {

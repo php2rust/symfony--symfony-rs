@@ -127,6 +127,14 @@ pub trait AuthenticatorInterface: Send + Sync {
     fn decorated(&self) -> Option<&Arc<dyn AuthenticatorInterface>> {
         None
     }
+
+    /// `$authenticator instanceof TraceableAuthenticator`: the
+    /// authenticator as one, when it is.
+    fn traceable(
+        self: Arc<Self>,
+    ) -> Option<Arc<crate::authenticator::debug::TraceableAuthenticator>> {
+        None
+    }
 }
 
 /// `$authenticator instanceof TraceableAuthenticator ?
