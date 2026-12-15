@@ -12,6 +12,7 @@ use serde_json::Value as Json;
 use symfony_browser_kit::Error;
 use symfony_browser_kit::abstract_browser::RequestOptions;
 use symfony_browser_kit::cookie::{Cookie, Expires};
+use symfony_dom_crawler::abstract_uri_element::UriElement;
 use symfony_event_dispatcher::Listener;
 use symfony_event_dispatcher::dependency_injection::full_dispatcher_of;
 use symfony_framework_bundle::kernel_browser::KernelBrowserMethods as _;
@@ -30,6 +31,7 @@ use symfony_security_core::user::in_memory_user::InMemoryUser;
 use symfony_security_core::user::user_interface::{UserRef, user_value};
 
 use super::app::{Case, data};
+use super::form_login_bundle::RequestTrackerSubscriber;
 use super::security_test_bundle::UserWithoutEquatable;
 
 /// A step of a test.
@@ -101,6 +103,27 @@ pub enum Step {
     /// `AccessTokenTest::testCasSuccess()`'s `MockHttpClient` with the CAS
     /// server's answer, set as the `HttpClientInterface` service.
     CasMock,
+    /// The current page's form of the button, with the fields set,
+    /// submitted (`selectButton($button)->form()`, `$client->submit()`).
+    Submit(&'static str, PhpArray),
+    /// `$client->followRedirect()`.
+    FollowRedirect,
+    /// The current page's text (`getCrawler()->text(null, true)`).
+    Text,
+    /// The URIs of `getCrawler()->selectLink($text)->links()`.
+    Links(&'static str),
+    /// `$client->setServerParameters($server)`.
+    Server(PhpArray),
+    /// `ensureKernelShutdown()`, then a new client with the server
+    /// parameters (the earlier clients keep their kernel).
+    NewClient(PhpArray),
+    /// The steps after it go to the client of that index (`0`: the first).
+    UseClient(usize),
+    /// `$client->getResponse()->headers->getCacheControlDirective($name)`.
+    CacheDirective(&'static str),
+    /// The session usage index of `request_tracker_subscriber`'s last
+    /// request.
+    UsageIndex,
 }
 
 /// A cookie of the client's jar: path, domain, secure, httpOnly and
@@ -134,8 +157,12 @@ pub enum Outcome {
     Thrown(Vec<(String, String)>),
     /// A cookie of the jar (none is [`Outcome::None`], as `null`).
     Jar(JarCookie),
-    /// A string (a user's identifier).
+    /// A string (a user's identifier, a page's text).
     Text(String),
+    /// Strings (links' URIs).
+    Texts(Vec<String>),
+    /// An integer.
+    Int(i64),
 }
 
 impl Outcome {
@@ -357,6 +384,10 @@ pub fn run(case: &Case, test_case: &str, root_config: &str, steps: Vec<Step>) ->
 /// [`run`] with the kernel's `debug` option, on the root configs
 /// `root_configs` (more than one: the list that `array_merge_recursive()`
 /// of the options makes).
+#[expect(
+    clippy::too_many_lines,
+    reason = "one match arm per scenario step, each a few lines"
+)]
 pub fn run_with(
     case: &Case,
     test_case: &str,
@@ -379,10 +410,9 @@ pub fn run_with(
                 .collect(),
         ),
     };
-    let client = match case.create_client(
-        &php_array!["test_case" => test_case, "root_config" => root_config, "debug" => debug],
-        &PhpArray::new(),
-    ) {
+    let options =
+        php_array!["test_case" => test_case, "root_config" => root_config, "debug" => debug];
+    let client = match case.create_client(&options, &PhpArray::new()) {
         Ok(client) => client,
         // A kernel that does not boot: the error is the only outcome.
         Err(error) => {
@@ -399,70 +429,193 @@ pub fn run_with(
     let mut saved_cookie: Option<Cookie> = None;
     super::remember_me_bundle::set_change_password(false);
     super::security_test_bundle::reset_array_users();
-    steps
-        .into_iter()
-        .map(|step| match step {
-            Step::Request(method, path, parameters, server) => request(
-                &client,
-                method,
-                path,
-                RequestOptions {
-                    parameters,
-                    server,
-                    ..RequestOptions::default()
-                },
-            ),
-            Step::Json(method, path, content) => request(
-                &client,
-                method,
-                path,
-                RequestOptions {
-                    server: php_array!["CONTENT_TYPE" => "application/json"],
-                    content: Some(PhpString::from(content)),
-                    ..RequestOptions::default()
-                },
-            ),
-            Step::DisableReboot => {
-                client.with_mut(|browser| browser.client_mut().disable_reboot());
+    let mut clients = vec![client];
+    let mut current = 0;
+    let mut outcomes = Vec::new();
+    for step in steps {
+        let outcome = match step {
+            Step::NewClient(server) => {
+                case.ensure_kernel_shutdown().expect("ensureKernelShutdown");
+                clients.push(case.create_client(&options, &server).expect("createClient"));
+                current = clients.len() - 1;
                 Outcome::None
             }
-            Step::CsrfSet(id, value) => {
-                in_request_context(&client, move |storage| {
-                    call(storage, "setToken", &[Value::from(id), Value::from(value)]);
-                    Outcome::None
-                });
+            Step::UseClient(index) => {
+                current = index;
                 Outcome::None
             }
-            Step::CsrfHas(id) => in_request_context(&client, move |storage| {
-                Outcome::Bool(call(storage, "hasToken", &[Value::from(id)]).is_truthy())
-            }),
-            Step::JarGet(name) => Outcome::Bool(
-                client.with_mut(|browser| browser.get_cookie_jar().get(name, "/", None).is_some()),
-            ),
-            Step::LoginLink(path, user, password) => {
-                let url = create_login_link(&client, path, user, password);
-                let outcome = Outcome::Bools(
-                    [format!("user={user}").as_str(), "hash=", "expires="]
-                        .iter()
-                        .map(|part| url.contains(part))
-                        .collect(),
-                );
-                login_link = Some(url);
-                outcome
+            step => {
+                let client = &clients[current];
+                match step {
+                    Step::Request(method, path, parameters, server) => request(
+                        client,
+                        method,
+                        path,
+                        RequestOptions {
+                            parameters,
+                            server,
+                            ..RequestOptions::default()
+                        },
+                    ),
+                    Step::Json(method, path, content) => request(
+                        client,
+                        method,
+                        path,
+                        RequestOptions {
+                            server: php_array!["CONTENT_TYPE" => "application/json"],
+                            content: Some(PhpString::from(content)),
+                            ..RequestOptions::default()
+                        },
+                    ),
+                    Step::DisableReboot => {
+                        client.with_mut(|browser| browser.client_mut().disable_reboot());
+                        Outcome::None
+                    }
+                    Step::CsrfSet(id, value) => {
+                        in_request_context(client, move |storage| {
+                            call(storage, "setToken", &[Value::from(id), Value::from(value)]);
+                            Outcome::None
+                        });
+                        Outcome::None
+                    }
+                    Step::CsrfHas(id) => in_request_context(client, move |storage| {
+                        Outcome::Bool(call(storage, "hasToken", &[Value::from(id)]).is_truthy())
+                    }),
+                    Step::JarGet(name) => Outcome::Bool(client.with_mut(|browser| {
+                        browser.get_cookie_jar().get(name, "/", None).is_some()
+                    })),
+                    Step::LoginLink(path, user, password) => {
+                        let url = create_login_link(client, path, user, password);
+                        let outcome = Outcome::Bools(
+                            [format!("user={user}").as_str(), "hash=", "expires="]
+                                .iter()
+                                .map(|part| url.contains(part))
+                                .collect(),
+                        );
+                        login_link = Some(url);
+                        outcome
+                    }
+                    Step::RequestLink => {
+                        let url = login_link.clone().expect("a login link");
+                        request(client, "GET", &url, RequestOptions::default())
+                    }
+                    step @ (Step::Cookie(..)
+                    | Step::JarCookie(_)
+                    | Step::Expire(_)
+                    | Step::SaveCookie(_)
+                    | Step::RestoreCookie
+                    | Step::ChangePassword) => jar_step(client, &step, &mut saved_cookie),
+                    step => page_step(client, step),
+                }
             }
-            Step::RequestLink => {
-                let url = login_link.clone().expect("a login link");
-                request(&client, "GET", &url, RequestOptions::default())
+        };
+        outcomes.push(outcome);
+    }
+    outcomes
+}
+
+/// The response of the client's last request.
+fn last_response(client: &SharedClient) -> Outcome {
+    client.with(|browser| {
+        let response = browser.get_response().expect("getResponse");
+        response.with(response_outcome)
+    })
+}
+
+/// A response as a step's outcome.
+fn response_outcome(r: &Response) -> Outcome {
+    Outcome::Response(
+        r.get_status_code(),
+        r.get_content()
+            .map_or_default(|c| c.to_string_lossy().into_owned()),
+        r.headers()
+            .get("location", None)
+            .map(|l| l.to_string_lossy().into_owned()),
+        cookies(r),
+    )
+}
+
+/// The steps on the client's pages, then [`helper_step`]'s.
+fn page_step(client: &SharedClient, step: Step) -> Outcome {
+    match step {
+        Step::Submit(button, fields) => client.with_mut(|browser| {
+            let form = browser
+                .get_crawler()
+                .expect("getCrawler")
+                .select_button(button)
+                .form(None, None)
+                .expect("form()");
+            match browser.submit(form, &fields, PhpArray::new()) {
+                Ok(_) => browser
+                    .get_response()
+                    .expect("getResponse")
+                    .with(response_outcome),
+                Err(e) => Outcome::Thrown(chain(e)),
             }
-            step @ (Step::Cookie(..)
-            | Step::JarCookie(_)
-            | Step::Expire(_)
-            | Step::SaveCookie(_)
-            | Step::RestoreCookie
-            | Step::ChangePassword) => jar_step(&client, &step, &mut saved_cookie),
-            step => helper_step(&client, step),
-        })
-        .collect()
+        }),
+        Step::FollowRedirect => {
+            match client.with_mut(|browser| browser.follow_redirect().map(|_| ())) {
+                Ok(()) => last_response(client),
+                Err(e) => Outcome::Thrown(chain(e)),
+            }
+        }
+        Step::Text => Outcome::Text(client.with(|browser| {
+            browser
+                .get_crawler()
+                .expect("getCrawler")
+                .text(None, true)
+                .expect("text()")
+        })),
+        Step::Links(text) => Outcome::Texts(client.with(|browser| {
+            browser
+                .get_crawler()
+                .expect("getCrawler")
+                .select_link(text)
+                .links()
+                .expect("links()")
+                .iter()
+                .map(|link| link.get_uri().expect("getUri()"))
+                .collect()
+        })),
+        Step::Server(server) => {
+            client.with_mut(|browser| browser.set_server_parameters(&server));
+            Outcome::None
+        }
+        Step::CacheDirective(name) => client.with(|browser| {
+            let response = browser.get_response().expect("getResponse");
+            response.with(|r| match r.headers().get_cache_control_directive(name) {
+                Value::Bool(b) => Outcome::Bool(b),
+                Value::String(s) => Outcome::Text(s.to_string_lossy().into_owned()),
+                _ => Outcome::None,
+            })
+        }),
+        Step::UsageIndex => {
+            let subscriber = client.with(|browser| {
+                browser
+                    .client()
+                    .get_container()
+                    .expect("getContainer")
+                    .get("request_tracker_subscriber")
+                    .expect("request_tracker_subscriber")
+            });
+            let subscriber = super::form_login_bundle::request_tracker_of(&subscriber)
+                .expect("a RequestTrackerSubscriber");
+            let request = subscriber
+                .downcast_ref::<RequestTrackerSubscriber>()
+                .expect("a RequestTrackerSubscriber")
+                .get_last_request()
+                .expect("a last request");
+            let session = request.with_mut(|r| r.get_session().expect("getSession"));
+            Outcome::Int(
+                session
+                    .as_session()
+                    .expect("a Session")
+                    .get_usage_index()
+                    .load(std::sync::atomic::Ordering::SeqCst),
+            )
+        }
+        step => helper_step(client, step),
+    }
 }
 
 /// The steps on the client's cookie jar, and [`Step::ChangePassword`];
@@ -684,6 +837,13 @@ fn recorded(class: &str, name: &str) -> Vec<Outcome> {
             Json::Null => Outcome::None,
             Json::Bool(b) => Outcome::Bool(*b),
             Json::String(text) => Outcome::Text(text.clone()),
+            Json::Number(n) => Outcome::Int(n.as_i64().expect("an integer")),
+            Json::Array(a) if !a.is_empty() && a.iter().all(Json::is_string) => Outcome::Texts(
+                a.iter()
+                    .filter_map(Json::as_str)
+                    .map(str::to_owned)
+                    .collect(),
+            ),
             Json::Array(a) if a.iter().all(Json::is_boolean) => {
                 Outcome::Bools(a.iter().filter_map(Json::as_bool).collect())
             }
@@ -724,7 +884,7 @@ fn recorded(class: &str, name: &str) -> Vec<Outcome> {
                     })
                     .collect(),
             ),
-            other => panic!("a step's outcome: {other}"),
+            other @ Json::Object(_) => panic!("a step's outcome: {other}"),
         })
         .collect()
 }
@@ -732,7 +892,25 @@ fn recorded(class: &str, name: &str) -> Vec<Outcome> {
 /// Asserts that `outcomes` are PHP's for the scenario `name` (cookie
 /// values aside, which change from one run to the next).
 pub fn assert_recorded(class: &str, name: &str, outcomes: &[Outcome]) {
-    let expected: Vec<Outcome> = recorded(class, name).iter().map(Outcome::stable).collect();
-    let actual: Vec<Outcome> = outcomes.iter().map(Outcome::stable).collect();
+    assert_recorded_masked(class, name, outcomes, std::borrow::ToOwned::to_owned);
+}
+
+/// [`assert_recorded`], with the texts of the responses and pages passed
+/// through `mask` first (a number of minutes that depends on the clock).
+pub fn assert_recorded_masked(
+    class: &str,
+    name: &str,
+    outcomes: &[Outcome],
+    mask: fn(&str) -> String,
+) {
+    let masked = |outcome: &Outcome| match outcome.stable() {
+        Outcome::Response(status, content, location, cookies) => {
+            Outcome::Response(status, mask(&content), location, cookies)
+        }
+        Outcome::Text(text) => Outcome::Text(mask(&text)),
+        other => other,
+    };
+    let expected: Vec<Outcome> = recorded(class, name).iter().map(masked).collect();
+    let actual: Vec<Outcome> = outcomes.iter().map(masked).collect();
     assert_eq!(expected, actual, "{name}");
 }

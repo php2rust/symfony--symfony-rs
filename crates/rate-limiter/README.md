@@ -47,7 +47,11 @@ php-value's mocked clock, as phpunit-bridge's `ClockMock` does).
   `StateClasses` registry (the four states of this package, and any a
   caller registers). Data that `__unserialize()` refuses, where PHP throws
   `BadMethodCallException`, reads back as no state; no `__toString()` of a
-  payload object ever runs.
+  payload object ever runs. `StateClasses::constructors()` gives the same
+  classes to another `unserialize()` (a cache pool's marshaller).
+- **Services.** `service_object`: `RateLimiterFactoryObject` and
+  `StorageObject`, the factory and storage services as PHP objects (their
+  constructors are FrameworkBundle's).
 - **Dates.** Calendar windows need php-date's `add()`, `sub()` and
   `diff()`; texts or zones that php-date does not compute are an
   `Error::Date` (`DateError::Unsupported`), not a guess. Zone

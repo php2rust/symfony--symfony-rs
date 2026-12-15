@@ -59,6 +59,9 @@ impl BundleSubclass for FunctionalBundle {
         if bundle.subject().class == super::authenticator_bundle::BUNDLE {
             return super::authenticator_bundle::build(container);
         }
+        if bundle.subject().class == super::form_login_bundle::BUNDLE {
+            return super::form_login_bundle::build(container);
+        }
         if bundle.subject().class != "TestBundle" {
             return Ok(());
         }
@@ -97,6 +100,14 @@ pub fn named(name: &str) -> Option<Arc<dyn BundleInterface>> {
         "AuthenticatorBundle" => (super::authenticator_bundle::BUNDLE, None),
         "AccessTokenBundle" => (super::access_token_bundle::BUNDLE, None),
         "SecuredPageBundle" => (super::security_test_bundle::BUNDLE, None),
+        "FormLoginBundle" => (
+            super::form_login_bundle::BUNDLE,
+            Some(|| Arc::new(super::form_login_bundle::FormLoginExtension::new())),
+        ),
+        "RequestTrackerBundle" => (
+            super::form_login_bundle::TRACKER_BUNDLE,
+            Some(|| Arc::new(super::form_login_bundle::RequestTrackerExtension::new())),
+        ),
         "FirewallEntryPointBundle" => (
             "FirewallEntryPointBundle\\FirewallEntryPointBundle",
             Some(|| Arc::new(FirewallEntryPointExtension::new())),
@@ -279,6 +290,7 @@ pub fn register_services(registry: &mut ClassRegistry) {
     super::authenticator_bundle::register_services(registry);
     super::security_test_bundle::register_services(registry);
     super::access_token_bundle::register_services(registry);
+    super::form_login_bundle::register_services(registry);
     // `new AutowiredServices($accessDecisionManager)`.
     registry.add_implementation(ClassMetadata::class(AUTOWIRED_SERVICES).with_constructor(
         |arguments: &PhpArray| {

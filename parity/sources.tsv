@@ -4086,6 +4086,7 @@ crates/security-bundle/tests/functional/access_token_bundle.rs	symfony/security-
 crates/security-bundle/tests/functional/access_token_test.rs	symfony/security-bundle	Tests/Functional/AccessTokenTest.php	31993005911620056ea14e282b9c5cb11223ea6c
 crates/security-bundle/tests/functional/app.rs	symfony/security-bundle	Tests/Functional/app/AppKernel.php	31993005911620056ea14e282b9c5cb11223ea6c
 crates/security-bundle/tests/functional/app.rs	symfony/security-bundle	Tests/Functional/AbstractWebTestCase.php	31993005911620056ea14e282b9c5cb11223ea6c
+crates/security-bundle/tests/functional/authentication_commencing_test.rs	symfony/security-bundle	Tests/Functional/AuthenticationCommencingTest.php	31993005911620056ea14e282b9c5cb11223ea6c
 crates/security-bundle/tests/functional/authenticator_bundle.rs	symfony/security-bundle	Tests/Functional/Bundle/AuthenticatorBundle/AuthenticatorBundle.php	31993005911620056ea14e282b9c5cb11223ea6c
 crates/security-bundle/tests/functional/authenticator_bundle.rs	symfony/security-bundle	Tests/Functional/Bundle/AuthenticatorBundle/DummyFormLoginFactory.php	31993005911620056ea14e282b9c5cb11223ea6c
 crates/security-bundle/tests/functional/authenticator_bundle.rs	symfony/security-bundle	Tests/Functional/Bundle/AuthenticatorBundle/ApiAuthenticator.php	31993005911620056ea14e282b9c5cb11223ea6c
@@ -4106,6 +4107,14 @@ crates/security-bundle/tests/functional/bundles.rs	symfony/security-bundle	Tests
 crates/security-bundle/tests/functional/bundles.rs	symfony/security-bundle	Tests/Functional/Bundle/FirewallEntryPointBundle/Security/EntryPointStub.php	31993005911620056ea14e282b9c5cb11223ea6c
 crates/security-bundle/tests/functional/event_alias_test.rs	symfony/security-bundle	Tests/Functional/EventAliasTest.php	31993005911620056ea14e282b9c5cb11223ea6c
 crates/security-bundle/tests/functional/firewall_entry_point_test.rs	symfony/security-bundle	Tests/Functional/FirewallEntryPointTest.php	31993005911620056ea14e282b9c5cb11223ea6c
+crates/security-bundle/tests/functional/form_login_bundle.rs	symfony/security-bundle	Tests/Functional/Bundle/FormLoginBundle/FormLoginBundle.php	31993005911620056ea14e282b9c5cb11223ea6c
+crates/security-bundle/tests/functional/form_login_bundle.rs	symfony/security-bundle	Tests/Functional/Bundle/FormLoginBundle/Controller/LoginController.php	31993005911620056ea14e282b9c5cb11223ea6c
+crates/security-bundle/tests/functional/form_login_bundle.rs	symfony/security-bundle	Tests/Functional/Bundle/FormLoginBundle/Controller/LocalizedController.php	31993005911620056ea14e282b9c5cb11223ea6c
+crates/security-bundle/tests/functional/form_login_bundle.rs	symfony/security-bundle	Tests/Functional/Bundle/FormLoginBundle/DependencyInjection/FormLoginExtension.php	31993005911620056ea14e282b9c5cb11223ea6c
+crates/security-bundle/tests/functional/form_login_bundle.rs	symfony/security-bundle	Tests/Functional/Bundle/RequestTrackerBundle/RequestTrackerBundle.php	31993005911620056ea14e282b9c5cb11223ea6c
+crates/security-bundle/tests/functional/form_login_bundle.rs	symfony/security-bundle	Tests/Functional/Bundle/RequestTrackerBundle/DependencyInjection/RequestTrackerExtension.php	31993005911620056ea14e282b9c5cb11223ea6c
+crates/security-bundle/tests/functional/form_login_bundle.rs	symfony/security-bundle	Tests/Functional/Bundle/RequestTrackerBundle/EventSubscriber/RequestTrackerSubscriber.php	31993005911620056ea14e282b9c5cb11223ea6c
+crates/security-bundle/tests/functional/form_login_test.rs	symfony/security-bundle	Tests/Functional/FormLoginTest.php	31993005911620056ea14e282b9c5cb11223ea6c
 crates/security-bundle/tests/functional/json_login_bundle.rs	symfony/security-bundle	Tests/Functional/Bundle/JsonLoginBundle/JsonLoginBundle.php	31993005911620056ea14e282b9c5cb11223ea6c
 crates/security-bundle/tests/functional/json_login_bundle.rs	symfony/security-bundle	Tests/Functional/Bundle/JsonLoginBundle/Controller/TestController.php	31993005911620056ea14e282b9c5cb11223ea6c
 crates/security-bundle/tests/functional/json_login_bundle.rs	symfony/security-bundle	Tests/Functional/Bundle/JsonLoginBundle/Security/Http/JsonAuthenticationSuccessHandler.php	31993005911620056ea14e282b9c5cb11223ea6c
@@ -4121,6 +4130,7 @@ crates/security-bundle/tests/functional/remember_me_bundle.rs	symfony/security-b
 crates/security-bundle/tests/functional/remember_me_bundle.rs	symfony/security-bundle	Tests/Functional/Bundle/RememberMeBundle/Security/UserChangingUserProvider.php	31993005911620056ea14e282b9c5cb11223ea6c
 crates/security-bundle/tests/functional/remember_me_cookie_test.rs	symfony/security-bundle	Tests/Functional/RememberMeCookieTest.php	31993005911620056ea14e282b9c5cb11223ea6c
 crates/security-bundle/tests/functional/remember_me_test.rs	symfony/security-bundle	Tests/Functional/RememberMeTest.php	31993005911620056ea14e282b9c5cb11223ea6c
+crates/security-bundle/tests/functional/security_routing_integration_test.rs	symfony/security-bundle	Tests/Functional/SecurityRoutingIntegrationTest.php	31993005911620056ea14e282b9c5cb11223ea6c
 crates/security-bundle/tests/functional/security_test.rs	symfony/security-bundle	Tests/Functional/SecurityTest.php	31993005911620056ea14e282b9c5cb11223ea6c
 crates/security-bundle/tests/functional/security_test_bundle.rs	symfony/security-bundle	Tests/Functional/SecurityTest.php	31993005911620056ea14e282b9c5cb11223ea6c
 crates/security-bundle/tests/functional/security_test_bundle.rs	symfony/security-bundle	Tests/Functional/Bundle/SecuredPageBundle/SecuredPageBundle.php	31993005911620056ea14e282b9c5cb11223ea6c
@@ -4872,8 +4882,12 @@ crates/translation/tests/xliff_lint_command_test.rs	symfony/translation	Tests/Co
 crates/translation/tests/xliff_utils_test.rs	symfony/translation	Tests/Util/XliffUtilsTest.php	d9e1caba0d6b6f9a26710af8a2f88d37f001215a
 crates/translation/tests/yaml_file_loader_test.rs	symfony/translation	Tests/Loader/YamlFileLoaderTest.php	d9e1caba0d6b6f9a26710af8a2f88d37f001215a
 crates/twig-bridge/src/app_variable.rs	symfony/twig-bridge	AppVariable.php	934f61e24587a2028ea920b651257faf293ccb11
+crates/twig-bridge/src/data_collector.rs	symfony/twig-bridge	DataCollector/TwigDataCollector.php	934f61e24587a2028ea920b651257faf293ccb11
+crates/twig-bridge/src/error_renderer/twig_error_renderer.rs	symfony/twig-bridge	ErrorRenderer/TwigErrorRenderer.php	934f61e24587a2028ea920b651257faf293ccb11
+crates/twig-bridge/src/extension/asset_extension.rs	symfony/twig-bridge	Extension/AssetExtension.php	934f61e24587a2028ea920b651257faf293ccb11
 crates/twig-bridge/src/extension/csrf_extension.rs	symfony/twig-bridge	Extension/CsrfExtension.php	934f61e24587a2028ea920b651257faf293ccb11
 crates/twig-bridge/src/extension/csrf_extension.rs	symfony/twig-bridge	Extension/CsrfRuntime.php	934f61e24587a2028ea920b651257faf293ccb11
+crates/twig-bridge/src/extension/expression_extension.rs	symfony/twig-bridge	Extension/ExpressionExtension.php	934f61e24587a2028ea920b651257faf293ccb11
 crates/twig-bridge/src/extension/form_extension.rs	symfony/twig-bridge	Extension/FormExtension.php	934f61e24587a2028ea920b651257faf293ccb11
 crates/twig-bridge/src/extension/form_extension/definition.rs	symfony/twig-bridge	Extension/FormExtension.php	934f61e24587a2028ea920b651257faf293ccb11
 crates/twig-bridge/src/extension/form_extension/definition.rs	symfony/twig-bridge	Node/SearchAndRenderBlockNode.php	934f61e24587a2028ea920b651257faf293ccb11

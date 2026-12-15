@@ -18,28 +18,43 @@
     reason = "twig shares its extensions (Rc); services are shared (Arc)"
 )]
 
+use std::cell::RefCell;
+use std::collections::HashMap;
 use std::rc::Rc;
-use std::sync::{Arc, OnceLock};
+use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::{Arc, Mutex, OnceLock};
 
 use php_value::{PhpArray, PhpObject, PhpString, Thrown, Value};
+use symfony_asset::service_object::{PACKAGES, PackagesObject};
 use symfony_dependency_injection::class_metadata::ClassRegistry;
 use symfony_dependency_injection::exception::{Error, ErrorKind};
 use symfony_dependency_injection::service_object::initialize_lazy_object;
+use symfony_error_handler::error_renderer::html_error_renderer::Debug;
+use symfony_http_foundation::request_stack_object::RequestStackObject;
 use symfony_http_foundation::url_helper_object::{self, UrlHelperObject};
 use symfony_http_kernel::debug::services::StopwatchObject;
 use symfony_http_kernel::fragment::{FragmentHandlerObject, FragmentUriGeneratorObject};
+use symfony_http_kernel::profiler::ProfiledCollector;
+use symfony_http_kernel::profiler::services::{
+    LATE_COLLECTOR, collector_value, register_collector_class,
+};
+use symfony_http_kernel::services::{
+    ErrorRendererObject, add_static, arc_of, renderer_debug, renderer_debug_value,
+};
 use symfony_routing::exception::{Class, Error as RoutingError};
 use symfony_routing::request_context::RequestContext;
 use symfony_routing::request_context_object::RequestContextObject;
 use symfony_routing::url_generator::{ReferenceType, UrlGeneratorInterface};
 use symfony_twig_bridge::AppVariable;
+use symfony_twig_bridge::data_collector::TwigDataCollector;
+use symfony_twig_bridge::error_renderer::{TwigErrorRenderer, twig_error_renderer};
 use symfony_twig_bridge::extension::http_kernel_extension::HttpKernelRuntime;
 use symfony_twig_bridge::extension::{
-    CsrfExtension, CsrfRuntime, HttpFoundationExtension, HttpKernelExtension, ImportMapExtension,
-    ProfilerExtension, RoutingExtension, SerializerExtension, SerializerRuntime,
-    TranslationExtension, YamlExtension,
+    AssetExtension, CsrfExtension, CsrfRuntime, ExpressionExtension, HttpFoundationExtension,
+    HttpKernelExtension, ImportMapExtension, ProfilerExtension, RoutingExtension,
+    SerializerExtension, SerializerRuntime, TranslationExtension, YamlExtension,
 };
-use symfony_twig_bridge::service::{ExtensionObject, RuntimeObject};
+use symfony_twig_bridge::service::{EnvironmentObject, ExtensionObject, RuntimeObject};
 use twig::extension::Extension;
 use twig::profiler::profile::Profile;
 
@@ -49,10 +64,42 @@ use crate::services::{add, argument, translator};
 pub const PROFILE: &str = "Twig\\Profiler\\Profile";
 
 /// The `twig.profile` service. A Twig profile is bound to the thread of its
-/// environment, so the service holds none: each environment's
-/// `ProfilerExtension` profiles into a profile of its own.
-#[derive(Debug, Default)]
-pub struct ProfileObject;
+/// environment, so the service holds none itself: each thread has a
+/// profile of the service ([`ProfileObject::profile`]), which the
+/// thread's `ProfilerExtension` profiles into and the `twig` data
+/// collector reads.
+#[derive(Debug)]
+pub struct ProfileObject {
+    id: u64,
+}
+
+impl Default for ProfileObject {
+    fn default() -> Self {
+        static NEXT: AtomicU64 = AtomicU64::new(0);
+        Self {
+            id: NEXT.fetch_add(1, Ordering::Relaxed),
+        }
+    }
+}
+
+thread_local! {
+    /// The profiles of the `twig.profile` services, on this thread.
+    static PROFILES: RefCell<HashMap<u64, Rc<Profile>>> = RefCell::new(HashMap::new());
+}
+
+impl ProfileObject {
+    /// The service's profile on this thread.
+    pub fn profile(&self) -> Rc<Profile> {
+        PROFILES.with(|profiles| {
+            Rc::clone(
+                profiles
+                    .borrow_mut()
+                    .entry(self.id)
+                    .or_insert_with(|| Rc::new(Profile::default())),
+            )
+        })
+    }
+}
 
 impl PhpObject for ProfileObject {
     fn class(&self) -> &str {
@@ -160,7 +207,7 @@ fn construct_profiler_extension(arguments: &PhpArray) -> Result<Value, Error> {
     let profile = argument(arguments, 0, "profile")
         .cloned()
         .unwrap_or_default();
-    if !matches!(&profile, Value::Object(object) if object.class() == PROFILE) {
+    let Some(profile) = arc_of::<ProfileObject>(&profile) else {
         return Err(type_error(
             ProfilerExtension::CLASS,
             0,
@@ -168,7 +215,7 @@ fn construct_profiler_extension(arguments: &PhpArray) -> Result<Value, Error> {
             PROFILE,
             &profile,
         ));
-    }
+    };
     // ?Stopwatch $stopwatch = null: the `debug.stopwatch` service.
     let stopwatch = match argument(arguments, 1, "stopwatch") {
         None => None,
@@ -186,10 +233,8 @@ fn construct_profiler_extension(arguments: &PhpArray) -> Result<Value, Error> {
     Ok(ExtensionObject::value(
         ProfilerExtension::CLASS,
         move || {
-            let extension: Rc<dyn Extension> = Rc::new(ProfilerExtension::new(
-                Rc::new(Profile::default()),
-                stopwatch.clone(),
-            ));
+            let extension: Rc<dyn Extension> =
+                Rc::new(ProfilerExtension::new(profile.profile(), stopwatch.clone()));
             Ok(extension)
         },
     ))
@@ -198,9 +243,11 @@ fn construct_profiler_extension(arguments: &PhpArray) -> Result<Value, Error> {
 /// Declares to `registry` the constructors of the bridge's run-time Twig
 /// services.
 pub fn register_classes(registry: &mut ClassRegistry) {
+    register_error_renderer(registry);
     add(registry, PROFILE, |_| {
-        Ok(Value::Object(Arc::new(ProfileObject)))
+        Ok(Value::Object(Arc::new(ProfileObject::default())))
     });
+    register_data_collector(registry);
     add(
         registry,
         ProfilerExtension::CLASS,
@@ -236,6 +283,7 @@ pub fn register_classes(registry: &mut ClassRegistry) {
             Ok(extension)
         }))
     });
+    register_asset_and_expression(registry);
     add(registry, HttpKernelExtension::CLASS, |_| {
         Ok(ExtensionObject::value(HttpKernelExtension::CLASS, || {
             let extension: Rc<dyn Extension> = Rc::new(HttpKernelExtension);
@@ -395,6 +443,131 @@ fn register_serializer(registry: &mut ClassRegistry) {
                     twig::Error::logic("The serializer is not a SerializerInterface.")
                 })?);
             Ok(runtime)
+        }))
+    });
+}
+
+/// `new TwigErrorRenderer($twig, $fallbackErrorRenderer, $debug)` and
+/// the static `TwigErrorRenderer::isDebug($requestStack, $debug)`.
+fn register_error_renderer(registry: &mut ClassRegistry) {
+    add(registry, twig_error_renderer::CLASS, |arguments| {
+        let given = argument(arguments, 0, "twig").cloned().unwrap_or_default();
+        let Some(twig) = EnvironmentObject::of(&given) else {
+            return Err(type_error(
+                twig_error_renderer::CLASS,
+                0,
+                "twig",
+                "Twig\\Environment",
+                &given,
+            ));
+        };
+        let fallback = match argument(arguments, 1, "fallbackErrorRenderer") {
+            None | Some(Value::Null) => None,
+            Some(given) => Some(ErrorRendererObject::of(given).ok_or_else(|| {
+                type_error(
+                    twig_error_renderer::CLASS,
+                    1,
+                    "fallbackErrorRenderer",
+                    "?Symfony\\Component\\ErrorHandler\\ErrorRenderer\\HtmlErrorRenderer",
+                    given,
+                )
+            })?),
+        };
+        let debug = match argument(arguments, 2, "debug") {
+            None => Debug::Bool(false),
+            Some(value @ Value::Object(_)) => renderer_debug(value).ok_or_else(|| {
+                type_error(
+                    twig_error_renderer::CLASS,
+                    2,
+                    "debug",
+                    "callable|bool",
+                    value,
+                )
+            })?,
+            Some(value) => Debug::Bool(value.is_truthy()),
+        };
+        Ok(ErrorRendererObject::value(
+            twig_error_renderer::CLASS,
+            Arc::new(TwigErrorRenderer::new(twig, fallback, debug)),
+        ))
+    });
+    add_static(
+        registry,
+        twig_error_renderer::CLASS,
+        "isDebug",
+        |arguments| {
+            let stack = argument(arguments, 0, "requestStack")
+                .and_then(RequestStackObject::stack)
+                .unwrap_or_default();
+            let debug = argument(arguments, 1, "debug").is_some_and(Value::is_truthy);
+            Ok(renderer_debug_value(TwigErrorRenderer::is_debug(
+                stack, debug,
+            )))
+        },
+    );
+}
+
+/// `data_collector.twig`: `new TwigDataCollector($profile, $twig)`.
+fn register_data_collector(registry: &mut ClassRegistry) {
+    register_collector_class(
+        TwigDataCollector::CLASS,
+        Arc::new(|data| Box::new(TwigDataCollector::unserialized(data))),
+    );
+    // `new TwigDataCollector($profile, $twig)`.
+    add(registry, TwigDataCollector::CLASS, |arguments| {
+        let given = argument(arguments, 0, "profile")
+            .cloned()
+            .unwrap_or_default();
+        let Some(profile) = arc_of::<ProfileObject>(&given) else {
+            return Err(type_error(
+                TwigDataCollector::CLASS,
+                0,
+                "profile",
+                PROFILE,
+                &given,
+            ));
+        };
+        let twig = argument(arguments, 1, "twig")
+            .filter(|twig| !twig.is_null())
+            .cloned();
+        let collector: Box<dyn ProfiledCollector> = Box::new(TwigDataCollector::new(
+            Arc::new(move || profile.profile()),
+            twig,
+        ));
+        Ok(collector_value(
+            TwigDataCollector::CLASS,
+            Arc::new(Mutex::new(collector)),
+            LATE_COLLECTOR,
+            Vec::new(),
+            None,
+        ))
+    });
+}
+
+/// `twig.extension.assets` and `twig.extension.expression`.
+fn register_asset_and_expression(registry: &mut ClassRegistry) {
+    add(registry, AssetExtension::CLASS, |arguments| {
+        let given = argument(arguments, 0, "packages")
+            .cloned()
+            .unwrap_or_default();
+        let Some(packages) = PackagesObject::of(&given) else {
+            return Err(type_error(
+                AssetExtension::CLASS,
+                0,
+                "packages",
+                PACKAGES,
+                &given,
+            ));
+        };
+        Ok(ExtensionObject::value(AssetExtension::CLASS, move || {
+            let extension: Rc<dyn Extension> = Rc::new(AssetExtension::new(Arc::clone(&packages)));
+            Ok(extension)
+        }))
+    });
+    add(registry, ExpressionExtension::CLASS, |_| {
+        Ok(ExtensionObject::value(ExpressionExtension::CLASS, || {
+            let extension: Rc<dyn Extension> = Rc::new(ExpressionExtension);
+            Ok(extension)
         }))
     });
 }

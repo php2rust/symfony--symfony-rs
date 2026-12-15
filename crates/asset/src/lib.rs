@@ -12,6 +12,7 @@ mod package;
 mod packages;
 mod path_package;
 mod php;
+pub mod service_object;
 mod url_package;
 pub mod version_strategy;
 
