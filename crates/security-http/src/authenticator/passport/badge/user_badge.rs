@@ -189,6 +189,22 @@ impl UserBadge {
         Ok(badge)
     }
 
+    /// `new UserBadge($userIdentifier, new FallbackUserLoader($inner),
+    /// $attributes)`.
+    ///
+    /// # Errors
+    ///
+    /// See [`Self::new`].
+    pub fn with_fallback_loader_and_attributes(
+        user_identifier: &str,
+        loader: FallbackUserLoader,
+        attributes: Option<PhpArray>,
+    ) -> Result<Self, Error> {
+        let badge = Self::new(user_identifier, Some(loader.into_inner()), attributes, None)?;
+        badge.lock().fallback_user_loader = true;
+        Ok(badge)
+    }
+
     /// `$userBadge->getUserLoader() instanceof FallbackUserLoader`.
     pub fn has_fallback_user_loader(&self) -> bool {
         self.lock().fallback_user_loader

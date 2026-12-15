@@ -17,6 +17,16 @@ pub mod attribute;
 pub mod authentication;
 pub mod authenticator;
 pub mod authorization;
+#[cfg(feature = "console")]
+pub mod command {
+    //! Command/: the console commands.
+    //!
+    //! Upstream: none
+
+    pub mod oidc_token_generate_command;
+
+    pub use oidc_token_generate_command::OidcTokenGenerateCommand;
+}
 pub mod controller;
 pub mod entry_point;
 pub mod event;
