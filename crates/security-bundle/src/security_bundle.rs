@@ -37,7 +37,8 @@ use crate::dependency_injection::security::access_token::{
 };
 use crate::dependency_injection::security::factory::{
     AccessTokenFactory, CustomAuthenticatorFactory, FormLoginFactory, HttpBasicFactory,
-    LoginLinkFactory, LoginThrottlingFactory, RememberMeFactory,
+    JsonLoginFactory, LoginLinkFactory, LoginThrottlingFactory, RememberMeFactory,
+    RemoteUserFactory, X509Factory,
 };
 use crate::dependency_injection::security::user_provider::{InMemoryFactory, LdapFactory};
 
@@ -83,8 +84,11 @@ impl SecurityBundle {
     /// authenticator and user provider factories.
     pub fn add_factories(extension: &SecurityExtension) {
         extension.add_authenticator_factory(Arc::new(FormLoginFactory::new()));
+        extension.add_authenticator_factory(Arc::new(JsonLoginFactory::new()));
         extension.add_authenticator_factory(Arc::new(HttpBasicFactory));
         extension.add_authenticator_factory(Arc::new(RememberMeFactory::new()));
+        extension.add_authenticator_factory(Arc::new(X509Factory));
+        extension.add_authenticator_factory(Arc::new(RemoteUserFactory));
         extension.add_authenticator_factory(Arc::new(CustomAuthenticatorFactory));
         extension.add_authenticator_factory(Arc::new(LoginThrottlingFactory));
         extension.add_authenticator_factory(Arc::new(LoginLinkFactory::new()));

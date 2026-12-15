@@ -12,6 +12,8 @@
 //
 // Records:
 // - "version": symfony/security-bundle's version (the tree's docUrl());
+// - "fixtures": what each file of CompleteConfigurationTestCase's
+//   Fixtures/php gives the security extension (lib/typed.php values);
 // - "classes": lib/declared_classes.php's list, files under ROOT/vendor.
 //
 // Output: crates/security-bundle/tests/data/passes.json
@@ -20,6 +22,7 @@ ini_set('display_errors', 'stderr');
 error_reporting(E_ALL);
 require __DIR__.'/lib/upstream_install.php';
 require __DIR__.'/lib/declared_classes.php';
+require_once __DIR__.'/lib/typed.php';
 upstream_install('symfony/security-bundle');
 
 use Composer\InstalledVersions;
@@ -110,6 +113,7 @@ foreach ([
     'security-http' => 'Symfony\\Component\\Security\\Http\\',
     'security-csrf' => 'Symfony\\Component\\Security\\Csrf\\',
     'security-bundle' => 'Symfony\\Bundle\\SecurityBundle\\',
+    'password-hasher' => 'Symfony\\Component\\PasswordHasher\\',
 ] as $package => $prefix) {
     $dir = __DIR__.'/../../upstream/symfony/'.$package;
     $files = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($dir, FilesystemIterator::SKIP_DOTS));
@@ -178,6 +182,25 @@ eval(<<<'PHP'
     }
     PHP);
 
+// CompleteConfigurationTestCase: what each file of Fixtures/php gives the
+// security extension (its imports' configs included, in load order).
+$fixtures = [];
+$fixturesDir = __DIR__.'/../../upstream/symfony/security-bundle/Tests/DependencyInjection/Fixtures/php';
+$fixtureFiles = glob("$fixturesDir/*.php");
+sort($fixtureFiles);
+foreach ($fixtureFiles as $file) {
+    $container = new ContainerBuilder();
+    $container->registerExtension(new SecurityExtension());
+    $definitions = array_keys($container->getDefinitions());
+    $aliases = array_keys($container->getAliases());
+    $loader = new Symfony\Component\DependencyInjection\Loader\PhpFileLoader($container, new Symfony\Component\Config\FileLocator($fixturesDir));
+    $loader->load(basename($file));
+    if (array_keys($container->getDefinitions()) !== $definitions || array_keys($container->getAliases()) !== $aliases || $container->getParameterBag()->all()) {
+        throw new LogicException(basename($file).' does more than loadFromExtension()');
+    }
+    $fixtures[basename($file, '.php')] = typed_value($container->getExtensionConfig('security'));
+}
+
 // A checkout's upstream/ may be a link to another one's: any path up to
 // upstream/ is the vendor directory.
 // The recorder's own file is ROOT/oracle.
@@ -186,5 +209,6 @@ $root = static fn (string $s): string => preg_replace(['#^.*/upstream/#', '#^/wo
 echo json_encode([
     'version' => InstalledVersions::getVersion('symfony/security-bundle'),
     // Anonymous classes (whose names hold a path) are not named in services.
+    'fixtures' => $fixtures,
     'classes' => array_values(array_filter(declared_classes($root), static fn (array $class): bool => !str_contains($class['name'], '@anonymous'))),
 ], \JSON_PRETTY_PRINT | \JSON_UNESCAPED_SLASHES | \JSON_UNESCAPED_UNICODE | \JSON_THROW_ON_ERROR), "\n";
