@@ -1,9 +1,5 @@
 //! Port of Extension/Core/Type/FormTypeTest.php.
 //!
-//! `testPassMultipartTrueIfAnyChildIsMultipartToView` waits for
-//! `FileType`, and
-//! `testDataMapperTransformationFailedExceptionInvalidMessageIsUsed` for
-//! `ValidatorExtension` and `CurrencyType`.
 //! `testUploadMaxSizeMessageDoesNotCaptureOptions` checks the message;
 //! the closure's static variables have no Rust form (the closure holds
 //! only the message).
@@ -15,11 +11,14 @@ use std::sync::{Arc, LazyLock, Mutex, PoisonError};
 use php_value::reflection::{ClassInfo, MethodInfo, ParameterInfo, PropertyInfo, Visibility};
 use php_value::{PhpArray, PhpObject, Thrown, Value};
 use symfony_form::callback_transformer::CallbackTransformer;
+use symfony_form::data_mapper_interface::DataMapperInterface;
 use symfony_form::exception::Error;
-use symfony_form::extension::core::types::{file_type, form_type, text_type};
+use symfony_form::extension::core::types::{currency_type, file_type, form_type, text_type};
+use symfony_form::extension::validator::validator_extension::validator_extension;
 use symfony_form::form_builder_interface::{BuilderChild, FormBuilderRef};
 use symfony_form::form_error_iterator::ErrorItem;
 use symfony_form::{Callable, Form, FormError, FormRef};
+use symfony_options_resolver::php::is_numeric_value;
 use symfony_property_access::property_path::PropertyPath;
 use symfony_translation::translatable_message::TranslatableMessage;
 
@@ -838,6 +837,155 @@ fn testNormDataIsPassedToView() -> Result<(), Error> {
 
     assert_identical(&Value::from("bar"), &view.var("data"));
     assert_identical(&Value::from("baz"), &view.var("value"));
+    Ok(())
+}
+
+/// `Money` (the class of FormTypeTest.php): an amount and a currency.
+#[derive(Debug)]
+struct Money {
+    amount: Value,
+    currency: Value,
+}
+
+impl Money {
+    const CLASS: &'static str = "Symfony\\Component\\Form\\Tests\\Extension\\Core\\Type\\Money";
+
+    /// `new Money($amount, $currency)`.
+    fn object(amount: Value, currency: Value) -> Value {
+        symfony_form::php::declare_class(Self::CLASS);
+        Value::new_object(Self { amount, currency })
+    }
+}
+
+impl PhpObject for Money {
+    fn class(&self) -> &'static str {
+        Self::CLASS
+    }
+
+    fn properties(&self) -> PhpArray {
+        PhpArray::new()
+    }
+
+    fn methods(&self) -> Vec<String> {
+        ["__construct", "getAmount", "getCurrency"]
+            .map(str::to_owned)
+            .to_vec()
+    }
+
+    fn call_method(&self, name: &str, _arguments: &[Value]) -> Option<Result<Value, Thrown>> {
+        Some(Ok(match name.to_ascii_lowercase().as_str() {
+            "getamount" => self.amount.clone(),
+            "getcurrency" => self.currency.clone(),
+            _ => return None,
+        }))
+    }
+}
+
+/// `MoneyDataMapper` (the class of FormTypeTest.php).
+#[derive(Debug)]
+struct MoneyDataMapper;
+
+/// `iterator_to_array($forms)[$name]`.
+fn named_form<'a>(forms: &'a [FormRef], name: &str) -> Result<&'a FormRef, Error> {
+    forms
+        .iter()
+        .find(|form| form.get_name() == name)
+        .ok_or_else(|| Error::new(symfony_form::exception::Class::OutOfBounds, name))
+}
+
+impl DataMapperInterface for MoneyDataMapper {
+    fn map_data_to_forms(&self, view_data: &Value, forms: &[FormRef]) -> Result<(), Error> {
+        let money = view_data.as_object().filter(|_| view_data.is_truthy());
+        let get = |method: &str| -> Result<Option<Value>, Error> {
+            money
+                .and_then(|money| money.call_method(method, &[]))
+                .transpose()
+                .map_err(Error::php)
+        };
+        named_form(forms, "amount")?
+            .set_data(get("getAmount")?.unwrap_or_else(|| Value::from(0)))?;
+        named_form(forms, "currency")?
+            .set_data(get("getCurrency")?.unwrap_or_else(|| Value::from("EUR")))?;
+        Ok(())
+    }
+
+    fn map_forms_to_data(&self, forms: &[FormRef], view_data: &mut Value) -> Result<(), Error> {
+        let amount = named_form(forms, "amount")?.get_data()?;
+        if !is_numeric_value(&amount) {
+            let mut failure = Error::transformation_failed("Expected numeric value");
+            let encoded = format!(
+                "\"{}\"",
+                symfony_form::php::string_cast(&amount)?.to_string_lossy()
+            );
+            failure.set_invalid_message(
+                Some("Money amount should be numeric. {{ amount }} is invalid.".to_owned()),
+                arr!["{{ amount }}" => encoded],
+            );
+
+            return Err(failure);
+        }
+
+        *view_data = Money::object(
+            named_form(forms, "amount")?.get_data()?,
+            named_form(forms, "currency")?.get_data()?,
+        );
+        Ok(())
+    }
+
+    fn as_any(&self) -> &dyn std::any::Any {
+        self
+    }
+}
+
+#[test]
+fn testDataMapperTransformationFailedExceptionInvalidMessageIsUsed() -> Result<(), Error> {
+    let money = Money::object(Value::from(20.5), Value::from("EUR"));
+    let validator = symfony_validator::validation::create_validator();
+    let mut factory = symfony_form::forms::create_form_factory_builder();
+    factory.add_extension(Arc::new(validator_extension(validator, None, None, None)?));
+    let factory: symfony_form::form_factory_interface::FormFactoryRef = factory.get_form_factory();
+
+    let builder = factory.create_builder(
+        form_type::CLASS,
+        money,
+        arr!["invalid_message" => "not the one to display"],
+    )?;
+    builder.add(
+        BuilderChild::from("amount"),
+        Some(text_type::CLASS),
+        PhpArray::new(),
+    )?;
+    builder.add(
+        BuilderChild::from("currency"),
+        Some(currency_type::CLASS),
+        PhpArray::new(),
+    )?;
+    builder.set_data_mapper(Some(Arc::new(MoneyDataMapper)))?;
+    let form = builder.get_form()?;
+
+    form.submit(
+        Value::Array(arr!["amount" => "invalid_amount", "currency" => "USD"]),
+        true,
+    )?;
+
+    assert!(!form.is_valid()?);
+    assert_identical(&Value::Null, &form.get_data()?);
+    let errors = form.get_errors(false, true)?;
+    assert_eq!(1, errors.count());
+    assert_eq!(
+        Some("Expected numeric value".to_owned()),
+        form.get_transformation_failure()
+            .map(|failure| failure.message)
+    );
+    let error = errors
+        .offset_get(0)?
+        .error()
+        .cloned()
+        .ok_or_else(|| Error::new(symfony_form::exception::Class::Logic, "not an error"))?;
+    assert_eq!(
+        "Money amount should be numeric. \"invalid_amount\" is invalid.",
+        error.get_message()
+    );
     Ok(())
 }
 

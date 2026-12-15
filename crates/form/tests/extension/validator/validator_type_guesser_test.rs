@@ -1,8 +1,5 @@
 //! Port of Extension/Validator/ValidatorTypeGuesserTest.php.
 //!
-//! Not ported yet: the four `testGuessMimeTypesForConstraint*()` tests
-//! (the validator's `File` constraint is not ported).
-//!
 //! Upstream: symfony/form Tests/Extension/Validator/ValidatorTypeGuesserTest.php
 
 use std::sync::Arc;
@@ -17,6 +14,7 @@ use symfony_form::guess::{
 use symfony_type_info::class_table;
 use symfony_validator::constraint::ConstraintRef;
 use symfony_validator::constraints::email::{Email, EmailOptions};
+use symfony_validator::constraints::file::{File, FileOptions};
 use symfony_validator::constraints::is_true::IsTrue;
 use symfony_validator::constraints::length::{Length, LengthOptions};
 use symfony_validator::constraints::not_blank::{NotBlank, NotBlankOptions};
@@ -257,5 +255,74 @@ fn testGuessMaxLengthForConstraintWithType() -> Result {
         assert!(result.get_value().is_null());
         assert_eq!(MEDIUM_CONFIDENCE, result.get_confidence());
     }
+    Ok(())
+}
+
+/// `new File(mimeTypes: $mimeTypes)`.
+fn file(mime_types: Option<Value>) -> Result<File> {
+    Ok(File::new(FileOptions {
+        mime_types,
+        ..FileOptions::default()
+    })?)
+}
+
+/// `$typeGuess->getOptions()['attr']['accept']`, when it is set.
+fn accept(type_guess: &TypeGuess) -> Option<Value> {
+    match type_guess.get_options().get(&"attr".into()) {
+        Some(Value::Array(attr)) => attr.get(&"accept".into()).cloned(),
+        _ => None,
+    }
+}
+
+#[test]
+fn testGuessMimeTypesForConstraintWithMimeTypesValue() -> Result {
+    let t = set_up();
+    let mime_types = ["image/png", "image/jpeg"];
+    let constraint = file(Some(Value::Array(PhpArray::list(
+        mime_types.iter().map(|m| Value::from(*m)),
+    ))))?;
+    let type_guess = t
+        .guesser
+        .guess_type_for_constraint(&constraint)?
+        .ok_or("no type guess")?;
+    assert!(type_guess.get_options().contains_key(&"attr".into()));
+    assert_eq!(Some(Value::from(mime_types.join(","))), accept(&type_guess));
+    Ok(())
+}
+
+#[test]
+fn testGuessMimeTypesForConstraintWithoutMimeTypesValue() -> Result {
+    let t = set_up();
+    let constraint = file(None)?;
+    let type_guess = t
+        .guesser
+        .guess_type_for_constraint(&constraint)?
+        .ok_or("no type guess")?;
+    assert!(!type_guess.get_options().contains_key(&"attr".into()));
+    Ok(())
+}
+
+#[test]
+fn testGuessMimeTypesForConstraintWithMimeTypesStringValue() -> Result {
+    let t = set_up();
+    let constraint = file(Some(Value::from("image/*")))?;
+    let type_guess = t
+        .guesser
+        .guess_type_for_constraint(&constraint)?
+        .ok_or("no type guess")?;
+    assert!(type_guess.get_options().contains_key(&"attr".into()));
+    assert_eq!(Some(Value::from("image/*")), accept(&type_guess));
+    Ok(())
+}
+
+#[test]
+fn testGuessMimeTypesForConstraintWithMimeTypesEmptyStringValue() -> Result {
+    let t = set_up();
+    let constraint = file(Some(Value::from("")))?;
+    let type_guess = t
+        .guesser
+        .guess_type_for_constraint(&constraint)?
+        .ok_or("no type guess")?;
+    assert!(!type_guess.get_options().contains_key(&"attr".into()));
     Ok(())
 }

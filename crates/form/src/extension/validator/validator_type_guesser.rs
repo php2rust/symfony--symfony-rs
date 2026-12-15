@@ -1,8 +1,5 @@
 //! Port of Symfony\Component\Form\Extension\Validator\ValidatorTypeGuesser.php.
 //!
-//! The `DateTime`, `File` and `Image` constraints are not ported, so no
-//! guess comes from them.
-//!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
 //! Upstream: symfony/form Extension/Validator/ValidatorTypeGuesser.php
@@ -15,6 +12,8 @@ use php_value::{PhpArray, Value};
 use symfony_options_resolver::php::is_numeric_value;
 use symfony_validator::constraint::{Constraint, ConstraintRef};
 use symfony_validator::constraints::Names;
+use symfony_validator::constraints::file::File;
+use symfony_validator::constraints::image::Image;
 use symfony_validator::constraints::length::Length;
 use symfony_validator::constraints::range::Range;
 use symfony_validator::constraints::regex::Regex;
@@ -25,8 +24,8 @@ use symfony_validator::mapping::factory::MetadataFactoryInterface;
 
 use crate::exception::Error;
 use crate::extension::core::types::{
-    checkbox_type, collection_type, country_type, currency_type, language_type, locale_type,
-    text_type,
+    checkbox_type, collection_type, country_type, currency_type, file_type, language_type,
+    locale_type, text_type,
 };
 use crate::form_type_guesser_interface::FormTypeGuesserInterface;
 use crate::guess::{
@@ -147,7 +146,36 @@ impl ValidatorTypeGuesser {
             "Country" => type_guess(country_type::CLASS, PhpArray::new(), HIGH_CONFIDENCE),
             "Currency" => type_guess(currency_type::CLASS, PhpArray::new(), HIGH_CONFIDENCE),
             "Date" => type_guess(&core_type("DateType"), input("string"), HIGH_CONFIDENCE),
+            "DateTime" => type_guess(&core_type("DateTimeType"), input("string"), HIGH_CONFIDENCE),
             "Email" => type_guess(&core_type("EmailType"), PhpArray::new(), HIGH_CONFIDENCE),
+            "File" | "Image" => {
+                let mime_types = match constraint.downcast_ref::<File>() {
+                    Some(file) => Some(&file.mime_types),
+                    None => constraint
+                        .downcast_ref::<Image>()
+                        .map(|image| &image.file.mime_types),
+                };
+                let mut options = PhpArray::new();
+                if let Some(mime_types) = mime_types.filter(|m| m.is_truthy()) {
+                    let mime_types: Vec<String> = match mime_types {
+                        Value::Array(array) => array
+                            .values()
+                            .map(|m| {
+                                crate::php::string_cast(m).map(|m| m.to_string_lossy().into_owned())
+                            })
+                            .collect::<Result<_, _>>()?,
+                        other => vec![
+                            crate::php::string_cast(other)?
+                                .to_string_lossy()
+                                .into_owned(),
+                        ],
+                    };
+                    let mut attr = PhpArray::new();
+                    attr.insert("accept", Value::from(mime_types.join(",")));
+                    options.insert("attr", Value::Array(attr));
+                }
+                type_guess(file_type::CLASS, options, HIGH_CONFIDENCE)
+            }
             "Language" => type_guess(language_type::CLASS, PhpArray::new(), HIGH_CONFIDENCE),
             "Locale" => type_guess(locale_type::CLASS, PhpArray::new(), HIGH_CONFIDENCE),
             "Time" => type_guess(&core_type("TimeType"), input("string"), HIGH_CONFIDENCE),
