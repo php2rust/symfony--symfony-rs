@@ -12,6 +12,7 @@
 
 mod access_listener_test;
 mod access_map_test;
+mod authentication_utils_test;
 mod authenticator_manager_test;
 mod channel_listener_test;
 mod check_credentials_listener_test;
@@ -39,14 +40,17 @@ mod persistent_remember_me_handler_test;
 mod remember_me_authenticator_test;
 mod remember_me_details_test;
 mod remember_me_listener_test;
+mod remote_user_authenticator_test;
 mod response_listener_test;
 mod security_token_value_resolver_test;
 mod session_authentication_strategy_test;
 mod session_logout_listener_test;
 mod session_strategy_listener_test;
 mod signature_remember_me_handler_test;
+mod target_path_trait_test;
 mod traceable_authenticator_test;
 mod user_badge_test;
 mod user_checker_listener_test;
 mod user_provider_listener_test;
 mod user_value_resolver_test;
+mod x509_authenticator_test;

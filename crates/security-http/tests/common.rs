@@ -147,6 +147,9 @@ pub struct RecordingSession {
     pub migrations: Mutex<Vec<bool>>,
     /// `invalidate()` calls.
     pub invalidations: Mutex<usize>,
+    /// `get($name)`, `set($name, $value)` and `remove($name)` calls:
+    /// method, name and the value set (null for the others).
+    pub calls: Mutex<Vec<(&'static str, String, Value)>>,
 }
 
 impl RecordingSession {
@@ -155,6 +158,7 @@ impl RecordingSession {
             inner: mock_session(),
             migrations: Mutex::default(),
             invalidations: Mutex::default(),
+            calls: Mutex::default(),
         })
     }
 }
@@ -206,10 +210,18 @@ impl symfony_http_foundation::session::session_interface::SessionInterface for R
     }
 
     fn get(&self, name: &str, default: Value) -> symfony_http_foundation::exception::Result<Value> {
+        self.calls
+            .lock()
+            .unwrap()
+            .push(("get", name.to_owned(), Value::Null));
         self.inner.get(name, default)
     }
 
     fn set(&self, name: &str, value: Value) -> symfony_http_foundation::exception::Result<()> {
+        self.calls
+            .lock()
+            .unwrap()
+            .push(("set", name.to_owned(), value.clone()));
         self.inner.set(name, value)
     }
 
@@ -225,6 +237,10 @@ impl symfony_http_foundation::session::session_interface::SessionInterface for R
     }
 
     fn remove(&self, name: &str) -> symfony_http_foundation::exception::Result<Value> {
+        self.calls
+            .lock()
+            .unwrap()
+            .push(("remove", name.to_owned(), Value::Null));
         self.inner.remove(name)
     }
 

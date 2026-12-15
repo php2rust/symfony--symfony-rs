@@ -3,6 +3,7 @@
 //! Upstream: none
 
 pub mod authentication_handlers;
+pub mod authentication_utils;
 pub mod authenticator_manager;
 pub mod default_authentication_failure_handler;
 pub mod default_authentication_success_handler;
@@ -11,6 +12,7 @@ pub mod expose_security_level;
 pub use authentication_handlers::{
     AuthenticationFailureHandlerInterface, AuthenticationSuccessHandlerInterface,
 };
+pub use authentication_utils::AuthenticationUtils;
 pub use authenticator_manager::{
     AuthenticatorInterface, AuthenticatorManager, AuthenticatorManagerInterface,
     AuthenticatorObject, UserAuthenticatorInterface, undecorated,
