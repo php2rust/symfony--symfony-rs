@@ -443,3 +443,32 @@ pub fn is_backed_enum(class: &str) -> bool {
 pub fn enum_cases(class: &str) -> Option<Vec<Value>> {
     enum_declaration(class).map(|(_, cases)| cases())
 }
+
+/// `new \DateInterval($duration)`.
+///
+/// # Errors
+///
+/// PHP's `DateMalformedIntervalStringException` for a bad duration; an
+/// `Unsupported` error for a duration php-value does not read.
+pub fn new_date_interval(duration: &[u8]) -> Result<php_value::date_interval::DateInterval, Error> {
+    match php_value::date_interval::DateInterval::new(duration) {
+        Ok(Ok(interval)) => Ok(interval),
+        Ok(Err(message)) => Err(Error::php(Thrown::new(
+            "DateMalformedIntervalStringException",
+            message,
+            0,
+        ))),
+        Err(unsupported) => Err(Error::php(Thrown::new(
+            "Unsupported",
+            format!("DateInterval: {}", unsupported.0),
+            0,
+        ))),
+    }
+}
+
+/// `$value instanceof \DateInterval`: the interval.
+pub fn date_interval_of(value: &Value) -> Option<&php_value::date_interval::DateInterval> {
+    value
+        .as_object()?
+        .downcast_ref::<php_value::date_interval::DateInterval>()
+}

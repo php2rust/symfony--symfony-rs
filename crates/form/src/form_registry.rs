@@ -37,16 +37,17 @@ pub fn register_type(class: &str, constructor: TypeConstructor) {
 }
 
 /// The core types that are ported, which `new $name()` can make.
-const BUILT_IN: [(&str, TypeConstructor); 35] = {
+const BUILT_IN: [(&str, TypeConstructor); 36] = {
     use crate::extension::core::types::{
         ButtonType, CheckboxType, ChoiceType, CollectionType, ColorType, CountryType, CurrencyType,
-        EmailType, EnumType, FileType, FormType, HiddenType, LanguageType, LocaleType,
-        PasswordType, RadioType, RangeType, RepeatedType, ResetType, SearchType, SubmitType,
-        TelType, TextType, TextareaType, TimezoneType, UlidType, UrlType, UuidType, button_type,
-        checkbox_type, choice_type, collection_type, color_type, country_type, currency_type,
-        email_type, enum_type, file_type, form_type, hidden_type, language_type, locale_type,
-        password_type, radio_type, range_type, repeated_type, reset_type, search_type, submit_type,
-        tel_type, text_type, textarea_type, timezone_type, ulid_type, url_type, uuid_type,
+        DateIntervalType, EmailType, EnumType, FileType, FormType, HiddenType, LanguageType,
+        LocaleType, PasswordType, RadioType, RangeType, RepeatedType, ResetType, SearchType,
+        SubmitType, TelType, TextType, TextareaType, TimezoneType, UlidType, UrlType, UuidType,
+        button_type, checkbox_type, choice_type, collection_type, color_type, country_type,
+        currency_type, date_interval_type, email_type, enum_type, file_type, form_type,
+        hidden_type, language_type, locale_type, password_type, radio_type, range_type,
+        repeated_type, reset_type, search_type, submit_type, tel_type, text_type, textarea_type,
+        timezone_type, ulid_type, url_type, uuid_type,
     };
     use crate::flow::types::{
         ButtonFlowType, FinishFlowType, FormFlowType, NavigatorFlowType, NextFlowType,
@@ -69,6 +70,7 @@ const BUILT_IN: [(&str, TypeConstructor); 35] = {
         (choice_type::CLASS, || Arc::new(ChoiceType::default())),
         (country_type::CLASS, || Arc::new(CountryType)),
         (currency_type::CLASS, || Arc::new(CurrencyType)),
+        (date_interval_type::CLASS, || Arc::new(DateIntervalType)),
         (language_type::CLASS, || Arc::new(LanguageType)),
         (locale_type::CLASS, || Arc::new(LocaleType)),
         (timezone_type::CLASS, || Arc::new(TimezoneType)),

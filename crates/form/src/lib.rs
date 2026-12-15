@@ -17,6 +17,7 @@ pub mod data_mapper_interface;
 pub mod data_transformer_interface;
 #[cfg(feature = "dependency-injection")]
 pub mod dependency_injection;
+pub mod enum_form_type_guesser;
 pub mod exception;
 pub mod extension;
 pub mod flow;
