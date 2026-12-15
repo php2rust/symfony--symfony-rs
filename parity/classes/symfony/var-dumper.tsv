@@ -33,7 +33,7 @@ Caster/PgSqlCaster.php	PgSqlCaster	119	pending
 Caster/ProxyManagerCaster.php	ProxyManagerCaster	14	pending	
 Caster/RdKafkaCaster.php	RdKafkaCaster	131	pending	
 Caster/RedisCaster.php	RedisCaster	113	pending	
-Caster/ReflectionCaster.php	ReflectionCaster	344	pending	
+Caster/ReflectionCaster.php	ReflectionCaster	344	ported	crates/var-dumper/src/caster/reflection_caster.rs
 Caster/ResourceCaster.php	ResourceCaster	30	ported	crates/var-dumper/src/caster/resource_caster.rs
 Caster/ScalarStub.php	ScalarStub	9	ported	crates/var-dumper/src/caster/scalar_stub.rs
 Caster/SocketCaster.php	SocketCaster	34	pending	
