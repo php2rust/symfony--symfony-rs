@@ -33,10 +33,9 @@ use symfony_security_http::event_listener::{
     CheckRememberMeConditionsListener, RememberMeListener, check_remember_me_conditions_listener,
     remember_me_listener,
 };
-use symfony_security_http::remember_me::persistent_remember_me_handler;
 use symfony_security_http::remember_me::{
     PersistentRememberMeHandler, RememberMeHandlerInterface, RememberMeOptions, ResponseListener,
-    SignatureRememberMeHandler, response_listener,
+    SignatureRememberMeHandler, persistent_remember_me_handler, response_listener,
 };
 
 use super::login_link::ExpiredSignatureStorageService;
