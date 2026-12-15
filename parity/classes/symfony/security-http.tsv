@@ -46,17 +46,17 @@ Authenticator/LoginLinkAuthenticator.php	LoginLinkAuthenticator	60	pending
 Authenticator/Passport/Badge/BadgeInterface.php	BadgeInterface	5	ported	crates/security-http/src/authenticator/passport/badge/mod.rs
 Authenticator/Passport/Badge/CsrfTokenBadge.php	CsrfTokenBadge	27	ported	crates/security-http/src/authenticator/passport/badge/csrf_token_badge.rs
 Authenticator/Passport/Badge/PasswordUpgradeBadge.php	PasswordUpgradeBadge	30	ported	crates/security-http/src/authenticator/passport/badge/password_upgrade_badge.rs
-Authenticator/Passport/Badge/PreAuthenticatedUserBadge.php	PreAuthenticatedUserBadge	9	pending	
+Authenticator/Passport/Badge/PreAuthenticatedUserBadge.php	PreAuthenticatedUserBadge	9	ported	crates/security-http/src/authenticator/passport/badge/pre_authenticated_user_badge.rs
 Authenticator/Passport/Badge/RememberMeBadge.php	RememberMeBadge	28	ported	crates/security-http/src/authenticator/passport/badge/remember_me_badge.rs
 Authenticator/Passport/Badge/UserBadge.php	UserBadge	83	ported	crates/security-http/src/authenticator/passport/badge/user_badge.rs
 Authenticator/Passport/Credentials/CredentialsInterface.php	CredentialsInterface	5	ported	crates/security-http/src/authenticator/passport/credentials/mod.rs
-Authenticator/Passport/Credentials/CustomCredentials.php	CustomCredentials	26	pending	
+Authenticator/Passport/Credentials/CustomCredentials.php	CustomCredentials	26	ported	crates/security-http/src/authenticator/passport/credentials/custom_credentials.rs
 Authenticator/Passport/Credentials/PasswordCredentials.php	PasswordCredentials	27	ported	crates/security-http/src/authenticator/passport/credentials/password_credentials.rs
 Authenticator/Passport/Passport.php	Passport	59	ported	crates/security-http/src/authenticator/passport/mod.rs
 Authenticator/Passport/SelfValidatingPassport.php	SelfValidatingPassport	13	ported	crates/security-http/src/authenticator/passport/mod.rs
 Authenticator/RememberMeAuthenticator.php	RememberMeAuthenticator	75	pending	
 Authenticator/RemoteUserAuthenticator.php	RemoteUserAuthenticator	25	pending	
-Authenticator/Token/PostAuthenticationToken.php	PostAuthenticationToken	37	pending	
+Authenticator/Token/PostAuthenticationToken.php	PostAuthenticationToken	37	ported	crates/security-http/src/authenticator/token/post_authentication_token.rs
 Authenticator/X509Authenticator.php	X509Authenticator	42	pending	
 Authorization/AccessDeniedHandlerInterface.php	AccessDeniedHandlerInterface	8	ported	crates/security-http/src/authorization/mod.rs
 Command/OidcTokenGenerateCommand.php	OidcTokenGenerateCommand	96	pending	
@@ -73,7 +73,7 @@ Event/LoginSuccessEvent.php	LoginSuccessEvent	58	ported	crates/security-http/src
 Event/LogoutEvent.php	LogoutEvent	30	pending	
 Event/SwitchUserEvent.php	SwitchUserEvent	30	pending	
 Event/TokenDeauthenticatedEvent.php	TokenDeauthenticatedEvent	20	ported	crates/security-http/src/event/token_deauthenticated_event.rs
-EventListener/CheckCredentialsListener.php	CheckCredentialsListener	58	pending	
+EventListener/CheckCredentialsListener.php	CheckCredentialsListener	58	ported	crates/security-http/src/event_listener/check_credentials_listener.rs
 EventListener/CheckRememberMeConditionsListener.php	CheckRememberMeConditionsListener	36	pending	
 EventListener/ClearSiteDataLogoutListener.php	ClearSiteDataLogoutListener	22	pending	
 EventListener/CookieClearingLogoutListener.php	CookieClearingLogoutListener	25	pending	
@@ -83,12 +83,12 @@ EventListener/DefaultLogoutListener.php	DefaultLogoutListener	25	pending
 EventListener/IsCsrfTokenValidAttributeListener.php	IsCsrfTokenValidAttributeListener	77	pending	
 EventListener/IsGrantedAttributeListener.php	IsGrantedAttributeListener	94	ported	crates/security-http/src/event_listener/is_granted_attribute_listener.rs
 EventListener/LoginThrottlingListener.php	LoginThrottlingListener	62	pending	
-EventListener/PasswordMigratingListener.php	PasswordMigratingListener	60	pending	
+EventListener/PasswordMigratingListener.php	PasswordMigratingListener	60	ported	crates/security-http/src/event_listener/password_migrating_listener.rs
 EventListener/RememberMeListener.php	RememberMeListener	46	pending	
 EventListener/SessionLogoutListener.php	SessionLogoutListener	18	pending	
 EventListener/SessionStrategyListener.php	SessionStrategyListener	32	pending	
-EventListener/UserCheckerListener.php	UserCheckerListener	37	pending	
-EventListener/UserProviderListener.php	UserProviderListener	23	pending	
+EventListener/UserCheckerListener.php	UserCheckerListener	37	ported	crates/security-http/src/event_listener/user_checker_listener.rs
+EventListener/UserProviderListener.php	UserProviderListener	23	ported	crates/security-http/src/event_listener/user_provider_listener.rs
 Firewall.php	Firewall	75	ported	crates/security-http/src/firewall/mod.rs
 Firewall/AbstractListener.php	AbstractListener	8	ported	crates/security-http/src/firewall/firewall_listener_interface.rs
 Firewall/AccessListener.php	AccessListener	57	ported	crates/security-http/src/firewall/access_listener.rs

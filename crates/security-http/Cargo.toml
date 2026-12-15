@@ -22,6 +22,8 @@ psr-log = { workspace = true }
 symfony-event-dispatcher = { path = "../event-dispatcher" }
 # The deprecation of AuthenticatorManager's $eraseCredentials argument.
 symfony-deprecation-contracts = { workspace = true }
+# CheckCredentialsListener and PasswordMigratingListener.
+symfony-password-hasher = { path = "../password-hasher" }
 # Requests, sessions and responses.
 symfony-http-foundation = { path = "../http-foundation" }
 # Kernel events, value resolvers and HttpException.

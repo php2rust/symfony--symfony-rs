@@ -13,11 +13,13 @@ use std::sync::Arc;
 
 pub mod csrf_token_badge;
 pub mod password_upgrade_badge;
+pub mod pre_authenticated_user_badge;
 pub mod remember_me_badge;
 pub mod user_badge;
 
 pub use csrf_token_badge::CsrfTokenBadge;
 pub use password_upgrade_badge::PasswordUpgradeBadge;
+pub use pre_authenticated_user_badge::PreAuthenticatedUserBadge;
 pub use remember_me_badge::RememberMeBadge;
 pub use user_badge::UserBadge;
 

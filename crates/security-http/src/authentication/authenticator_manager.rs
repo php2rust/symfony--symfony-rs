@@ -628,9 +628,19 @@ fn throwable(e: Error) -> Throwable {
 
 /// The `AuthenticationException` a throwable holds, when it is one.
 fn authentication_exception(e: &Throwable) -> Option<Error> {
-    e.downcast_ref::<Error>()
-        .filter(|e| e.is_authentication_exception())
-        .cloned()
+    authentication_exception_in(&**e)
+}
+
+/// The `AuthenticationException` an error is, or holds as a shared
+/// throwable (a listener's `Box` of an `Arc`).
+fn authentication_exception_in(
+    e: &(dyn std::error::Error + Send + Sync + 'static),
+) -> Option<Error> {
+    if let Some(error) = e.downcast_ref::<Error>() {
+        return error.is_authentication_exception().then(|| error.clone());
+    }
+    e.downcast_ref::<Throwable>()
+        .and_then(|inner| authentication_exception_in(&**inner))
 }
 
 impl UserAuthenticatorInterface for AuthenticatorManager {
