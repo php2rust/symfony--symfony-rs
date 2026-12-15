@@ -209,7 +209,8 @@ impl FormTypeInterface for FooType {
                 "constraints",
                 ConstraintObject::list(&[not_blank()]),
             )]),
-        )
+        )?;
+        Ok(())
     }
 
     fn configure_options(&self, resolver: &OptionsResolver) -> Result<(), Error> {
@@ -256,7 +257,8 @@ impl FormTypeInterface for ReviewType {
             BuilderChild::from("author"),
             Some(CustomerType::CLASS),
             valid(),
-        )
+        )?;
+        Ok(())
     }
 
     fn configure_options(&self, resolver: &OptionsResolver) -> Result<(), Error> {
@@ -286,7 +288,8 @@ impl FormTypeInterface for CustomerType {
         builder: &dyn FormBuilderInterface,
         _options: &PhpArray,
     ) -> Result<(), Error> {
-        builder.add(BuilderChild::from("email"), None, PhpArray::new())
+        builder.add(BuilderChild::from("email"), None, PhpArray::new())?;
+        Ok(())
     }
 
     fn configure_options(&self, resolver: &OptionsResolver) -> Result<(), Error> {

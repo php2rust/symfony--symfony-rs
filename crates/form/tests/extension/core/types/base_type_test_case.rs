@@ -69,7 +69,8 @@ pub fn add(
     type_: &str,
     options: PhpArray,
 ) -> Result<(), Error> {
-    builder.add(BuilderChild::Name(name.to_owned()), Some(type_), options)
+    builder.add(BuilderChild::Name(name.to_owned()), Some(type_), options)?;
+    Ok(())
 }
 
 /// `$view[$name]`.

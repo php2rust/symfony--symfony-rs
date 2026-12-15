@@ -212,7 +212,7 @@ impl FormFlowBuilder {
         options: PhpArray,
         skip: Option<Callable>,
         priority: i64,
-    ) -> Result<&Self, Error> {
+    ) -> Result<&dyn FormBuilderInterface, Error> {
         let step = self.create_step(name, type_, options);
         step.set_skip(skip)?.set_priority(priority)?;
         self.add_step_builder(step);
@@ -498,8 +498,9 @@ impl FormBuilderInterface for FormFlowBuilder {
         child: BuilderChild,
         type_: Option<&str>,
         options: PhpArray,
-    ) -> Result<(), Error> {
-        self.config.add(child, type_, options)
+    ) -> Result<&dyn FormBuilderInterface, Error> {
+        self.config.add(child, type_, options)?;
+        Ok(self)
     }
 
     fn create(

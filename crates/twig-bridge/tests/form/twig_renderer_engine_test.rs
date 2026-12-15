@@ -285,7 +285,8 @@ impl FormTypeInterface for TaskManagerType {
             BuilderChild::from("taskLists"),
             Some(collection_type::CLASS),
             php_array!["entry_type" => TaskListType::CLASS, "allow_add" => true],
-        )
+        )?;
+        Ok(())
     }
 
     fn as_any(&self) -> &dyn Any {
@@ -315,7 +316,8 @@ impl FormTypeInterface for TaskListType {
             BuilderChild::from("tasks"),
             Some(collection_type::CLASS),
             php_array!["entry_type" => TaskType::CLASS, "allow_add" => true],
-        )
+        )?;
+        Ok(())
     }
 
     fn get_parent(&self) -> Option<String> {
@@ -349,7 +351,8 @@ impl FormTypeInterface for TaskType {
             BuilderChild::from("name"),
             Some(text_type::CLASS),
             PhpArray::new(),
-        )
+        )?;
+        Ok(())
     }
 
     fn as_any(&self) -> &dyn Any {

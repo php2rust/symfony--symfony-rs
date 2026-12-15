@@ -1,8 +1,5 @@
 //! Port of Extension/Core/EventListener/ResizeFormListenerTest.php.
 //!
-//! testOnSubmitDealsWithDoctrineCollection waits for a Doctrine
-//! `ArrayCollection` in this workspace.
-//!
 //! Upstream: symfony/form Tests/Extension/Core/EventListener/ResizeFormListenerTest.php
 
 use std::any::Any;
@@ -26,6 +23,7 @@ use symfony_form::form_type_interface::FormTypeInterface;
 use symfony_form::{FormBuilder, FormRef};
 
 use crate::common::{assert_equals, assert_exception};
+use crate::fixtures::array_collection::ArrayCollectionObject;
 
 /// `NestedType`: a `name` child.
 #[derive(Debug, Default, Clone, Copy)]
@@ -47,7 +45,8 @@ impl FormTypeInterface for NestedType {
         options: &PhpArray,
     ) -> Result<(), Error> {
         let _ = options;
-        builder.add(BuilderChild::from("name"), None, PhpArray::new())
+        builder.add(BuilderChild::from("name"), None, PhpArray::new())?;
+        Ok(())
     }
 
     fn as_any(&self) -> &dyn Any {
@@ -74,7 +73,8 @@ impl Setup {
     fn add_builder(&self, name: &str) -> Result<(), Error> {
         let child: FormBuilderRef = get_builder(&self.factory, name)?;
         self.builder
-            .add(BuilderChild::Builder(child), None, PhpArray::new())
+            .add(BuilderChild::Builder(child), None, PhpArray::new())?;
+        Ok(())
     }
 
     /// `$this->builder->getForm()`.
@@ -361,6 +361,21 @@ fn testOnSubmitNormDataDealsWithNullData() -> Result<(), Error> {
     listener.on_submit(&mut event)?;
 
     assert_equals(&Value::from(PhpArray::new()), event.get_data());
+    Ok(())
+}
+
+#[test]
+fn testOnSubmitDealsWithDoctrineCollection() -> Result<(), Error> {
+    let setup = Setup::new()?;
+    setup.add_builder("1")?;
+
+    let data = ArrayCollectionObject::object(arr![0 => "first", 1 => "second", 2 => "third"]);
+    let mut event = FormEvent::new(Kind::Form, setup.form()?, data);
+    let listener = listener(false, true);
+    listener.on_submit(&mut event)?;
+
+    assert_object_has_no_key(event.get_data(), 0);
+    assert_object_has_no_key(event.get_data(), 2);
     Ok(())
 }
 
