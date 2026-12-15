@@ -4,13 +4,11 @@
 //! `IsGrantedAttributeMethodsController`) are [`Controller`]s with the
 //! parameters and attributes reflection gives each action: the class's,
 //! then the method's, and the controller object as their callable's
-//! `$this` where an expression reads it. The expression cases of
-//! `testAccessDeniedMessages` (an `ExpressionVoter` that calls back into
-//! the authorization checker) are not ported.
+//! `$this` where an expression reads it.
 //!
 //! Upstream: symfony/security-http Tests/EventListener/IsGrantedAttributeListenerTest.php
 
-use std::sync::Arc;
+use std::sync::{Arc, OnceLock};
 
 use php_value::{Handle, PhpArray, Value, php_array};
 use rstest::rstest;
@@ -22,9 +20,19 @@ use symfony_http_kernel::controller_attribute_event::{
 use symfony_http_kernel::event::{ControllerArgumentsEvent, ResponseEvent};
 use symfony_http_kernel::exception::HttpException;
 use symfony_http_kernel::http_kernel::HttpKernelInterface;
+use symfony_security_core::authentication::token::TokenRef;
 use symfony_security_core::authentication::token::storage::TokenStorage;
+use symfony_security_core::authorization::access_decision_manager::Voters;
+use symfony_security_core::authorization::authorization_checker::AuthorizationCheckerObject;
+use symfony_security_core::authorization::expression_language::expression_language;
 use symfony_security_core::authorization::voter::RoleVoter;
-use symfony_security_core::authorization::{AccessDecisionManager, AuthorizationChecker};
+use symfony_security_core::authorization::voter::expression_voter::ExpressionVoter;
+use symfony_security_core::authorization::voter::voter_interface::{
+    ACCESS_ABSTAIN, ACCESS_DENIED, Vote, VoterInterface, add_reason,
+};
+use symfony_security_core::authorization::{
+    AccessDecisionManager, AuthorizationChecker, AuthorizationCheckerInterface,
+};
 use symfony_security_core::exception::Class;
 use symfony_security_http::attribute::IsGranted;
 use symfony_security_http::event_listener::IsGrantedAttributeListener;
@@ -36,6 +44,8 @@ use crate::common::{
 
 const ATTRIBUTE_CONTROLLER: &str =
     "Symfony\\Component\\Security\\Http\\Tests\\Fixtures\\IsGrantedAttributeController";
+const AUTHORIZATION_CHECKER: &str =
+    "Symfony\\Component\\Security\\Core\\Authorization\\AuthorizationChecker";
 const METHODS_CONTROLLER: &str =
     "Symfony\\Component\\Security\\Http\\Tests\\Fixtures\\IsGrantedAttributeMethodsController";
 
@@ -241,46 +251,165 @@ fn testExceptionWhenMissingSubjectAttribute() {
     assert!(security_error(&e).is_a("\\RuntimeException"));
 }
 
+/// The anonymous `Voter` of `testAccessDeniedMessages`: it supports
+/// `POST_VIEW` and denies it, with a reason.
+struct PostViewVoter;
+
+impl VoterInterface for PostViewVoter {
+    fn vote(
+        &self,
+        _token: &TokenRef,
+        _subject: &Value,
+        attributes: &[Value],
+        mut vote: Option<&mut Vote>,
+    ) -> Result<i32, symfony_security_core::Error> {
+        let mut result = ACCESS_ABSTAIN;
+        for attribute in attributes {
+            if !attribute.identical(&Value::from("POST_VIEW")) {
+                continue;
+            }
+            result = ACCESS_DENIED;
+            add_reason(&mut vote, "Because I can 😈.".to_owned());
+        }
+        Ok(result)
+    }
+
+    fn name(&self) -> String {
+        "Symfony\\Component\\Security\\Core\\Authorization\\Voter\\Voter@anonymous".to_owned()
+    }
+}
+
+/// `$this->createStub(ExpressionLanguage::class)` whose `evaluate()`
+/// returns `'bar'`.
+struct BarExpressionLanguage;
+
+impl symfony_http_kernel::event::ExpressionEvaluator for BarExpressionLanguage {
+    fn evaluate(
+        &self,
+        _expression: &symfony_expression_language::expression::Expression,
+        _values: &PhpArray,
+    ) -> Result<Value, symfony_http_kernel::exception::Throwable> {
+        Ok(Value::from("bar"))
+    }
+}
+
+/// `$e->getAttributes()` equals `[$attribute]` (`assertEquals`: an
+/// `Expression` by its source).
+fn same_attribute(actual: &Value, expected: &Value) -> bool {
+    use symfony_expression_language::expression::Expression;
+
+    match (Expression::of(actual), Expression::of(expected)) {
+        (Some(actual), Some(expected)) => actual.as_php_string() == expected.as_php_string(),
+        (None, None) => actual.identical(expected),
+        _ => false,
+    }
+}
+
 #[rstest]
-#[case::admin("admin", Value::Null, 0)]
-#[case::with_subject("withSubject", Value::from("bar"), 2)]
+#[case::admin(
+    Value::from("ROLE_ADMIN"),
+    Value::Null,
+    "admin",
+    0,
+    "Access Denied. The user doesn't have ROLE_ADMIN."
+)]
+#[case::with_subject(
+    Value::from("ROLE_ADMIN"),
+    Value::from("bar"),
+    "withSubject",
+    2,
+    "Access Denied. The user doesn't have ROLE_ADMIN."
+)]
 #[case::with_subject_array(
-    "withSubjectArray",
+    Value::from("ROLE_ADMIN"),
     Value::Array(php_array! { "arg1Name" => "bar", "arg2Name" => "bar" }),
-    2
+    "withSubjectArray",
+    2,
+    "Access Denied. The user doesn't have ROLE_ADMIN."
+)]
+#[case::with_expression_in_attribute(
+    expression("\"ROLE_ADMIN\" in role_names or is_granted(\"POST_VIEW\", subject)"),
+    Value::from("bar"),
+    "withExpressionInAttribute",
+    1,
+    "Access Denied. Because I can 😈. Expression (\"ROLE_ADMIN\" in role_names or is_granted(\"POST_VIEW\", subject)) is false."
+)]
+#[case::with_expression_in_subject(
+    expression("user === subject"),
+    Value::from("bar"),
+    "withExpressionInSubject",
+    1,
+    "Access Denied. Expression (user === subject) is false."
+)]
+#[case::with_nested_expression_in_subject(
+    expression("user === subject[\"author\"]"),
+    Value::Array(php_array! { "author" => "bar", "alias" => "bar" }),
+    "withNestedExpressionInSubject",
+    2,
+    "Access Denied. Expression (user === subject[\"author\"]) is false."
 )]
 fn testAccessDeniedMessages(
-    #[case] method: &str,
+    #[case] attribute: Value,
     #[case] subject: Value,
+    #[case] method: &str,
     #[case] num_of_arguments: usize,
+    #[case] expected_message: &str,
 ) {
+    // `$authChecker` is the ExpressionVoter's checker too (`use (&$authChecker)`).
+    let slot: Arc<OnceLock<Arc<AuthorizationChecker>>> = Arc::new(OnceLock::new());
+    let voter_slot = Arc::clone(&slot);
     let auth_checker = Arc::new(AuthorizationChecker::new(
         Arc::new(TokenStorage::new()),
-        Arc::new(AccessDecisionManager::new(
-            vec![Box::new(RoleVoter::default())],
+        Arc::new(AccessDecisionManager::with_voters(
+            Voters::Iterable(Box::new(move || {
+                let checker: Arc<dyn AuthorizationCheckerInterface> =
+                    voter_slot.get().expect("the checker").clone();
+                Ok(vec![
+                    Box::new(ExpressionVoter::new(
+                        Arc::new(expression_language(None, &[]).expect("an expression language")),
+                        None,
+                        AuthorizationCheckerObject::value(AUTHORIZATION_CHECKER, checker),
+                        None,
+                    )) as Box<dyn VoterInterface>,
+                    Box::new(RoleVoter::default()),
+                    Box::new(PostViewVoter),
+                ])
+            })),
             None,
         )),
     ));
-    let listener = IsGrantedAttributeListener::new(auth_checker);
+    slot.set(Arc::clone(&auth_checker))
+        .ok()
+        .expect("an empty slot");
 
     // avoid the error of the subject not being found in the request attributes
     let arguments = vec![Value::from("bar"); num_of_arguments];
 
+    let listener = IsGrantedAttributeListener::new(auth_checker)
+        .with_expression_language(Arc::new(BarExpressionLanguage));
+
+    let controller = if method.contains("Expression") {
+        expression_controller(&Value::Object(Arc::new(MethodsControllerObject)), method)
+    } else {
+        methods_controller(method)
+    };
     let e = listener
-        .on_kernel_controller_arguments(&event(methods_controller(method), arguments))
+        .on_kernel_controller_arguments(&event(controller, arguments))
         .unwrap_err();
     let e = security_error(&e);
     assert!(e.is_a("AccessDeniedException"));
-    assert_eq!(
-        e.message,
-        "Access Denied. The user doesn't have ROLE_ADMIN."
-    );
+    assert_eq!(e.message, expected_message);
     let Class::AccessDenied(denied) = &e.class else {
         panic!("an AccessDeniedException");
     };
     assert_eq!(denied.attributes.len(), 1);
-    assert!(denied.attributes[0].identical(&Value::from("ROLE_ADMIN")));
-    assert!(denied.subject.identical(&subject));
+    assert!(same_attribute(&denied.attributes[0], &attribute));
+    assert!(denied.subject.identical(&subject), "{:?}", denied.subject);
+}
+
+/// `new Expression($source)`.
+fn expression(source: &str) -> Value {
+    symfony_expression_language::expression::Expression::object(source)
 }
 
 /// The `HttpException` a throwable is.

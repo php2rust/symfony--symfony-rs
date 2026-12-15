@@ -39,9 +39,9 @@ assert!(!checker.is_granted(&Value::from("ROLE_ADMIN"), &Value::Null, None)?);
 | Tokens: `TokenInterface`, `OfflineTokenInterface`, `AbstractToken` (roles, user, attributes, `__serialize()`/`__unserialize()` with upstream's array layout), `UsernamePasswordToken`, `PreAuthenticatedToken`, `RememberMeToken`, `SwitchUserToken` (also its old serialized layout), `NullToken`; tokens are PHP objects too and go through `serialize()`/`unserialize()` with the classes that [`php::allow_classes`] allows | `Authentication/Token/*.php` | AbstractTokenTest, PreAuthenticatedTokenTest, RememberMeTokenTest, SwitchUserTokenTest, UsernamePasswordTokenTest |
 | `TokenStorage` (`getToken()`, `setToken()`, the initializer and what it throws, `reset()`), `AuthenticationTrustResolver` | `Authentication/Token/Storage/TokenStorage.php`, `Authentication/AuthenticationTrustResolver.php` | TokenStorageTest, AuthenticationTrustResolverTest |
 | `UsageTrackingTokenStorage` (feature `http-foundation`): `getToken()` marks the main request's session as used while tracking is on | `Authentication/Token/Storage/UsageTrackingTokenStorage.php` | UsageTrackingTokenStorageTest |
-| Voters: `VoterInterface` (`ACCESS_*`), `CacheableVoterInterface`, `Vote` (reasons), `Voter` (string attributes only, upstream's `TypeError`), `RoleVoter`, `RoleHierarchyVoter`, `AuthenticatedVoter` (`IS_AUTHENTICATED*`, `IS_REMEMBERED`, `IS_IMPERSONATOR`, `PUBLIC_ACCESS`, offline tokens), `ClosureVoter` (`\Closure` attributes get an `IsGrantedContext` that symfony-security-http makes, through a `ContextFactory`; a Rust closure is named `{closure}` in the reasons); `RoleHierarchy` | `Authorization/Voter/*.php`, `Role/RoleHierarchy.php` | RoleVoterTest, RoleHierarchyVoterTest, AuthenticatedVoterTest, VoterTest, RoleHierarchyTest, ClosureVoterTest (in symfony-security-http's tests) |
+| Voters: `VoterInterface` (`ACCESS_*`), `CacheableVoterInterface`, `Vote` (reasons), `Voter` (string attributes only, upstream's `TypeError`), `RoleVoter`, `RoleHierarchyVoter`, `AuthenticatedVoter` (`IS_AUTHENTICATED*`, `IS_REMEMBERED`, `IS_IMPERSONATOR`, `PUBLIC_ACCESS`, offline tokens), `ClosureVoter` (`\Closure` attributes get an `IsGrantedContext` that symfony-security-http makes, through a `ContextFactory`; a closure is named in the reasons by the name `set_closure_name()` declares for it, `{closure}` otherwise); `RoleHierarchy` | `Authorization/Voter/*.php`, `Role/RoleHierarchy.php` | RoleVoterTest, RoleHierarchyVoterTest, AuthenticatedVoterTest, VoterTest, RoleHierarchyTest, ClosureVoterTest (in symfony-security-http's tests) |
 | `AccessDecisionManager` (voters filtered and cached by `supportsAttribute()`/`supportsType()`, multiple attributes allowed or refused), `AccessDecision`, strategies `affirmative`, `consensus`, `priority`, `unanimous` | `Authorization/AccessDecisionManager.php`, `Authorization/AccessDecision.php`, `Authorization/Strategy/*.php` | AccessDecisionManagerTest, AffirmativeStrategyTest, ConsensusStrategyTest, PriorityStrategyTest, UnanimousStrategyTest |
-| `AuthorizationChecker` (`isGranted()`, `isGrantedForUser()` with an offline token) | `Authorization/AuthorizationChecker.php` | AuthorizationCheckerTest |
+| `AuthorizationChecker` (`isGranted()`, `isGrantedForUser()` with an offline token, the votes of nested calls added to the outer decision) | `Authorization/AuthorizationChecker.php` | AuthorizationCheckerTest |
 | Debug: `TraceableAccessDecisionManager` (decision log with the votes `addVoterVote()` adds, strategy, voters); `TraceableVoter` and `VoteEvent` (feature `event-dispatcher`) dispatch each vote as `debug.security.authorization.vote` | `Authorization/TraceableAccessDecisionManager.php`, `Authorization/Voter/TraceableVoter.php`, `Event/VoteEvent.php` | TraceableAccessDecisionManagerTest, TraceableVoterTest |
 | Events (feature `event-dispatcher`): `AuthenticationEvent`, `AuthenticationSuccessEvent` and the event names of `AuthenticationEvents` | `Event/AuthenticationEvent.php`, `Event/AuthenticationSuccessEvent.php`, `AuthenticationEvents.php` | AuthenticatorManagerTest (in symfony-security-http's tests) |
 | Exceptions: every class in `Exception/` as one [`Error`] with its class, `instanceof`, code, previous, token and user, safe message key and data; `LazyResponseException` (feature `http-foundation`) holds its response | `Exception/*.php` | CustomUserMessageAuthenticationExceptionTest, UserNotFoundExceptionTest |
@@ -55,9 +55,12 @@ assert!(!checker.is_granted(&Value::from("ROLE_ADMIN"), &Value::Null, None)?);
 
 Differences from PHP:
 
-- The access decision stack that upstream keeps for nested `isGranted()`
-  calls is kept per `AuthorizationChecker` and per
-  `AccessDecisionManager`; the two do not share one stack.
+- The access decision stacks that upstream's `AuthorizationChecker` and
+  `AccessDecisionManager` keep for nested calls are one stack per
+  thread: a nested call
+  decides on its own `AccessDecision` and the access decision manager
+  adds its votes to the outer decision, before the vote of the voter
+  that made the call (the same order as PHP).
 - A Rust error has no PHP file and line: a serialized authentication
   exception holds `''` and `0` for them.
 

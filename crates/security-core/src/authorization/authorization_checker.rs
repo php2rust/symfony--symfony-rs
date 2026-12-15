@@ -9,7 +9,9 @@ use std::sync::{Arc, Mutex, PoisonError};
 
 use php_value::{PhpArray, Value};
 
-use super::access_decision::AccessDecision;
+use super::access_decision::{
+    AccessDecision, add_nested_votes, is_deciding, pop_decision, push_decision,
+};
 use super::access_decision_manager::AccessDecisionManagerInterface;
 use crate::authentication::token::abstract_token::{
     ABSTRACT_TOKEN, AbstractToken, AbstractTokenSubclass,
@@ -128,15 +130,24 @@ impl AuthorizationCheckerInterface for AuthorizationChecker {
             .filter(|token| token.get_user().is_some())
             .unwrap_or_else(NullToken::new_ref);
 
+        // `$accessDecision ??= end($this->accessDecisionStack) ?: new
+        // AccessDecision()`: a nested call's votes go to the outer decision
+        let nested = access_decision.is_none() && is_deciding();
         let mut own = AccessDecision::default();
         let access_decision = access_decision.unwrap_or(&mut own);
-        let is_granted = self.access_decision_manager.decide(
+        push_decision(access_decision);
+        let decided = self.access_decision_manager.decide(
             &token,
             std::slice::from_ref(attribute),
             subject,
-            Some(access_decision),
-        )?;
+            Some(&mut *access_decision),
+        );
+        pop_decision();
+        let is_granted = decided?;
         access_decision.is_granted = is_granted;
+        if nested {
+            add_nested_votes(std::mem::take(&mut own.votes));
+        }
         Ok(is_granted)
     }
 }

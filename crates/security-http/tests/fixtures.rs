@@ -1,4 +1,5 @@
-//! Port of the fixtures `Tests/Fixtures/CustomUser.php` and
+//! Port of the fixtures `Tests/Fixtures/CustomUser.php`,
+//! `Tests/Fixtures/NullUserToken.php` and
 //! `Tests/Authenticator/Fixtures/PasswordUpgraderProvider.php`.
 //!
 //! Upstream: none
@@ -8,6 +9,12 @@ use std::sync::Arc;
 use php_value::serialize::{Classes, TryConstructor};
 use php_value::{Key, Object, PhpArray, PhpObject, Value};
 use symfony_security_core::Error;
+use symfony_security_core::authentication::token::abstract_token::{ABSTRACT_TOKEN, AbstractToken};
+use symfony_security_core::authentication::token::token_interface::{
+    TOKEN_INTERFACE, register_token_class,
+};
+use symfony_security_core::authentication::token::{TokenInterface, TokenRef};
+use symfony_security_core::php::parent_user;
 use symfony_security_core::user::in_memory_user_provider::InMemoryUserProvider;
 use symfony_security_core::user::password_upgrader_interface::PasswordUpgraderInterface;
 use symfony_security_core::user::user_interface::{
@@ -305,4 +312,104 @@ impl symfony_security_http::access_token::AccessTokenHandlerInterface
             None,
         )
     }
+}
+
+/// `NullUserToken::class`.
+pub const NULL_USER_TOKEN: &str =
+    "Symfony\\Component\\Security\\Http\\Tests\\Fixtures\\NullUserToken";
+
+/// `class NullUserToken extends AbstractToken`: `getUser()` returns
+/// `null` (an override, so the token implements [`TokenInterface`] over
+/// the abstract class's state itself).
+#[derive(Debug, Default)]
+pub struct NullUserToken {
+    base: AbstractToken,
+}
+
+impl NullUserToken {
+    /// `new NullUserToken()`.
+    pub fn new_ref() -> TokenRef {
+        register_token_class::<Self>();
+        Arc::new(Self::default())
+    }
+}
+
+impl TokenInterface for NullUserToken {
+    fn to_string(&self) -> String {
+        self.base.to_string(NULL_USER_TOKEN)
+    }
+
+    fn get_user_identifier(&self) -> String {
+        self.base.get_user_identifier()
+    }
+
+    fn get_role_names(&self) -> Vec<String> {
+        self.base.get_role_names()
+    }
+
+    fn get_user(&self) -> Option<UserRef> {
+        None
+    }
+
+    fn set_user(&self, user: UserRef) -> Result<(), Error> {
+        self.base.set_user(user);
+        Ok(())
+    }
+
+    fn get_attributes(&self) -> PhpArray {
+        self.base.get_attributes()
+    }
+
+    fn set_attributes(&self, attributes: PhpArray) -> Result<(), Error> {
+        self.base.set_attributes(attributes);
+        Ok(())
+    }
+
+    fn has_attribute(&self, name: &str) -> bool {
+        self.base.has_attribute(name)
+    }
+
+    fn get_attribute(&self, name: &str) -> Result<Value, Error> {
+        self.base.get_attribute(name)
+    }
+
+    fn set_attribute(&self, name: &str, value: Value) -> Result<(), Error> {
+        self.base.set_attribute(name, value);
+        Ok(())
+    }
+
+    fn serialize_data(&self) -> PhpArray {
+        self.base.serialize_data()
+    }
+}
+
+impl PhpObject for NullUserToken {
+    fn class(&self) -> &str {
+        NULL_USER_TOKEN
+    }
+
+    fn properties(&self) -> PhpArray {
+        self.base.serialize_data()
+    }
+
+    fn instance_of(&self, class: &str) -> bool {
+        [NULL_USER_TOKEN, ABSTRACT_TOKEN, TOKEN_INTERFACE]
+            .iter()
+            .any(|c| c.eq_ignore_ascii_case(class.trim_start_matches('\\')))
+    }
+}
+
+/// Lets `unserialize()` create `NullUserToken`s
+/// (`AbstractToken::__unserialize()`).
+pub fn allow_null_user_token(classes: &mut Classes) {
+    let constructor: TryConstructor = Arc::new(|data: PhpArray| {
+        register_token_class::<NullUserToken>();
+        let token = NullUserToken::default();
+        token
+            .base
+            .unserialize_data(&data, parent_user(&data))
+            .map_err(|e| e.to_thrown())?;
+        Ok(Arc::new(token) as Object)
+    });
+    classes.allow_with_try(NULL_USER_TOKEN, constructor);
 }

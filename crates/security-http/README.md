@@ -70,11 +70,12 @@ assert_eq!(resolved.len(), 1);
 | CAS and OAuth2 token handlers (feature `http-client`): `Cas2Handler` (the service URL of the current request, trusted hosts required, the `serviceValidate` answer read with the namespace prefix as `SimpleXMLElement` does, no redirects) and `Oauth2TokenHandler` (RFC 7662 introspection, `active` must be `true`, every failure a `BadCredentialsException`, an `OAuth2User` of the camel-cased claims with only recognizable booleans for the verified claims). The client is given: PHP's `HttpClient::create()` default is not ported | `AccessToken/Cas/Cas2Handler.php`, `AccessToken/OAuth2/Oauth2TokenHandler.php` | Cas2HandlerTest (9), OAuth2TokenHandlerTest (5) |
 | OIDC (feature `oidc`, and `console` for the command): `OidcTokenHandler` (a compact JWS checked against the given key set or the keys found by discovery: `jwks_uri` over HTTPS only, no redirects, keys bound to their issuer when there are several providers, encryption keys left out, the cache lifetime from `Cache-Control`/`Expires` bounded and the lowest of the providers; the `alg` header and the `iat`/`nbf`/`exp`/`aud`/`iss` claims checked against the clock or `time()`), `OidcUserInfoTokenHandler` (the userinfo endpoint, given or discovered and cached), `OidcTokenGenerator` and `security:oidc:generate-token` (`--not-before` relative to the clock). The JOSE part is our own subset of web-token/jwt-library (JWK, JWKSet, ES256/ES384/ES512 on RustCrypto, compact JWS; PLAN.md row "OIDC's JOSE"). Encrypted tokens (JWE, `enableJweSupport()`) are not ported | `AccessToken/Oidc/*.php`, `Command/OidcTokenGenerateCommand.php` | OidcTokenHandlerTest (25), OidcUserInfoTokenHandlerTest (10), OidcTokenGeneratorTest (3), OidcTokenGenerateCommandTest (3) |
 
-Not ported: JWE support of the OIDC token handler. The expression
-cases of `testAccessDeniedMessages` and the closure one stay out: their
-messages name the closure from PHP reflection. Pending ContextListenerTest tests need token classes of the
-test (`NullUserToken`, `CustomToken`); five are `n/a` (Rust types refuse
-a provider or a dispatcher of the wrong type; PHP lazy objects).
+Not ported: JWE support of the OIDC token handler. Five
+ContextListenerTest tests are `n/a` (Rust types refuse a provider or a
+dispatcher of the wrong type; PHP lazy objects). A closure attribute is
+named in the `ClosureVoter`'s reasons by the name its program declares
+with security-core's `set_closure_name()` (PHP reflection gives
+`{closure:Class::method():line}`).
 
 The kernel sees a security-core exception (`AccessDeniedException`, ...)
 as a plain `\Exception` (http-kernel has no hook for its class chain);
