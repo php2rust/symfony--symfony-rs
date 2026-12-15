@@ -207,7 +207,7 @@ impl FormBuilderInterface for FormBuilder {
         child: BuilderChild,
         type_: Option<&str>,
         options: PhpArray,
-    ) -> Result<(), Error> {
+    ) -> Result<&dyn FormBuilderInterface, Error> {
         self.check_unlocked()?;
         let mut children = self.children();
         match child {
@@ -229,7 +229,7 @@ impl FormBuilderInterface for FormBuilder {
                 }
             }
         }
-        Ok(())
+        Ok(self)
     }
 
     fn create(

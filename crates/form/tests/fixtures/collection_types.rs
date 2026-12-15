@@ -57,7 +57,8 @@ impl FormTypeInterface for AuthorType {
     ) -> Result<(), Error> {
         let _ = options;
         builder.add(BuilderChild::from("firstName"), None, PhpArray::new())?;
-        builder.add(BuilderChild::from("lastName"), None, PhpArray::new())
+        builder.add(BuilderChild::from("lastName"), None, PhpArray::new())?;
+        Ok(())
     }
 
     fn configure_options(&self, resolver: &OptionsResolver) -> Result<(), Error> {

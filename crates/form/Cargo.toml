@@ -84,6 +84,8 @@ symfony-console = { workspace = true, optional = true }
 
 [dev-dependencies]
 php-value = { workspace = true, features = ["vectors"] }
+# ResizeFormListenerTest: a Doctrine ArrayCollection as the form data.
+php2rust-doctrine-collections = { workspace = true }
 # TranslationFilesTest: XliffUtils::validateSchema() over a DOM document.
 php-dom = { workspace = true }
 symfony-translation = { path = "../translation" }

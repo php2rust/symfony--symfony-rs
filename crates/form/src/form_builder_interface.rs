@@ -39,13 +39,18 @@ impl From<&str> for BuilderChild {
 
 /// `FormBuilderInterface`: builds a form and its children.
 pub trait FormBuilderInterface: FormConfigBuilderInterface {
-    /// `add($child, $type, $options)`.
+    /// `add($child, $type, $options)`: the builder itself (`return
+    /// $this`).
     ///
     /// # Errors
     ///
     /// `BadMethodCallException` once the builder is locked.
-    fn add(&self, child: BuilderChild, type_: Option<&str>, options: PhpArray)
-    -> Result<(), Error>;
+    fn add(
+        &self,
+        child: BuilderChild,
+        type_: Option<&str>,
+        options: PhpArray,
+    ) -> Result<&dyn FormBuilderInterface, Error>;
 
     /// `create($name, $type, $options)`.
     ///

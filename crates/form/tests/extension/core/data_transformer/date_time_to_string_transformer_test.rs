@@ -1,9 +1,5 @@
 //! Port of Extension/Core/DataTransformer/DateTimeToStringTransformerTest.php.
 //!
-//! testReverseTransform waits for php-date's `createFromFormat()` to read
-//! the formats of `dataProvider()` (`z`, `M`, `F`, `y`, `g`, `h`, `a` and
-//! digits).
-//!
 //! Upstream: symfony/form Tests/Extension/Core/DataTransformer/DateTimeToStringTransformerTest.php
 
 use php_value::Value;
@@ -133,6 +129,22 @@ fn testTransformExpectsDateTime() -> Result<(), Error> {
         TRANSFORMATION_FAILED,
         transformer.transform(&Value::from("1234")),
     );
+    Ok(())
+}
+
+#[test]
+fn testReverseTransform() -> Result<(), Error> {
+    for (format, input, output) in DATA {
+        let reverse_transformer =
+            DateTimeToStringTransformer::new(Some("UTC"), Some("UTC"), Some(format), None)?;
+
+        let output = date_time(output);
+
+        assert_date_equals(
+            &output,
+            &reverse_transformer.reverse_transform(&Value::from(input))?,
+        );
+    }
     Ok(())
 }
 

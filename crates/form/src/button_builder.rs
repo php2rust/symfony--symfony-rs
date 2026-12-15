@@ -449,7 +449,7 @@ impl FormBuilderInterface for ButtonBuilder {
         _child: BuilderChild,
         _type_: Option<&str>,
         _options: PhpArray,
-    ) -> Result<(), Error> {
+    ) -> Result<&dyn FormBuilderInterface, Error> {
         bad_method_call(NO_CHILDREN)
     }
 

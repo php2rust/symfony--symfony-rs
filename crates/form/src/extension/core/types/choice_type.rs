@@ -236,7 +236,8 @@ fn add_sub_form(
         radio_type::CLASS
     };
 
-    builder.add(BuilderChild::from(name), Some(choice_type), choice_opts)
+    builder.add(BuilderChild::from(name), Some(choice_type), choice_opts)?;
+    Ok(())
 }
 
 /// The `PRE_SUBMIT` listener of an expanded or multiple choice field:

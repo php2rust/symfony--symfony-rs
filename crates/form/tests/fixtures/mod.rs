@@ -3,6 +3,7 @@
 //! Upstream: none
 
 pub mod array_choice_loader;
+pub mod array_collection;
 pub mod author;
 pub mod choice_sub_type;
 pub mod choice_type_extensions;
