@@ -14,17 +14,23 @@ use symfony_browser_kit::abstract_browser::RequestOptions;
 use symfony_browser_kit::cookie::{Cookie, Expires};
 use symfony_event_dispatcher::Listener;
 use symfony_event_dispatcher::dependency_injection::full_dispatcher_of;
+use symfony_framework_bundle::kernel_browser::KernelBrowserMethods as _;
 use symfony_framework_bundle::test::SharedClient;
 use symfony_http_foundation::header_bag::{Cookies, ResponseHeaderBag};
 use symfony_http_foundation::request::Request;
 use symfony_http_foundation::request_stack_object::RequestStackObject;
 use symfony_http_foundation::response::Response;
 use symfony_http_kernel::event::RequestEvent;
+use symfony_security_bundle::Security;
 use symfony_security_bundle::login_link::firewall_aware_login_link_handler::login_link_handler_of;
+use symfony_security_bundle::services::object::ServiceObject;
+use symfony_security_bundle::services::token_storage_of;
+use symfony_security_core::authentication::token::{TokenRef, UsernamePasswordToken};
 use symfony_security_core::user::in_memory_user::InMemoryUser;
-use symfony_security_core::user::user_interface::UserRef;
+use symfony_security_core::user::user_interface::{UserRef, user_value};
 
 use super::app::{Case, data};
+use super::security_test_bundle::UserWithoutEquatable;
 
 /// A step of a test.
 pub enum Step {
@@ -73,6 +79,21 @@ pub enum Step {
     /// `UserChangingUserProvider::$changePassword = true` (every scenario
     /// starts with `false`, as `RememberMeTest::setUp()`).
     ChangePassword,
+    /// `$client->loginUser(new InMemoryUser($name, $password, $roles),
+    /// $firewall)`.
+    LoginUser(&'static str, &'static str, Vec<&'static str>, &'static str),
+    /// `$service->$property = $value` on a service of the test container.
+    SetProperty(&'static str, &'static str, Value),
+    /// `security.helper`'s `getUser()?->getUserIdentifier()`.
+    HelperUser,
+    /// `addUser(new $class($name, $password, $roles))` (`true`) or
+    /// `setUser($name, new $class(...))` on `security.user.provider.array`;
+    /// the class is `InMemoryUser` or `UserWithoutEquatable` (`true`).
+    ArrayUser(bool, bool, &'static str, &'static str, Vec<&'static str>),
+    /// `SecurityTest`'s checks of the `Security` helper on a token of the
+    /// storage: `testServiceIsFunctional()` (`true`) or
+    /// `testUserAuthorizationChecker()`.
+    HelperChecks(bool),
 }
 
 /// A cookie of the client's jar: path, domain, secure, httpOnly and
@@ -106,6 +127,8 @@ pub enum Outcome {
     Thrown(Vec<(String, String)>),
     /// A cookie of the jar (none is [`Outcome::None`], as `null`).
     Jar(JarCookie),
+    /// A string (a user's identifier).
+    Text(String),
 }
 
 impl Outcome {
@@ -358,6 +381,7 @@ pub fn run_with(
     let mut login_link: Option<String> = None;
     let mut saved_cookie: Option<Cookie> = None;
     super::remember_me_bundle::set_change_password(false);
+    super::security_test_bundle::reset_array_users();
     steps
         .into_iter()
         .map(|step| match step {
@@ -419,6 +443,7 @@ pub fn run_with(
             | Step::SaveCookie(_)
             | Step::RestoreCookie
             | Step::ChangePassword) => jar_step(&client, &step, &mut saved_cookie),
+            step => helper_step(&client, step),
         })
         .collect()
 }
@@ -476,6 +501,137 @@ fn jar_step(client: &SharedClient, step: &Step, saved_cookie: &mut Option<Cookie
     }
 }
 
+/// A user of `SecurityTest`.
+fn user(without_equatable: bool, name: &str, password: &str, roles: &[&str]) -> UserRef {
+    let roles = roles.iter().map(|r| (*r).to_owned()).collect();
+    if without_equatable {
+        Arc::new(
+            UserWithoutEquatable::new(Some(name), Some(password), roles, true).expect("a user"),
+        )
+    } else {
+        Arc::new(InMemoryUser::new(Some(name), Some(password), roles, true).expect("a user"))
+    }
+}
+
+/// The `Security` helper of the client's container.
+fn helper(client: &SharedClient, id: &str) -> Arc<Security> {
+    let container = client.with(|browser| browser.client().get_container().expect("getContainer"));
+    let helper = container.get(id).expect("the security helper");
+    ServiceObject::<Security>::of(&helper).expect("a Security helper")
+}
+
+/// `SecurityTest`'s steps on the security services.
+fn helper_step(client: &SharedClient, step: Step) -> Outcome {
+    match step {
+        Step::LoginUser(name, password, roles, firewall) => {
+            client
+                .with_mut(|browser| {
+                    browser.login_user(
+                        user(false, name, password, &roles),
+                        firewall,
+                        PhpArray::new(),
+                    )
+                })
+                .expect("loginUser");
+            Outcome::None
+        }
+        Step::SetProperty(id, property, value) => {
+            let service = private_service(client, id);
+            service
+                .as_object()
+                .and_then(|o| o.set_property(property.as_bytes(), value))
+                .expect("a property")
+                .expect("set the property");
+            Outcome::None
+        }
+        Step::HelperUser => helper(client, "security.helper")
+            .get_user()
+            .expect("getUser")
+            .map_or(Outcome::None, |user| {
+                Outcome::Text(user.get_user_identifier())
+            }),
+        Step::ArrayUser(add, without_equatable, name, password, roles) => {
+            let container =
+                client.with(|browser| browser.client().get_container().expect("getContainer"));
+            let provider = container
+                .get("security.user.provider.array")
+                .expect("the provider");
+            let user = user_value(&user(without_equatable, name, password, &roles));
+            let (method, arguments) = if add {
+                ("addUser", vec![user])
+            } else {
+                ("setUser", vec![Value::from(name), user])
+            };
+            provider
+                .as_object()
+                .and_then(|o| o.call_method(method, &arguments))
+                .expect(method)
+                .expect(method);
+            Outcome::None
+        }
+        Step::HelperChecks(service) => helper_checks(client, service),
+        _ => unreachable!("not a security step"),
+    }
+}
+
+/// [`Step::HelperChecks`].
+fn helper_checks(client: &SharedClient, service: bool) -> Outcome {
+    let container = client.with(|browser| browser.client().get_container().expect("getContainer"));
+    let storage = container
+        .get("functional.test.security.token_storage")
+        .expect("the token storage");
+    let storage = token_storage_of(&storage).expect("a token storage");
+    let security = helper(client, "functional_test.security.helper");
+    let granted = |attribute: &str| {
+        security
+            .is_granted_with(&Value::from(attribute), &Value::Null, None)
+            .expect("isGranted")
+    };
+    if service {
+        let token: TokenRef = UsernamePasswordToken::new(
+            user(false, "foo", "pass", &[]),
+            "provider",
+            vec!["ROLE_USER".to_owned()],
+        )
+        .expect("a token")
+        .into_ref();
+        storage.set_token(Some(token.clone())).expect("setToken");
+        let request = Handle::new(Request::create("/main/foo").expect("a request"));
+        let config = security
+            .get_firewall_config(&request)
+            .expect("getFirewallConfig");
+        let same = security
+            .get_token()
+            .expect("getToken")
+            .is_some_and(|t| Arc::ptr_eq(&t, &token));
+        Outcome::Bools(vec![
+            granted("ROLE_USER"),
+            same,
+            config.is_some(),
+            config.is_some_and(|c| c.get_name() == "main"),
+        ])
+    } else {
+        let logged_in = user(false, "foo", "pass", &["ROLE_USER", "ROLE_FOO"]);
+        let offline = user(false, "bar", "pass", &["ROLE_USER", "ROLE_BAR"]);
+        let token =
+            UsernamePasswordToken::new(logged_in.clone(), "provider", logged_in.get_roles())
+                .expect("a token")
+                .into_ref();
+        storage.set_token(Some(token)).expect("setToken");
+        let granted_for = |attribute: &str| {
+            security
+                .is_granted_for_user_with(&offline, &Value::from(attribute), &Value::Null, None)
+                .expect("isGrantedForUser")
+        };
+        Outcome::Bools(vec![
+            granted("ROLE_FOO"),
+            granted("ROLE_BAR"),
+            granted_for("ROLE_BAR"),
+            granted_for("ROLE_FOO"),
+        ])
+    }
+}
+
 /// The outcomes PHP recorded for the scenario `name` of the test class
 /// `class`.
 fn recorded(class: &str, name: &str) -> Vec<Outcome> {
@@ -487,6 +643,7 @@ fn recorded(class: &str, name: &str) -> Vec<Outcome> {
         .map(|step| match step {
             Json::Null => Outcome::None,
             Json::Bool(b) => Outcome::Bool(*b),
+            Json::String(text) => Outcome::Text(text.clone()),
             Json::Array(a) if a.iter().all(Json::is_boolean) => {
                 Outcome::Bools(a.iter().filter_map(Json::as_bool).collect())
             }

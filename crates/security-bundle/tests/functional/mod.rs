@@ -20,3 +20,5 @@ mod remember_me_bundle;
 mod remember_me_cookie_test;
 mod remember_me_test;
 mod scenario;
+mod security_test;
+mod security_test_bundle;

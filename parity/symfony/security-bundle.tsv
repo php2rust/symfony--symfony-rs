@@ -285,14 +285,14 @@ Tests/Functional/SecurityRoutingIntegrationTest.php	SecurityRoutingIntegrationTe
 Tests/Functional/SecurityRoutingIntegrationTest.php	SecurityRoutingIntegrationTest::testSecurityConfigurationForExpression	pending	
 Tests/Functional/SecurityRoutingIntegrationTest.php	SecurityRoutingIntegrationTest::testSecurityConfigurationForMultipleIPAddresses	pending	
 Tests/Functional/SecurityRoutingIntegrationTest.php	SecurityRoutingIntegrationTest::testSecurityConfigurationForSingleIPAddress	pending	
-Tests/Functional/SecurityTest.php	SecurityTest::testLogin	pending	
-Tests/Functional/SecurityTest.php	SecurityTest::testLoginBetweenStatefulFirewalls	pending	
-Tests/Functional/SecurityTest.php	SecurityTest::testLogout	pending	
-Tests/Functional/SecurityTest.php	SecurityTest::testLogoutBypassCsrf	pending	
-Tests/Functional/SecurityTest.php	SecurityTest::testLogoutWithCsrf	pending	
-Tests/Functional/SecurityTest.php	SecurityTest::testServiceIsFunctional	pending	
-Tests/Functional/SecurityTest.php	SecurityTest::testUserAuthorizationChecker	pending	
-Tests/Functional/SecurityTest.php	SecurityTest::testUserWillBeMarkedAsChangedIfRolesHasChanged	pending	
+Tests/Functional/SecurityTest.php	SecurityTest::testLogin	ported	crates/security-bundle/tests/functional/security_test.rs::testLogin
+Tests/Functional/SecurityTest.php	SecurityTest::testLoginBetweenStatefulFirewalls	ported	crates/security-bundle/tests/functional/security_test.rs::testLoginBetweenStatefulFirewalls
+Tests/Functional/SecurityTest.php	SecurityTest::testLogout	ported	crates/security-bundle/tests/functional/security_test.rs::testLogout
+Tests/Functional/SecurityTest.php	SecurityTest::testLogoutBypassCsrf	ported	crates/security-bundle/tests/functional/security_test.rs::testLogoutBypassCsrf
+Tests/Functional/SecurityTest.php	SecurityTest::testLogoutWithCsrf	ported	crates/security-bundle/tests/functional/security_test.rs::testLogoutWithCsrf
+Tests/Functional/SecurityTest.php	SecurityTest::testServiceIsFunctional	ported	crates/security-bundle/tests/functional/security_test.rs::testServiceIsFunctional
+Tests/Functional/SecurityTest.php	SecurityTest::testUserAuthorizationChecker	ported	crates/security-bundle/tests/functional/security_test.rs::testUserAuthorizationChecker
+Tests/Functional/SecurityTest.php	SecurityTest::testUserWillBeMarkedAsChangedIfRolesHasChanged	ported	crates/security-bundle/tests/functional/security_test.rs::testUserWillBeMarkedAsChangedIfRolesHasChanged
 Tests/Functional/SwitchUserTest.php	SwitchUserTest::testSwitchUser	pending	
 Tests/Functional/SwitchUserTest.php	SwitchUserTest::testSwitchUserStateless	pending	
 Tests/Functional/SwitchUserTest.php	SwitchUserTest::testSwitchedUserCanSwitchToOther	pending	
