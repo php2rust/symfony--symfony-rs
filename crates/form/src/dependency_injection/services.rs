@@ -12,7 +12,7 @@
 //!
 //! Not ported: the translator of the types (a `translator` service must
 //! be absent), `UploadValidatorExtension` (it needs a translator), the
-//! CSRF, HTML sanitizer and data collector extensions, the type guessers
+//! HTML sanitizer and data collector extensions, the type guessers
 //! other than the validator's, and form flows. Their
 //! classes have no constructor here.
 //!
@@ -29,6 +29,7 @@ use symfony_dependency_injection::compiler::Pass;
 use symfony_dependency_injection::{ErrorKind, Result as DiResult};
 use symfony_http_foundation::request_stack_object::RequestStackObject;
 use symfony_property_access::dependency_injection::PropertyAccessorObject;
+use symfony_security_csrf::values::token_manager_of;
 use symfony_validator::dependency_injection::validator_services::ValidatorObject;
 
 use super::FormPass;
@@ -40,6 +41,7 @@ use crate::exception::{Class, Error};
 use crate::extension::core::types::{
     ChoiceType, ColorType, FileType, FormType, TransformationFailureExtension,
 };
+use crate::extension::csrf::types::{DefaultTokenId, FormTypeCsrfExtension};
 use crate::extension::dependency_injection::{
     DependencyInjectionExtension, Services, TypeContainer,
 };
@@ -87,7 +89,7 @@ const FORM_TYPE: &str = "Symfony\\Component\\Form\\Extension\\Core\\Type\\FormTy
 const TEXT_TYPE: &str = "Symfony\\Component\\Form\\Extension\\Core\\Type\\TextType";
 const FORM_FLOW_TYPE: &str = "Symfony\\Component\\Form\\Flow\\Type\\FormFlowType";
 
-/// The type extension classes of `form.php`, `form_csrf.php` and
+/// The type extension classes of `form.php` and
 /// `form_debug.php` that are not ported, with what their static
 /// `getExtendedTypes()` returns upstream.
 const UNPORTED_TYPE_EXTENSIONS: &[(&str, &str)] = &[
@@ -101,10 +103,6 @@ const UNPORTED_TYPE_EXTENSIONS: &[(&str, &str)] = &[
     ),
     (
         "Symfony\\Component\\Form\\Extension\\Validator\\Type\\UploadValidatorExtension",
-        FORM_TYPE,
-    ),
-    (
-        "Symfony\\Component\\Form\\Extension\\Csrf\\Type\\FormTypeCsrfExtension",
         FORM_TYPE,
     ),
 ];
@@ -358,6 +356,65 @@ fn no_translator(class: &str, arguments: &PhpArray, position: i64) -> DiResult<(
             "{class}: a translator service is not ported for the form types; the \"translator\" service must be absent."
         ),
     ))
+}
+
+/// `new FormTypeCsrfExtension($defaultTokenManager, $defaultEnabled,
+/// $defaultFieldName, $translator, $translationDomain, $serverParams,
+/// $fieldAttr, $defaultTokenId)` (`form_csrf.php`).
+fn form_type_csrf_extension(arguments: &PhpArray) -> DiResult<Value> {
+    let class = FormTypeCsrfExtension::CLASS;
+    let manager = argument(arguments, 0, "defaultTokenManager");
+    if token_manager_of(&manager).is_none() {
+        return Err(type_error(
+            class,
+            0,
+            "defaultTokenManager",
+            "Symfony\\Component\\Security\\Csrf\\CsrfTokenManagerInterface",
+            &manager,
+        ));
+    }
+    no_translator(class, arguments, 3)?;
+    let server_params = nullable(
+        arguments,
+        (
+            class,
+            5,
+            "serverParams",
+            "?Symfony\\Component\\Form\\Util\\ServerParams",
+        ),
+        ServiceObject::<ServerParams>::of,
+    )?;
+    let mut extension = FormTypeCsrfExtension::new(manager).with_default_enabled(
+        arguments_value(arguments, 1, "defaultEnabled").is_none_or(|v| v.is_truthy()),
+    );
+    if let Some(name) =
+        arguments_value(arguments, 2, "defaultFieldName").and_then(|v| v.to_php_string())
+    {
+        extension = extension.with_default_field_name(name.to_string_lossy().into_owned());
+    }
+    if let Some(params) = server_params {
+        extension = extension.with_server_params(ServerParams::clone(&params));
+    }
+    if let Some(attr) =
+        arguments_value(arguments, 6, "fieldAttr").and_then(|v| v.as_array().cloned())
+    {
+        extension = extension.with_field_attr(attr);
+    }
+    let token_id = match arguments_value(arguments, 7, "defaultTokenId") {
+        Some(Value::Array(ids)) => DefaultTokenId::ByType(ids),
+        Some(id) => id.to_php_string().map_or(DefaultTokenId::None, |id| {
+            DefaultTokenId::Id(id.to_string_lossy().into_owned())
+        }),
+        None => DefaultTokenId::None,
+    };
+    Ok(form_type_extension_value(Arc::new(
+        extension.with_default_token_id(token_id),
+    )))
+}
+
+/// The argument at `position`, `None` when it is missing or `null`.
+fn arguments_value(arguments: &PhpArray, position: i64, name: &str) -> Option<Value> {
+    Some(argument(arguments, position, name)).filter(|value| !value.is_null())
 }
 
 /// `foreach ($iterable as $value)`: a `RewindableGenerator` (an
@@ -955,6 +1012,12 @@ pub fn register_classes(registry: &mut ClassRegistry) {
         ))
     });
 
+    add(
+        registry,
+        FormTypeCsrfExtension::CLASS,
+        form_type_csrf_extension,
+    );
+
     register_validator_classes(registry);
 
     let ported: [FormTypeExtensionRef; 4] = [
@@ -966,6 +1029,11 @@ pub fn register_classes(registry: &mut ClassRegistry) {
     for extension in ported {
         extended_types(registry, extension.class(), &extension.get_extended_types());
     }
+    extended_types(
+        registry,
+        FormTypeCsrfExtension::CLASS,
+        &FormTypeCsrfExtension::new(Value::Null).get_extended_types(),
+    );
     // `FormTypeValidatorExtension::getExtendedTypes()` (its instance
     // needs a validator).
     extended_types(

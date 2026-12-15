@@ -309,6 +309,38 @@ $cases = [
 
         return ['requires' => ['symfony/twig-bundle', 'symfony/expression-language', 'symfony/rate-limiter', 'symfony/lock'], 'scenarios' => $scenarios];
     })(),
+    'CsrfFormLoginTest' => (static function (): array {
+        $login = static fn (array $fields): array => [['request', 'GET', '/login', [], []], ['submit', 'login', $fields]];
+        $credentials = ['user_login[username]' => 'johannes', 'user_login[password]' => 'test'];
+        $scenarios = [];
+        foreach (['config.yml', 'routes_as_path.yml'] as $i => $config) {
+            $scenarios['testFormLoginAndLogoutWithCsrfTokens #'.$i] = ['CsrfFormLogin', $config, [
+                ['csrf_set', 'foo', 'bar'],
+                ...$login($credentials),
+                ['follow_redirect'], ['text'], ['links', 'Log out'],
+                ['click', 'Log out', 0],
+                ['csrf_has', 'foo'],
+            ]];
+            $scenarios['testFormLoginWithInvalidCsrfToken #'.$i] = ['CsrfFormLogin', $config, [
+                ['csrf_set', 'foo', 'bar'],
+                ...$login([...$credentials, 'user_login[_token]' => '']),
+                ['follow_redirect'], ['text'],
+                ['csrf_has', 'foo'],
+            ]];
+            $scenarios['testFormLoginWithCustomTargetPath #'.$i] = ['CsrfFormLogin', $config, [
+                ...$login([...$credentials, 'user_login[_target_path]' => '/foo']),
+                ['follow_redirect'], ['text'],
+            ]];
+            $scenarios['testFormLoginRedirectsToProtectedResourceAfterLogin #'.$i] = ['CsrfFormLogin', $config, [
+                ['request', 'GET', '/protected-resource', [], []],
+                ['follow_redirect'],
+                ['submit', 'login', $credentials],
+                ['follow_redirect'], ['text'],
+            ]];
+        }
+
+        return ['requires' => ['symfony/twig-bundle'], 'scenarios' => $scenarios];
+    })(),
     'LocalizedRoutesAsPathTest' => (static function (): array {
         $scenarios = [];
         foreach (['en', 'de'] as $i => $locale) {
@@ -610,6 +642,15 @@ foreach ($case['scenarios'] ?? [] as $name => $scenario) {
                 break;
             case 'text':
                 $results[] = $client->getCrawler()->text(null, true);
+                break;
+            case 'click':
+                // The link $step[2] of the current page's links named $step[1], clicked.
+                try {
+                    $client->click($client->getCrawler()->selectLink($step[1])->links()[$step[2]]);
+                    $results[] = $responseOf($client->getResponse());
+                } catch (Throwable $e) {
+                    $results[] = $chain($e);
+                }
                 break;
             case 'follow_redirects':
                 $client->followRedirects(true);

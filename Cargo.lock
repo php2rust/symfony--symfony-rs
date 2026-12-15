@@ -4722,6 +4722,7 @@ dependencies = [
  "symfony-http-client",
  "symfony-http-foundation",
  "symfony-http-kernel",
+ "symfony-options-resolver",
  "symfony-password-hasher",
  "symfony-property-access",
  "symfony-rate-limiter",

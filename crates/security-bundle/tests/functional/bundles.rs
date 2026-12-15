@@ -99,6 +99,7 @@ pub fn named(name: &str) -> Option<Arc<dyn BundleInterface>> {
         "RememberMeBundle" => (super::remember_me_bundle::BUNDLE, None),
         "AuthenticatorBundle" => (super::authenticator_bundle::BUNDLE, None),
         "AccessTokenBundle" => (super::access_token_bundle::BUNDLE, None),
+        "CsrfFormLoginBundle" => (super::csrf_form_login_bundle::BUNDLE, None),
         "SecuredPageBundle" => (super::security_test_bundle::BUNDLE, None),
         "FormLoginBundle" => (
             super::form_login_bundle::BUNDLE,
@@ -291,6 +292,7 @@ pub fn register_services(registry: &mut ClassRegistry) {
     super::security_test_bundle::register_services(registry);
     super::access_token_bundle::register_services(registry);
     super::form_login_bundle::register_services(registry);
+    super::csrf_form_login_bundle::register_services(registry);
     // `new AutowiredServices($accessDecisionManager)`.
     registry.add_implementation(ClassMetadata::class(AUTOWIRED_SERVICES).with_constructor(
         |arguments: &PhpArray| {
