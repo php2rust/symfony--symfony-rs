@@ -82,7 +82,7 @@ EventListener/CsrfTokenClearingLogoutListener.php	CsrfTokenClearingLogoutListene
 EventListener/DefaultLogoutListener.php	DefaultLogoutListener	25	ported	crates/security-http/src/event_listener/default_logout_listener.rs
 EventListener/IsCsrfTokenValidAttributeListener.php	IsCsrfTokenValidAttributeListener	77	ported	crates/security-http/src/event_listener/is_csrf_token_valid_attribute_listener.rs
 EventListener/IsGrantedAttributeListener.php	IsGrantedAttributeListener	94	ported	crates/security-http/src/event_listener/is_granted_attribute_listener.rs
-EventListener/LoginThrottlingListener.php	LoginThrottlingListener	62	pending	
+EventListener/LoginThrottlingListener.php	LoginThrottlingListener	62	ported	crates/security-http/src/event_listener/login_throttling_listener.rs
 EventListener/PasswordMigratingListener.php	PasswordMigratingListener	60	ported	crates/security-http/src/event_listener/password_migrating_listener.rs
 EventListener/RememberMeListener.php	RememberMeListener	46	ported	crates/security-http/src/event_listener/remember_me_listener.rs
 EventListener/SessionLogoutListener.php	SessionLogoutListener	18	ported	crates/security-http/src/event_listener/session_logout_listener.rs
@@ -113,7 +113,7 @@ LoginLink/LoginLinkHandlerInterface.php	LoginLinkHandlerInterface	8	pending
 LoginLink/LoginLinkNotification.php	LoginLinkNotification	45	pending	
 Logout/LogoutUrlGenerator.php	LogoutUrlGenerator	97	ported	crates/security-http/src/logout/logout_url_generator.rs
 ParameterBagUtils.php	ParameterBagUtils	48	ported	crates/security-http/src/parameter_bag_utils.rs
-RateLimiter/DefaultLoginRateLimiter.php	DefaultLoginRateLimiter	40	pending	
+RateLimiter/DefaultLoginRateLimiter.php	DefaultLoginRateLimiter	40	ported	crates/security-http/src/rate_limiter/default_login_rate_limiter.rs
 RememberMe/AbstractRememberMeHandler.php	AbstractRememberMeHandler	60	ported	crates/security-http/src/remember_me/abstract_remember_me_handler.rs
 RememberMe/PersistentRememberMeHandler.php	PersistentRememberMeHandler	146	ported	crates/security-http/src/remember_me/persistent_remember_me_handler.rs
 RememberMe/RememberMeDetails.php	RememberMeDetails	54	ported	crates/security-http/src/remember_me/remember_me_details.rs

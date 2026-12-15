@@ -31,6 +31,8 @@ pub mod parameter_bag;
 pub mod php;
 pub mod php_session;
 pub mod query;
+#[cfg(feature = "rate-limiter")]
+pub mod rate_limiter;
 pub mod redirect_response;
 pub mod request;
 pub mod request_matcher;

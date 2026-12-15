@@ -27,7 +27,9 @@ symfony-deprecation-contracts = { workspace = true }
 # CheckCredentialsListener and PasswordMigratingListener.
 symfony-password-hasher = { path = "../password-hasher" }
 # Requests, sessions and responses.
-symfony-http-foundation = { path = "../http-foundation" }
+symfony-http-foundation = { path = "../http-foundation", features = ["rate-limiter"] }
+# The login throttling limiters.
+symfony-rate-limiter = { path = "../rate-limiter" }
 # Kernel events, value resolvers and HttpException.
 symfony-http-kernel = { path = "../http-kernel" }
 # HttpUtils: URL generation and matching.
@@ -39,6 +41,8 @@ symfony-security-csrf = { path = "../security-csrf" }
 # hash('sha256') and hash_equals() of the persistent remember-me tokens.
 sha2 = { version = "0.11.2", default-features = false }
 subtle = { version = "2.6.1", default-features = false }
+# hash_hmac('sha256') of DefaultLoginRateLimiter's keys.
+hmac = "0.13.0"
 # JsonLoginAuthenticator's translated failure messages (strtr() without
 # a translator).
 symfony-translation-contracts = { path = "../translation-contracts" }
@@ -50,6 +54,8 @@ symfony-security-core = { path = "../security-core", features = ["http-foundatio
 # CacheTokenVerifier's pool in PersistentRememberMeHandlerTest.
 symfony-cache = { path = "../cache" }
 rstest = "0.26.1"
+# The retry dates of LoginThrottlingListenerTest's mock limiter.
+php-date = { workspace = true }
 # The `Expression` ids of IsCsrfTokenValidAttributeListenerTest.
 symfony-expression-language = { path = "../expression-language" }
 # The translator of JsonLoginAuthenticatorTest.

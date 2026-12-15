@@ -28,6 +28,7 @@ pub mod http_utils;
 pub mod impersonate;
 pub mod logout;
 pub mod parameter_bag_utils;
+pub mod rate_limiter;
 pub mod remember_me;
 pub mod security_events;
 pub mod security_request_attributes;
