@@ -156,8 +156,9 @@ pub fn is_error(e: &(dyn Error + 'static)) -> bool {
 
 /// `$e` with `$throwable` as the previous of the last throwable in its
 /// chain (what `ErrorListener` sets by reflection). The chain is rebuilt,
-/// as an `Arc`'s throwable cannot be changed; `None` when a throwable in
-/// it is not one this crate can rebuild.
+/// as an `Arc`'s throwable cannot be changed. A throwable of a type this
+/// crate does not rebuild becomes its `Thrown` copy (and so does
+/// `$throwable` then). `None` is not returned in practice.
 pub fn with_innermost_previous(
     e: &(dyn Error + 'static),
     throwable: &Throwable,
@@ -183,7 +184,15 @@ pub fn with_innermost_previous(
         e.set_previous(Some(previous));
         return Some(Arc::new(e));
     }
-    None
+    // Any other throwable (one a container or another crate threw), as
+    // the PHP throwable it is: a copy, with a copy of `$throwable`.
+    let mut thrown = crate::exception::to_thrown(e);
+    let mut innermost = &mut thrown;
+    while innermost.previous.is_some() {
+        innermost = innermost.previous.as_deref_mut()?;
+    }
+    innermost.previous = Some(Box::new(crate::exception::to_thrown(&**throwable)));
+    Some(Arc::new(thrown))
 }
 
 /// A kernel throwable as symfony-error-handler reads it.

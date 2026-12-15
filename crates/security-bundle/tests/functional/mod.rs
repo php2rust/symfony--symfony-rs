@@ -1,0 +1,11 @@
+//! `SecurityBundle`'s functional tests (`Tests/Functional`), on upstream's
+//! functional `AppKernel` (`app.rs`) and test bundles (`bundles.rs`).
+//!
+//! Upstream: none
+
+mod app;
+mod autowiring_types_test;
+mod bundles;
+mod event_alias_test;
+mod firewall_entry_point_test;
+mod missing_user_provider_test;

@@ -38,6 +38,23 @@ pub trait DataCollectorInterface {
         request.with(|r| self.collect_response(r, response, exception));
     }
 
+    /// `collect()` as the profiler calls it, for a collector whose
+    /// collection can throw (PHP lets the exception leave `collect()`):
+    /// [`Self::collect_handle`] by default, which cannot.
+    ///
+    /// # Errors
+    ///
+    /// What the collector's collection throws.
+    fn try_collect_handle(
+        &mut self,
+        request: &RequestHandle,
+        response: &mut Response,
+        exception: Option<&Throwable>,
+    ) -> Result<(), Throwable> {
+        self.collect_handle(request, response, exception);
+        Ok(())
+    }
+
     /// `getName()`: the collector's name.
     fn get_name(&self) -> String;
 

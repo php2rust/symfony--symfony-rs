@@ -22,6 +22,7 @@ mod dump;
 mod event_listener;
 mod extension_recorded;
 mod factory;
+mod functional;
 mod in_memory_factory_test;
 mod login_link;
 mod main_configuration_test;

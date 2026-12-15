@@ -12,8 +12,8 @@
 //! manager that is not traceable. The firewall config is read only from
 //! the bundle's [`FirewallMap`] (`instanceof FirewallMap`). PHP lets an
 //! exception of the token storage or of the firewall map leave
-//! `collect()`; here `collect()` cannot fail, so such an exception is
-//! read as no token and no firewall config.
+//! `collect()`: the profiler's `try_collect_handle()` gives it back;
+//! `collect()`, which cannot fail, stops collecting there.
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
@@ -144,6 +144,15 @@ impl SecurityDataCollector {
         }
     }
 
+    /// A collector read back from a profile (`__unserialize($data)`): its
+    /// data, without the services it collected from.
+    #[must_use]
+    pub fn unserialized(data: &PhpArray) -> Self {
+        let mut collector = Self::new(None, None, None, None, None, None);
+        collector.base.unserialize(data);
+        collector
+    }
+
     /// The data of a collector that has no token.
     fn without_token(&self, enabled: bool) -> PhpArray {
         let mut data = PhpArray::new();
@@ -165,12 +174,15 @@ impl SecurityDataCollector {
         data
     }
 
-    fn token_data(&self) -> PhpArray {
+    fn token_data(&self) -> Result<PhpArray, Throwable> {
         let Some(token_storage) = &self.token_storage else {
-            return self.without_token(false);
+            return Ok(self.without_token(false));
         };
-        let Ok(Some(token)) = token_storage.get_token() else {
-            return self.without_token(true);
+        let Some(token) = token_storage
+            .get_token()
+            .map_err(|e| Arc::new(e) as Throwable)?
+        else {
+            return Ok(self.without_token(true));
         };
 
         let mut inherited_roles: Vec<String> = Vec::new();
@@ -215,7 +227,7 @@ impl SecurityDataCollector {
             "supports_role_hierarchy",
             Value::Bool(self.role_hierarchy.is_some()),
         );
-        data
+        Ok(data)
     }
 
     fn decision_log_value(log: &DecisionLog) -> Value {
@@ -270,12 +282,16 @@ impl SecurityDataCollector {
         }
     }
 
-    fn collect_firewall(data: &mut PhpArray, map: &Map, request: &RequestHandle) {
+    fn collect_firewall(
+        data: &mut PhpArray,
+        map: &Map,
+        request: &RequestHandle,
+    ) -> Result<(), Throwable> {
         let Map::Bundle(firewall_map) = map else {
-            return;
+            return Ok(());
         };
-        let Ok(Some(config)) = firewall_map.get_firewall_config(request) else {
-            return;
+        let Some(config) = firewall_map.get_firewall_config(request)? else {
+            return Ok(());
         };
         let mut firewall = PhpArray::new();
         firewall.insert("name", Value::from(config.get_name()));
@@ -323,6 +339,7 @@ impl SecurityDataCollector {
                 Value::String(PhpString::from(exit_path)),
             );
         }
+        Ok(())
     }
 
     /// The profile token cookies of a stateful firewall.
@@ -403,14 +420,18 @@ impl SecurityDataCollector {
     }
 
     /// `collect($request, $response, $exception)`.
-    fn collect_request(&mut self, request: &RequestHandle, response: &mut Response) {
-        let mut data = self.token_data();
+    fn collect_request(
+        &mut self,
+        request: &RequestHandle,
+        response: &mut Response,
+    ) -> Result<(), Throwable> {
+        let mut data = self.token_data()?;
         self.collect_decisions(&mut data);
 
         // collect firewall context information
         data.insert("firewall", Value::Null);
         if let Some(map) = &self.firewall_map {
-            Self::collect_firewall(&mut data, map, request);
+            Self::collect_firewall(&mut data, map, request)?;
         }
 
         // collect firewall listeners information
@@ -428,6 +449,7 @@ impl SecurityDataCollector {
         }
 
         self.base.data = Value::Array(data);
+        Ok(())
     }
 
     /// `$this->data[$name]`, of the array or of its `Data`.
@@ -556,7 +578,7 @@ impl SecurityDataCollector {
 impl DataCollectorInterface for SecurityDataCollector {
     fn collect(&mut self, request: &Request, response: &Response, _exception: Option<&Throwable>) {
         let mut response = response.clone();
-        self.collect_request(&Handle::new(request.clone()), &mut response);
+        let _ = self.collect_request(&Handle::new(request.clone()), &mut response);
     }
 
     fn collect_response(
@@ -565,7 +587,7 @@ impl DataCollectorInterface for SecurityDataCollector {
         response: &mut Response,
         _exception: Option<&Throwable>,
     ) {
-        self.collect_request(&Handle::new(request.clone()), response);
+        let _ = self.collect_request(&Handle::new(request.clone()), response);
     }
 
     fn collect_handle(
@@ -574,7 +596,16 @@ impl DataCollectorInterface for SecurityDataCollector {
         response: &mut Response,
         _exception: Option<&Throwable>,
     ) {
-        self.collect_request(request, response);
+        let _ = self.collect_request(request, response);
+    }
+
+    fn try_collect_handle(
+        &mut self,
+        request: &RequestHandle,
+        response: &mut Response,
+        _exception: Option<&Throwable>,
+    ) -> Result<(), Throwable> {
+        self.collect_request(request, response)
     }
 
     fn get_name(&self) -> String {
