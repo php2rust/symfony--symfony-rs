@@ -48,7 +48,15 @@ pub const APP_KERNEL: &str = "Symfony\\Bundle\\SecurityBundle\\Tests\\Functional
 
 /// The test classes PHP's recordings are of, by the file name of their
 /// recording.
-const RECORDINGS: [(&str, &str); 7] = [
+const RECORDINGS: [(&str, &str); 9] = [
+    (
+        "RememberMeTest",
+        include_str!("../data/functional/RememberMeTest.json"),
+    ),
+    (
+        "LoginLinkAuthenticationTest",
+        include_str!("../data/functional/LoginLinkAuthenticationTest.json"),
+    ),
     (
         "JsonLoginTest",
         include_str!("../data/functional/JsonLoginTest.json"),
@@ -260,8 +268,8 @@ pub struct AppKernelSubclass {
     /// `sys_get_temp_dir().'/'.$varDir`, where the cache and logs go.
     var_dir: String,
     test_case: String,
-    /// `$rootConfig`: the absolute path of the root config.
-    root_config: String,
+    /// `$rootConfig`: the absolute paths of the root configs.
+    root_config: Vec<String>,
     /// What PHP gave for the test class.
     data: &'static Json,
     classes: Arc<ClassRegistry>,
@@ -275,7 +283,7 @@ impl AppKernelSubclass {
     pub fn new(
         var_dir: &str,
         test_case: &str,
-        root_config: &str,
+        root_configs: &[String],
         data: &'static Json,
     ) -> Result<Self> {
         let root = ROOT
@@ -287,14 +295,18 @@ impl AppKernelSubclass {
                 "The test case \"{test_case}\" does not exist."
             )));
         }
-        let mut root_config = root_config.to_owned();
-        if !root_config.starts_with('/') {
-            root_config = format!("{project}/{test_case}/{root_config}");
-            if !Path::new(&root_config).is_file() {
-                return Err(Error::invalid_argument(format!(
-                    "The root config \"{root_config}\" does not exist."
-                )));
+        let mut root_config = Vec::with_capacity(root_configs.len());
+        for config in root_configs {
+            let mut config = config.clone();
+            if !config.starts_with('/') {
+                config = format!("{project}/{test_case}/{config}");
+                if !Path::new(&config).is_file() {
+                    return Err(Error::invalid_argument(format!(
+                        "The root config \"{config}\" does not exist."
+                    )));
+                }
             }
+            root_config.push(config);
         }
         {
             let _guard = INSTALL.lock().unwrap_or_else(PoisonError::into_inner);
@@ -327,7 +339,7 @@ impl KernelSubclass for AppKernelSubclass {
 
         let mut class = kernel.do_get_container_class()?;
         // The last 16 hexadecimal digits are the last 8 bytes.
-        for byte in &Md5::digest(self.root_config.as_bytes())[8..] {
+        for byte in &Md5::digest(self.root_config.concat().as_bytes())[8..] {
             let _ = write!(class, "{byte:02x}");
         }
         Ok(class)
@@ -389,9 +401,11 @@ impl KernelSubclass for AppKernelSubclass {
         _container: &SharedContainer,
         loader: &Arc<dyn LoaderInterface>,
     ) -> Result<()> {
-        loader
-            .load(&Value::from(self.root_config.as_str()), None)
-            .map_err(|e| from_config_error(&e))?;
+        for config in &self.root_config {
+            loader
+                .load(&Value::from(config.as_str()), None)
+                .map_err(|e| from_config_error(&e))?;
+        }
         Ok(())
     }
 
@@ -453,7 +467,17 @@ impl KernelTestCaseHooks for AbstractWebTestCase {
                 "The option \"test_case\" must be set.",
             ));
         };
-        let root_config = option("root_config").unwrap_or_else(|| "config.yml".to_owned());
+        // `(array) $rootConfig`.
+        let root_config = match options.get(&Key::from("root_config")) {
+            Some(Value::Array(configs)) => configs
+                .values()
+                .map(|c| {
+                    c.to_php_string()
+                        .map_or_default(|s| s.to_string_lossy().into_owned())
+                })
+                .collect(),
+            _ => vec![option("root_config").unwrap_or_else(|| "config.yml".to_owned())],
+        };
         let environment = option("environment")
             .unwrap_or_else(|| format!("{}{test_case}", self.get_var_dir()).to_lowercase());
         let debug = options

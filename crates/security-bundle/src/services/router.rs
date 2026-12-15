@@ -1,7 +1,7 @@
 //! The router of the security services (`router.default`), which
 //! `HttpUtils` and the `LogoutUrlGenerator` generate and match URLs with,
 //! through the router service's own methods (`generate()`, `match()`,
-//! `getContext()`).
+//! `getContext()`), and that `LoginLinkHandler` generates links with.
 //!
 //! `matchRequest()` is not used: the router is read as a plain URL
 //! matcher, so `HttpUtils::checkRequestPath()` matches the path info.
@@ -15,9 +15,12 @@ use php_value::{PhpArray, PhpString, Value};
 use symfony_http_foundation::request::Request;
 use symfony_http_kernel::exception::{PhpClass, PhpException, Throwable};
 use symfony_routing::exception::{Class as RoutingClass, Error as RoutingError};
+use symfony_routing::request_context::RequestContext;
+use symfony_routing::request_context_object::RequestContextObject;
 use symfony_routing::url_generator::ReferenceType;
 use symfony_security_core::Error;
 use symfony_security_http::http_utils::{UrlGenerator, UrlMatcher};
+use symfony_security_http::login_link::login_link_handler::LoginLinkUrlGenerator;
 
 /// A router service.
 pub struct Router(pub Value);
@@ -120,6 +123,40 @@ impl UrlMatcher for Router {
                 "The router has no match() method.",
             )
             .throwable()),
+        }
+    }
+}
+
+impl LoginLinkUrlGenerator for Router {
+    fn generate(
+        &self,
+        name: &[u8],
+        parameters: PhpArray,
+        reference: ReferenceType,
+    ) -> Result<PhpString, RoutingError> {
+        UrlGenerator::generate(self, name, parameters, reference)
+    }
+
+    fn get_context(&self) -> RequestContext {
+        self.call("getContext", &[])
+            .and_then(Result::ok)
+            .and_then(|context| RequestContextObject::of(&context))
+            .map_or_default(|context| context.get())
+    }
+
+    /// The router's context object takes the values of `context`: the
+    /// object stays the one the router shares (`router.request_context`),
+    /// as upstream's `setContext()` of the context that `getContext()`
+    /// gave puts it back.
+    fn set_context(&self, context: RequestContext) {
+        if let Some(object) = self
+            .call("getContext", &[])
+            .and_then(Result::ok)
+            .and_then(|object| RequestContextObject::of(&object))
+        {
+            object.with_mut(|current| *current = context);
+        } else {
+            let _ = self.call("setContext", &[RequestContextObject::value(context)]);
         }
     }
 }

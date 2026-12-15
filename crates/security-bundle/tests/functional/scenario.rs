@@ -7,7 +7,7 @@
 
 use std::sync::{Arc, Mutex, PoisonError};
 
-use php_value::{PhpArray, PhpString, Value, php_array};
+use php_value::{Handle, Key, PhpArray, PhpString, Value, php_array};
 use serde_json::Value as Json;
 use symfony_browser_kit::Error;
 use symfony_browser_kit::abstract_browser::RequestOptions;
@@ -16,8 +16,13 @@ use symfony_event_dispatcher::Listener;
 use symfony_event_dispatcher::dependency_injection::full_dispatcher_of;
 use symfony_framework_bundle::test::SharedClient;
 use symfony_http_foundation::header_bag::{Cookies, ResponseHeaderBag};
+use symfony_http_foundation::request::Request;
+use symfony_http_foundation::request_stack_object::RequestStackObject;
 use symfony_http_foundation::response::Response;
 use symfony_http_kernel::event::RequestEvent;
+use symfony_security_bundle::login_link::firewall_aware_login_link_handler::login_link_handler_of;
+use symfony_security_core::user::in_memory_user::InMemoryUser;
+use symfony_security_core::user::user_interface::UserRef;
 
 use super::app::{Case, data};
 
@@ -46,7 +51,33 @@ pub enum Step {
     CsrfHas(&'static str),
     /// `$client->getCookieJar()->get($name) !== null`.
     JarGet(&'static str),
+    /// A request to `$path` pushed on the request stack, then the login
+    /// link handler's `createLoginLink(new InMemoryUser($user,
+    /// $password))`: whether the URL has the user, `hash=` and
+    /// `expires=`.
+    LoginLink(&'static str, &'static str, &'static str),
+    /// `$client->request('GET', $loginLink->getUrl())` for the link of
+    /// the last [`Step::LoginLink`].
+    RequestLink,
+    /// `$client->getCookieJar()->get($name)`: path, domain, secure,
+    /// httpOnly and sameSite of the cookie, if the jar has it.
+    JarCookie(&'static str),
+    /// `$client->getCookieJar()->expire($name)`.
+    Expire(&'static str),
+    /// `$cookie = $client->getCookieJar()->get($name)`: whether there is
+    /// one.
+    SaveCookie(&'static str),
+    /// `$client->getCookieJar()->set($cookie)` for the cookie of the last
+    /// [`Step::SaveCookie`].
+    RestoreCookie,
+    /// `UserChangingUserProvider::$changePassword = true` (every scenario
+    /// starts with `false`, as `RememberMeTest::setUp()`).
+    ChangePassword,
 }
+
+/// A cookie of the client's jar: path, domain, secure, httpOnly and
+/// sameSite.
+pub type JarCookie = (String, String, bool, bool, Option<String>);
 
 /// A cookie of a response: name, value, path, domain, secure, httpOnly
 /// and sameSite.
@@ -67,10 +98,14 @@ pub enum Outcome {
     None,
     /// A yes or no (`hasToken()`, the jar's cookie).
     Bool(bool),
+    /// Several yes or no answers.
+    Bools(Vec<bool>),
     /// A response: status, content, `Location`, cookies.
     Response(i64, String, Option<String>, Vec<ResponseCookie>),
     /// The request threw: class and message, outermost first.
     Thrown(Vec<(String, String)>),
+    /// A cookie of the jar (none is [`Outcome::None`], as `null`).
+    Jar(JarCookie),
 }
 
 impl Outcome {
@@ -189,6 +224,41 @@ fn request(client: &SharedClient, method: &str, path: &str, options: RequestOpti
     })
 }
 
+/// A private service of the client's container, through
+/// `test.service_container`.
+fn private_service(client: &SharedClient, id: &str) -> Value {
+    let container = client.with(|browser| browser.client().get_container().expect("getContainer"));
+    let test_container = container
+        .get("test.service_container")
+        .expect("test.service_container");
+    test_container
+        .as_object()
+        .and_then(|o| o.call_method("get", &[Value::from(id)]))
+        .expect("a get() method")
+        .unwrap_or_else(|e| panic!("get({id}): {e:?}"))
+}
+
+/// The steps of [`Step::LoginLink`]: the link's URL.
+fn create_login_link(client: &SharedClient, path: &str, user: &str, password: &str) -> String {
+    let stack = private_service(client, "Symfony\\Component\\HttpFoundation\\RequestStack");
+    let stack = RequestStackObject::stack(&stack).expect("a request stack");
+    stack.push(Handle::new(
+        Request::create(path).expect("Request::create()"),
+    ));
+    let handler = private_service(
+        client,
+        "Symfony\\Component\\Security\\Http\\LoginLink\\LoginLinkHandlerInterface",
+    );
+    let handler = login_link_handler_of(&handler).expect("a login link handler");
+    let user: UserRef =
+        Arc::new(InMemoryUser::new(Some(user), Some(password), Vec::new(), true).expect("a user"));
+    handler
+        .create_login_link(&user, None, None)
+        .expect("createLoginLink()")
+        .get_url()
+        .to_owned()
+}
+
 /// `callInRequestContext($client, $callable)`: `$callable` gets
 /// `security.csrf.token_storage` in a listener of a request to
 /// `/not-existent`, which ends that request.
@@ -251,12 +321,43 @@ fn call(storage: &Value, method: &str, arguments: &[Value]) -> Value {
 /// The test case `test_case` with the root config `root_config`
 /// (`createClient()`), then the steps.
 pub fn run(case: &Case, test_case: &str, root_config: &str, steps: Vec<Step>) -> Vec<Outcome> {
+    run_with(case, test_case, &[root_config], false, steps)
+}
+
+/// [`run`] with the kernel's `debug` option, on the root configs
+/// `root_configs` (more than one: the list that `array_merge_recursive()`
+/// of the options makes).
+pub fn run_with(
+    case: &Case,
+    test_case: &str,
+    root_configs: &[&str],
+    debug: bool,
+    steps: Vec<Step>,
+) -> Vec<Outcome> {
+    let root_config = match root_configs {
+        [root_config] => Value::from(*root_config),
+        _ => Value::Array(
+            root_configs
+                .iter()
+                .enumerate()
+                .map(|(i, c)| {
+                    (
+                        Key::Int(i64::try_from(i).unwrap_or_default()),
+                        Value::from(*c),
+                    )
+                })
+                .collect(),
+        ),
+    };
     let client = case
         .create_client(
-            &php_array!["test_case" => test_case, "root_config" => root_config],
+            &php_array!["test_case" => test_case, "root_config" => root_config, "debug" => debug],
             &PhpArray::new(),
         )
         .expect("createClient");
+    let mut login_link: Option<String> = None;
+    let mut saved_cookie: Option<Cookie> = None;
+    super::remember_me_bundle::set_change_password(false);
     steps
         .into_iter()
         .map(|step| match step {
@@ -280,22 +381,6 @@ pub fn run(case: &Case, test_case: &str, root_config: &str, steps: Vec<Step>) ->
                     ..RequestOptions::default()
                 },
             ),
-            Step::Cookie(name, value, seconds, path, domain) => {
-                let cookie = Cookie::with(
-                    name,
-                    Some(value),
-                    Some(Expires::Int(php_value::clock::time() + seconds)),
-                    path,
-                    domain,
-                    false,
-                    true,
-                    false,
-                    None,
-                )
-                .expect("a cookie");
-                client.with_mut(|browser| browser.get_cookie_jar().set(cookie));
-                Outcome::None
-            }
             Step::DisableReboot => {
                 client.with_mut(|browser| browser.client_mut().disable_reboot());
                 Outcome::None
@@ -313,8 +398,82 @@ pub fn run(case: &Case, test_case: &str, root_config: &str, steps: Vec<Step>) ->
             Step::JarGet(name) => Outcome::Bool(
                 client.with_mut(|browser| browser.get_cookie_jar().get(name, "/", None).is_some()),
             ),
+            Step::LoginLink(path, user, password) => {
+                let url = create_login_link(&client, path, user, password);
+                let outcome = Outcome::Bools(
+                    [format!("user={user}").as_str(), "hash=", "expires="]
+                        .iter()
+                        .map(|part| url.contains(part))
+                        .collect(),
+                );
+                login_link = Some(url);
+                outcome
+            }
+            Step::RequestLink => {
+                let url = login_link.clone().expect("a login link");
+                request(&client, "GET", &url, RequestOptions::default())
+            }
+            step @ (Step::Cookie(..)
+            | Step::JarCookie(_)
+            | Step::Expire(_)
+            | Step::SaveCookie(_)
+            | Step::RestoreCookie
+            | Step::ChangePassword) => jar_step(&client, &step, &mut saved_cookie),
         })
         .collect()
+}
+
+/// The steps on the client's cookie jar, and [`Step::ChangePassword`];
+/// `saved_cookie` is the cookie of the last [`Step::SaveCookie`].
+fn jar_step(client: &SharedClient, step: &Step, saved_cookie: &mut Option<Cookie>) -> Outcome {
+    match *step {
+        Step::Cookie(name, value, seconds, path, domain) => {
+            let cookie = Cookie::with(
+                name,
+                Some(value),
+                Some(Expires::Int(php_value::clock::time() + seconds)),
+                path,
+                domain,
+                false,
+                true,
+                false,
+                None,
+            )
+            .expect("a cookie");
+            client.with_mut(|browser| browser.get_cookie_jar().set(cookie));
+            Outcome::None
+        }
+        Step::JarCookie(name) => client
+            .with_mut(|browser| browser.get_cookie_jar().get(name, "/", None))
+            .map_or(Outcome::None, |c| {
+                Outcome::Jar((
+                    c.get_path().to_owned(),
+                    c.get_domain().to_owned(),
+                    c.is_secure(),
+                    c.is_http_only(),
+                    c.get_same_site().map(str::to_owned),
+                ))
+            }),
+        Step::Expire(name) => {
+            client.with_mut(|browser| browser.get_cookie_jar().expire(name, Some("/"), None));
+            Outcome::None
+        }
+        Step::SaveCookie(name) => {
+            *saved_cookie =
+                client.with_mut(|browser| browser.get_cookie_jar().get(name, "/", None));
+            Outcome::Bool(saved_cookie.is_some())
+        }
+        Step::RestoreCookie => {
+            let cookie = saved_cookie.clone().expect("a saved cookie");
+            client.with_mut(|browser| browser.get_cookie_jar().set(cookie));
+            Outcome::None
+        }
+        Step::ChangePassword => {
+            super::remember_me_bundle::set_change_password(true);
+            Outcome::None
+        }
+        _ => unreachable!("not a cookie jar step"),
+    }
 }
 
 /// The outcomes PHP recorded for the scenario `name` of the test class
@@ -328,6 +487,9 @@ fn recorded(class: &str, name: &str) -> Vec<Outcome> {
         .map(|step| match step {
             Json::Null => Outcome::None,
             Json::Bool(b) => Outcome::Bool(*b),
+            Json::Array(a) if a.iter().all(Json::is_boolean) => {
+                Outcome::Bools(a.iter().filter_map(Json::as_bool).collect())
+            }
             Json::Array(a) if a.len() == 4 => Outcome::Response(
                 a[0].as_i64().expect("a status"),
                 a[1].as_str().unwrap_or_default().to_owned(),
@@ -348,6 +510,13 @@ fn recorded(class: &str, name: &str) -> Vec<Outcome> {
                     })
                     .collect(),
             ),
+            Json::Array(a) if a.len() == 5 && a[0].is_string() => Outcome::Jar((
+                a[0].as_str().unwrap_or_default().to_owned(),
+                a[1].as_str().unwrap_or_default().to_owned(),
+                a[2].as_bool().unwrap_or_default(),
+                a[3].as_bool().unwrap_or_default(),
+                a[4].as_str().map(str::to_owned),
+            )),
             Json::Array(a) => Outcome::Thrown(
                 a.iter()
                     .map(|e| {

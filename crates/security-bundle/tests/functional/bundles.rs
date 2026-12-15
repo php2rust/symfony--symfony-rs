@@ -90,6 +90,7 @@ pub fn named(name: &str) -> Option<Arc<dyn BundleInterface>> {
             Some(|| Arc::new(EventExtension::new())),
         ),
         "JsonLoginBundle" => (super::json_login_bundle::BUNDLE, None),
+        "RememberMeBundle" => (super::remember_me_bundle::BUNDLE, None),
         "FirewallEntryPointBundle" => (
             "FirewallEntryPointBundle\\FirewallEntryPointBundle",
             Some(|| Arc::new(FirewallEntryPointExtension::new())),
@@ -267,6 +268,8 @@ impl AuthenticationEntryPointInterface for EntryPointStub {
 /// Declares the constructors of the bundles' services.
 pub fn register_services(registry: &mut ClassRegistry) {
     super::json_login_bundle::register_services(registry);
+    super::login_link_bundle::register_services(registry);
+    super::remember_me_bundle::register_services(registry);
     // `new AutowiredServices($accessDecisionManager)`.
     registry.add_implementation(ClassMetadata::class(AUTOWIRED_SERVICES).with_constructor(
         |arguments: &PhpArray| {
