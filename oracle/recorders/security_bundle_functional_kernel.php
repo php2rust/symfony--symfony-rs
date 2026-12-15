@@ -37,7 +37,17 @@
 // and ['restore_cookie'] (the jar's cookie, set back later);
 // ['change_password'] (UserChangingUserProvider::$changePassword = true,
 // which every scenario starts with false, as RememberMeTest::setUp());
-// ['login_link', path, user, password] and ['request_link'] (below).
+// ['login_link', path, user, password] and ['request_link'] (below);
+// ['login_user', name, password, roles, firewall] ($client->loginUser());
+// ['set_property', service id, property, value] (on the test container's
+// service); ['helper_user'] (security.helper's user identifier, or null);
+// ['array_user', 'add'|'set', class, name, password, roles] (the
+// ArrayUserProvider of security.user.provider.array); ['helper_checks',
+// 'service'|'authorization'] (SecurityTest's checks on the helper).
+//
+// SecurityTest's own classes (UserWithoutEquatable, the controllers) are
+// declared from the end of SecurityTest.php: the test class itself needs
+// PHPUnit, which is not installed.
 // (scripts/record.sh security-bundle-functional-kernel)
 //
 // The checkout is mounted read-only and the kernel writes
@@ -206,6 +216,62 @@ $cases = [
             ]],
         ],
     ],
+    'SecurityTest' => [
+        'scenarios' => [
+            'testServiceIsFunctional' => ['SecurityHelper', 'config.yml', [['helper_checks', 'service']]],
+            'testUserAuthorizationChecker' => ['SecurityHelper', 'config.yml', [['helper_checks', 'authorization']]],
+            'testUserWillBeMarkedAsChangedIfRolesHasChanged #0' => ['AbstractTokenCompareRoles', 'config.yml', [
+                ['disable_reboot'],
+                ['array_user', 'add', 'InMemoryUser', 'user1', 'test', ['ROLE_ADMIN']],
+                ['request', 'POST', '/login', ['_username' => 'user1', '_password' => 'test'], []],
+                ['request', 'GET', '/admin', [], []],
+                ['array_user', 'set', 'InMemoryUser', 'user1', 'test', ['ROLE_USER']],
+                ['request', 'GET', '/admin', [], []],
+            ]],
+            'testUserWillBeMarkedAsChangedIfRolesHasChanged #1' => ['AbstractTokenCompareRoles', 'config.yml', [
+                ['disable_reboot'],
+                ['array_user', 'add', 'UserWithoutEquatable', 'user1', 'test', ['ROLE_ADMIN']],
+                ['request', 'POST', '/login', ['_username' => 'user1', '_password' => 'test'], []],
+                ['request', 'GET', '/admin', [], []],
+                ['array_user', 'set', 'UserWithoutEquatable', 'user1', 'test', ['ROLE_USER']],
+                ['request', 'GET', '/admin', [], []],
+            ]],
+            'testLogin #0' => ['SecurityHelper', 'config.yml', [
+                ['set_property', 'Symfony\\Bundle\\SecurityBundle\\Tests\\Functional\\ForceLoginController', 'authenticator', 'form_login'],
+                ['request', 'GET', '/main/force-login', [], []],
+                ['helper_user'],
+            ]],
+            'testLogin #1' => ['SecurityHelper', 'config.yml', [
+                ['set_property', 'Symfony\\Bundle\\SecurityBundle\\Tests\\Functional\\ForceLoginController', 'authenticator', 'Symfony\\Bundle\\SecurityBundle\\Tests\\Functional\\Bundle\\AuthenticatorBundle\\ApiAuthenticator'],
+                ['request', 'GET', '/main/force-login', [], []],
+                ['helper_user'],
+            ]],
+            'testLoginBetweenStatefulFirewalls' => ['SecurityHelper', 'config.yml', [
+                ['login_user', 'no-role-username', 'the-password', [], 'main'],
+                ['set_property', 'Symfony\\Bundle\\SecurityBundle\\Tests\\Functional\\ForceLoginController', 'firewallName', 'second'],
+                ['request', 'GET', '/main/force-login', [], []],
+                ['request', 'GET', '/second/logged-in', [], []],
+                ['request', 'GET', '/main/logged-in', [], []],
+            ]],
+            'testLogout' => ['SecurityHelper', 'config.yml', [
+                ['login_user', 'chalasr', 'the-password', ['ROLE_FOO'], 'main'],
+                ['request', 'GET', '/main/force-logout', [], []],
+                ['helper_user'],
+            ], true],
+            'testLogoutWithCsrf' => ['SecurityHelper', 'config_logout_csrf.yml', [
+                ['login_user', 'chalasr', 'the-password', ['ROLE_FOO'], 'main'],
+                ['csrf_set', 'logout', 'bar'],
+                ['set_property', 'Symfony\\Bundle\\SecurityBundle\\Tests\\Functional\\LogoutController', 'checkCsrf', true],
+                ['request', 'GET', '/main/force-logout', ['_csrf_token' => 'bar'], []],
+                ['helper_user'],
+            ], true],
+            'testLogoutBypassCsrf' => ['SecurityHelper', 'config_logout_csrf.yml', [
+                ['login_user', 'chalasr', 'the-password', ['ROLE_FOO'], 'main'],
+                ['request', 'GET', '/main/force-logout', [], []],
+                ['helper_user'],
+            ]],
+        ],
+    ],
     'AuthenticatorTest' => [
         'scenarios' => [
             'testFirewallUserProvider #0' => ['Authenticator', 'firewall_user_provider.yml', [['request', 'GET', '/profile', [], ['HTTP_X-USER-EMAIL' => 'jane@example.org']]]],
@@ -256,6 +322,11 @@ foreach ($testCases as $testCase) {
     $fs->mirror(FUNCTIONAL.'/app/'.$testCase, $app.'/'.$testCase);
 }
 require $app.'/AppKernel.php';
+if ('SecurityTest' === $testClass) {
+    $source = file_get_contents(FUNCTIONAL.'/SecurityTest.php');
+    $header = substr($source, strpos($source, 'namespace '), strpos($source, 'class SecurityTest') - strpos($source, 'namespace '));
+    eval($header.substr($source, strpos($source, 'final class UserWithoutEquatable')));
+}
 
 // AbstractWebTestCase::getVarDir() and the default environment.
 $varDir = 'SB'.$testClass;
@@ -319,6 +390,45 @@ foreach ($case['scenarios'] ?? [] as $name => $scenario) {
                 break;
             case 'jar_get':
                 $results[] = null !== $client->getCookieJar()->get($step[1]);
+                break;
+            case 'login_user':
+                $client->loginUser(new Symfony\Component\Security\Core\User\InMemoryUser($step[1], $step[2], $step[3]), $step[4]);
+                $results[] = null;
+                break;
+            case 'set_property':
+                $client->getContainer()->get('test.service_container')->get($step[1])->{$step[2]} = $step[3];
+                $results[] = null;
+                break;
+            case 'helper_user':
+                $results[] = $client->getContainer()->get('test.service_container')->get('security.helper')->getUser()?->getUserIdentifier();
+                break;
+            case 'array_user':
+                $class = 'InMemoryUser' === $step[2] ? Symfony\Component\Security\Core\User\InMemoryUser::class : Symfony\Bundle\SecurityBundle\Tests\Functional\UserWithoutEquatable::class;
+                $provider = $client->getContainer()->get('security.user.provider.array');
+                if ('add' === $step[1]) {
+                    $provider->addUser(new $class($step[3], $step[4], $step[5]));
+                } else {
+                    $provider->setUser($step[3], new $class($step[3], $step[4], $step[5]));
+                }
+                $results[] = null;
+                break;
+            case 'helper_checks':
+                $container = $client->getContainer();
+                if ('service' === $step[1]) {
+                    $token = new Symfony\Component\Security\Core\Authentication\Token\UsernamePasswordToken(new Symfony\Component\Security\Core\User\InMemoryUser('foo', 'pass'), 'provider', ['ROLE_USER']);
+                    $container->get('functional.test.security.token_storage')->setToken($token);
+                    $security = $container->get('functional_test.security.helper');
+                    $request = new Symfony\Component\HttpFoundation\Request();
+                    $request->server->set('REQUEST_URI', '/main/foo');
+                    $config = $security->getFirewallConfig($request);
+                    $results[] = [$security->isGranted('ROLE_USER'), $token === $security->getToken(), $config instanceof Symfony\Bundle\SecurityBundle\Security\FirewallConfig, 'main' === $config?->getName()];
+                } else {
+                    $loggedInUser = new Symfony\Component\Security\Core\User\InMemoryUser('foo', 'pass', ['ROLE_USER', 'ROLE_FOO']);
+                    $offlineUser = new Symfony\Component\Security\Core\User\InMemoryUser('bar', 'pass', ['ROLE_USER', 'ROLE_BAR']);
+                    $container->get('functional.test.security.token_storage')->setToken(new Symfony\Component\Security\Core\Authentication\Token\UsernamePasswordToken($loggedInUser, 'provider', $loggedInUser->getRoles()));
+                    $security = $container->get('functional_test.security.helper');
+                    $results[] = [$security->isGranted('ROLE_FOO'), $security->isGranted('ROLE_BAR'), $security->isGrantedForUser($offlineUser, 'ROLE_BAR'), $security->isGrantedForUser($offlineUser, 'ROLE_FOO')];
+                }
                 break;
             case 'jar_cookie':
                 $c = $client->getCookieJar()->get($step[1]);
