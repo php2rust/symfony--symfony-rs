@@ -21,6 +21,8 @@ mod expression_language_test;
 mod expression_voter_test;
 mod mermaid_dumper_test;
 mod mocks;
+mod oauth2_user_test;
+mod oidc_user_test;
 #[cfg(feature = "cache")]
 mod remember_me_test;
 #[cfg(feature = "signature")]
