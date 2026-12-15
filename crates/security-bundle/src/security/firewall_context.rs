@@ -39,6 +39,11 @@ pub trait FirewallContextInterface: Send + Sync {
 
     /// `getLogoutListener()`.
     fn get_logout_listener(&self) -> Option<Arc<dyn FirewallListenerInterface>>;
+
+    /// `$context instanceof LazyFirewallContext`.
+    fn is_lazy(&self) -> bool {
+        false
+    }
 }
 
 /// What makes the listeners of a lazy context: the container's iterable.
