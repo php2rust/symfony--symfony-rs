@@ -114,20 +114,27 @@ impl AuthenticationFailureHandlerInterface for JsonAuthenticationFailureHandler 
 
 /// Declares the constructors of the bundle's services.
 pub fn register_services(registry: &mut Classes) {
-    registry.add_implementation(ClassMetadata::class(SUCCESS_HANDLER).with_constructor(|_| {
+    register_handlers(registry, SUCCESS_HANDLER, FAILURE_HANDLER);
+}
+
+/// Declares the JSON success and failure handlers under the classes
+/// `success` and `failure` (`AccessTokenBundle` has the same two
+/// classes).
+pub fn register_handlers(registry: &mut Classes, success: &'static str, failure: &'static str) {
+    registry.add_implementation(ClassMetadata::class(success).with_constructor(move |_| {
         let handler: Arc<dyn AuthenticationSuccessHandlerInterface> =
             Arc::new(JsonAuthenticationSuccessHandler);
         Ok(ServiceObject::value(
-            SUCCESS_HANDLER,
+            success,
             &["Symfony\\Component\\Security\\Http\\Authentication\\AuthenticationSuccessHandlerInterface"],
             handler,
         ))
     }));
-    registry.add_implementation(ClassMetadata::class(FAILURE_HANDLER).with_constructor(|_| {
+    registry.add_implementation(ClassMetadata::class(failure).with_constructor(move |_| {
         let handler: Arc<dyn AuthenticationFailureHandlerInterface> =
             Arc::new(JsonAuthenticationFailureHandler);
         Ok(ServiceObject::value(
-            FAILURE_HANDLER,
+            failure,
             &["Symfony\\Component\\Security\\Http\\Authentication\\AuthenticationFailureHandlerInterface"],
             handler,
         ))

@@ -19,6 +19,7 @@
 //!
 //! Upstream: none
 
+pub mod access_token;
 mod authentication_listeners;
 mod authenticators;
 mod bridge;
@@ -542,6 +543,7 @@ fn session_tracker_enabler(
 )]
 pub fn register_classes(registry: &mut ClassRegistry) {
     authenticators::register_classes(registry);
+    access_token::register_classes(registry);
     data_collector::register_classes(registry);
     logout::register_classes(registry);
     authentication_listeners::register_classes(registry);
