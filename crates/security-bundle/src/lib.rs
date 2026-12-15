@@ -17,6 +17,7 @@ pub mod event_listener;
 pub mod login_link;
 mod php;
 pub mod resources;
+pub mod routing;
 pub mod security;
 mod security_bundle;
 pub mod security_helper;

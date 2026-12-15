@@ -298,7 +298,7 @@ Tests/Functional/SwitchUserTest.php	SwitchUserTest::testSwitchUserStateless	pend
 Tests/Functional/SwitchUserTest.php	SwitchUserTest::testSwitchedUserCanSwitchToOther	pending	
 Tests/Functional/SwitchUserTest.php	SwitchUserTest::testSwitchedUserExit	pending	
 Tests/LoginLink/FirewallAwareLoginLinkHandlerTest.php	FirewallAwareLoginLinkHandlerTest::testSuccessfulDecoration	ported	crates/security-bundle/tests/login_link/firewall_aware_login_link_handler_test.rs::testSuccessfulDecoration
-Tests/Routing/LogoutRouteLoaderTest.php	LogoutRouteLoaderTest::testLoad	pending	
+Tests/Routing/LogoutRouteLoaderTest.php	LogoutRouteLoaderTest::testLoad	ported	crates/security-bundle/tests/routing/logout_route_loader_test.rs::testLoad
 Tests/Security/FirewallConfigTest.php	FirewallConfigTest::testGetters	ported	crates/security-bundle/tests/security/firewall_config_test.rs::testGetters
 Tests/Security/FirewallContextTest.php	FirewallContextTest::testGetters	ported	crates/security-bundle/tests/security/firewall_context_test.rs::testGetters
 Tests/Security/FirewallMapTest.php	FirewallMapTest::testGetListeners	ported	crates/security-bundle/tests/security/firewall_map_test.rs::testGetListeners

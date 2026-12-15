@@ -3896,6 +3896,7 @@ crates/security-bundle/src/resources/config/security_debug.rs	symfony/security-b
 crates/security-bundle/src/resources/config/security_listeners.rs	symfony/security-bundle	Resources/config/security_listeners.php	31993005911620056ea14e282b9c5cb11223ea6c
 crates/security-bundle/src/resources/config/security_role_hierarchy_dump_command.rs	symfony/security-bundle	Resources/config/security_role_hierarchy_dump_command.php	31993005911620056ea14e282b9c5cb11223ea6c
 crates/security-bundle/src/resources/config/templating_twig.rs	symfony/security-bundle	Resources/config/templating_twig.php	31993005911620056ea14e282b9c5cb11223ea6c
+crates/security-bundle/src/routing/logout_route_loader.rs	symfony/security-bundle	Routing/LogoutRouteLoader.php	31993005911620056ea14e282b9c5cb11223ea6c
 crates/security-bundle/src/security/firewall_aware.rs	symfony/security-bundle	Security/FirewallAwareTrait.php	31993005911620056ea14e282b9c5cb11223ea6c
 crates/security-bundle/src/security/firewall_config.rs	symfony/security-bundle	Security/FirewallConfig.php	31993005911620056ea14e282b9c5cb11223ea6c
 crates/security-bundle/src/security/firewall_context.rs	symfony/security-bundle	Security/FirewallContext.php	31993005911620056ea14e282b9c5cb11223ea6c
@@ -3915,6 +3916,7 @@ crates/security-bundle/tests/debug/traceable_firewall_listener_test.rs	symfony/s
 crates/security-bundle/tests/event_listener/vote_listener_test.rs	symfony/security-bundle	Tests/EventListener/VoteListenerTest.php	31993005911620056ea14e282b9c5cb11223ea6c
 crates/security-bundle/tests/login_link/firewall_aware_login_link_handler_test.rs	symfony/security-bundle	Tests/LoginLink/FirewallAwareLoginLinkHandlerTest.php	31993005911620056ea14e282b9c5cb11223ea6c
 crates/security-bundle/tests/main_configuration_test.rs	symfony/security-bundle	Tests/DependencyInjection/MainConfigurationTest.php	31993005911620056ea14e282b9c5cb11223ea6c
+crates/security-bundle/tests/routing/logout_route_loader_test.rs	symfony/security-bundle	Tests/Routing/LogoutRouteLoaderTest.php	31993005911620056ea14e282b9c5cb11223ea6c
 crates/security-bundle/tests/security/firewall_config_test.rs	symfony/security-bundle	Tests/Security/FirewallConfigTest.php	31993005911620056ea14e282b9c5cb11223ea6c
 crates/security-bundle/tests/security/firewall_context_test.rs	symfony/security-bundle	Tests/Security/FirewallContextTest.php	31993005911620056ea14e282b9c5cb11223ea6c
 crates/security-bundle/tests/security/firewall_map_test.rs	symfony/security-bundle	Tests/Security/FirewallMapTest.php	31993005911620056ea14e282b9c5cb11223ea6c
