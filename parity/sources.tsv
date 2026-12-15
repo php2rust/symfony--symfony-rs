@@ -4082,6 +4082,12 @@ crates/security-http/src/access_token/header_access_token_extractor.rs	symfony/s
 crates/security-http/src/access_token/mod.rs	symfony/security-http	AccessToken/AccessTokenExtractorInterface.php	f3733837bb5ac0b0eed6895b14e374892547c97e
 crates/security-http/src/access_token/mod.rs	symfony/security-http	AccessToken/AccessTokenHandlerInterface.php	f3733837bb5ac0b0eed6895b14e374892547c97e
 crates/security-http/src/access_token/oauth2/oauth2_token_handler.rs	symfony/security-http	AccessToken/OAuth2/Oauth2TokenHandler.php	f3733837bb5ac0b0eed6895b14e374892547c97e
+crates/security-http/src/access_token/oidc/exception.rs	symfony/security-http	AccessToken/Oidc/Exception/InvalidSignatureException.php	f3733837bb5ac0b0eed6895b14e374892547c97e
+crates/security-http/src/access_token/oidc/exception.rs	symfony/security-http	AccessToken/Oidc/Exception/MissingClaimException.php	f3733837bb5ac0b0eed6895b14e374892547c97e
+crates/security-http/src/access_token/oidc/oidc_token_generator.rs	symfony/security-http	AccessToken/Oidc/OidcTokenGenerator.php	f3733837bb5ac0b0eed6895b14e374892547c97e
+crates/security-http/src/access_token/oidc/oidc_token_handler.rs	symfony/security-http	AccessToken/Oidc/OidcTokenHandler.php	f3733837bb5ac0b0eed6895b14e374892547c97e
+crates/security-http/src/access_token/oidc/oidc_trait.rs	symfony/security-http	AccessToken/Oidc/OidcTrait.php	f3733837bb5ac0b0eed6895b14e374892547c97e
+crates/security-http/src/access_token/oidc/oidc_user_info_token_handler.rs	symfony/security-http	AccessToken/Oidc/OidcUserInfoTokenHandler.php	f3733837bb5ac0b0eed6895b14e374892547c97e
 crates/security-http/src/access_token/query_access_token_extractor.rs	symfony/security-http	AccessToken/QueryAccessTokenExtractor.php	f3733837bb5ac0b0eed6895b14e374892547c97e
 crates/security-http/src/attribute/current_user.rs	symfony/security-http	Attribute/CurrentUser.php	f3733837bb5ac0b0eed6895b14e374892547c97e
 crates/security-http/src/attribute/is_csrf_token_valid.rs	symfony/security-http	Attribute/IsCsrfTokenValid.php	f3733837bb5ac0b0eed6895b14e374892547c97e
@@ -4126,6 +4132,7 @@ crates/security-http/src/authenticator/remote_user_authenticator.rs	symfony/secu
 crates/security-http/src/authenticator/token/post_authentication_token.rs	symfony/security-http	Authenticator/Token/PostAuthenticationToken.php	f3733837bb5ac0b0eed6895b14e374892547c97e
 crates/security-http/src/authenticator/x509_authenticator.rs	symfony/security-http	Authenticator/X509Authenticator.php	f3733837bb5ac0b0eed6895b14e374892547c97e
 crates/security-http/src/authorization/mod.rs	symfony/security-http	Authorization/AccessDeniedHandlerInterface.php	f3733837bb5ac0b0eed6895b14e374892547c97e
+crates/security-http/src/command/oidc_token_generate_command.rs	symfony/security-http	Command/OidcTokenGenerateCommand.php	f3733837bb5ac0b0eed6895b14e374892547c97e
 crates/security-http/src/controller/security_token_value_resolver.rs	symfony/security-http	Controller/SecurityTokenValueResolver.php	f3733837bb5ac0b0eed6895b14e374892547c97e
 crates/security-http/src/controller/user_value_resolver.rs	symfony/security-http	Controller/UserValueResolver.php	f3733837bb5ac0b0eed6895b14e374892547c97e
 crates/security-http/src/entry_point/mod.rs	symfony/security-http	EntryPoint/AuthenticationEntryPointInterface.php	f3733837bb5ac0b0eed6895b14e374892547c97e
@@ -4229,6 +4236,10 @@ crates/security-http/tests/login_throttling_listener_test.rs	symfony/security-ht
 crates/security-http/tests/logout_listener_test.rs	symfony/security-http	Tests/Firewall/LogoutListenerTest.php	f3733837bb5ac0b0eed6895b14e374892547c97e
 crates/security-http/tests/logout_url_generator_test.rs	symfony/security-http	Tests/Logout/LogoutUrlGeneratorTest.php	f3733837bb5ac0b0eed6895b14e374892547c97e
 crates/security-http/tests/o_auth2_token_handler_test.rs	symfony/security-http	Tests/AccessToken/OAuth2/OAuth2TokenHandlerTest.php	f3733837bb5ac0b0eed6895b14e374892547c97e
+crates/security-http/tests/oidc_token_generate_command_test.rs	symfony/security-http	Tests/Command/OidcTokenGenerateCommandTest.php	f3733837bb5ac0b0eed6895b14e374892547c97e
+crates/security-http/tests/oidc_token_generator_test.rs	symfony/security-http	Tests/AccessToken/Oidc/OidcTokenGeneratorTest.php	f3733837bb5ac0b0eed6895b14e374892547c97e
+crates/security-http/tests/oidc_token_handler_test.rs	symfony/security-http	Tests/AccessToken/Oidc/OidcTokenHandlerTest.php	f3733837bb5ac0b0eed6895b14e374892547c97e
+crates/security-http/tests/oidc_user_info_token_handler_test.rs	symfony/security-http	Tests/AccessToken/Oidc/OidcUserInfoTokenHandlerTest.php	f3733837bb5ac0b0eed6895b14e374892547c97e
 crates/security-http/tests/password_migrating_listener_test.rs	symfony/security-http	Tests/EventListener/PasswordMigratingListenerTest.php	f3733837bb5ac0b0eed6895b14e374892547c97e
 crates/security-http/tests/persistent_remember_me_handler_test.rs	symfony/security-http	Tests/RememberMe/PersistentRememberMeHandlerTest.php	f3733837bb5ac0b0eed6895b14e374892547c97e
 crates/security-http/tests/query_access_token_authenticator_test.rs	symfony/security-http	Tests/Authenticator/AccessToken/QueryAccessTokenAuthenticatorTest.php	f3733837bb5ac0b0eed6895b14e374892547c97e

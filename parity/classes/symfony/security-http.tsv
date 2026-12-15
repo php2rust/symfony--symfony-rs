@@ -8,12 +8,12 @@ AccessToken/ChainAccessTokenExtractor.php	ChainAccessTokenExtractor	18	ported	cr
 AccessToken/FormEncodedBodyExtractor.php	FormEncodedBodyExtractor	17	ported	crates/security-http/src/access_token/form_encoded_body_extractor.rs
 AccessToken/HeaderAccessTokenExtractor.php	HeaderAccessTokenExtractor	25	ported	crates/security-http/src/access_token/header_access_token_extractor.rs
 AccessToken/OAuth2/Oauth2TokenHandler.php	Oauth2TokenHandler	66	ported	crates/security-http/src/access_token/oauth2/oauth2_token_handler.rs
-AccessToken/Oidc/Exception/InvalidSignatureException.php	InvalidSignatureException	9	pending	
-AccessToken/Oidc/Exception/MissingClaimException.php	MissingClaimException	9	pending	
-AccessToken/Oidc/OidcTokenGenerator.php	OidcTokenGenerator	75	pending	
-AccessToken/Oidc/OidcTokenHandler.php	OidcTokenHandler	276	pending	
-AccessToken/Oidc/OidcTrait.php	OidcTrait	39	pending	
-AccessToken/Oidc/OidcUserInfoTokenHandler.php	OidcUserInfoTokenHandler	74	pending	
+AccessToken/Oidc/Exception/InvalidSignatureException.php	InvalidSignatureException	9	ported	crates/security-http/src/access_token/oidc/exception.rs
+AccessToken/Oidc/Exception/MissingClaimException.php	MissingClaimException	9	ported	crates/security-http/src/access_token/oidc/exception.rs
+AccessToken/Oidc/OidcTokenGenerator.php	OidcTokenGenerator	75	ported	crates/security-http/src/access_token/oidc/oidc_token_generator.rs
+AccessToken/Oidc/OidcTokenHandler.php	OidcTokenHandler	276	ported	crates/security-http/src/access_token/oidc/oidc_token_handler.rs
+AccessToken/Oidc/OidcTrait.php	OidcTrait	39	ported	crates/security-http/src/access_token/oidc/oidc_trait.rs
+AccessToken/Oidc/OidcUserInfoTokenHandler.php	OidcUserInfoTokenHandler	74	ported	crates/security-http/src/access_token/oidc/oidc_user_info_token_handler.rs
 AccessToken/QueryAccessTokenExtractor.php	QueryAccessTokenExtractor	15	ported	crates/security-http/src/access_token/query_access_token_extractor.rs
 Attribute/CurrentUser.php	CurrentUser	11	ported	crates/security-http/src/attribute/current_user.rs
 Attribute/IsCsrfTokenValid.php	IsCsrfTokenValid	22	ported	crates/security-http/src/attribute/is_csrf_token_valid.rs
@@ -59,7 +59,7 @@ Authenticator/RemoteUserAuthenticator.php	RemoteUserAuthenticator	25	ported	crat
 Authenticator/Token/PostAuthenticationToken.php	PostAuthenticationToken	37	ported	crates/security-http/src/authenticator/token/post_authentication_token.rs
 Authenticator/X509Authenticator.php	X509Authenticator	42	ported	crates/security-http/src/authenticator/x509_authenticator.rs
 Authorization/AccessDeniedHandlerInterface.php	AccessDeniedHandlerInterface	8	ported	crates/security-http/src/authorization/mod.rs
-Command/OidcTokenGenerateCommand.php	OidcTokenGenerateCommand	96	pending	
+Command/OidcTokenGenerateCommand.php	OidcTokenGenerateCommand	96	ported	crates/security-http/src/command/oidc_token_generate_command.rs
 Controller/SecurityTokenValueResolver.php	SecurityTokenValueResolver	27	ported	crates/security-http/src/controller/security_token_value_resolver.rs
 Controller/UserValueResolver.php	UserValueResolver	40	ported	crates/security-http/src/controller/user_value_resolver.rs
 EntryPoint/AuthenticationEntryPointInterface.php	AuthenticationEntryPointInterface	8	ported	crates/security-http/src/entry_point/mod.rs

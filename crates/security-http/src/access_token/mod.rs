@@ -16,6 +16,20 @@ pub mod cas {
 pub mod chain_access_token_extractor;
 pub mod form_encoded_body_extractor;
 pub mod header_access_token_extractor;
+/// `AccessToken\Oidc`.
+#[cfg(feature = "oidc")]
+pub mod oidc {
+    pub mod exception;
+    pub mod jose;
+    pub mod oidc_token_generator;
+    pub mod oidc_token_handler;
+    mod oidc_trait;
+    pub mod oidc_user_info_token_handler;
+
+    pub use oidc_token_generator::OidcTokenGenerator;
+    pub use oidc_token_handler::OidcTokenHandler;
+    pub use oidc_user_info_token_handler::OidcUserInfoTokenHandler;
+}
 /// `AccessToken\OAuth2`.
 #[cfg(feature = "http-client")]
 pub mod oauth2 {

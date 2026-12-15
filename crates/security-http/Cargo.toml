@@ -16,6 +16,12 @@ path = "tests/main.rs"
 # or an authorization server (symfony/http-client is a dev requirement
 # upstream).
 http-client = ["dep:symfony-http-client", "dep:php-dom", "dep:symfony-string"]
+# AccessToken/Oidc: the OIDC token handlers and generator, with the JOSE
+# subset of web-token/jwt-library they use (JWK, compact JWS, ES256).
+oidc = ["http-client", "dep:p256", "dep:p384", "dep:p521", "dep:psr-cache", "dep:symfony-cache-contracts", "dep:symfony-clock"]
+# Command/OidcTokenGenerateCommand (symfony/console is a dev requirement
+# upstream).
+console = ["oidc", "dep:symfony-console"]
 
 [dependencies]
 # Cas2Handler and Oauth2TokenHandler's requests.
@@ -24,6 +30,17 @@ symfony-http-client = { path = "../http-client", optional = true }
 php-dom = { workspace = true, optional = true }
 # Oauth2TokenHandler: the claims' names in camel case (`u($claim)->camel()`).
 symfony-string = { path = "../string", optional = true }
+# OIDC's ES256, ES384 and ES512 signatures (PLAN.md row "OIDC's JOSE").
+p256 = { version = "0.14.0", optional = true, default-features = false, features = ["ecdsa", "std"] }
+p384 = { version = "0.14.0", optional = true, default-features = false, features = ["ecdsa", "std"] }
+p521 = { version = "0.14.1", optional = true, default-features = false, features = ["ecdsa", "std"] }
+# OIDC discovery: the cache of the discovered keys and configuration.
+psr-cache = { workspace = true, optional = true }
+symfony-cache-contracts = { path = "../cache-contracts", optional = true }
+# OIDC: the clock the token dates are checked against.
+symfony-clock = { path = "../clock", optional = true }
+# The `security:oidc:generate-token` command.
+symfony-console = { workspace = true, optional = true }
 # Remember-me series and token values (random_bytes()).
 getrandom = "0.4.3"
 # HttpUtils' domain patterns.
@@ -66,7 +83,7 @@ symfony-security-core = { path = "../security-core", features = ["http-foundatio
 
 [dev-dependencies]
 # The CAS and OAuth2 token handler tests.
-symfony-security-http = { path = ".", features = ["http-client"] }
+symfony-security-http = { path = ".", features = ["http-client", "oidc", "console"] }
 symfony-http-client = { path = "../http-client" }
 # CacheTokenVerifier's pool in PersistentRememberMeHandlerTest.
 symfony-cache = { path = "../cache" }
