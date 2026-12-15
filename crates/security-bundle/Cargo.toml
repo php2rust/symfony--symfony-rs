@@ -15,6 +15,9 @@ path = "tests/main.rs"
 [features]
 # Command/*: symfony/console is a dev requirement of upstream's bundle.
 console = ["dep:symfony-console"]
+# The CAS 2.0 token handler of the `cas` access token handler factory
+# (symfony/http-client is a dev requirement of upstream's bundle).
+http-client = ["dep:symfony-http-client", "symfony-security-http/http-client"]
 
 [dependencies]
 # PHP values: the processed configuration and service arguments.
@@ -63,13 +66,15 @@ symfony-twig-bridge = { path = "../twig-bridge" }
 # The pool of the expired login link storage (`cache.app`'s child).
 symfony-cache = { path = "../cache", features = ["dependency-injection"] }
 twig = { workspace = true }
+# The CAS token handler's client service (feature `http-client`).
+symfony-http-client = { path = "../http-client", optional = true, features = ["dependency-injection", "data-collector"] }
 
 [dev-dependencies]
 # SecurityTest's mock event dispatcher.
 symfony-event-dispatcher-contracts = { path = "../event-dispatcher-contracts" }
 rstest = "0.26.1"
 # The command tests.
-symfony-security-bundle = { path = ".", features = ["console"] }
+symfony-security-bundle = { path = ".", features = ["console", "http-client"] }
 # Reading the oracle's vectors (tests/data/extension.json).
 php-value = { workspace = true, features = ["vectors"] }
 serde_json = "1.0.154"
@@ -80,7 +85,7 @@ symfony-config = { path = "../config", features = ["yaml"] }
 # AccessTokenFactoryTest calls OidcTokenHandler::enableDiscovery() with
 # a cache and an HTTP client.
 symfony-security-http = { path = "../security-http", features = ["oidc"] }
-symfony-http-client = { path = "../http-client" }
+symfony-http-client = { path = "../http-client", features = ["dependency-injection", "data-collector"] }
 # RememberMeFactoryTest registers FrameworkExtension.
 symfony-framework-bundle = { path = "../framework-bundle" }
 # The deprecation of `erase_credentials`.

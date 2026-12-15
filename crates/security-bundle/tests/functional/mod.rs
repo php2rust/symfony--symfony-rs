@@ -3,6 +3,8 @@
 //!
 //! Upstream: none
 
+mod access_token_bundle;
+mod access_token_test;
 mod app;
 mod authenticator_bundle;
 mod authenticator_test;

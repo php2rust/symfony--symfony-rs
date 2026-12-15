@@ -43,7 +43,11 @@
 // service); ['helper_user'] (security.helper's user identifier, or null);
 // ['array_user', 'add'|'set', class, name, password, roles] (the
 // ArrayUserProvider of security.user.provider.array); ['helper_checks',
-// 'service'|'authorization'] (SecurityTest's checks on the helper).
+// 'service'|'authorization'] (SecurityTest's checks on the helper);
+// ['header', name] (the last response's header, or null);
+// ['catch_exceptions', bool]; ['cas_mock'] (AccessTokenTest's CAS
+// response in a MockHttpClient as the HttpClientInterface service). A
+// kernel that does not boot gives one result: the error chain.
 //
 // SecurityTest's own classes (UserWithoutEquatable, the controllers) are
 // declared from the end of SecurityTest.php: the test class itself needs
@@ -272,6 +276,44 @@ $cases = [
             ]],
         ],
     ],
+    'AccessTokenTest' => (static function (): array {
+        // Each request, then the response's WWW-Authenticate header.
+        $get = static fn (string $path, array $server = []): array => [['request', 'GET', $path, [], $server], ['header', 'WWW-Authenticate']];
+        $post = static fn (array $parameters, array $server = []): array => [['request', 'POST', '/foo', $parameters, $server], ['header', 'WWW-Authenticate']];
+        $form = ['CONTENT_TYPE' => 'application/x-www-form-urlencoded'];
+        $scenarios = [
+            'testNoTokenHandlerConfiguredShouldFail' => ['AccessToken', 'config_no_handler.yml', []],
+            'testNoTokenExtractorsConfiguredShouldFail' => ['AccessToken', 'config_no_extractors.yml', []],
+            'testAnonymousAccessIsGranted' => ['AccessToken', 'config_anonymous.yml', $get('/bar')],
+            'testDefaultFormEncodedBodySuccess' => ['AccessToken', 'config_body_default.yml', $post(['access_token' => 'VALID_ACCESS_TOKEN'], $form)],
+            'testDefaultFormEncodedBodyFailure #0' => ['AccessToken', 'config_body_default.yml', $post(['access_token' => 'INVALID_ACCESS_TOKEN'], $form)],
+            'testDefaultMissingFormEncodedBodyFail' => ['AccessToken', 'config_body_default.yml', $get('/foo')],
+            'testCustomFormEncodedBodySuccess' => ['AccessToken', 'config_body_custom.yml', $post(['secured_token' => 'VALID_ACCESS_TOKEN'], $form)],
+            'testCustomFormEncodedBodyFailure #0' => ['AccessToken', 'config_body_custom.yml', $post(['secured_token' => 'INVALID_ACCESS_TOKEN'], $form)],
+            'testCustomMissingFormEncodedBodyShouldFail' => ['AccessToken', 'config_body_custom.yml', $post([])],
+            'testDefaultHeaderAccessTokenSuccess' => ['AccessToken', 'config_header_default.yml', $get('/foo', ['HTTP_AUTHORIZATION' => 'Bearer VALID_ACCESS_TOKEN'])],
+            'testMultipleAccessTokenExtractorSuccess' => ['AccessToken', 'config_multiple_extractors.yml', $get('/foo', ['HTTP_AUTHORIZATION' => 'Bearer VALID_ACCESS_TOKEN'])],
+            'testDefaultHeaderAccessTokenFailure #0' => ['AccessToken', 'config_header_default.yml', $get('/foo', ['HTTP_AUTHORIZATION' => 'Bearer INVALID_ACCESS_TOKEN'])],
+            'testDefaultMissingHeaderAccessTokenFail #0' => ['AccessToken', 'config_header_default.yml', $get('/foo', ['HTTP_AUTHORIZATION' => 'JWT INVALID_TOKEN_TYPE'])],
+            'testDefaultMissingHeaderAccessTokenFail #1' => ['AccessToken', 'config_header_default.yml', $get('/foo', ['HTTP_X_FOO' => 'Missing-Header'])],
+            'testDefaultMissingHeaderAccessTokenFail #2' => ['AccessToken', 'config_header_default.yml', $get('/foo', ['HTTP_X_AUTH_TOKEN' => 'this is not a token'])],
+            'testCustomHeaderAccessTokenSuccess' => ['AccessToken', 'config_header_custom.yml', $get('/foo', ['HTTP_X_AUTH_TOKEN' => 'VALID_ACCESS_TOKEN'])],
+            'testCustomHeaderAccessTokenFailure #0' => ['AccessToken', 'config_header_custom.yml', $get('/foo', ['HTTP_X_AUTH_TOKEN' => 'INVALID_ACCESS_TOKEN'])],
+            'testCustomMissingHeaderAccessTokenShouldFail #0' => ['AccessToken', 'config_header_custom.yml', $get('/foo')],
+            'testCustomMissingHeaderAccessTokenShouldFail #1' => ['AccessToken', 'config_header_custom.yml', $get('/foo', ['HTTP_AUTHORIZATION' => 'Bearer this is not a token'])],
+            'testDefaultQueryAccessTokenSuccess' => ['AccessToken', 'config_query_default.yml', $get('/foo?access_token=VALID_ACCESS_TOKEN')],
+            'testDefaultQueryAccessTokenFailure #0' => ['AccessToken', 'config_query_default.yml', $get('/foo?access_token=INVALID_ACCESS_TOKEN')],
+            'testDefaultMissingQueryAccessTokenFail' => ['AccessToken', 'config_query_default.yml', $get('/foo')],
+            'testCustomQueryAccessTokenSuccess' => ['AccessToken', 'config_query_custom.yml', $get('/foo?protection_token=VALID_ACCESS_TOKEN')],
+            'testCustomQueryAccessTokenFailure #0' => ['AccessToken', 'config_query_custom.yml', $get('/foo?protection_token=INVALID_ACCESS_TOKEN')],
+            'testCustomMissingQueryAccessTokenShouldFail' => ['AccessToken', 'config_query_custom.yml', $get('/foo')],
+            'testSelfContainedTokens' => ['AccessToken', 'config_self_contained_token.yml', [['catch_exceptions', false], ...$get('/foo', ['HTTP_AUTHORIZATION' => 'Bearer SELF_CONTAINED_ACCESS_TOKEN'])]],
+            'testCustomUserLoader' => ['AccessToken', 'config_custom_user_loader.yml', [['catch_exceptions', false], ...$get('/foo', ['HTTP_AUTHORIZATION' => 'Bearer SELF_CONTAINED_ACCESS_TOKEN'])]],
+            'testCasSuccess' => ['AccessToken', 'config_cas.yml', [['cas_mock'], ...$get('/foo?ticket=PGTIOU-84678-8a9d')]],
+        ];
+
+        return ['requires' => ['symfony/serializer', 'symfony/http-client'], 'scenarios' => $scenarios];
+    })(),
     'AuthenticatorTest' => [
         'scenarios' => [
             'testFirewallUserProvider #0' => ['Authenticator', 'firewall_user_provider.yml', [['request', 'GET', '/profile', [], ['HTTP_X-USER-EMAIL' => 'jane@example.org']]]],
@@ -356,7 +398,14 @@ foreach ($case['scenarios'] ?? [] as $name => $scenario) {
     if (class_exists(Symfony\Bundle\SecurityBundle\Tests\Functional\Bundle\RememberMeBundle\Security\UserChangingUserProvider::class, false)) {
         Symfony\Bundle\SecurityBundle\Tests\Functional\Bundle\RememberMeBundle\Security\UserChangingUserProvider::$changePassword = false;
     }
-    $kernel->boot();
+    try {
+        $kernel->boot();
+    } catch (Throwable $e) {
+        // A kernel that does not boot: the error chain is the scenario's
+        // only result.
+        $scenarios[$name] = [$chain($e)];
+        continue;
+    }
     $client = $kernel->getContainer()->get('test.client');
     $results = [];
     foreach ($steps as $step) {
@@ -387,6 +436,26 @@ foreach ($case['scenarios'] ?? [] as $name => $scenario) {
                     $response->headers->get('location'),
                     array_map(static fn ($c) => [$c->getName(), $c->getValue(), $c->getPath(), $c->getDomain(), $c->isSecure(), $c->isHttpOnly(), $c->getSameSite()], $response->headers->getCookies()),
                 ];
+                break;
+            case 'header':
+                $results[] = $client->getResponse()->headers->get($step[1]);
+                break;
+            case 'catch_exceptions':
+                $client->catchExceptions($step[1]);
+                $results[] = null;
+                break;
+            case 'cas_mock':
+                // AccessTokenTest::testCasSuccess()'s CAS server response.
+                $client->getContainer()->set('Symfony\Contracts\HttpClient\HttpClientInterface', new Symfony\Component\HttpClient\MockHttpClient(new Symfony\Component\HttpClient\Response\MockResponse(<<<BODY
+                        <cas:serviceResponse xmlns:cas='http://www.yale.edu/tp/cas'>
+                            <cas:authenticationSuccess>
+                                <cas:user>dunglas</cas:user>
+                                <cas:proxyGrantingTicket>PGTIOU-84678-8a9d</cas:proxyGrantingTicket>
+                            </cas:authenticationSuccess>
+                        </cas:serviceResponse>
+                    BODY
+                )));
+                $results[] = null;
                 break;
             case 'jar_get':
                 $results[] = null !== $client->getCookieJar()->get($step[1]);

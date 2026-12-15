@@ -94,6 +94,13 @@ pub enum Step {
     /// storage: `testServiceIsFunctional()` (`true`) or
     /// `testUserAuthorizationChecker()`.
     HelperChecks(bool),
+    /// `$client->getResponse()->headers->get($name)`.
+    Header(&'static str),
+    /// `$client->catchExceptions($catch)`.
+    CatchExceptions(bool),
+    /// `AccessTokenTest::testCasSuccess()`'s `MockHttpClient` with the CAS
+    /// server's answer, set as the `HttpClientInterface` service.
+    CasMock,
 }
 
 /// A cookie of the client's jar: path, domain, secure, httpOnly and
@@ -372,12 +379,22 @@ pub fn run_with(
                 .collect(),
         ),
     };
-    let client = case
-        .create_client(
-            &php_array!["test_case" => test_case, "root_config" => root_config, "debug" => debug],
-            &PhpArray::new(),
-        )
-        .expect("createClient");
+    let client = match case.create_client(
+        &php_array!["test_case" => test_case, "root_config" => root_config, "debug" => debug],
+        &PhpArray::new(),
+    ) {
+        Ok(client) => client,
+        // A kernel that does not boot: the error is the only outcome.
+        Err(error) => {
+            let mut chain = Vec::new();
+            let mut error = Some(&error);
+            while let Some(e) = error {
+                chain.push((e.class(), e.message()));
+                error = e.previous();
+            }
+            return vec![Outcome::Thrown(chain)];
+        }
+    };
     let mut login_link: Option<String> = None;
     let mut saved_cookie: Option<Cookie> = None;
     super::remember_me_bundle::set_change_password(false);
@@ -570,6 +587,29 @@ fn helper_step(client: &SharedClient, step: Step) -> Outcome {
             Outcome::None
         }
         Step::HelperChecks(service) => helper_checks(client, service),
+        Step::Header(name) => client.with_mut(|browser| {
+            let response = browser.get_response().expect("getResponse");
+            response.with(|r| {
+                r.headers().get(name, None).map_or(Outcome::None, |value| {
+                    Outcome::Text(value.to_string_lossy().into_owned())
+                })
+            })
+        }),
+        Step::CatchExceptions(catch) => {
+            client.with_mut(|browser| browser.catch_exceptions(catch));
+            Outcome::None
+        }
+        Step::CasMock => {
+            let container =
+                client.with(|browser| browser.client().get_container().expect("getContainer"));
+            container
+                .set(
+                    "Symfony\\Contracts\\HttpClient\\HttpClientInterface",
+                    super::access_token_bundle::cas_mock_client(),
+                )
+                .expect("set the HTTP client");
+            Outcome::None
+        }
         _ => unreachable!("not a security step"),
     }
 }

@@ -76,6 +76,20 @@ impl BrowserContainer {
         };
         Ok(service.map_err(|e| thrown(&e))?.unwrap_or_default())
     }
+
+    /// `set($id, $service)`.
+    ///
+    /// # Errors
+    ///
+    /// What the container throws (a service that is initialized already,
+    /// ...).
+    pub fn set(&self, id: &str, service: Value) -> Result<(), Error> {
+        match self {
+            Self::Test(value) => test_container(value)?.set(id, service),
+            Self::Kernel(container) => container.set(id, Some(service)),
+        }
+        .map_err(|e| thrown(&e))
+    }
 }
 
 /// `KernelBrowser`'s own state over the parent's.
