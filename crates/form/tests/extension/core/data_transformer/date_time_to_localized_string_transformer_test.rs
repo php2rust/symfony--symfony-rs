@@ -5,10 +5,6 @@
 //! transformer turns into a `TransformationFailedException` in every mode,
 //! as PHP's does.
 //!
-//! testTransformDateBeforeTheGregorianCutover waits for
-//! php2rust-intl-format to write dates before 1582-10-15 with the
-//! proleptic Gregorian calendar.
-//!
 //! Upstream: symfony/form Tests/Extension/Core/DataTransformer/DateTimeToLocalizedStringTransformerTest.php
 
 use php_date::object::date_of;
@@ -351,6 +347,17 @@ fn testReverseTransformWithNoConstructorParameters() {
     );
 
     php_date::date_default_timezone_set(&tz);
+}
+
+#[test]
+fn testTransformDateBeforeTheGregorianCutover() {
+    set_up();
+    let transformer = create(Some("UTC"), Some("UTC"), None, None, Some("yyyy-MM-dd"));
+
+    assert_eq!(
+        "1582-01-01",
+        text(&transformer.transform(&date_time("1582-01-01 UTC")).unwrap())
+    );
 }
 
 #[test]
