@@ -3,11 +3,11 @@ AccessMap.php	AccessMap	20	ported	crates/security-http/src/access_map.rs
 AccessMapInterface.php	AccessMapInterface	6	ported	crates/security-http/src/access_map.rs
 AccessToken/AccessTokenExtractorInterface.php	AccessTokenExtractorInterface	6	ported	crates/security-http/src/access_token/mod.rs
 AccessToken/AccessTokenHandlerInterface.php	AccessTokenHandlerInterface	7	ported	crates/security-http/src/access_token/mod.rs
-AccessToken/Cas/Cas2Handler.php	Cas2Handler	57	pending	
+AccessToken/Cas/Cas2Handler.php	Cas2Handler	57	ported	crates/security-http/src/access_token/cas/cas2_handler.rs
 AccessToken/ChainAccessTokenExtractor.php	ChainAccessTokenExtractor	18	ported	crates/security-http/src/access_token/chain_access_token_extractor.rs
 AccessToken/FormEncodedBodyExtractor.php	FormEncodedBodyExtractor	17	ported	crates/security-http/src/access_token/form_encoded_body_extractor.rs
 AccessToken/HeaderAccessTokenExtractor.php	HeaderAccessTokenExtractor	25	ported	crates/security-http/src/access_token/header_access_token_extractor.rs
-AccessToken/OAuth2/Oauth2TokenHandler.php	Oauth2TokenHandler	66	pending	
+AccessToken/OAuth2/Oauth2TokenHandler.php	Oauth2TokenHandler	66	ported	crates/security-http/src/access_token/oauth2/oauth2_token_handler.rs
 AccessToken/Oidc/Exception/InvalidSignatureException.php	InvalidSignatureException	9	pending	
 AccessToken/Oidc/Exception/MissingClaimException.php	MissingClaimException	9	pending	
 AccessToken/Oidc/OidcTokenGenerator.php	OidcTokenGenerator	75	pending	

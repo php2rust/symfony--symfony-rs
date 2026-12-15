@@ -11,7 +11,19 @@ autotests = false
 name = "integration"
 path = "tests/main.rs"
 
+[features]
+# AccessToken/Cas and AccessToken/OAuth2: the token handlers that ask a CAS
+# or an authorization server (symfony/http-client is a dev requirement
+# upstream).
+http-client = ["dep:symfony-http-client", "dep:php-dom", "dep:symfony-string"]
+
 [dependencies]
+# Cas2Handler and Oauth2TokenHandler's requests.
+symfony-http-client = { path = "../http-client", optional = true }
+# Cas2Handler: the CAS answer (`new \SimpleXMLElement(...)`).
+php-dom = { workspace = true, optional = true }
+# Oauth2TokenHandler: the claims' names in camel case (`u($claim)->camel()`).
+symfony-string = { path = "../string", optional = true }
 # Remember-me series and token values (random_bytes()).
 getrandom = "0.4.3"
 # HttpUtils' domain patterns.
@@ -53,6 +65,9 @@ symfony-translation-contracts = { path = "../translation-contracts" }
 symfony-security-core = { path = "../security-core", features = ["http-foundation", "event-dispatcher", "signature"] }
 
 [dev-dependencies]
+# The CAS and OAuth2 token handler tests.
+symfony-security-http = { path = ".", features = ["http-client"] }
+symfony-http-client = { path = "../http-client" }
 # CacheTokenVerifier's pool in PersistentRememberMeHandlerTest.
 symfony-cache = { path = "../cache" }
 # The shared expired login link pool of LoginLinkHandlerTest.

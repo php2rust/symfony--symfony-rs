@@ -6,9 +6,23 @@
 //!
 //! Upstream: symfony/security-http AccessToken/AccessTokenExtractorInterface.php AccessToken/AccessTokenHandlerInterface.php
 
+/// `AccessToken\Cas`.
+#[cfg(feature = "http-client")]
+pub mod cas {
+    pub mod cas2_handler;
+
+    pub use cas2_handler::Cas2Handler;
+}
 pub mod chain_access_token_extractor;
 pub mod form_encoded_body_extractor;
 pub mod header_access_token_extractor;
+/// `AccessToken\OAuth2`.
+#[cfg(feature = "http-client")]
+pub mod oauth2 {
+    pub mod oauth2_token_handler;
+
+    pub use oauth2_token_handler::Oauth2TokenHandler;
+}
 pub mod query_access_token_extractor;
 
 pub use chain_access_token_extractor::ChainAccessTokenExtractor;
