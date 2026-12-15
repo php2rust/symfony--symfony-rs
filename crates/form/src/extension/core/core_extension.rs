@@ -30,6 +30,7 @@ use crate::extension::core::types::{
     RangeType, RepeatedType, ResetType, SearchType, SubmitType, TelType, TextType, TextareaType,
     TimezoneType, TransformationFailureExtension, UrlType,
 };
+use crate::flow::types as flow;
 use crate::form_type_extension_interface::FormTypeExtensionRef;
 use crate::form_type_interface::FormTypeRef;
 
@@ -110,6 +111,14 @@ impl ExtensionLoader for CoreLoader {
             Arc::new(UrlType),
             Arc::new(ColorType::new(self.translator.clone())),
             Arc::new(RepeatedType),
+            Arc::new(flow::ButtonFlowType),
+            Arc::new(flow::FinishFlowType),
+            Arc::new(flow::NavigatorFlowType),
+            Arc::new(flow::NextFlowType),
+            Arc::new(flow::PreviousFlowType),
+            Arc::new(flow::FormFlowType::new(Some(Arc::clone(
+                &self.property_accessor,
+            )))),
         ])
     }
 

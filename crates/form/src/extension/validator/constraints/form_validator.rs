@@ -183,6 +183,14 @@ impl FormValidator {
         Ok(ValidationGroups::List(vec![Group::from(DEFAULT_GROUP)]))
     }
 
+    /// `isCurrentFlowStep($form)`.
+    fn is_current_flow_step(form: &FormRef) -> bool {
+        form.get_parent().is_some_and(|parent| {
+            crate::flow::form_flow::FormFlow::of(&parent)
+                .is_some_and(|flow| form.get_name() == flow.get_cursor().get_current_step())
+        })
+    }
+
     /// `resolveValidationGroups($groups, $form)`.
     fn resolve_validation_groups(
         groups: &Value,
@@ -241,8 +249,10 @@ impl FormValidator {
         }
 
         let data = form.get_data().map_err(|e| to_validator(&e))?;
-        // Validate the data of the root form against its own constraints.
-        let validate_data_graph = form.is_root()
+        // Validate the data of the root form and of the current step of a
+        // flow against its own constraints
+        let validate_data_graph = (form.is_root()
+            || (Self::is_current_flow_step(form) && !form.get_config().get_inherit_data()))
             && is_object_or_array(&data)
             && match &groups {
                 ValidationGroups::List(_) => true,

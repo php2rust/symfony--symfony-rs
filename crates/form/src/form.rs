@@ -59,7 +59,8 @@ struct State {
 
 /// `Form`: a form of the form tree.
 pub struct Form {
-    this: Weak<Self>,
+    /// `$this`: the form, or the `FormFlow` it is the base of.
+    this: Weak<dyn FormInterface>,
     config: FormConfigRef,
     state: Mutex<State>,
 }
@@ -104,6 +105,19 @@ impl Form {
     ///
     /// `LogicException` for a compound form without a data mapper.
     pub fn new(config: FormConfigRef) -> Result<Arc<Self>, Error> {
+        Self::check_config(&config)?;
+        Ok(Arc::new_cyclic(|this: &Weak<Self>| {
+            Self::with_this(config, this.clone())
+        }))
+    }
+
+    /// `parent::__construct($config)`'s check: compound forms need a data
+    /// mapper.
+    ///
+    /// # Errors
+    ///
+    /// `LogicException` for a compound form without a data mapper.
+    pub(crate) fn check_config(config: &FormConfigRef) -> Result<(), Error> {
         // Compound forms always need a data mapper, otherwise calls to
         // `setData` and `add` will not lead to the correct population of
         // the child forms.
@@ -113,12 +127,19 @@ impl Form {
                 "Compound forms need a data mapper.",
             ));
         }
+        Ok(())
+    }
+
+    /// The `Form` part of a form whose `$this` is `this` (a subclass, such
+    /// as `FormFlow`, holds it). The config is checked with
+    /// [`Self::check_config`].
+    pub(crate) fn with_this(config: FormConfigRef, this: Weak<dyn FormInterface>) -> Self {
         // If the form inherits the data from its parent, it is not
         // necessary to call setData() with the default data.
         let inherit_data = config.get_inherit_data();
         let name = config.get_name();
-        Ok(Arc::new_cyclic(|this| Self {
-            this: this.clone(),
+        Self {
+            this,
             config,
             state: Mutex::new(State {
                 parent: None,
@@ -137,7 +158,23 @@ impl Form {
                 inherit_data,
                 property_path: None,
             }),
-        }))
+        }
+    }
+
+    /// The `Form` part of a copy of this form (`clone`), whose `$this` is
+    /// `this`: the children are cloned too.
+    pub(crate) fn clone_with_this(&self, this: Weak<dyn FormInterface>) -> Self {
+        let mut state = self.state().clone();
+        state.children = state
+            .children
+            .into_iter()
+            .map(|(name, child)| (name, child.php_clone()))
+            .collect();
+        Self {
+            this,
+            config: Arc::clone(&self.config),
+            state: Mutex::new(state),
+        }
     }
 
     fn state(&self) -> MutexGuard<'_, State> {
@@ -145,7 +182,7 @@ impl Form {
     }
 
     /// `$this`, as a shared form.
-    fn this(&self) -> Result<FormRef, Error> {
+    pub(crate) fn this(&self) -> Result<FormRef, Error> {
         match self.this.upgrade() {
             Some(this) => Ok(this),
             None => Err(Error::new(Class::Logic, "The form is gone.")),
@@ -1002,17 +1039,7 @@ impl FormInterface for Form {
 
     fn php_clone(&self) -> FormRef {
         // `__clone()`: the children are cloned too.
-        let mut state = self.state().clone();
-        state.children = state
-            .children
-            .into_iter()
-            .map(|(name, child)| (name, child.php_clone()))
-            .collect();
-        Arc::new_cyclic(|this: &Weak<Self>| Self {
-            this: this.clone(),
-            config: Arc::clone(&self.config),
-            state: Mutex::new(state),
-        })
+        Arc::new_cyclic(|this: &Weak<Self>| self.clone_with_this(this.clone()))
     }
 
     fn as_any(&self) -> &dyn Any {

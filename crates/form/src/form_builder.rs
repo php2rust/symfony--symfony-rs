@@ -152,12 +152,14 @@ extends_config_builder!(FormBuilder, config);
 macro_rules! setters {
     ($($method:ident($($arg:ident: $ty:ty),*);)*) => {
         $(
-            fn $method(&self, $($arg: $ty),*) -> Result<(), Error> {
+            fn $method(&self, $($arg: $ty),*) -> Result<(), $crate::exception::Error> {
                 self.config.$method($($arg),*)
             }
         )*
     };
 }
+
+pub(crate) use setters;
 
 impl FormConfigBuilderInterface for FormBuilder {
     setters! {

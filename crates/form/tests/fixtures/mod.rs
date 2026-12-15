@@ -14,6 +14,7 @@ pub mod extension_types;
 pub mod fake_metadata_factory;
 pub mod fixed_data_transformer;
 pub mod fixed_filter_listener;
+pub mod flow;
 pub mod map;
 pub mod organization;
 pub mod types;

@@ -2431,70 +2431,70 @@ Tests/Extension/Validator/ViolationMapper/ViolationPathTest.php	ViolationPathTes
 Tests/Extension/Validator/ViolationMapper/ViolationPathTest.php	ViolationPathTest::testMapsForm	ported	crates/form/tests/extension/validator/violation_mapper/violation_path_test.rs::testMapsForm
 Tests/Extension/Validator/ViolationMapper/ViolationPathTest.php	ViolationPathTest::testMapsFormDoesNotAcceptInvalidIndices	ported	crates/form/tests/extension/validator/violation_mapper/violation_path_test.rs::testMapsFormDoesNotAcceptInvalidIndices
 Tests/Extension/Validator/ViolationMapper/ViolationPathTest.php	ViolationPathTest::testMapsFormDoesNotAcceptNegativeIndices	ported	crates/form/tests/extension/validator/violation_mapper/violation_path_test.rs::testMapsFormDoesNotAcceptNegativeIndices
-Tests/Flow/DataStorage/SessionDataStorageTest.php	SessionDataStorageTest::testClear	pending	
-Tests/Flow/DataStorage/SessionDataStorageTest.php	SessionDataStorageTest::testLoadReturnsCopyDecoupledFromSession	pending	
-Tests/Flow/DataStorage/SessionDataStorageTest.php	SessionDataStorageTest::testLoadReturnsCopyOfObjectNotWrappedInDeepCloner	pending	
-Tests/Flow/DataStorage/SessionDataStorageTest.php	SessionDataStorageTest::testLoadReturnsDefaultWhenEmpty	pending	
-Tests/Flow/DataStorage/SessionDataStorageTest.php	SessionDataStorageTest::testSaveAndLoad	pending	
-Tests/Flow/DataStorage/SessionDataStorageTest.php	SessionDataStorageTest::testSaveDecouplesDataFromCallerReference	pending	
-Tests/Flow/FormFlowBuilderTest.php	FormFlowBuilderTest::testNestedFormFlowException	pending	
-Tests/Flow/FormFlowBuilderTest.php	FormFlowBuilderTest::testNoStepsConfigured	pending	
-Tests/Flow/FormFlowBuilderTest.php	FormFlowBuilderTest::testRemoveAllStepsDynamically	pending	
-Tests/Flow/FormFlowCursorTest.php	FormFlowCursorTest::testCanMoveNext	pending	
-Tests/Flow/FormFlowCursorTest.php	FormFlowCursorTest::testCanMovePreviousStep	pending	
-Tests/Flow/FormFlowCursorTest.php	FormFlowCursorTest::testConstructorWithInvalidStep	pending	
-Tests/Flow/FormFlowCursorTest.php	FormFlowCursorTest::testConstructorWithValidStep	pending	
-Tests/Flow/FormFlowCursorTest.php	FormFlowCursorTest::testCursorWithSingleStep	pending	
-Tests/Flow/FormFlowCursorTest.php	FormFlowCursorTest::testGetCurrentStep	pending	
-Tests/Flow/FormFlowCursorTest.php	FormFlowCursorTest::testGetFirstStep	pending	
-Tests/Flow/FormFlowCursorTest.php	FormFlowCursorTest::testGetLastStep	pending	
-Tests/Flow/FormFlowCursorTest.php	FormFlowCursorTest::testGetNextStep	pending	
-Tests/Flow/FormFlowCursorTest.php	FormFlowCursorTest::testGetPrevStep	pending	
-Tests/Flow/FormFlowCursorTest.php	FormFlowCursorTest::testGetStepIndex	pending	
-Tests/Flow/FormFlowCursorTest.php	FormFlowCursorTest::testGetSteps	pending	
-Tests/Flow/FormFlowCursorTest.php	FormFlowCursorTest::testGetTotalSteps	pending	
-Tests/Flow/FormFlowCursorTest.php	FormFlowCursorTest::testIsFirstStep	pending	
-Tests/Flow/FormFlowCursorTest.php	FormFlowCursorTest::testIsLastStep	pending	
-Tests/Flow/FormFlowCursorTest.php	FormFlowCursorTest::testWithCurrentStep	pending	
-Tests/Flow/FormFlowTest.php	FormFlowTest::testAddFormErrorOnActionHandling	pending	
-Tests/Flow/FormFlowTest.php	FormFlowTest::testCannotModifyStepConfigAfterFormBuilding	pending	
-Tests/Flow/FormFlowTest.php	FormFlowTest::testCreateWithoutInitialData	pending	
-Tests/Flow/FormFlowTest.php	FormFlowTest::testCreateWithoutInitialDataAndWithoutDataClass	pending	
-Tests/Flow/FormFlowTest.php	FormFlowTest::testCreateWithoutInitialDataClonesEmptyDataObject	pending	
-Tests/Flow/FormFlowTest.php	FormFlowTest::testCreateWithoutInitialDataUsesEmptyDataClosure	pending	
-Tests/Flow/FormFlowTest.php	FormFlowTest::testDataOfOtherStepsIsNotValidated	pending	
-Tests/Flow/FormFlowTest.php	FormFlowTest::testFallbackCurrentStep	pending	
-Tests/Flow/FormFlowTest.php	FormFlowTest::testFinishActionWithoutInitialData	pending	
-Tests/Flow/FormFlowTest.php	FormFlowTest::testFlowConfig	pending	
-Tests/Flow/FormFlowTest.php	FormFlowTest::testFlowCursor	pending	
-Tests/Flow/FormFlowTest.php	FormFlowTest::testFlowViewVars	pending	
-Tests/Flow/FormFlowTest.php	FormFlowTest::testFormFlowWithArrayData	pending	
-Tests/Flow/FormFlowTest.php	FormFlowTest::testHandleActionManually	pending	
-Tests/Flow/FormFlowTest.php	FormFlowTest::testIgnoreSubmissionIfStepIsMissing	pending	
-Tests/Flow/FormFlowTest.php	FormFlowTest::testInitialCurrentStep	pending	
-Tests/Flow/FormFlowTest.php	FormFlowTest::testInvalidMovePreviousUntilAheadStep	pending	
-Tests/Flow/FormFlowTest.php	FormFlowTest::testInvalidMovePreviousUntilSkippedStep	pending	
-Tests/Flow/FormFlowTest.php	FormFlowTest::testInvalidStepData	pending	
-Tests/Flow/FormFlowTest.php	FormFlowTest::testInvalidStepForm	pending	
-Tests/Flow/FormFlowTest.php	FormFlowTest::testLastStepSkippedMarkFlowAsFinished	pending	
-Tests/Flow/FormFlowTest.php	FormFlowTest::testMoveBackToStep	pending	
-Tests/Flow/FormFlowTest.php	FormFlowTest::testMoveManually	pending	
-Tests/Flow/FormFlowTest.php	FormFlowTest::testMovePreviousToStepSavesOnce	pending	
-Tests/Flow/FormFlowTest.php	FormFlowTest::testPreviousActionWithPurgeSubmission	pending	
-Tests/Flow/FormFlowTest.php	FormFlowTest::testPreviousActionWithoutPurgeSubmission	pending	
-Tests/Flow/FormFlowTest.php	FormFlowTest::testResetAction	pending	
-Tests/Flow/FormFlowTest.php	FormFlowTest::testResetActionWithoutInitialData	pending	
-Tests/Flow/FormFlowTest.php	FormFlowTest::testResetManually	pending	
-Tests/Flow/FormFlowTest.php	FormFlowTest::testSkipAction	pending	
-Tests/Flow/FormFlowTest.php	FormFlowTest::testSkipStepBasedOnData	pending	
-Tests/Flow/FormFlowTest.php	FormFlowTest::testStepValidationGroups	pending	
-Tests/Flow/FormFlowTest.php	FormFlowTest::testTypeExtensionAndStepsPriority	pending	
-Tests/Flow/FormFlowTest.php	FormFlowTest::testUnknownInitialStepFallsBackToFirstStep	pending	
-Tests/Flow/FormFlowTest.php	FormFlowTest::testUnknownStoredStepFallsBackToFirstStep	pending	
-Tests/Flow/FormFlowTest.php	FormFlowTest::testViewVars	pending	
-Tests/Flow/FormFlowTest.php	FormFlowTest::testWholeStepsFlow	pending	
-Tests/Flow/Type/NavigatorFlowTypeTest.php	NavigatorFlowTypeTest::testDefaultOptionsDoNotIncludeReset	pending	
-Tests/Flow/Type/NavigatorFlowTypeTest.php	NavigatorFlowTypeTest::testWithResetOptionAddsResetButton	pending	
+Tests/Flow/DataStorage/SessionDataStorageTest.php	SessionDataStorageTest::testClear	ported	crates/form/tests/flow/data_storage/session_data_storage_test.rs::testClear
+Tests/Flow/DataStorage/SessionDataStorageTest.php	SessionDataStorageTest::testLoadReturnsCopyDecoupledFromSession	ported	crates/form/tests/flow/data_storage/session_data_storage_test.rs::testLoadReturnsCopyDecoupledFromSession
+Tests/Flow/DataStorage/SessionDataStorageTest.php	SessionDataStorageTest::testLoadReturnsCopyOfObjectNotWrappedInDeepCloner	ported	crates/form/tests/flow/data_storage/session_data_storage_test.rs::testLoadReturnsCopyOfObjectNotWrappedInDeepCloner
+Tests/Flow/DataStorage/SessionDataStorageTest.php	SessionDataStorageTest::testLoadReturnsDefaultWhenEmpty	ported	crates/form/tests/flow/data_storage/session_data_storage_test.rs::testLoadReturnsDefaultWhenEmpty
+Tests/Flow/DataStorage/SessionDataStorageTest.php	SessionDataStorageTest::testSaveAndLoad	ported	crates/form/tests/flow/data_storage/session_data_storage_test.rs::testSaveAndLoad
+Tests/Flow/DataStorage/SessionDataStorageTest.php	SessionDataStorageTest::testSaveDecouplesDataFromCallerReference	ported	crates/form/tests/flow/data_storage/session_data_storage_test.rs::testSaveDecouplesDataFromCallerReference
+Tests/Flow/FormFlowBuilderTest.php	FormFlowBuilderTest::testNestedFormFlowException	ported	crates/form/tests/flow/form_flow_builder_test.rs::testNestedFormFlowException
+Tests/Flow/FormFlowBuilderTest.php	FormFlowBuilderTest::testNoStepsConfigured	ported	crates/form/tests/flow/form_flow_builder_test.rs::testNoStepsConfigured
+Tests/Flow/FormFlowBuilderTest.php	FormFlowBuilderTest::testRemoveAllStepsDynamically	ported	crates/form/tests/flow/form_flow_builder_test.rs::testRemoveAllStepsDynamically
+Tests/Flow/FormFlowCursorTest.php	FormFlowCursorTest::testCanMoveNext	ported	crates/form/tests/flow/form_flow_cursor_test.rs::testCanMoveNext
+Tests/Flow/FormFlowCursorTest.php	FormFlowCursorTest::testCanMovePreviousStep	ported	crates/form/tests/flow/form_flow_cursor_test.rs::testCanMovePreviousStep
+Tests/Flow/FormFlowCursorTest.php	FormFlowCursorTest::testConstructorWithInvalidStep	ported	crates/form/tests/flow/form_flow_cursor_test.rs::testConstructorWithInvalidStep
+Tests/Flow/FormFlowCursorTest.php	FormFlowCursorTest::testConstructorWithValidStep	ported	crates/form/tests/flow/form_flow_cursor_test.rs::testConstructorWithValidStep
+Tests/Flow/FormFlowCursorTest.php	FormFlowCursorTest::testCursorWithSingleStep	ported	crates/form/tests/flow/form_flow_cursor_test.rs::testCursorWithSingleStep
+Tests/Flow/FormFlowCursorTest.php	FormFlowCursorTest::testGetCurrentStep	ported	crates/form/tests/flow/form_flow_cursor_test.rs::testGetCurrentStep
+Tests/Flow/FormFlowCursorTest.php	FormFlowCursorTest::testGetFirstStep	ported	crates/form/tests/flow/form_flow_cursor_test.rs::testGetFirstStep
+Tests/Flow/FormFlowCursorTest.php	FormFlowCursorTest::testGetLastStep	ported	crates/form/tests/flow/form_flow_cursor_test.rs::testGetLastStep
+Tests/Flow/FormFlowCursorTest.php	FormFlowCursorTest::testGetNextStep	ported	crates/form/tests/flow/form_flow_cursor_test.rs::testGetNextStep
+Tests/Flow/FormFlowCursorTest.php	FormFlowCursorTest::testGetPrevStep	ported	crates/form/tests/flow/form_flow_cursor_test.rs::testGetPrevStep
+Tests/Flow/FormFlowCursorTest.php	FormFlowCursorTest::testGetStepIndex	ported	crates/form/tests/flow/form_flow_cursor_test.rs::testGetStepIndex
+Tests/Flow/FormFlowCursorTest.php	FormFlowCursorTest::testGetSteps	ported	crates/form/tests/flow/form_flow_cursor_test.rs::testGetSteps
+Tests/Flow/FormFlowCursorTest.php	FormFlowCursorTest::testGetTotalSteps	ported	crates/form/tests/flow/form_flow_cursor_test.rs::testGetTotalSteps
+Tests/Flow/FormFlowCursorTest.php	FormFlowCursorTest::testIsFirstStep	ported	crates/form/tests/flow/form_flow_cursor_test.rs::testIsFirstStep
+Tests/Flow/FormFlowCursorTest.php	FormFlowCursorTest::testIsLastStep	ported	crates/form/tests/flow/form_flow_cursor_test.rs::testIsLastStep
+Tests/Flow/FormFlowCursorTest.php	FormFlowCursorTest::testWithCurrentStep	ported	crates/form/tests/flow/form_flow_cursor_test.rs::testWithCurrentStep
+Tests/Flow/FormFlowTest.php	FormFlowTest::testAddFormErrorOnActionHandling	ported	crates/form/tests/flow/form_flow_test.rs::testAddFormErrorOnActionHandling
+Tests/Flow/FormFlowTest.php	FormFlowTest::testCannotModifyStepConfigAfterFormBuilding	ported	crates/form/tests/flow/form_flow_test.rs::testCannotModifyStepConfigAfterFormBuilding
+Tests/Flow/FormFlowTest.php	FormFlowTest::testCreateWithoutInitialData	ported	crates/form/tests/flow/form_flow_test.rs::testCreateWithoutInitialData
+Tests/Flow/FormFlowTest.php	FormFlowTest::testCreateWithoutInitialDataAndWithoutDataClass	ported	crates/form/tests/flow/form_flow_test.rs::testCreateWithoutInitialDataAndWithoutDataClass
+Tests/Flow/FormFlowTest.php	FormFlowTest::testCreateWithoutInitialDataClonesEmptyDataObject	ported	crates/form/tests/flow/form_flow_test.rs::testCreateWithoutInitialDataClonesEmptyDataObject
+Tests/Flow/FormFlowTest.php	FormFlowTest::testCreateWithoutInitialDataUsesEmptyDataClosure	ported	crates/form/tests/flow/form_flow_test.rs::testCreateWithoutInitialDataUsesEmptyDataClosure
+Tests/Flow/FormFlowTest.php	FormFlowTest::testDataOfOtherStepsIsNotValidated	ported	crates/form/tests/flow/form_flow_test.rs::testDataOfOtherStepsIsNotValidated
+Tests/Flow/FormFlowTest.php	FormFlowTest::testFallbackCurrentStep	ported	crates/form/tests/flow/form_flow_test.rs::testFallbackCurrentStep
+Tests/Flow/FormFlowTest.php	FormFlowTest::testFinishActionWithoutInitialData	ported	crates/form/tests/flow/form_flow_test.rs::testFinishActionWithoutInitialData
+Tests/Flow/FormFlowTest.php	FormFlowTest::testFlowConfig	ported	crates/form/tests/flow/form_flow_test.rs::testFlowConfig
+Tests/Flow/FormFlowTest.php	FormFlowTest::testFlowCursor	ported	crates/form/tests/flow/form_flow_test.rs::testFlowCursor
+Tests/Flow/FormFlowTest.php	FormFlowTest::testFlowViewVars	ported	crates/form/tests/flow/form_flow_test.rs::testFlowViewVars
+Tests/Flow/FormFlowTest.php	FormFlowTest::testFormFlowWithArrayData	ported	crates/form/tests/flow/form_flow_test.rs::testFormFlowWithArrayData
+Tests/Flow/FormFlowTest.php	FormFlowTest::testHandleActionManually	ported	crates/form/tests/flow/form_flow_test.rs::testHandleActionManually
+Tests/Flow/FormFlowTest.php	FormFlowTest::testIgnoreSubmissionIfStepIsMissing	ported	crates/form/tests/flow/form_flow_test.rs::testIgnoreSubmissionIfStepIsMissing
+Tests/Flow/FormFlowTest.php	FormFlowTest::testInitialCurrentStep	ported	crates/form/tests/flow/form_flow_test.rs::testInitialCurrentStep
+Tests/Flow/FormFlowTest.php	FormFlowTest::testInvalidMovePreviousUntilAheadStep	ported	crates/form/tests/flow/form_flow_test.rs::testInvalidMovePreviousUntilAheadStep
+Tests/Flow/FormFlowTest.php	FormFlowTest::testInvalidMovePreviousUntilSkippedStep	ported	crates/form/tests/flow/form_flow_test.rs::testInvalidMovePreviousUntilSkippedStep
+Tests/Flow/FormFlowTest.php	FormFlowTest::testInvalidStepData	ported	crates/form/tests/flow/form_flow_test.rs::testInvalidStepData
+Tests/Flow/FormFlowTest.php	FormFlowTest::testInvalidStepForm	ported	crates/form/tests/flow/form_flow_test.rs::testInvalidStepForm
+Tests/Flow/FormFlowTest.php	FormFlowTest::testLastStepSkippedMarkFlowAsFinished	ported	crates/form/tests/flow/form_flow_test.rs::testLastStepSkippedMarkFlowAsFinished
+Tests/Flow/FormFlowTest.php	FormFlowTest::testMoveBackToStep	ported	crates/form/tests/flow/form_flow_test.rs::testMoveBackToStep
+Tests/Flow/FormFlowTest.php	FormFlowTest::testMoveManually	ported	crates/form/tests/flow/form_flow_test.rs::testMoveManually
+Tests/Flow/FormFlowTest.php	FormFlowTest::testMovePreviousToStepSavesOnce	ported	crates/form/tests/flow/form_flow_test.rs::testMovePreviousToStepSavesOnce
+Tests/Flow/FormFlowTest.php	FormFlowTest::testPreviousActionWithPurgeSubmission	ported	crates/form/tests/flow/form_flow_test.rs::testPreviousActionWithPurgeSubmission
+Tests/Flow/FormFlowTest.php	FormFlowTest::testPreviousActionWithoutPurgeSubmission	ported	crates/form/tests/flow/form_flow_test.rs::testPreviousActionWithoutPurgeSubmission
+Tests/Flow/FormFlowTest.php	FormFlowTest::testResetAction	ported	crates/form/tests/flow/form_flow_test.rs::testResetAction
+Tests/Flow/FormFlowTest.php	FormFlowTest::testResetActionWithoutInitialData	ported	crates/form/tests/flow/form_flow_test.rs::testResetActionWithoutInitialData
+Tests/Flow/FormFlowTest.php	FormFlowTest::testResetManually	ported	crates/form/tests/flow/form_flow_test.rs::testResetManually
+Tests/Flow/FormFlowTest.php	FormFlowTest::testSkipAction	ported	crates/form/tests/flow/form_flow_test.rs::testSkipAction
+Tests/Flow/FormFlowTest.php	FormFlowTest::testSkipStepBasedOnData	ported	crates/form/tests/flow/form_flow_test.rs::testSkipStepBasedOnData
+Tests/Flow/FormFlowTest.php	FormFlowTest::testStepValidationGroups	ported	crates/form/tests/flow/form_flow_test.rs::testStepValidationGroups
+Tests/Flow/FormFlowTest.php	FormFlowTest::testTypeExtensionAndStepsPriority	ported	crates/form/tests/flow/form_flow_test.rs::testTypeExtensionAndStepsPriority
+Tests/Flow/FormFlowTest.php	FormFlowTest::testUnknownInitialStepFallsBackToFirstStep	ported	crates/form/tests/flow/form_flow_test.rs::testUnknownInitialStepFallsBackToFirstStep
+Tests/Flow/FormFlowTest.php	FormFlowTest::testUnknownStoredStepFallsBackToFirstStep	ported	crates/form/tests/flow/form_flow_test.rs::testUnknownStoredStepFallsBackToFirstStep
+Tests/Flow/FormFlowTest.php	FormFlowTest::testViewVars	ported	crates/form/tests/flow/form_flow_test.rs::testViewVars
+Tests/Flow/FormFlowTest.php	FormFlowTest::testWholeStepsFlow	ported	crates/form/tests/flow/form_flow_test.rs::testWholeStepsFlow
+Tests/Flow/Type/NavigatorFlowTypeTest.php	NavigatorFlowTypeTest::testDefaultOptionsDoNotIncludeReset	ported	crates/form/tests/flow/type_/navigator_flow_type_test.rs::testDefaultOptionsDoNotIncludeReset
+Tests/Flow/Type/NavigatorFlowTypeTest.php	NavigatorFlowTypeTest::testWithResetOptionAddsResetButton	ported	crates/form/tests/flow/type_/navigator_flow_type_test.rs::testWithResetOptionAddsResetButton
 Tests/FormBuilderTest.php	FormBuilderTest::testAdd	ported	crates/form/tests/form_builder_test.rs::testAdd
 Tests/FormBuilderTest.php	FormBuilderTest::testAddButton	ported	crates/form/tests/form_builder_test.rs::testAddButton
 Tests/FormBuilderTest.php	FormBuilderTest::testAddIntegerName	ported	crates/form/tests/form_builder_test.rs::testAddIntegerName
