@@ -127,6 +127,14 @@ pub trait AuthenticatorInterface: Send + Sync {
     fn decorated(&self) -> Option<&Arc<dyn AuthenticatorInterface>> {
         None
     }
+
+    /// `$authenticator instanceof TraceableAuthenticator`: the
+    /// authenticator as one, when it is.
+    fn traceable(
+        self: Arc<Self>,
+    ) -> Option<Arc<crate::authenticator::debug::TraceableAuthenticator>> {
+        None
+    }
 }
 
 /// `$authenticator instanceof TraceableAuthenticator ?
@@ -222,6 +230,14 @@ pub trait AuthenticatorManagerInterface: Send + Sync {
         &self,
         request: &RequestHandle,
     ) -> Result<Option<ResponseHandle>, Throwable>;
+
+    /// The manager as a `UserAuthenticatorInterface`, when it is one
+    /// (`AuthenticatorManager` implements both): what
+    /// `security.authenticator.managers_locator` gives the `Security`
+    /// helper.
+    fn user_authenticator(self: Arc<Self>) -> Option<Arc<dyn UserAuthenticatorInterface>> {
+        None
+    }
 }
 
 /// `interface UserAuthenticatorInterface`.
@@ -684,6 +700,10 @@ impl UserAuthenticatorInterface for AuthenticatorManager {
 }
 
 impl AuthenticatorManagerInterface for AuthenticatorManager {
+    fn user_authenticator(self: Arc<Self>) -> Option<Arc<dyn UserAuthenticatorInterface>> {
+        Some(self)
+    }
+
     fn supports(&self, request: &RequestHandle) -> Result<Option<bool>, Throwable> {
         if let Some(logger) = &self.logger {
             let count = i64::try_from(self.authenticators.len()).unwrap_or(i64::MAX);

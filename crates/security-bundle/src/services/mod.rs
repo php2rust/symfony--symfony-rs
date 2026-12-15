@@ -180,6 +180,7 @@ const FIREWALL_LISTENER: &str = "Symfony\\Bundle\\SecurityBundle\\EventListener\
 const TRACEABLE_FIREWALL_LISTENER: &str =
     "Symfony\\Bundle\\SecurityBundle\\Debug\\TraceableFirewallListener";
 const VOTE_LISTENER: &str = "Symfony\\Bundle\\SecurityBundle\\EventListener\\VoteListener";
+const SECURITY_HELPER: &str = "Symfony\\Bundle\\SecurityBundle\\Security";
 const RESET_INTERFACE: &str = "Symfony\\Contracts\\Service\\ResetInterface";
 
 /// The classes [`register_classes`] gives a constructor, with the class
@@ -1120,6 +1121,48 @@ fn config_string(arguments: &PhpArray, position: i64, name: &str) -> Option<Stri
     reason = "one constructor per class, as the service files list them"
 )]
 fn register_bundle_classes(registry: &mut ClassRegistry) {
+    add(registry, SECURITY_HELPER, |arguments| {
+        let container = required(
+            arguments,
+            SECURITY_HELPER,
+            0,
+            "container",
+            "Psr\\Container\\ContainerInterface",
+            arc_of::<ServiceLocator>,
+        )?;
+        let mut authenticators = Vec::new();
+        if let Value::Array(by_firewall) = argument(arguments, 1, "authenticators") {
+            for (firewall, locator) in by_firewall.iter() {
+                // `isset($this->authenticators[$firewallName])` is false for
+                // `null`.
+                if locator.is_null() {
+                    continue;
+                }
+                let locator = arc_of::<ServiceLocator>(locator).ok_or_else(|| {
+                    type_error(
+                        SECURITY_HELPER,
+                        1,
+                        "authenticators",
+                        "array<Symfony\\Contracts\\Service\\ServiceProviderInterface>",
+                        locator,
+                    )
+                })?;
+                let firewall = match firewall {
+                    php_value::Key::Int(i) => i.to_string(),
+                    php_value::Key::Str(s) => s.to_string_lossy().into_owned(),
+                };
+                authenticators.push((firewall, locator));
+            }
+        }
+        Ok(ServiceObject::value(
+            SECURITY_HELPER,
+            &[
+                "Symfony\\Component\\Security\\Core\\Authorization\\AuthorizationCheckerInterface",
+                "Symfony\\Component\\Security\\Core\\Authorization\\UserAuthorizationCheckerInterface",
+            ],
+            Arc::new(crate::Security::new(container, authenticators)),
+        ))
+    });
     add(registry, FIREWALL_CONFIG, |arguments| {
         let name = string(arguments, 0, "name").unwrap_or_default();
         let user_checker = string(arguments, 1, "userChecker").unwrap_or_default();
