@@ -3,6 +3,8 @@
 //! Upstream: none
 
 pub mod authentication_trust_resolver;
+#[cfg(feature = "cache")]
+pub mod remember_me;
 pub mod token;
 
 pub use authentication_trust_resolver::{

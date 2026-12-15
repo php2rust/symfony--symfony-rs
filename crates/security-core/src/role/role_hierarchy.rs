@@ -9,6 +9,12 @@
 pub trait RoleHierarchyInterface: Send + Sync {
     /// `getReachableRoleNames($roles)`.
     fn get_reachable_role_names(&self, roles: &[String]) -> Vec<String>;
+
+    /// `$roleHierarchy instanceof RoleHierarchy`: the hierarchy as one,
+    /// when it is.
+    fn as_role_hierarchy(&self) -> Option<&RoleHierarchy> {
+        None
+    }
 }
 
 /// Adds `value` to an ordered set (`$set[$value] = $value`).
@@ -35,6 +41,12 @@ impl RoleHierarchy {
         };
         role_hierarchy.build_role_map();
         role_hierarchy
+    }
+
+    /// The private `$hierarchy`, as reflection reads it: each role with
+    /// the roles it includes, in the given order.
+    pub fn hierarchy(&self) -> &[(String, Vec<String>)] {
+        &self.hierarchy
     }
 
     fn children(&self, role: &str) -> Option<&Vec<String>> {
@@ -97,6 +109,10 @@ impl RoleHierarchy {
 }
 
 impl RoleHierarchyInterface for RoleHierarchy {
+    fn as_role_hierarchy(&self) -> Option<&RoleHierarchy> {
+        Some(self)
+    }
+
     fn get_reachable_role_names(&self, roles: &[String]) -> Vec<String> {
         let mut reachable_roles = Vec::new();
 

@@ -98,6 +98,7 @@
 #   scripts/record.sh framework-bundle-test-kernel crates/framework-bundle/tests/data/test_kernel.json (asset-mapper's test kernel: compiled container, booted services)
 #   scripts/record.sh framework-bundle-form-validation crates/framework-bundle/tests/data/form_validation.json (a kernel with forms and validation submits forms)
 #   scripts/record.sh framework-bundle-security crates/framework-bundle/tests/data/security.json (a kernel with SecurityBundle answers public and secured requests)
+#   scripts/record.sh security-core-signature crates/security-core/tests/data/signature.json (SignatureHasher::computeSignatureHash() hashes)
 #   scripts/record.sh framework-bundle-functional-kernel crates/framework-bundle/tests/data/functional/*.json (FrameworkBundle's functional AppKernel, one file per test case)
 #   scripts/record.sh framework-bundle-functional-kernel-redis crates/framework-bundle/tests/data/functional/CachePoolsRedis.json (CachePoolsTest's Redis configs; PHPREDIS_SRC, a Redis server)
 #   scripts/record.sh di-services-bundle crates/dependency-injection/tests/data/services_bundle.json
@@ -1650,6 +1651,17 @@ framework_bundle_security() {
     echo "FrameworkBundle security vectors written to $out"
 }
 
+security_core_signature() {
+    local out=crates/security-core/tests/data/signature.json tmp
+    mkdir -p oracle/out crates/security-core/tests/data
+    tmp=$(mktemp -p oracle/out)
+    docker run --rm -v "$PWD":/work:ro -w /work \
+        php:8.4.27-cli-bookworm php oracle/recorders/security_core_signature.php > "$tmp"
+    python -c 'import json,sys; json.load(open(sys.argv[1], encoding="utf-8"))' "$tmp"
+    mv "$tmp" "$out"
+    echo "security-core signature vectors written to $out"
+}
+
 framework_bundle_functional_kernel() {
     local dir=crates/framework-bundle/tests/data/functional tmp case
     mkdir -p oracle/out "$dir"
@@ -2084,6 +2096,7 @@ case "${1:-}" in
     framework-bundle-test-kernel) framework_bundle_test_kernel ;;
     framework-bundle-form-validation) framework_bundle_form_validation ;;
     framework-bundle-security) framework_bundle_security ;;
+    security-core-signature) security_core_signature ;;
     framework-bundle-functional-kernel) framework_bundle_functional_kernel ;;
     framework-bundle-functional-kernel-redis) framework_bundle_functional_kernel_redis ;;
     framework-bundle-extension-test-case) framework_bundle_extension_test_case ;;

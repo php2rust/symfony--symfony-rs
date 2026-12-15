@@ -1,0 +1,664 @@
+//! Port of the upstream tests `Tests/Signature/SignatureHasherTest.php`
+//! and `Tests/Signature/ExpiredSignatureStorageTest.php`.
+//!
+//! Upstream: symfony/security-core Tests/Signature/SignatureHasherTest.php Tests/Signature/ExpiredSignatureStorageTest.php
+
+use std::sync::{Arc, Mutex, OnceLock};
+
+use php_value::datetime::{DateTimeImmutable, Fields, date_default_timezone_get};
+use php_value::object::EnumCase;
+use php_value::{PhpArray, PhpObject, PhpString, Thrown, Value};
+use psr_cache::{CacheItemInterface, CacheItemPoolInterface, Throwable, Ttl};
+use rstest::{fixture, rstest};
+use symfony_cache::array_adapter::ArrayAdapter;
+use symfony_cache::cache_item::CacheItem;
+use symfony_property_access::PropertyAccess;
+use symfony_security_core::exception::Error;
+use symfony_security_core::signature::signature_hasher::PropertyAccessorRef;
+use symfony_security_core::signature::{ExpiredSignatureStorage, SignatureHasher};
+use symfony_security_core::user::{UserInterface, UserRef};
+
+use crate::common::user;
+
+const EXPIRED_SIGNATURE: &str =
+    "Symfony\\Component\\Security\\Core\\Signature\\Exception\\ExpiredSignatureException";
+const INVALID_SIGNATURE: &str =
+    "Symfony\\Component\\Security\\Core\\Signature\\Exception\\InvalidSignatureException";
+
+/// The `TestSignatureUser*` classes: a user with one more getter.
+#[derive(Debug)]
+struct SignatureUser {
+    class: &'static str,
+    username: String,
+    getter: &'static str,
+    value: Value,
+}
+
+impl SignatureUser {
+    fn user(class: &'static str, username: &str, getter: &'static str, value: Value) -> UserRef {
+        Arc::new(Self {
+            class,
+            username: username.to_owned(),
+            getter,
+            value,
+        })
+    }
+}
+
+impl PhpObject for SignatureUser {
+    fn class(&self) -> &str {
+        self.class
+    }
+
+    fn properties(&self) -> PhpArray {
+        PhpArray::new()
+    }
+
+    fn methods(&self) -> Vec<String> {
+        ["getUserIdentifier", "getRoles", self.getter]
+            .map(str::to_owned)
+            .to_vec()
+    }
+
+    fn call_method(&self, name: &str, _arguments: &[Value]) -> Option<Result<Value, Thrown>> {
+        if name.eq_ignore_ascii_case(self.getter) {
+            return Some(Ok(self.value.clone()));
+        }
+        match name.to_ascii_lowercase().as_str() {
+            "getuseridentifier" => Some(Ok(Value::from(self.username.as_str()))),
+            "getroles" => Some(Ok(Value::Array(PhpArray::list([Value::from("ROLE_USER")])))),
+            _ => None,
+        }
+    }
+}
+
+impl UserInterface for SignatureUser {
+    fn get_roles(&self) -> Vec<String> {
+        vec!["ROLE_USER".to_owned()]
+    }
+
+    fn get_user_identifier(&self) -> String {
+        self.username.clone()
+    }
+}
+
+/// `new TestSignatureUser($username, $password)`.
+fn test_signature_user(username: &str, password: &str) -> UserRef {
+    SignatureUser::user(
+        "TestSignatureUser",
+        username,
+        "getPassword",
+        Value::from(password),
+    )
+}
+
+/// `enum TestUserStatus { case Active; case Inactive; case Pending; }`.
+fn test_user_status(case: &str) -> Value {
+    let cases: Vec<(String, Option<Value>)> = ["Active", "Inactive", "Pending"]
+        .map(|name| (name.to_owned(), None))
+        .to_vec();
+    enum_case("TestUserStatus", &cases, case)
+}
+
+/// `enum TestUserRole: string { case Admin = 'admin'; ... }`.
+fn test_user_role(case: &str) -> Value {
+    let cases: Vec<(String, Option<Value>)> =
+        [("Admin", "admin"), ("User", "user"), ("Guest", "guest")]
+            .map(|(name, value)| (name.to_owned(), Some(Value::from(value))))
+            .to_vec();
+    enum_case("TestUserRole", &cases, case)
+}
+
+fn enum_case(class: &str, cases: &[(String, Option<Value>)], case: &str) -> Value {
+    let case = EnumCase::declare(class, cases)
+        .into_iter()
+        .find(|c| c.name() == case)
+        .unwrap();
+    Value::Object(case.object())
+}
+
+/// `new class implements \Stringable { ... }`.
+#[derive(Debug)]
+struct StringableValue;
+
+impl PhpObject for StringableValue {
+    fn class(&self) -> &'static str {
+        "Stringable@anonymous"
+    }
+
+    fn properties(&self) -> PhpArray {
+        PhpArray::new()
+    }
+
+    fn to_php_string(&self) -> Option<PhpString> {
+        Some(PhpString::from("stringable-value"))
+    }
+
+    fn is_stringable(&self) -> bool {
+        true
+    }
+}
+
+/// `PropertyAccess::createPropertyAccessor()`.
+#[fixture]
+fn property_accessor() -> PropertyAccessorRef {
+    Arc::new(PropertyAccess::create_property_accessor())
+}
+
+/// `new SignatureHasher($propertyAccessor, [$property], 'secret')`.
+fn hasher(property_accessor: PropertyAccessorRef, properties: &[&str]) -> SignatureHasher {
+    SignatureHasher::new(
+        property_accessor,
+        properties.iter().map(|p| (*p).to_owned()).collect(),
+        b"secret",
+        None,
+        None,
+    )
+    .unwrap()
+}
+
+fn time() -> i64 {
+    php_value::clock::time()
+}
+
+fn assert_is_a(result: Result<(), Error>, class: &str) {
+    let e = result.unwrap_err();
+    assert!(e.is_a(class), "{class} expected, {} thrown", e.class.name());
+}
+
+#[rstest]
+fn testComputeSignatureHash(property_accessor: PropertyAccessorRef) {
+    let user = test_signature_user("john", "my-password");
+    let hasher = hasher(property_accessor, &["password"]);
+
+    let expires = time() + 3600;
+    let hash = hasher.compute_signature_hash(&user, expires).unwrap();
+
+    assert_ne!(hash, "");
+}
+
+#[rstest]
+fn testVerifySignatureHashValid(property_accessor: PropertyAccessorRef) {
+    let user = test_signature_user("john", "my-password");
+    let hasher = hasher(property_accessor, &["password"]);
+
+    let expires = time() + 3600;
+    let hash = hasher.compute_signature_hash(&user, expires).unwrap();
+
+    hasher.verify_signature_hash(&user, expires, &hash).unwrap();
+}
+
+#[rstest]
+fn testVerifySignatureHashExpired(property_accessor: PropertyAccessorRef) {
+    let user = test_signature_user("john", "my-password");
+    let hasher = hasher(property_accessor, &["password"]);
+
+    let expires = time() - 3600;
+    let hash = hasher.compute_signature_hash(&user, expires).unwrap();
+
+    assert_is_a(
+        hasher.verify_signature_hash(&user, expires, &hash),
+        EXPIRED_SIGNATURE,
+    );
+}
+
+#[rstest]
+fn testVerifySignatureHashInvalid(property_accessor: PropertyAccessorRef) {
+    let user = test_signature_user("john", "my-password");
+    let hasher = hasher(property_accessor, &["password"]);
+
+    let expires = time() + 3600;
+
+    assert_is_a(
+        hasher.verify_signature_hash(&user, expires, "invalid-hash"),
+        INVALID_SIGNATURE,
+    );
+}
+
+#[rstest]
+fn testVerifySignatureHashChangedPropertyInvalidates(property_accessor: PropertyAccessorRef) {
+    let user = test_signature_user("john", "my-password");
+    let hasher = hasher(property_accessor, &["password"]);
+
+    let expires = time() + 3600;
+    let hash = hasher.compute_signature_hash(&user, expires).unwrap();
+
+    let user_with_new_password = test_signature_user("john", "new-password");
+
+    assert_is_a(
+        hasher.verify_signature_hash(&user_with_new_password, expires, &hash),
+        INVALID_SIGNATURE,
+    );
+}
+
+/// A hash of a user whose `$getter` returns `$value` is accepted.
+fn assert_round_trip(property_accessor: PropertyAccessorRef, property: &str, user: &UserRef) {
+    let hasher = hasher(property_accessor, &[property]);
+
+    let expires = time() + 3600;
+    let hash = hasher.compute_signature_hash(user, expires).unwrap();
+
+    hasher.verify_signature_hash(user, expires, &hash).unwrap();
+}
+
+#[rstest]
+fn testComputeSignatureHashWithDateTimeProperty(property_accessor: PropertyAccessorRef) {
+    let date = DateTimeImmutable::from_fields(
+        Fields {
+            year: 2024,
+            month: 1,
+            day: 15,
+            hour: 10,
+            minute: 30,
+            second: 0,
+            microsecond: 0,
+        },
+        date_default_timezone_get(),
+    );
+    let user = SignatureUser::user(
+        "TestSignatureUserWithDate",
+        "john",
+        "getCreatedAt",
+        date.object(),
+    );
+    assert_round_trip(property_accessor, "createdAt", &user);
+}
+
+#[rstest]
+fn testComputeSignatureHashWithEnumProperty(property_accessor: PropertyAccessorRef) {
+    let user = SignatureUser::user(
+        "TestSignatureUserWithEnum",
+        "john",
+        "getStatus",
+        test_user_status("Active"),
+    );
+    assert_round_trip(property_accessor, "status", &user);
+}
+
+#[rstest]
+fn testComputeSignatureHashWithBackedEnumProperty(property_accessor: PropertyAccessorRef) {
+    let user = SignatureUser::user(
+        "TestSignatureUserWithBackedEnum",
+        "john",
+        "getRole",
+        test_user_role("Admin"),
+    );
+    assert_round_trip(property_accessor, "role", &user);
+}
+
+#[rstest]
+fn testEnumPropertyChangeInvalidatesSignature(property_accessor: PropertyAccessorRef) {
+    let user = SignatureUser::user(
+        "TestSignatureUserWithEnum",
+        "john",
+        "getStatus",
+        test_user_status("Active"),
+    );
+    let hasher = hasher(property_accessor, &["status"]);
+
+    let expires = time() + 3600;
+    let hash = hasher.compute_signature_hash(&user, expires).unwrap();
+
+    let user_with_new_status = SignatureUser::user(
+        "TestSignatureUserWithEnum",
+        "john",
+        "getStatus",
+        test_user_status("Inactive"),
+    );
+
+    assert_is_a(
+        hasher.verify_signature_hash(&user_with_new_status, expires, &hash),
+        INVALID_SIGNATURE,
+    );
+}
+
+#[rstest]
+fn testBackedEnumPropertyChangeInvalidatesSignature(property_accessor: PropertyAccessorRef) {
+    let user = SignatureUser::user(
+        "TestSignatureUserWithBackedEnum",
+        "john",
+        "getRole",
+        test_user_role("Admin"),
+    );
+    let hasher = hasher(property_accessor, &["role"]);
+
+    let expires = time() + 3600;
+    let hash = hasher.compute_signature_hash(&user, expires).unwrap();
+
+    let user_with_new_role = SignatureUser::user(
+        "TestSignatureUserWithBackedEnum",
+        "john",
+        "getRole",
+        test_user_role("User"),
+    );
+
+    assert_is_a(
+        hasher.verify_signature_hash(&user_with_new_role, expires, &hash),
+        INVALID_SIGNATURE,
+    );
+}
+
+#[rstest]
+fn testComputeSignatureHashWithStringableProperty(property_accessor: PropertyAccessorRef) {
+    let user = SignatureUser::user(
+        "TestSignatureUserWithStringable",
+        "john",
+        "getData",
+        Value::new_object(StringableValue),
+    );
+    assert_round_trip(property_accessor, "data", &user);
+}
+
+#[rstest]
+fn testComputeSignatureHashWithNullProperty(property_accessor: PropertyAccessorRef) {
+    let user = SignatureUser::user(
+        "TestSignatureUserWithNullable",
+        "john",
+        "getOptionalValue",
+        Value::Null,
+    );
+    assert_round_trip(property_accessor, "optionalValue", &user);
+}
+
+#[rstest]
+fn testComputeSignatureHashWithInvalidPropertyThrows(property_accessor: PropertyAccessorRef) {
+    let user = SignatureUser::user(
+        "TestSignatureUserWithArray",
+        "john",
+        "getData",
+        Value::Array(PhpArray::list([Value::from("invalid")])),
+    );
+    let hasher = hasher(property_accessor, &["data"]);
+
+    let expires = time() + 3600;
+
+    let e = hasher.compute_signature_hash(&user, expires).unwrap_err();
+    assert!(e.is_a("\\InvalidArgumentException"));
+    assert!(
+        e.message
+            .contains("must return a value that can be cast to a string")
+    );
+}
+
+#[rstest]
+fn testAcceptSignatureHashValid(property_accessor: PropertyAccessorRef) {
+    let user = test_signature_user("john", "my-password");
+    let hasher = hasher(property_accessor, &["password"]);
+
+    let expires = time() + 3600;
+    let hash = hasher.compute_signature_hash(&user, expires).unwrap();
+
+    hasher
+        .accept_signature_hash("john", expires, &hash)
+        .unwrap();
+}
+
+#[rstest]
+fn testAcceptSignatureHashExpired(property_accessor: PropertyAccessorRef) {
+    let hasher = hasher(property_accessor, &[]);
+
+    let expires = time() - 3600;
+
+    let e = hasher
+        .accept_signature_hash("john", expires, "any-hash")
+        .unwrap_err();
+    assert!(e.is_a(EXPIRED_SIGNATURE));
+    assert_eq!("Signature has expired.", e.message);
+}
+
+#[rstest]
+fn testAcceptSignatureHashInvalid(property_accessor: PropertyAccessorRef) {
+    let hasher = hasher(property_accessor, &[]);
+
+    let expires = time() + 3600;
+
+    assert_is_a(
+        hasher.accept_signature_hash("john", expires, "invalid-hash"),
+        INVALID_SIGNATURE,
+    );
+}
+
+#[rstest]
+fn testConstructorThrowsOnEmptySecret(property_accessor: PropertyAccessorRef) {
+    let e = SignatureHasher::new(property_accessor, Vec::new(), b"", None, None).unwrap_err();
+    assert!(e.is_a("Symfony\\Component\\Security\\Core\\Exception\\InvalidArgumentException"));
+    assert_eq!("A non-empty secret is required.", e.message);
+}
+
+/// `ConcurrentUsageCache`: runs `$concurrentUsage` at the first
+/// `getItem()`, then serves the pool.
+struct ConcurrentUsageCache {
+    pool: ArrayAdapter,
+    concurrent_usage: Mutex<Option<Box<dyn FnOnce() + Send>>>,
+}
+
+impl CacheItemPoolInterface for ConcurrentUsageCache {
+    type Item = CacheItem;
+
+    fn get_item(&self, key: &[u8]) -> Result<CacheItem, Throwable> {
+        let concurrent_usage = self.concurrent_usage.lock().unwrap().take();
+        if let Some(concurrent_usage) = concurrent_usage {
+            concurrent_usage();
+        }
+
+        self.pool.get_item(key)
+    }
+
+    fn get_items(&self, keys: &[&[u8]]) -> Result<Vec<CacheItem>, Throwable> {
+        self.pool.get_items(keys)
+    }
+
+    fn has_item(&self, key: &[u8]) -> Result<bool, Throwable> {
+        self.pool.has_item(key)
+    }
+
+    fn clear(&self) -> bool {
+        self.pool.clear()
+    }
+
+    fn delete_item(&self, key: &[u8]) -> Result<bool, Throwable> {
+        self.pool.delete_item(key)
+    }
+
+    fn delete_items(&self, keys: &[&[u8]]) -> Result<bool, Throwable> {
+        self.pool.delete_items(keys)
+    }
+
+    fn save(&self, item: &CacheItem) -> bool {
+        self.pool.save(item)
+    }
+
+    fn save_deferred(&self, item: &CacheItem) -> bool {
+        self.pool.save_deferred(item)
+    }
+
+    fn commit(&self) -> bool {
+        self.pool.commit()
+    }
+}
+
+#[rstest]
+fn testVerifySignatureHashRejectsAConcurrentUsageBeyondMaxUses(
+    property_accessor: PropertyAccessorRef,
+) {
+    let user = user("john", Some("pa$$word"), &[]);
+    let expires = time() + 500;
+    let hasher_cell: Arc<OnceLock<SignatureHasher>> = Arc::new(OnceLock::new());
+    let hash_cell: Arc<OnceLock<String>> = Arc::new(OnceLock::new());
+
+    // the same hash is verified a second time while the first verification
+    // reads the usage counter
+    let concurrent_usage = {
+        let (hasher, hash, user) = (
+            Arc::clone(&hasher_cell),
+            Arc::clone(&hash_cell),
+            Arc::clone(&user),
+        );
+        Box::new(move || {
+            hasher
+                .get()
+                .unwrap()
+                .verify_signature_hash(&user, expires, hash.get().unwrap())
+                .unwrap();
+        })
+    };
+    let cache = ConcurrentUsageCache {
+        pool: ArrayAdapter::new(),
+        concurrent_usage: Mutex::new(Some(concurrent_usage)),
+    };
+    let hasher = SignatureHasher::new(
+        property_accessor,
+        vec!["password".to_owned()],
+        b"s3cret",
+        Some(ExpiredSignatureStorage::new(cache, 360)),
+        Some(1),
+    )
+    .unwrap();
+    hash_cell
+        .set(hasher.compute_signature_hash(&user, expires).unwrap())
+        .unwrap();
+    hasher_cell.set(hasher).unwrap();
+
+    assert_is_a(
+        hasher_cell
+            .get()
+            .unwrap()
+            .verify_signature_hash(&user, expires, hash_cell.get().unwrap()),
+        EXPIRED_SIGNATURE,
+    );
+}
+
+// ExpiredSignatureStorageTest
+
+#[test]
+fn testUsage() {
+    let cache = ArrayAdapter::new();
+    let storage = ExpiredSignatureStorage::new(cache, 600);
+
+    assert_eq!(0, storage.count_usages("hash+more").unwrap());
+    storage.increment_usages("hash+more").unwrap();
+    assert_eq!(1, storage.count_usages("hash+more").unwrap());
+}
+
+#[test]
+fn testIncrementUsagesReturnsTheResultingCount() {
+    let storage = ExpiredSignatureStorage::new(ArrayAdapter::new(), 600);
+
+    assert_eq!(1, storage.increment_usages("hash+more").unwrap());
+    assert_eq!(2, storage.increment_usages("hash+more").unwrap());
+    assert_eq!(1, storage.increment_usages("another+hash").unwrap());
+}
+
+/// `createMock(CacheItemInterface::class)`: a hit holding 1, recording
+/// its `expiresAfter()` calls.
+#[derive(Debug, Clone)]
+struct MockItem {
+    expires_after: Arc<Mutex<Vec<Option<Ttl>>>>,
+    value: Value,
+}
+
+impl CacheItemInterface for MockItem {
+    fn get_key(&self) -> &[u8] {
+        b""
+    }
+
+    fn get(&self) -> Value {
+        Value::Int(1)
+    }
+
+    fn is_hit(&self) -> bool {
+        true
+    }
+
+    fn set(&mut self, value: Value) -> &mut Self {
+        self.value = value;
+        self
+    }
+
+    fn expires_at(&mut self, _expiration: Option<&php_date::DateTimeImmutable>) -> &mut Self {
+        self
+    }
+
+    fn expires_after(&mut self, time: Option<Ttl>) -> &mut Self {
+        self.expires_after.lock().unwrap().push(time);
+        self
+    }
+}
+
+/// `createMock(CacheItemPoolInterface::class)`: gives the item, records
+/// the `getItem()` keys and saved items.
+#[derive(Default)]
+struct MockPool {
+    item: Option<MockItem>,
+    get_item: Arc<Mutex<Vec<Vec<u8>>>>,
+    saved: Arc<Mutex<Vec<MockItem>>>,
+}
+
+impl CacheItemPoolInterface for MockPool {
+    type Item = MockItem;
+
+    fn get_item(&self, key: &[u8]) -> Result<MockItem, Throwable> {
+        self.get_item.lock().unwrap().push(key.to_vec());
+        Ok(self.item.clone().unwrap())
+    }
+
+    fn get_items(&self, _keys: &[&[u8]]) -> Result<Vec<MockItem>, Throwable> {
+        Ok(Vec::new())
+    }
+
+    fn has_item(&self, _key: &[u8]) -> Result<bool, Throwable> {
+        Ok(false)
+    }
+
+    fn clear(&self) -> bool {
+        false
+    }
+
+    fn delete_item(&self, _key: &[u8]) -> Result<bool, Throwable> {
+        Ok(false)
+    }
+
+    fn delete_items(&self, _keys: &[&[u8]]) -> Result<bool, Throwable> {
+        Ok(false)
+    }
+
+    fn save(&self, item: &MockItem) -> bool {
+        self.saved.lock().unwrap().push(item.clone());
+        false
+    }
+
+    fn save_deferred(&self, _item: &MockItem) -> bool {
+        false
+    }
+
+    fn commit(&self) -> bool {
+        false
+    }
+}
+
+/// The counter already exists: an item fetched from the pool does not
+/// carry its expiration.
+#[test]
+fn testIncrementUsagesAlwaysSetsAnExpiry() {
+    let item = MockItem {
+        expires_after: Arc::default(),
+        value: Value::Null,
+    };
+    let pool = MockPool {
+        item: Some(item.clone()),
+        ..MockPool::default()
+    };
+    let (get_item, saved) = (Arc::clone(&pool.get_item), Arc::clone(&pool.saved));
+
+    let storage = ExpiredSignatureStorage::new(pool, 600);
+
+    assert_eq!(2, storage.increment_usages("hash+more").unwrap());
+    assert_eq!(vec![b"hash%2Bmore".to_vec()], *get_item.lock().unwrap());
+    assert_eq!(
+        vec![Some(Ttl::Seconds(600))],
+        *item.expires_after.lock().unwrap()
+    );
+    let saved = saved.lock().unwrap();
+    assert_eq!(1, saved.len());
+    assert!(Arc::ptr_eq(&item.expires_after, &saved[0].expires_after));
+}

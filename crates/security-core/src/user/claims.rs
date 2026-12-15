@@ -1,0 +1,218 @@
+//! The constructor calls of `OidcUser` and `OAuth2User`:
+//! `new OidcUser(...$claims)` binds the claims to the declared parameters
+//! as PHP binds arguments (positional ones first, then by name), and
+//! collects the others in the variadic `...$additionalClaims`.
+//!
+//! Upstream: none
+
+use php_value::{Key, PhpArray, Value};
+
+use crate::exception::Error;
+
+/// The type of a declared parameter (each nullable).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum Type {
+    /// `array`.
+    Array,
+    /// `?string`.
+    String,
+    /// `?bool`.
+    Bool,
+    /// `?int`.
+    Int,
+    /// `?array`.
+    NullableArray,
+    /// `?\DateTimeInterface`.
+    Date,
+}
+
+impl Type {
+    const fn name(self) -> &'static str {
+        match self {
+            Self::Array => "array",
+            Self::String => "?string",
+            Self::Bool => "?bool",
+            Self::Int => "?int",
+            Self::NullableArray => "?array",
+            Self::Date => "?DateTimeInterface",
+        }
+    }
+}
+
+/// A declared parameter: its name, type and default.
+#[derive(Clone, Copy)]
+pub(crate) struct Parameter {
+    pub name: &'static str,
+    pub kind: Type,
+    pub default: fn() -> Value,
+}
+
+/// The bound arguments: one value per declared parameter, then the
+/// variadic's.
+pub(crate) struct Bound {
+    pub values: Vec<Value>,
+    pub additional: PhpArray,
+}
+
+/// Binds `$arguments` (int keys positional, string keys named) to the
+/// parameters of `$class::__construct()`, coercing scalars as PHP does
+/// without `strict_types`.
+pub(crate) fn bind(
+    class: &str,
+    parameters: &[Parameter],
+    arguments: &PhpArray,
+) -> Result<Bound, Error> {
+    let mut values: Vec<Option<Value>> = vec![None; parameters.len()];
+    let mut additional = PhpArray::new();
+    let mut position = 0;
+    let mut named = false;
+
+    for (key, value) in arguments.iter() {
+        match key {
+            Key::Int(_) => {
+                if named {
+                    return Err(Error::php(
+                        "Error",
+                        "Cannot use positional argument after named argument during unpacking",
+                    ));
+                }
+                if position < parameters.len() {
+                    values[position] = Some(value.clone());
+                } else {
+                    additional.push(value.clone()).map_err(|_| {
+                        Error::php(
+                            "Error",
+                            "Cannot add element to the array as the next element is already occupied",
+                        )
+                    })?;
+                }
+                position += 1;
+            }
+            Key::Str(name) => {
+                named = true;
+                let name = name.to_string_lossy();
+                match parameters.iter().position(|p| p.name == name) {
+                    Some(index) if values[index].is_some() => {
+                        return Err(Error::php(
+                            "Error",
+                            format!("Named parameter ${name} overwrites previous argument"),
+                        ));
+                    }
+                    Some(index) => values[index] = Some(value.clone()),
+                    None => {
+                        if additional.contains_key(key) {
+                            return Err(Error::php(
+                                "Error",
+                                format!("Named parameter ${name} overwrites previous argument"),
+                            ));
+                        }
+                        additional.insert(key.clone(), value.clone());
+                    }
+                }
+            }
+        }
+    }
+
+    let values = parameters
+        .iter()
+        .zip(values)
+        .enumerate()
+        .map(|(index, (parameter, value))| match value {
+            None => Ok((parameter.default)()),
+            Some(value) => coerce(class, index + 1, parameter, &value),
+        })
+        .collect::<Result<_, _>>()?;
+    Ok(Bound { values, additional })
+}
+
+/// The argument as the parameter's type takes it, or the `TypeError`.
+fn coerce(
+    class: &str,
+    position: usize,
+    parameter: &Parameter,
+    value: &Value,
+) -> Result<Value, Error> {
+    let nullable = parameter.kind != Type::Array;
+    let coerced = match (parameter.kind, value) {
+        (_, Value::Null) if nullable => Some(value.clone()),
+        (Type::Array | Type::NullableArray, Value::Array(_))
+        | (Type::String, Value::String(_))
+        | (Type::Bool, Value::Bool(_))
+        | (Type::Int, Value::Int(_)) => Some(value.clone()),
+        (Type::String, Value::Int(_) | Value::Float(_) | Value::Bool(_)) => {
+            php_value::ops::to_string(value).ok().map(Value::String)
+        }
+        (Type::Bool, Value::Int(_) | Value::Float(_) | Value::String(_)) => {
+            Some(Value::Bool(value.is_truthy()))
+        }
+        (Type::Int, Value::Bool(b)) => Some(Value::Int(i64::from(*b))),
+        (Type::Int, Value::Float(f)) if f.fract() == 0.0 => {
+            Some(Value::Int(php_value::ops::float_to_int(*f)))
+        }
+        (Type::Int, Value::String(s)) => {
+            let text = s.to_string_lossy();
+            text.trim().parse::<i64>().ok().map(Value::Int)
+        }
+        (Type::Date, Value::Object(object)) if object.instance_of("DateTimeInterface") => {
+            Some(value.clone())
+        }
+        _ => None,
+    };
+    coerced.ok_or_else(|| {
+        Error::php(
+            "TypeError",
+            format!(
+                "{class}::__construct(): Argument #{position} (${}) must be of type {}, {} given",
+                parameter.name,
+                parameter.kind.name(),
+                value.debug_type()
+            ),
+        )
+    })
+}
+
+/// `$this->additionalClaims = $additionalClaims['additionalClaims'] ??
+/// $additionalClaims`, a property of type `array`.
+pub(crate) fn additional_claims(class: &str, additional: PhpArray) -> Result<PhpArray, Error> {
+    match additional.get(&Key::from("additionalClaims")) {
+        Some(Value::Array(claims)) => Ok(claims.clone()),
+        Some(Value::Null) | None => Ok(additional),
+        Some(other) => Err(Error::php(
+            "TypeError",
+            format!(
+                "Cannot assign {} to property {class}::$additionalClaims of type array",
+                other.debug_type()
+            ),
+        )),
+    }
+}
+
+/// `null`.
+pub(crate) const fn null() -> Value {
+    Value::Null
+}
+
+/// `['ROLE_USER']`.
+pub(crate) fn role_user() -> Value {
+    Value::Array(PhpArray::list([Value::from("ROLE_USER")]))
+}
+
+/// The string of a bound `?string`.
+pub(crate) fn string(value: &Value) -> Option<String> {
+    match value {
+        Value::String(s) => Some(s.to_string_lossy().into_owned()),
+        _ => None,
+    }
+}
+
+/// The roles of a bound `array $roles`.
+pub(crate) fn roles(value: &Value) -> Vec<String> {
+    match value {
+        Value::Array(roles) => roles
+            .values()
+            .filter_map(|role| php_value::ops::to_string(role).ok())
+            .map(|role| role.to_string_lossy().into_owned())
+            .collect(),
+        _ => Vec::new(),
+    }
+}

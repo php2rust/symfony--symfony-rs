@@ -21,6 +21,9 @@ use crate::user::UserRef;
 /// The namespace of this component's exception classes.
 const NAMESPACE: &str = "Symfony\\Component\\Security\\Core\\Exception\\";
 
+/// The namespace of the signature exceptions.
+const SIGNATURE_NAMESPACE: &str = "Symfony\\Component\\Security\\Core\\Signature\\Exception\\";
+
 /// What an `AccessDeniedException` carries.
 #[derive(Debug, Clone, Default)]
 pub struct AccessDenied {
@@ -77,6 +80,12 @@ pub enum Class {
     CookieTheft,
     /// `CredentialsExpiredException` (extends `AccountStatusException`).
     CredentialsExpired,
+    /// `Signature\Exception\ExpiredSignatureException` (extends
+    /// `RuntimeException`).
+    ExpiredSignature,
+    /// `Signature\Exception\InvalidSignatureException` (extends
+    /// `RuntimeException`).
+    InvalidSignature,
     /// `CustomUserMessageAccountStatusException`.
     CustomUserMessageAccountStatus(Box<SafeMessage>),
     /// `CustomUserMessageAuthenticationException`.
@@ -132,6 +141,8 @@ impl Class {
             Self::BadCredentials => "BadCredentialsException",
             Self::CookieTheft => "CookieTheftException",
             Self::CredentialsExpired => "CredentialsExpiredException",
+            Self::ExpiredSignature => "ExpiredSignatureException",
+            Self::InvalidSignature => "InvalidSignatureException",
             Self::CustomUserMessageAccountStatus(_) => "CustomUserMessageAccountStatusException",
             Self::CustomUserMessageAuthentication(_) => "CustomUserMessageAuthenticationException",
             Self::Disabled => "DisabledException",
@@ -158,6 +169,9 @@ impl Class {
     pub fn name(&self) -> String {
         match self {
             Self::Php(thrown) => thrown.class.clone(),
+            Self::ExpiredSignature | Self::InvalidSignature => {
+                format!("{SIGNATURE_NAMESPACE}{}", self.short_name())
+            }
             _ => format!("{NAMESPACE}{}", self.short_name()),
         }
     }
@@ -174,7 +188,10 @@ impl Class {
         ];
         let mut classes: Vec<&'static str> = match self {
             Self::Php(thrown) => return php_ancestry(&thrown.class),
-            Self::AccessDenied(_) | Self::Logout => [&[self.short_name()][..], &RUNTIME].concat(),
+            Self::AccessDenied(_)
+            | Self::Logout
+            | Self::ExpiredSignature
+            | Self::InvalidSignature => [&[self.short_name()][..], &RUNTIME].concat(),
             Self::Authentication => AUTHENTICATION.to_vec(),
             Self::AccountStatus => [&["AccountStatusException"][..], &AUTHENTICATION].concat(),
             Self::AccountExpired
@@ -347,6 +364,17 @@ impl Error {
         let short = class
             .strip_prefix(NAMESPACE)
             .or_else(|| class.strip_prefix(&NAMESPACE[1..]))
+            .or_else(|| {
+                class
+                    .trim_start_matches('\\')
+                    .strip_prefix(SIGNATURE_NAMESPACE)
+                    .filter(|_| {
+                        matches!(
+                            self.class,
+                            Class::ExpiredSignature | Class::InvalidSignature
+                        )
+                    })
+            })
             .unwrap_or(class);
         let php = if class.contains('\\') && !class.starts_with('\\') && short == class {
             format!("\\{class}")
