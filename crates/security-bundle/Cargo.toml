@@ -63,11 +63,21 @@ symfony-password-hasher = { path = "../password-hasher" }
 symfony-form = { path = "../form", features = ["dependency-injection"] }
 symfony-property-access = { path = "../property-access", features = ["dependency-injection"] }
 symfony-twig-bridge = { path = "../twig-bridge" }
+# The login throttling services.
+symfony-rate-limiter = { path = "../rate-limiter" }
 # The pool of the expired login link storage (`cache.app`'s child).
 symfony-cache = { path = "../cache", features = ["dependency-injection"] }
 twig = { workspace = true }
 # The CAS token handler's client service (feature `http-client`).
 symfony-http-client = { path = "../http-client", optional = true, features = ["dependency-injection", "data-collector"] }
+
+[build-dependencies]
+# Compiles the templates of the functional tests (tests/fixtures/form_login)
+# with twig-bridge's RoutingExtension and LogoutUrlExtension.
+twig = { workspace = true }
+symfony-twig-bridge = { path = "../twig-bridge" }
+symfony-routing = { path = "../routing" }
+symfony-security-http = { path = "../security-http" }
 
 [dev-dependencies]
 # SecurityTest's mock event dispatcher.
@@ -95,6 +105,9 @@ symfony-deprecation-contracts = { workspace = true }
 md-5 = "0.11.0"
 symfony-browser-kit = { path = "../browser-kit" }
 symfony-dotenv = { path = "../dotenv" }
+# The StandardFormLogin test case's TwigBundle, and the crawler of its pages.
+symfony-twig-bundle = { path = "../twig-bundle" }
+symfony-dom-crawler = { path = "../dom-crawler" }
 
 [lints]
 workspace = true

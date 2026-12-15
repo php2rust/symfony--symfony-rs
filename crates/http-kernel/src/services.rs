@@ -191,9 +191,9 @@ fn add(
     registry.add_class(metadata);
 }
 
-/// The class's metadata with the static method `name` implemented by
-/// `f`.
-fn add_static(
+/// Declares to `registry` the static method `name` of `class`,
+/// implemented by `f`.
+pub fn add_static(
     registry: &mut ClassRegistry,
     class: &str,
     name: &str,
@@ -1167,6 +1167,13 @@ pub fn renderer_debug(value: &Value) -> Option<Debug> {
         RendererClosure::Debug(debug) => Some(debug),
         RendererClosure::OutputBuffer(_) => None,
     }
+}
+
+/// A `\Closure` that gives `debug`, as `HtmlErrorRenderer::isDebug()`
+/// gives: for another class's `isDebug()` factory
+/// (`TwigErrorRenderer`'s).
+pub fn renderer_debug_value(debug: Debug) -> Value {
+    Value::new_object(RendererClosureObject(RendererClosure::Debug(debug)))
 }
 
 fn renderer_closure(value: &Value) -> Option<RendererClosure> {

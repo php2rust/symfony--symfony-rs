@@ -9,7 +9,8 @@
 //! than an array fails as PHP's `array` property does.
 //!
 //! `unserialize($data, ['allowed_classes' => true])` creates `stdClass`
-//! objects; objects of other classes come back as
+//! objects and those of the classes [`register_classes`] adds (as PHP's
+//! autoloader finds a class); objects of other classes come back as
 //! `__PHP_Incomplete_Class` (php-value creates only the classes it is
 //! told of).
 //!
@@ -17,7 +18,7 @@
 //!
 //! Upstream: symfony/http-foundation Session/Storage/MockFileSessionStorage.php
 
-use std::sync::Arc;
+use std::sync::{Arc, LazyLock, PoisonError, RwLock};
 
 use php_value::constants::Registry;
 use php_value::serialize::{Classes, serialize, unserialize};
@@ -31,6 +32,22 @@ use super::session_storage_interface::SessionStorageInterface;
 use crate::exception::{Class, Error, Result};
 use crate::session::Data;
 use crate::session::session_bag_interface::SessionBagInterface;
+
+/// What adds classes to the table a session file is unserialized with.
+pub type AddClasses = fn(&mut Classes);
+
+/// The classes of other crates that `read()` can create.
+static MORE_CLASSES: LazyLock<RwLock<Vec<AddClasses>>> = LazyLock::new(|| RwLock::new(Vec::new()));
+
+/// Lets a session file hold objects of the classes `add` adds (a
+/// security exception that a login failure stores, as PHP's autoloader
+/// finds every class).
+pub fn register_classes(add: AddClasses) {
+    let mut more = MORE_CLASSES.write().unwrap_or_else(PoisonError::into_inner);
+    if !more.iter().any(|a| std::ptr::fn_addr_eq(*a, add)) {
+        more.push(add);
+    }
+}
 
 /// `new MockFileSessionStorage($savePath, $name, $metaBag)`.
 #[derive(Debug)]
@@ -102,6 +119,13 @@ impl MockFileSessionStorage {
         let data = if Value::String(contents.clone().into()).is_truthy() {
             let mut classes = Classes::new();
             classes.allow("stdClass");
+            for add in MORE_CLASSES
+                .read()
+                .unwrap_or_else(PoisonError::into_inner)
+                .iter()
+            {
+                add(&mut classes);
+            }
             match unserialize(&contents, &classes, &Registry::default()) {
                 Some(Value::Array(array)) => Data::from_array(&array),
                 other => {

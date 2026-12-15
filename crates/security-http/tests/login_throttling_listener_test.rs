@@ -52,7 +52,8 @@ fn factory(limit: i64) -> RateLimiterFactory {
 #[fixture]
 fn case() -> Case {
     let request_stack = RequestStack::new([]);
-    let limiter = DefaultLoginRateLimiter::new(factory(6), factory(3), "$3cre7").unwrap();
+    let limiter =
+        DefaultLoginRateLimiter::new(Arc::new(factory(6)), Arc::new(factory(3)), "$3cre7").unwrap();
 
     Case {
         listener: LoginThrottlingListener::new(request_stack.clone(), Arc::new(limiter)),

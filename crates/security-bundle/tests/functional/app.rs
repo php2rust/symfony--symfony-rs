@@ -48,7 +48,19 @@ pub const APP_KERNEL: &str = "Symfony\\Bundle\\SecurityBundle\\Tests\\Functional
 
 /// The test classes PHP's recordings are of, by the file name of their
 /// recording.
-const RECORDINGS: [(&str, &str); 12] = [
+const RECORDINGS: [(&str, &str); 15] = [
+    (
+        "FormLoginTest",
+        include_str!("../data/functional/FormLoginTest.json"),
+    ),
+    (
+        "AuthenticationCommencingTest",
+        include_str!("../data/functional/AuthenticationCommencingTest.json"),
+    ),
+    (
+        "SecurityRoutingIntegrationTest",
+        include_str!("../data/functional/SecurityRoutingIntegrationTest.json"),
+    ),
     (
         "AccessTokenTest",
         include_str!("../data/functional/AccessTokenTest.json"),
@@ -182,7 +194,9 @@ fn validator_files(root: &str, data: &Json) {
 /// The resource directories of the installed packages that a kernel
 /// reads (upstream's, as installed): the translations of
 /// symfony/validator, symfony/form and symfony/security-core, which the
-/// translator registers, and the test bundles' resources.
+/// translator registers, the test bundles' resources, and the views of
+/// symfony/twig-bridge (the form themes' directory, which `TwigBundle`
+/// adds to the loader).
 fn resource_dirs(root: &str) {
     let upstream = Path::new(UPSTREAM_APP).join("../../../..");
     for (package, dir) in [
@@ -190,6 +204,7 @@ fn resource_dirs(root: &str) {
         ("form", "Resources/translations"),
         ("security-core", "Resources/translations"),
         ("security-bundle", "Tests/Functional/Bundle"),
+        ("twig-bridge", "Resources/views"),
     ] {
         let source = upstream.join(format!("{package}/{dir}"));
         let target = format!("{root}/vendor/symfony/{package}/{dir}");
@@ -242,6 +257,17 @@ fn classes(root: &str, data: &Json) -> ClassRegistry {
     resource_dirs(root);
     registry.adopt_implementations(&symfony_framework_bundle::run_time_classes());
     registry.adopt_implementations(&symfony_security_bundle::run_time_classes());
+    let mut twig_bundle = ClassRegistry::new();
+    symfony_twig_bundle::register_classes(&mut twig_bundle);
+    symfony_twig_bundle::services::register_classes(&mut twig_bundle);
+    symfony_twig_bundle::bridge_services::register_classes(&mut twig_bundle);
+    symfony_twig_bundle::form_services::register_classes(&mut twig_bundle);
+    registry.adopt_implementations(&twig_bundle);
+    // Twig makes its escaper runtime at the first render, after PHP's
+    // recording of the declared classes.
+    if let Some(escaper) = twig_bundle.class("Twig\\Runtime\\EscaperRuntime") {
+        registry.add_implementation((*escaper).clone());
+    }
     symfony_dependency_injection::env_var_classes::register_classes(&mut registry);
     symfony_dependency_injection::service_locator::register_classes(&mut registry);
     bundles::register_services(&mut registry);
@@ -376,6 +402,7 @@ impl KernelSubclass for AppKernelSubclass {
                 match bundle.trim_end_matches(',') {
                     "FrameworkBundle()" => Ok(Arc::new(FrameworkBundle::new(platform(self.data)))),
                     "SecurityBundle()" => Ok(Arc::new(SecurityBundle::new())),
+                    "TwigBundle()" => Ok(Arc::new(symfony_twig_bundle::TwigBundle::new())),
                     other => other
                         .strip_suffix("()")
                         .and_then(bundles::named)

@@ -14,7 +14,7 @@ use std::sync::Arc;
 use php_value::constants::Registry;
 use php_value::date_interval::DateInterval;
 use php_value::object::GenericObject;
-use php_value::serialize::{Classes, unserialize};
+use php_value::serialize::{Classes, Constructor, unserialize};
 use php_value::value::new_object;
 use php_value::{Key, Object, PhpArray, PhpString, Value};
 
@@ -36,6 +36,7 @@ fn cast_to<T: LimiterStateInterface + Clone>(object: &Object) -> Option<State> {
 #[derive(Clone)]
 pub struct StateClasses {
     classes: Classes,
+    constructors: Vec<(String, Constructor)>,
     casts: Vec<Cast>,
 }
 
@@ -57,9 +58,10 @@ impl StateClasses {
     pub fn new() -> Self {
         let mut classes = Self {
             classes: Classes::new(),
+            constructors: Vec::new(),
             casts: Vec::new(),
         };
-        classes.classes.allow_with(
+        classes.allow(
             DateInterval::CLASS,
             Arc::new(|properties: PhpArray| match date_interval(&properties) {
                 Some(interval) => new_object(interval),
@@ -84,7 +86,7 @@ impl StateClasses {
         unserialize: fn(&PhpArray) -> Option<T>,
     ) -> &mut Self {
         let name = class.to_owned();
-        self.classes.allow_with(
+        self.allow(
             class,
             Arc::new(move |properties: PhpArray| match unserialize(&properties) {
                 Some(state) => new_object(state),
@@ -93,6 +95,18 @@ impl StateClasses {
         );
         self.casts.push(cast_to::<T>);
         self
+    }
+
+    fn allow(&mut self, class: &str, constructor: Constructor) {
+        self.classes.allow_with(class, Arc::clone(&constructor));
+        self.constructors.push((class.to_owned(), constructor));
+    }
+
+    /// The listed classes with their `__unserialize()`: for another
+    /// `unserialize()` that reads states back (a cache pool's
+    /// marshaller).
+    pub fn constructors(&self) -> &[(String, Constructor)] {
+        &self.constructors
     }
 
     /// The state a value holds, when it is an object of a listed class.
