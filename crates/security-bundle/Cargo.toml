@@ -38,6 +38,10 @@ symfony-http-kernel = { path = "../http-kernel" }
 symfony-security-core = { path = "../security-core", features = ["event-dispatcher", "expression-language", "http-foundation"] }
 # ExposeSecurityLevel; the firewall and its listeners.
 symfony-security-http = { path = "../security-http" }
+# The Security helper: the logout CSRF check.
+symfony-security-csrf = { path = "../security-csrf" }
+# The Security helper's container (`Psr\Container\ContainerInterface`).
+psr-container = { workspace = true }
 # The services of password_hasher.php (password hasher, form
 # PasswordHasher extension) and templating_twig.php (twig-bridge's
 # LogoutUrlExtension and SecurityExtension).
@@ -48,6 +52,8 @@ symfony-twig-bridge = { path = "../twig-bridge" }
 twig = { workspace = true }
 
 [dev-dependencies]
+# SecurityTest's mock event dispatcher.
+symfony-event-dispatcher-contracts = { path = "../event-dispatcher-contracts" }
 rstest = "0.26.1"
 # Reading the oracle's vectors (tests/data/extension.json).
 php-value = { workspace = true, features = ["vectors"] }

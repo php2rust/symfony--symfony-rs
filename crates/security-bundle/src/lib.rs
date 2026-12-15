@@ -18,9 +18,11 @@ mod php;
 pub mod resources;
 pub mod security;
 mod security_bundle;
+pub mod security_helper;
 pub mod services;
 
 pub use security_bundle::SecurityBundle;
+pub use security_helper::Security;
 
 /// The Rust constructors of the security services that a request uses
 /// (see [`services`]). `SecurityBundle::build()` gives them to the

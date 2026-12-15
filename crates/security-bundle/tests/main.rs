@@ -20,3 +20,4 @@ mod extension_recorded;
 mod in_memory_factory_test;
 mod main_configuration_test;
 mod security;
+mod security_test;

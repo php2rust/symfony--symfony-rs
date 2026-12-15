@@ -65,7 +65,7 @@ Resources/config/security_listeners.php	-	144	ported	crates/security-bundle/src/
 Resources/config/security_role_hierarchy_dump_command.php	-	11	ported	crates/security-bundle/src/resources/config/security_role_hierarchy_dump_command.rs
 Resources/config/templating_twig.php	-	18	ported	crates/security-bundle/src/resources/config/templating_twig.rs
 Routing/LogoutRouteLoader.php	LogoutRouteLoader	28	pending	
-Security.php	Security	169	pending	
+Security.php	Security	169	ported	crates/security-bundle/src/security_helper.rs
 Security/FirewallAwareTrait.php	FirewallAwareTrait	29	pending	
 Security/FirewallConfig.php	FirewallConfig	72	ported	crates/security-bundle/src/security/firewall_config.rs
 Security/FirewallContext.php	FirewallContext	30	ported	crates/security-bundle/src/security/firewall_context.rs

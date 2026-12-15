@@ -3900,6 +3900,7 @@ crates/security-bundle/src/security/firewall_context.rs	symfony/security-bundle	
 crates/security-bundle/src/security/firewall_map.rs	symfony/security-bundle	Security/FirewallMap.php	31993005911620056ea14e282b9c5cb11223ea6c
 crates/security-bundle/src/security/lazy_firewall_context.rs	symfony/security-bundle	Security/LazyFirewallContext.php	31993005911620056ea14e282b9c5cb11223ea6c
 crates/security-bundle/src/security_bundle.rs	symfony/security-bundle	SecurityBundle.php	31993005911620056ea14e282b9c5cb11223ea6c
+crates/security-bundle/src/security_helper.rs	symfony/security-bundle	Security.php	31993005911620056ea14e282b9c5cb11223ea6c
 crates/security-bundle/tests/abstract_factory_test.rs	symfony/security-bundle	Tests/DependencyInjection/Security/Factory/AbstractFactoryTest.php	31993005911620056ea14e282b9c5cb11223ea6c
 crates/security-bundle/tests/compiler/add_expression_language_providers_pass_test.rs	symfony/security-bundle	Tests/DependencyInjection/Compiler/AddExpressionLanguageProvidersPassTest.php	31993005911620056ea14e282b9c5cb11223ea6c
 crates/security-bundle/tests/compiler/add_security_voters_pass_test.rs	symfony/security-bundle	Tests/DependencyInjection/Compiler/AddSecurityVotersPassTest.php	31993005911620056ea14e282b9c5cb11223ea6c
@@ -3914,6 +3915,7 @@ crates/security-bundle/tests/security/firewall_config_test.rs	symfony/security-b
 crates/security-bundle/tests/security/firewall_context_test.rs	symfony/security-bundle	Tests/Security/FirewallContextTest.php	31993005911620056ea14e282b9c5cb11223ea6c
 crates/security-bundle/tests/security/firewall_map_test.rs	symfony/security-bundle	Tests/Security/FirewallMapTest.php	31993005911620056ea14e282b9c5cb11223ea6c
 crates/security-bundle/tests/security/lazy_firewall_context_test.rs	symfony/security-bundle	Tests/Security/LazyFirewallContextTest.php	31993005911620056ea14e282b9c5cb11223ea6c
+crates/security-bundle/tests/security_test.rs	symfony/security-bundle	Tests/SecurityTest.php	31993005911620056ea14e282b9c5cb11223ea6c
 crates/security-core/src/authentication/authentication_trust_resolver.rs	symfony/security-core	Authentication/AuthenticationTrustResolver.php	41968f1068f89edf881ef4ae0e691e0d9dd5d448
 crates/security-core/src/authentication/authentication_trust_resolver.rs	symfony/security-core	Authentication/AuthenticationTrustResolverInterface.php	41968f1068f89edf881ef4ae0e691e0d9dd5d448
 crates/security-core/src/authentication/remember_me/cache_token_verifier.rs	symfony/security-core	Authentication/RememberMe/CacheTokenVerifier.php	41968f1068f89edf881ef4ae0e691e0d9dd5d448

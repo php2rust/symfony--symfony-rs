@@ -306,19 +306,19 @@ Tests/Security/FirewallMapTest.php	FirewallMapTest::testGetListenersWithEmptyMap
 Tests/Security/FirewallMapTest.php	FirewallMapTest::testGetListenersWithInvalidParameter	ported	crates/security-bundle/tests/security/firewall_map_test.rs::testGetListenersWithInvalidParameter
 Tests/Security/LazyFirewallContextTest.php	LazyFirewallContextTest::testPostRequestWithOnlyLazyAuthenticatorsIsHandledLazily	ported	crates/security-bundle/tests/security/lazy_firewall_context_test.rs::testPostRequestWithOnlyLazyAuthenticatorsIsHandledLazily
 Tests/Security/UserAuthenticatorTest.php	UserAuthenticatorTest::testThrowsLogicExceptionIfCurrentRequestIsNull	pending	
-Tests/SecurityTest.php	SecurityTest::testAccessDecision	pending	
-Tests/SecurityTest.php	SecurityTest::testAccessDecisionForUser	pending	
-Tests/SecurityTest.php	SecurityTest::testGetFirewallConfig	pending	
-Tests/SecurityTest.php	SecurityTest::testGetToken	pending	
-Tests/SecurityTest.php	SecurityTest::testGetUser	pending	
-Tests/SecurityTest.php	SecurityTest::testIsGranted	pending	
-Tests/SecurityTest.php	SecurityTest::testLogin	pending	
-Tests/SecurityTest.php	SecurityTest::testLoginFailsWhenTooManyAuthenticatorsFound	pending	
-Tests/SecurityTest.php	SecurityTest::testLoginReturnsAuthenticatorResponse	pending	
-Tests/SecurityTest.php	SecurityTest::testLoginWithoutAuthenticatorThrows	pending	
-Tests/SecurityTest.php	SecurityTest::testLoginWithoutRequestContext	pending	
-Tests/SecurityTest.php	SecurityTest::testLogout	pending	
-Tests/SecurityTest.php	SecurityTest::testLogoutWithResponse	pending	
-Tests/SecurityTest.php	SecurityTest::testLogoutWithValidCsrf	pending	
-Tests/SecurityTest.php	SecurityTest::testLogoutWithoutFirewall	pending	
-Tests/SecurityTest.php	SecurityTest::testLogoutWithoutRequestContext	pending	
+Tests/SecurityTest.php	SecurityTest::testAccessDecision	ported	crates/security-bundle/tests/security_test.rs::testAccessDecision
+Tests/SecurityTest.php	SecurityTest::testAccessDecisionForUser	ported	crates/security-bundle/tests/security_test.rs::testAccessDecisionForUser
+Tests/SecurityTest.php	SecurityTest::testGetFirewallConfig	ported	crates/security-bundle/tests/security_test.rs::testGetFirewallConfig
+Tests/SecurityTest.php	SecurityTest::testGetToken	ported	crates/security-bundle/tests/security_test.rs::testGetToken
+Tests/SecurityTest.php	SecurityTest::testGetUser	ported	crates/security-bundle/tests/security_test.rs::testGetUser
+Tests/SecurityTest.php	SecurityTest::testIsGranted	ported	crates/security-bundle/tests/security_test.rs::testIsGranted
+Tests/SecurityTest.php	SecurityTest::testLogin	ported	crates/security-bundle/tests/security_test.rs::testLogin
+Tests/SecurityTest.php	SecurityTest::testLoginFailsWhenTooManyAuthenticatorsFound	ported	crates/security-bundle/tests/security_test.rs::testLoginFailsWhenTooManyAuthenticatorsFound
+Tests/SecurityTest.php	SecurityTest::testLoginReturnsAuthenticatorResponse	ported	crates/security-bundle/tests/security_test.rs::testLoginReturnsAuthenticatorResponse
+Tests/SecurityTest.php	SecurityTest::testLoginWithoutAuthenticatorThrows	ported	crates/security-bundle/tests/security_test.rs::testLoginWithoutAuthenticatorThrows
+Tests/SecurityTest.php	SecurityTest::testLoginWithoutRequestContext	ported	crates/security-bundle/tests/security_test.rs::testLoginWithoutRequestContext
+Tests/SecurityTest.php	SecurityTest::testLogout	ported	crates/security-bundle/tests/security_test.rs::testLogout
+Tests/SecurityTest.php	SecurityTest::testLogoutWithResponse	ported	crates/security-bundle/tests/security_test.rs::testLogoutWithResponse
+Tests/SecurityTest.php	SecurityTest::testLogoutWithValidCsrf	ported	crates/security-bundle/tests/security_test.rs::testLogoutWithValidCsrf
+Tests/SecurityTest.php	SecurityTest::testLogoutWithoutFirewall	ported	crates/security-bundle/tests/security_test.rs::testLogoutWithoutFirewall
+Tests/SecurityTest.php	SecurityTest::testLogoutWithoutRequestContext	ported	crates/security-bundle/tests/security_test.rs::testLogoutWithoutRequestContext
