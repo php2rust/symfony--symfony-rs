@@ -21,6 +21,7 @@ use symfony_security_core::authorization::voter::voter_interface::{
     CacheableVoterInterface, Vote, VoterInterface,
 };
 use symfony_security_core::user::UserRef;
+use symfony_security_core::user::chain_user_provider::ChainUserProvider;
 use symfony_security_core::user::user_provider_interface::UserProviderInterface;
 use symfony_security_http::firewall::FirewallListenerInterface;
 
@@ -232,6 +233,74 @@ impl UserProviderInterface for LazyUserProvider {
             "Symfony\\Component\\Security\\Core\\User\\UserProviderInterface",
             |provider| provider.class(),
         )
+    }
+}
+
+/// `ChainUserProvider` over an iterable of user providers: the iterable
+/// is read when the chain is first used (its count cannot be read while
+/// the chain is being made), each provider when the chain first asks it.
+pub struct LazyChainUserProvider {
+    providers: Iterable,
+    chain: OnceLock<Result<ChainUserProvider, Error>>,
+}
+
+impl LazyChainUserProvider {
+    /// The chain of the providers of `providers`.
+    pub const fn new(providers: Iterable) -> Self {
+        Self {
+            providers,
+            chain: OnceLock::new(),
+        }
+    }
+
+    fn chain(&self) -> &Result<ChainUserProvider, Error> {
+        self.chain.get_or_init(|| {
+            LazyUserProvider::all(&self.providers)
+                .map(ChainUserProvider::new)
+                .map_err(|e| security_error(&e))
+        })
+    }
+}
+
+impl UserProviderInterface for LazyChainUserProvider {
+    fn refresh_user(&self, user: &UserRef) -> Result<UserRef, Error> {
+        match self.chain() {
+            Ok(chain) => chain.refresh_user(user),
+            Err(e) => Err(e.clone()),
+        }
+    }
+
+    fn supports_class(&self, class: &str) -> bool {
+        self.chain()
+            .as_ref()
+            .is_ok_and(|chain| chain.supports_class(class))
+    }
+
+    fn load_user_by_identifier(&self, identifier: &str) -> Result<UserRef, Error> {
+        match self.chain() {
+            Ok(chain) => chain.load_user_by_identifier(identifier),
+            Err(e) => Err(e.clone()),
+        }
+    }
+
+    fn class(&self) -> &'static str {
+        "Symfony\\Component\\Security\\Core\\User\\ChainUserProvider"
+    }
+
+    fn as_password_upgrader(
+        &self,
+    ) -> Option<
+        &dyn symfony_security_core::user::password_upgrader_interface::PasswordUpgraderInterface,
+    > {
+        self.chain().as_ref().ok()?.as_password_upgrader()
+    }
+
+    fn as_attributes_based(
+        &self,
+    ) -> Option<
+        &dyn symfony_security_core::user::user_provider_interface::AttributesBasedUserProviderInterface,
+    >{
+        self.chain().as_ref().ok()?.as_attributes_based()
     }
 }
 

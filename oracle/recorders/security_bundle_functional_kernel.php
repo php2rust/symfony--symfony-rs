@@ -206,6 +206,36 @@ $cases = [
             ]],
         ],
     ],
+    'AuthenticatorTest' => [
+        'scenarios' => [
+            'testFirewallUserProvider #0' => ['Authenticator', 'firewall_user_provider.yml', [['request', 'GET', '/profile', [], ['HTTP_X-USER-EMAIL' => 'jane@example.org']]]],
+            'testFirewallUserProvider #1' => ['Authenticator', 'firewall_user_provider.yml', [['request', 'GET', '/profile', [], ['HTTP_X-USER-EMAIL' => 'john@example.org']]]],
+            'testWithoutUserProvider #0' => ['Authenticator', 'no_user_provider.yml', [['request', 'GET', '/profile', [], ['HTTP_X-USER-EMAIL' => 'jane@example.org']]]],
+            'testWithoutUserProvider #1' => ['Authenticator', 'no_user_provider.yml', [['request', 'GET', '/profile', [], ['HTTP_X-USER-EMAIL' => 'john@example.org']]]],
+            'testLoginUsersWithMultipleFirewalls #0' => ['Authenticator', 'multiple_firewall_user_provider.yml', [
+                ['request', 'GET', '/main/login/check', [], []],
+                ['request', 'POST', '/main/login/check', ['_username' => 'jane@example.org', '_password' => 'test'], []],
+                ['request', 'GET', '/main/user_profile', [], []],
+            ]],
+            'testLoginUsersWithMultipleFirewalls #1' => ['Authenticator', 'multiple_firewall_user_provider.yml', [
+                ['request', 'GET', '/main/login/check', [], []],
+                ['request', 'POST', '/custom/login/check', ['_username' => 'john@example.org', '_password' => 'test'], []],
+                ['request', 'GET', '/custom/user_profile', [], []],
+            ]],
+            'testMultipleFirewalls' => ['Authenticator', 'multiple_firewalls.yml', [
+                ['request', 'POST', '/firewall1/login', ['_username' => 'jane@example.org', '_password' => 'test'], []],
+                ['request', 'GET', '/firewall2/profile', [], []],
+            ]],
+            'testCustomSuccessHandler' => ['Authenticator', 'custom_handlers.yml', [
+                ['request', 'POST', '/firewall1/login', ['_username' => 'jane@example.org', '_password' => 'test'], []],
+                ['request', 'POST', '/firewall1/dummy_login', ['_username' => 'jane@example.org', '_password' => 'test'], []],
+            ]],
+            'testCustomFailureHandler' => ['Authenticator', 'custom_handlers.yml', [
+                ['request', 'POST', '/firewall1/login', ['_username' => 'jane@example.org', '_password' => 'wrong'], []],
+                ['request', 'POST', '/firewall1/dummy_login', ['_username' => 'jane@example.org', '_password' => 'wrong'], []],
+            ]],
+        ],
+    ],
 ];
 $testClass = $argv[1] ?? '';
 if (!isset($cases[$testClass])) {

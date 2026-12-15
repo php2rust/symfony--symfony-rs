@@ -167,6 +167,13 @@ pub(crate) fn ref_value(id: &str) -> Value {
 }
 
 impl SecurityExtension {
+    /// `$extension instanceof SecurityExtension`: the extension, when it
+    /// is the security one (a bundle's `build()` adds its factories to
+    /// `$container->getExtension('security')`).
+    pub fn of(extension: &dyn ExtensionInterface) -> Option<&Self> {
+        extension.as_any()?.downcast_ref()
+    }
+
     /// `new SecurityExtension()`.
     pub fn new() -> Self {
         Self {
@@ -1810,6 +1817,10 @@ impl ExtensionInterface for SecurityExtension {
     /// `getAlias()`: "security", by the naming convention.
     fn get_alias(&self) -> String {
         "security".to_owned()
+    }
+
+    fn as_any(&self) -> Option<&dyn std::any::Any> {
+        Some(self)
     }
 
     /// `prepend()`: the factories that prepend configuration.
