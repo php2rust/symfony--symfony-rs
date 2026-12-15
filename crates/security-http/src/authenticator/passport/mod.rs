@@ -26,6 +26,8 @@ pub struct Passport {
     /// The badges by class, in the order they were added.
     badges: Vec<(String, BadgeRef)>,
     attributes: PhpArray,
+    /// Whether it is a `SelfValidatingPassport`.
+    self_validating: bool,
 }
 
 impl Passport {
@@ -46,12 +48,20 @@ impl Passport {
 
     /// `new SelfValidatingPassport($userBadge, $badges)`.
     pub fn self_validating(user_badge: UserBadge, badges: Vec<BadgeRef>) -> Self {
-        let mut passport = Self::default();
+        let mut passport = Self {
+            self_validating: true,
+            ..Self::default()
+        };
         passport.add_badge(Arc::new(user_badge), None);
         for badge in badges {
             passport.add_badge(badge, None);
         }
         passport
+    }
+
+    /// `$passport instanceof SelfValidatingPassport`.
+    pub const fn is_self_validating(&self) -> bool {
+        self.self_validating
     }
 
     /// `getUser()`: the user badge's user, kept once loaded.

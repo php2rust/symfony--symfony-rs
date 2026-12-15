@@ -12,6 +12,7 @@
 struct ReadmeExample;
 
 pub mod access_map;
+pub mod access_token;
 pub mod attribute;
 pub mod authentication;
 pub mod authenticator;
@@ -27,6 +28,7 @@ pub mod http_utils;
 pub mod impersonate;
 pub mod logout;
 pub mod parameter_bag_utils;
+pub mod remember_me;
 pub mod security_events;
 pub mod security_request_attributes;
 pub mod session;

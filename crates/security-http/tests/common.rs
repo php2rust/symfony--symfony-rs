@@ -147,6 +147,9 @@ pub struct RecordingSession {
     pub migrations: Mutex<Vec<bool>>,
     /// `invalidate()` calls.
     pub invalidations: Mutex<usize>,
+    /// `get($name)`, `set($name, $value)` and `remove($name)` calls:
+    /// method, name and the value set (null for the others).
+    pub calls: Mutex<Vec<(&'static str, String, Value)>>,
 }
 
 impl RecordingSession {
@@ -155,6 +158,7 @@ impl RecordingSession {
             inner: mock_session(),
             migrations: Mutex::default(),
             invalidations: Mutex::default(),
+            calls: Mutex::default(),
         })
     }
 }
@@ -206,10 +210,18 @@ impl symfony_http_foundation::session::session_interface::SessionInterface for R
     }
 
     fn get(&self, name: &str, default: Value) -> symfony_http_foundation::exception::Result<Value> {
+        self.calls
+            .lock()
+            .unwrap()
+            .push(("get", name.to_owned(), Value::Null));
         self.inner.get(name, default)
     }
 
     fn set(&self, name: &str, value: Value) -> symfony_http_foundation::exception::Result<()> {
+        self.calls
+            .lock()
+            .unwrap()
+            .push(("set", name.to_owned(), value.clone()));
         self.inner.set(name, value)
     }
 
@@ -225,6 +237,10 @@ impl symfony_http_foundation::session::session_interface::SessionInterface for R
     }
 
     fn remove(&self, name: &str) -> symfony_http_foundation::exception::Result<Value> {
+        self.calls
+            .lock()
+            .unwrap()
+            .push(("remove", name.to_owned(), Value::Null));
         self.inner.remove(name)
     }
 
@@ -301,5 +317,67 @@ impl CsrfTokenManagerInterface for MockCsrfTokenManager {
     fn is_token_valid(&self, token: &CsrfToken) -> Result<bool, CsrfError> {
         self.checked.lock().unwrap().push(token.clone());
         Ok(self.valid)
+    }
+}
+
+/// `$request->attributes->get(ResponseListener::COOKIE_ATTR_NAME)`: the
+/// remember-me cookie a handler created.
+pub fn remember_me_cookie(
+    request: &RequestHandle,
+) -> Option<symfony_http_foundation::cookie::Cookie> {
+    request.with(|r| {
+        let name = symfony_security_http::remember_me::response_listener::COOKIE_ATTR_NAME;
+        r.attributes().has(name).then(|| {
+            symfony_http_foundation::cookie_object::CookieObject::cookie(
+                &r.attributes().get(name, Value::Null),
+            )
+            .expect("a cookie")
+        })
+    })
+}
+
+/// `$this->createMock(RememberMeHandlerInterface::class)`: records the
+/// calls; `consumeRememberMeCookie()` gives a new user.
+#[derive(Default)]
+pub struct MockRememberMeHandler {
+    /// The users of `createRememberMeCookie()`.
+    pub created: Mutex<Vec<String>>,
+    /// The details of `consumeRememberMeCookie()`.
+    pub consumed: Mutex<Vec<symfony_security_http::remember_me::RememberMeDetails>>,
+    /// `clearRememberMeCookie()` calls.
+    pub cleared: Mutex<usize>,
+}
+
+impl symfony_security_http::remember_me::RememberMeHandlerInterface for MockRememberMeHandler {
+    fn create_remember_me_cookie(
+        &self,
+        user: &symfony_security_core::user::UserRef,
+    ) -> Result<(), Error> {
+        self.created
+            .lock()
+            .unwrap()
+            .push(user.get_user_identifier());
+        Ok(())
+    }
+
+    fn consume_remember_me_cookie(
+        &self,
+        remember_me_details: &symfony_security_http::remember_me::RememberMeDetails,
+    ) -> Result<symfony_security_core::user::UserRef, Error> {
+        self.consumed
+            .lock()
+            .unwrap()
+            .push(remember_me_details.clone());
+        Ok(Arc::new(symfony_security_core::user::InMemoryUser::new(
+            Some(remember_me_details.get_user_identifier()),
+            None,
+            Vec::new(),
+            true,
+        )?))
+    }
+
+    fn clear_remember_me_cookie(&self) -> Result<(), Error> {
+        *self.cleared.lock().unwrap() += 1;
+        Ok(())
     }
 }

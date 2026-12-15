@@ -1,12 +1,12 @@
 # symfony/security-http at f3733837bb5ac0b0eed6895b14e374892547c97e: upstream file	classes	code lines	status	rust files
 AccessMap.php	AccessMap	20	ported	crates/security-http/src/access_map.rs
 AccessMapInterface.php	AccessMapInterface	6	ported	crates/security-http/src/access_map.rs
-AccessToken/AccessTokenExtractorInterface.php	AccessTokenExtractorInterface	6	pending	
-AccessToken/AccessTokenHandlerInterface.php	AccessTokenHandlerInterface	7	pending	
+AccessToken/AccessTokenExtractorInterface.php	AccessTokenExtractorInterface	6	ported	crates/security-http/src/access_token/mod.rs
+AccessToken/AccessTokenHandlerInterface.php	AccessTokenHandlerInterface	7	ported	crates/security-http/src/access_token/mod.rs
 AccessToken/Cas/Cas2Handler.php	Cas2Handler	57	pending	
-AccessToken/ChainAccessTokenExtractor.php	ChainAccessTokenExtractor	18	pending	
-AccessToken/FormEncodedBodyExtractor.php	FormEncodedBodyExtractor	17	pending	
-AccessToken/HeaderAccessTokenExtractor.php	HeaderAccessTokenExtractor	25	pending	
+AccessToken/ChainAccessTokenExtractor.php	ChainAccessTokenExtractor	18	ported	crates/security-http/src/access_token/chain_access_token_extractor.rs
+AccessToken/FormEncodedBodyExtractor.php	FormEncodedBodyExtractor	17	ported	crates/security-http/src/access_token/form_encoded_body_extractor.rs
+AccessToken/HeaderAccessTokenExtractor.php	HeaderAccessTokenExtractor	25	ported	crates/security-http/src/access_token/header_access_token_extractor.rs
 AccessToken/OAuth2/Oauth2TokenHandler.php	Oauth2TokenHandler	66	pending	
 AccessToken/Oidc/Exception/InvalidSignatureException.php	InvalidSignatureException	9	pending	
 AccessToken/Oidc/Exception/MissingClaimException.php	MissingClaimException	9	pending	
@@ -14,14 +14,14 @@ AccessToken/Oidc/OidcTokenGenerator.php	OidcTokenGenerator	75	pending
 AccessToken/Oidc/OidcTokenHandler.php	OidcTokenHandler	276	pending	
 AccessToken/Oidc/OidcTrait.php	OidcTrait	39	pending	
 AccessToken/Oidc/OidcUserInfoTokenHandler.php	OidcUserInfoTokenHandler	74	pending	
-AccessToken/QueryAccessTokenExtractor.php	QueryAccessTokenExtractor	15	pending	
+AccessToken/QueryAccessTokenExtractor.php	QueryAccessTokenExtractor	15	ported	crates/security-http/src/access_token/query_access_token_extractor.rs
 Attribute/CurrentUser.php	CurrentUser	11	ported	crates/security-http/src/attribute/current_user.rs
 Attribute/IsCsrfTokenValid.php	IsCsrfTokenValid	22	pending	
 Attribute/IsGranted.php	IsGranted	21	ported	crates/security-http/src/attribute/is_granted.rs
 Attribute/IsGrantedContext.php	IsGrantedContext	31	ported	crates/security-http/src/attribute/is_granted_context.rs
 Authentication/AuthenticationFailureHandlerInterface.php	AuthenticationFailureHandlerInterface	8	ported	crates/security-http/src/authentication/authentication_handlers.rs
 Authentication/AuthenticationSuccessHandlerInterface.php	AuthenticationSuccessHandlerInterface	8	ported	crates/security-http/src/authentication/authentication_handlers.rs
-Authentication/AuthenticationUtils.php	AuthenticationUtils	42	pending	
+Authentication/AuthenticationUtils.php	AuthenticationUtils	42	ported	crates/security-http/src/authentication/authentication_utils.rs
 Authentication/AuthenticatorManager.php	AuthenticatorManager	184	ported	crates/security-http/src/authentication/authenticator_manager.rs
 Authentication/AuthenticatorManagerInterface.php	AuthenticatorManagerInterface	9	ported	crates/security-http/src/authentication/authenticator_manager.rs
 Authentication/CustomAuthenticationFailureHandler.php	CustomAuthenticationFailureHandler	19	pending	
@@ -30,18 +30,18 @@ Authentication/DefaultAuthenticationFailureHandler.php	DefaultAuthenticationFail
 Authentication/DefaultAuthenticationSuccessHandler.php	DefaultAuthenticationSuccessHandler	75	ported	crates/security-http/src/authentication/default_authentication_success_handler.rs
 Authentication/ExposeSecurityLevel.php	ExposeSecurityLevel	7	ported	crates/security-http/src/authentication/expose_security_level.rs
 Authentication/UserAuthenticatorInterface.php	UserAuthenticatorInterface	10	ported	crates/security-http/src/authentication/authenticator_manager.rs
-Authenticator/AbstractAuthenticator.php	AbstractAuthenticator	11	pending	
+Authenticator/AbstractAuthenticator.php	AbstractAuthenticator	11	ported	crates/security-http/src/authenticator/abstract_authenticator.rs
 Authenticator/AbstractLoginFormAuthenticator.php	AbstractLoginFormAuthenticator	32	ported	crates/security-http/src/authenticator/abstract_login_form_authenticator.rs
-Authenticator/AbstractPreAuthenticatedAuthenticator.php	AbstractPreAuthenticatedAuthenticator	76	pending	
-Authenticator/AccessTokenAuthenticator.php	AccessTokenAuthenticator	88	pending	
+Authenticator/AbstractPreAuthenticatedAuthenticator.php	AbstractPreAuthenticatedAuthenticator	76	ported	crates/security-http/src/authenticator/abstract_pre_authenticated_authenticator.rs
+Authenticator/AccessTokenAuthenticator.php	AccessTokenAuthenticator	88	ported	crates/security-http/src/authenticator/access_token_authenticator.rs
 Authenticator/AuthenticatorInterface.php	AuthenticatorInterface	14	ported	crates/security-http/src/authentication/authenticator_manager.rs
 Authenticator/Debug/TraceableAuthenticator.php	TraceableAuthenticator	93	ported	crates/security-http/src/authenticator/debug/traceable_authenticator.rs
 Authenticator/Debug/TraceableAuthenticatorManagerListener.php	TraceableAuthenticatorManagerListener	51	ported	crates/security-http/src/authenticator/debug/traceable_authenticator_manager_listener.rs
-Authenticator/FallbackUserLoader.php	FallbackUserLoader	12	pending	
+Authenticator/FallbackUserLoader.php	FallbackUserLoader	12	ported	crates/security-http/src/authenticator/fallback_user_loader.rs
 Authenticator/FormLoginAuthenticator.php	FormLoginAuthenticator	126	ported	crates/security-http/src/authenticator/form_login_authenticator.rs
 Authenticator/HttpBasicAuthenticator.php	HttpBasicAuthenticator	58	ported	crates/security-http/src/authenticator/http_basic_authenticator.rs
 Authenticator/InteractiveAuthenticatorInterface.php	InteractiveAuthenticatorInterface	5	ported	crates/security-http/src/authentication/authenticator_manager.rs crates/security-http/src/authenticator/abstract_login_form_authenticator.rs
-Authenticator/JsonLoginAuthenticator.php	JsonLoginAuthenticator	131	pending	
+Authenticator/JsonLoginAuthenticator.php	JsonLoginAuthenticator	131	ported	crates/security-http/src/authenticator/json_login_authenticator.rs
 Authenticator/LoginLinkAuthenticator.php	LoginLinkAuthenticator	60	pending	
 Authenticator/Passport/Badge/BadgeInterface.php	BadgeInterface	5	ported	crates/security-http/src/authenticator/passport/badge/mod.rs
 Authenticator/Passport/Badge/CsrfTokenBadge.php	CsrfTokenBadge	27	ported	crates/security-http/src/authenticator/passport/badge/csrf_token_badge.rs
@@ -54,10 +54,10 @@ Authenticator/Passport/Credentials/CustomCredentials.php	CustomCredentials	26	po
 Authenticator/Passport/Credentials/PasswordCredentials.php	PasswordCredentials	27	ported	crates/security-http/src/authenticator/passport/credentials/password_credentials.rs
 Authenticator/Passport/Passport.php	Passport	59	ported	crates/security-http/src/authenticator/passport/mod.rs
 Authenticator/Passport/SelfValidatingPassport.php	SelfValidatingPassport	13	ported	crates/security-http/src/authenticator/passport/mod.rs
-Authenticator/RememberMeAuthenticator.php	RememberMeAuthenticator	75	pending	
-Authenticator/RemoteUserAuthenticator.php	RemoteUserAuthenticator	25	pending	
+Authenticator/RememberMeAuthenticator.php	RememberMeAuthenticator	75	ported	crates/security-http/src/authenticator/remember_me_authenticator.rs
+Authenticator/RemoteUserAuthenticator.php	RemoteUserAuthenticator	25	ported	crates/security-http/src/authenticator/remote_user_authenticator.rs
 Authenticator/Token/PostAuthenticationToken.php	PostAuthenticationToken	37	ported	crates/security-http/src/authenticator/token/post_authentication_token.rs
-Authenticator/X509Authenticator.php	X509Authenticator	42	pending	
+Authenticator/X509Authenticator.php	X509Authenticator	42	ported	crates/security-http/src/authenticator/x509_authenticator.rs
 Authorization/AccessDeniedHandlerInterface.php	AccessDeniedHandlerInterface	8	ported	crates/security-http/src/authorization/mod.rs
 Command/OidcTokenGenerateCommand.php	OidcTokenGenerateCommand	96	pending	
 Controller/SecurityTokenValueResolver.php	SecurityTokenValueResolver	27	ported	crates/security-http/src/controller/security_token_value_resolver.rs
@@ -74,7 +74,7 @@ Event/LogoutEvent.php	LogoutEvent	30	ported	crates/security-http/src/event/logou
 Event/SwitchUserEvent.php	SwitchUserEvent	30	pending	
 Event/TokenDeauthenticatedEvent.php	TokenDeauthenticatedEvent	20	ported	crates/security-http/src/event/token_deauthenticated_event.rs
 EventListener/CheckCredentialsListener.php	CheckCredentialsListener	58	ported	crates/security-http/src/event_listener/check_credentials_listener.rs
-EventListener/CheckRememberMeConditionsListener.php	CheckRememberMeConditionsListener	36	pending	
+EventListener/CheckRememberMeConditionsListener.php	CheckRememberMeConditionsListener	36	ported	crates/security-http/src/event_listener/check_remember_me_conditions_listener.rs
 EventListener/ClearSiteDataLogoutListener.php	ClearSiteDataLogoutListener	22	ported	crates/security-http/src/event_listener/clear_site_data_logout_listener.rs
 EventListener/CookieClearingLogoutListener.php	CookieClearingLogoutListener	25	ported	crates/security-http/src/event_listener/cookie_clearing_logout_listener.rs
 EventListener/CsrfProtectionListener.php	CsrfProtectionListener	34	ported	crates/security-http/src/event_listener/csrf_protection_listener.rs
@@ -84,7 +84,7 @@ EventListener/IsCsrfTokenValidAttributeListener.php	IsCsrfTokenValidAttributeLis
 EventListener/IsGrantedAttributeListener.php	IsGrantedAttributeListener	94	ported	crates/security-http/src/event_listener/is_granted_attribute_listener.rs
 EventListener/LoginThrottlingListener.php	LoginThrottlingListener	62	pending	
 EventListener/PasswordMigratingListener.php	PasswordMigratingListener	60	ported	crates/security-http/src/event_listener/password_migrating_listener.rs
-EventListener/RememberMeListener.php	RememberMeListener	46	pending	
+EventListener/RememberMeListener.php	RememberMeListener	46	ported	crates/security-http/src/event_listener/remember_me_listener.rs
 EventListener/SessionLogoutListener.php	SessionLogoutListener	18	ported	crates/security-http/src/event_listener/session_logout_listener.rs
 EventListener/SessionStrategyListener.php	SessionStrategyListener	32	ported	crates/security-http/src/event_listener/session_strategy_listener.rs
 EventListener/UserCheckerListener.php	UserCheckerListener	37	ported	crates/security-http/src/event_listener/user_checker_listener.rs
@@ -114,12 +114,12 @@ LoginLink/LoginLinkNotification.php	LoginLinkNotification	45	pending
 Logout/LogoutUrlGenerator.php	LogoutUrlGenerator	97	ported	crates/security-http/src/logout/logout_url_generator.rs
 ParameterBagUtils.php	ParameterBagUtils	48	ported	crates/security-http/src/parameter_bag_utils.rs
 RateLimiter/DefaultLoginRateLimiter.php	DefaultLoginRateLimiter	40	pending	
-RememberMe/AbstractRememberMeHandler.php	AbstractRememberMeHandler	60	pending	
-RememberMe/PersistentRememberMeHandler.php	PersistentRememberMeHandler	146	pending	
-RememberMe/RememberMeDetails.php	RememberMeDetails	54	pending	
-RememberMe/RememberMeHandlerInterface.php	RememberMeHandlerInterface	9	pending	
-RememberMe/ResponseListener.php	ResponseListener	23	pending	
-RememberMe/SignatureRememberMeHandler.php	SignatureRememberMeHandler	50	pending	
+RememberMe/AbstractRememberMeHandler.php	AbstractRememberMeHandler	60	ported	crates/security-http/src/remember_me/abstract_remember_me_handler.rs
+RememberMe/PersistentRememberMeHandler.php	PersistentRememberMeHandler	146	ported	crates/security-http/src/remember_me/persistent_remember_me_handler.rs
+RememberMe/RememberMeDetails.php	RememberMeDetails	54	ported	crates/security-http/src/remember_me/remember_me_details.rs
+RememberMe/RememberMeHandlerInterface.php	RememberMeHandlerInterface	9	ported	crates/security-http/src/remember_me/remember_me_handler_interface.rs
+RememberMe/ResponseListener.php	ResponseListener	23	ported	crates/security-http/src/remember_me/response_listener.rs
+RememberMe/SignatureRememberMeHandler.php	SignatureRememberMeHandler	50	ported	crates/security-http/src/remember_me/signature_remember_me_handler.rs
 SecurityEvents.php	SecurityEvents	12	ported	crates/security-http/src/security_events.rs
 SecurityRequestAttributes.php	SecurityRequestAttributes	7	ported	crates/security-http/src/security_request_attributes.rs
 Session/SessionAuthenticationStrategy.php	SessionAuthenticationStrategy	36	ported	crates/security-http/src/session/session_authentication_strategy.rs

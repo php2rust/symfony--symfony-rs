@@ -258,3 +258,51 @@ impl symfony_security_http::authentication::AuthenticatorInterface for DummyAuth
         Ok(None)
     }
 }
+
+/// `Tests/Authenticator/InMemoryAccessTokenHandler.php`: the badges of
+/// known access tokens (kept as their user identifiers: a badge is made
+/// at each call).
+#[derive(Debug, Default)]
+pub struct InMemoryAccessTokenHandler {
+    access_tokens: std::sync::Mutex<std::collections::BTreeMap<String, String>>,
+}
+
+impl InMemoryAccessTokenHandler {
+    /// `add($accessToken, new UserBadge($userIdentifier))`.
+    pub fn add(&self, access_token: &str, user_identifier: &str) -> &Self {
+        self.access_tokens
+            .lock()
+            .unwrap()
+            .insert(access_token.to_owned(), user_identifier.to_owned());
+        self
+    }
+}
+
+impl symfony_security_http::access_token::AccessTokenHandlerInterface
+    for InMemoryAccessTokenHandler
+{
+    fn get_user_badge_from(
+        &self,
+        access_token: &str,
+    ) -> Result<symfony_security_http::authenticator::passport::badge::UserBadge, Error> {
+        let Some(user_identifier) = self
+            .access_tokens
+            .lock()
+            .unwrap()
+            .get(access_token)
+            .cloned()
+        else {
+            return Err(Error::new(
+                symfony_security_core::exception::Class::BadCredentials,
+                "Invalid access token or invalid user.",
+            ));
+        };
+
+        symfony_security_http::authenticator::passport::badge::UserBadge::new(
+            &user_identifier,
+            None,
+            None,
+            None,
+        )
+    }
+}

@@ -4373,11 +4373,15 @@ dependencies = [
 name = "symfony-security-http"
 version = "0.1.0"
 dependencies = [
+ "getrandom 0.4.3",
  "php2rust-regex",
  "php2rust-symfony-deprecation-contracts",
  "php2rust-value",
  "psr-log 0.1.0 (git+https://github.com/php2rust/php-fig--log-rs?rev=c57d971657cf942ac05d0a09cc379371640c5c9c)",
  "rstest",
+ "sha2 0.11.2",
+ "subtle",
+ "symfony-cache",
  "symfony-event-dispatcher",
  "symfony-http-foundation",
  "symfony-http-kernel",
@@ -4387,6 +4391,8 @@ dependencies = [
  "symfony-security-core",
  "symfony-security-csrf",
  "symfony-string",
+ "symfony-translation",
+ "symfony-translation-contracts",
 ]
 
 [[package]]
