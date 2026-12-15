@@ -1,0 +1,42 @@
+//! Port of Symfony\Component\Security\Http\AccessToken\AccessTokenExtractorInterface.php
+//! and AccessTokenHandlerInterface.php: where an access token comes from,
+//! and the user it is for.
+//!
+//! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
+//!
+//! Upstream: symfony/security-http AccessToken/AccessTokenExtractorInterface.php AccessToken/AccessTokenHandlerInterface.php
+
+pub mod chain_access_token_extractor;
+pub mod form_encoded_body_extractor;
+pub mod header_access_token_extractor;
+pub mod query_access_token_extractor;
+
+pub use chain_access_token_extractor::ChainAccessTokenExtractor;
+pub use form_encoded_body_extractor::FormEncodedBodyExtractor;
+pub use header_access_token_extractor::HeaderAccessTokenExtractor;
+pub use query_access_token_extractor::QueryAccessTokenExtractor;
+use symfony_http_foundation::request::Request;
+use symfony_http_kernel::exception::Throwable;
+use symfony_security_core::Error;
+
+use crate::authenticator::passport::badge::UserBadge;
+
+/// `interface AccessTokenExtractorInterface`.
+pub trait AccessTokenExtractorInterface: Send + Sync {
+    /// `extractAccessToken($request)`.
+    ///
+    /// # Errors
+    ///
+    /// What reading the request throws.
+    fn extract_access_token(&self, request: &mut Request) -> Result<Option<String>, Throwable>;
+}
+
+/// `interface AccessTokenHandlerInterface`.
+pub trait AccessTokenHandlerInterface: Send + Sync {
+    /// `getUserBadgeFrom($accessToken)`.
+    ///
+    /// # Errors
+    ///
+    /// An `AuthenticationException` when the token is not valid.
+    fn get_user_badge_from(&self, access_token: &str) -> Result<UserBadge, Error>;
+}

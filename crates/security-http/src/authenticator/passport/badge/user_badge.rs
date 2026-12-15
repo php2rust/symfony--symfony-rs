@@ -15,6 +15,7 @@ use symfony_security_core::user::UserRef;
 use symfony_security_core::user::user_provider_interface::UserProviderInterface;
 
 use super::BadgeInterface;
+use crate::authenticator::fallback_user_loader::FallbackUserLoader;
 
 /// `UserBadge::class`.
 pub const CLASS: &str =
@@ -38,6 +39,8 @@ struct State {
     /// The object of a `[$provider, 'loadUserByIdentifier']` or
     /// `$provider->loadUserByIdentifier(...)` loader (its closure `$this`).
     user_loader_provider: Option<Arc<dyn UserProviderInterface>>,
+    /// Whether the loader is a `FallbackUserLoader`.
+    fallback_user_loader: bool,
     user: Option<UserRef>,
     identifier_normalizer: Option<IdentifierNormalizer>,
 }
@@ -78,6 +81,7 @@ impl UserBadge {
                 user_identifier: user_identifier.to_owned(),
                 user_loader,
                 user_loader_provider: None,
+                fallback_user_loader: false,
                 user: None,
                 identifier_normalizer,
             }),
@@ -166,6 +170,28 @@ impl UserBadge {
         let mut state = self.lock();
         state.user_loader = Some(user_loader);
         state.user_loader_provider = None;
+        state.fallback_user_loader = false;
+    }
+
+    /// `new UserBadge($userIdentifier, new FallbackUserLoader($inner))`:
+    /// a badge whose loader is a fallback, which an access token
+    /// authenticator with a user provider replaces.
+    ///
+    /// # Errors
+    ///
+    /// See [`Self::new`].
+    pub fn with_fallback_loader(
+        user_identifier: &str,
+        loader: FallbackUserLoader,
+    ) -> Result<Self, Error> {
+        let badge = Self::new(user_identifier, Some(loader.into_inner()), None, None)?;
+        badge.lock().fallback_user_loader = true;
+        Ok(badge)
+    }
+
+    /// `$userBadge->getUserLoader() instanceof FallbackUserLoader`.
+    pub fn has_fallback_user_loader(&self) -> bool {
+        self.lock().fallback_user_loader
     }
 
     /// `setUserLoader($userProvider->loadUserByIdentifier(...))`: the
@@ -177,6 +203,7 @@ impl UserBadge {
             provider.load_user_by_identifier(identifier).map(Some)
         }));
         state.user_loader_provider = Some(user_provider);
+        state.fallback_user_loader = false;
     }
 
     /// The provider whose `loadUserByIdentifier()` is the loader, when it

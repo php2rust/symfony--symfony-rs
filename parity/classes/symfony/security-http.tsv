@@ -1,12 +1,12 @@
 # symfony/security-http at f3733837bb5ac0b0eed6895b14e374892547c97e: upstream file	classes	code lines	status	rust files
 AccessMap.php	AccessMap	20	ported	crates/security-http/src/access_map.rs
 AccessMapInterface.php	AccessMapInterface	6	ported	crates/security-http/src/access_map.rs
-AccessToken/AccessTokenExtractorInterface.php	AccessTokenExtractorInterface	6	pending	
-AccessToken/AccessTokenHandlerInterface.php	AccessTokenHandlerInterface	7	pending	
+AccessToken/AccessTokenExtractorInterface.php	AccessTokenExtractorInterface	6	ported	crates/security-http/src/access_token/mod.rs
+AccessToken/AccessTokenHandlerInterface.php	AccessTokenHandlerInterface	7	ported	crates/security-http/src/access_token/mod.rs
 AccessToken/Cas/Cas2Handler.php	Cas2Handler	57	pending	
-AccessToken/ChainAccessTokenExtractor.php	ChainAccessTokenExtractor	18	pending	
-AccessToken/FormEncodedBodyExtractor.php	FormEncodedBodyExtractor	17	pending	
-AccessToken/HeaderAccessTokenExtractor.php	HeaderAccessTokenExtractor	25	pending	
+AccessToken/ChainAccessTokenExtractor.php	ChainAccessTokenExtractor	18	ported	crates/security-http/src/access_token/chain_access_token_extractor.rs
+AccessToken/FormEncodedBodyExtractor.php	FormEncodedBodyExtractor	17	ported	crates/security-http/src/access_token/form_encoded_body_extractor.rs
+AccessToken/HeaderAccessTokenExtractor.php	HeaderAccessTokenExtractor	25	ported	crates/security-http/src/access_token/header_access_token_extractor.rs
 AccessToken/OAuth2/Oauth2TokenHandler.php	Oauth2TokenHandler	66	pending	
 AccessToken/Oidc/Exception/InvalidSignatureException.php	InvalidSignatureException	9	pending	
 AccessToken/Oidc/Exception/MissingClaimException.php	MissingClaimException	9	pending	
@@ -14,7 +14,7 @@ AccessToken/Oidc/OidcTokenGenerator.php	OidcTokenGenerator	75	pending
 AccessToken/Oidc/OidcTokenHandler.php	OidcTokenHandler	276	pending	
 AccessToken/Oidc/OidcTrait.php	OidcTrait	39	pending	
 AccessToken/Oidc/OidcUserInfoTokenHandler.php	OidcUserInfoTokenHandler	74	pending	
-AccessToken/QueryAccessTokenExtractor.php	QueryAccessTokenExtractor	15	pending	
+AccessToken/QueryAccessTokenExtractor.php	QueryAccessTokenExtractor	15	ported	crates/security-http/src/access_token/query_access_token_extractor.rs
 Attribute/CurrentUser.php	CurrentUser	11	ported	crates/security-http/src/attribute/current_user.rs
 Attribute/IsCsrfTokenValid.php	IsCsrfTokenValid	22	pending	
 Attribute/IsGranted.php	IsGranted	21	ported	crates/security-http/src/attribute/is_granted.rs
@@ -33,11 +33,11 @@ Authentication/UserAuthenticatorInterface.php	UserAuthenticatorInterface	10	port
 Authenticator/AbstractAuthenticator.php	AbstractAuthenticator	11	ported	crates/security-http/src/authenticator/abstract_authenticator.rs
 Authenticator/AbstractLoginFormAuthenticator.php	AbstractLoginFormAuthenticator	32	ported	crates/security-http/src/authenticator/abstract_login_form_authenticator.rs
 Authenticator/AbstractPreAuthenticatedAuthenticator.php	AbstractPreAuthenticatedAuthenticator	76	ported	crates/security-http/src/authenticator/abstract_pre_authenticated_authenticator.rs
-Authenticator/AccessTokenAuthenticator.php	AccessTokenAuthenticator	88	pending	
+Authenticator/AccessTokenAuthenticator.php	AccessTokenAuthenticator	88	ported	crates/security-http/src/authenticator/access_token_authenticator.rs
 Authenticator/AuthenticatorInterface.php	AuthenticatorInterface	14	ported	crates/security-http/src/authentication/authenticator_manager.rs
 Authenticator/Debug/TraceableAuthenticator.php	TraceableAuthenticator	93	ported	crates/security-http/src/authenticator/debug/traceable_authenticator.rs
 Authenticator/Debug/TraceableAuthenticatorManagerListener.php	TraceableAuthenticatorManagerListener	51	ported	crates/security-http/src/authenticator/debug/traceable_authenticator_manager_listener.rs
-Authenticator/FallbackUserLoader.php	FallbackUserLoader	12	pending	
+Authenticator/FallbackUserLoader.php	FallbackUserLoader	12	ported	crates/security-http/src/authenticator/fallback_user_loader.rs
 Authenticator/FormLoginAuthenticator.php	FormLoginAuthenticator	126	ported	crates/security-http/src/authenticator/form_login_authenticator.rs
 Authenticator/HttpBasicAuthenticator.php	HttpBasicAuthenticator	58	ported	crates/security-http/src/authenticator/http_basic_authenticator.rs
 Authenticator/InteractiveAuthenticatorInterface.php	InteractiveAuthenticatorInterface	5	ported	crates/security-http/src/authentication/authenticator_manager.rs crates/security-http/src/authenticator/abstract_login_form_authenticator.rs
