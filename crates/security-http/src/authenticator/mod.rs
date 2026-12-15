@@ -9,7 +9,9 @@ pub mod debug;
 pub mod form_login_authenticator;
 pub mod http_basic_authenticator;
 pub mod passport;
+pub mod remember_me_authenticator;
 pub mod token;
 
 pub use form_login_authenticator::FormLoginAuthenticator;
 pub use http_basic_authenticator::HttpBasicAuthenticator;
+pub use remember_me_authenticator::RememberMeAuthenticator;

@@ -319,3 +319,49 @@ pub fn remember_me_cookie(
         })
     })
 }
+
+/// `$this->createMock(RememberMeHandlerInterface::class)`: records the
+/// calls; `consumeRememberMeCookie()` gives a new user.
+#[derive(Default)]
+pub struct MockRememberMeHandler {
+    /// The users of `createRememberMeCookie()`.
+    pub created: Mutex<Vec<String>>,
+    /// The details of `consumeRememberMeCookie()`.
+    pub consumed: Mutex<Vec<symfony_security_http::remember_me::RememberMeDetails>>,
+    /// `clearRememberMeCookie()` calls.
+    pub cleared: Mutex<usize>,
+}
+
+impl symfony_security_http::remember_me::RememberMeHandlerInterface for MockRememberMeHandler {
+    fn create_remember_me_cookie(
+        &self,
+        user: &symfony_security_core::user::UserRef,
+    ) -> Result<(), Error> {
+        self.created
+            .lock()
+            .unwrap()
+            .push(user.get_user_identifier());
+        Ok(())
+    }
+
+    fn consume_remember_me_cookie(
+        &self,
+        remember_me_details: &symfony_security_http::remember_me::RememberMeDetails,
+    ) -> Result<symfony_security_core::user::UserRef, Error> {
+        self.consumed
+            .lock()
+            .unwrap()
+            .push(remember_me_details.clone());
+        Ok(Arc::new(symfony_security_core::user::InMemoryUser::new(
+            Some(remember_me_details.get_user_identifier()),
+            None,
+            Vec::new(),
+            true,
+        )?))
+    }
+
+    fn clear_remember_me_cookie(&self) -> Result<(), Error> {
+        *self.cleared.lock().unwrap() += 1;
+        Ok(())
+    }
+}
