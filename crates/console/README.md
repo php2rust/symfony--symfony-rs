@@ -23,6 +23,7 @@ refer to the symfony-rs plan, where this crate came from.
 | Trees: `TreeNode` (string and callable children, `fromValues()` from nested arrays), `TreeStyle` (default, box, double box, compact, light, minimal, rounded, custom prefixes), `TreeHelper::createTree()` and `render()` with cycle detection | `Helper/TreeHelper.php`, `Helper/TreeNode.php`, `Helper/TreeStyle.php` | TreeHelperTest (18 of 18), TreeNodeTest (5 of 5), TreeStyleTest (8 of 8). PHP renders through `RecursiveTreeIterator`; `TreeStyle::prefix()` builds the same prefixes |
 | Progress bars (formats and their `_nomax` variants, placeholders and custom formatters, `sprintf()` specs, redraw frequency and throttling, multi-line formats, narrow terminals, `iterate()`, the OSC 9;4 taskbar progress with `pauseAll()`/`resumeAll()`, which `QuestionHelper::ask()` calls) and progress indicators, on a shared output (`SharedOutput`); console sections (`ConsoleSectionOutput`: clear, overwrite, maximum height, several sections on one stream, a question asked in a section) | `Helper/ProgressBar.php`, `Helper/ProgressIndicator.php`, `Output/ConsoleSectionOutput.php` | ProgressBarTest (76 of 76), ProgressIndicatorTest (12 of 12), ConsoleSectionOutputTest (18 of 18), on a mocked clock as upstream's `time-sensitive` group. `memory_get_usage(true)` (the `%memory%` placeholder) reports 0 |
 | Commands: name, aliases and hidden flag from the name or `#[AsCommand]` (as a value), description, help and `getProcessedHelp()`, usages, synopsis, definition and its merge with the application's, `run()` (bind, `initialize()`, `interact()` when interactive, validate, code or `execute()`), `complete()`, helpers, code from a closure or an object's method with the method- and class-level attribute rules | `Command/Command.php`, `Command/InvokableCommand.php` (plain callables), `Attribute/AsCommand.php` | CommandTest (40 of 43, 3 `n/a`) |
+| Running programs: `ProcessHelper::run()`, `mustRun()`, `wrapCallback()` (the command, its output and its result shown by `DebugFormatterHelper` from the verbosity on; the caller's callback; a `Process` with an environment), on symfony-process | `Helper/ProcessHelper.php`, `Helper/DebugFormatterHelper.php` | ProcessHelperTest (2 of 2, 14 data sets), with a shell stand-in for `php` (`tests/Fixtures/process/php`, PLAN.md decision 29) |
 | Helper sets and the formatter helper (`formatSection()`, `formatBlock()`, `truncate()`) | `Helper/HelperSet.php`, `Helper/HelperInterface.php`, `Helper/FormatterHelper.php` | HelperSetTest (5 of 5), FormatterHelperTest (9 of 9) |
 | StringInput's tokens; NullOutput | `Input/StringInput.php`, `Output/NullOutput.php` | StringInputTest (3 of 3), NullOutputTest (10 of 11, 1 `n/a`); 3,015 `stripcslashes()` calls and 4,000 tokenized strings recorded from PHP |
 | Application's registry: `addCommand()`, `register()`, `get()`, `has()`, `all()`, `find()` with abbreviations, case fallback, ambiguity and alternatives, `getNamespaces()`, `findNamespace()`, a command loader, the default definition and helper set, the name and version, `setDefaultCommand()`, `complete()`; ContainerCommandLoader over a PSR-11 container | `Application.php`, `CommandLoader/CommandLoaderInterface.php`, `CommandLoader/FactoryCommandLoader.php`, `CommandLoader/ContainerCommandLoader.php` | ApplicationTest (140 of 147, 7 `n/a`; 7 of them, an application with a container, in symfony-console-dependency-injection), FactoryCommandLoaderTest (4 of 4), ContainerCommandLoaderTest (4 of 4, in symfony-console-dependency-injection: it uses a real `ServiceLocator`); 2,790 `find()` / `findNamespace()` calls and 8,000 `levenshtein()`, `strnatcasecmp()` and `<=>` calls recorded from PHP |
@@ -117,10 +118,11 @@ refer to the symfony-rs plan, where this crate came from.
   autoloader are `n/a`.
 - Not ported yet (M7): `TraceableValueResolverTest::testTimingsInResolve`
   (its resolver yields from a generator; `resolve()` returns a list
-  here), `ProcessHelperTest` (symfony/process is not ported), and the
-  `completion` command's work: it is registered with its name,
-  definition, help and suggested shells, but running it is refused (it
-  needs Process). The Uid value resolver is symfony-uid's, behind its
+  here), and the `completion` command's work: it is registered with its
+  name, definition, help and suggested shells, but running it is refused
+  (not ported: it prints upstream's `Resources/completion.*` shell
+  scripts, and `--debug` tails the log with Process; no upstream test
+  runs it). The Uid value resolver is symfony-uid's, behind its
   `console` feature, and not among the default resolvers.
 - `_complete`'s debug log (`SYMFONY_COMPLETION_DEBUG`) writes an
   exception as its class and message: this port has no PHP traces.

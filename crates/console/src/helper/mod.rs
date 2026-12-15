@@ -2,6 +2,7 @@
 //!
 //! Upstream: none
 
+pub mod debug_formatter_helper;
 pub mod descriptor_helper;
 pub mod dumper;
 pub mod file_input_helper;
@@ -10,6 +11,7 @@ pub mod formatter_helper;
 pub mod helper;
 pub mod helper_set;
 pub mod output_wrapper;
+pub mod process_helper;
 pub mod progress_bar;
 pub mod progress_indicator;
 pub mod question_helper;

@@ -550,8 +550,8 @@ Tests/Helper/OutputWrapperTest.php	OutputWrapperTest::testBasicWrap	ported	crate
 Tests/Helper/OutputWrapperTest.php	OutputWrapperTest::testWrapBreaksMalformedUtf8LikeValidText	n/a: Console strings are UTF-8 here, so a malformed byte cannot reach it (PLAN.md decision 11)	
 Tests/Helper/OutputWrapperTest.php	OutputWrapperTest::testWrapDoesNotDropBytesOfMalformedUtf8	n/a: Console strings are UTF-8 here, so a malformed byte cannot reach it (PLAN.md decision 11)	
 Tests/Helper/OutputWrapperTest.php	OutputWrapperTest::testWrapKeepsMalformedUtf8	n/a: Console strings are UTF-8 here, so a malformed byte cannot reach it (PLAN.md decision 11)	
-Tests/Helper/ProcessHelperTest.php	ProcessHelperTest::testPassedCallbackIsExecuted	pending	
-Tests/Helper/ProcessHelperTest.php	ProcessHelperTest::testVariousProcessRuns	pending	
+Tests/Helper/ProcessHelperTest.php	ProcessHelperTest::testPassedCallbackIsExecuted	ported	crates/console/tests/process_helper.rs::testPassedCallbackIsExecuted
+Tests/Helper/ProcessHelperTest.php	ProcessHelperTest::testVariousProcessRuns	ported	crates/console/tests/process_helper.rs::testVariousProcessRuns
 Tests/Helper/ProgressBarTest.php	ProgressBarTest::testAddingInstancePlaceholderFormatter	ported	crates/console/tests/progress_bar.rs::testAddingInstancePlaceholderFormatter
 Tests/Helper/ProgressBarTest.php	ProgressBarTest::testAddingPlaceholderFormatter	ported	crates/console/tests/progress_bar.rs::testAddingPlaceholderFormatter
 Tests/Helper/ProgressBarTest.php	ProgressBarTest::testAdvance	ported	crates/console/tests/progress_bar.rs::testAdvance

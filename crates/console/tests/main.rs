@@ -61,6 +61,7 @@ mod map_input_value_resolver;
 mod null_output_formatter;
 mod output;
 mod output_wrapper;
+mod process_helper;
 mod progress_bar;
 mod progress_indicator;
 mod question;

@@ -1,0 +1,32 @@
+#!/bin/sh
+# A stand-in for the `php` program of ProcessHelperTest (PLAN.md decision
+# 29): `php -r CODE` for the PHP code of the test. PHP itself never runs.
+#
+# Upstream: none
+if [ "$1" != "-r" ] || [ "$#" -ne 2 ]; then
+    exit 255
+fi
+case "$2" in
+    'echo 42;')
+        printf '42'
+        ;;
+    "echo '<info>42</info>';")
+        printf '<info>42</info>'
+        ;;
+    "fwrite(STDERR, 'error message');usleep(50000);fwrite(STDOUT, 'out message');exit(252);")
+        printf 'error message' >&2
+        sleep 0.05
+        printf 'out message'
+        exit 252
+        ;;
+    "fwrite(STDERR, 'error message');usleep(500000);fwrite(STDOUT, 'out message');exit(252);")
+        printf 'error message' >&2
+        sleep 0.5
+        printf 'out message'
+        exit 252
+        ;;
+    *)
+        # A parse error ("syntax error"): PHP exits with 255.
+        exit 255
+        ;;
+esac

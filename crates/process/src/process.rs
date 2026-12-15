@@ -504,6 +504,12 @@ impl Process {
         self.0.lock().unwrap_or_else(PoisonError::into_inner)
     }
 
+    /// `spl_object_id($process)`: the same number for the clones of one
+    /// handle while it lives.
+    pub fn object_id(&self) -> usize {
+        Arc::as_ptr(&self.0).addr()
+    }
+
     /// Whether two handles are the same PHP object.
     pub fn same(&self, other: &Self) -> bool {
         Arc::ptr_eq(&self.0, &other.0)

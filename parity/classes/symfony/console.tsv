@@ -95,7 +95,7 @@ Formatter/OutputFormatterStyle.php	OutputFormatterStyle	54	ported	crates/console
 Formatter/OutputFormatterStyleInterface.php	OutputFormatterStyleInterface	10	ported	crates/console/src/formatter/output_formatter_style.rs
 Formatter/OutputFormatterStyleStack.php	OutputFormatterStyleStack	53	ported	crates/console/src/formatter/output_formatter_style_stack.rs
 Formatter/WrappableOutputFormatterInterface.php	WrappableOutputFormatterInterface	5	ported	crates/console/src/formatter/output_formatter.rs
-Helper/DebugFormatterHelper.php	DebugFormatterHelper	56	pending	
+Helper/DebugFormatterHelper.php	DebugFormatterHelper	56	ported	crates/console/src/helper/debug_formatter_helper.rs
 Helper/DescriptorHelper.php	DescriptorHelper	48	ported	crates/console/src/helper/descriptor_helper.rs
 Helper/Dumper.php	Dumper	34	ported	crates/console/src/helper/dumper.rs
 Helper/FileInputHelper.php	FileInputHelper	178	ported	crates/console/src/helper/file_input_helper.rs
@@ -105,7 +105,7 @@ Helper/HelperInterface.php	HelperInterface	7	ported	crates/console/src/helper/he
 Helper/HelperSet.php	HelperSet	35	ported	crates/console/src/helper/helper_set.rs
 Helper/InputAwareHelper.php	InputAwareHelper	11	pending	
 Helper/OutputWrapper.php	OutputWrapper	30	ported	crates/console/src/helper/output_wrapper.rs
-Helper/ProcessHelper.php	ProcessHelper	74	pending	
+Helper/ProcessHelper.php	ProcessHelper	74	ported	crates/console/src/helper/process_helper.rs
 Helper/ProgressBar.php	ProgressBar	508	ported	crates/console/src/helper/progress_bar.rs
 Helper/ProgressIndicator.php	ProgressIndicator	154	ported	crates/console/src/helper/progress_indicator.rs
 Helper/QuestionHelper.php	QuestionHelper	456	ported	crates/console/src/helper/question_helper.rs
