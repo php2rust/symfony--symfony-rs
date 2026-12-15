@@ -237,12 +237,12 @@ Tests/Functional/AccessTokenTest.php	AccessTokenTest::testOidcFailureWithJweEnfo
 Tests/Functional/AccessTokenTest.php	AccessTokenTest::testOidcSuccess	pending	
 Tests/Functional/AccessTokenTest.php	AccessTokenTest::testSelfContainedTokens	pending	
 Tests/Functional/AuthenticationCommencingTest.php	AuthenticationCommencingTest::testAuthenticationIsCommencingIfAccessDeniedExceptionIsWrapped	pending	
-Tests/Functional/AuthenticatorTest.php	AuthenticatorTest::testCustomFailureHandler	pending	
-Tests/Functional/AuthenticatorTest.php	AuthenticatorTest::testCustomSuccessHandler	pending	
-Tests/Functional/AuthenticatorTest.php	AuthenticatorTest::testFirewallUserProvider	pending	
-Tests/Functional/AuthenticatorTest.php	AuthenticatorTest::testLoginUsersWithMultipleFirewalls	pending	
-Tests/Functional/AuthenticatorTest.php	AuthenticatorTest::testMultipleFirewalls	pending	
-Tests/Functional/AuthenticatorTest.php	AuthenticatorTest::testWithoutUserProvider	pending	
+Tests/Functional/AuthenticatorTest.php	AuthenticatorTest::testCustomFailureHandler	ported	crates/security-bundle/tests/functional/authenticator_test.rs::testCustomFailureHandler
+Tests/Functional/AuthenticatorTest.php	AuthenticatorTest::testCustomSuccessHandler	ported	crates/security-bundle/tests/functional/authenticator_test.rs::testCustomSuccessHandler
+Tests/Functional/AuthenticatorTest.php	AuthenticatorTest::testFirewallUserProvider	ported	crates/security-bundle/tests/functional/authenticator_test.rs::testFirewallUserProvider
+Tests/Functional/AuthenticatorTest.php	AuthenticatorTest::testLoginUsersWithMultipleFirewalls	ported	crates/security-bundle/tests/functional/authenticator_test.rs::testLoginUsersWithMultipleFirewalls
+Tests/Functional/AuthenticatorTest.php	AuthenticatorTest::testMultipleFirewalls	ported	crates/security-bundle/tests/functional/authenticator_test.rs::testMultipleFirewalls
+Tests/Functional/AuthenticatorTest.php	AuthenticatorTest::testWithoutUserProvider	ported	crates/security-bundle/tests/functional/authenticator_test.rs::testWithoutUserProvider
 Tests/Functional/AutowiringTypesTest.php	AutowiringTypesTest::testAccessDecisionManagerAutowiring	ported	crates/security-bundle/tests/functional/autowiring_types_test.rs::testAccessDecisionManagerAutowiring
 Tests/Functional/CsrfFormLoginTest.php	CsrfFormLoginTest::testFormLoginAndLogoutWithCsrfTokens	pending	
 Tests/Functional/CsrfFormLoginTest.php	CsrfFormLoginTest::testFormLoginRedirectsToProtectedResourceAfterLogin	pending	

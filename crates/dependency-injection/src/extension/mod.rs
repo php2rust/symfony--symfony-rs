@@ -89,4 +89,12 @@ pub trait ExtensionInterface: Send + Sync {
     fn as_compiler_pass(&self) -> Option<Pass> {
         None
     }
+
+    /// The extension as `Any`, so that code that knows its class can use
+    /// its own methods (PHP's `$container->getExtension('security')
+    /// ->addAuthenticatorFactory(...)`). `None` when the extension does not
+    /// expose itself.
+    fn as_any(&self) -> Option<&dyn std::any::Any> {
+        None
+    }
 }

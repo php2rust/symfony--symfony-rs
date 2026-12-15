@@ -95,7 +95,7 @@ use symfony_security_http::firewall_map::RegisteredListener;
 use symfony_security_http::http_utils::{HttpUtils, UrlGenerator, UrlMatcher};
 use symfony_security_http::logout::LogoutUrlGenerator;
 
-pub use self::lazy::{Iterable, LazyUserProvider, LazyVoter};
+pub use self::lazy::{Iterable, LazyChainUserProvider, LazyUserProvider, LazyVoter};
 pub use self::object::ServiceObject;
 pub use self::router::Router;
 use crate::debug::TraceableFirewallListener;
@@ -124,6 +124,7 @@ const TRUST_RESOLVER_INTERFACES: &[&str] =
     &["Symfony\\Component\\Security\\Core\\Authentication\\AuthenticationTrustResolverInterface"];
 const IN_MEMORY_USER_PROVIDER: &str =
     "Symfony\\Component\\Security\\Core\\User\\InMemoryUserProvider";
+const CHAIN_USER_PROVIDER: &str = "Symfony\\Component\\Security\\Core\\User\\ChainUserProvider";
 const USER_PROVIDER_INTERFACES: &[&str] =
     &["Symfony\\Component\\Security\\Core\\User\\UserProviderInterface"];
 const AUTHENTICATED_VOTER: &str =
@@ -607,6 +608,15 @@ pub fn register_classes(registry: &mut ClassRegistry) {
             .map_err(|e| Error::new(ErrorKind::Other(e.class.name()), e.message))?;
         Ok(ServiceObject::value(
             IN_MEMORY_USER_PROVIDER,
+            USER_PROVIDER_INTERFACES,
+            Arc::new(provider) as Arc<dyn UserProviderInterface>,
+        ))
+    });
+    add(registry, CHAIN_USER_PROVIDER, |arguments| {
+        let providers = iterable(arguments, CHAIN_USER_PROVIDER, 0, "providers")?;
+        let provider = LazyChainUserProvider::new(providers);
+        Ok(ServiceObject::value(
+            CHAIN_USER_PROVIDER,
             USER_PROVIDER_INTERFACES,
             Arc::new(provider) as Arc<dyn UserProviderInterface>,
         ))

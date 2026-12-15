@@ -4,6 +4,8 @@
 //! Upstream: none
 
 mod app;
+mod authenticator_bundle;
+mod authenticator_test;
 mod autowiring_types_test;
 mod bundles;
 mod event_alias_test;
