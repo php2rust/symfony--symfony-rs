@@ -16,7 +16,7 @@ AccessToken/Oidc/OidcTrait.php	OidcTrait	39	pending
 AccessToken/Oidc/OidcUserInfoTokenHandler.php	OidcUserInfoTokenHandler	74	pending	
 AccessToken/QueryAccessTokenExtractor.php	QueryAccessTokenExtractor	15	ported	crates/security-http/src/access_token/query_access_token_extractor.rs
 Attribute/CurrentUser.php	CurrentUser	11	ported	crates/security-http/src/attribute/current_user.rs
-Attribute/IsCsrfTokenValid.php	IsCsrfTokenValid	22	pending	
+Attribute/IsCsrfTokenValid.php	IsCsrfTokenValid	22	ported	crates/security-http/src/attribute/is_csrf_token_valid.rs
 Attribute/IsGranted.php	IsGranted	21	ported	crates/security-http/src/attribute/is_granted.rs
 Attribute/IsGrantedContext.php	IsGrantedContext	31	ported	crates/security-http/src/attribute/is_granted_context.rs
 Authentication/AuthenticationFailureHandlerInterface.php	AuthenticationFailureHandlerInterface	8	ported	crates/security-http/src/authentication/authentication_handlers.rs
@@ -80,7 +80,7 @@ EventListener/CookieClearingLogoutListener.php	CookieClearingLogoutListener	25	p
 EventListener/CsrfProtectionListener.php	CsrfProtectionListener	34	ported	crates/security-http/src/event_listener/csrf_protection_listener.rs
 EventListener/CsrfTokenClearingLogoutListener.php	CsrfTokenClearingLogoutListener	25	ported	crates/security-http/src/event_listener/csrf_token_clearing_logout_listener.rs
 EventListener/DefaultLogoutListener.php	DefaultLogoutListener	25	ported	crates/security-http/src/event_listener/default_logout_listener.rs
-EventListener/IsCsrfTokenValidAttributeListener.php	IsCsrfTokenValidAttributeListener	77	pending	
+EventListener/IsCsrfTokenValidAttributeListener.php	IsCsrfTokenValidAttributeListener	77	ported	crates/security-http/src/event_listener/is_csrf_token_valid_attribute_listener.rs
 EventListener/IsGrantedAttributeListener.php	IsGrantedAttributeListener	94	ported	crates/security-http/src/event_listener/is_granted_attribute_listener.rs
 EventListener/LoginThrottlingListener.php	LoginThrottlingListener	62	pending	
 EventListener/PasswordMigratingListener.php	PasswordMigratingListener	60	ported	crates/security-http/src/event_listener/password_migrating_listener.rs

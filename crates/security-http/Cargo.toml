@@ -50,6 +50,8 @@ symfony-security-core = { path = "../security-core", features = ["http-foundatio
 # CacheTokenVerifier's pool in PersistentRememberMeHandlerTest.
 symfony-cache = { path = "../cache" }
 rstest = "0.26.1"
+# The `Expression` ids of IsCsrfTokenValidAttributeListenerTest.
+symfony-expression-language = { path = "../expression-language" }
 # The translator of JsonLoginAuthenticatorTest.
 symfony-translation = { path = "../translation" }
 symfony-string = { path = "../string" }

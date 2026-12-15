@@ -4383,6 +4383,7 @@ dependencies = [
  "subtle",
  "symfony-cache",
  "symfony-event-dispatcher",
+ "symfony-expression-language",
  "symfony-http-foundation",
  "symfony-http-kernel",
  "symfony-password-hasher",

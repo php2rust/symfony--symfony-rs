@@ -9,6 +9,7 @@ pub mod cookie_clearing_logout_listener;
 pub mod csrf_protection_listener;
 pub mod csrf_token_clearing_logout_listener;
 pub mod default_logout_listener;
+pub mod is_csrf_token_valid_attribute_listener;
 pub mod is_granted_attribute_listener;
 pub mod listener_call;
 pub mod password_migrating_listener;
@@ -26,6 +27,7 @@ pub use cookie_clearing_logout_listener::{CookieClearingLogoutListener, CookieDa
 pub use csrf_protection_listener::CsrfProtectionListener;
 pub use csrf_token_clearing_logout_listener::CsrfTokenClearingLogoutListener;
 pub use default_logout_listener::DefaultLogoutListener;
+pub use is_csrf_token_valid_attribute_listener::IsCsrfTokenValidAttributeListener;
 pub use is_granted_attribute_listener::IsGrantedAttributeListener;
 pub use password_migrating_listener::PasswordMigratingListener;
 pub use remember_me_listener::RememberMeListener;
