@@ -7,7 +7,7 @@
 
 use std::sync::{Arc, Mutex, PoisonError};
 
-use php_value::{PhpArray, PhpString, Value, php_array};
+use php_value::{Handle, PhpArray, PhpString, Value, php_array};
 use serde_json::Value as Json;
 use symfony_browser_kit::Error;
 use symfony_browser_kit::abstract_browser::RequestOptions;
@@ -16,8 +16,13 @@ use symfony_event_dispatcher::Listener;
 use symfony_event_dispatcher::dependency_injection::full_dispatcher_of;
 use symfony_framework_bundle::test::SharedClient;
 use symfony_http_foundation::header_bag::{Cookies, ResponseHeaderBag};
+use symfony_http_foundation::request::Request;
+use symfony_http_foundation::request_stack_object::RequestStackObject;
 use symfony_http_foundation::response::Response;
 use symfony_http_kernel::event::RequestEvent;
+use symfony_security_bundle::login_link::firewall_aware_login_link_handler::login_link_handler_of;
+use symfony_security_core::user::in_memory_user::InMemoryUser;
+use symfony_security_core::user::user_interface::UserRef;
 
 use super::app::{Case, data};
 
@@ -46,6 +51,14 @@ pub enum Step {
     CsrfHas(&'static str),
     /// `$client->getCookieJar()->get($name) !== null`.
     JarGet(&'static str),
+    /// A request to `$path` pushed on the request stack, then the login
+    /// link handler's `createLoginLink(new InMemoryUser($user,
+    /// $password))`: whether the URL has the user, `hash=` and
+    /// `expires=`.
+    LoginLink(&'static str, &'static str, &'static str),
+    /// `$client->request('GET', $loginLink->getUrl())` for the link of
+    /// the last [`Step::LoginLink`].
+    RequestLink,
 }
 
 /// A cookie of a response: name, value, path, domain, secure, httpOnly
@@ -67,6 +80,8 @@ pub enum Outcome {
     None,
     /// A yes or no (`hasToken()`, the jar's cookie).
     Bool(bool),
+    /// Several yes or no answers.
+    Bools(Vec<bool>),
     /// A response: status, content, `Location`, cookies.
     Response(i64, String, Option<String>, Vec<ResponseCookie>),
     /// The request threw: class and message, outermost first.
@@ -189,6 +204,40 @@ fn request(client: &SharedClient, method: &str, path: &str, options: RequestOpti
     })
 }
 
+/// A private service of the client's container, through
+/// `test.service_container`.
+fn private_service(client: &SharedClient, id: &str) -> Value {
+    let container = client.with(|browser| browser.client().get_container().expect("getContainer"));
+    let test_container = container
+        .get("test.service_container")
+        .expect("test.service_container");
+    test_container
+        .as_object()
+        .and_then(|o| o.call_method("get", &[Value::from(id)]))
+        .expect("a get() method")
+        .unwrap_or_else(|e| panic!("get({id}): {e:?}"))
+}
+
+/// The steps of [`Step::LoginLink`]: the link's URL.
+fn create_login_link(client: &SharedClient, path: &str, user: &str, password: &str) -> String {
+    let stack = private_service(client, "Symfony\\Component\\HttpFoundation\\RequestStack");
+    let stack = RequestStackObject::stack(&stack).expect("a request stack");
+    stack.push(Handle::new(Request::create(path).expect("Request::create()")));
+    let handler = private_service(
+        client,
+        "Symfony\\Component\\Security\\Http\\LoginLink\\LoginLinkHandlerInterface",
+    );
+    let handler = login_link_handler_of(&handler).expect("a login link handler");
+    let user: UserRef = Arc::new(
+        InMemoryUser::new(Some(user), Some(password), Vec::new(), true).expect("a user"),
+    );
+    handler
+        .create_login_link(&user, None, None)
+        .expect("createLoginLink()")
+        .get_url()
+        .to_owned()
+}
+
 /// `callInRequestContext($client, $callable)`: `$callable` gets
 /// `security.csrf.token_storage` in a listener of a request to
 /// `/not-existent`, which ends that request.
@@ -251,12 +300,24 @@ fn call(storage: &Value, method: &str, arguments: &[Value]) -> Value {
 /// The test case `test_case` with the root config `root_config`
 /// (`createClient()`), then the steps.
 pub fn run(case: &Case, test_case: &str, root_config: &str, steps: Vec<Step>) -> Vec<Outcome> {
+    run_with(case, test_case, root_config, false, steps)
+}
+
+/// [`run`] with the kernel's `debug` option.
+pub fn run_with(
+    case: &Case,
+    test_case: &str,
+    root_config: &str,
+    debug: bool,
+    steps: Vec<Step>,
+) -> Vec<Outcome> {
     let client = case
         .create_client(
-            &php_array!["test_case" => test_case, "root_config" => root_config],
+            &php_array!["test_case" => test_case, "root_config" => root_config, "debug" => debug],
             &PhpArray::new(),
         )
         .expect("createClient");
+    let mut login_link: Option<String> = None;
     steps
         .into_iter()
         .map(|step| match step {
@@ -313,6 +374,21 @@ pub fn run(case: &Case, test_case: &str, root_config: &str, steps: Vec<Step>) ->
             Step::JarGet(name) => Outcome::Bool(
                 client.with_mut(|browser| browser.get_cookie_jar().get(name, "/", None).is_some()),
             ),
+            Step::LoginLink(path, user, password) => {
+                let url = create_login_link(&client, path, user, password);
+                let outcome = Outcome::Bools(
+                    [format!("user={user}").as_str(), "hash=", "expires="]
+                        .iter()
+                        .map(|part| url.contains(part))
+                        .collect(),
+                );
+                login_link = Some(url);
+                outcome
+            }
+            Step::RequestLink => {
+                let url = login_link.clone().expect("a login link");
+                request(&client, "GET", &url, RequestOptions::default())
+            }
         })
         .collect()
 }
@@ -328,6 +404,9 @@ fn recorded(class: &str, name: &str) -> Vec<Outcome> {
         .map(|step| match step {
             Json::Null => Outcome::None,
             Json::Bool(b) => Outcome::Bool(*b),
+            Json::Array(a) if a.iter().all(Json::is_boolean) => {
+                Outcome::Bools(a.iter().filter_map(Json::as_bool).collect())
+            }
             Json::Array(a) if a.len() == 4 => Outcome::Response(
                 a[0].as_i64().expect("a status"),
                 a[1].as_str().unwrap_or_default().to_owned(),

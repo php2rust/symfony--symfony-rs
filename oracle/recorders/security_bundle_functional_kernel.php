@@ -151,6 +151,16 @@ $cases = [
             ]],
         ],
     ],
+    'LoginLinkAuthenticationTest' => [
+        'scenarios' => [
+            'testLoginLinkSuccess' => ['LoginLink', 'config.yml', [
+                ['login_link', '/get-login-link', 'weaverryan', 'foo'],
+                ['request_link'],
+                ['request_link'],
+                ['request_link'],
+            ], true],
+        ],
+    ],
 ];
 $testClass = $argv[1] ?? '';
 if (!isset($cases[$testClass])) {
@@ -190,9 +200,12 @@ $chain = static function (Throwable $e) use ($root): array {
 
 $kernels = [];
 $scenarios = [];
-foreach ($case['scenarios'] ?? [] as $name => [$testCase, $rootConfig, $steps]) {
+foreach ($case['scenarios'] ?? [] as $name => $scenario) {
+    [$testCase, $rootConfig, $steps] = $scenario;
+    $debug = $scenario[3] ?? false;
     $_SERVER['APP_RUNTIME_MODE'] = 'web=1';
-    $kernel = new AppKernel($varDir, $testCase, $rootConfig, $environment($testCase), false);
+    $kernel = new AppKernel($varDir, $testCase, $rootConfig, $environment($testCase), $debug);
+    $loginLink = null;
     $kernel->boot();
     $client = $kernel->getContainer()->get('test.client');
     $results = [];
@@ -205,6 +218,25 @@ foreach ($case['scenarios'] ?? [] as $name => [$testCase, $rootConfig, $steps]) 
             case 'cookie':
                 $client->getCookieJar()->set(new Symfony\Component\BrowserKit\Cookie($step[1], $step[2], (string) (time() + $step[3]), $step[4], $step[5]));
                 $results[] = null;
+                break;
+            case 'login_link':
+                // A request under the firewall on the request stack, then
+                // the login link handler's createLoginLink() for a user:
+                // whether the URL has the user, hash and expires parts.
+                $client->getContainer()->get('test.service_container')->get(Symfony\Component\HttpFoundation\RequestStack::class)->push(Symfony\Component\HttpFoundation\Request::create($step[1]));
+                $handler = $client->getContainer()->get('test.service_container')->get(Symfony\Component\Security\Http\LoginLink\LoginLinkHandlerInterface::class);
+                $loginLink = $handler->createLoginLink(new Symfony\Component\Security\Core\User\InMemoryUser($step[2], $step[3]));
+                $results[] = array_map(static fn ($part) => str_contains($loginLink->getUrl(), $part), ['user='.$step[2], 'hash=', 'expires=']);
+                break;
+            case 'request_link':
+                $client->request('GET', $loginLink->getUrl());
+                $response = $client->getResponse();
+                $results[] = [
+                    $response->getStatusCode(),
+                    $response->getContent(),
+                    $response->headers->get('location'),
+                    array_map(static fn ($c) => [$c->getName(), $c->getValue(), $c->getPath(), $c->getDomain(), $c->isSecure(), $c->isHttpOnly(), $c->getSameSite()], $response->headers->getCookies()),
+                ];
                 break;
             case 'jar_get':
                 $results[] = null !== $client->getCookieJar()->get($step[1]);

@@ -10,6 +10,8 @@ mod event_alias_test;
 mod firewall_entry_point_test;
 mod json_login_bundle;
 mod json_login_test;
+mod login_link_authentication_test;
+mod login_link_bundle;
 mod logout_test;
 mod missing_user_provider_test;
 mod remember_me_cookie_test;

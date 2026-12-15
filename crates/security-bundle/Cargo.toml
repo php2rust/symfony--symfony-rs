@@ -60,6 +60,8 @@ symfony-password-hasher = { path = "../password-hasher" }
 symfony-form = { path = "../form", features = ["dependency-injection"] }
 symfony-property-access = { path = "../property-access", features = ["dependency-injection"] }
 symfony-twig-bridge = { path = "../twig-bridge" }
+# The pool of the expired login link storage (`cache.app`'s child).
+symfony-cache = { path = "../cache", features = ["dependency-injection"] }
 twig = { workspace = true }
 
 [dev-dependencies]
@@ -78,7 +80,6 @@ symfony-config = { path = "../config", features = ["yaml"] }
 # AccessTokenFactoryTest calls OidcTokenHandler::enableDiscovery() with
 # a cache and an HTTP client.
 symfony-security-http = { path = "../security-http", features = ["oidc"] }
-symfony-cache = { path = "../cache" }
 symfony-http-client = { path = "../http-client" }
 # RememberMeFactoryTest registers FrameworkExtension.
 symfony-framework-bundle = { path = "../framework-bundle" }

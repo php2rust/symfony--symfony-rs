@@ -10,7 +10,6 @@ use std::sync::Arc;
 
 use php_value::{Key, PhpArray, Value};
 use symfony_dependency_injection::class_metadata::ClassRegistry;
-use symfony_dependency_injection::exception::{Error, ErrorKind};
 use symfony_dependency_injection::service_locator::ServiceLocator;
 use symfony_http_foundation::request_stack_object::RequestStackObject;
 use symfony_http_kernel::exception::Throwable;
@@ -33,6 +32,7 @@ use symfony_security_http::remember_me::{
     response_listener,
 };
 
+use super::login_link::ExpiredSignatureStorageService;
 use super::object::ServiceObject;
 use super::{add, logger, required, string, subscriber, token_storage_argument, user_provider_of};
 use crate::remember_me::FirewallAwareRememberMeHandler;
@@ -164,17 +164,23 @@ pub(super) fn register_classes(registry: &mut ClassRegistry) {
         let secret = argument(arguments, 2, "secret")
             .to_php_string()
             .map_or_default(|s| s.as_bytes().to_vec());
-        if !argument(arguments, 3, "expiredSignaturesStorage").is_null() {
-            return Err(Error::new(
-                ErrorKind::Logic,
-                format!(
-                    "{SIGNATURE_HASHER}: an expired signatures storage (the remember-me \"max_uses\" option) is not supported by this port."
-                ),
-            ));
-        }
+        let storage = super::optional(
+            arguments,
+            SIGNATURE_HASHER,
+            3,
+            "expiredSignaturesStorage",
+            super::login_link::EXPIRED_SIGNATURE_STORAGE,
+            ServiceObject::<ExpiredSignatureStorageService>::of,
+        )?;
         let max_uses = argument(arguments, 4, "maxUses");
         let max_uses = (!max_uses.is_null()).then(|| php_value::ops::to_int(&max_uses));
-        let hasher = SignatureHasher::new(accessor, properties, &secret, None, max_uses)
+        let hasher = SignatureHasher::new(
+            accessor,
+            properties,
+            &secret,
+            storage.map(|storage| storage.storage()),
+            max_uses,
+        )
             .map_err(|e| super::container_error(&(Arc::new(e) as Throwable)))?;
         Ok(ServiceObject::value(
             SIGNATURE_HASHER,

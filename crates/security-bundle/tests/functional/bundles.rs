@@ -267,6 +267,7 @@ impl AuthenticationEntryPointInterface for EntryPointStub {
 /// Declares the constructors of the bundles' services.
 pub fn register_services(registry: &mut ClassRegistry) {
     super::json_login_bundle::register_services(registry);
+    super::login_link_bundle::register_services(registry);
     // `new AutowiredServices($accessDecisionManager)`.
     registry.add_implementation(ClassMetadata::class(AUTOWIRED_SERVICES).with_constructor(
         |arguments: &PhpArray| {

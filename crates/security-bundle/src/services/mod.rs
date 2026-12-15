@@ -25,6 +25,7 @@ mod bridge;
 mod data_collector;
 pub mod expression;
 pub mod lazy;
+mod login_link;
 mod logout;
 pub mod object;
 mod remember_me;
@@ -544,6 +545,7 @@ pub fn register_classes(registry: &mut ClassRegistry) {
     logout::register_classes(registry);
     authentication_listeners::register_classes(registry);
     remember_me::register_classes(registry);
+    login_link::register_classes(registry);
     request_matchers::register_classes(registry);
     expression::register_classes(registry);
     // security-core's exceptions, as the kernel's browser passes them on
