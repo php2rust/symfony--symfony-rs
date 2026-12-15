@@ -1,0 +1,202 @@
+//! Port of Symfony\Component\Security\Http\EventListener\LoginThrottlingListener.php:
+//! throttles the login attempts with a request rate limiter.
+//!
+//! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
+//!
+//! Upstream: symfony/security-http EventListener/LoginThrottlingListener.php
+
+use std::sync::Arc;
+
+use php_value::Value;
+use symfony_event_dispatcher::{
+    Callable, EventDispatcherInterface, EventObject, EventSubscriber, Subscription, Throwable,
+    UndefinedMethod,
+};
+use symfony_http_foundation::rate_limiter::RequestRateLimiterInterface;
+use symfony_http_foundation::request::Request;
+use symfony_http_foundation::request_stack::RequestStack;
+use symfony_http_kernel::exception::{PhpClass, PhpException};
+use symfony_rate_limiter::RateLimit;
+use symfony_security_core::Error;
+use symfony_security_core::exception::Class;
+
+use super::listener_call::{event_as, thrown};
+use crate::authenticator::passport::badge::{UserBadge, user_badge};
+use crate::event::{CheckPassportEvent, LoginFailureEvent, LoginSuccessEvent};
+use crate::security_request_attributes::SecurityRequestAttributes;
+
+/// `LoginThrottlingListener::class`.
+pub const CLASS: &str =
+    "Symfony\\Component\\Security\\Http\\EventListener\\LoginThrottlingListener";
+
+/// `UNTOUCHED_LIMITER_ATTRIBUTE`.
+const UNTOUCHED_LIMITER_ATTRIBUTE: &str = "_security_login_throttling_untouched";
+
+/// `final class LoginThrottlingListener implements
+/// EventSubscriberInterface`.
+pub struct LoginThrottlingListener {
+    request_stack: RequestStack,
+    limiter: Arc<dyn RequestRateLimiterInterface>,
+}
+
+/// `new TooManyLoginAttemptsAuthenticationException(ceil(($limit->getRetryAfter()->getTimestamp() - time()) / 60))`.
+fn too_many_login_attempts(limit: &RateLimit) -> Throwable {
+    let seconds = limit.get_retry_after().get_timestamp() - php_value::clock::time();
+    #[expect(
+        clippy::cast_possible_truncation,
+        clippy::cast_precision_loss,
+        reason = "ceil() of minutes, as PHP passes it to the ?int threshold"
+    )]
+    let minutes = (seconds as f64 / 60.0).ceil() as i64;
+
+    thrown(Error::new(Class::TooManyLoginAttempts(Some(minutes)), ""))
+}
+
+impl LoginThrottlingListener {
+    /// `new LoginThrottlingListener($requestStack, $limiter)`.
+    pub fn new(request_stack: RequestStack, limiter: Arc<dyn RequestRateLimiterInterface>) -> Self {
+        Self {
+            request_stack,
+            limiter,
+        }
+    }
+
+    /// `checkPassport($event)`.
+    ///
+    /// # Errors
+    ///
+    /// `TooManyLoginAttemptsAuthenticationException` over the limit, and
+    /// what the limiter or the user badge throws.
+    pub fn check_passport(&self, event: &mut CheckPassportEvent) -> Result<(), Throwable> {
+        let passport = event.get_passport();
+        let Some(badge) = passport.badge::<UserBadge>(user_badge::CLASS) else {
+            return Ok(());
+        };
+        let identifier = badge.get_user_identifier().map_err(thrown)?;
+
+        let Some(request) = self.request_stack.get_main_request() else {
+            return Err(Box::new(PhpException::new(
+                PhpClass::Error,
+                "Call to a member function attributes() on null",
+            )));
+        };
+
+        request.with_mut(|request: &mut Request| {
+            request.attributes_mut().set(
+                SecurityRequestAttributes::LAST_USERNAME,
+                Value::from(identifier.as_str()),
+            );
+
+            if let Some(limiter) = self.limiter.as_peekable() {
+                let limit = limiter.peek(request)?;
+                // Checking isAccepted here is not enough as peek consumes 0
+                // token, it will be accepted even if there are 0 tokens
+                // remaining to be consumed. We check both anyway for safety
+                // in case third party implementations behave unexpectedly.
+                if !limit.is_accepted() || limit.get_remaining_tokens() == 0 {
+                    return Err(too_many_login_attempts(&limit));
+                }
+
+                // Remember an untouched window, a successful login then has
+                // nothing to reset.
+                request.attributes_mut().set(
+                    UNTOUCHED_LIMITER_ATTRIBUTE,
+                    Value::Bool(limit.get_remaining_tokens() == limit.get_limit()),
+                );
+            } else {
+                let limit = self.limiter.consume(request)?;
+                if !limit.is_accepted() {
+                    return Err(too_many_login_attempts(&limit));
+                }
+            }
+
+            Ok(())
+        })
+    }
+
+    /// `onSuccessfulLogin($event)`.
+    ///
+    /// # Errors
+    ///
+    /// What the limiter throws.
+    pub fn on_successful_login(&self, event: &mut LoginSuccessEvent) -> Result<(), Throwable> {
+        event.get_request().with_mut(|request: &mut Request| {
+            if self.limiter.as_peekable().is_some()
+                && request
+                    .attributes()
+                    .get(UNTOUCHED_LIMITER_ATTRIBUTE, Value::Bool(false))
+                    .is_truthy()
+            {
+                return Ok(());
+            }
+
+            self.limiter.reset(request)
+        })
+    }
+
+    /// `onFailedLogin($event)`.
+    ///
+    /// # Errors
+    ///
+    /// What the limiter throws.
+    pub fn on_failed_login(&self, event: &mut LoginFailureEvent) -> Result<(), Throwable> {
+        if self.limiter.as_peekable().is_some() {
+            event
+                .get_request()
+                .with_mut(|request: &mut Request| self.limiter.consume(request))?;
+        }
+
+        Ok(())
+    }
+
+    /// `getSubscribedEvents()`.
+    pub fn get_subscribed_events() -> Vec<(&'static str, Subscription)> {
+        vec![
+            (
+                CheckPassportEvent::CLASS,
+                Subscription::Prioritized("checkPassport", 2080),
+            ),
+            (
+                LoginFailureEvent::CLASS,
+                Subscription::Method("onFailedLogin"),
+            ),
+            (
+                LoginSuccessEvent::CLASS,
+                Subscription::Method("onSuccessfulLogin"),
+            ),
+        ]
+    }
+}
+
+impl Callable for LoginThrottlingListener {
+    fn class(&self) -> &'static str {
+        CLASS
+    }
+
+    fn call(
+        &self,
+        method: &str,
+        event: &mut dyn EventObject,
+        _event_name: &str,
+        _dispatcher: &dyn EventDispatcherInterface,
+    ) -> Result<(), Throwable> {
+        match method {
+            "checkPassport" => {
+                self.check_passport(event_as(event, CLASS, method, CheckPassportEvent::CLASS)?)
+            }
+            "onFailedLogin" => {
+                self.on_failed_login(event_as(event, CLASS, method, LoginFailureEvent::CLASS)?)
+            }
+            "onSuccessfulLogin" => {
+                self.on_successful_login(event_as(event, CLASS, method, LoginSuccessEvent::CLASS)?)
+            }
+            other => Err(UndefinedMethod::error(CLASS, other)),
+        }
+    }
+}
+
+impl EventSubscriber for LoginThrottlingListener {
+    fn subscribed_events(&self) -> Vec<(&'static str, Subscription)> {
+        Self::get_subscribed_events()
+    }
+}

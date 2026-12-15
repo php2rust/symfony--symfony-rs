@@ -61,6 +61,7 @@ mod path_request_matcher_test;
 mod php_bridge_session_storage_test;
 mod port_request_matcher_test;
 mod query_parameter_request_matcher_test;
+mod rate_limiter_abstract_request_rate_limiter_test;
 mod redirect_response_test;
 mod request_attribute_value_same_test;
 mod request_matchers_recorded;

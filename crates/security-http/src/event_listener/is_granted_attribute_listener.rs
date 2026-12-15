@@ -1,10 +1,9 @@
 //! Port of Symfony\Component\Security\Http\EventListener\IsGrantedAttributeListener.php:
 //! handles the `#[IsGranted]` attribute on controllers.
 //!
-//! The attribute and its subjects are strings (see
-//! [`crate::attribute::is_granted`]): an `Expression` or a closure is not
-//! ported, so there is no expression language to evaluate them with, and a
-//! subject that is not a string is refused with a `LogicException`.
+//! A subject that is an `Expression` or a `\Closure` object is evaluated
+//! by the kernel event, with the listener's expression language
+//! ([`IsGrantedAttributeListener::with_expression_language`]).
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
@@ -20,7 +19,7 @@ use symfony_http_foundation::request::Request;
 use symfony_http_kernel::controller_attribute_event::{
     AttributeKernelEvent, ControllerAttributeEvent,
 };
-use symfony_http_kernel::event::ControllerArgumentsEvent;
+use symfony_http_kernel::event::{ControllerArgumentsEvent, ExpressionEvaluator};
 use symfony_http_kernel::exception::{HttpArgs, HttpException, PhpClass, PhpException, Throwable};
 use symfony_security_core::Error;
 use symfony_security_core::authorization::{AccessDecision, AuthorizationCheckerInterface};
@@ -40,12 +39,26 @@ pub const CONTROLLER_ARGUMENTS_IS_GRANTED: &str =
 /// `IsGrantedAttributeListener`.
 pub struct IsGrantedAttributeListener {
     auth_checker: Arc<dyn AuthorizationCheckerInterface>,
+    expression_language: Option<Arc<dyn ExpressionEvaluator>>,
 }
 
 impl IsGrantedAttributeListener {
     /// `new IsGrantedAttributeListener($authChecker)`.
     pub fn new(auth_checker: Arc<dyn AuthorizationCheckerInterface>) -> Self {
-        Self { auth_checker }
+        Self {
+            auth_checker,
+            expression_language: None,
+        }
+    }
+
+    /// `new IsGrantedAttributeListener($authChecker, $expressionLanguage)`.
+    #[must_use]
+    pub fn with_expression_language(
+        mut self,
+        expression_language: Arc<dyn ExpressionEvaluator>,
+    ) -> Self {
+        self.expression_language = Some(expression_language);
+        self
     }
 
     /// `onKernelControllerAttribute($event)`: only a
@@ -128,13 +141,13 @@ impl IsGrantedAttributeListener {
                 for (key, reference) in references.iter() {
                     let key = match key {
                         Key::Str(_) => key.clone(),
-                        Key::Int(_) => Key::from(subject_name(reference)?.as_str()),
+                        Key::Int(_) => Key::from_bytes(string_of(reference)?.as_bytes()),
                     };
-                    subject.insert(key, Self::get_is_granted_subject(reference, event)?);
+                    subject.insert(key, self.get_is_granted_subject(reference, event)?);
                 }
                 Value::Array(subject)
             }
-            reference if reference.is_truthy() => Self::get_is_granted_subject(reference, event)?,
+            reference if reference.is_truthy() => self.get_is_granted_subject(reference, event)?,
             _ => Value::Null,
         };
         let mut access_decision = AccessDecision::default();
@@ -181,9 +194,14 @@ impl IsGrantedAttributeListener {
     }
 
     fn get_is_granted_subject(
+        &self,
         reference: &Value,
         event: &ControllerArgumentsEvent,
     ) -> Result<Value, Throwable> {
+        if is_closure_or_expression(reference) {
+            return event.evaluate(reference, self.expression_language.as_deref());
+        }
+
         let name = subject_name(reference)?;
         let arguments = event.get_named_arguments();
 
@@ -198,14 +216,33 @@ impl IsGrantedAttributeListener {
     }
 }
 
+/// `$subjectRef instanceof \Closure || $subjectRef instanceof
+/// Expression`.
+fn is_closure_or_expression(reference: &Value) -> bool {
+    reference.as_object().is_some_and(|object| {
+        object.class() == php_value::object::Closure::CLASS
+            || object.instance_of("Symfony\\Component\\ExpressionLanguage\\Expression")
+            || object.class() == "Symfony\\Component\\ExpressionLanguage\\Expression"
+    })
+}
+
 /// A subject reference: the name of a controller argument.
 fn subject_name(reference: &Value) -> Result<String, Throwable> {
-    match reference {
-        Value::String(name) => Ok(String::from_utf8_lossy(name.as_bytes()).into_owned()),
-        _ => Err(not_ported(
-            "an #[IsGranted] subject that is an Expression or a closure",
-        )),
-    }
+    string_of(reference).map(|name| String::from_utf8_lossy(name.as_bytes()).into_owned())
+}
+
+/// `(string) $ref`.
+fn string_of(reference: &Value) -> Result<php_value::PhpString, Throwable> {
+    reference.to_php_string().ok_or_else(|| {
+        PhpException::new(
+            PhpClass::Error,
+            format!(
+                "Object of class {} could not be converted to string",
+                reference.debug_type()
+            ),
+        )
+        .throwable()
+    })
 }
 
 fn not_ported(what: &str) -> Throwable {

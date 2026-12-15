@@ -3946,10 +3946,12 @@ dependencies = [
  "base64",
  "getrandom 0.4.3",
  "hmac",
+ "php2rust-date",
  "php2rust-regex",
  "php2rust-symfony-deprecation-contracts",
  "php2rust-test-support",
  "php2rust-value",
+ "rstest",
  "serde",
  "serde_json",
  "sha2 0.11.2",
@@ -3958,7 +3960,9 @@ dependencies = [
  "symfony-expression-language",
  "symfony-filesystem",
  "symfony-finder",
+ "symfony-http-foundation",
  "symfony-mime",
+ "symfony-rate-limiter",
  "twox-hash",
 ]
 
@@ -4374,6 +4378,8 @@ name = "symfony-security-http"
 version = "0.1.0"
 dependencies = [
  "getrandom 0.4.3",
+ "hmac",
+ "php2rust-date",
  "php2rust-regex",
  "php2rust-symfony-deprecation-contracts",
  "php2rust-value",
@@ -4383,16 +4389,19 @@ dependencies = [
  "subtle",
  "symfony-cache",
  "symfony-event-dispatcher",
+ "symfony-expression-language",
  "symfony-http-foundation",
  "symfony-http-kernel",
  "symfony-password-hasher",
  "symfony-property-access",
+ "symfony-rate-limiter",
  "symfony-routing",
  "symfony-security-core",
  "symfony-security-csrf",
  "symfony-string",
  "symfony-translation",
  "symfony-translation-contracts",
+ "twox-hash",
 ]
 
 [[package]]

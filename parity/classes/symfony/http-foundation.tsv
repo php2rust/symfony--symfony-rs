@@ -40,9 +40,9 @@ InputBag.php	InputBag	112	ported	crates/http-foundation/src/input_bag.rs crates/
 IpUtils.php	IpUtils	198	ported	crates/http-foundation/src/ip_utils.rs
 JsonResponse.php	JsonResponse	83	ported	crates/http-foundation/src/json_response.rs
 ParameterBag.php	ParameterBag	155	ported	crates/http-foundation/src/parameter_bag.rs
-RateLimiter/AbstractRequestRateLimiter.php	AbstractRequestRateLimiter	48	pending	
-RateLimiter/PeekableRequestRateLimiterInterface.php	PeekableRequestRateLimiterInterface	7	pending	
-RateLimiter/RequestRateLimiterInterface.php	RequestRateLimiterInterface	8	pending	
+RateLimiter/AbstractRequestRateLimiter.php	AbstractRequestRateLimiter	48	ported	crates/http-foundation/src/rate_limiter/abstract_request_rate_limiter.rs
+RateLimiter/PeekableRequestRateLimiterInterface.php	PeekableRequestRateLimiterInterface	7	ported	crates/http-foundation/src/rate_limiter/mod.rs
+RateLimiter/RequestRateLimiterInterface.php	RequestRateLimiterInterface	8	ported	crates/http-foundation/src/rate_limiter/mod.rs
 RedirectResponse.php	RedirectResponse	43	ported	crates/http-foundation/src/redirect_response.rs
 Request.php	Request	1267	ported	crates/http-foundation/src/accept_language.rs crates/http-foundation/src/lib.rs crates/http-foundation/src/request.rs crates/http-foundation/src/scheme.rs
 RequestMatcher/AttributesRequestMatcher.php	AttributesRequestMatcher	22	ported	crates/http-foundation/src/request_matcher/attributes_request_matcher.rs

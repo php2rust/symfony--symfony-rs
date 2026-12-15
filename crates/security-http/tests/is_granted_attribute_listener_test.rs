@@ -3,9 +3,10 @@
 //! The fixture controllers (`IsGrantedAttributeController`,
 //! `IsGrantedAttributeMethodsController`) are [`Controller`]s with the
 //! parameters and attributes reflection gives each action: the class's,
-//! then the method's. The tests that need an `Expression` are not ported
-//! (the parity manifest keeps them pending), nor the expression cases of
-//! `testAccessDeniedMessages`.
+//! then the method's, and the controller object as their callable's
+//! `$this` where an expression reads it. The expression cases of
+//! `testAccessDeniedMessages` (an `ExpressionVoter` that calls back into
+//! the authorization checker) are not ported.
 //!
 //! Upstream: symfony/security-http Tests/EventListener/IsGrantedAttributeListenerTest.php
 
@@ -462,4 +463,290 @@ fn subscribed_event_is_the_is_granted_attribute_event() {
             symfony_security_http::attribute::is_granted::IS_GRANTED
         )
     );
+}
+
+/// `new IsGrantedAttributeMethodsController()`: its public `$id` is 42.
+#[derive(Debug)]
+struct MethodsControllerObject;
+
+impl php_value::PhpObject for MethodsControllerObject {
+    fn class(&self) -> &str {
+        METHODS_CONTROLLER
+    }
+
+    fn properties(&self) -> PhpArray {
+        php_array!["id" => 42]
+    }
+}
+
+/// `[$controllerInstance, $method]` of the actions with expressions.
+fn expression_controller(object: &Value, method: &str) -> Controller {
+    use symfony_expression_language::expression::Expression;
+
+    let (parameters, attribute): (&[&str], IsGranted) = match method {
+        "withExpressionInAttribute" => (
+            &["post"],
+            IsGranted::new(Expression::object(
+                "\"ROLE_ADMIN\" in role_names or is_granted(\"POST_VIEW\", subject)",
+            ))
+            .with_subject("post"),
+        ),
+        "withExpressionInSubject" => (
+            &["post"],
+            IsGranted::new(Expression::object("user === subject"))
+                .with_subject(Expression::object("args[\"post\"].getAuthor()")),
+        ),
+        "withNestedExpressionInSubject" => (
+            &["post", "arg2Name"],
+            IsGranted::new(Expression::object("user === subject[\"author\"]")).with_subject(
+                php_array![
+                    "author" => Expression::object("args[\"post\"].getAuthor()"),
+                    "alias" => "arg2Name",
+                ],
+            ),
+        ),
+        "withRequestAsSubject" => (
+            &[],
+            IsGranted::new("SOME_VOTER").with_subject(Expression::object("request")),
+        ),
+        _ => (
+            &[],
+            IsGranted::new("SOME_VOTER").with_subject(Expression::object("this.id")),
+        ),
+    };
+    action(
+        METHODS_CONTROLLER,
+        method,
+        parameters,
+        vec![attribute.object()],
+    )
+    .with_callable(Value::Array(php_array![object.clone(), method]))
+}
+
+/// `$this->createMock(ExpressionLanguage::class)`: records each
+/// `evaluate($expression, $values)` call and returns `author`.
+#[derive(Default)]
+struct MockExpressionLanguage {
+    calls: std::sync::Mutex<Vec<(String, PhpArray)>>,
+}
+
+impl symfony_http_kernel::event::ExpressionEvaluator for MockExpressionLanguage {
+    fn evaluate(
+        &self,
+        expression: &symfony_expression_language::expression::Expression,
+        values: &PhpArray,
+    ) -> Result<Value, symfony_http_kernel::exception::Throwable> {
+        self.calls.lock().unwrap().push((
+            expression.as_php_string().to_string_lossy().into_owned(),
+            values.clone(),
+        ));
+        Ok(Value::from("author"))
+    }
+}
+
+/// The source of an `Expression` object.
+fn expression_source(value: &Value) -> String {
+    symfony_expression_language::expression::Expression::of(value)
+        .expect("an Expression")
+        .as_php_string()
+        .to_string_lossy()
+        .into_owned()
+}
+
+fn same_object(a: &Value, b: &Value) -> bool {
+    match (a, b) {
+        (Value::Object(a), Value::Object(b)) => Arc::ptr_eq(a, b),
+        _ => false,
+    }
+}
+
+/// The evaluator's one call: the expression, `args`, the request and the
+/// controller.
+fn assert_evaluated(
+    expression_language: &MockExpressionLanguage,
+    args: PhpArray,
+    request: &symfony_http_foundation::request_stack::RequestHandle,
+    controller: &Value,
+) {
+    use php_value::Key;
+
+    let calls = expression_language.calls.lock().unwrap();
+    assert_eq!(1, calls.len());
+    let (expression, values) = &calls[0];
+    assert_eq!("args[\"post\"].getAuthor()", expression);
+    assert_eq!(Some(&Value::Array(args)), values.get(&Key::from("args")));
+    let seen_request = values
+        .get(&Key::from("request"))
+        .and_then(symfony_http_kernel::controller::as_request)
+        .unwrap();
+    assert!(seen_request.same(request));
+    assert!(same_object(
+        controller,
+        values.get(&Key::from("this")).unwrap()
+    ));
+}
+
+#[test]
+fn testIsGrantedWithExpressionInAttribute() {
+    let auth_checker = MockAuthorizationChecker::returning(true);
+
+    let controller = Value::Object(Arc::new(MethodsControllerObject));
+    let event = event(
+        expression_controller(&controller, "withExpressionInAttribute"),
+        strings(&["postVal"]),
+    );
+
+    let listener = IsGrantedAttributeListener::new(auth_checker.clone());
+    listener.on_kernel_controller_arguments(&event).unwrap();
+
+    let calls = auth_checker.calls();
+    assert_eq!(1, calls.len());
+    assert_eq!(
+        "\"ROLE_ADMIN\" in role_names or is_granted(\"POST_VIEW\", subject)",
+        expression_source(&calls[0].0)
+    );
+    assert!(calls[0].1.identical(&Value::from("postVal")));
+}
+
+#[test]
+fn testIsGrantedWithExpressionInSubject() {
+    let request = request();
+
+    let auth_checker = MockAuthorizationChecker::returning(true);
+
+    let controller_instance = Value::Object(Arc::new(MethodsControllerObject));
+    let expression_language = Arc::new(MockExpressionLanguage::default());
+
+    let event = ControllerArgumentsEvent::with_controller(
+        kernel(),
+        expression_controller(&controller_instance, "withExpressionInSubject"),
+        strings(&["postVal"]),
+        request.clone(),
+        None,
+    );
+
+    let listener = IsGrantedAttributeListener::new(auth_checker.clone())
+        .with_expression_language(expression_language.clone());
+    listener.on_kernel_controller_arguments(&event).unwrap();
+
+    let calls = auth_checker.calls();
+    assert_eq!(1, calls.len());
+    assert_eq!("user === subject", expression_source(&calls[0].0));
+    assert!(calls[0].1.identical(&Value::from("author")));
+    assert_evaluated(
+        &expression_language,
+        php_array!["post" => "postVal"],
+        &request,
+        &controller_instance,
+    );
+}
+
+#[test]
+fn testIsGrantedWithNestedExpressionInSubject() {
+    let request = request();
+
+    let auth_checker = MockAuthorizationChecker::returning(true);
+
+    let controller_instance = Value::Object(Arc::new(MethodsControllerObject));
+    let expression_language = Arc::new(MockExpressionLanguage::default());
+
+    let event = ControllerArgumentsEvent::with_controller(
+        kernel(),
+        expression_controller(&controller_instance, "withNestedExpressionInSubject"),
+        strings(&["postVal", "arg2Val"]),
+        request.clone(),
+        None,
+    );
+
+    let listener = IsGrantedAttributeListener::new(auth_checker.clone())
+        .with_expression_language(expression_language.clone());
+    listener.on_kernel_controller_arguments(&event).unwrap();
+
+    let calls = auth_checker.calls();
+    assert_eq!(1, calls.len());
+    assert_eq!(
+        "user === subject[\"author\"]",
+        expression_source(&calls[0].0)
+    );
+    assert!(calls[0].1.identical(&Value::Array(
+        php_array!["author" => "author", "alias" => "arg2Val"]
+    )));
+    assert_evaluated(
+        &expression_language,
+        php_array!["post" => "postVal", "arg2Name" => "arg2Val"],
+        &request,
+        &controller_instance,
+    );
+}
+
+#[test]
+fn testIsGrantedWithRequestAsSubject() {
+    let request = request();
+
+    let auth_checker = MockAuthorizationChecker::returning(true);
+
+    let controller = Value::Object(Arc::new(MethodsControllerObject));
+    let event = ControllerArgumentsEvent::with_controller(
+        kernel(),
+        expression_controller(&controller, "withRequestAsSubject"),
+        Vec::new(),
+        request.clone(),
+        None,
+    );
+
+    let listener = IsGrantedAttributeListener::new(auth_checker.clone()).with_expression_language(
+        Arc::new(symfony_expression_language::expression_language::ExpressionLanguage::new()),
+    );
+    listener.on_kernel_controller_arguments(&event).unwrap();
+
+    let calls = auth_checker.calls();
+    assert_eq!(1, calls.len());
+    assert!(calls[0].0.identical(&Value::from("SOME_VOTER")));
+    let subject = symfony_http_kernel::controller::as_request(&calls[0].1).unwrap();
+    assert!(subject.same(&request));
+}
+
+#[test]
+fn testIsGrantedWithControllerPropertyAsSubject() {
+    let auth_checker = MockAuthorizationChecker::returning(true);
+
+    let controller = Value::Object(Arc::new(MethodsControllerObject));
+    let event = event(
+        expression_controller(&controller, "withControllerPropertyAsSubject"),
+        Vec::new(),
+    );
+
+    let listener = IsGrantedAttributeListener::new(auth_checker.clone()).with_expression_language(
+        Arc::new(symfony_expression_language::expression_language::ExpressionLanguage::new()),
+    );
+    listener.on_kernel_controller_arguments(&event).unwrap();
+
+    let calls = auth_checker.calls();
+    assert_eq!(1, calls.len());
+    assert!(calls[0].0.identical(&Value::from("SOME_VOTER")));
+    assert!(calls[0].1.identical(&Value::Int(42)));
+}
+
+#[test]
+fn testIsGrantedWithNonClassController() {
+    // #[IsGranted('SOME_VOTER', new Expression('this'))] static fn () => true
+    let controller = Controller::new(|_| Ok(ControllerResult::Value(Value::Bool(true))))
+        .with_attributes([IsGranted::new("SOME_VOTER")
+            .with_subject(symfony_expression_language::expression::Expression::object(
+                "this",
+            ))
+            .object()]);
+    let auth_checker = MockAuthorizationChecker::returning(true);
+
+    let event = event(controller, Vec::new());
+
+    let listener = IsGrantedAttributeListener::new(auth_checker.clone()).with_expression_language(
+        Arc::new(symfony_expression_language::expression_language::ExpressionLanguage::new()),
+    );
+    listener.on_kernel_controller_arguments(&event).unwrap();
+
+    let calls = auth_checker.calls();
+    assert_eq!(1, calls.len());
+    assert!(calls[0].0.identical(&Value::from("SOME_VOTER")));
+    assert!(calls[0].1.is_null());
 }
