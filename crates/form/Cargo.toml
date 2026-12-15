@@ -55,6 +55,7 @@ symfony-intl = { path = "../intl" }
 php-date = { workspace = true }
 # \IntlTimeZone, for TimezoneType's "intltimezone" input.
 php-intl = { workspace = true }
+php-intl-format = { workspace = true }
 # The validator extension: the Form constraint, its validator and the
 # violations the ViolationMapper maps onto forms.
 symfony-validator = { path = "../validator" }

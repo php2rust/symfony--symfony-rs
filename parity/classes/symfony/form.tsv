@@ -88,11 +88,11 @@ Extension/Core/DataTransformer/DateTimeToRfc3339Transformer.php	DateTimeToRfc333
 Extension/Core/DataTransformer/DateTimeToStringTransformer.php	DateTimeToStringTransformer	54	ported	crates/form/src/extension/core/data_transformer/date_time_to_string_transformer.rs
 Extension/Core/DataTransformer/DateTimeToTimestampTransformer.php	DateTimeToTimestampTransformer	35	ported	crates/form/src/extension/core/data_transformer/date_time_to_timestamp_transformer.rs
 Extension/Core/DataTransformer/DateTimeZoneToStringTransformer.php	DateTimeZoneToStringTransformer	46	ported	crates/form/src/extension/core/data_transformer/date_time_zone_to_string_transformer.rs
-Extension/Core/DataTransformer/IntegerToLocalizedStringTransformer.php	IntegerToLocalizedStringTransformer	22	pending	
+Extension/Core/DataTransformer/IntegerToLocalizedStringTransformer.php	IntegerToLocalizedStringTransformer	22	ported	crates/form/src/extension/core/data_transformer/integer_to_localized_string_transformer.rs
 Extension/Core/DataTransformer/IntlTimeZoneToStringTransformer.php	IntlTimeZoneToStringTransformer	46	ported	crates/form/src/extension/core/data_transformer/intl_time_zone_to_string_transformer.rs
-Extension/Core/DataTransformer/MoneyToLocalizedStringTransformer.php	MoneyToLocalizedStringTransformer	42	pending	
-Extension/Core/DataTransformer/NumberToLocalizedStringTransformer.php	NumberToLocalizedStringTransformer	128	pending	
-Extension/Core/DataTransformer/PercentToLocalizedStringTransformer.php	PercentToLocalizedStringTransformer	127	pending	
+Extension/Core/DataTransformer/MoneyToLocalizedStringTransformer.php	MoneyToLocalizedStringTransformer	42	ported	crates/form/src/extension/core/data_transformer/money_to_localized_string_transformer.rs
+Extension/Core/DataTransformer/NumberToLocalizedStringTransformer.php	NumberToLocalizedStringTransformer	128	ported	crates/form/src/extension/core/data_transformer/number_to_localized_string_transformer.rs
+Extension/Core/DataTransformer/PercentToLocalizedStringTransformer.php	PercentToLocalizedStringTransformer	127	ported	crates/form/src/extension/core/data_transformer/percent_to_localized_string_transformer.rs
 Extension/Core/DataTransformer/StringToFloatTransformer.php	StringToFloatTransformer	33	ported	crates/form/src/extension/core/data_transformer/string_to_float_transformer.rs
 Extension/Core/DataTransformer/UlidToStringTransformer.php	UlidToStringTransformer	32	ported	crates/form/src/extension/core/data_transformer/ulid_to_string_transformer.rs
 Extension/Core/DataTransformer/UuidToStringTransformer.php	UuidToStringTransformer	34	ported	crates/form/src/extension/core/data_transformer/uuid_to_string_transformer.rs
@@ -120,13 +120,13 @@ Extension/Core/Type/EnumType.php	EnumType	40	ported	crates/form/src/extension/co
 Extension/Core/Type/FileType.php	FileType	158	ported	crates/form/src/extension/core/types/file_type.rs
 Extension/Core/Type/FormType.php	FormType	160	ported	crates/form/src/extension/core/types/form_type.rs
 Extension/Core/Type/HiddenType.php	HiddenType	19	ported	crates/form/src/extension/core/types/hidden_type.rs
-Extension/Core/Type/IntegerType.php	IntegerType	42	pending	
+Extension/Core/Type/IntegerType.php	IntegerType	42	ported	crates/form/src/extension/core/types/integer_type.rs crates/form/src/extension/core/types/number_options.rs
 Extension/Core/Type/LanguageType.php	LanguageType	62	ported	crates/form/src/extension/core/types/language_type.rs
 Extension/Core/Type/LocaleType.php	LocaleType	36	ported	crates/form/src/extension/core/types/locale_type.rs
-Extension/Core/Type/MoneyType.php	MoneyType	102	pending	
-Extension/Core/Type/NumberType.php	NumberType	70	pending	
+Extension/Core/Type/MoneyType.php	MoneyType	102	ported	crates/form/src/extension/core/types/money_type.rs crates/form/src/extension/core/types/number_options.rs
+Extension/Core/Type/NumberType.php	NumberType	70	ported	crates/form/src/extension/core/types/number_options.rs crates/form/src/extension/core/types/number_type.rs
 Extension/Core/Type/PasswordType.php	PasswordType	30	ported	crates/form/src/extension/core/types/password_type.rs
-Extension/Core/Type/PercentType.php	PercentType	58	pending	
+Extension/Core/Type/PercentType.php	PercentType	58	ported	crates/form/src/extension/core/types/number_options.rs crates/form/src/extension/core/types/percent_type.rs
 Extension/Core/Type/RadioType.php	RadioType	20	ported	crates/form/src/extension/core/types/radio_type.rs
 Extension/Core/Type/RangeType.php	RangeType	20	ported	crates/form/src/extension/core/types/range_type.rs
 Extension/Core/Type/RepeatedType.php	RepeatedType	45	ported	crates/form/src/extension/core/types/repeated_type.rs

@@ -1,11 +1,5 @@
 //! Port of FormFactoryTest.php.
 //!
-//! `testCreateBuilderIgnoresMaxLengthAndPatternForTypesOtherThanTextInputs`
-//! and `testCreateBuilderKeepsExplicitAttributesForTypesOtherThanTextInputs`
-//! wait for `ChoiceType`, and
-//! `testCreateBuilderUsesMaxLengthAndPatternForTypesRenderedAsTextInputs`
-//! for `NumberType`.
-//!
 //! Upstream: symfony/form Tests/FormFactoryTest.php
 
 use std::any::Any;
@@ -13,7 +7,9 @@ use std::sync::{Arc, Mutex, PoisonError};
 
 use php_value::{PhpArray, Value};
 use symfony_form::exception::Error;
-use symfony_form::extension::core::types::{choice_type, password_type, range_type, text_type};
+use symfony_form::extension::core::types::{
+    choice_type, number_type, password_type, range_type, text_type,
+};
 use symfony_form::form_builder_interface::FormBuilderRef;
 use symfony_form::form_factory_interface::FormFactoryInterface;
 use symfony_form::form_type_guesser_chain::FormTypeGuesserChain;
@@ -403,6 +399,28 @@ fn testCreateBuilderKeepsExplicitAttributesForTypesOtherThanTextInputs() {
         .expect("builder");
 
     assert_same(&arr!["maxlength" => 11_i64], &attr(&builder));
+}
+
+#[test]
+fn testCreateBuilderUsesMaxLengthAndPatternForTypesRenderedAsTextInputs() {
+    let f = set_up();
+    f.guesser1
+        .configure_type_guess(number_type::CLASS, PhpArray::new(), HIGH_CONFIDENCE)
+        .expect("guess");
+    f.guesser1
+        .configure_max_length_guess(4, HIGH_CONFIDENCE)
+        .expect("guess");
+    f.guesser2
+        .configure_pattern_guess(".{1,}", HIGH_CONFIDENCE)
+        .expect("guess");
+
+    let builder = f.builder_for_first_name(PhpArray::new()).expect("builder");
+
+    let mut expected = PhpArray::new();
+    expected.insert("maxlength", Value::Int(4));
+    expected.insert("pattern", Value::from(".{1,}"));
+    assert_same(&expected, &attr(&builder));
+    assert_eq!(Some(number_type::CLASS), inner_type(&builder));
 }
 
 #[test]

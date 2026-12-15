@@ -1,8 +1,5 @@
 //! Port of Symfony\Component\Form\Tests\Extension\PasswordHasher\Type\PasswordTypePasswordHasherExtensionTest.php.
 //!
-//! testPasswordHashOnInvalidForm stays pending: it adds an `IntegerType`
-//! field, which is not ported.
-//!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
 //! Upstream: symfony/form Tests/Extension/PasswordHasher/Type/PasswordTypePasswordHasherExtensionTest.php
@@ -14,7 +11,7 @@ use symfony_form::Callable;
 use symfony_form::abstract_extension::AbstractExtension;
 use symfony_form::exception::Error;
 use symfony_form::extension::core::core_extension::CoreLoader;
-use symfony_form::extension::core::types::{form_type, password_type, repeated_type};
+use symfony_form::extension::core::types::{form_type, integer_type, password_type, repeated_type};
 use symfony_form::extension::password_hasher::{PasswordHasherListener, password_hasher_extension};
 use symfony_form::form_builder_interface::BuilderChild;
 use symfony_form::form_factory_builder::FormFactoryBuilder;
@@ -219,6 +216,42 @@ fn repeated_password_field(type_: &str, field_options: PhpArray) -> Result<(), E
 
     assert!(form.is_valid()?);
     assert!(User::get_password(&user).identical(&Value::from(HASHED_PASSWORD)));
+    Ok(())
+}
+
+#[test]
+fn testPasswordHashOnInvalidForm() -> Result<(), Error> {
+    let factory = factory();
+    let user = User::object();
+
+    assert!(User::get_password(&user).is_null());
+
+    let builder = factory.create_builder(form_type::CLASS, user.clone(), PhpArray::new())?;
+    builder.add(
+        BuilderChild::from("plainPassword"),
+        Some(password_type::CLASS),
+        options(&[
+            ("hash_property_path", Value::from("password")),
+            ("mapped", Value::Bool(false)),
+        ]),
+    )?;
+    builder.add(
+        BuilderChild::from("integer"),
+        Some(integer_type::CLASS),
+        options(&[("mapped", Value::Bool(false))]),
+    )?;
+    let form = builder.get_form()?;
+
+    form.submit(
+        Value::Array(options(&[
+            ("plainPassword", Value::from("PlainPassword")),
+            ("integer", Value::from("text")),
+        ])),
+        true,
+    )?;
+
+    assert!(!form.is_valid()?);
+    assert!(User::get_password(&user).is_null());
     Ok(())
 }
 
