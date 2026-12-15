@@ -11,12 +11,11 @@ use std::sync::{Arc, Mutex};
 use php_value::serialize::{Classes, TryConstructor, serialize};
 use php_value::{Key, Object, PhpArray, PhpObject, Thrown, Value, php_array};
 use rstest::rstest;
-use symfony_security_core::authentication::token::TokenRef;
-use symfony_security_core::authentication::token::UsernamePasswordToken;
 use symfony_security_core::authentication::token::token_interface::{token_of, token_value};
+use symfony_security_core::authentication::token::{TokenRef, UsernamePasswordToken};
+use symfony_security_core::exception::{Class, Error};
 use symfony_security_core::exception_object::ExceptionObject;
 use symfony_security_core::php::unserialize;
-use symfony_security_core::exception::{Class, Error};
 use symfony_security_core::user::chain_user_checker::ChainUserChecker;
 use symfony_security_core::user::in_memory_user_checker::InMemoryUserChecker;
 use symfony_security_core::user::in_memory_user_provider::InMemoryUserProvider;
@@ -345,8 +344,8 @@ fn child_classes() -> Classes {
         let Value::Array(parent) = at(1) else {
             return Err(Thrown::new("TypeError", "parent data", 0));
         };
-        let parent =
-            ExceptionObject::unserialize(CUSTOM_USER_MESSAGE, &parent).map_err(|e| e.to_thrown())?;
+        let parent = ExceptionObject::unserialize(CUSTOM_USER_MESSAGE, &parent)
+            .map_err(|e| e.to_thrown())?;
         Ok(Arc::new(ChildCustomUserMessageAuthenticationException {
             parent,
             child_member: at(0),
@@ -359,9 +358,13 @@ fn child_classes() -> Classes {
 /// `new UsernamePasswordToken(new InMemoryUser('foo', 'bar',
 /// ['ROLE_USER']), 'main', ['ROLE_USER'])`.
 fn main_token() -> TokenRef {
-    UsernamePasswordToken::new(user("foo", Some("bar"), &["ROLE_USER"]), "main", roles(&["ROLE_USER"]))
-        .unwrap()
-        .into_ref()
+    UsernamePasswordToken::new(
+        user("foo", Some("bar"), &["ROLE_USER"]),
+        "main",
+        roles(&["ROLE_USER"]),
+    )
+    .unwrap()
+    .into_ref()
 }
 
 /// `assertEquals()` of two tokens: equal serializations.
@@ -373,10 +376,7 @@ fn assert_equal_tokens(expected: &TokenRef, actual: &Value) {
 fn testSharedSerializedData() {
     let token = main_token();
 
-    let mut exception = Error::new(
-        Class::CustomUserMessageAuthentication(Box::default()),
-        "",
-    );
+    let mut exception = Error::new(Class::CustomUserMessageAuthentication(Box::default()), "");
     exception.set_token(Arc::clone(&token));
     exception.set_safe_message("message", php_array! { "token" => token_value(&token) });
 
@@ -390,7 +390,11 @@ fn testSharedSerializedData() {
     let processed_token = processed.token.clone().unwrap();
     assert_eq!(token.get_role_names(), processed_token.get_role_names());
     assert_equal_tokens(&token, &token_value(&processed_token));
-    let data_token = processed.message_data().get(&Key::from("token")).cloned().unwrap();
+    let data_token = processed
+        .message_data()
+        .get(&Key::from("token"))
+        .cloned()
+        .unwrap();
     assert_equal_tokens(&token, &data_token);
     assert!(same(&processed_token, &token_of(&data_token).unwrap()));
 }
@@ -399,10 +403,7 @@ fn testSharedSerializedData() {
 fn testSharedSerializedDataFromChild() {
     let token = main_token();
 
-    let mut parent = Error::new(
-        Class::CustomUserMessageAuthentication(Box::default()),
-        "",
-    );
+    let mut parent = Error::new(Class::CustomUserMessageAuthentication(Box::default()), "");
     parent.set_token(Arc::clone(&token));
     let exception = Value::new_object(ChildCustomUserMessageAuthenticationException {
         parent: ExceptionObject::new(parent),

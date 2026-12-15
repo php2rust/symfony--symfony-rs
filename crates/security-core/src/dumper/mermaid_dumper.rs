@@ -98,6 +98,11 @@ impl MermaidDumper {
 
     /// `dump($roleHierarchy, $direction)`: the role hierarchy as a Mermaid
     /// flowchart.
+    #[expect(
+        clippy::unused_self,
+        clippy::trivially_copy_pass_by_ref,
+        reason = "an instance method, as upstream's"
+    )]
     pub fn dump(
         &self,
         role_hierarchy: &dyn RoleHierarchyInterface,
@@ -106,7 +111,10 @@ impl MermaidDumper {
         let hierarchy = Self::extract_hierarchy(role_hierarchy);
 
         if hierarchy.is_empty() {
-            return format!("graph {}\n    classDef default fill:#e1f5fe;", direction.value());
+            return format!(
+                "graph {}\n    classDef default fill:#e1f5fe;",
+                direction.value()
+            );
         }
 
         let mut output = vec![format!("graph {}", direction.value())];
@@ -114,7 +122,10 @@ impl MermaidDumper {
         let ids = Self::get_node_ids(&all_roles);
 
         for role in &all_roles {
-            output.push(format!("    {}", Self::dump_node(role, &ids[role.as_str()])));
+            output.push(format!(
+                "    {}",
+                Self::dump_node(role, &ids[role.as_str()])
+            ));
         }
 
         for (parent_role, child_roles) in hierarchy {
@@ -180,7 +191,7 @@ impl MermaidDumper {
             let same_id_roles: Vec<&String> = same_id_roles.into_values().collect();
 
             if !RESERVED_IDS.contains(&id.as_str()) {
-                let owner = if same_id_roles.iter().any(|role| *role == id) {
+                let owner = if same_id_roles.contains(&id) {
                     id
                 } else {
                     same_id_roles[0]

@@ -25,7 +25,7 @@ struct SignedUser {
 }
 
 impl PhpObject for SignedUser {
-    fn class(&self) -> &str {
+    fn class(&self) -> &'static str {
         "SignedUser"
     }
 
@@ -62,7 +62,11 @@ impl UserInterface for SignedUser {
 fn getter(property: &str) -> String {
     let mut chars = property.chars();
     let first = chars.next().map(|c| c.to_ascii_uppercase());
-    format!("get{}{}", first.map(String::from).unwrap_or_default(), chars.as_str())
+    format!(
+        "get{}{}",
+        first.map_or_default(String::from),
+        chars.as_str()
+    )
 }
 
 /// `Text`: a `\Stringable`.
@@ -70,7 +74,7 @@ fn getter(property: &str) -> String {
 struct Text(String);
 
 impl PhpObject for Text {
-    fn class(&self) -> &str {
+    fn class(&self) -> &'static str {
         "Text"
     }
 
@@ -130,7 +134,10 @@ fn value(json: &Json) -> Value {
         "float" => Value::Float(raw.as_f64().unwrap()),
         "bool" => Value::Bool(raw.as_bool().unwrap()),
         "array" => Value::Array(PhpArray::list(
-            raw.as_array().unwrap().iter().map(|v| Value::from(v.as_str().unwrap())),
+            raw.as_array()
+                .unwrap()
+                .iter()
+                .map(|v| Value::from(v.as_str().unwrap())),
         )),
         "unit-enum" => enum_case("Status", &[("Active", None), ("Inactive", None)], text()),
         "string-enum" => enum_case(
@@ -178,16 +185,18 @@ fn compute_signature_hash_gives_php_hashes() {
         .unwrap();
 
         let result = hasher.compute_signature_hash(&user, case["expires"].as_i64().unwrap());
-        match case.get("hash") {
-            Some(hash) => assert_eq!(hash.as_str().unwrap(), result.unwrap(), "{case}"),
-            None => {
-                let e = result.unwrap_err();
-                assert!(
-                    e.is_a(&format!("\\{}", case["exception"]["class"].as_str().unwrap())),
-                    "{case}"
-                );
-                assert_eq!(case["exception"]["message"].as_str().unwrap(), e.message);
-            }
+        if let Some(hash) = case.get("hash") {
+            assert_eq!(hash.as_str().unwrap(), result.unwrap(), "{case}");
+        } else {
+            let e = result.unwrap_err();
+            assert!(
+                e.is_a(&format!(
+                    "\\{}",
+                    case["exception"]["class"].as_str().unwrap()
+                )),
+                "{case}"
+            );
+            assert_eq!(case["exception"]["message"].as_str().unwrap(), e.message);
         }
     }
 }

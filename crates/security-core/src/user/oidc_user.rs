@@ -31,7 +31,10 @@ const PARAMETERS: [(Parameter, Option<&str>); 22] = [
     (p("familyName", Type::String), Some("getFamilyName")),
     (p("middleName", Type::String), Some("getMiddleName")),
     (p("nickname", Type::String), Some("getNickname")),
-    (p("preferredUsername", Type::String), Some("getPreferredUsername")),
+    (
+        p("preferredUsername", Type::String),
+        Some("getPreferredUsername"),
+    ),
     (p("profile", Type::String), Some("getProfile")),
     (p("picture", Type::String), Some("getPicture")),
     (p("website", Type::String), Some("getWebsite")),
@@ -42,7 +45,10 @@ const PARAMETERS: [(Parameter, Option<&str>); 22] = [
     (p("zoneinfo", Type::String), Some("getZoneinfo")),
     (p("locale", Type::String), Some("getLocale")),
     (p("phoneNumber", Type::String), Some("getPhoneNumber")),
-    (p("phoneNumberVerified", Type::Bool), Some("getphoneNumberVerified")),
+    (
+        p("phoneNumberVerified", Type::Bool),
+        Some("getphoneNumberVerified"),
+    ),
     (p("address", Type::NullableArray), Some("getAddress")),
     (p("updatedAt", Type::Date), Some("getUpdatedAt")),
 ];
@@ -74,10 +80,8 @@ impl OidcUser {
     /// `\InvalidArgumentException` when the "sub" claim is empty, and the
     /// `TypeError` or `Error` of a call PHP refuses.
     pub fn new(arguments: &PhpArray) -> Result<Self, Error> {
-        let parameters: Vec<Parameter> = PARAMETERS
-            .iter()
-            .map(|(parameter, _)| *parameter)
-            .collect();
+        let parameters: Vec<Parameter> =
+            PARAMETERS.iter().map(|(parameter, _)| *parameter).collect();
         let bound = claims::bind(OIDC_USER, &parameters, arguments)?;
         if matches!(&bound.values[2], Value::Null)
             || claims::string(&bound.values[2]).is_some_and(|sub| sub.is_empty())

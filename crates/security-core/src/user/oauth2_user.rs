@@ -45,7 +45,7 @@ const fn p(name: &'static str, kind: Type) -> Parameter {
 }
 
 /// `class OAuth2User`: the user of the access-token workflow with an
-/// OAuth2 introspection endpoint.
+/// `OAuth2` introspection endpoint.
 #[derive(Debug, Clone, PartialEq)]
 pub struct OAuth2User {
     /// The declared parameters' values, in [`PARAMETERS`] order.

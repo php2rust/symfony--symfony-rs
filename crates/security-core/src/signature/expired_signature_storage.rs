@@ -96,7 +96,11 @@ impl ExpiredSignatureStorage {
         self.cache
             .update(&key(hash), self.lifetime, &mut |stored| {
                 // `($item->get() ?? 0) + 1`
-                let stored = if stored.is_null() { Value::Int(0) } else { stored };
+                let stored = if stored.is_null() {
+                    Value::Int(0)
+                } else {
+                    stored
+                };
                 let sum = php_value::ops::add(&stored, &Value::Int(1)).map_err(Error::thrown)?;
                 usages = int_value(sum.clone())?;
                 Ok(sum)

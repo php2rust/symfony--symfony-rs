@@ -368,7 +368,12 @@ impl Error {
                 class
                     .trim_start_matches('\\')
                     .strip_prefix(SIGNATURE_NAMESPACE)
-                    .filter(|_| matches!(self.class, Class::ExpiredSignature | Class::InvalidSignature))
+                    .filter(|_| {
+                        matches!(
+                            self.class,
+                            Class::ExpiredSignature | Class::InvalidSignature
+                        )
+                    })
             })
             .unwrap_or(class);
         let php = if class.contains('\\') && !class.starts_with('\\') && short == class {

@@ -35,7 +35,10 @@ fn heredoc(lines: &[&str]) -> String {
 fn testDumpSimpleHierarchy() {
     let output = dump(&[
         ("ROLE_ADMIN", &["ROLE_USER"]),
-        ("ROLE_SUPER_ADMIN", &["ROLE_ADMIN", "ROLE_ALLOWED_TO_SWITCH"]),
+        (
+            "ROLE_SUPER_ADMIN",
+            &["ROLE_ADMIN", "ROLE_ALLOWED_TO_SWITCH"],
+        ),
     ]);
 
     for expected in [
@@ -72,7 +75,10 @@ fn testDumpEmptyHierarchy() {
 #[test]
 fn testDumpComplexHierarchy() {
     let output = dump(&[
-        ("ROLE_SUPER_ADMIN", &["ROLE_ADMIN", "ROLE_ALLOWED_TO_SWITCH"]),
+        (
+            "ROLE_SUPER_ADMIN",
+            &["ROLE_ADMIN", "ROLE_ALLOWED_TO_SWITCH"],
+        ),
         ("ROLE_ADMIN", &["ROLE_USER"]),
         ("ROLE_MANAGER", &["ROLE_USER"]),
         ("ROLE_EDITOR", &["ROLE_USER"]),

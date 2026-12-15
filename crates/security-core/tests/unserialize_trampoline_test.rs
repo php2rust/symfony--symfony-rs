@@ -53,15 +53,51 @@ fn classes() -> Classes {
 }
 
 #[rstest]
-#[case::username_password_token_firewall_name("Symfony\\Component\\Security\\Core\\Authentication\\Token\\UsernamePasswordToken", 3, 1)]
-#[case::pre_authenticated_token_firewall_name("Symfony\\Component\\Security\\Core\\Authentication\\Token\\PreAuthenticatedToken", 3, 1)]
-#[case::remember_me_token_firewall_name("Symfony\\Component\\Security\\Core\\Authentication\\Token\\RememberMeToken", 3, 1)]
-#[case::switch_user_token_originated_from_uri("Symfony\\Component\\Security\\Core\\Authentication\\Token\\SwitchUserToken", 3, 1)]
-#[case::authentication_exception_message("Symfony\\Component\\Security\\Core\\Exception\\AuthenticationException", 5, 2)]
-#[case::authentication_exception_file("Symfony\\Component\\Security\\Core\\Exception\\AuthenticationException", 5, 3)]
-#[case::user_not_found_exception_identifier("Symfony\\Component\\Security\\Core\\Exception\\UserNotFoundException", 2, 0)]
-#[case::custom_user_message_authentication_exception_message_key("Symfony\\Component\\Security\\Core\\Exception\\CustomUserMessageAuthenticationException", 3, 1)]
-#[case::custom_user_message_account_status_exception_message_key("Symfony\\Component\\Security\\Core\\Exception\\CustomUserMessageAccountStatusException", 3, 1)]
+#[case::username_password_token_firewall_name(
+    "Symfony\\Component\\Security\\Core\\Authentication\\Token\\UsernamePasswordToken",
+    3,
+    1
+)]
+#[case::pre_authenticated_token_firewall_name(
+    "Symfony\\Component\\Security\\Core\\Authentication\\Token\\PreAuthenticatedToken",
+    3,
+    1
+)]
+#[case::remember_me_token_firewall_name(
+    "Symfony\\Component\\Security\\Core\\Authentication\\Token\\RememberMeToken",
+    3,
+    1
+)]
+#[case::switch_user_token_originated_from_uri(
+    "Symfony\\Component\\Security\\Core\\Authentication\\Token\\SwitchUserToken",
+    3,
+    1
+)]
+#[case::authentication_exception_message(
+    "Symfony\\Component\\Security\\Core\\Exception\\AuthenticationException",
+    5,
+    2
+)]
+#[case::authentication_exception_file(
+    "Symfony\\Component\\Security\\Core\\Exception\\AuthenticationException",
+    5,
+    3
+)]
+#[case::user_not_found_exception_identifier(
+    "Symfony\\Component\\Security\\Core\\Exception\\UserNotFoundException",
+    2,
+    0
+)]
+#[case::custom_user_message_authentication_exception_message_key(
+    "Symfony\\Component\\Security\\Core\\Exception\\CustomUserMessageAuthenticationException",
+    3,
+    1
+)]
+#[case::custom_user_message_account_status_exception_message_key(
+    "Symfony\\Component\\Security\\Core\\Exception\\CustomUserMessageAccountStatusException",
+    3,
+    1
+)]
 fn testUnserializeRejectsStringableTrampoline(
     #[case] class: &str,
     #[case] size: i64,

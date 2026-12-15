@@ -4,9 +4,9 @@
 
 use php_value::Value;
 use php_value::reflection::{ClassInfo, Hooks, PropertyInfo, PropertyKind, Visibility};
-use symfony_type_info::class_table::{self, ClassKind};
 use rstest::rstest;
 use symfony_security_core::validator::constraints::UserPassword;
+use symfony_type_info::class_table::{self, ClassKind};
 use symfony_validator::Constraint;
 use symfony_validator::constraints::Common;
 use symfony_validator::mapping::MetadataInterface;
@@ -14,7 +14,8 @@ use symfony_validator::mapping::class_metadata::ClassMetadata;
 use symfony_validator::mapping::loader::{AttributeLoader, LoaderInterface};
 use symfony_validator::php::attribute::{self, Argument, Attribute, ClassAttributes};
 
-const DUMMY: &str = "Symfony\\Component\\Security\\Core\\Tests\\Validator\\Constraints\\UserPasswordDummy";
+const DUMMY: &str =
+    "Symfony\\Component\\Security\\Core\\Tests\\Validator\\Constraints\\UserPasswordDummy";
 
 /// `class UserPasswordDummy`: `#[UserPassword]` on `$a`,
 /// `#[UserPassword(service: 'my_service', message: 'myMessage')]` on `$b`,
@@ -74,21 +75,31 @@ fn declare_dummy() {
 fn dummy_metadata() -> ClassMetadata {
     declare_dummy();
     let mut metadata = ClassMetadata::new(DUMMY);
-    assert!(AttributeLoader::default().load_class_metadata(&mut metadata).unwrap());
+    assert!(
+        AttributeLoader::default()
+            .load_class_metadata(&mut metadata)
+            .unwrap()
+    );
     metadata
 }
 
 /// The first constraint on property `$property`.
 fn constraint(metadata: &ClassMetadata, property: &str) -> UserPassword {
     let constraints = metadata.get_property_metadata(property)[0].get_constraints();
-    constraints[0].downcast_ref::<UserPassword>().unwrap().clone()
+    constraints[0]
+        .downcast_ref::<UserPassword>()
+        .unwrap()
+        .clone()
 }
 
 #[test]
 fn testValidatedByStandardValidator() {
     let constraint = UserPassword::new(None, None, Common::default());
 
-    assert_eq!("security.validator.user_password", constraint.validated_by());
+    assert_eq!(
+        "security.validator.user_password",
+        constraint.validated_by()
+    );
 }
 
 /// `provideServiceValidatedConstraints()`.

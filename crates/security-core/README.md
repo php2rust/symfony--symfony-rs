@@ -44,16 +44,23 @@ assert!(!checker.is_granted(&Value::from("ROLE_ADMIN"), &Value::Null, None)?);
 | `AuthorizationChecker` (`isGranted()`, `isGrantedForUser()` with an offline token) | `Authorization/AuthorizationChecker.php` | AuthorizationCheckerTest |
 | Debug: `TraceableAccessDecisionManager` (decision log with the votes `addVoterVote()` adds, strategy, voters); `TraceableVoter` and `VoteEvent` (feature `event-dispatcher`) dispatch each vote as `debug.security.authorization.vote` | `Authorization/TraceableAccessDecisionManager.php`, `Authorization/Voter/TraceableVoter.php`, `Event/VoteEvent.php` | TraceableAccessDecisionManagerTest, TraceableVoterTest |
 | Exceptions: every class in `Exception/` as one [`Error`] with its class, `instanceof`, code, previous, token and user, safe message key and data; `LazyResponseException` (feature `http-foundation`) holds its response | `Exception/*.php` | CustomUserMessageAuthenticationExceptionTest, UserNotFoundExceptionTest |
+| `ChainUserProvider` (each provider in turn; `UserNotFoundException` and `UnsupportedUserException` go on to the next), `AttributesBasedUserProviderInterface`, `OidcUser` and `OAuth2User` (constructor arguments bound as PHP binds named and variadic arguments) | `User/ChainUserProvider.php`, `User/AttributesBasedUserProviderInterface.php`, `User/OidcUser.php`, `User/OAuth2User.php` | ChainUserProviderTest, OidcUserTest, OAuth2UserTest |
+| `MermaidDumper` and `MermaidDirection`: a role hierarchy as a Mermaid flowchart | `Dumper/*.php` | MermaidDumperTest |
+| Remember-me (feature `cache`): `PersistentToken`, `InMemoryTokenProvider`, `CacheTokenVerifier` over any PSR-6 pool | `Authentication/RememberMe/*.php` | CacheTokenVerifierTest, InMemoryTokenProviderTest, PersistentTokenTest |
+| Signatures (feature `signature`): `SignatureHasher` (the same hashes as PHP, checked on recorded vectors) and `ExpiredSignatureStorage` | `Signature/*.php` | SignatureHasherTest, ExpiredSignatureStorageTest, `signature_vectors_test.rs` |
+| `UserPassword` constraint (feature `validator`) | `Validator/Constraints/UserPassword.php` | UserPasswordTest |
+| Authentication exceptions as PHP objects ([`exception_object::ExceptionObject`]): `serialize()`/`unserialize()` with upstream's `__serialize()` layout, also for the session's last error; the translation files | `Exception/AuthenticationException.php`, `Resources/translations/*.xlf` | CustomUserMessageAuthenticationExceptionTest, UnserializeTrampolineTest, TranslationFilesTest |
 
 Differences from PHP:
 
 - The access decision stack that upstream keeps for nested `isGranted()`
   calls is kept per `AuthorizationChecker` and per
   `AccessDecisionManager`; the two do not share one stack.
+- A Rust error has no PHP file and line: a serialized authentication
+  exception holds `''` and `0` for them.
 
-Not ported (their tests stay `pending`): `ExpressionLanguage` and
-`ExpressionVoter`, `ClosureVoter`, the `Traceable*` decorators,
-`MermaidDumper`, `Signature/*`, remember-me token providers and
-verifiers, `ChainUserProvider`, the OAuth2
-and OIDC users, the `UserPassword` validator constraint, the translation
-files, and serialization of the custom-message exceptions.
+Every upstream test is ported. Classes that no test of this crate uses
+are not yet: `AuthenticationEvents`, `AuthenticationEvent`,
+`AuthenticationSuccessEvent`, `Role`, `SwitchUserRole`,
+`LegacyPasswordAuthenticatedUserInterface`, `MissingUserProvider` and
+`UserPasswordValidator`.

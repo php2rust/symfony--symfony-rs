@@ -100,7 +100,7 @@ pub(crate) fn bind(
                     }
                     Some(index) => values[index] = Some(value.clone()),
                     None => {
-                        if additional.contains_key(&key) {
+                        if additional.contains_key(key) {
                             return Err(Error::php(
                                 "Error",
                                 format!("Named parameter ${name} overwrites previous argument"),
@@ -119,23 +119,28 @@ pub(crate) fn bind(
         .enumerate()
         .map(|(index, (parameter, value))| match value {
             None => Ok((parameter.default)()),
-            Some(value) => coerce(class, index + 1, parameter, value),
+            Some(value) => coerce(class, index + 1, parameter, &value),
         })
         .collect::<Result<_, _>>()?;
     Ok(Bound { values, additional })
 }
 
 /// The argument as the parameter's type takes it, or the `TypeError`.
-fn coerce(class: &str, position: usize, parameter: &Parameter, value: Value) -> Result<Value, Error> {
+fn coerce(
+    class: &str,
+    position: usize,
+    parameter: &Parameter,
+    value: &Value,
+) -> Result<Value, Error> {
     let nullable = parameter.kind != Type::Array;
-    let coerced = match (parameter.kind, &value) {
+    let coerced = match (parameter.kind, value) {
         (_, Value::Null) if nullable => Some(value.clone()),
         (Type::Array | Type::NullableArray, Value::Array(_))
         | (Type::String, Value::String(_))
         | (Type::Bool, Value::Bool(_))
         | (Type::Int, Value::Int(_)) => Some(value.clone()),
         (Type::String, Value::Int(_) | Value::Float(_) | Value::Bool(_)) => {
-            php_value::ops::to_string(&value).ok().map(Value::String)
+            php_value::ops::to_string(value).ok().map(Value::String)
         }
         (Type::Bool, Value::Int(_) | Value::Float(_) | Value::String(_)) => {
             Some(Value::Bool(value.is_truthy()))

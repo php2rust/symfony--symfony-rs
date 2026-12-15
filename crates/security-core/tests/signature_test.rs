@@ -35,12 +35,7 @@ struct SignatureUser {
 }
 
 impl SignatureUser {
-    fn user(
-        class: &'static str,
-        username: &str,
-        getter: &'static str,
-        value: Value,
-    ) -> UserRef {
+    fn user(class: &'static str, username: &str, getter: &'static str, value: Value) -> UserRef {
         Arc::new(Self {
             class,
             username: username.to_owned(),
@@ -89,7 +84,12 @@ impl UserInterface for SignatureUser {
 
 /// `new TestSignatureUser($username, $password)`.
 fn test_signature_user(username: &str, password: &str) -> UserRef {
-    SignatureUser::user("TestSignatureUser", username, "getPassword", Value::from(password))
+    SignatureUser::user(
+        "TestSignatureUser",
+        username,
+        "getPassword",
+        Value::from(password),
+    )
 }
 
 /// `enum TestUserStatus { case Active; case Inactive; case Pending; }`.
@@ -102,9 +102,10 @@ fn test_user_status(case: &str) -> Value {
 
 /// `enum TestUserRole: string { case Admin = 'admin'; ... }`.
 fn test_user_role(case: &str) -> Value {
-    let cases: Vec<(String, Option<Value>)> = [("Admin", "admin"), ("User", "user"), ("Guest", "guest")]
-        .map(|(name, value)| (name.to_owned(), Some(Value::from(value))))
-        .to_vec();
+    let cases: Vec<(String, Option<Value>)> =
+        [("Admin", "admin"), ("User", "user"), ("Guest", "guest")]
+            .map(|(name, value)| (name.to_owned(), Some(Value::from(value))))
+            .to_vec();
     enum_case("TestUserRole", &cases, case)
 }
 
@@ -121,7 +122,7 @@ fn enum_case(class: &str, cases: &[(String, Option<Value>)], case: &str) -> Valu
 struct StringableValue;
 
 impl PhpObject for StringableValue {
-    fn class(&self) -> &str {
+    fn class(&self) -> &'static str {
         "Stringable@anonymous"
     }
 
@@ -173,7 +174,7 @@ fn testComputeSignatureHash(property_accessor: PropertyAccessorRef) {
     let expires = time() + 3600;
     let hash = hasher.compute_signature_hash(&user, expires).unwrap();
 
-    assert!(!hash.is_empty());
+    assert_ne!(hash, "");
 }
 
 #[rstest]
@@ -195,7 +196,10 @@ fn testVerifySignatureHashExpired(property_accessor: PropertyAccessorRef) {
     let expires = time() - 3600;
     let hash = hasher.compute_signature_hash(&user, expires).unwrap();
 
-    assert_is_a(hasher.verify_signature_hash(&user, expires, &hash), EXPIRED_SIGNATURE);
+    assert_is_a(
+        hasher.verify_signature_hash(&user, expires, &hash),
+        EXPIRED_SIGNATURE,
+    );
 }
 
 #[rstest]
@@ -251,7 +255,12 @@ fn testComputeSignatureHashWithDateTimeProperty(property_accessor: PropertyAcces
         },
         date_default_timezone_get(),
     );
-    let user = SignatureUser::user("TestSignatureUserWithDate", "john", "getCreatedAt", date.object());
+    let user = SignatureUser::user(
+        "TestSignatureUserWithDate",
+        "john",
+        "getCreatedAt",
+        date.object(),
+    );
     assert_round_trip(property_accessor, "createdAt", &user);
 }
 
@@ -365,7 +374,10 @@ fn testComputeSignatureHashWithInvalidPropertyThrows(property_accessor: Property
 
     let e = hasher.compute_signature_hash(&user, expires).unwrap_err();
     assert!(e.is_a("\\InvalidArgumentException"));
-    assert!(e.message.contains("must return a value that can be cast to a string"));
+    assert!(
+        e.message
+            .contains("must return a value that can be cast to a string")
+    );
 }
 
 #[rstest]
@@ -376,7 +388,9 @@ fn testAcceptSignatureHashValid(property_accessor: PropertyAccessorRef) {
     let expires = time() + 3600;
     let hash = hasher.compute_signature_hash(&user, expires).unwrap();
 
-    hasher.accept_signature_hash("john", expires, &hash).unwrap();
+    hasher
+        .accept_signature_hash("john", expires, &hash)
+        .unwrap();
 }
 
 #[rstest]
@@ -640,7 +654,10 @@ fn testIncrementUsagesAlwaysSetsAnExpiry() {
 
     assert_eq!(2, storage.increment_usages("hash+more").unwrap());
     assert_eq!(vec![b"hash%2Bmore".to_vec()], *get_item.lock().unwrap());
-    assert_eq!(vec![Some(Ttl::Seconds(600))], *item.expires_after.lock().unwrap());
+    assert_eq!(
+        vec![Some(Ttl::Seconds(600))],
+        *item.expires_after.lock().unwrap()
+    );
     let saved = saved.lock().unwrap();
     assert_eq!(1, saved.len());
     assert!(Arc::ptr_eq(&item.expires_after, &saved[0].expires_after));

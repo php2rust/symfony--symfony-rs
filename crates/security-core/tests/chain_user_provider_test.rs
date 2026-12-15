@@ -47,6 +47,7 @@ enum Kind {
 
 /// A mocked user provider: each method answers as set, and records its
 /// calls.
+#[expect(clippy::struct_excessive_bools, reason = "one flag per mocked answer")]
 struct MockProvider {
     kind: Kind,
     load: Option<Answer>,
@@ -111,9 +112,10 @@ impl UserProviderInterface for MockProvider {
 
     fn load_user_by_identifier(&self, identifier: &str) -> Result<UserRef, Error> {
         self.record(format!("loadUserByIdentifier({identifier})"));
-        self.load
-            .as_ref()
-            .map_or_else(|| Err(Self::unexpected("loadUserByIdentifier")), Answer::result)
+        self.load.as_ref().map_or_else(
+            || Err(Self::unexpected("loadUserByIdentifier")),
+            Answer::result,
+        )
     }
 
     fn as_password_upgrader(&self) -> Option<&dyn PasswordUpgraderInterface> {
@@ -131,10 +133,13 @@ impl AttributesBasedUserProviderInterface for MockProvider {
         identifier: &str,
         attributes: &PhpArray,
     ) -> Result<UserRef, Error> {
-        self.record(format!("loadUserByIdentifier({identifier}, {attributes:?})"));
-        self.load
-            .as_ref()
-            .map_or_else(|| Err(Self::unexpected("loadUserByIdentifier")), Answer::result)
+        self.record(format!(
+            "loadUserByIdentifier({identifier}, {attributes:?})"
+        ));
+        self.load.as_ref().map_or_else(
+            || Err(Self::unexpected("loadUserByIdentifier")),
+            Answer::result,
+        )
     }
 }
 
@@ -180,10 +185,14 @@ fn once(call: &str) -> Vec<String> {
 #[rstest]
 fn testLoadUserByIdentifier(account: UserRef) {
     let provider1 = Arc::new(MockProvider::new(Kind::Plain).loading(not_found()));
-    let provider2 = Arc::new(MockProvider::new(Kind::Plain).loading(Answer::User(Arc::clone(&account))));
+    let provider2 =
+        Arc::new(MockProvider::new(Kind::Plain).loading(Answer::User(Arc::clone(&account))));
 
     let provider = chain(&[&provider1, &provider2]);
-    assert!(same(&account, &provider.load_user_by_identifier("foo").unwrap()));
+    assert!(same(
+        &account,
+        &provider.load_user_by_identifier("foo").unwrap()
+    ));
     assert_eq!(once("loadUserByIdentifier(foo)"), provider1.calls());
     assert_eq!(once("loadUserByIdentifier(foo)"), provider2.calls());
 }
@@ -201,7 +210,10 @@ fn testLoadUserByIdentifierWithAttributes(account: UserRef) {
         .load_user_by_identifier_with_attributes("foo", &php_array! { "attr" => 5 })
         .unwrap();
     assert!(same(&account, &loaded));
-    let with_attributes = format!("loadUserByIdentifier(foo, {:?})", php_array! { "attr" => 5 });
+    let with_attributes = format!(
+        "loadUserByIdentifier(foo, {:?})",
+        php_array! { "attr" => 5 }
+    );
     assert_eq!(vec![with_attributes.clone()], provider0.calls());
     assert_eq!(once("loadUserByIdentifier(foo)"), provider1.calls());
     assert_eq!(vec![with_attributes], provider2.calls());
@@ -241,8 +253,14 @@ fn testRefreshUser(account: UserRef) {
     assert!(same(&account, &refreshed));
     let supports = "supportsClass(Symfony\\Component\\Security\\Core\\User\\InMemoryUser)";
     assert_eq!(once(supports), provider1.calls());
-    assert_eq!(vec![supports.to_owned(), "refreshUser(John)".to_owned()], provider2.calls());
-    assert_eq!(vec![supports.to_owned(), "refreshUser(John)".to_owned()], provider3.calls());
+    assert_eq!(
+        vec![supports.to_owned(), "refreshUser(John)".to_owned()],
+        provider2.calls()
+    );
+    assert_eq!(
+        vec![supports.to_owned(), "refreshUser(John)".to_owned()],
+        provider3.calls()
+    );
 }
 
 #[rstest]

@@ -44,8 +44,13 @@ fn testCreateFullUserWithAdditionalClaimsUsingPositionalParameters() {
     .unwrap();
 
     // `assertEquals()` compares the properties, keys in any order
-    assert_eq!(sorted(&named.additional_claims), sorted(&spread.additional_claims));
-    for claim in ["scope", "clientId", "username", "exp", "iat", "sub", "aud", "iss"] {
+    assert_eq!(
+        sorted(&named.additional_claims),
+        sorted(&spread.additional_claims)
+    );
+    for claim in [
+        "scope", "clientId", "username", "exp", "iat", "sub", "aud", "iss",
+    ] {
         assert_eq!(named.claim(claim), spread.claim(claim), "{claim}");
     }
 }
@@ -53,7 +58,12 @@ fn testCreateFullUserWithAdditionalClaimsUsingPositionalParameters() {
 fn sorted(array: &PhpArray) -> Vec<(String, Value)> {
     let mut entries: Vec<(String, Value)> = array
         .iter()
-        .map(|(key, value)| (String::from_utf8_lossy(&key.bytes()).into_owned(), value.clone()))
+        .map(|(key, value)| {
+            (
+                String::from_utf8_lossy(&key.bytes()).into_owned(),
+                value.clone(),
+            )
+        })
         .collect();
     entries.sort_by(|a, b| a.0.cmp(&b.0));
     entries

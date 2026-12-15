@@ -39,7 +39,7 @@ impl<P: CacheItemPoolInterface> CacheTokenVerifier<P> {
     /// `new CacheTokenVerifier($cache, $outdatedTokenTtl,
     /// $cacheKeyPrefix)`. `$outdatedTokenTtl` is how long the outdated
     /// token is still valid; 60 matches how often the
-    /// PersistentRememberMeHandler refreshes tokens at most.
+    /// `PersistentRememberMeHandler` refreshes tokens at most.
     pub fn with_options(cache: P, outdated_token_ttl: i64, cache_key_prefix: &str) -> Self {
         Self {
             cache,
@@ -81,7 +81,10 @@ impl<P: CacheItemPoolInterface> TokenVerifierInterface for CacheTokenVerifier<P>
                 ),
             ));
         };
-        Ok(hash_equals(outdated_token.as_bytes(), token_value.as_bytes()))
+        Ok(hash_equals(
+            outdated_token.as_bytes(),
+            token_value.as_bytes(),
+        ))
     }
 
     fn update_existing_token(

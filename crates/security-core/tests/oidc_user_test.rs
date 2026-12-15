@@ -81,7 +81,10 @@ fn testCannotCreateUserWithoutSubProperty() {
 fn testCreateFullUserWithAdditionalClaimsUsingPositionalParameters(standard_claims: Vec<Value>) {
     let positional = OidcUser::new(&arguments(
         standard_claims.clone(),
-        &[("impersonator", impersonator()), ("customId", Value::Int(12345))],
+        &[
+            ("impersonator", impersonator()),
+            ("customId", Value::Int(12345)),
+        ],
     ))
     .unwrap();
 

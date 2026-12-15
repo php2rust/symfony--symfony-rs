@@ -1,6 +1,6 @@
 //! Port of the upstream tests `Tests/Authentication/RememberMe/*Test.php`:
-//! CacheTokenVerifierTest, InMemoryTokenProviderTest and
-//! PersistentTokenTest.
+//! `CacheTokenVerifierTest`, `InMemoryTokenProviderTest` and
+//! `PersistentTokenTest`.
 //!
 //! Upstream: symfony/security-core Tests/Authentication/RememberMe/CacheTokenVerifierTest.php Tests/Authentication/RememberMe/InMemoryTokenProviderTest.php Tests/Authentication/RememberMe/PersistentTokenTest.php
 
@@ -14,7 +14,8 @@ use symfony_security_core::authentication::remember_me::{
     PersistentTokenRef, TokenProviderInterface, TokenVerifierInterface,
 };
 
-const TOKEN_NOT_FOUND: &str = "Symfony\\Component\\Security\\Core\\Exception\\TokenNotFoundException";
+const TOKEN_NOT_FOUND: &str =
+    "Symfony\\Component\\Security\\Core\\Exception\\TokenNotFoundException";
 
 /// `new \DateTimeImmutable()`.
 #[fixture]
@@ -62,7 +63,10 @@ fn testCreateNewToken(now: DateTimeImmutable) {
     let token: PersistentTokenRef = Arc::new(token("foo", "foo", "foo", &now));
     provider.create_new_token(Arc::clone(&token)).unwrap();
 
-    assert!(Arc::ptr_eq(&provider.load_token_by_series("foo").unwrap(), &token));
+    assert!(Arc::ptr_eq(
+        &provider.load_token_by_series("foo").unwrap(),
+        &token
+    ));
 }
 
 #[test]

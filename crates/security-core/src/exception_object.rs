@@ -336,8 +336,7 @@ fn to_text(value: &Value) -> String {
     match value {
         Value::Object(_) | Value::Array(_) => String::new(),
         value => php_value::ops::to_string(value)
-            .map(|s| s.to_string_lossy().into_owned())
-            .unwrap_or_default(),
+            .map_or_else(|_| String::new(), |s| s.to_string_lossy().into_owned()),
     }
 }
 
@@ -377,7 +376,10 @@ impl PhpObject for ExceptionObject {
         if layout.is_some() {
             methods.extend(["getToken", "getMessageKey", "getMessageData"].map(str::to_owned));
         }
-        if matches!(layout, Some(Layout::AccountStatus | Layout::CustomAccountStatus)) {
+        if matches!(
+            layout,
+            Some(Layout::AccountStatus | Layout::CustomAccountStatus)
+        ) {
             methods.push("getUser".to_owned());
         }
         if layout == Some(Layout::UserNotFound) {
@@ -398,10 +400,11 @@ impl PhpObject for ExceptionObject {
             }
             "getmessagekey" if authentication => Value::from(self.error.message_key().as_str()),
             "getmessagedata" if authentication => Value::Array(self.error.message_data()),
-            "getuser" if matches!(
-                self.layout(),
-                Some(Layout::AccountStatus | Layout::CustomAccountStatus)
-            ) =>
+            "getuser"
+                if matches!(
+                    self.layout(),
+                    Some(Layout::AccountStatus | Layout::CustomAccountStatus)
+                ) =>
             {
                 self.error.user.as_ref().map_or(Value::Null, user_value)
             }

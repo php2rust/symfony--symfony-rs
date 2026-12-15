@@ -1,12 +1,12 @@
 # symfony/security-core at 41968f1068f89edf881ef4ae0e691e0d9dd5d448: upstream file	classes	code lines	status	rust files
 Authentication/AuthenticationTrustResolver.php	AuthenticationTrustResolver	18	ported	crates/security-core/src/authentication/authentication_trust_resolver.rs
 Authentication/AuthenticationTrustResolverInterface.php	AuthenticationTrustResolverInterface	8	ported	crates/security-core/src/authentication/authentication_trust_resolver.rs
-Authentication/RememberMe/CacheTokenVerifier.php	CacheTokenVerifier	35	pending	
-Authentication/RememberMe/InMemoryTokenProvider.php	InMemoryTokenProvider	34	pending	
-Authentication/RememberMe/PersistentToken.php	PersistentToken	38	pending	
-Authentication/RememberMe/PersistentTokenInterface.php	PersistentTokenInterface	8	pending	
-Authentication/RememberMe/TokenProviderInterface.php	TokenProviderInterface	9	pending	
-Authentication/RememberMe/TokenVerifierInterface.php	TokenVerifierInterface	6	pending	
+Authentication/RememberMe/CacheTokenVerifier.php	CacheTokenVerifier	35	ported	crates/security-core/src/authentication/remember_me/cache_token_verifier.rs
+Authentication/RememberMe/InMemoryTokenProvider.php	InMemoryTokenProvider	34	ported	crates/security-core/src/authentication/remember_me/in_memory_token_provider.rs
+Authentication/RememberMe/PersistentToken.php	PersistentToken	38	ported	crates/security-core/src/authentication/remember_me/persistent_token.rs
+Authentication/RememberMe/PersistentTokenInterface.php	PersistentTokenInterface	8	ported	crates/security-core/src/authentication/remember_me/mod.rs
+Authentication/RememberMe/TokenProviderInterface.php	TokenProviderInterface	9	ported	crates/security-core/src/authentication/remember_me/mod.rs
+Authentication/RememberMe/TokenVerifierInterface.php	TokenVerifierInterface	6	ported	crates/security-core/src/authentication/remember_me/mod.rs
 Authentication/Token/AbstractToken.php	AbstractToken	70	ported	crates/security-core/src/authentication/token/abstract_token.rs
 Authentication/Token/NullToken.php	NullToken	52	ported	crates/security-core/src/authentication/token/null_token.rs
 Authentication/Token/OfflineTokenInterface.php	OfflineTokenInterface	4	ported	crates/security-core/src/authentication/token/token_interface.rs
@@ -43,8 +43,8 @@ Authorization/Voter/TraceableVoter.php	TraceableVoter	30	ported	crates/security-
 Authorization/Voter/Vote.php	Vote	12	ported	crates/security-core/src/authorization/voter/voter_interface.rs
 Authorization/Voter/Voter.php	Voter	45	ported	crates/security-core/src/authorization/voter/voter.rs
 Authorization/Voter/VoterInterface.php	VoterInterface	9	ported	crates/security-core/src/authorization/voter/voter_interface.rs
-Dumper/MermaidDirection.php	MermaidDirection	9	pending	
-Dumper/MermaidDumper.php	MermaidDumper	86	pending	
+Dumper/MermaidDirection.php	MermaidDirection	9	ported	crates/security-core/src/dumper/mermaid_dumper.rs
+Dumper/MermaidDumper.php	MermaidDumper	86	ported	crates/security-core/src/dumper/mermaid_dumper.rs
 Event/AuthenticationEvent.php	AuthenticationEvent	14	pending	
 Event/AuthenticationSuccessEvent.php	AuthenticationSuccessEvent	4	pending	
 Event/VoteEvent.php	VoteEvent	34	ported	crates/security-core/src/event/vote_event.rs
@@ -80,26 +80,26 @@ Role/Role.php	Role	12	pending
 Role/RoleHierarchy.php	RoleHierarchy	63	ported	crates/security-core/src/role/role_hierarchy.rs
 Role/RoleHierarchyInterface.php	RoleHierarchyInterface	5	ported	crates/security-core/src/role/role_hierarchy.rs
 Role/SwitchUserRole.php	SwitchUserRole	6	pending	
-Signature/Exception/ExpiredSignatureException.php	ExpiredSignatureException	5	pending	
-Signature/Exception/InvalidSignatureException.php	InvalidSignatureException	5	pending	
-Signature/ExpiredSignatureStorage.php	ExpiredSignatureStorage	27	pending	
-Signature/SignatureHasher.php	SignatureHasher	68	pending	
+Signature/Exception/ExpiredSignatureException.php	ExpiredSignatureException	5	ported	crates/security-core/src/signature/mod.rs
+Signature/Exception/InvalidSignatureException.php	InvalidSignatureException	5	ported	crates/security-core/src/signature/mod.rs
+Signature/ExpiredSignatureStorage.php	ExpiredSignatureStorage	27	ported	crates/security-core/src/signature/expired_signature_storage.rs
+Signature/SignatureHasher.php	SignatureHasher	68	ported	crates/security-core/src/signature/signature_hasher.rs
 Test/AccessDecisionStrategyTestCase.php	AccessDecisionStrategyTestCase	46	ported	crates/security-core/tests/access_decision_manager_test.rs
-User/AttributesBasedUserProviderInterface.php	AttributesBasedUserProviderInterface	6	pending	
+User/AttributesBasedUserProviderInterface.php	AttributesBasedUserProviderInterface	6	ported	crates/security-core/src/user/user_provider_interface.rs
 User/ChainUserChecker.php	ChainUserChecker	20	ported	crates/security-core/src/user/chain_user_checker.rs
-User/ChainUserProvider.php	ChainUserProvider	74	pending	
+User/ChainUserProvider.php	ChainUserProvider	74	ported	crates/security-core/src/user/chain_user_provider.rs
 User/EquatableInterface.php	EquatableInterface	5	ported	crates/security-core/src/user/user_interface.rs
 User/InMemoryUser.php	InMemoryUser	58	ported	crates/security-core/src/user/in_memory_user.rs
 User/InMemoryUserChecker.php	InMemoryUserChecker	20	ported	crates/security-core/src/user/in_memory_user_checker.rs
 User/InMemoryUserProvider.php	InMemoryUserProvider	55	ported	crates/security-core/src/user/in_memory_user_provider.rs
 User/LegacyPasswordAuthenticatedUserInterface.php	LegacyPasswordAuthenticatedUserInterface	5	pending	
 User/MissingUserProvider.php	MissingUserProvider	25	pending	
-User/OAuth2User.php	OAuth2User	33	pending	
-User/OidcUser.php	OidcUser	127	pending	
+User/OAuth2User.php	OAuth2User	33	ported	crates/security-core/src/user/oauth2_user.rs
+User/OidcUser.php	OidcUser	127	ported	crates/security-core/src/user/oidc_user.rs
 User/PasswordAuthenticatedUserInterface.php	PasswordAuthenticatedUserInterface	5	ported	crates/security-core/src/user/user_interface.rs
 User/PasswordUpgraderInterface.php	PasswordUpgraderInterface	6	ported	crates/security-core/src/user/password_upgrader_interface.rs
 User/UserCheckerInterface.php	UserCheckerInterface	8	ported	crates/security-core/src/user/user_checker_interface.rs
 User/UserInterface.php	UserInterface	6	ported	crates/security-core/src/user/user_interface.rs
 User/UserProviderInterface.php	UserProviderInterface	9	ported	crates/security-core/src/user/user_provider_interface.rs
-Validator/Constraints/UserPassword.php	UserPassword	24	pending	
+Validator/Constraints/UserPassword.php	UserPassword	24	ported	crates/security-core/src/validator/constraints/user_password.rs
 Validator/Constraints/UserPasswordValidator.php	UserPasswordValidator	42	pending	

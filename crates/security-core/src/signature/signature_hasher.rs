@@ -34,7 +34,10 @@ impl std::fmt::Debug for SignatureHasher {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         f.debug_struct("SignatureHasher")
             .field("signature_properties", &self.signature_properties)
-            .field("expired_signatures_storage", &self.expired_signatures_storage)
+            .field(
+                "expired_signatures_storage",
+                &self.expired_signatures_storage,
+            )
             .field("max_uses", &self.max_uses)
             .finish_non_exhaustive()
     }
@@ -143,11 +146,7 @@ impl SignatureHasher {
     ///
     /// `\InvalidArgumentException` when a property is not a value that can
     /// be cast to a string, and what reading it throws.
-    pub fn compute_signature_hash(
-        &self,
-        user: &UserRef,
-        expires: i64,
-    ) -> Result<String, Error> {
+    pub fn compute_signature_hash(&self, user: &UserRef, expires: i64) -> Result<String, Error> {
         let user_identifier = user.get_user_identifier();
         let mut fields_hash = Sha256::new();
         let user_value = user_value(user);
@@ -215,7 +214,9 @@ fn date_format_c(object: &dyn PhpObject) -> Option<String> {
     if let Some(date) = object.downcast_ref::<DateTimeImmutable>() {
         return Some(date.format("c"));
     }
-    object.downcast_ref::<DateTime>().map(|date| date.format("c"))
+    object
+        .downcast_ref::<DateTime>()
+        .map(|date| date.format("c"))
 }
 
 fn not_stringable(property: &str, user: &UserRef, value: &Value) -> Error {
