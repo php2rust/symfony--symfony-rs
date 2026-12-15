@@ -4337,11 +4337,23 @@ dependencies = [
 name = "symfony-security-core"
 version = "0.1.0"
 dependencies = [
+ "hmac",
+ "php2rust-date",
+ "php2rust-dom",
  "php2rust-value",
+ "psr-cache",
  "rstest",
+ "serde_json",
+ "sha2 0.11.2",
+ "subtle",
+ "symfony-cache",
  "symfony-event-dispatcher-contracts",
  "symfony-expression-language",
  "symfony-http-foundation",
+ "symfony-property-access",
+ "symfony-translation",
+ "symfony-type-info",
+ "symfony-validator",
 ]
 
 [[package]]

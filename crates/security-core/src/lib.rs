@@ -23,6 +23,8 @@ pub mod role;
 #[cfg(feature = "signature")]
 pub mod signature;
 pub mod user;
+#[cfg(feature = "validator")]
+pub mod validator;
 #[cfg(feature = "cache")]
 mod util;
 

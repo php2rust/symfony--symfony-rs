@@ -1,0 +1,305 @@
+{
+    "cases": [
+        {
+            "identifier": "john",
+            "values": {
+                "password": {
+                    "type": "string",
+                    "value": "my-password"
+                }
+            },
+            "secret": "s3cret",
+            "expires": 4102444800,
+            "hash": "uCdc67sdvQ4f8PjjFCQyQqY-doaX3_eZ89TOkt5JFgM~nrxNtjSpBYt8GDSLOzGepeUXlLit5-kBHpKsuleVr5s~"
+        },
+        {
+            "identifier": "john",
+            "values": {
+                "password": {
+                    "type": "string",
+                    "value": "my-password"
+                }
+            },
+            "secret": "other secret",
+            "expires": 4102444800,
+            "hash": "ghXVA4TQQEkWKB1kFfSQKOxNpBYD5EexVUZHelx1exM~nrxNtjSpBYt8GDSLOzGepeUXlLit5-kBHpKsuleVr5s~"
+        },
+        {
+            "identifier": "john",
+            "values": {
+                "password": {
+                    "type": "string",
+                    "value": "my-password"
+                }
+            },
+            "secret": "s3cret",
+            "expires": 1700000000,
+            "hash": "FWpAiHmEXgBBqe9y8zDXHF3EKi1bBWy49Z0ALpjeJpY~nrxNtjSpBYt8GDSLOzGepeUXlLit5-kBHpKsuleVr5s~"
+        },
+        {
+            "identifier": "jane@example.com",
+            "values": {
+                "password": {
+                    "type": "string",
+                    "value": "pa$$word"
+                },
+                "email": {
+                    "type": "string",
+                    "value": "jane@example.com"
+                }
+            },
+            "secret": "s3cret",
+            "expires": 4102444800,
+            "hash": "08uCdWepzxy8cJEsnm6a9ldmfRJQPxpVwXVT8XRqIHQ~4GPDlLGxXqZmq7gO8lrKYo1QkrfxiSl1DJiRKRR9mKw~"
+        },
+        {
+            "identifier": "jöhn",
+            "values": {
+                "password": {
+                    "type": "string",
+                    "value": "bytes é😀"
+                }
+            },
+            "secret": "secreté",
+            "expires": 4102444800,
+            "hash": "pT7rWJ49cVdAT-ryb7gCv7UAULz1gKWolI1mKf3IUsI~3Jb5HvCJ9xL12w3t04HCFQt5rVJfiwO6W5Ju4iExAWw~"
+        },
+        {
+            "identifier": "john",
+            "values": [],
+            "secret": "s3cret",
+            "expires": 4102444800,
+            "hash": "lK-eNITuMyNXpELVAJk2RyesPXAjd0Ejbj4NYWknBYE~47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU~"
+        },
+        {
+            "identifier": "john",
+            "values": {
+                "optionalValue": {
+                    "type": "null",
+                    "value": null
+                }
+            },
+            "secret": "s3cret",
+            "expires": 4102444800,
+            "hash": "l7ltiU9PIgLjgJAbPO2fpa9UHNbKsWDTE7sG2UfQfCU~56wHhmaOD_DwK2K9BPRf9jb9gttjsRBGAcl13ABfOmc~"
+        },
+        {
+            "identifier": "john",
+            "values": {
+                "count": {
+                    "type": "int",
+                    "value": 42
+                }
+            },
+            "secret": "s3cret",
+            "expires": 4102444800,
+            "hash": "EQ4MtunnbDrEfBK0euqWWmnM891nKKhVJPAcUEmnXZA~33-muYfCZXRuoyhWwGnBNoNxyc_sEyEG81EK6idhuzg~"
+        },
+        {
+            "identifier": "john",
+            "values": {
+                "count": {
+                    "type": "int",
+                    "value": -7
+                }
+            },
+            "secret": "s3cret",
+            "expires": 4102444800,
+            "hash": "WoftFTXaWd-q4qU4suA7TIhG9N4JscGneJpkBgJElJ8~NEHTu9SPbgNsRShGyX-t-CZqtAWFHV8eAqMvyowu_sI~"
+        },
+        {
+            "identifier": "john",
+            "values": {
+                "ratio": {
+                    "type": "float",
+                    "value": 1.5
+                }
+            },
+            "secret": "s3cret",
+            "expires": 4102444800,
+            "hash": "OAe2m8R-nAJXx9W8je_ZP9ToxKSQjVikdx17NqOFY9Y~oofLJQBd0O9VaqYr6F7eFJjapcIvOz-JZ-C5ycT-Z3Y~"
+        },
+        {
+            "identifier": "john",
+            "values": {
+                "ratio": {
+                    "type": "float",
+                    "value": 0.30000000000000004
+                }
+            },
+            "secret": "s3cret",
+            "expires": 4102444800,
+            "hash": "TvbW6Y6P8kiRHpMdcreW71gkQY20EqBy4i4YKvGEiLQ~0RCLF_kpNUSlvsQ5pnTnj5rc5K-QnGDFZB4DUDQuZeU~"
+        },
+        {
+            "identifier": "john",
+            "values": {
+                "ratio": {
+                    "type": "float",
+                    "value": 1.0e+100
+                }
+            },
+            "secret": "s3cret",
+            "expires": 4102444800,
+            "hash": "lPiJlChdTqAwgicSZvDF4GjYnOYaaDOTdWVp1vFr4UI~Os2QPWdTQ96QUbscdZ-emk2sZmo4eHM1QWY7SiNDpjw~"
+        },
+        {
+            "identifier": "john",
+            "values": {
+                "enabled": {
+                    "type": "bool",
+                    "value": true
+                }
+            },
+            "secret": "s3cret",
+            "expires": 4102444800,
+            "hash": "ffOVjvIrVxN_cogOoWyfi8TpAMFRUgKCa9tEwA6QCUI~D60nAF03Qti0aU2B2Z5nVMOl_evP1uYHUVXRtHzgea0~"
+        },
+        {
+            "identifier": "john",
+            "values": {
+                "enabled": {
+                    "type": "bool",
+                    "value": false
+                }
+            },
+            "secret": "s3cret",
+            "expires": 4102444800,
+            "hash": "l7ltiU9PIgLjgJAbPO2fpa9UHNbKsWDTE7sG2UfQfCU~56wHhmaOD_DwK2K9BPRf9jb9gttjsRBGAcl13ABfOmc~"
+        },
+        {
+            "identifier": "john",
+            "values": {
+                "status": {
+                    "type": "unit-enum",
+                    "value": "Active"
+                }
+            },
+            "secret": "s3cret",
+            "expires": 4102444800,
+            "hash": "QHGFs4KNBCwoCOSYu-YXmWkbsWfvt4_B5wJ-gVKiol4~S8bIWuftrMWQoyeald1zlWzScwJMzArkjyPFKeNawPA~"
+        },
+        {
+            "identifier": "john",
+            "values": {
+                "status": {
+                    "type": "unit-enum",
+                    "value": "Inactive"
+                }
+            },
+            "secret": "s3cret",
+            "expires": 4102444800,
+            "hash": "qUL8hiNWfXT0k83ub3FYC6OXWCtp9sjflKJEZO3bC6U~Sqw3AFON00OdYlIz-bTkoHYXJ9JQ6iVspcxhzGVwpw4~"
+        },
+        {
+            "identifier": "john",
+            "values": {
+                "role": {
+                    "type": "string-enum",
+                    "value": "Admin"
+                }
+            },
+            "secret": "s3cret",
+            "expires": 4102444800,
+            "hash": "GwqOXOgd5ZaQGleF6i2jh_rgKaueu9KtjDN3b4bSWIY~r_AiJtxThjYEdUxTveMzKemw4Z13VnmE6ZV8VJF9cfY~"
+        },
+        {
+            "identifier": "john",
+            "values": {
+                "level": {
+                    "type": "int-enum",
+                    "value": "One"
+                }
+            },
+            "secret": "s3cret",
+            "expires": 4102444800,
+            "hash": "fPkGFvU94C2aYTQ3RbF6U2c1kK0yRo_VPvc8uFNZqTw~62O7te0zJlVfXRvHKv6j2-ZztobrsdYbevWRJnfrU54~"
+        },
+        {
+            "identifier": "john",
+            "values": {
+                "createdAt": {
+                    "type": "date",
+                    "value": [
+                        "2024-01-15 10:30:00",
+                        "UTC"
+                    ]
+                }
+            },
+            "secret": "s3cret",
+            "expires": 4102444800,
+            "hash": "DBx-CZRzeuyOu0CSBtEmWxQS7otMr4FJyeay_9m-4MU~Usx4EYU2hYozVHRw1ESv8BXrbpux8HNP7ToXqVLDYz0~"
+        },
+        {
+            "identifier": "john",
+            "values": {
+                "createdAt": {
+                    "type": "date",
+                    "value": [
+                        "2024-01-15 10:30:00.123456",
+                        "Europe/Paris"
+                    ]
+                }
+            },
+            "secret": "s3cret",
+            "expires": 4102444800,
+            "hash": "0ldv3AC5dH0uBesh7hDqwBEaS3x8aIJyEBtaPOWPhy0~50q3pmTYDlyypogFFknyAR-iE9b36BrfSwKD70DJfLs~"
+        },
+        {
+            "identifier": "john",
+            "values": {
+                "createdAt": {
+                    "type": "date",
+                    "value": [
+                        "2024-07-01 00:00:00",
+                        "America/New_York"
+                    ]
+                }
+            },
+            "secret": "s3cret",
+            "expires": 4102444800,
+            "hash": "IZPGXPY_ok5g-cL8G2KUAGuwVOlAlZwlx2ne9AGodKE~p6mXhpO175kLTYfJ6KtZelQak3xZmYhpS7nj5dxL7qs~"
+        },
+        {
+            "identifier": "john",
+            "values": {
+                "data": {
+                    "type": "stringable",
+                    "value": "stringable-value"
+                }
+            },
+            "secret": "s3cret",
+            "expires": 4102444800,
+            "hash": "HA3T9dYEGrDzAwWaEhB4T2PSNX8S4g5MA3rpvezr_aY~v16gpI14TEBxYmKxRtpivobh1icWmQAY9nASRxfMaGo~"
+        },
+        {
+            "identifier": "john",
+            "values": {
+                "data": {
+                    "type": "array",
+                    "value": [
+                        "invalid"
+                    ]
+                }
+            },
+            "secret": "s3cret",
+            "expires": 4102444800,
+            "exception": {
+                "class": "InvalidArgumentException",
+                "message": "The property path \"data\" on the user object \"SignedUser\" must return a value that can be cast to a string, but \"array\" was returned."
+            }
+        },
+        {
+            "identifier": "",
+            "values": {
+                "password": {
+                    "type": "string",
+                    "value": ""
+                }
+            },
+            "secret": "s3cret",
+            "expires": 0,
+            "hash": "vlQ2941uZr1tr1LhSfFxqBxfjCLsogdBtZF_Ou77RdI~56wHhmaOD_DwK2K9BPRf9jb9gttjsRBGAcl13ABfOmc~"
+        }
+    ]
+}

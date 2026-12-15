@@ -25,8 +25,11 @@ mod oauth2_user_test;
 mod oidc_user_test;
 #[cfg(feature = "cache")]
 mod remember_me_test;
+mod resources;
 #[cfg(feature = "signature")]
 mod signature_test;
+#[cfg(feature = "signature")]
+mod signature_vectors_test;
 mod token_test;
 mod traceable_access_decision_manager_test;
 #[cfg(feature = "event-dispatcher")]
@@ -35,4 +38,6 @@ mod traceable_voter_test;
 mod usage_tracking_token_storage_test;
 mod unserialize_trampoline_test;
 mod user_test;
+#[cfg(feature = "validator")]
+mod validator;
 mod voter_test;
