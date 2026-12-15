@@ -45,6 +45,21 @@ pub struct SafeMessage {
 }
 
 /// `LazyResponseException`'s response.
+/// A class of another component that extends one of these classes
+/// (security-http's login link exceptions): its name, its parent, the
+/// interfaces it adds, and the message key it overrides.
+#[derive(Debug, Clone)]
+pub struct Subclass {
+    /// The fully qualified class name.
+    pub name: &'static str,
+    /// The parent class.
+    pub parent: Class,
+    /// The fully qualified names of the interfaces it adds.
+    pub interfaces: &'static [&'static str],
+    /// Its own `getMessageKey()`, or the parent's.
+    pub message_key: Option<&'static str>,
+}
+
 #[cfg(feature = "http-foundation")]
 #[derive(Clone)]
 pub struct LazyResponse(pub php_value::Handle<symfony_http_foundation::response::Response>);
@@ -125,6 +140,8 @@ pub enum Class {
     UserNotFound(Option<String>),
     /// What user code or the engine threw, as it was thrown.
     Php(Box<Thrown>),
+    /// A class of another component, extending one of these.
+    Subclass(Box<Subclass>),
 }
 
 impl Class {
@@ -161,7 +178,7 @@ impl Class {
             Self::TooManyLoginAttempts(_) => "TooManyLoginAttemptsAuthenticationException",
             Self::UnsupportedUser => "UnsupportedUserException",
             Self::UserNotFound(_) => "UserNotFoundException",
-            Self::Php(_) => "",
+            Self::Php(_) | Self::Subclass(_) => "",
         }
     }
 
@@ -169,6 +186,7 @@ impl Class {
     pub fn name(&self) -> String {
         match self {
             Self::Php(thrown) => thrown.class.clone(),
+            Self::Subclass(subclass) => subclass.name.to_owned(),
             Self::ExpiredSignature | Self::InvalidSignature => {
                 format!("{SIGNATURE_NAMESPACE}{}", self.short_name())
             }
@@ -188,6 +206,7 @@ impl Class {
         ];
         let mut classes: Vec<&'static str> = match self {
             Self::Php(thrown) => return php_ancestry(&thrown.class),
+            Self::Subclass(subclass) => return subclass.parent.ancestry(),
             Self::AccessDenied(_)
             | Self::Logout
             | Self::ExpiredSignature
@@ -386,6 +405,21 @@ impl Error {
         {
             return true;
         }
+        let mut parent = &self.class;
+        while let Class::Subclass(subclass) = parent {
+            let name = class.trim_start_matches('\\');
+            if subclass.name == name || subclass.interfaces.contains(&name) {
+                return true;
+            }
+            parent = &subclass.parent;
+        }
+        if matches!(parent, Class::ExpiredSignature | Class::InvalidSignature)
+            && let Some(short) = class
+                .trim_start_matches('\\')
+                .strip_prefix(SIGNATURE_NAMESPACE)
+        {
+            return parent.ancestry().contains(&short);
+        }
         self.class
             .ancestry()
             .iter()
@@ -407,67 +441,12 @@ impl Error {
 
     /// `getMessageKey()` of an authentication exception.
     pub fn message_key(&self) -> String {
-        match &self.class {
-            Class::CustomUserMessageAccountStatus(safe)
-            | Class::CustomUserMessageAuthentication(safe) => safe.key.clone(),
-            Class::AccountExpired => "Account has expired.".to_owned(),
-            Class::AuthenticationCredentialsNotFound => {
-                "Authentication credentials could not be found.".to_owned()
-            }
-            Class::AuthenticationExpired => {
-                "Authentication expired because your account information has changed.".to_owned()
-            }
-            Class::AuthenticationService | Class::UnsupportedUser => {
-                "Authentication request could not be processed due to a system problem.".to_owned()
-            }
-            Class::BadCredentials => "Invalid credentials.".to_owned(),
-            Class::CookieTheft => "Cookie has already been used by someone else.".to_owned(),
-            Class::CredentialsExpired => "Credentials have expired.".to_owned(),
-            Class::Disabled => "Account is disabled.".to_owned(),
-            Class::InsufficientAuthentication => {
-                "Not privileged to request the resource.".to_owned()
-            }
-            Class::InvalidCsrfToken => "Invalid CSRF token.".to_owned(),
-            Class::Locked => "Account is locked.".to_owned(),
-            Class::ProviderNotFound => {
-                "No authentication provider found to support the authentication token.".to_owned()
-            }
-            Class::SessionUnavailable => {
-                "No session available, it either timed out or cookies are not enabled.".to_owned()
-            }
-            Class::TokenNotFound => "No token could be found.".to_owned(),
-            Class::TooManyLoginAttempts(threshold) => match threshold {
-                Some(threshold) if *threshold != 0 => format!(
-                    "Too many failed login attempts, please try again in %minutes% minute{}.",
-                    if *threshold > 1 { "s" } else { "" }
-                ),
-                _ => "Too many failed login attempts, please try again later.".to_owned(),
-            },
-            Class::UserNotFound(_) => "Username could not be found.".to_owned(),
-            _ => "An authentication exception occurred.".to_owned(),
-        }
+        message_key_of(&self.class)
     }
 
     /// `getMessageData()` of an authentication exception.
     pub fn message_data(&self) -> PhpArray {
-        match &self.class {
-            Class::CustomUserMessageAccountStatus(safe)
-            | Class::CustomUserMessageAuthentication(safe) => safe.data.clone(),
-            Class::TooManyLoginAttempts(threshold) => {
-                let mut data = PhpArray::new();
-                data.insert("%minutes%", threshold.map_or(Value::Null, Value::Int));
-                data.insert("%count%", threshold.map_or(Value::Null, Value::Int));
-                data
-            }
-            Class::UserNotFound(identifier) => {
-                let identifier = identifier.clone().map_or(Value::Null, Value::from);
-                let mut data = PhpArray::new();
-                data.insert("{{ username }}", identifier.clone());
-                data.insert("{{ user_identifier }}", identifier);
-                data
-            }
-            _ => PhpArray::new(),
-        }
+        message_data_of(&self.class)
     }
 
     /// `setSafeMessage($messageKey, $messageData)` of a
@@ -511,5 +490,72 @@ impl std::error::Error for Error {}
 impl From<Thrown> for Error {
     fn from(thrown: Thrown) -> Self {
         Self::thrown(thrown)
+    }
+}
+
+/// `getMessageKey()` of an authentication exception of this class.
+fn message_key_of(class: &Class) -> String {
+    match class {
+        Class::CustomUserMessageAccountStatus(safe)
+        | Class::CustomUserMessageAuthentication(safe) => safe.key.clone(),
+        Class::AccountExpired => "Account has expired.".to_owned(),
+        Class::AuthenticationCredentialsNotFound => {
+            "Authentication credentials could not be found.".to_owned()
+        }
+        Class::AuthenticationExpired => {
+            "Authentication expired because your account information has changed.".to_owned()
+        }
+        Class::AuthenticationService | Class::UnsupportedUser => {
+            "Authentication request could not be processed due to a system problem.".to_owned()
+        }
+        Class::BadCredentials => "Invalid credentials.".to_owned(),
+        Class::CookieTheft => "Cookie has already been used by someone else.".to_owned(),
+        Class::CredentialsExpired => "Credentials have expired.".to_owned(),
+        Class::Disabled => "Account is disabled.".to_owned(),
+        Class::InsufficientAuthentication => "Not privileged to request the resource.".to_owned(),
+        Class::InvalidCsrfToken => "Invalid CSRF token.".to_owned(),
+        Class::Locked => "Account is locked.".to_owned(),
+        Class::ProviderNotFound => {
+            "No authentication provider found to support the authentication token.".to_owned()
+        }
+        Class::SessionUnavailable => {
+            "No session available, it either timed out or cookies are not enabled.".to_owned()
+        }
+        Class::TokenNotFound => "No token could be found.".to_owned(),
+        Class::TooManyLoginAttempts(threshold) => match threshold {
+            Some(threshold) if *threshold != 0 => format!(
+                "Too many failed login attempts, please try again in %minutes% minute{}.",
+                if *threshold > 1 { "s" } else { "" }
+            ),
+            _ => "Too many failed login attempts, please try again later.".to_owned(),
+        },
+        Class::UserNotFound(_) => "Username could not be found.".to_owned(),
+        Class::Subclass(subclass) => subclass
+            .message_key
+            .map_or_else(|| message_key_of(&subclass.parent), str::to_owned),
+        _ => "An authentication exception occurred.".to_owned(),
+    }
+}
+
+/// `getMessageData()` of an authentication exception of this class.
+fn message_data_of(class: &Class) -> PhpArray {
+    match class {
+        Class::CustomUserMessageAccountStatus(safe)
+        | Class::CustomUserMessageAuthentication(safe) => safe.data.clone(),
+        Class::TooManyLoginAttempts(threshold) => {
+            let mut data = PhpArray::new();
+            data.insert("%minutes%", threshold.map_or(Value::Null, Value::Int));
+            data.insert("%count%", threshold.map_or(Value::Null, Value::Int));
+            data
+        }
+        Class::UserNotFound(identifier) => {
+            let identifier = identifier.clone().map_or(Value::Null, Value::from);
+            let mut data = PhpArray::new();
+            data.insert("{{ username }}", identifier.clone());
+            data.insert("{{ user_identifier }}", identifier);
+            data
+        }
+        Class::Subclass(subclass) => message_data_of(&subclass.parent),
+        _ => PhpArray::new(),
     }
 }

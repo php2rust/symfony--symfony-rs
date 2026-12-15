@@ -42,7 +42,7 @@ Authenticator/FormLoginAuthenticator.php	FormLoginAuthenticator	126	ported	crate
 Authenticator/HttpBasicAuthenticator.php	HttpBasicAuthenticator	58	ported	crates/security-http/src/authenticator/http_basic_authenticator.rs
 Authenticator/InteractiveAuthenticatorInterface.php	InteractiveAuthenticatorInterface	5	ported	crates/security-http/src/authentication/authenticator_manager.rs crates/security-http/src/authenticator/abstract_login_form_authenticator.rs
 Authenticator/JsonLoginAuthenticator.php	JsonLoginAuthenticator	131	ported	crates/security-http/src/authenticator/json_login_authenticator.rs
-Authenticator/LoginLinkAuthenticator.php	LoginLinkAuthenticator	60	pending	
+Authenticator/LoginLinkAuthenticator.php	LoginLinkAuthenticator	60	ported	crates/security-http/src/authenticator/login_link_authenticator.rs
 Authenticator/Passport/Badge/BadgeInterface.php	BadgeInterface	5	ported	crates/security-http/src/authenticator/passport/badge/mod.rs
 Authenticator/Passport/Badge/CsrfTokenBadge.php	CsrfTokenBadge	27	ported	crates/security-http/src/authenticator/passport/badge/csrf_token_badge.rs
 Authenticator/Passport/Badge/PasswordUpgradeBadge.php	PasswordUpgradeBadge	30	ported	crates/security-http/src/authenticator/passport/badge/password_upgrade_badge.rs
@@ -103,13 +103,13 @@ FirewallMap.php	FirewallMap	23	ported	crates/security-http/src/firewall_map.rs
 FirewallMapInterface.php	FirewallMapInterface	9	ported	crates/security-http/src/firewall_map.rs
 HttpUtils.php	HttpUtils	133	ported	crates/security-http/src/http_utils.rs
 Impersonate/ImpersonateUrlGenerator.php	ImpersonateUrlGenerator	56	ported	crates/security-http/src/impersonate/impersonate_url_generator.rs
-LoginLink/Exception/ExpiredLoginLinkException.php	ExpiredLoginLinkException	5	pending	
-LoginLink/Exception/InvalidLoginLinkAuthenticationException.php	InvalidLoginLinkAuthenticationException	9	pending	
-LoginLink/Exception/InvalidLoginLinkException.php	InvalidLoginLinkException	4	pending	
-LoginLink/Exception/InvalidLoginLinkExceptionInterface.php	InvalidLoginLinkExceptionInterface	4	pending	
-LoginLink/LoginLinkDetails.php	LoginLinkDetails	21	pending	
-LoginLink/LoginLinkHandler.php	LoginLinkHandler	92	pending	
-LoginLink/LoginLinkHandlerInterface.php	LoginLinkHandlerInterface	8	pending	
+LoginLink/Exception/ExpiredLoginLinkException.php	ExpiredLoginLinkException	5	ported	crates/security-http/src/login_link/exception.rs
+LoginLink/Exception/InvalidLoginLinkAuthenticationException.php	InvalidLoginLinkAuthenticationException	9	ported	crates/security-http/src/login_link/exception.rs
+LoginLink/Exception/InvalidLoginLinkException.php	InvalidLoginLinkException	4	ported	crates/security-http/src/login_link/exception.rs
+LoginLink/Exception/InvalidLoginLinkExceptionInterface.php	InvalidLoginLinkExceptionInterface	4	ported	crates/security-http/src/login_link/exception.rs
+LoginLink/LoginLinkDetails.php	LoginLinkDetails	21	ported	crates/security-http/src/login_link/login_link_details.rs
+LoginLink/LoginLinkHandler.php	LoginLinkHandler	92	ported	crates/security-http/src/login_link/login_link_handler.rs
+LoginLink/LoginLinkHandlerInterface.php	LoginLinkHandlerInterface	8	ported	crates/security-http/src/login_link/login_link_handler.rs
 LoginLink/LoginLinkNotification.php	LoginLinkNotification	45	pending	
 Logout/LogoutUrlGenerator.php	LogoutUrlGenerator	97	ported	crates/security-http/src/logout/logout_url_generator.rs
 ParameterBagUtils.php	ParameterBagUtils	48	ported	crates/security-http/src/parameter_bag_utils.rs

@@ -26,6 +26,7 @@ pub mod firewall;
 pub mod firewall_map;
 pub mod http_utils;
 pub mod impersonate;
+pub mod login_link;
 pub mod logout;
 pub mod parameter_bag_utils;
 pub mod rate_limiter;
