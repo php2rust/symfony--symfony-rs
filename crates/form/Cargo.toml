@@ -71,6 +71,8 @@ symfony-security-csrf = { path = "../security-csrf" }
 symfony-password-hasher = { path = "../password-hasher" }
 # The Uuid and Ulid objects of UuidType and UlidType.
 symfony-uid = { path = "../uid" }
+# DatePoint for DateType/DateTimeType/TimeType input "date_point".
+symfony-clock = { path = "../clock" }
 # The container FormPass changes.
 symfony-dependency-injection = { path = "../dependency-injection", optional = true }
 # The data collector extension: DataCollector and the profiler.

@@ -657,106 +657,106 @@ Tests/Extension/Core/EventListener/ResizeFormListenerTest.php	ResizeFormListener
 Tests/Extension/Core/EventListener/ResizeFormListenerTest.php	ResizeFormListenerTest::testPreSubmitResizesUpIfAllowAdd	ported	crates/form/tests/extension/core/event_listener/resize_form_listener_test.rs::testPreSubmitResizesUpIfAllowAdd
 Tests/Extension/Core/EventListener/TrimListenerTest.php	TrimListenerTest::testTrim	ported	crates/form/tests/extension/core/event_listener/trim_listener_test.rs::testTrim
 Tests/Extension/Core/EventListener/TrimListenerTest.php	TrimListenerTest::testTrimSkipNonStrings	ported	crates/form/tests/extension/core/event_listener/trim_listener_test.rs::testTrimSkipNonStrings
-Tests/Extension/Core/Type/BirthdayTypeTest.php	BirthdayTypeTest::testArrayDateWithReferenceDoesUseReferenceTimeOnZero	pending	
-Tests/Extension/Core/Type/BirthdayTypeTest.php	BirthdayTypeTest::testDatePatternFormatWithQuotedStrings	pending	
-Tests/Extension/Core/Type/BirthdayTypeTest.php	BirthdayTypeTest::testDatePatternWithFormatOption	pending	
-Tests/Extension/Core/Type/BirthdayTypeTest.php	BirthdayTypeTest::testDateTimeImmutableInputTimezoneNotMatchingModelTimezone	pending	
-Tests/Extension/Core/Type/BirthdayTypeTest.php	BirthdayTypeTest::testDateTimeInputTimezoneNotMatchingModelTimezone	pending	
-Tests/Extension/Core/Type/BirthdayTypeTest.php	BirthdayTypeTest::testDayErrorsBubbleUp	pending	
-Tests/Extension/Core/Type/BirthdayTypeTest.php	BirthdayTypeTest::testDefaultAttrTranslationParameters	pending	
-Tests/Extension/Core/Type/BirthdayTypeTest.php	BirthdayTypeTest::testDefaultLabelTranslationParameters	pending	
-Tests/Extension/Core/Type/BirthdayTypeTest.php	BirthdayTypeTest::testDefaultTranslationDomain	pending	
-Tests/Extension/Core/Type/BirthdayTypeTest.php	BirthdayTypeTest::testDontPassDatePatternIfText	pending	
-Tests/Extension/Core/Type/BirthdayTypeTest.php	BirthdayTypeTest::testDontPassHtml5TypeIfHtml5NotAllowed	pending	
-Tests/Extension/Core/Type/BirthdayTypeTest.php	BirthdayTypeTest::testDontPassHtml5TypeIfNotHtml5Format	pending	
-Tests/Extension/Core/Type/BirthdayTypeTest.php	BirthdayTypeTest::testDontPassHtml5TypeIfNotSingleText	pending	
-Tests/Extension/Core/Type/BirthdayTypeTest.php	BirthdayTypeTest::testInheritAttrTranslationParametersFromParent	pending	
-Tests/Extension/Core/Type/BirthdayTypeTest.php	BirthdayTypeTest::testInheritLabelTranslationParametersFromParent	pending	
-Tests/Extension/Core/Type/BirthdayTypeTest.php	BirthdayTypeTest::testInheritTranslationDomainFromParent	pending	
-Tests/Extension/Core/Type/BirthdayTypeTest.php	BirthdayTypeTest::testInitializeWithDateTime	pending	
-Tests/Extension/Core/Type/BirthdayTypeTest.php	BirthdayTypeTest::testInvalidInputOption	pending	
-Tests/Extension/Core/Type/BirthdayTypeTest.php	BirthdayTypeTest::testInvalidWidgetOption	pending	
-Tests/Extension/Core/Type/BirthdayTypeTest.php	BirthdayTypeTest::testIsDayWithinRangeReturnsTrueIfWithin	pending	
-Tests/Extension/Core/Type/BirthdayTypeTest.php	BirthdayTypeTest::testIsSynchronizedReturnsFalseIfChoiceAndDayEmpty	pending	
-Tests/Extension/Core/Type/BirthdayTypeTest.php	BirthdayTypeTest::testIsSynchronizedReturnsTrueIfChoiceAndCompletelyEmpty	pending	
-Tests/Extension/Core/Type/BirthdayTypeTest.php	BirthdayTypeTest::testIsSynchronizedReturnsTrueIfChoiceAndCompletelyFilled	pending	
-Tests/Extension/Core/Type/BirthdayTypeTest.php	BirthdayTypeTest::testMonthErrorsBubbleUp	pending	
-Tests/Extension/Core/Type/BirthdayTypeTest.php	BirthdayTypeTest::testMonthsOption	pending	
-Tests/Extension/Core/Type/BirthdayTypeTest.php	BirthdayTypeTest::testMonthsOptionLongFormat	pending	
-Tests/Extension/Core/Type/BirthdayTypeTest.php	BirthdayTypeTest::testMonthsOptionLongFormatWithDifferentTimezone	pending	
-Tests/Extension/Core/Type/BirthdayTypeTest.php	BirthdayTypeTest::testMonthsOptionShortFormat	pending	
-Tests/Extension/Core/Type/BirthdayTypeTest.php	BirthdayTypeTest::testPassAttrTranslationParametersToView	pending	
-Tests/Extension/Core/Type/BirthdayTypeTest.php	BirthdayTypeTest::testPassChoiceTranslationDomainAsArray	pending	
-Tests/Extension/Core/Type/BirthdayTypeTest.php	BirthdayTypeTest::testPassChoiceTranslationDomainAsString	pending	
-Tests/Extension/Core/Type/BirthdayTypeTest.php	BirthdayTypeTest::testPassDatePatternToView	pending	
-Tests/Extension/Core/Type/BirthdayTypeTest.php	BirthdayTypeTest::testPassDatePatternToViewDifferentFormat	pending	
-Tests/Extension/Core/Type/BirthdayTypeTest.php	BirthdayTypeTest::testPassDatePatternToViewDifferentPattern	pending	
-Tests/Extension/Core/Type/BirthdayTypeTest.php	BirthdayTypeTest::testPassDatePatternToViewDifferentPatternWithSeparators	pending	
-Tests/Extension/Core/Type/BirthdayTypeTest.php	BirthdayTypeTest::testPassDefaultChoiceTranslationDomain	pending	
-Tests/Extension/Core/Type/BirthdayTypeTest.php	BirthdayTypeTest::testPassDefaultPlaceholderToViewIfNotRequired	pending	
-Tests/Extension/Core/Type/BirthdayTypeTest.php	BirthdayTypeTest::testPassDisabledAsOption	pending	
-Tests/Extension/Core/Type/BirthdayTypeTest.php	BirthdayTypeTest::testPassHtml5TypeIfSingleTextAndHtml5Format	pending	
-Tests/Extension/Core/Type/BirthdayTypeTest.php	BirthdayTypeTest::testPassIdAndNameToView	pending	
-Tests/Extension/Core/Type/BirthdayTypeTest.php	BirthdayTypeTest::testPassIdAndNameToViewWithGrandParent	pending	
-Tests/Extension/Core/Type/BirthdayTypeTest.php	BirthdayTypeTest::testPassIdAndNameToViewWithParent	pending	
-Tests/Extension/Core/Type/BirthdayTypeTest.php	BirthdayTypeTest::testPassLabelToView	pending	
-Tests/Extension/Core/Type/BirthdayTypeTest.php	BirthdayTypeTest::testPassLabelTranslationParametersToView	pending	
-Tests/Extension/Core/Type/BirthdayTypeTest.php	BirthdayTypeTest::testPassLabelsAsArray	pending	
-Tests/Extension/Core/Type/BirthdayTypeTest.php	BirthdayTypeTest::testPassLabelsAsPartialArray	pending	
-Tests/Extension/Core/Type/BirthdayTypeTest.php	BirthdayTypeTest::testPassMultipartFalseToView	pending	
-Tests/Extension/Core/Type/BirthdayTypeTest.php	BirthdayTypeTest::testPassNoPlaceholderToViewIfRequired	pending	
-Tests/Extension/Core/Type/BirthdayTypeTest.php	BirthdayTypeTest::testPassPlaceholderAsArray	pending	
-Tests/Extension/Core/Type/BirthdayTypeTest.php	BirthdayTypeTest::testPassPlaceholderAsPartialArrayAddEmptyIfNotRequired	pending	
-Tests/Extension/Core/Type/BirthdayTypeTest.php	BirthdayTypeTest::testPassPlaceholderAsPartialArrayAddNullIfRequired	pending	
-Tests/Extension/Core/Type/BirthdayTypeTest.php	BirthdayTypeTest::testPassPlaceholderAsString	pending	
-Tests/Extension/Core/Type/BirthdayTypeTest.php	BirthdayTypeTest::testPassTranslationDomainToView	pending	
-Tests/Extension/Core/Type/BirthdayTypeTest.php	BirthdayTypeTest::testPassWidgetToView	pending	
-Tests/Extension/Core/Type/BirthdayTypeTest.php	BirthdayTypeTest::testPreferOwnAttrTranslationParameters	pending	
-Tests/Extension/Core/Type/BirthdayTypeTest.php	BirthdayTypeTest::testPreferOwnLabelTranslationParameters	pending	
-Tests/Extension/Core/Type/BirthdayTypeTest.php	BirthdayTypeTest::testPreferOwnTranslationDomain	pending	
+Tests/Extension/Core/Type/BirthdayTypeTest.php	BirthdayTypeTest::testArrayDateWithReferenceDoesUseReferenceTimeOnZero	ported	crates/form/tests/extension/core/types/birthday_type_test.rs::testArrayDateWithReferenceDoesUseReferenceTimeOnZero
+Tests/Extension/Core/Type/BirthdayTypeTest.php	BirthdayTypeTest::testDatePatternFormatWithQuotedStrings	ported	crates/form/tests/extension/core/types/birthday_type_test.rs::testDatePatternFormatWithQuotedStrings
+Tests/Extension/Core/Type/BirthdayTypeTest.php	BirthdayTypeTest::testDatePatternWithFormatOption	ported	crates/form/tests/extension/core/types/birthday_type_test.rs::testDatePatternWithFormatOption
+Tests/Extension/Core/Type/BirthdayTypeTest.php	BirthdayTypeTest::testDateTimeImmutableInputTimezoneNotMatchingModelTimezone	ported	crates/form/tests/extension/core/types/birthday_type_test.rs::testDateTimeImmutableInputTimezoneNotMatchingModelTimezone
+Tests/Extension/Core/Type/BirthdayTypeTest.php	BirthdayTypeTest::testDateTimeInputTimezoneNotMatchingModelTimezone	ported	crates/form/tests/extension/core/types/birthday_type_test.rs::testDateTimeInputTimezoneNotMatchingModelTimezone
+Tests/Extension/Core/Type/BirthdayTypeTest.php	BirthdayTypeTest::testDayErrorsBubbleUp	ported	crates/form/tests/extension/core/types/birthday_type_test.rs::testDayErrorsBubbleUp
+Tests/Extension/Core/Type/BirthdayTypeTest.php	BirthdayTypeTest::testDefaultAttrTranslationParameters	ported	crates/form/tests/extension/core/types/birthday_type_test.rs::testDefaultAttrTranslationParameters
+Tests/Extension/Core/Type/BirthdayTypeTest.php	BirthdayTypeTest::testDefaultLabelTranslationParameters	ported	crates/form/tests/extension/core/types/birthday_type_test.rs::testDefaultLabelTranslationParameters
+Tests/Extension/Core/Type/BirthdayTypeTest.php	BirthdayTypeTest::testDefaultTranslationDomain	ported	crates/form/tests/extension/core/types/birthday_type_test.rs::testDefaultTranslationDomain
+Tests/Extension/Core/Type/BirthdayTypeTest.php	BirthdayTypeTest::testDontPassDatePatternIfText	ported	crates/form/tests/extension/core/types/birthday_type_test.rs::testDontPassDatePatternIfText
+Tests/Extension/Core/Type/BirthdayTypeTest.php	BirthdayTypeTest::testDontPassHtml5TypeIfHtml5NotAllowed	ported	crates/form/tests/extension/core/types/birthday_type_test.rs::testDontPassHtml5TypeIfHtml5NotAllowed
+Tests/Extension/Core/Type/BirthdayTypeTest.php	BirthdayTypeTest::testDontPassHtml5TypeIfNotHtml5Format	ported	crates/form/tests/extension/core/types/birthday_type_test.rs::testDontPassHtml5TypeIfNotHtml5Format
+Tests/Extension/Core/Type/BirthdayTypeTest.php	BirthdayTypeTest::testDontPassHtml5TypeIfNotSingleText	ported	crates/form/tests/extension/core/types/birthday_type_test.rs::testDontPassHtml5TypeIfNotSingleText
+Tests/Extension/Core/Type/BirthdayTypeTest.php	BirthdayTypeTest::testInheritAttrTranslationParametersFromParent	ported	crates/form/tests/extension/core/types/birthday_type_test.rs::testInheritAttrTranslationParametersFromParent
+Tests/Extension/Core/Type/BirthdayTypeTest.php	BirthdayTypeTest::testInheritLabelTranslationParametersFromParent	ported	crates/form/tests/extension/core/types/birthday_type_test.rs::testInheritLabelTranslationParametersFromParent
+Tests/Extension/Core/Type/BirthdayTypeTest.php	BirthdayTypeTest::testInheritTranslationDomainFromParent	ported	crates/form/tests/extension/core/types/birthday_type_test.rs::testInheritTranslationDomainFromParent
+Tests/Extension/Core/Type/BirthdayTypeTest.php	BirthdayTypeTest::testInitializeWithDateTime	ported	crates/form/tests/extension/core/types/birthday_type_test.rs::testInitializeWithDateTime
+Tests/Extension/Core/Type/BirthdayTypeTest.php	BirthdayTypeTest::testInvalidInputOption	ported	crates/form/tests/extension/core/types/birthday_type_test.rs::testInvalidInputOption
+Tests/Extension/Core/Type/BirthdayTypeTest.php	BirthdayTypeTest::testInvalidWidgetOption	ported	crates/form/tests/extension/core/types/birthday_type_test.rs::testInvalidWidgetOption
+Tests/Extension/Core/Type/BirthdayTypeTest.php	BirthdayTypeTest::testIsDayWithinRangeReturnsTrueIfWithin	ported	crates/form/tests/extension/core/types/birthday_type_test.rs::testIsDayWithinRangeReturnsTrueIfWithin
+Tests/Extension/Core/Type/BirthdayTypeTest.php	BirthdayTypeTest::testIsSynchronizedReturnsFalseIfChoiceAndDayEmpty	ported	crates/form/tests/extension/core/types/birthday_type_test.rs::testIsSynchronizedReturnsFalseIfChoiceAndDayEmpty
+Tests/Extension/Core/Type/BirthdayTypeTest.php	BirthdayTypeTest::testIsSynchronizedReturnsTrueIfChoiceAndCompletelyEmpty	ported	crates/form/tests/extension/core/types/birthday_type_test.rs::testIsSynchronizedReturnsTrueIfChoiceAndCompletelyEmpty
+Tests/Extension/Core/Type/BirthdayTypeTest.php	BirthdayTypeTest::testIsSynchronizedReturnsTrueIfChoiceAndCompletelyFilled	ported	crates/form/tests/extension/core/types/birthday_type_test.rs::testIsSynchronizedReturnsTrueIfChoiceAndCompletelyFilled
+Tests/Extension/Core/Type/BirthdayTypeTest.php	BirthdayTypeTest::testMonthErrorsBubbleUp	ported	crates/form/tests/extension/core/types/birthday_type_test.rs::testMonthErrorsBubbleUp
+Tests/Extension/Core/Type/BirthdayTypeTest.php	BirthdayTypeTest::testMonthsOption	ported	crates/form/tests/extension/core/types/birthday_type_test.rs::testMonthsOption
+Tests/Extension/Core/Type/BirthdayTypeTest.php	BirthdayTypeTest::testMonthsOptionLongFormat	ported	crates/form/tests/extension/core/types/birthday_type_test.rs::testMonthsOptionLongFormat
+Tests/Extension/Core/Type/BirthdayTypeTest.php	BirthdayTypeTest::testMonthsOptionLongFormatWithDifferentTimezone	ported	crates/form/tests/extension/core/types/birthday_type_test.rs::testMonthsOptionLongFormatWithDifferentTimezone
+Tests/Extension/Core/Type/BirthdayTypeTest.php	BirthdayTypeTest::testMonthsOptionShortFormat	ported	crates/form/tests/extension/core/types/birthday_type_test.rs::testMonthsOptionShortFormat
+Tests/Extension/Core/Type/BirthdayTypeTest.php	BirthdayTypeTest::testPassAttrTranslationParametersToView	ported	crates/form/tests/extension/core/types/birthday_type_test.rs::testPassAttrTranslationParametersToView
+Tests/Extension/Core/Type/BirthdayTypeTest.php	BirthdayTypeTest::testPassChoiceTranslationDomainAsArray	ported	crates/form/tests/extension/core/types/birthday_type_test.rs::testPassChoiceTranslationDomainAsArray
+Tests/Extension/Core/Type/BirthdayTypeTest.php	BirthdayTypeTest::testPassChoiceTranslationDomainAsString	ported	crates/form/tests/extension/core/types/birthday_type_test.rs::testPassChoiceTranslationDomainAsString
+Tests/Extension/Core/Type/BirthdayTypeTest.php	BirthdayTypeTest::testPassDatePatternToView	ported	crates/form/tests/extension/core/types/birthday_type_test.rs::testPassDatePatternToView
+Tests/Extension/Core/Type/BirthdayTypeTest.php	BirthdayTypeTest::testPassDatePatternToViewDifferentFormat	ported	crates/form/tests/extension/core/types/birthday_type_test.rs::testPassDatePatternToViewDifferentFormat
+Tests/Extension/Core/Type/BirthdayTypeTest.php	BirthdayTypeTest::testPassDatePatternToViewDifferentPattern	ported	crates/form/tests/extension/core/types/birthday_type_test.rs::testPassDatePatternToViewDifferentPattern
+Tests/Extension/Core/Type/BirthdayTypeTest.php	BirthdayTypeTest::testPassDatePatternToViewDifferentPatternWithSeparators	ported	crates/form/tests/extension/core/types/birthday_type_test.rs::testPassDatePatternToViewDifferentPatternWithSeparators
+Tests/Extension/Core/Type/BirthdayTypeTest.php	BirthdayTypeTest::testPassDefaultChoiceTranslationDomain	ported	crates/form/tests/extension/core/types/birthday_type_test.rs::testPassDefaultChoiceTranslationDomain
+Tests/Extension/Core/Type/BirthdayTypeTest.php	BirthdayTypeTest::testPassDefaultPlaceholderToViewIfNotRequired	ported	crates/form/tests/extension/core/types/birthday_type_test.rs::testPassDefaultPlaceholderToViewIfNotRequired
+Tests/Extension/Core/Type/BirthdayTypeTest.php	BirthdayTypeTest::testPassDisabledAsOption	ported	crates/form/tests/extension/core/types/birthday_type_test.rs::testPassDisabledAsOption
+Tests/Extension/Core/Type/BirthdayTypeTest.php	BirthdayTypeTest::testPassHtml5TypeIfSingleTextAndHtml5Format	ported	crates/form/tests/extension/core/types/birthday_type_test.rs::testPassHtml5TypeIfSingleTextAndHtml5Format
+Tests/Extension/Core/Type/BirthdayTypeTest.php	BirthdayTypeTest::testPassIdAndNameToView	ported	crates/form/tests/extension/core/types/birthday_type_test.rs::testPassIdAndNameToView
+Tests/Extension/Core/Type/BirthdayTypeTest.php	BirthdayTypeTest::testPassIdAndNameToViewWithGrandParent	ported	crates/form/tests/extension/core/types/birthday_type_test.rs::testPassIdAndNameToViewWithGrandParent
+Tests/Extension/Core/Type/BirthdayTypeTest.php	BirthdayTypeTest::testPassIdAndNameToViewWithParent	ported	crates/form/tests/extension/core/types/birthday_type_test.rs::testPassIdAndNameToViewWithParent
+Tests/Extension/Core/Type/BirthdayTypeTest.php	BirthdayTypeTest::testPassLabelToView	ported	crates/form/tests/extension/core/types/birthday_type_test.rs::testPassLabelToView
+Tests/Extension/Core/Type/BirthdayTypeTest.php	BirthdayTypeTest::testPassLabelTranslationParametersToView	ported	crates/form/tests/extension/core/types/birthday_type_test.rs::testPassLabelTranslationParametersToView
+Tests/Extension/Core/Type/BirthdayTypeTest.php	BirthdayTypeTest::testPassLabelsAsArray	ported	crates/form/tests/extension/core/types/birthday_type_test.rs::testPassLabelsAsArray
+Tests/Extension/Core/Type/BirthdayTypeTest.php	BirthdayTypeTest::testPassLabelsAsPartialArray	ported	crates/form/tests/extension/core/types/birthday_type_test.rs::testPassLabelsAsPartialArray
+Tests/Extension/Core/Type/BirthdayTypeTest.php	BirthdayTypeTest::testPassMultipartFalseToView	ported	crates/form/tests/extension/core/types/birthday_type_test.rs::testPassMultipartFalseToView
+Tests/Extension/Core/Type/BirthdayTypeTest.php	BirthdayTypeTest::testPassNoPlaceholderToViewIfRequired	ported	crates/form/tests/extension/core/types/birthday_type_test.rs::testPassNoPlaceholderToViewIfRequired
+Tests/Extension/Core/Type/BirthdayTypeTest.php	BirthdayTypeTest::testPassPlaceholderAsArray	ported	crates/form/tests/extension/core/types/birthday_type_test.rs::testPassPlaceholderAsArray
+Tests/Extension/Core/Type/BirthdayTypeTest.php	BirthdayTypeTest::testPassPlaceholderAsPartialArrayAddEmptyIfNotRequired	ported	crates/form/tests/extension/core/types/birthday_type_test.rs::testPassPlaceholderAsPartialArrayAddEmptyIfNotRequired
+Tests/Extension/Core/Type/BirthdayTypeTest.php	BirthdayTypeTest::testPassPlaceholderAsPartialArrayAddNullIfRequired	ported	crates/form/tests/extension/core/types/birthday_type_test.rs::testPassPlaceholderAsPartialArrayAddNullIfRequired
+Tests/Extension/Core/Type/BirthdayTypeTest.php	BirthdayTypeTest::testPassPlaceholderAsString	ported	crates/form/tests/extension/core/types/birthday_type_test.rs::testPassPlaceholderAsString
+Tests/Extension/Core/Type/BirthdayTypeTest.php	BirthdayTypeTest::testPassTranslationDomainToView	ported	crates/form/tests/extension/core/types/birthday_type_test.rs::testPassTranslationDomainToView
+Tests/Extension/Core/Type/BirthdayTypeTest.php	BirthdayTypeTest::testPassWidgetToView	ported	crates/form/tests/extension/core/types/birthday_type_test.rs::testPassWidgetToView
+Tests/Extension/Core/Type/BirthdayTypeTest.php	BirthdayTypeTest::testPreferOwnAttrTranslationParameters	ported	crates/form/tests/extension/core/types/birthday_type_test.rs::testPreferOwnAttrTranslationParameters
+Tests/Extension/Core/Type/BirthdayTypeTest.php	BirthdayTypeTest::testPreferOwnLabelTranslationParameters	ported	crates/form/tests/extension/core/types/birthday_type_test.rs::testPreferOwnLabelTranslationParameters
+Tests/Extension/Core/Type/BirthdayTypeTest.php	BirthdayTypeTest::testPreferOwnTranslationDomain	ported	crates/form/tests/extension/core/types/birthday_type_test.rs::testPreferOwnTranslationDomain
 Tests/Extension/Core/Type/BirthdayTypeTest.php	BirthdayTypeTest::testSetDataWithCustomCalendarOption	pending	
-Tests/Extension/Core/Type/BirthdayTypeTest.php	BirthdayTypeTest::testSetDataWithNegativeTimezoneOffsetDateTimeInput	pending	
-Tests/Extension/Core/Type/BirthdayTypeTest.php	BirthdayTypeTest::testSetDataWithNegativeTimezoneOffsetStringInput	pending	
-Tests/Extension/Core/Type/BirthdayTypeTest.php	BirthdayTypeTest::testSetInvalidYearsOption	pending	
-Tests/Extension/Core/Type/BirthdayTypeTest.php	BirthdayTypeTest::testSingleTextWidgetShouldUseTheRightInputType	pending	
-Tests/Extension/Core/Type/BirthdayTypeTest.php	BirthdayTypeTest::testSubmitFromChoice	pending	
-Tests/Extension/Core/Type/BirthdayTypeTest.php	BirthdayTypeTest::testSubmitFromChoiceEmpty	pending	
-Tests/Extension/Core/Type/BirthdayTypeTest.php	BirthdayTypeTest::testSubmitFromInputDateTimeDifferentPattern	pending	
-Tests/Extension/Core/Type/BirthdayTypeTest.php	BirthdayTypeTest::testSubmitFromInputRawDifferentPattern	pending	
-Tests/Extension/Core/Type/BirthdayTypeTest.php	BirthdayTypeTest::testSubmitFromInputStringDifferentPattern	pending	
-Tests/Extension/Core/Type/BirthdayTypeTest.php	BirthdayTypeTest::testSubmitFromInputTimestampDifferentPattern	pending	
-Tests/Extension/Core/Type/BirthdayTypeTest.php	BirthdayTypeTest::testSubmitFromSingleTextDatePoint	pending	
-Tests/Extension/Core/Type/BirthdayTypeTest.php	BirthdayTypeTest::testSubmitFromSingleTextDateTime	pending	
-Tests/Extension/Core/Type/BirthdayTypeTest.php	BirthdayTypeTest::testSubmitFromSingleTextDateTimeBeforeTheGregorianCutover	pending	
-Tests/Extension/Core/Type/BirthdayTypeTest.php	BirthdayTypeTest::testSubmitFromSingleTextDateTimeImmutable	pending	
-Tests/Extension/Core/Type/BirthdayTypeTest.php	BirthdayTypeTest::testSubmitFromSingleTextDateTimeWithCustomFormat	pending	
-Tests/Extension/Core/Type/BirthdayTypeTest.php	BirthdayTypeTest::testSubmitFromSingleTextDateTimeWithDefaultFormat	pending	
-Tests/Extension/Core/Type/BirthdayTypeTest.php	BirthdayTypeTest::testSubmitFromSingleTextRaw	pending	
-Tests/Extension/Core/Type/BirthdayTypeTest.php	BirthdayTypeTest::testSubmitFromSingleTextString	pending	
-Tests/Extension/Core/Type/BirthdayTypeTest.php	BirthdayTypeTest::testSubmitFromSingleTextTimestamp	pending	
-Tests/Extension/Core/Type/BirthdayTypeTest.php	BirthdayTypeTest::testSubmitFromText	pending	
-Tests/Extension/Core/Type/BirthdayTypeTest.php	BirthdayTypeTest::testSubmitNull	pending	
-Tests/Extension/Core/Type/BirthdayTypeTest.php	BirthdayTypeTest::testSubmitNullUsesDateEmptyData	pending	
-Tests/Extension/Core/Type/BirthdayTypeTest.php	BirthdayTypeTest::testSubmitNullUsesDefaultEmptyData	pending	
-Tests/Extension/Core/Type/BirthdayTypeTest.php	BirthdayTypeTest::testSubmitNullWithSingleText	pending	
-Tests/Extension/Core/Type/BirthdayTypeTest.php	BirthdayTypeTest::testSubmitStringWithCustomInputFormat	pending	
+Tests/Extension/Core/Type/BirthdayTypeTest.php	BirthdayTypeTest::testSetDataWithNegativeTimezoneOffsetDateTimeInput	ported	crates/form/tests/extension/core/types/birthday_type_test.rs::testSetDataWithNegativeTimezoneOffsetDateTimeInput
+Tests/Extension/Core/Type/BirthdayTypeTest.php	BirthdayTypeTest::testSetDataWithNegativeTimezoneOffsetStringInput	ported	crates/form/tests/extension/core/types/birthday_type_test.rs::testSetDataWithNegativeTimezoneOffsetStringInput
+Tests/Extension/Core/Type/BirthdayTypeTest.php	BirthdayTypeTest::testSetInvalidYearsOption	ported	crates/form/tests/extension/core/types/birthday_type_test.rs::testSetInvalidYearsOption
+Tests/Extension/Core/Type/BirthdayTypeTest.php	BirthdayTypeTest::testSingleTextWidgetShouldUseTheRightInputType	ported	crates/form/tests/extension/core/types/birthday_type_test.rs::testSingleTextWidgetShouldUseTheRightInputType
+Tests/Extension/Core/Type/BirthdayTypeTest.php	BirthdayTypeTest::testSubmitFromChoice	ported	crates/form/tests/extension/core/types/birthday_type_test.rs::testSubmitFromChoice
+Tests/Extension/Core/Type/BirthdayTypeTest.php	BirthdayTypeTest::testSubmitFromChoiceEmpty	ported	crates/form/tests/extension/core/types/birthday_type_test.rs::testSubmitFromChoiceEmpty
+Tests/Extension/Core/Type/BirthdayTypeTest.php	BirthdayTypeTest::testSubmitFromInputDateTimeDifferentPattern	ported	crates/form/tests/extension/core/types/birthday_type_test.rs::testSubmitFromInputDateTimeDifferentPattern
+Tests/Extension/Core/Type/BirthdayTypeTest.php	BirthdayTypeTest::testSubmitFromInputRawDifferentPattern	ported	crates/form/tests/extension/core/types/birthday_type_test.rs::testSubmitFromInputRawDifferentPattern
+Tests/Extension/Core/Type/BirthdayTypeTest.php	BirthdayTypeTest::testSubmitFromInputStringDifferentPattern	ported	crates/form/tests/extension/core/types/birthday_type_test.rs::testSubmitFromInputStringDifferentPattern
+Tests/Extension/Core/Type/BirthdayTypeTest.php	BirthdayTypeTest::testSubmitFromInputTimestampDifferentPattern	ported	crates/form/tests/extension/core/types/birthday_type_test.rs::testSubmitFromInputTimestampDifferentPattern
+Tests/Extension/Core/Type/BirthdayTypeTest.php	BirthdayTypeTest::testSubmitFromSingleTextDatePoint	ported	crates/form/tests/extension/core/types/birthday_type_test.rs::testSubmitFromSingleTextDatePoint
+Tests/Extension/Core/Type/BirthdayTypeTest.php	BirthdayTypeTest::testSubmitFromSingleTextDateTime	ported	crates/form/tests/extension/core/types/birthday_type_test.rs::testSubmitFromSingleTextDateTime
+Tests/Extension/Core/Type/BirthdayTypeTest.php	BirthdayTypeTest::testSubmitFromSingleTextDateTimeBeforeTheGregorianCutover	ported	crates/form/tests/extension/core/types/birthday_type_test.rs::testSubmitFromSingleTextDateTimeBeforeTheGregorianCutover
+Tests/Extension/Core/Type/BirthdayTypeTest.php	BirthdayTypeTest::testSubmitFromSingleTextDateTimeImmutable	ported	crates/form/tests/extension/core/types/birthday_type_test.rs::testSubmitFromSingleTextDateTimeImmutable
+Tests/Extension/Core/Type/BirthdayTypeTest.php	BirthdayTypeTest::testSubmitFromSingleTextDateTimeWithCustomFormat	ported	crates/form/tests/extension/core/types/birthday_type_test.rs::testSubmitFromSingleTextDateTimeWithCustomFormat
+Tests/Extension/Core/Type/BirthdayTypeTest.php	BirthdayTypeTest::testSubmitFromSingleTextDateTimeWithDefaultFormat	ported	crates/form/tests/extension/core/types/birthday_type_test.rs::testSubmitFromSingleTextDateTimeWithDefaultFormat
+Tests/Extension/Core/Type/BirthdayTypeTest.php	BirthdayTypeTest::testSubmitFromSingleTextRaw	ported	crates/form/tests/extension/core/types/birthday_type_test.rs::testSubmitFromSingleTextRaw
+Tests/Extension/Core/Type/BirthdayTypeTest.php	BirthdayTypeTest::testSubmitFromSingleTextString	ported	crates/form/tests/extension/core/types/birthday_type_test.rs::testSubmitFromSingleTextString
+Tests/Extension/Core/Type/BirthdayTypeTest.php	BirthdayTypeTest::testSubmitFromSingleTextTimestamp	ported	crates/form/tests/extension/core/types/birthday_type_test.rs::testSubmitFromSingleTextTimestamp
+Tests/Extension/Core/Type/BirthdayTypeTest.php	BirthdayTypeTest::testSubmitFromText	ported	crates/form/tests/extension/core/types/birthday_type_test.rs::testSubmitFromText
+Tests/Extension/Core/Type/BirthdayTypeTest.php	BirthdayTypeTest::testSubmitNull	ported	crates/form/tests/extension/core/types/birthday_type_test.rs::testSubmitNull
+Tests/Extension/Core/Type/BirthdayTypeTest.php	BirthdayTypeTest::testSubmitNullUsesDateEmptyData	ported	crates/form/tests/extension/core/types/birthday_type_test.rs::testSubmitNullUsesDateEmptyData
+Tests/Extension/Core/Type/BirthdayTypeTest.php	BirthdayTypeTest::testSubmitNullUsesDefaultEmptyData	ported	crates/form/tests/extension/core/types/birthday_type_test.rs::testSubmitNullUsesDefaultEmptyData
+Tests/Extension/Core/Type/BirthdayTypeTest.php	BirthdayTypeTest::testSubmitNullWithSingleText	ported	crates/form/tests/extension/core/types/birthday_type_test.rs::testSubmitNullWithSingleText
+Tests/Extension/Core/Type/BirthdayTypeTest.php	BirthdayTypeTest::testSubmitStringWithCustomInputFormat	ported	crates/form/tests/extension/core/types/birthday_type_test.rs::testSubmitStringWithCustomInputFormat
 Tests/Extension/Core/Type/BirthdayTypeTest.php	BirthdayTypeTest::testSubmitWithCustomCalendarOption	pending	
-Tests/Extension/Core/Type/BirthdayTypeTest.php	BirthdayTypeTest::testThrowExceptionIfDaysIsInvalid	pending	
-Tests/Extension/Core/Type/BirthdayTypeTest.php	BirthdayTypeTest::testThrowExceptionIfFormatDoesNotContainYearMonthAndDay	pending	
-Tests/Extension/Core/Type/BirthdayTypeTest.php	BirthdayTypeTest::testThrowExceptionIfFormatIsInvalid	pending	
-Tests/Extension/Core/Type/BirthdayTypeTest.php	BirthdayTypeTest::testThrowExceptionIfFormatIsNoConstant	pending	
-Tests/Extension/Core/Type/BirthdayTypeTest.php	BirthdayTypeTest::testThrowExceptionIfFormatIsNoPattern	pending	
-Tests/Extension/Core/Type/BirthdayTypeTest.php	BirthdayTypeTest::testThrowExceptionIfFormatMissesYearMonthAndDayWithSingleTextWidget	pending	
-Tests/Extension/Core/Type/BirthdayTypeTest.php	BirthdayTypeTest::testThrowExceptionIfMonthsIsInvalid	pending	
-Tests/Extension/Core/Type/BirthdayTypeTest.php	BirthdayTypeTest::testThrowExceptionIfYearsIsInvalid	pending	
-Tests/Extension/Core/Type/BirthdayTypeTest.php	BirthdayTypeTest::testUtcEquivalentTimezoneIsAccepted	pending	
-Tests/Extension/Core/Type/BirthdayTypeTest.php	BirthdayTypeTest::testWidgetChoiceDoesNotSetMinMaxAttr	pending	
-Tests/Extension/Core/Type/BirthdayTypeTest.php	BirthdayTypeTest::testWidgetSingleTextDoesntRemoveUserAttr	pending	
-Tests/Extension/Core/Type/BirthdayTypeTest.php	BirthdayTypeTest::testWidgetSingleTextHasDefaultAttrMinMax	pending	
-Tests/Extension/Core/Type/BirthdayTypeTest.php	BirthdayTypeTest::testYearErrorsBubbleUp	pending	
-Tests/Extension/Core/Type/BirthdayTypeTest.php	BirthdayTypeTest::testYears	pending	
-Tests/Extension/Core/Type/BirthdayTypeTest.php	BirthdayTypeTest::testYearsOption	pending	
-Tests/Extension/Core/Type/BirthdayTypeTest.php	BirthdayTypeTest::testZeroOffsetRegionalTimezoneIsRejected	pending	
+Tests/Extension/Core/Type/BirthdayTypeTest.php	BirthdayTypeTest::testThrowExceptionIfDaysIsInvalid	ported	crates/form/tests/extension/core/types/birthday_type_test.rs::testThrowExceptionIfDaysIsInvalid
+Tests/Extension/Core/Type/BirthdayTypeTest.php	BirthdayTypeTest::testThrowExceptionIfFormatDoesNotContainYearMonthAndDay	ported	crates/form/tests/extension/core/types/birthday_type_test.rs::testThrowExceptionIfFormatDoesNotContainYearMonthAndDay
+Tests/Extension/Core/Type/BirthdayTypeTest.php	BirthdayTypeTest::testThrowExceptionIfFormatIsInvalid	ported	crates/form/tests/extension/core/types/birthday_type_test.rs::testThrowExceptionIfFormatIsInvalid
+Tests/Extension/Core/Type/BirthdayTypeTest.php	BirthdayTypeTest::testThrowExceptionIfFormatIsNoConstant	ported	crates/form/tests/extension/core/types/birthday_type_test.rs::testThrowExceptionIfFormatIsNoConstant
+Tests/Extension/Core/Type/BirthdayTypeTest.php	BirthdayTypeTest::testThrowExceptionIfFormatIsNoPattern	ported	crates/form/tests/extension/core/types/birthday_type_test.rs::testThrowExceptionIfFormatIsNoPattern
+Tests/Extension/Core/Type/BirthdayTypeTest.php	BirthdayTypeTest::testThrowExceptionIfFormatMissesYearMonthAndDayWithSingleTextWidget	ported	crates/form/tests/extension/core/types/birthday_type_test.rs::testThrowExceptionIfFormatMissesYearMonthAndDayWithSingleTextWidget
+Tests/Extension/Core/Type/BirthdayTypeTest.php	BirthdayTypeTest::testThrowExceptionIfMonthsIsInvalid	ported	crates/form/tests/extension/core/types/birthday_type_test.rs::testThrowExceptionIfMonthsIsInvalid
+Tests/Extension/Core/Type/BirthdayTypeTest.php	BirthdayTypeTest::testThrowExceptionIfYearsIsInvalid	ported	crates/form/tests/extension/core/types/birthday_type_test.rs::testThrowExceptionIfYearsIsInvalid
+Tests/Extension/Core/Type/BirthdayTypeTest.php	BirthdayTypeTest::testUtcEquivalentTimezoneIsAccepted	ported	crates/form/tests/extension/core/types/birthday_type_test.rs::testUtcEquivalentTimezoneIsAccepted
+Tests/Extension/Core/Type/BirthdayTypeTest.php	BirthdayTypeTest::testWidgetChoiceDoesNotSetMinMaxAttr	ported	crates/form/tests/extension/core/types/birthday_type_test.rs::testWidgetChoiceDoesNotSetMinMaxAttr
+Tests/Extension/Core/Type/BirthdayTypeTest.php	BirthdayTypeTest::testWidgetSingleTextDoesntRemoveUserAttr	ported	crates/form/tests/extension/core/types/birthday_type_test.rs::testWidgetSingleTextDoesntRemoveUserAttr
+Tests/Extension/Core/Type/BirthdayTypeTest.php	BirthdayTypeTest::testWidgetSingleTextHasDefaultAttrMinMax	ported	crates/form/tests/extension/core/types/birthday_type_test.rs::testWidgetSingleTextHasDefaultAttrMinMax
+Tests/Extension/Core/Type/BirthdayTypeTest.php	BirthdayTypeTest::testYearErrorsBubbleUp	ported	crates/form/tests/extension/core/types/birthday_type_test.rs::testYearErrorsBubbleUp
+Tests/Extension/Core/Type/BirthdayTypeTest.php	BirthdayTypeTest::testYears	ported	crates/form/tests/extension/core/types/birthday_type_test.rs::testYears
+Tests/Extension/Core/Type/BirthdayTypeTest.php	BirthdayTypeTest::testYearsOption	ported	crates/form/tests/extension/core/types/birthday_type_test.rs::testYearsOption
+Tests/Extension/Core/Type/BirthdayTypeTest.php	BirthdayTypeTest::testZeroOffsetRegionalTimezoneIsRejected	ported	crates/form/tests/extension/core/types/birthday_type_test.rs::testZeroOffsetRegionalTimezoneIsRejected
 Tests/Extension/Core/Type/ButtonTypeTest.php	ButtonTypeTest::testCreateButtonInstances	ported	crates/form/tests/extension/core/types/button_type_test.rs::testCreateButtonInstances
 Tests/Extension/Core/Type/ButtonTypeTest.php	ButtonTypeTest::testDefaultAttrTranslationParameters	ported	crates/form/tests/extension/core/types/button_type_test.rs::testDefaultAttrTranslationParameters
 Tests/Extension/Core/Type/ButtonTypeTest.php	ButtonTypeTest::testDefaultLabelTranslationParameters	ported	crates/form/tests/extension/core/types/button_type_test.rs::testDefaultLabelTranslationParameters
@@ -1138,164 +1138,164 @@ Tests/Extension/Core/Type/DateIntervalTypeTest.php	DateIntervalTypeTest::testSub
 Tests/Extension/Core/Type/DateIntervalTypeTest.php	DateIntervalTypeTest::testSubmitWithWeeks	ported	crates/form/tests/extension/core/types/date_interval_type_test.rs::testSubmitWithWeeks
 Tests/Extension/Core/Type/DateIntervalTypeTest.php	DateIntervalTypeTest::testSubmitWithoutMonths	ported	crates/form/tests/extension/core/types/date_interval_type_test.rs::testSubmitWithoutMonths
 Tests/Extension/Core/Type/DateIntervalTypeTest.php	DateIntervalTypeTest::testTranslationsAreDisabledForChoiceWidget	ported	crates/form/tests/extension/core/types/date_interval_type_test.rs::testTranslationsAreDisabledForChoiceWidget
-Tests/Extension/Core/Type/DateTimeTypeTest.php	DateTimeTypeTest::testDateTimeImmutableInputTimezoneNotMatchingModelTimezone	pending	
-Tests/Extension/Core/Type/DateTimeTypeTest.php	DateTimeTypeTest::testDateTimeInputTimezoneNotMatchingModelTimezone	pending	
-Tests/Extension/Core/Type/DateTimeTypeTest.php	DateTimeTypeTest::testDateTypeChoiceErrorsBubbleUp	pending	
-Tests/Extension/Core/Type/DateTimeTypeTest.php	DateTimeTypeTest::testDateTypeSingleTextErrorsBubbleUp	pending	
-Tests/Extension/Core/Type/DateTimeTypeTest.php	DateTimeTypeTest::testDefaultAttrTranslationParameters	pending	
-Tests/Extension/Core/Type/DateTimeTypeTest.php	DateTimeTypeTest::testDefaultLabelTranslationParameters	pending	
-Tests/Extension/Core/Type/DateTimeTypeTest.php	DateTimeTypeTest::testDefaultTranslationDomain	pending	
-Tests/Extension/Core/Type/DateTimeTypeTest.php	DateTimeTypeTest::testDontPassHtml5TypeIfHtml5NotAllowed	pending	
-Tests/Extension/Core/Type/DateTimeTypeTest.php	DateTimeTypeTest::testDontPassHtml5TypeIfNotSingleText	pending	
-Tests/Extension/Core/Type/DateTimeTypeTest.php	DateTimeTypeTest::testInheritAttrTranslationParametersFromParent	pending	
-Tests/Extension/Core/Type/DateTimeTypeTest.php	DateTimeTypeTest::testInheritLabelTranslationParametersFromParent	pending	
-Tests/Extension/Core/Type/DateTimeTypeTest.php	DateTimeTypeTest::testInheritTranslationDomainFromParent	pending	
-Tests/Extension/Core/Type/DateTimeTypeTest.php	DateTimeTypeTest::testInitializeWithDateTime	pending	
-Tests/Extension/Core/Type/DateTimeTypeTest.php	DateTimeTypeTest::testPassAttrTranslationParametersToView	pending	
-Tests/Extension/Core/Type/DateTimeTypeTest.php	DateTimeTypeTest::testPassChoiceTranslationDomainAsArray	pending	
-Tests/Extension/Core/Type/DateTimeTypeTest.php	DateTimeTypeTest::testPassChoiceTranslationDomainAsString	pending	
-Tests/Extension/Core/Type/DateTimeTypeTest.php	DateTimeTypeTest::testPassDefaultChoiceTranslationDomain	pending	
-Tests/Extension/Core/Type/DateTimeTypeTest.php	DateTimeTypeTest::testPassDefaultPlaceholderToViewIfNotRequired	pending	
-Tests/Extension/Core/Type/DateTimeTypeTest.php	DateTimeTypeTest::testPassDisabledAsOption	pending	
-Tests/Extension/Core/Type/DateTimeTypeTest.php	DateTimeTypeTest::testPassHtml5TypeIfSingleTextAndHtml5Format	pending	
-Tests/Extension/Core/Type/DateTimeTypeTest.php	DateTimeTypeTest::testPassIdAndNameToView	pending	
-Tests/Extension/Core/Type/DateTimeTypeTest.php	DateTimeTypeTest::testPassIdAndNameToViewWithGrandParent	pending	
-Tests/Extension/Core/Type/DateTimeTypeTest.php	DateTimeTypeTest::testPassIdAndNameToViewWithParent	pending	
-Tests/Extension/Core/Type/DateTimeTypeTest.php	DateTimeTypeTest::testPassLabelToView	pending	
-Tests/Extension/Core/Type/DateTimeTypeTest.php	DateTimeTypeTest::testPassLabelTranslationParametersToView	pending	
-Tests/Extension/Core/Type/DateTimeTypeTest.php	DateTimeTypeTest::testPassMultipartFalseToView	pending	
-Tests/Extension/Core/Type/DateTimeTypeTest.php	DateTimeTypeTest::testPassNoPlaceholderToViewIfRequired	pending	
-Tests/Extension/Core/Type/DateTimeTypeTest.php	DateTimeTypeTest::testPassPlaceholderAsArray	pending	
-Tests/Extension/Core/Type/DateTimeTypeTest.php	DateTimeTypeTest::testPassPlaceholderAsPartialArrayAddEmptyIfNotRequired	pending	
-Tests/Extension/Core/Type/DateTimeTypeTest.php	DateTimeTypeTest::testPassPlaceholderAsPartialArrayAddNullIfRequired	pending	
-Tests/Extension/Core/Type/DateTimeTypeTest.php	DateTimeTypeTest::testPassPlaceholderAsString	pending	
-Tests/Extension/Core/Type/DateTimeTypeTest.php	DateTimeTypeTest::testPassTranslationDomainToView	pending	
-Tests/Extension/Core/Type/DateTimeTypeTest.php	DateTimeTypeTest::testPreferOwnAttrTranslationParameters	pending	
-Tests/Extension/Core/Type/DateTimeTypeTest.php	DateTimeTypeTest::testPreferOwnLabelTranslationParameters	pending	
-Tests/Extension/Core/Type/DateTimeTypeTest.php	DateTimeTypeTest::testPreferOwnTranslationDomain	pending	
-Tests/Extension/Core/Type/DateTimeTypeTest.php	DateTimeTypeTest::testSingleTextWidgetShouldUseTheRightInputType	pending	
-Tests/Extension/Core/Type/DateTimeTypeTest.php	DateTimeTypeTest::testSingleTextWidgetWithCustomNonHtml5Format	pending	
-Tests/Extension/Core/Type/DateTimeTypeTest.php	DateTimeTypeTest::testSingleTextWidgetWithSecondsShouldHaveRightStepAttribute	pending	
-Tests/Extension/Core/Type/DateTimeTypeTest.php	DateTimeTypeTest::testSingleTextWidgetWithSecondsShouldNotOverrideStepAttribute	pending	
-Tests/Extension/Core/Type/DateTimeTypeTest.php	DateTimeTypeTest::testSubmitDatePoint	pending	
-Tests/Extension/Core/Type/DateTimeTypeTest.php	DateTimeTypeTest::testSubmitDateTime	pending	
-Tests/Extension/Core/Type/DateTimeTypeTest.php	DateTimeTypeTest::testSubmitDateTimeImmutable	pending	
-Tests/Extension/Core/Type/DateTimeTypeTest.php	DateTimeTypeTest::testSubmitDifferentPattern	pending	
-Tests/Extension/Core/Type/DateTimeTypeTest.php	DateTimeTypeTest::testSubmitDifferentTimezones	pending	
-Tests/Extension/Core/Type/DateTimeTypeTest.php	DateTimeTypeTest::testSubmitDifferentTimezonesDateTime	pending	
-Tests/Extension/Core/Type/DateTimeTypeTest.php	DateTimeTypeTest::testSubmitDifferentTimezonesDateTimeImmutable	pending	
-Tests/Extension/Core/Type/DateTimeTypeTest.php	DateTimeTypeTest::testSubmitNull	pending	
-Tests/Extension/Core/Type/DateTimeTypeTest.php	DateTimeTypeTest::testSubmitNullUsesDateEmptyData	pending	
-Tests/Extension/Core/Type/DateTimeTypeTest.php	DateTimeTypeTest::testSubmitNullUsesDefaultEmptyData	pending	
-Tests/Extension/Core/Type/DateTimeTypeTest.php	DateTimeTypeTest::testSubmitNullWithSingleText	pending	
-Tests/Extension/Core/Type/DateTimeTypeTest.php	DateTimeTypeTest::testSubmitNullWithText	pending	
-Tests/Extension/Core/Type/DateTimeTypeTest.php	DateTimeTypeTest::testSubmitString	pending	
-Tests/Extension/Core/Type/DateTimeTypeTest.php	DateTimeTypeTest::testSubmitStringSingleText	pending	
-Tests/Extension/Core/Type/DateTimeTypeTest.php	DateTimeTypeTest::testSubmitStringSingleTextWithSeconds	pending	
-Tests/Extension/Core/Type/DateTimeTypeTest.php	DateTimeTypeTest::testSubmitStringWithCustomInputFormat	pending	
-Tests/Extension/Core/Type/DateTimeTypeTest.php	DateTimeTypeTest::testSubmitTimestamp	pending	
-Tests/Extension/Core/Type/DateTimeTypeTest.php	DateTimeTypeTest::testSubmitWithSeconds	pending	
-Tests/Extension/Core/Type/DateTimeTypeTest.php	DateTimeTypeTest::testSubmitWithoutMinutes	pending	
-Tests/Extension/Core/Type/DateTimeTypeTest.php	DateTimeTypeTest::testTimeTypeChoiceErrorsBubbleUp	pending	
-Tests/Extension/Core/Type/DateTimeTypeTest.php	DateTimeTypeTest::testTimeTypeSingleTextErrorsBubbleUp	pending	
-Tests/Extension/Core/Type/DateTimeTypeTest.php	DateTimeTypeTest::testUtcEquivalentTimezoneIsAccepted	pending	
-Tests/Extension/Core/Type/DateTimeTypeTest.php	DateTimeTypeTest::testZeroOffsetRegionalTimezoneIsRejected	pending	
-Tests/Extension/Core/Type/DateTypeTest.php	DateTypeTest::testArrayDateWithReferenceDoesUseReferenceTimeOnZero	pending	
-Tests/Extension/Core/Type/DateTypeTest.php	DateTypeTest::testDatePatternFormatWithQuotedStrings	pending	
-Tests/Extension/Core/Type/DateTypeTest.php	DateTypeTest::testDatePatternWithFormatOption	pending	
-Tests/Extension/Core/Type/DateTypeTest.php	DateTypeTest::testDateTimeImmutableInputTimezoneNotMatchingModelTimezone	pending	
-Tests/Extension/Core/Type/DateTypeTest.php	DateTypeTest::testDateTimeInputTimezoneNotMatchingModelTimezone	pending	
-Tests/Extension/Core/Type/DateTypeTest.php	DateTypeTest::testDayErrorsBubbleUp	pending	
-Tests/Extension/Core/Type/DateTypeTest.php	DateTypeTest::testDefaultAttrTranslationParameters	pending	
-Tests/Extension/Core/Type/DateTypeTest.php	DateTypeTest::testDefaultLabelTranslationParameters	pending	
-Tests/Extension/Core/Type/DateTypeTest.php	DateTypeTest::testDefaultTranslationDomain	pending	
-Tests/Extension/Core/Type/DateTypeTest.php	DateTypeTest::testDontPassDatePatternIfText	pending	
-Tests/Extension/Core/Type/DateTypeTest.php	DateTypeTest::testDontPassHtml5TypeIfHtml5NotAllowed	pending	
-Tests/Extension/Core/Type/DateTypeTest.php	DateTypeTest::testDontPassHtml5TypeIfNotHtml5Format	pending	
-Tests/Extension/Core/Type/DateTypeTest.php	DateTypeTest::testDontPassHtml5TypeIfNotSingleText	pending	
-Tests/Extension/Core/Type/DateTypeTest.php	DateTypeTest::testInheritAttrTranslationParametersFromParent	pending	
-Tests/Extension/Core/Type/DateTypeTest.php	DateTypeTest::testInheritLabelTranslationParametersFromParent	pending	
-Tests/Extension/Core/Type/DateTypeTest.php	DateTypeTest::testInheritTranslationDomainFromParent	pending	
-Tests/Extension/Core/Type/DateTypeTest.php	DateTypeTest::testInitializeWithDateTime	pending	
-Tests/Extension/Core/Type/DateTypeTest.php	DateTypeTest::testInvalidInputOption	pending	
-Tests/Extension/Core/Type/DateTypeTest.php	DateTypeTest::testInvalidWidgetOption	pending	
-Tests/Extension/Core/Type/DateTypeTest.php	DateTypeTest::testIsDayWithinRangeReturnsTrueIfWithin	pending	
-Tests/Extension/Core/Type/DateTypeTest.php	DateTypeTest::testIsSynchronizedReturnsFalseIfChoiceAndDayEmpty	pending	
-Tests/Extension/Core/Type/DateTypeTest.php	DateTypeTest::testIsSynchronizedReturnsTrueIfChoiceAndCompletelyEmpty	pending	
-Tests/Extension/Core/Type/DateTypeTest.php	DateTypeTest::testIsSynchronizedReturnsTrueIfChoiceAndCompletelyFilled	pending	
-Tests/Extension/Core/Type/DateTypeTest.php	DateTypeTest::testMonthErrorsBubbleUp	pending	
-Tests/Extension/Core/Type/DateTypeTest.php	DateTypeTest::testMonthsOption	pending	
-Tests/Extension/Core/Type/DateTypeTest.php	DateTypeTest::testMonthsOptionLongFormat	pending	
-Tests/Extension/Core/Type/DateTypeTest.php	DateTypeTest::testMonthsOptionLongFormatWithDifferentTimezone	pending	
-Tests/Extension/Core/Type/DateTypeTest.php	DateTypeTest::testMonthsOptionShortFormat	pending	
-Tests/Extension/Core/Type/DateTypeTest.php	DateTypeTest::testPassAttrTranslationParametersToView	pending	
-Tests/Extension/Core/Type/DateTypeTest.php	DateTypeTest::testPassChoiceTranslationDomainAsArray	pending	
-Tests/Extension/Core/Type/DateTypeTest.php	DateTypeTest::testPassChoiceTranslationDomainAsString	pending	
-Tests/Extension/Core/Type/DateTypeTest.php	DateTypeTest::testPassDatePatternToView	pending	
-Tests/Extension/Core/Type/DateTypeTest.php	DateTypeTest::testPassDatePatternToViewDifferentFormat	pending	
-Tests/Extension/Core/Type/DateTypeTest.php	DateTypeTest::testPassDatePatternToViewDifferentPattern	pending	
-Tests/Extension/Core/Type/DateTypeTest.php	DateTypeTest::testPassDatePatternToViewDifferentPatternWithSeparators	pending	
-Tests/Extension/Core/Type/DateTypeTest.php	DateTypeTest::testPassDefaultChoiceTranslationDomain	pending	
-Tests/Extension/Core/Type/DateTypeTest.php	DateTypeTest::testPassDefaultPlaceholderToViewIfNotRequired	pending	
-Tests/Extension/Core/Type/DateTypeTest.php	DateTypeTest::testPassDisabledAsOption	pending	
-Tests/Extension/Core/Type/DateTypeTest.php	DateTypeTest::testPassHtml5TypeIfSingleTextAndHtml5Format	pending	
-Tests/Extension/Core/Type/DateTypeTest.php	DateTypeTest::testPassIdAndNameToView	pending	
-Tests/Extension/Core/Type/DateTypeTest.php	DateTypeTest::testPassIdAndNameToViewWithGrandParent	pending	
-Tests/Extension/Core/Type/DateTypeTest.php	DateTypeTest::testPassIdAndNameToViewWithParent	pending	
-Tests/Extension/Core/Type/DateTypeTest.php	DateTypeTest::testPassLabelToView	pending	
-Tests/Extension/Core/Type/DateTypeTest.php	DateTypeTest::testPassLabelTranslationParametersToView	pending	
-Tests/Extension/Core/Type/DateTypeTest.php	DateTypeTest::testPassLabelsAsArray	pending	
-Tests/Extension/Core/Type/DateTypeTest.php	DateTypeTest::testPassLabelsAsPartialArray	pending	
-Tests/Extension/Core/Type/DateTypeTest.php	DateTypeTest::testPassMultipartFalseToView	pending	
-Tests/Extension/Core/Type/DateTypeTest.php	DateTypeTest::testPassNoPlaceholderToViewIfRequired	pending	
-Tests/Extension/Core/Type/DateTypeTest.php	DateTypeTest::testPassPlaceholderAsArray	pending	
-Tests/Extension/Core/Type/DateTypeTest.php	DateTypeTest::testPassPlaceholderAsPartialArrayAddEmptyIfNotRequired	pending	
-Tests/Extension/Core/Type/DateTypeTest.php	DateTypeTest::testPassPlaceholderAsPartialArrayAddNullIfRequired	pending	
-Tests/Extension/Core/Type/DateTypeTest.php	DateTypeTest::testPassPlaceholderAsString	pending	
-Tests/Extension/Core/Type/DateTypeTest.php	DateTypeTest::testPassTranslationDomainToView	pending	
-Tests/Extension/Core/Type/DateTypeTest.php	DateTypeTest::testPassWidgetToView	pending	
-Tests/Extension/Core/Type/DateTypeTest.php	DateTypeTest::testPreferOwnAttrTranslationParameters	pending	
-Tests/Extension/Core/Type/DateTypeTest.php	DateTypeTest::testPreferOwnLabelTranslationParameters	pending	
-Tests/Extension/Core/Type/DateTypeTest.php	DateTypeTest::testPreferOwnTranslationDomain	pending	
+Tests/Extension/Core/Type/DateTimeTypeTest.php	DateTimeTypeTest::testDateTimeImmutableInputTimezoneNotMatchingModelTimezone	ported	crates/form/tests/extension/core/types/date_time_type_test.rs::testDateTimeImmutableInputTimezoneNotMatchingModelTimezone
+Tests/Extension/Core/Type/DateTimeTypeTest.php	DateTimeTypeTest::testDateTimeInputTimezoneNotMatchingModelTimezone	ported	crates/form/tests/extension/core/types/date_time_type_test.rs::testDateTimeInputTimezoneNotMatchingModelTimezone
+Tests/Extension/Core/Type/DateTimeTypeTest.php	DateTimeTypeTest::testDateTypeChoiceErrorsBubbleUp	ported	crates/form/tests/extension/core/types/date_time_type_test.rs::testDateTypeChoiceErrorsBubbleUp
+Tests/Extension/Core/Type/DateTimeTypeTest.php	DateTimeTypeTest::testDateTypeSingleTextErrorsBubbleUp	ported	crates/form/tests/extension/core/types/date_time_type_test.rs::testDateTypeSingleTextErrorsBubbleUp
+Tests/Extension/Core/Type/DateTimeTypeTest.php	DateTimeTypeTest::testDefaultAttrTranslationParameters	ported	crates/form/tests/extension/core/types/date_time_type_test.rs::testDefaultAttrTranslationParameters
+Tests/Extension/Core/Type/DateTimeTypeTest.php	DateTimeTypeTest::testDefaultLabelTranslationParameters	ported	crates/form/tests/extension/core/types/date_time_type_test.rs::testDefaultLabelTranslationParameters
+Tests/Extension/Core/Type/DateTimeTypeTest.php	DateTimeTypeTest::testDefaultTranslationDomain	ported	crates/form/tests/extension/core/types/date_time_type_test.rs::testDefaultTranslationDomain
+Tests/Extension/Core/Type/DateTimeTypeTest.php	DateTimeTypeTest::testDontPassHtml5TypeIfHtml5NotAllowed	ported	crates/form/tests/extension/core/types/date_time_type_test.rs::testDontPassHtml5TypeIfHtml5NotAllowed
+Tests/Extension/Core/Type/DateTimeTypeTest.php	DateTimeTypeTest::testDontPassHtml5TypeIfNotSingleText	ported	crates/form/tests/extension/core/types/date_time_type_test.rs::testDontPassHtml5TypeIfNotSingleText
+Tests/Extension/Core/Type/DateTimeTypeTest.php	DateTimeTypeTest::testInheritAttrTranslationParametersFromParent	ported	crates/form/tests/extension/core/types/date_time_type_test.rs::testInheritAttrTranslationParametersFromParent
+Tests/Extension/Core/Type/DateTimeTypeTest.php	DateTimeTypeTest::testInheritLabelTranslationParametersFromParent	ported	crates/form/tests/extension/core/types/date_time_type_test.rs::testInheritLabelTranslationParametersFromParent
+Tests/Extension/Core/Type/DateTimeTypeTest.php	DateTimeTypeTest::testInheritTranslationDomainFromParent	ported	crates/form/tests/extension/core/types/date_time_type_test.rs::testInheritTranslationDomainFromParent
+Tests/Extension/Core/Type/DateTimeTypeTest.php	DateTimeTypeTest::testInitializeWithDateTime	ported	crates/form/tests/extension/core/types/date_time_type_test.rs::testInitializeWithDateTime
+Tests/Extension/Core/Type/DateTimeTypeTest.php	DateTimeTypeTest::testPassAttrTranslationParametersToView	ported	crates/form/tests/extension/core/types/date_time_type_test.rs::testPassAttrTranslationParametersToView
+Tests/Extension/Core/Type/DateTimeTypeTest.php	DateTimeTypeTest::testPassChoiceTranslationDomainAsArray	ported	crates/form/tests/extension/core/types/date_time_type_test.rs::testPassChoiceTranslationDomainAsArray
+Tests/Extension/Core/Type/DateTimeTypeTest.php	DateTimeTypeTest::testPassChoiceTranslationDomainAsString	ported	crates/form/tests/extension/core/types/date_time_type_test.rs::testPassChoiceTranslationDomainAsString
+Tests/Extension/Core/Type/DateTimeTypeTest.php	DateTimeTypeTest::testPassDefaultChoiceTranslationDomain	ported	crates/form/tests/extension/core/types/date_time_type_test.rs::testPassDefaultChoiceTranslationDomain
+Tests/Extension/Core/Type/DateTimeTypeTest.php	DateTimeTypeTest::testPassDefaultPlaceholderToViewIfNotRequired	ported	crates/form/tests/extension/core/types/date_time_type_test.rs::testPassDefaultPlaceholderToViewIfNotRequired
+Tests/Extension/Core/Type/DateTimeTypeTest.php	DateTimeTypeTest::testPassDisabledAsOption	ported	crates/form/tests/extension/core/types/date_time_type_test.rs::testPassDisabledAsOption
+Tests/Extension/Core/Type/DateTimeTypeTest.php	DateTimeTypeTest::testPassHtml5TypeIfSingleTextAndHtml5Format	ported	crates/form/tests/extension/core/types/date_time_type_test.rs::testPassHtml5TypeIfSingleTextAndHtml5Format
+Tests/Extension/Core/Type/DateTimeTypeTest.php	DateTimeTypeTest::testPassIdAndNameToView	ported	crates/form/tests/extension/core/types/date_time_type_test.rs::testPassIdAndNameToView
+Tests/Extension/Core/Type/DateTimeTypeTest.php	DateTimeTypeTest::testPassIdAndNameToViewWithGrandParent	ported	crates/form/tests/extension/core/types/date_time_type_test.rs::testPassIdAndNameToViewWithGrandParent
+Tests/Extension/Core/Type/DateTimeTypeTest.php	DateTimeTypeTest::testPassIdAndNameToViewWithParent	ported	crates/form/tests/extension/core/types/date_time_type_test.rs::testPassIdAndNameToViewWithParent
+Tests/Extension/Core/Type/DateTimeTypeTest.php	DateTimeTypeTest::testPassLabelToView	ported	crates/form/tests/extension/core/types/date_time_type_test.rs::testPassLabelToView
+Tests/Extension/Core/Type/DateTimeTypeTest.php	DateTimeTypeTest::testPassLabelTranslationParametersToView	ported	crates/form/tests/extension/core/types/date_time_type_test.rs::testPassLabelTranslationParametersToView
+Tests/Extension/Core/Type/DateTimeTypeTest.php	DateTimeTypeTest::testPassMultipartFalseToView	ported	crates/form/tests/extension/core/types/date_time_type_test.rs::testPassMultipartFalseToView
+Tests/Extension/Core/Type/DateTimeTypeTest.php	DateTimeTypeTest::testPassNoPlaceholderToViewIfRequired	ported	crates/form/tests/extension/core/types/date_time_type_test.rs::testPassNoPlaceholderToViewIfRequired
+Tests/Extension/Core/Type/DateTimeTypeTest.php	DateTimeTypeTest::testPassPlaceholderAsArray	ported	crates/form/tests/extension/core/types/date_time_type_test.rs::testPassPlaceholderAsArray
+Tests/Extension/Core/Type/DateTimeTypeTest.php	DateTimeTypeTest::testPassPlaceholderAsPartialArrayAddEmptyIfNotRequired	ported	crates/form/tests/extension/core/types/date_time_type_test.rs::testPassPlaceholderAsPartialArrayAddEmptyIfNotRequired
+Tests/Extension/Core/Type/DateTimeTypeTest.php	DateTimeTypeTest::testPassPlaceholderAsPartialArrayAddNullIfRequired	ported	crates/form/tests/extension/core/types/date_time_type_test.rs::testPassPlaceholderAsPartialArrayAddNullIfRequired
+Tests/Extension/Core/Type/DateTimeTypeTest.php	DateTimeTypeTest::testPassPlaceholderAsString	ported	crates/form/tests/extension/core/types/date_time_type_test.rs::testPassPlaceholderAsString
+Tests/Extension/Core/Type/DateTimeTypeTest.php	DateTimeTypeTest::testPassTranslationDomainToView	ported	crates/form/tests/extension/core/types/date_time_type_test.rs::testPassTranslationDomainToView
+Tests/Extension/Core/Type/DateTimeTypeTest.php	DateTimeTypeTest::testPreferOwnAttrTranslationParameters	ported	crates/form/tests/extension/core/types/date_time_type_test.rs::testPreferOwnAttrTranslationParameters
+Tests/Extension/Core/Type/DateTimeTypeTest.php	DateTimeTypeTest::testPreferOwnLabelTranslationParameters	ported	crates/form/tests/extension/core/types/date_time_type_test.rs::testPreferOwnLabelTranslationParameters
+Tests/Extension/Core/Type/DateTimeTypeTest.php	DateTimeTypeTest::testPreferOwnTranslationDomain	ported	crates/form/tests/extension/core/types/date_time_type_test.rs::testPreferOwnTranslationDomain
+Tests/Extension/Core/Type/DateTimeTypeTest.php	DateTimeTypeTest::testSingleTextWidgetShouldUseTheRightInputType	ported	crates/form/tests/extension/core/types/date_time_type_test.rs::testSingleTextWidgetShouldUseTheRightInputType
+Tests/Extension/Core/Type/DateTimeTypeTest.php	DateTimeTypeTest::testSingleTextWidgetWithCustomNonHtml5Format	ported	crates/form/tests/extension/core/types/date_time_type_test.rs::testSingleTextWidgetWithCustomNonHtml5Format
+Tests/Extension/Core/Type/DateTimeTypeTest.php	DateTimeTypeTest::testSingleTextWidgetWithSecondsShouldHaveRightStepAttribute	ported	crates/form/tests/extension/core/types/date_time_type_test.rs::testSingleTextWidgetWithSecondsShouldHaveRightStepAttribute
+Tests/Extension/Core/Type/DateTimeTypeTest.php	DateTimeTypeTest::testSingleTextWidgetWithSecondsShouldNotOverrideStepAttribute	ported	crates/form/tests/extension/core/types/date_time_type_test.rs::testSingleTextWidgetWithSecondsShouldNotOverrideStepAttribute
+Tests/Extension/Core/Type/DateTimeTypeTest.php	DateTimeTypeTest::testSubmitDatePoint	ported	crates/form/tests/extension/core/types/date_time_type_test.rs::testSubmitDatePoint
+Tests/Extension/Core/Type/DateTimeTypeTest.php	DateTimeTypeTest::testSubmitDateTime	ported	crates/form/tests/extension/core/types/date_time_type_test.rs::testSubmitDateTime
+Tests/Extension/Core/Type/DateTimeTypeTest.php	DateTimeTypeTest::testSubmitDateTimeImmutable	ported	crates/form/tests/extension/core/types/date_time_type_test.rs::testSubmitDateTimeImmutable
+Tests/Extension/Core/Type/DateTimeTypeTest.php	DateTimeTypeTest::testSubmitDifferentPattern	ported	crates/form/tests/extension/core/types/date_time_type_test.rs::testSubmitDifferentPattern
+Tests/Extension/Core/Type/DateTimeTypeTest.php	DateTimeTypeTest::testSubmitDifferentTimezones	ported	crates/form/tests/extension/core/types/date_time_type_test.rs::testSubmitDifferentTimezones
+Tests/Extension/Core/Type/DateTimeTypeTest.php	DateTimeTypeTest::testSubmitDifferentTimezonesDateTime	ported	crates/form/tests/extension/core/types/date_time_type_test.rs::testSubmitDifferentTimezonesDateTime
+Tests/Extension/Core/Type/DateTimeTypeTest.php	DateTimeTypeTest::testSubmitDifferentTimezonesDateTimeImmutable	ported	crates/form/tests/extension/core/types/date_time_type_test.rs::testSubmitDifferentTimezonesDateTimeImmutable
+Tests/Extension/Core/Type/DateTimeTypeTest.php	DateTimeTypeTest::testSubmitNull	ported	crates/form/tests/extension/core/types/date_time_type_test.rs::testSubmitNull
+Tests/Extension/Core/Type/DateTimeTypeTest.php	DateTimeTypeTest::testSubmitNullUsesDateEmptyData	ported	crates/form/tests/extension/core/types/date_time_type_test.rs::testSubmitNullUsesDateEmptyData
+Tests/Extension/Core/Type/DateTimeTypeTest.php	DateTimeTypeTest::testSubmitNullUsesDefaultEmptyData	ported	crates/form/tests/extension/core/types/date_time_type_test.rs::testSubmitNullUsesDefaultEmptyData
+Tests/Extension/Core/Type/DateTimeTypeTest.php	DateTimeTypeTest::testSubmitNullWithSingleText	ported	crates/form/tests/extension/core/types/date_time_type_test.rs::testSubmitNullWithSingleText
+Tests/Extension/Core/Type/DateTimeTypeTest.php	DateTimeTypeTest::testSubmitNullWithText	ported	crates/form/tests/extension/core/types/date_time_type_test.rs::testSubmitNullWithText
+Tests/Extension/Core/Type/DateTimeTypeTest.php	DateTimeTypeTest::testSubmitString	ported	crates/form/tests/extension/core/types/date_time_type_test.rs::testSubmitString
+Tests/Extension/Core/Type/DateTimeTypeTest.php	DateTimeTypeTest::testSubmitStringSingleText	ported	crates/form/tests/extension/core/types/date_time_type_test.rs::testSubmitStringSingleText
+Tests/Extension/Core/Type/DateTimeTypeTest.php	DateTimeTypeTest::testSubmitStringSingleTextWithSeconds	ported	crates/form/tests/extension/core/types/date_time_type_test.rs::testSubmitStringSingleTextWithSeconds
+Tests/Extension/Core/Type/DateTimeTypeTest.php	DateTimeTypeTest::testSubmitStringWithCustomInputFormat	ported	crates/form/tests/extension/core/types/date_time_type_test.rs::testSubmitStringWithCustomInputFormat
+Tests/Extension/Core/Type/DateTimeTypeTest.php	DateTimeTypeTest::testSubmitTimestamp	ported	crates/form/tests/extension/core/types/date_time_type_test.rs::testSubmitTimestamp
+Tests/Extension/Core/Type/DateTimeTypeTest.php	DateTimeTypeTest::testSubmitWithSeconds	ported	crates/form/tests/extension/core/types/date_time_type_test.rs::testSubmitWithSeconds
+Tests/Extension/Core/Type/DateTimeTypeTest.php	DateTimeTypeTest::testSubmitWithoutMinutes	ported	crates/form/tests/extension/core/types/date_time_type_test.rs::testSubmitWithoutMinutes
+Tests/Extension/Core/Type/DateTimeTypeTest.php	DateTimeTypeTest::testTimeTypeChoiceErrorsBubbleUp	ported	crates/form/tests/extension/core/types/date_time_type_test.rs::testTimeTypeChoiceErrorsBubbleUp
+Tests/Extension/Core/Type/DateTimeTypeTest.php	DateTimeTypeTest::testTimeTypeSingleTextErrorsBubbleUp	ported	crates/form/tests/extension/core/types/date_time_type_test.rs::testTimeTypeSingleTextErrorsBubbleUp
+Tests/Extension/Core/Type/DateTimeTypeTest.php	DateTimeTypeTest::testUtcEquivalentTimezoneIsAccepted	ported	crates/form/tests/extension/core/types/date_time_type_test.rs::testUtcEquivalentTimezoneIsAccepted
+Tests/Extension/Core/Type/DateTimeTypeTest.php	DateTimeTypeTest::testZeroOffsetRegionalTimezoneIsRejected	ported	crates/form/tests/extension/core/types/date_time_type_test.rs::testZeroOffsetRegionalTimezoneIsRejected
+Tests/Extension/Core/Type/DateTypeTest.php	DateTypeTest::testArrayDateWithReferenceDoesUseReferenceTimeOnZero	ported	crates/form/tests/extension/core/types/date_type_test.rs::testArrayDateWithReferenceDoesUseReferenceTimeOnZero
+Tests/Extension/Core/Type/DateTypeTest.php	DateTypeTest::testDatePatternFormatWithQuotedStrings	ported	crates/form/tests/extension/core/types/date_type_test.rs::testDatePatternFormatWithQuotedStrings
+Tests/Extension/Core/Type/DateTypeTest.php	DateTypeTest::testDatePatternWithFormatOption	ported	crates/form/tests/extension/core/types/date_type_test.rs::testDatePatternWithFormatOption
+Tests/Extension/Core/Type/DateTypeTest.php	DateTypeTest::testDateTimeImmutableInputTimezoneNotMatchingModelTimezone	ported	crates/form/tests/extension/core/types/date_type_test.rs::testDateTimeImmutableInputTimezoneNotMatchingModelTimezone
+Tests/Extension/Core/Type/DateTypeTest.php	DateTypeTest::testDateTimeInputTimezoneNotMatchingModelTimezone	ported	crates/form/tests/extension/core/types/date_type_test.rs::testDateTimeInputTimezoneNotMatchingModelTimezone
+Tests/Extension/Core/Type/DateTypeTest.php	DateTypeTest::testDayErrorsBubbleUp	ported	crates/form/tests/extension/core/types/date_type_test.rs::testDayErrorsBubbleUp
+Tests/Extension/Core/Type/DateTypeTest.php	DateTypeTest::testDefaultAttrTranslationParameters	ported	crates/form/tests/extension/core/types/date_type_test.rs::testDefaultAttrTranslationParameters
+Tests/Extension/Core/Type/DateTypeTest.php	DateTypeTest::testDefaultLabelTranslationParameters	ported	crates/form/tests/extension/core/types/date_type_test.rs::testDefaultLabelTranslationParameters
+Tests/Extension/Core/Type/DateTypeTest.php	DateTypeTest::testDefaultTranslationDomain	ported	crates/form/tests/extension/core/types/date_type_test.rs::testDefaultTranslationDomain
+Tests/Extension/Core/Type/DateTypeTest.php	DateTypeTest::testDontPassDatePatternIfText	ported	crates/form/tests/extension/core/types/date_type_test.rs::testDontPassDatePatternIfText
+Tests/Extension/Core/Type/DateTypeTest.php	DateTypeTest::testDontPassHtml5TypeIfHtml5NotAllowed	ported	crates/form/tests/extension/core/types/date_type_test.rs::testDontPassHtml5TypeIfHtml5NotAllowed
+Tests/Extension/Core/Type/DateTypeTest.php	DateTypeTest::testDontPassHtml5TypeIfNotHtml5Format	ported	crates/form/tests/extension/core/types/date_type_test.rs::testDontPassHtml5TypeIfNotHtml5Format
+Tests/Extension/Core/Type/DateTypeTest.php	DateTypeTest::testDontPassHtml5TypeIfNotSingleText	ported	crates/form/tests/extension/core/types/date_type_test.rs::testDontPassHtml5TypeIfNotSingleText
+Tests/Extension/Core/Type/DateTypeTest.php	DateTypeTest::testInheritAttrTranslationParametersFromParent	ported	crates/form/tests/extension/core/types/date_type_test.rs::testInheritAttrTranslationParametersFromParent
+Tests/Extension/Core/Type/DateTypeTest.php	DateTypeTest::testInheritLabelTranslationParametersFromParent	ported	crates/form/tests/extension/core/types/date_type_test.rs::testInheritLabelTranslationParametersFromParent
+Tests/Extension/Core/Type/DateTypeTest.php	DateTypeTest::testInheritTranslationDomainFromParent	ported	crates/form/tests/extension/core/types/date_type_test.rs::testInheritTranslationDomainFromParent
+Tests/Extension/Core/Type/DateTypeTest.php	DateTypeTest::testInitializeWithDateTime	ported	crates/form/tests/extension/core/types/date_type_test.rs::testInitializeWithDateTime
+Tests/Extension/Core/Type/DateTypeTest.php	DateTypeTest::testInvalidInputOption	ported	crates/form/tests/extension/core/types/date_type_test.rs::testInvalidInputOption
+Tests/Extension/Core/Type/DateTypeTest.php	DateTypeTest::testInvalidWidgetOption	ported	crates/form/tests/extension/core/types/date_type_test.rs::testInvalidWidgetOption
+Tests/Extension/Core/Type/DateTypeTest.php	DateTypeTest::testIsDayWithinRangeReturnsTrueIfWithin	ported	crates/form/tests/extension/core/types/date_type_test.rs::testIsDayWithinRangeReturnsTrueIfWithin
+Tests/Extension/Core/Type/DateTypeTest.php	DateTypeTest::testIsSynchronizedReturnsFalseIfChoiceAndDayEmpty	ported	crates/form/tests/extension/core/types/date_type_test.rs::testIsSynchronizedReturnsFalseIfChoiceAndDayEmpty
+Tests/Extension/Core/Type/DateTypeTest.php	DateTypeTest::testIsSynchronizedReturnsTrueIfChoiceAndCompletelyEmpty	ported	crates/form/tests/extension/core/types/date_type_test.rs::testIsSynchronizedReturnsTrueIfChoiceAndCompletelyEmpty
+Tests/Extension/Core/Type/DateTypeTest.php	DateTypeTest::testIsSynchronizedReturnsTrueIfChoiceAndCompletelyFilled	ported	crates/form/tests/extension/core/types/date_type_test.rs::testIsSynchronizedReturnsTrueIfChoiceAndCompletelyFilled
+Tests/Extension/Core/Type/DateTypeTest.php	DateTypeTest::testMonthErrorsBubbleUp	ported	crates/form/tests/extension/core/types/date_type_test.rs::testMonthErrorsBubbleUp
+Tests/Extension/Core/Type/DateTypeTest.php	DateTypeTest::testMonthsOption	ported	crates/form/tests/extension/core/types/date_type_test.rs::testMonthsOption
+Tests/Extension/Core/Type/DateTypeTest.php	DateTypeTest::testMonthsOptionLongFormat	ported	crates/form/tests/extension/core/types/date_type_test.rs::testMonthsOptionLongFormat
+Tests/Extension/Core/Type/DateTypeTest.php	DateTypeTest::testMonthsOptionLongFormatWithDifferentTimezone	ported	crates/form/tests/extension/core/types/date_type_test.rs::testMonthsOptionLongFormatWithDifferentTimezone
+Tests/Extension/Core/Type/DateTypeTest.php	DateTypeTest::testMonthsOptionShortFormat	ported	crates/form/tests/extension/core/types/date_type_test.rs::testMonthsOptionShortFormat
+Tests/Extension/Core/Type/DateTypeTest.php	DateTypeTest::testPassAttrTranslationParametersToView	ported	crates/form/tests/extension/core/types/date_type_test.rs::testPassAttrTranslationParametersToView
+Tests/Extension/Core/Type/DateTypeTest.php	DateTypeTest::testPassChoiceTranslationDomainAsArray	ported	crates/form/tests/extension/core/types/date_type_test.rs::testPassChoiceTranslationDomainAsArray
+Tests/Extension/Core/Type/DateTypeTest.php	DateTypeTest::testPassChoiceTranslationDomainAsString	ported	crates/form/tests/extension/core/types/date_type_test.rs::testPassChoiceTranslationDomainAsString
+Tests/Extension/Core/Type/DateTypeTest.php	DateTypeTest::testPassDatePatternToView	ported	crates/form/tests/extension/core/types/date_type_test.rs::testPassDatePatternToView
+Tests/Extension/Core/Type/DateTypeTest.php	DateTypeTest::testPassDatePatternToViewDifferentFormat	ported	crates/form/tests/extension/core/types/date_type_test.rs::testPassDatePatternToViewDifferentFormat
+Tests/Extension/Core/Type/DateTypeTest.php	DateTypeTest::testPassDatePatternToViewDifferentPattern	ported	crates/form/tests/extension/core/types/date_type_test.rs::testPassDatePatternToViewDifferentPattern
+Tests/Extension/Core/Type/DateTypeTest.php	DateTypeTest::testPassDatePatternToViewDifferentPatternWithSeparators	ported	crates/form/tests/extension/core/types/date_type_test.rs::testPassDatePatternToViewDifferentPatternWithSeparators
+Tests/Extension/Core/Type/DateTypeTest.php	DateTypeTest::testPassDefaultChoiceTranslationDomain	ported	crates/form/tests/extension/core/types/date_type_test.rs::testPassDefaultChoiceTranslationDomain
+Tests/Extension/Core/Type/DateTypeTest.php	DateTypeTest::testPassDefaultPlaceholderToViewIfNotRequired	ported	crates/form/tests/extension/core/types/date_type_test.rs::testPassDefaultPlaceholderToViewIfNotRequired
+Tests/Extension/Core/Type/DateTypeTest.php	DateTypeTest::testPassDisabledAsOption	ported	crates/form/tests/extension/core/types/date_type_test.rs::testPassDisabledAsOption
+Tests/Extension/Core/Type/DateTypeTest.php	DateTypeTest::testPassHtml5TypeIfSingleTextAndHtml5Format	ported	crates/form/tests/extension/core/types/date_type_test.rs::testPassHtml5TypeIfSingleTextAndHtml5Format
+Tests/Extension/Core/Type/DateTypeTest.php	DateTypeTest::testPassIdAndNameToView	ported	crates/form/tests/extension/core/types/date_type_test.rs::testPassIdAndNameToView
+Tests/Extension/Core/Type/DateTypeTest.php	DateTypeTest::testPassIdAndNameToViewWithGrandParent	ported	crates/form/tests/extension/core/types/date_type_test.rs::testPassIdAndNameToViewWithGrandParent
+Tests/Extension/Core/Type/DateTypeTest.php	DateTypeTest::testPassIdAndNameToViewWithParent	ported	crates/form/tests/extension/core/types/date_type_test.rs::testPassIdAndNameToViewWithParent
+Tests/Extension/Core/Type/DateTypeTest.php	DateTypeTest::testPassLabelToView	ported	crates/form/tests/extension/core/types/date_type_test.rs::testPassLabelToView
+Tests/Extension/Core/Type/DateTypeTest.php	DateTypeTest::testPassLabelTranslationParametersToView	ported	crates/form/tests/extension/core/types/date_type_test.rs::testPassLabelTranslationParametersToView
+Tests/Extension/Core/Type/DateTypeTest.php	DateTypeTest::testPassLabelsAsArray	ported	crates/form/tests/extension/core/types/date_type_test.rs::testPassLabelsAsArray
+Tests/Extension/Core/Type/DateTypeTest.php	DateTypeTest::testPassLabelsAsPartialArray	ported	crates/form/tests/extension/core/types/date_type_test.rs::testPassLabelsAsPartialArray
+Tests/Extension/Core/Type/DateTypeTest.php	DateTypeTest::testPassMultipartFalseToView	ported	crates/form/tests/extension/core/types/date_type_test.rs::testPassMultipartFalseToView
+Tests/Extension/Core/Type/DateTypeTest.php	DateTypeTest::testPassNoPlaceholderToViewIfRequired	ported	crates/form/tests/extension/core/types/date_type_test.rs::testPassNoPlaceholderToViewIfRequired
+Tests/Extension/Core/Type/DateTypeTest.php	DateTypeTest::testPassPlaceholderAsArray	ported	crates/form/tests/extension/core/types/date_type_test.rs::testPassPlaceholderAsArray
+Tests/Extension/Core/Type/DateTypeTest.php	DateTypeTest::testPassPlaceholderAsPartialArrayAddEmptyIfNotRequired	ported	crates/form/tests/extension/core/types/date_type_test.rs::testPassPlaceholderAsPartialArrayAddEmptyIfNotRequired
+Tests/Extension/Core/Type/DateTypeTest.php	DateTypeTest::testPassPlaceholderAsPartialArrayAddNullIfRequired	ported	crates/form/tests/extension/core/types/date_type_test.rs::testPassPlaceholderAsPartialArrayAddNullIfRequired
+Tests/Extension/Core/Type/DateTypeTest.php	DateTypeTest::testPassPlaceholderAsString	ported	crates/form/tests/extension/core/types/date_type_test.rs::testPassPlaceholderAsString
+Tests/Extension/Core/Type/DateTypeTest.php	DateTypeTest::testPassTranslationDomainToView	ported	crates/form/tests/extension/core/types/date_type_test.rs::testPassTranslationDomainToView
+Tests/Extension/Core/Type/DateTypeTest.php	DateTypeTest::testPassWidgetToView	ported	crates/form/tests/extension/core/types/date_type_test.rs::testPassWidgetToView
+Tests/Extension/Core/Type/DateTypeTest.php	DateTypeTest::testPreferOwnAttrTranslationParameters	ported	crates/form/tests/extension/core/types/date_type_test.rs::testPreferOwnAttrTranslationParameters
+Tests/Extension/Core/Type/DateTypeTest.php	DateTypeTest::testPreferOwnLabelTranslationParameters	ported	crates/form/tests/extension/core/types/date_type_test.rs::testPreferOwnLabelTranslationParameters
+Tests/Extension/Core/Type/DateTypeTest.php	DateTypeTest::testPreferOwnTranslationDomain	ported	crates/form/tests/extension/core/types/date_type_test.rs::testPreferOwnTranslationDomain
 Tests/Extension/Core/Type/DateTypeTest.php	DateTypeTest::testSetDataWithCustomCalendarOption	pending	
-Tests/Extension/Core/Type/DateTypeTest.php	DateTypeTest::testSetDataWithNegativeTimezoneOffsetDateTimeInput	pending	
-Tests/Extension/Core/Type/DateTypeTest.php	DateTypeTest::testSetDataWithNegativeTimezoneOffsetStringInput	pending	
-Tests/Extension/Core/Type/DateTypeTest.php	DateTypeTest::testSingleTextWidgetShouldUseTheRightInputType	pending	
-Tests/Extension/Core/Type/DateTypeTest.php	DateTypeTest::testSubmitFromChoice	pending	
-Tests/Extension/Core/Type/DateTypeTest.php	DateTypeTest::testSubmitFromChoiceEmpty	pending	
-Tests/Extension/Core/Type/DateTypeTest.php	DateTypeTest::testSubmitFromInputDateTimeDifferentPattern	pending	
-Tests/Extension/Core/Type/DateTypeTest.php	DateTypeTest::testSubmitFromInputRawDifferentPattern	pending	
-Tests/Extension/Core/Type/DateTypeTest.php	DateTypeTest::testSubmitFromInputStringDifferentPattern	pending	
-Tests/Extension/Core/Type/DateTypeTest.php	DateTypeTest::testSubmitFromInputTimestampDifferentPattern	pending	
-Tests/Extension/Core/Type/DateTypeTest.php	DateTypeTest::testSubmitFromSingleTextDatePoint	pending	
-Tests/Extension/Core/Type/DateTypeTest.php	DateTypeTest::testSubmitFromSingleTextDateTime	pending	
-Tests/Extension/Core/Type/DateTypeTest.php	DateTypeTest::testSubmitFromSingleTextDateTimeBeforeTheGregorianCutover	pending	
-Tests/Extension/Core/Type/DateTypeTest.php	DateTypeTest::testSubmitFromSingleTextDateTimeImmutable	pending	
-Tests/Extension/Core/Type/DateTypeTest.php	DateTypeTest::testSubmitFromSingleTextDateTimeWithCustomFormat	pending	
-Tests/Extension/Core/Type/DateTypeTest.php	DateTypeTest::testSubmitFromSingleTextDateTimeWithDefaultFormat	pending	
-Tests/Extension/Core/Type/DateTypeTest.php	DateTypeTest::testSubmitFromSingleTextRaw	pending	
-Tests/Extension/Core/Type/DateTypeTest.php	DateTypeTest::testSubmitFromSingleTextString	pending	
-Tests/Extension/Core/Type/DateTypeTest.php	DateTypeTest::testSubmitFromSingleTextTimestamp	pending	
-Tests/Extension/Core/Type/DateTypeTest.php	DateTypeTest::testSubmitFromText	pending	
-Tests/Extension/Core/Type/DateTypeTest.php	DateTypeTest::testSubmitNull	pending	
-Tests/Extension/Core/Type/DateTypeTest.php	DateTypeTest::testSubmitNullUsesDateEmptyData	pending	
-Tests/Extension/Core/Type/DateTypeTest.php	DateTypeTest::testSubmitNullUsesDefaultEmptyData	pending	
-Tests/Extension/Core/Type/DateTypeTest.php	DateTypeTest::testSubmitNullWithSingleText	pending	
-Tests/Extension/Core/Type/DateTypeTest.php	DateTypeTest::testSubmitStringWithCustomInputFormat	pending	
+Tests/Extension/Core/Type/DateTypeTest.php	DateTypeTest::testSetDataWithNegativeTimezoneOffsetDateTimeInput	ported	crates/form/tests/extension/core/types/date_type_test.rs::testSetDataWithNegativeTimezoneOffsetDateTimeInput
+Tests/Extension/Core/Type/DateTypeTest.php	DateTypeTest::testSetDataWithNegativeTimezoneOffsetStringInput	ported	crates/form/tests/extension/core/types/date_type_test.rs::testSetDataWithNegativeTimezoneOffsetStringInput
+Tests/Extension/Core/Type/DateTypeTest.php	DateTypeTest::testSingleTextWidgetShouldUseTheRightInputType	ported	crates/form/tests/extension/core/types/date_type_test.rs::testSingleTextWidgetShouldUseTheRightInputType
+Tests/Extension/Core/Type/DateTypeTest.php	DateTypeTest::testSubmitFromChoice	ported	crates/form/tests/extension/core/types/date_type_test.rs::testSubmitFromChoice
+Tests/Extension/Core/Type/DateTypeTest.php	DateTypeTest::testSubmitFromChoiceEmpty	ported	crates/form/tests/extension/core/types/date_type_test.rs::testSubmitFromChoiceEmpty
+Tests/Extension/Core/Type/DateTypeTest.php	DateTypeTest::testSubmitFromInputDateTimeDifferentPattern	ported	crates/form/tests/extension/core/types/date_type_test.rs::testSubmitFromInputDateTimeDifferentPattern
+Tests/Extension/Core/Type/DateTypeTest.php	DateTypeTest::testSubmitFromInputRawDifferentPattern	ported	crates/form/tests/extension/core/types/date_type_test.rs::testSubmitFromInputRawDifferentPattern
+Tests/Extension/Core/Type/DateTypeTest.php	DateTypeTest::testSubmitFromInputStringDifferentPattern	ported	crates/form/tests/extension/core/types/date_type_test.rs::testSubmitFromInputStringDifferentPattern
+Tests/Extension/Core/Type/DateTypeTest.php	DateTypeTest::testSubmitFromInputTimestampDifferentPattern	ported	crates/form/tests/extension/core/types/date_type_test.rs::testSubmitFromInputTimestampDifferentPattern
+Tests/Extension/Core/Type/DateTypeTest.php	DateTypeTest::testSubmitFromSingleTextDatePoint	ported	crates/form/tests/extension/core/types/date_type_test.rs::testSubmitFromSingleTextDatePoint
+Tests/Extension/Core/Type/DateTypeTest.php	DateTypeTest::testSubmitFromSingleTextDateTime	ported	crates/form/tests/extension/core/types/date_type_test.rs::testSubmitFromSingleTextDateTime
+Tests/Extension/Core/Type/DateTypeTest.php	DateTypeTest::testSubmitFromSingleTextDateTimeBeforeTheGregorianCutover	ported	crates/form/tests/extension/core/types/date_type_test.rs::testSubmitFromSingleTextDateTimeBeforeTheGregorianCutover
+Tests/Extension/Core/Type/DateTypeTest.php	DateTypeTest::testSubmitFromSingleTextDateTimeImmutable	ported	crates/form/tests/extension/core/types/date_type_test.rs::testSubmitFromSingleTextDateTimeImmutable
+Tests/Extension/Core/Type/DateTypeTest.php	DateTypeTest::testSubmitFromSingleTextDateTimeWithCustomFormat	ported	crates/form/tests/extension/core/types/date_type_test.rs::testSubmitFromSingleTextDateTimeWithCustomFormat
+Tests/Extension/Core/Type/DateTypeTest.php	DateTypeTest::testSubmitFromSingleTextDateTimeWithDefaultFormat	ported	crates/form/tests/extension/core/types/date_type_test.rs::testSubmitFromSingleTextDateTimeWithDefaultFormat
+Tests/Extension/Core/Type/DateTypeTest.php	DateTypeTest::testSubmitFromSingleTextRaw	ported	crates/form/tests/extension/core/types/date_type_test.rs::testSubmitFromSingleTextRaw
+Tests/Extension/Core/Type/DateTypeTest.php	DateTypeTest::testSubmitFromSingleTextString	ported	crates/form/tests/extension/core/types/date_type_test.rs::testSubmitFromSingleTextString
+Tests/Extension/Core/Type/DateTypeTest.php	DateTypeTest::testSubmitFromSingleTextTimestamp	ported	crates/form/tests/extension/core/types/date_type_test.rs::testSubmitFromSingleTextTimestamp
+Tests/Extension/Core/Type/DateTypeTest.php	DateTypeTest::testSubmitFromText	ported	crates/form/tests/extension/core/types/date_type_test.rs::testSubmitFromText
+Tests/Extension/Core/Type/DateTypeTest.php	DateTypeTest::testSubmitNull	ported	crates/form/tests/extension/core/types/date_type_test.rs::testSubmitNull
+Tests/Extension/Core/Type/DateTypeTest.php	DateTypeTest::testSubmitNullUsesDateEmptyData	ported	crates/form/tests/extension/core/types/date_type_test.rs::testSubmitNullUsesDateEmptyData
+Tests/Extension/Core/Type/DateTypeTest.php	DateTypeTest::testSubmitNullUsesDefaultEmptyData	ported	crates/form/tests/extension/core/types/date_type_test.rs::testSubmitNullUsesDefaultEmptyData
+Tests/Extension/Core/Type/DateTypeTest.php	DateTypeTest::testSubmitNullWithSingleText	ported	crates/form/tests/extension/core/types/date_type_test.rs::testSubmitNullWithSingleText
+Tests/Extension/Core/Type/DateTypeTest.php	DateTypeTest::testSubmitStringWithCustomInputFormat	ported	crates/form/tests/extension/core/types/date_type_test.rs::testSubmitStringWithCustomInputFormat
 Tests/Extension/Core/Type/DateTypeTest.php	DateTypeTest::testSubmitWithCustomCalendarOption	pending	
-Tests/Extension/Core/Type/DateTypeTest.php	DateTypeTest::testThrowExceptionIfDaysIsInvalid	pending	
-Tests/Extension/Core/Type/DateTypeTest.php	DateTypeTest::testThrowExceptionIfFormatDoesNotContainYearMonthAndDay	pending	
-Tests/Extension/Core/Type/DateTypeTest.php	DateTypeTest::testThrowExceptionIfFormatIsInvalid	pending	
-Tests/Extension/Core/Type/DateTypeTest.php	DateTypeTest::testThrowExceptionIfFormatIsNoConstant	pending	
-Tests/Extension/Core/Type/DateTypeTest.php	DateTypeTest::testThrowExceptionIfFormatIsNoPattern	pending	
-Tests/Extension/Core/Type/DateTypeTest.php	DateTypeTest::testThrowExceptionIfFormatMissesYearMonthAndDayWithSingleTextWidget	pending	
-Tests/Extension/Core/Type/DateTypeTest.php	DateTypeTest::testThrowExceptionIfMonthsIsInvalid	pending	
-Tests/Extension/Core/Type/DateTypeTest.php	DateTypeTest::testThrowExceptionIfYearsIsInvalid	pending	
-Tests/Extension/Core/Type/DateTypeTest.php	DateTypeTest::testUtcEquivalentTimezoneIsAccepted	pending	
-Tests/Extension/Core/Type/DateTypeTest.php	DateTypeTest::testYearErrorsBubbleUp	pending	
-Tests/Extension/Core/Type/DateTypeTest.php	DateTypeTest::testYears	pending	
-Tests/Extension/Core/Type/DateTypeTest.php	DateTypeTest::testYearsOption	pending	
-Tests/Extension/Core/Type/DateTypeTest.php	DateTypeTest::testZeroOffsetRegionalTimezoneIsRejected	pending	
+Tests/Extension/Core/Type/DateTypeTest.php	DateTypeTest::testThrowExceptionIfDaysIsInvalid	ported	crates/form/tests/extension/core/types/date_type_test.rs::testThrowExceptionIfDaysIsInvalid
+Tests/Extension/Core/Type/DateTypeTest.php	DateTypeTest::testThrowExceptionIfFormatDoesNotContainYearMonthAndDay	ported	crates/form/tests/extension/core/types/date_type_test.rs::testThrowExceptionIfFormatDoesNotContainYearMonthAndDay
+Tests/Extension/Core/Type/DateTypeTest.php	DateTypeTest::testThrowExceptionIfFormatIsInvalid	ported	crates/form/tests/extension/core/types/date_type_test.rs::testThrowExceptionIfFormatIsInvalid
+Tests/Extension/Core/Type/DateTypeTest.php	DateTypeTest::testThrowExceptionIfFormatIsNoConstant	ported	crates/form/tests/extension/core/types/date_type_test.rs::testThrowExceptionIfFormatIsNoConstant
+Tests/Extension/Core/Type/DateTypeTest.php	DateTypeTest::testThrowExceptionIfFormatIsNoPattern	ported	crates/form/tests/extension/core/types/date_type_test.rs::testThrowExceptionIfFormatIsNoPattern
+Tests/Extension/Core/Type/DateTypeTest.php	DateTypeTest::testThrowExceptionIfFormatMissesYearMonthAndDayWithSingleTextWidget	ported	crates/form/tests/extension/core/types/date_type_test.rs::testThrowExceptionIfFormatMissesYearMonthAndDayWithSingleTextWidget
+Tests/Extension/Core/Type/DateTypeTest.php	DateTypeTest::testThrowExceptionIfMonthsIsInvalid	ported	crates/form/tests/extension/core/types/date_type_test.rs::testThrowExceptionIfMonthsIsInvalid
+Tests/Extension/Core/Type/DateTypeTest.php	DateTypeTest::testThrowExceptionIfYearsIsInvalid	ported	crates/form/tests/extension/core/types/date_type_test.rs::testThrowExceptionIfYearsIsInvalid
+Tests/Extension/Core/Type/DateTypeTest.php	DateTypeTest::testUtcEquivalentTimezoneIsAccepted	ported	crates/form/tests/extension/core/types/date_type_test.rs::testUtcEquivalentTimezoneIsAccepted
+Tests/Extension/Core/Type/DateTypeTest.php	DateTypeTest::testYearErrorsBubbleUp	ported	crates/form/tests/extension/core/types/date_type_test.rs::testYearErrorsBubbleUp
+Tests/Extension/Core/Type/DateTypeTest.php	DateTypeTest::testYears	ported	crates/form/tests/extension/core/types/date_type_test.rs::testYears
+Tests/Extension/Core/Type/DateTypeTest.php	DateTypeTest::testYearsOption	ported	crates/form/tests/extension/core/types/date_type_test.rs::testYearsOption
+Tests/Extension/Core/Type/DateTypeTest.php	DateTypeTest::testZeroOffsetRegionalTimezoneIsRejected	ported	crates/form/tests/extension/core/types/date_type_test.rs::testZeroOffsetRegionalTimezoneIsRejected
 Tests/Extension/Core/Type/EnumTypeTest.php	EnumTypeTest::testChoiceLabel	ported	crates/form/tests/extension/core/types/enum_type_test.rs::testChoiceLabel
 Tests/Extension/Core/Type/EnumTypeTest.php	EnumTypeTest::testChoiceLabelTranslatable	ported	crates/form/tests/extension/core/types/enum_type_test.rs::testChoiceLabelTranslatable
 Tests/Extension/Core/Type/EnumTypeTest.php	EnumTypeTest::testChoices	ported	crates/form/tests/extension/core/types/enum_type_test.rs::testChoices
@@ -1753,98 +1753,98 @@ Tests/Extension/Core/Type/TextareaTypeTest.php	TextareaTypeTest::testSubmitPrese
 Tests/Extension/Core/Type/TextareaTypeTest.php	TextareaTypeTest::testSubmitSingleLine	ported	crates/form/tests/extension/core/types/textarea_type_test.rs::testSubmitSingleLine
 Tests/Extension/Core/Type/TextareaTypeTest.php	TextareaTypeTest::testWithTrimDisabled	ported	crates/form/tests/extension/core/types/textarea_type_test.rs::testWithTrimDisabled
 Tests/Extension/Core/Type/TextareaTypeTest.php	TextareaTypeTest::testWithTrimEnabled	ported	crates/form/tests/extension/core/types/textarea_type_test.rs::testWithTrimEnabled
-Tests/Extension/Core/Type/TimeTypeTest.php	TimeTypeTest::testArrayTimeWithReferenceDoesNotUseReferenceTimeOnZero	pending	
-Tests/Extension/Core/Type/TimeTypeTest.php	TimeTypeTest::testArrayTimeWithReferenceDoesUseReferenceDateOnModelTransform	pending	
-Tests/Extension/Core/Type/TimeTypeTest.php	TimeTypeTest::testDateTimeImmutableInputTimezoneNotMatchingModelTimezone	pending	
-Tests/Extension/Core/Type/TimeTypeTest.php	TimeTypeTest::testDateTimeInputTimezoneNotMatchingModelTimezone	pending	
-Tests/Extension/Core/Type/TimeTypeTest.php	TimeTypeTest::testDefaultAttrTranslationParameters	pending	
-Tests/Extension/Core/Type/TimeTypeTest.php	TimeTypeTest::testDefaultLabelTranslationParameters	pending	
-Tests/Extension/Core/Type/TimeTypeTest.php	TimeTypeTest::testDefaultTranslationDomain	pending	
-Tests/Extension/Core/Type/TimeTypeTest.php	TimeTypeTest::testDontPassHtml5TypeIfHtml5NotAllowed	pending	
-Tests/Extension/Core/Type/TimeTypeTest.php	TimeTypeTest::testHourErrorsBubbleUp	pending	
-Tests/Extension/Core/Type/TimeTypeTest.php	TimeTypeTest::testHoursOption	pending	
-Tests/Extension/Core/Type/TimeTypeTest.php	TimeTypeTest::testInheritAttrTranslationParametersFromParent	pending	
-Tests/Extension/Core/Type/TimeTypeTest.php	TimeTypeTest::testInheritLabelTranslationParametersFromParent	pending	
-Tests/Extension/Core/Type/TimeTypeTest.php	TimeTypeTest::testInheritTranslationDomainFromParent	pending	
-Tests/Extension/Core/Type/TimeTypeTest.php	TimeTypeTest::testInitializeWithDateTime	pending	
-Tests/Extension/Core/Type/TimeTypeTest.php	TimeTypeTest::testInitializeWithSecondsAndWithoutMinutes	pending	
-Tests/Extension/Core/Type/TimeTypeTest.php	TimeTypeTest::testIsMinuteWithinRangeReturnsTrueIfWithin	pending	
-Tests/Extension/Core/Type/TimeTypeTest.php	TimeTypeTest::testIsPartiallyFilledReturnsFalseIfCompletelyEmpty	pending	
-Tests/Extension/Core/Type/TimeTypeTest.php	TimeTypeTest::testIsPartiallyFilledReturnsFalseIfCompletelyEmptyWithSeconds	pending	
-Tests/Extension/Core/Type/TimeTypeTest.php	TimeTypeTest::testIsPartiallyFilledReturnsFalseIfCompletelyFilled	pending	
-Tests/Extension/Core/Type/TimeTypeTest.php	TimeTypeTest::testIsPartiallyFilledReturnsFalseIfCompletelyFilledWithSeconds	pending	
-Tests/Extension/Core/Type/TimeTypeTest.php	TimeTypeTest::testIsPartiallyFilledReturnsTrueIfChoiceAndHourEmpty	pending	
-Tests/Extension/Core/Type/TimeTypeTest.php	TimeTypeTest::testIsPartiallyFilledReturnsTrueIfChoiceAndMinuteEmpty	pending	
-Tests/Extension/Core/Type/TimeTypeTest.php	TimeTypeTest::testIsPartiallyFilledReturnsTrueIfChoiceAndSecondsEmpty	pending	
-Tests/Extension/Core/Type/TimeTypeTest.php	TimeTypeTest::testIsSecondWithinRangeReturnsTrueIfWithin	pending	
-Tests/Extension/Core/Type/TimeTypeTest.php	TimeTypeTest::testMinuteErrorsBubbleUp	pending	
-Tests/Extension/Core/Type/TimeTypeTest.php	TimeTypeTest::testModelTimezoneDefaultToReferenceDateTimezoneIfProvided	pending	
-Tests/Extension/Core/Type/TimeTypeTest.php	TimeTypeTest::testPassAttrTranslationParametersToView	pending	
-Tests/Extension/Core/Type/TimeTypeTest.php	TimeTypeTest::testPassChoiceTranslationDomainAsArray	pending	
-Tests/Extension/Core/Type/TimeTypeTest.php	TimeTypeTest::testPassChoiceTranslationDomainAsString	pending	
-Tests/Extension/Core/Type/TimeTypeTest.php	TimeTypeTest::testPassDefaultChoiceTranslationDomain	pending	
-Tests/Extension/Core/Type/TimeTypeTest.php	TimeTypeTest::testPassDefaultPlaceholderToViewIfNotRequired	pending	
-Tests/Extension/Core/Type/TimeTypeTest.php	TimeTypeTest::testPassDisabledAsOption	pending	
-Tests/Extension/Core/Type/TimeTypeTest.php	TimeTypeTest::testPassIdAndNameToView	pending	
-Tests/Extension/Core/Type/TimeTypeTest.php	TimeTypeTest::testPassIdAndNameToViewWithGrandParent	pending	
-Tests/Extension/Core/Type/TimeTypeTest.php	TimeTypeTest::testPassIdAndNameToViewWithParent	pending	
-Tests/Extension/Core/Type/TimeTypeTest.php	TimeTypeTest::testPassLabelToView	pending	
-Tests/Extension/Core/Type/TimeTypeTest.php	TimeTypeTest::testPassLabelTranslationParametersToView	pending	
-Tests/Extension/Core/Type/TimeTypeTest.php	TimeTypeTest::testPassMultipartFalseToView	pending	
-Tests/Extension/Core/Type/TimeTypeTest.php	TimeTypeTest::testPassNoPlaceholderToViewIfRequired	pending	
-Tests/Extension/Core/Type/TimeTypeTest.php	TimeTypeTest::testPassPlaceholderAsArray	pending	
-Tests/Extension/Core/Type/TimeTypeTest.php	TimeTypeTest::testPassPlaceholderAsPartialArrayAddEmptyIfNotRequired	pending	
-Tests/Extension/Core/Type/TimeTypeTest.php	TimeTypeTest::testPassPlaceholderAsPartialArrayAddNullIfRequired	pending	
-Tests/Extension/Core/Type/TimeTypeTest.php	TimeTypeTest::testPassPlaceholderAsString	pending	
-Tests/Extension/Core/Type/TimeTypeTest.php	TimeTypeTest::testPassTranslationDomainToView	pending	
-Tests/Extension/Core/Type/TimeTypeTest.php	TimeTypeTest::testPreSetDataDifferentTimezones	pending	
-Tests/Extension/Core/Type/TimeTypeTest.php	TimeTypeTest::testPreSetDataDifferentTimezonesDuringDaylightSavingTime	pending	
-Tests/Extension/Core/Type/TimeTypeTest.php	TimeTypeTest::testPreSetDataDifferentTimezonesDuringDaylightSavingTimeUsingSingleTextWidget	pending	
-Tests/Extension/Core/Type/TimeTypeTest.php	TimeTypeTest::testPreSetDataDifferentTimezonesUsingSingleTextWidget	pending	
-Tests/Extension/Core/Type/TimeTypeTest.php	TimeTypeTest::testPreferOwnAttrTranslationParameters	pending	
-Tests/Extension/Core/Type/TimeTypeTest.php	TimeTypeTest::testPreferOwnLabelTranslationParameters	pending	
-Tests/Extension/Core/Type/TimeTypeTest.php	TimeTypeTest::testPreferOwnTranslationDomain	pending	
-Tests/Extension/Core/Type/TimeTypeTest.php	TimeTypeTest::testReferenceDateTimezoneMustMatchModelTimezone	pending	
-Tests/Extension/Core/Type/TimeTypeTest.php	TimeTypeTest::testSecondErrorsBubbleUp	pending	
-Tests/Extension/Core/Type/TimeTypeTest.php	TimeTypeTest::testSetDataDifferentTimezones	pending	
-Tests/Extension/Core/Type/TimeTypeTest.php	TimeTypeTest::testSetDataDifferentTimezonesDateTime	pending	
-Tests/Extension/Core/Type/TimeTypeTest.php	TimeTypeTest::testSetDataDifferentTimezonesDuringDaylightSavingTime	pending	
-Tests/Extension/Core/Type/TimeTypeTest.php	TimeTypeTest::testSetDataDifferentTimezonesWithoutReferenceDate	pending	
-Tests/Extension/Core/Type/TimeTypeTest.php	TimeTypeTest::testSetDataWithSeconds	pending	
-Tests/Extension/Core/Type/TimeTypeTest.php	TimeTypeTest::testSetDataWithoutMinutes	pending	
-Tests/Extension/Core/Type/TimeTypeTest.php	TimeTypeTest::testSingleTextWidgetShouldUseTheRightInputType	pending	
-Tests/Extension/Core/Type/TimeTypeTest.php	TimeTypeTest::testSingleTextWidgetWithSecondsShouldHaveRightStepAttribute	pending	
-Tests/Extension/Core/Type/TimeTypeTest.php	TimeTypeTest::testSingleTextWidgetWithSecondsShouldNotOverrideStepAttribute	pending	
-Tests/Extension/Core/Type/TimeTypeTest.php	TimeTypeTest::testSubmitArray	pending	
-Tests/Extension/Core/Type/TimeTypeTest.php	TimeTypeTest::testSubmitArraySingleText	pending	
-Tests/Extension/Core/Type/TimeTypeTest.php	TimeTypeTest::testSubmitArraySingleTextWithSeconds	pending	
-Tests/Extension/Core/Type/TimeTypeTest.php	TimeTypeTest::testSubmitArraySingleTextWithoutMinutes	pending	
-Tests/Extension/Core/Type/TimeTypeTest.php	TimeTypeTest::testSubmitDatePoint	pending	
-Tests/Extension/Core/Type/TimeTypeTest.php	TimeTypeTest::testSubmitDateTime	pending	
-Tests/Extension/Core/Type/TimeTypeTest.php	TimeTypeTest::testSubmitDateTimeImmutable	pending	
-Tests/Extension/Core/Type/TimeTypeTest.php	TimeTypeTest::testSubmitDatetimeSingleText	pending	
-Tests/Extension/Core/Type/TimeTypeTest.php	TimeTypeTest::testSubmitDatetimeSingleTextWithoutMinutes	pending	
-Tests/Extension/Core/Type/TimeTypeTest.php	TimeTypeTest::testSubmitDifferentTimezones	pending	
-Tests/Extension/Core/Type/TimeTypeTest.php	TimeTypeTest::testSubmitDifferentTimezonesDuringDaylightSavingTime	pending	
-Tests/Extension/Core/Type/TimeTypeTest.php	TimeTypeTest::testSubmitDifferentTimezonesDuringDaylightSavingTimeUsingSingleTextWidget	pending	
-Tests/Extension/Core/Type/TimeTypeTest.php	TimeTypeTest::testSubmitNull	pending	
-Tests/Extension/Core/Type/TimeTypeTest.php	TimeTypeTest::testSubmitNullUsesDateEmptyData	pending	
-Tests/Extension/Core/Type/TimeTypeTest.php	TimeTypeTest::testSubmitNullUsesDefaultEmptyData	pending	
-Tests/Extension/Core/Type/TimeTypeTest.php	TimeTypeTest::testSubmitString	pending	
-Tests/Extension/Core/Type/TimeTypeTest.php	TimeTypeTest::testSubmitStringSingleText	pending	
-Tests/Extension/Core/Type/TimeTypeTest.php	TimeTypeTest::testSubmitStringSingleTextWithoutMinutes	pending	
-Tests/Extension/Core/Type/TimeTypeTest.php	TimeTypeTest::testSubmitStringWithCustomFormat	pending	
-Tests/Extension/Core/Type/TimeTypeTest.php	TimeTypeTest::testSubmitTimestamp	pending	
-Tests/Extension/Core/Type/TimeTypeTest.php	TimeTypeTest::testSubmitWithSecondsAndBrowserAddingMicroseconds	pending	
-Tests/Extension/Core/Type/TimeTypeTest.php	TimeTypeTest::testSubmitWithSecondsAndBrowserOmissionSeconds	pending	
-Tests/Extension/Core/Type/TimeTypeTest.php	TimeTypeTest::testSubmitWithoutSecondsAndBrowserAddingMicroseconds	pending	
-Tests/Extension/Core/Type/TimeTypeTest.php	TimeTypeTest::testSubmitWithoutSecondsAndBrowserAddingSeconds	pending	
-Tests/Extension/Core/Type/TimeTypeTest.php	TimeTypeTest::testThrowExceptionIfHoursIsInvalid	pending	
-Tests/Extension/Core/Type/TimeTypeTest.php	TimeTypeTest::testThrowExceptionIfMinutesIsInvalid	pending	
-Tests/Extension/Core/Type/TimeTypeTest.php	TimeTypeTest::testThrowExceptionIfSecondsIsInvalid	pending	
-Tests/Extension/Core/Type/TimeTypeTest.php	TimeTypeTest::testUtcEquivalentTimezoneIsAccepted	pending	
-Tests/Extension/Core/Type/TimeTypeTest.php	TimeTypeTest::testViewTimezoneDefaultsToModelTimezoneIfProvided	pending	
-Tests/Extension/Core/Type/TimeTypeTest.php	TimeTypeTest::testZeroOffsetRegionalTimezoneIsRejected	pending	
+Tests/Extension/Core/Type/TimeTypeTest.php	TimeTypeTest::testArrayTimeWithReferenceDoesNotUseReferenceTimeOnZero	ported	crates/form/tests/extension/core/types/time_type_test.rs::testArrayTimeWithReferenceDoesNotUseReferenceTimeOnZero
+Tests/Extension/Core/Type/TimeTypeTest.php	TimeTypeTest::testArrayTimeWithReferenceDoesUseReferenceDateOnModelTransform	ported	crates/form/tests/extension/core/types/time_type_test.rs::testArrayTimeWithReferenceDoesUseReferenceDateOnModelTransform
+Tests/Extension/Core/Type/TimeTypeTest.php	TimeTypeTest::testDateTimeImmutableInputTimezoneNotMatchingModelTimezone	ported	crates/form/tests/extension/core/types/time_type_test.rs::testDateTimeImmutableInputTimezoneNotMatchingModelTimezone
+Tests/Extension/Core/Type/TimeTypeTest.php	TimeTypeTest::testDateTimeInputTimezoneNotMatchingModelTimezone	ported	crates/form/tests/extension/core/types/time_type_test.rs::testDateTimeInputTimezoneNotMatchingModelTimezone
+Tests/Extension/Core/Type/TimeTypeTest.php	TimeTypeTest::testDefaultAttrTranslationParameters	ported	crates/form/tests/extension/core/types/time_type_test.rs::testDefaultAttrTranslationParameters
+Tests/Extension/Core/Type/TimeTypeTest.php	TimeTypeTest::testDefaultLabelTranslationParameters	ported	crates/form/tests/extension/core/types/time_type_test.rs::testDefaultLabelTranslationParameters
+Tests/Extension/Core/Type/TimeTypeTest.php	TimeTypeTest::testDefaultTranslationDomain	ported	crates/form/tests/extension/core/types/time_type_test.rs::testDefaultTranslationDomain
+Tests/Extension/Core/Type/TimeTypeTest.php	TimeTypeTest::testDontPassHtml5TypeIfHtml5NotAllowed	ported	crates/form/tests/extension/core/types/time_type_test.rs::testDontPassHtml5TypeIfHtml5NotAllowed
+Tests/Extension/Core/Type/TimeTypeTest.php	TimeTypeTest::testHourErrorsBubbleUp	ported	crates/form/tests/extension/core/types/time_type_test.rs::testHourErrorsBubbleUp
+Tests/Extension/Core/Type/TimeTypeTest.php	TimeTypeTest::testHoursOption	ported	crates/form/tests/extension/core/types/time_type_test.rs::testHoursOption
+Tests/Extension/Core/Type/TimeTypeTest.php	TimeTypeTest::testInheritAttrTranslationParametersFromParent	ported	crates/form/tests/extension/core/types/time_type_test.rs::testInheritAttrTranslationParametersFromParent
+Tests/Extension/Core/Type/TimeTypeTest.php	TimeTypeTest::testInheritLabelTranslationParametersFromParent	ported	crates/form/tests/extension/core/types/time_type_test.rs::testInheritLabelTranslationParametersFromParent
+Tests/Extension/Core/Type/TimeTypeTest.php	TimeTypeTest::testInheritTranslationDomainFromParent	ported	crates/form/tests/extension/core/types/time_type_test.rs::testInheritTranslationDomainFromParent
+Tests/Extension/Core/Type/TimeTypeTest.php	TimeTypeTest::testInitializeWithDateTime	ported	crates/form/tests/extension/core/types/time_type_test.rs::testInitializeWithDateTime
+Tests/Extension/Core/Type/TimeTypeTest.php	TimeTypeTest::testInitializeWithSecondsAndWithoutMinutes	ported	crates/form/tests/extension/core/types/time_type_test.rs::testInitializeWithSecondsAndWithoutMinutes
+Tests/Extension/Core/Type/TimeTypeTest.php	TimeTypeTest::testIsMinuteWithinRangeReturnsTrueIfWithin	ported	crates/form/tests/extension/core/types/time_type_test.rs::testIsMinuteWithinRangeReturnsTrueIfWithin
+Tests/Extension/Core/Type/TimeTypeTest.php	TimeTypeTest::testIsPartiallyFilledReturnsFalseIfCompletelyEmpty	n/a: marked incomplete upstream (markTestIncomplete); "Needs to be reimplemented using validators"	
+Tests/Extension/Core/Type/TimeTypeTest.php	TimeTypeTest::testIsPartiallyFilledReturnsFalseIfCompletelyEmptyWithSeconds	n/a: marked incomplete upstream (markTestIncomplete); "Needs to be reimplemented using validators"	
+Tests/Extension/Core/Type/TimeTypeTest.php	TimeTypeTest::testIsPartiallyFilledReturnsFalseIfCompletelyFilled	n/a: marked incomplete upstream (markTestIncomplete); "Needs to be reimplemented using validators"	
+Tests/Extension/Core/Type/TimeTypeTest.php	TimeTypeTest::testIsPartiallyFilledReturnsFalseIfCompletelyFilledWithSeconds	n/a: marked incomplete upstream (markTestIncomplete); "Needs to be reimplemented using validators"	
+Tests/Extension/Core/Type/TimeTypeTest.php	TimeTypeTest::testIsPartiallyFilledReturnsTrueIfChoiceAndHourEmpty	n/a: marked incomplete upstream (markTestIncomplete); "Needs to be reimplemented using validators"	
+Tests/Extension/Core/Type/TimeTypeTest.php	TimeTypeTest::testIsPartiallyFilledReturnsTrueIfChoiceAndMinuteEmpty	n/a: marked incomplete upstream (markTestIncomplete); "Needs to be reimplemented using validators"	
+Tests/Extension/Core/Type/TimeTypeTest.php	TimeTypeTest::testIsPartiallyFilledReturnsTrueIfChoiceAndSecondsEmpty	n/a: marked incomplete upstream (markTestIncomplete); "Needs to be reimplemented using validators"	
+Tests/Extension/Core/Type/TimeTypeTest.php	TimeTypeTest::testIsSecondWithinRangeReturnsTrueIfWithin	ported	crates/form/tests/extension/core/types/time_type_test.rs::testIsSecondWithinRangeReturnsTrueIfWithin
+Tests/Extension/Core/Type/TimeTypeTest.php	TimeTypeTest::testMinuteErrorsBubbleUp	ported	crates/form/tests/extension/core/types/time_type_test.rs::testMinuteErrorsBubbleUp
+Tests/Extension/Core/Type/TimeTypeTest.php	TimeTypeTest::testModelTimezoneDefaultToReferenceDateTimezoneIfProvided	ported	crates/form/tests/extension/core/types/time_type_test.rs::testModelTimezoneDefaultToReferenceDateTimezoneIfProvided
+Tests/Extension/Core/Type/TimeTypeTest.php	TimeTypeTest::testPassAttrTranslationParametersToView	ported	crates/form/tests/extension/core/types/time_type_test.rs::testPassAttrTranslationParametersToView
+Tests/Extension/Core/Type/TimeTypeTest.php	TimeTypeTest::testPassChoiceTranslationDomainAsArray	ported	crates/form/tests/extension/core/types/time_type_test.rs::testPassChoiceTranslationDomainAsArray
+Tests/Extension/Core/Type/TimeTypeTest.php	TimeTypeTest::testPassChoiceTranslationDomainAsString	ported	crates/form/tests/extension/core/types/time_type_test.rs::testPassChoiceTranslationDomainAsString
+Tests/Extension/Core/Type/TimeTypeTest.php	TimeTypeTest::testPassDefaultChoiceTranslationDomain	ported	crates/form/tests/extension/core/types/time_type_test.rs::testPassDefaultChoiceTranslationDomain
+Tests/Extension/Core/Type/TimeTypeTest.php	TimeTypeTest::testPassDefaultPlaceholderToViewIfNotRequired	ported	crates/form/tests/extension/core/types/time_type_test.rs::testPassDefaultPlaceholderToViewIfNotRequired
+Tests/Extension/Core/Type/TimeTypeTest.php	TimeTypeTest::testPassDisabledAsOption	ported	crates/form/tests/extension/core/types/time_type_test.rs::testPassDisabledAsOption
+Tests/Extension/Core/Type/TimeTypeTest.php	TimeTypeTest::testPassIdAndNameToView	ported	crates/form/tests/extension/core/types/time_type_test.rs::testPassIdAndNameToView
+Tests/Extension/Core/Type/TimeTypeTest.php	TimeTypeTest::testPassIdAndNameToViewWithGrandParent	ported	crates/form/tests/extension/core/types/time_type_test.rs::testPassIdAndNameToViewWithGrandParent
+Tests/Extension/Core/Type/TimeTypeTest.php	TimeTypeTest::testPassIdAndNameToViewWithParent	ported	crates/form/tests/extension/core/types/time_type_test.rs::testPassIdAndNameToViewWithParent
+Tests/Extension/Core/Type/TimeTypeTest.php	TimeTypeTest::testPassLabelToView	ported	crates/form/tests/extension/core/types/time_type_test.rs::testPassLabelToView
+Tests/Extension/Core/Type/TimeTypeTest.php	TimeTypeTest::testPassLabelTranslationParametersToView	ported	crates/form/tests/extension/core/types/time_type_test.rs::testPassLabelTranslationParametersToView
+Tests/Extension/Core/Type/TimeTypeTest.php	TimeTypeTest::testPassMultipartFalseToView	ported	crates/form/tests/extension/core/types/time_type_test.rs::testPassMultipartFalseToView
+Tests/Extension/Core/Type/TimeTypeTest.php	TimeTypeTest::testPassNoPlaceholderToViewIfRequired	ported	crates/form/tests/extension/core/types/time_type_test.rs::testPassNoPlaceholderToViewIfRequired
+Tests/Extension/Core/Type/TimeTypeTest.php	TimeTypeTest::testPassPlaceholderAsArray	ported	crates/form/tests/extension/core/types/time_type_test.rs::testPassPlaceholderAsArray
+Tests/Extension/Core/Type/TimeTypeTest.php	TimeTypeTest::testPassPlaceholderAsPartialArrayAddEmptyIfNotRequired	ported	crates/form/tests/extension/core/types/time_type_test.rs::testPassPlaceholderAsPartialArrayAddEmptyIfNotRequired
+Tests/Extension/Core/Type/TimeTypeTest.php	TimeTypeTest::testPassPlaceholderAsPartialArrayAddNullIfRequired	ported	crates/form/tests/extension/core/types/time_type_test.rs::testPassPlaceholderAsPartialArrayAddNullIfRequired
+Tests/Extension/Core/Type/TimeTypeTest.php	TimeTypeTest::testPassPlaceholderAsString	ported	crates/form/tests/extension/core/types/time_type_test.rs::testPassPlaceholderAsString
+Tests/Extension/Core/Type/TimeTypeTest.php	TimeTypeTest::testPassTranslationDomainToView	ported	crates/form/tests/extension/core/types/time_type_test.rs::testPassTranslationDomainToView
+Tests/Extension/Core/Type/TimeTypeTest.php	TimeTypeTest::testPreSetDataDifferentTimezones	ported	crates/form/tests/extension/core/types/time_type_test.rs::testPreSetDataDifferentTimezones
+Tests/Extension/Core/Type/TimeTypeTest.php	TimeTypeTest::testPreSetDataDifferentTimezonesDuringDaylightSavingTime	ported	crates/form/tests/extension/core/types/time_type_test.rs::testPreSetDataDifferentTimezonesDuringDaylightSavingTime
+Tests/Extension/Core/Type/TimeTypeTest.php	TimeTypeTest::testPreSetDataDifferentTimezonesDuringDaylightSavingTimeUsingSingleTextWidget	ported	crates/form/tests/extension/core/types/time_type_test.rs::testPreSetDataDifferentTimezonesDuringDaylightSavingTimeUsingSingleTextWidget
+Tests/Extension/Core/Type/TimeTypeTest.php	TimeTypeTest::testPreSetDataDifferentTimezonesUsingSingleTextWidget	ported	crates/form/tests/extension/core/types/time_type_test.rs::testPreSetDataDifferentTimezonesUsingSingleTextWidget
+Tests/Extension/Core/Type/TimeTypeTest.php	TimeTypeTest::testPreferOwnAttrTranslationParameters	ported	crates/form/tests/extension/core/types/time_type_test.rs::testPreferOwnAttrTranslationParameters
+Tests/Extension/Core/Type/TimeTypeTest.php	TimeTypeTest::testPreferOwnLabelTranslationParameters	ported	crates/form/tests/extension/core/types/time_type_test.rs::testPreferOwnLabelTranslationParameters
+Tests/Extension/Core/Type/TimeTypeTest.php	TimeTypeTest::testPreferOwnTranslationDomain	ported	crates/form/tests/extension/core/types/time_type_test.rs::testPreferOwnTranslationDomain
+Tests/Extension/Core/Type/TimeTypeTest.php	TimeTypeTest::testReferenceDateTimezoneMustMatchModelTimezone	ported	crates/form/tests/extension/core/types/time_type_test.rs::testReferenceDateTimezoneMustMatchModelTimezone
+Tests/Extension/Core/Type/TimeTypeTest.php	TimeTypeTest::testSecondErrorsBubbleUp	ported	crates/form/tests/extension/core/types/time_type_test.rs::testSecondErrorsBubbleUp
+Tests/Extension/Core/Type/TimeTypeTest.php	TimeTypeTest::testSetDataDifferentTimezones	ported	crates/form/tests/extension/core/types/time_type_test.rs::testSetDataDifferentTimezones
+Tests/Extension/Core/Type/TimeTypeTest.php	TimeTypeTest::testSetDataDifferentTimezonesDateTime	ported	crates/form/tests/extension/core/types/time_type_test.rs::testSetDataDifferentTimezonesDateTime
+Tests/Extension/Core/Type/TimeTypeTest.php	TimeTypeTest::testSetDataDifferentTimezonesDuringDaylightSavingTime	ported	crates/form/tests/extension/core/types/time_type_test.rs::testSetDataDifferentTimezonesDuringDaylightSavingTime
+Tests/Extension/Core/Type/TimeTypeTest.php	TimeTypeTest::testSetDataDifferentTimezonesWithoutReferenceDate	ported	crates/form/tests/extension/core/types/time_type_test.rs::testSetDataDifferentTimezonesWithoutReferenceDate
+Tests/Extension/Core/Type/TimeTypeTest.php	TimeTypeTest::testSetDataWithSeconds	ported	crates/form/tests/extension/core/types/time_type_test.rs::testSetDataWithSeconds
+Tests/Extension/Core/Type/TimeTypeTest.php	TimeTypeTest::testSetDataWithoutMinutes	ported	crates/form/tests/extension/core/types/time_type_test.rs::testSetDataWithoutMinutes
+Tests/Extension/Core/Type/TimeTypeTest.php	TimeTypeTest::testSingleTextWidgetShouldUseTheRightInputType	ported	crates/form/tests/extension/core/types/time_type_test.rs::testSingleTextWidgetShouldUseTheRightInputType
+Tests/Extension/Core/Type/TimeTypeTest.php	TimeTypeTest::testSingleTextWidgetWithSecondsShouldHaveRightStepAttribute	ported	crates/form/tests/extension/core/types/time_type_test.rs::testSingleTextWidgetWithSecondsShouldHaveRightStepAttribute
+Tests/Extension/Core/Type/TimeTypeTest.php	TimeTypeTest::testSingleTextWidgetWithSecondsShouldNotOverrideStepAttribute	ported	crates/form/tests/extension/core/types/time_type_test.rs::testSingleTextWidgetWithSecondsShouldNotOverrideStepAttribute
+Tests/Extension/Core/Type/TimeTypeTest.php	TimeTypeTest::testSubmitArray	ported	crates/form/tests/extension/core/types/time_type_test.rs::testSubmitArray
+Tests/Extension/Core/Type/TimeTypeTest.php	TimeTypeTest::testSubmitArraySingleText	ported	crates/form/tests/extension/core/types/time_type_test.rs::testSubmitArraySingleText
+Tests/Extension/Core/Type/TimeTypeTest.php	TimeTypeTest::testSubmitArraySingleTextWithSeconds	ported	crates/form/tests/extension/core/types/time_type_test.rs::testSubmitArraySingleTextWithSeconds
+Tests/Extension/Core/Type/TimeTypeTest.php	TimeTypeTest::testSubmitArraySingleTextWithoutMinutes	ported	crates/form/tests/extension/core/types/time_type_test.rs::testSubmitArraySingleTextWithoutMinutes
+Tests/Extension/Core/Type/TimeTypeTest.php	TimeTypeTest::testSubmitDatePoint	ported	crates/form/tests/extension/core/types/time_type_test.rs::testSubmitDatePoint
+Tests/Extension/Core/Type/TimeTypeTest.php	TimeTypeTest::testSubmitDateTime	ported	crates/form/tests/extension/core/types/time_type_test.rs::testSubmitDateTime
+Tests/Extension/Core/Type/TimeTypeTest.php	TimeTypeTest::testSubmitDateTimeImmutable	ported	crates/form/tests/extension/core/types/time_type_test.rs::testSubmitDateTimeImmutable
+Tests/Extension/Core/Type/TimeTypeTest.php	TimeTypeTest::testSubmitDatetimeSingleText	ported	crates/form/tests/extension/core/types/time_type_test.rs::testSubmitDatetimeSingleText
+Tests/Extension/Core/Type/TimeTypeTest.php	TimeTypeTest::testSubmitDatetimeSingleTextWithoutMinutes	ported	crates/form/tests/extension/core/types/time_type_test.rs::testSubmitDatetimeSingleTextWithoutMinutes
+Tests/Extension/Core/Type/TimeTypeTest.php	TimeTypeTest::testSubmitDifferentTimezones	ported	crates/form/tests/extension/core/types/time_type_test.rs::testSubmitDifferentTimezones
+Tests/Extension/Core/Type/TimeTypeTest.php	TimeTypeTest::testSubmitDifferentTimezonesDuringDaylightSavingTime	ported	crates/form/tests/extension/core/types/time_type_test.rs::testSubmitDifferentTimezonesDuringDaylightSavingTime
+Tests/Extension/Core/Type/TimeTypeTest.php	TimeTypeTest::testSubmitDifferentTimezonesDuringDaylightSavingTimeUsingSingleTextWidget	ported	crates/form/tests/extension/core/types/time_type_test.rs::testSubmitDifferentTimezonesDuringDaylightSavingTimeUsingSingleTextWidget
+Tests/Extension/Core/Type/TimeTypeTest.php	TimeTypeTest::testSubmitNull	ported	crates/form/tests/extension/core/types/time_type_test.rs::testSubmitNull
+Tests/Extension/Core/Type/TimeTypeTest.php	TimeTypeTest::testSubmitNullUsesDateEmptyData	ported	crates/form/tests/extension/core/types/time_type_test.rs::testSubmitNullUsesDateEmptyData
+Tests/Extension/Core/Type/TimeTypeTest.php	TimeTypeTest::testSubmitNullUsesDefaultEmptyData	ported	crates/form/tests/extension/core/types/time_type_test.rs::testSubmitNullUsesDefaultEmptyData
+Tests/Extension/Core/Type/TimeTypeTest.php	TimeTypeTest::testSubmitString	ported	crates/form/tests/extension/core/types/time_type_test.rs::testSubmitString
+Tests/Extension/Core/Type/TimeTypeTest.php	TimeTypeTest::testSubmitStringSingleText	ported	crates/form/tests/extension/core/types/time_type_test.rs::testSubmitStringSingleText
+Tests/Extension/Core/Type/TimeTypeTest.php	TimeTypeTest::testSubmitStringSingleTextWithoutMinutes	ported	crates/form/tests/extension/core/types/time_type_test.rs::testSubmitStringSingleTextWithoutMinutes
+Tests/Extension/Core/Type/TimeTypeTest.php	TimeTypeTest::testSubmitStringWithCustomFormat	ported	crates/form/tests/extension/core/types/time_type_test.rs::testSubmitStringWithCustomFormat
+Tests/Extension/Core/Type/TimeTypeTest.php	TimeTypeTest::testSubmitTimestamp	ported	crates/form/tests/extension/core/types/time_type_test.rs::testSubmitTimestamp
+Tests/Extension/Core/Type/TimeTypeTest.php	TimeTypeTest::testSubmitWithSecondsAndBrowserAddingMicroseconds	ported	crates/form/tests/extension/core/types/time_type_test.rs::testSubmitWithSecondsAndBrowserAddingMicroseconds
+Tests/Extension/Core/Type/TimeTypeTest.php	TimeTypeTest::testSubmitWithSecondsAndBrowserOmissionSeconds	ported	crates/form/tests/extension/core/types/time_type_test.rs::testSubmitWithSecondsAndBrowserOmissionSeconds
+Tests/Extension/Core/Type/TimeTypeTest.php	TimeTypeTest::testSubmitWithoutSecondsAndBrowserAddingMicroseconds	ported	crates/form/tests/extension/core/types/time_type_test.rs::testSubmitWithoutSecondsAndBrowserAddingMicroseconds
+Tests/Extension/Core/Type/TimeTypeTest.php	TimeTypeTest::testSubmitWithoutSecondsAndBrowserAddingSeconds	ported	crates/form/tests/extension/core/types/time_type_test.rs::testSubmitWithoutSecondsAndBrowserAddingSeconds
+Tests/Extension/Core/Type/TimeTypeTest.php	TimeTypeTest::testThrowExceptionIfHoursIsInvalid	ported	crates/form/tests/extension/core/types/time_type_test.rs::testThrowExceptionIfHoursIsInvalid
+Tests/Extension/Core/Type/TimeTypeTest.php	TimeTypeTest::testThrowExceptionIfMinutesIsInvalid	ported	crates/form/tests/extension/core/types/time_type_test.rs::testThrowExceptionIfMinutesIsInvalid
+Tests/Extension/Core/Type/TimeTypeTest.php	TimeTypeTest::testThrowExceptionIfSecondsIsInvalid	ported	crates/form/tests/extension/core/types/time_type_test.rs::testThrowExceptionIfSecondsIsInvalid
+Tests/Extension/Core/Type/TimeTypeTest.php	TimeTypeTest::testUtcEquivalentTimezoneIsAccepted	ported	crates/form/tests/extension/core/types/time_type_test.rs::testUtcEquivalentTimezoneIsAccepted
+Tests/Extension/Core/Type/TimeTypeTest.php	TimeTypeTest::testViewTimezoneDefaultsToModelTimezoneIfProvided	ported	crates/form/tests/extension/core/types/time_type_test.rs::testViewTimezoneDefaultsToModelTimezoneIfProvided
+Tests/Extension/Core/Type/TimeTypeTest.php	TimeTypeTest::testZeroOffsetRegionalTimezoneIsRejected	ported	crates/form/tests/extension/core/types/time_type_test.rs::testZeroOffsetRegionalTimezoneIsRejected
 Tests/Extension/Core/Type/TimezoneTypeTest.php	TimezoneTypeTest::testChoiceTranslationLocaleOptionWithIntl	ported	crates/form/tests/extension/core/types/timezone_type_test.rs::testChoiceTranslationLocaleOptionWithIntl
 Tests/Extension/Core/Type/TimezoneTypeTest.php	TimezoneTypeTest::testChoiceTranslationLocaleOptionWithoutIntl	ported	crates/form/tests/extension/core/types/timezone_type_test.rs::testChoiceTranslationLocaleOptionWithoutIntl
 Tests/Extension/Core/Type/TimezoneTypeTest.php	TimezoneTypeTest::testDateTimeZoneInput	ported	crates/form/tests/extension/core/types/timezone_type_test.rs::testDateTimeZoneInput
@@ -1943,47 +1943,47 @@ Tests/Extension/Core/Type/UuidTypeTest.php	UuidTypeTest::testPreferOwnLabelTrans
 Tests/Extension/Core/Type/UuidTypeTest.php	UuidTypeTest::testPreferOwnTranslationDomain	ported	crates/form/tests/extension/core/types/uuid_type_test.rs::testPreferOwnTranslationDomain
 Tests/Extension/Core/Type/UuidTypeTest.php	UuidTypeTest::testSubmitNull	ported	crates/form/tests/extension/core/types/uuid_type_test.rs::testSubmitNull
 Tests/Extension/Core/Type/UuidTypeTest.php	UuidTypeTest::testSubmitNullUsesDefaultEmptyData	ported	crates/form/tests/extension/core/types/uuid_type_test.rs::testSubmitNullUsesDefaultEmptyData
-Tests/Extension/Core/Type/WeekTypeTest.php	WeekTypeTest::testDefaultAttrTranslationParameters	pending	
-Tests/Extension/Core/Type/WeekTypeTest.php	WeekTypeTest::testDefaultLabelTranslationParameters	pending	
-Tests/Extension/Core/Type/WeekTypeTest.php	WeekTypeTest::testDefaultTranslationDomain	pending	
-Tests/Extension/Core/Type/WeekTypeTest.php	WeekTypeTest::testDontPassHtml5TypeIfHtml5NotAllowed	pending	
-Tests/Extension/Core/Type/WeekTypeTest.php	WeekTypeTest::testDontPassHtml5TypeIfNotSingleText	pending	
-Tests/Extension/Core/Type/WeekTypeTest.php	WeekTypeTest::testInheritAttrTranslationParametersFromParent	pending	
-Tests/Extension/Core/Type/WeekTypeTest.php	WeekTypeTest::testInheritLabelTranslationParametersFromParent	pending	
-Tests/Extension/Core/Type/WeekTypeTest.php	WeekTypeTest::testInheritTranslationDomainFromParent	pending	
-Tests/Extension/Core/Type/WeekTypeTest.php	WeekTypeTest::testPassAttrTranslationParametersToView	pending	
-Tests/Extension/Core/Type/WeekTypeTest.php	WeekTypeTest::testPassChoiceTranslationDomainAsArray	pending	
-Tests/Extension/Core/Type/WeekTypeTest.php	WeekTypeTest::testPassChoiceTranslationDomainAsString	pending	
-Tests/Extension/Core/Type/WeekTypeTest.php	WeekTypeTest::testPassDefaultChoiceTranslationDomain	pending	
-Tests/Extension/Core/Type/WeekTypeTest.php	WeekTypeTest::testPassDefaultPlaceholderToViewIfNotRequired	pending	
-Tests/Extension/Core/Type/WeekTypeTest.php	WeekTypeTest::testPassDisabledAsOption	pending	
-Tests/Extension/Core/Type/WeekTypeTest.php	WeekTypeTest::testPassHtml5TypeIfSingleTextAndHtml5Format	pending	
-Tests/Extension/Core/Type/WeekTypeTest.php	WeekTypeTest::testPassIdAndNameToView	pending	
-Tests/Extension/Core/Type/WeekTypeTest.php	WeekTypeTest::testPassIdAndNameToViewWithGrandParent	pending	
-Tests/Extension/Core/Type/WeekTypeTest.php	WeekTypeTest::testPassIdAndNameToViewWithParent	pending	
-Tests/Extension/Core/Type/WeekTypeTest.php	WeekTypeTest::testPassLabelToView	pending	
-Tests/Extension/Core/Type/WeekTypeTest.php	WeekTypeTest::testPassLabelTranslationParametersToView	pending	
-Tests/Extension/Core/Type/WeekTypeTest.php	WeekTypeTest::testPassMultipartFalseToView	pending	
-Tests/Extension/Core/Type/WeekTypeTest.php	WeekTypeTest::testPassNoPlaceholderToViewIfRequired	pending	
-Tests/Extension/Core/Type/WeekTypeTest.php	WeekTypeTest::testPassPlaceholderAsArray	pending	
-Tests/Extension/Core/Type/WeekTypeTest.php	WeekTypeTest::testPassPlaceholderAsPartialArrayAddEmptyIfNotRequired	pending	
-Tests/Extension/Core/Type/WeekTypeTest.php	WeekTypeTest::testPassPlaceholderAsPartialArrayAddNullIfRequired	pending	
-Tests/Extension/Core/Type/WeekTypeTest.php	WeekTypeTest::testPassPlaceholderAsString	pending	
-Tests/Extension/Core/Type/WeekTypeTest.php	WeekTypeTest::testPassTranslationDomainToView	pending	
-Tests/Extension/Core/Type/WeekTypeTest.php	WeekTypeTest::testPreferOwnAttrTranslationParameters	pending	
-Tests/Extension/Core/Type/WeekTypeTest.php	WeekTypeTest::testPreferOwnLabelTranslationParameters	pending	
-Tests/Extension/Core/Type/WeekTypeTest.php	WeekTypeTest::testPreferOwnTranslationDomain	pending	
-Tests/Extension/Core/Type/WeekTypeTest.php	WeekTypeTest::testSubmitArray	pending	
-Tests/Extension/Core/Type/WeekTypeTest.php	WeekTypeTest::testSubmitFromChoiceEmpty	pending	
-Tests/Extension/Core/Type/WeekTypeTest.php	WeekTypeTest::testSubmitNull	pending	
-Tests/Extension/Core/Type/WeekTypeTest.php	WeekTypeTest::testSubmitNullUsesDateEmptyDataString	pending	
-Tests/Extension/Core/Type/WeekTypeTest.php	WeekTypeTest::testSubmitNullUsesDefaultEmptyData	pending	
-Tests/Extension/Core/Type/WeekTypeTest.php	WeekTypeTest::testSubmitNullWithSingleText	pending	
-Tests/Extension/Core/Type/WeekTypeTest.php	WeekTypeTest::testSubmitNullWithText	pending	
-Tests/Extension/Core/Type/WeekTypeTest.php	WeekTypeTest::testSubmitString	pending	
-Tests/Extension/Core/Type/WeekTypeTest.php	WeekTypeTest::testSubmitStringSingleText	pending	
-Tests/Extension/Core/Type/WeekTypeTest.php	WeekTypeTest::testWeekTypeChoiceErrorsBubbleUp	pending	
-Tests/Extension/Core/Type/WeekTypeTest.php	WeekTypeTest::testYearTypeChoiceErrorsBubbleUp	pending	
+Tests/Extension/Core/Type/WeekTypeTest.php	WeekTypeTest::testDefaultAttrTranslationParameters	ported	crates/form/tests/extension/core/types/week_type_test.rs::testDefaultAttrTranslationParameters
+Tests/Extension/Core/Type/WeekTypeTest.php	WeekTypeTest::testDefaultLabelTranslationParameters	ported	crates/form/tests/extension/core/types/week_type_test.rs::testDefaultLabelTranslationParameters
+Tests/Extension/Core/Type/WeekTypeTest.php	WeekTypeTest::testDefaultTranslationDomain	ported	crates/form/tests/extension/core/types/week_type_test.rs::testDefaultTranslationDomain
+Tests/Extension/Core/Type/WeekTypeTest.php	WeekTypeTest::testDontPassHtml5TypeIfHtml5NotAllowed	ported	crates/form/tests/extension/core/types/week_type_test.rs::testDontPassHtml5TypeIfHtml5NotAllowed
+Tests/Extension/Core/Type/WeekTypeTest.php	WeekTypeTest::testDontPassHtml5TypeIfNotSingleText	ported	crates/form/tests/extension/core/types/week_type_test.rs::testDontPassHtml5TypeIfNotSingleText
+Tests/Extension/Core/Type/WeekTypeTest.php	WeekTypeTest::testInheritAttrTranslationParametersFromParent	ported	crates/form/tests/extension/core/types/week_type_test.rs::testInheritAttrTranslationParametersFromParent
+Tests/Extension/Core/Type/WeekTypeTest.php	WeekTypeTest::testInheritLabelTranslationParametersFromParent	ported	crates/form/tests/extension/core/types/week_type_test.rs::testInheritLabelTranslationParametersFromParent
+Tests/Extension/Core/Type/WeekTypeTest.php	WeekTypeTest::testInheritTranslationDomainFromParent	ported	crates/form/tests/extension/core/types/week_type_test.rs::testInheritTranslationDomainFromParent
+Tests/Extension/Core/Type/WeekTypeTest.php	WeekTypeTest::testPassAttrTranslationParametersToView	ported	crates/form/tests/extension/core/types/week_type_test.rs::testPassAttrTranslationParametersToView
+Tests/Extension/Core/Type/WeekTypeTest.php	WeekTypeTest::testPassChoiceTranslationDomainAsArray	ported	crates/form/tests/extension/core/types/week_type_test.rs::testPassChoiceTranslationDomainAsArray
+Tests/Extension/Core/Type/WeekTypeTest.php	WeekTypeTest::testPassChoiceTranslationDomainAsString	ported	crates/form/tests/extension/core/types/week_type_test.rs::testPassChoiceTranslationDomainAsString
+Tests/Extension/Core/Type/WeekTypeTest.php	WeekTypeTest::testPassDefaultChoiceTranslationDomain	ported	crates/form/tests/extension/core/types/week_type_test.rs::testPassDefaultChoiceTranslationDomain
+Tests/Extension/Core/Type/WeekTypeTest.php	WeekTypeTest::testPassDefaultPlaceholderToViewIfNotRequired	ported	crates/form/tests/extension/core/types/week_type_test.rs::testPassDefaultPlaceholderToViewIfNotRequired
+Tests/Extension/Core/Type/WeekTypeTest.php	WeekTypeTest::testPassDisabledAsOption	ported	crates/form/tests/extension/core/types/week_type_test.rs::testPassDisabledAsOption
+Tests/Extension/Core/Type/WeekTypeTest.php	WeekTypeTest::testPassHtml5TypeIfSingleTextAndHtml5Format	ported	crates/form/tests/extension/core/types/week_type_test.rs::testPassHtml5TypeIfSingleTextAndHtml5Format
+Tests/Extension/Core/Type/WeekTypeTest.php	WeekTypeTest::testPassIdAndNameToView	ported	crates/form/tests/extension/core/types/week_type_test.rs::testPassIdAndNameToView
+Tests/Extension/Core/Type/WeekTypeTest.php	WeekTypeTest::testPassIdAndNameToViewWithGrandParent	ported	crates/form/tests/extension/core/types/week_type_test.rs::testPassIdAndNameToViewWithGrandParent
+Tests/Extension/Core/Type/WeekTypeTest.php	WeekTypeTest::testPassIdAndNameToViewWithParent	ported	crates/form/tests/extension/core/types/week_type_test.rs::testPassIdAndNameToViewWithParent
+Tests/Extension/Core/Type/WeekTypeTest.php	WeekTypeTest::testPassLabelToView	ported	crates/form/tests/extension/core/types/week_type_test.rs::testPassLabelToView
+Tests/Extension/Core/Type/WeekTypeTest.php	WeekTypeTest::testPassLabelTranslationParametersToView	ported	crates/form/tests/extension/core/types/week_type_test.rs::testPassLabelTranslationParametersToView
+Tests/Extension/Core/Type/WeekTypeTest.php	WeekTypeTest::testPassMultipartFalseToView	ported	crates/form/tests/extension/core/types/week_type_test.rs::testPassMultipartFalseToView
+Tests/Extension/Core/Type/WeekTypeTest.php	WeekTypeTest::testPassNoPlaceholderToViewIfRequired	ported	crates/form/tests/extension/core/types/week_type_test.rs::testPassNoPlaceholderToViewIfRequired
+Tests/Extension/Core/Type/WeekTypeTest.php	WeekTypeTest::testPassPlaceholderAsArray	ported	crates/form/tests/extension/core/types/week_type_test.rs::testPassPlaceholderAsArray
+Tests/Extension/Core/Type/WeekTypeTest.php	WeekTypeTest::testPassPlaceholderAsPartialArrayAddEmptyIfNotRequired	ported	crates/form/tests/extension/core/types/week_type_test.rs::testPassPlaceholderAsPartialArrayAddEmptyIfNotRequired
+Tests/Extension/Core/Type/WeekTypeTest.php	WeekTypeTest::testPassPlaceholderAsPartialArrayAddNullIfRequired	ported	crates/form/tests/extension/core/types/week_type_test.rs::testPassPlaceholderAsPartialArrayAddNullIfRequired
+Tests/Extension/Core/Type/WeekTypeTest.php	WeekTypeTest::testPassPlaceholderAsString	ported	crates/form/tests/extension/core/types/week_type_test.rs::testPassPlaceholderAsString
+Tests/Extension/Core/Type/WeekTypeTest.php	WeekTypeTest::testPassTranslationDomainToView	ported	crates/form/tests/extension/core/types/week_type_test.rs::testPassTranslationDomainToView
+Tests/Extension/Core/Type/WeekTypeTest.php	WeekTypeTest::testPreferOwnAttrTranslationParameters	ported	crates/form/tests/extension/core/types/week_type_test.rs::testPreferOwnAttrTranslationParameters
+Tests/Extension/Core/Type/WeekTypeTest.php	WeekTypeTest::testPreferOwnLabelTranslationParameters	ported	crates/form/tests/extension/core/types/week_type_test.rs::testPreferOwnLabelTranslationParameters
+Tests/Extension/Core/Type/WeekTypeTest.php	WeekTypeTest::testPreferOwnTranslationDomain	ported	crates/form/tests/extension/core/types/week_type_test.rs::testPreferOwnTranslationDomain
+Tests/Extension/Core/Type/WeekTypeTest.php	WeekTypeTest::testSubmitArray	ported	crates/form/tests/extension/core/types/week_type_test.rs::testSubmitArray
+Tests/Extension/Core/Type/WeekTypeTest.php	WeekTypeTest::testSubmitFromChoiceEmpty	ported	crates/form/tests/extension/core/types/week_type_test.rs::testSubmitFromChoiceEmpty
+Tests/Extension/Core/Type/WeekTypeTest.php	WeekTypeTest::testSubmitNull	ported	crates/form/tests/extension/core/types/week_type_test.rs::testSubmitNull
+Tests/Extension/Core/Type/WeekTypeTest.php	WeekTypeTest::testSubmitNullUsesDateEmptyDataString	ported	crates/form/tests/extension/core/types/week_type_test.rs::testSubmitNullUsesDateEmptyDataString
+Tests/Extension/Core/Type/WeekTypeTest.php	WeekTypeTest::testSubmitNullUsesDefaultEmptyData	ported	crates/form/tests/extension/core/types/week_type_test.rs::testSubmitNullUsesDefaultEmptyData
+Tests/Extension/Core/Type/WeekTypeTest.php	WeekTypeTest::testSubmitNullWithSingleText	ported	crates/form/tests/extension/core/types/week_type_test.rs::testSubmitNullWithSingleText
+Tests/Extension/Core/Type/WeekTypeTest.php	WeekTypeTest::testSubmitNullWithText	ported	crates/form/tests/extension/core/types/week_type_test.rs::testSubmitNullWithText
+Tests/Extension/Core/Type/WeekTypeTest.php	WeekTypeTest::testSubmitString	ported	crates/form/tests/extension/core/types/week_type_test.rs::testSubmitString
+Tests/Extension/Core/Type/WeekTypeTest.php	WeekTypeTest::testSubmitStringSingleText	ported	crates/form/tests/extension/core/types/week_type_test.rs::testSubmitStringSingleText
+Tests/Extension/Core/Type/WeekTypeTest.php	WeekTypeTest::testWeekTypeChoiceErrorsBubbleUp	ported	crates/form/tests/extension/core/types/week_type_test.rs::testWeekTypeChoiceErrorsBubbleUp
+Tests/Extension/Core/Type/WeekTypeTest.php	WeekTypeTest::testYearTypeChoiceErrorsBubbleUp	ported	crates/form/tests/extension/core/types/week_type_test.rs::testYearTypeChoiceErrorsBubbleUp
 Tests/Extension/Csrf/EventListener/CsrfValidationListenerTest.php	CsrfValidationListenerTest::testArrayCsrfToken	ported	crates/form/tests/extension/csrf/event_listener/csrf_validation_listener_test.rs::testArrayCsrfToken
 Tests/Extension/Csrf/EventListener/CsrfValidationListenerTest.php	CsrfValidationListenerTest::testMaxPostSizeExceeded	ported	crates/form/tests/extension/csrf/event_listener/csrf_validation_listener_test.rs::testMaxPostSizeExceeded
 Tests/Extension/Csrf/EventListener/CsrfValidationListenerTest.php	CsrfValidationListenerTest::testStringFormData	ported	crates/form/tests/extension/csrf/event_listener/csrf_validation_listener_test.rs::testStringFormData
