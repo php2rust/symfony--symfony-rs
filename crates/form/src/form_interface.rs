@@ -319,6 +319,19 @@ impl PhpObject for FormObject {
         let own = self.0.class();
         let parents: &[&str] = if own == crate::button::SUBMIT_CLASS {
             &[crate::button::CLASS, CLICKABLE_INTERFACE]
+        } else if own == crate::button::FLOW_CLASS {
+            &[
+                crate::button::SUBMIT_CLASS,
+                crate::button::CLASS,
+                CLICKABLE_INTERFACE,
+                crate::flow::button_flow::INTERFACE,
+            ]
+        } else if own == crate::flow::form_flow::CLASS {
+            &[
+                "Symfony\\Component\\Form\\Form",
+                crate::flow::form_flow::INTERFACE,
+                "Symfony\\Component\\Form\\ClearableErrorsInterface",
+            ]
         } else {
             &[]
         };

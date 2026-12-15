@@ -85,6 +85,26 @@ pub fn register_classes() {
         .to_vec();
         class_table::declare_class(info);
     }
+    // `FormFlow extends Form` (its metadata has the `Form` constraint too)
+    if !class_table::interface_exists(crate::flow::form_flow::INTERFACE) {
+        class_table::declare_interface(crate::flow::form_flow::INTERFACE, &[FORM_INTERFACE]);
+    }
+    if !class_table::class_exists(crate::flow::form_flow::CLASS) {
+        let mut info = ClassInfo::new(crate::flow::form_flow::CLASS);
+        info.parents = vec![FORM_CLASS.to_owned()];
+        info.interfaces = [
+            crate::flow::form_flow::INTERFACE,
+            "IteratorAggregate",
+            "Traversable",
+            FORM_INTERFACE,
+            "ArrayAccess",
+            "Countable",
+            CLEARABLE_ERRORS_INTERFACE,
+        ]
+        .map(str::to_owned)
+        .to_vec();
+        class_table::declare_class(info);
+    }
     symfony_validator::constraints::register_validator(
         &format!("{}Validator", Form::CLASS),
         FormValidator::create,

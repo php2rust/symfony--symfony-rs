@@ -11,6 +11,7 @@ use std::sync::{Arc, Weak};
 use php_value::{Key, PhpArray, Value};
 
 use crate::exception::{Class, Error};
+use crate::flow::form_flow_builder::FormFlowBuilder;
 use crate::form_builder_interface::FormBuilderRef;
 use crate::form_factory_interface::{FormFactoryInterface, FormFactoryRef};
 use crate::form_registry_interface::FormRegistryRef;
@@ -126,6 +127,13 @@ impl FormFactoryInterface for FormFactory {
         }
         let type_ = self.registry.get_type(type_)?;
         let builder = type_.create_builder(&self.this()?, name, &options)?;
+
+        if let Some(flow_builder) = FormFlowBuilder::of(builder.as_ref()) {
+            flow_builder.set_initial_options(options);
+        }
+
+        // Explicitly call buildForm() in order to be able to override either
+        // createBuilder() or buildForm() in the resolved form type
         type_.build_form(builder.as_ref(), &builder.get_options())?;
         Ok(builder)
     }

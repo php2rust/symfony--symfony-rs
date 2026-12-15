@@ -1,7 +1,9 @@
 //! Port of Symfony\Component\Form\Button.php and SubmitButton.php.
 //!
 //! One `Button` struct is both: a submit button is a `Button` made with
-//! [`Button::submit`], which is clickable (`ClickableInterface`).
+//! [`Button::submit`], which is clickable (`ClickableInterface`). A
+//! `ButtonFlow` (the `SubmitButton` of a form flow) is one made with
+//! [`Button::flow`]: its methods are in `flow::button_flow`.
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
@@ -24,6 +26,24 @@ use crate::form_view::FormViewRef;
 pub const CLASS: &str = "Symfony\\Component\\Form\\Button";
 /// `SubmitButton::class`.
 pub const SUBMIT_CLASS: &str = "Symfony\\Component\\Form\\SubmitButton";
+/// `ButtonFlow::class`.
+pub const FLOW_CLASS: &str = "Symfony\\Component\\Form\\Flow\\ButtonFlow";
+
+/// What a button is: a `Button`, a `SubmitButton` or a `ButtonFlow`
+/// (which is a `SubmitButton` too).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum Kind {
+    Button,
+    Submit,
+    Flow,
+}
+
+impl Kind {
+    /// A `SubmitButton`.
+    pub(crate) fn is_submit(self) -> bool {
+        matches!(self, Self::Submit | Self::Flow)
+    }
+}
 
 /// The message of the methods that would use children.
 const NO_CHILDREN: &str = "Buttons cannot have children.";
@@ -39,13 +59,17 @@ struct State {
     submitted: bool,
     /// `SubmitButton::$clicked`.
     clicked: bool,
+    /// `ButtonFlow::$data`.
+    flow_data: Value,
+    /// `ButtonFlow::$handled`.
+    handled: bool,
 }
 
 /// `Button` (and `SubmitButton`): a form element without data.
 pub struct Button {
     this: Weak<Self>,
     config: FormConfigRef,
-    submit: bool,
+    kind: Kind,
     state: Mutex<State>,
 }
 
@@ -73,18 +97,44 @@ impl Button {
         Self::with_kind(config, true)
     }
 
-    fn with_kind(config: FormConfigRef, submit: bool) -> Arc<Self> {
+    /// `new ButtonFlow($config)`.
+    pub fn flow(config: FormConfigRef) -> Arc<Self> {
         Arc::new_cyclic(|this: &Weak<Self>| Self {
             this: this.clone(),
             config,
-            submit,
+            kind: Kind::Flow,
             state: Mutex::default(),
         })
     }
 
+    fn with_kind(config: FormConfigRef, submit: bool) -> Arc<Self> {
+        let kind = if submit { Kind::Submit } else { Kind::Button };
+        Arc::new_cyclic(|this: &Weak<Self>| Self {
+            this: this.clone(),
+            config,
+            kind,
+            state: Mutex::default(),
+        })
+    }
+
+    /// Whether this is a `ButtonFlow`.
+    pub fn is_flow(&self) -> bool {
+        self.kind == Kind::Flow
+    }
+
+    /// `ButtonFlow::$handled`.
+    pub(crate) fn handled(&self) -> bool {
+        self.state().handled
+    }
+
+    /// `$this->handled = true`.
+    pub(crate) fn set_handled(&self) {
+        self.state().handled = true;
+    }
+
     /// Whether this is a `SubmitButton`.
     pub fn is_submit(&self) -> bool {
-        self.submit
+        self.kind.is_submit()
     }
 
     fn state(&self) -> MutexGuard<'_, State> {
@@ -92,11 +142,30 @@ impl Button {
     }
 
     /// `$this`, as a shared form.
-    fn this(&self) -> Result<FormRef, Error> {
+    pub(crate) fn this(&self) -> Result<FormRef, Error> {
         match self.this.upgrade() {
             Some(this) => Ok(this),
             None => Err(Error::new(Class::Logic, "The button is gone.")),
         }
+    }
+
+    /// `Button::submit()` and `SubmitButton::submit()`.
+    fn submit_as_submit_button(
+        &self,
+        submitted_data: &Value,
+        _clear_missing: bool,
+    ) -> Result<(), Error> {
+        if !self.is_submit() {
+            return self.submit_button();
+        }
+        // SubmitButton::submit()
+        if self.config.get_disabled() {
+            self.state().clicked = false;
+            return Ok(());
+        }
+        self.submit_button()?;
+        self.state().clicked = !matches!(submitted_data, Value::Null);
+        Ok(())
     }
 
     /// `Button::submit()`.
@@ -175,7 +244,7 @@ impl FormInterface for Button {
         Arc::new_cyclic(|this: &Weak<Self>| Self {
             this: this.clone(),
             config: Arc::clone(&self.config),
-            submit: self.submit,
+            kind: self.kind,
             state: Mutex::new(state),
         })
     }
@@ -198,7 +267,12 @@ impl FormInterface for Button {
     }
 
     fn get_view_data(&self) -> Result<Value, Error> {
-        Ok(Value::Null)
+        // ButtonFlow::getViewData(): the submitted data
+        Ok(if self.is_flow() {
+            self.state().flow_data.clone()
+        } else {
+            Value::Null
+        })
     }
 
     fn get_extra_data(&self) -> PhpArray {
@@ -264,18 +338,22 @@ impl FormInterface for Button {
         )
     }
 
-    fn submit(&self, submitted_data: Value, _clear_missing: bool) -> Result<(), Error> {
-        if !self.submit {
-            return self.submit_button();
-        }
-        // SubmitButton::submit()
-        if self.config.get_disabled() {
-            self.state().clicked = false;
+    fn submit(&self, submitted_data: Value, clear_missing: bool) -> Result<(), Error> {
+        if self.is_flow() {
+            // ButtonFlow::submit()
+            if self.is_submitted() {
+                return Ok(()); // ignore double submit
+            }
+
+            self.submit_as_submit_button(&submitted_data, clear_missing)?;
+
+            if self.is_submitted() {
+                self.state().flow_data = submitted_data;
+            }
+
             return Ok(());
         }
-        self.submit_button()?;
-        self.state().clicked = !matches!(submitted_data, Value::Null);
-        Ok(())
+        self.submit_as_submit_button(&submitted_data, clear_missing)
     }
 
     #[expect(
@@ -288,7 +366,6 @@ impl FormInterface for Button {
             None => self.this.upgrade().expect("a button lives in its Arc"),
         }
     }
-
     fn is_root(&self) -> bool {
         self.state().parent.is_none()
     }
@@ -315,11 +392,17 @@ impl FormInterface for Button {
     }
 
     fn is_clicked(&self) -> Option<bool> {
-        self.submit.then(|| self.state().clicked)
+        self.is_submit().then(|| self.state().clicked)
     }
 
     fn class(&self) -> &'static str {
-        if self.submit { SUBMIT_CLASS } else { CLASS }
+        if self.is_flow() {
+            FLOW_CLASS
+        } else if self.is_submit() {
+            SUBMIT_CLASS
+        } else {
+            CLASS
+        }
     }
 
     fn as_any(&self) -> &dyn Any {

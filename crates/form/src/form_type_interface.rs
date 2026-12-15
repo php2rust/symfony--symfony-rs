@@ -103,6 +103,18 @@ pub trait FormTypeInterface: Any + Send + Sync {
         false
     }
 
+    /// `$type instanceof ButtonFlowTypeInterface`: its builder is a
+    /// `ButtonFlowBuilder`.
+    fn is_button_flow_type(&self) -> bool {
+        false
+    }
+
+    /// `$type instanceof FormFlowTypeInterface`: its builder is a
+    /// `FormFlowBuilder`.
+    fn is_flow_type(&self) -> bool {
+        false
+    }
+
     /// The type as `Any`, for `instanceof`.
     fn as_any(&self) -> &dyn Any;
 }

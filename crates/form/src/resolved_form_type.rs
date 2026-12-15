@@ -16,6 +16,7 @@ use symfony_options_resolver::OptionsResolver;
 
 use crate::button_builder::ButtonBuilder;
 use crate::exception::Error;
+use crate::flow::form_flow_builder::FormFlowBuilder;
 use crate::form_builder::FormBuilder;
 use crate::form_builder_interface::{FormBuilderInterface, FormBuilderRef};
 use crate::form_factory_interface::FormFactoryRef;
@@ -84,6 +85,18 @@ impl ResolvedFormType {
         }
         if self.inner_type.is_submit_button_type() {
             return Ok(Arc::new(ButtonBuilder::submit(Some(name), options)?));
+        }
+        if self.inner_type.is_button_flow_type() {
+            return Ok(Arc::new(ButtonBuilder::flow(Some(name), options)?));
+        }
+        if self.inner_type.is_flow_type() {
+            return Ok(FormFlowBuilder::new(
+                Some(name),
+                data_class,
+                Arc::new(EventDispatcher::new()),
+                Arc::clone(factory),
+                options,
+            )?);
         }
         Ok(FormBuilder::new(
             Some(name),
