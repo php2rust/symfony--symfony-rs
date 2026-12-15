@@ -14,6 +14,7 @@ struct ReadmeExample;
 pub mod debug;
 pub mod dependency_injection;
 pub mod event_listener;
+pub mod login_link;
 mod php;
 pub mod resources;
 pub mod security;

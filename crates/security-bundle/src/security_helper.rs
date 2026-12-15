@@ -83,7 +83,7 @@ fn user_authorization_checker_of(
 }
 
 /// A firewall's authenticator manager, as the user authenticator it is.
-fn user_authenticator_of(value: &Value) -> Option<Arc<dyn UserAuthenticatorInterface>> {
+pub(crate) fn user_authenticator_of(value: &Value) -> Option<Arc<dyn UserAuthenticatorInterface>> {
     if let Some(authenticator) = ServiceObject::<dyn UserAuthenticatorInterface>::of(value) {
         return Some(authenticator);
     }

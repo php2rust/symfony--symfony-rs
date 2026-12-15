@@ -48,7 +48,7 @@ DependencyInjection/Security/UserProvider/UserProviderFactoryInterface.php	UserP
 DependencyInjection/SecurityExtension.php	SecurityExtension	855	ported	crates/security-bundle/src/dependency_injection/security_extension.rs
 EventListener/FirewallListener.php	FirewallListener	45	ported	crates/security-bundle/src/event_listener/firewall_listener.rs
 EventListener/VoteListener.php	VoteListener	19	ported	crates/security-bundle/src/event_listener/vote_listener.rs
-LoginLink/FirewallAwareLoginLinkHandler.php	FirewallAwareLoginLinkHandler	28	pending	
+LoginLink/FirewallAwareLoginLinkHandler.php	FirewallAwareLoginLinkHandler	28	ported	crates/security-bundle/src/login_link/firewall_aware_login_link_handler.rs
 RememberMe/DecoratedRememberMeHandler.php	DecoratedRememberMeHandler	23	pending	
 RememberMe/FirewallAwareRememberMeHandler.php	FirewallAwareRememberMeHandler	31	pending	
 Resources/config/collectors.php	-	20	ported	crates/security-bundle/src/resources/config/collectors.rs
@@ -66,10 +66,10 @@ Resources/config/security_role_hierarchy_dump_command.php	-	11	ported	crates/sec
 Resources/config/templating_twig.php	-	18	ported	crates/security-bundle/src/resources/config/templating_twig.rs
 Routing/LogoutRouteLoader.php	LogoutRouteLoader	28	pending	
 Security.php	Security	169	ported	crates/security-bundle/src/security_helper.rs
-Security/FirewallAwareTrait.php	FirewallAwareTrait	29	pending	
+Security/FirewallAwareTrait.php	FirewallAwareTrait	29	ported	crates/security-bundle/src/security/firewall_aware.rs
 Security/FirewallConfig.php	FirewallConfig	72	ported	crates/security-bundle/src/security/firewall_config.rs
 Security/FirewallContext.php	FirewallContext	30	ported	crates/security-bundle/src/security/firewall_context.rs
 Security/FirewallMap.php	FirewallMap	43	ported	crates/security-bundle/src/security/firewall_map.rs
 Security/LazyFirewallContext.php	LazyFirewallContext	59	ported	crates/security-bundle/src/security/lazy_firewall_context.rs
-Security/UserAuthenticator.php	UserAuthenticator	22	pending	
+Security/UserAuthenticator.php	UserAuthenticator	22	ported	crates/security-bundle/src/security/user_authenticator.rs
 SecurityBundle.php	SecurityBundle	85	ported	crates/security-bundle/src/security_bundle.rs
