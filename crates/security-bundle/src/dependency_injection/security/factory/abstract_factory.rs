@@ -75,6 +75,16 @@ fn configured(config: &PhpArray, key: &str) -> Option<String> {
 }
 
 impl AbstractFactory {
+    /// A factory that empties `$options` and the default handler options
+    /// in its constructor (`AccessTokenFactory`).
+    pub fn empty() -> Self {
+        Self {
+            options: PhpArray::new(),
+            default_success_handler_options: PhpArray::new(),
+            default_failure_handler_options: PhpArray::new(),
+        }
+    }
+
     /// `$options`.
     pub const fn options(&self) -> &PhpArray {
         &self.options

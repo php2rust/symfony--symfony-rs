@@ -181,6 +181,12 @@ impl OidcTokenHandler {
         self.enforce_key_usage_verification = enforce_key_usage_verification;
     }
 
+    /// `$enforceKeyUsageVerification`, which upstream's tests read by
+    /// reflection.
+    pub const fn enforce_key_usage_verification(&self) -> bool {
+        self.enforce_key_usage_verification
+    }
+
     /// The key set for a token: the given one, or the discovered keys (by
     /// issuer with several providers).
     fn key_set(&self) -> Result<KeySet, Error> {

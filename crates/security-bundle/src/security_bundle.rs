@@ -31,8 +31,13 @@ use crate::dependency_injection::compiler::{
     RegisterLdapLocatorPass, RegisterTokenUsageTrackingPass, ReplaceDecoratedRememberMeHandlerPass,
     SortFirewallListenersPass,
 };
+use crate::dependency_injection::security::access_token::{
+    CasTokenHandlerFactory, OAuth2TokenHandlerFactory, OidcTokenHandlerFactory,
+    OidcUserInfoTokenHandlerFactory, ServiceTokenHandlerFactory,
+};
 use crate::dependency_injection::security::factory::{
-    FormLoginFactory, HttpBasicFactory, LoginLinkFactory, LoginThrottlingFactory, RememberMeFactory,
+    AccessTokenFactory, FormLoginFactory, HttpBasicFactory, LoginLinkFactory,
+    LoginThrottlingFactory, RememberMeFactory,
 };
 use crate::dependency_injection::security::user_provider::InMemoryFactory;
 
@@ -198,6 +203,13 @@ impl BundleSubclass for SecurityBundle {
         extension.add_authenticator_factory(Arc::new(RememberMeFactory::new()));
         extension.add_authenticator_factory(Arc::new(LoginThrottlingFactory));
         extension.add_authenticator_factory(Arc::new(LoginLinkFactory::new()));
+        extension.add_authenticator_factory(Arc::new(AccessTokenFactory::new(vec![
+            Arc::new(ServiceTokenHandlerFactory),
+            Arc::new(OidcUserInfoTokenHandlerFactory),
+            Arc::new(OidcTokenHandlerFactory),
+            Arc::new(CasTokenHandlerFactory),
+            Arc::new(OAuth2TokenHandlerFactory),
+        ])));
         extension.add_user_provider_factory(Arc::new(InMemoryFactory));
         Ok(Some(Arc::new(extension)))
     }

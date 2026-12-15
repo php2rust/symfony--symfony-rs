@@ -2,5 +2,6 @@
 //!
 //! Upstream: none
 
+pub mod access_token;
 pub mod factory;
 pub mod user_provider;
