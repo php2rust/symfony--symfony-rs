@@ -31,7 +31,13 @@
 // jar); ['disable_reboot']; ['csrf_set', id, value] and ['csrf_has', id]
 // (the CSRF token storage, from a listener of a request to
 // /not-existent, as LogoutTest::callInRequestContext() does);
-// ['jar_get', name] (whether the jar has the cookie).
+// ['jar_get', name] (whether the jar has the cookie); ['jar_cookie', name]
+// (null or the jar's cookie as [path, domain, secure, httpOnly,
+// sameSite]); ['expire', name] (the jar's expire()); ['save_cookie', name]
+// and ['restore_cookie'] (the jar's cookie, set back later);
+// ['change_password'] (UserChangingUserProvider::$changePassword = true,
+// which every scenario starts with false, as RememberMeTest::setUp());
+// ['login_link', path, user, password] and ['request_link'] (below).
 // (scripts/record.sh security-bundle-functional-kernel)
 //
 // The checkout is mounted read-only and the kernel writes
@@ -161,6 +167,45 @@ $cases = [
             ], true],
         ],
     ],
+    'RememberMeTest' => [
+        'scenarios' => [
+            'testRememberMe #0' => ['RememberMe', ['config.yml', 'config_session.yml'], $rememberMe = [
+                ['request', 'POST', '/login', ['_username' => 'johannes', '_password' => 'test'], []],
+                ['request', 'GET', '/profile', [], []],
+                ['expire', 'MOCKSESSID'],
+                ['request', 'GET', '/profile', [], []],
+                ['request', 'GET', '/logout', [], []],
+                ['jar_get', 'REMEMBERME'],
+            ]],
+            'testRememberMe #1' => ['RememberMe', ['config.yml', 'config_persistent.yml'], $rememberMe],
+            'testUserChangeClearsCookie' => ['RememberMe', 'clear_on_change_config.yml', [
+                ['request', 'POST', '/login', ['_username' => 'johannes', '_password' => 'test'], []],
+                ['save_cookie', 'REMEMBERME'],
+                ['change_password'],
+                ['request', 'GET', '/profile', [], []],
+                ['jar_get', 'REMEMBERME'],
+                ['restore_cookie'],
+                ['request', 'GET', '/profile', [], []],
+            ]],
+            'testUserChangeInvalidatesRememberMeCookie #0' => ['RememberMe', 'clear_on_change_config.yml', $invalidates = [
+                ['request', 'POST', '/login', ['_username' => 'johannes', '_password' => 'test'], []],
+                ['jar_get', 'REMEMBERME'],
+                ['expire', 'MOCKSESSID'],
+                ['change_password'],
+                ['request', 'GET', '/profile', [], []],
+                ['jar_get', 'REMEMBERME'],
+            ]],
+            'testUserChangeInvalidatesRememberMeCookie #1' => ['RememberMe', 'clear_on_change_persistent_config.yml', $invalidates],
+            'testUserChangeInvalidatesRememberMeCookie #2' => ['RememberMe', 'clear_on_change_explicit_persistent_config.yml', $invalidates],
+            'testSessionLessRememberMeLogout' => ['RememberMe', 'stateless_config.yml', [
+                ['request', 'POST', '/login', ['_username' => 'johannes', '_password' => 'test'], []],
+                ['expire', session_name()],
+                ['jar_cookie', 'REMEMBERME'],
+                ['request', 'GET', '/logout', [], []],
+                ['jar_get', 'REMEMBERME'],
+            ]],
+        ],
+    ],
 ];
 $testClass = $argv[1] ?? '';
 if (!isset($cases[$testClass])) {
@@ -206,6 +251,10 @@ foreach ($case['scenarios'] ?? [] as $name => $scenario) {
     $_SERVER['APP_RUNTIME_MODE'] = 'web=1';
     $kernel = new AppKernel($varDir, $testCase, $rootConfig, $environment($testCase), $debug);
     $loginLink = null;
+    $savedCookie = null;
+    if (class_exists(Symfony\Bundle\SecurityBundle\Tests\Functional\Bundle\RememberMeBundle\Security\UserChangingUserProvider::class, false)) {
+        Symfony\Bundle\SecurityBundle\Tests\Functional\Bundle\RememberMeBundle\Security\UserChangingUserProvider::$changePassword = false;
+    }
     $kernel->boot();
     $client = $kernel->getContainer()->get('test.client');
     $results = [];
@@ -240,6 +289,26 @@ foreach ($case['scenarios'] ?? [] as $name => $scenario) {
                 break;
             case 'jar_get':
                 $results[] = null !== $client->getCookieJar()->get($step[1]);
+                break;
+            case 'jar_cookie':
+                $c = $client->getCookieJar()->get($step[1]);
+                $results[] = null === $c ? null : [$c->getPath(), $c->getDomain(), $c->isSecure(), $c->isHttpOnly(), $c->getSameSite()];
+                break;
+            case 'expire':
+                $client->getCookieJar()->expire($step[1]);
+                $results[] = null;
+                break;
+            case 'save_cookie':
+                $savedCookie = $client->getCookieJar()->get($step[1]);
+                $results[] = null !== $savedCookie;
+                break;
+            case 'restore_cookie':
+                $client->getCookieJar()->set($savedCookie);
+                $results[] = null;
+                break;
+            case 'change_password':
+                Symfony\Bundle\SecurityBundle\Tests\Functional\Bundle\RememberMeBundle\Security\UserChangingUserProvider::$changePassword = true;
+                $results[] = null;
                 break;
             case 'csrf_set':
             case 'csrf_has':

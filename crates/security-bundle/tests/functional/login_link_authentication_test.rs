@@ -19,7 +19,7 @@ fn testLoginLinkSuccess() {
         let outcomes = run_with(
             case,
             "LoginLink",
-            "config.yml",
+            &["config.yml"],
             true,
             vec![
                 Step::LoginLink("/get-login-link", "weaverryan", "foo"),
@@ -33,9 +33,8 @@ fn testLoginLinkSuccess() {
         };
         assert_eq!(&vec![true, true, true], contains);
         assert_eq!(200, outcomes[1].status());
-        let content =
-            php_value::json::decode_assoc(outcomes[1].content().as_bytes(), 512, false)
-                .expect("JSON content");
+        let content = php_value::json::decode_assoc(outcomes[1].content().as_bytes(), 512, false)
+            .expect("JSON content");
         assert_eq!(
             Value::Array(php_array!["message" => "Welcome weaverryan!"]),
             content

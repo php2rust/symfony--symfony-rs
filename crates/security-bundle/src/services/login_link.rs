@@ -81,6 +81,10 @@ fn handler_value(class: &str, handler: Arc<dyn LoginLinkHandlerInterface>) -> Va
 }
 
 /// Declares to `registry` the constructors of the login link services.
+#[expect(
+    clippy::too_many_lines,
+    reason = "one constructor per class, as the service files list them"
+)]
 pub(super) fn register_classes(registry: &mut ClassRegistry) {
     add(registry, EXPIRED_SIGNATURE_STORAGE, |arguments| {
         let pool = required(

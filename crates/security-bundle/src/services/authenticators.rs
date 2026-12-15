@@ -111,7 +111,11 @@ pub fn entry_point_of(value: &Value) -> Option<Arc<dyn AuthenticationEntryPointI
         .or_else(|| EntryPointObject::of(value))
 }
 
-pub(super) fn http_utils(arguments: &PhpArray, class: &str, position: i64) -> Result<Arc<HttpUtils>> {
+pub(super) fn http_utils(
+    arguments: &PhpArray,
+    class: &str,
+    position: i64,
+) -> Result<Arc<HttpUtils>> {
     required(
         arguments,
         class,
@@ -123,7 +127,9 @@ pub(super) fn http_utils(arguments: &PhpArray, class: &str, position: i64) -> Re
 }
 
 /// An authenticator as an `AuthenticatorInterface`.
-pub(super) fn arc<T: AuthenticatorInterface + 'static>(authenticator: T) -> Arc<dyn AuthenticatorInterface> {
+pub(super) fn arc<T: AuthenticatorInterface + 'static>(
+    authenticator: T,
+) -> Arc<dyn AuthenticatorInterface> {
     Arc::new(authenticator)
 }
 

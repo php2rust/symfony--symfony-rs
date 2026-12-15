@@ -14,5 +14,7 @@ mod login_link_authentication_test;
 mod login_link_bundle;
 mod logout_test;
 mod missing_user_provider_test;
+mod remember_me_bundle;
 mod remember_me_cookie_test;
+mod remember_me_test;
 mod scenario;

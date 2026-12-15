@@ -1,20 +1,26 @@
 //! The constructors of the remember-me services
 //! (`security_authenticator_remember_me.php` and the services
 //! `RememberMeFactory` makes of them): the response listener, the
-//! signature hasher, the signature handler, the firewall-aware handler,
-//! the conditions and remember-me listeners and the authenticator.
+//! signature hasher, the signature and persistent handlers, the cache
+//! token verifier, the firewall-aware handler, the conditions and
+//! remember-me listeners and the authenticator.
 //!
 //! Upstream: none
 
 use std::sync::Arc;
 
 use php_value::{Key, PhpArray, Value};
+use symfony_cache::adapter::SharedAdapter;
+use symfony_cache::dependency_injection::pool_of;
 use symfony_dependency_injection::class_metadata::ClassRegistry;
 use symfony_dependency_injection::service_locator::ServiceLocator;
 use symfony_http_foundation::request_stack_object::RequestStackObject;
 use symfony_http_kernel::exception::Throwable;
 use symfony_http_kernel::services::{arc_of, argument};
 use symfony_property_access::dependency_injection::PropertyAccessorObject;
+use symfony_security_core::authentication::remember_me::{
+    CacheTokenVerifier, TokenProviderInterface, TokenVerifierInterface,
+};
 use symfony_security_core::signature::SignatureHasher;
 use symfony_security_core::signature::signature_hasher::PropertyAccessorRef;
 use symfony_security_http::authentication::authenticator_manager::{
@@ -27,9 +33,10 @@ use symfony_security_http::event_listener::{
     CheckRememberMeConditionsListener, RememberMeListener, check_remember_me_conditions_listener,
     remember_me_listener,
 };
+use symfony_security_http::remember_me::persistent_remember_me_handler;
 use symfony_security_http::remember_me::{
-    RememberMeHandlerInterface, RememberMeOptions, ResponseListener, SignatureRememberMeHandler,
-    response_listener,
+    PersistentRememberMeHandler, RememberMeHandlerInterface, RememberMeOptions, ResponseListener,
+    SignatureRememberMeHandler, response_listener,
 };
 
 use super::login_link::ExpiredSignatureStorageService;
@@ -49,6 +56,22 @@ const SIGNATURE_REMEMBER_ME_HANDLER: &str =
 /// `RememberMeHandlerInterface::class`.
 const REMEMBER_ME_HANDLER_INTERFACE: &str =
     "Symfony\\Component\\Security\\Http\\RememberMe\\RememberMeHandlerInterface";
+
+/// `PersistentRememberMeHandler::class`.
+const PERSISTENT_REMEMBER_ME_HANDLER: &str =
+    "Symfony\\Component\\Security\\Http\\RememberMe\\PersistentRememberMeHandler";
+
+/// `CacheTokenVerifier::class`.
+const CACHE_TOKEN_VERIFIER: &str =
+    "Symfony\\Component\\Security\\Core\\Authentication\\RememberMe\\CacheTokenVerifier";
+
+/// `TokenVerifierInterface::class`.
+const TOKEN_VERIFIER_INTERFACE: &str =
+    "Symfony\\Component\\Security\\Core\\Authentication\\RememberMe\\TokenVerifierInterface";
+
+/// `TokenProviderInterface::class`.
+const TOKEN_PROVIDER_INTERFACE: &str =
+    "Symfony\\Component\\Security\\Core\\Authentication\\RememberMe\\TokenProviderInterface";
 
 /// The interfaces of a remember-me handler service.
 const HANDLER_INTERFACES: &[&str] = &[REMEMBER_ME_HANDLER_INTERFACE];
@@ -181,7 +204,7 @@ pub(super) fn register_classes(registry: &mut ClassRegistry) {
             storage.map(|storage| storage.storage()),
             max_uses,
         )
-            .map_err(|e| super::container_error(&(Arc::new(e) as Throwable)))?;
+        .map_err(|e| super::container_error(&(Arc::new(e) as Throwable)))?;
         Ok(ServiceObject::value(
             SIGNATURE_HASHER,
             &[],
@@ -216,6 +239,86 @@ pub(super) fn register_classes(registry: &mut ClassRegistry) {
             stack,
             options,
             logger(&argument(arguments, 4, "logger")),
+        );
+        Ok(handler_value(class, Arc::new(handler)))
+    });
+    add(registry, CACHE_TOKEN_VERIFIER, |arguments| {
+        let pool = required(
+            arguments,
+            CACHE_TOKEN_VERIFIER,
+            0,
+            "cache",
+            "Psr\\Cache\\CacheItemPoolInterface",
+            pool_of,
+        )?;
+        let ttl = argument(arguments, 1, "outdatedTokenTtl");
+        let ttl = if ttl.is_null() {
+            60
+        } else {
+            php_value::ops::to_int(&ttl)
+        };
+        let prefix = string(arguments, 2, "cacheKeyPrefix")
+            .unwrap_or_else(|| "rememberme-stale-".to_owned());
+        let verifier: Arc<dyn TokenVerifierInterface> = Arc::new(CacheTokenVerifier::with_options(
+            SharedAdapter(pool),
+            ttl,
+            &prefix,
+        ));
+        Ok(ServiceObject::value(
+            CACHE_TOKEN_VERIFIER,
+            &[TOKEN_VERIFIER_INTERFACE],
+            verifier,
+        ))
+    });
+    add(registry, PERSISTENT_REMEMBER_ME_HANDLER, |arguments| {
+        let class = PERSISTENT_REMEMBER_ME_HANDLER;
+        let token_provider = required(
+            arguments,
+            class,
+            0,
+            "tokenProvider",
+            TOKEN_PROVIDER_INTERFACE,
+            ServiceObject::<dyn TokenProviderInterface>::of,
+        )?;
+        let provider = required(
+            arguments,
+            class,
+            1,
+            "userProvider",
+            "Symfony\\Component\\Security\\Core\\User\\UserProviderInterface",
+            user_provider_of,
+        )?;
+        let given = argument(arguments, 2, "requestStack");
+        let stack = RequestStackObject::stack(&given)
+            .ok_or_else(|| super::type_error(class, 2, "requestStack", REQUEST_STACK, &given))?;
+        let options = remember_me_options(&argument(arguments, 3, "options"));
+        let verifier = super::optional(
+            arguments,
+            class,
+            5,
+            "tokenVerifier",
+            TOKEN_VERIFIER_INTERFACE,
+            ServiceObject::<dyn TokenVerifierInterface>::of,
+        )?;
+        let properties = argument(arguments, 6, "signatureProperties");
+        let properties = properties.as_array().map(|properties| {
+            properties
+                .values()
+                .filter_map(Value::to_php_string)
+                .map(|s| s.to_string_lossy().into_owned())
+                .collect()
+        });
+        let accessor = PropertyAccessorObject::of(&argument(arguments, 7, "propertyAccessor"))
+            .map(|accessor| accessor as persistent_remember_me_handler::PropertyAccessorRef);
+        let handler = PersistentRememberMeHandler::new(
+            token_provider,
+            provider,
+            stack,
+            options,
+            logger(&argument(arguments, 4, "logger")),
+            verifier,
+            properties,
+            accessor,
         );
         Ok(handler_value(class, Arc::new(handler)))
     });
