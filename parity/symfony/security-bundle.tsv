@@ -266,13 +266,13 @@ Tests/Functional/LocalizedRoutesAsPathTest.php	LocalizedRoutesAsPathTest::testAc
 Tests/Functional/LocalizedRoutesAsPathTest.php	LocalizedRoutesAsPathTest::testLoginFailureWithLocalizedFailurePath	pending	
 Tests/Functional/LocalizedRoutesAsPathTest.php	LocalizedRoutesAsPathTest::testLoginLogoutProcedure	pending	
 Tests/Functional/LoginLinkAuthenticationTest.php	LoginLinkAuthenticationTest::testLoginLinkSuccess	pending	
-Tests/Functional/LogoutTest.php	LogoutTest::testAccessControlDoesNotApplyOnLogout	pending	
-Tests/Functional/LogoutTest.php	LogoutTest::testCookieClearingOnLogout	pending	
-Tests/Functional/LogoutTest.php	LogoutTest::testCsrfTokensAreClearedOnLogout	pending	
-Tests/Functional/LogoutTest.php	LogoutTest::testEnabledCsrf	pending	
+Tests/Functional/LogoutTest.php	LogoutTest::testAccessControlDoesNotApplyOnLogout	ported	crates/security-bundle/tests/functional/logout_test.rs::testAccessControlDoesNotApplyOnLogout
+Tests/Functional/LogoutTest.php	LogoutTest::testCookieClearingOnLogout	ported	crates/security-bundle/tests/functional/logout_test.rs::testCookieClearingOnLogout
+Tests/Functional/LogoutTest.php	LogoutTest::testCsrfTokensAreClearedOnLogout	ported	crates/security-bundle/tests/functional/logout_test.rs::testCsrfTokensAreClearedOnLogout
+Tests/Functional/LogoutTest.php	LogoutTest::testEnabledCsrf	ported	crates/security-bundle/tests/functional/logout_test.rs::testEnabledCsrf
 Tests/Functional/MissingUserProviderTest.php	MissingUserProviderTest::testUserProviderIsNeeded	ported	crates/security-bundle/tests/functional/missing_user_provider_test.rs::testUserProviderIsNeeded
-Tests/Functional/RememberMeCookieTest.php	RememberMeCookieTest::testRememberMeCookieDefaults	pending	
-Tests/Functional/RememberMeCookieTest.php	RememberMeCookieTest::testSessionRememberMeSecureCookieFlagAuto	pending	
+Tests/Functional/RememberMeCookieTest.php	RememberMeCookieTest::testRememberMeCookieDefaults	ported	crates/security-bundle/tests/functional/remember_me_cookie_test.rs::testRememberMeCookieDefaults
+Tests/Functional/RememberMeCookieTest.php	RememberMeCookieTest::testSessionRememberMeSecureCookieFlagAuto	ported	crates/security-bundle/tests/functional/remember_me_cookie_test.rs::testSessionRememberMeSecureCookieFlagAuto
 Tests/Functional/RememberMeTest.php	RememberMeTest::testRememberMe	pending	
 Tests/Functional/RememberMeTest.php	RememberMeTest::testSessionLessRememberMeLogout	pending	
 Tests/Functional/RememberMeTest.php	RememberMeTest::testUserChangeClearsCookie	pending	
