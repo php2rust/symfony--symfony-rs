@@ -5,7 +5,7 @@
 
 mod access_token_bundle;
 mod access_token_test;
-mod app;
+pub mod app;
 mod authentication_commencing_test;
 mod authenticator_bundle;
 mod authenticator_test;

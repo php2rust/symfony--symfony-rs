@@ -1074,6 +1074,31 @@ impl psr_container::ContainerInterface for Container {
     }
 }
 
+/// Declares to `registry` the constructor of `Container`: `new
+/// Container()`, an empty container (as a service, such as the
+/// `.service_subscriber.fallback_container` of a container builder a test
+/// gets services from). A parameter bag argument is not supported: it
+/// must be `null`.
+pub fn register_classes(registry: &mut crate::class_metadata::ClassRegistry) {
+    let class = registry.class(CONTAINER_CLASS).map_or_else(
+        || crate::class_metadata::ClassMetadata::class(CONTAINER_CLASS),
+        |c| (*c).clone(),
+    );
+    registry.add_class(class.with_constructor(|arguments| {
+        let bag = arguments
+            .get(&php_value::Key::Int(0))
+            .or_else(|| arguments.get(&php_value::Key::from("parameterBag")))
+            .unwrap_or(&Value::Null);
+        if !bag.is_null() {
+            return Err(Error::logic(format!(
+                "Creating an instance of \"{CONTAINER_CLASS}\" with a parameter bag is not supported; the bag must be null."
+            )));
+        }
+        let container: Arc<dyn php_value::value::PhpObject> = Container::new(None);
+        Ok(Value::Object(container))
+    }));
+}
+
 #[cfg(test)]
 mod tests {
     #![allow(clippy::unwrap_used)]
