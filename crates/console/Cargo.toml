@@ -40,6 +40,8 @@ getrandom = "0.4"
 # feature reaches console through config and yaml).
 pure-magic = "=0.5.2"
 magic-db = "=0.7.2"
+# ProcessHelper runs programs with symfony/process.
+symfony-process = { path = "../process" }
 # Helper\Dumper's CliDumper, when symfony/var-dumper is installed.
 symfony-var-dumper = { path = "../var-dumper", optional = true }
 

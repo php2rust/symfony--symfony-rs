@@ -78,10 +78,12 @@ use crate::event::console_terminate_event::ConsoleTerminateEvent;
 use crate::event::event_output::EventOutput;
 use crate::exception::{ConsoleError, Result};
 use crate::formatter::output_formatter::OutputFormatter;
+use crate::helper::debug_formatter_helper::DebugFormatterHelper;
 use crate::helper::descriptor_helper::DescriptorHelper;
 use crate::helper::formatter_helper::FormatterHelper;
 use crate::helper::helper::Helper;
 use crate::helper::helper_set::HelperSet;
+use crate::helper::process_helper::ProcessHelper;
 use crate::helper::question_helper::QuestionHelper;
 use crate::input::SuggestedValues;
 use crate::input::input::Input;
@@ -2586,11 +2588,13 @@ pub fn default_input_definition(default_command: &str) -> Result<InputDefinition
     ])
 }
 
-/// `getDefaultHelperSet()`: the formatter and question helpers. PHP's
-/// set also has `DebugFormatterHelper` and `ProcessHelper` (not ported).
+/// `getDefaultHelperSet()`: the formatter, debug formatter, process and
+/// question helpers.
 pub fn default_helper_set() -> Arc<HelperSet> {
     Arc::new(HelperSet::new(vec![
         (None, Arc::new(FormatterHelper)),
+        (None, Arc::new(DebugFormatterHelper::new())),
+        (None, Arc::new(ProcessHelper::new())),
         (None, Arc::new(QuestionHelper::new())),
     ]))
 }

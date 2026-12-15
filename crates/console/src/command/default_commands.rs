@@ -8,8 +8,9 @@
 //! itself or its application is running, so it hands itself to the
 //! descriptor (`descriptor::descriptor::with_command`). `_complete`
 //! runs; its debug log (`SYMFONY_COMPLETION_DEBUG`) writes an error as
-//! its class and message (no trace). Running `completion` is refused: it
-//! needs Process (M7).
+//! its class and message (no trace). Running `completion` is refused:
+//! not ported (it prints upstream's shell scripts; no upstream test runs
+//! it).
 //! `help`'s and `list`'s closures read the application that
 //! `setApplication()` gave (`CommandHandler::set_application`).
 //!

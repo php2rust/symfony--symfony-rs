@@ -2555,6 +2555,7 @@ dependencies = [
  "symfony-event-dispatcher-contracts",
  "symfony-filesystem",
  "symfony-finder",
+ "symfony-process",
  "symfony-stopwatch",
  "symfony-string",
  "symfony-type-info",

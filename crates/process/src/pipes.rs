@@ -3,8 +3,11 @@
 //! process, writing its input and reading its outputs.
 //!
 //! PHP makes the pipes non-blocking and polls them with
-//! `stream_select()`. Here a reader thread per output pipe sends what it
-//! reads to one channel, and a writer thread writes the input; the
+//! `stream_select()`. Here a reader thread polls the output pipes
+//! (`poll()`), reads the ready ones in descriptor order as PHP does
+//! (standard output, then standard error, so output written before an
+//! error output is read first) and sends what it reads to one channel;
+//! a writer thread writes the input; the
 //! process reads the channel when PHP would poll (`readAndWrite()`), with
 //! the same 0.2 second wait (`Process::TIMEOUT_PRECISION`) when it
 //! blocks. So output reaches callbacks at the same points as in PHP. The
@@ -21,6 +24,7 @@
 use std::collections::BTreeMap;
 use std::fs::{File, OpenOptions};
 use std::io::{Read, Write};
+use std::os::fd::AsFd;
 use std::process::Stdio;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::mpsc::{self, Receiver, Sender};
@@ -43,6 +47,54 @@ const CHUNK_SIZE_I64: i64 = 16384;
 /// `Process::TIMEOUT_PRECISION` (0.2 seconds): how long a blocking read
 /// waits.
 const TIMEOUT_PRECISION: Duration = Duration::from_millis(200);
+
+/// An output pipe the reader thread polls.
+trait OutputPipe: Read + AsFd + Send {}
+
+impl<T: Read + AsFd + Send> OutputPipe for T {}
+
+/// The reader thread: polls the output pipes and reads the ready ones in
+/// descriptor order, until each is at its end.
+fn read_outputs(mut readers: Vec<(usize, Box<dyn OutputPipe>)>, tx: &Sender<Event>) {
+    use rustix::event::{PollFd, PollFlags, poll};
+
+    let mut buffer = vec![0; CHUNK_SIZE];
+    while !readers.is_empty() {
+        let ready: Vec<bool> = {
+            let mut fds: Vec<PollFd<'_>> = readers
+                .iter()
+                .map(|(_, reader)| PollFd::new(reader, PollFlags::IN))
+                .collect();
+            match poll(&mut fds, None) {
+                Ok(_) => {}
+                Err(rustix::io::Errno::INTR) => continue,
+                Err(_) => break,
+            }
+            fds.iter().map(|fd| !fd.revents().is_empty()).collect()
+        };
+        let mut closed = Vec::new();
+        for (index, (fd, reader)) in readers.iter_mut().enumerate() {
+            if !ready.get(index).copied().unwrap_or_default() {
+                continue;
+            }
+            match reader.read(&mut buffer) {
+                Ok(0) | Err(_) => closed.push(index),
+                Ok(n) => {
+                    if tx.send(Event::Data(*fd, buffer[..n].to_vec())).is_err() {
+                        return;
+                    }
+                }
+            }
+        }
+        for index in closed.into_iter().rev() {
+            let (fd, _) = readers.remove(index);
+            let _ = tx.send(Event::Eof(fd));
+        }
+    }
+    for (fd, _) in readers {
+        let _ = tx.send(Event::Eof(fd));
+    }
+}
 
 /// What the reader and writer threads tell the process.
 enum Event {
@@ -195,7 +247,7 @@ impl Pipes {
     pub fn attach(&mut self, child: &mut std::process::Child, descriptors_master: Option<File>) {
         let (events_tx, events_rx) = mpsc::channel();
         let mut stdin: Option<Box<dyn Write + Send>> = None;
-        let mut readers: Vec<(usize, Box<dyn Read + Send>)> = Vec::new();
+        let mut readers: Vec<(usize, Box<dyn OutputPipe>)> = Vec::new();
         if let Some(master) = descriptors_master {
             if let Ok(writer) = master.try_clone() {
                 stdin = Some(Box::new(writer));
@@ -211,23 +263,12 @@ impl Pipes {
         if let Some(pipe) = child.stderr.take() {
             readers.push((2, Box::new(pipe)));
         }
-        for (fd, mut reader) in readers {
-            self.open[fd] = true;
+        for (fd, _) in &readers {
+            self.open[*fd] = true;
+        }
+        if !readers.is_empty() {
             let tx = events_tx.clone();
-            thread::spawn(move || {
-                let mut buffer = vec![0; CHUNK_SIZE];
-                loop {
-                    match reader.read(&mut buffer) {
-                        Ok(0) | Err(_) => break,
-                        Ok(n) => {
-                            if tx.send(Event::Data(fd, buffer[..n].to_vec())).is_err() {
-                                return;
-                            }
-                        }
-                    }
-                }
-                let _ = tx.send(Event::Eof(fd));
-            });
+            thread::spawn(move || read_outputs(readers, &tx));
         }
         if let Some(mut writer) = stdin {
             let (tx, rx) = mpsc::channel::<WriteMessage>();
