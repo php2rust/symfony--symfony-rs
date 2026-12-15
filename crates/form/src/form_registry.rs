@@ -37,16 +37,16 @@ pub fn register_type(class: &str, constructor: TypeConstructor) {
 }
 
 /// The core types that are ported, which `new $name()` can make.
-const BUILT_IN: [(&str, TypeConstructor); 25] = {
+const BUILT_IN: [(&str, TypeConstructor); 28] = {
     use crate::extension::core::types::{
         ButtonType, CheckboxType, ChoiceType, CollectionType, ColorType, CountryType, CurrencyType,
-        EmailType, FileType, FormType, HiddenType, LanguageType, LocaleType, PasswordType,
-        RadioType, RangeType, RepeatedType, ResetType, SearchType, SubmitType, TelType, TextType,
-        TextareaType, TimezoneType, UrlType, button_type, checkbox_type, choice_type,
-        collection_type, color_type, country_type, currency_type, email_type, file_type, form_type,
-        hidden_type, language_type, locale_type, password_type, radio_type, range_type,
-        repeated_type, reset_type, search_type, submit_type, tel_type, text_type, textarea_type,
-        timezone_type, url_type,
+        EmailType, EnumType, FileType, FormType, HiddenType, LanguageType, LocaleType,
+        PasswordType, RadioType, RangeType, RepeatedType, ResetType, SearchType, SubmitType,
+        TelType, TextType, TextareaType, TimezoneType, UlidType, UrlType, UuidType, button_type,
+        checkbox_type, choice_type, collection_type, color_type, country_type, currency_type,
+        email_type, enum_type, file_type, form_type, hidden_type, language_type, locale_type,
+        password_type, radio_type, range_type, repeated_type, reset_type, search_type, submit_type,
+        tel_type, text_type, textarea_type, timezone_type, ulid_type, url_type, uuid_type,
     };
     [
         (form_type::CLASS, || Arc::new(FormType::default())),
@@ -74,6 +74,9 @@ const BUILT_IN: [(&str, TypeConstructor); 25] = {
         (url_type::CLASS, || Arc::new(UrlType)),
         (color_type::CLASS, || Arc::new(ColorType::default())),
         (repeated_type::CLASS, || Arc::new(RepeatedType)),
+        (uuid_type::CLASS, || Arc::new(UuidType)),
+        (ulid_type::CLASS, || Arc::new(UlidType)),
+        (enum_type::CLASS, || Arc::new(EnumType)),
     ]
 };
 

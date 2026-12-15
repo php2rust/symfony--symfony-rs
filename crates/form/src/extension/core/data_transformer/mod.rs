@@ -17,6 +17,8 @@ pub mod date_time_to_timestamp_transformer;
 pub mod date_time_zone_to_string_transformer;
 pub mod intl_time_zone_to_string_transformer;
 pub mod string_to_float_transformer;
+pub mod ulid_to_string_transformer;
+pub mod uuid_to_string_transformer;
 pub mod value_to_duplicates_transformer;
 pub mod week_to_array_transformer;
 
@@ -35,5 +37,7 @@ pub use date_time_to_timestamp_transformer::DateTimeToTimestampTransformer;
 pub use date_time_zone_to_string_transformer::DateTimeZoneToStringTransformer;
 pub use intl_time_zone_to_string_transformer::IntlTimeZoneToStringTransformer;
 pub use string_to_float_transformer::StringToFloatTransformer;
+pub use ulid_to_string_transformer::UlidToStringTransformer;
+pub use uuid_to_string_transformer::UuidToStringTransformer;
 pub use value_to_duplicates_transformer::ValueToDuplicatesTransformer;
 pub use week_to_array_transformer::WeekToArrayTransformer;
