@@ -36,13 +36,60 @@ pub fn factory() -> Result<FormFactoryRef> {
     Ok(factory)
 }
 
+/// The type a test class creates in `createForm()`, with the options the
+/// class adds (`$options + [...]`).
+pub trait TestedType: Copy {
+    /// The type class.
+    fn class(self) -> &'static str;
+
+    /// `$options` with the options the test class adds.
+    fn options(self, options: PhpArray) -> PhpArray {
+        options
+    }
+}
+
+impl TestedType for &'static str {
+    fn class(self) -> &'static str {
+        self
+    }
+}
+
+/// A type whose `createForm()` adds `defaults` to the options
+/// (`$options + $defaults`).
+#[derive(Debug, Clone, Copy)]
+pub struct WithDefaults {
+    /// The type class.
+    pub class: &'static str,
+    /// The added options.
+    pub defaults: fn() -> PhpArray,
+}
+
+impl TestedType for WithDefaults {
+    fn class(self) -> &'static str {
+        self.class
+    }
+
+    fn options(self, mut options: PhpArray) -> PhpArray {
+        for (key, value) in (self.defaults)().iter() {
+            if options.get(key).is_none() {
+                options.insert(key.clone(), value.clone());
+            }
+        }
+        options
+    }
+}
+
 /// `createForm($options)`: `$this->factory->create($type, null, $options)`.
 ///
 /// # Errors
 ///
 /// When the form cannot be created.
-pub fn create_form(tested_type: &str, options: PhpArray) -> Result<FormRef> {
-    Ok(factory()?.create(tested_type, Value::Null, options)?)
+pub fn create_form(tested_type: impl TestedType, options: PhpArray) -> Result<FormRef> {
+    Ok(factory()?.create(
+        tested_type.class(),
+        Value::Null,
+        tested_type.options(options),
+    )?)
 }
 
 /// `['validation_groups' => $groups]`.
@@ -59,7 +106,7 @@ fn option(form: &FormRef) -> Value {
 }
 
 /// `testValidationGroupNullByDefault()`.
-pub fn test_validation_group_null_by_default(tested_type: &str) -> Result {
+pub fn test_validation_group_null_by_default(tested_type: impl TestedType) -> Result {
     let form = create_form(tested_type, PhpArray::new())?;
 
     assert!(option(&form).is_null());
@@ -67,7 +114,7 @@ pub fn test_validation_group_null_by_default(tested_type: &str) -> Result {
 }
 
 /// `testValidationGroupsTransformedToArray()`.
-pub fn test_validation_groups_transformed_to_array(tested_type: &str) -> Result {
+pub fn test_validation_groups_transformed_to_array(tested_type: impl TestedType) -> Result {
     let form = create_form(tested_type, validation_groups(Value::from("group")))?;
 
     assert_equals(&Value::Array(list!["group"]), &option(&form));
@@ -75,7 +122,7 @@ pub fn test_validation_groups_transformed_to_array(tested_type: &str) -> Result 
 }
 
 /// `testValidationGroupsCanBeSetToArray()`.
-pub fn test_validation_groups_can_be_set_to_array(tested_type: &str) -> Result {
+pub fn test_validation_groups_can_be_set_to_array(tested_type: impl TestedType) -> Result {
     let form = create_form(
         tested_type,
         validation_groups(Value::Array(list!["group1", "group2"])),
@@ -86,7 +133,7 @@ pub fn test_validation_groups_can_be_set_to_array(tested_type: &str) -> Result {
 }
 
 /// `testValidationGroupsCanBeSetToFalse()`.
-pub fn test_validation_groups_can_be_set_to_false(tested_type: &str) -> Result {
+pub fn test_validation_groups_can_be_set_to_false(tested_type: impl TestedType) -> Result {
     let form = create_form(tested_type, validation_groups(Value::from(false)))?;
 
     assert_equals(&Value::Array(PhpArray::new()), &option(&form));
@@ -95,7 +142,7 @@ pub fn test_validation_groups_can_be_set_to_false(tested_type: &str) -> Result {
 
 /// `testValidationGroupsCanBeSetToCallback()`: the test method itself
 /// (`$this->testValidationGroupsCanBeSetToCallback(...)`) is the callback.
-pub fn test_validation_groups_can_be_set_to_callback(tested_type: &str) -> Result {
+pub fn test_validation_groups_can_be_set_to_callback(tested_type: impl TestedType) -> Result {
     let callback = Callable::new(|_| Ok(Value::Null)).to_value();
     let form = create_form(tested_type, validation_groups(callback))?;
 
@@ -104,7 +151,7 @@ pub fn test_validation_groups_can_be_set_to_callback(tested_type: &str) -> Resul
 }
 
 /// `testValidationGroupsCanBeSetToClosure()`.
-pub fn test_validation_groups_can_be_set_to_closure(tested_type: &str) -> Result {
+pub fn test_validation_groups_can_be_set_to_closure(tested_type: impl TestedType) -> Result {
     let closure = Callable::new(|_form| Ok(Value::Null)).to_value();
     let form = create_form(tested_type, validation_groups(closure))?;
 
@@ -113,7 +160,7 @@ pub fn test_validation_groups_can_be_set_to_closure(tested_type: &str) -> Result
 }
 
 /// `testValidationGroupsCanBeSetToGroupSequence()`.
-pub fn test_validation_groups_can_be_set_to_group_sequence(tested_type: &str) -> Result {
+pub fn test_validation_groups_can_be_set_to_group_sequence(tested_type: impl TestedType) -> Result {
     let sequence = Value::new_object(GroupSequence::new(["group1", "group2"]));
     let form = create_form(tested_type, validation_groups(sequence))?;
 
@@ -128,7 +175,7 @@ pub fn test_validation_groups_can_be_set_to_group_sequence(tested_type: &str) ->
 
 /// `assertSame($message, $form->getConfig()->getOption('invalid_message'))`
 /// of each type's `testInvalidMessage()`.
-pub fn test_invalid_message(tested_type: &str, message: &str) -> Result {
+pub fn test_invalid_message(tested_type: impl TestedType, message: &str) -> Result {
     let form = create_form(tested_type, PhpArray::new())?;
 
     assert_eq!(

@@ -1,9 +1,5 @@
 //! Port of Symfony\Component\Form\Extension\Core\Type\DateIntervalType.php.
 //!
-//! The `integer` widget needs `IntegerType` and the
-//! `IntegerToLocalizedStringTransformer`, which are not ported: with it,
-//! `buildForm()` throws a `LogicException`.
-//!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
 //! Upstream: symfony/form Extension/Core/Type/DateIntervalType.php
@@ -14,10 +10,13 @@ use std::sync::Arc;
 use php_value::{Key, PhpArray, Value};
 use symfony_options_resolver::{DefaultValue, OptionClosure, OptionsResolver};
 
-use super::{array_option, checkbox_type, choice_type, option, resolver_error, text_type};
+use super::{
+    array_option, checkbox_type, choice_type, integer_type, option, resolver_error, text_type,
+};
 use crate::exception::{Class, Error};
 use crate::extension::core::data_transformer::{
     DateIntervalToArrayTransformer, DateIntervalToStringTransformer,
+    IntegerToLocalizedStringTransformer,
 };
 use crate::form_builder_interface::{BuilderChild, FormBuilderInterface};
 use crate::form_interface::FormRef;
@@ -29,9 +28,6 @@ use crate::reversed_transformer::ReversedTransformer;
 /// `DateIntervalType::class`.
 pub const CLASS: &str = "Symfony\\Component\\Form\\Extension\\Core\\Type\\DateIntervalType";
 
-/// `IntegerType::class`.
-const INTEGER_TYPE: &str = "Symfony\\Component\\Form\\Extension\\Core\\Type\\IntegerType";
-
 /// `TIME_PARTS`.
 const TIME_PARTS: [&str; 7] = [
     "years", "months", "weeks", "days", "hours", "minutes", "seconds",
@@ -41,7 +37,7 @@ const TIME_PARTS: [&str; 7] = [
 fn widget_type(widget: &str) -> Option<&'static str> {
     match widget {
         "text" => Some(text_type::CLASS),
-        "integer" => Some(INTEGER_TYPE),
+        "integer" => Some(integer_type::CLASS),
         "choice" => Some(choice_type::CLASS),
         _ => None,
     }
@@ -112,13 +108,15 @@ fn add_children(
                     .unwrap_or(Value::Null),
             );
         }
-        if widget == "integer" {
-            return Err(Error::new(
-                Class::Logic,
-                "The \"integer\" widget needs IntegerType, which is not ported.",
-            ));
-        }
         let child_form = builder.create(part, widget_type(widget), child_options)?;
+        if widget == "integer" {
+            child_form.add_model_transformer(
+                Arc::new(ReversedTransformer::new(Arc::new(
+                    IntegerToLocalizedStringTransformer::default(),
+                ))),
+                false,
+            )?;
+        }
         builder.add(BuilderChild::Builder(child_form), None, PhpArray::new())?;
     }
     if flag(options, "with_invert") {

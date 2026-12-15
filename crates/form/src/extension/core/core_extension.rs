@@ -4,9 +4,9 @@
 //! `TextareaType`, `PasswordType`, `RangeType`, `ButtonType`, `SubmitType`,
 //! `ResetType`, `CollectionType`, `FileType`, `CheckboxType`, `RadioType`,
 //! `ChoiceType`, `CountryType`, `CurrencyType`, `DateIntervalType`,
-//! `LanguageType`,
-//! `LocaleType` and `TimezoneType`. The other types join as they are
-//! ported.
+//! `LanguageType`, `LocaleType`, `TimezoneType`, `IntegerType`,
+//! `MoneyType`, `NumberType` and `PercentType`. The other types join as
+//! they are ported.
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
@@ -25,6 +25,7 @@ use crate::choice_list::factory::property_access_decorator::{
     PropertyAccessDecorator, PropertyAccessorRef,
 };
 use crate::exception::Error;
+use crate::extension::core::types;
 use crate::extension::core::types::{
     ButtonType, CheckboxType, ChoiceType, CollectionType, ColorType, CountryType, CurrencyType,
     DateIntervalType, EmailType, FileType, FormType, HiddenType, LanguageType, LocaleType,
@@ -113,6 +114,15 @@ impl ExtensionLoader for CoreLoader {
             Arc::new(UrlType),
             Arc::new(ColorType::new(self.translator.clone())),
             Arc::new(RepeatedType),
+            Arc::new(types::IntegerType),
+            Arc::new(types::MoneyType),
+            Arc::new(types::NumberType),
+            Arc::new(types::PercentType),
+            Arc::new(types::DateType),
+            Arc::new(types::DateTimeType),
+            Arc::new(types::TimeType),
+            Arc::new(types::BirthdayType),
+            Arc::new(types::WeekType),
             Arc::new(flow::ButtonFlowType),
             Arc::new(flow::FinishFlowType),
             Arc::new(flow::NavigatorFlowType),

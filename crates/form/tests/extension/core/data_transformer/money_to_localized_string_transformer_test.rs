@@ -1,0 +1,126 @@
+//! Port of MoneyToLocalizedStringTransformerTest.php.
+//!
+//! `IntlTestHelper::requireFullIntl()` passes: the formatter has the full
+//! locale data. `setlocale()` does not change how PHP 8 writes a float, so
+//! `testValidNumericValuesWithNonDotDecimalPointCharacter` sets no C
+//! locale.
+//!
+//! Upstream: symfony/form Tests/Extension/Core/DataTransformer/MoneyToLocalizedStringTransformerTest.php
+
+use php_intl::Locale;
+use php_intl_format::NumberFormatter;
+use php_value::Value;
+use symfony_form::DataTransformerInterface;
+use symfony_form::exception::Error;
+use symfony_form::extension::core::data_transformer::MoneyToLocalizedStringTransformer;
+
+use crate::common::{assert_equals, assert_exception};
+
+/// `new MoneyToLocalizedStringTransformer($scale, null, $roundingMode,
+/// 100)`.
+fn divisor_100(
+    scale: Option<i64>,
+    rounding_mode: Option<i32>,
+) -> MoneyToLocalizedStringTransformer {
+    MoneyToLocalizedStringTransformer::new(scale, None, rounding_mode, Some(100), None, None)
+}
+
+/// `new MoneyToLocalizedStringTransformer()`.
+fn transformer() -> MoneyToLocalizedStringTransformer {
+    MoneyToLocalizedStringTransformer::new(None, None, None, None, None, None)
+}
+
+#[test]
+fn testTransform() -> Result<(), Error> {
+    Locale::set_default("de_AT");
+    assert_equals(
+        &Value::from("1,23"),
+        &divisor_100(None, None).transform(&Value::Int(123))?,
+    );
+    Ok(())
+}
+
+#[test]
+fn testTransformExpectsNumeric() {
+    assert_exception(
+        "TransformationFailedException",
+        divisor_100(None, None).transform(&Value::from("abcd")),
+    );
+}
+
+#[test]
+fn testTransformEmptyString() -> Result<(), Error> {
+    assert!(Value::from("").identical(&divisor_100(None, None).transform(&Value::from(""))?));
+    Ok(())
+}
+
+#[test]
+fn testTransformEmpty() -> Result<(), Error> {
+    assert!(Value::from("").identical(&transformer().transform(&Value::Null)?));
+    Ok(())
+}
+
+#[test]
+fn testReverseTransform() -> Result<(), Error> {
+    Locale::set_default("de_AT");
+    assert_equals(
+        &Value::Int(123),
+        &divisor_100(None, None).reverse_transform(&Value::from("1,23"))?,
+    );
+    Ok(())
+}
+
+#[test]
+fn testReverseTransformExpectsString() {
+    assert_exception(
+        "TransformationFailedException",
+        divisor_100(None, None).reverse_transform(&Value::Int(12345)),
+    );
+}
+
+#[test]
+fn testReverseTransformEmpty() -> Result<(), Error> {
+    assert!(matches!(
+        transformer().reverse_transform(&Value::from(""))?,
+        Value::Null
+    ));
+    Ok(())
+}
+
+#[test]
+fn testFloatToIntConversionMismatchOnReverseTransform() -> Result<(), Error> {
+    let transformer = divisor_100(None, None);
+    Locale::set_default("de_AT");
+    let result = match transformer.reverse_transform(&Value::from("36,55"))? {
+        Value::Float(float) => php_value::numeric::float_to_int(float),
+        Value::Int(int) => int,
+        other => panic!("{other:?}"),
+    };
+    assert_eq!(3655, result);
+    Ok(())
+}
+
+#[test]
+fn testFloatToIntConversionMismatchOnTransform() -> Result<(), Error> {
+    let transformer = divisor_100(None, Some(NumberFormatter::ROUND_DOWN));
+    Locale::set_default("de_AT");
+    assert!(Value::from("10,20").identical(&transformer.transform(&Value::Int(1020))?));
+    Ok(())
+}
+
+#[test]
+fn testValidNumericValuesWithNonDotDecimalPointCharacter() -> Result<(), Error> {
+    let transformer = divisor_100(Some(4), None);
+    Locale::set_default("de_AT");
+    assert!(Value::from("0,0035").identical(&transformer.transform(&Value::Float(12.0 / 34.0))?));
+    Ok(())
+}
+
+#[test]
+fn testHighIntNumberConversion() {
+    let transformer = divisor_100(Some(4), None);
+    assert_exception(
+        "TransformationFailedException",
+        transformer.reverse_transform(&Value::Float(111_111_111_111_111_110.00)),
+    );
+}

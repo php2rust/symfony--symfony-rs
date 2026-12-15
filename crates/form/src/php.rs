@@ -504,3 +504,76 @@ pub fn date_interval_of(value: &Value) -> Option<&php_value::date_interval::Date
         .as_object()?
         .downcast_ref::<php_value::date_interval::DateInterval>()
 }
+
+/// An error of the intl classes, as PHP throws it: `IntlException` or
+/// `ValueError`. A call this port does not do is a `RuntimeException`.
+pub fn intl_error(error: php_intl_format::Error) -> Error {
+    match error {
+        php_intl_format::Error::IntlException(message) => {
+            Error::php(Thrown::new("IntlException", message, 0))
+        }
+        php_intl_format::Error::ValueError(message) => {
+            Error::php(Thrown::new("ValueError", message, 0))
+        }
+        php_intl_format::Error::Unsupported(message) => {
+            Error::new(crate::exception::Class::Runtime, message)
+        }
+    }
+}
+
+#[expect(clippy::float_cmp, reason = "PHP compares the doubles exactly")]
+/// PHP 8.4 `round($value, 0, $mode)` for `PHP_ROUND_HALF_UP` (1),
+/// `PHP_ROUND_HALF_DOWN` (2) and `PHP_ROUND_HALF_EVEN` (3).
+pub fn round_half(value: f64, mode: i32) -> f64 {
+    if !value.is_finite() {
+        return value;
+    }
+    let integral = value.trunc();
+    if integral == value || integral.abs() >= 1e16 {
+        return value;
+    }
+    let edge = integral.abs() + 0.5;
+    let magnitude = value.abs();
+    let away = match mode {
+        2 => magnitude > edge,
+        3 => magnitude > edge || (magnitude == edge && (integral % 2.0).abs() == 1.0),
+        _ => magnitude >= edge,
+    };
+    if away {
+        integral + 1.0_f64.copysign(value)
+    } else {
+        integral
+    }
+}
+
+/// PHP's `HALF_UP` round mode.
+pub const PHP_ROUND_HALF_UP: i32 = 1;
+/// PHP's `HALF_DOWN` round mode.
+pub const PHP_ROUND_HALF_DOWN: i32 = 2;
+/// PHP's `HALF_EVEN` round mode.
+pub const PHP_ROUND_HALF_EVEN: i32 = 3;
+
+/// `mb_strlen(substr($text, 0, $offset), 'UTF-8')`: the characters
+/// before a byte offset (a partial character counts as one).
+pub fn byte_offset_to_chars(text: &str, offset: i64) -> usize {
+    let bytes = text.as_bytes();
+    let end = usize::try_from(offset.max(0))
+        .unwrap_or(usize::MAX)
+        .min(bytes.len());
+    bytes[..end].iter().filter(|&&b| (b & 0xc0) != 0x80).count()
+}
+
+/// `trim($text, $characters)`: the bytes of `characters` cut from both
+/// ends.
+pub fn trim_bytes(text: &str, characters: &[u8]) -> String {
+    let bytes = text.as_bytes();
+    let start = bytes
+        .iter()
+        .position(|b| !characters.contains(b))
+        .unwrap_or(bytes.len());
+    let end = bytes
+        .iter()
+        .rposition(|b| !characters.contains(b))
+        .map_or(start, |p| p + 1);
+    String::from_utf8_lossy(&bytes[start..end.max(start)]).into_owned()
+}
