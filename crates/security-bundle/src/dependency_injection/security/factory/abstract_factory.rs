@@ -75,9 +75,28 @@ fn configured(config: &PhpArray, key: &str) -> Option<String> {
 }
 
 impl AbstractFactory {
+    /// A factory that empties `$options` and the default handler options
+    /// in its constructor (`AccessTokenFactory`).
+    pub fn empty() -> Self {
+        Self {
+            options: PhpArray::new(),
+            default_success_handler_options: PhpArray::new(),
+            default_failure_handler_options: PhpArray::new(),
+        }
+    }
+
     /// `$options`.
     pub const fn options(&self) -> &PhpArray {
         &self.options
+    }
+
+    /// `array_merge($defaultSuccessHandlerOptions, $defaultFailureHandlerOptions)`.
+    pub fn handler_options(&self) -> PhpArray {
+        let mut merged = self.default_success_handler_options.clone();
+        for (key, value) in self.default_failure_handler_options.iter() {
+            merged.insert(key.clone(), value.clone());
+        }
+        merged
     }
 
     /// `addOption($name, $default)`.

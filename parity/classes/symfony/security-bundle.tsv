@@ -18,14 +18,14 @@ DependencyInjection/Compiler/RegisterTokenUsageTrackingPass.php	RegisterTokenUsa
 DependencyInjection/Compiler/ReplaceDecoratedRememberMeHandlerPass.php	ReplaceDecoratedRememberMeHandlerPass	28	ported	crates/security-bundle/src/dependency_injection/compiler/replace_decorated_remember_me_handler_pass.rs
 DependencyInjection/Compiler/SortFirewallListenersPass.php	SortFirewallListenersPass	47	ported	crates/security-bundle/src/dependency_injection/compiler/sort_firewall_listeners_pass.rs
 DependencyInjection/MainConfiguration.php	MainConfiguration	394	ported	crates/security-bundle/src/dependency_injection/main_configuration.rs
-DependencyInjection/Security/AccessToken/CasTokenHandlerFactory.php	CasTokenHandlerFactory	45	pending	
-DependencyInjection/Security/AccessToken/OAuth2TokenHandlerFactory.php	OAuth2TokenHandlerFactory	19	pending	
-DependencyInjection/Security/AccessToken/OidcTokenHandlerFactory.php	OidcTokenHandlerFactory	165	pending	
-DependencyInjection/Security/AccessToken/OidcUserInfoTokenHandlerFactory.php	OidcUserInfoTokenHandlerFactory	80	pending	
-DependencyInjection/Security/AccessToken/ServiceTokenHandlerFactory.php	ServiceTokenHandlerFactory	19	pending	
-DependencyInjection/Security/AccessToken/TokenHandlerFactoryInterface.php	TokenHandlerFactoryInterface	9	pending	
+DependencyInjection/Security/AccessToken/CasTokenHandlerFactory.php	CasTokenHandlerFactory	45	ported	crates/security-bundle/src/dependency_injection/security/access_token/cas_token_handler_factory.rs
+DependencyInjection/Security/AccessToken/OAuth2TokenHandlerFactory.php	OAuth2TokenHandlerFactory	19	ported	crates/security-bundle/src/dependency_injection/security/access_token/o_auth2_token_handler_factory.rs
+DependencyInjection/Security/AccessToken/OidcTokenHandlerFactory.php	OidcTokenHandlerFactory	165	ported	crates/security-bundle/src/dependency_injection/security/access_token/oidc_token_handler_factory.rs
+DependencyInjection/Security/AccessToken/OidcUserInfoTokenHandlerFactory.php	OidcUserInfoTokenHandlerFactory	80	ported	crates/security-bundle/src/dependency_injection/security/access_token/oidc_user_info_token_handler_factory.rs
+DependencyInjection/Security/AccessToken/ServiceTokenHandlerFactory.php	ServiceTokenHandlerFactory	19	ported	crates/security-bundle/src/dependency_injection/security/access_token/service_token_handler_factory.rs
+DependencyInjection/Security/AccessToken/TokenHandlerFactoryInterface.php	TokenHandlerFactoryInterface	9	ported	crates/security-bundle/src/dependency_injection/security/access_token/token_handler_factory_interface.rs
 DependencyInjection/Security/Factory/AbstractFactory.php	AbstractFactory	84	ported	crates/security-bundle/src/dependency_injection/security/factory/abstract_factory.rs
-DependencyInjection/Security/Factory/AccessTokenFactory.php	AccessTokenFactory	106	pending	
+DependencyInjection/Security/Factory/AccessTokenFactory.php	AccessTokenFactory	106	ported	crates/security-bundle/src/dependency_injection/security/factory/access_token_factory.rs
 DependencyInjection/Security/Factory/AuthenticatorFactoryInterface.php	AuthenticatorFactoryInterface	10	ported	crates/security-bundle/src/dependency_injection/security/factory/authenticator_factory_interface.rs
 DependencyInjection/Security/Factory/CustomAuthenticatorFactory.php	CustomAuthenticatorFactory	37	pending	
 DependencyInjection/Security/Factory/FirewallListenerFactoryInterface.php	FirewallListenerFactoryInterface	6	ported	crates/security-bundle/src/dependency_injection/security/factory/authenticator_factory_interface.rs
@@ -36,9 +36,9 @@ DependencyInjection/Security/Factory/HttpBasicLdapFactory.php	HttpBasicLdapFacto
 DependencyInjection/Security/Factory/JsonLoginFactory.php	JsonLoginFactory	35	pending	
 DependencyInjection/Security/Factory/JsonLoginLdapFactory.php	JsonLoginLdapFactory	19	pending	
 DependencyInjection/Security/Factory/LdapFactoryTrait.php	LdapFactoryTrait	47	pending	
-DependencyInjection/Security/Factory/LoginLinkFactory.php	LoginLinkFactory	127	pending	
-DependencyInjection/Security/Factory/LoginThrottlingFactory.php	LoginThrottlingFactory	92	pending	
-DependencyInjection/Security/Factory/RememberMeFactory.php	RememberMeFactory	195	pending	
+DependencyInjection/Security/Factory/LoginLinkFactory.php	LoginLinkFactory	127	ported	crates/security-bundle/src/dependency_injection/security/factory/login_link_factory.rs
+DependencyInjection/Security/Factory/LoginThrottlingFactory.php	LoginThrottlingFactory	92	ported	crates/security-bundle/src/dependency_injection/security/factory/login_throttling_factory.rs
+DependencyInjection/Security/Factory/RememberMeFactory.php	RememberMeFactory	195	ported	crates/security-bundle/src/dependency_injection/security/factory/remember_me_factory.rs
 DependencyInjection/Security/Factory/RemoteUserFactory.php	RemoteUserFactory	37	pending	
 DependencyInjection/Security/Factory/StatelessAuthenticatorFactoryInterface.php	StatelessAuthenticatorFactoryInterface	6	ported	crates/security-bundle/src/dependency_injection/security/factory/authenticator_factory_interface.rs
 DependencyInjection/Security/Factory/X509Factory.php	X509Factory	41	pending	
@@ -58,8 +58,8 @@ Resources/config/password_hasher.php	-	36	ported	crates/security-bundle/src/reso
 Resources/config/security.php	-	272	ported	crates/security-bundle/src/resources/config/security.rs
 Resources/config/security_authenticator.php	-	134	ported	crates/security-bundle/src/resources/config/security_authenticator.rs
 Resources/config/security_authenticator_access_token.php	-	166	ported	crates/security-bundle/src/resources/config/security_authenticator_access_token.rs
-Resources/config/security_authenticator_login_link.php	-	53	pending	
-Resources/config/security_authenticator_remember_me.php	-	81	pending	
+Resources/config/security_authenticator_login_link.php	-	53	ported	crates/security-bundle/src/resources/config/security_authenticator_login_link.rs
+Resources/config/security_authenticator_remember_me.php	-	81	ported	crates/security-bundle/src/resources/config/security_authenticator_remember_me.rs
 Resources/config/security_debug.php	-	28	ported	crates/security-bundle/src/resources/config/security_debug.rs
 Resources/config/security_listeners.php	-	144	ported	crates/security-bundle/src/resources/config/security_listeners.rs
 Resources/config/security_role_hierarchy_dump_command.php	-	11	ported	crates/security-bundle/src/resources/config/security_role_hierarchy_dump_command.rs
