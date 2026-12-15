@@ -16,7 +16,7 @@ use std::any::Any;
 use std::fmt;
 use std::sync::Arc;
 
-use php_value::{Object, PhpArray, PhpObject, Value};
+use php_value::{Object, PhpArray, PhpObject, Thrown, Value};
 use psr_log::{ContextValue, LoggerInterface, context};
 use symfony_deprecation_contracts::trigger_deprecation;
 use symfony_event_dispatcher::EventDispatcherInterface;
@@ -166,7 +166,17 @@ impl AuthenticationEntryPointInterface for AuthenticatorEntryPoint {
 
 /// An authenticator as the PHP object request attributes hold.
 #[derive(Clone)]
-pub struct AuthenticatorObject(pub Arc<dyn AuthenticatorInterface>);
+pub struct AuthenticatorObject(
+    pub Arc<dyn AuthenticatorInterface>,
+    /// The methods PHP code calls on it (a container's method calls),
+    /// if any.
+    Option<AuthenticatorMethods>,
+);
+
+/// What runs a method that PHP code calls on an authenticator: `None`
+/// for a method it does not have.
+pub type AuthenticatorMethods =
+    Arc<dyn Fn(&str, &[Value]) -> Option<Result<Value, Thrown>> + Send + Sync>;
 
 impl fmt::Debug for AuthenticatorObject {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
@@ -188,12 +198,24 @@ impl PhpObject for AuthenticatorObject {
     fn instance_of(&self, class: &str) -> bool {
         class.trim_start_matches('\\') == AUTHENTICATOR_INTERFACE
     }
+
+    fn call_method(&self, name: &str, arguments: &[Value]) -> Option<Result<Value, Thrown>> {
+        self.1.as_ref().and_then(|methods| methods(name, arguments))
+    }
 }
 
 impl AuthenticatorObject {
     /// The authenticator as a PHP value.
     pub fn value(authenticator: &Arc<dyn AuthenticatorInterface>) -> Value {
-        Value::Object(Arc::new(Self(Arc::clone(authenticator))))
+        Value::Object(Arc::new(Self(Arc::clone(authenticator), None)))
+    }
+
+    /// The authenticator as a PHP value whose methods `methods` runs.
+    pub fn with_methods(
+        authenticator: &Arc<dyn AuthenticatorInterface>,
+        methods: AuthenticatorMethods,
+    ) -> Value {
+        Value::Object(Arc::new(Self(Arc::clone(authenticator), Some(methods))))
     }
 
     /// The authenticator a PHP value holds, when it is one.

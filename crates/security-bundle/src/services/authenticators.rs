@@ -9,7 +9,7 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpArray, Value};
+use php_value::{PhpArray, Thrown, Value};
 use symfony_dependency_injection::class_metadata::ClassRegistry;
 use symfony_dependency_injection::exception::Result;
 use symfony_http_kernel::http_kernel::HttpKernelInterface;
@@ -279,7 +279,7 @@ fn register_authenticators(registry: &mut ClassRegistry) {
             FAILURE_HANDLER_INTERFACES[0],
             failure_handler_of,
         )?;
-        Ok(authenticator(&arc(FormLoginAuthenticator::new(
+        let form_login = Arc::new(FormLoginAuthenticator::new(
             http_utils(arguments, class, 0)?,
             provider,
             success,
@@ -288,7 +288,33 @@ fn register_authenticators(registry: &mut ClassRegistry) {
                 .as_array()
                 .cloned()
                 .unwrap_or_default(),
-        ))))
+        ));
+        let target = Arc::clone(&form_login);
+        let as_authenticator: Arc<dyn AuthenticatorInterface> = form_login;
+        // `setHttpKernel($kernel)`: the factory's call for `use_forward`.
+        Ok(AuthenticatorObject::with_methods(
+            &as_authenticator,
+            Arc::new(move |name, arguments| {
+                if !name.eq_ignore_ascii_case("setHttpKernel") {
+                    return None;
+                }
+                let given = arguments.first().cloned().unwrap_or_default();
+                Some(match HttpKernelObject::from_value(&given) {
+                    Some(kernel) => {
+                        target.set_http_kernel(Arc::clone(kernel.http_kernel()));
+                        Ok(Value::Null)
+                    }
+                    None => Err(Thrown::new(
+                        "TypeError",
+                        format!(
+                            "{FORM_LOGIN_AUTHENTICATOR}::setHttpKernel(): Argument #1 ($httpKernel) must be of type Symfony\\Component\\HttpKernel\\HttpKernelInterface, {} given",
+                            given.debug_type()
+                        ),
+                        0,
+                    )),
+                })
+            }),
+        ))
     });
     add(registry, json_login_authenticator::CLASS, |arguments| {
         let class = json_login_authenticator::CLASS;
