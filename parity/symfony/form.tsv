@@ -575,20 +575,20 @@ Tests/Extension/Core/DataTransformer/StringToFloatTransformerTest.php	StringToFl
 Tests/Extension/Core/DataTransformer/StringToFloatTransformerTest.php	StringToFloatTransformerTest::testFailIfTransformingANonString	ported	crates/form/tests/extension/core/data_transformer/string_to_float_transformer_test.rs::testFailIfTransformingANonString
 Tests/Extension/Core/DataTransformer/StringToFloatTransformerTest.php	StringToFloatTransformerTest::testReverseTransform	ported	crates/form/tests/extension/core/data_transformer/string_to_float_transformer_test.rs::testReverseTransform
 Tests/Extension/Core/DataTransformer/StringToFloatTransformerTest.php	StringToFloatTransformerTest::testTransform	ported	crates/form/tests/extension/core/data_transformer/string_to_float_transformer_test.rs::testTransform
-Tests/Extension/Core/DataTransformer/UlidToStringTransformerTest.php	UlidToStringTransformerTest::testReverseTransform	pending	
-Tests/Extension/Core/DataTransformer/UlidToStringTransformerTest.php	UlidToStringTransformerTest::testReverseTransformEmpty	pending	
-Tests/Extension/Core/DataTransformer/UlidToStringTransformerTest.php	UlidToStringTransformerTest::testReverseTransformExpectsString	pending	
-Tests/Extension/Core/DataTransformer/UlidToStringTransformerTest.php	UlidToStringTransformerTest::testReverseTransformExpectsValidUlidString	pending	
-Tests/Extension/Core/DataTransformer/UlidToStringTransformerTest.php	UlidToStringTransformerTest::testTransform	pending	
-Tests/Extension/Core/DataTransformer/UlidToStringTransformerTest.php	UlidToStringTransformerTest::testTransformEmpty	pending	
-Tests/Extension/Core/DataTransformer/UlidToStringTransformerTest.php	UlidToStringTransformerTest::testTransformExpectsUlid	pending	
-Tests/Extension/Core/DataTransformer/UuidToStringTransformerTest.php	UuidToStringTransformerTest::testReverseTransform	pending	
-Tests/Extension/Core/DataTransformer/UuidToStringTransformerTest.php	UuidToStringTransformerTest::testReverseTransformEmpty	pending	
-Tests/Extension/Core/DataTransformer/UuidToStringTransformerTest.php	UuidToStringTransformerTest::testReverseTransformExpectsString	pending	
-Tests/Extension/Core/DataTransformer/UuidToStringTransformerTest.php	UuidToStringTransformerTest::testReverseTransformExpectsValidUuidString	pending	
-Tests/Extension/Core/DataTransformer/UuidToStringTransformerTest.php	UuidToStringTransformerTest::testTransform	pending	
-Tests/Extension/Core/DataTransformer/UuidToStringTransformerTest.php	UuidToStringTransformerTest::testTransformEmpty	pending	
-Tests/Extension/Core/DataTransformer/UuidToStringTransformerTest.php	UuidToStringTransformerTest::testTransformExpectsUuid	pending	
+Tests/Extension/Core/DataTransformer/UlidToStringTransformerTest.php	UlidToStringTransformerTest::testReverseTransform	ported	crates/form/tests/extension/core/data_transformer/ulid_to_string_transformer_test.rs::testReverseTransform
+Tests/Extension/Core/DataTransformer/UlidToStringTransformerTest.php	UlidToStringTransformerTest::testReverseTransformEmpty	ported	crates/form/tests/extension/core/data_transformer/ulid_to_string_transformer_test.rs::testReverseTransformEmpty
+Tests/Extension/Core/DataTransformer/UlidToStringTransformerTest.php	UlidToStringTransformerTest::testReverseTransformExpectsString	ported	crates/form/tests/extension/core/data_transformer/ulid_to_string_transformer_test.rs::testReverseTransformExpectsString
+Tests/Extension/Core/DataTransformer/UlidToStringTransformerTest.php	UlidToStringTransformerTest::testReverseTransformExpectsValidUlidString	ported	crates/form/tests/extension/core/data_transformer/ulid_to_string_transformer_test.rs::testReverseTransformExpectsValidUlidString
+Tests/Extension/Core/DataTransformer/UlidToStringTransformerTest.php	UlidToStringTransformerTest::testTransform	ported	crates/form/tests/extension/core/data_transformer/ulid_to_string_transformer_test.rs::testTransform
+Tests/Extension/Core/DataTransformer/UlidToStringTransformerTest.php	UlidToStringTransformerTest::testTransformEmpty	ported	crates/form/tests/extension/core/data_transformer/ulid_to_string_transformer_test.rs::testTransformEmpty
+Tests/Extension/Core/DataTransformer/UlidToStringTransformerTest.php	UlidToStringTransformerTest::testTransformExpectsUlid	ported	crates/form/tests/extension/core/data_transformer/ulid_to_string_transformer_test.rs::testTransformExpectsUlid
+Tests/Extension/Core/DataTransformer/UuidToStringTransformerTest.php	UuidToStringTransformerTest::testReverseTransform	ported	crates/form/tests/extension/core/data_transformer/uuid_to_string_transformer_test.rs::testReverseTransform
+Tests/Extension/Core/DataTransformer/UuidToStringTransformerTest.php	UuidToStringTransformerTest::testReverseTransformEmpty	ported	crates/form/tests/extension/core/data_transformer/uuid_to_string_transformer_test.rs::testReverseTransformEmpty
+Tests/Extension/Core/DataTransformer/UuidToStringTransformerTest.php	UuidToStringTransformerTest::testReverseTransformExpectsString	ported	crates/form/tests/extension/core/data_transformer/uuid_to_string_transformer_test.rs::testReverseTransformExpectsString
+Tests/Extension/Core/DataTransformer/UuidToStringTransformerTest.php	UuidToStringTransformerTest::testReverseTransformExpectsValidUuidString	ported	crates/form/tests/extension/core/data_transformer/uuid_to_string_transformer_test.rs::testReverseTransformExpectsValidUuidString
+Tests/Extension/Core/DataTransformer/UuidToStringTransformerTest.php	UuidToStringTransformerTest::testTransform	ported	crates/form/tests/extension/core/data_transformer/uuid_to_string_transformer_test.rs::testTransform
+Tests/Extension/Core/DataTransformer/UuidToStringTransformerTest.php	UuidToStringTransformerTest::testTransformEmpty	ported	crates/form/tests/extension/core/data_transformer/uuid_to_string_transformer_test.rs::testTransformEmpty
+Tests/Extension/Core/DataTransformer/UuidToStringTransformerTest.php	UuidToStringTransformerTest::testTransformExpectsUuid	ported	crates/form/tests/extension/core/data_transformer/uuid_to_string_transformer_test.rs::testTransformExpectsUuid
 Tests/Extension/Core/DataTransformer/ValueToDuplicatesTransformerTest.php	ValueToDuplicatesTransformerTest::testReverseTransform	ported	crates/form/tests/extension/core/data_transformer/value_to_duplicates_transformer_test.rs::testReverseTransform
 Tests/Extension/Core/DataTransformer/ValueToDuplicatesTransformerTest.php	ValueToDuplicatesTransformerTest::testReverseTransformCompletelyEmpty	ported	crates/form/tests/extension/core/data_transformer/value_to_duplicates_transformer_test.rs::testReverseTransformCompletelyEmpty
 Tests/Extension/Core/DataTransformer/ValueToDuplicatesTransformerTest.php	ValueToDuplicatesTransformerTest::testReverseTransformCompletelyNull	ported	crates/form/tests/extension/core/data_transformer/value_to_duplicates_transformer_test.rs::testReverseTransformCompletelyNull
@@ -1296,47 +1296,47 @@ Tests/Extension/Core/Type/DateTypeTest.php	DateTypeTest::testYearErrorsBubbleUp	
 Tests/Extension/Core/Type/DateTypeTest.php	DateTypeTest::testYears	pending	
 Tests/Extension/Core/Type/DateTypeTest.php	DateTypeTest::testYearsOption	pending	
 Tests/Extension/Core/Type/DateTypeTest.php	DateTypeTest::testZeroOffsetRegionalTimezoneIsRejected	pending	
-Tests/Extension/Core/Type/EnumTypeTest.php	EnumTypeTest::testChoiceLabel	pending	
-Tests/Extension/Core/Type/EnumTypeTest.php	EnumTypeTest::testChoiceLabelTranslatable	pending	
-Tests/Extension/Core/Type/EnumTypeTest.php	EnumTypeTest::testChoices	pending	
-Tests/Extension/Core/Type/EnumTypeTest.php	EnumTypeTest::testChoicesWithLabels	pending	
-Tests/Extension/Core/Type/EnumTypeTest.php	EnumTypeTest::testClassOptionIsRequired	pending	
-Tests/Extension/Core/Type/EnumTypeTest.php	EnumTypeTest::testDefaultAttrTranslationParameters	pending	
-Tests/Extension/Core/Type/EnumTypeTest.php	EnumTypeTest::testDefaultLabelTranslationParameters	pending	
-Tests/Extension/Core/Type/EnumTypeTest.php	EnumTypeTest::testDefaultTranslationDomain	pending	
-Tests/Extension/Core/Type/EnumTypeTest.php	EnumTypeTest::testEnumChoicesWithNumericCustomLabels	pending	
-Tests/Extension/Core/Type/EnumTypeTest.php	EnumTypeTest::testGroupedEnumChoices	pending	
-Tests/Extension/Core/Type/EnumTypeTest.php	EnumTypeTest::testGroupedEnumChoicesWithCustomLabels	pending	
-Tests/Extension/Core/Type/EnumTypeTest.php	EnumTypeTest::testInheritAttrTranslationParametersFromParent	pending	
-Tests/Extension/Core/Type/EnumTypeTest.php	EnumTypeTest::testInheritLabelTranslationParametersFromParent	pending	
-Tests/Extension/Core/Type/EnumTypeTest.php	EnumTypeTest::testInheritTranslationDomainFromParent	pending	
-Tests/Extension/Core/Type/EnumTypeTest.php	EnumTypeTest::testInvalidClassOption	pending	
-Tests/Extension/Core/Type/EnumTypeTest.php	EnumTypeTest::testInvalidClassOptionType	pending	
-Tests/Extension/Core/Type/EnumTypeTest.php	EnumTypeTest::testMixedGroupedAndSingleChoices	pending	
-Tests/Extension/Core/Type/EnumTypeTest.php	EnumTypeTest::testMixedLabeledAndUnlabeledChoices	pending	
-Tests/Extension/Core/Type/EnumTypeTest.php	EnumTypeTest::testPassAttrTranslationParametersToView	pending	
-Tests/Extension/Core/Type/EnumTypeTest.php	EnumTypeTest::testPassDisabledAsOption	pending	
-Tests/Extension/Core/Type/EnumTypeTest.php	EnumTypeTest::testPassIdAndNameToView	pending	
-Tests/Extension/Core/Type/EnumTypeTest.php	EnumTypeTest::testPassIdAndNameToViewWithGrandParent	pending	
-Tests/Extension/Core/Type/EnumTypeTest.php	EnumTypeTest::testPassIdAndNameToViewWithParent	pending	
-Tests/Extension/Core/Type/EnumTypeTest.php	EnumTypeTest::testPassLabelToView	pending	
-Tests/Extension/Core/Type/EnumTypeTest.php	EnumTypeTest::testPassLabelTranslationParametersToView	pending	
-Tests/Extension/Core/Type/EnumTypeTest.php	EnumTypeTest::testPassMultipartFalseToView	pending	
-Tests/Extension/Core/Type/EnumTypeTest.php	EnumTypeTest::testPassTranslationDomainToView	pending	
-Tests/Extension/Core/Type/EnumTypeTest.php	EnumTypeTest::testPreferOwnAttrTranslationParameters	pending	
-Tests/Extension/Core/Type/EnumTypeTest.php	EnumTypeTest::testPreferOwnLabelTranslationParameters	pending	
-Tests/Extension/Core/Type/EnumTypeTest.php	EnumTypeTest::testPreferOwnTranslationDomain	pending	
-Tests/Extension/Core/Type/EnumTypeTest.php	EnumTypeTest::testSubmitMultipleChoiceExpandedWithEmptyData	pending	
-Tests/Extension/Core/Type/EnumTypeTest.php	EnumTypeTest::testSubmitMultipleChoiceWithEmptyData	pending	
-Tests/Extension/Core/Type/EnumTypeTest.php	EnumTypeTest::testSubmitMultipleExpanded	pending	
-Tests/Extension/Core/Type/EnumTypeTest.php	EnumTypeTest::testSubmitMultipleNonExpanded	pending	
-Tests/Extension/Core/Type/EnumTypeTest.php	EnumTypeTest::testSubmitNull	pending	
-Tests/Extension/Core/Type/EnumTypeTest.php	EnumTypeTest::testSubmitNullUsesDefaultEmptyData	pending	
-Tests/Extension/Core/Type/EnumTypeTest.php	EnumTypeTest::testSubmitSingleChoiceExpandedWithEmptyData	pending	
-Tests/Extension/Core/Type/EnumTypeTest.php	EnumTypeTest::testSubmitSingleExpanded	pending	
-Tests/Extension/Core/Type/EnumTypeTest.php	EnumTypeTest::testSubmitSingleNonExpanded	pending	
-Tests/Extension/Core/Type/EnumTypeTest.php	EnumTypeTest::testSubmitSingleNonExpandedInvalidChoice	pending	
-Tests/Extension/Core/Type/EnumTypeTest.php	EnumTypeTest::testTranslatableChoiceLabelDoesNotInheritLabelTranslationParameters	pending	
+Tests/Extension/Core/Type/EnumTypeTest.php	EnumTypeTest::testChoiceLabel	ported	crates/form/tests/extension/core/types/enum_type_test.rs::testChoiceLabel
+Tests/Extension/Core/Type/EnumTypeTest.php	EnumTypeTest::testChoiceLabelTranslatable	ported	crates/form/tests/extension/core/types/enum_type_test.rs::testChoiceLabelTranslatable
+Tests/Extension/Core/Type/EnumTypeTest.php	EnumTypeTest::testChoices	ported	crates/form/tests/extension/core/types/enum_type_test.rs::testChoices
+Tests/Extension/Core/Type/EnumTypeTest.php	EnumTypeTest::testChoicesWithLabels	ported	crates/form/tests/extension/core/types/enum_type_test.rs::testChoicesWithLabels
+Tests/Extension/Core/Type/EnumTypeTest.php	EnumTypeTest::testClassOptionIsRequired	ported	crates/form/tests/extension/core/types/enum_type_test.rs::testClassOptionIsRequired
+Tests/Extension/Core/Type/EnumTypeTest.php	EnumTypeTest::testDefaultAttrTranslationParameters	ported	crates/form/tests/extension/core/types/enum_type_test.rs::testDefaultAttrTranslationParameters
+Tests/Extension/Core/Type/EnumTypeTest.php	EnumTypeTest::testDefaultLabelTranslationParameters	ported	crates/form/tests/extension/core/types/enum_type_test.rs::testDefaultLabelTranslationParameters
+Tests/Extension/Core/Type/EnumTypeTest.php	EnumTypeTest::testDefaultTranslationDomain	ported	crates/form/tests/extension/core/types/enum_type_test.rs::testDefaultTranslationDomain
+Tests/Extension/Core/Type/EnumTypeTest.php	EnumTypeTest::testEnumChoicesWithNumericCustomLabels	ported	crates/form/tests/extension/core/types/enum_type_test.rs::testEnumChoicesWithNumericCustomLabels
+Tests/Extension/Core/Type/EnumTypeTest.php	EnumTypeTest::testGroupedEnumChoices	ported	crates/form/tests/extension/core/types/enum_type_test.rs::testGroupedEnumChoices
+Tests/Extension/Core/Type/EnumTypeTest.php	EnumTypeTest::testGroupedEnumChoicesWithCustomLabels	ported	crates/form/tests/extension/core/types/enum_type_test.rs::testGroupedEnumChoicesWithCustomLabels
+Tests/Extension/Core/Type/EnumTypeTest.php	EnumTypeTest::testInheritAttrTranslationParametersFromParent	ported	crates/form/tests/extension/core/types/enum_type_test.rs::testInheritAttrTranslationParametersFromParent
+Tests/Extension/Core/Type/EnumTypeTest.php	EnumTypeTest::testInheritLabelTranslationParametersFromParent	ported	crates/form/tests/extension/core/types/enum_type_test.rs::testInheritLabelTranslationParametersFromParent
+Tests/Extension/Core/Type/EnumTypeTest.php	EnumTypeTest::testInheritTranslationDomainFromParent	ported	crates/form/tests/extension/core/types/enum_type_test.rs::testInheritTranslationDomainFromParent
+Tests/Extension/Core/Type/EnumTypeTest.php	EnumTypeTest::testInvalidClassOption	ported	crates/form/tests/extension/core/types/enum_type_test.rs::testInvalidClassOption
+Tests/Extension/Core/Type/EnumTypeTest.php	EnumTypeTest::testInvalidClassOptionType	ported	crates/form/tests/extension/core/types/enum_type_test.rs::testInvalidClassOptionType
+Tests/Extension/Core/Type/EnumTypeTest.php	EnumTypeTest::testMixedGroupedAndSingleChoices	ported	crates/form/tests/extension/core/types/enum_type_test.rs::testMixedGroupedAndSingleChoices
+Tests/Extension/Core/Type/EnumTypeTest.php	EnumTypeTest::testMixedLabeledAndUnlabeledChoices	ported	crates/form/tests/extension/core/types/enum_type_test.rs::testMixedLabeledAndUnlabeledChoices
+Tests/Extension/Core/Type/EnumTypeTest.php	EnumTypeTest::testPassAttrTranslationParametersToView	ported	crates/form/tests/extension/core/types/enum_type_test.rs::testPassAttrTranslationParametersToView
+Tests/Extension/Core/Type/EnumTypeTest.php	EnumTypeTest::testPassDisabledAsOption	ported	crates/form/tests/extension/core/types/enum_type_test.rs::testPassDisabledAsOption
+Tests/Extension/Core/Type/EnumTypeTest.php	EnumTypeTest::testPassIdAndNameToView	ported	crates/form/tests/extension/core/types/enum_type_test.rs::testPassIdAndNameToView
+Tests/Extension/Core/Type/EnumTypeTest.php	EnumTypeTest::testPassIdAndNameToViewWithGrandParent	ported	crates/form/tests/extension/core/types/enum_type_test.rs::testPassIdAndNameToViewWithGrandParent
+Tests/Extension/Core/Type/EnumTypeTest.php	EnumTypeTest::testPassIdAndNameToViewWithParent	ported	crates/form/tests/extension/core/types/enum_type_test.rs::testPassIdAndNameToViewWithParent
+Tests/Extension/Core/Type/EnumTypeTest.php	EnumTypeTest::testPassLabelToView	ported	crates/form/tests/extension/core/types/enum_type_test.rs::testPassLabelToView
+Tests/Extension/Core/Type/EnumTypeTest.php	EnumTypeTest::testPassLabelTranslationParametersToView	ported	crates/form/tests/extension/core/types/enum_type_test.rs::testPassLabelTranslationParametersToView
+Tests/Extension/Core/Type/EnumTypeTest.php	EnumTypeTest::testPassMultipartFalseToView	ported	crates/form/tests/extension/core/types/enum_type_test.rs::testPassMultipartFalseToView
+Tests/Extension/Core/Type/EnumTypeTest.php	EnumTypeTest::testPassTranslationDomainToView	ported	crates/form/tests/extension/core/types/enum_type_test.rs::testPassTranslationDomainToView
+Tests/Extension/Core/Type/EnumTypeTest.php	EnumTypeTest::testPreferOwnAttrTranslationParameters	ported	crates/form/tests/extension/core/types/enum_type_test.rs::testPreferOwnAttrTranslationParameters
+Tests/Extension/Core/Type/EnumTypeTest.php	EnumTypeTest::testPreferOwnLabelTranslationParameters	ported	crates/form/tests/extension/core/types/enum_type_test.rs::testPreferOwnLabelTranslationParameters
+Tests/Extension/Core/Type/EnumTypeTest.php	EnumTypeTest::testPreferOwnTranslationDomain	ported	crates/form/tests/extension/core/types/enum_type_test.rs::testPreferOwnTranslationDomain
+Tests/Extension/Core/Type/EnumTypeTest.php	EnumTypeTest::testSubmitMultipleChoiceExpandedWithEmptyData	ported	crates/form/tests/extension/core/types/enum_type_test.rs::testSubmitMultipleChoiceExpandedWithEmptyData
+Tests/Extension/Core/Type/EnumTypeTest.php	EnumTypeTest::testSubmitMultipleChoiceWithEmptyData	ported	crates/form/tests/extension/core/types/enum_type_test.rs::testSubmitMultipleChoiceWithEmptyData
+Tests/Extension/Core/Type/EnumTypeTest.php	EnumTypeTest::testSubmitMultipleExpanded	ported	crates/form/tests/extension/core/types/enum_type_test.rs::testSubmitMultipleExpanded
+Tests/Extension/Core/Type/EnumTypeTest.php	EnumTypeTest::testSubmitMultipleNonExpanded	ported	crates/form/tests/extension/core/types/enum_type_test.rs::testSubmitMultipleNonExpanded
+Tests/Extension/Core/Type/EnumTypeTest.php	EnumTypeTest::testSubmitNull	ported	crates/form/tests/extension/core/types/enum_type_test.rs::testSubmitNull
+Tests/Extension/Core/Type/EnumTypeTest.php	EnumTypeTest::testSubmitNullUsesDefaultEmptyData	ported	crates/form/tests/extension/core/types/enum_type_test.rs::testSubmitNullUsesDefaultEmptyData
+Tests/Extension/Core/Type/EnumTypeTest.php	EnumTypeTest::testSubmitSingleChoiceExpandedWithEmptyData	ported	crates/form/tests/extension/core/types/enum_type_test.rs::testSubmitSingleChoiceExpandedWithEmptyData
+Tests/Extension/Core/Type/EnumTypeTest.php	EnumTypeTest::testSubmitSingleExpanded	ported	crates/form/tests/extension/core/types/enum_type_test.rs::testSubmitSingleExpanded
+Tests/Extension/Core/Type/EnumTypeTest.php	EnumTypeTest::testSubmitSingleNonExpanded	ported	crates/form/tests/extension/core/types/enum_type_test.rs::testSubmitSingleNonExpanded
+Tests/Extension/Core/Type/EnumTypeTest.php	EnumTypeTest::testSubmitSingleNonExpandedInvalidChoice	ported	crates/form/tests/extension/core/types/enum_type_test.rs::testSubmitSingleNonExpandedInvalidChoice
+Tests/Extension/Core/Type/EnumTypeTest.php	EnumTypeTest::testTranslatableChoiceLabelDoesNotInheritLabelTranslationParameters	ported	crates/form/tests/extension/core/types/enum_type_test.rs::testTranslatableChoiceLabelDoesNotInheritLabelTranslationParameters
 Tests/Extension/Core/Type/ExtendedChoiceTypeTest.php	ExtendedChoiceTypeTest::testChoiceLoaderIsOverridden	ported	crates/form/tests/extension/core/types/extended_choice_type_test.rs::testChoiceLoaderIsOverridden
 Tests/Extension/Core/Type/ExtendedChoiceTypeTest.php	ExtendedChoiceTypeTest::testChoicesAreOverridden	ported	crates/form/tests/extension/core/types/extended_choice_type_test.rs::testChoicesAreOverridden
 Tests/Extension/Core/Type/FileTypeTest.php	FileTypeTest::testDefaultAttrTranslationParameters	ported	crates/form/tests/extension/core/types/file_type_test.rs::testDefaultAttrTranslationParameters
@@ -1874,27 +1874,27 @@ Tests/Extension/Core/Type/TimezoneTypeTest.php	TimezoneTypeTest::testSubmitNull	
 Tests/Extension/Core/Type/TimezoneTypeTest.php	TimezoneTypeTest::testSubmitNullUsesDefaultEmptyData	ported	crates/form/tests/extension/core/types/timezone_type_test.rs::testSubmitNullUsesDefaultEmptyData
 Tests/Extension/Core/Type/TimezoneTypeTest.php	TimezoneTypeTest::testTimezonesAreSelectable	ported	crates/form/tests/extension/core/types/timezone_type_test.rs::testTimezonesAreSelectable
 Tests/Extension/Core/Type/TimezoneTypeTest.php	TimezoneTypeTest::testTimezonesAreSelectableWithIntl	ported	crates/form/tests/extension/core/types/timezone_type_test.rs::testTimezonesAreSelectableWithIntl
-Tests/Extension/Core/Type/UlidTypeTest.php	UlidTypeTest::testDefaultAttrTranslationParameters	pending	
-Tests/Extension/Core/Type/UlidTypeTest.php	UlidTypeTest::testDefaultLabelTranslationParameters	pending	
-Tests/Extension/Core/Type/UlidTypeTest.php	UlidTypeTest::testDefaultTranslationDomain	pending	
-Tests/Extension/Core/Type/UlidTypeTest.php	UlidTypeTest::testInheritAttrTranslationParametersFromParent	pending	
-Tests/Extension/Core/Type/UlidTypeTest.php	UlidTypeTest::testInheritLabelTranslationParametersFromParent	pending	
-Tests/Extension/Core/Type/UlidTypeTest.php	UlidTypeTest::testInheritTranslationDomainFromParent	pending	
-Tests/Extension/Core/Type/UlidTypeTest.php	UlidTypeTest::testPassAttrTranslationParametersToView	pending	
-Tests/Extension/Core/Type/UlidTypeTest.php	UlidTypeTest::testPassDisabledAsOption	pending	
-Tests/Extension/Core/Type/UlidTypeTest.php	UlidTypeTest::testPassIdAndNameToView	pending	
-Tests/Extension/Core/Type/UlidTypeTest.php	UlidTypeTest::testPassIdAndNameToViewWithGrandParent	pending	
-Tests/Extension/Core/Type/UlidTypeTest.php	UlidTypeTest::testPassIdAndNameToViewWithParent	pending	
-Tests/Extension/Core/Type/UlidTypeTest.php	UlidTypeTest::testPassLabelToView	pending	
-Tests/Extension/Core/Type/UlidTypeTest.php	UlidTypeTest::testPassLabelTranslationParametersToView	pending	
-Tests/Extension/Core/Type/UlidTypeTest.php	UlidTypeTest::testPassMultipartFalseToView	pending	
-Tests/Extension/Core/Type/UlidTypeTest.php	UlidTypeTest::testPassTranslationDomainToView	pending	
-Tests/Extension/Core/Type/UlidTypeTest.php	UlidTypeTest::testPassUlidToView	pending	
-Tests/Extension/Core/Type/UlidTypeTest.php	UlidTypeTest::testPreferOwnAttrTranslationParameters	pending	
-Tests/Extension/Core/Type/UlidTypeTest.php	UlidTypeTest::testPreferOwnLabelTranslationParameters	pending	
-Tests/Extension/Core/Type/UlidTypeTest.php	UlidTypeTest::testPreferOwnTranslationDomain	pending	
-Tests/Extension/Core/Type/UlidTypeTest.php	UlidTypeTest::testSubmitNull	pending	
-Tests/Extension/Core/Type/UlidTypeTest.php	UlidTypeTest::testSubmitNullUsesDefaultEmptyData	pending	
+Tests/Extension/Core/Type/UlidTypeTest.php	UlidTypeTest::testDefaultAttrTranslationParameters	ported	crates/form/tests/extension/core/types/ulid_type_test.rs::testDefaultAttrTranslationParameters
+Tests/Extension/Core/Type/UlidTypeTest.php	UlidTypeTest::testDefaultLabelTranslationParameters	ported	crates/form/tests/extension/core/types/ulid_type_test.rs::testDefaultLabelTranslationParameters
+Tests/Extension/Core/Type/UlidTypeTest.php	UlidTypeTest::testDefaultTranslationDomain	ported	crates/form/tests/extension/core/types/ulid_type_test.rs::testDefaultTranslationDomain
+Tests/Extension/Core/Type/UlidTypeTest.php	UlidTypeTest::testInheritAttrTranslationParametersFromParent	ported	crates/form/tests/extension/core/types/ulid_type_test.rs::testInheritAttrTranslationParametersFromParent
+Tests/Extension/Core/Type/UlidTypeTest.php	UlidTypeTest::testInheritLabelTranslationParametersFromParent	ported	crates/form/tests/extension/core/types/ulid_type_test.rs::testInheritLabelTranslationParametersFromParent
+Tests/Extension/Core/Type/UlidTypeTest.php	UlidTypeTest::testInheritTranslationDomainFromParent	ported	crates/form/tests/extension/core/types/ulid_type_test.rs::testInheritTranslationDomainFromParent
+Tests/Extension/Core/Type/UlidTypeTest.php	UlidTypeTest::testPassAttrTranslationParametersToView	ported	crates/form/tests/extension/core/types/ulid_type_test.rs::testPassAttrTranslationParametersToView
+Tests/Extension/Core/Type/UlidTypeTest.php	UlidTypeTest::testPassDisabledAsOption	ported	crates/form/tests/extension/core/types/ulid_type_test.rs::testPassDisabledAsOption
+Tests/Extension/Core/Type/UlidTypeTest.php	UlidTypeTest::testPassIdAndNameToView	ported	crates/form/tests/extension/core/types/ulid_type_test.rs::testPassIdAndNameToView
+Tests/Extension/Core/Type/UlidTypeTest.php	UlidTypeTest::testPassIdAndNameToViewWithGrandParent	ported	crates/form/tests/extension/core/types/ulid_type_test.rs::testPassIdAndNameToViewWithGrandParent
+Tests/Extension/Core/Type/UlidTypeTest.php	UlidTypeTest::testPassIdAndNameToViewWithParent	ported	crates/form/tests/extension/core/types/ulid_type_test.rs::testPassIdAndNameToViewWithParent
+Tests/Extension/Core/Type/UlidTypeTest.php	UlidTypeTest::testPassLabelToView	ported	crates/form/tests/extension/core/types/ulid_type_test.rs::testPassLabelToView
+Tests/Extension/Core/Type/UlidTypeTest.php	UlidTypeTest::testPassLabelTranslationParametersToView	ported	crates/form/tests/extension/core/types/ulid_type_test.rs::testPassLabelTranslationParametersToView
+Tests/Extension/Core/Type/UlidTypeTest.php	UlidTypeTest::testPassMultipartFalseToView	ported	crates/form/tests/extension/core/types/ulid_type_test.rs::testPassMultipartFalseToView
+Tests/Extension/Core/Type/UlidTypeTest.php	UlidTypeTest::testPassTranslationDomainToView	ported	crates/form/tests/extension/core/types/ulid_type_test.rs::testPassTranslationDomainToView
+Tests/Extension/Core/Type/UlidTypeTest.php	UlidTypeTest::testPassUlidToView	ported	crates/form/tests/extension/core/types/ulid_type_test.rs::testPassUlidToView
+Tests/Extension/Core/Type/UlidTypeTest.php	UlidTypeTest::testPreferOwnAttrTranslationParameters	ported	crates/form/tests/extension/core/types/ulid_type_test.rs::testPreferOwnAttrTranslationParameters
+Tests/Extension/Core/Type/UlidTypeTest.php	UlidTypeTest::testPreferOwnLabelTranslationParameters	ported	crates/form/tests/extension/core/types/ulid_type_test.rs::testPreferOwnLabelTranslationParameters
+Tests/Extension/Core/Type/UlidTypeTest.php	UlidTypeTest::testPreferOwnTranslationDomain	ported	crates/form/tests/extension/core/types/ulid_type_test.rs::testPreferOwnTranslationDomain
+Tests/Extension/Core/Type/UlidTypeTest.php	UlidTypeTest::testSubmitNull	ported	crates/form/tests/extension/core/types/ulid_type_test.rs::testSubmitNull
+Tests/Extension/Core/Type/UlidTypeTest.php	UlidTypeTest::testSubmitNullUsesDefaultEmptyData	ported	crates/form/tests/extension/core/types/ulid_type_test.rs::testSubmitNullUsesDefaultEmptyData
 Tests/Extension/Core/Type/UrlTypeTest.php	UrlTypeTest::testDefaultAttrTranslationParameters	ported	crates/form/tests/extension/core/types/url_type_test.rs::testDefaultAttrTranslationParameters
 Tests/Extension/Core/Type/UrlTypeTest.php	UrlTypeTest::testDefaultLabelTranslationParameters	ported	crates/form/tests/extension/core/types/url_type_test.rs::testDefaultLabelTranslationParameters
 Tests/Extension/Core/Type/UrlTypeTest.php	UrlTypeTest::testDefaultTranslationDomain	ported	crates/form/tests/extension/core/types/url_type_test.rs::testDefaultTranslationDomain
@@ -1922,27 +1922,27 @@ Tests/Extension/Core/Type/UrlTypeTest.php	UrlTypeTest::testSubmitNull	ported	cra
 Tests/Extension/Core/Type/UrlTypeTest.php	UrlTypeTest::testSubmitNullReturnsNullWithEmptyDataAsString	ported	crates/form/tests/extension/core/types/url_type_test.rs::testSubmitNullReturnsNullWithEmptyDataAsString
 Tests/Extension/Core/Type/UrlTypeTest.php	UrlTypeTest::testSubmitNullUsesDefaultEmptyData	ported	crates/form/tests/extension/core/types/url_type_test.rs::testSubmitNullUsesDefaultEmptyData
 Tests/Extension/Core/Type/UrlTypeTest.php	UrlTypeTest::testThrowExceptionIfDefaultProtocolIsInvalid	ported	crates/form/tests/extension/core/types/url_type_test.rs::testThrowExceptionIfDefaultProtocolIsInvalid
-Tests/Extension/Core/Type/UuidTypeTest.php	UuidTypeTest::testDefaultAttrTranslationParameters	pending	
-Tests/Extension/Core/Type/UuidTypeTest.php	UuidTypeTest::testDefaultLabelTranslationParameters	pending	
-Tests/Extension/Core/Type/UuidTypeTest.php	UuidTypeTest::testDefaultTranslationDomain	pending	
-Tests/Extension/Core/Type/UuidTypeTest.php	UuidTypeTest::testInheritAttrTranslationParametersFromParent	pending	
-Tests/Extension/Core/Type/UuidTypeTest.php	UuidTypeTest::testInheritLabelTranslationParametersFromParent	pending	
-Tests/Extension/Core/Type/UuidTypeTest.php	UuidTypeTest::testInheritTranslationDomainFromParent	pending	
-Tests/Extension/Core/Type/UuidTypeTest.php	UuidTypeTest::testPassAttrTranslationParametersToView	pending	
-Tests/Extension/Core/Type/UuidTypeTest.php	UuidTypeTest::testPassDisabledAsOption	pending	
-Tests/Extension/Core/Type/UuidTypeTest.php	UuidTypeTest::testPassIdAndNameToView	pending	
-Tests/Extension/Core/Type/UuidTypeTest.php	UuidTypeTest::testPassIdAndNameToViewWithGrandParent	pending	
-Tests/Extension/Core/Type/UuidTypeTest.php	UuidTypeTest::testPassIdAndNameToViewWithParent	pending	
-Tests/Extension/Core/Type/UuidTypeTest.php	UuidTypeTest::testPassLabelToView	pending	
-Tests/Extension/Core/Type/UuidTypeTest.php	UuidTypeTest::testPassLabelTranslationParametersToView	pending	
-Tests/Extension/Core/Type/UuidTypeTest.php	UuidTypeTest::testPassMultipartFalseToView	pending	
-Tests/Extension/Core/Type/UuidTypeTest.php	UuidTypeTest::testPassTranslationDomainToView	pending	
-Tests/Extension/Core/Type/UuidTypeTest.php	UuidTypeTest::testPassUuidToView	pending	
-Tests/Extension/Core/Type/UuidTypeTest.php	UuidTypeTest::testPreferOwnAttrTranslationParameters	pending	
-Tests/Extension/Core/Type/UuidTypeTest.php	UuidTypeTest::testPreferOwnLabelTranslationParameters	pending	
-Tests/Extension/Core/Type/UuidTypeTest.php	UuidTypeTest::testPreferOwnTranslationDomain	pending	
-Tests/Extension/Core/Type/UuidTypeTest.php	UuidTypeTest::testSubmitNull	pending	
-Tests/Extension/Core/Type/UuidTypeTest.php	UuidTypeTest::testSubmitNullUsesDefaultEmptyData	pending	
+Tests/Extension/Core/Type/UuidTypeTest.php	UuidTypeTest::testDefaultAttrTranslationParameters	ported	crates/form/tests/extension/core/types/uuid_type_test.rs::testDefaultAttrTranslationParameters
+Tests/Extension/Core/Type/UuidTypeTest.php	UuidTypeTest::testDefaultLabelTranslationParameters	ported	crates/form/tests/extension/core/types/uuid_type_test.rs::testDefaultLabelTranslationParameters
+Tests/Extension/Core/Type/UuidTypeTest.php	UuidTypeTest::testDefaultTranslationDomain	ported	crates/form/tests/extension/core/types/uuid_type_test.rs::testDefaultTranslationDomain
+Tests/Extension/Core/Type/UuidTypeTest.php	UuidTypeTest::testInheritAttrTranslationParametersFromParent	ported	crates/form/tests/extension/core/types/uuid_type_test.rs::testInheritAttrTranslationParametersFromParent
+Tests/Extension/Core/Type/UuidTypeTest.php	UuidTypeTest::testInheritLabelTranslationParametersFromParent	ported	crates/form/tests/extension/core/types/uuid_type_test.rs::testInheritLabelTranslationParametersFromParent
+Tests/Extension/Core/Type/UuidTypeTest.php	UuidTypeTest::testInheritTranslationDomainFromParent	ported	crates/form/tests/extension/core/types/uuid_type_test.rs::testInheritTranslationDomainFromParent
+Tests/Extension/Core/Type/UuidTypeTest.php	UuidTypeTest::testPassAttrTranslationParametersToView	ported	crates/form/tests/extension/core/types/uuid_type_test.rs::testPassAttrTranslationParametersToView
+Tests/Extension/Core/Type/UuidTypeTest.php	UuidTypeTest::testPassDisabledAsOption	ported	crates/form/tests/extension/core/types/uuid_type_test.rs::testPassDisabledAsOption
+Tests/Extension/Core/Type/UuidTypeTest.php	UuidTypeTest::testPassIdAndNameToView	ported	crates/form/tests/extension/core/types/uuid_type_test.rs::testPassIdAndNameToView
+Tests/Extension/Core/Type/UuidTypeTest.php	UuidTypeTest::testPassIdAndNameToViewWithGrandParent	ported	crates/form/tests/extension/core/types/uuid_type_test.rs::testPassIdAndNameToViewWithGrandParent
+Tests/Extension/Core/Type/UuidTypeTest.php	UuidTypeTest::testPassIdAndNameToViewWithParent	ported	crates/form/tests/extension/core/types/uuid_type_test.rs::testPassIdAndNameToViewWithParent
+Tests/Extension/Core/Type/UuidTypeTest.php	UuidTypeTest::testPassLabelToView	ported	crates/form/tests/extension/core/types/uuid_type_test.rs::testPassLabelToView
+Tests/Extension/Core/Type/UuidTypeTest.php	UuidTypeTest::testPassLabelTranslationParametersToView	ported	crates/form/tests/extension/core/types/uuid_type_test.rs::testPassLabelTranslationParametersToView
+Tests/Extension/Core/Type/UuidTypeTest.php	UuidTypeTest::testPassMultipartFalseToView	ported	crates/form/tests/extension/core/types/uuid_type_test.rs::testPassMultipartFalseToView
+Tests/Extension/Core/Type/UuidTypeTest.php	UuidTypeTest::testPassTranslationDomainToView	ported	crates/form/tests/extension/core/types/uuid_type_test.rs::testPassTranslationDomainToView
+Tests/Extension/Core/Type/UuidTypeTest.php	UuidTypeTest::testPassUuidToView	ported	crates/form/tests/extension/core/types/uuid_type_test.rs::testPassUuidToView
+Tests/Extension/Core/Type/UuidTypeTest.php	UuidTypeTest::testPreferOwnAttrTranslationParameters	ported	crates/form/tests/extension/core/types/uuid_type_test.rs::testPreferOwnAttrTranslationParameters
+Tests/Extension/Core/Type/UuidTypeTest.php	UuidTypeTest::testPreferOwnLabelTranslationParameters	ported	crates/form/tests/extension/core/types/uuid_type_test.rs::testPreferOwnLabelTranslationParameters
+Tests/Extension/Core/Type/UuidTypeTest.php	UuidTypeTest::testPreferOwnTranslationDomain	ported	crates/form/tests/extension/core/types/uuid_type_test.rs::testPreferOwnTranslationDomain
+Tests/Extension/Core/Type/UuidTypeTest.php	UuidTypeTest::testSubmitNull	ported	crates/form/tests/extension/core/types/uuid_type_test.rs::testSubmitNull
+Tests/Extension/Core/Type/UuidTypeTest.php	UuidTypeTest::testSubmitNullUsesDefaultEmptyData	ported	crates/form/tests/extension/core/types/uuid_type_test.rs::testSubmitNullUsesDefaultEmptyData
 Tests/Extension/Core/Type/WeekTypeTest.php	WeekTypeTest::testDefaultAttrTranslationParameters	pending	
 Tests/Extension/Core/Type/WeekTypeTest.php	WeekTypeTest::testDefaultLabelTranslationParameters	pending	
 Tests/Extension/Core/Type/WeekTypeTest.php	WeekTypeTest::testDefaultTranslationDomain	pending	
