@@ -31,6 +31,7 @@ assert!(!hasher.needs_rehash(&hash));
 | Verification through a chain of hashers | `MigratingPasswordHasher.php` | MigratingPasswordHasherTest (2) |
 | Hashers by user class (with parent classes and interfaces), by hasher name (`PasswordHasherAwareInterface`) or by string; `algorithm` (`auto`, `bcrypt`, `native`, `sodium`, `argon2i`, `argon2id`, `pbkdf2`, `plaintext`, digest names), `migrate_from`, `instance`, `class` and `arguments` (positional and named, PHP's scalar coercion); the default migration chains; upstream's messages | `PasswordHasherFactory.php` | PasswordHasherFactoryTest (16); 36 configurations and 3 subjects recorded |
 | Hash, verify and `needsRehash()` for a user, with the salt of a legacy user | `UserPasswordHasher.php` | UserPasswordHasherTest (5) |
+| `security:hash-password` (feature `console`): the password from the argument, standard input (`-`) or a hidden question, the user class from the argument or a choice, the generated salt and its confirmation, the table and notes; completion of the user class | `Command/UserPasswordHashCommand.php` | UserPasswordHashCommandTest (24) |
 
 Vectors: `scripts/record.sh password-hasher` runs
 `oracle/recorders/password_hasher.php` on PHP 8.4.27 (the oracle image's
@@ -63,6 +64,8 @@ sodium), and PHP verifies all of them.
   <n>`. A configuration that makes PHP recurse without end (for example
   `hash_algorithm: bcrypt`, or `auto` in `hash_algorithm`) gives an
   `\Error` here; PHP exhausts its stack.
+- The command reports a hasher exception as `ConsoleError::Other` with
+  the hasher's class name (for example `RuntimeException`).
 - The environment is that of the oracle: libsodium 1.0.18 with Argon2id,
   and `PASSWORD_ARGON2I` and `PASSWORD_ARGON2ID`.
   `SodiumPasswordHasher::is_supported()` is always `true`, and the
@@ -94,6 +97,4 @@ sodium), and PHP verifies all of them.
 
 ## Remaining work
 
-- `Command/UserPasswordHashCommand.php` and its 24 tests stay `pending`:
-  the command needs Console's `QuestionHelper` (hidden questions, choice,
-  confirmation), which `symfony-console` does not have yet.
+None: all 87 upstream tests are ported.

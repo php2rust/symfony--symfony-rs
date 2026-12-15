@@ -10,6 +10,7 @@
     reason = "test code: PHPUnit's test names, and a panic is a test failure"
 )]
 
+mod command;
 mod message_digest_password_hasher;
 mod migrating_password_hasher;
 mod native_password_hasher;

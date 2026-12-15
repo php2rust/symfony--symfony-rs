@@ -11,6 +11,8 @@
 #[doc = include_str!("../README.md")]
 struct ReadmeExample;
 
+#[cfg(feature = "console")]
+pub mod command;
 pub mod exception;
 pub mod hasher;
 pub mod legacy_password_hasher_interface;
