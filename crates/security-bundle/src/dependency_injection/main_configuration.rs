@@ -628,6 +628,7 @@ impl MainConfiguration {
                 abstract_factory_keys.push(name);
             }
 
+            factory.configure_firewall(&firewall.detached())?;
             factory.add_configuration(&factory_node.detached())?;
         }
 

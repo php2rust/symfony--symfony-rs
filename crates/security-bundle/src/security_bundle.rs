@@ -36,10 +36,10 @@ use crate::dependency_injection::security::access_token::{
     OidcUserInfoTokenHandlerFactory, ServiceTokenHandlerFactory,
 };
 use crate::dependency_injection::security::factory::{
-    AccessTokenFactory, FormLoginFactory, HttpBasicFactory, LoginLinkFactory,
-    LoginThrottlingFactory, RememberMeFactory,
+    AccessTokenFactory, CustomAuthenticatorFactory, FormLoginFactory, HttpBasicFactory,
+    LoginLinkFactory, LoginThrottlingFactory, RememberMeFactory,
 };
-use crate::dependency_injection::security::user_provider::InMemoryFactory;
+use crate::dependency_injection::security::user_provider::{InMemoryFactory, LdapFactory};
 
 /// `array_merge(AuthenticationEvents::ALIASES, SecurityEvents::ALIASES)`.
 const EVENT_ALIASES: [(&str, &str); 3] = [
@@ -75,6 +75,28 @@ impl SecurityBundle {
             b"",
         );
         Bundle::new(Self::CLASS, Self)
+    }
+}
+
+impl SecurityBundle {
+    /// What `build()` does to the `security` extension: adds the
+    /// authenticator and user provider factories.
+    pub fn add_factories(extension: &SecurityExtension) {
+        extension.add_authenticator_factory(Arc::new(FormLoginFactory::new()));
+        extension.add_authenticator_factory(Arc::new(HttpBasicFactory));
+        extension.add_authenticator_factory(Arc::new(RememberMeFactory::new()));
+        extension.add_authenticator_factory(Arc::new(CustomAuthenticatorFactory));
+        extension.add_authenticator_factory(Arc::new(LoginThrottlingFactory));
+        extension.add_authenticator_factory(Arc::new(LoginLinkFactory::new()));
+        extension.add_authenticator_factory(Arc::new(AccessTokenFactory::new(vec![
+            Arc::new(ServiceTokenHandlerFactory),
+            Arc::new(OidcUserInfoTokenHandlerFactory),
+            Arc::new(OidcTokenHandlerFactory),
+            Arc::new(CasTokenHandlerFactory),
+            Arc::new(OAuth2TokenHandlerFactory),
+        ])));
+        extension.add_user_provider_factory(Arc::new(InMemoryFactory));
+        extension.add_user_provider_factory(Arc::new(LdapFactory));
     }
 }
 
@@ -198,19 +220,7 @@ impl BundleSubclass for SecurityBundle {
         _bundle: &Bundle<Self>,
     ) -> Result<Option<Arc<dyn ExtensionInterface>>> {
         let extension = SecurityExtension::new();
-        extension.add_authenticator_factory(Arc::new(FormLoginFactory::new()));
-        extension.add_authenticator_factory(Arc::new(HttpBasicFactory));
-        extension.add_authenticator_factory(Arc::new(RememberMeFactory::new()));
-        extension.add_authenticator_factory(Arc::new(LoginThrottlingFactory));
-        extension.add_authenticator_factory(Arc::new(LoginLinkFactory::new()));
-        extension.add_authenticator_factory(Arc::new(AccessTokenFactory::new(vec![
-            Arc::new(ServiceTokenHandlerFactory),
-            Arc::new(OidcUserInfoTokenHandlerFactory),
-            Arc::new(OidcTokenHandlerFactory),
-            Arc::new(CasTokenHandlerFactory),
-            Arc::new(OAuth2TokenHandlerFactory),
-        ])));
-        extension.add_user_provider_factory(Arc::new(InMemoryFactory));
+        Self::add_factories(&extension);
         Ok(Some(Arc::new(extension)))
     }
 }

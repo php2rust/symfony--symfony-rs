@@ -1,7 +1,9 @@
 <?php
 // The classes PHP declares once SecurityBundle's compiler-pass tests have
 // compiled their containers (RegisterGlobalSecurityEventListenersPassTest,
-// MakeFirewallsEventDispatcherTraceablePassTest) on the pinned checkouts
+// MakeFirewallsEventDispatcherTraceablePassTest), with every class of the
+// security packages and SecurityExtensionTest's fixture classes, on the
+// pinned checkouts
 // (lib/upstream_install.php; scripts/record.sh security-bundle-passes).
 // The Rust tests give these classes to the container: the compiler passes
 // check what a class implements (AddSecurityVotersPass) and read a
@@ -98,6 +100,83 @@ $container->getCompilerPassConfig()->setAfterRemovingPasses([]);
 (new SecurityBundle())->build($container);
 $container->setParameter('kernel.debug', true);
 $container->compile();
+
+// SecurityExtensionTest compiles containers with most of the bundle's
+// services: every class of the security packages is loaded, so that the
+// registry knows them all (classes whose dependencies are not installed
+// are skipped).
+foreach ([
+    'security-core' => 'Symfony\\Component\\Security\\Core\\',
+    'security-http' => 'Symfony\\Component\\Security\\Http\\',
+    'security-csrf' => 'Symfony\\Component\\Security\\Csrf\\',
+    'security-bundle' => 'Symfony\\Bundle\\SecurityBundle\\',
+] as $package => $prefix) {
+    $dir = __DIR__.'/../../upstream/symfony/'.$package;
+    $files = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($dir, FilesystemIterator::SKIP_DOTS));
+    $names = [];
+    foreach ($files as $file) {
+        $path = substr($file->getPathname(), \strlen($dir) + 1);
+        if (!str_ends_with($path, '.php') || str_starts_with($path, 'Tests/') || str_starts_with($path, 'Resources/') || !preg_match('/^[A-Z]/', basename($path))) {
+            continue;
+        }
+        $names[] = $prefix.str_replace('/', '\\', substr($path, 0, -4));
+    }
+    sort($names);
+    foreach ($names as $name) {
+        try {
+            class_exists($name) || interface_exists($name) || trait_exists($name) || enum_exists($name);
+        } catch (\Throwable) {
+        }
+    }
+}
+
+// SecurityExtensionTest's TestAuthenticator and TestUserChecker.
+eval(<<<'PHP'
+    namespace Symfony\Bundle\SecurityBundle\Tests\DependencyInjection;
+
+    use Symfony\Component\HttpFoundation\Request;
+    use Symfony\Component\HttpFoundation\Response;
+    use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
+    use Symfony\Component\Security\Core\Exception\AuthenticationException;
+    use Symfony\Component\Security\Core\User\UserCheckerInterface;
+    use Symfony\Component\Security\Core\User\UserInterface;
+    use Symfony\Component\Security\Http\Authenticator\AuthenticatorInterface;
+    use Symfony\Component\Security\Http\Authenticator\Passport\Passport;
+
+    class TestAuthenticator implements AuthenticatorInterface
+    {
+        public function supports(Request $request): ?bool
+        {
+        }
+
+        public function authenticate(Request $request): Passport
+        {
+        }
+
+        public function createToken(Passport $passport, string $firewallName): TokenInterface
+        {
+        }
+
+        public function onAuthenticationSuccess(Request $request, TokenInterface $token, string $firewallName): ?Response
+        {
+        }
+
+        public function onAuthenticationFailure(Request $request, AuthenticationException $exception): ?Response
+        {
+        }
+    }
+
+    class TestUserChecker implements UserCheckerInterface
+    {
+        public function checkPreAuth(UserInterface $user): void
+        {
+        }
+
+        public function checkPostAuth(UserInterface $user, ?TokenInterface $token = null): void
+        {
+        }
+    }
+    PHP);
 
 // A checkout's upstream/ may be a link to another one's: any path up to
 // upstream/ is the vendor directory.

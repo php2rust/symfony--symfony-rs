@@ -27,4 +27,5 @@ mod main_configuration_test;
 mod passes_recorded;
 mod routing;
 mod security;
+mod security_extension_test;
 mod security_test;

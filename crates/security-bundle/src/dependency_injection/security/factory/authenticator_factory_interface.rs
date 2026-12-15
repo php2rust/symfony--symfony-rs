@@ -56,6 +56,18 @@ pub trait AuthenticatorFactoryInterface: Debug + Send + Sync {
         user_provider_id: Option<&str>,
     ) -> Result<Authenticators>;
 
+    /// What `addConfiguration()` does to the firewall node it reaches with
+    /// `$builder->end()->end()` (the node handed to `add_configuration()`
+    /// has no parent here). Called just before `add_configuration()`.
+    ///
+    /// # Errors
+    ///
+    /// A configuration builder error.
+    fn configure_firewall(&self, firewall: &ArrayNodeDefinition) -> Result<(), ConfigError> {
+        let _ = firewall;
+        Ok(())
+    }
+
     /// `$factory instanceof AbstractFactory`.
     fn is_abstract_factory(&self) -> bool {
         false

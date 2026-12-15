@@ -538,7 +538,7 @@ impl SecurityExtension {
                 authenticators.insert(name.as_str(), Value::Null);
             } else {
                 let mut refs = PhpArray::new();
-                for original in &firewall_authenticators {
+                for (original, _) in &firewall_authenticators {
                     refs.insert(original.as_str(), ref_value(original));
                 }
                 let locator = ServiceLocatorTagPass::register(container, &refs, None)?;
@@ -612,7 +612,7 @@ impl SecurityExtension {
         Vec<Value>,
         Option<Reference>,
         Option<Reference>,
-        Vec<String>,
+        Vec<(String, String)>,
     )> {
         let config =
             container.set_definition(config_id, Definition::child("security.firewall.config"))?;
@@ -875,7 +875,8 @@ impl SecurityExtension {
         let configured_entry_point = get(firewall, "entry_point").clone();
 
         // Authentication listeners
-        let mut firewall_authentication_providers: Vec<String> = Vec::new();
+        // `$authenticationProviders`: original id => manager id.
+        let mut firewall_authentication_providers: Vec<(String, String)> = Vec::new();
         let (auth_listeners, default_entry_point) = self.create_authentication_listeners(
             container,
             id,
@@ -893,7 +894,7 @@ impl SecurityExtension {
         let authenticators = PhpArray::list(
             firewall_authentication_providers
                 .iter()
-                .map(|id| ref_value(id)),
+                .map(|(_, id)| ref_value(id)),
         );
         let manager_id = format!("security.authenticator.manager.{id}");
         container
@@ -1103,7 +1104,7 @@ impl SecurityExtension {
         container: &mut ContainerBuilder,
         id: &str,
         firewall: &PhpArray,
-        authentication_providers: &mut Vec<String>,
+        authentication_providers: &mut Vec<(String, String)>,
         default_provider: Option<&str>,
         provider_ids: &[(String, String)],
         default_entry_point: &Value,
@@ -1137,16 +1138,12 @@ impl SecurityExtension {
                 )? {
                     Authenticators::Many(ids) => {
                         for authenticator in ids {
-                            if !authentication_providers.contains(&authenticator) {
-                                authentication_providers.push(authenticator.clone());
-                            }
+                            add_authentication_provider(authentication_providers, &authenticator);
                             let _ = entry_points.push(Value::from(authenticator));
                         }
                     }
                     Authenticators::One(authenticator) => {
-                        if !authentication_providers.contains(&authenticator) {
-                            authentication_providers.push(authenticator.clone());
-                        }
+                        add_authentication_provider(authentication_providers, &authenticator);
                         entry_points.insert(key.as_str(), Value::from(authenticator));
                     }
                 }
@@ -1160,7 +1157,7 @@ impl SecurityExtension {
         }
 
         if container.has_definition("debug.security.firewall") {
-            for authenticator_id in authentication_providers.iter_mut() {
+            for (_, authenticator_id) in authentication_providers.iter_mut() {
                 let traceable_id = format!("debug.{authenticator_id}");
                 container
                     .register(&traceable_id, Some(TRACEABLE_AUTHENTICATOR))?
@@ -1848,5 +1845,15 @@ impl ExtensionInterface for SecurityExtension {
         _container: &ContainerBuilder,
     ) -> Option<Box<dyn ConfigurationInterface>> {
         Some(Box::new(self.configuration()))
+    }
+}
+
+/// `$authenticationProviders[$authenticator] = $authenticator`.
+fn add_authentication_provider(providers: &mut Vec<(String, String)>, authenticator: &str) {
+    if !providers
+        .iter()
+        .any(|(original, _)| original == authenticator)
+    {
+        providers.push((authenticator.to_owned(), authenticator.to_owned()));
     }
 }
