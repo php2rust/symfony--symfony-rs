@@ -28,14 +28,18 @@ fn fixture(name: &str) -> Vec<u8> {
 }
 
 fn load(resource: &[u8], locale: &str, domain: &str) -> MessageCatalogue {
-    match XliffFileLoader.load(resource, locale.as_bytes(), domain.as_bytes()) {
+    match XliffFileLoader.load(
+        &Value::string(resource),
+        locale.as_bytes(),
+        domain.as_bytes(),
+    ) {
         Ok(catalogue) => catalogue,
         Err(e) => panic!("{e}"),
     }
 }
 
 fn load_err(resource: &[u8], domain: &str) -> symfony_translation::Error {
-    match XliffFileLoader.load(resource, b"en", domain.as_bytes()) {
+    match XliffFileLoader.load(&Value::string(resource), b"en", domain.as_bytes()) {
         Ok(c) => panic!("expected an exception, got {c:?}"),
         Err(e) => e,
     }
@@ -447,7 +451,7 @@ fn testLoadVersion22RejectsMalformedPgsSwitch() {
 </xliff>"#
         );
 
-        let Err(e) = XliffFileLoader.load(xml.as_bytes(), b"fr", b"domain1") else {
+        let Err(e) = XliffFileLoader.load(&Value::string(xml.as_bytes()), b"fr", b"domain1") else {
             panic!("{name}: expected an exception")
         };
         assert_eq!(*e.class(), Class::InvalidResource, "{name}");

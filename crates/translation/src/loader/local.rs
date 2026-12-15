@@ -10,6 +10,10 @@
 
 use std::path::PathBuf;
 
+use php_value::{PhpString, Value};
+
+use crate::exception::{Class, Error};
+
 /// What a resource string that is not XML stands for.
 pub(crate) enum Location {
     /// `stream_is_local()` is false.
@@ -79,4 +83,24 @@ pub(crate) fn quoted(before: &str, resource: &[u8], after: &str) -> Vec<u8> {
     m.extend_from_slice(resource);
     m.extend_from_slice(after.as_bytes());
     m
+}
+
+/// A file loader's `mixed $resource` as the string its first string
+/// function takes: scalars convert as PHP converts them; an array, an
+/// object, a resource or null is a `\TypeError` (the message names the
+/// value's type only).
+pub(crate) fn resource_string(resource: &Value) -> Result<PhpString, Error> {
+    match resource {
+        Value::String(s) => Ok(s.clone()),
+        Value::Int(_) | Value::Float(_) | Value::Bool(_) => {
+            Ok(resource.to_php_string().unwrap_or_default())
+        }
+        other => Err(Error::new(
+            Class::TypeError,
+            format!(
+                "The resource must be of type string, {} given",
+                other.debug_type()
+            ),
+        )),
+    }
 }

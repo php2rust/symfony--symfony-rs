@@ -52,7 +52,7 @@ included, with 0 failed and 3 ignored (December 8, 2026, after
 | [`symfony-framework-bundle`](crates/framework-bundle/README.md) | `symfony/framework-bundle` | The bundle's own compiler passes (`DependencyInjection\Compiler\*` but JsonPathPass, PhpConfigReferenceDumpPass and ContainerBuilderDebugDumpPass; VirtualRequestStackPass) |
 | [`symfony-twig-bundle`](crates/twig-bundle/README.md) | `symfony/twig-bundle` | TwigBundle, its service files (`Resources/config/*.php`), the `twig` configuration tree, TwigExtension and the compiler passes |
 | [`symfony-twig-bridge`](crates/twig-bridge/README.md) | `symfony/twig-bridge` | `AppVariable`, `UndefinedCallableHandler` and the HttpFoundation, Profiler and Routing extensions, on php2rust's Twig port |
-| [`symfony-translation`](crates/translation/README.md), [contracts](crates/translation-contracts/README.md) | `symfony/translation` | MessageCatalogue, XLIFF and Qt loaders; TranslatorTrait |
+| [`symfony-translation`](crates/translation/README.md), [contracts](crates/translation-contracts/README.md) | `symfony/translation` | Translator, MessageCatalogue, array, XLIFF and Qt loaders; TranslatorTrait |
 | [`symfony-string`](crates/string/README.md) | `symfony/string` | Byte, code point and Unicode strings, LazyString, inflectors |
 | [`symfony-password-hasher`](crates/password-hasher/README.md) | `symfony/password-hasher` | Native (bcrypt, Argon2), sodium, PBKDF2, message digest, plaintext and migrating hashers, PasswordHasherFactory, UserPasswordHasher; not the `security:hash-password` command |
 | [`symfony-filesystem`](crates/filesystem/README.md) | `symfony/filesystem` | The `dumpFile()` subset Config's caches use |

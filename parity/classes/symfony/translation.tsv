@@ -49,11 +49,11 @@ Extractor/Visitor/ConstraintVisitor.php	ConstraintVisitor	73	pending
 Extractor/Visitor/TransMethodVisitor.php	TransMethodVisitor	39	pending	
 Extractor/Visitor/TranslatableMessageVisitor.php	TranslatableMessageVisitor	40	pending	
 Formatter/IntlFormatter.php	IntlFormatter	34	pending	
-Formatter/IntlFormatterInterface.php	IntlFormatterInterface	5	pending	
-Formatter/MessageFormatter.php	MessageFormatter	22	pending	
-Formatter/MessageFormatterInterface.php	MessageFormatterInterface	5	pending	
-IdentityTranslator.php	IdentityTranslator	12	pending	
-Loader/ArrayLoader.php	ArrayLoader	28	pending	
+Formatter/IntlFormatterInterface.php	IntlFormatterInterface	5	ported	crates/translation/src/formatter.rs
+Formatter/MessageFormatter.php	MessageFormatter	22	ported	crates/translation/src/formatter.rs
+Formatter/MessageFormatterInterface.php	MessageFormatterInterface	5	ported	crates/translation/src/formatter.rs
+IdentityTranslator.php	IdentityTranslator	12	ported	crates/translation/src/identity_translator.rs
+Loader/ArrayLoader.php	ArrayLoader	28	ported	crates/translation/src/loader/array_loader.rs
 Loader/CsvFileLoader.php	CsvFileLoader	29	pending	
 Loader/FileLoader.php	FileLoader	28	pending	
 Loader/IcuDatFileLoader.php	IcuDatFileLoader	34	pending	
@@ -67,7 +67,7 @@ Loader/PoFileLoader.php	PoFileLoader	80	pending
 Loader/QtFileLoader.php	QtFileLoader	50	ported	crates/translation/src/loader/qt_file_loader.rs
 Loader/XliffFileLoader.php	XliffFileLoader	313	ported	crates/translation/src/loader/xliff_file_loader.rs
 Loader/YamlFileLoader.php	YamlFileLoader	28	pending	
-LocaleFallbackProvider.php	LocaleFallbackProvider	52	pending	
+LocaleFallbackProvider.php	LocaleFallbackProvider	52	ported	crates/translation/src/locale_fallback_provider.rs
 LocaleSwitcher.php	LocaleSwitcher	46	pending	
 LoggingTranslator.php	LoggingTranslator	63	pending	
 MessageCatalogue.php	MessageCatalogue	238	ported	crates/translation/src/message_catalogue.rs
@@ -86,16 +86,16 @@ PseudoLocalizationTranslator.php	PseudoLocalizationTranslator	270	pending
 Reader/TranslationReader.php	TranslationReader	27	pending	
 Reader/TranslationReaderInterface.php	TranslationReaderInterface	6	pending	
 Resources/bin/translation-status.php	-	210	pending	
-Resources/data/parents.php	-	159	pending	
+Resources/data/parents.php	-	159	ported	crates/translation/src/resources/parents.rs
 Resources/functions.php	-	7	pending	
 StaticMessage.php	StaticMessage	18	pending	
 Test/AbstractProviderFactoryTestCase.php	AbstractProviderFactoryTestCase	37	pending	
 Test/IncompleteDsnTestTrait.php	IncompleteDsnTestTrait	19	pending	
 Test/ProviderTestCase.php	ProviderTestCase	54	pending	
-TranslatableMessage.php	TranslatableMessage	34	pending	
-Translator.php	Translator	297	pending	
+TranslatableMessage.php	TranslatableMessage	34	ported	crates/translation/src/translatable_message.rs
+Translator.php	Translator	297	ported	crates/translation/src/translator.rs
 TranslatorBag.php	TranslatorBag	69	pending	
-TranslatorBagInterface.php	TranslatorBagInterface	7	pending	
+TranslatorBagInterface.php	TranslatorBagInterface	7	ported	crates/translation/src/translator.rs
 Util/ArrayConverter.php	ArrayConverter	71	pending	
 Util/XliffUtils.php	XliffUtils	116	ported	crates/translation/src/util/xliff_utils.rs
 Writer/TranslationWriter.php	TranslationWriter	28	pending	

@@ -30,8 +30,8 @@
 use php_dom::{
     Document, LoadOptions, NodeId, XPathError, libxml_use_internal_errors, load_xml, xpath,
 };
-use php_value::Key;
 use php_value::vectors::base64;
+use php_value::{Key, Value};
 use serde_json::Value as Json;
 use symfony_translation::{Error, LoaderInterface, Previous, QtFileLoader};
 
@@ -168,7 +168,7 @@ fn recorded_qt() -> Result<(), BoxError> {
         );
         let flags = &outcome[2];
         libxml_use_internal_errors(Some(flags[0].as_bool().ok_or("flag")?));
-        let result = QtFileLoader.load(&resource, locale, &domain);
+        let result = QtFileLoader.load(&Value::string(&resource), locale, &domain);
         let after = libxml_use_internal_errors(Some(false));
         count += 1;
 

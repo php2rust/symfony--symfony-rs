@@ -154,7 +154,7 @@ fn recorded_xliff() -> Result<(), BoxError> {
 
         let flags = &outcome[2];
         libxml_use_internal_errors(Some(flags[0].as_bool().ok_or("flag")?));
-        let result = XliffFileLoader.load(&resource, locale, domain);
+        let result = XliffFileLoader.load(&Value::string(&resource), locale, domain);
         let after = libxml_use_internal_errors(None);
         count += 1;
 

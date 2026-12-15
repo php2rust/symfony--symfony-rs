@@ -14,7 +14,7 @@ fn fixture(name: &str) -> Vec<u8> {
 }
 
 fn load_err(resource: &[u8]) -> symfony_translation::Error {
-    match QtFileLoader.load(resource, b"en", b"domain1") {
+    match QtFileLoader.load(&Value::string(resource), b"en", b"domain1") {
         Ok(c) => panic!("expected an exception, got {c:?}"),
         Err(e) => e,
     }
@@ -24,7 +24,7 @@ fn load_err(resource: &[u8]) -> symfony_translation::Error {
 fn testLoad() {
     let resource = fixture("resources.ts");
     let catalogue = QtFileLoader
-        .load(&resource, b"en", b"resources")
+        .load(&Value::string(resource.as_slice()), b"en", b"resources")
         .expect("load");
 
     let mut want = PhpArray::new();

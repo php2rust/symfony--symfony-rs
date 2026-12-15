@@ -15,10 +15,14 @@ path = "tests/main.rs"
 
 [dependencies]
 php-dom = { workspace = true }
+# Locale::getDefault(), locale_parse() and locale_compose().
+php-intl = { workspace = true }
 php-value = { workspace = true }
 symfony-config = { path = "../config" }
+symfony-translation-contracts = { path = "../translation-contracts" }
 
 [dev-dependencies]
+php-intl = { workspace = true }
 php2rust-test-support = { workspace = true }
 php-value = { workspace = true, features = ["vectors"] }
 serde_json = "1.0.154"

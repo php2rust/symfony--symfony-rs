@@ -42,7 +42,7 @@ use php_value::{Key, Number, PhpArray, Value};
 use symfony_config::XmlUtils;
 use symfony_config::resource::FileResource;
 
-use super::local::{Location, locate, quoted};
+use super::local::{Location, locate, quoted, resource_string};
 use crate::exception::{Class, Error, Previous};
 use crate::message_catalogue::{INTL_DOMAIN_SUFFIX, MessageCatalogue};
 use crate::util::xliff_utils::XliffUtils;
@@ -54,10 +54,11 @@ const PGS_NS: &str = "urn:oasis:names:tc:xliff:pgs:1.0";
 
 /// `LoaderInterface`.
 pub trait LoaderInterface {
-    /// `load($resource, $locale, $domain)`.
+    /// `load(mixed $resource, $locale, $domain)`: a file loader's resource
+    /// is a path (or, for XLIFF, the XML itself).
     fn load(
         &self,
-        resource: &[u8],
+        resource: &Value,
         locale: &[u8],
         domain: &[u8],
     ) -> Result<MessageCatalogue, Error>;
@@ -74,10 +75,12 @@ impl LoaderInterface for XliffFileLoader {
     )]
     fn load(
         &self,
-        resource: &[u8],
+        resource: &Value,
         locale: &[u8],
         domain: &[u8],
     ) -> Result<MessageCatalogue, Error> {
+        let resource = resource_string(resource)?;
+        let resource = resource.as_bytes();
         let xml_string = resource.starts_with(b"<?xml");
         let mut path = None;
         if !xml_string {

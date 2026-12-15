@@ -30,11 +30,11 @@
 use std::rc::Rc;
 
 use php_dom::{XPathError, libxml_use_internal_errors, xpath};
-use php_value::PhpArray;
+use php_value::{PhpArray, Value};
 use symfony_config::XmlUtils;
 use symfony_config::resource::FileResource;
 
-use super::local::{Location, locate, quoted};
+use super::local::{Location, locate, quoted, resource_string};
 use super::xliff_file_loader::LoaderInterface;
 use crate::exception::{Class, Error, Previous};
 use crate::message_catalogue::MessageCatalogue;
@@ -50,10 +50,12 @@ impl LoaderInterface for QtFileLoader {
     )]
     fn load(
         &self,
-        resource: &[u8],
+        resource: &Value,
         locale: &[u8],
         domain: &[u8],
     ) -> Result<MessageCatalogue, Error> {
+        let resource = resource_string(resource)?;
+        let resource = resource.as_bytes();
         let path = match locate(resource) {
             Location::Remote => {
                 return Err(Error::new(

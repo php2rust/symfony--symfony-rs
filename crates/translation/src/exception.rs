@@ -163,3 +163,25 @@ impl fmt::Display for Error {
 }
 
 impl std::error::Error for Error {}
+
+/// As the PHP exception a caller of a translator sees.
+impl From<Error> for php_value::Thrown {
+    fn from(error: Error) -> Self {
+        let mut thrown = Self::new(error.class.name(), error.message, error.code);
+        thrown.previous = error.previous.map(|previous| {
+            Box::new(match *previous {
+                Previous::Translation(e) => Self::from(*e),
+                Previous::Config(e) => config_thrown(&e),
+            })
+        });
+        thrown
+    }
+}
+
+/// A symfony/config exception and its chain.
+fn config_thrown(error: &symfony_config::Error) -> php_value::Thrown {
+    let mut thrown =
+        php_value::Thrown::new(error.class().name(), error.get_message(), error.get_code());
+    thrown.previous = error.get_previous().map(|e| Box::new(config_thrown(e)));
+    thrown
+}

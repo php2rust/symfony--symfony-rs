@@ -10,11 +10,22 @@
 
 pub mod catalogue;
 pub mod exception;
+pub mod formatter;
+pub mod identity_translator;
 pub mod loader;
+pub mod locale_fallback_provider;
 pub mod message_catalogue;
+mod resources;
+pub mod translatable_message;
+pub mod translator;
 pub mod util;
 
 pub use exception::{Class, Error, Previous};
-pub use loader::{LoaderInterface, QtFileLoader, XliffFileLoader};
+pub use formatter::{IntlFormatterInterface, MessageFormatter, MessageFormatterInterface};
+pub use identity_translator::IdentityTranslator;
+pub use loader::{ArrayLoader, LoaderInterface, QtFileLoader, XliffFileLoader};
+pub use locale_fallback_provider::LocaleFallbackProvider;
 pub use message_catalogue::{INTL_DOMAIN_SUFFIX, MessageCatalogue};
+pub use translatable_message::TranslatableMessage;
+pub use translator::Translator;
 pub use util::XliffUtils;
