@@ -40,6 +40,8 @@ symfony-http-foundation = { path = "../http-foundation" }
 symfony-http-kernel = { path = "../http-kernel" }
 # The data collector's ClassStubs and cloned data.
 symfony-var-dumper = { path = "../var-dumper" }
+# ExpressionCacheWarmer: the security expressions parsed ahead.
+symfony-expression-language = { path = "../expression-language" }
 # The commands (debug:firewall, debug:security:role-hierarchy).
 symfony-console = { workspace = true, optional = true }
 # The token storage of the lazy firewall context; the traceable access

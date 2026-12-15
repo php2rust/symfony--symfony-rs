@@ -11,6 +11,7 @@
 // The recorders' dump of a container, shared with symfony-framework-bundle's
 // tests.
 mod abstract_factory_test;
+mod cache_warmer;
 mod command;
 mod compiler;
 mod data_collector;

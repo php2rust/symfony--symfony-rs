@@ -11,6 +11,7 @@
 #[doc = include_str!("../README.md")]
 struct ReadmeExample;
 
+pub mod cache_warmer;
 #[cfg(feature = "console")]
 pub mod command;
 pub mod data_collector;
