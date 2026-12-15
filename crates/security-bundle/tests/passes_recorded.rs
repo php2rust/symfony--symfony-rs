@@ -8,6 +8,7 @@
 
 use std::sync::{Arc, LazyLock};
 
+use php_value::PhpArray;
 use serde_json::Value as Json;
 use symfony_dependency_injection::class_metadata::ClassRegistry;
 use symfony_dependency_injection::{ContainerBuilder, recorded_classes};
@@ -34,4 +35,20 @@ pub(crate) fn container() -> ContainerBuilder {
     let mut container = ContainerBuilder::new();
     container.set_class_registry(Arc::clone(&CLASSES));
     container
+}
+
+/// What the file `Fixtures/php/<name>.php` of `CompleteConfigurationTestCase`
+/// gives the security extension: its configs, its imports' included.
+pub(crate) fn fixture(name: &str) -> Option<PhpArray> {
+    let typed = DATA["fixtures"].get(name)?;
+    php_value::vectors::decode(typed)
+        .ok()
+        .and_then(|value| value.as_array().cloned())
+}
+
+/// The names of the recorded `Fixtures/php` files.
+pub(crate) fn fixture_names() -> Vec<String> {
+    DATA["fixtures"]
+        .as_object()
+        .map_or_else(Vec::new, |fixtures| fixtures.keys().cloned().collect())
 }

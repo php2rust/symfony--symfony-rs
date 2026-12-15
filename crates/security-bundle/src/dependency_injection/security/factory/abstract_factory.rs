@@ -85,6 +85,13 @@ impl AbstractFactory {
         }
     }
 
+    /// `$this->defaultFailureHandlerOptions = []` and
+    /// `$this->defaultSuccessHandlerOptions = []` (`JsonLoginFactory`).
+    pub fn clear_handler_options(&mut self) {
+        self.default_success_handler_options = PhpArray::new();
+        self.default_failure_handler_options = PhpArray::new();
+    }
+
     /// `$options`.
     pub const fn options(&self) -> &PhpArray {
         &self.options

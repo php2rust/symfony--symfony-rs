@@ -43,6 +43,7 @@ assert_eq!(main.get(&Key::from("user_checker")), Some(&Value::from("security.use
 | The service files the extension loads | `Resources/config/*.php` | `extension_recorded.rs` |
 | Authenticator factories: `form_login` and `http_basic` (with `AbstractFactory`'s success and failure handlers), `remember_me` (signature, persistent with a token provider and verifier, or a custom handler; the cookie's `secure` and `samesite` defaults from `framework.session` in `prepend()`), `login_throttling` (the local and global fixed-window limiters, their storage and the `lock.factory` reference) `login_link` (signature hasher, expired-link storage, handler and authenticator) and `access_token` (token extractors, a chain of them, and one token handler: a service `id`, `oidc_user_info` with its HTTP client and discovery, `oidc` with its signature and JWKSet or discovery clients, JWE support and the `security:oidc:generate-token` generators, `cas`, `oauth2`). The remember-me and login link factories load their service files. `willBeAvailable()` and `class_exists()` look the classes up in the container's class registry | `DependencyInjection/Security/Factory/{AbstractFactory,FormLoginFactory,HttpBasicFactory,RememberMeFactory,LoginThrottlingFactory,LoginLinkFactory,AccessTokenFactory}.php`, `DependencyInjection/Security/AccessToken/*.php`, `Resources/config/security_authenticator_{remember_me,login_link}.php` | AbstractFactoryTest, RememberMeFactoryTest (6), LoginThrottlingFactoryTest (4), LoginLinkFactoryTest (1), AccessTokenFactoryTest (23) |
 | `SecurityBundle` (the compiler passes; `add_factories()` gives the extension the authenticator and user provider factories) | `SecurityBundle.php` | `extension_recorded.rs` |
+| The `json_login` (an `AbstractFactory` with no default handler options), `x509` and `remote_user` authenticator factories | `DependencyInjection/Security/Factory/{JsonLoginFactory,X509Factory,RemoteUserFactory}.php` | Yaml/PhpCompleteConfigurationTest (62): the PHP fixtures are the configs PHP recorded they give the extension (`tests/data/passes.json`) |
 | The `custom_authenticators` factory (the authenticator service ids; its `configure_firewall()` adds the singular `custom_authenticator` key for XML and removes an empty list, which upstream does on the firewall node with `$builder->end()->end()`) and the `ldap` user provider factory (the `security.user.provider.ldap` child definition) | `DependencyInjection/Security/Factory/CustomAuthenticatorFactory.php`, `DependencyInjection/Security/UserProvider/LdapFactory.php` | SecurityExtensionTest (45) |
 | `FirewallMap` (the `_firewall_context` attribute, contexts from the container), `FirewallContext`, `LazyFirewallContext` (listeners that only tell lazily run in the token storage's initializer through `LazyResponseEvent`), `FirewallConfig`, and the `FirewallListener` (the logout URL generator's current firewall) | `Security/FirewallMap.php`, `Security/FirewallContext.php`, `Security/LazyFirewallContext.php`, `Security/FirewallConfig.php`, `EventListener/FirewallListener.php` | FirewallMapTest (3), FirewallContextTest (1), FirewallConfigTest (1), LazyFirewallContextTest (1) |
 | Debug: `TraceableFirewallListener` (wraps each listener, also those of a lazy context, in a `WrappedLazyListener` that keeps its response, time and class; `getAuthenticatorsInfo()` from the first `TraceableAuthenticatorManagerListener`), `VoteListener` (votes to the `TraceableAccessDecisionManager`) | `Debug/TraceableFirewallListener.php`, `Debug/WrappedLazyListener.php`, `EventListener/VoteListener.php` | TraceableFirewallListenerTest (2), VoteListenerTest (1) |
@@ -63,12 +64,13 @@ Differences from PHP:
   container's class registry; `SortFirewallListenersPass` takes a
   listener's `getPriority()` from the registry (its implementation or its
   recorded return value).
-- `SecurityBundle` adds the `form_login`, `http_basic`, `remember_me`,
-  `custom_authenticators`, `login_throttling`, `login_link` and
-  `access_token` factories and the `memory` and `ldap` user provider
-  factories. The other authenticator factories (`json_login`, `x509`,
-  `remote_user`, the LDAP ones) are not ported, so a firewall with one of
-  their keys fails with "Unrecognized option".
+- `SecurityBundle` adds the `form_login`, `json_login`, `http_basic`,
+  `remember_me`, `x509`, `remote_user`, `custom_authenticators`,
+  `login_throttling`, `login_link` and `access_token` factories and the
+  `memory` and `ldap` user provider factories. The LDAP authenticator
+  factories (`form_login_ldap`, `json_login_ldap`, `http_basic_ldap`) are
+  not ported, so a firewall with one of their keys fails with
+  "Unrecognized option".
 - `LoginThrottlingFactory` takes the Rate Limiter and Lock components as
   installed: its `class_exists()` checks are always true.
 

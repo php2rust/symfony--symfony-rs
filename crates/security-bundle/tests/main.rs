@@ -14,6 +14,7 @@ mod abstract_factory_test;
 mod cache_warmer;
 mod command;
 mod compiler;
+mod complete_configuration;
 mod data_collector;
 mod debug;
 #[path = "../../framework-bundle/tests/dump.rs"]
