@@ -38,10 +38,6 @@ impl LoginSuccessEvent {
     /// `new LoginSuccessEvent($authenticator, $passport,
     /// $authenticatedToken, $request, $response, $firewallName,
     /// $previousToken)`.
-    #[expect(
-        clippy::too_many_arguments,
-        reason = "the arguments of upstream's constructor"
-    )]
     pub fn new(
         authenticator: Arc<dyn AuthenticatorInterface>,
         passport: Passport,

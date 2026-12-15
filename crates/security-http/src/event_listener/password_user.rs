@@ -68,6 +68,6 @@ impl PasswordAuthenticatedUserInterface for PasswordUser {
     fn get_password(&self) -> Option<String> {
         self.user
             .as_password_authenticated()
-            .and_then(|user| user.get_password())
+            .and_then(symfony_security_core::user::user_interface::PasswordAuthenticatedUserInterface::get_password)
     }
 }

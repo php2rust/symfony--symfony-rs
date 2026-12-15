@@ -310,14 +310,17 @@ impl AuthenticatorInterface for TestInteractiveAuthenticator {
     }
 }
 
+#[expect(clippy::unnecessary_wraps, reason = "the mock's fields are optional")]
 fn returning(passport: impl Fn() -> Passport + Send + Sync + 'static) -> Option<Authenticate> {
     Some(Box::new(move || Ok(passport())))
 }
 
+#[expect(clippy::unnecessary_wraps, reason = "the mock's fields are optional")]
 fn throwing(exception: Error) -> Option<Authenticate> {
     Some(Box::new(move || Err(Arc::new(exception.clone()))))
 }
 
+#[expect(clippy::unnecessary_wraps, reason = "the mock's fields are optional")]
 fn token_of(token: &TokenRef) -> Option<CreateToken> {
     let token = token.clone();
     Some(Box::new(move |_| token.clone()))
@@ -747,12 +750,12 @@ fn the_failure(authenticator: &TestInteractiveAuthenticator) -> Error {
 /// `onAuthenticationFailure()` gets `invalid_user_exception`, or a
 /// `BadCredentialsException` with it as previous when it is `hidden`.
 fn exposes_or_hides(
-    setup: Setup,
-    invalid_user_exception: Error,
+    setup: &Setup,
+    invalid_user_exception: &Error,
     expose_security_errors: ExposeSecurityLevel,
     hidden: bool,
 ) {
-    let authenticator = failing_authenticator(&setup, invalid_user_exception.clone());
+    let authenticator = failing_authenticator(setup, invalid_user_exception.clone());
     setup.set_authenticators(&[dyn_authenticator(&authenticator)]);
 
     let manager = setup.create_manager(
@@ -784,8 +787,8 @@ fn exposes_or_hides(
 #[rstest]
 fn testAuthenticateRequestHidesInvalidUserExceptions(setup: Setup) {
     exposes_or_hides(
-        setup,
-        Error::new(Class::UserNotFound(None), "Username could not be found."),
+        &setup,
+        &Error::new(Class::UserNotFound(None), "Username could not be found."),
         ExposeSecurityLevel::None,
         true,
     );
@@ -794,8 +797,8 @@ fn testAuthenticateRequestHidesInvalidUserExceptions(setup: Setup) {
 #[rstest]
 fn testAuthenticateRequestShowsAccountStatusException(setup: Setup) {
     exposes_or_hides(
-        setup,
-        Error::new(Class::Locked, ""),
+        &setup,
+        &Error::new(Class::Locked, ""),
         ExposeSecurityLevel::AccountStatus,
         false,
     );
@@ -804,8 +807,8 @@ fn testAuthenticateRequestShowsAccountStatusException(setup: Setup) {
 #[rstest]
 fn testAuthenticateRequestHidesInvalidAccountStatusException(setup: Setup) {
     exposes_or_hides(
-        setup,
-        Error::new(Class::Locked, ""),
+        &setup,
+        &Error::new(Class::Locked, ""),
         ExposeSecurityLevel::None,
         true,
     );

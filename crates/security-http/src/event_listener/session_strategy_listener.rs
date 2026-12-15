@@ -49,7 +49,7 @@ impl SessionStrategyListener {
         let token = event.get_authenticated_token();
 
         if !request
-            .with_mut(|r| r.has_previous_session())
+            .with_mut(symfony_http_foundation::request::Request::has_previous_session)
             .map_err(|e| Arc::new(e) as symfony_http_kernel::exception::Throwable)?
         {
             return Ok(());

@@ -9,6 +9,7 @@
 
 use std::sync::Arc;
 
+use symfony_http_foundation::request::Request;
 use symfony_http_foundation::request_stack::RequestHandle;
 use symfony_http_kernel::exception::{PhpClass, PhpException, Throwable};
 use symfony_security_core::authentication::token::TokenRef;
@@ -73,7 +74,7 @@ impl SessionAuthenticationStrategyInterface for SessionAuthenticationStrategy {
         match self.strategy.as_str() {
             Self::NONE => Ok(()),
             Self::MIGRATE => {
-                let session = request.with_mut(|r| r.get_session()).map_err(boxed)?;
+                let session = request.with_mut(Request::get_session).map_err(boxed)?;
                 session.migrate(true, None).map_err(boxed)?;
                 if let Some(csrf_token_storage) = &self.csrf_token_storage {
                     csrf_token_storage.clear().map_err(boxed)?;
@@ -82,7 +83,7 @@ impl SessionAuthenticationStrategyInterface for SessionAuthenticationStrategy {
                 Ok(())
             }
             Self::INVALIDATE => {
-                let session = request.with_mut(|r| r.get_session()).map_err(boxed)?;
+                let session = request.with_mut(Request::get_session).map_err(boxed)?;
                 session.invalidate(None).map_err(boxed)?;
 
                 Ok(())

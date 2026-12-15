@@ -25,6 +25,7 @@ pub type CustomCredentialsChecker =
     Box<dyn Fn(&Value, &UserRef) -> Result<Value, Error> + Send + Sync>;
 
 /// `class CustomCredentials implements CredentialsInterface`.
+#[expect(clippy::struct_field_names, reason = "upstream's property names")]
 pub struct CustomCredentials {
     custom_credentials_checker: CustomCredentialsChecker,
     credentials: Value,
