@@ -1,8 +1,11 @@
-//! Port of Symfony\Component\Security\Core\User\UserProviderInterface.php.
+//! Port of Symfony\Component\Security\Core\User\UserProviderInterface.php,
+//! with `AttributesBasedUserProviderInterface`.
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
-//! Upstream: symfony/security-core User/UserProviderInterface.php
+//! Upstream: symfony/security-core User/UserProviderInterface.php User/AttributesBasedUserProviderInterface.php
+
+use php_value::PhpArray;
 
 use super::password_upgrader_interface::PasswordUpgraderInterface;
 use super::user_interface::UserRef;
@@ -29,4 +32,26 @@ pub trait UserProviderInterface: Send + Sync {
     fn as_password_upgrader(&self) -> Option<&dyn PasswordUpgraderInterface> {
         None
     }
+
+    /// `$provider instanceof AttributesBasedUserProviderInterface`: the
+    /// provider as one, when it is.
+    fn as_attributes_based(&self) -> Option<&dyn AttributesBasedUserProviderInterface> {
+        None
+    }
+}
+
+/// `interface AttributesBasedUserProviderInterface`: a provider whose
+/// `loadUserByIdentifier()` also takes the attributes the authenticator
+/// gave (e.g. the claims of an access token).
+pub trait AttributesBasedUserProviderInterface: UserProviderInterface {
+    /// `loadUserByIdentifier($identifier, $attributes)`.
+    ///
+    /// # Errors
+    ///
+    /// `UserNotFoundException` when no user has this identifier.
+    fn load_user_by_identifier_with_attributes(
+        &self,
+        identifier: &str,
+        attributes: &PhpArray,
+    ) -> Result<UserRef, Error>;
 }

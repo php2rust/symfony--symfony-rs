@@ -13,6 +13,7 @@ struct ReadmeExample;
 
 pub mod authentication;
 pub mod authorization;
+pub mod dumper;
 #[cfg(feature = "event-dispatcher")]
 pub mod event;
 pub mod exception;
