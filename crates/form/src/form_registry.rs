@@ -37,15 +37,16 @@ pub fn register_type(class: &str, constructor: TypeConstructor) {
 }
 
 /// The core types that are ported, which `new $name()` can make.
-const BUILT_IN: [(&str, TypeConstructor); 36] = {
+const BUILT_IN: [(&str, TypeConstructor); 40] = {
     use crate::extension::core::types::{
         ButtonType, CheckboxType, ChoiceType, CollectionType, ColorType, CountryType, CurrencyType,
-        DateIntervalType, EmailType, EnumType, FileType, FormType, HiddenType, LanguageType,
-        LocaleType, PasswordType, RadioType, RangeType, RepeatedType, ResetType, SearchType,
-        SubmitType, TelType, TextType, TextareaType, TimezoneType, UlidType, UrlType, UuidType,
-        button_type, checkbox_type, choice_type, collection_type, color_type, country_type,
-        currency_type, date_interval_type, email_type, enum_type, file_type, form_type,
-        hidden_type, language_type, locale_type, password_type, radio_type, range_type,
+        DateIntervalType, EmailType, EnumType, FileType, FormType, HiddenType, IntegerType,
+        LanguageType, LocaleType, MoneyType, NumberType, PasswordType, PercentType, RadioType,
+        RangeType, RepeatedType, ResetType, SearchType, SubmitType, TelType, TextType,
+        TextareaType, TimezoneType, UlidType, UrlType, UuidType, button_type, checkbox_type,
+        choice_type, collection_type, color_type, country_type, currency_type, date_interval_type,
+        email_type, enum_type, file_type, form_type, hidden_type, integer_type, language_type,
+        locale_type, money_type, number_type, password_type, percent_type, radio_type, range_type,
         repeated_type, reset_type, search_type, submit_type, tel_type, text_type, textarea_type,
         timezone_type, ulid_type, url_type, uuid_type,
     };
@@ -84,6 +85,10 @@ const BUILT_IN: [(&str, TypeConstructor); 36] = {
         (uuid_type::CLASS, || Arc::new(UuidType)),
         (ulid_type::CLASS, || Arc::new(UlidType)),
         (enum_type::CLASS, || Arc::new(EnumType)),
+        (integer_type::CLASS, || Arc::new(IntegerType)),
+        (money_type::CLASS, || Arc::new(MoneyType)),
+        (number_type::CLASS, || Arc::new(NumberType)),
+        (percent_type::CLASS, || Arc::new(PercentType)),
         (button_flow_type::CLASS, || Arc::new(ButtonFlowType)),
         (finish_flow_type::CLASS, || Arc::new(FinishFlowType)),
         (navigator_flow_type::CLASS, || Arc::new(NavigatorFlowType)),

@@ -1,9 +1,8 @@
 //! Port of Extension/Validator/Constraints/FormValidatorFunctionalTest.php
-//! and the classes of that file (`Foo`, `FooType`, `Review`, `Customer`,
-//! `CustomerType`).
+//! and the classes of that file (`Foo`, `FooType`, `Review`, `ReviewType`,
+//! `Customer`, `CustomerType`).
 //!
-//! Not ported yet: the tests of `ReviewType` (it needs `IntegerType`) and
-//! `testSubmitFormChoiceInvalid` (it needs `DateType`).
+//! Not ported yet: `testSubmitFormChoiceInvalid` (it needs `DateType`).
 //!
 //! Upstream: symfony/form Tests/Extension/Validator/Constraints/FormValidatorFunctionalTest.php
 
@@ -14,7 +13,7 @@ use php_value::reflection::{Binding, ClassInfo, MethodInfo, PropertyInfo, Proper
 use php_value::{Key, PhpArray, PhpObject, Value};
 use symfony_form::callback_transformer::CallbackTransformer;
 use symfony_form::exception::Error;
-use symfony_form::extension::core::types::{collection_type, form_type, text_type};
+use symfony_form::extension::core::types::{collection_type, form_type, integer_type, text_type};
 use symfony_form::extension::validator::validator_extension::validator_extension;
 use symfony_form::form_builder_interface::{BuilderChild, FormBuilderInterface};
 use symfony_form::form_error_iterator::FormErrorIterator;
@@ -162,6 +161,7 @@ fn declare_classes() {
     });
     register_type(FooType::CLASS, || Arc::new(FooType));
     register_type(CustomerType::CLASS, || Arc::new(CustomerType));
+    register_type(ReviewType::CLASS, || Arc::new(ReviewType));
 }
 
 /// An options resolver error, as a form error.
@@ -212,6 +212,53 @@ impl FormTypeInterface for FooType {
 
     fn configure_options(&self, resolver: &OptionsResolver) -> Result<(), Error> {
         data_class_default(resolver, FOO)
+    }
+
+    fn as_any(&self) -> &dyn Any {
+        self
+    }
+}
+
+/// `ReviewType`: `rating` (an integer), `title` and `author` (a
+/// customer), both cascaded with `Valid`.
+#[derive(Debug)]
+struct ReviewType;
+
+impl ReviewType {
+    const CLASS: &'static str = test_class!("ReviewType");
+}
+
+impl FormTypeInterface for ReviewType {
+    fn class(&self) -> &'static str {
+        Self::CLASS
+    }
+
+    fn build_form(
+        &self,
+        builder: &dyn FormBuilderInterface,
+        _options: &PhpArray,
+    ) -> Result<(), Error> {
+        let valid = || {
+            options(vec![(
+                "constraints",
+                ConstraintObject::list(&[Arc::new(Valid::default())]),
+            )])
+        };
+        builder.add(
+            BuilderChild::from("rating"),
+            Some(integer_type::CLASS),
+            valid(),
+        )?;
+        builder.add(BuilderChild::from("title"), None, PhpArray::new())?;
+        builder.add(
+            BuilderChild::from("author"),
+            Some(CustomerType::CLASS),
+            valid(),
+        )
+    }
+
+    fn configure_options(&self, resolver: &OptionsResolver) -> Result<(), Error> {
+        data_class_default(resolver, REVIEW)
     }
 
     fn as_any(&self) -> &dyn Any {
@@ -654,6 +701,56 @@ fn testCascadeValidationToChildFormsUsingPropertyPaths() -> Result {
         1,
         "This value should not be blank.",
         "children[field2].data",
+    );
+    Ok(())
+}
+
+#[test]
+fn testCascadeValidationToChildFormsWithTwoValidConstraints() -> Result {
+    let t = set_up()?;
+    let form = t.create(ReviewType::CLASS, PhpArray::new())?;
+
+    form.submit(
+        Value::Array(arr! {
+            "rating" => 1,
+            "title" => "Sample Title",
+        }),
+        true,
+    )?;
+
+    let violations = t.validate(&form)?;
+
+    assert_eq!(1, violations.count());
+    assert_violation(
+        &violations,
+        0,
+        "This value should not be blank.",
+        "children[author].data.email",
+    );
+    Ok(())
+}
+
+#[test]
+fn testCascadeValidationToChildFormsWithTwoValidConstraints2() -> Result {
+    let t = set_up()?;
+    let form = t.create(ReviewType::CLASS, PhpArray::new())?;
+
+    form.submit(Value::Array(arr! { "title" => "Sample Title" }), true)?;
+
+    let violations = t.validate(&form)?;
+
+    assert_eq!(2, violations.count());
+    assert_violation(
+        &violations,
+        0,
+        "This value should not be blank.",
+        "data.rating",
+    );
+    assert_violation(
+        &violations,
+        1,
+        "This value should not be blank.",
+        "children[author].data.email",
     );
     Ok(())
 }

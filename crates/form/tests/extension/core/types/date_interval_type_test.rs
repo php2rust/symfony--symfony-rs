@@ -1,10 +1,6 @@
 //! Port of Extension/Core/Type/DateIntervalTypeTest.php, with the tests it
 //! inherits from `BaseTypeTestCase`.
 //!
-//! Not ported yet: `testSubmitArrayInteger()` and
-//! `testSubmitNullUsesDateEmptyData()` (its "Compound integer field"
-//! row): the `integer` widget needs `IntegerType`.
-//!
 //! Upstream: symfony/form Tests/Extension/Core/Type/DateIntervalTypeTest.php
 
 use std::sync::Arc;
@@ -159,6 +155,30 @@ fn testSubmitWithInvert() -> Result<(), Error> {
     interval.invert = true;
 
     assert_date_interval_equals(&interval, &form.get_data()?);
+    Ok(())
+}
+
+#[test]
+fn testSubmitArrayInteger() -> Result<(), Error> {
+    let form = create(
+        Value::Null,
+        arr!["widget" => "integer", "with_invert" => true],
+    )?;
+
+    let years = Value::from("7");
+
+    form.submit(
+        Value::Array(arr![
+            "years" => "7",
+            "months" => "6",
+            "days" => "5",
+            "invert" => true,
+        ]),
+        true,
+    )?;
+
+    assert_identical(&years, &form.offset_get("years")?.get_data()?);
+    assert_identical(&years, &form.offset_get("years")?.get_view_data()?);
     Ok(())
 }
 
@@ -589,4 +609,43 @@ fn testPassLabelToView() -> Result<(), Error> {
 #[test]
 fn testPassMultipartFalseToView() -> Result<(), Error> {
     base::test_pass_multipart_false_to_view(&CASE)
+}
+
+/// `provideEmptyData()`.
+fn empty_data() -> [(&'static str, &'static str, Value); 4] {
+    [
+        ("Simple field", "single_text", Value::from("P6Y4M0D")),
+        (
+            "Compound text field",
+            "text",
+            Value::Array(arr!["years" => "06", "months" => "04", "days" => "00"]),
+        ),
+        (
+            "Compound integer field",
+            "integer",
+            Value::Array(arr!["years" => "6", "months" => "4", "days" => "0"]),
+        ),
+        (
+            "Compound choice field",
+            "choice",
+            Value::Array(arr!["years" => "6", "months" => "4", "days" => "0"]),
+        ),
+    ]
+}
+
+#[test]
+fn testSubmitNullUsesDateEmptyData() -> Result<(), Error> {
+    let expected_data = interval("P6Y4M")?;
+    for (name, widget, empty_data) in empty_data() {
+        let form = create(
+            Value::Null,
+            arr!["widget" => widget, "empty_data" => empty_data.clone()],
+        )?;
+        form.submit(Value::Null, true)?;
+
+        assert!(empty_data.identical(&form.get_view_data()?), "{name}");
+        assert_date_interval_equals(&expected_data, &form.get_norm_data()?);
+        assert_date_interval_equals(&expected_data, &form.get_data()?);
+    }
+    Ok(())
 }

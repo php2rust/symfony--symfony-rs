@@ -111,3 +111,11 @@ pub fn test_construct_fails_if_output_timezone_is_invalid<T: std::fmt::Debug>(
         create(None, Some("that_timezone_does_not_exist")),
     );
 }
+
+/// `new \DateTime($text, new \DateTimeZone($zone))`.
+pub fn date_time_with_zone(text: &str, zone_name: &str) -> Value {
+    match DateTimeImmutable::new(text, Some(&zone(zone_name))) {
+        Ok(date) => DateTime::object(date),
+        Err(e) => panic!("no date {text}: {e:?}"),
+    }
+}
