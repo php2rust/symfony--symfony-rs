@@ -1,0 +1,17 @@
+[package]
+name = "symfony-translation-contracts"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+description = "Port of symfony/translation-contracts: TranslatorInterface, TranslatableInterface, LocaleAwareInterface and TranslatorTrait"
+
+[dependencies]
+# Locale::getDefault(), the locale a translator without one reports.
+php-intl = { workspace = true }
+# The interval rule of TranslatorTrait::trans(), as upstream writes it.
+php-pcre = { workspace = true }
+php-value = { workspace = true }
+
+[lints]
+workspace = true

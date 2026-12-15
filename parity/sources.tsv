@@ -1461,6 +1461,12 @@ crates/string/tests/functions_test.rs	symfony/string	Tests/FunctionsTest.php	6c6
 crates/string/tests/lazy_string_test.rs	symfony/string	Tests/LazyStringTest.php	6c6110979c0150393bbb336170e286d51ab4d76c
 crates/string/tests/spanish_inflector_test.rs	symfony/string	Tests/Inflector/SpanishInflectorTest.php	6c6110979c0150393bbb336170e286d51ab4d76c
 crates/string/tests/unicode_string_test.rs	symfony/string	Tests/UnicodeStringTest.php	6c6110979c0150393bbb336170e286d51ab4d76c
+crates/translation-contracts/src/lib.rs	symfony/translation-contracts	TranslatorInterface.php	ccb206b98faccc511ebae8e5fad50f2dc0b30621
+crates/translation-contracts/src/lib.rs	symfony/translation-contracts	TranslatableInterface.php	ccb206b98faccc511ebae8e5fad50f2dc0b30621
+crates/translation-contracts/src/lib.rs	symfony/translation-contracts	LocaleAwareInterface.php	ccb206b98faccc511ebae8e5fad50f2dc0b30621
+crates/translation-contracts/src/test.rs	symfony/translation-contracts	Test/TranslatorTest.php	ccb206b98faccc511ebae8e5fad50f2dc0b30621
+crates/translation-contracts/src/translator_trait.rs	symfony/translation-contracts	TranslatorTrait.php	ccb206b98faccc511ebae8e5fad50f2dc0b30621
+crates/translation-contracts/tests/translator_test.rs	symfony/translation-contracts	Test/TranslatorTest.php	ccb206b98faccc511ebae8e5fad50f2dc0b30621
 crates/translation/src/catalogue/abstract_operation.rs	symfony/translation	Catalogue/AbstractOperation.php	d9e1caba0d6b6f9a26710af8a2f88d37f001215a
 crates/translation/src/catalogue/merge_operation.rs	symfony/translation	Catalogue/MergeOperation.php	d9e1caba0d6b6f9a26710af8a2f88d37f001215a
 crates/translation/src/catalogue/operation_interface.rs	symfony/translation	Catalogue/OperationInterface.php	d9e1caba0d6b6f9a26710af8a2f88d37f001215a
