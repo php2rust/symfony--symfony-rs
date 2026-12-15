@@ -1,0 +1,140 @@
+//! Port of `Tests/RememberMe/RememberMeDetailsTest.php`. PHP's subclasses
+//! become types built `From<RememberMeDetails>` (`new static`).
+//!
+//! Upstream: symfony/security-http Tests/RememberMe/RememberMeDetailsTest.php
+
+use php_value::base64;
+use php_value::datetime::{DateTimeImmutable, date_default_timezone_get};
+use symfony_security_core::authentication::remember_me::PersistentToken;
+use symfony_security_http::remember_me::RememberMeDetails;
+
+/// `class RememberMeDetailsChild extends RememberMeDetails` (with a
+/// constructor of the parent's signature).
+#[derive(Debug)]
+struct RememberMeDetailsChild(RememberMeDetails);
+
+impl From<RememberMeDetails> for RememberMeDetailsChild {
+    fn from(details: RememberMeDetails) -> Self {
+        Self(details)
+    }
+}
+
+/// `class RememberMeDetailsChildWithoutConstructor extends
+/// RememberMeDetails`.
+#[derive(Debug)]
+struct RememberMeDetailsChildWithoutConstructor(RememberMeDetails);
+
+impl From<RememberMeDetails> for RememberMeDetailsChildWithoutConstructor {
+    fn from(details: RememberMeDetails) -> Self {
+        Self(details)
+    }
+}
+
+/// The expected details of every test.
+fn assert_details(remember_me_details: &RememberMeDetails) {
+    assert_eq!("wouter", remember_me_details.get_user_identifier());
+    assert_eq!(360, remember_me_details.get_expires());
+    assert_eq!("series1:token_value", remember_me_details.get_value());
+}
+
+/// `getRememberMeCookieValue()`.
+fn remember_me_cookie_value() -> String {
+    base64::encode(
+        RememberMeDetails::new("wouter", 360, "series1:token_value")
+            .to_string()
+            .as_bytes(),
+    )
+}
+
+/// `getLegacyRememberMeCookieValue()`.
+fn legacy_remember_me_cookie_value() -> String {
+    let class = "Symfony\\Component\\Security\\Core\\User\\InMemoryUser".replace('\\', ".");
+    base64::encode(
+        format!(
+            "{class}{}",
+            RememberMeDetails::new("wouter", 360, "series1:token_value")
+        )
+        .as_bytes(),
+    )
+}
+
+fn persistent_token() -> PersistentToken {
+    PersistentToken::new(
+        "wouter",
+        "series1",
+        "token_value",
+        &DateTimeImmutable::now(date_default_timezone_get()),
+    )
+    .unwrap()
+}
+
+#[test]
+fn testFromRawCookie() {
+    let remember_me_details =
+        RememberMeDetails::from_raw_cookie(&remember_me_cookie_value()).unwrap();
+
+    assert_details(&remember_me_details);
+}
+
+#[test]
+fn testFromRawCookieChildClassWithNewConstructorSignature() {
+    let remember_me_details: RememberMeDetailsChild =
+        RememberMeDetails::from_raw_cookie_as(&remember_me_cookie_value()).unwrap();
+
+    assert_details(&remember_me_details.0);
+}
+
+#[test]
+fn testFromRawCookieChildClassWithoutConstructor() {
+    let remember_me_details: RememberMeDetailsChildWithoutConstructor =
+        RememberMeDetails::from_raw_cookie_as(&remember_me_cookie_value()).unwrap();
+
+    assert_details(&remember_me_details.0);
+}
+
+#[test]
+fn testFromLegacyRawCookie() {
+    let remember_me_details =
+        RememberMeDetails::from_raw_cookie(&legacy_remember_me_cookie_value()).unwrap();
+
+    assert_details(&remember_me_details);
+}
+
+#[test]
+fn testFromLegacyRawCookieChildClassWithNewConstructorSignature() {
+    let remember_me_details: RememberMeDetailsChild =
+        RememberMeDetails::from_raw_cookie_as(&legacy_remember_me_cookie_value()).unwrap();
+
+    assert_details(&remember_me_details.0);
+}
+
+#[test]
+fn testFromLegacyRawCookieChildClassWithoutConstructor() {
+    let remember_me_details: RememberMeDetailsChildWithoutConstructor =
+        RememberMeDetails::from_raw_cookie_as(&legacy_remember_me_cookie_value()).unwrap();
+
+    assert_details(&remember_me_details.0);
+}
+
+#[test]
+fn testFromPersistentToken() {
+    let remember_me_details = RememberMeDetails::from_persistent_token(&persistent_token(), 360);
+
+    assert_details(&remember_me_details);
+}
+
+#[test]
+fn testFromPersistentTokenChildClassWithNewConstructorSignature() {
+    let remember_me_details: RememberMeDetailsChild =
+        RememberMeDetails::from_persistent_token_as(&persistent_token(), 360);
+
+    assert_details(&remember_me_details.0);
+}
+
+#[test]
+fn testFromPersistentTokenChildClassWithoutConstructor() {
+    let remember_me_details: RememberMeDetailsChildWithoutConstructor =
+        RememberMeDetails::from_persistent_token_as(&persistent_token(), 360);
+
+    assert_details(&remember_me_details.0);
+}

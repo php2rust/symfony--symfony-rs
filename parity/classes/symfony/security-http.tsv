@@ -114,12 +114,12 @@ LoginLink/LoginLinkNotification.php	LoginLinkNotification	45	pending
 Logout/LogoutUrlGenerator.php	LogoutUrlGenerator	97	ported	crates/security-http/src/logout/logout_url_generator.rs
 ParameterBagUtils.php	ParameterBagUtils	48	ported	crates/security-http/src/parameter_bag_utils.rs
 RateLimiter/DefaultLoginRateLimiter.php	DefaultLoginRateLimiter	40	pending	
-RememberMe/AbstractRememberMeHandler.php	AbstractRememberMeHandler	60	pending	
-RememberMe/PersistentRememberMeHandler.php	PersistentRememberMeHandler	146	pending	
-RememberMe/RememberMeDetails.php	RememberMeDetails	54	pending	
-RememberMe/RememberMeHandlerInterface.php	RememberMeHandlerInterface	9	pending	
-RememberMe/ResponseListener.php	ResponseListener	23	pending	
-RememberMe/SignatureRememberMeHandler.php	SignatureRememberMeHandler	50	pending	
+RememberMe/AbstractRememberMeHandler.php	AbstractRememberMeHandler	60	ported	crates/security-http/src/remember_me/abstract_remember_me_handler.rs
+RememberMe/PersistentRememberMeHandler.php	PersistentRememberMeHandler	146	ported	crates/security-http/src/remember_me/persistent_remember_me_handler.rs
+RememberMe/RememberMeDetails.php	RememberMeDetails	54	ported	crates/security-http/src/remember_me/remember_me_details.rs
+RememberMe/RememberMeHandlerInterface.php	RememberMeHandlerInterface	9	ported	crates/security-http/src/remember_me/remember_me_handler_interface.rs
+RememberMe/ResponseListener.php	ResponseListener	23	ported	crates/security-http/src/remember_me/response_listener.rs
+RememberMe/SignatureRememberMeHandler.php	SignatureRememberMeHandler	50	ported	crates/security-http/src/remember_me/signature_remember_me_handler.rs
 SecurityEvents.php	SecurityEvents	12	ported	crates/security-http/src/security_events.rs
 SecurityRequestAttributes.php	SecurityRequestAttributes	7	ported	crates/security-http/src/security_request_attributes.rs
 Session/SessionAuthenticationStrategy.php	SessionAuthenticationStrategy	36	ported	crates/security-http/src/session/session_authentication_strategy.rs

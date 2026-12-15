@@ -303,3 +303,19 @@ impl CsrfTokenManagerInterface for MockCsrfTokenManager {
         Ok(self.valid)
     }
 }
+
+/// `$request->attributes->get(ResponseListener::COOKIE_ATTR_NAME)`: the
+/// remember-me cookie a handler created.
+pub fn remember_me_cookie(
+    request: &RequestHandle,
+) -> Option<symfony_http_foundation::cookie::Cookie> {
+    request.with(|r| {
+        let name = symfony_security_http::remember_me::response_listener::COOKIE_ATTR_NAME;
+        r.attributes().has(name).then(|| {
+            symfony_http_foundation::cookie_object::CookieObject::cookie(
+                &r.attributes().get(name, Value::Null),
+            )
+            .expect("a cookie")
+        })
+    })
+}
