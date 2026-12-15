@@ -32,6 +32,7 @@ assert_eq!(options, php_array!["host" => "localhost", "port" => 8080]);
 | Array access (`offsetGet`, `offsetExists`, `count`) only while resolving; every mutator throws `AccessException` while resolving | `OptionsResolver.php`, `Options.php` | OptionsResolverTest |
 | `define()` and the option configurator | `OptionConfigurator.php` | OptionsResolverTest |
 | Introspection of defaults, lazy closures, types, values, normalizers, deprecations and nested options | `Debug/OptionsResolverIntrospector.php` | OptionsResolverIntrospectorTest (24) |
+| Not upstream API, for symfony/form's `debug:form`: a closure's PHP declaration (`OptionClosure::declared()`, `ClosureDeclaration`), and `record_undefined_options()`, the undefined-option recording of the setters that form's `OptionsResolverWrapper` overrides | `OptionsResolver.php` | symfony-form TextDescriptorTest, JsonDescriptorTest, DebugCommandTest |
 | Exception classes and their hierarchy (`Class::is_a`) | `Exception/*.php` | Both test classes |
 
 Vectors: `scripts/record.sh options-resolver` writes

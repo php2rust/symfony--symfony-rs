@@ -21,6 +21,7 @@ pub use debug::OptionsResolverIntrospector;
 pub use exception::{Class, Error};
 pub use option_configurator::OptionConfigurator;
 pub use options_resolver::{
-    AllowedClosure, AllowedValue, AllowedValues, DEFAULT_DEPRECATION_MESSAGE, DefaultValue,
-    Deprecation, DeprecationMessage, Names, NestedClosure, OptionClosure, OptionsResolver,
+    AllowedClosure, AllowedValue, AllowedValues, ClosureDeclaration, DEFAULT_DEPRECATION_MESSAGE,
+    DefaultValue, Deprecation, DeprecationMessage, Names, NestedClosure, OptionClosure,
+    OptionsResolver,
 };

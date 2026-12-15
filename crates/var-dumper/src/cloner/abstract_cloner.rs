@@ -19,7 +19,7 @@ use php_value::{Key, PhpArray, PhpString, Thrown, Value};
 use super::data::Data;
 use super::stub::{Stub, StubObject};
 use crate::caster::caster::Caster;
-use crate::caster::{exception_caster, resource_caster, stub_caster};
+use crate::caster::{exception_caster, reflection_caster, resource_caster, stub_caster};
 use crate::exception::throwing_caster_exception;
 use crate::reflection;
 
@@ -107,6 +107,10 @@ fn initial_default_casters() -> Vec<(String, CasterFn)> {
             caster(|_, a, _, _, _| Ok(exception_caster::cast_silenced_error_context(a))),
         ),
     ]);
+    casters.push((
+        "Closure".to_owned(),
+        caster(|c, a, stub, _, filter| Ok(reflection_caster::cast_closure(c, a, stub, filter))),
+    ));
     casters.push((
         ":stream".to_owned(),
         caster(|r, a, stub, nested, _| resource_caster::cast_stream(r, a, stub, nested)),

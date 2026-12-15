@@ -1,0 +1,442 @@
+//! Port of DebugCommandTest.php.
+//!
+//! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
+//!
+//! Upstream: symfony/form Tests/Command/DebugCommandTest.php
+
+use std::any::Any;
+use std::sync::Arc;
+
+use php_value::{PhpArray, Value};
+use symfony_console::application::Application;
+use symfony_console::exception::ConsoleError;
+use symfony_console::tester::command_completion_tester::CommandCompletionTester;
+use symfony_console::tester::command_tester::{CommandTester, ExecuteOptions};
+use symfony_form::command::DebugCommand;
+use symfony_form::command::debug_command::get_core_types;
+use symfony_form::exception::Error;
+use symfony_form::extension::core::types::text_type;
+use symfony_form::form_registry::{FormRegistry, register_type};
+use symfony_form::form_type_interface::FormTypeInterface;
+use symfony_form::php::{OPTIONS, closure_declaration};
+use symfony_form::resolved_form_type_factory::ResolvedFormTypeFactory;
+use symfony_options_resolver::{
+    DEFAULT_DEPRECATION_MESSAGE, DefaultValue, OptionClosure, OptionsResolver,
+};
+
+use crate::console::descriptor::abstract_descriptor_test_case::string_matches_format;
+use crate::fixtures::debug;
+
+type TestResult = Result<(), Box<dyn std::error::Error>>;
+
+/// This file, as the closures' declarations name it.
+const FILE: &str = "Tests/Command/DebugCommandTest.php";
+
+/// An options resolver error, as a form error.
+fn resolver_error(error: &symfony_options_resolver::exception::Error) -> Error {
+    Error::php(php_value::Thrown::new(
+        error.class().name(),
+        error.message().clone(),
+        0,
+    ))
+}
+
+/// `FooType` of this test.
+#[derive(Debug, Default, Clone, Copy)]
+struct FooType;
+
+impl FooType {
+    const CLASS: &'static str = "Symfony\\Component\\Form\\Tests\\Command\\FooType";
+}
+
+impl FormTypeInterface for FooType {
+    fn class(&self) -> &'static str {
+        Self::CLASS
+    }
+
+    fn configure_options(&self, resolver: &OptionsResolver) -> Result<(), Error> {
+        (|| {
+            resolver.set_required("foo")?;
+            resolver.set_defined("bar")?;
+            resolver.set_deprecated("bar", "vendor/package", "1.1", DEFAULT_DEPRECATION_MESSAGE)?;
+            resolver.set_default(
+                "empty_data",
+                DefaultValue::lazy(|options| {
+                    let foo_value = options.offset_get("foo")?;
+
+                    Ok(symfony_form::callable::Callable::new(move |arguments| {
+                        let compound = arguments
+                            .first()
+                            .and_then(symfony_form::form_interface::form_of)
+                            .is_some_and(|form| form.get_config().get_compound());
+                        Ok(if compound {
+                            Value::Array(PhpArray::list([foo_value.clone()]))
+                        } else {
+                            foo_value.clone()
+                        })
+                    })
+                    .to_value())
+                })
+                .declared(closure_declaration(
+                    Self::CLASS,
+                    FILE,
+                    (295, 299),
+                    &[(OPTIONS, "options")],
+                )),
+            )?;
+            resolver.set_allowed_types("foo", "string")?;
+            resolver.set_allowed_values(
+                "foo",
+                PhpArray::list([Value::from("bar"), Value::from("baz")]),
+            )?;
+            resolver.set_normalizer(
+                "foo",
+                OptionClosure::new(|_options, value| {
+                    php_value::ops::to_string(&value)
+                        .map(Value::String)
+                        .map_err(|thrown| {
+                            symfony_options_resolver::exception::Error::other(
+                                thrown.class,
+                                thrown.message,
+                            )
+                        })
+                })
+                .declared(closure_declaration(
+                    Self::CLASS,
+                    FILE,
+                    (302, 302),
+                    &[(OPTIONS, "options"), ("", "value")],
+                )),
+            )?;
+            resolver.set_info("foo", "Info")?;
+            Ok(())
+        })()
+        .map_err(|e| resolver_error(&e))
+    }
+
+    fn as_any(&self) -> &dyn Any {
+        self
+    }
+}
+
+/// `['decorated' => false]`, with `interactive` when given.
+fn undecorated(interactive: Option<bool>) -> ExecuteOptions {
+    ExecuteOptions {
+        decorated: Some(false),
+        interactive,
+        ..ExecuteOptions::default()
+    }
+}
+
+/// The command input array.
+fn input(entries: &[(&str, Value)]) -> PhpArray {
+    let mut input = PhpArray::new();
+    for (key, value) in entries {
+        input.insert(*key, value.clone());
+    }
+    input
+}
+
+/// `new DebugCommand(new FormRegistry([], new ResolvedFormTypeFactory()),
+/// $namespaces, $types)` added to an application.
+fn command(
+    namespaces: Option<Vec<String>>,
+    types: Vec<String>,
+) -> Result<symfony_console::application::SharedCommand, Box<dyn std::error::Error>> {
+    register_type(FooType::CLASS, || Arc::new(FooType));
+    debug::register();
+    let form_registry = Arc::new(FormRegistry::new(
+        Vec::new(),
+        Arc::new(ResolvedFormTypeFactory),
+    ));
+    let command = DebugCommand::command(form_registry, namespaces, types, Vec::new(), Vec::new())?;
+    let mut application = Application::new("UNKNOWN", "UNKNOWN");
+    application.add_command(command)?;
+    Ok(application.find("debug:form")?)
+}
+
+/// `createCommandTester($namespaces, $types)`.
+fn create_command_tester(
+    namespaces: Option<&[&str]>,
+    types: &[&str],
+) -> Result<CommandTester, Box<dyn std::error::Error>> {
+    let namespaces = namespaces.map(|n| n.iter().map(|s| (*s).to_owned()).collect());
+    let types = types.iter().map(|s| (*s).to_owned()).collect();
+    Ok(CommandTester::new(command(namespaces, types)?))
+}
+
+/// The `InvalidArgumentException` (of symfony/console) a run failed with.
+#[track_caller]
+fn invalid_argument(result: Result<i64, ConsoleError>) -> String {
+    match result {
+        Err(ConsoleError::InvalidArgument(message)) => message,
+        other => panic!("expected an InvalidArgumentException, got {other:?}"),
+    }
+}
+
+#[test]
+fn testDebugDefaults() -> TestResult {
+    let mut tester = create_command_tester(None, &[])?;
+    let ret = tester.execute(PhpArray::new(), undecorated(None))?;
+
+    assert_eq!(0, ret, "Returns 0 in case of success");
+    assert!(tester.get_display(false)?.contains("Built-in form types"));
+    Ok(())
+}
+
+#[test]
+fn testDebugDeprecatedDefaults() -> TestResult {
+    let mut tester = create_command_tester(
+        Some(&["Symfony\\Component\\Form\\Tests\\Console\\Descriptor"]),
+        &[text_type::CLASS, FooType::CLASS],
+    )?;
+    let ret = tester.execute(
+        input(&[("--show-deprecated", Value::Bool(true))]),
+        undecorated(None),
+    )?;
+
+    assert_eq!(0, ret, "Returns 0 in case of success");
+    assert_eq!(
+        "\nService form types\n------------------\n\n * Symfony\\Component\\Form\\Tests\\Command\\FooType\n\n",
+        tester.get_display(true)?
+    );
+    Ok(())
+}
+
+#[test]
+fn testDebugSingleFormType() -> TestResult {
+    let mut tester = create_command_tester(None, &[])?;
+    let ret = tester.execute(
+        input(&[("class", Value::from("FormType"))]),
+        undecorated(None),
+    )?;
+
+    assert_eq!(0, ret, "Returns 0 in case of success");
+    assert!(tester.get_display(false)?.contains(
+        "Symfony\\Component\\Form\\Extension\\Core\\Type\\FormType (Block prefix: \"form\")"
+    ));
+    Ok(())
+}
+
+#[test]
+fn testDebugFormTypeOption() -> TestResult {
+    let mut tester = create_command_tester(None, &[])?;
+    let ret = tester.execute(
+        input(&[
+            ("class", Value::from("FormType")),
+            ("option", Value::from("method")),
+        ]),
+        undecorated(None),
+    )?;
+
+    assert_eq!(0, ret, "Returns 0 in case of success");
+    assert!(
+        tester
+            .get_display(false)?
+            .contains("Symfony\\Component\\Form\\Extension\\Core\\Type\\FormType (method)")
+    );
+    Ok(())
+}
+
+#[test]
+fn testDebugSingleFormTypeNotFound() -> TestResult {
+    let mut tester = create_command_tester(None, &[])?;
+    let message = invalid_argument(tester.execute(
+        input(&[("class", Value::from("NonExistentType"))]),
+        undecorated(Some(false)),
+    ));
+    assert!(
+        message.contains("Could not find type \"NonExistentType\""),
+        "{message}"
+    );
+    Ok(())
+}
+
+#[test]
+fn testDebugAmbiguousFormType() -> TestResult {
+    let expected_message = "The type \"AmbiguousType\" is ambiguous.\n\nDid you mean one of these?\n    Symfony\\Component\\Form\\Tests\\Fixtures\\Debug\\A\\AmbiguousType\n    Symfony\\Component\\Form\\Tests\\Fixtures\\Debug\\B\\AmbiguousType";
+
+    let mut tester = create_command_tester(
+        Some(&[
+            "Symfony\\Component\\Form\\Tests\\Fixtures\\Debug\\A",
+            "Symfony\\Component\\Form\\Tests\\Fixtures\\Debug\\B",
+        ]),
+        &[],
+    )?;
+
+    let message = invalid_argument(tester.execute(
+        input(&[("class", Value::from("AmbiguousType"))]),
+        undecorated(Some(false)),
+    ));
+    assert!(message.contains(expected_message), "{message}");
+    Ok(())
+}
+
+#[test]
+fn testDebugAmbiguousFormTypeInteractive() -> TestResult {
+    let mut tester = create_command_tester(
+        Some(&[
+            "Symfony\\Component\\Form\\Tests\\Fixtures\\Debug\\A",
+            "Symfony\\Component\\Form\\Tests\\Fixtures\\Debug\\B",
+        ]),
+        &[],
+    )?;
+
+    tester.set_inputs(["0"]);
+    let ret = tester.execute(
+        input(&[("class", Value::from("AmbiguousType"))]),
+        undecorated(Some(true)),
+    )?;
+
+    // assertCommandIsSuccessful()
+    assert_eq!(0, ret, "Returns 0 in case of success");
+    let output = tester.get_display(true)?;
+    let format = "
+ The type \"AmbiguousType\" is ambiguous.
+
+Select one of the following form types to display its information: [%A\\A\\AmbiguousType]:
+  [0] %A\\A\\AmbiguousType
+  [1] %A\\B\\AmbiguousType
+%A
+%A\\A\\AmbiguousType (Block prefix: \"ambiguous\")
+%A
+";
+    assert!(
+        string_matches_format(format, &output),
+        "{output:?} does not match format {format:?}"
+    );
+    Ok(())
+}
+
+#[test]
+fn testDebugInvalidFormType() -> TestResult {
+    let mut tester = create_command_tester(None, &[])?;
+    let result = tester.execute(
+        input(&[("class", Value::from("test"))]),
+        ExecuteOptions::default(),
+    );
+    // expectException(\InvalidArgumentException::class)
+    assert!(
+        matches!(&result, Err(e) if e.is_invalid_argument()),
+        "{result:?}"
+    );
+    Ok(())
+}
+
+#[test]
+fn testDebugCustomFormTypeOption() -> TestResult {
+    let mut tester = create_command_tester(Some(&[]), &[FooType::CLASS])?;
+    let ret = tester.execute(
+        input(&[
+            ("class", Value::from(FooType::CLASS)),
+            ("option", Value::from("foo")),
+        ]),
+        undecorated(None),
+    )?;
+
+    assert_eq!(0, ret, "Returns 0 in case of success");
+    let format = r#"
+Symfony\Component\Form\Tests\Command\FooType (foo)
+==================================================
+
+ ---------------- -----------%s
+  Info             "Info"    %s
+ ---------------- -----------%s
+  Required         true      %s
+ ---------------- -----------%s
+  Default          -         %s
+ ---------------- -----------%s
+  Allowed types    [         %s
+                     "string"%s
+                   ]         %s
+ ---------------- -----------%s
+  Allowed values   [         %s
+                     "bar",  %s
+                     "baz"   %s
+                   ]         %s
+ ---------------- -----------%s
+  Normalizers      [         %s
+                     Closure(%s
+                       class:%s
+                       file: %s
+                       line: %s
+                     }       %s
+                   ]         %s
+ ---------------- -----------%s
+  Nested Options   -         %s
+ ---------------- -----------%s
+
+"#;
+    let display = tester.get_display(true)?;
+    assert!(
+        string_matches_format(format, &display),
+        "{display:?} does not match format {format:?}"
+    );
+    Ok(())
+}
+
+/// One completion data set: its name, the input and the suggestions.
+type CompletionCase = (&'static str, Vec<&'static str>, Vec<String>);
+
+/// `provideCompletionSuggestions()`.
+fn provide_completion_suggestions() -> Result<Vec<CompletionCase>, Box<dyn std::error::Error>> {
+    let button_options: Vec<String> = [
+        "block_name",
+        "block_prefix",
+        "disabled",
+        "label",
+        "label_format",
+        "row_attr",
+        "label_html",
+        "label_translation_parameters",
+        "attr_translation_parameters",
+        "attr",
+        "translation_domain",
+        "auto_initialize",
+        "priority",
+        "form_attr",
+    ]
+    .iter()
+    .map(|s| (*s).to_owned())
+    .collect();
+    Ok(vec![
+        (
+            "option --format",
+            vec!["--format", ""],
+            vec!["txt".to_owned(), "json".to_owned()],
+        ),
+        ("form_type", vec![""], get_core_types()?),
+        (
+            "option for FQCN",
+            vec![
+                "Symfony\\Component\\Form\\Extension\\Core\\Type\\ButtonType",
+                "",
+            ],
+            button_options.clone(),
+        ),
+        (
+            "option for short name",
+            vec!["ButtonType", ""],
+            button_options,
+        ),
+        (
+            "option for ambiguous form type",
+            vec!["Type", ""],
+            Vec::new(),
+        ),
+        (
+            "option for invalid form type",
+            vec!["NotExistingFormType", ""],
+            Vec::new(),
+        ),
+    ])
+}
+
+#[test]
+fn testComplete() -> TestResult {
+    for (name, input, expected_suggestions) in provide_completion_suggestions()? {
+        let tester = CommandCompletionTester::new(command(None, Vec::new())?);
+        assert_eq!(expected_suggestions, tester.complete(&input)?, "{name}");
+    }
+    Ok(())
+}

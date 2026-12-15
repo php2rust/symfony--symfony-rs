@@ -19,6 +19,7 @@
 
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
+use php_value::reflection::MethodInfo;
 use php_value::{Key, PhpArray, PhpString, Value};
 use symfony_deprecation_contracts::trigger_deprecation;
 
@@ -91,13 +92,44 @@ type AllowedFn = dyn Fn(&Value) -> Result<bool, Error> + Send + Sync;
 /// default). Clones are the same closure ([`OptionClosure::same`] is
 /// `===`).
 #[derive(Clone)]
-pub struct OptionClosure(Arc<OptionFn>);
+pub struct OptionClosure(Arc<OptionFn>, Option<Arc<ClosureDeclaration>>);
+
+/// What `new \ReflectionFunction($closure)` tells of a closure: its
+/// signature, the class it was created in and where it is declared. A
+/// Rust closure has no PHP source, so a program gives the PHP closure's
+/// declaration when it wants it shown (symfony/form's `debug:form` dumps
+/// the closures of an option).
+#[derive(Debug, Clone, PartialEq)]
+pub struct ClosureDeclaration {
+    /// The parameters and return type (the name and class are not used).
+    pub function: MethodInfo,
+    /// `getClosureCalledClass()`.
+    pub called_class: Option<String>,
+    /// `getFileName()`.
+    pub file: String,
+    /// `getStartLine()`.
+    pub start_line: i64,
+    /// `getEndLine()`.
+    pub end_line: i64,
+}
 
 impl OptionClosure {
     pub fn new(
         f: impl Fn(&OptionsResolver, Value) -> Result<Value, Error> + Send + Sync + 'static,
     ) -> Self {
-        Self(Arc::new(f))
+        Self(Arc::new(f), None)
+    }
+
+    /// The closure with its PHP declaration.
+    #[must_use]
+    pub fn declared(mut self, declaration: ClosureDeclaration) -> Self {
+        self.1 = Some(Arc::new(declaration));
+        self
+    }
+
+    /// The PHP declaration, when one was given.
+    pub fn declaration(&self) -> Option<&ClosureDeclaration> {
+        self.1.as_deref()
     }
 
     /// `===`.
@@ -131,6 +163,15 @@ impl NestedClosure {
     /// `===`.
     pub fn same(&self, other: &Self) -> bool {
         Arc::ptr_eq(&self.0, &other.0)
+    }
+
+    /// `$closure($resolver, $parent)`.
+    ///
+    /// # Errors
+    ///
+    /// What the closure throws.
+    pub fn call(&self, resolver: &OptionsResolver, parent: &OptionsResolver) -> Result<(), Error> {
+        (self.0)(resolver, parent)
     }
 }
 
@@ -197,6 +238,21 @@ impl DefaultValue {
         Self::Lazy {
             closure: OptionClosure::new(f),
             previous: true,
+        }
+    }
+}
+
+impl DefaultValue {
+    /// A lazy closure with its PHP declaration (a value is kept as it
+    /// is).
+    #[must_use]
+    pub fn declared(self, declaration: ClosureDeclaration) -> Self {
+        match self {
+            Self::Lazy { closure, previous } => Self::Lazy {
+                closure: closure.declared(declaration),
+                previous,
+            },
+            value @ Self::Value(_) => value,
         }
     }
 }
@@ -493,6 +549,9 @@ pub(crate) struct State {
     prototype: Option<bool>,
     prototype_index: Option<Key>,
     ignore_undefined: bool,
+    /// The undefined options the setters recorded, when they record them
+    /// (see [`OptionsResolver::record_undefined_options`]).
+    recorded_undefined: Option<Vec<Key>>,
 }
 
 /// `formatOptions()`. Upstream shifts the first parent off the
@@ -689,6 +748,42 @@ impl OptionsResolver {
             return Err(undefined_option(&mut state, option));
         }
         Ok(state)
+    }
+
+    /// [`Self::check_defined`], but `None` once an undefined option is
+    /// recorded.
+    fn check_defined_or_record(
+        &self,
+        locked_message: &str,
+        option: &Key,
+    ) -> Result<Option<MutexGuard<'_, State>>, Error> {
+        let mut state = self.check_unlocked(locked_message)?;
+        if state.defined.contains(option) {
+            return Ok(Some(state));
+        }
+        if let Some(recorded) = &mut state.recorded_undefined {
+            if !recorded.contains(option) {
+                recorded.push(option.clone());
+            }
+            return Ok(None);
+        }
+        Err(undefined_option(&mut state, option))
+    }
+
+    /// Makes `setNormalizer()`, `setAllowedValues()`, `addAllowedValues()`,
+    /// `setAllowedTypes()` and `addAllowedTypes()` record an option that is
+    /// not defined instead of throwing the `UndefinedOptionsException`:
+    /// what symfony/form's `OptionsResolverWrapper`, a subclass that
+    /// overrides them, does.
+    pub fn record_undefined_options(&self) -> &Self {
+        self.state().recorded_undefined.get_or_insert_with(Vec::new);
+        self
+    }
+
+    /// The options the setters recorded, in the order they were first
+    /// recorded.
+    pub fn recorded_undefined_options(&self) -> Vec<Key> {
+        self.state().recorded_undefined.clone().unwrap_or_default()
     }
 
     /// `setDefault()`.
@@ -898,10 +993,13 @@ impl OptionsResolver {
         normalizer: OptionClosure,
     ) -> Result<&Self, Error> {
         let option = option.into();
-        let mut state = self.check_defined(
+        let Some(mut state) = self.check_defined_or_record(
             "Normalizers cannot be set from a lazy option or normalizer.",
             &option,
-        )?;
+        )?
+        else {
+            return Ok(self);
+        };
         state.normalizers.insert(option.clone(), vec![normalizer]);
         state.resolved.remove(&option);
         Ok(self)
@@ -935,10 +1033,13 @@ impl OptionsResolver {
         allowed_values: impl Into<AllowedValues>,
     ) -> Result<&Self, Error> {
         let option = option.into();
-        let mut state = self.check_defined(
+        let Some(mut state) = self.check_defined_or_record(
             "Allowed values cannot be set from a lazy option or normalizer.",
             &option,
-        )?;
+        )?
+        else {
+            return Ok(self);
+        };
         state
             .allowed_values
             .insert(option.clone(), allowed_values.into());
@@ -953,10 +1054,13 @@ impl OptionsResolver {
         allowed_values: impl Into<AllowedValues>,
     ) -> Result<&Self, Error> {
         let option = option.into();
-        let mut state = self.check_defined(
+        let Some(mut state) = self.check_defined_or_record(
             "Allowed values cannot be added from a lazy option or normalizer.",
             &option,
-        )?;
+        )?
+        else {
+            return Ok(self);
+        };
         let allowed_values = allowed_values.into();
         match state.allowed_values.get_mut(&option) {
             Some(existing) => existing.merge(allowed_values),
@@ -973,10 +1077,13 @@ impl OptionsResolver {
         allowed_types: impl Names,
     ) -> Result<&Self, Error> {
         let option = option.into();
-        let mut state = self.check_defined(
+        let Some(mut state) = self.check_defined_or_record(
             "Allowed types cannot be set from a lazy option or normalizer.",
             &option,
-        )?;
+        )?
+        else {
+            return Ok(self);
+        };
         state
             .allowed_types
             .insert(option.clone(), allowed_types.names());
@@ -991,10 +1098,13 @@ impl OptionsResolver {
         allowed_types: impl Names,
     ) -> Result<&Self, Error> {
         let option = option.into();
-        let mut state = self.check_defined(
+        let Some(mut state) = self.check_defined_or_record(
             "Allowed types cannot be added from a lazy option or normalizer.",
             &option,
-        )?;
+        )?
+        else {
+            return Ok(self);
+        };
         let allowed_types = allowed_types.names();
         match state.allowed_types.get_mut(&option) {
             Some(existing) => existing.extend(allowed_types),

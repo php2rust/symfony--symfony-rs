@@ -176,17 +176,17 @@ Tests/ChoiceList/Loader/LazyChoiceLoaderTest.php	LazyChoiceLoaderTest::testIniti
 Tests/ChoiceList/Loader/LazyChoiceLoaderTest.php	LazyChoiceLoaderTest::testOnDemandChoiceList	ported	crates/form/tests/choice_list/loader/lazy_choice_loader_test.rs::testOnDemandChoiceList
 Tests/ChoiceList/Loader/LazyChoiceLoaderTest.php	LazyChoiceLoaderTest::testOnDemandChoiceListAfterLoadingChoicesForValues	ported	crates/form/tests/choice_list/loader/lazy_choice_loader_test.rs::testOnDemandChoiceListAfterLoadingChoicesForValues
 Tests/ChoiceList/Loader/LazyChoiceLoaderTest.php	LazyChoiceLoaderTest::testOnDemandChoiceListAfterLoadingValuesForChoices	ported	crates/form/tests/choice_list/loader/lazy_choice_loader_test.rs::testOnDemandChoiceListAfterLoadingValuesForChoices
-Tests/Command/DebugCommandTest.php	DebugCommandTest::testComplete	pending	
-Tests/Command/DebugCommandTest.php	DebugCommandTest::testDebugAmbiguousFormType	pending	
-Tests/Command/DebugCommandTest.php	DebugCommandTest::testDebugAmbiguousFormTypeInteractive	pending	
-Tests/Command/DebugCommandTest.php	DebugCommandTest::testDebugCustomFormTypeOption	pending	
+Tests/Command/DebugCommandTest.php	DebugCommandTest::testComplete	ported	crates/form/tests/command/debug_command_test.rs::testComplete
+Tests/Command/DebugCommandTest.php	DebugCommandTest::testDebugAmbiguousFormType	ported	crates/form/tests/command/debug_command_test.rs::testDebugAmbiguousFormType
+Tests/Command/DebugCommandTest.php	DebugCommandTest::testDebugAmbiguousFormTypeInteractive	ported	crates/form/tests/command/debug_command_test.rs::testDebugAmbiguousFormTypeInteractive
+Tests/Command/DebugCommandTest.php	DebugCommandTest::testDebugCustomFormTypeOption	ported	crates/form/tests/command/debug_command_test.rs::testDebugCustomFormTypeOption
 Tests/Command/DebugCommandTest.php	DebugCommandTest::testDebugDateTimeType	pending	
-Tests/Command/DebugCommandTest.php	DebugCommandTest::testDebugDefaults	pending	
-Tests/Command/DebugCommandTest.php	DebugCommandTest::testDebugDeprecatedDefaults	pending	
-Tests/Command/DebugCommandTest.php	DebugCommandTest::testDebugFormTypeOption	pending	
-Tests/Command/DebugCommandTest.php	DebugCommandTest::testDebugInvalidFormType	pending	
-Tests/Command/DebugCommandTest.php	DebugCommandTest::testDebugSingleFormType	pending	
-Tests/Command/DebugCommandTest.php	DebugCommandTest::testDebugSingleFormTypeNotFound	pending	
+Tests/Command/DebugCommandTest.php	DebugCommandTest::testDebugDefaults	ported	crates/form/tests/command/debug_command_test.rs::testDebugDefaults
+Tests/Command/DebugCommandTest.php	DebugCommandTest::testDebugDeprecatedDefaults	ported	crates/form/tests/command/debug_command_test.rs::testDebugDeprecatedDefaults
+Tests/Command/DebugCommandTest.php	DebugCommandTest::testDebugFormTypeOption	ported	crates/form/tests/command/debug_command_test.rs::testDebugFormTypeOption
+Tests/Command/DebugCommandTest.php	DebugCommandTest::testDebugInvalidFormType	ported	crates/form/tests/command/debug_command_test.rs::testDebugInvalidFormType
+Tests/Command/DebugCommandTest.php	DebugCommandTest::testDebugSingleFormType	ported	crates/form/tests/command/debug_command_test.rs::testDebugSingleFormType
+Tests/Command/DebugCommandTest.php	DebugCommandTest::testDebugSingleFormTypeNotFound	ported	crates/form/tests/command/debug_command_test.rs::testDebugSingleFormTypeNotFound
 Tests/CompoundFormPerformanceTest.php	CompoundFormPerformanceTest::testArrayBasedForm	pending	
 Tests/CompoundFormTest.php	CompoundFormTest::testAdd	ported	crates/form/tests/compound_form_test.rs::testAdd
 Tests/CompoundFormTest.php	CompoundFormTest::testAddDoesNotMapViewDataToFormIfInheritData	ported	crates/form/tests/compound_form_test.rs::testAddDoesNotMapViewDataToFormIfInheritData
@@ -245,12 +245,12 @@ Tests/CompoundFormTest.php	CompoundFormTest::testSubmitPostOrPutRequestWithSingl
 Tests/CompoundFormTest.php	CompoundFormTest::testSubmitRestoresViewDataIfCompoundAndEmpty	ported	crates/form/tests/compound_form_test.rs::testSubmitRestoresViewDataIfCompoundAndEmpty
 Tests/CompoundFormTest.php	CompoundFormTest::testSubmitSupportsDynamicAdditionAndRemovalOfChildren	ported	crates/form/tests/compound_form_test.rs::testSubmitSupportsDynamicAdditionAndRemovalOfChildren
 Tests/CompoundFormTest.php	CompoundFormTest::testValidIfAllChildrenAreValid	ported	crates/form/tests/compound_form_test.rs::testValidIfAllChildrenAreValid
-Tests/Console/Descriptor/JsonDescriptorTest.php	JsonDescriptorTest::testDescribeDefaults	pending	
-Tests/Console/Descriptor/JsonDescriptorTest.php	JsonDescriptorTest::testDescribeOption	pending	
-Tests/Console/Descriptor/JsonDescriptorTest.php	JsonDescriptorTest::testDescribeResolvedFormType	pending	
-Tests/Console/Descriptor/TextDescriptorTest.php	TextDescriptorTest::testDescribeDefaults	pending	
-Tests/Console/Descriptor/TextDescriptorTest.php	TextDescriptorTest::testDescribeOption	pending	
-Tests/Console/Descriptor/TextDescriptorTest.php	TextDescriptorTest::testDescribeResolvedFormType	pending	
+Tests/Console/Descriptor/JsonDescriptorTest.php	JsonDescriptorTest::testDescribeDefaults	ported	crates/form/tests/console/descriptor/json_descriptor_test.rs::testDescribeDefaults
+Tests/Console/Descriptor/JsonDescriptorTest.php	JsonDescriptorTest::testDescribeOption	ported	crates/form/tests/console/descriptor/json_descriptor_test.rs::testDescribeOption
+Tests/Console/Descriptor/JsonDescriptorTest.php	JsonDescriptorTest::testDescribeResolvedFormType	ported	crates/form/tests/console/descriptor/json_descriptor_test.rs::testDescribeResolvedFormType
+Tests/Console/Descriptor/TextDescriptorTest.php	TextDescriptorTest::testDescribeDefaults	ported	crates/form/tests/console/descriptor/text_descriptor_test.rs::testDescribeDefaults
+Tests/Console/Descriptor/TextDescriptorTest.php	TextDescriptorTest::testDescribeOption	ported	crates/form/tests/console/descriptor/text_descriptor_test.rs::testDescribeOption
+Tests/Console/Descriptor/TextDescriptorTest.php	TextDescriptorTest::testDescribeResolvedFormType	ported	crates/form/tests/console/descriptor/text_descriptor_test.rs::testDescribeResolvedFormType
 Tests/DependencyInjection/FormPassTest.php	FormPassTest::testAddTaggedFormTypeExtensionWithoutExtendingAnyType	ported	crates/form/tests/dependency_injection/form_pass_test.rs::testAddTaggedFormTypeExtensionWithoutExtendingAnyType
 Tests/DependencyInjection/FormPassTest.php	FormPassTest::testAddTaggedGuessers	ported	crates/form/tests/dependency_injection/form_pass_test.rs::testAddTaggedGuessers
 Tests/DependencyInjection/FormPassTest.php	FormPassTest::testAddTaggedTypeExtensions	ported	crates/form/tests/dependency_injection/form_pass_test.rs::testAddTaggedTypeExtensions
