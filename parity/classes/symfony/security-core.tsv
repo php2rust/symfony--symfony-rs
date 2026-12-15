@@ -18,7 +18,7 @@ Authentication/Token/Storage/UsageTrackingTokenStorage.php	UsageTrackingTokenSto
 Authentication/Token/SwitchUserToken.php	SwitchUserToken	40	ported	crates/security-core/src/authentication/token/switch_user_token.rs
 Authentication/Token/TokenInterface.php	TokenInterface	17	ported	crates/security-core/src/authentication/token/token_interface.rs
 Authentication/Token/UsernamePasswordToken.php	UsernamePasswordToken	32	ported	crates/security-core/src/authentication/token/username_password_token.rs
-AuthenticationEvents.php	AuthenticationEvents	9	pending	
+AuthenticationEvents.php	AuthenticationEvents	9	ported	crates/security-core/src/authentication_events.rs
 Authorization/AccessDecision.php	AccessDecision	25	ported	crates/security-core/src/authorization/access_decision.rs
 Authorization/AccessDecisionManager.php	AccessDecisionManager	102	ported	crates/security-core/src/authorization/access_decision_manager.rs
 Authorization/AccessDecisionManagerInterface.php	AccessDecisionManagerInterface	6	ported	crates/security-core/src/authorization/access_decision_manager.rs
@@ -45,8 +45,8 @@ Authorization/Voter/Voter.php	Voter	45	ported	crates/security-core/src/authoriza
 Authorization/Voter/VoterInterface.php	VoterInterface	9	ported	crates/security-core/src/authorization/voter/voter_interface.rs
 Dumper/MermaidDirection.php	MermaidDirection	9	ported	crates/security-core/src/dumper/mermaid_dumper.rs
 Dumper/MermaidDumper.php	MermaidDumper	86	ported	crates/security-core/src/dumper/mermaid_dumper.rs
-Event/AuthenticationEvent.php	AuthenticationEvent	14	pending	
-Event/AuthenticationSuccessEvent.php	AuthenticationSuccessEvent	4	pending	
+Event/AuthenticationEvent.php	AuthenticationEvent	14	ported	crates/security-core/src/event/authentication_event.rs
+Event/AuthenticationSuccessEvent.php	AuthenticationSuccessEvent	4	ported	crates/security-core/src/event/authentication_event.rs
 Event/VoteEvent.php	VoteEvent	34	ported	crates/security-core/src/event/vote_event.rs
 Exception/AccessDeniedException.php	AccessDeniedException	38	ported	crates/security-core/src/exception.rs
 Exception/AccountExpiredException.php	AccountExpiredException	8	ported	crates/security-core/src/exception.rs

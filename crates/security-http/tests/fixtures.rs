@@ -177,3 +177,84 @@ impl PasswordUpgraderInterface for PasswordUpgraderProvider {
         Ok(())
     }
 }
+
+/// `DummyAuthenticator::class`.
+pub const DUMMY_AUTHENTICATOR: &str =
+    "Symfony\\Component\\Security\\Http\\Tests\\Fixtures\\DummyAuthenticator";
+
+/// `class DummyAuthenticator implements AuthenticatorInterface`
+/// (`Tests/Fixtures/DummyAuthenticator.php`): lazy, and the methods with
+/// an empty body fail as PHP's missing return values do.
+pub struct DummyAuthenticator;
+
+impl DummyAuthenticator {
+    /// `new DummyAuthenticator()`, shared.
+    pub fn shared() -> Arc<dyn symfony_security_http::authentication::AuthenticatorInterface> {
+        Arc::new(Self)
+    }
+
+    fn no_return(method: &str, class: &str) -> symfony_http_kernel::exception::Throwable {
+        symfony_http_kernel::exception::PhpException::new(
+            symfony_http_kernel::exception::PhpClass::TypeError,
+            format!("{DUMMY_AUTHENTICATOR}::{method}(): Return value must be of type {class}, none returned"),
+        )
+        .throwable()
+    }
+}
+
+impl symfony_security_http::authentication::AuthenticatorInterface for DummyAuthenticator {
+    fn class(&self) -> &str {
+        DUMMY_AUTHENTICATOR
+    }
+
+    fn supports(
+        &self,
+        _request: &symfony_http_foundation::request_stack::RequestHandle,
+    ) -> Result<Option<bool>, symfony_http_kernel::exception::Throwable> {
+        Ok(None)
+    }
+
+    fn authenticate(
+        &self,
+        _request: &symfony_http_foundation::request_stack::RequestHandle,
+    ) -> Result<
+        symfony_security_http::authenticator::passport::Passport,
+        symfony_http_kernel::exception::Throwable,
+    > {
+        Err(Self::no_return("authenticate", "Passport"))
+    }
+
+    fn create_token(
+        &self,
+        _passport: &mut symfony_security_http::authenticator::passport::Passport,
+        _firewall_name: &str,
+    ) -> Result<
+        symfony_security_core::authentication::token::TokenRef,
+        symfony_http_kernel::exception::Throwable,
+    > {
+        Err(Self::no_return("createToken", "TokenInterface"))
+    }
+
+    fn on_authentication_success(
+        &self,
+        _request: &symfony_http_foundation::request_stack::RequestHandle,
+        _token: &symfony_security_core::authentication::token::TokenRef,
+        _firewall_name: &str,
+    ) -> Result<
+        Option<symfony_http_kernel::controller::ResponseHandle>,
+        symfony_http_kernel::exception::Throwable,
+    > {
+        Ok(None)
+    }
+
+    fn on_authentication_failure(
+        &self,
+        _request: &symfony_http_foundation::request_stack::RequestHandle,
+        _exception: &Error,
+    ) -> Result<
+        Option<symfony_http_kernel::controller::ResponseHandle>,
+        symfony_http_kernel::exception::Throwable,
+    > {
+        Ok(None)
+    }
+}

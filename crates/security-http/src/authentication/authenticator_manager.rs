@@ -1,16 +1,16 @@
 //! Port of Symfony\Component\Security\Http\Authentication\AuthenticatorManager.php
 //! and AuthenticatorManagerInterface.php: the manager that finds the
-//! authenticators that support a request and runs them.
+//! authenticators that support a request and runs them: the passport, its
+//! check (`CheckPassportEvent`), the token (`AuthenticationTokenCreatedEvent`)
+//! and the login events.
 //!
-//! Only the steps up to the choice of authenticators are ported:
-//! `executeAuthenticator()` (the passport events, login events) is not
-//! ported, so an authenticator that still
-//! supports the request at `authenticateRequest()` gives a `LogicException`.
-//! `authenticateUser()` is not ported for the same reason.
+//! An `AuthenticationException` that the authenticator or a listener
+//! throws is a [`symfony_security_core::Error`] in the throwable; it goes
+//! to `onAuthenticationFailure()` as in PHP. Other throwables go up.
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
-//! Upstream: symfony/security-http Authentication/AuthenticatorManager.php Authentication/AuthenticatorManagerInterface.php Authenticator/AuthenticatorInterface.php
+//! Upstream: symfony/security-http Authentication/AuthenticatorManager.php Authentication/AuthenticatorManagerInterface.php Authentication/UserAuthenticatorInterface.php Authenticator/AuthenticatorInterface.php Authenticator/InteractiveAuthenticatorInterface.php
 
 use std::any::Any;
 use std::fmt;
@@ -18,6 +18,7 @@ use std::sync::Arc;
 
 use php_value::{Object, PhpArray, PhpObject, Value};
 use psr_log::{ContextValue, LoggerInterface, context};
+use symfony_deprecation_contracts::trigger_deprecation;
 use symfony_event_dispatcher::EventDispatcherInterface;
 use symfony_http_foundation::request_stack::RequestHandle;
 use symfony_http_foundation::response::Response;
@@ -26,10 +27,20 @@ use symfony_http_kernel::exception::{PhpClass, PhpException, Throwable};
 use symfony_security_core::Error;
 use symfony_security_core::authentication::token::TokenRef;
 use symfony_security_core::authentication::token::storage::TokenStorageInterface;
+use symfony_security_core::authentication_events::AUTHENTICATION_SUCCESS;
+use symfony_security_core::event::AuthenticationSuccessEvent;
+use symfony_security_core::exception::Class;
+use symfony_security_core::user::UserRef;
 
 use crate::authentication::expose_security_level::ExposeSecurityLevel;
 use crate::authenticator::passport::Passport;
+use crate::authenticator::passport::badge::{BadgeRef, UserBadge};
 use crate::entry_point::{AuthenticationEntryPointInterface, NotAnEntryPointException};
+use crate::event::{
+    AuthenticationTokenCreatedEvent, CheckPassportEvent, InteractiveLoginEvent, LoginFailureEvent,
+    LoginSuccessEvent,
+};
+use crate::security_events::INTERACTIVE_LOGIN;
 
 /// `AuthenticatorManager::class`.
 pub const AUTHENTICATOR_MANAGER: &str =
@@ -111,6 +122,21 @@ pub trait AuthenticatorInterface: Send + Sync {
     fn is_interactive(&self) -> bool {
         false
     }
+
+    /// The authenticator a decorator (`TraceableAuthenticator`) wraps.
+    fn decorated(&self) -> Option<&Arc<dyn AuthenticatorInterface>> {
+        None
+    }
+}
+
+/// `$authenticator instanceof TraceableAuthenticator ?
+/// $authenticator->getAuthenticator() : $authenticator`.
+pub fn undecorated(
+    authenticator: &Arc<dyn AuthenticatorInterface>,
+) -> Arc<dyn AuthenticatorInterface> {
+    authenticator
+        .decorated()
+        .map_or_else(|| Arc::clone(authenticator), Arc::clone)
 }
 
 /// An authenticator service used as the firewall's entry point: its
@@ -192,21 +218,39 @@ pub trait AuthenticatorManagerInterface: Send + Sync {
     /// # Errors
     ///
     /// What an authenticator throws.
-    fn authenticate_request(&self, request: &RequestHandle) -> Result<Option<Response>, Throwable>;
+    fn authenticate_request(
+        &self,
+        request: &RequestHandle,
+    ) -> Result<Option<ResponseHandle>, Throwable>;
+}
+
+/// `interface UserAuthenticatorInterface`.
+pub trait UserAuthenticatorInterface: Send + Sync {
+    /// `authenticateUser($user, $authenticator, $request, $badges,
+    /// $attributes)`: logs in the user with the authenticator, as if the
+    /// authenticator gave a passport for the user.
+    ///
+    /// # Errors
+    ///
+    /// What the authenticator or a listener throws.
+    fn authenticate_user(
+        &self,
+        user: UserRef,
+        authenticator: &Arc<dyn AuthenticatorInterface>,
+        request: &RequestHandle,
+        badges: Vec<BadgeRef>,
+        attributes: PhpArray,
+    ) -> Result<Option<ResponseHandle>, Throwable>;
 }
 
 /// `class AuthenticatorManager`.
 pub struct AuthenticatorManager {
     authenticators: Vec<Value>,
-    #[expect(dead_code, reason = "used by executeAuthenticator(), not ported")]
     token_storage: Arc<dyn TokenStorageInterface>,
-    #[expect(dead_code, reason = "used by executeAuthenticator(), not ported")]
     event_dispatcher: Arc<dyn EventDispatcherInterface>,
     firewall_name: String,
     logger: Option<Arc<dyn LoggerInterface>>,
-    #[expect(dead_code, reason = "used by executeAuthenticator(), not ported")]
     expose_security_errors: ExposeSecurityLevel,
-    #[expect(dead_code, reason = "used by executeAuthenticator(), not ported")]
     required_badges: Vec<String>,
 }
 
@@ -236,12 +280,65 @@ impl AuthenticatorManager {
         }
     }
 
+    /// `new AuthenticatorManager(..., $eraseCredentials, ...)`: the
+    /// pre-8.1 signature, with the removed `bool $eraseCredentials` as 6th
+    /// argument. It triggers a deprecation; `expose_security_errors` and
+    /// `required_badges` are the 7th and 8th arguments.
+    #[expect(
+        clippy::too_many_arguments,
+        reason = "the arguments of upstream's legacy constructor"
+    )]
+    pub fn with_erase_credentials(
+        authenticators: Vec<Value>,
+        token_storage: Arc<dyn TokenStorageInterface>,
+        event_dispatcher: Arc<dyn EventDispatcherInterface>,
+        firewall_name: impl Into<String>,
+        logger: Option<Arc<dyn LoggerInterface>>,
+        _erase_credentials: bool,
+        expose_security_errors: Option<ExposeSecurityLevel>,
+        required_badges: Vec<String>,
+    ) -> Self {
+        trigger_deprecation(
+            b"symfony/security-http",
+            b"8.1",
+            format!("Passing the \"$eraseCredentials\" argument to \"{AUTHENTICATOR_MANAGER}::__construct()\" is deprecated, as the \"eraseCredentials()\" method was removed in Symfony 8.0.").as_bytes(),
+        );
+        Self::new(
+            authenticators,
+            token_storage,
+            event_dispatcher,
+            firewall_name,
+            logger,
+            expose_security_errors.unwrap_or(ExposeSecurityLevel::None),
+            required_badges,
+        )
+    }
+
+    /// The `$exposeSecurityErrors` property.
+    pub const fn expose_security_errors(&self) -> ExposeSecurityLevel {
+        self.expose_security_errors
+    }
+
+    /// The `$requiredBadges` property.
+    pub fn required_badges(&self) -> &[String] {
+        &self.required_badges
+    }
+
+    fn debug(&self, message: &str, authenticator: &Arc<dyn AuthenticatorInterface>) {
+        if let Some(logger) = &self.logger {
+            logger.debug(
+                message,
+                context([("authenticator", undecorated(authenticator).class())]),
+            );
+        }
+    }
+
     /// `executeAuthenticators($authenticators, $request)`.
     fn execute_authenticators(
         &self,
         authenticators: &PhpArray,
         request: &RequestHandle,
-    ) -> Result<Option<Response>, Throwable> {
+    ) -> Result<Option<ResponseHandle>, Throwable> {
         for value in authenticators.values() {
             let Some(authenticator) = AuthenticatorObject::of(value) else {
                 continue;
@@ -250,27 +347,339 @@ impl AuthenticatorManager {
             // eagerly (before token storage is initialized), whereas authenticate() is called
             // lazily (after initialization).
             if authenticator.supports(request)? == Some(false) {
-                if let Some(logger) = &self.logger {
-                    logger.debug(
-                        "Skipping the \"{authenticator}\" authenticator as it did not support the request.",
-                        context([("authenticator", authenticator.class())]),
-                    );
-                }
+                self.debug(
+                    "Skipping the \"{authenticator}\" authenticator as it did not support the request.",
+                    &authenticator,
+                );
 
                 continue;
             }
 
-            return Err(PhpException::new(
-                PhpClass::LogicException,
-                format!(
-                    "{AUTHENTICATOR_MANAGER}::executeAuthenticator() is not ported yet (authenticator \"{}\").",
-                    authenticator.class()
-                ),
-            )
-            .throwable());
+            let response = self.execute_authenticator(&authenticator, request)?;
+            if response.is_some() {
+                self.debug(
+                    "The \"{authenticator}\" authenticator set the response. Any later authenticator will not be called",
+                    &authenticator,
+                );
+
+                return Ok(response);
+            }
         }
 
         Ok(None)
+    }
+
+    /// `executeAuthenticator($authenticator, $request)`.
+    fn execute_authenticator(
+        &self,
+        authenticator: &Arc<dyn AuthenticatorInterface>,
+        request: &RequestHandle,
+    ) -> Result<Option<ResponseHandle>, Throwable> {
+        let previous_token = self.token_storage.get_token().map_err(throwable)?;
+        let mut passport = None;
+
+        let authenticated = (|| -> Result<TokenRef, Throwable> {
+            // get the passport from the Authenticator
+            let authenticated_passport = authenticator.authenticate(request)?;
+
+            // check the passport (e.g. password checking)
+            let mut event =
+                CheckPassportEvent::new(Arc::clone(authenticator), authenticated_passport);
+            let dispatched = self.event_dispatcher.dispatch(&mut event, None);
+            passport = Some(event.into_passport());
+            dispatched.map_err(Arc::from)?;
+            let Some(checked) = passport.as_mut() else {
+                unreachable!("the passport was just set");
+            };
+
+            // check if all badges are resolved
+            let mut resolved_badges = Vec::new();
+            for (_, badge) in checked.get_badges() {
+                if !badge.is_resolved() {
+                    return Err(throwable(Error::new(
+                        Class::BadCredentials,
+                        format!(
+                            "Authentication failed: Security badge \"{}\" is not resolved, did you forget to register the correct listeners?",
+                            badge.class()
+                        ),
+                    )));
+                }
+
+                resolved_badges.push(badge.class().to_owned());
+            }
+
+            let missing_required_badges: Vec<&str> = self
+                .required_badges
+                .iter()
+                .filter(|badge| !resolved_badges.contains(badge))
+                .map(String::as_str)
+                .collect();
+            if !missing_required_badges.is_empty() {
+                return Err(throwable(Error::new(
+                    Class::BadCredentials,
+                    format!(
+                        "Authentication failed; Some badges marked as required by the firewall config are not available on the passport: \"{}\".",
+                        missing_required_badges.join("\", \"")
+                    ),
+                )));
+            }
+
+            // create the authentication token
+            let authenticated_token = authenticator.create_token(checked, &self.firewall_name)?;
+
+            // announce the authentication token
+            let authenticated_token = self.announce(authenticated_token, &mut passport)?;
+
+            let mut success = AuthenticationSuccessEvent::new(Arc::clone(&authenticated_token));
+            self.event_dispatcher
+                .dispatch(&mut success, Some(AUTHENTICATION_SUCCESS))
+                .map_err(Arc::from)?;
+
+            if let Some(logger) = &self.logger {
+                let token: Object = authenticated_token.clone();
+                logger.info(
+                    "Authenticator successful!",
+                    vec![
+                        ("token".to_owned(), ContextValue::from(Value::Object(token))),
+                        (
+                            "authenticator".to_owned(),
+                            ContextValue::from(undecorated(authenticator).class()),
+                        ),
+                    ],
+                );
+            }
+
+            Ok(authenticated_token)
+        })();
+
+        let authenticated_token = match authenticated {
+            Ok(token) => token,
+            Err(e) => {
+                let Some(exception) = authentication_exception(&e) else {
+                    return Err(e);
+                };
+                // oh no! Authentication failed!
+                return self.handle_authentication_failure(
+                    exception,
+                    request,
+                    authenticator,
+                    passport,
+                );
+            }
+        };
+
+        // success! (sets the token on the token storage, etc)
+        let passport = passport.unwrap_or_default();
+        let response = self.handle_authentication_success(
+            authenticated_token,
+            passport,
+            request,
+            authenticator,
+            previous_token,
+        )?;
+        if response.is_some() {
+            return Ok(response);
+        }
+
+        self.debug(
+            "Authenticator set no success response: request continues.",
+            authenticator,
+        );
+
+        Ok(None)
+    }
+
+    /// Dispatches `AuthenticationTokenCreatedEvent`: the token a listener
+    /// set, and the passport back in `passport`.
+    fn announce(
+        &self,
+        token: TokenRef,
+        passport: &mut Option<Passport>,
+    ) -> Result<TokenRef, Throwable> {
+        let mut event =
+            AuthenticationTokenCreatedEvent::new(token, passport.take().unwrap_or_default());
+        let dispatched = self.event_dispatcher.dispatch(&mut event, None);
+        let (token, announced) = event.into_parts();
+        *passport = Some(announced);
+        dispatched.map_err(Arc::from)?;
+        Ok(token)
+    }
+
+    /// `handleAuthenticationSuccess($authenticatedToken, $passport,
+    /// $request, $authenticator, $previousToken)`.
+    fn handle_authentication_success(
+        &self,
+        authenticated_token: TokenRef,
+        passport: Passport,
+        request: &RequestHandle,
+        authenticator: &Arc<dyn AuthenticatorInterface>,
+        previous_token: Option<TokenRef>,
+    ) -> Result<Option<ResponseHandle>, Throwable> {
+        self.token_storage
+            .set_token(Some(Arc::clone(&authenticated_token)))
+            .map_err(throwable)?;
+
+        let response = authenticator.on_authentication_success(
+            request,
+            &authenticated_token,
+            &self.firewall_name,
+        )?;
+        if authenticator.is_interactive() {
+            let mut login_event =
+                InteractiveLoginEvent::new(request.clone(), Arc::clone(&authenticated_token));
+            self.event_dispatcher
+                .dispatch(&mut login_event, Some(INTERACTIVE_LOGIN))
+                .map_err(Arc::from)?;
+        }
+
+        let mut login_success_event = LoginSuccessEvent::new(
+            Arc::clone(authenticator),
+            passport,
+            authenticated_token,
+            request.clone(),
+            response,
+            self.firewall_name.clone(),
+            previous_token,
+        );
+        self.event_dispatcher
+            .dispatch(&mut login_success_event, None)
+            .map_err(Arc::from)?;
+
+        Ok(login_success_event.into_response())
+    }
+
+    /// `handleAuthenticationFailure($authenticationException, $request,
+    /// $authenticator, $passport)`: the response of the authenticator.
+    fn handle_authentication_failure(
+        &self,
+        authentication_exception: Error,
+        request: &RequestHandle,
+        authenticator: &Arc<dyn AuthenticatorInterface>,
+        passport: Option<Passport>,
+    ) -> Result<Option<ResponseHandle>, Throwable> {
+        if let Some(logger) = &self.logger {
+            logger.info(
+                "Authenticator failed.",
+                vec![
+                    (
+                        "exception".to_owned(),
+                        ContextValue::Exception(Arc::new(authentication_exception.clone())),
+                    ),
+                    (
+                        "authenticator".to_owned(),
+                        ContextValue::from(undecorated(authenticator).class()),
+                    ),
+                ],
+            );
+        }
+
+        // Avoid leaking error details in case of invalid user (e.g. user not found or invalid account status)
+        // to prevent user enumeration via response content comparison
+        let authentication_exception = if self.is_sensitive_exception(&authentication_exception) {
+            Error::new(Class::BadCredentials, "Bad credentials.")
+                .with_previous(authentication_exception)
+        } else {
+            authentication_exception
+        };
+
+        let response =
+            authenticator.on_authentication_failure(request, &authentication_exception)?;
+        if response.is_some() {
+            self.debug(
+                "The \"{authenticator}\" authenticator set the failure response.",
+                authenticator,
+            );
+        }
+
+        let mut login_failure_event = LoginFailureEvent::new(
+            authentication_exception,
+            Arc::clone(authenticator),
+            request.clone(),
+            response,
+            self.firewall_name.clone(),
+            passport,
+        );
+        self.event_dispatcher
+            .dispatch(&mut login_failure_event, None)
+            .map_err(Arc::from)?;
+
+        // returning null is ok, it means they want the request to continue
+        Ok(login_failure_event.into_response())
+    }
+
+    /// `isSensitiveException($exception)`.
+    fn is_sensitive_exception(&self, exception: &Error) -> bool {
+        if self.expose_security_errors != ExposeSecurityLevel::All
+            && exception.is_a("UserNotFoundException")
+        {
+            return true;
+        }
+
+        self.expose_security_errors == ExposeSecurityLevel::None
+            && exception.is_a("AccountStatusException")
+            && !exception.is_a("CustomUserMessageAccountStatusException")
+    }
+}
+
+/// A security-core error as a throwable.
+fn throwable(e: Error) -> Throwable {
+    Arc::new(e)
+}
+
+/// The `AuthenticationException` a throwable holds, when it is one.
+fn authentication_exception(e: &Throwable) -> Option<Error> {
+    authentication_exception_in(&**e)
+}
+
+/// The `AuthenticationException` an error is, or holds as a shared
+/// throwable (a listener's `Box` of an `Arc`).
+fn authentication_exception_in(
+    e: &(dyn std::error::Error + Send + Sync + 'static),
+) -> Option<Error> {
+    if let Some(error) = e.downcast_ref::<Error>() {
+        return error.is_authentication_exception().then(|| error.clone());
+    }
+    e.downcast_ref::<Throwable>()
+        .and_then(|inner| authentication_exception_in(&**inner))
+}
+
+impl UserAuthenticatorInterface for AuthenticatorManager {
+    fn authenticate_user(
+        &self,
+        user: UserRef,
+        authenticator: &Arc<dyn AuthenticatorInterface>,
+        request: &RequestHandle,
+        badges: Vec<BadgeRef>,
+        attributes: PhpArray,
+    ) -> Result<Option<ResponseHandle>, Throwable> {
+        // create an authentication token for the User
+        let identifier = user.get_user_identifier();
+        let user_badge = UserBadge::with_loader(&identifier, move |_, _| Ok(Some(user.clone())))
+            .map_err(throwable)?;
+        let mut passport = Passport::self_validating(user_badge, badges);
+        for (k, v) in attributes.iter() {
+            let name = match k {
+                php_value::Key::Int(i) => i.to_string(),
+                php_value::Key::Str(s) => s.to_string_lossy().into_owned(),
+            };
+            passport.set_attribute(&name, v.clone());
+        }
+
+        let token = authenticator.create_token(&mut passport, &self.firewall_name)?;
+
+        // announce the authentication token
+        let mut passport = Some(passport);
+        let token = self.announce(token, &mut passport)?;
+
+        // authenticate this in the system
+        let previous_token = self.token_storage.get_token().map_err(throwable)?;
+        self.handle_authentication_success(
+            token,
+            passport.unwrap_or_default(),
+            request,
+            authenticator,
+            previous_token,
+        )
     }
 }
 
@@ -356,7 +765,10 @@ impl AuthenticatorManagerInterface for AuthenticatorManager {
         Ok(if lazy { None } else { Some(true) })
     }
 
-    fn authenticate_request(&self, request: &RequestHandle) -> Result<Option<Response>, Throwable> {
+    fn authenticate_request(
+        &self,
+        request: &RequestHandle,
+    ) -> Result<Option<ResponseHandle>, Throwable> {
         let authenticators = request.with_mut(|r| {
             let attributes = r.attributes_mut();
             let authenticators = attributes.get(AUTHENTICATORS, Value::Null);

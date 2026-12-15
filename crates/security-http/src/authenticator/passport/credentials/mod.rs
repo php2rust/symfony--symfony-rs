@@ -5,8 +5,10 @@
 //!
 //! Upstream: symfony/security-http Authenticator/Passport/Credentials/CredentialsInterface.php
 
+pub mod custom_credentials;
 pub mod password_credentials;
 
+pub use custom_credentials::CustomCredentials;
 pub use password_credentials::PasswordCredentials;
 
 use super::badge::BadgeInterface;

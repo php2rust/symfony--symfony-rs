@@ -5,12 +5,14 @@
 //!
 //! Upstream: symfony/security-csrf TokenStorage/TokenStorageInterface.php TokenStorage/ClearableTokenStorageInterface.php
 
+use std::any::Any;
 use std::fmt;
 
 use crate::exception::Error;
 
-/// `TokenStorageInterface`: stores CSRF tokens.
-pub trait TokenStorageInterface: fmt::Debug + Send + Sync {
+/// `TokenStorageInterface`: stores CSRF tokens. `Any` gives `instanceof`
+/// on a concrete storage.
+pub trait TokenStorageInterface: Any + fmt::Debug + Send + Sync {
     /// `getToken($tokenId)`.
     ///
     /// # Errors

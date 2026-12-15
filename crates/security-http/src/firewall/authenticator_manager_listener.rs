@@ -7,7 +7,6 @@
 
 use std::sync::Arc;
 
-use php_value::Handle;
 use symfony_http_foundation::request_stack::RequestHandle;
 use symfony_http_kernel::event::RequestEvent;
 use symfony_http_kernel::exception::Throwable;
@@ -45,7 +44,7 @@ impl FirewallListenerInterface for AuthenticatorManagerListener {
     fn authenticate(&self, event: &mut RequestEvent) -> Result<(), Throwable> {
         let request = event.get_request().clone();
         if let Some(response) = self.authenticator_manager.authenticate_request(&request)? {
-            event.set_response(Handle::new(response));
+            event.set_response(response);
         }
 
         Ok(())

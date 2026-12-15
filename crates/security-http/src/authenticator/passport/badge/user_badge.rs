@@ -12,6 +12,7 @@ use std::sync::{Arc, Mutex, PoisonError};
 use php_value::PhpArray;
 use symfony_security_core::exception::{Class, Error};
 use symfony_security_core::user::UserRef;
+use symfony_security_core::user::user_provider_interface::UserProviderInterface;
 
 use super::BadgeInterface;
 
@@ -34,6 +35,9 @@ pub type IdentifierNormalizer = Arc<dyn Fn(&str) -> String + Send + Sync>;
 struct State {
     user_identifier: String,
     user_loader: Option<UserLoader>,
+    /// The object of a `[$provider, 'loadUserByIdentifier']` or
+    /// `$provider->loadUserByIdentifier(...)` loader (its closure `$this`).
+    user_loader_provider: Option<Arc<dyn UserProviderInterface>>,
     user: Option<UserRef>,
     identifier_normalizer: Option<IdentifierNormalizer>,
 }
@@ -73,6 +77,7 @@ impl UserBadge {
             state: Mutex::new(State {
                 user_identifier: user_identifier.to_owned(),
                 user_loader,
+                user_loader_provider: None,
                 user: None,
                 identifier_normalizer,
             }),
@@ -158,7 +163,26 @@ impl UserBadge {
 
     /// `setUserLoader($userLoader)`.
     pub fn set_user_loader(&self, user_loader: UserLoader) {
-        self.lock().user_loader = Some(user_loader);
+        let mut state = self.lock();
+        state.user_loader = Some(user_loader);
+        state.user_loader_provider = None;
+    }
+
+    /// `setUserLoader($userProvider->loadUserByIdentifier(...))`: the
+    /// provider's `loadUserByIdentifier()` as the loader.
+    pub fn set_user_loader_provider(&self, user_provider: Arc<dyn UserProviderInterface>) {
+        let provider = Arc::clone(&user_provider);
+        let mut state = self.lock();
+        state.user_loader = Some(Arc::new(move |identifier, _| {
+            provider.load_user_by_identifier(identifier).map(Some)
+        }));
+        state.user_loader_provider = Some(user_provider);
+    }
+
+    /// The provider whose `loadUserByIdentifier()` is the loader, when it
+    /// is one (`$userLoader[0]`, or the closure's `$this`).
+    pub fn get_user_loader_provider(&self) -> Option<Arc<dyn UserProviderInterface>> {
+        self.lock().user_loader_provider.clone()
     }
 }
 

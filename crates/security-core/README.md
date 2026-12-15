@@ -43,6 +43,7 @@ assert!(!checker.is_granted(&Value::from("ROLE_ADMIN"), &Value::Null, None)?);
 | `AccessDecisionManager` (voters filtered and cached by `supportsAttribute()`/`supportsType()`, multiple attributes allowed or refused), `AccessDecision`, strategies `affirmative`, `consensus`, `priority`, `unanimous` | `Authorization/AccessDecisionManager.php`, `Authorization/AccessDecision.php`, `Authorization/Strategy/*.php` | AccessDecisionManagerTest, AffirmativeStrategyTest, ConsensusStrategyTest, PriorityStrategyTest, UnanimousStrategyTest |
 | `AuthorizationChecker` (`isGranted()`, `isGrantedForUser()` with an offline token) | `Authorization/AuthorizationChecker.php` | AuthorizationCheckerTest |
 | Debug: `TraceableAccessDecisionManager` (decision log with the votes `addVoterVote()` adds, strategy, voters); `TraceableVoter` and `VoteEvent` (feature `event-dispatcher`) dispatch each vote as `debug.security.authorization.vote` | `Authorization/TraceableAccessDecisionManager.php`, `Authorization/Voter/TraceableVoter.php`, `Event/VoteEvent.php` | TraceableAccessDecisionManagerTest, TraceableVoterTest |
+| Events (feature `event-dispatcher`): `AuthenticationEvent`, `AuthenticationSuccessEvent` and the event names of `AuthenticationEvents` | `Event/AuthenticationEvent.php`, `Event/AuthenticationSuccessEvent.php`, `AuthenticationEvents.php` | AuthenticatorManagerTest (in symfony-security-http's tests) |
 | Exceptions: every class in `Exception/` as one [`Error`] with its class, `instanceof`, code, previous, token and user, safe message key and data; `LazyResponseException` (feature `http-foundation`) holds its response | `Exception/*.php` | CustomUserMessageAuthenticationExceptionTest, UserNotFoundExceptionTest |
 | `ChainUserProvider` (each provider in turn; `UserNotFoundException` and `UnsupportedUserException` go on to the next), `AttributesBasedUserProviderInterface`, `OidcUser` and `OAuth2User` (constructor arguments bound as PHP binds named and variadic arguments) | `User/ChainUserProvider.php`, `User/AttributesBasedUserProviderInterface.php`, `User/OidcUser.php`, `User/OAuth2User.php` | ChainUserProviderTest, OidcUserTest, OAuth2UserTest |
 | `MermaidDumper` and `MermaidDirection`: a role hierarchy as a Mermaid flowchart | `Dumper/*.php` | MermaidDumperTest |
@@ -60,7 +61,6 @@ Differences from PHP:
   exception holds `''` and `0` for them.
 
 Every upstream test is ported. Classes that no test of this crate uses
-are not yet: `AuthenticationEvents`, `AuthenticationEvent`,
-`AuthenticationSuccessEvent`, `Role`, `SwitchUserRole`,
+are not yet: `Role`, `SwitchUserRole`,
 `LegacyPasswordAuthenticatedUserInterface`, `MissingUserProvider` and
 `UserPasswordValidator`.
