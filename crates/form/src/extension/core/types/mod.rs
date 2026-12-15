@@ -3,6 +3,7 @@
 //! Upstream: none
 
 pub mod base_type;
+pub mod birthday_type;
 pub mod button_type;
 pub mod checkbox_type;
 pub mod choice_type;
@@ -11,6 +12,8 @@ pub mod color_type;
 pub mod country_type;
 pub mod currency_type;
 pub mod date_interval_type;
+pub mod date_time_type;
+pub mod date_type;
 pub mod email_type;
 pub mod enum_type;
 pub mod file_type;
@@ -18,6 +21,7 @@ pub mod form_type;
 pub mod hidden_type;
 pub mod integer_type;
 mod intl_choices;
+pub mod intl_date_formatter_object;
 pub mod language_type;
 pub mod locale_type;
 pub mod money_type;
@@ -34,12 +38,15 @@ pub mod submit_type;
 pub mod tel_type;
 pub mod text_type;
 pub mod textarea_type;
+pub mod time_type;
 pub mod timezone_type;
 pub mod transformation_failure_extension;
 pub mod ulid_type;
 pub mod url_type;
 pub mod uuid_type;
+pub mod week_type;
 
+pub use birthday_type::BirthdayType;
 pub use button_type::ButtonType;
 pub use checkbox_type::CheckboxType;
 pub use choice_type::ChoiceType;
@@ -48,6 +55,8 @@ pub use color_type::ColorType;
 pub use country_type::CountryType;
 pub use currency_type::CurrencyType;
 pub use date_interval_type::DateIntervalType;
+pub use date_time_type::DateTimeType;
+pub use date_type::DateType;
 pub use email_type::EmailType;
 pub use enum_type::EnumType;
 pub use file_type::FileType;
@@ -71,11 +80,13 @@ use symfony_options_resolver::exception::Error as ResolverError;
 pub use tel_type::TelType;
 pub use text_type::TextType;
 pub use textarea_type::TextareaType;
+pub use time_type::TimeType;
 pub use timezone_type::TimezoneType;
 pub use transformation_failure_extension::TransformationFailureExtension;
 pub use ulid_type::UlidType;
 pub use url_type::UrlType;
 pub use uuid_type::UuidType;
+pub use week_type::WeekType;
 
 use crate::exception::Error;
 

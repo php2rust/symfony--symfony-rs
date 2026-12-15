@@ -13,6 +13,7 @@ use php_value::{PhpArray, PhpObject, Thrown, Value};
 use crate::clock_interface::{
     ClockInterface, PsrClockInterface, Seconds, SharedClock, TimeZoneInput,
 };
+use crate::date_point::DatePoint;
 use crate::php::{DateError, DateTimeImmutable};
 
 /// The interfaces that a clock class implements.
@@ -197,4 +198,39 @@ pub fn clock_of(value: &Value) -> Option<SharedClock> {
         .iter()
         .any(|m| m.eq_ignore_ascii_case("now"))
         .then(|| Arc::new(ServiceClock(value.clone())) as SharedClock)
+}
+
+/// `DatePoint::class`.
+pub const DATE_POINT_CLASS: &str = "Symfony\\Component\\Clock\\DatePoint";
+
+/// A `DatePoint` as a PHP object: a `\DateTimeImmutable` of the class
+/// `DatePoint`, compared with other `DatePoint` objects by instant.
+impl PhpObject for DatePoint {
+    fn class(&self) -> &'static str {
+        DATE_POINT_CLASS
+    }
+
+    /// `date`, `timezone_type` and `timezone`, as for every date.
+    fn properties(&self) -> PhpArray {
+        let mut properties = PhpArray::new();
+        properties.insert("date", self.format("Y-m-d H:i:s.u").into());
+        let zone = self.get_timezone();
+        properties.insert("timezone_type", i64::from(zone.timezone_type()).into());
+        properties.insert("timezone", zone.get_name().into());
+        properties
+    }
+
+    fn instance_of(&self, class: &str) -> bool {
+        ["DateTimeImmutable", "DateTimeInterface"]
+            .iter()
+            .any(|c| c.eq_ignore_ascii_case(class.trim_start_matches('\\')))
+    }
+
+    fn compare_to(&self, other: &dyn PhpObject) -> Option<std::cmp::Ordering> {
+        let other = other
+            .downcast_ref::<Self>()
+            .map(|point| (**point).clone())
+            .or_else(|| other.downcast_ref::<DateTimeImmutable>().cloned())?;
+        (**self).partial_cmp(&other)
+    }
 }
