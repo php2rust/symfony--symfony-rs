@@ -43,6 +43,7 @@ members = [
     "crates/http-kernel",
     "crates/runtime",
     "crates/scheduler",
+    "crates/process",
     "crates/css-selector",
     "crates/dom-xpath",
     "crates/dom-crawler",

@@ -1,0 +1,2036 @@
+//! Upstream: symfony/process Tests/ProcessTest.php
+//!
+//! `self::$phpBin` is the `php` stand-in this crate builds
+//! (`support::php_bin()`, `src/bin/php.rs`): it does what each piece of
+//! PHP code these tests pass does. `__DIR__` is this directory; the
+//! fixture scripts (`NonStopableProcess.php`...) are matched by name by
+//! the stand-in. A Process is dropped (and stopped, `__destruct()`) at the
+//! end of each test, which is `tearDown()`'s `stop(0)`.
+//!
+//! n/a: testThatProcessDoesNotThrowWarningDuringRun (PHP's
+//! `error_get_last()`), testAllOutputIsActuallyReadOnTermination (reads
+//! the private `proc_open()` resource), testTTYInWindowsEnvironment,
+//! testMsysEscapingOnWindows, testPathResolutionOnWindows (Windows only).
+
+use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
+use std::sync::{Arc, Mutex};
+
+use php_value::stream::{fclose, fopen, fwrite, rewind};
+use php_value::{PhpArray, Value};
+use rstest::rstest;
+use symfony_process::exception::Class;
+use symfony_process::process::{ERR, ITER_KEEP_OUTPUT, ITER_NON_BLOCKING, OUT};
+use symfony_process::{CHUNK_SIZE, Error, Input, InputStream, Process, Status};
+
+use crate::support::{
+    assert_error, callback, env, env_values, php_bin, put_php_in_path, temporary_name, tests_dir,
+};
+
+fn get_process(commandline: &str) -> Process {
+    get_process_with(commandline, None, None, None, Some(60.0))
+}
+
+fn get_process_with(
+    commandline: &str,
+    cwd: Option<&str>,
+    env: Option<PhpArray>,
+    input: Option<Input>,
+    timeout: Option<f64>,
+) -> Process {
+    Process::from_shell_commandline_with(commandline, cwd, env, input, timeout).unwrap()
+}
+
+fn get_process_array(commandline: &[&str]) -> Process {
+    get_process_array_with(commandline, None, None, None, Some(60.0))
+}
+
+fn get_process_array_with(
+    commandline: &[&str],
+    cwd: Option<&str>,
+    env: Option<PhpArray>,
+    input: Option<Input>,
+    timeout: Option<f64>,
+) -> Process {
+    Process::with(commandline.iter().copied(), cwd, env, input, timeout).unwrap()
+}
+
+fn get_process_for_code(code: &str) -> Process {
+    get_process_for_code_with(code, None, None, None, Some(60.0))
+}
+
+fn get_process_for_code_with(
+    code: &str,
+    cwd: Option<&str>,
+    env: Option<PhpArray>,
+    input: Option<Input>,
+    timeout: Option<f64>,
+) -> Process {
+    get_process_array_with(&[php_bin(), "-r", code], cwd, env, input, timeout)
+}
+
+fn microtime() -> f64 {
+    std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .unwrap()
+        .as_secs_f64()
+}
+
+fn usleep(microseconds: u64) {
+    std::thread::sleep(std::time::Duration::from_micros(microseconds));
+}
+
+/// A closure's `&$data` capture.
+fn shared<T: Default>() -> Arc<Mutex<T>> {
+    Arc::new(Mutex::new(T::default()))
+}
+
+#[test]
+fn testInvalidCwd() {
+    // Check that it works fine if the CWD exists
+    let cmd = Process::with(["echo", "test"], Some(&tests_dir()), None, None, Some(60.0)).unwrap();
+    cmd.run().unwrap();
+
+    let notfound = format!("{}/notfound/", tests_dir());
+    let cmd = Process::with(["echo", "test"], Some(&notfound), None, None, Some(60.0)).unwrap();
+    let error = assert_error(cmd.run(), Class::Runtime, "The provided cwd \"");
+    assert!(error.message().ends_with("\" does not exist."), "{error}");
+}
+
+#[rstest]
+#[case::array(Process::new(["invalid"]))]
+#[case::shell(Process::from_shell_commandline("invalid"))]
+fn testInvalidCommand(#[case] process: Process) {
+    // An invalid command should not fail during start
+    assert_eq!(127, process.run().unwrap());
+}
+
+#[test]
+fn testNegativeTimeoutFromConstructor() {
+    assert_error(
+        Process::from_shell_commandline_with("", None, None, None, Some(-1.0)),
+        Class::InvalidArgument,
+        "",
+    );
+}
+
+#[test]
+fn testNegativeTimeoutFromSetter() {
+    let p = get_process("");
+    assert_error(p.set_timeout(Some(-1.0)), Class::InvalidArgument, "");
+}
+
+#[test]
+fn testFloatAndNullTimeout() {
+    let p = get_process("");
+
+    p.set_timeout(Some(10.0)).unwrap();
+    assert_eq!(Some(10.0), p.get_timeout());
+
+    p.set_timeout(None).unwrap();
+    assert_eq!(None, p.get_timeout());
+
+    p.set_timeout(Some(0.0)).unwrap();
+    assert_eq!(None, p.get_timeout());
+}
+
+#[test]
+fn testStopWithTimeoutIsActuallyWorking() {
+    let script = format!("{}/NonStopableProcess.php", tests_dir());
+    let p = get_process_array(&[php_bin(), &script, "30"]);
+    p.start().unwrap();
+
+    while p.is_running() && !p.get_output().unwrap().contains("received") {
+        usleep(1000);
+    }
+
+    assert!(
+        p.is_running(),
+        "Process is not running: {}",
+        p.get_error_output().unwrap()
+    );
+
+    let start = microtime();
+    p.stop(0.1, None);
+
+    p.wait().unwrap();
+
+    assert!(microtime() - start < 15.0);
+}
+
+#[test]
+fn testWaitUntilSpecificOutput() {
+    let script = format!("{}/KillableProcessWithOutput.php", tests_dir());
+    let p = get_process_array(&[php_bin(), &script]);
+    p.start().unwrap();
+
+    let start = microtime();
+
+    let complete_output = shared::<String>();
+    let output = Arc::clone(&complete_output);
+    let result = p
+        .wait_until(Box::new(move |_, data| {
+            let mut output = output.lock().unwrap();
+            output.push_str(&String::from_utf8_lossy(data));
+            Ok(output.contains("One more"))
+        }))
+        .unwrap();
+    assert!(result);
+    assert!(microtime() - start < 20.0);
+    assert!(
+        complete_output
+            .lock()
+            .unwrap()
+            .starts_with("First iteration output\nSecond iteration output\nOne more")
+    );
+    p.stop(10.0, None);
+}
+
+#[test]
+fn testWaitUntilCanReturnFalse() {
+    let p = get_process("echo foo");
+    p.start().unwrap();
+    assert!(!p.wait_until(Box::new(|_, _| Ok(false))).unwrap());
+}
+
+#[test]
+fn testWaitUntilSeesOutputWrittenBeforeItIsCalled() {
+    let marker = temporary_name("sf_process_");
+    let marker_text = marker.display().to_string();
+
+    let p = get_process_for_code_with(
+        "echo \"ready\"; touch(getenv(\"MARKER\")); sleep(1);",
+        None,
+        Some(env([("MARKER", marker_text.as_str())])),
+        None,
+        Some(60.0),
+    );
+    p.start().unwrap();
+
+    let limit = microtime() + 30.0;
+    while !marker.is_file() && microtime() < limit {
+        usleep(10000);
+    }
+    assert!(marker.is_file());
+
+    assert!(
+        p.wait_until(Box::new(|_, output| Ok(
+            String::from_utf8_lossy(output).contains("ready")
+        )))
+        .unwrap()
+    );
+
+    p.stop(10.0, None);
+    std::fs::remove_file(&marker).unwrap();
+}
+
+#[test]
+fn testWaitUntilSeesOutputWrittenWhileItsCallbackRuns() {
+    let p = get_process_for_code("echo \"first\"; usleep(500000); echo \"second\"; sleep(1);");
+    p.start().unwrap();
+
+    assert!(
+        p.wait_until(Box::new(|_, output| {
+            let output = String::from_utf8_lossy(output);
+            if output.contains("first") {
+                usleep(1_000_000);
+            }
+            Ok(output.contains("second"))
+        }))
+        .unwrap()
+    );
+
+    p.stop(10.0, None);
+}
+
+#[test]
+fn testWaitUntilCallbackIsNotCalledAnymoreAfterItThrew() {
+    let marker = temporary_name("sf_process_");
+    let marker_text = marker.display().to_string();
+
+    let p = get_process_for_code_with(
+        "echo \"foo\"; touch(getenv(\"MARKER\")); usleep(500000); echo \"bar\";",
+        None,
+        Some(env([("MARKER", marker_text.as_str())])),
+        None,
+        Some(60.0),
+    );
+    p.start().unwrap();
+
+    let limit = microtime() + 30.0;
+    while !marker.is_file() && microtime() < limit {
+        usleep(10000);
+    }
+    assert!(marker.is_file());
+
+    let calls = Arc::new(AtomicUsize::new(0));
+    let counter = Arc::clone(&calls);
+    let result = p.wait_until(Box::new(move |_, _| {
+        counter.fetch_add(1, Ordering::SeqCst);
+
+        Err(Error::other("RuntimeException", "Callback failure."))
+    }));
+    let error = result.expect_err("The exception thrown by the callback should be propagated.");
+    assert_eq!("Callback failure.", error.message());
+
+    p.wait().unwrap();
+    std::fs::remove_file(&marker).unwrap();
+
+    assert_eq!(1, calls.load(Ordering::SeqCst));
+    assert_eq!("foobar", p.get_output().unwrap());
+}
+
+#[test]
+fn testIteratorEndsAfterWaitUntilTimedOut() {
+    let p = get_process_for_code("sleep(5);");
+    p.set_timeout(Some(0.5)).unwrap();
+    p.start().unwrap();
+
+    let error = p
+        .wait_until(Box::new(|_, _| Ok(false)))
+        .expect_err("A ProcessTimedOutException should have been thrown.");
+    assert_eq!(&Class::ProcessTimedOut, error.class());
+
+    let mut iterations = 0;
+    for _data in p.get_iterator(ITER_NON_BLOCKING) {
+        iterations += 1;
+        assert!(
+            iterations < 10,
+            "The iterator should end once the process is terminated."
+        );
+    }
+}
+
+#[test]
+fn testCallbacksAreExecutedWithStart() {
+    let process = get_process("echo foo");
+    let data = shared::<String>();
+    let buffer = Arc::clone(&data);
+    process
+        .start_with(
+            callback(move |_, data| {
+                buffer
+                    .lock()
+                    .unwrap()
+                    .push_str(&String::from_utf8_lossy(data));
+                Ok(false)
+            }),
+            PhpArray::new(),
+        )
+        .unwrap();
+
+    process.wait().unwrap();
+
+    assert_eq!("foo\n", *data.lock().unwrap());
+}
+
+#[test]
+fn testReadSupportIsDisabledWithoutCallback() {
+    let process = get_process("echo foo");
+    // disabling output + not passing a callback to start() => read support
+    // disabled
+    process.disable_output().unwrap();
+    process.start().unwrap();
+    assert_error(
+        process.wait_with(callback(|_, _| Ok(false))),
+        Class::Logic,
+        "Pass the callback to the \"Process::start\" method or call enableOutput to use a callback with \"Process::wait\".",
+    );
+}
+
+/// tests results from sub processes.
+#[rstest]
+#[case::output("output", "echo 'output';")]
+fn testProcessResponses(#[case] expected: &str, #[case] code: &str) {
+    let p = get_process_for_code(code);
+    p.run().unwrap();
+
+    assert_eq!(expected, p.get_output().unwrap());
+}
+
+fn pipes_code(variation: usize) -> String {
+    match variation {
+        0 => "fwrite(STDOUT, $in = file_get_contents('php://stdin')); fwrite(STDERR, $in);"
+            .to_owned(),
+        _ => format!(
+            "include '{}/PipeStdinInStdoutStdErrStreamSelect.php';",
+            tests_dir()
+        ),
+    }
+}
+
+/// tests results from sub processes.
+#[rstest]
+#[case::read_1(0, 1)]
+#[case::select_1(1, 1)]
+#[case::read_16(0, 16)]
+#[case::select_16(1, 16)]
+#[case::read_64(0, 64)]
+#[case::select_64(1, 64)]
+#[case::read_1024(0, 1024)]
+#[case::select_1024(1, 1024)]
+#[case::read_4096(0, 4096)]
+#[case::select_4096(1, 4096)]
+fn testProcessPipes(#[case] variation: usize, #[case] size: usize) {
+    let expected = format!("{}!", "*".repeat(1024).repeat(size));
+    let expected_length = 1024 * size + 1;
+
+    let p = get_process_for_code(&pipes_code(variation));
+    p.set_input(Some(Input::from(expected))).unwrap();
+    p.run().unwrap();
+
+    assert_eq!(expected_length, p.get_output().unwrap().len());
+    assert_eq!(expected_length, p.get_error_output().unwrap().len());
+}
+
+#[rstest]
+#[case::read_1(0, 1)]
+#[case::select_1(1, 1)]
+#[case::read_16(0, 16)]
+#[case::select_16(1, 16)]
+#[case::read_64(0, 64)]
+#[case::select_64(1, 64)]
+#[case::read_1024(0, 1024)]
+#[case::select_1024(1, 1024)]
+#[case::read_4096(0, 4096)]
+#[case::select_4096(1, 4096)]
+fn testSetStreamAsInput(#[case] variation: usize, #[case] size: usize) {
+    let expected = format!("{}!", "*".repeat(1024).repeat(size));
+    let expected_length = 1024 * size + 1;
+
+    let stream = fopen(b"php://temporary", b"w+").unwrap().unwrap();
+    fwrite(&stream, expected.as_bytes()).unwrap();
+    rewind(&stream).unwrap();
+
+    let p = get_process_for_code(&pipes_code(variation));
+    p.set_input(Some(Input::from(stream.clone()))).unwrap();
+    p.run().unwrap();
+
+    fclose(&stream).unwrap();
+
+    assert_eq!(expected_length, p.get_output().unwrap().len());
+    assert_eq!(expected_length, p.get_error_output().unwrap().len());
+}
+
+#[test]
+fn testLiveStreamAsInput() {
+    let stream = fopen(b"php://memory", b"r+").unwrap().unwrap();
+    fwrite(&stream, b"hello").unwrap();
+    rewind(&stream).unwrap();
+
+    let p = get_process_for_code("stream_copy_to_stream(STDIN, STDOUT);");
+    p.set_input(Some(Input::from(stream.clone()))).unwrap();
+    let input = stream;
+    p.start_with(
+        callback(move |_, data| {
+            if data == b"hello" {
+                fclose(&input).unwrap();
+            }
+            Ok(false)
+        }),
+        PhpArray::new(),
+    )
+    .unwrap();
+    p.wait().unwrap();
+
+    assert_eq!("hello", p.get_output().unwrap());
+}
+
+#[test]
+fn testSetInputWhileRunningThrowsAnException() {
+    let process = get_process_for_code("sleep(30);");
+    process.start().unwrap();
+    let result = process.set_input(Some(Input::from("foobar")));
+    process.stop(0.0, None);
+    assert_error(
+        result,
+        Class::Logic,
+        "Input cannot be set while the process is running.",
+    );
+}
+
+#[rstest]
+#[case::array(Value::Array(PhpArray::new()))]
+#[case::object(Value::new_object(php_value::object::StdClass::default()))]
+fn testInvalidInput(#[case] value: Value) {
+    let process = get_process("foo");
+
+    assert_error(
+        process.set_input_value(&value),
+        Class::InvalidArgument,
+        "\"Symfony\\Component\\Process\\Process::setInput\" only accepts strings, Traversable objects or stream resources.",
+    );
+}
+
+#[rstest]
+#[case::null(None, Value::Null)]
+#[case::float(Some("24.5"), Value::Float(24.5))]
+#[case::string(Some("input data"), Value::string("input data"))]
+fn testValidInput(#[case] expected: Option<&str>, #[case] value: Value) {
+    let process = get_process("foo");
+    process.set_input_value(&value).unwrap();
+    assert_eq!(
+        expected.map(|e| e.as_bytes().to_vec()),
+        process
+            .get_input()
+            .and_then(|i| i.as_text().map(<[u8]>::to_vec))
+    );
+}
+
+#[rstest]
+#[case::semicolon("1\n1\n", ";", "1")]
+#[case::and("2\n2\n", "&&", "2")]
+fn testChainedCommandsOutput(#[case] expected: &str, #[case] operator: &str, #[case] input: &str) {
+    let process = get_process(&format!("echo {input} {operator} echo {input}"));
+    process.run().unwrap();
+    assert_eq!(expected, process.get_output().unwrap());
+}
+
+#[test]
+fn testCallbackIsExecutedForOutput() {
+    let p = get_process_for_code("echo 'foo';");
+
+    let called = Arc::new(AtomicBool::new(false));
+    let flag = Arc::clone(&called);
+    p.run_with(
+        callback(move |_, buffer| {
+            flag.store(buffer == b"foo", Ordering::SeqCst);
+            Ok(false)
+        }),
+        PhpArray::new(),
+    )
+    .unwrap();
+
+    assert!(
+        called.load(Ordering::SeqCst),
+        "The callback should be executed with the output"
+    );
+}
+
+#[test]
+fn testCallbackIsExecutedForOutputWheneverOutputIsDisabled() {
+    let p = get_process_for_code("echo 'foo';");
+    p.disable_output().unwrap();
+
+    let called = Arc::new(AtomicBool::new(false));
+    let flag = Arc::clone(&called);
+    p.run_with(
+        callback(move |_, buffer| {
+            flag.store(buffer == b"foo", Ordering::SeqCst);
+            Ok(false)
+        }),
+        PhpArray::new(),
+    )
+    .unwrap();
+
+    assert!(
+        called.load(Ordering::SeqCst),
+        "The callback should be executed with the output"
+    );
+}
+
+#[test]
+fn testGetErrorOutput() {
+    let p = get_process_for_code(
+        "$n = 0; while ($n < 3) { file_put_contents('php://stderr', 'ERROR'); $n++; }",
+    );
+
+    p.run().unwrap();
+    assert_eq!(3, p.get_error_output().unwrap().matches("ERROR").count());
+}
+
+#[test]
+fn testFlushErrorOutput() {
+    let p = get_process_for_code(
+        "$n = 0; while ($n < 3) { file_put_contents('php://stderr', 'ERROR'); $n++; }",
+    );
+
+    p.run().unwrap();
+    p.clear_error_output();
+    assert_eq!("", p.get_error_output().unwrap());
+}
+
+#[rstest]
+#[case::output(false, "php://stdout")]
+#[case::error_output(true, "php://stderr")]
+fn testIncrementalOutput(#[case] error_output: bool, #[case] uri: &str) {
+    let lock = temporary_name("testIncrementalOutput");
+    std::fs::write(&lock, "").unwrap();
+
+    let p = get_process_for_code(&format!(
+        "file_put_contents($s = '{uri}', 'foo'); flock(fopen('{}', 'r'), LOCK_EX); file_put_contents($s, 'bar');",
+        lock.display()
+    ));
+
+    let h = std::fs::File::create(&lock).unwrap();
+    h.lock().unwrap();
+
+    p.start().unwrap();
+
+    let get_output = |p: &Process| {
+        if error_output {
+            p.get_error_output().unwrap()
+        } else {
+            p.get_output().unwrap()
+        }
+    };
+    let get_incremental_output = |p: &Process| {
+        if error_output {
+            p.get_incremental_error_output().unwrap()
+        } else {
+            p.get_incremental_output().unwrap()
+        }
+    };
+    for s in ["foo", "bar"] {
+        while !get_output(&p).contains(s) {
+            usleep(1000);
+        }
+
+        assert_eq!(s, get_incremental_output(&p));
+        assert_eq!("", get_incremental_output(&p));
+
+        h.unlock().unwrap();
+    }
+
+    drop(h);
+    let _ = std::fs::remove_file(&lock);
+}
+
+#[test]
+fn testGetOutput() {
+    let p = get_process_for_code("$n = 0; while ($n < 3) { echo ' foo '; $n++; }");
+
+    p.run().unwrap();
+    assert_eq!(3, p.get_output().unwrap().matches("foo").count());
+}
+
+#[test]
+fn testFlushOutput() {
+    let p = get_process_for_code("$n=0;while ($n<3) {echo ' foo ';$n++;}");
+
+    p.run().unwrap();
+    p.clear_output();
+    assert_eq!("", p.get_output().unwrap());
+}
+
+#[test]
+fn testZeroAsOutput() {
+    let p = get_process("printf 0");
+
+    p.run().unwrap();
+    assert_eq!("0", p.get_output().unwrap());
+}
+
+#[test]
+fn testExitCodeCommandFailed() {
+    // such command run in bash return an exitcode 127
+    let process = get_process("nonexistingcommandIhopeneversomeonewouldnameacommandlikethis");
+    process.run().unwrap();
+
+    assert!(process.get_exit_code().unwrap() > 0);
+}
+
+#[test]
+fn testTTYCommand() {
+    if !Process::is_tty_supported() {
+        // markTestSkipped('There is no TTY support')
+        return;
+    }
+
+    let process = get_process(&format!(
+        "echo \"foo\" >> /dev/null && {}",
+        get_process_for_code("usleep(100000);").get_command_line()
+    ));
+    process.set_tty(true).unwrap();
+    process.start().unwrap();
+    assert!(process.is_running());
+    process.wait().unwrap();
+
+    assert_eq!(Status::Terminated, process.get_status());
+}
+
+#[test]
+fn testTTYCommandExitCode() {
+    if !Process::is_tty_supported() {
+        // markTestSkipped('There is no TTY support')
+        return;
+    }
+
+    let process = get_process("echo \"foo\" >> /dev/null");
+    process.set_tty(true).unwrap();
+    process.run().unwrap();
+
+    assert!(process.is_successful());
+}
+
+#[test]
+fn testExitCodeTextIsNullWhenExitCodeIsNull() {
+    let process = get_process("");
+    assert_eq!(None, process.get_exit_code_text());
+}
+
+#[test]
+fn testStderrNotMixedWithStdout() {
+    if !Process::is_pty_supported() {
+        // markTestSkipped('PTY is not supported on this operating system.')
+        return;
+    }
+
+    let process = get_process("echo \"foo\" && echo \"bar\" >&2");
+    process.set_pty(true);
+    process.run().unwrap();
+
+    assert_eq!("foo\r\n", process.get_output().unwrap());
+    assert_eq!("bar\n", process.get_error_output().unwrap());
+}
+
+#[test]
+fn testPTYCommand() {
+    if !Process::is_pty_supported() {
+        // markTestSkipped('PTY is not supported on this operating system.')
+        return;
+    }
+
+    let process = get_process("echo \"foo\"");
+    process.set_pty(true);
+    process.run().unwrap();
+
+    assert_eq!(Status::Terminated, process.get_status());
+    assert_eq!("foo\r\n", process.get_output().unwrap());
+}
+
+#[test]
+fn testMustRun() {
+    let process = get_process("echo foo");
+
+    assert!(process.same(process.must_run().unwrap()));
+    assert_eq!("foo\n", process.get_output().unwrap());
+}
+
+#[test]
+fn testSuccessfulMustRunHasCorrectExitCode() {
+    let process = get_process("echo foo");
+    let process = process.must_run().unwrap();
+    assert_eq!(Some(0), process.get_exit_code());
+}
+
+#[test]
+fn testMustRunThrowsException() {
+    let process = get_process("exit 1");
+
+    assert_error(process.must_run(), Class::ProcessFailed, "");
+}
+
+#[test]
+fn testExitCodeText() {
+    let process = get_process("");
+    process.set_exit_code_for_test(Some(2));
+    assert_eq!(
+        Some("Misuse of shell builtins".to_owned()),
+        process.get_exit_code_text()
+    );
+}
+
+#[test]
+fn testStartIsNonBlocking() {
+    let process = get_process_for_code("sleep(10);");
+    let start = microtime();
+    process.start().unwrap();
+    let end = microtime();
+    assert!(end - start < 5.0);
+    process.stop(10.0, None);
+}
+
+#[test]
+fn testUpdateStatus() {
+    let process = get_process("echo foo");
+    process.run().unwrap();
+    assert_ne!(0, process.get_output().unwrap().len());
+}
+
+#[test]
+fn testGetExitCodeIsNullOnStart() {
+    let process = get_process_for_code("usleep(100000);");
+    assert_eq!(None, process.get_exit_code());
+    process.start().unwrap();
+    assert_eq!(None, process.get_exit_code());
+    process.wait().unwrap();
+    assert_eq!(Some(0), process.get_exit_code());
+}
+
+#[test]
+fn testGetExitCodeIsNullOnWhenStartingAgain() {
+    let process = get_process_for_code("usleep(100000);");
+    process.run().unwrap();
+    assert_eq!(Some(0), process.get_exit_code());
+    process.start().unwrap();
+    assert_eq!(None, process.get_exit_code());
+    process.wait().unwrap();
+    assert_eq!(Some(0), process.get_exit_code());
+}
+
+#[test]
+fn testGetExitCode() {
+    let process = get_process("echo foo");
+    process.run().unwrap();
+    assert_eq!(Some(0), process.get_exit_code());
+}
+
+#[test]
+fn testStatus() {
+    let process = get_process_for_code("usleep(100000);");
+    assert!(!process.is_running());
+    assert!(!process.is_started());
+    assert!(!process.is_terminated());
+    assert_eq!(Status::Ready, process.get_status());
+    process.start().unwrap();
+    assert!(process.is_running());
+    assert!(process.is_started());
+    assert!(!process.is_terminated());
+    assert_eq!(Status::Started, process.get_status());
+    process.wait().unwrap();
+    assert!(!process.is_running());
+    assert!(process.is_started());
+    assert!(process.is_terminated());
+    assert_eq!(Status::Terminated, process.get_status());
+}
+
+#[test]
+fn testStop() {
+    let process = get_process_for_code("sleep(31);");
+    process.start().unwrap();
+    assert!(process.is_running());
+    process.stop(10.0, None);
+    assert!(!process.is_running());
+}
+
+#[test]
+fn testStopDoesNotThrowAfterBrokenPipe() {
+    let input = "*".repeat(CHUNK_SIZE * 32);
+    let process = get_process_array_with(
+        &[php_bin(), "-r", "exit(0);"],
+        None,
+        None,
+        Some(Input::from(input)),
+        Some(60.0),
+    );
+
+    process.run().unwrap();
+    assert_eq!(Some(0), process.get_exit_code());
+
+    process.stop(0.0, None);
+
+    // __destruct() should not trigger a broken pipe notice
+    drop(process);
+}
+
+#[test]
+fn testIsSuccessful() {
+    let process = get_process("echo foo");
+    process.run().unwrap();
+    assert!(process.is_successful());
+}
+
+#[test]
+fn testIsSuccessfulOnlyAfterTerminated() {
+    let process = get_process_for_code("usleep(100000);");
+    process.start().unwrap();
+
+    assert!(!process.is_successful());
+
+    process.wait().unwrap();
+
+    assert!(process.is_successful());
+}
+
+#[test]
+fn testIsNotSuccessful() {
+    let process = get_process_for_code("throw new \\Exception('BOUM');");
+    process.run().unwrap();
+    assert!(!process.is_successful());
+}
+
+#[test]
+fn testProcessIsNotSignaled() {
+    let process = get_process("echo foo");
+    process.run().unwrap();
+    assert!(!process.has_been_signaled().unwrap());
+}
+
+#[test]
+fn testProcessWithoutTermSignal() {
+    let process = get_process("echo foo");
+    process.run().unwrap();
+    assert_eq!(0, process.get_term_signal().unwrap());
+}
+
+#[test]
+fn testProcessIsSignaledIfStopped() {
+    let process = get_process_for_code("sleep(32);");
+    process.start().unwrap();
+    process.stop(10.0, None);
+    assert!(process.has_been_signaled().unwrap());
+    assert_eq!(15, process.get_term_signal().unwrap()); // SIGTERM
+}
+
+/// `posix_kill($pid, $signal)`.
+fn posix_kill(pid: u32, signal: i64) {
+    let status = std::process::Command::new("kill")
+        .arg(format!("-{signal}"))
+        .arg(pid.to_string())
+        .status()
+        .unwrap();
+    assert!(status.success());
+}
+
+#[test]
+fn testProcessThrowsExceptionWhenExternallySignaled() {
+    let process = get_process_for_code("sleep(32.1);");
+    process.start().unwrap();
+    posix_kill(process.get_pid().unwrap(), 9); // SIGKILL
+
+    assert_error(
+        process.wait(),
+        Class::ProcessSignaled,
+        "The process has been signaled with signal \"9\".",
+    );
+}
+
+#[test]
+fn testRestart() {
+    let process1 = get_process_for_code("echo getmypid();");
+    process1.run().unwrap();
+    let process2 = process1.restart(None, PhpArray::new()).unwrap();
+
+    process2.wait().unwrap(); // wait for output
+
+    // Ensure that both processed finished and the output is numeric
+    assert!(!process1.is_running());
+    assert!(!process2.is_running());
+    assert!(process1.get_output().unwrap().parse::<u32>().is_ok());
+    assert!(process2.get_output().unwrap().parse::<u32>().is_ok());
+
+    // Ensure that restart returned a new process by check that the output
+    // is different
+    assert_ne!(
+        process1.get_output().unwrap(),
+        process2.get_output().unwrap()
+    );
+}
+
+#[test]
+fn testRunProcessWithTimeout() {
+    let process = get_process_for_code("sleep(30);");
+    process.set_timeout(Some(0.1)).unwrap();
+    let start = microtime();
+    let result = process.run();
+
+    assert!(microtime() - start < 15.0);
+
+    assert_error(
+        result,
+        Class::ProcessTimedOut,
+        "exceeded the timeout of 0.1 seconds.",
+    );
+}
+
+#[test]
+fn testIterateOverProcessWithTimeout() {
+    let process = get_process_for_code("sleep(30);");
+    process.set_timeout(Some(0.1)).unwrap();
+    let start = microtime();
+    process.start().unwrap();
+    let result = process
+        .get_iterator(0)
+        .try_for_each(|item| item.map(|_| ()));
+
+    assert!(microtime() - start < 15.0);
+
+    assert_error(
+        result,
+        Class::ProcessTimedOut,
+        "exceeded the timeout of 0.1 seconds.",
+    );
+}
+
+#[test]
+fn testCheckTimeoutOnNonStartedProcess() {
+    let process = get_process("echo foo");
+    assert!(process.check_timeout().is_ok());
+}
+
+#[test]
+fn testCheckTimeoutOnTerminatedProcess() {
+    let process = get_process("echo foo");
+    process.run().unwrap();
+    assert!(process.check_timeout().is_ok());
+}
+
+#[test]
+fn testCheckTimeoutOnStartedProcess() {
+    let process = get_process_for_code("sleep(33);");
+    process.set_timeout(Some(0.1)).unwrap();
+
+    process.start().unwrap();
+    let start = microtime();
+
+    let result = (|| {
+        while process.is_running() {
+            process.check_timeout()?;
+            usleep(100_000);
+        }
+        panic!("A ProcessTimedOutException should have been raised");
+    })();
+
+    assert!(microtime() - start < 15.0);
+
+    assert_error::<()>(
+        result,
+        Class::ProcessTimedOut,
+        "exceeded the timeout of 0.1 seconds.",
+    );
+}
+
+#[test]
+fn testIdleTimeout() {
+    let process = get_process_for_code("sleep(34);");
+    process.set_timeout(Some(60.0)).unwrap();
+    process.set_idle_timeout(Some(0.1)).unwrap();
+
+    let error = process
+        .run()
+        .expect_err("A timeout exception was expected.");
+    assert_eq!(&Class::ProcessTimedOut, error.class());
+    assert!(error.is_idle_timeout());
+    assert!(!error.is_general_timeout());
+    assert_eq!(Some(0.1), error.get_exceeded_timeout().unwrap());
+}
+
+#[test]
+fn testIdleTimeoutNotExceededWhenOutputIsSent() {
+    let process = get_process_for_code("while (true) {echo 'foo '; usleep(1000);}");
+    process.set_timeout(Some(1.0)).unwrap();
+    process.start().unwrap();
+
+    while !process.get_output().unwrap().contains("foo") {
+        usleep(1000);
+    }
+
+    process.set_idle_timeout(Some(0.5)).unwrap();
+
+    let error = process
+        .wait()
+        .expect_err("A timeout exception was expected.");
+    assert_eq!(&Class::ProcessTimedOut, error.class());
+    assert!(error.is_general_timeout(), "A general timeout is expected.");
+    assert!(!error.is_idle_timeout(), "No idle timeout is expected.");
+    assert_eq!(Some(1.0), error.get_exceeded_timeout().unwrap());
+}
+
+#[test]
+fn testStartAfterATimeout() {
+    let process = get_process_for_code("sleep(35);");
+    process.set_timeout(Some(0.1)).unwrap();
+
+    let result = process.run();
+    assert!(!process.is_running());
+    process.start().unwrap();
+    assert!(process.is_running());
+    process.stop(0.0, None);
+
+    assert_error(
+        result,
+        Class::ProcessTimedOut,
+        "exceeded the timeout of 0.1 seconds.",
+    );
+}
+
+#[test]
+fn testGetPid() {
+    let process = get_process_for_code("sleep(36);");
+    process.start().unwrap();
+    assert!(process.get_pid().unwrap() > 0);
+    process.stop(0.0, None);
+}
+
+#[test]
+fn testGetPidIsNullBeforeStart() {
+    let process = get_process("foo");
+    assert_eq!(None, process.get_pid());
+}
+
+#[test]
+fn testGetPidIsNullAfterRun() {
+    let process = get_process("echo foo");
+    process.run().unwrap();
+    assert_eq!(None, process.get_pid());
+}
+
+#[test]
+fn testSignal() {
+    let script = format!("{}/SignalListener.php", tests_dir());
+    let process = get_process_array(&[php_bin(), &script]);
+    process.start().unwrap();
+
+    while !process.get_output().unwrap().contains("Caught") {
+        usleep(1000);
+    }
+    process.signal(10).unwrap(); // SIGUSR1
+    process.wait().unwrap();
+
+    assert_eq!("Caught SIGUSR1", process.get_output().unwrap());
+}
+
+#[test]
+fn testExitCodeIsAvailableAfterSignal() {
+    let process = get_process("sleep 4");
+    process.start().unwrap();
+    process.signal(9).unwrap(); // SIGKILL
+
+    while process.is_running() {
+        usleep(10000);
+    }
+
+    assert!(!process.is_running());
+    assert!(process.has_been_signaled().unwrap());
+    assert!(!process.is_successful());
+    assert_eq!(Some(137), process.get_exit_code());
+}
+
+#[test]
+fn testSignalProcessNotRunning() {
+    let process = get_process("foo");
+
+    assert_error(
+        process.signal(1), // SIGHUP
+        Class::Logic,
+        "Cannot send signal on a non running process.",
+    );
+}
+
+#[rstest]
+#[case::get_output("getOutput")]
+#[case::get_incremental_output("getIncrementalOutput")]
+#[case::get_error_output("getErrorOutput")]
+#[case::get_incremental_error_output("getIncrementalErrorOutput")]
+#[case::wait("wait")]
+fn testMethodsThatNeedARunningProcess(#[case] method: &str) {
+    let process = get_process("foo");
+
+    let result = match method {
+        "getOutput" => process.get_output().map(|_| ()),
+        "getIncrementalOutput" => process.get_incremental_output().map(|_| ()),
+        "getErrorOutput" => process.get_error_output().map(|_| ()),
+        "getIncrementalErrorOutput" => process.get_incremental_error_output().map(|_| ()),
+        _ => process.wait().map(|_| ()),
+    };
+    assert_error(
+        result,
+        Class::Logic,
+        &format!("Process must be started before calling \"{method}()\"."),
+    );
+}
+
+#[rstest]
+#[case::has_been_signaled("hasBeenSignaled")]
+#[case::get_term_signal("getTermSignal")]
+#[case::has_been_stopped("hasBeenStopped")]
+#[case::get_stop_signal("getStopSignal")]
+fn testMethodsThatNeedATerminatedProcess(#[case] method: &str) {
+    let process = get_process_for_code("sleep(37);");
+    process.start().unwrap();
+    let result = match method {
+        "hasBeenSignaled" => process.has_been_signaled().map(|_| ()),
+        "getTermSignal" => process.get_term_signal().map(|_| ()),
+        "hasBeenStopped" => process.has_been_stopped().map(|_| ()),
+        _ => process.get_stop_signal().map(|_| ()),
+    };
+    process.stop(0.0, None);
+
+    assert_error(
+        result,
+        Class::Logic,
+        "Process must be terminated before calling",
+    );
+}
+
+#[test]
+fn testWrongSignal() {
+    let process = get_process_for_code("sleep(38);");
+    process.start().unwrap();
+    let result = process.signal(-4);
+    process.stop(0.0, None);
+
+    assert_error(result, Class::Runtime, "");
+}
+
+#[test]
+fn testDisableOutputDisablesTheOutput() {
+    let p = get_process("foo");
+    assert!(!p.is_output_disabled());
+    p.disable_output().unwrap();
+    assert!(p.is_output_disabled());
+    p.enable_output().unwrap();
+    assert!(!p.is_output_disabled());
+}
+
+#[test]
+fn testDisableOutputWhileRunningThrowsException() {
+    let p = get_process_for_code("sleep(39);");
+    p.start().unwrap();
+
+    assert_error(
+        p.disable_output(),
+        Class::Runtime,
+        "Disabling output while the process is running is not possible.",
+    );
+}
+
+#[test]
+fn testEnableOutputWhileRunningThrowsException() {
+    let p = get_process_for_code("sleep(40);");
+    p.disable_output().unwrap();
+    p.start().unwrap();
+
+    assert_error(
+        p.enable_output(),
+        Class::Runtime,
+        "Enabling output while the process is running is not possible.",
+    );
+}
+
+#[test]
+fn testEnableOrDisableOutputAfterRunDoesNotThrowException() {
+    let p = get_process("echo foo");
+    p.disable_output().unwrap();
+    p.run().unwrap();
+    p.enable_output().unwrap();
+    p.disable_output().unwrap();
+    assert!(p.is_output_disabled());
+}
+
+#[test]
+fn testDisableOutputWhileIdleTimeoutIsSet() {
+    let process = get_process("foo");
+    process.set_idle_timeout(Some(1.0)).unwrap();
+
+    assert_error(
+        process.disable_output(),
+        Class::Logic,
+        "Output cannot be disabled while an idle timeout is set.",
+    );
+}
+
+#[test]
+fn testSetIdleTimeoutWhileOutputIsDisabled() {
+    let process = get_process("foo");
+    process.disable_output().unwrap();
+
+    assert_error(
+        process.set_idle_timeout(Some(1.0)),
+        Class::Logic,
+        "timeout cannot be set while the output is disabled.",
+    );
+}
+
+#[test]
+fn testSetNullIdleTimeoutWhileOutputIsDisabled() {
+    let process = get_process("foo");
+    process.disable_output().unwrap();
+    assert!(process.same(process.set_idle_timeout(None).unwrap()));
+}
+
+#[rstest]
+#[case::get_output("getOutput")]
+#[case::get_incremental_output("getIncrementalOutput")]
+#[case::get_error_output("getErrorOutput")]
+#[case::get_incremental_error_output("getIncrementalErrorOutput")]
+fn testGetOutputWhileDisabled(#[case] fetch_method: &str) {
+    let p = get_process_for_code("sleep(41);");
+    p.disable_output().unwrap();
+    p.start().unwrap();
+
+    let result = match fetch_method {
+        "getOutput" => p.get_output(),
+        "getIncrementalOutput" => p.get_incremental_output(),
+        "getErrorOutput" => p.get_error_output(),
+        _ => p.get_incremental_error_output(),
+    };
+    assert_error(result, Class::Logic, "Output has been disabled.");
+}
+
+#[test]
+fn testStopTerminatesProcessCleanly() {
+    let process = get_process_for_code("echo 123; sleep(42);");
+    let handle = process.clone();
+    process
+        .run_with(
+            callback(move |_, _| {
+                handle.stop(10.0, None);
+                Ok(false)
+            }),
+            PhpArray::new(),
+        )
+        .unwrap();
+    // A call to stop() is not expected to cause wait() to throw a
+    // RuntimeException
+}
+
+#[test]
+fn testKillSignalTerminatesProcessCleanly() {
+    let process = get_process_for_code("echo 123; sleep(43);");
+    let handle = process.clone();
+    process
+        .run_with(
+            callback(move |_, _| {
+                handle.signal(9)?; // SIGKILL
+                Ok(false)
+            }),
+            PhpArray::new(),
+        )
+        .unwrap();
+    // A call to signal() is not expected to cause wait() to throw a
+    // RuntimeException
+}
+
+#[test]
+fn testTermSignalTerminatesProcessCleanly() {
+    let process = get_process_for_code("echo 123; sleep(44);");
+    let handle = process.clone();
+    process
+        .run_with(
+            callback(move |_, _| {
+                handle.signal(15)?; // SIGTERM
+                Ok(false)
+            }),
+            PhpArray::new(),
+        )
+        .unwrap();
+    // A call to signal() is not expected to cause wait() to throw a
+    // RuntimeException
+}
+
+#[rstest]
+#[case::stdout("php://stdout", "getIncrementalOutput")]
+#[case::stderr("php://stderr", "getIncrementalErrorOutput")]
+fn testIncrementalOutputDoesNotRequireAnotherCall(#[case] stream: &str, #[case] method: &str) {
+    let process = get_process_for_code_with(
+        &format!(
+            "$n = 0; while ($n < 3) {{ file_put_contents('{stream}', $n, 1); $n++; usleep(1000); }}"
+        ),
+        None,
+        None,
+        None,
+        None,
+    );
+    process.start().unwrap();
+    let mut result = String::new();
+    let limit = microtime() + 30.0;
+    let expected = "012";
+
+    while result != expected && microtime() < limit {
+        let output = if method == "getIncrementalOutput" {
+            process.get_incremental_output()
+        } else {
+            process.get_incremental_error_output()
+        };
+        result.push_str(&output.unwrap());
+    }
+
+    assert_eq!(expected, result);
+    process.stop(10.0, None);
+}
+
+#[test]
+fn testIteratorInput() {
+    let input = Input::generator(["ping", "pong"].into_iter().map(|s| Ok(Value::string(s))));
+
+    let process = get_process_for_code_with(
+        "stream_copy_to_stream(STDIN, STDOUT);",
+        None,
+        None,
+        Some(input),
+        Some(60.0),
+    );
+    process.run().unwrap();
+    assert_eq!("pingpong", process.get_output().unwrap());
+}
+
+#[test]
+fn testIteratorInputDoesNotWaitForOutput() {
+    let writes = shared::<Vec<f64>>();
+    let recorded = Arc::clone(&writes);
+    let input = Input::generator((0..20).map(move |_| {
+        recorded.lock().unwrap().push(microtime());
+        Ok(Value::string("x"))
+    }));
+
+    let process = get_process_for_code_with(
+        "while (!feof(STDIN)) { fread(STDIN, 1024); }",
+        None,
+        None,
+        Some(input),
+        Some(60.0),
+    );
+    process.run().unwrap();
+
+    let writes = writes.lock().unwrap();
+    assert_eq!(20, writes.len());
+    assert!(writes[19] - writes[0] < 1.0);
+}
+
+#[test]
+fn testSimpleInputStream() {
+    let input = InputStream::new();
+
+    let process = get_process_for_code("echo 'ping'; echo fread(STDIN, 4); echo fread(STDIN, 4);");
+    process.set_input(Some(Input::from(input.clone()))).unwrap();
+
+    let stream = input;
+    process
+        .start_with(
+            callback(move |_, data| {
+                if data == b"ping" {
+                    stream.write(Some(Input::from("pang")))?;
+                } else if !stream.is_closed() {
+                    stream.write(Some(Input::from("pong")))?;
+                    stream.close();
+                }
+                Ok(false)
+            }),
+            PhpArray::new(),
+        )
+        .unwrap();
+
+    process.wait().unwrap();
+    assert_eq!("pingpangpong", process.get_output().unwrap());
+}
+
+#[test]
+fn testInputStreamWithCallable() {
+    let i = Arc::new(AtomicUsize::new(0));
+    let stream = fopen(b"php://memory", b"w+").unwrap().unwrap();
+    let counter = Arc::clone(&i);
+    let next_stream = move || -> Option<Input> {
+        if counter.load(Ordering::SeqCst) < 3 {
+            rewind(&stream).unwrap();
+            let n = counter.fetch_add(1, Ordering::SeqCst) + 1;
+            fwrite(&stream, n.to_string().as_bytes()).unwrap();
+            rewind(&stream).unwrap();
+
+            return Some(Input::from(stream.clone()));
+        }
+
+        None
+    };
+
+    let input = InputStream::new();
+    let first = next_stream();
+    input.on_empty(Some(Box::new(move |_| Ok(next_stream()))));
+    input.write(first).unwrap();
+
+    let process = get_process_for_code("echo fread(STDIN, 3);");
+    process.set_input(Some(Input::from(input.clone()))).unwrap();
+    let stream = input;
+    process
+        .start_with(
+            callback(move |_, _| {
+                stream.close();
+                Ok(false)
+            }),
+            PhpArray::new(),
+        )
+        .unwrap();
+
+    process.wait().unwrap();
+    assert_eq!("123", process.get_output().unwrap());
+}
+
+#[test]
+fn testInputStreamWithGenerator() {
+    let input = InputStream::new();
+    input.on_empty(Some(Box::new(|input: &InputStream| {
+        let input = input.clone();
+        // yield 'pong'; $input->close();
+        let generator =
+            std::iter::once(Ok(Value::string("pong"))).chain(std::iter::from_fn(move || {
+                input.close();
+                None
+            }));
+        Ok(Some(Input::generator(generator)))
+    })));
+
+    let process = get_process_for_code("stream_copy_to_stream(STDIN, STDOUT);");
+    process.set_input(Some(Input::from(input.clone()))).unwrap();
+    process.start().unwrap();
+    input.write(Some(Input::from("ping"))).unwrap();
+    process.wait().unwrap();
+    assert_eq!("pingpong", process.get_output().unwrap());
+}
+
+#[test]
+fn testInputStreamOnEmpty() {
+    let i = Arc::new(AtomicUsize::new(0));
+    let input = InputStream::new();
+    let counter = Arc::clone(&i);
+    input.on_empty(Some(Box::new(move |_| {
+        counter.fetch_add(1, Ordering::SeqCst);
+        Ok(None)
+    })));
+
+    let process = get_process_for_code("echo 123; echo fread(STDIN, 1); echo 456;");
+    process.set_input(Some(Input::from(input.clone()))).unwrap();
+    let stream = input;
+    process
+        .start_with(
+            callback(move |_, data| {
+                if data == b"123" {
+                    stream.close();
+                }
+                Ok(false)
+            }),
+            PhpArray::new(),
+        )
+        .unwrap();
+    process.wait().unwrap();
+
+    assert_eq!(
+        0,
+        i.load(Ordering::SeqCst),
+        "InputStream->onEmpty callback should be called only when the input *becomes* empty"
+    );
+    assert_eq!("123456", process.get_output().unwrap());
+}
+
+#[test]
+fn testIteratorOutput() {
+    let input = InputStream::new();
+
+    let process = get_process_for_code(
+        "fwrite(STDOUT, 123); fwrite(STDERR, 234); flush(); usleep(10000); fwrite(STDOUT, fread(STDIN, 3)); fwrite(STDERR, 456);",
+    );
+    process.set_input(Some(Input::from(input.clone()))).unwrap();
+    process.start().unwrap();
+    let mut output: Vec<(&str, String)> = Vec::new();
+
+    if let Some(item) = process.get_iterator(0).next() {
+        let (kind, data) = item.unwrap();
+        output.push((kind, String::from_utf8_lossy(&data).into_owned()));
+    }
+    assert_eq!(1, output.len());
+
+    input.write_value(&Value::Int(345)).unwrap();
+
+    for item in process.get_iterator(0) {
+        let (kind, data) = item.unwrap();
+        output.push((kind, String::from_utf8_lossy(&data).into_owned()));
+    }
+
+    assert_eq!("", process.get_output().unwrap());
+    assert!(!process.is_running());
+
+    let expected_output = vec![
+        (OUT, "123".to_owned()),
+        (ERR, "234".to_owned()),
+        (OUT, "345".to_owned()),
+        (ERR, "456".to_owned()),
+    ];
+    assert_eq!(expected_output, output);
+}
+
+#[test]
+fn testNonBlockingNorClearingIteratorOutput() {
+    let input = InputStream::new();
+
+    let process = get_process_for_code("fwrite(STDOUT, fread(STDIN, 3));");
+    process.set_input(Some(Input::from(input.clone()))).unwrap();
+    process.start().unwrap();
+    let mut output: Vec<(&str, String)> = Vec::new();
+
+    if let Some(item) = process
+        .get_iterator(ITER_NON_BLOCKING | ITER_KEEP_OUTPUT)
+        .next()
+    {
+        let (kind, data) = item.unwrap();
+        output.push((kind, String::from_utf8_lossy(&data).into_owned()));
+    }
+    let expected_output = vec![(OUT, String::new())];
+    assert_eq!(expected_output, output);
+
+    input.write_value(&Value::Int(123)).unwrap();
+
+    for item in process.get_iterator(ITER_NON_BLOCKING | ITER_KEEP_OUTPUT) {
+        let (kind, data) = item.unwrap();
+        if !data.is_empty() {
+            output.push((kind, String::from_utf8_lossy(&data).into_owned()));
+        }
+    }
+
+    assert_eq!("123", process.get_output().unwrap());
+    assert!(!process.is_running());
+
+    let expected_output = vec![(OUT, String::new()), (OUT, "123".to_owned())];
+    assert_eq!(expected_output, output);
+}
+
+#[test]
+fn testChainedProcesses() {
+    let p1 = get_process_for_code("fwrite(STDERR, 123); fwrite(STDOUT, 456);");
+    let p2 = get_process_for_code("stream_copy_to_stream(STDIN, STDOUT);");
+    p2.set_input(Some(Input::from(p1.clone()))).unwrap();
+
+    p1.start().unwrap();
+    p2.run().unwrap();
+
+    assert_eq!("123", p1.get_error_output().unwrap());
+    assert_eq!("", p1.get_output().unwrap());
+    assert_eq!("", p2.get_error_output().unwrap());
+    assert_eq!("456", p2.get_output().unwrap());
+}
+
+#[test]
+fn testSetBadEnv() {
+    let process = get_process("echo hello");
+    process.set_env(env([("bad%%", "123")]));
+
+    process.run().unwrap();
+
+    assert_eq!("hello\n", process.get_output().unwrap());
+    assert_eq!("", process.get_error_output().unwrap());
+}
+
+#[test]
+fn testEnvBackupDoesNotDeleteExistingVars() {
+    put_php_in_path();
+    symfony_process::env::putenv("existing_var", Some("foo"));
+    symfony_process::env::set_env("existing_var", Some(Value::string("foo")));
+    let process = get_process("php -r \"echo getenv('new_test_var');\"");
+    process.set_env(env([("existing_var", "bar"), ("new_test_var", "foo")]));
+
+    process.run().unwrap();
+
+    assert_eq!("foo", process.get_output().unwrap());
+    assert_eq!(
+        Some(b"foo".to_vec()),
+        symfony_process::env::getenv("existing_var")
+    );
+    assert_eq!(None, symfony_process::env::getenv("new_test_var"));
+
+    symfony_process::env::putenv("existing_var", None);
+    symfony_process::env::set_env("existing_var", None);
+}
+
+#[test]
+fn testEnvIsInherited() {
+    let process = get_process_for_code_with(
+        "echo serialize($_SERVER);",
+        None,
+        Some(env([("BAR", "BAZ"), ("EMPTY", "")])),
+        None,
+        Some(60.0),
+    );
+
+    symfony_process::env::putenv("FOO", Some("BAR"));
+    symfony_process::env::set_env("FOO", Some(Value::string("BAR")));
+
+    process.run().unwrap();
+
+    let output = process.get_output_bytes().unwrap();
+    let Some(Value::Array(server)) = php_value::serialize::unserialize(
+        &output,
+        &php_value::serialize::Classes::default(),
+        &php_value::constants::Registry::default(),
+    ) else {
+        panic!("unserialize() failed: {}", String::from_utf8_lossy(&output));
+    };
+    let mut env = Vec::new();
+    for key in ["BAR", "EMPTY", "FOO"] {
+        let value = server
+            .get(&php_value::Key::from(key))
+            .and_then(Value::to_php_string);
+        env.push((key, value.map(|v| v.to_string_lossy().into_owned())));
+    }
+
+    assert_eq!(
+        vec![
+            ("BAR", Some("BAZ".to_owned())),
+            ("EMPTY", Some(String::new())),
+            ("FOO", Some("BAR".to_owned())),
+        ],
+        env
+    );
+
+    symfony_process::env::putenv("FOO", None);
+    symfony_process::env::set_env("FOO", None);
+}
+
+/// `var_export($value, true)` for a string or `false`.
+fn var_export(value: Option<&str>) -> String {
+    match value {
+        None => "false".to_owned(),
+        Some(text) => format!("'{}'", text.replace('\\', "\\\\").replace('\'', "\\'")),
+    }
+}
+
+#[rstest]
+#[case::inherited_as_is(None, env([]), Some("FOO,BAR,BAZ"))]
+#[case::var_passed_to_the_constructor(Some(env([("FOO", "explicit")])), env([]), Some("BAR,BAZ"))]
+#[case::var_passed_to_start(None, env([("BAR", "explicit")]), Some("FOO,BAZ"))]
+#[case::var_removed_explicitly(Some(env_values([("BAZ", Value::Bool(false))])), env([]), Some("FOO,BAR"))]
+#[case::unrelated_var(Some(env([("QUX", "explicit")])), env([]), Some("FOO,BAR,BAZ"))]
+#[case::all_vars_passed(Some(env([("FOO", "a"), ("BAR", "b"), ("BAZ", "c")])), env([]), Some(""))]
+#[case::symfony_dotenv_vars_passed_explicitly(
+    Some(env([("FOO", "explicit"), ("SYMFONY_DOTENV_VARS", "FOO")])),
+    env([]),
+    Some("FOO")
+)]
+#[case::symfony_dotenv_vars_removed_explicitly(
+    Some(env_values([("SYMFONY_DOTENV_VARS", Value::Bool(false))])),
+    env([]),
+    None
+)]
+fn testSymfonyDotenvVarsDoesNotListExplicitlyPassedVars(
+    #[case] constructor_env: Option<PhpArray>,
+    #[case] start_env: PhpArray,
+    #[case] expected: Option<&str>,
+) {
+    symfony_process::env::putenv("SYMFONY_DOTENV_VARS", Some("FOO,BAR,BAZ"));
+    symfony_process::env::set_env("SYMFONY_DOTENV_VARS", Some(Value::string("FOO,BAR,BAZ")));
+
+    let process = get_process_for_code_with(
+        "echo var_export(getenv(\"SYMFONY_DOTENV_VARS\"), true);",
+        None,
+        constructor_env,
+        None,
+        Some(60.0),
+    );
+    process.start_with(None, start_env).unwrap();
+    process.wait().unwrap();
+
+    assert!(
+        process.is_successful(),
+        "{}",
+        process.get_error_output().unwrap()
+    );
+    assert_eq!(var_export(expected), process.get_output().unwrap());
+
+    symfony_process::env::putenv("SYMFONY_DOTENV_VARS", None);
+    symfony_process::env::set_env("SYMFONY_DOTENV_VARS", None);
+}
+
+#[test]
+fn testGetCommandLine() {
+    let p = Process::new(["/usr/bin/php"]);
+
+    let expected = "'/usr/bin/php'";
+    assert_eq!(expected, p.get_command_line());
+
+    let p = Process::new(["cd", "/d"]);
+
+    let expected = "'cd' '/d'";
+    assert_eq!(expected, p.get_command_line());
+}
+
+/// `provideEscapeArgument()`: `null`, `1` and `1.1` are passed as PHP's
+/// `strval()` gives them.
+#[rstest]
+#[case::percent("a\"b%c%")]
+#[case::caret("a\"b^c^")]
+#[case::newline_quote("a\nb'c")]
+#[case::caret_space("a^b c!")]
+#[case::tab("a!b\tc")]
+#[case::backslashes("a\\\\\"\\\"")]
+#[case::accents("éÉèÈàÀöä")]
+#[case::null("")]
+#[case::int("1")]
+#[case::float("1.1")]
+fn testEscapeArgument(#[case] arg: &str) {
+    let p = Process::new([php_bin(), "-r", "echo $argv[1];", arg]);
+    p.run().unwrap();
+
+    assert_eq!(arg, p.get_output().unwrap());
+}
+
+#[test]
+fn testRawCommandLine() {
+    let p = Process::from_shell_commandline(format!(
+        "\"{}\" -r {} \"a\" \"\" \"b\"",
+        php_bin(),
+        "'print_r($argv);'"
+    ));
+    p.run().unwrap();
+
+    let expected = "Array\n(\n    [0] => -\n    [1] => a\n    [2] => \n    [3] => b\n)\n";
+    assert_eq!(
+        expected,
+        p.get_output().unwrap().replace("Standard input code", "-")
+    );
+}
+
+#[test]
+fn testPreparedCommand() {
+    let p = Process::from_shell_commandline("echo \"${:abc}\"DEF");
+    p.run_with(None, env([("abc", "ABC")])).unwrap();
+
+    assert_eq!("ABCDEF", p.get_output().unwrap().trim_end());
+}
+
+#[test]
+fn testPreparedCommandMulti() {
+    let p = Process::from_shell_commandline("echo \"${:abc}\"\"${:def}\"");
+    p.run_with(None, env([("abc", "ABC"), ("def", "DEF")]))
+        .unwrap();
+
+    assert_eq!("ABCDEF", p.get_output().unwrap().trim_end());
+}
+
+#[test]
+fn testPreparedCommandWithQuoteInIt() {
+    put_php_in_path();
+    let p = Process::from_shell_commandline("php -r \"${:code}\" \"${:def}\"");
+    p.run_with(None, env([("code", "echo $argv[1];"), ("def", "\"DEF\"")]))
+        .unwrap();
+
+    assert_eq!("\"DEF\"", p.get_output().unwrap().trim_end());
+}
+
+#[test]
+fn testPreparedCommandWithMissingValue() {
+    let p = Process::from_shell_commandline("echo \"${:abc}\"");
+
+    assert_error(
+        p.run_with(None, env([("bcd", "BCD")])),
+        Class::InvalidArgument,
+        "Command line is missing a value for parameter \"abc\": echo \"${:abc}\"",
+    );
+}
+
+#[test]
+fn testPreparedCommandWithNoValues() {
+    let p = Process::from_shell_commandline("echo \"${:abc}\"");
+
+    assert_error(
+        p.run_with(None, env([])),
+        Class::InvalidArgument,
+        "Command line is missing a value for parameter \"abc\": echo \"${:abc}\"",
+    );
+}
+
+#[test]
+fn testEnvArgument() {
+    let cmd = "echo $FOO $BAR $BAZ";
+    let p = Process::from_shell_commandline(cmd);
+    assert!(p.get_env().is_empty());
+
+    let environment = env([("FOO", "Foo"), ("BAR", "Bar")]);
+    let p = Process::from_shell_commandline_with(
+        cmd,
+        None,
+        Some(environment.clone()),
+        None,
+        Some(60.0),
+    )
+    .unwrap();
+    p.run_with(None, env([("BAR", "baR"), ("BAZ", "baZ")]))
+        .unwrap();
+
+    assert_eq!("Foo baR baZ", p.get_output().unwrap().trim_end());
+    assert_eq!(environment, p.get_env());
+}
+
+#[test]
+fn testEnvNonScalarValuesAreIgnored() {
+    symfony_process::env::set_env(
+        "BAD_ARRAY_ENV",
+        Some(Value::Array(PhpArray::list([
+            Value::string("foo"),
+            Value::string("bar"),
+        ]))),
+    );
+    symfony_process::env::set_env(
+        "BAD_OBJECT_ENV",
+        Some(Value::new_object(php_value::object::StdClass::default())),
+    );
+
+    let process = get_process_for_code("echo \"OK\";");
+    process.must_run().unwrap();
+
+    assert_eq!("OK", process.get_output().unwrap());
+
+    symfony_process::env::set_env("BAD_ARRAY_ENV", None);
+    symfony_process::env::set_env("BAD_OBJECT_ENV", None);
+}
+
+#[test]
+fn testEnvVarNamesCastToString() {
+    let process = get_process("echo hello");
+    let mut environment = PhpArray::new();
+    environment.insert(php_value::Key::Int(123), Value::string("value"));
+    process.set_env(environment);
+
+    process.run().unwrap();
+
+    assert_eq!("hello\n", process.get_output().unwrap());
+}
+
+#[test]
+fn testEnvVarNamesWithEqualsSigns() {
+    let process = get_process("echo hello");
+    process.set_env(env([("VAR=NAME", "value")]));
+
+    process.run().unwrap();
+
+    assert_eq!("hello\n", process.get_output().unwrap());
+}
+
+#[test]
+fn testEnvVarNamesWithNullBytes() {
+    let process = get_process("echo hello");
+    process.set_env(env([("VAR\0NAME", "value")]));
+
+    process.run().unwrap();
+
+    assert_eq!("hello\n", process.get_output().unwrap());
+}
+
+#[test]
+fn testEnvVarNamesEmpty() {
+    let process = get_process("echo hello");
+    process.set_env(env([("", "value")]));
+
+    process.run().unwrap();
+
+    assert_eq!("hello\n", process.get_output().unwrap());
+}
+
+#[test]
+fn testWaitStoppedDeadProcess() {
+    let process = get_process(&format!(
+        "{} {}/ErrorProcessInitiator.php -e {}",
+        php_bin(),
+        tests_dir(),
+        php_bin()
+    ));
+    process.start().unwrap();
+    process.set_timeout(Some(20.0)).unwrap();
+    process.wait().unwrap();
+    assert!(!process.is_running());
+
+    assert_eq!(Some(0), process.get_exit_code());
+}
+
+#[test]
+fn testEnvCaseInsensitiveOnWindows() {
+    let p = get_process_for_code_with(
+        "print_r([$_SERVER['PATH'] ?? 1, $_SERVER['Path'] ?? 2]);",
+        None,
+        Some(env([("PATH", "bar/baz")])),
+        None,
+        Some(60.0),
+    );
+    p.run_with(None, env([("Path", "foo/bar")])).unwrap();
+
+    let output = p.get_output().unwrap();
+    let collapsed = output.split_whitespace().collect::<Vec<_>>().join(" ");
+    assert_eq!("Array ( [0] => bar/baz [1] => foo/bar )", collapsed);
+}
+
+#[test]
+fn testMultipleCallsToProcGetStatus() {
+    let process = get_process("echo foo");
+    let handle = process.clone();
+    process
+        .start_with(
+            callback(move |_, _| Ok(handle.is_running())),
+            PhpArray::new(),
+        )
+        .unwrap();
+    while process.is_running() {
+        usleep(1000);
+    }
+    assert_eq!(Some(0), process.get_exit_code());
+}
+
+#[test]
+fn testFailingProcessWithMultipleCallsToProcGetStatus() {
+    let process = get_process("exit 123");
+    let handle = process.clone();
+    process
+        .start_with(
+            callback(move |_, _| Ok(handle.is_running())),
+            PhpArray::new(),
+        )
+        .unwrap();
+    while process.is_running() {
+        usleep(1000);
+    }
+    assert_eq!(Some(123), process.get_exit_code());
+}
+
+#[test]
+fn testLongRunningProcessWithMultipleCallsToProcGetStatus() {
+    put_php_in_path();
+    let process = get_process("sleep 1 && echo \"done\" && php -r \"exit(0);\"");
+    let handle = process.clone();
+    process
+        .start_with(
+            callback(move |_, _| Ok(handle.is_running())),
+            PhpArray::new(),
+        )
+        .unwrap();
+    while process.is_running() {
+        usleep(1000);
+    }
+    assert_eq!(Some(0), process.get_exit_code());
+}
+
+#[test]
+fn testLongRunningProcessWithMultipleCallsToProcGetStatusError() {
+    put_php_in_path();
+    let process = get_process("sleep 1 && echo \"failure\" && php -r \"exit(123);\"");
+    let handle = process.clone();
+    process
+        .start_with(
+            callback(move |_, _| Ok(handle.is_running())),
+            PhpArray::new(),
+        )
+        .unwrap();
+    while process.is_running() {
+        usleep(1000);
+    }
+    assert_eq!(Some(123), process.get_exit_code());
+}
+
+#[test]
+fn testNotTerminableInputPipe() {
+    let process = get_process("echo foo");
+    process
+        .set_input(Some(Input::reader(std::io::stdin())))
+        .unwrap();
+    process.start().unwrap();
+    process.set_timeout(Some(2.0)).unwrap();
+    process.wait().unwrap();
+    assert!(!process.is_running());
+}
+
+#[test]
+fn testIgnoringSignal() {
+    let process = get_process_array(&["sleep", "10"]);
+    process.set_ignored_signals(vec![15]).unwrap(); // SIGTERM
+
+    process.start().unwrap();
+    process.stop(0.2, None);
+
+    assert_ne!(15, process.get_term_signal().unwrap());
+}
+
+// This test ensure that the previous test is reliable, in case of the
+// sleep command ignoring the SIGTERM signal
+#[test]
+fn testNotIgnoringSignal() {
+    let process = get_process_array(&["sleep", "10"]);
+
+    process.start().unwrap();
+    process.stop(0.2, None);
+
+    assert_eq!(15, process.get_term_signal().unwrap()); // SIGTERM
+}

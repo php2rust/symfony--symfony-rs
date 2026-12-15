@@ -1,169 +1,169 @@
 # symfony/process at 08aa69fa0998bb65a089f9e148a2c0f8b391398e: upstream test	method	status	rust test
-Tests/CreateNewConsoleTest.php	CreateNewConsoleTest::testItReturnsFastAfterStart	pending	
-Tests/CreateNewConsoleTest.php	CreateNewConsoleTest::testOptionCreateNewConsole	pending	
-Tests/ExecutableFinderTest.php	ExecutableFinderTest::testEmptyDirInPath	pending	
-Tests/ExecutableFinderTest.php	ExecutableFinderTest::testFind	pending	
-Tests/ExecutableFinderTest.php	ExecutableFinderTest::testFindBatchExecutableOnWindows	pending	
-Tests/ExecutableFinderTest.php	ExecutableFinderTest::testFindBuiltInCommandOnWindows	pending	
-Tests/ExecutableFinderTest.php	ExecutableFinderTest::testFindWithAddedSuffixes	pending	
-Tests/ExecutableFinderTest.php	ExecutableFinderTest::testFindWithDefault	pending	
-Tests/ExecutableFinderTest.php	ExecutableFinderTest::testFindWithExtraDirs	pending	
-Tests/ExecutableFinderTest.php	ExecutableFinderTest::testFindWithNullAsDefault	pending	
-Tests/ExecutableFinderTest.php	ExecutableFinderTest::testFindWithOpenBaseDir	pending	
-Tests/ExecutableFinderTest.php	ExecutableFinderTest::testFindWithoutSuffix	pending	
-Tests/Messenger/RunProcessMessageHandlerTest.php	RunProcessMessageHandlerTest::testRunFailedProcess	pending	
-Tests/Messenger/RunProcessMessageHandlerTest.php	RunProcessMessageHandlerTest::testRunFailedProcessFromShellCommandline	pending	
-Tests/Messenger/RunProcessMessageHandlerTest.php	RunProcessMessageHandlerTest::testRunSuccessfulProcess	pending	
-Tests/Messenger/RunProcessMessageHandlerTest.php	RunProcessMessageHandlerTest::testRunSuccessfulProcessFromShellCommandline	pending	
-Tests/PhpExecutableFinderTest.php	PhpExecutableFinderTest::testFind	pending	
-Tests/PhpExecutableFinderTest.php	PhpExecutableFinderTest::testFindArguments	pending	
-Tests/PhpExecutableFinderTest.php	PhpExecutableFinderTest::testFindWithExecutableDirectory	pending	
-Tests/PhpExecutableFinderTest.php	PhpExecutableFinderTest::testNotExitsBinaryFile	pending	
-Tests/PhpProcessTest.php	PhpProcessTest::testCommandLine	pending	
-Tests/PhpProcessTest.php	PhpProcessTest::testForkDoesNotRemoveTheScriptOfPhpdbg	pending	
-Tests/PhpProcessTest.php	PhpProcessTest::testNonBlockingWorks	pending	
-Tests/PhpProcessTest.php	PhpProcessTest::testPassingPhpExplicitly	pending	
-Tests/PhpProcessTest.php	PhpProcessTest::testProcessCannotBeCreatedUsingFromShellCommandLine	pending	
-Tests/PhpSubprocessTest.php	PhpSubprocessTest::testForkDoesNotRemoveTemporaryIni	pending	
-Tests/PhpSubprocessTest.php	PhpSubprocessTest::testSubprocess	pending	
-Tests/ProcessFailedExceptionTest.php	ProcessFailedExceptionTest::testDisabledOutputInFailedExceptionDoesNotPopulateOutput	pending	
-Tests/ProcessFailedExceptionTest.php	ProcessFailedExceptionTest::testProcessFailedExceptionPopulatesInformationFromProcessOutput	pending	
-Tests/ProcessFailedExceptionTest.php	ProcessFailedExceptionTest::testProcessFailedExceptionThrowsException	pending	
-Tests/ProcessTest.php	ProcessTest::testAllOutputIsActuallyReadOnTermination	pending	
-Tests/ProcessTest.php	ProcessTest::testCallbackIsExecutedForOutput	pending	
-Tests/ProcessTest.php	ProcessTest::testCallbackIsExecutedForOutputWheneverOutputIsDisabled	pending	
-Tests/ProcessTest.php	ProcessTest::testCallbacksAreExecutedWithStart	pending	
-Tests/ProcessTest.php	ProcessTest::testChainedCommandsOutput	pending	
-Tests/ProcessTest.php	ProcessTest::testChainedProcesses	pending	
-Tests/ProcessTest.php	ProcessTest::testCheckTimeoutOnNonStartedProcess	pending	
-Tests/ProcessTest.php	ProcessTest::testCheckTimeoutOnStartedProcess	pending	
-Tests/ProcessTest.php	ProcessTest::testCheckTimeoutOnTerminatedProcess	pending	
-Tests/ProcessTest.php	ProcessTest::testDisableOutputDisablesTheOutput	pending	
-Tests/ProcessTest.php	ProcessTest::testDisableOutputWhileIdleTimeoutIsSet	pending	
-Tests/ProcessTest.php	ProcessTest::testDisableOutputWhileRunningThrowsException	pending	
-Tests/ProcessTest.php	ProcessTest::testEnableOrDisableOutputAfterRunDoesNotThrowException	pending	
-Tests/ProcessTest.php	ProcessTest::testEnableOutputWhileRunningThrowsException	pending	
-Tests/ProcessTest.php	ProcessTest::testEnvArgument	pending	
-Tests/ProcessTest.php	ProcessTest::testEnvBackupDoesNotDeleteExistingVars	pending	
-Tests/ProcessTest.php	ProcessTest::testEnvCaseInsensitiveOnWindows	pending	
-Tests/ProcessTest.php	ProcessTest::testEnvIsInherited	pending	
-Tests/ProcessTest.php	ProcessTest::testEnvNonScalarValuesAreIgnored	pending	
-Tests/ProcessTest.php	ProcessTest::testEnvVarNamesCastToString	pending	
-Tests/ProcessTest.php	ProcessTest::testEnvVarNamesEmpty	pending	
-Tests/ProcessTest.php	ProcessTest::testEnvVarNamesWithEqualsSigns	pending	
-Tests/ProcessTest.php	ProcessTest::testEnvVarNamesWithNullBytes	pending	
-Tests/ProcessTest.php	ProcessTest::testEscapeArgument	pending	
-Tests/ProcessTest.php	ProcessTest::testExitCodeCommandFailed	pending	
-Tests/ProcessTest.php	ProcessTest::testExitCodeIsAvailableAfterSignal	pending	
-Tests/ProcessTest.php	ProcessTest::testExitCodeText	pending	
-Tests/ProcessTest.php	ProcessTest::testExitCodeTextIsNullWhenExitCodeIsNull	pending	
-Tests/ProcessTest.php	ProcessTest::testFailingProcessWithMultipleCallsToProcGetStatus	pending	
-Tests/ProcessTest.php	ProcessTest::testFloatAndNullTimeout	pending	
-Tests/ProcessTest.php	ProcessTest::testFlushErrorOutput	pending	
-Tests/ProcessTest.php	ProcessTest::testFlushOutput	pending	
-Tests/ProcessTest.php	ProcessTest::testGetCommandLine	pending	
-Tests/ProcessTest.php	ProcessTest::testGetErrorOutput	pending	
-Tests/ProcessTest.php	ProcessTest::testGetExitCode	pending	
-Tests/ProcessTest.php	ProcessTest::testGetExitCodeIsNullOnStart	pending	
-Tests/ProcessTest.php	ProcessTest::testGetExitCodeIsNullOnWhenStartingAgain	pending	
-Tests/ProcessTest.php	ProcessTest::testGetOutput	pending	
-Tests/ProcessTest.php	ProcessTest::testGetOutputWhileDisabled	pending	
-Tests/ProcessTest.php	ProcessTest::testGetPid	pending	
-Tests/ProcessTest.php	ProcessTest::testGetPidIsNullAfterRun	pending	
-Tests/ProcessTest.php	ProcessTest::testGetPidIsNullBeforeStart	pending	
-Tests/ProcessTest.php	ProcessTest::testIdleTimeout	pending	
-Tests/ProcessTest.php	ProcessTest::testIdleTimeoutNotExceededWhenOutputIsSent	pending	
-Tests/ProcessTest.php	ProcessTest::testIgnoringSignal	pending	
-Tests/ProcessTest.php	ProcessTest::testIncrementalOutput	pending	
-Tests/ProcessTest.php	ProcessTest::testIncrementalOutputDoesNotRequireAnotherCall	pending	
-Tests/ProcessTest.php	ProcessTest::testInputStreamOnEmpty	pending	
-Tests/ProcessTest.php	ProcessTest::testInputStreamWithCallable	pending	
-Tests/ProcessTest.php	ProcessTest::testInputStreamWithGenerator	pending	
-Tests/ProcessTest.php	ProcessTest::testInvalidCommand	pending	
-Tests/ProcessTest.php	ProcessTest::testInvalidCwd	pending	
-Tests/ProcessTest.php	ProcessTest::testInvalidInput	pending	
-Tests/ProcessTest.php	ProcessTest::testIsNotSuccessful	pending	
-Tests/ProcessTest.php	ProcessTest::testIsSuccessful	pending	
-Tests/ProcessTest.php	ProcessTest::testIsSuccessfulOnlyAfterTerminated	pending	
-Tests/ProcessTest.php	ProcessTest::testIterateOverProcessWithTimeout	pending	
-Tests/ProcessTest.php	ProcessTest::testIteratorEndsAfterWaitUntilTimedOut	pending	
-Tests/ProcessTest.php	ProcessTest::testIteratorInput	pending	
-Tests/ProcessTest.php	ProcessTest::testIteratorInputDoesNotWaitForOutput	pending	
-Tests/ProcessTest.php	ProcessTest::testIteratorOutput	pending	
-Tests/ProcessTest.php	ProcessTest::testKillSignalTerminatesProcessCleanly	pending	
-Tests/ProcessTest.php	ProcessTest::testLiveStreamAsInput	pending	
-Tests/ProcessTest.php	ProcessTest::testLongRunningProcessWithMultipleCallsToProcGetStatus	pending	
-Tests/ProcessTest.php	ProcessTest::testLongRunningProcessWithMultipleCallsToProcGetStatusError	pending	
-Tests/ProcessTest.php	ProcessTest::testMethodsThatNeedARunningProcess	pending	
-Tests/ProcessTest.php	ProcessTest::testMethodsThatNeedATerminatedProcess	pending	
-Tests/ProcessTest.php	ProcessTest::testMsysEscapingOnWindows	pending	
-Tests/ProcessTest.php	ProcessTest::testMultipleCallsToProcGetStatus	pending	
-Tests/ProcessTest.php	ProcessTest::testMustRun	pending	
-Tests/ProcessTest.php	ProcessTest::testMustRunThrowsException	pending	
-Tests/ProcessTest.php	ProcessTest::testNegativeTimeoutFromConstructor	pending	
-Tests/ProcessTest.php	ProcessTest::testNegativeTimeoutFromSetter	pending	
-Tests/ProcessTest.php	ProcessTest::testNonBlockingNorClearingIteratorOutput	pending	
-Tests/ProcessTest.php	ProcessTest::testNotIgnoringSignal	pending	
-Tests/ProcessTest.php	ProcessTest::testNotTerminableInputPipe	pending	
-Tests/ProcessTest.php	ProcessTest::testPTYCommand	pending	
-Tests/ProcessTest.php	ProcessTest::testPathResolutionOnWindows	pending	
-Tests/ProcessTest.php	ProcessTest::testPreparedCommand	pending	
-Tests/ProcessTest.php	ProcessTest::testPreparedCommandMulti	pending	
-Tests/ProcessTest.php	ProcessTest::testPreparedCommandWithMissingValue	pending	
-Tests/ProcessTest.php	ProcessTest::testPreparedCommandWithNoValues	pending	
-Tests/ProcessTest.php	ProcessTest::testPreparedCommandWithQuoteInIt	pending	
-Tests/ProcessTest.php	ProcessTest::testProcessIsNotSignaled	pending	
-Tests/ProcessTest.php	ProcessTest::testProcessIsSignaledIfStopped	pending	
-Tests/ProcessTest.php	ProcessTest::testProcessPipes	pending	
-Tests/ProcessTest.php	ProcessTest::testProcessResponses	pending	
-Tests/ProcessTest.php	ProcessTest::testProcessThrowsExceptionWhenExternallySignaled	pending	
-Tests/ProcessTest.php	ProcessTest::testProcessWithoutTermSignal	pending	
-Tests/ProcessTest.php	ProcessTest::testRawCommandLine	pending	
-Tests/ProcessTest.php	ProcessTest::testReadSupportIsDisabledWithoutCallback	pending	
-Tests/ProcessTest.php	ProcessTest::testRestart	pending	
-Tests/ProcessTest.php	ProcessTest::testRunProcessWithTimeout	pending	
-Tests/ProcessTest.php	ProcessTest::testSetBadEnv	pending	
-Tests/ProcessTest.php	ProcessTest::testSetIdleTimeoutWhileOutputIsDisabled	pending	
-Tests/ProcessTest.php	ProcessTest::testSetInputWhileRunningThrowsAnException	pending	
-Tests/ProcessTest.php	ProcessTest::testSetNullIdleTimeoutWhileOutputIsDisabled	pending	
-Tests/ProcessTest.php	ProcessTest::testSetStreamAsInput	pending	
-Tests/ProcessTest.php	ProcessTest::testSignal	pending	
-Tests/ProcessTest.php	ProcessTest::testSignalProcessNotRunning	pending	
-Tests/ProcessTest.php	ProcessTest::testSimpleInputStream	pending	
-Tests/ProcessTest.php	ProcessTest::testStartAfterATimeout	pending	
-Tests/ProcessTest.php	ProcessTest::testStartIsNonBlocking	pending	
-Tests/ProcessTest.php	ProcessTest::testStatus	pending	
-Tests/ProcessTest.php	ProcessTest::testStderrNotMixedWithStdout	pending	
-Tests/ProcessTest.php	ProcessTest::testStop	pending	
-Tests/ProcessTest.php	ProcessTest::testStopDoesNotThrowAfterBrokenPipe	pending	
-Tests/ProcessTest.php	ProcessTest::testStopTerminatesProcessCleanly	pending	
-Tests/ProcessTest.php	ProcessTest::testStopWithTimeoutIsActuallyWorking	pending	
-Tests/ProcessTest.php	ProcessTest::testSuccessfulMustRunHasCorrectExitCode	pending	
-Tests/ProcessTest.php	ProcessTest::testSymfonyDotenvVarsDoesNotListExplicitlyPassedVars	pending	
-Tests/ProcessTest.php	ProcessTest::testTTYCommand	pending	
-Tests/ProcessTest.php	ProcessTest::testTTYCommandExitCode	pending	
-Tests/ProcessTest.php	ProcessTest::testTTYInWindowsEnvironment	pending	
-Tests/ProcessTest.php	ProcessTest::testTermSignalTerminatesProcessCleanly	pending	
-Tests/ProcessTest.php	ProcessTest::testThatProcessDoesNotThrowWarningDuringRun	pending	
-Tests/ProcessTest.php	ProcessTest::testUpdateStatus	pending	
-Tests/ProcessTest.php	ProcessTest::testValidInput	pending	
-Tests/ProcessTest.php	ProcessTest::testWaitStoppedDeadProcess	pending	
-Tests/ProcessTest.php	ProcessTest::testWaitUntilCallbackIsNotCalledAnymoreAfterItThrew	pending	
-Tests/ProcessTest.php	ProcessTest::testWaitUntilCanReturnFalse	pending	
-Tests/ProcessTest.php	ProcessTest::testWaitUntilSeesOutputWrittenBeforeItIsCalled	pending	
-Tests/ProcessTest.php	ProcessTest::testWaitUntilSeesOutputWrittenWhileItsCallbackRuns	pending	
-Tests/ProcessTest.php	ProcessTest::testWaitUntilSpecificOutput	pending	
-Tests/ProcessTest.php	ProcessTest::testWrongSignal	pending	
-Tests/ProcessTest.php	ProcessTest::testZeroAsOutput	pending	
-Tests/ProcessWindowsEnvBlockTest.php	ProcessWindowsEnvBlockTest::testStartDoesNotThrowForEmptyEnv	pending	
-Tests/ProcessWindowsEnvBlockTest.php	ProcessWindowsEnvBlockTest::testStartDoesNotThrowForNullEnv	pending	
-Tests/ProcessWindowsEnvBlockTest.php	ProcessWindowsEnvBlockTest::testStartDoesNotThrowForSmallEnv	pending	
-Tests/ProcessWindowsEnvBlockTest.php	ProcessWindowsEnvBlockTest::testStartDoesNotThrowWhenEnvBlockIsExactlyAtWindowsLimit	pending	
-Tests/ProcessWindowsEnvBlockTest.php	ProcessWindowsEnvBlockTest::testStartDoesNotThrowWhenFalseEnvValuesExceedLimit	pending	
-Tests/ProcessWindowsEnvBlockTest.php	ProcessWindowsEnvBlockTest::testStartThrowsWhenMultipleEntriesCollectivelyExceedWindowsLimit	pending	
-Tests/ProcessWindowsEnvBlockTest.php	ProcessWindowsEnvBlockTest::testStartThrowsWhenSingleEnvValueExceedsWindowsLimit	pending	
-Tests/ProcessWindowsEnvBlockTest.php	ProcessWindowsEnvBlockTest::testWindowsEnvBlockValidationCountsMultibyteInCodeUnitsViaReflection	pending	
-Tests/ProcessWindowsEnvBlockTest.php	ProcessWindowsEnvBlockTest::testWindowsEnvBlockValidationCountsSupplementaryCharsAsTwoCodeUnitsViaReflection	pending	
-Tests/ProcessWindowsEnvBlockTest.php	ProcessWindowsEnvBlockTest::testWindowsEnvBlockValidationPassesAtExactLimitViaReflection	pending	
-Tests/ProcessWindowsEnvBlockTest.php	ProcessWindowsEnvBlockTest::testWindowsEnvBlockValidationThrowsViaReflection	pending	
-Tests/ProcessWindowsEnvBlockTest.php	ProcessWindowsEnvBlockTest::testWindowsEnvBlockValidationThrowsWhenSupplementaryCharsPushOverLimitViaReflection	pending	
+Tests/CreateNewConsoleTest.php	CreateNewConsoleTest::testItReturnsFastAfterStart	ported	crates/process/tests/create_new_console_test.rs::testItReturnsFastAfterStart
+Tests/CreateNewConsoleTest.php	CreateNewConsoleTest::testOptionCreateNewConsole	ported	crates/process/tests/create_new_console_test.rs::testOptionCreateNewConsole
+Tests/ExecutableFinderTest.php	ExecutableFinderTest::testEmptyDirInPath	ported	crates/process/tests/executable_finder_test.rs::testEmptyDirInPath
+Tests/ExecutableFinderTest.php	ExecutableFinderTest::testFind	ported	crates/process/tests/executable_finder_test.rs::testFind
+Tests/ExecutableFinderTest.php	ExecutableFinderTest::testFindBatchExecutableOnWindows	n/a: Windows only (upstream skips it on other systems)	
+Tests/ExecutableFinderTest.php	ExecutableFinderTest::testFindBuiltInCommandOnWindows	n/a: Windows only (upstream skips it on other systems)	
+Tests/ExecutableFinderTest.php	ExecutableFinderTest::testFindWithAddedSuffixes	ported	crates/process/tests/executable_finder_test.rs::testFindWithAddedSuffixes
+Tests/ExecutableFinderTest.php	ExecutableFinderTest::testFindWithDefault	ported	crates/process/tests/executable_finder_test.rs::testFindWithDefault
+Tests/ExecutableFinderTest.php	ExecutableFinderTest::testFindWithExtraDirs	ported	crates/process/tests/executable_finder_test.rs::testFindWithExtraDirs
+Tests/ExecutableFinderTest.php	ExecutableFinderTest::testFindWithNullAsDefault	ported	crates/process/tests/executable_finder_test.rs::testFindWithNullAsDefault
+Tests/ExecutableFinderTest.php	ExecutableFinderTest::testFindWithOpenBaseDir	n/a: PHP's open_basedir ini setting (no such setting in a Rust program)	
+Tests/ExecutableFinderTest.php	ExecutableFinderTest::testFindWithoutSuffix	ported	crates/process/tests/executable_finder_test.rs::testFindWithoutSuffix
+Tests/Messenger/RunProcessMessageHandlerTest.php	RunProcessMessageHandlerTest::testRunFailedProcess	ported	crates/process/tests/run_process_message_handler_test.rs::testRunFailedProcess
+Tests/Messenger/RunProcessMessageHandlerTest.php	RunProcessMessageHandlerTest::testRunFailedProcessFromShellCommandline	ported	crates/process/tests/run_process_message_handler_test.rs::testRunFailedProcessFromShellCommandline
+Tests/Messenger/RunProcessMessageHandlerTest.php	RunProcessMessageHandlerTest::testRunSuccessfulProcess	ported	crates/process/tests/run_process_message_handler_test.rs::testRunSuccessfulProcess
+Tests/Messenger/RunProcessMessageHandlerTest.php	RunProcessMessageHandlerTest::testRunSuccessfulProcessFromShellCommandline	ported	crates/process/tests/run_process_message_handler_test.rs::testRunSuccessfulProcessFromShellCommandline
+Tests/PhpExecutableFinderTest.php	PhpExecutableFinderTest::testFind	n/a: checks the \PHP_BINARY and \PHP_SAPI constants of the running PHP (a Rust program is not a PHP SAPI)	
+Tests/PhpExecutableFinderTest.php	PhpExecutableFinderTest::testFindArguments	n/a: checks the \PHP_SAPI constant of the running PHP (a Rust program is not a PHP SAPI)	
+Tests/PhpExecutableFinderTest.php	PhpExecutableFinderTest::testFindWithExecutableDirectory	ported	crates/process/tests/php_executable_finder_test.rs::testFindWithExecutableDirectory
+Tests/PhpExecutableFinderTest.php	PhpExecutableFinderTest::testNotExitsBinaryFile	ported	crates/process/tests/php_executable_finder_test.rs::testNotExitsBinaryFile
+Tests/PhpProcessTest.php	PhpProcessTest::testCommandLine	n/a: PhpProcess runs PHP source code in a PHP interpreter (none in a Rust port)	
+Tests/PhpProcessTest.php	PhpProcessTest::testForkDoesNotRemoveTheScriptOfPhpdbg	n/a: PhpProcess runs PHP source code in a PHP interpreter (none in a Rust port)	
+Tests/PhpProcessTest.php	PhpProcessTest::testNonBlockingWorks	n/a: PhpProcess runs PHP source code in a PHP interpreter (none in a Rust port)	
+Tests/PhpProcessTest.php	PhpProcessTest::testPassingPhpExplicitly	n/a: PhpProcess runs PHP source code in a PHP interpreter (none in a Rust port)	
+Tests/PhpProcessTest.php	PhpProcessTest::testProcessCannotBeCreatedUsingFromShellCommandLine	n/a: PhpProcess runs PHP source code in a PHP interpreter (none in a Rust port)	
+Tests/PhpSubprocessTest.php	PhpSubprocessTest::testForkDoesNotRemoveTemporaryIni	n/a: PhpSubprocess starts the running PHP binary with its php.ini (none in a Rust port)	
+Tests/PhpSubprocessTest.php	PhpSubprocessTest::testSubprocess	n/a: PhpSubprocess starts the running PHP binary with its php.ini (none in a Rust port)	
+Tests/ProcessFailedExceptionTest.php	ProcessFailedExceptionTest::testDisabledOutputInFailedExceptionDoesNotPopulateOutput	ported	crates/process/tests/process_failed_exception_test.rs::testDisabledOutputInFailedExceptionDoesNotPopulateOutput
+Tests/ProcessFailedExceptionTest.php	ProcessFailedExceptionTest::testProcessFailedExceptionPopulatesInformationFromProcessOutput	ported	crates/process/tests/process_failed_exception_test.rs::testProcessFailedExceptionPopulatesInformationFromProcessOutput
+Tests/ProcessFailedExceptionTest.php	ProcessFailedExceptionTest::testProcessFailedExceptionThrowsException	ported	crates/process/tests/process_failed_exception_test.rs::testProcessFailedExceptionThrowsException
+Tests/ProcessTest.php	ProcessTest::testAllOutputIsActuallyReadOnTermination	n/a: reads Process's private proc_open() resource and pipes through reflection	
+Tests/ProcessTest.php	ProcessTest::testCallbackIsExecutedForOutput	ported	crates/process/tests/process_test.rs::testCallbackIsExecutedForOutput
+Tests/ProcessTest.php	ProcessTest::testCallbackIsExecutedForOutputWheneverOutputIsDisabled	ported	crates/process/tests/process_test.rs::testCallbackIsExecutedForOutputWheneverOutputIsDisabled
+Tests/ProcessTest.php	ProcessTest::testCallbacksAreExecutedWithStart	ported	crates/process/tests/process_test.rs::testCallbacksAreExecutedWithStart
+Tests/ProcessTest.php	ProcessTest::testChainedCommandsOutput	ported	crates/process/tests/process_test.rs::testChainedCommandsOutput
+Tests/ProcessTest.php	ProcessTest::testChainedProcesses	ported	crates/process/tests/process_test.rs::testChainedProcesses
+Tests/ProcessTest.php	ProcessTest::testCheckTimeoutOnNonStartedProcess	ported	crates/process/tests/process_test.rs::testCheckTimeoutOnNonStartedProcess
+Tests/ProcessTest.php	ProcessTest::testCheckTimeoutOnStartedProcess	ported	crates/process/tests/process_test.rs::testCheckTimeoutOnStartedProcess
+Tests/ProcessTest.php	ProcessTest::testCheckTimeoutOnTerminatedProcess	ported	crates/process/tests/process_test.rs::testCheckTimeoutOnTerminatedProcess
+Tests/ProcessTest.php	ProcessTest::testDisableOutputDisablesTheOutput	ported	crates/process/tests/process_test.rs::testDisableOutputDisablesTheOutput
+Tests/ProcessTest.php	ProcessTest::testDisableOutputWhileIdleTimeoutIsSet	ported	crates/process/tests/process_test.rs::testDisableOutputWhileIdleTimeoutIsSet
+Tests/ProcessTest.php	ProcessTest::testDisableOutputWhileRunningThrowsException	ported	crates/process/tests/process_test.rs::testDisableOutputWhileRunningThrowsException
+Tests/ProcessTest.php	ProcessTest::testEnableOrDisableOutputAfterRunDoesNotThrowException	ported	crates/process/tests/process_test.rs::testEnableOrDisableOutputAfterRunDoesNotThrowException
+Tests/ProcessTest.php	ProcessTest::testEnableOutputWhileRunningThrowsException	ported	crates/process/tests/process_test.rs::testEnableOutputWhileRunningThrowsException
+Tests/ProcessTest.php	ProcessTest::testEnvArgument	ported	crates/process/tests/process_test.rs::testEnvArgument
+Tests/ProcessTest.php	ProcessTest::testEnvBackupDoesNotDeleteExistingVars	ported	crates/process/tests/process_test.rs::testEnvBackupDoesNotDeleteExistingVars
+Tests/ProcessTest.php	ProcessTest::testEnvCaseInsensitiveOnWindows	ported	crates/process/tests/process_test.rs::testEnvCaseInsensitiveOnWindows
+Tests/ProcessTest.php	ProcessTest::testEnvIsInherited	ported	crates/process/tests/process_test.rs::testEnvIsInherited
+Tests/ProcessTest.php	ProcessTest::testEnvNonScalarValuesAreIgnored	ported	crates/process/tests/process_test.rs::testEnvNonScalarValuesAreIgnored
+Tests/ProcessTest.php	ProcessTest::testEnvVarNamesCastToString	ported	crates/process/tests/process_test.rs::testEnvVarNamesCastToString
+Tests/ProcessTest.php	ProcessTest::testEnvVarNamesEmpty	ported	crates/process/tests/process_test.rs::testEnvVarNamesEmpty
+Tests/ProcessTest.php	ProcessTest::testEnvVarNamesWithEqualsSigns	ported	crates/process/tests/process_test.rs::testEnvVarNamesWithEqualsSigns
+Tests/ProcessTest.php	ProcessTest::testEnvVarNamesWithNullBytes	ported	crates/process/tests/process_test.rs::testEnvVarNamesWithNullBytes
+Tests/ProcessTest.php	ProcessTest::testEscapeArgument	ported	crates/process/tests/process_test.rs::testEscapeArgument
+Tests/ProcessTest.php	ProcessTest::testExitCodeCommandFailed	ported	crates/process/tests/process_test.rs::testExitCodeCommandFailed
+Tests/ProcessTest.php	ProcessTest::testExitCodeIsAvailableAfterSignal	ported	crates/process/tests/process_test.rs::testExitCodeIsAvailableAfterSignal
+Tests/ProcessTest.php	ProcessTest::testExitCodeText	ported	crates/process/tests/process_test.rs::testExitCodeText
+Tests/ProcessTest.php	ProcessTest::testExitCodeTextIsNullWhenExitCodeIsNull	ported	crates/process/tests/process_test.rs::testExitCodeTextIsNullWhenExitCodeIsNull
+Tests/ProcessTest.php	ProcessTest::testFailingProcessWithMultipleCallsToProcGetStatus	ported	crates/process/tests/process_test.rs::testFailingProcessWithMultipleCallsToProcGetStatus
+Tests/ProcessTest.php	ProcessTest::testFloatAndNullTimeout	ported	crates/process/tests/process_test.rs::testFloatAndNullTimeout
+Tests/ProcessTest.php	ProcessTest::testFlushErrorOutput	ported	crates/process/tests/process_test.rs::testFlushErrorOutput
+Tests/ProcessTest.php	ProcessTest::testFlushOutput	ported	crates/process/tests/process_test.rs::testFlushOutput
+Tests/ProcessTest.php	ProcessTest::testGetCommandLine	ported	crates/process/tests/process_test.rs::testGetCommandLine
+Tests/ProcessTest.php	ProcessTest::testGetErrorOutput	ported	crates/process/tests/process_test.rs::testGetErrorOutput
+Tests/ProcessTest.php	ProcessTest::testGetExitCode	ported	crates/process/tests/process_test.rs::testGetExitCode
+Tests/ProcessTest.php	ProcessTest::testGetExitCodeIsNullOnStart	ported	crates/process/tests/process_test.rs::testGetExitCodeIsNullOnStart
+Tests/ProcessTest.php	ProcessTest::testGetExitCodeIsNullOnWhenStartingAgain	ported	crates/process/tests/process_test.rs::testGetExitCodeIsNullOnWhenStartingAgain
+Tests/ProcessTest.php	ProcessTest::testGetOutput	ported	crates/process/tests/process_test.rs::testGetOutput
+Tests/ProcessTest.php	ProcessTest::testGetOutputWhileDisabled	ported	crates/process/tests/process_test.rs::testGetOutputWhileDisabled
+Tests/ProcessTest.php	ProcessTest::testGetPid	ported	crates/process/tests/process_test.rs::testGetPid
+Tests/ProcessTest.php	ProcessTest::testGetPidIsNullAfterRun	ported	crates/process/tests/process_test.rs::testGetPidIsNullAfterRun
+Tests/ProcessTest.php	ProcessTest::testGetPidIsNullBeforeStart	ported	crates/process/tests/process_test.rs::testGetPidIsNullBeforeStart
+Tests/ProcessTest.php	ProcessTest::testIdleTimeout	ported	crates/process/tests/process_test.rs::testIdleTimeout
+Tests/ProcessTest.php	ProcessTest::testIdleTimeoutNotExceededWhenOutputIsSent	ported	crates/process/tests/process_test.rs::testIdleTimeoutNotExceededWhenOutputIsSent
+Tests/ProcessTest.php	ProcessTest::testIgnoringSignal	ported	crates/process/tests/process_test.rs::testIgnoringSignal
+Tests/ProcessTest.php	ProcessTest::testIncrementalOutput	ported	crates/process/tests/process_test.rs::testIncrementalOutput
+Tests/ProcessTest.php	ProcessTest::testIncrementalOutputDoesNotRequireAnotherCall	ported	crates/process/tests/process_test.rs::testIncrementalOutputDoesNotRequireAnotherCall
+Tests/ProcessTest.php	ProcessTest::testInputStreamOnEmpty	ported	crates/process/tests/process_test.rs::testInputStreamOnEmpty
+Tests/ProcessTest.php	ProcessTest::testInputStreamWithCallable	ported	crates/process/tests/process_test.rs::testInputStreamWithCallable
+Tests/ProcessTest.php	ProcessTest::testInputStreamWithGenerator	ported	crates/process/tests/process_test.rs::testInputStreamWithGenerator
+Tests/ProcessTest.php	ProcessTest::testInvalidCommand	ported	crates/process/tests/process_test.rs::testInvalidCommand
+Tests/ProcessTest.php	ProcessTest::testInvalidCwd	ported	crates/process/tests/process_test.rs::testInvalidCwd
+Tests/ProcessTest.php	ProcessTest::testInvalidInput	ported	crates/process/tests/process_test.rs::testInvalidInput
+Tests/ProcessTest.php	ProcessTest::testIsNotSuccessful	ported	crates/process/tests/process_test.rs::testIsNotSuccessful
+Tests/ProcessTest.php	ProcessTest::testIsSuccessful	ported	crates/process/tests/process_test.rs::testIsSuccessful
+Tests/ProcessTest.php	ProcessTest::testIsSuccessfulOnlyAfterTerminated	ported	crates/process/tests/process_test.rs::testIsSuccessfulOnlyAfterTerminated
+Tests/ProcessTest.php	ProcessTest::testIterateOverProcessWithTimeout	ported	crates/process/tests/process_test.rs::testIterateOverProcessWithTimeout
+Tests/ProcessTest.php	ProcessTest::testIteratorEndsAfterWaitUntilTimedOut	ported	crates/process/tests/process_test.rs::testIteratorEndsAfterWaitUntilTimedOut
+Tests/ProcessTest.php	ProcessTest::testIteratorInput	ported	crates/process/tests/process_test.rs::testIteratorInput
+Tests/ProcessTest.php	ProcessTest::testIteratorInputDoesNotWaitForOutput	ported	crates/process/tests/process_test.rs::testIteratorInputDoesNotWaitForOutput
+Tests/ProcessTest.php	ProcessTest::testIteratorOutput	ported	crates/process/tests/process_test.rs::testIteratorOutput
+Tests/ProcessTest.php	ProcessTest::testKillSignalTerminatesProcessCleanly	ported	crates/process/tests/process_test.rs::testKillSignalTerminatesProcessCleanly
+Tests/ProcessTest.php	ProcessTest::testLiveStreamAsInput	ported	crates/process/tests/process_test.rs::testLiveStreamAsInput
+Tests/ProcessTest.php	ProcessTest::testLongRunningProcessWithMultipleCallsToProcGetStatus	ported	crates/process/tests/process_test.rs::testLongRunningProcessWithMultipleCallsToProcGetStatus
+Tests/ProcessTest.php	ProcessTest::testLongRunningProcessWithMultipleCallsToProcGetStatusError	ported	crates/process/tests/process_test.rs::testLongRunningProcessWithMultipleCallsToProcGetStatusError
+Tests/ProcessTest.php	ProcessTest::testMethodsThatNeedARunningProcess	ported	crates/process/tests/process_test.rs::testMethodsThatNeedARunningProcess
+Tests/ProcessTest.php	ProcessTest::testMethodsThatNeedATerminatedProcess	ported	crates/process/tests/process_test.rs::testMethodsThatNeedATerminatedProcess
+Tests/ProcessTest.php	ProcessTest::testMsysEscapingOnWindows	n/a: Windows only (upstream skips it on other systems)	
+Tests/ProcessTest.php	ProcessTest::testMultipleCallsToProcGetStatus	ported	crates/process/tests/process_test.rs::testMultipleCallsToProcGetStatus
+Tests/ProcessTest.php	ProcessTest::testMustRun	ported	crates/process/tests/process_test.rs::testMustRun
+Tests/ProcessTest.php	ProcessTest::testMustRunThrowsException	ported	crates/process/tests/process_test.rs::testMustRunThrowsException
+Tests/ProcessTest.php	ProcessTest::testNegativeTimeoutFromConstructor	ported	crates/process/tests/process_test.rs::testNegativeTimeoutFromConstructor
+Tests/ProcessTest.php	ProcessTest::testNegativeTimeoutFromSetter	ported	crates/process/tests/process_test.rs::testNegativeTimeoutFromSetter
+Tests/ProcessTest.php	ProcessTest::testNonBlockingNorClearingIteratorOutput	ported	crates/process/tests/process_test.rs::testNonBlockingNorClearingIteratorOutput
+Tests/ProcessTest.php	ProcessTest::testNotIgnoringSignal	ported	crates/process/tests/process_test.rs::testNotIgnoringSignal
+Tests/ProcessTest.php	ProcessTest::testNotTerminableInputPipe	ported	crates/process/tests/process_test.rs::testNotTerminableInputPipe
+Tests/ProcessTest.php	ProcessTest::testPTYCommand	ported	crates/process/tests/process_test.rs::testPTYCommand
+Tests/ProcessTest.php	ProcessTest::testPathResolutionOnWindows	n/a: Windows only (upstream skips it on other systems)	
+Tests/ProcessTest.php	ProcessTest::testPreparedCommand	ported	crates/process/tests/process_test.rs::testPreparedCommand
+Tests/ProcessTest.php	ProcessTest::testPreparedCommandMulti	ported	crates/process/tests/process_test.rs::testPreparedCommandMulti
+Tests/ProcessTest.php	ProcessTest::testPreparedCommandWithMissingValue	ported	crates/process/tests/process_test.rs::testPreparedCommandWithMissingValue
+Tests/ProcessTest.php	ProcessTest::testPreparedCommandWithNoValues	ported	crates/process/tests/process_test.rs::testPreparedCommandWithNoValues
+Tests/ProcessTest.php	ProcessTest::testPreparedCommandWithQuoteInIt	ported	crates/process/tests/process_test.rs::testPreparedCommandWithQuoteInIt
+Tests/ProcessTest.php	ProcessTest::testProcessIsNotSignaled	ported	crates/process/tests/process_test.rs::testProcessIsNotSignaled
+Tests/ProcessTest.php	ProcessTest::testProcessIsSignaledIfStopped	ported	crates/process/tests/process_test.rs::testProcessIsSignaledIfStopped
+Tests/ProcessTest.php	ProcessTest::testProcessPipes	ported	crates/process/tests/process_test.rs::testProcessPipes
+Tests/ProcessTest.php	ProcessTest::testProcessResponses	ported	crates/process/tests/process_test.rs::testProcessResponses
+Tests/ProcessTest.php	ProcessTest::testProcessThrowsExceptionWhenExternallySignaled	ported	crates/process/tests/process_test.rs::testProcessThrowsExceptionWhenExternallySignaled
+Tests/ProcessTest.php	ProcessTest::testProcessWithoutTermSignal	ported	crates/process/tests/process_test.rs::testProcessWithoutTermSignal
+Tests/ProcessTest.php	ProcessTest::testRawCommandLine	ported	crates/process/tests/process_test.rs::testRawCommandLine
+Tests/ProcessTest.php	ProcessTest::testReadSupportIsDisabledWithoutCallback	ported	crates/process/tests/process_test.rs::testReadSupportIsDisabledWithoutCallback
+Tests/ProcessTest.php	ProcessTest::testRestart	ported	crates/process/tests/process_test.rs::testRestart
+Tests/ProcessTest.php	ProcessTest::testRunProcessWithTimeout	ported	crates/process/tests/process_test.rs::testRunProcessWithTimeout
+Tests/ProcessTest.php	ProcessTest::testSetBadEnv	ported	crates/process/tests/process_test.rs::testSetBadEnv
+Tests/ProcessTest.php	ProcessTest::testSetIdleTimeoutWhileOutputIsDisabled	ported	crates/process/tests/process_test.rs::testSetIdleTimeoutWhileOutputIsDisabled
+Tests/ProcessTest.php	ProcessTest::testSetInputWhileRunningThrowsAnException	ported	crates/process/tests/process_test.rs::testSetInputWhileRunningThrowsAnException
+Tests/ProcessTest.php	ProcessTest::testSetNullIdleTimeoutWhileOutputIsDisabled	ported	crates/process/tests/process_test.rs::testSetNullIdleTimeoutWhileOutputIsDisabled
+Tests/ProcessTest.php	ProcessTest::testSetStreamAsInput	ported	crates/process/tests/process_test.rs::testSetStreamAsInput
+Tests/ProcessTest.php	ProcessTest::testSignal	ported	crates/process/tests/process_test.rs::testSignal
+Tests/ProcessTest.php	ProcessTest::testSignalProcessNotRunning	ported	crates/process/tests/process_test.rs::testSignalProcessNotRunning
+Tests/ProcessTest.php	ProcessTest::testSimpleInputStream	ported	crates/process/tests/process_test.rs::testSimpleInputStream
+Tests/ProcessTest.php	ProcessTest::testStartAfterATimeout	ported	crates/process/tests/process_test.rs::testStartAfterATimeout
+Tests/ProcessTest.php	ProcessTest::testStartIsNonBlocking	ported	crates/process/tests/process_test.rs::testStartIsNonBlocking
+Tests/ProcessTest.php	ProcessTest::testStatus	ported	crates/process/tests/process_test.rs::testStatus
+Tests/ProcessTest.php	ProcessTest::testStderrNotMixedWithStdout	ported	crates/process/tests/process_test.rs::testStderrNotMixedWithStdout
+Tests/ProcessTest.php	ProcessTest::testStop	ported	crates/process/tests/process_test.rs::testStop
+Tests/ProcessTest.php	ProcessTest::testStopDoesNotThrowAfterBrokenPipe	ported	crates/process/tests/process_test.rs::testStopDoesNotThrowAfterBrokenPipe
+Tests/ProcessTest.php	ProcessTest::testStopTerminatesProcessCleanly	ported	crates/process/tests/process_test.rs::testStopTerminatesProcessCleanly
+Tests/ProcessTest.php	ProcessTest::testStopWithTimeoutIsActuallyWorking	ported	crates/process/tests/process_test.rs::testStopWithTimeoutIsActuallyWorking
+Tests/ProcessTest.php	ProcessTest::testSuccessfulMustRunHasCorrectExitCode	ported	crates/process/tests/process_test.rs::testSuccessfulMustRunHasCorrectExitCode
+Tests/ProcessTest.php	ProcessTest::testSymfonyDotenvVarsDoesNotListExplicitlyPassedVars	ported	crates/process/tests/process_test.rs::testSymfonyDotenvVarsDoesNotListExplicitlyPassedVars
+Tests/ProcessTest.php	ProcessTest::testTTYCommand	ported	crates/process/tests/process_test.rs::testTTYCommand
+Tests/ProcessTest.php	ProcessTest::testTTYCommandExitCode	ported	crates/process/tests/process_test.rs::testTTYCommandExitCode
+Tests/ProcessTest.php	ProcessTest::testTTYInWindowsEnvironment	n/a: Windows only (upstream skips it on other systems)	
+Tests/ProcessTest.php	ProcessTest::testTermSignalTerminatesProcessCleanly	ported	crates/process/tests/process_test.rs::testTermSignalTerminatesProcessCleanly
+Tests/ProcessTest.php	ProcessTest::testThatProcessDoesNotThrowWarningDuringRun	n/a: checks PHP's error_get_last() (no PHP warnings in Rust)	
+Tests/ProcessTest.php	ProcessTest::testUpdateStatus	ported	crates/process/tests/process_test.rs::testUpdateStatus
+Tests/ProcessTest.php	ProcessTest::testValidInput	ported	crates/process/tests/process_test.rs::testValidInput
+Tests/ProcessTest.php	ProcessTest::testWaitStoppedDeadProcess	ported	crates/process/tests/process_test.rs::testWaitStoppedDeadProcess
+Tests/ProcessTest.php	ProcessTest::testWaitUntilCallbackIsNotCalledAnymoreAfterItThrew	ported	crates/process/tests/process_test.rs::testWaitUntilCallbackIsNotCalledAnymoreAfterItThrew
+Tests/ProcessTest.php	ProcessTest::testWaitUntilCanReturnFalse	ported	crates/process/tests/process_test.rs::testWaitUntilCanReturnFalse
+Tests/ProcessTest.php	ProcessTest::testWaitUntilSeesOutputWrittenBeforeItIsCalled	ported	crates/process/tests/process_test.rs::testWaitUntilSeesOutputWrittenBeforeItIsCalled
+Tests/ProcessTest.php	ProcessTest::testWaitUntilSeesOutputWrittenWhileItsCallbackRuns	ported	crates/process/tests/process_test.rs::testWaitUntilSeesOutputWrittenWhileItsCallbackRuns
+Tests/ProcessTest.php	ProcessTest::testWaitUntilSpecificOutput	ported	crates/process/tests/process_test.rs::testWaitUntilSpecificOutput
+Tests/ProcessTest.php	ProcessTest::testWrongSignal	ported	crates/process/tests/process_test.rs::testWrongSignal
+Tests/ProcessTest.php	ProcessTest::testZeroAsOutput	ported	crates/process/tests/process_test.rs::testZeroAsOutput
+Tests/ProcessWindowsEnvBlockTest.php	ProcessWindowsEnvBlockTest::testStartDoesNotThrowForEmptyEnv	ported	crates/process/tests/process_windows_env_block_test.rs::testStartDoesNotThrowForEmptyEnv
+Tests/ProcessWindowsEnvBlockTest.php	ProcessWindowsEnvBlockTest::testStartDoesNotThrowForNullEnv	ported	crates/process/tests/process_windows_env_block_test.rs::testStartDoesNotThrowForNullEnv
+Tests/ProcessWindowsEnvBlockTest.php	ProcessWindowsEnvBlockTest::testStartDoesNotThrowForSmallEnv	ported	crates/process/tests/process_windows_env_block_test.rs::testStartDoesNotThrowForSmallEnv
+Tests/ProcessWindowsEnvBlockTest.php	ProcessWindowsEnvBlockTest::testStartDoesNotThrowWhenEnvBlockIsExactlyAtWindowsLimit	n/a: Windows only (upstream skips it on other systems)	
+Tests/ProcessWindowsEnvBlockTest.php	ProcessWindowsEnvBlockTest::testStartDoesNotThrowWhenFalseEnvValuesExceedLimit	n/a: Windows only (upstream skips it on other systems)	
+Tests/ProcessWindowsEnvBlockTest.php	ProcessWindowsEnvBlockTest::testStartThrowsWhenMultipleEntriesCollectivelyExceedWindowsLimit	n/a: Windows only (upstream skips it on other systems)	
+Tests/ProcessWindowsEnvBlockTest.php	ProcessWindowsEnvBlockTest::testStartThrowsWhenSingleEnvValueExceedsWindowsLimit	n/a: Windows only (upstream skips it on other systems)	
+Tests/ProcessWindowsEnvBlockTest.php	ProcessWindowsEnvBlockTest::testWindowsEnvBlockValidationCountsMultibyteInCodeUnitsViaReflection	ported	crates/process/tests/process_windows_env_block_test.rs::testWindowsEnvBlockValidationCountsMultibyteInCodeUnitsViaReflection
+Tests/ProcessWindowsEnvBlockTest.php	ProcessWindowsEnvBlockTest::testWindowsEnvBlockValidationCountsSupplementaryCharsAsTwoCodeUnitsViaReflection	ported	crates/process/tests/process_windows_env_block_test.rs::testWindowsEnvBlockValidationCountsSupplementaryCharsAsTwoCodeUnitsViaReflection
+Tests/ProcessWindowsEnvBlockTest.php	ProcessWindowsEnvBlockTest::testWindowsEnvBlockValidationPassesAtExactLimitViaReflection	ported	crates/process/tests/process_windows_env_block_test.rs::testWindowsEnvBlockValidationPassesAtExactLimitViaReflection
+Tests/ProcessWindowsEnvBlockTest.php	ProcessWindowsEnvBlockTest::testWindowsEnvBlockValidationThrowsViaReflection	ported	crates/process/tests/process_windows_env_block_test.rs::testWindowsEnvBlockValidationThrowsViaReflection
+Tests/ProcessWindowsEnvBlockTest.php	ProcessWindowsEnvBlockTest::testWindowsEnvBlockValidationThrowsWhenSupplementaryCharsPushOverLimitViaReflection	ported	crates/process/tests/process_windows_env_block_test.rs::testWindowsEnvBlockValidationThrowsWhenSupplementaryCharsPushOverLimitViaReflection
