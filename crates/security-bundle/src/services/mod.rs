@@ -21,6 +21,7 @@
 
 mod authenticators;
 mod bridge;
+mod data_collector;
 pub mod expression;
 pub mod lazy;
 pub mod object;
@@ -68,6 +69,9 @@ use symfony_security_core::authorization::{
     TraceableAccessDecisionManager,
 };
 use symfony_security_core::user::in_memory_user_provider::InMemoryUserProvider;
+use symfony_security_core::user::missing_user_provider::{
+    MISSING_USER_PROVIDER, MissingUserProvider,
+};
 use symfony_security_core::user::user_provider_interface::UserProviderInterface;
 use symfony_security_http::access_map::AccessMapInterface;
 use symfony_security_http::attribute::IsGrantedContext;
@@ -507,6 +511,7 @@ fn session_tracker_enabler(
 )]
 pub fn register_classes(registry: &mut ClassRegistry) {
     authenticators::register_classes(registry);
+    data_collector::register_classes(registry);
     request_matchers::register_classes(registry);
     expression::register_classes(registry);
     // security-core's exceptions, as the kernel's browser passes them on
@@ -568,6 +573,16 @@ pub fn register_classes(registry: &mut ClassRegistry) {
             .map_err(|e| Error::new(ErrorKind::Other(e.class.name()), e.message))?;
         Ok(ServiceObject::value(
             IN_MEMORY_USER_PROVIDER,
+            USER_PROVIDER_INTERFACES,
+            Arc::new(provider) as Arc<dyn UserProviderInterface>,
+        ))
+    });
+    add(registry, MISSING_USER_PROVIDER, |arguments| {
+        let firewall = string(arguments, 0, "firewall").unwrap_or_default();
+        let provider = MissingUserProvider::new(&firewall)
+            .map_err(|e| Error::new(ErrorKind::Other(e.class.name()), e.message))?;
+        Ok(ServiceObject::value(
+            MISSING_USER_PROVIDER,
             USER_PROVIDER_INTERFACES,
             Arc::new(provider) as Arc<dyn UserProviderInterface>,
         ))

@@ -101,6 +101,7 @@
 #   scripts/record.sh framework-bundle-security crates/framework-bundle/tests/data/security.json (a kernel with SecurityBundle answers public and secured requests)
 #   scripts/record.sh security-core-signature crates/security-core/tests/data/signature.json (SignatureHasher::computeSignatureHash() hashes)
 #   scripts/record.sh framework-bundle-functional-kernel crates/framework-bundle/tests/data/functional/*.json (FrameworkBundle's functional AppKernel, one file per test case)
+#   scripts/record.sh security-bundle-functional-kernel crates/security-bundle/tests/data/functional/*.json (SecurityBundle's functional AppKernel, one file per test class)
 #   scripts/record.sh framework-bundle-functional-kernel-redis crates/framework-bundle/tests/data/functional/CachePoolsRedis.json (CachePoolsTest's Redis configs; PHPREDIS_SRC, a Redis server)
 #   scripts/record.sh di-services-bundle crates/dependency-injection/tests/data/services_bundle.json
 #   scripts/record.sh http-kernel-bundle crates/http-kernel/tests/data/bundle.json
@@ -1827,6 +1828,19 @@ security_bundle_passes() {
     echo "SecurityBundle compiler-pass classes written to $out"
 }
 
+security_bundle_functional_kernel() {
+    local dir=crates/security-bundle/tests/data/functional tmp case
+    mkdir -p oracle/out "$dir"
+    for case in MissingUserProviderTest AutowiringTypesTest EventAliasTest FirewallEntryPointTest; do
+        tmp=$(mktemp -p oracle/out)
+        docker run --rm -v "$PWD":/work:ro -w /work \
+            php:8.4.27-cli-bookworm php oracle/recorders/security_bundle_functional_kernel.php "$case" > "$tmp"
+        python -c 'import json,sys; json.load(open(sys.argv[1], encoding="utf-8"))' "$tmp"
+        mv "$tmp" "$dir/$case.json"
+        echo "SecurityBundle functional kernel vectors written to $dir/$case.json"
+    done
+}
+
 twig_bundle_extension() {
     local out=crates/twig-bundle/tests/data/extension.json tmp
     mkdir -p oracle/out crates/twig-bundle/tests/data
@@ -2118,6 +2132,7 @@ case "${1:-}" in
     twig-bundle-extension) twig_bundle_extension ;;
     security-bundle-extension) security_bundle_extension ;;
     security-bundle-passes) security_bundle_passes ;;
+    security-bundle-functional-kernel) security_bundle_functional_kernel ;;
     twig-bridge-handler) twig_bridge_handler ;;
     twig-bridge-translation) twig_bridge_translation ;;
     di-hash) di_hash ;;

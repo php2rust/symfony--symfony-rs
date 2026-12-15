@@ -243,13 +243,13 @@ Tests/Functional/AuthenticatorTest.php	AuthenticatorTest::testFirewallUserProvid
 Tests/Functional/AuthenticatorTest.php	AuthenticatorTest::testLoginUsersWithMultipleFirewalls	pending	
 Tests/Functional/AuthenticatorTest.php	AuthenticatorTest::testMultipleFirewalls	pending	
 Tests/Functional/AuthenticatorTest.php	AuthenticatorTest::testWithoutUserProvider	pending	
-Tests/Functional/AutowiringTypesTest.php	AutowiringTypesTest::testAccessDecisionManagerAutowiring	pending	
+Tests/Functional/AutowiringTypesTest.php	AutowiringTypesTest::testAccessDecisionManagerAutowiring	ported	crates/security-bundle/tests/functional/autowiring_types_test.rs::testAccessDecisionManagerAutowiring
 Tests/Functional/CsrfFormLoginTest.php	CsrfFormLoginTest::testFormLoginAndLogoutWithCsrfTokens	pending	
 Tests/Functional/CsrfFormLoginTest.php	CsrfFormLoginTest::testFormLoginRedirectsToProtectedResourceAfterLogin	pending	
 Tests/Functional/CsrfFormLoginTest.php	CsrfFormLoginTest::testFormLoginWithCustomTargetPath	pending	
 Tests/Functional/CsrfFormLoginTest.php	CsrfFormLoginTest::testFormLoginWithInvalidCsrfToken	pending	
-Tests/Functional/EventAliasTest.php	EventAliasTest::testAliasedEvents	pending	
-Tests/Functional/FirewallEntryPointTest.php	FirewallEntryPointTest::testItUsesTheConfiguredEntryPointFromTheExceptionListenerWithFormLoginAndNoCredentials	pending	
+Tests/Functional/EventAliasTest.php	EventAliasTest::testAliasedEvents	ported	crates/security-bundle/tests/functional/event_alias_test.rs::testAliasedEvents
+Tests/Functional/FirewallEntryPointTest.php	FirewallEntryPointTest::testItUsesTheConfiguredEntryPointFromTheExceptionListenerWithFormLoginAndNoCredentials	ported	crates/security-bundle/tests/functional/firewall_entry_point_test.rs::testItUsesTheConfiguredEntryPointFromTheExceptionListenerWithFormLoginAndNoCredentials
 Tests/Functional/FormLoginTest.php	FormLoginTest::testFormLogin	pending	
 Tests/Functional/FormLoginTest.php	FormLoginTest::testFormLoginRedirectsToProtectedResourceAfterLogin	pending	
 Tests/Functional/FormLoginTest.php	FormLoginTest::testFormLoginWithCustomTargetPath	pending	
@@ -270,7 +270,7 @@ Tests/Functional/LogoutTest.php	LogoutTest::testAccessControlDoesNotApplyOnLogou
 Tests/Functional/LogoutTest.php	LogoutTest::testCookieClearingOnLogout	pending	
 Tests/Functional/LogoutTest.php	LogoutTest::testCsrfTokensAreClearedOnLogout	pending	
 Tests/Functional/LogoutTest.php	LogoutTest::testEnabledCsrf	pending	
-Tests/Functional/MissingUserProviderTest.php	MissingUserProviderTest::testUserProviderIsNeeded	pending	
+Tests/Functional/MissingUserProviderTest.php	MissingUserProviderTest::testUserProviderIsNeeded	ported	crates/security-bundle/tests/functional/missing_user_provider_test.rs::testUserProviderIsNeeded
 Tests/Functional/RememberMeCookieTest.php	RememberMeCookieTest::testRememberMeCookieDefaults	pending	
 Tests/Functional/RememberMeCookieTest.php	RememberMeCookieTest::testSessionRememberMeSecureCookieFlagAuto	pending	
 Tests/Functional/RememberMeTest.php	RememberMeTest::testRememberMe	pending	

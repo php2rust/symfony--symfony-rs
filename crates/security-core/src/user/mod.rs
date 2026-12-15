@@ -9,6 +9,7 @@ mod claims;
 pub mod in_memory_user;
 pub mod in_memory_user_checker;
 pub mod in_memory_user_provider;
+pub mod missing_user_provider;
 pub mod oauth2_user;
 pub mod oidc_user;
 pub mod password_upgrader_interface;

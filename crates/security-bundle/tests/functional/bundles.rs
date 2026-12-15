@@ -1,0 +1,293 @@
+//! `SecurityBundle`'s functional test bundles (`Tests/Functional/Bundle`):
+//! the bundles the test cases' `bundles.php` name, their extensions, and
+//! the constructors of their services, as PHP objects with upstream's
+//! methods (their class metadata, `getSubscribedEvents()` included, is
+//! the recorded one).
+//!
+//! Upstream: symfony/security-bundle Tests/Functional/Bundle/TestBundle.php Tests/Functional/Bundle/MissingUserProviderBundle/MissingUserProviderBundle.php Tests/Functional/Bundle/AutowiringBundle/AutowiringBundle.php Tests/Functional/Bundle/AutowiringBundle/AutowiredServices.php Tests/Functional/Bundle/EventBundle/EventBundle.php Tests/Functional/Bundle/EventBundle/DependencyInjection/EventExtension.php Tests/Functional/Bundle/EventBundle/EventSubscriber/TestSubscriber.php Tests/Functional/Bundle/FirewallEntryPointBundle/FirewallEntryPointBundle.php Tests/Functional/Bundle/FirewallEntryPointBundle/DependencyInjection/FirewallEntryPointExtension.php Tests/Functional/Bundle/FirewallEntryPointBundle/Security/EntryPointStub.php
+
+use std::sync::{Arc, Mutex, PoisonError};
+
+use php_value::{Key, PhpArray, Value};
+use symfony_config::file_locator::FileLocator;
+use symfony_config::loader::LoaderInterface as _;
+use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry};
+use symfony_dependency_injection::compiler::{CheckTypeDeclarationsPass, Pass, PassType};
+use symfony_dependency_injection::container_builder::ContainerBuilder;
+use symfony_dependency_injection::exception::Result;
+use symfony_dependency_injection::extension::extension_trait::with_shared;
+use symfony_dependency_injection::extension::{Extension, ExtensionInterface};
+use symfony_dependency_injection::kernel::BundleInterface;
+use symfony_dependency_injection::loader::{YamlFileLoader, from_config_error};
+use symfony_dependency_injection::service_object::ServiceObject;
+use symfony_event_dispatcher::dependency_injection::CallableObject;
+use symfony_event_dispatcher::{Callable, EventDispatcherInterface, EventObject, Throwable};
+use symfony_http_foundation::header_bag::ResponseHeaderBag;
+use symfony_http_foundation::request_stack::RequestHandle;
+use symfony_http_foundation::response::Response;
+use symfony_http_kernel::bundle::{Bundle, BundleSubclass};
+use symfony_security_core::Error as SecurityError;
+use symfony_security_http::entry_point::{AuthenticationEntryPointInterface, EntryPointObject};
+
+/// The test bundles' namespace.
+pub const NAMESPACE: &str = "Symfony\\Bundle\\SecurityBundle\\Tests\\Functional\\Bundle\\";
+
+/// Upstream's `Tests/Functional/Bundle`, where the bundles' files are.
+const BUNDLE_DIR: &str = concat!(
+    env!("CARGO_MANIFEST_DIR"),
+    "/../../upstream/symfony/security-bundle/Tests/Functional/Bundle"
+);
+
+/// The constructor of a bundle's extension.
+type NewExtension = fn() -> Arc<dyn ExtensionInterface>;
+
+/// A test bundle: its class (under [`NAMESPACE`]), its extension and
+/// whether it is `TestBundle` (whose `build()` adds to the container).
+pub struct FunctionalBundle {
+    /// The class, relative to [`NAMESPACE`].
+    class: &'static str,
+    extension: Option<NewExtension>,
+}
+
+impl BundleSubclass for FunctionalBundle {
+    fn file_name(&self) -> String {
+        format!("{BUNDLE_DIR}/{}.php", self.class.replace('\\', "/"))
+    }
+
+    /// `TestBundle::build()`.
+    fn build(bundle: &Bundle<Self>, container: &mut ContainerBuilder) -> Result<()> {
+        if bundle.subject().class != "TestBundle" {
+            return Ok(());
+        }
+        container.set_parameter("container.build_hash", "test_bundle")?;
+        container.set_parameter("container.build_time", php_value::clock::time())?;
+        container.set_parameter("container.build_id", "test_bundle")?;
+        container.add_compiler_pass(
+            Pass::new(CheckTypeDeclarationsPass::new(true, Vec::new())),
+            PassType::AfterRemoving,
+            -100,
+        )?;
+        Ok(())
+    }
+
+    fn create_container_extension(
+        bundle: &Bundle<Self>,
+    ) -> Result<Option<Arc<dyn ExtensionInterface>>> {
+        Ok(bundle.subject().extension.map(|extension| extension()))
+    }
+}
+
+/// `new <name>()` of a test bundle, if it is ported.
+pub fn named(name: &str) -> Option<Arc<dyn BundleInterface>> {
+    let (class, extension): (&'static str, Option<NewExtension>) = match name {
+        "TestBundle" => ("TestBundle", None),
+        "MissingUserProviderBundle" => {
+            ("MissingUserProviderBundle\\MissingUserProviderBundle", None)
+        }
+        "AutowiringBundle" => ("AutowiringBundle\\AutowiringBundle", None),
+        "EventBundle" => (
+            "EventBundle\\EventBundle",
+            Some(|| Arc::new(EventExtension::new())),
+        ),
+        "FirewallEntryPointBundle" => (
+            "FirewallEntryPointBundle\\FirewallEntryPointBundle",
+            Some(|| Arc::new(FirewallEntryPointExtension::new())),
+        ),
+        _ => return None,
+    };
+    Some(Arc::new(Bundle::new(
+        format!("{NAMESPACE}{class}"),
+        FunctionalBundle { class, extension },
+    )))
+}
+
+/// `final class EventExtension extends Extension`.
+struct EventExtension {
+    base: Extension,
+}
+
+impl EventExtension {
+    fn new() -> Self {
+        Self {
+            base: Extension::new(format!(
+                "{NAMESPACE}EventBundle\\DependencyInjection\\EventExtension"
+            )),
+        }
+    }
+}
+
+impl ExtensionInterface for EventExtension {
+    fn class(&self) -> &str {
+        self.base.class()
+    }
+
+    /// `load()`: registers `test_subscriber`, public, as an event
+    /// subscriber.
+    fn load(&self, _configs: &[PhpArray], container: &mut ContainerBuilder) -> Result<()> {
+        container
+            .register("test_subscriber", Some(TEST_SUBSCRIBER))?
+            .set_public(true)
+            .add_tag("kernel.event_subscriber", PhpArray::new());
+        Ok(())
+    }
+
+    fn get_alias(&self) -> String {
+        self.base.get_alias().unwrap_or_default()
+    }
+
+    fn is_extension(&self) -> bool {
+        true
+    }
+}
+
+/// `class FirewallEntryPointExtension extends Extension`.
+struct FirewallEntryPointExtension {
+    base: Extension,
+}
+
+impl FirewallEntryPointExtension {
+    fn new() -> Self {
+        Self {
+            base: Extension::new(format!(
+                "{NAMESPACE}FirewallEntryPointBundle\\DependencyInjection\\FirewallEntryPointExtension"
+            )),
+        }
+    }
+}
+
+impl ExtensionInterface for FirewallEntryPointExtension {
+    fn class(&self) -> &str {
+        self.base.class()
+    }
+
+    /// `load()`: `services.yml` of the bundle's `Resources/config`.
+    fn load(&self, _configs: &[PhpArray], container: &mut ContainerBuilder) -> Result<()> {
+        with_shared(container, |shared| {
+            let loader = YamlFileLoader::new(
+                shared.clone(),
+                Arc::new(FileLocator::new([format!(
+                    "{BUNDLE_DIR}/FirewallEntryPointBundle/DependencyInjection/../Resources/config"
+                )])),
+                None,
+                false,
+            );
+            loader
+                .load(&Value::from("services.yml"), None)
+                .map_err(|e| from_config_error(&e))?;
+            Ok(())
+        })
+    }
+
+    fn get_alias(&self) -> String {
+        self.base.get_alias().unwrap_or_default()
+    }
+
+    fn is_extension(&self) -> bool {
+        true
+    }
+}
+
+/// `AutowiredServices::class`.
+const AUTOWIRED_SERVICES: &str = "Symfony\\Bundle\\SecurityBundle\\Tests\\Functional\\Bundle\\AutowiringBundle\\AutowiredServices";
+
+/// `TestSubscriber::class`.
+pub const TEST_SUBSCRIBER: &str = "Symfony\\Bundle\\SecurityBundle\\Tests\\Functional\\Bundle\\EventBundle\\EventSubscriber\\TestSubscriber";
+
+/// `EntryPointStub::class`.
+const ENTRY_POINT_STUB: &str = "Symfony\\Bundle\\SecurityBundle\\Tests\\Functional\\Bundle\\FirewallEntryPointBundle\\Security\\EntryPointStub";
+
+/// `EntryPointStub::RESPONSE_TEXT`.
+pub const RESPONSE_TEXT: &str = "2be8e651259189d841a19eecdf37e771e2431741";
+
+/// `final class TestSubscriber implements EventSubscriberInterface`:
+/// `__call()` counts the calls of each method in `$calledMethods`.
+#[derive(Default)]
+pub struct TestSubscriber {
+    called_methods: Mutex<PhpArray>,
+}
+
+impl TestSubscriber {
+    /// `$calledMethods`.
+    pub fn called_methods(&self) -> PhpArray {
+        self.called_methods
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .clone()
+    }
+}
+
+impl Callable for TestSubscriber {
+    fn class(&self) -> &'static str {
+        TEST_SUBSCRIBER
+    }
+
+    /// `__call($name, $arguments)`: `$this->calledMethods[$name] =
+    /// ($this->calledMethods[$name] ?? 0) + 1`.
+    fn call(
+        &self,
+        method: &str,
+        _event: &mut dyn EventObject,
+        _event_name: &str,
+        _dispatcher: &dyn EventDispatcherInterface,
+    ) -> std::result::Result<(), Throwable> {
+        let mut called = self
+            .called_methods
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner);
+        let key = Key::from(method);
+        let count = match called.get(&key) {
+            Some(Value::Int(count)) => *count,
+            _ => 0,
+        };
+        called.insert(key, Value::Int(count + 1));
+        Ok(())
+    }
+}
+
+/// `class EntryPointStub implements AuthenticationEntryPointInterface`.
+struct EntryPointStub;
+
+impl AuthenticationEntryPointInterface for EntryPointStub {
+    /// `start()`: `new Response(self::RESPONSE_TEXT)`.
+    fn start(
+        &self,
+        _request: &RequestHandle,
+        _auth_exception: Option<&SecurityError>,
+    ) -> std::result::Result<Response, symfony_http_kernel::exception::Throwable> {
+        Response::new(
+            Some(php_value::PhpString::from(RESPONSE_TEXT)),
+            200,
+            ResponseHeaderBag::empty(),
+        )
+        .map_err(|e| Arc::new(e) as symfony_http_kernel::exception::Throwable)
+    }
+}
+
+/// Declares the constructors of the bundles' services.
+pub fn register_services(registry: &mut ClassRegistry) {
+    // `new AutowiredServices($accessDecisionManager)`.
+    registry.add_implementation(ClassMetadata::class(AUTOWIRED_SERVICES).with_constructor(
+        |arguments: &PhpArray| {
+            let manager = arguments
+                .get(&Key::Int(0))
+                .or_else(|| arguments.get(&Key::from("accessDecisionManager")))
+                .cloned()
+                .unwrap_or(Value::Null);
+            Ok(ServiceObject::new(AUTOWIRED_SERVICES)
+                .method("getAccessDecisionManager", move |_, _| Ok(manager.clone()))
+                .into_value())
+        },
+    ));
+    registry.add_implementation(ClassMetadata::class(TEST_SUBSCRIBER).with_constructor(|_| {
+        Ok(CallableObject::new(Arc::new(TestSubscriber::default())).into_value())
+    }));
+    registry.add_implementation(
+        ClassMetadata::class(ENTRY_POINT_STUB).with_constructor(|_| {
+            Ok(EntryPointObject::value(
+                ENTRY_POINT_STUB,
+                Vec::new(),
+                Arc::new(EntryPointStub),
+            ))
+        }),
+    );
+}

@@ -188,7 +188,8 @@ impl Profiler {
     ///
     /// # Errors
     ///
-    /// What reading the request throws (other than conflicting headers).
+    /// What reading the request throws (other than conflicting headers),
+    /// or what a collector throws.
     pub fn collect(
         &self,
         request: &RequestHandle,
@@ -249,7 +250,7 @@ impl Profiler {
 
         for (_, shared) in &self.collectors {
             let mut collector_ref = shared.lock().unwrap_or_else(PoisonError::into_inner);
-            collector_ref.collect_handle(request, response, exception);
+            collector_ref.try_collect_handle(request, response, exception)?;
 
             // we need to clone for sub-requests
             profile.add_collector(collector(collector_ref.clone_collector()));

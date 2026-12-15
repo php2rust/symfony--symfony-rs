@@ -70,11 +70,24 @@ pub fn to_thrown(e: &(dyn std::error::Error + 'static)) -> php_value::Thrown {
     if let Some(e) = e.downcast_ref::<php_value::Thrown>() {
         return e.clone();
     }
+    if let Some(e) = e.downcast_ref::<symfony_dependency_injection::exception::Error>() {
+        return container_thrown(e);
+    }
     let conversions = CONVERSIONS.read().unwrap_or_else(PoisonError::into_inner);
     if let Some(thrown) = conversions.iter().find_map(|conversion| conversion(e)) {
         return thrown;
     }
     php_value::Thrown::new(class_of(e), message_of(e), 0)
+}
+
+/// An error of the container (a service whose creation threw) as the
+/// PHP throwable it is, with its previous ones.
+fn container_thrown(e: &symfony_dependency_injection::exception::Error) -> php_value::Thrown {
+    let mut thrown = php_value::Thrown::new(e.class(), e.message(), e.code());
+    thrown.previous = e
+        .previous()
+        .map(|previous| Box::new(container_thrown(previous)));
+    thrown
 }
 
 /// The classes a throwable is an instance of, its class first; an error

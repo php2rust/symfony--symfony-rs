@@ -24,7 +24,7 @@ use symfony_security_http::authentication::{
 };
 use symfony_security_http::authenticator::debug::TraceableAuthenticator;
 use symfony_security_http::authenticator::{FormLoginAuthenticator, HttpBasicAuthenticator};
-use symfony_security_http::entry_point::AuthenticationEntryPointInterface;
+use symfony_security_http::entry_point::{AuthenticationEntryPointInterface, EntryPointObject};
 use symfony_security_http::http_utils::HttpUtils;
 
 use super::object::{self, ServiceObject};
@@ -92,12 +92,16 @@ pub fn failure_handler_of(value: &Value) -> Option<Arc<dyn AuthenticationFailure
         .map(|handler| handler as Arc<dyn AuthenticationFailureHandlerInterface>)
 }
 
-/// The firewall entry point a value holds: an authenticator service.
+/// The firewall entry point a value holds: an authenticator service, or
+/// an entry point of the application's
+/// ([`EntryPointObject`]).
 pub fn entry_point_of(value: &Value) -> Option<Arc<dyn AuthenticationEntryPointInterface>> {
-    AuthenticatorObject::of(value).map(|authenticator| {
-        Arc::new(AuthenticatorEntryPoint(authenticator))
-            as Arc<dyn AuthenticationEntryPointInterface>
-    })
+    AuthenticatorObject::of(value)
+        .map(|authenticator| {
+            Arc::new(AuthenticatorEntryPoint(authenticator))
+                as Arc<dyn AuthenticationEntryPointInterface>
+        })
+        .or_else(|| EntryPointObject::of(value))
 }
 
 fn http_utils(arguments: &PhpArray, class: &str, position: i64) -> Result<Arc<HttpUtils>> {
