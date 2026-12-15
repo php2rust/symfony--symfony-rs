@@ -270,31 +270,42 @@ impl php_value::PhpObject for ViolationObject {
         CLASS
     }
 
-    /// The properties in their declaration order (`assertEquals()`
-    /// compares them).
+    /// The private properties in their declaration order (the
+    /// constructor's), with PHP's mangled names (`"\0Class\0name"`):
+    /// `assertEquals()` compares them and the var dumper shows them.
     fn properties(&self) -> PhpArray {
         let violation = &self.0;
         let mut properties = PhpArray::new();
-        properties.insert("message", violation.message.to_value());
-        properties.insert(
+        let mut set = |name: &str, value: Value| {
+            properties.insert(
+                php_value::Key::from_bytes(format!("\0{CLASS}\0{name}").as_bytes()),
+                value,
+            );
+        };
+        set("message", violation.message.to_value());
+        set(
             "messageTemplate",
             violation
                 .message_template
                 .clone()
                 .map_or(Value::Null, Value::String),
         );
-        properties.insert("parameters", Value::Array(violation.parameters.clone()));
-        properties.insert("plural", violation.plural.map_or(Value::Null, Value::Int));
-        properties.insert("root", violation.root.clone());
-        properties.insert(
+        set("parameters", Value::Array(violation.parameters.clone()));
+        set("root", violation.root.clone());
+        set(
             "propertyPath",
             violation
                 .property_path
                 .as_deref()
                 .map_or(Value::Null, Value::from),
         );
-        properties.insert("invalidValue", violation.invalid_value.clone());
-        properties.insert(
+        set("invalidValue", violation.invalid_value.clone());
+        set("plural", violation.plural.map_or(Value::Null, Value::Int));
+        set(
+            "code",
+            violation.code.as_deref().map_or(Value::Null, Value::from),
+        );
+        set(
             "constraint",
             violation
                 .constraint
@@ -303,11 +314,7 @@ impl php_value::PhpObject for ViolationObject {
                     crate::validator::ConstraintObject::value(constraint)
                 }),
         );
-        properties.insert(
-            "code",
-            violation.code.as_deref().map_or(Value::Null, Value::from),
-        );
-        properties.insert("cause", violation.cause.clone());
+        set("cause", violation.cause.clone());
         properties
     }
 

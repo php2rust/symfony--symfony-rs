@@ -1,17 +1,12 @@
 //! Port of Symfony\Component\Form\Tests\Extension\DataCollector\FormDataExtractorTest.php.
 //!
-//! testExtractSubmittedDataStoresErrorCause stays pending: it dumps a
-//! PHP `\Exception` and the private properties of a
-//! `ConstraintViolation`, which the port's violation object does not
-//! name as private properties.
-//!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
 //! Upstream: symfony/form Tests/Extension/DataCollector/FormDataExtractorTest.php
 
 use std::sync::Arc;
 
-use php_value::{PhpArray, Value};
+use php_value::{PhpArray, PhpString, Thrown, Value};
 use symfony_event_dispatcher::EventDispatcher;
 use symfony_form::callback_transformer::CallbackTransformer;
 use symfony_form::exception::Error;
@@ -25,6 +20,8 @@ use symfony_form::form_interface::Child;
 use symfony_form::resolved_form_type::ResolvedFormType;
 use symfony_form::resolved_form_type_factory::ResolvedFormTypeFactory;
 use symfony_form::{FormBuilder, FormError, FormFactory, FormRegistry, FormView};
+use symfony_validator::constraint_violation::{ConstraintViolation, ViolationObject};
+use symfony_var_dumper::test::var_dumper_test_trait::VarDumperTestTrait;
 
 use crate::common::{array, assert_same};
 use crate::fixtures::fixed_data_transformer::FixedDataTransformer;
@@ -301,6 +298,72 @@ fn testExtractSubmittedDataStoresErrors() -> Result<(), Error> {
             true,
         ),
         &data_extractor().extract_submitted_data(&form)?,
+    );
+    Ok(())
+}
+
+#[test]
+fn testExtractSubmittedDataStoresErrorCause() -> Result<(), Error> {
+    let form = create_builder("name", PhpArray::new())?.get_form()?;
+
+    let exception = Error::php(Thrown::new("Exception", "", 0)).to_value();
+    let violation = ViolationObject::value(Arc::new(
+        ConstraintViolation::new(
+            "Foo",
+            Some(PhpString::from("Foo")),
+            PhpArray::new(),
+            Value::from("Root"),
+            Some("property.path".to_owned()),
+            Value::from("Invalid!"),
+        )
+        .with_cause(exception),
+    ));
+
+    form.submit(Value::from("Foobar"), true)?;
+    form.add_error(FormError::new(
+        "Invalid!",
+        None,
+        PhpArray::new(),
+        None,
+        violation,
+    ))?;
+    let origin = form_id(&form);
+
+    // `class_exists(WordCount::class)`: the validator port has WordCount.
+    let expected_format = format!(
+        r#"array:3 [
+  "submitted_data" => array:1 [
+    "norm" => "Foobar"
+  ]
+  "errors" => array:1 [
+    0 => array:3 [
+      "message" => "Invalid!"
+      "origin" => {origin}
+      "trace" => array:2 [
+        0 => Symfony\Component\Validator\ConstraintViolation {{
+          -message: "Foo"
+          -messageTemplate: "Foo"
+          -parameters: []
+          -root: "Root"
+          -propertyPath: "property.path"
+          -invalidValue: "Invalid!"
+          -plural: null
+          -code: null
+          -constraint: null
+          -cause: Exception {{%A}}
+        }}
+        1 => Exception {{#1}}
+      ]
+    ]
+  ]
+  "synchronized" => true
+]"#
+    );
+    VarDumperTestTrait::new().assert_dump_matches_format(
+        &Value::from(expected_format),
+        &Value::Array(data_extractor().extract_submitted_data(&form)?),
+        0,
+        "",
     );
     Ok(())
 }
