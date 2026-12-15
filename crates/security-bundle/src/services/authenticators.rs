@@ -15,20 +15,25 @@ use symfony_dependency_injection::exception::Result;
 use symfony_http_kernel::http_kernel::HttpKernelInterface;
 use symfony_http_kernel::kernel::HttpKernelObject;
 use symfony_http_kernel::services::argument;
+use symfony_property_access::dependency_injection::PropertyAccessorObject;
 use symfony_security_http::authentication::authenticator_manager::{
     AuthenticatorEntryPoint, AuthenticatorInterface, AuthenticatorObject,
 };
 use symfony_security_http::authentication::{
     AuthenticationFailureHandlerInterface, AuthenticationSuccessHandlerInterface,
+    CustomAuthenticationFailureHandler, CustomAuthenticationSuccessHandler,
     DefaultAuthenticationFailureHandler, DefaultAuthenticationSuccessHandler,
 };
 use symfony_security_http::authenticator::debug::TraceableAuthenticator;
+use symfony_security_http::authenticator::json_login_authenticator::{
+    self, JsonLoginAuthenticator,
+};
 use symfony_security_http::authenticator::{FormLoginAuthenticator, HttpBasicAuthenticator};
 use symfony_security_http::entry_point::{AuthenticationEntryPointInterface, EntryPointObject};
 use symfony_security_http::http_utils::HttpUtils;
 
 use super::object::{self, ServiceObject};
-use super::{add, logger, required, string, user_provider_of};
+use super::{add, logger, optional, required, string, user_provider_of};
 
 const SUCCESS_HANDLER: &str =
     "Symfony\\Component\\Security\\Http\\Authentication\\DefaultAuthenticationSuccessHandler";
@@ -84,12 +89,14 @@ const FAILURE_HANDLER_METHODS: &[object::Method<DefaultAuthenticationFailureHand
 pub fn success_handler_of(value: &Value) -> Option<Arc<dyn AuthenticationSuccessHandlerInterface>> {
     ServiceObject::<DefaultAuthenticationSuccessHandler>::of(value)
         .map(|handler| handler as Arc<dyn AuthenticationSuccessHandlerInterface>)
+        .or_else(|| ServiceObject::<dyn AuthenticationSuccessHandlerInterface>::of(value))
 }
 
 /// The failure handler a value holds.
 pub fn failure_handler_of(value: &Value) -> Option<Arc<dyn AuthenticationFailureHandlerInterface>> {
     ServiceObject::<DefaultAuthenticationFailureHandler>::of(value)
         .map(|handler| handler as Arc<dyn AuthenticationFailureHandlerInterface>)
+        .or_else(|| ServiceObject::<dyn AuthenticationFailureHandlerInterface>::of(value))
 }
 
 /// The firewall entry point a value holds: an authenticator service, or
@@ -132,6 +139,63 @@ pub(super) fn register_classes(registry: &mut ClassRegistry) {
 
 /// The success and failure handlers.
 fn register_handlers(registry: &mut ClassRegistry) {
+    add(
+        registry,
+        CustomAuthenticationSuccessHandler::CLASS,
+        |arguments| {
+            let class = CustomAuthenticationSuccessHandler::CLASS;
+            let handler = required(
+                arguments,
+                class,
+                0,
+                "handler",
+                SUCCESS_HANDLER_INTERFACES[0],
+                success_handler_of,
+            )?;
+            let handler: Arc<dyn AuthenticationSuccessHandlerInterface> =
+                Arc::new(CustomAuthenticationSuccessHandler::new(
+                    handler,
+                    &argument(arguments, 1, "options")
+                        .as_array()
+                        .cloned()
+                        .unwrap_or_default(),
+                    &string(arguments, 2, "firewallName").unwrap_or_default(),
+                ));
+            Ok(ServiceObject::value(
+                class,
+                SUCCESS_HANDLER_INTERFACES,
+                handler,
+            ))
+        },
+    );
+    add(
+        registry,
+        CustomAuthenticationFailureHandler::CLASS,
+        |arguments| {
+            let class = CustomAuthenticationFailureHandler::CLASS;
+            let handler = required(
+                arguments,
+                class,
+                0,
+                "handler",
+                FAILURE_HANDLER_INTERFACES[0],
+                failure_handler_of,
+            )?;
+            let handler: Arc<dyn AuthenticationFailureHandlerInterface> =
+                Arc::new(CustomAuthenticationFailureHandler::new(
+                    handler,
+                    &argument(arguments, 1, "options")
+                        .as_array()
+                        .cloned()
+                        .unwrap_or_default(),
+                ));
+            Ok(ServiceObject::value(
+                class,
+                FAILURE_HANDLER_INTERFACES,
+                handler,
+            ))
+        },
+    );
     add(registry, SUCCESS_HANDLER, |arguments| {
         let handler = DefaultAuthenticationSuccessHandler::new(
             http_utils(arguments, SUCCESS_HANDLER, 0)?,
@@ -178,6 +242,10 @@ fn register_handlers(registry: &mut ClassRegistry) {
 }
 
 /// The authenticators.
+#[expect(
+    clippy::too_many_lines,
+    reason = "one constructor per class, as the service files list them"
+)]
 fn register_authenticators(registry: &mut ClassRegistry) {
     add(registry, FORM_LOGIN_AUTHENTICATOR, |arguments| {
         let class = FORM_LOGIN_AUTHENTICATOR;
@@ -214,6 +282,47 @@ fn register_authenticators(registry: &mut ClassRegistry) {
                 .as_array()
                 .cloned()
                 .unwrap_or_default(),
+        ))))
+    });
+    add(registry, json_login_authenticator::CLASS, |arguments| {
+        let class = json_login_authenticator::CLASS;
+        let provider = required(
+            arguments,
+            class,
+            1,
+            "userProvider",
+            USER_PROVIDER_INTERFACE,
+            user_provider_of,
+        )?;
+        let success = optional(
+            arguments,
+            class,
+            2,
+            "successHandler",
+            SUCCESS_HANDLER_INTERFACES[0],
+            success_handler_of,
+        )?;
+        let failure = optional(
+            arguments,
+            class,
+            3,
+            "failureHandler",
+            FAILURE_HANDLER_INTERFACES[0],
+            failure_handler_of,
+        )?;
+        let accessor = argument(arguments, 5, "propertyAccessor");
+        let accessor = PropertyAccessorObject::of(&accessor)
+            .map(|accessor| accessor as json_login_authenticator::PropertyAccessorRef);
+        Ok(authenticator(&arc(JsonLoginAuthenticator::new(
+            http_utils(arguments, class, 0)?,
+            provider,
+            success,
+            failure,
+            &argument(arguments, 4, "options")
+                .as_array()
+                .cloned()
+                .unwrap_or_default(),
+            accessor,
         ))))
     });
     add(registry, HTTP_BASIC_AUTHENTICATOR, |arguments| {

@@ -811,6 +811,7 @@ const SERIALIZER_DATA_COLLECTOR_TYPES: &[&str] = &[
     "Symfony\\Component\\HttpKernel\\DataCollector\\DataCollector",
     "Symfony\\Component\\HttpKernel\\DataCollector\\DataCollectorInterface",
     "Symfony\\Component\\HttpKernel\\DataCollector\\LateDataCollectorInterface",
+    "Symfony\\Contracts\\Service\\ResetInterface",
 ];
 
 /// `new SerializerDataCollector()`: a [`Shared`] data collector, which
@@ -819,7 +820,34 @@ const SERIALIZER_DATA_COLLECTOR_TYPES: &[&str] = &[
 #[expect(clippy::unnecessary_wraps, reason = "a class registry constructor")]
 fn construct_serializer_data_collector(_: &PhpArray) -> Result<Value> {
     let collector = Arc::new(crate::data_collector::SerializerDataCollector::new());
-    Ok(Shared::value(SERIALIZER_DATA_COLLECTOR_TYPES, collector))
+    Ok(symfony_http_kernel::profiler::services::collector_value(
+        SERIALIZER_DATA_COLLECTOR,
+        symfony_http_kernel::profiler::collector::collector(Box::new(
+            crate::data_collector::ProfiledSerializerDataCollector(collector),
+        )),
+        &SERIALIZER_DATA_COLLECTOR_TYPES[1..],
+        Vec::new(),
+        None,
+    ))
+}
+
+/// The serializer data collector a value holds: a [`Shared`] one, or the
+/// profiler's collector service.
+#[cfg(feature = "data-collector")]
+fn serializer_data_collector_of(
+    value: &Value,
+) -> Option<Arc<crate::data_collector::SerializerDataCollector>> {
+    if let Some(collector) = Shared::<crate::data_collector::SerializerDataCollector>::of(value) {
+        return Some(collector);
+    }
+    let collector = symfony_http_kernel::profiler::services::collector_of(value)?;
+    let collector = collector
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner);
+    collector
+        .as_any()
+        .downcast_ref::<crate::data_collector::ProfiledSerializerDataCollector>()
+        .map(|profiled| Arc::clone(&profiled.0))
 }
 
 /// The arguments of the three traceable classes: `($inner,
@@ -839,7 +867,7 @@ fn traceable_arguments(
     let component = component_of(component).ok_or_else(|| not_ported(class, inner, component))?;
     let collector =
         argument(arguments, 1, "dataCollector").ok_or_else(|| missing("dataCollector"))?;
-    let collector = Shared::<crate::data_collector::SerializerDataCollector>::of(collector)
+    let collector = serializer_data_collector_of(collector)
         .ok_or_else(|| not_ported(class, "dataCollector", collector))?;
     let name = argument(arguments, 2, "serializerName")
         .and_then(Value::to_php_string)

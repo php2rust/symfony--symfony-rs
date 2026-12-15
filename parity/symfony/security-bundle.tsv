@@ -257,10 +257,10 @@ Tests/Functional/FormLoginTest.php	FormLoginTest::testFormLogout	pending
 Tests/Functional/FormLoginTest.php	FormLoginTest::testLoginThrottling	pending	
 Tests/Functional/JsonLoginLdapTest.php	JsonLoginLdapTest::testDefaultJsonLdapLoginSuccess	pending	
 Tests/Functional/JsonLoginLdapTest.php	JsonLoginLdapTest::testKernelBoot	pending	
-Tests/Functional/JsonLoginTest.php	JsonLoginTest::testCustomJsonLoginFailure	pending	
-Tests/Functional/JsonLoginTest.php	JsonLoginTest::testCustomJsonLoginSuccess	pending	
-Tests/Functional/JsonLoginTest.php	JsonLoginTest::testDefaultJsonLoginFailure	pending	
-Tests/Functional/JsonLoginTest.php	JsonLoginTest::testDefaultJsonLoginSuccess	pending	
+Tests/Functional/JsonLoginTest.php	JsonLoginTest::testCustomJsonLoginFailure	ported	crates/security-bundle/tests/functional/json_login_test.rs::testCustomJsonLoginFailure
+Tests/Functional/JsonLoginTest.php	JsonLoginTest::testCustomJsonLoginSuccess	ported	crates/security-bundle/tests/functional/json_login_test.rs::testCustomJsonLoginSuccess
+Tests/Functional/JsonLoginTest.php	JsonLoginTest::testDefaultJsonLoginFailure	ported	crates/security-bundle/tests/functional/json_login_test.rs::testDefaultJsonLoginFailure
+Tests/Functional/JsonLoginTest.php	JsonLoginTest::testDefaultJsonLoginSuccess	ported	crates/security-bundle/tests/functional/json_login_test.rs::testDefaultJsonLoginSuccess
 Tests/Functional/LocalizedRoutesAsPathTest.php	LocalizedRoutesAsPathTest::testAccessRestrictedResource	pending	
 Tests/Functional/LocalizedRoutesAsPathTest.php	LocalizedRoutesAsPathTest::testAccessRestrictedResourceWithForward	pending	
 Tests/Functional/LocalizedRoutesAsPathTest.php	LocalizedRoutesAsPathTest::testLoginFailureWithLocalizedFailurePath	pending	

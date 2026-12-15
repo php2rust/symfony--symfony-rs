@@ -1831,7 +1831,7 @@ security_bundle_passes() {
 security_bundle_functional_kernel() {
     local dir=crates/security-bundle/tests/data/functional tmp case
     mkdir -p oracle/out "$dir"
-    for case in MissingUserProviderTest AutowiringTypesTest EventAliasTest FirewallEntryPointTest LogoutTest RememberMeCookieTest; do
+    for case in MissingUserProviderTest AutowiringTypesTest EventAliasTest FirewallEntryPointTest LogoutTest RememberMeCookieTest JsonLoginTest; do
         tmp=$(mktemp -p oracle/out)
         docker run --rm -v "$PWD":/work:ro -w /work \
             php:8.4.27-cli-bookworm php oracle/recorders/security_bundle_functional_kernel.php "$case" > "$tmp"

@@ -48,7 +48,11 @@ pub const APP_KERNEL: &str = "Symfony\\Bundle\\SecurityBundle\\Tests\\Functional
 
 /// The test classes PHP's recordings are of, by the file name of their
 /// recording.
-const RECORDINGS: [(&str, &str); 6] = [
+const RECORDINGS: [(&str, &str); 7] = [
+    (
+        "JsonLoginTest",
+        include_str!("../data/functional/JsonLoginTest.json"),
+    ),
     (
         "MissingUserProviderTest",
         include_str!("../data/functional/MissingUserProviderTest.json"),

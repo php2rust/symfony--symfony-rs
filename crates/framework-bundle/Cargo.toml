@@ -58,7 +58,9 @@ symfony-form = { path = "../form", features = ["dependency-injection", "data-col
 symfony-validator = { path = "../validator", features = ["dependency-injection", "property-info", "console", "data-collector", "http-kernel"] }
 # The property-info compiler passes and the constructors of its services.
 symfony-property-info = { path = "../property-info", features = ["dependency-injection"] }
-symfony-serializer = { path = "../serializer", features = ["dependency-injection", "yaml", "http-kernel"] }
+# The serializer services, and for a debug kernel the data collector and
+# traceable services of serializer_debug.php.
+symfony-serializer = { path = "../serializer", features = ["data-collector", "dependency-injection", "yaml", "http-kernel"] }
 symfony-yaml = { path = "../yaml", features = ["console"] }
 # The cache warmers' ArrayAdapter pool (Psr\Cache errors).
 psr-cache = { workspace = true }
