@@ -19,12 +19,15 @@
 //!
 //! Upstream: none
 
+mod authentication_listeners;
 mod authenticators;
 mod bridge;
 mod data_collector;
 pub mod expression;
 pub mod lazy;
+mod logout;
 pub mod object;
+mod remember_me;
 pub mod request_matchers;
 pub mod router;
 
@@ -461,11 +464,37 @@ const TOKEN_STORAGE_METHODS: &[object::Method<TokenStorage>] = &[
     }),
 ];
 
-const LOGOUT_URL_GENERATOR_METHODS: &[object::Method<LogoutUrlGenerator>] =
-    &[("reset", |generator, _| {
+const LOGOUT_URL_GENERATOR_METHODS: &[object::Method<LogoutUrlGenerator>] = &[
+    ("reset", |generator, _| {
         generator.reset();
         Ok(Value::Null)
-    })];
+    }),
+    ("registerListener", |generator, arguments| {
+        let string = |n: usize| {
+            arguments
+                .get(n)
+                .and_then(Value::to_php_string)
+                .map(|s| s.to_string_lossy().into_owned())
+        };
+        let key = string(0).unwrap_or_default();
+        let logout_path = string(1).unwrap_or_default();
+        let csrf_token_id = string(2);
+        let csrf_parameter = string(3);
+        let csrf_token_manager = arguments
+            .get(4)
+            .and_then(symfony_security_csrf::values::token_manager_of);
+        let context = string(5);
+        generator.register_listener(
+            &key,
+            &logout_path,
+            csrf_token_id.as_deref(),
+            csrf_parameter.as_deref(),
+            csrf_token_manager,
+            context.as_deref(),
+        );
+        Ok(Value::Null)
+    }),
+];
 
 const TRACEABLE_ACCESS_DECISION_MANAGER_METHODS: &[object::Method<
     TraceableAccessDecisionManager,
@@ -512,6 +541,9 @@ fn session_tracker_enabler(
 pub fn register_classes(registry: &mut ClassRegistry) {
     authenticators::register_classes(registry);
     data_collector::register_classes(registry);
+    logout::register_classes(registry);
+    authentication_listeners::register_classes(registry);
+    remember_me::register_classes(registry);
     request_matchers::register_classes(registry);
     expression::register_classes(registry);
     // security-core's exceptions, as the kernel's browser passes them on
@@ -1221,13 +1253,14 @@ fn register_bundle_classes(registry: &mut ClassRegistry) {
                 "Symfony\\Component\\Security\\Http\\Firewall\\ExceptionListener",
                 ServiceObject::<dyn RegisteredListener>::of,
             )?;
-            let logout = argument(arguments, 2, "logoutListener");
-            if !logout.is_null() {
-                return Err(Error::new(
-                    ErrorKind::Other("LogicException".to_owned()),
-                    format!("{class}: a logout listener is not ported."),
-                ));
-            }
+            let logout = optional(
+                arguments,
+                class,
+                2,
+                "logoutListener",
+                "Symfony\\Component\\Security\\Http\\Firewall\\LogoutListener",
+                listener_of,
+            )?;
             let config = optional(
                 arguments,
                 class,
@@ -1246,12 +1279,18 @@ fn register_bundle_classes(registry: &mut ClassRegistry) {
                     "Symfony\\Component\\Security\\Core\\Authentication\\Token\\Storage\\TokenStorage",
                     ServiceObject::<TokenStorage>::of,
                 )?;
-                LazyFirewallContext::lazy(factory, exception_listener, None, config, token_storage)
+                LazyFirewallContext::lazy(
+                    factory,
+                    exception_listener,
+                    logout,
+                    config,
+                    token_storage,
+                )
             } else {
                 Arc::new(FirewallContext::lazy(
                     factory,
                     exception_listener,
-                    None,
+                    logout,
                     config,
                 ))
             };

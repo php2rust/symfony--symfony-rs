@@ -20,6 +20,7 @@ pub mod dependency_injection;
 pub mod event_listener;
 pub mod login_link;
 mod php;
+pub mod remember_me;
 pub mod resources;
 pub mod routing;
 pub mod security;

@@ -50,7 +50,7 @@ EventListener/FirewallListener.php	FirewallListener	45	ported	crates/security-bu
 EventListener/VoteListener.php	VoteListener	19	ported	crates/security-bundle/src/event_listener/vote_listener.rs
 LoginLink/FirewallAwareLoginLinkHandler.php	FirewallAwareLoginLinkHandler	28	ported	crates/security-bundle/src/login_link/firewall_aware_login_link_handler.rs
 RememberMe/DecoratedRememberMeHandler.php	DecoratedRememberMeHandler	23	pending	
-RememberMe/FirewallAwareRememberMeHandler.php	FirewallAwareRememberMeHandler	31	pending	
+RememberMe/FirewallAwareRememberMeHandler.php	FirewallAwareRememberMeHandler	31	ported	crates/security-bundle/src/remember_me/firewall_aware_remember_me_handler.rs
 Resources/config/collectors.php	-	20	ported	crates/security-bundle/src/resources/config/collectors.rs
 Resources/config/console.php	-	12	ported	crates/security-bundle/src/resources/config/console.rs
 Resources/config/debug_console.php	-	15	ported	crates/security-bundle/src/resources/config/debug_console.rs

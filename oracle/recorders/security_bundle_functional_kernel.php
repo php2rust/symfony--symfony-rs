@@ -20,7 +20,18 @@
 // - "EventAliasTest": config.yml, and TestSubscriber's calledMethods
 //   after testAliasedEvents()'s dispatches;
 // - "FirewallEntryPointTest": config_form_login.yml, and the response
-//   of its request.
+//   of its request;
+// - "LogoutTest" and "RememberMeCookieTest": their tests as scenarios
+//   (below).
+//
+// A scenario is a test's steps on a client of its own (createClient()
+// with the scenario's root config, so a fresh kernel). A step is one of:
+// ['request', method, path, parameters, server]; ['cookie', name, value,
+// seconds until it expires, path, domain] (a cookie set in the client's
+// jar); ['disable_reboot']; ['csrf_set', id, value] and ['csrf_has', id]
+// (the CSRF token storage, from a listener of a request to
+// /not-existent, as LogoutTest::callInRequestContext() does);
+// ['jar_get', name] (whether the jar has the cookie).
 // (scripts/record.sh security-bundle-functional-kernel)
 //
 // The checkout is mounted read-only and the kernel writes
@@ -40,7 +51,9 @@
 //   booted container holds (public, then private) and what the test
 //   case's steps gave ("requests": per request [method, path, status,
 //   content, location] or [method, path, exception chain as [class,
-//   message] pairs]).
+//   message] pairs]), and per scenario the result of each step (a
+//   request: [status, content, location, the response's cookies as
+//   [name, value, path, domain, secure, httpOnly, sameSite]]).
 //
 // Paths are written from ROOT: upstream/ is ROOT/vendor, the copied app
 // directory ROOT/project, the kernels' var directory ROOT/var.
@@ -79,6 +92,48 @@ $cases = [
         'kernels' => ['config_form_login.yml' => ['config_form_login.yml', false]],
         'requests' => [['GET', '/secure/resource', []]],
     ],
+    'LogoutTest' => [
+        'scenarios' => [
+            'testCsrfTokensAreClearedOnLogout' => ['LogoutWithoutSessionInvalidation', 'config.yml', [
+                ['disable_reboot'],
+                ['request', 'POST', '/login', ['_username' => 'johannes', '_password' => 'test'], []],
+                ['csrf_set', 'foo', 'bar'],
+                ['request', 'GET', '/logout', [], []],
+                ['csrf_has', 'foo'],
+            ]],
+            'testAccessControlDoesNotApplyOnLogout' => ['Logout', 'config_access.yml', [
+                ['request', 'POST', '/login', ['_username' => 'johannes', '_password' => 'test'], []],
+                ['request', 'GET', '/logout', [], []],
+            ]],
+            'testCookieClearingOnLogout' => ['Logout', 'config_cookie_clearing.yml', [
+                ['cookie', 'flavor', 'chocolate', 86400, null, 'localhost'],
+                ['request', 'POST', '/login', ['_username' => 'johannes', '_password' => 'test'], []],
+                ['request', 'GET', '/logout', [], []],
+                ['jar_get', 'flavor'],
+            ]],
+            'testEnabledCsrf' => ['Logout', 'config_csrf_enabled.yml', [
+                ['cookie', 'flavor', 'chocolate', 86400, null, 'somedomain'],
+                ['request', 'POST', '/login', ['_username' => 'johannes', '_password' => 'test'], []],
+                ['request', 'GET', '/logout', [], []],
+            ]],
+        ],
+    ],
+    'RememberMeCookieTest' => [
+        'scenarios' => [
+            'testSessionRememberMeSecureCookieFlagAuto https' => ['RememberMeCookie', 'config.yml', [
+                ['request', 'POST', '/login', ['_username' => 'test', '_password' => 'test'], ['HTTPS' => 1]],
+            ]],
+            'testSessionRememberMeSecureCookieFlagAuto http' => ['RememberMeCookie', 'config.yml', [
+                ['request', 'POST', '/login', ['_username' => 'test', '_password' => 'test'], ['HTTPS' => 0]],
+            ]],
+            'testRememberMeCookieDefaults https' => ['RememberMeCookie', 'config_defaults.yml', [
+                ['request', 'POST', '/login', ['_username' => 'test', '_password' => 'test'], ['HTTPS' => 1]],
+            ]],
+            'testRememberMeCookieDefaults http' => ['RememberMeCookie', 'config_defaults.yml', [
+                ['request', 'POST', '/login', ['_username' => 'test', '_password' => 'test'], ['HTTPS' => 0]],
+            ]],
+        ],
+    ],
 ];
 $testClass = $argv[1] ?? '';
 if (!isset($cases[$testClass])) {
@@ -86,7 +141,6 @@ if (!isset($cases[$testClass])) {
     exit(1);
 }
 $case = $cases[$testClass];
-$testCase = $case['test_case'];
 
 $versions = upstream_install('symfony/security-bundle', ['symfony/framework-bundle', 'symfony/form', 'symfony/validator', 'symfony/security-csrf', 'symfony/asset', 'symfony/browser-kit', 'symfony/yaml', ...($case['requires'] ?? [])]);
 
@@ -95,12 +149,15 @@ $fs = new Filesystem();
 $fs->copy(FUNCTIONAL.'/app/AppKernel.php', $app.'/AppKernel.php');
 $fs->mirror(FUNCTIONAL.'/app/config', $app.'/config');
 $fs->mirror(FUNCTIONAL.'/app/templates', $app.'/templates');
-$fs->mirror(FUNCTIONAL.'/app/'.$testCase, $app.'/'.$testCase);
+$testCases = array_unique(isset($case['scenarios']) ? array_column($case['scenarios'], 0) : [$case['test_case']]);
+foreach ($testCases as $testCase) {
+    $fs->mirror(FUNCTIONAL.'/app/'.$testCase, $app.'/'.$testCase);
+}
 require $app.'/AppKernel.php';
 
 // AbstractWebTestCase::getVarDir() and the default environment.
 $varDir = 'SB'.$testClass;
-$environment = strtolower($varDir.$testCase);
+$environment = static fn (string $testCase): string => strtolower($varDir.$testCase);
 $tmp = sys_get_temp_dir().'/'.$varDir;
 $root = static fn (string $s): string => str_replace([$tmp, $app, '/work/upstream'], ['ROOT/var', 'ROOT/project', 'ROOT/vendor'], $s);
 
@@ -115,12 +172,75 @@ $chain = static function (Throwable $e) use ($root): array {
 };
 
 $kernels = [];
-foreach ($case['kernels'] as $key => [$rootConfig, $debug]) {
+$scenarios = [];
+foreach ($case['scenarios'] ?? [] as $name => [$testCase, $rootConfig, $steps]) {
+    $_SERVER['APP_RUNTIME_MODE'] = 'web=1';
+    $kernel = new AppKernel($varDir, $testCase, $rootConfig, $environment($testCase), false);
+    $kernel->boot();
+    $client = $kernel->getContainer()->get('test.client');
+    $results = [];
+    foreach ($steps as $step) {
+        switch ($step[0]) {
+            case 'disable_reboot':
+                $client->disableReboot();
+                $results[] = null;
+                break;
+            case 'cookie':
+                $client->getCookieJar()->set(new Symfony\Component\BrowserKit\Cookie($step[1], $step[2], (string) (time() + $step[3]), $step[4], $step[5]));
+                $results[] = null;
+                break;
+            case 'jar_get':
+                $results[] = null !== $client->getCookieJar()->get($step[1]);
+                break;
+            case 'csrf_set':
+            case 'csrf_has':
+                $result = null;
+                $dispatcher = $client->getContainer()->get(Symfony\Component\EventDispatcher\EventDispatcherInterface::class);
+                $listener = static function ($event) use ($client, $step, &$result) {
+                    $storage = $client->getContainer()->get('security.csrf.token_storage');
+                    if ('csrf_set' === $step[0]) {
+                        $storage->setToken($step[1], $step[2]);
+                    } else {
+                        $result = $storage->hasToken($step[1]);
+                    }
+                    $event->setResponse(new Symfony\Component\HttpFoundation\Response(''));
+                    $event->stopPropagation();
+                };
+                $dispatcher->addListener('kernel.request', $listener);
+                try {
+                    $client->request('GET', '/not-existent');
+                } finally {
+                    $dispatcher->removeListener('kernel.request', $listener);
+                }
+                $results[] = $result;
+                break;
+            case 'request':
+                try {
+                    $client->request($step[1], $step[2], $step[3], [], $step[4]);
+                    $response = $client->getResponse();
+                    $results[] = [
+                        $response->getStatusCode(),
+                        $response->getContent(),
+                        $response->headers->get('location'),
+                        array_map(static fn ($c) => [$c->getName(), $c->getValue(), $c->getPath(), $c->getDomain(), $c->isSecure(), $c->isHttpOnly(), $c->getSameSite()], $response->headers->getCookies()),
+                    ];
+                } catch (Throwable $e) {
+                    $results[] = $chain($e);
+                }
+                break;
+        }
+    }
+    $scenarios[$name] = $results;
+    $kernel->getContainer()->get('services_resetter');
+    $kernel->shutdown();
+}
+foreach ($case['kernels'] ?? [] as $key => [$rootConfig, $debug]) {
+    $testCase = $case['test_case'];
     // WebTestCase::createClient() runs the kernel in web mode.
     if (isset($case['requests'])) {
         $_SERVER['APP_RUNTIME_MODE'] = 'web=1';
     }
-    $kernel = new AppKernel($varDir, $testCase, $rootConfig, $environment, $debug);
+    $kernel = new AppKernel($varDir, $testCase, $rootConfig, $environment($testCase), $debug);
     $kernel->boot();
     $container = $kernel->getContainer();
     $property = static fn (string $name): array => array_keys((new ReflectionProperty(Container::class, $name))->getValue($container));
@@ -165,4 +285,5 @@ echo json_encode([
     )),
     'functions' => get_defined_functions()['internal'],
     'kernels' => $kernels,
+    'scenarios' => $scenarios,
 ], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR), "\n";

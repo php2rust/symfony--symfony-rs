@@ -34,6 +34,7 @@ pub mod request_services;
 pub mod resources;
 pub mod routing;
 pub mod secrets;
+pub mod security_csrf_services;
 pub mod serializer_error_renderer;
 pub mod session_services;
 pub mod string_services;
@@ -73,7 +74,8 @@ fn php_error(message: String) -> Error {
 /// the services of `property_info.php`, `serializer.php` and `validator.php`; `property_info.cache`, a
 /// `PropertyInfoCacheExtractor` over a cache pool of symfony/cache), the
 /// `mime_types` service and `AddMimeTypeGuesserPass`, and the `slugger`
-/// service's locale (`string_services`).
+/// service's locale (`string_services`), and the CSRF services
+/// (`security_csrf_services`).
 /// `FrameworkBundle::build()` gives them to the classes its container's
 /// registry declares.
 pub fn run_time_classes() -> symfony_dependency_injection::class_metadata::ClassRegistry {
@@ -135,6 +137,7 @@ pub fn run_time_classes() -> symfony_dependency_injection::class_metadata::Class
     symfony_mime::dependency_injection::register_classes(&mut registry);
     string_services::register_classes(&mut registry);
     session_services::register_classes(&mut registry);
+    security_csrf_services::register_classes(&mut registry);
     clock_services::register_classes(&mut registry);
     symfony_translation::dependency_injection::register_classes(&mut registry);
     translation::translator_object::register_classes(&mut registry);

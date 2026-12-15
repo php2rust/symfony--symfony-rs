@@ -1,6 +1,7 @@
-//! CSRF tokens and token managers as PHP values: form options and
-//! templates keep these objects (the `csrf_token_manager` option, the
-//! cause of a CSRF form error).
+//! CSRF tokens, token managers, token storages and token generators as
+//! PHP values: form options and templates keep these objects (the
+//! `csrf_token_manager` option, the cause of a CSRF form error), and the
+//! `security.csrf.*` services of a container are these objects.
 //!
 //! Upstream: none
 
@@ -12,6 +13,8 @@ use php_value::{Key, PhpArray, PhpObject, PhpString, Thrown, Value};
 use crate::csrf_token::CsrfToken;
 use crate::csrf_token_manager_interface::{CsrfTokenManagerInterface, CsrfTokenManagerRef};
 use crate::exception::Error;
+use crate::token_generator::TokenGeneratorInterface;
+use crate::token_storage::TokenStorageInterface;
 
 /// `CsrfToken::class`.
 pub const CSRF_TOKEN: &str = "Symfony\\Component\\Security\\Csrf\\CsrfToken";
@@ -180,5 +183,169 @@ impl PhpObject for CsrfTokenManagerObject {
             _ => return None,
         };
         Some(result)
+    }
+}
+
+/// `TokenStorageInterface::class`.
+pub const TOKEN_STORAGE_INTERFACE: &str =
+    "Symfony\\Component\\Security\\Csrf\\TokenStorage\\TokenStorageInterface";
+
+/// `ClearableTokenStorageInterface::class`.
+pub const CLEARABLE_TOKEN_STORAGE_INTERFACE: &str =
+    "Symfony\\Component\\Security\\Csrf\\TokenStorage\\ClearableTokenStorageInterface";
+
+/// `TokenGeneratorInterface::class`.
+pub const TOKEN_GENERATOR_INTERFACE: &str =
+    "Symfony\\Component\\Security\\Csrf\\TokenGenerator\\TokenGeneratorInterface";
+
+/// A CSRF token storage as a PHP object of `class`.
+pub struct TokenStorageObject {
+    class: &'static str,
+    storage: Arc<dyn TokenStorageInterface>,
+}
+
+impl fmt::Debug for TokenStorageObject {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_struct("TokenStorageObject")
+            .field("class", &self.class)
+            .finish_non_exhaustive()
+    }
+}
+
+/// `$storage`, an object of `class`, as a PHP value.
+pub fn token_storage_value(class: &'static str, storage: Arc<dyn TokenStorageInterface>) -> Value {
+    Value::new_object(TokenStorageObject { class, storage })
+}
+
+/// The token storage a PHP value holds ([`token_storage_value`]).
+pub fn token_storage_of(value: &Value) -> Option<Arc<dyn TokenStorageInterface>> {
+    let object = value.as_object()?.downcast_ref::<TokenStorageObject>()?;
+    Some(Arc::clone(&object.storage))
+}
+
+impl PhpObject for TokenStorageObject {
+    fn class(&self) -> &str {
+        self.class
+    }
+
+    fn properties(&self) -> PhpArray {
+        PhpArray::new()
+    }
+
+    fn instance_of(&self, class: &str) -> bool {
+        let class = class.trim_start_matches('\\');
+        class.eq_ignore_ascii_case(TOKEN_STORAGE_INTERFACE)
+            || (self.storage.as_clearable().is_some()
+                && class.eq_ignore_ascii_case(CLEARABLE_TOKEN_STORAGE_INTERFACE))
+            || class.eq_ignore_ascii_case(self.class)
+    }
+
+    fn methods(&self) -> Vec<String> {
+        let mut methods = ["getToken", "setToken", "removeToken", "hasToken"]
+            .map(str::to_owned)
+            .to_vec();
+        if self.storage.as_clearable().is_some() {
+            methods.push("clear".to_owned());
+        }
+        methods
+    }
+
+    fn call_method(&self, name: &str, arguments: &[Value]) -> Option<Result<Value, Thrown>> {
+        let storage = &*self.storage;
+        let result = match name.to_ascii_lowercase().as_str() {
+            "gettoken" => string_argument(arguments, 0).and_then(|id| {
+                storage
+                    .get_token(&id)
+                    .map(Value::from)
+                    .map_err(|e| thrown(&e))
+            }),
+            "settoken" => string_argument(arguments, 0).and_then(|id| {
+                let token = arguments
+                    .get(1)
+                    .and_then(Value::to_php_string)
+                    .map_or_else(String::new, |s| s.to_string_lossy().into_owned());
+                storage
+                    .set_token(&id, &token)
+                    .map(|()| Value::Null)
+                    .map_err(|e| thrown(&e))
+            }),
+            "removetoken" => string_argument(arguments, 0).and_then(|id| {
+                storage
+                    .remove_token(&id)
+                    .map(|value| value.map_or(Value::Null, Value::from))
+                    .map_err(|e| thrown(&e))
+            }),
+            "hastoken" => string_argument(arguments, 0).and_then(|id| {
+                storage
+                    .has_token(&id)
+                    .map(Value::Bool)
+                    .map_err(|e| thrown(&e))
+            }),
+            "clear" => storage
+                .as_clearable()?
+                .clear()
+                .map(|()| Value::Null)
+                .map_err(|e| thrown(&e)),
+            _ => return None,
+        };
+        Some(result)
+    }
+}
+
+/// A CSRF token generator as a PHP object of `class`.
+pub struct TokenGeneratorObject {
+    class: &'static str,
+    generator: Arc<dyn TokenGeneratorInterface>,
+}
+
+impl fmt::Debug for TokenGeneratorObject {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_struct("TokenGeneratorObject")
+            .field("class", &self.class)
+            .finish_non_exhaustive()
+    }
+}
+
+/// `$generator`, an object of `class`, as a PHP value.
+pub fn token_generator_value(
+    class: &'static str,
+    generator: Arc<dyn TokenGeneratorInterface>,
+) -> Value {
+    Value::new_object(TokenGeneratorObject { class, generator })
+}
+
+/// The token generator a PHP value holds ([`token_generator_value`]).
+pub fn token_generator_of(value: &Value) -> Option<Arc<dyn TokenGeneratorInterface>> {
+    let object = value.as_object()?.downcast_ref::<TokenGeneratorObject>()?;
+    Some(Arc::clone(&object.generator))
+}
+
+impl PhpObject for TokenGeneratorObject {
+    fn class(&self) -> &str {
+        self.class
+    }
+
+    fn properties(&self) -> PhpArray {
+        PhpArray::new()
+    }
+
+    fn instance_of(&self, class: &str) -> bool {
+        let class = class.trim_start_matches('\\');
+        class.eq_ignore_ascii_case(TOKEN_GENERATOR_INTERFACE)
+            || class.eq_ignore_ascii_case(self.class)
+    }
+
+    fn methods(&self) -> Vec<String> {
+        vec!["generateToken".to_owned()]
+    }
+
+    fn call_method(&self, name: &str, arguments: &[Value]) -> Option<Result<Value, Thrown>> {
+        let _ = arguments;
+        name.eq_ignore_ascii_case("generateToken").then(|| {
+            self.generator
+                .generate_token()
+                .map(Value::from)
+                .map_err(|e| thrown(&e))
+        })
     }
 }

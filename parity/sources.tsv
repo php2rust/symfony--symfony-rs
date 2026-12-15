@@ -3983,6 +3983,7 @@ crates/security-bundle/src/dependency_injection/security_extension.rs	symfony/se
 crates/security-bundle/src/event_listener/firewall_listener.rs	symfony/security-bundle	EventListener/FirewallListener.php	31993005911620056ea14e282b9c5cb11223ea6c
 crates/security-bundle/src/event_listener/vote_listener.rs	symfony/security-bundle	EventListener/VoteListener.php	31993005911620056ea14e282b9c5cb11223ea6c
 crates/security-bundle/src/login_link/firewall_aware_login_link_handler.rs	symfony/security-bundle	LoginLink/FirewallAwareLoginLinkHandler.php	31993005911620056ea14e282b9c5cb11223ea6c
+crates/security-bundle/src/remember_me/firewall_aware_remember_me_handler.rs	symfony/security-bundle	RememberMe/FirewallAwareRememberMeHandler.php	31993005911620056ea14e282b9c5cb11223ea6c
 crates/security-bundle/src/resources/config/collectors.rs	symfony/security-bundle	Resources/config/collectors.php	31993005911620056ea14e282b9c5cb11223ea6c
 crates/security-bundle/src/resources/config/console.rs	symfony/security-bundle	Resources/config/console.php	31993005911620056ea14e282b9c5cb11223ea6c
 crates/security-bundle/src/resources/config/debug_console.rs	symfony/security-bundle	Resources/config/debug_console.php	31993005911620056ea14e282b9c5cb11223ea6c
@@ -4042,7 +4043,9 @@ crates/security-bundle/tests/functional/bundles.rs	symfony/security-bundle	Tests
 crates/security-bundle/tests/functional/bundles.rs	symfony/security-bundle	Tests/Functional/Bundle/FirewallEntryPointBundle/Security/EntryPointStub.php	31993005911620056ea14e282b9c5cb11223ea6c
 crates/security-bundle/tests/functional/event_alias_test.rs	symfony/security-bundle	Tests/Functional/EventAliasTest.php	31993005911620056ea14e282b9c5cb11223ea6c
 crates/security-bundle/tests/functional/firewall_entry_point_test.rs	symfony/security-bundle	Tests/Functional/FirewallEntryPointTest.php	31993005911620056ea14e282b9c5cb11223ea6c
+crates/security-bundle/tests/functional/logout_test.rs	symfony/security-bundle	Tests/Functional/LogoutTest.php	31993005911620056ea14e282b9c5cb11223ea6c
 crates/security-bundle/tests/functional/missing_user_provider_test.rs	symfony/security-bundle	Tests/Functional/MissingUserProviderTest.php	31993005911620056ea14e282b9c5cb11223ea6c
+crates/security-bundle/tests/functional/remember_me_cookie_test.rs	symfony/security-bundle	Tests/Functional/RememberMeCookieTest.php	31993005911620056ea14e282b9c5cb11223ea6c
 crates/security-bundle/tests/login_link/firewall_aware_login_link_handler_test.rs	symfony/security-bundle	Tests/LoginLink/FirewallAwareLoginLinkHandlerTest.php	31993005911620056ea14e282b9c5cb11223ea6c
 crates/security-bundle/tests/main_configuration_test.rs	symfony/security-bundle	Tests/DependencyInjection/MainConfigurationTest.php	31993005911620056ea14e282b9c5cb11223ea6c
 crates/security-bundle/tests/routing/logout_route_loader_test.rs	symfony/security-bundle	Tests/Routing/LogoutRouteLoaderTest.php	31993005911620056ea14e282b9c5cb11223ea6c
