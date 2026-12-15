@@ -114,6 +114,12 @@ fn constructor(class: &str) -> Option<TypeConstructor> {
         .copied()
 }
 
+/// `class_exists($class) && is_subclass_of($class, FormTypeInterface::class)`:
+/// a ported core type or a registered type class.
+pub fn is_type_class(class: &str) -> bool {
+    constructor(class).is_some()
+}
+
 /// `FormRegistry`: resolves the form types of its extensions.
 pub struct FormRegistry {
     extensions: Vec<FormExtensionRef>,

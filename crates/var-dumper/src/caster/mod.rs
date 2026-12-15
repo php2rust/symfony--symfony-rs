@@ -18,6 +18,7 @@ pub mod exception_caster;
 pub mod frame_stub;
 pub mod img_stub;
 pub mod link_stub;
+pub mod reflection_caster;
 pub mod resource_caster;
 pub mod scalar_stub;
 pub mod stub_caster;

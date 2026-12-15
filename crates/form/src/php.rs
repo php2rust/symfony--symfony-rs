@@ -233,6 +233,38 @@ const INTERNAL_CLASSES: &[&str] = &[
     "Stringable",
 ];
 
+/// The PHP declaration of a closure of symfony/form: created in
+/// `called_class`, declared in the package's `file` from `start` to `end`
+/// line, with the `(type, name)` parameters (an empty type for an untyped
+/// parameter). `debug:form` shows it.
+pub fn closure_declaration(
+    called_class: &str,
+    file: &str,
+    (start, end): (i64, i64),
+    parameters: &[(&str, &str)],
+) -> symfony_options_resolver::ClosureDeclaration {
+    let mut function = php_value::reflection::MethodInfo::new("{closure}");
+    for (ty, name) in parameters {
+        let parameter = php_value::reflection::ParameterInfo::new(name);
+        function = function.parameter(if ty.is_empty() {
+            parameter
+        } else {
+            parameter.typed(ty)
+        });
+    }
+    symfony_options_resolver::ClosureDeclaration {
+        function,
+        called_class: Some(called_class.to_owned()),
+        file: format!("symfony/form/{file}"),
+        start_line: start,
+        end_line: end,
+    }
+}
+
+/// `Symfony\Component\OptionsResolver\Options`, the type of a closure's
+/// first parameter.
+pub const OPTIONS: &str = "Symfony\\Component\\OptionsResolver\\Options";
+
 /// Declares a class (or interface) for [`class_exists`]: data classes
 /// and form types are classes the program declares.
 pub fn declare_class(class: &str) {

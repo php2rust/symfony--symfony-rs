@@ -4,7 +4,8 @@
 //!
 //! The declaring file and line come from [`crate::reflection`]. A
 //! callable's signature (`ReflectionCaster::getSignature()`) is not added,
-//! and `wrapCallable()` is not ported: `ReflectionCaster` is not ported.
+//! and `wrapCallable()` is not ported: of `ReflectionCaster`, only
+//! `castClosure()` is ported.
 //!
 //! Upstream: symfony/var-dumper Caster/ClassStub.php
 
