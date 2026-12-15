@@ -5,6 +5,8 @@
 //!
 //! Upstream: symfony/security-core Authorization/Voter/VoterInterface.php Authorization/Voter/CacheableVoterInterface.php Authorization/Voter/Vote.php
 
+use std::sync::Arc;
+
 use php_value::{PhpArray, Value};
 
 use crate::authentication::token::TokenRef;
@@ -65,6 +67,11 @@ pub trait VoterInterface: Send + Sync {
     /// `$voter instanceof \Stringable ? (string) $voter :
     /// get_debug_type($voter)`, for `Vote::$voter`.
     fn name(&self) -> String;
+
+    /// `$voter->getDecoratedVoter()` when the voter is a `TraceableVoter`.
+    fn decorated_voter(&self) -> Option<&Arc<dyn VoterInterface>> {
+        None
+    }
 }
 
 /// `interface CacheableVoterInterface extends VoterInterface`.

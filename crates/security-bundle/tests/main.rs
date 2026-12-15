@@ -11,7 +11,10 @@
 // The recorders' dump of a container, shared with symfony-framework-bundle's
 // tests.
 mod abstract_factory_test;
+mod cache_warmer;
+mod command;
 mod compiler;
+mod data_collector;
 mod debug;
 #[path = "../../framework-bundle/tests/dump.rs"]
 mod dump;
@@ -20,6 +23,7 @@ mod extension_recorded;
 mod in_memory_factory_test;
 mod login_link;
 mod main_configuration_test;
+mod passes_recorded;
 mod routing;
 mod security;
 mod security_test;

@@ -1,0 +1,623 @@
+//! Port of Symfony\Bundle\SecurityBundle\DataCollector\SecurityDataCollector.php:
+//! the token, roles, voters, decisions and firewall of a request, for the
+//! profiler.
+//!
+//! The data is PHP's array (`$this->data`): the getters give the values
+//! of that array, which `lateCollect()` turns into a `Data` (as
+//! `cloneVar()` does). The listeners and the authenticators info are kept
+//! as their Rust types, beside the array.
+//!
+//! The access decision manager is a [`TraceableAccessDecisions`] (the
+//! `instanceof TraceableAccessDecisionManager` branch): pass `None` for a
+//! manager that is not traceable. The firewall config is read only from
+//! the bundle's [`FirewallMap`] (`instanceof FirewallMap`). PHP lets an
+//! exception of the token storage or of the firewall map leave
+//! `collect()`; here `collect()` cannot fail, so such an exception is
+//! read as no token and no firewall config.
+//!
+//! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
+//!
+//! Upstream: symfony/security-bundle DataCollector/SecurityDataCollector.php
+
+use std::sync::Arc;
+
+use php_value::{Handle, Key, PhpArray, PhpString, Value};
+use symfony_http_foundation::cookie::{Cookie, Options};
+use symfony_http_foundation::header_bag::ClearCookie;
+use symfony_http_foundation::request::Request;
+use symfony_http_foundation::request_stack::RequestHandle;
+use symfony_http_foundation::response::Response;
+use symfony_http_kernel::data_collector::{
+    DataCollector, DataCollectorInterface, LateDataCollectorInterface,
+};
+use symfony_http_kernel::exception::Throwable;
+use symfony_http_kernel::profiler::ProfiledCollector;
+use symfony_security_core::authentication::token::storage::token_storage::TokenStorageInterface;
+use symfony_security_core::authentication::token::switch_user_token::SwitchUserToken;
+use symfony_security_core::authentication::token::token_interface::token_value;
+use symfony_security_core::authorization::TraceableAccessDecisionManager;
+use symfony_security_core::authorization::traceable_access_decision_manager::DecisionLog;
+use symfony_security_core::authorization::voter::voter_interface::VoterInterface;
+use symfony_security_core::role::RoleHierarchyInterface;
+use symfony_security_http::authenticator::debug::traceable_authenticator::TraceableAuthenticatorInfo;
+use symfony_security_http::firewall::switch_user_listener::SwitchUserListener;
+use symfony_security_http::logout::LogoutUrlGenerator;
+use symfony_var_dumper::Data;
+use symfony_var_dumper::caster::class_stub;
+
+use crate::debug::TraceableFirewallListener;
+use crate::debug::wrapped_lazy_listener::ListenerInfo;
+use crate::event_listener::firewall_listener::Map;
+
+/// What the collector reads of a `TraceableAccessDecisionManager`.
+pub trait TraceableAccessDecisions: Send + Sync {
+    /// `getStrategy()`.
+    fn get_strategy(&self) -> String;
+
+    /// `getVoters()`.
+    fn get_voters(&self) -> Vec<Arc<dyn VoterInterface>>;
+
+    /// `getDecisionLog()`.
+    fn get_decision_log(&self) -> Vec<DecisionLog>;
+}
+
+impl TraceableAccessDecisions for TraceableAccessDecisionManager {
+    fn get_strategy(&self) -> String {
+        Self::get_strategy(self)
+    }
+
+    fn get_voters(&self) -> Vec<Arc<dyn VoterInterface>> {
+        Self::get_voters(self)
+    }
+
+    fn get_decision_log(&self) -> Vec<DecisionLog> {
+        Self::get_decision_log(self)
+    }
+}
+
+/// `new ClassStub($class)`.
+fn class_stub(class: &str) -> Value {
+    class_stub::new(class).to_value()
+}
+
+fn string_list(values: &[String]) -> Value {
+    Value::Array(PhpArray::list(
+        values.iter().map(|v| Value::from(v.as_str())),
+    ))
+}
+
+fn optional(value: Option<&str>) -> Value {
+    value.map_or(Value::Null, Value::from)
+}
+
+/// `final class SecurityDataCollector extends DataCollector implements
+/// LateDataCollectorInterface`.
+#[derive(Clone)]
+pub struct SecurityDataCollector {
+    base: DataCollector,
+    token_storage: Option<Arc<dyn TokenStorageInterface>>,
+    role_hierarchy: Option<Arc<dyn RoleHierarchyInterface>>,
+    logout_url_generator: Option<Arc<LogoutUrlGenerator>>,
+    access_decision_manager: Option<Arc<dyn TraceableAccessDecisions>>,
+    firewall_map: Option<Map>,
+    firewall: Option<Arc<TraceableFirewallListener>>,
+    /// `$this->data['listeners']`.
+    listeners: Vec<ListenerInfo>,
+    /// `$this->data['authenticators']`.
+    authenticators: Vec<TraceableAuthenticatorInfo>,
+}
+
+impl std::fmt::Debug for SecurityDataCollector {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("SecurityDataCollector")
+            .field("data", &self.base.data)
+            .finish_non_exhaustive()
+    }
+}
+
+impl SecurityDataCollector {
+    /// `SecurityDataCollector::class`.
+    pub const CLASS: &'static str =
+        "Symfony\\Bundle\\SecurityBundle\\DataCollector\\SecurityDataCollector";
+
+    /// `new SecurityDataCollector($tokenStorage, $roleHierarchy,
+    /// $logoutUrlGenerator, $accessDecisionManager, $firewallMap,
+    /// $firewall)`.
+    pub fn new(
+        token_storage: Option<Arc<dyn TokenStorageInterface>>,
+        role_hierarchy: Option<Arc<dyn RoleHierarchyInterface>>,
+        logout_url_generator: Option<Arc<LogoutUrlGenerator>>,
+        access_decision_manager: Option<Arc<dyn TraceableAccessDecisions>>,
+        firewall_map: Option<Map>,
+        firewall: Option<Arc<TraceableFirewallListener>>,
+    ) -> Self {
+        Self {
+            base: DataCollector::new(),
+            token_storage,
+            role_hierarchy,
+            logout_url_generator,
+            access_decision_manager,
+            firewall_map,
+            firewall,
+            listeners: Vec::new(),
+            authenticators: Vec::new(),
+        }
+    }
+
+    /// The data of a collector that has no token.
+    fn without_token(&self, enabled: bool) -> PhpArray {
+        let mut data = PhpArray::new();
+        data.insert("enabled", Value::Bool(enabled));
+        data.insert("authenticated", Value::Bool(false));
+        data.insert("impersonated", Value::Bool(false));
+        data.insert("impersonator_user", Value::Null);
+        data.insert("impersonation_exit_path", Value::Null);
+        data.insert("token", Value::Null);
+        data.insert("token_class", Value::Null);
+        data.insert("logout_url", Value::Null);
+        data.insert("user", Value::from(""));
+        data.insert("roles", Value::Array(PhpArray::new()));
+        data.insert("inherited_roles", Value::Array(PhpArray::new()));
+        data.insert(
+            "supports_role_hierarchy",
+            Value::Bool(self.role_hierarchy.is_some()),
+        );
+        data
+    }
+
+    fn token_data(&self) -> PhpArray {
+        let Some(token_storage) = &self.token_storage else {
+            return self.without_token(false);
+        };
+        let Ok(Some(token)) = token_storage.get_token() else {
+            return self.without_token(true);
+        };
+
+        let mut inherited_roles: Vec<String> = Vec::new();
+        let assigned_roles = token.get_role_names();
+
+        let impersonator_user = (&*token as &dyn php_value::PhpObject)
+            .downcast_ref::<SwitchUserToken>()
+            .map(|token| token.get_original_token().get_user_identifier());
+
+        if let Some(role_hierarchy) = &self.role_hierarchy {
+            for role in role_hierarchy.get_reachable_role_names(&assigned_roles) {
+                // in_array() and array_unique()
+                if !assigned_roles.contains(&role) && !inherited_roles.contains(&role) {
+                    inherited_roles.push(role);
+                }
+            }
+        }
+
+        let mut logout_url = Value::Null;
+        if let Some(generator) = &self.logout_url_generator
+            && let Some(firewall_name) = token.firewall_name()
+        {
+            // fail silently when the logout URL cannot be generated
+            if let Ok(url) = generator.get_logout_path(Some(&firewall_name)) {
+                logout_url = Value::String(url);
+            }
+        }
+
+        let mut data = PhpArray::new();
+        data.insert("enabled", Value::Bool(true));
+        data.insert("authenticated", Value::Bool(token.get_user().is_some()));
+        data.insert("impersonated", Value::Bool(impersonator_user.is_some()));
+        data.insert("impersonator_user", optional(impersonator_user.as_deref()));
+        data.insert("impersonation_exit_path", Value::Null);
+        data.insert("token", token_value(&token));
+        data.insert("token_class", class_stub(token.class()));
+        data.insert("logout_url", logout_url);
+        data.insert("user", Value::from(token.get_user_identifier()));
+        data.insert("roles", string_list(&assigned_roles));
+        data.insert("inherited_roles", string_list(&inherited_roles));
+        data.insert(
+            "supports_role_hierarchy",
+            Value::Bool(self.role_hierarchy.is_some()),
+        );
+        data
+    }
+
+    fn decision_log_value(log: &DecisionLog) -> Value {
+        let mut entry = PhpArray::new();
+        entry.insert(
+            "attributes",
+            Value::Array(PhpArray::list(log.attributes.iter().cloned())),
+        );
+        entry.insert("object", log.object.clone());
+        if let Some(result) = log.result {
+            entry.insert("result", Value::Bool(result));
+        }
+        let details = log.voter_details.iter().map(|detail| {
+            let mut voter = PhpArray::new();
+            voter.insert("class", class_stub(&detail.voter.name()));
+            // Only displayed for unanimous strategy
+            voter.insert(
+                "attributes",
+                Value::Array(PhpArray::list(detail.attributes.iter().cloned())),
+            );
+            voter.insert("vote", Value::Int(i64::from(detail.vote)));
+            voter.insert("reasons", string_list(&detail.reasons));
+            Value::Array(voter)
+        });
+        entry.insert("voter_details", Value::Array(PhpArray::list(details)));
+        Value::Array(entry)
+    }
+
+    fn collect_decisions(&self, data: &mut PhpArray) {
+        // collect voters and access decision manager information
+        if let Some(manager) = &self.access_decision_manager {
+            data.insert("voter_strategy", Value::from(manager.get_strategy()));
+            let voters = manager.get_voters().into_iter().map(|voter| {
+                let voter = voter.decorated_voter().unwrap_or(&voter);
+                class_stub(&voter.name())
+            });
+            data.insert("voters", Value::Array(PhpArray::list(voters)));
+
+            // collect voter details
+            let decision_log = manager
+                .get_decision_log()
+                .into_iter()
+                .map(|log| Self::decision_log_value(&log));
+            data.insert(
+                "access_decision_log",
+                Value::Array(PhpArray::list(decision_log)),
+            );
+        } else {
+            data.insert("access_decision_log", Value::Array(PhpArray::new()));
+            data.insert("voter_strategy", Value::from("unknown"));
+            data.insert("voters", Value::Array(PhpArray::new()));
+        }
+    }
+
+    fn collect_firewall(data: &mut PhpArray, map: &Map, request: &RequestHandle) {
+        let Map::Bundle(firewall_map) = map else {
+            return;
+        };
+        let Ok(Some(config)) = firewall_map.get_firewall_config(request) else {
+            return;
+        };
+        let mut firewall = PhpArray::new();
+        firewall.insert("name", Value::from(config.get_name()));
+        firewall.insert("request_matcher", optional(config.get_request_matcher()));
+        firewall.insert(
+            "security_enabled",
+            Value::Bool(config.is_security_enabled()),
+        );
+        firewall.insert("stateless", Value::Bool(config.is_stateless()));
+        firewall.insert("provider", optional(config.get_provider()));
+        firewall.insert("context", optional(config.get_context()));
+        firewall.insert("entry_point", optional(config.get_entry_point()));
+        firewall.insert(
+            "access_denied_handler",
+            optional(config.get_access_denied_handler()),
+        );
+        firewall.insert(
+            "access_denied_url",
+            optional(config.get_access_denied_url()),
+        );
+        firewall.insert("user_checker", Value::from(config.get_user_checker()));
+        firewall.insert("authenticators", string_list(config.get_authenticators()));
+        data.insert("firewall", Value::Array(firewall));
+
+        // generate exit impersonation path from current request
+        let impersonated = data
+            .get(&Key::from("impersonated"))
+            .is_some_and(Value::is_truthy);
+        if impersonated && let Some(switch_user) = config.get_switch_user() {
+            let parameter = switch_user
+                .get(&Key::from("parameter"))
+                .and_then(|v| php_value::ops::to_string(v).ok())
+                .unwrap_or_default();
+            let exit_path = request.with_mut(|r| {
+                let mut exit_path = r.get_request_uri().unwrap_or_default().to_vec();
+                let has_query = matches!(r.get_query_string(), Ok(Some(_)));
+                exit_path.push(if has_query { b'&' } else { b'?' });
+                exit_path.extend(php_value::url::urlencode(parameter.as_bytes()));
+                exit_path.push(b'=');
+                exit_path.extend(SwitchUserListener::EXIT_VALUE.as_bytes());
+                exit_path
+            });
+            data.insert(
+                "impersonation_exit_path",
+                Value::String(PhpString::from(exit_path)),
+            );
+        }
+    }
+
+    /// The profile token cookies of a stateful firewall.
+    fn collect_profile_tokens(
+        data: &mut PhpArray,
+        request: &RequestHandle,
+        response: &mut Response,
+    ) {
+        let Some(Value::Array(firewall)) = data.get(&Key::from("firewall")) else {
+            return;
+        };
+        let stateful = firewall
+            .get(&Key::from("stateless"))
+            .is_some_and(|stateless| !stateless.is_truthy());
+        if !stateful {
+            return;
+        }
+        let name = firewall
+            .get(&Key::from("name"))
+            .and_then(|v| php_value::ops::to_string(v).ok())
+            .unwrap_or_default()
+            .to_string_lossy()
+            .into_owned();
+        let auth_cookie_name = format!("{name}_auth_profile_token");
+        let deauth_cookie_name = format!("{name}_deauth_profile_token");
+        let profile_token = response.headers().get("X-Debug-Token", None);
+
+        let (auth, deauth) = request.with(|r| {
+            (
+                r.cookies()
+                    .get(&auth_cookie_name, Value::Null)
+                    .unwrap_or(Value::Null),
+                r.cookies()
+                    .get(&deauth_cookie_name, Value::Null)
+                    .unwrap_or(Value::Null),
+            )
+        });
+        let auth_set = auth.is_truthy();
+        let deauth_set = deauth.is_truthy();
+        data.insert("auth_profile_token", auth);
+        data.insert("deauth_profile_token", deauth);
+
+        let authenticated = data
+            .get(&Key::from("authenticated"))
+            .is_some_and(Value::is_truthy);
+        let cookie = |cookie_name: &str| {
+            Cookie::new(
+                cookie_name,
+                Options {
+                    value: profile_token.clone(),
+                    ..Options::default()
+                },
+            )
+        };
+        if authenticated && !auth_set {
+            if let Ok(cookie) = cookie(&auth_cookie_name) {
+                response.headers_mut().set_cookie(cookie);
+            }
+            data.insert("deauth_profile_token", Value::Null);
+            let _ = response.headers_mut().clear_cookie(
+                &deauth_cookie_name,
+                Some("/"),
+                None,
+                ClearCookie::default(),
+            );
+        } else if !authenticated && !deauth_set {
+            if let Ok(cookie) = cookie(&deauth_cookie_name) {
+                response.headers_mut().set_cookie(cookie);
+            }
+            data.insert("auth_profile_token", Value::Null);
+            let _ = response.headers_mut().clear_cookie(
+                &auth_cookie_name,
+                Some("/"),
+                None,
+                ClearCookie::default(),
+            );
+        }
+    }
+
+    /// `collect($request, $response, $exception)`.
+    fn collect_request(&mut self, request: &RequestHandle, response: &mut Response) {
+        let mut data = self.token_data();
+        self.collect_decisions(&mut data);
+
+        // collect firewall context information
+        data.insert("firewall", Value::Null);
+        if let Some(map) = &self.firewall_map {
+            Self::collect_firewall(&mut data, map, request);
+        }
+
+        // collect firewall listeners information
+        self.listeners = self
+            .firewall
+            .as_ref()
+            .map_or_default(|firewall| firewall.get_wrapped_listeners());
+        self.authenticators = self
+            .firewall
+            .as_ref()
+            .map_or_default(|firewall| firewall.get_authenticators_info());
+
+        if !self.listeners.is_empty() {
+            Self::collect_profile_tokens(&mut data, request, response);
+        }
+
+        self.base.data = Value::Array(data);
+    }
+
+    /// `$this->data[$name]`, of the array or of its `Data`.
+    fn field(&self, name: &str) -> Value {
+        let key = Key::from(name);
+        match &self.base.data {
+            Value::Array(data) => data.get(&key).cloned().unwrap_or(Value::Null),
+            value => Data::from_value(value).map_or(Value::Null, |data| data.get(&key)),
+        }
+    }
+
+    fn flag(&self, name: &str) -> bool {
+        self.field(name).is_truthy()
+    }
+
+    fn optional_string(&self, name: &str) -> Option<String> {
+        match self.field(name) {
+            Value::Null => None,
+            value => php_value::ops::to_string(&value)
+                .ok()
+                .map(|s| s.to_string_lossy().into_owned()),
+        }
+    }
+
+    /// `isEnabled()`.
+    pub fn is_enabled(&self) -> bool {
+        self.flag("enabled")
+    }
+
+    /// `getUser()`.
+    pub fn get_user(&self) -> String {
+        self.optional_string("user").unwrap_or_default()
+    }
+
+    /// `getRoles()`: an array, or its `Data` after `lateCollect()`.
+    pub fn get_roles(&self) -> Value {
+        self.field("roles")
+    }
+
+    /// `getInheritedRoles()`.
+    pub fn get_inherited_roles(&self) -> Value {
+        self.field("inherited_roles")
+    }
+
+    /// `supportsRoleHierarchy()`.
+    pub fn supports_role_hierarchy(&self) -> bool {
+        self.flag("supports_role_hierarchy")
+    }
+
+    /// `isAuthenticated()`.
+    pub fn is_authenticated(&self) -> bool {
+        self.flag("authenticated")
+    }
+
+    /// `isImpersonated()`.
+    pub fn is_impersonated(&self) -> bool {
+        self.flag("impersonated")
+    }
+
+    /// `getImpersonatorUser()`.
+    pub fn get_impersonator_user(&self) -> Option<String> {
+        self.optional_string("impersonator_user")
+    }
+
+    /// `getImpersonationExitPath()`.
+    pub fn get_impersonation_exit_path(&self) -> Option<String> {
+        self.optional_string("impersonation_exit_path")
+    }
+
+    /// `getTokenClass()`: a `ClassStub`, its `Data`, or `null`.
+    pub fn get_token_class(&self) -> Value {
+        self.field("token_class")
+    }
+
+    /// `getToken()`.
+    pub fn get_token(&self) -> Value {
+        self.field("token")
+    }
+
+    /// `getLogoutUrl()`.
+    pub fn get_logout_url(&self) -> Option<String> {
+        self.optional_string("logout_url")
+    }
+
+    /// `getVoters()`: the `ClassStub` of each voter, or their `Data`.
+    pub fn get_voters(&self) -> Value {
+        self.field("voters")
+    }
+
+    /// `getVoterStrategy()`.
+    pub fn get_voter_strategy(&self) -> String {
+        self.optional_string("voter_strategy").unwrap_or_default()
+    }
+
+    /// `getAccessDecisionLog()`.
+    pub fn get_access_decision_log(&self) -> Value {
+        self.field("access_decision_log")
+    }
+
+    /// `getFirewall()`.
+    pub fn get_firewall(&self) -> Value {
+        self.field("firewall")
+    }
+
+    /// `getListeners()`.
+    pub fn get_listeners(&self) -> &[ListenerInfo] {
+        &self.listeners
+    }
+
+    /// `getAuthenticators()`.
+    pub fn get_authenticators(&self) -> &[TraceableAuthenticatorInfo] {
+        &self.authenticators
+    }
+
+    /// `getAuthProfileToken()`.
+    pub fn get_auth_profile_token(&self) -> Value {
+        self.field("auth_profile_token")
+    }
+
+    /// `getDeauthProfileToken()`.
+    pub fn get_deauth_profile_token(&self) -> Value {
+        self.field("deauth_profile_token")
+    }
+}
+
+impl DataCollectorInterface for SecurityDataCollector {
+    fn collect(&mut self, request: &Request, response: &Response, _exception: Option<&Throwable>) {
+        let mut response = response.clone();
+        self.collect_request(&Handle::new(request.clone()), &mut response);
+    }
+
+    fn collect_response(
+        &mut self,
+        request: &Request,
+        response: &mut Response,
+        _exception: Option<&Throwable>,
+    ) {
+        self.collect_request(&Handle::new(request.clone()), response);
+    }
+
+    fn collect_handle(
+        &mut self,
+        request: &RequestHandle,
+        response: &mut Response,
+        _exception: Option<&Throwable>,
+    ) {
+        self.collect_request(request, response);
+    }
+
+    fn get_name(&self) -> String {
+        "security".to_owned()
+    }
+
+    fn reset(&mut self) {
+        self.base.data = Value::Array(PhpArray::new());
+        self.listeners.clear();
+        self.authenticators.clear();
+    }
+}
+
+impl LateDataCollectorInterface for SecurityDataCollector {
+    fn late_collect(&mut self) {
+        let data = self.base.data.clone();
+        self.base.data = self.base.clone_var(&data).to_value();
+    }
+}
+
+impl ProfiledCollector for SecurityDataCollector {
+    fn class(&self) -> &str {
+        Self::CLASS
+    }
+
+    fn serialize(&self) -> PhpArray {
+        self.base.serialize()
+    }
+
+    fn clone_collector(&self) -> Box<dyn ProfiledCollector> {
+        Box::new(self.clone())
+    }
+
+    fn late_collect(&mut self) -> bool {
+        LateDataCollectorInterface::late_collect(self);
+        true
+    }
+
+    fn as_any(&self) -> &dyn std::any::Any {
+        self
+    }
+
+    fn as_any_mut(&mut self) -> &mut dyn std::any::Any {
+        self
+    }
+}

@@ -93,6 +93,10 @@ impl LazyFirewallContext {
 }
 
 impl FirewallContextInterface for LazyFirewallContext {
+    fn is_lazy(&self) -> bool {
+        true
+    }
+
     fn get_config(&self) -> Option<Arc<FirewallConfig>> {
         self.parent.get_config()
     }

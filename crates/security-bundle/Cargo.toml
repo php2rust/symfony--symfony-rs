@@ -12,6 +12,10 @@ autotests = false
 name = "integration"
 path = "tests/main.rs"
 
+[features]
+# Command/*: symfony/console is a dev requirement of upstream's bundle.
+console = ["dep:symfony-console"]
+
 [dependencies]
 # PHP values: the processed configuration and service arguments.
 php-value = { workspace = true }
@@ -34,6 +38,12 @@ symfony-event-dispatcher = { path = "../event-dispatcher", features = ["dependen
 symfony-http-foundation = { path = "../http-foundation" }
 # Bundle and BundleSubclass; kernel events of the firewall listener.
 symfony-http-kernel = { path = "../http-kernel" }
+# The data collector's ClassStubs and cloned data.
+symfony-var-dumper = { path = "../var-dumper" }
+# ExpressionCacheWarmer: the security expressions parsed ahead.
+symfony-expression-language = { path = "../expression-language" }
+# The commands (debug:firewall, debug:security:role-hierarchy).
+symfony-console = { workspace = true, optional = true }
 # The token storage of the lazy firewall context; the traceable access
 # decision manager and its votes.
 symfony-security-core = { path = "../security-core", features = ["event-dispatcher", "expression-language", "http-foundation"] }
@@ -56,9 +66,13 @@ twig = { workspace = true }
 # SecurityTest's mock event dispatcher.
 symfony-event-dispatcher-contracts = { path = "../event-dispatcher-contracts" }
 rstest = "0.26.1"
+# The command tests.
+symfony-security-bundle = { path = ".", features = ["console"] }
 # Reading the oracle's vectors (tests/data/extension.json).
 php-value = { workspace = true, features = ["vectors"] }
 serde_json = "1.0.154"
+# The recorded classes of the compiler-pass tests (tests/data/passes.json).
+symfony-dependency-injection = { path = "../dependency-injection", features = ["vectors"] }
 # YamlReferenceDumper, for the reference of the tree.
 symfony-config = { path = "../config", features = ["yaml"] }
 # The deprecation of `erase_credentials`.

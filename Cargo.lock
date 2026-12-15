@@ -4560,6 +4560,7 @@ name = "symfony-security-bundle"
 version = "0.1.0"
 dependencies = [
  "php2rust-regex",
+ "php2rust-symfony-console",
  "php2rust-symfony-deprecation-contracts",
  "php2rust-twig",
  "php2rust-value",
@@ -4571,6 +4572,7 @@ dependencies = [
  "symfony-dependency-injection",
  "symfony-event-dispatcher",
  "symfony-event-dispatcher-contracts",
+ "symfony-expression-language",
  "symfony-finder",
  "symfony-form",
  "symfony-http-foundation",
@@ -4578,10 +4580,12 @@ dependencies = [
  "symfony-password-hasher",
  "symfony-property-access",
  "symfony-routing",
+ "symfony-security-bundle",
  "symfony-security-core",
  "symfony-security-csrf",
  "symfony-security-http",
  "symfony-twig-bridge",
+ "symfony-var-dumper",
 ]
 
 [[package]]

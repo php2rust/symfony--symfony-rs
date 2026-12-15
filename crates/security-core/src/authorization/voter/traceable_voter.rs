@@ -83,6 +83,10 @@ impl VoterInterface for TraceableVoter {
     fn name(&self) -> String {
         TRACEABLE_VOTER.to_owned()
     }
+
+    fn decorated_voter(&self) -> Option<&Arc<dyn VoterInterface>> {
+        Some(&self.voter)
+    }
 }
 
 impl CacheableVoterInterface for TraceableVoter {
