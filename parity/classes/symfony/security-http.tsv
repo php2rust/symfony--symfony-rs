@@ -77,7 +77,7 @@ EventListener/CheckCredentialsListener.php	CheckCredentialsListener	58	ported	cr
 EventListener/CheckRememberMeConditionsListener.php	CheckRememberMeConditionsListener	36	pending	
 EventListener/ClearSiteDataLogoutListener.php	ClearSiteDataLogoutListener	22	pending	
 EventListener/CookieClearingLogoutListener.php	CookieClearingLogoutListener	25	pending	
-EventListener/CsrfProtectionListener.php	CsrfProtectionListener	34	pending	
+EventListener/CsrfProtectionListener.php	CsrfProtectionListener	34	ported	crates/security-http/src/event_listener/csrf_protection_listener.rs
 EventListener/CsrfTokenClearingLogoutListener.php	CsrfTokenClearingLogoutListener	25	pending	
 EventListener/DefaultLogoutListener.php	DefaultLogoutListener	25	pending	
 EventListener/IsCsrfTokenValidAttributeListener.php	IsCsrfTokenValidAttributeListener	77	pending	
@@ -86,7 +86,7 @@ EventListener/LoginThrottlingListener.php	LoginThrottlingListener	62	pending
 EventListener/PasswordMigratingListener.php	PasswordMigratingListener	60	ported	crates/security-http/src/event_listener/password_migrating_listener.rs
 EventListener/RememberMeListener.php	RememberMeListener	46	pending	
 EventListener/SessionLogoutListener.php	SessionLogoutListener	18	pending	
-EventListener/SessionStrategyListener.php	SessionStrategyListener	32	pending	
+EventListener/SessionStrategyListener.php	SessionStrategyListener	32	ported	crates/security-http/src/event_listener/session_strategy_listener.rs
 EventListener/UserCheckerListener.php	UserCheckerListener	37	ported	crates/security-http/src/event_listener/user_checker_listener.rs
 EventListener/UserProviderListener.php	UserProviderListener	23	ported	crates/security-http/src/event_listener/user_provider_listener.rs
 Firewall.php	Firewall	75	ported	crates/security-http/src/firewall/mod.rs
@@ -122,6 +122,6 @@ RememberMe/ResponseListener.php	ResponseListener	23	pending
 RememberMe/SignatureRememberMeHandler.php	SignatureRememberMeHandler	50	pending	
 SecurityEvents.php	SecurityEvents	12	ported	crates/security-http/src/security_events.rs
 SecurityRequestAttributes.php	SecurityRequestAttributes	7	ported	crates/security-http/src/security_request_attributes.rs
-Session/SessionAuthenticationStrategy.php	SessionAuthenticationStrategy	36	pending	
-Session/SessionAuthenticationStrategyInterface.php	SessionAuthenticationStrategyInterface	7	pending	
+Session/SessionAuthenticationStrategy.php	SessionAuthenticationStrategy	36	ported	crates/security-http/src/session/session_authentication_strategy.rs
+Session/SessionAuthenticationStrategyInterface.php	SessionAuthenticationStrategyInterface	7	ported	crates/security-http/src/session/session_authentication_strategy.rs
 Util/TargetPathTrait.php	TargetPathTrait	17	ported	crates/security-http/src/util/target_path_trait.rs

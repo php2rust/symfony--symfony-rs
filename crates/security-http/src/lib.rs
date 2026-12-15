@@ -29,6 +29,7 @@ pub mod logout;
 pub mod parameter_bag_utils;
 pub mod security_events;
 pub mod security_request_attributes;
+pub mod session;
 pub mod util;
 
 pub use firewall::{FIREWALL, Firewall};

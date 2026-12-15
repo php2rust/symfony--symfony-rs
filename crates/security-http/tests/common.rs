@@ -135,3 +135,134 @@ pub fn post_request(uri: &str, parameters: php_value::PhpArray) -> RequestHandle
     request.set_session(mock_session());
     Handle::new(request)
 }
+
+/// `$this->createMock(SessionInterface::class)`: a mock session that
+/// records `migrate()` and `invalidate()` calls; the other methods work
+/// on a mock array session.
+#[derive(Debug)]
+pub struct RecordingSession {
+    inner: Arc<dyn symfony_http_foundation::session::session_interface::SessionInterface>,
+    /// `migrate($destroy)` calls.
+    pub migrations: Mutex<Vec<bool>>,
+    /// `invalidate()` calls.
+    pub invalidations: Mutex<usize>,
+}
+
+impl RecordingSession {
+    pub fn new() -> Arc<Self> {
+        Arc::new(Self {
+            inner: mock_session(),
+            migrations: Mutex::default(),
+            invalidations: Mutex::default(),
+        })
+    }
+}
+
+impl symfony_http_foundation::session::session_interface::SessionInterface for RecordingSession {
+    fn start(&self) -> symfony_http_foundation::exception::Result<bool> {
+        self.inner.start()
+    }
+
+    fn get_id(&self) -> String {
+        self.inner.get_id()
+    }
+
+    fn set_id(&self, id: &str) -> symfony_http_foundation::exception::Result<()> {
+        self.inner.set_id(id)
+    }
+
+    fn get_name(&self) -> String {
+        self.inner.get_name()
+    }
+
+    fn set_name(&self, name: &str) -> symfony_http_foundation::exception::Result<()> {
+        self.inner.set_name(name)
+    }
+
+    fn invalidate(
+        &self,
+        _lifetime: Option<i64>,
+    ) -> symfony_http_foundation::exception::Result<bool> {
+        *self.invalidations.lock().unwrap() += 1;
+        Ok(true)
+    }
+
+    fn migrate(
+        &self,
+        destroy: bool,
+        _lifetime: Option<i64>,
+    ) -> symfony_http_foundation::exception::Result<bool> {
+        self.migrations.lock().unwrap().push(destroy);
+        Ok(true)
+    }
+
+    fn save(&self) -> symfony_http_foundation::exception::Result<()> {
+        self.inner.save()
+    }
+
+    fn has(&self, name: &str) -> symfony_http_foundation::exception::Result<bool> {
+        self.inner.has(name)
+    }
+
+    fn get(&self, name: &str, default: Value) -> symfony_http_foundation::exception::Result<Value> {
+        self.inner.get(name, default)
+    }
+
+    fn set(&self, name: &str, value: Value) -> symfony_http_foundation::exception::Result<()> {
+        self.inner.set(name, value)
+    }
+
+    fn all(&self) -> symfony_http_foundation::exception::Result<php_value::PhpArray> {
+        self.inner.all()
+    }
+
+    fn replace(
+        &self,
+        attributes: &php_value::PhpArray,
+    ) -> symfony_http_foundation::exception::Result<()> {
+        self.inner.replace(attributes)
+    }
+
+    fn remove(&self, name: &str) -> symfony_http_foundation::exception::Result<Value> {
+        self.inner.remove(name)
+    }
+
+    fn clear(&self) -> symfony_http_foundation::exception::Result<()> {
+        self.inner.clear()
+    }
+
+    fn is_started(&self) -> bool {
+        self.inner.is_started()
+    }
+
+    fn register_bag(
+        &self,
+        bag: Arc<dyn symfony_http_foundation::session::session_bag_interface::SessionBagInterface>,
+    ) -> symfony_http_foundation::exception::Result<()> {
+        self.inner.register_bag(bag)
+    }
+
+    fn get_bag(
+        &self,
+        name: &str,
+    ) -> symfony_http_foundation::exception::Result<
+        Arc<dyn symfony_http_foundation::session::session_bag_interface::SessionBagInterface>,
+    > {
+        self.inner.get_bag(name)
+    }
+
+    fn get_metadata_bag(
+        &self,
+    ) -> Arc<symfony_http_foundation::session::storage::metadata_bag::MetadataBag> {
+        self.inner.get_metadata_bag()
+    }
+}
+
+/// `new Request()` with the session.
+pub fn request_with_session(
+    session: Arc<dyn symfony_http_foundation::session::session_interface::SessionInterface>,
+) -> RequestHandle {
+    let request = request();
+    request.with_mut(|r| r.set_session(session));
+    request
+}
