@@ -94,6 +94,8 @@ rstest = "0.26.1"
 php-date = { workspace = true }
 # The `Expression` ids of IsCsrfTokenValidAttributeListenerTest.
 symfony-expression-language = { path = "../expression-language" }
+# The ExpressionVoter of IsGrantedAttributeListenerTest::testAccessDeniedMessages.
+symfony-security-core = { path = "../security-core", features = ["expression-language"] }
 # The translator of JsonLoginAuthenticatorTest.
 symfony-translation = { path = "../translation" }
 symfony-string = { path = "../string" }

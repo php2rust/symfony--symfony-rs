@@ -3,20 +3,31 @@
 //! The fixture controllers (`IsGrantedAttributeWithClosureController`,
 //! `IsGrantedAttributeMethodsWithClosureController`) are [`Controller`]s
 //! with the parameters and attributes reflection gives each action; their
-//! `#[IsGranted]` closures are `\Closure` objects. The mocked
-//! authorization checkers do not call the attribute closures.
-//! `testAccessDeniedMessages` is not ported: its messages name each
-//! closure by its PHP file line (`{closure:...::admin():23}`), which a
-//! Rust closure does not have.
+//! `#[IsGranted]` closures are `\Closure` objects, each declared with the
+//! name reflection gives it (`{closure:...::admin():23}`, its line in the
+//! fixture file) by `set_closure_name`. The mocked authorization checkers
+//! do not call the attribute closures; `testAccessDeniedMessages` runs
+//! them with a real `ClosureVoter`.
 //!
 //! Upstream: symfony/security-http Tests/EventListener/IsGrantedAttributeWithClosureListenerTest.php
 
+use std::sync::{Arc, OnceLock};
+
 use php_value::object::Closure;
 use php_value::{Key, Value, php_array};
+use rstest::rstest;
 use symfony_http_kernel::controller::{Controller, ControllerResult, Parameter};
 use symfony_http_kernel::event::ControllerArgumentsEvent;
 use symfony_http_kernel::exception::{HttpException, Throwable};
-use symfony_security_http::attribute::IsGranted;
+use symfony_security_core::authentication::token::storage::TokenStorage;
+use symfony_security_core::authorization::access_decision_manager::Voters;
+use symfony_security_core::authorization::voter::ClosureVoter;
+use symfony_security_core::authorization::voter::closure_voter::set_closure_name;
+use symfony_security_core::authorization::{
+    AccessDecisionManager, AuthorizationChecker, AuthorizationCheckerInterface,
+};
+use symfony_security_core::exception::Class;
+use symfony_security_http::attribute::{IsGranted, IsGrantedContext};
 use symfony_security_http::event_listener::IsGrantedAttributeListener;
 
 use crate::common::{MockAuthorizationChecker, kernel, request, security_error};
@@ -25,10 +36,53 @@ const WITH_CLOSURE_CONTROLLER: &str =
     "Symfony\\Component\\Security\\Http\\Tests\\Fixtures\\IsGrantedAttributeWithClosureController";
 const METHODS_WITH_CLOSURE_CONTROLLER: &str = "Symfony\\Component\\Security\\Http\\Tests\\Fixtures\\IsGrantedAttributeMethodsWithClosureController";
 
+/// `{closure:IsGrantedAttributeMethodsWithClosureController::$method():$line}`.
+fn closure_name(method: &str, line: u32) -> String {
+    format!("{{closure:{METHODS_WITH_CLOSURE_CONTROLLER}::{method}():{line}}}")
+}
+
+/// `$context->$name` of the `IsGrantedContext` a closure gets.
+fn context_property(args: &[Value], name: &str) -> Value {
+    args.first()
+        .and_then(Value::as_object)
+        .and_then(|context| context.property(name.as_bytes()))
+        .unwrap_or(Value::Null)
+}
+
 /// `static function (IsGrantedContext $context) { return
-/// $context->isGranted($role); }`: the mocked checkers never call it.
+/// $context->isGranted('ROLE_ADMIN'); }`.
 fn is_granted_closure() -> Value {
-    Closure::object(|_| Value::Bool(false))
+    Closure::object(|args| {
+        args.first()
+            .and_then(Value::as_object)
+            .and_then(|context| context.call_method("isGranted", &[Value::from("ROLE_ADMIN")]))
+            .and_then(Result::ok)
+            .unwrap_or(Value::Bool(false))
+    })
+}
+
+/// [`is_granted_closure`], named as the closure at `line` of `method`.
+fn named_is_granted_closure(method: &str, line: u32) -> Value {
+    let closure = is_granted_closure();
+    set_closure_name(&closure, closure_name(method, line));
+    closure
+}
+
+/// `static function (IsGrantedContext $context, mixed $subject) { return
+/// $context->user === $subject; }` (`subject_key`: `$subject[$key]`).
+fn user_is_subject_closure(method: &str, line: u32, subject_key: Option<&'static str>) -> Value {
+    let closure = Closure::object(move |args| {
+        let subject = args.get(1).cloned().unwrap_or(Value::Null);
+        let subject = match (subject_key, subject) {
+            (Some(key), Value::Array(subject)) => {
+                subject.get(&Key::from(key)).cloned().unwrap_or(Value::Null)
+            }
+            (_, subject) => subject,
+        };
+        Value::Bool(context_property(args, "user").identical(&subject))
+    });
+    set_closure_name(&closure, closure_name(method, line));
+    closure
 }
 
 fn action(class: &str, method: &str, parameters: &[&str], attributes: Vec<Value>) -> Controller {
@@ -62,26 +116,29 @@ fn arg(args: &[Value], name: &str) -> Value {
 /// `[new IsGrantedAttributeMethodsWithClosureController(), $method]`.
 fn methods_controller(method: &str) -> Controller {
     let (parameters, attribute): (&[&str], Option<IsGranted>) = match method {
-        "admin" => (&[], Some(IsGranted::new(is_granted_closure()))),
+        "admin" => (
+            &[],
+            Some(IsGranted::new(named_is_granted_closure(method, 23))),
+        ),
         "withSubject" => (
             &["arg1Name", "arg2Name"],
-            Some(IsGranted::new(is_granted_closure()).with_subject("arg2Name")),
+            Some(IsGranted::new(named_is_granted_closure(method, 30)).with_subject("arg2Name")),
         ),
         "withSubjectArray" => (
             &["arg1Name", "arg2Name"],
             Some(
-                IsGranted::new(is_granted_closure())
+                IsGranted::new(named_is_granted_closure(method, 37))
                     .with_subject(php_array!["arg1Name", "arg2Name"]),
             ),
         ),
         "withMissingSubject" => (
             &[],
-            Some(IsGranted::new(is_granted_closure()).with_subject("non_existent")),
+            Some(IsGranted::new(named_is_granted_closure(method, 44)).with_subject("non_existent")),
         ),
         "notFound" => (
             &[],
             Some(
-                IsGranted::new(is_granted_closure())
+                IsGranted::new(named_is_granted_closure(method, 51))
                     .with_message("Not found")
                     .with_status_code(404),
             ),
@@ -89,7 +146,7 @@ fn methods_controller(method: &str) -> Controller {
         "exceptionCodeInHttpException" => (
             &[],
             Some(
-                IsGranted::new(is_granted_closure())
+                IsGranted::new(named_is_granted_closure(method, 58))
                     .with_message("Exception Code Http")
                     .with_status_code(404)
                     .with_exception_code(10010),
@@ -98,7 +155,7 @@ fn methods_controller(method: &str) -> Controller {
         "exceptionCodeInAccessDeniedException" => (
             &[],
             Some(
-                IsGranted::new(is_granted_closure())
+                IsGranted::new(named_is_granted_closure(method, 65))
                     .with_message("Exception Code Access Denied")
                     .with_exception_code(10010),
             ),
@@ -106,16 +163,18 @@ fn methods_controller(method: &str) -> Controller {
         "withClosureAsSubject" => (
             &["post"],
             Some(
-                IsGranted::new(is_granted_closure())
+                IsGranted::new(user_is_subject_closure(method, 73, None))
                     .with_subject(Closure::object(|args| arg(args, "post"))),
             ),
         ),
         "withNestArgsInSubject" => (
             &["post", "arg2Name"],
             Some(
-                IsGranted::new(is_granted_closure()).with_subject(Closure::object(|args| {
-                    Value::Array(php_array!["author" => arg(args, "post"), "alias" => "bar"])
-                })),
+                IsGranted::new(user_is_subject_closure(method, 85, Some("author"))).with_subject(
+                    Closure::object(|args| {
+                        Value::Array(php_array!["author" => arg(args, "post"), "alias" => "bar"])
+                    }),
+                ),
             ),
         ),
         _ => (&[], None),
@@ -253,6 +312,70 @@ fn testExceptionWhenMissingSubjectAttribute() {
 /// The `HttpException` a throwable is.
 fn http_exception(e: &Throwable) -> &HttpException {
     e.downcast_ref::<HttpException>().expect("an HttpException")
+}
+
+#[rstest]
+#[case::admin(Value::Null, "admin", 0, 23)]
+#[case::with_subject(Value::from("bar"), "withSubject", 2, 30)]
+#[case::with_subject_array(
+    Value::Array(php_array!["arg1Name" => "bar", "arg2Name" => "bar"]),
+    "withSubjectArray",
+    2,
+    37
+)]
+#[case::with_closure_as_subject(Value::from("bar"), "withClosureAsSubject", 1, 73)]
+#[case::with_nest_args_in_subject(
+    Value::Array(php_array!["author" => "bar", "alias" => "bar"]),
+    "withNestArgsInSubject",
+    2,
+    85
+)]
+fn testAccessDeniedMessages(
+    #[case] subject: Value,
+    #[case] method: &str,
+    #[case] num_of_arguments: usize,
+    #[case] line: u32,
+) {
+    let expected_message = format!(
+        "Access Denied. Closure {} returned false.",
+        closure_name(method, line)
+    );
+    // `$authChecker` is the voter's checker too (`use (&$authChecker)`).
+    let slot: Arc<OnceLock<Arc<AuthorizationChecker>>> = Arc::new(OnceLock::new());
+    let voter_slot = Arc::clone(&slot);
+    let auth_checker = Arc::new(AuthorizationChecker::new(
+        Arc::new(TokenStorage::new()),
+        Arc::new(AccessDecisionManager::with_voters(
+            Voters::Iterable(Box::new(move || {
+                let checker: Arc<dyn AuthorizationCheckerInterface> =
+                    voter_slot.get().expect("the checker").clone();
+                Ok(vec![
+                    Box::new(ClosureVoter::new(checker, IsGrantedContext::object)) as _,
+                ])
+            })),
+            None,
+        )),
+    ));
+    slot.set(Arc::clone(&auth_checker))
+        .ok()
+        .expect("an empty slot");
+
+    // avoid the error of the subject not being found in the request attributes
+    let arguments = vec![Value::from("bar"); num_of_arguments];
+    let listener = IsGrantedAttributeListener::new(auth_checker);
+
+    let Err(e) =
+        listener.on_kernel_controller_arguments(&event(methods_controller(method), arguments))
+    else {
+        panic!("an AccessDeniedException");
+    };
+    let e = security_error(&e);
+    let Class::AccessDenied(denied) = &e.class else {
+        panic!("an AccessDeniedException, not {}", e.class.name());
+    };
+    assert_eq!(expected_message, e.message);
+    assert!(is_closure(&denied.attributes[0]));
+    assert!(denied.subject.identical(&subject), "{:?}", denied.subject);
 }
 
 #[test]

@@ -10,8 +10,8 @@
 use std::sync::atomic::Ordering;
 use std::sync::{Arc, Mutex};
 
-use php_value::serialize::serialize;
-use php_value::{Handle, PhpString, Value, php_array};
+use php_value::serialize::{Classes, TryConstructor, serialize};
+use php_value::{Handle, Key, Object, PhpArray, PhpObject, PhpString, Thrown, Value, php_array};
 use psr_log::{Context, LogLevel, LoggerInterface};
 use rstest::rstest;
 use symfony_event_dispatcher::{EventDispatcher, EventDispatcherInterface};
@@ -28,18 +28,23 @@ use symfony_security_core::Error;
 use symfony_security_core::authentication::token::storage::{
     TokenStorage, TokenStorageInterface, UsageTrackingTokenStorage,
 };
-use symfony_security_core::authentication::token::token_interface::{is_instance_of, token_value};
+use symfony_security_core::authentication::token::token_interface::{
+    TOKEN_INTERFACE, TokenInterface, is_instance_of, register_token_class, token_value,
+};
 use symfony_security_core::authentication::token::{
     SwitchUserToken, TokenRef, UsernamePasswordToken,
 };
 use symfony_security_core::exception::Class;
 use symfony_security_core::user::in_memory_user_provider::InMemoryUserProvider;
+use symfony_security_core::user::user_interface::{user_of, user_value};
 use symfony_security_core::user::user_provider_interface::UserProviderInterface;
 use symfony_security_core::user::{InMemoryUser, UserRef};
 use symfony_security_http::firewall::{ContextListener, FirewallListenerInterface};
 
 use crate::common::kernel;
-use crate::fixtures::{CUSTOM_USER, CustomUser, allow_custom_user};
+use crate::fixtures::{
+    CUSTOM_USER, CustomUser, NullUserToken, allow_custom_user, allow_null_user_token,
+};
 
 const IN_MEMORY_USER: &str = "Symfony\\Component\\Security\\Core\\User\\InMemoryUser";
 const MAIN_REQUEST: i64 = <dyn HttpKernelInterface>::MAIN_REQUEST;
@@ -219,6 +224,42 @@ fn testItRequiresContextKey() {
     assert!(
         String::from_utf8_lossy(message_of(&*e).as_bytes())
             .contains("$contextKey must not be empty")
+    );
+}
+
+#[test]
+fn testTokenReturnsNullUser() {
+    let token_storage = Arc::new(TokenStorage::new());
+    token_storage
+        .set_token(Some(NullUserToken::new_ref()))
+        .unwrap();
+
+    let session = session();
+    let token = token_storage.get_token().unwrap().unwrap();
+    session
+        .set("_security_context_key", serialized(&token))
+        .unwrap();
+    let request = request_with(&session, true);
+
+    let listener = ContextListener::new(
+        token_storage,
+        Vec::new(),
+        "context_key",
+        None,
+        None,
+        None,
+        None,
+    )
+    .unwrap()
+    .with_classes(allow_null_user_token);
+
+    let Err(e) = listener.authenticate(&mut request_event(&request)) else {
+        panic!("an exception");
+    };
+    assert!(instance_of(&*e, "UnexpectedValueException"));
+    assert_eq!(
+        String::from_utf8_lossy(message_of(&*e).as_bytes()),
+        "Cannot authenticate a \"Symfony\\Component\\Security\\Http\\Tests\\Fixtures\\NullUserToken\" token because it doesn't store a user."
     );
 }
 
@@ -572,6 +613,45 @@ fn testIfTokenIsDeauthenticated() {
     )
     .unwrap();
     assert!(token_storage.get_token().unwrap().is_none());
+}
+
+#[test]
+fn testTokenIsNotDeauthenticatedOnUserChangeIfNotAnInstanceOfAbstractToken() {
+    let token_storage = Arc::new(TokenStorage::new());
+    let refreshed_user = user("changed", "baz");
+
+    let token = CustomToken::new_ref(user("original", "foo"), &["ROLE_FOO"]);
+
+    let session = session();
+    session
+        .set("_security_context_key", serialized(&token))
+        .unwrap();
+    let request = request_with(&session, true);
+
+    let listener = ContextListener::new(
+        token_storage.clone(),
+        vec![
+            not_supporting(true),
+            not_supporting(false),
+            supporting(Some(refreshed_user.clone())),
+        ],
+        "context_key",
+        None,
+        None,
+        None,
+        None,
+    )
+    .unwrap()
+    .with_classes(allow_custom_token);
+    listener.authenticate(&mut request_event(&request)).unwrap();
+
+    let token = token_storage.get_token().unwrap();
+    assert!(
+        token
+            .as_deref()
+            .is_some_and(|t| is_instance_of(t, CUSTOM_TOKEN))
+    );
+    assert!(same_user(token, &refreshed_user));
 }
 
 #[test]
@@ -995,4 +1075,123 @@ fn crc32c_is_php_hash_crc32c() {
         "e3069283"
     );
     let _: PhpString = PhpString::from("");
+}
+
+/// `CustomToken::class`.
+const CUSTOM_TOKEN: &str = "Symfony\\Component\\Security\\Http\\Tests\\Firewall\\CustomToken";
+
+/// `class CustomToken implements TokenInterface` (not an `AbstractToken`).
+#[derive(Debug)]
+struct CustomToken {
+    user: Mutex<UserRef>,
+    roles: Vec<String>,
+}
+
+impl CustomToken {
+    /// `new CustomToken($user, $roles)`.
+    fn new_ref(user: UserRef, roles: &[&str]) -> TokenRef {
+        register_token_class::<Self>();
+        Arc::new(Self {
+            user: Mutex::new(user),
+            roles: roles.iter().map(|r| (*r).to_owned()).collect(),
+        })
+    }
+
+    fn user(&self) -> UserRef {
+        Arc::clone(&self.user.lock().unwrap())
+    }
+}
+
+impl TokenInterface for CustomToken {
+    fn to_string(&self) -> String {
+        self.user().get_user_identifier()
+    }
+
+    fn get_user_identifier(&self) -> String {
+        self.user().get_user_identifier()
+    }
+
+    fn get_role_names(&self) -> Vec<String> {
+        self.roles.clone()
+    }
+
+    fn get_user(&self) -> Option<UserRef> {
+        Some(self.user())
+    }
+
+    fn set_user(&self, user: UserRef) -> Result<(), Error> {
+        *self.user.lock().unwrap() = user;
+        Ok(())
+    }
+
+    fn get_attributes(&self) -> PhpArray {
+        PhpArray::new()
+    }
+
+    fn set_attributes(&self, _: PhpArray) -> Result<(), Error> {
+        Ok(())
+    }
+
+    fn has_attribute(&self, _: &str) -> bool {
+        false
+    }
+
+    fn get_attribute(&self, _: &str) -> Result<Value, Error> {
+        Ok(Value::Null)
+    }
+
+    fn set_attribute(&self, _: &str, _: Value) -> Result<(), Error> {
+        Ok(())
+    }
+
+    /// `[$this->user, $this->roles]`.
+    fn serialize_data(&self) -> PhpArray {
+        PhpArray::list([
+            user_value(&self.user()),
+            Value::Array(PhpArray::list(
+                self.roles.iter().map(|r| Value::from(r.as_str())),
+            )),
+        ])
+    }
+}
+
+impl PhpObject for CustomToken {
+    fn class(&self) -> &str {
+        CUSTOM_TOKEN
+    }
+
+    fn properties(&self) -> PhpArray {
+        TokenInterface::serialize_data(self)
+    }
+
+    fn instance_of(&self, class: &str) -> bool {
+        [CUSTOM_TOKEN, TOKEN_INTERFACE]
+            .iter()
+            .any(|c| c.eq_ignore_ascii_case(class.trim_start_matches('\\')))
+    }
+}
+
+/// Lets `unserialize()` create `CustomToken`s (`__unserialize()`).
+fn allow_custom_token(classes: &mut Classes) {
+    let constructor: TryConstructor = Arc::new(|data: PhpArray| {
+        register_token_class::<CustomToken>();
+        let user = data.get(&Key::Int(0)).and_then(user_of).ok_or_else(|| {
+            Thrown::new("TypeError", PhpString::from("Cannot assign the user"), 0)
+        })?;
+        let roles = match data.get(&Key::Int(1)) {
+            Some(Value::Array(roles)) => roles
+                .values()
+                .map(|r| match r {
+                    Value::String(s) => s.to_string_lossy().into_owned(),
+                    _ => String::new(),
+                })
+                .collect(),
+            _ => Vec::new(),
+        };
+        Ok(Arc::new(CustomToken {
+            user: Mutex::new(user),
+            roles,
+        }) as Object)
+    });
+    classes.allow_with_try(CUSTOM_TOKEN, constructor);
 }

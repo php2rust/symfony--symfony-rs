@@ -14,7 +14,10 @@ use std::sync::{Mutex, PoisonError};
 
 use php_value::Value;
 
-use super::access_decision::AccessDecision;
+use super::access_decision::{
+    AccessDecision, add_nested_votes, address, is_deciding, pop_decision, push_decision,
+    take_nested_votes,
+};
 use super::strategy::{AccessDecisionStrategyInterface, AffirmativeStrategy};
 use super::voter::voter_interface::{
     ACCESS_ABSTAIN, ACCESS_DENIED, ACCESS_GRANTED, Vote, VoterInterface,
@@ -138,9 +141,28 @@ impl AccessDecisionManager {
             ));
         }
 
+        // `$accessDecision ??= end($this->accessDecisionStack) ?: new
+        // AccessDecision()`: a nested call's votes go to the outer decision
+        let nested = access_decision.is_none() && is_deciding();
         let mut own = AccessDecision::default();
         let access_decision = access_decision.unwrap_or(&mut own);
+        push_decision(access_decision);
+        let decided = self.decide_on(token, attributes, object, access_decision);
+        pop_decision();
+        if nested {
+            add_nested_votes(std::mem::take(&mut own.votes));
+        }
+        decided
+    }
 
+    /// The votes of the voters on `access_decision`.
+    fn decide_on(
+        &self,
+        token: &TokenRef,
+        attributes: &[Value],
+        object: &Value,
+        access_decision: &mut AccessDecision,
+    ) -> Result<bool, Error> {
         access_decision.strategy = Some(self.strategy.name());
 
         let key_attributes: Vec<Option<String>> = attributes
@@ -163,6 +185,7 @@ impl AccessDecisionManager {
                 iterated.as_slice()
             }
         };
+        let decision_address = address(access_decision);
         let votes = &mut access_decision.votes;
         let mut results = all_voters
             .iter()
@@ -184,6 +207,8 @@ impl AccessDecisionManager {
 
             vote.voter = voter.name();
             vote.result = result;
+            // the votes of the `isGranted()` calls the voter made
+            votes.extend(take_nested_votes(decision_address));
             votes.push(vote);
 
             Ok(result)

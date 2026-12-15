@@ -3,17 +3,19 @@
 //!
 //! A closure attribute is a `\Closure` object ([`php_value::object::Closure`]).
 //! PHP names a closure in the vote's reasons by reflection
-//! (`{closure:...}`); a Rust closure has no such name, so its reasons use
-//! `{closure}`.
+//! (`(new \ReflectionFunction($attribute))->name`, such as
+//! `{closure:App\Controller::admin():23}`). A Rust closure has no such
+//! name: a program declares it with [`set_closure_name`], as reflection
+//! metadata; a closure without one is named `{closure}`.
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
 //! Upstream: symfony/security-core Authorization/Voter/ClosureVoter.php
 
-use std::sync::Arc;
+use std::sync::{Arc, LazyLock, Mutex, PoisonError, Weak};
 
-use php_value::Value;
 use php_value::object::Closure;
+use php_value::{PhpObject, Value};
 
 use super::voter_interface::{
     ACCESS_ABSTAIN, ACCESS_DENIED, ACCESS_GRANTED, CacheableVoterInterface, Vote, VoterInterface,
@@ -28,8 +30,42 @@ use crate::user::UserRef;
 pub const CLOSURE_VOTER: &str =
     "Symfony\\Component\\Security\\Core\\Authorization\\Voter\\ClosureVoter";
 
-/// The name a closure has in the vote's reasons.
+/// The name of a closure that has no declared name.
 const CLOSURE_NAME: &str = "{closure}";
+
+/// A closure object, while it lives, and its declared name.
+type ClosureName = (Weak<dyn PhpObject>, String);
+
+/// The declared reflection names of closure objects.
+static CLOSURE_NAMES: LazyLock<Mutex<Vec<ClosureName>>> = LazyLock::new(|| Mutex::new(Vec::new()));
+
+/// Declares the name reflection gives the closure object `closure`
+/// (`ReflectionFunction::$name`), used in the vote's reasons. A value
+/// that is not an object is ignored.
+pub fn set_closure_name(closure: &Value, name: impl Into<String>) {
+    let Some(object) = closure.as_object() else {
+        return;
+    };
+    let mut names = CLOSURE_NAMES.lock().unwrap_or_else(PoisonError::into_inner);
+    names.retain(|(weak, _)| weak.strong_count() > 0);
+    let weak = Arc::downgrade(object);
+    names.retain(|(other, _)| !Weak::ptr_eq(other, &weak));
+    names.push((weak, name.into()));
+}
+
+/// `(new \ReflectionFunction($attribute))->name`.
+fn closure_name(closure: &Value) -> String {
+    let Some(object) = closure.as_object() else {
+        return CLOSURE_NAME.to_owned();
+    };
+    let weak = Arc::downgrade(object);
+    CLOSURE_NAMES
+        .lock()
+        .unwrap_or_else(PoisonError::into_inner)
+        .iter()
+        .find(|(other, _)| Weak::ptr_eq(other, &weak))
+        .map_or_else(|| CLOSURE_NAME.to_owned(), |(_, name)| name.clone())
+}
 
 /// `new IsGrantedContext($token, $token->getUser(),
 /// $this->authorizationChecker)`: the class lives in symfony/security-http,
@@ -70,7 +106,7 @@ impl VoterInterface for ClosureVoter {
             token.get_user(),
             Arc::clone(&self.authorization_checker),
         );
-        let mut failing_closures: Vec<&str> = Vec::new();
+        let mut failing_closures: Vec<String> = Vec::new();
         let mut result = ACCESS_ABSTAIN;
         for attribute in attributes {
             let Some(closure) = attribute
@@ -85,12 +121,15 @@ impl VoterInterface for ClosureVoter {
                 .call(&[context.clone(), subject.clone()])
                 .is_truthy()
             {
-                add_reason(&mut vote, format!("Closure {CLOSURE_NAME} returned true."));
+                add_reason(
+                    &mut vote,
+                    format!("Closure {} returned true.", closure_name(attribute)),
+                );
 
                 return Ok(ACCESS_GRANTED);
             }
 
-            failing_closures.push(CLOSURE_NAME);
+            failing_closures.push(closure_name(attribute));
         }
 
         if !failing_closures.is_empty() {
