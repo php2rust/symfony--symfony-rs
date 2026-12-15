@@ -1432,6 +1432,7 @@ crates/form/src/data_accessor_interface.rs	symfony/form	DataAccessorInterface.ph
 crates/form/src/data_mapper_interface.rs	symfony/form	DataMapperInterface.php	999df9a88cb78ee5027f2e2cc7dc2c92aea1348e
 crates/form/src/data_transformer_interface.rs	symfony/form	DataTransformerInterface.php	999df9a88cb78ee5027f2e2cc7dc2c92aea1348e
 crates/form/src/dependency_injection/form_pass.rs	symfony/form	DependencyInjection/FormPass.php	999df9a88cb78ee5027f2e2cc7dc2c92aea1348e
+crates/form/src/enum_form_type_guesser.rs	symfony/form	EnumFormTypeGuesser.php	999df9a88cb78ee5027f2e2cc7dc2c92aea1348e
 crates/form/src/exception.rs	symfony/form	Exception/AccessException.php	999df9a88cb78ee5027f2e2cc7dc2c92aea1348e
 crates/form/src/exception.rs	symfony/form	Exception/AlreadySubmittedException.php	999df9a88cb78ee5027f2e2cc7dc2c92aea1348e
 crates/form/src/exception.rs	symfony/form	Exception/BadMethodCallException.php	999df9a88cb78ee5027f2e2cc7dc2c92aea1348e
@@ -1458,6 +1459,8 @@ crates/form/src/extension/core/data_transformer/boolean_to_string_transformer.rs
 crates/form/src/extension/core/data_transformer/choice_to_value_transformer.rs	symfony/form	Extension/Core/DataTransformer/ChoiceToValueTransformer.php	999df9a88cb78ee5027f2e2cc7dc2c92aea1348e
 crates/form/src/extension/core/data_transformer/choices_to_values_transformer.rs	symfony/form	Extension/Core/DataTransformer/ChoicesToValuesTransformer.php	999df9a88cb78ee5027f2e2cc7dc2c92aea1348e
 crates/form/src/extension/core/data_transformer/data_transformer_chain.rs	symfony/form	Extension/Core/DataTransformer/DataTransformerChain.php	999df9a88cb78ee5027f2e2cc7dc2c92aea1348e
+crates/form/src/extension/core/data_transformer/date_interval_to_array_transformer.rs	symfony/form	Extension/Core/DataTransformer/DateIntervalToArrayTransformer.php	999df9a88cb78ee5027f2e2cc7dc2c92aea1348e
+crates/form/src/extension/core/data_transformer/date_interval_to_string_transformer.rs	symfony/form	Extension/Core/DataTransformer/DateIntervalToStringTransformer.php	999df9a88cb78ee5027f2e2cc7dc2c92aea1348e
 crates/form/src/extension/core/data_transformer/date_time_immutable_to_date_time_transformer.rs	symfony/form	Extension/Core/DataTransformer/DateTimeImmutableToDateTimeTransformer.php	999df9a88cb78ee5027f2e2cc7dc2c92aea1348e
 crates/form/src/extension/core/data_transformer/date_time_to_array_transformer.rs	symfony/form	Extension/Core/DataTransformer/DateTimeToArrayTransformer.php	999df9a88cb78ee5027f2e2cc7dc2c92aea1348e
 crates/form/src/extension/core/data_transformer/date_time_to_html5_local_date_time_transformer.rs	symfony/form	Extension/Core/DataTransformer/DateTimeToHtml5LocalDateTimeTransformer.php	999df9a88cb78ee5027f2e2cc7dc2c92aea1348e
@@ -1484,6 +1487,7 @@ crates/form/src/extension/core/types/collection_type.rs	symfony/form	Extension/C
 crates/form/src/extension/core/types/color_type.rs	symfony/form	Extension/Core/Type/ColorType.php	999df9a88cb78ee5027f2e2cc7dc2c92aea1348e
 crates/form/src/extension/core/types/country_type.rs	symfony/form	Extension/Core/Type/CountryType.php	999df9a88cb78ee5027f2e2cc7dc2c92aea1348e
 crates/form/src/extension/core/types/currency_type.rs	symfony/form	Extension/Core/Type/CurrencyType.php	999df9a88cb78ee5027f2e2cc7dc2c92aea1348e
+crates/form/src/extension/core/types/date_interval_type.rs	symfony/form	Extension/Core/Type/DateIntervalType.php	999df9a88cb78ee5027f2e2cc7dc2c92aea1348e
 crates/form/src/extension/core/types/email_type.rs	symfony/form	Extension/Core/Type/EmailType.php	999df9a88cb78ee5027f2e2cc7dc2c92aea1348e
 crates/form/src/extension/core/types/enum_type.rs	symfony/form	Extension/Core/Type/EnumType.php	999df9a88cb78ee5027f2e2cc7dc2c92aea1348e
 crates/form/src/extension/core/types/file_type.rs	symfony/form	Extension/Core/Type/FileType.php	999df9a88cb78ee5027f2e2cc7dc2c92aea1348e
@@ -1641,12 +1645,18 @@ crates/form/tests/choice_list/loader/intl_callback_choice_loader_test.rs	symfony
 crates/form/tests/choice_list/loader/lazy_choice_loader_test.rs	symfony/form	Tests/ChoiceList/Loader/LazyChoiceLoaderTest.php	999df9a88cb78ee5027f2e2cc7dc2c92aea1348e
 crates/form/tests/compound_form_test.rs	symfony/form	Tests/CompoundFormTest.php	999df9a88cb78ee5027f2e2cc7dc2c92aea1348e
 crates/form/tests/dependency_injection/form_pass_test.rs	symfony/form	Tests/DependencyInjection/FormPassTest.php	999df9a88cb78ee5027f2e2cc7dc2c92aea1348e
+crates/form/tests/enum_form_type_guesser_test.rs	symfony/form	Tests/EnumFormTypeGuesserTest.php	999df9a88cb78ee5027f2e2cc7dc2c92aea1348e
+crates/form/tests/enum_form_type_guesser_test.rs	symfony/form	Tests/Fixtures/EnumFormTypeGuesserCase.php	999df9a88cb78ee5027f2e2cc7dc2c92aea1348e
+crates/form/tests/enum_form_type_guesser_test.rs	symfony/form	Tests/Fixtures/EnumFormTypeGuesserChildCase.php	999df9a88cb78ee5027f2e2cc7dc2c92aea1348e
 crates/form/tests/extension/core/data_mapper/data_mapper_test.rs	symfony/form	Tests/Extension/Core/DataMapper/DataMapperTest.php	999df9a88cb78ee5027f2e2cc7dc2c92aea1348e
 crates/form/tests/extension/core/data_transformer/array_to_parts_transformer_test.rs	symfony/form	Tests/Extension/Core/DataTransformer/ArrayToPartsTransformerTest.php	999df9a88cb78ee5027f2e2cc7dc2c92aea1348e
 crates/form/tests/extension/core/data_transformer/boolean_to_string_transformer_test.rs	symfony/form	Tests/Extension/Core/DataTransformer/BooleanToStringTransformerTest.php	999df9a88cb78ee5027f2e2cc7dc2c92aea1348e
 crates/form/tests/extension/core/data_transformer/choice_to_value_transformer_test.rs	symfony/form	Tests/Extension/Core/DataTransformer/ChoiceToValueTransformerTest.php	999df9a88cb78ee5027f2e2cc7dc2c92aea1348e
 crates/form/tests/extension/core/data_transformer/choices_to_values_transformer_test.rs	symfony/form	Tests/Extension/Core/DataTransformer/ChoicesToValuesTransformerTest.php	999df9a88cb78ee5027f2e2cc7dc2c92aea1348e
 crates/form/tests/extension/core/data_transformer/data_transformer_chain_test.rs	symfony/form	Tests/Extension/Core/DataTransformer/DataTransformerChainTest.php	999df9a88cb78ee5027f2e2cc7dc2c92aea1348e
+crates/form/tests/extension/core/data_transformer/date_interval_test_case.rs	symfony/form	Tests/Extension/Core/DataTransformer/DateIntervalTestCase.php	999df9a88cb78ee5027f2e2cc7dc2c92aea1348e
+crates/form/tests/extension/core/data_transformer/date_interval_to_array_transformer_test.rs	symfony/form	Tests/Extension/Core/DataTransformer/DateIntervalToArrayTransformerTest.php	999df9a88cb78ee5027f2e2cc7dc2c92aea1348e
+crates/form/tests/extension/core/data_transformer/date_interval_to_string_transformer_test.rs	symfony/form	Tests/Extension/Core/DataTransformer/DateIntervalToStringTransformerTest.php	999df9a88cb78ee5027f2e2cc7dc2c92aea1348e
 crates/form/tests/extension/core/data_transformer/date_time_immutable_to_date_time_transformer_test.rs	symfony/form	Tests/Extension/Core/DataTransformer/DateTimeImmutableToDateTimeTransformerTest.php	999df9a88cb78ee5027f2e2cc7dc2c92aea1348e
 crates/form/tests/extension/core/data_transformer/date_time_test_case.rs	symfony/form	Tests/Extension/Core/DataTransformer/BaseDateTimeTransformerTestCase.php	999df9a88cb78ee5027f2e2cc7dc2c92aea1348e
 crates/form/tests/extension/core/data_transformer/date_time_test_case.rs	symfony/form	Tests/Extension/Core/DataTransformer/Traits/DateTimeEqualsTrait.php	999df9a88cb78ee5027f2e2cc7dc2c92aea1348e
@@ -1668,6 +1678,7 @@ crates/form/tests/extension/core/event_listener/merge_collection_listener_array_
 crates/form/tests/extension/core/event_listener/merge_collection_listener_custom_array_object_test.rs	symfony/form	Tests/Extension/Core/EventListener/MergeCollectionListenerCustomArrayObjectTest.php	999df9a88cb78ee5027f2e2cc7dc2c92aea1348e
 crates/form/tests/extension/core/event_listener/merge_collection_listener_test_case.rs	symfony/form	Tests/Extension/Core/EventListener/MergeCollectionListenerTestCase.php	999df9a88cb78ee5027f2e2cc7dc2c92aea1348e
 crates/form/tests/extension/core/event_listener/resize_form_listener_test.rs	symfony/form	Tests/Extension/Core/EventListener/ResizeFormListenerTest.php	999df9a88cb78ee5027f2e2cc7dc2c92aea1348e
+crates/form/tests/extension/core/event_listener/trim_listener_test.rs	symfony/form	Tests/Extension/Core/EventListener/TrimListenerTest.php	999df9a88cb78ee5027f2e2cc7dc2c92aea1348e
 crates/form/tests/extension/core/types/base_type_test_case.rs	symfony/form	Tests/Extension/Core/Type/BaseTypeTestCase.php	999df9a88cb78ee5027f2e2cc7dc2c92aea1348e
 crates/form/tests/extension/core/types/base_type_test_case.rs	symfony/form	Test/TypeTestCase.php	999df9a88cb78ee5027f2e2cc7dc2c92aea1348e
 crates/form/tests/extension/core/types/base_type_test_case.rs	symfony/form	Test/FormIntegrationTestCase.php	999df9a88cb78ee5027f2e2cc7dc2c92aea1348e
@@ -1680,6 +1691,7 @@ crates/form/tests/extension/core/types/collection_type_test.rs	symfony/form	Test
 crates/form/tests/extension/core/types/color_type_test.rs	symfony/form	Tests/Extension/Core/Type/ColorTypeTest.php	999df9a88cb78ee5027f2e2cc7dc2c92aea1348e
 crates/form/tests/extension/core/types/country_type_test.rs	symfony/form	Tests/Extension/Core/Type/CountryTypeTest.php	999df9a88cb78ee5027f2e2cc7dc2c92aea1348e
 crates/form/tests/extension/core/types/currency_type_test.rs	symfony/form	Tests/Extension/Core/Type/CurrencyTypeTest.php	999df9a88cb78ee5027f2e2cc7dc2c92aea1348e
+crates/form/tests/extension/core/types/date_interval_type_test.rs	symfony/form	Tests/Extension/Core/Type/DateIntervalTypeTest.php	999df9a88cb78ee5027f2e2cc7dc2c92aea1348e
 crates/form/tests/extension/core/types/enum_type_test.rs	symfony/form	Tests/Extension/Core/Type/EnumTypeTest.php	999df9a88cb78ee5027f2e2cc7dc2c92aea1348e
 crates/form/tests/extension/core/types/extended_choice_type_test.rs	symfony/form	Tests/Extension/Core/Type/ExtendedChoiceTypeTest.php	999df9a88cb78ee5027f2e2cc7dc2c92aea1348e
 crates/form/tests/extension/core/types/file_type_test.rs	symfony/form	Tests/Extension/Core/Type/FileTypeTest.php	999df9a88cb78ee5027f2e2cc7dc2c92aea1348e
@@ -1715,6 +1727,7 @@ crates/form/tests/extension/validator/types/collection_type_validator_extension_
 crates/form/tests/extension/validator/types/color_type_validator_extension_test.rs	symfony/form	Tests/Extension/Validator/Type/ColorTypeValidatorExtensionTest.php	999df9a88cb78ee5027f2e2cc7dc2c92aea1348e
 crates/form/tests/extension/validator/types/country_type_validator_extension_test.rs	symfony/form	Tests/Extension/Validator/Type/CountryTypeValidatorExtensionTest.php	999df9a88cb78ee5027f2e2cc7dc2c92aea1348e
 crates/form/tests/extension/validator/types/currency_type_validator_extension_test.rs	symfony/form	Tests/Extension/Validator/Type/CurrencyTypeValidatorExtensionTest.php	999df9a88cb78ee5027f2e2cc7dc2c92aea1348e
+crates/form/tests/extension/validator/types/date_interval_type_validator_extension_test.rs	symfony/form	Tests/Extension/Validator/Type/DateIntervalTypeValidatorExtensionTest.php	999df9a88cb78ee5027f2e2cc7dc2c92aea1348e
 crates/form/tests/extension/validator/types/email_type_validator_extension_test.rs	symfony/form	Tests/Extension/Validator/Type/EmailTypeValidatorExtensionTest.php	999df9a88cb78ee5027f2e2cc7dc2c92aea1348e
 crates/form/tests/extension/validator/types/file_type_validator_extension_test.rs	symfony/form	Tests/Extension/Validator/Type/FileTypeValidatorExtensionTest.php	999df9a88cb78ee5027f2e2cc7dc2c92aea1348e
 crates/form/tests/extension/validator/types/form_type_validator_extension_test.rs	symfony/form	Tests/Extension/Validator/Type/FormTypeValidatorExtensionTest.php	999df9a88cb78ee5027f2e2cc7dc2c92aea1348e
@@ -1792,13 +1805,16 @@ crates/form/tests/flow/form_flow_test.rs	symfony/form	Tests/Flow/FormFlowTest.ph
 crates/form/tests/flow/type_/navigator_flow_type_test.rs	symfony/form	Tests/Flow/Type/NavigatorFlowTypeTest.php	999df9a88cb78ee5027f2e2cc7dc2c92aea1348e
 crates/form/tests/form_builder_test.rs	symfony/form	Tests/FormBuilderTest.php	999df9a88cb78ee5027f2e2cc7dc2c92aea1348e
 crates/form/tests/form_config_test.rs	symfony/form	Tests/FormConfigTest.php	999df9a88cb78ee5027f2e2cc7dc2c92aea1348e
+crates/form/tests/form_error_iterator_test.rs	symfony/form	Tests/FormErrorIteratorTest.php	999df9a88cb78ee5027f2e2cc7dc2c92aea1348e
 crates/form/tests/form_factory_builder_test.rs	symfony/form	Tests/FormFactoryBuilderTest.php	999df9a88cb78ee5027f2e2cc7dc2c92aea1348e
 crates/form/tests/form_factory_test.rs	symfony/form	Tests/FormFactoryTest.php	999df9a88cb78ee5027f2e2cc7dc2c92aea1348e
 crates/form/tests/form_registry_test.rs	symfony/form	Tests/FormRegistryTest.php	999df9a88cb78ee5027f2e2cc7dc2c92aea1348e
 crates/form/tests/form_renderer_test.rs	symfony/form	Tests/FormRendererTest.php	999df9a88cb78ee5027f2e2cc7dc2c92aea1348e
 crates/form/tests/guess/guess_test.rs	symfony/form	Tests/Guess/GuessTest.php	999df9a88cb78ee5027f2e2cc7dc2c92aea1348e
+crates/form/tests/missing_data_handler_test.rs	symfony/form	Tests/MissingDataHandlerTest.php	999df9a88cb78ee5027f2e2cc7dc2c92aea1348e
 crates/form/tests/native_request_handler_test.rs	symfony/form	Tests/NativeRequestHandlerTest.php	999df9a88cb78ee5027f2e2cc7dc2c92aea1348e
 crates/form/tests/resolved_form_type_test.rs	symfony/form	Tests/ResolvedFormTypeTest.php	999df9a88cb78ee5027f2e2cc7dc2c92aea1348e
+crates/form/tests/resources/translation_files_test.rs	symfony/form	Tests/Resources/TranslationFilesTest.php	999df9a88cb78ee5027f2e2cc7dc2c92aea1348e
 crates/form/tests/simple_form_test.rs	symfony/form	Tests/SimpleFormTest.php	999df9a88cb78ee5027f2e2cc7dc2c92aea1348e
 crates/form/tests/util/ordered_hash_map_test.rs	symfony/form	Tests/Util/OrderedHashMapTest.php	999df9a88cb78ee5027f2e2cc7dc2c92aea1348e
 crates/form/tests/util/server_params_test.rs	symfony/form	Tests/Util/ServerParamsTest.php	999df9a88cb78ee5027f2e2cc7dc2c92aea1348e

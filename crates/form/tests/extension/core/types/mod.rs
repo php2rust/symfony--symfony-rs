@@ -12,6 +12,7 @@ mod collection_type_test;
 mod color_type_test;
 mod country_type_test;
 mod currency_type_test;
+mod date_interval_type_test;
 mod enum_type_test;
 mod extended_choice_type_test;
 mod file_type_test;

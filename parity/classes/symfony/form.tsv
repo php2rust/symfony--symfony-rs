@@ -45,7 +45,7 @@ DataAccessorInterface.php	DataAccessorInterface	8	ported	crates/form/src/data_ac
 DataMapperInterface.php	DataMapperInterface	6	ported	crates/form/src/data_mapper_interface.rs
 DataTransformerInterface.php	DataTransformerInterface	7	ported	crates/form/src/data_transformer_interface.rs
 DependencyInjection/FormPass.php	FormPass	98	ported	crates/form/src/dependency_injection/form_pass.rs
-EnumFormTypeGuesser.php	EnumFormTypeGuesser	56	pending	
+EnumFormTypeGuesser.php	EnumFormTypeGuesser	56	ported	crates/form/src/enum_form_type_guesser.rs
 Event/PostSetDataEvent.php	PostSetDataEvent	10	ported	crates/form/src/form_event.rs
 Event/PostSubmitEvent.php	PostSubmitEvent	10	ported	crates/form/src/form_event.rs
 Event/PreSetDataEvent.php	PreSetDataEvent	5	ported	crates/form/src/form_event.rs
@@ -77,8 +77,8 @@ Extension/Core/DataTransformer/BooleanToStringTransformer.php	BooleanToStringTra
 Extension/Core/DataTransformer/ChoiceToValueTransformer.php	ChoiceToValueTransformer	29	ported	crates/form/src/extension/core/data_transformer/choice_to_value_transformer.rs
 Extension/Core/DataTransformer/ChoicesToValuesTransformer.php	ChoicesToValuesTransformer	35	ported	crates/form/src/extension/core/data_transformer/choices_to_values_transformer.rs
 Extension/Core/DataTransformer/DataTransformerChain.php	DataTransformerChain	27	ported	crates/form/src/extension/core/data_transformer/data_transformer_chain.rs
-Extension/Core/DataTransformer/DateIntervalToArrayTransformer.php	DateIntervalToArrayTransformer	123	pending	
-Extension/Core/DataTransformer/DateIntervalToStringTransformer.php	DateIntervalToStringTransformer	50	pending	
+Extension/Core/DataTransformer/DateIntervalToArrayTransformer.php	DateIntervalToArrayTransformer	123	ported	crates/form/src/extension/core/data_transformer/date_interval_to_array_transformer.rs
+Extension/Core/DataTransformer/DateIntervalToStringTransformer.php	DateIntervalToStringTransformer	50	ported	crates/form/src/extension/core/data_transformer/date_interval_to_string_transformer.rs
 Extension/Core/DataTransformer/DatePointToDateTimeTransformer.php	DatePointToDateTimeTransformer	27	pending	
 Extension/Core/DataTransformer/DateTimeImmutableToDateTimeTransformer.php	DateTimeImmutableToDateTimeTransformer	26	ported	crates/form/src/extension/core/data_transformer/date_time_immutable_to_date_time_transformer.rs
 Extension/Core/DataTransformer/DateTimeToArrayTransformer.php	DateTimeToArrayTransformer	114	ported	crates/form/src/extension/core/data_transformer/date_time_to_array_transformer.rs
@@ -112,7 +112,7 @@ Extension/Core/Type/CollectionType.php	CollectionType	98	ported	crates/form/src/
 Extension/Core/Type/ColorType.php	ColorType	54	ported	crates/form/src/extension/core/types/color_type.rs
 Extension/Core/Type/CountryType.php	CountryType	39	ported	crates/form/src/extension/core/types/country_type.rs
 Extension/Core/Type/CurrencyType.php	CurrencyType	85	ported	crates/form/src/extension/core/types/currency_type.rs
-Extension/Core/Type/DateIntervalType.php	DateIntervalType	229	pending	
+Extension/Core/Type/DateIntervalType.php	DateIntervalType	229	ported	crates/form/src/extension/core/types/date_interval_type.rs
 Extension/Core/Type/DateTimeType.php	DateTimeType	301	pending	
 Extension/Core/Type/DateType.php	DateType	335	pending	
 Extension/Core/Type/EmailType.php	EmailType	20	ported	crates/form/src/extension/core/types/email_type.rs

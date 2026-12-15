@@ -364,3 +364,17 @@ pub fn test_submit_null_uses_default_empty_data(
     assert_identical(&expected_data, &form.get_data()?);
     Ok(())
 }
+
+/// `TypeTestCase::assertDateIntervalEquals($expected, $actual)`.
+#[track_caller]
+pub fn assert_date_interval_equals(
+    expected: &php_value::date_interval::DateInterval,
+    actual: &Value,
+) {
+    let actual = symfony_form::php::date_interval_of(actual)
+        .unwrap_or_else(|| panic!("not a DateInterval: {actual:?}"));
+    assert_eq!(
+        expected.format("%RP%yY%mM%dDT%hH%iM%sS"),
+        actual.format("%RP%yY%mM%dDT%hH%iM%sS")
+    );
+}

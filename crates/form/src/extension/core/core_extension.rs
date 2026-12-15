@@ -3,7 +3,8 @@
 //! It loads the core types that are ported: `FormType`, `TextType`,
 //! `TextareaType`, `PasswordType`, `RangeType`, `ButtonType`, `SubmitType`,
 //! `ResetType`, `CollectionType`, `FileType`, `CheckboxType`, `RadioType`,
-//! `ChoiceType`, `CountryType`, `CurrencyType`, `LanguageType`,
+//! `ChoiceType`, `CountryType`, `CurrencyType`, `DateIntervalType`,
+//! `LanguageType`,
 //! `LocaleType` and `TimezoneType`. The other types join as they are
 //! ported.
 //!
@@ -26,9 +27,9 @@ use crate::choice_list::factory::property_access_decorator::{
 use crate::exception::Error;
 use crate::extension::core::types::{
     ButtonType, CheckboxType, ChoiceType, CollectionType, ColorType, CountryType, CurrencyType,
-    EmailType, FileType, FormType, HiddenType, LanguageType, LocaleType, PasswordType, RadioType,
-    RangeType, RepeatedType, ResetType, SearchType, SubmitType, TelType, TextType, TextareaType,
-    TimezoneType, TransformationFailureExtension, UrlType,
+    DateIntervalType, EmailType, FileType, FormType, HiddenType, LanguageType, LocaleType,
+    PasswordType, RadioType, RangeType, RepeatedType, ResetType, SearchType, SubmitType, TelType,
+    TextType, TextareaType, TimezoneType, TransformationFailureExtension, UrlType,
 };
 use crate::flow::types as flow;
 use crate::form_type_extension_interface::FormTypeExtensionRef;
@@ -101,6 +102,7 @@ impl ExtensionLoader for CoreLoader {
             )),
             Arc::new(CountryType),
             Arc::new(CurrencyType),
+            Arc::new(DateIntervalType),
             Arc::new(LanguageType),
             Arc::new(LocaleType),
             Arc::new(TimezoneType),
