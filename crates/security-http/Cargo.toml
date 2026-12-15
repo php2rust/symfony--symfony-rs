@@ -43,6 +43,8 @@ sha2 = { version = "0.11.2", default-features = false }
 subtle = { version = "2.6.1", default-features = false }
 # hash_hmac('sha256') of DefaultLoginRateLimiter's keys.
 hmac = "0.13.0"
+# hash('xxh128') of SwitchUserListener's non-existent username.
+twox-hash = { version = "2.1.5", default-features = false, features = ["xxhash3_128"] }
 # JsonLoginAuthenticator's translated failure messages (strtr() without
 # a translator).
 symfony-translation-contracts = { path = "../translation-contracts" }

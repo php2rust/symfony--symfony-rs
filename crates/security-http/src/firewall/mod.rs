@@ -13,6 +13,7 @@ pub mod context_listener;
 pub mod exception_listener;
 pub mod firewall_listener_interface;
 pub mod logout_listener;
+pub mod switch_user_listener;
 
 use std::sync::{Arc, Mutex, PoisonError};
 
@@ -31,6 +32,7 @@ pub use crate::firewall::context_listener::ContextListener;
 pub use crate::firewall::exception_listener::{ExceptionListener, ExceptionListenerOptions};
 pub use crate::firewall::firewall_listener_interface::FirewallListenerInterface;
 pub use crate::firewall::logout_listener::{LogoutListener, LogoutOptions};
+pub use crate::firewall::switch_user_listener::SwitchUserListener;
 use crate::firewall_map::{FirewallMapInterface, RegisteredListener};
 
 /// A `callListeners($event, $listeners)` method.

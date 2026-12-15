@@ -4134,6 +4134,7 @@ crates/security-http/src/event/lazy_response_event.rs	symfony/security-http	Even
 crates/security-http/src/event/login_failure_event.rs	symfony/security-http	Event/LoginFailureEvent.php	f3733837bb5ac0b0eed6895b14e374892547c97e
 crates/security-http/src/event/login_success_event.rs	symfony/security-http	Event/LoginSuccessEvent.php	f3733837bb5ac0b0eed6895b14e374892547c97e
 crates/security-http/src/event/logout_event.rs	symfony/security-http	Event/LogoutEvent.php	f3733837bb5ac0b0eed6895b14e374892547c97e
+crates/security-http/src/event/switch_user_event.rs	symfony/security-http	Event/SwitchUserEvent.php	f3733837bb5ac0b0eed6895b14e374892547c97e
 crates/security-http/src/event/token_deauthenticated_event.rs	symfony/security-http	Event/TokenDeauthenticatedEvent.php	f3733837bb5ac0b0eed6895b14e374892547c97e
 crates/security-http/src/event_listener/check_credentials_listener.rs	symfony/security-http	EventListener/CheckCredentialsListener.php	f3733837bb5ac0b0eed6895b14e374892547c97e
 crates/security-http/src/event_listener/check_remember_me_conditions_listener.rs	symfony/security-http	EventListener/CheckRememberMeConditionsListener.php	f3733837bb5ac0b0eed6895b14e374892547c97e
@@ -4160,6 +4161,7 @@ crates/security-http/src/firewall/firewall_listener_interface.rs	symfony/securit
 crates/security-http/src/firewall/firewall_listener_interface.rs	symfony/security-http	Firewall/AbstractListener.php	f3733837bb5ac0b0eed6895b14e374892547c97e
 crates/security-http/src/firewall/logout_listener.rs	symfony/security-http	Firewall/LogoutListener.php	f3733837bb5ac0b0eed6895b14e374892547c97e
 crates/security-http/src/firewall/mod.rs	symfony/security-http	Firewall.php	f3733837bb5ac0b0eed6895b14e374892547c97e
+crates/security-http/src/firewall/switch_user_listener.rs	symfony/security-http	Firewall/SwitchUserListener.php	f3733837bb5ac0b0eed6895b14e374892547c97e
 crates/security-http/src/firewall_map.rs	symfony/security-http	FirewallMap.php	f3733837bb5ac0b0eed6895b14e374892547c97e
 crates/security-http/src/firewall_map.rs	symfony/security-http	FirewallMapInterface.php	f3733837bb5ac0b0eed6895b14e374892547c97e
 crates/security-http/src/http_utils.rs	symfony/security-http	HttpUtils.php	f3733837bb5ac0b0eed6895b14e374892547c97e
@@ -4226,6 +4228,7 @@ crates/security-http/tests/session_authentication_strategy_test.rs	symfony/secur
 crates/security-http/tests/session_logout_listener_test.rs	symfony/security-http	Tests/EventListener/SessionLogoutListenerTest.php	f3733837bb5ac0b0eed6895b14e374892547c97e
 crates/security-http/tests/session_strategy_listener_test.rs	symfony/security-http	Tests/EventListener/SessionStrategyListenerTest.php	f3733837bb5ac0b0eed6895b14e374892547c97e
 crates/security-http/tests/signature_remember_me_handler_test.rs	symfony/security-http	Tests/RememberMe/SignatureRememberMeHandlerTest.php	f3733837bb5ac0b0eed6895b14e374892547c97e
+crates/security-http/tests/switch_user_listener_test.rs	symfony/security-http	Tests/Firewall/SwitchUserListenerTest.php	f3733837bb5ac0b0eed6895b14e374892547c97e
 crates/security-http/tests/target_path_trait_test.rs	symfony/security-http	Tests/Util/TargetPathTraitTest.php	f3733837bb5ac0b0eed6895b14e374892547c97e
 crates/security-http/tests/traceable_authenticator_test.rs	symfony/security-http	Tests/Authenticator/Debug/TraceableAuthenticatorTest.php	f3733837bb5ac0b0eed6895b14e374892547c97e
 crates/security-http/tests/user_badge_test.rs	symfony/security-http	Tests/Authenticator/Passport/Badge/UserBadgeTest.php	f3733837bb5ac0b0eed6895b14e374892547c97e

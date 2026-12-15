@@ -58,6 +58,7 @@ mod session_authentication_strategy_test;
 mod session_logout_listener_test;
 mod session_strategy_listener_test;
 mod signature_remember_me_handler_test;
+mod switch_user_listener_test;
 mod target_path_trait_test;
 mod traceable_authenticator_test;
 mod user_badge_test;

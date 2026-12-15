@@ -4401,6 +4401,7 @@ dependencies = [
  "symfony-string",
  "symfony-translation",
  "symfony-translation-contracts",
+ "twox-hash",
 ]
 
 [[package]]

@@ -71,7 +71,7 @@ Event/LazyResponseEvent.php	LazyResponseEvent	35	ported	crates/security-http/src
 Event/LoginFailureEvent.php	LoginFailureEvent	48	ported	crates/security-http/src/event/login_failure_event.rs
 Event/LoginSuccessEvent.php	LoginSuccessEvent	58	ported	crates/security-http/src/event/login_success_event.rs
 Event/LogoutEvent.php	LogoutEvent	30	ported	crates/security-http/src/event/logout_event.rs
-Event/SwitchUserEvent.php	SwitchUserEvent	30	pending	
+Event/SwitchUserEvent.php	SwitchUserEvent	30	ported	crates/security-http/src/event/switch_user_event.rs
 Event/TokenDeauthenticatedEvent.php	TokenDeauthenticatedEvent	20	ported	crates/security-http/src/event/token_deauthenticated_event.rs
 EventListener/CheckCredentialsListener.php	CheckCredentialsListener	58	ported	crates/security-http/src/event_listener/check_credentials_listener.rs
 EventListener/CheckRememberMeConditionsListener.php	CheckRememberMeConditionsListener	36	ported	crates/security-http/src/event_listener/check_remember_me_conditions_listener.rs
@@ -98,7 +98,7 @@ Firewall/ContextListener.php	ContextListener	255	ported	crates/security-http/src
 Firewall/ExceptionListener.php	ExceptionListener	151	ported	crates/security-http/src/firewall/exception_listener.rs
 Firewall/FirewallListenerInterface.php	FirewallListenerInterface	9	ported	crates/security-http/src/firewall/firewall_listener_interface.rs
 Firewall/LogoutListener.php	LogoutListener	57	ported	crates/security-http/src/firewall/logout_listener.rs
-Firewall/SwitchUserListener.php	SwitchUserListener	141	pending	
+Firewall/SwitchUserListener.php	SwitchUserListener	141	ported	crates/security-http/src/firewall/switch_user_listener.rs
 FirewallMap.php	FirewallMap	23	ported	crates/security-http/src/firewall_map.rs
 FirewallMapInterface.php	FirewallMapInterface	9	ported	crates/security-http/src/firewall_map.rs
 HttpUtils.php	HttpUtils	133	ported	crates/security-http/src/http_utils.rs
