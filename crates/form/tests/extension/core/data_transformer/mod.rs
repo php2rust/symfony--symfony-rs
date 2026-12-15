@@ -17,5 +17,7 @@ mod date_time_to_timestamp_transformer_test;
 mod date_time_zone_to_string_transformer_test;
 mod intl_time_zone_to_string_transformer_test;
 mod string_to_float_transformer_test;
+mod ulid_to_string_transformer_test;
+mod uuid_to_string_transformer_test;
 mod value_to_duplicates_transformer_test;
 mod week_to_array_transformer_test;

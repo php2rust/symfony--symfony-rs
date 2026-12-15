@@ -11,6 +11,7 @@ pub mod color_type;
 pub mod country_type;
 pub mod currency_type;
 pub mod email_type;
+pub mod enum_type;
 pub mod file_type;
 pub mod form_type;
 pub mod hidden_type;
@@ -29,7 +30,9 @@ pub mod text_type;
 pub mod textarea_type;
 pub mod timezone_type;
 pub mod transformation_failure_extension;
+pub mod ulid_type;
 pub mod url_type;
+pub mod uuid_type;
 
 pub use button_type::ButtonType;
 pub use checkbox_type::CheckboxType;
@@ -39,6 +42,7 @@ pub use color_type::ColorType;
 pub use country_type::CountryType;
 pub use currency_type::CurrencyType;
 pub use email_type::EmailType;
+pub use enum_type::EnumType;
 pub use file_type::FileType;
 pub use form_type::FormType;
 pub use hidden_type::HiddenType;
@@ -58,7 +62,9 @@ pub use text_type::TextType;
 pub use textarea_type::TextareaType;
 pub use timezone_type::TimezoneType;
 pub use transformation_failure_extension::TransformationFailureExtension;
+pub use ulid_type::UlidType;
 pub use url_type::UrlType;
+pub use uuid_type::UuidType;
 
 use crate::exception::Error;
 

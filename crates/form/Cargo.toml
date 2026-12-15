@@ -63,6 +63,8 @@ symfony-translation = { path = "../translation" }
 symfony-security-csrf = { path = "../security-csrf" }
 # The PasswordHasher extension: the user password hasher.
 symfony-password-hasher = { path = "../password-hasher" }
+# The Uuid and Ulid objects of UuidType and UlidType.
+symfony-uid = { path = "../uid" }
 # The container FormPass changes.
 symfony-dependency-injection = { path = "../dependency-injection", optional = true }
 # The data collector extension: DataCollector and the profiler.

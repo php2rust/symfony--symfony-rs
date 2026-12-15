@@ -397,3 +397,49 @@ pub fn new_instance(class: &str) -> Result<Value, Error> {
         ))
     })
 }
+
+/// The cases of an enum, in declaration order: `$class::cases()`.
+pub type EnumCases = fn() -> Vec<Value>;
+
+/// The enums the program declares, by lower-case name: backed or not,
+/// and their cases.
+static ENUMS: std::sync::LazyLock<std::sync::Mutex<Vec<(String, bool, EnumCases)>>> =
+    std::sync::LazyLock::new(std::sync::Mutex::default);
+
+/// Declares `enum $class` (`backed`: `enum $class: int|string`) for
+/// [`enum_exists`] and [`enum_cases`]. PHP knows every enum it loads.
+pub fn register_enum(class: &str, backed: bool, cases: EnumCases) {
+    let class = class.trim_start_matches('\\');
+    declare_class(class);
+    let key = class.to_ascii_lowercase();
+    let mut enums = ENUMS
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner);
+    enums.retain(|(name, ..)| *name != key);
+    enums.push((key, backed, cases));
+}
+
+/// The declaration of an enum: backed or not, and its cases.
+fn enum_declaration(class: &str) -> Option<(bool, EnumCases)> {
+    let key = class.trim_start_matches('\\').to_ascii_lowercase();
+    ENUMS
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner)
+        .iter()
+        .find_map(|(name, backed, cases)| (*name == key).then_some((*backed, *cases)))
+}
+
+/// `enum_exists($class)`.
+pub fn enum_exists(class: &str) -> bool {
+    enum_declaration(class).is_some()
+}
+
+/// `is_a($class, \BackedEnum::class, true)`.
+pub fn is_backed_enum(class: &str) -> bool {
+    enum_declaration(class).is_some_and(|(backed, _)| backed)
+}
+
+/// `$class::cases()` of a declared enum.
+pub fn enum_cases(class: &str) -> Option<Vec<Value>> {
+    enum_declaration(class).map(|(_, cases)| cases())
+}
