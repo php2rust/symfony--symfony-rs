@@ -72,14 +72,17 @@ twig = { workspace = true }
 symfony-http-client = { path = "../http-client", optional = true, features = ["dependency-injection", "data-collector"] }
 
 [build-dependencies]
-# Compiles the templates of the functional tests (tests/fixtures/form_login)
-# with twig-bridge's RoutingExtension and LogoutUrlExtension.
+# Compiles the templates of the functional tests (tests/fixtures/form_login,
+# tests/fixtures/csrf_form_login) with twig-bridge's RoutingExtension,
+# LogoutUrlExtension and FormExtension.
 twig = { workspace = true }
 symfony-twig-bridge = { path = "../twig-bridge" }
 symfony-routing = { path = "../routing" }
 symfony-security-http = { path = "../security-http" }
 
 [dev-dependencies]
+# CsrfFormLoginBundle's UserLoginType::configureOptions().
+symfony-options-resolver = { path = "../options-resolver" }
 # SecurityTest's mock event dispatcher.
 symfony-event-dispatcher-contracts = { path = "../event-dispatcher-contracts" }
 rstest = "0.26.1"

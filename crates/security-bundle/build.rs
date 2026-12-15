@@ -1,6 +1,7 @@
 //! Compiles the templates the functional tests' `twig` service renders
 //! (`tests/fixtures/form_login`: copies of the `FormLoginBundle` views
-//! and of `app/templates/base.html.twig`), as an application compiles
+//! and of `app/templates/base.html.twig`; `tests/fixtures/csrf_form_login`:
+//! the `CsrfFormLoginBundle` views, with twig-bridge's `FormExtension`), as an application compiles
 //! the templates its `twig` service loads, with the extensions whose
 //! functions they call: twig-bridge's `RoutingExtension` (`path()`) and
 //! `LogoutUrlExtension` (`logout_path()`, `logout_url()`).
@@ -26,7 +27,7 @@ use symfony_routing::request_context::RequestContext;
 use symfony_routing::route_collection::RouteCollection;
 use symfony_routing::url_generator::UrlGenerator;
 use symfony_security_http::logout::LogoutUrlGenerator;
-use symfony_twig_bridge::extension::{LogoutUrlExtension, RoutingExtension};
+use symfony_twig_bridge::extension::{FormExtension, LogoutUrlExtension, RoutingExtension};
 use twig::extension::Extension;
 use twig::{Environment, compiler};
 
@@ -49,7 +50,11 @@ fn main() {
             None, None, None,
         )))),
     ];
-    compile("form_login", &Environment::new(extensions).unwrap());
+    compile("form_login", &Environment::new(extensions.clone()).unwrap());
+    // `CsrfFormLoginBundle`'s login page renders its form (`form_widget()`).
+    let mut with_form = extensions;
+    with_form.push(Rc::new(FormExtension::new(None)));
+    compile("csrf_form_login", &Environment::new(with_form).unwrap());
 }
 
 /// Compiles the templates of `tests/fixtures/<set>` (and its

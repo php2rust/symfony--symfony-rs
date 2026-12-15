@@ -114,6 +114,8 @@ pub enum Step {
     Text,
     /// The URIs of `getCrawler()->selectLink($text)->links()`.
     Links(&'static str),
+    /// `$client->click($crawler->selectLink($text)->links()[$index])`.
+    Click(&'static str, usize),
     /// `$client->setServerParameters($server)`.
     Server(PhpArray),
     /// `ensureKernelShutdown()`, then a new client with the server
@@ -600,6 +602,7 @@ fn page_step(client: &SharedClient, step: Step) -> Outcome {
                 .map(|link| link.get_uri().expect("getUri()"))
                 .collect()
         })),
+        Step::Click(text, index) => click(client, text, index),
         Step::Server(server) => {
             client.with_mut(|browser| browser.set_server_parameters(&server));
             Outcome::None
@@ -931,11 +934,34 @@ pub fn assert_recorded_masked(
             Outcome::Response(status, mask(&content), location, cookies)
         }
         Outcome::Text(text) => Outcome::Text(mask(&text)),
+        Outcome::Texts(texts) => Outcome::Texts(texts.iter().map(|text| mask(text)).collect()),
         other => other,
     };
     let expected: Vec<Outcome> = recorded(class, name).iter().map(masked).collect();
     let actual: Vec<Outcome> = outcomes.iter().map(masked).collect();
     assert_eq!(expected, actual, "{name}");
+}
+
+/// `$client->click($crawler->selectLink($text)->links()[$index])`.
+fn click(client: &SharedClient, text: &str, index: usize) -> Outcome {
+    client.with_mut(|browser| {
+        let link = browser
+            .get_crawler()
+            .expect("getCrawler")
+            .select_link(text)
+            .links()
+            .expect("links()")
+            .into_iter()
+            .nth(index)
+            .expect("the link");
+        match browser.click(link, PhpArray::new()) {
+            Ok(_) => browser
+                .get_response()
+                .expect("getResponse")
+                .with(response_outcome),
+            Err(e) => Outcome::Thrown(chain(e)),
+        }
+    })
 }
 
 /// `$client->getProfile()->getCollector('security')->getUser()`.

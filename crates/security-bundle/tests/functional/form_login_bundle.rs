@@ -219,9 +219,9 @@ impl Callable for RequestTrackerSubscriber {
 /// A controller service: its class and the container (the subscriber's
 /// locator) it was made with.
 #[derive(Debug)]
-struct ControllerService {
-    class: &'static str,
-    container: Value,
+pub(super) struct ControllerService {
+    pub(super) class: &'static str,
+    pub(super) container: Value,
 }
 
 impl PhpObject for ControllerService {
@@ -245,7 +245,7 @@ impl PhpObject for ControllerService {
 }
 
 /// `$object->$method(...$arguments)`; what it throws as is.
-fn call(object: &Value, method: &str, arguments: &[Value]) -> Result<Value, Throwable> {
+pub(super) fn call(object: &Value, method: &str, arguments: &[Value]) -> Result<Value, Throwable> {
     let Some(o) = object.as_object() else {
         return Err(PhpException::new(
             PhpClass::Error,
@@ -267,7 +267,11 @@ fn call(object: &Value, method: &str, arguments: &[Value]) -> Result<Value, Thro
 }
 
 /// `$this->container->get('twig')->render($name, $context)`.
-fn render(this: &Value, name: &str, context: PhpArray) -> Result<ControllerResult, Throwable> {
+pub(super) fn render(
+    this: &Value,
+    name: &str,
+    context: PhpArray,
+) -> Result<ControllerResult, Throwable> {
     let service = this
         .as_object()
         .and_then(|o| o.downcast_ref::<ControllerService>())
@@ -281,7 +285,7 @@ fn render(this: &Value, name: &str, context: PhpArray) -> Result<ControllerResul
 }
 
 /// `new Response($content, $status)`.
-fn response(content: &Value, status: i64) -> Result<ControllerResult, Throwable> {
+pub(super) fn response(content: &Value, status: i64) -> Result<ControllerResult, Throwable> {
     let content = content.to_php_string().unwrap_or_default();
     let response = Response::new(Some(content), status, ResponseHeaderBag::empty())
         .map_err(|e| Arc::new(e) as Throwable)?;
@@ -316,7 +320,7 @@ fn login(this: &Value, arguments: &[Value], template: &str) -> Result<Controller
 }
 
 /// A method of a controller class, with its parameters.
-fn action(
+pub(super) fn action(
     class: &str,
     method: &str,
     parameters: Vec<Parameter>,

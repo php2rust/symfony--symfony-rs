@@ -11,6 +11,8 @@ mod authenticator_bundle;
 mod authenticator_test;
 mod autowiring_types_test;
 mod bundles;
+mod csrf_form_login_bundle;
+mod csrf_form_login_test;
 mod event_alias_test;
 mod firewall_entry_point_test;
 mod form_login_bundle;
