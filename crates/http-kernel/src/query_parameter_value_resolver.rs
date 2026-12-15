@@ -325,7 +325,7 @@ fn filter_value(
             };
             // PHP warns and fails every value for a pattern that does not
             // compile.
-            Own::Regexp(Pcre::new(pattern.as_bytes()).ok())
+            Own::Regexp(Pcre::new(pattern.as_bytes()).ok().map(Box::new))
         }
         _ => {
             let mut arguments = PhpArray::new();
@@ -366,7 +366,7 @@ fn filter_value(
 enum Own {
     Float,
     /// `None`: the pattern did not compile.
-    Regexp(Option<Pcre>),
+    Regexp(Option<Box<Pcre>>),
 }
 
 impl Own {

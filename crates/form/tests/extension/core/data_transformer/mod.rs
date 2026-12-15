@@ -14,6 +14,7 @@ mod date_time_immutable_to_date_time_transformer_test;
 mod date_time_test_case;
 mod date_time_to_array_transformer_test;
 mod date_time_to_html5_local_date_time_transformer_test;
+mod date_time_to_localized_string_transformer_test;
 mod date_time_to_rfc3339_transformer_test;
 mod date_time_to_string_transformer_test;
 mod date_time_to_timestamp_transformer_test;
