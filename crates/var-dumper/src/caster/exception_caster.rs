@@ -656,7 +656,7 @@ fn normalize_line_endings(bytes: &[u8]) -> Vec<u8> {
 
 /// `ReflectionCaster::getSignature(ReflectionCaster::castFunctionAbstract(...))`:
 /// `($a, ?int $b = null): Type`.
-fn signature(function: &FunctionInfo) -> String {
+pub(crate) fn signature(function: &FunctionInfo) -> String {
     let mut signature = String::new();
     for parameter in &function.info.parameters {
         signature.push_str(", ");

@@ -32,6 +32,7 @@ assert_eq!(data.to_php_string().as_bytes(), b"array (count=1)");
 | `ResourceCaster::castStream()` (the `:stream` default caster): `stream_get_meta_data()` plus the stream context's parameters (`['options' => []]`: php-value has no stream contexts), the `uri` as a `LinkStub` | `Caster/ResourceCaster.php` | http-kernel RequestDataCollectorTest `testCollect` (PHP 8.4.27's meta data and context parameters of a plain file stream) |
 | `ExceptionCaster`: `castTraceStub()`, `castFrameStub()` (source excerpts with the caller's signature), `castFlattenException()`, `castSilencedErrorContext()`, `$srcContext`, `$traceArgs`; `TraceStub`, `FrameStub`, `ArgsStub` | `Caster/ExceptionCaster.php`, `Caster/TraceStub.php`, `Caster/FrameStub.php`, `Caster/ArgsStub.php` | ExceptionCasterTest 1 of 17, StubCasterTest `testArgsStub*` 4, `traces_match_php` (12 dumps recorded from PHP: `scripts/record.sh var-dumper-traces`) |
 | `VarDumperTestTrait`: `assertDumpEquals()`, `assertDumpMatchesFormat()`, `getDump()`, `setUpVarDumper()` | `Test/VarDumperTestTrait.php` | VarDumperTestTraitTest 3 of 3 |
+| `ReflectionCaster::castClosure()` (the `Closure` default caster) for `reflection::ClosureObject`: signature, `class`, `returnType`, `file` (a `LinkStub`) and `line` (start to end) from the declaration a program gives; other closures keep an empty cast | `Caster/ReflectionCaster.php` | symfony-form TextDescriptorTest `testDescribeOption`, DebugCommandTest `testDebugCustomFormTypeOption` (closure dumps of upstream's fixtures) |
 
 ## Rust shape
 

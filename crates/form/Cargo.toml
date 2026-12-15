@@ -26,6 +26,11 @@ dependency-injection = [
 # require-dev).
 data-collector = ["dep:symfony-http-kernel", "dep:symfony-var-dumper"]
 
+# Command/DebugCommand.php and Console/ (`debug:form`; symfony/console is
+# in upstream's require-dev): the descriptors dump options with
+# symfony-console's Dumper over symfony-var-dumper.
+console = ["dep:symfony-console", "symfony-console/var-dumper", "dep:symfony-var-dumper"]
+
 [dependencies]
 # Form data, options and the values data transformers convert.
 php-value = { workspace = true }
@@ -71,6 +76,8 @@ symfony-dependency-injection = { path = "../dependency-injection", optional = tr
 symfony-http-kernel = { path = "../http-kernel", optional = true }
 # The data collector extension: cloneVar() and its casters.
 symfony-var-dumper = { path = "../var-dumper", optional = true }
+# debug:form: the command, SymfonyStyle and the Dumper.
+symfony-console = { workspace = true, optional = true }
 
 [dev-dependencies]
 php-value = { workspace = true, features = ["vectors"] }
@@ -79,7 +86,9 @@ php-dom = { workspace = true }
 symfony-translation = { path = "../translation" }
 # FormPassTest's container.
 symfony-dependency-injection = { path = "../dependency-injection" }
-symfony-form = { path = ".", features = ["dependency-injection", "data-collector"] }
+symfony-form = { path = ".", features = ["dependency-injection", "data-collector", "console"] }
+# DebugCommandTest and the descriptor tests: CommandTester, BufferedOutput.
+symfony-console = { workspace = true, features = ["var-dumper"] }
 
 [lints]
 workspace = true

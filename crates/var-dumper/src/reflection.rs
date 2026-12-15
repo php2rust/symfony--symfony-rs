@@ -130,3 +130,40 @@ pub fn function(class: Option<&str>, function: &str) -> Option<FunctionInfo> {
         .get(&function_key(class, function))
         .cloned()
 }
+
+/// A `\Closure` as `new \ReflectionFunction($closure)` describes it: an
+/// anonymous function with its parameters, return type and declaring
+/// place (`function`), its end line (`getEndLine()`) and the class it was
+/// created in (`getClosureCalledClass()`). Rust closures have no PHP
+/// source, so a program gives these, as it registers class locations.
+/// `ReflectionCaster::castClosure()` dumps it.
+#[derive(Debug, Clone, PartialEq)]
+pub struct ClosureObject {
+    pub function: FunctionInfo,
+    /// `getEndLine()`.
+    pub end_line: i64,
+    /// `getClosureCalledClass()`.
+    pub called_class: Option<String>,
+}
+
+impl ClosureObject {
+    /// A closure created in `called_class`, declared from
+    /// `function.location`'s line to `end_line`.
+    pub const fn new(function: FunctionInfo, end_line: i64, called_class: Option<String>) -> Self {
+        Self {
+            function,
+            end_line,
+            called_class,
+        }
+    }
+}
+
+impl php_value::PhpObject for ClosureObject {
+    fn class(&self) -> &'static str {
+        "Closure"
+    }
+
+    fn properties(&self) -> php_value::PhpArray {
+        php_value::PhpArray::new()
+    }
+}

@@ -1428,6 +1428,11 @@ crates/form/src/choice_list/loader/lazy_choice_loader.rs	symfony/form	ChoiceList
 crates/form/src/choice_list/view/choice_group_view.rs	symfony/form	ChoiceList/View/ChoiceGroupView.php	999df9a88cb78ee5027f2e2cc7dc2c92aea1348e
 crates/form/src/choice_list/view/choice_list_view.rs	symfony/form	ChoiceList/View/ChoiceListView.php	999df9a88cb78ee5027f2e2cc7dc2c92aea1348e
 crates/form/src/choice_list/view/choice_view.rs	symfony/form	ChoiceList/View/ChoiceView.php	999df9a88cb78ee5027f2e2cc7dc2c92aea1348e
+crates/form/src/command/debug_command.rs	symfony/form	Command/DebugCommand.php	999df9a88cb78ee5027f2e2cc7dc2c92aea1348e
+crates/form/src/console/descriptor/descriptor.rs	symfony/form	Console/Descriptor/Descriptor.php	999df9a88cb78ee5027f2e2cc7dc2c92aea1348e
+crates/form/src/console/descriptor/json_descriptor.rs	symfony/form	Console/Descriptor/JsonDescriptor.php	999df9a88cb78ee5027f2e2cc7dc2c92aea1348e
+crates/form/src/console/descriptor/text_descriptor.rs	symfony/form	Console/Descriptor/TextDescriptor.php	999df9a88cb78ee5027f2e2cc7dc2c92aea1348e
+crates/form/src/console/helper/descriptor_helper.rs	symfony/form	Console/Helper/DescriptorHelper.php	999df9a88cb78ee5027f2e2cc7dc2c92aea1348e
 crates/form/src/data_accessor_interface.rs	symfony/form	DataAccessorInterface.php	999df9a88cb78ee5027f2e2cc7dc2c92aea1348e
 crates/form/src/data_mapper_interface.rs	symfony/form	DataMapperInterface.php	999df9a88cb78ee5027f2e2cc7dc2c92aea1348e
 crates/form/src/data_transformer_interface.rs	symfony/form	DataTransformerInterface.php	999df9a88cb78ee5027f2e2cc7dc2c92aea1348e
@@ -1622,6 +1627,7 @@ crates/form/src/resolved_form_type_factory.rs	symfony/form	ResolvedFormTypeFacto
 crates/form/src/resolved_form_type_interface.rs	symfony/form	ResolvedFormTypeInterface.php	999df9a88cb78ee5027f2e2cc7dc2c92aea1348e
 crates/form/src/reversed_transformer.rs	symfony/form	ReversedTransformer.php	999df9a88cb78ee5027f2e2cc7dc2c92aea1348e
 crates/form/src/util/form_util.rs	symfony/form	Util/FormUtil.php	999df9a88cb78ee5027f2e2cc7dc2c92aea1348e
+crates/form/src/util/options_resolver_wrapper.rs	symfony/form	Util/OptionsResolverWrapper.php	999df9a88cb78ee5027f2e2cc7dc2c92aea1348e
 crates/form/src/util/ordered_hash_map.rs	symfony/form	Util/OrderedHashMap.php	999df9a88cb78ee5027f2e2cc7dc2c92aea1348e
 crates/form/src/util/ordered_hash_map.rs	symfony/form	Util/OrderedHashMapIterator.php	999df9a88cb78ee5027f2e2cc7dc2c92aea1348e
 crates/form/src/util/server_params.rs	symfony/form	Util/ServerParams.php	999df9a88cb78ee5027f2e2cc7dc2c92aea1348e
@@ -1643,7 +1649,11 @@ crates/form/tests/choice_list/loader/callback_choice_loader_test.rs	symfony/form
 crates/form/tests/choice_list/loader/filter_choice_loader_decorator_test.rs	symfony/form	Tests/ChoiceList/Loader/FilterChoiceLoaderDecoratorTest.php	999df9a88cb78ee5027f2e2cc7dc2c92aea1348e
 crates/form/tests/choice_list/loader/intl_callback_choice_loader_test.rs	symfony/form	Tests/ChoiceList/Loader/IntlCallbackChoiceLoaderTest.php	999df9a88cb78ee5027f2e2cc7dc2c92aea1348e
 crates/form/tests/choice_list/loader/lazy_choice_loader_test.rs	symfony/form	Tests/ChoiceList/Loader/LazyChoiceLoaderTest.php	999df9a88cb78ee5027f2e2cc7dc2c92aea1348e
+crates/form/tests/command/debug_command_test.rs	symfony/form	Tests/Command/DebugCommandTest.php	999df9a88cb78ee5027f2e2cc7dc2c92aea1348e
 crates/form/tests/compound_form_test.rs	symfony/form	Tests/CompoundFormTest.php	999df9a88cb78ee5027f2e2cc7dc2c92aea1348e
+crates/form/tests/console/descriptor/abstract_descriptor_test_case.rs	symfony/form	Tests/Console/Descriptor/AbstractDescriptorTestCase.php	999df9a88cb78ee5027f2e2cc7dc2c92aea1348e
+crates/form/tests/console/descriptor/json_descriptor_test.rs	symfony/form	Tests/Console/Descriptor/JsonDescriptorTest.php	999df9a88cb78ee5027f2e2cc7dc2c92aea1348e
+crates/form/tests/console/descriptor/text_descriptor_test.rs	symfony/form	Tests/Console/Descriptor/TextDescriptorTest.php	999df9a88cb78ee5027f2e2cc7dc2c92aea1348e
 crates/form/tests/dependency_injection/form_pass_test.rs	symfony/form	Tests/DependencyInjection/FormPassTest.php	999df9a88cb78ee5027f2e2cc7dc2c92aea1348e
 crates/form/tests/enum_form_type_guesser_test.rs	symfony/form	Tests/EnumFormTypeGuesserTest.php	999df9a88cb78ee5027f2e2cc7dc2c92aea1348e
 crates/form/tests/enum_form_type_guesser_test.rs	symfony/form	Tests/Fixtures/EnumFormTypeGuesserCase.php	999df9a88cb78ee5027f2e2cc7dc2c92aea1348e
@@ -1760,6 +1770,8 @@ crates/form/tests/fixtures/collection_types.rs	symfony/form	Tests/Fixtures/Block
 crates/form/tests/fixtures/collection_types.rs	symfony/form	Tests/Fixtures/CollectionWithPreSetDataType.php	999df9a88cb78ee5027f2e2cc7dc2c92aea1348e
 crates/form/tests/fixtures/collection_types.rs	symfony/form	Tests/Fixtures/CollectionWithRecursiveSetDataType.php	999df9a88cb78ee5027f2e2cc7dc2c92aea1348e
 crates/form/tests/fixtures/custom_array_object.rs	symfony/form	Tests/Fixtures/CustomArrayObject.php	999df9a88cb78ee5027f2e2cc7dc2c92aea1348e
+crates/form/tests/fixtures/debug.rs	symfony/form	Tests/Fixtures/Debug/A/AmbiguousType.php	999df9a88cb78ee5027f2e2cc7dc2c92aea1348e
+crates/form/tests/fixtures/debug.rs	symfony/form	Tests/Fixtures/Debug/B/AmbiguousType.php	999df9a88cb78ee5027f2e2cc7dc2c92aea1348e
 crates/form/tests/fixtures/dummy_form_renderer_engine.rs	symfony/form	Tests/Fixtures/DummyFormRendererEngine.php	999df9a88cb78ee5027f2e2cc7dc2c92aea1348e
 crates/form/tests/fixtures/enums.rs	symfony/form	Tests/Fixtures/Answer.php	999df9a88cb78ee5027f2e2cc7dc2c92aea1348e
 crates/form/tests/fixtures/enums.rs	symfony/form	Tests/Fixtures/Number.php	999df9a88cb78ee5027f2e2cc7dc2c92aea1348e
@@ -5451,6 +5463,7 @@ crates/var-dumper/src/caster/exception_caster.rs	symfony/var-dumper	Caster/Excep
 crates/var-dumper/src/caster/frame_stub.rs	symfony/var-dumper	Caster/FrameStub.php	3412a5af7d34a19515a77890fc804fe8e50d1a4f
 crates/var-dumper/src/caster/img_stub.rs	symfony/var-dumper	Caster/ImgStub.php	3412a5af7d34a19515a77890fc804fe8e50d1a4f
 crates/var-dumper/src/caster/link_stub.rs	symfony/var-dumper	Caster/LinkStub.php	3412a5af7d34a19515a77890fc804fe8e50d1a4f
+crates/var-dumper/src/caster/reflection_caster.rs	symfony/var-dumper	Caster/ReflectionCaster.php	3412a5af7d34a19515a77890fc804fe8e50d1a4f
 crates/var-dumper/src/caster/resource_caster.rs	symfony/var-dumper	Caster/ResourceCaster.php	3412a5af7d34a19515a77890fc804fe8e50d1a4f
 crates/var-dumper/src/caster/scalar_stub.rs	symfony/var-dumper	Caster/ScalarStub.php	3412a5af7d34a19515a77890fc804fe8e50d1a4f
 crates/var-dumper/src/caster/stub_caster.rs	symfony/var-dumper	Caster/StubCaster.php	3412a5af7d34a19515a77890fc804fe8e50d1a4f

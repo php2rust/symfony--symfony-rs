@@ -8,6 +8,7 @@ pub mod choice_sub_type;
 pub mod choice_type_extensions;
 pub mod collection_types;
 pub mod custom_array_object;
+pub mod debug;
 pub mod dummy_form_renderer_engine;
 pub mod enums;
 pub mod extension_types;

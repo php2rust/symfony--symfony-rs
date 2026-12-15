@@ -104,6 +104,42 @@ fn form_argument(arguments: &[Value]) -> Result<FormRef, Error> {
     })
 }
 
+/// `FormType`'s `$emptyData` closure: derived from the `data_class` option.
+fn empty_data() -> DefaultValue {
+    DefaultValue::lazy(|options| {
+        let class = options.offset_get("data_class")?;
+
+        if let Value::String(class) = class {
+            let class = class.to_string_lossy().into_owned();
+            return Ok(Callable::new(move |arguments| {
+                let form = form_argument(arguments)?;
+                if form.is_empty()? && !form.is_required() {
+                    Ok(Value::Null)
+                } else {
+                    php::new_instance(&class)
+                }
+            })
+            .to_value());
+        }
+
+        Ok(Callable::new(|arguments| {
+            let form = form_argument(arguments)?;
+            Ok(if form.get_config().get_compound() {
+                Value::Array(PhpArray::new())
+            } else {
+                Value::from("")
+            })
+        })
+        .to_value())
+    })
+    .declared(php::closure_declaration(
+        CLASS,
+        "Extension/Core/Type/FormType.php",
+        (132, 140),
+        &[(php::OPTIONS, "options")],
+    ))
+}
+
 impl FormTypeInterface for FormType {
     fn class(&self) -> &'static str {
         CLASS
@@ -128,32 +164,7 @@ impl FormTypeInterface for FormType {
             });
 
             // Derive "empty_data" closure from "data_class" option
-            let empty_data = DefaultValue::lazy(|options| {
-                let class = options.offset_get("data_class")?;
-
-                if let Value::String(class) = class {
-                    let class = class.to_string_lossy().into_owned();
-                    return Ok(Callable::new(move |arguments| {
-                        let form = form_argument(arguments)?;
-                        if form.is_empty()? && !form.is_required() {
-                            Ok(Value::Null)
-                        } else {
-                            php::new_instance(&class)
-                        }
-                    })
-                    .to_value());
-                }
-
-                Ok(Callable::new(|arguments| {
-                    let form = form_argument(arguments)?;
-                    Ok(if form.get_config().get_compound() {
-                        Value::Array(PhpArray::new())
-                    } else {
-                        Value::from("")
-                    })
-                })
-                .to_value())
-            });
+            let empty_data = empty_data();
 
             // Wrap "post_max_size_message" in a closure to translate it lazily
             let upload_max_size_message = DefaultValue::lazy(|options| {

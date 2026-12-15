@@ -779,7 +779,13 @@ impl FormTypeInterface for ChoiceType {
                 }
 
                 Ok(choice_translation_domain)
-            });
+            })
+            .declared(php::closure_declaration(
+                CLASS,
+                "Extension/Core/Type/ChoiceType.php",
+                (337, 343),
+                &[(php::OPTIONS, "options"), ("", "choiceTranslationDomain")],
+            ));
 
         let choice_loader_normalizer = OptionClosure::new(|options, choice_loader| {
             if !options.offset_get("choice_lazy")?.is_truthy() {

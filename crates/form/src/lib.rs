@@ -12,6 +12,10 @@ pub mod button_builder;
 pub mod callable;
 pub mod callback_transformer;
 pub mod choice_list;
+#[cfg(feature = "console")]
+pub mod command;
+#[cfg(feature = "console")]
+pub mod console;
 pub mod data_accessor_interface;
 pub mod data_mapper_interface;
 pub mod data_transformer_interface;

@@ -36,11 +36,11 @@ ChoiceList/View/ChoiceListView.php	ChoiceListView	18	ported	crates/form/src/choi
 ChoiceList/View/ChoiceView.php	ChoiceView	13	ported	crates/form/src/choice_list/view/choice_view.rs
 ClearableErrorsInterface.php	ClearableErrorsInterface	5	pending	
 ClickableInterface.php	ClickableInterface	5	ported	crates/form/src/button.rs
-Command/DebugCommand.php	DebugCommand	227	pending	
-Console/Descriptor/Descriptor.php	Descriptor	150	pending	
-Console/Descriptor/JsonDescriptor.php	JsonDescriptor	101	pending	
-Console/Descriptor/TextDescriptor.php	TextDescriptor	174	pending	
-Console/Helper/DescriptorHelper.php	DescriptorHelper	15	pending	
+Command/DebugCommand.php	DebugCommand	227	ported	crates/form/src/command/debug_command.rs
+Console/Descriptor/Descriptor.php	Descriptor	150	ported	crates/form/src/console/descriptor/descriptor.rs
+Console/Descriptor/JsonDescriptor.php	JsonDescriptor	101	ported	crates/form/src/console/descriptor/json_descriptor.rs
+Console/Descriptor/TextDescriptor.php	TextDescriptor	174	ported	crates/form/src/console/descriptor/text_descriptor.rs
+Console/Helper/DescriptorHelper.php	DescriptorHelper	15	ported	crates/form/src/console/helper/descriptor_helper.rs
 DataAccessorInterface.php	DataAccessorInterface	8	ported	crates/form/src/data_accessor_interface.rs
 DataMapperInterface.php	DataMapperInterface	6	ported	crates/form/src/data_mapper_interface.rs
 DataTransformerInterface.php	DataTransformerInterface	7	ported	crates/form/src/data_transformer_interface.rs
@@ -262,7 +262,7 @@ Test/Traits/ValidatorExtensionTrait.php	ValidatorExtensionTrait	26	pending
 Test/TypeTestCase.php	TypeTestCase	36	ported	crates/form/tests/extension/core/types/base_type_test_case.rs
 Util/FormUtil.php	FormUtil	71	ported	crates/form/src/util/form_util.rs
 Util/InheritDataAwareIterator.php	InheritDataAwareIterator	12	ported	crates/form/src/form.rs
-Util/OptionsResolverWrapper.php	OptionsResolverWrapper	61	pending	
+Util/OptionsResolverWrapper.php	OptionsResolverWrapper	61	ported	crates/form/src/util/options_resolver_wrapper.rs
 Util/OrderedHashMap.php	OrderedHashMap	53	ported	crates/form/src/util/ordered_hash_map.rs
 Util/OrderedHashMapIterator.php	OrderedHashMapIterator	62	ported	crates/form/src/util/ordered_hash_map.rs
 Util/ServerParams.php	ServerParams	50	ported	crates/form/src/util/server_params.rs
