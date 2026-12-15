@@ -1,9 +1,5 @@
 //! Port of ViolationMapperTest.php.
 //!
-//! `testMessageWithTranslatableLabel` waits for symfony/translation's
-//! `Translator` (not ported); the two tests with a `File` constraint wait
-//! for that constraint (not ported).
-//!
 //! Upstream: symfony/form Tests/Extension/Validator/ViolationMapper/ViolationMapperTest.php
 
 use std::sync::Arc;
@@ -12257,5 +12253,108 @@ fn testFileUploadErrorIsNotRemovedIfNoFileSizeConstraintViolationWasRaised() -> 
     mapper().map_violation(&violation("data"), &form, false)?;
 
     assert_eq!(2, errors(&form)?.len());
+    Ok(())
+}
+
+#[test]
+fn testMessageWithTranslatableLabel() -> Result<(), Error> {
+    let translator = symfony_translation::Translator::new("en", None, None, false, PhpArray::new())
+        .map_err(Error::php)?;
+    translator.add_loader("array", Arc::new(symfony_translation::ArrayLoader));
+    translator
+        .add_resource(
+            "array",
+            Value::Array(arr!["options_label" => "Translated %what% Label"]),
+            "en",
+            Some("custom_domain"),
+        )
+        .map_err(Error::php)?;
+
+    let mapper = ViolationMapper::new(None, Some(Arc::new(translator)));
+
+    let parent = get_form("parent", None)?;
+
+    let mut options = PhpArray::new();
+    options.insert(
+        "label",
+        symfony_translation::translatable_message::TranslatableMessage::new(
+            "options_label",
+            arr!["%what%" => "Custom"],
+            Some("custom_domain"),
+        )
+        .value(),
+    );
+    let child = labelled_child("name", "name", options)?;
+    add(&parent, &child)?;
+
+    submit(&parent)?;
+
+    let violation = message_violation("Message {{ label }}", "data.name");
+    mapper.map_violation(&violation, &parent, false)?;
+
+    assert_eq!("Message Translated Custom Label", only_message(&child)?);
+    Ok(())
+}
+
+/// The `File` violation of the file upload tests, with `\UPLOAD_ERR_INI_SIZE`.
+fn file_size_violation(root: Value, property_path: &str) -> Result<ViolationRef, Error> {
+    let file = symfony_validator::constraints::file::File::new(
+        symfony_validator::constraints::file::FileOptions::default(),
+    )
+    .map_err(|e| Error::php(Thrown::new("Error", e.to_string(), 0)))?;
+    Ok(Arc::new(
+        ConstraintViolation::new(
+            "The file is too large (3 MB). Allowed maximum size is 2 MB.",
+            Some(PhpString::from(
+                "The file is too large ({{ size }} {{ suffix }}). Allowed maximum size is {{ limit }} {{ suffix }}.",
+            )),
+            arr!["{{ limit }}" => "2", "{{ size }}" => "3", "{{ suffix }}" => "MB"],
+            root,
+            Some(property_path.to_owned()),
+            Value::Null,
+        )
+        .with_code(Some("1".to_owned()))
+        .with_constraint(Some(Arc::new(file))),
+    ))
+}
+
+#[test]
+fn testFileUploadErrorIsRemovedIfFileSizeConstraintViolationWasRaised() -> Result<(), Error> {
+    let mapper = mapper();
+    let form = get_form("form", None)?;
+    form.add_error(file_upload_error())?;
+
+    let violation = file_size_violation(Value::from(""), "data")?;
+    mapper.map_violation(&self::violation("data"), &form, false)?;
+    mapper.map_violation(&violation, &form, false)?;
+
+    assert_eq!(2, form.get_errors(false, true)?.count());
+    Ok(())
+}
+
+#[test]
+fn testFileUploadErrorIsRemovedIfFileSizeConstraintViolationWasRaisedOnFieldWithErrorBubbling()
+-> Result<(), Error> {
+    let mapper = mapper();
+    let parent = get_form("parent", None)?;
+    let child = get_form_with(
+        "child",
+        Some("file"),
+        None,
+        &[],
+        false,
+        true,
+        arr!["error_bubbling" => true],
+    )?;
+    add(&parent, &child)?;
+    child.add_error(file_upload_error())?;
+
+    let violation = file_size_violation(Value::Null, "data.file")?;
+    mapper.map_violation(&self::violation("data"), &parent, false)?;
+    mapper.map_violation(&self::violation("data.file"), &parent, false)?;
+    mapper.map_violation(&violation, &parent, false)?;
+
+    assert_eq!(3, parent.get_errors(false, true)?.count());
+    assert_eq!(0, child.get_errors(false, true)?.count());
     Ok(())
 }
