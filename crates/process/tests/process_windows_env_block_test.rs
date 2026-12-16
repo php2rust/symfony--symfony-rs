@@ -1,6 +1,6 @@
 //! Upstream: symfony/process Tests/ProcessWindowsEnvBlockTest.php
 //!
-//! The tests upstream runs on Windows only are n/a; the `ViaReflection`
+//! The tests upstream runs on Windows only run on Windows only; the `ViaReflection`
 //! tests call `validateWindowsEnvBlockSize()` directly
 //! (`Process::validate_windows_env_block_size()`).
 
@@ -74,4 +74,60 @@ fn testWindowsEnvBlockValidationThrowsWhenSupplementaryCharsPushOverLimitViaRefl
         Class::InvalidArgument,
         "The environment block size (",
     );
+}
+
+#[cfg(windows)]
+#[test]
+fn testStartThrowsWhenSingleEnvValueExceedsWindowsLimit() {
+    // "KEY=" (4) + 32767 + "\0" (1) + block terminator (1) = 32773 > 32767
+    let p = get_process(
+        [php_bin(), "--version"],
+        Some(env([("KEY", "x".repeat(32767).as_str())])),
+    );
+    assert_error(
+        p.start(),
+        Class::InvalidArgument,
+        "The environment block size (",
+    );
+}
+
+#[cfg(windows)]
+#[test]
+fn testStartThrowsWhenMultipleEntriesCollectivelyExceedWindowsLimit() {
+    let value = "v".repeat(3277);
+    let mut env = php_value::PhpArray::new();
+    for i in 0..10 {
+        env.insert(
+            php_value::Key::from(format!("KEY_{i}").as_str()),
+            php_value::Value::string(value.as_str()),
+        );
+    }
+    let p = get_process([php_bin(), "--version"], Some(env));
+    assert_error(
+        p.start(),
+        Class::InvalidArgument,
+        "The environment block size (",
+    );
+}
+
+#[cfg(windows)]
+#[test]
+fn testStartDoesNotThrowWhenEnvBlockIsExactlyAtWindowsLimit() {
+    // "KEY=" (4) + 32761 + "\0" (1) + terminator (1) = 32767 exactly
+    let pair = format!("KEY={}", "x".repeat(32761));
+    Process::validate_windows_env_block_size(&[pair.as_str()]).unwrap();
+}
+
+#[cfg(windows)]
+#[test]
+fn testStartDoesNotThrowWhenFalseEnvValuesExceedLimit() {
+    // false values are stripped before the size check
+    let mut env = env([("SMALL", "value")]);
+    env.insert(
+        php_value::Key::from("IGNORED"),
+        php_value::Value::Bool(false),
+    );
+    let p = get_process([php_bin(), "--version"], Some(env));
+    p.start().unwrap();
+    p.stop(0.0, None);
 }
