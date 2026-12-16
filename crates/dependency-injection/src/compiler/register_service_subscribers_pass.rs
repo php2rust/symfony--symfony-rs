@@ -221,9 +221,13 @@ impl AbstractRecursivePass for RegisterServiceSubscribersPass {
         let class = r.name.clone();
         let mut subscriber_map = PhpArray::new();
 
-        let subscribed = registry
-            .find_method(&r, "getSubscribedServices")
-            .and_then(|(_, m)| m.returns);
+        let subscribed =
+            match crate::service_methods_subscriber::subscribed_services(&registry, &class) {
+                Some(services) => Some(Value::Array(services?)),
+                None => registry
+                    .find_method(&r, "getSubscribedServices")
+                    .and_then(|(_, m)| m.returns),
+            };
         let Some(Value::Array(subscribed)) = subscribed else {
             return Err(Error::logic(format!(
                 "Calling \"{class}::getSubscribedServices()\" needs PHP code to run, which this build-time port does not do; the class metadata must give its return value."

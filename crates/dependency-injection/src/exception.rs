@@ -135,6 +135,15 @@ impl LazyMessage {
         Self(Arc::new(Mutex::new(LazyState::Pending(Box::new(callback)))))
     }
 
+    /// A callback that may throw: the message is then the thrown error's
+    /// message, as the anonymous message class's `__toString()` catches
+    /// `\Throwable`.
+    pub fn fallible(
+        callback: impl FnOnce() -> std::result::Result<String, Error> + Send + 'static,
+    ) -> Self {
+        Self::new(move || callback().unwrap_or_else(|e| e.message()))
+    }
+
     /// The message, calling the callback the first time.
     pub fn get(&self) -> String {
         let mut state = self.0.lock().unwrap_or_else(PoisonError::into_inner);

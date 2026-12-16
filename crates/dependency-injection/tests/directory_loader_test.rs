@@ -1,32 +1,46 @@
 //! Tests/Loader/DirectoryLoaderTest.php at symfony/dependency-injection
-//! 9b34cad8. Names and assertions are PHPUnit's. The resolver holds the
-//! ported loaders (no `PhpFileLoader`). Tests skip, with a note, when
-//! `upstream/` is not fetched.
-//!
-//! Not ported: testDirectoryCanBeLoadedRecursively, which loads
-//! `directory/simple.php` with `PhpFileLoader` (it runs PHP code).
+//! 9b34cad8. Names and assertions are PHPUnit's. `directory/simple.php`
+//! is ported as a Rust function, registered on the `PhpFileLoader` under
+//! its path. Tests skip, with a note, when `upstream/` is not fetched.
 //!
 //! Upstream: symfony/dependency-injection Tests/Loader/DirectoryLoaderTest.php
 
 use std::sync::Arc;
 
 use loader_support::assert_error;
+use php_value::vectors::phpunit_equals;
 use php_value::{Value, php_array};
 use symfony_config::FileLocator;
 use symfony_config::loader::{LoaderInterface, LoaderResolver};
 use symfony_dependency_injection::ContainerBuilder;
 use symfony_dependency_injection::loader::{
-    DirectoryLoader, IniFileLoader, SharedContainer, YamlFileLoader, shared,
+    DirectoryLoader, IniFileLoader, PhpFile, PhpFileLoader, Returned, SharedContainer,
+    YamlFileLoader, shared,
 };
 
 use crate::loader_support;
 
+/// Fixtures/directory/simple.php: `$container->setParameter('php', 'php');`.
+fn simple() -> PhpFile {
+    PhpFile::new(|scope| {
+        scope
+            .container
+            .lock()
+            .unwrap()
+            .set_parameter("php", "php")?;
+        Ok(Returned::Nothing)
+    })
+}
+
 fn set_up() -> Option<(SharedContainer, Arc<DirectoryLoader>)> {
     let fixtures = loader_support::fixtures()?;
-    let locator = Arc::new(FileLocator::new([fixtures]));
+    let locator = Arc::new(FileLocator::new([fixtures.clone()]));
     let container = shared(ContainerBuilder::new());
     let loader = DirectoryLoader::new(container.clone(), locator.clone(), None, false);
+    let php = PhpFileLoader::new(container.clone(), locator.clone(), None, false);
+    php.register(&format!("{fixtures}/directory/simple.php"), simple());
     let resolver = LoaderResolver::new(vec![
+        php,
         IniFileLoader::new(container.clone(), locator.clone(), None, false),
         YamlFileLoader::new(container.clone(), locator, None, false),
         loader.clone(),
@@ -57,6 +71,21 @@ fn testImports() {
         &php_array!["ini" => "ini", "yaml" => "yaml"],
         container.lock().unwrap().get_parameter_bag().all(),
         "->load() takes a single file that imports a directory"
+    );
+}
+
+#[test]
+fn testDirectoryCanBeLoadedRecursively() {
+    let Some((container, loader)) = set_up() else {
+        return;
+    };
+    loader.load(&Value::from("directory/"), None).unwrap();
+    assert!(
+        phpunit_equals(
+            &Value::Array(php_array!["ini" => "ini", "yaml" => "yaml", "php" => "php"]),
+            &Value::Array(container.lock().unwrap().get_parameter_bag().all().clone()),
+        ),
+        "->load() takes a single directory"
     );
 }
 

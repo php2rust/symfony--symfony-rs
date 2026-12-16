@@ -2,10 +2,6 @@
 //! symfony/dependency-injection 9b34cad8. Names and assertions are
 //! PHPUnit's.
 //!
-//! Pending: testSkipNestedErrors (ends with `$container->get('foo')`,
-//! which creates a service). `nested_errors_reached_at_run_time_are_skipped`
-//! keeps its first half: the pass does not fail.
-//!
 //! Upstream: symfony/dependency-injection Tests/Compiler/DefinitionErrorExceptionPassTest.php
 
 use php_value::PhpArray;
@@ -54,9 +50,8 @@ fn testNoExceptionThrown() {
     assert!(def.ptr_eq(&Definition::from_value(&argument).unwrap()));
 }
 
-/// testSkipNestedErrors up to `$container->get('foo')`.
 #[test]
-fn nested_errors_reached_at_run_time_are_skipped() {
+fn testSkipNestedErrors() {
     let mut container = ContainerBuilder::new();
 
     container
@@ -87,6 +82,16 @@ fn nested_errors_reached_at_run_time_are_skipped() {
 
     let mut pass = DefinitionErrorExceptionPass::new();
     pass.process(&mut container).unwrap();
+
+    let e = container
+        .get("foo", InvalidBehavior::Exception)
+        .unwrap_err();
+    assert!(e.instance_of("Symfony\\Component\\DependencyInjection\\Exception\\RuntimeException"));
+    assert!(
+        e.message().contains("Things went wrong!"),
+        "{}",
+        e.message()
+    );
 }
 
 /// A definition with errors that a service needs at build time fails.

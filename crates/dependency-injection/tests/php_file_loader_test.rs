@@ -12,15 +12,13 @@
 //!
 //! - needs `PhpDumper` (not ported): testConfigServices,
 //!   testConfigServiceClosure, testNamedClosure
-//! - needs PHP object creation (`$container->get()` of a definition):
-//!   testStack, testStackDecorates, testStackDecoratesTag
 //!
 //! Upstream: symfony/dependency-injection Tests/Loader/PhpFileLoaderTest.php
 #![allow(non_snake_case, clippy::unwrap_used, clippy::too_many_lines)]
 
 use std::sync::Arc;
 
-use php_value::object::EnumCase;
+use php_value::object::{EnumCase, StdClass};
 use php_value::vectors::phpunit_equals;
 use php_value::{PhpArray, Value, php_array};
 use symfony_config::FileLocator;
@@ -38,7 +36,9 @@ use symfony_dependency_injection::loader::configurator::{
 use symfony_dependency_injection::loader::{
     ConfigCallable, IgnoreErrors, PhpFile, PhpFileLoader, Returned, SharedContainer, shared,
 };
-use symfony_dependency_injection::{ContainerBuilder, Definition, Reference, Result};
+use symfony_dependency_injection::{
+    ContainerBuilder, Definition, InvalidBehavior, Reference, Result,
+};
 
 use crate::loader_support::{self, assert_error, f};
 
@@ -748,7 +748,111 @@ fn fixture_files() -> Vec<(&'static str, PhpFile)> {
             )),
         ),
         ("instanceof_import_child", configure(|_| Ok(()))),
+        ("stack", configure(stack)),
+        (
+            "stack_decorates",
+            configure(|c| {
+                let services = c.services()?;
+
+                services
+                    .set(Some("original_service"), Some("stdClass"))?
+                    .public()?
+                    .property("label", "original")?;
+
+                services.stack("my_stack", &decorator_layers())?.decorate(
+                    Some("original_service"),
+                    None,
+                    0,
+                    InvalidBehavior::Exception,
+                )?;
+                Ok(())
+            }),
+        ),
+        (
+            "stack_decorates_tag",
+            configure(|c| {
+                let services = c.services()?;
+
+                services
+                    .set(Some("foo"), Some("stdClass"))?
+                    .public()?
+                    .tag("my_tag", PhpArray::new())?
+                    .property("label", "foo")?;
+
+                services
+                    .set(Some("bar"), Some("stdClass"))?
+                    .public()?
+                    .tag("my_tag", PhpArray::new())?
+                    .property("label", "bar")?;
+
+                services
+                    .stack("my_stack", &decorator_layers())?
+                    .decorate_tag("my_tag", 0, InvalidBehavior::Exception)?;
+                Ok(())
+            }),
+        ),
     ]
+}
+
+/// `inline_service('stdClass')->property('label', $label)`, with
+/// `->property('inner', service('.inner'))` when it decorates.
+fn layer(label: &str, decorates: bool) -> Result<Value> {
+    let layer = inline_service(Some("stdClass")).property("label", label)?;
+    Ok(if decorates {
+        layer.property("inner", service(".inner"))?.into()
+    } else {
+        layer.into()
+    })
+}
+
+/// The A and B layers of `stack_decorates.php` and `stack_decorates_tag.php`.
+fn decorator_layers() -> PhpArray {
+    PhpArray::list([layer("A", true).unwrap(), layer("B", true).unwrap()])
+}
+
+/// Fixtures/config/stack.php.
+fn stack(c: &ContainerConfigurator) -> Result<()> {
+    let services = c.services()?;
+
+    services
+        .stack(
+            "stack_a",
+            &PhpArray::list([layer("A", true)?, layer("B", true)?, layer("C", false)?]),
+        )?
+        .public()?;
+
+    services.stack(
+        "stack_abstract",
+        &PhpArray::list([layer("A", true)?, layer("B", true)?]),
+    )?;
+
+    services
+        .stack(
+            "stack_b",
+            &PhpArray::list([service("stack_abstract").into(), layer("C", false)?]),
+        )?
+        .public()?;
+
+    services
+        .stack(
+            "stack_c",
+            &PhpArray::list([layer("Z", true)?, service("stack_a").into()]),
+        )?
+        .public()?;
+
+    services
+        .stack(
+            "stack_d",
+            &PhpArray::list([
+                inline_service(None)
+                    .parent("stack_abstract")?
+                    .property("label", "Z")?
+                    .into(),
+                layer("C", false)?,
+            ]),
+        )?
+        .public()?;
+    Ok(())
 }
 
 #[test]
@@ -1338,4 +1442,83 @@ fn testEnumeration() {
 
     let definition = container.lock().unwrap().get_definition(&class).unwrap();
     assert_equals(php_array![bar()], definition.arguments());
+}
+
+/// `(object) ['label' => $label, 'inner' => $inner]`.
+fn std_object(label: &str, inner: Option<Value>) -> Value {
+    let mut properties = php_array!["label" => label];
+    if let Some(inner) = inner {
+        properties.insert("inner", inner);
+    }
+    StdClass::object(properties)
+}
+
+/// `$container->get($id)`.
+fn get(container: &SharedContainer, id: &str) -> Value {
+    container
+        .lock()
+        .unwrap()
+        .get(id, InvalidBehavior::Exception)
+        .unwrap()
+        .unwrap()
+}
+
+/// `new ContainerBuilder()`, then `load($file)` and `compile()`.
+fn compiled_fixture(file: &str) -> Option<SharedContainer> {
+    let fixtures = loader_support::fixtures()?;
+    let container = container();
+    let loader = loader(
+        &container,
+        &[format!("{fixtures}/config")],
+        None,
+        false,
+        &fixtures,
+    );
+    load(&loader, file).unwrap();
+    compile(&container).unwrap();
+    Some(container)
+}
+
+#[test]
+fn testStack() {
+    let Some(container) = compiled_fixture("stack.php") else {
+        return;
+    };
+
+    let expected = std_object("A", Some(std_object("B", Some(std_object("C", None)))));
+    assert_equals(expected.clone(), get(&container, "stack_a"));
+    assert_equals(expected.clone(), get(&container, "stack_b"));
+
+    let expected = std_object("Z", Some(expected));
+    assert_equals(expected, get(&container, "stack_c"));
+
+    // $expected = $expected->inner; $expected->label = 'Z';
+    let expected = std_object("Z", Some(std_object("B", Some(std_object("C", None)))));
+    assert_equals(expected, get(&container, "stack_d"));
+}
+
+#[test]
+fn testStackDecorates() {
+    let Some(container) = compiled_fixture("stack_decorates.php") else {
+        return;
+    };
+
+    let expected = std_object(
+        "A",
+        Some(std_object("B", Some(std_object("original", None)))),
+    );
+    assert_equals(expected, get(&container, "original_service"));
+}
+
+#[test]
+fn testStackDecoratesTag() {
+    let Some(container) = compiled_fixture("stack_decorates_tag.php") else {
+        return;
+    };
+
+    let expected_foo = std_object("A", Some(std_object("B", Some(std_object("foo", None)))));
+    let expected_bar = std_object("A", Some(std_object("B", Some(std_object("bar", None)))));
+
+    assert_equals(expected_foo, get(&container, "foo"));
+    assert_equals(expected_bar, get(&container, "bar"));
 }

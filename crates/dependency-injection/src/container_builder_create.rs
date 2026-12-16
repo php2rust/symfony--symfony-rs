@@ -12,8 +12,7 @@
 //!
 //! Not created here (an error says so): lazy services (proxies),
 //! `Closure::fromCallable()` of a function name or a static method,
-//! expression factories (`@=`), and a
-//! service tagged `container.tracked_for_reset`. `setFile()`'s file is not
+//! and expression factories (`@=`). `setFile()`'s file is not
 //! loaded: there is no PHP to load.
 //!
 //! Upstream: symfony/dependency-injection ContainerBuilder.php
@@ -246,6 +245,13 @@ impl ContainerBuilder {
             let creator = self.creator();
             match &factory {
                 None if from_callable => closure_from_callable(&arguments, &self.creator())?,
+                // `[$this, 'getResetMap']`: the builder's own protected
+                // method, called from its scope.
+                Some(Factory::Method(target, method))
+                    if method.eq_ignore_ascii_case("getResetMap") && self.is_this(target) =>
+                {
+                    self.get_reset_map().into_value()
+                }
                 Some(factory) => creator.create_with_factory(
                     shown,
                     factory,
@@ -364,10 +370,17 @@ impl ContainerBuilder {
                 .call_callable(&callable, &PhpArray::list([service.clone()]))?;
         }
 
-        if definition.has_tag("container.tracked_for_reset") {
-            return Err(object_creation_error(
-                "Tracking a service for reset (\"container.tracked_for_reset\")",
-            ));
+        let reset_tags = definition.tag("container.tracked_for_reset");
+        if !reset_tags.is_empty() {
+            // array_column($resetTags, 'method')
+            let methods = reset_tags
+                .values()
+                .filter_map(|tag| match tag {
+                    Value::Array(tag) => tag.get(&Key::from("method")).map(text),
+                    _ => None,
+                })
+                .collect();
+            self.track_for_reset(&service, methods);
         }
 
         Ok(service)

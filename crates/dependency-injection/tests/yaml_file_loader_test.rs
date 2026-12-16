@@ -8,10 +8,10 @@
 //! Regular expressions are checked by hand. Tests skip, with a note,
 //! when `upstream/` is not fetched.
 //!
-//! Not ported, by reason:
-//!
-//! - needs `PhpFileLoader` (not ported): testLoadImports (services4.yml
-//!   imports a PHP file)
+//! testLoadImports's `php/simple.php` is ported as a Rust function,
+//! registered on the `PhpFileLoader` under its path. Its
+//! `assertMatchesRegularExpression()` patterns are literal text and
+//! `.+`, matched by [`matches_pattern`].
 //!
 //! The tests that get services create the fixture classes through their
 //! constructors in [`classes`] (`Bar`, `Bar\FooClass`) and `stdClass`.
@@ -36,7 +36,7 @@ use opis_json_schema::{ErrorFormatter, StopAt, Validator};
 use php_value::object::{EnumCase, StdClass};
 use php_value::vectors::phpunit_equals;
 use php_value::{Key, PhpArray, PhpObject, Value, json, php_array};
-use symfony_config::loader::LoaderInterface;
+use symfony_config::loader::{LoaderInterface, LoaderResolver};
 use symfony_config::resource::{FileResource, GlobResource, ResourceInterface};
 use symfony_config::{Error as ConfigError, FileLocator};
 use symfony_dependency_injection::argument::{
@@ -51,7 +51,9 @@ use symfony_dependency_injection::compiler::{
     CompilerPassInterface, DecoratorServicePass, ResolveBindingsPass, TagDecoratorPass,
 };
 use symfony_dependency_injection::extension::ExtensionInterface;
-use symfony_dependency_injection::loader::{SharedContainer, YamlFileLoader, shared};
+use symfony_dependency_injection::loader::{
+    IniFileLoader, PhpFile, PhpFileLoader, Returned, SharedContainer, YamlFileLoader, shared,
+};
 use symfony_dependency_injection::service_object::ServiceObject;
 use symfony_dependency_injection::{
     ContainerBuilder, Definition, InvalidBehavior, Reference, Result,
@@ -2432,4 +2434,158 @@ fn testOverriddenDefaultsBindings() {
         .unwrap();
 
     assert!(Value::from("overridden").identical(&property(&get(&container, "bar"), "quz")));
+}
+
+/// Fixtures/php/simple.php: `$container->setParameter('foo', 'foo');`.
+fn simple_php() -> PhpFile {
+    PhpFile::new(|scope| {
+        scope
+            .container
+            .lock()
+            .unwrap()
+            .set_parameter("foo", "foo")?;
+        Ok(Returned::Nothing)
+    })
+}
+
+/// `preg_match()` of a pattern made of these literal parts joined by
+/// `.+` (one or more characters other than a line break), anchored at
+/// both ends.
+fn matches_pattern(text: &str, parts: &[&str]) -> bool {
+    let Some((first, rest)) = parts.split_first() else {
+        return text.is_empty();
+    };
+    let Some(tail) = text.strip_prefix(first) else {
+        return false;
+    };
+    if rest.is_empty() {
+        return tail.is_empty();
+    }
+    (1..=tail.len())
+        .filter(|&at| tail.is_char_boundary(at))
+        .take_while(|&at| !tail[..at].contains('\n'))
+        .any(|at| matches_pattern(&tail[at..], rest))
+}
+
+#[track_caller]
+fn assert_matches(text: &str, parts: &[&str], message: &str) {
+    assert!(matches_pattern(text, parts), "{message}: {text:?}");
+}
+
+#[test]
+fn testLoadImports() {
+    let Some(fixtures) = loader_support::fixtures() else {
+        return;
+    };
+    let container = container();
+    let php = PhpFileLoader::new(
+        container.clone(),
+        Arc::new(FileLocator::new([format!("{fixtures}/php")])),
+        None,
+        false,
+    );
+    php.register(&format!("{fixtures}/php/simple.php"), simple_php());
+    let loader = loader(&container, &format!("{fixtures}/yaml"), None);
+    let resolver = LoaderResolver::new(vec![
+        IniFileLoader::new(
+            container.clone(),
+            Arc::new(FileLocator::new([format!("{fixtures}/ini")])),
+            None,
+            false,
+        ),
+        php,
+        loader.clone(),
+    ]);
+    loader.set_resolver(resolver);
+    load(&loader, "services4.yml").unwrap();
+
+    let actual = parameters(&container);
+    let expected_keys = [
+        "foo",
+        "values",
+        "bar",
+        "escape",
+        "foo_bar",
+        "mixedcase",
+        "imported_from_ini",
+        "with_wrong_ext",
+    ];
+
+    assert_equals(
+        Value::Array(PhpArray::list(expected_keys.map(Value::from))),
+        Value::Array(PhpArray::list(actual.keys().map(|k| {
+            Value::from(String::from_utf8_lossy(&k.bytes()).into_owned())
+        }))),
+        "->load() imports and merges imported files",
+    );
+    assert!(Value::Bool(true).identical(actual.get(&Key::from("imported_from_ini")).unwrap()));
+
+    // Bad import throws no exception due to ignore_errors value.
+    load(&loader, "services4_bad_import.yml").unwrap();
+
+    // Bad import with nonexistent file throws no exception due to ignore_errors: not_found value.
+    load(&loader, "services4_bad_import_file_not_found.yml").unwrap();
+
+    let e = load(&loader, "services4_bad_import_with_errors.yml").unwrap_err();
+    assert!(
+        loader_support::instance_of(
+            &e,
+            "Symfony\\Component\\Config\\Exception\\LoaderLoadException"
+        ),
+        "->load() throws a LoaderLoadException if the imported yaml file does not exist"
+    );
+    assert_matches(
+        &message(&e),
+        &[
+            "The file \"foo_fake.yml\" does not exist (in: ",
+            ") in foo_fake.yml (which is being imported from \"",
+            "services4_bad_import_with_errors.yml\").",
+        ],
+        "->load() throws a LoaderLoadException if the imported yaml file does not exist",
+    );
+    let e = e.get_previous().unwrap();
+    assert!(
+        loader_support::instance_of(
+            e,
+            "Symfony\\Component\\Config\\Exception\\FileLocatorFileNotFoundException"
+        ),
+        "->load() throws a FileLocatorFileNotFoundException if the imported yaml file does not exist"
+    );
+    assert_matches(
+        &message(e),
+        &["The file \"foo_fake.yml\" does not exist (in: ", ")."],
+        "->load() throws a FileLocatorFileNotFoundException if the imported yaml file does not exist",
+    );
+
+    let e = load(&loader, "services4_bad_import_nonvalid.yml").unwrap_err();
+    assert!(
+        loader_support::instance_of(
+            &e,
+            "Symfony\\Component\\Config\\Exception\\LoaderLoadException"
+        ),
+        "->load() throws a LoaderLoadException if the tag in the imported yaml file is not valid"
+    );
+    assert_matches(
+        &message(&e),
+        &[
+            "The service file \"",
+            "nonvalid2.yml\" is not valid. It should contain an array in ",
+            "nonvalid2.yml (which is being imported from \"",
+            "services4_bad_import_nonvalid.yml\").",
+        ],
+        "->load() throws a LoaderLoadException if the tag in the imported yaml file is not valid",
+    );
+    let e = e.get_previous().unwrap();
+    assert!(
+        loader_support::instance_of(e, "InvalidArgumentException"),
+        "->load() throws an InvalidArgumentException if the tag in the imported yaml file is not valid"
+    );
+    assert_matches(
+        &message(e),
+        &[
+            "The service file \"",
+            "nonvalid2.yml\" is not valid. It should contain an array.",
+        ],
+        "->load() throws an InvalidArgumentException if the tag in the imported yaml file is not valid",
+    );
 }
