@@ -143,7 +143,7 @@ fn fields(token: &dyn PersistentTokenInterface) -> (String, String, String, Stri
 #[case::sqlite(Backend::Sqlite)]
 #[case::postgres(Backend::Postgres)]
 fn testCreateNewToken(#[case] backend: Backend) {
-    let Some(Bootstrapped { provider, .. }) = bootstrap_provider(backend) else {
+    let Some(Bootstrapped { provider, _table }) = bootstrap_provider(backend) else {
         return;
     };
 
@@ -165,7 +165,7 @@ fn testCreateNewToken(#[case] backend: Backend) {
 #[case::sqlite(Backend::Sqlite)]
 #[case::postgres(Backend::Postgres)]
 fn testLoadTokenBySeriesThrowsNotFoundException(#[case] backend: Backend) {
-    let Some(Bootstrapped { provider, .. }) = bootstrap_provider(backend) else {
+    let Some(Bootstrapped { provider, _table }) = bootstrap_provider(backend) else {
         return;
     };
 
@@ -177,7 +177,7 @@ fn testLoadTokenBySeriesThrowsNotFoundException(#[case] backend: Backend) {
 #[case::sqlite(Backend::Sqlite)]
 #[case::postgres(Backend::Postgres)]
 fn testUpdateToken(#[case] backend: Backend) {
-    let Some(Bootstrapped { provider, .. }) = bootstrap_provider(backend) else {
+    let Some(Bootstrapped { provider, _table }) = bootstrap_provider(backend) else {
         return;
     };
 
@@ -203,7 +203,7 @@ fn testUpdateToken(#[case] backend: Backend) {
 #[case::sqlite(Backend::Sqlite)]
 #[case::postgres(Backend::Postgres)]
 fn testDeleteToken(#[case] backend: Backend) {
-    let Some(Bootstrapped { provider, .. }) = bootstrap_provider(backend) else {
+    let Some(Bootstrapped { provider, _table }) = bootstrap_provider(backend) else {
         return;
     };
     provider
@@ -224,7 +224,7 @@ fn parallel_request(
     series: &str,
     previous_last_used: &str,
 ) -> Option<(String, bool, bool)> {
-    let Bootstrapped { provider, .. } = bootstrap_provider(backend)?;
+    let Bootstrapped { provider, _table } = bootstrap_provider(backend)?;
     let (old_value, new_value) = ("oldValue", "newValue");
 
     // setup existing token
