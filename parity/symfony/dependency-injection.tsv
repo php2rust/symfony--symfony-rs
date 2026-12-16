@@ -4,7 +4,7 @@ Tests/AbstractKernelTest.php	AbstractKernelTest::testBootIsIdempotent	ported	cra
 Tests/AbstractKernelTest.php	AbstractKernelTest::testBootSetsContainerOnBundles	ported	crates/dependency-injection/tests/abstract_kernel_test.rs::testBootSetsContainerOnBundles
 Tests/AbstractKernelTest.php	AbstractKernelTest::testBootThrowsAgainWhenRebuildingStaleContainerFails	pending	
 Tests/AbstractKernelTest.php	AbstractKernelTest::testBuildHookIsCalled	ported	crates/dependency-injection/tests/abstract_kernel_test.rs::testBuildHookIsCalled
-Tests/AbstractKernelTest.php	AbstractKernelTest::testBundleAsCompilerPass	pending	
+Tests/AbstractKernelTest.php	AbstractKernelTest::testBundleAsCompilerPass	ported	crates/dependency-injection/tests/abstract_kernel_test.rs::testBundleAsCompilerPass
 Tests/AbstractKernelTest.php	AbstractKernelTest::testBundleCacheIsNotUsedInDebugWhenNotFresh	pending	
 Tests/AbstractKernelTest.php	AbstractKernelTest::testBundleCacheIsNotUsedInDebugWhenTheContainerIsStale	pending	
 Tests/AbstractKernelTest.php	AbstractKernelTest::testBundleCacheIsUsedInDebugWhenFresh	pending	
