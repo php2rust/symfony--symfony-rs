@@ -24,8 +24,8 @@ use std::sync::{Arc, RwLock};
 
 use php_dumper_fixture::classes::{
     CIRCULAR_SETTER_B, COMPILER_FOO, EXPRESSION_SELF_REFERENCE, EXPRESSION_SELF_REFERENCE_STRATEGY,
-    INLINE_ADAPTER_CONSUMER, LAZY_CLOSURE_CONSUMER, LISTENER_RESOLVER, LISTENER1, LISTENER2,
-    MY_INLINE_SERVICE, failing_setup_attempts, reentrant_instance, registry,
+    FOO_UNIT_ENUM, INLINE_ADAPTER_CONSUMER, LAZY_CLOSURE_CONSUMER, LISTENER_RESOLVER, LISTENER1,
+    LISTENER2, MY_INLINE_SERVICE, failing_setup_attempts, reentrant_instance, registry,
     reset_failing_setup_attempts, reset_fails_once_configurator, reset_reentrant_factory,
     reset_tagged_iterator_service, tagged_iterator_service_constructed,
 };
@@ -1012,6 +1012,45 @@ fn testWitherAttribute() {
     let wither = get(&container, "wither").unwrap();
     let foo = property(&wither, "foo");
     assert_eq!(Some(COMPILER_FOO), foo.as_object().map(|o| o.class()));
+}
+
+/// The class and case name of an enum case (`assertSame()` on enum
+/// cases, which are singletons).
+fn enum_case(value: &Value) -> Option<(String, String)> {
+    let case = downcast::<php_value::object::EnumCase>(value)?;
+    Some((
+        value.as_object()?.class().to_owned(),
+        case.name().to_owned(),
+    ))
+}
+
+/// `FooUnitEnum::$name`.
+fn foo_unit_case(name: &str) -> (String, String) {
+    (FOO_UNIT_ENUM.to_owned(), name.to_owned())
+}
+
+/// The `PhpDumper` text assertion (`getBarService()`) is left out (owner,
+/// December 16).
+#[test]
+fn testDumpHandlesEnumeration() {
+    let container = enumeration::container(registry()).unwrap();
+
+    let foo = get(&container, "foo").unwrap();
+    assert_eq!(
+        Some(foo_unit_case("BAR")),
+        enum_case(&call_method(&foo, "getBar", &[]).unwrap())
+    );
+    assert_eq!(
+        Some(foo_unit_case("BAR")),
+        enum_case(&container.get_parameter("unit_enum").unwrap())
+    );
+    let Value::Array(enum_array) = container.get_parameter("enum_array").unwrap() else {
+        panic!("enum_array is not an array");
+    };
+    let cases: Vec<Value> = enum_array.values().cloned().collect();
+    assert_eq!(2, cases.len());
+    assert_eq!(Some(foo_unit_case("BAR")), enum_case(&cases[0]));
+    assert_eq!(Some(foo_unit_case("FOO")), enum_case(&cases[1]));
 }
 
 #[test]

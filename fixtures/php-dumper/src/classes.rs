@@ -7,7 +7,7 @@
 use std::cell::Cell;
 use std::sync::Arc;
 
-use php_value::object::StdClass;
+use php_value::object::{EnumCase, StdClass};
 use php_value::{Key, PhpArray, PhpString, Value, php_array};
 use symfony_dependency_injection::class_metadata::{
     AttributeMetadata, ClassMetadata, ClassRegistry, FunctionMetadata, Implementation,
@@ -18,6 +18,45 @@ use symfony_dependency_injection::service_object::call_method;
 use symfony_dependency_injection::{
     EnvProcessor, EnvProcessorObject, Error, ErrorKind, Reference, Result, ServiceObject,
 };
+
+/// `Tests\Fixtures\FooUnitEnum`.
+pub const FOO_UNIT_ENUM: &str =
+    "Symfony\\Component\\DependencyInjection\\Tests\\Fixtures\\FooUnitEnum";
+/// `Tests\Fixtures\FooClassWithEnumAttribute`.
+pub const FOO_CLASS_WITH_ENUM_ATTRIBUTE: &str =
+    "Symfony\\Component\\DependencyInjection\\Tests\\Fixtures\\FooClassWithEnumAttribute";
+
+/// `FooUnitEnum::$name`.
+pub fn foo_unit_enum(name: &str) -> Value {
+    Value::new_object(EnumCase::new(FOO_UNIT_ENUM, name, None))
+}
+
+/// `enum FooUnitEnum { case BAR; case FOO; }` and
+/// `FooClassWithEnumAttribute`, whose constructor keeps its
+/// `FooUnitEnum $bar` for `getBar()`.
+fn enumeration_classes(registry: &mut ClassRegistry) {
+    registry
+        .add_class(
+            ClassMetadata::class(FOO_UNIT_ENUM)
+                .with_constant("BAR", foo_unit_enum("BAR"))
+                .with_constant("FOO", foo_unit_enum("FOO")),
+        )
+        .add_class(
+            ClassMetadata::class(FOO_CLASS_WITH_ENUM_ATTRIBUTE)
+                .with_method(
+                    MethodMetadata::public("__construct")
+                        .with_parameters(vec![ParameterMetadata::new("bar", Some(FOO_UNIT_ENUM))]),
+                )
+                .with_method(MethodMetadata::public("getBar").with_return_type(FOO_UNIT_ENUM))
+                .with_constructor(|arguments| {
+                    let bar = constructor_arg(arguments, 0);
+                    Ok(ServiceObject::new(FOO_CLASS_WITH_ENUM_ATTRIBUTE)
+                        .with_property("bar", bar.clone())
+                        .method("getBar", move |_, _| Ok(bar.clone()))
+                        .into_value())
+                }),
+        );
+}
 
 /// `Tests\Fixtures\ScalarFactory`.
 pub const SCALAR_FACTORY: &str =
@@ -701,6 +740,7 @@ pub fn register(registry: &mut ClassRegistry) {
     listeners(registry);
     intersection_consumers(registry);
     dedup_proxy_classes(registry);
+    enumeration_classes(registry);
     nullable_lazy_service_consumer(registry);
     reentrant_factory(registry);
     fixtures_bar(registry);

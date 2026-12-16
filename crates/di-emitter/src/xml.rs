@@ -12,7 +12,7 @@ use symfony_config::XmlUtils;
 
 use crate::model::{
     Alias, ArgDef, CallDef, Definition, DeprecationDef, DumperParameters, FactoryDef, Graph,
-    OnInvalid, Origin, Parameters, string_arg, unescape,
+    OnInvalid, Origin, Parameters, constant_parameter, string_arg, unescape,
 };
 use crate::{Error, Location};
 
@@ -195,6 +195,8 @@ impl Reader<'_> {
             "string" => Value::string(doc.text_content(p)),
             "binary" => Value::string(self.binary(p, "unsupported parameter type \"binary\"")?),
             "" => XmlUtils::phpize(doc.text_content(p).as_bytes()),
+            "constant" => constant_parameter(&doc.text_content(p))
+                .ok_or_else(|| refuse(doc, p, "unsupported parameter type \"constant\""))?,
             other => {
                 return Err(refuse(
                     doc,

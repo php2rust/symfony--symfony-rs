@@ -100,6 +100,26 @@ impl ServiceCreator {
         &self.classes
     }
 
+    /// `\Class::NAME` in a compiled container: a class constant or an
+    /// enum case, from the class registry (`Error: Undefined constant`
+    /// when the class does not declare it).
+    pub fn constant(&self, name: &str) -> Result<Value> {
+        let name = name.trim_start_matches('\\');
+        let value = name.rsplit_once("::").and_then(|(class, constant)| {
+            let metadata = self.classes.class(class)?;
+            self.classes
+                .constants(&metadata)
+                .into_iter()
+                .find_map(|(n, value)| (n == constant).then_some(value))
+        });
+        value.ok_or_else(|| {
+            Error::new(
+                crate::exception::ErrorKind::Other("Error".to_owned()),
+                format!("Undefined constant {name}"),
+            )
+        })
+    }
+
     /// `$factory(...$arguments)` for service `$id`, with upstream's
     /// deprecation when a not deprecated service relies on a deprecated
     /// factory class.

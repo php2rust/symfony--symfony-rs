@@ -13,7 +13,9 @@
 
 use std::collections::HashMap;
 
+use php_value::object::EnumCase;
 use php_value::{Key, PhpArray, PhpString, Value};
+use symfony_dependency_injection::object::downcast;
 
 use crate::Location;
 
@@ -320,6 +322,22 @@ pub fn string_arg(s: &str, parameters: &Parameters) -> Result<ArgDef, String> {
     })
 }
 
+/// An enum case in a parameter (`type="constant"`, `\\Class::NAME`),
+/// kept as its class and case name: the compiled container takes the
+/// case from its class registry. A constant that is not a class
+/// constant is `None`.
+pub fn constant_parameter(name: &str) -> Option<Value> {
+    let (class, case) = name.trim_start_matches('\\').rsplit_once("::")?;
+    Some(Value::new_object(EnumCase::new(class, case, None)))
+}
+
+/// The `Class::NAME` of an enum case in a parameter.
+pub fn constant_name(value: &Value) -> Option<String> {
+    let case = downcast::<EnumCase>(value)?;
+    let class = value.as_object()?.class().to_owned();
+    Some(format!("{class}::{}", case.name()))
+}
+
 /// A parameter's value as an argument. Parameter strings are escaped as
 /// argument strings are (`%%`, `%env()%`).
 fn value_arg(value: &Value, parameters: &Parameters) -> Result<ArgDef, String> {
@@ -330,7 +348,10 @@ fn value_arg(value: &Value, parameters: &Parameters) -> Result<ArgDef, String> {
                 .map(|(k, v)| Ok((Some(k.clone()), value_arg(v, parameters)?)))
                 .collect::<Result<_, String>>()?,
         ),
-        v => ArgDef::Value(v.clone()),
+        v => match constant_name(v) {
+            Some(name) => ArgDef::Constant(name),
+            None => ArgDef::Value(v.clone()),
+        },
     })
 }
 

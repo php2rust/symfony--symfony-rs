@@ -82,6 +82,7 @@ compiled!(
     lazy_wither,
     lazy_wither_non_shared,
     wither_attribute,
+    enumeration,
     wither_static_return_type,
     uninitialized_synthetic_reference,
     uninitialized_reference,
