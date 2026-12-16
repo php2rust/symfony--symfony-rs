@@ -59,7 +59,7 @@ included, with 0 failed and 3 ignored (December 8, 2026, after
 | [`symfony-console-dependency-injection`](crates/console-dependency-injection/README.md) | `symfony/console` (`DependencyInjection/`) | AddConsoleCommandPass, ConsoleArgumentValueResolverPass, RegisterCommandArgumentLocatorsPass, RemoveEmptyCommandArgumentLocatorsPass, ConsoleBundle |
 | [`symfony-framework-bundle`](crates/framework-bundle/README.md) | `symfony/framework-bundle` | The bundle's own compiler passes (`DependencyInjection\Compiler\*` but JsonPathPass, PhpConfigReferenceDumpPass and ContainerBuilderDebugDumpPass; VirtualRequestStackPass), `Console\Application`, SuggestMissingPackageSubscriber, the `cache:pool:*` commands, `debug:router`, `debug:container`, `debug:autowiring`, `lint:container`, `debug:config`, `config:dump-reference`, the route and container descriptors |
 | [`symfony-twig-bundle`](crates/twig-bundle/README.md) | `symfony/twig-bundle` | TwigBundle, its service files (`Resources/config/*.php`), the `twig` configuration tree, TwigExtension and the compiler passes |
-| [`symfony-twig-bridge`](crates/twig-bridge/README.md) | `symfony/twig-bridge` | `AppVariable`, `UndefinedCallableHandler`, the Form (with `TwigRendererEngine` and all the compiled form themes), HttpFoundation, ImportMap, Profiler, Dump, Routing, Security, LogoutUrl, Stopwatch, WebLink and Workflow extensions, the `lint:twig` command, `TemplatedEmail`, `NotificationEmail` and `BodyRenderer`, on php2rust's Twig port |
+| [`symfony-twig-bridge`](crates/twig-bridge/README.md) | `symfony/twig-bridge` | `AppVariable`, `UndefinedCallableHandler`, the Form (with `TwigRendererEngine` and all the compiled form themes), HttpFoundation, ImportMap, Profiler, Dump, Routing, Security, LogoutUrl, Stopwatch, WebLink and Workflow extensions, the `debug:twig` and `lint:twig` commands, `TemplatedEmail`, `NotificationEmail` and `BodyRenderer`, on php2rust's Twig port |
 | [`symfony-translation`](crates/translation/README.md) | `symfony/translation` | MessageCatalogue, XLIFF and Qt loaders |
 | [`symfony-validator`](crates/validator/README.md), [`symfony-translation-contracts`](crates/translation-contracts/README.md) | `symfony/validator`, `symfony/translation-contracts` | Constraint, violations and their list, the violation builder, the execution context, the constraint validator test case; NotNull, IsNull, Blank, NotBlank, IsTrue, IsFalse, Valid, Callback, Length, All, Collection, Required, Optional, Range, the comparison constraints (LessThan, GreaterThan, EqualTo, IdenticalTo, Positive, Negative, DivisibleBy and the others), Type, Count, Choice, Regex, Email (HTML5 modes; strict mode with feature `email-strict`), Luhn, CardScheme, Iban, Isbn, Issn, Isin, Uuid, Ulid, Hostname, Url, Ip, Cidr, MacAddress, CssColor, Date, Time, Week, Json, Unique, Sequentially, AtLeastOneOf, Country, Language, Currency, Bic, Timezone, Locale, Expression, ExpressionSyntax, When, File, Image, Video, NotCompromisedPassword, PasswordStrength, Xml, Yaml, WordCount, Charset, DateTime, NoSuspiciousCharacters, Compound (and `CompoundConstraintTestCase`); class metadata, the lazy-loading metadata factory, `LoaderChain`, `StaticMethodLoader`, `AttributeLoader` (attributes declared as data), the YAML and XML file loaders; `ValidatorBuilder` and `Validation`; the recursive validator; the compiler passes and `ContainerConstraintValidatorFactory` (feature `dependency-injection`); `PropertyInfoLoader` (feature `property-info`). `TranslatorTrait` (parameters and plural forms) |
 | [`symfony-string`](crates/string/README.md) | `symfony/string` | Byte, code point and Unicode strings, LazyString, inflectors, AsciiSlugger |
@@ -314,7 +314,7 @@ percentage; later changes are authoritative in `parity/`):
 | symfony/string | 266 | 262 | 1 | 3 |
 | symfony/translation-contracts | 0 | 0 | 0 | 0 |
 | symfony/translation | 319 | 252 | 2 | 65 |
-| symfony/twig-bridge | 2,021 | 1,962 | 15 | 44 |
+| symfony/twig-bridge | 2,021 | 1,972 | 15 | 34 |
 | symfony/twig-bundle | 43 | 39 | 1 | 3 |
 | symfony/type-info | 175 | 174 | 1 | 0 |
 | symfony/uid | 153 | 153 | 0 | 0 |
@@ -325,7 +325,7 @@ percentage; later changes are authoritative in `parity/`):
 | symfony/web-profiler-bundle | 90 | 0 | 0 | 90 |
 | symfony/workflow | 161 | 161 | 0 | 0 |
 | symfony/yaml | 342 | 341 | 1 | 0 |
-| **Total** | **23,414** | **20,794** | **585** | **2,035** |
+| **Total** | **23,414** | **20,804** | **585** | **2,025** |
 
 The packages that moved to their own php2rust repositories keep their test
 manifests there. Snapshot of those manifests, December 10, 2026 (each
