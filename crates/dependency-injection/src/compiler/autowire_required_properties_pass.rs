@@ -6,15 +6,11 @@
 //! first, then the non-private ones it inherits. A readonly property
 //! without a declared set visibility is `protected(set)`, as in PHP.
 //!
-//! `$attribute->newInstance()` is [`new_attribute_instance`]: it builds
-//! `#[Target]`, `#[AutowireDecorated]` and `#[Autowire]` objects as their
-//! constructors do (an object of the attribute class with its public
-//! properties) and refuses any other class, whose constructor is PHP code.
+//! `$attribute->newInstance()` is [`crate::attribute::new_instance`].
 //!
 //! Upstream: symfony/dependency-injection Compiler/AutowireRequiredPropertiesPass.php
 
 use php_value::array::Key;
-use php_value::object::GenericObject;
 use php_value::{PhpArray, Value};
 
 use super::abstract_recursive_pass::{
@@ -22,6 +18,7 @@ use super::abstract_recursive_pass::{
 };
 use super::autowire_required_methods_pass::REQUIRED;
 use super::compiler_pass_interface::CompilerPassInterface;
+use crate::attribute::{AUTOWIRE, AUTOWIRE_DECORATED, TARGET, new_instance};
 use crate::class_metadata::{
     AttributeMetadata, ClassMetadata, ClassRegistry, PropertyMetadata, Visibility,
 };
@@ -30,14 +27,6 @@ use crate::container_interface::InvalidBehavior;
 use crate::definition::Definition;
 use crate::exception::{Error, Result};
 use crate::reference::Reference;
-
-/// `Autowire::class`.
-pub const AUTOWIRE: &str = "Symfony\\Component\\DependencyInjection\\Attribute\\Autowire";
-/// `AutowireDecorated::class`.
-pub const AUTOWIRE_DECORATED: &str =
-    "Symfony\\Component\\DependencyInjection\\Attribute\\AutowireDecorated";
-/// `Target::class`.
-pub const TARGET: &str = "Symfony\\Component\\DependencyInjection\\Attribute\\Target";
 
 /// `AutowireRequiredPropertiesPass`.
 #[derive(Debug, Clone)]
@@ -100,113 +89,6 @@ pub fn named_type(type_: Option<&str>) -> Option<&str> {
         return None;
     }
     Some(type_.trim_prefix('?'))
-}
-
-fn argument(attribute: &AttributeMetadata, position: i64, name: &str) -> Option<Value> {
-    attribute
-        .arguments
-        .get(&Key::from(name))
-        .or_else(|| attribute.arguments.get(&Key::Int(position)))
-        .filter(|v| !v.is_null())
-        .cloned()
-}
-
-fn string_argument(attribute: &AttributeMetadata, position: i64, name: &str) -> Option<String> {
-    argument(attribute, position, name)
-        .and_then(|v| v.to_php_string().map(|s| s.to_string_lossy().into_owned()))
-}
-
-/// `$attribute->newInstance()` for the attributes the compiler passes read.
-pub fn new_attribute_instance(attribute: &AttributeMetadata) -> Result<Value> {
-    let class = attribute.class.trim_start_matches('\\');
-    let object = |properties: PhpArray| {
-        Value::Object(std::sync::Arc::new(GenericObject::new(class, properties)))
-    };
-    if key(class) == key(TARGET) {
-        let mut properties = PhpArray::new();
-        properties.insert(
-            "name",
-            argument(attribute, 0, "name").unwrap_or(Value::Null),
-        );
-        return Ok(object(properties));
-    }
-    if key(class) == key(AUTOWIRE_DECORATED) {
-        return Ok(object(PhpArray::new()));
-    }
-    if key(class) != key(AUTOWIRE) {
-        return Err(Error::logic(format!(
-            "Instantiating the attribute \"{class}\" needs PHP code to run, which this build-time port does not do."
-        )));
-    }
-
-    let mut value = argument(attribute, 0, "value");
-    let mut service = string_argument(attribute, 1, "service");
-    let mut expression = string_argument(attribute, 2, "expression");
-    let env = string_argument(attribute, 3, "env");
-    let param = string_argument(attribute, 4, "param");
-    let lazy = match argument(attribute, 5, "lazy") {
-        Some(Value::String(s)) => Value::Array(PhpArray::list([Value::String(s)])),
-        Some(lazy) => lazy,
-        None => Value::Bool(false),
-    };
-
-    if lazy.is_truthy() {
-        if expression.is_some() || env.is_some() || param.is_some() {
-            return Err(Error::logic(
-                "#[Autowire] attribute cannot be $lazy and use $expression, $env, or $param.",
-            ));
-        }
-        if value.is_some() && service.is_some() {
-            return Err(Error::logic(
-                "#[Autowire] attribute cannot declare $value and $service at the same time.",
-            ));
-        }
-    } else if 1
-        != [
-            value.is_some(),
-            service.is_some(),
-            expression.is_some(),
-            env.is_some(),
-            param.is_some(),
-        ]
-        .iter()
-        .filter(|b| **b)
-        .count()
-    {
-        return Err(Error::logic(
-            "#[Autowire] attribute must declare exactly one of $service, $expression, $env, $param or $value.",
-        ));
-    }
-
-    if let Some(Value::String(s)) = &value {
-        let s = s.to_string_lossy().into_owned();
-        if let Some(rest) = s.strip_prefix("@@") {
-            value = Some(Value::from(format!("@{rest}")));
-        } else if let Some(rest) = s.strip_prefix("@=") {
-            expression = Some(rest.to_string());
-        } else if let Some(rest) = s.strip_prefix('@') {
-            service = Some(rest.to_string());
-        }
-    }
-
-    let value = if let Some(service) = service {
-        Value::from(Reference::new(service))
-    } else if let Some(expression) = expression {
-        return Err(Error::logic(format!(
-            "Cannot use the expression \"{expression}\" of a #[Autowire] attribute: this port has no ExpressionLanguage."
-        )));
-    } else if let Some(env) = env {
-        Value::from(format!("%env({env})%"))
-    } else if let Some(param) = param {
-        Value::from(format!("%{param}%"))
-    } else {
-        value.unwrap_or(Value::Null)
-    };
-
-    let mut properties = PhpArray::new();
-    properties.insert("value", value);
-    properties.insert("lazy", lazy);
-    Ok(object(properties))
 }
 
 impl CompilerPassInterface for AutowireRequiredPropertiesPass {
@@ -292,7 +174,7 @@ impl AbstractRecursivePass for AutowireRequiredPropertiesPass {
                     false,
                 ))
             {
-                attributes.push(new_attribute_instance(attribute)?);
+                attributes.push(new_instance(attribute)?);
             }
             definition.set_property(
                 name,

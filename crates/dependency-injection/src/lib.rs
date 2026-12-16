@@ -17,6 +17,7 @@
 
 pub mod alias;
 pub mod argument;
+pub mod attribute;
 pub mod class_metadata;
 pub mod closure;
 pub mod compiler;

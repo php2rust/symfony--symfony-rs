@@ -68,42 +68,42 @@ Tests/Argument/TaggedIteratorArgumentTest.php	TaggedIteratorArgumentTest::testOn
 Tests/Argument/TaggedIteratorArgumentTest.php	TaggedIteratorArgumentTest::testOnlyTagWithNeedsIndexesAndDotTag	ported	crates/dependency-injection/tests/tagged_iterator_argument_test.rs::testOnlyTagWithNeedsIndexesAndDotTag
 Tests/Argument/TaggedIteratorArgumentTest.php	TaggedIteratorArgumentTest::testOnlyTagWithNeedsIndexesAndDotsTag	ported	crates/dependency-injection/tests/tagged_iterator_argument_test.rs::testOnlyTagWithNeedsIndexesAndDotsTag
 Tests/Argument/TaggedIteratorArgumentTest.php	TaggedIteratorArgumentTest::testWithTagOnly	ported	crates/dependency-injection/tests/tagged_iterator_argument_test.rs::testWithTagOnly
-Tests/Attribute/AutowireCallableTest.php	AutowireCallableTest::testArrayCallable	pending	
-Tests/Attribute/AutowireCallableTest.php	AutowireCallableTest::testArrayCallableWithReferenceAndMethod	pending	
-Tests/Attribute/AutowireCallableTest.php	AutowireCallableTest::testArrayCallableWithReferenceOnly	pending	
-Tests/Attribute/AutowireCallableTest.php	AutowireCallableTest::testArrayCallableWithServiceAndMethod	pending	
-Tests/Attribute/AutowireCallableTest.php	AutowireCallableTest::testArrayCallableWithServiceOnly	pending	
-Tests/Attribute/AutowireCallableTest.php	AutowireCallableTest::testCallableAndMethod	pending	
-Tests/Attribute/AutowireCallableTest.php	AutowireCallableTest::testCallableAndService	pending	
-Tests/Attribute/AutowireCallableTest.php	AutowireCallableTest::testLazyAsArrayInDefinition	pending	
-Tests/Attribute/AutowireCallableTest.php	AutowireCallableTest::testLazyIsFalseInDefinition	pending	
-Tests/Attribute/AutowireCallableTest.php	AutowireCallableTest::testMethodOnly	pending	
-Tests/Attribute/AutowireCallableTest.php	AutowireCallableTest::testNoArguments	pending	
-Tests/Attribute/AutowireCallableTest.php	AutowireCallableTest::testStringCallable	pending	
-Tests/Attribute/AutowireInlineTest.php	AutowireInlineTest::testCalls	pending	
-Tests/Attribute/AutowireInlineTest.php	AutowireInlineTest::testClass	pending	
-Tests/Attribute/AutowireInlineTest.php	AutowireInlineTest::testClassAndParams	pending	
-Tests/Attribute/AutowireInlineTest.php	AutowireInlineTest::testClassAndParamsLazy	pending	
-Tests/Attribute/AutowireInlineTest.php	AutowireInlineTest::testFactory	pending	
-Tests/Attribute/AutowireInlineTest.php	AutowireInlineTest::testFactoryAndParams	pending	
-Tests/Attribute/AutowireInlineTest.php	AutowireInlineTest::testFactoryAndParamsLazy	pending	
-Tests/Attribute/AutowireInlineTest.php	AutowireInlineTest::testInvalidCallsArray	pending	
-Tests/Attribute/AutowireInlineTest.php	AutowireInlineTest::testInvalidFactoryArray	pending	
-Tests/Attribute/AutowireLocatorTest.php	AutowireLocatorTest::testComplexLocator	pending	
-Tests/Attribute/AutowireLocatorTest.php	AutowireLocatorTest::testInvalidTypeLocator	pending	
-Tests/Attribute/AutowireLocatorTest.php	AutowireLocatorTest::testSimpleLocator	pending	
-Tests/Attribute/AutowireMethodOfTest.php	AutowireMethodOfTest::testBuildDefinition	pending	
-Tests/Attribute/AutowireMethodOfTest.php	AutowireMethodOfTest::testConstructor	pending	
-Tests/Attribute/AutowireTest.php	AutowireTest::testCanOnlySetOneParameter	pending	
-Tests/Attribute/AutowireTest.php	AutowireTest::testCanUseArrayForValue	pending	
-Tests/Attribute/AutowireTest.php	AutowireTest::testCanUseEnv	pending	
-Tests/Attribute/AutowireTest.php	AutowireTest::testCanUseParam	pending	
-Tests/Attribute/AutowireTest.php	AutowireTest::testCanUseValueWithAtAndEqualSign	pending	
-Tests/Attribute/AutowireTest.php	AutowireTest::testCanUseValueWithAtSign	pending	
-Tests/Attribute/AutowireTest.php	AutowireTest::testCanUseValueWithDoubleAtSign	pending	
-Tests/Attribute/AutowireTest.php	AutowireTest::testCanUseZeroForValue	pending	
-Tests/Attribute/AutowireTest.php	AutowireTest::testConstructThrowsOnMutuallyExclusiveOptions	pending	
-Tests/Attribute/AutowireTest.php	AutowireTest::testMustSetOneParameter	pending	
+Tests/Attribute/AutowireCallableTest.php	AutowireCallableTest::testArrayCallable	ported	crates/dependency-injection/tests/autowire_callable_test.rs::testArrayCallable
+Tests/Attribute/AutowireCallableTest.php	AutowireCallableTest::testArrayCallableWithReferenceAndMethod	ported	crates/dependency-injection/tests/autowire_callable_test.rs::testArrayCallableWithReferenceAndMethod
+Tests/Attribute/AutowireCallableTest.php	AutowireCallableTest::testArrayCallableWithReferenceOnly	ported	crates/dependency-injection/tests/autowire_callable_test.rs::testArrayCallableWithReferenceOnly
+Tests/Attribute/AutowireCallableTest.php	AutowireCallableTest::testArrayCallableWithServiceAndMethod	ported	crates/dependency-injection/tests/autowire_callable_test.rs::testArrayCallableWithServiceAndMethod
+Tests/Attribute/AutowireCallableTest.php	AutowireCallableTest::testArrayCallableWithServiceOnly	ported	crates/dependency-injection/tests/autowire_callable_test.rs::testArrayCallableWithServiceOnly
+Tests/Attribute/AutowireCallableTest.php	AutowireCallableTest::testCallableAndMethod	ported	crates/dependency-injection/tests/autowire_callable_test.rs::testCallableAndMethod
+Tests/Attribute/AutowireCallableTest.php	AutowireCallableTest::testCallableAndService	ported	crates/dependency-injection/tests/autowire_callable_test.rs::testCallableAndService
+Tests/Attribute/AutowireCallableTest.php	AutowireCallableTest::testLazyAsArrayInDefinition	ported	crates/dependency-injection/tests/autowire_callable_test.rs::testLazyAsArrayInDefinition
+Tests/Attribute/AutowireCallableTest.php	AutowireCallableTest::testLazyIsFalseInDefinition	ported	crates/dependency-injection/tests/autowire_callable_test.rs::testLazyIsFalseInDefinition
+Tests/Attribute/AutowireCallableTest.php	AutowireCallableTest::testMethodOnly	ported	crates/dependency-injection/tests/autowire_callable_test.rs::testMethodOnly
+Tests/Attribute/AutowireCallableTest.php	AutowireCallableTest::testNoArguments	ported	crates/dependency-injection/tests/autowire_callable_test.rs::testNoArguments
+Tests/Attribute/AutowireCallableTest.php	AutowireCallableTest::testStringCallable	ported	crates/dependency-injection/tests/autowire_callable_test.rs::testStringCallable
+Tests/Attribute/AutowireInlineTest.php	AutowireInlineTest::testCalls	ported	crates/dependency-injection/tests/autowire_inline_test.rs::testCalls
+Tests/Attribute/AutowireInlineTest.php	AutowireInlineTest::testClass	ported	crates/dependency-injection/tests/autowire_inline_test.rs::testClass
+Tests/Attribute/AutowireInlineTest.php	AutowireInlineTest::testClassAndParams	ported	crates/dependency-injection/tests/autowire_inline_test.rs::testClassAndParams
+Tests/Attribute/AutowireInlineTest.php	AutowireInlineTest::testClassAndParamsLazy	ported	crates/dependency-injection/tests/autowire_inline_test.rs::testClassAndParamsLazy
+Tests/Attribute/AutowireInlineTest.php	AutowireInlineTest::testFactory	ported	crates/dependency-injection/tests/autowire_inline_test.rs::testFactory
+Tests/Attribute/AutowireInlineTest.php	AutowireInlineTest::testFactoryAndParams	ported	crates/dependency-injection/tests/autowire_inline_test.rs::testFactoryAndParams
+Tests/Attribute/AutowireInlineTest.php	AutowireInlineTest::testFactoryAndParamsLazy	ported	crates/dependency-injection/tests/autowire_inline_test.rs::testFactoryAndParamsLazy
+Tests/Attribute/AutowireInlineTest.php	AutowireInlineTest::testInvalidCallsArray	ported	crates/dependency-injection/tests/autowire_inline_test.rs::testInvalidCallsArray
+Tests/Attribute/AutowireInlineTest.php	AutowireInlineTest::testInvalidFactoryArray	ported	crates/dependency-injection/tests/autowire_inline_test.rs::testInvalidFactoryArray
+Tests/Attribute/AutowireLocatorTest.php	AutowireLocatorTest::testComplexLocator	ported	crates/dependency-injection/tests/autowire_locator_test.rs::testComplexLocator
+Tests/Attribute/AutowireLocatorTest.php	AutowireLocatorTest::testInvalidTypeLocator	ported	crates/dependency-injection/tests/autowire_locator_test.rs::testInvalidTypeLocator
+Tests/Attribute/AutowireLocatorTest.php	AutowireLocatorTest::testSimpleLocator	ported	crates/dependency-injection/tests/autowire_locator_test.rs::testSimpleLocator
+Tests/Attribute/AutowireMethodOfTest.php	AutowireMethodOfTest::testBuildDefinition	ported	crates/dependency-injection/tests/autowire_method_of_test.rs::testBuildDefinition
+Tests/Attribute/AutowireMethodOfTest.php	AutowireMethodOfTest::testConstructor	ported	crates/dependency-injection/tests/autowire_method_of_test.rs::testConstructor
+Tests/Attribute/AutowireTest.php	AutowireTest::testCanOnlySetOneParameter	ported	crates/dependency-injection/tests/autowire_test.rs::testCanOnlySetOneParameter
+Tests/Attribute/AutowireTest.php	AutowireTest::testCanUseArrayForValue	ported	crates/dependency-injection/tests/autowire_test.rs::testCanUseArrayForValue
+Tests/Attribute/AutowireTest.php	AutowireTest::testCanUseEnv	ported	crates/dependency-injection/tests/autowire_test.rs::testCanUseEnv
+Tests/Attribute/AutowireTest.php	AutowireTest::testCanUseParam	ported	crates/dependency-injection/tests/autowire_test.rs::testCanUseParam
+Tests/Attribute/AutowireTest.php	AutowireTest::testCanUseValueWithAtAndEqualSign	ported	crates/dependency-injection/tests/autowire_test.rs::testCanUseValueWithAtAndEqualSign
+Tests/Attribute/AutowireTest.php	AutowireTest::testCanUseValueWithAtSign	ported	crates/dependency-injection/tests/autowire_test.rs::testCanUseValueWithAtSign
+Tests/Attribute/AutowireTest.php	AutowireTest::testCanUseValueWithDoubleAtSign	ported	crates/dependency-injection/tests/autowire_test.rs::testCanUseValueWithDoubleAtSign
+Tests/Attribute/AutowireTest.php	AutowireTest::testCanUseZeroForValue	ported	crates/dependency-injection/tests/autowire_test.rs::testCanUseZeroForValue
+Tests/Attribute/AutowireTest.php	AutowireTest::testConstructThrowsOnMutuallyExclusiveOptions	ported	crates/dependency-injection/tests/autowire_test.rs::testConstructThrowsOnMutuallyExclusiveOptions
+Tests/Attribute/AutowireTest.php	AutowireTest::testMustSetOneParameter	ported	crates/dependency-injection/tests/autowire_test.rs::testMustSetOneParameter
 Tests/ChildDefinitionTest.php	ChildDefinitionTest::testAutoconfigured	ported	crates/dependency-injection/tests/child_definition_test.rs::testAutoconfigured
 Tests/ChildDefinitionTest.php	ChildDefinitionTest::testConstructor	ported	crates/dependency-injection/tests/child_definition_test.rs::testConstructor
 Tests/ChildDefinitionTest.php	ChildDefinitionTest::testGetArgumentShouldCheckBounds	ported	crates/dependency-injection/tests/child_definition_test.rs::testGetArgumentShouldCheckBounds

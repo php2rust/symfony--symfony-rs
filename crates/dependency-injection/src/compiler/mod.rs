@@ -42,9 +42,7 @@ pub use attribute_autoconfiguration_pass::AttributeAutoconfigurationPass;
 pub use auto_alias_service_pass::AutoAliasServicePass;
 pub use autowire_as_decorator_pass::AutowireAsDecoratorPass;
 pub use autowire_required_methods_pass::{AutowireRequiredMethodsPass, class_methods};
-pub use autowire_required_properties_pass::{
-    AUTOWIRE, AutowireRequiredPropertiesPass, TARGET, new_attribute_instance,
-};
+pub use autowire_required_properties_pass::AutowireRequiredPropertiesPass;
 pub use compiler::Compiler;
 pub use compiler_pass_interface::{CompilerPassInterface, Pass};
 pub use export_type::{DeclaringClass, export_type};
@@ -58,13 +56,18 @@ pub use priority_tagged_service_trait::{
 pub use register_autoconfigure_attributes_pass::RegisterAutoconfigureAttributesPass;
 pub use register_env_var_processors_pass::RegisterEnvVarProcessorsPass;
 pub use register_reverse_container_pass::RegisterReverseContainerPass;
-pub use register_service_subscribers_pass::RegisterServiceSubscribersPass;
+pub use register_service_subscribers_pass::{RegisterServiceSubscribersPass, SUBSCRIBED_SERVICE};
 pub use resettable_service_pass::ResettableServicePass;
 pub use resolve_tagged_iterator_argument_pass::ResolveTaggedIteratorArgumentPass;
 pub use service_locator_tag_pass::ServiceLocatorTagPass;
 pub use service_reference_graph::{
     EdgeFlags, EdgeId, NodeId, ServiceReferenceGraph, ServiceReferenceGraphEdge,
     ServiceReferenceGraphNode,
+};
+
+pub use crate::attribute::{
+    AUTOWIRE, AUTOWIRE_CALLABLE, TARGET, attribute_is_a, new_instance as new_attribute_instance,
+    new_instance as new_autowire_attribute,
 };
 
 mod alias_deprecated_public_services_pass;
@@ -166,10 +169,7 @@ pub use tag_decorator_pass::TagDecoratorPass;
 pub use validate_env_placeholders_pass::ValidateEnvPlaceholdersPass;
 
 mod autowire_pass;
-pub use autowire_pass::{
-    AUTOWIRE_CALLABLE, AutowirePass, allows_null, attribute_is_a, build_definition,
-    new_autowire_attribute,
-};
+pub use autowire_pass::{AutowirePass, allows_null, build_definition};
 
 mod resolve_autowire_inline_attributes_pass;
 pub use resolve_autowire_inline_attributes_pass::ResolveAutowireInlineAttributesPass;

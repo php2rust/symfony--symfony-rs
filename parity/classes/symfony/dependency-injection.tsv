@@ -20,17 +20,17 @@ Attribute/AsTaggedItem.php	AsTaggedItem	10	pending
 Attribute/Autoconfigure.php	Autoconfigure	19	pending	
 Attribute/AutoconfigureResourceTag.php	AutoconfigureResourceTag	13	pending	
 Attribute/AutoconfigureTag.php	AutoconfigureTag	13	pending	
-Attribute/Autowire.php	Autowire	44	pending	
-Attribute/AutowireCallable.php	AutowireCallable	29	pending	
-Attribute/AutowireDecorated.php	AutowireDecorated	5	pending	
-Attribute/AutowireInline.php	AutowireInline	35	pending	
-Attribute/AutowireIterator.php	AutowireIterator	27	pending	
-Attribute/AutowireLocator.php	AutowireLocator	66	pending	
-Attribute/AutowireMethodOf.php	AutowireMethodOf	16	pending	
-Attribute/AutowireServiceClosure.php	AutowireServiceClosure	11	pending	
+Attribute/Autowire.php	Autowire	44	ported	crates/dependency-injection/src/attribute/autowire.rs
+Attribute/AutowireCallable.php	AutowireCallable	29	ported	crates/dependency-injection/src/attribute/autowire_callable.rs
+Attribute/AutowireDecorated.php	AutowireDecorated	5	ported	crates/dependency-injection/src/attribute/autowire_decorated.rs
+Attribute/AutowireInline.php	AutowireInline	35	ported	crates/dependency-injection/src/attribute/autowire_inline.rs
+Attribute/AutowireIterator.php	AutowireIterator	27	ported	crates/dependency-injection/src/attribute/autowire_iterator.rs
+Attribute/AutowireLocator.php	AutowireLocator	66	ported	crates/dependency-injection/src/attribute/autowire_locator.rs
+Attribute/AutowireMethodOf.php	AutowireMethodOf	16	ported	crates/dependency-injection/src/attribute/autowire_method_of.rs
+Attribute/AutowireServiceClosure.php	AutowireServiceClosure	11	ported	crates/dependency-injection/src/attribute/autowire_service_closure.rs
 Attribute/Exclude.php	Exclude	5	pending	
-Attribute/Lazy.php	Lazy	9	pending	
-Attribute/Target.php	Target	37	pending	
+Attribute/Lazy.php	Lazy	9	ported	crates/dependency-injection/src/attribute/lazy.rs
+Attribute/Target.php	Target	37	ported	crates/dependency-injection/src/attribute/target.rs
 Attribute/When.php	When	8	pending	
 Attribute/WhenNot.php	WhenNot	9	pending	
 ChildDefinition.php	ChildDefinition	37	ported	crates/dependency-injection/src/definition.rs

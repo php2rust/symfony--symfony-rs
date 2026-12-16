@@ -3,8 +3,8 @@
 //! attributes and registers the definitions for reuse.
 //!
 //! The attributes come from the class metadata and are instantiated as
-//! `AutowirePass` does ([`super::new_autowire_attribute`]);
-//! `buildDefinition()` is the port of `AutowirePass`'s module. The
+//! `AutowirePass` does ([`crate::attribute::new_instance`]);
+//! `buildDefinition()` is `AutowirePass`'s `build_definition()`. The
 //! parameter resolver container shares the container's parameter bag,
 //! as upstream's does: the bag is lent to it while
 //! `ResolveParameterPlaceHoldersPass` runs.
@@ -17,12 +17,11 @@ use php_value::{PhpArray, Value};
 use super::abstract_recursive_pass::{
     AbstractRecursivePass, RecursivePassState, recursive_process,
 };
-use super::autowire_pass::{
-    AUTOWIRE_INLINE, attribute_is_a, build_definition, new_autowire_attribute,
-};
+use super::autowire_pass::build_definition;
 use super::compiler_pass_interface::CompilerPassInterface;
 use super::export_type::{DeclaringClass, export_type};
 use super::resolve_parameter_place_holders_pass::ResolveParameterPlaceHoldersPass;
+use crate::attribute::{AUTOWIRE_INLINE, attribute_is_a, new_instance};
 use crate::class_metadata::FunctionReflector;
 use crate::container_builder::ContainerBuilder;
 use crate::definition::Definition;
@@ -107,7 +106,7 @@ impl ResolveAutowireInlineAttributesPass {
                     .iter()
                     .find(|a| attribute_is_a(&registry, &a.class, AUTOWIRE_INLINE))
                 {
-                    new_autowire_attribute(attribute)?
+                    new_instance(attribute)?
                 } else {
                     continue;
                 };
