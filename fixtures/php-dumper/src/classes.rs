@@ -698,6 +698,7 @@ pub fn register(registry: &mut ClassRegistry) {
     lazy_service_consumer(registry);
     inline_adapter_consumer(registry);
     lazy_closure_consumer(registry);
+    listeners(registry);
     nullable_lazy_service_consumer(registry);
     reentrant_factory(registry);
     fixtures_bar(registry);
@@ -1213,4 +1214,63 @@ fn lazy_closure_consumer(registry: &mut ClassRegistry) {
                 Ok(object.into_value())
             }),
     );
+}
+
+/// `Tests\\Compiler\\Listener1` (in `autowiring_classes.php`).
+pub const LISTENER1: &str = "Symfony\\Component\\DependencyInjection\\Tests\\Compiler\\Listener1";
+/// `Tests\\Compiler\\Listener2` (in `autowiring_classes.php`).
+pub const LISTENER2: &str = "Symfony\\Component\\DependencyInjection\\Tests\\Compiler\\Listener2";
+/// `Tests\\Compiler\\ListenerResolver` (in `autowiring_classes.php`).
+pub const LISTENER_RESOLVER: &str =
+    "Symfony\\Component\\DependencyInjection\\Tests\\Compiler\\ListenerResolver";
+
+/// `Listener1`, `Listener2` (`#[AutowireCallable]` closures of
+/// `MyInlineService` methods) and `ListenerResolver`.
+fn listeners(registry: &mut ClassRegistry) {
+    let closure = |method: &str| {
+        let mut parameter = ParameterMetadata::new("closure", Some("Closure"));
+        parameter.attributes.push(AttributeMetadata {
+            class: "Symfony\\Component\\DependencyInjection\\Attribute\\AutowireCallable"
+                .to_owned(),
+            arguments: php_array!["service" => MY_INLINE_SERVICE, "method" => method],
+        });
+        parameter
+    };
+    registry
+        .add_class(
+            ClassMetadata::class(LISTENER1)
+                .with_method(
+                    MethodMetadata::public("__construct")
+                        .with_parameters(vec![closure("someMethod1")]),
+                )
+                .with_constructor(|arguments| {
+                    Ok(ServiceObject::new(LISTENER1)
+                        .with_property("closure", constructor_arg(arguments, 0))
+                        .into_value())
+                }),
+        )
+        .add_class(
+            ClassMetadata::class(LISTENER2)
+                .with_method(MethodMetadata::public("__construct").with_parameters(vec![
+                    closure("someMethod2"),
+                    ParameterMetadata::new("someOtherService", Some("stdClass")),
+                ]))
+                .with_constructor(|arguments| {
+                    Ok(ServiceObject::new(LISTENER2)
+                        .with_property("closure", constructor_arg(arguments, 0))
+                        .with_property("someOtherService", constructor_arg(arguments, 1))
+                        .into_value())
+                }),
+        )
+        .add_class(
+            ClassMetadata::class(LISTENER_RESOLVER)
+                .with_method(MethodMetadata::public("__construct").with_parameters(vec![
+                    ParameterMetadata::new("container", Some("Psr\\Container\\ContainerInterface")),
+                ]))
+                .with_constructor(|arguments| {
+                    Ok(ServiceObject::new(LISTENER_RESOLVER)
+                        .with_property("container", constructor_arg(arguments, 0))
+                        .into_value())
+                }),
+        );
 }

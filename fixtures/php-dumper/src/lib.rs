@@ -73,6 +73,7 @@ compiled!(
     env_expression_function,
     expression_in_factory,
     expression_self_reference,
+    autowire_callable_with_service_locator,
     autowire_closure,
     inline_adapter_consumer,
     wither_attribute,

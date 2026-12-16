@@ -947,7 +947,7 @@ Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testAliasCanBeFoundInTheDumpedCont
 Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testAliases	pending	
 Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testAlmostCircular	pending	
 Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testArrayParameters	n/a: checks the PHP text that PhpDumper writes; the Rust emitter replaces PhpDumper (owner, December 16)	
-Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testAutowireCallableWithServiceLocator	pending	
+Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testAutowireCallableWithServiceLocator	ported	fixtures/php-dumper/tests/php_dumper_test.rs::testAutowireCallableWithServiceLocator
 Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testAutowireClosure	ported	fixtures/php-dumper/tests/php_dumper_test.rs::testAutowireClosure
 Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testCallableAdapterConsumer	ported	fixtures/php-dumper/tests/php_dumper_test.rs::testCallableAdapterConsumer
 Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testCircularDynamicEnv	ported	fixtures/php-dumper/tests/php_dumper_test.rs::testCircularDynamicEnv

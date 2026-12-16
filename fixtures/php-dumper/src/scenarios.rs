@@ -22,11 +22,12 @@ use crate::classes::{
     EXPRESSION_SELF_REFERENCE_LOCATOR, EXPRESSION_SELF_REFERENCE_STRATEGY, FAILING_SETUP,
     FAILS_ONCE_CONFIGURATOR, FIXTURES_BAR, FOO, FOO_FOR_DEEP_GRAPH, FUNCTIONAL_INTERFACE,
     INHERITED_STATIC_CALLABLE, INLINE_ADAPTER_CONSUMER, LAZY_CLOSURE_CONSUMER,
-    LAZY_SERVICE_CONSUMER, MY_CALLABLE, MY_FACTORY, MY_INLINE_SERVICE, NEVER_RETURNING_CALLABLE,
-    NEVER_RETURNING_INTERFACE, NULLABLE_LAZY_SERVICE_CONSUMER, REENTRANT_FACTORY,
-    ROT13_ENV_VAR_PROCESSOR, SCALAR_FACTORY, SINGLE_METHOD_INTERFACE, TAGGED_ITERATOR_SERVICE,
-    TAGGED_ITERATOR_WRAPPER, TAGGED_ITERATOR_WRAPPER_FACTORY, WITHER, WITHER_FAILING_SETUP,
-    WITHER_STATIC_RETURN_TYPE, registry,
+    LAZY_SERVICE_CONSUMER, LISTENER_RESOLVER, LISTENER1, LISTENER2, MY_CALLABLE, MY_FACTORY,
+    MY_INLINE_SERVICE, NEVER_RETURNING_CALLABLE, NEVER_RETURNING_INTERFACE,
+    NULLABLE_LAZY_SERVICE_CONSUMER, REENTRANT_FACTORY, ROT13_ENV_VAR_PROCESSOR, SCALAR_FACTORY,
+    SINGLE_METHOD_INTERFACE, TAGGED_ITERATOR_SERVICE, TAGGED_ITERATOR_WRAPPER,
+    TAGGED_ITERATOR_WRAPPER_FACTORY, WITHER, WITHER_FAILING_SETUP, WITHER_STATIC_RETURN_TYPE,
+    registry,
 };
 
 /// A scenario: its module name, the container's class name, and its
@@ -740,6 +741,38 @@ fn wither_static_return_type() -> Result<ContainerBuilder> {
     compiled(container)
 }
 
+/// testAutowireCallableWithServiceLocator
+fn autowire_callable_with_service_locator() -> Result<ContainerBuilder> {
+    let mut container = builder();
+    container.register(MY_INLINE_SERVICE, Some(MY_INLINE_SERVICE))?;
+    container.register("stdClass", Some("stdClass"))?;
+    container
+        .register(LISTENER1, Some(LISTENER1))?
+        .set_autowired(true);
+    container
+        .register(LISTENER2, Some(LISTENER2))?
+        .set_autowired(true);
+    let typed = |class: &str| {
+        Value::from(Reference::typed(
+            class,
+            class,
+            InvalidBehavior::Exception,
+            None,
+            PhpArray::new(),
+        ))
+    };
+    container
+        .register(LISTENER_RESOLVER, Some(LISTENER_RESOLVER))?
+        .add_argument(
+            ServiceLocatorArgument::new(
+                php_array![LISTENER1 => typed(LISTENER1), LISTENER2 => typed(LISTENER2)],
+            )
+            .to_value(),
+        )
+        .set_public(true);
+    compiled(container)
+}
+
 /// testAutowireClosure
 fn autowire_closure() -> Result<ContainerBuilder> {
     let mut container = builder();
@@ -1223,6 +1256,11 @@ pub const SCENARIOS: &[Scenario] = &[
         name: "expression_self_reference",
         class: "Symfony_DI_PhpDumper_Test_Expression_Self_Reference",
         build: expression_self_reference,
+    },
+    Scenario {
+        name: "autowire_callable_with_service_locator",
+        class: "Symfony_DI_PhpDumper_Test_AutowireCallable_With_ServiceLocator",
+        build: autowire_callable_with_service_locator,
     },
     Scenario {
         name: "autowire_closure",
