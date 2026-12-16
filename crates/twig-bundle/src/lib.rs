@@ -15,6 +15,7 @@
 
 #![forbid(unsafe_code)]
 
+pub mod attribute_extension;
 pub mod bridge_services;
 pub mod cache_warmer;
 pub mod dependency_injection;
@@ -152,6 +153,7 @@ pub fn register_classes(registry: &mut ClassRegistry) {
     }
     services::register_classes(registry);
     bridge_services::register_classes(registry);
+    attribute_extension::register_classes(registry);
 }
 
 /// A constructor argument, by position or by name.
