@@ -1143,7 +1143,7 @@ Tests/EnvVarProcessorTest.php	EnvVarProcessorTest::testGetEnvResolveNestedEnv	po
 Tests/EnvVarProcessorTest.php	EnvVarProcessorTest::testGetEnvResolveNestedRealEnv	ported	crates/dependency-injection/tests/env_var_processor_test.rs::testGetEnvResolveNestedRealEnv
 Tests/EnvVarProcessorTest.php	EnvVarProcessorTest::testGetEnvResolveNoMatch	ported	crates/dependency-injection/tests/env_var_processor_test.rs::testGetEnvResolveNoMatch
 Tests/EnvVarProcessorTest.php	EnvVarProcessorTest::testGetEnvResolveNotScalar	ported	crates/dependency-injection/tests/env_var_processor_test.rs::testGetEnvResolveNotScalar
-Tests/EnvVarProcessorTest.php	EnvVarProcessorTest::testGetEnvShuffle	pending	
+Tests/EnvVarProcessorTest.php	EnvVarProcessorTest::testGetEnvShuffle	ported	crates/dependency-injection/tests/env_var_processor_test.rs::testGetEnvShuffle
 Tests/EnvVarProcessorTest.php	EnvVarProcessorTest::testGetEnvShuffleInvalid	ported	crates/dependency-injection/tests/env_var_processor_test.rs::testGetEnvShuffleInvalid
 Tests/EnvVarProcessorTest.php	EnvVarProcessorTest::testGetEnvString	ported	crates/dependency-injection/tests/env_var_processor_test.rs::testGetEnvString
 Tests/EnvVarProcessorTest.php	EnvVarProcessorTest::testGetEnvTrim	ported	crates/dependency-injection/tests/env_var_processor_test.rs::testGetEnvTrim

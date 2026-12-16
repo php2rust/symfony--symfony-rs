@@ -7,9 +7,8 @@
 //! and the constants and enums a php-value `Registry`.
 //!
 //! - testRequireFile: n/a, `require:` would run a PHP file (refused).
-//! - testGetEnvShuffle: pending, the order for `srand(2)` needs PHP's
-//!   Mt19937 `shuffle()`, which php-value does not have.
-//!   `shuffle_keeps_the_values` checks that the values are kept.
+//! - testGetEnvShuffle: `srand(2)` is
+//!   `env_var_processor::mt_rand::mt_srand(2)`.
 //!
 //! Upstream: symfony/dependency-injection Tests/EnvVarProcessorTest.php
 #![allow(
@@ -701,23 +700,17 @@ fn testGetEnvCsv() {
     }
 }
 
-/// Not upstream: what testGetEnvShuffle checks apart from the seeded
-/// order (pending).
 #[test]
-fn shuffle_keeps_the_values() {
-    let result = processor()
-        .get_env("shuffle", "", &|_| Ok(list(&["foo", "bar"])))
-        .unwrap();
-    let Value::Array(result) = result else {
-        panic!("not an array");
-    };
-    assert!(result.is_list());
-    let mut values: Vec<String> = result
-        .values()
-        .map(|v| String::from_utf8_lossy(v.as_string().unwrap().as_bytes()).into_owned())
-        .collect();
-    values.sort();
-    assert_eq!(vec!["bar", "foo"], values);
+fn testGetEnvShuffle() {
+    // to set seed for `shuffle`
+    symfony_dependency_injection::env_var_processor::mt_rand::mt_srand(2);
+
+    assert_eq!(
+        list(&["bar", "foo"]),
+        processor()
+            .get_env("shuffle", "", &|_| Ok(list(&["foo", "bar"])))
+            .unwrap()
+    );
 }
 
 #[test]
