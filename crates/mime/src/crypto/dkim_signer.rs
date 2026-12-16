@@ -1,19 +1,19 @@
 //! Port of Symfony\Component\Mime\Crypto\DkimSigner.
 //!
-//! The key is loaded and the header hash signed with OpenSSL
-//! (`openssl_pkey_get_private()`, `openssl_sign()`); the canonicalization
-//! and the body hash are upstream's own code.
+//! The key is loaded and the header hash signed as OpenSSL does
+//! (`openssl_pkey_get_private()`, `openssl_sign()` with SHA-256), with the
+//! `rsa` and `sha2` crates ([`super::pkcs7`]); the canonicalization and
+//! the body hash are upstream's own code.
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
 //! Upstream: symfony/mime Crypto/DkimSigner.php
 
-use openssl::hash::{Hasher, MessageDigest};
-use openssl::pkey::{PKey, Private};
-use openssl::sign::Signer;
 use php_value::base64;
+use rsa::PrivateKey as RsaPrivateKey;
+use sha2::{Digest, Sha256};
 
-use super::{DkimOptions, MessageRef, openssl_error_string};
+use super::{DkimOptions, MessageRef, pkcs7};
 use crate::address::trim;
 use crate::exception::{Class, Error, Result};
 use crate::header::{Header, UnstructuredHeader};
@@ -22,7 +22,7 @@ use crate::part::Part;
 
 /// `DkimSigner`: adds a `DKIM-Signature` header (RFC 6376).
 pub struct DkimSigner {
-    key: PKey<Private>,
+    key: RsaPrivateKey,
     domain_name: String,
     selector: String,
     default_options: DkimOptions,
@@ -38,11 +38,8 @@ impl std::fmt::Debug for DkimSigner {
     }
 }
 
-fn hash_error(errors: &openssl::error::ErrorStack) -> Error {
-    Error::new(
-        Class::Runtime,
-        format!("Unable to sign DKIM hash: {}", openssl_error_string(errors)),
-    )
+fn hash_error(error: &str) -> Error {
+    Error::new(Class::Runtime, format!("Unable to sign DKIM hash: {error}"))
 }
 
 impl DkimSigner {
@@ -68,8 +65,7 @@ impl DkimSigner {
             None => Some(pk.as_bytes().to_vec()),
         };
         let key = match pem {
-            Some(pem) => PKey::private_key_from_pem_passphrase(&pem, passphrase.as_bytes())
-                .map_err(|e| openssl_error_string(&e)),
+            Some(pem) => pkcs7::private_key_from_pem(&pem, passphrase.as_bytes()),
             // fopen() fails before OpenSSL queues an error.
             None => Err(String::new()),
         }
@@ -195,9 +191,8 @@ impl DkimSigner {
                 ),
             ));
         }
-        let signature = Signer::new(MessageDigest::sha256(), &self.key)
-            .and_then(|mut signer| signer.sign_oneshot_to_vec(&header_canon_data))
-            .map_err(|e| hash_error(&e))?;
+        let signature =
+            pkcs7::sign_sha256(&self.key, &header_canon_data).map_err(|e| hash_error(&e))?;
 
         let mut full = value;
         full.extend_from_slice(b" b=");
@@ -287,7 +282,7 @@ fn canonicalize_header(header: &[u8], header_canon: &str) -> Vec<u8> {
 
 /// `hashBody()`: the SHA-256 of the canonical body and its length.
 fn hash_body(body: &Part, body_canon: &str, max_length: i64) -> Result<(Vec<u8>, i64)> {
-    let mut hasher = Hasher::new(MessageDigest::sha256()).map_err(|e| hash_error(&e))?;
+    let mut hasher = Sha256::new();
     let relaxed = body_canon == DkimSigner::CANON_RELAXED;
     let mut current_line_empty = true;
     let mut empty_counter = 0usize;
@@ -332,21 +327,20 @@ fn hash_body(body: &Part, body_canon: &str, max_length: i64) -> Result<(Vec<u8>,
                 usize::try_from(max_length.saturating_sub(length).max(0)).unwrap_or(usize::MAX);
             canon.truncate(keep);
             length += i64::try_from(canon.len()).unwrap_or(i64::MAX);
-            hasher.update(&canon).map_err(|e| hash_error(&e))?;
+            hasher.update(&canon);
             break;
         }
         length += canon_length;
-        hasher.update(&canon).map_err(|e| hash_error(&e))?;
+        hasher.update(&canon);
     }
     // Add trailing Line return if last line is non empty
     if !current_line_empty {
-        hasher.update(b"\r\n").map_err(|e| hash_error(&e))?;
+        hasher.update(b"\r\n");
         length += 2;
     }
     if !relaxed && length == 0 {
-        hasher.update(b"\r\n").map_err(|e| hash_error(&e))?;
+        hasher.update(b"\r\n");
         length = 2;
     }
-    let digest = hasher.finish().map_err(|e| hash_error(&e))?;
-    Ok((digest.to_vec(), length))
+    Ok((hasher.finalize().to_vec(), length))
 }

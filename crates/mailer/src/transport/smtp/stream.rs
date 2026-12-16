@@ -5,6 +5,7 @@
 pub mod abstract_stream;
 pub mod process_stream;
 pub mod socket_stream;
+pub mod tls;
 
 pub use abstract_stream::{AbstractStream, Stream, StreamIo, replace};
 pub use process_stream::ProcessStream;

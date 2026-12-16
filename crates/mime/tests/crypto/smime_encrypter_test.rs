@@ -1,5 +1,5 @@
 //! SMimeEncrypterTest.php at symfony/mime v8.1.10. The message is
-//! decrypted with OpenSSL, as `openssl_pkcs7_decrypt()` does (see
+//! decrypted as `openssl_pkcs7_decrypt()` does (see
 //! `smime_test_case.rs`).
 //!
 //! Upstream: symfony/mime Tests/Crypto/SMimeEncrypterTest.php

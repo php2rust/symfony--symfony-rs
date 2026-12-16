@@ -1,13 +1,17 @@
 //! The Crypto namespace: DKIM signatures and S/MIME signing and
-//! encryption, on the OpenSSL library that PHP's ext-openssl uses.
+//! encryption. What PHP's ext-openssl does with OpenSSL is done in Rust
+//! ([`pkcs7`], [`der`]), on the `RustCrypto` crates `rsa`, `sha2` and block cipher
+//! crates.
 //!
 //! The signers take a [`MessageRef`]: a `Message` or an `Email` (PHP's
 //! `Message $message` parameter).
 //!
 //! Upstream: none
 
+pub mod der;
 pub mod dkim_options;
 pub mod dkim_signer;
+pub mod pkcs7;
 pub mod smime;
 pub mod smime_encrypter;
 pub mod smime_signer;
@@ -75,19 +79,4 @@ impl<'a> MessageRef<'a> {
             Self::Email(e) => e.to_iterable(),
         }
     }
-}
-
-/// `openssl_error_string()` after a failed call: the first error OpenSSL
-/// queued, as `ERR_error_string_n()` writes it (OpenSSL 3 has no function
-/// names), or an empty string (PHP's `false`) when there is none.
-pub(crate) fn openssl_error_string(errors: &openssl::error::ErrorStack) -> String {
-    errors.errors().first().map_or_else(String::new, |e| {
-        let library = e
-            .library()
-            .map_or_else(|| format!("lib({})", e.library_code()), str::to_owned);
-        let reason = e
-            .reason()
-            .map_or_else(|| format!("reason({})", e.reason_code()), str::to_owned);
-        format!("error:{:08X}:{library}::{reason}", e.code())
-    })
 }

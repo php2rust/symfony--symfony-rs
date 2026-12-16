@@ -7,7 +7,7 @@
 
 use std::fmt::Write as _;
 
-use openssl::hash::{MessageDigest, hash};
+use md5::{Digest, Md5};
 
 use super::authenticator_interface::AuthenticatorInterface;
 use crate::exception::{Error, Result};
@@ -18,10 +18,8 @@ use crate::transport::smtp::esmtp_transport::EsmtpClient;
 pub struct CramMd5Authenticator;
 
 /// `md5($data, true)`.
-fn md5(data: &[u8]) -> Result<Vec<u8>> {
-    hash(MessageDigest::md5(), data)
-        .map(|digest| digest.to_vec())
-        .map_err(|error| Error::transport(error.to_string()))
+fn md5(data: &[u8]) -> Vec<u8> {
+    Md5::digest(data).to_vec()
 }
 
 /// `getResponse($secret, $challenge)`: `md5()` of the HMAC, in hex.
@@ -30,7 +28,7 @@ fn get_response(secret: &[u8], challenge: &[u8]) -> Result<String> {
         return Err(Error::invalid_argument("A non-empty secret is required."));
     }
     let mut secret = if secret.len() > 64 {
-        md5(secret)?
+        md5(secret)
     } else {
         secret.to_vec()
     };
@@ -39,8 +37,8 @@ fn get_response(secret: &[u8], challenge: &[u8]) -> Result<String> {
     let mut inner = pad(0x36);
     inner.extend_from_slice(challenge);
     let mut outer = pad(0x5c);
-    outer.extend_from_slice(&md5(&inner)?);
-    Ok(md5(&outer)?.iter().fold(String::new(), |mut hex, b| {
+    outer.extend_from_slice(&md5(&inner));
+    Ok(md5(&outer).iter().fold(String::new(), |mut hex, b| {
         let _ = write!(hex, "{b:02x}");
         hex
     }))

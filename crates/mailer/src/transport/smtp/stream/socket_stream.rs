@@ -2,9 +2,8 @@
 //! a TCP connection, with TLS from the start (`ssl://`) or after STARTTLS.
 //!
 //! PHP opens it with `stream_socket_client()` and a stream context; here
-//! it is a `TcpStream` (bound to the source IP with `socket2`) and
-//! OpenSSL through the `openssl` crate, as PHP's ext-openssl. Of the
-//! context's `ssl` options, `verify_peer`, `verify_peer_name`,
+//! it is a `TcpStream` (bound to the source IP with `socket2`) and TLS
+//! on rustls ([`super::tls`]). Of the context's `ssl` options, `verify_peer`, `verify_peer_name`,
 //! `peer_name`, `allow_self_signed`, `cafile`, `capath`, `local_cert`,
 //! `local_pk`, `passphrase`, `ciphers` and `peer_fingerprint` are read;
 //! the others are kept in [`SocketStream::get_stream_options`] only. The
@@ -16,18 +15,17 @@
 //! Upstream: symfony/mailer Transport/Smtp/Stream/SocketStream.php
 
 use std::any::Any;
-use std::fmt::{self, Write as _};
+use std::fmt;
 use std::io::{self, Read, Write};
 use std::net::{SocketAddr, TcpStream, ToSocketAddrs};
 use std::time::Duration;
 
-use openssl::hash::MessageDigest;
-use openssl::ssl::{SslConnector, SslFiletype, SslMethod, SslStream, SslVerifyMode};
 use php_value::array::Key;
 use php_value::{PhpArray, Value};
 use socket2::{Domain, Socket, Type};
 
 use super::abstract_stream::{AbstractStream, Stream, StreamIo, error_text, socket_readable};
+use super::tls::{self, TlsStream};
 use crate::exception::{Error, Result};
 
 /// PHP's `default_socket_timeout` (60 in the default php.ini).
@@ -36,7 +34,7 @@ const DEFAULT_SOCKET_TIMEOUT: f64 = 60.0;
 /// The open connection: plain, or wrapped in TLS.
 enum Connection {
     Plain(TcpStream),
-    Tls(Box<SslStream<TcpStream>>),
+    Tls(Box<TlsStream>),
 }
 
 impl StreamIo for Connection {
@@ -64,7 +62,12 @@ impl StreamIo for Connection {
     fn poll_readable(&mut self) -> bool {
         match self {
             Self::Plain(socket) => socket_readable(socket),
-            Self::Tls(tls) => tls.ssl().pending() > 0 || socket_readable(tls.get_ref()),
+            Self::Tls(tls) => {
+                tls.conn
+                    .process_new_packets()
+                    .is_ok_and(|state| state.plaintext_bytes_to_read() > 0)
+                    || socket_readable(&tls.sock)
+            }
         }
     }
 
@@ -111,24 +114,6 @@ impl fmt::Debug for SocketStream {
             .field("stream_context_options", &self.stream_context_options)
             .finish_non_exhaustive()
     }
-}
-
-/// `$options['ssl'][$name]`.
-fn ssl_option<'a>(options: &'a PhpArray, name: &str) -> Option<&'a Value> {
-    match options.get(&Key::from("ssl")) {
-        Some(Value::Array(ssl)) => ssl.get(&Key::from(name)).filter(|v| !v.is_null()),
-        _ => None,
-    }
-}
-
-/// The text of an OpenSSL error stack, as PHP's warnings list it.
-fn openssl_errors(stack: &openssl::error::ErrorStack) -> String {
-    stack
-        .errors()
-        .iter()
-        .map(ToString::to_string)
-        .collect::<Vec<_>>()
-        .join("\n")
 }
 
 impl SocketStream {
@@ -241,135 +226,6 @@ impl SocketStream {
         options
     }
 
-    /// The TLS connector of the `ssl` context options.
-    fn connector(options: &PhpArray) -> std::result::Result<SslConnector, String> {
-        let mut builder =
-            SslConnector::builder(SslMethod::tls_client()).map_err(|e| openssl_errors(&e))?;
-        let flag =
-            |name: &str, default: bool| ssl_option(options, name).map_or(default, Value::is_truthy);
-        if let Some(cafile) = ssl_option(options, "cafile").and_then(Value::to_php_string) {
-            let path = cafile.to_string_lossy().into_owned();
-            builder
-                .set_ca_file(&path)
-                .map_err(|_| format!("no valid certs found cafile stream: `{path}'"))?;
-        }
-        if let Some(capath) = ssl_option(options, "capath").and_then(Value::to_php_string) {
-            let path = capath.to_string_lossy().into_owned();
-            builder
-                .load_verify_locations(None, Some(std::path::Path::new(&path)))
-                .map_err(|e| openssl_errors(&e))?;
-        }
-        if let Some(cert) = ssl_option(options, "local_cert").and_then(Value::to_php_string) {
-            let path = cert.to_string_lossy().into_owned();
-            builder
-                .set_certificate_chain_file(&path)
-                .map_err(|_| format!("Unable to set local cert chain file `{path}'; Check that your cafile/capath settings include details of your certificate and its issuer"))?;
-            let key = ssl_option(options, "local_pk")
-                .and_then(Value::to_php_string)
-                .map_or_else(|| path.clone(), |k| k.to_string_lossy().into_owned());
-            builder
-                .set_private_key_file(&key, SslFiletype::PEM)
-                .map_err(|_| format!("Unable to set private key file `{key}'"))?;
-        }
-        if let Some(ciphers) = ssl_option(options, "ciphers").and_then(Value::to_php_string) {
-            builder
-                .set_cipher_list(&ciphers.to_string_lossy())
-                .map_err(|_| "Failed setting cipher list".to_owned())?;
-        }
-        if !flag("verify_peer", true) {
-            builder.set_verify(SslVerifyMode::NONE);
-        } else if flag("allow_self_signed", false) {
-            builder.set_verify_callback(SslVerifyMode::PEER, |ok, context| {
-                // X509_V_ERR_DEPTH_ZERO_SELF_SIGNED_CERT
-                ok || context.error().as_raw() == 18
-            });
-        }
-        Ok(builder.build())
-    }
-
-    /// TLS over `socket` (`stream_socket_enable_crypto()`).
-    fn handshake(
-        &self,
-        socket: TcpStream,
-        options: &PhpArray,
-    ) -> std::result::Result<SslStream<TcpStream>, String> {
-        let connector = Self::connector(options)?;
-        let mut config = connector.configure().map_err(|e| openssl_errors(&e))?;
-        let verify_name = ssl_option(options, "verify_peer_name").is_none_or(Value::is_truthy)
-            && ssl_option(options, "verify_peer").is_none_or(Value::is_truthy);
-        config.set_verify_hostname(verify_name);
-        let peer_name = ssl_option(options, "peer_name")
-            .and_then(Value::to_php_string)
-            .map_or_else(
-                || self.host.trim_matches(['[', ']']).to_owned(),
-                |n| n.to_string_lossy().into_owned(),
-            );
-        let stream = config
-            .connect(&peer_name, socket)
-            .map_err(|error| match error {
-                openssl::ssl::HandshakeError::SetupFailure(stack) => openssl_errors(&stack),
-                openssl::ssl::HandshakeError::Failure(mid)
-                | openssl::ssl::HandshakeError::WouldBlock(mid) => {
-                    let errors = mid
-                        .error()
-                        .ssl_error()
-                        .map_or_else(String::new, openssl_errors);
-                    format!("SSL operation failed with code 1. OpenSSL Error messages:\n{errors}")
-                }
-            })?;
-        if let Some(expected) = ssl_option(options, "peer_fingerprint") {
-            Self::check_fingerprint(&stream, expected)?;
-        }
-        Ok(stream)
-    }
-
-    /// `peer_fingerprint`: a hash (`md5` for 32 digits, `sha1` for 40) or
-    /// an array of algorithm and hash.
-    fn check_fingerprint(
-        stream: &SslStream<TcpStream>,
-        expected: &Value,
-    ) -> std::result::Result<(), String> {
-        let certificate = stream
-            .ssl()
-            .peer_certificate()
-            .ok_or_else(|| "peer_fingerprint match failure".to_owned())?;
-        let matches = |algorithm: &str, hash: &[u8]| {
-            let digest = match algorithm {
-                "md5" => MessageDigest::md5(),
-                "sha1" => MessageDigest::sha1(),
-                "sha256" => MessageDigest::sha256(),
-                _ => return false,
-            };
-            certificate.digest(digest).is_ok_and(|d| {
-                let hex = d.iter().fold(String::new(), |mut hex, b| {
-                    let _ = write!(hex, "{b:02x}");
-                    hex
-                });
-                hex.as_bytes().eq_ignore_ascii_case(hash)
-            })
-        };
-        let ok = match expected {
-            Value::Array(hashes) => hashes.iter().all(|(algorithm, hash)| {
-                hash.to_php_string().is_some_and(|h| {
-                    matches(&String::from_utf8_lossy(&algorithm.bytes()), h.as_bytes())
-                })
-            }),
-            value => value.to_php_string().is_some_and(|hash| {
-                let hash = hash.as_bytes();
-                match hash.len() {
-                    32 => matches("md5", hash),
-                    40 => matches("sha1", hash),
-                    _ => false,
-                }
-            }),
-        };
-        if ok {
-            Ok(())
-        } else {
-            Err("peer_fingerprint match failure".to_owned())
-        }
-    }
-
     /// The TCP connection, bound to the source IP.
     fn connect(&self, options: &PhpArray) -> std::result::Result<TcpStream, String> {
         let host = self.host.trim_matches(['[', ']']);
@@ -452,7 +308,9 @@ impl Stream for SocketStream {
         let _ = socket.set_read_timeout(timeout);
         let _ = socket.set_write_timeout(timeout);
         let connection = if self.tls {
-            Connection::Tls(Box::new(self.handshake(socket, &options).map_err(fail)?))
+            Connection::Tls(Box::new(
+                tls::handshake(socket, &self.host, &options).map_err(fail)?,
+            ))
         } else {
             Connection::Plain(socket)
         };
@@ -502,8 +360,7 @@ impl Stream for SocketStream {
             }
         };
         let options = self.context_options();
-        let tls = self
-            .handshake(socket, &options)
+        let tls = tls::handshake(socket, &self.host, &options)
             .map_err(|m| fail(format!("stream_socket_enable_crypto(): {m}")))?;
         self.base.set_io(Box::new(Connection::Tls(Box::new(tls))));
         Ok(true)

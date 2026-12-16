@@ -1,5 +1,5 @@
 //! SMimeSignerTest.php at symfony/mime v8.1.10. The signature is checked
-//! with OpenSSL, as `openssl_pkcs7_verify()` does (see
+//! as `openssl_pkcs7_verify()` does (see
 //! `smime_test_case.rs`).
 //!
 //! Upstream: symfony/mime Tests/Crypto/SMimeSignerTest.php

@@ -363,7 +363,7 @@ impl EsmtpTransport {
         let stream = stream.unwrap_or_else(|| Box::new(SocketStream::new()));
         let mut state = SmtpState::new(stream, base.get_logger().clone());
         state.esmtp_mut().authenticators = authenticators.unwrap_or_else(default_authenticators);
-        // \defined('OPENSSL_VERSION_NUMBER'): OpenSSL is linked
+        // \defined('OPENSSL_VERSION_NUMBER'): TLS is always built in (rustls)
         let tls = tls.unwrap_or(port == 465 || (port == 0 && host != "localhost"));
         if !tls {
             state.stream.disable_tls();
