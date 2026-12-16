@@ -24,7 +24,7 @@ use std::sync::{Arc, RwLock};
 
 use php_dumper_fixture::classes::{
     CIRCULAR_SETTER_B, COMPILER_FOO, EXPRESSION_SELF_REFERENCE_STRATEGY, INLINE_ADAPTER_CONSUMER,
-    MY_INLINE_SERVICE, failing_setup_attempts, reentrant_instance, registry,
+    LAZY_CLOSURE_CONSUMER, MY_INLINE_SERVICE, failing_setup_attempts, reentrant_instance, registry,
     reset_failing_setup_attempts, reset_fails_once_configurator, reset_reentrant_factory,
     reset_tagged_iterator_service, tagged_iterator_service_constructed,
 };
@@ -839,6 +839,69 @@ fn testWitherWithStaticReturnType() {
     let wither = get(&container, "wither").unwrap();
     let foo = property(&wither, "foo");
     assert_eq!(Some(COMPILER_FOO), foo.as_object().map(|o| o.class()));
+}
+
+/// `$value()` of a closure.
+fn invoke(value: &Value) -> Result<Value> {
+    match Closure::from_value(value) {
+        Some(closure) => closure.invoke(&[]),
+        None => Err(symfony_dependency_injection::Error::runtime(
+            "not a closure",
+        )),
+    }
+}
+
+/// `$value instanceof \Stringable`.
+fn is_stringable(value: &Value) -> bool {
+    value.as_object().is_some_and(|o| o.is_stringable())
+}
+
+/// `(string) $value`.
+fn string(value: &Value) -> String {
+    value
+        .to_php_string_or_stringable()
+        .map_or_default(|s| s.to_string_lossy().into_owned())
+}
+
+#[test]
+fn testAutowireClosure() {
+    let container = autowire_closure::container(registry()).unwrap();
+
+    let foo = get(&container, "foo").unwrap();
+    assert!(object_is(&foo, COMPILER_FOO));
+    let bar = get(&container, "bar").unwrap();
+    assert!(object_is(&bar, LAZY_CLOSURE_CONSUMER));
+    for name in ["foo", "baz", "buz", "getFoo"] {
+        assert!(
+            Closure::from_value(&property(&bar, name)).is_some(),
+            "{name}"
+        );
+    }
+    for name in ["getBar", "getDsn", "getDsnFromParam"] {
+        assert!(is_stringable(&property(&bar, name)), "{name}");
+    }
+    assert!(foo.identical(&invoke(&property(&bar, "foo")).unwrap()));
+    assert!(
+        get(&container, "baz")
+            .unwrap()
+            .identical(&property(&bar, "baz"))
+    );
+    let foo_clone = invoke(&property(&bar, "buz")).unwrap();
+    assert!(object_is(&foo_clone, COMPILER_FOO));
+    assert!(!foo.identical(&foo_clone));
+    assert_eq!(
+        Value::from("foo"),
+        invoke(&property(&bar, "getFoo")).unwrap()
+    );
+    assert_eq!("foo", string(&property(&bar, "getBar")));
+    assert_eq!(
+        "redis://example.com:6379",
+        string(&property(&bar, "getDsn"))
+    );
+    assert_eq!(
+        "redis://example.com:6379",
+        string(&property(&bar, "getDsnFromParam"))
+    );
 }
 
 #[test]

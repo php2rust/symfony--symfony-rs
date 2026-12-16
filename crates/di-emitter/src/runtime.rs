@@ -243,6 +243,31 @@ impl Emitter<'_> {
             }
             ArgDef::Iterator(items) => self.iterator(items, d)?,
             ArgDef::Locator { items, .. } => self.locator_argument(items, d)?,
+            ArgDef::EnvClosure {
+                value,
+                default,
+                stringable,
+                ..
+            } => {
+                // new EnvClosure(fn () => value, default): the object when
+                // stringable, else a closure that calls it.
+                let body = deferred(&{
+                    let value = self.argument(value, d)?;
+                    quote! { Ok(#value) }
+                });
+                let default = value_tokens(default).map_err(|e| refuse(d, e.message))?;
+                let object = if *stringable {
+                    quote! { Value::new_object(env_closure) }
+                } else {
+                    quote! { Closure::object(move |_| env_closure.invoke()) }
+                };
+                quote! {{
+                    let w = c.downgrade();
+                    let rt = rt.clone();
+                    let env_closure = EnvClosure::new(move || { #body }, #default);
+                    #object
+                }}
+            }
             ArgDef::Expression { expression, .. } => {
                 let expression = lit(expression);
                 quote! { c.evaluate_expression(#expression, None)? }
@@ -1225,6 +1250,8 @@ pub fn emit(graph: &Graph, an: &Analysis, config: &RuntimeConfig) -> Result<Stri
         use symfony_dependency_injection::service_object::call_method;
         #[allow(unused_imports, reason = "what a container uses depends on its services")]
         use symfony_dependency_injection::argument::RewindableGenerator;
+        #[allow(unused_imports, reason = "what a container uses depends on its services")]
+        use symfony_dependency_injection::argument::EnvClosure;
         #[allow(unused_imports, reason = "what a container uses depends on its services")]
         use symfony_dependency_injection::argument::rewindable_generator::Generator;
         #[allow(unused_imports, reason = "what a container uses depends on its services")]

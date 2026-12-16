@@ -21,12 +21,12 @@ use crate::classes::{
     CIRCULAR_WITHER, COMPILER_FOO, COMPILER_FOO_VOID, EXPRESSION_SELF_REFERENCE,
     EXPRESSION_SELF_REFERENCE_LOCATOR, EXPRESSION_SELF_REFERENCE_STRATEGY, FAILING_SETUP,
     FAILS_ONCE_CONFIGURATOR, FIXTURES_BAR, FOO, FOO_FOR_DEEP_GRAPH, FUNCTIONAL_INTERFACE,
-    INHERITED_STATIC_CALLABLE, INLINE_ADAPTER_CONSUMER, LAZY_SERVICE_CONSUMER, MY_FACTORY,
-    MY_INLINE_SERVICE, NEVER_RETURNING_CALLABLE, NEVER_RETURNING_INTERFACE,
-    NULLABLE_LAZY_SERVICE_CONSUMER, REENTRANT_FACTORY, ROT13_ENV_VAR_PROCESSOR, SCALAR_FACTORY,
-    SINGLE_METHOD_INTERFACE, TAGGED_ITERATOR_SERVICE, TAGGED_ITERATOR_WRAPPER,
-    TAGGED_ITERATOR_WRAPPER_FACTORY, WITHER, WITHER_FAILING_SETUP, WITHER_STATIC_RETURN_TYPE,
-    registry,
+    INHERITED_STATIC_CALLABLE, INLINE_ADAPTER_CONSUMER, LAZY_CLOSURE_CONSUMER,
+    LAZY_SERVICE_CONSUMER, MY_CALLABLE, MY_FACTORY, MY_INLINE_SERVICE, NEVER_RETURNING_CALLABLE,
+    NEVER_RETURNING_INTERFACE, NULLABLE_LAZY_SERVICE_CONSUMER, REENTRANT_FACTORY,
+    ROT13_ENV_VAR_PROCESSOR, SCALAR_FACTORY, SINGLE_METHOD_INTERFACE, TAGGED_ITERATOR_SERVICE,
+    TAGGED_ITERATOR_WRAPPER, TAGGED_ITERATOR_WRAPPER_FACTORY, WITHER, WITHER_FAILING_SETUP,
+    WITHER_STATIC_RETURN_TYPE, registry,
 };
 
 /// A scenario: its module name, the container's class name, and its
@@ -740,6 +740,32 @@ fn wither_static_return_type() -> Result<ContainerBuilder> {
     compiled(container)
 }
 
+/// testAutowireClosure
+fn autowire_closure() -> Result<ContainerBuilder> {
+    let mut container = builder();
+    container.set_parameter("env(FOO)", "foo")?;
+    container.set_parameter("env(BAR)", "foo")?;
+    container.set_parameter("env(HOST)", "example.com")?;
+    container.set_parameter("env(PORT)", "6379")?;
+    container.set_parameter("dsn_template", "redis://%env(HOST)%:%env(PORT)%")?;
+    container
+        .register("foo", Some(COMPILER_FOO))?
+        .set_public(true);
+    container
+        .register("my_callable", Some(MY_CALLABLE))?
+        .set_public(true);
+    container
+        .register("baz", Some("Closure"))?
+        .set_factory(callable("Closure", "fromCallable"))
+        .set_arguments(php_array!["var_dump"])
+        .set_public(true);
+    container
+        .register("bar", Some(LAZY_CLOSURE_CONSUMER))?
+        .set_public(true)
+        .set_autowired(true);
+    compiled(container)
+}
+
 /// testInlineAdapterConsumer
 fn inline_adapter_consumer() -> Result<ContainerBuilder> {
     let mut container = builder();
@@ -1197,6 +1223,11 @@ pub const SCENARIOS: &[Scenario] = &[
         name: "expression_self_reference",
         class: "Symfony_DI_PhpDumper_Test_Expression_Self_Reference",
         build: expression_self_reference,
+    },
+    Scenario {
+        name: "autowire_closure",
+        class: "Symfony_DI_PhpDumper_Test_Autowire_Closure",
+        build: autowire_closure,
     },
     Scenario {
         name: "inline_adapter_consumer",

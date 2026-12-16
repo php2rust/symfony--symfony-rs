@@ -78,6 +78,15 @@ pub enum ArgDef {
         expression: String,
         origin: Origin,
     },
+    /// An `EnvClosureArgument`: `new EnvClosure(fn () => value,
+    /// default)`, the object itself when `stringable`, else a closure
+    /// that calls it.
+    EnvClosure {
+        value: Box<Self>,
+        default: Value,
+        stringable: bool,
+        origin: Origin,
+    },
     /// `type="service_locator"` (not tagged): an `Argument\ServiceLocator`
     /// of its items, references created on first use.
     Locator {

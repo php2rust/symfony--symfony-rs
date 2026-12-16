@@ -697,6 +697,7 @@ pub fn register(registry: &mut ClassRegistry) {
     callable_adapter_consumer(registry);
     lazy_service_consumer(registry);
     inline_adapter_consumer(registry);
+    lazy_closure_consumer(registry);
     nullable_lazy_service_consumer(registry);
     reentrant_factory(registry);
     fixtures_bar(registry);
@@ -1085,6 +1086,128 @@ fn inline_adapter_consumer(registry: &mut ClassRegistry) {
             .with_constructor(|arguments| {
                 let mut object = ServiceObject::new(INLINE_ADAPTER_CONSUMER);
                 for (i, name) in (0_i64..).zip(INLINE_ADAPTER_CONSUMER_PROPERTIES) {
+                    object = object.with_property(name, constructor_arg(arguments, i));
+                }
+                Ok(object.into_value())
+            }),
+    );
+}
+
+/// `Tests\\Compiler\\MyCallable` (in `autowiring_classes.php`).
+pub const MY_CALLABLE: &str =
+    "Symfony\\Component\\DependencyInjection\\Tests\\Compiler\\MyCallable";
+/// `Tests\\Dumper\\LazyClosureConsumer` (declared in `PhpDumperTest.php`).
+pub const LAZY_CLOSURE_CONSUMER: &str =
+    "Symfony\\Component\\DependencyInjection\\Tests\\Dumper\\LazyClosureConsumer";
+
+/// The promoted properties of `LazyClosureConsumer::__construct()`.
+const LAZY_CLOSURE_CONSUMER_PROPERTIES: [&str; 8] = [
+    "foo",
+    "baz",
+    "buz",
+    "bar",
+    "getFoo",
+    "getBar",
+    "getDsn",
+    "getDsnFromParam",
+];
+
+/// `var_dump()`, `MyCallable` and `LazyClosureConsumer`.
+fn lazy_closure_consumer(registry: &mut ClassRegistry) {
+    registry.add_function(FunctionMetadata {
+        name: "var_dump".to_owned(),
+        parameters: vec![ParameterMetadata::new("value", Some("mixed"))],
+        return_type: Some("void".to_owned()),
+        implementation: Some(Implementation::new(|_| Ok(Value::Null))),
+        ..FunctionMetadata::default()
+    });
+    registry.add_class(
+        ClassMetadata::class(MY_CALLABLE)
+            .with_method(MethodMetadata::public("__invoke").with_return_type("void"))
+            .with_method(
+                MethodMetadata::public("theMethodImpl")
+                    .with_return_type("int")
+                    .with_static(true)
+                    .with_implementation(|_| Ok(Value::Int(124))),
+            )
+            .with_constructor(|_| {
+                Ok(ServiceObject::new(MY_CALLABLE)
+                    .method("__invoke", |_, _| Ok(Value::Null))
+                    .into_value())
+            }),
+    );
+    let attribute = |class: &str, arguments: PhpArray| AttributeMetadata {
+        class: format!("Symfony\\Component\\DependencyInjection\\Attribute\\{class}"),
+        arguments,
+    };
+    let parameter =
+        |name: &str, type_: &str, attribute: AttributeMetadata, default: Option<Value>| {
+            let mut parameter = ParameterMetadata::new(name, Some(type_));
+            parameter.attributes.push(attribute);
+            match default {
+                Some(default) => parameter.with_default(default),
+                None => parameter,
+            }
+        };
+    let parameters = vec![
+        parameter(
+            "foo",
+            "Closure",
+            attribute("AutowireServiceClosure", php_array!["foo"]),
+            None,
+        ),
+        parameter(
+            "baz",
+            "Closure",
+            attribute("Autowire", php_array!["service" => "baz"]),
+            None,
+        ),
+        parameter(
+            "buz",
+            "Closure",
+            attribute(
+                "AutowireCallable",
+                php_array!["service" => "foo", "method" => "cloneFoo"],
+            ),
+            None,
+        ),
+        parameter(
+            "bar",
+            "Closure",
+            attribute("AutowireCallable", php_array!["service" => "my_callable"]),
+            None,
+        ),
+        parameter(
+            "getFoo",
+            "string|Closure|null",
+            attribute("Autowire", php_array!["env" => "FOO"]),
+            Some(Value::Null),
+        ),
+        parameter(
+            "getBar",
+            "string|Stringable",
+            attribute("Autowire", php_array!["env" => "BAR"]),
+            Some(Value::from("bar")),
+        ),
+        parameter(
+            "getDsn",
+            "?Stringable",
+            attribute("Autowire", php_array!["redis://%env(HOST)%:%env(PORT)%"]),
+            Some(Value::Null),
+        ),
+        parameter(
+            "getDsnFromParam",
+            "?Stringable",
+            attribute("Autowire", php_array!["%dsn_template%"]),
+            Some(Value::Null),
+        ),
+    ];
+    registry.add_class(
+        ClassMetadata::class(LAZY_CLOSURE_CONSUMER)
+            .with_method(MethodMetadata::public("__construct").with_parameters(parameters))
+            .with_constructor(|arguments| {
+                let mut object = ServiceObject::new(LAZY_CLOSURE_CONSUMER);
+                for (i, name) in (0_i64..).zip(LAZY_CLOSURE_CONSUMER_PROPERTIES) {
                     object = object.with_property(name, constructor_arg(arguments, i));
                 }
                 Ok(object.into_value())

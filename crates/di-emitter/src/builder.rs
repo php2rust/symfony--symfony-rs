@@ -161,6 +161,7 @@ fn used_envs(graph: &Graph) -> HashSet<String> {
                     arg(a, out);
                 }
             }
+            ArgDef::EnvClosure { value, .. } => arg(value, out),
             ArgDef::Ref { .. }
             | ArgDef::Closure { .. }
             | ArgDef::Inline(_)
@@ -363,6 +364,14 @@ impl Reader<'_> {
         if let Some(text) = expression_text(value) {
             return Ok(ArgDef::Expression {
                 expression: String::from_utf8_lossy(text.as_bytes()).into_owned(),
+                origin: Origin(Location::Service(owner.to_owned())),
+            });
+        }
+        if let Some(argument) = EnvClosureArgument::from_value(value) {
+            return Ok(ArgDef::EnvClosure {
+                value: Box::new(self.argument(&Value::from(argument.value()), owner)?),
+                default: argument.default_value().clone(),
+                stringable: argument.is_stringable(),
                 origin: Origin(Location::Service(owner.to_owned())),
             });
         }
