@@ -8,7 +8,10 @@ use std::cell::Cell;
 use std::sync::Arc;
 
 use php_value::{Key, PhpArray, PhpString, Value, php_array};
-use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry, MethodMetadata};
+use symfony_dependency_injection::class_metadata::{
+    ClassMetadata, ClassRegistry, FunctionMetadata, Implementation, MethodMetadata,
+    ParameterMetadata,
+};
 use symfony_dependency_injection::env_var_classes::ENV_VAR_PROCESSOR_INTERFACE;
 use symfony_dependency_injection::{
     EnvProcessor, EnvProcessorObject, Error, Result, ServiceObject,
@@ -264,8 +267,127 @@ fn failing(registry: &mut ClassRegistry) {
         );
 }
 
-/// Adds the fixture classes to `registry`.
+/// `Tests\Fixtures\BarTagClass`, `Tests\Fixtures\Foo` and the tagged
+/// iterator classes of `PhpDumperTest.php`.
+pub const BAR_TAG_CLASS: &str =
+    "Symfony\\Component\\DependencyInjection\\Tests\\Fixtures\\BarTagClass";
+pub const FOO: &str = "Symfony\\Component\\DependencyInjection\\Tests\\Fixtures\\Foo";
+pub const CIRCULAR_WITHER: &str =
+    "Symfony\\Component\\DependencyInjection\\Tests\\Dumper\\PhpDumperTest_CircularWither";
+pub const TAGGED_ITERATOR_SERVICE: &str =
+    "Symfony\\Component\\DependencyInjection\\Tests\\Dumper\\PhpDumperTest_TaggedIteratorService";
+pub const TAGGED_ITERATOR_WRAPPER: &str =
+    "Symfony\\Component\\DependencyInjection\\Tests\\Dumper\\PhpDumperTest_TaggedIteratorWrapper";
+pub const TAGGED_ITERATOR_WRAPPER_FACTORY: &str = "Symfony\\Component\\DependencyInjection\\Tests\\Dumper\\PhpDumperTest_TaggedIteratorWrapperFactory";
+
+thread_local! {
+    /// `PhpDumperTest_TaggedIteratorService::$constructed`, per test thread.
+    static CONSTRUCTED: Cell<i64> = const { Cell::new(0) };
+}
+
+/// `PhpDumperTest_TaggedIteratorService::$constructed`.
+pub fn tagged_iterator_service_constructed() -> i64 {
+    CONSTRUCTED.get()
+}
+
+/// `PhpDumperTest_TaggedIteratorService::reset()`.
+pub fn reset_tagged_iterator_service() {
+    CONSTRUCTED.set(0);
+}
+
+/// A `PhpDumperTest_CircularWither` whose `$b` is `b`: `withB()` gives a
+/// copy with another `$b`.
+fn circular_wither(b: Value) -> Value {
+    ServiceObject::new(CIRCULAR_WITHER)
+        .with_property("b", b)
+        .method("withB", |_, arguments| {
+            Ok(circular_wither(arg(arguments, 0)))
+        })
+        .into_value()
+}
+
+/// `new PhpDumperTest_TaggedIteratorWrapper($taggedServices)`.
+fn tagged_iterator_wrapper(tagged_services: Value) -> Value {
+    ServiceObject::new(TAGGED_ITERATOR_WRAPPER)
+        .method("getTaggedServices", move |_, _| Ok(tagged_services.clone()))
+        .into_value()
+}
+
+/// `\ArrayObject`, `BarTagClass`, `Foo`, `PhpDumperTest_CircularWither`
+/// and the tagged iterator classes.
+fn others(registry: &mut ClassRegistry) {
+    registry
+        .add_class(
+            ClassMetadata::class("ArrayObject")
+                .with_method(MethodMetadata::public("getArrayCopy"))
+                .with_constructor(|arguments| {
+                    let array = constructor_arg(arguments, 0);
+                    Ok(ServiceObject::new("ArrayObject")
+                        .method("getArrayCopy", move |_, _| Ok(array.clone()))
+                        .into_value())
+                }),
+        )
+        .add_class(
+            ClassMetadata::class(BAR_TAG_CLASS).with_method(
+                MethodMetadata::public("getDefaultFooName")
+                    .with_static(true)
+                    .with_implementation(|_| Ok(Value::from("bar_tag_class"))),
+            ),
+        )
+        .add_class(
+            ClassMetadata::class(FOO)
+                .with_constructor(|_| Ok(ServiceObject::new(FOO).into_value())),
+        )
+        .add_class(
+            ClassMetadata::class(CIRCULAR_WITHER)
+                .with_method(MethodMetadata::public("withB").with_return_type("static"))
+                .with_constructor(|_| Ok(circular_wither(Value::Null))),
+        )
+        .add_class(
+            ClassMetadata::class(TAGGED_ITERATOR_SERVICE).with_constructor(|_| {
+                CONSTRUCTED.set(CONSTRUCTED.get() + 1);
+                Ok(ServiceObject::new(TAGGED_ITERATOR_SERVICE).into_value())
+            }),
+        )
+        .add_class(
+            ClassMetadata::class(TAGGED_ITERATOR_WRAPPER)
+                .with_method(MethodMetadata::public("getTaggedServices"))
+                .with_constructor(|arguments| {
+                    Ok(tagged_iterator_wrapper(constructor_arg(arguments, 0)))
+                }),
+        )
+        .add_class(
+            ClassMetadata::class(TAGGED_ITERATOR_WRAPPER_FACTORY)
+                .with_method(MethodMetadata::public("create"))
+                .with_constructor(|arguments| {
+                    let tagged_services = constructor_arg(arguments, 0);
+                    Ok(ServiceObject::new(TAGGED_ITERATOR_WRAPPER_FACTORY)
+                        .method("create", move |_, _| {
+                            Ok(tagged_iterator_wrapper(tagged_services.clone()))
+                        })
+                        .into_value())
+                }),
+        );
+}
+
+/// Adds the fixture classes to `registry`, with PHP's `Closure` and
+/// `current()`.
 pub fn register(registry: &mut ClassRegistry) {
+    symfony_dependency_injection::closure::register_classes(registry);
+    registry.add_function(FunctionMetadata {
+        name: "current".to_owned(),
+        parameters: vec![ParameterMetadata::new("array", Some("array|object"))],
+        return_type: Some("mixed".to_owned()),
+        // `current($array)`: its first value, or false.
+        implementation: Some(Implementation::new(|arguments| {
+            Ok(match constructor_arg(arguments, 0) {
+                Value::Array(array) => array.values().next().cloned().unwrap_or(Value::Bool(false)),
+                _ => Value::Bool(false),
+            })
+        })),
+        ..FunctionMetadata::default()
+    });
+    others(registry);
     baz_and_bar(registry);
     users(registry);
     failing(registry);

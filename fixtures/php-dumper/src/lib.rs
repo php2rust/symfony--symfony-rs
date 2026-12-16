@@ -54,4 +54,9 @@ compiled!(
     evict_configurator,
     evict_method_call,
     evict_wither,
+    percent_spans_with_whitespace,
+    circular_wither_backslashes,
+    closure_of_static_method_string,
+    current_factory_inlining,
+    tagged_iterator_factory,
 );

@@ -193,6 +193,7 @@ impl Reader<'_> {
                 Value::Array(array)
             }
             "string" => Value::string(doc.text_content(p)),
+            "binary" => Value::string(self.binary(p, "unsupported parameter type \"binary\"")?),
             "" => XmlUtils::phpize(doc.text_content(p).as_bytes()),
             other => {
                 return Err(refuse(
@@ -202,6 +203,15 @@ impl Reader<'_> {
                 ));
             }
         })
+    }
+
+    /// The UTF-8 text of a `type="binary"` element (base64, as `XmlDumper`
+    /// writes strings with control characters); other bytes are refused.
+    fn binary(&self, node: NodeId, refusal: &str) -> Result<String, Error> {
+        let doc = self.doc;
+        php_value::base64::decode_strict(doc.text_content(node).trim().as_bytes())
+            .and_then(|bytes| String::from_utf8(bytes).ok())
+            .ok_or_else(|| refuse(doc, node, refusal))
     }
 
     /// `<argument>` or `<property>` children of `node`, in order.
@@ -285,6 +295,11 @@ impl Reader<'_> {
             "string" => {
                 string_arg(&doc.text_content(a), &self.parameters).map_err(|m| refuse(doc, a, m))?
             }
+            "binary" => string_arg(
+                &self.binary(a, "unsupported argument type=\"binary\"")?,
+                &self.parameters,
+            )
+            .map_err(|m| refuse(doc, a, m))?,
             "" => match XmlUtils::phpize(doc.text_content(a).as_bytes()) {
                 Value::String(s) => {
                     string_arg(&String::from_utf8_lossy(s.as_bytes()), &self.parameters)
@@ -292,7 +307,7 @@ impl Reader<'_> {
                 }
                 v => ArgDef::Value(v),
             },
-            // expression, binary, abstract, tagged_iterator,
+            // expression, abstract, tagged_iterator,
             // tagged_locator, service_locator, env_closure: refused
             // rather than guessed.
             other => {

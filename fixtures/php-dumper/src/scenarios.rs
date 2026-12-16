@@ -6,13 +6,16 @@
 //! Upstream: none
 
 use php_value::{PhpArray, Value, php_array};
+use symfony_dependency_injection::argument::IteratorArgument;
 use symfony_dependency_injection::{
     ContainerBuilder, Definition, InvalidBehavior, ParameterBag, Reference, Result,
 };
 
 use crate::classes::{
-    CIRCULAR_SETTER_A, CIRCULAR_SETTER_B, FAILING_SETUP, FAILS_ONCE_CONFIGURATOR,
-    FOO_FOR_DEEP_GRAPH, ROT13_ENV_VAR_PROCESSOR, SCALAR_FACTORY, WITHER_FAILING_SETUP, registry,
+    BAR_TAG_CLASS, CIRCULAR_SETTER_A, CIRCULAR_SETTER_B, CIRCULAR_WITHER, FAILING_SETUP,
+    FAILS_ONCE_CONFIGURATOR, FOO, FOO_FOR_DEEP_GRAPH, ROT13_ENV_VAR_PROCESSOR, SCALAR_FACTORY,
+    TAGGED_ITERATOR_SERVICE, TAGGED_ITERATOR_WRAPPER, TAGGED_ITERATOR_WRAPPER_FACTORY,
+    WITHER_FAILING_SETUP, registry,
 };
 
 /// A scenario: its module name, the container's class name, and its
@@ -385,6 +388,111 @@ fn evict_wither() -> Result<ContainerBuilder> {
     compiled(container)
 }
 
+/// testPercentSpansWithWhitespaceAreNotParameters
+pub fn percent_spans_with_whitespace() -> Result<ContainerBuilder> {
+    let mut container = builder();
+    container.set_parameter("foo", "bar")?;
+    container
+        .register("foo", Some("ArrayObject"))?
+        .set_public(true)
+        .add_argument(Value::Array(PhpArray::list(
+            [
+                "50% of 100%",
+                "%a b%",
+                "%a\tb%",
+                "%a\nb%",
+                "x%a\x0cb%y",
+                "50%\n%%x",
+                "%foo% is 50% of 100%% and %%foo%%",
+            ]
+            .map(Value::from),
+        )));
+    compiled(container)
+}
+
+/// testCircularWitherWithBackslashesInServiceIdIsShared
+fn circular_wither_backslashes() -> Result<ContainerBuilder> {
+    let mut container = builder();
+    container
+        .register("a\\\\b", Some(CIRCULAR_WITHER))?
+        .set_public(true)
+        .add_method_call(
+            "withB",
+            PhpArray::list([Value::from(Reference::new("c"))]),
+            true,
+        )?;
+    container
+        .register("c", Some(CIRCULAR_SETTER_B))?
+        .set_public(true)
+        .add_method_call(
+            "setA",
+            PhpArray::list([Value::from(Reference::new("a\\\\b"))]),
+            false,
+        )?;
+    compiled(container)
+}
+
+/// testClosureOfStaticMethodString
+fn closure_of_static_method_string() -> Result<ContainerBuilder> {
+    let mut container = builder();
+    container
+        .register("closure", Some("Closure"))?
+        .set_public(true)
+        .set_factory(callable("Closure", "fromCallable"))
+        .set_arguments(PhpArray::list([Value::from(format!(
+            "{BAR_TAG_CLASS}::getDefaultFooName"
+        ))]));
+    compiled(container)
+}
+
+/// testCurrentFactoryInlining
+fn current_factory_inlining() -> Result<ContainerBuilder> {
+    let mut container = builder();
+    container.register(FOO, None)?;
+    container
+        .register("inlined_current", Some(FOO))?
+        .set_factory("current")
+        .set_public(true)
+        .set_arguments(PhpArray::list([Value::Array(PhpArray::list([
+            Value::from(Reference::new(FOO)),
+        ]))]));
+    container
+        .register("not_inlined_current", Some(FOO))?
+        .set_factory("current")
+        .set_public(true)
+        .set_arguments(PhpArray::list([Value::Array(PhpArray::list([
+            Value::from(Reference::new(FOO)),
+            Value::Int(123),
+        ]))]));
+    compiled(container)
+}
+
+/// testTaggedIteratorServicesRemainSharedWhenUsedByFactory
+fn tagged_iterator_factory() -> Result<ContainerBuilder> {
+    let mut container = builder();
+    container
+        .register("tagged_service", Some(TAGGED_ITERATOR_SERVICE))?
+        .add_tag("tag1", PhpArray::new());
+    container
+        .register("wrapper", Some(TAGGED_ITERATOR_WRAPPER))?
+        .set_factory(Value::Array(PhpArray::list([
+            Value::from(Reference::new("wrapper_factory")),
+            Value::from("create"),
+        ])))
+        .set_public(true);
+    container
+        .register("wrapper_factory", Some(TAGGED_ITERATOR_WRAPPER_FACTORY))?
+        .set_arguments(PhpArray::list([IteratorArgument::tagged(
+            "tag1",
+            None,
+            false,
+            Vec::new(),
+            true,
+        )
+        .to_value()]));
+    compiled(container)
+}
+
 /// The scenarios `build.rs` compiles, one module each.
 pub const SCENARIOS: &[Scenario] = &[
     Scenario {
@@ -521,5 +629,30 @@ pub const SCENARIOS: &[Scenario] = &[
         name: "evict_wither",
         class: "Symfony_DI_PhpDumper_Test_Evict_Wither",
         build: evict_wither,
+    },
+    Scenario {
+        name: "percent_spans_with_whitespace",
+        class: "Symfony_DI_PhpDumper_Test_Percent_Spans_With_Whitespace",
+        build: percent_spans_with_whitespace,
+    },
+    Scenario {
+        name: "circular_wither_backslashes",
+        class: "Symfony_DI_PhpDumper_Test_Circular_Wither_Backslashes",
+        build: circular_wither_backslashes,
+    },
+    Scenario {
+        name: "closure_of_static_method_string",
+        class: "Symfony_DI_PhpDumper_Test_Closure_Of_Static_Method_String",
+        build: closure_of_static_method_string,
+    },
+    Scenario {
+        name: "current_factory_inlining",
+        class: "Symfony_DI_PhpDumper_Service_CurrentFactoryInlining",
+        build: current_factory_inlining,
+    },
+    Scenario {
+        name: "tagged_iterator_factory",
+        class: "Symfony_DI_PhpDumper_Test_Tagged_Iterator_Factory",
+        build: tagged_iterator_factory,
     },
 ];

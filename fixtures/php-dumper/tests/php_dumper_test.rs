@@ -24,17 +24,21 @@ use std::sync::{Arc, RwLock};
 
 use php_dumper_fixture::classes::{
     CIRCULAR_SETTER_B, failing_setup_attempts, registry, reset_failing_setup_attempts,
-    reset_fails_once_configurator,
+    reset_fails_once_configurator, reset_tagged_iterator_service,
+    tagged_iterator_service_constructed,
 };
-use php_dumper_fixture::scenarios::{builder, public_alias};
+use php_dumper_fixture::scenarios::{builder, percent_spans_with_whitespace, public_alias};
 use php_dumper_fixture::*;
 use php_value::object::StdClass;
 use php_value::{PhpArray, PhpString, Value, php_array};
 use rstest::rstest;
+use symfony_dependency_injection::argument::RewindableGenerator;
 use symfony_dependency_injection::class_metadata::{
     AttributeMetadata, ClassMetadata, ClassRegistry, MethodMetadata, ParameterMetadata,
 };
-use symfony_dependency_injection::service_object::ServiceObject;
+use symfony_dependency_injection::closure::Closure;
+use symfony_dependency_injection::object::downcast;
+use symfony_dependency_injection::service_object::{ServiceObject, call_method};
 use symfony_dependency_injection::{
     Container, ContainerBuilder, Definition, EnvVarProcessor, ErrorKind, InvalidBehavior, Result,
 };
@@ -464,8 +468,7 @@ fn testScalarService() {
 fn testPrivateWithIgnoreOnInvalidReference() {
     let container = private_with_ignore_on_invalid_reference::container(registry()).unwrap();
     let bar = get(&container, "bar").unwrap();
-    let baz =
-        symfony_dependency_injection::service_object::call_method(&bar, "getBaz", &[]).unwrap();
+    let baz = call_method(&bar, "getBaz", &[]).unwrap();
     assert!(
         baz.as_object().is_some_and(|o| o.class() == "BazClass"),
         "{baz:?}"
@@ -550,7 +553,7 @@ fn testInitializePropertiesBeforeMethodCalls() {
     let bar = get(&container, "bar").unwrap();
     assert_eq!(
         Value::Bool(true),
-        symfony_dependency_injection::service_object::call_method(&bar, "callPassed", &[]).unwrap(),
+        call_method(&bar, "callPassed", &[]).unwrap(),
         "->dump() initializes properties before method calls"
     );
 }
@@ -675,4 +678,89 @@ fn testDumpedContainerEvictsWitherServiceOnSetupFailure() {
         runtime_error(&dumped_container, "wither"),
         "->get() should throw again instead of returning a partially-configured service"
     );
+}
+
+#[test]
+fn testPercentSpansWithWhitespaceAreNotParameters() {
+    let expected = Value::Array(PhpArray::list(
+        [
+            "50% of 100%",
+            "%a b%",
+            "%a\tb%",
+            "%a\nb%",
+            "x%a\x0cb%y",
+            "50%\n%x",
+            "bar is 50% of 100% and %foo%",
+        ]
+        .map(Value::from),
+    ));
+    let container = std::sync::Mutex::new(percent_spans_with_whitespace().unwrap());
+    let foo = {
+        use symfony_dependency_injection::ContainerInterface;
+        container
+            .get("foo", InvalidBehavior::Exception)
+            .unwrap()
+            .unwrap_or_default()
+    };
+    assert_eq!(expected, call_method(&foo, "getArrayCopy", &[]).unwrap());
+
+    let container = percent_spans_with_whitespace::container(registry()).unwrap();
+    let foo = get(&container, "foo").unwrap();
+    assert_eq!(expected, call_method(&foo, "getArrayCopy", &[]).unwrap());
+}
+
+#[test]
+fn testCircularWitherWithBackslashesInServiceIdIsShared() {
+    let dumped_container = circular_wither_backslashes::container(registry()).unwrap();
+    let first = get(&dumped_container, "a\\\\b").unwrap();
+    assert!(first.identical(&get(&dumped_container, "a\\\\b").unwrap()));
+}
+
+#[test]
+fn testClosureOfStaticMethodString() {
+    let container = closure_of_static_method_string::container(registry()).unwrap();
+    let closure = get(&container, "closure").unwrap();
+    assert_eq!(
+        Value::from("bar_tag_class"),
+        Closure::from_value(&closure).unwrap().invoke(&[]).unwrap()
+    );
+}
+
+#[test]
+fn testCurrentFactoryInlining() {
+    let container = current_factory_inlining::container(registry()).unwrap();
+    let foo = get(&container, "inlined_current").unwrap();
+    assert!(
+        foo.as_object()
+            .is_some_and(|o| o.class() == php_dumper_fixture::classes::FOO)
+    );
+    assert!(foo.identical(&get(&container, "not_inlined_current").unwrap()));
+}
+
+/// `iterator_to_array($iterator, false)`.
+fn iterator_values(iterator: &Value) -> Result<Vec<Value>> {
+    let Some(generator) = downcast::<RewindableGenerator>(iterator) else {
+        return Ok(Vec::new());
+    };
+    generator
+        .get_iterator()
+        .map(|item| item.map(|(_, value)| value))
+        .collect()
+}
+
+#[test]
+fn testTaggedIteratorServicesRemainSharedWhenUsedByFactory() {
+    reset_tagged_iterator_service();
+    let compiled = tagged_iterator_factory::container(registry()).unwrap();
+    let wrapper = get(&compiled, "wrapper").unwrap();
+
+    let first_iteration =
+        iterator_values(&call_method(&wrapper, "getTaggedServices", &[]).unwrap()).unwrap();
+    let second_iteration =
+        iterator_values(&call_method(&wrapper, "getTaggedServices", &[]).unwrap()).unwrap();
+
+    assert_eq!(1, first_iteration.len());
+    assert_eq!(first_iteration.len(), second_iteration.len());
+    assert!(first_iteration[0].identical(&second_iteration[0]));
+    assert_eq!(1, tagged_iterator_service_constructed());
 }

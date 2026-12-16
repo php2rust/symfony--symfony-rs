@@ -196,15 +196,6 @@ fn on_invalid(behavior: InvalidBehavior) -> OnInvalid {
     }
 }
 
-/// `preg_match('/^[^\x00-\x08\x0B\x0C\x0E-\x1F\x7F]*+$/u', $value)`, the
-/// strings `XmlDumper` writes as text rather than `type="binary"`.
-fn is_xml_text(bytes: &[u8]) -> bool {
-    std::str::from_utf8(bytes).is_ok()
-        && !bytes
-            .iter()
-            .any(|&b| matches!(b, 0x00..=0x08 | 0x0B | 0x0C | 0x0E..=0x1F | 0x7F))
-}
-
 /// The `type` `XmlDumper` writes for a value the XML reader refuses
 /// wherever it is (parameter or argument), or `None`.
 fn refused_type(value: &Value) -> Option<&'static str> {
@@ -221,8 +212,10 @@ fn refused_type(value: &Value) -> Option<&'static str> {
     if value.as_object().is_some_and(|o| o.class() == EXPRESSION) {
         return Some("expression");
     }
+    // XmlDumper writes other strings as `type="binary"` (base64), which
+    // the XML reader decodes; only text that is not UTF-8 is refused.
     if let Value::String(s) = value
-        && !is_xml_text(s.as_bytes())
+        && std::str::from_utf8(s.as_bytes()).is_err()
     {
         return Some("binary");
     }

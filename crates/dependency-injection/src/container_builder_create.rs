@@ -245,7 +245,7 @@ impl ContainerBuilder {
         } else {
             let creator = self.creator();
             match &factory {
-                None if from_callable => closure_from_callable(shown, &arguments)?,
+                None if from_callable => closure_from_callable(&arguments, &self.creator())?,
                 Some(factory) => creator.create_with_factory(
                     shown,
                     factory,
@@ -519,7 +519,10 @@ impl ContainerBuilder {
 
 /// `Closure::fromCallable($callable)`: a closure as it is, or an
 /// `[$object, $method]` array as a closure calling the method.
-fn closure_from_callable(shown: &str, arguments: &PhpArray) -> Result<Value> {
+fn closure_from_callable(
+    arguments: &PhpArray,
+    creator: &crate::service_creator::ServiceCreator,
+) -> Result<Value> {
     let callable = arguments.get(&Key::Int(0)).cloned().unwrap_or_default();
     if crate::closure::Closure::from_value(&callable).is_some() {
         return Ok(callable);
@@ -544,7 +547,6 @@ fn closure_from_callable(shown: &str, arguments: &PhpArray) -> Result<Value> {
             move |arguments| call_method(&object, "__invoke", arguments),
         )));
     }
-    Err(object_creation_error(&format!(
-        "Creating the closure service \"{shown}\" (Closure::fromCallable() of a function or a static method)"
-    )))
+    // a function or a static method, through the class registry
+    creator.closure_from_callable(callable)
 }
