@@ -963,7 +963,7 @@ Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testConflictingServiceIds	n/a: che
 Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testConstructorExpressionSelfReferenceRemainsCircular	pending	
 Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testCurrentFactoryInlining	ported	fixtures/php-dumper/tests/php_dumper_test.rs::testCurrentFactoryInlining
 Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testCustomEnvParameters	ported	fixtures/php-dumper/tests/php_dumper_test.rs::testCustomEnvParameters
-Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testDecoratedFactoryServiceKeepsReentrantInstance	pending	
+Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testDecoratedFactoryServiceKeepsReentrantInstance	ported	fixtures/php-dumper/tests/php_dumper_test.rs::testDecoratedFactoryServiceKeepsReentrantInstance
 Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testDedupLazyProxy	n/a: checks the PHP text that PhpDumper writes; the Rust emitter replaces PhpDumper (owner, December 16)	
 Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testDedupLazyProxyWithDifferentInterfaces	pending	
 Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testDeepServiceGraph	ported	fixtures/php-dumper/tests/php_dumper_test.rs::testDeepServiceGraph
@@ -1052,7 +1052,7 @@ Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testReferencingDeprecatedPublicSer
 Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testResolvedBase64EnvParameters	ported	fixtures/php-dumper/tests/php_dumper_test.rs::testResolvedBase64EnvParameters
 Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testScalarService	ported	fixtures/php-dumper/tests/php_dumper_test.rs::testScalarService
 Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testServiceLocator	n/a: checks the PHP text that PhpDumper writes; the Rust emitter replaces PhpDumper (owner, December 16)	
-Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testServiceLocatorArgument	pending	
+Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testServiceLocatorArgument	ported	fixtures/php-dumper/tests/php_dumper_test.rs::testServiceLocatorArgument
 Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testServiceSubscriber	n/a: checks the PHP text that PhpDumper writes; the Rust emitter replaces PhpDumper (owner, December 16)	
 Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testServicesWithAnonymousFactories	n/a: checks the PHP text that PhpDumper writes; the Rust emitter replaces PhpDumper (owner, December 16)	
 Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testSourceDateEpoch	n/a: checks the PHP text that PhpDumper writes; the Rust emitter replaces PhpDumper (owner, December 16)	

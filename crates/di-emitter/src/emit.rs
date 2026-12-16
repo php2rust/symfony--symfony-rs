@@ -393,6 +393,12 @@ impl Emitter<'_> {
                 let c = lit(c);
                 quote! { Arg::Constant(#c) }
             }
+            ArgDef::Locator { origin, .. } => {
+                return Err(Error::new(
+                    origin.location(),
+                    "unsupported argument type=\"service_locator\"",
+                ));
+            }
             ArgDef::Expression { origin, .. } => {
                 return Err(Error::new(
                     origin.location(),

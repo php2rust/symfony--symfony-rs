@@ -24,8 +24,8 @@ use std::sync::{Arc, RwLock};
 
 use php_dumper_fixture::classes::{
     CIRCULAR_SETTER_B, COMPILER_FOO, EXPRESSION_SELF_REFERENCE_STRATEGY, failing_setup_attempts,
-    registry, reset_failing_setup_attempts, reset_fails_once_configurator,
-    reset_tagged_iterator_service, tagged_iterator_service_constructed,
+    reentrant_instance, registry, reset_failing_setup_attempts, reset_fails_once_configurator,
+    reset_reentrant_factory, reset_tagged_iterator_service, tagged_iterator_service_constructed,
 };
 use php_dumper_fixture::scenarios::{builder, percent_spans_with_whitespace, public_alias};
 use php_dumper_fixture::*;
@@ -897,4 +897,64 @@ fn testUninitializedReference() {
         &Value::Array(php_array!["foo1" => std_class(), "foo3" => std_class()]),
         &Value::Array(iterator_to_array(&property(&bar, "iter")).unwrap())
     ));
+}
+
+#[test]
+fn testServiceLocatorArgument() {
+    let container = service_locator_argument::container(registry()).unwrap();
+    let locator = property(&get(&container, "bar").unwrap(), "locator");
+    let locator_get = |id: &str| call_method(&locator, "get", &[Value::from(id)]);
+
+    assert!(
+        locator
+            .as_object()
+            .is_some_and(|o| o.instance_of(ARGUMENT_SERVICE_LOCATOR)),
+        "{}",
+        locator.debug_type()
+    );
+    assert!(
+        get(&container, "foo1")
+            .unwrap()
+            .identical(&locator_get("foo1").unwrap())
+    );
+    let std_class = StdClass::object(PhpArray::new());
+    assert!(loose_equals(&std_class, &locator_get("foo2").unwrap()));
+    assert!(
+        locator_get("foo2")
+            .unwrap()
+            .identical(&locator_get("foo2").unwrap())
+    );
+    assert!(loose_equals(&std_class, &locator_get("foo3").unwrap()));
+    assert!(
+        !locator_get("foo3")
+            .unwrap()
+            .identical(&locator_get("foo3").unwrap())
+    );
+
+    let e = locator_get("foo4").unwrap_err();
+    assert!(e.is(&ErrorKind::Runtime), "{e}");
+    assert_eq!("BOOM", e.message());
+
+    assert_eq!(Value::Null, locator_get("foo5").unwrap());
+
+    let foo5 = StdClass::object(PhpArray::new());
+    container.set("foo5", Some(foo5.clone())).unwrap();
+    assert!(foo5.identical(&locator_get("foo5").unwrap()));
+}
+
+/// `Symfony\Component\DependencyInjection\Argument\ServiceLocator`.
+const ARGUMENT_SERVICE_LOCATOR: &str =
+    "Symfony\\Component\\DependencyInjection\\Argument\\ServiceLocator";
+
+#[test]
+fn testDecoratedFactoryServiceKeepsReentrantInstance() {
+    reset_reentrant_factory();
+
+    let compiled = reentrant_service::container(registry()).unwrap();
+
+    let service = get(&compiled, "decorated_service").unwrap();
+
+    let reentrant = reentrant_instance();
+    assert_eq!(Some("stdClass"), reentrant.as_object().map(|o| o.class()));
+    assert!(reentrant.identical(&service));
 }

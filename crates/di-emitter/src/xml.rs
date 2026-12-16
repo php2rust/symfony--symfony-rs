@@ -291,6 +291,10 @@ impl Reader<'_> {
             },
             "collection" => ArgDef::Collection(self.keyed(a)?),
             "iterator" => ArgDef::Iterator(self.keyed(a)?),
+            "service_locator" => ArgDef::Locator {
+                items: self.keyed(a)?,
+                origin: origin(doc, a),
+            },
             "constant" => ArgDef::Constant(doc.text_content(a)),
             "expression" => ArgDef::Expression {
                 expression: doc.text_content(a),
@@ -312,7 +316,7 @@ impl Reader<'_> {
                 v => ArgDef::Value(v),
             },
             // abstract, tagged_iterator,
-            // tagged_locator, service_locator, env_closure: refused
+            // tagged_locator, env_closure: refused
             // rather than guessed.
             other => {
                 return Err(refuse(
@@ -419,6 +423,7 @@ impl Reader<'_> {
             configurator: None,
             deprecation: None,
             tags: Vec::new(),
+            errors: Vec::new(),
         };
         if doc.has_attribute(s, "constructor") {
             def.factory = Some(FactoryDef::Static {
@@ -453,7 +458,13 @@ impl Reader<'_> {
                 }
                 Some("factory") => def.factory = Some(self.factory(c, &class)?),
                 Some("configurator") => def.configurator = Some(self.factory(c, &class)?),
-                Some("tag") => def.tags.push(self.tag_name(c)),
+                Some("tag") => {
+                    let name = self.tag_name(c);
+                    if name == "container.error" {
+                        def.errors.push(doc.get_attribute(c, "message").to_owned());
+                    }
+                    def.tags.push(name);
+                }
                 // Triggered when the service is created.
                 Some("deprecated") => {
                     def.deprecation = Some(DeprecationDef {

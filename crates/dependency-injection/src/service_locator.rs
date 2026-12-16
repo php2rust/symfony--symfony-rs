@@ -144,7 +144,8 @@ impl php_value::value::PhpObject for ServiceLocator {
             "Traversable",
         ];
         let class = class.trim_start_matches('\\');
-        TYPES.iter().any(|t| t.eq_ignore_ascii_case(class))
+        class.eq_ignore_ascii_case(self.class_name())
+            || TYPES.iter().any(|t| t.eq_ignore_ascii_case(class))
             || (self.argument.is_some() && class.eq_ignore_ascii_case(SERVICE_LOCATOR_CLASS))
     }
 

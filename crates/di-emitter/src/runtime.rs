@@ -237,6 +237,7 @@ impl Emitter<'_> {
                 }}
             }
             ArgDef::Iterator(items) => self.iterator(items, d)?,
+            ArgDef::Locator { items, .. } => self.locator_argument(items, d)?,
             ArgDef::Expression { expression, .. } => {
                 let expression = lit(expression);
                 quote! { c.evaluate_expression(#expression, None)? }
@@ -369,40 +370,83 @@ impl Emitter<'_> {
                     "a service locator's first argument must hold service closures",
                 ));
             };
-            let entry = if id == CONTAINER_ID {
-                let id = string_value(id);
-                quote! { vec![Value::String(PhpString::from("services")), #id, Value::Null, Value::Bool(false)] }
-            } else {
-                // $this->container->getDefinition($id), aliases resolved.
-                let Some(t) = self.an.resolve(id) else {
-                    return Err(refuse(
-                        d,
-                        format!("You have requested a non-existent service \"{id}\"."),
-                    ));
-                };
-                let target = &self.graph.services[t];
-                let registry = match (target.shared, target.public) {
-                    (true, true) => quote! { Value::String(PhpString::from("services")) },
-                    (true, false) => quote! { Value::String(PhpString::from("privates")) },
-                    (false, _) => quote! { Value::Bool(false) },
-                };
-                let tid = string_value(&target.id);
-                let method = if *on_invalid == OnInvalid::IgnoreUninitialized {
-                    quote! { Value::Null }
-                } else {
-                    string_value(&self.names[t])
-                };
-                quote! { vec![#registry, #tid, #method, Value::Bool(false)] }
-            };
+            let entry = self.service_entry(d, id, *on_invalid)?;
             map.push(quote! { (#key.to_owned(), #entry) });
         }
+        Ok(Some(Self::argument_locator(&map)))
+    }
+
+    /// `new Argument\ServiceLocator($container->getService(...), $map)`.
+    fn argument_locator(map: &[TokenStream]) -> TokenStream {
         let body = deferred(&quote! { get_service(c, rt, arguments) });
-        Ok(Some(quote! {{
+        quote! {{
             let w = c.downgrade();
             let rt = rt.clone();
             let factory: ArgumentFactory = Arc::new(move |arguments: &[Value]| { #body });
             ServiceLocator::argument(factory, vec![#(#map),*], None).into_value()
-        }}))
+        }}
+    }
+
+    /// The service map entry of a reference: `[$registry, $id, $method,
+    /// $load]` (`$method` null for an `ignore_uninitialized` one).
+    fn service_entry(
+        &self,
+        d: &Definition,
+        id: &str,
+        on_invalid: OnInvalid,
+    ) -> Result<TokenStream, Error> {
+        Ok(if id == CONTAINER_ID {
+            let id = string_value(id);
+            quote! { vec![Value::String(PhpString::from("services")), #id, Value::Null, Value::Bool(false)] }
+        } else {
+            // $this->container->getDefinition($id), aliases resolved.
+            let Some(t) = self.an.resolve(id) else {
+                return Err(refuse(
+                    d,
+                    format!("You have requested a non-existent service \"{id}\"."),
+                ));
+            };
+            let target = &self.graph.services[t];
+            let registry = match (target.shared, target.public) {
+                (true, true) => quote! { Value::String(PhpString::from("services")) },
+                (true, false) => quote! { Value::String(PhpString::from("privates")) },
+                (false, _) => quote! { Value::Bool(false) },
+            };
+            let tid = string_value(&target.id);
+            let method = if on_invalid == OnInvalid::IgnoreUninitialized {
+                quote! { Value::Null }
+            } else {
+                string_value(&self.names[t])
+            };
+            quote! { vec![#registry, #tid, #method, Value::Bool(false)] }
+        })
+    }
+
+    /// A `ServiceLocatorArgument` that no tag turned into a service: its
+    /// references in the service map, other values as `[$value]`.
+    fn locator_argument(
+        &self,
+        items: &[(Option<Key>, ArgDef)],
+        d: &Definition,
+    ) -> Result<TokenStream, Error> {
+        let mut map = Vec::new();
+        for (position, (key, item)) in items.iter().enumerate() {
+            let key = match key {
+                Some(Key::Str(s)) => s.to_string_lossy().into_owned(),
+                Some(Key::Int(i)) => i.to_string(),
+                None => position.to_string(),
+            };
+            let key = lit(&key);
+            let entry = match item {
+                ArgDef::Ref { id, on_invalid, .. } => self.service_entry(d, id, *on_invalid)?,
+                other => {
+                    let value = self.argument(other, d)?;
+                    quote! { vec![#value] }
+                }
+            };
+            map.push(quote! { (#key.to_owned(), #entry) });
+        }
+        Ok(Self::argument_locator(&map))
     }
 
     /// A class name from the definition, with its `%name%` parameters
@@ -696,6 +740,11 @@ impl Emitter<'_> {
     /// proxy already shares.
     fn body(&self, i: usize) -> Result<TokenStream, Error> {
         let d = &self.graph.services[i];
+        // `throw new RuntimeException(reset($e))` of an errored definition.
+        if let Some(error) = d.errors.first() {
+            let error = lit(error);
+            return Ok(quote! { Err(Error::runtime(#error)) });
+        }
         if d.tags.iter().any(|t| t == TRACKED_FOR_RESET) {
             return Err(refuse(
                 d,
@@ -735,6 +784,16 @@ impl Emitter<'_> {
         } else {
             None
         };
+        // `if (isset($container->services['id'])) { return ...; }` after
+        // the new instance: a factory (or constructor) that got the
+        // service again through a locator or a closure shared it first.
+        let reentered = (named_shared && last_wither.is_none()).then(|| {
+            quote! {
+                if let Some(service) = c.#registry(#id) {
+                    return Ok(service);
+                }
+            }
+        });
 
         let mut properties = Vec::new();
         for (name, a) in &d.properties {
@@ -769,6 +828,7 @@ impl Emitter<'_> {
                 let arguments = PhpArray::list([#(#arguments),*]);
                 #already
                 let #mutable instance = #create;
+                #reentered
                 #share_first
                 #setup
                 Ok(instance)
@@ -783,6 +843,7 @@ impl Emitter<'_> {
             let arguments = PhpArray::list([#(#arguments),*]);
             #already
             let instance = #create;
+            #reentered
             #share_first
             let setup = move || -> Result<Value> {
                 let #mutable instance = instance;

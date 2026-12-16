@@ -6,7 +6,10 @@
 //! Upstream: none
 
 use php_value::{PhpArray, Value, php_array};
-use symfony_dependency_injection::argument::{IteratorArgument, ServiceClosureArgument};
+use symfony_dependency_injection::argument::{
+    IteratorArgument, ServiceClosureArgument, ServiceLocatorArgument,
+};
+use symfony_dependency_injection::definition::DefinitionError;
 use symfony_dependency_injection::{
     ContainerBuilder, Definition, InvalidBehavior, ParameterBag, Reference, Result,
 };
@@ -16,9 +19,9 @@ use crate::classes::{
     BAR_TAG_CLASS, CIRCULAR_SETTER_A, CIRCULAR_SETTER_B, CIRCULAR_WITHER, COMPILER_FOO,
     EXPRESSION_SELF_REFERENCE, EXPRESSION_SELF_REFERENCE_LOCATOR,
     EXPRESSION_SELF_REFERENCE_STRATEGY, FAILING_SETUP, FAILS_ONCE_CONFIGURATOR, FOO,
-    FOO_FOR_DEEP_GRAPH, ROT13_ENV_VAR_PROCESSOR, SCALAR_FACTORY, TAGGED_ITERATOR_SERVICE,
-    TAGGED_ITERATOR_WRAPPER, TAGGED_ITERATOR_WRAPPER_FACTORY, WITHER_FAILING_SETUP,
-    WITHER_STATIC_RETURN_TYPE, registry,
+    FOO_FOR_DEEP_GRAPH, REENTRANT_FACTORY, ROT13_ENV_VAR_PROCESSOR, SCALAR_FACTORY,
+    TAGGED_ITERATOR_SERVICE, TAGGED_ITERATOR_WRAPPER, TAGGED_ITERATOR_WRAPPER_FACTORY,
+    WITHER_FAILING_SETUP, WITHER_STATIC_RETURN_TYPE, registry,
 };
 
 /// A scenario: its module name, the container's class name, and its
@@ -613,6 +616,80 @@ fn uninitialized_reference() -> Result<ContainerBuilder> {
     compiled(container)
 }
 
+/// testServiceLocatorArgument
+/// (`containers/container_service_locator_argument.php`)
+fn service_locator_argument() -> Result<ContainerBuilder> {
+    let mut container = builder();
+    container
+        .register("foo1", Some("stdClass"))?
+        .set_public(true);
+    container.register("foo2", Some("stdClass"))?;
+    container
+        .register("foo3", Some("stdClass"))?
+        .set_shared(false);
+    container
+        .register("foo4", Some("stdClass"))?
+        .add_error(DefinitionError::Text("BOOM".to_owned()));
+    container
+        .register("foo5", Some("stdClass"))?
+        .set_public(true)
+        .set_synthetic(true);
+    let mut services = PhpArray::new();
+    services.insert("foo1", Value::from(Reference::new("foo1")));
+    services.insert("foo2", Value::from(Reference::new("foo2")));
+    services.insert("foo3", Value::from(Reference::new("foo3")));
+    services.insert(
+        "foo4",
+        Value::from(Reference::with_behavior(
+            "foo4",
+            InvalidBehavior::RuntimeException,
+        )),
+    );
+    services.insert(
+        "foo5",
+        Value::from(Reference::with_behavior(
+            "foo5",
+            InvalidBehavior::IgnoreUninitialized,
+        )),
+    );
+    container
+        .register("bar", Some("stdClass"))?
+        .set_property("locator", ServiceLocatorArgument::new(services).to_value())
+        .set_public(true);
+    compiled(container)
+}
+
+/// testDecoratedFactoryServiceKeepsReentrantInstance
+fn reentrant_service() -> Result<ContainerBuilder> {
+    let mut container = builder();
+    container
+        .register("decorated_service", Some("stdClass"))?
+        .set_public(true);
+    let mut locator = PhpArray::new();
+    locator.insert(
+        "decorated_service",
+        Value::from(Reference::new("decorated_service")),
+    );
+    container
+        .register("decorated_service.reentrant", Some("stdClass"))?
+        .set_public(true)
+        .set_decorated_service(
+            Some("decorated_service"),
+            None,
+            0,
+            InvalidBehavior::Exception,
+        )?
+        .set_factory(Value::Array(PhpArray::list([
+            Value::from(REENTRANT_FACTORY),
+            Value::from("create"),
+        ])))
+        .set_arguments(PhpArray::list([
+            ServiceLocatorArgument::new(locator).to_value(),
+            Value::from(Reference::new("decorated_service.reentrant.inner")),
+        ]));
+    compiled(container)
+}
+
 /// The scenarios `build.rs` compiles, one module each.
 pub const SCENARIOS: &[Scenario] = &[
     Scenario {
@@ -804,5 +881,15 @@ pub const SCENARIOS: &[Scenario] = &[
         name: "uninitialized_reference",
         class: "Symfony_DI_PhpDumper_Test_Uninitialized_Reference",
         build: uninitialized_reference,
+    },
+    Scenario {
+        name: "service_locator_argument",
+        class: "Symfony_DI_PhpDumper_Service_Locator_Argument",
+        build: service_locator_argument,
+    },
+    Scenario {
+        name: "reentrant_service",
+        class: "Symfony_DI_PhpDumper_Test_Reentrant_Service",
+        build: reentrant_service,
     },
 ];

@@ -74,7 +74,7 @@ fn edges_of(
                 edges_of(graph, an, a, kind, out, from, report)?;
             }
         }
-        ArgDef::Iterator(items) => {
+        ArgDef::Iterator(items) | ArgDef::Locator { items, .. } => {
             for (_, a) in items {
                 edges_of(graph, an, a, Edge::Lazy, out, from, report)?;
             }

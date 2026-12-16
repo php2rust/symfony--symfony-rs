@@ -156,7 +156,7 @@ fn used_envs(graph: &Graph) -> HashSet<String> {
                     }
                 }
             }
-            ArgDef::Collection(items) | ArgDef::Iterator(items) => {
+            ArgDef::Collection(items) | ArgDef::Iterator(items) | ArgDef::Locator { items, .. } => {
                 for (_, a) in items {
                     arg(a, out);
                 }
@@ -351,6 +351,14 @@ impl Reader<'_> {
         // dumpValue(): an abstract argument is refused with its text.
         if let Some(abstract_) = AbstractArgument::from_value(value) {
             return Err(Self::refuse(owner, abstract_.text_with_context()));
+        }
+        if let Some(locator) = ServiceLocatorArgument::from_value(value)
+            && locator.tagged_iterator_argument().is_none()
+        {
+            return Ok(ArgDef::Locator {
+                items: self.keyed(&locator.values(), owner)?,
+                origin: Origin(Location::Service(owner.to_owned())),
+            });
         }
         if let Some(text) = expression_text(value) {
             return Ok(ArgDef::Expression {
@@ -611,6 +619,7 @@ impl Reader<'_> {
                 message: self.text(&dep.message),
             }),
             tags: self.tags(d),
+            errors: d.errors().into_iter().map(|e| self.text(&e)).collect(),
         });
         // XmlDumper's order: arguments, properties, calls, factory,
         // configurator (inline definitions are numbered in it).

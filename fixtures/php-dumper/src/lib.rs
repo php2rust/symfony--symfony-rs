@@ -65,4 +65,6 @@ compiled!(
     wither_static_return_type,
     uninitialized_synthetic_reference,
     uninitialized_reference,
+    service_locator_argument,
+    reentrant_service,
 );

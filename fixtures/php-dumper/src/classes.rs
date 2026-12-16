@@ -7,12 +7,14 @@
 use std::cell::Cell;
 use std::sync::Arc;
 
+use php_value::object::StdClass;
 use php_value::{Key, PhpArray, PhpString, Value, php_array};
 use symfony_dependency_injection::class_metadata::{
     AttributeMetadata, ClassMetadata, ClassRegistry, FunctionMetadata, Implementation,
     MethodMetadata, ParameterMetadata,
 };
 use symfony_dependency_injection::env_var_classes::ENV_VAR_PROCESSOR_INTERFACE;
+use symfony_dependency_injection::service_object::call_method;
 use symfony_dependency_injection::{
     EnvProcessor, EnvProcessorObject, Error, Result, ServiceObject,
 };
@@ -159,6 +161,57 @@ fn wither_static(foo_value: Value) -> Value {
             Ok(Value::Null)
         })
         .into_value()
+}
+
+/// `Tests\Dumper\ReentrantFactory` (declared in `PhpDumperTest.php`).
+pub const REENTRANT_FACTORY: &str =
+    "Symfony\\Component\\DependencyInjection\\Tests\\Dumper\\ReentrantFactory";
+
+thread_local! {
+    /// `ReentrantFactory::$reentrantInstance`, per test thread.
+    static REENTRANT_INSTANCE: std::cell::RefCell<Value> = const { std::cell::RefCell::new(Value::Null) };
+    /// `ReentrantFactory::$shouldReenter`, per test thread.
+    static SHOULD_REENTER: Cell<bool> = const { Cell::new(true) };
+}
+
+/// `ReentrantFactory::reset()`.
+pub fn reset_reentrant_factory() {
+    REENTRANT_INSTANCE.with_borrow_mut(|v| *v = Value::Null);
+    SHOULD_REENTER.set(true);
+}
+
+/// `ReentrantFactory::$reentrantInstance`.
+pub fn reentrant_instance() -> Value {
+    REENTRANT_INSTANCE.with_borrow(Clone::clone)
+}
+
+/// `ReentrantFactory::create($locator, $inner)`: the first call gets
+/// `decorated_service` from the locator (once) before it returns
+/// `(object) ['inner' => $inner]`.
+fn reentrant_factory(registry: &mut ClassRegistry) {
+    registry.add_class(
+        ClassMetadata::class(REENTRANT_FACTORY).with_method(
+            MethodMetadata::public("create")
+                .with_static(true)
+                .with_return_type("stdClass")
+                .with_implementation(|arguments| {
+                    if SHOULD_REENTER.get() {
+                        SHOULD_REENTER.set(false);
+                        let instance = call_method(
+                            &constructor_arg(arguments, 0),
+                            "get",
+                            &[Value::from("decorated_service")],
+                        );
+                        SHOULD_REENTER.set(true);
+                        let instance = instance?;
+                        REENTRANT_INSTANCE.with_borrow_mut(|v| *v = instance);
+                    }
+                    Ok(StdClass::object(
+                        php_array!["inner" => constructor_arg(arguments, 1)],
+                    ))
+                }),
+        ),
+    );
 }
 
 /// `includes/classes.php`'s `BazClass` and `BarClass` (`extends
@@ -491,6 +544,7 @@ pub fn register(registry: &mut ClassRegistry) {
     others(registry);
     expression_self_reference(registry);
     wither_static_return_type(registry);
+    reentrant_factory(registry);
     baz_and_bar(registry);
     users(registry);
     failing(registry);
