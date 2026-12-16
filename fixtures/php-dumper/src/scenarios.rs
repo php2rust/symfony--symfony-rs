@@ -377,6 +377,16 @@ fn evict_configurator() -> Result<ContainerBuilder> {
     compiled(container)
 }
 
+/// testDumpedContainerEvictsSharedServiceOnPropertyTypeError
+fn evict_property_type_error() -> Result<ContainerBuilder> {
+    let mut container = builder();
+    container
+        .register("foo", Some(FAILING_SETUP))?
+        .set_public(true)
+        .set_property("count", "not-a-number");
+    compiled(container)
+}
+
 /// testDumpedContainerEvictsSharedServiceOnMethodCallFailure
 fn evict_method_call() -> Result<ContainerBuilder> {
     let mut container = builder();
@@ -1097,6 +1107,11 @@ pub const SCENARIOS: &[Scenario] = &[
         name: "evict_configurator",
         class: "Symfony_DI_PhpDumper_Test_Evict_Configurator",
         build: evict_configurator,
+    },
+    Scenario {
+        name: "evict_property_type_error",
+        class: "Symfony_DI_PhpDumper_Test_Evict_Property_Type_Error",
+        build: evict_property_type_error,
     },
     Scenario {
         name: "evict_method_call",

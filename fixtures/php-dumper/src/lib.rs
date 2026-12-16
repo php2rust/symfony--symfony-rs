@@ -63,6 +63,7 @@ compiled!(
     evict_private,
     evict_configurator,
     evict_method_call,
+    evict_property_type_error,
     evict_wither,
     percent_spans_with_whitespace,
     circular_wither_backslashes,

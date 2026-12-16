@@ -483,6 +483,12 @@ fn failing(registry: &mut ClassRegistry) {
                             Err(Error::runtime("Configuration failed."))
                         }),
                 )
+                .with_property(PropertyMetadata {
+                    name: "count".to_owned(),
+                    type_: Some("int".to_owned()),
+                    default: Some(Value::Int(0)),
+                    ..PropertyMetadata::default()
+                })
                 .with_constructor(|_| {
                     Ok(ServiceObject::new(FAILING_SETUP)
                         .with_property("count", Value::Int(0))

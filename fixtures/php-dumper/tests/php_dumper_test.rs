@@ -41,7 +41,8 @@ use symfony_dependency_injection::closure::Closure;
 use symfony_dependency_injection::object::downcast;
 use symfony_dependency_injection::service_object::{ServiceObject, call_method};
 use symfony_dependency_injection::{
-    Container, ContainerBuilder, Definition, EnvVarProcessor, ErrorKind, InvalidBehavior, Result,
+    Container, ContainerBuilder, Definition, EnvVarProcessor, Error, ErrorKind, InvalidBehavior,
+    Result,
 };
 use symfony_deprecation_contracts::collect;
 use symfony_di_emitter::{DumperParameters, Graph, Output, RuntimeConfig, compile_container};
@@ -650,6 +651,24 @@ fn testDumpedContainerEvictsSharedServiceOnConfiguratorFailure() {
         "->get() should throw again instead of returning a partially-configured service"
     );
     assert_eq!(2, failing_setup_attempts());
+}
+
+#[test]
+fn testDumpedContainerEvictsSharedServiceOnPropertyTypeError() {
+    let dumped_container = evict_property_type_error::container(registry()).unwrap();
+
+    let first = get(&dumped_container, "foo").err();
+    assert_eq!(
+        Some("TypeError"),
+        first.as_ref().map(Error::class).as_deref(),
+        "->get() should throw when injecting a property fails"
+    );
+    let second = get(&dumped_container, "foo").err();
+    assert_eq!(
+        Some("TypeError"),
+        second.as_ref().map(Error::class).as_deref(),
+        "->get() should throw again instead of returning a partially-configured service"
+    );
 }
 
 #[test]
