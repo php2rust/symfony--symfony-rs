@@ -1,0 +1,4 @@
+{
+    "foo.html.twig": "ERROR {% block bar %}FOOBAR{% endblock %}",
+    "templates/foo.html.twig": ""
+}

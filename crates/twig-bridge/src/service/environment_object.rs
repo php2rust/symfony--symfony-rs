@@ -19,7 +19,7 @@ use twig::runtime::escaper::EscaperRuntime;
 use twig::{Autoescape, Environment, EnvironmentOptions};
 
 use super::{
-    ExtensionObject, FilesystemLoaderObject, LexerObject, RuntimeLoaderObject,
+    ArrayLoaderObject, ExtensionObject, FilesystemLoaderObject, LexerObject, RuntimeLoaderObject,
     TemplateWrapperObject,
 };
 
@@ -258,13 +258,16 @@ impl EnvironmentObject {
             environment.set_lexer(lexer);
         }
         let loader = self.loader();
-        let loader = FilesystemLoaderObject::of(&loader).ok_or_else(|| {
-            twig::Error::logic(format!(
+        if let Some(loader) = FilesystemLoaderObject::of(&loader) {
+            environment.set_loader(loader.template_loader()?);
+        } else if let Some(loader) = ArrayLoaderObject::of(&loader) {
+            environment.set_loader(Rc::new(loader.template_loader()));
+        } else {
+            return Err(twig::Error::logic(format!(
                 "The Twig loader \"{}\" has no Rust loader.",
                 loader.debug_type()
-            ))
-        })?;
-        environment.set_loader(loader.template_loader()?);
+            )));
+        }
         for item in setup.iter() {
             match item {
                 Setup::Extension(_) | Setup::Lexer(_) => {}

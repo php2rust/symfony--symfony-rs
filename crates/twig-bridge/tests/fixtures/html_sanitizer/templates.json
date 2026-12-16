@@ -1,0 +1,4 @@
+{
+    "foo": "{{ \"foobar\"|sanitize_html }}",
+    "bar": "{{ \"foobar\"|sanitize_html(\"bar\") }}"
+}
