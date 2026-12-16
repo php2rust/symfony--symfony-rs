@@ -32,6 +32,8 @@ use twig::node_visitor::NodeVisitor;
 use twig::token_parser::TokenParser;
 use twig::{Environment, EnvironmentOptions, Error, Node, TwigCallable, compiler};
 
+#[path = "src/extension/dump_extension/definition.rs"]
+mod dump_definition;
 #[path = "src/extension/form_extension/definition.rs"]
 mod form_definition;
 #[path = "src/extension/stopwatch_extension/definition.rs"]
@@ -376,14 +378,38 @@ impl Extension for StopwatchExtension {
     }
 }
 
-/// The templates of `StopwatchExtensionTest::getTimingTemplates()`
-/// (`tests/fixtures/stopwatch/templates.json`), with a stopwatch.
+/// `DumpExtension`, as the compiler sees it.
+struct DumpExtension;
+
+impl Extension for DumpExtension {
+    fn name(&self) -> &'static str {
+        dump_definition::CLASS
+    }
+
+    #[expect(
+        clippy::disallowed_types,
+        reason = "twig's Extension trait shares token parsers (Rc)"
+    )]
+    fn token_parsers(&self) -> Vec<Rc<dyn TokenParser>> {
+        dump_definition::token_parsers()
+    }
+
+    fn compile_statement(&self, compiler: &mut Compiler<'_>, node: &Node) -> Result<(), Error> {
+        dump_definition::compile_statement(compiler, node)
+    }
+}
+
+/// The templates of `tests/fixtures/<fixture>/templates.json` (a JSON
+/// object of name and source), compiled with the extension to
+/// `OUT_DIR/<fixture>_templates.rs`.
 #[expect(
     clippy::disallowed_types,
     reason = "twig's Environment takes its extensions as Rc, as PHP shares them"
 )]
-fn compile_stopwatch_templates() {
-    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/stopwatch");
+fn compile_json_templates(fixture: &str, extension: Rc<dyn Extension>) {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("tests/fixtures")
+        .join(fixture);
     println!("cargo:rerun-if-changed={}", root.display());
     let json: serde_json::Value =
         serde_json::from_str(&fs::read_to_string(root.join("templates.json")).unwrap()).unwrap();
@@ -398,12 +424,11 @@ fn compile_stopwatch_templates() {
             )
         })
         .collect();
-    let extensions: Vec<Rc<dyn Extension>> = vec![Rc::new(StopwatchExtension)];
-    let environment = Environment::new(extensions).unwrap();
+    let environment = Environment::new(vec![extension]).unwrap();
     let module =
-        compiler::compile_set(&environment, &sources).unwrap_or_else(|e| panic!("stopwatch: {e}"));
+        compiler::compile_set(&environment, &sources).unwrap_or_else(|e| panic!("{fixture}: {e}"));
     fs::write(
-        Path::new(&env::var("OUT_DIR").unwrap()).join("stopwatch_templates.rs"),
+        Path::new(&env::var("OUT_DIR").unwrap()).join(format!("{fixture}_templates.rs")),
         module,
     )
     .unwrap();
@@ -416,7 +441,10 @@ fn compile_stopwatch_templates() {
 fn main() {
     compile_form_templates();
     compile_mime_templates();
-    compile_stopwatch_templates();
+    // StopwatchExtensionTest::getTimingTemplates(), with a stopwatch.
+    compile_json_templates("stopwatch", Rc::new(StopwatchExtension));
+    // DumpExtensionTest::getDumpTags().
+    compile_json_templates("dump", Rc::new(DumpExtension));
     compile_translation_templates();
 
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/service");
