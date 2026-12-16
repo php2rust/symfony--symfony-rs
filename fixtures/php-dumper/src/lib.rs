@@ -27,6 +27,8 @@ macro_rules! compiled {
 }
 
 compiled!(
+    lazy_closure_in_circular_reference,
+    lazy_closure_in_constructor_circular_reference,
     lazy_closure_static_method,
     lazy_closure_static_in_nullable_or_union,
     lazy_closure_never_return_type,

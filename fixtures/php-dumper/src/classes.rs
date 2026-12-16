@@ -569,10 +569,28 @@ fn others(registry: &mut ClassRegistry) {
         .add_class(
             ClassMetadata::class("ArrayObject")
                 .with_method(MethodMetadata::public("getArrayCopy"))
+                .with_method(MethodMetadata::public("count"))
+                .with_method(
+                    MethodMetadata::public("offsetGet")
+                        .with_parameters(vec![ParameterMetadata::new("key", Some("mixed"))]),
+                )
                 .with_constructor(|arguments| {
                     let array = constructor_arg(arguments, 0);
+                    let entries = array.as_array().cloned().unwrap_or_default();
+                    let count = i64::try_from(entries.len()).unwrap_or(i64::MAX);
                     Ok(ServiceObject::new("ArrayObject")
                         .method("getArrayCopy", move |_, _| Ok(array.clone()))
+                        .method("count", move |_, _| Ok(Value::Int(count)))
+                        // `$object[$key]`
+                        .method("offsetGet", move |_, arguments| {
+                            Ok(match arguments.first() {
+                                Some(Value::Int(i)) => entries.get(&Key::Int(*i)),
+                                Some(Value::String(k)) => entries.get(&Key::Str(k.clone())),
+                                _ => None,
+                            }
+                            .cloned()
+                            .unwrap_or_default())
+                        })
                         .into_value())
                 }),
         )

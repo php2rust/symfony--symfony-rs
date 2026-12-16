@@ -1073,3 +1073,68 @@ fn testClosureProxy() {
         classes::COMPILER_FOO
     ));
 }
+
+/// A compiled scenario builder, shared (a lazy closure resolves its
+/// target through it).
+fn shared(builder: ContainerBuilder) -> Arc<std::sync::Mutex<ContainerBuilder>> {
+    let shared = Arc::new(std::sync::Mutex::new(builder));
+    lock(&shared).set_shared(Arc::downgrade(&shared));
+    shared
+}
+
+fn lock(
+    builder: &Arc<std::sync::Mutex<ContainerBuilder>>,
+) -> std::sync::MutexGuard<'_, ContainerBuilder> {
+    builder
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner)
+}
+
+fn builder_get(builder: &Arc<std::sync::Mutex<ContainerBuilder>>, id: &str) -> Result<Value> {
+    Ok(lock(builder)
+        .get(id, InvalidBehavior::Exception)?
+        .unwrap_or_default())
+}
+
+/// `$arrayObject[$key]()`.
+fn call_entry(array_object: &Value, key: i64) -> Result<Value> {
+    let entry = call_method(array_object, "offsetGet", &[Value::Int(key)])?;
+    match Closure::from_value(&entry) {
+        Some(closure) => closure.invoke(&[]),
+        None => Err(symfony_dependency_injection::Error::runtime(
+            "not a closure",
+        )),
+    }
+}
+
+#[test]
+fn testLazyClosureInCircularReference() {
+    let builder = shared(scenarios::lazy_closure_in_circular_reference().unwrap());
+    builder_get(&builder, "bar").unwrap();
+    assert!(!lock(&builder).initialized("foo"));
+
+    let container = lazy_closure_in_circular_reference::container(registry()).unwrap();
+
+    let bar = get(&container, "bar").unwrap();
+    assert!(!container.initialized("foo"));
+    assert!(Value::Int(1).identical(&call_entry(&bar, 0).unwrap()));
+    assert!(container.initialized("foo"));
+}
+
+#[test]
+fn testLazyClosureInConstructorCircularReference() {
+    let builder = shared(scenarios::lazy_closure_in_constructor_circular_reference().unwrap());
+    let foo = builder_get(&builder, "foo").unwrap();
+    assert!(!lock(&builder).initialized("bar"));
+    assert!(Value::Int(1).identical(&call_entry(&foo, 0).unwrap()));
+    let bar = builder_get(&builder, "bar").unwrap();
+    assert!(foo.identical(&call_method(&bar, "offsetGet", &[Value::Int(0)]).unwrap()));
+
+    let container = lazy_closure_in_constructor_circular_reference::container(registry()).unwrap();
+
+    let foo = get(&container, "foo").unwrap();
+    assert!(!container.initialized("bar"));
+    assert!(Value::Int(1).identical(&call_entry(&foo, 0).unwrap()));
+    let bar = get(&container, "bar").unwrap();
+    assert!(foo.identical(&call_method(&bar, "offsetGet", &[Value::Int(0)]).unwrap()));
+}

@@ -543,6 +543,50 @@ pub fn lazy_closure_never_return_type() -> Result<ContainerBuilder> {
     )
 }
 
+/// An inline lazy `Closure::fromCallable([new Reference($target),
+/// 'count'])` definition.
+fn inline_lazy_count(target: &str) -> Value {
+    let definition = Definition::new(Some("Closure"), PhpArray::new());
+    definition
+        .set_factory(callable("Closure", "fromCallable"))
+        .set_lazy(true)
+        .set_arguments(PhpArray::list([reference_callable(target, "count")]));
+    definition.to_value()
+}
+
+/// testLazyClosureInCircularReference
+pub fn lazy_closure_in_circular_reference() -> Result<ContainerBuilder> {
+    let mut container = builder();
+    container
+        .register("foo", Some("ArrayObject"))?
+        .set_public(true)
+        .add_argument(Value::Array(PhpArray::list([ServiceClosureArgument::new(
+            Value::from(Reference::new("bar")),
+        )
+        .to_value()])));
+    container
+        .register("bar", Some("ArrayObject"))?
+        .set_public(true)
+        .add_argument(Value::Array(PhpArray::list([inline_lazy_count("foo")])));
+    compiled(container)
+}
+
+/// testLazyClosureInConstructorCircularReference
+pub fn lazy_closure_in_constructor_circular_reference() -> Result<ContainerBuilder> {
+    let mut container = builder();
+    container
+        .register("foo", Some("ArrayObject"))?
+        .set_public(true)
+        .add_argument(Value::Array(PhpArray::list([inline_lazy_count("bar")])));
+    container
+        .register("bar", Some("ArrayObject"))?
+        .set_public(true)
+        .add_argument(Value::Array(PhpArray::list([Value::from(Reference::new(
+            "foo",
+        ))])));
+    compiled(container)
+}
+
 /// testCurrentFactoryInlining
 fn current_factory_inlining() -> Result<ContainerBuilder> {
     let mut container = builder();
@@ -842,6 +886,16 @@ fn lazy_argument_provide_generator() -> Result<ContainerBuilder> {
 
 /// The scenarios `build.rs` compiles, one module each.
 pub const SCENARIOS: &[Scenario] = &[
+    Scenario {
+        name: "lazy_closure_in_circular_reference",
+        class: "Symfony_DI_PhpDumper_Test_Lazy_Closure_In_Circular_Reference",
+        build: lazy_closure_in_circular_reference,
+    },
+    Scenario {
+        name: "lazy_closure_in_constructor_circular_reference",
+        class: "Symfony_DI_PhpDumper_Test_Lazy_Closure_In_Constructor_Circular_Reference",
+        build: lazy_closure_in_constructor_circular_reference,
+    },
     Scenario {
         name: "lazy_closure_static_method",
         class: "Symfony_DI_LazyClosure_StaticMethod",
