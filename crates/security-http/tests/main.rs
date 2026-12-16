@@ -43,6 +43,7 @@ mod is_csrf_token_valid_attribute_listener_test;
 mod is_granted_attribute_listener_test;
 mod is_granted_attribute_with_closure_listener_test;
 mod json_login_authenticator_test;
+mod jwe_test;
 mod login_link_authenticator_test;
 mod login_link_handler_test;
 mod login_throttling_listener_test;

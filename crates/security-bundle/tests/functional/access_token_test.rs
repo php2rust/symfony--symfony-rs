@@ -1,17 +1,24 @@
-//! Port of Symfony\Bundle\SecurityBundle\Tests\Functional\AccessTokenTest.php
-//! (the tests without OIDC tokens: `testOidcSuccess()`,
-//! `testOidcFailure()` and `testOidcFailureWithJweEnforced()` stay pending,
-//! as JWE is not ported).
+//! Port of Symfony\Bundle\SecurityBundle\Tests\Functional\AccessTokenTest.php.
 //!
 //! Each test's steps are also compared with PHP's
-//! (`data/functional/AccessTokenTest.json`; the cookies' values aside).
+//! (`data/functional/AccessTokenTest.json`; the cookies' values aside),
+//! but for the OIDC tests: their tokens are made at run time from the
+//! time, and the oracle's installation has no web-token/jwt-library (not
+//! in upstream/), so they check upstream's assertions only; the JWE and
+//! JWS code is checked against web-token in security-http's tests.
 //! After each request the scenario reads the `WWW-Authenticate` header.
 //!
 //! Upstream: symfony/security-bundle Tests/Functional/AccessTokenTest.php
 
+use std::sync::Arc;
+
 use php_value::{PhpArray, Value, php_array};
 use rstest::rstest;
 use symfony_http_kernel::program;
+use symfony_security_http::access_token::oidc::jose::{
+    Algorithm, AlgorithmManager, Es256, Jwk, JwsBuilder, json_encode,
+};
+use symfony_security_http::access_token::oidc::jwe::{A128Gcm, EcdhEs, JweBuilder};
 
 use super::access_token_bundle;
 use super::app::with_test_case;
@@ -443,4 +450,172 @@ fn testCasSuccess() {
     steps.extend(get("/foo?ticket=PGTIOU-84678-8a9d", PhpArray::new()));
     let outcome = scenario("testCasSuccess", "config_cas.yml", steps);
     assert_success(outcome, "Welcome @dunglas!");
+}
+
+/// Runs `steps` on `root_config` without comparing them with PHP (the
+/// OIDC tests): the response and its `WWW-Authenticate` header.
+fn oidc_scenario(name: &str, root_config: &str, token: &str) -> Option<(Outcome, Outcome)> {
+    program::declare(access_token_bundle::program());
+    let steps = get(
+        "/foo",
+        server("HTTP_AUTHORIZATION", &format!("Bearer {token}")),
+    );
+    let outcomes = with_test_case(CLASS, name, |case| {
+        run(case, "AccessToken", root_config, steps)
+    })?;
+    match outcomes.as_slice() {
+        [.., response, header] => Some((response.clone(), header.clone())),
+        _ => None,
+    }
+}
+
+/// `time()`.
+fn time() -> i64 {
+    php_value::clock::time()
+}
+
+/// The claims of `validAccessTokens()`.
+fn claims(time: i64) -> PhpArray {
+    php_array![
+        "iat" => time,
+        "nbf" => time,
+        "exp" => time + 3600,
+        "iss" => "https://www.example.com",
+        "aud" => "Symfony OIDC",
+        "sub" => "e21bf182-1538-406e-8ccb-e25a17aba39f",
+        "username" => "dunglas",
+    ]
+}
+
+/// `$claims` with `$key` set to `$value` (`[...$claims, $key => $value]`).
+fn with(mut array: PhpArray, key: &str, value: impl Into<Value>) -> PhpArray {
+    array.insert(key, value.into());
+    array
+}
+
+/// `createJws($claims, $header)`.
+fn create_jws(claims: PhpArray) -> String {
+    let key = Jwk::new(php_array![
+        "kty" => "EC",
+        "crv" => "P-256",
+        "x" => "0QEAsI1wGI-dmYatdUZoWSRWggLEpyzopuhwk-YUnA4",
+        "y" => "KYl-qyZ26HobuYwlQh-r0iHX61thfP82qqEku7i0woo",
+        "d" => "iA_TV2zvftni_9aFAQwFO_9aypfJFCSpcCyevDvz220",
+    ])
+    .unwrap();
+    JwsBuilder::new(AlgorithmManager::new(vec![Arc::new(Es256)]))
+        .with_payload(json_encode(&Value::Array(claims)).unwrap())
+        .sign(&key, php_array!["alg" => "ES256"])
+        .unwrap()
+        .serialize()
+}
+
+/// `createJwe($input, $header)`.
+fn create_jwe(input: &str, header: &PhpArray) -> String {
+    let jwk = Jwk::new(php_array![
+        "kty" => "EC",
+        "use" => "enc",
+        "crv" => "P-256",
+        "kid" => "enc-1720876375",
+        "x" => "4P27-OB2s5ZP3Zt5ExxQ9uFrgnGaMK6wT1oqd5bJozQ",
+        "y" => "CNh-ZbKJBvz6hJ8JOulXclACP2OuoO2PtqT6WC8tLcU",
+    ])
+    .unwrap();
+    let mut shared = php_array!["alg" => "ECDH-ES", "enc" => "A128GCM"];
+    for (key, value) in header.iter() {
+        shared.insert(key.clone(), value.clone());
+    }
+    JweBuilder::new(AlgorithmManager::from_algorithms(vec![
+        Algorithm::KeyEncryption(Arc::new(EcdhEs)),
+        Algorithm::ContentEncryption(Arc::new(A128Gcm)),
+    ]))
+    .with_payload(input)
+    .with_shared_protected_header(shared)
+    .build(&jwk)
+    .unwrap()
+    .serialize()
+}
+
+/// `validAccessTokens()`.
+fn valid_access_token(case: &str) -> String {
+    let claims = claims(time());
+    match case {
+        "jws" => create_jws(claims),
+        _ => create_jwe(&create_jws(claims), &PhpArray::new()),
+    }
+}
+
+#[rstest]
+#[case::jws("#0", "jws")]
+#[case::jwe("#1", "jwe")]
+fn testOidcSuccess(#[case] name: &str, #[case] token: &str) {
+    let outcome = oidc_scenario(
+        &format!("testOidcSuccess {name}"),
+        "config_oidc.yml",
+        &valid_access_token(token),
+    );
+    assert_success(outcome, "Welcome @dunglas!");
+}
+
+/// `invalidAccessTokens()`.
+fn invalid_access_token(case: &str) -> String {
+    let time = time();
+    let claims = claims(time);
+    match case {
+        "aud" => create_jws(with(claims, "aud", "Invalid Audience")),
+        "iss" => create_jws(with(claims, "iss", "Invalid Issuer")),
+        "exp" => create_jws(with(claims, "exp", time - 3600)),
+        "nbf" => create_jws(with(claims, "nbf", time + 3600)),
+        "iat" => create_jws(with(claims, "iat", time + 3600)),
+        "username" => create_jws(with(claims, "username", "Invalid Username")),
+        "jwe_exp" => create_jwe(&create_jws(claims), &php_array!["exp" => time - 3600]),
+        _ => create_jwe(&create_jws(claims), &php_array!["cty" => "x-specific"]),
+    }
+}
+
+#[rstest]
+#[case::aud("#0", "aud")]
+#[case::iss("#1", "iss")]
+#[case::exp("#2", "exp")]
+#[case::nbf("#3", "nbf")]
+#[case::iat("#4", "iat")]
+#[case::username("#5", "username")]
+#[case::jwe_exp("#6", "jwe_exp")]
+#[case::jwe_cty("#7", "jwe_cty")]
+fn testOidcFailure(#[case] name: &str, #[case] token: &str) {
+    let outcome = oidc_scenario(
+        &format!("testOidcFailure {name}"),
+        "config_oidc.yml",
+        &invalid_access_token(token),
+    );
+    assert_oidc_failure(outcome);
+}
+
+/// `assertSame(401, ...)` and the invalid token's `WWW-Authenticate`.
+fn assert_oidc_failure(outcome: Option<(Outcome, Outcome)>) {
+    let Some((response, header)) = outcome else {
+        return;
+    };
+    assert_eq!(401, response.status());
+    assert_eq!(Outcome::Text(INVALID_TOKEN.to_owned()), header);
+}
+
+#[test]
+fn testOidcFailureWithJweEnforced() {
+    let time = time();
+    let token = create_jws(php_array![
+        "iat" => time - 1,
+        "nbf" => time - 1,
+        "exp" => time + 3600,
+        "iss" => "https://www.example.com",
+        "aud" => "Symfony OIDC",
+        "sub" => "e21bf182-1538-406e-8ccb-e25a17aba39f",
+        "username" => "dunglas",
+    ]);
+    let outcome = oidc_scenario(
+        "testOidcFailureWithJweEnforced",
+        "config_oidc_jwe.yml",
+        &token,
+    );
+    assert_oidc_failure(outcome);
 }

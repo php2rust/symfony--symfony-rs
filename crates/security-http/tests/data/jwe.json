@@ -1,0 +1,702 @@
+{
+    "version": "4.3.1",
+    "keys": {
+        "P-256": {
+            "use": "enc",
+            "kid": "enc-P-256",
+            "kty": "EC",
+            "crv": "P-256",
+            "d": "DLlN3I5hAlQhnHe4Oa-01VgZqNTaVjGeuGxRZ-TBCHI",
+            "x": "6pjdktk5FBz39vYVIgbFmO6tCZyVRgahneURyO2UDfQ",
+            "y": "vKgp5dDHLHm8fZDWrReSuCYlL4cPZxHoPuz6gct3uWs"
+        },
+        "P-384": {
+            "use": "enc",
+            "kid": "enc-P-384",
+            "kty": "EC",
+            "crv": "P-384",
+            "d": "PvVAjtIkVg6FaOBKUAo68k-Oiz-pxcYLsHvY7I4V1vSsUhoK_xyNBNDsBKdJb2qF",
+            "x": "GogQk7nw1xK8vg5Lj9ItINWRaib9NbAqv2a4QqvPYNlwc0yPkTKvjI64r53RDzZY",
+            "y": "TQxBUbahF7U2MYkkJqyuZKtaLMf86kyHY8xvjhU2OHz9Q-0S_3RDQ6MMEunbBo_N"
+        },
+        "P-521": {
+            "use": "enc",
+            "kid": "enc-P-521",
+            "kty": "EC",
+            "crv": "P-521",
+            "d": "AXSlKJ8MnkKbyC-YdYJtexcgpemon35xIEreM3ru3Afsaav66rCeuXDVMA-EBxbRniaEfHFNl2VIIukSBPFtyn_Z",
+            "x": "AdOfdJEK7LGzGguPb4iUGPikpMkjEgP99foC3H390dfge2pEobt29D1Uw1u0TayU-PBQSx14LA2Xa8s54AdwkjnV",
+            "y": "ATE4ZkN9hn-hfAJxu9MRmZ04NhcmuO1Jo7HGaXYYNvSbDZL0JnxO-CjeLikqLcbqSBl9LtQRlCjAL06dtTOY3TYL"
+        }
+    },
+    "tokens": [
+        {
+            "crv": "P-256",
+            "header": {
+                "alg": "ECDH-ES",
+                "enc": "A128GCM"
+            },
+            "payload": "payload of P-256 A128GCM é",
+            "token": "eyJlcGsiOnsia3R5IjoiRUMiLCJjcnYiOiJQLTI1NiIsIngiOiJtQnFJaXNZd1prcGlCam5KM3pBckhvazJUMUdKdW05U2pWVkZsZWJkRUlVIiwieSI6InBXdzZKOGRwR203Ti1XbFZYWlBmSGh2cU55OF9PMmt6bHF3Z2c2UkhjTGMifSwiYWxnIjoiRUNESC1FUyIsImVuYyI6IkExMjhHQ00ifQ..x6tXu_ONlqU8nNUT.-pYdF8qfBpNIC5BbrEEjLESU0PFYscOoiQsB.DlICmRd_PfCBDfHJTv3mWg"
+        },
+        {
+            "crv": "P-256",
+            "header": {
+                "alg": "ECDH-ES",
+                "enc": "A192GCM",
+                "apu": "QWxpY2U",
+                "apv": "Qm9i"
+            },
+            "payload": "payload of P-256 A192GCM é",
+            "token": "eyJlcGsiOnsia3R5IjoiRUMiLCJjcnYiOiJQLTI1NiIsIngiOiJrandUbzdWM0ZEYk5MR25xZjVwR2JzbDM1dlFrbEhDRVI1dEduYk5NOVB3IiwieSI6ImVvYll3VkJLUmdQVnFmaEJvcnlHa3o5c0lZWktTX0xzZkNxX2VzWUpPS2MifSwiYWxnIjoiRUNESC1FUyIsImVuYyI6IkExOTJHQ00iLCJhcHUiOiJRV3hwWTJVIiwiYXB2IjoiUW05aSJ9..kI2HfPjdkEpREKkP.nfmQn_eByVDQ4zkIq-MZuf3nIDEhR4v0HZr4.khmmf943fMs1jJjLxh10oQ"
+        },
+        {
+            "crv": "P-256",
+            "header": {
+                "alg": "ECDH-ES",
+                "enc": "A256GCM"
+            },
+            "payload": "payload of P-256 A256GCM é",
+            "token": "eyJlcGsiOnsia3R5IjoiRUMiLCJjcnYiOiJQLTI1NiIsIngiOiJoUG1maUd5b0w0c0V6YTJDVHRxaUhub1A4a3MwUmVIaXNPTzBSeXFKY1VjIiwieSI6InQtX2JmMzN3d1VYS0RCenJlSlFDMDRYU0stZHhVRGZ1NmhKV2lJMnVmQ0UifSwiYWxnIjoiRUNESC1FUyIsImVuYyI6IkEyNTZHQ00ifQ..zqb3wqyjNIXDLAIF.A-M6bLGiXaoyaEGP-XMQ8X9HGeBSlaN41Oc7.YAqetCoR3RvOZODcGosguQ"
+        },
+        {
+            "crv": "P-256",
+            "header": {
+                "alg": "ECDH-ES",
+                "enc": "A128CBC-HS256"
+            },
+            "payload": "payload of P-256 A128CBC-HS256 é",
+            "token": "eyJlcGsiOnsia3R5IjoiRUMiLCJjcnYiOiJQLTI1NiIsIngiOiJhamFzRl9vMXQ2ME55RlJGTTRPTWE2MTlvRlFMeVByaDN6U0lLdkJHQW1FIiwieSI6IjJUdl9kajhxVWw1a0V6M2ZKNFBLcTdZV095WHIyN200QjRyR2VRYzFBbm8ifSwiYWxnIjoiRUNESC1FUyIsImVuYyI6IkExMjhDQkMtSFMyNTYifQ..dYtSoGNVZ-GbhWGxNPWNGQ.Dv70c7gdQfPDCttse6m2jk3AG_IvergoFJiN3l8171RTITZHHimInaXUQwTS1ORO.nYcF_-kG7TFs0sbV_S2tgA"
+        },
+        {
+            "crv": "P-256",
+            "header": {
+                "alg": "ECDH-ES",
+                "enc": "A192CBC-HS384"
+            },
+            "payload": "payload of P-256 A192CBC-HS384 é",
+            "token": "eyJlcGsiOnsia3R5IjoiRUMiLCJjcnYiOiJQLTI1NiIsIngiOiJ4aUM3QWpDdGgzTTFDSTBMZUM1SGpiZmtFR2tzUnZBTHk3dVh0SUxTWHdZIiwieSI6IlJrSVd1UE4wem1rUlRoSVJmSkFJRGdsT1JLV0JIWXNxVU12cE1sb2ZBajAifSwiYWxnIjoiRUNESC1FUyIsImVuYyI6IkExOTJDQkMtSFMzODQifQ..8aq7jagyhSrShAl_TXXjRg.KhacS4eM9p7SdP0f4_1L8qfaynNymsxjpQvfadM9W2ocIt7yUv1BbeHcXOYsm5lq.DKFU-HnCDsy16g4YNnaLyoXCvifsRl6e"
+        },
+        {
+            "crv": "P-256",
+            "header": {
+                "alg": "ECDH-ES",
+                "enc": "A256CBC-HS512"
+            },
+            "payload": "payload of P-256 A256CBC-HS512 é",
+            "token": "eyJlcGsiOnsia3R5IjoiRUMiLCJjcnYiOiJQLTI1NiIsIngiOiI4SmVKUzFFWHZMSFlKaUxtdU1vSWVsdWVEN0REMFhUNkIwWG5jb2tzSVRVIiwieSI6IlA1bjRNNzBPY2Z4V09uNEdwOXlMN1J3OXFhaUE4M1I5R3cwT2NWakxtYVUifSwiYWxnIjoiRUNESC1FUyIsImVuYyI6IkEyNTZDQkMtSFM1MTIifQ..Wrr6lEElMPgbIblsbkrWiQ.1Laq0II_JgFCV_DDmzs-u-wQJ472KCIto6OiZ1JNZJWDzNR9zQxsjLkYxXaI8Wry.mWoVTPI__j35LgUlW9_j9pdseiWhu34f1yRfbLliuy4"
+        },
+        {
+            "crv": "P-384",
+            "header": {
+                "alg": "ECDH-ES",
+                "enc": "A128GCM"
+            },
+            "payload": "payload of P-384 A128GCM é",
+            "token": "eyJlcGsiOnsia3R5IjoiRUMiLCJjcnYiOiJQLTM4NCIsIngiOiJuUEdLbVF0X1hZQmlXS3ByV3NuelFzb1pNbHEzeHlDdVF5dWctLVdBWUhRNENEM2xqcnd3NUNKLTZVMkx6ZFJ1IiwieSI6Ikh4ZWdjT0FKNnl0U2VyMWpRWmVPa3BLS3dIQVBMcUhGaTZCVWZJZHNGblcxRVdrOU9qcnZYcHhGeC1Xb3JNTU0ifSwiYWxnIjoiRUNESC1FUyIsImVuYyI6IkExMjhHQ00ifQ..euksCaymTQ83_H0D.iuExqa9XHPb6e9PuV5tzgbZwdd7d22crLmxV.coUh9DHnpzLWIjXGn1PpHw"
+        },
+        {
+            "crv": "P-384",
+            "header": {
+                "alg": "ECDH-ES",
+                "enc": "A192GCM",
+                "apu": "QWxpY2U",
+                "apv": "Qm9i"
+            },
+            "payload": "payload of P-384 A192GCM é",
+            "token": "eyJlcGsiOnsia3R5IjoiRUMiLCJjcnYiOiJQLTM4NCIsIngiOiJQUnBQbmJ4UnBJTEM2T2UzbVFJeFZMOEhHMFZ5MGNBcHBPc2QtVFVuX2RfbUJlOHAxNHBiODZBdTJ1U2JlX2JKIiwieSI6Ilk0c0lxTWZRUl9HWXdONlRtNXRYVzNwYUhNUnZYN2VqZ1pTS2RCQjFIcUNYdThkaFdWRU54c2twMGo5MWliT0UifSwiYWxnIjoiRUNESC1FUyIsImVuYyI6IkExOTJHQ00iLCJhcHUiOiJRV3hwWTJVIiwiYXB2IjoiUW05aSJ9..4wMGzIDpJMCWTjFz.BABgyV6-6Id5mn26K2TQ1goetd3IE3Pc0T81.yabbmMn7kQ7qcktxMU8K_A"
+        },
+        {
+            "crv": "P-384",
+            "header": {
+                "alg": "ECDH-ES",
+                "enc": "A256GCM"
+            },
+            "payload": "payload of P-384 A256GCM é",
+            "token": "eyJlcGsiOnsia3R5IjoiRUMiLCJjcnYiOiJQLTM4NCIsIngiOiI3MTdVeTNuT2xEc2t4SHNwVHFnTTdjVWxuVG4yallRLXdNRG5CYndOWk1wT3M3RVZLQ3VDdmswWU5OSzFpY08yIiwieSI6IkJOekpJeHp6TXZrZWlEM3VWOTRkWHN6Y3FGeWZjb0VtdkwtbkRFbVpnenR3aXlWLXR4bFFUaWJnaGVWUHI0dmgifSwiYWxnIjoiRUNESC1FUyIsImVuYyI6IkEyNTZHQ00ifQ..Yu6c5ZSs_Bl7gqdx.i76u-tLPVgaVViXvlXzSaNUdU5WuCj0SRThx.ke3aJ7-FWRksKCxaUjX92g"
+        },
+        {
+            "crv": "P-384",
+            "header": {
+                "alg": "ECDH-ES",
+                "enc": "A128CBC-HS256"
+            },
+            "payload": "payload of P-384 A128CBC-HS256 é",
+            "token": "eyJlcGsiOnsia3R5IjoiRUMiLCJjcnYiOiJQLTM4NCIsIngiOiJrS2I5Yi1CSVNReGEwcGNNSUZBaC15di1oamZsRGtJRlFFWVBJZU9kd1NONlNBS0VxVGtiZ3FPSW1sX3hZWG5LIiwieSI6InlJR0doMFVyVS1jUndWMDhkbVNDaThBT190T0tuZXRsVXZTZG9scXY5VGp6YU9falA2UGZmN1d4bFJNbFBCUUsifSwiYWxnIjoiRUNESC1FUyIsImVuYyI6IkExMjhDQkMtSFMyNTYifQ..C62oyQPuhkwJ3cd66ypE6g.EMi0KY45gjLUAPcI9UiOOPwL4VS6gJx-xGk0il9NDqaB1zUiXk_taVuXpx5VT6Pg.KJ6fIQHDwXIH-mDZF_w2MA"
+        },
+        {
+            "crv": "P-384",
+            "header": {
+                "alg": "ECDH-ES",
+                "enc": "A192CBC-HS384"
+            },
+            "payload": "payload of P-384 A192CBC-HS384 é",
+            "token": "eyJlcGsiOnsia3R5IjoiRUMiLCJjcnYiOiJQLTM4NCIsIngiOiJ2THdpN1FvUkJBSUtFckxfaXpYOFQwY0d6Zk1ENV85ME1KenFCcVRKNXg0eE1wdFlIS0VIenZ5M2hybkxLZlA2IiwieSI6IkU1MFZkN0M3R0dXbVh3ZEVPbkJHUUxpbDg0TTl3bmVPdEd1VkE1VEJvTzhjREx2SVQ3dE5MSzRWbEVyOFhLeWoifSwiYWxnIjoiRUNESC1FUyIsImVuYyI6IkExOTJDQkMtSFMzODQifQ..qNh1c4LI7riAyJsxIvfD5g.ivTwcy4HCvADLG7rCHLXSpXbdMEm6ljDQLyZ5k0Xglx_seRtIFiegDdZVnSAmelB.XY3CKTUmQq6tG-HRbOLYr3E0znk5H5L1"
+        },
+        {
+            "crv": "P-384",
+            "header": {
+                "alg": "ECDH-ES",
+                "enc": "A256CBC-HS512"
+            },
+            "payload": "payload of P-384 A256CBC-HS512 é",
+            "token": "eyJlcGsiOnsia3R5IjoiRUMiLCJjcnYiOiJQLTM4NCIsIngiOiJlNzR1b2lPemlRTVZzREl4WFhERkNZNGhyeHlwNVMyREl4X1pLMjV1dWxnT0huNUZtWHdkcEZvaURBS3VlTXRSIiwieSI6Ilo3UnJJYlBkSmFmVXZScm9YaDF5NkRIMFhvVnAxSlhKMURKV1M5c090OFhERUpYVGgtSkNmbzIwQnVhNUhoNVgifSwiYWxnIjoiRUNESC1FUyIsImVuYyI6IkEyNTZDQkMtSFM1MTIifQ..PBYHV1dBZptmIHsxq6mh2A.cVmfXnHj9cwTq4DkLokBY2_JWEGq9581p_2IQZMCESmk85oUtTY95WWnWsatzmZt.ZuIiivaB4h4h2OxhMTqwJ-FBs3H2H8PYohkQ3pGcGGw"
+        },
+        {
+            "crv": "P-521",
+            "header": {
+                "alg": "ECDH-ES",
+                "enc": "A128GCM"
+            },
+            "payload": "payload of P-521 A128GCM é",
+            "token": "eyJlcGsiOnsia3R5IjoiRUMiLCJjcnYiOiJQLTUyMSIsIngiOiJBYlFpTEhEQ3Bvd09fdTdITGpiUDRxOTl4a0I3VF9QdC1aQ0FTbWN1bXNwTW1FVWh3QVJZMDByMXZCX3lDczNkcGNLRGlFb3l3ZGtEYmtjSThtaGxUR3YxIiwieSI6IkFMQ1pUWXZqNk5UX3RJLXJGMnVyd05XQjZlRklMOTdIS1NXR2FnczA5RUFLVnh0ZDRhOG5sVWJXZ19MeHBoem5oTjEtanAyOFlaYmxnZDZteXdKYktnYlYifSwiYWxnIjoiRUNESC1FUyIsImVuYyI6IkExMjhHQ00ifQ..UpEC7_g7C1_Kg3zr.efy2TeqfQSiKNIn3ivJZAGpfyRr9jtN4sZAR.cEW8koYKDHFl2QRBUwwPLQ"
+        },
+        {
+            "crv": "P-521",
+            "header": {
+                "alg": "ECDH-ES",
+                "enc": "A192GCM",
+                "apu": "QWxpY2U",
+                "apv": "Qm9i"
+            },
+            "payload": "payload of P-521 A192GCM é",
+            "token": "eyJlcGsiOnsia3R5IjoiRUMiLCJjcnYiOiJQLTUyMSIsIngiOiJBR203WU9SUGp2VVFLdVNlYmJOcXVsUEs0YnBsSWRfd0g5YVc5XzdLaGloeWdHWjJkTlNZYkF2SVFRbktQTW9rSzcyRWhEWnBabkxfRWF2MG5rdFZ2emJqIiwieSI6IkFNVzRGNWRucU16a29hTEVfY3pXTi1pVmR5Wnh2S0FPOFZob0EyVVhNc1NXS3R2NGlscmZxUXBtcTF6UFdJM0dzdkQ0ckY0RnQ2TVBLSFFSMlBlZDBQZUgifSwiYWxnIjoiRUNESC1FUyIsImVuYyI6IkExOTJHQ00iLCJhcHUiOiJRV3hwWTJVIiwiYXB2IjoiUW05aSJ9..jDDgUgQOQ9fJ-v-F.j3s--90STCaHCXq7rXA-bo84QsEbTveaphMV.hlk3KRPoT9ccnd5rciEv9g"
+        },
+        {
+            "crv": "P-521",
+            "header": {
+                "alg": "ECDH-ES",
+                "enc": "A256GCM"
+            },
+            "payload": "payload of P-521 A256GCM é",
+            "token": "eyJlcGsiOnsia3R5IjoiRUMiLCJjcnYiOiJQLTUyMSIsIngiOiJBTHNLUHVGdlFwRjJKeVJhZV9zN3NhWjd6TGJkdUlSTHdGbFBXaVN2NUVqMzNZSnBRb1B2RHVacDJGMThxd05NRkZQd2hOeGxvc180RllUcFpCN2ZsVHo1IiwieSI6IkFXeHUxaFUzZjhEeV82c0tsUWx4c2xScVhpSjItcTdhZkNTZ25mZnY4amwxMzR1Sm52cDFLZ3E4YlRaWWJhd2NMX29XaV9WRU9qUGJOY1piUlpsVDRQYU8ifSwiYWxnIjoiRUNESC1FUyIsImVuYyI6IkEyNTZHQ00ifQ..qlc3X6PMa4ws9HQ2.PCNETklwVRuL63Gie023P46HFwwkKhXay_t3.l36FsAJJRaa2XZuGtWBpVQ"
+        },
+        {
+            "crv": "P-521",
+            "header": {
+                "alg": "ECDH-ES",
+                "enc": "A128CBC-HS256"
+            },
+            "payload": "payload of P-521 A128CBC-HS256 é",
+            "token": "eyJlcGsiOnsia3R5IjoiRUMiLCJjcnYiOiJQLTUyMSIsIngiOiJBUlludzhDakF5LWp4OXFFRzViVG1RREtPRHZ0cHZ5RHBnWlR5bTJ1U3RhX3ZvZ1lvdEFUUXM3ZmNnbmRfc19oQjFlaENySXZvYV9fenZRMU4zNHZrQVd5IiwieSI6IkFka1Jvd0lLUDVuaGlpb1Y3Qkp6YUZNck5QOE5FdVhBMjJ1a1lBSm1CNTBBYndXbDFvLXU0TXlQODJsZzlseTRtTzRTT19JbGpPT2d4XzVIYmVISUsyaEMifSwiYWxnIjoiRUNESC1FUyIsImVuYyI6IkExMjhDQkMtSFMyNTYifQ..IlcIwnC0aW0gxSZ25KbcZw.4h1fsJPdcw36fJy18zmWfDX0mDYmaWeYaiMv2gAQfAzt0Zpf3D3FeWryXXLz4Q66.zfNKHJpO7PEnmGf_R0zt2A"
+        },
+        {
+            "crv": "P-521",
+            "header": {
+                "alg": "ECDH-ES",
+                "enc": "A192CBC-HS384"
+            },
+            "payload": "payload of P-521 A192CBC-HS384 é",
+            "token": "eyJlcGsiOnsia3R5IjoiRUMiLCJjcnYiOiJQLTUyMSIsIngiOiJBWktzSWJyc21jdHRKY1I1Ny1FWkJwMm1vSm9rdXU4YXZHdXZLcUxHQ3VIdzBXYm0tSnlDR2dZM0hDcXcxNjBpdXpwalY0TzB2Q3FucVlHaUhqZ25ZYlBMIiwieSI6IkFXaG5kVThnTFBPbXB5TDhaU0RwbzFDWHdxbWx4bVBJR1BPYVozaEVrSGJJSmoyZ2ZSMV9idFJPVXFzYjdaY2ViOEhYNVVNdjg3ZGI1OFF5YzkxYkJRTUMifSwiYWxnIjoiRUNESC1FUyIsImVuYyI6IkExOTJDQkMtSFMzODQifQ..i0-rvEM_eqq3wGR86thHjQ.-PKPIJWk31vN3oNhOKmUYBllqx4Hq9F3rvuYFasDRQtJMG50h0eOdKlEHKUZGRY9.9jEXO7LGOpfECAmCALxTIwjnrVTtzYye"
+        },
+        {
+            "crv": "P-521",
+            "header": {
+                "alg": "ECDH-ES",
+                "enc": "A256CBC-HS512"
+            },
+            "payload": "payload of P-521 A256CBC-HS512 é",
+            "token": "eyJlcGsiOnsia3R5IjoiRUMiLCJjcnYiOiJQLTUyMSIsIngiOiJBRlBkQmg5STZUV09NaF9rWldfREZxWlJmM0Y1XzRYV190dnZac3RKWVBXSEdSVy12Zk1ydFdmelNZcFprdW5qLWhMWGNJZk5DZUl1X0h0QTZHRzAxNUdCIiwieSI6IkFiMWhMTUNBX0dfWjdYMkRWWTdXWnlBVEotZnN2dmt3MWNnR1R4M2FZTDRjQVNjS1ZxTWFFSWxCOGtWOWY4cDZudkVyY2FCNXBZbWxnNUt4Y241R1J3Q0wifSwiYWxnIjoiRUNESC1FUyIsImVuYyI6IkEyNTZDQkMtSFM1MTIifQ..lIVeczPg6rsZVN06Pvw9bw.ma4xFNSMNjqSKekbC1bniN0jY1N-7gfSiQ5QesZ1VG2XvNNq_Ha6So25uQcbMYXH.QRQ_bwLPOerdOUpki31kRM74fajmPaqz5Z89enLiQZE"
+        }
+    ],
+    "decrypt": [
+        {
+            "name": "valid",
+            "token": "eyJlcGsiOnsia3R5IjoiRUMiLCJjcnYiOiJQLTI1NiIsIngiOiJmaEFoOHlBc2xoNEFJT1JpelU2bnJWbWdWUTMxZkQtZVZqYTdpQkVIWVNnIiwieSI6ImJDTkw3NVdWMVVsN00zS1MwNTNNaGFUSkJtUXhvcXl4ZGR3MURGdlNmQzgifSwiYWxnIjoiRUNESC1FUyIsImVuYyI6IkExMjhHQ00ifQ..z1GEOWmesCDqWhYV.l8pwz40.XKCF4OmKxqb1nxJj0VcNjA",
+            "keys": [
+                {
+                    "use": "enc",
+                    "kid": "enc-P-256",
+                    "kty": "EC",
+                    "crv": "P-256",
+                    "d": "DLlN3I5hAlQhnHe4Oa-01VgZqNTaVjGeuGxRZ-TBCHI",
+                    "x": "6pjdktk5FBz39vYVIgbFmO6tCZyVRgahneURyO2UDfQ",
+                    "y": "vKgp5dDHLHm8fZDWrReSuCYlL4cPZxHoPuz6gct3uWs"
+                }
+            ],
+            "payload": "hello"
+        },
+        {
+            "name": "valid with other keys first",
+            "token": "eyJlcGsiOnsia3R5IjoiRUMiLCJjcnYiOiJQLTI1NiIsIngiOiJmaEFoOHlBc2xoNEFJT1JpelU2bnJWbWdWUTMxZkQtZVZqYTdpQkVIWVNnIiwieSI6ImJDTkw3NVdWMVVsN00zS1MwNTNNaGFUSkJtUXhvcXl4ZGR3MURGdlNmQzgifSwiYWxnIjoiRUNESC1FUyIsImVuYyI6IkExMjhHQ00ifQ..z1GEOWmesCDqWhYV.l8pwz40.XKCF4OmKxqb1nxJj0VcNjA",
+            "keys": [
+                {
+                    "use": "enc",
+                    "kty": "EC",
+                    "crv": "P-256",
+                    "d": "rcE7uKx9Tn4BDnOBmw8VspnVvNjbqb6KbAVshNcj9pk",
+                    "x": "zEdYHd6FCUOZ4pM2PlbrxbMqbnG2gnNFYAaZZBhQ94s",
+                    "y": "7ywOJGpB1G4liy_CGIXH2Vc09dBdCfWqojuTj2II2uY"
+                },
+                {
+                    "use": "enc",
+                    "kid": "enc-P-384",
+                    "kty": "EC",
+                    "crv": "P-384",
+                    "d": "PvVAjtIkVg6FaOBKUAo68k-Oiz-pxcYLsHvY7I4V1vSsUhoK_xyNBNDsBKdJb2qF",
+                    "x": "GogQk7nw1xK8vg5Lj9ItINWRaib9NbAqv2a4QqvPYNlwc0yPkTKvjI64r53RDzZY",
+                    "y": "TQxBUbahF7U2MYkkJqyuZKtaLMf86kyHY8xvjhU2OHz9Q-0S_3RDQ6MMEunbBo_N"
+                },
+                {
+                    "use": "enc",
+                    "kid": "enc-P-256",
+                    "kty": "EC",
+                    "crv": "P-256",
+                    "d": "DLlN3I5hAlQhnHe4Oa-01VgZqNTaVjGeuGxRZ-TBCHI",
+                    "x": "6pjdktk5FBz39vYVIgbFmO6tCZyVRgahneURyO2UDfQ",
+                    "y": "vKgp5dDHLHm8fZDWrReSuCYlL4cPZxHoPuz6gct3uWs"
+                }
+            ],
+            "payload": "hello"
+        },
+        {
+            "name": "wrong key",
+            "token": "eyJlcGsiOnsia3R5IjoiRUMiLCJjcnYiOiJQLTI1NiIsIngiOiJmaEFoOHlBc2xoNEFJT1JpelU2bnJWbWdWUTMxZkQtZVZqYTdpQkVIWVNnIiwieSI6ImJDTkw3NVdWMVVsN00zS1MwNTNNaGFUSkJtUXhvcXl4ZGR3MURGdlNmQzgifSwiYWxnIjoiRUNESC1FUyIsImVuYyI6IkExMjhHQ00ifQ..z1GEOWmesCDqWhYV.l8pwz40.XKCF4OmKxqb1nxJj0VcNjA",
+            "keys": [
+                {
+                    "use": "enc",
+                    "kty": "EC",
+                    "crv": "P-256",
+                    "d": "rcE7uKx9Tn4BDnOBmw8VspnVvNjbqb6KbAVshNcj9pk",
+                    "x": "zEdYHd6FCUOZ4pM2PlbrxbMqbnG2gnNFYAaZZBhQ94s",
+                    "y": "7ywOJGpB1G4liy_CGIXH2Vc09dBdCfWqojuTj2II2uY"
+                }
+            ],
+            "decrypted": false
+        },
+        {
+            "name": "empty key set",
+            "token": "eyJlcGsiOnsia3R5IjoiRUMiLCJjcnYiOiJQLTI1NiIsIngiOiJmaEFoOHlBc2xoNEFJT1JpelU2bnJWbWdWUTMxZkQtZVZqYTdpQkVIWVNnIiwieSI6ImJDTkw3NVdWMVVsN00zS1MwNTNNaGFUSkJtUXhvcXl4ZGR3MURGdlNmQzgifSwiYWxnIjoiRUNESC1FUyIsImVuYyI6IkExMjhHQ00ifQ..z1GEOWmesCDqWhYV.l8pwz40.XKCF4OmKxqb1nxJj0VcNjA",
+            "keys": [],
+            "exception": "Jose\\Component\\Core\\Exception\\InvalidKeySetException",
+            "message": "No key in the key set."
+        },
+        {
+            "name": "tag changed",
+            "token": "eyJlcGsiOnsia3R5IjoiRUMiLCJjcnYiOiJQLTI1NiIsIngiOiJmaEFoOHlBc2xoNEFJT1JpelU2bnJWbWdWUTMxZkQtZVZqYTdpQkVIWVNnIiwieSI6ImJDTkw3NVdWMVVsN00zS1MwNTNNaGFUSkJtUXhvcXl4ZGR3MURGdlNmQzgifSwiYWxnIjoiRUNESC1FUyIsImVuYyI6IkExMjhHQ00ifQ..z1GEOWmesCDqWhYV.l8pwz40.XaCF4OmKxqb1nxJj0VcNjA",
+            "keys": [
+                {
+                    "use": "enc",
+                    "kid": "enc-P-256",
+                    "kty": "EC",
+                    "crv": "P-256",
+                    "d": "DLlN3I5hAlQhnHe4Oa-01VgZqNTaVjGeuGxRZ-TBCHI",
+                    "x": "6pjdktk5FBz39vYVIgbFmO6tCZyVRgahneURyO2UDfQ",
+                    "y": "vKgp5dDHLHm8fZDWrReSuCYlL4cPZxHoPuz6gct3uWs"
+                }
+            ],
+            "decrypted": false
+        },
+        {
+            "name": "cipher text changed",
+            "token": "eyJlcGsiOnsia3R5IjoiRUMiLCJjcnYiOiJQLTI1NiIsIngiOiJmaEFoOHlBc2xoNEFJT1JpelU2bnJWbWdWUTMxZkQtZVZqYTdpQkVIWVNnIiwieSI6ImJDTkw3NVdWMVVsN00zS1MwNTNNaGFUSkJtUXhvcXl4ZGR3MURGdlNmQzgifSwiYWxnIjoiRUNESC1FUyIsImVuYyI6IkExMjhHQ00ifQ..z1GEOWmesCDqWhYV.lspwz40.XKCF4OmKxqb1nxJj0VcNjA",
+            "keys": [
+                {
+                    "use": "enc",
+                    "kid": "enc-P-256",
+                    "kty": "EC",
+                    "crv": "P-256",
+                    "d": "DLlN3I5hAlQhnHe4Oa-01VgZqNTaVjGeuGxRZ-TBCHI",
+                    "x": "6pjdktk5FBz39vYVIgbFmO6tCZyVRgahneURyO2UDfQ",
+                    "y": "vKgp5dDHLHm8fZDWrReSuCYlL4cPZxHoPuz6gct3uWs"
+                }
+            ],
+            "decrypted": false
+        },
+        {
+            "name": "cbc tag changed",
+            "token": "eyJlcGsiOnsia3R5IjoiRUMiLCJjcnYiOiJQLTI1NiIsIngiOiI4cEsyWG1MbmdtLVhTS1c0SHpzYXk2ZFdOVjZUdjc5M2dOd05YTmU1MlE0IiwieSI6IjliNWdHMlE2XzFid0JzRFZldmdVNWJWSW92UTk5SFFXNG10SGJfWXN4cTgifSwiYWxnIjoiRUNESC1FUyIsImVuYyI6IkExMjhDQkMtSFMyNTYifQ..mfwqj-Z9hWCAfYrx_81Ajw.TTpMCIC96OyGeOIWBFqlTQ.BQHlFWwCVqLRYeBbR6YNYg",
+            "keys": [
+                {
+                    "use": "enc",
+                    "kid": "enc-P-256",
+                    "kty": "EC",
+                    "crv": "P-256",
+                    "d": "DLlN3I5hAlQhnHe4Oa-01VgZqNTaVjGeuGxRZ-TBCHI",
+                    "x": "6pjdktk5FBz39vYVIgbFmO6tCZyVRgahneURyO2UDfQ",
+                    "y": "vKgp5dDHLHm8fZDWrReSuCYlL4cPZxHoPuz6gct3uWs"
+                }
+            ],
+            "decrypted": false
+        },
+        {
+            "name": "cbc valid",
+            "token": "eyJlcGsiOnsia3R5IjoiRUMiLCJjcnYiOiJQLTI1NiIsIngiOiI4cEsyWG1MbmdtLVhTS1c0SHpzYXk2ZFdOVjZUdjc5M2dOd05YTmU1MlE0IiwieSI6IjliNWdHMlE2XzFid0JzRFZldmdVNWJWSW92UTk5SFFXNG10SGJfWXN4cTgifSwiYWxnIjoiRUNESC1FUyIsImVuYyI6IkExMjhDQkMtSFMyNTYifQ..mfwqj-Z9hWCAfYrx_81Ajw.TTpMCIC96OyGeOIWBFqlTQ.BAHlFWwCVqLRYeBbR6YNYg",
+            "keys": [
+                {
+                    "use": "enc",
+                    "kid": "enc-P-256",
+                    "kty": "EC",
+                    "crv": "P-256",
+                    "d": "DLlN3I5hAlQhnHe4Oa-01VgZqNTaVjGeuGxRZ-TBCHI",
+                    "x": "6pjdktk5FBz39vYVIgbFmO6tCZyVRgahneURyO2UDfQ",
+                    "y": "vKgp5dDHLHm8fZDWrReSuCYlL4cPZxHoPuz6gct3uWs"
+                }
+            ],
+            "payload": "hello"
+        },
+        {
+            "name": "short tag",
+            "token": "eyJlcGsiOnsia3R5IjoiRUMiLCJjcnYiOiJQLTI1NiIsIngiOiJmaEFoOHlBc2xoNEFJT1JpelU2bnJWbWdWUTMxZkQtZVZqYTdpQkVIWVNnIiwieSI6ImJDTkw3NVdWMVVsN00zS1MwNTNNaGFUSkJtUXhvcXl4ZGR3MURGdlNmQzgifSwiYWxnIjoiRUNESC1FUyIsImVuYyI6IkExMjhHQ00ifQ..z1GEOWmesCDqWhYV.l8pwz40.c2hvcnQ",
+            "keys": [
+                {
+                    "use": "enc",
+                    "kid": "enc-P-256",
+                    "kty": "EC",
+                    "crv": "P-256",
+                    "d": "DLlN3I5hAlQhnHe4Oa-01VgZqNTaVjGeuGxRZ-TBCHI",
+                    "x": "6pjdktk5FBz39vYVIgbFmO6tCZyVRgahneURyO2UDfQ",
+                    "y": "vKgp5dDHLHm8fZDWrReSuCYlL4cPZxHoPuz6gct3uWs"
+                }
+            ],
+            "decrypted": false
+        },
+        {
+            "name": "iv size",
+            "token": "eyJlcGsiOnsia3R5IjoiRUMiLCJjcnYiOiJQLTI1NiIsIngiOiJmaEFoOHlBc2xoNEFJT1JpelU2bnJWbWdWUTMxZkQtZVZqYTdpQkVIWVNnIiwieSI6ImJDTkw3NVdWMVVsN00zS1MwNTNNaGFUSkJtUXhvcXl4ZGR3MURGdlNmQzgifSwiYWxnIjoiRUNESC1FUyIsImVuYyI6IkExMjhHQ00ifQ..MDEyMzQ1Njc4OQ.l8pwz40.XKCF4OmKxqb1nxJj0VcNjA",
+            "keys": [
+                {
+                    "use": "enc",
+                    "kid": "enc-P-256",
+                    "kty": "EC",
+                    "crv": "P-256",
+                    "d": "DLlN3I5hAlQhnHe4Oa-01VgZqNTaVjGeuGxRZ-TBCHI",
+                    "x": "6pjdktk5FBz39vYVIgbFmO6tCZyVRgahneURyO2UDfQ",
+                    "y": "vKgp5dDHLHm8fZDWrReSuCYlL4cPZxHoPuz6gct3uWs"
+                }
+            ],
+            "exception": "Jose\\Component\\Core\\Exception\\InvalidArgumentException",
+            "message": "Invalid IV size"
+        },
+        {
+            "name": "encrypted key set",
+            "token": "eyJlcGsiOnsia3R5IjoiRUMiLCJjcnYiOiJQLTI1NiIsIngiOiJmaEFoOHlBc2xoNEFJT1JpelU2bnJWbWdWUTMxZkQtZVZqYTdpQkVIWVNnIiwieSI6ImJDTkw3NVdWMVVsN00zS1MwNTNNaGFUSkJtUXhvcXl4ZGR3MURGdlNmQzgifSwiYWxnIjoiRUNESC1FUyIsImVuYyI6IkExMjhHQ00ifQ.a2V5.z1GEOWmesCDqWhYV.l8pwz40.XKCF4OmKxqb1nxJj0VcNjA",
+            "keys": [
+                {
+                    "use": "enc",
+                    "kid": "enc-P-256",
+                    "kty": "EC",
+                    "crv": "P-256",
+                    "d": "DLlN3I5hAlQhnHe4Oa-01VgZqNTaVjGeuGxRZ-TBCHI",
+                    "x": "6pjdktk5FBz39vYVIgbFmO6tCZyVRgahneURyO2UDfQ",
+                    "y": "vKgp5dDHLHm8fZDWrReSuCYlL4cPZxHoPuz6gct3uWs"
+                }
+            ],
+            "decrypted": false
+        },
+        {
+            "name": "no enc",
+            "token": "eyJlcGsiOnsia3R5IjoiRUMiLCJjcnYiOiJQLTI1NiIsIngiOiJmaEFoOHlBc2xoNEFJT1JpelU2bnJWbWdWUTMxZkQtZVZqYTdpQkVIWVNnIiwieSI6ImJDTkw3NVdWMVVsN00zS1MwNTNNaGFUSkJtUXhvcXl4ZGR3MURGdlNmQzgifSwiYWxnIjoiRUNESC1FUyJ9..z1GEOWmesCDqWhYV.l8pwz40.XKCF4OmKxqb1nxJj0VcNjA",
+            "keys": [
+                {
+                    "use": "enc",
+                    "kid": "enc-P-256",
+                    "kty": "EC",
+                    "crv": "P-256",
+                    "d": "DLlN3I5hAlQhnHe4Oa-01VgZqNTaVjGeuGxRZ-TBCHI",
+                    "x": "6pjdktk5FBz39vYVIgbFmO6tCZyVRgahneURyO2UDfQ",
+                    "y": "vKgp5dDHLHm8fZDWrReSuCYlL4cPZxHoPuz6gct3uWs"
+                }
+            ],
+            "exception": "Jose\\Component\\Core\\Exception\\InvalidHeaderParameterException",
+            "message": "Parameter 'enc' is missing."
+        },
+        {
+            "name": "no alg",
+            "token": "eyJlcGsiOnsia3R5IjoiRUMiLCJjcnYiOiJQLTI1NiIsIngiOiJmaEFoOHlBc2xoNEFJT1JpelU2bnJWbWdWUTMxZkQtZVZqYTdpQkVIWVNnIiwieSI6ImJDTkw3NVdWMVVsN00zS1MwNTNNaGFUSkJtUXhvcXl4ZGR3MURGdlNmQzgifSwiZW5jIjoiQTEyOEdDTSJ9..z1GEOWmesCDqWhYV.l8pwz40.XKCF4OmKxqb1nxJj0VcNjA",
+            "keys": [
+                {
+                    "use": "enc",
+                    "kid": "enc-P-256",
+                    "kty": "EC",
+                    "crv": "P-256",
+                    "d": "DLlN3I5hAlQhnHe4Oa-01VgZqNTaVjGeuGxRZ-TBCHI",
+                    "x": "6pjdktk5FBz39vYVIgbFmO6tCZyVRgahneURyO2UDfQ",
+                    "y": "vKgp5dDHLHm8fZDWrReSuCYlL4cPZxHoPuz6gct3uWs"
+                }
+            ],
+            "exception": "Jose\\Component\\Core\\Exception\\InvalidHeaderParameterException",
+            "message": "Parameter 'alg' is missing."
+        },
+        {
+            "name": "alg not string",
+            "token": "eyJhbGciOjEsImVwayI6eyJrdHkiOiJFQyIsImNydiI6IlAtMjU2IiwieCI6ImZoQWg4eUFzbGg0QUlPUml6VTZuclZtZ1ZRMzFmRC1lVmphN2lCRUhZU2ciLCJ5IjoiYkNOTDc1V1YxVWw3TTNLUzA1M01oYVRKQm1ReG9xeXhkZHcxREZ2U2ZDOCJ9LCJlbmMiOiJBMTI4R0NNIn0..z1GEOWmesCDqWhYV.l8pwz40.XKCF4OmKxqb1nxJj0VcNjA",
+            "keys": [
+                {
+                    "use": "enc",
+                    "kid": "enc-P-256",
+                    "kty": "EC",
+                    "crv": "P-256",
+                    "d": "DLlN3I5hAlQhnHe4Oa-01VgZqNTaVjGeuGxRZ-TBCHI",
+                    "x": "6pjdktk5FBz39vYVIgbFmO6tCZyVRgahneURyO2UDfQ",
+                    "y": "vKgp5dDHLHm8fZDWrReSuCYlL4cPZxHoPuz6gct3uWs"
+                }
+            ],
+            "exception": "Jose\\Component\\Core\\Exception\\InvalidArgumentException",
+            "message": "The \"alg\" parameter must be a non-empty string set in the protected header or in the recipient header."
+        },
+        {
+            "name": "unknown alg",
+            "token": "eyJhbGciOiJSU0EtT0FFUCIsImVwayI6eyJrdHkiOiJFQyIsImNydiI6IlAtMjU2IiwieCI6ImZoQWg4eUFzbGg0QUlPUml6VTZuclZtZ1ZRMzFmRC1lVmphN2lCRUhZU2ciLCJ5IjoiYkNOTDc1V1YxVWw3TTNLUzA1M01oYVRKQm1ReG9xeXhkZHcxREZ2U2ZDOCJ9LCJlbmMiOiJBMTI4R0NNIn0..z1GEOWmesCDqWhYV.l8pwz40.XKCF4OmKxqb1nxJj0VcNjA",
+            "keys": [
+                {
+                    "use": "enc",
+                    "kid": "enc-P-256",
+                    "kty": "EC",
+                    "crv": "P-256",
+                    "d": "DLlN3I5hAlQhnHe4Oa-01VgZqNTaVjGeuGxRZ-TBCHI",
+                    "x": "6pjdktk5FBz39vYVIgbFmO6tCZyVRgahneURyO2UDfQ",
+                    "y": "vKgp5dDHLHm8fZDWrReSuCYlL4cPZxHoPuz6gct3uWs"
+                }
+            ],
+            "exception": "Jose\\Component\\Core\\Exception\\UnsupportedAlgorithmException",
+            "message": "The algorithm \"RSA-OAEP\" is not supported."
+        },
+        {
+            "name": "unknown enc",
+            "token": "eyJlbmMiOiJBNTEyR0NNIiwiZXBrIjp7Imt0eSI6IkVDIiwiY3J2IjoiUC0yNTYiLCJ4IjoiZmhBaDh5QXNsaDRBSU9SaXpVNm5yVm1nVlEzMWZELWVWamE3aUJFSFlTZyIsInkiOiJiQ05MNzVXVjFVbDdNM0tTMDUzTWhhVEpCbVF4b3F5eGRkdzFERnZTZkM4In0sImFsZyI6IkVDREgtRVMifQ..z1GEOWmesCDqWhYV.l8pwz40.XKCF4OmKxqb1nxJj0VcNjA",
+            "keys": [
+                {
+                    "use": "enc",
+                    "kid": "enc-P-256",
+                    "kty": "EC",
+                    "crv": "P-256",
+                    "d": "DLlN3I5hAlQhnHe4Oa-01VgZqNTaVjGeuGxRZ-TBCHI",
+                    "x": "6pjdktk5FBz39vYVIgbFmO6tCZyVRgahneURyO2UDfQ",
+                    "y": "vKgp5dDHLHm8fZDWrReSuCYlL4cPZxHoPuz6gct3uWs"
+                }
+            ],
+            "exception": "Jose\\Component\\Core\\Exception\\UnsupportedAlgorithmException",
+            "message": "The algorithm \"A512GCM\" is not supported."
+        },
+        {
+            "name": "enc empty",
+            "token": "eyJlbmMiOiIiLCJlcGsiOnsia3R5IjoiRUMiLCJjcnYiOiJQLTI1NiIsIngiOiJmaEFoOHlBc2xoNEFJT1JpelU2bnJWbWdWUTMxZkQtZVZqYTdpQkVIWVNnIiwieSI6ImJDTkw3NVdWMVVsN00zS1MwNTNNaGFUSkJtUXhvcXl4ZGR3MURGdlNmQzgifSwiYWxnIjoiRUNESC1FUyJ9..z1GEOWmesCDqWhYV.l8pwz40.XKCF4OmKxqb1nxJj0VcNjA",
+            "keys": [
+                {
+                    "use": "enc",
+                    "kid": "enc-P-256",
+                    "kty": "EC",
+                    "crv": "P-256",
+                    "d": "DLlN3I5hAlQhnHe4Oa-01VgZqNTaVjGeuGxRZ-TBCHI",
+                    "x": "6pjdktk5FBz39vYVIgbFmO6tCZyVRgahneURyO2UDfQ",
+                    "y": "vKgp5dDHLHm8fZDWrReSuCYlL4cPZxHoPuz6gct3uWs"
+                }
+            ],
+            "exception": "Jose\\Component\\Core\\Exception\\InvalidArgumentException",
+            "message": "The \"enc\" parameter must be a non-empty string set in the protected header or in the recipient header."
+        },
+        {
+            "name": "no epk",
+            "token": "eyJhbGciOiJFQ0RILUVTIiwiZW5jIjoiQTEyOEdDTSJ9..z1GEOWmesCDqWhYV.l8pwz40.XKCF4OmKxqb1nxJj0VcNjA",
+            "keys": [
+                {
+                    "use": "enc",
+                    "kid": "enc-P-256",
+                    "kty": "EC",
+                    "crv": "P-256",
+                    "d": "DLlN3I5hAlQhnHe4Oa-01VgZqNTaVjGeuGxRZ-TBCHI",
+                    "x": "6pjdktk5FBz39vYVIgbFmO6tCZyVRgahneURyO2UDfQ",
+                    "y": "vKgp5dDHLHm8fZDWrReSuCYlL4cPZxHoPuz6gct3uWs"
+                }
+            ],
+            "decrypted": false
+        },
+        {
+            "name": "ecdh-ss",
+            "token": "eyJhbGciOiJFQ0RILVNTIiwiZXBrIjp7Imt0eSI6IkVDIiwiY3J2IjoiUC0yNTYiLCJ4IjoiZmhBaDh5QXNsaDRBSU9SaXpVNm5yVm1nVlEzMWZELWVWamE3aUJFSFlTZyIsInkiOiJiQ05MNzVXVjFVbDdNM0tTMDUzTWhhVEpCbVF4b3F5eGRkdzFERnZTZkM4In0sImVuYyI6IkExMjhHQ00ifQ..z1GEOWmesCDqWhYV.l8pwz40.XKCF4OmKxqb1nxJj0VcNjA",
+            "keys": [
+                {
+                    "use": "enc",
+                    "kid": "enc-P-256",
+                    "kty": "EC",
+                    "crv": "P-256",
+                    "d": "DLlN3I5hAlQhnHe4Oa-01VgZqNTaVjGeuGxRZ-TBCHI",
+                    "x": "6pjdktk5FBz39vYVIgbFmO6tCZyVRgahneURyO2UDfQ",
+                    "y": "vKgp5dDHLHm8fZDWrReSuCYlL4cPZxHoPuz6gct3uWs"
+                }
+            ],
+            "decrypted": false
+        },
+        {
+            "name": "key for signatures",
+            "token": "eyJlcGsiOnsia3R5IjoiRUMiLCJjcnYiOiJQLTI1NiIsIngiOiJmaEFoOHlBc2xoNEFJT1JpelU2bnJWbWdWUTMxZkQtZVZqYTdpQkVIWVNnIiwieSI6ImJDTkw3NVdWMVVsN00zS1MwNTNNaGFUSkJtUXhvcXl4ZGR3MURGdlNmQzgifSwiYWxnIjoiRUNESC1FUyIsImVuYyI6IkExMjhHQ00ifQ..z1GEOWmesCDqWhYV.l8pwz40.XKCF4OmKxqb1nxJj0VcNjA",
+            "keys": [
+                {
+                    "use": "sig",
+                    "kid": "enc-P-256",
+                    "kty": "EC",
+                    "crv": "P-256",
+                    "d": "DLlN3I5hAlQhnHe4Oa-01VgZqNTaVjGeuGxRZ-TBCHI",
+                    "x": "6pjdktk5FBz39vYVIgbFmO6tCZyVRgahneURyO2UDfQ",
+                    "y": "vKgp5dDHLHm8fZDWrReSuCYlL4cPZxHoPuz6gct3uWs"
+                }
+            ],
+            "decrypted": false
+        },
+        {
+            "name": "key ops derive",
+            "token": "eyJlcGsiOnsia3R5IjoiRUMiLCJjcnYiOiJQLTI1NiIsIngiOiJmaEFoOHlBc2xoNEFJT1JpelU2bnJWbWdWUTMxZkQtZVZqYTdpQkVIWVNnIiwieSI6ImJDTkw3NVdWMVVsN00zS1MwNTNNaGFUSkJtUXhvcXl4ZGR3MURGdlNmQzgifSwiYWxnIjoiRUNESC1FUyIsImVuYyI6IkExMjhHQ00ifQ..z1GEOWmesCDqWhYV.l8pwz40.XKCF4OmKxqb1nxJj0VcNjA",
+            "keys": [
+                {
+                    "kid": "enc-P-256",
+                    "kty": "EC",
+                    "crv": "P-256",
+                    "d": "DLlN3I5hAlQhnHe4Oa-01VgZqNTaVjGeuGxRZ-TBCHI",
+                    "x": "6pjdktk5FBz39vYVIgbFmO6tCZyVRgahneURyO2UDfQ",
+                    "y": "vKgp5dDHLHm8fZDWrReSuCYlL4cPZxHoPuz6gct3uWs",
+                    "key_ops": [
+                        "deriveBits"
+                    ]
+                }
+            ],
+            "payload": "hello"
+        },
+        {
+            "name": "key ops sign",
+            "token": "eyJlcGsiOnsia3R5IjoiRUMiLCJjcnYiOiJQLTI1NiIsIngiOiJmaEFoOHlBc2xoNEFJT1JpelU2bnJWbWdWUTMxZkQtZVZqYTdpQkVIWVNnIiwieSI6ImJDTkw3NVdWMVVsN00zS1MwNTNNaGFUSkJtUXhvcXl4ZGR3MURGdlNmQzgifSwiYWxnIjoiRUNESC1FUyIsImVuYyI6IkExMjhHQ00ifQ..z1GEOWmesCDqWhYV.l8pwz40.XKCF4OmKxqb1nxJj0VcNjA",
+            "keys": [
+                {
+                    "kid": "enc-P-256",
+                    "kty": "EC",
+                    "crv": "P-256",
+                    "d": "DLlN3I5hAlQhnHe4Oa-01VgZqNTaVjGeuGxRZ-TBCHI",
+                    "x": "6pjdktk5FBz39vYVIgbFmO6tCZyVRgahneURyO2UDfQ",
+                    "y": "vKgp5dDHLHm8fZDWrReSuCYlL4cPZxHoPuz6gct3uWs",
+                    "key_ops": [
+                        "sign"
+                    ]
+                }
+            ],
+            "decrypted": false
+        },
+        {
+            "name": "key alg other",
+            "token": "eyJlcGsiOnsia3R5IjoiRUMiLCJjcnYiOiJQLTI1NiIsIngiOiJmaEFoOHlBc2xoNEFJT1JpelU2bnJWbWdWUTMxZkQtZVZqYTdpQkVIWVNnIiwieSI6ImJDTkw3NVdWMVVsN00zS1MwNTNNaGFUSkJtUXhvcXl4ZGR3MURGdlNmQzgifSwiYWxnIjoiRUNESC1FUyIsImVuYyI6IkExMjhHQ00ifQ..z1GEOWmesCDqWhYV.l8pwz40.XKCF4OmKxqb1nxJj0VcNjA",
+            "keys": [
+                {
+                    "alg": "ECDH-SS",
+                    "use": "enc",
+                    "kid": "enc-P-256",
+                    "kty": "EC",
+                    "crv": "P-256",
+                    "d": "DLlN3I5hAlQhnHe4Oa-01VgZqNTaVjGeuGxRZ-TBCHI",
+                    "x": "6pjdktk5FBz39vYVIgbFmO6tCZyVRgahneURyO2UDfQ",
+                    "y": "vKgp5dDHLHm8fZDWrReSuCYlL4cPZxHoPuz6gct3uWs"
+                }
+            ],
+            "decrypted": false
+        },
+        {
+            "name": "key alg same",
+            "token": "eyJlcGsiOnsia3R5IjoiRUMiLCJjcnYiOiJQLTI1NiIsIngiOiJmaEFoOHlBc2xoNEFJT1JpelU2bnJWbWdWUTMxZkQtZVZqYTdpQkVIWVNnIiwieSI6ImJDTkw3NVdWMVVsN00zS1MwNTNNaGFUSkJtUXhvcXl4ZGR3MURGdlNmQzgifSwiYWxnIjoiRUNESC1FUyIsImVuYyI6IkExMjhHQ00ifQ..z1GEOWmesCDqWhYV.l8pwz40.XKCF4OmKxqb1nxJj0VcNjA",
+            "keys": [
+                {
+                    "alg": "ECDH-ES",
+                    "use": "enc",
+                    "kid": "enc-P-256",
+                    "kty": "EC",
+                    "crv": "P-256",
+                    "d": "DLlN3I5hAlQhnHe4Oa-01VgZqNTaVjGeuGxRZ-TBCHI",
+                    "x": "6pjdktk5FBz39vYVIgbFmO6tCZyVRgahneURyO2UDfQ",
+                    "y": "vKgp5dDHLHm8fZDWrReSuCYlL4cPZxHoPuz6gct3uWs"
+                }
+            ],
+            "payload": "hello"
+        },
+        {
+            "name": "four parts",
+            "token": "eyJlcGsiOnsia3R5IjoiRUMiLCJjcnYiOiJQLTI1NiIsIngiOiJmaEFoOHlBc2xoNEFJT1JpelU2bnJWbWdWUTMxZkQtZVZqYTdpQkVIWVNnIiwieSI6ImJDTkw3NVdWMVVsN00zS1MwNTNNaGFUSkJtUXhvcXl4ZGR3MURGdlNmQzgifSwiYWxnIjoiRUNESC1FUyIsImVuYyI6IkExMjhHQ00ifQ..z1GEOWmesCDqWhYV.l8pwz40",
+            "keys": [
+                {
+                    "use": "enc",
+                    "kid": "enc-P-256",
+                    "kty": "EC",
+                    "crv": "P-256",
+                    "d": "DLlN3I5hAlQhnHe4Oa-01VgZqNTaVjGeuGxRZ-TBCHI",
+                    "x": "6pjdktk5FBz39vYVIgbFmO6tCZyVRgahneURyO2UDfQ",
+                    "y": "vKgp5dDHLHm8fZDWrReSuCYlL4cPZxHoPuz6gct3uWs"
+                }
+            ],
+            "exception": "Jose\\Component\\Core\\Exception\\InvalidSerializationException",
+            "message": "Unsupported input."
+        },
+        {
+            "name": "six parts",
+            "token": "eyJlcGsiOnsia3R5IjoiRUMiLCJjcnYiOiJQLTI1NiIsIngiOiJmaEFoOHlBc2xoNEFJT1JpelU2bnJWbWdWUTMxZkQtZVZqYTdpQkVIWVNnIiwieSI6ImJDTkw3NVdWMVVsN00zS1MwNTNNaGFUSkJtUXhvcXl4ZGR3MURGdlNmQzgifSwiYWxnIjoiRUNESC1FUyIsImVuYyI6IkExMjhHQ00ifQ..z1GEOWmesCDqWhYV.l8pwz40.XKCF4OmKxqb1nxJj0VcNjA.x",
+            "keys": [
+                {
+                    "use": "enc",
+                    "kid": "enc-P-256",
+                    "kty": "EC",
+                    "crv": "P-256",
+                    "d": "DLlN3I5hAlQhnHe4Oa-01VgZqNTaVjGeuGxRZ-TBCHI",
+                    "x": "6pjdktk5FBz39vYVIgbFmO6tCZyVRgahneURyO2UDfQ",
+                    "y": "vKgp5dDHLHm8fZDWrReSuCYlL4cPZxHoPuz6gct3uWs"
+                }
+            ],
+            "exception": "Jose\\Component\\Core\\Exception\\InvalidSerializationException",
+            "message": "Unsupported input."
+        },
+        {
+            "name": "header not json",
+            "token": "bm9wZQ..z1GEOWmesCDqWhYV.l8pwz40.XKCF4OmKxqb1nxJj0VcNjA",
+            "keys": [
+                {
+                    "use": "enc",
+                    "kid": "enc-P-256",
+                    "kty": "EC",
+                    "crv": "P-256",
+                    "d": "DLlN3I5hAlQhnHe4Oa-01VgZqNTaVjGeuGxRZ-TBCHI",
+                    "x": "6pjdktk5FBz39vYVIgbFmO6tCZyVRgahneURyO2UDfQ",
+                    "y": "vKgp5dDHLHm8fZDWrReSuCYlL4cPZxHoPuz6gct3uWs"
+                }
+            ],
+            "exception": "Jose\\Component\\Core\\Exception\\InvalidSerializationException",
+            "message": "Unsupported input."
+        },
+        {
+            "name": "header not base64url",
+            "token": "a+b..z1GEOWmesCDqWhYV.l8pwz40.XKCF4OmKxqb1nxJj0VcNjA",
+            "keys": [
+                {
+                    "use": "enc",
+                    "kid": "enc-P-256",
+                    "kty": "EC",
+                    "crv": "P-256",
+                    "d": "DLlN3I5hAlQhnHe4Oa-01VgZqNTaVjGeuGxRZ-TBCHI",
+                    "x": "6pjdktk5FBz39vYVIgbFmO6tCZyVRgahneURyO2UDfQ",
+                    "y": "vKgp5dDHLHm8fZDWrReSuCYlL4cPZxHoPuz6gct3uWs"
+                }
+            ],
+            "exception": "Jose\\Component\\Core\\Exception\\InvalidSerializationException",
+            "message": "Unsupported input."
+        }
+    ],
+    "concat_kdf": [
+        {
+            "z": "",
+            "algorithm": "A128GCM",
+            "size": 128,
+            "apu": "",
+            "apv": "",
+            "key": "2a62d61e8221d52716e8d7277552b4d6"
+        },
+        {
+            "z": "5a",
+            "algorithm": "A256CBC-HS512",
+            "size": 512,
+            "apu": "QWxpY2U",
+            "apv": "Qm9i",
+            "key": "ac7ca1d6133ed61debe6e9a620a2868415b2b8ea9150d31d9dd1c041846edca384d3d0608976bf0e68949734ae8bfd56b3148252625147f1d4988784dcff4230"
+        },
+        {
+            "z": "010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101",
+            "algorithm": "A192GCM",
+            "size": 192,
+            "apu": "",
+            "apv": "eA",
+            "key": "d708db1360e36d1b67b0fca0e13c254b132f88c7e58e2944"
+        }
+    ]
+}

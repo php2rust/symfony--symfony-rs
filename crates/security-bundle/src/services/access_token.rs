@@ -71,7 +71,10 @@ pub fn handler_value(class: &str, handler: Arc<dyn AccessTokenHandlerInterface>)
 
 /// The access token handler a value holds.
 pub fn handler_of(value: &Value) -> Option<Arc<dyn AccessTokenHandlerInterface>> {
-    ServiceObject::<dyn AccessTokenHandlerInterface>::of(value)
+    let handler = ServiceObject::<dyn AccessTokenHandlerInterface>::of(value);
+    #[cfg(feature = "oidc")]
+    let handler = handler.or_else(|| super::oidc::handler_of(value));
+    handler
 }
 
 /// A string argument with its PHP default.
@@ -173,6 +176,8 @@ pub(super) fn register_classes(registry: &mut ClassRegistry) {
     });
     #[cfg(feature = "http-client")]
     cas::register_classes(registry);
+    #[cfg(feature = "oidc")]
+    super::oidc::register_classes(registry);
 }
 
 /// The CAS 2.0 token handler (feature `http-client`).

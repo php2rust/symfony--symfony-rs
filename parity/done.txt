@@ -15,3 +15,5 @@ symfony/uid
 symfony/mime
 symfony/security-core
 symfony/ldap
+symfony/security-http
+symfony/security-bundle

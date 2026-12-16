@@ -232,9 +232,9 @@ Tests/Functional/AccessTokenTest.php	AccessTokenTest::testDefaultQueryAccessToke
 Tests/Functional/AccessTokenTest.php	AccessTokenTest::testMultipleAccessTokenExtractorSuccess	ported	crates/security-bundle/tests/functional/access_token_test.rs::testMultipleAccessTokenExtractorSuccess
 Tests/Functional/AccessTokenTest.php	AccessTokenTest::testNoTokenExtractorsConfiguredShouldFail	ported	crates/security-bundle/tests/functional/access_token_test.rs::testNoTokenExtractorsConfiguredShouldFail
 Tests/Functional/AccessTokenTest.php	AccessTokenTest::testNoTokenHandlerConfiguredShouldFail	ported	crates/security-bundle/tests/functional/access_token_test.rs::testNoTokenHandlerConfiguredShouldFail
-Tests/Functional/AccessTokenTest.php	AccessTokenTest::testOidcFailure	pending	
-Tests/Functional/AccessTokenTest.php	AccessTokenTest::testOidcFailureWithJweEnforced	pending	
-Tests/Functional/AccessTokenTest.php	AccessTokenTest::testOidcSuccess	pending	
+Tests/Functional/AccessTokenTest.php	AccessTokenTest::testOidcFailure	ported	crates/security-bundle/tests/functional/access_token_test.rs::testOidcFailure
+Tests/Functional/AccessTokenTest.php	AccessTokenTest::testOidcFailureWithJweEnforced	ported	crates/security-bundle/tests/functional/access_token_test.rs::testOidcFailureWithJweEnforced
+Tests/Functional/AccessTokenTest.php	AccessTokenTest::testOidcSuccess	ported	crates/security-bundle/tests/functional/access_token_test.rs::testOidcSuccess
 Tests/Functional/AccessTokenTest.php	AccessTokenTest::testSelfContainedTokens	ported	crates/security-bundle/tests/functional/access_token_test.rs::testSelfContainedTokens
 Tests/Functional/AuthenticationCommencingTest.php	AuthenticationCommencingTest::testAuthenticationIsCommencingIfAccessDeniedExceptionIsWrapped	ported	crates/security-bundle/tests/functional/authentication_commencing_test.rs::testAuthenticationIsCommencingIfAccessDeniedExceptionIsWrapped
 Tests/Functional/AuthenticatorTest.php	AuthenticatorTest::testCustomFailureHandler	ported	crates/security-bundle/tests/functional/authenticator_test.rs::testCustomFailureHandler
