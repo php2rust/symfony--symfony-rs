@@ -7,9 +7,8 @@
 //! read the upstream fixture files skip, with a note, when `upstream/`
 //! is not fetched.
 //!
-//! `$container->compile()` is `support::compile()`: the default passes
-//! without the pending `ResolveAutowireInlineAttributesPass` and
-//! `AutowirePass` (nothing is autowired in these containers). The env
+//! `$container->compile()` is `support::compile()`: the default passes.
+//! The env
 //! tests that compile read env vars through `support::EnvProcessor`
 //! (`EnvVarProcessor`, with `putenv()` on its own `getenv()` table);
 //! testEnvInId builds `Fixtures/containers/container_env_in_id.php`'s
@@ -28,13 +27,15 @@
 //!   testCreateProxyWithRealServiceInstantiator, testCreateLazyProxy,
 //!   testCreateLazyProxyForInlineDefinition, testClosureProxy,
 //!   testClosureProxyWithStaticMethod, testLazyClosure;
-//! - not ported yet (they create services):
-//!   testResolveServicesWithCustomDefinitionClass,
-//!   testEnvVarProcessorsRegisteredAfterResolvingEnvPlaceholders (the processor is a service),
-//!   testAlmostCircular;
-//! - needs `AutowirePass`, not ported yet (and object creation): testAutowiring,
-//!   testEnvClosureAutowire, testEnvClosureAutowireRefreshesAcrossEnvCacheReset, testWither,
-//!   testLazyWither, testWitherWithStaticReturnType, testProxyAndInheritance;
+//! - not ported yet (it creates services): testAlmostCircular;
+//! - needs `EnvClosure` objects (autowired `#[Autowire(env: ...)]` closures):
+//!   testEnvClosureAutowire, testEnvClosureAutowireRefreshesAcrossEnvCacheReset;
+//! - needs lazy proxies: testLazyWither, testProxyAndInheritance;
+//! - needs a `Definition` subclass (`CustomDefinition extends Definition`):
+//!   testResolveServicesWithCustomDefinitionClass;
+//! - needs env var processors that are services while the builder
+//!   compiles (the builder reads env vars through its `EnvVarResolver`):
+//!   testEnvVarProcessorsRegisteredAfterResolvingEnvPlaceholders;
 //! - needs a loader (and object creation): testLazyLoadedService;
 //! - needs a custom `ParameterBagInterface` (the bag is the crate's
 //!   `ParameterBag`): testDeprecateParameterThrowsWhenParameterBagIsNotInternal;
@@ -4108,4 +4109,143 @@ fn testServiceLocatorArgument() {
     symfony_dependency_injection::ContainerInterface::set(&*container, "foo5", Some(foo5.clone()))
         .unwrap();
     assert!(foo5.identical(&locator_get(&locator, "foo5").unwrap()));
+}
+
+const COMPILER_FOO: &str = "Symfony\\Component\\DependencyInjection\\Tests\\Compiler\\Foo";
+
+/// `#[Required]` on a method.
+fn required(mut method: MethodMetadata) -> MethodMetadata {
+    method.attributes.push(AttributeMetadata {
+        class: "Symfony\\Contracts\\Service\\Attribute\\Required".to_owned(),
+        arguments: PhpArray::new(),
+    });
+    method
+}
+
+/// `Tests\Compiler\Foo`, `Tests\Compiler\Wither` (`autowiring_classes.php`:
+/// `setFoo()`, and `withFoo1()` returning `withFoo2()`, a clone with
+/// `$foo`) and `Fixtures\WitherStaticReturnType` (`withFoo()`, a clone,
+/// and `setFoo()`, `@return $this`), with the classes of the test file.
+fn wither_classes() -> Arc<ClassRegistry> {
+    fn wither(class: &'static str, foo: Value) -> Value {
+        let with_foo = move |_: &ServiceObject, arguments: &[Value]| {
+            Ok(wither(
+                class,
+                arguments.first().cloned().unwrap_or_default(),
+            ))
+        };
+        let object = ServiceObject::new(class).with_property("foo", foo);
+        if class.ends_with("StaticReturnType") {
+            object
+                .method("withFoo", with_foo)
+                .method("setFoo", |this, arguments| {
+                    this.set_property("foo", arguments.first().cloned().unwrap_or_default());
+                    Ok(Value::Null)
+                })
+                .into_value()
+        } else {
+            object
+                .method("setFoo", |_, _| Ok(Value::Null))
+                .method("withFoo1", with_foo)
+                .method("withFoo2", with_foo)
+                .into_value()
+        }
+    }
+    const WITHER: &str = "Symfony\\Component\\DependencyInjection\\Tests\\Compiler\\Wither";
+    const WITHER_STATIC: &str =
+        "Symfony\\Component\\DependencyInjection\\Tests\\Fixtures\\WitherStaticReturnType";
+    let foo_parameter = || vec![ParameterMetadata::new("foo", Some(COMPILER_FOO))];
+    let mut registry = ClassRegistry::new();
+    add_test_file_classes(&mut registry);
+    let mut set_foo_this = required(
+        MethodMetadata::public("setFoo")
+            .with_parameters(foo_parameter())
+            .with_return_type("static"),
+    );
+    set_foo_this.doc_comment = Some("/**\n     * @return $this\n     */".to_owned());
+    registry
+        .add_class(
+            ClassMetadata::class(COMPILER_FOO)
+                .with_constructor(|_| Ok(ServiceObject::new(COMPILER_FOO).into_value())),
+        )
+        .add_class(
+            ClassMetadata::class(WITHER)
+                .with_method(required(
+                    MethodMetadata::public("setFoo").with_parameters(foo_parameter()),
+                ))
+                .with_method(required(
+                    MethodMetadata::public("withFoo1")
+                        .with_parameters(foo_parameter())
+                        .with_return_type("static"),
+                ))
+                .with_method(required(
+                    MethodMetadata::public("withFoo2")
+                        .with_parameters(foo_parameter())
+                        .with_return_type("static"),
+                ))
+                .with_constructor(|_| Ok(wither(WITHER, Value::Null))),
+        )
+        .add_class(
+            ClassMetadata::class(WITHER_STATIC)
+                .with_method(required(
+                    MethodMetadata::public("withFoo")
+                        .with_parameters(foo_parameter())
+                        .with_return_type("static"),
+                ))
+                .with_method(set_foo_this)
+                .with_constructor(|_| Ok(wither(WITHER_STATIC, Value::Null))),
+        );
+    Arc::new(registry)
+}
+
+#[test]
+fn testAutowiring() {
+    let mut container = ContainerBuilder::new();
+    container.set_class_registry(wither_classes());
+
+    container
+        .register(&tests_class("A"), None)
+        .unwrap()
+        .set_public(true);
+    let b_definition = container.register("b", Some(&tests_class("B"))).unwrap();
+    b_definition.set_autowired(true);
+    b_definition.set_public(true);
+
+    container.compile(false).unwrap();
+
+    let argument = container.get_definition("b").unwrap().argument(0).unwrap();
+    assert_eq!(
+        tests_class("A"),
+        Reference::from_value(&argument).unwrap().id()
+    );
+}
+
+/// `testWither()` and `testWitherWithStaticReturnType()`.
+fn assert_wither(class: &str) {
+    let mut container = ContainerBuilder::new();
+    container.set_class_registry(wither_classes());
+    container.register(COMPILER_FOO, None).unwrap();
+
+    container
+        .register("wither", Some(class))
+        .unwrap()
+        .set_public(true)
+        .set_autowired(true);
+
+    container.compile(false).unwrap();
+
+    let wither = get(&mut container, "wither");
+    assert!(instance_of(&property(&wither, "foo"), COMPILER_FOO));
+}
+
+#[test]
+fn testWither() {
+    assert_wither("Symfony\\Component\\DependencyInjection\\Tests\\Compiler\\Wither");
+}
+
+#[test]
+fn testWitherWithStaticReturnType() {
+    assert_wither(
+        "Symfony\\Component\\DependencyInjection\\Tests\\Fixtures\\WitherStaticReturnType",
+    );
 }
