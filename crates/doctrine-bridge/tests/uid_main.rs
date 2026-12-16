@@ -36,6 +36,7 @@ mod mocks;
 mod orm_query_builder_loader_mock;
 #[path = "form/choice_list/orm_query_builder_loader_uid_test.rs"]
 mod orm_query_builder_loader_uid_test;
+mod property_info;
 
 /// `DoctrineTestHelper::registerTypes($config, ['uuid' => UuidType::class,
 /// 'ulid' => UlidType::class, CustomUuidIdType::class =>

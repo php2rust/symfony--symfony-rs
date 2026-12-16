@@ -14,7 +14,8 @@
 // Doctrine classes some fixtures extend are not declared on the Rust side. Arguments name the fixture files
 // (without .php) to describe instead of all of them.
 //
-// Run with scripts/record.sh doctrine-bridge-fixtures.
+// Run with scripts/record.sh doctrine-bridge-fixtures (Tests/Fixtures) or
+// doctrine-bridge-property-info-fixtures (Tests/PropertyInfo/Fixtures).
 
 namespace {
     ini_set('display_errors', 'stderr');
@@ -153,8 +154,11 @@ namespace {
         return class_exists($name) || interface_exists($name) || enum_exists($name) || trait_exists($name);
     }
 
-    $prefix = 'Symfony\\Bridge\\Doctrine\\Tests\\Fixtures\\';
-    $dir = '/work/upstream/symfony/doctrine-bridge/Tests/Fixtures';
+    // FIXTURES_DIR: the fixture directory under Tests/ (Fixtures, or
+    // PropertyInfo/Fixtures for DoctrineExtractorTest).
+    $sub = getenv('FIXTURES_DIR') ?: 'Fixtures';
+    $prefix = 'Symfony\\Bridge\\Doctrine\\Tests\\'.str_replace('/', '\\', $sub).'\\';
+    $dir = '/work/upstream/symfony/doctrine-bridge/Tests/'.$sub;
     $names = array_slice($argv, 1);
     if (!$names) {
         $iterator = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($dir, FilesystemIterator::SKIP_DOTS));

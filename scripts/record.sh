@@ -11,6 +11,7 @@
 #   scripts/record.sh routing-compiled-url-matcher crates/routing/tests/data/compiled_url_matcher.json (CompiledUrlMatcher and its dumper)
 #   scripts/record.sh routing-find-class crates/routing/tests/data/find_class.tsv (AttributeFileLoader::findClass() of every upstream PHP file)
 #   scripts/record.sh doctrine-bridge-fixtures crates/doctrine-bridge/tests/data/fixtures.json (reflection of the doctrine-bridge test fixtures)
+#   scripts/record.sh doctrine-bridge-property-info-fixtures crates/doctrine-bridge/tests/data/property_info_fixtures.json (the DoctrineExtractorTest fixtures)
 #   scripts/record.sh routing-attribute-fixtures crates/routing/tests/data/attribute_fixtures.json (how PHP reflects the attribute loader fixtures)
 #   scripts/record.sh multipart    crates/http-foundation/tests/data/multipart_vectors.json
 #   scripts/record.sh request-vars crates/http-foundation/tests/data/{query,cookie,content_type}_vectors.json
@@ -285,10 +286,10 @@ routing_attribute_fixtures() {
 }
 
 doctrine_bridge_fixtures() {
-    local out=crates/doctrine-bridge/tests/data/fixtures.json tmp
+    local out=${1:-crates/doctrine-bridge/tests/data/fixtures.json} dir=${2:-Fixtures} tmp
     mkdir -p oracle/out "$(dirname "$out")"
     tmp=$(mktemp -p oracle/out)
-    docker run --rm -v "$root:/work:ro" -w /work php:8.4.27-cli-bookworm \
+    docker run --rm -v "$root:/work:ro" -w /work -e FIXTURES_DIR="$dir" php:8.4.27-cli-bookworm \
         php -d display_errors=stderr oracle/recorders/doctrine_bridge_fixtures.php > "$tmp"
     python -c 'import json,sys; print(len(json.load(open(sys.argv[1]))["classes"]), "classes")' "$tmp"
     mv "$tmp" "$out"
@@ -2079,6 +2080,8 @@ case "${1:-}" in
     routing-attribute-fixtures) routing_attribute_fixtures ;;
     routing-find-class) routing_find_class ;;
     doctrine-bridge-fixtures) doctrine_bridge_fixtures ;;
+    doctrine-bridge-property-info-fixtures)
+        doctrine_bridge_fixtures crates/doctrine-bridge/tests/data/property_info_fixtures.json PropertyInfo/Fixtures ;;
     routing-route) routing_route ;;
     multipart) multipart ;;
     request-vars) request_vars ;;
