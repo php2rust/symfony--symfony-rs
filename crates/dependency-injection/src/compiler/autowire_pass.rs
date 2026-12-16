@@ -3,9 +3,9 @@
 //! using the type hints of their classes.
 //!
 //! Reflection is the container's class metadata. Parameter attributes
-//! are instantiated by [`crate::attribute::new_instance`] (the core
-//! attribute classes; a user subclass of `Autowire` is refused, since
-//! its constructor is PHP code). An object written inside an
+//! are instantiated by [`crate::attribute::new_instance_in`]: the core
+//! attribute classes, and a user subclass of `Autowire` by the
+//! constructor the class registry gives it. An object written inside an
 //! attribute's arguments (`new AutowireDecorated()`) is given in the
 //! metadata as the object that function returns.
 //!
@@ -35,7 +35,7 @@ use crate::argument::{EnvClosureArgument, ServiceClosureArgument};
 use crate::attribute::{
     AUTOWIRE, AUTOWIRE_CALLABLE, AUTOWIRE_DECORATED, AUTOWIRE_INLINE, AUTOWIRE_METHOD_OF, LAZY,
     TARGET, attribute_is_a, autowire, autowire_callable, autowire_inline, autowire_method_of, key,
-    new_instance, object, object_class, property, string_of,
+    new_instance, new_instance_in, object, object_class, property, string_of,
 };
 use crate::class_metadata::{
     AttributeMetadata, ClassKind, ClassMetadata, ClassRegistry, FunctionReflector,
@@ -1356,7 +1356,7 @@ impl AutowirePass {
                 }
 
                 if let Some(attribute) = attributes.first() {
-                    let mut attribute = new_instance(attribute)?;
+                    let mut attribute = new_instance_in(&registry, attribute)?;
                     let is_autowire = is_instance(&registry, &attribute, AUTOWIRE);
                     let mut value = if is_autowire {
                         autowire::value_of(&attribute)

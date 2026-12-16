@@ -16,9 +16,8 @@
 //! that set their promoted properties (`constructed()`);
 //! `DateTimeImmutable` is `php-date`'s.
 //!
-//! Pending:
-//! - testAutowireAttribute: a user `Autowire` subclass (`CustomAutowire`, whose constructor is
-//!   PHP code) and `$container->get()`.
+//! `CustomAutowire` (a user subclass of `Autowire`) is created by the
+//! constructor its class metadata gives (`parent::__construct(param:)`).
 //!
 //! The tests after the upstream ones are extras, not upstream's: they
 //! check what `AutowireAsDecoratorPass` alone leaves on the fixtures of
@@ -42,7 +41,7 @@ use php_value::{PhpArray, Value, php_array};
 use symfony_dependency_injection::argument::{
     IteratorArgument, ServiceClosureArgument, ServiceLocatorArgument,
 };
-use symfony_dependency_injection::attribute::property;
+use symfony_dependency_injection::attribute::{autowire, property};
 use symfony_dependency_injection::class_metadata::{
     AttributeMetadata, ClassMetadata, ClassRegistry, MethodMetadata, ParameterMetadata, Visibility,
 };
@@ -55,6 +54,7 @@ use symfony_dependency_injection::service_object::call_method;
 use symfony_dependency_injection::{
     ContainerBuilder, ErrorKind, InvalidBehavior, Reference, Result, ServiceObject,
 };
+use symfony_expression_language::Expression;
 
 const NS: &str = "Symfony\\Component\\DependencyInjection\\Tests\\Compiler\\";
 const FIXTURES: &str = "Symfony\\Component\\DependencyInjection\\Tests\\Fixtures\\";
@@ -400,6 +400,87 @@ fn fixtures() -> Arc<ClassRegistry> {
         .with_method(ctor(vec![p("a", &format!("({intersection})|null"))])));
 
     // autowiring_classes_80.php
+    // class CustomAutowire extends Autowire { __construct(string $parameter)
+    // { parent::__construct(param: $parameter); } }
+    add(class(&c("CustomAutowire"))
+        .with_parent(&at("Autowire"))
+        .with_method(ctor(vec![p("parameter", "string")]))
+        .with_constructor(|arguments| {
+            let parameter = arguments
+                .get(&Key::Int(0))
+                .or_else(|| arguments.get(&Key::from("parameter")))
+                .and_then(Value::to_php_string)
+                .map(|s| s.to_string_lossy().into_owned());
+            autowire::new(
+                &c("CustomAutowire"),
+                autowire::Arguments {
+                    param: parameter,
+                    ..autowire::Arguments::default()
+                },
+            )
+        }));
+    add(constructed(
+        k("AutowireAttribute").with_method(ctor(vec![
+            with(
+                p("service", "stdClass"),
+                attribute("Autowire", php_array!["service" => "some.id"]),
+            ),
+            with(
+                p("expression", "string"),
+                attribute(
+                    "Autowire",
+                    php_array!["expression" => "parameter('some.parameter')"],
+                ),
+            ),
+            with(
+                p("value", "string"),
+                attribute("Autowire", php_array!["value" => "%some.parameter%/bar"]),
+            ),
+            with(
+                p("nullableValue", "?string"),
+                attribute("Autowire", php_array!["value" => "%null.parameter%"]),
+            ),
+            with(
+                p("serviceAsValue", "stdClass"),
+                attribute("Autowire", php_array!["@some.id"]),
+            ),
+            with(
+                p("expressionAsValue", "string"),
+                attribute("Autowire", php_array!["@=parameter('some.parameter')"]),
+            ),
+            with(
+                p("rawValue", "string"),
+                attribute("Autowire", php_array!["bar"]),
+            ),
+            with(
+                p("escapedRawValue", "string"),
+                attribute("Autowire", php_array!["@@bar"]),
+            ),
+            with(
+                p("customAutowire", "string"),
+                AttributeMetadata {
+                    class: c("CustomAutowire"),
+                    arguments: php_array!["some.parameter"],
+                },
+            ),
+            with(
+                p("invalid", "?stdClass").with_default(Value::Null),
+                attribute("Autowire", php_array!["service" => "invalid.id"]),
+            ),
+        ])),
+        &[
+            "service",
+            "expression",
+            "value",
+            "nullableValue",
+            "serviceAsValue",
+            "expressionAsValue",
+            "rawValue",
+            "escapedRawValue",
+            "customAutowire",
+            "invalid",
+        ],
+    ));
     add(constructed(
         k("AutowireAttributeNullFallback").with_method(ctor(vec![
             with(
@@ -2203,6 +2284,87 @@ fn testAutowireDefaultValueParametersLike() {
     assert!(
         Value::from("%%not%%one%%parameter%%here%%").identical(&argument(&container, "foo", 0))
     );
+}
+
+/// `new TypedReference($id, 'stdClass', $behavior, attributes: [new
+/// Autowire(service: $id)])`.
+fn autowired_std_class(id: &str, behavior: InvalidBehavior) -> Value {
+    Value::from(Reference::typed(
+        id,
+        "stdClass",
+        behavior,
+        None,
+        PhpArray::list([object(attribute("Autowire", php_array!["service" => id]))]),
+    ))
+}
+
+#[test]
+fn testAutowireAttribute() {
+    let mut container = container();
+
+    container
+        .register(&c("AutowireAttribute"), None)
+        .unwrap()
+        .set_autowired(true)
+        .set_public(true);
+
+    container.register("some.id", Some("stdClass")).unwrap();
+    container.set_parameter("some.parameter", "foo").unwrap();
+    container
+        .set_parameter("null.parameter", Value::Null)
+        .unwrap();
+
+    resolve_classes(&mut container);
+    autowire(&mut container).unwrap();
+
+    let id = c("AutowireAttribute");
+    assert_eq!(10, arguments(&container, &id).len());
+    assert_equals(
+        autowired_std_class("some.id", InvalidBehavior::Exception),
+        argument(&container, &id, 0),
+    );
+    assert_equals(
+        Expression::object("parameter('some.parameter')"),
+        argument(&container, &id, 1),
+    );
+    assert!(Value::from("foo/bar").identical(&argument(&container, &id, 2)));
+    assert!(argument(&container, &id, 3).is_null());
+    assert_equals(
+        autowired_std_class("some.id", InvalidBehavior::Exception),
+        argument(&container, &id, 4),
+    );
+    assert_equals(
+        Expression::object("parameter('some.parameter')"),
+        argument(&container, &id, 5),
+    );
+    assert!(Value::from("bar").identical(&argument(&container, &id, 6)));
+    assert!(Value::from("@bar").identical(&argument(&container, &id, 7)));
+    assert!(Value::from("foo").identical(&argument(&container, &id, 8)));
+    assert_equals(
+        autowired_std_class("invalid.id", InvalidBehavior::Null),
+        argument(&container, &id, 9),
+    );
+
+    container.compile(false).unwrap();
+
+    let service = container
+        .get(&id, InvalidBehavior::Exception)
+        .unwrap()
+        .unwrap();
+    let is_std_class = |name: &str| {
+        property(&service, name)
+            .as_object()
+            .map(|o| o.class().to_owned())
+    };
+    assert_eq!(Some("stdClass".to_owned()), is_std_class("service"));
+    assert!(Value::from("foo").identical(&property(&service, "expression")));
+    assert!(Value::from("foo/bar").identical(&property(&service, "value")));
+    assert_eq!(Some("stdClass".to_owned()), is_std_class("serviceAsValue"));
+    assert!(Value::from("foo").identical(&property(&service, "expressionAsValue")));
+    assert!(Value::from("bar").identical(&property(&service, "rawValue")));
+    assert!(Value::from("@bar").identical(&property(&service, "escapedRawValue")));
+    assert!(Value::from("foo").identical(&property(&service, "customAutowire")));
+    assert!(property(&service, "invalid").is_null());
 }
 
 #[test]
