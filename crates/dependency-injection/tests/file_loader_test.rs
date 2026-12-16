@@ -2,16 +2,13 @@
 //! 9b34cad8. Names and assertions are PHPUnit's; a data provider's rows
 //! run in a loop. `TestFileLoader` is a Rust loader embedding
 //! `FileLoader`. Fixture classes are class metadata
-//! (`loader_support::registry()`, plus `PrototypeTaggedPriority` here).
+//! (`loader_support::registry()`, plus `PrototypeTaggedPriority` and
+//! `PrototypeAutoconfigure` here).
 //! `assertSame()` of two objects compares handles. Tests skip, with a
 //! note, when `upstream/` is not fetched.
 //!
-//! Not ported, by reason:
-//!
-//! - needs `PhpFileLoader` (not ported): testImportWithGlobPattern
-//! - needs PHP object creation (`$container->get()` of a definition):
-//!   testRegisterClassesDoesNotDuplicateAutoconfigurationFromAbstractTypes,
-//!   testRegisterClassesTwiceDoesNotDuplicateAutoconfigurationFromAbstractTypes
+//! testImportWithGlobPattern's `php/services2.php` is ported as a Rust
+//! function, registered on the `PhpFileLoader` under its path.
 //!
 //! Upstream: symfony/dependency-injection Tests/Loader/FileLoaderTest.php
 #![allow(
@@ -28,16 +25,22 @@ use loader_support::{attr, f};
 use php_value::vectors::phpunit_equals;
 use php_value::{Key, PhpArray, Value, php_array};
 use symfony_config::loader::{
-    FileLoader as BaseFileLoader, LoaderInterface, LoaderResolverInterface,
+    FileLoader as BaseFileLoader, LoaderInterface, LoaderResolver, LoaderResolverInterface,
 };
 use symfony_config::{Error as ConfigError, FileLocator};
 use symfony_dependency_injection::argument::{BoundArgument, IteratorArgument};
-use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry};
+use symfony_dependency_injection::class_metadata::{
+    ClassMetadata, ClassRegistry, MethodMetadata, ParameterMetadata,
+};
 use symfony_dependency_injection::compiler::{
     CompilerPassInterface, RegisterAutoconfigureAttributesPass,
 };
-use symfony_dependency_injection::loader::{FileLoader, SharedContainer, shared};
-use symfony_dependency_injection::{ContainerBuilder, Definition, Error, Reference};
+use symfony_dependency_injection::loader::{
+    FileLoader, IgnoreErrors, PhpFile, PhpFileLoader, Returned, SharedContainer, YamlFileLoader,
+    shared,
+};
+use symfony_dependency_injection::object::downcast;
+use symfony_dependency_injection::{ContainerBuilder, Definition, Error, Reference, ServiceObject};
 
 use crate::loader_support;
 
@@ -129,6 +132,42 @@ fn classes() -> Arc<ClassRegistry> {
         )];
         r.add_class(handler);
     }
+    // Fixtures/PrototypeAutoconfigure.
+    let interface = f("PrototypeAutoconfigure\\AutoconfiguredInterface");
+    let mut autoconfigured_interface = ClassMetadata::interface(&interface);
+    autoconfigured_interface.attributes = vec![attr(
+        "Autoconfigure",
+        php_array![
+            "tags" => php_array!["prototype_autoconfigure"],
+            "calls" => php_array![php_array!["addCall" => php_array!["from_interface"]]],
+        ],
+    )];
+    r.add_class(autoconfigured_interface);
+    let service = f("PrototypeAutoconfigure\\AutoconfiguredService");
+    let class = service.clone();
+    r.add_class(
+        ClassMetadata::class(&service)
+            .with_interfaces(&[&interface])
+            .with_method(
+                MethodMetadata::public("addCall")
+                    .with_parameters(vec![ParameterMetadata::new("value", Some("string"))])
+                    .with_return_type("void"),
+            )
+            .with_constructor(move |_| {
+                Ok(ServiceObject::new(&class)
+                    .with_property("calls", Value::Array(PhpArray::new()))
+                    // $this->calls[] = $value;
+                    .method("addCall", |this, arguments| {
+                        let Some(Value::Array(mut calls)) = this.property("calls") else {
+                            return Ok(Value::Null);
+                        };
+                        let _ = calls.push(arguments.first().cloned().unwrap_or_default());
+                        this.set_property("calls", Value::Array(calls));
+                        Ok(Value::Null)
+                    })
+                    .into_value())
+            }),
+    );
     r.add_class(ClassMetadata::class("ArrayObject"));
     r.add_class(ClassMetadata::class("stdClass"));
     Arc::new(r)
@@ -999,4 +1038,176 @@ fn testRegisterClassesWithStaticConstructor() {
         &container,
         &proto("StaticConstructor\\PrototypeStaticConstructor")
     ));
+}
+
+const AUTOCONFIGURE_NS: &str =
+    "Symfony\\Component\\DependencyInjection\\Tests\\Fixtures\\PrototypeAutoconfigure\\";
+
+/// `(new Definition())->setAutoconfigured(true)->setPublic(true)`.
+fn public_autoconfigured() -> Definition {
+    let definition = autoconfigured();
+    definition.set_public(true);
+    definition
+}
+
+/// `$container->get(AutoconfiguredService::class)->calls`.
+fn autoconfigured_service_calls(container: &SharedContainer) -> Value {
+    let service = container
+        .lock()
+        .unwrap()
+        .get(
+            &f("PrototypeAutoconfigure\\AutoconfiguredService"),
+            symfony_dependency_injection::InvalidBehavior::Exception,
+        )
+        .unwrap()
+        .unwrap();
+    downcast::<ServiceObject>(&service)
+        .unwrap()
+        .property("calls")
+        .unwrap()
+}
+
+#[test]
+fn testRegisterClassesDoesNotDuplicateAutoconfigurationFromAbstractTypes() {
+    let Some((container, loader)) = set_up(None) else {
+        return;
+    };
+
+    loader
+        .register_classes(
+            &public_autoconfigured(),
+            AUTOCONFIGURE_NS,
+            "PrototypeAutoconfigure/*",
+            Value::Null,
+        )
+        .unwrap();
+
+    container.lock().unwrap().compile(false).unwrap();
+
+    let definition = definition(
+        &container,
+        &f("PrototypeAutoconfigure\\AutoconfiguredService"),
+    );
+    let calls = definition.method_calls();
+    assert_eq!(1, calls.len());
+    let Some(Value::Array(call)) = calls.get(&Key::Int(0)) else {
+        panic!("no method call");
+    };
+    assert!(Value::from("addCall").identical(&at(call, 0)));
+    assert!(
+        Value::Array(php_array![PhpArray::new()])
+            .identical(&Value::Array(definition.tag("prototype_autoconfigure")))
+    );
+    assert!(
+        Value::Array(php_array!["from_interface"])
+            .identical(&autoconfigured_service_calls(&container))
+    );
+}
+
+#[test]
+fn testRegisterClassesTwiceDoesNotDuplicateAutoconfigurationFromAbstractTypes() {
+    let Some((container, loader)) = set_up(None) else {
+        return;
+    };
+
+    for _load in [1, 2] {
+        loader
+            .register_classes(
+                &public_autoconfigured(),
+                AUTOCONFIGURE_NS,
+                "PrototypeAutoconfigure/*",
+                Value::Null,
+            )
+            .unwrap();
+    }
+
+    container.lock().unwrap().compile(false).unwrap();
+
+    assert_eq!(
+        1,
+        definition(
+            &container,
+            &f("PrototypeAutoconfigure\\AutoconfiguredService")
+        )
+        .method_calls()
+        .len()
+    );
+    assert!(
+        Value::Array(php_array!["from_interface"])
+            .identical(&autoconfigured_service_calls(&container))
+    );
+}
+
+/// Fixtures/php/services2.php.
+fn services2() -> PhpFile {
+    PhpFile::new(|scope| {
+        let mut container = scope.container.lock().unwrap();
+        container.set_parameter("a_string", "a string")?;
+        container.set_parameter("foo", "bar")?;
+        container.set_parameter("values", Value::Array(PhpArray::new()))?;
+        container.set_parameter("mixedcase", Value::Array(PhpArray::new()))?;
+        container.set_parameter("constant", "\n")?;
+        Ok(Returned::Nothing)
+    })
+}
+
+#[test]
+fn testImportWithGlobPattern() {
+    let Some(fixtures) = loader_support::fixtures() else {
+        return;
+    };
+    // self::$fixturesPath: Tests/.
+    let fixtures_path = fixtures.strip_suffix("/Fixtures").unwrap().to_owned();
+    let mut container = ContainerBuilder::new();
+    container.set_class_registry(classes());
+    let container = shared(container);
+    let loader = TestFileLoader::new(container.clone(), &fixtures_path, None);
+
+    let php = PhpFileLoader::new(
+        container.clone(),
+        Arc::new(FileLocator::new([format!("{fixtures_path}/php")])),
+        None,
+        false,
+    );
+    php.register(&format!("{fixtures}/php/services2.php"), services2());
+    let resolver = LoaderResolver::new(vec![
+        php,
+        YamlFileLoader::new(
+            container.clone(),
+            Arc::new(FileLocator::new([format!("{fixtures_path}/yaml")])),
+            None,
+            false,
+        ),
+    ]);
+
+    loader.set_resolver(resolver);
+    loader
+        .file
+        .import(
+            &Value::from("{F}ixtures/{php,yaml}/services2.{php,yml}"),
+            None,
+            IgnoreErrors::Bool(false),
+            None,
+            &Value::Null,
+        )
+        .unwrap();
+
+    let actual = container.lock().unwrap().get_parameter_bag().all().clone();
+    let expected_keys = [
+        "a_string",
+        "foo",
+        "values",
+        "mixedcase",
+        "constant",
+        "bar",
+        "escape",
+        "foo_bar",
+    ];
+
+    assert_equals(
+        Value::Array(PhpArray::list(expected_keys.map(Value::from))),
+        Value::Array(PhpArray::list(actual.keys().map(|k| {
+            Value::from(String::from_utf8_lossy(&k.bytes()).into_owned())
+        }))),
+    );
 }
