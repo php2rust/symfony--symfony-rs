@@ -69,6 +69,7 @@ mod glob_file_loader_test;
 mod graphviz_dumper_test;
 mod ini_file_loader_test;
 mod inline_service_definitions_pass_test;
+mod integration_test;
 mod kernel_file_locator_test;
 mod loader_resolver_test;
 mod merge_extension_configuration_pass_test;
