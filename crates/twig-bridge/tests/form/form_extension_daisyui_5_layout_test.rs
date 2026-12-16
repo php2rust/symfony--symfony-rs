@@ -4,9 +4,6 @@
 //!
 //! Generated from the PHP tests by a converter.
 //!
-//! Pending: `testLabelOnForm` (`DateType`), `testWeekSingleText` and `testWeekSingleTextNoHtml5` (`WeekType`), and the inherited tests of form types that are not
-//! ported yet.
-//!
 //! Upstream: symfony/twig-bridge Tests/Extension/FormExtensionDaisyUi5LayoutTest.php
 
 use php_value::{PhpArray, Value, php_array};
@@ -1024,4 +1021,222 @@ fn testHelpWithTranslatableMessage() {
 #[test]
 fn testSubmitFormNoValidate() {
     abstract_layout_test_case::testSubmitFormNoValidate(&case());
+}
+
+#[test]
+fn testBirthDay() {
+    abstract_layout_test_case::testBirthDay(&case());
+}
+
+#[test]
+fn testBirthDayWithPlaceholder() {
+    abstract_layout_test_case::testBirthDayWithPlaceholder(&case());
+}
+
+#[test]
+fn testDateChoice() {
+    abstract_layout_test_case::testDateChoice(&case());
+}
+
+#[test]
+fn testDateChoiceWithPlaceholderGlobal() {
+    abstract_layout_test_case::testDateChoiceWithPlaceholderGlobal(&case());
+}
+
+#[test]
+fn testDateChoiceWithPlaceholderOnYear() {
+    abstract_layout_test_case::testDateChoiceWithPlaceholderOnYear(&case());
+}
+
+#[test]
+fn testDateErrorBubbling() {
+    abstract_layout_test_case::testDateErrorBubbling(&case());
+}
+
+#[test]
+fn testDateSingleText() {
+    abstract_layout_test_case::testDateSingleText(&case());
+}
+
+#[test]
+fn testDateText() {
+    abstract_layout_test_case::testDateText(&case());
+}
+
+#[test]
+fn testDateTime() {
+    abstract_layout_test_case::testDateTime(&case());
+}
+
+#[test]
+fn testDateTimeSingleText() {
+    abstract_layout_test_case::testDateTimeSingleText(&case());
+}
+
+#[test]
+fn testDateTimeWithHourAndMinute() {
+    abstract_layout_test_case::testDateTimeWithHourAndMinute(&case());
+}
+
+#[test]
+fn testDateTimeWithPlaceholderGlobal() {
+    abstract_layout_test_case::testDateTimeWithPlaceholderGlobal(&case());
+}
+
+#[test]
+fn testDateTimeWithSeconds() {
+    abstract_layout_test_case::testDateTimeWithSeconds(&case());
+}
+
+#[test]
+fn testDateTimeWithWidgetSingleText() {
+    abstract_layout_test_case::testDateTimeWithWidgetSingleText(&case());
+}
+
+#[test]
+fn testHelpWithTranslatableInterface() {
+    abstract_layout_test_case::testHelpWithTranslatableInterface(&case());
+}
+
+#[test]
+fn testInteger() {
+    abstract_layout_test_case::testInteger(&case());
+}
+
+#[test]
+fn testIntegerTypeWithGroupingRendersAsTextInput() {
+    abstract_layout_test_case::testIntegerTypeWithGroupingRendersAsTextInput(&case());
+}
+
+#[test]
+fn testLabelOnForm() {
+    let c = &case();
+    let form = c
+        .factory
+        .create_named(
+            "name",
+            "Symfony\\Component\\Form\\Extension\\Core\\Type\\DateType",
+            Value::Null,
+            php_array!["widget" => "choice"],
+        )
+        .unwrap();
+    let view = form.create_view(None).unwrap();
+    c.render_widget(&view, php_array!["label" => "foo"])
+        .unwrap();
+    let html = c.render_label(&view, Value::Null, PhpArray::new()).unwrap();
+    c.assert_matches_xpath(
+        &html,
+        "/label\n    [@class=\"label required\"]\n    [.=\"[trans]Name[/trans]\"]\n",
+        1,
+    );
+}
+
+#[test]
+fn testMoney() {
+    abstract_layout_test_case::testMoney(&case());
+}
+
+#[test]
+fn testNumber() {
+    abstract_layout_test_case::testNumber(&case());
+}
+
+#[test]
+fn testPercent() {
+    abstract_layout_test_case::testPercent(&case());
+}
+
+#[test]
+fn testPercentCustomSymbol() {
+    abstract_layout_test_case::testPercentCustomSymbol(&case());
+}
+
+#[test]
+fn testPercentNoSymbol() {
+    abstract_layout_test_case::testPercentNoSymbol(&case());
+}
+
+#[test]
+fn testRenderNumberWithHtml5NumberType() {
+    abstract_layout_test_case::testRenderNumberWithHtml5NumberType(&case());
+}
+
+#[test]
+fn testRenderNumberWithHtml5NumberTypeAndStepAttribute() {
+    abstract_layout_test_case::testRenderNumberWithHtml5NumberTypeAndStepAttribute(&case());
+}
+
+#[test]
+fn testTime() {
+    abstract_layout_test_case::testTime(&case());
+}
+
+#[test]
+fn testTimeErrorBubbling() {
+    abstract_layout_test_case::testTimeErrorBubbling(&case());
+}
+
+#[test]
+fn testTimeSingleText() {
+    abstract_layout_test_case::testTimeSingleText(&case());
+}
+
+#[test]
+fn testTimeText() {
+    abstract_layout_test_case::testTimeText(&case());
+}
+
+#[test]
+fn testTimeWithPlaceholderGlobal() {
+    abstract_layout_test_case::testTimeWithPlaceholderGlobal(&case());
+}
+
+#[test]
+fn testTimeWithPlaceholderOnYear() {
+    abstract_layout_test_case::testTimeWithPlaceholderOnYear(&case());
+}
+
+#[test]
+fn testTimeWithSeconds() {
+    abstract_layout_test_case::testTimeWithSeconds(&case());
+}
+
+#[test]
+fn testWeekChoices() {
+    abstract_layout_test_case::testWeekChoices(&case());
+}
+
+#[test]
+fn testWeekSingleText() {
+    let c = &case();
+    let form = c
+        .factory
+        .create_named(
+            "holidays",
+            "Symfony\\Component\\Form\\Extension\\Core\\Type\\WeekType",
+            Value::from("1970-W01"),
+            php_array!["input" => "string", "widget" => "single_text"],
+        )
+        .unwrap();
+    c.assert_widget_matches_xpath(&form.create_view(None).unwrap(), &php_array!["attr" => php_array!["class" => "my&class"]], "/input\n    [@type=\"week\"]\n    [@name=\"holidays\"]\n    [contains(@class, \"my&class\")]\n    [@value=\"1970-W01\"]\n").unwrap();
+}
+
+#[test]
+fn testWeekSingleTextNoHtml5() {
+    let c = &case();
+    let form = c
+        .factory
+        .create_named(
+            "holidays",
+            "Symfony\\Component\\Form\\Extension\\Core\\Type\\WeekType",
+            Value::from("1970-W01"),
+            php_array!["input" => "string", "widget" => "single_text", "html5" => false],
+        )
+        .unwrap();
+    c.assert_widget_matches_xpath(&form.create_view(None).unwrap(), &php_array!["attr" => php_array!["class" => "my&class"]], "/input\n    [@type=\"text\"]\n    [@name=\"holidays\"]\n    [contains(@class, \"my&class\")]\n    [@value=\"1970-W01\"]\n").unwrap();
+}
+
+#[test]
+fn testWeekText() {
+    abstract_layout_test_case::testWeekText(&case());
 }

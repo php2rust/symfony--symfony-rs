@@ -7,6 +7,7 @@
 //!
 //! Upstream: symfony/translation-contracts TranslatorInterface.php LocaleAwareInterface.php TranslatableInterface.php
 
+pub mod translatable_object;
 pub mod translator_object;
 pub mod translator_trait;
 

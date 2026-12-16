@@ -4,13 +4,9 @@
 //! Generated from the PHP tests by a converter, with the tests it cannot
 //! convert written by hand.
 //!
-//! Not here (pending): the tests of the form types that are not ported
-//! yet (`DateType`, `DateIntervalType`, `DateTimeType`, `BirthdayType`,
-//! `TimeType`, `WeekType`, `IntegerType`, `NumberType`, `PercentType`,
-//! `MoneyType`).
-//!
 //! Upstream: symfony/twig-bridge Tests/Extension/AbstractBootstrap4LayoutTestCase.php
 
+use php_intl_format::NumberFormatter;
 use php_value::{PhpArray, Value, php_array};
 use symfony_form::callable::Callable;
 use symfony_form::form_error::FormError;
@@ -594,4 +590,157 @@ pub fn testRangeWithMinMaxValues(c: &Case) {
         )
         .unwrap();
     c.assert_widget_matches_xpath(&form.create_view(None).unwrap(), &php_array!["attr" => php_array!["class" => "my&class"]], "/input\n    [@type=\"range\"]\n    [@name=\"name\"]\n    [@value=\"42\"]\n    [@min=\"5\"]\n    [@max=\"57\"]\n    [@class=\"my&class form-control-range\"]\n").unwrap();
+}
+
+pub fn testLabelOnForm(c: &Case) {
+    let form = c
+        .factory
+        .create_named(
+            "name",
+            "Symfony\\Component\\Form\\Extension\\Core\\Type\\DateType",
+            Value::Null,
+            php_array!["widget" => "choice"],
+        )
+        .unwrap();
+    let view = form.create_view(None).unwrap();
+    c.render_widget(&view, php_array!["label" => "foo"])
+        .unwrap();
+    let html = c.render_label(&view, Value::Null, PhpArray::new()).unwrap();
+    c.assert_matches_xpath(
+        &html,
+        "/legend\n    [@class=\"col-form-label required\"]\n    [.=\"[trans]Name[/trans]\"]\n",
+        1,
+    );
+}
+
+pub fn testMoney(c: &Case) {
+    let form = c
+        .factory
+        .create_named(
+            "name",
+            "Symfony\\Component\\Form\\Extension\\Core\\Type\\MoneyType",
+            Value::from(1234.56_f64),
+            php_array!["currency" => "EUR"],
+        )
+        .unwrap();
+    c.assert_widget_matches_xpath(&form.create_view(None).unwrap(), &php_array!["id" => "my&id", "attr" => php_array!["class" => "my&class"]], "/div\n    [@class=\"input-group \"]\n    [\n        ./div\n            [@class=\"input-group-prepend\"]\n            [\n                ./span\n                    [@class=\"input-group-text\"]\n                    [contains(.., \"€\")]\n            ]\n        /following-sibling::input\n            [@id=\"my&id\"]\n            [@type=\"text\"]\n            [@name=\"name\"]\n            [@class=\"my&class form-control\"]\n            [@value=\"1234.56\"]\n    ]\n").unwrap();
+}
+
+pub fn testPercent(c: &Case) {
+    let form = c
+        .factory
+        .create_named(
+            "name",
+            "Symfony\\Component\\Form\\Extension\\Core\\Type\\PercentType",
+            Value::from(0.1_f64),
+            php_array!["rounding_mode" => i64::from(NumberFormatter::ROUND_CEILING)],
+        )
+        .unwrap();
+    c.assert_widget_matches_xpath(&form.create_view(None).unwrap(), &php_array!["id" => "my&id", "attr" => php_array!["class" => "my&class"]], "/div\n    [@class=\"input-group\"]\n    [\n        ./input\n            [@id=\"my&id\"]\n            [@type=\"text\"]\n            [@name=\"name\"]\n            [@class=\"my&class form-control\"]\n            [@value=\"10\"]\n            /following-sibling::div\n                [@class=\"input-group-append\"]\n                [\n                    ./span\n                    [@class=\"input-group-text\"]\n                    [contains(.., \"%\")]\n                ]\n    ]\n").unwrap();
+}
+
+pub fn testPercentNoSymbol(c: &Case) {
+    let form = c.factory.create_named("name", "Symfony\\Component\\Form\\Extension\\Core\\Type\\PercentType", Value::from(0.1_f64), php_array!["symbol" => false, "rounding_mode" => i64::from(NumberFormatter::ROUND_CEILING)]).unwrap();
+    c.assert_widget_matches_xpath(&form.create_view(None).unwrap(), &php_array!["id" => "my&id", "attr" => php_array!["class" => "my&class"]], "/input\n    [@id=\"my&id\"]\n    [@type=\"text\"]\n    [@name=\"name\"]\n    [@class=\"my&class form-control\"]\n    [@value=\"10\"]\n").unwrap();
+}
+
+pub fn testPercentCustomSymbol(c: &Case) {
+    let form = c.factory.create_named("name", "Symfony\\Component\\Form\\Extension\\Core\\Type\\PercentType", Value::from(0.1_f64), php_array!["symbol" => "‱", "rounding_mode" => i64::from(NumberFormatter::ROUND_CEILING)]).unwrap();
+    c.assert_widget_matches_xpath(&form.create_view(None).unwrap(), &php_array!["id" => "my&id", "attr" => php_array!["class" => "my&class"]], "/div\n    [@class=\"input-group\"]\n    [\n        ./input\n            [@id=\"my&id\"]\n            [@type=\"text\"]\n            [@name=\"name\"]\n            [@class=\"my&class form-control\"]\n            [@value=\"10\"]\n            /following-sibling::div\n                [@class=\"input-group-append\"]\n                [\n                    ./span\n                    [@class=\"input-group-text\"]\n                    [contains(.., \"‱\")]\n                ]\n    ]\n").unwrap();
+}
+
+pub fn testDateTimeWithError(c: &Case) {
+    let form = c
+        .factory
+        .create_named(
+            "name",
+            "Symfony\\Component\\Form\\Extension\\Core\\Type\\DateTimeType",
+            Value::Null,
+            php_array!["input" => "string", "with_seconds" => false, "widget" => "choice"],
+        )
+        .unwrap();
+    form.submit(Value::from(php_array!["date" => php_array!["year" => "2018", "month" => "2", "day" => "3"], "time" => php_array!["hour" => "4", "minute" => "5"]]), true).unwrap();
+    form.add_error(FormError::message("[trans]Error![/trans]"))
+        .unwrap();
+    c.assert_widget_matches_xpath(
+        &form.create_view(None).unwrap(),
+        &php_array!["attr" => php_array!["class" => "my&class"]],
+        "/div\n    [@class=\"my&class is-invalid form-inline\"]\n    [count(.//select)=5]\n",
+    )
+    .unwrap();
+}
+
+pub fn testDateWithError(c: &Case) {
+    let form = c
+        .factory
+        .create_named(
+            "name",
+            "Symfony\\Component\\Form\\Extension\\Core\\Type\\DateType",
+            Value::Null,
+            php_array!["widget" => "choice"],
+        )
+        .unwrap();
+    form.submit(
+        Value::from(php_array!["year" => "2018", "month" => "2", "day" => "3"]),
+        true,
+    )
+    .unwrap();
+    form.add_error(FormError::message("[trans]Error![/trans]"))
+        .unwrap();
+    c.assert_widget_matches_xpath(
+        &form.create_view(None).unwrap(),
+        &php_array!["attr" => php_array!["class" => "my&class"]],
+        "/div\n    [@class=\"my&class is-invalid form-inline\"]\n    [count(.//select)=3]\n",
+    )
+    .unwrap();
+}
+
+pub fn testTimeWithError(c: &Case) {
+    let form = c
+        .factory
+        .create_named(
+            "name",
+            "Symfony\\Component\\Form\\Extension\\Core\\Type\\TimeType",
+            Value::Null,
+            php_array!["widget" => "choice"],
+        )
+        .unwrap();
+    form.submit(
+        Value::from(php_array!["hour" => "4", "minute" => "5"]),
+        true,
+    )
+    .unwrap();
+    form.add_error(FormError::message("[trans]Error![/trans]"))
+        .unwrap();
+    c.assert_widget_matches_xpath(
+        &form.create_view(None).unwrap(),
+        &php_array!["attr" => php_array!["class" => "my&class"]],
+        "/div\n    [@class=\"my&class is-invalid form-inline\"]\n    [count(.//select)=2]\n",
+    )
+    .unwrap();
+}
+
+pub fn testDateIntervalWithError(c: &Case) {
+    let form = c
+        .factory
+        .create_named(
+            "name",
+            "Symfony\\Component\\Form\\Extension\\Core\\Type\\DateIntervalType",
+            Value::Null,
+            PhpArray::new(),
+        )
+        .unwrap();
+    form.submit(
+        Value::from(php_array!["years" => "1", "months" => "2", "days" => "3"]),
+        true,
+    )
+    .unwrap();
+    form.add_error(FormError::message("[trans]Error![/trans]"))
+        .unwrap();
+    c.assert_widget_matches_xpath(
+        &form.create_view(None).unwrap(),
+        &php_array!["attr" => php_array!["class" => "my&class"]],
+        "/div\n    [@class=\"my&class is-invalid form-inline\"]\n    [count(.//select)=3]\n",
+    )
+    .unwrap();
 }

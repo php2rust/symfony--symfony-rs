@@ -4,11 +4,6 @@
 //! Generated from the PHP tests by a converter, with the tests it cannot
 //! convert written by hand.
 //!
-//! Not here (pending): the tests of the form types that are not ported
-//! yet (`DateType`, `DateIntervalType`, `DateTimeType`, `BirthdayType`,
-//! `TimeType`, `WeekType`, `IntegerType`, `NumberType`, `PercentType`,
-//! `MoneyType`).
-//!
 //! Upstream: symfony/twig-bridge Tests/Extension/AbstractBootstrap5HorizontalLayoutTestCase.php
 
 use php_value::{PhpArray, Value, php_array};
@@ -287,4 +282,21 @@ pub fn testFloatingLabel(c: &Case) {
         .render_row(&form.create_view(None).unwrap(), PhpArray::new())
         .unwrap();
     c.assert_matches_xpath(&html, "/div\n    [@class=\"mb-3 row\"]\n    [\n        ./div\n            [@class=\"col-sm-2\"]\n        /following-sibling::div\n            [@class=\"col-sm-10\"]\n            [\n                ./div\n                    [@class=\"form-floating\"]\n                    [\n                        ./input\n                            [@id=\"name\"]\n                            [@placeholder=\"[trans]name[/trans]\"]\n                        /following-sibling::label\n                            [@for=\"name\"]\n                    ]\n            ]\n    ]\n", 1);
+}
+
+pub fn testLabelOnForm(c: &Case) {
+    let form = c
+        .factory
+        .create_named(
+            "name",
+            "Symfony\\Component\\Form\\Extension\\Core\\Type\\DateType",
+            Value::Null,
+            php_array!["widget" => "choice"],
+        )
+        .unwrap();
+    let view = form.create_view(None).unwrap();
+    c.render_widget(&view, php_array!["label" => "foo"])
+        .unwrap();
+    let html = c.render_label(&view, Value::Null, PhpArray::new()).unwrap();
+    c.assert_matches_xpath(&html, "/legend\n    [@class=\"col-form-label col-sm-2 required\"]\n    [.=\"[trans]Name[/trans]\"]\n", 1);
 }

@@ -22,6 +22,7 @@ pub mod extension;
 pub mod form;
 pub mod mime;
 mod php;
+mod php_strings;
 pub mod service;
 pub mod undefined_callable_handler;
 

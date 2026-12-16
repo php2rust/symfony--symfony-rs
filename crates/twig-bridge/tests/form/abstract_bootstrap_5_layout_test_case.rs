@@ -4,21 +4,17 @@
 //! Generated from the PHP tests by a converter, with the tests it cannot
 //! convert written by hand.
 //!
-//! Not here (pending): the tests of the form types that are not ported
-//! yet (`DateType`, `DateIntervalType`, `DateTimeType`, `BirthdayType`,
-//! `TimeType`, `WeekType`, `IntegerType`, `NumberType`, `PercentType`,
-//! `MoneyType`).
-//!
 //! Skipped upstream (n/a), so not here: `testErrors`, `testErrorWithNoLabel`,
 //! `testFileLabelIdNotDuplicated` and `testFileWithPlaceholder`.
 //!
 //! Upstream: symfony/twig-bridge Tests/Extension/AbstractBootstrap5LayoutTestCase.php
 
+use php_intl_format::NumberFormatter;
 use php_value::{PhpArray, Value, php_array};
 use symfony_form::form_error::FormError;
 use symfony_form::form_interface::Child;
 
-use super::form_layout_test_case::{Case, FORM_TYPE};
+use super::form_layout_test_case::{Case, FORM_TYPE, this_year};
 
 pub fn testRow(c: &Case) {
     let form = {
@@ -677,6 +673,300 @@ pub fn testSingleChoiceRequiredWithPlaceholder(c: &Case) {
         &format!(
             "/select\n    [@name=\"name\"]\n    [@class=\"my&class form-select\"]\n    [@required=\"required\"]\n    [\n        ./option[@value=\"\"][not(@selected)][not(@disabled)]{placeholder_hidden}[.=\"[trans]Test&Me[/trans]\"]\n        /following-sibling::option[@value=\"&a\"][@selected=\"selected\"][.=\"[trans]Choice&A[/trans]\"]\n        /following-sibling::option[@value=\"&b\"][not(@selected)][.=\"[trans]Choice&B[/trans]\"]\n    ]\n    [count(./option)=3]\n"
         ),
+    )
+    .unwrap();
+}
+
+pub fn testDateTime(c: &Case) {
+    let form = c
+        .factory
+        .create_named(
+            "name",
+            "Symfony\\Component\\Form\\Extension\\Core\\Type\\DateTimeType",
+            Value::from(format!("{}-02-03 04:05:06", this_year())),
+            php_array!["input" => "string", "with_seconds" => false, "widget" => "choice"],
+        )
+        .unwrap();
+    c.assert_widget_matches_xpath(&form.create_view(None).unwrap(), &php_array!["attr" => php_array!["class" => "my&class"]], &format!("/div\n    [@class=\"my&class\"]\n    [\n        ./div\n            [@class=\"visually-hidden\"]\n        /following-sibling::div\n            [@class=\"input-group\"]\n            [\n\n                ./select\n                    [@id=\"name_date_month\"]\n                    [@class=\"form-select\"]\n                    [./option[@value=\"2\"][@selected=\"selected\"]]\n                /following-sibling::select\n                    [@id=\"name_date_day\"]\n                    [@class=\"form-select\"]\n                    [./option[@value=\"3\"][@selected=\"selected\"]]\n                /following-sibling::select\n                    [@id=\"name_date_year\"]\n                    [@class=\"form-select\"]\n                    [./option[@value=\"{}\"][@selected=\"selected\"]]\n            ]\n       /following-sibling::div\n            [@class=\"visually-hidden\"]\n       /following-sibling::div\n            [@class=\"input-group\"]\n            [\n                ./select\n                    [@id=\"name_time_hour\"]\n                    [@class=\"form-select\"]\n                    [./option[@value=\"4\"][@selected=\"selected\"]]\n                /following-sibling::span\n                    [@class=\"input-group-text\"]\n                /following-sibling::select\n                    [@id=\"name_time_minute\"]\n                    [@class=\"form-select\"]\n                    [./option[@value=\"5\"][@selected=\"selected\"]]\n            ]\n    ]\n    [count(.//select)=5]\n", this_year())).unwrap();
+}
+
+pub fn testDateTimeWithPlaceholderGlobal(c: &Case) {
+    let form = c.factory.create_named("name", "Symfony\\Component\\Form\\Extension\\Core\\Type\\DateTimeType", Value::Null, php_array!["input" => "string", "placeholder" => "Change&Me", "required" => false, "widget" => "choice"]).unwrap();
+    c.assert_widget_matches_xpath(&form.create_view(None).unwrap(), &php_array!["attr" => php_array!["class" => "my&class"]], "/div\n    [@class=\"my&class\"]\n    [\n        ./div\n            [@class=\"visually-hidden\"]\n        /following-sibling::div\n            [@class=\"input-group\"]\n            [\n                ./select\n                    [@id=\"name_date_month\"]\n                    [@class=\"form-select\"]\n                    [./option[@value=\"\"][not(@selected)][not(@disabled)][.=\"[trans]Change&Me[/trans]\"]]\n                /following-sibling::select\n                    [@id=\"name_date_day\"]\n                    [@class=\"form-select\"]\n                    [./option[@value=\"\"][not(@selected)][not(@disabled)][.=\"[trans]Change&Me[/trans]\"]]\n                /following-sibling::select\n                    [@id=\"name_date_year\"]\n                    [@class=\"form-select\"]\n                    [./option[@value=\"\"][not(@selected)][not(@disabled)][.=\"[trans]Change&Me[/trans]\"]]\n            ]\n        /following-sibling::div\n            [@class=\"visually-hidden\"]\n        /following-sibling::div\n            [@class=\"input-group\"]\n            [\n                ./select\n                    [@id=\"name_time_hour\"]\n                    [@class=\"form-select\"]\n                    [./option[@value=\"\"][.=\"[trans]Change&Me[/trans]\"]]\n                /following-sibling::span\n                    [@class=\"input-group-text\"]\n                /following-sibling::select\n                    [@id=\"name_time_minute\"]\n                    [@class=\"form-select\"]\n                    [./option[@value=\"\"][.=\"[trans]Change&Me[/trans]\"]]\n            ]\n    ]\n    [count(.//select)=5]\n").unwrap();
+}
+
+pub fn testDateTimeWithHourAndMinute(c: &Case) {
+    let data = php_array!["year" => this_year(), "month" => "2", "day" => "3", "hour" => "4", "minute" => "5"];
+    let form = c
+        .factory
+        .create_named(
+            "name",
+            "Symfony\\Component\\Form\\Extension\\Core\\Type\\DateTimeType",
+            Value::from(data),
+            php_array!["input" => "array", "required" => false, "widget" => "choice"],
+        )
+        .unwrap();
+    c.assert_widget_matches_xpath(&form.create_view(None).unwrap(), &php_array!["attr" => php_array!["class" => "my&class"]], &format!("/div\n    [@class=\"my&class\"]\n    [\n        ./div\n            [@class=\"visually-hidden\"]\n        /following-sibling::div\n            [@class=\"input-group\"]\n            [\n                ./select\n                    [@id=\"name_date_month\"]\n                    [@class=\"form-select\"]\n                    [./option[@value=\"2\"][@selected=\"selected\"]]\n                /following-sibling::select\n                    [@id=\"name_date_day\"]\n                    [@class=\"form-select\"]\n                    [./option[@value=\"3\"][@selected=\"selected\"]]\n                /following-sibling::select\n                    [@id=\"name_date_year\"]\n                    [@class=\"form-select\"]\n                    [./option[@value=\"{}\"][@selected=\"selected\"]]\n            ]\n        /following-sibling::div\n            [@class=\"visually-hidden\"]\n        /following-sibling::div\n            [@class=\"input-group\"]\n            [\n                ./select\n                    [@id=\"name_time_hour\"]\n                    [@class=\"form-select\"]\n                    [./option[@value=\"4\"][@selected=\"selected\"]]\n                /following-sibling::span\n                    [@class=\"input-group-text\"]\n                /following-sibling::select\n                    [@id=\"name_time_minute\"]\n                    [@class=\"form-select\"]\n                    [./option[@value=\"5\"][@selected=\"selected\"]]\n            ]\n    ]\n    [count(.//select)=5]\n", this_year())).unwrap();
+}
+
+pub fn testDateTimeWithSeconds(c: &Case) {
+    let form = c
+        .factory
+        .create_named(
+            "name",
+            "Symfony\\Component\\Form\\Extension\\Core\\Type\\DateTimeType",
+            Value::from(format!("{}-02-03 04:05:06", this_year())),
+            php_array!["input" => "string", "with_seconds" => true, "widget" => "choice"],
+        )
+        .unwrap();
+    c.assert_widget_matches_xpath(&form.create_view(None).unwrap(), &php_array!["attr" => php_array!["class" => "my&class"]], &format!("/div\n    [@class=\"my&class\"]\n    [\n        ./div\n            [@class=\"visually-hidden\"]\n        /following-sibling::div\n            [@class=\"input-group\"]\n            [\n                ./select\n                    [@id=\"name_date_month\"]\n                    [@class=\"form-select\"]\n                    [./option[@value=\"2\"][@selected=\"selected\"]]\n                /following-sibling::select\n                    [@id=\"name_date_day\"]\n                    [@class=\"form-select\"]\n                    [./option[@value=\"3\"][@selected=\"selected\"]]\n                /following-sibling::select\n                    [@id=\"name_date_year\"]\n                    [@class=\"form-select\"]\n                    [./option[@value=\"{}\"][@selected=\"selected\"]]\n            ]\n        /following-sibling::div\n            [@class=\"visually-hidden\"]\n        /following-sibling::div\n            [@class=\"input-group\"]\n            [\n                ./select\n                    [@id=\"name_time_hour\"]\n                    [@class=\"form-select\"]\n                    [./option[@value=\"4\"][@selected=\"selected\"]]\n                /following-sibling::span\n                    [@class=\"input-group-text\"]\n                /following-sibling::select\n                    [@id=\"name_time_minute\"]\n                    [@class=\"form-select\"]\n                    [./option[@value=\"5\"][@selected=\"selected\"]]\n                /following-sibling::span\n                    [@class=\"input-group-text\"]\n                /following-sibling::select\n                    [@id=\"name_time_second\"]\n                    [@class=\"form-select\"]\n                    [./option[@value=\"6\"][@selected=\"selected\"]]\n            ]\n    ]\n    [count(.//select)=6]\n", this_year())).unwrap();
+}
+
+pub fn testDateTimeSingleText(c: &Case) {
+    let form = c.factory.create_named("name", "Symfony\\Component\\Form\\Extension\\Core\\Type\\DateTimeType", Value::from("2011-02-03 04:05:06"), php_array!["input" => "string", "date_widget" => "single_text", "time_widget" => "single_text"]).unwrap();
+    c.assert_widget_matches_xpath(&form.create_view(None).unwrap(), &php_array!["attr" => php_array!["class" => "my&class"]], "/div\n    [@class=\"my&class\"]\n    [\n        ./input\n            [@type=\"date\"]\n            [@id=\"name_date\"]\n            [@name=\"name[date]\"]\n            [@class=\"form-control\"]\n            [@value=\"2011-02-03\"]\n        /following-sibling::input\n            [@type=\"time\"]\n            [@id=\"name_time\"]\n            [@name=\"name[time]\"]\n            [@class=\"form-control\"]\n            [@value=\"04:05\"]\n    ]\n").unwrap();
+}
+
+pub fn testDateChoice(c: &Case) {
+    let form = c
+        .factory
+        .create_named(
+            "name",
+            "Symfony\\Component\\Form\\Extension\\Core\\Type\\DateType",
+            Value::from(format!("{}-02-03", this_year())),
+            php_array!["input" => "string", "widget" => "choice"],
+        )
+        .unwrap();
+    c.assert_widget_matches_xpath(&form.create_view(None).unwrap(), &php_array!["attr" => php_array!["class" => "my&class"]], &format!("/div\n    [@class=\"my&class\"]\n    [\n        ./div\n            [@class=\"input-group\"]\n            [\n                ./select\n                    [@id=\"name_month\"]\n                    [@class=\"form-select\"]\n                    [./option[@value=\"2\"][@selected=\"selected\"]]\n                /following-sibling::select\n                    [@id=\"name_day\"]\n                    [@class=\"form-select\"]\n                    [./option[@value=\"3\"][@selected=\"selected\"]]\n                /following-sibling::select\n                    [@id=\"name_year\"]\n                    [@class=\"form-select\"]\n                    [./option[@value=\"{}\"][@selected=\"selected\"]]\n            ]\n            [count(./select)=3]\n    ]\n", this_year())).unwrap();
+}
+
+pub fn testDateChoiceWithPlaceholderGlobal(c: &Case) {
+    let form = c.factory.create_named("name", "Symfony\\Component\\Form\\Extension\\Core\\Type\\DateType", Value::Null, php_array!["input" => "string", "widget" => "choice", "placeholder" => "Change&Me", "required" => false]).unwrap();
+    c.assert_widget_matches_xpath(&form.create_view(None).unwrap(), &php_array!["attr" => php_array!["class" => "my&class"]], "/div\n    [@class=\"my&class\"]\n    [\n        ./div\n            [@class=\"input-group\"]\n            [\n                ./select\n                    [@id=\"name_month\"]\n                    [@class=\"form-select\"]\n                    [./option[@value=\"\"][not(@selected)][not(@disabled)][.=\"[trans]Change&Me[/trans]\"]]\n                /following-sibling::select\n                    [@id=\"name_day\"]\n                    [@class=\"form-select\"]\n                    [./option[@value=\"\"][not(@selected)][not(@disabled)][.=\"[trans]Change&Me[/trans]\"]]\n                /following-sibling::select\n                    [@id=\"name_year\"]\n                    [@class=\"form-select\"]\n                    [./option[@value=\"\"][not(@selected)][not(@disabled)][.=\"[trans]Change&Me[/trans]\"]]\n            ]\n            [count(./select)=3]\n    ]\n").unwrap();
+}
+
+pub fn testDateChoiceWithPlaceholderOnYear(c: &Case) {
+    let form = c.factory.create_named("name", "Symfony\\Component\\Form\\Extension\\Core\\Type\\DateType", Value::Null, php_array!["input" => "string", "widget" => "choice", "required" => false, "placeholder" => php_array!["year" => "Change&Me"]]).unwrap();
+    c.assert_widget_matches_xpath(&form.create_view(None).unwrap(), &php_array!["attr" => php_array!["class" => "my&class"]], "/div\n    [@class=\"my&class\"]\n    [\n        ./div\n            [@class=\"input-group\"]\n            [\n                ./select\n                    [@id=\"name_month\"]\n                    [@class=\"form-select\"]\n                    [./option[@value=\"1\"]]\n                /following-sibling::select\n                    [@id=\"name_day\"]\n                    [@class=\"form-select\"]\n                    [./option[@value=\"1\"]]\n                /following-sibling::select\n                    [@id=\"name_year\"]\n                    [@class=\"form-select\"]\n                    [./option[@value=\"\"][not(@selected)][not(@disabled)][.=\"[trans]Change&Me[/trans]\"]]\n            ]\n            [count(./select)=3]\n    ]\n").unwrap();
+}
+
+pub fn testDateText(c: &Case) {
+    let form = c
+        .factory
+        .create_named(
+            "name",
+            "Symfony\\Component\\Form\\Extension\\Core\\Type\\DateType",
+            Value::from("2011-02-03"),
+            php_array!["input" => "string", "widget" => "text"],
+        )
+        .unwrap();
+    c.assert_widget_matches_xpath(&form.create_view(None).unwrap(), &php_array!["attr" => php_array!["class" => "my&class"]], "/div\n    [@class=\"my&class\"]\n    [\n        ./div\n            [@class=\"input-group\"]\n            [\n                ./input\n                    [@id=\"name_month\"]\n                    [@type=\"text\"]\n                    [@class=\"form-control\"]\n                    [@value=\"2\"]\n                /following-sibling::input\n                    [@id=\"name_day\"]\n                    [@type=\"text\"]\n                    [@class=\"form-control\"]\n                    [@value=\"3\"]\n                /following-sibling::input\n                    [@id=\"name_year\"]\n                    [@type=\"text\"]\n                    [@class=\"form-control\"]\n                    [@value=\"2011\"]\n            ]\n            [count(./input)=3]\n    ]\n").unwrap();
+}
+
+pub fn testBirthDay(c: &Case) {
+    let form = c
+        .factory
+        .create_named(
+            "name",
+            "Symfony\\Component\\Form\\Extension\\Core\\Type\\BirthdayType",
+            Value::from("2000-02-03"),
+            php_array!["input" => "string", "widget" => "choice"],
+        )
+        .unwrap();
+    c.assert_widget_matches_xpath(&form.create_view(None).unwrap(), &php_array!["attr" => php_array!["class" => "my&class"]], "/div\n    [@class=\"my&class\"]\n    [\n        ./div\n            [@class=\"input-group\"]\n            [\n                ./select\n                    [@id=\"name_month\"]\n                    [@class=\"form-select\"]\n                    [./option[@value=\"2\"][@selected=\"selected\"]]\n                /following-sibling::select\n                    [@id=\"name_day\"]\n                    [@class=\"form-select\"]\n                    [./option[@value=\"3\"][@selected=\"selected\"]]\n                /following-sibling::select\n                    [@id=\"name_year\"]\n                    [@class=\"form-select\"]\n                    [./option[@value=\"2000\"][@selected=\"selected\"]]\n            ]\n            [count(./select)=3]\n    ]\n").unwrap();
+}
+
+pub fn testBirthDayWithPlaceholder(c: &Case) {
+    let form = c.factory.create_named("name", "Symfony\\Component\\Form\\Extension\\Core\\Type\\BirthdayType", Value::from("1950-01-01"), php_array!["input" => "string", "placeholder" => "", "required" => false, "widget" => "choice"]).unwrap();
+    c.assert_widget_matches_xpath(&form.create_view(None).unwrap(), &php_array!["attr" => php_array!["class" => "my&class"]], "/div\n    [@class=\"my&class\"]\n    [\n        ./div\n            [@class=\"input-group\"]\n            [\n                ./select\n                    [@id=\"name_month\"]\n                    [@class=\"form-select\"]\n                    [./option[@value=\"\"][not(@selected)][not(@disabled)][.=\"\"]]\n                    [./option[@value=\"1\"][@selected=\"selected\"]]\n                /following-sibling::select\n                    [@id=\"name_day\"]\n                    [@class=\"form-select\"]\n                    [./option[@value=\"\"][not(@selected)][not(@disabled)][.=\"\"]]\n                    [./option[@value=\"1\"][@selected=\"selected\"]]\n                /following-sibling::select\n                    [@id=\"name_year\"]\n                    [@class=\"form-select\"]\n                    [./option[@value=\"\"][not(@selected)][not(@disabled)][.=\"\"]]\n                    [./option[@value=\"1950\"][@selected=\"selected\"]]\n            ]\n            [count(./select)=3]\n    ]\n").unwrap();
+}
+
+pub fn testMoney(c: &Case) {
+    let form = c
+        .factory
+        .create_named(
+            "name",
+            "Symfony\\Component\\Form\\Extension\\Core\\Type\\MoneyType",
+            Value::from(1234.56_f64),
+            php_array!["currency" => "EUR"],
+        )
+        .unwrap();
+    c.assert_widget_matches_xpath(&form.create_view(None).unwrap(), &php_array!["id" => "my&id", "attr" => php_array!["class" => "my&class"]], "/div\n    [@class=\"input-group \"]\n    [\n        ./span\n            [@class=\"input-group-text\"]\n            [contains(.., \"€\")]\n        /following-sibling::input\n            [@id=\"my&id\"]\n            [@type=\"text\"]\n            [@name=\"name\"]\n            [@class=\"my&class form-control\"]\n            [@value=\"1234.56\"]\n    ]\n").unwrap();
+}
+
+pub fn testPercent(c: &Case) {
+    let form = c
+        .factory
+        .create_named(
+            "name",
+            "Symfony\\Component\\Form\\Extension\\Core\\Type\\PercentType",
+            Value::from(0.1_f64),
+            php_array!["rounding_mode" => i64::from(NumberFormatter::ROUND_CEILING)],
+        )
+        .unwrap();
+    c.assert_widget_matches_xpath(&form.create_view(None).unwrap(), &php_array!["id" => "my&id", "attr" => php_array!["class" => "my&class"]], "/div\n    [@class=\"input-group\"]\n    [\n        ./input\n            [@id=\"my&id\"]\n            [@type=\"text\"]\n            [@name=\"name\"]\n            [@class=\"my&class form-control\"]\n            [@value=\"10\"]\n            /following-sibling::span\n                [@class=\"input-group-text\"]\n                [contains(.., \"%\")]\n    ]\n").unwrap();
+}
+
+pub fn testPercentCustomSymbol(c: &Case) {
+    let form = c.factory.create_named("name", "Symfony\\Component\\Form\\Extension\\Core\\Type\\PercentType", Value::from(0.1_f64), php_array!["symbol" => "‱", "rounding_mode" => i64::from(NumberFormatter::ROUND_CEILING)]).unwrap();
+    c.assert_widget_matches_xpath(&form.create_view(None).unwrap(), &php_array!["id" => "my&id", "attr" => php_array!["class" => "my&class"]], "/div\n    [@class=\"input-group\"]\n    [\n        ./input\n            [@id=\"my&id\"]\n            [@type=\"text\"]\n            [@name=\"name\"]\n            [@class=\"my&class form-control\"]\n            [@value=\"10\"]\n            /following-sibling::span\n                [@class=\"input-group-text\"]\n                [contains(.., \"‱\")]\n    ]\n").unwrap();
+}
+
+pub fn testTime(c: &Case) {
+    let form = c
+        .factory
+        .create_named(
+            "name",
+            "Symfony\\Component\\Form\\Extension\\Core\\Type\\TimeType",
+            Value::from("04:05:06"),
+            php_array!["input" => "string", "with_seconds" => false, "widget" => "choice"],
+        )
+        .unwrap();
+    c.assert_widget_matches_xpath(&form.create_view(None).unwrap(), &php_array!["attr" => php_array!["class" => "my&class"]], "/div\n    [@class=\"my&class\"]\n    [\n        ./div\n            [@class=\"input-group\"]\n            [\n                ./select\n                    [@id=\"name_hour\"]\n                    [@class=\"form-select\"]\n                    [not(@size)]\n                    [./option[@value=\"4\"][@selected=\"selected\"]]\n                /following-sibling::span\n                    [@class=\"input-group-text\"]\n                /following-sibling::select\n                    [@id=\"name_minute\"]\n                    [@class=\"form-select\"]\n                    [not(@size)]\n                    [./option[@value=\"5\"][@selected=\"selected\"]]\n            ]\n            [count(./select)=2]\n    ]\n").unwrap();
+}
+
+pub fn testTimeWithSeconds(c: &Case) {
+    let form = c
+        .factory
+        .create_named(
+            "name",
+            "Symfony\\Component\\Form\\Extension\\Core\\Type\\TimeType",
+            Value::from("04:05:06"),
+            php_array!["input" => "string", "with_seconds" => true, "widget" => "choice"],
+        )
+        .unwrap();
+    c.assert_widget_matches_xpath(&form.create_view(None).unwrap(), &php_array!["attr" => php_array!["class" => "my&class"]], "/div\n    [@class=\"my&class\"]\n    [\n        ./div\n            [@class=\"input-group\"]\n            [\n                ./select\n                    [@id=\"name_hour\"]\n                    [@class=\"form-select\"]\n                    [not(@size)]\n                    [./option[@value=\"4\"][@selected=\"selected\"]]\n                    [count(./option)>23]\n                /following-sibling::span\n                    [@class=\"input-group-text\"]\n                /following-sibling::select\n                    [@id=\"name_minute\"]\n                    [@class=\"form-select\"]\n                    [not(@size)]\n                    [./option[@value=\"5\"][@selected=\"selected\"]]\n                    [count(./option)>59]\n                /following-sibling::span\n                    [@class=\"input-group-text\"]\n                /following-sibling::select\n                    [@id=\"name_second\"]\n                    [@class=\"form-select\"]\n                    [not(@size)]\n                    [./option[@value=\"6\"][@selected=\"selected\"]]\n                    [count(./option)>59]\n            ]\n            [count(./select)=3]\n    ]\n").unwrap();
+}
+
+pub fn testTimeText(c: &Case) {
+    let form = c
+        .factory
+        .create_named(
+            "name",
+            "Symfony\\Component\\Form\\Extension\\Core\\Type\\TimeType",
+            Value::from("04:05:06"),
+            php_array!["input" => "string", "widget" => "text"],
+        )
+        .unwrap();
+    c.assert_widget_matches_xpath(&form.create_view(None).unwrap(), &php_array!["attr" => php_array!["class" => "my&class"]], "/div\n    [@class=\"my&class\"]\n    [\n        ./div\n            [@class=\"input-group\"]\n            [\n                ./input\n                    [@type=\"text\"]\n                    [@id=\"name_hour\"]\n                    [@name=\"name[hour]\"]\n                    [@class=\"form-control\"]\n                    [@value=\"04\"]\n                    [@required=\"required\"]\n                    [not(@size)]\n                /following-sibling::span\n                    [@class=\"input-group-text\"]\n                /following-sibling::input\n                    [@type=\"text\"]\n                    [@id=\"name_minute\"]\n                    [@name=\"name[minute]\"]\n                    [@class=\"form-control\"]\n                    [@value=\"05\"]\n                    [@required=\"required\"]\n                    [not(@size)]\n            ]\n            [count(./input)=2]\n    ]\n").unwrap();
+}
+
+pub fn testTimeWithPlaceholderGlobal(c: &Case) {
+    let form = c.factory.create_named("name", "Symfony\\Component\\Form\\Extension\\Core\\Type\\TimeType", Value::Null, php_array!["input" => "string", "placeholder" => "Change&Me", "required" => false, "widget" => "choice"]).unwrap();
+    c.assert_widget_matches_xpath(&form.create_view(None).unwrap(), &php_array!["attr" => php_array!["class" => "my&class"]], "/div\n    [@class=\"my&class\"]\n    [\n        ./div\n        [@class=\"input-group\"]\n        [\n            ./select\n                [@id=\"name_hour\"]\n                [@class=\"form-select\"]\n                [./option[@value=\"\"][not(@selected)][not(@disabled)][.=\"[trans]Change&Me[/trans]\"]]\n                [count(./option)>24]\n            /following-sibling::span\n                [@class=\"input-group-text\"]\n            /following-sibling::select\n                [@id=\"name_minute\"]\n                [./option[@value=\"\"][not(@selected)][not(@disabled)][.=\"[trans]Change&Me[/trans]\"]]\n                [count(./option)>60]\n        ]\n        [count(./select)=2]\n    ]\n").unwrap();
+}
+
+pub fn testTimeWithPlaceholderOnYear(c: &Case) {
+    let form = c.factory.create_named("name", "Symfony\\Component\\Form\\Extension\\Core\\Type\\TimeType", Value::Null, php_array!["input" => "string", "required" => false, "placeholder" => php_array!["hour" => "Change&Me"], "widget" => "choice"]).unwrap();
+    c.assert_widget_matches_xpath(&form.create_view(None).unwrap(), &php_array!["attr" => php_array!["class" => "my&class"]], "/div\n    [@class=\"my&class\"]\n    [\n        ./div\n            [@class=\"input-group\"]\n            [\n                ./select\n                    [@id=\"name_hour\"]\n                    [@class=\"form-select\"]\n                    [./option[@value=\"\"][not(@selected)][not(@disabled)][.=\"[trans]Change&Me[/trans]\"]]\n                    [count(./option)>24]\n                /following-sibling::span\n                    [@class=\"input-group-text\"]\n                /following-sibling::select\n                    [@id=\"name_minute\"]\n                    [./option[@value=\"1\"]]\n                    [count(./option)>59]\n            ]\n            [count(./select)=2]\n    ]\n").unwrap();
+}
+
+pub fn testWeekChoices(c: &Case) {
+    let data = php_array!["year" => this_year().parse::<i64>().unwrap(), "week" => 1_i64];
+    let form = c
+        .factory
+        .create_named(
+            "name",
+            "Symfony\\Component\\Form\\Extension\\Core\\Type\\WeekType",
+            Value::from(data.clone()),
+            php_array!["input" => "array", "widget" => "choice"],
+        )
+        .unwrap();
+    c.assert_widget_matches_xpath(&form.create_view(None).unwrap(), &php_array!["attr" => php_array!["class" => "my&class"]], &format!("/div\n    [@class=\"my&class\"]\n    [\n        ./select\n            [@id=\"name_year\"]\n            [@class=\"form-select\"]\n            [./option[@value=\"{}\"][@selected=\"selected\"]]\n        /following-sibling::select\n            [@id=\"name_week\"]\n            [@class=\"form-select\"]\n            [./option[@value=\"{}\"][@selected=\"selected\"]]\n    ]\n    [count(.//select)=2]", data.get(&"year".into()).unwrap().to_php_string().unwrap(), data.get(&"week".into()).unwrap().to_php_string().unwrap())).unwrap();
+}
+
+pub fn testDateTimeWithError(c: &Case) {
+    let form = c
+        .factory
+        .create_named(
+            "name",
+            "Symfony\\Component\\Form\\Extension\\Core\\Type\\DateTimeType",
+            Value::Null,
+            php_array!["input" => "string", "with_seconds" => false, "widget" => "choice"],
+        )
+        .unwrap();
+    form.submit(Value::from(php_array!["date" => php_array!["year" => "2018", "month" => "2", "day" => "3"], "time" => php_array!["hour" => "4", "minute" => "5"]]), true).unwrap();
+    form.add_error(FormError::message("[trans]Error![/trans]"))
+        .unwrap();
+    c.assert_widget_matches_xpath(
+        &form.create_view(None).unwrap(),
+        &php_array!["attr" => php_array!["class" => "my&class"]],
+        "/div\n    [@class=\"my&class is-invalid\"]\n    [count(.//select)=5]\n",
+    )
+    .unwrap();
+}
+
+pub fn testDateWithError(c: &Case) {
+    let form = c
+        .factory
+        .create_named(
+            "name",
+            "Symfony\\Component\\Form\\Extension\\Core\\Type\\DateType",
+            Value::Null,
+            php_array!["widget" => "choice"],
+        )
+        .unwrap();
+    form.submit(
+        Value::from(php_array!["year" => "2018", "month" => "2", "day" => "3"]),
+        true,
+    )
+    .unwrap();
+    form.add_error(FormError::message("[trans]Error![/trans]"))
+        .unwrap();
+    c.assert_widget_matches_xpath(
+        &form.create_view(None).unwrap(),
+        &php_array!["attr" => php_array!["class" => "my&class"]],
+        "/div\n    [@class=\"my&class is-invalid\"]\n    [count(.//select)=3]\n",
+    )
+    .unwrap();
+}
+
+pub fn testTimeWithError(c: &Case) {
+    let form = c
+        .factory
+        .create_named(
+            "name",
+            "Symfony\\Component\\Form\\Extension\\Core\\Type\\TimeType",
+            Value::Null,
+            php_array!["widget" => "choice"],
+        )
+        .unwrap();
+    form.submit(
+        Value::from(php_array!["hour" => "4", "minute" => "5"]),
+        true,
+    )
+    .unwrap();
+    form.add_error(FormError::message("[trans]Error![/trans]"))
+        .unwrap();
+    c.assert_widget_matches_xpath(
+        &form.create_view(None).unwrap(),
+        &php_array!["attr" => php_array!["class" => "my&class"]],
+        "/div\n    [@class=\"my&class is-invalid\"]\n    [count(.//select)=2]\n",
+    )
+    .unwrap();
+}
+
+pub fn testDateIntervalWithError(c: &Case) {
+    let form = c
+        .factory
+        .create_named(
+            "name",
+            "Symfony\\Component\\Form\\Extension\\Core\\Type\\DateIntervalType",
+            Value::Null,
+            PhpArray::new(),
+        )
+        .unwrap();
+    form.submit(
+        Value::from(php_array!["years" => "1", "months" => "2", "days" => "3"]),
+        true,
+    )
+    .unwrap();
+    form.add_error(FormError::message("[trans]Error![/trans]"))
+        .unwrap();
+    c.assert_widget_matches_xpath(
+        &form.create_view(None).unwrap(),
+        &php_array!["attr" => php_array!["class" => "my&class"]],
+        "/div\n    [@class=\"my&class is-invalid\"]\n    [count(.//select)=3]\n",
     )
     .unwrap();
 }
