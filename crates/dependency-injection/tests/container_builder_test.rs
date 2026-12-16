@@ -31,8 +31,7 @@
 //! - not ported yet (they create services):
 //!   testResolveServicesWithCustomDefinitionClass,
 //!   testEnvVarProcessorsRegisteredAfterResolvingEnvPlaceholders (the processor is a service),
-//!   testServiceLocator, testUninitializedReference, testAlmostCircular,
-//!   testUninitializedSyntheticReference, testServiceLocatorArgument;
+//!   testAlmostCircular;
 //! - needs `AutowirePass`, not ported yet (and object creation): testAutowiring,
 //!   testEnvClosureAutowire, testEnvClosureAutowireRefreshesAcrossEnvCacheReset, testWither,
 //!   testLazyWither, testWitherWithStaticReturnType, testProxyAndInheritance;
@@ -61,16 +60,21 @@ use php_value::object::StdClass;
 use php_value::vectors::phpunit_equals;
 use php_value::{PhpArray, Value};
 use symfony_config::resource::{DirectoryResource, FileResource, ResourceInterface};
-use symfony_dependency_injection::argument::AbstractArgument;
+use symfony_dependency_injection::argument::rewindable_generator::RewindableGenerator;
+use symfony_dependency_injection::argument::{
+    AbstractArgument, IteratorArgument, ServiceClosureArgument, ServiceLocatorArgument,
+};
 use symfony_dependency_injection::class_metadata::{
     AttributeMetadata, ClassKind, ClassMetadata, ClassRegistry, FunctionMetadata, Implementation,
     MethodMetadata, ParameterMetadata, Reflector,
 };
+use symfony_dependency_injection::closure::Closure;
 use symfony_dependency_injection::compiler::{CompilerPassInterface, Pass, PassType};
 use symfony_dependency_injection::container_builder::{
     AttributeConfigurator, EnvFormat, EnvVarResolver, TrackContents,
 };
 use symfony_dependency_injection::extension::ExtensionInterface;
+use symfony_dependency_injection::service_locator::ServiceLocator;
 use symfony_dependency_injection::service_object::{ServiceObject, call_method};
 use symfony_dependency_injection::{
     Alias, ContainerBuilder, Definition, DefinitionError, Error, ErrorKind, InvalidBehavior,
@@ -2424,8 +2428,6 @@ fn shared_builder(builder: ContainerBuilder) -> Arc<std::sync::Mutex<ContainerBu
 
 #[test]
 fn testCreateServiceWithIteratorArgument() {
-    use symfony_dependency_injection::argument::IteratorArgument;
-    use symfony_dependency_injection::argument::rewindable_generator::RewindableGenerator;
     use symfony_dependency_injection::object::downcast;
 
     let mut registry = ClassRegistry::new();
@@ -2482,8 +2484,7 @@ fn testCreateServiceWithIteratorArgument() {
 
 #[test]
 fn testServiceLocator() {
-    use symfony_dependency_injection::argument::ServiceClosureArgument;
-    use symfony_dependency_injection::service_locator::{ServiceLocator, register_classes};
+    use symfony_dependency_injection::service_locator::register_classes;
 
     let mut registry = ClassRegistry::new();
     register_classes(&mut registry);
@@ -3850,4 +3851,261 @@ fn testAutoAliasing() {
         &get(&mut container, &tests_class("X")),
         &tests_class("D")
     ));
+}
+
+fn shared_get(container: &std::sync::Mutex<ContainerBuilder>, id: &str) -> Value {
+    symfony_dependency_injection::ContainerInterface::get(container, id, InvalidBehavior::Exception)
+        .unwrap()
+        .unwrap()
+}
+
+fn locator_get(locator: &Value, id: &str) -> Result<Value> {
+    locator
+        .as_object()
+        .and_then(|o| o.downcast_ref::<ServiceLocator>())
+        .unwrap()
+        .get(id)
+}
+
+fn call_closure(closure: &Value) -> Value {
+    Closure::from_value(closure).unwrap().invoke(&[]).unwrap()
+}
+
+/// `iterator_to_array($iterator)`.
+fn iterator_to_array(iterator: &Value) -> PhpArray {
+    let generator = iterator
+        .as_object()
+        .and_then(|o| o.downcast_ref::<RewindableGenerator>())
+        .unwrap();
+    let mut array = PhpArray::new();
+    for pair in generator.get_iterator() {
+        let (key, value) = pair.unwrap();
+        array.insert(Key::from_value(&key).unwrap(), value);
+    }
+    array
+}
+
+/// `Fixtures/containers/container_uninitialized_ref.php`.
+fn container_uninitialized_ref() -> ContainerBuilder {
+    let uninitialized = |id: &str| -> Value {
+        Reference::with_behavior(id, InvalidBehavior::IgnoreUninitialized).into()
+    };
+    let mut container = ContainerBuilder::new();
+    container
+        .register("foo1", Some("stdClass"))
+        .unwrap()
+        .set_public(true);
+    container.register("foo2", Some("stdClass")).unwrap();
+    container.register("foo3", Some("stdClass")).unwrap();
+    container
+        .register("baz", Some("stdClass"))
+        .unwrap()
+        .set_property("foo3", Reference::new("foo3"))
+        .set_public(true);
+    let mut iter = PhpArray::new();
+    iter.insert("foo1", uninitialized("foo1"));
+    iter.insert("foo2", uninitialized("foo2"));
+    iter.insert("foo3", uninitialized("foo3"));
+    container
+        .register("bar", Some("stdClass"))
+        .unwrap()
+        .set_property("foo1", uninitialized("foo1"))
+        .set_property("foo2", uninitialized("foo2"))
+        .set_property("foo3", uninitialized("foo3"))
+        .set_property(
+            "closures",
+            PhpArray::list(
+                ["foo1", "foo2", "foo3"]
+                    .map(|id| ServiceClosureArgument::new(uninitialized(id)).to_value()),
+            ),
+        )
+        .set_property("iter", IteratorArgument::new(iter).to_value())
+        .set_public(true);
+    container
+}
+
+#[test]
+fn testUninitializedReference() {
+    let mut container = container_uninitialized_ref();
+    support::compile(&mut container, false).unwrap();
+    let container = shared_builder(container);
+
+    let bar = shared_get(&container, "bar");
+
+    assert_eq!(Value::Null, property(&bar, "foo1"));
+    assert_eq!(Value::Null, property(&bar, "foo2"));
+    assert_eq!(Value::Null, property(&bar, "foo3"));
+    let closures = property(&bar, "closures");
+    let closure = |i: i64| {
+        closures
+            .as_array()
+            .unwrap()
+            .get(&Key::Int(i))
+            .cloned()
+            .unwrap()
+    };
+    assert_eq!(Value::Null, call_closure(&closure(0)));
+    assert_eq!(Value::Null, call_closure(&closure(1)));
+    assert_eq!(Value::Null, call_closure(&closure(2)));
+    assert_eq!(PhpArray::new(), iterator_to_array(&property(&bar, "iter")));
+
+    let mut container = container_uninitialized_ref();
+    support::compile(&mut container, false).unwrap();
+    let container = shared_builder(container);
+
+    shared_get(&container, "foo1");
+    shared_get(&container, "baz");
+
+    let bar = shared_get(&container, "bar");
+
+    assert!(phpunit_equals(&std_class(), &property(&bar, "foo1")));
+    assert_eq!(Value::Null, property(&bar, "foo2"));
+    assert!(phpunit_equals(&std_class(), &property(&bar, "foo3")));
+    let closures = property(&bar, "closures");
+    let closure = |i: i64| {
+        closures
+            .as_array()
+            .unwrap()
+            .get(&Key::Int(i))
+            .cloned()
+            .unwrap()
+    };
+    assert!(phpunit_equals(&std_class(), &call_closure(&closure(0))));
+    assert_eq!(Value::Null, call_closure(&closure(1)));
+    assert!(phpunit_equals(&std_class(), &call_closure(&closure(2))));
+    let mut expected = PhpArray::new();
+    expected.insert("foo1", std_class());
+    expected.insert("foo3", std_class());
+    assert!(phpunit_equals(
+        &Value::Array(expected),
+        &Value::Array(iterator_to_array(&property(&bar, "iter")))
+    ));
+}
+
+#[test]
+fn testUninitializedSyntheticReference() {
+    let mut container = ContainerBuilder::new();
+    container
+        .register("foo", Some("stdClass"))
+        .unwrap()
+        .set_public(true)
+        .set_synthetic(true);
+    container
+        .register("bar", Some("stdClass"))
+        .unwrap()
+        .set_public(true)
+        .set_shared(false)
+        .set_property(
+            "foo",
+            Reference::with_behavior("foo", InvalidBehavior::IgnoreUninitialized),
+        );
+
+    support::compile(&mut container, false).unwrap();
+
+    let mut expected = PhpArray::new();
+    expected.insert("foo", Value::Null);
+    assert!(phpunit_equals(
+        &StdClass::object(expected),
+        &get(&mut container, "bar")
+    ));
+
+    let foo = StdClass::object(PhpArray::list([Value::Int(123)]));
+    container.set("foo", Some(foo.clone())).unwrap();
+    let mut expected = PhpArray::new();
+    expected.insert("foo", foo);
+    assert!(phpunit_equals(
+        &StdClass::object(expected),
+        &get(&mut container, "bar")
+    ));
+}
+
+/// `Fixtures/containers/container_service_locator_argument.php`.
+fn container_service_locator_argument() -> ContainerBuilder {
+    let mut registry = ClassRegistry::new();
+    symfony_dependency_injection::service_locator::register_classes(&mut registry);
+    let mut container = ContainerBuilder::new();
+    container.set_class_registry(Arc::new(registry));
+    container
+        .register("foo1", Some("stdClass"))
+        .unwrap()
+        .set_public(true);
+    container.register("foo2", Some("stdClass")).unwrap();
+    container
+        .register("foo3", Some("stdClass"))
+        .unwrap()
+        .set_shared(false);
+    container
+        .register("foo4", Some("stdClass"))
+        .unwrap()
+        .add_error(DefinitionError::Text("BOOM".to_string()));
+    container
+        .register("foo5", Some("stdClass"))
+        .unwrap()
+        .set_public(true)
+        .set_synthetic(true);
+    let mut locator = PhpArray::new();
+    locator.insert("foo1", Reference::new("foo1").into());
+    locator.insert("foo2", Reference::new("foo2").into());
+    locator.insert("foo3", Reference::new("foo3").into());
+    locator.insert(
+        "foo4",
+        Reference::with_behavior("foo4", InvalidBehavior::RuntimeException).into(),
+    );
+    locator.insert(
+        "foo5",
+        Reference::with_behavior("foo5", InvalidBehavior::IgnoreUninitialized).into(),
+    );
+    container
+        .register("bar", Some("stdClass"))
+        .unwrap()
+        .set_property("locator", ServiceLocatorArgument::new(locator).to_value())
+        .set_public(true);
+    container
+}
+
+#[test]
+fn testServiceLocatorArgument() {
+    let mut container = container_service_locator_argument();
+    support::compile(&mut container, false).unwrap();
+    let container = shared_builder(container);
+
+    let locator = property(&shared_get(&container, "bar"), "locator");
+
+    assert!(instance_of(
+        &locator,
+        "Symfony\\Component\\DependencyInjection\\ServiceLocator"
+    ));
+    assert!(shared_get(&container, "foo1").identical(&locator_get(&locator, "foo1").unwrap()));
+    assert!(phpunit_equals(
+        &std_class(),
+        &locator_get(&locator, "foo2").unwrap()
+    ));
+    assert!(
+        locator_get(&locator, "foo2")
+            .unwrap()
+            .identical(&locator_get(&locator, "foo2").unwrap())
+    );
+    assert!(phpunit_equals(
+        &std_class(),
+        &locator_get(&locator, "foo3").unwrap()
+    ));
+    assert!(
+        !locator_get(&locator, "foo3")
+            .unwrap()
+            .identical(&locator_get(&locator, "foo3").unwrap())
+    );
+
+    let e = locator_get(&locator, "foo4").unwrap_err();
+    assert!(
+        e.instance_of("RuntimeException"),
+        "RuntimeException expected."
+    );
+    assert_eq!("BOOM", e.message());
+
+    assert_eq!(Value::Null, locator_get(&locator, "foo5").unwrap());
+
+    let foo5 = std_class();
+    symfony_dependency_injection::ContainerInterface::set(&*container, "foo5", Some(foo5.clone()))
+        .unwrap();
+    assert!(foo5.identical(&locator_get(&locator, "foo5").unwrap()));
 }
