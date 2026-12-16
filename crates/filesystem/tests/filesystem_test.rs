@@ -605,10 +605,12 @@ fn symlink(target: &[u8], link: &[u8]) {
     std::os::unix::fs::symlink(os(target), os(link)).expect("symlink");
 }
 
+#[cfg(unix)]
 fn is_link(path: &[u8]) -> bool {
     std::fs::symlink_metadata(os(path)).is_ok_and(|m| m.file_type().is_symlink())
 }
 
+#[cfg(unix)]
 fn readlink(path: &[u8]) -> Vec<u8> {
     php::readlink(path).expect("readlink")
 }
