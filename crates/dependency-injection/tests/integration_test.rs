@@ -3,12 +3,16 @@
 //!
 //! Upstream: symfony/dependency-injection Tests/Compiler/IntegrationTest.php
 
-use std::sync::Arc;
+use std::sync::{Arc, Mutex};
 
-use php_value::{PhpArray, Value};
+use php_value::{PhpArray, Value, php_array};
+use symfony_dependency_injection::argument::{
+    IteratorArgument, RewindableGenerator, ServiceLocatorArgument,
+};
 use symfony_dependency_injection::class_metadata::{
     ClassMetadata, ClassRegistry, MethodMetadata, ParameterMetadata,
 };
+use symfony_dependency_injection::object::downcast;
 use symfony_dependency_injection::service_locator::{self, SERVICE_LOCATOR_CLASS};
 use symfony_dependency_injection::service_object::call_method;
 use symfony_dependency_injection::{
@@ -205,4 +209,434 @@ fn testAliasDecoratedService() {
     ));
     let service = get(&mut container, "service");
     assert!(service.identical(&get(&mut container, "decorator")));
+}
+
+/// `Tests\Fixtures\*` classes.
+const FIXTURES: &str = "Symfony\\Component\\DependencyInjection\\Tests\\Fixtures\\";
+
+fn fixture(short: &str) -> String {
+    format!("{FIXTURES}{short}")
+}
+
+fn static_method(name: &str, returns: Value) -> MethodMetadata {
+    MethodMetadata::public(name)
+        .with_static(true)
+        .with_returns(returns)
+}
+
+/// `BarTagClass`, `FooTagClass` (their static `getDefaultFooName()`,
+/// `getFooBar()` and `getPriority()`), `FooBarTaggedClass` and
+/// `FooBarTaggedForDefaultPriorityClass` (`__construct($param = [])`,
+/// `getParam()`).
+fn tag_classes() -> Arc<ClassRegistry> {
+    let mut registry = ClassRegistry::new();
+    service_locator::register_classes(&mut registry);
+    registry
+        .add_class(
+            ClassMetadata::class(&fixture("BarTagClass"))
+                .with_method(static_method(
+                    "getDefaultFooName",
+                    Value::from("bar_tag_class"),
+                ))
+                .with_method(static_method(
+                    "getFooBar",
+                    Value::from("bar_tab_class_with_defaultmethod"),
+                ))
+                .with_method(static_method("getPriority", Value::Int(0)).with_return_type("int")),
+        )
+        .add_class(
+            ClassMetadata::class(&fixture("FooTagClass"))
+                .with_method(static_method(
+                    "getDefaultFooName",
+                    Value::from("foo_tag_class"),
+                ))
+                .with_method(static_method("getPriority", Value::Int(20)).with_return_type("int")),
+        );
+    for short in ["FooBarTaggedClass", "FooBarTaggedForDefaultPriorityClass"] {
+        let class = fixture(short);
+        let constructed = class.clone();
+        registry.add_class(
+            ClassMetadata::class(&class)
+                .with_method(MethodMetadata::public("getParam"))
+                .with_constructor(move |arguments| {
+                    let param = arguments
+                        .get(&0.into())
+                        .cloned()
+                        .unwrap_or(Value::Array(PhpArray::new()));
+                    Ok(ServiceObject::new(&constructed)
+                        .method("getParam", move |_, _| Ok(param.clone()))
+                        .into_value())
+                }),
+        );
+    }
+    Arc::new(registry)
+}
+
+/// A builder with the tag classes, shared as a kernel holds it: lazy
+/// arguments resolve through it.
+fn tag_container() -> ContainerBuilder {
+    let mut container = ContainerBuilder::new();
+    container.set_class_registry(tag_classes());
+    container
+}
+
+/// `$container`, compiled and shared.
+fn compiled_shared(mut container: ContainerBuilder) -> Arc<Mutex<ContainerBuilder>> {
+    container.compile(false).unwrap();
+    let shared = Arc::new(Mutex::new(container));
+    shared.lock().unwrap().set_shared(Arc::downgrade(&shared));
+    shared
+}
+
+/// `$container->get($id)` on a shared builder.
+fn shared_get(container: &Arc<Mutex<ContainerBuilder>>, id: &str) -> Value {
+    let mut container = container.lock().unwrap();
+    get(&mut container, id)
+}
+
+/// `$s->getParam()`.
+fn param(service: &Value) -> Value {
+    call_method(service, "getParam", &[]).unwrap()
+}
+
+/// `iterator_to_array($s->getParam()->getIterator())`, as key/value
+/// pairs.
+fn iterated(service: &Value) -> Vec<(Value, Value)> {
+    let param = param(service);
+    let generator = downcast::<RewindableGenerator>(&param).unwrap();
+    generator.get_iterator().map(Result::unwrap).collect()
+}
+
+/// `assertSame($expected, $actual)` of two arrays of objects.
+#[track_caller]
+fn assert_same_pairs(expected: &[(Value, Value)], actual: &[(Value, Value)]) {
+    assert_eq!(expected.len(), actual.len(), "{actual:?}");
+    for ((ek, ev), (ak, av)) in expected.iter().zip(actual) {
+        assert!(ek.identical(ak), "{ek:?} !== {ak:?}");
+        assert!(ev.identical(av), "{ek:?}: not the same object");
+    }
+}
+
+/// `$serviceLocator->get($id)`, with `$s->getParam() instanceof
+/// ServiceLocator` checked first.
+fn located(service: &Value, ids: &[&str]) -> Vec<(Value, Value)> {
+    let locator = param(service);
+    assert!(
+        instance_of(&locator, SERVICE_LOCATOR_CLASS),
+        "Wrong instance, should be an instance of ServiceLocator, {} given",
+        locator.debug_type()
+    );
+    ids.iter()
+        .map(|id| {
+            (
+                Value::from(*id),
+                call_method(&locator, "get", &[Value::from(*id)]).unwrap(),
+            )
+        })
+        .collect()
+}
+
+#[test]
+fn testTaggedServiceWithIndexAttribute() {
+    let (bar, foo, tagged) = (
+        fixture("BarTagClass"),
+        fixture("FooTagClass"),
+        fixture("FooBarTaggedClass"),
+    );
+    let mut container = tag_container();
+    container
+        .register(&bar, None)
+        .unwrap()
+        .set_public(true)
+        .add_tag("foo_bar", php_array!["foo" => "bar"]);
+    container
+        .register(&foo, None)
+        .unwrap()
+        .set_public(true)
+        .add_tag("foo_bar", PhpArray::new());
+    container
+        .register(&tagged, None)
+        .unwrap()
+        .add_argument(
+            IteratorArgument::tagged("foo_bar", Some("foo"), false, Vec::new(), true).to_value(),
+        )
+        .set_public(true);
+
+    let container = compiled_shared(container);
+
+    let s = shared_get(&container, &tagged);
+
+    let param = iterated(&s);
+    assert_same_pairs(
+        &[
+            (Value::from("bar"), shared_get(&container, &bar)),
+            (Value::from("foo_tag_class"), shared_get(&container, &foo)),
+        ],
+        &param,
+    );
+}
+
+/// The legacy `$defaultIndexMethod` (`#[IgnoreDeprecations]`).
+#[test]
+fn testTaggedServiceWithIndexAttributeAndDefaultMethod() {
+    let (bar, foo, tagged) = (
+        fixture("BarTagClass"),
+        fixture("FooTagClass"),
+        fixture("FooBarTaggedClass"),
+    );
+    let mut container = tag_container();
+    container
+        .register(&bar, None)
+        .unwrap()
+        .set_public(true)
+        .add_tag("foo_bar", PhpArray::new());
+    container
+        .register(&foo, None)
+        .unwrap()
+        .set_public(true)
+        .add_tag("foo_bar", php_array!["foo" => "foo"]);
+    container
+        .register(&tagged, None)
+        .unwrap()
+        .add_argument(
+            IteratorArgument::tagged_legacy(
+                "foo_bar",
+                Some("foo"),
+                Some("getFooBar"),
+                false,
+                None,
+                Vec::new(),
+                true,
+            )
+            .to_value(),
+        )
+        .set_public(true);
+
+    let container = compiled_shared(container);
+
+    let s = shared_get(&container, &tagged);
+
+    let param = iterated(&s);
+    assert_same_pairs(
+        &[
+            (
+                Value::from("bar_tab_class_with_defaultmethod"),
+                shared_get(&container, &bar),
+            ),
+            (Value::from("foo"), shared_get(&container, &foo)),
+        ],
+        &param,
+    );
+}
+
+/// The legacy `$defaultPriorityMethod` (`#[IgnoreDeprecations]`).
+#[test]
+fn testTaggedServiceWithDefaultPriorityMethod() {
+    let (bar, foo, tagged) = (
+        fixture("BarTagClass"),
+        fixture("FooTagClass"),
+        fixture("FooBarTaggedForDefaultPriorityClass"),
+    );
+    let mut container = tag_container();
+    container
+        .register(&bar, None)
+        .unwrap()
+        .set_public(true)
+        .add_tag("foo_bar", PhpArray::new());
+    container
+        .register(&foo, None)
+        .unwrap()
+        .set_public(true)
+        .add_tag("foo_bar", php_array!["foo" => "foo"]);
+    container
+        .register(&tagged, None)
+        .unwrap()
+        .add_argument(
+            IteratorArgument::tagged_legacy(
+                "foo_bar",
+                None,
+                None,
+                false,
+                Some("getPriority"),
+                Vec::new(),
+                true,
+            )
+            .to_value(),
+        )
+        .set_public(true);
+
+    let container = compiled_shared(container);
+
+    let s = shared_get(&container, &tagged);
+
+    let param = iterated(&s);
+    assert_same_pairs(
+        &[
+            (Value::Int(0), shared_get(&container, &foo)),
+            (Value::Int(1), shared_get(&container, &bar)),
+        ],
+        &param,
+    );
+}
+
+/// The `bar_tag` and `foo_tag` services tagged `foo_bar` with
+/// `$bar_tags` and `$foo_tags` (tag attributes, each tag once or more), and `foo_bar_tagged`
+/// getting `$argument`.
+fn locator_container(
+    bar_tags: &[PhpArray],
+    foo_tags: &[PhpArray],
+    argument: IteratorArgument,
+) -> Arc<Mutex<ContainerBuilder>> {
+    let mut container = tag_container();
+    let definition = container
+        .register("bar_tag", Some(&fixture("BarTagClass")))
+        .unwrap();
+    definition.set_public(true);
+    for attributes in bar_tags {
+        definition.add_tag("foo_bar", attributes.clone());
+    }
+    if !foo_tags.is_empty() {
+        let definition = container
+            .register("foo_tag", Some(&fixture("FooTagClass")))
+            .unwrap();
+        definition.set_public(true);
+        for attributes in foo_tags {
+            definition.add_tag("foo_bar", attributes.clone());
+        }
+    }
+    container
+        .register("foo_bar_tagged", Some(&fixture("FooBarTaggedClass")))
+        .unwrap()
+        .add_argument(ServiceLocatorArgument::from_tagged(argument).to_value())
+        .set_public(true);
+    compiled_shared(container)
+}
+
+#[test]
+fn testTaggedServiceLocatorWithIndexAttribute() {
+    let container = locator_container(
+        &[php_array!["foo" => "bar"]],
+        &[PhpArray::new()],
+        IteratorArgument::tagged("foo_bar", Some("foo"), true, Vec::new(), true),
+    );
+
+    let s = shared_get(&container, "foo_bar_tagged");
+
+    let same = located(&s, &["bar", "foo_tag_class"]);
+    assert_same_pairs(
+        &[
+            (Value::from("bar"), shared_get(&container, "bar_tag")),
+            (
+                Value::from("foo_tag_class"),
+                shared_get(&container, "foo_tag"),
+            ),
+        ],
+        &same,
+    );
+}
+
+/// The legacy `$defaultIndexMethod` (`#[IgnoreDeprecations]`).
+#[test]
+fn testTaggedServiceLocatorWithIndexAttributeAndDefaultMethod() {
+    let container = locator_container(
+        &[PhpArray::new()],
+        &[php_array!["foo" => "foo"]],
+        IteratorArgument::tagged_legacy(
+            "foo_bar",
+            Some("foo"),
+            Some("getFooBar"),
+            true,
+            None,
+            Vec::new(),
+            true,
+        ),
+    );
+
+    let s = shared_get(&container, "foo_bar_tagged");
+
+    let same = located(&s, &["bar_tab_class_with_defaultmethod", "foo"]);
+    assert_same_pairs(
+        &[
+            (
+                Value::from("bar_tab_class_with_defaultmethod"),
+                shared_get(&container, "bar_tag"),
+            ),
+            (Value::from("foo"), shared_get(&container, "foo_tag")),
+        ],
+        &same,
+    );
+}
+
+#[test]
+fn testTaggedServiceLocatorWithMultipleIndexAttribute() {
+    let container = locator_container(
+        &[
+            php_array!["foo" => "bar"],
+            php_array!["foo" => "bar_duplicate"],
+        ],
+        &[PhpArray::new(), PhpArray::new()],
+        IteratorArgument::tagged("foo_bar", Some("foo"), true, Vec::new(), true),
+    );
+
+    let s = shared_get(&container, "foo_bar_tagged");
+
+    let same = located(&s, &["bar", "bar_duplicate", "foo_tag_class"]);
+    assert_same_pairs(
+        &[
+            (Value::from("bar"), shared_get(&container, "bar_tag")),
+            (
+                Value::from("bar_duplicate"),
+                shared_get(&container, "bar_tag"),
+            ),
+            (
+                Value::from("foo_tag_class"),
+                shared_get(&container, "foo_tag"),
+            ),
+        ],
+        &same,
+    );
+}
+
+#[test]
+fn testTaggedServiceLocatorWithFallback() {
+    let container = locator_container(
+        &[PhpArray::new()],
+        &[],
+        IteratorArgument::tagged("foo_bar", None, true, Vec::new(), true),
+    );
+
+    let s = shared_get(&container, "foo_bar_tagged");
+
+    let expected = [(Value::from("bar_tag"), shared_get(&container, "bar_tag"))];
+    assert_same_pairs(&expected, &located(&s, &["bar_tag"]));
+}
+
+#[test]
+fn testTaggedServiceLocatorWithDefaultIndex() {
+    let mut container = tag_container();
+    container
+        .register("bar_tag", Some(&fixture("BarTagClass")))
+        .unwrap()
+        .set_public(true)
+        .add_tag("app.foo_bar", php_array!["foo_bar" => "baz"]);
+    container
+        .register("foo_bar_tagged", Some(&fixture("FooBarTaggedClass")))
+        .unwrap()
+        .add_argument(
+            ServiceLocatorArgument::from_tagged(IteratorArgument::tagged(
+                "app.foo_bar",
+                None,
+                true,
+                Vec::new(),
+                true,
+            ))
+            .to_value(),
+        )
+        .set_public(true);
+    let container = compiled_shared(container);
+
+    let s = shared_get(&container, "foo_bar_tagged");
+
+    let expected = [(Value::from("baz"), shared_get(&container, "bar_tag"))];
+    assert_same_pairs(&expected, &located(&s, &["baz"]));
 }
