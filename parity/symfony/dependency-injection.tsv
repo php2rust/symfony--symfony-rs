@@ -815,7 +815,7 @@ Tests/ContainerBuilderTest.php	ContainerBuilderTest::testInitializePropertiesBef
 Tests/ContainerBuilderTest.php	ContainerBuilderTest::testInlinedDefinitions	ported	crates/dependency-injection/tests/container_builder_test.rs::testInlinedDefinitions
 Tests/ContainerBuilderTest.php	ContainerBuilderTest::testLazyClosure	ported	crates/dependency-injection/tests/container_builder_test.rs::testLazyClosure
 Tests/ContainerBuilderTest.php	ContainerBuilderTest::testLazyLoadedService	pending	
-Tests/ContainerBuilderTest.php	ContainerBuilderTest::testLazyWither	pending	
+Tests/ContainerBuilderTest.php	ContainerBuilderTest::testLazyWither	ported	crates/dependency-injection/tests/container_builder_test.rs::testLazyWither
 Tests/ContainerBuilderTest.php	ContainerBuilderTest::testMerge	ported	crates/dependency-injection/tests/container_builder_test.rs::testMerge
 Tests/ContainerBuilderTest.php	ContainerBuilderTest::testMergeAttributeAutoconfiguration	ported	crates/dependency-injection/tests/container_builder_test.rs::testMergeAttributeAutoconfiguration
 Tests/ContainerBuilderTest.php	ContainerBuilderTest::testMergeLogicException	ported	crates/dependency-injection/tests/container_builder_test.rs::testMergeLogicException
@@ -1031,8 +1031,8 @@ Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testLazyAutowireAttributeWithNulla
 Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testLazyClosure	ported	fixtures/php-dumper/tests/php_dumper_test.rs::testLazyClosure
 Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testLazyClosureInCircularReference	ported	fixtures/php-dumper/tests/php_dumper_test.rs::testLazyClosureInCircularReference
 Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testLazyClosureInConstructorCircularReference	ported	fixtures/php-dumper/tests/php_dumper_test.rs::testLazyClosureInConstructorCircularReference
-Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testLazyWither	pending	
-Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testLazyWitherNonShared	pending	
+Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testLazyWither	ported	fixtures/php-dumper/tests/php_dumper_test.rs::testLazyWither
+Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testLazyWitherNonShared	ported	fixtures/php-dumper/tests/php_dumper_test.rs::testLazyWitherNonShared
 Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testNewInInitializer	n/a: checks the PHP text that PhpDumper writes; the Rust emitter replaces PhpDumper (owner, December 16)	
 Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testNonEmptyParameters	n/a: checks the PHP text that PhpDumper writes; the Rust emitter replaces PhpDumper (owner, December 16)	
 Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testNonEmptyParametersAsFiles	n/a: checks the PHP text that PhpDumper writes; the Rust emitter replaces PhpDumper (owner, December 16)	

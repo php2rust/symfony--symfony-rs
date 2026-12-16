@@ -76,6 +76,8 @@ compiled!(
     autowire_callable_with_service_locator,
     autowire_closure,
     inline_adapter_consumer,
+    lazy_wither,
+    lazy_wither_non_shared,
     wither_attribute,
     wither_static_return_type,
     uninitialized_synthetic_reference,

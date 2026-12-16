@@ -822,6 +822,29 @@ fn inline_adapter_consumer() -> Result<ContainerBuilder> {
     compiled(container)
 }
 
+/// testLazyWither (`shared`) and testLazyWitherNonShared
+fn lazy_wither_of(shared: bool) -> Result<ContainerBuilder> {
+    let mut container = builder();
+    container.register(COMPILER_FOO, None)?;
+    container
+        .register("wither", Some(WITHER))?
+        .set_shared(shared)
+        .set_lazy(true)
+        .set_public(true)
+        .set_autowired(true);
+    compiled(container)
+}
+
+/// testLazyWither
+fn lazy_wither() -> Result<ContainerBuilder> {
+    lazy_wither_of(true)
+}
+
+/// testLazyWitherNonShared
+fn lazy_wither_non_shared() -> Result<ContainerBuilder> {
+    lazy_wither_of(false)
+}
+
 /// testWitherAttribute
 fn wither_attribute() -> Result<ContainerBuilder> {
     let mut container = builder();
@@ -1271,6 +1294,16 @@ pub const SCENARIOS: &[Scenario] = &[
         name: "inline_adapter_consumer",
         class: "Symfony_DI_PhpDumper_Test_Inline_Adapter_Consumer",
         build: inline_adapter_consumer,
+    },
+    Scenario {
+        name: "lazy_wither",
+        class: "Symfony_DI_PhpDumper_Service_Wither_Lazy",
+        build: lazy_wither,
+    },
+    Scenario {
+        name: "lazy_wither_non_shared",
+        class: "Symfony_DI_PhpDumper_Service_Wither_Lazy_Non_Shared",
+        build: lazy_wither_non_shared,
     },
     Scenario {
         name: "wither_attribute",

@@ -28,7 +28,6 @@
 //!   testCreateLazyProxyForInlineDefinition, testClosureProxy,
 //!   testClosureProxyWithStaticMethod, testLazyClosure;
 //! - not ported yet (it creates services): testAlmostCircular;
-//! - needs lazy proxies: testLazyWither;
 //! - needs a `Definition` subclass (`CustomDefinition extends Definition`):
 //!   testResolveServicesWithCustomDefinitionClass;
 //! - needs env var processors that are services while the builder
@@ -4458,6 +4457,37 @@ fn assert_wither(class: &str) {
 #[test]
 fn testWither() {
     assert_wither("Symfony\\Component\\DependencyInjection\\Tests\\Compiler\\Wither");
+}
+
+#[test]
+fn testLazyWither() {
+    use symfony_dependency_injection::service_object::{
+        call_method, initialize_lazy_object, is_uninitialized_lazy_object,
+    };
+    const WITHER: &str = "Symfony\\Component\\DependencyInjection\\Tests\\Compiler\\Wither";
+    let mut container = ContainerBuilder::new();
+    container.set_class_registry(wither_classes());
+    container.register(COMPILER_FOO, None).unwrap();
+
+    container
+        .register("wither", Some(WITHER))
+        .unwrap()
+        .set_lazy(true)
+        .set_public(true)
+        .set_autowired(true);
+
+    container.compile(false).unwrap();
+    let container = shared_builder(container);
+
+    let wither = get(&mut container.lock().unwrap(), "wither");
+    assert!(is_uninitialized_lazy_object(&wither));
+    // `$wither->foo` initializes the lazy object.
+    let foo = property(&initialize_lazy_object(&wither).unwrap(), "foo");
+    assert!(instance_of(&foo, COMPILER_FOO));
+    assert!(instance_of(
+        &call_method(&wither, "withFoo1", &[foo]).unwrap(),
+        WITHER
+    ));
 }
 
 #[test]
