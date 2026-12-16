@@ -24,7 +24,7 @@ use crate::classes::{
     INHERITED_STATIC_CALLABLE, LAZY_SERVICE_CONSUMER, NEVER_RETURNING_CALLABLE,
     NEVER_RETURNING_INTERFACE, NULLABLE_LAZY_SERVICE_CONSUMER, REENTRANT_FACTORY,
     ROT13_ENV_VAR_PROCESSOR, SCALAR_FACTORY, SINGLE_METHOD_INTERFACE, TAGGED_ITERATOR_SERVICE,
-    TAGGED_ITERATOR_WRAPPER, TAGGED_ITERATOR_WRAPPER_FACTORY, WITHER_FAILING_SETUP,
+    TAGGED_ITERATOR_WRAPPER, TAGGED_ITERATOR_WRAPPER_FACTORY, WITHER, WITHER_FAILING_SETUP,
     WITHER_STATIC_RETURN_TYPE, registry,
 };
 
@@ -739,6 +739,17 @@ fn wither_static_return_type() -> Result<ContainerBuilder> {
     compiled(container)
 }
 
+/// testWitherAttribute
+fn wither_attribute() -> Result<ContainerBuilder> {
+    let mut container = builder();
+    container.register(COMPILER_FOO, None)?.set_autowired(true);
+    container
+        .register("wither", Some(WITHER))?
+        .set_public(true)
+        .set_autowired(true);
+    compiled(container)
+}
+
 /// testUninitializedSyntheticReference
 fn uninitialized_synthetic_reference() -> Result<ContainerBuilder> {
     let mut container = builder();
@@ -1162,6 +1173,11 @@ pub const SCENARIOS: &[Scenario] = &[
         name: "expression_self_reference",
         class: "Symfony_DI_PhpDumper_Test_Expression_Self_Reference",
         build: expression_self_reference,
+    },
+    Scenario {
+        name: "wither_attribute",
+        class: "Symfony_DI_PhpDumper_Service_Wither",
+        build: wither_attribute,
     },
     Scenario {
         name: "wither_static_return_type",

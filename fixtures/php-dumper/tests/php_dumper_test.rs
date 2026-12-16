@@ -841,6 +841,15 @@ fn testWitherWithStaticReturnType() {
 }
 
 #[test]
+fn testWitherAttribute() {
+    let container = wither_attribute::container(registry()).unwrap();
+
+    let wither = get(&container, "wither").unwrap();
+    let foo = property(&wither, "foo");
+    assert_eq!(Some(COMPILER_FOO), foo.as_object().map(|o| o.class()));
+}
+
+#[test]
 fn testUninitializedSyntheticReference() {
     let container = uninitialized_synthetic_reference::container(registry()).unwrap();
 

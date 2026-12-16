@@ -1063,7 +1063,7 @@ Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testTaggedIteratorServicesRemainSh
 Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testUninitializedReference	ported	fixtures/php-dumper/tests/php_dumper_test.rs::testUninitializedReference
 Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testUninitializedSyntheticReference	ported	fixtures/php-dumper/tests/php_dumper_test.rs::testUninitializedSyntheticReference
 Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testUnusedEnvParameter	ported	fixtures/php-dumper/tests/php_dumper_test.rs::testUnusedEnvParameter
-Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testWitherAttribute	pending	
+Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testWitherAttribute	ported	fixtures/php-dumper/tests/php_dumper_test.rs::testWitherAttribute
 Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testWitherWithStaticReturnType	ported	fixtures/php-dumper/tests/php_dumper_test.rs::testWitherWithStaticReturnType
 Tests/Dumper/PreloaderTest.php	PreloaderTest::testPreload	n/a: checks the opcache preload class list; Rust has no class loading (owner, December 16)	
 Tests/Dumper/PreloaderTest.php	PreloaderTest::testPreloadIntersection	n/a: checks the opcache preload class list; Rust has no class loading (owner, December 16)	

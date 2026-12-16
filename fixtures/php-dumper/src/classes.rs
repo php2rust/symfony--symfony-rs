@@ -112,6 +112,7 @@ pub const COMPILER_FOO_VOID: &str =
     "Symfony\\Component\\DependencyInjection\\Tests\\Compiler\\FooVoid";
 pub const SINGLE_METHOD_INTERFACE: &str =
     "Symfony\\Component\\DependencyInjection\\Tests\\Compiler\\SingleMethodInterface";
+pub const WITHER: &str = "Symfony\\Component\\DependencyInjection\\Tests\\Compiler\\Wither";
 pub const WITHER_STATIC_RETURN_TYPE: &str =
     "Symfony\\Component\\DependencyInjection\\Tests\\Fixtures\\WitherStaticReturnType";
 
@@ -162,6 +163,23 @@ fn wither_static_return_type(registry: &mut ClassRegistry) {
                 .with_method(MethodMetadata::public("theMethod")),
         )
         .add_class(
+            ClassMetadata::class(WITHER)
+                .with_method(required(
+                    MethodMetadata::public("setFoo").with_parameters(foo_parameter()),
+                ))
+                .with_method(required(
+                    MethodMetadata::public("withFoo1")
+                        .with_parameters(foo_parameter())
+                        .with_return_type("static"),
+                ))
+                .with_method(required(
+                    MethodMetadata::public("withFoo2")
+                        .with_parameters(foo_parameter())
+                        .with_return_type("static"),
+                ))
+                .with_constructor(|_| Ok(wither(Value::Null))),
+        )
+        .add_class(
             ClassMetadata::class(WITHER_STATIC_RETURN_TYPE)
                 .with_method(required(
                     MethodMetadata::public("withFoo")
@@ -207,6 +225,18 @@ fn compiler_foo() -> Value {
             FOO_COUNTER.set(FOO_COUNTER.get() + 1);
             Ok(compiler_foo())
         })
+        .into_value()
+}
+
+/// A `Tests\\Compiler\\Wither` whose `$foo` is `foo_value`:
+/// `withFoo1()` and `withFoo2()` give a clone with the new `$foo`,
+/// `setFoo()` does nothing.
+fn wither(foo_value: Value) -> Value {
+    ServiceObject::new(WITHER)
+        .with_property("foo", foo_value)
+        .method("setFoo", |_, _| Ok(Value::Null))
+        .method("withFoo1", |_, arguments| Ok(wither(arg(arguments, 0))))
+        .method("withFoo2", |_, arguments| Ok(wither(arg(arguments, 0))))
         .into_value()
 }
 
