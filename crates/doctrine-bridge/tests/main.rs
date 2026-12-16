@@ -11,6 +11,7 @@
 )]
 
 mod argument_resolver;
+mod cache_warmer;
 mod console;
 mod container_aware_event_manager_test;
 mod data_collector;

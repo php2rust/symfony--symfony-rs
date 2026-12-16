@@ -3,7 +3,7 @@ ArgumentResolver/Console/EntityValueResolver.php	EntityValueResolver	136	ported	
 ArgumentResolver/EntityValueResolver.php	EntityValueResolver	106	ported	crates/doctrine-bridge/src/argument_resolver/entity_value_resolver.rs
 ArgumentResolver/EntityValueResolverTrait.php	EntityValueResolverTrait	90	ported	crates/doctrine-bridge/src/argument_resolver/entity_value_resolver.rs
 Attribute/MapEntity.php	MapEntity	51	ported	crates/doctrine-bridge/src/attribute/map_entity.rs
-CacheWarmer/ProxyCacheWarmer.php	ProxyCacheWarmer	38	pending	
+CacheWarmer/ProxyCacheWarmer.php	ProxyCacheWarmer	38	ported	crates/doctrine-bridge/src/cache_warmer/proxy_cache_warmer.rs
 ContainerAwareEventManager.php	ContainerAwareEventManager	160	ported	crates/doctrine-bridge/src/container_aware_event_manager.rs
 DataCollector/DoctrineDataCollector.php	DoctrineDataCollector	167	ported	crates/doctrine-bridge/src/data_collector/doctrine_data_collector.rs
 DataCollector/ObjectParameter.php	ObjectParameter	29	ported	crates/doctrine-bridge/src/data_collector/object_parameter.rs
@@ -38,8 +38,8 @@ Middleware/Debug/Driver.php	Driver	26	ported	crates/doctrine-bridge/src/middlewa
 Middleware/Debug/Middleware.php	Middleware	17	ported	crates/doctrine-bridge/src/middleware/debug/mod.rs
 Middleware/Debug/Query.php	Query	65	ported	crates/doctrine-bridge/src/middleware/debug/query.rs
 Middleware/Debug/Statement.php	Statement	37	ported	crates/doctrine-bridge/src/middleware/debug/statement.rs
-Middleware/IdleConnection/Driver.php	Driver	22	pending	
-Middleware/IdleConnection/Listener.php	Listener	37	pending	
+Middleware/IdleConnection/Driver.php	Driver	22	ported	crates/doctrine-bridge/src/middleware/idle_connection/mod.rs
+Middleware/IdleConnection/Listener.php	Listener	37	ported	crates/doctrine-bridge/src/middleware/idle_connection/listener.rs
 PropertyInfo/DoctrineExtractor.php	DoctrineExtractor	186	ported	crates/doctrine-bridge/src/property_info/doctrine_extractor.rs
 SchemaListener/AbstractSchemaListener.php	AbstractSchemaListener	117	pending	
 SchemaListener/DoctrineDbalCacheAdapterSchemaListener.php	DoctrineDbalCacheAdapterSchemaListener	22	pending	
