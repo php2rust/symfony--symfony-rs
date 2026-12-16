@@ -8,7 +8,7 @@
 //! [`twig::Environment`] from that record. The services it takes are
 //! `Send` objects that make their Twig counterparts on that thread:
 //! [`ExtensionObject`], [`RuntimeObject`], [`ContainerRuntimeLoader`],
-//! [`LexerObject`] and [`FilesystemLoaderObject`].
+//! [`LexerObject`], [`FilesystemLoaderObject`] and [`ArrayLoaderObject`].
 //!
 //! Templates are compiled ahead of time (twig-rs T035): an application
 //! registers its compiled templates with [`register_templates`], and the
@@ -24,6 +24,7 @@
 //!
 //! Upstream: none
 
+mod array_loader_object;
 mod chain_loader_object;
 mod environment_object;
 mod extension_object;
@@ -32,6 +33,7 @@ mod lexer_object;
 mod runtime_object;
 mod template_wrapper_object;
 
+pub use array_loader_object::{ArrayLoaderObject, CLASS as ARRAY_LOADER};
 pub use chain_loader_object::{CLASS as CHAIN_LOADER, ChainLoaderObject};
 pub use environment_object::{CLASS as ENVIRONMENT, EnvironmentObject};
 pub use extension_object::ExtensionObject;

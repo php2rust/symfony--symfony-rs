@@ -38,6 +38,8 @@ mod dump_definition;
 mod expression_definition;
 #[path = "src/extension/form_extension/definition.rs"]
 mod form_definition;
+#[path = "src/extension/html_sanitizer_extension/definition.rs"]
+mod html_sanitizer_definition;
 #[path = "src/extension/stopwatch_extension/definition.rs"]
 mod stopwatch_definition;
 #[path = "src/extension/translation_extension/definition.rs"]
@@ -393,6 +395,19 @@ impl Extension for ExpressionExtension {
     }
 }
 
+/// `HtmlSanitizerExtension`, as the compiler sees it.
+struct HtmlSanitizerExtension;
+
+impl Extension for HtmlSanitizerExtension {
+    fn name(&self) -> &'static str {
+        html_sanitizer_definition::CLASS
+    }
+
+    fn filters(&self) -> Vec<TwigCallable> {
+        html_sanitizer_definition::filters()
+    }
+}
+
 /// `DumpExtension`, as the compiler sees it.
 struct DumpExtension;
 
@@ -422,6 +437,16 @@ impl Extension for DumpExtension {
     reason = "twig's Environment takes its extensions as Rc, as PHP shares them"
 )]
 fn compile_json_templates(fixture: &str, extension: Rc<dyn Extension>) {
+    compile_json_templates_with(fixture, vec![extension]);
+}
+
+/// Compiles `tests/fixtures/{fixture}/templates.json` (template name to
+/// code) with the extensions into `OUT_DIR/{fixture}_templates.rs`.
+#[expect(
+    clippy::disallowed_types,
+    reason = "twig's Environment takes its extensions as Rc, as PHP shares them"
+)]
+fn compile_json_templates_with(fixture: &str, extensions: Vec<Rc<dyn Extension>>) {
     let root = Path::new(env!("CARGO_MANIFEST_DIR"))
         .join("tests/fixtures")
         .join(fixture);
@@ -439,7 +464,7 @@ fn compile_json_templates(fixture: &str, extension: Rc<dyn Extension>) {
             )
         })
         .collect();
-    let environment = Environment::new(vec![extension]).unwrap();
+    let environment = Environment::new(extensions).unwrap();
     let module =
         compiler::compile_set(&environment, &sources).unwrap_or_else(|e| panic!("{fixture}: {e}"));
     fs::write(
@@ -464,6 +489,11 @@ fn main() {
     compile_json_templates("expression", Rc::new(ExpressionExtension));
     // FormExtensionFlowHelpersTest::testFormFlowHelpersWiredAsTwigFunctions().
     compile_json_templates("form_flow", Rc::new(FormExtension));
+    // TwigErrorRendererTest::testRenderCustomErrorTemplate().
+    compile_json_templates_with("error_renderer", Vec::new());
+    compile_json_templates_with("template_attribute", Vec::new());
+    // HtmlSanitizerExtensionTest::testSanitizeHtml().
+    compile_json_templates("html_sanitizer", Rc::new(HtmlSanitizerExtension));
     compile_translation_templates();
 
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/service");

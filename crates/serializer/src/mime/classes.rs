@@ -6,7 +6,7 @@
 //! Upstream: none
 
 use std::collections::HashMap;
-use std::sync::{Arc, LazyLock, Once};
+use std::sync::{Arc, LazyLock, Once, PoisonError, RwLock};
 
 use php_value::reflection::{ClassInfo, MethodInfo, ParameterInfo, PropertyInfo, Visibility};
 use php_value::{PhpArray, Value};
@@ -508,9 +508,42 @@ static CLASSES: LazyLock<HashMap<String, (Arc<ClassInfo>, bool)>> = LazyLock::ne
 
 /// How PHP reflects `class`, one of the classes here.
 pub fn info(class: &str) -> Option<Arc<ClassInfo>> {
-    CLASSES
-        .get(&class.trim_start_matches('\\').to_ascii_lowercase())
-        .map(|(info, _)| info.clone())
+    let key = class.trim_start_matches('\\').to_ascii_lowercase();
+    CLASSES.get(&key).map(|(info, _)| info.clone()).or_else(|| {
+        EMAIL_SUBCLASSES
+            .read()
+            .unwrap_or_else(PoisonError::into_inner)
+            .get(&key)
+            .cloned()
+    })
+}
+
+/// The registered subclasses of `Email`, by lower-case name.
+static EMAIL_SUBCLASSES: LazyLock<RwLock<HashMap<String, Arc<ClassInfo>>>> =
+    LazyLock::new(RwLock::default);
+
+/// Declares `class`, a subclass of `Email` with the private
+/// `properties` (name, type, default), in the class table, and registers
+/// how to create its objects.
+pub fn declare_email_subclass(class: &str, properties: &[(&str, Option<&str>, Value)]) {
+    declare();
+    let Some(email) = info(Email::CLASS) else {
+        return;
+    };
+    let mut subclass = ClassInfo::new(class).extends(&email);
+    for (name, ty, default) in properties {
+        subclass = subclass.property(private(name, *ty, Some(default.clone())));
+    }
+    class_table::declare_with_source(subclass.clone(), ClassKind::Class, ClassSource::default());
+    let subclass = Arc::new(subclass);
+    EMAIL_SUBCLASSES
+        .write()
+        .unwrap_or_else(PoisonError::into_inner)
+        .insert(class.to_ascii_lowercase(), subclass.clone());
+    php::register_class(
+        class,
+        Arc::new(move || super::MimeObject::object(subclass.clone())),
+    );
 }
 
 /// The doc comments of a class's methods that give the types of what

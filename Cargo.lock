@@ -5157,6 +5157,7 @@ dependencies = [
  "symfony-http-kernel",
  "symfony-mime",
  "symfony-options-resolver",
+ "symfony-property-info",
  "symfony-routing",
  "symfony-security-core",
  "symfony-security-csrf",

@@ -1,11 +1,11 @@
 # symfony/twig-bridge at 934f61e24587a2028ea920b651257faf293ccb11: upstream file	classes	code lines	status	rust files
 AppVariable.php	AppVariable	135	ported	crates/twig-bridge/src/app_variable.rs
-Attribute/Template.php	Template	12	pending	
+Attribute/Template.php	Template	12	ported	crates/twig-bridge/src/attribute/template.rs
 Command/DebugCommand.php	DebugCommand	477	ported	crates/twig-bridge/src/command/debug_command.rs
 Command/LintCommand.php	LintCommand	243	ported	crates/twig-bridge/src/command/lint_command.rs
 DataCollector/TwigDataCollector.php	TwigDataCollector	137	ported	crates/twig-bridge/src/data_collector.rs
 ErrorRenderer/TwigErrorRenderer.php	TwigErrorRenderer	53	ported	crates/twig-bridge/src/error_renderer/twig_error_renderer.rs
-EventListener/TemplateAttributeListener.php	TemplateAttributeListener	86	pending	
+EventListener/TemplateAttributeListener.php	TemplateAttributeListener	86	ported	crates/twig-bridge/src/event_listener/template_attribute_listener.rs
 Extension/AssetExtension.php	AssetExtension	26	ported	crates/twig-bridge/src/extension/asset_extension.rs
 Extension/CsrfExtension.php	CsrfExtension	12	ported	crates/twig-bridge/src/extension/csrf_extension.rs
 Extension/CsrfRuntime.php	CsrfRuntime	13	ported	crates/twig-bridge/src/extension/csrf_extension.rs
@@ -13,7 +13,7 @@ Extension/DumpExtension.php	DumpExtension	51	ported	crates/twig-bridge/src/exten
 Extension/EmojiExtension.php	EmojiExtension	31	pending	
 Extension/ExpressionExtension.php	ExpressionExtension	17	ported	crates/twig-bridge/src/extension/expression_extension.rs crates/twig-bridge/src/extension/expression_extension/definition.rs
 Extension/FormExtension.php	FormExtension	209	ported	crates/twig-bridge/src/extension/form_extension.rs crates/twig-bridge/src/extension/form_extension/definition.rs
-Extension/HtmlSanitizerExtension.php	HtmlSanitizerExtension	22	pending	
+Extension/HtmlSanitizerExtension.php	HtmlSanitizerExtension	22	ported	crates/twig-bridge/src/extension/html_sanitizer_extension.rs crates/twig-bridge/src/extension/html_sanitizer_extension/definition.rs
 Extension/HttpFoundationExtension.php	HttpFoundationExtension	27	ported	crates/twig-bridge/src/extension/http_foundation_extension.rs
 Extension/HttpKernelExtension.php	HttpKernelExtension	20	ported	crates/twig-bridge/src/extension/http_kernel_extension.rs
 Extension/HttpKernelRuntime.php	HttpKernelRuntime	29	ported	crates/twig-bridge/src/extension/http_kernel_extension.rs
