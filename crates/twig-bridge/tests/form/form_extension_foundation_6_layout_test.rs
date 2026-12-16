@@ -4,11 +4,9 @@
 //!
 //! Generated from the PHP tests by a converter.
 //!
-//! Pending: `testMoney`, `testMoneyWithoutPattern`, `testPercent` and `testPercentCustomSymbol` (`MoneyType`, `PercentType`), and the inherited tests of form types that are not
-//! ported yet.
-//!
 //! Upstream: symfony/twig-bridge Tests/Extension/FormExtensionFoundation6LayoutTest.php
 
+use php_intl_format::NumberFormatter;
 use php_value::{PhpArray, Value, php_array};
 
 use super::form_layout_test_case::{CLASS_IS, Case, Layout};
@@ -888,4 +886,226 @@ fn testHelpWithTranslatableMessage() {
 #[test]
 fn testSubmitFormNoValidate() {
     abstract_layout_test_case::testSubmitFormNoValidate(&case());
+}
+
+#[test]
+fn testBirthDay() {
+    abstract_layout_test_case::testBirthDay(&case());
+}
+
+#[test]
+fn testBirthDayWithPlaceholder() {
+    abstract_layout_test_case::testBirthDayWithPlaceholder(&case());
+}
+
+#[test]
+fn testDateChoice() {
+    abstract_layout_test_case::testDateChoice(&case());
+}
+
+#[test]
+fn testDateChoiceWithPlaceholderGlobal() {
+    abstract_layout_test_case::testDateChoiceWithPlaceholderGlobal(&case());
+}
+
+#[test]
+fn testDateChoiceWithPlaceholderOnYear() {
+    abstract_layout_test_case::testDateChoiceWithPlaceholderOnYear(&case());
+}
+
+#[test]
+fn testDateErrorBubbling() {
+    abstract_layout_test_case::testDateErrorBubbling(&case());
+}
+
+#[test]
+fn testDateSingleText() {
+    abstract_layout_test_case::testDateSingleText(&case());
+}
+
+#[test]
+fn testDateText() {
+    abstract_layout_test_case::testDateText(&case());
+}
+
+#[test]
+fn testDateTime() {
+    abstract_layout_test_case::testDateTime(&case());
+}
+
+#[test]
+fn testDateTimeSingleText() {
+    abstract_layout_test_case::testDateTimeSingleText(&case());
+}
+
+#[test]
+fn testDateTimeWithHourAndMinute() {
+    abstract_layout_test_case::testDateTimeWithHourAndMinute(&case());
+}
+
+#[test]
+fn testDateTimeWithPlaceholderGlobal() {
+    abstract_layout_test_case::testDateTimeWithPlaceholderGlobal(&case());
+}
+
+#[test]
+fn testDateTimeWithSeconds() {
+    abstract_layout_test_case::testDateTimeWithSeconds(&case());
+}
+
+#[test]
+fn testDateTimeWithWidgetSingleText() {
+    abstract_layout_test_case::testDateTimeWithWidgetSingleText(&case());
+}
+
+#[test]
+fn testHelpWithTranslatableInterface() {
+    abstract_layout_test_case::testHelpWithTranslatableInterface(&case());
+}
+
+#[test]
+fn testInteger() {
+    abstract_layout_test_case::testInteger(&case());
+}
+
+#[test]
+fn testIntegerTypeWithGroupingRendersAsTextInput() {
+    abstract_layout_test_case::testIntegerTypeWithGroupingRendersAsTextInput(&case());
+}
+
+#[test]
+fn testLabelOnForm() {
+    abstract_layout_test_case::testLabelOnForm(&case());
+}
+
+#[test]
+fn testMoney() {
+    let c = &case();
+    let form = c
+        .factory
+        .create_named(
+            "name",
+            "Symfony\\Component\\Form\\Extension\\Core\\Type\\MoneyType",
+            Value::from(1234.56_f64),
+            php_array!["currency" => "EUR"],
+        )
+        .unwrap();
+    c.assert_widget_matches_xpath(&form.create_view(None).unwrap(), &php_array!["id" => "my&id", "attr" => php_array!["class" => "my&class"]], "/div\n    [@class=\"input-group\"]\n    [\n        ./span\n            [@class=\"input-group-label\"]\n            [contains(.., \"€\")]\n        /following-sibling::input\n            [@id=\"my&id\"]\n            [@type=\"text\"]\n            [@name=\"name\"]\n            [@class=\"my&class input-group-field\"]\n            [@value=\"1234.56\"]\n    ]\n").unwrap();
+}
+
+#[test]
+fn testMoneyWithoutPattern() {
+    let c = &case();
+    let form = c
+        .factory
+        .create_named(
+            "name",
+            "Symfony\\Component\\Form\\Extension\\Core\\Type\\MoneyType",
+            Value::from(1234.56_f64),
+            php_array!["currency" => false],
+        )
+        .unwrap();
+    c.assert_widget_matches_xpath(
+        &form.create_view(None).unwrap(),
+        &PhpArray::new(),
+        "/input\n    [@type=\"text\"]\n    [@name=\"name\"]\n    [@value=\"1234.56\"]\n",
+    )
+    .unwrap();
+}
+
+#[test]
+fn testNumber() {
+    abstract_layout_test_case::testNumber(&case());
+}
+
+#[test]
+fn testPercent() {
+    let c = &case();
+    let form = c
+        .factory
+        .create_named(
+            "name",
+            "Symfony\\Component\\Form\\Extension\\Core\\Type\\PercentType",
+            Value::from(0.1_f64),
+            php_array!["rounding_mode" => i64::from(NumberFormatter::ROUND_CEILING)],
+        )
+        .unwrap();
+    c.assert_widget_matches_xpath(&form.create_view(None).unwrap(), &php_array!["id" => "my&id", "attr" => php_array!["class" => "my&class"]], "/div\n    [@class=\"input-group\"]\n    [\n        ./input\n            [@id=\"my&id\"]\n            [@type=\"text\"]\n            [@name=\"name\"]\n            [@class=\"my&class input-group-field\"]\n            [@value=\"10\"]\n        /following-sibling::span\n            [@class=\"input-group-label\"]\n            [contains(.., \"%\")]\n    ]\n").unwrap();
+}
+
+#[test]
+fn testPercentCustomSymbol() {
+    let c = &case();
+    let form = c.factory.create_named("name", "Symfony\\Component\\Form\\Extension\\Core\\Type\\PercentType", Value::from(0.1_f64), php_array!["symbol" => "‱", "rounding_mode" => i64::from(NumberFormatter::ROUND_CEILING)]).unwrap();
+    c.assert_widget_matches_xpath(&form.create_view(None).unwrap(), &php_array!["id" => "my&id", "attr" => php_array!["class" => "my&class"]], "/div\n    [@class=\"input-group\"]\n    [\n        ./input\n            [@id=\"my&id\"]\n            [@type=\"text\"]\n            [@name=\"name\"]\n            [@class=\"my&class input-group-field\"]\n            [@value=\"10\"]\n        /following-sibling::span\n            [@class=\"input-group-label\"]\n            [contains(.., \"‱\")]\n    ]\n").unwrap();
+}
+
+#[test]
+fn testPercentNoSymbol() {
+    abstract_layout_test_case::testPercentNoSymbol(&case());
+}
+
+#[test]
+fn testRenderNumberWithHtml5NumberType() {
+    abstract_layout_test_case::testRenderNumberWithHtml5NumberType(&case());
+}
+
+#[test]
+fn testRenderNumberWithHtml5NumberTypeAndStepAttribute() {
+    abstract_layout_test_case::testRenderNumberWithHtml5NumberTypeAndStepAttribute(&case());
+}
+
+#[test]
+fn testTime() {
+    abstract_layout_test_case::testTime(&case());
+}
+
+#[test]
+fn testTimeErrorBubbling() {
+    abstract_layout_test_case::testTimeErrorBubbling(&case());
+}
+
+#[test]
+fn testTimeSingleText() {
+    abstract_layout_test_case::testTimeSingleText(&case());
+}
+
+#[test]
+fn testTimeText() {
+    abstract_layout_test_case::testTimeText(&case());
+}
+
+#[test]
+fn testTimeWithPlaceholderGlobal() {
+    abstract_layout_test_case::testTimeWithPlaceholderGlobal(&case());
+}
+
+#[test]
+fn testTimeWithPlaceholderOnYear() {
+    abstract_layout_test_case::testTimeWithPlaceholderOnYear(&case());
+}
+
+#[test]
+fn testTimeWithSeconds() {
+    abstract_layout_test_case::testTimeWithSeconds(&case());
+}
+
+#[test]
+fn testWeekChoices() {
+    abstract_layout_test_case::testWeekChoices(&case());
+}
+
+#[test]
+fn testWeekSingleText() {
+    abstract_layout_test_case::testWeekSingleText(&case());
+}
+
+#[test]
+fn testWeekSingleTextNoHtml5() {
+    abstract_layout_test_case::testWeekSingleTextNoHtml5(&case());
+}
+
+#[test]
+fn testWeekText() {
+    abstract_layout_test_case::testWeekText(&case());
 }

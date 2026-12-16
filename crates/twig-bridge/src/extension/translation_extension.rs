@@ -22,6 +22,7 @@ use std::sync::{Arc, OnceLock};
 use definition::{CREATE_TRANSLATABLE, TRANS, TranslationNodeVisitor};
 use php_value::{PhpArray, PhpString, Value};
 use symfony_translation::translatable_message::TranslatableMessage;
+use symfony_translation_contracts::translatable_object::TranslatableObject;
 use symfony_translation_contracts::{TranslatableInterface, TranslatorInterface, TranslatorTrait};
 use twig::compiler::Compiler;
 use twig::error::Error;
@@ -94,7 +95,12 @@ impl TranslationExtension {
         locale: Option<&str>,
         count: Option<i64>,
     ) -> Result<PhpString, Error> {
-        if let Some(translatable) = TranslatableMessage::of(message) {
+        let message_object = TranslatableMessage::of(message);
+        let translatable: Option<Arc<dyn TranslatableInterface>> = match &message_object {
+            Some(message) => Some(Arc::clone(message) as Arc<dyn TranslatableInterface>),
+            None => TranslatableObject::of(message),
+        };
+        if let Some(translatable) = translatable {
             let locale_argument = match arguments {
                 Value::String(locale) => Some(locale.to_string_lossy().into_owned()),
                 Value::Array(arguments) if arguments.is_empty() => None,
@@ -108,7 +114,7 @@ impl TranslationExtension {
                     ));
                 }
             };
-            if translatable.get_message().is_empty() {
+            if message_object.is_some_and(|message| message.get_message().is_empty()) {
                 return Ok(PhpString::from(""));
             }
             let locale = locale.map(str::to_owned).or(locale_argument);
