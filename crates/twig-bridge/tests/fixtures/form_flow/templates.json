@@ -1,0 +1,3 @@
+{
+    "t": "total:{{ form_flow_total_steps(form) }}\nsteps:{{ form_flow_steps(form)|join(',') }}\nindex:{{ form_flow_step_index(form) }}\ncurrent:{{ form_flow_current_step(form) }}\nnext:{{ form_flow_next_step(form) }}\nprevious:{{ form_flow_previous_step(form) }}\nfirst:{{ form_flow_first_step(form) }}\nlast:{{ form_flow_last_step(form) }}\nis_first:{{ form_flow_is_first_step(form) ? '1' : '0' }}\nis_last:{{ form_flow_is_last_step(form) ? '1' : '0' }}\ncan_next:{{ form_flow_can_move_next(form) ? '1' : '0' }}\ncan_back:{{ form_flow_can_move_back(form) ? '1' : '0' }}"
+}
