@@ -14,10 +14,6 @@
 //!   testConfigServiceClosure, testNamedClosure
 //! - needs PHP object creation (`$container->get()` of a definition):
 //!   testStack, testStackDecorates, testStackDecoratesTag
-//! - the fixture holds an `expr()` factory, which the compiler refuses
-//!   without the `ExpressionLanguage` component (not ported): the
-//!   `expression_factory` row of testConfig (`expression_factory_definition` checks
-//!   the definition it loads)
 //!
 //! Upstream: symfony/dependency-injection Tests/Loader/PhpFileLoaderTest.php
 #![allow(non_snake_case, clippy::unwrap_used, clippy::too_many_lines)]
@@ -925,7 +921,7 @@ fn testConfig() {
         "inline_binding",
         "remove",
         "config_builder",
-        // "expression_factory": refused, below.
+        "expression_factory",
         "static_constructor",
         "inline_static_constructor",
         "instanceof_static_constructor",
@@ -953,30 +949,6 @@ fn testConfig() {
             std::fs::read_to_string(format!("{fixtures}/config/{file}.expected.yml")).unwrap();
         assert_matches_format(&expected, &dumped, file);
     }
-}
-
-/// Port-specific: the `expression_factory` row of testConfig stops at
-/// compiling (no `ExpressionLanguage`); its definition is as upstream
-/// loads it.
-#[test]
-fn expression_factory_definition() {
-    let Some(fixtures) = loader_support::fixtures() else {
-        return;
-    };
-    let container = container();
-    let loader = loader(&container, &[], Some("prod"), false, &fixtures);
-    load(
-        &loader,
-        &format!("{fixtures}/config/expression_factory.php"),
-    )
-    .unwrap();
-
-    let bar = container.lock().unwrap().get_definition("bar").unwrap();
-    assert_eq!(
-        Value::from("@=service(\"foo\").getInstance()"),
-        bar.factory()
-    );
-    assert!(bar.is_public());
 }
 
 #[test]

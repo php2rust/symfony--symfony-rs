@@ -2725,6 +2725,19 @@ dependencies = [
 ]
 
 [[package]]
+name = "php-dumper-fixture"
+version = "0.1.0"
+dependencies = [
+ "php2rust-symfony-deprecation-contracts",
+ "php2rust-value",
+ "rstest",
+ "symfony-dependency-injection",
+ "symfony-di-emitter",
+ "symfony-dotenv",
+ "symfony-expression-language",
+]
+
+[[package]]
 name = "php-http-httplug"
 version = "0.1.0"
 source = "git+https://github.com/php2rust/php-http--httplug-rs?rev=ef4f084cb5da6fd754f1c9ad6cee886a84090314#ef4f084cb5da6fd754f1c9ad6cee886a84090314"
@@ -4205,10 +4218,12 @@ dependencies = [
  "php2rust-value",
  "psr-container",
  "psr-log 0.1.0 (git+https://github.com/php2rust/php-fig--log-rs?rev=c57d971657cf942ac05d0a09cc379371640c5c9c)",
+ "rstest",
  "serde_json",
  "symfony-config",
  "symfony-dependency-injection",
  "symfony-dotenv",
+ "symfony-expression-language",
  "symfony-finder",
  "symfony-yaml",
 ]

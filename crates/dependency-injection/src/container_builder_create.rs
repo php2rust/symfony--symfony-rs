@@ -21,10 +21,11 @@
 use std::sync::Arc;
 
 use php_value::array::Key;
-use php_value::{PhpArray, Value};
+use php_value::{PhpArray, PhpString, Value};
 use symfony_deprecation_contracts::trigger_deprecation;
 
 use super::{ContainerBuilder, InlineServices, lazy, object_creation_error};
+use crate::argument::ServiceLocatorArgument;
 use crate::class_metadata::ClassKind;
 use crate::container_interface::InvalidBehavior;
 use crate::definition::Definition;
@@ -176,6 +177,7 @@ impl ContainerBuilder {
             }
         }
 
+        let mut expression_factory = None;
         let factory = match &factory {
             _ if from_callable => None,
             Value::Null => None,
@@ -190,9 +192,8 @@ impl ContainerBuilder {
                 Some(Factory::Method(target, method))
             }
             Value::String(name) if name.as_bytes().starts_with(b"@=") => {
-                return Err(object_creation_error(&format!(
-                    "The expression factory of service \"{shown}\""
-                )));
+                expression_factory = Some(PhpString::from(&name.as_bytes()[2..]));
+                None
             }
             Value::String(name) => Some(Factory::Function(name.to_string_lossy().into_owned())),
             _ => {
@@ -202,13 +203,24 @@ impl ContainerBuilder {
             }
         };
 
-        let arguments = self
-            .parameter_bag
-            .resolve_value(&Value::Array(definition.arguments()), &[])?;
+        let arguments = if expression_factory.is_some() {
+            Value::Array(PhpArray::list([ServiceLocatorArgument::new(
+                definition.arguments(),
+            )
+            .to_value()]))
+        } else {
+            Value::Array(definition.arguments())
+        };
+        let arguments = self.parameter_bag.resolve_value(&arguments, &[])?;
         let arguments = self.run_time_envs(arguments)?;
         let arguments = self.parameter_bag.unescape_value(&arguments);
-        let arguments =
-            self.do_resolve_services(&arguments, inline_services, is_constructor_argument)?;
+        // An expression factory's `args` locator resolves its services
+        // when the expression asks for them.
+        let arguments = if expression_factory.is_some() {
+            arguments
+        } else {
+            self.do_resolve_services(&arguments, inline_services, is_constructor_argument)?
+        };
 
         if let Some(id) = id
             && !proxied
@@ -223,21 +235,30 @@ impl ContainerBuilder {
             _ => PhpArray::new(),
         });
 
-        let creator = self.creator();
-        let service = match &factory {
-            None if from_callable => closure_from_callable(shown, &arguments)?,
-            Some(factory) => creator.create_with_factory(
-                shown,
-                factory,
-                &arguments,
-                definition.is_deprecated(),
-            )?,
-            None => creator.create_instance(
-                shown,
-                &text(&class),
-                &arguments,
-                definition.is_deprecated(),
-            )?,
+        let service = if let Some(expression) = expression_factory {
+            let locator = arguments
+                .values()
+                .next()
+                .and_then(ServiceLocatorArgument::from_value)
+                .map_or_default(|locator| locator.values());
+            self.evaluate_expression(expression, Some(&locator))?
+        } else {
+            let creator = self.creator();
+            match &factory {
+                None if from_callable => closure_from_callable(&arguments, &self.creator())?,
+                Some(factory) => creator.create_with_factory(
+                    shown,
+                    factory,
+                    &arguments,
+                    definition.is_deprecated(),
+                )?,
+                None => creator.create_instance(
+                    shown,
+                    &text(&class),
+                    &arguments,
+                    definition.is_deprecated(),
+                )?,
+            }
         };
 
         // a proxy's real instance is not shared: the proxy is
@@ -498,7 +519,10 @@ impl ContainerBuilder {
 
 /// `Closure::fromCallable($callable)`: a closure as it is, or an
 /// `[$object, $method]` array as a closure calling the method.
-fn closure_from_callable(shown: &str, arguments: &PhpArray) -> Result<Value> {
+fn closure_from_callable(
+    arguments: &PhpArray,
+    creator: &crate::service_creator::ServiceCreator,
+) -> Result<Value> {
     let callable = arguments.get(&Key::Int(0)).cloned().unwrap_or_default();
     if crate::closure::Closure::from_value(&callable).is_some() {
         return Ok(callable);
@@ -523,7 +547,6 @@ fn closure_from_callable(shown: &str, arguments: &PhpArray) -> Result<Value> {
             move |arguments| call_method(&object, "__invoke", arguments),
         )));
     }
-    Err(object_creation_error(&format!(
-        "Creating the closure service \"{shown}\" (Closure::fromCallable() of a function or a static method)"
-    )))
+    // a function or a static method, through the class registry
+    creator.closure_from_callable(callable)
 }

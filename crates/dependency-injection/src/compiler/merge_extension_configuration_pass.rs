@@ -17,10 +17,11 @@
 //! When the extension is not an `Extension`, upstream hands the
 //! container's own bag to the extension's container; here it is a copy,
 //! whose parameters `merge()` adds back (and whose env placeholders are
-//! merged back when `load()` fails), as sharing the object does. The
-//! port has no `ExpressionLanguage`, so there are no providers to forward.
+//! merged back when `load()` fails), as sharing the object does.
 //!
 //! Upstream: symfony/dependency-injection Compiler/MergeExtensionConfigurationPass.php
+
+use std::sync::Arc;
 
 use php_value::serialize::serialize;
 use php_value::{PhpArray, Value};
@@ -28,6 +29,7 @@ use php_value::{PhpArray, Value};
 use super::compiler_pass_interface::CompilerPassInterface;
 use crate::container_builder::{ContainerBuilder, EnvFormat};
 use crate::exception::{ErrorKind, Result};
+use crate::expression_language::Provider;
 use crate::extension::ExtensionInterface;
 use crate::parameter_bag::{EnvPlaceholderMap, ParameterBag};
 
@@ -81,6 +83,7 @@ impl CompilerPassInterface for MergeExtensionConfigurationPass {
         let parameters = container.get_parameter_bag().all().clone();
         let definitions = container.get_definitions().clone();
         let aliases = container.get_aliases().clone();
+        let expr_lang_providers = container.get_expression_language_providers().to_vec();
 
         let extensions: Vec<_> = container.get_extensions().values().cloned().collect();
         for extension in &extensions {
@@ -134,7 +137,13 @@ impl CompilerPassInterface for MergeExtensionConfigurationPass {
             let mut tmp_container =
                 ContainerBuilder::for_extension(extension.class(), resolving_bag);
             tmp_container.set_class_registry(container.class_registry());
-            let loaded = load(extension.as_ref(), &config, container, &mut tmp_container);
+            let loaded = load(
+                extension.as_ref(),
+                &config,
+                container,
+                &expr_lang_providers,
+                &mut tmp_container,
+            );
             if let Err(e) = loaded {
                 container
                     .get_parameter_bag()
@@ -184,6 +193,7 @@ fn load(
     extension: &dyn ExtensionInterface,
     config: &[PhpArray],
     container: &ContainerBuilder,
+    expr_lang_providers: &[Provider],
     tmp_container: &mut ContainerBuilder,
 ) -> Result<()> {
     tmp_container.set_resource_tracking(container.is_tracking_resources());
@@ -191,6 +201,11 @@ fn load(
     if let Some(configuration) = extension.get_configuration_class(config, tmp_container) {
         tmp_container.add_object_resource(&configuration)?;
     }
+
+    for provider in expr_lang_providers {
+        tmp_container.add_expression_language_provider(Arc::clone(provider));
+    }
+
     extension.load(config, tmp_container)
 }
 

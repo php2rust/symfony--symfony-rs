@@ -14,6 +14,7 @@ use php_value::json::JsonFlags;
 use php_value::{PhpArray, Value};
 use symfony_config::php::json_encode_with;
 use symfony_dependency_injection::argument::BoundArgument;
+use symfony_dependency_injection::attribute::autowire;
 use symfony_dependency_injection::class_metadata::{
     ClassKind, ClassRegistry, FunctionReflector, ParameterMetadata,
 };
@@ -294,10 +295,7 @@ impl CompilerPassInterface for RegisterCommandArgumentLocatorsPass {
 
                     if let Some(first) = autowire_attributes.first() {
                         let attribute = new_autowire_attribute(first)?;
-                        let attribute_value = attribute
-                            .as_object()
-                            .and_then(|o| o.properties().get(&Key::from("value")).cloned())
-                            .unwrap_or_default();
+                        let attribute_value = autowire::value_of(&attribute);
                         let value = container
                             .get_parameter_bag()
                             .resolve_value(&attribute_value, &[])?;

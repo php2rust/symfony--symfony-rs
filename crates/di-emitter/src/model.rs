@@ -72,6 +72,18 @@ pub enum ArgDef {
     /// An inline (anonymous) definition: index into `Graph::services`.
     Inline(usize),
     Constant(String),
+    /// `type="expression"`: `new Expression(...)`, evaluated each time
+    /// the argument is built.
+    Expression {
+        expression: String,
+        origin: Origin,
+    },
+    /// `type="service_locator"` (not tagged): an `Argument\ServiceLocator`
+    /// of its items, references created on first use.
+    Locator {
+        items: Vec<(Option<Key>, Self)>,
+        origin: Origin,
+    },
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -121,6 +133,9 @@ pub struct Definition {
     /// Tag names, once per tag (attributes are not read: the emitter
     /// uses names only).
     pub tags: Vec<String>,
+    /// `getErrors()` (the `container.error` tags' messages): creating
+    /// the service throws a `RuntimeException` with the first one.
+    pub errors: Vec<String>,
 }
 
 /// A service's deprecation (`Definition::getDeprecation('%service_id%')`).
@@ -137,6 +152,8 @@ pub struct Alias {
     pub target: String,
     pub public: bool,
     pub origin: Origin,
+    /// `getDeprecation($id)`: `%alias_id%` already replaced.
+    pub deprecation: Option<DeprecationDef>,
 }
 
 #[derive(Debug, Default, PartialEq)]

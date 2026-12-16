@@ -1,0 +1,618 @@
+//! The classes `PhpDumperTest`'s containers create, as the class registry
+//! holds them: upstream's fixture classes with the Rust code of their
+//! constructors and methods.
+//!
+//! Upstream: none
+
+use std::cell::Cell;
+use std::sync::Arc;
+
+use php_value::object::StdClass;
+use php_value::{Key, PhpArray, PhpString, Value, php_array};
+use symfony_dependency_injection::class_metadata::{
+    AttributeMetadata, ClassMetadata, ClassRegistry, FunctionMetadata, Implementation,
+    MethodMetadata, ParameterMetadata,
+};
+use symfony_dependency_injection::env_var_classes::ENV_VAR_PROCESSOR_INTERFACE;
+use symfony_dependency_injection::service_object::call_method;
+use symfony_dependency_injection::{
+    EnvProcessor, EnvProcessorObject, Error, Result, ServiceObject,
+};
+
+/// `Tests\Fixtures\ScalarFactory`.
+pub const SCALAR_FACTORY: &str =
+    "Symfony\\Component\\DependencyInjection\\Tests\\Fixtures\\ScalarFactory";
+
+/// `Tests\Dumper\Rot13EnvVarProcessor` (declared in PhpDumperTest.php).
+pub const ROT13_ENV_VAR_PROCESSOR: &str =
+    "Symfony\\Component\\DependencyInjection\\Tests\\Dumper\\Rot13EnvVarProcessor";
+
+/// Argument `i` of a call, or `null`.
+fn arg(arguments: &[Value], i: usize) -> Value {
+    arguments.get(i).cloned().unwrap_or_default()
+}
+
+/// `str_rot13()`.
+fn rot13(text: &[u8]) -> Vec<u8> {
+    text.iter()
+        .map(|&b| match b {
+            b'a'..=b'z' => (b - b'a' + 13) % 26 + b'a',
+            b'A'..=b'Z' => (b - b'A' + 13) % 26 + b'A',
+            _ => b,
+        })
+        .collect()
+}
+
+/// `Rot13EnvVarProcessor`: `str_rot13($getEnv($name))`.
+struct Rot13;
+
+impl EnvProcessor for Rot13 {
+    fn get_env(
+        &self,
+        _prefix: &str,
+        name: &str,
+        get_env: &dyn Fn(&str) -> Result<Value>,
+    ) -> Result<Value> {
+        let value = get_env(name)?.to_php_string().unwrap_or_default();
+        Ok(Value::String(PhpString::from(rot13(value.as_bytes()))))
+    }
+
+    fn get_provided_types() -> Vec<(String, String)> {
+        vec![("rot13".to_owned(), "string".to_owned())]
+    }
+}
+
+/// `PhpDumperTest_ExpressionSelfReference*` (declared in `PhpDumperTest.php`).
+pub const EXPRESSION_SELF_REFERENCE: &str =
+    "Symfony\\Component\\DependencyInjection\\Tests\\Dumper\\PhpDumperTest_ExpressionSelfReference";
+pub const EXPRESSION_SELF_REFERENCE_STRATEGY: &str = "Symfony\\Component\\DependencyInjection\\Tests\\Dumper\\PhpDumperTest_ExpressionSelfReferenceStrategy";
+pub const EXPRESSION_SELF_REFERENCE_LOCATOR: &str = "Symfony\\Component\\DependencyInjection\\Tests\\Dumper\\PhpDumperTest_ExpressionSelfReferenceLocator";
+
+/// The configuration (`setStrategy()`, `getDirectory()`), its strategy
+/// (`public $locator`) and the locator (`public string $directory`).
+fn expression_self_reference(registry: &mut ClassRegistry) {
+    registry
+        .add_class(
+            ClassMetadata::class(EXPRESSION_SELF_REFERENCE)
+                .with_method(MethodMetadata::public("setStrategy"))
+                .with_method(MethodMetadata::public("getDirectory"))
+                .with_constructor(|_| {
+                    Ok(ServiceObject::new(EXPRESSION_SELF_REFERENCE)
+                        .with_property("strategy", Value::Null)
+                        .method("setStrategy", |this, arguments| {
+                            this.set_property("strategy", arg(arguments, 0));
+                            Ok(Value::Null)
+                        })
+                        .method("getDirectory", |_, _| Ok(Value::from("/tmp/proxies")))
+                        .into_value())
+                }),
+        )
+        .add_class(
+            ClassMetadata::class(EXPRESSION_SELF_REFERENCE_STRATEGY).with_constructor(
+                |arguments| {
+                    Ok(ServiceObject::new(EXPRESSION_SELF_REFERENCE_STRATEGY)
+                        .with_property("locator", constructor_arg(arguments, 0))
+                        .into_value())
+                },
+            ),
+        )
+        .add_class(
+            ClassMetadata::class(EXPRESSION_SELF_REFERENCE_LOCATOR).with_constructor(|arguments| {
+                Ok(ServiceObject::new(EXPRESSION_SELF_REFERENCE_LOCATOR)
+                    .with_property("directory", constructor_arg(arguments, 0))
+                    .into_value())
+            }),
+        );
+}
+
+/// `Tests\Compiler\Foo` and `Tests\Fixtures\WitherStaticReturnType`.
+pub const COMPILER_FOO: &str = "Symfony\\Component\\DependencyInjection\\Tests\\Compiler\\Foo";
+pub const WITHER_STATIC_RETURN_TYPE: &str =
+    "Symfony\\Component\\DependencyInjection\\Tests\\Fixtures\\WitherStaticReturnType";
+
+/// `#[Required]` on a method.
+fn required(mut method: MethodMetadata) -> MethodMetadata {
+    method.attributes.push(AttributeMetadata {
+        class: "Symfony\\Contracts\\Service\\Attribute\\Required".to_owned(),
+        arguments: PhpArray::new(),
+    });
+    method
+}
+
+/// `withFoo()` (a clone with `$foo`) and `setFoo()` (`$this` with
+/// `$foo`), both `#[Required]` and `: static`.
+fn wither_static_return_type(registry: &mut ClassRegistry) {
+    let foo_parameter = || vec![ParameterMetadata::new("foo", Some(COMPILER_FOO))];
+    registry
+        .add_class(
+            ClassMetadata::class(COMPILER_FOO)
+                .with_constructor(|_| Ok(ServiceObject::new(COMPILER_FOO).into_value())),
+        )
+        .add_class(
+            ClassMetadata::class(WITHER_STATIC_RETURN_TYPE)
+                .with_method(required(
+                    MethodMetadata::public("withFoo")
+                        .with_parameters(foo_parameter())
+                        .with_return_type("static"),
+                ))
+                .with_method({
+                    let mut set_foo = required(
+                        MethodMetadata::public("setFoo")
+                            .with_parameters(foo_parameter())
+                            .with_return_type("static"),
+                    );
+                    set_foo.doc_comment = Some("/**\n     * @return $this\n     */".to_owned());
+                    set_foo
+                })
+                .with_constructor(|_| Ok(wither_static(Value::Null))),
+        );
+}
+
+fn wither_static(foo_value: Value) -> Value {
+    ServiceObject::new(WITHER_STATIC_RETURN_TYPE)
+        .with_property("foo", foo_value)
+        .method("withFoo", |_, arguments| {
+            Ok(wither_static(arg(arguments, 0)))
+        })
+        // `return $this`: the container calls `setFoo()` as a setter
+        // (its `@return $this`) and does not read what it returns.
+        .method("setFoo", |this, arguments| {
+            this.set_property("foo", arg(arguments, 0));
+            Ok(Value::Null)
+        })
+        .into_value()
+}
+
+/// `Tests\Dumper\ReentrantFactory` (declared in `PhpDumperTest.php`).
+pub const REENTRANT_FACTORY: &str =
+    "Symfony\\Component\\DependencyInjection\\Tests\\Dumper\\ReentrantFactory";
+
+thread_local! {
+    /// `ReentrantFactory::$reentrantInstance`, per test thread.
+    static REENTRANT_INSTANCE: std::cell::RefCell<Value> = const { std::cell::RefCell::new(Value::Null) };
+    /// `ReentrantFactory::$shouldReenter`, per test thread.
+    static SHOULD_REENTER: Cell<bool> = const { Cell::new(true) };
+}
+
+/// `ReentrantFactory::reset()`.
+pub fn reset_reentrant_factory() {
+    REENTRANT_INSTANCE.with_borrow_mut(|v| *v = Value::Null);
+    SHOULD_REENTER.set(true);
+}
+
+/// `ReentrantFactory::$reentrantInstance`.
+pub fn reentrant_instance() -> Value {
+    REENTRANT_INSTANCE.with_borrow(Clone::clone)
+}
+
+/// `ReentrantFactory::create($locator, $inner)`: the first call gets
+/// `decorated_service` from the locator (once) before it returns
+/// `(object) ['inner' => $inner]`.
+fn reentrant_factory(registry: &mut ClassRegistry) {
+    registry.add_class(
+        ClassMetadata::class(REENTRANT_FACTORY).with_method(
+            MethodMetadata::public("create")
+                .with_static(true)
+                .with_return_type("stdClass")
+                .with_implementation(|arguments| {
+                    if SHOULD_REENTER.get() {
+                        SHOULD_REENTER.set(false);
+                        let instance = call_method(
+                            &constructor_arg(arguments, 0),
+                            "get",
+                            &[Value::from("decorated_service")],
+                        );
+                        SHOULD_REENTER.set(true);
+                        let instance = instance?;
+                        REENTRANT_INSTANCE.with_borrow_mut(|v| *v = instance);
+                    }
+                    Ok(StdClass::object(
+                        php_array!["inner" => constructor_arg(arguments, 1)],
+                    ))
+                }),
+        ),
+    );
+}
+
+/// `Tests\Fixtures\Bar`.
+pub const FIXTURES_BAR: &str = "Symfony\\Component\\DependencyInjection\\Tests\\Fixtures\\Bar";
+
+/// `new Bar($quz = null, ...)`: keeps `$quz`.
+fn fixtures_bar(registry: &mut ClassRegistry) {
+    registry.add_class(
+        ClassMetadata::class(FIXTURES_BAR)
+            .with_method(MethodMetadata::public("__construct").with_parameters(vec![
+                ParameterMetadata::new("quz", None).with_default(Value::Null),
+                ParameterMetadata::new("nonExistent", Some("?NonExistent")).with_default(Value::Null),
+                ParameterMetadata::new("decorated", Some("?Symfony\\Component\\DependencyInjection\\Tests\\Fixtures\\BarInterface"))
+                    .with_default(Value::Null),
+                ParameterMetadata::new("foo", Some("array")).with_default(Value::Array(PhpArray::new())),
+                ParameterMetadata::new("baz", Some("iterable")).with_default(Value::Array(PhpArray::new())),
+            ]))
+            .with_constructor(|arguments| {
+                Ok(ServiceObject::new(FIXTURES_BAR)
+                    .with_property("quz", constructor_arg(arguments, 0))
+                    .into_value())
+            }),
+    );
+}
+
+/// `includes/classes.php`'s `BazClass` and `BarClass` (`extends
+/// BazClass`, `$foo = 'foo'`, `setBaz()`, `getBaz()`).
+fn baz_and_bar(registry: &mut ClassRegistry) {
+    registry
+        .add_class(
+            ClassMetadata::class("BazClass")
+                .with_constructor(|_| Ok(ServiceObject::new("BazClass").into_value())),
+        )
+        .add_class(
+            ClassMetadata::class("BarClass")
+                .with_parent("BazClass")
+                .with_method(MethodMetadata::public("setBaz"))
+                .with_method(MethodMetadata::public("getBaz"))
+                .with_constructor(|_| {
+                    Ok(ServiceObject::new("BarClass")
+                        .with_property("foo", Value::from("foo"))
+                        .method("setBaz", |this, arguments| {
+                            this.set_property("baz", arg(arguments, 0));
+                            Ok(Value::Null)
+                        })
+                        .method("getBaz", |this, _| {
+                            Ok(this.property("baz").unwrap_or_default())
+                        })
+                        .into_value())
+                }),
+        );
+}
+
+/// `Tests\Dumper\FooForDeepGraph` (declared in `PhpDumperTest.php`).
+pub const FOO_FOR_DEEP_GRAPH: &str =
+    "Symfony\\Component\\DependencyInjection\\Tests\\Dumper\\FooForDeepGraph";
+
+/// `clone $object` of a plain object: its properties, copied.
+fn shallow_clone(object: &Value) -> Value {
+    let Some(o) = object.as_object() else {
+        return object.clone();
+    };
+    let mut copy = ServiceObject::new(o.class());
+    for (name, value) in o.properties().iter() {
+        copy = copy.with_property(&String::from_utf8_lossy(&name.bytes()), value.clone());
+    }
+    copy.into_value()
+}
+
+/// `includes/classes.php`'s `BarUserClass`, `LazyContext` and
+/// `MethodCallClass`, and
+/// `FooForDeepGraph`.
+fn users(registry: &mut ClassRegistry) {
+    registry
+        .add_class(
+            ClassMetadata::class("BarUserClass").with_constructor(|arguments| {
+                Ok(ServiceObject::new("BarUserClass")
+                    .with_property("foo", Value::Null)
+                    .with_property("bar", constructor_arg(arguments, 0))
+                    .into_value())
+            }),
+        )
+        .add_class(
+            // `new LazyContext($lazyValues, $lazyEmptyValues)`.
+            ClassMetadata::class("LazyContext").with_constructor(|arguments| {
+                Ok(ServiceObject::new("LazyContext")
+                    .with_property("lazyValues", constructor_arg(arguments, 0))
+                    .with_property("lazyEmptyValues", constructor_arg(arguments, 1))
+                    .into_value())
+            }),
+        )
+        .add_class(
+            ClassMetadata::class("MethodCallClass")
+                .with_method(MethodMetadata::public("callMe"))
+                .with_method(MethodMetadata::public("callPassed"))
+                .with_constructor(|_| {
+                    Ok(ServiceObject::new("MethodCallClass")
+                        .with_property("simple", Value::Null)
+                        .with_property("complex", Value::Null)
+                        // `$this->callPassed = is_scalar($this->simple) &&
+                        // is_object($this->complex)`.
+                        .method("callMe", |this, _| {
+                            let simple = this.property("simple").unwrap_or_default();
+                            let complex = this.property("complex").unwrap_or_default();
+                            let scalar = matches!(
+                                simple,
+                                Value::Bool(_) | Value::Int(_) | Value::Float(_) | Value::String(_)
+                            );
+                            this.set_property(
+                                "\0MethodCallClass\0callPassed",
+                                Value::Bool(scalar && complex.as_object().is_some()),
+                            );
+                            Ok(Value::Null)
+                        })
+                        .method("callPassed", |this, _| {
+                            Ok(this
+                                .property("\0MethodCallClass\0callPassed")
+                                .unwrap_or(Value::Bool(false)))
+                        })
+                        .into_value())
+                }),
+        )
+        .add_class(
+            ClassMetadata::class(FOO_FOR_DEEP_GRAPH).with_constructor(|arguments| {
+                // `$this->bClone = clone $b`: $b is complete before it is passed.
+                Ok(ServiceObject::new(FOO_FOR_DEEP_GRAPH)
+                    .with_property("bClone", shallow_clone(&constructor_arg(arguments, 1)))
+                    .into_value())
+            }),
+        );
+}
+
+/// Constructor argument `i`, or `null`.
+fn constructor_arg(arguments: &PhpArray, i: i64) -> Value {
+    arguments.get(&Key::Int(i)).cloned().unwrap_or_default()
+}
+
+/// `PhpDumperTest_*` classes (declared in `PhpDumperTest.php`).
+pub const FAILING_SETUP: &str =
+    "Symfony\\Component\\DependencyInjection\\Tests\\Dumper\\PhpDumperTest_FailingSetup";
+pub const WITHER_FAILING_SETUP: &str =
+    "Symfony\\Component\\DependencyInjection\\Tests\\Dumper\\PhpDumperTest_WitherFailingSetup";
+pub const CIRCULAR_SETTER_A: &str =
+    "Symfony\\Component\\DependencyInjection\\Tests\\Dumper\\PhpDumperTest_CircularSetterA";
+pub const CIRCULAR_SETTER_B: &str =
+    "Symfony\\Component\\DependencyInjection\\Tests\\Dumper\\PhpDumperTest_CircularSetterB";
+pub const FAILS_ONCE_CONFIGURATOR: &str =
+    "Symfony\\Component\\DependencyInjection\\Tests\\Dumper\\PhpDumperTest_FailsOnceConfigurator";
+
+thread_local! {
+    /// `PhpDumperTest_FailingSetup::$attempts`, per test thread.
+    static ATTEMPTS: Cell<i64> = const { Cell::new(0) };
+    /// `PhpDumperTest_FailsOnceConfigurator::$calls`, per test thread.
+    static CALLS: Cell<i64> = const { Cell::new(0) };
+}
+
+/// `PhpDumperTest_FailingSetup::$attempts`.
+pub fn failing_setup_attempts() -> i64 {
+    ATTEMPTS.get()
+}
+
+/// `PhpDumperTest_FailingSetup::$attempts = 0`.
+pub fn reset_failing_setup_attempts() {
+    ATTEMPTS.set(0);
+}
+
+/// `PhpDumperTest_FailsOnceConfigurator::$calls = 0`.
+pub fn reset_fails_once_configurator() {
+    CALLS.set(0);
+}
+
+/// `new PhpDumperTest_WitherFailingSetup()`: `withNothing()` gives a
+/// copy, `fail()` throws.
+fn wither_failing_setup() -> Value {
+    ServiceObject::new(WITHER_FAILING_SETUP)
+        .method("withNothing", |_, _| Ok(wither_failing_setup()))
+        .method("fail", |_, _| Err(Error::runtime("Setup failed.")))
+        .into_value()
+}
+
+/// A setter `set{Name}` of the property `name`.
+fn setter(class: &'static str, property: &'static str, method: &'static str) -> ClassMetadata {
+    ClassMetadata::class(class)
+        .with_method(MethodMetadata::public(method))
+        .with_constructor(move |_| {
+            Ok(ServiceObject::new(class)
+                .with_property(property, Value::Null)
+                .method(method, move |this, arguments| {
+                    this.set_property(property, arg(arguments, 0));
+                    Ok(Value::Null)
+                })
+                .into_value())
+        })
+}
+
+/// The `PhpDumperTest_*` classes of the setup failure tests.
+fn failing(registry: &mut ClassRegistry) {
+    registry
+        .add_class(
+            ClassMetadata::class(FAILING_SETUP)
+                .with_method(MethodMetadata::public("fail"))
+                .with_method(
+                    MethodMetadata::public("failToConfigure")
+                        .with_static(true)
+                        .with_implementation(|_| {
+                            ATTEMPTS.set(ATTEMPTS.get() + 1);
+                            Err(Error::runtime("Configuration failed."))
+                        }),
+                )
+                .with_constructor(|_| {
+                    Ok(ServiceObject::new(FAILING_SETUP)
+                        .with_property("count", Value::Int(0))
+                        .method("fail", |_, _| {
+                            ATTEMPTS.set(ATTEMPTS.get() + 1);
+                            Err(Error::runtime("Setup failed."))
+                        })
+                        .into_value())
+                }),
+        )
+        .add_class(
+            ClassMetadata::class(WITHER_FAILING_SETUP)
+                .with_method(MethodMetadata::public("withNothing").with_return_type("static"))
+                .with_method(MethodMetadata::public("fail"))
+                .with_constructor(|_| Ok(wither_failing_setup())),
+        )
+        .add_class(setter(CIRCULAR_SETTER_A, "b", "setB"))
+        .add_class(setter(CIRCULAR_SETTER_B, "a", "setA"))
+        .add_class(
+            ClassMetadata::class(FAILS_ONCE_CONFIGURATOR).with_method(
+                MethodMetadata::public("configure")
+                    .with_static(true)
+                    .with_implementation(|_| {
+                        CALLS.set(CALLS.get() + 1);
+                        if CALLS.get() == 1 {
+                            return Err(Error::runtime("First attempt fails."));
+                        }
+                        Ok(Value::Null)
+                    }),
+            ),
+        );
+}
+
+/// `Tests\Fixtures\BarTagClass`, `Tests\Fixtures\Foo` and the tagged
+/// iterator classes of `PhpDumperTest.php`.
+pub const BAR_TAG_CLASS: &str =
+    "Symfony\\Component\\DependencyInjection\\Tests\\Fixtures\\BarTagClass";
+pub const FOO: &str = "Symfony\\Component\\DependencyInjection\\Tests\\Fixtures\\Foo";
+pub const CIRCULAR_WITHER: &str =
+    "Symfony\\Component\\DependencyInjection\\Tests\\Dumper\\PhpDumperTest_CircularWither";
+pub const TAGGED_ITERATOR_SERVICE: &str =
+    "Symfony\\Component\\DependencyInjection\\Tests\\Dumper\\PhpDumperTest_TaggedIteratorService";
+pub const TAGGED_ITERATOR_WRAPPER: &str =
+    "Symfony\\Component\\DependencyInjection\\Tests\\Dumper\\PhpDumperTest_TaggedIteratorWrapper";
+pub const TAGGED_ITERATOR_WRAPPER_FACTORY: &str = "Symfony\\Component\\DependencyInjection\\Tests\\Dumper\\PhpDumperTest_TaggedIteratorWrapperFactory";
+
+thread_local! {
+    /// `PhpDumperTest_TaggedIteratorService::$constructed`, per test thread.
+    static CONSTRUCTED: Cell<i64> = const { Cell::new(0) };
+}
+
+/// `PhpDumperTest_TaggedIteratorService::$constructed`.
+pub fn tagged_iterator_service_constructed() -> i64 {
+    CONSTRUCTED.get()
+}
+
+/// `PhpDumperTest_TaggedIteratorService::reset()`.
+pub fn reset_tagged_iterator_service() {
+    CONSTRUCTED.set(0);
+}
+
+/// A `PhpDumperTest_CircularWither` whose `$b` is `b`: `withB()` gives a
+/// copy with another `$b`.
+fn circular_wither(b: Value) -> Value {
+    ServiceObject::new(CIRCULAR_WITHER)
+        .with_property("b", b)
+        .method("withB", |_, arguments| {
+            Ok(circular_wither(arg(arguments, 0)))
+        })
+        .into_value()
+}
+
+/// `new PhpDumperTest_TaggedIteratorWrapper($taggedServices)`.
+fn tagged_iterator_wrapper(tagged_services: Value) -> Value {
+    ServiceObject::new(TAGGED_ITERATOR_WRAPPER)
+        .method("getTaggedServices", move |_, _| Ok(tagged_services.clone()))
+        .into_value()
+}
+
+/// `\ArrayObject`, `BarTagClass`, `Foo`, `PhpDumperTest_CircularWither`
+/// and the tagged iterator classes.
+fn others(registry: &mut ClassRegistry) {
+    registry
+        .add_class(
+            ClassMetadata::class("ArrayObject")
+                .with_method(MethodMetadata::public("getArrayCopy"))
+                .with_constructor(|arguments| {
+                    let array = constructor_arg(arguments, 0);
+                    Ok(ServiceObject::new("ArrayObject")
+                        .method("getArrayCopy", move |_, _| Ok(array.clone()))
+                        .into_value())
+                }),
+        )
+        .add_class(
+            ClassMetadata::class(BAR_TAG_CLASS).with_method(
+                MethodMetadata::public("getDefaultFooName")
+                    .with_static(true)
+                    .with_implementation(|_| Ok(Value::from("bar_tag_class"))),
+            ),
+        )
+        .add_class(
+            ClassMetadata::class(FOO)
+                .with_constructor(|_| Ok(ServiceObject::new(FOO).into_value())),
+        )
+        .add_class(
+            ClassMetadata::class(CIRCULAR_WITHER)
+                .with_method(MethodMetadata::public("withB").with_return_type("static"))
+                .with_constructor(|_| Ok(circular_wither(Value::Null))),
+        )
+        .add_class(
+            ClassMetadata::class(TAGGED_ITERATOR_SERVICE).with_constructor(|_| {
+                CONSTRUCTED.set(CONSTRUCTED.get() + 1);
+                Ok(ServiceObject::new(TAGGED_ITERATOR_SERVICE).into_value())
+            }),
+        )
+        .add_class(
+            ClassMetadata::class(TAGGED_ITERATOR_WRAPPER)
+                .with_method(MethodMetadata::public("getTaggedServices"))
+                .with_constructor(|arguments| {
+                    Ok(tagged_iterator_wrapper(constructor_arg(arguments, 0)))
+                }),
+        )
+        .add_class(
+            ClassMetadata::class(TAGGED_ITERATOR_WRAPPER_FACTORY)
+                .with_method(MethodMetadata::public("create"))
+                .with_constructor(|arguments| {
+                    let tagged_services = constructor_arg(arguments, 0);
+                    Ok(ServiceObject::new(TAGGED_ITERATOR_WRAPPER_FACTORY)
+                        .method("create", move |_, _| {
+                            Ok(tagged_iterator_wrapper(tagged_services.clone()))
+                        })
+                        .into_value())
+                }),
+        );
+}
+
+/// Adds the fixture classes to `registry`, with PHP's `Closure` and
+/// `current()`.
+pub fn register(registry: &mut ClassRegistry) {
+    symfony_dependency_injection::closure::register_classes(registry);
+    registry.add_function(FunctionMetadata {
+        name: "current".to_owned(),
+        parameters: vec![ParameterMetadata::new("array", Some("array|object"))],
+        return_type: Some("mixed".to_owned()),
+        // `current($array)`: its first value, or false.
+        implementation: Some(Implementation::new(|arguments| {
+            Ok(match constructor_arg(arguments, 0) {
+                Value::Array(array) => array.values().next().cloned().unwrap_or(Value::Bool(false)),
+                _ => Value::Bool(false),
+            })
+        })),
+        ..FunctionMetadata::default()
+    });
+    others(registry);
+    expression_self_reference(registry);
+    wither_static_return_type(registry);
+    reentrant_factory(registry);
+    fixtures_bar(registry);
+    baz_and_bar(registry);
+    users(registry);
+    failing(registry);
+    registry
+        .add_class(
+            ClassMetadata::class(SCALAR_FACTORY).with_method(
+                MethodMetadata::public("getSomeValue")
+                    .with_static(true)
+                    .with_return_type("string")
+                    .with_implementation(|_| Ok(Value::from("some value"))),
+            ),
+        )
+        .add_class(ClassMetadata::interface(ENV_VAR_PROCESSOR_INTERFACE))
+        .add_class(
+            ClassMetadata::class(ROT13_ENV_VAR_PROCESSOR)
+                .with_interfaces(&[ENV_VAR_PROCESSOR_INTERFACE])
+                .with_method(
+                    MethodMetadata::public("getProvidedTypes")
+                        .with_static(true)
+                        .with_return_type("array")
+                        .with_returns(Value::Array(php_array!["rot13" => "string"])),
+                )
+                .with_constructor(|_| {
+                    Ok(EnvProcessorObject::value(
+                        ROT13_ENV_VAR_PROCESSOR,
+                        Arc::new(Rot13),
+                    ))
+                }),
+        );
+}
+
+/// The fixture classes' registry.
+pub fn registry() -> Arc<ClassRegistry> {
+    let mut registry = ClassRegistry::new();
+    register(&mut registry);
+    Arc::new(registry)
+}

@@ -20,8 +20,7 @@
 //!   testAutowireAttributeKeepsPercentEscaping,
 //!   testLazyProxyForInterfaceWithFinalImplementation,
 //!   testLazyProxyWithClassInheritance, testLazyProxyForDecoratedService;
-//! - testAutowireAttribute: `Expression` values (no `ExpressionLanguage`),
-//!   a user `Autowire` subclass (`CustomAutowire`, whose constructor is
+//! - testAutowireAttribute: a user `Autowire` subclass (`CustomAutowire`, whose constructor is
 //!   PHP code) and `$container->get()`.
 //!
 //! The tests after the upstream ones are extras, not upstream's: they
