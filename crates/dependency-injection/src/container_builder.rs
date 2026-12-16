@@ -31,8 +31,8 @@
 //!   resolving an env var fails.
 //! - An expression is evaluated with `$this` moved into a shared handle
 //!   (`container` is that handle as an object, as `service_container`
-//!   is), and moved back after. `setProxyInstantiator()` and
-//!   `willBeAvailable()` (Composer's `InstalledVersions`) are not ported.
+//!   is), and moved back after. `willBeAvailable()` (Composer's
+//!   `InstalledVersions`) is not ported.
 //! - A custom `ParameterBagInterface` cannot be passed: the bag is the
 //!   crate's [`ParameterBag`].
 //!
@@ -292,6 +292,8 @@ pub struct ContainerBuilder {
     this: Option<Value>,
     /// `Container::$resetMap`: the non-shared services tracked for reset.
     reset_map: Option<crate::services_resetter::ResetMap>,
+    /// `$proxyInstantiator`.
+    proxy_instantiator: Option<Arc<dyn crate::lazy_proxy::InstantiatorInterface + Send + Sync>>,
     /// `$expressionLanguageProviders`.
     expression_language_providers: Vec<crate::expression_language::Provider>,
     /// `$expressionLanguage`.
@@ -360,6 +362,7 @@ impl ContainerBuilder {
             shared: None,
             this: None,
             reset_map: None,
+            proxy_instantiator: None,
             expression_language_providers: Vec::new(),
             expression_language: None,
         };
@@ -533,6 +536,18 @@ impl ContainerBuilder {
         if let Value::Object(object) = instance {
             self.get_reset_map().insert(object, reset_methods);
         }
+    }
+
+    /// `setProxyInstantiator($proxyInstantiator)`. Only a
+    /// [`RealServiceInstantiator`](crate::lazy_proxy::RealServiceInstantiator)
+    /// changes what the builder does (no proxies); with any other, the
+    /// builder makes its own lazy proxies, as `LazyServiceInstantiator`
+    /// would.
+    pub fn set_proxy_instantiator(
+        &mut self,
+        proxy_instantiator: Arc<dyn crate::lazy_proxy::InstantiatorInterface + Send + Sync>,
+    ) {
+        self.proxy_instantiator = Some(proxy_instantiator);
     }
 
     /// `getResetMap()`: the `\WeakMap` of the non-shared services tracked

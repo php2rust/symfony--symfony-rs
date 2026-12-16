@@ -36,6 +36,12 @@ pub trait InstantiatorInterface {
         id: &str,
         real_instantiator: RealInstantiator,
     ) -> Result<Value>;
+
+    /// `$instantiator instanceof RealServiceInstantiator`: the
+    /// `ContainerBuilder` makes no proxy with such an instantiator.
+    fn creates_real_service(&self) -> bool {
+        false
+    }
 }
 
 /// `RealServiceInstantiator`: no proxy, the real service at once.
@@ -51,6 +57,10 @@ impl InstantiatorInterface for RealServiceInstantiator {
         real_instantiator: RealInstantiator,
     ) -> Result<Value> {
         real_instantiator()
+    }
+
+    fn creates_real_service(&self) -> bool {
+        true
     }
 }
 

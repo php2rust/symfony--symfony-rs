@@ -334,6 +334,16 @@ impl ServiceCreator {
     pub fn call_function(&self, name: &str, arguments: &PhpArray) -> Result<Value> {
         let name = name.trim_start_matches('\\');
         let Some(function) = self.classes.function(name) else {
+            if name.eq_ignore_ascii_case("current") {
+                // PHP's own `current($array)`, the factory of a lazy
+                // `#[Autowire]` value: the first element, or false
+                return Ok(match arguments.values().next() {
+                    Some(Value::Array(array)) => {
+                        array.values().next().cloned().unwrap_or(Value::Bool(false))
+                    }
+                    _ => Value::Bool(false),
+                });
+            }
             return Err(php_error(format!("Call to undefined function {name}()")));
         };
         match &function.implementation {

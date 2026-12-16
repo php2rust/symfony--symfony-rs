@@ -146,7 +146,11 @@ impl ContainerBuilder {
         }
         // the initializer of a lazy proxy, which the builder already shares
         let proxied = definition.is_lazy() && !from_callable && !try_proxy;
-        if definition.is_lazy() && !from_callable {
+        let real_service = self
+            .proxy_instantiator
+            .as_ref()
+            .is_some_and(|instantiator| instantiator.creates_real_service());
+        if definition.is_lazy() && !from_callable && !real_service {
             if !try_proxy {
                 // the proxy's initializer: the real service
             } else if let Some(shared) = self.shared.clone() {

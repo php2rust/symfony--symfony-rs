@@ -24,13 +24,13 @@
 //!   testGetEvictsSharedServiceWhenPropertyInjectionFails;
 //! - needs lazy proxies or `Closure::fromCallable()` of a static method
 //!   or adapting a callable to an interface:
-//!   testCreateProxyWithRealServiceInstantiator, testCreateLazyProxy,
+//!   testCreateLazyProxy,
 //!   testCreateLazyProxyForInlineDefinition, testClosureProxy,
 //!   testClosureProxyWithStaticMethod, testLazyClosure;
 //! - not ported yet (it creates services): testAlmostCircular;
 //! - needs `EnvClosure` objects (autowired `#[Autowire(env: ...)]` closures):
 //!   testEnvClosureAutowire, testEnvClosureAutowireRefreshesAcrossEnvCacheReset;
-//! - needs lazy proxies: testLazyWither, testProxyAndInheritance;
+//! - needs lazy proxies: testLazyWither;
 //! - needs a `Definition` subclass (`CustomDefinition extends Definition`):
 //!   testResolveServicesWithCustomDefinitionClass;
 //! - needs env var processors that are services while the builder
@@ -2419,6 +2419,28 @@ fn testCreateService() {
     );
 }
 
+#[test]
+fn testCreateProxyWithRealServiceInstantiator() {
+    let (mut builder, _) = creating_builder();
+    builder.set_proxy_instantiator(Arc::new(
+        symfony_dependency_injection::lazy_proxy::RealServiceInstantiator,
+    ));
+
+    builder
+        .register("foo1", Some("Bar\\FooClass"))
+        .unwrap()
+        .set_file(Some("Fixtures/includes/foo.php"));
+    builder.get_definition("foo1").unwrap().set_lazy(true);
+
+    let foo1 = get(&mut builder, "foo1");
+
+    assert!(
+        foo1.identical(&get(&mut builder, "foo1")),
+        "The same proxy is retrieved on multiple subsequent calls"
+    );
+    assert_eq!("Bar\\FooClass", foo1.as_object().unwrap().class());
+}
+
 /// `$builder`, shared as a kernel holds it: lazy arguments resolve
 /// through it (upstream's closures capture `$this`).
 fn shared_builder(builder: ContainerBuilder) -> Arc<std::sync::Mutex<ContainerBuilder>> {
@@ -3086,6 +3108,138 @@ fn testClosureProxy() {
         &call_method(&proxy, "theMethod", &[]).unwrap(),
         "Foo"
     ));
+}
+
+/// The classes of `Fixtures/ProxyAndInheritance`.
+fn proxy_and_inheritance_classes() -> Arc<ClassRegistry> {
+    const NS: &str =
+        "Symfony\\Component\\DependencyInjection\\Tests\\Fixtures\\ProxyAndInheritance\\";
+    let application = format!("{NS}Application");
+    let foo = format!("{NS}Foo");
+    // `new Application($foo, $name = 'my-app')`, as `$class`
+    let new_application = |class: String| {
+        move |args: &PhpArray| {
+            let name = args
+                .get(&Key::Int(1))
+                .cloned()
+                .unwrap_or_else(|| Value::from("my-app"));
+            Ok(ServiceObject::new(class.as_str())
+                .with_property("foo", args.get(&Key::Int(0)).cloned().unwrap_or_default())
+                .with_property("name", name)
+                .method("getName", |this, _| {
+                    Ok(this.property("name").unwrap_or_default())
+                })
+                .into_value())
+        }
+    };
+    let mut registry = ClassRegistry::new();
+    registry.add_class(
+        ClassMetadata::class(&application)
+            .with_method(MethodMetadata::public("__construct").with_parameters(vec![
+                ParameterMetadata::new("foo", Some(&foo)),
+                ParameterMetadata::new("name", Some("string")).with_default(Value::from("my-app")),
+            ]))
+            .with_method(MethodMetadata::public("getName"))
+            .with_constructor(new_application(application.clone())),
+    );
+    registry.add_class(
+        ClassMetadata::class(&format!("{NS}RepackedApplication"))
+            .with_parent(&application)
+            .with_constructor(new_application(format!("{NS}RepackedApplication"))),
+    );
+    let mut lazy = ParameterMetadata::new("application", Some(&application));
+    lazy.attributes.push(AttributeMetadata {
+        class: "Symfony\\Component\\DependencyInjection\\Attribute\\Autowire".to_owned(),
+        arguments: php_value::php_array!["lazy" => true],
+    });
+    let foo_class = foo.clone();
+    registry.add_class(
+        ClassMetadata::class(&foo)
+            .with_method(MethodMetadata::public("__construct").with_parameters(vec![lazy]))
+            .with_method(MethodMetadata::public("getApplicationName"))
+            .with_constructor(move |args| {
+                Ok(ServiceObject::new(foo_class.as_str())
+                    .with_property(
+                        "application",
+                        args.get(&Key::Int(0)).cloned().unwrap_or_default(),
+                    )
+                    .method("getApplicationName", |this, _| {
+                        call_method(
+                            &this.property("application").unwrap_or_default(),
+                            "getName",
+                            &[],
+                        )
+                    })
+                    .into_value())
+            }),
+    );
+    Arc::new(registry)
+}
+
+#[test]
+fn testProxyAndInheritance() {
+    use symfony_dependency_injection::loader::configurator::ContainerConfigurator;
+    use symfony_dependency_injection::loader::{PhpFileLoader, shared};
+
+    const NS: &str =
+        "Symfony\\Component\\DependencyInjection\\Tests\\Fixtures\\ProxyAndInheritance\\";
+    let Some(fixtures) = crate::loader_support::fixtures() else {
+        return;
+    };
+    let tests = fixtures.trim_end_matches("/Fixtures").to_owned();
+    let mut builder = ContainerBuilder::new();
+    builder.set_class_registry(proxy_and_inheritance_classes());
+    let container = shared(builder);
+    container
+        .lock()
+        .unwrap()
+        .set_shared(Arc::downgrade(&container));
+
+    let php_loader = PhpFileLoader::new(
+        container.clone(),
+        Arc::new(symfony_config::FileLocator::new(Vec::<String>::new())),
+        None,
+        false,
+    );
+    let configurator = ContainerConfigurator::new(
+        container.clone(),
+        php_loader,
+        &tests,
+        &format!("{tests}/ContainerBuilderTest.php"),
+        None,
+    );
+
+    let services = configurator.services().unwrap();
+    services
+        .defaults()
+        .autowire(true)
+        .unwrap()
+        .autoconfigure(true)
+        .unwrap()
+        .public()
+        .unwrap()
+        .load(NS, &format!("{fixtures}/ProxyAndInheritance/*"))
+        .unwrap();
+
+    services
+        .set(
+            Some(&format!("{NS}Application")),
+            Some(&format!("{NS}RepackedApplication")),
+        )
+        .unwrap();
+    drop(services);
+
+    container.lock().unwrap().compile(true).unwrap();
+
+    let foo = container
+        .lock()
+        .unwrap()
+        .get(&format!("{NS}Foo"), InvalidBehavior::Exception)
+        .unwrap()
+        .unwrap();
+    assert!(
+        Value::from("my-app").identical(&call_method(&foo, "getApplicationName", &[]).unwrap())
+    );
 }
 
 #[test]
