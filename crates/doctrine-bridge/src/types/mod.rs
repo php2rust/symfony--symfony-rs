@@ -4,6 +4,7 @@
 //! Upstream: none
 
 pub mod abstract_uid_type;
+pub mod date_point_type;
 pub mod ulid_type;
 pub mod uuid_type;
 

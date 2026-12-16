@@ -2,4 +2,5 @@
 //!
 //! Upstream: none
 
+pub mod remember_me;
 pub mod user;

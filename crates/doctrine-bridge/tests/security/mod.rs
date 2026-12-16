@@ -2,4 +2,5 @@
 //!
 //! Upstream: none
 
+mod remember_me;
 mod user;

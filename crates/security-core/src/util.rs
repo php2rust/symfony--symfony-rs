@@ -3,7 +3,9 @@
 //!
 //! Upstream: none
 
+#[cfg(feature = "signature")]
 use hmac::{Hmac, KeyInit, Mac};
+#[cfg(feature = "signature")]
 use sha2::Sha256;
 use subtle::ConstantTimeEq;
 
@@ -16,6 +18,7 @@ pub fn hash_equals(known: &[u8], user: &[u8]) -> bool {
 }
 
 /// `hash_hmac('sha256', $data, $key, true)`.
+#[cfg(feature = "signature")]
 pub fn hmac_sha256(data: &[u8], key: &[u8]) -> Vec<u8> {
     match <Hmac<Sha256> as KeyInit>::new_from_slice(key) {
         Ok(mut mac) => {

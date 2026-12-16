@@ -271,7 +271,10 @@ fn testRefreshInvalidUser() {
             class.as_str(),
             message.contains("User with id {\"id1\":1,\"id2\":2} not found")
         ),
-        ("Symfony\\Component\\Security\\Core\\Exception\\UserNotFoundException", true)
+        (
+            "Symfony\\Component\\Security\\Core\\Exception\\UserNotFoundException",
+            true
+        )
     );
 }
 

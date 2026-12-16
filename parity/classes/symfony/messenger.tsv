@@ -122,7 +122,7 @@ Stamp/StampInterface.php	StampInterface	4	ported	crates/messenger/src/stamp/mod.
 Stamp/TransportMessageIdStamp.php	TransportMessageIdStamp	12	ported	crates/messenger/src/stamp/simple.rs
 Stamp/TransportNamesStamp.php	TransportNamesStamp	13	ported	crates/messenger/src/stamp/simple.rs
 Stamp/ValidationStamp.php	ValidationStamp	13	ported	crates/messenger/src/stamp/simple.rs
-Test/Middleware/MiddlewareTestCase.php	MiddlewareTestCase	37	ported	crates/messenger/tests/handle_message_middleware_test.rs
+Test/Middleware/MiddlewareTestCase.php	MiddlewareTestCase	37	ported	crates/doctrine-bridge/tests/messenger/messenger_mocks.rs crates/messenger/tests/handle_message_middleware_test.rs
 TraceableMessageBus.php	TraceableMessageBus	79	ported	crates/messenger/src/traceable_message_bus.rs
 Transport/CloseableTransportInterface.php	CloseableTransportInterface	5	ported	crates/messenger/src/transport/mod.rs
 Transport/InMemory/InMemoryTransport.php	InMemoryTransport	107	ported	crates/messenger/src/transport/in_memory.rs

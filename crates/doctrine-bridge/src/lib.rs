@@ -7,12 +7,16 @@
 pub mod argument_resolver;
 pub mod attribute;
 pub mod container_aware_event_manager;
+pub mod data_collector;
 pub mod dependency_injection;
 pub mod entity_property_writer;
 pub mod form;
 pub mod id_generator;
 pub mod manager_registry;
 pub mod manager_registry_object;
+#[cfg(feature = "messenger")]
+pub mod messenger;
+pub mod middleware;
 pub mod property_info;
 #[cfg(feature = "security")]
 pub mod security;
