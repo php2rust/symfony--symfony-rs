@@ -7,10 +7,9 @@ pub mod abstract_uid_type;
 pub mod ulid_type;
 pub mod uuid_type;
 
-pub use abstract_uid_type::{AbstractUidType, UidDbalType};
-
 use std::sync::Arc;
 
+pub use abstract_uid_type::{AbstractUidType, UidDbalType};
 use php2rust_doctrine_dbal::schema::TypeObject;
 use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry};
 
