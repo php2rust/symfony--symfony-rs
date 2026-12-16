@@ -23,9 +23,10 @@
 use std::sync::{Arc, RwLock};
 
 use php_dumper_fixture::classes::{
-    CIRCULAR_SETTER_B, COMPILER_FOO, EXPRESSION_SELF_REFERENCE_STRATEGY, failing_setup_attempts,
-    reentrant_instance, registry, reset_failing_setup_attempts, reset_fails_once_configurator,
-    reset_reentrant_factory, reset_tagged_iterator_service, tagged_iterator_service_constructed,
+    CIRCULAR_SETTER_B, COMPILER_FOO, EXPRESSION_SELF_REFERENCE_STRATEGY, INLINE_ADAPTER_CONSUMER,
+    MY_INLINE_SERVICE, failing_setup_attempts, reentrant_instance, registry,
+    reset_failing_setup_attempts, reset_fails_once_configurator, reset_reentrant_factory,
+    reset_tagged_iterator_service, tagged_iterator_service_constructed,
 };
 use php_dumper_fixture::scenarios::{builder, percent_spans_with_whitespace, public_alias};
 use php_dumper_fixture::*;
@@ -838,6 +839,37 @@ fn testWitherWithStaticReturnType() {
     let wither = get(&container, "wither").unwrap();
     let foo = property(&wither, "foo");
     assert_eq!(Some(COMPILER_FOO), foo.as_object().map(|o| o.class()));
+}
+
+#[test]
+fn testInlineAdapterConsumer() {
+    let container = inline_adapter_consumer::container(registry()).unwrap();
+
+    assert!(object_is(
+        &get(&container, INLINE_ADAPTER_CONSUMER).unwrap(),
+        INLINE_ADAPTER_CONSUMER
+    ));
+    let foo_service = get(&container, "foo").unwrap();
+    let bar_service = get(&container, "bar").unwrap();
+    assert!(object_is(&foo_service, INLINE_ADAPTER_CONSUMER));
+    assert!(object_is(&bar_service, INLINE_ADAPTER_CONSUMER));
+    assert!(!foo_service.identical(&bar_service));
+    let pairs = [
+        ("inlined", "inlinedWithParams"),
+        ("inlinedWithParams", "factoredFromClass"),
+        ("factoredFromClass", "factoredFromClassWithParams"),
+        ("factoredFromClassWithParams", "factoredFromService"),
+        ("factoredFromService", "factoredFromClass"),
+        ("factoredFromService", "factoredFromServiceWithParam"),
+        ("factoredFromServiceWithParam", "inlined"),
+    ];
+    for service in [&foo_service, &bar_service] {
+        for (a, b) in pairs {
+            let (a, b) = (property(service, a), property(service, b));
+            assert!(object_is(&a, MY_INLINE_SERVICE), "{a:?}");
+            assert!(!a.identical(&b), "{a:?} and {b:?}");
+        }
+    }
 }
 
 #[test]

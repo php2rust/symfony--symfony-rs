@@ -21,11 +21,12 @@ use crate::classes::{
     CIRCULAR_WITHER, COMPILER_FOO, COMPILER_FOO_VOID, EXPRESSION_SELF_REFERENCE,
     EXPRESSION_SELF_REFERENCE_LOCATOR, EXPRESSION_SELF_REFERENCE_STRATEGY, FAILING_SETUP,
     FAILS_ONCE_CONFIGURATOR, FIXTURES_BAR, FOO, FOO_FOR_DEEP_GRAPH, FUNCTIONAL_INTERFACE,
-    INHERITED_STATIC_CALLABLE, LAZY_SERVICE_CONSUMER, NEVER_RETURNING_CALLABLE,
-    NEVER_RETURNING_INTERFACE, NULLABLE_LAZY_SERVICE_CONSUMER, REENTRANT_FACTORY,
-    ROT13_ENV_VAR_PROCESSOR, SCALAR_FACTORY, SINGLE_METHOD_INTERFACE, TAGGED_ITERATOR_SERVICE,
-    TAGGED_ITERATOR_WRAPPER, TAGGED_ITERATOR_WRAPPER_FACTORY, WITHER, WITHER_FAILING_SETUP,
-    WITHER_STATIC_RETURN_TYPE, registry,
+    INHERITED_STATIC_CALLABLE, INLINE_ADAPTER_CONSUMER, LAZY_SERVICE_CONSUMER, MY_FACTORY,
+    MY_INLINE_SERVICE, NEVER_RETURNING_CALLABLE, NEVER_RETURNING_INTERFACE,
+    NULLABLE_LAZY_SERVICE_CONSUMER, REENTRANT_FACTORY, ROT13_ENV_VAR_PROCESSOR, SCALAR_FACTORY,
+    SINGLE_METHOD_INTERFACE, TAGGED_ITERATOR_SERVICE, TAGGED_ITERATOR_WRAPPER,
+    TAGGED_ITERATOR_WRAPPER_FACTORY, WITHER, WITHER_FAILING_SETUP, WITHER_STATIC_RETURN_TYPE,
+    registry,
 };
 
 /// A scenario: its module name, the container's class name, and its
@@ -739,6 +740,29 @@ fn wither_static_return_type() -> Result<ContainerBuilder> {
     compiled(container)
 }
 
+/// testInlineAdapterConsumer
+fn inline_adapter_consumer() -> Result<ContainerBuilder> {
+    let mut container = builder();
+    container.set_parameter("someParam", 123)?;
+    container
+        .register("factory", Some(MY_FACTORY))?
+        .set_autowired(true);
+    container
+        .register("inlineService", Some(MY_INLINE_SERVICE))?
+        .set_autowired(true);
+    container
+        .register(INLINE_ADAPTER_CONSUMER, None)?
+        .set_public(true)
+        .set_autowired(true);
+    for id in ["foo", "bar"] {
+        container
+            .register(id, Some(INLINE_ADAPTER_CONSUMER))?
+            .set_public(true)
+            .set_autowired(true);
+    }
+    compiled(container)
+}
+
 /// testWitherAttribute
 fn wither_attribute() -> Result<ContainerBuilder> {
     let mut container = builder();
@@ -1173,6 +1197,11 @@ pub const SCENARIOS: &[Scenario] = &[
         name: "expression_self_reference",
         class: "Symfony_DI_PhpDumper_Test_Expression_Self_Reference",
         build: expression_self_reference,
+    },
+    Scenario {
+        name: "inline_adapter_consumer",
+        class: "Symfony_DI_PhpDumper_Test_Inline_Adapter_Consumer",
+        build: inline_adapter_consumer,
     },
     Scenario {
         name: "wither_attribute",

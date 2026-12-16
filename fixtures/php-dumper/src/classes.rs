@@ -16,7 +16,7 @@ use symfony_dependency_injection::class_metadata::{
 use symfony_dependency_injection::env_var_classes::ENV_VAR_PROCESSOR_INTERFACE;
 use symfony_dependency_injection::service_object::call_method;
 use symfony_dependency_injection::{
-    EnvProcessor, EnvProcessorObject, Error, ErrorKind, Result, ServiceObject,
+    EnvProcessor, EnvProcessorObject, Error, ErrorKind, Reference, Result, ServiceObject,
 };
 
 /// `Tests\Fixtures\ScalarFactory`.
@@ -696,6 +696,7 @@ pub fn register(registry: &mut ClassRegistry) {
     lazy_closure_classes(registry);
     callable_adapter_consumer(registry);
     lazy_service_consumer(registry);
+    inline_adapter_consumer(registry);
     nullable_lazy_service_consumer(registry);
     reentrant_factory(registry);
     fixtures_bar(registry);
@@ -887,4 +888,206 @@ pub fn registry() -> Arc<ClassRegistry> {
     let mut registry = ClassRegistry::new();
     register(&mut registry);
     Arc::new(registry)
+}
+
+/// `Tests\\Compiler\\MyInlineService` (in `autowiring_classes.php`).
+pub const MY_INLINE_SERVICE: &str =
+    "Symfony\\Component\\DependencyInjection\\Tests\\Compiler\\MyInlineService";
+/// `Tests\\Compiler\\MyFactory` (in `autowiring_classes.php`).
+pub const MY_FACTORY: &str = "Symfony\\Component\\DependencyInjection\\Tests\\Compiler\\MyFactory";
+/// `Tests\\Compiler\\InlineAdapterConsumer` (in `autowiring_classes.php`).
+pub const INLINE_ADAPTER_CONSUMER: &str =
+    "Symfony\\Component\\DependencyInjection\\Tests\\Compiler\\InlineAdapterConsumer";
+
+/// The promoted properties of `InlineAdapterConsumer::__construct()`.
+pub const INLINE_ADAPTER_CONSUMER_PROPERTIES: [&str; 13] = [
+    "inlined",
+    "inlinedWithParams",
+    "factoredFromClass",
+    "factoredFromClassWithParams",
+    "factoredFromService",
+    "factoredFromServiceWithParam",
+    "factoredFromClassWithoutMethod",
+    "factoredFromClassWithoutMethodWithParams",
+    "inlinedWithCall",
+    "inlinedWithCalls",
+    "inlinedWithCallsWithArgument",
+    "inlinedWithCallsWithReferenceArgument",
+    "inlinedWithCallsWithParamArgument",
+];
+
+/// `new MyInlineService($someParam)`.
+fn my_inline_service(some_param: Value) -> Value {
+    ServiceObject::new(MY_INLINE_SERVICE)
+        .with_property("someParam", some_param.clone())
+        .method("someMethod", |_, _| Ok(Value::Null))
+        .method("someMethod1", |_, _| Ok(Value::Null))
+        .method("someMethod2", |_, _| Ok(Value::Null))
+        .method("getSomeParam", move |_, _| Ok(some_param.clone()))
+        .into_value()
+}
+
+/// `MyInlineService` and `MyFactory`.
+fn my_factory(registry: &mut ClassRegistry) {
+    let some_param = || vec![ParameterMetadata::new("someParam", Some("mixed"))];
+    let factory_method =
+        |name: &str| MethodMetadata::public(name).with_return_type(MY_INLINE_SERVICE);
+    registry
+        .add_class(
+            ClassMetadata::class(MY_INLINE_SERVICE)
+                .with_method(MethodMetadata::public("__construct").with_parameters(vec![
+                    ParameterMetadata::new("someParam", Some("?string")).with_default(Value::Null),
+                ]))
+                .with_method(MethodMetadata::public("someMethod").with_return_type("void"))
+                .with_method(MethodMetadata::public("someMethod1").with_return_type("void"))
+                .with_method(MethodMetadata::public("someMethod2").with_return_type("void"))
+                .with_method(MethodMetadata::public("getSomeParam").with_return_type("?string"))
+                .with_constructor(|arguments| Ok(my_inline_service(constructor_arg(arguments, 0)))),
+        )
+        .add_class(
+            ClassMetadata::class(MY_FACTORY)
+                .with_method(factory_method("__invoke").with_parameters(vec![
+                    ParameterMetadata::new("someParam", Some("mixed")).with_default(Value::Null),
+                ]))
+                .with_method(factory_method("createFoo"))
+                .with_method(factory_method("createFooWithParam").with_parameters(some_param()))
+                .with_method(
+                    factory_method("staticCreateFoo")
+                        .with_static(true)
+                        .with_implementation(|_| Ok(my_inline_service(Value::from("someString")))),
+                )
+                .with_method(
+                    factory_method("staticCreateFooWithParam")
+                        .with_parameters(some_param())
+                        .with_static(true)
+                        .with_implementation(|arguments| {
+                            Ok(my_inline_service(constructor_arg(arguments, 0)))
+                        }),
+                )
+                .with_constructor(|_| {
+                    Ok(ServiceObject::new(MY_FACTORY)
+                        .method("__invoke", |_, arguments| {
+                            let some_param = match arg(arguments, 0) {
+                                Value::Null => Value::from("someString"),
+                                value => value,
+                            };
+                            Ok(my_inline_service(some_param))
+                        })
+                        .method("createFoo", |_, _| {
+                            Ok(my_inline_service(Value::from("someString")))
+                        })
+                        .method("createFooWithParam", |_, arguments| {
+                            Ok(my_inline_service(arg(arguments, 0)))
+                        })
+                        .into_value())
+                }),
+        );
+}
+
+/// The `#[AutowireInline]` attributes of `InlineAdapterConsumer::__construct()`.
+fn inline_adapter_attributes() -> [AttributeMetadata; 13] {
+    let factory = || Value::from(Reference::new("factory"));
+    let list = |values: Vec<Value>| Value::Array(PhpArray::list(values));
+    let call =
+        |method: &str, arguments: Vec<Value>| list(vec![Value::from(method), list(arguments)]);
+    let inline = |positional: Vec<Value>, calls: Option<Value>| {
+        let mut arguments = PhpArray::list(positional);
+        if let Some(calls) = calls {
+            arguments.insert("calls", calls);
+        }
+        AttributeMetadata {
+            class: "Symfony\\Component\\DependencyInjection\\Attribute\\AutowireInline".to_owned(),
+            arguments,
+        }
+    };
+    let class = || Value::from(MY_INLINE_SERVICE);
+    [
+        inline(vec![class()], None),
+        inline(vec![class(), list(vec![Value::from("bar")])], None),
+        inline(
+            vec![list(vec![
+                Value::from(MY_FACTORY),
+                Value::from("staticCreateFoo"),
+            ])],
+            None,
+        ),
+        inline(
+            vec![
+                list(vec![
+                    Value::from(MY_FACTORY),
+                    Value::from("staticCreateFooWithParam"),
+                ]),
+                list(vec![Value::from("someParam")]),
+            ],
+            None,
+        ),
+        inline(vec![list(vec![factory(), Value::from("createFoo")])], None),
+        inline(
+            vec![
+                list(vec![factory(), Value::from("createFooWithParam")]),
+                list(vec![Value::from("someParam")]),
+            ],
+            None,
+        ),
+        inline(vec![list(vec![factory()])], None),
+        inline(
+            vec![list(vec![factory()]), list(vec![Value::from("someParam")])],
+            None,
+        ),
+        inline(vec![class()], Some(list(vec![call("someMethod", vec![])]))),
+        inline(
+            vec![class()],
+            Some(list(vec![
+                call("someMethod1", vec![]),
+                call("someMethod2", vec![]),
+            ])),
+        ),
+        inline(
+            vec![class()],
+            Some(list(vec![
+                call("someMethod1", vec![Value::from("someArg")]),
+                call("someMethod2", vec![]),
+            ])),
+        ),
+        inline(
+            vec![class()],
+            Some(list(vec![
+                call("someMethod1", vec![factory()]),
+                call("someMethod2", vec![]),
+            ])),
+        ),
+        inline(
+            vec![class()],
+            Some(list(vec![
+                call("someMethod1", vec![Value::from("%someParam%")]),
+                call("someMethod2", vec![]),
+            ])),
+        ),
+    ]
+}
+
+/// `MyInlineService`, `MyFactory` and `InlineAdapterConsumer`.
+fn inline_adapter_consumer(registry: &mut ClassRegistry) {
+    my_factory(registry);
+    let attributes = inline_adapter_attributes();
+    let parameters = INLINE_ADAPTER_CONSUMER_PROPERTIES
+        .iter()
+        .zip(attributes)
+        .map(|(name, attribute)| {
+            let mut parameter = ParameterMetadata::new(name, Some(MY_INLINE_SERVICE));
+            parameter.attributes.push(attribute);
+            parameter
+        })
+        .collect();
+    registry.add_class(
+        ClassMetadata::class(INLINE_ADAPTER_CONSUMER)
+            .with_method(MethodMetadata::public("__construct").with_parameters(parameters))
+            .with_constructor(|arguments| {
+                let mut object = ServiceObject::new(INLINE_ADAPTER_CONSUMER);
+                for (i, name) in (0_i64..).zip(INLINE_ADAPTER_CONSUMER_PROPERTIES) {
+                    object = object.with_property(name, constructor_arg(arguments, i));
+                }
+                Ok(object.into_value())
+            }),
+    );
 }

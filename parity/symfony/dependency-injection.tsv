@@ -1018,7 +1018,7 @@ Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testFileEnvProcessor	ported	fixtur
 Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testFrozenContainerWithoutAliases	ported	fixtures/php-dumper/tests/php_dumper_test.rs::testFrozenContainerWithoutAliases
 Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testHotPathOptimizations	n/a: checks the PHP text that PhpDumper writes; the Rust emitter replaces PhpDumper (owner, December 16)	
 Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testInitializePropertiesBeforeMethodCalls	ported	fixtures/php-dumper/tests/php_dumper_test.rs::testInitializePropertiesBeforeMethodCalls
-Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testInlineAdapterConsumer	pending	
+Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testInlineAdapterConsumer	ported	fixtures/php-dumper/tests/php_dumper_test.rs::testInlineAdapterConsumer
 Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testInlineSelfRef	n/a: checks the PHP text that PhpDumper writes; the Rust emitter replaces PhpDumper (owner, December 16)	
 Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testInlinedDefinitionReferencingServiceContainer	n/a: checks the PHP text that PhpDumper writes; the Rust emitter replaces PhpDumper (owner, December 16)	
 Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testInvalidFactories	ported	fixtures/php-dumper/tests/php_dumper_test.rs::testInvalidFactories

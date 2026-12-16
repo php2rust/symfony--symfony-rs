@@ -73,6 +73,7 @@ compiled!(
     env_expression_function,
     expression_in_factory,
     expression_self_reference,
+    inline_adapter_consumer,
     wither_attribute,
     wither_static_return_type,
     uninitialized_synthetic_reference,
