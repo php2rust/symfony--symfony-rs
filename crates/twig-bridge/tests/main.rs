@@ -13,12 +13,15 @@
 mod app_variable_test;
 mod command;
 mod dump_extension_test;
+mod error_renderer;
+mod event_listener;
 mod expression_extension_test;
 mod form;
 mod form_extension_field_helpers_test;
 mod form_extension_flow_helpers_test;
 mod form_flow_fixtures;
 mod handler_profiler_recorded;
+mod html_sanitizer_extension_test;
 mod http_foundation_extension_test;
 mod http_kernel_extension_test;
 mod import_map_extension_test;

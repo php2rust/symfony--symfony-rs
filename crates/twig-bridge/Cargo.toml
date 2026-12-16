@@ -48,8 +48,9 @@ symfony-security-core = { path = "../security-core" }
 symfony-security-http = { path = "../security-http" }
 # The CsrfExtension's runtime.
 symfony-security-csrf = { path = "../security-csrf" }
-# The SerializerExtension's runtime.
-symfony-serializer = { path = "../serializer" }
+# The SerializerExtension's runtime; `mime`: MimeMessageNormalizer reads
+# and writes TemplatedEmail objects.
+symfony-serializer = { path = "../serializer", features = ["mime"] }
 symfony-stopwatch = { path = "../stopwatch" }
 # Command/*.
 symfony-console = { workspace = true, optional = true }
@@ -106,6 +107,8 @@ symfony-type-info = { path = "../type-info" }
 # SecurityExtensionTest's data provider.
 rstest = "0.26.1"
 symfony-options-resolver = { path = "../options-resolver" }
+# TemplatedEmailTest::testSymfonySerialize: the PhpDocExtractor.
+symfony-property-info = { path = "../property-info" }
 
 [lints]
 workspace = true

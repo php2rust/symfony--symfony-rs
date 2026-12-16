@@ -18,8 +18,9 @@ use std::sync::{Arc, Weak};
 
 pub use classes::{ABSTRACT_HEADER, ABSTRACT_PART, ADDRESS, HEADER_INTERFACE, declare};
 pub use convert::{
-    address_from_value, address_to_value, header_from_value, header_to_value, headers_from_value,
-    headers_to_value, message_from_value, message_to_value, part_from_value, part_to_value,
+    DeclaredProperty, EmailSubclassClass, PropertyValues, ReadEmail, address_from_value,
+    address_to_value, header_from_value, header_to_value, headers_from_value, headers_to_value,
+    message_from_value, message_to_value, part_from_value, part_to_value, register_email_subclass,
 };
 use convert::{
     array_of, bytes, new_object, optional_string_of, string_of, thrown, write_data_part,
@@ -27,6 +28,7 @@ use convert::{
 };
 use php_value::reflection::{ClassInfo, PropertyStore, engine};
 use php_value::{Key, Object, PhpArray, PhpObject, Thrown, Value};
+use symfony_mime::Message;
 use symfony_mime::address::Address;
 use symfony_mime::header::{
     DateHeader, Header, HeaderBody, Headers, IdentificationHeader, MailboxHeader,
@@ -34,7 +36,6 @@ use symfony_mime::header::{
 };
 use symfony_mime::part::{Body, DataPart, TextPart};
 use symfony_mime::raw_message::RawMessage;
-use symfony_mime::{Email, Message};
 
 use crate::php::date_child::DateChild;
 
@@ -162,7 +163,8 @@ impl MimeObject {
         let class = self.info.name.clone();
         if class == RawMessage::CLASS {
             self.set("message", arg(0));
-        } else if class == Message::CLASS || class == Email::CLASS {
+        } else if self.info.is_a(Message::CLASS) {
+            // `Message::__construct()`, which `Email` and its subclasses inherit
             let headers = match arg(0) {
                 Value::Null => Value::Object(new_object(Headers::CLASS)),
                 value => {

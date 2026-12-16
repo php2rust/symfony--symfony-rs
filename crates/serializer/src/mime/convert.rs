@@ -5,6 +5,10 @@
 //!
 //! Upstream: none
 
+use std::collections::HashMap;
+use std::fmt;
+use std::sync::{LazyLock, PoisonError, RwLock};
+
 use php_value::{Key, Object, PhpArray, PhpString, Thrown, Value};
 use symfony_mime::address::Address;
 use symfony_mime::header::{
@@ -544,7 +548,8 @@ pub fn message_to_value(message: &AnyMessage) -> Result<Value, Thrown> {
             if email.is_draft() {
                 return Err(not_shown("A DraftEmail"));
             }
-            let object = new_object(Email::CLASS);
+            let subclass = email_subclass(email.class())?;
+            let object = new_object(email.class());
             write_message(&object, email.as_message())?;
             set(&object, "text", optional_body_value(email.get_text_body())?);
             set(
@@ -570,6 +575,11 @@ pub fn message_to_value(message: &AnyMessage) -> Result<Value, Thrown> {
                 "cachedBody",
                 optional_part_value(email.get_cached_body().as_ref())?,
             );
+            if let Some(subclass) = subclass {
+                for (name, value) in (subclass.write)(email)? {
+                    set(&object, name, value);
+                }
+            }
             Ok(Value::Object(object))
         }
     }
@@ -632,9 +642,7 @@ pub fn message_from_value(value: &Value) -> Result<AnyMessage, Thrown> {
             body,
         ))));
     }
-    if class != Email::CLASS {
-        return Err(not_shown(&format!("A message of class {class}")));
-    }
+    let subclass = email_subclass(&class)?;
     let mut email = Email::new(Some(headers), body);
     let e = |e: symfony_mime::Error| thrown(&e);
     let text = optional_text_of(&get(object, "text"), "Email::$text")?;
@@ -649,5 +657,73 @@ pub fn message_from_value(value: &Value) -> Result<AnyMessage, Thrown> {
         let part = object_of(attachment, DataPart::CLASS, "An attachment")?;
         email.add_part(data_part_of(part)?);
     }
+    if let Some(subclass) = subclass {
+        email = (subclass.read)(email, &|name| get(object, name))?;
+    }
     Ok(AnyMessage::Email(Box::new(email)))
+}
+
+/// A private property a class declares: name, type (`None` for none)
+/// and default.
+pub type DeclaredProperty = (&'static str, Option<&'static str>, Value);
+
+/// The property values of an e-mail: name and value.
+pub type PropertyValues = Vec<(&'static str, Value)>;
+
+/// Reads an e-mail's state: the e-mail and the object's property
+/// values by name.
+pub type ReadEmail = fn(Email, &dyn Fn(&str) -> Value) -> Result<Email, Thrown>;
+
+/// How the serializer reads and writes the state of a subclass of
+/// `Email` that another crate ports (twig-bridge's `TemplatedEmail`): the
+/// private properties the class declares, and their values.
+#[derive(Clone, Copy)]
+pub struct EmailSubclassClass {
+    /// The PHP class.
+    pub class: &'static str,
+    /// The private properties the class declares, in order: name, type
+    /// (`None` for none) and default.
+    pub properties: fn() -> Vec<DeclaredProperty>,
+    /// The values of those properties for an e-mail of the class.
+    pub write: fn(&Email) -> Result<PropertyValues, Thrown>,
+    /// The e-mail of the class: `email` (what `Email` holds) with the
+    /// state read from the object's properties (`property(name)`).
+    pub read: ReadEmail,
+}
+
+impl fmt::Debug for EmailSubclassClass {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_struct("EmailSubclassClass")
+            .field("class", &self.class)
+            .finish_non_exhaustive()
+    }
+}
+
+/// The registered subclasses of `Email`, by lower-case name.
+static EMAIL_SUBCLASSES: LazyLock<RwLock<HashMap<String, EmailSubclassClass>>> =
+    LazyLock::new(RwLock::default);
+
+/// Declares a subclass of `Email` (its class, its properties and its
+/// objects), so that `MimeMessageNormalizer` normalizes and denormalizes
+/// its e-mails.
+pub fn register_email_subclass(class: EmailSubclassClass) {
+    classes::declare_email_subclass(class.class, &(class.properties)());
+    EMAIL_SUBCLASSES
+        .write()
+        .unwrap_or_else(PoisonError::into_inner)
+        .insert(class.class.to_ascii_lowercase(), class);
+}
+
+/// The registered subclass `class` (`None` for `Email`).
+fn email_subclass(class: &str) -> Result<Option<EmailSubclassClass>, Thrown> {
+    if class == Email::CLASS {
+        return Ok(None);
+    }
+    EMAIL_SUBCLASSES
+        .read()
+        .unwrap_or_else(PoisonError::into_inner)
+        .get(&class.to_ascii_lowercase())
+        .copied()
+        .map(Some)
+        .ok_or_else(|| not_shown(&format!("A message of class {class}")))
 }
