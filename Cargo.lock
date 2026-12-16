@@ -4318,6 +4318,7 @@ dependencies = [
 name = "symfony-doctrine-bridge"
 version = "0.1.0"
 dependencies = [
+ "getrandom 0.4.3",
  "php2rust-doctrine-collections",
  "php2rust-doctrine-dbal",
  "php2rust-doctrine-event-manager",
@@ -4328,6 +4329,7 @@ dependencies = [
  "psr-log 0.1.0 (git+https://github.com/php2rust/php-fig--log-rs?rev=c57d971657cf942ac05d0a09cc379371640c5c9c)",
  "rstest",
  "serde_json",
+ "symfony-cache",
  "symfony-clock",
  "symfony-config",
  "symfony-dependency-injection",
@@ -4338,11 +4340,13 @@ dependencies = [
  "symfony-form",
  "symfony-http-foundation",
  "symfony-http-kernel",
+ "symfony-lock",
  "symfony-messenger",
  "symfony-options-resolver",
  "symfony-property-access",
  "symfony-property-info",
  "symfony-security-core",
+ "symfony-security-http",
  "symfony-stopwatch",
  "symfony-type-info",
  "symfony-uid",

@@ -24,6 +24,7 @@ mod id_generator;
 mod messenger;
 mod middleware;
 mod mocks;
+mod schema_listener;
 mod security;
 mod types;
 mod validator;
