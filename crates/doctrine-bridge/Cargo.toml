@@ -11,6 +11,10 @@ autotests = false
 name = "integration"
 path = "tests/main.rs"
 
+[[test]]
+name = "uid"
+path = "tests/uid_main.rs"
+
 [dependencies]
 php-value = { workspace = true, features = ["vectors"] }
 serde_json = "1.0.154"

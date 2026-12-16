@@ -1,163 +1,186 @@
-//! `UlidTypeTest`.
+//! Port of Symfony\Bridge\Doctrine\Tests\Types\UlidTypeTest.
 //!
 //! Upstream: symfony/doctrine-bridge Tests/Types/UlidTypeTest.php
 
 use std::sync::Arc;
 
+use php_value::compare::loose_equals;
 use php_value::object::StdClass;
 use php_value::{PhpArray, Value, php_array};
 use php2rust_doctrine_dbal::platforms::{
     AbstractPlatform, MariaDBPlatform, MySQLPlatform, PostgreSQLPlatform, SQLitePlatform,
 };
-use php2rust_doctrine_dbal::types::Type;
-use rstest::rstest;
-use symfony_doctrine_bridge::types::ulid_type::UlidType;
+use php2rust_doctrine_dbal::types::{ConversionError, Type};
+use rstest::{fixture, rstest};
+use symfony_doctrine_bridge::types::UidDbalType;
+use symfony_doctrine_bridge::types::ulid_type::ulid_type;
+use symfony_uid::Ulid;
 use symfony_uid::value::{Uid, UidValue};
-use symfony_uid::{AbstractUid, Ulid};
 
-use super::{AbstractUidMock, assert_conversion_exception};
+use super::mock_uid::MockUid;
 
 const DUMMY_ULID: &str = "01EEDQEK6ZAZE93J8KG5B4MBJC";
 
-/// `Ulid::fromString(self::DUMMY_ULID)`.
-fn dummy_ulid() -> Ulid {
-    Ulid::from_string(DUMMY_ULID.as_bytes()).expect("a ULID")
+#[fixture]
+fn r#type() -> UidDbalType {
+    ulid_type()
 }
 
-#[test]
-fn testUlidConvertsToDatabaseValue() {
-    let ulid = dummy_ulid();
-
-    let expected = ulid.to_rfc4122();
-    let actual = UlidType
-        .convert_to_database_value(
-            &UidValue::value(Uid::Ulid(ulid)),
-            &PostgreSQLPlatform::new(),
-        )
-        .expect("convertToDatabaseValue()");
-
-    assert_eq!(actual, Value::from(expected));
+/// `Ulid::fromString($ulid)` as a value.
+fn ulid(text: &str) -> Value {
+    UidValue::value(Uid::Ulid(Ulid::from_string(text.as_bytes()).unwrap()))
 }
 
-#[test]
-fn testUlidInterfaceConvertsToDatabaseValue() {
-    let mock = Arc::new(AbstractUidMock::new("toRfc4122"));
-    let ulid = Value::Object(mock.clone());
-
-    let actual = UlidType
-        .convert_to_database_value(&ulid, &PostgreSQLPlatform::new())
-        .expect("convertToDatabaseValue()");
-
-    assert_eq!(actual, Value::from("foo"));
-    assert_eq!(mock.calls(), 1);
-}
-
-#[test]
-fn testUlidStringConvertsToDatabaseValue() {
-    let actual = UlidType
-        .convert_to_database_value(&Value::from(DUMMY_ULID), &PostgreSQLPlatform::new())
-        .expect("convertToDatabaseValue()");
-
-    let expected = dummy_ulid().to_rfc4122();
-
-    assert_eq!(actual, Value::from(expected));
-}
-
-#[test]
-fn testNotSupportedTypeConversionForDatabaseValue() {
-    assert_conversion_exception(
-        UlidType
-            .convert_to_database_value(&StdClass::object(PhpArray::new()), &SQLitePlatform::new()),
-    );
-}
-
-#[test]
-fn testNullConversionForDatabaseValue() {
-    assert_eq!(
-        UlidType
-            .convert_to_database_value(&Value::Null, &SQLitePlatform::new())
-            .expect("convertToDatabaseValue()"),
-        Value::Null
-    );
-}
-
-#[test]
-fn testUlidInterfaceConvertsToPHPValue() {
-    let ulid = Value::Object(Arc::new(AbstractUidMock::new("toRfc4122")));
-    let actual = UlidType
-        .convert_to_php_value(&ulid, &SQLitePlatform::new())
-        .expect("convertToPHPValue()");
-
-    assert!(actual.identical(&ulid));
-}
-
-#[test]
-fn testUlidConvertsToPHPValue() {
-    let ulid = UlidType
-        .convert_to_php_value(&Value::from(DUMMY_ULID), &SQLitePlatform::new())
-        .expect("convertToPHPValue()");
-
+/// `assertEquals($expected, $actual)` on strings.
+#[track_caller]
+fn assert_equals(expected: &Value, actual: &Value) {
     assert!(
-        ulid.as_object()
-            .expect("an object")
-            .instance_of("Symfony\\Component\\Uid\\Ulid")
-    );
-    assert_eq!(
-        ulid.to_php_string_or_stringable()
-            .expect("__toString()")
-            .to_string_lossy(),
-        DUMMY_ULID
+        loose_equals(expected, actual),
+        "expected {expected:?}, got {actual:?}"
     );
 }
 
-#[test]
-fn testInvalidUlidConversionForPHPValue() {
-    assert_conversion_exception(
-        UlidType.convert_to_php_value(&Value::from("abcdefg"), &SQLitePlatform::new()),
-    );
-}
-
-#[test]
-fn testNullConversionForPHPValue() {
-    assert_eq!(
-        UlidType
-            .convert_to_php_value(&Value::Null, &SQLitePlatform::new())
-            .expect("convertToPHPValue()"),
-        Value::Null
-    );
-}
-
-#[test]
-fn testReturnValueIfUlidForPHPValue() {
-    let ulid = UidValue::value(Uid::Ulid(Ulid::new(None).expect("new Ulid()")));
-
-    let actual = UlidType
-        .convert_to_php_value(&ulid, &SQLitePlatform::new())
-        .expect("convertToPHPValue()");
-    assert!(actual.identical(&ulid));
-}
-
-#[test]
-fn testGetName() {
-    assert_eq!(UlidType.get_name(), "ulid");
+/// `(string) $value`.
+fn string(value: &Value) -> Value {
+    Value::String(value.to_php_string_or_stringable().unwrap())
 }
 
 #[rstest]
-#[case::postgresql(Box::new(PostgreSQLPlatform::new()), "UUID")]
-#[case::sqlite(Box::new(SQLitePlatform::new()), "BLOB")]
-#[case::mysql(Box::new(MySQLPlatform::new()), "BINARY(16)")]
-#[case::mariadb(Box::new(MariaDBPlatform::new()), "BINARY(16)")]
-fn testGetGuidTypeDeclarationSQL(
-    #[case] platform: Box<dyn AbstractPlatform>,
-    #[case] expected_declaration: &str,
-) {
-    let declaration = UlidType
-        .get_sql_declaration(&php_array! { "length" => 36 }, platform.as_ref())
-        .expect("getSqlDeclaration()");
-    assert_eq!(declaration.to_string_lossy(), expected_declaration);
+fn testUlidConvertsToDatabaseValue(r#type: UidDbalType) {
+    let ulid = ulid(DUMMY_ULID);
+    let expected = ulid
+        .as_object()
+        .unwrap()
+        .call_method("toRfc4122", &[])
+        .unwrap()
+        .unwrap();
+    let actual = r#type
+        .convert_to_database_value(&ulid, &PostgreSQLPlatform::new())
+        .unwrap();
+    assert_equals(&expected, &actual);
 }
 
-#[test]
-fn testRequiresSQLCommentHint() {
-    assert!(UlidType.requires_sql_comment_hint());
+/// A mocked uid whose `$method()` returns `'foo'`, converted on
+/// `platform`: `'foo'`, from one call.
+fn mock_converts(r#type: &UidDbalType, method: &'static str, platform: &dyn AbstractPlatform) {
+    let mock = Arc::new(MockUid {
+        method,
+        ..MockUid::default()
+    });
+    let actual = r#type
+        .convert_to_database_value(&Value::Object(mock.clone()), platform)
+        .unwrap();
+    assert_eq!(1, mock.calls());
+    assert_equals(&Value::from("foo"), &actual);
+}
+
+#[rstest]
+fn testUlidInterfaceConvertsToDatabaseValue(r#type: UidDbalType) {
+    mock_converts(&r#type, "toRfc4122", &PostgreSQLPlatform::new());
+}
+
+#[rstest]
+fn testUlidStringConvertsToDatabaseValue(r#type: UidDbalType) {
+    let expected = ulid(DUMMY_ULID)
+        .as_object()
+        .unwrap()
+        .call_method("toRfc4122", &[])
+        .unwrap()
+        .unwrap();
+    let actual = r#type
+        .convert_to_database_value(&Value::from(DUMMY_ULID), &PostgreSQLPlatform::new())
+        .unwrap();
+    assert_equals(&expected, &actual);
+}
+
+#[rstest]
+fn testNotSupportedTypeConversionForDatabaseValue(r#type: UidDbalType) {
+    let error = r#type
+        .convert_to_database_value(&StdClass::object(PhpArray::new()), &SQLitePlatform::new())
+        .unwrap_err();
+    assert!(matches!(error, ConversionError::Conversion(_)), "{error:?}");
+}
+
+#[rstest]
+fn testNullConversionForDatabaseValue(r#type: UidDbalType) {
+    let actual = r#type
+        .convert_to_database_value(&Value::Null, &SQLitePlatform::new())
+        .unwrap();
+    assert!(actual.is_null());
+}
+
+#[rstest]
+fn testUlidInterfaceConvertsToPHPValue(r#type: UidDbalType) {
+    let ulid = Value::Object(Arc::new(MockUid::default()));
+    let actual = r#type
+        .convert_to_php_value(&ulid, &SQLitePlatform::new())
+        .unwrap();
+    assert!(ulid.identical(&actual));
+}
+
+#[rstest]
+fn testUlidConvertsToPHPValue(r#type: UidDbalType) {
+    let ulid = r#type
+        .convert_to_php_value(&Value::from(DUMMY_ULID), &SQLitePlatform::new())
+        .unwrap();
+    assert!(
+        ulid.as_object()
+            .is_some_and(|o| o.instance_of("Symfony\\Component\\Uid\\Ulid"))
+    );
+    assert_equals(&Value::from(DUMMY_ULID), &string(&ulid));
+}
+
+#[rstest]
+fn testInvalidUlidConversionForPHPValue(r#type: UidDbalType) {
+    let error = r#type
+        .convert_to_php_value(&Value::from("abcdefg"), &SQLitePlatform::new())
+        .unwrap_err();
+    assert!(matches!(error, ConversionError::Conversion(_)), "{error:?}");
+}
+
+#[rstest]
+fn testNullConversionForPHPValue(r#type: UidDbalType) {
+    let actual = r#type
+        .convert_to_php_value(&Value::Null, &SQLitePlatform::new())
+        .unwrap();
+    assert!(actual.is_null());
+}
+
+#[rstest]
+fn testReturnValueIfUlidForPHPValue(r#type: UidDbalType) {
+    let ulid = UidValue::value(Uid::Ulid(Ulid::new(None).unwrap()));
+    let actual = r#type
+        .convert_to_php_value(&ulid, &SQLitePlatform::new())
+        .unwrap();
+    assert!(ulid.identical(&actual));
+}
+
+#[rstest]
+fn testGetName(r#type: UidDbalType) {
+    assert_eq!("ulid", r#type.uid_type().get_name());
+}
+
+#[rstest]
+#[case::postgresql(&PostgreSQLPlatform::new(), "UUID")]
+#[case::sqlite(&SQLitePlatform::new(), "BLOB")]
+#[case::mysql(&MySQLPlatform::new(), "BINARY(16)")]
+#[case::mariadb(&MariaDBPlatform::new(), "BINARY(16)")]
+fn testGetGuidTypeDeclarationSQL(
+    r#type: UidDbalType,
+    #[case] platform: &dyn AbstractPlatform,
+    #[case] expected_declaration: &str,
+) {
+    let actual = r#type
+        .get_sql_declaration(&php_array!["length" => 36_i64], platform)
+        .unwrap();
+    assert_eq!(expected_declaration, actual.to_string_lossy());
+}
+
+#[rstest]
+fn testRequiresSQLCommentHint(r#type: UidDbalType) {
+    assert!(
+        r#type
+            .uid_type()
+            .requires_sql_comment_hint(&SQLitePlatform::new())
+    );
 }
