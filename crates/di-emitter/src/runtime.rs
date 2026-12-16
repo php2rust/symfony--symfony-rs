@@ -29,7 +29,9 @@ use quote::quote;
 use symfony_dependency_injection::Container;
 
 use crate::emit::{lit, value_tokens};
-use crate::model::{ArgDef, CallDef, Definition, FactoryDef, Graph, OnInvalid, StrPart};
+use crate::model::{
+    ArgDef, CallDef, Definition, FactoryDef, Graph, OnInvalid, StrPart, constant_name,
+};
 use crate::scope::Analysis;
 use crate::{Error, Location};
 
@@ -272,11 +274,9 @@ impl Emitter<'_> {
                 let expression = lit(expression);
                 quote! { c.evaluate_expression(#expression, None)? }
             }
-            ArgDef::Constant(_) => {
-                return Err(refuse(
-                    d,
-                    "unsupported argument type=\"constant\" in a compiled container",
-                ));
+            ArgDef::Constant(name) => {
+                let name = lit(name);
+                quote! { rt.constant(#name)? }
             }
         })
     }
@@ -1059,6 +1059,41 @@ fn holds_env(value: &Value) -> bool {
     }
 }
 
+/// Whether a parameter holds an enum case.
+fn holds_constant(value: &Value) -> bool {
+    match value {
+        Value::Array(a) => a.values().any(holds_constant),
+        _ => constant_name(value).is_some(),
+    }
+}
+
+/// A parameter value that holds enum cases, each taken from the class
+/// registry (`rt.constant()`).
+fn constant_tokens(value: &Value) -> Result<TokenStream, Error> {
+    if let Some(name) = constant_name(value) {
+        let name = lit(&name);
+        return Ok(quote! { rt.constant(#name)? });
+    }
+    let Value::Array(a) = value else {
+        return value_tokens(value);
+    };
+    let items = a
+        .iter()
+        .map(|(k, v)| {
+            let k = match k {
+                Key::Int(i) => quote! { Key::Int(#i) },
+                Key::Str(s) => {
+                    let b = Literal::byte_string(s.as_bytes());
+                    quote! { Key::Str(PhpString::from(&#b[..])) }
+                }
+            };
+            let v = constant_tokens(v)?;
+            Ok(quote! { a.insert(#k, #v); })
+        })
+        .collect::<Result<Vec<_>, Error>>()?;
+    Ok(quote! { { let mut a = PhpArray::new(); #(#items)* Value::Array(a) } })
+}
+
 /// `get{Camelized}Service`, numbered when two ids give the same name.
 fn method_names(graph: &Graph) -> Vec<String> {
     let mut seen = HashSet::new();
@@ -1119,6 +1154,20 @@ pub fn emit(graph: &Graph, an: &Analysis, config: &RuntimeConfig) -> Result<Stri
                 at(),
                 "a parameter holding %env()% inside an array is not resolved by a compiled container yet",
             ));
+        }
+        if holds_constant(value) {
+            // An enum case makes the parameter dynamic, as in PhpDumper.
+            let n = lit(name);
+            let value = constant_tokens(value)
+                .map_err(|err| Error::new(Location::Parameter(name.clone()), err.message))?;
+            dynamic.push(quote! {
+                (#n.to_owned(), {
+                    let rt = rt.clone();
+                    let f: ServiceFactory = Arc::new(move |_: &Container| Ok(#value));
+                    f
+                })
+            });
+            continue;
         }
         let key = bytes(name);
         let value = value_tokens(value)

@@ -353,6 +353,7 @@ fn upstream_test_containers() {
         ("tagged_arguments (legacy)", || tagged_arguments(true), 13),
         ("yaml_tagged_arguments", || yaml_tagged_arguments(false), 10),
         ("env_closure", env_closure, 2),
+        ("enumeration", enumeration, 2),
     ];
     for (name, container, services) in equal {
         assert_equal(name, compiled(name, container()), services);
@@ -369,12 +370,6 @@ fn upstream_test_containers() {
             container9,
             "You have requested a non-existent parameter \"foo_bar\".",
             Location::Service("bar".into()),
-        ),
-        (
-            "enumeration",
-            enumeration,
-            "unsupported parameter type \"constant\"",
-            Location::Parameter("unit_enum".into()),
         ),
         (
             "env_placeholders",

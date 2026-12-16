@@ -35,7 +35,7 @@ use symfony_dependency_injection::{
 
 use crate::model::{
     Alias, ArgDef, CallDef, Definition, DeprecationDef, DumperParameters, FactoryDef, Graph,
-    OnInvalid, Origin, Parameters, StrPart, escape, string_arg,
+    OnInvalid, Origin, Parameters, StrPart, constant_parameter, escape, string_arg,
 };
 use crate::{Error, Location};
 
@@ -302,9 +302,14 @@ impl Reader<'_> {
                 if let Some(parameter) = Parameter::from_value(value) {
                     Value::string(format!("%{}%", parameter.id()))
                 } else {
-                    let type_ = if downcast::<EnumCase>(value).is_some() {
-                        "constant"
-                    } else if IteratorArgument::from_value(value).is_some() {
+                    if downcast::<EnumCase>(value).is_some() {
+                        let text = XmlDumper::php_to_xml(value)
+                            .map_err(|e| Error::new(at.clone(), e.message().as_str()))?;
+                        return constant_parameter(&text.to_string_lossy()).ok_or_else(|| {
+                            Error::new(at.clone(), "unsupported parameter type \"constant\"")
+                        });
+                    }
+                    let type_ = if IteratorArgument::from_value(value).is_some() {
                         "iterator"
                     } else if ServiceClosureArgument::from_value(value).is_some() {
                         "service_closure"

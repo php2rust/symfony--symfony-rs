@@ -21,13 +21,14 @@ use crate::classes::{
     CIRCULAR_SETTER_A, CIRCULAR_SETTER_B, CIRCULAR_WITHER, COMPILER_F, COMPILER_FOO,
     COMPILER_FOO_VOID, E_INTERFACE, EXPRESSION_SELF_REFERENCE, EXPRESSION_SELF_REFERENCE_LOCATOR,
     EXPRESSION_SELF_REFERENCE_STRATEGY, FAILING_SETUP, FAILS_ONCE_CONFIGURATOR, FIXTURES_BAR, FOO,
-    FOO_FOR_DEEP_GRAPH, FUNCTIONAL_INTERFACE, I_INTERFACE, INHERITED_STATIC_CALLABLE,
-    INLINE_ADAPTER_CONSUMER, LAZY_CLOSURE_CONSUMER, LAZY_SERVICE_CONSUMER, LISTENER_RESOLVER,
-    LISTENER1, LISTENER2, MY_CALLABLE, MY_FACTORY, MY_INLINE_SERVICE, NEVER_RETURNING_CALLABLE,
-    NEVER_RETURNING_INTERFACE, NULLABLE_INTERSECTION_LAZY_CONSUMER, NULLABLE_LAZY_SERVICE_CONSUMER,
-    REENTRANT_FACTORY, ROT13_ENV_VAR_PROCESSOR, SCALAR_FACTORY, SINGLE_METHOD_INTERFACE,
-    TAGGED_ITERATOR_SERVICE, TAGGED_ITERATOR_WRAPPER, TAGGED_ITERATOR_WRAPPER_FACTORY, WITHER,
-    WITHER_FAILING_SETUP, WITHER_STATIC_RETURN_TYPE, registry,
+    FOO_CLASS_WITH_ENUM_ATTRIBUTE, FOO_FOR_DEEP_GRAPH, FUNCTIONAL_INTERFACE, I_INTERFACE,
+    INHERITED_STATIC_CALLABLE, INLINE_ADAPTER_CONSUMER, LAZY_CLOSURE_CONSUMER,
+    LAZY_SERVICE_CONSUMER, LISTENER_RESOLVER, LISTENER1, LISTENER2, MY_CALLABLE, MY_FACTORY,
+    MY_INLINE_SERVICE, NEVER_RETURNING_CALLABLE, NEVER_RETURNING_INTERFACE,
+    NULLABLE_INTERSECTION_LAZY_CONSUMER, NULLABLE_LAZY_SERVICE_CONSUMER, REENTRANT_FACTORY,
+    ROT13_ENV_VAR_PROCESSOR, SCALAR_FACTORY, SINGLE_METHOD_INTERFACE, TAGGED_ITERATOR_SERVICE,
+    TAGGED_ITERATOR_WRAPPER, TAGGED_ITERATOR_WRAPPER_FACTORY, WITHER, WITHER_FAILING_SETUP,
+    WITHER_STATIC_RETURN_TYPE, foo_unit_enum, registry,
 };
 
 /// A scenario: its module name, the container's class name, and its
@@ -899,6 +900,26 @@ fn wither_attribute() -> Result<ContainerBuilder> {
     compiled(container)
 }
 
+/// testDumpHandlesEnumeration
+fn enumeration() -> Result<ContainerBuilder> {
+    let mut container = builder();
+    container
+        .register("foo", Some(FOO_CLASS_WITH_ENUM_ATTRIBUTE))?
+        .set_public(true)
+        .add_argument(foo_unit_enum("BAR"));
+    container
+        .register("bar", Some("stdClass"))?
+        .set_public(true)
+        .add_argument("%unit_enum%")
+        .add_argument("%enum_array%");
+    container.set_parameter("unit_enum", foo_unit_enum("BAR"))?;
+    container.set_parameter(
+        "enum_array",
+        php_array![foo_unit_enum("BAR"), foo_unit_enum("FOO")],
+    )?;
+    compiled(container)
+}
+
 /// testUninitializedSyntheticReference
 fn uninitialized_synthetic_reference() -> Result<ContainerBuilder> {
     let mut container = builder();
@@ -1367,6 +1388,11 @@ pub const SCENARIOS: &[Scenario] = &[
         name: "wither_attribute",
         class: "Symfony_DI_PhpDumper_Service_Wither",
         build: wither_attribute,
+    },
+    Scenario {
+        name: "enumeration",
+        class: "Symfony_DI_PhpDumper_Test_Enumeration",
+        build: enumeration,
     },
     Scenario {
         name: "wither_static_return_type",

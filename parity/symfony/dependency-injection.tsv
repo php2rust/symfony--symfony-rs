@@ -985,7 +985,7 @@ Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testDumpCustomContainerClassWithMa
 Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testDumpCustomContainerClassWithOptionalArgumentLessConstructor	n/a: checks the PHP text that PhpDumper writes; the Rust emitter replaces PhpDumper (owner, December 16)	
 Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testDumpCustomContainerClassWithTypedParameterBagCanBeInstantiated	n/a: checks the PHP text that PhpDumper writes; the Rust emitter replaces PhpDumper (owner, December 16)	
 Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testDumpCustomContainerClassWithoutConstructor	n/a: checks the PHP text that PhpDumper writes; the Rust emitter replaces PhpDumper (owner, December 16)	
-Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testDumpHandlesEnumeration	pending	
+Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testDumpHandlesEnumeration	ported	fixtures/php-dumper/tests/php_dumper_test.rs::testDumpHandlesEnumeration
 Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testDumpHandlesLiteralClassWithRootNamespace	ported	fixtures/php-dumper/tests/php_dumper_test.rs::testDumpHandlesLiteralClassWithRootNamespace
 Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testDumpHandlesObjectClassNames	ported	fixtures/php-dumper/tests/php_dumper_test.rs::testDumpHandlesObjectClassNames
 Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testDumpOptimizationString	n/a: checks the PHP text that PhpDumper writes; the Rust emitter replaces PhpDumper (owner, December 16)	
@@ -1203,7 +1203,7 @@ Tests/Loader/Configurator/AppReferenceTest.php	AppReferenceTest::testConfigWithE
 Tests/Loader/Configurator/AppReferenceTest.php	AppReferenceTest::testConfigWithWhenEnv	ported	crates/dependency-injection/tests/app_reference_test.rs::testConfigWithWhenEnv
 Tests/Loader/Configurator/AppReferenceTest.php	AppReferenceTest::testConfigWithWhenEnvWithoutServices	ported	crates/dependency-injection/tests/app_reference_test.rs::testConfigWithWhenEnvWithoutServices
 Tests/Loader/Configurator/AppReferenceTest.php	AppReferenceTest::testConfigWithoutServices	ported	crates/dependency-injection/tests/app_reference_test.rs::testConfigWithoutServices
-Tests/Loader/Configurator/ContainerConfiguratorTest.php	ContainerConfiguratorTest::testImportForwardsExcludeAndIgnoreErrors	pending	
+Tests/Loader/Configurator/ContainerConfiguratorTest.php	ContainerConfiguratorTest::testImportForwardsExcludeAndIgnoreErrors	ported	crates/dependency-injection/tests/container_configurator_test.rs::testImportForwardsExcludeAndIgnoreErrors
 Tests/Loader/Configurator/ContainerConfiguratorTest.php	ContainerConfiguratorTest::testTaggedIteratorAcceptsGetPrefixedExclude	ported	crates/dependency-injection/tests/container_configurator_test.rs::testTaggedIteratorAcceptsGetPrefixedExclude
 Tests/Loader/Configurator/ContainerConfiguratorTest.php	ContainerConfiguratorTest::testTaggedIteratorAcceptsNullExclude	ported	crates/dependency-injection/tests/container_configurator_test.rs::testTaggedIteratorAcceptsNullExclude
 Tests/Loader/Configurator/ContainerConfiguratorTest.php	ContainerConfiguratorTest::testTaggedIteratorBcDetectsNullPositionalDefaultPriorityMethod	ported	crates/dependency-injection/tests/container_configurator_test.rs::testTaggedIteratorBcDetectsNullPositionalDefaultPriorityMethod

@@ -3,16 +3,88 @@
 //! arguments after `$indexAttribute` are what
 //! [`tagged_iterator_with`] takes.
 //!
-//! Not ported: testImportForwardsExcludeAndIgnoreErrors (a PHPUnit mock
-//! of `PhpFileLoader`); `PhpFileLoaderTest`'s fixtures import through the
-//! real loader.
+//! testImportForwardsExcludeAndIgnoreErrors mocks `PhpFileLoader`
+//! upstream; here a real loader imports registered files from a temporary
+//! directory, and the test checks which files it loaded.
 //!
 //! Upstream: symfony/dependency-injection Tests/Loader/Configurator/ContainerConfiguratorTest.php
 
-use php_value::{PhpArray, Value};
+use std::sync::{Arc, Mutex};
+
+use php_value::{PhpArray, Value, php_array};
+use symfony_config::FileLocator;
+use symfony_dependency_injection::ContainerBuilder;
 use symfony_dependency_injection::loader::configurator::{
-    tagged_iterator, tagged_iterator_with, tagged_locator, tagged_locator_with,
+    ContainerConfigurator, tagged_iterator, tagged_iterator_with, tagged_locator,
+    tagged_locator_with,
 };
+use symfony_dependency_injection::loader::{
+    IgnoreErrors, PhpFile, PhpFileLoader, Returned, shared,
+};
+
+/// `$configurator->import('services/*.php', null, 'not_found',
+/// ['services/excluded/*'])` from `/path/file.php`: the loader gets the
+/// directory of the file as its current directory, the resource, the type,
+/// `ignoreErrors` and the excluded paths. Upstream checks the arguments of a
+/// mock; this test loads files from a temporary directory instead. The second
+/// import (`services/*/*.php`) shows that the excluded paths are used.
+#[test]
+fn testImportForwardsExcludeAndIgnoreErrors() {
+    let dir = std::env::temp_dir().join(format!(
+        "sf_container_configurator_import_{}",
+        std::process::id()
+    ));
+    for sub in ["services/excluded", "services/kept"] {
+        std::fs::create_dir_all(dir.join(sub)).unwrap();
+    }
+    let files = [
+        "file.php",
+        "services/a.php",
+        "services/b.php",
+        "services/excluded/c.php",
+        "services/kept/d.php",
+    ];
+    for file in files {
+        std::fs::write(dir.join(file), "").unwrap();
+    }
+    let path = dir.to_string_lossy().replace('\\', "/");
+
+    let container = shared(ContainerBuilder::new());
+    let loader = PhpFileLoader::new(
+        container.clone(),
+        Arc::new(FileLocator::new(Vec::<String>::new())),
+        None,
+        false,
+    );
+    let seen = Arc::new(Mutex::new(Vec::new()));
+    for file in &files[1..] {
+        let seen = seen.clone();
+        let name = (*file).to_string();
+        loader.register(
+            &format!("{path}/{file}"),
+            PhpFile::new(move |_| {
+                seen.lock().unwrap().push(name.clone());
+                Ok(Returned::Nothing)
+            }),
+        );
+    }
+    let file = format!("{path}/file.php");
+    let configurator = ContainerConfigurator::new(container, loader, &file, &file, None);
+    let exclude = Value::Array(php_array!["services/excluded/*"]);
+
+    let first = configurator.import("services/*.php", None, IgnoreErrors::NotFound, &exclude);
+    let second = configurator.import("services/*/*.php", None, IgnoreErrors::NotFound, &exclude);
+    std::fs::remove_dir_all(&dir).unwrap();
+    first.unwrap();
+    second.unwrap();
+
+    let mut seen = seen.lock().unwrap().clone();
+    seen.sort();
+    assert_eq!(
+        vec!["services/a.php", "services/b.php", "services/kept/d.php"],
+        seen
+    );
+}
 
 #[test]
 fn testTaggedIteratorAcceptsGetPrefixedExclude() {
