@@ -125,4 +125,9 @@ pub trait ContainerProtected: ContainerInterface {
 
     /// `array_keys(getRemovedIds())`.
     fn get_removed_ids(&self) -> Vec<String>;
+
+    /// The closure `ReverseContainer` binds into the container:
+    /// `array_search($service, $this->services, true) ?:
+    /// array_search($service, $this->privates, true) ?: null`.
+    fn find_service_id(&self, service: &Value) -> Option<String>;
 }

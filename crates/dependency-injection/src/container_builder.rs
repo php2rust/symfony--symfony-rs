@@ -2805,10 +2805,7 @@ impl crate::container_interface::ContainerInterface for std::sync::Mutex<Contain
 /// the lock held, so it must not call the builder back.
 impl crate::container_interface::ContainerProtected for std::sync::Mutex<ContainerBuilder> {
     fn to_value(&self) -> Value {
-        lock(self)
-            .shared
-            .clone()
-            .map_or(Value::Null, lazy::container)
+        lock(self).this.clone().unwrap_or_default()
     }
 
     fn has_private(&self, id: &str) -> bool {
@@ -2853,6 +2850,17 @@ impl crate::container_interface::ContainerProtected for std::sync::Mutex<Contain
             .iter()
             .map(|(id, _)| id.to_owned())
             .collect()
+    }
+
+    fn find_service_id(&self, service: &Value) -> Option<String> {
+        let builder = lock(self);
+        let search = |map: &IdMap<Value>| {
+            map.iter()
+                .find(|(_, v)| v.identical(service))
+                .map(|(id, _)| id.to_owned())
+                .filter(|id| !crate::container::is_falsy_id(id))
+        };
+        search(&builder.services).or_else(|| search(&builder.privates))
     }
 }
 
