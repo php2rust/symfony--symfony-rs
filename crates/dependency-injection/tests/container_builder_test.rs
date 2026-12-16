@@ -30,14 +30,10 @@
 //! - testAlmostCircular: `FactoryCircular::create()` iterates its tagged
 //!   services while the builder creates a service, which the builder port
 //!   refuses (`PhpDumperTest`'s half runs on the emitter);
-//! - needs a `Definition` subclass (`CustomDefinition extends Definition`):
-//!   testResolveServicesWithCustomDefinitionClass;
 //! - needs env var processors that are services while the builder
 //!   compiles (the builder reads env vars through its `EnvVarResolver`):
 //!   testEnvVarProcessorsRegisteredAfterResolvingEnvPlaceholders;
 //! - needs a loader (and object creation): testLazyLoadedService;
-//! - needs a custom `ParameterBagInterface` (the bag is the crate's
-//!   `ParameterBag`): testDeprecateParameterThrowsWhenParameterBagIsNotInternal;
 //! - needs symfony-config's `ClassExistenceResource` and
 //!   `ReflectionClassResource`: testGetReflectionClass,
 //!   testCompilesClassDefinitionsOfLazyServices.
