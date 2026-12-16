@@ -5147,6 +5147,8 @@ dependencies = [
  "symfony-translation",
  "symfony-translation-contracts",
  "symfony-type-info",
+ "symfony-web-link",
+ "symfony-workflow",
  "symfony-yaml",
  "twox-hash",
 ]

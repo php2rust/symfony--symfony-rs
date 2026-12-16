@@ -34,6 +34,8 @@ use twig::{Environment, EnvironmentOptions, Error, Node, TwigCallable, compiler}
 
 #[path = "src/extension/form_extension/definition.rs"]
 mod form_definition;
+#[path = "src/extension/stopwatch_extension/definition.rs"]
+mod stopwatch_definition;
 #[path = "src/extension/translation_extension/definition.rs"]
 #[allow(
     dead_code,
@@ -353,6 +355,60 @@ fn templates(dir: &Path, prefix: &str, out: &mut Vec<(Vec<u8>, Vec<u8>)>) {
     }
 }
 
+/// `StopwatchExtension` with a stopwatch, as the compiler sees it.
+struct StopwatchExtension;
+
+impl Extension for StopwatchExtension {
+    fn name(&self) -> &'static str {
+        stopwatch_definition::CLASS
+    }
+
+    #[expect(
+        clippy::disallowed_types,
+        reason = "twig's Extension trait shares token parsers (Rc)"
+    )]
+    fn token_parsers(&self) -> Vec<Rc<dyn TokenParser>> {
+        stopwatch_definition::token_parsers(true)
+    }
+
+    fn compile_statement(&self, compiler: &mut Compiler<'_>, node: &Node) -> Result<(), Error> {
+        stopwatch_definition::compile_statement(compiler, node)
+    }
+}
+
+/// The templates of `StopwatchExtensionTest::getTimingTemplates()`
+/// (`tests/fixtures/stopwatch/templates.json`), with a stopwatch.
+#[expect(
+    clippy::disallowed_types,
+    reason = "twig's Environment takes its extensions as Rc, as PHP shares them"
+)]
+fn compile_stopwatch_templates() {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/stopwatch");
+    println!("cargo:rerun-if-changed={}", root.display());
+    let json: serde_json::Value =
+        serde_json::from_str(&fs::read_to_string(root.join("templates.json")).unwrap()).unwrap();
+    let sources: Vec<(Vec<u8>, Vec<u8>)> = json
+        .as_object()
+        .unwrap()
+        .iter()
+        .map(|(name, code)| {
+            (
+                name.as_bytes().to_vec(),
+                code.as_str().unwrap().as_bytes().to_vec(),
+            )
+        })
+        .collect();
+    let extensions: Vec<Rc<dyn Extension>> = vec![Rc::new(StopwatchExtension)];
+    let environment = Environment::new(extensions).unwrap();
+    let module =
+        compiler::compile_set(&environment, &sources).unwrap_or_else(|e| panic!("stopwatch: {e}"));
+    fs::write(
+        Path::new(&env::var("OUT_DIR").unwrap()).join("stopwatch_templates.rs"),
+        module,
+    )
+    .unwrap();
+}
+
 #[expect(
     clippy::disallowed_types,
     reason = "twig's Environment takes its extensions as Rc, as PHP shares them"
@@ -360,6 +416,7 @@ fn templates(dir: &Path, prefix: &str, out: &mut Vec<(Vec<u8>, Vec<u8>)>) {
 fn main() {
     compile_form_templates();
     compile_mime_templates();
+    compile_stopwatch_templates();
     compile_translation_templates();
 
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/service");

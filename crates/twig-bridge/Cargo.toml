@@ -45,6 +45,10 @@ symfony-security-csrf = { path = "../security-csrf" }
 # The SerializerExtension's runtime.
 symfony-serializer = { path = "../serializer" }
 symfony-stopwatch = { path = "../stopwatch" }
+# The WebLinkExtension's links.
+symfony-web-link = { path = "../web-link" }
+# The WorkflowExtension's registry.
+symfony-workflow = { path = "../workflow" }
 # The TranslationExtension.
 symfony-translation = { path = "../translation" }
 symfony-translation-contracts = { path = "../translation-contracts" }

@@ -29,6 +29,11 @@ struct State {
 /// overrides; `None` runs `Stopwatch`'s own. `stopSection()` calls
 /// `stop()` through it, as PHP's `$this->stop()` does.
 pub trait StopwatchSubclass: Send + Sync {
+    /// `start($name, $category)`.
+    fn start(&self, _name: &str, _category: Option<&str>) -> Option<StopwatchEvent> {
+        None
+    }
+
     /// `isStarted($name)`.
     fn is_started(&self, _name: &str) -> Option<bool> {
         None
@@ -151,6 +156,9 @@ impl Stopwatch {
 
     /// Starts an event.
     pub fn start(&self, name: &str, category: Option<&str>) -> StopwatchEvent {
+        if let Some(started) = self.subclass.as_ref().and_then(|s| s.start(name, category)) {
+            return started;
+        }
         self.current().start_event(name, category)
     }
 

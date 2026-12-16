@@ -1,0 +1,8 @@
+{
+    "timing_0": "{% stopwatch \"foo\" %}something{% endstopwatch %}",
+    "timing_1": "{% stopwatch \"foo\" %}symfony is fun{% endstopwatch %}{% stopwatch \"bar\" %}something{% endstopwatch %}",
+    "timing_2": "{% set foo = \"foo\" %}{% stopwatch foo %}something{% endstopwatch %}",
+    "timing_3": "{% set foo = \"foo\" %}{% stopwatch foo %}something {% set foo = \"bar\" %}{% endstopwatch %}",
+    "timing_4": "{% stopwatch \"foo.bar\" %}something{% endstopwatch %}",
+    "timing_5": "{% stopwatch \"foo\" %}something{% endstopwatch %}{% stopwatch \"foo\" %}something else{% endstopwatch %}"
+}
