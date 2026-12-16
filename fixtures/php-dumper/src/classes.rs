@@ -214,6 +214,29 @@ fn reentrant_factory(registry: &mut ClassRegistry) {
     );
 }
 
+/// `Tests\Fixtures\Bar`.
+pub const FIXTURES_BAR: &str = "Symfony\\Component\\DependencyInjection\\Tests\\Fixtures\\Bar";
+
+/// `new Bar($quz = null, ...)`: keeps `$quz`.
+fn fixtures_bar(registry: &mut ClassRegistry) {
+    registry.add_class(
+        ClassMetadata::class(FIXTURES_BAR)
+            .with_method(MethodMetadata::public("__construct").with_parameters(vec![
+                ParameterMetadata::new("quz", None).with_default(Value::Null),
+                ParameterMetadata::new("nonExistent", Some("?NonExistent")).with_default(Value::Null),
+                ParameterMetadata::new("decorated", Some("?Symfony\\Component\\DependencyInjection\\Tests\\Fixtures\\BarInterface"))
+                    .with_default(Value::Null),
+                ParameterMetadata::new("foo", Some("array")).with_default(Value::Array(PhpArray::new())),
+                ParameterMetadata::new("baz", Some("iterable")).with_default(Value::Array(PhpArray::new())),
+            ]))
+            .with_constructor(|arguments| {
+                Ok(ServiceObject::new(FIXTURES_BAR)
+                    .with_property("quz", constructor_arg(arguments, 0))
+                    .into_value())
+            }),
+    );
+}
+
 /// `includes/classes.php`'s `BazClass` and `BarClass` (`extends
 /// BazClass`, `$foo = 'foo'`, `setBaz()`, `getBaz()`).
 fn baz_and_bar(registry: &mut ClassRegistry) {
@@ -545,6 +568,7 @@ pub fn register(registry: &mut ClassRegistry) {
     expression_self_reference(registry);
     wither_static_return_type(registry);
     reentrant_factory(registry);
+    fixtures_bar(registry);
     baz_and_bar(registry);
     users(registry);
     failing(registry);

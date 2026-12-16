@@ -67,4 +67,5 @@ compiled!(
     uninitialized_reference,
     service_locator_argument,
     reentrant_service,
+    env_parameters,
 );

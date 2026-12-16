@@ -958,3 +958,26 @@ fn testDecoratedFactoryServiceKeepsReentrantInstance() {
     assert_eq!(Some("stdClass"), reentrant.as_object().map(|o| o.class()));
     assert!(reentrant.identical(&service));
 }
+
+#[test]
+fn testEnvParameter() {
+    // $rand = mt_rand(); putenv('Baz='.$rand);
+    let rand = i64::from(std::process::id());
+    let mut globals = Globals::new();
+    globals.putenv(format!("Baz={rand}").as_bytes());
+    let globals = Arc::new(RwLock::new(globals));
+    let container = env_parameters::container(registry()).unwrap();
+    container.set_default_env_var_processor(Arc::new(move |c: &Container| {
+        let this = c.downgrade().upgrade().expect("the container is alive");
+        Arc::new(EnvVarProcessor::new(this, None).with_globals(globals.clone()))
+    }));
+
+    assert!(Value::Int(rand).identical(&container.get_parameter("baz").unwrap()));
+    assert!(
+        Value::Array(php_array![123, "abc"]).identical(&container.get_parameter("json").unwrap())
+    );
+    assert!(
+        Value::from("sqlite:///foo/bar/var/data.db")
+            .identical(&container.get_parameter("db_dsn").unwrap())
+    );
+}

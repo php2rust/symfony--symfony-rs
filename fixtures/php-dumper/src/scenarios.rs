@@ -7,7 +7,8 @@
 
 use php_value::{PhpArray, Value, php_array};
 use symfony_dependency_injection::argument::{
-    IteratorArgument, ServiceClosureArgument, ServiceLocatorArgument,
+    BoundArgument, IteratorArgument, SERVICE_BINDING, ServiceClosureArgument,
+    ServiceLocatorArgument,
 };
 use symfony_dependency_injection::definition::DefinitionError;
 use symfony_dependency_injection::{
@@ -18,7 +19,7 @@ use symfony_expression_language::Expression;
 use crate::classes::{
     BAR_TAG_CLASS, CIRCULAR_SETTER_A, CIRCULAR_SETTER_B, CIRCULAR_WITHER, COMPILER_FOO,
     EXPRESSION_SELF_REFERENCE, EXPRESSION_SELF_REFERENCE_LOCATOR,
-    EXPRESSION_SELF_REFERENCE_STRATEGY, FAILING_SETUP, FAILS_ONCE_CONFIGURATOR, FOO,
+    EXPRESSION_SELF_REFERENCE_STRATEGY, FAILING_SETUP, FAILS_ONCE_CONFIGURATOR, FIXTURES_BAR, FOO,
     FOO_FOR_DEEP_GRAPH, REENTRANT_FACTORY, ROT13_ENV_VAR_PROCESSOR, SCALAR_FACTORY,
     TAGGED_ITERATOR_SERVICE, TAGGED_ITERATOR_WRAPPER, TAGGED_ITERATOR_WRAPPER_FACTORY,
     WITHER_FAILING_SETUP, WITHER_STATIC_RETURN_TYPE, registry,
@@ -690,6 +691,45 @@ fn reentrant_service() -> Result<ContainerBuilder> {
     compiled(container)
 }
 
+/// testEnvParameter (`yaml/services26.yml`, with `env(json_file)` set to
+/// a copy of `array.json`)
+fn env_parameters() -> Result<ContainerBuilder> {
+    let mut container = builder();
+    for (name, value) in [
+        ("project_dir", "/foo/bar"),
+        ("env(FOO)", "foo"),
+        ("env(DB)", "sqlite://%%project_dir%%/var/data.db"),
+        ("bar", "%env(FOO)%"),
+        ("baz", "%env(int:Baz)%"),
+        ("json", "%env(json:file:json_file)%"),
+        ("db_dsn", "%env(resolve:DB)%"),
+        (
+            "env(json_file)",
+            concat!(env!("CARGO_MANIFEST_DIR"), "/tests/data/array.json"),
+        ),
+    ] {
+        container.set_parameter(name, value)?;
+    }
+    container
+        .register("test", Some("%env(FOO)%"))?
+        .set_public(true)
+        .set_arguments(PhpArray::list([
+            Value::from("%env(Bar)%"),
+            Value::from("foo%bar%baz"),
+            Value::from("%baz%"),
+        ]));
+    let mut bindings = PhpArray::new();
+    bindings.insert(
+        "$quz",
+        BoundArgument::new(Value::from("%env(QUZ)%"), true, SERVICE_BINDING, None).to_value(),
+    );
+    container
+        .register("bar", Some(FIXTURES_BAR))?
+        .set_public(true)
+        .set_bindings(&bindings);
+    compiled(container)
+}
+
 /// The scenarios `build.rs` compiles, one module each.
 pub const SCENARIOS: &[Scenario] = &[
     Scenario {
@@ -891,5 +931,10 @@ pub const SCENARIOS: &[Scenario] = &[
         name: "reentrant_service",
         class: "Symfony_DI_PhpDumper_Test_Reentrant_Service",
         build: reentrant_service,
+    },
+    Scenario {
+        name: "env_parameters",
+        class: "Symfony_DI_PhpDumper_Test_EnvParameters",
+        build: env_parameters,
     },
 ];

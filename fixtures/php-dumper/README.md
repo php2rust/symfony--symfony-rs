@@ -14,6 +14,8 @@ keep their other assertions.
 - `build.rs`: compiles each scenario with `compile_container()` into
   `OUT_DIR/<name>.rs` (the container class the test `eval()`s).
 - `src/lib.rs`: one module per scenario.
+- `tests/data/array.json`: upstream's `Fixtures/array.json`, the file
+  `testEnvParameter` reads with `env(json:file:json_file)`.
 - `tests/php_dumper_test.rs`: the ported tests. Tests of what the dumper
   refuses call `Graph::from_container_builder()` and
   `compile_container()` themselves.

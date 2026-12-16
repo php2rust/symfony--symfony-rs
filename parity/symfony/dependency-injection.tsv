@@ -1008,7 +1008,7 @@ Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testDumpedUrlEnvParameters	ported	
 Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testEnvExpressionFunction	ported	fixtures/php-dumper/tests/php_dumper_test.rs::testEnvExpressionFunction
 Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testEnvInAbstractDefinitionIsIgnoredWhenDefinitionIsRemoved	ported	fixtures/php-dumper/tests/php_dumper_test.rs::testEnvInAbstractDefinitionIsIgnoredWhenDefinitionIsRemoved
 Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testEnvInId	n/a: checks the PHP text that PhpDumper writes; the Rust emitter replaces PhpDumper (owner, December 16)	
-Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testEnvParameter	pending	
+Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testEnvParameter	ported	fixtures/php-dumper/tests/php_dumper_test.rs::testEnvParameter
 Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testEnvParameterWithDot	n/a: checks the PHP text that PhpDumper writes; the Rust emitter replaces PhpDumper (owner, December 16)	
 Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testEnvUsedByRemovedAutowiredServiceIsNotReportedAsNeverUsed	ported	fixtures/php-dumper/tests/php_dumper_test.rs::testEnvUsedByRemovedAutowiredServiceIsNotReportedAsNeverUsed
 Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testErroredDefinition	pending	

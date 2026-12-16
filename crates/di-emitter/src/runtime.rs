@@ -730,9 +730,34 @@ impl Emitter<'_> {
             let factory = self.factory(f, d)?;
             quote! { rt.create_with_factory(#id, &#factory, &arguments, #deprecated)? }
         } else {
-            let class = lit(&self.class_name(&d.class, d)?);
+            let class = self.instance_class(d)?;
             quote! { rt.create_instance(#id, #class, &arguments, #deprecated)? }
         })
+    }
+
+    /// The class of `new $class(...)`: known at build time, or a string
+    /// of env vars (`'%env(FOO)%'`) read from the container when the
+    /// service is created, as `PhpDumper`'s `new ($container->getEnv('FOO'))`.
+    fn instance_class(&self, d: &Definition) -> Result<TokenStream, Error> {
+        let parameters = self
+            .graph
+            .parameters
+            .iter()
+            .map(|(k, v)| (k.clone(), crate::model::escape(v)))
+            .collect();
+        if let ArgDef::Env(parts) =
+            crate::model::string_arg(&d.class, &parameters).map_err(|m| refuse(d, m))?
+        {
+            let value = env_tokens(&parts);
+            return Ok(quote! {
+                &(#value)
+                    .to_php_string_or_stringable()
+                    .unwrap_or_default()
+                    .to_string_lossy()
+            });
+        }
+        let class = lit(&self.class_name(&d.class, d)?);
+        Ok(quote! { #class })
     }
 
     /// The body of the function creating definition `i`; for a lazy
