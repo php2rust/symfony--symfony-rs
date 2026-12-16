@@ -128,6 +128,10 @@ impl CheckLdapCredentialsListener {
     /// `\LogicException` for a passport or service that does not fit,
     /// `BadCredentialsException` for a wrong password, what the LDAP
     /// service throws otherwise.
+    #[expect(
+        clippy::too_many_lines,
+        reason = "one upstream method, kept in its order"
+    )]
     pub fn on_check_passport(&self, event: &mut CheckPassportEvent) -> Result<(), Error> {
         let authenticator = event.get_authenticator();
         let passport = event.get_passport();
@@ -211,8 +215,7 @@ impl CheckLdapCredentialsListener {
                 }
                 result
                     .offset_get(0)?
-                    .map(|entry| entry.get_dn().to_owned())
-                    .unwrap_or_default()
+                    .map_or_default(|entry| entry.get_dn().to_owned())
             } else {
                 let identifier = ldap.escape(&identifier, "", ESCAPE_DN);
                 ldap_badge

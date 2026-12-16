@@ -51,7 +51,14 @@ impl LdapAuthenticator {
     /// `new LdapAuthenticator($authenticator, $ldapServiceId)`, with the
     /// default DN string and no search.
     pub fn new(authenticator: Arc<dyn AuthenticatorInterface>, ldap_service_id: &str) -> Self {
-        Self::with_options(authenticator, ldap_service_id, "{user_identifier}", "", "", "")
+        Self::with_options(
+            authenticator,
+            ldap_service_id,
+            "{user_identifier}",
+            "",
+            "",
+            "",
+        )
     }
 
     /// `new LdapAuthenticator($authenticator, $ldapServiceId, $dnString,

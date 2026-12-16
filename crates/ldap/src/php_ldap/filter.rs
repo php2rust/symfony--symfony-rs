@@ -59,16 +59,16 @@ impl Parser<'_> {
         let encoded = match self.peek() {
             Some(b'&') => {
                 self.position += 1;
-                constructed(0xA0, &self.list()?)
+                constructed(0xa0, &self.list()?)
             }
             Some(b'|') => {
                 self.position += 1;
-                constructed(0xA1, &self.list()?)
+                constructed(0xa1, &self.list()?)
             }
             Some(b'!') => {
                 self.position += 1;
                 let inner = self.filter()?;
-                constructed(0xA2, &[inner])
+                constructed(0xa2, &[inner])
             }
             _ => self.item()?,
         };
@@ -103,13 +103,13 @@ impl Parser<'_> {
         let equals = item.iter().position(|b| *b == b'=').ok_or(BadFilter)?;
         let (left, value) = (&item[..equals], &item[equals + 1..]);
         if let Some(attribute) = left.strip_suffix(b"~") {
-            return Ok(assertion(0xA8, attribute, value)?);
+            return assertion(0xa8, attribute, value);
         }
         if let Some(attribute) = left.strip_suffix(b">") {
-            return Ok(assertion(0xA5, attribute, value)?);
+            return assertion(0xa5, attribute, value);
         }
         if let Some(attribute) = left.strip_suffix(b"<") {
-            return Ok(assertion(0xA6, attribute, value)?);
+            return assertion(0xa6, attribute, value);
         }
         if let Some(rule) = left.strip_suffix(b":") {
             return extensible(rule, value);
@@ -121,7 +121,7 @@ impl Parser<'_> {
         if value.contains(&b'*') {
             return substrings(left, value);
         }
-        assertion(0xA3, left, value)
+        assertion(0xa3, left, value)
     }
 }
 
@@ -162,7 +162,7 @@ fn substrings(attribute: &[u8], value: &[u8]) -> Result<Vec<u8>, BadFilter> {
         encoded.push(octets(tag, &unescape(part)?));
     }
     Ok(constructed(
-        0xA4,
+        0xa4,
         &[
             octets(OCTET_STRING, attribute),
             constructed(SEQUENCE, &encoded),
@@ -199,9 +199,9 @@ fn extensible(left: &[u8], value: &[u8]) -> Result<Vec<u8>, BadFilter> {
     }
     encoded.push(octets(0x83, &unescape(value)?));
     if dn {
-        encoded.push(vec![0x84, 0x01, 0xFF]);
+        encoded.push(vec![0x84, 0x01, 0xff]);
     }
-    Ok(constructed(0xA9, &encoded))
+    Ok(constructed(0xa9, &encoded))
 }
 
 /// The value with its `\XX` escapes decoded.

@@ -154,8 +154,8 @@ impl LdapUserProvider {
                 ),
             ));
         };
-        let single = attribute == self.uid_key
-            || self.password_attribute.as_deref() == Some(attribute);
+        let single =
+            attribute == self.uid_key || self.password_attribute.as_deref() == Some(attribute);
         if !single {
             return Ok(Value::Array(PhpArray::list(
                 values.iter().cloned().map(Value::String),
@@ -182,7 +182,10 @@ impl LdapUserProvider {
             return Value::from("*");
         }
         let mut attributes: Vec<String> = Vec::new();
-        let first = [Some(self.uid_key.as_str()), self.password_attribute.as_deref()];
+        let first = [
+            Some(self.uid_key.as_str()),
+            self.password_attribute.as_deref(),
+        ];
         let merged = first
             .into_iter()
             .flatten()
@@ -215,7 +218,9 @@ impl UserProviderInterface for LdapUserProvider {
             Ok(()) => {}
         }
         let identifier = self.ldap.escape(identifier, "", ESCAPE_FILTER);
-        let query = self.default_search.replace("{user_identifier}", &identifier);
+        let query = self
+            .default_search
+            .replace("{user_identifier}", &identifier);
         let mut options = PhpArray::new();
         options.insert("filter", self.attributes());
         let search = self

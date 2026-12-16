@@ -12,7 +12,7 @@ pub const INTEGER: u8 = 0x02;
 /// `UNIVERSAL 4` OCTET STRING.
 pub const OCTET_STRING: u8 = 0x04;
 /// `UNIVERSAL 10` ENUMERATED.
-pub const ENUMERATED: u8 = 0x0A;
+pub const ENUMERATED: u8 = 0x0a;
 /// `UNIVERSAL 16` SEQUENCE (constructed).
 pub const SEQUENCE: u8 = 0x30;
 /// `UNIVERSAL 17` SET (constructed).
@@ -90,7 +90,7 @@ fn decode_length(data: &[u8]) -> Result<(usize, usize), DecodeError> {
     if first & 0x80 == 0 {
         return Ok((usize::from(first), 1));
     }
-    let count = usize::from(first & 0x7F);
+    let count = usize::from(first & 0x7f);
     if count == 0 || count > 4 {
         return Err(DecodeError);
     }
@@ -115,7 +115,7 @@ pub fn read_element(reader: &mut impl Read) -> io::Result<Element> {
     let length = if first[0] & 0x80 == 0 {
         usize::from(first[0])
     } else {
-        let count = usize::from(first[0] & 0x7F);
+        let count = usize::from(first[0] & 0x7f);
         if count == 0 || count > 4 {
             return Err(io::Error::new(io::ErrorKind::InvalidData, "BER length"));
         }
@@ -168,7 +168,7 @@ pub fn integer(tag: u8, value: i64) -> Vec<u8> {
     let mut start = 0;
     while start < 7 {
         let (byte, next) = (bytes[start], bytes[start + 1]);
-        if (byte == 0 && next & 0x80 == 0) || (byte == 0xFF && next & 0x80 != 0) {
+        if (byte == 0 && next & 0x80 == 0) || (byte == 0xff && next & 0x80 != 0) {
             start += 1;
         } else {
             break;
@@ -179,5 +179,5 @@ pub fn integer(tag: u8, value: i64) -> Vec<u8> {
 
 /// A BOOLEAN.
 pub fn boolean(value: bool) -> Vec<u8> {
-    tlv(BOOLEAN, &[if value { 0xFF } else { 0x00 }])
+    tlv(BOOLEAN, &[if value { 0xff } else { 0x00 }])
 }

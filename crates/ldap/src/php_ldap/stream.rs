@@ -1,5 +1,5 @@
 //! The transport of an LDAP session: TCP, a Unix socket (`ldapi://`),
-//! and TLS on top (`ldaps://` or StartTLS), with the C library's
+//! and TLS on top (`ldaps://` or `StartTLS`), with the C library's
 //! `LDAP_OPT_X_TLS_*` settings.
 //!
 //! Upstream: none
@@ -81,7 +81,11 @@ pub enum Stream {
 
 impl fmt::Debug for Stream {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        f.write_str(if self.is_tls() { "Stream(tls)" } else { "Stream" })
+        f.write_str(if self.is_tls() {
+            "Stream(tls)"
+        } else {
+            "Stream"
+        })
     }
 }
 

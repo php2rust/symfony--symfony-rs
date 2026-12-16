@@ -77,8 +77,8 @@ pub fn resolve_options(options: &PhpArray) -> Result<QueryOptions, Error> {
             })
         }),
     )?;
-    let resolved = resolver.resolve(options)?;
-    let get = |name: &str| resolved.get(&name.into()).cloned().unwrap_or_default();
+    let values = resolver.resolve(options)?;
+    let get = |name: &str| values.get(&name.into()).cloned().unwrap_or_default();
     let int = |name: &str| php_value::ops::to_int(&get(name));
     let filter = match get("filter") {
         Value::Array(list) => list
@@ -89,8 +89,7 @@ pub fn resolve_options(options: &PhpArray) -> Result<QueryOptions, Error> {
     };
     let scope = get("scope")
         .to_php_string()
-        .map(|s| s.to_string_lossy().into_owned())
-        .unwrap_or_default();
+        .map_or_default(|s| s.to_string_lossy().into_owned());
     Ok(QueryOptions {
         filter,
         max_items: int("maxItems"),
@@ -99,6 +98,6 @@ pub fn resolve_options(options: &PhpArray) -> Result<QueryOptions, Error> {
         attrs_only: int("attrsOnly"),
         scope,
         page_size: int("pageSize"),
-        resolved,
+        resolved: values,
     })
 }

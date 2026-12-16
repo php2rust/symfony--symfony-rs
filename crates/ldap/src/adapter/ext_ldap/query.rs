@@ -30,7 +30,7 @@ pub struct Query {
     me: Weak<Self>,
     connection: Arc<Connection>,
     dn: String,
-    query: String,
+    filter: String,
     options: QueryOptions,
     results: Mutex<Option<Vec<SearchResult>>>,
 }
@@ -52,7 +52,7 @@ impl Query {
             me: me.clone(),
             connection,
             dn: dn.to_owned(),
-            query: query.to_owned(),
+            filter: query.to_owned(),
             options,
             results: Mutex::new(None),
         }))
@@ -149,7 +149,7 @@ impl Query {
             let search = Search {
                 scope,
                 base: &self.dn,
-                filter: &self.query,
+                filter: &self.filter,
                 attributes: &attributes,
                 attributes_only: self.options.attrs_only != 0,
                 size_limit,
@@ -157,9 +157,11 @@ impl Query {
                 deref: self.options.deref,
                 controls: &controls,
             };
-            let outcome = self
-                .connection
-                .with_link(|link| Ok(link.search(&search).ok_or((link.errno(), link.error()))))?;
+            let outcome = self.connection.with_link(|link| {
+                Ok(link
+                    .search(&search)
+                    .ok_or_else(|| (link.errno(), link.error())))
+            })?;
             let result = match outcome {
                 Ok(result) => result,
                 Err((errno, error)) => {
@@ -173,7 +175,7 @@ impl Query {
                         format!(
                             "Could not complete search with dn \"{}\", query \"{}\" and filters \"{}\".{ldap_error}.",
                             self.dn,
-                            self.query,
+                            self.filter,
                             attributes.join(",")
                         ),
                     )

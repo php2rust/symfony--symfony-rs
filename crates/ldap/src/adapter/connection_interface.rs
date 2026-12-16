@@ -7,8 +7,8 @@
 
 use std::fmt;
 
-pub use crate::php_ldap::SaslBind;
 use crate::exception::Error;
+pub use crate::php_ldap::SaslBind;
 
 /// `interface ConnectionInterface`.
 pub trait ConnectionInterface: Send + Sync + fmt::Debug {

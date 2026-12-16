@@ -156,7 +156,8 @@ impl Error {
             return resolver.name() == class
                 || (class == "Symfony\\Component\\OptionsResolver\\Exception\\ExceptionInterface"
                     && resolver.is_exception_interface())
-                || (class == "Symfony\\Component\\OptionsResolver\\Exception\\InvalidArgumentException"
+                || (class
+                    == "Symfony\\Component\\OptionsResolver\\Exception\\InvalidArgumentException"
                     && resolver.is_invalid_argument())
                 || (class == "InvalidArgumentException" && resolver.is_invalid_argument())
                 || (class == "LogicException" && resolver.is_logic())

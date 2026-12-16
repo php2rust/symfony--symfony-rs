@@ -1,6 +1,6 @@
 //! The LDAP client that ext-ldap gives PHP (`ldap_connect()`,
 //! `ldap_bind()`, `ldap_search()`, `ldap_add()`, ...), on a std
-//! `TcpStream` with rustls for `ldaps://` and StartTLS.
+//! `TcpStream` with rustls for `ldaps://` and `StartTLS`.
 //!
 //! As in the C library PHP links, [`Link::connect`] only reads the URIs:
 //! the first operation opens the connection. Failed operations return
@@ -348,9 +348,7 @@ impl Link {
         ) {
             return false;
         }
-        if option == OPT_PROTOCOL_VERSION
-            && !matches!(php_value::ops::to_int(&value), 2 | 3)
-        {
+        if option == OPT_PROTOCOL_VERSION && !matches!(php_value::ops::to_int(&value), 2 | 3) {
             return false;
         }
         self.options.insert(option, value);
@@ -363,12 +361,9 @@ impl Link {
             OPT_ERROR_NUMBER => Some(Value::Int(i64::from(self.errno))),
             OPT_DIAGNOSTIC_MESSAGE => Some(Value::from(self.diagnostic.as_str())),
             OPT_MATCHED_DN => Some(Value::from(self.matched.as_str())),
-            OPT_PROTOCOL_VERSION => Some(
-                self.options
-                    .get(&option)
-                    .cloned()
-                    .unwrap_or(Value::Int(3)),
-            ),
+            OPT_PROTOCOL_VERSION => {
+                Some(self.options.get(&option).cloned().unwrap_or(Value::Int(3)))
+            }
             OPT_DEREF | OPT_SIZELIMIT | OPT_TIMELIMIT => {
                 Some(self.options.get(&option).cloned().unwrap_or(Value::Int(0)))
             }
@@ -377,7 +372,8 @@ impl Link {
     }
 
     fn duration_option(&self, option: i64) -> Option<Duration> {
-        let seconds = self.options.get(&option)?; let seconds = php_value::ops::to_float(seconds);
+        let seconds = self.options.get(&option)?;
+        let seconds = php_value::ops::to_float(seconds);
         (seconds > 0.0).then(|| Duration::from_secs_f64(seconds))
     }
 
@@ -452,14 +448,18 @@ impl Link {
         let mut parts = vec![integer(INTEGER, id), operation];
         if !controls.is_empty() {
             let encoded: Vec<Vec<u8>> = controls.iter().map(Control::encode).collect();
-            parts.push(constructed(0xA0, &encoded));
+            parts.push(constructed(0xa0, &encoded));
         }
         let message = constructed(SEQUENCE, &parts);
         let Some(stream) = self.stream.as_mut() else {
             self.fail(SERVER_DOWN, "");
             return None;
         };
-        if stream.write_all(&message).and_then(|()| stream.flush()).is_err() {
+        if stream
+            .write_all(&message)
+            .and_then(|()| stream.flush())
+            .is_err()
+        {
             self.close();
             self.fail(SERVER_DOWN, "");
             return None;
@@ -512,10 +512,9 @@ impl Link {
             }
             let controls = children
                 .get(2)
-                .filter(|c| c.tag == 0xA0)
+                .filter(|c| c.tag == 0xa0)
                 .and_then(|c| c.children().ok())
-                .map(|list| list.iter().filter_map(Control::decode).collect())
-                .unwrap_or_default();
+                .map_or_default(|list| list.iter().filter_map(Control::decode).collect());
             return Some((intermediate, operation.clone(), controls));
         }
     }
@@ -538,12 +537,10 @@ impl Link {
         self.errno = code;
         self.matched = children
             .get(1)
-            .map(|c| String::from_utf8_lossy(&c.content).into_owned())
-            .unwrap_or_default();
+            .map_or_default(|c| String::from_utf8_lossy(&c.content).into_owned());
         self.diagnostic = children
             .get(2)
-            .map(|c| String::from_utf8_lossy(&c.content).into_owned())
-            .unwrap_or_default();
+            .map_or_default(|c| String::from_utf8_lossy(&c.content).into_owned());
         Some((code, children))
     }
 
@@ -581,9 +578,16 @@ impl Link {
         let credentials = match mechanism.as_str() {
             "EXTERNAL" => authz.as_bytes().to_vec(),
             "PLAIN" => {
-                let authc = sasl.authc_id.or(sasl.dn).unwrap_or_default();
+                let authentication_id = sasl.authc_id.or(sasl.dn).unwrap_or_default();
                 let password = sasl.password.unwrap_or_default();
-                [authz.as_bytes(), b"\0", authc.as_bytes(), b"\0", password.as_bytes()].concat()
+                [
+                    authz.as_bytes(),
+                    b"\0",
+                    authentication_id.as_bytes(),
+                    b"\0",
+                    password.as_bytes(),
+                ]
+                .concat()
             }
             _ => {
                 self.fail(AUTH_UNKNOWN, "");
@@ -596,7 +600,7 @@ impl Link {
                 integer(INTEGER, self.version()),
                 octets(OCTET_STRING, b""),
                 constructed(
-                    0xA3,
+                    0xa3,
                     &[
                         octets(OCTET_STRING, mechanism.as_bytes()),
                         octets(OCTET_STRING, &credentials),
@@ -613,7 +617,7 @@ impl Link {
         let (code, children) = self.result(&response)?;
         let value = children
             .iter()
-            .find(|c| c.tag == 0x8B)
+            .find(|c| c.tag == 0x8b)
             .map(|c| c.content.clone());
         Some((code, value))
     }
@@ -628,11 +632,7 @@ impl Link {
             return false;
         }
         let tls = self.tls_settings();
-        let host = self
-            .addresses
-            .first()
-            .map(|a| a.host.clone())
-            .unwrap_or_default();
+        let host = self.addresses.first().map_or_default(|a| a.host.clone());
         let Some(stream) = self.stream.take() else {
             self.fail(SERVER_DOWN, "");
             return false;
@@ -752,7 +752,7 @@ impl Link {
 
     /// `ldap_delete()`.
     pub fn delete(&mut self, dn: &str) -> bool {
-        self.simple_result(octets(0x4A, dn.as_bytes()))
+        self.simple_result(octets(0x4a, dn.as_bytes()))
     }
 
     /// `ldap_rename()`; an empty new parent keeps the parent.
@@ -765,7 +765,7 @@ impl Link {
         if !new_parent.is_empty() {
             parts.push(octets(0x80, new_parent.as_bytes()));
         }
-        self.simple_result(constructed(0x6C, &parts))
+        self.simple_result(constructed(0x6c, &parts))
     }
 
     /// `ldap_unbind()`.
@@ -865,7 +865,11 @@ fn parse_uri(uri: &str) -> Option<Address> {
             port: 0,
         });
     }
-    let default_port = if transport == Transport::Ssl { 636 } else { 389 };
+    let default_port = if transport == Transport::Ssl {
+        636
+    } else {
+        389
+    };
     let (host, port) = if let Some(bracketed) = authority.strip_prefix('[') {
         let (host, after) = bracketed.split_once(']')?;
         let port = match after.strip_prefix(':') {

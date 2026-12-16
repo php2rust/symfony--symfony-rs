@@ -87,8 +87,14 @@ impl Connection {
                     options.set_default("network_timeout", DEFAULT_SOCKET_TIMEOUT)?;
                 }
                 options.set_defaults([
-                    ("protocol_version", DefaultValue::from(parent.offset_get("version")?)),
-                    ("referrals", DefaultValue::from(parent.offset_get("referrals")?)),
+                    (
+                        "protocol_version",
+                        DefaultValue::from(parent.offset_get("version")?),
+                    ),
+                    (
+                        "referrals",
+                        DefaultValue::from(parent.offset_get("referrals")?),
+                    ),
                 ])?;
                 Ok(())
             }),
@@ -104,7 +110,12 @@ impl Connection {
         match self.config.get(&"options".into()) {
             Some(Value::Array(options)) => options
                 .iter()
-                .map(|(name, value)| (String::from_utf8_lossy(&name.bytes()).into_owned(), value.clone()))
+                .map(|(name, value)| {
+                    (
+                        String::from_utf8_lossy(&name.bytes()).into_owned(),
+                        value.clone(),
+                    )
+                })
                 .collect(),
             _ => Vec::new(),
         }
@@ -114,8 +125,7 @@ impl Connection {
         self.config
             .get(&"connection_string".into())
             .and_then(Value::to_php_string)
-            .map(|s| s.to_string_lossy().into_owned())
-            .unwrap_or_default()
+            .map_or_default(|s| s.to_string_lossy().into_owned())
     }
 
     /// Runs `f` on the LDAP link, opened by `connect()` when it is not.
@@ -227,10 +237,7 @@ impl Connection {
             LDAP_INVALID_CREDENTIALS => Error::new(Class::InvalidCredentials, error),
             LDAP_TIMEOUT => Error::new(Class::ConnectionTimeout, error),
             LDAP_ALREADY_EXISTS => Error::new(Class::AlreadyExists, error),
-            _ => Error::new(
-                Class::Connection,
-                format!("{error} {}", link.diagnostic()),
-            ),
+            _ => Error::new(Class::Connection, format!("{error} {}", link.diagnostic())),
         }
     }
 
@@ -239,6 +246,10 @@ impl Connection {
     /// # Errors
     ///
     /// Always: a connection cannot be serialized.
+    #[expect(
+        clippy::unused_self,
+        reason = "upstream's __serialize() is an instance method"
+    )]
     pub fn serialize(&self) -> Result<PhpArray, Error> {
         Err(Error::php(
             "BadMethodCallException",
@@ -298,7 +309,9 @@ impl ConnectionInterface for Connection {
         let Some(link) = state.connection.as_mut() else {
             return Err(Error::new(
                 Class::NotBound,
-                format!("Cannot execute \"{CLASS}::whoami()\" before calling \"{CLASS}::saslBind()\"."),
+                format!(
+                    "Cannot execute \"{CLASS}::whoami()\" before calling \"{CLASS}::saslBind()\"."
+                ),
             ));
         };
         let Some(authz_id) = link.exop_whoami() else {

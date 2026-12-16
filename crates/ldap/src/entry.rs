@@ -23,7 +23,10 @@ pub struct Entry {
 
 impl Entry {
     /// `new Entry($dn, $attributes)`.
-    pub fn new<K, V>(dn: impl Into<String>, attributes: impl IntoIterator<Item = (K, Vec<V>)>) -> Self
+    pub fn new<K, V>(
+        dn: impl Into<String>,
+        attributes: impl IntoIterator<Item = (K, Vec<V>)>,
+    ) -> Self
     where
         K: Into<String>,
         V: Into<PhpString>,
@@ -121,10 +124,7 @@ impl Entry {
                 let Value::Array(values) = values else {
                     return None;
                 };
-                let values = values
-                    .values()
-                    .filter_map(|v| v.to_php_string())
-                    .collect();
+                let values = values.values().filter_map(Value::to_php_string).collect();
                 entry.set_attribute(String::from_utf8_lossy(&key.bytes()).into_owned(), values);
             }
         }

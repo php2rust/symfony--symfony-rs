@@ -94,6 +94,10 @@ impl LdapUser {
     }
 
     /// `getSalt()`.
+    #[expect(
+        clippy::unused_self,
+        reason = "upstream's getSalt() is an instance method"
+    )]
     pub const fn get_salt(&self) -> Option<String> {
         None
     }
@@ -105,8 +109,7 @@ impl LdapUser {
 
     /// `setPassword($password)`.
     pub fn set_password(&self, password: Option<&str>) {
-        *self.password.lock().unwrap_or_else(PoisonError::into_inner) =
-            password.map(str::to_owned);
+        *self.password.lock().unwrap_or_else(PoisonError::into_inner) = password.map(str::to_owned);
     }
 
     /// The user from its `__serialize()` array (`unserialize()`).
@@ -121,11 +124,17 @@ impl LdapUser {
                 .unwrap_or_default()
         };
         let entry = match property("entry") {
-            Value::Object(object) => (&*object as &dyn PhpObject).downcast_ref::<Entry>().cloned(),
+            Value::Object(object) => (&*object as &dyn PhpObject)
+                .downcast_ref::<Entry>()
+                .cloned(),
             _ => None,
         }
         .unwrap_or_else(|| Entry::with_dn(""));
-        let text = |value: Value| value.to_php_string().map(|s| s.to_string_lossy().into_owned());
+        let text = |value: Value| {
+            value
+                .to_php_string()
+                .map(|s| s.to_string_lossy().into_owned())
+        };
         let roles = match property("roles") {
             Value::Array(roles) => roles.values().filter_map(|r| text(r.clone())).collect(),
             _ => Vec::new(),

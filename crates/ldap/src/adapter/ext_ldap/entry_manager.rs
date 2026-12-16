@@ -6,8 +6,8 @@
 
 use std::sync::{Arc, LazyLock};
 
-use php_value::PhpString;
 use php_pcre::Pcre;
+use php_value::PhpString;
 
 use super::connection::Connection;
 use super::update_operation::{
@@ -51,7 +51,7 @@ impl EntryManager {
         self.connection.with_link(f)
     }
 
-    fn failure(link: &Link, class: Class, message: String) -> Error {
+    fn failure(link: &Link, class: Class, message: &str) -> Error {
         Error::new(class, format!("{message}{}", link.error())).with_code(i64::from(link.errno()))
     }
 
@@ -60,7 +60,7 @@ impl EntryManager {
         dn: &str,
         modifications: &[Modification],
         class: Class,
-        message: String,
+        message: &str,
     ) -> Result<(), Error> {
         self.on_resource(|link| {
             if link.modify(dn, modifications) {
@@ -90,7 +90,7 @@ impl EntryManager {
                 values: values.to_vec(),
             }],
             Class::Ldap,
-            format!(
+            &format!(
                 "Could not add values to entry \"{}\", attribute \"{attribute}\": ",
                 entry.get_dn()
             ),
@@ -116,7 +116,7 @@ impl EntryManager {
                 values: values.to_vec(),
             }],
             Class::Ldap,
-            format!(
+            &format!(
                 "Could not remove values from entry \"{}\", attribute \"{attribute}\": ",
                 entry.get_dn()
             ),
@@ -138,20 +138,18 @@ impl EntryManager {
             .map(|operation| Modification {
                 operation: match operation.operation_type() {
                     LDAP_MODIFY_BATCH_ADD => ModOperation::Add,
-                    LDAP_MODIFY_BATCH_REMOVE | LDAP_MODIFY_BATCH_REMOVE_ALL => {
-                        ModOperation::Delete
-                    }
+                    LDAP_MODIFY_BATCH_REMOVE | LDAP_MODIFY_BATCH_REMOVE_ALL => ModOperation::Delete,
                     _ => ModOperation::Replace,
                 },
                 attribute: operation.attribute().to_owned(),
-                values: operation.values().map(<[PhpString]>::to_vec).unwrap_or_default(),
+                values: operation.values().map_or_default(<[PhpString]>::to_vec),
             })
             .collect();
         self.modify(
             dn,
             &modifications,
             Class::UpdateOperation,
-            format!("Error executing UpdateOperation on \"{dn}\": "),
+            &format!("Error executing UpdateOperation on \"{dn}\": "),
         )
     }
 
@@ -188,7 +186,7 @@ impl EntryManagerInterface for EntryManager {
                 Err(Self::failure(
                     link,
                     Class::Ldap,
-                    format!("Could not add entry \"{}\": ", entry.get_dn()),
+                    &format!("Could not add entry \"{}\": ", entry.get_dn()),
                 ))
             }
         })
@@ -208,7 +206,7 @@ impl EntryManagerInterface for EntryManager {
             entry.get_dn(),
             &modifications,
             Class::Ldap,
-            format!("Could not update entry \"{}\": ", entry.get_dn()),
+            &format!("Could not update entry \"{}\": ", entry.get_dn()),
         )
     }
 
@@ -220,7 +218,7 @@ impl EntryManagerInterface for EntryManager {
                 Err(Self::failure(
                     link,
                     Class::Ldap,
-                    format!("Could not remove entry \"{}\": ", entry.get_dn()),
+                    &format!("Could not remove entry \"{}\": ", entry.get_dn()),
                 ))
             }
         })
@@ -234,7 +232,7 @@ impl EntryManagerInterface for EntryManager {
                 Err(Self::failure(
                     link,
                     Class::Ldap,
-                    format!(
+                    &format!(
                         "Could not rename entry \"{}\" to \"{new_rdn}\": ",
                         entry.get_dn()
                     ),
@@ -254,7 +252,7 @@ impl EntryManagerInterface for EntryManager {
                 Err(Self::failure(
                     link,
                     Class::Ldap,
-                    format!(
+                    &format!(
                         "Could not move entry \"{}\" to \"{new_parent}\": ",
                         entry.get_dn()
                     ),
