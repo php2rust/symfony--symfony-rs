@@ -125,8 +125,8 @@ Exception/ParameterNotFoundException.php	ParameterNotFoundException	81	ported	cr
 Exception/RuntimeException.php	RuntimeException	4	ported	crates/dependency-injection/src/exception.rs
 Exception/ServiceCircularReferenceException.php	ServiceCircularReferenceException	19	ported	crates/dependency-injection/src/exception.rs
 Exception/ServiceNotFoundException.php	ServiceNotFoundException	40	ported	crates/dependency-injection/src/exception.rs
-ExpressionLanguage.php	ExpressionLanguage	17	pending	
-ExpressionLanguageProvider.php	ExpressionLanguageProvider	28	pending	
+ExpressionLanguage.php	ExpressionLanguage	17	ported	crates/dependency-injection/src/expression_language.rs
+ExpressionLanguageProvider.php	ExpressionLanguageProvider	28	ported	crates/dependency-injection/src/expression_language_provider.rs
 Extension/AbstractExtension.php	AbstractExtension	38	ported	crates/dependency-injection/src/extension/abstract_extension.rs
 Extension/ConfigurableExtensionInterface.php	ConfigurableExtensionInterface	9	ported	crates/dependency-injection/src/extension/configurable_extension_interface.rs
 Extension/ConfigurationExtensionInterface.php	ConfigurationExtensionInterface	7	ported	crates/dependency-injection/src/extension/base.rs

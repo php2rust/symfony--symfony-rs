@@ -141,16 +141,7 @@ pub fn new(class: &str, arguments: Arguments) -> Result<Value> {
     Ok(with_value(class, value, lazy))
 }
 
-/// `$attribute->value` of an `#[Autowire]` object for the passes that
-/// autowire with it. An expression is refused: this port does not
-/// evaluate `Expression` values yet.
-pub fn value_of(attribute: &Value) -> Result<Value> {
-    let value = super::property(attribute, "value");
-    if let Some(expression) = Expression::of(&value) {
-        return Err(Error::logic(format!(
-            "Cannot use the expression \"{}\" of a #[Autowire] attribute: this port has no ExpressionLanguage.",
-            expression.as_php_string().to_string_lossy()
-        )));
-    }
-    Ok(value)
+/// `$attribute->value` of an `#[Autowire]` object.
+pub fn value_of(attribute: &Value) -> Value {
+    super::property(attribute, "value")
 }

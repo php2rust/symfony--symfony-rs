@@ -295,7 +295,7 @@ impl CompilerPassInterface for RegisterCommandArgumentLocatorsPass {
 
                     if let Some(first) = autowire_attributes.first() {
                         let attribute = new_autowire_attribute(first)?;
-                        let attribute_value = autowire::value_of(&attribute)?;
+                        let attribute_value = autowire::value_of(&attribute);
                         let value = container
                             .get_parameter_bag()
                             .resolve_value(&attribute_value, &[])?;

@@ -17,10 +17,7 @@
 //!   testProcessSuccessPassingBadScalarTypeOptionalArgument,
 //!   testProcessSuccessWhenPassingArray, testProcessFactory,
 //!   testProcessFactoryCallbackSuccessOnValidType,
-//!   testProcessDoesNotThrowsExceptionOnValidTypes;
-//! - need `ExpressionLanguage`'s `Expression`: testProcessResolveExpressions,
-//!   testProcessSuccessWhenExpressionReturnsObject,
-//!   testExpressionLanguageWithSyntheticService.
+//!   testProcessDoesNotThrowsExceptionOnValidTypes.
 //!
 //! testProcessHandleExistingEnvPlaceholder and testProcessResolveParameters
 //! drop their `putenv()`: the pass checks env placeholders by their
@@ -40,9 +37,11 @@ use symfony_dependency_injection::compiler::{
     CheckTypeDeclarationsPass, CompilerPassInterface, ResolveParameterPlaceHoldersPass,
 };
 use symfony_dependency_injection::parameter_bag::ParameterBag;
+use symfony_dependency_injection::service_object::ServiceObject;
 use symfony_dependency_injection::{
     ContainerBuilder, Definition, DefinitionError, ErrorKind, Reference, Result,
 };
+use symfony_expression_language::Expression;
 
 const NS: &str =
     "Symfony\\Component\\DependencyInjection\\Tests\\Fixtures\\CheckTypeDeclarationsPass\\";
@@ -194,7 +193,11 @@ fn registry() -> Arc<ClassRegistry> {
             ),
     );
     r.add_class(ClassMetadata::interface(&waldo_interface));
-    r.add_class(ClassMetadata::class(&fixture("Waldo")).with_interfaces(&[&waldo_interface]));
+    r.add_class(
+        ClassMetadata::class(&fixture("Waldo"))
+            .with_interfaces(&[&waldo_interface])
+            .with_constructor(|_| Ok(ServiceObject::new(fixture("Waldo")).into_value())),
+    );
     r.add_class(
         ClassMetadata::class(&fixture("WaldoFoo"))
             .with_parent(&foo)
@@ -1298,4 +1301,62 @@ fn testStringableCanBePassedToStringTypeParameter() {
         .set_arguments(list([r("stringable")]));
 
     process(&mut container).unwrap();
+}
+
+#[test]
+fn testProcessResolveExpressions() {
+    let mut container = container();
+    container
+        .set_parameter("ccc", Value::Array(list([Value::from("array")])))
+        .unwrap();
+
+    container
+        .register("foobar", Some(&fixture("BarMethodCall")))
+        .unwrap()
+        .add_method_call(
+            "setArray",
+            list([Expression::object("parameter('ccc')")]),
+            false,
+        )
+        .unwrap();
+
+    process(&mut container).unwrap();
+}
+
+#[test]
+fn testProcessSuccessWhenExpressionReturnsObject() {
+    let mut container = container();
+
+    container
+        .register("waldo", Some(&fixture("Waldo")))
+        .unwrap();
+
+    container
+        .register("wobble", Some(&fixture("Wobble")))
+        .unwrap()
+        .set_arguments(list([Expression::object("service('waldo')")]));
+
+    process(&mut container).unwrap();
+}
+
+#[test]
+fn testExpressionLanguageWithSyntheticService() {
+    let mut container = container();
+
+    container
+        .register("synthetic", None)
+        .unwrap()
+        .set_synthetic(true);
+    container
+        .register("baz", Some("stdClass"))
+        .unwrap()
+        .add_argument(r("synthetic"));
+    container
+        .register("bar", Some(&fixture("Bar")))
+        .unwrap()
+        .add_argument(Expression::object("service(\"baz\").getStdClass()"));
+
+    CheckTypeDeclarationsPass::default()
+        .process(&mut container)
+        .unwrap();
 }

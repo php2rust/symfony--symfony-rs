@@ -58,6 +58,11 @@ impl PhpObject for Expression {
         properties.insert("expression", Value::String(self.expression.clone()));
         properties
     }
+
+    /// `__toString()`.
+    fn to_php_string(&self) -> Option<PhpString> {
+        Some(self.expression.clone())
+    }
 }
 
 impl fmt::Display for Expression {

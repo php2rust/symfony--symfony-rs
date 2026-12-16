@@ -29,8 +29,7 @@
 //!   testCreateLazyProxyForInlineDefinition, testClosureProxy,
 //!   testClosureProxyWithStaticMethod, testLazyClosure;
 //! - not ported yet (they create services): testAliases, testAliasesKeepInvalidBehavior,
-//!   testCreateServiceWithIteratorArgument, testCreateServiceWithExpression, testResolveServices,
-//!   testResolveServicesWithCustomDefinitionClass, testCreateServiceWithAbstractArgument, testMerge,
+//!   testCreateServiceWithIteratorArgument, testResolveServicesWithCustomDefinitionClass, testCreateServiceWithAbstractArgument, testMerge,
 //!   testCompileWithResolveEnv, testCastEnv, testEnvAreNullable,
 //!   testEnvVarProcessorsRegisteredAfterResolvingEnvPlaceholders (the processor is a service),
 //!   testPrivateServiceUser, testServiceLocator, testUninitializedReference, testAlmostCircular,
@@ -41,8 +40,6 @@
 //! - needs `AutowirePass`, not ported yet (and object creation): testAutowiring,
 //!   testEnvClosureAutowire, testEnvClosureAutowireRefreshesAcrossEnvCacheReset, testWither,
 //!   testLazyWither, testWitherWithStaticReturnType, testProxyAndInheritance;
-//! - needs `ExpressionLanguage` (and object creation): testEnvExpressionFunction,
-//!   testExpressionInFactory;
 //! - needs a loader (and object creation): testLazyLoadedService;
 //! - needs a custom `ParameterBagInterface` (the bag is the crate's
 //!   `ParameterBag`): testDeprecateParameterThrowsWhenParameterBagIsNotInternal;
@@ -82,6 +79,7 @@ use symfony_dependency_injection::{
     ParameterBag, Reference, Result,
 };
 use symfony_deprecation_contracts::collect;
+use symfony_expression_language::Expression;
 
 use crate::support;
 
@@ -3143,4 +3141,106 @@ fn testCreateLazyProxyForInlineDefinition() {
     let inline = property(&foo, "arguments");
 
     assert!(instance_of(&inline, "Bar\\FooClass"));
+}
+
+#[test]
+fn testCreateServiceWithExpression() {
+    let (mut builder, _) = creating_builder();
+    builder.set_parameter("bar", "bar").unwrap();
+    builder.register("bar", Some("BarClass")).unwrap();
+    let mut argument = PhpArray::new();
+    argument.insert(
+        Key::from("foo"),
+        Expression::object("service(\"bar\").foo ~ parameter(\"bar\")"),
+    );
+    builder
+        .register("foo", Some("Bar\\FooClass"))
+        .unwrap()
+        .add_argument(Value::Array(argument));
+    let foo = get(&mut builder, "foo");
+    let arguments = property(&foo, "arguments");
+    assert_eq!(
+        s("foobar"),
+        arguments
+            .as_array()
+            .unwrap()
+            .get(&Key::from("foo"))
+            .cloned()
+            .unwrap()
+    );
+}
+
+#[test]
+fn testEnvExpressionFunction() {
+    let env = Arc::new(support::EnvProcessor::new());
+    let (mut container, _) = creating_builder();
+    container.set_env_var_resolver(env.clone());
+    container
+        .register("bar", Some("BarClass"))
+        .unwrap()
+        .set_public(true)
+        .set_property("foo", Expression::object("env(\"BAR_FOO\")"));
+    support::compile(&mut container, true).unwrap();
+
+    env.putenv("BAR_FOO=Foo value");
+
+    assert_eq!(s("Foo value"), property(&get(&mut container, "bar"), "foo"));
+}
+
+#[test]
+fn testExpressionInFactory() {
+    let mut container = ContainerBuilder::new();
+    container
+        .register("foo", Some("stdClass"))
+        .unwrap()
+        .set_public(true)
+        .set_property("bar", Reference::new("bar"));
+    container
+        .register("bar", Some("string"))
+        .unwrap()
+        .set_factory("@=arg(0) + args.get(0) + args.count()")
+        .add_argument(123);
+
+    support::compile(&mut container, false).unwrap();
+
+    assert_eq!(
+        Value::Int(247),
+        property(&get(&mut container, "foo"), "bar")
+    );
+}
+
+#[test]
+fn testResolveServices() {
+    let (mut builder, _) = creating_builder();
+    builder.register("foo", Some("Bar\\FooClass")).unwrap();
+    let foo = get(&mut builder, "foo");
+    assert_eq!(
+        foo,
+        builder
+            .resolve_services(&Reference::new("foo").into())
+            .unwrap(),
+        "->resolveServices() resolves service references to service instances"
+    );
+    let mut nested = PhpArray::new();
+    nested.insert(
+        Key::from("foo"),
+        Value::Array(PhpArray::list([s("foo"), Reference::new("foo").into()])),
+    );
+    let mut expected = PhpArray::new();
+    expected.insert(
+        Key::from("foo"),
+        Value::Array(PhpArray::list([s("foo"), foo.clone()])),
+    );
+    assert_eq!(
+        Value::Array(expected),
+        builder.resolve_services(&Value::Array(nested)).unwrap(),
+        "->resolveServices() resolves service references to service instances in nested arrays"
+    );
+    assert_eq!(
+        foo,
+        builder
+            .resolve_services(&Expression::object("service(\"foo\")"))
+            .unwrap(),
+        "->resolveServices() resolves expressions"
+    );
 }

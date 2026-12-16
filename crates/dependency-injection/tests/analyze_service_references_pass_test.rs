@@ -3,9 +3,6 @@
 //! PHPUnit's; `assertSame()` on references is equality (a `Reference` is
 //! an immutable value here).
 //!
-//! Pending: testExpressionReferenceKeepsConstructorFlag (needs
-//! `ExpressionLanguage`'s `Expression`, which the port does not have).
-//!
 //! Upstream: symfony/dependency-injection Tests/Compiler/AnalyzeServiceReferencesPassTest.php
 
 use php_value::{PhpArray, Value};
@@ -14,6 +11,7 @@ use symfony_dependency_injection::compiler::{
     AnalyzeServiceReferencesPass, CompilerPassInterface, ServiceReferenceGraph,
 };
 use symfony_dependency_injection::{ContainerBuilder, Definition, Reference};
+use symfony_expression_language::Expression;
 
 fn process(container: &mut ContainerBuilder) -> ServiceReferenceGraph {
     let mut pass = AnalyzeServiceReferencesPass::default();
@@ -283,4 +281,24 @@ fn testProcessDetectsFactoryReferences() {
 
     assert!(graph.has_node("foo"));
     assert_eq!(1, in_values(&graph, "foo").len());
+}
+
+#[test]
+fn testExpressionReferenceKeepsConstructorFlag() {
+    let mut container = ContainerBuilder::new();
+    container.register("bar", None).unwrap();
+    container
+        .register("foo", None)
+        .unwrap()
+        .add_argument(Expression::object("service(\"bar\")"));
+
+    let graph = process(&mut container);
+
+    let edges = graph.node(graph.get_node("bar").unwrap()).get_in_edges();
+    let expr_edge = edges.iter().map(|e| graph.edge(*e)).find(|edge| {
+        ".internal.reference_in_expression" == graph.node(edge.get_source_node()).get_id()
+    });
+
+    let expr_edge = expr_edge.expect("Expression edge should exist.");
+    assert!(expr_edge.is_referenced_by_constructor());
 }

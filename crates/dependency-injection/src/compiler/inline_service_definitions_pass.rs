@@ -2,8 +2,8 @@
 //!
 //! Replaces references to private services used once (and to non-shared
 //! services) by their definitions. With an analyzing pass, the graph is
-//! built on a copy of the container, as upstream does; the port has no
-//! expression language providers to copy into it.
+//! built on a copy of the container (with its expression language
+//! providers), as upstream does.
 //!
 //! Upstream: symfony/dependency-injection Compiler/InlineServiceDefinitionsPass.php
 
@@ -74,6 +74,9 @@ impl InlineServiceDefinitionsPass {
                     .map(|(id, alias)| (id.to_string(), alias.clone())),
             )?;
             analyzed.set_definitions(definitions_of(container))?;
+            for provider in container.get_expression_language_providers() {
+                analyzed.add_expression_language_provider(std::sync::Arc::clone(provider));
+            }
             Some(analyzed)
         } else {
             None

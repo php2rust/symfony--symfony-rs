@@ -7,8 +7,7 @@
 //! attribute classes; a user subclass of `Autowire` is refused, since
 //! its constructor is PHP code). An object written inside an
 //! attribute's arguments (`new AutowireDecorated()`) is given in the
-//! metadata as the object that function returns. An `#[Autowire]`
-//! expression is refused, as there is no `ExpressionLanguage` here.
+//! metadata as the object that function returns.
 //!
 //! The anonymous default-argument object is an object of the class
 //! `AutowirePass@anonymous` that lives only while a call is autowired.
@@ -1360,7 +1359,7 @@ impl AutowirePass {
                     let mut attribute = new_instance(attribute)?;
                     let is_autowire = is_instance(&registry, &attribute, AUTOWIRE);
                     let mut value = if is_autowire {
-                        autowire::value_of(&attribute)?
+                        autowire::value_of(&attribute)
                     } else {
                         Value::Null
                     };
@@ -1741,7 +1740,7 @@ impl AbstractRecursivePass for AutowirePass {
         if is_instance(&registry, &value, AUTOWIRE) {
             let resolved = container
                 .get_parameter_bag()
-                .resolve_value(&autowire::value_of(&value)?, &[])?;
+                .resolve_value(&autowire::value_of(&value), &[])?;
             let value = self.process_value(container, resolved, false)?;
             // count env vars referenced by the attribute right away, so that removing the
             // owning service (e.g. unused with an unrelated autowiring error) does not later

@@ -31,6 +31,8 @@ pub mod env_var_loader_interface;
 pub mod env_var_processor;
 pub mod env_var_processor_interface;
 pub mod exception;
+pub mod expression_language;
+pub mod expression_language_provider;
 pub mod extension;
 pub mod id_map;
 pub mod kernel;

@@ -332,7 +332,7 @@ impl RegisterControllerArgumentLocatorsPass {
                 let attribute = new_autowire_attribute(first)?;
                 let value = container
                     .get_parameter_bag()
-                    .resolve_value(&autowire::value_of(&attribute)?, &[])?;
+                    .resolve_value(&autowire::value_of(&attribute), &[])?;
 
                 let attribute_class = attribute
                     .as_object()
