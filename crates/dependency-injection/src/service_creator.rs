@@ -448,9 +448,19 @@ pub fn instantiate(
 }
 
 /// `newInstanceWithoutConstructor()`: an object of the class with its
-/// property defaults.
+/// property defaults. The static methods the metadata implements can be
+/// called on it too (`$object->staticMethod()`).
 pub fn new_instance_without_constructor(reflected: &ClassMetadata) -> Value {
     let mut object = ServiceObject::new(reflected.name.clone());
+    for method in &reflected.methods {
+        if method.is_static
+            && let Some(implementation) = method.implementation.clone()
+        {
+            object = object.method(method.name.clone(), move |_, arguments| {
+                implementation.call(&PhpArray::list(arguments.to_vec()))
+            });
+        }
+    }
     for interface in reflected.parent.iter().chain(&reflected.interfaces) {
         object = object.implements(interface.trim_start_matches('\\'));
     }

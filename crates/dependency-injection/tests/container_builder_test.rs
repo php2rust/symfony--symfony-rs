@@ -3136,6 +3136,43 @@ fn testClosureProxy() {
     ));
 }
 
+#[test]
+fn testClosureProxyWithStaticMethod() {
+    const MY_CALLABLE: &str =
+        "Symfony\\Component\\DependencyInjection\\Tests\\Compiler\\MyCallable";
+    let mut registry = ClassRegistry::new();
+    registry.add_class(
+        ClassMetadata::interface("SingleMethodInterface")
+            .with_method(MethodMetadata::public("theMethod")),
+    );
+    registry.add_class(
+        ClassMetadata::class(MY_CALLABLE)
+            .with_method(MethodMetadata::public("__invoke"))
+            .with_method(static_method("theMethodImpl", |_| Ok(Value::Int(124)))),
+    );
+    let mut builder = ContainerBuilder::new();
+    builder.set_class_registry(Arc::new(registry));
+    builder
+        .register("closure_proxy", Some("SingleMethodInterface"))
+        .unwrap()
+        .set_public(true)
+        .set_factory(PhpArray::list([
+            Value::from("Closure"),
+            Value::from("fromCallable"),
+        ]))
+        .set_arguments(PhpArray::list([Value::Array(PhpArray::list([
+            Value::from(MY_CALLABLE),
+            Value::from("theMethodImpl"),
+        ]))]));
+    builder.compile(false).unwrap();
+    let builder = shared_builder(builder);
+
+    let proxy = get(&mut builder.lock().unwrap(), "closure_proxy");
+    assert!(instance_of(&proxy, "SingleMethodInterface"));
+    let proxy = get(&mut builder.lock().unwrap(), "closure_proxy");
+    assert!(Value::Int(124).identical(&call_method(&proxy, "theMethod", &[]).unwrap()));
+}
+
 /// The classes of `Fixtures/ProxyAndInheritance`.
 fn proxy_and_inheritance_classes() -> Arc<ClassRegistry> {
     const NS: &str =

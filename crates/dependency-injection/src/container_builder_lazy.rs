@@ -353,11 +353,25 @@ pub(super) struct LazyCallable {
 }
 
 impl LazyCallable {
-    /// `$this->service`: the target, resolved through the shared builder.
+    /// `$this->service`: the target, resolved through the shared builder;
+    /// a class name (a static method's callable) is an instance of it
+    /// made without its constructor.
     fn resolve(&self, shared: &Weak<Mutex<ContainerBuilder>>) -> Result<Value> {
         let builder = upgrade(shared)?;
         let mut builder = lock(&builder)?;
-        builder.resolve_services(&self.target)
+        match builder.resolve_services(&self.target)? {
+            Value::String(class) => {
+                let class = class.to_string_lossy().into_owned();
+                let reflected = builder.class_registry().class(&class).map_or_else(
+                    || crate::class_metadata::ClassMetadata::class(&class),
+                    |c| (*c).clone(),
+                );
+                Ok(crate::service_creator::new_instance_without_constructor(
+                    &reflected,
+                ))
+            }
+            service => Ok(service),
+        }
     }
 }
 
