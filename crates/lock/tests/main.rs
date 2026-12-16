@@ -10,10 +10,12 @@
     reason = "test code: PHPUnit's test names, and a panic is a test failure"
 )]
 
+mod abstract_redis_store_test_case;
 mod abstract_store_test_case;
 mod blocking_store_test_trait;
 mod combined_store_test;
 mod consensus_strategy_test;
+mod expiring_store_test_trait;
 mod flock_store_test;
 mod in_memory_store_test;
 mod key_test;
@@ -22,6 +24,12 @@ mod lock_key_normalizer_test;
 mod lock_test;
 mod lockable_trait_test;
 mod null_store_test;
+mod predis_store_with_exceptions_test;
+mod predis_store_without_exceptions_test;
+mod redis_array_store_test;
+mod redis_cluster_store_test;
+mod redis_proxy_store_factory_test;
+mod redis_store_test;
 mod shared_lock_store_test_trait;
 mod store_factory_test;
 mod support;

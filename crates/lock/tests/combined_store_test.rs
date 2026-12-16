@@ -1,10 +1,11 @@
 //! Upstream: symfony/lock Tests/Store/CombinedStoreTest.php
 //!
 //! The tests upstream inherits from `AbstractStoreTestCase`,
-//! `ExpiringStoreTestTrait` and `SharedLockStoreTestTrait` combine a
-//! Redis server (`REDIS_HOST`) and are not ported: there is no `RedisStore`.
+//! `ExpiringStoreTestTrait` and `SharedLockStoreTestTrait` run on a
+//! `RedisStore` over a Predis client of `REDIS_HOST`, one at a time with
+//! the other Redis tests; they skip without a server there.
 
-use std::sync::Arc;
+use std::sync::{Arc, MutexGuard};
 
 use symfony_lock::persisting_store_interface::{
     PersistingStoreInterface, SharedLockStoreInterface,
@@ -14,7 +15,29 @@ use symfony_lock::store::combined_store::Strategy;
 use symfony_lock::strategy::UnanimousStrategy;
 use symfony_lock::{Exception, Key};
 
+use crate::abstract_redis_store_test_case::{self as redis, CLOCK_DELAY};
 use crate::support::{Kind, MockStore, MockStrategy, method};
+use crate::{
+    abstract_store_test_case as base, expiring_store_test_trait as expiring,
+    shared_lock_store_test_trait as shared,
+};
+
+/// `static::class`.
+const CLASS: &str = "Symfony\\Component\\Lock\\Tests\\Store\\CombinedStoreTest";
+
+/// `getStore()`: a `CombinedStore` of one `RedisStore` over `new
+/// \\Predis\\Client(..., ['exceptions' => false])`, with the unanimous
+/// strategy.
+fn get_store() -> CombinedStore {
+    let redis = symfony_cache::redis_trait::RedisConnection::Predis(redis::predis(Some(false)));
+    let store = symfony_lock::store::RedisStore::with_connection(redis).unwrap();
+    CombinedStore::new(vec![Arc::new(store)], Arc::new(UnanimousStrategy))
+}
+
+/// The availability check of `getStore()`, then the tests one at a time.
+fn setup() -> Option<MutexGuard<'static, ()>> {
+    redis::redis_available().then(redis::guard)
+}
 
 fn key(test: &str) -> Key {
     Key::new(method("Store\\CombinedStoreTest", test))
@@ -261,4 +284,132 @@ fn testSaveReadWithCompatibleStore() {
 
     assert_eq!(1, good_store.count("saveRead"));
     assert_with_key(&good_store, "saveRead", &key);
+}
+
+#[test]
+fn testSave() {
+    let Some(_guard) = setup() else {
+        return;
+    };
+    base::save(&get_store(), CLASS);
+}
+
+#[test]
+fn testSaveWithDifferentResources() {
+    let Some(_guard) = setup() else {
+        return;
+    };
+    base::save_with_different_resources(&get_store(), CLASS);
+}
+
+#[test]
+fn testSaveWithDifferentKeysOnSameResources() {
+    let Some(_guard) = setup() else {
+        return;
+    };
+    base::save_with_different_keys_on_same_resources(&get_store(), CLASS);
+}
+
+#[test]
+fn testSaveTwice() {
+    let Some(_guard) = setup() else {
+        return;
+    };
+    base::save_twice(&get_store(), CLASS);
+}
+
+#[test]
+fn testDeleteIsolated() {
+    let Some(_guard) = setup() else {
+        return;
+    };
+    base::delete_isolated(&get_store(), CLASS);
+}
+
+#[test]
+fn testExpiration() {
+    let Some(_guard) = setup() else {
+        return;
+    };
+    expiring::expiration(&get_store(), CLOCK_DELAY);
+}
+
+#[test]
+fn testAbortAfterExpiration() {
+    let Some(_guard) = setup() else {
+        return;
+    };
+    expiring::abort_after_expiration(&get_store());
+}
+
+#[test]
+fn testRefreshLock() {
+    let Some(_guard) = setup() else {
+        return;
+    };
+    expiring::refresh_lock(&get_store(), CLOCK_DELAY);
+}
+
+#[test]
+fn testSetExpiration() {
+    let Some(_guard) = setup() else {
+        return;
+    };
+    expiring::set_expiration(&get_store());
+}
+
+#[test]
+fn testExpiredLockCleaned() {
+    let Some(_guard) = setup() else {
+        return;
+    };
+    expiring::expired_lock_cleaned(&get_store(), CLASS);
+}
+
+#[test]
+fn testSharedLockReadFirst() {
+    let Some(_guard) = setup() else {
+        return;
+    };
+    shared::shared_lock_read_first(&get_store(), CLASS);
+}
+
+#[test]
+fn testSharedLockWriteFirst() {
+    let Some(_guard) = setup() else {
+        return;
+    };
+    shared::shared_lock_write_first(&get_store(), CLASS);
+}
+
+#[test]
+fn testSharedLockReleaseReadLockFirstWriteSecondReadThird() {
+    let Some(_guard) = setup() else {
+        return;
+    };
+    shared::shared_lock_release_read_lock_first_write_second_read_third(&get_store(), CLASS);
+}
+
+#[test]
+fn testSharedLockPromote() {
+    let Some(_guard) = setup() else {
+        return;
+    };
+    shared::shared_lock_promote(&get_store(), CLASS);
+}
+
+#[test]
+fn testSharedLockPromoteAllowed() {
+    let Some(_guard) = setup() else {
+        return;
+    };
+    shared::shared_lock_promote_allowed(&get_store(), CLASS);
+}
+
+#[test]
+fn testSharedLockDemote() {
+    let Some(_guard) = setup() else {
+        return;
+    };
+    shared::shared_lock_demote(&get_store(), CLASS);
 }

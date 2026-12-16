@@ -1,12 +1,13 @@
 //! `StoreFactory::createStore()` for DSN strings.
 //!
 //! The stores of this port are made from their DSNs (`flock`,
-//! `flock://<dir>`, `semaphore`, `in-memory`, `null`). The DSNs of the
-//! stores that need a server or a PHP extension (Redis, Memcached,
-//! `MongoDB`, PDO, Doctrine DBAL, `PostgreSQL`, `ZooKeeper`, `DynamoDB`) are
+//! `flock://<dir>`, `semaphore`, `in-memory`, `null`, and with the `redis`
+//! feature `redis:`/`rediss:`/`valkey:`/`valkeys:`), or from a connection
+//! object ([`StoreFactory::create_store_for`]). The DSNs of the other
+//! stores that need a server or a PHP extension (Memcached, `MongoDB`,
+//! PDO, Doctrine DBAL, `PostgreSQL`, `ZooKeeper`, `DynamoDB`) are
 //! recognised, but their stores are not ported: they throw a
-//! `LogicException` that names the store class, never the DSN. Connection
-//! objects (`\Redis`, `\PDO`, ...) have no Rust counterpart here.
+//! `LogicException` that names the store class, never the DSN.
 //!
 //! Upstream: symfony/lock Store/StoreFactory.php
 
@@ -23,9 +24,35 @@ use crate::store::semaphore_store::SemaphoreStore;
 #[derive(Clone, Copy, Debug)]
 pub struct StoreFactory;
 
+/// A connection object that `createStore()` takes.
+#[cfg(feature = "redis")]
+#[derive(Debug, Clone)]
+#[non_exhaustive]
+pub enum Connection {
+    /// `\Redis`, `\RedisArray`, `\RedisCluster` or a `\Predis\ClientInterface`.
+    #[cfg(feature = "redis")]
+    Redis(symfony_cache::redis_trait::RedisConnection),
+}
+
 const NAMESPACE: &str = "Symfony\\Component\\Lock\\Store\\";
 
 impl StoreFactory {
+    /// `StoreFactory::createStore($connection)` for a connection object.
+    #[cfg(feature = "redis")]
+    ///
+    /// # Errors
+    ///
+    /// None for the connections this port has; the signature leaves room
+    /// for the stores still to come.
+    pub fn create_store_for(connection: Connection) -> Result<Store> {
+        match connection {
+            #[cfg(feature = "redis")]
+            Connection::Redis(redis) => Ok(Arc::new(
+                crate::store::redis_store::RedisStore::with_connection(redis)?,
+            )),
+        }
+    }
+
     /// `StoreFactory::createStore($connection)` for a DSN string.
     pub fn create_store(connection: &str) -> Result<Store> {
         let starts = |prefixes: &[&str]| prefixes.iter().any(|p| connection.starts_with(p));
@@ -49,6 +76,11 @@ impl StoreFactory {
             ));
         }
         let unported = if starts(&["redis:", "rediss:", "valkey:", "valkeys:"]) {
+            #[cfg(feature = "redis")]
+            {
+                return redis_store(connection);
+            }
+            #[cfg(not(feature = "redis"))]
             "RedisStore"
         } else if starts(&["memcached:"]) {
             "MemcachedStore"
@@ -95,6 +127,17 @@ impl StoreFactory {
             format!("The \"{NAMESPACE}{unported}\" lock store is not ported."),
         ))
     }
+}
+
+/// `new RedisStore(AbstractAdapter::createConnection($connection, ['lazy'
+/// => true]))`.
+#[cfg(feature = "redis")]
+fn redis_store(dsn: &str) -> Result<Store> {
+    let mut options = php_value::PhpArray::new();
+    options.insert(php_value::Key::from("lazy"), php_value::Value::Bool(true));
+    let redis = symfony_cache::redis_trait::create_connection(dsn, &options)
+        .map_err(|e| crate::store::redis_store::thrown(&e))?;
+    StoreFactory::create_store_for(Connection::Redis(redis))
 }
 
 /// `new SemaphoreStore($projectId)`, which throws without ext-sysvsem.

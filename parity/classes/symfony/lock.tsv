@@ -31,7 +31,7 @@ Store/MongoDbStore.php	MongoDbStore	235	pending
 Store/NullStore.php	NullStore	25	ported	crates/lock/src/store/null_store.rs
 Store/PdoStore.php	PdoStore	196	pending	
 Store/PostgreSqlStore.php	PostgreSqlStore	203	pending	
-Store/RedisStore.php	RedisStore	302	pending	
+Store/RedisStore.php	RedisStore	302	ported	crates/lock/src/store/redis_store.rs
 Store/SemaphoreStore.php	SemaphoreStore	61	ported	crates/lock/src/store/semaphore_store.rs
 Store/StoreFactory.php	StoreFactory	97	ported	crates/lock/src/store/store_factory.rs
 Store/ZookeeperStore.php	ZookeeperStore	99	pending	

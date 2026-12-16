@@ -17,7 +17,13 @@ path = "tests/main.rs"
 # `random_bytes()` and `random_int()` (PLAN.md decision 15).
 getrandom = "0.4.3"
 php-value = { workspace = true }
+# RedisStore: Predis' client, one of the connections it takes.
+predis = { workspace = true, optional = true }
+# RedisStore: the error type of symfony/cache's Redis clients.
+psr-cache = { workspace = true, optional = true }
 psr-log = { workspace = true }
+# RedisStore: sha1() of the scripts, sent with EVALSHA.
+sha1 = { version = "0.11.0", optional = true }
 # `hash('sha256', ..., true)` of FlockStore's file names.
 sha2 = "0.11.2"
 # LockKeyNormalizer (symfony/serializer is in upstream's require-dev only).
@@ -25,6 +31,10 @@ symfony-serializer = { path = "../serializer", optional = true }
 # symfony/console's LockableTrait (symfony/console uses symfony/lock, which
 # cannot depend back on it here).
 symfony-console = { workspace = true, optional = true }
+# RedisStore: symfony/cache's Redis connections (`\Redis`, `\RedisArray`,
+# `\RedisCluster`), made by AbstractAdapter::createConnection() as upstream's
+# StoreFactory makes them.
+symfony-cache = { path = "../cache", optional = true }
 # The run-time constructors of the lock services a container builds.
 symfony-dependency-injection = { path = "../dependency-injection", optional = true }
 
@@ -32,9 +42,14 @@ symfony-dependency-injection = { path = "../dependency-injection", optional = tr
 serializer = ["dep:symfony-serializer"]
 console = ["dep:symfony-console"]
 dependency-injection = ["dep:symfony-dependency-injection"]
+# Store/RedisStore.php, over symfony/cache's Redis clients and Predis.
+redis = ["dep:predis", "dep:psr-cache", "dep:sha1", "dep:symfony-cache", "symfony-cache/redis"]
 
 [dev-dependencies]
-symfony-lock = { path = ".", features = ["console", "serializer"] }
+# The Redis store tests make their connections with these clients.
+predis = { workspace = true }
+symfony-cache = { path = "../cache", features = ["redis"] }
+symfony-lock = { path = ".", features = ["console", "redis", "serializer"] }
 
 [lints]
 workspace = true

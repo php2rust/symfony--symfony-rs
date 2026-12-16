@@ -291,7 +291,9 @@ percentage; later changes are authoritative in `parity/`):
 | symfony/intl | 209 | 183 | 26 | 0 |
 | symfony/json-streamer | 212 | 208 | 3 | 1 |
 | symfony/ldap | 69 | 69 | 0 | 0 |
+| symfony/lock | 386 | 194 | 12 | 180 |
 | symfony/mailer | 125 | 124 | 1 | 0 |
+| symfony/messenger | 627 | 622 | 5 | 0 |
 | symfony/mime | 395 | 379 | 16 | 0 |
 | symfony/monolog-bridge | 75 | 0 | 0 | 75 |
 | symfony/notifier | 77 | 76 | 1 | 0 |
@@ -301,6 +303,7 @@ percentage; later changes are authoritative in `parity/`):
 | symfony/process | 168 | 147 | 21 | 0 |
 | symfony/property-access | 227 | 217 | 10 | 0 |
 | symfony/property-info | 143 | 139 | 0 | 4 |
+| symfony/rate-limiter | 139 | 139 | 0 | 0 |
 | symfony/routing | 896 | 730 | 3 | 163 |
 | symfony/runtime | 19 | 0 | 0 | 19 |
 | symfony/scheduler | 108 | 108 | 0 | 0 |
@@ -325,7 +328,7 @@ percentage; later changes are authoritative in `parity/`):
 | symfony/web-profiler-bundle | 90 | 0 | 0 | 90 |
 | symfony/workflow | 161 | 161 | 0 | 0 |
 | symfony/yaml | 342 | 341 | 1 | 0 |
-| **Total** | **23,414** | **20,959** | **631** | **1,824** |
+| **Total** | **24,566** | **21,914** | **648** | **2,004** |
 
 The packages that moved to their own php2rust repositories keep their test
 manifests there. Snapshot of those manifests, December 10, 2026 (each
