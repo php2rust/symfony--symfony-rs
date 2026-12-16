@@ -938,15 +938,15 @@ Tests/Dumper/GraphvizDumperTest.php	GraphvizDumperTest::testDumpWithFrozenContai
 Tests/Dumper/GraphvizDumperTest.php	GraphvizDumperTest::testDumpWithFrozenCustomClassContainer	ported	crates/dependency-injection/tests/graphviz_dumper_test.rs::testDumpWithFrozenCustomClassContainer
 Tests/Dumper/GraphvizDumperTest.php	GraphvizDumperTest::testDumpWithInlineDefinition	ported	crates/dependency-injection/tests/graphviz_dumper_test.rs::testDumpWithInlineDefinition
 Tests/Dumper/GraphvizDumperTest.php	GraphvizDumperTest::testDumpWithUnresolvedParameter	ported	crates/dependency-injection/tests/graphviz_dumper_test.rs::testDumpWithUnresolvedParameter
-Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testAdawsonContainer	pending	
-Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testAddParameters	pending	
+Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testAdawsonContainer	n/a: checks the PHP text that PhpDumper writes; the Rust emitter replaces PhpDumper (owner, December 16)	
+Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testAddParameters	n/a: checks the PHP text that PhpDumper writes; the Rust emitter replaces PhpDumper (owner, December 16)	
 Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testAddService	pending	
-Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testAddServiceIdWithUnsupportedCharacters	pending	
+Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testAddServiceIdWithUnsupportedCharacters	n/a: checks the PHP text that PhpDumper writes; the Rust emitter replaces PhpDumper (owner, December 16)	
 Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testAddServiceWithoutCompilation	pending	
 Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testAliasCanBeFoundInTheDumpedContainerWhenBothTheAliasAndTheServiceArePublic	pending	
 Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testAliases	pending	
 Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testAlmostCircular	pending	
-Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testArrayParameters	pending	
+Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testArrayParameters	n/a: checks the PHP text that PhpDumper writes; the Rust emitter replaces PhpDumper (owner, December 16)	
 Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testAutowireCallableWithServiceLocator	pending	
 Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testAutowireClosure	pending	
 Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testCallableAdapterConsumer	pending	
@@ -955,16 +955,16 @@ Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testCircularReferenceAllowanceForL
 Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testCircularWitherWithBackslashesInServiceIdIsShared	pending	
 Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testCloningLazyGhostWithDependency	pending	
 Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testCloningProxyWithDependency	pending	
-Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testClosure	pending	
+Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testClosure	n/a: checks the PHP text that PhpDumper writes; the Rust emitter replaces PhpDumper (owner, December 16)	
 Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testClosureOfStaticMethodString	pending	
 Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testClosureProxy	pending	
-Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testConflictingMethodsWithParent	pending	
-Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testConflictingServiceIds	pending	
+Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testConflictingMethodsWithParent	n/a: checks the PHP text that PhpDumper writes; the Rust emitter replaces PhpDumper (owner, December 16)	
+Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testConflictingServiceIds	n/a: checks the PHP text that PhpDumper writes; the Rust emitter replaces PhpDumper (owner, December 16)	
 Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testConstructorExpressionSelfReferenceRemainsCircular	pending	
 Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testCurrentFactoryInlining	pending	
 Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testCustomEnvParameters	pending	
 Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testDecoratedFactoryServiceKeepsReentrantInstance	pending	
-Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testDedupLazyProxy	pending	
+Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testDedupLazyProxy	n/a: checks the PHP text that PhpDumper writes; the Rust emitter replaces PhpDumper (owner, December 16)	
 Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testDedupLazyProxyWithDifferentInterfaces	pending	
 Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testDeepServiceGraph	pending	
 Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testDeprecatedAliasWithUnsupportedCharacters	pending	
@@ -972,25 +972,25 @@ Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testDeprecatedParameters	pending
 Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testDeprecatedParametersAsFiles	pending	
 Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testDirectlyAccessingDeprecatedPublicService	pending	
 Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testDotPrefixedParametersAreNotAccessibleInDumpedContainer	pending	
-Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testDump	pending	
-Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testDumpAsFiles	pending	
-Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testDumpAsFilesWithFactoriesInlined	pending	
-Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testDumpAsFilesWithFactoriesInlinedWithTaggedIterator	pending	
-Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testDumpAsFilesWithLazyFactoriesInlined	pending	
-Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testDumpAsFilesWithTypedReference	pending	
-Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testDumpAutowireData	pending	
-Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testDumpContainerBuilderWithFrozenConstructorIncludingPrivateServices	pending	
-Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testDumpCustomContainerClassConstructorWithoutArguments	pending	
-Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testDumpCustomContainerClassWithMandatoryArgumentLessConstructor	pending	
-Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testDumpCustomContainerClassWithOptionalArgumentLessConstructor	pending	
-Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testDumpCustomContainerClassWithTypedParameterBagCanBeInstantiated	pending	
-Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testDumpCustomContainerClassWithoutConstructor	pending	
+Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testDump	n/a: checks the PHP text that PhpDumper writes; the Rust emitter replaces PhpDumper (owner, December 16)	
+Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testDumpAsFiles	n/a: checks the PHP text that PhpDumper writes; the Rust emitter replaces PhpDumper (owner, December 16)	
+Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testDumpAsFilesWithFactoriesInlined	n/a: checks the PHP text that PhpDumper writes; the Rust emitter replaces PhpDumper (owner, December 16)	
+Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testDumpAsFilesWithFactoriesInlinedWithTaggedIterator	n/a: checks the PHP text that PhpDumper writes; the Rust emitter replaces PhpDumper (owner, December 16)	
+Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testDumpAsFilesWithLazyFactoriesInlined	n/a: checks the PHP text that PhpDumper writes; the Rust emitter replaces PhpDumper (owner, December 16)	
+Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testDumpAsFilesWithTypedReference	n/a: checks the PHP text that PhpDumper writes; the Rust emitter replaces PhpDumper (owner, December 16)	
+Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testDumpAutowireData	n/a: checks the PHP text that PhpDumper writes; the Rust emitter replaces PhpDumper (owner, December 16)	
+Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testDumpContainerBuilderWithFrozenConstructorIncludingPrivateServices	n/a: checks the PHP text that PhpDumper writes; the Rust emitter replaces PhpDumper (owner, December 16)	
+Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testDumpCustomContainerClassConstructorWithoutArguments	n/a: checks the PHP text that PhpDumper writes; the Rust emitter replaces PhpDumper (owner, December 16)	
+Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testDumpCustomContainerClassWithMandatoryArgumentLessConstructor	n/a: checks the PHP text that PhpDumper writes; the Rust emitter replaces PhpDumper (owner, December 16)	
+Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testDumpCustomContainerClassWithOptionalArgumentLessConstructor	n/a: checks the PHP text that PhpDumper writes; the Rust emitter replaces PhpDumper (owner, December 16)	
+Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testDumpCustomContainerClassWithTypedParameterBagCanBeInstantiated	n/a: checks the PHP text that PhpDumper writes; the Rust emitter replaces PhpDumper (owner, December 16)	
+Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testDumpCustomContainerClassWithoutConstructor	n/a: checks the PHP text that PhpDumper writes; the Rust emitter replaces PhpDumper (owner, December 16)	
 Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testDumpHandlesEnumeration	pending	
 Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testDumpHandlesLiteralClassWithRootNamespace	pending	
 Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testDumpHandlesObjectClassNames	pending	
-Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testDumpOptimizationString	pending	
-Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testDumpRelativeDir	pending	
-Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testDumpServiceClosureWithNullableTypedReference	pending	
+Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testDumpOptimizationString	n/a: checks the PHP text that PhpDumper writes; the Rust emitter replaces PhpDumper (owner, December 16)	
+Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testDumpRelativeDir	n/a: checks the PHP text that PhpDumper writes; the Rust emitter replaces PhpDumper (owner, December 16)	
+Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testDumpServiceClosureWithNullableTypedReference	n/a: checks the PHP text that PhpDumper writes; the Rust emitter replaces PhpDumper (owner, December 16)	
 Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testDumpServiceWithAbstractArgument	pending	
 Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testDumpedBase64EnvParameters	pending	
 Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testDumpedContainerEvictsCircularServicesOnFailure	pending	
@@ -1007,20 +1007,20 @@ Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testDumpedQueryEnvParameters	pendi
 Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testDumpedUrlEnvParameters	pending	
 Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testEnvExpressionFunction	pending	
 Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testEnvInAbstractDefinitionIsIgnoredWhenDefinitionIsRemoved	pending	
-Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testEnvInId	pending	
+Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testEnvInId	n/a: checks the PHP text that PhpDumper writes; the Rust emitter replaces PhpDumper (owner, December 16)	
 Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testEnvParameter	pending	
-Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testEnvParameterWithDot	pending	
+Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testEnvParameterWithDot	n/a: checks the PHP text that PhpDumper writes; the Rust emitter replaces PhpDumper (owner, December 16)	
 Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testEnvUsedByRemovedAutowiredServiceIsNotReportedAsNeverUsed	pending	
 Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testErroredDefinition	pending	
 Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testExpressionInFactory	pending	
-Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testExpressionReferencingPrivateService	pending	
+Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testExpressionReferencingPrivateService	n/a: checks the PHP text that PhpDumper writes; the Rust emitter replaces PhpDumper (owner, December 16)	
 Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testFileEnvProcessor	pending	
 Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testFrozenContainerWithoutAliases	pending	
-Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testHotPathOptimizations	pending	
+Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testHotPathOptimizations	n/a: checks the PHP text that PhpDumper writes; the Rust emitter replaces PhpDumper (owner, December 16)	
 Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testInitializePropertiesBeforeMethodCalls	pending	
 Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testInlineAdapterConsumer	pending	
-Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testInlineSelfRef	pending	
-Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testInlinedDefinitionReferencingServiceContainer	pending	
+Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testInlineSelfRef	n/a: checks the PHP text that PhpDumper writes; the Rust emitter replaces PhpDumper (owner, December 16)	
+Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testInlinedDefinitionReferencingServiceContainer	n/a: checks the PHP text that PhpDumper writes; the Rust emitter replaces PhpDumper (owner, December 16)	
 Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testInvalidFactories	pending	
 Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testLazyArgumentProvideGenerator	pending	
 Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testLazyAutowireAttribute	pending	
@@ -1033,17 +1033,17 @@ Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testLazyClosureInCircularReference
 Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testLazyClosureInConstructorCircularReference	pending	
 Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testLazyWither	pending	
 Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testLazyWitherNonShared	pending	
-Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testNewInInitializer	pending	
-Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testNonEmptyParameters	pending	
-Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testNonEmptyParametersAsFiles	pending	
-Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testNonSharedDuplicates	pending	
+Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testNewInInitializer	n/a: checks the PHP text that PhpDumper writes; the Rust emitter replaces PhpDumper (owner, December 16)	
+Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testNonEmptyParameters	n/a: checks the PHP text that PhpDumper writes; the Rust emitter replaces PhpDumper (owner, December 16)	
+Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testNonEmptyParametersAsFiles	n/a: checks the PHP text that PhpDumper writes; the Rust emitter replaces PhpDumper (owner, December 16)	
+Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testNonSharedDuplicates	n/a: checks the PHP text that PhpDumper writes; the Rust emitter replaces PhpDumper (owner, December 16)	
 Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testNonSharedLazy	pending	
 Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testNonSharedLazyAsFiles	pending	
-Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testNonSharedLazyDefinitionReferences	pending	
-Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testNonSharedResettable	pending	
-Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testNonSharedResettableAsArgument	pending	
-Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testNonSharedResettableMultipleMethods	pending	
-Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testNormalizedId	pending	
+Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testNonSharedLazyDefinitionReferences	n/a: checks the PHP text that PhpDumper writes; the Rust emitter replaces PhpDumper (owner, December 16)	
+Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testNonSharedResettable	n/a: checks the PHP text that PhpDumper writes; the Rust emitter replaces PhpDumper (owner, December 16)	
+Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testNonSharedResettableAsArgument	n/a: checks the PHP text that PhpDumper writes; the Rust emitter replaces PhpDumper (owner, December 16)	
+Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testNonSharedResettableMultipleMethods	n/a: checks the PHP text that PhpDumper writes; the Rust emitter replaces PhpDumper (owner, December 16)	
+Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testNormalizedId	n/a: checks the PHP text that PhpDumper writes; the Rust emitter replaces PhpDumper (owner, December 16)	
 Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testOverrideServiceWhenUsingADumpedContainer	pending	
 Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testParameterWithMixedCase	pending	
 Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testPercentSpansWithWhitespaceAreNotParameters	pending	
@@ -1051,13 +1051,13 @@ Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testPrivateWithIgnoreOnInvalidRefe
 Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testReferencingDeprecatedPublicService	pending	
 Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testResolvedBase64EnvParameters	pending	
 Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testScalarService	pending	
-Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testServiceLocator	pending	
+Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testServiceLocator	n/a: checks the PHP text that PhpDumper writes; the Rust emitter replaces PhpDumper (owner, December 16)	
 Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testServiceLocatorArgument	pending	
-Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testServiceSubscriber	pending	
-Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testServicesWithAnonymousFactories	pending	
-Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testSourceDateEpoch	pending	
-Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testSourceDateEpochInvalid	pending	
-Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testStripComments	pending	
+Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testServiceSubscriber	n/a: checks the PHP text that PhpDumper writes; the Rust emitter replaces PhpDumper (owner, December 16)	
+Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testServicesWithAnonymousFactories	n/a: checks the PHP text that PhpDumper writes; the Rust emitter replaces PhpDumper (owner, December 16)	
+Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testSourceDateEpoch	n/a: checks the PHP text that PhpDumper writes; the Rust emitter replaces PhpDumper (owner, December 16)	
+Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testSourceDateEpochInvalid	n/a: checks the PHP text that PhpDumper writes; the Rust emitter replaces PhpDumper (owner, December 16)	
+Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testStripComments	n/a: checks the PHP text that PhpDumper writes; the Rust emitter replaces PhpDumper (owner, December 16)	
 Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testSyntheticServiceWithNullOnInvalidReference	pending	
 Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testTaggedIteratorServicesRemainSharedWhenUsedByFactory	pending	
 Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testUninitializedReference	pending	
