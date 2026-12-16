@@ -2,7 +2,8 @@
 //! loads parameters from the `[parameters]` (and `[parameters@env]`)
 //! sections of an INI file.
 //!
-//! PHP's `parse_ini_file($path, true[, INI_SCANNER_RAW])` is written here
+//! PHP's `parse_ini_file($path, true[, $mode])` ([`parse_ini_string`],
+//! with `INI_SCANNER_TYPED` as well) is written here
 //! from PHP's documentation, for what the loader reads: sections,
 //! `key = value` lines, `key[]` and `key[name]` arrays, `;` comments,
 //! quoted values, and the normal scanner's keywords (`true`, `on`,
@@ -153,7 +154,7 @@ impl LoaderInterface for IniFileLoader {
         // first pass to catch parsing errors
         let result = content
             .as_deref()
-            .and_then(|c| parse_ini(c, false, &constants));
+            .and_then(|c| parse_ini_string(c, ScannerMode::Normal, &constants));
         if result.as_ref().is_none_or(PhpArray::is_empty) {
             return Err(cfg(Error::invalid_argument(format!(
                 "The \"{}\" file is not valid.",
@@ -164,7 +165,7 @@ impl LoaderInterface for IniFileLoader {
         // real raw parsing
         let result = content
             .as_deref()
-            .and_then(|c| parse_ini(c, true, &constants))
+            .and_then(|c| parse_ini_string(c, ScannerMode::Raw, &constants))
             .unwrap_or_default();
 
         if let Some(Value::Array(parameters)) = result.get(&Key::from("parameters")) {
@@ -244,9 +245,25 @@ fn trim(s: &[u8]) -> &[u8] {
     &s[start..]
 }
 
-/// `parse_ini_string($content, true, $raw ? INI_SCANNER_RAW :
-/// INI_SCANNER_NORMAL)`; `None` is PHP's `false` (a syntax error).
-fn parse_ini(content: &[u8], raw: bool, constants: &Registry) -> Option<PhpArray> {
+/// The `$scanner_mode` of `parse_ini_string()`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ScannerMode {
+    /// `INI_SCANNER_NORMAL`: every value is a string.
+    Normal,
+    /// `INI_SCANNER_RAW`: values as written, no keywords or constants.
+    Raw,
+    /// `INI_SCANNER_TYPED`: unquoted keywords are booleans and null, and
+    /// unquoted decimal integers are integers.
+    Typed,
+}
+
+/// `parse_ini_string($content, true, $mode)`; `None` is PHP's `false`
+/// (a syntax error).
+pub fn parse_ini_string(
+    content: &[u8],
+    mode: ScannerMode,
+    constants: &Registry,
+) -> Option<PhpArray> {
     let mut result = PhpArray::new();
     let mut section: Option<Key> = None;
 
@@ -275,7 +292,7 @@ fn parse_ini(content: &[u8], raw: bool, constants: &Registry) -> Option<PhpArray
         if raw_key.is_empty() || raw_key.iter().any(|b| b"{}|&~!()^\"".contains(b)) {
             return None;
         }
-        let value = parse_value(trim_start(&line[eq + 1..]), raw, constants)?;
+        let value = parse_value(trim_start(&line[eq + 1..]), mode, constants)?;
 
         // `key[]` and `key[name]`
         let (name, offset) = match raw_key.iter().position(|&b| b == b'[') {
@@ -301,7 +318,7 @@ fn parse_ini(content: &[u8], raw: bool, constants: &Registry) -> Option<PhpArray
         };
         let name = Key::from_bytes(name);
         match offset {
-            None => target.insert(name, Value::String(value.into())),
+            None => target.insert(name, value),
             Some(offset) => {
                 if !matches!(target.get(&name), Some(Value::Array(_))) {
                     target.insert(name.clone(), Value::Array(PhpArray::new()));
@@ -310,9 +327,9 @@ fn parse_ini(content: &[u8], raw: bool, constants: &Registry) -> Option<PhpArray
                     return None;
                 };
                 if offset.is_empty() {
-                    array.push(Value::String(value.into())).ok()?;
+                    array.push(value).ok()?;
                 } else {
-                    array.insert(Key::from_bytes(offset), Value::String(value.into()));
+                    array.insert(Key::from_bytes(offset), value);
                 }
             }
         }
@@ -330,8 +347,9 @@ fn trim_start(s: &[u8]) -> &[u8] {
 }
 
 /// A value after `=`, leading whitespace removed.
-fn parse_value(value: &[u8], raw: bool, constants: &Registry) -> Option<Vec<u8>> {
-    if raw {
+fn parse_value(value: &[u8], mode: ScannerMode, constants: &Registry) -> Option<Value> {
+    let text = |bytes: Vec<u8>| Some(Value::String(bytes.into()));
+    if mode == ScannerMode::Raw {
         // the text up to a comment outside double quotes, kept as it is
         // (with the whitespace before the comment); a value that is
         // only a double-quoted string loses its quotes
@@ -348,10 +366,10 @@ fn parse_value(value: &[u8], raw: bool, constants: &Registry) -> Option<Vec<u8>>
             }
         }
         if let Some(i) = comment {
-            return Some(value[..i].to_vec());
+            return text(value[..i].to_vec());
         }
         let v = rtrim(value);
-        return Some(if v.len() >= 2 && v[0] == b'"' && v[v.len() - 1] == b'"' {
+        return text(if v.len() >= 2 && v[0] == b'"' && v[v.len() - 1] == b'"' {
             v[1..v.len() - 1].to_vec()
         } else {
             v.to_vec()
@@ -364,7 +382,7 @@ fn parse_value(value: &[u8], raw: bool, constants: &Registry) -> Option<Vec<u8>>
         if !rest.is_empty() && rest[0] != b';' {
             return None;
         }
-        return Some(value[1..close].to_vec());
+        return text(value[1..close].to_vec());
     }
     {
         {
@@ -373,17 +391,37 @@ fn parse_value(value: &[u8], raw: bool, constants: &Registry) -> Option<Vec<u8>>
             if v.iter().any(|b| b"{}|&~![()^\"'".contains(b)) {
                 return None;
             }
-            Some(match v.to_ascii_lowercase().as_slice() {
-                b"true" | b"on" | b"yes" => b"1".to_vec(),
-                b"false" | b"off" | b"no" | b"none" | b"null" => Vec::new(),
+            let typed = mode == ScannerMode::Typed;
+            match v.to_ascii_lowercase().as_slice() {
+                b"true" | b"on" | b"yes" if typed => Some(Value::Bool(true)),
+                b"false" | b"off" | b"no" | b"none" if typed => Some(Value::Bool(false)),
+                b"null" if typed => Some(Value::Null),
+                b"true" | b"on" | b"yes" => text(b"1".to_vec()),
+                b"false" | b"off" | b"no" | b"none" | b"null" => text(Vec::new()),
                 _ => match std::str::from_utf8(v)
                     .ok()
                     .and_then(|n| constants.constant(n))
                 {
-                    Some(constant) => symfony_config::php::to_bytes(constant),
-                    None => v.to_vec(),
+                    Some(constant) => text(symfony_config::php::to_bytes(constant)),
+                    None if typed => {
+                        Some(integer(v).map_or_else(|| Value::String(v.into()), Value::from))
+                    }
+                    None => text(v.to_vec()),
                 },
-            })
+            }
         }
     }
+}
+
+/// An unquoted value that `INI_SCANNER_TYPED` makes an integer: an
+/// optional sign and decimal digits, within the integer range.
+fn integer(v: &[u8]) -> Option<i64> {
+    let digits = v
+        .strip_prefix(b"-")
+        .or_else(|| v.strip_prefix(b"+"))
+        .unwrap_or(v);
+    if digits.is_empty() || !digits.iter().all(u8::is_ascii_digit) {
+        return None;
+    }
+    std::str::from_utf8(v).ok()?.parse().ok()
 }

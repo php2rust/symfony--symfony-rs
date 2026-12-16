@@ -1247,7 +1247,7 @@ Tests/Loader/IniFileLoaderTest.php	IniFileLoaderTest::testExceptionIsRaisedWhenI
 Tests/Loader/IniFileLoaderTest.php	IniFileLoaderTest::testIniFileCanBeLoaded	ported	crates/dependency-injection/tests/ini_file_loader_test.rs::testIniFileCanBeLoaded
 Tests/Loader/IniFileLoaderTest.php	IniFileLoaderTest::testSupports	ported	crates/dependency-injection/tests/ini_file_loader_test.rs::testSupports
 Tests/Loader/IniFileLoaderTest.php	IniFileLoaderTest::testTypeConversions	ported	crates/dependency-injection/tests/ini_file_loader_test.rs::testTypeConversions
-Tests/Loader/IniFileLoaderTest.php	IniFileLoaderTest::testTypeConversionsWithNativePhp	pending	
+Tests/Loader/IniFileLoaderTest.php	IniFileLoaderTest::testTypeConversionsWithNativePhp	ported	crates/dependency-injection/tests/ini_file_loader_test.rs::testTypeConversionsWithNativePhp
 Tests/Loader/IniFileLoaderTest.php	IniFileLoaderTest::testWhenEnv	ported	crates/dependency-injection/tests/ini_file_loader_test.rs::testWhenEnv
 Tests/Loader/LoaderResolverTest.php	LoaderResolverTest::testResolvesForcedType	ported	crates/dependency-injection/tests/loader_resolver_test.rs::testResolvesForcedType
 Tests/Loader/PhpFileLoaderTest.php	PhpFileLoaderTest::testAnonymousServicesIdsDoNotDependOnTheProjectDirectory	ported	crates/dependency-injection/tests/php_file_loader_test.rs::testAnonymousServicesIdsDoNotDependOnTheProjectDirectory
