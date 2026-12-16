@@ -194,12 +194,12 @@ Tests/Form/Type/EntityTypeTest.php	EntityTypeTest::testSubmitSingleNonExpandedSi
 Tests/Form/Type/EntityTypeTest.php	EntityTypeTest::testSubmitSingleNonExpandedStringCastableIdentifier	ported	crates/doctrine-bridge/tests/form/types/entity_type_test.rs::testSubmitSingleNonExpandedStringCastableIdentifier
 Tests/Form/Type/EntityTypeTest.php	EntityTypeTest::testSubmitSingleStringCastableIdentifierExpanded	ported	crates/doctrine-bridge/tests/form/types/entity_type_test.rs::testSubmitSingleStringCastableIdentifierExpanded
 Tests/Form/Type/EntityTypeTest.php	EntityTypeTest::testSubmitSingleStringIdentifier	ported	crates/doctrine-bridge/tests/form/types/entity_type_test.rs::testSubmitSingleStringIdentifier
-Tests/Form/Type/EntityTypeTest.php	EntityTypeTest::testSubmitWithUidFormat	pending	
-Tests/Form/Type/EntityTypeTest.php	EntityTypeTest::testUidFormatBase32WithUuid	pending	
-Tests/Form/Type/EntityTypeTest.php	EntityTypeTest::testUidFormatBase58WithUlid	pending	
-Tests/Form/Type/EntityTypeTest.php	EntityTypeTest::testUidFormatBase58WithUuid	pending	
-Tests/Form/Type/EntityTypeTest.php	EntityTypeTest::testUidFormatDefaultBehavior	pending	
-Tests/Form/Type/EntityTypeTest.php	EntityTypeTest::testUidFormatRfc4122WithUlid	pending	
+Tests/Form/Type/EntityTypeTest.php	EntityTypeTest::testSubmitWithUidFormat	ported	crates/doctrine-bridge/tests/form/types/entity_type_uid_test.rs::testSubmitWithUidFormat
+Tests/Form/Type/EntityTypeTest.php	EntityTypeTest::testUidFormatBase32WithUuid	ported	crates/doctrine-bridge/tests/form/types/entity_type_uid_test.rs::testUidFormatBase32WithUuid
+Tests/Form/Type/EntityTypeTest.php	EntityTypeTest::testUidFormatBase58WithUlid	ported	crates/doctrine-bridge/tests/form/types/entity_type_uid_test.rs::testUidFormatBase58WithUlid
+Tests/Form/Type/EntityTypeTest.php	EntityTypeTest::testUidFormatBase58WithUuid	ported	crates/doctrine-bridge/tests/form/types/entity_type_uid_test.rs::testUidFormatBase58WithUuid
+Tests/Form/Type/EntityTypeTest.php	EntityTypeTest::testUidFormatDefaultBehavior	ported	crates/doctrine-bridge/tests/form/types/entity_type_uid_test.rs::testUidFormatDefaultBehavior
+Tests/Form/Type/EntityTypeTest.php	EntityTypeTest::testUidFormatRfc4122WithUlid	ported	crates/doctrine-bridge/tests/form/types/entity_type_uid_test.rs::testUidFormatRfc4122WithUlid
 Tests/Form/Type/EntityTypeTest.php	EntityTypeTest::testWithSameLoaderAndDifferentChoiceValueCallbacks	ported	crates/doctrine-bridge/tests/form/types/entity_type_test.rs::testWithSameLoaderAndDifferentChoiceValueCallbacks
 Tests/IdGenerator/UlidGeneratorTest.php	UlidGeneratorTest::testUlidCanBeGenerated	pending	
 Tests/IdGenerator/UlidGeneratorTest.php	UlidGeneratorTest::testUlidFactory	pending	

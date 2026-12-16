@@ -27,9 +27,13 @@ pub const fn ulid_type() -> UidDbalType {
 /// `UlidType::class` as `Type::addType()` takes it.
 pub const ULID_TYPE: TypeClass = TypeClass {
     name: CLASS,
-    construct: construct,
+    construct,
 };
 
+#[expect(
+    clippy::unnecessary_wraps,
+    reason = "the signature of `TypeClass::construct`"
+)]
 fn construct() -> Result<Arc<dyn Type>, Thrown> {
     Ok(Arc::new(ulid_type()))
 }

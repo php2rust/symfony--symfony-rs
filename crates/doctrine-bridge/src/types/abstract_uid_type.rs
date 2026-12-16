@@ -33,7 +33,7 @@ pub enum UidClass {
 
 impl UidClass {
     /// `$this->getUidClass()::fromString($value)`.
-    fn from_string(self, value: &[u8]) -> Result<Uid, UidError> {
+    fn parse(self, value: &[u8]) -> Result<Uid, UidError> {
         Ok(match self {
             Self::Uuid => Uid::Uuid(Uuid::from_string(value)?),
             Self::Ulid => Uid::Ulid(Ulid::from_string(value)?),
@@ -67,6 +67,7 @@ impl AbstractUidType {
     /// # Errors
     ///
     /// What the platform's declaration throws.
+    #[expect(clippy::unused_self, reason = "a PHP instance method")]
     pub fn get_sql_declaration(
         &self,
         column: &PhpArray,
@@ -91,7 +92,7 @@ impl AbstractUidType {
         let Value::String(text) = value else {
             return Err(self.invalid_type(value));
         };
-        match self.uid_class.from_string(text.as_bytes()) {
+        match self.uid_class.parse(text.as_bytes()) {
             Ok(uid) => Ok(UidValue::value(uid)),
             Err(error) => Err(self.not_convertible(value, error)),
         }
@@ -108,7 +109,7 @@ impl AbstractUidType {
         value: &Value,
         platform: &dyn AbstractPlatform,
     ) -> Result<Value, ConversionError> {
-        let to_string = if has_native_guid_type(platform).map_err(thrown)? {
+        let to_string = if has_native_guid_type(platform).map_err(|e| thrown(&e))? {
             "toRfc4122"
         } else {
             "toBinary"
@@ -127,7 +128,7 @@ impl AbstractUidType {
         let Value::String(text) = value else {
             return Err(self.invalid_type(value));
         };
-        match self.uid_class.from_string(text.as_bytes()) {
+        match self.uid_class.parse(text.as_bytes()) {
             Ok(uid) => call(&UidValue::value(uid), to_string),
             Err(error) => Err(self.not_convertible(value, error)),
         }
@@ -135,6 +136,7 @@ impl AbstractUidType {
 
     /// `requiresSQLCommentHint($platform)`.
     #[must_use]
+    #[expect(clippy::unused_self, reason = "a PHP instance method")]
     pub const fn requires_sql_comment_hint(&self, _platform: &dyn AbstractPlatform) -> bool {
         true
     }
@@ -195,7 +197,7 @@ fn has_native_guid_type(platform: &dyn AbstractPlatform) -> Result<bool, Excepti
 }
 
 /// A DBAL exception of the platform, as a thrown value.
-fn thrown(error: Exception) -> ConversionError {
+fn thrown(error: &Exception) -> ConversionError {
     ConversionError::Thrown(Thrown::new(error.class(), error.message().clone(), 0))
 }
 

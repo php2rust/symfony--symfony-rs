@@ -1,11 +1,11 @@
 //! Port of Symfony\Bridge\Doctrine\Tests\Form\Type\EntityTypeTest: the
 //! type over entities in an in-memory `SQLite` database.
 //!
-//! `setUp()` registers symfony/uid's `UuidType` and `UlidType` as the
-//! `uuid` and `ulid` DBAL types; the bridge's uid types are not ported
-//! yet, so the tests keep the `uuid` type of the other tests
-//! (`GuidType`), the schema leaves out `UlidIdEntity` (no `ulid` type),
-//! and the uid tests stay pending.
+//! `setUp()` registers the bridge's `UuidType` and `UlidType` as the
+//! `uuid` and `ulid` DBAL types. The registry is process-wide, and the
+//! other tests of this binary need `uuid` as `GuidType`, so these tests
+//! keep `GuidType`, the schema leaves out `UlidIdEntity`, and the uid
+//! tests are in `entity_type_uid_test.rs` (the `uid` test binary).
 //!
 //! The tests `EntityTypeTest` overrides from `BaseTypeTestCase` are here
 //! with their `em` and `class` options, as upstream writes them.
@@ -649,7 +649,7 @@ fn query_builder_closure(where_: &'static str) -> Value {
 }
 
 /// `{ 'em' => 'default', 'class' => SINGLE_IDENT_CLASS, ...$options }`.
-fn single_ident_options(options: PhpArray) -> PhpArray {
+fn single_ident_options(options: &PhpArray) -> PhpArray {
     let mut merged = php_array!["em" => "default", "class" => single_ident_class()];
     for (key, value) in options.iter() {
         merged.insert(key.clone(), value.clone());
@@ -670,7 +670,7 @@ fn testSetDataToUninitializedEntityWithNonRequired(case: Case) {
     let entity1 = entity("SingleIntIdEntity", 1, "Foo");
     let entity2 = entity("SingleIntIdEntity", 2, "Bar");
     case.persist(&[&entity1, &entity2]);
-    let field = case.create(single_ident_options(php_array![
+    let field = case.create(single_ident_options(&php_array![
         "required" => false,
         "choice_label" => "name",
     ]));
@@ -686,7 +686,7 @@ fn testSetDataToUninitializedEntityWithNonRequiredToString(case: Case) {
     let entity2 = entity("SingleIntIdEntity", 2, "Bar");
     case.persist(&[&entity1, &entity2]);
     let view = case
-        .create(single_ident_options(php_array!["required" => false]))
+        .create(single_ident_options(&php_array!["required" => false]))
         .create_view(None)
         .unwrap();
     assert_equals(&foo_bar_choices(&entity1, &entity2), &var(&view, "choices"));
@@ -699,7 +699,7 @@ fn testSetDataToUninitializedEntityWithNonRequiredQueryBuilder(case: Case) {
     case.persist(&[&entity1, &entity2]);
     let qb = QueryBuilderObject::value(case.select_from(&single_ident_class()));
     let view = case
-        .create(single_ident_options(php_array![
+        .create(single_ident_options(&php_array![
             "required" => false,
             "choice_label" => "name",
             "query_builder" => qb,
@@ -717,7 +717,7 @@ fn testConfigureQueryBuilderWithNonQueryBuilderAndNonClosure(case: Case) {
             "name",
             TESTED_TYPE,
             Value::Null,
-            single_ident_options(php_array![
+            single_ident_options(&php_array![
                 "query_builder" => StdClass::object(PhpArray::new()),
             ]),
         )
@@ -738,7 +738,7 @@ fn testConfigureQueryBuilderWithClosureReturningNonQueryBuilder(case: Case) {
             "name",
             TESTED_TYPE,
             Value::Null,
-            single_ident_options(php_array!["query_builder" => closure]),
+            single_ident_options(&php_array!["query_builder" => closure]),
         )
         .err()
         .unwrap();
@@ -754,7 +754,9 @@ fn testConfigureQueryBuilderWithClosureReturningNullUseDefault(case: Case) {
     let entity2 = entity("SingleIntIdEntity", 2, "Bar");
     case.persist(&[&entity1, &entity2]);
     let closure = Callable::new(|_| Ok(Value::Null)).to_value();
-    let field = case.create(single_ident_options(php_array!["query_builder" => closure]));
+    let field = case.create(single_ident_options(
+        &php_array!["query_builder" => closure],
+    ));
     assert_equals(
         &foo_bar_choices(&entity1, &entity2),
         &var(&field.create_view(None).unwrap(), "choices"),
@@ -762,6 +764,10 @@ fn testConfigureQueryBuilderWithClosureReturningNullUseDefault(case: Case) {
 }
 
 /// The options of a non-expanded field of `class`, labelled by `name`.
+#[expect(
+    clippy::fn_params_excessive_bools,
+    reason = "the `multiple` and `expanded` options"
+)]
 fn options(class: &str, multiple: bool, expanded: bool) -> PhpArray {
     php_array![
         "multiple" => multiple,
@@ -1024,7 +1030,7 @@ fn testOverrideChoices(case: Case) {
     let entity2 = entity("SingleIntIdEntity", 2, "Bar");
     let entity3 = entity("SingleIntIdEntity", 3, "Baz");
     case.persist(&[&entity1, &entity2, &entity3]);
-    let field = case.create(single_ident_options(php_array![
+    let field = case.create(single_ident_options(&php_array![
         // not all persisted entities should be displayed
         "choices" => list(&[&entity1, &entity2]),
         "choice_label" => "name",
@@ -1044,7 +1050,7 @@ fn testOverrideChoicesValues(case: Case) {
     let entity1 = entity("SingleIntIdEntity", 1, "Foo");
     let entity2 = entity("SingleIntIdEntity", 2, "Bar");
     case.persist(&[&entity1, &entity2]);
-    let field = case.create(single_ident_options(php_array![
+    let field = case.create(single_ident_options(&php_array![
         "choice_label" => "name",
         "choice_value" => "name",
     ]));
@@ -1120,7 +1126,7 @@ fn testChoicesForValuesOptimization(case: Case) {
     let entity1 = entity("SingleIntIdEntity", 1, "Foo");
     let entity2 = entity("SingleIntIdEntity", 2, "Bar");
     case.persist(&[&entity1, &entity2]);
-    let field = case.create(single_ident_options(php_array!["choice_label" => "name"]));
+    let field = case.create(single_ident_options(&php_array!["choice_label" => "name"]));
     case.em.clear().unwrap();
     field.submit(Value::Int(1), true).unwrap();
 
@@ -1182,7 +1188,7 @@ fn testPreferredChoices(case: Case) {
     let entity2 = entity("SingleIntIdEntity", 2, "Bar");
     let entity3 = entity("SingleIntIdEntity", 3, "Baz");
     case.persist(&[&entity1, &entity2, &entity3]);
-    let field = case.create(single_ident_options(php_array![
+    let field = case.create(single_ident_options(&php_array![
         "preferred_choices" => list(&[&entity3, &entity2]),
         "choice_label" => "name",
     ]));
@@ -1209,7 +1215,7 @@ fn testOverrideChoicesWithPreferredChoices(case: Case) {
     let entity2 = entity("SingleIntIdEntity", 2, "Bar");
     let entity3 = entity("SingleIntIdEntity", 3, "Baz");
     case.persist(&[&entity1, &entity2, &entity3]);
-    let field = case.create(single_ident_options(php_array![
+    let field = case.create(single_ident_options(&php_array![
         "choices" => list(&[&entity2, &entity3]),
         "preferred_choices" => list(&[&entity3]),
         "choice_label" => "name",
@@ -1242,7 +1248,7 @@ fn testDisallowChoicesThatAreNotIncludedChoicesSingleIdentifier(case: Case) {
     let entity2 = entity("SingleIntIdEntity", 2, "Bar");
     let entity3 = entity("SingleIntIdEntity", 3, "Baz");
     case.persist(&[&entity1, &entity2, &entity3]);
-    let field = case.create(single_ident_options(php_array![
+    let field = case.create(single_ident_options(&php_array![
         "choices" => list(&[&entity1, &entity2]),
         "choice_label" => "name",
     ]));
@@ -1299,7 +1305,7 @@ fn testDisallowChoicesThatAreNotIncludedQueryBuilderSingleIdentifier(case: Case)
     let entity3 = entity("SingleIntIdEntity", 3, "Baz");
     case.persist(&[&entity1, &entity2, &entity3]);
     let qb = repository_where(&case, &single_ident_class(), "e.id IN (1, 2)", None);
-    let field = case.create(single_ident_options(php_array![
+    let field = case.create(single_ident_options(&php_array![
         "query_builder" => qb,
         "choice_label" => "name",
     ]));
@@ -1313,7 +1319,7 @@ fn testSingleIdentifierWithLimit(case: Case) {
     let entity3 = entity("SingleIntIdEntity", 3, "Baz");
     case.persist(&[&entity1, &entity2, &entity3]);
     let qb = repository_where(&case, &single_ident_class(), "e.id IN (1, 2, 3)", Some(1));
-    let field = case.create(single_ident_options(php_array![
+    let field = case.create(single_ident_options(&php_array![
         "query_builder" => qb,
         "choice_label" => "name",
     ]));
@@ -1329,7 +1335,7 @@ fn testDisallowChoicesThatAreNotIncludedByQueryBuilderSingleIdentifierWithLimit(
     let entity3 = entity("SingleIntIdEntity", 3, "Baz");
     case.persist(&[&entity1, &entity2, &entity3]);
     let qb = repository_where(&case, &single_ident_class(), "e.id IN (1, 2, 3)", Some(1));
-    let field = case.create(single_ident_options(php_array![
+    let field = case.create(single_ident_options(&php_array![
         "query_builder" => qb,
         "choice_label" => "name",
     ]));
@@ -1362,7 +1368,7 @@ fn testDisallowChoicesThatAreNotIncludedQueryBuilderAsClosureSingleIdentifier(ca
     let entity2 = entity("SingleIntIdEntity", 2, "Bar");
     let entity3 = entity("SingleIntIdEntity", 3, "Baz");
     case.persist(&[&entity1, &entity2, &entity3]);
-    let field = case.create(single_ident_options(php_array![
+    let field = case.create(single_ident_options(&php_array![
         "query_builder" => query_builder_closure("e.id IN (1, 2)"),
         "choice_label" => "name",
     ]));
@@ -1426,7 +1432,7 @@ fn loader_caching(case: &Case, query_builders: [Value; 3]) {
             .add(
                 BuilderChild::Name(name.to_owned()),
                 Some(TESTED_TYPE),
-                single_ident_options(php_array!["query_builder" => qb]),
+                single_ident_options(&php_array!["query_builder" => qb]),
             )
             .unwrap();
     }
@@ -1517,14 +1523,14 @@ fn testLoaderCachingWithParameters(case: Case) {
 
 #[rstest]
 fn testPassDisabledAsOption(case: Case) {
-    let form = case.create_unnamed(single_ident_options(php_array!["disabled" => true]));
+    let form = case.create_unnamed(single_ident_options(&php_array!["disabled" => true]));
     assert!(form.is_disabled());
 }
 
 #[rstest]
 fn testPassIdAndNameToView(case: Case) {
     let view = case
-        .create(single_ident_options(PhpArray::new()))
+        .create(single_ident_options(&PhpArray::new()))
         .create_view(None)
         .unwrap();
     assert_equals(&Value::from("name"), &var(&view, "id"));
@@ -1534,7 +1540,7 @@ fn testPassIdAndNameToView(case: Case) {
 
 /// `createNamedBuilder('parent', FormType, null, $parent_options)->add('child',
 /// TESTED_TYPE, $options)`: the child's view.
-fn child_of_parent(case: &Case, parent_options: PhpArray, options: PhpArray) -> FormViewRef {
+fn child_of_parent(case: &Case, parent_options: PhpArray, options: &PhpArray) -> FormViewRef {
     let builder = case.parent_builder(parent_options);
     builder
         .add(
@@ -1549,7 +1555,7 @@ fn child_of_parent(case: &Case, parent_options: PhpArray, options: PhpArray) -> 
 
 #[rstest]
 fn testPassIdAndNameToViewWithParent(case: Case) {
-    let view = child_of_parent(&case, PhpArray::new(), PhpArray::new());
+    let view = child_of_parent(&case, PhpArray::new(), &PhpArray::new());
     assert_equals(&Value::from("parent_child"), &var(&view, "id"));
     assert_equals(&Value::from("child"), &var(&view, "name"));
     assert_equals(&Value::from("parent[child]"), &var(&view, "full_name"));
@@ -1571,7 +1577,7 @@ fn testPassIdAndNameToViewWithGrandParent(case: Case) {
         .add(
             BuilderChild::Name("grand_child".to_owned()),
             Some(TESTED_TYPE),
-            single_ident_options(PhpArray::new()),
+            single_ident_options(&PhpArray::new()),
         )
         .unwrap();
     let view = builder.get_form().unwrap().create_view(None).unwrap();
@@ -1588,7 +1594,7 @@ fn testPassIdAndNameToViewWithGrandParent(case: Case) {
 fn testPassTranslationDomainToView(case: Case) {
     let view = case
         .create_unnamed(single_ident_options(
-            php_array!["translation_domain" => "domain"],
+            &php_array!["translation_domain" => "domain"],
         ))
         .create_view(None)
         .unwrap();
@@ -1600,7 +1606,7 @@ fn testInheritTranslationDomainFromParent(case: Case) {
     let view = child_of_parent(
         &case,
         php_array!["translation_domain" => "domain"],
-        PhpArray::new(),
+        &PhpArray::new(),
     );
     assert_equals(&Value::from("domain"), &var(&view, "translation_domain"));
 }
@@ -1610,14 +1616,14 @@ fn testPreferOwnTranslationDomain(case: Case) {
     let view = child_of_parent(
         &case,
         php_array!["translation_domain" => "parent_domain"],
-        php_array!["translation_domain" => "domain"],
+        &php_array!["translation_domain" => "domain"],
     );
     assert_equals(&Value::from("domain"), &var(&view, "translation_domain"));
 }
 
 #[rstest]
 fn testDefaultTranslationDomain(case: Case) {
-    let view = child_of_parent(&case, PhpArray::new(), PhpArray::new());
+    let view = child_of_parent(&case, PhpArray::new(), &PhpArray::new());
     assert_same(&Value::Null, &var(&view, "translation_domain"));
 }
 
@@ -1630,7 +1636,7 @@ fn pass_translation_parameters_to_view(case: Case, #[case] option: &str) {
     let mut options = php_array!["%param%" => "value"];
     options = php_array![option => options];
     let view = case
-        .create_unnamed(single_ident_options(options))
+        .create_unnamed(single_ident_options(&options))
         .create_view(None)
         .unwrap();
     assert_same(
@@ -1648,7 +1654,7 @@ fn inherit_translation_parameters_from_parent(case: Case, #[case] option: &str) 
     let view = child_of_parent(
         &case,
         php_array![option => php_array!["%param%" => "value"]],
-        PhpArray::new(),
+        &PhpArray::new(),
     );
     assert_equals(
         &Value::from(php_array!["%param%" => "value"]),
@@ -1668,7 +1674,7 @@ fn prefer_own_translation_parameters(case: Case, #[case] option: &str) {
             "%parent_param%" => "parent_value",
             "%override_param%" => "parent_override_value",
         ]],
-        php_array![option => php_array!["%override_param%" => "child_value"]],
+        &php_array![option => php_array!["%override_param%" => "child_value"]],
     );
     assert_equals(
         &Value::from(php_array![
@@ -1685,7 +1691,7 @@ fn prefer_own_translation_parameters(case: Case, #[case] option: &str) {
 #[case::testDefaultHelpTranslationParameters("help_translation_parameters")]
 #[case::testDefaultAttrTranslationParameters("attr_translation_parameters")]
 fn default_translation_parameters(case: Case, #[case] option: &str) {
-    let view = child_of_parent(&case, PhpArray::new(), PhpArray::new());
+    let view = child_of_parent(&case, PhpArray::new(), &PhpArray::new());
     assert_equals(&Value::from(PhpArray::new()), &var(&view, option));
 }
 
@@ -1697,7 +1703,7 @@ fn testPassLabelToView(case: Case) {
             "__test___field",
             TESTED_TYPE,
             Value::Null,
-            single_ident_options(php_array!["label" => "My label"]),
+            single_ident_options(&php_array!["label" => "My label"]),
         )
         .unwrap()
         .create_view(None)
@@ -1708,7 +1714,7 @@ fn testPassLabelToView(case: Case) {
 #[rstest]
 fn testPassMultipartFalseToView(case: Case) {
     let view = case
-        .create_unnamed(single_ident_options(PhpArray::new()))
+        .create_unnamed(single_ident_options(&PhpArray::new()))
         .create_view(None)
         .unwrap();
     assert_same(&Value::Bool(false), &var(&view, "multipart"));
@@ -1723,7 +1729,7 @@ fn submit_null(case: Case, #[case] expanded: bool) {
     if expanded {
         options.insert("expanded", Value::Bool(true));
     }
-    let form = case.create_unnamed(single_ident_options(options));
+    let form = case.create_unnamed(single_ident_options(&options));
     form.submit(Value::Null, true).unwrap();
     assert_same(&Value::Null, &form.get_data().unwrap());
     assert_same(&Value::Null, &form.get_norm_data().unwrap());
@@ -1740,7 +1746,7 @@ fn submit_null_multiple(case: Case, #[case] expanded: bool) {
     if expanded {
         options.insert("expanded", Value::Bool(true));
     }
-    let form = case.create_unnamed(single_ident_options(options));
+    let form = case.create_unnamed(single_ident_options(&options));
     form.submit(Value::Null, true).unwrap();
     assert_collection(&[], &form.get_data().unwrap());
     assert_collection(&[], &form.get_norm_data().unwrap());
@@ -1754,7 +1760,7 @@ fn submit_null_multiple(case: Case, #[case] expanded: bool) {
 /// `setData($data)` on a multiple field, then `submit(null)`: the data is
 /// an empty array.
 fn set_data_submit_null_multiple(case: &Case, data: Value) {
-    let form = case.create_unnamed(single_ident_options(php_array!["multiple" => true]));
+    let form = case.create_unnamed(single_ident_options(&php_array!["multiple" => true]));
     form.set_data(data).unwrap();
     form.submit(Value::Null, true).unwrap();
     assert!(matches!(form.get_data().unwrap(), Value::Array(_)));
@@ -1786,7 +1792,7 @@ fn testSetDataNonEmptyArraySubmitNullMultiple(case: Case) {
 fn testSubmitNullUsesDefaultEmptyData(case: Case) {
     let entity1 = entity("SingleIntIdEntity", 1, "Foo");
     case.persist(&[&entity1]);
-    let form = case.create_unnamed(single_ident_options(php_array!["empty_data" => "1"]));
+    let form = case.create_unnamed(single_ident_options(&php_array!["empty_data" => "1"]));
     form.submit(Value::Null, true).unwrap();
     assert_same(&Value::from("1"), &form.get_view_data().unwrap());
     assert_same(&object(&entity1), &form.get_norm_data().unwrap());
@@ -1797,7 +1803,7 @@ fn testSubmitNullUsesDefaultEmptyData(case: Case) {
 fn testSubmitNullMultipleUsesDefaultEmptyData(case: Case) {
     let entity1 = entity("SingleIntIdEntity", 1, "Foo");
     case.persist(&[&entity1]);
-    let form = case.create_unnamed(single_ident_options(php_array![
+    let form = case.create_unnamed(single_ident_options(&php_array![
         "multiple" => true,
         "empty_data" => php_array!["1"],
     ]));
@@ -1811,7 +1817,7 @@ fn testSubmitNullMultipleUsesDefaultEmptyData(case: Case) {
 }
 
 /// `$form->add($name, TESTED_TYPE, $options)`.
-fn add(form: &FormRef, name: &str, options: PhpArray) {
+fn add(form: &FormRef, name: &str, options: &PhpArray) {
     form.add(
         FormChild::Name(name.to_owned()),
         Some(TESTED_TYPE),
@@ -1826,7 +1832,7 @@ fn testWithSameLoaderAndDifferentChoiceValueCallbacks(case: Case) {
     let entity2 = entity("SingleIntIdEntity", 2, "Bar");
     case.persist(&[&entity1, &entity2]);
     let form = case.create_form(Value::Null);
-    add(&form, "entity_one", PhpArray::new());
+    add(&form, "entity_one", &PhpArray::new());
     let choice_value = Callable::new(|arguments| {
         let choice = arguments.first().cloned().unwrap_or(Value::Null);
         Ok(if choice.is_truthy() {
@@ -1838,7 +1844,7 @@ fn testWithSameLoaderAndDifferentChoiceValueCallbacks(case: Case) {
     add(
         &form,
         "entity_two",
-        php_array!["choice_value" => choice_value.to_value()],
+        &php_array!["choice_value" => choice_value.to_value()],
     );
     let view = form.create_view(None).unwrap();
 
@@ -1861,7 +1867,7 @@ fn testEmptyChoicesWhenLazy(case: Case) {
     let entity2 = entity("SingleIntIdEntity", 2, "Bar");
     case.persist(&[&entity1, &entity2]);
     let form = case.create_form(Value::Null);
-    add(&form, "entity_one", php_array!["choice_lazy" => true]);
+    add(&form, "entity_one", &php_array!["choice_lazy" => true]);
     let view = form.create_view(None).unwrap();
     assert_eq!(0, count(&var(&child_view(&view, "entity_one"), "choices")));
 }
@@ -1872,7 +1878,7 @@ fn testLoadedChoicesWhenLazyAndBoundData(case: Case) {
     let entity2 = entity("SingleIntIdEntity", 2, "Bar");
     case.persist(&[&entity1, &entity2]);
     let form = case.create_form(entity_one(&entity1));
-    add(&form, "entity_one", php_array!["choice_lazy" => true]);
+    add(&form, "entity_one", &php_array!["choice_lazy" => true]);
     let view = form.create_view(None).unwrap();
     let choices = var(&child_view(&view, "entity_one"), "choices");
     assert_eq!(1, count(&choices));
@@ -1885,7 +1891,7 @@ fn testLoadedChoicesWhenLazyAndSubmittedData(case: Case) {
     let entity2 = entity("SingleIntIdEntity", 2, "Bar");
     case.persist(&[&entity1, &entity2]);
     let form = case.create_form(Value::Null);
-    add(&form, "entity_one", php_array!["choice_lazy" => true]);
+    add(&form, "entity_one", &php_array!["choice_lazy" => true]);
     form.submit(Value::from(php_array!["entity_one" => "2"]), true)
         .unwrap();
     let view = form.create_view(None).unwrap();
@@ -1900,7 +1906,7 @@ fn testEmptyChoicesWhenLazyAndEmptyDataIsSubmitted(case: Case) {
     let entity2 = entity("SingleIntIdEntity", 2, "Bar");
     case.persist(&[&entity1, &entity2]);
     let form = case.create_form(entity_one(&entity1));
-    add(&form, "entity_one", php_array!["choice_lazy" => true]);
+    add(&form, "entity_one", &php_array!["choice_lazy" => true]);
     form.submit(Value::from(PhpArray::new()), true).unwrap();
     let view = form.create_view(None).unwrap();
     assert_eq!(0, count(&var(&child_view(&view, "entity_one"), "choices")));
@@ -1919,7 +1925,7 @@ fn testErrorOnSubmitInvalidValuesWhenLazyAndCustomQueryBuilder(case: Case) {
     add(
         &form,
         "entity_one",
-        php_array!["query_builder" => qb, "choice_lazy" => true],
+        &php_array!["query_builder" => qb, "choice_lazy" => true],
     );
     form.submit(Value::from(php_array!["entity_one" => "1"]), true)
         .unwrap();

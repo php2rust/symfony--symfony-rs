@@ -6,10 +6,6 @@
 //! type's state ([`Arc`]); its address is the type's id in the choice
 //! list caches, as `$this` is in PHP.
 //!
-//! The `uid_format` option needs symfony/uid's `Uuid` class, which is not
-//! ported: a format other than `null` throws PHP's "Class not found"
-//! error, as PHP without symfony/uid does.
-//!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
 //! Upstream: symfony/doctrine-bridge Form/Type/DoctrineType.php
@@ -29,6 +25,7 @@ use symfony_form::form_builder_interface::FormBuilderInterface;
 use symfony_options_resolver::{
     DefaultValue, Error as ResolverError, OptionClosure, OptionsResolver,
 };
+use symfony_uid::{AbstractUid, Uuid};
 
 use crate::form::choice_list::id_reader::{id_reader_of, id_reader_value};
 use crate::form::choice_list::{
@@ -40,6 +37,41 @@ use crate::form::values::ObjectManagerObject;
 
 /// `DoctrineType::class`.
 pub const CLASS: &str = "Symfony\\Bridge\\Doctrine\\Form\\Type\\DoctrineType";
+
+/// A `uid_format` option value: the `AbstractUid` method it calls.
+#[derive(Clone, Copy)]
+enum UidFormat {
+    Base32,
+    Base58,
+    Binary,
+    Hex,
+    Rfc4122,
+}
+
+impl UidFormat {
+    /// The format a (validated) `uid_format` value names; `None` for `null`.
+    fn of(value: &Value) -> Option<Self> {
+        match value.as_string()?.as_bytes() {
+            b"base32" => Some(Self::Base32),
+            b"base58" => Some(Self::Base58),
+            b"binary" => Some(Self::Binary),
+            b"hex" => Some(Self::Hex),
+            b"rfc4122" => Some(Self::Rfc4122),
+            _ => None,
+        }
+    }
+
+    /// `$uid->$formatMethod()`.
+    fn format(self, uid: &dyn AbstractUid) -> Value {
+        match self {
+            Self::Base32 => Value::from(uid.to_base32()),
+            Self::Base58 => Value::from(uid.to_base58()),
+            Self::Binary => Value::string(uid.to_binary()),
+            Self::Hex => Value::from(uid.to_hex()),
+            Self::Rfc4122 => Value::from(uid.to_rfc4122()),
+        }
+    }
+}
 
 /// The abstract methods of a `DoctrineType` subclass.
 pub trait DoctrineTypeLoader: Send + Sync + 'static {
@@ -312,12 +344,22 @@ impl<L: DoctrineTypeLoader> DoctrineType<L> {
                 // Otherwise, an incrementing integer is used as value automatically
                 return Ok(Value::Null);
             };
-            if !options.offset_get("uid_format")?.is_null() {
-                return Err(thrown(Thrown::new(
-                    "Error",
-                    "Class \"Symfony\\Component\\Uid\\Uuid\" not found",
-                    0,
-                )));
+            let uid_format = options.offset_get("uid_format")?;
+            if let Some(format) = UidFormat::of(&uid_format) {
+                let format_value = Callable::new(move |arguments| {
+                    let value = id_reader.get_id_value(arguments.first())?;
+                    if value.is_empty() {
+                        return Ok(Value::from(""));
+                    }
+                    let uuid = Uuid::from_string(value.as_bytes())
+                        .map_err(|e| Error::php(Thrown::new(e.class().name(), e.message(), 0)))?;
+                    Ok(format.format(&uuid))
+                });
+                return Ok(ChoiceList::value(
+                    &*state,
+                    format_value.to_value(),
+                    &Value::from(PhpArray::list([id_reader_object, uid_format])),
+                ));
             }
             let get_id_value = Callable::bound(id_reader_object.clone(), move |arguments| {
                 id_reader.get_id_value(arguments.first()).map(Value::from)

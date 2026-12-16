@@ -22,7 +22,7 @@ impl MockUid {
 }
 
 impl PhpObject for MockUid {
-    fn class(&self) -> &str {
+    fn class(&self) -> &'static str {
         "Mock_AbstractUid"
     }
 
