@@ -2,7 +2,8 @@
 //! autowires a service locator of tagged services or of a list of types.
 //!
 //! The deprecated `$defaultIndexMethod`/`$defaultPriorityMethod`
-//! signature is refused. A `SubscribedService` in `$services` is an
+//! signature gives a deprecated `TaggedIteratorArgument`, as upstream. A
+//! `SubscribedService` in `$services` is an
 //! object of that class with its public properties.
 //!
 //! Upstream: symfony/dependency-injection Attribute/AutowireLocator.php
@@ -11,7 +12,7 @@ use php_value::array::Key;
 use php_value::{PhpArray, Value};
 
 use super::autowire::with_value;
-use super::autowire_iterator::{refuse_legacy_signature, tagged};
+use super::autowire_iterator::{legacy_signature, tagged, tagged_legacy};
 use super::{
     AUTOWIRE, AUTOWIRE_LOCATOR, arg, attribute_is_a, key, object_class, property, string_of,
 };
@@ -47,11 +48,22 @@ fn is_type(type_: &str) -> bool {
 
 /// `new AutowireLocator(...)` from a recorded attribute.
 pub fn new(attribute: &AttributeMetadata) -> Result<Value> {
-    refuse_legacy_signature(attribute, AUTOWIRE_LOCATOR)?;
+    let legacy = legacy_signature(attribute, "services");
     let services = arg(attribute, 0, "services").unwrap_or_default();
     if let Some(tag) = string_of(&services) {
-        let value = ServiceLocatorArgument::from_tagged(tagged(attribute, &tag, true)).to_value();
+        let argument = match legacy {
+            Some(legacy) => tagged_legacy(attribute, &tag, true, legacy),
+            None => tagged(attribute, &tag, true),
+        };
+        let value = ServiceLocatorArgument::from_tagged(argument).to_value();
         return Ok(with_value(AUTOWIRE_LOCATOR, value, Value::Bool(false)));
+    }
+    if legacy.is_some() {
+        symfony_deprecation_contracts::trigger_deprecation(
+            b"symfony/dependency-injection",
+            b"8.1",
+            b"The $defaultIndexMethod and $defaultPriorityMethod arguments of tagged locators and iterators attributes are deprecated, use the #[AsTaggedItem] attribute instead of default methods.",
+        );
     }
     with_services(&services.as_array().cloned().unwrap_or_default())
 }

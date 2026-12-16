@@ -176,7 +176,7 @@ pub fn new_instance(attribute: &AttributeMetadata) -> Result<Value> {
         return Ok(autowire_service_closure::new(&service));
     }
     if k == key(AUTOWIRE_ITERATOR) {
-        return autowire_iterator::new(attribute);
+        return Ok(autowire_iterator::new(attribute));
     }
     if k == key(AUTOWIRE_LOCATOR) {
         return autowire_locator::new(attribute);

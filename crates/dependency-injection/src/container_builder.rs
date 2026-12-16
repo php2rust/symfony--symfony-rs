@@ -288,6 +288,8 @@ pub struct ContainerBuilder {
     /// `doResolveServices()` creates): what a `RewindableGenerator` or a
     /// `ServiceLocator` created here resolves through, later.
     shared: Option<std::sync::Weak<std::sync::Mutex<Self>>>,
+    /// `service_container`: the one object `$this` is, while shared.
+    this: Option<Value>,
     /// `$expressionLanguageProviders`.
     expression_language_providers: Vec<crate::expression_language::Provider>,
     /// `$expressionLanguage`.
@@ -354,6 +356,7 @@ impl ContainerBuilder {
             merge_extension_class: None,
             attribute_configurator_reflectors: HashMap::new(),
             shared: None,
+            this: None,
             expression_language_providers: Vec::new(),
             expression_language: None,
         };
@@ -539,15 +542,15 @@ impl ContainerBuilder {
             return Ok(Some(service.clone()));
         }
         if id == "service_container" {
-            let Some(shared) = self.shared.clone() else {
+            let Some(this) = self.this.clone() else {
                 return Err(object_creation_error(
                     "Getting \"service_container\" (the container itself) of a builder that is not shared",
                 ));
             };
-            return Ok(Some(lazy::container(shared)));
+            return Ok(Some(this));
         }
         if let Some(factory) = self.factories.get(id).cloned() {
-            let container = self.shared.clone().map_or(Value::Null, lazy::container);
+            let container = self.this.clone().unwrap_or_default();
             let service =
                 crate::container::call_factory(&factory, container, id, invalid_behavior)?;
             return Ok(match service {
@@ -959,6 +962,7 @@ impl ContainerBuilder {
     /// `ServiceLocator`s `resolveServices()` creates to resolve through
     /// later. Without it, resolving those arguments is refused.
     pub fn set_shared(&mut self, shared: std::sync::Weak<std::sync::Mutex<Self>>) {
+        self.this = Some(lazy::container(shared.clone()));
         self.shared = Some(shared);
     }
 
