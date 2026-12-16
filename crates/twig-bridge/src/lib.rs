@@ -16,6 +16,8 @@
 extern crate self as symfony_twig_bridge;
 
 pub mod app_variable;
+#[cfg(feature = "console")]
+pub mod command;
 pub mod data_collector;
 pub mod error_renderer;
 pub mod extension;

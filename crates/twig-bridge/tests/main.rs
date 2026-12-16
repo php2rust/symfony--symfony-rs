@@ -11,6 +11,7 @@
 )]
 
 mod app_variable_test;
+mod command;
 mod dump_extension_test;
 mod form;
 mod form_extension_field_helpers_test;
