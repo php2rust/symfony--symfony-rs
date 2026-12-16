@@ -218,14 +218,15 @@ fn describe_member(member: &MemberMetadata) -> String {
     )
 }
 
-/// `[$constraints] $autoMapping None TraversalStrategy(1)`: a member as
-/// [`describe_member`] gives it, without cascading.
+/// `[$constraints] $autoMapping None TraversalStrategy(2)`: a member as
+/// [`describe_member`] gives it, without cascading (`GenericMetadata`
+/// starts with `TraversalStrategy::NONE`).
 fn member(constraints: &[&str], auto_mapping: AutoMappingStrategy) -> String {
     let constraints: Vec<String> = constraints.iter().map(|c| (*c).to_owned()).collect();
     format!(
         "{constraints:?} {auto_mapping:?} {:?} {:?}",
         CascadingStrategy::None,
-        TraversalStrategy::IMPLICIT,
+        TraversalStrategy::NONE,
     )
 }
 
