@@ -31,8 +31,8 @@
 //!   resolving an env var fails.
 //! - An expression is evaluated with `$this` moved into a shared handle
 //!   (`container` is that handle as an object, as `service_container`
-//!   is), and moved back after. `setProxyInstantiator()` and
-//!   `willBeAvailable()` (Composer's `InstalledVersions`) are not ported.
+//!   is), and moved back after. `willBeAvailable()` (Composer's
+//!   `InstalledVersions`) is not ported.
 //! - A custom `ParameterBagInterface` cannot be passed: the bag is the
 //!   crate's [`ParameterBag`].
 //!
@@ -292,6 +292,8 @@ pub struct ContainerBuilder {
     this: Option<Value>,
     /// `Container::$resetMap`: the non-shared services tracked for reset.
     reset_map: Option<crate::services_resetter::ResetMap>,
+    /// `$proxyInstantiator`.
+    proxy_instantiator: Option<Arc<dyn crate::lazy_proxy::InstantiatorInterface + Send + Sync>>,
     /// `$expressionLanguageProviders`.
     expression_language_providers: Vec<crate::expression_language::Provider>,
     /// `$expressionLanguage`.
@@ -360,6 +362,7 @@ impl ContainerBuilder {
             shared: None,
             this: None,
             reset_map: None,
+            proxy_instantiator: None,
             expression_language_providers: Vec::new(),
             expression_language: None,
         };
@@ -533,6 +536,23 @@ impl ContainerBuilder {
         if let Value::Object(object) = instance {
             self.get_reset_map().insert(object, reset_methods);
         }
+    }
+
+    /// `resetEnvCache()`: env vars are read again.
+    pub fn reset_env_cache(&mut self) {
+        self.env_cache = IdMap::new();
+    }
+
+    /// `setProxyInstantiator($proxyInstantiator)`. Only a
+    /// [`RealServiceInstantiator`](crate::lazy_proxy::RealServiceInstantiator)
+    /// changes what the builder does (no proxies); with any other, the
+    /// builder makes its own lazy proxies, as `LazyServiceInstantiator`
+    /// would.
+    pub fn set_proxy_instantiator(
+        &mut self,
+        proxy_instantiator: Arc<dyn crate::lazy_proxy::InstantiatorInterface + Send + Sync>,
+    ) {
+        self.proxy_instantiator = Some(proxy_instantiator);
     }
 
     /// `getResetMap()`: the `\WeakMap` of the non-shared services tracked
@@ -1029,9 +1049,17 @@ impl ContainerBuilder {
                 .unwrap_or_default();
             return Ok(lazy::service_closure(shared, reference));
         }
-        if EnvClosureArgument::from_value(value).is_some() {
-            return Err(object_creation_error(
-                "Resolving an EnvClosureArgument (an EnvClosure)",
+        if let Some(argument) = EnvClosureArgument::from_value(value) {
+            let Some(shared) = self.shared.clone() else {
+                return Err(object_creation_error(
+                    "Resolving an EnvClosureArgument (an EnvClosure) of a builder that is not shared",
+                ));
+            };
+            return Ok(lazy::env_closure(
+                shared,
+                argument.value().to_owned(),
+                argument.default_value().clone(),
+                argument.is_stringable(),
             ));
         }
         if let Some(iterator) = IteratorArgument::from_value(value) {
@@ -2777,10 +2805,7 @@ impl crate::container_interface::ContainerInterface for std::sync::Mutex<Contain
 /// the lock held, so it must not call the builder back.
 impl crate::container_interface::ContainerProtected for std::sync::Mutex<ContainerBuilder> {
     fn to_value(&self) -> Value {
-        lock(self)
-            .shared
-            .clone()
-            .map_or(Value::Null, lazy::container)
+        lock(self).this.clone().unwrap_or_default()
     }
 
     fn has_private(&self, id: &str) -> bool {
@@ -2825,6 +2850,17 @@ impl crate::container_interface::ContainerProtected for std::sync::Mutex<Contain
             .iter()
             .map(|(id, _)| id.to_owned())
             .collect()
+    }
+
+    fn find_service_id(&self, service: &Value) -> Option<String> {
+        let builder = lock(self);
+        let search = |map: &IdMap<Value>| {
+            map.iter()
+                .find(|(_, v)| v.identical(service))
+                .map(|(id, _)| id.to_owned())
+                .filter(|id| !crate::container::is_falsy_id(id))
+        };
+        search(&builder.services).or_else(|| search(&builder.privates))
     }
 }
 

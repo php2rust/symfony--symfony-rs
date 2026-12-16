@@ -27,6 +27,16 @@ macro_rules! compiled {
 }
 
 compiled!(
+    lazy_autowire_attribute_with_missing_nullable_service,
+    lazy_autowire_attribute,
+    callable_adapter_consumer,
+    lazy_closure_in_circular_reference,
+    lazy_closure_in_constructor_circular_reference,
+    lazy_closure_static_method,
+    lazy_closure_static_in_nullable_or_union,
+    lazy_closure_never_return_type,
+    lazy_closure,
+    closure_proxy,
     frozen_no_aliases,
     parameter_with_mixed_case,
     dot_prefixed,

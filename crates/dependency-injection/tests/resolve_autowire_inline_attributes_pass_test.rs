@@ -5,9 +5,8 @@
 //! object `new_autowire_attribute()` builds (`#[AutowireInline]`), or a
 //! plain object of the class (`new Foo()`).
 //!
-//! Pending:
-//! - testAttribute creates services (`$container->get()`), which the
-//!   build-time port refuses.
+//! testAttribute creates the fixture classes through Rust constructors
+//! that set their promoted properties.
 //!
 //! Upstream: symfony/dependency-injection Tests/Compiler/ResolveAutowireInlineAttributesPassTest.php
 
@@ -21,10 +20,12 @@ use symfony_dependency_injection::class_metadata::{
     AttributeMetadata, ClassMetadata, ClassRegistry, MethodMetadata, ParameterMetadata,
 };
 use symfony_dependency_injection::compiler::{
-    CompilerPassInterface, ResolveAutowireInlineAttributesPass, new_autowire_attribute,
+    AutowirePass, CompilerPassInterface, ResolveAutowireInlineAttributesPass,
+    ResolveChildDefinitionsPass, ResolveNamedArgumentsPass, new_autowire_attribute,
 };
 use symfony_dependency_injection::definition::Definition;
-use symfony_dependency_injection::{ContainerBuilder, Reference};
+use symfony_dependency_injection::object::downcast;
+use symfony_dependency_injection::{ContainerBuilder, InvalidBehavior, Reference, ServiceObject};
 
 const NS: &str = "Symfony\\Component\\DependencyInjection\\Tests\\Compiler\\";
 const AUTOWIRE_INLINE: &str = "Symfony\\Component\\DependencyInjection\\Attribute\\AutowireInline";
@@ -50,22 +51,57 @@ fn ctor(parameters: Vec<ParameterMetadata>) -> MethodMetadata {
     MethodMetadata::public("__construct").with_parameters(parameters)
 }
 
+/// A constructor that promotes its parameters `promoted` (in order) to
+/// public properties.
+fn promoting(class: &str, promoted: &'static [&'static str]) -> ClassMetadata {
+    let name = class.to_owned();
+    ClassMetadata::class(class).with_constructor(move |arguments| {
+        let mut object = ServiceObject::new(&name);
+        for (i, property) in promoted.iter().enumerate() {
+            let value = arguments.get(&Key::Int(i64::try_from(i).unwrap())).cloned();
+            object = object.with_property(property, value.unwrap_or_default());
+        }
+        Ok(object.into_value())
+    })
+}
+
 fn fixtures() -> Arc<ClassRegistry> {
     let mut r = ClassRegistry::new();
-    r.add_class(ClassMetadata::class(&c("Foo")));
+    r.add_class(promoting(&c("Foo"), &[]));
     r.add_class(
-        ClassMetadata::class(&c("AutowireInlineAttributesBar")).with_method(ctor(vec![
+        promoting(&c("AutowireInlineAttributesBar"), &[]).with_method(ctor(vec![
             ParameterMetadata::new("foo", Some(&c("Foo"))),
             ParameterMetadata::new("someString", Some("string")),
         ])),
     );
     let new_foo = Value::Object(Arc::new(GenericObject::new(c("Foo"), PhpArray::new())));
     r.add_class(
-        ClassMetadata::class(&c("AutowireInlineAttributes1")).with_method(ctor(vec![inlined(
+        promoting(&c("AutowireInlineAttributes1"), &["inlined"]).with_method(ctor(vec![inlined(
             "AutowireInlineAttributesBar",
             autowire_inline(php_array![
                 0 => c("AutowireInlineAttributesBar"),
-                1 => php_array!["$someString" => "testString", "$foo" => new_foo],
+                1 => php_array!["$someString" => "testString", "$foo" => new_foo.clone()],
+            ]),
+        )])),
+    );
+    r.add_class(
+        promoting(&c("AutowireInlineAttributes2"), &["inlined", "bar"]).with_method(ctor(vec![
+            inlined(
+                "AutowireInlineAttributesBar",
+                autowire_inline(php_array![
+                    0 => c("AutowireInlineAttributesBar"),
+                    1 => php_array![0 => new_foo, 1 => "testString"],
+                ]),
+            ),
+            ParameterMetadata::new("bar", Some("int")),
+        ])),
+    );
+    r.add_class(
+        promoting(&c("AutowireInlineAttributes3"), &["inlined"]).with_method(ctor(vec![inlined(
+            "AutowireInlineAttributes2",
+            autowire_inline(php_array![
+                "parent" => "autowire_inline2",
+                "arguments" => php_array!["index_1" => 345],
             ]),
         )])),
     );
@@ -154,4 +190,76 @@ fn testNestedAttribute() {
         Some(c("Foo")),
         class(".autowire_inline.nested_autowire_inline.2")
     );
+}
+
+/// `$container->get($id)`.
+fn get(container: &mut ContainerBuilder, id: &str) -> Value {
+    container
+        .get(id, InvalidBehavior::Exception)
+        .unwrap()
+        .unwrap()
+}
+
+/// `$object->$name` of a fixture object.
+fn property(object: &Value, name: &str) -> Value {
+    downcast::<ServiceObject>(object)
+        .unwrap()
+        .property(name)
+        .unwrap()
+}
+
+#[test]
+fn testAttribute() {
+    let mut container = container();
+    container
+        .register(&c("Foo"), Some(&c("Foo")))
+        .unwrap()
+        .set_autowired(true);
+
+    container
+        .register("autowire_inline1", Some(&c("AutowireInlineAttributes1")))
+        .unwrap()
+        .set_autowired(true);
+
+    container
+        .register("autowire_inline2", Some(&c("AutowireInlineAttributes2")))
+        .unwrap()
+        .set_argument(1, 234)
+        .set_autowired(true);
+
+    container
+        .register("autowire_inline3", Some(&c("AutowireInlineAttributes3")))
+        .unwrap()
+        .set_autowired(true);
+
+    ResolveAutowireInlineAttributesPass::new()
+        .process(&mut container)
+        .unwrap();
+    ResolveChildDefinitionsPass::new()
+        .process(&mut container)
+        .unwrap();
+    ResolveNamedArgumentsPass::new()
+        .process(&mut container)
+        .unwrap();
+    AutowirePass::default().process(&mut container).unwrap();
+
+    let a = get(&mut container, "autowire_inline1");
+    assert_eq!(
+        c("AutowireInlineAttributes1"),
+        a.as_object().unwrap().class()
+    );
+
+    let a = get(&mut container, "autowire_inline2");
+    assert_eq!(
+        c("AutowireInlineAttributes2"),
+        a.as_object().unwrap().class()
+    );
+
+    let a = get(&mut container, "autowire_inline3");
+    let inlined = property(&a, "inlined");
+    assert_eq!(
+        c("AutowireInlineAttributes2"),
+        inlined.as_object().unwrap().class()
+    );
+    assert!(Value::Int(345).identical(&property(&inlined, "bar")));
 }

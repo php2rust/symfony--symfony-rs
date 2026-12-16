@@ -8,10 +8,9 @@
 //! the anonymous services' hash. Tests skip, with a note, when
 //! `upstream/` is not fetched.
 //!
-//! Not ported, by reason:
-//!
-//! - needs `PhpDumper` (not ported): testConfigServices,
-//!   testConfigServiceClosure, testNamedClosure
+//! n/a: testConfigServices, testConfigServiceClosure and testNamedClosure
+//! only compare the PHP text that `PhpDumper` writes; the Rust emitter
+//! replaces `PhpDumper` (owner, December 16).
 //!
 //! Upstream: symfony/dependency-injection Tests/Loader/PhpFileLoaderTest.php
 #![allow(non_snake_case, clippy::unwrap_used, clippy::too_many_lines)]

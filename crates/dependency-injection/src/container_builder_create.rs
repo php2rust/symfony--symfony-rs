@@ -146,7 +146,11 @@ impl ContainerBuilder {
         }
         // the initializer of a lazy proxy, which the builder already shares
         let proxied = definition.is_lazy() && !from_callable && !try_proxy;
-        if definition.is_lazy() && !from_callable {
+        let real_service = self
+            .proxy_instantiator
+            .as_ref()
+            .is_some_and(|instantiator| instantiator.creates_real_service());
+        if definition.is_lazy() && !from_callable && !real_service {
             if !try_proxy {
                 // the proxy's initializer: the real service
             } else if let Some(shared) = self.shared.clone() {
@@ -318,6 +322,7 @@ impl ContainerBuilder {
         {
             for (name, value) in properties.iter() {
                 set_property(
+                    &self.classes,
                     &service,
                     &String::from_utf8_lossy(&name.bytes()),
                     value.clone(),
@@ -431,6 +436,29 @@ impl ContainerBuilder {
         })
     }
 
+    /// The shared builder a lazy closure resolves its target through.
+    fn shared_for_lazy_closure(&self) -> Result<std::sync::Weak<std::sync::Mutex<Self>>> {
+        self.shared.clone().ok_or_else(|| {
+            object_creation_error("Creating a lazy closure of a builder that is not shared")
+        })
+    }
+
+    /// `LazyClosure::getCode($initializer, $callable, $class, $this, $id)`,
+    /// evaluated: the lazy closure (`$class` is `Closure`) or the adapter
+    /// of the `$class` interface that calls `$callable` (`[$target,
+    /// $method]`, the target a reference or a definition). Its checks run
+    /// first; creating the value needs a shared builder.
+    pub fn lazy_closure(
+        &mut self,
+        callable: &PhpArray,
+        class: &str,
+        id: Option<&str>,
+    ) -> Result<Value> {
+        let target = callable.get(&Key::Int(0)).cloned().unwrap_or_default();
+        let method = callable.get(&Key::Int(1)).map_or_default(text);
+        self.lazy_closure_service(class, id, lazy::LazyCallable { target, method })
+    }
+
     /// `LazyClosure::getCode()` for a `Closure::fromCallable()` service of
     /// `class` (`Closure`: a closure; else an adapter of that interface),
     /// evaluated as `createService()` does.
@@ -440,11 +468,6 @@ impl ContainerBuilder {
         id: Option<&str>,
         callable: lazy::LazyCallable,
     ) -> Result<Value> {
-        let Some(shared) = self.shared.clone() else {
-            return Err(object_creation_error(
-                "Creating a lazy closure of a builder that is not shared",
-            ));
-        };
         let for_id = id.map_or_else(String::new, |id| format!(" for service \"{id}\""));
         if class == "Closure" {
             let target_class = if let Some(reference) = Reference::from_value(&callable.target) {
@@ -466,7 +489,10 @@ impl ContainerBuilder {
                     "Cannot create lazy closure{for_id} because its corresponding callable is invalid."
                 )));
             }
-            return Ok(lazy::lazy_closure(shared, callable));
+            return Ok(lazy::lazy_closure(
+                self.shared_for_lazy_closure()?,
+                callable,
+            ));
         }
         let reflected = self.get_reflection_class(Some(class), false)?;
         let Some(interface) = reflected.filter(|r| r.kind == ClassKind::Interface) else {
@@ -496,7 +522,7 @@ impl ContainerBuilder {
             ))
         })?;
         Ok(lazy::lazy_adapter(
-            shared,
+            self.shared_for_lazy_closure()?,
             &interface.name,
             interfaces,
             method,

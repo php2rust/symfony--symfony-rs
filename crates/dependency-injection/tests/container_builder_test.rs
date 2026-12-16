@@ -24,13 +24,11 @@
 //!   testGetEvictsSharedServiceWhenPropertyInjectionFails;
 //! - needs lazy proxies or `Closure::fromCallable()` of a static method
 //!   or adapting a callable to an interface:
-//!   testCreateProxyWithRealServiceInstantiator, testCreateLazyProxy,
+//!   testCreateLazyProxy,
 //!   testCreateLazyProxyForInlineDefinition, testClosureProxy,
 //!   testClosureProxyWithStaticMethod, testLazyClosure;
 //! - not ported yet (it creates services): testAlmostCircular;
-//! - needs `EnvClosure` objects (autowired `#[Autowire(env: ...)]` closures):
-//!   testEnvClosureAutowire, testEnvClosureAutowireRefreshesAcrossEnvCacheReset;
-//! - needs lazy proxies: testLazyWither, testProxyAndInheritance;
+//! - needs lazy proxies: testLazyWither;
 //! - needs a `Definition` subclass (`CustomDefinition extends Definition`):
 //!   testResolveServicesWithCustomDefinitionClass;
 //! - needs env var processors that are services while the builder
@@ -67,7 +65,7 @@ use symfony_dependency_injection::argument::{
 };
 use symfony_dependency_injection::class_metadata::{
     AttributeMetadata, ClassKind, ClassMetadata, ClassRegistry, FunctionMetadata, Implementation,
-    MethodMetadata, ParameterMetadata, Reflector,
+    MethodMetadata, ParameterMetadata, PropertyMetadata, Reflector,
 };
 use symfony_dependency_injection::closure::Closure;
 use symfony_dependency_injection::compiler::{CompilerPassInterface, Pass, PassType};
@@ -2291,7 +2289,13 @@ fn create_fixtures(statics: &Arc<Statics>) -> Arc<ClassRegistry> {
             .with_method(static_method("failToConfigure", move |_| {
                 attempts_static.attempts.fetch_add(1, Ordering::SeqCst);
                 Err(runtime_exception("Configuration failed."))
-            })),
+            }))
+            .with_property(PropertyMetadata {
+                name: "count".to_owned(),
+                type_: Some("int".to_owned()),
+                default: Some(Value::from(0)),
+                ..PropertyMetadata::default()
+            }),
     );
     registry.add_class(
         ClassMetadata::class(&format!("{TESTS_NS}WitherFailingSetup"))
@@ -2417,6 +2421,28 @@ fn testCreateService() {
         instance_of(&get(&mut builder, "foo2"), "Bar\\FooClass"),
         "->createService() replaces parameters in the file provided by the service definition"
     );
+}
+
+#[test]
+fn testCreateProxyWithRealServiceInstantiator() {
+    let (mut builder, _) = creating_builder();
+    builder.set_proxy_instantiator(Arc::new(
+        symfony_dependency_injection::lazy_proxy::RealServiceInstantiator,
+    ));
+
+    builder
+        .register("foo1", Some("Bar\\FooClass"))
+        .unwrap()
+        .set_file(Some("Fixtures/includes/foo.php"));
+    builder.get_definition("foo1").unwrap().set_lazy(true);
+
+    let foo1 = get(&mut builder, "foo1");
+
+    assert!(
+        foo1.identical(&get(&mut builder, "foo1")),
+        "The same proxy is retrieved on multiple subsequent calls"
+    );
+    assert_eq!("Bar\\FooClass", foo1.as_object().unwrap().class());
 }
 
 /// `$builder`, shared as a kernel holds it: lazy arguments resolve
@@ -2898,6 +2924,28 @@ fn testGetEvictsSharedServiceWhenMethodCallFails() {
 }
 
 #[test]
+fn testGetEvictsSharedServiceWhenPropertyInjectionFails() {
+    let (mut builder, _) = creating_builder();
+    builder
+        .register("foo", Some(&format!("{TESTS_NS}FailingSetupService")))
+        .unwrap()
+        .set_property("count", "not-a-number");
+
+    let first = get_err(&mut builder, "foo");
+    assert_eq!(
+        "TypeError",
+        first.class(),
+        "->get() should throw when injecting a property fails"
+    );
+    let second = get_err(&mut builder, "foo");
+    assert_eq!(
+        "TypeError",
+        second.class(),
+        "->get() should throw again instead of returning a partially-configured service"
+    );
+}
+
+#[test]
 fn testGetEvictsSharedServiceWhenConfiguratorIsNotACallable() {
     let (mut builder, _) = creating_builder();
     builder
@@ -3086,6 +3134,175 @@ fn testClosureProxy() {
         &call_method(&proxy, "theMethod", &[]).unwrap(),
         "Foo"
     ));
+}
+
+#[test]
+fn testClosureProxyWithStaticMethod() {
+    const MY_CALLABLE: &str =
+        "Symfony\\Component\\DependencyInjection\\Tests\\Compiler\\MyCallable";
+    let mut registry = ClassRegistry::new();
+    registry.add_class(
+        ClassMetadata::interface("SingleMethodInterface")
+            .with_method(MethodMetadata::public("theMethod")),
+    );
+    registry.add_class(
+        ClassMetadata::class(MY_CALLABLE)
+            .with_method(MethodMetadata::public("__invoke"))
+            .with_method(static_method("theMethodImpl", |_| Ok(Value::Int(124)))),
+    );
+    let mut builder = ContainerBuilder::new();
+    builder.set_class_registry(Arc::new(registry));
+    builder
+        .register("closure_proxy", Some("SingleMethodInterface"))
+        .unwrap()
+        .set_public(true)
+        .set_factory(PhpArray::list([
+            Value::from("Closure"),
+            Value::from("fromCallable"),
+        ]))
+        .set_arguments(PhpArray::list([Value::Array(PhpArray::list([
+            Value::from(MY_CALLABLE),
+            Value::from("theMethodImpl"),
+        ]))]));
+    builder.compile(false).unwrap();
+    let builder = shared_builder(builder);
+
+    let proxy = get(&mut builder.lock().unwrap(), "closure_proxy");
+    assert!(instance_of(&proxy, "SingleMethodInterface"));
+    let proxy = get(&mut builder.lock().unwrap(), "closure_proxy");
+    assert!(Value::Int(124).identical(&call_method(&proxy, "theMethod", &[]).unwrap()));
+}
+
+/// The classes of `Fixtures/ProxyAndInheritance`.
+fn proxy_and_inheritance_classes() -> Arc<ClassRegistry> {
+    const NS: &str =
+        "Symfony\\Component\\DependencyInjection\\Tests\\Fixtures\\ProxyAndInheritance\\";
+    let application = format!("{NS}Application");
+    let foo = format!("{NS}Foo");
+    // `new Application($foo, $name = 'my-app')`, as `$class`
+    let new_application = |class: String| {
+        move |args: &PhpArray| {
+            let name = args
+                .get(&Key::Int(1))
+                .cloned()
+                .unwrap_or_else(|| Value::from("my-app"));
+            Ok(ServiceObject::new(class.as_str())
+                .with_property("foo", args.get(&Key::Int(0)).cloned().unwrap_or_default())
+                .with_property("name", name)
+                .method("getName", |this, _| {
+                    Ok(this.property("name").unwrap_or_default())
+                })
+                .into_value())
+        }
+    };
+    let mut registry = ClassRegistry::new();
+    registry.add_class(
+        ClassMetadata::class(&application)
+            .with_method(MethodMetadata::public("__construct").with_parameters(vec![
+                ParameterMetadata::new("foo", Some(&foo)),
+                ParameterMetadata::new("name", Some("string")).with_default(Value::from("my-app")),
+            ]))
+            .with_method(MethodMetadata::public("getName"))
+            .with_constructor(new_application(application.clone())),
+    );
+    registry.add_class(
+        ClassMetadata::class(&format!("{NS}RepackedApplication"))
+            .with_parent(&application)
+            .with_constructor(new_application(format!("{NS}RepackedApplication"))),
+    );
+    let mut lazy = ParameterMetadata::new("application", Some(&application));
+    lazy.attributes.push(AttributeMetadata {
+        class: "Symfony\\Component\\DependencyInjection\\Attribute\\Autowire".to_owned(),
+        arguments: php_value::php_array!["lazy" => true],
+    });
+    let foo_class = foo.clone();
+    registry.add_class(
+        ClassMetadata::class(&foo)
+            .with_method(MethodMetadata::public("__construct").with_parameters(vec![lazy]))
+            .with_method(MethodMetadata::public("getApplicationName"))
+            .with_constructor(move |args| {
+                Ok(ServiceObject::new(foo_class.as_str())
+                    .with_property(
+                        "application",
+                        args.get(&Key::Int(0)).cloned().unwrap_or_default(),
+                    )
+                    .method("getApplicationName", |this, _| {
+                        call_method(
+                            &this.property("application").unwrap_or_default(),
+                            "getName",
+                            &[],
+                        )
+                    })
+                    .into_value())
+            }),
+    );
+    Arc::new(registry)
+}
+
+#[test]
+fn testProxyAndInheritance() {
+    use symfony_dependency_injection::loader::configurator::ContainerConfigurator;
+    use symfony_dependency_injection::loader::{PhpFileLoader, shared};
+
+    const NS: &str =
+        "Symfony\\Component\\DependencyInjection\\Tests\\Fixtures\\ProxyAndInheritance\\";
+    let Some(fixtures) = crate::loader_support::fixtures() else {
+        return;
+    };
+    let tests = fixtures.trim_end_matches("/Fixtures").to_owned();
+    let mut builder = ContainerBuilder::new();
+    builder.set_class_registry(proxy_and_inheritance_classes());
+    let container = shared(builder);
+    container
+        .lock()
+        .unwrap()
+        .set_shared(Arc::downgrade(&container));
+
+    let php_loader = PhpFileLoader::new(
+        container.clone(),
+        Arc::new(symfony_config::FileLocator::new(Vec::<String>::new())),
+        None,
+        false,
+    );
+    let configurator = ContainerConfigurator::new(
+        container.clone(),
+        php_loader,
+        &tests,
+        &format!("{tests}/ContainerBuilderTest.php"),
+        None,
+    );
+
+    let services = configurator.services().unwrap();
+    services
+        .defaults()
+        .autowire(true)
+        .unwrap()
+        .autoconfigure(true)
+        .unwrap()
+        .public()
+        .unwrap()
+        .load(NS, &format!("{fixtures}/ProxyAndInheritance/*"))
+        .unwrap();
+
+    services
+        .set(
+            Some(&format!("{NS}Application")),
+            Some(&format!("{NS}RepackedApplication")),
+        )
+        .unwrap();
+    drop(services);
+
+    container.lock().unwrap().compile(true).unwrap();
+
+    let foo = container
+        .lock()
+        .unwrap()
+        .get(&format!("{NS}Foo"), InvalidBehavior::Exception)
+        .unwrap()
+        .unwrap();
+    assert!(
+        Value::from("my-app").identical(&call_method(&foo, "getApplicationName", &[]).unwrap())
+    );
 }
 
 #[test]
@@ -4247,5 +4464,276 @@ fn testWither() {
 fn testWitherWithStaticReturnType() {
     assert_wither(
         "Symfony\\Component\\DependencyInjection\\Tests\\Fixtures\\WitherStaticReturnType",
+    );
+}
+
+/// `$_ENV`, which a test can change.
+#[derive(Clone, Default)]
+struct MutableEnv(Arc<std::sync::Mutex<HashMap<String, String>>>);
+
+impl MutableEnv {
+    fn set(&self, name: &str, value: &str) {
+        self.0
+            .lock()
+            .unwrap()
+            .insert(name.to_owned(), value.to_owned());
+    }
+}
+
+impl EnvVarResolver for MutableEnv {
+    fn get_env(
+        &self,
+        prefix: &str,
+        name: &str,
+        parameters: &ParameterBag,
+        _get_env: &mut dyn FnMut(&str) -> Result<Value>,
+    ) -> Result<Value> {
+        assert_eq!("", prefix, "the fixture reads plain names only");
+        if let Some(value) = self.0.lock().unwrap().get(name) {
+            return Ok(Value::from(value.as_str()));
+        }
+        let default = format!("env({name})");
+        if !parameters.has(&default) {
+            return Err(Error::env_not_found(format!(
+                "Environment variable not found: \"{name}\"."
+            )));
+        }
+        parameters.get(&default)
+    }
+}
+
+/// A class whose constructor sets the promoted public properties
+/// `parameters` (name, type, `#[Autowire]` arguments, default).
+fn env_consumer(
+    class: &str,
+    parameters: &[(&'static str, &str, PhpArray, Option<Value>)],
+) -> ClassMetadata {
+    let mut constructor = MethodMetadata::public("__construct");
+    let mut names: Vec<(&'static str, Option<Value>)> = Vec::new();
+    let mut list = Vec::new();
+    for (name, type_, autowire, default) in parameters {
+        let mut parameter = ParameterMetadata::new(name, Some(type_));
+        if let Some(default) = default {
+            parameter = parameter.with_default(default.clone());
+        }
+        parameter.attributes.push(AttributeMetadata {
+            class: "Symfony\\Component\\DependencyInjection\\Attribute\\Autowire".to_owned(),
+            arguments: autowire.clone(),
+        });
+        list.push(parameter);
+        names.push((name, default.clone()));
+    }
+    constructor = constructor.with_parameters(list);
+    let name = class.to_owned();
+    ClassMetadata::class(class)
+        .with_method(constructor)
+        .with_constructor(move |arguments| {
+            let mut object = ServiceObject::new(name.as_str());
+            for (i, (property, default)) in (0_i64..).zip(&names) {
+                let value = arguments
+                    .get(&Key::Int(i))
+                    .cloned()
+                    .or_else(|| default.clone())
+                    .unwrap_or_default();
+                object = object.with_property(property, value);
+            }
+            Ok(object.into_value())
+        })
+}
+
+/// `(string) $value` of an `EnvClosure`.
+fn env_closure_string(value: &Value) -> String {
+    let closure = symfony_dependency_injection::object::downcast::<
+        symfony_dependency_injection::argument::EnvClosure,
+    >(value)
+    .unwrap();
+    closure.to_string().unwrap().to_string_lossy().into_owned()
+}
+
+fn is_env_closure(value: &Value) -> bool {
+    instance_of(
+        value,
+        symfony_dependency_injection::argument::EnvClosure::CLASS,
+    )
+}
+
+#[test]
+fn testEnvClosureAutowire() {
+    const CONSUMER: &str =
+        "Symfony\\Component\\DependencyInjection\\Tests\\EnvClosureAutowireConsumer";
+    let mut registry = ClassRegistry::new();
+    registry.add_class(env_consumer(
+        CONSUMER,
+        &[
+            (
+                "getFoo",
+                "Closure",
+                php_value::php_array!["env" => "FOO"],
+                None,
+            ),
+            (
+                "getFooStringable",
+                "Stringable",
+                php_value::php_array!["env" => "FOO"],
+                None,
+            ),
+            (
+                "getMissingWithDefault",
+                "string|Stringable",
+                php_value::php_array!["env" => "MISSING"],
+                Some(Value::from("fallback")),
+            ),
+            (
+                "getDsn",
+                "?Stringable",
+                php_value::php_array!["redis://%env(HOST)%:%env(PORT)%"],
+                Some(Value::Null),
+            ),
+            (
+                "getDsnFromParam",
+                "?Stringable",
+                php_value::php_array!["%dsn_template%"],
+                Some(Value::Null),
+            ),
+        ],
+    ));
+    let mut container = ContainerBuilder::with_parameter_bag(
+        ParameterBag::env_placeholder(&PhpArray::new()).unwrap(),
+    );
+    container.set_class_registry(Arc::new(registry));
+    container.set_env_var_resolver(Arc::new(MutableEnv::default()));
+    container.set_parameter("env(FOO)", "foo").unwrap();
+    container.set_parameter("env(HOST)", "example.com").unwrap();
+    container.set_parameter("env(PORT)", "6379").unwrap();
+    container
+        .set_parameter("dsn_template", "redis://%env(HOST)%:%env(PORT)%")
+        .unwrap();
+
+    container
+        .register("consumer", Some(CONSUMER))
+        .unwrap()
+        .set_public(true)
+        .set_autowired(true);
+    let container = shared_builder(container);
+    container.lock().unwrap().compile(false).unwrap();
+
+    let consumer = container
+        .lock()
+        .unwrap()
+        .get("consumer", InvalidBehavior::Exception)
+        .unwrap()
+        .unwrap();
+    let property = |name: &str| {
+        symfony_dependency_injection::object::downcast::<ServiceObject>(&consumer)
+            .unwrap()
+            .property(name)
+            .unwrap_or_default()
+    };
+
+    let get_foo = property("getFoo");
+    assert!(instance_of(&get_foo, Closure::CLASS));
+    assert!(Value::from("foo").identical(&call_closure(&get_foo)));
+
+    assert!(is_env_closure(&property("getFooStringable")));
+    assert_eq!("foo", env_closure_string(&property("getFooStringable")));
+
+    assert!(is_env_closure(&property("getMissingWithDefault")));
+    assert_eq!(
+        "fallback",
+        env_closure_string(&property("getMissingWithDefault"))
+    );
+
+    assert!(is_env_closure(&property("getDsn")));
+    assert_eq!(
+        "redis://example.com:6379",
+        env_closure_string(&property("getDsn"))
+    );
+
+    assert!(is_env_closure(&property("getDsnFromParam")));
+    assert_eq!(
+        "redis://example.com:6379",
+        env_closure_string(&property("getDsnFromParam"))
+    );
+}
+
+#[test]
+fn testEnvClosureAutowireRefreshesAcrossEnvCacheReset() {
+    const CONSUMER: &str = "Symfony\\Component\\DependencyInjection\\Tests\\EnvRefreshConsumer";
+    let mut registry = ClassRegistry::new();
+    registry.add_class(env_consumer(
+        CONSUMER,
+        &[
+            (
+                "host",
+                "Closure",
+                php_value::php_array!["env" => "SYMFONY_TEST_HOST"],
+                None,
+            ),
+            (
+                "dsn",
+                "?Stringable",
+                php_value::php_array!["redis://%env(SYMFONY_TEST_HOST)%:%env(SYMFONY_TEST_PORT)%"],
+                Some(Value::Null),
+            ),
+            (
+                "dsnFromParam",
+                "?Stringable",
+                php_value::php_array!["%dsn_template%"],
+                Some(Value::Null),
+            ),
+        ],
+    ));
+    // $_ENV
+    let env = MutableEnv::default();
+    env.set("SYMFONY_TEST_HOST", "host-1");
+    env.set("SYMFONY_TEST_PORT", "6379");
+
+    let mut container = ContainerBuilder::with_parameter_bag(
+        ParameterBag::env_placeholder(&PhpArray::new()).unwrap(),
+    );
+    container.set_class_registry(Arc::new(registry));
+    container.set_env_var_resolver(Arc::new(env.clone()));
+    container
+        .set_parameter(
+            "dsn_template",
+            "redis://%env(SYMFONY_TEST_HOST)%:%env(SYMFONY_TEST_PORT)%",
+        )
+        .unwrap();
+    container
+        .register("consumer", Some(CONSUMER))
+        .unwrap()
+        .set_public(true)
+        .set_autowired(true);
+    let container = shared_builder(container);
+    container.lock().unwrap().compile(true).unwrap();
+
+    let consumer = container
+        .lock()
+        .unwrap()
+        .get("consumer", InvalidBehavior::Exception)
+        .unwrap()
+        .unwrap();
+    let property = |name: &str| {
+        symfony_dependency_injection::object::downcast::<ServiceObject>(&consumer)
+            .unwrap()
+            .property(name)
+            .unwrap_or_default()
+    };
+
+    assert!(Value::from("host-1").identical(&call_closure(&property("host"))));
+    assert_eq!("redis://host-1:6379", env_closure_string(&property("dsn")));
+    assert_eq!(
+        "redis://host-1:6379",
+        env_closure_string(&property("dsnFromParam"))
+    );
+
+    env.set("SYMFONY_TEST_HOST", "host-2");
+    container.lock().unwrap().reset_env_cache();
+
+    assert!(Value::from("host-2").identical(&call_closure(&property("host"))));
+    assert_eq!("redis://host-2:6379", env_closure_string(&property("dsn")));
+    assert_eq!(
+        "redis://host-2:6379",
+        env_closure_string(&property("dsnFromParam"))
     );
 }

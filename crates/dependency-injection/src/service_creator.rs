@@ -309,6 +309,32 @@ impl ServiceCreator {
         Ok(Value::new_object(Closure::from_callable(callable, call)))
     }
 
+    /// `$service->$name = $value`, checked against the property's
+    /// declared type: see [`set_property`].
+    pub fn set_property(&self, service: &Value, name: &str, value: Value) -> Result<()> {
+        set_property(&self.classes, service, name, value)
+    }
+
+    /// `eval(LazyClosure::getCode(...))` of a compiled container: see
+    /// [`evaluate_code`](crate::argument::lazy_closure::evaluate_code).
+    pub fn lazy_closure_code(
+        &self,
+        class: &str,
+        target_class: Option<&str>,
+        method: &str,
+        id: Option<&str>,
+        initializer: impl Fn() -> Result<Value> + Send + 'static,
+    ) -> Result<Value> {
+        crate::argument::lazy_closure::evaluate_code(
+            &self.classes,
+            class,
+            target_class,
+            method,
+            id,
+            initializer,
+        )
+    }
+
     /// `$class::$method(...$arguments)`.
     pub fn call_static(&self, class: &str, method: &str, arguments: &PhpArray) -> Result<Value> {
         let class = class.trim_start_matches('\\');
@@ -334,6 +360,16 @@ impl ServiceCreator {
     pub fn call_function(&self, name: &str, arguments: &PhpArray) -> Result<Value> {
         let name = name.trim_start_matches('\\');
         let Some(function) = self.classes.function(name) else {
+            if name.eq_ignore_ascii_case("current") {
+                // PHP's own `current($array)`, the factory of a lazy
+                // `#[Autowire]` value: the first element, or false
+                return Ok(match arguments.values().next() {
+                    Some(Value::Array(array)) => {
+                        array.values().next().cloned().unwrap_or(Value::Bool(false))
+                    }
+                    _ => Value::Bool(false),
+                });
+            }
             return Err(php_error(format!("Call to undefined function {name}()")));
         };
         match &function.implementation {
@@ -434,7 +470,23 @@ pub fn instantiate(
             "Creating an instance of \"{class}\" (its constructor)"
         )));
     }
+    Ok(new_instance_without_constructor(reflected))
+}
+
+/// `newInstanceWithoutConstructor()`: an object of the class with its
+/// property defaults. The static methods the metadata implements can be
+/// called on it too (`$object->staticMethod()`).
+pub fn new_instance_without_constructor(reflected: &ClassMetadata) -> Value {
     let mut object = ServiceObject::new(reflected.name.clone());
+    for method in &reflected.methods {
+        if method.is_static
+            && let Some(implementation) = method.implementation.clone()
+        {
+            object = object.method(method.name.clone(), move |_, arguments| {
+                implementation.call(&PhpArray::list(arguments.to_vec()))
+            });
+        }
+    }
     for interface in reflected.parent.iter().chain(&reflected.interfaces) {
         object = object.implements(interface.trim_start_matches('\\'));
     }
@@ -446,13 +498,20 @@ pub fn instantiate(
             object.set_property(&property.name, default.clone());
         }
     }
-    Ok(object.into_value())
+    object.into_value()
 }
 
 /// `$service->$name = $value`.
-pub fn set_property(service: &Value, name: &str, value: Value) -> Result<()> {
+pub fn set_property(
+    classes: &ClassRegistry,
+    service: &Value,
+    name: &str,
+    value: Value,
+) -> Result<()> {
     match crate::object::downcast::<ServiceObject>(service) {
         Some(object) => {
+            let value =
+                crate::typed_property::coerce_property_value(classes, object.class(), name, value)?;
             object.set_property(name, value);
             Ok(())
         }

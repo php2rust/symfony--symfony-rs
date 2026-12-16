@@ -2,21 +2,21 @@
 Tests/AbstractKernelTest.php	AbstractKernelTest::testBootBuildsAndCachesContainer	ported	crates/dependency-injection/tests/abstract_kernel_test.rs::testBootBuildsAndCachesContainer
 Tests/AbstractKernelTest.php	AbstractKernelTest::testBootIsIdempotent	ported	crates/dependency-injection/tests/abstract_kernel_test.rs::testBootIsIdempotent
 Tests/AbstractKernelTest.php	AbstractKernelTest::testBootSetsContainerOnBundles	ported	crates/dependency-injection/tests/abstract_kernel_test.rs::testBootSetsContainerOnBundles
-Tests/AbstractKernelTest.php	AbstractKernelTest::testBootThrowsAgainWhenRebuildingStaleContainerFails	pending	
+Tests/AbstractKernelTest.php	AbstractKernelTest::testBootThrowsAgainWhenRebuildingStaleContainerFails	n/a: checks the container and bundle cache files PHP writes to disk; the Rust kernel keeps the container in memory (owner, December 16)	
 Tests/AbstractKernelTest.php	AbstractKernelTest::testBuildHookIsCalled	ported	crates/dependency-injection/tests/abstract_kernel_test.rs::testBuildHookIsCalled
-Tests/AbstractKernelTest.php	AbstractKernelTest::testBundleAsCompilerPass	pending	
-Tests/AbstractKernelTest.php	AbstractKernelTest::testBundleCacheIsNotUsedInDebugWhenNotFresh	pending	
-Tests/AbstractKernelTest.php	AbstractKernelTest::testBundleCacheIsNotUsedInDebugWhenTheContainerIsStale	pending	
-Tests/AbstractKernelTest.php	AbstractKernelTest::testBundleCacheIsUsedInDebugWhenFresh	pending	
-Tests/AbstractKernelTest.php	AbstractKernelTest::testBundleCacheIsUsedInNoDebug	pending	
-Tests/AbstractKernelTest.php	AbstractKernelTest::testBundleCacheStaysPopulatedWhenContainerIsRebuilt	pending	
+Tests/AbstractKernelTest.php	AbstractKernelTest::testBundleAsCompilerPass	ported	crates/dependency-injection/tests/abstract_kernel_test.rs::testBundleAsCompilerPass
+Tests/AbstractKernelTest.php	AbstractKernelTest::testBundleCacheIsNotUsedInDebugWhenNotFresh	n/a: checks the container and bundle cache files PHP writes to disk; the Rust kernel keeps the container in memory (owner, December 16)	
+Tests/AbstractKernelTest.php	AbstractKernelTest::testBundleCacheIsNotUsedInDebugWhenTheContainerIsStale	n/a: checks the container and bundle cache files PHP writes to disk; the Rust kernel keeps the container in memory (owner, December 16)	
+Tests/AbstractKernelTest.php	AbstractKernelTest::testBundleCacheIsUsedInDebugWhenFresh	n/a: checks the container and bundle cache files PHP writes to disk; the Rust kernel keeps the container in memory (owner, December 16)	
+Tests/AbstractKernelTest.php	AbstractKernelTest::testBundleCacheIsUsedInNoDebug	n/a: checks the container and bundle cache files PHP writes to disk; the Rust kernel keeps the container in memory (owner, December 16)	
+Tests/AbstractKernelTest.php	AbstractKernelTest::testBundleCacheStaysPopulatedWhenContainerIsRebuilt	n/a: checks the container and bundle cache files PHP writes to disk; the Rust kernel keeps the container in memory (owner, December 16)	
 Tests/AbstractKernelTest.php	AbstractKernelTest::testBundleExtensionIsLoadedWithoutExplicitConfig	ported	crates/dependency-injection/tests/abstract_kernel_test.rs::testBundleExtensionIsLoadedWithoutExplicitConfig
 Tests/AbstractKernelTest.php	AbstractKernelTest::testBundleExtensionIsRegistered	ported	crates/dependency-injection/tests/abstract_kernel_test.rs::testBundleExtensionIsRegistered
 Tests/AbstractKernelTest.php	AbstractKernelTest::testBundleKernelParameters	ported	crates/dependency-injection/tests/abstract_kernel_test.rs::testBundleKernelParameters
 Tests/AbstractKernelTest.php	AbstractKernelTest::testClone	ported	crates/dependency-injection/tests/abstract_kernel_test.rs::testClone
 Tests/AbstractKernelTest.php	AbstractKernelTest::testConfigureContainerHook	ported	crates/dependency-injection/tests/abstract_kernel_test.rs::testConfigureContainerHook
 Tests/AbstractKernelTest.php	AbstractKernelTest::testContainerClassValidity	ported	crates/dependency-injection/tests/abstract_kernel_test.rs::testContainerClassValidity
-Tests/AbstractKernelTest.php	AbstractKernelTest::testContainerIsCachedOnDisk	pending	
+Tests/AbstractKernelTest.php	AbstractKernelTest::testContainerIsCachedOnDisk	n/a: checks the container and bundle cache files PHP writes to disk; the Rust kernel keeps the container in memory (owner, December 16)	
 Tests/AbstractKernelTest.php	AbstractKernelTest::testDefaultContainerConfigurationLoadsServicesYaml	ported	crates/dependency-injection/tests/abstract_kernel_test.rs::testDefaultContainerConfigurationLoadsServicesYaml
 Tests/AbstractKernelTest.php	AbstractKernelTest::testDuplicateBundleNameThrows	ported	crates/dependency-injection/tests/abstract_kernel_test.rs::testDuplicateBundleNameThrows
 Tests/AbstractKernelTest.php	AbstractKernelTest::testEmptyEnvironmentThrows	ported	crates/dependency-injection/tests/abstract_kernel_test.rs::testEmptyEnvironmentThrows
@@ -40,7 +40,7 @@ Tests/AbstractKernelTest.php	AbstractKernelTest::testRequiredBundleSelfReference
 Tests/AbstractKernelTest.php	AbstractKernelTest::testSerialize	ported	crates/dependency-injection/tests/abstract_kernel_test.rs::testSerialize
 Tests/AbstractKernelTest.php	AbstractKernelTest::testShutdownCallsShutdownOnBundles	ported	crates/dependency-injection/tests/abstract_kernel_test.rs::testShutdownCallsShutdownOnBundles
 Tests/AbstractKernelTest.php	AbstractKernelTest::testShutdownClearsContainer	ported	crates/dependency-injection/tests/abstract_kernel_test.rs::testShutdownClearsContainer
-Tests/AbstractKernelTest.php	AbstractKernelTest::testShutdownDoesNotCollectCycles	pending	
+Tests/AbstractKernelTest.php	AbstractKernelTest::testShutdownDoesNotCollectCycles	n/a: checks PHP's cycle collector (gc_collect_cycles); Rust has no cycle collector (owner, December 16)	
 Tests/AbstractKernelTest.php	AbstractKernelTest::testTwoRequiredBundlesWithSameChild	ported	crates/dependency-injection/tests/abstract_kernel_test.rs::testTwoRequiredBundlesWithSameChild
 Tests/AliasTest.php	AliasTest::testCanConstructANonPublicAlias	ported	crates/dependency-injection/tests/alias_test.rs::testCanConstructANonPublicAlias
 Tests/AliasTest.php	AliasTest::testCanConstructAPrivateAlias	ported	crates/dependency-injection/tests/alias_test.rs::testCanConstructAPrivateAlias
@@ -50,15 +50,15 @@ Tests/AliasTest.php	AliasTest::testCannotDeprecateWithAnInvalidTemplate	ported	c
 Tests/AliasTest.php	AliasTest::testConstructor	ported	crates/dependency-injection/tests/alias_test.rs::testConstructor
 Tests/AliasTest.php	AliasTest::testReturnsCorrectDeprecation	ported	crates/dependency-injection/tests/alias_test.rs::testReturnsCorrectDeprecation
 Tests/Argument/AbstractArgumentTest.php	AbstractArgumentTest::testAbstractArgumentGetters	ported	crates/dependency-injection/tests/abstract_argument_test.rs::testAbstractArgumentGetters
-Tests/Argument/EnvClosureArgumentTest.php	EnvClosureArgumentTest::testSerializationWithDefault	pending	
-Tests/Argument/EnvClosureArgumentTest.php	EnvClosureArgumentTest::testSerializationWithoutDefault	pending	
-Tests/Argument/LazyClosureTest.php	LazyClosureTest::testLazyClosureWithNeverReturnType	pending	
-Tests/Argument/LazyClosureTest.php	LazyClosureTest::testLazyClosureWithStaticInNullableOrUnionReturnType	pending	
-Tests/Argument/LazyClosureTest.php	LazyClosureTest::testLazyClosureWithStaticMethod	pending	
-Tests/Argument/LazyClosureTest.php	LazyClosureTest::testMagicGetThrows	pending	
-Tests/Argument/LazyClosureTest.php	LazyClosureTest::testThrowsOnNonFunctionalInterface	pending	
-Tests/Argument/LazyClosureTest.php	LazyClosureTest::testThrowsOnUnknownMethodInInterface	pending	
-Tests/Argument/LazyClosureTest.php	LazyClosureTest::testThrowsWhenNotUsingInterface	pending	
+Tests/Argument/EnvClosureArgumentTest.php	EnvClosureArgumentTest::testSerializationWithDefault	ported	crates/dependency-injection/tests/env_closure_argument_test.rs::testSerializationWithDefault
+Tests/Argument/EnvClosureArgumentTest.php	EnvClosureArgumentTest::testSerializationWithoutDefault	ported	crates/dependency-injection/tests/env_closure_argument_test.rs::testSerializationWithoutDefault
+Tests/Argument/LazyClosureTest.php	LazyClosureTest::testLazyClosureWithNeverReturnType	ported	fixtures/php-dumper/tests/lazy_closure_test.rs::testLazyClosureWithNeverReturnType
+Tests/Argument/LazyClosureTest.php	LazyClosureTest::testLazyClosureWithStaticInNullableOrUnionReturnType	ported	fixtures/php-dumper/tests/lazy_closure_test.rs::testLazyClosureWithStaticInNullableOrUnionReturnType
+Tests/Argument/LazyClosureTest.php	LazyClosureTest::testLazyClosureWithStaticMethod	ported	fixtures/php-dumper/tests/lazy_closure_test.rs::testLazyClosureWithStaticMethod
+Tests/Argument/LazyClosureTest.php	LazyClosureTest::testMagicGetThrows	ported	crates/dependency-injection/tests/lazy_closure_test.rs::testMagicGetThrows
+Tests/Argument/LazyClosureTest.php	LazyClosureTest::testThrowsOnNonFunctionalInterface	ported	crates/dependency-injection/tests/lazy_closure_test.rs::testThrowsOnNonFunctionalInterface
+Tests/Argument/LazyClosureTest.php	LazyClosureTest::testThrowsOnUnknownMethodInInterface	ported	crates/dependency-injection/tests/lazy_closure_test.rs::testThrowsOnUnknownMethodInInterface
+Tests/Argument/LazyClosureTest.php	LazyClosureTest::testThrowsWhenNotUsingInterface	ported	crates/dependency-injection/tests/lazy_closure_test.rs::testThrowsWhenNotUsingInterface
 Tests/Argument/RewindableGeneratorTest.php	RewindableGeneratorTest::testCountUsesProvidedValue	ported	crates/dependency-injection/tests/rewindable_generator_test.rs::testCountUsesProvidedValue
 Tests/Argument/RewindableGeneratorTest.php	RewindableGeneratorTest::testCountUsesProvidedValueAsCallback	ported	crates/dependency-injection/tests/rewindable_generator_test.rs::testCountUsesProvidedValueAsCallback
 Tests/Argument/RewindableGeneratorTest.php	RewindableGeneratorTest::testImplementsCountable	ported	crates/dependency-injection/tests/rewindable_generator_test.rs::testImplementsCountable
@@ -181,9 +181,9 @@ Tests/Compiler/AutowirePassTest.php	AutowirePassTest::testGuessableUnionType	por
 Tests/Compiler/AutowirePassTest.php	AutowirePassTest::testIgnoreServiceWithClassNotExisting	ported	crates/dependency-injection/tests/autowire_pass_test.rs::testIgnoreServiceWithClassNotExisting
 Tests/Compiler/AutowirePassTest.php	AutowirePassTest::testInterfaceWithNoImplementationSuggestToWriteOne	ported	crates/dependency-injection/tests/autowire_pass_test.rs::testInterfaceWithNoImplementationSuggestToWriteOne
 Tests/Compiler/AutowirePassTest.php	AutowirePassTest::testLazyNotCompatibleWithAutowire	ported	crates/dependency-injection/tests/autowire_pass_test.rs::testLazyNotCompatibleWithAutowire
-Tests/Compiler/AutowirePassTest.php	AutowirePassTest::testLazyProxyForDecoratedService	pending	
-Tests/Compiler/AutowirePassTest.php	AutowirePassTest::testLazyProxyForInterfaceWithFinalImplementation	pending	
-Tests/Compiler/AutowirePassTest.php	AutowirePassTest::testLazyProxyWithClassInheritance	pending	
+Tests/Compiler/AutowirePassTest.php	AutowirePassTest::testLazyProxyForDecoratedService	ported	crates/dependency-injection/tests/autowire_pass_test.rs::testLazyProxyForDecoratedService
+Tests/Compiler/AutowirePassTest.php	AutowirePassTest::testLazyProxyForInterfaceWithFinalImplementation	ported	crates/dependency-injection/tests/autowire_pass_test.rs::testLazyProxyForInterfaceWithFinalImplementation
+Tests/Compiler/AutowirePassTest.php	AutowirePassTest::testLazyProxyWithClassInheritance	ported	crates/dependency-injection/tests/autowire_pass_test.rs::testLazyProxyWithClassInheritance
 Tests/Compiler/AutowirePassTest.php	AutowirePassTest::testLazyServiceAttribute	ported	crates/dependency-injection/tests/autowire_pass_test.rs::testLazyServiceAttribute
 Tests/Compiler/AutowirePassTest.php	AutowirePassTest::testLazyServiceAttributeOnAlreadyLazyService	ported	crates/dependency-injection/tests/autowire_pass_test.rs::testLazyServiceAttributeOnAlreadyLazyService
 Tests/Compiler/AutowirePassTest.php	AutowirePassTest::testLazyServiceAttributeWithInterface	ported	crates/dependency-injection/tests/autowire_pass_test.rs::testLazyServiceAttributeWithInterface
@@ -207,7 +207,7 @@ Tests/Compiler/AutowirePassTest.php	AutowirePassTest::testParameterWithNullUnion
 Tests/Compiler/AutowirePassTest.php	AutowirePassTest::testParameterWithNullableIntersectionIsAutowiredWhenAliasExists	ported	crates/dependency-injection/tests/autowire_pass_test.rs::testParameterWithNullableIntersectionIsAutowiredWhenAliasExists
 Tests/Compiler/AutowirePassTest.php	AutowirePassTest::testParameterWithNullableIntersectionIsSkippedWhenAliasDoesNotExist	ported	crates/dependency-injection/tests/autowire_pass_test.rs::testParameterWithNullableIntersectionIsSkippedWhenAliasDoesNotExist
 Tests/Compiler/AutowirePassTest.php	AutowirePassTest::testParentClassNotFoundThrowsException	ported	crates/dependency-injection/tests/autowire_pass_test.rs::testParentClassNotFoundThrowsException
-Tests/Compiler/AutowirePassTest.php	AutowirePassTest::testParentClassNotFoundThrowsExceptionWithoutConfigComponent	pending	
+Tests/Compiler/AutowirePassTest.php	AutowirePassTest::testParentClassNotFoundThrowsExceptionWithoutConfigComponent	n/a: mocks a missing symfony/config component; the port always has it (owner, December 16)	
 Tests/Compiler/AutowirePassTest.php	AutowirePassTest::testPrivateConstructorThrowsAutowireException	ported	crates/dependency-injection/tests/autowire_pass_test.rs::testPrivateConstructorThrowsAutowireException
 Tests/Compiler/AutowirePassTest.php	AutowirePassTest::testProcess	ported	crates/dependency-injection/tests/autowire_pass_test.rs::testProcess
 Tests/Compiler/AutowirePassTest.php	AutowirePassTest::testProcessAutowireInterface	ported	crates/dependency-injection/tests/autowire_pass_test.rs::testProcessAutowireInterface
@@ -458,7 +458,7 @@ Tests/Compiler/MergeExtensionConfigurationPassTest.php	MergeExtensionConfigurati
 Tests/Compiler/MergeExtensionConfigurationPassTest.php	MergeExtensionConfigurationPassTest::testUnserializableExtensionDefinitionReplacedByUserDefinition	ported	crates/dependency-injection/tests/merge_extension_configuration_pass_test.rs::testUnserializableExtensionDefinitionReplacedByUserDefinition
 Tests/Compiler/PassConfigTest.php	PassConfigTest::testPassOrdering	ported	crates/dependency-injection/tests/pass_config_test.rs::testPassOrdering
 Tests/Compiler/PassConfigTest.php	PassConfigTest::testPassOrderingWithoutPasses	ported	crates/dependency-injection/tests/pass_config_test.rs::testPassOrderingWithoutPasses
-Tests/Compiler/PriorityTaggedServiceTraitTest.php	PriorityTaggedServiceTraitImplementation::test	pending	
+Tests/Compiler/PriorityTaggedServiceTraitTest.php	PriorityTaggedServiceTraitImplementation::test	ported	crates/dependency-injection/tests/priority_tagged_service_trait_test.rs::test
 Tests/Compiler/PriorityTaggedServiceTraitTest.php	PriorityTaggedServiceTraitTest::testAttributesAreFallbacks	ported	crates/dependency-injection/tests/priority_tagged_service_trait_test.rs::testAttributesAreFallbacks
 Tests/Compiler/PriorityTaggedServiceTraitTest.php	PriorityTaggedServiceTraitTest::testAttributesAreMergedWithTags	ported	crates/dependency-injection/tests/priority_tagged_service_trait_test.rs::testAttributesAreMergedWithTags
 Tests/Compiler/PriorityTaggedServiceTraitTest.php	PriorityTaggedServiceTraitTest::testDecoratedServiceAsTaggedItemIndex	ported	crates/dependency-injection/tests/priority_tagged_service_trait_test.rs::testDecoratedServiceAsTaggedItemIndex
@@ -501,8 +501,8 @@ Tests/Compiler/RegisterEnvVarProcessorsPassTest.php	RegisterEnvVarProcessorsPass
 Tests/Compiler/RegisterEnvVarProcessorsPassTest.php	RegisterEnvVarProcessorsPassTest::testNoProcessor	ported	crates/dependency-injection/tests/register_env_var_processors_pass_test.rs::testNoProcessor
 Tests/Compiler/RegisterEnvVarProcessorsPassTest.php	RegisterEnvVarProcessorsPassTest::testSimpleProcessor	ported	crates/dependency-injection/tests/register_env_var_processors_pass_test.rs::testSimpleProcessor
 Tests/Compiler/RegisterReverseContainerPassTest.php	RegisterReverseContainerPassTest::testCompileRemovesUnusedServices	ported	crates/dependency-injection/tests/register_reverse_container_pass_test.rs::testCompileRemovesUnusedServices
-Tests/Compiler/RegisterReverseContainerPassTest.php	RegisterReverseContainerPassTest::testPublicServices	pending	
-Tests/Compiler/RegisterReverseContainerPassTest.php	RegisterReverseContainerPassTest::testReversibleServices	pending	
+Tests/Compiler/RegisterReverseContainerPassTest.php	RegisterReverseContainerPassTest::testPublicServices	ported	crates/dependency-injection/tests/register_reverse_container_pass_test.rs::testPublicServices
+Tests/Compiler/RegisterReverseContainerPassTest.php	RegisterReverseContainerPassTest::testReversibleServices	ported	crates/dependency-injection/tests/register_reverse_container_pass_test.rs::testReversibleServices
 Tests/Compiler/RegisterServiceSubscribersPassTest.php	RegisterServiceSubscribersPassTest::testBinding	ported	crates/dependency-injection/tests/register_service_subscribers_pass_test.rs::testBinding
 Tests/Compiler/RegisterServiceSubscribersPassTest.php	RegisterServiceSubscribersPassTest::testExtraServiceSubscriber	ported	crates/dependency-injection/tests/register_service_subscribers_pass_test.rs::testExtraServiceSubscriber
 Tests/Compiler/RegisterServiceSubscribersPassTest.php	RegisterServiceSubscribersPassTest::testIntersectionServices	ported	crates/dependency-injection/tests/register_service_subscribers_pass_test.rs::testIntersectionServices
@@ -541,7 +541,7 @@ Tests/Compiler/ResettableServicePassTest.php	ResettableServicePassTest::testComp
 Tests/Compiler/ResettableServicePassTest.php	ResettableServicePassTest::testIgnoreInvalidMethod	ported	crates/dependency-injection/tests/resettable_service_pass_test.rs::testIgnoreInvalidMethod
 Tests/Compiler/ResettableServicePassTest.php	ResettableServicePassTest::testMissingMethod	ported	crates/dependency-injection/tests/resettable_service_pass_test.rs::testMissingMethod
 Tests/Compiler/ResettableServicePassTest.php	ResettableServicePassTest::testNonSharedServiceIsResetThroughWeakMap	ported	crates/dependency-injection/tests/resettable_service_pass_test.rs::testNonSharedServiceIsResetThroughWeakMap
-Tests/Compiler/ResolveAutowireInlineAttributesPassTest.php	ResolveAutowireInlineAttributesPassTest::testAttribute	pending	
+Tests/Compiler/ResolveAutowireInlineAttributesPassTest.php	ResolveAutowireInlineAttributesPassTest::testAttribute	ported	crates/dependency-injection/tests/resolve_autowire_inline_attributes_pass_test.rs::testAttribute
 Tests/Compiler/ResolveAutowireInlineAttributesPassTest.php	ResolveAutowireInlineAttributesPassTest::testChildDefinition	ported	crates/dependency-injection/tests/resolve_autowire_inline_attributes_pass_test.rs::testChildDefinition
 Tests/Compiler/ResolveAutowireInlineAttributesPassTest.php	ResolveAutowireInlineAttributesPassTest::testNestedAttribute	ported	crates/dependency-injection/tests/resolve_autowire_inline_attributes_pass_test.rs::testNestedAttribute
 Tests/Compiler/ResolveBindingsPassTest.php	ResolveBindingsPassTest::testAbstractArg	ported	crates/dependency-injection/tests/resolve_bindings_pass_test.rs::testAbstractArg
@@ -739,7 +739,7 @@ Tests/ContainerBuilderTest.php	ContainerBuilderTest::testCircularDynamicEnv	port
 Tests/ContainerBuilderTest.php	ContainerBuilderTest::testCircularSetterInjectionRetriesAfterFailure	ported	crates/dependency-injection/tests/container_builder_test.rs::testCircularSetterInjectionRetriesAfterFailure
 Tests/ContainerBuilderTest.php	ContainerBuilderTest::testClassFromId	ported	crates/dependency-injection/tests/container_builder_test.rs::testClassFromId
 Tests/ContainerBuilderTest.php	ContainerBuilderTest::testClosureProxy	ported	crates/dependency-injection/tests/container_builder_test.rs::testClosureProxy
-Tests/ContainerBuilderTest.php	ContainerBuilderTest::testClosureProxyWithStaticMethod	pending	
+Tests/ContainerBuilderTest.php	ContainerBuilderTest::testClosureProxyWithStaticMethod	ported	crates/dependency-injection/tests/container_builder_test.rs::testClosureProxyWithStaticMethod
 Tests/ContainerBuilderTest.php	ContainerBuilderTest::testCompileWithArrayAndAnotherResolveEnv	ported	crates/dependency-injection/tests/container_builder_test.rs::testCompileWithArrayAndAnotherResolveEnv
 Tests/ContainerBuilderTest.php	ContainerBuilderTest::testCompileWithArrayInStringResolveEnv	ported	crates/dependency-injection/tests/container_builder_test.rs::testCompileWithArrayInStringResolveEnv
 Tests/ContainerBuilderTest.php	ContainerBuilderTest::testCompileWithArrayResolveEnv	ported	crates/dependency-injection/tests/container_builder_test.rs::testCompileWithArrayResolveEnv
@@ -748,7 +748,7 @@ Tests/ContainerBuilderTest.php	ContainerBuilderTest::testCompileWithResolveMissi
 Tests/ContainerBuilderTest.php	ContainerBuilderTest::testCompilesClassDefinitionsOfLazyServices	pending	
 Tests/ContainerBuilderTest.php	ContainerBuilderTest::testCreateLazyProxy	ported	crates/dependency-injection/tests/container_builder_test.rs::testCreateLazyProxy
 Tests/ContainerBuilderTest.php	ContainerBuilderTest::testCreateLazyProxyForInlineDefinition	ported	crates/dependency-injection/tests/container_builder_test.rs::testCreateLazyProxyForInlineDefinition
-Tests/ContainerBuilderTest.php	ContainerBuilderTest::testCreateProxyWithRealServiceInstantiator	pending	
+Tests/ContainerBuilderTest.php	ContainerBuilderTest::testCreateProxyWithRealServiceInstantiator	ported	crates/dependency-injection/tests/container_builder_test.rs::testCreateProxyWithRealServiceInstantiator
 Tests/ContainerBuilderTest.php	ContainerBuilderTest::testCreateService	ported	crates/dependency-injection/tests/container_builder_test.rs::testCreateService
 Tests/ContainerBuilderTest.php	ContainerBuilderTest::testCreateServiceArguments	ported	crates/dependency-injection/tests/container_builder_test.rs::testCreateServiceArguments
 Tests/ContainerBuilderTest.php	ContainerBuilderTest::testCreateServiceClass	ported	crates/dependency-injection/tests/container_builder_test.rs::testCreateServiceClass
@@ -770,8 +770,8 @@ Tests/ContainerBuilderTest.php	ContainerBuilderTest::testDeprecateParameterThrow
 Tests/ContainerBuilderTest.php	ContainerBuilderTest::testDirectlyAccessingDeprecatedPublicService	ported	crates/dependency-injection/tests/container_builder_test.rs::testDirectlyAccessingDeprecatedPublicService
 Tests/ContainerBuilderTest.php	ContainerBuilderTest::testDynamicEnv	ported	crates/dependency-injection/tests/container_builder_test.rs::testDynamicEnv
 Tests/ContainerBuilderTest.php	ContainerBuilderTest::testEnvAreNullable	ported	crates/dependency-injection/tests/container_builder_test.rs::testEnvAreNullable
-Tests/ContainerBuilderTest.php	ContainerBuilderTest::testEnvClosureAutowire	pending	
-Tests/ContainerBuilderTest.php	ContainerBuilderTest::testEnvClosureAutowireRefreshesAcrossEnvCacheReset	pending	
+Tests/ContainerBuilderTest.php	ContainerBuilderTest::testEnvClosureAutowire	ported	crates/dependency-injection/tests/container_builder_test.rs::testEnvClosureAutowire
+Tests/ContainerBuilderTest.php	ContainerBuilderTest::testEnvClosureAutowireRefreshesAcrossEnvCacheReset	ported	crates/dependency-injection/tests/container_builder_test.rs::testEnvClosureAutowireRefreshesAcrossEnvCacheReset
 Tests/ContainerBuilderTest.php	ContainerBuilderTest::testEnvExpressionFunction	ported	crates/dependency-injection/tests/container_builder_test.rs::testEnvExpressionFunction
 Tests/ContainerBuilderTest.php	ContainerBuilderTest::testEnvInId	ported	crates/dependency-injection/tests/container_builder_test.rs::testEnvInId
 Tests/ContainerBuilderTest.php	ContainerBuilderTest::testEnvVarProcessorsRegisteredAfterResolvingEnvPlaceholders	pending	
@@ -797,7 +797,7 @@ Tests/ContainerBuilderTest.php	ContainerBuilderTest::testGetEvictsPrivateSharedS
 Tests/ContainerBuilderTest.php	ContainerBuilderTest::testGetEvictsSharedServiceWhenConfiguratorFails	ported	crates/dependency-injection/tests/container_builder_test.rs::testGetEvictsSharedServiceWhenConfiguratorFails
 Tests/ContainerBuilderTest.php	ContainerBuilderTest::testGetEvictsSharedServiceWhenConfiguratorIsNotACallable	ported	crates/dependency-injection/tests/container_builder_test.rs::testGetEvictsSharedServiceWhenConfiguratorIsNotACallable
 Tests/ContainerBuilderTest.php	ContainerBuilderTest::testGetEvictsSharedServiceWhenMethodCallFails	ported	crates/dependency-injection/tests/container_builder_test.rs::testGetEvictsSharedServiceWhenMethodCallFails
-Tests/ContainerBuilderTest.php	ContainerBuilderTest::testGetEvictsSharedServiceWhenPropertyInjectionFails	pending	
+Tests/ContainerBuilderTest.php	ContainerBuilderTest::testGetEvictsSharedServiceWhenPropertyInjectionFails	ported	crates/dependency-injection/tests/container_builder_test.rs::testGetEvictsSharedServiceWhenPropertyInjectionFails
 Tests/ContainerBuilderTest.php	ContainerBuilderTest::testGetEvictsWitherServiceWhenSetupFails	ported	crates/dependency-injection/tests/container_builder_test.rs::testGetEvictsWitherServiceWhenSetupFails
 Tests/ContainerBuilderTest.php	ContainerBuilderTest::testGetReflectionClass	pending	
 Tests/ContainerBuilderTest.php	ContainerBuilderTest::testGetReflectionClassOnInternalTypes	ported	crates/dependency-injection/tests/container_builder_test.rs::testGetReflectionClassOnInternalTypes
@@ -834,7 +834,7 @@ Tests/ContainerBuilderTest.php	ContainerBuilderTest::testNonSharedServicesReturn
 Tests/ContainerBuilderTest.php	ContainerBuilderTest::testParameterDeprecationIsTrgiggeredWhenCompiled	ported	crates/dependency-injection/tests/container_builder_test.rs::testParameterDeprecationIsTrgiggeredWhenCompiled
 Tests/ContainerBuilderTest.php	ContainerBuilderTest::testParameterWithMixedCase	ported	crates/dependency-injection/tests/container_builder_test.rs::testParameterWithMixedCase
 Tests/ContainerBuilderTest.php	ContainerBuilderTest::testPrivateServiceUser	ported	crates/dependency-injection/tests/container_builder_test.rs::testPrivateServiceUser
-Tests/ContainerBuilderTest.php	ContainerBuilderTest::testProxyAndInheritance	pending	
+Tests/ContainerBuilderTest.php	ContainerBuilderTest::testProxyAndInheritance	ported	crates/dependency-injection/tests/container_builder_test.rs::testProxyAndInheritance
 Tests/ContainerBuilderTest.php	ContainerBuilderTest::testReferencingDeprecatedPublicService	ported	crates/dependency-injection/tests/container_builder_test.rs::testReferencingDeprecatedPublicService
 Tests/ContainerBuilderTest.php	ContainerBuilderTest::testRegister	ported	crates/dependency-injection/tests/container_builder_test.rs::testRegister
 Tests/ContainerBuilderTest.php	ContainerBuilderTest::testRegisterAliasForArgument	ported	crates/dependency-injection/tests/container_builder_test.rs::testRegisterAliasForArgument
@@ -890,7 +890,7 @@ Tests/ContainerTest.php	ContainerTest::testIsCompiled	ported	crates/dependency-i
 Tests/ContainerTest.php	ContainerTest::testIsCompiledWithFrozenParameters	ported	crates/dependency-injection/tests/container_test.rs::testIsCompiledWithFrozenParameters
 Tests/ContainerTest.php	ContainerTest::testRequestAnInternalSharedPrivateService	ported	crates/dependency-injection/tests/container_test.rs::testRequestAnInternalSharedPrivateService
 Tests/ContainerTest.php	ContainerTest::testReset	ported	crates/dependency-injection/tests/container_test.rs::testReset
-Tests/ContainerTest.php	ContainerTest::testResetDoesNotInitializeLazyServices	pending	
+Tests/ContainerTest.php	ContainerTest::testResetDoesNotInitializeLazyServices	ported	crates/dependency-injection/tests/container_test.rs::testResetDoesNotInitializeLazyServices
 Tests/ContainerTest.php	ContainerTest::testResetReleasesTheClosuresThatReferenceTheContainer	ported	crates/dependency-injection/tests/container_test.rs::testResetReleasesTheClosuresThatReferenceTheContainer
 Tests/ContainerTest.php	ContainerTest::testSet	ported	crates/dependency-injection/tests/container_test.rs::testSet
 Tests/ContainerTest.php	ContainerTest::testSetReplacesAlias	ported	crates/dependency-injection/tests/container_test.rs::testSetReplacesAlias
@@ -949,7 +949,7 @@ Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testAlmostCircular	pending
 Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testArrayParameters	n/a: checks the PHP text that PhpDumper writes; the Rust emitter replaces PhpDumper (owner, December 16)	
 Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testAutowireCallableWithServiceLocator	pending	
 Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testAutowireClosure	pending	
-Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testCallableAdapterConsumer	pending	
+Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testCallableAdapterConsumer	ported	fixtures/php-dumper/tests/php_dumper_test.rs::testCallableAdapterConsumer
 Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testCircularDynamicEnv	ported	fixtures/php-dumper/tests/php_dumper_test.rs::testCircularDynamicEnv
 Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testCircularReferenceAllowanceForLazyServices	pending	
 Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testCircularWitherWithBackslashesInServiceIdIsShared	ported	fixtures/php-dumper/tests/php_dumper_test.rs::testCircularWitherWithBackslashesInServiceIdIsShared
@@ -957,7 +957,7 @@ Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testCloningLazyGhostWithDependency
 Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testCloningProxyWithDependency	pending	
 Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testClosure	n/a: checks the PHP text that PhpDumper writes; the Rust emitter replaces PhpDumper (owner, December 16)	
 Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testClosureOfStaticMethodString	ported	fixtures/php-dumper/tests/php_dumper_test.rs::testClosureOfStaticMethodString
-Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testClosureProxy	pending	
+Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testClosureProxy	ported	fixtures/php-dumper/tests/php_dumper_test.rs::testClosureProxy
 Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testConflictingMethodsWithParent	n/a: checks the PHP text that PhpDumper writes; the Rust emitter replaces PhpDumper (owner, December 16)	
 Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testConflictingServiceIds	n/a: checks the PHP text that PhpDumper writes; the Rust emitter replaces PhpDumper (owner, December 16)	
 Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testConstructorExpressionSelfReferenceRemainsCircular	pending	
@@ -1023,14 +1023,14 @@ Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testInlineSelfRef	n/a: checks the 
 Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testInlinedDefinitionReferencingServiceContainer	n/a: checks the PHP text that PhpDumper writes; the Rust emitter replaces PhpDumper (owner, December 16)	
 Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testInvalidFactories	ported	fixtures/php-dumper/tests/php_dumper_test.rs::testInvalidFactories
 Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testLazyArgumentProvideGenerator	ported	fixtures/php-dumper/tests/php_dumper_test.rs::testLazyArgumentProvideGenerator
-Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testLazyAutowireAttribute	pending	
+Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testLazyAutowireAttribute	ported	fixtures/php-dumper/tests/php_dumper_test.rs::testLazyAutowireAttribute
 Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testLazyAutowireAttributeOnAlreadyLazyService	pending	
 Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testLazyAutowireAttributeWithIntersection	pending	
-Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testLazyAutowireAttributeWithMissingNullableService	pending	
+Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testLazyAutowireAttributeWithMissingNullableService	ported	fixtures/php-dumper/tests/php_dumper_test.rs::testLazyAutowireAttributeWithMissingNullableService
 Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testLazyAutowireAttributeWithNullableIntersection	pending	
-Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testLazyClosure	pending	
-Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testLazyClosureInCircularReference	pending	
-Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testLazyClosureInConstructorCircularReference	pending	
+Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testLazyClosure	ported	fixtures/php-dumper/tests/php_dumper_test.rs::testLazyClosure
+Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testLazyClosureInCircularReference	ported	fixtures/php-dumper/tests/php_dumper_test.rs::testLazyClosureInCircularReference
+Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testLazyClosureInConstructorCircularReference	ported	fixtures/php-dumper/tests/php_dumper_test.rs::testLazyClosureInConstructorCircularReference
 Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testLazyWither	pending	
 Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testLazyWitherNonShared	pending	
 Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testNewInInitializer	n/a: checks the PHP text that PhpDumper writes; the Rust emitter replaces PhpDumper (owner, December 16)	
@@ -1065,10 +1065,10 @@ Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testUninitializedSyntheticReferenc
 Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testUnusedEnvParameter	ported	fixtures/php-dumper/tests/php_dumper_test.rs::testUnusedEnvParameter
 Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testWitherAttribute	pending	
 Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testWitherWithStaticReturnType	ported	fixtures/php-dumper/tests/php_dumper_test.rs::testWitherWithStaticReturnType
-Tests/Dumper/PreloaderTest.php	PreloaderTest::testPreload	pending	
-Tests/Dumper/PreloaderTest.php	PreloaderTest::testPreloadIntersection	pending	
-Tests/Dumper/PreloaderTest.php	PreloaderTest::testPreloadSkipsNonExistingInterface	pending	
-Tests/Dumper/PreloaderTest.php	PreloaderTest::testPreloadUnion	pending	
+Tests/Dumper/PreloaderTest.php	PreloaderTest::testPreload	n/a: checks the opcache preload class list; Rust has no class loading (owner, December 16)	
+Tests/Dumper/PreloaderTest.php	PreloaderTest::testPreloadIntersection	n/a: checks the opcache preload class list; Rust has no class loading (owner, December 16)	
+Tests/Dumper/PreloaderTest.php	PreloaderTest::testPreloadSkipsNonExistingInterface	n/a: checks the opcache preload class list; Rust has no class loading (owner, December 16)	
+Tests/Dumper/PreloaderTest.php	PreloaderTest::testPreloadUnion	n/a: checks the opcache preload class list; Rust has no class loading (owner, December 16)	
 Tests/Dumper/XmlDumperTest.php	XmlDumperTest::testAddService	ported	crates/dependency-injection/tests/xml_dumper_test.rs::testAddService
 Tests/Dumper/XmlDumperTest.php	XmlDumperTest::testCompiledContainerCanBeDumped	ported	crates/dependency-injection/tests/xml_dumper_test.rs::testCompiledContainerCanBeDumped
 Tests/Dumper/XmlDumperTest.php	XmlDumperTest::testDump	ported	crates/dependency-injection/tests/xml_dumper_test.rs::testDump
@@ -1095,7 +1095,7 @@ Tests/Dumper/YamlDumperTest.php	YamlDumperTest::testDumpAutowireData	ported	crat
 Tests/Dumper/YamlDumperTest.php	YamlDumperTest::testDumpDecoratedServices	ported	crates/dependency-injection/tests/yaml_dumper_test.rs::testDumpDecoratedServices
 Tests/Dumper/YamlDumperTest.php	YamlDumperTest::testDumpHandlesDefaultAttribute	ported	crates/dependency-injection/tests/yaml_dumper_test.rs::testDumpHandlesDefaultAttribute
 Tests/Dumper/YamlDumperTest.php	YamlDumperTest::testDumpHandlesEnumeration	ported	crates/dependency-injection/tests/yaml_dumper_test.rs::testDumpHandlesEnumeration
-Tests/Dumper/YamlDumperTest.php	YamlDumperTest::testDumpLoad	pending	
+Tests/Dumper/YamlDumperTest.php	YamlDumperTest::testDumpLoad	ported	crates/dependency-injection/tests/yaml_dumper_test.rs::testDumpLoad
 Tests/Dumper/YamlDumperTest.php	YamlDumperTest::testDumpNonScalarTags	ported	crates/dependency-injection/tests/yaml_dumper_test.rs::testDumpNonScalarTags
 Tests/Dumper/YamlDumperTest.php	YamlDumperTest::testDumpResolvedEnvPlaceholders	ported	crates/dependency-injection/tests/yaml_dumper_test.rs::testDumpResolvedEnvPlaceholders
 Tests/Dumper/YamlDumperTest.php	YamlDumperTest::testDumpServiceWithAbstractArgument	ported	crates/dependency-injection/tests/yaml_dumper_test.rs::testDumpServiceWithAbstractArgument
@@ -1143,7 +1143,7 @@ Tests/EnvVarProcessorTest.php	EnvVarProcessorTest::testGetEnvResolveNestedEnv	po
 Tests/EnvVarProcessorTest.php	EnvVarProcessorTest::testGetEnvResolveNestedRealEnv	ported	crates/dependency-injection/tests/env_var_processor_test.rs::testGetEnvResolveNestedRealEnv
 Tests/EnvVarProcessorTest.php	EnvVarProcessorTest::testGetEnvResolveNoMatch	ported	crates/dependency-injection/tests/env_var_processor_test.rs::testGetEnvResolveNoMatch
 Tests/EnvVarProcessorTest.php	EnvVarProcessorTest::testGetEnvResolveNotScalar	ported	crates/dependency-injection/tests/env_var_processor_test.rs::testGetEnvResolveNotScalar
-Tests/EnvVarProcessorTest.php	EnvVarProcessorTest::testGetEnvShuffle	pending	
+Tests/EnvVarProcessorTest.php	EnvVarProcessorTest::testGetEnvShuffle	ported	crates/dependency-injection/tests/env_var_processor_test.rs::testGetEnvShuffle
 Tests/EnvVarProcessorTest.php	EnvVarProcessorTest::testGetEnvShuffleInvalid	ported	crates/dependency-injection/tests/env_var_processor_test.rs::testGetEnvShuffleInvalid
 Tests/EnvVarProcessorTest.php	EnvVarProcessorTest::testGetEnvString	ported	crates/dependency-injection/tests/env_var_processor_test.rs::testGetEnvString
 Tests/EnvVarProcessorTest.php	EnvVarProcessorTest::testGetEnvTrim	ported	crates/dependency-injection/tests/env_var_processor_test.rs::testGetEnvTrim
@@ -1176,19 +1176,19 @@ Tests/Kernel/AbstractBundleTest.php	AbstractBundleTest::testGetPath	ported	crate
 Tests/Kernel/AbstractBundleTest.php	AbstractBundleTest::testLoadExtensionHookIsCalled	ported	crates/dependency-injection/tests/abstract_bundle_test.rs::testLoadExtensionHookIsCalled
 Tests/Kernel/AbstractBundleTest.php	AbstractBundleTest::testSetContainer	ported	crates/dependency-injection/tests/abstract_bundle_test.rs::testSetContainer
 Tests/Kernel/FileLocatorTest.php	FileLocatorTest::testLocate	ported	crates/dependency-injection/tests/kernel_file_locator_test.rs::testLocate
-Tests/LazyProxy/Instantiator/LazyServiceInstantiatorTest.php	LazyServiceInstantiatorTest::testInstantiateAbstractClassProxy	pending	
-Tests/LazyProxy/Instantiator/LazyServiceInstantiatorTest.php	LazyServiceInstantiatorTest::testInstantiateProxyWithFactoryAndLeadingBackslashClassName	pending	
-Tests/LazyProxy/Instantiator/RealServiceInstantiatorTest.php	RealServiceInstantiatorTest::testInstantiateProxy	pending	
-Tests/LazyProxy/PhpDumper/LazyServiceDumperTest.php	LazyServiceDumperTest::testAbstractClass	pending	
-Tests/LazyProxy/PhpDumper/LazyServiceDumperTest.php	LazyServiceDumperTest::testFactoryWithLeadingBackslashClass	pending	
-Tests/LazyProxy/PhpDumper/LazyServiceDumperTest.php	LazyServiceDumperTest::testFinalClassInterface	pending	
-Tests/LazyProxy/PhpDumper/LazyServiceDumperTest.php	LazyServiceDumperTest::testInvalidClass	pending	
-Tests/LazyProxy/PhpDumper/LazyServiceDumperTest.php	LazyServiceDumperTest::testMissingInterfaceAttribute	pending	
-Tests/LazyProxy/PhpDumper/LazyServiceDumperTest.php	LazyServiceDumperTest::testProxyInterface	pending	
-Tests/LazyProxy/PhpDumper/LazyServiceDumperTest.php	LazyServiceDumperTest::testReadonlyClass	pending	
-Tests/LazyProxy/PhpDumper/LazyServiceDumperTest.php	LazyServiceDumperTest::testSeveralProxyTagsRequireInterfaces	pending	
-Tests/LazyProxy/PhpDumper/LazyServiceDumperTest.php	LazyServiceDumperTest::testUnknownInterface	pending	
-Tests/LazyProxy/PhpDumper/NullDumperTest.php	NullDumperTest::testNullDumper	pending	
+Tests/LazyProxy/Instantiator/LazyServiceInstantiatorTest.php	LazyServiceInstantiatorTest::testInstantiateAbstractClassProxy	ported	crates/dependency-injection/tests/lazy_service_instantiator_test.rs::testInstantiateAbstractClassProxy
+Tests/LazyProxy/Instantiator/LazyServiceInstantiatorTest.php	LazyServiceInstantiatorTest::testInstantiateProxyWithFactoryAndLeadingBackslashClassName	ported	crates/dependency-injection/tests/lazy_service_instantiator_test.rs::testInstantiateProxyWithFactoryAndLeadingBackslashClassName
+Tests/LazyProxy/Instantiator/RealServiceInstantiatorTest.php	RealServiceInstantiatorTest::testInstantiateProxy	ported	crates/dependency-injection/tests/lazy_service_instantiator_test.rs::testInstantiateProxy
+Tests/LazyProxy/PhpDumper/LazyServiceDumperTest.php	LazyServiceDumperTest::testAbstractClass	ported	crates/dependency-injection/tests/lazy_service_dumper_test.rs::testAbstractClass
+Tests/LazyProxy/PhpDumper/LazyServiceDumperTest.php	LazyServiceDumperTest::testFactoryWithLeadingBackslashClass	ported	crates/dependency-injection/tests/lazy_service_dumper_test.rs::testFactoryWithLeadingBackslashClass
+Tests/LazyProxy/PhpDumper/LazyServiceDumperTest.php	LazyServiceDumperTest::testFinalClassInterface	ported	crates/dependency-injection/tests/lazy_service_dumper_test.rs::testFinalClassInterface
+Tests/LazyProxy/PhpDumper/LazyServiceDumperTest.php	LazyServiceDumperTest::testInvalidClass	ported	crates/dependency-injection/tests/lazy_service_dumper_test.rs::testInvalidClass
+Tests/LazyProxy/PhpDumper/LazyServiceDumperTest.php	LazyServiceDumperTest::testMissingInterfaceAttribute	ported	crates/dependency-injection/tests/lazy_service_dumper_test.rs::testMissingInterfaceAttribute
+Tests/LazyProxy/PhpDumper/LazyServiceDumperTest.php	LazyServiceDumperTest::testProxyInterface	ported	crates/dependency-injection/tests/lazy_service_dumper_test.rs::testProxyInterface
+Tests/LazyProxy/PhpDumper/LazyServiceDumperTest.php	LazyServiceDumperTest::testReadonlyClass	ported	crates/dependency-injection/tests/lazy_service_dumper_test.rs::testReadonlyClass
+Tests/LazyProxy/PhpDumper/LazyServiceDumperTest.php	LazyServiceDumperTest::testSeveralProxyTagsRequireInterfaces	ported	crates/dependency-injection/tests/lazy_service_dumper_test.rs::testSeveralProxyTagsRequireInterfaces
+Tests/LazyProxy/PhpDumper/LazyServiceDumperTest.php	LazyServiceDumperTest::testUnknownInterface	ported	crates/dependency-injection/tests/lazy_service_dumper_test.rs::testUnknownInterface
+Tests/LazyProxy/PhpDumper/NullDumperTest.php	NullDumperTest::testNullDumper	ported	crates/dependency-injection/tests/lazy_service_instantiator_test.rs::testNullDumper
 Tests/Loader/ClosureLoaderTest.php	ClosureLoaderTest::testLoad	ported	crates/dependency-injection/tests/closure_loader_test.rs::testLoad
 Tests/Loader/ClosureLoaderTest.php	ClosureLoaderTest::testSupports	ported	crates/dependency-injection/tests/closure_loader_test.rs::testSupports
 Tests/Loader/Configurator/AbstractConfiguratorTest.php	AbstractConfiguratorTest::testInlineServiceIsAllowedWithAllowServices	ported	crates/dependency-injection/tests/abstract_configurator_test.rs::testInlineServiceIsAllowedWithAllowServices
@@ -1247,7 +1247,7 @@ Tests/Loader/IniFileLoaderTest.php	IniFileLoaderTest::testExceptionIsRaisedWhenI
 Tests/Loader/IniFileLoaderTest.php	IniFileLoaderTest::testIniFileCanBeLoaded	ported	crates/dependency-injection/tests/ini_file_loader_test.rs::testIniFileCanBeLoaded
 Tests/Loader/IniFileLoaderTest.php	IniFileLoaderTest::testSupports	ported	crates/dependency-injection/tests/ini_file_loader_test.rs::testSupports
 Tests/Loader/IniFileLoaderTest.php	IniFileLoaderTest::testTypeConversions	ported	crates/dependency-injection/tests/ini_file_loader_test.rs::testTypeConversions
-Tests/Loader/IniFileLoaderTest.php	IniFileLoaderTest::testTypeConversionsWithNativePhp	pending	
+Tests/Loader/IniFileLoaderTest.php	IniFileLoaderTest::testTypeConversionsWithNativePhp	ported	crates/dependency-injection/tests/ini_file_loader_test.rs::testTypeConversionsWithNativePhp
 Tests/Loader/IniFileLoaderTest.php	IniFileLoaderTest::testWhenEnv	ported	crates/dependency-injection/tests/ini_file_loader_test.rs::testWhenEnv
 Tests/Loader/LoaderResolverTest.php	LoaderResolverTest::testResolvesForcedType	ported	crates/dependency-injection/tests/loader_resolver_test.rs::testResolvesForcedType
 Tests/Loader/PhpFileLoaderTest.php	PhpFileLoaderTest::testAnonymousServicesIdsDoNotDependOnTheProjectDirectory	ported	crates/dependency-injection/tests/php_file_loader_test.rs::testAnonymousServicesIdsDoNotDependOnTheProjectDirectory
@@ -1255,14 +1255,14 @@ Tests/Loader/PhpFileLoaderTest.php	PhpFileLoaderTest::testArrayConfigInvokableFa
 Tests/Loader/PhpFileLoaderTest.php	PhpFileLoaderTest::testArrayEnvConfigurator	ported	crates/dependency-injection/tests/php_file_loader_test.rs::testArrayEnvConfigurator
 Tests/Loader/PhpFileLoaderTest.php	PhpFileLoaderTest::testAutoConfigureAndChildDefinition	ported	crates/dependency-injection/tests/php_file_loader_test.rs::testAutoConfigureAndChildDefinition
 Tests/Loader/PhpFileLoaderTest.php	PhpFileLoaderTest::testConfig	ported	crates/dependency-injection/tests/php_file_loader_test.rs::testConfig
-Tests/Loader/PhpFileLoaderTest.php	PhpFileLoaderTest::testConfigServiceClosure	pending	
-Tests/Loader/PhpFileLoaderTest.php	PhpFileLoaderTest::testConfigServices	pending	
+Tests/Loader/PhpFileLoaderTest.php	PhpFileLoaderTest::testConfigServiceClosure	n/a: checks the PHP text that PhpDumper writes; the Rust emitter replaces PhpDumper (owner, December 16)	
+Tests/Loader/PhpFileLoaderTest.php	PhpFileLoaderTest::testConfigServices	n/a: checks the PHP text that PhpDumper writes; the Rust emitter replaces PhpDumper (owner, December 16)	
 Tests/Loader/PhpFileLoaderTest.php	PhpFileLoaderTest::testEnumeration	ported	crates/dependency-injection/tests/php_file_loader_test.rs::testEnumeration
 Tests/Loader/PhpFileLoaderTest.php	PhpFileLoaderTest::testEnvConfigurator	ported	crates/dependency-injection/tests/php_file_loader_test.rs::testEnvConfigurator
 Tests/Loader/PhpFileLoaderTest.php	PhpFileLoaderTest::testFactoryShortNotationNotAllowed	ported	crates/dependency-injection/tests/php_file_loader_test.rs::testFactoryShortNotationNotAllowed
 Tests/Loader/PhpFileLoaderTest.php	PhpFileLoaderTest::testInstanceofStateIsRestoredAfterImport	ported	crates/dependency-injection/tests/php_file_loader_test.rs::testInstanceofStateIsRestoredAfterImport
 Tests/Loader/PhpFileLoaderTest.php	PhpFileLoaderTest::testLoad	ported	crates/dependency-injection/tests/php_file_loader_test.rs::testLoad
-Tests/Loader/PhpFileLoaderTest.php	PhpFileLoaderTest::testNamedClosure	pending	
+Tests/Loader/PhpFileLoaderTest.php	PhpFileLoaderTest::testNamedClosure	n/a: checks the PHP text that PhpDumper writes; the Rust emitter replaces PhpDumper (owner, December 16)	
 Tests/Loader/PhpFileLoaderTest.php	PhpFileLoaderTest::testNotWhenEnv	ported	crates/dependency-injection/tests/php_file_loader_test.rs::testNotWhenEnv
 Tests/Loader/PhpFileLoaderTest.php	PhpFileLoaderTest::testPrependExtensionConfigWithImportMethod	ported	crates/dependency-injection/tests/php_file_loader_test.rs::testPrependExtensionConfigWithImportMethod
 Tests/Loader/PhpFileLoaderTest.php	PhpFileLoaderTest::testPrependExtensionConfigWithLoadMethod	ported	crates/dependency-injection/tests/php_file_loader_test.rs::testPrependExtensionConfigWithLoadMethod
