@@ -1023,10 +1023,10 @@ Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testInlineSelfRef	n/a: checks the 
 Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testInlinedDefinitionReferencingServiceContainer	n/a: checks the PHP text that PhpDumper writes; the Rust emitter replaces PhpDumper (owner, December 16)	
 Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testInvalidFactories	ported	fixtures/php-dumper/tests/php_dumper_test.rs::testInvalidFactories
 Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testLazyArgumentProvideGenerator	ported	fixtures/php-dumper/tests/php_dumper_test.rs::testLazyArgumentProvideGenerator
-Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testLazyAutowireAttribute	pending	
+Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testLazyAutowireAttribute	ported	fixtures/php-dumper/tests/php_dumper_test.rs::testLazyAutowireAttribute
 Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testLazyAutowireAttributeOnAlreadyLazyService	pending	
 Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testLazyAutowireAttributeWithIntersection	pending	
-Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testLazyAutowireAttributeWithMissingNullableService	pending	
+Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testLazyAutowireAttributeWithMissingNullableService	ported	fixtures/php-dumper/tests/php_dumper_test.rs::testLazyAutowireAttributeWithMissingNullableService
 Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testLazyAutowireAttributeWithNullableIntersection	pending	
 Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testLazyClosure	ported	fixtures/php-dumper/tests/php_dumper_test.rs::testLazyClosure
 Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testLazyClosureInCircularReference	ported	fixtures/php-dumper/tests/php_dumper_test.rs::testLazyClosureInCircularReference

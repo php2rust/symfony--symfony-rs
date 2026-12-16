@@ -1152,3 +1152,41 @@ fn testCallableAdapterConsumer() {
         classes::COMPILER_FOO
     ));
 }
+
+#[test]
+fn testLazyAutowireAttribute() {
+    use symfony_dependency_injection::service_object::{
+        initialize_lazy_object, is_uninitialized_lazy_object,
+    };
+    // The first half compares the PHP text of lazy_autowire_attribute.php.
+    let container = lazy_autowire_attribute::container(registry()).unwrap();
+
+    let foo = property(&get(&container, "bar").unwrap(), "foo");
+    assert!(object_is(&foo, classes::COMPILER_FOO));
+    assert!(is_uninitialized_lazy_object(&foo));
+    assert!(
+        get(&container, "foo")
+            .unwrap()
+            .identical(&initialize_lazy_object(&foo).unwrap())
+    );
+}
+
+#[test]
+fn testLazyAutowireAttributeWithMissingNullableService() {
+    let mut builder = scenarios::lazy_autowire_attribute_with_missing_nullable_service().unwrap();
+    let bar = builder
+        .get("bar", InvalidBehavior::Exception)
+        .unwrap()
+        .unwrap();
+    assert!(property(&bar, "foo").is_null());
+    assert!(property(&bar, "bar").is_null());
+    assert!(property(&bar, "baz").is_null());
+
+    let container =
+        lazy_autowire_attribute_with_missing_nullable_service::container(registry()).unwrap();
+
+    let bar = get(&container, "bar").unwrap();
+    assert!(property(&bar, "foo").is_null());
+    assert!(property(&bar, "bar").is_null());
+    assert!(property(&bar, "baz").is_null());
+}

@@ -659,6 +659,8 @@ pub fn register(registry: &mut ClassRegistry) {
     wither_static_return_type(registry);
     lazy_closure_classes(registry);
     callable_adapter_consumer(registry);
+    lazy_service_consumer(registry);
+    nullable_lazy_service_consumer(registry);
     reentrant_factory(registry);
     fixtures_bar(registry);
     baz_and_bar(registry);
@@ -715,6 +717,63 @@ fn callable_adapter_consumer(registry: &mut ClassRegistry) {
             .with_constructor(|arguments| {
                 Ok(ServiceObject::new(CALLABLE_ADAPTER_CONSUMER)
                     .with_property("foo", constructor_arg(arguments, 0))
+                    .into_value())
+            }),
+    );
+}
+
+/// `Tests\Dumper\LazyServiceConsumer` (declared in `PhpDumperTest.php`):
+/// `__construct(#[Autowire(lazy: true)] public Foo $foo)`.
+pub const LAZY_SERVICE_CONSUMER: &str =
+    "Symfony\\Component\\DependencyInjection\\Tests\\Dumper\\LazyServiceConsumer";
+
+fn lazy_service_consumer(registry: &mut ClassRegistry) {
+    let mut parameter = ParameterMetadata::new("foo", Some(COMPILER_FOO));
+    parameter.attributes.push(AttributeMetadata {
+        class: "Symfony\\Component\\DependencyInjection\\Attribute\\Autowire".to_owned(),
+        arguments: php_array!["lazy" => true],
+    });
+    registry.add_class(
+        ClassMetadata::class(LAZY_SERVICE_CONSUMER)
+            .with_method(MethodMetadata::public("__construct").with_parameters(vec![parameter]))
+            .with_constructor(|arguments| {
+                Ok(ServiceObject::new(LAZY_SERVICE_CONSUMER)
+                    .with_property("foo", constructor_arg(arguments, 0))
+                    .into_value())
+            }),
+    );
+}
+
+/// `Tests\Dumper\NullableLazyServiceConsumer` (declared in
+/// `PhpDumperTest.php`): `__construct(#[Autowire(lazy: true)] public ?Foo
+/// $foo, #[Autowire(service: 'missing', lazy: true)] public ?Foo $bar,
+/// #[Autowire(lazy: true)] public ?Foo $baz = null)`.
+pub const NULLABLE_LAZY_SERVICE_CONSUMER: &str =
+    "Symfony\\Component\\DependencyInjection\\Tests\\Dumper\\NullableLazyServiceConsumer";
+
+fn nullable_lazy_service_consumer(registry: &mut ClassRegistry) {
+    let nullable_foo = format!("?{COMPILER_FOO}");
+    let parameter = |name: &str, arguments: PhpArray| {
+        let mut parameter = ParameterMetadata::new(name, Some(&nullable_foo));
+        parameter.attributes.push(AttributeMetadata {
+            class: "Symfony\\Component\\DependencyInjection\\Attribute\\Autowire".to_owned(),
+            arguments,
+        });
+        parameter
+    };
+    let parameters = vec![
+        parameter("foo", php_array!["lazy" => true]),
+        parameter("bar", php_array!["service" => "missing", "lazy" => true]),
+        parameter("baz", php_array!["lazy" => true]).with_default(Value::Null),
+    ];
+    registry.add_class(
+        ClassMetadata::class(NULLABLE_LAZY_SERVICE_CONSUMER)
+            .with_method(MethodMetadata::public("__construct").with_parameters(parameters))
+            .with_constructor(|arguments| {
+                Ok(ServiceObject::new(NULLABLE_LAZY_SERVICE_CONSUMER)
+                    .with_property("foo", constructor_arg(arguments, 0))
+                    .with_property("bar", constructor_arg(arguments, 1))
+                    .with_property("baz", constructor_arg(arguments, 2))
                     .into_value())
             }),
     );
