@@ -5147,6 +5147,7 @@ dependencies = [
  "symfony-translation",
  "symfony-translation-contracts",
  "symfony-type-info",
+ "symfony-var-dumper",
  "symfony-web-link",
  "symfony-workflow",
  "symfony-yaml",
