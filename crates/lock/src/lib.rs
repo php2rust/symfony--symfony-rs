@@ -19,6 +19,8 @@ pub mod lock_factory;
 pub mod lock_interface;
 #[cfg(feature = "console")]
 pub mod lockable_trait;
+#[cfg(feature = "mongodb")]
+pub mod mongodb;
 pub mod no_lock;
 #[cfg(feature = "pdo")]
 pub mod pdo;
@@ -28,6 +30,8 @@ pub mod php;
 pub mod serializer;
 pub mod store;
 pub mod strategy;
+#[cfg(feature = "zookeeper")]
+pub mod zookeeper;
 
 pub use exception::{Exception, ExceptionClass};
 pub use key::Key;

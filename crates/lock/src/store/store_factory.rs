@@ -5,9 +5,9 @@
 //! feature `redis:`/`rediss:`/`valkey:`/`valkeys:`; with the `memcached`
 //! feature `memcached:`; with the `pdo` feature
 //! the PDO DSNs and `pgsql+advisory:`; with the `doctrine-dbal` feature the
-//! Doctrine URLs and `pgsql+advisory://`), or from a connection object
+//! Doctrine URLs and `pgsql+advisory://`; with the `zookeeper` feature `zookeeper://`; with the `mongodb` feature `mongodb` URIs), or from a connection object
 //! ([`StoreFactory::create_store_for`]). The DSNs of the other stores
-//! (`MongoDB`, `ZooKeeper`, `DynamoDB`, and of a feature that is
+//! (`DynamoDB`, and of a feature that is
 //! off) are recognised, but their stores are not here: they throw a
 //! `LogicException` that names the store class, never the DSN.
 //!
@@ -31,7 +31,9 @@ pub struct StoreFactory;
     feature = "redis",
     feature = "memcached",
     feature = "pdo",
-    feature = "doctrine-dbal"
+    feature = "doctrine-dbal",
+    feature = "mongodb",
+    feature = "zookeeper"
 ))]
 #[derive(Debug, Clone)]
 #[non_exhaustive]
@@ -48,6 +50,12 @@ pub enum Connection {
     /// A `Doctrine\DBAL\Connection`.
     #[cfg(feature = "doctrine-dbal")]
     Dbal(Arc<php2rust_doctrine_dbal::Connection>),
+    /// A `MongoDB\Collection`.
+    #[cfg(feature = "mongodb")]
+    MongoDbCollection(Arc<dyn crate::store::mongo_db_store::CollectionInterface>),
+    /// A `\Zookeeper`.
+    #[cfg(feature = "zookeeper")]
+    Zookeeper(Arc<crate::zookeeper::Zookeeper>),
 }
 
 const NAMESPACE: &str = "Symfony\\Component\\Lock\\Store\\";
@@ -63,8 +71,23 @@ impl StoreFactory {
         feature = "redis",
         feature = "memcached",
         feature = "pdo",
-        feature = "doctrine-dbal"
+        feature = "doctrine-dbal",
+        feature = "mongodb",
+        feature = "zookeeper"
     ))]
+    #[cfg_attr(
+        not(any(
+            feature = "redis",
+            feature = "memcached",
+            feature = "pdo",
+            feature = "doctrine-dbal",
+            feature = "mongodb"
+        )),
+        expect(
+            clippy::unnecessary_wraps,
+            reason = "the stores of the other features can fail"
+        )
+    )]
     pub fn create_store_for(connection: Connection) -> Result<Store> {
         match connection {
             #[cfg(feature = "redis")]
@@ -87,6 +110,18 @@ impl StoreFactory {
                 crate::store::doctrine_dbal_store::DoctrineDbalStore::with_connection(
                     crate::store::doctrine_dbal_store::DbalConnOrUrl::Connection(conn),
                 )?,
+            )),
+            #[cfg(feature = "mongodb")]
+            Connection::MongoDbCollection(collection) => {
+                use crate::store::mongo_db_store::{Mongo, MongoDbStore, MongoDbStoreOptions};
+                Ok(Arc::new(MongoDbStore::with_options(
+                    Mongo::Collection(collection),
+                    MongoDbStoreOptions::default(),
+                )?))
+            }
+            #[cfg(feature = "zookeeper")]
+            Connection::Zookeeper(zookeeper) => Ok(Arc::new(
+                crate::store::zookeeper_store::ZookeeperStore::new(zookeeper),
             )),
         }
     }
@@ -113,17 +148,12 @@ impl StoreFactory {
                 "Class \"Symfony\\Component\\Lock\\Bridge\\DynamoDb\\Store\\DynamoDbStore\" is missing. Try running \"composer require symfony/amazon-dynamo-db-lock\" to install the lock store package.",
             ));
         }
-        let unported_store = if starts(&["redis:", "rediss:", "valkey:", "valkeys:"]) {
-            #[cfg(feature = "redis")]
-            {
-                return redis_store(connection);
-            }
-            #[cfg(not(feature = "redis"))]
-            "RedisStore"
+        if starts(&["redis:", "rediss:", "valkey:", "valkeys:"]) {
+            redis_store(connection)
         } else if starts(&["memcached:"]) {
-            return memcached_store(connection);
+            memcached_store(connection)
         } else if starts(&["mongodb"]) {
-            "MongoDbStore"
+            mongo_db_store(connection)
         } else if starts(&[
             "mssql://",
             "mysql://",
@@ -136,30 +166,36 @@ impl StoreFactory {
             "sqlite://",
             "sqlite3://",
         ]) {
-            return doctrine_dbal_store(connection);
+            doctrine_dbal_store(connection)
         } else if starts(&["mysql:", "oci:", "pgsql:", "sqlsrv:", "sqlite:"]) {
-            return pdo_store(connection);
+            pdo_store(connection)
         } else if starts(&[
             "pgsql+advisory://",
             "postgres+advisory://",
             "postgresql+advisory://",
         ]) {
-            return doctrine_dbal_postgre_sql_store(connection);
+            doctrine_dbal_postgre_sql_store(connection)
         } else if starts(&["pgsql+advisory:"]) {
-            return postgre_sql_store(connection);
+            postgre_sql_store(connection)
         } else if starts(&["zookeeper://"]) {
-            "ZookeeperStore"
+            zookeeper_store(connection)
         } else if connection == "in-memory" {
-            return Ok(Arc::new(InMemoryStore::new()));
+            Ok(Arc::new(InMemoryStore::new()))
         } else if connection == "null" {
-            return Ok(Arc::new(NullStore::new()));
+            Ok(Arc::new(NullStore::new()))
         } else {
-            return Err(Exception::invalid_argument(
+            Err(Exception::invalid_argument(
                 "No lock store supports the given DSN.",
-            ));
-        };
-        Err(unported(unported_store))
+            ))
+        }
     }
+}
+
+/// `new RedisStore(AbstractAdapter::createConnection($connection, ['lazy'
+/// => true]))`.
+#[cfg(not(feature = "redis"))]
+fn redis_store(_dsn: &str) -> Result<Store> {
+    Err(unported("RedisStore"))
 }
 
 /// `new RedisStore(AbstractAdapter::createConnection($connection, ['lazy'
@@ -174,6 +210,14 @@ fn redis_store(dsn: &str) -> Result<Store> {
 }
 
 /// The `LogicException` of a store that is not here.
+#[cfg(not(all(
+    feature = "redis",
+    feature = "memcached",
+    feature = "pdo",
+    feature = "doctrine-dbal",
+    feature = "mongodb",
+    feature = "zookeeper"
+)))]
 fn unported(store: &str) -> Exception {
     Exception::new(
         ExceptionClass::logic(),
@@ -213,6 +257,39 @@ fn memcached_store(dsn: &str) -> Result<Store> {
     {
         let _ = dsn;
         Err(unported("MemcachedStore"))
+    }
+}
+
+/// `new MongoDbStore($connection)`.
+fn mongo_db_store(uri: &str) -> Result<Store> {
+    #[cfg(feature = "mongodb")]
+    {
+        use crate::store::mongo_db_store::{Mongo, MongoDbStore, MongoDbStoreOptions};
+        Ok(Arc::new(MongoDbStore::with_options(
+            Mongo::Uri(uri.to_owned()),
+            MongoDbStoreOptions::default(),
+        )?))
+    }
+    #[cfg(not(feature = "mongodb"))]
+    {
+        let _ = uri;
+        Err(unported("MongoDbStore"))
+    }
+}
+
+/// `new ZookeeperStore(ZookeeperStore::createConnection($connection))`.
+fn zookeeper_store(dsn: &str) -> Result<Store> {
+    #[cfg(feature = "zookeeper")]
+    {
+        use crate::store::zookeeper_store::ZookeeperStore;
+        Ok(Arc::new(ZookeeperStore::new(Arc::new(
+            ZookeeperStore::create_connection(dsn)?,
+        ))))
+    }
+    #[cfg(not(feature = "zookeeper"))]
+    {
+        let _ = dsn;
+        Err(unported("ZookeeperStore"))
     }
 }
 

@@ -12,7 +12,6 @@
 use std::sync::OnceLock;
 
 use php_value::Value;
-use sha1::{Digest, Sha1};
 use symfony_cache::marshaller::PhpException;
 use symfony_cache::php_redis::{Command, Redis};
 use symfony_cache::redis_trait::RedisConnection;
@@ -110,7 +109,7 @@ impl RedisStore {
 
     /// `evaluate($script, $resource, $args)`.
     fn evaluate(&self, script: &str, resource: &str, args: &[Value]) -> Result<Value> {
-        let sha = hex(&Sha1::digest(script.as_bytes()));
+        let sha = php::sha1_hex(script.as_bytes());
         let args: Vec<Vec<u8>> = args.iter().map(argument).collect();
         match &self.redis {
             RedisConnection::Redis(redis) => evaluate_redis(redis, script, &sha, resource, &args),
@@ -225,14 +224,6 @@ fn argument(value: &Value) -> Vec<u8> {
     value
         .to_php_string()
         .map_or_else(Vec::new, |s| s.as_bytes().to_vec())
-}
-
-fn hex(bytes: &[u8]) -> String {
-    use std::fmt::Write as _;
-    bytes.iter().fold(String::new(), |mut out, b| {
-        let _ = write!(out, "{b:02x}");
-        out
-    })
 }
 
 /// `evalSha($sha, array_merge([$resource], $args), 1)`.
