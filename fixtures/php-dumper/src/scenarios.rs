@@ -10,7 +10,7 @@ use symfony_dependency_injection::{
     ContainerBuilder, Definition, InvalidBehavior, ParameterBag, Reference, Result,
 };
 
-use crate::classes::{ROT13_ENV_VAR_PROCESSOR, SCALAR_FACTORY, registry};
+use crate::classes::{FOO_FOR_DEEP_GRAPH, ROT13_ENV_VAR_PROCESSOR, SCALAR_FACTORY, registry};
 
 /// A scenario: its module name, the container's class name, and its
 /// compiled builder.
@@ -221,6 +221,93 @@ fn object_class_name() -> Result<ContainerBuilder> {
     compiled(container)
 }
 
+/// The `bar` service of the deprecated public service tests.
+fn deprecated_public_bar(container: &mut ContainerBuilder) -> Result<()> {
+    container
+        .register("bar", Some("BarClass"))?
+        .set_public(true)
+        .add_tag(
+            "container.private",
+            php_array!["package" => "foo/bar", "version" => "3.8"],
+        );
+    Ok(())
+}
+
+/// testDirectlyAccessingDeprecatedPublicService
+fn directly_accessing_deprecated_public_service() -> Result<ContainerBuilder> {
+    let mut container = builder();
+    deprecated_public_bar(&mut container)?;
+    compiled(container)
+}
+
+/// testReferencingDeprecatedPublicService
+fn referencing_deprecated_public_service() -> Result<ContainerBuilder> {
+    let mut container = builder();
+    deprecated_public_bar(&mut container)?;
+    container
+        .register("bar_user", Some("BarUserClass"))?
+        .set_public(true)
+        .add_argument(Reference::new("bar"));
+    compiled(container)
+}
+
+/// testDeprecatedAliasWithUnsupportedCharacters
+fn deprecated_alias_with_unsupported_characters() -> Result<ContainerBuilder> {
+    let mut container = builder();
+    container
+        .register("foo*/target", Some("stdClass"))?
+        .set_public(true);
+    container
+        .set_alias("foo*/alias", "foo*/target")?
+        .set_public(true)
+        .set_deprecated("foo/bar", "1.0", "")?;
+    compiled(container)
+}
+
+/// testInitializePropertiesBeforeMethodCalls
+fn properties_before_method_calls() -> Result<ContainerBuilder> {
+    let mut container = builder();
+    container
+        .register("foo", Some("stdClass"))?
+        .set_public(true);
+    container
+        .register("bar", Some("MethodCallClass"))?
+        .set_public(true)
+        .set_property("simple", "bar")
+        .set_property("complex", Reference::new("foo"))
+        .add_method_call("callMe", PhpArray::new(), false)?;
+    compiled(container)
+}
+
+/// An inline `stdClass` definition with these properties.
+fn inline_std_class(properties: &[(&str, Value)]) -> Value {
+    let definition = Definition::new(Some("stdClass"), PhpArray::new());
+    for (name, value) in properties {
+        definition.set_property(name, value.clone());
+    }
+    Value::from(definition)
+}
+
+/// testDeepServiceGraph: `yaml/services_deep_graph.yml`, built here.
+fn deep_graph() -> Result<ContainerBuilder> {
+    let mut container = builder();
+    let b = inline_std_class(&[("p2", inline_std_class(&[("p3", inline_std_class(&[]))]))]);
+    container
+        .register("foo", Some(FOO_FOR_DEEP_GRAPH))?
+        .set_public(true)
+        .add_argument(Reference::new("bar"))
+        .add_argument(b);
+    let p5 = Definition::new(
+        Some("stdClass"),
+        PhpArray::list([Value::from(Reference::new("foo"))]),
+    );
+    container
+        .register("bar", Some("stdClass"))?
+        .set_public(true)
+        .set_property("p5", Value::from(p5));
+    compiled(container)
+}
+
 /// The scenarios `build.rs` compiles, one module each.
 pub const SCENARIOS: &[Scenario] = &[
     Scenario {
@@ -307,5 +394,30 @@ pub const SCENARIOS: &[Scenario] = &[
         name: "object_class_name",
         class: "Symfony_DI_PhpDumper_Test_Object_Class_Name",
         build: object_class_name,
+    },
+    Scenario {
+        name: "directly_accessing_deprecated_public_service",
+        class: "Symfony_DI_PhpDumper_Test_Directly_Accessing_Deprecated_Public_Service",
+        build: directly_accessing_deprecated_public_service,
+    },
+    Scenario {
+        name: "referencing_deprecated_public_service",
+        class: "Symfony_DI_PhpDumper_Test_Referencing_Deprecated_Public_Service",
+        build: referencing_deprecated_public_service,
+    },
+    Scenario {
+        name: "deprecated_alias_with_unsupported_characters",
+        class: "Symfony_DI_PhpDumper_Test_Deprecated_Alias_With_Unsupported_Characters",
+        build: deprecated_alias_with_unsupported_characters,
+    },
+    Scenario {
+        name: "properties_before_method_calls",
+        class: "Symfony_DI_PhpDumper_Test_Properties_Before_Method_Calls",
+        build: properties_before_method_calls,
+    },
+    Scenario {
+        name: "deep_graph",
+        class: "Symfony_DI_PhpDumper_Test_Deep_Graph",
+        build: deep_graph,
     },
 ];

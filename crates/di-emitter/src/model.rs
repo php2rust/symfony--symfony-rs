@@ -137,6 +137,8 @@ pub struct Alias {
     pub target: String,
     pub public: bool,
     pub origin: Origin,
+    /// `getDeprecation($id)`: `%alias_id%` already replaced.
+    pub deprecation: Option<DeprecationDef>,
 }
 
 #[derive(Debug, Default, PartialEq)]

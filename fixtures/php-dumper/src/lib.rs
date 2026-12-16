@@ -44,4 +44,9 @@ compiled!(
     public_alias,
     literal_class_with_root_namespace,
     object_class_name,
+    directly_accessing_deprecated_public_service,
+    referencing_deprecated_public_service,
+    deprecated_alias_with_unsupported_characters,
+    properties_before_method_calls,
+    deep_graph,
 );

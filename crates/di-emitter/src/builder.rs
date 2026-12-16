@@ -80,6 +80,11 @@ pub fn read(cb: &ContainerBuilder, dumper_parameters: &DumperParameters) -> Resu
     }
     let aliases = cb.get_aliases();
     for (id, alias) in aliases.iter() {
+        let deprecation = alias.deprecation(&r.text(id)).map(|d| DeprecationDef {
+            package: d.package,
+            version: d.version,
+            message: d.message,
+        });
         // XmlDumper writes the last alias of a chain, followed once round.
         let mut alias = alias;
         let mut steps = 0;
@@ -96,6 +101,7 @@ pub fn read(cb: &ContainerBuilder, dumper_parameters: &DumperParameters) -> Resu
             public: alias.is_public(),
             origin: Origin(Location::Service(id.clone())),
             id,
+            deprecation,
         });
     }
     // PhpDumper::dump(): an env var that no compiled value uses (its

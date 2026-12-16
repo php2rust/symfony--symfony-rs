@@ -895,6 +895,13 @@ pub fn emit(graph: &Graph, an: &Analysis, config: &RuntimeConfig) -> Result<Stri
     // A public alias of a private service gets a method of its own.
     let mut aliases = Vec::new();
     for (alias, t) in &an.public_aliases {
+        if graph
+            .aliases
+            .iter()
+            .any(|a| &a.id == alias && a.deprecation.is_some())
+        {
+            continue;
+        }
         let target = &graph.services[*t];
         let a = lit(alias);
         if target.public || target.synthetic || target.id == CONTAINER_ID {
@@ -906,6 +913,41 @@ pub fn emit(graph: &Graph, an: &Analysis, config: &RuntimeConfig) -> Result<Stri
             method_map.push(quote! { (#a.to_owned(), #name.to_owned()) });
             methods.push(quote! { (#name.to_owned(), method(#f)) });
         }
+    }
+
+    // addDeprecatedAliases(): a deprecated alias, public or not, is a
+    // method that triggers its deprecation and gets its target.
+    let mut seen: HashSet<String> = names.iter().cloned().collect();
+    for (k, a) in graph.aliases.iter().enumerate() {
+        let Some(dep) = &a.deprecation else {
+            continue;
+        };
+        let base = format!("get{}Service", Container::camelize(&a.id));
+        let mut name = base.clone();
+        let mut n = 1;
+        while !seen.insert(name.clone()) {
+            n += 1;
+            name = format!("{base}{n}");
+        }
+        let f = Ident::new(&format!("alias_{k}"), Span::call_site());
+        let doc = format!(" The deprecated alias `{}` of `{}`", a.id, a.target);
+        let (package, version, message) = (
+            bytes(&dep.package),
+            bytes(&dep.version),
+            bytes(&dep.message),
+        );
+        let target = lit(&a.target);
+        functions.push(quote! {
+            #[doc = #doc]
+            #[allow(unused_variables, reason = "the creator is not used")]
+            fn #f(c: &Container, rt: &ServiceCreator) -> Result<Value> {
+                trigger_deprecation(#package, #version, #message);
+                Ok(c.get(#target, InvalidBehavior::Exception)?.unwrap_or_default())
+            }
+        });
+        let (a, name) = (lit(&a.id), lit(&name));
+        method_map.push(quote! { (#a.to_owned(), #name.to_owned()) });
+        methods.push(quote! { (#name.to_owned(), method(#f)) });
     }
 
     let removed_ids = config.removed_ids.iter().map(|id| lit(id));

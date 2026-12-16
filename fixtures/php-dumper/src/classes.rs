@@ -6,7 +6,7 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpString, Value, php_array};
+use php_value::{Key, PhpArray, PhpString, Value, php_array};
 use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry, MethodMetadata};
 use symfony_dependency_injection::env_var_classes::ENV_VAR_PROCESSOR_INTERFACE;
 use symfony_dependency_injection::{EnvProcessor, EnvProcessorObject, Result, ServiceObject};
@@ -82,9 +82,84 @@ fn baz_and_bar(registry: &mut ClassRegistry) {
         );
 }
 
+/// `Tests\Dumper\FooForDeepGraph` (declared in `PhpDumperTest.php`).
+pub const FOO_FOR_DEEP_GRAPH: &str =
+    "Symfony\\Component\\DependencyInjection\\Tests\\Dumper\\FooForDeepGraph";
+
+/// `clone $object` of a plain object: its properties, copied.
+fn shallow_clone(object: &Value) -> Value {
+    let Some(o) = object.as_object() else {
+        return object.clone();
+    };
+    let mut copy = ServiceObject::new(o.class());
+    for (name, value) in o.properties().iter() {
+        copy = copy.with_property(&String::from_utf8_lossy(&name.bytes()), value.clone());
+    }
+    copy.into_value()
+}
+
+/// `includes/classes.php`'s `BarUserClass` and `MethodCallClass`, and
+/// `FooForDeepGraph`.
+fn users(registry: &mut ClassRegistry) {
+    registry
+        .add_class(
+            ClassMetadata::class("BarUserClass").with_constructor(|arguments| {
+                Ok(ServiceObject::new("BarUserClass")
+                    .with_property("foo", Value::Null)
+                    .with_property("bar", constructor_arg(arguments, 0))
+                    .into_value())
+            }),
+        )
+        .add_class(
+            ClassMetadata::class("MethodCallClass")
+                .with_method(MethodMetadata::public("callMe"))
+                .with_method(MethodMetadata::public("callPassed"))
+                .with_constructor(|_| {
+                    Ok(ServiceObject::new("MethodCallClass")
+                        .with_property("simple", Value::Null)
+                        .with_property("complex", Value::Null)
+                        // `$this->callPassed = is_scalar($this->simple) &&
+                        // is_object($this->complex)`.
+                        .method("callMe", |this, _| {
+                            let simple = this.property("simple").unwrap_or_default();
+                            let complex = this.property("complex").unwrap_or_default();
+                            let scalar = matches!(
+                                simple,
+                                Value::Bool(_) | Value::Int(_) | Value::Float(_) | Value::String(_)
+                            );
+                            this.set_property(
+                                "\0MethodCallClass\0callPassed",
+                                Value::Bool(scalar && complex.as_object().is_some()),
+                            );
+                            Ok(Value::Null)
+                        })
+                        .method("callPassed", |this, _| {
+                            Ok(this
+                                .property("\0MethodCallClass\0callPassed")
+                                .unwrap_or(Value::Bool(false)))
+                        })
+                        .into_value())
+                }),
+        )
+        .add_class(
+            ClassMetadata::class(FOO_FOR_DEEP_GRAPH).with_constructor(|arguments| {
+                // `$this->bClone = clone $b`: $b is complete before it is passed.
+                Ok(ServiceObject::new(FOO_FOR_DEEP_GRAPH)
+                    .with_property("bClone", shallow_clone(&constructor_arg(arguments, 1)))
+                    .into_value())
+            }),
+        );
+}
+
+/// Constructor argument `i`, or `null`.
+fn constructor_arg(arguments: &PhpArray, i: i64) -> Value {
+    arguments.get(&Key::Int(i)).cloned().unwrap_or_default()
+}
+
 /// Adds the fixture classes to `registry`.
 pub fn register(registry: &mut ClassRegistry) {
     baz_and_bar(registry);
+    users(registry);
     registry
         .add_class(
             ClassMetadata::class(SCALAR_FACTORY).with_method(

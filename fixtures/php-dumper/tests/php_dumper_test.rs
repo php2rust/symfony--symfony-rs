@@ -502,3 +502,71 @@ fn testAliasCanBeFoundInTheDumpedContainerWhenBothTheAliasAndTheServiceArePublic
     assert!(container.get_service_ids().contains(&"bar".to_owned()));
     Ok(())
 }
+
+/// `$container->get($id)`, with the deprecations it triggers.
+fn get_with_deprecations(container: &Container, id: &str) -> Result<(Value, Vec<String>)> {
+    let (service, deprecations) = collect(|| get(container, id));
+    let messages = deprecations
+        .iter()
+        .map(|d| String::from_utf8_lossy(&d.message).into_owned())
+        .collect();
+    Ok((service?, messages))
+}
+
+#[test]
+fn testDirectlyAccessingDeprecatedPublicService() {
+    let container = directly_accessing_deprecated_public_service::container(registry()).unwrap();
+    let (_, messages) = get_with_deprecations(&container, "bar").unwrap();
+    assert_eq!(
+        vec![
+            "Since foo/bar 3.8: Accessing the \"bar\" service directly from the container is deprecated, use dependency injection instead."
+                .to_owned()
+        ],
+        messages
+    );
+}
+
+#[test]
+fn testReferencingDeprecatedPublicService() {
+    let container = referencing_deprecated_public_service::container(registry()).unwrap();
+    // No deprecation should be triggered.
+    let (_, messages) = get_with_deprecations(&container, "bar_user").unwrap();
+    assert_eq!(Vec::<String>::new(), messages);
+}
+
+#[test]
+fn testDeprecatedAliasWithUnsupportedCharacters() {
+    // The docblock assertion checks the PHP text of the dump.
+    let container = deprecated_alias_with_unsupported_characters::container(registry()).unwrap();
+    assert!(container.has("foo*/alias"));
+}
+
+#[test]
+fn testInitializePropertiesBeforeMethodCalls() {
+    let container = properties_before_method_calls::container(registry()).unwrap();
+    let bar = get(&container, "bar").unwrap();
+    assert_eq!(
+        Value::Bool(true),
+        symfony_dependency_injection::service_object::call_method(&bar, "callPassed", &[]).unwrap(),
+        "->dump() initializes properties before method calls"
+    );
+}
+
+#[test]
+fn testDeepServiceGraph() {
+    let container = deep_graph::container(registry()).unwrap();
+    let foo = get(&container, "foo").unwrap();
+    assert!(
+        foo.as_object()
+            .is_some_and(|o| o.class() == php_dumper_fixture::classes::FOO_FOR_DEEP_GRAPH)
+    );
+    // assertEquals((object) ['p2' => (object) ['p3' => (object) []]], $foo->bClone)
+    let b_clone = property(&foo, "bClone");
+    let p2 = property(&b_clone, "p2");
+    let p3 = property(&p2, "p3");
+    for (object, properties) in [(&b_clone, 1), (&p2, 1), (&p3, 0)] {
+        let object = object.as_object().unwrap();
+        assert_eq!("stdClass", object.class());
+        assert_eq!(properties, object.properties().len());
+    }
+}

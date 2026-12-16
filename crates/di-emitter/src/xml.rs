@@ -74,15 +74,34 @@ pub fn read(xml: &[u8], dumper_parameters: &DumperParameters) -> Result<Graph, E
             Some("services") => {
                 for s in r.elements(child) {
                     r.expect(s, "service", SERVICE_ATTRIBUTES)?;
+                    let id = doc.get_attribute(s, "id").to_owned();
                     if doc.has_attribute(s, "alias") {
+                        let mut deprecation = None;
+                        for c in r.elements(s) {
+                            if doc.local_name(c) != Some("deprecated") {
+                                return Err(refuse(
+                                    &doc,
+                                    c,
+                                    format!(
+                                        "unsupported element <{}> in an alias",
+                                        doc.node_name(c)
+                                    ),
+                                ));
+                            }
+                            deprecation = Some(DeprecationDef {
+                                package: doc.get_attribute(c, "package").to_owned(),
+                                version: doc.get_attribute(c, "version").to_owned(),
+                                message: doc.text_content(c).replace("%alias_id%", &id),
+                            });
+                        }
                         r.graph.aliases.push(Alias {
-                            id: doc.get_attribute(s, "id").to_owned(),
+                            id,
                             target: doc.get_attribute(s, "alias").to_owned(),
                             public: doc.get_attribute(s, "public") == "true",
                             origin: origin(&doc, s),
+                            deprecation,
                         });
                     } else {
-                        let id = doc.get_attribute(s, "id").to_owned();
                         r.service(s, Some(id))?;
                     }
                 }
