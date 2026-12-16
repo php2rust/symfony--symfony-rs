@@ -123,6 +123,11 @@ fn deferred(body: &TokenStream) -> TokenStream {
     }
 }
 
+/// `['Closure', 'fromCallable'] === $definition->getFactory()`.
+fn is_from_callable(d: &Definition) -> bool {
+    matches!(&d.factory, Some(FactoryDef::Static { class, method }) if class == "Closure" && method == "fromCallable")
+}
+
 /// PHP's label pattern, `[a-zA-Z_\x7f-\xff][a-zA-Z0-9_\x7f-\xff]*`.
 fn is_identifier(s: &str) -> bool {
     let mut bytes = s.bytes();
@@ -619,16 +624,6 @@ impl Emitter<'_> {
                 ),
             ));
         }
-        if matches!(&d.factory, Some(FactoryDef::Static { class, method }) if class == "Closure" && method == "fromCallable")
-        {
-            return Err(refuse(
-                d,
-                format!(
-                    "the lazy closure service \"{}\" is not created by a compiled container yet",
-                    d.id
-                ),
-            ));
-        }
         let shown = if d.inline { "" } else { d.id.as_str() };
         let id = lit(shown);
         let proxied = lit(if d.inline { d.class.as_str() } else { shown });
@@ -654,6 +649,100 @@ impl Emitter<'_> {
                 rt.lazy_proxy(#proxied, #class, move || {
                     let rt = rt2;
                     #create
+                })?
+            };
+            #store
+            Ok(instance)
+        })
+    }
+
+    /// The body of the function of a `Closure::fromCallable()` service
+    /// that is lazy: `eval(LazyClosure::getCode($initializer, $callable,
+    /// $class, $container, $id))` as `PhpDumper` writes it, the
+    /// initializer resolving the callable's target on the first call.
+    fn lazy_closure_body(&self, d: &Definition) -> Result<TokenStream, Error> {
+        let invalid = || {
+            refuse(
+                d,
+                format!(
+                    "the lazy closure service \"{}\" needs a callable [service, method]",
+                    d.id
+                ),
+            )
+        };
+        let (target, method) = match d.arguments.first() {
+            Some(target @ (ArgDef::Ref { .. } | ArgDef::Inline(_))) => {
+                (target.clone(), "__invoke".to_owned())
+            }
+            Some(ArgDef::Collection(items)) if items.len() == 2 => {
+                let item = |i: i64| {
+                    items
+                        .iter()
+                        .enumerate()
+                        .find(|(n, (key, _))| match key {
+                            Some(Key::Int(k)) => *k == i,
+                            None => i64::try_from(*n).is_ok_and(|n| n == i),
+                            Some(Key::Str(_)) => false,
+                        })
+                        .map(|(_, (_, arg))| arg)
+                };
+                let target = item(0).ok_or_else(invalid)?;
+                let Some(ArgDef::Value(Value::String(method))) = item(1) else {
+                    return Err(invalid());
+                };
+                if !matches!(target, ArgDef::Ref { .. } | ArgDef::Inline(_)) {
+                    return Err(invalid());
+                }
+                (target.clone(), method.to_string_lossy().into_owned())
+            }
+            _ => return Err(invalid()),
+        };
+        let target_class = match &target {
+            ArgDef::Ref { id, .. } => self.an.resolve(id).map(|t| &self.graph.services[t]),
+            ArgDef::Inline(i) => Some(&self.graph.services[*i]),
+            _ => None,
+        }
+        .map(|t| self.class_name(&t.class, t))
+        .transpose()?;
+        let target_class = if let Some(class) = target_class {
+            let class = lit(&class);
+            quote! { Some(#class) }
+        } else {
+            quote! { None }
+        };
+        let shown = if d.inline { "" } else { d.id.as_str() };
+        let id = lit(shown);
+        let for_id = if d.inline {
+            quote! { None }
+        } else {
+            quote! { Some(#id) }
+        };
+        let class = lit(&self.class_name(&d.class, d)?);
+        let method = lit(&method);
+        let resolve = deferred(&{
+            let value = self.argument(&target, d)?;
+            quote! { Ok(#value) }
+        });
+        let deprecation = self.deprecation(d, shown);
+        let (registry, store_fn) = Self::registry(d);
+        let named_shared = !d.inline && d.shared;
+        let already = named_shared.then(|| {
+            quote! {
+                if let Some(service) = c.#registry(#id) {
+                    return Ok(service);
+                }
+            }
+        });
+        let store = named_shared.then(|| quote! { c.#store_fn(#id, instance.clone()); });
+        Ok(quote! {
+            #deprecation
+            #already
+            let instance = {
+                let w = c.downgrade();
+                let rt2 = rt.clone();
+                rt.lazy_closure_code(#class, #target_class, #method, #for_id, move || {
+                    let rt = rt2.clone();
+                    #resolve
                 })?
             };
             #store
@@ -824,7 +913,7 @@ impl Emitter<'_> {
         for (name, a) in &d.properties {
             let value = self.argument(a, d)?;
             let name = lit(name);
-            properties.push(quote! { set_property(&instance, #name, #value)?; });
+            properties.push(quote! { rt.set_property(&instance, #name, #value)?; });
         }
 
         let mut calls = Vec::new();
@@ -1005,7 +1094,9 @@ pub fn emit(graph: &Graph, an: &Analysis, config: &RuntimeConfig) -> Result<Stri
         }
         let f = &e.function[i];
         let doc = format!(" `{}` ({})", d.id, d.class);
-        let body = if d.lazy {
+        let body = if d.lazy && is_from_callable(d) {
+            e.lazy_closure_body(d)?
+        } else if d.lazy {
             let real = Ident::new(&format!("service_{i}_real"), Span::call_site());
             let real_body = e.body(i)?;
             let real_doc = format!(" The real instance of the lazy `{}` ({})", d.id, d.class);
@@ -1103,7 +1194,7 @@ pub fn emit(graph: &Graph, an: &Analysis, config: &RuntimeConfig) -> Result<Stri
         use php_value::{Key, PhpArray, PhpString, Value};
         #[allow(unused_imports, reason = "what a container uses depends on its services")]
         use symfony_dependency_injection::service_creator::{
-            Factory, set_property, trigger_deprecation,
+            Factory, trigger_deprecation,
         };
         #[allow(unused_imports, reason = "what a container uses depends on its services")]
         use symfony_dependency_injection::service_object::call_method;

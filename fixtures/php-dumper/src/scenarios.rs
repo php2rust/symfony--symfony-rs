@@ -18,11 +18,11 @@ use symfony_expression_language::Expression;
 
 use crate::classes::{
     BAR_TAG_CLASS, CIRCULAR_SETTER_A, CIRCULAR_SETTER_B, CIRCULAR_WITHER, COMPILER_FOO,
-    EXPRESSION_SELF_REFERENCE, EXPRESSION_SELF_REFERENCE_LOCATOR,
+    COMPILER_FOO_VOID, EXPRESSION_SELF_REFERENCE, EXPRESSION_SELF_REFERENCE_LOCATOR,
     EXPRESSION_SELF_REFERENCE_STRATEGY, FAILING_SETUP, FAILS_ONCE_CONFIGURATOR, FIXTURES_BAR, FOO,
     FOO_FOR_DEEP_GRAPH, REENTRANT_FACTORY, ROT13_ENV_VAR_PROCESSOR, SCALAR_FACTORY,
-    TAGGED_ITERATOR_SERVICE, TAGGED_ITERATOR_WRAPPER, TAGGED_ITERATOR_WRAPPER_FACTORY,
-    WITHER_FAILING_SETUP, WITHER_STATIC_RETURN_TYPE, registry,
+    SINGLE_METHOD_INTERFACE, TAGGED_ITERATOR_SERVICE, TAGGED_ITERATOR_WRAPPER,
+    TAGGED_ITERATOR_WRAPPER_FACTORY, WITHER_FAILING_SETUP, WITHER_STATIC_RETURN_TYPE, registry,
 };
 
 /// A scenario: its module name, the container's class name, and its
@@ -452,6 +452,47 @@ fn closure_of_static_method_string() -> Result<ContainerBuilder> {
     compiled(container)
 }
 
+/// `[new Reference($target), $method]`.
+fn reference_callable(target: &str, method: &str) -> Value {
+    Value::Array(PhpArray::list([
+        Value::from(Reference::new(target)),
+        Value::from(method),
+    ]))
+}
+
+/// testLazyClosure
+fn lazy_closure() -> Result<ContainerBuilder> {
+    let mut container = builder();
+    container
+        .register("closure1", Some("Closure"))?
+        .set_public(true)
+        .set_factory(callable("Closure", "fromCallable"))
+        .set_lazy(true)
+        .set_arguments(PhpArray::list([reference_callable("foo", "cloneFoo")]));
+    container
+        .register("closure2", Some("Closure"))?
+        .set_public(true)
+        .set_factory(callable("Closure", "fromCallable"))
+        .set_lazy(true)
+        .set_arguments(PhpArray::list([reference_callable("foo_void", "__invoke")]));
+    container.register("foo", Some(COMPILER_FOO))?;
+    container.register("foo_void", Some(COMPILER_FOO_VOID))?;
+    compiled(container)
+}
+
+/// testClosureProxy
+fn closure_proxy() -> Result<ContainerBuilder> {
+    let mut container = builder();
+    container
+        .register("closure_proxy", Some(SINGLE_METHOD_INTERFACE))?
+        .set_public(true)
+        .set_factory(callable("Closure", "fromCallable"))
+        .set_arguments(PhpArray::list([reference_callable("foo", "cloneFoo")]))
+        .set_lazy(true);
+    container.register("foo", Some(COMPILER_FOO))?;
+    compiled(container)
+}
+
 /// testCurrentFactoryInlining
 fn current_factory_inlining() -> Result<ContainerBuilder> {
     let mut container = builder();
@@ -751,6 +792,16 @@ fn lazy_argument_provide_generator() -> Result<ContainerBuilder> {
 
 /// The scenarios `build.rs` compiles, one module each.
 pub const SCENARIOS: &[Scenario] = &[
+    Scenario {
+        name: "lazy_closure",
+        class: "Symfony_DI_PhpDumper_Test_Lazy_Closure",
+        build: lazy_closure,
+    },
+    Scenario {
+        name: "closure_proxy",
+        class: "Symfony_DI_PhpDumper_Test_Closure_Proxy",
+        build: closure_proxy,
+    },
     Scenario {
         name: "frozen_no_aliases",
         class: "Symfony_DI_PhpDumper_Test_Frozen_No_Aliases",

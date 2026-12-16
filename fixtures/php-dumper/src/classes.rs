@@ -105,8 +105,13 @@ fn expression_self_reference(registry: &mut ClassRegistry) {
         );
 }
 
-/// `Tests\Compiler\Foo` and `Tests\Fixtures\WitherStaticReturnType`.
+/// `Tests\Compiler\Foo`, `FooVoid`, `SingleMethodInterface` and
+/// `Tests\Fixtures\WitherStaticReturnType`.
 pub const COMPILER_FOO: &str = "Symfony\\Component\\DependencyInjection\\Tests\\Compiler\\Foo";
+pub const COMPILER_FOO_VOID: &str =
+    "Symfony\\Component\\DependencyInjection\\Tests\\Compiler\\FooVoid";
+pub const SINGLE_METHOD_INTERFACE: &str =
+    "Symfony\\Component\\DependencyInjection\\Tests\\Compiler\\SingleMethodInterface";
 pub const WITHER_STATIC_RETURN_TYPE: &str =
     "Symfony\\Component\\DependencyInjection\\Tests\\Fixtures\\WitherStaticReturnType";
 
@@ -126,7 +131,35 @@ fn wither_static_return_type(registry: &mut ClassRegistry) {
     registry
         .add_class(
             ClassMetadata::class(COMPILER_FOO)
-                .with_constructor(|_| Ok(ServiceObject::new(COMPILER_FOO).into_value())),
+                .with_method(required(
+                    MethodMetadata::public("cloneFoo")
+                        .with_parameters(vec![
+                            ParameterMetadata::new("bar", Some("?stdClass"))
+                                .with_default(Value::Null),
+                        ])
+                        .with_return_type("static"),
+                ))
+                .with_constructor(|_| Ok(compiler_foo())),
+        )
+        .add_class(
+            ClassMetadata::class(COMPILER_FOO_VOID)
+                .with_method(
+                    MethodMetadata::public("__invoke")
+                        .with_parameters(vec![ParameterMetadata::new("name", Some("string"))])
+                        .with_return_type("void"),
+                )
+                .with_constructor(|_| {
+                    Ok(ServiceObject::new(COMPILER_FOO_VOID)
+                        .method("__invoke", |_, _| {
+                            FOO_VOID_COUNTER.set(FOO_VOID_COUNTER.get() + 1);
+                            Ok(Value::Null)
+                        })
+                        .into_value())
+                }),
+        )
+        .add_class(
+            ClassMetadata::interface(SINGLE_METHOD_INTERFACE)
+                .with_method(MethodMetadata::public("theMethod")),
         )
         .add_class(
             ClassMetadata::class(WITHER_STATIC_RETURN_TYPE)
@@ -146,6 +179,35 @@ fn wither_static_return_type(registry: &mut ClassRegistry) {
                 })
                 .with_constructor(|_| Ok(wither_static(Value::Null))),
         );
+}
+
+thread_local! {
+    /// `Tests\Compiler\Foo::$counter`, per test thread.
+    static FOO_COUNTER: Cell<i64> = const { Cell::new(0) };
+    /// `Tests\Compiler\FooVoid::$counter`, per test thread.
+    static FOO_VOID_COUNTER: Cell<i64> = const { Cell::new(0) };
+}
+
+/// `Foo::$counter`.
+pub fn foo_counter() -> i64 {
+    FOO_COUNTER.get()
+}
+
+/// `FooVoid::$counter`.
+pub fn foo_void_counter() -> i64 {
+    FOO_VOID_COUNTER.get()
+}
+
+/// A `Tests\Compiler\Foo`: `cloneFoo()` counts in `Foo::$counter` and
+/// gives a clone.
+fn compiler_foo() -> Value {
+    ServiceObject::new(COMPILER_FOO)
+        .with_property("foo", Value::Int(0))
+        .method("cloneFoo", |_, _| {
+            FOO_COUNTER.set(FOO_COUNTER.get() + 1);
+            Ok(compiler_foo())
+        })
+        .into_value()
 }
 
 fn wither_static(foo_value: Value) -> Value {

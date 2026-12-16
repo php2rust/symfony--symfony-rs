@@ -12,7 +12,7 @@ mod bound_argument;
 mod env_closure;
 mod env_closure_argument;
 mod iterator_argument;
-mod lazy_closure;
+pub mod lazy_closure;
 pub mod rewindable_generator;
 mod service_closure_argument;
 mod service_locator_argument;

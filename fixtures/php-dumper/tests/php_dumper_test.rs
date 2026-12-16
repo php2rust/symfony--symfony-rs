@@ -64,6 +64,13 @@ fn get(container: &Container, id: &str) -> Result<Value> {
         .unwrap_or_default())
 }
 
+/// `$value instanceof $class`.
+fn object_is(value: &Value, class: &str) -> bool {
+    value
+        .as_object()
+        .is_some_and(|o| o.class() == class || o.instance_of(class))
+}
+
 /// `$object->$name`.
 fn property(object: &Value, name: &str) -> Value {
     object
@@ -1008,4 +1015,61 @@ fn testLazyArgumentProvideGenerator() {
         PhpArray::new(),
         iterator_to_array(&lazy_empty_values).unwrap()
     );
+}
+
+#[test]
+fn testLazyClosure() {
+    // The first half compares the PHP text of lazy_closure.php.
+    let container = lazy_closure::container(registry()).unwrap();
+
+    let cloned = classes::foo_counter();
+    let closure1 = get(&container, "closure1").unwrap();
+    assert!(Closure::from_value(&closure1).is_some());
+    assert_eq!(cloned, classes::foo_counter());
+    let result = Closure::from_value(&get(&container, "closure1").unwrap())
+        .unwrap()
+        .invoke(&[])
+        .unwrap();
+    assert!(object_is(&result, classes::COMPILER_FOO));
+    assert_eq!(1 + cloned, classes::foo_counter());
+    assert_eq!(
+        Some(1),
+        Closure::from_value(&get(&container, "closure1").unwrap())
+            .unwrap()
+            .parameters()
+            .map(<[_]>::len)
+    );
+
+    let counter = classes::foo_void_counter();
+    let closure2 = get(&container, "closure2").unwrap();
+    assert!(Closure::from_value(&closure2).is_some());
+    assert_eq!(counter, classes::foo_void_counter());
+    Closure::from_value(&get(&container, "closure2").unwrap())
+        .unwrap()
+        .invoke(&[Value::from("Hello")])
+        .unwrap();
+    assert_eq!(1 + counter, classes::foo_void_counter());
+    assert_eq!(
+        Some(1),
+        Closure::from_value(&get(&container, "closure2").unwrap())
+            .unwrap()
+            .parameters()
+            .map(<[_]>::len)
+    );
+}
+
+#[test]
+fn testClosureProxy() {
+    // The first half compares the PHP text of closure_proxy.php.
+    let container = closure_proxy::container(registry()).unwrap();
+
+    assert!(object_is(
+        &get(&container, "closure_proxy").unwrap(),
+        classes::SINGLE_METHOD_INTERFACE
+    ));
+    let proxy = get(&container, "closure_proxy").unwrap();
+    assert!(object_is(
+        &call_method(&proxy, "theMethod", &[]).unwrap(),
+        classes::COMPILER_FOO
+    ));
 }

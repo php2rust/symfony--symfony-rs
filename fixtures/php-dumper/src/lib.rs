@@ -27,6 +27,8 @@ macro_rules! compiled {
 }
 
 compiled!(
+    lazy_closure,
+    closure_proxy,
     frozen_no_aliases,
     parameter_with_mixed_case,
     dot_prefixed,

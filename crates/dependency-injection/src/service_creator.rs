@@ -309,6 +309,32 @@ impl ServiceCreator {
         Ok(Value::new_object(Closure::from_callable(callable, call)))
     }
 
+    /// `$service->$name = $value`, checked against the property's
+    /// declared type: see [`set_property`].
+    pub fn set_property(&self, service: &Value, name: &str, value: Value) -> Result<()> {
+        set_property(&self.classes, service, name, value)
+    }
+
+    /// `eval(LazyClosure::getCode(...))` of a compiled container: see
+    /// [`evaluate_code`](crate::argument::lazy_closure::evaluate_code).
+    pub fn lazy_closure_code(
+        &self,
+        class: &str,
+        target_class: Option<&str>,
+        method: &str,
+        id: Option<&str>,
+        initializer: impl Fn() -> Result<Value> + Send + 'static,
+    ) -> Result<Value> {
+        crate::argument::lazy_closure::evaluate_code(
+            &self.classes,
+            class,
+            target_class,
+            method,
+            id,
+            initializer,
+        )
+    }
+
     /// `$class::$method(...$arguments)`.
     pub fn call_static(&self, class: &str, method: &str, arguments: &PhpArray) -> Result<Value> {
         let class = class.trim_start_matches('\\');

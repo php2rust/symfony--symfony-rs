@@ -957,7 +957,7 @@ Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testCloningLazyGhostWithDependency
 Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testCloningProxyWithDependency	pending	
 Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testClosure	n/a: checks the PHP text that PhpDumper writes; the Rust emitter replaces PhpDumper (owner, December 16)	
 Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testClosureOfStaticMethodString	ported	fixtures/php-dumper/tests/php_dumper_test.rs::testClosureOfStaticMethodString
-Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testClosureProxy	pending	
+Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testClosureProxy	ported	fixtures/php-dumper/tests/php_dumper_test.rs::testClosureProxy
 Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testConflictingMethodsWithParent	n/a: checks the PHP text that PhpDumper writes; the Rust emitter replaces PhpDumper (owner, December 16)	
 Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testConflictingServiceIds	n/a: checks the PHP text that PhpDumper writes; the Rust emitter replaces PhpDumper (owner, December 16)	
 Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testConstructorExpressionSelfReferenceRemainsCircular	pending	
@@ -1028,7 +1028,7 @@ Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testLazyAutowireAttributeOnAlready
 Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testLazyAutowireAttributeWithIntersection	pending	
 Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testLazyAutowireAttributeWithMissingNullableService	pending	
 Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testLazyAutowireAttributeWithNullableIntersection	pending	
-Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testLazyClosure	pending	
+Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testLazyClosure	ported	fixtures/php-dumper/tests/php_dumper_test.rs::testLazyClosure
 Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testLazyClosureInCircularReference	pending	
 Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testLazyClosureInConstructorCircularReference	pending	
 Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testLazyWither	pending	
