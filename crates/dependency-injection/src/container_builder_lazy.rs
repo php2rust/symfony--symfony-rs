@@ -182,6 +182,32 @@ pub(super) fn service_closure(shared: Weak<Mutex<ContainerBuilder>>, reference: 
     })
 }
 
+/// `new EnvClosure(fn () => $this->resolveEnvPlaceholders($expr, true),
+/// $default)`: the object when `stringable`, else its `__invoke(...)`.
+pub(super) fn env_closure(
+    shared: Weak<Mutex<ContainerBuilder>>,
+    expr: String,
+    default: Value,
+    stringable: bool,
+) -> Value {
+    let env_closure = crate::argument::EnvClosure::new(
+        move || {
+            let builder = upgrade(&shared)?;
+            let mut builder = lock(&builder)?;
+            builder.resolve_env_placeholders(
+                Value::from(expr.as_str()),
+                &crate::container_builder::EnvFormat::Resolve,
+                None,
+            )
+        },
+        default,
+    );
+    if stringable {
+        return Value::new_object(env_closure);
+    }
+    Closure::object(move |_| env_closure.invoke())
+}
+
 /// `Symfony\Component\DependencyInjection\ContainerBuilder`.
 const CONTAINER_BUILDER_CLASS: &str = "Symfony\\Component\\DependencyInjection\\ContainerBuilder";
 

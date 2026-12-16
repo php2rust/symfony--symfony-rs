@@ -28,8 +28,6 @@
 //!   testCreateLazyProxyForInlineDefinition, testClosureProxy,
 //!   testClosureProxyWithStaticMethod, testLazyClosure;
 //! - not ported yet (it creates services): testAlmostCircular;
-//! - needs `EnvClosure` objects (autowired `#[Autowire(env: ...)]` closures):
-//!   testEnvClosureAutowire, testEnvClosureAutowireRefreshesAcrossEnvCacheReset;
 //! - needs lazy proxies: testLazyWither;
 //! - needs a `Definition` subclass (`CustomDefinition extends Definition`):
 //!   testResolveServicesWithCustomDefinitionClass;
@@ -4401,5 +4399,276 @@ fn testWither() {
 fn testWitherWithStaticReturnType() {
     assert_wither(
         "Symfony\\Component\\DependencyInjection\\Tests\\Fixtures\\WitherStaticReturnType",
+    );
+}
+
+/// `$_ENV`, which a test can change.
+#[derive(Clone, Default)]
+struct MutableEnv(Arc<std::sync::Mutex<HashMap<String, String>>>);
+
+impl MutableEnv {
+    fn set(&self, name: &str, value: &str) {
+        self.0
+            .lock()
+            .unwrap()
+            .insert(name.to_owned(), value.to_owned());
+    }
+}
+
+impl EnvVarResolver for MutableEnv {
+    fn get_env(
+        &self,
+        prefix: &str,
+        name: &str,
+        parameters: &ParameterBag,
+        _get_env: &mut dyn FnMut(&str) -> Result<Value>,
+    ) -> Result<Value> {
+        assert_eq!("", prefix, "the fixture reads plain names only");
+        if let Some(value) = self.0.lock().unwrap().get(name) {
+            return Ok(Value::from(value.as_str()));
+        }
+        let default = format!("env({name})");
+        if !parameters.has(&default) {
+            return Err(Error::env_not_found(format!(
+                "Environment variable not found: \"{name}\"."
+            )));
+        }
+        parameters.get(&default)
+    }
+}
+
+/// A class whose constructor sets the promoted public properties
+/// `parameters` (name, type, `#[Autowire]` arguments, default).
+fn env_consumer(
+    class: &str,
+    parameters: &[(&'static str, &str, PhpArray, Option<Value>)],
+) -> ClassMetadata {
+    let mut constructor = MethodMetadata::public("__construct");
+    let mut names: Vec<(&'static str, Option<Value>)> = Vec::new();
+    let mut list = Vec::new();
+    for (name, type_, autowire, default) in parameters {
+        let mut parameter = ParameterMetadata::new(name, Some(type_));
+        if let Some(default) = default {
+            parameter = parameter.with_default(default.clone());
+        }
+        parameter.attributes.push(AttributeMetadata {
+            class: "Symfony\\Component\\DependencyInjection\\Attribute\\Autowire".to_owned(),
+            arguments: autowire.clone(),
+        });
+        list.push(parameter);
+        names.push((name, default.clone()));
+    }
+    constructor = constructor.with_parameters(list);
+    let name = class.to_owned();
+    ClassMetadata::class(class)
+        .with_method(constructor)
+        .with_constructor(move |arguments| {
+            let mut object = ServiceObject::new(name.as_str());
+            for (i, (property, default)) in (0_i64..).zip(&names) {
+                let value = arguments
+                    .get(&Key::Int(i))
+                    .cloned()
+                    .or_else(|| default.clone())
+                    .unwrap_or_default();
+                object = object.with_property(property, value);
+            }
+            Ok(object.into_value())
+        })
+}
+
+/// `(string) $value` of an `EnvClosure`.
+fn env_closure_string(value: &Value) -> String {
+    let closure = symfony_dependency_injection::object::downcast::<
+        symfony_dependency_injection::argument::EnvClosure,
+    >(value)
+    .unwrap();
+    closure.to_string().unwrap().to_string_lossy().into_owned()
+}
+
+fn is_env_closure(value: &Value) -> bool {
+    instance_of(
+        value,
+        symfony_dependency_injection::argument::EnvClosure::CLASS,
+    )
+}
+
+#[test]
+fn testEnvClosureAutowire() {
+    const CONSUMER: &str =
+        "Symfony\\Component\\DependencyInjection\\Tests\\EnvClosureAutowireConsumer";
+    let mut registry = ClassRegistry::new();
+    registry.add_class(env_consumer(
+        CONSUMER,
+        &[
+            (
+                "getFoo",
+                "Closure",
+                php_value::php_array!["env" => "FOO"],
+                None,
+            ),
+            (
+                "getFooStringable",
+                "Stringable",
+                php_value::php_array!["env" => "FOO"],
+                None,
+            ),
+            (
+                "getMissingWithDefault",
+                "string|Stringable",
+                php_value::php_array!["env" => "MISSING"],
+                Some(Value::from("fallback")),
+            ),
+            (
+                "getDsn",
+                "?Stringable",
+                php_value::php_array!["redis://%env(HOST)%:%env(PORT)%"],
+                Some(Value::Null),
+            ),
+            (
+                "getDsnFromParam",
+                "?Stringable",
+                php_value::php_array!["%dsn_template%"],
+                Some(Value::Null),
+            ),
+        ],
+    ));
+    let mut container = ContainerBuilder::with_parameter_bag(
+        ParameterBag::env_placeholder(&PhpArray::new()).unwrap(),
+    );
+    container.set_class_registry(Arc::new(registry));
+    container.set_env_var_resolver(Arc::new(MutableEnv::default()));
+    container.set_parameter("env(FOO)", "foo").unwrap();
+    container.set_parameter("env(HOST)", "example.com").unwrap();
+    container.set_parameter("env(PORT)", "6379").unwrap();
+    container
+        .set_parameter("dsn_template", "redis://%env(HOST)%:%env(PORT)%")
+        .unwrap();
+
+    container
+        .register("consumer", Some(CONSUMER))
+        .unwrap()
+        .set_public(true)
+        .set_autowired(true);
+    let container = shared_builder(container);
+    container.lock().unwrap().compile(false).unwrap();
+
+    let consumer = container
+        .lock()
+        .unwrap()
+        .get("consumer", InvalidBehavior::Exception)
+        .unwrap()
+        .unwrap();
+    let property = |name: &str| {
+        symfony_dependency_injection::object::downcast::<ServiceObject>(&consumer)
+            .unwrap()
+            .property(name)
+            .unwrap_or_default()
+    };
+
+    let get_foo = property("getFoo");
+    assert!(instance_of(&get_foo, Closure::CLASS));
+    assert!(Value::from("foo").identical(&call_closure(&get_foo)));
+
+    assert!(is_env_closure(&property("getFooStringable")));
+    assert_eq!("foo", env_closure_string(&property("getFooStringable")));
+
+    assert!(is_env_closure(&property("getMissingWithDefault")));
+    assert_eq!(
+        "fallback",
+        env_closure_string(&property("getMissingWithDefault"))
+    );
+
+    assert!(is_env_closure(&property("getDsn")));
+    assert_eq!(
+        "redis://example.com:6379",
+        env_closure_string(&property("getDsn"))
+    );
+
+    assert!(is_env_closure(&property("getDsnFromParam")));
+    assert_eq!(
+        "redis://example.com:6379",
+        env_closure_string(&property("getDsnFromParam"))
+    );
+}
+
+#[test]
+fn testEnvClosureAutowireRefreshesAcrossEnvCacheReset() {
+    const CONSUMER: &str = "Symfony\\Component\\DependencyInjection\\Tests\\EnvRefreshConsumer";
+    let mut registry = ClassRegistry::new();
+    registry.add_class(env_consumer(
+        CONSUMER,
+        &[
+            (
+                "host",
+                "Closure",
+                php_value::php_array!["env" => "SYMFONY_TEST_HOST"],
+                None,
+            ),
+            (
+                "dsn",
+                "?Stringable",
+                php_value::php_array!["redis://%env(SYMFONY_TEST_HOST)%:%env(SYMFONY_TEST_PORT)%"],
+                Some(Value::Null),
+            ),
+            (
+                "dsnFromParam",
+                "?Stringable",
+                php_value::php_array!["%dsn_template%"],
+                Some(Value::Null),
+            ),
+        ],
+    ));
+    // $_ENV
+    let env = MutableEnv::default();
+    env.set("SYMFONY_TEST_HOST", "host-1");
+    env.set("SYMFONY_TEST_PORT", "6379");
+
+    let mut container = ContainerBuilder::with_parameter_bag(
+        ParameterBag::env_placeholder(&PhpArray::new()).unwrap(),
+    );
+    container.set_class_registry(Arc::new(registry));
+    container.set_env_var_resolver(Arc::new(env.clone()));
+    container
+        .set_parameter(
+            "dsn_template",
+            "redis://%env(SYMFONY_TEST_HOST)%:%env(SYMFONY_TEST_PORT)%",
+        )
+        .unwrap();
+    container
+        .register("consumer", Some(CONSUMER))
+        .unwrap()
+        .set_public(true)
+        .set_autowired(true);
+    let container = shared_builder(container);
+    container.lock().unwrap().compile(true).unwrap();
+
+    let consumer = container
+        .lock()
+        .unwrap()
+        .get("consumer", InvalidBehavior::Exception)
+        .unwrap()
+        .unwrap();
+    let property = |name: &str| {
+        symfony_dependency_injection::object::downcast::<ServiceObject>(&consumer)
+            .unwrap()
+            .property(name)
+            .unwrap_or_default()
+    };
+
+    assert!(Value::from("host-1").identical(&call_closure(&property("host"))));
+    assert_eq!("redis://host-1:6379", env_closure_string(&property("dsn")));
+    assert_eq!(
+        "redis://host-1:6379",
+        env_closure_string(&property("dsnFromParam"))
+    );
+
+    env.set("SYMFONY_TEST_HOST", "host-2");
+    container.lock().unwrap().reset_env_cache();
+
+    assert!(Value::from("host-2").identical(&call_closure(&property("host"))));
+    assert_eq!("redis://host-2:6379", env_closure_string(&property("dsn")));
+    assert_eq!(
+        "redis://host-2:6379",
+        env_closure_string(&property("dsnFromParam"))
     );
 }

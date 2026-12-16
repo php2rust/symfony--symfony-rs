@@ -538,6 +538,11 @@ impl ContainerBuilder {
         }
     }
 
+    /// `resetEnvCache()`: env vars are read again.
+    pub fn reset_env_cache(&mut self) {
+        self.env_cache = IdMap::new();
+    }
+
     /// `setProxyInstantiator($proxyInstantiator)`. Only a
     /// [`RealServiceInstantiator`](crate::lazy_proxy::RealServiceInstantiator)
     /// changes what the builder does (no proxies); with any other, the
@@ -1044,9 +1049,17 @@ impl ContainerBuilder {
                 .unwrap_or_default();
             return Ok(lazy::service_closure(shared, reference));
         }
-        if EnvClosureArgument::from_value(value).is_some() {
-            return Err(object_creation_error(
-                "Resolving an EnvClosureArgument (an EnvClosure)",
+        if let Some(argument) = EnvClosureArgument::from_value(value) {
+            let Some(shared) = self.shared.clone() else {
+                return Err(object_creation_error(
+                    "Resolving an EnvClosureArgument (an EnvClosure) of a builder that is not shared",
+                ));
+            };
+            return Ok(lazy::env_closure(
+                shared,
+                argument.value().to_owned(),
+                argument.default_value().clone(),
+                argument.is_stringable(),
             ));
         }
         if let Some(iterator) = IteratorArgument::from_value(value) {
