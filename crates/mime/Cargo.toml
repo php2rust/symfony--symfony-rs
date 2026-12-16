@@ -40,15 +40,27 @@ egulias-email-validator = { workspace = true }
 # DateHeader's DateTimeImmutable.
 php-date = { workspace = true }
 # random_bytes() for content ids, boundaries and message ids.
-getrandom = "0.4"
+getrandom = { version = "0.4", features = ["sys_rng"] }
 symfony-dependency-injection = { path = "../dependency-injection", optional = true }
 php2rust-html-to-markdown = { workspace = true, optional = true }
-# The Crypto namespace: openssl_sign() for DkimSigner and
-# openssl_pkcs7_sign()/openssl_pkcs7_encrypt() for the S/MIME classes, on
-# the OpenSSL library PHP's ext-openssl uses (PLAN.md row "Mime crypto").
-openssl = "0.10.82"
+# The Crypto namespace (PLAN.md row "Mime crypto"): RSA keys (PKCS #8,
+# encrypted PKCS #8, PKCS #1) and PKCS #1 v1.5 signatures and encryption
+# for openssl_sign(), openssl_pkcs7_sign() and openssl_pkcs7_encrypt();
+# SHA-256; the S/MIME ciphers in CBC mode. Pure Rust (RustCrypto).
+rsa = { version = "0.10.0", features = ["pkcs1v15", "pkcs5"] }
+sha2 = "0.11.2"
+aes = "0.9.4"
+des = "0.9.0"
+rc2 = "0.9.0"
+cbc = { version = "0.2.1", features = ["alloc"] }
 
 [dev-dependencies]
+# The S/MIME tests verify and decrypt as openssl_pkcs7_verify() and
+# openssl_pkcs7_decrypt() do; the DKIM tests hash bodies.
+rsa = { version = "0.10.0", features = ["pkcs1v15"] }
+sha2 = "0.11.2"
+aes = "0.9.4"
+cbc = { version = "0.2.1", features = ["alloc"] }
 # Reads the recorded finfo answers (tests/data/fileinfo.json).
 serde_json = "1.0.154"
 # The DependencyInjection tests.

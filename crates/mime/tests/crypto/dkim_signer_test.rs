@@ -4,9 +4,9 @@
 //!
 //! Upstream: symfony/mime Tests/Crypto/DkimSignerTest.php
 
-use openssl::hash::{MessageDigest, hash};
 use php_date::{DateTimeImmutable, DateTimeZone};
 use php_value::base64;
+use sha2::{Digest, Sha256};
 use symfony_mime::crypto::{DkimOptions, DkimSigner};
 use symfony_mime::header::HeaderBody;
 use symfony_mime::{Address, Email, Message};
@@ -250,7 +250,7 @@ fn testCanonicalizeHeader() {
             .next()
             .unwrap();
 
-        let digest = hash(MessageDigest::sha256(), canon_body.as_bytes()).unwrap();
+        let digest = Sha256::digest(canon_body.as_bytes());
         assert_eq!(base64::encode(&digest), bh, "{name}");
         assert_eq!(canon_body.len().to_string(), l, "{name}");
     }
