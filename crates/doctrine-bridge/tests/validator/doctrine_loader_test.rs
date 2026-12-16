@@ -7,6 +7,7 @@
 use std::path::PathBuf;
 use std::sync::{Arc, Once};
 
+use php_value::reflection::{ClassInfo as Reflection, MethodInfo, PropertyInfo, Visibility};
 use php_value::{Key, Value, vectors};
 use php2rust_doctrine_orm::configuration::Configuration;
 use php2rust_doctrine_orm::mapping::driver::XmlDriver;
@@ -17,6 +18,7 @@ use rstest::rstest;
 use serde_json::Value as Json;
 use symfony_doctrine_bridge::validator::DoctrineLoader;
 use symfony_doctrine_bridge::validator::constraints::UniqueEntity;
+use symfony_type_info::class_table::{self, ClassKind};
 use symfony_validator::ConstraintRef;
 use symfony_validator::constraints::length::Length;
 use symfony_validator::mapping::class_metadata::{ClassMetadata, SharedClassMetadata};
@@ -99,6 +101,43 @@ fn members(json: &Json) -> Vec<(String, Vec<Attribute>)> {
         .collect()
 }
 
+fn visibility(json: &Json) -> Visibility {
+    match json.as_str() {
+        Some("private") => Visibility::Private,
+        Some("protected") => Visibility::Protected,
+        _ => Visibility::Public,
+    }
+}
+
+/// A recorded fixture as the validator's reflection (type-info's class
+/// table) sees it: its parents, interfaces, properties and methods.
+fn declare_reflection(class: &Json) {
+    let name = class["name"].as_str().unwrap();
+    if class_table::get(name).is_some() {
+        return;
+    }
+    let mut info = Reflection::new(name);
+    for property in class["properties"].as_array().unwrap() {
+        let mut p = PropertyInfo::new(property["name"].as_str().unwrap());
+        name.clone_into(&mut p.class);
+        p.visibility = visibility(&property["visibility"]);
+        info.properties.push(p);
+    }
+    for method in class["methods"].as_array().unwrap() {
+        let mut m = MethodInfo::new(method["name"].as_str().unwrap());
+        name.clone_into(&mut m.class);
+        m.visibility = visibility(&method["visibility"]);
+        info.methods.push(m);
+    }
+    if let Some(parent) = class["parent"].as_str().and_then(class_table::get) {
+        info = info.extends(&parent.info);
+    }
+    for interface in class["interfaces"].as_array().unwrap() {
+        info.interfaces.push(interface.as_str().unwrap().to_owned());
+    }
+    class_table::declare(info, ClassKind::Class);
+}
+
 /// Declares the fixtures and their recorded validator attributes.
 fn declare_validator_attributes() {
     static ONCE: Once = Once::new();
@@ -107,6 +146,7 @@ fn declare_validator_attributes() {
         UniqueEntity::register();
         let json: Json = serde_json::from_str(include_str!("../data/fixtures.json")).unwrap();
         for class in json["classes"].as_array().unwrap() {
+            declare_reflection(class);
             let attributes = &class["validator_attributes"];
             attribute::declare(
                 class["name"].as_str().unwrap(),
