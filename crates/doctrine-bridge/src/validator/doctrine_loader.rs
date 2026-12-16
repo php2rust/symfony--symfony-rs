@@ -1,11 +1,9 @@
 //! Port of Symfony\Bridge\Doctrine\Validator\DoctrineLoader: guesses and
 //! loads the appropriate constraints using Doctrine's metadata.
 //!
-//! Not ported, and refused when the loader would need them: the
-//! `UniqueEntity` constraint (for an auto-mapped unique field) and the
-//! setting of the max length of an existing `Length` constraint (shared
-//! constraints are immutable here). No `UniqueEntity` constraint exists,
-//! so the existing unique fields are always none.
+//! Setting the max of an existing `Length` constraint replaces it with a
+//! copy that has the max (`ClassMetadata::replace_constraint()`): shared
+//! constraints are immutable here.
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
@@ -14,6 +12,7 @@
 use std::fmt;
 use std::sync::Arc;
 
+use php_value::Value;
 use php_value::reflection::Visibility;
 use php2rust_doctrine_orm::entity_manager_interface::EntityManagerInterface;
 use symfony_validator::constraints::length::{Length, LengthOptions};
@@ -24,7 +23,9 @@ use symfony_validator::mapping::generic_metadata::AutoMappingStrategy;
 use symfony_validator::mapping::loader::LoaderInterface;
 use symfony_validator::mapping::loader::property_info_loader::is_auto_mapping_enabled_for_class;
 use symfony_validator::mapping::member_metadata::{class_info, property_exists};
-use symfony_validator::{Class, ConstraintRef, Error};
+use symfony_validator::{ConstraintRef, Error};
+
+use super::constraints::unique_entity::UniqueEntity;
 
 /// The classes of the mapping exceptions `loadClassMetadata()` catches.
 const MAPPING_EXCEPTIONS: [&str; 2] = [
@@ -62,11 +63,31 @@ impl DoctrineLoader {
     }
 }
 
-fn not_ported(what: &str) -> Error {
-    Error::new(
-        Class::Logic,
-        format!("{}: {what} is not ported.", DoctrineLoader::CLASS),
-    )
+/// `$constraint` as a `T`, when it is one.
+fn downcast<T: 'static>(constraint: &ConstraintRef) -> Option<&T> {
+    (constraint.as_ref() as &dyn std::any::Any).downcast_ref::<T>()
+}
+
+/// `getExistingUniqueFields($metadata)`.
+fn get_existing_unique_fields(metadata: &ClassMetadata) -> Vec<String> {
+    let mut fields = Vec::new();
+    for constraint in metadata.get_constraints() {
+        let Some(unique_entity) = downcast::<UniqueEntity>(&constraint) else {
+            continue;
+        };
+
+        match &unique_entity.fields {
+            Value::String(field) => fields.push(field.to_string_lossy().into_owned()),
+            Value::Array(array) if array.len() == 1 => {
+                if let Some(field) = array.get(&0.into()).and_then(Value::to_php_string) {
+                    fields.push(field.to_string_lossy().into_owned());
+                }
+            }
+            _ => {}
+        }
+    }
+
+    fields
 }
 
 impl LoaderInterface for DoctrineLoader {
@@ -82,6 +103,8 @@ impl LoaderInterface for DoctrineLoader {
         let mut loaded = false;
         let enabled_for_class =
             is_auto_mapping_enabled_for_class(metadata, self.class_validator_regexp.as_deref())?;
+
+        let existing_unique_fields = get_existing_unique_fields(metadata);
 
         // Type and nullable aren't handled here, use the PropertyInfo Loader instead.
         'mappings: for mapping in doctrine_metadata.field_mappings.values() {
@@ -106,9 +129,11 @@ impl LoaderInterface for DoctrineLoader {
                 continue;
             }
 
-            if mapping.unique == Some(true) {
-                // `$metadata->addConstraint(new UniqueEntity(fields: ...))`.
-                return Err(not_ported("the UniqueEntity constraint"));
+            if mapping.unique == Some(true) && !existing_unique_fields.contains(&mapping.field_name)
+            {
+                metadata
+                    .add_constraint(Arc::new(UniqueEntity::new(mapping.field_name.as_str())))?;
+                loaded = true;
             }
 
             let Some(length) = mapping.length else {
@@ -147,15 +172,14 @@ impl LoaderInterface for DoctrineLoader {
                     }
                 }
                 Some(constraint) => {
-                    // If a Length constraint exists and no max length has
-                    // been explicitly defined, set it
-                    let max = (constraint.as_ref() as &dyn std::any::Any)
-                        .downcast_ref::<Length>()
-                        .and_then(|length| length.max);
-                    if max.is_none() {
-                        return Err(not_ported(
-                            "setting the max of an existing Length constraint",
-                        ));
+                    // If a Length constraint exists and no max length has been explicitly defined, set it
+                    if let Some(existing) = downcast::<Length>(&constraint)
+                        && existing.max.is_none()
+                    {
+                        let mut with_max = existing.clone();
+                        with_max.max = Some(length);
+                        let with_max: ConstraintRef = Arc::new(with_max);
+                        metadata.replace_constraint(&constraint, &with_max);
                     }
                 }
             }
