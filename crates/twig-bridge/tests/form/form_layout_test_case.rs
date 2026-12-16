@@ -143,6 +143,12 @@ impl Case {
     /// `setUp()`: `\Locale::setDefault('en')`, the factory with a
     /// `CsrfExtension` over a stub token manager, and the renderer.
     pub fn new(layout: &Layout) -> Self {
+        Self::with_charset(layout, None)
+    }
+
+    /// [`Case::new`] with `$environment->setCharset($charset)` (the
+    /// `testMoneyWidgetInIso()` tests).
+    pub fn with_charset(layout: &Layout, charset: Option<&[u8]>) -> Self {
         php_intl::Locale::set_default("en");
         AlternatingRowType::register();
 
@@ -156,6 +162,9 @@ impl Case {
         let factory = builder.get_form_factory();
 
         let environment = environment(layout);
+        if let Some(charset) = charset {
+            environment.set_charset(charset);
+        }
         let mut case = Self::with_environment(factory, environment, layout.themes, csrf_stub);
         case.widget_class = layout.widget_class;
         case
@@ -353,6 +362,11 @@ impl Case {
         self.renderer
             .set_theme(view, Value::from(themes), use_default_themes)
     }
+}
+
+/// `date('Y')`: the current year.
+pub fn this_year() -> String {
+    php_date::DateTimeImmutable::now().format("Y")
 }
 
 /// `$view[$name]`.

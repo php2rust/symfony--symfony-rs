@@ -45,7 +45,7 @@ use twig::token_parser::TokenParser;
 use twig::{Environment, Node, TwigCallable};
 
 use crate::form::TwigRendererEngine;
-use crate::php;
+use crate::{php, php_strings};
 
 /// `FormRenderer::class`: the runtime the form functions use.
 pub const FORM_RENDERER: &str = "Symfony\\Component\\Form\\FormRenderer";
@@ -579,12 +579,14 @@ pub fn humanize(_call: &Call<'_>, arguments: Vec<Value>) -> R {
 }
 
 /// The `form_encode_currency` filter: `FormRenderer::encodeCurrency($env,
-/// $text, $widget)`. Only the UTF-8 charset is supported: another one is a
-/// `LogicException` (upstream converts with `iconv()`).
+/// $text, $widget)`. For a charset other than UTF-8 the text is
+/// `htmlentities()`-encoded and both strings are converted to the charset.
 ///
 /// # Errors
 ///
-/// The `TypeError`s of the arguments, and the charset refusal.
+/// The `TypeError`s of the arguments, and `iconv()`'s refusal of the
+/// charset or of a character it cannot hold (PHP's `false`, here a
+/// `LogicException`).
 #[expect(
     clippy::needless_pass_by_value,
     reason = "the signature compiled templates call"
@@ -596,13 +598,28 @@ pub fn form_encode_currency(call: &Call<'_>, arguments: Vec<Value>) -> R {
         None => PhpString::from(""),
         Some(widget) => php::string(widget, METHOD, 3, "widget")?,
     };
-    if !call.charset().eq_ignore_ascii_case(b"UTF-8".as_slice()) {
-        return Err(Error::logic(
-            "form_encode_currency: only the UTF-8 charset is supported.",
-        ));
-    }
-    let text = twig::runtime::escaper::html(text.as_bytes());
-    let encoded = replace(&text, b"{{ widget }}", widget.as_bytes());
+    let charset = call.charset().to_vec();
+    let charset = charset.as_slice();
+    let (text, widget) = if charset == b"UTF-8".as_slice() {
+        (
+            twig::runtime::escaper::html(text.as_bytes()),
+            widget.as_bytes().to_vec(),
+        )
+    } else {
+        let iconv = |string: &[u8]| {
+            php_strings::iconv_from_utf8(charset, string).ok_or_else(|| {
+                Error::logic(format!(
+                    "iconv(): cannot convert the string from UTF-8 to {}.",
+                    String::from_utf8_lossy(charset)
+                ))
+            })
+        };
+        (
+            iconv(&php_strings::htmlentities(text.as_bytes()))?,
+            iconv(widget.as_bytes())?,
+        )
+    };
+    let encoded = replace(&text, b"{{ widget }}", &widget);
     Ok(Value::String(PhpString::from(encoded)))
 }
 

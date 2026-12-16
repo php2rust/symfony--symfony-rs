@@ -17,6 +17,8 @@ path = "tests/main.rs"
 name = "symfony_twig_bridge"
 
 [dependencies]
+# `iconv()` to the environment's charset in `form_encode_currency`.
+encoding_rs = "0.8.44"
 # hash('xxh128') of a template name: TranslationDefaultDomainNodeVisitor's
 # variable for a non-constant `trans_default_domain`.
 twox-hash = { version = "2.1.5", default-features = false, features = ["xxhash3_128"] }
@@ -71,6 +73,10 @@ serde_json = "1.0.154"
 # the CSRF extension and token manager, \Locale::setDefault('en').
 symfony-dom-crawler = { path = "../dom-crawler" }
 php-intl = { workspace = true }
+# The date layout tests: `date('Y')`; the percent layout tests:
+# `\NumberFormatter::ROUND_*`.
+php-date = { workspace = true }
+php-intl-format = { workspace = true }
 # SerializerExtensionTest: the YAML encoder.
 symfony-serializer = { path = "../serializer", features = ["yaml"] }
 symfony-type-info = { path = "../type-info" }

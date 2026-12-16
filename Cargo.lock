@@ -5119,7 +5119,10 @@ dependencies = [
 name = "symfony-twig-bridge"
 version = "0.1.0"
 dependencies = [
+ "encoding_rs",
+ "php2rust-date",
  "php2rust-intl",
+ "php2rust-intl-format",
  "php2rust-twig",
  "php2rust-value",
  "regex",

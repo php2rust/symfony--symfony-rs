@@ -4,9 +4,6 @@
 //!
 //! Generated from the PHP tests by a converter.
 //!
-//! Pending: `testMoneyWidgetInIso` (`MoneyType`), and the inherited tests of form types that are not
-//! ported yet.
-//!
 //! Upstream: symfony/twig-bridge Tests/Extension/FormExtensionBootstrap4LayoutTest.php
 
 use php_value::{PhpArray, Value, php_array};
@@ -753,4 +750,232 @@ fn testHelpWithTranslatableMessage() {
 #[test]
 fn testSubmitFormNoValidate() {
     abstract_layout_test_case::testSubmitFormNoValidate(&case());
+}
+
+#[test]
+fn testBirthDay() {
+    abstract_bootstrap_3_layout_test_case::testBirthDay(&case());
+}
+
+#[test]
+fn testBirthDayWithPlaceholder() {
+    abstract_bootstrap_3_layout_test_case::testBirthDayWithPlaceholder(&case());
+}
+
+#[test]
+fn testDateChoice() {
+    abstract_bootstrap_3_layout_test_case::testDateChoice(&case());
+}
+
+#[test]
+fn testDateChoiceWithPlaceholderGlobal() {
+    abstract_bootstrap_3_layout_test_case::testDateChoiceWithPlaceholderGlobal(&case());
+}
+
+#[test]
+fn testDateChoiceWithPlaceholderOnYear() {
+    abstract_bootstrap_3_layout_test_case::testDateChoiceWithPlaceholderOnYear(&case());
+}
+
+#[test]
+fn testDateErrorBubbling() {
+    abstract_layout_test_case::testDateErrorBubbling(&case());
+}
+
+#[test]
+fn testDateIntervalWithError() {
+    abstract_bootstrap_4_layout_test_case::testDateIntervalWithError(&case());
+}
+
+#[test]
+fn testDateSingleText() {
+    abstract_bootstrap_3_layout_test_case::testDateSingleText(&case());
+}
+
+#[test]
+fn testDateText() {
+    abstract_bootstrap_3_layout_test_case::testDateText(&case());
+}
+
+#[test]
+fn testDateTime() {
+    abstract_bootstrap_3_layout_test_case::testDateTime(&case());
+}
+
+#[test]
+fn testDateTimeSingleText() {
+    abstract_bootstrap_3_layout_test_case::testDateTimeSingleText(&case());
+}
+
+#[test]
+fn testDateTimeWithError() {
+    abstract_bootstrap_4_layout_test_case::testDateTimeWithError(&case());
+}
+
+#[test]
+fn testDateTimeWithHourAndMinute() {
+    abstract_bootstrap_3_layout_test_case::testDateTimeWithHourAndMinute(&case());
+}
+
+#[test]
+fn testDateTimeWithPlaceholderGlobal() {
+    abstract_bootstrap_3_layout_test_case::testDateTimeWithPlaceholderGlobal(&case());
+}
+
+#[test]
+fn testDateTimeWithSeconds() {
+    abstract_bootstrap_3_layout_test_case::testDateTimeWithSeconds(&case());
+}
+
+#[test]
+fn testDateTimeWithWidgetSingleText() {
+    abstract_bootstrap_3_layout_test_case::testDateTimeWithWidgetSingleText(&case());
+}
+
+#[test]
+fn testDateWithError() {
+    abstract_bootstrap_4_layout_test_case::testDateWithError(&case());
+}
+
+#[test]
+fn testHelpWithTranslatableInterface() {
+    abstract_layout_test_case::testHelpWithTranslatableInterface(&case());
+}
+
+#[test]
+fn testInteger() {
+    abstract_bootstrap_3_layout_test_case::testInteger(&case());
+}
+
+#[test]
+fn testIntegerTypeWithGroupingRendersAsTextInput() {
+    abstract_bootstrap_3_layout_test_case::testIntegerTypeWithGroupingRendersAsTextInput(&case());
+}
+
+#[test]
+fn testLabelOnForm() {
+    abstract_bootstrap_4_layout_test_case::testLabelOnForm(&case());
+}
+
+#[test]
+fn testMoney() {
+    abstract_bootstrap_4_layout_test_case::testMoney(&case());
+}
+
+#[test]
+fn testMoneyWidgetInIso() {
+    let c = &Case::with_charset(&LAYOUT, Some(b"ISO-8859-1"));
+    let view = c
+        .factory
+        .create_named(
+            "name",
+            "Symfony\\Component\\Form\\Extension\\Core\\Type\\MoneyType",
+            Value::Null,
+            PhpArray::new(),
+        )
+        .unwrap()
+        .create_view(None)
+        .unwrap();
+
+    assert_eq!(
+        "<div class=\"input-group \"><div class=\"input-group-prepend\">\n                    <span class=\"input-group-text\">&euro; </span>\n                </div><input type=\"text\" id=\"name\" name=\"name\" required=\"required\" inputmode=\"decimal\" class=\"form-control\" /></div>",
+        c.render_widget(&view, PhpArray::new()).unwrap().trim()
+    );
+}
+
+#[test]
+fn testMoneyWithoutCurrency() {
+    abstract_bootstrap_3_layout_test_case::testMoneyWithoutCurrency(&case());
+}
+
+#[test]
+fn testNumber() {
+    abstract_bootstrap_3_layout_test_case::testNumber(&case());
+}
+
+#[test]
+fn testPercent() {
+    abstract_bootstrap_4_layout_test_case::testPercent(&case());
+}
+
+#[test]
+fn testPercentCustomSymbol() {
+    abstract_bootstrap_4_layout_test_case::testPercentCustomSymbol(&case());
+}
+
+#[test]
+fn testPercentNoSymbol() {
+    abstract_bootstrap_4_layout_test_case::testPercentNoSymbol(&case());
+}
+
+#[test]
+fn testRenderNumberWithHtml5NumberType() {
+    abstract_bootstrap_3_layout_test_case::testRenderNumberWithHtml5NumberType(&case());
+}
+
+#[test]
+fn testRenderNumberWithHtml5NumberTypeAndStepAttribute() {
+    abstract_bootstrap_3_layout_test_case::testRenderNumberWithHtml5NumberTypeAndStepAttribute(
+        &case(),
+    );
+}
+
+#[test]
+fn testTime() {
+    abstract_bootstrap_3_layout_test_case::testTime(&case());
+}
+
+#[test]
+fn testTimeErrorBubbling() {
+    abstract_layout_test_case::testTimeErrorBubbling(&case());
+}
+
+#[test]
+fn testTimeSingleText() {
+    abstract_bootstrap_3_layout_test_case::testTimeSingleText(&case());
+}
+
+#[test]
+fn testTimeText() {
+    abstract_bootstrap_3_layout_test_case::testTimeText(&case());
+}
+
+#[test]
+fn testTimeWithError() {
+    abstract_bootstrap_4_layout_test_case::testTimeWithError(&case());
+}
+
+#[test]
+fn testTimeWithPlaceholderGlobal() {
+    abstract_bootstrap_3_layout_test_case::testTimeWithPlaceholderGlobal(&case());
+}
+
+#[test]
+fn testTimeWithPlaceholderOnYear() {
+    abstract_bootstrap_3_layout_test_case::testTimeWithPlaceholderOnYear(&case());
+}
+
+#[test]
+fn testTimeWithSeconds() {
+    abstract_bootstrap_3_layout_test_case::testTimeWithSeconds(&case());
+}
+
+#[test]
+fn testWeekChoices() {
+    abstract_bootstrap_3_layout_test_case::testWeekChoices(&case());
+}
+
+#[test]
+fn testWeekSingleText() {
+    abstract_bootstrap_3_layout_test_case::testWeekSingleText(&case());
+}
+
+#[test]
+fn testWeekSingleTextNoHtml5() {
+    abstract_bootstrap_3_layout_test_case::testWeekSingleTextNoHtml5(&case());
+}
+
+#[test]
+fn testWeekText() {
+    abstract_bootstrap_3_layout_test_case::testWeekText(&case());
 }
