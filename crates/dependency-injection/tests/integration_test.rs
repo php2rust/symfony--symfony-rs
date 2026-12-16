@@ -7,11 +7,13 @@ use std::sync::{Arc, Mutex};
 
 use php_value::{PhpArray, Value, php_array};
 use symfony_dependency_injection::argument::{
-    IteratorArgument, RewindableGenerator, ServiceLocatorArgument,
+    BoundArgument, IteratorArgument, RewindableGenerator, ServiceLocatorArgument,
 };
+use symfony_dependency_injection::attribute::{new_instance, property};
 use symfony_dependency_injection::class_metadata::{
     AttributeMetadata, ClassMetadata, ClassRegistry, MethodMetadata, ParameterMetadata,
 };
+use symfony_dependency_injection::compiler::SUBSCRIBED_SERVICE;
 use symfony_dependency_injection::object::downcast;
 use symfony_dependency_injection::service_locator::{self, SERVICE_LOCATOR_CLASS};
 use symfony_dependency_injection::service_object::call_method;
@@ -715,6 +717,8 @@ fn consumer_container(
 fn iterator_consumer(
     short: &str,
     arguments: &PhpArray,
+    bar_tag: PhpArray,
+    foo_tag: PhpArray,
 ) -> (Arc<Mutex<ContainerBuilder>>, Vec<(Value, Value)>) {
     let mut all = php_array![0 => "foo_bar"];
     for (k, v) in arguments.iter() {
@@ -722,8 +726,8 @@ fn iterator_consumer(
     }
     let container = consumer_container(
         consumer(short, AUTOWIRE_ITERATOR, all, "iterable", "getParam"),
-        PhpArray::new(),
-        PhpArray::new(),
+        bar_tag,
+        foo_tag,
     );
     let s = shared_get(&container, &fixture(short));
     let param = iterated(&s);
@@ -780,6 +784,8 @@ fn testTaggedIteratorWithDefaultIndexMethodConfiguredViaAttribute() {
     let (container, param) = iterator_consumer(
         "TaggedIteratorConsumerWithDefaultIndexMethod",
         &php_array!["defaultIndexMethod" => "getDefaultFooName"],
+        PhpArray::new(),
+        PhpArray::new(),
     );
     assert_same_pairs(
         &[
@@ -802,6 +808,8 @@ fn testTaggedIteratorWithDefaultPriorityMethodConfiguredViaAttribute() {
     let (container, param) = iterator_consumer(
         "TaggedIteratorConsumerWithDefaultPriorityMethod",
         &php_array!["defaultPriorityMethod" => "getPriority"],
+        PhpArray::new(),
+        PhpArray::new(),
     );
     assert_same_pairs(
         &[
@@ -827,6 +835,8 @@ fn testTaggedIteratorWithDefaultIndexMethodAndWithDefaultPriorityMethodConfigure
             "defaultIndexMethod" => "getDefaultFooName",
             "defaultPriorityMethod" => "getPriority",
         ],
+        PhpArray::new(),
+        PhpArray::new(),
     );
     assert_same_pairs(
         &[
@@ -837,6 +847,29 @@ fn testTaggedIteratorWithDefaultIndexMethodAndWithDefaultPriorityMethodConfigure
             (
                 Value::from("bar_tag_class"),
                 shared_get(&container, &fixture("BarTagClass")),
+            ),
+        ],
+        &param,
+    );
+}
+
+#[test]
+fn testTaggedServiceWithIndexAttributeAndDefaultMethodConfiguredViaAttribute() {
+    let (container, param) = iterator_consumer(
+        "TaggedIteratorConsumer",
+        &php_array!["indexAttribute" => "foo"],
+        php_array!["foo" => "bar_tab_class_with_defaultmethod"],
+        php_array!["foo" => "foo"],
+    );
+    assert_same_pairs(
+        &[
+            (
+                Value::from("bar_tab_class_with_defaultmethod"),
+                shared_get(&container, &fixture("BarTagClass")),
+            ),
+            (
+                Value::from("foo"),
+                shared_get(&container, &fixture("FooTagClass")),
             ),
         ],
         &param,
@@ -932,5 +965,747 @@ fn testTaggedLocatorWithDefaultIndexMethodAndWithDefaultPriorityMethodConfigured
     assert!(
         shared_get(&container, &fixture("FooTagClass"))
             .identical(&locator_get(&locator, "foo_tag_class"))
+    );
+}
+
+const AUTOWIRE: &str = "Symfony\\Component\\DependencyInjection\\Attribute\\Autowire";
+const CONTAINER_INTERFACE: &str = "Psr\\Container\\ContainerInterface";
+
+/// `new $class(...$arguments)` of an attribute class.
+fn attribute(class: &str, arguments: PhpArray) -> Value {
+    new_instance(&AttributeMetadata {
+        class: class.to_owned(),
+        arguments,
+    })
+    .unwrap()
+}
+
+/// `new SubscribedService(type: $type, attributes: $attribute)`.
+fn subscribed_service(type_: &str, attribute: Value) -> Value {
+    keyed_subscribed_service(None, type_, attribute)
+}
+
+/// `new SubscribedService($key, $type, attributes: $attribute)`.
+fn keyed_subscribed_service(key: Option<&str>, type_: &str, attribute: Value) -> Value {
+    ServiceObject::new(SUBSCRIBED_SERVICE)
+        .with_property("key", key.map_or(Value::Null, Value::from))
+        .with_property("type", Value::from(type_))
+        .with_property("nullable", Value::Bool(false))
+        .with_property("attributes", Value::Array(php_array![0 => attribute]))
+        .into_value()
+}
+
+/// A `Tests\Fixtures` class whose constructor promotes each
+/// `#[$attribute] $type $name` parameter to a public property.
+fn property_consumer(
+    short: &str,
+    parameters: Vec<(&str, &str, AttributeMetadata)>,
+) -> ClassMetadata {
+    let class = fixture(short);
+    let constructed = class.clone();
+    let names: Vec<String> = parameters.iter().map(|(n, ..)| (*n).to_owned()).collect();
+    let parameters = parameters
+        .into_iter()
+        .map(|(name, type_, attribute)| {
+            let mut parameter = ParameterMetadata::new(name, Some(type_));
+            parameter.attributes.push(attribute);
+            parameter
+        })
+        .collect();
+    ClassMetadata::class(&class)
+        .with_method(MethodMetadata::public("__construct").with_parameters(parameters))
+        .with_constructor(move |arguments| {
+            let mut object = ServiceObject::new(&constructed);
+            for (i, name) in (0_i64..).zip(&names) {
+                let value = arguments.get(&i.into()).cloned().unwrap_or_default();
+                object = object.with_property(name, value);
+            }
+            Ok(object.into_value())
+        })
+}
+
+/// `BarTagClass` and `FooTagClass` (public, tagged `foo_bar` with
+/// `$bar_tag` and `$foo_tag` when given) and the autowired `$consumer`,
+/// compiled and shared.
+fn property_consumer_container(
+    consumer_class: ClassMetadata,
+    parameters: &[(&str, &str)],
+    tags: Option<(PhpArray, PhpArray)>,
+) -> Arc<Mutex<ContainerBuilder>> {
+    let consumer_name = consumer_class.name.clone();
+    let mut registry = tag_registry();
+    registry.add_class(consumer_class);
+    let mut container = ContainerBuilder::new();
+    container.set_class_registry(Arc::new(registry));
+    for (name, value) in parameters {
+        container.set_parameter(name, *value).unwrap();
+    }
+    let (bar_tag, foo_tag) = tags.unzip();
+    let bar_class = container.register(&fixture("BarTagClass"), None).unwrap();
+    bar_class.set_public(true);
+    if let Some(tag) = bar_tag {
+        bar_class.add_tag("foo_bar", tag);
+    }
+    let foo_class = container.register(&fixture("FooTagClass"), None).unwrap();
+    foo_class.set_public(true);
+    if let Some(tag) = foo_tag {
+        foo_class.add_tag("foo_bar", tag);
+    }
+    container
+        .register(&consumer_name, None)
+        .unwrap()
+        .set_autowired(true)
+        .set_public(true);
+    compiled_shared(container)
+}
+
+#[test]
+fn testLocatorConfiguredViaAttribute() {
+    let parameter = attribute(AUTOWIRE, php_array![0 => "%some.parameter%"]);
+    let services = php_array![
+        0 => fixture("BarTagClass"),
+        "with_key" => fixture("FooTagClass"),
+        "nullable" => "?invalid",
+        "subscribed" => subscribed_service("string", parameter.clone()),
+        "subscribed1" => parameter,
+    ];
+    let consumer_class = property_consumer(
+        "AutowireLocatorConsumer",
+        vec![(
+            "locator",
+            CONTAINER_INTERFACE,
+            AttributeMetadata {
+                class: AUTOWIRE_LOCATOR.to_owned(),
+                arguments: php_array![0 => services],
+            },
+        )],
+    );
+    let container = property_consumer_container(consumer_class, &[("some.parameter", "foo")], None);
+
+    let s = shared_get(&container, &fixture("AutowireLocatorConsumer"));
+    let locator = property(&s, "locator");
+
+    assert!(
+        shared_get(&container, &fixture("BarTagClass"))
+            .identical(&locator_get(&locator, &fixture("BarTagClass")))
+    );
+    assert!(
+        shared_get(&container, &fixture("FooTagClass"))
+            .identical(&locator_get(&locator, "with_key"))
+    );
+    assert!(
+        !call_method(&locator, "has", &[Value::from("nullable")])
+            .unwrap()
+            .is_truthy()
+    );
+    assert!(Value::from("foo").identical(&locator_get(&locator, "subscribed")));
+    assert!(Value::from("foo").identical(&locator_get(&locator, "subscribed1")));
+}
+
+#[test]
+fn testNestedLocatorConfiguredViaAttribute() {
+    let services = php_array![
+        "nested_locator" => subscribed_service(
+            CONTAINER_INTERFACE,
+            attribute(AUTOWIRE_LOCATOR, php_array![0 => "foo_bar", "indexAttribute" => "key"]),
+        ),
+        "nested_iterator" => subscribed_service(
+            "iterable",
+            attribute(AUTOWIRE_ITERATOR, php_array![0 => "foo_bar"]),
+        ),
+    ];
+    let consumer_class = property_consumer(
+        "NestedAutowireLocatorConsumer",
+        vec![(
+            "locator",
+            CONTAINER_INTERFACE,
+            AttributeMetadata {
+                class: AUTOWIRE_LOCATOR.to_owned(),
+                arguments: php_array![0 => services],
+            },
+        )],
+    );
+    let container = property_consumer_container(
+        consumer_class,
+        &[],
+        Some((php_array!["key" => "bar"], php_array!["key" => "foo"])),
+    );
+
+    let s = shared_get(&container, &fixture("NestedAutowireLocatorConsumer"));
+    let locator = property(&s, "locator");
+
+    let nested_locator = locator_get(&locator, "nested_locator");
+    assert_eq!(vec!["bar", "foo"], factory_ids(&nested_locator));
+    assert!(
+        shared_get(&container, &fixture("BarTagClass"))
+            .identical(&locator_get(&nested_locator, "bar"))
+    );
+    assert!(
+        shared_get(&container, &fixture("FooTagClass"))
+            .identical(&locator_get(&nested_locator, "foo"))
+    );
+
+    let nested_iterator = locator_get(&locator, "nested_iterator");
+    let generator = downcast::<RewindableGenerator>(&nested_iterator).unwrap();
+    let items: Vec<(Value, Value)> = generator.get_iterator().map(Result::unwrap).collect();
+    assert_same_pairs(
+        &[
+            (
+                Value::Int(0),
+                shared_get(&container, &fixture("BarTagClass")),
+            ),
+            (
+                Value::Int(1),
+                shared_get(&container, &fixture("FooTagClass")),
+            ),
+        ],
+        &items,
+    );
+}
+
+#[test]
+fn testTaggedIteratorAndLocatorWithExclude() {
+    let interface = fixture("AutoconfiguredInterface2");
+    let consumer_name = fixture("TaggedConsumerWithExclude");
+    let mut registry = tag_registry();
+    registry.add_class(ClassMetadata::interface(&interface));
+    for short in ["AutoconfiguredService1", "AutoconfiguredService2"] {
+        registry.add_class(
+            ClassMetadata::class(&fixture(short)).with_interfaces(&[interface.as_str()]),
+        );
+    }
+    let tagged = |attribute: &str| AttributeMetadata {
+        class: attribute.to_owned(),
+        arguments: php_array![0 => interface.as_str(), "exclude" => consumer_name.as_str()],
+    };
+    registry.add_class(
+        property_consumer(
+            "TaggedConsumerWithExclude",
+            vec![
+                ("items", "iterable", tagged(AUTOWIRE_ITERATOR)),
+                ("locator", CONTAINER_INTERFACE, tagged(AUTOWIRE_LOCATOR)),
+            ],
+        )
+        .with_interfaces(&[interface.as_str()]),
+    );
+    let mut container = ContainerBuilder::new();
+    container.set_class_registry(Arc::new(registry));
+    for short in ["AutoconfiguredService1", "AutoconfiguredService2"] {
+        container
+            .register(&fixture(short), None)
+            .unwrap()
+            .add_tag(&interface, PhpArray::new())
+            .set_public(true);
+    }
+    container
+        .register(&consumer_name, None)
+        .unwrap()
+        .add_tag(&interface, PhpArray::new())
+        .set_autoconfigured(true)
+        .set_autowired(true)
+        .set_public(true);
+    let container = compiled_shared(container);
+
+    for short in [
+        "AutoconfiguredService1",
+        "AutoconfiguredService2",
+        "TaggedConsumerWithExclude",
+    ] {
+        let definition = container
+            .lock()
+            .unwrap()
+            .get_definition(&fixture(short))
+            .unwrap();
+        assert!(definition.has_tag(&interface));
+    }
+
+    let s = shared_get(&container, &consumer_name);
+
+    let items = property(&s, "items");
+    let generator = downcast::<RewindableGenerator>(&items).unwrap();
+    let items: Vec<(Value, Value)> = generator.get_iterator().map(Result::unwrap).collect();
+    assert_eq!(2, items.len());
+    assert!(instance_of(&items[0].1, &fixture("AutoconfiguredService1")));
+    assert!(instance_of(&items[1].1, &fixture("AutoconfiguredService2")));
+
+    let locator = property(&s, "locator");
+    let has = |id: &str| {
+        call_method(&locator, "has", &[Value::from(id)])
+            .unwrap()
+            .is_truthy()
+    };
+    assert!(has(&fixture("AutoconfiguredService1")));
+    assert!(has(&fixture("AutoconfiguredService2")));
+    assert!(!has(&consumer_name));
+}
+
+#[test]
+fn testCanDecorateServiceLocator() {
+    let decorated_service_locator = format!("{NS}DecoratedServiceLocator");
+    let mut container = ContainerBuilder::new();
+    container.set_class_registry(decorated_service_locator_classes());
+
+    container
+        .register("foo", Some("stdClass"))
+        .unwrap()
+        .set_public(true);
+    container
+        .register(SERVICE_LOCATOR_CLASS, None)
+        .unwrap()
+        .add_tag("container.service_locator", PhpArray::new())
+        .set_arguments(PhpArray::list([Value::Array(PhpArray::list([
+            Reference::new("foo").into(),
+        ]))]));
+    container
+        .register(&decorated_service_locator, None)
+        .unwrap()
+        .set_decorated_service(
+            Some(SERVICE_LOCATOR_CLASS),
+            None,
+            0,
+            InvalidBehavior::Exception,
+        )
+        .unwrap()
+        .set_public(true)
+        .set_arguments(PhpArray::list([Reference::new(format!(
+            "{decorated_service_locator}.inner"
+        ))
+        .into()]));
+
+    let container = compiled_shared(container);
+
+    let decorator = shared_get(&container, &decorated_service_locator);
+    assert!(instance_of(&decorator, &decorated_service_locator));
+    let foo = shared_get(&container, "foo");
+    assert!(foo.identical(&call_method(&decorator, "get", &[Value::from("foo")]).unwrap()));
+}
+
+const SERVICE_SUBSCRIBER: &str = "Symfony\\Contracts\\Service\\ServiceSubscriberInterface";
+
+/// `ServiceSubscriberStub` (`__construct(ContainerInterface $container)`,
+/// empty `getSubscribedServices()`) and `DecoratedServiceSubscriber`
+/// (`public $inner`), with `ServiceLocator`.
+fn decorated_subscriber_container() -> ContainerBuilder {
+    let mut registry = ClassRegistry::new();
+    service_locator::register_classes(&mut registry);
+    registry
+        .add_class(ClassMetadata::interface(CONTAINER_INTERFACE))
+        .add_class(ClassMetadata::interface(SERVICE_SUBSCRIBER));
+    let stub = format!("{NS}ServiceSubscriberStub");
+    let constructed = stub.clone();
+    registry.add_class(
+        ClassMetadata::class(&stub)
+            .with_interfaces(&[SERVICE_SUBSCRIBER])
+            .with_method(MethodMetadata::public("__construct").with_parameters(vec![
+                ParameterMetadata::new("container", Some(CONTAINER_INTERFACE)),
+            ]))
+            .with_method(
+                static_method("getSubscribedServices", Value::Array(PhpArray::new()))
+                    .with_return_type("array"),
+            )
+            .with_constructor(move |arguments| {
+                let container = arguments.get(&0.into()).cloned().unwrap_or_default();
+                Ok(ServiceObject::new(&constructed)
+                    .with_property("container", container)
+                    .into_value())
+            }),
+    );
+    let decorated = format!("{NS}DecoratedServiceSubscriber");
+    let constructed = decorated.clone();
+    registry.add_class(ClassMetadata::class(&decorated).with_constructor(move |_| {
+        Ok(ServiceObject::new(&constructed)
+            .with_property("inner", Value::Null)
+            .into_value())
+    }));
+    let mut container = ContainerBuilder::new();
+    container.set_class_registry(Arc::new(registry));
+    container
+}
+
+/// The checks of the two `testCanDecorateServiceSubscriber*` tests.
+fn assert_decorated_subscriber(mut container: ContainerBuilder) {
+    let stub = format!("{NS}ServiceSubscriberStub");
+    let decorated = format!("{NS}DecoratedServiceSubscriber");
+    container
+        .register(&decorated, None)
+        .unwrap()
+        .set_property("inner", Reference::new(format!("{decorated}.inner")))
+        .set_decorated_service(Some(&stub), None, 0, InvalidBehavior::Exception)
+        .unwrap();
+
+    let container = compiled_shared(container);
+
+    let service = shared_get(&container, &stub);
+    assert!(instance_of(&service, &decorated));
+    let inner = property(&service, "inner");
+    assert!(instance_of(&inner, &stub));
+    assert!(instance_of(
+        &property(&inner, "container"),
+        SERVICE_LOCATOR_CLASS
+    ));
+}
+
+#[test]
+fn testCanDecorateServiceSubscriberReplacingArgument() {
+    let mut container = decorated_subscriber_container();
+    container
+        .register(&format!("{NS}ServiceSubscriberStub"), None)
+        .unwrap()
+        .set_arguments(PhpArray::list([Reference::new(CONTAINER_INTERFACE).into()]))
+        .add_tag("container.service_subscriber", PhpArray::new())
+        .set_public(true);
+    assert_decorated_subscriber(container);
+}
+
+#[test]
+fn testCanDecorateServiceSubscriberUsingBinding() {
+    let mut container = decorated_subscriber_container();
+    container
+        .register(&format!("{NS}ServiceSubscriberStub"), None)
+        .unwrap()
+        .add_tag("container.service_subscriber", PhpArray::new())
+        .set_public(true);
+    assert_decorated_subscriber(container);
+}
+
+const REQUIRED: &str = "Symfony\\Contracts\\Service\\Attribute\\Required";
+
+/// `TaggedLocatorConsumerWithServiceSubscriber`:
+/// `__construct(#[AutowireLocator('foo_bar', indexAttribute: 'key')]
+/// ContainerInterface $locator)`, `getLocator()`, `getContainer()`, the
+/// `#[Required]` `setContainer()` and `getSubscribedServices()` giving
+/// `['subscribed_service']`.
+fn locator_consumer_with_service_subscriber() -> ClassMetadata {
+    let class = fixture("TaggedLocatorConsumerWithServiceSubscriber");
+    let constructed = class.clone();
+    let mut locator = ParameterMetadata::new("locator", Some(CONTAINER_INTERFACE));
+    locator.attributes.push(AttributeMetadata {
+        class: AUTOWIRE_LOCATOR.to_owned(),
+        arguments: php_array![0 => "foo_bar", "indexAttribute" => "key"],
+    });
+    let mut set_container = MethodMetadata::public("setContainer")
+        .with_parameters(vec![ParameterMetadata::new(
+            "container",
+            Some(CONTAINER_INTERFACE),
+        )])
+        .with_return_type("void");
+    set_container.attributes.push(AttributeMetadata {
+        class: REQUIRED.to_owned(),
+        arguments: PhpArray::new(),
+    });
+    ClassMetadata::class(&class)
+        .with_interfaces(&[SERVICE_SUBSCRIBER])
+        .with_method(MethodMetadata::public("__construct").with_parameters(vec![locator]))
+        .with_method(MethodMetadata::public("getLocator").with_return_type(CONTAINER_INTERFACE))
+        .with_method(
+            MethodMetadata::public("getContainer")
+                .with_return_type(&format!("?{CONTAINER_INTERFACE}")),
+        )
+        .with_method(set_container)
+        .with_method(
+            static_method(
+                "getSubscribedServices",
+                Value::Array(php_array![0 => "subscribed_service"]),
+            )
+            .with_return_type("array"),
+        )
+        .with_constructor(move |arguments| {
+            let locator = arguments.get(&0.into()).cloned().unwrap_or_default();
+            Ok(ServiceObject::new(&constructed)
+                .with_property("locator", locator)
+                .with_property("container", Value::Null)
+                .method("getLocator", |s, _| {
+                    Ok(s.property("locator").unwrap_or_default())
+                })
+                .method("getContainer", |s, _| {
+                    Ok(s.property("container").unwrap_or_default())
+                })
+                .method("setContainer", |s, args| {
+                    s.set_property("container", args.first().cloned().unwrap_or_default());
+                    Ok(Value::Null)
+                })
+                .into_value())
+        })
+}
+
+/// `FooTagClass` (tagged `foo_bar` with `key: tagged_service`),
+/// `TaggedLocatorConsumerWithServiceSubscriber` (`$locator` bound to
+/// `service_container`, a `container.service_subscriber`) and
+/// `subscribed_service`, compiled and shared.
+fn subscriber_with_bindings_container(autowired: bool) -> Arc<Mutex<ContainerBuilder>> {
+    let mut registry = tag_registry();
+    registry
+        .add_class(ClassMetadata::interface(CONTAINER_INTERFACE))
+        .add_class(ClassMetadata::interface(SERVICE_SUBSCRIBER))
+        .add_class(ClassMetadata::class("stdClass"))
+        .add_class(locator_consumer_with_service_subscriber());
+    let mut container = ContainerBuilder::new();
+    container.set_class_registry(Arc::new(registry));
+    container
+        .register(&fixture("FooTagClass"), None)
+        .unwrap()
+        .set_public(true)
+        .add_tag("foo_bar", php_array!["key" => "tagged_service"]);
+    container
+        .register(&fixture("TaggedLocatorConsumerWithServiceSubscriber"), None)
+        .unwrap()
+        .set_bindings(&php_array![
+            "$locator" => BoundArgument::new(
+                Reference::new("service_container").into(),
+                false,
+                0,
+                None,
+            )
+            .to_value(),
+        ])
+        .set_public(true)
+        .set_autowired(autowired)
+        .add_tag("container.service_subscriber", PhpArray::new());
+    container
+        .register("subscribed_service", Some("stdClass"))
+        .unwrap()
+        .set_public(true);
+    compiled_shared(container)
+}
+
+#[test]
+fn testAutowireAttributeHasPriorityOverBindings() {
+    let container = subscriber_with_bindings_container(true);
+
+    let s = shared_get(
+        &container,
+        &fixture("TaggedLocatorConsumerWithServiceSubscriber"),
+    );
+
+    let subscriber_locator = call_method(&s, "getContainer", &[]).unwrap();
+    assert!(instance_of(&subscriber_locator, CONTAINER_INTERFACE));
+    assert!(
+        call_method(
+            &subscriber_locator,
+            "has",
+            &[Value::from("subscribed_service")]
+        )
+        .unwrap()
+        .is_truthy()
+    );
+    let tagged_locator = call_method(&s, "getLocator", &[]).unwrap();
+    assert!(!subscriber_locator.identical(&tagged_locator));
+    assert!(instance_of(&tagged_locator, CONTAINER_INTERFACE));
+    assert!(
+        call_method(&tagged_locator, "has", &[Value::from("tagged_service")])
+            .unwrap()
+            .is_truthy()
+    );
+}
+
+#[test]
+fn testBindingsWithAutowireAttributeAndAutowireFalse() {
+    let container = subscriber_with_bindings_container(false);
+
+    let s = shared_get(
+        &container,
+        &fixture("TaggedLocatorConsumerWithServiceSubscriber"),
+    );
+
+    assert!(call_method(&s, "getContainer", &[]).unwrap().is_null());
+    let tagged_locator = call_method(&s, "getLocator", &[]).unwrap();
+    assert!(instance_of(&tagged_locator, CONTAINER_INTERFACE));
+    assert!(shared_get(&container, "service_container").identical(&tagged_locator));
+}
+
+#[test]
+fn testSubscribedServiceWithAutowireLocatorAttribute() {
+    let class = fixture("ServiceSubscriberWithAutowireLocator");
+    let constructed = class.clone();
+    let mut registry = tag_registry();
+    registry
+        .add_class(ClassMetadata::interface(CONTAINER_INTERFACE))
+        .add_class(ClassMetadata::interface(SERVICE_SUBSCRIBER))
+        .add_class(
+            ClassMetadata::class(&class)
+                .with_interfaces(&[SERVICE_SUBSCRIBER])
+                .with_method(MethodMetadata::public("__construct").with_parameters(vec![
+                    ParameterMetadata::new("container", Some(CONTAINER_INTERFACE)),
+                ]))
+                .with_method(
+                    static_method(
+                        "getSubscribedServices",
+                        Value::Array(php_array![
+                            0 => keyed_subscribed_service(
+                                Some("nested_locator"),
+                                CONTAINER_INTERFACE,
+                                attribute(
+                                    AUTOWIRE_LOCATOR,
+                                    php_array![0 => "foo_bar", "indexAttribute" => "key"],
+                                ),
+                            ),
+                        ]),
+                    )
+                    .with_return_type("array"),
+                )
+                .with_constructor(move |arguments| {
+                    let container = arguments.get(&0.into()).cloned().unwrap_or_default();
+                    Ok(ServiceObject::new(&constructed)
+                        .with_property("container", container)
+                        .into_value())
+                }),
+        );
+    let mut container = ContainerBuilder::new();
+    container.set_class_registry(Arc::new(registry));
+    container
+        .register(&fixture("BarTagClass"), None)
+        .unwrap()
+        .set_public(true)
+        .add_tag("foo_bar", php_array!["key" => "bar"]);
+    container
+        .register(&fixture("FooTagClass"), None)
+        .unwrap()
+        .set_public(true)
+        .add_tag("foo_bar", php_array!["key" => "foo"]);
+    container
+        .register(&class, None)
+        .unwrap()
+        .set_autowired(true)
+        .set_public(true)
+        .add_tag("container.service_subscriber", PhpArray::new());
+    let container = compiled_shared(container);
+
+    let s = shared_get(&container, &class);
+
+    let nested_locator = locator_get(&property(&s, "container"), "nested_locator");
+    assert_eq!(vec!["bar", "foo"], factory_ids(&nested_locator));
+    assert!(
+        shared_get(&container, &fixture("BarTagClass"))
+            .identical(&locator_get(&nested_locator, "bar"))
+    );
+    assert!(
+        shared_get(&container, &fixture("FooTagClass"))
+            .identical(&locator_get(&nested_locator, "foo"))
+    );
+}
+
+/// `new TaggedLocatorConsumer($locator)`.
+fn tagged_locator_consumer(locator: Value) -> Value {
+    ServiceObject::new(fixture("TaggedLocatorConsumer"))
+        .method("getLocator", move |_, _| Ok(locator.clone()))
+        .into_value()
+}
+
+#[test]
+fn testFactoryWithAutoconfiguredArgument() {
+    let factory = fixture("TaggedLocatorConsumerFactory");
+    let mut locator = ParameterMetadata::new("locator", Some(CONTAINER_INTERFACE));
+    locator.attributes.push(AttributeMetadata {
+        class: AUTOWIRE_LOCATOR.to_owned(),
+        arguments: php_array![0 => "foo_bar", "indexAttribute" => "key"],
+    });
+    let constructed = factory.clone();
+    let mut registry = tag_registry();
+    registry
+        .add_class(ClassMetadata::interface(CONTAINER_INTERFACE))
+        .add_class(consumer(
+            "TaggedLocatorConsumer",
+            AUTOWIRE_LOCATOR,
+            php_array![0 => "foo_bar", "indexAttribute" => "foo"],
+            CONTAINER_INTERFACE,
+            "getLocator",
+        ))
+        .add_class(
+            ClassMetadata::class(&factory)
+                .with_method(
+                    MethodMetadata::public("__invoke")
+                        .with_parameters(vec![locator])
+                        .with_return_type(&fixture("TaggedLocatorConsumer")),
+                )
+                .with_constructor(move |_| {
+                    Ok(ServiceObject::new(&constructed)
+                        .method("__invoke", |_, args| {
+                            Ok(tagged_locator_consumer(
+                                args.first().cloned().unwrap_or_default(),
+                            ))
+                        })
+                        .into_value())
+                }),
+        );
+    let mut container = ContainerBuilder::new();
+    container.set_class_registry(Arc::new(registry));
+    container
+        .register(&fixture("FooTagClass"), None)
+        .unwrap()
+        .set_public(true)
+        .add_tag("foo_bar", php_array!["key" => "my_service"]);
+    container.register(&factory, None).unwrap();
+    container
+        .register(&fixture("TaggedLocatorConsumer"), None)
+        .unwrap()
+        .set_public(true)
+        .set_autowired(true)
+        .set_factory(Reference::new(&factory));
+    let container = compiled_shared(container);
+
+    let s = shared_get(&container, &fixture("TaggedLocatorConsumer"));
+
+    let locator = call_method(&s, "getLocator", &[]).unwrap();
+    assert!(
+        shared_get(&container, &fixture("FooTagClass"))
+            .identical(&locator_get(&locator, "my_service"))
+    );
+}
+
+#[test]
+fn testNestedDefinitionWithAutoconfiguredConstructorArgument() {
+    let consumer_consumer = fixture("TaggedLocatorConsumerConsumer");
+    let constructed = consumer_consumer.clone();
+    let mut registry = tag_registry();
+    registry
+        .add_class(ClassMetadata::interface(CONTAINER_INTERFACE))
+        .add_class(consumer(
+            "TaggedLocatorConsumer",
+            AUTOWIRE_LOCATOR,
+            php_array![0 => "foo_bar", "indexAttribute" => "foo"],
+            CONTAINER_INTERFACE,
+            "getLocator",
+        ))
+        .add_class(
+            ClassMetadata::class(&consumer_consumer)
+                .with_method(MethodMetadata::public("__construct").with_parameters(vec![
+                    ParameterMetadata::new(
+                        "locatorConsumer",
+                        Some(&fixture("TaggedLocatorConsumer")),
+                    ),
+                ]))
+                .with_method(
+                    MethodMetadata::public("getLocatorConsumer")
+                        .with_return_type(&fixture("TaggedLocatorConsumer")),
+                )
+                .with_constructor(move |arguments| {
+                    let consumer = arguments.get(&0.into()).cloned().unwrap_or_default();
+                    Ok(ServiceObject::new(&constructed)
+                        .method("getLocatorConsumer", move |_, _| Ok(consumer.clone()))
+                        .into_value())
+                }),
+        );
+    let mut container = ContainerBuilder::new();
+    container.set_class_registry(Arc::new(registry));
+    container
+        .register(&fixture("FooTagClass"), None)
+        .unwrap()
+        .set_public(true)
+        .add_tag("foo_bar", php_array!["foo" => "foo"]);
+    let nested = Definition::new(Some(&fixture("TaggedLocatorConsumer")), PhpArray::new());
+    nested.set_autowired(true);
+    container
+        .register(&consumer_consumer, None)
+        .unwrap()
+        .set_public(true)
+        .set_arguments(PhpArray::list([nested.to_value()]));
+    let container = compiled_shared(container);
+
+    let s = shared_get(&container, &consumer_consumer);
+
+    let locator_consumer = call_method(&s, "getLocatorConsumer", &[]).unwrap();
+    let locator = call_method(&locator_consumer, "getLocator", &[]).unwrap();
+    assert!(
+        shared_get(&container, &fixture("FooTagClass")).identical(&locator_get(&locator, "foo"))
     );
 }
