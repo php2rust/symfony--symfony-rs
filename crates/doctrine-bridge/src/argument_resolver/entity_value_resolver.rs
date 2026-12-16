@@ -20,7 +20,7 @@ use symfony_http_kernel::controller_metadata::ArgumentMetadata;
 use symfony_http_kernel::exception::{HttpArgs, HttpException, PhpClass, PhpException, Throwable};
 
 use crate::attribute::map_entity::{MAP_ENTITY, MapEntity};
-use crate::form::values::EntityRepositoryObject;
+use crate::form::values::{EntityRepositoryObject, ObjectRepositoryObject};
 
 /// `EntityValueResolver::class`.
 pub const ENTITY_VALUE_RESOLVER: &str =
@@ -42,7 +42,7 @@ const NOT_FOUND_EXCEPTIONS: [&str; 6] = [
 ];
 
 /// `try { ... } catch (NoResultException|ConversionException) { return null; }`.
-fn null_on_not_found(result: Result<Value, Thrown>) -> Result<Value, Thrown> {
+pub(crate) fn null_on_not_found(result: Result<Value, Thrown>) -> Result<Value, Thrown> {
     match result {
         Err(thrown)
             if NOT_FOUND_EXCEPTIONS
@@ -57,7 +57,7 @@ fn null_on_not_found(result: Result<Value, Thrown>) -> Result<Value, Thrown> {
 
 /// The array key of a value (`$array[$value]`): an int, or a string
 /// that is not a decimal int.
-fn key(value: &Value) -> Key {
+pub(crate) fn key(value: &Value) -> Key {
     Key::from_value(value).unwrap_or_else(|| Key::from(""))
 }
 
@@ -310,7 +310,7 @@ fn get_criteria(
 }
 
 /// `array_filter($criteria, static fn ($value) => null !== $value)`.
-fn strip_nulls(criteria: &PhpArray) -> PhpArray {
+pub(crate) fn strip_nulls(criteria: &PhpArray) -> PhpArray {
     let mut filtered = PhpArray::new();
     for (key, value) in criteria.iter() {
         if !value.is_null() {
@@ -321,7 +321,7 @@ fn strip_nulls(criteria: &PhpArray) -> PhpArray {
 }
 
 /// `getManager($registry, $name, $class)`.
-fn get_manager(
+pub(crate) fn get_manager(
     registry: &dyn ManagerRegistry,
     name: Option<&str>,
     class: &str,
@@ -351,7 +351,7 @@ fn get_manager(
 
 /// `findById($manager, $options, $id)`: `false` when mapping/exclude are
 /// set, null when not found, the object when found.
-fn find_by_id(
+pub(crate) fn find_by_id(
     manager: &Arc<dyn ObjectManager>,
     options: &MapEntity,
     class: &str,
@@ -390,7 +390,7 @@ fn find_by_id(
 
 /// `findViaExpression($expressionLanguage, $manager, $options,
 /// $variables)`.
-fn find_via_expression(
+pub(crate) fn find_via_expression(
     expression_language: Option<&ExpressionEvaluator>,
     manager: &Arc<dyn ObjectManager>,
     class: &str,
@@ -407,13 +407,11 @@ fn find_via_expression(
         ));
     };
 
-    // The repository as a PHP object: the ORM's (other managers' have
-    // none here).
+    // The repository as a PHP object: the ORM's, or the other manager's.
     let repository = if let Some(entity_manager) = entity_manager_of(Arc::clone(manager)) {
         EntityRepositoryObject::value(entity_manager, class)
     } else {
-        let _ = manager.get_repository(class)?;
-        Value::Null
+        ObjectRepositoryObject::value(manager.get_repository(class)?)
     };
     variables.insert("repository", repository);
 
@@ -421,7 +419,7 @@ fn find_via_expression(
 }
 
 /// `findOneByCriteria($manager, $options, $criteria)`.
-fn find_one_by_criteria(
+pub(crate) fn find_one_by_criteria(
     manager: &dyn ObjectManager,
     class: &str,
     criteria: &PhpArray,
@@ -435,7 +433,7 @@ fn find_one_by_criteria(
 }
 
 /// `buildCriteriaFromMapping($manager, $options, $mapping, $values)`.
-fn build_criteria_from_mapping(
+pub(crate) fn build_criteria_from_mapping(
     options: &MapEntity,
     mapping: PhpArray,
     values: &PhpArray,

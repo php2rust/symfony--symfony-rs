@@ -1,5 +1,5 @@
 # symfony/doctrine-bridge at 1ada49a9fd7484e39b6831472a62a2c3d61000dc: upstream file	classes	code lines	status	rust files
-ArgumentResolver/Console/EntityValueResolver.php	EntityValueResolver	136	pending	
+ArgumentResolver/Console/EntityValueResolver.php	EntityValueResolver	136	ported	crates/doctrine-bridge/src/argument_resolver/console/entity_value_resolver.rs
 ArgumentResolver/EntityValueResolver.php	EntityValueResolver	106	ported	crates/doctrine-bridge/src/argument_resolver/entity_value_resolver.rs
 ArgumentResolver/EntityValueResolverTrait.php	EntityValueResolverTrait	90	ported	crates/doctrine-bridge/src/argument_resolver/entity_value_resolver.rs
 Attribute/MapEntity.php	MapEntity	51	ported	crates/doctrine-bridge/src/attribute/map_entity.rs
@@ -48,8 +48,8 @@ SchemaListener/MessengerTransportDoctrineSchemaListener.php	MessengerTransportDo
 SchemaListener/PdoSessionHandlerSchemaListener.php	PdoSessionHandlerSchemaListener	27	pending	
 SchemaListener/RememberMeTokenProviderDoctrineSchemaListener.php	RememberMeTokenProviderDoctrineSchemaListener	29	pending	
 Security/RememberMe/DoctrineTokenProvider.php	DoctrineTokenProvider	167	pending	
-Security/User/EntityUserProvider.php	EntityUserProvider	111	pending	
-Security/User/UserLoaderInterface.php	UserLoaderInterface	6	pending	
+Security/User/EntityUserProvider.php	EntityUserProvider	111	ported	crates/doctrine-bridge/src/security/user/entity_user_provider.rs
+Security/User/UserLoaderInterface.php	UserLoaderInterface	6	ported	crates/doctrine-bridge/src/security/user/user_loader_interface.rs
 Types/AbstractUidType.php	AbstractUidType	69	ported	crates/doctrine-bridge/src/types/abstract_uid_type.rs
 Types/DatePointType.php	DatePointType	20	pending	
 Types/DayPointType.php	DayPointType	20	pending	

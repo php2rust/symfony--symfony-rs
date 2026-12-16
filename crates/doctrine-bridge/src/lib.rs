@@ -14,6 +14,8 @@ pub mod id_generator;
 pub mod manager_registry;
 pub mod manager_registry_object;
 pub mod property_info;
+#[cfg(feature = "security")]
+pub mod security;
 pub mod test;
 pub mod types;
 pub mod validator;
