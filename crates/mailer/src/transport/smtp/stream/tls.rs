@@ -326,8 +326,10 @@ fn roots(options: &PhpArray) -> Result<RootCertStore, String> {
     let capath = string_option(options, "capath");
     if let Some(cafile) = &cafile {
         let certs: Vec<CertificateDer<'static>> = CertificateDer::pem_file_iter(cafile)
-            .map(|certs| certs.filter_map(Result::ok).collect())
-            .unwrap_or_default();
+            .map_or_else(
+                |_| Vec::new(),
+                |certs| certs.filter_map(Result::ok).collect(),
+            );
         let (added, _) = store.add_parsable_certificates(certs);
         if added == 0 {
             return Err(format!("no valid certs found cafile stream: `{cafile}'"));
@@ -355,6 +357,7 @@ fn roots(options: &PhpArray) -> Result<RootCertStore, String> {
 
 /// `verify_peer`, `verify_peer_name` and `allow_self_signed`.
 #[derive(Debug)]
+#[expect(clippy::struct_excessive_bools, reason = "PHP's ssl context options")]
 struct Verifier {
     inner: Option<Arc<WebPkiServerVerifier>>,
     check_name: bool,
