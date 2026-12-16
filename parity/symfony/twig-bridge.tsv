@@ -2012,11 +2012,11 @@ Tests/NodeVisitor/TranslationDefaultDomainNodeVisitorTest.php	TranslationDefault
 Tests/NodeVisitor/TranslationNodeVisitorTest.php	TranslationNodeVisitorTest::testMessageExtractionWithInvalidDomainNode	ported	crates/twig-bridge/tests/node_visitor/translation_node_visitor_test.rs::testMessageExtractionWithInvalidDomainNode
 Tests/NodeVisitor/TranslationNodeVisitorTest.php	TranslationNodeVisitorTest::testMessagesExtraction	ported	crates/twig-bridge/tests/node_visitor/translation_node_visitor_test.rs::testMessagesExtraction
 Tests/TokenParser/FormThemeTokenParserTest.php	FormThemeTokenParserTest::testCompile	ported	crates/twig-bridge/tests/token_parser/form_theme_token_parser_test.rs::testCompile
-Tests/Translation/TwigExtractorTest.php	TwigExtractorTest::testExtract	pending	
-Tests/Translation/TwigExtractorTest.php	TwigExtractorTest::testExtractSyntaxError	pending	
-Tests/Translation/TwigExtractorTest.php	TwigExtractorTest::testExtractWithFiles	pending	
-Tests/Validator/Constraints/TwigTest.php	TwigTest::testAttributes	pending	
-Tests/Validator/Constraints/TwigValidatorTest.php	TwigValidatorTest::testInvalidValues	pending	
-Tests/Validator/Constraints/TwigValidatorTest.php	TwigValidatorTest::testTwigIsValid	pending	
-Tests/Validator/Constraints/TwigValidatorTest.php	TwigValidatorTest::testTwigWithSkipDeprecation	pending	
-Tests/Validator/Constraints/TwigValidatorTest.php	TwigValidatorTest::testTwigWithoutSkipDeprecation	pending	
+Tests/Translation/TwigExtractorTest.php	TwigExtractorTest::testExtract	ported	crates/twig-bridge/tests/translation/twig_extractor_test.rs::testExtract
+Tests/Translation/TwigExtractorTest.php	TwigExtractorTest::testExtractSyntaxError	ported	crates/twig-bridge/tests/translation/twig_extractor_test.rs::testExtractSyntaxError
+Tests/Translation/TwigExtractorTest.php	TwigExtractorTest::testExtractWithFiles	ported	crates/twig-bridge/tests/translation/twig_extractor_test.rs::testExtractWithFiles
+Tests/Validator/Constraints/TwigTest.php	TwigTest::testAttributes	ported	crates/twig-bridge/tests/validator/constraints/twig_test.rs::testAttributes
+Tests/Validator/Constraints/TwigValidatorTest.php	TwigValidatorTest::testInvalidValues	ported	crates/twig-bridge/tests/validator/constraints/twig_validator_test.rs::testInvalidValues
+Tests/Validator/Constraints/TwigValidatorTest.php	TwigValidatorTest::testTwigIsValid	ported	crates/twig-bridge/tests/validator/constraints/twig_validator_test.rs::testTwigIsValid
+Tests/Validator/Constraints/TwigValidatorTest.php	TwigValidatorTest::testTwigWithSkipDeprecation	ported	crates/twig-bridge/tests/validator/constraints/twig_validator_test.rs::testTwigWithSkipDeprecation
+Tests/Validator/Constraints/TwigValidatorTest.php	TwigValidatorTest::testTwigWithoutSkipDeprecation	ported	crates/twig-bridge/tests/validator/constraints/twig_validator_test.rs::testTwigWithoutSkipDeprecation

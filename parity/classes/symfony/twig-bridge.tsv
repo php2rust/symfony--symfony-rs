@@ -52,7 +52,7 @@ TokenParser/FormThemeTokenParser.php	FormThemeTokenParser	34	ported	crates/twig-
 TokenParser/StopwatchTokenParser.php	StopwatchTokenParser	34	ported	crates/twig-bridge/src/extension/stopwatch_extension/definition.rs
 TokenParser/TransDefaultDomainTokenParser.php	TransDefaultDomainTokenParser	18	ported	crates/twig-bridge/src/extension/translation_extension/definition.rs
 TokenParser/TransTokenParser.php	TransTokenParser	56	ported	crates/twig-bridge/src/extension/translation_extension/definition.rs
-Translation/TwigExtractor.php	TwigExtractor	50	pending	
+Translation/TwigExtractor.php	TwigExtractor	50	ported	crates/twig-bridge/src/translation/twig_extractor.rs
 UndefinedCallableHandler.php	UndefinedCallableHandler	103	ported	crates/twig-bridge/src/undefined_callable_handler.rs crates/twig-bridge/tests/handler_profiler_recorded.rs
-Validator/Constraints/Twig.php	Twig	20	pending	
-Validator/Constraints/TwigValidator.php	TwigValidator	60	pending	
+Validator/Constraints/Twig.php	Twig	20	ported	crates/twig-bridge/src/validator/constraints/twig.rs
+Validator/Constraints/TwigValidator.php	TwigValidator	60	ported	crates/twig-bridge/src/validator/constraints/twig_validator.rs
