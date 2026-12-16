@@ -37,11 +37,11 @@ http-foundation = ["dep:symfony-http-foundation"]
 event-dispatcher = ["dep:symfony-event-dispatcher-contracts"]
 expression-language = ["dep:symfony-expression-language"]
 # Authentication/RememberMe: persistent tokens and their verifiers.
-cache = ["dep:psr-cache", "dep:hmac", "dep:sha2", "dep:subtle"]
+cache = ["dep:psr-cache", "dep:subtle"]
 # Validator: the UserPassword constraint.
 validator = ["dep:symfony-validator"]
 # Signature: SignatureHasher and ExpiredSignatureStorage.
-signature = ["cache", "dep:symfony-property-access"]
+signature = ["cache", "dep:hmac", "dep:sha2", "dep:symfony-property-access"]
 
 [dev-dependencies]
 symfony-expression-language = { path = "../expression-language" }

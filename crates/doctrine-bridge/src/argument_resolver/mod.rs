@@ -2,4 +2,6 @@
 //!
 //! Upstream: none
 
+#[cfg(feature = "console")]
+pub mod console;
 pub mod entity_value_resolver;

@@ -15,7 +15,7 @@ use std::sync::{Arc, Mutex, Weak};
 use php_value::{Object, PhpArray, PhpObject, Thrown, Value};
 use php2rust_doctrine_orm::entity_manager_interface::{EntityManagerInterface, entity_manager_of};
 use php2rust_doctrine_orm::query_builder::QueryBuilder;
-use php2rust_doctrine_persistence::ObjectManager;
+use php2rust_doctrine_persistence::{ObjectManager, ObjectRepository};
 
 use super::choice_list::MakeQueryBuilder;
 
@@ -29,6 +29,8 @@ pub const ENTITY_MANAGER: &str = "Doctrine\\ORM\\EntityManager";
 pub const QUERY_BUILDER: &str = "Doctrine\\ORM\\QueryBuilder";
 /// `Doctrine\ORM\EntityRepository`.
 pub const ENTITY_REPOSITORY: &str = "Doctrine\\ORM\\EntityRepository";
+/// `Doctrine\Persistence\ObjectRepository`.
+pub const OBJECT_REPOSITORY: &str = "Doctrine\\Persistence\\ObjectRepository";
 
 /// An object manager as a PHP object. One manager has one object (PHP's
 /// object identity, which the choice list caches hash).
@@ -224,5 +226,102 @@ impl PhpObject for EntityRepositoryObject {
         Some(Ok(QueryBuilderObject::value(
             self.create_query_builder(&alias),
         )))
+    }
+}
+
+/// The repository of an object manager that is not the ORM's, as a PHP
+/// object: `find()`, `findAll()`, `findBy()`, `findOneBy()` and
+/// `getClassName()`.
+pub struct ObjectRepositoryObject {
+    repository: Arc<dyn ObjectRepository>,
+}
+
+impl fmt::Debug for ObjectRepositoryObject {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_struct("ObjectRepositoryObject")
+            .field("class_name", &self.repository.get_class_name())
+            .finish()
+    }
+}
+
+impl ObjectRepositoryObject {
+    /// `$manager->getRepository($class)` as a PHP object.
+    #[must_use]
+    pub fn value(repository: Arc<dyn ObjectRepository>) -> Value {
+        Value::new_object(Self { repository })
+    }
+
+    /// The repository of a value that holds an `ObjectRepositoryObject`.
+    #[must_use]
+    pub fn repository(value: &Value) -> Option<Arc<dyn ObjectRepository>> {
+        let Value::Object(object) = value else {
+            return None;
+        };
+        object
+            .downcast_ref::<Self>()
+            .map(|object| Arc::clone(&object.repository))
+    }
+}
+
+/// An argument as an array, or an empty one.
+fn array_argument(arguments: &[Value], index: usize) -> PhpArray {
+    match arguments.get(index) {
+        Some(Value::Array(array)) => array.clone(),
+        _ => PhpArray::new(),
+    }
+}
+
+/// An argument as an int, or none.
+fn int_argument(arguments: &[Value], index: usize) -> Option<i64> {
+    arguments
+        .get(index)
+        .filter(|value| !value.is_null())
+        .map(php_value::ops::to_int)
+}
+
+fn object_or_null(object: Option<Object>) -> Value {
+    object.map_or(Value::Null, Value::Object)
+}
+
+fn list(objects: Vec<Object>) -> Value {
+    Value::Array(PhpArray::list(objects.into_iter().map(Value::Object)))
+}
+
+impl PhpObject for ObjectRepositoryObject {
+    fn class(&self) -> &str {
+        OBJECT_REPOSITORY
+    }
+
+    fn properties(&self) -> PhpArray {
+        PhpArray::new()
+    }
+
+    fn call_method(&self, name: &str, arguments: &[Value]) -> Option<Result<Value, Thrown>> {
+        let repository = &self.repository;
+        Some(match name.to_ascii_lowercase().as_str() {
+            "find" => repository
+                .find(arguments.first().unwrap_or(&Value::Null))
+                .map(object_or_null),
+            "findall" => repository.find_all().map(list),
+            "findby" => {
+                let order_by = match arguments.get(1) {
+                    Some(Value::Array(order_by)) => Some(order_by.clone()),
+                    _ => None,
+                };
+                repository
+                    .find_by(
+                        &array_argument(arguments, 0),
+                        order_by.as_ref(),
+                        int_argument(arguments, 2),
+                        int_argument(arguments, 3),
+                    )
+                    .map(list)
+            }
+            "findoneby" => repository
+                .find_one_by(&array_argument(arguments, 0))
+                .map(object_or_null),
+            "getclassname" => Ok(Value::string(repository.get_class_name().as_str())),
+            _ => return None,
+        })
     }
 }
