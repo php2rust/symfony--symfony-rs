@@ -144,12 +144,20 @@ impl php_value::value::PhpObject for ServiceLocator {
             "Traversable",
         ];
         let class = class.trim_start_matches('\\');
-        TYPES.iter().any(|t| t.eq_ignore_ascii_case(class))
+        class.eq_ignore_ascii_case(self.class_name())
+            || TYPES.iter().any(|t| t.eq_ignore_ascii_case(class))
             || (self.argument.is_some() && class.eq_ignore_ascii_case(SERVICE_LOCATOR_CLASS))
     }
 
     fn properties(&self) -> PhpArray {
         PhpArray::new()
+    }
+
+    /// The public methods `call_method()` answers.
+    fn methods(&self) -> Vec<String> {
+        ["get", "has", "count", "getProvidedServices", "withContext"]
+            .map(String::from)
+            .to_vec()
     }
 
     fn call_method(
@@ -166,6 +174,14 @@ impl php_value::value::PhpObject for ServiceLocator {
         let result = match name.to_ascii_lowercase().as_str() {
             "get" => self.get(&text(0)),
             "has" => Ok(Value::Bool(self.has(&text(0)))),
+            "count" => Ok(Value::Int(i64::try_from(self.count()).unwrap_or(i64::MAX))),
+            "getprovidedservices" => {
+                let mut services = PhpArray::new();
+                for (id, type_) in self.get_provided_services() {
+                    services.insert(id.as_str(), Value::from(type_));
+                }
+                Ok(Value::Array(services))
+            }
             "withcontext" => {
                 let context = match arguments.get(1) {
                     Some(Value::Object(object)) => object_context(object.clone()),

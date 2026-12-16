@@ -15,15 +15,13 @@
 //! `Stringable`, as in PHP. `is_callable()` on a string knows the
 //! registered functions and public static methods only.
 //!
-//! The port has no `ExpressionLanguage` and no `Expression` values, so
-//! the expression branch of `checkType()` does not exist.
-//!
 //! Upstream: symfony/dependency-injection Compiler/CheckTypeDeclarationsPass.php
 
 use std::collections::HashSet;
 
 use php_value::array::Key;
 use php_value::{PhpArray, Value};
+use symfony_expression_language::Expression;
 
 use super::abstract_recursive_pass::{
     AbstractRecursivePass, RecursivePassState, recursive_process,
@@ -609,6 +607,15 @@ impl CheckTypeDeclarationsPass {
             }
         } else if let Some(p) = Parameter::from_value(&value) {
             value = container.get_parameter(p.id())?;
+        } else if let Some(expression) = Expression::of(&value) {
+            let expression = expression.as_php_string().clone();
+            match container.evaluate_expression(expression, None) {
+                Ok(evaluated) => value = evaluated,
+                // `catch (\Exception)`: a PHP `Error` goes on.
+                Err(e) if is_php_error(&e) => return Err(e.into()),
+                // If a service from the expression cannot be fetched from the container, we skip the validation.
+                Err(_) => return Ok(()),
+            }
         } else if let Value::String(s) = &value {
             let bytes = s.as_bytes();
             if bytes.first() == Some(&b'%') && is_whole_parameter(bytes) {
@@ -844,4 +851,17 @@ impl AbstractRecursivePass for CheckTypeDeclarationsPass {
 
         self.parent_process_value(container, value, is_root)
     }
+}
+
+/// Whether `e` is a PHP `\Error` (not an `\Exception`).
+fn is_php_error(e: &Error) -> bool {
+    const ERRORS: [&str; 6] = [
+        "Error",
+        "TypeError",
+        "ArgumentCountError",
+        "ValueError",
+        "ArithmeticError",
+        "DivisionByZeroError",
+    ];
+    ERRORS.iter().any(|class| e.instance_of(class))
 }

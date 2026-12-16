@@ -522,8 +522,5 @@ fn an_uncompiled_builder_is_refused() {
     let cb = ContainerBuilder::new();
     let e = Graph::from_container_builder(&cb, &dumper_parameters()).unwrap_err();
     assert_eq!(e.location, Location::Unknown);
-    assert!(
-        e.message.starts_with("the container is not compiled"),
-        "{e}"
-    );
+    assert_eq!("Cannot dump an uncompiled container.", e.message);
 }

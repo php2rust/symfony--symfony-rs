@@ -10,9 +10,6 @@
 //!
 //! Not ported, by reason:
 //!
-//! - the fixture holds an `@=` expression (no `ExpressionLanguage`
-//!   component): testLoadServices (services6.yml), testParsesIteratorArgument
-//!   (services9.yml)
 //! - needs `PhpFileLoader` (not ported): testLoadImports (services4.yml
 //!   imports a PHP file)
 //! - needs PHP object creation (`$container->get()` of a definition):
@@ -23,7 +20,12 @@
 //! `reflection.*` ones: the port has no `ReflectionClassResource`.
 //!
 //! Upstream: symfony/dependency-injection Tests/Loader/YamlFileLoaderTest.php
-#![allow(non_snake_case, clippy::unwrap_used, clippy::disallowed_names)]
+#![allow(
+    non_snake_case,
+    clippy::unwrap_used,
+    clippy::disallowed_names,
+    clippy::too_many_lines
+)]
 
 use std::path::Path;
 use std::sync::Arc;
@@ -52,6 +54,7 @@ use symfony_dependency_injection::loader::{SharedContainer, YamlFileLoader, shar
 use symfony_dependency_injection::{
     ContainerBuilder, Definition, InvalidBehavior, Reference, Result,
 };
+use symfony_expression_language::Expression;
 use symfony_yaml::{Environment, Flags, TaggedValue};
 
 use crate::loader_support;
@@ -1894,9 +1897,6 @@ fn testStaticConstructor() {
     assert_equals(expected.to_value(), definition.to_value(), "");
 }
 
-/// The fixtures that hold an `@=` expression.
-const EXPRESSION_FILES: [&str; 2] = ["services6.yml", "services9.yml"];
-
 #[test]
 fn testSchemaAcceptsTheFilesTheLoaderAccepts() {
     let Some(fixtures) = loader_support::fixtures() else {
@@ -1929,12 +1929,7 @@ fn testSchemaAcceptsTheFilesTheLoaderAccepts() {
             .parent()
             .map_or_default(|dir| dir.to_string_lossy().into_owned());
 
-        // PHP's loader accepts the `@=` expression files (the tests have
-        // symfony/expression-language); this port's loader refuses them,
-        // so they are checked without loading.
-        if load(&loader(&container(), &dir, Some("dev")), &name).is_err()
-            && !EXPRESSION_FILES.contains(&name.as_str())
-        {
+        if load(&loader(&container(), &dir, Some("dev")), &name).is_err() {
             continue;
         }
 
@@ -2080,4 +2075,191 @@ fn map(array: &PhpArray) -> PhpArray {
         out.insert(key.clone(), to_json_data(value));
     }
     out
+}
+
+fn decorated(container: &SharedContainer, id: &str) -> Value {
+    Value::Array(
+        definition(container, id)
+            .decorated_service()
+            .map_or_default(|d| d.to_array()),
+    )
+}
+
+#[test]
+fn testLoadServices() {
+    let Some((container, loader)) = set_up() else {
+        return;
+    };
+    load(&loader, "services6.yml").unwrap();
+    let services = container.lock().unwrap().get_definitions().clone();
+    assert!(
+        services.contains_key("foo"),
+        "->load() parses service elements"
+    );
+    assert!(
+        !services.get("not_shared").unwrap().is_shared(),
+        "->load() parses the shared flag"
+    );
+    // assertInstanceOf(Definition::class, ...): the map holds definitions.
+    assert_eq!(
+        Some("FooClass".to_string()),
+        services.get("foo").unwrap().class(),
+        "->load() parses the class attribute"
+    );
+    assert_eq!(
+        Some("%path%/foo.php".to_string()),
+        services.get("file").unwrap().file(),
+        "->load() parses the file tag"
+    );
+    assert_equals(
+        php_array!["foo", reference("foo"), php_array![true, false]],
+        services.get("arguments").unwrap().arguments(),
+        "->load() parses the argument tags",
+    );
+    assert_equals(
+        "sc_configure",
+        services.get("configurator1").unwrap().configurator(),
+        "->load() parses the configurator tag",
+    );
+    assert_equals(
+        php_array![reference("baz"), "configure"],
+        services.get("configurator2").unwrap().configurator(),
+        "->load() parses the configurator tag",
+    );
+    assert_equals(
+        php_array!["BazClass", "configureStatic"],
+        services.get("configurator3").unwrap().configurator(),
+        "->load() parses the configurator tag",
+    );
+    assert_equals(
+        php_array![
+            php_array!["setBar", PhpArray::new()],
+            php_array!["setBar", PhpArray::new()],
+            php_array![
+                "setBar",
+                php_array![Expression::object(
+                    "service(\"foo\").foo() ~ (container.hasParameter(\"foo\") ? parameter(\"foo\") : \"default\")"
+                )]
+            ],
+        ],
+        services.get("method_call1").unwrap().method_calls(),
+        "->load() parses the method_call tag",
+    );
+    assert_equals(
+        php_array![php_array![
+            "setBar",
+            php_array!["foo", reference("foo"), php_array![true, false]]
+        ]],
+        services.get("method_call2").unwrap().method_calls(),
+        "->load() parses the method_call tag",
+    );
+    assert_equals(
+        "factory",
+        services.get("new_factory1").unwrap().factory(),
+        "->load() parses the factory tag",
+    );
+    assert_equals(
+        php_array![reference("baz"), "getClass"],
+        services.get("new_factory2").unwrap().factory(),
+        "->load() parses the factory tag",
+    );
+    assert_equals(
+        php_array!["BazClass", "getInstance"],
+        services.get("new_factory3").unwrap().factory(),
+        "->load() parses the factory tag",
+    );
+    assert_eq!(
+        Value::Array(php_array![Value::Null, "getInstance"]),
+        services.get("new_factory4").unwrap().factory(),
+        "->load() accepts factory tag without class"
+    );
+    assert_equals(
+        php_array![reference("baz"), "__invoke"],
+        services.get("new_factory5").unwrap().factory(),
+        "->load() accepts service reference as invokable factory",
+    );
+    assert_equals(
+        php_array!["foo", reference("baz")],
+        services.get("Acme\\WithShortCutArgs").unwrap().arguments(),
+        "->load() parses short service definition",
+    );
+
+    let aliases = container.lock().unwrap().get_aliases().clone();
+    assert!(
+        aliases.contains_key("alias_for_foo"),
+        "->load() parses aliases"
+    );
+    assert_eq!(
+        "foo",
+        aliases.get("alias_for_foo").unwrap().to_string(),
+        "->load() parses aliases"
+    );
+    assert!(!aliases.get("alias_for_foo").unwrap().is_public());
+    assert!(aliases.contains_key("another_alias_for_foo"));
+    assert_eq!(
+        "foo",
+        aliases.get("another_alias_for_foo").unwrap().to_string()
+    );
+    assert!(aliases.get("another_alias_for_foo").unwrap().is_public());
+
+    assert_equals(
+        php_array!["decorated", Value::Null, 0],
+        decorated(&container, "decorator_service"),
+        "",
+    );
+    assert_equals(
+        php_array!["decorated", "decorated.pif-pouf", 0],
+        decorated(&container, "decorator_service_with_name"),
+        "",
+    );
+    assert_equals(
+        php_array!["decorated", "decorated.pif-pouf", 5],
+        decorated(&container, "decorator_service_with_name_and_priority"),
+        "",
+    );
+    assert_equals(
+        php_array![
+            "decorated",
+            "decorated.pif-pouf",
+            5,
+            InvalidBehavior::Ignore.as_int()
+        ],
+        decorated(
+            &container,
+            "decorator_service_with_name_and_priority_and_on_invalid",
+        ),
+        "",
+    );
+}
+
+#[test]
+fn testParsesIteratorArgument() {
+    let Some((container, loader)) = set_up() else {
+        return;
+    };
+    load(&loader, "services9.yml").unwrap();
+
+    let lazy_definition = definition(&container, "lazy_context");
+
+    assert_equals(
+        php_array![
+            IteratorArgument::new(php_array![
+                "k1" => reference("foo.baz"),
+                "k2" => reference("service_container")
+            ])
+            .to_value(),
+            IteratorArgument::new(PhpArray::new()).to_value()
+        ],
+        lazy_definition.arguments(),
+        "->load() parses lazy arguments",
+    );
+
+    let message = "The \"deprecated_service\" service is deprecated. You should stop using it, as it will be removed in the future.";
+    assert_eq!(
+        message,
+        definition(&container, "deprecated_service")
+            .deprecation("deprecated_service")
+            .unwrap()
+            .message
+    );
 }

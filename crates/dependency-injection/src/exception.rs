@@ -727,3 +727,60 @@ mod tests {
         );
     }
 }
+
+thread_local! {
+    /// The last component error turned into a PHP exception value
+    /// ([`to_thrown`]), so that [`from_thrown`] gives it back whole
+    /// (kind, code, previous) when it comes out of PHP code (an
+    /// expression, a method called by name).
+    static RAISED: std::cell::RefCell<Option<Error>> = const { std::cell::RefCell::new(None) };
+}
+
+/// `$e` thrown through PHP code: its class, message and code, the error
+/// kept for [`from_thrown`].
+pub fn to_thrown(error: Error) -> php_value::value::Thrown {
+    let thrown = php_value::value::Thrown::new(error.class(), error.message(), error.code());
+    RAISED.with(|raised| *raised.borrow_mut() = Some(error));
+    thrown
+}
+
+/// The exception of this class and message caught from PHP code: the
+/// component error [`to_thrown`] threw, else an error of that class.
+pub fn from_thrown(class: &str, message: &str) -> Error {
+    if let Some(error) = RAISED.with(|raised| {
+        raised
+            .borrow_mut()
+            .take_if(|e| e.class() == class && e.message() == message)
+    }) {
+        return error;
+    }
+    let kind = ErrorKind::from_class(class);
+    Error::new(kind, message)
+}
+
+impl ErrorKind {
+    /// The kind of a class name (the inverse of [`ErrorKind::class`]).
+    pub fn from_class(class: &str) -> Self {
+        let class = class.trim_start_matches('\\');
+        [
+            Self::InvalidArgument,
+            Self::OutOfBounds,
+            Self::Logic,
+            Self::BadMethodCall,
+            Self::Runtime,
+            Self::ServiceNotFound,
+            Self::ParameterNotFound,
+            Self::EmptyParameterValue,
+            Self::EnvNotFound,
+            Self::EnvParameter,
+            Self::InvalidParameterType,
+            Self::ServiceCircularReference,
+            Self::ParameterCircularReference,
+            Self::AutowiringFailed,
+            Self::AutoconfigureFailed,
+        ]
+        .into_iter()
+        .find(|kind| kind.class() == class)
+        .unwrap_or_else(|| Self::Other(class.to_owned()))
+    }
+}

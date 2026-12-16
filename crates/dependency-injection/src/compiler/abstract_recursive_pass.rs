@@ -12,14 +12,19 @@
 //!
 //! `getConstructor()` and `getReflectionMethod()` read the container's
 //! class metadata ([`crate::class_metadata`]) where upstream reflects.
-//! The port has no `ExpressionLanguage` and no `Expression` values: a
-//! factory written as an expression (`@=...`) fails with upstream's
-//! message for a missing `ExpressionLanguage` component.
+//! An expression is processed by compiling it, as upstream does: its
+//! `service("id")` calls are recorded while it compiles, then each
+//! `new Reference($id)` is processed in order, with `inExpression()`
+//! true (upstream processes them from the compiler callback).
 //!
 //! Upstream: symfony/dependency-injection Compiler/AbstractRecursivePass.php
 
+use std::sync::{Arc, Mutex, PoisonError};
+
 use php_value::array::Key;
-use php_value::{PhpArray, Value};
+use php_value::{PhpArray, PhpString, Value};
+use symfony_expression_language::Expression;
+use symfony_expression_language::php::stripcslashes;
 
 use super::compiler_pass_interface::CompilerPassInterface;
 use crate::argument::Argument;
@@ -27,6 +32,7 @@ use crate::class_metadata::FunctionReflector;
 use crate::container_builder::ContainerBuilder;
 use crate::definition::Definition;
 use crate::exception::{Error, ErrorKind, Result};
+use crate::expression_language_provider::{ServiceCompiler, from_expression_error};
 use crate::reference::Reference;
 
 /// The properties of `AbstractRecursivePass`.
@@ -129,6 +135,12 @@ pub trait AbstractRecursivePass: CompilerPassInterface {
             })?;
             return Ok(value);
         }
+        if self.state().process_expressions
+            && let Some(expression) = crate::dumper::expression_text(&value)
+        {
+            self.process_expression(container, expression)?;
+            return Ok(value);
+        }
         if let Some(definition) = Definition::from_value(&value) {
             let arguments =
                 self.process_value(container, Value::Array(definition.arguments()), false)?;
@@ -142,15 +154,18 @@ pub trait AbstractRecursivePass: CompilerPassInterface {
 
             let changes = definition.changes();
             if changes.iter().any(|c| c == "factory") {
-                let factory = definition.factory();
+                let mut factory = definition.factory();
                 if let Value::String(s) = &factory
                     && s.as_bytes().starts_with(b"@=")
                 {
-                    return Err(Error::logic(
-                        "Expressions cannot be used in service factories without the ExpressionLanguage component. Try running \"composer require symfony/expression-language\".",
-                    ));
+                    factory = Expression::object(&s.as_bytes()[2..]);
                 }
-                let factory = self.process_value(container, factory, false)?;
+                let mut factory = self.process_value(container, factory, false)?;
+                if let Some(expression) = crate::dumper::expression_text(&factory) {
+                    let mut text = b"@=".to_vec();
+                    text.extend_from_slice(expression.as_bytes());
+                    factory = Value::from(PhpString::from(text));
+                }
                 definition.set_factory(factory);
             }
             if changes.iter().any(|c| c == "configurator") {
@@ -160,6 +175,66 @@ pub trait AbstractRecursivePass: CompilerPassInterface {
             }
         }
         Ok(value)
+    }
+
+    /// `$this->getExpressionLanguage()->compile((string) $value, ['this' =>
+    /// 'container', 'args' => 'args'])`, for what its service compiler
+    /// does: each `service()` of a literal id processes `new
+    /// Reference($id)`.
+    fn process_expression(
+        &mut self,
+        container: &mut ContainerBuilder,
+        expression: PhpString,
+    ) -> Result<()> {
+        let ids: Arc<Mutex<Vec<String>>> = Arc::default();
+        let recorded = Arc::clone(&ids);
+        let service_compiler: ServiceCompiler = Arc::new(move |arg: &PhpString| {
+            let bytes = arg.as_bytes();
+            let mut out = b"$this->get(".to_vec();
+            // '""' === substr_replace($arg, '', 1, -1)
+            if bytes.len() >= 2 && bytes[0] == b'"' && bytes[bytes.len() - 1] == b'"' {
+                let id = stripcslashes(&bytes[1..bytes.len() - 1]);
+                recorded
+                    .lock()
+                    .unwrap_or_else(PoisonError::into_inner)
+                    .push(String::from_utf8_lossy(&id).into_owned());
+                out.push(b'"');
+                out.extend_from_slice(&id);
+                out.push(b'"');
+            } else {
+                out.extend_from_slice(bytes);
+            }
+            out.push(b')');
+            Ok(PhpString::from(out))
+        });
+        let language = crate::expression_language::new(
+            None,
+            container.get_expression_language_providers(),
+            Some(service_compiler),
+            None,
+        )?;
+        let mut names = PhpArray::new();
+        names.insert("this", Value::from("container"));
+        names.insert("args", Value::from("args"));
+        language
+            .compile(expression, &names)
+            .map_err(|e| from_expression_error(&e))?;
+        let ids = std::mem::take(&mut *ids.lock().unwrap_or_else(PoisonError::into_inner));
+        for id in ids {
+            self.state().in_expression = true;
+            let arg =
+                self.process_value(container, Value::from(Reference::new(id.as_str())), false);
+            self.state().in_expression = false;
+            let arg = arg?;
+            if Reference::from_value(&arg).is_none() {
+                return Err(Error::runtime(format!(
+                    "\"{}::processValue()\" must return a Reference when processing an expression, \"{}\" returned for service(\"{id}\").",
+                    self.class(),
+                    arg.debug_type()
+                )));
+            }
+        }
+        Ok(())
     }
 
     /// `enableExpressionProcessing()`.

@@ -82,6 +82,9 @@ pub fn spread(arguments: PhpArray) -> PhpArray {
     out
 }
 
+/// The body of a closure `Closure::fromCallable()` makes.
+type ClosureBody = dyn Fn(&[Value]) -> Result<Value> + Send + Sync;
+
 /// Creates objects through a class registry.
 #[derive(Clone)]
 pub struct ServiceCreator {
@@ -242,12 +245,68 @@ impl ServiceCreator {
                 let values: Vec<Value> = arguments.values().cloned().collect();
                 call_method(target, method, &values)
             }
+            Factory::Method(class, method)
+                if text(class).trim_start_matches('\\') == crate::closure::Closure::CLASS
+                    && method.eq_ignore_ascii_case("fromCallable") =>
+            {
+                self.closure_from_callable(arguments.get(&Key::Int(0)).cloned().unwrap_or_default())
+            }
             Factory::Method(class, method) => self.call_static(&text(class), method, arguments),
             Factory::Function(name) => match name.split_once("::") {
                 Some((class, method)) => self.call_static(class, method, arguments),
                 None => self.call_function(name, arguments),
             },
         }
+    }
+
+    /// `Closure::fromCallable($callable)`: a closure as it is; an object
+    /// method (`[$object, $method]`, an invokable object), a static
+    /// method (`'Class::method'`, `[$class, $method]`) or a function name
+    /// as a closure calling it.
+    pub fn closure_from_callable(&self, callable: Value) -> Result<Value> {
+        use crate::closure::Closure;
+        if Closure::from_value(&callable).is_some() {
+            return Ok(callable);
+        }
+        let creator = self.clone();
+        let target = callable.clone();
+        let call: Box<ClosureBody> = match &target {
+            Value::Array(pair) if pair.len() == 2 => {
+                let first = pair.get(&Key::Int(0)).cloned().unwrap_or_default();
+                let method = pair.get(&Key::Int(1)).map_or_default(text);
+                if let Value::Object(_) = first {
+                    Box::new(move |arguments| call_method(&first, &method, arguments))
+                } else {
+                    let class = text(&first);
+                    Box::new(move |arguments| {
+                        creator.call_static(&class, &method, &PhpArray::list(arguments.to_vec()))
+                    })
+                }
+            }
+            Value::Object(_) => {
+                Box::new(move |arguments| call_method(&target, "__invoke", arguments))
+            }
+            Value::String(_) => {
+                let name = text(&target);
+                Box::new(move |arguments| {
+                    let arguments = PhpArray::list(arguments.to_vec());
+                    match name.split_once("::") {
+                        Some((class, method)) => creator.call_static(class, method, &arguments),
+                        None => creator.call_function(&name, &arguments),
+                    }
+                })
+            }
+            other => {
+                return Err(Error::new(
+                    ErrorKind::Other("TypeError".to_owned()),
+                    format!(
+                        "Closure::fromCallable(): Argument #1 ($callback) must be a valid callback, {} given",
+                        other.debug_type()
+                    ),
+                ));
+            }
+        };
+        Ok(Value::new_object(Closure::from_callable(callable, call)))
     }
 
     /// `$class::$method(...$arguments)`.

@@ -3,23 +3,11 @@
 //! using the type hints of their classes.
 //!
 //! Reflection is the container's class metadata. Parameter attributes
-//! are instantiated by [`new_autowire_attribute`]: the core classes
-//! (`#[Autowire]` and its subclasses `AutowireInline`, `AutowireCallable`,
-//! `AutowireMethodOf`, `AutowireIterator`, `AutowireLocator`,
-//! `AutowireServiceClosure`, and `#[Target]`, `#[Lazy]`,
-//! `#[AutowireDecorated]`) become objects of their class with their
-//! public properties, as their constructors build them; any other class
-//! (a user subclass of `Autowire`) is refused, since its constructor is
-//! PHP code. An object written inside an attribute's arguments
-//! (`new AutowireDecorated()`) is given in the metadata as the object
-//! that [`new_autowire_attribute`] returns. Expressions are refused, as
-//! there is no `ExpressionLanguage` here.
-//!
-//! `AutowireInline::buildDefinition()` calls `YamlFileLoader`'s
-//! `parseDefinition()`, from the loaders that are not ported: the part
-//! it reaches (the `class`/`factory`, `arguments`, `calls`, `properties`
-//! and `parent` keys, with `autowire: true`) is ported here as
-//! [`build_inline_definition`].
+//! are instantiated by [`crate::attribute::new_instance`] (the core
+//! attribute classes; a user subclass of `Autowire` is refused, since
+//! its constructor is PHP code). An object written inside an
+//! attribute's arguments (`new AutowireDecorated()`) is given in the
+//! metadata as the object that function returns.
 //!
 //! The anonymous default-argument object is an object of the class
 //! `AutowirePass@anonymous` that lives only while a call is autowired.
@@ -33,21 +21,21 @@ use std::fmt::Write as _;
 use std::sync::{Arc, Mutex, PoisonError};
 
 use php_value::array::Key;
-use php_value::object::GenericObject;
 use php_value::{PhpArray, Value};
 use symfony_deprecation_contracts::trigger_deprecation;
 
 use super::abstract_recursive_pass::{
     AbstractRecursivePass, RecursivePassState, recursive_process,
 };
-use super::autowire_required_properties_pass::{
-    AUTOWIRE, AUTOWIRE_DECORATED, TARGET, named_type, new_attribute_instance,
-};
+use super::autowire_required_properties_pass::named_type;
 use super::compiler_pass_interface::CompilerPassInterface;
 use super::export_type::{DeclaringClass, export_type};
 use super::resolve_bindings_pass::{parse_target_name, parsed_name};
-use crate::argument::{
-    EnvClosureArgument, IteratorArgument, ServiceClosureArgument, ServiceLocatorArgument,
+use crate::argument::{EnvClosureArgument, ServiceClosureArgument};
+use crate::attribute::{
+    AUTOWIRE, AUTOWIRE_CALLABLE, AUTOWIRE_DECORATED, AUTOWIRE_INLINE, AUTOWIRE_METHOD_OF, LAZY,
+    TARGET, attribute_is_a, autowire, autowire_callable, autowire_inline, autowire_method_of, key,
+    new_instance, object, object_class, property, string_of,
 };
 use crate::class_metadata::{
     AttributeMetadata, ClassKind, ClassMetadata, ClassRegistry, FunctionReflector,
@@ -59,620 +47,16 @@ use crate::definition::{Definition, DefinitionError};
 use crate::exception::{Error, ErrorKind, LazyMessage, Result};
 use crate::reference::Reference;
 
-/// `AutowireInline::class`.
-pub const AUTOWIRE_INLINE: &str =
-    "Symfony\\Component\\DependencyInjection\\Attribute\\AutowireInline";
-/// `AutowireCallable::class`.
-pub const AUTOWIRE_CALLABLE: &str =
-    "Symfony\\Component\\DependencyInjection\\Attribute\\AutowireCallable";
-/// `AutowireMethodOf::class`.
-pub const AUTOWIRE_METHOD_OF: &str =
-    "Symfony\\Component\\DependencyInjection\\Attribute\\AutowireMethodOf";
-/// `AutowireIterator::class`.
-pub const AUTOWIRE_ITERATOR: &str =
-    "Symfony\\Component\\DependencyInjection\\Attribute\\AutowireIterator";
-/// `AutowireLocator::class`.
-pub const AUTOWIRE_LOCATOR: &str =
-    "Symfony\\Component\\DependencyInjection\\Attribute\\AutowireLocator";
-/// `AutowireServiceClosure::class`.
-pub const AUTOWIRE_SERVICE_CLOSURE: &str =
-    "Symfony\\Component\\DependencyInjection\\Attribute\\AutowireServiceClosure";
-/// `Lazy::class`.
-pub const LAZY: &str = "Symfony\\Component\\DependencyInjection\\Attribute\\Lazy";
-
 /// The class of the anonymous default-argument object.
 const DEFAULT_ARGUMENT: &str =
     "Symfony\\Component\\DependencyInjection\\Compiler\\AutowirePass@anonymous";
 
 const CLASS: &str = "Symfony\\Component\\DependencyInjection\\Compiler\\AutowirePass";
 
-// ----- attribute classes -----
-
-fn key(class: &str) -> String {
-    class.trim_start_matches('\\').to_ascii_lowercase()
-}
-
-/// The parent of a core attribute class.
-fn core_parent(class: &str) -> Option<&'static str> {
-    let k = key(class);
-    [
-        (AUTOWIRE_INLINE, AUTOWIRE),
-        (AUTOWIRE_CALLABLE, AUTOWIRE_INLINE),
-        (AUTOWIRE_METHOD_OF, AUTOWIRE_CALLABLE),
-        (AUTOWIRE_ITERATOR, AUTOWIRE),
-        (AUTOWIRE_LOCATOR, AUTOWIRE),
-        (AUTOWIRE_SERVICE_CLOSURE, AUTOWIRE),
-    ]
-    .into_iter()
-    .find(|(c, _)| key(c) == k)
-    .map(|(_, p)| p)
-}
-
-/// `is_a($class, $parent, true)` for attribute classes: the core
-/// hierarchy, then the class registry for user subclasses.
-pub fn attribute_is_a(registry: &ClassRegistry, class: &str, parent: &str) -> bool {
-    let mut current = Some(class.trim_start_matches('\\').to_string());
-    let mut seen = 0;
-    while let Some(c) = current {
-        if key(&c) == key(parent) {
-            return true;
-        }
-        seen += 1;
-        if seen > 64 {
-            return false;
-        }
-        current = core_parent(&c)
-            .map(String::from)
-            .or_else(|| registry.class(&c).and_then(|m| m.parent.clone()));
-    }
-    false
-}
-
-fn object_class(value: &Value) -> Option<String> {
-    value.as_object().map(|o| o.class().to_string())
-}
-
-fn property(value: &Value, name: &str) -> Value {
-    value
-        .as_object()
-        .and_then(|o| o.properties().get(&Key::from(name)).cloned())
-        .unwrap_or_default()
-}
+// ----- attribute helpers -----
 
 fn is_instance(registry: &ClassRegistry, value: &Value, class: &str) -> bool {
     object_class(value).is_some_and(|c| attribute_is_a(registry, &c, class))
-}
-
-fn object(class: &str, properties: PhpArray) -> Value {
-    Value::Object(Arc::new(GenericObject::new(class, properties)))
-}
-
-/// An argument of the attribute: by name, then by position (`None` when
-/// absent).
-fn arg(attribute: &AttributeMetadata, position: i64, name: &str) -> Option<Value> {
-    attribute
-        .arguments
-        .get(&Key::from(name))
-        .or_else(|| attribute.arguments.get(&Key::Int(position)))
-        .cloned()
-}
-
-fn string_of(value: &Value) -> Option<String> {
-    match value {
-        Value::String(s) => Some(s.to_string_lossy().into_owned()),
-        _ => None,
-    }
-}
-
-/// `(array) $exclude`.
-fn exclude_list(value: Option<Value>) -> Vec<String> {
-    match value {
-        None | Some(Value::Null) => Vec::new(),
-        Some(Value::Array(a)) => a
-            .values()
-            .filter_map(Value::to_php_string)
-            .map(|s| s.to_string_lossy().into_owned())
-            .collect(),
-        Some(other) => other
-            .to_php_string()
-            .map_or_default(|s| vec![s.to_string_lossy().into_owned()]),
-    }
-}
-
-fn autowire_object(class: &str, value: Value, lazy: Value) -> Value {
-    let mut properties = PhpArray::new();
-    properties.insert("value", value);
-    properties.insert("lazy", lazy);
-    object(class, properties)
-}
-
-/// `Autowire::__construct()`'s `$lazy`: a string is a list of one.
-fn normalize_lazy(lazy: Option<Value>) -> Value {
-    match lazy {
-        Some(Value::String(s)) => Value::Array(PhpArray::list([Value::String(s)])),
-        Some(Value::Null) | None => Value::Bool(false),
-        Some(lazy) => lazy,
-    }
-}
-
-/// `preg_match` of `AutowireLocator`'s type check:
-/// `^\??fqcn(?:(?:\|fqcn)*+|(?:&fqcn)*+)$`.
-fn is_locator_type(type_: &str) -> bool {
-    fn is_fqcn(s: &str) -> bool {
-        !s.is_empty()
-            && s.split('\\').all(|part| {
-                let bytes = part.as_bytes();
-                bytes
-                    .first()
-                    .is_some_and(|&b| b.is_ascii_alphabetic() || b == b'_' || b >= 0x7f)
-                    && bytes
-                        .iter()
-                        .all(|&b| b.is_ascii_alphanumeric() || b == b'_' || b >= 0x7f)
-            })
-    }
-    let type_ = type_.trim_prefix('?');
-    if type_.contains('|') && type_.contains('&') {
-        return false;
-    }
-    let glue = if type_.contains('&') { '&' } else { '|' };
-    type_.split(glue).all(is_fqcn)
-}
-
-/// `$attribute->newInstance()` for the core attribute classes this pass
-/// reads; other classes are refused.
-pub fn new_autowire_attribute(attribute: &AttributeMetadata) -> Result<Value> {
-    let class = attribute.class.trim_start_matches('\\');
-    let k = key(class);
-    if k == key(LAZY) {
-        let mut properties = PhpArray::new();
-        properties.insert(
-            "lazy",
-            arg(attribute, 0, "lazy").unwrap_or(Value::Bool(true)),
-        );
-        return Ok(object(class, properties));
-    }
-    if k == key(AUTOWIRE_INLINE) {
-        let class_arg = arg(attribute, 0, "class").unwrap_or_default();
-        let parent = arg(attribute, 4, "parent").unwrap_or_default();
-        if class_arg.is_null() && parent.is_null() {
-            return Err(Error::logic(
-                "#[AutowireInline] attribute should declare either $class or $parent.",
-            ));
-        }
-        let empty = || Value::Array(PhpArray::new());
-        let mut value = PhpArray::new();
-        let class_key = if class_arg.as_array().is_some() {
-            "factory"
-        } else {
-            "class"
-        };
-        value.insert(class_key, class_arg);
-        value.insert(
-            "arguments",
-            arg(attribute, 1, "arguments").unwrap_or_else(empty),
-        );
-        value.insert("calls", arg(attribute, 2, "calls").unwrap_or_else(empty));
-        value.insert(
-            "properties",
-            arg(attribute, 3, "properties").unwrap_or_else(empty),
-        );
-        value.insert("parent", parent);
-        let lazy = normalize_lazy(arg(attribute, 5, "lazy"));
-        return Ok(autowire_object(class, Value::Array(value), lazy));
-    }
-    if k == key(AUTOWIRE_CALLABLE) {
-        let callable = arg(attribute, 0, "callable").filter(|v| !v.is_null());
-        let service = arg(attribute, 1, "service").filter(|v| !v.is_null());
-        let method = arg(attribute, 2, "method").filter(|v| !v.is_null());
-        if callable.is_some() == service.is_some() {
-            return Err(Error::logic(
-                "#[AutowireCallable] attribute must declare exactly one of $callable or $service.",
-            ));
-        }
-        if service.is_none() && method.is_some() {
-            return Err(Error::logic(
-                "#[AutowireCallable] attribute cannot have a $method without a $service.",
-            ));
-        }
-        let value = callable.unwrap_or_else(|| {
-            let service = service.as_ref().and_then(string_of).unwrap_or_default();
-            Value::Array(PhpArray::list([
-                Value::from(Reference::new(service)),
-                method.unwrap_or_else(|| Value::from("__invoke")),
-            ]))
-        });
-        let lazy = normalize_lazy(arg(attribute, 3, "lazy"));
-        return Ok(autowire_object(class, value, lazy));
-    }
-    if k == key(AUTOWIRE_METHOD_OF) {
-        let service = arg(attribute, 0, "service")
-            .as_ref()
-            .and_then(string_of)
-            .unwrap_or_default();
-        let value = Value::Array(PhpArray::list([Value::from(Reference::new(service))]));
-        let lazy = normalize_lazy(arg(attribute, 1, "lazy"));
-        return Ok(autowire_object(class, value, lazy));
-    }
-    if k == key(AUTOWIRE_SERVICE_CLOSURE) {
-        let service = arg(attribute, 0, "service")
-            .as_ref()
-            .and_then(string_of)
-            .unwrap_or_default();
-        let value = ServiceClosureArgument::new(Value::from(Reference::new(service))).to_value();
-        return Ok(autowire_object(class, value, Value::Bool(false)));
-    }
-    if k == key(AUTOWIRE_ITERATOR) || k == key(AUTOWIRE_LOCATOR) {
-        return new_tagged_attribute(attribute, class, k == key(AUTOWIRE_LOCATOR));
-    }
-    new_attribute_instance(attribute)
-}
-
-/// `AutowireIterator` and `AutowireLocator`.
-fn new_tagged_attribute(
-    attribute: &AttributeMetadata,
-    class: &str,
-    locator: bool,
-) -> Result<Value> {
-    let known = [
-        "tag",
-        "services",
-        "indexAttribute",
-        "exclude",
-        "excludeSelf",
-    ];
-    let legacy = attribute.arguments.iter().any(|(k, _)| match k {
-        Key::Int(i) => *i > 3,
-        Key::Str(s) => !known.contains(&s.to_string_lossy().as_ref()),
-    }) || arg(attribute, 3, "excludeSelf")
-        .is_some_and(|v| !matches!(v, Value::Bool(_)))
-        || arg(attribute, 2, "exclude")
-            .as_ref()
-            .and_then(string_of)
-            .is_some_and(|s| {
-                s.starts_with("get") && s.as_bytes().get(3).is_some_and(u8::is_ascii_uppercase)
-            });
-    if legacy {
-        return Err(Error::logic(format!(
-            "Instantiating the attribute \"{class}\" with $defaultIndexMethod or $defaultPriorityMethod is deprecated and not supported by this build-time port."
-        )));
-    }
-    let first = arg(attribute, 0, if locator { "services" } else { "tag" }).unwrap_or_default();
-    let index_attribute = arg(attribute, 1, "indexAttribute")
-        .as_ref()
-        .and_then(string_of);
-    let exclude = exclude_list(arg(attribute, 2, "exclude"));
-    let exclude_self = !matches!(arg(attribute, 3, "excludeSelf"), Some(Value::Bool(false)));
-
-    if let Some(tag) = string_of(&first) {
-        let tagged = IteratorArgument::tagged(
-            &tag,
-            index_attribute.as_deref(),
-            locator,
-            exclude,
-            exclude_self,
-        );
-        let value = if locator {
-            ServiceLocatorArgument::from_tagged(tagged).to_value()
-        } else {
-            tagged.to_value()
-        };
-        return Ok(autowire_object(class, value, Value::Bool(false)));
-    }
-
-    let services = first.as_array().cloned().unwrap_or_default();
-    let mut references = PhpArray::new();
-    for (k, type_) in services.iter() {
-        if object_class(type_).is_some_and(|c| attribute_is_a(&ClassRegistry::new(), &c, AUTOWIRE))
-        {
-            references.insert(k.clone(), type_.clone());
-            continue;
-        }
-        let key_text = String::from_utf8_lossy(&k.bytes()).into_owned();
-        let Some(mut t) = string_of(type_).filter(|t| is_locator_type(t)) else {
-            let given = string_of(type_).unwrap_or_else(|| type_.debug_type());
-            return Err(Error::invalid_argument(format!(
-                "\"{given}\" is not a PHP type for key \"{key_text}\"."
-            )));
-        };
-        let optional = if let Some(rest) = t.strip_prefix('?') {
-            t = rest.to_string();
-            InvalidBehavior::Ignore
-        } else {
-            InvalidBehavior::Exception
-        };
-        let (key, name) = match k {
-            Key::Int(_) => (Key::from(t.as_str()), None),
-            Key::Str(_) => (k.clone(), Some(key_text)),
-        };
-        references.insert(
-            key,
-            Value::from(Reference::typed(
-                t.clone(),
-                t,
-                optional,
-                name,
-                PhpArray::new(),
-            )),
-        );
-    }
-    Ok(autowire_object(
-        class,
-        ServiceLocatorArgument::new(references).to_value(),
-        Value::Bool(false),
-    ))
-}
-
-// ----- AutowireInline::buildDefinition() -----
-
-fn invalid(message: String) -> Error {
-    Error::invalid_argument(message)
-}
-
-/// `ContentLoaderTrait::resolveServices()` for PHP values (no tagged
-/// values).
-fn resolve_services(value: &Value) -> Result<Value> {
-    match value {
-        Value::Array(array) => {
-            let mut out = array.clone();
-            for (k, v) in array.iter() {
-                out.insert(k.clone(), resolve_services(v)?);
-            }
-            Ok(Value::Array(out))
-        }
-        Value::String(s) => {
-            let s = s.to_string_lossy();
-            if s.starts_with("@=") {
-                return Err(Error::logic(
-                    "The \"@=\" expression syntax cannot be used without the ExpressionLanguage component. Try running \"composer require symfony/expression-language\".",
-                ));
-            }
-            let Some(rest) = s.strip_prefix('@') else {
-                return Ok(value.clone());
-            };
-            if let Some(service) = rest.strip_prefix('>') {
-                let inner = resolve_services(&Value::from(format!("@{service}")))?;
-                return Ok(ServiceClosureArgument::new(inner).to_value());
-            }
-            if let Some(id) = rest.strip_prefix('@') {
-                return Ok(Value::from(format!("@{id}")));
-            }
-            let (id, behavior) = if let Some(id) = rest.strip_prefix('!') {
-                (id, InvalidBehavior::IgnoreUninitialized)
-            } else if let Some(id) = rest.strip_prefix('?') {
-                (id, InvalidBehavior::Ignore)
-            } else {
-                (rest, InvalidBehavior::Exception)
-            };
-            Ok(Value::from(Reference::with_behavior(id, behavior)))
-        }
-        _ => Ok(value.clone()),
-    }
-}
-
-/// `ContentLoaderTrait::parseCallable()`.
-fn parse_callable(callable: &Value, parameter: &str, id: &str, file: &str) -> Result<Value> {
-    if Reference::from_value(callable).is_some() {
-        return Ok(Value::Array(PhpArray::list([
-            callable.clone(),
-            Value::from("__invoke"),
-        ])));
-    }
-    if let Value::String(s) = callable {
-        let text = s.to_string_lossy().into_owned();
-        if text.starts_with("@=") {
-            if parameter != "factory" {
-                return Err(invalid(format!(
-                    "Using expressions in \"{parameter}\" for the \"{id}\" service is not supported in \"{file}\"."
-                )));
-            }
-            return Ok(callable.clone());
-        }
-        if let Some(rest) = text.strip_prefix('@') {
-            if !text.contains(':') {
-                return Ok(Value::Array(PhpArray::list([
-                    resolve_services(callable)?,
-                    Value::from("__invoke"),
-                ])));
-            }
-            return Err(invalid(format!(
-                "The value of the \"{parameter}\" option for the \"{id}\" service must be the id of the service without the \"@\" prefix (replace \"{text}\" with \"{rest}\" in \"{file}\")."
-            )));
-        }
-        return Ok(callable.clone());
-    }
-    if let Value::Array(array) = callable {
-        let first = array.get(&Key::Int(0)).filter(|v| !v.is_null());
-        let second = array.get(&Key::Int(1)).filter(|v| !v.is_null());
-        if let (Some(first), Some(second)) = (first, second) {
-            return Ok(Value::Array(PhpArray::list([
-                resolve_services(first)?,
-                second.clone(),
-            ])));
-        }
-        if parameter == "factory"
-            && second.is_some()
-            && array.get(&Key::Int(0)).is_none_or(Value::is_null)
-        {
-            return Ok(callable.clone());
-        }
-        return Err(invalid(format!(
-            "Parameter \"{parameter}\" must contain an array with two elements for service \"{id}\" in \"{file}\"."
-        )));
-    }
-    Err(invalid(format!(
-        "Parameter \"{parameter}\" must be a string or an array for service \"{id}\" in \"{file}\"."
-    )))
-}
-
-fn isset<'a>(array: &'a PhpArray, name: &str) -> Option<&'a Value> {
-    array.get(&Key::from(name)).filter(|v| !v.is_null())
-}
-
-/// `ContentLoaderTrait::parseDefinition($id, $service, $file,
-/// ['autowire' => true], true)` for the keys of an `#[AutowireInline]`
-/// value.
-#[expect(clippy::too_many_lines, reason = "one upstream method")]
-pub(crate) fn build_inline_definition(
-    id: &str,
-    service: &PhpArray,
-    file: &str,
-) -> Result<Definition> {
-    if id.starts_with('_')
-        && id[1..]
-            .bytes()
-            .all(|b| b.is_ascii_alphanumeric() || b == b'_')
-    {
-        return Err(invalid(format!(
-            "Service names that start with an underscore are reserved. Rename the \"{id}\" service or define it in XML instead."
-        )));
-    }
-    let keywords = [
-        "alias",
-        "parent",
-        "class",
-        "shared",
-        "synthetic",
-        "lazy",
-        "public",
-        "abstract",
-        "deprecated",
-        "factory",
-        "file",
-        "arguments",
-        "properties",
-        "configurator",
-        "calls",
-        "tags",
-        "resource_tags",
-        "decorates",
-        "decoration_inner_name",
-        "decoration_priority",
-        "decoration_on_invalid",
-        "decorates_tag",
-        "autowire",
-        "autoconfigure",
-        "bind",
-        "constructor",
-    ];
-    for (k, _) in service.iter() {
-        let name = String::from_utf8_lossy(&k.bytes()).into_owned();
-        if ![
-            "class",
-            "factory",
-            "arguments",
-            "calls",
-            "properties",
-            "parent",
-        ]
-        .contains(&name.as_str())
-        {
-            if keywords.contains(&name.as_str()) {
-                return Err(Error::logic(format!(
-                    "The configuration key \"{name}\" of an #[AutowireInline] attribute is not supported by this build-time port."
-                )));
-            }
-            return Err(invalid(format!(
-                "The configuration key \"{name}\" is unsupported for definition \"{id}\" in \"{file}\". Allowed configuration keys are \"{}\".",
-                keywords.join("\", \"")
-            )));
-        }
-    }
-
-    let definition = if let Some(parent) = isset(service, "parent") {
-        let parent = parent
-            .to_php_string()
-            .map_or_default(|s| s.to_string_lossy().into_owned());
-        if let Some(rest) = parent.strip_prefix('@') {
-            return Err(invalid(format!(
-                "The value of the \"parent\" option for the \"{id}\" service must be the id of the service without the \"@\" prefix (replace \"{parent}\" with \"{rest}\")."
-            )));
-        }
-        Definition::child(&parent)
-    } else {
-        Definition::new(None, PhpArray::new())
-    };
-    definition.set_autowired(true);
-    definition.set_changes(Vec::new());
-
-    if let Some(class) = isset(service, "class") {
-        let class = class
-            .to_php_string()
-            .map_or_default(|s| s.to_string_lossy().into_owned());
-        definition.set_class(Some(&class));
-    }
-    if let Some(factory) = isset(service, "factory") {
-        definition.set_factory(parse_callable(factory, "factory", id, file)?);
-    }
-    if let Some(arguments) = isset(service, "arguments")
-        && let Value::Array(a) = resolve_services(arguments)?
-    {
-        definition.set_arguments(a);
-    }
-    if let Some(properties) = isset(service, "properties")
-        && let Value::Array(p) = resolve_services(properties)?
-    {
-        definition.set_properties(p);
-    }
-    if let Some(calls) = isset(service, "calls") {
-        let Some(calls) = calls.as_array() else {
-            return Err(invalid(format!(
-                "Parameter \"calls\" must be an array for service \"{id}\" in \"{file}\"."
-            )));
-        };
-        for (k, call) in calls.iter() {
-            let Some(call) = call.as_array() else {
-                return Err(invalid(format!(
-                    "Invalid method call for service \"{id}\": expected map or array, \"{}\" given in \"{file}\".",
-                    call.debug_type()
-                )));
-            };
-            if let Key::Str(k) = k {
-                return Err(invalid(format!(
-                    "Invalid method call for service \"{id}\", did you forget a leading dash before \"{}: ...\" in \"{file}\"?",
-                    k.to_string_lossy()
-                )));
-            }
-            let (method, args, returns_clone) = if let Some(Value::String(m)) =
-                call.get(&Key::from("method"))
-            {
-                (
-                    m.to_string_lossy().into_owned(),
-                    call.get(&Key::from("arguments"))
-                        .cloned()
-                        .unwrap_or(Value::Array(PhpArray::new())),
-                    call.get(&Key::from("returns_clone"))
-                        .is_some_and(Value::is_truthy),
-                )
-            } else if let (1, Some((Key::Str(m), args))) = (call.len(), call.first()) {
-                (m.to_string_lossy().into_owned(), args.clone(), false)
-            } else if !call.get(&Key::Int(0)).is_some_and(Value::is_truthy) {
-                return Err(invalid(format!(
-                    "Invalid call for service \"{id}\": the method must be defined as the first index of an array or as the only key of a map in \"{file}\"."
-                )));
-            } else {
-                (
-                    call.get(&Key::Int(0))
-                        .and_then(Value::to_php_string)
-                        .map_or_default(|s| s.to_string_lossy().into_owned()),
-                    call.get(&Key::Int(1))
-                        .filter(|v| !v.is_null())
-                        .cloned()
-                        .unwrap_or(Value::Array(PhpArray::new())),
-                    call.get(&Key::Int(2)).is_some_and(Value::is_truthy),
-                )
-            };
-            let Value::Array(_) = args else {
-                return Err(invalid(format!(
-                    "The second parameter for function call \"{method}\" must be an array of its arguments for service \"{id}\" in \"{file}\"."
-                )));
-            };
-            let Value::Array(args) = resolve_services(&args)? else {
-                continue;
-            };
-            definition.add_method_call(&method, args, returns_clone)?;
-        }
-    }
-    Ok(definition)
 }
 
 /// The class that declares a reflected function: its metadata, for
@@ -685,7 +69,8 @@ fn declaring_class(
 }
 
 /// `$attribute->buildDefinition($value, $type, $parameter)` of
-/// `AutowireInline`, `AutowireCallable` and `AutowireMethodOf`.
+/// `AutowireInline`, `AutowireCallable` and `AutowireMethodOf` (`type_`
+/// empty for `null`).
 pub fn build_definition(
     registry: &ClassRegistry,
     attribute: &Value,
@@ -695,74 +80,29 @@ pub fn build_definition(
     reflector: &FunctionReflector,
 ) -> Result<Definition> {
     let class = object_class(attribute).unwrap_or_default();
-    let mut value = value;
+    let type_ = Some(type_).filter(|t| !t.is_empty());
+    let lazy = property(attribute, "lazy");
+    if attribute_is_a(registry, &class, AUTOWIRE_METHOD_OF) {
+        return Ok(autowire_method_of::build_definition(
+            &lazy,
+            &value,
+            type_,
+            &parameter.name,
+            parameter.type_.as_deref(),
+        ));
+    }
     if attribute_is_a(registry, &class, AUTOWIRE_CALLABLE) {
-        if attribute_is_a(registry, &class, AUTOWIRE_METHOD_OF) {
-            let mut array = value.as_array().cloned().unwrap_or_default();
-            array.insert(1, Value::from(parameter.name.as_str()));
-            value = Value::Array(array);
-        }
-        let lazy = property(attribute, "lazy");
-        let definition_class = match &lazy {
-            Value::Array(list) => list
-                .first()
-                .and_then(|(_, v)| v.to_php_string())
-                .map_or_default(|s| s.to_string_lossy().into_owned()),
-            _ if !type_.is_empty() => type_.to_string(),
-            _ => "Closure".to_string(),
-        };
-        let argument = match value {
-            Value::Array(mut array) => {
-                if !array.contains_key(&Key::Int(1)) {
-                    array.insert(1, Value::from("__invoke"));
-                }
-                Value::Array(array)
-            }
-            other => other,
-        };
-        let definition = Definition::new(Some(&definition_class), PhpArray::list([argument]));
-        definition.set_factory(Value::Array(PhpArray::list([
-            Value::from("Closure"),
-            Value::from("fromCallable"),
-        ])));
-        definition.set_lazy(
-            lazy.is_truthy()
-                || definition_class != "Closure"
-                    && parameter.type_.as_deref().unwrap_or_default() != "callable",
-        );
-        return Ok(definition);
+        return Ok(autowire_callable::build_definition(
+            &lazy,
+            value,
+            type_,
+            parameter.type_.as_deref(),
+        ));
     }
-
-    let mut value = value.as_array().cloned().unwrap_or_default();
-    if let Some(factory) = isset(&value, "factory").cloned() {
-        value.insert(
-            "class",
-            if type_.is_empty() {
-                Value::Null
-            } else {
-                Value::from(type_)
-            },
-        );
-        let mut factory = factory.as_array().cloned().unwrap_or_default();
-        if factory.get(&Key::Int(0)).is_none_or(Value::is_null) {
-            factory.insert(
-                0,
-                if type_.is_empty() {
-                    Value::Null
-                } else {
-                    Value::from(type_)
-                },
-            );
-        }
-        if factory.get(&Key::Int(1)).is_none_or(Value::is_null) {
-            factory.insert(1, Value::from("__invoke"));
-        }
-        value.insert("factory", Value::Array(factory));
-    }
-    let class = declaring_class(registry, reflector);
-    let id = class.as_ref().map_or_default(|c| c.name.clone());
-    let file = class.and_then(|c| c.file.clone()).unwrap_or_default();
-    build_inline_definition(&id, &value, &file)
+    let declaring = declaring_class(registry, reflector);
+    let id = declaring.as_ref().map_or_default(|c| c.name.clone());
+    let file = declaring.and_then(|c| c.file.clone()).unwrap_or_default();
+    autowire_inline::build_definition(&value, type_, &id, &file)
 }
 
 // ----- the pass -----
@@ -1974,7 +1314,7 @@ impl AutowirePass {
                 .attributes
                 .iter()
                 .find(|a| key(&a.class) == key(TARGET))
-                .map(new_attribute_instance)
+                .map(new_instance)
                 .transpose()?
                 .map(|t| {
                     if property(&t, "name").is_null() {
@@ -2016,10 +1356,10 @@ impl AutowirePass {
                 }
 
                 if let Some(attribute) = attributes.first() {
-                    let mut attribute = new_autowire_attribute(attribute)?;
+                    let mut attribute = new_instance(attribute)?;
                     let is_autowire = is_instance(&registry, &attribute, AUTOWIRE);
                     let mut value = if is_autowire {
-                        property(&attribute, "value")
+                        autowire::value_of(&attribute)
                     } else {
                         Value::Null
                     };
@@ -2038,7 +1378,7 @@ impl AutowirePass {
                         {
                             text.insert_str(5, "default::");
                             value = Value::from(text.as_str());
-                            attribute = new_attribute_instance(&AttributeMetadata {
+                            attribute = new_instance(&AttributeMetadata {
                                 class: AUTOWIRE.to_string(),
                                 arguments: PhpArray::list([value.clone()]),
                             })?;
@@ -2049,7 +1389,7 @@ impl AutowirePass {
                         {
                             text.insert_str(5, "bool:");
                             value = Value::from(text.as_str());
-                            attribute = new_attribute_instance(&AttributeMetadata {
+                            attribute = new_instance(&AttributeMetadata {
                                 class: AUTOWIRE.to_string(),
                                 arguments: PhpArray::list([value.clone()]),
                             })?;
@@ -2400,7 +1740,7 @@ impl AbstractRecursivePass for AutowirePass {
         if is_instance(&registry, &value, AUTOWIRE) {
             let resolved = container
                 .get_parameter_bag()
-                .resolve_value(&property(&value, "value"), &[])?;
+                .resolve_value(&autowire::value_of(&value), &[])?;
             let value = self.process_value(container, resolved, false)?;
             // count env vars referenced by the attribute right away, so that removing the
             // owning service (e.g. unused with an unrelated autowiring error) does not later

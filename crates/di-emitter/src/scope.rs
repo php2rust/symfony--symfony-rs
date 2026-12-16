@@ -59,7 +59,9 @@ fn edges_of(
     report: &mut Report,
 ) -> Result<(), Error> {
     match arg {
-        ArgDef::Value(_) | ArgDef::Constant(_) => {}
+        // `service("id")` in an expression reads the container when it
+        // runs, as a lazy lookup.
+        ArgDef::Value(_) | ArgDef::Constant(_) | ArgDef::Expression { .. } => {}
         ArgDef::Env(parts) => {
             for p in parts {
                 if let StrPart::Env(e) = p {
@@ -72,7 +74,7 @@ fn edges_of(
                 edges_of(graph, an, a, kind, out, from, report)?;
             }
         }
-        ArgDef::Iterator(items) => {
+        ArgDef::Iterator(items) | ArgDef::Locator { items, .. } => {
             for (_, a) in items {
                 edges_of(graph, an, a, Edge::Lazy, out, from, report)?;
             }

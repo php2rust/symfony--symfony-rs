@@ -6,9 +6,6 @@
 //! The trait's methods take the loader's [`FileLoader`] for `$this`; the
 //! anonymous-service counter and suffix are the [`ContentLoader`]'s.
 //!
-//! There is no `ExpressionLanguage` component: `@=` expressions fail as
-//! upstream fails when `Expression` does not exist (`\LogicException`).
-//!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
 //! Upstream: symfony/dependency-injection Loader/ContentLoaderTrait.php
@@ -114,8 +111,6 @@ const DEFAULTS_KEYWORDS: [&str; 6] = [
     "autoconfigure",
     "bind",
 ];
-
-const EXPRESSION_LANGUAGE_MISSING: &str = "The \"@=\" expression syntax cannot be used without the ExpressionLanguage component. Try running \"composer require symfony/expression-language\".";
 
 /// What `parseDefinition()` returns with `$return`.
 pub(crate) enum Parsed {
@@ -1152,10 +1147,7 @@ impl ContentLoader {
                         "Using expressions in \"{parameter}\" for the \"{id}\" service is not supported in \"{file}\"."
                     )));
                 }
-                return Err(cfg(Error::new(
-                    ErrorKind::Other("LogicException".to_string()),
-                    EXPRESSION_LANGUAGE_MISSING,
-                )));
+                return Ok(callable.clone());
             }
 
             if bytes.first() == Some(&b'@') {
@@ -1442,10 +1434,9 @@ impl ContentLoader {
                     )));
                 }
 
-                Err(cfg(Error::new(
-                    ErrorKind::Other("LogicException".to_string()),
-                    EXPRESSION_LANGUAGE_MISSING,
-                )))
+                Ok(symfony_expression_language::Expression::object(
+                    &string.as_bytes()[2..],
+                ))
             }
             Value::String(string) if string.as_bytes().starts_with(b"@") => {
                 let bytes = string.as_bytes();

@@ -33,7 +33,7 @@ use crate::reference::Reference;
 pub(crate) const EXPRESSION: &str = "Symfony\\Component\\ExpressionLanguage\\Expression";
 
 /// `(string) $value` of an `Expression`, when `value` is one.
-pub(crate) fn expression_text(value: &Value) -> Option<PhpString> {
+pub fn expression_text(value: &Value) -> Option<PhpString> {
     let object = value.as_object()?;
     // `instanceof Expression`: `ExpressionConfigurator` too.
     if object.class() != EXPRESSION && !object.instance_of(EXPRESSION) {
