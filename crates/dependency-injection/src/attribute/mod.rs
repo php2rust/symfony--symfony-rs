@@ -157,42 +157,77 @@ pub(crate) fn string_of(value: &Value) -> Option<String> {
 /// `$attribute->newInstance()` for the core attribute classes; any other
 /// class is refused, since its constructor is PHP code.
 pub fn new_instance(attribute: &AttributeMetadata) -> Result<Value> {
+    core_new_instance(attribute).unwrap_or_else(|| Err(needs_php_code(attribute)))
+}
+
+/// `$attribute->newInstance()`: a core attribute class as
+/// [`new_instance`], another one (such as a subclass of `Autowire`) by the
+/// constructor the class registry gives it.
+pub fn new_instance_in(registry: &ClassRegistry, attribute: &AttributeMetadata) -> Result<Value> {
+    if let Some(instance) = core_new_instance(attribute) {
+        return instance;
+    }
+    match registry
+        .class(attribute.class.trim_start_matches('\\'))
+        .and_then(|class| class.constructor.clone())
+    {
+        Some(constructor) => constructor.call(&attribute.arguments),
+        None => Err(needs_php_code(attribute)),
+    }
+}
+
+fn needs_php_code(attribute: &AttributeMetadata) -> Error {
+    let class = attribute.class.trim_start_matches('\\');
+    Error::logic(format!(
+        "Instantiating the attribute \"{class}\" needs PHP code to run, which this build-time port does not do."
+    ))
+}
+
+/// `newInstance()` of a core attribute class; `None` for another class.
+fn core_new_instance(attribute: &AttributeMetadata) -> Option<Result<Value>> {
     let class = attribute.class.trim_start_matches('\\');
     let k = key(class);
     if k == key(AUTOWIRE) {
-        return autowire::new(AUTOWIRE, autowire::Arguments::from_attribute(attribute));
+        return Some(autowire::new(
+            AUTOWIRE,
+            autowire::Arguments::from_attribute(attribute),
+        ));
     }
     if k == key(AUTOWIRE_INLINE) {
-        return autowire_inline::new(&autowire_inline::Arguments::from_attribute(attribute));
+        return Some(autowire_inline::new(
+            &autowire_inline::Arguments::from_attribute(attribute),
+        ));
     }
     if k == key(AUTOWIRE_CALLABLE) {
-        return autowire_callable::new(&autowire_callable::Arguments::from_attribute(attribute));
+        return Some(autowire_callable::new(
+            &autowire_callable::Arguments::from_attribute(attribute),
+        ));
     }
     if k == key(AUTOWIRE_METHOD_OF) {
-        return autowire_method_of::new(&autowire_method_of::Arguments::from_attribute(attribute));
+        return Some(autowire_method_of::new(
+            &autowire_method_of::Arguments::from_attribute(attribute),
+        ));
     }
     if k == key(AUTOWIRE_SERVICE_CLOSURE) {
         let service = string_arg(attribute, 0, "service").unwrap_or_default();
-        return Ok(autowire_service_closure::new(&service));
+        return Some(Ok(autowire_service_closure::new(&service)));
     }
     if k == key(AUTOWIRE_ITERATOR) {
-        return Ok(autowire_iterator::new(attribute));
+        return Some(Ok(autowire_iterator::new(attribute)));
     }
     if k == key(AUTOWIRE_LOCATOR) {
-        return autowire_locator::new(attribute);
+        return Some(autowire_locator::new(attribute));
     }
     if k == key(AUTOWIRE_DECORATED) {
-        return Ok(autowire_decorated::new());
+        return Some(Ok(autowire_decorated::new()));
     }
     if k == key(LAZY) {
-        return Ok(lazy::new(
+        return Some(Ok(lazy::new(
             arg(attribute, 0, "lazy").unwrap_or(Value::Bool(true)),
-        ));
+        )));
     }
     if k == key(TARGET) {
-        return Ok(target::new(string_arg(attribute, 0, "name").as_deref()));
+        return Some(Ok(target::new(string_arg(attribute, 0, "name").as_deref())));
     }
-    Err(Error::logic(format!(
-        "Instantiating the attribute \"{class}\" needs PHP code to run, which this build-time port does not do."
-    )))
+    None
 }
