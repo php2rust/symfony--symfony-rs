@@ -1379,6 +1379,57 @@ fn testLazyAutowireAttributeOnAlreadyLazyService() {
 }
 
 #[test]
+fn testLazyAutowireAttributeWithIntersection() {
+    // The second half compares the PHP text of
+    // lazy_autowire_attribute_with_intersection.php.
+    let mut container = builder();
+    container
+        .register("foo", Some(classes::A_AND_I_INTERFACE_CONSUMER))
+        .unwrap()
+        .set_public(true)
+        .set_autowired(true);
+
+    container.compile(false).unwrap();
+
+    let lazy_id = container
+        .get_definitions()
+        .keys()
+        .last()
+        .unwrap()
+        .to_owned();
+    assert!(lazy_id.starts_with(".lazy.foo."), "{lazy_id}");
+    let definition = container.get_definition(&lazy_id).unwrap();
+    assert_eq!(Some("object"), definition.class().as_deref());
+    assert_eq!(
+        php_array![
+            php_array!["interface" => classes::A_INTERFACE],
+            php_array!["interface" => classes::I_INTERFACE],
+        ],
+        definition.tag("proxy")
+    );
+}
+
+#[test]
+fn testLazyAutowireAttributeWithNullableIntersection() {
+    let assert_proxy = |foo: &Value, bar_foo: &Value| {
+        assert!(object_is(bar_foo, classes::A_INTERFACE));
+        assert!(object_is(bar_foo, classes::I_INTERFACE));
+        assert!(!foo.identical(bar_foo));
+    };
+    let builder = shared(scenarios::lazy_autowire_attribute_with_nullable_intersection().unwrap());
+    let foo = builder_get(&builder, "foo").unwrap();
+    let bar_foo = property(&builder_get(&builder, "bar").unwrap(), "foo");
+    assert_proxy(&foo, &bar_foo);
+
+    let container =
+        lazy_autowire_attribute_with_nullable_intersection::container(registry()).unwrap();
+
+    let foo = get(&container, "foo").unwrap();
+    let bar_foo = property(&get(&container, "bar").unwrap(), "foo");
+    assert_proxy(&foo, &bar_foo);
+}
+
+#[test]
 fn testLazyAutowireAttributeWithMissingNullableService() {
     let mut builder = scenarios::lazy_autowire_attribute_with_missing_nullable_service().unwrap();
     let bar = builder

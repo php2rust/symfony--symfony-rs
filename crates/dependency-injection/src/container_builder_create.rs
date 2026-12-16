@@ -157,20 +157,41 @@ impl ContainerBuilder {
                 let class = class_name.clone().unwrap_or_default();
                 let real = definition.clone();
                 let real_id = id.map(str::to_owned);
-                let proxy = self
-                    .creator()
-                    .lazy_proxy(id.unwrap_or(&class), &class, move || {
-                        let builder = lazy::upgrade(&shared)?;
-                        let mut builder = lazy::lock(&builder)?;
-                        let mut inline = InlineServices::new();
-                        builder.create_service_or_proxy(
-                            &real,
-                            &mut inline,
-                            true,
-                            real_id.as_deref(),
-                            false,
-                        )
-                    })?;
+                let initializer = move || {
+                    let builder = lazy::upgrade(&shared)?;
+                    let mut builder = lazy::lock(&builder)?;
+                    let mut inline = InlineServices::new();
+                    builder.create_service_or_proxy(
+                        &real,
+                        &mut inline,
+                        true,
+                        real_id.as_deref(),
+                        false,
+                    )
+                };
+                // the `interface` of each `proxy` tag: a proxy of those
+                let interfaces: Vec<String> = definition
+                    .tag("proxy")
+                    .values()
+                    .filter_map(|tag| {
+                        tag.as_array()?
+                            .get(&Key::from("interface"))?
+                            .to_php_string()
+                    })
+                    .map(|interface| interface.to_string_lossy().into_owned())
+                    .collect();
+                let proxy = if interfaces.is_empty() {
+                    self.creator()
+                        .lazy_proxy(id.unwrap_or(&class), &class, initializer)?
+                } else {
+                    let interfaces: Vec<&str> = interfaces.iter().map(String::as_str).collect();
+                    self.creator().lazy_interface_proxy(
+                        id.unwrap_or(&class),
+                        &class,
+                        &interfaces,
+                        initializer,
+                    )?
+                };
                 self.share_service(definition, &proxy, id, &inline_key, inline_services);
                 return Ok(proxy);
             } else {

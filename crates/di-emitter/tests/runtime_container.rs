@@ -37,7 +37,7 @@ fn refusal(edit: impl FnOnce(&mut ContainerBuilder)) -> Error {
 }
 
 #[test]
-fn a_lazy_service_tagged_proxy_is_refused() {
+fn a_lazy_service_tagged_proxy_without_an_interface_is_refused() {
     let e = refusal(|cb| {
         cb.get_definition("a")
             .unwrap()
@@ -46,7 +46,7 @@ fn a_lazy_service_tagged_proxy_is_refused() {
     });
     assert_eq!(
         e.message,
-        "the lazy service \"a\" tagged \"proxy\" is not created by a compiled container yet"
+        "the lazy service \"a\" tagged \"proxy\" without an interface is not created by a compiled container yet"
     );
     assert_eq!(e.location, Location::Service("a".into()));
 }

@@ -628,6 +628,7 @@ impl Reader<'_> {
                 message: self.text(&dep.message),
             }),
             tags: self.tags(d),
+            proxy_interfaces: proxy_interfaces(d),
             errors: d.errors().into_iter().map(|e| self.text(&e)).collect(),
         });
         // XmlDumper's order: arguments, properties, calls, factory,
@@ -671,4 +672,20 @@ fn is_constructor(d: &DiDefinition, callable: &PhpArray) -> bool {
         (Some(class), Some(Value::String(s))) => class.as_bytes() == s.as_bytes(),
         _ => false,
     }
+}
+
+/// The `interface` attribute of each `proxy` tag of `d`.
+fn proxy_interfaces(d: &DiDefinition) -> Vec<String> {
+    d.tag("proxy")
+        .values()
+        .filter_map(|attributes| {
+            let Value::Array(attributes) = attributes else {
+                return None;
+            };
+            attributes
+                .get(&Key::from("interface"))
+                .and_then(Value::to_php_string)
+                .map(|s| s.to_string_lossy().into_owned())
+        })
+        .collect()
 }
