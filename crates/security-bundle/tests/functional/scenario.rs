@@ -105,6 +105,9 @@ pub enum Step {
     /// `AccessTokenTest::testCasSuccess()`'s `MockHttpClient` with the CAS
     /// server's answer, set as the `HttpClientInterface` service.
     CasMock,
+    /// `JsonLoginLdapTest::testDefaultJsonLdapLoginSuccess()`'s stub
+    /// adapter, set as the `ExtLdap\Adapter` service.
+    LdapStub,
     /// The current page's form of the button, with the fields set,
     /// submitted (`selectButton($button)->form()`, `$client->submit()`).
     Submit(&'static str, PhpArray),
@@ -776,6 +779,17 @@ fn helper_step(client: &SharedClient, step: Step) -> Outcome {
         }),
         Step::CatchExceptions(catch) => {
             client.with_mut(|browser| browser.catch_exceptions(catch));
+            Outcome::None
+        }
+        Step::LdapStub => {
+            let container =
+                client.with(|browser| browser.client().get_container().expect("getContainer"));
+            container
+                .set(
+                    super::json_login_ldap_bundle::ADAPTER,
+                    super::json_login_ldap_bundle::ldap_stub(),
+                )
+                .expect("set the LDAP adapter");
             Outcome::None
         }
         Step::CasMock => {

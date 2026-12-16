@@ -47,6 +47,8 @@
 // ['header', name] (the last response's header, or null);
 // ['catch_exceptions', bool]; ['cas_mock'] (AccessTokenTest's CAS
 // response in a MockHttpClient as the HttpClientInterface service);
+// ['ldap_stub'] (JsonLoginLdapTest's stub LDAP adapter, whose query finds
+// one entry, as the ExtLdap Adapter service);
 // ['submit', button, fields] (the current page's form of the button, with
 // the fields set, submitted); ['follow_redirect']; ['text'] (the page's
 // normalized text); ['links', text] (the URIs of selectLink(text));
@@ -486,6 +488,16 @@ $cases = [
 
         return ['requires' => ['symfony/serializer', 'symfony/http-client'], 'scenarios' => $scenarios];
     })(),
+    'JsonLoginLdapTest' => [
+        'requires' => ['symfony/ldap'],
+        'scenarios' => [
+            'testKernelBoot' => ['JsonLoginLdap', 'config.yml', []],
+            'testDefaultJsonLdapLoginSuccess' => ['JsonLoginLdap', 'config.yml', [
+                ['ldap_stub'],
+                ['request', 'POST', '/login', [], ['CONTENT_TYPE' => 'application/json'], '{"user": {"login": "spomky", "password": "foo"}}'],
+            ], true],
+        ],
+    ],
     'AuthenticatorTest' => [
         'scenarios' => [
             'testFirewallUserProvider #0' => ['Authenticator', 'firewall_user_provider.yml', [['request', 'GET', '/profile', [], ['HTTP_X-USER-EMAIL' => 'jane@example.org']]]],
@@ -691,6 +703,32 @@ foreach ($case['scenarios'] ?? [] as $name => $scenario) {
                 break;
             case 'catch_exceptions':
                 $client->catchExceptions($step[1]);
+                $results[] = null;
+                break;
+            case 'ldap_stub':
+                // JsonLoginLdapTest::testDefaultJsonLdapLoginSuccess()'s
+                // stubs: what createStub() gives for a method with no
+                // configured value (false, '', a stub of the return type).
+                $connection = new class implements Symfony\Component\Ldap\Adapter\ConnectionInterface {
+                    public function isBound(): bool { return false; }
+                    public function bind(?string $dn = null, #[\SensitiveParameter] ?string $password = null): void {}
+                    public function saslBind(?string $dn = null, #[\SensitiveParameter] ?string $password = null, ?string $mech = null, ?string $realm = null, ?string $authcId = null, ?string $authzId = null, ?string $props = null): void {}
+                    public function whoami(): string { return ''; }
+                };
+                $collection = new class([new Symfony\Component\Ldap\Entry('', ['uid' => ['spomky']])]) extends ArrayObject implements Symfony\Component\Ldap\Adapter\CollectionInterface {
+                    public function toArray(): array { return $this->getArrayCopy(); }
+                };
+                $query = new class($collection) implements Symfony\Component\Ldap\Adapter\QueryInterface {
+                    public function __construct(private Symfony\Component\Ldap\Adapter\CollectionInterface $collection) {}
+                    public function execute(): Symfony\Component\Ldap\Adapter\CollectionInterface { return $this->collection; }
+                };
+                $client->getContainer()->set('Symfony\Component\Ldap\Adapter\ExtLdap\Adapter', new class($connection, $query) implements Symfony\Component\Ldap\Adapter\AdapterInterface {
+                    public function __construct(private Symfony\Component\Ldap\Adapter\ConnectionInterface $connection, private Symfony\Component\Ldap\Adapter\QueryInterface $query) {}
+                    public function getConnection(): Symfony\Component\Ldap\Adapter\ConnectionInterface { return $this->connection; }
+                    public function createQuery(string $dn, string $query, array $options = []): Symfony\Component\Ldap\Adapter\QueryInterface { return $this->query; }
+                    public function getEntryManager(): Symfony\Component\Ldap\Adapter\EntryManagerInterface { throw new LogicException('not stubbed'); }
+                    public function escape(string $subject, string $ignore = '', int $flags = 0): string { return ''; }
+                });
                 $results[] = null;
                 break;
             case 'cas_mock':
