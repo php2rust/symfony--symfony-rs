@@ -24,6 +24,7 @@
 //!
 //! Upstream: none
 
+mod chain_loader_object;
 mod environment_object;
 mod extension_object;
 mod filesystem_loader_object;
@@ -31,6 +32,7 @@ mod lexer_object;
 mod runtime_object;
 mod template_wrapper_object;
 
+pub use chain_loader_object::{CLASS as CHAIN_LOADER, ChainLoaderObject};
 pub use environment_object::{CLASS as ENVIRONMENT, EnvironmentObject};
 pub use extension_object::ExtensionObject;
 pub use filesystem_loader_object::{

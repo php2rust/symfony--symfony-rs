@@ -1,0 +1,26 @@
+{
+    "no template paths configured for your application": {
+        "name": "base.html.twig",
+        "output": "\nMatched File\n------------\n\n Template name \"base.html.twig\" not found%A\n\nConfigured Paths\n----------------\n\n No template paths configured for your application%s\n\n ----------- -------------------------------------%A\n  Namespace   Paths%A\n ----------- -------------------------------------%A\n  @Twig       vendors/twig-bundle/Resources/views%e%A\n ----------- -------------------------------------%A\n\n"
+    },
+    "no matched template": {
+        "name": "@App/foo.html.twig",
+        "output": "\nMatched File\n------------\n\n Template name \"@App/foo.html.twig\" not found%A\n\nConfigured Paths\n----------------\n\n No template paths configured for \"@App\" namespace%A\n\n ----------- -------------------------------------%A\n  Namespace   Paths%A\n ----------- -------------------------------------%A\n  (None)      templates%e%A\n  %A\n  @Twig       templates/bundles/TwigBundle%e%A\n              vendors/twig-bundle/Resources/views%e%A \n ----------- -------------------------------------%A\n\n"
+    },
+    "matched file": {
+        "name": "base.html.twig",
+        "output": "\nMatched File\n------------\n\n [OK] templates%ebase.html.twig%A\n\nConfigured Paths\n----------------\n\n ----------- ------------%A\n  Namespace   Paths%A\n ----------- ------------%A\n  (None)      templates%e%A\n ----------- ------------%A\n\n"
+    },
+    "overridden files": {
+        "name": "@Twig/error.html.twig",
+        "output": "\nMatched File\n------------\n\n [OK] templates%ebundles%eTwigBundle%eerror.html.twig%A\n\nOverridden Files\n----------------\n\n * vendors%etwig-bundle%eResources%eviews%eerror.html.twig\n\nConfigured Paths\n----------------\n\n ----------- -------------------------------------- \n  Namespace   Paths%A\n ----------- -------------------------------------- \n  @Twig       templates/bundles/TwigBundle%e%A\n              vendors/twig-bundle/Resources/views%e%A\n ----------- -------------------------------------- \n\n"
+    },
+    "template namespace alternative": {
+        "name": "@Twg/error.html.twig",
+        "output": "\nMatched File\n------------\n\n Template name \"@Twg/error.html.twig\" not found%A\n\nConfigured Paths\n----------------\n\n No template paths configured for \"@Twg\" namespace%A\n%A\n%wDid you mean this?%A\n%w@Twig%A\n\n"
+    },
+    "template name alternative": {
+        "name": "@Twig/eror.html.twig",
+        "output": "\nMatched File\n------------\n\n Template name \"@Twig/eror.html.twig\" not found%A\n%A\n%wDid you mean one of these?%A\n%w@Twig/base.html.twig%A\n%w@Twig/error.html.twig%A\n\nConfigured Paths\n----------------\n\n ----------- -------------------------------------- \n  Namespace   Paths                                 \n ----------- -------------------------------------- \n  @Twig       templates/bundles/TwigBundle%e%A\n              vendors/twig-bundle/Resources/views%e%A\n ----------- -------------------------------------- \n\n"
+    }
+}
