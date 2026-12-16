@@ -28,16 +28,16 @@ Tests/AppVariableTest.php	AppVariableTest::testGetUserWithNoToken	ported	crates/
 Tests/AppVariableTest.php	AppVariableTest::testGetUserWithTokenStorageNotSet	ported	crates/twig-bridge/tests/app_variable_test.rs::testGetUserWithTokenStorageNotSet
 Tests/AppVariableTest.php	AppVariableTest::testSetEnabledLocalesFiltersEmptyValues	ported	crates/twig-bridge/tests/app_variable_test.rs::testSetEnabledLocalesFiltersEmptyValues
 Tests/AppVariableTest.php	AppVariableTest::testSetEnabledLocalesPreservesNonEmptyStringValues	ported	crates/twig-bridge/tests/app_variable_test.rs::testSetEnabledLocalesPreservesNonEmptyStringValues
-Tests/Command/DebugCommandTest.php	DebugCommandTest::testComplete	pending	
-Tests/Command/DebugCommandTest.php	DebugCommandTest::testDebugCommand	pending	
-Tests/Command/DebugCommandTest.php	DebugCommandTest::testDebugTemplateName	pending	
-Tests/Command/DebugCommandTest.php	DebugCommandTest::testDebugTemplateNameWithChainLoader	pending	
-Tests/Command/DebugCommandTest.php	DebugCommandTest::testFilterAndJsonFormatOptions	pending	
-Tests/Command/DebugCommandTest.php	DebugCommandTest::testMalformedTemplateName	pending	
-Tests/Command/DebugCommandTest.php	DebugCommandTest::testWarningsWrongBundleOverriding	pending	
-Tests/Command/DebugCommandTest.php	DebugCommandTest::testWithFilter	pending	
-Tests/Command/DebugCommandTest.php	DebugCommandTest::testWithGlobals	pending	
-Tests/Command/DebugCommandTest.php	DebugCommandTest::testWithGlobalsJson	pending	
+Tests/Command/DebugCommandTest.php	DebugCommandTest::testComplete	ported	crates/twig-bridge/tests/command/debug_command_test.rs::testComplete
+Tests/Command/DebugCommandTest.php	DebugCommandTest::testDebugCommand	ported	crates/twig-bridge/tests/command/debug_command_test.rs::testDebugCommand
+Tests/Command/DebugCommandTest.php	DebugCommandTest::testDebugTemplateName	ported	crates/twig-bridge/tests/command/debug_command_test.rs::testDebugTemplateName
+Tests/Command/DebugCommandTest.php	DebugCommandTest::testDebugTemplateNameWithChainLoader	ported	crates/twig-bridge/tests/command/debug_command_test.rs::testDebugTemplateNameWithChainLoader
+Tests/Command/DebugCommandTest.php	DebugCommandTest::testFilterAndJsonFormatOptions	ported	crates/twig-bridge/tests/command/debug_command_test.rs::testFilterAndJsonFormatOptions
+Tests/Command/DebugCommandTest.php	DebugCommandTest::testMalformedTemplateName	ported	crates/twig-bridge/tests/command/debug_command_test.rs::testMalformedTemplateName
+Tests/Command/DebugCommandTest.php	DebugCommandTest::testWarningsWrongBundleOverriding	ported	crates/twig-bridge/tests/command/debug_command_test.rs::testWarningsWrongBundleOverriding
+Tests/Command/DebugCommandTest.php	DebugCommandTest::testWithFilter	ported	crates/twig-bridge/tests/command/debug_command_test.rs::testWithFilter
+Tests/Command/DebugCommandTest.php	DebugCommandTest::testWithGlobals	ported	crates/twig-bridge/tests/command/debug_command_test.rs::testWithGlobals
+Tests/Command/DebugCommandTest.php	DebugCommandTest::testWithGlobalsJson	ported	crates/twig-bridge/tests/command/debug_command_test.rs::testWithGlobalsJson
 Tests/Command/LintCommandTest.php	LintCommandTest::testComplete	ported	crates/twig-bridge/tests/command/lint_command_test.rs::testComplete
 Tests/Command/LintCommandTest.php	LintCommandTest::testLintAutodetectsGithubActionEnvironment	ported	crates/twig-bridge/tests/command/lint_command_test.rs::testLintAutodetectsGithubActionEnvironment
 Tests/Command/LintCommandTest.php	LintCommandTest::testLintCorrectFile	ported	crates/twig-bridge/tests/command/lint_command_test.rs::testLintCorrectFile
