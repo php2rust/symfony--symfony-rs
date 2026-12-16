@@ -1220,6 +1220,8 @@ crates/doctrine-bridge/src/form/doctrine_orm_type_guesser.rs	symfony/doctrine-br
 crates/doctrine-bridge/src/form/event_listener/merge_doctrine_collection_listener.rs	symfony/doctrine-bridge	Form/EventListener/MergeDoctrineCollectionListener.php	1ada49a9fd7484e39b6831472a62a2c3d61000dc
 crates/doctrine-bridge/src/form/types/doctrine_type.rs	symfony/doctrine-bridge	Form/Type/DoctrineType.php	1ada49a9fd7484e39b6831472a62a2c3d61000dc
 crates/doctrine-bridge/src/form/types/entity_type.rs	symfony/doctrine-bridge	Form/Type/EntityType.php	1ada49a9fd7484e39b6831472a62a2c3d61000dc
+crates/doctrine-bridge/src/id_generator/ulid_generator.rs	symfony/doctrine-bridge	IdGenerator/UlidGenerator.php	1ada49a9fd7484e39b6831472a62a2c3d61000dc
+crates/doctrine-bridge/src/id_generator/uuid_generator.rs	symfony/doctrine-bridge	IdGenerator/UuidGenerator.php	1ada49a9fd7484e39b6831472a62a2c3d61000dc
 crates/doctrine-bridge/src/manager_registry.rs	symfony/doctrine-bridge	ManagerRegistry.php	1ada49a9fd7484e39b6831472a62a2c3d61000dc
 crates/doctrine-bridge/src/property_info/doctrine_extractor.rs	symfony/doctrine-bridge	PropertyInfo/DoctrineExtractor.php	1ada49a9fd7484e39b6831472a62a2c3d61000dc
 crates/doctrine-bridge/src/types/abstract_uid_type.rs	symfony/doctrine-bridge	Types/AbstractUidType.php	1ada49a9fd7484e39b6831472a62a2c3d61000dc
@@ -1235,10 +1237,14 @@ crates/doctrine-bridge/tests/dependency_injection/compiler_pass/register_uid_typ
 crates/doctrine-bridge/tests/doctrine_test_helper.rs	symfony/doctrine-bridge	Tests/DoctrineTestHelper.php	1ada49a9fd7484e39b6831472a62a2c3d61000dc
 crates/doctrine-bridge/tests/form/choice_list/doctrine_choice_loader_test.rs	symfony/doctrine-bridge	Tests/Form/ChoiceList/DoctrineChoiceLoaderTest.php	1ada49a9fd7484e39b6831472a62a2c3d61000dc
 crates/doctrine-bridge/tests/form/choice_list/orm_query_builder_loader_test.rs	symfony/doctrine-bridge	Tests/Form/ChoiceList/ORMQueryBuilderLoaderTest.php	1ada49a9fd7484e39b6831472a62a2c3d61000dc
+crates/doctrine-bridge/tests/form/choice_list/orm_query_builder_loader_uid_test.rs	symfony/doctrine-bridge	Tests/Form/ChoiceList/ORMQueryBuilderLoaderTest.php	1ada49a9fd7484e39b6831472a62a2c3d61000dc
 crates/doctrine-bridge/tests/form/data_transformer/collection_to_array_transformer_test.rs	symfony/doctrine-bridge	Tests/Form/DataTransformer/CollectionToArrayTransformerTest.php	1ada49a9fd7484e39b6831472a62a2c3d61000dc
 crates/doctrine-bridge/tests/form/doctrine_orm_type_guesser_test.rs	symfony/doctrine-bridge	Tests/Form/DoctrineOrmTypeGuesserTest.php	1ada49a9fd7484e39b6831472a62a2c3d61000dc
 crates/doctrine-bridge/tests/form/event_listener/merge_doctrine_collection_listener_test.rs	symfony/doctrine-bridge	Tests/Form/EventListener/MergeDoctrineCollectionListenerTest.php	1ada49a9fd7484e39b6831472a62a2c3d61000dc
 crates/doctrine-bridge/tests/form/types/entity_type_test.rs	symfony/doctrine-bridge	Tests/Form/Type/EntityTypeTest.php	1ada49a9fd7484e39b6831472a62a2c3d61000dc
+crates/doctrine-bridge/tests/form/types/entity_type_uid_test.rs	symfony/doctrine-bridge	Tests/Form/Type/EntityTypeTest.php	1ada49a9fd7484e39b6831472a62a2c3d61000dc
+crates/doctrine-bridge/tests/id_generator/ulid_generator_test.rs	symfony/doctrine-bridge	Tests/IdGenerator/UlidGeneratorTest.php	1ada49a9fd7484e39b6831472a62a2c3d61000dc
+crates/doctrine-bridge/tests/id_generator/uuid_generator_test.rs	symfony/doctrine-bridge	Tests/IdGenerator/UuidGeneratorTest.php	1ada49a9fd7484e39b6831472a62a2c3d61000dc
 crates/doctrine-bridge/tests/types/ulid_type_test.rs	symfony/doctrine-bridge	Tests/Types/UlidTypeTest.php	1ada49a9fd7484e39b6831472a62a2c3d61000dc
 crates/doctrine-bridge/tests/types/uuid_type_test.rs	symfony/doctrine-bridge	Tests/Types/UuidTypeTest.php	1ada49a9fd7484e39b6831472a62a2c3d61000dc
 crates/dom-crawler/src/abstract_uri_element.rs	symfony/dom-crawler	AbstractUriElement.php	94f70e1b2e5b7b8f8618871fd9eaad3e39e9f03d

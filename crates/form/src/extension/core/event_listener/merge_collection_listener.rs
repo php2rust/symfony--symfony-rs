@@ -13,7 +13,7 @@ use symfony_event_dispatcher::{
 use super::resize_form_listener::{entries, is_collection, isset, set, unset};
 use crate::exception::Error;
 use crate::form_event::FormEvent;
-use crate::{form_events, php};
+use crate::form_events;
 
 /// `MergeCollectionListener::class`.
 pub const CLASS: &str =
@@ -97,7 +97,13 @@ impl MergeCollectionListener {
             }
         } else {
             // Calculate delta
-            let mut items_to_add = php::clone_object(&data);
+            // `clone $data` is only iterated and unset below, so the
+            // entries of an object stand for its clone: a deep copy would
+            // copy the elements, which must stay the same objects.
+            let mut items_to_add = match &data {
+                Value::Object(_) => Value::Array(entries(&data)?.into_iter().collect()),
+                _ => data.clone(),
+            };
             let mut items_to_delete: Vec<Key> = Vec::new();
             let after = entries(&data)?;
 

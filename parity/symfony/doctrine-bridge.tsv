@@ -85,10 +85,10 @@ Tests/Form/ChoiceList/DoctrineChoiceLoaderTest.php	DoctrineChoiceLoaderTest::tes
 Tests/Form/ChoiceList/ORMQueryBuilderLoaderTest.php	ORMQueryBuilderLoaderTest::testEmbeddedIdentifierName	ported	crates/doctrine-bridge/tests/form/choice_list/orm_query_builder_loader_test.rs::testEmbeddedIdentifierName
 Tests/Form/ChoiceList/ORMQueryBuilderLoaderTest.php	ORMQueryBuilderLoaderTest::testFilterEmptyUuids	ported	crates/doctrine-bridge/tests/form/choice_list/orm_query_builder_loader_test.rs::testFilterEmptyUuids
 Tests/Form/ChoiceList/ORMQueryBuilderLoaderTest.php	ORMQueryBuilderLoaderTest::testFilterNonIntegerValues	ported	crates/doctrine-bridge/tests/form/choice_list/orm_query_builder_loader_test.rs::testFilterNonIntegerValues
-Tests/Form/ChoiceList/ORMQueryBuilderLoaderTest.php	ORMQueryBuilderLoaderTest::testFilterUid	pending	
+Tests/Form/ChoiceList/ORMQueryBuilderLoaderTest.php	ORMQueryBuilderLoaderTest::testFilterUid	ported	crates/doctrine-bridge/tests/form/choice_list/orm_query_builder_loader_uid_test.rs::testFilterUid
 Tests/Form/ChoiceList/ORMQueryBuilderLoaderTest.php	ORMQueryBuilderLoaderTest::testIdentifierTypeIsIntegerArray	ported	crates/doctrine-bridge/tests/form/choice_list/orm_query_builder_loader_test.rs::testIdentifierTypeIsIntegerArray
 Tests/Form/ChoiceList/ORMQueryBuilderLoaderTest.php	ORMQueryBuilderLoaderTest::testIdentifierTypeIsStringArray	ported	crates/doctrine-bridge/tests/form/choice_list/orm_query_builder_loader_test.rs::testIdentifierTypeIsStringArray
-Tests/Form/ChoiceList/ORMQueryBuilderLoaderTest.php	ORMQueryBuilderLoaderTest::testUidThrowProperException	pending	
+Tests/Form/ChoiceList/ORMQueryBuilderLoaderTest.php	ORMQueryBuilderLoaderTest::testUidThrowProperException	ported	crates/doctrine-bridge/tests/form/choice_list/orm_query_builder_loader_uid_test.rs::testUidThrowProperException
 Tests/Form/DataTransformer/CollectionToArrayTransformerTest.php	CollectionToArrayTransformerTest::testReverseTransform	ported	crates/doctrine-bridge/tests/form/data_transformer/collection_to_array_transformer_test.rs::testReverseTransform
 Tests/Form/DataTransformer/CollectionToArrayTransformerTest.php	CollectionToArrayTransformerTest::testReverseTransformEmpty	ported	crates/doctrine-bridge/tests/form/data_transformer/collection_to_array_transformer_test.rs::testReverseTransformEmpty
 Tests/Form/DataTransformer/CollectionToArrayTransformerTest.php	CollectionToArrayTransformerTest::testReverseTransformNull	ported	crates/doctrine-bridge/tests/form/data_transformer/collection_to_array_transformer_test.rs::testReverseTransformNull
@@ -110,102 +110,102 @@ Tests/Form/Type/EntityTypePerformanceTest.php	EntityTypePerformanceTest::testCol
 Tests/Form/Type/EntityTypePerformanceTest.php	EntityTypePerformanceTest::testCollapsedEntityFieldWithChoices	pending	
 Tests/Form/Type/EntityTypePerformanceTest.php	EntityTypePerformanceTest::testCollapsedEntityFieldWithPreferredChoices	pending	
 Tests/Form/Type/EntityTypeTest.php	EntityTypeTest::testChoiceTranslationDomainIsDisabledByDefault	ported	crates/doctrine-bridge/tests/form/types/entity_type_test.rs::testChoiceTranslationDomainIsDisabledByDefault
-Tests/Form/Type/EntityTypeTest.php	EntityTypeTest::testChoicesForValuesOptimization	pending	
+Tests/Form/Type/EntityTypeTest.php	EntityTypeTest::testChoicesForValuesOptimization	ported	crates/doctrine-bridge/tests/form/types/entity_type_test.rs::testChoicesForValuesOptimization
 Tests/Form/Type/EntityTypeTest.php	EntityTypeTest::testClassOptionIsRequired	ported	crates/doctrine-bridge/tests/form/types/entity_type_test.rs::testClassOptionIsRequired
-Tests/Form/Type/EntityTypeTest.php	EntityTypeTest::testConfigureQueryBuilderWithClosureReturningNonQueryBuilder	pending	
-Tests/Form/Type/EntityTypeTest.php	EntityTypeTest::testConfigureQueryBuilderWithClosureReturningNullUseDefault	pending	
-Tests/Form/Type/EntityTypeTest.php	EntityTypeTest::testConfigureQueryBuilderWithNonQueryBuilderAndNonClosure	pending	
-Tests/Form/Type/EntityTypeTest.php	EntityTypeTest::testDefaultAttrTranslationParameters	pending	
-Tests/Form/Type/EntityTypeTest.php	EntityTypeTest::testDefaultHelpTranslationParameters	pending	
-Tests/Form/Type/EntityTypeTest.php	EntityTypeTest::testDefaultLabelTranslationParameters	pending	
-Tests/Form/Type/EntityTypeTest.php	EntityTypeTest::testDefaultTranslationDomain	pending	
-Tests/Form/Type/EntityTypeTest.php	EntityTypeTest::testDisallowChoicesThatAreNotIncludedByQueryBuilderSingleIdentifierWithLimit	pending	
-Tests/Form/Type/EntityTypeTest.php	EntityTypeTest::testDisallowChoicesThatAreNotIncludedChoicesCompositeIdentifier	pending	
-Tests/Form/Type/EntityTypeTest.php	EntityTypeTest::testDisallowChoicesThatAreNotIncludedChoicesSingleAssocIdentifier	pending	
-Tests/Form/Type/EntityTypeTest.php	EntityTypeTest::testDisallowChoicesThatAreNotIncludedChoicesSingleIdentifier	pending	
-Tests/Form/Type/EntityTypeTest.php	EntityTypeTest::testDisallowChoicesThatAreNotIncludedQueryBuilderAsClosureCompositeIdentifier	pending	
-Tests/Form/Type/EntityTypeTest.php	EntityTypeTest::testDisallowChoicesThatAreNotIncludedQueryBuilderAsClosureSingleIdentifier	pending	
-Tests/Form/Type/EntityTypeTest.php	EntityTypeTest::testDisallowChoicesThatAreNotIncludedQueryBuilderSingleAssocIdentifier	pending	
-Tests/Form/Type/EntityTypeTest.php	EntityTypeTest::testDisallowChoicesThatAreNotIncludedQueryBuilderSingleIdentifier	pending	
-Tests/Form/Type/EntityTypeTest.php	EntityTypeTest::testEmptyChoicesWhenLazy	pending	
-Tests/Form/Type/EntityTypeTest.php	EntityTypeTest::testEmptyChoicesWhenLazyAndEmptyDataIsSubmitted	pending	
-Tests/Form/Type/EntityTypeTest.php	EntityTypeTest::testErrorOnSubmitInvalidValuesWhenLazyAndCustomQueryBuilder	pending	
+Tests/Form/Type/EntityTypeTest.php	EntityTypeTest::testConfigureQueryBuilderWithClosureReturningNonQueryBuilder	ported	crates/doctrine-bridge/tests/form/types/entity_type_test.rs::testConfigureQueryBuilderWithClosureReturningNonQueryBuilder
+Tests/Form/Type/EntityTypeTest.php	EntityTypeTest::testConfigureQueryBuilderWithClosureReturningNullUseDefault	ported	crates/doctrine-bridge/tests/form/types/entity_type_test.rs::testConfigureQueryBuilderWithClosureReturningNullUseDefault
+Tests/Form/Type/EntityTypeTest.php	EntityTypeTest::testConfigureQueryBuilderWithNonQueryBuilderAndNonClosure	ported	crates/doctrine-bridge/tests/form/types/entity_type_test.rs::testConfigureQueryBuilderWithNonQueryBuilderAndNonClosure
+Tests/Form/Type/EntityTypeTest.php	EntityTypeTest::testDefaultAttrTranslationParameters	ported	crates/doctrine-bridge/tests/form/types/entity_type_test.rs::default_translation_parameters
+Tests/Form/Type/EntityTypeTest.php	EntityTypeTest::testDefaultHelpTranslationParameters	ported	crates/doctrine-bridge/tests/form/types/entity_type_test.rs::default_translation_parameters
+Tests/Form/Type/EntityTypeTest.php	EntityTypeTest::testDefaultLabelTranslationParameters	ported	crates/doctrine-bridge/tests/form/types/entity_type_test.rs::default_translation_parameters
+Tests/Form/Type/EntityTypeTest.php	EntityTypeTest::testDefaultTranslationDomain	ported	crates/doctrine-bridge/tests/form/types/entity_type_test.rs::testDefaultTranslationDomain
+Tests/Form/Type/EntityTypeTest.php	EntityTypeTest::testDisallowChoicesThatAreNotIncludedByQueryBuilderSingleIdentifierWithLimit	ported	crates/doctrine-bridge/tests/form/types/entity_type_test.rs::testDisallowChoicesThatAreNotIncludedByQueryBuilderSingleIdentifierWithLimit
+Tests/Form/Type/EntityTypeTest.php	EntityTypeTest::testDisallowChoicesThatAreNotIncludedChoicesCompositeIdentifier	ported	crates/doctrine-bridge/tests/form/types/entity_type_test.rs::testDisallowChoicesThatAreNotIncludedChoicesCompositeIdentifier
+Tests/Form/Type/EntityTypeTest.php	EntityTypeTest::testDisallowChoicesThatAreNotIncludedChoicesSingleAssocIdentifier	ported	crates/doctrine-bridge/tests/form/types/entity_type_test.rs::testDisallowChoicesThatAreNotIncludedChoicesSingleAssocIdentifier
+Tests/Form/Type/EntityTypeTest.php	EntityTypeTest::testDisallowChoicesThatAreNotIncludedChoicesSingleIdentifier	ported	crates/doctrine-bridge/tests/form/types/entity_type_test.rs::testDisallowChoicesThatAreNotIncludedChoicesSingleIdentifier
+Tests/Form/Type/EntityTypeTest.php	EntityTypeTest::testDisallowChoicesThatAreNotIncludedQueryBuilderAsClosureCompositeIdentifier	ported	crates/doctrine-bridge/tests/form/types/entity_type_test.rs::testDisallowChoicesThatAreNotIncludedQueryBuilderAsClosureCompositeIdentifier
+Tests/Form/Type/EntityTypeTest.php	EntityTypeTest::testDisallowChoicesThatAreNotIncludedQueryBuilderAsClosureSingleIdentifier	ported	crates/doctrine-bridge/tests/form/types/entity_type_test.rs::testDisallowChoicesThatAreNotIncludedQueryBuilderAsClosureSingleIdentifier
+Tests/Form/Type/EntityTypeTest.php	EntityTypeTest::testDisallowChoicesThatAreNotIncludedQueryBuilderSingleAssocIdentifier	ported	crates/doctrine-bridge/tests/form/types/entity_type_test.rs::testDisallowChoicesThatAreNotIncludedQueryBuilderSingleAssocIdentifier
+Tests/Form/Type/EntityTypeTest.php	EntityTypeTest::testDisallowChoicesThatAreNotIncludedQueryBuilderSingleIdentifier	ported	crates/doctrine-bridge/tests/form/types/entity_type_test.rs::testDisallowChoicesThatAreNotIncludedQueryBuilderSingleIdentifier
+Tests/Form/Type/EntityTypeTest.php	EntityTypeTest::testEmptyChoicesWhenLazy	ported	crates/doctrine-bridge/tests/form/types/entity_type_test.rs::testEmptyChoicesWhenLazy
+Tests/Form/Type/EntityTypeTest.php	EntityTypeTest::testEmptyChoicesWhenLazyAndEmptyDataIsSubmitted	ported	crates/doctrine-bridge/tests/form/types/entity_type_test.rs::testEmptyChoicesWhenLazyAndEmptyDataIsSubmitted
+Tests/Form/Type/EntityTypeTest.php	EntityTypeTest::testErrorOnSubmitInvalidValuesWhenLazyAndCustomQueryBuilder	ported	crates/doctrine-bridge/tests/form/types/entity_type_test.rs::testErrorOnSubmitInvalidValuesWhenLazyAndCustomQueryBuilder
 Tests/Form/Type/EntityTypeTest.php	EntityTypeTest::testExplicitEm	ported	crates/doctrine-bridge/tests/form/types/entity_type_test.rs::testExplicitEm
 Tests/Form/Type/EntityTypeTest.php	EntityTypeTest::testGetManagerForClassIfNoEm	ported	crates/doctrine-bridge/tests/form/types/entity_type_test.rs::testGetManagerForClassIfNoEm
-Tests/Form/Type/EntityTypeTest.php	EntityTypeTest::testGroupByChoices	pending	
-Tests/Form/Type/EntityTypeTest.php	EntityTypeTest::testInheritAttrTranslationParametersFromParent	pending	
-Tests/Form/Type/EntityTypeTest.php	EntityTypeTest::testInheritHelpTranslationParametersFromParent	pending	
-Tests/Form/Type/EntityTypeTest.php	EntityTypeTest::testInheritLabelTranslationParametersFromParent	pending	
-Tests/Form/Type/EntityTypeTest.php	EntityTypeTest::testInheritTranslationDomainFromParent	pending	
+Tests/Form/Type/EntityTypeTest.php	EntityTypeTest::testGroupByChoices	ported	crates/doctrine-bridge/tests/form/types/entity_type_test.rs::testGroupByChoices
+Tests/Form/Type/EntityTypeTest.php	EntityTypeTest::testInheritAttrTranslationParametersFromParent	ported	crates/doctrine-bridge/tests/form/types/entity_type_test.rs::inherit_translation_parameters_from_parent
+Tests/Form/Type/EntityTypeTest.php	EntityTypeTest::testInheritHelpTranslationParametersFromParent	ported	crates/doctrine-bridge/tests/form/types/entity_type_test.rs::inherit_translation_parameters_from_parent
+Tests/Form/Type/EntityTypeTest.php	EntityTypeTest::testInheritLabelTranslationParametersFromParent	ported	crates/doctrine-bridge/tests/form/types/entity_type_test.rs::inherit_translation_parameters_from_parent
+Tests/Form/Type/EntityTypeTest.php	EntityTypeTest::testInheritTranslationDomainFromParent	ported	crates/doctrine-bridge/tests/form/types/entity_type_test.rs::testInheritTranslationDomainFromParent
 Tests/Form/Type/EntityTypeTest.php	EntityTypeTest::testInvalidClassOption	ported	crates/doctrine-bridge/tests/form/types/entity_type_test.rs::testInvalidClassOption
-Tests/Form/Type/EntityTypeTest.php	EntityTypeTest::testLoadedChoicesWhenLazyAndBoundData	pending	
-Tests/Form/Type/EntityTypeTest.php	EntityTypeTest::testLoadedChoicesWhenLazyAndSubmittedData	pending	
-Tests/Form/Type/EntityTypeTest.php	EntityTypeTest::testLoaderCaching	pending	
-Tests/Form/Type/EntityTypeTest.php	EntityTypeTest::testLoaderCachingWithParameters	pending	
-Tests/Form/Type/EntityTypeTest.php	EntityTypeTest::testOverrideChoices	pending	
-Tests/Form/Type/EntityTypeTest.php	EntityTypeTest::testOverrideChoicesValues	pending	
-Tests/Form/Type/EntityTypeTest.php	EntityTypeTest::testOverrideChoicesValuesWithCallable	pending	
-Tests/Form/Type/EntityTypeTest.php	EntityTypeTest::testOverrideChoicesWithPreferredChoices	pending	
-Tests/Form/Type/EntityTypeTest.php	EntityTypeTest::testPassAttrTranslationParametersToView	pending	
-Tests/Form/Type/EntityTypeTest.php	EntityTypeTest::testPassDisabledAsOption	pending	
-Tests/Form/Type/EntityTypeTest.php	EntityTypeTest::testPassHelpTranslationParametersToView	pending	
-Tests/Form/Type/EntityTypeTest.php	EntityTypeTest::testPassIdAndNameToView	pending	
-Tests/Form/Type/EntityTypeTest.php	EntityTypeTest::testPassIdAndNameToViewWithGrandParent	pending	
-Tests/Form/Type/EntityTypeTest.php	EntityTypeTest::testPassIdAndNameToViewWithParent	pending	
-Tests/Form/Type/EntityTypeTest.php	EntityTypeTest::testPassLabelToView	pending	
-Tests/Form/Type/EntityTypeTest.php	EntityTypeTest::testPassLabelTranslationParametersToView	pending	
-Tests/Form/Type/EntityTypeTest.php	EntityTypeTest::testPassMultipartFalseToView	pending	
-Tests/Form/Type/EntityTypeTest.php	EntityTypeTest::testPassTranslationDomainToView	pending	
-Tests/Form/Type/EntityTypeTest.php	EntityTypeTest::testPreferOwnAttrTranslationParameters	pending	
-Tests/Form/Type/EntityTypeTest.php	EntityTypeTest::testPreferOwnHelpTranslationParameters	pending	
-Tests/Form/Type/EntityTypeTest.php	EntityTypeTest::testPreferOwnLabelTranslationParameters	pending	
-Tests/Form/Type/EntityTypeTest.php	EntityTypeTest::testPreferOwnTranslationDomain	pending	
-Tests/Form/Type/EntityTypeTest.php	EntityTypeTest::testPreferredChoices	pending	
-Tests/Form/Type/EntityTypeTest.php	EntityTypeTest::testSetDataEmptyArraySubmitNullMultiple	pending	
+Tests/Form/Type/EntityTypeTest.php	EntityTypeTest::testLoadedChoicesWhenLazyAndBoundData	ported	crates/doctrine-bridge/tests/form/types/entity_type_test.rs::testLoadedChoicesWhenLazyAndBoundData
+Tests/Form/Type/EntityTypeTest.php	EntityTypeTest::testLoadedChoicesWhenLazyAndSubmittedData	ported	crates/doctrine-bridge/tests/form/types/entity_type_test.rs::testLoadedChoicesWhenLazyAndSubmittedData
+Tests/Form/Type/EntityTypeTest.php	EntityTypeTest::testLoaderCaching	ported	crates/doctrine-bridge/tests/form/types/entity_type_test.rs::testLoaderCaching
+Tests/Form/Type/EntityTypeTest.php	EntityTypeTest::testLoaderCachingWithParameters	ported	crates/doctrine-bridge/tests/form/types/entity_type_test.rs::testLoaderCachingWithParameters
+Tests/Form/Type/EntityTypeTest.php	EntityTypeTest::testOverrideChoices	ported	crates/doctrine-bridge/tests/form/types/entity_type_test.rs::testOverrideChoices
+Tests/Form/Type/EntityTypeTest.php	EntityTypeTest::testOverrideChoicesValues	ported	crates/doctrine-bridge/tests/form/types/entity_type_test.rs::testOverrideChoicesValues
+Tests/Form/Type/EntityTypeTest.php	EntityTypeTest::testOverrideChoicesValuesWithCallable	ported	crates/doctrine-bridge/tests/form/types/entity_type_test.rs::testOverrideChoicesValuesWithCallable
+Tests/Form/Type/EntityTypeTest.php	EntityTypeTest::testOverrideChoicesWithPreferredChoices	ported	crates/doctrine-bridge/tests/form/types/entity_type_test.rs::testOverrideChoicesWithPreferredChoices
+Tests/Form/Type/EntityTypeTest.php	EntityTypeTest::testPassAttrTranslationParametersToView	ported	crates/doctrine-bridge/tests/form/types/entity_type_test.rs::pass_translation_parameters_to_view
+Tests/Form/Type/EntityTypeTest.php	EntityTypeTest::testPassDisabledAsOption	ported	crates/doctrine-bridge/tests/form/types/entity_type_test.rs::testPassDisabledAsOption
+Tests/Form/Type/EntityTypeTest.php	EntityTypeTest::testPassHelpTranslationParametersToView	ported	crates/doctrine-bridge/tests/form/types/entity_type_test.rs::pass_translation_parameters_to_view
+Tests/Form/Type/EntityTypeTest.php	EntityTypeTest::testPassIdAndNameToView	ported	crates/doctrine-bridge/tests/form/types/entity_type_test.rs::testPassIdAndNameToView
+Tests/Form/Type/EntityTypeTest.php	EntityTypeTest::testPassIdAndNameToViewWithGrandParent	ported	crates/doctrine-bridge/tests/form/types/entity_type_test.rs::testPassIdAndNameToViewWithGrandParent
+Tests/Form/Type/EntityTypeTest.php	EntityTypeTest::testPassIdAndNameToViewWithParent	ported	crates/doctrine-bridge/tests/form/types/entity_type_test.rs::testPassIdAndNameToViewWithParent
+Tests/Form/Type/EntityTypeTest.php	EntityTypeTest::testPassLabelToView	ported	crates/doctrine-bridge/tests/form/types/entity_type_test.rs::testPassLabelToView
+Tests/Form/Type/EntityTypeTest.php	EntityTypeTest::testPassLabelTranslationParametersToView	ported	crates/doctrine-bridge/tests/form/types/entity_type_test.rs::pass_translation_parameters_to_view
+Tests/Form/Type/EntityTypeTest.php	EntityTypeTest::testPassMultipartFalseToView	ported	crates/doctrine-bridge/tests/form/types/entity_type_test.rs::testPassMultipartFalseToView
+Tests/Form/Type/EntityTypeTest.php	EntityTypeTest::testPassTranslationDomainToView	ported	crates/doctrine-bridge/tests/form/types/entity_type_test.rs::testPassTranslationDomainToView
+Tests/Form/Type/EntityTypeTest.php	EntityTypeTest::testPreferOwnAttrTranslationParameters	ported	crates/doctrine-bridge/tests/form/types/entity_type_test.rs::prefer_own_translation_parameters
+Tests/Form/Type/EntityTypeTest.php	EntityTypeTest::testPreferOwnHelpTranslationParameters	ported	crates/doctrine-bridge/tests/form/types/entity_type_test.rs::prefer_own_translation_parameters
+Tests/Form/Type/EntityTypeTest.php	EntityTypeTest::testPreferOwnLabelTranslationParameters	ported	crates/doctrine-bridge/tests/form/types/entity_type_test.rs::prefer_own_translation_parameters
+Tests/Form/Type/EntityTypeTest.php	EntityTypeTest::testPreferOwnTranslationDomain	ported	crates/doctrine-bridge/tests/form/types/entity_type_test.rs::testPreferOwnTranslationDomain
+Tests/Form/Type/EntityTypeTest.php	EntityTypeTest::testPreferredChoices	ported	crates/doctrine-bridge/tests/form/types/entity_type_test.rs::testPreferredChoices
+Tests/Form/Type/EntityTypeTest.php	EntityTypeTest::testSetDataEmptyArraySubmitNullMultiple	ported	crates/doctrine-bridge/tests/form/types/entity_type_test.rs::testSetDataEmptyArraySubmitNullMultiple
 Tests/Form/Type/EntityTypeTest.php	EntityTypeTest::testSetDataMultipleExpandedNull	ported	crates/doctrine-bridge/tests/form/types/entity_type_test.rs::testSetDataMultipleExpandedNull
 Tests/Form/Type/EntityTypeTest.php	EntityTypeTest::testSetDataMultipleNonExpandedNull	ported	crates/doctrine-bridge/tests/form/types/entity_type_test.rs::testSetDataMultipleNonExpandedNull
-Tests/Form/Type/EntityTypeTest.php	EntityTypeTest::testSetDataNonEmptyArraySubmitNullMultiple	pending	
+Tests/Form/Type/EntityTypeTest.php	EntityTypeTest::testSetDataNonEmptyArraySubmitNullMultiple	ported	crates/doctrine-bridge/tests/form/types/entity_type_test.rs::testSetDataNonEmptyArraySubmitNullMultiple
 Tests/Form/Type/EntityTypeTest.php	EntityTypeTest::testSetDataSingleNull	ported	crates/doctrine-bridge/tests/form/types/entity_type_test.rs::testSetDataSingleNull
-Tests/Form/Type/EntityTypeTest.php	EntityTypeTest::testSetDataToUninitializedEntityWithNonRequired	pending	
-Tests/Form/Type/EntityTypeTest.php	EntityTypeTest::testSetDataToUninitializedEntityWithNonRequiredQueryBuilder	pending	
-Tests/Form/Type/EntityTypeTest.php	EntityTypeTest::testSetDataToUninitializedEntityWithNonRequiredToString	pending	
-Tests/Form/Type/EntityTypeTest.php	EntityTypeTest::testSingleIdentifierWithLimit	pending	
-Tests/Form/Type/EntityTypeTest.php	EntityTypeTest::testSubmitCompositeStringIdentifier	pending	
+Tests/Form/Type/EntityTypeTest.php	EntityTypeTest::testSetDataToUninitializedEntityWithNonRequired	ported	crates/doctrine-bridge/tests/form/types/entity_type_test.rs::testSetDataToUninitializedEntityWithNonRequired
+Tests/Form/Type/EntityTypeTest.php	EntityTypeTest::testSetDataToUninitializedEntityWithNonRequiredQueryBuilder	ported	crates/doctrine-bridge/tests/form/types/entity_type_test.rs::testSetDataToUninitializedEntityWithNonRequiredQueryBuilder
+Tests/Form/Type/EntityTypeTest.php	EntityTypeTest::testSetDataToUninitializedEntityWithNonRequiredToString	ported	crates/doctrine-bridge/tests/form/types/entity_type_test.rs::testSetDataToUninitializedEntityWithNonRequiredToString
+Tests/Form/Type/EntityTypeTest.php	EntityTypeTest::testSingleIdentifierWithLimit	ported	crates/doctrine-bridge/tests/form/types/entity_type_test.rs::testSingleIdentifierWithLimit
+Tests/Form/Type/EntityTypeTest.php	EntityTypeTest::testSubmitCompositeStringIdentifier	ported	crates/doctrine-bridge/tests/form/types/entity_type_test.rs::testSubmitCompositeStringIdentifier
 Tests/Form/Type/EntityTypeTest.php	EntityTypeTest::testSubmitMultipleExpanded	ported	crates/doctrine-bridge/tests/form/types/entity_type_test.rs::testSubmitMultipleExpanded
-Tests/Form/Type/EntityTypeTest.php	EntityTypeTest::testSubmitMultipleExpandedWithNegativeIntegerId	pending	
-Tests/Form/Type/EntityTypeTest.php	EntityTypeTest::testSubmitMultipleNonExpandedCompositeIdentifier	pending	
-Tests/Form/Type/EntityTypeTest.php	EntityTypeTest::testSubmitMultipleNonExpandedCompositeIdentifierExistingData	pending	
-Tests/Form/Type/EntityTypeTest.php	EntityTypeTest::testSubmitMultipleNonExpandedSingleAssocIdentifier	pending	
+Tests/Form/Type/EntityTypeTest.php	EntityTypeTest::testSubmitMultipleExpandedWithNegativeIntegerId	ported	crates/doctrine-bridge/tests/form/types/entity_type_test.rs::testSubmitMultipleExpandedWithNegativeIntegerId
+Tests/Form/Type/EntityTypeTest.php	EntityTypeTest::testSubmitMultipleNonExpandedCompositeIdentifier	ported	crates/doctrine-bridge/tests/form/types/entity_type_test.rs::testSubmitMultipleNonExpandedCompositeIdentifier
+Tests/Form/Type/EntityTypeTest.php	EntityTypeTest::testSubmitMultipleNonExpandedCompositeIdentifierExistingData	ported	crates/doctrine-bridge/tests/form/types/entity_type_test.rs::testSubmitMultipleNonExpandedCompositeIdentifierExistingData
+Tests/Form/Type/EntityTypeTest.php	EntityTypeTest::testSubmitMultipleNonExpandedSingleAssocIdentifier	ported	crates/doctrine-bridge/tests/form/types/entity_type_test.rs::testSubmitMultipleNonExpandedSingleAssocIdentifier
 Tests/Form/Type/EntityTypeTest.php	EntityTypeTest::testSubmitMultipleNonExpandedSingleIdentifier	ported	crates/doctrine-bridge/tests/form/types/entity_type_test.rs::testSubmitMultipleNonExpandedSingleIdentifier
-Tests/Form/Type/EntityTypeTest.php	EntityTypeTest::testSubmitMultipleNonExpandedSingleIdentifierForExistingData	pending	
-Tests/Form/Type/EntityTypeTest.php	EntityTypeTest::testSubmitMultipleNonExpandedStringCastableIdentifier	pending	
-Tests/Form/Type/EntityTypeTest.php	EntityTypeTest::testSubmitMultipleNonExpandedStringCastableIdentifierForExistingData	pending	
-Tests/Form/Type/EntityTypeTest.php	EntityTypeTest::testSubmitMultipleStringCastableIdentifierExpanded	pending	
-Tests/Form/Type/EntityTypeTest.php	EntityTypeTest::testSubmitNull	pending	
-Tests/Form/Type/EntityTypeTest.php	EntityTypeTest::testSubmitNullExpanded	pending	
-Tests/Form/Type/EntityTypeTest.php	EntityTypeTest::testSubmitNullExpandedMultiple	pending	
-Tests/Form/Type/EntityTypeTest.php	EntityTypeTest::testSubmitNullMultiple	pending	
-Tests/Form/Type/EntityTypeTest.php	EntityTypeTest::testSubmitNullMultipleUsesDefaultEmptyData	pending	
-Tests/Form/Type/EntityTypeTest.php	EntityTypeTest::testSubmitNullUsesDefaultEmptyData	pending	
+Tests/Form/Type/EntityTypeTest.php	EntityTypeTest::testSubmitMultipleNonExpandedSingleIdentifierForExistingData	ported	crates/doctrine-bridge/tests/form/types/entity_type_test.rs::testSubmitMultipleNonExpandedSingleIdentifierForExistingData
+Tests/Form/Type/EntityTypeTest.php	EntityTypeTest::testSubmitMultipleNonExpandedStringCastableIdentifier	ported	crates/doctrine-bridge/tests/form/types/entity_type_test.rs::testSubmitMultipleNonExpandedStringCastableIdentifier
+Tests/Form/Type/EntityTypeTest.php	EntityTypeTest::testSubmitMultipleNonExpandedStringCastableIdentifierForExistingData	ported	crates/doctrine-bridge/tests/form/types/entity_type_test.rs::testSubmitMultipleNonExpandedStringCastableIdentifierForExistingData
+Tests/Form/Type/EntityTypeTest.php	EntityTypeTest::testSubmitMultipleStringCastableIdentifierExpanded	ported	crates/doctrine-bridge/tests/form/types/entity_type_test.rs::testSubmitMultipleStringCastableIdentifierExpanded
+Tests/Form/Type/EntityTypeTest.php	EntityTypeTest::testSubmitNull	ported	crates/doctrine-bridge/tests/form/types/entity_type_test.rs::submit_null
+Tests/Form/Type/EntityTypeTest.php	EntityTypeTest::testSubmitNullExpanded	ported	crates/doctrine-bridge/tests/form/types/entity_type_test.rs::submit_null
+Tests/Form/Type/EntityTypeTest.php	EntityTypeTest::testSubmitNullExpandedMultiple	ported	crates/doctrine-bridge/tests/form/types/entity_type_test.rs::submit_null_multiple
+Tests/Form/Type/EntityTypeTest.php	EntityTypeTest::testSubmitNullMultiple	ported	crates/doctrine-bridge/tests/form/types/entity_type_test.rs::submit_null_multiple
+Tests/Form/Type/EntityTypeTest.php	EntityTypeTest::testSubmitNullMultipleUsesDefaultEmptyData	ported	crates/doctrine-bridge/tests/form/types/entity_type_test.rs::testSubmitNullMultipleUsesDefaultEmptyData
+Tests/Form/Type/EntityTypeTest.php	EntityTypeTest::testSubmitNullUsesDefaultEmptyData	ported	crates/doctrine-bridge/tests/form/types/entity_type_test.rs::testSubmitNullUsesDefaultEmptyData
 Tests/Form/Type/EntityTypeTest.php	EntityTypeTest::testSubmitSingleExpanded	ported	crates/doctrine-bridge/tests/form/types/entity_type_test.rs::testSubmitSingleExpanded
-Tests/Form/Type/EntityTypeTest.php	EntityTypeTest::testSubmitSingleNonExpandedCompositeIdentifier	pending	
-Tests/Form/Type/EntityTypeTest.php	EntityTypeTest::testSubmitSingleNonExpandedSingleAssocIdentifier	pending	
+Tests/Form/Type/EntityTypeTest.php	EntityTypeTest::testSubmitSingleNonExpandedCompositeIdentifier	ported	crates/doctrine-bridge/tests/form/types/entity_type_test.rs::testSubmitSingleNonExpandedCompositeIdentifier
+Tests/Form/Type/EntityTypeTest.php	EntityTypeTest::testSubmitSingleNonExpandedSingleAssocIdentifier	ported	crates/doctrine-bridge/tests/form/types/entity_type_test.rs::testSubmitSingleNonExpandedSingleAssocIdentifier
 Tests/Form/Type/EntityTypeTest.php	EntityTypeTest::testSubmitSingleNonExpandedSingleIdentifier	ported	crates/doctrine-bridge/tests/form/types/entity_type_test.rs::testSubmitSingleNonExpandedSingleIdentifier
-Tests/Form/Type/EntityTypeTest.php	EntityTypeTest::testSubmitSingleNonExpandedStringCastableIdentifier	pending	
-Tests/Form/Type/EntityTypeTest.php	EntityTypeTest::testSubmitSingleStringCastableIdentifierExpanded	pending	
-Tests/Form/Type/EntityTypeTest.php	EntityTypeTest::testSubmitSingleStringIdentifier	pending	
-Tests/Form/Type/EntityTypeTest.php	EntityTypeTest::testSubmitWithUidFormat	pending	
-Tests/Form/Type/EntityTypeTest.php	EntityTypeTest::testUidFormatBase32WithUuid	pending	
-Tests/Form/Type/EntityTypeTest.php	EntityTypeTest::testUidFormatBase58WithUlid	pending	
-Tests/Form/Type/EntityTypeTest.php	EntityTypeTest::testUidFormatBase58WithUuid	pending	
-Tests/Form/Type/EntityTypeTest.php	EntityTypeTest::testUidFormatDefaultBehavior	pending	
-Tests/Form/Type/EntityTypeTest.php	EntityTypeTest::testUidFormatRfc4122WithUlid	pending	
-Tests/Form/Type/EntityTypeTest.php	EntityTypeTest::testWithSameLoaderAndDifferentChoiceValueCallbacks	pending	
-Tests/IdGenerator/UlidGeneratorTest.php	UlidGeneratorTest::testUlidCanBeGenerated	pending	
-Tests/IdGenerator/UlidGeneratorTest.php	UlidGeneratorTest::testUlidFactory	pending	
-Tests/IdGenerator/UuidGeneratorTest.php	UuidGeneratorTest::testCustomUuidfactory	pending	
-Tests/IdGenerator/UuidGeneratorTest.php	UuidGeneratorTest::testUuidCanBeGenerated	pending	
-Tests/IdGenerator/UuidGeneratorTest.php	UuidGeneratorTest::testUuidfactory	pending	
+Tests/Form/Type/EntityTypeTest.php	EntityTypeTest::testSubmitSingleNonExpandedStringCastableIdentifier	ported	crates/doctrine-bridge/tests/form/types/entity_type_test.rs::testSubmitSingleNonExpandedStringCastableIdentifier
+Tests/Form/Type/EntityTypeTest.php	EntityTypeTest::testSubmitSingleStringCastableIdentifierExpanded	ported	crates/doctrine-bridge/tests/form/types/entity_type_test.rs::testSubmitSingleStringCastableIdentifierExpanded
+Tests/Form/Type/EntityTypeTest.php	EntityTypeTest::testSubmitSingleStringIdentifier	ported	crates/doctrine-bridge/tests/form/types/entity_type_test.rs::testSubmitSingleStringIdentifier
+Tests/Form/Type/EntityTypeTest.php	EntityTypeTest::testSubmitWithUidFormat	ported	crates/doctrine-bridge/tests/form/types/entity_type_uid_test.rs::testSubmitWithUidFormat
+Tests/Form/Type/EntityTypeTest.php	EntityTypeTest::testUidFormatBase32WithUuid	ported	crates/doctrine-bridge/tests/form/types/entity_type_uid_test.rs::testUidFormatBase32WithUuid
+Tests/Form/Type/EntityTypeTest.php	EntityTypeTest::testUidFormatBase58WithUlid	ported	crates/doctrine-bridge/tests/form/types/entity_type_uid_test.rs::testUidFormatBase58WithUlid
+Tests/Form/Type/EntityTypeTest.php	EntityTypeTest::testUidFormatBase58WithUuid	ported	crates/doctrine-bridge/tests/form/types/entity_type_uid_test.rs::testUidFormatBase58WithUuid
+Tests/Form/Type/EntityTypeTest.php	EntityTypeTest::testUidFormatDefaultBehavior	ported	crates/doctrine-bridge/tests/form/types/entity_type_uid_test.rs::testUidFormatDefaultBehavior
+Tests/Form/Type/EntityTypeTest.php	EntityTypeTest::testUidFormatRfc4122WithUlid	ported	crates/doctrine-bridge/tests/form/types/entity_type_uid_test.rs::testUidFormatRfc4122WithUlid
+Tests/Form/Type/EntityTypeTest.php	EntityTypeTest::testWithSameLoaderAndDifferentChoiceValueCallbacks	ported	crates/doctrine-bridge/tests/form/types/entity_type_test.rs::testWithSameLoaderAndDifferentChoiceValueCallbacks
+Tests/IdGenerator/UlidGeneratorTest.php	UlidGeneratorTest::testUlidCanBeGenerated	ported	crates/doctrine-bridge/tests/id_generator/ulid_generator_test.rs::testUlidCanBeGenerated
+Tests/IdGenerator/UlidGeneratorTest.php	UlidGeneratorTest::testUlidFactory	ported	crates/doctrine-bridge/tests/id_generator/ulid_generator_test.rs::testUlidFactory
+Tests/IdGenerator/UuidGeneratorTest.php	UuidGeneratorTest::testCustomUuidfactory	ported	crates/doctrine-bridge/tests/id_generator/uuid_generator_test.rs::testCustomUuidfactory
+Tests/IdGenerator/UuidGeneratorTest.php	UuidGeneratorTest::testUuidCanBeGenerated	ported	crates/doctrine-bridge/tests/id_generator/uuid_generator_test.rs::testUuidCanBeGenerated
+Tests/IdGenerator/UuidGeneratorTest.php	UuidGeneratorTest::testUuidfactory	ported	crates/doctrine-bridge/tests/id_generator/uuid_generator_test.rs::testUuidfactory
 Tests/ManagerRegistryTest.php	ManagerRegistryTest::testResetNonLazyService	pending	
 Tests/ManagerRegistryTest.php	ManagerRegistryTest::testResetService	pending	
 Tests/ManagerRegistryTest.php	ManagerRegistryTest::testResetServiceWillNotNestFurtherLazyServicesWithinEachOther	pending	
