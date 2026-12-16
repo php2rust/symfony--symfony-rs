@@ -36,6 +36,7 @@ pub mod expression_language_provider;
 pub mod extension;
 pub mod id_map;
 pub mod kernel;
+pub mod lazy_proxy;
 pub mod loader;
 pub mod logger_object;
 pub mod object;

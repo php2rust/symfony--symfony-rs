@@ -145,11 +145,11 @@ Kernel/RequiredBundle.php	RequiredBundle	10	ported	crates/dependency-injection/s
 Kernel/Resources/config/services.php	-	81	ported	crates/dependency-injection/src/kernel/services_config.rs
 Kernel/ServicesBundle.php	ServicesBundle	107	ported	crates/dependency-injection/src/kernel/services_bundle.rs
 LazyProxy/Instantiator/InstantiatorInterface.php	InstantiatorInterface	7	pending	
-LazyProxy/Instantiator/LazyServiceInstantiator.php	LazyServiceInstantiator	26	ported	crates/dependency-injection/src/service_creator.rs
+LazyProxy/Instantiator/LazyServiceInstantiator.php	LazyServiceInstantiator	26	ported	crates/dependency-injection/src/lazy_proxy/instantiator.rs crates/dependency-injection/src/service_creator.rs
 LazyProxy/Instantiator/RealServiceInstantiator.php	RealServiceInstantiator	10	pending	
-LazyProxy/PhpDumper/DumperInterface.php	DumperInterface	8	pending	
-LazyProxy/PhpDumper/LazyServiceDumper.php	LazyServiceDumper	141	pending	
-LazyProxy/PhpDumper/NullDumper.php	NullDumper	17	pending	
+LazyProxy/PhpDumper/DumperInterface.php	DumperInterface	8	ported	crates/dependency-injection/src/lazy_proxy/mod.rs
+LazyProxy/PhpDumper/LazyServiceDumper.php	LazyServiceDumper	141	ported	crates/dependency-injection/src/lazy_proxy/lazy_service_dumper.rs
+LazyProxy/PhpDumper/NullDumper.php	NullDumper	17	ported	crates/dependency-injection/src/lazy_proxy/null_dumper.rs
 Loader/ClosureLoader.php	ClosureLoader	20	ported	crates/dependency-injection/src/loader/closure_loader.rs
 Loader/Configurator/AbstractConfigurator.php	AbstractConfigurator	92	ported	crates/dependency-injection/src/loader/configurator/mod.rs
 Loader/Configurator/AbstractServiceConfigurator.php	AbstractServiceConfigurator	60	ported	crates/dependency-injection/src/loader/configurator/service_configurator.rs
