@@ -18,8 +18,8 @@ use symfony_expression_language::Expression;
 
 use crate::classes::{
     A_AND_I_INTERFACE_IMPLEMENTATION, A_INTERFACE, BAR_TAG_CLASS, CALLABLE_ADAPTER_CONSUMER,
-    CIRCULAR_SETTER_A, CIRCULAR_SETTER_B, CIRCULAR_WITHER, COMPILER_FOO, COMPILER_FOO_VOID,
-    EXPRESSION_SELF_REFERENCE, EXPRESSION_SELF_REFERENCE_LOCATOR,
+    CIRCULAR_SETTER_A, CIRCULAR_SETTER_B, CIRCULAR_WITHER, COMPILER_F, COMPILER_FOO,
+    COMPILER_FOO_VOID, E_INTERFACE, EXPRESSION_SELF_REFERENCE, EXPRESSION_SELF_REFERENCE_LOCATOR,
     EXPRESSION_SELF_REFERENCE_STRATEGY, FAILING_SETUP, FAILS_ONCE_CONFIGURATOR, FIXTURES_BAR, FOO,
     FOO_FOR_DEEP_GRAPH, FUNCTIONAL_INTERFACE, I_INTERFACE, INHERITED_STATIC_CALLABLE,
     INLINE_ADAPTER_CONSUMER, LAZY_CLOSURE_CONSUMER, LAZY_SERVICE_CONSUMER, LISTENER_RESOLVER,
@@ -656,6 +656,19 @@ pub fn lazy_autowire_attribute_with_nullable_intersection() -> Result<ContainerB
     compiled(container)
 }
 
+/// testDedupLazyProxyWithDifferentInterfaces
+fn dedup_lazy_proxy_interfaces() -> Result<ContainerBuilder> {
+    let mut container = builder();
+    for (id, interface) in [("foo", E_INTERFACE), ("bar", I_INTERFACE)] {
+        container
+            .register(id, Some(COMPILER_F))?
+            .set_lazy(true)
+            .set_public(true)
+            .add_tag("proxy", php_array!["interface" => interface]);
+    }
+    compiled(container)
+}
+
 /// testLazyAutowireAttributeWithMissingNullableService
 pub fn lazy_autowire_attribute_with_missing_nullable_service() -> Result<ContainerBuilder> {
     let mut container = builder();
@@ -1089,6 +1102,11 @@ pub const SCENARIOS: &[Scenario] = &[
         name: "lazy_autowire_attribute_with_nullable_intersection",
         class: "Symfony_DI_PhpDumper_Test_Lazy_Autowire_Attribute_With_Nullable_Intersection",
         build: lazy_autowire_attribute_with_nullable_intersection,
+    },
+    Scenario {
+        name: "dedup_lazy_proxy_interfaces",
+        class: "Symfony_DI_PhpDumper_Service_Dedup_Lazy_Proxy_Interfaces",
+        build: dedup_lazy_proxy_interfaces,
     },
     Scenario {
         name: "lazy_autowire_attribute_with_missing_nullable_service",

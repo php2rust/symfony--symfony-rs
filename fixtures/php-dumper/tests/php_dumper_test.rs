@@ -1430,6 +1430,20 @@ fn testLazyAutowireAttributeWithNullableIntersection() {
 }
 
 #[test]
+fn testDedupLazyProxyWithDifferentInterfaces() {
+    let container = dedup_lazy_proxy_interfaces::container(registry()).unwrap();
+
+    assert!(object_is(
+        &get(&container, "foo").unwrap(),
+        classes::E_INTERFACE
+    ));
+    assert!(object_is(
+        &get(&container, "bar").unwrap(),
+        classes::I_INTERFACE
+    ));
+}
+
+#[test]
 fn testLazyAutowireAttributeWithMissingNullableService() {
     let mut builder = scenarios::lazy_autowire_attribute_with_missing_nullable_service().unwrap();
     let bar = builder

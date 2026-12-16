@@ -965,7 +965,7 @@ Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testCurrentFactoryInlining	ported	
 Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testCustomEnvParameters	ported	fixtures/php-dumper/tests/php_dumper_test.rs::testCustomEnvParameters
 Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testDecoratedFactoryServiceKeepsReentrantInstance	ported	fixtures/php-dumper/tests/php_dumper_test.rs::testDecoratedFactoryServiceKeepsReentrantInstance
 Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testDedupLazyProxy	n/a: checks the PHP text that PhpDumper writes; the Rust emitter replaces PhpDumper (owner, December 16)	
-Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testDedupLazyProxyWithDifferentInterfaces	pending	
+Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testDedupLazyProxyWithDifferentInterfaces	ported	fixtures/php-dumper/tests/php_dumper_test.rs::testDedupLazyProxyWithDifferentInterfaces
 Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testDeepServiceGraph	ported	fixtures/php-dumper/tests/php_dumper_test.rs::testDeepServiceGraph
 Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testDeprecatedAliasWithUnsupportedCharacters	ported	fixtures/php-dumper/tests/php_dumper_test.rs::testDeprecatedAliasWithUnsupportedCharacters
 Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testDeprecatedParameters	ported	fixtures/php-dumper/tests/php_dumper_test.rs::testDeprecatedParameters

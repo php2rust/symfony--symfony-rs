@@ -28,6 +28,7 @@ macro_rules! compiled {
 
 compiled!(
     lazy_autowire_attribute_already_lazy,
+    dedup_lazy_proxy_interfaces,
     lazy_autowire_attribute_with_missing_nullable_service,
     lazy_autowire_attribute_with_nullable_intersection,
     lazy_autowire_attribute,

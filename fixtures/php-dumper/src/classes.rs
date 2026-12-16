@@ -700,6 +700,7 @@ pub fn register(registry: &mut ClassRegistry) {
     lazy_closure_consumer(registry);
     listeners(registry);
     intersection_consumers(registry);
+    dedup_proxy_classes(registry);
     nullable_lazy_service_consumer(registry);
     reentrant_factory(registry);
     fixtures_bar(registry);
@@ -1337,5 +1338,33 @@ fn intersection_consumers(registry: &mut ClassRegistry) {
                 .with_constructor(|_| {
                     Ok(ServiceObject::new(A_AND_I_INTERFACE_CONSUMER).into_value())
                 }),
+        );
+}
+
+/// `Tests\\Compiler\\DInterface`, `EInterface` (extends `DInterface`),
+/// `I` (implements `IInterface`) and `F` (extends `I`, implements
+/// `EInterface`), in `autowiring_classes.php`.
+pub const D_INTERFACE: &str =
+    "Symfony\\Component\\DependencyInjection\\Tests\\Compiler\\DInterface";
+pub const E_INTERFACE: &str =
+    "Symfony\\Component\\DependencyInjection\\Tests\\Compiler\\EInterface";
+pub const COMPILER_I: &str = "Symfony\\Component\\DependencyInjection\\Tests\\Compiler\\I";
+pub const COMPILER_F: &str = "Symfony\\Component\\DependencyInjection\\Tests\\Compiler\\F";
+
+/// `DInterface`, `EInterface`, `I` and `F`.
+fn dedup_proxy_classes(registry: &mut ClassRegistry) {
+    registry
+        .add_class(ClassMetadata::interface(D_INTERFACE))
+        .add_class(ClassMetadata::interface(E_INTERFACE).with_interfaces(&[D_INTERFACE]))
+        .add_class(
+            ClassMetadata::class(COMPILER_I)
+                .with_interfaces(&[I_INTERFACE])
+                .with_constructor(|_| Ok(ServiceObject::new(COMPILER_I).into_value())),
+        )
+        .add_class(
+            ClassMetadata::class(COMPILER_F)
+                .with_parent(COMPILER_I)
+                .with_interfaces(&[E_INTERFACE])
+                .with_constructor(|_| Ok(ServiceObject::new(COMPILER_F).into_value())),
         );
 }
