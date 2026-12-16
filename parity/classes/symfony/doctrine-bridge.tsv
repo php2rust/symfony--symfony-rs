@@ -23,8 +23,8 @@ Form/DoctrineOrmTypeGuesser.php	DoctrineOrmTypeGuesser	147	ported	crates/doctrin
 Form/EventListener/MergeDoctrineCollectionListener.php	MergeDoctrineCollectionListener	24	ported	crates/doctrine-bridge/src/form/event_listener/merge_doctrine_collection_listener.rs
 Form/Type/DoctrineType.php	DoctrineType	163	ported	crates/doctrine-bridge/src/form/types/doctrine_type.rs
 Form/Type/EntityType.php	EntityType	51	ported	crates/doctrine-bridge/src/form/types/entity_type.rs
-IdGenerator/UlidGenerator.php	UlidGenerator	19	pending	
-IdGenerator/UuidGenerator.php	UuidGenerator	49	pending	
+IdGenerator/UlidGenerator.php	UlidGenerator	19	ported	crates/doctrine-bridge/src/id_generator/ulid_generator.rs
+IdGenerator/UuidGenerator.php	UuidGenerator	49	ported	crates/doctrine-bridge/src/id_generator/uuid_generator.rs
 ManagerRegistry.php	ManagerRegistry	70	ported	crates/doctrine-bridge/src/manager_registry.rs
 Messenger/AbstractDoctrineMiddleware.php	AbstractDoctrineMiddleware	25	pending	
 Messenger/DoctrineClearEntityManagerWorkerSubscriber.php	DoctrineClearEntityManagerWorkerSubscriber	33	pending	

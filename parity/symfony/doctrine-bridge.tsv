@@ -201,11 +201,11 @@ Tests/Form/Type/EntityTypeTest.php	EntityTypeTest::testUidFormatBase58WithUuid	p
 Tests/Form/Type/EntityTypeTest.php	EntityTypeTest::testUidFormatDefaultBehavior	ported	crates/doctrine-bridge/tests/form/types/entity_type_uid_test.rs::testUidFormatDefaultBehavior
 Tests/Form/Type/EntityTypeTest.php	EntityTypeTest::testUidFormatRfc4122WithUlid	ported	crates/doctrine-bridge/tests/form/types/entity_type_uid_test.rs::testUidFormatRfc4122WithUlid
 Tests/Form/Type/EntityTypeTest.php	EntityTypeTest::testWithSameLoaderAndDifferentChoiceValueCallbacks	ported	crates/doctrine-bridge/tests/form/types/entity_type_test.rs::testWithSameLoaderAndDifferentChoiceValueCallbacks
-Tests/IdGenerator/UlidGeneratorTest.php	UlidGeneratorTest::testUlidCanBeGenerated	pending	
-Tests/IdGenerator/UlidGeneratorTest.php	UlidGeneratorTest::testUlidFactory	pending	
-Tests/IdGenerator/UuidGeneratorTest.php	UuidGeneratorTest::testCustomUuidfactory	pending	
-Tests/IdGenerator/UuidGeneratorTest.php	UuidGeneratorTest::testUuidCanBeGenerated	pending	
-Tests/IdGenerator/UuidGeneratorTest.php	UuidGeneratorTest::testUuidfactory	pending	
+Tests/IdGenerator/UlidGeneratorTest.php	UlidGeneratorTest::testUlidCanBeGenerated	ported	crates/doctrine-bridge/tests/id_generator/ulid_generator_test.rs::testUlidCanBeGenerated
+Tests/IdGenerator/UlidGeneratorTest.php	UlidGeneratorTest::testUlidFactory	ported	crates/doctrine-bridge/tests/id_generator/ulid_generator_test.rs::testUlidFactory
+Tests/IdGenerator/UuidGeneratorTest.php	UuidGeneratorTest::testCustomUuidfactory	ported	crates/doctrine-bridge/tests/id_generator/uuid_generator_test.rs::testCustomUuidfactory
+Tests/IdGenerator/UuidGeneratorTest.php	UuidGeneratorTest::testUuidCanBeGenerated	ported	crates/doctrine-bridge/tests/id_generator/uuid_generator_test.rs::testUuidCanBeGenerated
+Tests/IdGenerator/UuidGeneratorTest.php	UuidGeneratorTest::testUuidfactory	ported	crates/doctrine-bridge/tests/id_generator/uuid_generator_test.rs::testUuidfactory
 Tests/ManagerRegistryTest.php	ManagerRegistryTest::testResetNonLazyService	pending	
 Tests/ManagerRegistryTest.php	ManagerRegistryTest::testResetService	pending	
 Tests/ManagerRegistryTest.php	ManagerRegistryTest::testResetServiceWillNotNestFurtherLazyServicesWithinEachOther	pending	

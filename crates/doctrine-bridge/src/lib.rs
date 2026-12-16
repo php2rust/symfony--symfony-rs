@@ -10,6 +10,7 @@ pub mod container_aware_event_manager;
 pub mod dependency_injection;
 pub mod entity_property_writer;
 pub mod form;
+pub mod id_generator;
 pub mod manager_registry;
 pub mod manager_registry_object;
 pub mod property_info;
