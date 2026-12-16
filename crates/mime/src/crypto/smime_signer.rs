@@ -1,20 +1,18 @@
 //! Port of Symfony\Component\Mime\Crypto\SMimeSigner.
 //!
 //! `openssl_pkcs7_sign()` is OpenSSL's `PKCS7_sign()` and
-//! `SMIME_write_PKCS7()`, called here through the `openssl` crate.
+//! `SMIME_write_PKCS7()`, done in Rust by [`super::pkcs7`].
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
 //! Upstream: symfony/mime Crypto/SMimeSigner.php
 
-use openssl::pkcs7::{Pkcs7, Pkcs7Flags};
-use openssl::pkey::PKey;
-use openssl::stack::Stack;
-use openssl::x509::X509;
 use symfony_finder::fs;
 
+use super::MessageRef;
+use super::der::Certificate;
+use super::pkcs7::{self, NO_START_LINE};
 use super::smime::{convert_message_to_smime_part, file_path, normalize_file_path};
-use super::{MessageRef, openssl_error_string};
 use crate::exception::{Class, Error, Result};
 use crate::message::Message;
 use crate::part::Part;
@@ -34,12 +32,12 @@ pub struct SMimeSigner {
 
 /// Why signing failed: an OpenSSL error, or a step before OpenSSL (which
 /// leaves `openssl_error_string()` empty).
-fn failed(error: Option<&openssl::error::ErrorStack>) -> Error {
+fn failed(error: Option<&str>) -> Error {
     Error::new(
         Class::Runtime,
         format!(
             "Failed to sign S/Mime message. Error: \"{}\".",
-            error.map_or_else(String::new, openssl_error_string)
+            error.unwrap_or_default()
         ),
     )
 }
@@ -91,26 +89,37 @@ impl SMimeSigner {
         let input = body.to_iterable()?.concat();
 
         let read = |path: &str| std::fs::read(file_path(path)).map_err(|_| failed(None));
-        let certificate =
-            X509::from_pem(&read(&self.sign_certificate)?).map_err(|e| failed(Some(&e)))?;
-        let key = PKey::private_key_from_pem_passphrase(
+        let certificate = Certificate::from_pem(&read(&self.sign_certificate)?)
+            .into_iter()
+            .next()
+            .ok_or_else(|| failed(Some(NO_START_LINE)))?;
+        let key = pkcs7::private_key_from_pem(
             &read(&self.sign_private_key)?,
             self.passphrase.as_deref().unwrap_or_default().as_bytes(),
         )
         .map_err(|e| failed(Some(&e)))?;
-        let mut others = Stack::new().map_err(|e| failed(Some(&e)))?;
-        if let Some(path) = &self.extra_certs {
-            let pem = std::fs::read(path).map_err(|_| failed(None))?;
-            for cert in X509::stack_from_pem(&pem).map_err(|e| failed(Some(&e)))? {
-                others.push(cert).map_err(|e| failed(Some(&e)))?;
+        let others = match &self.extra_certs {
+            Some(path) => {
+                let pem = std::fs::read(path).map_err(|_| failed(None))?;
+                let certs = Certificate::from_pem(&pem);
+                if certs.is_empty() {
+                    return Err(failed(Some(NO_START_LINE)));
+                }
+                certs
             }
-        }
-        let flags = Pkcs7Flags::from_bits_retain(
-            i32::try_from(self.sign_options).map_err(|_| failed(None))?,
-        );
-        let output = Pkcs7::sign(&certificate, &key, &others, &input, flags)
-            .and_then(|p7| p7.to_smime(&input, flags))
-            .map_err(|e| failed(Some(&e)))?;
+            None => Vec::new(),
+        };
+        let flags = self.sign_options;
+        let output = pkcs7::sign(
+            &certificate,
+            &key,
+            &others,
+            &input,
+            flags,
+            php_value::clock::time(),
+        )
+        .and_then(|der| pkcs7::smime_write(&der, Some(&input), "signed-data", flags))
+        .map_err(|e| failed(Some(&e)))?;
 
         let part = convert_message_to_smime_part(&output, "multipart", "signed")?;
         Ok(Message::new(

@@ -7,14 +7,10 @@
 //!
 //! Upstream: symfony/mime Crypto/SMimeEncrypter.php
 
-use openssl::nid::Nid;
-use openssl::pkcs7::{Pkcs7, Pkcs7Flags};
-use openssl::stack::Stack;
-use openssl::symm::Cipher;
-use openssl::x509::X509;
-
+use super::MessageRef;
+use super::der::Certificate;
+use super::pkcs7::{self, Cipher, NO_START_LINE};
 use super::smime::{convert_message_to_smime_part, file_path, normalize_file_path};
-use super::{MessageRef, openssl_error_string};
 use crate::exception::{Class, Error, Result};
 use crate::message::Message;
 use crate::part::Part;
@@ -31,28 +27,27 @@ pub const OPENSSL_CIPHER_AES_256_CBC: i64 = 7;
 
 /// The cipher of an `OPENSSL_CIPHER_*` constant.
 fn cipher(id: i64) -> Option<Cipher> {
-    let nid = match id {
-        OPENSSL_CIPHER_RC2_40 => Nid::RC2_40_CBC,
-        OPENSSL_CIPHER_RC2_128 => Nid::RC2_CBC,
-        OPENSSL_CIPHER_RC2_64 => Nid::RC2_64_CBC,
-        OPENSSL_CIPHER_DES => Nid::DES_CBC,
-        OPENSSL_CIPHER_3DES => Nid::DES_EDE3_CBC,
-        OPENSSL_CIPHER_AES_128_CBC => Nid::AES_128_CBC,
-        OPENSSL_CIPHER_AES_192_CBC => Nid::AES_192_CBC,
-        OPENSSL_CIPHER_AES_256_CBC => Nid::AES_256_CBC,
+    Some(match id {
+        OPENSSL_CIPHER_RC2_40 => Cipher::Rc2_40,
+        OPENSSL_CIPHER_RC2_128 => Cipher::Rc2_128,
+        OPENSSL_CIPHER_RC2_64 => Cipher::Rc2_64,
+        OPENSSL_CIPHER_DES => Cipher::Des,
+        OPENSSL_CIPHER_3DES => Cipher::Des3,
+        OPENSSL_CIPHER_AES_128_CBC => Cipher::Aes128,
+        OPENSSL_CIPHER_AES_192_CBC => Cipher::Aes192,
+        OPENSSL_CIPHER_AES_256_CBC => Cipher::Aes256,
         _ => return None,
-    };
-    Cipher::from_nid(nid)
+    })
 }
 
 /// Why encryption failed: an OpenSSL error, or a step before OpenSSL
 /// (which leaves `openssl_error_string()` empty).
-fn failed(error: Option<&openssl::error::ErrorStack>) -> Error {
+fn failed(error: Option<&str>) -> Error {
     Error::new(
         Class::Runtime,
         format!(
             "Failed to encrypt S/Mime message. Error: \"{}\".",
-            error.map_or_else(String::new, openssl_error_string)
+            error.unwrap_or_default()
         ),
     )
 }
@@ -97,15 +92,18 @@ impl SMimeEncrypter {
         let message = message.into();
         let input = message.to_iterable()?.concat();
 
-        let mut certs = Stack::new().map_err(|e| failed(Some(&e)))?;
+        let mut certs = Vec::with_capacity(self.certs.len());
         for path in &self.certs {
             let pem = std::fs::read(file_path(path)).map_err(|_| failed(None))?;
-            let cert = X509::from_pem(&pem).map_err(|e| failed(Some(&e)))?;
-            certs.push(cert).map_err(|e| failed(Some(&e)))?;
+            let cert = Certificate::from_pem(&pem)
+                .into_iter()
+                .next()
+                .ok_or_else(|| failed(Some(NO_START_LINE)))?;
+            certs.push(cert);
         }
         let cipher = cipher(self.cipher).ok_or_else(|| failed(None))?;
-        let output = Pkcs7::encrypt(&certs, &input, cipher, Pkcs7Flags::empty())
-            .and_then(|p7| p7.to_smime(&input, Pkcs7Flags::empty()))
+        let output = pkcs7::encrypt(&certs, &input, cipher, 0)
+            .and_then(|der| pkcs7::smime_write(&der, Some(&input), "enveloped-data", 0))
             .map_err(|e| failed(Some(&e)))?;
 
         let mut part = convert_message_to_smime_part(&output, "application", "pkcs7-mime")?;
