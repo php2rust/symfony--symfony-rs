@@ -81,6 +81,29 @@ pub fn sha256(data: &[u8]) -> Vec<u8> {
     Sha256::digest(data).to_vec()
 }
 
+/// `hash('sha256', $data)`: lower-case hex.
+pub fn sha256_hex(data: &[u8]) -> String {
+    sha256(data).iter().fold(String::new(), |mut out, b| {
+        use std::fmt::Write as _;
+        let _ = write!(out, "{b:02x}");
+        out
+    })
+}
+
+/// `time()`: the Unix time in seconds.
+pub fn time() -> i64 {
+    std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map_or(0, |d| i64::try_from(d.as_secs()).unwrap_or(i64::MAX))
+}
+
+/// A float as PHP's string conversion writes it (`10`, `0.1`).
+pub fn float_to_string(value: f64) -> String {
+    php_value::Value::Float(value)
+        .to_php_string()
+        .map_or_else(String::new, |s| s.to_string_lossy().into_owned())
+}
+
 /// `base64_encode($bytes)`.
 pub fn base64_encode(bytes: &[u8]) -> String {
     php_value::base64::encode(bytes)

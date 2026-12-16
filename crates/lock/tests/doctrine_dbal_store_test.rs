@@ -1,0 +1,613 @@
+//! Upstream: symfony/lock Tests/Store/DoctrineDbalStoreTest.php
+//!
+//! The tests run one at a time on one SQLite file (`self::$dbFile`), as
+//! PHPUnit runs them. The PostgreSQL tests skip without `POSTGRES_HOST`.
+//! `testAbortAfterExpiration` is skipped upstream. The MySQL daylight
+//! saving time test is not ported (no `pdo_mysql` here).
+//!
+//! The PHPUnit doubles of `Connection` are connections with
+//! [`ConnectionOverrides`]: the statements, the transaction state and the
+//! platform come from the double. The platform stubs answer
+//! `getCreateTablesSQL()` with `['create sql stmt']`.
+
+use std::collections::VecDeque;
+use std::sync::{Arc, Mutex, MutexGuard, OnceLock};
+
+use php_value::{PhpArray, PhpString, Value};
+use php2rust_doctrine_dbal::driver::BoxFuture;
+use php2rust_doctrine_dbal::platforms::AbstractPlatform;
+use php2rust_doctrine_dbal::schema::{DefaultSchemaManagerFactory, Schema, Table};
+use php2rust_doctrine_dbal::{
+    Configuration, Connection, ConnectionOverrides, DriverManager, Exception as DbalException,
+    ParameterTypes, TransactionIsolationLevel,
+};
+use symfony_lock::Key;
+use symfony_lock::pdo::{Pdo, PdoInterface as _};
+use symfony_lock::persisting_store_interface::PersistingStoreInterface as _;
+use symfony_lock::store::database_table_trait::TableOptions;
+use symfony_lock::store::doctrine_dbal_store::{DbalConnOrUrl, DoctrineDbalStore};
+
+use crate::abstract_redis_store_test_case::uniqid;
+use crate::database_support::{self as db, class_guard};
+use crate::support::method;
+use crate::{abstract_store_test_case as base, expiring_store_test_trait as expiring};
+
+const CLASS: &str = "Symfony\\Component\\Lock\\Tests\\Store\\DoctrineDbalStoreTest";
+
+/// `getClockDelay()`.
+const CLOCK_DELAY: i32 = 1_000_000;
+
+/// `TableNotFoundException::class`.
+const TABLE_NOT_FOUND: &str = "Doctrine\\DBAL\\Exception\\TableNotFoundException";
+
+/// `__METHOD__` of a test of this class.
+fn test_method(name: &str) -> String {
+    method("Store\\DoctrineDbalStoreTest", name)
+}
+
+/// Runs a call of the DBAL port, which finishes when it is first polled.
+fn poll<F: std::future::Future>(future: F) -> F::Output {
+    match std::pin::pin!(future)
+        .as_mut()
+        .poll(&mut std::task::Context::from_waker(std::task::Waker::noop()))
+    {
+        std::task::Poll::Ready(output) => output,
+        std::task::Poll::Pending => panic!("the DBAL call did not finish at once"),
+    }
+}
+
+/// `$config` with `DefaultSchemaManagerFactory`.
+fn dbal_config() -> Configuration {
+    let mut config = Configuration::new();
+    config.set_schema_manager_factory(Arc::new(DefaultSchemaManagerFactory));
+    config
+}
+
+/// `['driver' => 'pdo_sqlite', 'path' => $path]`.
+fn sqlite_params(path: &str) -> PhpArray {
+    let mut params = PhpArray::new();
+    params.insert("driver", Value::from("pdo_sqlite"));
+    params.insert("path", Value::from(path));
+    params
+}
+
+/// `new DoctrineDbalStore(DriverManager::getConnection(['driver' =>
+/// 'pdo_sqlite', 'path' => $path], $config))`.
+fn sqlite_store(path: &str) -> DoctrineDbalStore {
+    let conn = DriverManager::get_connection(sqlite_params(path), Some(dbal_config())).unwrap();
+    DoctrineDbalStore::with_connection(DbalConnOrUrl::Connection(Arc::new(conn))).unwrap()
+}
+
+/// `self::$dbFile`, made and given its table by `setUpBeforeClass()`.
+fn db_file() -> &'static str {
+    static FILE: OnceLock<String> = OnceLock::new();
+    FILE.get_or_init(|| {
+        let file = db::tempnam("sf_sqlite_lock");
+        sqlite_store(&file).create_table().unwrap();
+        file
+    })
+}
+
+/// The tests of the class, one at a time.
+fn setup() -> MutexGuard<'static, ()> {
+    static GUARD: Mutex<()> = Mutex::new(());
+    class_guard(&GUARD)
+}
+
+/// `getStore()`.
+fn get_store() -> DoctrineDbalStore {
+    sqlite_store(db_file())
+}
+
+#[test]
+fn testSave() {
+    let _guard = setup();
+    base::save(&get_store(), CLASS);
+}
+
+#[test]
+fn testSaveWithDifferentResources() {
+    let _guard = setup();
+    base::save_with_different_resources(&get_store(), CLASS);
+}
+
+#[test]
+fn testSaveWithDifferentKeysOnSameResources() {
+    let _guard = setup();
+    base::save_with_different_keys_on_same_resources(&get_store(), CLASS);
+}
+
+#[test]
+fn testSaveTwice() {
+    let _guard = setup();
+    base::save_twice(&get_store(), CLASS);
+}
+
+#[test]
+fn testDeleteIsolated() {
+    let _guard = setup();
+    base::delete_isolated(&get_store(), CLASS);
+}
+
+#[test]
+fn testExpiration() {
+    let _guard = setup();
+    expiring::expiration(&get_store(), CLOCK_DELAY);
+}
+
+#[test]
+fn testRefreshLock() {
+    let _guard = setup();
+    expiring::refresh_lock(&get_store(), CLOCK_DELAY);
+}
+
+#[test]
+fn testSetExpiration() {
+    let _guard = setup();
+    expiring::set_expiration(&get_store());
+}
+
+#[test]
+fn testExpiredLockCleaned() {
+    let _guard = setup();
+    expiring::expired_lock_cleaned(&get_store(), CLASS);
+}
+
+/// `provideDsnWithSQLite()`: two files, and memory.
+#[test]
+fn testDsnWithSQLite() {
+    let db_file = db::tempnam("sf_sqlite_cache");
+    let cases = [
+        (
+            format!("sqlite://localhost/{db_file}1"),
+            Some(format!("{db_file}1")),
+        ),
+        (
+            format!("sqlite3:///{db_file}3"),
+            Some(format!("{db_file}3")),
+        ),
+        ("sqlite://localhost/:memory:".to_owned(), None),
+    ];
+    for (dsn, file) in cases {
+        let key = Key::new(test_method("testDsnWithSQLite"));
+        let result = DoctrineDbalStore::with_connection(DbalConnOrUrl::Url(dsn.clone()))
+            .and_then(|store| store.save(&key).and_then(|()| store.exists(&key)));
+        if let Some(file) = file {
+            let _ = std::fs::remove_file(file);
+        }
+        assert!(result.unwrap(), "{dsn}");
+    }
+    let _ = std::fs::remove_file(db_file);
+}
+
+#[test]
+fn testDsnWithPostgreSQL() {
+    let Some(host) = db::postgres_host() else {
+        return;
+    };
+    let _guard = db::postgres_guard();
+
+    let key = Key::new(test_method("testDsnWithPostgreSQL"));
+    let result = DoctrineDbalStore::with_connection(DbalConnOrUrl::Url(format!(
+        "pgsql://postgres:password@{host}"
+    )))
+    .and_then(|store| store.save(&key).and_then(|()| store.exists(&key)));
+
+    let pdo = Pdo::new(
+        &format!("pgsql:host={host};user=postgres;password=password"),
+        None,
+        None,
+    )
+    .unwrap();
+    pdo.exec("DROP TABLE IF EXISTS lock_keys").unwrap();
+    assert!(result.unwrap());
+}
+
+/// `DriverManager::getConnection(['driver' => 'pdo_pgsql', 'host' =>
+/// $host, 'user' => 'postgres', 'password' => 'password'], $config)`.
+fn postgres_connection(host: &str) -> Arc<Connection> {
+    let mut params = PhpArray::new();
+    params.insert("driver", Value::from("pdo_pgsql"));
+    params.insert("host", Value::from(host));
+    params.insert("user", Value::from("postgres"));
+    params.insert("password", Value::from("password"));
+    Arc::new(DriverManager::get_connection(params, Some(dbal_config())).unwrap())
+}
+
+/// The `finally` block of the PostgreSQL tests, run when the test ends or
+/// fails: roll back, and drop the table.
+struct PostgresFinally<'a>(&'a Connection);
+
+impl Drop for PostgresFinally<'_> {
+    fn drop(&mut self) {
+        if self.0.is_transaction_active() {
+            let _ = poll(self.0.roll_back());
+        }
+        let _ = poll(self.0.execute_statement(
+            "DROP TABLE IF EXISTS lock_keys",
+            &PhpArray::new(),
+            &ParameterTypes::new(),
+        ));
+    }
+}
+
+#[test]
+fn testSaveDoesNotAbortSurroundingPostgresTransactionOnLockContention() {
+    let Some(host) = db::postgres_host() else {
+        return;
+    };
+    let _guard = db::postgres_guard();
+
+    let conn = postgres_connection(&host);
+    let resource = uniqid(&test_method(
+        "testSaveDoesNotAbortSurroundingPostgresTransactionOnLockContention",
+    ));
+
+    let run = || {
+        let store =
+            DoctrineDbalStore::with_connection(DbalConnOrUrl::Connection(Arc::clone(&conn)))
+                .unwrap();
+        store.create_table().unwrap();
+
+        let owner = Key::new(&resource);
+        store.save(&owner).unwrap();
+
+        poll(conn.begin_transaction()).unwrap();
+
+        let contender = Key::new(&resource);
+        let e = store
+            .save(&contender)
+            .expect_err("LockConflictedException was expected.");
+        assert!(e.is_conflicted(), "{e:?}");
+
+        assert_eq!(
+            Some(Value::from("alive")),
+            poll(conn.fetch_one("SELECT 'alive'", &PhpArray::new(), &ParameterTypes::new()))
+                .unwrap(),
+            "The surrounding transaction must remain usable after a lock conflict."
+        );
+        poll(conn.roll_back()).unwrap();
+    };
+    let _finally = PostgresFinally(&conn);
+    run();
+}
+
+#[test]
+fn testSavePostgresRefreshesSameKeyInsideTransaction() {
+    let Some(host) = db::postgres_host() else {
+        return;
+    };
+    let _guard = db::postgres_guard();
+
+    let conn = postgres_connection(&host);
+
+    let run = || {
+        let store =
+            DoctrineDbalStore::with_connection(DbalConnOrUrl::Connection(Arc::clone(&conn)))
+                .unwrap();
+        store.create_table().unwrap();
+
+        let key = Key::new(uniqid(&test_method(
+            "testSavePostgresRefreshesSameKeyInsideTransaction",
+        )));
+        store.save(&key).unwrap();
+
+        poll(conn.begin_transaction()).unwrap();
+        store.save(&key).unwrap();
+        assert!(store.exists(&key).unwrap());
+        poll(conn.roll_back()).unwrap();
+    };
+    let _finally = PostgresFinally(&conn);
+    run();
+}
+
+/// `createStub($platform)`: a subclass of the platform with
+/// `getCreateTablesSQL()` giving `['create sql stmt']`. The methods
+/// `AbstractPlatform` declares abstract answer as a PHPUnit stub answers
+/// an unconfigured call (an empty string).
+struct PlatformStub {
+    class: &'static str,
+}
+
+macro_rules! declarations {
+    ($($name:ident),*) => {
+        $(
+            fn $name(&self, _column: &PhpArray) -> Result<PhpString, DbalException> {
+                Ok(PhpString::from(""))
+            }
+        )*
+    };
+}
+
+impl AbstractPlatform for PlatformStub {
+    fn class(&self) -> &str {
+        self.class
+    }
+
+    declarations!(
+        get_boolean_type_declaration_sql,
+        get_integer_type_declaration_sql,
+        get_big_int_type_declaration_sql,
+        get_small_int_type_declaration_sql,
+        get_clob_type_declaration_sql,
+        get_blob_type_declaration_sql,
+        get_date_time_type_declaration_sql,
+        get_date_type_declaration_sql,
+        get_time_type_declaration_sql
+    );
+
+    fn get_current_database_expression(&self) -> Result<String, DbalException> {
+        Ok(String::new())
+    }
+
+    fn get_set_transaction_isolation_sql(
+        &self,
+        _level: TransactionIsolationLevel,
+    ) -> Result<String, DbalException> {
+        Ok(String::new())
+    }
+
+    fn get_create_tables_sql(&self, _tables: &[Table]) -> Result<Vec<String>, DbalException> {
+        Ok(vec!["create sql stmt".to_owned()])
+    }
+}
+
+/// `createStub(PostgreSQLPlatform::class)` and the other platforms, named
+/// as the subclass of the platform that PHPUnit makes.
+const POSTGRESQL: &str = "PostgreSQLPlatform_Stub";
+const SQLITE: &str = "SQLitePlatform_Stub";
+const SQLSERVER: &str = "SQLServerPlatform_Stub";
+const ORACLE: &str = "OraclePlatform_Stub";
+const ABSTRACT: &str = "AbstractPlatform_Stub";
+
+/// What a call of the mock's `executeStatement()` checks and gives.
+enum Expect {
+    /// `$this->stringContains($text)`.
+    Contains(&'static str),
+    /// `$this->matches($text)`.
+    Matches(&'static str),
+}
+
+/// What the call gives: rows, or the exception it throws.
+enum Return {
+    Rows(i64),
+    Throw(&'static str),
+}
+
+/// `createMock(Connection::class)`: `executeStatement()` takes its
+/// `$series` in order (then gives 1), `isTransactionActive()` gives the
+/// value, and `getDatabasePlatform()` the stub. It counts the calls.
+struct ConnectionMock {
+    series: Mutex<VecDeque<(Expect, Return)>>,
+    statements: Mutex<Vec<String>>,
+    transaction_active: bool,
+    platform: PlatformStub,
+    platform_calls: Mutex<usize>,
+}
+
+impl ConnectionMock {
+    fn new(
+        series: Vec<(Expect, Return)>,
+        transaction_active: bool,
+        platform: &'static str,
+    ) -> Arc<Self> {
+        Arc::new(Self {
+            series: Mutex::new(series.into()),
+            statements: Mutex::new(Vec::new()),
+            transaction_active,
+            platform: PlatformStub { class: platform },
+            platform_calls: Mutex::new(0),
+        })
+    }
+
+    /// `new DoctrineDbalStore($conn, [], $gcProbability)` over the mock.
+    fn store(self: &Arc<Self>, gc_probability: f64) -> DoctrineDbalStore {
+        let conn = Connection::with_overrides(
+            sqlite_params(":memory:"),
+            Arc::new(php2rust_doctrine_dbal::driver::pdo_sqlite::Driver),
+            None,
+            Arc::clone(self) as Arc<dyn ConnectionOverrides>,
+        );
+        DoctrineDbalStore::new(
+            DbalConnOrUrl::Connection(Arc::new(conn)),
+            TableOptions::default(),
+            gc_probability,
+            300,
+        )
+        .unwrap()
+    }
+
+    fn statements(&self) -> Vec<String> {
+        self.statements.lock().unwrap().clone()
+    }
+}
+
+impl ConnectionOverrides for ConnectionMock {
+    fn execute_statement<'a>(
+        &'a self,
+        _connection: &'a Connection,
+        sql: &'a str,
+        _params: &'a PhpArray,
+        _types: &'a ParameterTypes,
+    ) -> Option<BoxFuture<'a, Result<i64, DbalException>>> {
+        self.statements.lock().unwrap().push(sql.to_owned());
+        let next = self.series.lock().unwrap().pop_front();
+        let result = match next {
+            Some((expect, ret)) => {
+                match expect {
+                    Expect::Contains(text) => assert!(sql.contains(text), "{sql}"),
+                    Expect::Matches(text) => assert_eq!(text, sql),
+                }
+                match ret {
+                    Return::Rows(rows) => Ok(rows),
+                    Return::Throw(class) => Err(DbalException::new(class, "")),
+                }
+            }
+            None => Ok(1),
+        };
+        Some(Box::pin(async move { result }))
+    }
+
+    fn get_database_platform<'a>(
+        &'a self,
+        _connection: &'a Connection,
+    ) -> Option<
+        BoxFuture<'a, Result<&'a (dyn AbstractPlatform + Send + Sync + 'static), DbalException>>,
+    > {
+        *self.platform_calls.lock().unwrap() += 1;
+        let platform: &(dyn AbstractPlatform + Send + Sync + 'static) = &self.platform;
+        Some(Box::pin(async move { Ok(platform) }))
+    }
+
+    fn is_transaction_active(&self, _connection: &Connection) -> Option<bool> {
+        Some(self.transaction_active)
+    }
+}
+
+/// The `$series` of the table creation tests: a `TableNotFoundException`
+/// on the INSERT, the CREATE, and the INSERT again.
+fn create_series() -> Vec<(Expect, Return)> {
+    vec![
+        (
+            Expect::Contains("INSERT INTO"),
+            Return::Throw(TABLE_NOT_FOUND),
+        ),
+        (Expect::Matches("create sql stmt"), Return::Rows(1)),
+        (Expect::Contains("INSERT INTO"), Return::Rows(1)),
+    ]
+}
+
+/// `providePlatforms()`.
+#[test]
+fn testCreatesTableInTransaction() {
+    for platform in [POSTGRESQL, SQLITE, SQLSERVER] {
+        let conn = ConnectionMock::new(create_series(), true, platform);
+        let store = conn.store(0.01);
+
+        let key = Key::new(test_method("testCreatesTableInTransaction"));
+        store.save(&key).unwrap();
+
+        assert!(
+            conn.statements().len() >= 3,
+            "{platform}: {:?}",
+            conn.statements()
+        );
+        assert!(conn.series.lock().unwrap().is_empty(), "{platform}");
+    }
+}
+
+#[test]
+fn testTableCreationInTransactionNotSupported() {
+    let conn = ConnectionMock::new(
+        vec![
+            (
+                Expect::Contains("INSERT INTO"),
+                Return::Throw(TABLE_NOT_FOUND),
+            ),
+            (Expect::Contains("INSERT INTO"), Return::Rows(1)),
+        ],
+        true,
+        ABSTRACT,
+    );
+    let store = conn.store(0.01);
+
+    let key = Key::new(test_method("testTableCreationInTransactionNotSupported"));
+    store.save(&key).unwrap();
+
+    assert!(conn.statements().len() >= 2, "{:?}", conn.statements());
+    assert!(conn.series.lock().unwrap().is_empty());
+    assert!(*conn.platform_calls.lock().unwrap() >= 2);
+}
+
+#[test]
+fn testCreatesTableOutsideTransaction() {
+    let conn = ConnectionMock::new(create_series(), false, ABSTRACT);
+    let store = conn.store(0.01);
+
+    let key = Key::new(test_method("testCreatesTableOutsideTransaction"));
+    store.save(&key).unwrap();
+
+    assert!(conn.statements().len() >= 3, "{:?}", conn.statements());
+    assert!(conn.series.lock().unwrap().is_empty());
+}
+
+/// PHP's check is that the DSN is not in the exception's trace; a Rust
+/// error has no trace, so the check is on the error itself.
+#[test]
+fn testDsnIsNotExposedInTrace() {
+    let e = DoctrineDbalStore::new(
+        DbalConnOrUrl::Url("pgsql://user:s3cr3t@localhost/db".to_owned()),
+        TableOptions::default(),
+        2.0,
+        300,
+    )
+    .expect_err("An exception should have been thrown.");
+    assert!(
+        e.is_a("Symfony\\Component\\Lock\\Exception\\InvalidArgumentException"),
+        "{e:?}"
+    );
+    assert!(!format!("{e:?}").contains("s3cr3t"), "{e:?}");
+}
+
+/// `createStub(Connection::class)`: a connection the test never uses.
+fn connection_stub() -> DoctrineDbalStore {
+    ConnectionMock::new(Vec::new(), false, ABSTRACT).store(0.01)
+}
+
+/// `new Schema()`.
+fn empty_schema() -> Schema {
+    Schema::new(Vec::new(), Vec::new(), None, &[]).unwrap()
+}
+
+#[test]
+fn testConfigureSchemaDifferentDatabase() {
+    let dbal_store = connection_stub();
+    let schema = dbal_store
+        .configure_schema(empty_schema(), |_| false)
+        .unwrap();
+    assert!(!schema.has_table("lock_keys"));
+}
+
+#[test]
+fn testConfigureSchemaSameDatabase() {
+    let dbal_store = connection_stub();
+    let schema = dbal_store
+        .configure_schema(empty_schema(), |_| true)
+        .unwrap();
+    assert!(schema.has_table("lock_keys"));
+}
+
+#[test]
+fn testConfigureSchemaTableExists() {
+    let schema = empty_schema()
+        .edit()
+        .add_table(Table::new("lock_keys").unwrap())
+        .create()
+        .unwrap();
+
+    let dbal_store = connection_stub();
+    let schema = dbal_store.configure_schema(schema, |_| true).unwrap();
+    let table = schema.get_table("lock_keys").unwrap();
+    assert!(
+        table.get_columns().is_empty(),
+        "The table was not overwritten"
+    );
+}
+
+#[test]
+fn testOracleClockCountsTheTimeOfDayOnce() {
+    let conn = ConnectionMock::new(Vec::new(), false, ORACLE);
+    let store = conn.store(0.0);
+    store
+        .save(&Key::new(test_method(
+            "testOracleClockCountsTheTimeOfDayOnce",
+        )))
+        .unwrap();
+
+    let statements = conn.statements();
+    assert_eq!(1, statements.len(), "{statements:?}");
+    assert!(
+        statements[0].contains("VALUES (?, ?, (TRUNC(systimestamp AT TIME ZONE 'UTC', 'MI') - DATE '1970-01-01') * 86400 + EXTRACT(SECOND FROM systimestamp) + 300)"),
+        "{statements:?}"
+    );
+}
