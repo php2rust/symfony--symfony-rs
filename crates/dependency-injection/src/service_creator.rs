@@ -466,9 +466,16 @@ pub fn new_instance_without_constructor(reflected: &ClassMetadata) -> Value {
 }
 
 /// `$service->$name = $value`.
-pub fn set_property(service: &Value, name: &str, value: Value) -> Result<()> {
+pub fn set_property(
+    classes: &ClassRegistry,
+    service: &Value,
+    name: &str,
+    value: Value,
+) -> Result<()> {
     match crate::object::downcast::<ServiceObject>(service) {
         Some(object) => {
+            let value =
+                crate::typed_property::coerce_property_value(classes, object.class(), name, value)?;
             object.set_property(name, value);
             Ok(())
         }

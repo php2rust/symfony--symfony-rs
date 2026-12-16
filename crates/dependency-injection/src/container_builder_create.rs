@@ -322,6 +322,7 @@ impl ContainerBuilder {
         {
             for (name, value) in properties.iter() {
                 set_property(
+                    &self.classes,
                     &service,
                     &String::from_utf8_lossy(&name.bytes()),
                     value.clone(),

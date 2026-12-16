@@ -65,7 +65,7 @@ use symfony_dependency_injection::argument::{
 };
 use symfony_dependency_injection::class_metadata::{
     AttributeMetadata, ClassKind, ClassMetadata, ClassRegistry, FunctionMetadata, Implementation,
-    MethodMetadata, ParameterMetadata, Reflector,
+    MethodMetadata, ParameterMetadata, PropertyMetadata, Reflector,
 };
 use symfony_dependency_injection::closure::Closure;
 use symfony_dependency_injection::compiler::{CompilerPassInterface, Pass, PassType};
@@ -2289,7 +2289,13 @@ fn create_fixtures(statics: &Arc<Statics>) -> Arc<ClassRegistry> {
             .with_method(static_method("failToConfigure", move |_| {
                 attempts_static.attempts.fetch_add(1, Ordering::SeqCst);
                 Err(runtime_exception("Configuration failed."))
-            })),
+            }))
+            .with_property(PropertyMetadata {
+                name: "count".to_owned(),
+                type_: Some("int".to_owned()),
+                default: Some(Value::from(0)),
+                ..PropertyMetadata::default()
+            }),
     );
     registry.add_class(
         ClassMetadata::class(&format!("{TESTS_NS}WitherFailingSetup"))
@@ -2915,6 +2921,28 @@ fn testGetEvictsSharedServiceWhenMethodCallFails() {
     );
 
     assert_eq!(2, statics.attempts.load(Ordering::SeqCst));
+}
+
+#[test]
+fn testGetEvictsSharedServiceWhenPropertyInjectionFails() {
+    let (mut builder, _) = creating_builder();
+    builder
+        .register("foo", Some(&format!("{TESTS_NS}FailingSetupService")))
+        .unwrap()
+        .set_property("count", "not-a-number");
+
+    let first = get_err(&mut builder, "foo");
+    assert_eq!(
+        "TypeError",
+        first.class(),
+        "->get() should throw when injecting a property fails"
+    );
+    let second = get_err(&mut builder, "foo");
+    assert_eq!(
+        "TypeError",
+        second.class(),
+        "->get() should throw again instead of returning a partially-configured service"
+    );
 }
 
 #[test]

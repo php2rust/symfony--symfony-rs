@@ -56,6 +56,7 @@ pub mod service_methods_subscriber;
 pub mod service_object;
 pub mod services_resetter;
 pub mod tagged_container_interface;
+pub mod typed_property;
 
 pub use alias::{Alias, Deprecation};
 pub use class_metadata::{ClassMetadata, ClassRegistry};
