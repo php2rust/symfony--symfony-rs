@@ -2,9 +2,9 @@
 //!
 //! `validConnections` yields only the connections whose class or
 //! extension is present; in this port that is the DSNs of the stores
-//! that need no server: `in-memory`, `flock`, `flock://<dir>` and `null`
-//! (no `\Redis`, `\Memcached`, `\PDO`, Doctrine DBAL, `DynamoDB` or
-//! ext-sysvsem). `new \Predis\Client()` has no counterpart.
+//! that need no server (`in-memory`, `flock`, `flock://<dir>`, `null`),
+//! the Redis DSNs and connections, the PDO DSNs and the Doctrine URLs (no
+//! `\Memcached`, `DynamoDB` or ext-sysvsem). None of them connects.
 
 use std::sync::Arc;
 
@@ -13,7 +13,10 @@ use symfony_cache::php_redis::Redis;
 use symfony_cache::redis_trait::RedisConnection;
 use symfony_lock::php;
 use symfony_lock::store::store_factory::Connection;
-use symfony_lock::store::{StoreFactory, flock_store, in_memory_store, null_store, redis_store};
+use symfony_lock::store::{
+    StoreFactory, doctrine_dbal_postgre_sql_store, doctrine_dbal_store, flock_store,
+    in_memory_store, null_store, pdo_store, postgre_sql_store, redis_store,
+};
 
 #[test]
 fn testCreateStore() {
@@ -42,6 +45,53 @@ fn testCreateStore() {
     for connection in valid_connections {
         let store = StoreFactory::create_store(connection).unwrap();
         assert_eq!(redis_store::CLASS, store.debug_type(), "{connection}");
+    }
+
+    // `class_exists(\PDO::class)`.
+    let valid_connections = [
+        ("sqlite:/tmp/sqlite.db", pdo_store::CLASS),
+        ("sqlite::memory:", pdo_store::CLASS),
+        ("mysql:host=localhost;dbname=test;", pdo_store::CLASS),
+        ("pgsql:host=localhost;dbname=test;", pdo_store::CLASS),
+        (
+            "pgsql+advisory:host=localhost;dbname=test;",
+            postgre_sql_store::CLASS,
+        ),
+        ("oci:host=localhost;dbname=test;", pdo_store::CLASS),
+        ("sqlsrv:server=localhost;Database=test", pdo_store::CLASS),
+    ];
+    for (connection, expected_store_class) in valid_connections {
+        let store = StoreFactory::create_store(connection).unwrap();
+        assert_eq!(expected_store_class, store.debug_type(), "{connection}");
+    }
+
+    // `class_exists(Connection::class)`.
+    let valid_connections = [
+        ("mysql://server.com/test", doctrine_dbal_store::CLASS),
+        ("mysql2://server.com/test", doctrine_dbal_store::CLASS),
+        ("pgsql://server.com/test", doctrine_dbal_store::CLASS),
+        ("postgres://server.com/test", doctrine_dbal_store::CLASS),
+        ("postgresql://server.com/test", doctrine_dbal_store::CLASS),
+        ("sqlite:///tmp/test", doctrine_dbal_store::CLASS),
+        ("sqlite3:///tmp/test", doctrine_dbal_store::CLASS),
+        ("oci8://server.com/test", doctrine_dbal_store::CLASS),
+        ("mssql://server.com/test", doctrine_dbal_store::CLASS),
+        (
+            "pgsql+advisory://server.com/test",
+            doctrine_dbal_postgre_sql_store::CLASS,
+        ),
+        (
+            "postgres+advisory://server.com/test",
+            doctrine_dbal_postgre_sql_store::CLASS,
+        ),
+        (
+            "postgresql+advisory://server.com/test",
+            doctrine_dbal_postgre_sql_store::CLASS,
+        ),
+    ];
+    for (connection, expected_store_class) in valid_connections {
+        let store = StoreFactory::create_store(connection).unwrap();
+        assert_eq!(expected_store_class, store.debug_type(), "{connection}");
     }
 
     // The connection objects: `new \Redis()` and `new \Predis\Client()`.

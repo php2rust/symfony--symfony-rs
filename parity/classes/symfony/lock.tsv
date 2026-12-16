@@ -21,7 +21,7 @@ SharedLockInterface.php	SharedLockInterface	7	ported	crates/lock/src/lock_interf
 SharedLockStoreInterface.php	SharedLockStoreInterface	6	ported	crates/lock/src/persisting_store_interface.rs
 Store/CombinedStore.php	CombinedStore	144	ported	crates/lock/src/store/combined_store.rs
 Store/DatabaseTableTrait.php	DatabaseTableTrait	47	ported	crates/lock/src/store/database_table_trait.rs
-Store/DoctrineDbalPostgreSqlStore.php	DoctrineDbalPostgreSqlStore	208	pending	
+Store/DoctrineDbalPostgreSqlStore.php	DoctrineDbalPostgreSqlStore	208	ported	crates/lock/src/store/doctrine_dbal_postgre_sql_store.rs
 Store/DoctrineDbalStore.php	DoctrineDbalStore	230	ported	crates/lock/src/store/doctrine_dbal_store.rs
 Store/ExpiringStoreTrait.php	ExpiringStoreTrait	16	ported	crates/lock/src/store/expiring_store_trait.rs
 Store/FlockStore.php	FlockStore	95	ported	crates/lock/src/store/flock_store.rs
@@ -30,7 +30,7 @@ Store/MemcachedStore.php	MemcachedStore	115	pending
 Store/MongoDbStore.php	MongoDbStore	235	pending	
 Store/NullStore.php	NullStore	25	ported	crates/lock/src/store/null_store.rs
 Store/PdoStore.php	PdoStore	196	ported	crates/lock/src/store/pdo_store.rs
-Store/PostgreSqlStore.php	PostgreSqlStore	203	pending	
+Store/PostgreSqlStore.php	PostgreSqlStore	203	ported	crates/lock/src/store/postgre_sql_store.rs
 Store/RedisStore.php	RedisStore	302	ported	crates/lock/src/store/redis_store.rs
 Store/SemaphoreStore.php	SemaphoreStore	61	ported	crates/lock/src/store/semaphore_store.rs
 Store/StoreFactory.php	StoreFactory	97	ported	crates/lock/src/store/store_factory.rs

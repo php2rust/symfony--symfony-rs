@@ -1,5 +1,5 @@
 //! PHP's `\PDO` and `\PDOStatement`, the part the PDO stores call
-//! (features `pdo` and `postgresql`).
+//! (feature `pdo`).
 //!
 //! [`PdoInterface`] is what `PdoStore` and `PostgreSqlStore` call on a
 //! `\PDO`; [`Pdo`] implements it over the driver-level connections of the

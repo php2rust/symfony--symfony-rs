@@ -3064,12 +3064,14 @@ crates/lock/src/persisting_store_interface.rs	symfony/lock	BlockingSharedLockSto
 crates/lock/src/serializer.rs	symfony/lock	Serializer/LockKeyNormalizer.php	2af660644c6a52d5fbb65b459b55f63c13c37066
 crates/lock/src/store/combined_store.rs	symfony/lock	Store/CombinedStore.php	2af660644c6a52d5fbb65b459b55f63c13c37066
 crates/lock/src/store/database_table_trait.rs	symfony/lock	Store/DatabaseTableTrait.php	2af660644c6a52d5fbb65b459b55f63c13c37066
+crates/lock/src/store/doctrine_dbal_postgre_sql_store.rs	symfony/lock	Store/DoctrineDbalPostgreSqlStore.php	2af660644c6a52d5fbb65b459b55f63c13c37066
 crates/lock/src/store/doctrine_dbal_store.rs	symfony/lock	Store/DoctrineDbalStore.php	2af660644c6a52d5fbb65b459b55f63c13c37066
 crates/lock/src/store/expiring_store_trait.rs	symfony/lock	Store/ExpiringStoreTrait.php	2af660644c6a52d5fbb65b459b55f63c13c37066
 crates/lock/src/store/flock_store.rs	symfony/lock	Store/FlockStore.php	2af660644c6a52d5fbb65b459b55f63c13c37066
 crates/lock/src/store/in_memory_store.rs	symfony/lock	Store/InMemoryStore.php	2af660644c6a52d5fbb65b459b55f63c13c37066
 crates/lock/src/store/null_store.rs	symfony/lock	Store/NullStore.php	2af660644c6a52d5fbb65b459b55f63c13c37066
 crates/lock/src/store/pdo_store.rs	symfony/lock	Store/PdoStore.php	2af660644c6a52d5fbb65b459b55f63c13c37066
+crates/lock/src/store/postgre_sql_store.rs	symfony/lock	Store/PostgreSqlStore.php	2af660644c6a52d5fbb65b459b55f63c13c37066
 crates/lock/src/store/redis_store.rs	symfony/lock	Store/RedisStore.php	2af660644c6a52d5fbb65b459b55f63c13c37066
 crates/lock/src/store/semaphore_store.rs	symfony/lock	Store/SemaphoreStore.php	2af660644c6a52d5fbb65b459b55f63c13c37066
 crates/lock/src/store/store_factory.rs	symfony/lock	Store/StoreFactory.php	2af660644c6a52d5fbb65b459b55f63c13c37066
@@ -3081,6 +3083,7 @@ crates/lock/tests/abstract_store_test_case.rs	symfony/lock	Test/AbstractStoreTes
 crates/lock/tests/blocking_store_test_trait.rs	symfony/lock	Tests/Store/BlockingStoreTestTrait.php	2af660644c6a52d5fbb65b459b55f63c13c37066
 crates/lock/tests/combined_store_test.rs	symfony/lock	Tests/Store/CombinedStoreTest.php	2af660644c6a52d5fbb65b459b55f63c13c37066
 crates/lock/tests/consensus_strategy_test.rs	symfony/lock	Tests/Strategy/ConsensusStrategyTest.php	2af660644c6a52d5fbb65b459b55f63c13c37066
+crates/lock/tests/doctrine_dbal_postgre_sql_store_test.rs	symfony/lock	Tests/Store/DoctrineDbalPostgreSqlStoreTest.php	2af660644c6a52d5fbb65b459b55f63c13c37066
 crates/lock/tests/doctrine_dbal_store_test.rs	symfony/lock	Tests/Store/DoctrineDbalStoreTest.php	2af660644c6a52d5fbb65b459b55f63c13c37066
 crates/lock/tests/expiring_store_test_trait.rs	symfony/lock	Tests/Store/ExpiringStoreTestTrait.php	2af660644c6a52d5fbb65b459b55f63c13c37066
 crates/lock/tests/flock_store_test.rs	symfony/lock	Tests/Store/FlockStoreTest.php	2af660644c6a52d5fbb65b459b55f63c13c37066
@@ -3096,6 +3099,7 @@ crates/lock/tests/lockable_trait_test.rs	symfony/console	Tests/Fixtures/FooLock3
 crates/lock/tests/lockable_trait_test.rs	symfony/console	Tests/Fixtures/FooLock4InvokableCommand.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
 crates/lock/tests/null_store_test.rs	symfony/lock	Tests/Store/NullStoreTest.php	2af660644c6a52d5fbb65b459b55f63c13c37066
 crates/lock/tests/pdo_store_test.rs	symfony/lock	Tests/Store/PdoStoreTest.php	2af660644c6a52d5fbb65b459b55f63c13c37066
+crates/lock/tests/postgre_sql_store_test.rs	symfony/lock	Tests/Store/PostgreSqlStoreTest.php	2af660644c6a52d5fbb65b459b55f63c13c37066
 crates/lock/tests/predis_store_with_exceptions_test.rs	symfony/lock	Tests/Store/PredisStoreWithExceptionsTest.php	2af660644c6a52d5fbb65b459b55f63c13c37066
 crates/lock/tests/predis_store_without_exceptions_test.rs	symfony/lock	Tests/Store/PredisStoreWithoutExceptionsTest.php	2af660644c6a52d5fbb65b459b55f63c13c37066
 crates/lock/tests/redis_array_store_test.rs	symfony/lock	Tests/Store/RedisArrayStoreTest.php	2af660644c6a52d5fbb65b459b55f63c13c37066

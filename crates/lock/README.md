@@ -29,31 +29,29 @@ lock.release().unwrap();
 | `RedisStore` (feature `redis`): write and read locks in a sorted set per resource, upstream's Lua scripts byte for byte (`EVALSHA`, `SCRIPT LOAD` after `NOSCRIPT`), the server's `TIME` check, `WRONGTYPE` and other error replies as `LockStorageException`, the reserved `__write__` member, the Symfony 5.1 string keys refused; over symfony/cache's `\Redis`, `RedisProxy`, `\RedisArray`, `\RedisCluster` and Predis clients | `Store/RedisStore.php`, `Tests/Store/ExpiringStoreTestTrait.php` | RedisStoreTest, RedisArrayStoreTest, RedisClusterStoreTest, PredisStoreWithExceptionsTest, PredisStoreWithoutExceptionsTest (16 of 17), CombinedStoreTest (28 of 28), RedisProxyStoreFactoryTest |
 | `PdoStore` (feature `pdo`): one row per lock (key name, unique token, expiry from the database clock), the SQL of each driver (`sqlite`, `pgsql`, `mysql`, `oci`, `sqlsrv`), `INSERT ... ON CONFLICT` on PostgreSQL so a conflict does not abort a surrounding transaction, the table made on first use, the garbage collection probability; over a `PdoInterface` (PDO's methods that the store calls) with a `Pdo` for `sqlite:` and `pgsql:` DSNs | `Store/PdoStore.php`, `Store/DatabaseTableTrait.php` | PdoStoreTest (16 of 18) |
 | `DoctrineDbalStore` (feature `doctrine-dbal`): the same table over a Doctrine DBAL connection or URL, the table made with DBAL's schema (also inside a transaction on PostgreSQL, SQLite and SQL Server), `configureSchema()` | `Store/DoctrineDbalStore.php` | DoctrineDbalStoreTest (21 of 23) |
-| `StoreFactory::createStore()` for DSNs (Redis DSNs through symfony/cache's `createConnection()`, lazy) and Redis connection objects (`create_store_for`); the DSN never appears in an error | `Store/StoreFactory.php` | StoreFactoryTest (2 of 3) |
+| `PostgreSqlStore` (feature `pdo`) and `DoctrineDbalPostgreSqlStore` (feature `doctrine-dbal`): PostgreSQL advisory locks (`crc32()` of the key), read locks, blocking waits, promotion and demotion that keep the old lock when they fail, one `InMemoryStore` per connection (freed with the connection), locks the session lost forgotten; `pgsql+advisory` DSNs | `Store/PostgreSqlStore.php`, `Store/DoctrineDbalPostgreSqlStore.php` | PostgreSqlStoreTest (21 of 21), DoctrineDbalPostgreSqlStoreTest (23 of 23) |
+| `StoreFactory::createStore()` for DSNs (Redis DSNs through symfony/cache's `createConnection()`, lazy; PDO DSNs, Doctrine URLs and `pgsql+advisory` DSNs, which connect on first use) and Redis, `\PDO` and DBAL connection objects (`create_store_for`); the DSN never appears in an error | `Store/StoreFactory.php` | StoreFactoryTest (2 of 3) |
 | `LockKeyNormalizer` (feature `serializer`), with the XML encoder's empty strings and numeric strings | `Serializer/LockKeyNormalizer.php` | LockKeyNormalizerTest |
 | Exceptions and their classes (`Exception::is_a`) | `Exception/*.php` | the tests above |
 | Feature `dependency-injection`: the container constructors of `LockFactory` (`setLogger()`), `FlockStore` and `InMemoryStore` | `Resources/config/lock.php` of symfony/framework-bundle | FrameworkBundle SchedulerTest |
 | symfony/console's `LockableTrait` (feature `console`, as console cannot depend on lock): `lock($name, $blocking)` with the command's name by default, `release()`, one lock at a time (`LogicException`), a `FlockStore` factory unless the command sets its own (`LockFactoryInterface`); `SemaphoreStore` is not supported here | symfony/console `Command/LockableTrait.php` | symfony/console LockableTraitTest (5 of 5) |
 
-231 upstream tests are ported, 14 are n/a and 141 are pending: the tests
-of the stores that are not ported yet (Memcached, MongoDB, PostgreSQL
-advisory locks, ZooKeeper), the MySQL daylight saving time tests (no
-`pdo_mysql` here) and the Relay tests (Relay is not ported, as in
-symfony/cache). The Redis tests need a server at `REDIS_HOST` (and
-`REDIS_CLUSTER_HOSTS` for the cluster) and skip without one; they run one
-at a time, as they share the server and the key names. The PostgreSQL
-tests of the PDO and DBAL stores need a server at `POSTGRES_HOST` (user
-`postgres`, password `password`) and skip without one.
+275 upstream tests are ported, 14 are n/a and 97 are pending: the tests
+of the stores that are not ported yet (Memcached, MongoDB, ZooKeeper),
+the MySQL daylight saving time tests (no `pdo_mysql` here) and the Relay
+tests (Relay is not ported, as in symfony/cache). The Redis tests need a
+server at `REDIS_HOST` (and `REDIS_CLUSTER_HOSTS` for the cluster) and
+skip without one; they run one at a time, as they share the server and
+the key names. The PostgreSQL tests need a server at `POSTGRES_HOST`
+(user `postgres`, password `password`) and skip without one.
 
 ## Differences
 
-- **Not ported stores.** `MemcachedStore`, `MongoDbStore`,
-  `DoctrineDbalPostgreSqlStore`, `PostgreSqlStore` and `ZookeeperStore`
-  are not ported. `StoreFactory` does not make `PdoStore` or
-  `DoctrineDbalStore` from a DSN yet. `StoreFactory::create_store()`
-  throws a `LogicException` that names the store class for the DSNs of
-  these stores. Connection objects go to `StoreFactory::create_store_for()`
-  (PHP's `createStore(object)`), which takes the Redis connections.
+- **Not ported stores.** `MemcachedStore`, `MongoDbStore` and
+  `ZookeeperStore` are not ported. `StoreFactory::create_store()` throws a
+  `LogicException` that names the store class for their DSNs (and for the
+  DSNs of a store whose feature is off). Connection objects go to
+  `StoreFactory::create_store_for()` (PHP's `createStore(object)`).
 - **Relay.** `RedisStore` takes no `Relay\Relay` or `Relay\Cluster`
   connection: Relay is not ported (as in symfony/cache).
 - **Predis `SCRIPT LOAD`.** The store loads a script on a Predis client
@@ -65,6 +63,12 @@ tests of the PDO and DBAL stores need a server at `POSTGRES_HOST` (user
   `inTransaction()`). The crate's `Pdo` opens `sqlite:` and `pgsql:` DSNs
   with the Doctrine DBAL port's PDO drivers; other drivers give PDO's
   `could not find driver`.
+- **Advisory lock registry.** PHP keeps the `InMemoryStore` of a
+  connection in a `WeakMap`. Here a registry holds it with a weak handle
+  of the connection: the entry goes when the store that holds the last
+  handle of the connection is dropped, or at the next lookup once the
+  connection is gone. `db_connection_options` of `PostgreSqlStore` is not
+  taken (`Pdo` has no driver options).
 - **Semaphores.** System V semaphores need the C library, which this
   workspace does not call (no `unsafe`): `SemaphoreStore::is_supported()`
   is false and the constructor throws upstream's `InvalidArgumentException`,

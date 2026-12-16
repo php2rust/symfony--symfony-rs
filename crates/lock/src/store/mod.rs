@@ -4,7 +4,11 @@
 
 pub mod combined_store;
 #[cfg(any(feature = "pdo", feature = "doctrine-dbal"))]
+mod connection_registry;
+#[cfg(any(feature = "pdo", feature = "doctrine-dbal"))]
 pub mod database_table_trait;
+#[cfg(feature = "doctrine-dbal")]
+pub mod doctrine_dbal_postgre_sql_store;
 #[cfg(feature = "doctrine-dbal")]
 pub mod doctrine_dbal_store;
 pub mod expiring_store_trait;
@@ -13,6 +17,8 @@ pub mod in_memory_store;
 pub mod null_store;
 #[cfg(feature = "pdo")]
 pub mod pdo_store;
+#[cfg(feature = "pdo")]
+pub mod postgre_sql_store;
 #[cfg(feature = "redis")]
 pub mod redis_store;
 pub mod semaphore_store;
@@ -20,12 +26,16 @@ pub mod store_factory;
 
 pub use combined_store::CombinedStore;
 #[cfg(feature = "doctrine-dbal")]
+pub use doctrine_dbal_postgre_sql_store::DoctrineDbalPostgreSqlStore;
+#[cfg(feature = "doctrine-dbal")]
 pub use doctrine_dbal_store::DoctrineDbalStore;
 pub use flock_store::FlockStore;
 pub use in_memory_store::InMemoryStore;
 pub use null_store::NullStore;
 #[cfg(feature = "pdo")]
 pub use pdo_store::PdoStore;
+#[cfg(feature = "pdo")]
+pub use postgre_sql_store::PostgreSqlStore;
 #[cfg(feature = "redis")]
 pub use redis_store::RedisStore;
 pub use semaphore_store::SemaphoreStore;
