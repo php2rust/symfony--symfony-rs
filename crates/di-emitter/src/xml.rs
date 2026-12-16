@@ -455,6 +455,7 @@ impl Reader<'_> {
             configurator: None,
             deprecation: None,
             tags: Vec::new(),
+            proxy_interfaces: Vec::new(),
             errors: Vec::new(),
         };
         if doc.has_attribute(s, "constructor") {
@@ -494,6 +495,10 @@ impl Reader<'_> {
                     let name = self.tag_name(c);
                     if name == "container.error" {
                         def.errors.push(doc.get_attribute(c, "message").to_owned());
+                    }
+                    if name == "proxy" && doc.has_attribute(c, "interface") {
+                        def.proxy_interfaces
+                            .push(doc.get_attribute(c, "interface").to_owned());
                     }
                     def.tags.push(name);
                 }

@@ -17,17 +17,17 @@ use symfony_dependency_injection::{
 use symfony_expression_language::Expression;
 
 use crate::classes::{
-    BAR_TAG_CLASS, CALLABLE_ADAPTER_CONSUMER, CIRCULAR_SETTER_A, CIRCULAR_SETTER_B,
-    CIRCULAR_WITHER, COMPILER_FOO, COMPILER_FOO_VOID, EXPRESSION_SELF_REFERENCE,
-    EXPRESSION_SELF_REFERENCE_LOCATOR, EXPRESSION_SELF_REFERENCE_STRATEGY, FAILING_SETUP,
-    FAILS_ONCE_CONFIGURATOR, FIXTURES_BAR, FOO, FOO_FOR_DEEP_GRAPH, FUNCTIONAL_INTERFACE,
-    INHERITED_STATIC_CALLABLE, INLINE_ADAPTER_CONSUMER, LAZY_CLOSURE_CONSUMER,
-    LAZY_SERVICE_CONSUMER, LISTENER_RESOLVER, LISTENER1, LISTENER2, MY_CALLABLE, MY_FACTORY,
-    MY_INLINE_SERVICE, NEVER_RETURNING_CALLABLE, NEVER_RETURNING_INTERFACE,
-    NULLABLE_LAZY_SERVICE_CONSUMER, REENTRANT_FACTORY, ROT13_ENV_VAR_PROCESSOR, SCALAR_FACTORY,
-    SINGLE_METHOD_INTERFACE, TAGGED_ITERATOR_SERVICE, TAGGED_ITERATOR_WRAPPER,
-    TAGGED_ITERATOR_WRAPPER_FACTORY, WITHER, WITHER_FAILING_SETUP, WITHER_STATIC_RETURN_TYPE,
-    registry,
+    A_AND_I_INTERFACE_IMPLEMENTATION, A_INTERFACE, BAR_TAG_CLASS, CALLABLE_ADAPTER_CONSUMER,
+    CIRCULAR_SETTER_A, CIRCULAR_SETTER_B, CIRCULAR_WITHER, COMPILER_F, COMPILER_FOO,
+    COMPILER_FOO_VOID, E_INTERFACE, EXPRESSION_SELF_REFERENCE, EXPRESSION_SELF_REFERENCE_LOCATOR,
+    EXPRESSION_SELF_REFERENCE_STRATEGY, FAILING_SETUP, FAILS_ONCE_CONFIGURATOR, FIXTURES_BAR, FOO,
+    FOO_FOR_DEEP_GRAPH, FUNCTIONAL_INTERFACE, I_INTERFACE, INHERITED_STATIC_CALLABLE,
+    INLINE_ADAPTER_CONSUMER, LAZY_CLOSURE_CONSUMER, LAZY_SERVICE_CONSUMER, LISTENER_RESOLVER,
+    LISTENER1, LISTENER2, MY_CALLABLE, MY_FACTORY, MY_INLINE_SERVICE, NEVER_RETURNING_CALLABLE,
+    NEVER_RETURNING_INTERFACE, NULLABLE_INTERSECTION_LAZY_CONSUMER, NULLABLE_LAZY_SERVICE_CONSUMER,
+    REENTRANT_FACTORY, ROT13_ENV_VAR_PROCESSOR, SCALAR_FACTORY, SINGLE_METHOD_INTERFACE,
+    TAGGED_ITERATOR_SERVICE, TAGGED_ITERATOR_WRAPPER, TAGGED_ITERATOR_WRAPPER_FACTORY, WITHER,
+    WITHER_FAILING_SETUP, WITHER_STATIC_RETURN_TYPE, registry,
 };
 
 /// A scenario: its module name, the container's class name, and its
@@ -626,6 +626,49 @@ fn lazy_autowire_attribute() -> Result<ContainerBuilder> {
     compiled(container)
 }
 
+/// testLazyAutowireAttributeOnAlreadyLazyService
+fn lazy_autowire_attribute_already_lazy() -> Result<ContainerBuilder> {
+    let mut container = builder();
+    container
+        .register("foo", Some(COMPILER_FOO))?
+        .set_public(true)
+        .set_lazy(true);
+    container.set_alias(COMPILER_FOO, "foo")?;
+    container
+        .register("bar", Some(LAZY_SERVICE_CONSUMER))?
+        .set_public(true)
+        .set_autowired(true);
+    compiled(container)
+}
+
+/// testLazyAutowireAttributeWithNullableIntersection
+pub fn lazy_autowire_attribute_with_nullable_intersection() -> Result<ContainerBuilder> {
+    let mut container = builder();
+    container
+        .register("foo", Some(A_AND_I_INTERFACE_IMPLEMENTATION))?
+        .set_public(true);
+    container.set_alias(A_INTERFACE, "foo")?;
+    container.set_alias(I_INTERFACE, "foo")?;
+    container
+        .register("bar", Some(NULLABLE_INTERSECTION_LAZY_CONSUMER))?
+        .set_public(true)
+        .set_autowired(true);
+    compiled(container)
+}
+
+/// testDedupLazyProxyWithDifferentInterfaces
+fn dedup_lazy_proxy_interfaces() -> Result<ContainerBuilder> {
+    let mut container = builder();
+    for (id, interface) in [("foo", E_INTERFACE), ("bar", I_INTERFACE)] {
+        container
+            .register(id, Some(COMPILER_F))?
+            .set_lazy(true)
+            .set_public(true)
+            .add_tag("proxy", php_array!["interface" => interface]);
+    }
+    compiled(container)
+}
+
 /// testLazyAutowireAttributeWithMissingNullableService
 pub fn lazy_autowire_attribute_with_missing_nullable_service() -> Result<ContainerBuilder> {
     let mut container = builder();
@@ -1050,6 +1093,21 @@ fn lazy_argument_provide_generator() -> Result<ContainerBuilder> {
 
 /// The scenarios `build.rs` compiles, one module each.
 pub const SCENARIOS: &[Scenario] = &[
+    Scenario {
+        name: "lazy_autowire_attribute_already_lazy",
+        class: "Symfony_DI_PhpDumper_Test_Lazy_Autowire_Attribute_Already_Lazy",
+        build: lazy_autowire_attribute_already_lazy,
+    },
+    Scenario {
+        name: "lazy_autowire_attribute_with_nullable_intersection",
+        class: "Symfony_DI_PhpDumper_Test_Lazy_Autowire_Attribute_With_Nullable_Intersection",
+        build: lazy_autowire_attribute_with_nullable_intersection,
+    },
+    Scenario {
+        name: "dedup_lazy_proxy_interfaces",
+        class: "Symfony_DI_PhpDumper_Service_Dedup_Lazy_Proxy_Interfaces",
+        build: dedup_lazy_proxy_interfaces,
+    },
     Scenario {
         name: "lazy_autowire_attribute_with_missing_nullable_service",
         class: "Symfony_DI_PhpDumper_Test_Lazy_Autowire_Attribute_With_Missing_Nullable_Service",

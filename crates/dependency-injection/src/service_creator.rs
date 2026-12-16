@@ -190,6 +190,41 @@ impl ServiceCreator {
     /// first use. The class must exist (`isProxyCandidate()`); the proxy
     /// has its methods, those of its parents and interfaces, and is an
     /// instance of all of them.
+    /// The lazy proxy of a service tagged `proxy`: an object that
+    /// implements `interfaces` (the tags' `interface`) and forwards their
+    /// methods to the real instance, as `LazyServiceDumper::getProxyCode()`
+    /// declares it; [`ServiceCreator::lazy_proxy`] when no proxy class is
+    /// needed.
+    ///
+    /// # Errors
+    ///
+    /// When `class` or an interface cannot be proxied.
+    pub fn lazy_interface_proxy(
+        &self,
+        id: &str,
+        class: &str,
+        interfaces: &[&str],
+        initializer: impl FnOnce() -> Result<Value> + Send + 'static,
+    ) -> Result<Value> {
+        let definition = crate::definition::Definition::new(Some(class), PhpArray::new());
+        definition.set_lazy(true);
+        for interface in interfaces {
+            let mut attributes = PhpArray::new();
+            attributes.insert("interface", Value::from(*interface));
+            definition.add_tag("proxy", attributes);
+        }
+        let dumper = crate::lazy_proxy::LazyServiceDumper::new(self.classes.clone(), "");
+        match dumper.get_proxy_code(&definition, Some(id))? {
+            Some(code) => {
+                Ok(
+                    ServiceObject::lazy(code.class, code.ancestors, code.methods, initializer)
+                        .into_value(),
+                )
+            }
+            None => self.lazy_proxy(id, class, initializer),
+        }
+    }
+
     pub fn lazy_proxy(
         &self,
         id: &str,

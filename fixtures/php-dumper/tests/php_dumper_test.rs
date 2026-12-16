@@ -970,8 +970,13 @@ fn testInlineAdapterConsumer() {
 
 /// `$wither->foo` of a lazy `Wither`: reading the property initializes it.
 fn lazy_wither_foo(wither: &Value) -> Result<Value> {
+    lazy_property(wither, "foo")
+}
+
+/// `$object->$name` of a lazy object: reading a property initializes it.
+fn lazy_property(object: &Value, name: &str) -> Result<Value> {
     use symfony_dependency_injection::service_object::initialize_lazy_object;
-    Ok(property(&initialize_lazy_object(wither)?, "foo"))
+    Ok(property(&initialize_lazy_object(object)?, name))
 }
 
 #[test]
@@ -1357,6 +1362,85 @@ fn testLazyAutowireAttribute() {
             .unwrap()
             .identical(&initialize_lazy_object(&foo).unwrap())
     );
+}
+
+#[test]
+fn testLazyAutowireAttributeOnAlreadyLazyService() {
+    use symfony_dependency_injection::service_object::is_uninitialized_lazy_object;
+    let container = lazy_autowire_attribute_already_lazy::container(registry()).unwrap();
+
+    let bar = get(&container, "bar").unwrap();
+    let foo = property(&bar, "foo");
+    assert!(object_is(&foo, classes::COMPILER_FOO));
+    assert!(is_uninitialized_lazy_object(&foo));
+    // `$bar->foo->foo` initializes the lazy object.
+    assert_eq!(Value::Int(0), lazy_property(&foo, "foo").unwrap());
+    assert!(!is_uninitialized_lazy_object(&foo));
+}
+
+#[test]
+fn testLazyAutowireAttributeWithIntersection() {
+    // The second half compares the PHP text of
+    // lazy_autowire_attribute_with_intersection.php.
+    let mut container = builder();
+    container
+        .register("foo", Some(classes::A_AND_I_INTERFACE_CONSUMER))
+        .unwrap()
+        .set_public(true)
+        .set_autowired(true);
+
+    container.compile(false).unwrap();
+
+    let lazy_id = container
+        .get_definitions()
+        .keys()
+        .last()
+        .unwrap()
+        .to_owned();
+    assert!(lazy_id.starts_with(".lazy.foo."), "{lazy_id}");
+    let definition = container.get_definition(&lazy_id).unwrap();
+    assert_eq!(Some("object"), definition.class().as_deref());
+    assert_eq!(
+        php_array![
+            php_array!["interface" => classes::A_INTERFACE],
+            php_array!["interface" => classes::I_INTERFACE],
+        ],
+        definition.tag("proxy")
+    );
+}
+
+#[test]
+fn testLazyAutowireAttributeWithNullableIntersection() {
+    let assert_proxy = |foo: &Value, bar_foo: &Value| {
+        assert!(object_is(bar_foo, classes::A_INTERFACE));
+        assert!(object_is(bar_foo, classes::I_INTERFACE));
+        assert!(!foo.identical(bar_foo));
+    };
+    let builder = shared(scenarios::lazy_autowire_attribute_with_nullable_intersection().unwrap());
+    let foo = builder_get(&builder, "foo").unwrap();
+    let bar_foo = property(&builder_get(&builder, "bar").unwrap(), "foo");
+    assert_proxy(&foo, &bar_foo);
+
+    let container =
+        lazy_autowire_attribute_with_nullable_intersection::container(registry()).unwrap();
+
+    let foo = get(&container, "foo").unwrap();
+    let bar_foo = property(&get(&container, "bar").unwrap(), "foo");
+    assert_proxy(&foo, &bar_foo);
+}
+
+#[test]
+fn testDedupLazyProxyWithDifferentInterfaces() {
+    let container = dedup_lazy_proxy_interfaces::container(registry()).unwrap();
+
+    assert!(object_is(
+        &get(&container, "foo").unwrap(),
+        classes::E_INTERFACE
+    ));
+    assert!(object_is(
+        &get(&container, "bar").unwrap(),
+        classes::I_INTERFACE
+    ));
 }
 
 #[test]

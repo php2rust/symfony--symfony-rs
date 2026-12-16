@@ -640,11 +640,11 @@ impl Emitter<'_> {
     /// instance is created by `real` on first use.
     fn lazy_body(&self, i: usize, real: &Ident) -> Result<TokenStream, Error> {
         let d = &self.graph.services[i];
-        if d.tags.iter().any(|t| t == PROXY_TAG) {
+        if d.tags.iter().any(|t| t == PROXY_TAG) && d.proxy_interfaces.is_empty() {
             return Err(refuse(
                 d,
                 format!(
-                    "the lazy service \"{}\" tagged \"{PROXY_TAG}\" is not created by a compiled container yet",
+                    "the lazy service \"{}\" tagged \"{PROXY_TAG}\" without an interface is not created by a compiled container yet",
                     d.id
                 ),
             ));
@@ -665,16 +665,25 @@ impl Emitter<'_> {
         });
         let store = named_shared.then(|| quote! { c.#store_fn(#id, instance.clone()); });
         let create = deferred(&quote! { #real(c, rt) });
+        let initializer = quote! {
+            move || {
+                let rt = rt2;
+                #create
+            }
+        };
+        let proxy = if d.proxy_interfaces.is_empty() {
+            quote! { rt.lazy_proxy(#proxied, #class, #initializer)? }
+        } else {
+            let interfaces = d.proxy_interfaces.iter().map(|i| lit(i));
+            quote! { rt.lazy_interface_proxy(#proxied, #class, &[#(#interfaces),*], #initializer)? }
+        };
         Ok(quote! {
             #deprecation
             #already
             let instance = {
                 let w = c.downgrade();
                 let rt2 = rt.clone();
-                rt.lazy_proxy(#proxied, #class, move || {
-                    let rt = rt2;
-                    #create
-                })?
+                #proxy
             };
             #store
             Ok(instance)

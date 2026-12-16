@@ -142,6 +142,9 @@ pub struct Definition {
     /// Tag names, once per tag (attributes are not read: the emitter
     /// uses names only).
     pub tags: Vec<String>,
+    /// The `interface` of each `proxy` tag: the interfaces the lazy
+    /// proxy implements in place of the class.
+    pub proxy_interfaces: Vec<String>,
     /// `getErrors()` (the `container.error` tags' messages): creating
     /// the service throws a `RuntimeException` with the first one.
     pub errors: Vec<String>,

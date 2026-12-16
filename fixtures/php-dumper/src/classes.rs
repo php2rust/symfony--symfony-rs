@@ -699,6 +699,8 @@ pub fn register(registry: &mut ClassRegistry) {
     inline_adapter_consumer(registry);
     lazy_closure_consumer(registry);
     listeners(registry);
+    intersection_consumers(registry);
+    dedup_proxy_classes(registry);
     nullable_lazy_service_consumer(registry);
     reentrant_factory(registry);
     fixtures_bar(registry);
@@ -1272,5 +1274,97 @@ fn listeners(registry: &mut ClassRegistry) {
                         .with_property("container", constructor_arg(arguments, 0))
                         .into_value())
                 }),
+        );
+}
+
+/// `Tests\\Compiler\\AInterface` (in `autowiring_classes.php`).
+pub const A_INTERFACE: &str =
+    "Symfony\\Component\\DependencyInjection\\Tests\\Compiler\\AInterface";
+/// `Tests\\Compiler\\IInterface` (in `autowiring_classes.php`).
+pub const I_INTERFACE: &str =
+    "Symfony\\Component\\DependencyInjection\\Tests\\Compiler\\IInterface";
+/// `Tests\\Compiler\\AAndIInterfaceConsumer` (in `autowiring_classes.php`):
+/// `__construct(#[Autowire(service: 'foo', lazy: true)] AInterface&IInterface $logger)`.
+pub const A_AND_I_INTERFACE_CONSUMER: &str =
+    "Symfony\\Component\\DependencyInjection\\Tests\\Compiler\\AAndIInterfaceConsumer";
+
+/// `Tests\\Compiler\\AAndIInterfaceImplementation` (in `compositetype_classes.php`).
+pub const A_AND_I_INTERFACE_IMPLEMENTATION: &str =
+    "Symfony\\Component\\DependencyInjection\\Tests\\Compiler\\AAndIInterfaceImplementation";
+/// `Tests\\Compiler\\NullableIntersectionLazyConsumer` (in
+/// `compositetype_classes.php`): `__construct(#[Autowire(lazy: true)]
+/// public (AInterface&IInterface)|null $foo)`.
+pub const NULLABLE_INTERSECTION_LAZY_CONSUMER: &str =
+    "Symfony\\Component\\DependencyInjection\\Tests\\Compiler\\NullableIntersectionLazyConsumer";
+
+/// `AInterface`, `IInterface`, their consumers and their implementation.
+fn intersection_consumers(registry: &mut ClassRegistry) {
+    let mut logger =
+        ParameterMetadata::new("logger", Some(&format!("{A_INTERFACE}&{I_INTERFACE}")));
+    logger.attributes.push(AttributeMetadata {
+        class: "Symfony\\Component\\DependencyInjection\\Attribute\\Autowire".to_owned(),
+        arguments: php_array!["service" => "foo", "lazy" => true],
+    });
+    let mut nullable_parameter =
+        ParameterMetadata::new("foo", Some(&format!("({A_INTERFACE}&{I_INTERFACE})|null")));
+    nullable_parameter.attributes.push(AttributeMetadata {
+        class: "Symfony\\Component\\DependencyInjection\\Attribute\\Autowire".to_owned(),
+        arguments: php_array!["lazy" => true],
+    });
+    registry
+        .add_class(
+            ClassMetadata::class(A_AND_I_INTERFACE_IMPLEMENTATION)
+                .with_interfaces(&[A_INTERFACE, I_INTERFACE])
+                .with_constructor(|_| {
+                    Ok(ServiceObject::new(A_AND_I_INTERFACE_IMPLEMENTATION).into_value())
+                }),
+        )
+        .add_class(
+            ClassMetadata::class(NULLABLE_INTERSECTION_LAZY_CONSUMER)
+                .with_method(
+                    MethodMetadata::public("__construct").with_parameters(vec![nullable_parameter]),
+                )
+                .with_constructor(|arguments| {
+                    Ok(ServiceObject::new(NULLABLE_INTERSECTION_LAZY_CONSUMER)
+                        .with_property("foo", constructor_arg(arguments, 0))
+                        .into_value())
+                }),
+        )
+        .add_class(ClassMetadata::interface(A_INTERFACE))
+        .add_class(ClassMetadata::interface(I_INTERFACE))
+        .add_class(
+            ClassMetadata::class(A_AND_I_INTERFACE_CONSUMER)
+                .with_method(MethodMetadata::public("__construct").with_parameters(vec![logger]))
+                .with_constructor(|_| {
+                    Ok(ServiceObject::new(A_AND_I_INTERFACE_CONSUMER).into_value())
+                }),
+        );
+}
+
+/// `Tests\\Compiler\\DInterface`, `EInterface` (extends `DInterface`),
+/// `I` (implements `IInterface`) and `F` (extends `I`, implements
+/// `EInterface`), in `autowiring_classes.php`.
+pub const D_INTERFACE: &str =
+    "Symfony\\Component\\DependencyInjection\\Tests\\Compiler\\DInterface";
+pub const E_INTERFACE: &str =
+    "Symfony\\Component\\DependencyInjection\\Tests\\Compiler\\EInterface";
+pub const COMPILER_I: &str = "Symfony\\Component\\DependencyInjection\\Tests\\Compiler\\I";
+pub const COMPILER_F: &str = "Symfony\\Component\\DependencyInjection\\Tests\\Compiler\\F";
+
+/// `DInterface`, `EInterface`, `I` and `F`.
+fn dedup_proxy_classes(registry: &mut ClassRegistry) {
+    registry
+        .add_class(ClassMetadata::interface(D_INTERFACE))
+        .add_class(ClassMetadata::interface(E_INTERFACE).with_interfaces(&[D_INTERFACE]))
+        .add_class(
+            ClassMetadata::class(COMPILER_I)
+                .with_interfaces(&[I_INTERFACE])
+                .with_constructor(|_| Ok(ServiceObject::new(COMPILER_I).into_value())),
+        )
+        .add_class(
+            ClassMetadata::class(COMPILER_F)
+                .with_parent(COMPILER_I)
+                .with_interfaces(&[E_INTERFACE])
+                .with_constructor(|_| Ok(ServiceObject::new(COMPILER_F).into_value())),
         );
 }
