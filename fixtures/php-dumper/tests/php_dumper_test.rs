@@ -22,7 +22,10 @@
 
 use std::sync::{Arc, RwLock};
 
-use php_dumper_fixture::classes::registry;
+use php_dumper_fixture::classes::{
+    CIRCULAR_SETTER_B, failing_setup_attempts, registry, reset_failing_setup_attempts,
+    reset_fails_once_configurator,
+};
 use php_dumper_fixture::scenarios::{builder, public_alias};
 use php_dumper_fixture::*;
 use php_value::object::StdClass;
@@ -569,4 +572,107 @@ fn testDeepServiceGraph() {
         assert_eq!("stdClass", object.class());
         assert_eq!(properties, object.properties().len());
     }
+}
+
+/// `$container->get($id)`'s `\RuntimeException` message, or `null`.
+fn runtime_error(container: &Container, id: &str) -> Option<String> {
+    match get(container, id) {
+        Err(e) if e.is(&ErrorKind::Runtime) => Some(e.message()),
+        _ => None,
+    }
+}
+
+#[test]
+fn testDumpedContainerEvictsCircularServicesOnFailure() {
+    reset_fails_once_configurator();
+    let dumped_container = evict_circular::container(registry()).unwrap();
+
+    assert_eq!(
+        Some("First attempt fails.".to_owned()),
+        runtime_error(&dumped_container, "a"),
+        "->get() should throw when configuring a service of the circular graph fails"
+    );
+
+    assert!(!dumped_container.initialized("a"));
+    assert!(!dumped_container.initialized("b"));
+
+    let a = get(&dumped_container, "a").unwrap();
+    let b = property(&a, "b");
+    assert!(
+        b.as_object()
+            .is_some_and(|o| o.class() == CIRCULAR_SETTER_B)
+    );
+    assert!(property(&b, "a").identical(&a));
+}
+
+#[test]
+fn testDumpedContainerEvictsPrivateSharedServiceOnFailure() {
+    reset_failing_setup_attempts();
+    let dumped_container = evict_private::container(registry()).unwrap();
+
+    assert_eq!(
+        Some("Setup failed.".to_owned()),
+        runtime_error(&dumped_container, "consumer1"),
+        "->get() should throw when building a private dependency fails"
+    );
+    assert_eq!(
+        Some("Setup failed.".to_owned()),
+        runtime_error(&dumped_container, "consumer1"),
+        "->get() should throw again instead of returning a partially-configured service"
+    );
+    assert_eq!(2, failing_setup_attempts());
+}
+
+#[test]
+fn testDumpedContainerEvictsSharedServiceOnConfiguratorFailure() {
+    reset_failing_setup_attempts();
+    let dumped_container = evict_configurator::container(registry()).unwrap();
+
+    assert_eq!(
+        Some("Configuration failed.".to_owned()),
+        runtime_error(&dumped_container, "foo"),
+        "->get() should throw when the configurator fails"
+    );
+    assert_eq!(
+        Some("Configuration failed.".to_owned()),
+        runtime_error(&dumped_container, "foo"),
+        "->get() should throw again instead of returning a partially-configured service"
+    );
+    assert_eq!(2, failing_setup_attempts());
+}
+
+#[test]
+fn testDumpedContainerEvictsSharedServiceOnMethodCallFailure() {
+    reset_failing_setup_attempts();
+    let dumped_container = evict_method_call::container(registry()).unwrap();
+
+    assert_eq!(
+        Some("Setup failed.".to_owned()),
+        runtime_error(&dumped_container, "foo"),
+        "->get() should throw when a method call fails"
+    );
+    assert!(!dumped_container.initialized("foo"));
+    assert_eq!(
+        Some("Setup failed.".to_owned()),
+        runtime_error(&dumped_container, "foo"),
+        "->get() should throw again instead of returning a partially-configured service"
+    );
+    assert_eq!(2, failing_setup_attempts());
+}
+
+#[test]
+fn testDumpedContainerEvictsWitherServiceOnSetupFailure() {
+    let dumped_container = evict_wither::container(registry()).unwrap();
+
+    assert_eq!(
+        Some("Setup failed.".to_owned()),
+        runtime_error(&dumped_container, "wither"),
+        "->get() should throw when a method call fails after the last wither"
+    );
+    assert!(!dumped_container.initialized("wither"));
+    assert_eq!(
+        Some("Setup failed.".to_owned()),
+        runtime_error(&dumped_container, "wither"),
+        "->get() should throw again instead of returning a partially-configured service"
+    );
 }

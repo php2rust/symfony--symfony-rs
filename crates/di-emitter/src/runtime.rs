@@ -633,6 +633,35 @@ impl Emitter<'_> {
         }
     }
 
+    /// The function removing a definition from its registry.
+    fn unset(d: &Definition) -> TokenStream {
+        if d.public {
+            quote! { unset_service }
+        } else {
+            quote! { unset_private }
+        }
+    }
+
+    /// `$configurator($instance)`, checked to be callable.
+    fn configurator(&self, d: &Definition) -> Result<TokenStream, Error> {
+        Ok(match &d.configurator {
+            Some(f) => {
+                let callable = self.callable(f, d)?;
+                quote! {
+                    let configurator = #callable;
+                    if !rt.is_callable(&configurator) {
+                        return Err(Error::invalid_argument(format!(
+                            "The configure callable for class \"{}\" is not a callable.",
+                            instance.debug_type()
+                        )));
+                    }
+                    rt.call_callable(&configurator, &PhpArray::list([instance.clone()]))?;
+                }
+            }
+            None => TokenStream::new(),
+        })
+    }
+
     /// The body of the function creating definition `i`; for a lazy
     /// definition, of the one creating its real instance, which the
     /// proxy already shares.
@@ -701,38 +730,45 @@ impl Emitter<'_> {
             }
         }
 
-        let configurator = match &d.configurator {
-            Some(f) => {
-                let callable = self.callable(f, d)?;
-                quote! {
-                    let configurator = #callable;
-                    if !rt.is_callable(&configurator) {
-                        return Err(Error::invalid_argument(format!(
-                            "The configure callable for class \"{}\" is not a callable.",
-                            instance.debug_type()
-                        )));
-                    }
-                    rt.call_callable(&configurator, &PhpArray::list([instance.clone()]))?;
-                }
-            }
-            None => TokenStream::new(),
-        };
+        let configurator = self.configurator(d)?;
 
         let mutable = if last_wither.is_some() {
             quote! { mut }
         } else {
             TokenStream::new()
         };
+        let setup = quote! {
+            #(#properties)*
+            #(#calls)*
+            #configurator
+        };
+        if !named_shared || setup.is_empty() {
+            return Ok(quote! {
+                #deprecation
+                let arguments = PhpArray::list([#(#arguments),*]);
+                #already
+                let #mutable instance = #create;
+                #share_first
+                #setup
+                Ok(instance)
+            });
+        }
+        // The service is shared before its setup (or after its last
+        // wither): a failing setup evicts it, as PhpDumper's
+        // `try { ... } catch (\Throwable $e) { unset(...); throw $e; }`.
+        let unset = Self::unset(d);
         Ok(quote! {
             #deprecation
             let arguments = PhpArray::list([#(#arguments),*]);
             #already
-            let #mutable instance = #create;
+            let instance = #create;
             #share_first
-            #(#properties)*
-            #(#calls)*
-            #configurator
-            Ok(instance)
+            let setup = move || -> Result<Value> {
+                let #mutable instance = instance;
+                #setup
+                Ok(instance)
+            };
+            setup().inspect_err(|_| c.#unset(#id))
         })
     }
 }

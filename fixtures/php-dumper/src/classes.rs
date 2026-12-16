@@ -4,12 +4,15 @@
 //!
 //! Upstream: none
 
+use std::cell::Cell;
 use std::sync::Arc;
 
 use php_value::{Key, PhpArray, PhpString, Value, php_array};
 use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry, MethodMetadata};
 use symfony_dependency_injection::env_var_classes::ENV_VAR_PROCESSOR_INTERFACE;
-use symfony_dependency_injection::{EnvProcessor, EnvProcessorObject, Result, ServiceObject};
+use symfony_dependency_injection::{
+    EnvProcessor, EnvProcessorObject, Error, Result, ServiceObject,
+};
 
 /// `Tests\Fixtures\ScalarFactory`.
 pub const SCALAR_FACTORY: &str =
@@ -156,10 +159,116 @@ fn constructor_arg(arguments: &PhpArray, i: i64) -> Value {
     arguments.get(&Key::Int(i)).cloned().unwrap_or_default()
 }
 
+/// `PhpDumperTest_*` classes (declared in `PhpDumperTest.php`).
+pub const FAILING_SETUP: &str =
+    "Symfony\\Component\\DependencyInjection\\Tests\\Dumper\\PhpDumperTest_FailingSetup";
+pub const WITHER_FAILING_SETUP: &str =
+    "Symfony\\Component\\DependencyInjection\\Tests\\Dumper\\PhpDumperTest_WitherFailingSetup";
+pub const CIRCULAR_SETTER_A: &str =
+    "Symfony\\Component\\DependencyInjection\\Tests\\Dumper\\PhpDumperTest_CircularSetterA";
+pub const CIRCULAR_SETTER_B: &str =
+    "Symfony\\Component\\DependencyInjection\\Tests\\Dumper\\PhpDumperTest_CircularSetterB";
+pub const FAILS_ONCE_CONFIGURATOR: &str =
+    "Symfony\\Component\\DependencyInjection\\Tests\\Dumper\\PhpDumperTest_FailsOnceConfigurator";
+
+thread_local! {
+    /// `PhpDumperTest_FailingSetup::$attempts`, per test thread.
+    static ATTEMPTS: Cell<i64> = const { Cell::new(0) };
+    /// `PhpDumperTest_FailsOnceConfigurator::$calls`, per test thread.
+    static CALLS: Cell<i64> = const { Cell::new(0) };
+}
+
+/// `PhpDumperTest_FailingSetup::$attempts`.
+pub fn failing_setup_attempts() -> i64 {
+    ATTEMPTS.get()
+}
+
+/// `PhpDumperTest_FailingSetup::$attempts = 0`.
+pub fn reset_failing_setup_attempts() {
+    ATTEMPTS.set(0);
+}
+
+/// `PhpDumperTest_FailsOnceConfigurator::$calls = 0`.
+pub fn reset_fails_once_configurator() {
+    CALLS.set(0);
+}
+
+/// `new PhpDumperTest_WitherFailingSetup()`: `withNothing()` gives a
+/// copy, `fail()` throws.
+fn wither_failing_setup() -> Value {
+    ServiceObject::new(WITHER_FAILING_SETUP)
+        .method("withNothing", |_, _| Ok(wither_failing_setup()))
+        .method("fail", |_, _| Err(Error::runtime("Setup failed.")))
+        .into_value()
+}
+
+/// A setter `set{Name}` of the property `name`.
+fn setter(class: &'static str, property: &'static str, method: &'static str) -> ClassMetadata {
+    ClassMetadata::class(class)
+        .with_method(MethodMetadata::public(method))
+        .with_constructor(move |_| {
+            Ok(ServiceObject::new(class)
+                .with_property(property, Value::Null)
+                .method(method, move |this, arguments| {
+                    this.set_property(property, arg(arguments, 0));
+                    Ok(Value::Null)
+                })
+                .into_value())
+        })
+}
+
+/// The `PhpDumperTest_*` classes of the setup failure tests.
+fn failing(registry: &mut ClassRegistry) {
+    registry
+        .add_class(
+            ClassMetadata::class(FAILING_SETUP)
+                .with_method(MethodMetadata::public("fail"))
+                .with_method(
+                    MethodMetadata::public("failToConfigure")
+                        .with_static(true)
+                        .with_implementation(|_| {
+                            ATTEMPTS.set(ATTEMPTS.get() + 1);
+                            Err(Error::runtime("Configuration failed."))
+                        }),
+                )
+                .with_constructor(|_| {
+                    Ok(ServiceObject::new(FAILING_SETUP)
+                        .with_property("count", Value::Int(0))
+                        .method("fail", |_, _| {
+                            ATTEMPTS.set(ATTEMPTS.get() + 1);
+                            Err(Error::runtime("Setup failed."))
+                        })
+                        .into_value())
+                }),
+        )
+        .add_class(
+            ClassMetadata::class(WITHER_FAILING_SETUP)
+                .with_method(MethodMetadata::public("withNothing").with_return_type("static"))
+                .with_method(MethodMetadata::public("fail"))
+                .with_constructor(|_| Ok(wither_failing_setup())),
+        )
+        .add_class(setter(CIRCULAR_SETTER_A, "b", "setB"))
+        .add_class(setter(CIRCULAR_SETTER_B, "a", "setA"))
+        .add_class(
+            ClassMetadata::class(FAILS_ONCE_CONFIGURATOR).with_method(
+                MethodMetadata::public("configure")
+                    .with_static(true)
+                    .with_implementation(|_| {
+                        CALLS.set(CALLS.get() + 1);
+                        if CALLS.get() == 1 {
+                            return Err(Error::runtime("First attempt fails."));
+                        }
+                        Ok(Value::Null)
+                    }),
+            ),
+        );
+}
+
 /// Adds the fixture classes to `registry`.
 pub fn register(registry: &mut ClassRegistry) {
     baz_and_bar(registry);
     users(registry);
+    failing(registry);
     registry
         .add_class(
             ClassMetadata::class(SCALAR_FACTORY).with_method(

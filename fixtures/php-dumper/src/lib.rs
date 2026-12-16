@@ -49,4 +49,9 @@ compiled!(
     deprecated_alias_with_unsupported_characters,
     properties_before_method_calls,
     deep_graph,
+    evict_circular,
+    evict_private,
+    evict_configurator,
+    evict_method_call,
+    evict_wither,
 );

@@ -5,6 +5,10 @@
 //! Upstream: none
 
 #[path = "src/classes.rs"]
+#[expect(
+    dead_code,
+    reason = "the test helpers of the classes are for the tests"
+)]
 mod classes;
 #[path = "src/scenarios.rs"]
 mod scenarios;

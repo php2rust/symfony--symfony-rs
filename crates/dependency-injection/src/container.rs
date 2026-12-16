@@ -919,6 +919,17 @@ impl Container {
         service
     }
 
+    /// `unset($this->services[$id])`, for generated code (a service
+    /// whose setup failed).
+    pub fn unset_service(&self, id: &str) {
+        self.state().services.remove(id);
+    }
+
+    /// `unset($this->privates[$id])`, for generated code.
+    pub fn unset_private(&self, id: &str) {
+        self.state().privates.remove(id);
+    }
+
     /// The ids in `$this->privates`.
     pub fn private_ids(&self) -> Vec<String> {
         self.state().privates.keys().map(str::to_owned).collect()

@@ -10,7 +10,10 @@ use symfony_dependency_injection::{
     ContainerBuilder, Definition, InvalidBehavior, ParameterBag, Reference, Result,
 };
 
-use crate::classes::{FOO_FOR_DEEP_GRAPH, ROT13_ENV_VAR_PROCESSOR, SCALAR_FACTORY, registry};
+use crate::classes::{
+    CIRCULAR_SETTER_A, CIRCULAR_SETTER_B, FAILING_SETUP, FAILS_ONCE_CONFIGURATOR,
+    FOO_FOR_DEEP_GRAPH, ROT13_ENV_VAR_PROCESSOR, SCALAR_FACTORY, WITHER_FAILING_SETUP, registry,
+};
 
 /// A scenario: its module name, the container's class name, and its
 /// compiled builder.
@@ -308,6 +311,80 @@ fn deep_graph() -> Result<ContainerBuilder> {
     compiled(container)
 }
 
+/// `[$class, $method]`.
+fn callable(class: &str, method: &str) -> Value {
+    Value::Array(PhpArray::list([Value::from(class), Value::from(method)]))
+}
+
+/// testDumpedContainerEvictsCircularServicesOnFailure
+fn evict_circular() -> Result<ContainerBuilder> {
+    let mut container = builder();
+    container
+        .register("a", Some(CIRCULAR_SETTER_A))?
+        .set_public(true)
+        .add_method_call(
+            "setB",
+            PhpArray::list([Value::from(Reference::new("b"))]),
+            false,
+        )?;
+    container
+        .register("b", Some(CIRCULAR_SETTER_B))?
+        .set_public(true)
+        .add_method_call(
+            "setA",
+            PhpArray::list([Value::from(Reference::new("a"))]),
+            false,
+        )?
+        .set_configurator(callable(FAILS_ONCE_CONFIGURATOR, "configure"));
+    compiled(container)
+}
+
+/// testDumpedContainerEvictsPrivateSharedServiceOnFailure
+fn evict_private() -> Result<ContainerBuilder> {
+    let mut container = builder();
+    container
+        .register("failer", Some(FAILING_SETUP))?
+        .add_method_call("fail", PhpArray::new(), false)?;
+    for consumer in ["consumer1", "consumer2"] {
+        container
+            .register(consumer, Some("stdClass"))?
+            .set_public(true)
+            .set_property("failer", Reference::new("failer"));
+    }
+    compiled(container)
+}
+
+/// testDumpedContainerEvictsSharedServiceOnConfiguratorFailure
+fn evict_configurator() -> Result<ContainerBuilder> {
+    let mut container = builder();
+    container
+        .register("foo", Some("stdClass"))?
+        .set_public(true)
+        .set_configurator(callable(FAILING_SETUP, "failToConfigure"));
+    compiled(container)
+}
+
+/// testDumpedContainerEvictsSharedServiceOnMethodCallFailure
+fn evict_method_call() -> Result<ContainerBuilder> {
+    let mut container = builder();
+    container
+        .register("foo", Some(FAILING_SETUP))?
+        .set_public(true)
+        .add_method_call("fail", PhpArray::new(), false)?;
+    compiled(container)
+}
+
+/// testDumpedContainerEvictsWitherServiceOnSetupFailure
+fn evict_wither() -> Result<ContainerBuilder> {
+    let mut container = builder();
+    container
+        .register("wither", Some(WITHER_FAILING_SETUP))?
+        .set_public(true)
+        .add_method_call("withNothing", PhpArray::new(), true)?
+        .add_method_call("fail", PhpArray::new(), false)?;
+    compiled(container)
+}
+
 /// The scenarios `build.rs` compiles, one module each.
 pub const SCENARIOS: &[Scenario] = &[
     Scenario {
@@ -419,5 +496,30 @@ pub const SCENARIOS: &[Scenario] = &[
         name: "deep_graph",
         class: "Symfony_DI_PhpDumper_Test_Deep_Graph",
         build: deep_graph,
+    },
+    Scenario {
+        name: "evict_circular",
+        class: "Symfony_DI_PhpDumper_Test_Evict_Circular",
+        build: evict_circular,
+    },
+    Scenario {
+        name: "evict_private",
+        class: "Symfony_DI_PhpDumper_Test_Evict_Private",
+        build: evict_private,
+    },
+    Scenario {
+        name: "evict_configurator",
+        class: "Symfony_DI_PhpDumper_Test_Evict_Configurator",
+        build: evict_configurator,
+    },
+    Scenario {
+        name: "evict_method_call",
+        class: "Symfony_DI_PhpDumper_Test_Evict_Method_Call",
+        build: evict_method_call,
+    },
+    Scenario {
+        name: "evict_wither",
+        class: "Symfony_DI_PhpDumper_Test_Evict_Wither",
+        build: evict_wither,
     },
 ];
