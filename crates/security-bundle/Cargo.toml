@@ -18,6 +18,9 @@ console = ["dep:symfony-console"]
 # The CAS 2.0 token handler of the `cas` access token handler factory
 # (symfony/http-client is a dev requirement of upstream's bundle).
 http-client = ["dep:symfony-http-client", "symfony-security-http/http-client"]
+# The run-time constructors of the LDAP services (symfony/ldap is a dev
+# requirement of upstream's bundle).
+ldap = ["dep:symfony-ldap"]
 
 [dependencies]
 # PHP values: the processed configuration and service arguments.
@@ -70,6 +73,8 @@ symfony-cache = { path = "../cache", features = ["dependency-injection"] }
 twig = { workspace = true }
 # The CAS token handler's client service (feature `http-client`).
 symfony-http-client = { path = "../http-client", optional = true, features = ["dependency-injection", "data-collector"] }
+# The LDAP services (feature `ldap`).
+symfony-ldap = { path = "../ldap", optional = true, features = ["security"] }
 
 [build-dependencies]
 # Compiles the templates of the functional tests (tests/fixtures/form_login,
@@ -87,7 +92,9 @@ symfony-options-resolver = { path = "../options-resolver" }
 symfony-event-dispatcher-contracts = { path = "../event-dispatcher-contracts" }
 rstest = "0.26.1"
 # The command tests.
-symfony-security-bundle = { path = ".", features = ["console", "http-client"] }
+symfony-security-bundle = { path = ".", features = ["console", "http-client", "ldap"] }
+# JsonLoginLdapTest's stub LDAP adapter and DummyRoleFetcher.
+symfony-ldap = { path = "../ldap", features = ["security"] }
 # Reading the oracle's vectors (tests/data/extension.json).
 php-value = { workspace = true, features = ["vectors"] }
 serde_json = "1.0.154"

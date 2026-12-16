@@ -30,12 +30,12 @@ DependencyInjection/Security/Factory/AuthenticatorFactoryInterface.php	Authentic
 DependencyInjection/Security/Factory/CustomAuthenticatorFactory.php	CustomAuthenticatorFactory	37	ported	crates/security-bundle/src/dependency_injection/security/factory/custom_authenticator_factory.rs
 DependencyInjection/Security/Factory/FirewallListenerFactoryInterface.php	FirewallListenerFactoryInterface	6	ported	crates/security-bundle/src/dependency_injection/security/factory/authenticator_factory_interface.rs
 DependencyInjection/Security/Factory/FormLoginFactory.php	FormLoginFactory	41	ported	crates/security-bundle/src/dependency_injection/security/factory/form_login_factory.rs
-DependencyInjection/Security/Factory/FormLoginLdapFactory.php	FormLoginLdapFactory	19	pending	
+DependencyInjection/Security/Factory/FormLoginLdapFactory.php	FormLoginLdapFactory	19	ported	crates/security-bundle/src/dependency_injection/security/factory/form_login_ldap_factory.rs
 DependencyInjection/Security/Factory/HttpBasicFactory.php	HttpBasicFactory	35	ported	crates/security-bundle/src/dependency_injection/security/factory/http_basic_factory.rs
-DependencyInjection/Security/Factory/HttpBasicLdapFactory.php	HttpBasicLdapFactory	55	pending	
+DependencyInjection/Security/Factory/HttpBasicLdapFactory.php	HttpBasicLdapFactory	55	ported	crates/security-bundle/src/dependency_injection/security/factory/http_basic_ldap_factory.rs
 DependencyInjection/Security/Factory/JsonLoginFactory.php	JsonLoginFactory	35	ported	crates/security-bundle/src/dependency_injection/security/factory/json_login_factory.rs
-DependencyInjection/Security/Factory/JsonLoginLdapFactory.php	JsonLoginLdapFactory	19	pending	
-DependencyInjection/Security/Factory/LdapFactoryTrait.php	LdapFactoryTrait	47	pending	
+DependencyInjection/Security/Factory/JsonLoginLdapFactory.php	JsonLoginLdapFactory	19	ported	crates/security-bundle/src/dependency_injection/security/factory/json_login_ldap_factory.rs
+DependencyInjection/Security/Factory/LdapFactoryTrait.php	LdapFactoryTrait	47	ported	crates/security-bundle/src/dependency_injection/security/factory/ldap_factory_trait.rs
 DependencyInjection/Security/Factory/LoginLinkFactory.php	LoginLinkFactory	127	ported	crates/security-bundle/src/dependency_injection/security/factory/login_link_factory.rs
 DependencyInjection/Security/Factory/LoginThrottlingFactory.php	LoginThrottlingFactory	92	ported	crates/security-bundle/src/dependency_injection/security/factory/login_throttling_factory.rs
 DependencyInjection/Security/Factory/RememberMeFactory.php	RememberMeFactory	195	ported	crates/security-bundle/src/dependency_injection/security/factory/remember_me_factory.rs

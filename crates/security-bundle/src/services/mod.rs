@@ -26,6 +26,8 @@ mod bridge;
 mod data_collector;
 pub mod expression;
 pub mod lazy;
+#[cfg(feature = "ldap")]
+pub mod ldap;
 mod login_link;
 mod login_throttling;
 mod logout;
@@ -551,6 +553,8 @@ pub fn register_classes(registry: &mut ClassRegistry) {
     remember_me::register_classes(registry);
     login_link::register_classes(registry);
     login_throttling::register_classes(registry);
+    #[cfg(feature = "ldap")]
+    ldap::register_classes(registry);
     // A login failure stores its exception in the session.
     symfony_http_foundation::session::storage::mock_file_session_storage::register_classes(
         session_classes,

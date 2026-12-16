@@ -18,6 +18,8 @@ mod firewall_entry_point_test;
 mod form_login_bundle;
 mod form_login_test;
 mod json_login_bundle;
+mod json_login_ldap_bundle;
+mod json_login_ldap_test;
 mod json_login_test;
 mod localized_routes_as_path_test;
 mod login_link_authentication_test;

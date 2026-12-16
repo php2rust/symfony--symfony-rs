@@ -1,0 +1,44 @@
+[package]
+name = "symfony-ldap"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+description = "Port of the symfony/ldap component"
+# The integration tests build as one binary (tests/main.rs) instead of one
+# per file: one link and one set of build artifacts.
+autotests = false
+
+[[test]]
+name = "integration"
+path = "tests/main.rs"
+
+[dependencies]
+php-pcre = { workspace = true }
+php-value = { workspace = true }
+# TLS of `ldaps://` and StartTLS (PLAN.md "LDAP client" row), as
+# symfony-http-client uses them.
+rustls = { version = "0.23.48", default-features = false, features = ["ring", "std", "tls12"] }
+rustls-native-certs = "0.8.5"
+symfony-options-resolver = { path = "../options-resolver" }
+# The Security classes (upstream's require-dev).
+symfony-event-dispatcher = { path = "../event-dispatcher", optional = true }
+symfony-http-foundation = { path = "../http-foundation", optional = true }
+symfony-http-kernel = { path = "../http-kernel", optional = true }
+symfony-security-core = { path = "../security-core", optional = true }
+symfony-security-http = { path = "../security-http", optional = true }
+
+[features]
+security = [
+    "dep:symfony-event-dispatcher",
+    "dep:symfony-http-foundation",
+    "dep:symfony-http-kernel",
+    "dep:symfony-security-core",
+    "dep:symfony-security-http",
+]
+
+[dev-dependencies]
+symfony-ldap = { path = ".", features = ["security"] }
+
+[lints]
+workspace = true

@@ -293,6 +293,7 @@ pub fn register_services(registry: &mut ClassRegistry) {
     super::access_token_bundle::register_services(registry);
     super::form_login_bundle::register_services(registry);
     super::csrf_form_login_bundle::register_services(registry);
+    super::json_login_ldap_bundle::register_services(registry);
     // `new AutowiredServices($accessDecisionManager)`.
     registry.add_implementation(ClassMetadata::class(AUTOWIRED_SERVICES).with_constructor(
         |arguments: &PhpArray| {

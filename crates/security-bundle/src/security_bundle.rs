@@ -35,6 +35,9 @@ use crate::dependency_injection::security::access_token::{
     CasTokenHandlerFactory, OAuth2TokenHandlerFactory, OidcTokenHandlerFactory,
     OidcUserInfoTokenHandlerFactory, ServiceTokenHandlerFactory,
 };
+use crate::dependency_injection::security::factory::form_login_ldap_factory::form_login_ldap_factory;
+use crate::dependency_injection::security::factory::http_basic_ldap_factory::http_basic_ldap_factory;
+use crate::dependency_injection::security::factory::json_login_ldap_factory::json_login_ldap_factory;
 use crate::dependency_injection::security::factory::{
     AccessTokenFactory, CustomAuthenticatorFactory, FormLoginFactory, HttpBasicFactory,
     JsonLoginFactory, LoginLinkFactory, LoginThrottlingFactory, RememberMeFactory,
@@ -84,8 +87,11 @@ impl SecurityBundle {
     /// authenticator and user provider factories.
     pub fn add_factories(extension: &SecurityExtension) {
         extension.add_authenticator_factory(Arc::new(FormLoginFactory::new()));
+        extension.add_authenticator_factory(Arc::new(form_login_ldap_factory()));
         extension.add_authenticator_factory(Arc::new(JsonLoginFactory::new()));
+        extension.add_authenticator_factory(Arc::new(json_login_ldap_factory()));
         extension.add_authenticator_factory(Arc::new(HttpBasicFactory));
+        extension.add_authenticator_factory(Arc::new(http_basic_ldap_factory()));
         extension.add_authenticator_factory(Arc::new(RememberMeFactory::new()));
         extension.add_authenticator_factory(Arc::new(X509Factory));
         extension.add_authenticator_factory(Arc::new(RemoteUserFactory));

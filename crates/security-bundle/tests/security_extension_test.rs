@@ -88,6 +88,58 @@ fn two_providers() -> PhpArray {
 }
 
 #[test]
+fn testLdapAndNonLdapVariantsOfTheSameAuthenticatorCanShareAFirewall() {
+    const LDAP: &str = "Symfony\\Component\\Ldap\\Ldap";
+    let (mut container, _) = get_raw_container();
+    container
+        .register(LDAP, Some(LDAP))
+        .unwrap()
+        .add_tag("ldap", PhpArray::new());
+    container
+        .load_from_extension(
+            "security",
+            Some(php_array![
+                "providers" => default_provider(),
+                "firewalls" => php_array![
+                    "main" => php_array![
+                        "entry_point" => "form_login",
+                        "form_login" => php_array!["check_path" => "/login_check"],
+                        "form_login_ldap" => php_array!["service" => LDAP, "check_path" => "/login_check_ldap"],
+                    ],
+                ],
+            ]),
+        )
+        .unwrap();
+    container.compile(false).unwrap();
+
+    let check_path = |definition: &Definition| {
+        let Value::Array(options) = definition.argument(4).unwrap() else {
+            panic!("argument 4 is not an array");
+        };
+        options.get(&Key::from("check_path")).cloned().unwrap()
+    };
+
+    let plain = container
+        .get_definition("security.authenticator.form_login.main")
+        .unwrap();
+    assert_eq!(check_path(&plain), Value::from("/login_check"));
+
+    let decorated = container
+        .get_definition("security.authenticator.form_login_ldap.main")
+        .unwrap()
+        .argument(0)
+        .unwrap();
+    assert_eq!(
+        reference_id(&decorated),
+        "security.authenticator.form_login_ldap.main.inner"
+    );
+    assert_eq!(
+        check_path(&container.get_definition(&reference_id(&decorated)).unwrap()),
+        Value::from("/login_check_ldap")
+    );
+}
+
+#[test]
 fn testAttributeExpressionLanguagesAreLazy() {
     let container = compiled(php_array![
         "firewalls" => php_array!["main" => php_array!["security" => false]],

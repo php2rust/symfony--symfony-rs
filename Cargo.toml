@@ -7,6 +7,7 @@ members = [
     "crates/stopwatch",
     "crates/rate-limiter",
     "crates/lock",
+    "crates/ldap",
     "crates/web-link",
     "crates/php-classes",
     "crates/object-mapper",
