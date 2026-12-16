@@ -1,0 +1,4 @@
+{
+    "dump_0": "A{% dump %}B",
+    "dump_1": "A{% set foo=\"bar\"%}B{% dump %}C"
+}

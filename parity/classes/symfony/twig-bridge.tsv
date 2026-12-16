@@ -2,14 +2,14 @@
 AppVariable.php	AppVariable	135	ported	crates/twig-bridge/src/app_variable.rs
 Attribute/Template.php	Template	12	pending	
 Command/DebugCommand.php	DebugCommand	477	pending	
-Command/LintCommand.php	LintCommand	243	pending	
+Command/LintCommand.php	LintCommand	243	ported	crates/twig-bridge/src/command/lint_command.rs
 DataCollector/TwigDataCollector.php	TwigDataCollector	137	ported	crates/twig-bridge/src/data_collector.rs
 ErrorRenderer/TwigErrorRenderer.php	TwigErrorRenderer	53	ported	crates/twig-bridge/src/error_renderer/twig_error_renderer.rs
 EventListener/TemplateAttributeListener.php	TemplateAttributeListener	86	pending	
 Extension/AssetExtension.php	AssetExtension	26	ported	crates/twig-bridge/src/extension/asset_extension.rs
 Extension/CsrfExtension.php	CsrfExtension	12	ported	crates/twig-bridge/src/extension/csrf_extension.rs
 Extension/CsrfRuntime.php	CsrfRuntime	13	ported	crates/twig-bridge/src/extension/csrf_extension.rs
-Extension/DumpExtension.php	DumpExtension	51	pending	
+Extension/DumpExtension.php	DumpExtension	51	ported	crates/twig-bridge/src/extension/dump_extension.rs
 Extension/EmojiExtension.php	EmojiExtension	31	pending	
 Extension/ExpressionExtension.php	ExpressionExtension	17	ported	crates/twig-bridge/src/extension/expression_extension.rs
 Extension/FormExtension.php	FormExtension	209	ported	crates/twig-bridge/src/extension/form_extension.rs crates/twig-bridge/src/extension/form_extension/definition.rs
@@ -35,7 +35,7 @@ Mime/BodyRenderer.php	BodyRenderer	57	ported	crates/twig-bridge/src/mime/body_re
 Mime/NotificationEmail.php	NotificationEmail	185	ported	crates/twig-bridge/src/mime/notification_email.rs
 Mime/TemplatedEmail.php	TemplatedEmail	71	ported	crates/twig-bridge/src/mime/templated_email.rs
 Mime/WrappedTemplatedEmail.php	WrappedTemplatedEmail	103	ported	crates/twig-bridge/src/mime/wrapped_templated_email.rs
-Node/DumpNode.php	DumpNode	74	pending	
+Node/DumpNode.php	DumpNode	74	ported	crates/twig-bridge/src/extension/dump_extension/definition.rs
 Node/FormThemeNode.php	FormThemeNode	27	ported	crates/twig-bridge/src/extension/form_extension/definition.rs
 Node/RenderBlockNode.php	RenderBlockNode	21	ported	crates/twig-bridge/src/extension/form_extension/definition.rs
 Node/SearchAndRenderBlockNode.php	SearchAndRenderBlockNode	71	ported	crates/twig-bridge/src/extension/form_extension/definition.rs
@@ -47,7 +47,7 @@ NodeVisitor/TranslationDefaultDomainNodeVisitor.php	TranslationDefaultDomainNode
 NodeVisitor/TranslationNodeVisitor.php	TranslationNodeVisitor	152	ported	crates/twig-bridge/src/extension/translation_extension/definition.rs
 Test/FormLayoutTestCase.php	FormLayoutTestCase	109	ported	crates/twig-bridge/tests/form/form_layout_test_case.rs
 Test/Traits/RuntimeLoaderProvider.php	RuntimeLoaderProvider	14	pending	
-TokenParser/DumpTokenParser.php	DumpTokenParser	34	pending	
+TokenParser/DumpTokenParser.php	DumpTokenParser	34	ported	crates/twig-bridge/src/extension/dump_extension/definition.rs
 TokenParser/FormThemeTokenParser.php	FormThemeTokenParser	34	ported	crates/twig-bridge/src/extension/form_extension/definition.rs
 TokenParser/StopwatchTokenParser.php	StopwatchTokenParser	34	ported	crates/twig-bridge/src/extension/stopwatch_extension/definition.rs
 TokenParser/TransDefaultDomainTokenParser.php	TransDefaultDomainTokenParser	18	ported	crates/twig-bridge/src/extension/translation_extension/definition.rs
