@@ -27,6 +27,8 @@ pub struct Closure {
     function: Arc<Function>,
     /// The callable `Closure::fromCallable()` made it of.
     callable: Option<Value>,
+    /// Its declared parameters, when they are known.
+    parameters: Option<Arc<Vec<ParameterMetadata>>>,
 }
 
 impl fmt::Debug for Closure {
@@ -43,6 +45,7 @@ impl Closure {
         Self {
             function: Arc::new(f),
             callable: None,
+            parameters: None,
         }
     }
 
@@ -54,6 +57,7 @@ impl Closure {
         Self {
             function: Arc::new(f),
             callable: Some(callable),
+            parameters: None,
         }
     }
 
@@ -61,6 +65,19 @@ impl Closure {
     /// invokable object, `[$object, 'method']`), if it is known.
     pub fn callable(&self) -> Option<&Value> {
         self.callable.as_ref()
+    }
+
+    /// The same closure, declaring `parameters`.
+    #[must_use]
+    pub fn with_parameters(mut self, parameters: Vec<ParameterMetadata>) -> Self {
+        self.parameters = Some(Arc::new(parameters));
+        self
+    }
+
+    /// `(new \ReflectionFunction($closure))->getParameters()`, when they
+    /// are known.
+    pub fn parameters(&self) -> Option<&[ParameterMetadata]> {
+        self.parameters.as_deref().map(Vec::as_slice)
     }
 
     /// The closure as a value.

@@ -11,12 +11,12 @@ use php_value::object::StdClass;
 use php_value::{Key, PhpArray, PhpString, Value, php_array};
 use symfony_dependency_injection::class_metadata::{
     AttributeMetadata, ClassMetadata, ClassRegistry, FunctionMetadata, Implementation,
-    MethodMetadata, ParameterMetadata,
+    MethodMetadata, ParameterMetadata, PropertyMetadata,
 };
 use symfony_dependency_injection::env_var_classes::ENV_VAR_PROCESSOR_INTERFACE;
 use symfony_dependency_injection::service_object::call_method;
 use symfony_dependency_injection::{
-    EnvProcessor, EnvProcessorObject, Error, Result, ServiceObject,
+    EnvProcessor, EnvProcessorObject, Error, ErrorKind, Result, ServiceObject,
 };
 
 /// `Tests\Fixtures\ScalarFactory`.
@@ -105,8 +105,13 @@ fn expression_self_reference(registry: &mut ClassRegistry) {
         );
 }
 
-/// `Tests\Compiler\Foo` and `Tests\Fixtures\WitherStaticReturnType`.
+/// `Tests\Compiler\Foo`, `FooVoid`, `SingleMethodInterface` and
+/// `Tests\Fixtures\WitherStaticReturnType`.
 pub const COMPILER_FOO: &str = "Symfony\\Component\\DependencyInjection\\Tests\\Compiler\\Foo";
+pub const COMPILER_FOO_VOID: &str =
+    "Symfony\\Component\\DependencyInjection\\Tests\\Compiler\\FooVoid";
+pub const SINGLE_METHOD_INTERFACE: &str =
+    "Symfony\\Component\\DependencyInjection\\Tests\\Compiler\\SingleMethodInterface";
 pub const WITHER_STATIC_RETURN_TYPE: &str =
     "Symfony\\Component\\DependencyInjection\\Tests\\Fixtures\\WitherStaticReturnType";
 
@@ -126,7 +131,35 @@ fn wither_static_return_type(registry: &mut ClassRegistry) {
     registry
         .add_class(
             ClassMetadata::class(COMPILER_FOO)
-                .with_constructor(|_| Ok(ServiceObject::new(COMPILER_FOO).into_value())),
+                .with_method(required(
+                    MethodMetadata::public("cloneFoo")
+                        .with_parameters(vec![
+                            ParameterMetadata::new("bar", Some("?stdClass"))
+                                .with_default(Value::Null),
+                        ])
+                        .with_return_type("static"),
+                ))
+                .with_constructor(|_| Ok(compiler_foo())),
+        )
+        .add_class(
+            ClassMetadata::class(COMPILER_FOO_VOID)
+                .with_method(
+                    MethodMetadata::public("__invoke")
+                        .with_parameters(vec![ParameterMetadata::new("name", Some("string"))])
+                        .with_return_type("void"),
+                )
+                .with_constructor(|_| {
+                    Ok(ServiceObject::new(COMPILER_FOO_VOID)
+                        .method("__invoke", |_, _| {
+                            FOO_VOID_COUNTER.set(FOO_VOID_COUNTER.get() + 1);
+                            Ok(Value::Null)
+                        })
+                        .into_value())
+                }),
+        )
+        .add_class(
+            ClassMetadata::interface(SINGLE_METHOD_INTERFACE)
+                .with_method(MethodMetadata::public("theMethod")),
         )
         .add_class(
             ClassMetadata::class(WITHER_STATIC_RETURN_TYPE)
@@ -146,6 +179,35 @@ fn wither_static_return_type(registry: &mut ClassRegistry) {
                 })
                 .with_constructor(|_| Ok(wither_static(Value::Null))),
         );
+}
+
+thread_local! {
+    /// `Tests\Compiler\Foo::$counter`, per test thread.
+    static FOO_COUNTER: Cell<i64> = const { Cell::new(0) };
+    /// `Tests\Compiler\FooVoid::$counter`, per test thread.
+    static FOO_VOID_COUNTER: Cell<i64> = const { Cell::new(0) };
+}
+
+/// `Foo::$counter`.
+pub fn foo_counter() -> i64 {
+    FOO_COUNTER.get()
+}
+
+/// `FooVoid::$counter`.
+pub fn foo_void_counter() -> i64 {
+    FOO_VOID_COUNTER.get()
+}
+
+/// A `Tests\Compiler\Foo`: `cloneFoo()` counts in `Foo::$counter` and
+/// gives a clone.
+fn compiler_foo() -> Value {
+    ServiceObject::new(COMPILER_FOO)
+        .with_property("foo", Value::Int(0))
+        .method("cloneFoo", |_, _| {
+            FOO_COUNTER.set(FOO_COUNTER.get() + 1);
+            Ok(compiler_foo())
+        })
+        .into_value()
 }
 
 fn wither_static(foo_value: Value) -> Value {
@@ -507,10 +569,28 @@ fn others(registry: &mut ClassRegistry) {
         .add_class(
             ClassMetadata::class("ArrayObject")
                 .with_method(MethodMetadata::public("getArrayCopy"))
+                .with_method(MethodMetadata::public("count"))
+                .with_method(
+                    MethodMetadata::public("offsetGet")
+                        .with_parameters(vec![ParameterMetadata::new("key", Some("mixed"))]),
+                )
                 .with_constructor(|arguments| {
                     let array = constructor_arg(arguments, 0);
+                    let entries = array.as_array().cloned().unwrap_or_default();
+                    let count = i64::try_from(entries.len()).unwrap_or(i64::MAX);
                     Ok(ServiceObject::new("ArrayObject")
                         .method("getArrayCopy", move |_, _| Ok(array.clone()))
+                        .method("count", move |_, _| Ok(Value::Int(count)))
+                        // `$object[$key]`
+                        .method("offsetGet", move |_, arguments| {
+                            Ok(match arguments.first() {
+                                Some(Value::Int(i)) => entries.get(&Key::Int(*i)),
+                                Some(Value::String(k)) => entries.get(&Key::Str(k.clone())),
+                                _ => None,
+                            }
+                            .cloned()
+                            .unwrap_or_default())
+                        })
                         .into_value())
                 }),
         )
@@ -577,6 +657,10 @@ pub fn register(registry: &mut ClassRegistry) {
     others(registry);
     expression_self_reference(registry);
     wither_static_return_type(registry);
+    lazy_closure_classes(registry);
+    callable_adapter_consumer(registry);
+    lazy_service_consumer(registry);
+    nullable_lazy_service_consumer(registry);
     reentrant_factory(registry);
     fixtures_bar(registry);
     baz_and_bar(registry);
@@ -606,6 +690,158 @@ pub fn register(registry: &mut ClassRegistry) {
                         ROT13_ENV_VAR_PROCESSOR,
                         Arc::new(Rot13),
                     ))
+                }),
+        );
+}
+
+/// `Tests\Dumper\CallableAdapterConsumer` (declared in
+/// `PhpDumperTest.php`): `__construct(#[AutowireCallable(service: 'foo',
+/// method: 'cloneFoo')] public SingleMethodInterface $foo)`.
+pub const CALLABLE_ADAPTER_CONSUMER: &str =
+    "Symfony\\Component\\DependencyInjection\\Tests\\Dumper\\CallableAdapterConsumer";
+
+fn callable_adapter_consumer(registry: &mut ClassRegistry) {
+    let mut parameter = ParameterMetadata::new("foo", Some(SINGLE_METHOD_INTERFACE));
+    parameter.attributes.push(AttributeMetadata {
+        class: "Symfony\\Component\\DependencyInjection\\Attribute\\AutowireCallable".to_owned(),
+        arguments: php_array!["service" => "foo", "method" => "cloneFoo"],
+    });
+    registry.add_class(
+        ClassMetadata::class(CALLABLE_ADAPTER_CONSUMER)
+            .with_method(MethodMetadata::public("__construct").with_parameters(vec![parameter]))
+            .with_property(PropertyMetadata {
+                name: "foo".to_owned(),
+                type_: Some(SINGLE_METHOD_INTERFACE.to_owned()),
+                ..PropertyMetadata::default()
+            })
+            .with_constructor(|arguments| {
+                Ok(ServiceObject::new(CALLABLE_ADAPTER_CONSUMER)
+                    .with_property("foo", constructor_arg(arguments, 0))
+                    .into_value())
+            }),
+    );
+}
+
+/// `Tests\Dumper\LazyServiceConsumer` (declared in `PhpDumperTest.php`):
+/// `__construct(#[Autowire(lazy: true)] public Foo $foo)`.
+pub const LAZY_SERVICE_CONSUMER: &str =
+    "Symfony\\Component\\DependencyInjection\\Tests\\Dumper\\LazyServiceConsumer";
+
+fn lazy_service_consumer(registry: &mut ClassRegistry) {
+    let mut parameter = ParameterMetadata::new("foo", Some(COMPILER_FOO));
+    parameter.attributes.push(AttributeMetadata {
+        class: "Symfony\\Component\\DependencyInjection\\Attribute\\Autowire".to_owned(),
+        arguments: php_array!["lazy" => true],
+    });
+    registry.add_class(
+        ClassMetadata::class(LAZY_SERVICE_CONSUMER)
+            .with_method(MethodMetadata::public("__construct").with_parameters(vec![parameter]))
+            .with_constructor(|arguments| {
+                Ok(ServiceObject::new(LAZY_SERVICE_CONSUMER)
+                    .with_property("foo", constructor_arg(arguments, 0))
+                    .into_value())
+            }),
+    );
+}
+
+/// `Tests\Dumper\NullableLazyServiceConsumer` (declared in
+/// `PhpDumperTest.php`): `__construct(#[Autowire(lazy: true)] public ?Foo
+/// $foo, #[Autowire(service: 'missing', lazy: true)] public ?Foo $bar,
+/// #[Autowire(lazy: true)] public ?Foo $baz = null)`.
+pub const NULLABLE_LAZY_SERVICE_CONSUMER: &str =
+    "Symfony\\Component\\DependencyInjection\\Tests\\Dumper\\NullableLazyServiceConsumer";
+
+fn nullable_lazy_service_consumer(registry: &mut ClassRegistry) {
+    let nullable_foo = format!("?{COMPILER_FOO}");
+    let parameter = |name: &str, arguments: PhpArray| {
+        let mut parameter = ParameterMetadata::new(name, Some(&nullable_foo));
+        parameter.attributes.push(AttributeMetadata {
+            class: "Symfony\\Component\\DependencyInjection\\Attribute\\Autowire".to_owned(),
+            arguments,
+        });
+        parameter
+    };
+    let parameters = vec![
+        parameter("foo", php_array!["lazy" => true]),
+        parameter("bar", php_array!["service" => "missing", "lazy" => true]),
+        parameter("baz", php_array!["lazy" => true]).with_default(Value::Null),
+    ];
+    registry.add_class(
+        ClassMetadata::class(NULLABLE_LAZY_SERVICE_CONSUMER)
+            .with_method(MethodMetadata::public("__construct").with_parameters(parameters))
+            .with_constructor(|arguments| {
+                Ok(ServiceObject::new(NULLABLE_LAZY_SERVICE_CONSUMER)
+                    .with_property("foo", constructor_arg(arguments, 0))
+                    .with_property("bar", constructor_arg(arguments, 1))
+                    .with_property("baz", constructor_arg(arguments, 2))
+                    .into_value())
+            }),
+    );
+}
+
+/// The fixture classes of `Tests/Argument/LazyClosureTest.php`.
+pub const STATIC_CALLABLE: &str =
+    "Symfony\\Component\\DependencyInjection\\Tests\\Argument\\StaticCallable";
+pub const INHERITED_STATIC_CALLABLE: &str =
+    "Symfony\\Component\\DependencyInjection\\Tests\\Argument\\InheritedStaticCallable";
+pub const FUNCTIONAL_INTERFACE: &str =
+    "Symfony\\Component\\DependencyInjection\\Tests\\Argument\\FunctionalInterface";
+pub const NEVER_RETURNING_INTERFACE: &str =
+    "Symfony\\Component\\DependencyInjection\\Tests\\Argument\\NeverReturningInterface";
+pub const NEVER_RETURNING_CALLABLE: &str =
+    "Symfony\\Component\\DependencyInjection\\Tests\\Argument\\NeverReturningCallable";
+
+/// An instance of `$class`, a `StaticCallable`: its `create()`,
+/// `createOrNull()` and `createOrFalse()` give `new static()`.
+fn static_callable(class: &'static str) -> Value {
+    let create = move |_: &ServiceObject, _: &[Value]| Ok(static_callable(class));
+    ServiceObject::new(class)
+        .implements(STATIC_CALLABLE)
+        .method("create", create)
+        .method("createOrNull", create)
+        .method("createOrFalse", create)
+        .into_value()
+}
+
+fn lazy_closure_classes(registry: &mut ClassRegistry) {
+    let method = |name: &str, static_: bool, return_type: &str| {
+        MethodMetadata::public(name)
+            .with_static(static_)
+            .with_return_type(return_type)
+    };
+    registry
+        .add_class(
+            ClassMetadata::class(STATIC_CALLABLE)
+                .with_method(method("create", true, "static"))
+                .with_method(method("createOrNull", true, "?static"))
+                .with_method(method("createOrFalse", false, "static|false"))
+                .with_constructor(|_| Ok(static_callable(STATIC_CALLABLE))),
+        )
+        .add_class(
+            ClassMetadata::class(INHERITED_STATIC_CALLABLE)
+                .with_parent(STATIC_CALLABLE)
+                .with_constructor(|_| Ok(static_callable(INHERITED_STATIC_CALLABLE))),
+        )
+        .add_class(
+            ClassMetadata::interface(FUNCTIONAL_INTERFACE)
+                .with_method(MethodMetadata::public("foo")),
+        )
+        .add_class(
+            ClassMetadata::interface(NEVER_RETURNING_INTERFACE)
+                .with_method(MethodMetadata::public("__invoke").with_return_type("never")),
+        )
+        .add_class(
+            ClassMetadata::class(NEVER_RETURNING_CALLABLE)
+                .with_method(MethodMetadata::public("__invoke").with_return_type("never"))
+                .with_constructor(|_| {
+                    Ok(ServiceObject::new(NEVER_RETURNING_CALLABLE)
+                        .method("__invoke", |_, _| {
+                            Err(Error::new(
+                                ErrorKind::Other("DomainException".to_owned()),
+                                "Call failed.",
+                            ))
+                        })
+                        .into_value())
                 }),
         );
 }

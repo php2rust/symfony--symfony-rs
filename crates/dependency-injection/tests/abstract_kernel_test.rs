@@ -16,7 +16,6 @@
 //! testBootThrowsAgainWhenRebuildingStaleContainerFails,
 //! testBundleCacheIsUsedInNoDebug and
 //! testBundleCacheStaysPopulatedWhenContainerIsRebuilt are not ported;
-//! testBundleAsCompilerPass needs a bundle that is a compiler pass;
 //! testShutdownDoesNotCollectCycles is about PHP's cycle collector.
 //!
 //! Upstream: symfony/dependency-injection Tests/AbstractKernelTest.php
@@ -30,6 +29,7 @@ use php_value::{Key, PhpArray, Value};
 use symfony_config::Error as ConfigError;
 use symfony_config::definition::{ConfigurableInterface, DefinitionConfigurator};
 use symfony_dependency_injection::InvalidBehavior;
+use symfony_dependency_injection::compiler::{CompilerPassInterface, Pass};
 use symfony_dependency_injection::container_builder::ContainerBuilder;
 use symfony_dependency_injection::container_interface::ContainerInterface;
 use symfony_dependency_injection::exception::Result;
@@ -86,9 +86,10 @@ enum Fixture {
     SelfReferencingMeta,
     CircularMetaA,
     CircularMetaB,
+    CompilerPass,
 }
 
-const FIXTURES: [Fixture; 13] = [
+const FIXTURES: [Fixture; 14] = [
     Fixture::TestAbstract,
     Fixture::Extension,
     Fixture::ImplicitExtension,
@@ -102,6 +103,7 @@ const FIXTURES: [Fixture; 13] = [
     Fixture::SelfReferencingMeta,
     Fixture::CircularMetaA,
     Fixture::CircularMetaB,
+    Fixture::CompilerPass,
 ];
 
 impl Fixture {
@@ -120,6 +122,7 @@ impl Fixture {
             Self::SelfReferencingMeta => "SelfReferencingMetaBundle",
             Self::CircularMetaA => "CircularMetaBundleA",
             Self::CircularMetaB => "CircularMetaBundleB",
+            Self::CompilerPass => "CompilerPassBundle",
         }
     }
 
@@ -185,7 +188,25 @@ impl ConfigurableExtensionInterface for Fixture {
     }
 }
 
-impl AbstractBundleSubclass for Fixture {}
+impl AbstractBundleSubclass for Fixture {
+    /// `CompilerPassBundle implements CompilerPassInterface`.
+    fn compiler_pass(&self) -> Option<Pass> {
+        (*self == Self::CompilerPass).then(|| Pass::new(CompilerPassBundle))
+    }
+}
+
+/// `CompilerPassBundle::process()`.
+struct CompilerPassBundle;
+
+impl CompilerPassInterface for CompilerPassBundle {
+    fn class(&self) -> &'static str {
+        "Symfony\\Component\\DependencyInjection\\Tests\\CompilerPassBundle"
+    }
+
+    fn process(&mut self, container: &mut ContainerBuilder) -> Result<()> {
+        container.set_parameter("compiler_pass.processed", true)
+    }
+}
 
 fn bundle_classes() -> BundleClasses {
     FIXTURES.iter().fold(BundleClasses::new(), |classes, &f| {
@@ -852,6 +873,20 @@ fn testBundleExtensionIsRegistered() {
             .container()
             .unwrap()
             .has_parameter("extension_bundle.loaded")
+    );
+}
+
+#[test]
+fn testBundleAsCompilerPass() {
+    let var_dir = VarDir::new("compiler_pass_bundle");
+    let kernel = create_kernel_with_bundles(&var_dir, vec![Fixture::CompilerPass.bundle()]);
+    kernel.parent_boot().unwrap();
+
+    assert!(
+        kernel
+            .container()
+            .unwrap()
+            .has_parameter("compiler_pass.processed")
     );
 }
 

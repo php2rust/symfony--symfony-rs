@@ -1123,6 +1123,10 @@ impl ContainerProtected for Container {
     fn get_removed_ids(&self) -> Vec<String> {
         Self::get_removed_ids(self)
     }
+
+    fn find_service_id(&self, service: &Value) -> Option<String> {
+        Self::find_service_id(self, service)
+    }
 }
 
 /// `$factory($container, $id, $invalidBehavior)`: a factory set in

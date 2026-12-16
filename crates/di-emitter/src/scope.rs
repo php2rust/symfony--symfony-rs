@@ -105,7 +105,16 @@ fn edges_of(
             }
             None => report.missing_optional.push(format!("{from} -> {id}")),
         },
-        ArgDef::Inline(i) => out.push((*i, kind)),
+        // a lazy inline definition is a proxy or a lazy closure: what it
+        // needs is created later
+        ArgDef::Inline(i) => out.push((
+            *i,
+            if graph.services[*i].lazy {
+                Edge::Lazy
+            } else {
+                kind
+            },
+        )),
     }
     Ok(())
 }

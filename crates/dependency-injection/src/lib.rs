@@ -36,6 +36,7 @@ pub mod expression_language_provider;
 pub mod extension;
 pub mod id_map;
 pub mod kernel;
+pub mod lazy_proxy;
 pub mod loader;
 pub mod logger_object;
 pub mod object;
@@ -55,6 +56,7 @@ pub mod service_methods_subscriber;
 pub mod service_object;
 pub mod services_resetter;
 pub mod tagged_container_interface;
+pub mod typed_property;
 
 pub use alias::{Alias, Deprecation};
 pub use class_metadata::{ClassMetadata, ClassRegistry};

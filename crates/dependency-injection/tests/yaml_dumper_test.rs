@@ -11,9 +11,8 @@
 //! `!php/enum`, so the expected file is `services_with_enumeration_enum_tag.yml`,
 //! as in PHP.
 //!
-//! Pending:
-//! - testDumpLoad loads `services_dump_load.yml` with `YamlFileLoader`,
-//!   which is not ported yet.
+//! testDumpLoad reads `Fixtures/yaml/services_dump_load.yml`, and skips,
+//! with a note, when `upstream/` is not fetched.
 //!
 //! The tests after the upstream ones are extras: the recorder's "edge"
 //! container, and a tagged iterator with only `exclude_self: false`,
@@ -22,10 +21,16 @@
 //! Upstream: symfony/dependency-injection Tests/Dumper/YamlDumperTest.php
 #![allow(non_snake_case, clippy::unwrap_used, clippy::doc_markdown)]
 
+use std::sync::Arc;
+
 use containers::*;
-use php_value::PhpArray;
-use symfony_dependency_injection::ContainerBuilder;
+use php_value::vectors::phpunit_equals;
+use php_value::{PhpArray, Value};
+use symfony_config::FileLocator;
+use symfony_config::loader::LoaderInterface;
 use symfony_dependency_injection::dumper::{DumperInterface, YamlDumper};
+use symfony_dependency_injection::loader::{YamlFileLoader, shared};
+use symfony_dependency_injection::{ContainerBuilder, InvalidBehavior, Reference};
 
 use crate::containers;
 
@@ -236,5 +241,38 @@ fn exclude_self_on_a_tag_name_fails_as_php_does() {
     assert_eq!(
         recorded("yaml:exclude_self_on_tag_name").unwrap_err(),
         (e.class(), e.message())
+    );
+}
+
+#[test]
+fn testDumpLoad() {
+    let Some(fixtures) = crate::loader_support::fixtures() else {
+        return;
+    };
+    let container = shared(ContainerBuilder::new());
+    let loader = YamlFileLoader::new(
+        container.clone(),
+        Arc::new(FileLocator::new([format!("{fixtures}/yaml")])),
+        None,
+        false,
+    );
+    loader
+        .load(&Value::from("services_dump_load.yml"), None)
+        .unwrap();
+
+    let mut container = container.lock().unwrap();
+    assert!(phpunit_equals(
+        &Value::Array(PhpArray::list([Value::from(Reference::with_behavior(
+            "bar",
+            InvalidBehavior::IgnoreUninitialized,
+        ))])),
+        &Value::Array(container.get_definition("foo").unwrap().arguments())
+    ));
+
+    // assertStringEqualsGeneratedFile()
+    let expected = std::fs::read(format!("{fixtures}/yaml/services_dump_load.yml")).unwrap();
+    assert_eq!(
+        String::from_utf8_lossy(&expected),
+        String::from_utf8_lossy(&dump(&mut container))
     );
 }

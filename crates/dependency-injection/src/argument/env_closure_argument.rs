@@ -2,8 +2,11 @@
 //!
 //! Upstream: symfony/dependency-injection Argument/EnvClosureArgument.php
 
-use php_value::value::PhpObject;
-use php_value::{PhpArray, Value};
+use std::sync::Arc;
+
+use php_value::serialize::Classes;
+use php_value::value::{PhpObject, new_object};
+use php_value::{Key, PhpArray, Value};
 
 use crate::exception::{Error, Result};
 use crate::object::{downcast, object_value};
@@ -76,6 +79,32 @@ impl EnvClosureArgument {
     pub fn from_value(value: &Value) -> Option<&Self> {
         downcast::<Self>(value)
     }
+
+    /// Lets `unserialize()` build the class: without `__unserialize()`,
+    /// PHP sets the properties by name, and those left out keep their
+    /// defaults.
+    pub fn allow_unserialize(classes: &mut Classes) {
+        classes.allow_with(
+            Self::CLASS,
+            Arc::new(|properties: PhpArray| {
+                let value = match properties.get(&Key::from("value")) {
+                    Some(Value::String(value)) => value.to_string_lossy().into_owned(),
+                    _ => String::new(),
+                };
+                new_object(Self {
+                    value,
+                    default: properties
+                        .get(&Key::from("default"))
+                        .cloned()
+                        .unwrap_or(Value::Null),
+                    stringable: matches!(
+                        properties.get(&Key::from("stringable")),
+                        Some(Value::Bool(true))
+                    ),
+                })
+            }),
+        );
+    }
 }
 
 impl PhpObject for EnvClosureArgument {
@@ -89,6 +118,17 @@ impl PhpObject for EnvClosureArgument {
         properties.insert("value", Value::from(self.value.as_str()));
         properties.insert("stringable", Value::Bool(self.stringable));
         properties
+    }
+
+    /// `ArgumentTrait::__serialize()`: the properties without the null ones.
+    fn magic_serialize(&self) -> Option<PhpArray> {
+        let mut data = PhpArray::new();
+        for (key, value) in self.properties().iter() {
+            if !matches!(value, Value::Null) {
+                data.insert(key.clone(), value.clone());
+            }
+        }
+        Some(data)
     }
 }
 

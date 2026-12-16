@@ -17,8 +17,6 @@
 //! `DateTimeImmutable` is `php-date`'s.
 //!
 //! Pending:
-//! - lazy proxies: testLazyProxyForInterfaceWithFinalImplementation,
-//!   testLazyProxyWithClassInheritance, testLazyProxyForDecoratedService;
 //! - testAutowireAttribute: a user `Autowire` subclass (`CustomAutowire`, whose constructor is
 //!   PHP code) and `$container->get()`.
 //!
@@ -35,10 +33,11 @@
     clippy::needless_pass_by_value
 )]
 
-use std::sync::Arc;
+use std::sync::{Arc, Mutex, OnceLock, Weak};
 
 use php_value::array::Key;
 use php_value::compare::loose_equals;
+use php_value::value::PhpObject;
 use php_value::{PhpArray, Value, php_array};
 use symfony_dependency_injection::argument::{
     IteratorArgument, ServiceClosureArgument, ServiceLocatorArgument,
@@ -52,6 +51,7 @@ use symfony_dependency_injection::compiler::{
     DecoratorServicePass, ResolveClassPass, TagDecoratorPass, new_autowire_attribute,
 };
 use symfony_dependency_injection::container_builder::EnvFormat;
+use symfony_dependency_injection::service_object::call_method;
 use symfony_dependency_injection::{
     ContainerBuilder, ErrorKind, InvalidBehavior, Reference, Result, ServiceObject,
 };
@@ -124,6 +124,57 @@ fn constructed(class: ClassMetadata, properties: &'static [&'static str]) -> Cla
         }
         Ok(object.into_value())
     })
+}
+
+/// `$class` whose `getSelf()` returns `$this`.
+fn self_returning(class: ClassMetadata) -> ClassMetadata {
+    let name = class.name.clone();
+    class
+        .with_method(method("getSelf", vec![]))
+        .with_constructor(move |_| {
+            let this: Arc<OnceLock<Weak<dyn PhpObject>>> = Arc::new(OnceLock::new());
+            let slot = this.clone();
+            let value = ServiceObject::new(name.as_str())
+                .method("getSelf", move |_, _| {
+                    Ok(slot
+                        .get()
+                        .and_then(Weak::upgrade)
+                        .map_or(Value::Null, Value::Object))
+                })
+                .into_value();
+            if let Value::Object(object) = &value {
+                this.get_or_init(|| Arc::downgrade(object));
+            }
+            Ok(value)
+        })
+}
+
+/// `$class` whose constructor takes its one promoted property and whose
+/// `getter` returns it, or, with `forwarded`, returns what the property's
+/// `forwarded()` returns.
+fn forwarding(
+    class: ClassMetadata,
+    getter: &'static str,
+    forwarded: Option<&'static str>,
+) -> ClassMetadata {
+    let name = class.name.clone();
+    class
+        .with_method(method(getter, vec![]))
+        .with_constructor(move |arguments| {
+            Ok(ServiceObject::new(name.as_str())
+                .with_property(
+                    "dep",
+                    arguments.get(&Key::Int(0)).cloned().unwrap_or_default(),
+                )
+                .method(getter, move |this, _| {
+                    let dep = this.property("dep").unwrap_or_default();
+                    match forwarded {
+                        Some(method) => call_method(&dep, method, &[]),
+                        None => Ok(dep),
+                    }
+                })
+                .into_value())
+        })
 }
 
 fn object(attribute: AttributeMetadata) -> Value {
@@ -460,11 +511,75 @@ fn fixtures() -> Arc<ClassRegistry> {
             attribute("Lazy", PhpArray::new()),
         )])),
     );
-    add(i("LazyProxyTestInterface"));
-    let mut final_impl =
-        k("FinalLazyProxyImplementation").with_interfaces(&[&c("LazyProxyTestInterface")]);
+    add(i("LazyProxyTestInterface").with_method(method("getSelf", vec![])));
+    let mut final_impl = self_returning(
+        k("FinalLazyProxyImplementation").with_interfaces(&[&c("LazyProxyTestInterface")]),
+    );
     final_impl.is_final = true;
     add(final_impl);
+    add(self_returning(k("BaseLazyProxyClass")));
+    add(self_returning(
+        k("ExtendedLazyProxyClass").with_parent(&c("BaseLazyProxyClass")),
+    ));
+    let lazy_true = || attribute("Autowire", php_array!["lazy" => true]);
+    add(forwarding(
+        k("LazyProxyInterfaceConsumer").with_method(ctor(vec![with(
+            p("dep", &c("LazyProxyTestInterface")),
+            lazy_true(),
+        )])),
+        "getDep",
+        None,
+    ));
+    add(forwarding(
+        k("LazyProxyInheritanceConsumer").with_method(ctor(vec![with(
+            p("dep", &c("BaseLazyProxyClass")),
+            lazy_true(),
+        )])),
+        "getDependency",
+        None,
+    ));
+    add(i("SomeServiceInterface").with_method(method("getValue", vec![])));
+    let some_service = c("SomeServiceClass");
+    add(k("SomeServiceClass")
+        .with_interfaces(&[&c("SomeServiceInterface")])
+        .with_method(method("getValue", vec![]))
+        .with_constructor(move |_| {
+            Ok(ServiceObject::new(some_service.as_str())
+                .method("getValue", |_, _| Ok(Value::from("original")))
+                .into_value())
+        }));
+    let decorated = c("DecoratedSomeServiceClass");
+    add(k("DecoratedSomeServiceClass")
+        .with_interfaces(&[&c("SomeServiceInterface")])
+        .with_method(ctor(vec![p("inner", &c("SomeServiceInterface"))]))
+        .with_method(method("getValue", vec![]))
+        .with_constructor(move |arguments| {
+            Ok(ServiceObject::new(decorated.as_str())
+                .with_property(
+                    "inner",
+                    arguments.get(&Key::Int(0)).cloned().unwrap_or_default(),
+                )
+                .method("getValue", |this, _| {
+                    let inner =
+                        call_method(&this.property("inner").unwrap_or_default(), "getValue", &[])?;
+                    Ok(Value::from(format!(
+                        "decorated:{}",
+                        inner.to_php_string().unwrap_or_default().to_string_lossy()
+                    )))
+                })
+                .into_value())
+        }));
+    add(forwarding(
+        k("LazyDecoratedServiceConsumer").with_method(ctor(vec![with(
+            p("service", &c("SomeServiceInterface")),
+            attribute(
+                "Autowire",
+                php_array!["service" => "some_service", "lazy" => true],
+            ),
+        )])),
+        "getValue",
+        Some("getValue"),
+    ));
     let lazy_interface = || attribute("Lazy", php_array![c("LazyProxyTestInterface")]);
     add(
         k("LazyServiceAttributeWithInterfaceAutowiring").with_method(ctor(vec![with(
@@ -2802,4 +2917,120 @@ fn testAutowireAttributeKeepsPercentEscaping() {
 
     assert!(Value::from("my friend %s has %d dogs").identical(&property(&service, "required")));
     assert!(Value::from("50%% off").identical(&property(&service, "optional")));
+}
+
+/// `$container`, shared as a kernel holds it: lazy proxies initialize
+/// through it.
+fn shared_container() -> Arc<Mutex<ContainerBuilder>> {
+    let shared = Arc::new(Mutex::new(container()));
+    shared.lock().unwrap().set_shared(Arc::downgrade(&shared));
+    shared
+}
+
+/// `$container->get($id)`, with the builder unlocked after.
+fn get_shared(container: &Arc<Mutex<ContainerBuilder>>, id: &str) -> Value {
+    container
+        .lock()
+        .unwrap()
+        .get(id, InvalidBehavior::Exception)
+        .unwrap()
+        .unwrap()
+}
+
+#[test]
+fn testLazyProxyForDecoratedService() {
+    let container = shared_container();
+    {
+        let mut b = container.lock().unwrap();
+        b.register("some_service", Some(&c("SomeServiceClass")))
+            .unwrap()
+            .set_public(true);
+
+        b.register(
+            "some_service.decorated",
+            Some(&c("DecoratedSomeServiceClass")),
+        )
+        .unwrap()
+        .set_decorated_service(Some("some_service"), None, 0, InvalidBehavior::Exception)
+        .unwrap()
+        .add_argument(Value::from(Reference::new(".inner")));
+
+        b.register(&c("LazyDecoratedServiceConsumer"), None)
+            .unwrap()
+            .set_autowired(true)
+            .set_public(true);
+
+        b.set_alias(&c("SomeServiceInterface"), "some_service")
+            .unwrap();
+
+        b.compile(false).unwrap();
+    }
+
+    let service = get_shared(&container, &c("LazyDecoratedServiceConsumer"));
+    assert!(instance_of(&service, &c("LazyDecoratedServiceConsumer")));
+
+    let result = call_method(&service, "getValue", &[]).unwrap();
+    assert!(Value::from("decorated:original").identical(&result));
+}
+
+#[test]
+fn testLazyProxyForInterfaceWithFinalImplementation() {
+    let container = shared_container();
+    {
+        let mut b = container.lock().unwrap();
+        b.register("final_impl", Some(&c("FinalLazyProxyImplementation")))
+            .unwrap();
+        b.set_alias(&c("LazyProxyTestInterface"), "final_impl")
+            .unwrap();
+
+        b.register(&c("LazyProxyInterfaceConsumer"), None)
+            .unwrap()
+            .set_autoconfigured(true)
+            .set_autowired(true)
+            .set_public(true);
+
+        b.compile(false).unwrap();
+    }
+
+    let service = get_shared(&container, &c("LazyProxyInterfaceConsumer"));
+    assert!(instance_of(&service, &c("LazyProxyInterfaceConsumer")));
+
+    // Trigger lazy load
+    let dep = call_method(
+        &call_method(&service, "getDep", &[]).unwrap(),
+        "getSelf",
+        &[],
+    )
+    .unwrap();
+    assert!(instance_of(&dep, &c("FinalLazyProxyImplementation")));
+}
+
+#[test]
+fn testLazyProxyWithClassInheritance() {
+    let container = shared_container();
+    {
+        let mut b = container.lock().unwrap();
+        b.register(&c("BaseLazyProxyClass"), Some(&c("ExtendedLazyProxyClass")))
+            .unwrap();
+
+        b.register(&c("LazyProxyInheritanceConsumer"), None)
+            .unwrap()
+            .set_autoconfigured(true)
+            .set_autowired(true)
+            .set_public(true);
+
+        b.compile(false).unwrap();
+    }
+
+    let service = get_shared(&container, &c("LazyProxyInheritanceConsumer"));
+    assert!(instance_of(&service, &c("LazyProxyInheritanceConsumer")));
+
+    // Trigger lazy load
+    let dep = call_method(
+        &call_method(&service, "getDependency", &[]).unwrap(),
+        "getSelf",
+        &[],
+    )
+    .unwrap();
+    assert!(instance_of(&dep, &c("ExtendedLazyProxyClass")));
 }

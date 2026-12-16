@@ -47,7 +47,7 @@ pub use closure_loader::ClosureLoader;
 pub use directory_loader::DirectoryLoader;
 pub use file_loader::{FileLoader, IgnoreErrors};
 pub use glob_file_loader::GlobFileLoader;
-pub use ini_file_loader::IniFileLoader;
+pub use ini_file_loader::{IniFileLoader, ScannerMode, parse_ini_string};
 pub use php_file_loader::{
     ConfigArguments, ConfigCallable, FileScope, PhpFile, PhpFileLoader, Returned,
 };

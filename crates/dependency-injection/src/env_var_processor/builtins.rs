@@ -31,8 +31,6 @@
 //!
 //! Upstream: none
 
-use std::hash::{BuildHasher, Hasher, RandomState};
-
 use php_value::{PhpArray, Value};
 
 /// The whitespace `FILTER_VALIDATE_FLOAT` ignores around a value.
@@ -201,19 +199,10 @@ pub(crate) fn str_getcsv(input: &[u8]) -> PhpArray {
     PhpArray::list(fields)
 }
 
-/// `shuffle($array)`: the values in a random order, as a list. PHP draws
-/// from its Mt19937 generator, which `srand()` seeds; here the order comes
-/// from the standard library's random hasher keys, so a seeded order is
-/// not reproduced.
+/// `shuffle($array)`: the values in a new order drawn from PHP's
+/// Mt19937 engine, which `srand()` seeds ([`super::mt_rand`]).
 pub(crate) fn shuffle(array: &PhpArray) -> PhpArray {
     let mut values: Vec<Value> = array.values().cloned().collect();
-    let state = RandomState::new();
-    for i in (1..values.len()).rev() {
-        let mut hasher = state.build_hasher();
-        hasher.write_usize(i);
-        let bound = u64::try_from(i + 1).unwrap_or(u64::MAX);
-        let j = usize::try_from(hasher.finish() % bound).unwrap_or(0);
-        values.swap(i, j);
-    }
+    super::mt_rand::shuffle(&mut values);
     PhpArray::list(values)
 }

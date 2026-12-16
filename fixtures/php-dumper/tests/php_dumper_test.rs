@@ -64,6 +64,13 @@ fn get(container: &Container, id: &str) -> Result<Value> {
         .unwrap_or_default())
 }
 
+/// `$value instanceof $class`.
+fn object_is(value: &Value, class: &str) -> bool {
+    value
+        .as_object()
+        .is_some_and(|o| o.class() == class || o.instance_of(class))
+}
+
 /// `$object->$name`.
 fn property(object: &Value, name: &str) -> Value {
     object
@@ -1008,4 +1015,178 @@ fn testLazyArgumentProvideGenerator() {
         PhpArray::new(),
         iterator_to_array(&lazy_empty_values).unwrap()
     );
+}
+
+#[test]
+fn testLazyClosure() {
+    // The first half compares the PHP text of lazy_closure.php.
+    let container = lazy_closure::container(registry()).unwrap();
+
+    let cloned = classes::foo_counter();
+    let closure1 = get(&container, "closure1").unwrap();
+    assert!(Closure::from_value(&closure1).is_some());
+    assert_eq!(cloned, classes::foo_counter());
+    let result = Closure::from_value(&get(&container, "closure1").unwrap())
+        .unwrap()
+        .invoke(&[])
+        .unwrap();
+    assert!(object_is(&result, classes::COMPILER_FOO));
+    assert_eq!(1 + cloned, classes::foo_counter());
+    assert_eq!(
+        Some(1),
+        Closure::from_value(&get(&container, "closure1").unwrap())
+            .unwrap()
+            .parameters()
+            .map(<[_]>::len)
+    );
+
+    let counter = classes::foo_void_counter();
+    let closure2 = get(&container, "closure2").unwrap();
+    assert!(Closure::from_value(&closure2).is_some());
+    assert_eq!(counter, classes::foo_void_counter());
+    Closure::from_value(&get(&container, "closure2").unwrap())
+        .unwrap()
+        .invoke(&[Value::from("Hello")])
+        .unwrap();
+    assert_eq!(1 + counter, classes::foo_void_counter());
+    assert_eq!(
+        Some(1),
+        Closure::from_value(&get(&container, "closure2").unwrap())
+            .unwrap()
+            .parameters()
+            .map(<[_]>::len)
+    );
+}
+
+#[test]
+fn testClosureProxy() {
+    // The first half compares the PHP text of closure_proxy.php.
+    let container = closure_proxy::container(registry()).unwrap();
+
+    assert!(object_is(
+        &get(&container, "closure_proxy").unwrap(),
+        classes::SINGLE_METHOD_INTERFACE
+    ));
+    let proxy = get(&container, "closure_proxy").unwrap();
+    assert!(object_is(
+        &call_method(&proxy, "theMethod", &[]).unwrap(),
+        classes::COMPILER_FOO
+    ));
+}
+
+/// A compiled scenario builder, shared (a lazy closure resolves its
+/// target through it).
+fn shared(builder: ContainerBuilder) -> Arc<std::sync::Mutex<ContainerBuilder>> {
+    let shared = Arc::new(std::sync::Mutex::new(builder));
+    lock(&shared).set_shared(Arc::downgrade(&shared));
+    shared
+}
+
+fn lock(
+    builder: &Arc<std::sync::Mutex<ContainerBuilder>>,
+) -> std::sync::MutexGuard<'_, ContainerBuilder> {
+    builder
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner)
+}
+
+fn builder_get(builder: &Arc<std::sync::Mutex<ContainerBuilder>>, id: &str) -> Result<Value> {
+    Ok(lock(builder)
+        .get(id, InvalidBehavior::Exception)?
+        .unwrap_or_default())
+}
+
+/// `$arrayObject[$key]()`.
+fn call_entry(array_object: &Value, key: i64) -> Result<Value> {
+    let entry = call_method(array_object, "offsetGet", &[Value::Int(key)])?;
+    match Closure::from_value(&entry) {
+        Some(closure) => closure.invoke(&[]),
+        None => Err(symfony_dependency_injection::Error::runtime(
+            "not a closure",
+        )),
+    }
+}
+
+#[test]
+fn testLazyClosureInCircularReference() {
+    let builder = shared(scenarios::lazy_closure_in_circular_reference().unwrap());
+    builder_get(&builder, "bar").unwrap();
+    assert!(!lock(&builder).initialized("foo"));
+
+    let container = lazy_closure_in_circular_reference::container(registry()).unwrap();
+
+    let bar = get(&container, "bar").unwrap();
+    assert!(!container.initialized("foo"));
+    assert!(Value::Int(1).identical(&call_entry(&bar, 0).unwrap()));
+    assert!(container.initialized("foo"));
+}
+
+#[test]
+fn testLazyClosureInConstructorCircularReference() {
+    let builder = shared(scenarios::lazy_closure_in_constructor_circular_reference().unwrap());
+    let foo = builder_get(&builder, "foo").unwrap();
+    assert!(!lock(&builder).initialized("bar"));
+    assert!(Value::Int(1).identical(&call_entry(&foo, 0).unwrap()));
+    let bar = builder_get(&builder, "bar").unwrap();
+    assert!(foo.identical(&call_method(&bar, "offsetGet", &[Value::Int(0)]).unwrap()));
+
+    let container = lazy_closure_in_constructor_circular_reference::container(registry()).unwrap();
+
+    let foo = get(&container, "foo").unwrap();
+    assert!(!container.initialized("bar"));
+    assert!(Value::Int(1).identical(&call_entry(&foo, 0).unwrap()));
+    let bar = get(&container, "bar").unwrap();
+    assert!(foo.identical(&call_method(&bar, "offsetGet", &[Value::Int(0)]).unwrap()));
+}
+
+#[test]
+fn testCallableAdapterConsumer() {
+    // The first half compares the PHP text of callable_adapter_consumer.php.
+    let container = callable_adapter_consumer::container(registry()).unwrap();
+
+    let foo = property(&get(&container, "bar").unwrap(), "foo");
+    assert!(object_is(&foo, classes::SINGLE_METHOD_INTERFACE));
+    let foo = property(&get(&container, "bar").unwrap(), "foo");
+    assert!(object_is(
+        &call_method(&foo, "theMethod", &[]).unwrap(),
+        classes::COMPILER_FOO
+    ));
+}
+
+#[test]
+fn testLazyAutowireAttribute() {
+    use symfony_dependency_injection::service_object::{
+        initialize_lazy_object, is_uninitialized_lazy_object,
+    };
+    // The first half compares the PHP text of lazy_autowire_attribute.php.
+    let container = lazy_autowire_attribute::container(registry()).unwrap();
+
+    let foo = property(&get(&container, "bar").unwrap(), "foo");
+    assert!(object_is(&foo, classes::COMPILER_FOO));
+    assert!(is_uninitialized_lazy_object(&foo));
+    assert!(
+        get(&container, "foo")
+            .unwrap()
+            .identical(&initialize_lazy_object(&foo).unwrap())
+    );
+}
+
+#[test]
+fn testLazyAutowireAttributeWithMissingNullableService() {
+    let mut builder = scenarios::lazy_autowire_attribute_with_missing_nullable_service().unwrap();
+    let bar = builder
+        .get("bar", InvalidBehavior::Exception)
+        .unwrap()
+        .unwrap();
+    assert!(property(&bar, "foo").is_null());
+    assert!(property(&bar, "bar").is_null());
+    assert!(property(&bar, "baz").is_null());
+
+    let container =
+        lazy_autowire_attribute_with_missing_nullable_service::container(registry()).unwrap();
+
+    let bar = get(&container, "bar").unwrap();
+    assert!(property(&bar, "foo").is_null());
+    assert!(property(&bar, "bar").is_null());
+    assert!(property(&bar, "baz").is_null());
 }

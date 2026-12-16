@@ -20,8 +20,6 @@
 //!
 //! - `require:` runs a PHP file: it checks the file as upstream does, then
 //!   refuses with a `RuntimeException`.
-//! - `shuffle:` draws from PHP's Mt19937 generator, which `srand()` seeds;
-//!   the order here is random but not PHP's for a seed.
 //! - `reset()` cannot call `Container::resetEnvCache()`: the
 //!   [`ContainerInterface`] trait has no such method yet.
 //! - Parameter names inside a `resolve:` value are UTF-8 (this crate's
@@ -30,6 +28,7 @@
 //! Upstream: symfony/dependency-injection EnvVarProcessor.php
 
 mod builtins;
+pub mod mt_rand;
 
 use std::sync::{Arc, Mutex, PoisonError, RwLock};
 
