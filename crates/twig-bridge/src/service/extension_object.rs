@@ -22,6 +22,9 @@ type Make = dyn Fn() -> Result<Rc<dyn Extension>, twig::Error> + Send + Sync;
 /// builds gets its own extension, made from the same services.
 pub struct ExtensionObject {
     class: String,
+    /// The name the environment registers it under, when not its class
+    /// (an `AttributeExtension` is registered under the class it reads).
+    name: Option<String>,
     make: Box<Make>,
 }
 
@@ -41,8 +44,29 @@ impl ExtensionObject {
     ) -> Self {
         Self {
             class: class.into(),
+            name: None,
             make: Box::new(make),
         }
+    }
+
+    /// [`Self::value`] of an extension the environment registers under
+    /// `name` rather than its class.
+    pub fn named(
+        class: impl Into<String>,
+        name: impl Into<String>,
+        make: impl Fn() -> Result<Rc<dyn Extension>, twig::Error> + Send + Sync + 'static,
+    ) -> Value {
+        let mut extension = Self::new(class, make);
+        extension.name = Some(name.into());
+        Value::Object(Arc::new(extension))
+    }
+
+    /// The name the environment registers the extension under
+    /// (`ExtensionSet::getExtension()`'s key): its class, or the class an
+    /// `AttributeExtension` reads.
+    #[must_use]
+    pub fn name(&self) -> &str {
+        self.name.as_deref().unwrap_or(&self.class)
     }
 
     /// The service as a value.
