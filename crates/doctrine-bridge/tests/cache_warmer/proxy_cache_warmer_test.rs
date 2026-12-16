@@ -1,6 +1,6 @@
 //! Port of `ProxyCacheWarmerTest`. The entity manager is a real one over
 //! in-memory `SQLite`, set up as upstream's stubs are (proxy directory,
-//! `AUTOGENERATE_NEVER`, no entity). The ORM port generates no proxy
+//! `AUTOGENERATE_NEVER`, no entity: an empty entity directory). The ORM port generates no proxy
 //! file, so the mock's `generateProxyClasses()` call count is not checked.
 //!
 //! Upstream: symfony/doctrine-bridge Tests/CacheWarmer/ProxyCacheWarmerTest.php
@@ -106,9 +106,13 @@ fn testWarmUpFiltersNonPhpFiles() {
     )
     .unwrap();
 
+    // `getAllMetadata()` returns `[]`: the driver's entity directory is
+    // empty.
+    let entity_dir = format!("{proxy_dir}_entities");
+    fs::create_dir_all(&entity_dir).unwrap();
     let configuration = Configuration::new();
     configuration.set_metadata_driver_impl(Arc::new(
-        AttributeDriver::new(Vec::<String>::new(), true).unwrap(),
+        AttributeDriver::new(vec![entity_dir.clone()], true).unwrap(),
     ));
     configuration.set_proxy_dir(proxy_dir.as_str());
     configuration.set_auto_generate_proxy_classes(0);
@@ -118,6 +122,7 @@ fn testWarmUpFiltersNonPhpFiles() {
     let result = ProxyCacheWarmer::new(Arc::new(registry)).warm_up("/cache", None);
 
     fs::remove_dir_all(&proxy_dir).unwrap();
+    fs::remove_dir_all(&entity_dir).unwrap();
     let result = result.unwrap();
     assert_eq!(
         (
