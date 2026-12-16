@@ -32,6 +32,8 @@ mod login_link;
 mod login_throttling;
 mod logout;
 pub mod object;
+#[cfg(feature = "oidc")]
+pub mod oidc;
 mod remember_me;
 pub mod request_matchers;
 pub mod router;

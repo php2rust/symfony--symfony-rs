@@ -21,6 +21,7 @@ use super::exception::{invalid_signature, missing_claim};
 use super::jose::{
     AlgorithmManager, JwkSet, Jws, JwsVerifier, check_algorithm_header, check_claims,
 };
+use super::jwe::{Jwe, JweDecrypter, check_jwe_header};
 use super::oidc_trait::{check_discovered_endpoint, create_user};
 use crate::access_token::AccessTokenHandlerInterface;
 use crate::access_token::cas::cas2_handler::client_error;
@@ -131,6 +132,14 @@ pub struct OidcTokenHandler {
     discovery_cache: Option<Arc<dyn DiscoveryCache>>,
     oidc_configuration_cache_key: Option<String>,
     discovery_clients: Vec<Arc<dyn HttpClientInterface>>,
+    decryption: Option<Decryption>,
+}
+
+/// What `enableJweSupport()` sets.
+struct Decryption {
+    keyset: JwkSet,
+    algorithms: AlgorithmManager,
+    enforce: bool,
 }
 
 impl OidcTokenHandler {
@@ -158,7 +167,23 @@ impl OidcTokenHandler {
             discovery_cache: None,
             oidc_configuration_cache_key: None,
             discovery_clients: Vec::new(),
+            decryption: None,
         }
+    }
+
+    /// `enableJweSupport($decryptionKeyset, $decryptionAlgorithms,
+    /// $enforceEncryption)`.
+    pub fn enable_jwe_support(
+        &mut self,
+        decryption_keyset: JwkSet,
+        decryption_algorithms: AlgorithmManager,
+        enforce_encryption: bool,
+    ) {
+        self.decryption = Some(Decryption {
+            keyset: decryption_keyset,
+            algorithms: decryption_algorithms,
+            enforce: enforce_encryption,
+        });
     }
 
     /// `enableDiscovery($cache, $client, $oidcConfigurationCacheKey,
@@ -501,6 +526,59 @@ impl OidcTokenHandler {
         Ok(claims)
     }
 
+    /// `decryptIfNeeded($accessToken)`: the payload of an encrypted token,
+    /// or the token itself.
+    fn decrypt_if_needed(&self, access_token: &str) -> Result<String, Error> {
+        let Some(decryption) = &self.decryption else {
+            if let Some(logger) = &self.logger {
+                logger.debug(
+                    "The encrypted tokens (JWE) are not supported. Skipping.",
+                    Vec::new(),
+                );
+            }
+            return Ok(access_token.to_owned());
+        };
+        let decrypted = (|| -> Result<String, Error> {
+            let jwe = Jwe::unserialize(access_token.as_bytes())?;
+            check_jwe_header(&jwe, &decryption.algorithms.list(), self.now())?;
+            let decrypter = JweDecrypter::new(&decryption.algorithms);
+            let Some(jwe) = decrypter.decrypt(&jwe, &decryption.keyset)? else {
+                return Err(Error::php(
+                    "RuntimeException",
+                    "The JWE could not be decrypted.",
+                ));
+            };
+            let Some(payload) = jwe.get_payload() else {
+                return Err(Error::php("RuntimeException", "The JWE payload is empty."));
+            };
+            Ok(payload.to_string_lossy().into_owned())
+        })();
+        match decrypted {
+            Err(e) if e.is_a("InvalidArgumentException") || e.is_a("RuntimeException") => {
+                if decryption.enforce {
+                    if let Some(logger) = &self.logger {
+                        logger.error(
+                            "An error occurred while decrypting the token.",
+                            vec![
+                                ("error".to_owned(), ContextValue::from(e.message.as_str())),
+                                ("trace".to_owned(), ContextValue::from("")),
+                            ],
+                        );
+                    }
+                    return Err(bad_credentials("Encrypted token is required.").with_previous(e));
+                }
+                if let Some(logger) = &self.logger {
+                    logger.debug(
+                        "The token decryption failed. Skipping as not mandatory.",
+                        Vec::new(),
+                    );
+                }
+                Ok(access_token.to_owned())
+            }
+            other => other,
+        }
+    }
+
     /// `getClock()->now()->getTimestamp()`: the system time (`time()`)
     /// without a clock.
     fn now(&self) -> i64 {
@@ -511,13 +589,8 @@ impl OidcTokenHandler {
 
     /// The `try` block of `getUserBadgeFrom()`.
     fn badge(&self, access_token: &str, key_set: KeySet) -> Result<UserBadge, Error> {
-        if let Some(logger) = &self.logger {
-            logger.debug(
-                "The encrypted tokens (JWE) are not supported. Skipping.",
-                Vec::new(),
-            );
-        }
-        let claims = self.load_and_verify_jws(access_token, key_set)?;
+        let access_token = self.decrypt_if_needed(access_token)?;
+        let claims = self.load_and_verify_jws(&access_token, key_set)?;
         // `verifyClaims(array $claims)`.
         let Value::Array(claims) = claims else {
             return Err(Error::php(

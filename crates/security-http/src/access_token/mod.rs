@@ -21,6 +21,7 @@ pub mod header_access_token_extractor;
 pub mod oidc {
     pub mod exception;
     pub mod jose;
+    pub mod jwe;
     pub mod oidc_token_generator;
     pub mod oidc_token_handler;
     mod oidc_trait;

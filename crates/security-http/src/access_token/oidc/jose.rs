@@ -21,7 +21,7 @@ pub const MISSING_MANDATORY_CLAIM_EXCEPTION: &str =
 /// `Jose\Component\Checker\InvalidHeaderException`.
 pub const INVALID_HEADER_EXCEPTION: &str = "Jose\\Component\\Checker\\InvalidHeaderException";
 
-fn invalid_argument(message: impl Into<String>) -> Error {
+pub(crate) fn invalid_argument(message: impl Into<String>) -> Error {
     Error::php("InvalidArgumentException", message)
 }
 
@@ -73,7 +73,7 @@ pub fn json_encode(value: &Value) -> Result<String, Error> {
 }
 
 /// `$array[$key] ?? null`.
-fn get<'a>(array: &'a PhpArray, key: &str) -> Option<&'a Value> {
+pub(crate) fn get<'a>(array: &'a PhpArray, key: &str) -> Option<&'a Value> {
     array.get(&Key::from(key))
 }
 
@@ -117,7 +117,7 @@ impl Jwk {
         })
     }
 
-    fn string(&self, key: &str) -> Option<String> {
+    pub(crate) fn string(&self, key: &str) -> Option<String> {
         match get(&self.values, key) {
             Some(Value::String(s)) => Some(s.to_string_lossy().into_owned()),
             _ => None,
@@ -156,6 +156,21 @@ impl JwkSet {
                 })
                 .collect(),
         })
+    }
+
+    /// `JWKSet::createFromJson($json)`.
+    ///
+    /// # Errors
+    ///
+    /// `\JsonException` for invalid JSON; `InvalidKeySetException` for
+    /// JSON that is not an object with a `keys` array.
+    pub fn create_from_json(json: &[u8]) -> Result<Self, Error> {
+        let data = decode_assoc(json, 512, false)
+            .map_err(|e| Error::php("JsonException", e.to_string()))?;
+        let Value::Array(data) = data else {
+            return Err(invalid_argument("Invalid argument."));
+        };
+        Self::create_from_key_data(&data)
     }
 
     /// `all()`.
@@ -257,7 +272,7 @@ fn check_ec_key(key: &Jwk, curve: &str) -> Result<(), Error> {
 }
 
 /// A base64url key parameter.
-fn key_parameter(key: &Jwk, name: &str) -> Result<Vec<u8>, Error> {
+pub(crate) fn key_parameter(key: &Jwk, name: &str) -> Result<Vec<u8>, Error> {
     key.string(name)
         .and_then(|value| base64url_decode(value.as_bytes()))
         .ok_or_else(|| invalid_argument(format!("Invalid key parameter \"{name}\".")))
@@ -265,7 +280,7 @@ fn key_parameter(key: &Jwk, name: &str) -> Result<Vec<u8>, Error> {
 
 /// The uncompressed SEC1 point of a key's `x` and `y`, each `size` bytes
 /// (left-padded); `None` for a longer coordinate.
-fn ec_point(key: &Jwk, size: usize) -> Result<Option<Vec<u8>>, Error> {
+pub(crate) fn ec_point(key: &Jwk, size: usize) -> Result<Option<Vec<u8>>, Error> {
     let mut point = vec![0x04];
     for name in ["x", "y"] {
         let coordinate = key_parameter(key, name)?;
@@ -359,10 +374,100 @@ ecdsa_algorithm!(
     66
 );
 
-/// `Jose\Component\Core\AlgorithmManager`.
+/// An RSA signature algorithm of web-token/jwt-library: a name for the
+/// manager only. RSA has no implementation here: its keys never sign nor
+/// verify (crates/security-http/README.md).
+macro_rules! rsa_signature_algorithm {
+    ($(#[$doc:meta])* $name:ident, $alg:literal) => {
+        $(#[$doc])*
+        #[derive(Debug, Clone, Copy, Default)]
+        pub struct $name;
+
+        impl SignatureAlgorithm for $name {
+            fn name(&self) -> &'static str {
+                $alg
+            }
+
+            fn allowed_key_types(&self) -> &'static [&'static str] {
+                &["RSA"]
+            }
+
+            fn sign(&self, _key: &Jwk, _input: &[u8]) -> Result<Vec<u8>, Error> {
+                Err(Error::php("RuntimeException", "Please install the OpenSSL extension"))
+            }
+
+            fn verify(&self, _key: &Jwk, _input: &[u8], _signature: &[u8]) -> Result<bool, Error> {
+                Err(Error::php("RuntimeException", "Please install the OpenSSL extension"))
+            }
+        }
+    };
+}
+
+rsa_signature_algorithm!(
+    /// `Jose\Component\Signature\Algorithm\RS256` (no implementation).
+    Rs256,
+    "RS256"
+);
+rsa_signature_algorithm!(
+    /// `Jose\Component\Signature\Algorithm\RS384` (no implementation).
+    Rs384,
+    "RS384"
+);
+rsa_signature_algorithm!(
+    /// `Jose\Component\Signature\Algorithm\RS512` (no implementation).
+    Rs512,
+    "RS512"
+);
+rsa_signature_algorithm!(
+    /// `Jose\Component\Signature\Algorithm\PS256` (no implementation).
+    Ps256,
+    "PS256"
+);
+rsa_signature_algorithm!(
+    /// `Jose\Component\Signature\Algorithm\PS384` (no implementation).
+    Ps384,
+    "PS384"
+);
+rsa_signature_algorithm!(
+    /// `Jose\Component\Signature\Algorithm\PS512` (no implementation).
+    Ps512,
+    "PS512"
+);
+
+/// `Jose\Component\Core\Algorithm`: an algorithm of a manager, by its
+/// kind.
+#[derive(Clone)]
+pub enum Algorithm {
+    /// A `SignatureAlgorithm`.
+    Signature(Arc<dyn SignatureAlgorithm>),
+    /// A `KeyEncryptionAlgorithm` of encrypted tokens.
+    KeyEncryption(Arc<dyn super::jwe::KeyEncryptionAlgorithm>),
+    /// A `ContentEncryptionAlgorithm` of encrypted tokens.
+    ContentEncryption(Arc<dyn super::jwe::ContentEncryptionAlgorithm>),
+}
+
+impl Algorithm {
+    /// `name()`.
+    pub fn name(&self) -> &'static str {
+        match self {
+            Self::Signature(a) => a.name(),
+            Self::KeyEncryption(a) => a.name(),
+            Self::ContentEncryption(a) => a.name(),
+        }
+    }
+}
+
+impl std::fmt::Debug for Algorithm {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(self.name())
+    }
+}
+
+/// `Jose\Component\Core\AlgorithmManager`: the algorithms by name, a
+/// later one replacing an earlier one of the same name.
 #[derive(Clone, Default)]
 pub struct AlgorithmManager {
-    algorithms: Vec<Arc<dyn SignatureAlgorithm>>,
+    algorithms: Vec<Algorithm>,
 }
 
 impl std::fmt::Debug for AlgorithmManager {
@@ -372,9 +477,26 @@ impl std::fmt::Debug for AlgorithmManager {
 }
 
 impl AlgorithmManager {
-    /// `new AlgorithmManager($algorithms)`.
+    /// `new AlgorithmManager($algorithms)` with signature algorithms.
     pub fn new(algorithms: Vec<Arc<dyn SignatureAlgorithm>>) -> Self {
-        Self { algorithms }
+        Self::from_algorithms(algorithms.into_iter().map(Algorithm::Signature).collect())
+    }
+
+    /// `new AlgorithmManager($algorithms)`.
+    pub fn from_algorithms(algorithms: Vec<Algorithm>) -> Self {
+        let mut manager = Self::default();
+        for algorithm in algorithms {
+            if let Some(slot) = manager
+                .algorithms
+                .iter_mut()
+                .find(|a| a.name() == algorithm.name())
+            {
+                *slot = algorithm;
+            } else {
+                manager.algorithms.push(algorithm);
+            }
+        }
+        manager
     }
 
     /// `has($algorithm)`.
@@ -382,25 +504,45 @@ impl AlgorithmManager {
         self.algorithms.iter().any(|a| a.name() == algorithm)
     }
 
+    /// `all()`.
+    pub fn all(&self) -> &[Algorithm] {
+        &self.algorithms
+    }
+
     /// `list()`.
     pub fn list(&self) -> Vec<&'static str> {
-        self.algorithms.iter().map(|a| a.name()).collect()
+        self.algorithms.iter().map(Algorithm::name).collect()
     }
 
     /// `get($algorithm)`.
     ///
     /// # Errors
     ///
-    /// `InvalidArgumentException` for an algorithm the manager does not
-    /// hold.
-    pub fn get(&self, algorithm: &str) -> Result<Arc<dyn SignatureAlgorithm>, Error> {
+    /// `UnsupportedAlgorithmException` for an algorithm the manager does
+    /// not hold.
+    pub fn get_algorithm(&self, algorithm: &str) -> Result<&Algorithm, Error> {
         self.algorithms
             .iter()
             .find(|a| a.name() == algorithm)
-            .cloned()
             .ok_or_else(|| {
                 invalid_argument(format!("The algorithm \"{algorithm}\" is not supported."))
             })
+    }
+
+    /// `get($algorithm)` of a signature algorithm, as `JWSVerifier`
+    /// checks it.
+    ///
+    /// # Errors
+    ///
+    /// `UnsupportedAlgorithmException` for an algorithm the manager does
+    /// not hold or that does not sign.
+    pub fn get(&self, algorithm: &str) -> Result<Arc<dyn SignatureAlgorithm>, Error> {
+        match self.get_algorithm(algorithm)? {
+            Algorithm::Signature(a) => Ok(Arc::clone(a)),
+            _ => Err(invalid_argument(format!(
+                "The algorithm \"{algorithm}\" is not supported or is not a signature or MAC algorithm."
+            ))),
+        }
     }
 }
 
@@ -432,7 +574,7 @@ fn check_key_usage(key: &Jwk, usage: &str) -> Result<(), Error> {
 }
 
 /// `KeyChecker::checkKeyAlgorithm($key, $algorithm)`.
-fn check_key_algorithm(key: &Jwk, algorithm: &str) -> Result<(), Error> {
+pub(crate) fn check_key_algorithm(key: &Jwk, algorithm: &str) -> Result<(), Error> {
     match key.string("alg") {
         Some(alg) if alg != algorithm => Err(invalid_argument(format!(
             "Key is only allowed for algorithm \"{alg}\"."
@@ -632,7 +774,7 @@ impl JwsVerifier {
     }
 }
 
-fn invalid_header(message: &str) -> Error {
+pub(crate) fn invalid_header(message: &str) -> Error {
     Error::php(INVALID_HEADER_EXCEPTION, message)
 }
 
