@@ -303,33 +303,33 @@ Tests/Types/TimePointTypeTest.php	TimePointTypeTest::testDatePointConvertsToPHPV
 Tests/Types/TimePointTypeTest.php	TimePointTypeTest::testDateTimeImmutableConvertsToPHPValue	pending	
 Tests/Types/TimePointTypeTest.php	TimePointTypeTest::testGetName	pending	
 Tests/Types/TimePointTypeTest.php	TimePointTypeTest::testNullConvertsToPHPValue	pending	
-Tests/Types/UlidTypeTest.php	UlidTypeTest::testGetGuidTypeDeclarationSQL	pending	
-Tests/Types/UlidTypeTest.php	UlidTypeTest::testGetName	pending	
-Tests/Types/UlidTypeTest.php	UlidTypeTest::testInvalidUlidConversionForPHPValue	pending	
-Tests/Types/UlidTypeTest.php	UlidTypeTest::testNotSupportedTypeConversionForDatabaseValue	pending	
-Tests/Types/UlidTypeTest.php	UlidTypeTest::testNullConversionForDatabaseValue	pending	
-Tests/Types/UlidTypeTest.php	UlidTypeTest::testNullConversionForPHPValue	pending	
-Tests/Types/UlidTypeTest.php	UlidTypeTest::testRequiresSQLCommentHint	pending	
-Tests/Types/UlidTypeTest.php	UlidTypeTest::testReturnValueIfUlidForPHPValue	pending	
-Tests/Types/UlidTypeTest.php	UlidTypeTest::testUlidConvertsToDatabaseValue	pending	
-Tests/Types/UlidTypeTest.php	UlidTypeTest::testUlidConvertsToPHPValue	pending	
-Tests/Types/UlidTypeTest.php	UlidTypeTest::testUlidInterfaceConvertsToDatabaseValue	pending	
-Tests/Types/UlidTypeTest.php	UlidTypeTest::testUlidInterfaceConvertsToPHPValue	pending	
-Tests/Types/UlidTypeTest.php	UlidTypeTest::testUlidStringConvertsToDatabaseValue	pending	
-Tests/Types/UuidTypeTest.php	UuidTypeTest::testGetGuidTypeDeclarationSQL	pending	
-Tests/Types/UuidTypeTest.php	UuidTypeTest::testGetName	pending	
-Tests/Types/UuidTypeTest.php	UuidTypeTest::testInvalidUuidConversionForPHPValue	pending	
-Tests/Types/UuidTypeTest.php	UuidTypeTest::testNotSupportedTypeConversionForDatabaseValue	pending	
-Tests/Types/UuidTypeTest.php	UuidTypeTest::testNullConversionForDatabaseValue	pending	
-Tests/Types/UuidTypeTest.php	UuidTypeTest::testNullConversionForPHPValue	pending	
-Tests/Types/UuidTypeTest.php	UuidTypeTest::testRequiresSQLCommentHint	pending	
-Tests/Types/UuidTypeTest.php	UuidTypeTest::testReturnValueIfUuidForPHPValue	pending	
-Tests/Types/UuidTypeTest.php	UuidTypeTest::testUuidConvertsToDatabaseValue	pending	
-Tests/Types/UuidTypeTest.php	UuidTypeTest::testUuidConvertsToPHPValue	pending	
-Tests/Types/UuidTypeTest.php	UuidTypeTest::testUuidInterfaceConvertsToBinaryDatabaseValue	pending	
-Tests/Types/UuidTypeTest.php	UuidTypeTest::testUuidInterfaceConvertsToNativeUidDatabaseValue	pending	
-Tests/Types/UuidTypeTest.php	UuidTypeTest::testUuidInterfaceConvertsToPHPValue	pending	
-Tests/Types/UuidTypeTest.php	UuidTypeTest::testUuidStringConvertsToDatabaseValue	pending	
+Tests/Types/UlidTypeTest.php	UlidTypeTest::testGetGuidTypeDeclarationSQL	ported	crates/doctrine-bridge/tests/types/ulid_type_test.rs::testGetGuidTypeDeclarationSQL
+Tests/Types/UlidTypeTest.php	UlidTypeTest::testGetName	ported	crates/doctrine-bridge/tests/types/ulid_type_test.rs::testGetName
+Tests/Types/UlidTypeTest.php	UlidTypeTest::testInvalidUlidConversionForPHPValue	ported	crates/doctrine-bridge/tests/types/ulid_type_test.rs::testInvalidUlidConversionForPHPValue
+Tests/Types/UlidTypeTest.php	UlidTypeTest::testNotSupportedTypeConversionForDatabaseValue	ported	crates/doctrine-bridge/tests/types/ulid_type_test.rs::testNotSupportedTypeConversionForDatabaseValue
+Tests/Types/UlidTypeTest.php	UlidTypeTest::testNullConversionForDatabaseValue	ported	crates/doctrine-bridge/tests/types/ulid_type_test.rs::testNullConversionForDatabaseValue
+Tests/Types/UlidTypeTest.php	UlidTypeTest::testNullConversionForPHPValue	ported	crates/doctrine-bridge/tests/types/ulid_type_test.rs::testNullConversionForPHPValue
+Tests/Types/UlidTypeTest.php	UlidTypeTest::testRequiresSQLCommentHint	ported	crates/doctrine-bridge/tests/types/ulid_type_test.rs::testRequiresSQLCommentHint
+Tests/Types/UlidTypeTest.php	UlidTypeTest::testReturnValueIfUlidForPHPValue	ported	crates/doctrine-bridge/tests/types/ulid_type_test.rs::testReturnValueIfUlidForPHPValue
+Tests/Types/UlidTypeTest.php	UlidTypeTest::testUlidConvertsToDatabaseValue	ported	crates/doctrine-bridge/tests/types/ulid_type_test.rs::testUlidConvertsToDatabaseValue
+Tests/Types/UlidTypeTest.php	UlidTypeTest::testUlidConvertsToPHPValue	ported	crates/doctrine-bridge/tests/types/ulid_type_test.rs::testUlidConvertsToPHPValue
+Tests/Types/UlidTypeTest.php	UlidTypeTest::testUlidInterfaceConvertsToDatabaseValue	ported	crates/doctrine-bridge/tests/types/ulid_type_test.rs::testUlidInterfaceConvertsToDatabaseValue
+Tests/Types/UlidTypeTest.php	UlidTypeTest::testUlidInterfaceConvertsToPHPValue	ported	crates/doctrine-bridge/tests/types/ulid_type_test.rs::testUlidInterfaceConvertsToPHPValue
+Tests/Types/UlidTypeTest.php	UlidTypeTest::testUlidStringConvertsToDatabaseValue	ported	crates/doctrine-bridge/tests/types/ulid_type_test.rs::testUlidStringConvertsToDatabaseValue
+Tests/Types/UuidTypeTest.php	UuidTypeTest::testGetGuidTypeDeclarationSQL	ported	crates/doctrine-bridge/tests/types/uuid_type_test.rs::testGetGuidTypeDeclarationSQL
+Tests/Types/UuidTypeTest.php	UuidTypeTest::testGetName	ported	crates/doctrine-bridge/tests/types/uuid_type_test.rs::testGetName
+Tests/Types/UuidTypeTest.php	UuidTypeTest::testInvalidUuidConversionForPHPValue	ported	crates/doctrine-bridge/tests/types/uuid_type_test.rs::testInvalidUuidConversionForPHPValue
+Tests/Types/UuidTypeTest.php	UuidTypeTest::testNotSupportedTypeConversionForDatabaseValue	ported	crates/doctrine-bridge/tests/types/uuid_type_test.rs::testNotSupportedTypeConversionForDatabaseValue
+Tests/Types/UuidTypeTest.php	UuidTypeTest::testNullConversionForDatabaseValue	ported	crates/doctrine-bridge/tests/types/uuid_type_test.rs::testNullConversionForDatabaseValue
+Tests/Types/UuidTypeTest.php	UuidTypeTest::testNullConversionForPHPValue	ported	crates/doctrine-bridge/tests/types/uuid_type_test.rs::testNullConversionForPHPValue
+Tests/Types/UuidTypeTest.php	UuidTypeTest::testRequiresSQLCommentHint	ported	crates/doctrine-bridge/tests/types/uuid_type_test.rs::testRequiresSQLCommentHint
+Tests/Types/UuidTypeTest.php	UuidTypeTest::testReturnValueIfUuidForPHPValue	ported	crates/doctrine-bridge/tests/types/uuid_type_test.rs::testReturnValueIfUuidForPHPValue
+Tests/Types/UuidTypeTest.php	UuidTypeTest::testUuidConvertsToDatabaseValue	ported	crates/doctrine-bridge/tests/types/uuid_type_test.rs::testUuidConvertsToDatabaseValue
+Tests/Types/UuidTypeTest.php	UuidTypeTest::testUuidConvertsToPHPValue	ported	crates/doctrine-bridge/tests/types/uuid_type_test.rs::testUuidConvertsToPHPValue
+Tests/Types/UuidTypeTest.php	UuidTypeTest::testUuidInterfaceConvertsToBinaryDatabaseValue	ported	crates/doctrine-bridge/tests/types/uuid_type_test.rs::testUuidInterfaceConvertsToBinaryDatabaseValue
+Tests/Types/UuidTypeTest.php	UuidTypeTest::testUuidInterfaceConvertsToNativeUidDatabaseValue	ported	crates/doctrine-bridge/tests/types/uuid_type_test.rs::testUuidInterfaceConvertsToNativeUidDatabaseValue
+Tests/Types/UuidTypeTest.php	UuidTypeTest::testUuidInterfaceConvertsToPHPValue	ported	crates/doctrine-bridge/tests/types/uuid_type_test.rs::testUuidInterfaceConvertsToPHPValue
+Tests/Types/UuidTypeTest.php	UuidTypeTest::testUuidStringConvertsToDatabaseValue	ported	crates/doctrine-bridge/tests/types/uuid_type_test.rs::testUuidStringConvertsToDatabaseValue
 Tests/Validator/Constraints/UniqueEntityTest.php	UniqueEntityTest::testAttributeWithCustomizedService	pending	
 Tests/Validator/Constraints/UniqueEntityTest.php	UniqueEntityTest::testAttributeWithDefaultProperty	pending	
 Tests/Validator/Constraints/UniqueEntityTest.php	UniqueEntityTest::testAttributeWithGroupsAndPaylod	pending	
