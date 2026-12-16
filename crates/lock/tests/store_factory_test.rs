@@ -3,8 +3,8 @@
 //! `validConnections` yields only the connections whose class or
 //! extension is present; in this port that is the DSNs of the stores
 //! that need no server (`in-memory`, `flock`, `flock://<dir>`, `null`),
-//! the Redis DSNs and connections, the PDO DSNs and the Doctrine URLs (no
-//! `\Memcached`, `DynamoDB` or ext-sysvsem). None of them connects.
+//! the Redis and Memcached DSNs and connections, the PDO DSNs and the
+//! Doctrine URLs (no `DynamoDB` or ext-sysvsem). None of them connects.
 
 use std::sync::Arc;
 
@@ -15,7 +15,7 @@ use symfony_lock::php;
 use symfony_lock::store::store_factory::Connection;
 use symfony_lock::store::{
     StoreFactory, doctrine_dbal_postgre_sql_store, doctrine_dbal_store, flock_store,
-    in_memory_store, null_store, pdo_store, postgre_sql_store, redis_store,
+    in_memory_store, memcached_store, null_store, pdo_store, postgre_sql_store, redis_store,
 };
 
 #[test]
@@ -45,6 +45,16 @@ fn testCreateStore() {
     for connection in valid_connections {
         let store = StoreFactory::create_store(connection).unwrap();
         assert_eq!(redis_store::CLASS, store.debug_type(), "{connection}");
+    }
+
+    // `MemcachedAdapter::isSupported()`.
+    let valid_connections = [
+        "memcached://server.com",
+        "memcached:?host[localhost]&host[localhost:12345]",
+    ];
+    for connection in valid_connections {
+        let store = StoreFactory::create_store(connection).unwrap();
+        assert_eq!(memcached_store::CLASS, store.debug_type(), "{connection}");
     }
 
     // `class_exists(\PDO::class)`.
@@ -104,6 +114,13 @@ fn testCreateStore() {
         let store = StoreFactory::create_store_for(Connection::Redis(connection)).unwrap();
         assert_eq!(redis_store::CLASS, store.debug_type());
     }
+
+    // `new \Memcached()`.
+    let store = StoreFactory::create_store_for(Connection::Memcached(Arc::new(
+        symfony_cache::php_memcached::Memcached::new(None),
+    )))
+    .unwrap();
+    assert_eq!(memcached_store::CLASS, store.debug_type());
 }
 
 #[test]

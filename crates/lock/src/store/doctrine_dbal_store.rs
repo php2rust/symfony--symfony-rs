@@ -341,7 +341,7 @@ impl DoctrineDbalStore {
                 ExceptionClass::InvalidTtl,
                 format!(
                     "\"{CLASS}::putOffExpiration()\" expects a TTL greater or equals to 1 second. Got \"{}\".",
-                    php_float(ttl)
+                    crate::php::float_to_string(ttl)
                 ),
             ));
         }
@@ -487,13 +487,6 @@ impl DoctrineDbalStore {
             .map_err(|e| dbal_exception(&e))?;
         Ok(())
     }
-}
-
-/// A float as PHP's string conversion writes it (`10`, `0.1`).
-fn php_float(value: f64) -> String {
-    Value::Float(value)
-        .to_php_string()
-        .map_or_else(String::new, |s| s.to_string_lossy().into_owned())
 }
 
 impl PersistingStoreInterface for DoctrineDbalStore {

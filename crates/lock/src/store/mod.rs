@@ -14,6 +14,8 @@ pub mod doctrine_dbal_store;
 pub mod expiring_store_trait;
 pub mod flock_store;
 pub mod in_memory_store;
+#[cfg(feature = "memcached")]
+pub mod memcached_store;
 pub mod null_store;
 #[cfg(feature = "pdo")]
 pub mod pdo_store;
@@ -31,6 +33,8 @@ pub use doctrine_dbal_postgre_sql_store::DoctrineDbalPostgreSqlStore;
 pub use doctrine_dbal_store::DoctrineDbalStore;
 pub use flock_store::FlockStore;
 pub use in_memory_store::InMemoryStore;
+#[cfg(feature = "memcached")]
+pub use memcached_store::MemcachedStore;
 pub use null_store::NullStore;
 #[cfg(feature = "pdo")]
 pub use pdo_store::PdoStore;

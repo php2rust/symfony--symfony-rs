@@ -282,7 +282,7 @@ impl PdoStore {
                 ExceptionClass::InvalidTtl,
                 format!(
                     "\"{CLASS}::putOffExpiration()\" expects a TTL greater or equals to 1 second. Got \"{}\".",
-                    php_float(ttl)
+                    crate::php::float_to_string(ttl)
                 ),
             ));
         }
@@ -297,7 +297,7 @@ impl PdoStore {
         let now = self.current_timestamp()?;
         let sql = format!(
             "UPDATE {table} SET {expiration_col} = {now} + {}, {token_col} = :token1 WHERE {id_col} = :id AND ({token_col} = :token2 OR {expiration_col} <= {now})",
-            php_float(ttl)
+            crate::php::float_to_string(ttl)
         );
         let conn = self.connection()?;
         let mut statement = conn.prepare(&sql).map_err(|e| pdo_exception(&e))?;
@@ -390,13 +390,6 @@ impl PdoStore {
     pub fn is_connected(&self) -> bool {
         self.lock_conn().is_some()
     }
-}
-
-/// A float as PHP's string conversion writes it (`10`, `0.1`).
-fn php_float(value: f64) -> String {
-    Value::Float(value)
-        .to_php_string()
-        .map_or_else(String::new, |s| s.to_string_lossy().into_owned())
 }
 
 impl PersistingStoreInterface for PdoStore {

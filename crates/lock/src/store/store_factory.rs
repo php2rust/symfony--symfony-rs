@@ -2,11 +2,12 @@
 //!
 //! The stores of this port are made from their DSNs (`flock`,
 //! `flock://<dir>`, `semaphore`, `in-memory`, `null`; with the `redis`
-//! feature `redis:`/`rediss:`/`valkey:`/`valkeys:`; with the `pdo` feature
+//! feature `redis:`/`rediss:`/`valkey:`/`valkeys:`; with the `memcached`
+//! feature `memcached:`; with the `pdo` feature
 //! the PDO DSNs and `pgsql+advisory:`; with the `doctrine-dbal` feature the
 //! Doctrine URLs and `pgsql+advisory://`), or from a connection object
 //! ([`StoreFactory::create_store_for`]). The DSNs of the other stores
-//! (Memcached, `MongoDB`, `ZooKeeper`, `DynamoDB`, and of a feature that is
+//! (`MongoDB`, `ZooKeeper`, `DynamoDB`, and of a feature that is
 //! off) are recognised, but their stores are not here: they throw a
 //! `LogicException` that names the store class, never the DSN.
 //!
@@ -26,13 +27,21 @@ use crate::store::semaphore_store::SemaphoreStore;
 pub struct StoreFactory;
 
 /// A connection object that `createStore()` takes.
-#[cfg(any(feature = "redis", feature = "pdo", feature = "doctrine-dbal"))]
+#[cfg(any(
+    feature = "redis",
+    feature = "memcached",
+    feature = "pdo",
+    feature = "doctrine-dbal"
+))]
 #[derive(Debug, Clone)]
 #[non_exhaustive]
 pub enum Connection {
     /// `\Redis`, `\RedisArray`, `\RedisCluster` or a `\Predis\ClientInterface`.
     #[cfg(feature = "redis")]
     Redis(symfony_cache::redis_trait::RedisConnection),
+    /// A `\Memcached`.
+    #[cfg(feature = "memcached")]
+    Memcached(Arc<dyn crate::store::memcached_store::MemcachedInterface>),
     /// A `\PDO`.
     #[cfg(feature = "pdo")]
     Pdo(Arc<dyn crate::pdo::PdoInterface>),
@@ -50,12 +59,21 @@ impl StoreFactory {
     ///
     /// The `InvalidArgumentException` of a `\PDO` whose error mode is not
     /// `ERRMODE_EXCEPTION`.
-    #[cfg(any(feature = "redis", feature = "pdo", feature = "doctrine-dbal"))]
+    #[cfg(any(
+        feature = "redis",
+        feature = "memcached",
+        feature = "pdo",
+        feature = "doctrine-dbal"
+    ))]
     pub fn create_store_for(connection: Connection) -> Result<Store> {
         match connection {
             #[cfg(feature = "redis")]
             Connection::Redis(redis) => Ok(Arc::new(
                 crate::store::redis_store::RedisStore::with_connection(redis)?,
+            )),
+            #[cfg(feature = "memcached")]
+            Connection::Memcached(memcached) => Ok(Arc::new(
+                crate::store::memcached_store::MemcachedStore::with_memcached(memcached)?,
             )),
             #[cfg(feature = "pdo")]
             Connection::Pdo(pdo) => Ok(Arc::new(crate::store::pdo_store::PdoStore::new(
@@ -103,7 +121,7 @@ impl StoreFactory {
             #[cfg(not(feature = "redis"))]
             "RedisStore"
         } else if starts(&["memcached:"]) {
-            "MemcachedStore"
+            return memcached_store(connection);
         } else if starts(&["mongodb"]) {
             "MongoDbStore"
         } else if starts(&[
@@ -161,6 +179,41 @@ fn unported(store: &str) -> Exception {
         ExceptionClass::logic(),
         format!("The \"{NAMESPACE}{store}\" lock store is not ported."),
     )
+}
+
+/// `new MemcachedStore(AbstractAdapter::createConnection($connection,
+/// ['lazy' => true]))`.
+fn memcached_store(dsn: &str) -> Result<Store> {
+    #[cfg(feature = "memcached")]
+    {
+        let mut options = php_value::PhpArray::new();
+        options.insert(php_value::Key::from("lazy"), php_value::Value::Bool(true));
+        let memcached = symfony_cache::memcached_adapter::create_connection(
+            &php_value::Value::from(dsn),
+            &options,
+        )
+        .map_err(|e| {
+            let (class, message) = match symfony_cache::marshaller::PhpException::of(&*e) {
+                Some(php) => (php.class.to_owned(), php.message.clone()),
+                None => ("Exception".to_owned(), e.to_string()),
+            };
+            Exception::new(
+                ExceptionClass::Other {
+                    class: class.into(),
+                    parents: vec!["Exception".into(), "Throwable".into()],
+                },
+                message,
+            )
+        })?;
+        Ok(Arc::new(
+            crate::store::memcached_store::MemcachedStore::with_memcached(Arc::new(memcached))?,
+        ))
+    }
+    #[cfg(not(feature = "memcached"))]
+    {
+        let _ = dsn;
+        Err(unported("MemcachedStore"))
+    }
 }
 
 /// `new DoctrineDbalStore($connection)`.

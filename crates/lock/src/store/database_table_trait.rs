@@ -91,13 +91,7 @@ impl DatabaseTable {
         if resource.len() <= 64 {
             return resource.to_owned();
         }
-        php::sha256(resource.as_bytes())
-            .iter()
-            .fold(String::new(), |mut out, b| {
-                use std::fmt::Write as _;
-                let _ = write!(out, "{b:02x}");
-                out
-            })
+        php::sha256_hex(resource.as_bytes())
     }
 
     /// `getUniqueToken($key)`: the key's token, made on first use.

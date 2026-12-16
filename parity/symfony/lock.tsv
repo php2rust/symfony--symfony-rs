@@ -143,21 +143,21 @@ Tests/Store/InMemoryStoreTest.php	InMemoryStoreTest::testSharedLockPromoteAllowe
 Tests/Store/InMemoryStoreTest.php	InMemoryStoreTest::testSharedLockReadFirst	ported	crates/lock/tests/in_memory_store_test.rs::testSharedLockReadFirst
 Tests/Store/InMemoryStoreTest.php	InMemoryStoreTest::testSharedLockReleaseReadLockFirstWriteSecondReadThird	ported	crates/lock/tests/in_memory_store_test.rs::testSharedLockReleaseReadLockFirstWriteSecondReadThird
 Tests/Store/InMemoryStoreTest.php	InMemoryStoreTest::testSharedLockWriteFirst	ported	crates/lock/tests/in_memory_store_test.rs::testSharedLockWriteFirst
-Tests/Store/MemcachedStoreTest.php	MemcachedStoreTest::testAbortAfterExpiration	pending	
-Tests/Store/MemcachedStoreTest.php	MemcachedStoreTest::testDeleteIsolated	pending	
-Tests/Store/MemcachedStoreTest.php	MemcachedStoreTest::testExpiration	pending	
-Tests/Store/MemcachedStoreTest.php	MemcachedStoreTest::testExpiredLockCleaned	pending	
-Tests/Store/MemcachedStoreTest.php	MemcachedStoreTest::testInvalidTtl	pending	
-Tests/Store/MemcachedStoreTest.php	MemcachedStoreTest::testKeysAcceptedByMemcachedAreNotHashed	pending	
-Tests/Store/MemcachedStoreTest.php	MemcachedStoreTest::testKeysRejectedByMemcachedAreHashed	pending	
-Tests/Store/MemcachedStoreTest.php	MemcachedStoreTest::testRefreshLock	pending	
-Tests/Store/MemcachedStoreTest.php	MemcachedStoreTest::testSave	pending	
-Tests/Store/MemcachedStoreTest.php	MemcachedStoreTest::testSaveTwice	pending	
-Tests/Store/MemcachedStoreTest.php	MemcachedStoreTest::testSaveWithDifferentKeysOnSameResources	pending	
-Tests/Store/MemcachedStoreTest.php	MemcachedStoreTest::testSaveWithDifferentResources	pending	
-Tests/Store/MemcachedStoreTest.php	MemcachedStoreTest::testSetExpiration	pending	
-Tests/Store/MemcachedStoreTest.php	MemcachedStoreTest::testTtlEndingAfter2038	pending	
-Tests/Store/MemcachedStoreTest.php	MemcachedStoreTest::testTtlLongerThanThirtyDays	pending	
+Tests/Store/MemcachedStoreTest.php	MemcachedStoreTest::testAbortAfterExpiration	n/a: upstream skips it: Memcached expects a TTL greater than 1 sec. Simulating a slow network is too hard	
+Tests/Store/MemcachedStoreTest.php	MemcachedStoreTest::testDeleteIsolated	ported	crates/lock/tests/memcached_store_test.rs::testDeleteIsolated
+Tests/Store/MemcachedStoreTest.php	MemcachedStoreTest::testExpiration	ported	crates/lock/tests/memcached_store_test.rs::testExpiration
+Tests/Store/MemcachedStoreTest.php	MemcachedStoreTest::testExpiredLockCleaned	ported	crates/lock/tests/memcached_store_test.rs::testExpiredLockCleaned
+Tests/Store/MemcachedStoreTest.php	MemcachedStoreTest::testInvalidTtl	ported	crates/lock/tests/memcached_store_test.rs::testInvalidTtl
+Tests/Store/MemcachedStoreTest.php	MemcachedStoreTest::testKeysAcceptedByMemcachedAreNotHashed	ported	crates/lock/tests/memcached_store_test.rs::testKeysAcceptedByMemcachedAreNotHashed
+Tests/Store/MemcachedStoreTest.php	MemcachedStoreTest::testKeysRejectedByMemcachedAreHashed	ported	crates/lock/tests/memcached_store_test.rs::testKeysRejectedByMemcachedAreHashed
+Tests/Store/MemcachedStoreTest.php	MemcachedStoreTest::testRefreshLock	ported	crates/lock/tests/memcached_store_test.rs::testRefreshLock
+Tests/Store/MemcachedStoreTest.php	MemcachedStoreTest::testSave	ported	crates/lock/tests/memcached_store_test.rs::testSave
+Tests/Store/MemcachedStoreTest.php	MemcachedStoreTest::testSaveTwice	ported	crates/lock/tests/memcached_store_test.rs::testSaveTwice
+Tests/Store/MemcachedStoreTest.php	MemcachedStoreTest::testSaveWithDifferentKeysOnSameResources	ported	crates/lock/tests/memcached_store_test.rs::testSaveWithDifferentKeysOnSameResources
+Tests/Store/MemcachedStoreTest.php	MemcachedStoreTest::testSaveWithDifferentResources	ported	crates/lock/tests/memcached_store_test.rs::testSaveWithDifferentResources
+Tests/Store/MemcachedStoreTest.php	MemcachedStoreTest::testSetExpiration	ported	crates/lock/tests/memcached_store_test.rs::testSetExpiration
+Tests/Store/MemcachedStoreTest.php	MemcachedStoreTest::testTtlEndingAfter2038	ported	crates/lock/tests/memcached_store_test.rs::testTtlEndingAfter2038
+Tests/Store/MemcachedStoreTest.php	MemcachedStoreTest::testTtlLongerThanThirtyDays	ported	crates/lock/tests/memcached_store_test.rs::testTtlLongerThanThirtyDays
 Tests/Store/MongoDbStoreDsnTest.php	MongoDbStoreDsnTest::testCredentialsAreNotExposedInTrace	pending	
 Tests/Store/MongoDbStoreDsnTest.php	MongoDbStoreDsnTest::testDatabasePathIsDecoded	pending	
 Tests/Store/MongoDbStoreDsnTest.php	MongoDbStoreDsnTest::testDatabasePathOverridesOptions	pending	

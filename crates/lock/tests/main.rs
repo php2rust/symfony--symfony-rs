@@ -26,6 +26,7 @@ mod lock_factory_test;
 mod lock_key_normalizer_test;
 mod lock_test;
 mod lockable_trait_test;
+mod memcached_store_test;
 mod null_store_test;
 mod pdo_store_test;
 mod postgre_sql_store_test;
