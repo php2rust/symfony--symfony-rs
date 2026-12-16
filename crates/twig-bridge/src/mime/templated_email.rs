@@ -16,10 +16,11 @@
 
 use std::any::Any;
 
-use php_value::{Key, PhpArray, Value};
+use php_value::{Key, PhpArray, Thrown, Value};
 use symfony_mime::header::Headers;
 use symfony_mime::part::Part;
 use symfony_mime::{Class, Email, EmailSubclass, Error, Result};
+use symfony_serializer::mime::{DeclaredProperty, EmailSubclassClass, PropertyValues};
 
 use super::notification_email::{self, Notification};
 
@@ -197,9 +198,85 @@ pub(super) fn argument_array(value: Option<&Value>, class: &str) -> Result<PhpAr
     }
 }
 
+/// The `TemplatedEmail` class for symfony/serializer's
+/// `MimeMessageNormalizer`: its private properties.
+pub const SERIALIZER_CLASS: EmailSubclassClass = EmailSubclassClass {
+    class: TemplatedEmail::CLASS,
+    properties: serializer_properties,
+    write: serializer_write,
+    read: serializer_read,
+};
+
+/// `private ?string $htmlTemplate = null; private ?string $textTemplate
+/// = null; private ?string $locale = null; private array $context = [];`.
+fn serializer_properties() -> Vec<DeclaredProperty> {
+    vec![
+        ("htmlTemplate", Some("?string"), Value::Null),
+        ("textTemplate", Some("?string"), Value::Null),
+        ("locale", Some("?string"), Value::Null),
+        ("context", Some("array"), Value::Array(PhpArray::new())),
+    ]
+}
+
+/// The property values of a `TemplatedEmail`.
+fn serializer_write(email: &Email) -> std::result::Result<PropertyValues, Thrown> {
+    let state =
+        state(email, "__serialize").map_err(|e| Thrown::new(e.class_name(), e.message(), 0))?;
+    let string = |value: &Option<String>| value.as_deref().map_or(Value::Null, Value::from);
+    Ok(vec![
+        ("htmlTemplate", string(&state.html_template)),
+        ("textTemplate", string(&state.text_template)),
+        ("locale", string(&state.locale)),
+        ("context", Value::Array(state.context.clone())),
+    ])
+}
+
+/// A `TemplatedEmail` with the state its properties hold.
+fn serializer_read(
+    email: Email,
+    property: &dyn Fn(&str) -> Value,
+) -> std::result::Result<Email, Thrown> {
+    let string = |name: &str| match property(name) {
+        Value::Null => Ok(None),
+        Value::String(value) => Ok(Some(value.to_string_lossy().into_owned())),
+        other => Err(Thrown::new(
+            "TypeError",
+            format!(
+                "Cannot assign {} to property {}::${name} of type ?string",
+                other.debug_type(),
+                TemplatedEmail::CLASS
+            ),
+            0,
+        )),
+    };
+    let context = match property("context") {
+        Value::Array(context) => context,
+        other => {
+            return Err(Thrown::new(
+                "TypeError",
+                format!(
+                    "Cannot assign {} to property {}::$context of type array",
+                    other.debug_type(),
+                    TemplatedEmail::CLASS
+                ),
+                0,
+            ));
+        }
+    };
+    Ok(email.with_subclass(Box::new(TemplatedEmail {
+        html_template: string("htmlTemplate")?,
+        text_template: string("textTemplate")?,
+        locale: string("locale")?,
+        context,
+        notification: None,
+    })))
+}
+
 /// Makes symfony-mime's `unserialize()` read `TemplatedEmail` and
-/// `NotificationEmail` objects.
+/// `NotificationEmail` objects, and symfony/serializer's
+/// `MimeMessageNormalizer` read and write `TemplatedEmail` objects.
 pub fn register() {
+    symfony_serializer::mime::register_email_subclass(SERIALIZER_CLASS);
     symfony_mime::serialization::register_email_subclass(TemplatedEmail::CLASS, |data| {
         let (state, email_data) = TemplatedEmail::read(data)?;
         Ok((Box::new(state), email_data))

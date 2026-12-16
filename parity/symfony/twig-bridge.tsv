@@ -1982,7 +1982,7 @@ Tests/Mime/NotificationEmailTest.php	NotificationEmailTest::testSubject	ported	c
 Tests/Mime/NotificationEmailTest.php	NotificationEmailTest::testTheme	ported	crates/twig-bridge/tests/mime/notification_email_test.rs::testTheme
 Tests/Mime/TemplatedEmailTest.php	TemplatedEmailTest::test	ported	crates/twig-bridge/tests/mime/templated_email_test.rs::test
 Tests/Mime/TemplatedEmailTest.php	TemplatedEmailTest::testSerialize	ported	crates/twig-bridge/tests/mime/templated_email_test.rs::testSerialize
-Tests/Mime/TemplatedEmailTest.php	TemplatedEmailTest::testSymfonySerialize	pending	
+Tests/Mime/TemplatedEmailTest.php	TemplatedEmailTest::testSymfonySerialize	ported	crates/twig-bridge/tests/mime/templated_email_test.rs::testSymfonySerialize
 Tests/Mime/TemplatedEmailTest.php	TemplatedEmailTest::testUnserializeRejectsObjectInTypedStringProperty	ported	crates/twig-bridge/tests/mime/templated_email_test.rs::testUnserializeRejectsObjectInTypedStringProperty
 Tests/Mime/WrappedTemplatedEmailTest.php	WrappedTemplatedEmailTest::testEmailAttach	ported	crates/twig-bridge/tests/mime/wrapped_templated_email_test.rs::testEmailAttach
 Tests/Mime/WrappedTemplatedEmailTest.php	WrappedTemplatedEmailTest::testEmailImage	ported	crates/twig-bridge/tests/mime/wrapped_templated_email_test.rs::testEmailImage
