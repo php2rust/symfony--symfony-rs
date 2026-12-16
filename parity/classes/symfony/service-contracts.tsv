@@ -6,7 +6,7 @@ ContainerProviderInterface.php	ContainerProviderInterface	6	pending
 ResetInterface.php	ResetInterface	5	pending	
 ServiceCollectionInterface.php	ServiceCollectionInterface	4	pending	
 ServiceLocatorTrait.php	ServiceLocatorTrait	76	ported	crates/dependency-injection/src/service_locator.rs
-ServiceMethodsSubscriberTrait.php	ServiceMethodsSubscriberTrait	63	pending	
+ServiceMethodsSubscriberTrait.php	ServiceMethodsSubscriberTrait	63	ported	crates/dependency-injection/src/service_methods_subscriber.rs
 ServiceProviderInterface.php	ServiceProviderInterface	8	pending	
 ServiceSubscriberInterface.php	ServiceSubscriberInterface	6	pending	
 ServiceSubscriberTrait.php	ServiceSubscriberTrait	46	pending	

@@ -2342,6 +2342,21 @@ fn serialized_form(value: &Value, memo: &mut HashMap<usize, Value>) -> Value {
     }
     let class = object.class().to_string();
     let mut properties = object.properties();
+    if !has_own_form(&class) {
+        // Another object (an attribute in a typed reference) keeps its
+        // properties; the objects above in them are written by their
+        // `__serialize()`.
+        if !properties.values().any(has_serialized_form) {
+            return value.clone();
+        }
+        let mut form = PhpArray::new();
+        for (key, v) in properties.iter() {
+            form.insert(key.clone(), serialized_form(v, memo));
+        }
+        let form = Value::new_object(php_value::object::GenericObject::new(class, form));
+        memo.insert(address, form.clone());
+        return form;
+    }
     // `(array) $this`: the properties by name, in the order given.
     let ordered = |properties: &PhpArray, names: &[&str]| -> Vec<(String, Value)> {
         names
@@ -2423,6 +2438,37 @@ fn serialized_form(value: &Value, memo: &mut HashMap<usize, Value>) -> Value {
     let form = Value::new_object(php_value::object::GenericObject::new(class, form));
     memo.insert(address, form.clone());
     form
+}
+
+/// Whether `serialized_form()` writes objects of this class by their
+/// `__serialize()` method.
+fn has_own_form(class: &str) -> bool {
+    [
+        Definition::CLASS,
+        Definition::CHILD_CLASS,
+        Alias::CLASS,
+        Reference::CLASS,
+        Reference::TYPED_CLASS,
+        ServiceClosureArgument::CLASS,
+        IteratorArgument::CLASS,
+        IteratorArgument::TAGGED_CLASS,
+        ServiceLocatorArgument::CLASS,
+        AbstractArgument::CLASS,
+        BoundArgument::CLASS,
+    ]
+    .contains(&class)
+}
+
+/// Whether `serialized_form()` changes the value: it is, or holds, an
+/// object of a class with an own form.
+fn has_serialized_form(value: &Value) -> bool {
+    match value {
+        Value::Array(array) => array.values().any(has_serialized_form),
+        Value::Object(object) => {
+            has_own_form(object.class()) || object.properties().values().any(has_serialized_form)
+        }
+        _ => false,
+    }
 }
 
 /// The address of the object a value holds: its identity, as PHP's
