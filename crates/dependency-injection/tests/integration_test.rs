@@ -12,13 +12,18 @@ use symfony_dependency_injection::argument::{
 use symfony_dependency_injection::attribute::{new_instance, property};
 use symfony_dependency_injection::class_metadata::{
     AttributeMetadata, ClassMetadata, ClassRegistry, MethodMetadata, ParameterMetadata,
+    PropertyMetadata, Reflector, Visibility,
 };
-use symfony_dependency_injection::compiler::SUBSCRIBED_SERVICE;
+use symfony_dependency_injection::compiler::{
+    CompilerPassInterface, Pass, PassType, SUBSCRIBED_SERVICE,
+};
+use symfony_dependency_injection::container_builder::AttributeConfiguratorReflector;
 use symfony_dependency_injection::object::downcast;
 use symfony_dependency_injection::service_locator::{self, SERVICE_LOCATOR_CLASS};
 use symfony_dependency_injection::service_object::call_method;
 use symfony_dependency_injection::{
-    Alias, ContainerBuilder, Definition, InvalidBehavior, Reference, ServiceObject,
+    Alias, ContainerBuilder, Definition, InvalidBehavior, Reference, Result as DiResult,
+    ServiceObject,
 };
 
 /// `Tests\Compiler\*` classes declared in `IntegrationTest.php`.
@@ -1708,4 +1713,826 @@ fn testNestedDefinitionWithAutoconfiguredConstructorArgument() {
     assert!(
         shared_get(&container, &fixture("FooTagClass")).identical(&locator_get(&locator, "foo"))
     );
+}
+
+/// `TagCollector`: `$collectedTags =
+/// $container->findTaggedServiceIds('app.custom_tag')`.
+struct TagCollector(Arc<Mutex<PhpArray>>);
+
+impl CompilerPassInterface for TagCollector {
+    fn class(&self) -> &'static str {
+        "Symfony\\Component\\DependencyInjection\\Tests\\Compiler\\TagCollector"
+    }
+
+    fn process(&mut self, container: &mut ContainerBuilder) -> DiResult<()> {
+        let mut collected = PhpArray::new();
+        for (id, tags) in container
+            .find_tagged_service_ids("app.custom_tag", false)?
+            .iter()
+        {
+            collected.insert(id, Value::Array(tags.clone()));
+        }
+        *self.0.lock().unwrap() = collected;
+        Ok(())
+    }
+}
+
+/// `$container->addCompilerPass($collector = new TagCollector())`.
+fn add_tag_collector(container: &mut ContainerBuilder) -> Arc<Mutex<PhpArray>> {
+    let collected = Arc::new(Mutex::new(PhpArray::new()));
+    container
+        .add_compiler_pass(
+            Pass::new(TagCollector(Arc::clone(&collected))),
+            PassType::BeforeOptimization,
+            0,
+        )
+        .unwrap();
+    collected
+}
+
+/// `assertSame($expected, $collector->collectedTags)`.
+#[track_caller]
+fn assert_collected(expected: PhpArray, collected: &Arc<Mutex<PhpArray>>) {
+    let collected = Value::Array(collected.lock().unwrap().clone());
+    assert!(
+        Value::Array(expected).identical(&collected),
+        "{collected:?}"
+    );
+}
+
+fn fixture_attribute(short: &str) -> String {
+    format!("{FIXTURES}Attribute\\{short}")
+}
+
+/// `#[$short(...$arguments)]` of `Tests\Fixtures\Attribute`.
+fn custom(short: &str, arguments: PhpArray) -> AttributeMetadata {
+    AttributeMetadata {
+        class: fixture_attribute(short),
+        arguments,
+    }
+}
+
+/// `get_object_vars($attribute)`: `someAttribute` and `priority` (0 by
+/// default) of the `Custom*` attributes that declare them, none for
+/// `CustomAnyAttribute` and its child.
+fn object_vars(attribute: &AttributeMetadata) -> PhpArray {
+    if attribute.class.ends_with("AnyAttribute") || attribute.class.ends_with("ChildAttribute") {
+        return PhpArray::new();
+    }
+    let argument = |position: i64, name: &str| {
+        attribute
+            .arguments
+            .get(&name.into())
+            .or_else(|| attribute.arguments.get(&position.into()))
+            .cloned()
+    };
+    php_array![
+        "someAttribute" => argument(0, "someAttribute").unwrap_or_default(),
+        "priority" => argument(1, "priority").unwrap_or(Value::Int(0)),
+    ]
+}
+
+/// The name of a reflector: `$reflector->getName()`.
+fn reflector_name(reflector: &Reflector) -> String {
+    match reflector {
+        Reflector::Class(class) => class.name.clone(),
+        Reflector::Method { method, .. } => method.name.clone(),
+        Reflector::Property { property, .. } => property.name.clone(),
+        Reflector::Parameter { parameter, .. } => parameter.name.clone(),
+    }
+}
+
+/// A configurator adding `app.custom_tag` with `get_object_vars($attribute)`
+/// and `$key => $reflector->getName()` (`$key` chosen by the reflector's
+/// kind when `None`).
+fn tagging(
+    tag: &'static str,
+    key: Option<&'static str>,
+) -> symfony_dependency_injection::container_builder::AttributeConfigurator {
+    Arc::new(
+        move |definition: &Definition, attribute: &AttributeMetadata, reflector: &Reflector| {
+            let mut attributes = object_vars(attribute);
+            let key = key.unwrap_or(match reflector {
+                Reflector::Class(_) => "class",
+                Reflector::Method { .. } => "method",
+                Reflector::Property { .. } => "property",
+                Reflector::Parameter { .. } => "parameter",
+            });
+            attributes.insert(key, Value::from(reflector_name(reflector)));
+            definition.add_tag(tag, attributes);
+            Ok(())
+        },
+    )
+}
+
+fn typed(types: &[&str]) -> AttributeConfiguratorReflector {
+    AttributeConfiguratorReflector::Typed(types.iter().map(|t| (*t).to_owned()).collect())
+}
+
+/// `TaggedService1` (`#[CustomAutoconfiguration]` with `one` and `two`)
+/// and `TaggedService2` (`prio 100`, priority 100).
+fn tagged_services_registry() -> ClassRegistry {
+    let mut registry = ClassRegistry::new();
+    registry.add_class(ClassMetadata::class(&fixture_attribute(
+        "CustomAutoconfiguration",
+    )));
+    let mut one = ClassMetadata::class(&fixture("TaggedService1"));
+    one.attributes = vec![
+        custom(
+            "CustomAutoconfiguration",
+            php_array!["someAttribute" => "one"],
+        ),
+        custom(
+            "CustomAutoconfiguration",
+            php_array!["someAttribute" => "two"],
+        ),
+    ];
+    let mut two = ClassMetadata::class(&fixture("TaggedService2"));
+    two.attributes = vec![custom(
+        "CustomAutoconfiguration",
+        php_array!["someAttribute" => "prio 100", "priority" => 100],
+    )];
+    registry.add_class(one).add_class(two);
+    registry
+}
+
+#[test]
+fn testTagsViaAttribute() {
+    let mut container = ContainerBuilder::new();
+    container.set_class_registry(Arc::new(tagged_services_registry()));
+    container.register_attribute_for_autoconfiguration_with_reflector(
+        &fixture_attribute("CustomAutoconfiguration"),
+        tagging("app.custom_tag", Some("class")),
+        typed(&["ReflectionClass"]),
+    );
+
+    container
+        .register("one", Some(&fixture("TaggedService1")))
+        .unwrap()
+        .set_public(true)
+        .set_autoconfigured(true);
+    container
+        .register("two", Some(&fixture("TaggedService2")))
+        .unwrap()
+        .add_tag(
+            "app.custom_tag",
+            php_array!["info" => "This tag is not autoconfigured"],
+        )
+        .set_public(true)
+        .set_autoconfigured(true);
+
+    let collector = add_tag_collector(&mut container);
+
+    container.compile(false).unwrap();
+
+    let one = fixture("TaggedService1");
+    let two = fixture("TaggedService2");
+    assert_collected(
+        php_array![
+            "one" => php_array![
+                0 => php_array!["someAttribute" => "one", "priority" => 0, "class" => one.as_str()],
+                1 => php_array!["someAttribute" => "two", "priority" => 0, "class" => one.as_str()],
+            ],
+            "two" => php_array![
+                0 => php_array!["info" => "This tag is not autoconfigured"],
+                1 => php_array!["someAttribute" => "prio 100", "priority" => 100, "class" => two.as_str()],
+            ],
+        ],
+        &collector,
+    );
+}
+
+#[test]
+fn testAttributesAreIgnored() {
+    let mut container = ContainerBuilder::new();
+    container.set_class_registry(Arc::new(tagged_services_registry()));
+    container.register_attribute_for_autoconfiguration(
+        &fixture_attribute("CustomAutoconfiguration"),
+        Arc::new(
+            |definition: &Definition, attribute: &AttributeMetadata, _: &Reflector| {
+                definition.add_tag("app.custom_tag", object_vars(attribute));
+                Ok(())
+            },
+        ),
+    );
+
+    container
+        .register("one", Some(&fixture("TaggedService1")))
+        .unwrap()
+        .set_public(true)
+        .add_tag("container.ignore_attributes", PhpArray::new())
+        .set_autoconfigured(true);
+    container
+        .register("two", Some(&fixture("TaggedService2")))
+        .unwrap()
+        .set_public(true)
+        .set_autoconfigured(true);
+
+    let collector = add_tag_collector(&mut container);
+
+    container.compile(false).unwrap();
+
+    assert_collected(
+        php_array![
+            "two" => php_array![
+                0 => php_array!["someAttribute" => "prio 100", "priority" => 100],
+            ],
+        ],
+        &collector,
+    );
+}
+
+/// A class with the public `$method` carrying `#[CustomMethodAttribute('static')]`.
+fn custom_method_class(name: &str, method: MethodMetadata) -> ClassMetadata {
+    let mut method = method;
+    method.attributes = vec![custom("CustomMethodAttribute", php_array![0 => "static"])];
+    let constructed = name.to_owned();
+    ClassMetadata::class(name)
+        .with_method(method)
+        .with_constructor(move |_| Ok(ServiceObject::new(&constructed).into_value()))
+}
+
+/// The configurator of the two `testAttributeAutoconfigurationOn*` tests:
+/// `$d->addTag($tag, ['attribute' => $a->someAttribute])`.
+fn attribute_tagging(
+    tag: &'static str,
+) -> symfony_dependency_injection::container_builder::AttributeConfigurator {
+    Arc::new(
+        move |definition: &Definition, attribute: &AttributeMetadata, _: &Reflector| {
+            let some_attribute = object_vars(attribute)
+                .get(&"someAttribute".into())
+                .cloned()
+                .unwrap_or_default();
+            definition.add_tag(tag, php_array!["attribute" => some_attribute]);
+            Ok(())
+        },
+    )
+}
+
+#[test]
+fn testAttributeAutoconfigurationOnAnonymousClass() {
+    // `$anonymousClass::class`: PHP's name of an anonymous class.
+    let anonymous_class = "class@anonymous\0/Tests/Compiler/IntegrationTest.php:1$0";
+    let mut registry = ClassRegistry::new();
+    registry.add_class(custom_method_class(
+        anonymous_class,
+        MethodMetadata::public("aMethod"),
+    ));
+    let mut container = ContainerBuilder::new();
+    container.set_class_registry(Arc::new(registry));
+    container.register_attribute_for_autoconfiguration_with_reflector(
+        &fixture_attribute("CustomMethodAttribute"),
+        attribute_tagging("app.custom_tag"),
+        typed(&["ReflectionMethod"]),
+    );
+
+    container
+        .register("test", Some(anonymous_class))
+        .unwrap()
+        .set_public(true)
+        .set_synthetic(true)
+        .set_autoconfigured(true);
+
+    let collector = add_tag_collector(&mut container);
+
+    container.compile(false).unwrap();
+
+    assert_collected(
+        php_array!["test" => php_array![0 => php_array!["attribute" => "static"]]],
+        &collector,
+    );
+}
+
+#[test]
+fn testAttributeAutoconfigurationOnStaticMethod() {
+    let mut registry = ClassRegistry::new();
+    registry.add_class(custom_method_class(
+        &fixture("StaticMethodTag"),
+        MethodMetadata::public("method")
+            .with_static(true)
+            .with_return_type("void"),
+    ));
+    let mut container = ContainerBuilder::new();
+    container.set_class_registry(Arc::new(registry));
+    container.register_attribute_for_autoconfiguration_with_reflector(
+        &fixture_attribute("CustomMethodAttribute"),
+        attribute_tagging("custom_tag"),
+        typed(&["ReflectionMethod"]),
+    );
+
+    container
+        .register("service", Some(&fixture("StaticMethodTag")))
+        .unwrap()
+        .set_public(true)
+        .set_autoconfigured(true);
+
+    container.compile(false).unwrap();
+
+    let definition = container.get_definition("service").unwrap();
+    assert!(php_value::vectors::phpunit_equals(
+        &Value::Array(php_array![0 => php_array!["attribute" => "static"]]),
+        &Value::Array(definition.tag("custom_tag"))
+    ));
+
+    get(&mut container, "service");
+}
+
+fn any() -> AttributeMetadata {
+    custom("CustomAnyAttribute", PhpArray::new())
+}
+
+fn child() -> AttributeMetadata {
+    custom("CustomChildAttribute", PhpArray::new())
+}
+
+fn parameter_with(name: &str, attributes: Vec<AttributeMetadata>) -> ParameterMetadata {
+    let mut parameter = ParameterMetadata::new(name, Some("string"));
+    parameter.attributes = attributes;
+    parameter
+}
+
+fn method_with(
+    name: &str,
+    attributes: Vec<AttributeMetadata>,
+    parameters: Vec<ParameterMetadata>,
+) -> MethodMetadata {
+    let mut method = MethodMetadata::public(name).with_parameters(parameters);
+    method.attributes = attributes;
+    method
+}
+
+fn property_with(
+    name: &str,
+    visibility: Visibility,
+    attributes: Vec<AttributeMetadata>,
+) -> PropertyMetadata {
+    PropertyMetadata {
+        name: name.to_owned(),
+        visibility,
+        type_: Some("string".to_owned()),
+        attributes,
+        ..PropertyMetadata::default()
+    }
+}
+
+/// The attribute classes and `TaggedService4`/`TaggedService5` with their
+/// attributes on the class, properties, methods and parameters.
+fn tagged_services_4_and_5() -> ClassRegistry {
+    let parameter = |text: &str| {
+        custom(
+            "CustomParameterAttribute",
+            php_array!["someAttribute" => text],
+        )
+    };
+    let on_method =
+        |text: &str| custom("CustomMethodAttribute", php_array!["someAttribute" => text]);
+    let mut registry = ClassRegistry::new();
+    for short in [
+        "CustomMethodAttribute",
+        "CustomPropertyAttribute",
+        "CustomParameterAttribute",
+        "CustomAnyAttribute",
+    ] {
+        registry.add_class(ClassMetadata::class(&fixture_attribute(short)));
+    }
+    registry.add_class(
+        ClassMetadata::class(&fixture_attribute("CustomChildAttribute"))
+            .with_parent(&fixture_attribute("CustomAnyAttribute")),
+    );
+    registry.add_class(ClassMetadata::class("stdClass"));
+
+    let mut four = ClassMetadata::class(&fixture("TaggedService4"))
+        .with_property(property_with(
+            "name",
+            Visibility::Public,
+            vec![
+                any(),
+                custom(
+                    "CustomPropertyAttribute",
+                    php_array!["someAttribute" => "on name"],
+                ),
+            ],
+        ))
+        .with_property(property_with("param1", Visibility::Private, Vec::new()))
+        .with_method(method_with(
+            "__construct",
+            Vec::new(),
+            vec![
+                parameter_with("param1", vec![any(), parameter("on param1 in constructor")]),
+                parameter_with("param2", vec![any(), parameter("on param2 in constructor")]),
+            ],
+        ))
+        .with_method(method_with(
+            "fooAction",
+            vec![any(), on_method("on fooAction")],
+            vec![parameter_with(
+                "param1",
+                vec![any(), parameter("on param1 in fooAction")],
+            )],
+        ))
+        .with_method(method_with(
+            "barAction",
+            vec![any(), on_method("on barAction")],
+            Vec::new(),
+        ))
+        .with_method(MethodMetadata::public("someOtherMethod"));
+    four.attributes = vec![any()];
+
+    let mut five = ClassMetadata::class(&fixture("TaggedService5"))
+        .with_property(property_with("name", Visibility::Public, vec![child()]))
+        .with_property(property_with("param1", Visibility::Private, Vec::new()))
+        .with_method(method_with(
+            "__construct",
+            Vec::new(),
+            vec![parameter_with("param1", vec![child()])],
+        ))
+        .with_method(method_with(
+            "fooAction",
+            vec![child()],
+            vec![parameter_with("param1", vec![child()])],
+        ));
+    five.attributes = vec![child()];
+
+    registry.add_class(four).add_class(five);
+    registry
+}
+
+#[test]
+fn testTagsViaAttributeOnPropertyMethodAndParameter() {
+    let mut container = ContainerBuilder::new();
+    container.set_class_registry(Arc::new(tagged_services_4_and_5()));
+    for (short, key, reflector) in [
+        ("CustomMethodAttribute", "method", "ReflectionMethod"),
+        ("CustomPropertyAttribute", "property", "ReflectionProperty"),
+        (
+            "CustomParameterAttribute",
+            "parameter",
+            "ReflectionParameter",
+        ),
+    ] {
+        container.register_attribute_for_autoconfiguration_with_reflector(
+            &fixture_attribute(short),
+            tagging("app.custom_tag", Some(key)),
+            typed(&[reflector]),
+        );
+    }
+    container.register_attribute_for_autoconfiguration_with_reflector(
+        &fixture_attribute("CustomAnyAttribute"),
+        tagging("app.custom_tag", None),
+        typed(&[
+            "ReflectionClass",
+            "ReflectionMethod",
+            "ReflectionProperty",
+            "ReflectionParameter",
+        ]),
+    );
+
+    let four = fixture("TaggedService4");
+    let five = fixture("TaggedService5");
+    container
+        .register(&four, None)
+        .unwrap()
+        .set_public(true)
+        .set_autoconfigured(true);
+    container
+        .register(&five, None)
+        .unwrap()
+        .set_public(true)
+        .set_autoconfigured(true);
+    container
+        .register("failing_factory", Some("stdClass"))
+        .unwrap();
+    container
+        .register("ccc", Some(&four))
+        .unwrap()
+        .set_factory(php_array![0 => Reference::new("failing_factory"), 1 => "create"])
+        .set_autoconfigured(true);
+
+    let collector = add_tag_collector(&mut container);
+
+    container.compile(false).unwrap();
+
+    let tag = |pairs: &[(&str, &str)]| {
+        let mut tag = PhpArray::new();
+        for (k, v) in pairs {
+            tag.insert(*k, Value::from(*v));
+        }
+        tag
+    };
+    let custom_tag = |text: &str, key: &str, name: &str| php_array!["someAttribute" => text, "priority" => 0, key => name];
+    assert_collected(
+        php_array![
+            four.as_str() => PhpArray::list([
+                tag(&[("class", four.as_str())]).into(),
+                tag(&[("parameter", "param1")]).into(),
+                custom_tag("on param1 in constructor", "parameter", "param1").into(),
+                tag(&[("parameter", "param2")]).into(),
+                custom_tag("on param2 in constructor", "parameter", "param2").into(),
+                tag(&[("method", "fooAction")]).into(),
+                custom_tag("on fooAction", "method", "fooAction").into(),
+                custom_tag("on param1 in fooAction", "parameter", "param1").into(),
+                tag(&[("method", "barAction")]).into(),
+                custom_tag("on barAction", "method", "barAction").into(),
+                tag(&[("property", "name")]).into(),
+                custom_tag("on name", "property", "name").into(),
+            ]),
+            five.as_str() => PhpArray::list([
+                tag(&[("class", five.as_str())]).into(),
+                tag(&[("parameter", "param1")]).into(),
+                tag(&[("method", "fooAction")]).into(),
+                tag(&[("property", "name")]).into(),
+            ]),
+            "ccc" => PhpArray::list([
+                tag(&[("class", four.as_str())]).into(),
+                tag(&[("method", "fooAction")]).into(),
+                custom_tag("on fooAction", "method", "fooAction").into(),
+                tag(&[("parameter", "param1")]).into(),
+                custom_tag("on param1 in fooAction", "parameter", "param1").into(),
+                tag(&[("method", "barAction")]).into(),
+                custom_tag("on barAction", "method", "barAction").into(),
+                tag(&[("property", "name")]).into(),
+                custom_tag("on name", "property", "name").into(),
+            ]),
+        ],
+        &collector,
+    );
+}
+
+#[test]
+fn testAutoconfigureViaAttribute() {
+    let three = fixture("TaggedService3");
+    let configurator = fixture("TaggedService3Configurator");
+    let mut registry = ClassRegistry::new();
+    registry.add_class(ClassMetadata::class(&fixture_attribute(
+        "CustomAutoconfiguration",
+    )));
+    let constructed = three.clone();
+    let mut three_class = ClassMetadata::class(&three)
+        .with_method(method_with(
+            "__construct",
+            Vec::new(),
+            vec![ParameterMetadata::new("foo", Some("string"))],
+        ))
+        .with_method(
+            MethodMetadata::public("doSomething")
+                .with_parameters(vec![
+                    ParameterMetadata::new("a", Some("int")),
+                    ParameterMetadata::new("b", Some("int")),
+                    ParameterMetadata::new("c", Some("int")),
+                ])
+                .with_return_type("void"),
+        )
+        .with_constructor(move |arguments| {
+            Ok(ServiceObject::new(&constructed)
+                .with_property("sum", Value::Int(0))
+                .with_property("hasBeenConfigured", Value::Bool(false))
+                .with_property("foo", arguments.get(&0.into()).cloned().unwrap_or_default())
+                .method("doSomething", |s, args| {
+                    let sum = args
+                        .iter()
+                        .map(|v| if let Value::Int(i) = v { *i } else { 0 })
+                        .sum::<i64>();
+                    s.set_property("sum", Value::Int(sum));
+                    Ok(Value::Null)
+                })
+                .into_value())
+        });
+    three_class.attributes = vec![custom(
+        "CustomAutoconfiguration",
+        php_array!["someAttribute" => "three"],
+    )];
+    let constructed = configurator.clone();
+    registry.add_class(three_class).add_class(
+        ClassMetadata::class(&configurator)
+            .with_method(method_with(
+                "__invoke",
+                Vec::new(),
+                vec![ParameterMetadata::new("service", Some(&three))],
+            ))
+            .with_constructor(move |_| {
+                Ok(ServiceObject::new(&constructed)
+                    .method("__invoke", |_, args| {
+                        let service = args.first().cloned().unwrap_or_default();
+                        downcast::<ServiceObject>(&service)
+                            .unwrap()
+                            .set_property("hasBeenConfigured", Value::Bool(true));
+                        Ok(Value::Null)
+                    })
+                    .into_value())
+            }),
+    );
+    let mut container = ContainerBuilder::new();
+    container.set_class_registry(Arc::new(registry));
+    container.register_attribute_for_autoconfiguration(
+        &fixture_attribute("CustomAutoconfiguration"),
+        Arc::new(
+            |definition: &Definition, _: &AttributeMetadata, _: &Reflector| {
+                definition
+                    .add_method_call("doSomething", php_array![0 => 1, 1 => 2, 2 => 3], false)?
+                    .set_bindings(&php_array!["string $foo" => "bar"])
+                    .set_configurator(Reference::new("my_configurator"));
+                Ok(())
+            },
+        ),
+    );
+
+    container
+        .register("my_configurator", Some(&configurator))
+        .unwrap();
+    container
+        .register("three", Some(&three))
+        .unwrap()
+        .set_public(true)
+        .set_autoconfigured(true);
+
+    container.compile(false).unwrap();
+
+    let service = get(&mut container, "three");
+
+    assert!(Value::from("bar").identical(&property(&service, "foo")));
+    assert!(Value::Int(6).identical(&property(&service, "sum")));
+    assert!(Value::Bool(true).identical(&property(&service, "hasBeenConfigured")));
+}
+
+const INTEGRATION_TEST_STUB: &str =
+    "Symfony\\Component\\DependencyInjection\\Tests\\Compiler\\IntegrationTestStub";
+
+/// `IntegrationTestStub extends IntegrationTestStubParent` (with
+/// `enableSummer()` and `setSunshine()`) and `stdClass`.
+fn yaml_integration_container() -> ContainerBuilder {
+    let mut registry = ClassRegistry::new();
+    registry
+        .add_class(ClassMetadata::class("stdClass"))
+        .add_class(
+            ClassMetadata::class(&format!("{INTEGRATION_TEST_STUB}Parent"))
+                .with_method(
+                    MethodMetadata::public("enableSummer")
+                        .with_parameters(vec![ParameterMetadata::new("enable", None)]),
+                )
+                .with_method(
+                    MethodMetadata::public("setSunshine")
+                        .with_parameters(vec![ParameterMetadata::new("type", None)]),
+                ),
+        )
+        .add_class(
+            ClassMetadata::class(INTEGRATION_TEST_STUB)
+                .with_parent(&format!("{INTEGRATION_TEST_STUB}Parent")),
+        );
+    let mut container = ContainerBuilder::new();
+    container.set_class_registry(Arc::new(registry));
+    container
+}
+
+/// A row of `getYamlCompileTests()`: the directory, the two service ids
+/// and the main container's autoconfiguration.
+type YamlCompileTest = (
+    &'static str,
+    &'static str,
+    &'static str,
+    fn(&mut ContainerBuilder),
+);
+
+/// `getYamlCompileTests()`.
+fn yaml_compile_tests() -> Vec<YamlCompileTest> {
+    fn none(_: &mut ContainerBuilder) {}
+    fn stub(container: &mut ContainerBuilder) {
+        container.register_for_autoconfiguration(INTEGRATION_TEST_STUB);
+    }
+    fn stub_tag(container: &mut ContainerBuilder) {
+        container
+            .register_for_autoconfiguration(INTEGRATION_TEST_STUB)
+            .add_tag("from_autoconfigure", PhpArray::new());
+    }
+    fn stub_call(container: &mut ContainerBuilder) {
+        container
+            .register_for_autoconfiguration(INTEGRATION_TEST_STUB)
+            .add_method_call("setSunshine", php_array![0 => "supernova"], false)
+            .unwrap();
+    }
+    vec![
+        (
+            "autoconfigure_child_not_applied",
+            "child_service",
+            "child_service_expected",
+            stub,
+        ),
+        (
+            "autoconfigure_parent_child",
+            "child_service",
+            "child_service_expected",
+            stub,
+        ),
+        (
+            "autoconfigure_parent_child_tags",
+            "child_service",
+            "child_service_expected",
+            stub_tag,
+        ),
+        (
+            "child_parent",
+            "child_service",
+            "child_service_expected",
+            none,
+        ),
+        (
+            "defaults_child_tags",
+            "child_service",
+            "child_service_expected",
+            none,
+        ),
+        (
+            "defaults_instanceof_importance",
+            "main_service",
+            "main_service_expected",
+            none,
+        ),
+        (
+            "defaults_parent_child",
+            "child_service",
+            "child_service_expected",
+            none,
+        ),
+        (
+            "instanceof_parent_child",
+            "child_service",
+            "child_service_expected",
+            none,
+        ),
+        (
+            "instanceof_and_calls",
+            "main_service",
+            "main_service_expected",
+            stub_call,
+        ),
+    ]
+}
+
+/// `$loader->load($file)` of `Fixtures/yaml/integration/$directory` into
+/// `$container`, compiled; the definition `$id`.
+fn compiled_yaml_definition(
+    container: ContainerBuilder,
+    fixtures: &str,
+    directory: &str,
+    file: &str,
+    id: &str,
+) -> Definition {
+    use symfony_config::loader::LoaderInterface;
+    use symfony_dependency_injection::loader::{YamlFileLoader, shared};
+
+    let container = shared(container);
+    container.lock().unwrap().set_resource_tracking(false);
+    let loader = YamlFileLoader::new(
+        container.clone(),
+        Arc::new(symfony_config::FileLocator::new([format!(
+            "{fixtures}/yaml/integration/{directory}"
+        )])),
+        None,
+        false,
+    );
+    loader.load(&Value::from(file), None).unwrap();
+    let mut container = container.lock().unwrap();
+    container.compile(false).unwrap();
+    container.get_definition(id).unwrap()
+}
+
+/// The provider's rows run in a loop.
+#[test]
+fn testYamlContainerCompiles() {
+    let Some(fixtures) = crate::loader_support::fixtures() else {
+        eprintln!("skipped: upstream/ is not fetched");
+        return;
+    };
+    for (directory, actual_service_id, expected_service_id, configure) in yaml_compile_tests() {
+        // allow a container to be passed in, which might have autoconfigure settings
+        let mut container = yaml_integration_container();
+        configure(&mut container);
+        let actual_service = compiled_yaml_definition(
+            container,
+            &fixtures,
+            directory,
+            "main.yml",
+            actual_service_id,
+        );
+
+        // create a fresh ContainerBuilder, to avoid autoconfigure stuff
+        let expected_service = compiled_yaml_definition(
+            yaml_integration_container(),
+            &fixtures,
+            directory,
+            "expected.yml",
+            expected_service_id,
+        );
+
+        // reset changes, we don't care if these differ
+        actual_service.set_changes(Vec::new());
+        expected_service.set_changes(Vec::new());
+
+        assert!(
+            php_value::vectors::phpunit_equals(
+                &expected_service.to_value(),
+                &actual_service.to_value()
+            ),
+            "{directory}: {expected_service:?} != {actual_service:?}"
+        );
+    }
 }
