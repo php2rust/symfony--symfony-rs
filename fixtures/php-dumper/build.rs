@@ -43,7 +43,7 @@ fn main() -> ExitCode {
                 .iter()
                 .map(|(id, _)| id.to_string())
                 .collect(),
-            ..RuntimeConfig::default()
+            lazy_proxies: !scenarios::WITHOUT_LAZY_PROXIES.contains(&scenario.name),
         };
         let output = match Graph::from_container_builder(
             &builder,

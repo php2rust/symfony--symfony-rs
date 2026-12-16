@@ -17,13 +17,14 @@ use symfony_dependency_injection::{
 use symfony_expression_language::Expression;
 
 use crate::classes::{
-    A_AND_I_INTERFACE_IMPLEMENTATION, A_INTERFACE, BAR_TAG_CLASS, CALLABLE_ADAPTER_CONSUMER,
-    CIRCULAR_SETTER_A, CIRCULAR_SETTER_B, CIRCULAR_WITHER, COMPILER_F, COMPILER_FOO,
-    COMPILER_FOO_VOID, DEPENDENCY_CONTAINER, DEPENDENCY_CONTAINER_INTERFACE, E_INTERFACE,
-    EXPRESSION_SELF_REFERENCE, EXPRESSION_SELF_REFERENCE_LOCATOR,
-    EXPRESSION_SELF_REFERENCE_STRATEGY, FAILING_SETUP, FAILS_ONCE_CONFIGURATOR, FIXTURES_BAR, FOO,
-    FOO_CLASS_WITH_ENUM_ATTRIBUTE, FOO_FOR_DEEP_GRAPH, FUNCTIONAL_INTERFACE, I_INTERFACE,
-    INHERITED_STATIC_CALLABLE, INLINE_ADAPTER_CONSUMER, LAZY_CLOSURE_CONSUMER,
+    A_AND_I_INTERFACE_IMPLEMENTATION, A_INTERFACE, BAR_CIRCULAR, BAR_TAG_CLASS,
+    CALLABLE_ADAPTER_CONSUMER, CIRCULAR_SETTER_A, CIRCULAR_SETTER_B, CIRCULAR_WITHER, COMPILER_F,
+    COMPILER_FOO, COMPILER_FOO_VOID, DEPENDENCY_CONTAINER, DEPENDENCY_CONTAINER_INTERFACE,
+    E_INTERFACE, EXPRESSION_SELF_REFERENCE, EXPRESSION_SELF_REFERENCE_LOCATOR,
+    EXPRESSION_SELF_REFERENCE_STRATEGY, FACTORY_CHECKER, FACTORY_CIRCULAR, FAILING_SETUP,
+    FAILS_ONCE_CONFIGURATOR, FIXTURES_BAR, FOO, FOO_CIRCULAR, FOO_CLASS_WITH_ENUM_ATTRIBUTE,
+    FOO_FOR_CIRCULAR_WITH_ADD_CALLS, FOO_FOR_DEEP_GRAPH, FOOBAR_CIRCULAR, FUNCTIONAL_INTERFACE,
+    I_INTERFACE, INHERITED_STATIC_CALLABLE, INLINE_ADAPTER_CONSUMER, LAZY_CLOSURE_CONSUMER,
     LAZY_SERVICE_CONSUMER, LISTENER_RESOLVER, LISTENER1, LISTENER2, MY_CALLABLE, MY_FACTORY,
     MY_INLINE_SERVICE, NEVER_RETURNING_CALLABLE, NEVER_RETURNING_INTERFACE,
     NULLABLE_INTERSECTION_LAZY_CONSUMER, NULLABLE_LAZY_SERVICE_CONSUMER, REENTRANT_FACTORY,
@@ -901,6 +902,281 @@ fn wither_attribute() -> Result<ContainerBuilder> {
     compiled(container)
 }
 
+/// `new TaggedIteratorArgument($tag)`.
+fn tagged(tag: &str) -> Value {
+    IteratorArgument::tagged(tag, None, false, Vec::new(), true).to_value()
+}
+
+/// `$container->register($id, $class)` with the given public flag.
+macro_rules! service {
+    ($container:expr, $id:expr, $class:expr) => {
+        $container.register($id, Some($class))?
+    };
+}
+
+/// `Fixtures/containers/container_almost_circular.php` for `$visibility`
+/// (`public` when `public`), not compiled: `ContainerBuilderTest` and
+/// `PhpDumperTest::testAlmostCircular`.
+#[expect(clippy::too_many_lines, reason = "one fixture container")]
+pub fn almost_circular(public: bool) -> Result<ContainerBuilder> {
+    let mut c = builder();
+    let r = Reference::new;
+
+    // factory with lazy injection
+    service!(c, "doctrine.config", "stdClass")
+        .set_property("resolver", r("doctrine.entity_listener_resolver"))
+        .set_property("flag", "ok");
+    service!(c, "doctrine.entity_manager", "stdClass")
+        .set_public(true)
+        .set_factory(callable(FACTORY_CHECKER, "create"))
+        .add_argument(r("doctrine.config"));
+    service!(c, "doctrine.entity_listener_resolver", "stdClass")
+        .set_public(public)
+        .add_argument(
+            IteratorArgument::new(PhpArray::list([Value::from(r("doctrine.listener"))])).to_value(),
+        );
+    service!(c, "doctrine.listener", "stdClass")
+        .set_public(public)
+        .add_argument(r("doctrine.entity_manager"));
+
+    // multiple path detection
+    service!(c, "pA", "stdClass")
+        .set_public(true)
+        .add_argument(r("pB"))
+        .add_argument(r("pC"));
+    service!(c, "pB", "stdClass")
+        .set_public(public)
+        .set_property("d", r("pD"));
+    service!(c, "pC", "stdClass")
+        .set_public(public)
+        .set_lazy(true)
+        .set_property("d", r("pD"));
+    service!(c, "pD", "stdClass")
+        .set_public(public)
+        .add_argument(r("pA"));
+
+    // monolog-like + handler that require monolog
+    service!(c, "monolog.logger", "stdClass")
+        .set_public(true)
+        .set_property("handler", r("mailer.transport"));
+    service!(c, "mailer.transport", "stdClass")
+        .set_public(public)
+        .set_factory(Value::Array(PhpArray::list([
+            Value::from(r("mailer.transport_factory")),
+            Value::from("create"),
+        ])));
+    service!(c, "mailer.transport_factory", FACTORY_CIRCULAR)
+        .set_public(public)
+        .add_argument(tagged("mailer.transport"));
+    service!(c, "mailer.transport_factory.amazon", "stdClass")
+        .set_public(public)
+        .add_argument(r("monolog.logger_2"))
+        .add_tag("mailer.transport", PhpArray::new());
+    service!(c, "monolog.logger_2", "stdClass")
+        .set_public(public)
+        .set_property("handler", r("mailer.transport"));
+
+    // monolog-like + handler that require monolog with inlined factory
+    service!(c, "monolog_inline.logger", "stdClass")
+        .set_public(true)
+        .set_property("handler", r("mailer_inline.mailer"));
+    let inline_factory = Definition::new(Some("stdClass"), PhpArray::new());
+    inline_factory.set_factory(Value::Array(PhpArray::list([
+        Value::from(r("mailer_inline.transport_factory")),
+        Value::from("create"),
+    ])));
+    service!(c, "mailer_inline.mailer", "stdClass").add_argument(inline_factory.to_value());
+    service!(c, "mailer_inline.transport_factory", FACTORY_CIRCULAR)
+        .set_public(public)
+        .add_argument(tagged("mailer_inline.transport"));
+    service!(c, "mailer_inline.transport_factory.amazon", "stdClass")
+        .set_public(public)
+        .add_argument(r("monolog_inline.logger_2"))
+        .add_tag("mailer.transport", PhpArray::new());
+    service!(c, "monolog_inline.logger_2", "stdClass")
+        .set_public(public)
+        .set_property("handler", r("mailer_inline.mailer"));
+
+    // same visibility for deps
+    service!(c, "foo", FOO_CIRCULAR)
+        .set_public(true)
+        .add_argument(r("bar"));
+    service!(c, "bar", BAR_CIRCULAR)
+        .set_public(public)
+        .add_method_call(
+            "addFoobar",
+            PhpArray::list([Value::from(r("foobar"))]),
+            false,
+        )?;
+    service!(c, "foobar", FOOBAR_CIRCULAR)
+        .set_public(public)
+        .add_argument(r("foo"));
+
+    // mixed visibility for deps
+    service!(c, "foo2", FOO_CIRCULAR)
+        .set_public(true)
+        .add_argument(r("bar2"));
+    service!(c, "bar2", BAR_CIRCULAR)
+        .set_public(!public)
+        .add_method_call(
+            "addFoobar",
+            PhpArray::list([Value::from(r("foobar2"))]),
+            false,
+        )?;
+    service!(c, "foobar2", FOOBAR_CIRCULAR)
+        .set_public(public)
+        .add_argument(r("foo2"));
+
+    // simple inline setter with internal reference
+    service!(c, "bar3", BAR_CIRCULAR)
+        .set_public(true)
+        .add_method_call(
+            "addFoobar",
+            PhpArray::list([Value::from(r("foobar3")), Value::from(r("foobar3"))]),
+            false,
+        )?;
+    service!(c, "foobar3", FOOBAR_CIRCULAR).set_public(public);
+
+    // loop with non-shared dep
+    service!(c, "foo4", "stdClass")
+        .set_public(public)
+        .set_shared(false)
+        .set_property("foobar", r("foobar4"));
+    service!(c, "foobar4", "stdClass")
+        .set_public(true)
+        .add_argument(r("foo4"));
+
+    // loop on the constructor of a setter-injected dep with property
+    service!(c, "foo5", "stdClass")
+        .set_public(true)
+        .set_property("bar", r("bar5"));
+    service!(c, "bar5", "stdClass")
+        .set_public(public)
+        .add_argument(r("foo5"))
+        .set_property("foo", r("foo5"));
+
+    // doctrine-like event system + some extra
+    service!(c, "manager", "stdClass")
+        .set_public(true)
+        .add_argument(r("connection"));
+    let handler = Definition::new(Some("stdClass"), PhpArray::new());
+    handler.add_argument(r("manager"));
+    service!(c, "logger", "stdClass")
+        .set_public(true)
+        .add_argument(r("connection"))
+        .set_property("handler", handler.to_value());
+    service!(c, "connection", "stdClass")
+        .set_public(true)
+        .add_argument(r("dispatcher"))
+        .add_argument(r("config"));
+    service!(c, "config", "stdClass").set_property("logger", r("logger"));
+    service!(c, "dispatcher", "stdClass")
+        .set_public(public)
+        .set_lazy(public)
+        .set_property("subscriber", r("subscriber"));
+    service!(c, "subscriber", "stdClass")
+        .set_public(true)
+        .add_argument(r("manager"));
+
+    // doctrine-like event system + some extra (bis)
+    service!(c, "manager2", "stdClass")
+        .set_public(true)
+        .add_argument(r("connection2"));
+    let handler2 = Definition::new(Some("stdClass"), PhpArray::new());
+    handler2.add_argument(r("manager2"));
+    service!(c, "logger2", "stdClass")
+        .add_argument(r("connection2"))
+        .set_property("handler2", handler2.to_value());
+    service!(c, "connection2", "stdClass")
+        .set_public(true)
+        .add_argument(r("dispatcher2"))
+        .add_argument(r("config2"));
+    service!(c, "config2", "stdClass").set_property("logger2", r("logger2"));
+    service!(c, "dispatcher2", "stdClass")
+        .set_public(public)
+        .set_lazy(public)
+        .set_property("subscriber2", r("subscriber2"));
+    service!(c, "subscriber2", "stdClass").add_argument(r("manager2"));
+
+    // doctrine-like event system with listener
+    service!(c, "manager3", "stdClass")
+        .set_lazy(true)
+        .set_public(true)
+        .add_argument(r("connection3"));
+    service!(c, "connection3", "stdClass")
+        .set_public(public)
+        .set_property(
+            "listener",
+            Value::Array(PhpArray::list([Value::from(r("listener3"))])),
+        );
+    service!(c, "listener3", "stdClass")
+        .set_public(true)
+        .set_property("manager", r("manager3"));
+
+    // doctrine-like event system with small differences
+    service!(c, "manager4", "stdClass")
+        .set_lazy(true)
+        .add_argument(r("connection4"));
+    service!(c, "connection4", "stdClass")
+        .set_public(public)
+        .set_property(
+            "listener",
+            Value::Array(PhpArray::list([Value::from(r("listener4"))])),
+        );
+    service!(c, "listener4", "stdClass")
+        .set_public(true)
+        .add_argument(r("manager4"));
+
+    // private service involved in a loop
+    service!(c, "foo6", "stdClass")
+        .set_public(true)
+        .set_property("bar6", r("bar6"));
+    service!(c, "bar6", "stdClass").add_argument(r("foo6"));
+    service!(c, "baz6", "stdClass")
+        .set_public(true)
+        .set_property("bar6", r("bar6"));
+
+    // provided by Christian Schiffler
+    service!(c, "root", "stdClass")
+        .set_arguments(PhpArray::list([
+            Value::from(r("level2")),
+            Value::from(r("multiuse1")),
+        ]))
+        .set_public(true);
+    service!(c, "level2", FOO_FOR_CIRCULAR_WITH_ADD_CALLS).add_method_call(
+        "call",
+        PhpArray::list([Value::from(r("level3"))]),
+        false,
+    )?;
+    service!(c, "multiuse1", "stdClass");
+    service!(c, "level3", "stdClass").add_argument(r("level4"));
+    service!(c, "level4", "stdClass").set_arguments(PhpArray::list([
+        Value::from(r("multiuse1")),
+        Value::from(r("level5")),
+    ]));
+    service!(c, "level5", "stdClass").add_argument(r("level6"));
+    service!(c, "level6", FOO_FOR_CIRCULAR_WITH_ADD_CALLS).add_method_call(
+        "call",
+        PhpArray::list([Value::from(r("level5"))]),
+        false,
+    )?;
+
+    Ok(c)
+}
+
+/// testAlmostCircular ('public'), dumped with the `NullDumper`.
+fn almost_circular_public() -> Result<ContainerBuilder> {
+    compiled(almost_circular(true)?)
+}
+
+/// testAlmostCircular ('private'), dumped with the `NullDumper`.
+fn almost_circular_private() -> Result<ContainerBuilder> {
+    compiled(almost_circular(false)?)
+}
+
+/// The scenarios dumped with `setProxyDumper(new NullDumper())`.
+pub const WITHOUT_LAZY_PROXIES: &[&str] = &["almost_circular_public", "almost_circular_private"];
+
 /// testCloningLazyGhostWithDependency and testCloningProxyWithDependency
 fn cloning_with_dependency(proxy: bool) -> Result<ContainerBuilder> {
     let mut container = builder();
@@ -1417,6 +1693,16 @@ pub const SCENARIOS: &[Scenario] = &[
         name: "wither_attribute",
         class: "Symfony_DI_PhpDumper_Service_Wither",
         build: wither_attribute,
+    },
+    Scenario {
+        name: "almost_circular_public",
+        class: "Symfony_DI_PhpDumper_Test_Almost_Circular_Public",
+        build: almost_circular_public,
+    },
+    Scenario {
+        name: "almost_circular_private",
+        class: "Symfony_DI_PhpDumper_Test_Almost_Circular_Private",
+        build: almost_circular_private,
     },
     Scenario {
         name: "cloning_lazy_ghost_with_dependency",
