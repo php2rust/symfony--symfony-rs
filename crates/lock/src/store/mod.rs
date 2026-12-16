@@ -25,6 +25,8 @@ pub mod postgre_sql_store;
 pub mod redis_store;
 pub mod semaphore_store;
 pub mod store_factory;
+#[cfg(feature = "zookeeper")]
+pub mod zookeeper_store;
 
 pub use combined_store::CombinedStore;
 #[cfg(feature = "doctrine-dbal")]
@@ -44,3 +46,5 @@ pub use postgre_sql_store::PostgreSqlStore;
 pub use redis_store::RedisStore;
 pub use semaphore_store::SemaphoreStore;
 pub use store_factory::StoreFactory;
+#[cfg(feature = "zookeeper")]
+pub use zookeeper_store::ZookeeperStore;

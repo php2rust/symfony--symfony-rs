@@ -366,21 +366,21 @@ Tests/Store/SemaphoreStoreTest.php	SemaphoreStoreTest::testUnserializableKey	n/a
 Tests/Store/StoreFactoryTest.php	StoreFactoryTest::testCreateSemaphoreStoreDecodesProjectId	n/a: needs ext-sysvsem: System V semaphores need the C library (FFI, no unsafe), so SemaphoreStore::isSupported() is false as in PHP without the extension	
 Tests/Store/StoreFactoryTest.php	StoreFactoryTest::testCreateStore	ported	crates/lock/tests/store_factory_test.rs::testCreateStore
 Tests/Store/StoreFactoryTest.php	StoreFactoryTest::testCreateStoreWithUnsupportedDsnDoesNotLeakCredentials	ported	crates/lock/tests/store_factory_test.rs::testCreateStoreWithUnsupportedDsnDoesNotLeakCredentials
-Tests/Store/ZookeeperStoreFactoryTest.php	ZookeeperStoreFactoryTest::testCreateZooKeeperStore	pending	
-Tests/Store/ZookeeperStoreFactoryTest.php	ZookeeperStoreFactoryTest::testCreateZooKeeperStoreAsDsn	pending	
-Tests/Store/ZookeeperStoreFactoryTest.php	ZookeeperStoreFactoryTest::testCreateZooKeeperStoreWithMultipleHosts	pending	
-Tests/Store/ZookeeperStoreTest.php	ZookeeperStoreTest::testCreateConnection	pending	
-Tests/Store/ZookeeperStoreTest.php	ZookeeperStoreTest::testDeleteIsolated	pending	
-Tests/Store/ZookeeperStoreTest.php	ZookeeperStoreTest::testEmptyStringIsLockable	pending	
-Tests/Store/ZookeeperStoreTest.php	ZookeeperStoreTest::testRootPathIsLockable	pending	
-Tests/Store/ZookeeperStoreTest.php	ZookeeperStoreTest::testSave	pending	
-Tests/Store/ZookeeperStoreTest.php	ZookeeperStoreTest::testSaveSucceedsWhenPathContainsMoreThanOneNode	pending	
-Tests/Store/ZookeeperStoreTest.php	ZookeeperStoreTest::testSaveSucceedsWhenPathContainsOneNode	pending	
-Tests/Store/ZookeeperStoreTest.php	ZookeeperStoreTest::testSaveSucceedsWhenPathsContainSameFirstNode	pending	
-Tests/Store/ZookeeperStoreTest.php	ZookeeperStoreTest::testSaveTwice	pending	
-Tests/Store/ZookeeperStoreTest.php	ZookeeperStoreTest::testSaveWithDifferentKeysOnSameResources	pending	
-Tests/Store/ZookeeperStoreTest.php	ZookeeperStoreTest::testSaveWithDifferentResources	pending	
-Tests/Store/ZookeeperStoreTest.php	ZookeeperStoreTest::testUnserializableKey	pending	
+Tests/Store/ZookeeperStoreFactoryTest.php	ZookeeperStoreFactoryTest::testCreateZooKeeperStore	ported	crates/lock/tests/zookeeper_store_factory_test.rs::testCreateZooKeeperStore
+Tests/Store/ZookeeperStoreFactoryTest.php	ZookeeperStoreFactoryTest::testCreateZooKeeperStoreAsDsn	ported	crates/lock/tests/zookeeper_store_factory_test.rs::testCreateZooKeeperStoreAsDsn
+Tests/Store/ZookeeperStoreFactoryTest.php	ZookeeperStoreFactoryTest::testCreateZooKeeperStoreWithMultipleHosts	ported	crates/lock/tests/zookeeper_store_factory_test.rs::testCreateZooKeeperStoreWithMultipleHosts
+Tests/Store/ZookeeperStoreTest.php	ZookeeperStoreTest::testCreateConnection	ported	crates/lock/tests/zookeeper_store_test.rs::testCreateConnection
+Tests/Store/ZookeeperStoreTest.php	ZookeeperStoreTest::testDeleteIsolated	ported	crates/lock/tests/zookeeper_store_test.rs::testDeleteIsolated
+Tests/Store/ZookeeperStoreTest.php	ZookeeperStoreTest::testEmptyStringIsLockable	ported	crates/lock/tests/zookeeper_store_test.rs::testEmptyStringIsLockable
+Tests/Store/ZookeeperStoreTest.php	ZookeeperStoreTest::testRootPathIsLockable	ported	crates/lock/tests/zookeeper_store_test.rs::testRootPathIsLockable
+Tests/Store/ZookeeperStoreTest.php	ZookeeperStoreTest::testSave	ported	crates/lock/tests/zookeeper_store_test.rs::testSave
+Tests/Store/ZookeeperStoreTest.php	ZookeeperStoreTest::testSaveSucceedsWhenPathContainsMoreThanOneNode	ported	crates/lock/tests/zookeeper_store_test.rs::testSaveSucceedsWhenPathContainsMoreThanOneNode
+Tests/Store/ZookeeperStoreTest.php	ZookeeperStoreTest::testSaveSucceedsWhenPathContainsOneNode	ported	crates/lock/tests/zookeeper_store_test.rs::testSaveSucceedsWhenPathContainsOneNode
+Tests/Store/ZookeeperStoreTest.php	ZookeeperStoreTest::testSaveSucceedsWhenPathsContainSameFirstNode	ported	crates/lock/tests/zookeeper_store_test.rs::testSaveSucceedsWhenPathsContainSameFirstNode
+Tests/Store/ZookeeperStoreTest.php	ZookeeperStoreTest::testSaveTwice	ported	crates/lock/tests/zookeeper_store_test.rs::testSaveTwice
+Tests/Store/ZookeeperStoreTest.php	ZookeeperStoreTest::testSaveWithDifferentKeysOnSameResources	ported	crates/lock/tests/zookeeper_store_test.rs::testSaveWithDifferentKeysOnSameResources
+Tests/Store/ZookeeperStoreTest.php	ZookeeperStoreTest::testSaveWithDifferentResources	ported	crates/lock/tests/zookeeper_store_test.rs::testSaveWithDifferentResources
+Tests/Store/ZookeeperStoreTest.php	ZookeeperStoreTest::testUnserializableKey	ported	crates/lock/tests/zookeeper_store_test.rs::testUnserializableKey
 Tests/Strategy/ConsensusStrategyTest.php	ConsensusStrategyTest::testCanBeMet	ported	crates/lock/tests/consensus_strategy_test.rs::testCanBeMet
 Tests/Strategy/ConsensusStrategyTest.php	ConsensusStrategyTest::testMet	ported	crates/lock/tests/consensus_strategy_test.rs::testMet
 Tests/Strategy/UnanimousStrategyTest.php	UnanimousStrategyTest::testCanBeMet	ported	crates/lock/tests/unanimous_strategy_test.rs::testCanBeMet

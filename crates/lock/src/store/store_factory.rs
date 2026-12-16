@@ -5,9 +5,9 @@
 //! feature `redis:`/`rediss:`/`valkey:`/`valkeys:`; with the `memcached`
 //! feature `memcached:`; with the `pdo` feature
 //! the PDO DSNs and `pgsql+advisory:`; with the `doctrine-dbal` feature the
-//! Doctrine URLs and `pgsql+advisory://`), or from a connection object
+//! Doctrine URLs and `pgsql+advisory://`; with the `zookeeper` feature `zookeeper://`), or from a connection object
 //! ([`StoreFactory::create_store_for`]). The DSNs of the other stores
-//! (`MongoDB`, `ZooKeeper`, `DynamoDB`, and of a feature that is
+//! (`MongoDB`, `DynamoDB`, and of a feature that is
 //! off) are recognised, but their stores are not here: they throw a
 //! `LogicException` that names the store class, never the DSN.
 //!
@@ -31,7 +31,8 @@ pub struct StoreFactory;
     feature = "redis",
     feature = "memcached",
     feature = "pdo",
-    feature = "doctrine-dbal"
+    feature = "doctrine-dbal",
+    feature = "zookeeper"
 ))]
 #[derive(Debug, Clone)]
 #[non_exhaustive]
@@ -48,6 +49,9 @@ pub enum Connection {
     /// A `Doctrine\DBAL\Connection`.
     #[cfg(feature = "doctrine-dbal")]
     Dbal(Arc<php2rust_doctrine_dbal::Connection>),
+    /// A `\Zookeeper`.
+    #[cfg(feature = "zookeeper")]
+    Zookeeper(Arc<crate::zookeeper::Zookeeper>),
 }
 
 const NAMESPACE: &str = "Symfony\\Component\\Lock\\Store\\";
@@ -63,7 +67,8 @@ impl StoreFactory {
         feature = "redis",
         feature = "memcached",
         feature = "pdo",
-        feature = "doctrine-dbal"
+        feature = "doctrine-dbal",
+        feature = "zookeeper"
     ))]
     pub fn create_store_for(connection: Connection) -> Result<Store> {
         match connection {
@@ -87,6 +92,10 @@ impl StoreFactory {
                 crate::store::doctrine_dbal_store::DoctrineDbalStore::with_connection(
                     crate::store::doctrine_dbal_store::DbalConnOrUrl::Connection(conn),
                 )?,
+            )),
+            #[cfg(feature = "zookeeper")]
+            Connection::Zookeeper(zookeeper) => Ok(Arc::new(
+                crate::store::zookeeper_store::ZookeeperStore::new(zookeeper),
             )),
         }
     }
@@ -148,7 +157,7 @@ impl StoreFactory {
         } else if starts(&["pgsql+advisory:"]) {
             return postgre_sql_store(connection);
         } else if starts(&["zookeeper://"]) {
-            "ZookeeperStore"
+            return zookeeper_store(connection);
         } else if connection == "in-memory" {
             return Ok(Arc::new(InMemoryStore::new()));
         } else if connection == "null" {
@@ -213,6 +222,22 @@ fn memcached_store(dsn: &str) -> Result<Store> {
     {
         let _ = dsn;
         Err(unported("MemcachedStore"))
+    }
+}
+
+/// `new ZookeeperStore(ZookeeperStore::createConnection($connection))`.
+fn zookeeper_store(dsn: &str) -> Result<Store> {
+    #[cfg(feature = "zookeeper")]
+    {
+        use crate::store::zookeeper_store::ZookeeperStore;
+        Ok(Arc::new(ZookeeperStore::new(Arc::new(
+            ZookeeperStore::create_connection(dsn)?,
+        ))))
+    }
+    #[cfg(not(feature = "zookeeper"))]
+    {
+        let _ = dsn;
+        Err(unported("ZookeeperStore"))
     }
 }
 

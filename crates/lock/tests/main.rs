@@ -41,3 +41,5 @@ mod store_factory_test;
 mod support;
 mod unanimous_strategy_test;
 mod unserializable_test_trait;
+mod zookeeper_store_factory_test;
+mod zookeeper_store_test;

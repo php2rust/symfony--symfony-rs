@@ -34,7 +34,7 @@ Store/PostgreSqlStore.php	PostgreSqlStore	203	ported	crates/lock/src/store/postg
 Store/RedisStore.php	RedisStore	302	ported	crates/lock/src/store/redis_store.rs
 Store/SemaphoreStore.php	SemaphoreStore	61	ported	crates/lock/src/store/semaphore_store.rs
 Store/StoreFactory.php	StoreFactory	97	ported	crates/lock/src/store/store_factory.rs
-Store/ZookeeperStore.php	ZookeeperStore	99	pending	
+Store/ZookeeperStore.php	ZookeeperStore	99	ported	crates/lock/src/store/zookeeper_store.rs
 Strategy/ConsensusStrategy.php	ConsensusStrategy	12	ported	crates/lock/src/strategy/mod.rs
 Strategy/StrategyInterface.php	StrategyInterface	6	ported	crates/lock/src/strategy/mod.rs
 Strategy/UnanimousStrategy.php	UnanimousStrategy	12	ported	crates/lock/src/strategy/mod.rs
