@@ -27,6 +27,9 @@ macro_rules! compiled {
 }
 
 compiled!(
+    lazy_closure_static_method,
+    lazy_closure_static_in_nullable_or_union,
+    lazy_closure_never_return_type,
     lazy_closure,
     closure_proxy,
     frozen_no_aliases,

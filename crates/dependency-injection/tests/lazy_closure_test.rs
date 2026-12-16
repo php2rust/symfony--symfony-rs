@@ -7,11 +7,10 @@
 //! testMagicGetThrows reads a property of [`LazyClosure`] with
 //! [`LazyClosure::get`] (`__get()`).
 //!
-//! Pending:
-//! - testLazyClosureWithStaticMethod,
-//!   testLazyClosureWithStaticInNullableOrUnionReturnType,
-//!   testLazyClosureWithNeverReturnType: each also runs on the dumped
-//!   container, and the emitter does not write lazy closures yet.
+//! testLazyClosureWithStaticMethod,
+//! testLazyClosureWithStaticInNullableOrUnionReturnType and
+//! testLazyClosureWithNeverReturnType also run on the dumped container:
+//! they are in fixtures/php-dumper/tests/lazy_closure_test.rs.
 //!
 //! Upstream: symfony/dependency-injection Tests/Argument/LazyClosureTest.php
 

@@ -20,7 +20,8 @@ use crate::classes::{
     BAR_TAG_CLASS, CIRCULAR_SETTER_A, CIRCULAR_SETTER_B, CIRCULAR_WITHER, COMPILER_FOO,
     COMPILER_FOO_VOID, EXPRESSION_SELF_REFERENCE, EXPRESSION_SELF_REFERENCE_LOCATOR,
     EXPRESSION_SELF_REFERENCE_STRATEGY, FAILING_SETUP, FAILS_ONCE_CONFIGURATOR, FIXTURES_BAR, FOO,
-    FOO_FOR_DEEP_GRAPH, REENTRANT_FACTORY, ROT13_ENV_VAR_PROCESSOR, SCALAR_FACTORY,
+    FOO_FOR_DEEP_GRAPH, FUNCTIONAL_INTERFACE, INHERITED_STATIC_CALLABLE, NEVER_RETURNING_CALLABLE,
+    NEVER_RETURNING_INTERFACE, REENTRANT_FACTORY, ROT13_ENV_VAR_PROCESSOR, SCALAR_FACTORY,
     SINGLE_METHOD_INTERFACE, TAGGED_ITERATOR_SERVICE, TAGGED_ITERATOR_WRAPPER,
     TAGGED_ITERATOR_WRAPPER_FACTORY, WITHER_FAILING_SETUP, WITHER_STATIC_RETURN_TYPE, registry,
 };
@@ -493,6 +494,55 @@ fn closure_proxy() -> Result<ContainerBuilder> {
     compiled(container)
 }
 
+/// `LazyClosureTest`'s lazy `Closure::fromCallable()` services of
+/// `target`: `(id, class, method)` each.
+fn lazy_closures(target: &str, services: &[(&str, &str, &str)]) -> Result<ContainerBuilder> {
+    let mut container = builder();
+    container.register("target", Some(target))?.set_public(true);
+    for (id, class, method) in services {
+        container
+            .register(id, Some(class))?
+            .set_public(true)
+            .set_factory(callable("Closure", "fromCallable"))
+            .set_arguments(PhpArray::list([reference_callable("target", method)]))
+            .set_lazy(true);
+    }
+    compiled(container)
+}
+
+/// `LazyClosureTest::testLazyClosureWithStaticMethod`
+pub fn lazy_closure_static_method() -> Result<ContainerBuilder> {
+    lazy_closures(
+        INHERITED_STATIC_CALLABLE,
+        &[
+            ("closure", "Closure", "create"),
+            ("adapter", FUNCTIONAL_INTERFACE, "create"),
+        ],
+    )
+}
+
+/// `LazyClosureTest::testLazyClosureWithStaticInNullableOrUnionReturnType`
+pub fn lazy_closure_static_in_nullable_or_union() -> Result<ContainerBuilder> {
+    lazy_closures(
+        INHERITED_STATIC_CALLABLE,
+        &[
+            ("nullable", "Closure", "createOrNull"),
+            ("union", "Closure", "createOrFalse"),
+        ],
+    )
+}
+
+/// `LazyClosureTest::testLazyClosureWithNeverReturnType`
+pub fn lazy_closure_never_return_type() -> Result<ContainerBuilder> {
+    lazy_closures(
+        NEVER_RETURNING_CALLABLE,
+        &[
+            ("closure", "Closure", "__invoke"),
+            ("adapter", NEVER_RETURNING_INTERFACE, "__invoke"),
+        ],
+    )
+}
+
 /// testCurrentFactoryInlining
 fn current_factory_inlining() -> Result<ContainerBuilder> {
     let mut container = builder();
@@ -792,6 +842,21 @@ fn lazy_argument_provide_generator() -> Result<ContainerBuilder> {
 
 /// The scenarios `build.rs` compiles, one module each.
 pub const SCENARIOS: &[Scenario] = &[
+    Scenario {
+        name: "lazy_closure_static_method",
+        class: "Symfony_DI_LazyClosure_StaticMethod",
+        build: lazy_closure_static_method,
+    },
+    Scenario {
+        name: "lazy_closure_static_in_nullable_or_union",
+        class: "Symfony_DI_LazyClosure_StaticInNullableOrUnion",
+        build: lazy_closure_static_in_nullable_or_union,
+    },
+    Scenario {
+        name: "lazy_closure_never_return_type",
+        class: "Symfony_DI_LazyClosure_NeverReturnType",
+        build: lazy_closure_never_return_type,
+    },
     Scenario {
         name: "lazy_closure",
         class: "Symfony_DI_PhpDumper_Test_Lazy_Closure",

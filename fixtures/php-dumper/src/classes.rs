@@ -16,7 +16,7 @@ use symfony_dependency_injection::class_metadata::{
 use symfony_dependency_injection::env_var_classes::ENV_VAR_PROCESSOR_INTERFACE;
 use symfony_dependency_injection::service_object::call_method;
 use symfony_dependency_injection::{
-    EnvProcessor, EnvProcessorObject, Error, Result, ServiceObject,
+    EnvProcessor, EnvProcessorObject, Error, ErrorKind, Result, ServiceObject,
 };
 
 /// `Tests\Fixtures\ScalarFactory`.
@@ -639,6 +639,7 @@ pub fn register(registry: &mut ClassRegistry) {
     others(registry);
     expression_self_reference(registry);
     wither_static_return_type(registry);
+    lazy_closure_classes(registry);
     reentrant_factory(registry);
     fixtures_bar(registry);
     baz_and_bar(registry);
@@ -668,6 +669,73 @@ pub fn register(registry: &mut ClassRegistry) {
                         ROT13_ENV_VAR_PROCESSOR,
                         Arc::new(Rot13),
                     ))
+                }),
+        );
+}
+
+/// The fixture classes of `Tests/Argument/LazyClosureTest.php`.
+pub const STATIC_CALLABLE: &str =
+    "Symfony\\Component\\DependencyInjection\\Tests\\Argument\\StaticCallable";
+pub const INHERITED_STATIC_CALLABLE: &str =
+    "Symfony\\Component\\DependencyInjection\\Tests\\Argument\\InheritedStaticCallable";
+pub const FUNCTIONAL_INTERFACE: &str =
+    "Symfony\\Component\\DependencyInjection\\Tests\\Argument\\FunctionalInterface";
+pub const NEVER_RETURNING_INTERFACE: &str =
+    "Symfony\\Component\\DependencyInjection\\Tests\\Argument\\NeverReturningInterface";
+pub const NEVER_RETURNING_CALLABLE: &str =
+    "Symfony\\Component\\DependencyInjection\\Tests\\Argument\\NeverReturningCallable";
+
+/// An instance of `$class`, a `StaticCallable`: its `create()`,
+/// `createOrNull()` and `createOrFalse()` give `new static()`.
+fn static_callable(class: &'static str) -> Value {
+    let create = move |_: &ServiceObject, _: &[Value]| Ok(static_callable(class));
+    ServiceObject::new(class)
+        .implements(STATIC_CALLABLE)
+        .method("create", create)
+        .method("createOrNull", create)
+        .method("createOrFalse", create)
+        .into_value()
+}
+
+fn lazy_closure_classes(registry: &mut ClassRegistry) {
+    let method = |name: &str, static_: bool, return_type: &str| {
+        MethodMetadata::public(name)
+            .with_static(static_)
+            .with_return_type(return_type)
+    };
+    registry
+        .add_class(
+            ClassMetadata::class(STATIC_CALLABLE)
+                .with_method(method("create", true, "static"))
+                .with_method(method("createOrNull", true, "?static"))
+                .with_method(method("createOrFalse", false, "static|false"))
+                .with_constructor(|_| Ok(static_callable(STATIC_CALLABLE))),
+        )
+        .add_class(
+            ClassMetadata::class(INHERITED_STATIC_CALLABLE)
+                .with_parent(STATIC_CALLABLE)
+                .with_constructor(|_| Ok(static_callable(INHERITED_STATIC_CALLABLE))),
+        )
+        .add_class(
+            ClassMetadata::interface(FUNCTIONAL_INTERFACE)
+                .with_method(MethodMetadata::public("foo")),
+        )
+        .add_class(
+            ClassMetadata::interface(NEVER_RETURNING_INTERFACE)
+                .with_method(MethodMetadata::public("__invoke").with_return_type("never")),
+        )
+        .add_class(
+            ClassMetadata::class(NEVER_RETURNING_CALLABLE)
+                .with_method(MethodMetadata::public("__invoke").with_return_type("never"))
+                .with_constructor(|_| {
+                    Ok(ServiceObject::new(NEVER_RETURNING_CALLABLE)
+                        .method("__invoke", |_, _| {
+                            Err(Error::new(
+                                ErrorKind::Other("DomainException".to_owned()),
+                                "Call failed.",
+                            ))
+                        })
+                        .into_value())
                 }),
         );
 }
