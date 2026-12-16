@@ -5142,6 +5142,7 @@ crates/twig-bridge/tests/validator/constraints/twig_test.rs	symfony/twig-bridge	
 crates/twig-bridge/tests/validator/constraints/twig_validator_test.rs	symfony/twig-bridge	Tests/Validator/Constraints/TwigValidatorTest.php	934f61e24587a2028ea920b651257faf293ccb11
 crates/twig-bridge/tests/web_link_extension_test.rs	symfony/twig-bridge	Tests/Extension/WebLinkExtensionTest.php	934f61e24587a2028ea920b651257faf293ccb11
 crates/twig-bridge/tests/workflow_extension_test.rs	symfony/twig-bridge	Tests/Extension/WorkflowExtensionTest.php	934f61e24587a2028ea920b651257faf293ccb11
+crates/twig-bundle/src/attribute_extension.rs	twig/twig	src/Extension/AttributeExtension.php	v3.30.0
 crates/twig-bundle/src/cache_warmer/template_cache_warmer.rs	symfony/twig-bundle	CacheWarmer/TemplateCacheWarmer.php	127b678d3c8afc3639eea44a212d7db565a45509
 crates/twig-bundle/src/dependency_injection/compiler/attribute_extension_pass.rs	symfony/twig-bundle	DependencyInjection/Compiler/AttributeExtensionPass.php	127b678d3c8afc3639eea44a212d7db565a45509
 crates/twig-bundle/src/dependency_injection/compiler/extension_pass.rs	symfony/twig-bundle	DependencyInjection/Compiler/ExtensionPass.php	127b678d3c8afc3639eea44a212d7db565a45509
@@ -5163,6 +5164,9 @@ crates/twig-bundle/src/twig_bundle.rs	symfony/twig-bundle	TwigBundle.php	127b678
 crates/twig-bundle/tests/attribute_extension_pass.rs	symfony/twig-bundle	Tests/Functional/AttributeExtensionTest.php	127b678d3c8afc3639eea44a212d7db565a45509
 crates/twig-bundle/tests/configuration_test.rs	symfony/twig-bundle	Tests/DependencyInjection/ConfigurationTest.php	127b678d3c8afc3639eea44a212d7db565a45509
 crates/twig-bundle/tests/extension_pass_test.rs	symfony/twig-bundle	Tests/DependencyInjection/Compiler/ExtensionPassTest.php	127b678d3c8afc3639eea44a212d7db565a45509
+crates/twig-bundle/tests/functional.rs	symfony/twig-bundle	Tests/Functional/EmptyAppTest.php	127b678d3c8afc3639eea44a212d7db565a45509
+crates/twig-bundle/tests/functional.rs	symfony/twig-bundle	Tests/Functional/NoTemplatingEntryTest.php	127b678d3c8afc3639eea44a212d7db565a45509
+crates/twig-bundle/tests/functional.rs	symfony/twig-bundle	Tests/Functional/AttributeExtensionTest.php	127b678d3c8afc3639eea44a212d7db565a45509
 crates/twig-bundle/tests/safe_class_pass_test.rs	symfony/twig-bundle	Tests/DependencyInjection/Compiler/SafeClassPassTest.php	127b678d3c8afc3639eea44a212d7db565a45509
 crates/twig-bundle/tests/template_iterator_test.rs	symfony/twig-bundle	Tests/TemplateIteratorTest.php	127b678d3c8afc3639eea44a212d7db565a45509
 crates/twig-bundle/tests/twig_environment_pass_test.rs	symfony/twig-bundle	Tests/DependencyInjection/Compiler/TwigEnvironmentPassTest.php	127b678d3c8afc3639eea44a212d7db565a45509
