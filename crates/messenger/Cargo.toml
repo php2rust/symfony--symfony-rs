@@ -19,6 +19,9 @@ getrandom = "0.4"
 # SigningSerializer's hash_hmac() and hash_equals() (PLAN.md stack table).
 hmac = "0.13.0"
 md-5 = { version = "0.11.0", default-features = false }
+# StopWorkerOnMemoryLimitListener's memory_get_usage(true): the resident
+# memory, from /proc/self/statm on Linux and GetProcessMemoryInfo() on Windows.
+memory-stats = { version = "1.2.0", features = ["always_use_statm"] }
 php-value = { workspace = true }
 # preg_grep() of the receiver patterns of messenger:consume.
 php-pcre = { workspace = true, optional = true }
