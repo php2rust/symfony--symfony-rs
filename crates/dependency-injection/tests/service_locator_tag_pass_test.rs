@@ -2,29 +2,30 @@
 //! symfony/dependency-injection 9b34cad8. Names and assertions are
 //! PHPUnit's.
 //!
-//! Pending, by reason:
-//!
-//! - they read the locator through `$container->get()`, which needs PHP
-//!   object creation (the Rust emitter replaces it): testScalarServices,
-//!   testProcessValue, testServiceWithKeyOverwritesPreviousInheritedKey,
-//!   testInheritedKeyOverwritesPreviousServiceWithKey, testTaggedServices,
-//!   testTaggedServicesKeysAreKept, testNestedServiceLocatorArgument;
-//! - they compile the container and then get the locator service, which
-//!   needs PHP object creation too: testIndexedByServiceIdWithDecoration,
-//!   testIndexedByAsTaggedItemWithDecoration,
-//!   testExcludeSelfFromTaggedServiceLocator.
+//! The fixture classes and the classes the test file declares are class
+//! metadata whose constructors give `ServiceObject`s. A container that
+//! gets a service is a shared builder, which resolves service closures.
 //!
 //! Upstream: symfony/dependency-injection Tests/Compiler/ServiceLocatorTagPassTest.php
 #![allow(non_snake_case, clippy::unwrap_used, clippy::needless_pass_by_value)]
 
+use std::sync::{Arc, Mutex};
+
 use php_value::array::Key;
 use php_value::{PhpArray, Value, php_array};
 use symfony_dependency_injection::argument::{
-    BoundArgument, DEFAULTS_BINDING, ServiceLocatorArgument,
+    BoundArgument, DEFAULTS_BINDING, IteratorArgument, ServiceLocatorArgument,
+};
+use symfony_dependency_injection::attribute::property;
+use symfony_dependency_injection::class_metadata::{
+    AttributeMetadata, ClassMetadata, ClassRegistry, MethodMetadata, ParameterMetadata,
 };
 use symfony_dependency_injection::compiler::{CompilerPassInterface, ServiceLocatorTagPass};
-use symfony_dependency_injection::service_locator::SERVICE_LOCATOR_CLASS;
-use symfony_dependency_injection::{ContainerBuilder, ErrorKind, Reference};
+use symfony_dependency_injection::service_locator::{self, SERVICE_LOCATOR_CLASS};
+use symfony_dependency_injection::service_object::call_method;
+use symfony_dependency_injection::{
+    ContainerBuilder, Definition, ErrorKind, InvalidBehavior, Reference, ServiceObject,
+};
 
 fn keys(array: &PhpArray) -> Vec<String> {
     array
@@ -274,4 +275,464 @@ fn register_locator_with_binding(binding: BoundArgument) -> String {
     .unwrap()
     .id()
     .to_string()
+}
+
+const FIXTURES: &str = "Symfony\\Component\\DependencyInjection\\Tests\\Fixtures\\";
+const NS: &str = "Symfony\\Component\\DependencyInjection\\Tests\\Compiler\\";
+
+/// A class whose constructor gives an object of it, with no properties.
+fn plain(class: &str) -> ClassMetadata {
+    let constructed = class.to_owned();
+    ClassMetadata::class(class)
+        .with_constructor(move |_| Ok(ServiceObject::new(&constructed).into_value()))
+}
+
+/// The fixture classes and the classes of `ServiceLocatorTagPassTest.php`:
+/// `Locator` (`__construct(ServiceLocator $locator)`, `public $locator`),
+/// `Service`, `DecoratedService`, `AsTaggedItemService`
+/// (`#[AsTaggedItem(index: 'custom_key')]`) and its decorator.
+fn classes() -> Arc<ClassRegistry> {
+    let mut registry = ClassRegistry::new();
+    service_locator::register_classes(&mut registry);
+    for short in ["CustomDefinition", "TestDefinition1", "TestDefinition2"] {
+        registry.add_class(plain(&format!("{FIXTURES}{short}")));
+    }
+    for short in [
+        "Service",
+        "DecoratedService",
+        "AsTaggedItemServiceDecorator",
+    ] {
+        registry.add_class(plain(&format!("{NS}{short}")));
+    }
+    let mut as_tagged_item = plain(&format!("{NS}AsTaggedItemService"));
+    as_tagged_item.attributes = vec![AttributeMetadata {
+        class: "Symfony\\Component\\DependencyInjection\\Attribute\\AsTaggedItem".to_owned(),
+        arguments: php_array!["index" => "custom_key"],
+    }];
+    registry.add_class(as_tagged_item);
+    let locator = format!("{NS}Locator");
+    let constructed = locator.clone();
+    registry.add_class(
+        ClassMetadata::class(&locator)
+            .with_method(MethodMetadata::public("__construct").with_parameters(vec![
+                ParameterMetadata::new("locator", Some(SERVICE_LOCATOR_CLASS)),
+            ]))
+            .with_constructor(move |arguments| {
+                Ok(ServiceObject::new(&constructed)
+                    .with_property(
+                        "locator",
+                        arguments.get(&0.into()).cloned().unwrap_or_default(),
+                    )
+                    .into_value())
+            }),
+    );
+    Arc::new(registry)
+}
+
+/// `new ContainerBuilder()` with [`classes`].
+fn container() -> ContainerBuilder {
+    let mut container = ContainerBuilder::new();
+    container.set_class_registry(classes());
+    container
+}
+
+/// The container shared, so that `get()` resolves service closures.
+fn shared(container: ContainerBuilder) -> Arc<Mutex<ContainerBuilder>> {
+    let shared = Arc::new(Mutex::new(container));
+    shared.lock().unwrap().set_shared(Arc::downgrade(&shared));
+    shared
+}
+
+/// `(new ServiceLocatorTagPass())->process($container)`, then the
+/// container shared.
+fn processed(mut container: ContainerBuilder) -> Arc<Mutex<ContainerBuilder>> {
+    ServiceLocatorTagPass::new()
+        .process(&mut container)
+        .unwrap();
+    shared(container)
+}
+
+/// `$container->compile()`, then the container shared.
+fn compiled(mut container: ContainerBuilder) -> Arc<Mutex<ContainerBuilder>> {
+    container.compile(false).unwrap();
+    shared(container)
+}
+
+/// `$container->get($id)`.
+fn get(container: &Arc<Mutex<ContainerBuilder>>, id: &str) -> Value {
+    container
+        .lock()
+        .unwrap()
+        .get(id, InvalidBehavior::Exception)
+        .unwrap()
+        .unwrap_or_default()
+}
+
+/// `$locator($id)::class`.
+fn invoked_class(locator: &Value, id: impl Into<Value>) -> String {
+    let service = call_method(locator, "__invoke", &[id.into()]).unwrap();
+    service.as_object().unwrap().class().to_string()
+}
+
+/// `$locator->has($id)`.
+fn has(locator: &Value, id: &str) -> bool {
+    call_method(locator, "has", &[Value::from(id)])
+        .unwrap()
+        .is_truthy()
+}
+
+/// `$value instanceof $class`.
+fn instance_of(value: &Value, class: &str) -> bool {
+    value
+        .as_object()
+        .is_some_and(|o| o.class().eq_ignore_ascii_case(class) || o.instance_of(class))
+}
+
+fn fixture(short: &str) -> String {
+    format!("{FIXTURES}{short}")
+}
+
+fn compiler(short: &str) -> String {
+    format!("{NS}{short}")
+}
+
+#[test]
+fn testScalarServices() {
+    let mut container = container();
+
+    container
+        .register("foo", Some(SERVICE_LOCATOR_CLASS))
+        .unwrap()
+        .set_arguments(PhpArray::list([Value::Array(php_array![0 => "dummy"])]))
+        .add_tag("container.service_locator", PhpArray::new());
+
+    let container = processed(container);
+
+    let locator = get(&container, "foo");
+    let dummy = call_method(&locator, "get", &[Value::Int(0)]).unwrap();
+    assert!(Value::from("dummy").identical(&dummy));
+}
+
+#[test]
+fn testProcessValue() {
+    let mut container = container();
+
+    container
+        .register("bar", Some(&fixture("CustomDefinition")))
+        .unwrap();
+    container
+        .register("baz", Some(&fixture("CustomDefinition")))
+        .unwrap();
+
+    container
+        .register("foo", Some(SERVICE_LOCATOR_CLASS))
+        .unwrap()
+        .set_arguments(PhpArray::list([Value::Array(php_array![
+            0 => Reference::new("bar"),
+            1 => Reference::new("baz"),
+            "some.service" => Reference::new("bar"),
+            "inlines.service" => Definition::new(Some(&fixture("CustomDefinition")), PhpArray::new()).to_value(),
+        ])]))
+        .add_tag("container.service_locator", PhpArray::new());
+
+    let container = processed(container);
+
+    let locator = get(&container, "foo");
+
+    for id in ["bar", "baz", "some.service", "inlines.service"] {
+        assert_eq!(fixture("CustomDefinition"), invoked_class(&locator, id));
+    }
+}
+
+#[test]
+fn testServiceWithKeyOverwritesPreviousInheritedKey() {
+    let mut container = container();
+
+    container
+        .register("bar", Some(&fixture("TestDefinition1")))
+        .unwrap();
+    container
+        .register("baz", Some(&fixture("TestDefinition2")))
+        .unwrap();
+
+    container
+        .register("foo", Some(SERVICE_LOCATOR_CLASS))
+        .unwrap()
+        .set_arguments(PhpArray::list([Value::Array(php_array![
+            0 => Reference::new("bar"),
+            "bar" => Reference::new("baz"),
+        ])]))
+        .add_tag("container.service_locator", PhpArray::new());
+
+    let container = processed(container);
+
+    let locator = get(&container, "foo");
+
+    assert_eq!(fixture("TestDefinition2"), invoked_class(&locator, "bar"));
+}
+
+#[test]
+fn testInheritedKeyOverwritesPreviousServiceWithKey() {
+    let mut container = container();
+
+    container
+        .register("bar", Some(&fixture("TestDefinition1")))
+        .unwrap();
+    container
+        .register("baz", Some(&fixture("TestDefinition2")))
+        .unwrap();
+
+    container
+        .register("foo", Some(SERVICE_LOCATOR_CLASS))
+        .unwrap()
+        .set_arguments(PhpArray::list([Value::Array(php_array![
+            "bar" => Reference::new("baz"),
+            0 => Reference::new("bar"),
+            16 => Reference::new("baz"),
+        ])]))
+        .add_tag("container.service_locator", PhpArray::new());
+
+    let container = processed(container);
+
+    let locator = get(&container, "foo");
+
+    assert_eq!(fixture("TestDefinition1"), invoked_class(&locator, "bar"));
+    assert_eq!(fixture("TestDefinition2"), invoked_class(&locator, 16));
+}
+
+#[test]
+fn testTaggedServices() {
+    let mut container = container();
+
+    container
+        .register("bar", Some(&fixture("TestDefinition1")))
+        .unwrap()
+        .add_tag("test_tag", PhpArray::new());
+    container
+        .register("baz", Some(&fixture("TestDefinition2")))
+        .unwrap()
+        .add_tag("test_tag", PhpArray::new());
+
+    container
+        .register("foo", Some(SERVICE_LOCATOR_CLASS))
+        .unwrap()
+        .set_arguments(PhpArray::list([IteratorArgument::tagged(
+            "test_tag",
+            None,
+            true,
+            Vec::new(),
+            true,
+        )
+        .to_value()]))
+        .add_tag("container.service_locator", PhpArray::new());
+
+    let container = processed(container);
+
+    let locator = get(&container, "foo");
+
+    assert_eq!(fixture("TestDefinition1"), invoked_class(&locator, "bar"));
+    assert_eq!(fixture("TestDefinition2"), invoked_class(&locator, "baz"));
+}
+
+#[test]
+fn testTaggedServicesKeysAreKept() {
+    let mut container = container();
+
+    container
+        .register("bar", Some(&fixture("TestDefinition1")))
+        .unwrap()
+        .add_tag("test_tag", php_array!["index" => 0]);
+    container
+        .register("baz", Some(&fixture("TestDefinition2")))
+        .unwrap()
+        .add_tag("test_tag", php_array!["index" => 1]);
+
+    container
+        .register("foo", Some(SERVICE_LOCATOR_CLASS))
+        .unwrap()
+        .set_arguments(PhpArray::list([IteratorArgument::tagged(
+            "test_tag",
+            Some("index"),
+            true,
+            Vec::new(),
+            true,
+        )
+        .to_value()]))
+        .add_tag("container.service_locator", PhpArray::new());
+
+    let container = processed(container);
+
+    let locator = get(&container, "foo");
+
+    assert_eq!(fixture("TestDefinition1"), invoked_class(&locator, 0));
+    assert_eq!(fixture("TestDefinition2"), invoked_class(&locator, 1));
+}
+
+#[test]
+fn testNestedServiceLocatorArgument() {
+    let mut container = container();
+
+    container
+        .register("bar", Some(&fixture("TestDefinition1")))
+        .unwrap()
+        .add_tag("test_tag", PhpArray::new());
+
+    container
+        .register("foo", Some(SERVICE_LOCATOR_CLASS))
+        .unwrap()
+        .set_arguments(PhpArray::list([Value::Array(php_array![
+            "nested" => ServiceLocatorArgument::from_tagged(IteratorArgument::tagged(
+                "test_tag",
+                None,
+                true,
+                Vec::new(),
+                true,
+            ))
+            .to_value(),
+        ])]))
+        .add_tag("container.service_locator", PhpArray::new());
+
+    let container = processed(container);
+
+    let locator = get(&container, "foo");
+    let nested = call_method(&locator, "get", &[Value::from("nested")]).unwrap();
+
+    assert!(instance_of(&nested, SERVICE_LOCATOR_CLASS));
+    let bar = call_method(&nested, "get", &[Value::from("bar")]).unwrap();
+    assert_eq!(fixture("TestDefinition1"), bar.as_object().unwrap().class());
+}
+
+/// `new Definition(Locator::class)` (public) with a service locator of
+/// the `test_tag` services, indexed by `$index_attribute`.
+fn locator_definition(index_attribute: Option<&str>) -> Definition {
+    let locator = Definition::new(Some(&compiler("Locator")), PhpArray::new());
+    locator.set_public(true);
+    locator.add_argument(
+        ServiceLocatorArgument::from_tagged(IteratorArgument::tagged(
+            "test_tag",
+            index_attribute,
+            true,
+            Vec::new(),
+            true,
+        ))
+        .to_value(),
+    );
+    locator
+}
+
+#[test]
+fn testIndexedByServiceIdWithDecoration() {
+    let mut container = container();
+
+    container
+        .set_definition(&compiler("Locator"), locator_definition(None))
+        .unwrap();
+
+    let service = Definition::new(Some(&compiler("Service")), PhpArray::new());
+    service.set_public(true);
+    service.add_tag("test_tag", PhpArray::new());
+
+    container
+        .set_definition(&compiler("Service"), service)
+        .unwrap();
+
+    let decorated = Definition::new(Some(&compiler("DecoratedService")), PhpArray::new());
+    decorated.set_public(true);
+    decorated
+        .set_decorated_service(
+            Some(&compiler("Service")),
+            None,
+            0,
+            InvalidBehavior::Exception,
+        )
+        .unwrap();
+
+    container
+        .set_definition(&compiler("DecoratedService"), decorated)
+        .unwrap();
+
+    let container = compiled(container);
+
+    let locator = property(&get(&container, &compiler("Locator")), "locator");
+    assert!(has(&locator, &compiler("Service")));
+    assert!(!has(&locator, &compiler("DecoratedService")));
+    let service = call_method(&locator, "get", &[Value::from(compiler("Service"))]).unwrap();
+    assert!(instance_of(&service, &compiler("DecoratedService")));
+}
+
+#[test]
+fn testIndexedByAsTaggedItemWithDecoration() {
+    let mut container = container();
+
+    container
+        .set_definition(&compiler("Locator"), locator_definition(Some("key")))
+        .unwrap();
+
+    let service = Definition::new(Some(&compiler("AsTaggedItemService")), PhpArray::new());
+    service.set_public(true);
+    service.set_autoconfigured(true);
+    service.add_tag("test_tag", PhpArray::new());
+
+    container
+        .set_definition(&compiler("AsTaggedItemService"), service)
+        .unwrap();
+
+    let decorated = Definition::new(
+        Some(&compiler("AsTaggedItemServiceDecorator")),
+        PhpArray::new(),
+    );
+    decorated.set_public(true);
+    decorated
+        .set_decorated_service(
+            Some(&compiler("AsTaggedItemService")),
+            None,
+            0,
+            InvalidBehavior::Exception,
+        )
+        .unwrap();
+
+    container
+        .set_definition(&compiler("AsTaggedItemServiceDecorator"), decorated)
+        .unwrap();
+
+    let container = compiled(container);
+
+    let locator = property(&get(&container, &compiler("Locator")), "locator");
+    assert!(has(&locator, "custom_key"));
+    let service = call_method(&locator, "get", &[Value::from("custom_key")]).unwrap();
+    assert!(instance_of(
+        &service,
+        &compiler("AsTaggedItemServiceDecorator")
+    ));
+}
+
+#[test]
+fn testExcludeSelfFromTaggedServiceLocator() {
+    let mut container = container();
+
+    let locator = locator_definition(None);
+    locator.add_tag("test_tag", PhpArray::new());
+    container
+        .set_definition(&compiler("Locator"), locator)
+        .unwrap();
+
+    let service = Definition::new(Some(&compiler("Service")), PhpArray::new());
+    service.set_public(true);
+    service.add_tag("test_tag", PhpArray::new());
+
+    container
+        .set_definition(&compiler("Service"), service)
+        .unwrap();
+
+    let container = compiled(container);
+
+    let locator = property(&get(&container, &compiler("Locator")), "locator");
+    assert!(
+        has(&locator, &compiler("Service")),
+        "Other tagged services should be in the locator"
+    );
+    assert!(
+        !has(&locator, &compiler("Locator")),
+        "The service itself should be excluded via excludeSelf"
+    );
 }
