@@ -2826,7 +2826,7 @@ dependencies = [
 [[package]]
 name = "php2rust-doctrine-orm"
 version = "0.1.0"
-source = "git+https://github.com/php2rust/doctrine--orm-rs?rev=aa8a487577559a08398358b85f2894ab769c98f4#aa8a487577559a08398358b85f2894ab769c98f4"
+source = "git+https://github.com/php2rust/doctrine--orm-rs?rev=46a4d147d6fd6c29a10b08c258b41df3a99c5ad6#46a4d147d6fd6c29a10b08c258b41df3a99c5ad6"
 dependencies = [
  "md-5",
  "php2rust-doctrine-collections",
