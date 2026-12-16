@@ -5,45 +5,84 @@
 //! `$container->compile()` is `support::compile()` (nothing is
 //! autowired). The fixture classes are class metadata.
 //!
-//! testIgnoreInvalidMethod drops its last part: it gets and resets the
-//! services, which needs PHP object creation.
-//!
-//! Pending: testNonSharedServiceIsResetThroughWeakMap (it creates
-//! services).
+//! testNonSharedServiceIsResetThroughWeakMap gets services from a shared
+//! builder (`service_container` is the factory of the resetter's map);
+//! `ResettableService::$counter` is a thread-local counter.
 //!
 //! Upstream: symfony/dependency-injection Tests/Compiler/ResettableServicePassTest.php
 
-use std::sync::Arc;
+use std::cell::Cell;
+use std::sync::{Arc, Mutex};
 
 use php_value::array::Key;
 use php_value::{PhpArray, Value, php_array};
 use symfony_dependency_injection::argument::IteratorArgument;
 use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry};
 use symfony_dependency_injection::compiler::{Pass, PassType, ResettableServicePass};
+use symfony_dependency_injection::service_object::call_method;
+use symfony_dependency_injection::services_resetter::{self, SERVICES_RESETTER_CLASS};
 use symfony_dependency_injection::{
-    ContainerBuilder, Definition, ErrorKind, InvalidBehavior, Reference, Result,
+    ContainerBuilder, Definition, ErrorKind, InvalidBehavior, Reference, Result, ServiceObject,
 };
 
 use crate::support;
 
 const FIXTURES: &str = "Symfony\\Component\\DependencyInjection\\Tests\\Fixtures\\";
-const SERVICES_RESETTER: &str =
-    "Symfony\\Component\\HttpKernel\\DependencyInjection\\ServicesResetter";
+const SERVICES_RESETTER: &str = SERVICES_RESETTER_CLASS;
 
 fn f(short: &str) -> String {
     format!("{FIXTURES}{short}")
 }
 
+thread_local! {
+    /// `ResettableService::$counter`.
+    static COUNTER: Cell<usize> = const { Cell::new(0) };
+}
+
+/// `ResettableService`: `reset()` increments its counter.
+fn resettable_service() -> ClassMetadata {
+    let class = f("ResettableService");
+    let reset_class = class.clone();
+    ClassMetadata::class(&class).with_constructor(move |_| {
+        Ok(ServiceObject::new(&reset_class)
+            .method("reset", |_, _| {
+                COUNTER.with(|c| c.set(c.get() + 1));
+                Ok(Value::Null)
+            })
+            .into_value())
+    })
+}
+
+/// The compiled builder, shared (`service_container` is the factory of
+/// the resetter's map).
+fn shared(container: ContainerBuilder) -> Arc<Mutex<ContainerBuilder>> {
+    let container = Arc::new(Mutex::new(container));
+    container
+        .lock()
+        .unwrap()
+        .set_shared(Arc::downgrade(&container));
+    container
+}
+
+/// `$container->get($id)`: the lock is released before the service is
+/// used, as the service's iterators get services from the builder.
+fn get(container: &Arc<Mutex<ContainerBuilder>>, id: &str) -> Value {
+    container
+        .lock()
+        .unwrap()
+        .get(id, InvalidBehavior::Exception)
+        .unwrap()
+        .unwrap()
+}
+
 /// A container that knows the fixture classes.
 fn container() -> ContainerBuilder {
     let mut registry = ClassRegistry::new();
-    for class in [
-        f("ResettableService"),
-        f("ClearableService"),
-        f("MultiResettableService"),
-    ] {
+    for class in [f("ClearableService"), f("MultiResettableService")] {
         registry.add_class(ClassMetadata::class(&class));
     }
+    registry.add_class(resettable_service());
+    services_resetter::register_classes(&mut registry);
     let mut container = ContainerBuilder::new();
     container.set_class_registry(Arc::new(registry));
     container
@@ -186,6 +225,11 @@ fn testIgnoreInvalidMethod() {
                 .unwrap()
         )
     );
+
+    let container = shared(container);
+    let _resettable = get(&container, &f("ResettableService"));
+    let resetter = get(&container, "services_resetter");
+    call_method(&resetter, "reset", &[]).unwrap();
 }
 
 #[test]
@@ -349,4 +393,29 @@ fn testCompilerPassWithoutResetters() {
     compile(&mut container).unwrap();
 
     assert!(!container.has("services_resetter"));
+}
+
+#[test]
+fn testNonSharedServiceIsResetThroughWeakMap() {
+    let mut container = container();
+    container
+        .register("non_shared", Some(&f("ResettableService")))
+        .unwrap()
+        .set_public(true)
+        .set_shared(false)
+        .add_tag("kernel.reset", php_array!["method" => "reset"]);
+
+    register_resetter(&mut container);
+    compile(&mut container).unwrap();
+    let container = shared(container);
+
+    COUNTER.with(|c| c.set(0));
+
+    let instance = get(&container, "non_shared");
+
+    let resetter = get(&container, "services_resetter");
+    call_method(&resetter, "reset", &[]).unwrap();
+
+    assert_eq!(1, COUNTER.with(Cell::get));
+    drop(instance);
 }
