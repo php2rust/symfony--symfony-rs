@@ -969,9 +969,9 @@ fn testInlineAdapterConsumer() {
 }
 
 /// `$wither->foo` of a lazy `Wither`: reading the property initializes it.
-fn lazy_wither_foo(wither: &Value) -> Value {
+fn lazy_wither_foo(wither: &Value) -> Result<Value> {
     use symfony_dependency_injection::service_object::initialize_lazy_object;
-    property(&initialize_lazy_object(wither).unwrap(), "foo")
+    Ok(property(&initialize_lazy_object(wither)?, "foo"))
 }
 
 #[test]
@@ -981,7 +981,7 @@ fn testLazyWither() {
 
     let wither = get(&container, "wither").unwrap();
     assert!(is_uninitialized_lazy_object(&wither));
-    assert!(object_is(&lazy_wither_foo(&wither), COMPILER_FOO));
+    assert!(object_is(&lazy_wither_foo(&wither).unwrap(), COMPILER_FOO));
 }
 
 #[test]
@@ -991,11 +991,11 @@ fn testLazyWitherNonShared() {
 
     let wither1 = get(&container, "wither").unwrap();
     assert!(is_uninitialized_lazy_object(&wither1));
-    assert!(object_is(&lazy_wither_foo(&wither1), COMPILER_FOO));
+    assert!(object_is(&lazy_wither_foo(&wither1).unwrap(), COMPILER_FOO));
 
     let wither2 = get(&container, "wither").unwrap();
     assert!(is_uninitialized_lazy_object(&wither2));
-    assert!(object_is(&lazy_wither_foo(&wither2), COMPILER_FOO));
+    assert!(object_is(&lazy_wither_foo(&wither2).unwrap(), COMPILER_FOO));
 
     assert!(!wither1.identical(&wither2));
 }
