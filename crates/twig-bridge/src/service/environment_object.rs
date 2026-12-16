@@ -151,6 +151,15 @@ impl EnvironmentObject {
         Ok(())
     }
 
+    /// The extension service registered under `name`, if the container
+    /// added one (the environment's own extensions have none).
+    fn extension_object(&self, name: &str) -> Option<Arc<ExtensionObject>> {
+        self.setup().iter().find_map(|setup| match setup {
+            Setup::Extension(extension) if extension.name() == name => Some(Arc::clone(extension)),
+            _ => None,
+        })
+    }
+
     /// `addGlobal($name, $value)`; the environment this thread built (if
     /// any) gets it too.
     ///
@@ -336,6 +345,10 @@ impl EnvironmentObject {
         Ok(TemplateWrapperObject::new(this, name.to_vec()))
     }
 
+    #[expect(
+        clippy::too_many_lines,
+        reason = "one arm per PHP method of Twig\\Environment"
+    )]
     fn call(&self, name: &str, arguments: &[Value]) -> Option<Result<Value, twig::Error>> {
         let string = |i: usize| -> PhpString {
             arguments
@@ -420,6 +433,25 @@ impl EnvironmentObject {
                 }
                 Ok(Value::Null)
             }
+            "getextension" => {
+                let class = string(0).to_string_lossy().into_owned();
+                let class = class.trim_start_matches('\\');
+                self.with_environment(|environment| environment.extension(class).map(|_| ()))
+                    .and_then(|()| {
+                        self.extension_object(class).map_or_else(
+                            || missing("an extension"),
+                            |extension| Ok(Value::Object(extension)),
+                        )
+                    })
+            }
+            "getruntime" => {
+                let class = string(0).to_string_lossy().into_owned();
+                self.with_environment(|environment| environment.runtime(&class))
+                    .and_then(|runtime| match runtime.downcast::<Value>() {
+                        Ok(object) => Ok((*object).clone()),
+                        Err(_) => missing("a runtime"),
+                    })
+            }
             "hasextension" => {
                 let class = string(0).to_string_lossy().into_owned();
                 self.with_environment(|environment| {
@@ -441,7 +473,7 @@ impl EnvironmentObject {
 }
 
 /// The methods [`EnvironmentObject`] answers.
-const METHODS: [&str; 17] = [
+const METHODS: [&str; 19] = [
     "getLoader",
     "setLoader",
     "addExtension",
@@ -455,6 +487,8 @@ const METHODS: [&str; 17] = [
     "createTemplate",
     "getGlobals",
     "resetGlobals",
+    "getExtension",
+    "getRuntime",
     "hasExtension",
     "isDebug",
     "isStrictVariables",

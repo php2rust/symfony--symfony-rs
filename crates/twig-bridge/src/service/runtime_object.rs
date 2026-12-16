@@ -173,7 +173,9 @@ impl PhpObject for RuntimeLoaderObject {
 }
 
 /// `ContainerRuntimeLoader`: the runtimes of a PSR-11 container (a
-/// service locator), each a [`RuntimeObject`].
+/// service locator). A [`RuntimeObject`] service gives its Rust runtime;
+/// another service is itself the runtime, a PHP value, as in PHP
+/// (`getRuntime()` returns it).
 #[derive(Debug)]
 pub struct ContainerRuntimeLoader {
     container: Value,
@@ -219,13 +221,10 @@ impl RuntimeLoaderInterface for ContainerRuntimeLoader {
             return Ok(None);
         }
         let service = self.call("get", class)?;
-        RuntimeObject::of(&service)
-            .ok_or_else(|| {
-                twig::Error::logic(format!(
-                    "The runtime service \"{class}\" has no Rust runtime."
-                ))
-            })?
-            .runtime()
-            .map(Some)
+        if let Some(runtime) = RuntimeObject::of(&service) {
+            return runtime.runtime().map(Some);
+        }
+        let runtime: Runtime = Rc::new(service);
+        Ok(Some(runtime))
     }
 }

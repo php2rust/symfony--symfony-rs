@@ -103,6 +103,7 @@
 #   scripts/record.sh framework-bundle-security crates/framework-bundle/tests/data/security.json (a kernel with SecurityBundle answers public and secured requests)
 #   scripts/record.sh security-core-signature crates/security-core/tests/data/signature.json (SignatureHasher::computeSignatureHash() hashes)
 #   scripts/record.sh framework-bundle-functional-kernel crates/framework-bundle/tests/data/functional/*.json (FrameworkBundle's functional AppKernel, one file per test case)
+#   scripts/record.sh twig-bundle-functional-kernel crates/twig-bundle/tests/data/functional.json (TwigBundle's functional kernels)
 #   scripts/record.sh security-bundle-functional-kernel crates/security-bundle/tests/data/functional/*.json (SecurityBundle's functional AppKernel, one file per test class)
 #   scripts/record.sh framework-bundle-functional-kernel-redis crates/framework-bundle/tests/data/functional/CachePoolsRedis.json (CachePoolsTest's Redis configs; PHPREDIS_SRC, a Redis server)
 #   scripts/record.sh di-services-bundle crates/dependency-injection/tests/data/services_bundle.json
@@ -1866,6 +1867,16 @@ security_bundle_functional_kernel() {
     done
 }
 
+twig_bundle_functional_kernel() {
+    local out=crates/twig-bundle/tests/data/functional.json tmp
+    mkdir -p oracle/out crates/twig-bundle/tests/data
+    tmp=$(mktemp -p oracle/out)
+    oracle oracle/recorders/twig_bundle_functional_kernel.php > "$tmp"
+    python -c 'import json,sys; json.load(open(sys.argv[1], encoding="utf-8"))' "$tmp"
+    mv "$tmp" "$out"
+    echo "TwigBundle functional kernel vectors written to $out"
+}
+
 twig_bundle_extension() {
     local out=crates/twig-bundle/tests/data/extension.json tmp
     mkdir -p oracle/out crates/twig-bundle/tests/data
@@ -2155,6 +2166,7 @@ case "${1:-}" in
     framework-bundle-sodium-vault) framework_bundle_sodium_vault ;;
     twig-bundle-services) twig_bundle_services ;;
     twig-bundle-extension) twig_bundle_extension ;;
+    twig-bundle-functional-kernel) twig_bundle_functional_kernel ;;
     security-bundle-extension) security_bundle_extension ;;
     security-bundle-passes) security_bundle_passes ;;
     security-bundle-session-domain) security_bundle_session_domain ;;
