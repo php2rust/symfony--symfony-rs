@@ -4249,6 +4249,7 @@ dependencies = [
  "symfony-property-access",
  "symfony-property-info",
  "symfony-type-info",
+ "symfony-uid",
  "symfony-validator",
 ]
 

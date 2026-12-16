@@ -50,12 +50,12 @@ SchemaListener/RememberMeTokenProviderDoctrineSchemaListener.php	RememberMeToken
 Security/RememberMe/DoctrineTokenProvider.php	DoctrineTokenProvider	167	pending	
 Security/User/EntityUserProvider.php	EntityUserProvider	111	pending	
 Security/User/UserLoaderInterface.php	UserLoaderInterface	6	pending	
-Types/AbstractUidType.php	AbstractUidType	69	pending	
+Types/AbstractUidType.php	AbstractUidType	69	ported	crates/doctrine-bridge/src/types/abstract_uid_type.rs
 Types/DatePointType.php	DatePointType	20	pending	
 Types/DayPointType.php	DayPointType	20	pending	
 Types/TimePointType.php	TimePointType	20	pending	
-Types/UlidType.php	UlidType	14	pending	
-Types/UuidType.php	UuidType	14	pending	
+Types/UlidType.php	UlidType	14	ported	crates/doctrine-bridge/src/types/ulid_type.rs
+Types/UuidType.php	UuidType	14	ported	crates/doctrine-bridge/src/types/uuid_type.rs
 Validator/Constraints/UniqueEntity.php	UniqueEntity	53	pending	
 Validator/Constraints/UniqueEntityValidator.php	UniqueEntityValidator	211	pending	
 Validator/DoctrineInitializer.php	DoctrineInitializer	14	ported	crates/doctrine-bridge/src/validator/doctrine_initializer.rs
