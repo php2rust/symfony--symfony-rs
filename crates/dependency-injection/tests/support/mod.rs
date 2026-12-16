@@ -75,6 +75,15 @@ impl EnvProcessor {
     pub fn putenv(&self, setting: &str) {
         self.globals.write().unwrap().putenv(setting.as_bytes());
     }
+
+    /// `$_SERVER[$name] = $value`.
+    pub fn set_server(&self, name: &str, value: &str) {
+        self.globals
+            .write()
+            .unwrap()
+            .server
+            .insert(name, Value::from(value));
+    }
 }
 
 impl EnvVarResolver for EnvProcessor {
@@ -86,10 +95,14 @@ impl EnvVarResolver for EnvProcessor {
         get_env: &mut dyn FnMut(&str) -> Result<Value>,
     ) -> Result<Value> {
         let container = Arc::new(Parameters(Mutex::new(parameters.clone())));
-        let processor = EnvVarProcessor::new(container, None).with_globals(self.globals.clone());
+        let processor =
+            EnvVarProcessor::new(container.clone(), None).with_globals(self.globals.clone());
         let get_env = RefCell::new(get_env);
         // `Container::getEnv()`: a name without a prefix is a `string:` one.
         let prefix = if prefix.is_empty() { "string" } else { prefix };
-        processor.get_env(prefix, name, &|n| (get_env.borrow_mut())(n))
+        let result = processor.get_env(prefix, name, &|n| (get_env.borrow_mut())(n));
+        // The placeholders the copy made are the builder's bag's own.
+        parameters.merge_env_placeholders(&container.0.lock().unwrap());
+        result
     }
 }

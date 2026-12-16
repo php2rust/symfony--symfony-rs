@@ -279,6 +279,24 @@ impl php_value::value::PhpObject for SharedBuilder {
         .any(|c| c.eq_ignore_ascii_case(class.trim_start_matches('\\')))
     }
 
+    fn methods(&self) -> Vec<String> {
+        [
+            "get",
+            "set",
+            "reset",
+            "isCompiled",
+            "getServiceIds",
+            "has",
+            "initialized",
+            "hasParameter",
+            "getParameter",
+            "getEnv",
+            "getRemovedIds",
+        ]
+        .map(String::from)
+        .to_vec()
+    }
+
     fn call_method(
         &self,
         name: &str,
@@ -286,7 +304,7 @@ impl php_value::value::PhpObject for SharedBuilder {
     ) -> Option<std::result::Result<Value, php_value::value::Thrown>> {
         Some(
             self.call(name, arguments)
-                .map_err(|e| php_value::value::Thrown::new(e.class(), e.message(), e.code())),
+                .map_err(crate::exception::to_thrown),
         )
     }
 }

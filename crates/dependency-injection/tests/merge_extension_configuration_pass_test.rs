@@ -10,9 +10,6 @@
 //! puts a `stdClass` object where upstream puts a closure (the port does
 //! not serialize the definition, so no value is unserializable).
 //!
-//! Pending: testExpressionLanguageProviderForwarding (the port has no
-//! `ExpressionLanguage` providers).
-//!
 //! Upstream: symfony/dependency-injection Tests/Compiler/MergeExtensionConfigurationPassTest.php
 #![allow(
     non_snake_case,
@@ -38,8 +35,10 @@ use symfony_dependency_injection::compiler::{
     CompilerPassInterface, MergeExtensionConfigurationPass,
 };
 use symfony_dependency_injection::container_builder::EnvFormat;
+use symfony_dependency_injection::expression_language::Provider;
 use symfony_dependency_injection::extension::ExtensionInterface;
 use symfony_dependency_injection::{ContainerBuilder, Error, ErrorKind, ParameterBag, Result};
+use symfony_expression_language::{ExpressionFunction, ExpressionFunctionProvider};
 
 const NS: &str = "Symfony\\Component\\DependencyInjection\\Tests\\Compiler\\";
 
@@ -513,4 +512,49 @@ fn testReuseEnvPlaceholderGeneratedByPreviousExtension() {
     MergeExtensionConfigurationPass::new()
         .process(&mut container)
         .unwrap();
+}
+
+/// `createStub(ExpressionFunctionProviderInterface::class)`.
+struct ProviderStub;
+
+impl ExpressionFunctionProvider for ProviderStub {
+    fn functions(
+        &self,
+    ) -> std::result::Result<Vec<ExpressionFunction>, symfony_expression_language::Error> {
+        Ok(Vec::new())
+    }
+}
+
+thread_local! {
+    /// `$tmpProviders`.
+    static TMP_PROVIDERS: std::cell::RefCell<Vec<Provider>> =
+        const { std::cell::RefCell::new(Vec::new()) };
+}
+
+#[test]
+fn testExpressionLanguageProviderForwarding() {
+    // createMock(ExtensionInterface::class), alias "foo", load() once
+    let mut extension = TestExtension::new("ExtensionInterfaceMock", "foo", |_, _, container| {
+        TMP_PROVIDERS.with(|providers| {
+            *providers.borrow_mut() = container.get_expression_language_providers().to_vec();
+        });
+        Ok(())
+    });
+    extension.is_extension = false;
+
+    let provider: Provider = Arc::new(ProviderStub);
+    let mut container = ContainerBuilder::with_parameter_bag(ParameterBag::default());
+    let extension = register(&mut container, extension);
+    let mut config = PhpArray::new();
+    config.insert("bar", Value::Bool(true));
+    container.prepend_extension_config("foo", config);
+    container.add_expression_language_provider(Arc::clone(&provider));
+
+    let mut pass = MergeExtensionConfigurationPass::new();
+    pass.process(&mut container).unwrap();
+
+    assert_eq!(1, extension.load_calls.load(Ordering::SeqCst));
+    let tmp_providers = TMP_PROVIDERS.with(|providers| providers.borrow().clone());
+    assert_eq!(1, tmp_providers.len());
+    assert!(Arc::ptr_eq(&provider, &tmp_providers[0]));
 }

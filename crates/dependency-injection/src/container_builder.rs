@@ -29,8 +29,9 @@
 //! - Env vars are read through an [`EnvVarResolver`] that the build
 //!   sets (`EnvVarProcessor` and the processors locator); without one,
 //!   resolving an env var fails.
-//! - There is no `ExpressionLanguage`: no expression providers, and no
-//!   `Expression` values. `setProxyInstantiator()` and
+//! - An expression is evaluated with `$this` moved into a shared handle
+//!   (`container` is that handle as an object, as `service_container`
+//!   is), and moved back after. `setProxyInstantiator()` and
 //!   `willBeAvailable()` (Composer's `InstalledVersions`) are not ported.
 //! - A custom `ParameterBagInterface` cannot be passed: the bag is the
 //!   crate's [`ParameterBag`].
@@ -287,6 +288,12 @@ pub struct ContainerBuilder {
     /// `doResolveServices()` creates): what a `RewindableGenerator` or a
     /// `ServiceLocator` created here resolves through, later.
     shared: Option<std::sync::Weak<std::sync::Mutex<Self>>>,
+    /// `service_container`: the one object `$this` is, while shared.
+    this: Option<Value>,
+    /// `$expressionLanguageProviders`.
+    expression_language_providers: Vec<crate::expression_language::Provider>,
+    /// `$expressionLanguage`.
+    expression_language: Option<Arc<symfony_expression_language::ExpressionLanguage>>,
 }
 
 impl std::fmt::Debug for ContainerBuilder {
@@ -349,6 +356,9 @@ impl ContainerBuilder {
             merge_extension_class: None,
             attribute_configurator_reflectors: HashMap::new(),
             shared: None,
+            this: None,
+            expression_language_providers: Vec::new(),
+            expression_language: None,
         };
         let container = Definition::with_class(CONTAINER_INTERFACE);
         container.set_synthetic(true).set_public(true);
@@ -532,15 +542,15 @@ impl ContainerBuilder {
             return Ok(Some(service.clone()));
         }
         if id == "service_container" {
-            let Some(shared) = self.shared.clone() else {
+            let Some(this) = self.this.clone() else {
                 return Err(object_creation_error(
                     "Getting \"service_container\" (the container itself) of a builder that is not shared",
                 ));
             };
-            return Ok(Some(lazy::container(shared)));
+            return Ok(Some(this));
         }
         if let Some(factory) = self.factories.get(id).cloned() {
-            let container = self.shared.clone().map_or(Value::Null, lazy::container);
+            let container = self.this.clone().unwrap_or_default();
             let service =
                 crate::container::call_factory(&factory, container, id, invalid_behavior)?;
             return Ok(match service {
@@ -952,6 +962,7 @@ impl ContainerBuilder {
     /// `ServiceLocator`s `resolveServices()` creates to resolve through
     /// later. Without it, resolving those arguments is refused.
     pub fn set_shared(&mut self, shared: std::sync::Weak<std::sync::Mutex<Self>>) {
+        self.this = Some(lazy::container(shared.clone()));
         self.shared = Some(shared);
     }
 
@@ -1032,10 +1043,83 @@ impl ContainerBuilder {
         if let Some(parameter) = Parameter::from_value(value) {
             return self.get_parameter(parameter.id());
         }
+        if let Some(expression) = crate::dumper::expression_text(value) {
+            return self.evaluate_expression(expression, None);
+        }
         if let Some(argument) = AbstractArgument::from_value(value) {
             return Err(Error::runtime(argument.text_with_context()));
         }
         Ok(value.clone())
+    }
+
+    /// `addExpressionLanguageProvider($provider)`.
+    pub fn add_expression_language_provider(
+        &mut self,
+        provider: crate::expression_language::Provider,
+    ) {
+        self.expression_language_providers.push(provider);
+    }
+
+    /// `getExpressionLanguageProviders()`.
+    pub fn get_expression_language_providers(&self) -> &[crate::expression_language::Provider] {
+        &self.expression_language_providers
+    }
+
+    /// `getExpressionLanguage()`: its `getEnv` closure is the
+    /// `container` variable's `getEnv()`.
+    fn get_expression_language(
+        &mut self,
+    ) -> Result<Arc<symfony_expression_language::ExpressionLanguage>> {
+        if let Some(language) = &self.expression_language {
+            return Ok(Arc::clone(language));
+        }
+        let get_env: crate::expression_language_provider::GetEnv =
+            Arc::new(|variables: &PhpArray, name: &Value| {
+                let container = variables
+                    .get(&Key::from("container"))
+                    .cloned()
+                    .unwrap_or_default();
+                crate::service_object::call_method(&container, "getEnv", std::slice::from_ref(name))
+            });
+        let language = Arc::new(crate::expression_language::new(
+            None,
+            &self.expression_language_providers,
+            None,
+            Some(get_env),
+        )?);
+        self.expression_language = Some(Arc::clone(&language));
+        Ok(language)
+    }
+
+    /// `$this->getExpressionLanguage()->evaluate($expression, ['container'
+    /// => $this, 'args' => $args])` (`args` only when given). The builder
+    /// is moved into a shared handle for the time of the evaluation (the
+    /// `container` object), then moved back.
+    pub(crate) fn evaluate_expression(
+        &mut self,
+        expression: PhpString,
+        locator: Option<&PhpArray>,
+    ) -> Result<Value> {
+        let language = self.get_expression_language()?;
+        // The expression reads the builder through `container` (and
+        // `args`) while it runs: the builder moves behind its own lock,
+        // which nothing holds during the evaluation, and comes back after.
+        let handle = Arc::new(std::sync::Mutex::new(std::mem::take(self)));
+        let weak = Arc::downgrade(&handle);
+        let result = {
+            let mut values = PhpArray::new();
+            values.insert("container", lazy::container(weak.clone()));
+            if let Some(locator) = locator {
+                values.insert("args", lazy::service_locator(weak, locator));
+            }
+            language.evaluate(expression, &values)
+        };
+        *self = std::mem::take(
+            &mut *handle
+                .lock()
+                .unwrap_or_else(std::sync::PoisonError::into_inner),
+        );
+        result.map_err(|e| crate::expression_language_provider::from_expression_error(&e))
     }
 
     /// `merge($container)`.
@@ -1816,15 +1900,23 @@ impl ContainerBuilder {
     /// `getEnvCounters()`: every env var with a placeholder counts, if
     /// only as 0.
     pub fn get_env_counters(&mut self) -> IdMap<i64> {
+        self.env_counters = self.env_counters();
+        self.env_counters.clone()
+    }
+
+    /// The counters `getEnvCounters()` gives, without storing the zero
+    /// counts it adds (for readers of a shared builder, such as dumpers).
+    pub fn env_counters(&self) -> IdMap<i64> {
         let env_placeholders = if self.parameter_bag.is_env_placeholder() {
             self.parameter_bag.get_env_placeholders()
         } else {
             self.env_placeholders.clone()
         };
+        let mut counters = self.env_counters.clone();
         for env in env_placeholders.keys() {
-            self.env_counters.get_or_insert_with(env, || 0);
+            counters.get_or_insert_with(env, || 0);
         }
-        self.env_counters.clone()
+        counters
     }
 
     /// `log($pass, $message)`; `pass_class` is `$pass::class`.

@@ -16,17 +16,22 @@
 extern crate self as symfony_twig_bridge;
 
 pub mod app_variable;
+pub mod attribute;
 #[cfg(feature = "console")]
 pub mod command;
 pub mod data_collector;
 pub mod error_renderer;
+pub mod event_listener;
 pub mod extension;
 pub mod form;
 pub mod mime;
 mod php;
 mod php_strings;
 pub mod service;
+pub mod translation;
 pub mod undefined_callable_handler;
+#[cfg(feature = "validator")]
+pub mod validator;
 
 pub use app_variable::AppVariable;
 pub use undefined_callable_handler::{Install, UndefinedCallableHandler};

@@ -123,6 +123,25 @@ fn deferred(body: &TokenStream) -> TokenStream {
     }
 }
 
+/// PHP's label pattern, `[a-zA-Z_\x7f-\xff][a-zA-Z0-9_\x7f-\xff]*`.
+fn is_identifier(s: &str) -> bool {
+    let mut bytes = s.bytes();
+    bytes
+        .next()
+        .is_some_and(|b| b.is_ascii_alphabetic() || b == b'_' || b >= 0x7f)
+        && bytes.all(|b| b.is_ascii_alphanumeric() || b == b'_' || b >= 0x7f)
+}
+
+/// `dumpLiteralClass()`'s check: labels separated by `\`, with an
+/// optional leading `\`.
+fn is_class_name(class: &str) -> bool {
+    class
+        .strip_prefix('\\')
+        .unwrap_or(class)
+        .split('\\')
+        .all(is_identifier)
+}
+
 fn string_value(s: &str) -> TokenStream {
     let b = bytes(s);
     quote! { Value::String(PhpString::from(#b)) }
@@ -218,6 +237,11 @@ impl Emitter<'_> {
                 }}
             }
             ArgDef::Iterator(items) => self.iterator(items, d)?,
+            ArgDef::Locator { items, .. } => self.locator_argument(items, d)?,
+            ArgDef::Expression { expression, .. } => {
+                let expression = lit(expression);
+                quote! { c.evaluate_expression(#expression, None)? }
+            }
             ArgDef::Constant(_) => {
                 return Err(refuse(
                     d,
@@ -346,40 +370,83 @@ impl Emitter<'_> {
                     "a service locator's first argument must hold service closures",
                 ));
             };
-            let entry = if id == CONTAINER_ID {
-                let id = string_value(id);
-                quote! { vec![Value::String(PhpString::from("services")), #id, Value::Null, Value::Bool(false)] }
-            } else {
-                // $this->container->getDefinition($id), aliases resolved.
-                let Some(t) = self.an.resolve(id) else {
-                    return Err(refuse(
-                        d,
-                        format!("You have requested a non-existent service \"{id}\"."),
-                    ));
-                };
-                let target = &self.graph.services[t];
-                let registry = match (target.shared, target.public) {
-                    (true, true) => quote! { Value::String(PhpString::from("services")) },
-                    (true, false) => quote! { Value::String(PhpString::from("privates")) },
-                    (false, _) => quote! { Value::Bool(false) },
-                };
-                let tid = string_value(&target.id);
-                let method = if *on_invalid == OnInvalid::IgnoreUninitialized {
-                    quote! { Value::Null }
-                } else {
-                    string_value(&self.names[t])
-                };
-                quote! { vec![#registry, #tid, #method, Value::Bool(false)] }
-            };
+            let entry = self.service_entry(d, id, *on_invalid)?;
             map.push(quote! { (#key.to_owned(), #entry) });
         }
+        Ok(Some(Self::argument_locator(&map)))
+    }
+
+    /// `new Argument\ServiceLocator($container->getService(...), $map)`.
+    fn argument_locator(map: &[TokenStream]) -> TokenStream {
         let body = deferred(&quote! { get_service(c, rt, arguments) });
-        Ok(Some(quote! {{
+        quote! {{
             let w = c.downgrade();
             let rt = rt.clone();
             let factory: ArgumentFactory = Arc::new(move |arguments: &[Value]| { #body });
             ServiceLocator::argument(factory, vec![#(#map),*], None).into_value()
-        }}))
+        }}
+    }
+
+    /// The service map entry of a reference: `[$registry, $id, $method,
+    /// $load]` (`$method` null for an `ignore_uninitialized` one).
+    fn service_entry(
+        &self,
+        d: &Definition,
+        id: &str,
+        on_invalid: OnInvalid,
+    ) -> Result<TokenStream, Error> {
+        Ok(if id == CONTAINER_ID {
+            let id = string_value(id);
+            quote! { vec![Value::String(PhpString::from("services")), #id, Value::Null, Value::Bool(false)] }
+        } else {
+            // $this->container->getDefinition($id), aliases resolved.
+            let Some(t) = self.an.resolve(id) else {
+                return Err(refuse(
+                    d,
+                    format!("You have requested a non-existent service \"{id}\"."),
+                ));
+            };
+            let target = &self.graph.services[t];
+            let registry = match (target.shared, target.public) {
+                (true, true) => quote! { Value::String(PhpString::from("services")) },
+                (true, false) => quote! { Value::String(PhpString::from("privates")) },
+                (false, _) => quote! { Value::Bool(false) },
+            };
+            let tid = string_value(&target.id);
+            let method = if on_invalid == OnInvalid::IgnoreUninitialized {
+                quote! { Value::Null }
+            } else {
+                string_value(&self.names[t])
+            };
+            quote! { vec![#registry, #tid, #method, Value::Bool(false)] }
+        })
+    }
+
+    /// A `ServiceLocatorArgument` that no tag turned into a service: its
+    /// references in the service map, other values as `[$value]`.
+    fn locator_argument(
+        &self,
+        items: &[(Option<Key>, ArgDef)],
+        d: &Definition,
+    ) -> Result<TokenStream, Error> {
+        let mut map = Vec::new();
+        for (position, (key, item)) in items.iter().enumerate() {
+            let key = match key {
+                Some(Key::Str(s)) => s.to_string_lossy().into_owned(),
+                Some(Key::Int(i)) => i.to_string(),
+                None => position.to_string(),
+            };
+            let key = lit(&key);
+            let entry = match item {
+                ArgDef::Ref { id, on_invalid, .. } => self.service_entry(d, id, *on_invalid)?,
+                other => {
+                    let value = self.argument(other, d)?;
+                    quote! { vec![#value] }
+                }
+            };
+            map.push(quote! { (#key.to_owned(), #entry) });
+        }
+        Ok(Self::argument_locator(&map))
     }
 
     /// A class name from the definition, with its `%name%` parameters
@@ -418,13 +485,47 @@ impl Emitter<'_> {
     }
 
     fn factory(&self, f: &FactoryDef, d: &Definition) -> Result<TokenStream, Error> {
+        if let FactoryDef::Static { method, .. } | FactoryDef::Service { method, .. } = f
+            && !is_identifier(method)
+        {
+            return Err(refuse(
+                d,
+                format!(
+                    "Cannot dump definition because of invalid factory method ({}).",
+                    if method.is_empty() { "n/a" } else { method }
+                ),
+            ));
+        }
         Ok(match f {
             FactoryDef::Function(name) => {
                 let name = lit(name);
                 quote! { Factory::Function(#name.to_owned()) }
             }
             FactoryDef::Static { class, method } => {
-                let class = string_value(&self.class_name(class, d)?);
+                let class = self.class_name(class, d)?;
+                if class.is_empty() {
+                    return Err(refuse(
+                        d,
+                        format!(
+                            "Cannot dump definition: \"{}\" service is defined to be created by a factory but is missing the service reference, did you forget to define the factory service id or class?",
+                            if d.inline {
+                                "inline".to_owned()
+                            } else {
+                                format!("The \"{}\"", d.id)
+                            }
+                        ),
+                    ));
+                }
+                if !is_class_name(&class) {
+                    return Err(refuse(
+                        d,
+                        format!(
+                            "Cannot dump definition because of invalid class name ('{}').",
+                            class.replace('\\', "\\\\")
+                        ),
+                    ));
+                }
+                let class = string_value(&class);
                 let method = lit(method);
                 quote! { Factory::Method(#class, #method.to_owned()) }
             }
@@ -580,11 +681,95 @@ impl Emitter<'_> {
         }
     }
 
+    /// The function removing a definition from its registry.
+    fn unset(d: &Definition) -> TokenStream {
+        if d.public {
+            quote! { unset_service }
+        } else {
+            quote! { unset_private }
+        }
+    }
+
+    /// `$configurator($instance)`, checked to be callable.
+    fn configurator(&self, d: &Definition) -> Result<TokenStream, Error> {
+        Ok(match &d.configurator {
+            Some(f) => {
+                let callable = self.callable(f, d)?;
+                quote! {
+                    let configurator = #callable;
+                    if !rt.is_callable(&configurator) {
+                        return Err(Error::invalid_argument(format!(
+                            "The configure callable for class \"{}\" is not a callable.",
+                            instance.debug_type()
+                        )));
+                    }
+                    rt.call_callable(&configurator, &PhpArray::list([instance.clone()]))?;
+                }
+            }
+            None => TokenStream::new(),
+        })
+    }
+
+    /// The new instance: a service locator, an `@=` factory's
+    /// expression, a factory call or a constructor call.
+    fn create(&self, d: &Definition, id: &Literal, deprecated: bool) -> Result<TokenStream, Error> {
+        Ok(if let Some(locator) = self.locator(d)? {
+            locator
+        } else if let Some(FactoryDef::Function(name)) = &d.factory
+            && let Some(expression) = name.strip_prefix("@=")
+        {
+            // `(($args = new ServiceLocator(...)) ? (<expression>) : null)`
+            let expression = lit(expression);
+            quote! {
+                c.evaluate_expression(
+                    #expression,
+                    Some(arguments.iter().map(|(_, v)| v.clone()).collect()),
+                )?
+            }
+        } else if let Some(f) = &d.factory {
+            let factory = self.factory(f, d)?;
+            quote! { rt.create_with_factory(#id, &#factory, &arguments, #deprecated)? }
+        } else {
+            let class = self.instance_class(d)?;
+            quote! { rt.create_instance(#id, #class, &arguments, #deprecated)? }
+        })
+    }
+
+    /// The class of `new $class(...)`: known at build time, or a string
+    /// of env vars (`'%env(FOO)%'`) read from the container when the
+    /// service is created, as `PhpDumper`'s `new ($container->getEnv('FOO'))`.
+    fn instance_class(&self, d: &Definition) -> Result<TokenStream, Error> {
+        let parameters = self
+            .graph
+            .parameters
+            .iter()
+            .map(|(k, v)| (k.clone(), crate::model::escape(v)))
+            .collect();
+        if let ArgDef::Env(parts) =
+            crate::model::string_arg(&d.class, &parameters).map_err(|m| refuse(d, m))?
+        {
+            let value = env_tokens(&parts);
+            return Ok(quote! {
+                &(#value)
+                    .to_php_string_or_stringable()
+                    .unwrap_or_default()
+                    .to_string_lossy()
+            });
+        }
+        let class = lit(&self.class_name(&d.class, d)?);
+        Ok(quote! { #class })
+    }
+
     /// The body of the function creating definition `i`; for a lazy
     /// definition, of the one creating its real instance, which the
     /// proxy already shares.
     fn body(&self, i: usize) -> Result<TokenStream, Error> {
         let d = &self.graph.services[i];
+        // `throw new RuntimeException(reset($e))` of an errored definition.
+        if let Some(error) = d.errors.first() {
+            let error = lit(error);
+            return Ok(quote! { Err(Error::runtime(#error)) });
+        }
         if d.tags.iter().any(|t| t == TRACKED_FOR_RESET) {
             return Err(refuse(
                 d,
@@ -616,15 +801,7 @@ impl Emitter<'_> {
         });
         let store = named_shared.then(|| quote! { c.#store_fn(#id, instance.clone()); });
 
-        let create = if let Some(locator) = self.locator(d)? {
-            locator
-        } else if let Some(f) = &d.factory {
-            let factory = self.factory(f, d)?;
-            quote! { rt.create_with_factory(#id, &#factory, &arguments, #deprecated)? }
-        } else {
-            let class = lit(&self.class_name(&d.class, d)?);
-            quote! { rt.create_instance(#id, #class, &arguments, #deprecated)? }
-        };
+        let create = self.create(d, &id, deprecated)?;
 
         let last_wither = d.calls.iter().rposition(|c| c.returns_clone);
         let share_first = if last_wither.is_none() {
@@ -632,6 +809,16 @@ impl Emitter<'_> {
         } else {
             None
         };
+        // `if (isset($container->services['id'])) { return ...; }` after
+        // the new instance: a factory (or constructor) that got the
+        // service again through a locator or a closure shared it first.
+        let reentered = (named_shared && last_wither.is_none()).then(|| {
+            quote! {
+                if let Some(service) = c.#registry(#id) {
+                    return Ok(service);
+                }
+            }
+        });
 
         let mut properties = Vec::new();
         for (name, a) in &d.properties {
@@ -648,38 +835,47 @@ impl Emitter<'_> {
             }
         }
 
-        let configurator = match &d.configurator {
-            Some(f) => {
-                let callable = self.callable(f, d)?;
-                quote! {
-                    let configurator = #callable;
-                    if !rt.is_callable(&configurator) {
-                        return Err(Error::invalid_argument(format!(
-                            "The configure callable for class \"{}\" is not a callable.",
-                            instance.debug_type()
-                        )));
-                    }
-                    rt.call_callable(&configurator, &PhpArray::list([instance.clone()]))?;
-                }
-            }
-            None => TokenStream::new(),
-        };
+        let configurator = self.configurator(d)?;
 
         let mutable = if last_wither.is_some() {
             quote! { mut }
         } else {
             TokenStream::new()
         };
+        let setup = quote! {
+            #(#properties)*
+            #(#calls)*
+            #configurator
+        };
+        if !named_shared || setup.is_empty() {
+            return Ok(quote! {
+                #deprecation
+                let arguments = PhpArray::list([#(#arguments),*]);
+                #already
+                let #mutable instance = #create;
+                #reentered
+                #share_first
+                #setup
+                Ok(instance)
+            });
+        }
+        // The service is shared before its setup (or after its last
+        // wither): a failing setup evicts it, as PhpDumper's
+        // `try { ... } catch (\Throwable $e) { unset(...); throw $e; }`.
+        let unset = Self::unset(d);
         Ok(quote! {
             #deprecation
             let arguments = PhpArray::list([#(#arguments),*]);
             #already
-            let #mutable instance = #create;
+            let instance = #create;
+            #reentered
             #share_first
-            #(#properties)*
-            #(#calls)*
-            #configurator
-            Ok(instance)
+            let setup = move || -> Result<Value> {
+                let #mutable instance = instance;
+                #setup
+                Ok(instance)
+            };
+            setup().inspect_err(|_| c.#unset(#id))
         })
     }
 }
@@ -842,6 +1038,13 @@ pub fn emit(graph: &Graph, an: &Analysis, config: &RuntimeConfig) -> Result<Stri
     // A public alias of a private service gets a method of its own.
     let mut aliases = Vec::new();
     for (alias, t) in &an.public_aliases {
+        if graph
+            .aliases
+            .iter()
+            .any(|a| &a.id == alias && a.deprecation.is_some())
+        {
+            continue;
+        }
         let target = &graph.services[*t];
         let a = lit(alias);
         if target.public || target.synthetic || target.id == CONTAINER_ID {
@@ -853,6 +1056,41 @@ pub fn emit(graph: &Graph, an: &Analysis, config: &RuntimeConfig) -> Result<Stri
             method_map.push(quote! { (#a.to_owned(), #name.to_owned()) });
             methods.push(quote! { (#name.to_owned(), method(#f)) });
         }
+    }
+
+    // addDeprecatedAliases(): a deprecated alias, public or not, is a
+    // method that triggers its deprecation and gets its target.
+    let mut seen: HashSet<String> = names.iter().cloned().collect();
+    for (k, a) in graph.aliases.iter().enumerate() {
+        let Some(dep) = &a.deprecation else {
+            continue;
+        };
+        let base = format!("get{}Service", Container::camelize(&a.id));
+        let mut name = base.clone();
+        let mut n = 1;
+        while !seen.insert(name.clone()) {
+            n += 1;
+            name = format!("{base}{n}");
+        }
+        let f = Ident::new(&format!("alias_{k}"), Span::call_site());
+        let doc = format!(" The deprecated alias `{}` of `{}`", a.id, a.target);
+        let (package, version, message) = (
+            bytes(&dep.package),
+            bytes(&dep.version),
+            bytes(&dep.message),
+        );
+        let target = lit(&a.target);
+        functions.push(quote! {
+            #[doc = #doc]
+            #[allow(unused_variables, reason = "the creator is not used")]
+            fn #f(c: &Container, rt: &ServiceCreator) -> Result<Value> {
+                trigger_deprecation(#package, #version, #message);
+                Ok(c.get(#target, InvalidBehavior::Exception)?.unwrap_or_default())
+            }
+        });
+        let (a, name) = (lit(&a.id), lit(&name));
+        method_map.push(quote! { (#a.to_owned(), #name.to_owned()) });
+        methods.push(quote! { (#name.to_owned(), method(#f)) });
     }
 
     let removed_ids = config.removed_ids.iter().map(|id| lit(id));

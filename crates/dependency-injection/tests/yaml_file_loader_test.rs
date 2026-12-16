@@ -10,20 +10,22 @@
 //!
 //! Not ported, by reason:
 //!
-//! - the fixture holds an `@=` expression (no `ExpressionLanguage`
-//!   component): testLoadServices (services6.yml), testParsesIteratorArgument
-//!   (services9.yml)
 //! - needs `PhpFileLoader` (not ported): testLoadImports (services4.yml
 //!   imports a PHP file)
-//! - needs PHP object creation (`$container->get()` of a definition):
-//!   testCaseSensitivity, testOverriddenDefaultsBindings, testStack,
-//!   testStackDecorates, testStackDecoratesTag
+//!
+//! The tests that get services create the fixture classes through their
+//! constructors in [`classes`] (`Bar`, `Bar\FooClass`) and `stdClass`.
 //!
 //! testPrototype keeps its id and resource assertions but not the two
 //! `reflection.*` ones: the port has no `ReflectionClassResource`.
 //!
 //! Upstream: symfony/dependency-injection Tests/Loader/YamlFileLoaderTest.php
-#![allow(non_snake_case, clippy::unwrap_used, clippy::disallowed_names)]
+#![allow(
+    non_snake_case,
+    clippy::unwrap_used,
+    clippy::disallowed_names,
+    clippy::too_many_lines
+)]
 
 use std::path::Path;
 use std::sync::Arc;
@@ -41,17 +43,20 @@ use symfony_dependency_injection::argument::{
     BoundArgument, EnvClosureArgument, IteratorArgument, ServiceClosureArgument,
     ServiceLocatorArgument,
 };
+use symfony_dependency_injection::attribute::property;
 use symfony_dependency_injection::class_metadata::{
     ClassMetadata, ClassRegistry, MethodMetadata, ParameterMetadata,
 };
 use symfony_dependency_injection::compiler::{
-    CompilerPassInterface, DecoratorServicePass, TagDecoratorPass,
+    CompilerPassInterface, DecoratorServicePass, ResolveBindingsPass, TagDecoratorPass,
 };
 use symfony_dependency_injection::extension::ExtensionInterface;
 use symfony_dependency_injection::loader::{SharedContainer, YamlFileLoader, shared};
+use symfony_dependency_injection::service_object::ServiceObject;
 use symfony_dependency_injection::{
     ContainerBuilder, Definition, InvalidBehavior, Reference, Result,
 };
+use symfony_expression_language::Expression;
 use symfony_yaml::{Environment, Flags, TaggedValue};
 
 use crate::loader_support;
@@ -81,7 +86,39 @@ fn classes() -> Arc<ClassRegistry> {
                         optional("nonExistent", Some("?NonExistent")),
                         optional("factory", None),
                     ]),
-            ),
+            )
+            .with_constructor(|arguments| {
+                Ok(ServiceObject::new(f("Bar"))
+                    .with_property("quz", arguments.get(&0.into()).cloned().unwrap_or_default())
+                    .into_value())
+            }),
+    );
+    // `Fixtures/includes/foo.php`: `__construct($arguments = [])` and
+    // `setBar($value = null)`.
+    r.add_class(
+        ClassMetadata::class("Bar\\FooClass")
+            .with_method(MethodMetadata::public("__construct").with_parameters(vec![
+                param("arguments", None).with_default(Value::Array(PhpArray::new())),
+            ]))
+            .with_method(
+                MethodMetadata::public("setBar").with_parameters(vec![optional("value", None)]),
+            )
+            .with_constructor(|arguments| {
+                Ok(ServiceObject::new("Bar\\FooClass")
+                    .with_property(
+                        "arguments",
+                        arguments
+                            .get(&0.into())
+                            .cloned()
+                            .unwrap_or(Value::Array(PhpArray::new())),
+                    )
+                    .with_property("bar", Value::Null)
+                    .method("setBar", |this, arguments| {
+                        this.set_property("bar", arguments.first().cloned().unwrap_or_default());
+                        Ok(Value::Null)
+                    })
+                    .into_value())
+            }),
     );
     r.add_class(ClassMetadata::class(&f("CaseSensitiveClass")).with_method(
         MethodMetadata::public("__construct").with_parameters(vec![optional("identifier", None)]),
@@ -1894,9 +1931,6 @@ fn testStaticConstructor() {
     assert_equals(expected.to_value(), definition.to_value(), "");
 }
 
-/// The fixtures that hold an `@=` expression.
-const EXPRESSION_FILES: [&str; 2] = ["services6.yml", "services9.yml"];
-
 #[test]
 fn testSchemaAcceptsTheFilesTheLoaderAccepts() {
     let Some(fixtures) = loader_support::fixtures() else {
@@ -1929,12 +1963,7 @@ fn testSchemaAcceptsTheFilesTheLoaderAccepts() {
             .parent()
             .map_or_default(|dir| dir.to_string_lossy().into_owned());
 
-        // PHP's loader accepts the `@=` expression files (the tests have
-        // symfony/expression-language); this port's loader refuses them,
-        // so they are checked without loading.
-        if load(&loader(&container(), &dir, Some("dev")), &name).is_err()
-            && !EXPRESSION_FILES.contains(&name.as_str())
-        {
+        if load(&loader(&container(), &dir, Some("dev")), &name).is_err() {
             continue;
         }
 
@@ -2080,4 +2109,327 @@ fn map(array: &PhpArray) -> PhpArray {
         out.insert(key.clone(), to_json_data(value));
     }
     out
+}
+
+fn decorated(container: &SharedContainer, id: &str) -> Value {
+    Value::Array(
+        definition(container, id)
+            .decorated_service()
+            .map_or_default(|d| d.to_array()),
+    )
+}
+
+#[test]
+fn testLoadServices() {
+    let Some((container, loader)) = set_up() else {
+        return;
+    };
+    load(&loader, "services6.yml").unwrap();
+    let services = container.lock().unwrap().get_definitions().clone();
+    assert!(
+        services.contains_key("foo"),
+        "->load() parses service elements"
+    );
+    assert!(
+        !services.get("not_shared").unwrap().is_shared(),
+        "->load() parses the shared flag"
+    );
+    // assertInstanceOf(Definition::class, ...): the map holds definitions.
+    assert_eq!(
+        Some("FooClass".to_string()),
+        services.get("foo").unwrap().class(),
+        "->load() parses the class attribute"
+    );
+    assert_eq!(
+        Some("%path%/foo.php".to_string()),
+        services.get("file").unwrap().file(),
+        "->load() parses the file tag"
+    );
+    assert_equals(
+        php_array!["foo", reference("foo"), php_array![true, false]],
+        services.get("arguments").unwrap().arguments(),
+        "->load() parses the argument tags",
+    );
+    assert_equals(
+        "sc_configure",
+        services.get("configurator1").unwrap().configurator(),
+        "->load() parses the configurator tag",
+    );
+    assert_equals(
+        php_array![reference("baz"), "configure"],
+        services.get("configurator2").unwrap().configurator(),
+        "->load() parses the configurator tag",
+    );
+    assert_equals(
+        php_array!["BazClass", "configureStatic"],
+        services.get("configurator3").unwrap().configurator(),
+        "->load() parses the configurator tag",
+    );
+    assert_equals(
+        php_array![
+            php_array!["setBar", PhpArray::new()],
+            php_array!["setBar", PhpArray::new()],
+            php_array![
+                "setBar",
+                php_array![Expression::object(
+                    "service(\"foo\").foo() ~ (container.hasParameter(\"foo\") ? parameter(\"foo\") : \"default\")"
+                )]
+            ],
+        ],
+        services.get("method_call1").unwrap().method_calls(),
+        "->load() parses the method_call tag",
+    );
+    assert_equals(
+        php_array![php_array![
+            "setBar",
+            php_array!["foo", reference("foo"), php_array![true, false]]
+        ]],
+        services.get("method_call2").unwrap().method_calls(),
+        "->load() parses the method_call tag",
+    );
+    assert_equals(
+        "factory",
+        services.get("new_factory1").unwrap().factory(),
+        "->load() parses the factory tag",
+    );
+    assert_equals(
+        php_array![reference("baz"), "getClass"],
+        services.get("new_factory2").unwrap().factory(),
+        "->load() parses the factory tag",
+    );
+    assert_equals(
+        php_array!["BazClass", "getInstance"],
+        services.get("new_factory3").unwrap().factory(),
+        "->load() parses the factory tag",
+    );
+    assert_eq!(
+        Value::Array(php_array![Value::Null, "getInstance"]),
+        services.get("new_factory4").unwrap().factory(),
+        "->load() accepts factory tag without class"
+    );
+    assert_equals(
+        php_array![reference("baz"), "__invoke"],
+        services.get("new_factory5").unwrap().factory(),
+        "->load() accepts service reference as invokable factory",
+    );
+    assert_equals(
+        php_array!["foo", reference("baz")],
+        services.get("Acme\\WithShortCutArgs").unwrap().arguments(),
+        "->load() parses short service definition",
+    );
+
+    let aliases = container.lock().unwrap().get_aliases().clone();
+    assert!(
+        aliases.contains_key("alias_for_foo"),
+        "->load() parses aliases"
+    );
+    assert_eq!(
+        "foo",
+        aliases.get("alias_for_foo").unwrap().to_string(),
+        "->load() parses aliases"
+    );
+    assert!(!aliases.get("alias_for_foo").unwrap().is_public());
+    assert!(aliases.contains_key("another_alias_for_foo"));
+    assert_eq!(
+        "foo",
+        aliases.get("another_alias_for_foo").unwrap().to_string()
+    );
+    assert!(aliases.get("another_alias_for_foo").unwrap().is_public());
+
+    assert_equals(
+        php_array!["decorated", Value::Null, 0],
+        decorated(&container, "decorator_service"),
+        "",
+    );
+    assert_equals(
+        php_array!["decorated", "decorated.pif-pouf", 0],
+        decorated(&container, "decorator_service_with_name"),
+        "",
+    );
+    assert_equals(
+        php_array!["decorated", "decorated.pif-pouf", 5],
+        decorated(&container, "decorator_service_with_name_and_priority"),
+        "",
+    );
+    assert_equals(
+        php_array![
+            "decorated",
+            "decorated.pif-pouf",
+            5,
+            InvalidBehavior::Ignore.as_int()
+        ],
+        decorated(
+            &container,
+            "decorator_service_with_name_and_priority_and_on_invalid",
+        ),
+        "",
+    );
+}
+
+#[test]
+fn testParsesIteratorArgument() {
+    let Some((container, loader)) = set_up() else {
+        return;
+    };
+    load(&loader, "services9.yml").unwrap();
+
+    let lazy_definition = definition(&container, "lazy_context");
+
+    assert_equals(
+        php_array![
+            IteratorArgument::new(php_array![
+                "k1" => reference("foo.baz"),
+                "k2" => reference("service_container")
+            ])
+            .to_value(),
+            IteratorArgument::new(PhpArray::new()).to_value()
+        ],
+        lazy_definition.arguments(),
+        "->load() parses lazy arguments",
+    );
+
+    let message = "The \"deprecated_service\" service is deprecated. You should stop using it, as it will be removed in the future.";
+    assert_eq!(
+        message,
+        definition(&container, "deprecated_service")
+            .deprecation("deprecated_service")
+            .unwrap()
+            .message
+    );
+}
+
+/// `$container->get($id)`.
+fn get(container: &SharedContainer, id: &str) -> Value {
+    container
+        .lock()
+        .unwrap()
+        .get(id, symfony_dependency_injection::InvalidBehavior::Exception)
+        .unwrap()
+        .unwrap_or_default()
+}
+
+/// `(object) $properties`.
+fn object(properties: PhpArray) -> Value {
+    StdClass::object(properties)
+}
+
+#[test]
+fn testStack() {
+    let Some((container, loader)) = set_up() else {
+        return;
+    };
+    load(&loader, "stack.yaml").unwrap();
+
+    let short = definition(&container, "stack_short")
+        .arguments()
+        .get(&Key::Int(0))
+        .and_then(Definition::from_value)
+        .unwrap();
+    assert!(Value::Array(php_array![0 => 1, 1 => 2]).identical(&Value::Array(short.arguments())));
+
+    compile(&container).unwrap();
+
+    let expected = object(php_array![
+        "label" => "A",
+        "inner" => object(php_array![
+            "label" => "B",
+            "inner" => object(php_array!["label" => "C"]),
+        ]),
+    ]);
+    assert_equals(expected.clone(), get(&container, "stack_a"), "stack_a");
+    assert_equals(expected.clone(), get(&container, "stack_b"), "stack_b");
+
+    let expected = object(php_array!["label" => "Z", "inner" => expected]);
+    assert_equals(expected, get(&container, "stack_c"), "stack_c");
+
+    // `$expected = $expected->inner; $expected->label = 'Z';`
+    let expected = object(php_array![
+        "label" => "Z",
+        "inner" => object(php_array![
+            "label" => "B",
+            "inner" => object(php_array!["label" => "C"]),
+        ]),
+    ]);
+    assert_equals(expected.clone(), get(&container, "stack_d"), "stack_d");
+
+    let expected = object(php_array!["label" => "Y", "inner" => expected]);
+    assert_equals(expected, get(&container, "stack_e"), "stack_e");
+}
+
+#[test]
+fn testStackDecorates() {
+    let Some((container, loader)) = set_up() else {
+        return;
+    };
+    load(&loader, "stack_decorates.yaml").unwrap();
+
+    compile(&container).unwrap();
+
+    let expected = object(php_array![
+        "label" => "A",
+        "inner" => object(php_array![
+            "label" => "B",
+            "inner" => object(php_array!["label" => "original"]),
+        ]),
+    ]);
+    assert_equals(expected, get(&container, "original_service"), "");
+}
+
+#[test]
+fn testStackDecoratesTag() {
+    let Some((container, loader)) = set_up() else {
+        return;
+    };
+    load(&loader, "stack_decorates_tag.yaml").unwrap();
+
+    compile(&container).unwrap();
+
+    let expected = |label: &str| {
+        object(php_array![
+            "label" => "A",
+            "inner" => object(php_array![
+                "label" => "B",
+                "inner" => object(php_array!["label" => label]),
+            ]),
+        ])
+    };
+    assert_equals(expected("foo"), get(&container, "foo"), "foo");
+    assert_equals(expected("bar"), get(&container, "bar"), "bar");
+}
+
+#[test]
+fn testCaseSensitivity() {
+    let Some((container, loader)) = set_up() else {
+        return;
+    };
+    load(&loader, "services_case.yml").unwrap();
+    compile(&container).unwrap();
+
+    {
+        let container = container.lock().unwrap();
+        assert!(container.has("bar"));
+        assert!(container.has("BAR"));
+        assert!(!container.has("baR"));
+    }
+    let upper = get(&container, "BAR");
+    let lower = get(&container, "bar");
+    assert!(!upper.identical(&lower));
+    let arguments = property(&upper, "arguments");
+    assert!(property(&arguments, "bar").identical(&lower));
+    assert!(property(&upper, "bar").identical(&lower));
+}
+
+#[test]
+fn testOverriddenDefaultsBindings() {
+    let Some((container, loader)) = set_up() else {
+        return;
+    };
+    load(&loader, "defaults_bindings.yml").unwrap();
+    load(&loader, "defaults_bindings2.yml").unwrap();
+
+    ResolveBindingsPass::new()
+        .process(&mut container.lock().unwrap())
+        .unwrap();
+
+    assert!(Value::from("overridden").identical(&property(&get(&container, "bar"), "quz")));
 }

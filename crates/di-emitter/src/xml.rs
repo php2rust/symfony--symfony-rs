@@ -74,15 +74,34 @@ pub fn read(xml: &[u8], dumper_parameters: &DumperParameters) -> Result<Graph, E
             Some("services") => {
                 for s in r.elements(child) {
                     r.expect(s, "service", SERVICE_ATTRIBUTES)?;
+                    let id = doc.get_attribute(s, "id").to_owned();
                     if doc.has_attribute(s, "alias") {
+                        let mut deprecation = None;
+                        for c in r.elements(s) {
+                            if doc.local_name(c) != Some("deprecated") {
+                                return Err(refuse(
+                                    &doc,
+                                    c,
+                                    format!(
+                                        "unsupported element <{}> in an alias",
+                                        doc.node_name(c)
+                                    ),
+                                ));
+                            }
+                            deprecation = Some(DeprecationDef {
+                                package: doc.get_attribute(c, "package").to_owned(),
+                                version: doc.get_attribute(c, "version").to_owned(),
+                                message: doc.text_content(c).replace("%alias_id%", &id),
+                            });
+                        }
                         r.graph.aliases.push(Alias {
-                            id: doc.get_attribute(s, "id").to_owned(),
+                            id,
                             target: doc.get_attribute(s, "alias").to_owned(),
                             public: doc.get_attribute(s, "public") == "true",
                             origin: origin(&doc, s),
+                            deprecation,
                         });
                     } else {
-                        let id = doc.get_attribute(s, "id").to_owned();
                         r.service(s, Some(id))?;
                     }
                 }
@@ -174,6 +193,7 @@ impl Reader<'_> {
                 Value::Array(array)
             }
             "string" => Value::string(doc.text_content(p)),
+            "binary" => Value::string(self.binary(p, "unsupported parameter type \"binary\"")?),
             "" => XmlUtils::phpize(doc.text_content(p).as_bytes()),
             other => {
                 return Err(refuse(
@@ -183,6 +203,15 @@ impl Reader<'_> {
                 ));
             }
         })
+    }
+
+    /// The UTF-8 text of a `type="binary"` element (base64, as `XmlDumper`
+    /// writes strings with control characters); other bytes are refused.
+    fn binary(&self, node: NodeId, refusal: &str) -> Result<String, Error> {
+        let doc = self.doc;
+        php_value::base64::decode_strict(doc.text_content(node).trim().as_bytes())
+            .and_then(|bytes| String::from_utf8(bytes).ok())
+            .ok_or_else(|| refuse(doc, node, refusal))
     }
 
     /// `<argument>` or `<property>` children of `node`, in order.
@@ -262,10 +291,23 @@ impl Reader<'_> {
             },
             "collection" => ArgDef::Collection(self.keyed(a)?),
             "iterator" => ArgDef::Iterator(self.keyed(a)?),
+            "service_locator" => ArgDef::Locator {
+                items: self.keyed(a)?,
+                origin: origin(doc, a),
+            },
             "constant" => ArgDef::Constant(doc.text_content(a)),
+            "expression" => ArgDef::Expression {
+                expression: doc.text_content(a),
+                origin: origin(doc, a),
+            },
             "string" => {
                 string_arg(&doc.text_content(a), &self.parameters).map_err(|m| refuse(doc, a, m))?
             }
+            "binary" => string_arg(
+                &self.binary(a, "unsupported argument type=\"binary\"")?,
+                &self.parameters,
+            )
+            .map_err(|m| refuse(doc, a, m))?,
             "" => match XmlUtils::phpize(doc.text_content(a).as_bytes()) {
                 Value::String(s) => {
                     string_arg(&String::from_utf8_lossy(s.as_bytes()), &self.parameters)
@@ -273,8 +315,8 @@ impl Reader<'_> {
                 }
                 v => ArgDef::Value(v),
             },
-            // expression, binary, abstract, tagged_iterator,
-            // tagged_locator, service_locator, env_closure: refused
+            // abstract, tagged_iterator,
+            // tagged_locator, env_closure: refused
             // rather than guessed.
             other => {
                 return Err(refuse(
@@ -381,6 +423,7 @@ impl Reader<'_> {
             configurator: None,
             deprecation: None,
             tags: Vec::new(),
+            errors: Vec::new(),
         };
         if doc.has_attribute(s, "constructor") {
             def.factory = Some(FactoryDef::Static {
@@ -415,7 +458,13 @@ impl Reader<'_> {
                 }
                 Some("factory") => def.factory = Some(self.factory(c, &class)?),
                 Some("configurator") => def.configurator = Some(self.factory(c, &class)?),
-                Some("tag") => def.tags.push(self.tag_name(c)),
+                Some("tag") => {
+                    let name = self.tag_name(c);
+                    if name == "container.error" {
+                        def.errors.push(doc.get_attribute(c, "message").to_owned());
+                    }
+                    def.tags.push(name);
+                }
                 // Triggered when the service is created.
                 Some("deprecated") => {
                     def.deprecation = Some(DeprecationDef {

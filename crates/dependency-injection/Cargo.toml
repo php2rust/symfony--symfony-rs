@@ -31,6 +31,8 @@ symfony-dotenv = { path = "../dotenv" }
 # services back with its Parser; YamlFileLoader parses with it (and
 # its TaggedValue).
 symfony-yaml = { path = "../yaml" }
+# `Expression` values (`#[Autowire(expression: ...)]`, `@=`).
+symfony-expression-language = { path = "../expression-language" }
 # `recorded_classes` (feature `vectors`): class metadata recorded from PHP.
 serde_json = { version = "1.0.154", optional = true }
 
@@ -47,6 +49,10 @@ symfony-dependency-injection = { path = ".", features = ["vectors"] }
 # Replaying the vectors recorded from PHP (tests/data/*.json).
 php-value = { workspace = true, features = ["vectors"] }
 serde_json = "1.0.154"
+# Data-provider tests (`#[case]`).
+rstest = "0.26.1"
+# `date_create_immutable()` as a factory in CheckTypeDeclarationsPassTest.
+php-date = { workspace = true }
 
 [lints]
 workspace = true

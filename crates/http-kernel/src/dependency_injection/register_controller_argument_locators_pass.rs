@@ -13,6 +13,7 @@
 
 use php_value::{Key, PhpArray, Value};
 use symfony_dependency_injection::argument::BoundArgument;
+use symfony_dependency_injection::attribute::autowire;
 use symfony_dependency_injection::class_metadata::{
     ClassKind, ClassMetadata, ClassRegistry, FunctionReflector, MethodMetadata, ParameterMetadata,
     Visibility,
@@ -127,14 +128,6 @@ fn autowire_attributes<'a>(
         .iter()
         .filter(|a| attribute_is_a(registry, a.class.trim_start_matches('\\'), AUTOWIRE))
         .collect()
-}
-
-/// `$value->{$name}` of an attribute instance.
-fn property(value: &Value, name: &str) -> Value {
-    value
-        .as_object()
-        .and_then(|o| o.properties().get(&Key::from(name)).cloned())
-        .unwrap_or_default()
 }
 
 /// A controller method: its reflector and parameters.
@@ -339,7 +332,7 @@ impl RegisterControllerArgumentLocatorsPass {
                 let attribute = new_autowire_attribute(first)?;
                 let value = container
                     .get_parameter_bag()
-                    .resolve_value(&property(&attribute, "value"), &[])?;
+                    .resolve_value(&autowire::value_of(&attribute), &[])?;
 
                 let attribute_class = attribute
                     .as_object()

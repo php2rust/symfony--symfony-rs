@@ -168,6 +168,26 @@ impl YamlFileLoader {
     }
 }
 
+impl YamlFileLoader {
+    /// `parseDefinition($id, $service, $file, $defaults, true)`: the
+    /// definition returned instead of registered (`#[AutowireInline]`).
+    pub(crate) fn parse_returned_definition(
+        &self,
+        id: &str,
+        service: &Value,
+        file: &str,
+        defaults: &PhpArray,
+    ) -> Result<Option<Value>, ConfigError> {
+        Ok(self
+            .content
+            .parse_definition(&self.file, id, service, file, defaults, true, true)?
+            .map(|p| match p {
+                Parsed::Definition(d) => d.to_value(),
+                Parsed::Alias(a) => a.to_value(),
+            }))
+    }
+}
+
 /// `stream_is_local($file)`: no scheme, or `file://`.
 fn is_local(file: &str) -> bool {
     match file.find("://") {

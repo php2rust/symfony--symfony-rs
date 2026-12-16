@@ -7,9 +7,8 @@
 //! read the upstream fixture files skip, with a note, when `upstream/`
 //! is not fetched.
 //!
-//! `$container->compile()` is `support::compile()`: the default passes
-//! without the pending `ResolveAutowireInlineAttributesPass` and
-//! `AutowirePass` (nothing is autowired in these containers). The env
+//! `$container->compile()` is `support::compile()`: the default passes.
+//! The env
 //! tests that compile read env vars through `support::EnvProcessor`
 //! (`EnvVarProcessor`, with `putenv()` on its own `getenv()` table);
 //! testEnvInId builds `Fixtures/containers/container_env_in_id.php`'s
@@ -28,21 +27,15 @@
 //!   testCreateProxyWithRealServiceInstantiator, testCreateLazyProxy,
 //!   testCreateLazyProxyForInlineDefinition, testClosureProxy,
 //!   testClosureProxyWithStaticMethod, testLazyClosure;
-//! - not ported yet (they create services): testAliases, testAliasesKeepInvalidBehavior,
-//!   testCreateServiceWithIteratorArgument, testCreateServiceWithExpression, testResolveServices,
-//!   testResolveServicesWithCustomDefinitionClass, testCreateServiceWithAbstractArgument, testMerge,
-//!   testCompileWithResolveEnv, testCastEnv, testEnvAreNullable,
-//!   testEnvVarProcessorsRegisteredAfterResolvingEnvPlaceholders (the processor is a service),
-//!   testPrivateServiceUser, testServiceLocator, testUninitializedReference, testAlmostCircular,
-//!   testCaseSensitivity, testParameterWithMixedCase, testArgumentsHaveHigherPriorityThanBindings,
-//!   testUninitializedSyntheticReference, testServiceLocatorArgument, testAutoAliasing,
-//!   testDirectlyAccessingDeprecatedPublicService, testReferencingDeprecatedPublicService,
-//!   testNamedArgumentAfterCompile;
-//! - needs `AutowirePass`, not ported yet (and object creation): testAutowiring,
-//!   testEnvClosureAutowire, testEnvClosureAutowireRefreshesAcrossEnvCacheReset, testWither,
-//!   testLazyWither, testWitherWithStaticReturnType, testProxyAndInheritance;
-//! - needs `ExpressionLanguage` (and object creation): testEnvExpressionFunction,
-//!   testExpressionInFactory;
+//! - not ported yet (it creates services): testAlmostCircular;
+//! - needs `EnvClosure` objects (autowired `#[Autowire(env: ...)]` closures):
+//!   testEnvClosureAutowire, testEnvClosureAutowireRefreshesAcrossEnvCacheReset;
+//! - needs lazy proxies: testLazyWither, testProxyAndInheritance;
+//! - needs a `Definition` subclass (`CustomDefinition extends Definition`):
+//!   testResolveServicesWithCustomDefinitionClass;
+//! - needs env var processors that are services while the builder
+//!   compiles (the builder reads env vars through its `EnvVarResolver`):
+//!   testEnvVarProcessorsRegisteredAfterResolvingEnvPlaceholders;
 //! - needs a loader (and object creation): testLazyLoadedService;
 //! - needs a custom `ParameterBagInterface` (the bag is the crate's
 //!   `ParameterBag`): testDeprecateParameterThrowsWhenParameterBagIsNotInternal;
@@ -65,23 +58,31 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 
 use php_value::array::Key;
 use php_value::object::StdClass;
+use php_value::vectors::phpunit_equals;
 use php_value::{PhpArray, Value};
 use symfony_config::resource::{DirectoryResource, FileResource, ResourceInterface};
+use symfony_dependency_injection::argument::rewindable_generator::RewindableGenerator;
+use symfony_dependency_injection::argument::{
+    AbstractArgument, IteratorArgument, ServiceClosureArgument, ServiceLocatorArgument,
+};
 use symfony_dependency_injection::class_metadata::{
     AttributeMetadata, ClassKind, ClassMetadata, ClassRegistry, FunctionMetadata, Implementation,
-    MethodMetadata, Reflector,
+    MethodMetadata, ParameterMetadata, Reflector,
 };
+use symfony_dependency_injection::closure::Closure;
 use symfony_dependency_injection::compiler::{CompilerPassInterface, Pass, PassType};
 use symfony_dependency_injection::container_builder::{
     AttributeConfigurator, EnvFormat, EnvVarResolver, TrackContents,
 };
 use symfony_dependency_injection::extension::ExtensionInterface;
+use symfony_dependency_injection::service_locator::ServiceLocator;
 use symfony_dependency_injection::service_object::{ServiceObject, call_method};
 use symfony_dependency_injection::{
     Alias, ContainerBuilder, Definition, DefinitionError, Error, ErrorKind, InvalidBehavior,
     ParameterBag, Reference, Result,
 };
 use symfony_deprecation_contracts::collect;
+use symfony_expression_language::Expression;
 
 use crate::support;
 
@@ -2148,6 +2149,24 @@ fn static_method(
 
 fn create_fixtures(statics: &Arc<Statics>) -> Arc<ClassRegistry> {
     let mut registry = ClassRegistry::new();
+    add_test_file_classes(&mut registry);
+    // `Fixtures/FooWithAbstractArgument.php`: `__construct(string $baz,
+    // string $bar)`, private properties.
+    registry.add_class(
+        ClassMetadata::class(
+            "Symfony\\Component\\DependencyInjection\\Tests\\Fixtures\\FooWithAbstractArgument",
+        )
+        .with_method(MethodMetadata::public("__construct").with_parameters(vec![
+            ParameterMetadata::new("baz", Some("string")),
+            ParameterMetadata::new("bar", Some("string")),
+        ]))
+        .with_constructor(|_| {
+            Ok(ServiceObject::new(
+                "Symfony\\Component\\DependencyInjection\\Tests\\Fixtures\\FooWithAbstractArgument",
+            )
+            .into_value())
+        }),
+    );
     registry.add_class(
         ClassMetadata::class("Bar\\FooClass")
             .with_constructor(|args| Ok(bar_foo_class(args).into_value()))
@@ -2250,7 +2269,10 @@ fn create_fixtures(statics: &Arc<Statics>) -> Arc<ClassRegistry> {
                 }
                 Ok(object.into_value())
             })
-            .with_method(MethodMetadata::public("__construct")),
+            .with_method(MethodMetadata::public("__construct").with_parameters(vec![
+                ParameterMetadata::new("first", None).with_default(Value::from("")),
+                ParameterMetadata::new("second", None).with_default(Value::from("")),
+            ])),
     );
     let attempts = statics.clone();
     let attempts_static = statics.clone();
@@ -2407,8 +2429,6 @@ fn shared_builder(builder: ContainerBuilder) -> Arc<std::sync::Mutex<ContainerBu
 
 #[test]
 fn testCreateServiceWithIteratorArgument() {
-    use symfony_dependency_injection::argument::IteratorArgument;
-    use symfony_dependency_injection::argument::rewindable_generator::RewindableGenerator;
     use symfony_dependency_injection::object::downcast;
 
     let mut registry = ClassRegistry::new();
@@ -2465,8 +2485,7 @@ fn testCreateServiceWithIteratorArgument() {
 
 #[test]
 fn testServiceLocator() {
-    use symfony_dependency_injection::argument::ServiceClosureArgument;
-    use symfony_dependency_injection::service_locator::{ServiceLocator, register_classes};
+    use symfony_dependency_injection::service_locator::register_classes;
 
     let mut registry = ClassRegistry::new();
     register_classes(&mut registry);
@@ -3143,4 +3162,1090 @@ fn testCreateLazyProxyForInlineDefinition() {
     let inline = property(&foo, "arguments");
 
     assert!(instance_of(&inline, "Bar\\FooClass"));
+}
+
+#[test]
+fn testCreateServiceWithExpression() {
+    let (mut builder, _) = creating_builder();
+    builder.set_parameter("bar", "bar").unwrap();
+    builder.register("bar", Some("BarClass")).unwrap();
+    let mut argument = PhpArray::new();
+    argument.insert(
+        Key::from("foo"),
+        Expression::object("service(\"bar\").foo ~ parameter(\"bar\")"),
+    );
+    builder
+        .register("foo", Some("Bar\\FooClass"))
+        .unwrap()
+        .add_argument(Value::Array(argument));
+    let foo = get(&mut builder, "foo");
+    let arguments = property(&foo, "arguments");
+    assert_eq!(
+        s("foobar"),
+        arguments
+            .as_array()
+            .unwrap()
+            .get(&Key::from("foo"))
+            .cloned()
+            .unwrap()
+    );
+}
+
+#[test]
+fn testEnvExpressionFunction() {
+    let env = Arc::new(support::EnvProcessor::new());
+    let (mut container, _) = creating_builder();
+    container.set_env_var_resolver(env.clone());
+    container
+        .register("bar", Some("BarClass"))
+        .unwrap()
+        .set_public(true)
+        .set_property("foo", Expression::object("env(\"BAR_FOO\")"));
+    support::compile(&mut container, true).unwrap();
+
+    env.putenv("BAR_FOO=Foo value");
+
+    assert_eq!(s("Foo value"), property(&get(&mut container, "bar"), "foo"));
+}
+
+#[test]
+fn testExpressionInFactory() {
+    let mut container = ContainerBuilder::new();
+    container
+        .register("foo", Some("stdClass"))
+        .unwrap()
+        .set_public(true)
+        .set_property("bar", Reference::new("bar"));
+    container
+        .register("bar", Some("string"))
+        .unwrap()
+        .set_factory("@=arg(0) + args.get(0) + args.count()")
+        .add_argument(123);
+
+    support::compile(&mut container, false).unwrap();
+
+    assert_eq!(
+        Value::Int(247),
+        property(&get(&mut container, "foo"), "bar")
+    );
+}
+
+#[test]
+fn testResolveServices() {
+    let (mut builder, _) = creating_builder();
+    builder.register("foo", Some("Bar\\FooClass")).unwrap();
+    let foo = get(&mut builder, "foo");
+    assert_eq!(
+        foo,
+        builder
+            .resolve_services(&Reference::new("foo").into())
+            .unwrap(),
+        "->resolveServices() resolves service references to service instances"
+    );
+    let mut nested = PhpArray::new();
+    nested.insert(
+        Key::from("foo"),
+        Value::Array(PhpArray::list([s("foo"), Reference::new("foo").into()])),
+    );
+    let mut expected = PhpArray::new();
+    expected.insert(
+        Key::from("foo"),
+        Value::Array(PhpArray::list([s("foo"), foo.clone()])),
+    );
+    assert_eq!(
+        Value::Array(expected),
+        builder.resolve_services(&Value::Array(nested)).unwrap(),
+        "->resolveServices() resolves service references to service instances in nested arrays"
+    );
+    assert_eq!(
+        foo,
+        builder
+            .resolve_services(&Expression::object("service(\"foo\")"))
+            .unwrap(),
+        "->resolveServices() resolves expressions"
+    );
+}
+
+#[test]
+fn testAliases() {
+    let (mut builder, _) = creating_builder();
+    builder.register("foo", Some("stdClass")).unwrap();
+    builder.set_alias("bar", "foo").unwrap();
+    assert!(
+        builder.has_alias("bar"),
+        "->hasAlias() returns true if the alias exists"
+    );
+    assert!(
+        !builder.has_alias("foobar"),
+        "->hasAlias() returns false if the alias does not exist"
+    );
+    assert_eq!(
+        "foo",
+        builder.get_alias("bar").unwrap().to_string(),
+        "->getAlias() returns the aliased service"
+    );
+    assert!(builder.has("bar"), "->setAlias() defines a new service");
+    let bar = get(&mut builder, "bar");
+    let foo = get(&mut builder, "foo");
+    assert!(
+        bar.identical(&foo),
+        "->setAlias() creates a service that is an alias to another one"
+    );
+
+    let e = builder.set_alias("foobar", "foobar").unwrap_err();
+    assert_message(
+        &e,
+        "InvalidArgumentException",
+        "An alias cannot reference itself, got a circular reference on \"foobar\".",
+    );
+
+    let e = builder.get_alias("foobar").unwrap_err();
+    assert_message(
+        &e,
+        "InvalidArgumentException",
+        "The service alias \"foobar\" does not exist.",
+    );
+}
+
+#[test]
+fn testAliasesKeepInvalidBehavior() {
+    let (mut builder, _) = creating_builder();
+
+    let aliased = Definition::with_class("stdClass");
+    aliased
+        .add_method_call(
+            "setBar",
+            PhpArray::list([Reference::with_behavior("bar", InvalidBehavior::Ignore).into()]),
+            false,
+        )
+        .unwrap();
+    builder.set_definition("aliased", aliased).unwrap();
+    builder.set_alias("alias", "aliased").unwrap();
+
+    assert!(phpunit_equals(&std_class(), &get(&mut builder, "alias")));
+}
+
+#[test]
+fn testCreateServiceWithAbstractArgument() {
+    let (mut builder, _) = creating_builder();
+    builder
+        .register(
+            "foo",
+            Some(
+                "Symfony\\Component\\DependencyInjection\\Tests\\Fixtures\\FooWithAbstractArgument",
+            ),
+        )
+        .unwrap()
+        .set_argument(
+            "$baz",
+            AbstractArgument::new("should be defined by Pass").to_value(),
+        )
+        .set_public(true);
+
+    support::compile(&mut builder, false).unwrap();
+
+    let e = get_err(&mut builder, "foo");
+    assert_message(
+        &e,
+        "Symfony\\Component\\DependencyInjection\\Exception\\RuntimeException",
+        "Argument \"$baz\" of service \"foo\" is abstract: should be defined by Pass.",
+    );
+}
+
+#[test]
+fn testCompileWithResolveEnv() {
+    let env = Arc::new(support::EnvProcessor::new());
+    env.putenv("DUMMY_ENV_VAR=du%%y");
+    env.set_server("DUMMY_SERVER_VAR", "ABC");
+    env.set_server("HTTP_DUMMY_VAR", "DEF");
+
+    let (mut container, _) = creating_builder();
+    container.set_env_var_resolver(env);
+    container.set_parameter("env(FOO)", "Foo").unwrap();
+    container
+        .set_parameter("env(DUMMY_ENV_VAR)", "GHI")
+        .unwrap();
+    container
+        .set_parameter(
+            "bar",
+            "%% %env(DUMMY_ENV_VAR)% %env(DUMMY_SERVER_VAR)% %env(HTTP_DUMMY_VAR)%",
+        )
+        .unwrap();
+    container.set_parameter("foo", "%env(FOO)%").unwrap();
+    container.set_parameter("baz", "%foo%").unwrap();
+    container.set_parameter("qux", "%%quux%%").unwrap();
+    container
+        .set_parameter("env(HTTP_DUMMY_VAR)", "123")
+        .unwrap();
+    container
+        .register("teatime", Some("stdClass"))
+        .unwrap()
+        .set_property("foo", "%env(DUMMY_ENV_VAR)%")
+        .set_public(true);
+    support::compile(&mut container, true).unwrap();
+
+    assert!(s("% du%%y ABC 123").identical(&container.get_parameter("bar").unwrap()));
+    assert!(s("Foo").identical(&container.get_parameter("baz").unwrap()));
+    assert!(s("du%%y").identical(&property(&get(&mut container, "teatime"), "foo")));
+}
+
+#[test]
+fn testCastEnv() {
+    let (mut container, _) = creating_builder();
+    container.set_env_var_resolver(Arc::new(support::EnvProcessor::new()));
+    container.set_parameter("env(FAKE)", "123").unwrap();
+
+    let mut properties = PhpArray::new();
+    properties.insert("fake", s("%env(int:FAKE)%"));
+    container
+        .register("foo", Some("stdClass"))
+        .unwrap()
+        .set_public(true)
+        .set_properties(properties);
+
+    support::compile(&mut container, true).unwrap();
+
+    assert!(Value::Int(123).identical(&property(&get(&mut container, "foo"), "fake")));
+}
+
+#[test]
+fn testEnvAreNullable() {
+    let (mut container, _) = creating_builder();
+    container.set_env_var_resolver(Arc::new(support::EnvProcessor::new()));
+    container.set_parameter("env(FAKE)", Value::Null).unwrap();
+
+    let mut properties = PhpArray::new();
+    properties.insert("fake", s("%env(resolve:FAKE)%"));
+    container
+        .register("foo", Some("stdClass"))
+        .unwrap()
+        .set_public(true)
+        .set_properties(properties);
+
+    support::compile(&mut container, true).unwrap();
+
+    assert_eq!(Value::Null, property(&get(&mut container, "foo"), "fake"));
+}
+
+#[test]
+fn testPrivateServiceUser() {
+    let foo_definition = Definition::with_class("BarClass");
+    let foo_user_definition = Definition::with_class("BarUserClass");
+    foo_user_definition.set_arguments(PhpArray::list([Reference::new("bar").into()]));
+    let (mut container, _) = creating_builder();
+    container.set_resource_tracking(false);
+
+    foo_user_definition.set_public(true);
+    container
+        .add_definitions([
+            ("bar".to_string(), foo_definition),
+            ("bar_user".to_string(), foo_user_definition.clone()),
+            ("bar_user2".to_string(), foo_user_definition),
+        ])
+        .unwrap();
+
+    support::compile(&mut container, false).unwrap();
+    assert_eq!(None, container.get("bar", InvalidBehavior::Null).unwrap());
+    let bar = property(&get(&mut container, "bar_user"), "bar");
+    assert!(instance_of(&bar, "BarClass"));
+
+    // Ensure that accessing a public service with a shared private service
+    // does not make the private service available.
+    assert_eq!(None, container.get("bar", InvalidBehavior::Null).unwrap());
+
+    // Ensure the private service is still shared.
+    let bar2 = property(&get(&mut container, "bar_user2"), "bar");
+    assert!(bar.identical(&bar2));
+}
+
+const FIXTURES_NS: &str = "Symfony\\Component\\DependencyInjection\\Tests\\Fixtures\\";
+
+fn tests_class(name: &str) -> String {
+    format!("{TESTS_NS}{name}")
+}
+
+fn fixtures_class(name: &str) -> String {
+    format!("{FIXTURES_NS}{name}")
+}
+
+/// The classes the test file declares (`A`, `B`, `X`, `C`, `D`)
+/// and `Fixtures/CaseSensitiveClass.php`,
+/// `Fixtures/SimilarArgumentsDummy.php`.
+fn add_test_file_classes(registry: &mut ClassRegistry) {
+    let simple = |class: String| {
+        let owned = class.clone();
+        ClassMetadata::class(&class)
+            .with_constructor(move |_| Ok(ServiceObject::new(owned.as_str()).into_value()))
+    };
+    registry.add_class(simple(tests_class("A")));
+    let b = tests_class("B");
+    registry.add_class(
+        ClassMetadata::class(&b)
+            .with_method(
+                MethodMetadata::public("__construct")
+                    .with_parameters(vec![ParameterMetadata::new("a", Some(&tests_class("A")))]),
+            )
+            .with_constructor(move |_| Ok(ServiceObject::new(b.as_str()).into_value())),
+    );
+    let x = tests_class("X");
+    registry.add_class(ClassMetadata::interface(&x));
+    registry.add_class(simple(tests_class("C")).with_interfaces(&[&x]));
+    registry.add_class(simple(tests_class("D")).with_interfaces(&[&x]));
+    let case_sensitive = fixtures_class("CaseSensitiveClass");
+    registry.add_class(
+        ClassMetadata::class(&case_sensitive)
+            .with_method(MethodMetadata::public("__construct").with_parameters(vec![
+                ParameterMetadata::new("identifier", None).with_default(Value::Null),
+            ]))
+            .with_constructor(move |args| {
+                Ok(ServiceObject::new(case_sensitive.as_str())
+                    .with_property(
+                        "identifier",
+                        args.values().next().cloned().unwrap_or_default(),
+                    )
+                    .into_value())
+            }),
+    );
+    let dummy = fixtures_class("SimilarArgumentsDummy");
+    let case_sensitive = fixtures_class("CaseSensitiveClass");
+    registry.add_class(
+        ClassMetadata::class(&dummy)
+            .with_method(MethodMetadata::public("__construct").with_parameters(vec![
+                ParameterMetadata::new("class1", Some(&case_sensitive)),
+                ParameterMetadata::new("token", None),
+                ParameterMetadata::new("class2", Some(&case_sensitive)),
+            ]))
+            .with_constructor(move |args| {
+                let mut values = args.values().cloned();
+                let class1 = values.next().unwrap_or_default();
+                let _token = values.next();
+                let class2 = values.next().unwrap_or_default();
+                Ok(ServiceObject::new(dummy.as_str())
+                    .with_property("class1", class1)
+                    .with_property("class2", class2)
+                    .into_value())
+            }),
+    );
+}
+
+fn parameter_names(container: &ContainerBuilder) -> Value {
+    Value::Array(container.get_parameter_bag().all().clone())
+}
+
+#[test]
+fn testMerge() {
+    let mut container = ContainerBuilder::with_parameter_bag(
+        ParameterBag::new(&php_value::php_array!["bar" => "foo"]).unwrap(),
+    );
+    container.set_resource_tracking(false);
+    let config = ContainerBuilder::with_parameter_bag(
+        ParameterBag::new(&php_value::php_array!["foo" => "bar"]).unwrap(),
+    );
+    container.merge(&config).unwrap();
+    assert!(
+        phpunit_equals(
+            &Value::Array(php_value::php_array!["bar" => "foo", "foo" => "bar"]),
+            &parameter_names(&container)
+        ),
+        "->merge() merges current parameters with the loaded ones"
+    );
+
+    let mut container = ContainerBuilder::with_parameter_bag(
+        ParameterBag::new(&php_value::php_array!["bar" => "foo"]).unwrap(),
+    );
+    container.set_resource_tracking(false);
+    let config = ContainerBuilder::with_parameter_bag(
+        ParameterBag::new(&php_value::php_array!["foo" => "%bar%"]).unwrap(),
+    );
+    container.merge(&config).unwrap();
+    support::compile(&mut container, false).unwrap();
+    assert!(
+        phpunit_equals(
+            &Value::Array(php_value::php_array!["bar" => "foo", "foo" => "foo"]),
+            &parameter_names(&container)
+        ),
+        "->merge() evaluates the values of the parameters towards already defined ones"
+    );
+
+    let mut container = ContainerBuilder::with_parameter_bag(
+        ParameterBag::new(&php_value::php_array!["bar" => "foo"]).unwrap(),
+    );
+    container.set_resource_tracking(false);
+    let config = ContainerBuilder::with_parameter_bag(
+        ParameterBag::new(&php_value::php_array!["foo" => "%bar%", "baz" => "%foo%"]).unwrap(),
+    );
+    container.merge(&config).unwrap();
+    support::compile(&mut container, false).unwrap();
+    assert!(
+        phpunit_equals(
+            &Value::Array(php_value::php_array!["bar" => "foo", "foo" => "foo", "baz" => "foo"]),
+            &parameter_names(&container)
+        ),
+        "->merge() evaluates the values of the parameters towards already defined ones"
+    );
+
+    let mut container = ContainerBuilder::new();
+    container.set_resource_tracking(false);
+    container.register("foo", Some("Bar\\FooClass")).unwrap();
+    container.register("bar", Some("BarClass")).unwrap();
+    let mut config = ContainerBuilder::new();
+    config
+        .set_definition("baz", Definition::with_class("BazClass"))
+        .unwrap();
+    config.set_alias("alias_for_foo", "foo").unwrap();
+    container.merge(&config).unwrap();
+    assert_eq!(
+        vec!["service_container", "foo", "bar", "baz"],
+        keys(container.get_definitions()),
+        "->merge() merges definitions already defined ones"
+    );
+
+    let aliases = container.get_aliases();
+    assert!(aliases.contains_key("alias_for_foo"));
+    assert_eq!("foo", aliases.get("alias_for_foo").unwrap().to_string());
+
+    let mut container = ContainerBuilder::new();
+    container.set_resource_tracking(false);
+    container.register("foo", Some("Bar\\FooClass")).unwrap();
+    config
+        .set_definition("foo", Definition::with_class("BazClass"))
+        .unwrap();
+    container.merge(&config).unwrap();
+    assert_eq!(
+        Some("BazClass".to_string()),
+        container.get_definition("foo").unwrap().class(),
+        "->merge() overrides already defined services"
+    );
+
+    let mut container = ContainerBuilder::new();
+    let bag = ParameterBag::env_placeholder(&PhpArray::new()).unwrap();
+    bag.get("env(Foo)").unwrap();
+    let bar = bag.get("env(Bar)").unwrap();
+    let mut config = ContainerBuilder::with_parameter_bag(bag);
+    assert!(
+        Value::Array(PhpArray::list([s("%env(Bar)%")])).identical(
+            &config
+                .resolve_env_placeholders(
+                    Value::Array(PhpArray::list([bar])),
+                    &EnvFormat::Placeholder,
+                    None
+                )
+                .unwrap()
+        )
+    );
+    container.merge(&config).unwrap();
+    // assertEquals() on keyed arrays: the order of the keys is not compared.
+    let counters: HashMap<String, i64> = container
+        .get_env_counters()
+        .iter()
+        .map(|(k, v)| (k.to_string(), *v))
+        .collect();
+    assert_eq!(
+        HashMap::from([("Foo".to_string(), 0), ("Bar".to_string(), 1)]),
+        counters
+    );
+
+    let mut container = ContainerBuilder::new();
+    let mut config = ContainerBuilder::new();
+    let child_def_a = container.register_for_autoconfiguration("AInterface");
+    let child_def_b = config.register_for_autoconfiguration("BInterface");
+    container.merge(&config).unwrap();
+    let instanceof = container.get_autoconfigured_instanceof();
+    assert_eq!(vec!["AInterface", "BInterface"], keys(instanceof));
+    assert!(instanceof.get("AInterface").unwrap().ptr_eq(&child_def_a));
+    assert!(instanceof.get("BInterface").unwrap().ptr_eq(&child_def_b));
+}
+
+#[test]
+fn testCaseSensitivity() {
+    let (mut container, _) = creating_builder();
+    container
+        .register("foo", Some("stdClass"))
+        .unwrap()
+        .set_public(true);
+    container
+        .register("Foo", Some("stdClass"))
+        .unwrap()
+        .set_property("foo", Reference::new("foo"));
+    container
+        .register("fOO", Some("stdClass"))
+        .unwrap()
+        .set_property("Foo", Reference::new("Foo"))
+        .set_public(true);
+
+    assert_eq!(
+        vec!["service_container", "foo", "Foo", "fOO"],
+        container.get_service_ids()
+    );
+
+    support::compile(&mut container, false).unwrap();
+
+    let foo = get(&mut container, "foo");
+    let mixed_case = get(&mut container, "fOO");
+    assert!(
+        !foo.identical(&mixed_case),
+        "->get() returns the service for the given id, case-sensitively"
+    );
+    assert!(
+        property(&property(&mixed_case, "Foo"), "foo").identical(&foo),
+        "->get() returns the service for the given id, case-sensitively"
+    );
+}
+
+#[test]
+fn testParameterWithMixedCase() {
+    let mut container = ContainerBuilder::with_parameter_bag(
+        ParameterBag::new(&php_value::php_array!["foo" => "bar", "FOO" => "BAR"]).unwrap(),
+    );
+    container.set_class_registry(create_fixtures(&Arc::new(Statics::default())));
+    container
+        .register("foo", Some("stdClass"))
+        .unwrap()
+        .set_public(true)
+        .set_property("foo", "%FOO%");
+
+    support::compile(&mut container, false).unwrap();
+
+    assert!(s("BAR").identical(&property(&get(&mut container, "foo"), "foo")));
+}
+
+#[test]
+fn testArgumentsHaveHigherPriorityThanBindings() {
+    let (mut container, _) = creating_builder();
+    let case_sensitive = fixtures_class("CaseSensitiveClass");
+    container
+        .register("class.via.bindings", Some(&case_sensitive))
+        .unwrap()
+        .set_arguments(PhpArray::list([s("via-bindings")]));
+    container
+        .register("class.via.argument", Some(&case_sensitive))
+        .unwrap()
+        .set_arguments(PhpArray::list([s("via-argument")]));
+    let mut bindings = PhpArray::new();
+    bindings.insert(
+        case_sensitive.as_str(),
+        Reference::new("class.via.bindings").into(),
+    );
+    bindings.insert("$token", s("1234"));
+    let mut arguments = PhpArray::new();
+    arguments.insert("$class1", Reference::new("class.via.argument").into());
+    container
+        .register("foo", Some(&fixtures_class("SimilarArgumentsDummy")))
+        .unwrap()
+        .set_public(true)
+        .set_bindings(&bindings)
+        .set_arguments(arguments);
+
+    assert_eq!(
+        vec![
+            "service_container",
+            "class.via.bindings",
+            "class.via.argument",
+            "foo"
+        ],
+        container.get_service_ids()
+    );
+
+    support::compile(&mut container, false).unwrap();
+
+    let foo = get(&mut container, "foo");
+    assert!(s("via-argument").identical(&property(&property(&foo, "class1"), "identifier")));
+    assert!(s("via-bindings").identical(&property(&property(&foo, "class2"), "identifier")));
+}
+
+fn deprecation_messages<T>(f: impl FnOnce() -> T) -> (T, Vec<String>) {
+    let (result, deprecations) = collect(f);
+    let messages = deprecations
+        .iter()
+        .map(|d| String::from_utf8_lossy(&d.message).into_owned())
+        .collect();
+    (result, messages)
+}
+
+#[test]
+fn testDirectlyAccessingDeprecatedPublicService() {
+    let (mut container, _) = creating_builder();
+    container
+        .register(&tests_class("A"), None)
+        .unwrap()
+        .set_public(true)
+        .add_tag(
+            "container.private",
+            php_value::php_array!["package" => "foo/bar", "version" => "3.8"],
+        );
+
+    support::compile(&mut container, false).unwrap();
+
+    let (result, messages) =
+        deprecation_messages(|| container.get(&tests_class("A"), InvalidBehavior::Exception));
+    result.unwrap();
+    assert!(messages.contains(
+        &"Since foo/bar 3.8: Accessing the \"Symfony\\Component\\DependencyInjection\\Tests\\A\" service directly from the container is deprecated, use dependency injection instead.".to_string()
+    ));
+}
+
+#[test]
+fn testReferencingDeprecatedPublicService() {
+    let (mut container, _) = creating_builder();
+    container
+        .register(&tests_class("A"), None)
+        .unwrap()
+        .set_public(true)
+        .add_tag(
+            "container.private",
+            php_value::php_array!["package" => "foo/bar", "version" => "3.8"],
+        );
+    container
+        .register(&tests_class("B"), None)
+        .unwrap()
+        .set_public(true)
+        .add_argument(Reference::new(tests_class("A")));
+
+    support::compile(&mut container, false).unwrap();
+
+    // No deprecation should be triggered.
+    let (result, messages) =
+        deprecation_messages(|| container.get(&tests_class("B"), InvalidBehavior::Exception));
+    result.unwrap();
+    assert_eq!(Vec::<String>::new(), messages);
+}
+
+#[test]
+fn testNamedArgumentAfterCompile() {
+    let (mut container, _) = creating_builder();
+    let mut arguments = PhpArray::new();
+    arguments.insert("$second", Value::Int(2));
+    container
+        .register(&tests_class("E"), None)
+        .unwrap()
+        .set_public(true)
+        .set_arguments(arguments);
+
+    support::compile(&mut container, false).unwrap();
+
+    let e = get(&mut container, &tests_class("E"));
+
+    assert!(s("").identical(&property(&e, "first")));
+    assert!(Value::Int(2).identical(&property(&e, "second")));
+}
+
+#[test]
+fn testAutoAliasing() {
+    let (mut container, _) = creating_builder();
+    container.register(&tests_class("C"), None).unwrap();
+    container.register(&tests_class("D"), None).unwrap();
+
+    container
+        .set_parameter("foo", tests_class("D").as_str())
+        .unwrap();
+
+    let definition = Definition::with_class(&tests_class("X"));
+    definition.set_public(true);
+    definition.add_tag("auto_alias", php_value::php_array!["format" => "%foo%"]);
+    container
+        .set_definition(&tests_class("X"), definition)
+        .unwrap();
+
+    support::compile(&mut container, false).unwrap();
+
+    assert!(instance_of(
+        &get(&mut container, &tests_class("X")),
+        &tests_class("D")
+    ));
+}
+
+fn shared_get(container: &std::sync::Mutex<ContainerBuilder>, id: &str) -> Value {
+    symfony_dependency_injection::ContainerInterface::get(container, id, InvalidBehavior::Exception)
+        .unwrap()
+        .unwrap()
+}
+
+fn locator_get(locator: &Value, id: &str) -> Result<Value> {
+    locator
+        .as_object()
+        .and_then(|o| o.downcast_ref::<ServiceLocator>())
+        .unwrap()
+        .get(id)
+}
+
+fn call_closure(closure: &Value) -> Value {
+    Closure::from_value(closure).unwrap().invoke(&[]).unwrap()
+}
+
+/// `iterator_to_array($iterator)`.
+fn iterator_to_array(iterator: &Value) -> PhpArray {
+    let generator = iterator
+        .as_object()
+        .and_then(|o| o.downcast_ref::<RewindableGenerator>())
+        .unwrap();
+    let mut array = PhpArray::new();
+    for pair in generator.get_iterator() {
+        let (key, value) = pair.unwrap();
+        array.insert(Key::from_value(&key).unwrap(), value);
+    }
+    array
+}
+
+/// `Fixtures/containers/container_uninitialized_ref.php`.
+fn container_uninitialized_ref() -> ContainerBuilder {
+    let uninitialized = |id: &str| -> Value {
+        Reference::with_behavior(id, InvalidBehavior::IgnoreUninitialized).into()
+    };
+    let mut container = ContainerBuilder::new();
+    container
+        .register("foo1", Some("stdClass"))
+        .unwrap()
+        .set_public(true);
+    container.register("foo2", Some("stdClass")).unwrap();
+    container.register("foo3", Some("stdClass")).unwrap();
+    container
+        .register("baz", Some("stdClass"))
+        .unwrap()
+        .set_property("foo3", Reference::new("foo3"))
+        .set_public(true);
+    let mut iter = PhpArray::new();
+    iter.insert("foo1", uninitialized("foo1"));
+    iter.insert("foo2", uninitialized("foo2"));
+    iter.insert("foo3", uninitialized("foo3"));
+    container
+        .register("bar", Some("stdClass"))
+        .unwrap()
+        .set_property("foo1", uninitialized("foo1"))
+        .set_property("foo2", uninitialized("foo2"))
+        .set_property("foo3", uninitialized("foo3"))
+        .set_property(
+            "closures",
+            PhpArray::list(
+                ["foo1", "foo2", "foo3"]
+                    .map(|id| ServiceClosureArgument::new(uninitialized(id)).to_value()),
+            ),
+        )
+        .set_property("iter", IteratorArgument::new(iter).to_value())
+        .set_public(true);
+    container
+}
+
+#[test]
+fn testUninitializedReference() {
+    let mut container = container_uninitialized_ref();
+    support::compile(&mut container, false).unwrap();
+    let container = shared_builder(container);
+
+    let bar = shared_get(&container, "bar");
+
+    assert_eq!(Value::Null, property(&bar, "foo1"));
+    assert_eq!(Value::Null, property(&bar, "foo2"));
+    assert_eq!(Value::Null, property(&bar, "foo3"));
+    let closures = property(&bar, "closures");
+    let closure = |i: i64| {
+        closures
+            .as_array()
+            .unwrap()
+            .get(&Key::Int(i))
+            .cloned()
+            .unwrap()
+    };
+    assert_eq!(Value::Null, call_closure(&closure(0)));
+    assert_eq!(Value::Null, call_closure(&closure(1)));
+    assert_eq!(Value::Null, call_closure(&closure(2)));
+    assert_eq!(PhpArray::new(), iterator_to_array(&property(&bar, "iter")));
+
+    let mut container = container_uninitialized_ref();
+    support::compile(&mut container, false).unwrap();
+    let container = shared_builder(container);
+
+    shared_get(&container, "foo1");
+    shared_get(&container, "baz");
+
+    let bar = shared_get(&container, "bar");
+
+    assert!(phpunit_equals(&std_class(), &property(&bar, "foo1")));
+    assert_eq!(Value::Null, property(&bar, "foo2"));
+    assert!(phpunit_equals(&std_class(), &property(&bar, "foo3")));
+    let closures = property(&bar, "closures");
+    let closure = |i: i64| {
+        closures
+            .as_array()
+            .unwrap()
+            .get(&Key::Int(i))
+            .cloned()
+            .unwrap()
+    };
+    assert!(phpunit_equals(&std_class(), &call_closure(&closure(0))));
+    assert_eq!(Value::Null, call_closure(&closure(1)));
+    assert!(phpunit_equals(&std_class(), &call_closure(&closure(2))));
+    let mut expected = PhpArray::new();
+    expected.insert("foo1", std_class());
+    expected.insert("foo3", std_class());
+    assert!(phpunit_equals(
+        &Value::Array(expected),
+        &Value::Array(iterator_to_array(&property(&bar, "iter")))
+    ));
+}
+
+#[test]
+fn testUninitializedSyntheticReference() {
+    let mut container = ContainerBuilder::new();
+    container
+        .register("foo", Some("stdClass"))
+        .unwrap()
+        .set_public(true)
+        .set_synthetic(true);
+    container
+        .register("bar", Some("stdClass"))
+        .unwrap()
+        .set_public(true)
+        .set_shared(false)
+        .set_property(
+            "foo",
+            Reference::with_behavior("foo", InvalidBehavior::IgnoreUninitialized),
+        );
+
+    support::compile(&mut container, false).unwrap();
+
+    let mut expected = PhpArray::new();
+    expected.insert("foo", Value::Null);
+    assert!(phpunit_equals(
+        &StdClass::object(expected),
+        &get(&mut container, "bar")
+    ));
+
+    let foo = StdClass::object(PhpArray::list([Value::Int(123)]));
+    container.set("foo", Some(foo.clone())).unwrap();
+    let mut expected = PhpArray::new();
+    expected.insert("foo", foo);
+    assert!(phpunit_equals(
+        &StdClass::object(expected),
+        &get(&mut container, "bar")
+    ));
+}
+
+/// `Fixtures/containers/container_service_locator_argument.php`.
+fn container_service_locator_argument() -> ContainerBuilder {
+    let mut registry = ClassRegistry::new();
+    symfony_dependency_injection::service_locator::register_classes(&mut registry);
+    let mut container = ContainerBuilder::new();
+    container.set_class_registry(Arc::new(registry));
+    container
+        .register("foo1", Some("stdClass"))
+        .unwrap()
+        .set_public(true);
+    container.register("foo2", Some("stdClass")).unwrap();
+    container
+        .register("foo3", Some("stdClass"))
+        .unwrap()
+        .set_shared(false);
+    container
+        .register("foo4", Some("stdClass"))
+        .unwrap()
+        .add_error(DefinitionError::Text("BOOM".to_string()));
+    container
+        .register("foo5", Some("stdClass"))
+        .unwrap()
+        .set_public(true)
+        .set_synthetic(true);
+    let mut locator = PhpArray::new();
+    locator.insert("foo1", Reference::new("foo1").into());
+    locator.insert("foo2", Reference::new("foo2").into());
+    locator.insert("foo3", Reference::new("foo3").into());
+    locator.insert(
+        "foo4",
+        Reference::with_behavior("foo4", InvalidBehavior::RuntimeException).into(),
+    );
+    locator.insert(
+        "foo5",
+        Reference::with_behavior("foo5", InvalidBehavior::IgnoreUninitialized).into(),
+    );
+    container
+        .register("bar", Some("stdClass"))
+        .unwrap()
+        .set_property("locator", ServiceLocatorArgument::new(locator).to_value())
+        .set_public(true);
+    container
+}
+
+#[test]
+fn testServiceLocatorArgument() {
+    let mut container = container_service_locator_argument();
+    support::compile(&mut container, false).unwrap();
+    let container = shared_builder(container);
+
+    let locator = property(&shared_get(&container, "bar"), "locator");
+
+    assert!(instance_of(
+        &locator,
+        "Symfony\\Component\\DependencyInjection\\ServiceLocator"
+    ));
+    assert!(shared_get(&container, "foo1").identical(&locator_get(&locator, "foo1").unwrap()));
+    assert!(phpunit_equals(
+        &std_class(),
+        &locator_get(&locator, "foo2").unwrap()
+    ));
+    assert!(
+        locator_get(&locator, "foo2")
+            .unwrap()
+            .identical(&locator_get(&locator, "foo2").unwrap())
+    );
+    assert!(phpunit_equals(
+        &std_class(),
+        &locator_get(&locator, "foo3").unwrap()
+    ));
+    assert!(
+        !locator_get(&locator, "foo3")
+            .unwrap()
+            .identical(&locator_get(&locator, "foo3").unwrap())
+    );
+
+    let e = locator_get(&locator, "foo4").unwrap_err();
+    assert!(
+        e.instance_of("RuntimeException"),
+        "RuntimeException expected."
+    );
+    assert_eq!("BOOM", e.message());
+
+    assert_eq!(Value::Null, locator_get(&locator, "foo5").unwrap());
+
+    let foo5 = std_class();
+    symfony_dependency_injection::ContainerInterface::set(&*container, "foo5", Some(foo5.clone()))
+        .unwrap();
+    assert!(foo5.identical(&locator_get(&locator, "foo5").unwrap()));
+}
+
+const COMPILER_FOO: &str = "Symfony\\Component\\DependencyInjection\\Tests\\Compiler\\Foo";
+
+/// `#[Required]` on a method.
+fn required(mut method: MethodMetadata) -> MethodMetadata {
+    method.attributes.push(AttributeMetadata {
+        class: "Symfony\\Contracts\\Service\\Attribute\\Required".to_owned(),
+        arguments: PhpArray::new(),
+    });
+    method
+}
+
+/// `Tests\Compiler\Foo`, `Tests\Compiler\Wither` (`autowiring_classes.php`:
+/// `setFoo()`, and `withFoo1()` returning `withFoo2()`, a clone with
+/// `$foo`) and `Fixtures\WitherStaticReturnType` (`withFoo()`, a clone,
+/// and `setFoo()`, `@return $this`), with the classes of the test file.
+fn wither_classes() -> Arc<ClassRegistry> {
+    fn wither(class: &'static str, foo: Value) -> Value {
+        let with_foo = move |_: &ServiceObject, arguments: &[Value]| {
+            Ok(wither(
+                class,
+                arguments.first().cloned().unwrap_or_default(),
+            ))
+        };
+        let object = ServiceObject::new(class).with_property("foo", foo);
+        if class.ends_with("StaticReturnType") {
+            object
+                .method("withFoo", with_foo)
+                .method("setFoo", |this, arguments| {
+                    this.set_property("foo", arguments.first().cloned().unwrap_or_default());
+                    Ok(Value::Null)
+                })
+                .into_value()
+        } else {
+            object
+                .method("setFoo", |_, _| Ok(Value::Null))
+                .method("withFoo1", with_foo)
+                .method("withFoo2", with_foo)
+                .into_value()
+        }
+    }
+    const WITHER: &str = "Symfony\\Component\\DependencyInjection\\Tests\\Compiler\\Wither";
+    const WITHER_STATIC: &str =
+        "Symfony\\Component\\DependencyInjection\\Tests\\Fixtures\\WitherStaticReturnType";
+    let foo_parameter = || vec![ParameterMetadata::new("foo", Some(COMPILER_FOO))];
+    let mut registry = ClassRegistry::new();
+    add_test_file_classes(&mut registry);
+    let mut set_foo_this = required(
+        MethodMetadata::public("setFoo")
+            .with_parameters(foo_parameter())
+            .with_return_type("static"),
+    );
+    set_foo_this.doc_comment = Some("/**\n     * @return $this\n     */".to_owned());
+    registry
+        .add_class(
+            ClassMetadata::class(COMPILER_FOO)
+                .with_constructor(|_| Ok(ServiceObject::new(COMPILER_FOO).into_value())),
+        )
+        .add_class(
+            ClassMetadata::class(WITHER)
+                .with_method(required(
+                    MethodMetadata::public("setFoo").with_parameters(foo_parameter()),
+                ))
+                .with_method(required(
+                    MethodMetadata::public("withFoo1")
+                        .with_parameters(foo_parameter())
+                        .with_return_type("static"),
+                ))
+                .with_method(required(
+                    MethodMetadata::public("withFoo2")
+                        .with_parameters(foo_parameter())
+                        .with_return_type("static"),
+                ))
+                .with_constructor(|_| Ok(wither(WITHER, Value::Null))),
+        )
+        .add_class(
+            ClassMetadata::class(WITHER_STATIC)
+                .with_method(required(
+                    MethodMetadata::public("withFoo")
+                        .with_parameters(foo_parameter())
+                        .with_return_type("static"),
+                ))
+                .with_method(set_foo_this)
+                .with_constructor(|_| Ok(wither(WITHER_STATIC, Value::Null))),
+        );
+    Arc::new(registry)
+}
+
+#[test]
+fn testAutowiring() {
+    let mut container = ContainerBuilder::new();
+    container.set_class_registry(wither_classes());
+
+    container
+        .register(&tests_class("A"), None)
+        .unwrap()
+        .set_public(true);
+    let b_definition = container.register("b", Some(&tests_class("B"))).unwrap();
+    b_definition.set_autowired(true);
+    b_definition.set_public(true);
+
+    container.compile(false).unwrap();
+
+    let argument = container.get_definition("b").unwrap().argument(0).unwrap();
+    assert_eq!(
+        tests_class("A"),
+        Reference::from_value(&argument).unwrap().id()
+    );
+}
+
+/// `testWither()` and `testWitherWithStaticReturnType()`.
+fn assert_wither(class: &str) {
+    let mut container = ContainerBuilder::new();
+    container.set_class_registry(wither_classes());
+    container.register(COMPILER_FOO, None).unwrap();
+
+    container
+        .register("wither", Some(class))
+        .unwrap()
+        .set_public(true)
+        .set_autowired(true);
+
+    container.compile(false).unwrap();
+
+    let wither = get(&mut container, "wither");
+    assert!(instance_of(&property(&wither, "foo"), COMPILER_FOO));
+}
+
+#[test]
+fn testWither() {
+    assert_wither("Symfony\\Component\\DependencyInjection\\Tests\\Compiler\\Wither");
+}
+
+#[test]
+fn testWitherWithStaticReturnType() {
+    assert_wither(
+        "Symfony\\Component\\DependencyInjection\\Tests\\Fixtures\\WitherStaticReturnType",
+    );
 }

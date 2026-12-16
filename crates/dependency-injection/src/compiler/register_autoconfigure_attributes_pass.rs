@@ -544,7 +544,7 @@ fn parse_callable(callable: &Value, parameter: &str, id: &str, file: &str) -> Re
                     "Using expressions in \"{parameter}\" for the \"{id}\" service is not supported in \"{file}\"."
                 )));
             }
-            return Err(expression_unsupported());
+            return Ok(callable.clone());
         }
 
         if let Some(rest) = s.strip_prefix('@') {
@@ -587,12 +587,6 @@ fn parse_callable(callable: &Value, parameter: &str, id: &str, file: &str) -> Re
     )))
 }
 
-fn expression_unsupported() -> Error {
-    Error::logic(
-        "The \"@=\" expression syntax cannot be used without the ExpressionLanguage component. Try running \"composer require symfony/expression-language\".",
-    )
-}
-
 /// `resolveServices($value, $file)` for values without YAML tags.
 fn resolve_services(value: &Value) -> Result<Value> {
     match value {
@@ -603,7 +597,9 @@ fn resolve_services(value: &Value) -> Result<Value> {
             }
             Ok(Value::Array(resolved))
         }
-        Value::String(s) if s.as_bytes().starts_with(b"@=") => Err(expression_unsupported()),
+        Value::String(s) if s.as_bytes().starts_with(b"@=") => Ok(
+            symfony_expression_language::Expression::object(&s.as_bytes()[2..]),
+        ),
         Value::String(s) if s.as_bytes().starts_with(b"@") => {
             let s = s.to_string_lossy().into_owned();
             if let Some(rest) = s.strip_prefix("@>") {

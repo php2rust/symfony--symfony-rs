@@ -6,21 +6,10 @@
 //! `Container`, the function `strlen()`) are class
 //! metadata, with their types as PHP prints them.
 //!
-//! Pending, by reason:
-//!
-//! - end with `$container->get()`, which creates a service:
-//!   testProcessRegisterWithClassName, testProcessVariadicSuccess,
-//!   testProcessSuccessWhenNotUsingOptionalArgument,
-//!   testProcessSuccessWhenUsingOptionalArgumentWithGoodType,
-//!   testProcessSuccessWhenPassingNullToOptional, testProcessSuccessScalarType,
-//!   testProcessSuccessOnPassingBadScalarType,
-//!   testProcessSuccessPassingBadScalarTypeOptionalArgument,
-//!   testProcessSuccessWhenPassingArray, testProcessFactory,
-//!   testProcessFactoryCallbackSuccessOnValidType,
-//!   testProcessDoesNotThrowsExceptionOnValidTypes;
-//! - need `ExpressionLanguage`'s `Expression`: testProcessResolveExpressions,
-//!   testProcessSuccessWhenExpressionReturnsObject,
-//!   testExpressionLanguageWithSyntheticService.
+//! The fixture classes the tests create (`Foo`, `Bar`, `BarMethodCall`,
+//! `BarOptionalArgument`, `stdClass`) have constructors that give
+//! `ServiceObject`s; `date_create_immutable()` gives a `php-date`
+//! `DateTimeImmutable`.
 //!
 //! testProcessHandleExistingEnvPlaceholder and testProcessResolveParameters
 //! drop their `putenv()`: the pass checks env placeholders by their
@@ -33,16 +22,20 @@ use std::sync::Arc;
 
 use php_value::{PhpArray, Value};
 use symfony_dependency_injection::argument::{IteratorArgument, ServiceClosureArgument};
+use symfony_dependency_injection::attribute::property;
 use symfony_dependency_injection::class_metadata::{
-    ClassMetadata, ClassRegistry, FunctionMetadata, MethodMetadata, ParameterMetadata, Visibility,
+    ClassMetadata, ClassRegistry, FunctionMetadata, Implementation, MethodMetadata,
+    ParameterMetadata, Visibility,
 };
 use symfony_dependency_injection::compiler::{
     CheckTypeDeclarationsPass, CompilerPassInterface, ResolveParameterPlaceHoldersPass,
 };
 use symfony_dependency_injection::parameter_bag::ParameterBag;
+use symfony_dependency_injection::service_object::ServiceObject;
 use symfony_dependency_injection::{
-    ContainerBuilder, Definition, DefinitionError, ErrorKind, Reference, Result,
+    ContainerBuilder, Definition, DefinitionError, ErrorKind, InvalidBehavior, Reference, Result,
 };
+use symfony_expression_language::Expression;
 
 const NS: &str =
     "Symfony\\Component\\DependencyInjection\\Tests\\Fixtures\\CheckTypeDeclarationsPass\\";
@@ -75,11 +68,54 @@ fn static_method(name: &str, parameters: Vec<ParameterMetadata>) -> MethodMetada
     method(name, parameters).with_static(true)
 }
 
+/// `new \stdClass()`.
+fn std_class() -> Value {
+    ServiceObject::new("stdClass").into_value()
+}
+
+/// The first constructor argument (`null` when not given).
+fn first(arguments: &PhpArray) -> Value {
+    arguments.get(&0.into()).cloned().unwrap_or_default()
+}
+
+/// `new Bar($foo)`: `public $foo`.
+fn bar(foo: Value) -> Value {
+    ServiceObject::new(fixture("Bar"))
+        .with_property("foo", foo)
+        .into_value()
+}
+
+/// `new BarMethodCall()`: `public $foo`, set by `setFoo()`,
+/// `setFoosVariadic()` and `setFoosOptional()`; the other setters do
+/// nothing.
+fn bar_method_call() -> Value {
+    let set_foo = |s: &ServiceObject, arguments: &[Value]| {
+        s.set_property("foo", arguments.first().cloned().unwrap_or_default());
+        Ok(Value::Null)
+    };
+    let mut object = ServiceObject::new(fixture("BarMethodCall")).with_property("foo", Value::Null);
+    for name in ["setFoo", "setFoosVariadic", "setFoosOptional"] {
+        object = object.method(name, set_foo);
+    }
+    for name in [
+        "setBar",
+        "setScalars",
+        "setArray",
+        "setIterable",
+        "setCallable",
+        "setClosure",
+        "setString",
+    ] {
+        object = object.method(name, |_, _| Ok(Value::Null));
+    }
+    object.into_value()
+}
+
 /// The fixture classes.
 #[expect(clippy::too_many_lines, reason = "one fixture directory")]
 fn registry() -> Arc<ClassRegistry> {
     let mut r = ClassRegistry::new();
-    r.add_class(ClassMetadata::class("stdClass"));
+    r.add_class(ClassMetadata::class("stdClass").with_constructor(|_| Ok(std_class())));
     r.add_class(ClassMetadata::interface("Stringable"));
     r.add_function(FunctionMetadata {
         name: "strlen".to_string(),
@@ -92,6 +128,18 @@ fn registry() -> Arc<ClassRegistry> {
         vec![p("callback", "callable")],
     )));
     r.add_class(ClassMetadata::class("DateTimeImmutable").with_interfaces(&["DateTimeInterface"]));
+    r.add_function(FunctionMetadata {
+        name: "date_create_immutable".to_string(),
+        parameters: vec![
+            optional("datetime", "string", Value::from("now")),
+            optional("timezone", "?DateTimeZone", Value::Null),
+        ],
+        return_type: Some("DateTimeImmutable|false".to_string()),
+        implementation: Some(Implementation::new(|_| {
+            Ok(Value::new_object(php_date::DateTimeImmutable::now()))
+        })),
+        ..FunctionMetadata::default()
+    });
     r.add_class(ClassMetadata::interface("DateTimeInterface"));
     r.add_class(ClassMetadata::class("WeakMap"));
     r.add_class(
@@ -101,7 +149,8 @@ fn registry() -> Arc<ClassRegistry> {
     );
     r.add_class(
         ClassMetadata::class(&fixture("Bar"))
-            .with_method(method("__construct", vec![p("foo", "stdClass")])),
+            .with_method(method("__construct", vec![p("foo", "stdClass")]))
+            .with_constructor(|arguments| Ok(bar(first(arguments)))),
     );
     r.add_class(
         ClassMetadata::class(&fixture("BarErroredDependency"))
@@ -135,13 +184,20 @@ fn registry() -> Arc<ClassRegistry> {
             .with_method(method("setIterable", vec![p("iterable", "iterable")]))
             .with_method(method("setCallable", vec![p("callable", "callable")]))
             .with_method(method("setClosure", vec![p("closure", "Closure")]))
-            .with_method(method("setString", vec![p("string", "string")])),
+            .with_method(method("setString", vec![p("string", "string")]))
+            .with_constructor(|_| Ok(bar_method_call())),
     );
     r.add_class(
-        ClassMetadata::class(&fixture("BarOptionalArgument")).with_method(method(
-            "__construct",
-            vec![optional("foo", "?stdClass", Value::Null)],
-        )),
+        ClassMetadata::class(&fixture("BarOptionalArgument"))
+            .with_method(method(
+                "__construct",
+                vec![optional("foo", "?stdClass", Value::Null)],
+            ))
+            .with_constructor(|arguments| {
+                Ok(ServiceObject::new(fixture("BarOptionalArgument"))
+                    .with_property("foo", first(arguments))
+                    .into_value())
+            }),
     );
     r.add_class(
         ClassMetadata::class(&fixture("BarOptionalArgumentNotNull")).with_method(method(
@@ -162,7 +218,12 @@ fn registry() -> Arc<ClassRegistry> {
             ))
             .with_method(static_method("createCallable", Vec::new()).with_return_type("callable"))
             .with_method(static_method("createArray", Vec::new()).with_return_type("array"))
-            .with_method(static_method("createStdClass", Vec::new()).with_return_type("stdClass")),
+            .with_method(static_method("createStdClass", Vec::new()).with_return_type("stdClass"))
+            .with_constructor(|_| {
+                Ok(ServiceObject::new(fixture("Foo"))
+                    .method("createBar", |_, _| Ok(bar(std_class())))
+                    .into_value())
+            }),
     );
     r.add_class(
         ClassMetadata::class(&fixture("FooObject"))
@@ -194,7 +255,11 @@ fn registry() -> Arc<ClassRegistry> {
             ),
     );
     r.add_class(ClassMetadata::interface(&waldo_interface));
-    r.add_class(ClassMetadata::class(&fixture("Waldo")).with_interfaces(&[&waldo_interface]));
+    r.add_class(
+        ClassMetadata::class(&fixture("Waldo"))
+            .with_interfaces(&[&waldo_interface])
+            .with_constructor(|_| Ok(ServiceObject::new(fixture("Waldo")).into_value())),
+    );
     r.add_class(
         ClassMetadata::class(&fixture("WaldoFoo"))
             .with_parent(&foo)
@@ -1298,4 +1363,287 @@ fn testStringableCanBePassedToStringTypeParameter() {
         .set_arguments(list([r("stringable")]));
 
     process(&mut container).unwrap();
+}
+
+#[test]
+fn testProcessResolveExpressions() {
+    let mut container = container();
+    container
+        .set_parameter("ccc", Value::Array(list([Value::from("array")])))
+        .unwrap();
+
+    container
+        .register("foobar", Some(&fixture("BarMethodCall")))
+        .unwrap()
+        .add_method_call(
+            "setArray",
+            list([Expression::object("parameter('ccc')")]),
+            false,
+        )
+        .unwrap();
+
+    process(&mut container).unwrap();
+}
+
+#[test]
+fn testProcessSuccessWhenExpressionReturnsObject() {
+    let mut container = container();
+
+    container
+        .register("waldo", Some(&fixture("Waldo")))
+        .unwrap();
+
+    container
+        .register("wobble", Some(&fixture("Wobble")))
+        .unwrap()
+        .set_arguments(list([Expression::object("service('waldo')")]));
+
+    process(&mut container).unwrap();
+}
+
+#[test]
+fn testExpressionLanguageWithSyntheticService() {
+    let mut container = container();
+
+    container
+        .register("synthetic", None)
+        .unwrap()
+        .set_synthetic(true);
+    container
+        .register("baz", Some("stdClass"))
+        .unwrap()
+        .add_argument(r("synthetic"));
+    container
+        .register("bar", Some(&fixture("Bar")))
+        .unwrap()
+        .add_argument(Expression::object("service(\"baz\").getStdClass()"));
+
+    CheckTypeDeclarationsPass::default()
+        .process(&mut container)
+        .unwrap();
+}
+
+/// `$container->get($id)`.
+fn get(container: &mut ContainerBuilder, id: &str) -> Value {
+    container
+        .get(id, InvalidBehavior::Exception)
+        .unwrap()
+        .unwrap_or_default()
+}
+
+/// `$value instanceof $class`.
+fn instance_of(value: &Value, class: &str) -> bool {
+    value
+        .as_object()
+        .is_some_and(|o| o.class().eq_ignore_ascii_case(class) || o.instance_of(class))
+}
+
+#[test]
+fn testProcessRegisterWithClassName() {
+    let mut container = container();
+
+    container
+        .register(&fixture("Foo"), Some(&fixture("Foo")))
+        .unwrap();
+
+    process(&mut container).unwrap();
+
+    assert!(instance_of(
+        &get(&mut container, &fixture("Foo")),
+        &fixture("Foo")
+    ));
+}
+
+#[test]
+fn testProcessVariadicSuccess() {
+    let mut container = container();
+
+    container.register("foo", Some(&fixture("Foo"))).unwrap();
+    let bar = container
+        .register("bar", Some(&fixture("BarMethodCall")))
+        .unwrap();
+    call(&bar, "setFoosVariadic", vec![r("foo"), r("foo"), r("foo")]);
+
+    process(&mut container).unwrap();
+
+    let bar = get(&mut container, "bar");
+    assert!(instance_of(&property(&bar, "foo"), &fixture("Foo")));
+}
+
+#[test]
+fn testProcessSuccessWhenNotUsingOptionalArgument() {
+    let mut container = container();
+
+    container.register("foo", Some(&fixture("Foo"))).unwrap();
+    let bar = container
+        .register("bar", Some(&fixture("BarMethodCall")))
+        .unwrap();
+    call(&bar, "setFoosOptional", vec![r("foo")]);
+
+    process(&mut container).unwrap();
+
+    let bar = get(&mut container, "bar");
+    assert!(instance_of(&property(&bar, "foo"), &fixture("Foo")));
+}
+
+#[test]
+fn testProcessSuccessWhenUsingOptionalArgumentWithGoodType() {
+    let mut container = container();
+
+    container.register("foo", Some(&fixture("Foo"))).unwrap();
+    let bar = container
+        .register("bar", Some(&fixture("BarMethodCall")))
+        .unwrap();
+    call(&bar, "setFoosOptional", vec![r("foo"), r("foo")]);
+
+    process(&mut container).unwrap();
+
+    let bar = get(&mut container, "bar");
+    assert!(instance_of(&property(&bar, "foo"), &fixture("Foo")));
+}
+
+#[test]
+fn testProcessSuccessScalarType() {
+    let mut container = container();
+
+    let bar = container
+        .register("bar", Some(&fixture("BarMethodCall")))
+        .unwrap();
+    call(&bar, "setScalars", vec![Value::Int(1), s("string")]);
+
+    process(&mut container).unwrap();
+
+    assert!(instance_of(
+        &get(&mut container, "bar"),
+        &fixture("BarMethodCall")
+    ));
+}
+
+#[test]
+fn testProcessSuccessOnPassingBadScalarType() {
+    let mut container = container();
+
+    let bar = container
+        .register("bar", Some(&fixture("BarMethodCall")))
+        .unwrap();
+    call(&bar, "setScalars", vec![Value::Int(1), Value::Bool(true)]);
+
+    process(&mut container).unwrap();
+
+    assert!(instance_of(
+        &get(&mut container, "bar"),
+        &fixture("BarMethodCall")
+    ));
+}
+
+#[test]
+fn testProcessSuccessPassingBadScalarTypeOptionalArgument() {
+    let mut container = container();
+
+    let bar = container
+        .register("bar", Some(&fixture("BarMethodCall")))
+        .unwrap();
+    call(
+        &bar,
+        "setScalars",
+        vec![
+            Value::Int(1),
+            s("string"),
+            s("string instead of optional boolean"),
+        ],
+    );
+
+    process(&mut container).unwrap();
+
+    assert!(instance_of(
+        &get(&mut container, "bar"),
+        &fixture("BarMethodCall")
+    ));
+}
+
+#[test]
+fn testProcessSuccessWhenPassingArray() {
+    let mut container = container();
+
+    let bar = container
+        .register("bar", Some(&fixture("BarMethodCall")))
+        .unwrap();
+    call(&bar, "setArray", vec![Value::Array(PhpArray::new())]);
+
+    process(&mut container).unwrap();
+
+    assert!(instance_of(
+        &get(&mut container, "bar"),
+        &fixture("BarMethodCall")
+    ));
+}
+
+#[test]
+fn testProcessSuccessWhenPassingNullToOptional() {
+    let mut container = container();
+
+    container
+        .register("bar", Some(&fixture("BarOptionalArgument")))
+        .unwrap()
+        .add_argument(Value::Null);
+
+    process(&mut container).unwrap();
+
+    assert!(property(&get(&mut container, "bar"), "foo").is_null());
+}
+
+#[test]
+fn testProcessFactory() {
+    let mut container = container();
+
+    container.register("foo", Some(&fixture("Foo"))).unwrap();
+    container
+        .register("bar", Some(&fixture("Bar")))
+        .unwrap()
+        .set_factory(factory(r("foo"), "createBar"));
+
+    // Asserts that the class of Bar is well detected
+    let bar_call = container
+        .register("bar_call", Some(&fixture("BarMethodCall")))
+        .unwrap();
+    call(&bar_call, "setBar", vec![r("bar")]);
+
+    process(&mut container).unwrap();
+
+    assert!(instance_of(&get(&mut container, "bar"), &fixture("Bar")));
+}
+
+#[test]
+fn testProcessFactoryCallbackSuccessOnValidType() {
+    let mut container = container();
+
+    container
+        .register("bar", Some("DateTimeImmutable"))
+        .unwrap()
+        .set_factory(s("date_create_immutable"));
+
+    process(&mut container).unwrap();
+
+    assert!(instance_of(
+        &get(&mut container, "bar"),
+        "DateTimeImmutable"
+    ));
+}
+
+#[test]
+fn testProcessDoesNotThrowsExceptionOnValidTypes() {
+    let mut container = container();
+
+    container.register("foo", Some("stdClass")).unwrap();
+    container
+        .register("bar", Some(&fixture("Bar")))
+        .unwrap()
+        .add_argument(r("foo"));
+
+    process(&mut container).unwrap();
+
+    assert!(instance_of(
+        &property(&get(&mut container, "bar"), "foo"),
+        "stdClass"
+    ));
 }

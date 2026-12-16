@@ -71,6 +71,7 @@ members = [
     "examples/request-lab",
     "fixtures/converter-app",
     "fixtures/compiled-container",
+    "fixtures/php-dumper",
     "spikes/twig-trial/compiler",
     "spikes/twig-trial/runtime",
     "spikes/twig-trial/demo",

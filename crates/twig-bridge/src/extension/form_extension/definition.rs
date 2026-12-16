@@ -252,6 +252,62 @@ pub fn functions() -> Vec<TwigCallable> {
         view_function("field_help", "getFieldHelp", "field_help"),
         view_function("field_errors", "getFieldErrors", "field_errors"),
         view_function("field_choices", "getFieldChoices", "field_choices"),
+        view_function(
+            "form_flow_total_steps",
+            "getFormFlowTotalSteps",
+            "form_flow_total_steps",
+        ),
+        view_function("form_flow_steps", "getFormFlowSteps", "form_flow_steps"),
+        view_function(
+            "form_flow_step_index",
+            "getFormFlowStepIndex",
+            "form_flow_step_index",
+        ),
+        view_function(
+            "form_flow_current_step",
+            "getFormFlowCurrentStep",
+            "form_flow_current_step",
+        ),
+        view_function(
+            "form_flow_next_step",
+            "getFormFlowNextStep",
+            "form_flow_next_step",
+        ),
+        view_function(
+            "form_flow_previous_step",
+            "getFormFlowPreviousStep",
+            "form_flow_previous_step",
+        ),
+        view_function(
+            "form_flow_first_step",
+            "getFormFlowFirstStep",
+            "form_flow_first_step",
+        ),
+        view_function(
+            "form_flow_last_step",
+            "getFormFlowLastStep",
+            "form_flow_last_step",
+        ),
+        view_function(
+            "form_flow_is_first_step",
+            "isFormFlowFirstStep",
+            "form_flow_is_first_step",
+        ),
+        view_function(
+            "form_flow_is_last_step",
+            "isFormFlowLastStep",
+            "form_flow_is_last_step",
+        ),
+        view_function(
+            "form_flow_can_move_next",
+            "canFormFlowMoveNext",
+            "form_flow_can_move_next",
+        ),
+        view_function(
+            "form_flow_can_move_back",
+            "canFormFlowMoveBack",
+            "form_flow_can_move_back",
+        ),
     ]);
     functions
 }

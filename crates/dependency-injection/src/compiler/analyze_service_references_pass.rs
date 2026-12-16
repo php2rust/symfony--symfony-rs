@@ -1,10 +1,8 @@
 //! Port of Symfony\Component\DependencyInjection\Compiler\AnalyzeServiceReferencesPass.php.
 //!
 //! Fills the compiler's [`ServiceReferenceGraph`](super::ServiceReferenceGraph)
-//! with the references between services. The port has no
-//! `ExpressionLanguage`: a factory written as an expression (`@=...`)
-//! fails with upstream's message for the missing component, and no edge
-//! comes from an expression (`.internal.reference_in_expression`).
+//! with the references between services, those of expressions included
+//! (`.internal.reference_in_expression`).
 //!
 //! Upstream: symfony/dependency-injection Compiler/AnalyzeServiceReferencesPass.php
 
@@ -21,7 +19,7 @@ use crate::argument::Argument;
 use crate::container_builder::ContainerBuilder;
 use crate::container_interface::InvalidBehavior;
 use crate::definition::Definition;
-use crate::exception::{Error, Result};
+use crate::exception::Result;
 use crate::id_map::IdMap;
 use crate::reference::Reference;
 
@@ -60,7 +58,7 @@ impl AnalyzeServiceReferencesPass {
     pub fn new(only_constructor_arguments: bool, has_proxy_dumper: bool) -> Self {
         let mut state = RecursivePassState::default();
         state.skip_scalars = true;
-        Self {
+        let mut pass = Self {
             state,
             current_definition: None,
             lazy: false,
@@ -71,7 +69,9 @@ impl AnalyzeServiceReferencesPass {
             aliases: IdMap::new(),
             only_constructor_arguments,
             has_proxy_dumper,
-        }
+        };
+        pass.enable_expression_processing();
+        pass
     }
 
     fn get_definition_id(&self, id: &str) -> Option<String> {
@@ -142,13 +142,11 @@ impl AnalyzeServiceReferencesPass {
 
         let by_factory = self.by_factory;
         self.by_factory = true;
-        let factory = value.factory();
+        let mut factory = value.factory();
         if let Value::String(s) = &factory
             && s.as_bytes().starts_with(b"@=")
         {
-            return Err(Error::logic(
-                "Expressions cannot be used in service factories without the ExpressionLanguage component. Try running \"composer require symfony/expression-language\".",
-            ));
+            factory = symfony_expression_language::Expression::object(&s.as_bytes()[2..]);
         }
         self.process_value(container, factory, false)?;
         self.by_factory = by_factory;
@@ -245,7 +243,7 @@ impl AbstractRecursivePass for AnalyzeServiceReferencesPass {
         is_root: bool,
     ) -> Result<Value> {
         let lazy = self.lazy;
-        self.in_expression(true);
+        let in_expression = self.in_expression(true);
 
         if let Some(argument) = Argument::from_value(&value) {
             let is_iterator = matches!(argument, Argument::Iterator(_));
@@ -268,7 +266,7 @@ impl AbstractRecursivePass for AnalyzeServiceReferencesPass {
                 weak: reference.invalid_behavior() == InvalidBehavior::IgnoreUninitialized,
                 by_constructor: self.by_constructor,
                 by_multi_use_argument: self.by_multi_use_argument,
-                from_expression: false,
+                from_expression: in_expression,
             };
             let source = self
                 .current_definition
@@ -286,6 +284,28 @@ impl AbstractRecursivePass for AnalyzeServiceReferencesPass {
                     Some(reference.clone()),
                     flags,
                 );
+
+            if in_expression {
+                let flags = EdgeFlags {
+                    lazy: self.lazy || target_lazy,
+                    weak: true,
+                    by_constructor: self.by_constructor,
+                    by_multi_use_argument: self.by_multi_use_argument,
+                    from_expression: true,
+                };
+                container
+                    .get_compiler()
+                    .get_service_reference_graph_mut()
+                    .connect(
+                        Some(".internal.reference_in_expression"),
+                        &Value::Null,
+                        target_id.as_deref(),
+                        &target,
+                        Some(reference.clone()),
+                        flags,
+                    );
+            }
+
             return Ok(value);
         }
         let Some(definition) = Definition::from_value(&value) else {
