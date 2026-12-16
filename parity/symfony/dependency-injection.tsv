@@ -2,21 +2,21 @@
 Tests/AbstractKernelTest.php	AbstractKernelTest::testBootBuildsAndCachesContainer	ported	crates/dependency-injection/tests/abstract_kernel_test.rs::testBootBuildsAndCachesContainer
 Tests/AbstractKernelTest.php	AbstractKernelTest::testBootIsIdempotent	ported	crates/dependency-injection/tests/abstract_kernel_test.rs::testBootIsIdempotent
 Tests/AbstractKernelTest.php	AbstractKernelTest::testBootSetsContainerOnBundles	ported	crates/dependency-injection/tests/abstract_kernel_test.rs::testBootSetsContainerOnBundles
-Tests/AbstractKernelTest.php	AbstractKernelTest::testBootThrowsAgainWhenRebuildingStaleContainerFails	pending	
+Tests/AbstractKernelTest.php	AbstractKernelTest::testBootThrowsAgainWhenRebuildingStaleContainerFails	n/a: checks the container and bundle cache files PHP writes to disk; the Rust kernel keeps the container in memory (owner, December 16)	
 Tests/AbstractKernelTest.php	AbstractKernelTest::testBuildHookIsCalled	ported	crates/dependency-injection/tests/abstract_kernel_test.rs::testBuildHookIsCalled
 Tests/AbstractKernelTest.php	AbstractKernelTest::testBundleAsCompilerPass	ported	crates/dependency-injection/tests/abstract_kernel_test.rs::testBundleAsCompilerPass
-Tests/AbstractKernelTest.php	AbstractKernelTest::testBundleCacheIsNotUsedInDebugWhenNotFresh	pending	
-Tests/AbstractKernelTest.php	AbstractKernelTest::testBundleCacheIsNotUsedInDebugWhenTheContainerIsStale	pending	
-Tests/AbstractKernelTest.php	AbstractKernelTest::testBundleCacheIsUsedInDebugWhenFresh	pending	
-Tests/AbstractKernelTest.php	AbstractKernelTest::testBundleCacheIsUsedInNoDebug	pending	
-Tests/AbstractKernelTest.php	AbstractKernelTest::testBundleCacheStaysPopulatedWhenContainerIsRebuilt	pending	
+Tests/AbstractKernelTest.php	AbstractKernelTest::testBundleCacheIsNotUsedInDebugWhenNotFresh	n/a: checks the container and bundle cache files PHP writes to disk; the Rust kernel keeps the container in memory (owner, December 16)	
+Tests/AbstractKernelTest.php	AbstractKernelTest::testBundleCacheIsNotUsedInDebugWhenTheContainerIsStale	n/a: checks the container and bundle cache files PHP writes to disk; the Rust kernel keeps the container in memory (owner, December 16)	
+Tests/AbstractKernelTest.php	AbstractKernelTest::testBundleCacheIsUsedInDebugWhenFresh	n/a: checks the container and bundle cache files PHP writes to disk; the Rust kernel keeps the container in memory (owner, December 16)	
+Tests/AbstractKernelTest.php	AbstractKernelTest::testBundleCacheIsUsedInNoDebug	n/a: checks the container and bundle cache files PHP writes to disk; the Rust kernel keeps the container in memory (owner, December 16)	
+Tests/AbstractKernelTest.php	AbstractKernelTest::testBundleCacheStaysPopulatedWhenContainerIsRebuilt	n/a: checks the container and bundle cache files PHP writes to disk; the Rust kernel keeps the container in memory (owner, December 16)	
 Tests/AbstractKernelTest.php	AbstractKernelTest::testBundleExtensionIsLoadedWithoutExplicitConfig	ported	crates/dependency-injection/tests/abstract_kernel_test.rs::testBundleExtensionIsLoadedWithoutExplicitConfig
 Tests/AbstractKernelTest.php	AbstractKernelTest::testBundleExtensionIsRegistered	ported	crates/dependency-injection/tests/abstract_kernel_test.rs::testBundleExtensionIsRegistered
 Tests/AbstractKernelTest.php	AbstractKernelTest::testBundleKernelParameters	ported	crates/dependency-injection/tests/abstract_kernel_test.rs::testBundleKernelParameters
 Tests/AbstractKernelTest.php	AbstractKernelTest::testClone	ported	crates/dependency-injection/tests/abstract_kernel_test.rs::testClone
 Tests/AbstractKernelTest.php	AbstractKernelTest::testConfigureContainerHook	ported	crates/dependency-injection/tests/abstract_kernel_test.rs::testConfigureContainerHook
 Tests/AbstractKernelTest.php	AbstractKernelTest::testContainerClassValidity	ported	crates/dependency-injection/tests/abstract_kernel_test.rs::testContainerClassValidity
-Tests/AbstractKernelTest.php	AbstractKernelTest::testContainerIsCachedOnDisk	pending	
+Tests/AbstractKernelTest.php	AbstractKernelTest::testContainerIsCachedOnDisk	n/a: checks the container and bundle cache files PHP writes to disk; the Rust kernel keeps the container in memory (owner, December 16)	
 Tests/AbstractKernelTest.php	AbstractKernelTest::testDefaultContainerConfigurationLoadsServicesYaml	ported	crates/dependency-injection/tests/abstract_kernel_test.rs::testDefaultContainerConfigurationLoadsServicesYaml
 Tests/AbstractKernelTest.php	AbstractKernelTest::testDuplicateBundleNameThrows	ported	crates/dependency-injection/tests/abstract_kernel_test.rs::testDuplicateBundleNameThrows
 Tests/AbstractKernelTest.php	AbstractKernelTest::testEmptyEnvironmentThrows	ported	crates/dependency-injection/tests/abstract_kernel_test.rs::testEmptyEnvironmentThrows
@@ -40,7 +40,7 @@ Tests/AbstractKernelTest.php	AbstractKernelTest::testRequiredBundleSelfReference
 Tests/AbstractKernelTest.php	AbstractKernelTest::testSerialize	ported	crates/dependency-injection/tests/abstract_kernel_test.rs::testSerialize
 Tests/AbstractKernelTest.php	AbstractKernelTest::testShutdownCallsShutdownOnBundles	ported	crates/dependency-injection/tests/abstract_kernel_test.rs::testShutdownCallsShutdownOnBundles
 Tests/AbstractKernelTest.php	AbstractKernelTest::testShutdownClearsContainer	ported	crates/dependency-injection/tests/abstract_kernel_test.rs::testShutdownClearsContainer
-Tests/AbstractKernelTest.php	AbstractKernelTest::testShutdownDoesNotCollectCycles	pending	
+Tests/AbstractKernelTest.php	AbstractKernelTest::testShutdownDoesNotCollectCycles	n/a: checks PHP's cycle collector (gc_collect_cycles); Rust has no cycle collector (owner, December 16)	
 Tests/AbstractKernelTest.php	AbstractKernelTest::testTwoRequiredBundlesWithSameChild	ported	crates/dependency-injection/tests/abstract_kernel_test.rs::testTwoRequiredBundlesWithSameChild
 Tests/AliasTest.php	AliasTest::testCanConstructANonPublicAlias	ported	crates/dependency-injection/tests/alias_test.rs::testCanConstructANonPublicAlias
 Tests/AliasTest.php	AliasTest::testCanConstructAPrivateAlias	ported	crates/dependency-injection/tests/alias_test.rs::testCanConstructAPrivateAlias
@@ -207,7 +207,7 @@ Tests/Compiler/AutowirePassTest.php	AutowirePassTest::testParameterWithNullUnion
 Tests/Compiler/AutowirePassTest.php	AutowirePassTest::testParameterWithNullableIntersectionIsAutowiredWhenAliasExists	ported	crates/dependency-injection/tests/autowire_pass_test.rs::testParameterWithNullableIntersectionIsAutowiredWhenAliasExists
 Tests/Compiler/AutowirePassTest.php	AutowirePassTest::testParameterWithNullableIntersectionIsSkippedWhenAliasDoesNotExist	ported	crates/dependency-injection/tests/autowire_pass_test.rs::testParameterWithNullableIntersectionIsSkippedWhenAliasDoesNotExist
 Tests/Compiler/AutowirePassTest.php	AutowirePassTest::testParentClassNotFoundThrowsException	ported	crates/dependency-injection/tests/autowire_pass_test.rs::testParentClassNotFoundThrowsException
-Tests/Compiler/AutowirePassTest.php	AutowirePassTest::testParentClassNotFoundThrowsExceptionWithoutConfigComponent	pending	
+Tests/Compiler/AutowirePassTest.php	AutowirePassTest::testParentClassNotFoundThrowsExceptionWithoutConfigComponent	n/a: mocks a missing symfony/config component; the port always has it (owner, December 16)	
 Tests/Compiler/AutowirePassTest.php	AutowirePassTest::testPrivateConstructorThrowsAutowireException	ported	crates/dependency-injection/tests/autowire_pass_test.rs::testPrivateConstructorThrowsAutowireException
 Tests/Compiler/AutowirePassTest.php	AutowirePassTest::testProcess	ported	crates/dependency-injection/tests/autowire_pass_test.rs::testProcess
 Tests/Compiler/AutowirePassTest.php	AutowirePassTest::testProcessAutowireInterface	ported	crates/dependency-injection/tests/autowire_pass_test.rs::testProcessAutowireInterface
@@ -1065,10 +1065,10 @@ Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testUninitializedSyntheticReferenc
 Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testUnusedEnvParameter	ported	fixtures/php-dumper/tests/php_dumper_test.rs::testUnusedEnvParameter
 Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testWitherAttribute	pending	
 Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testWitherWithStaticReturnType	ported	fixtures/php-dumper/tests/php_dumper_test.rs::testWitherWithStaticReturnType
-Tests/Dumper/PreloaderTest.php	PreloaderTest::testPreload	pending	
-Tests/Dumper/PreloaderTest.php	PreloaderTest::testPreloadIntersection	pending	
-Tests/Dumper/PreloaderTest.php	PreloaderTest::testPreloadSkipsNonExistingInterface	pending	
-Tests/Dumper/PreloaderTest.php	PreloaderTest::testPreloadUnion	pending	
+Tests/Dumper/PreloaderTest.php	PreloaderTest::testPreload	n/a: checks the opcache preload class list; Rust has no class loading (owner, December 16)	
+Tests/Dumper/PreloaderTest.php	PreloaderTest::testPreloadIntersection	n/a: checks the opcache preload class list; Rust has no class loading (owner, December 16)	
+Tests/Dumper/PreloaderTest.php	PreloaderTest::testPreloadSkipsNonExistingInterface	n/a: checks the opcache preload class list; Rust has no class loading (owner, December 16)	
+Tests/Dumper/PreloaderTest.php	PreloaderTest::testPreloadUnion	n/a: checks the opcache preload class list; Rust has no class loading (owner, December 16)	
 Tests/Dumper/XmlDumperTest.php	XmlDumperTest::testAddService	ported	crates/dependency-injection/tests/xml_dumper_test.rs::testAddService
 Tests/Dumper/XmlDumperTest.php	XmlDumperTest::testCompiledContainerCanBeDumped	ported	crates/dependency-injection/tests/xml_dumper_test.rs::testCompiledContainerCanBeDumped
 Tests/Dumper/XmlDumperTest.php	XmlDumperTest::testDump	ported	crates/dependency-injection/tests/xml_dumper_test.rs::testDump
