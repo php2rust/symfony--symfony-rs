@@ -894,6 +894,7 @@ crates/dependency-injection/src/argument/env_closure.rs	symfony/dependency-injec
 crates/dependency-injection/src/argument/env_closure_argument.rs	symfony/dependency-injection	Argument/EnvClosureArgument.php	9b34cad844bcbc878a05056e3ffac5377e0e140a
 crates/dependency-injection/src/argument/iterator_argument.rs	symfony/dependency-injection	Argument/IteratorArgument.php	9b34cad844bcbc878a05056e3ffac5377e0e140a
 crates/dependency-injection/src/argument/iterator_argument.rs	symfony/dependency-injection	Argument/TaggedIteratorArgument.php	9b34cad844bcbc878a05056e3ffac5377e0e140a
+crates/dependency-injection/src/argument/lazy_closure.rs	symfony/dependency-injection	Argument/LazyClosure.php	9b34cad844bcbc878a05056e3ffac5377e0e140a
 crates/dependency-injection/src/argument/mod.rs	symfony/dependency-injection	Argument/ArgumentInterface.php	9b34cad844bcbc878a05056e3ffac5377e0e140a
 crates/dependency-injection/src/argument/rewindable_generator.rs	symfony/dependency-injection	Argument/RewindableGenerator.php	9b34cad844bcbc878a05056e3ffac5377e0e140a
 crates/dependency-injection/src/argument/service_closure_argument.rs	symfony/dependency-injection	Argument/ServiceClosureArgument.php	9b34cad844bcbc878a05056e3ffac5377e0e140a

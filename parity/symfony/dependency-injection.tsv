@@ -55,7 +55,7 @@ Tests/Argument/EnvClosureArgumentTest.php	EnvClosureArgumentTest::testSerializat
 Tests/Argument/LazyClosureTest.php	LazyClosureTest::testLazyClosureWithNeverReturnType	pending	
 Tests/Argument/LazyClosureTest.php	LazyClosureTest::testLazyClosureWithStaticInNullableOrUnionReturnType	pending	
 Tests/Argument/LazyClosureTest.php	LazyClosureTest::testLazyClosureWithStaticMethod	pending	
-Tests/Argument/LazyClosureTest.php	LazyClosureTest::testMagicGetThrows	pending	
+Tests/Argument/LazyClosureTest.php	LazyClosureTest::testMagicGetThrows	ported	crates/dependency-injection/tests/lazy_closure_test.rs::testMagicGetThrows
 Tests/Argument/LazyClosureTest.php	LazyClosureTest::testThrowsOnNonFunctionalInterface	ported	crates/dependency-injection/tests/lazy_closure_test.rs::testThrowsOnNonFunctionalInterface
 Tests/Argument/LazyClosureTest.php	LazyClosureTest::testThrowsOnUnknownMethodInInterface	ported	crates/dependency-injection/tests/lazy_closure_test.rs::testThrowsOnUnknownMethodInInterface
 Tests/Argument/LazyClosureTest.php	LazyClosureTest::testThrowsWhenNotUsingInterface	ported	crates/dependency-injection/tests/lazy_closure_test.rs::testThrowsWhenNotUsingInterface
@@ -890,7 +890,7 @@ Tests/ContainerTest.php	ContainerTest::testIsCompiled	ported	crates/dependency-i
 Tests/ContainerTest.php	ContainerTest::testIsCompiledWithFrozenParameters	ported	crates/dependency-injection/tests/container_test.rs::testIsCompiledWithFrozenParameters
 Tests/ContainerTest.php	ContainerTest::testRequestAnInternalSharedPrivateService	ported	crates/dependency-injection/tests/container_test.rs::testRequestAnInternalSharedPrivateService
 Tests/ContainerTest.php	ContainerTest::testReset	ported	crates/dependency-injection/tests/container_test.rs::testReset
-Tests/ContainerTest.php	ContainerTest::testResetDoesNotInitializeLazyServices	pending	
+Tests/ContainerTest.php	ContainerTest::testResetDoesNotInitializeLazyServices	ported	crates/dependency-injection/tests/container_test.rs::testResetDoesNotInitializeLazyServices
 Tests/ContainerTest.php	ContainerTest::testResetReleasesTheClosuresThatReferenceTheContainer	ported	crates/dependency-injection/tests/container_test.rs::testResetReleasesTheClosuresThatReferenceTheContainer
 Tests/ContainerTest.php	ContainerTest::testSet	ported	crates/dependency-injection/tests/container_test.rs::testSet
 Tests/ContainerTest.php	ContainerTest::testSetReplacesAlias	ported	crates/dependency-injection/tests/container_test.rs::testSetReplacesAlias

@@ -444,6 +444,12 @@ pub fn instantiate(
             "Creating an instance of \"{class}\" (its constructor)"
         )));
     }
+    Ok(new_instance_without_constructor(reflected))
+}
+
+/// `newInstanceWithoutConstructor()`: an object of the class with its
+/// property defaults.
+pub fn new_instance_without_constructor(reflected: &ClassMetadata) -> Value {
     let mut object = ServiceObject::new(reflected.name.clone());
     for interface in reflected.parent.iter().chain(&reflected.interfaces) {
         object = object.implements(interface.trim_start_matches('\\'));
@@ -456,7 +462,7 @@ pub fn instantiate(
             object.set_property(&property.name, default.clone());
         }
     }
-    Ok(object.into_value())
+    object.into_value()
 }
 
 /// `$service->$name = $value`.

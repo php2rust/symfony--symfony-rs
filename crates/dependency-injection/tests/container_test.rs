@@ -13,9 +13,9 @@
 //! `testThatCloningIsNotSupported` checks that `Container` has no
 //! `Clone` impl.
 //!
-//! Pending:
-//! - `testResetDoesNotInitializeLazyServices`: it gets a lazy service
-//!   from a compiled `ContainerBuilder`, which needs PHP object creation.
+//! `testResetDoesNotInitializeLazyServices` creates its service with the
+//! builder's class registry (`LazyResettableService`'s constructor
+//! counts the instances).
 //!
 //! Upstream: symfony/dependency-injection Tests/ContainerTest.php
 #![allow(
@@ -896,4 +896,65 @@ fn testGetEnvDoesNotAutoCastNullWithEnvVarProcessorsLocatorReturningDefaultEnvVa
     container.compile().unwrap();
 
     assert!(container.get_env("FOO").unwrap().is_null());
+}
+
+/// `LazyResettableService::$instances`.
+static LAZY_RESETTABLE_INSTANCES: AtomicI64 = AtomicI64::new(0);
+
+#[test]
+fn testResetDoesNotInitializeLazyServices() {
+    use symfony_dependency_injection::ContainerBuilder;
+    use symfony_dependency_injection::class_metadata::{
+        ClassMetadata, ClassRegistry, MethodMetadata,
+    };
+
+    const LAZY_RESETTABLE_SERVICE: &str =
+        "Symfony\\Component\\DependencyInjection\\Tests\\LazyResettableService";
+    let mut registry = ClassRegistry::new();
+    registry.add_class(
+        ClassMetadata::interface(RESET_INTERFACE).with_method(MethodMetadata::public("reset")),
+    );
+    registry.add_class(
+        ClassMetadata::class(LAZY_RESETTABLE_SERVICE)
+            .with_interfaces(&[RESET_INTERFACE])
+            .with_method(MethodMetadata::public("reset"))
+            .with_constructor(|_| {
+                LAZY_RESETTABLE_INSTANCES.fetch_add(1, Ordering::SeqCst);
+                Ok(ServiceObject::new(LAZY_RESETTABLE_SERVICE)
+                    .implements(RESET_INTERFACE)
+                    .with_property("state", Value::Array(PhpArray::new()))
+                    .method("reset", |this, _| {
+                        this.set_property("state", Value::Array(PhpArray::new()));
+                        Ok(Value::Null)
+                    })
+                    .into_value())
+            }),
+    );
+    let container = Arc::new(std::sync::Mutex::new(ContainerBuilder::new()));
+    container
+        .lock()
+        .unwrap()
+        .set_shared(Arc::downgrade(&container));
+    container
+        .lock()
+        .unwrap()
+        .set_class_registry(Arc::new(registry));
+    {
+        let mut c = container.lock().unwrap();
+        c.register("foo", Some(LAZY_RESETTABLE_SERVICE))
+            .unwrap()
+            .set_public(true)
+            .set_lazy(true);
+        c.compile(false).unwrap();
+    }
+
+    LAZY_RESETTABLE_INSTANCES.store(0, Ordering::SeqCst);
+    container
+        .lock()
+        .unwrap()
+        .get("foo", InvalidBehavior::Exception)
+        .unwrap();
+    container.lock().unwrap().reset();
+
+    assert_eq!(0, LAZY_RESETTABLE_INSTANCES.load(Ordering::SeqCst));
 }

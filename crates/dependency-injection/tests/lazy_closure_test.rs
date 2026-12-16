@@ -4,9 +4,10 @@
 //! upstream writes; its checks are the same. The fixture interfaces are
 //! class metadata.
 //!
+//! testMagicGetThrows reads a property of [`LazyClosure`] with
+//! [`LazyClosure::get`] (`__get()`).
+//!
 //! Pending:
-//! - testMagicGetThrows: a lazy closure is a Rust closure value, which has
-//!   no `__get()`;
 //! - testLazyClosureWithStaticMethod,
 //!   testLazyClosureWithStaticInNullableOrUnionReturnType,
 //!   testLazyClosureWithNeverReturnType: each also runs on the dumped
@@ -18,6 +19,7 @@ use std::sync::Arc;
 
 use php_value::object::StdClass;
 use php_value::{PhpArray, Value};
+use symfony_dependency_injection::argument::LazyClosure;
 use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry, MethodMetadata};
 use symfony_dependency_injection::{ContainerBuilder, Definition, ErrorKind};
 
@@ -92,5 +94,17 @@ fn testThrowsOnUnknownMethodInInterface() {
         "Closure",
         "bar",
         "Cannot create lazy closure for service \"bar\" because its corresponding callable is invalid.",
+    );
+}
+
+#[test]
+fn testMagicGetThrows() {
+    let closure = LazyClosure::new(|| Ok(Value::Null));
+
+    let error = closure.get("foo").unwrap_err();
+    assert_eq!(&ErrorKind::InvalidArgument, error.kind());
+    assert_eq!(
+        "Cannot read property \"foo\" from a lazy closure.",
+        error.message()
     );
 }

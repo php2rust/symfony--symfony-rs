@@ -7,7 +7,7 @@ Argument/BoundArgument.php	BoundArgument	41	ported	crates/dependency-injection/s
 Argument/EnvClosure.php	EnvClosure	22	ported	crates/dependency-injection/src/argument/env_closure.rs
 Argument/EnvClosureArgument.php	EnvClosureArgument	39	ported	crates/dependency-injection/src/argument/env_closure_argument.rs
 Argument/IteratorArgument.php	IteratorArgument	18	ported	crates/dependency-injection/src/argument/iterator_argument.rs
-Argument/LazyClosure.php	LazyClosure	69	pending	
+Argument/LazyClosure.php	LazyClosure	69	ported	crates/dependency-injection/src/argument/lazy_closure.rs
 Argument/RewindableGenerator.php	RewindableGenerator	23	ported	crates/dependency-injection/src/argument/rewindable_generator.rs
 Argument/ServiceClosureArgument.php	ServiceClosureArgument	22	ported	crates/dependency-injection/src/argument/service_closure_argument.rs
 Argument/ServiceLocator.php	ServiceLocator	24	ported	crates/dependency-injection/src/service_locator.rs
