@@ -37,7 +37,15 @@ symfony-translation-contracts = { path = "../translation-contracts" }
 twig = { workspace = true }
 php-value = { workspace = true }
 
+[build-dependencies]
+# Compiles the template of the functional tests (tests/fixtures/functional)
+# with twig-bridge's YamlExtension.
+twig = { workspace = true }
+symfony-twig-bridge = { path = "../twig-bridge" }
+
 [dev-dependencies]
+# The recorded class registry of the functional tests' kernels.
+symfony-dependency-injection = { path = "../dependency-injection", features = ["vectors"] }
 symfony-config = { path = "../config", features = ["yaml"] }
 symfony-deprecation-contracts = { workspace = true }
 php-value = { workspace = true, features = ["vectors"] }

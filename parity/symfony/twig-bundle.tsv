@@ -35,10 +35,10 @@ Tests/DependencyInjection/TwigExtensionTest.php	TwigExtensionTest::testLoadProdC
 Tests/DependencyInjection/TwigExtensionTest.php	TwigExtensionTest::testRuntimeLoader	ported	crates/twig-bundle/tests/twig_extension_test.rs::testRuntimeLoader
 Tests/DependencyInjection/TwigExtensionTest.php	TwigExtensionTest::testStopwatchExtensionAvailability	n/a: gets the stopwatch extension from the compiled container and reflects on its token parser; this port wires Twig by class name and builds no Twig object	
 Tests/DependencyInjection/TwigExtensionTest.php	TwigExtensionTest::testTwigLoaderPaths	ported	crates/twig-bundle/tests/twig_extension_test.rs::testTwigLoaderPaths
-Tests/Functional/AttributeExtensionTest.php	AttributeExtensionTest::testExtensionWithAttributes	pending	
+Tests/Functional/AttributeExtensionTest.php	AttributeExtensionTest::testExtensionWithAttributes	ported	crates/twig-bundle/tests/functional.rs::attribute_extension_test_extension_with_attributes
 Tests/Functional/AttributeExtensionTest.php	AttributeExtensionTest::testInvalidExtensionClass	ported	crates/twig-bundle/tests/attribute_extension_pass.rs::testInvalidExtensionClass
-Tests/Functional/EmptyAppTest.php	EmptyAppTest::testBootEmptyApp	pending	
-Tests/Functional/NoTemplatingEntryTest.php	NoTemplatingEntryTest::test	pending	
+Tests/Functional/EmptyAppTest.php	EmptyAppTest::testBootEmptyApp	ported	crates/twig-bundle/tests/functional.rs::empty_app_test_boot_empty_app
+Tests/Functional/NoTemplatingEntryTest.php	NoTemplatingEntryTest::test	ported	crates/twig-bundle/tests/functional.rs::no_templating_entry_test
 Tests/TemplateIteratorTest.php	TemplateIteratorTest::testGetIterator	ported	crates/twig-bundle/tests/template_iterator_test.rs::testGetIterator
 Tests/TemplateIteratorTest.php	TemplateIteratorTest::testGetIteratorListsTemplatesSortedByName	ported	crates/twig-bundle/tests/template_iterator_test.rs::testGetIteratorListsTemplatesSortedByName
 Tests/TemplateIteratorTest.php	TemplateIteratorTest::testGetIteratorWithFileNameFilter	ported	crates/twig-bundle/tests/template_iterator_test.rs::testGetIteratorWithFileNameFilter
