@@ -16,3 +16,4 @@ mod doctrine_test_helper;
 mod entity_property_writer_test;
 mod form;
 mod mocks;
+mod types;

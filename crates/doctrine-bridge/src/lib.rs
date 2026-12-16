@@ -14,4 +14,5 @@ pub mod manager_registry;
 pub mod manager_registry_object;
 pub mod property_info;
 pub mod test;
+pub mod types;
 pub mod validator;
