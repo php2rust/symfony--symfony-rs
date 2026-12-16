@@ -86,6 +86,26 @@ impl ResetMap {
     pub fn ptr_eq(&self, other: &Self) -> bool {
         Arc::ptr_eq(&self.0, &other.0)
     }
+
+    /// The map as a `\WeakMap` object value.
+    pub fn into_value(self) -> Value {
+        Value::Object(Arc::new(self))
+    }
+
+    /// The map a `\WeakMap` object value holds.
+    pub fn from_value(value: &Value) -> Option<Self> {
+        crate::object::downcast::<Self>(value).cloned()
+    }
+}
+
+impl PhpObject for ResetMap {
+    fn class(&self) -> &'static str {
+        "WeakMap"
+    }
+
+    fn properties(&self) -> PhpArray {
+        PhpArray::new()
+    }
 }
 
 /// `ServicesResetter`.
@@ -219,10 +239,9 @@ fn reset_instance(service: &Value, methods: &[String], throwable: &mut Option<Er
 /// The constructor of `ServicesResetter` for a container's class
 /// registry: `new ServicesResetter($resettableServices, $resetMethods,
 /// $resetMap)`, the services an iterator (the container's
-/// `RewindableGenerator`), the methods `id => string|string[]`. A
-/// `$resetMap` service is a new map here: no non-shared service is
-/// tracked across requests. The metadata the registry already has is
-/// kept.
+/// `RewindableGenerator`), the methods `id => string|string[]`, the
+/// `$resetMap` a [`ResetMap`] value (another object is a new map). The
+/// metadata the registry already has is kept.
 pub fn register_classes(registry: &mut crate::class_metadata::ClassRegistry) {
     if registry.class(SERVICES_RESETTER_INTERFACE).is_none() {
         registry.add_class(crate::class_metadata::ClassMetadata::interface(
@@ -283,7 +302,10 @@ pub fn register_classes(registry: &mut crate::class_metadata::ClassRegistry) {
                 methods.push((id, list));
             }
         }
-        let reset_map = (!argument(2, "resetMap").is_null()).then(ResetMap::new);
+        let reset_map = match argument(2, "resetMap") {
+            Value::Null => None,
+            map => Some(ResetMap::from_value(&map).unwrap_or_default()),
+        };
         Ok(ServicesResetter::new(generator, methods, reset_map).into_value())
     }));
 }

@@ -290,6 +290,8 @@ pub struct ContainerBuilder {
     shared: Option<std::sync::Weak<std::sync::Mutex<Self>>>,
     /// `service_container`: the one object `$this` is, while shared.
     this: Option<Value>,
+    /// `Container::$resetMap`: the non-shared services tracked for reset.
+    reset_map: Option<crate::services_resetter::ResetMap>,
     /// `$expressionLanguageProviders`.
     expression_language_providers: Vec<crate::expression_language::Provider>,
     /// `$expressionLanguage`.
@@ -357,6 +359,7 @@ impl ContainerBuilder {
             attribute_configurator_reflectors: HashMap::new(),
             shared: None,
             this: None,
+            reset_map: None,
             expression_language_providers: Vec::new(),
             expression_language: None,
         };
@@ -519,6 +522,31 @@ impl ContainerBuilder {
         self.services = IdMap::new();
         self.factories = IdMap::new();
         self.privates = IdMap::new();
+        // Non-shared tracked instances are not reset here because Container::reset()
+        // tears down the entire container. ServicesResetter::reset() handles calling
+        // reset methods on tracked instances during the request lifecycle.
+        self.reset_map = None;
+    }
+
+    /// `trackForReset($instance, $resetMethods)`.
+    fn track_for_reset(&mut self, instance: &Value, reset_methods: Vec<String>) {
+        if let Value::Object(object) = instance {
+            self.get_reset_map().insert(object, reset_methods);
+        }
+    }
+
+    /// `getResetMap()`: the `\WeakMap` of the non-shared services tracked
+    /// for reset.
+    pub fn get_reset_map(&mut self) -> crate::services_resetter::ResetMap {
+        self.reset_map.get_or_insert_with(Default::default).clone()
+    }
+
+    /// Whether `value` is this builder's `service_container` object.
+    fn is_this(&self, value: &Value) -> bool {
+        match (&self.this, value) {
+            (Some(Value::Object(this)), Value::Object(object)) => Arc::ptr_eq(this, object),
+            _ => false,
+        }
     }
 
     /// `initialized($id)`.
