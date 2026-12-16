@@ -243,10 +243,41 @@ impl Reader<'_> {
         Ok(items)
     }
 
+    /// `type="env_closure"`: the env expression, `default` (phpized) and
+    /// `stringable="true"`.
+    fn env_closure(&self, a: NodeId) -> Result<ArgDef, Error> {
+        let doc = self.doc;
+        Ok(ArgDef::EnvClosure {
+            value: Box::new(
+                string_arg(&doc.text_content(a), &self.parameters)
+                    .map_err(|m| refuse(doc, a, m))?,
+            ),
+            default: if doc.has_attribute(a, "default") {
+                XmlUtils::phpize(doc.get_attribute(a, "default").as_bytes())
+            } else {
+                Value::Null
+            },
+            stringable: doc.get_attribute(a, "stringable") == "true",
+            origin: origin(doc, a),
+        })
+    }
+
     fn argument(&mut self, a: NodeId) -> Result<ArgDef, Error> {
         let doc = self.doc;
         let element = doc.local_name(a).unwrap_or_default().to_owned();
-        self.expect(a, &element, &["type", "id", "key", "name", "on-invalid"])?;
+        self.expect(
+            a,
+            &element,
+            &[
+                "type",
+                "id",
+                "key",
+                "name",
+                "on-invalid",
+                "stringable",
+                "default",
+            ],
+        )?;
         let invalid = || {
             on_invalid(doc.get_attribute(a, "on-invalid")).ok_or_else(|| {
                 refuse(
@@ -295,6 +326,7 @@ impl Reader<'_> {
                 items: self.keyed(a)?,
                 origin: origin(doc, a),
             },
+            "env_closure" => self.env_closure(a)?,
             "constant" => ArgDef::Constant(doc.text_content(a)),
             "expression" => ArgDef::Expression {
                 expression: doc.text_content(a),
@@ -316,7 +348,7 @@ impl Reader<'_> {
                 v => ArgDef::Value(v),
             },
             // abstract, tagged_iterator,
-            // tagged_locator, env_closure: refused
+            // tagged_locator: refused
             // rather than guessed.
             other => {
                 return Err(refuse(

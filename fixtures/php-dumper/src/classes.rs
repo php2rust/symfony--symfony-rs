@@ -16,7 +16,7 @@ use symfony_dependency_injection::class_metadata::{
 use symfony_dependency_injection::env_var_classes::ENV_VAR_PROCESSOR_INTERFACE;
 use symfony_dependency_injection::service_object::call_method;
 use symfony_dependency_injection::{
-    EnvProcessor, EnvProcessorObject, Error, ErrorKind, Result, ServiceObject,
+    EnvProcessor, EnvProcessorObject, Error, ErrorKind, Reference, Result, ServiceObject,
 };
 
 /// `Tests\Fixtures\ScalarFactory`.
@@ -112,6 +112,7 @@ pub const COMPILER_FOO_VOID: &str =
     "Symfony\\Component\\DependencyInjection\\Tests\\Compiler\\FooVoid";
 pub const SINGLE_METHOD_INTERFACE: &str =
     "Symfony\\Component\\DependencyInjection\\Tests\\Compiler\\SingleMethodInterface";
+pub const WITHER: &str = "Symfony\\Component\\DependencyInjection\\Tests\\Compiler\\Wither";
 pub const WITHER_STATIC_RETURN_TYPE: &str =
     "Symfony\\Component\\DependencyInjection\\Tests\\Fixtures\\WitherStaticReturnType";
 
@@ -162,6 +163,23 @@ fn wither_static_return_type(registry: &mut ClassRegistry) {
                 .with_method(MethodMetadata::public("theMethod")),
         )
         .add_class(
+            ClassMetadata::class(WITHER)
+                .with_method(required(
+                    MethodMetadata::public("setFoo").with_parameters(foo_parameter()),
+                ))
+                .with_method(required(
+                    MethodMetadata::public("withFoo1")
+                        .with_parameters(foo_parameter())
+                        .with_return_type("static"),
+                ))
+                .with_method(required(
+                    MethodMetadata::public("withFoo2")
+                        .with_parameters(foo_parameter())
+                        .with_return_type("static"),
+                ))
+                .with_constructor(|_| Ok(wither(Value::Null))),
+        )
+        .add_class(
             ClassMetadata::class(WITHER_STATIC_RETURN_TYPE)
                 .with_method(required(
                     MethodMetadata::public("withFoo")
@@ -207,6 +225,18 @@ fn compiler_foo() -> Value {
             FOO_COUNTER.set(FOO_COUNTER.get() + 1);
             Ok(compiler_foo())
         })
+        .into_value()
+}
+
+/// A `Tests\\Compiler\\Wither` whose `$foo` is `foo_value`:
+/// `withFoo1()` and `withFoo2()` give a clone with the new `$foo`,
+/// `setFoo()` does nothing.
+fn wither(foo_value: Value) -> Value {
+    ServiceObject::new(WITHER)
+        .with_property("foo", foo_value)
+        .method("setFoo", |_, _| Ok(Value::Null))
+        .method("withFoo1", |_, arguments| Ok(wither(arg(arguments, 0))))
+        .method("withFoo2", |_, arguments| Ok(wither(arg(arguments, 0))))
         .into_value()
 }
 
@@ -483,6 +513,12 @@ fn failing(registry: &mut ClassRegistry) {
                             Err(Error::runtime("Configuration failed."))
                         }),
                 )
+                .with_property(PropertyMetadata {
+                    name: "count".to_owned(),
+                    type_: Some("int".to_owned()),
+                    default: Some(Value::Int(0)),
+                    ..PropertyMetadata::default()
+                })
                 .with_constructor(|_| {
                     Ok(ServiceObject::new(FAILING_SETUP)
                         .with_property("count", Value::Int(0))
@@ -660,6 +696,9 @@ pub fn register(registry: &mut ClassRegistry) {
     lazy_closure_classes(registry);
     callable_adapter_consumer(registry);
     lazy_service_consumer(registry);
+    inline_adapter_consumer(registry);
+    lazy_closure_consumer(registry);
+    listeners(registry);
     nullable_lazy_service_consumer(registry);
     reentrant_factory(registry);
     fixtures_bar(registry);
@@ -851,4 +890,387 @@ pub fn registry() -> Arc<ClassRegistry> {
     let mut registry = ClassRegistry::new();
     register(&mut registry);
     Arc::new(registry)
+}
+
+/// `Tests\\Compiler\\MyInlineService` (in `autowiring_classes.php`).
+pub const MY_INLINE_SERVICE: &str =
+    "Symfony\\Component\\DependencyInjection\\Tests\\Compiler\\MyInlineService";
+/// `Tests\\Compiler\\MyFactory` (in `autowiring_classes.php`).
+pub const MY_FACTORY: &str = "Symfony\\Component\\DependencyInjection\\Tests\\Compiler\\MyFactory";
+/// `Tests\\Compiler\\InlineAdapterConsumer` (in `autowiring_classes.php`).
+pub const INLINE_ADAPTER_CONSUMER: &str =
+    "Symfony\\Component\\DependencyInjection\\Tests\\Compiler\\InlineAdapterConsumer";
+
+/// The promoted properties of `InlineAdapterConsumer::__construct()`.
+pub const INLINE_ADAPTER_CONSUMER_PROPERTIES: [&str; 13] = [
+    "inlined",
+    "inlinedWithParams",
+    "factoredFromClass",
+    "factoredFromClassWithParams",
+    "factoredFromService",
+    "factoredFromServiceWithParam",
+    "factoredFromClassWithoutMethod",
+    "factoredFromClassWithoutMethodWithParams",
+    "inlinedWithCall",
+    "inlinedWithCalls",
+    "inlinedWithCallsWithArgument",
+    "inlinedWithCallsWithReferenceArgument",
+    "inlinedWithCallsWithParamArgument",
+];
+
+/// `new MyInlineService($someParam)`.
+fn my_inline_service(some_param: Value) -> Value {
+    ServiceObject::new(MY_INLINE_SERVICE)
+        .with_property("someParam", some_param.clone())
+        .method("someMethod", |_, _| Ok(Value::Null))
+        .method("someMethod1", |_, _| Ok(Value::Null))
+        .method("someMethod2", |_, _| Ok(Value::Null))
+        .method("getSomeParam", move |_, _| Ok(some_param.clone()))
+        .into_value()
+}
+
+/// `MyInlineService` and `MyFactory`.
+fn my_factory(registry: &mut ClassRegistry) {
+    let some_param = || vec![ParameterMetadata::new("someParam", Some("mixed"))];
+    let factory_method =
+        |name: &str| MethodMetadata::public(name).with_return_type(MY_INLINE_SERVICE);
+    registry
+        .add_class(
+            ClassMetadata::class(MY_INLINE_SERVICE)
+                .with_method(MethodMetadata::public("__construct").with_parameters(vec![
+                    ParameterMetadata::new("someParam", Some("?string")).with_default(Value::Null),
+                ]))
+                .with_method(MethodMetadata::public("someMethod").with_return_type("void"))
+                .with_method(MethodMetadata::public("someMethod1").with_return_type("void"))
+                .with_method(MethodMetadata::public("someMethod2").with_return_type("void"))
+                .with_method(MethodMetadata::public("getSomeParam").with_return_type("?string"))
+                .with_constructor(|arguments| Ok(my_inline_service(constructor_arg(arguments, 0)))),
+        )
+        .add_class(
+            ClassMetadata::class(MY_FACTORY)
+                .with_method(factory_method("__invoke").with_parameters(vec![
+                    ParameterMetadata::new("someParam", Some("mixed")).with_default(Value::Null),
+                ]))
+                .with_method(factory_method("createFoo"))
+                .with_method(factory_method("createFooWithParam").with_parameters(some_param()))
+                .with_method(
+                    factory_method("staticCreateFoo")
+                        .with_static(true)
+                        .with_implementation(|_| Ok(my_inline_service(Value::from("someString")))),
+                )
+                .with_method(
+                    factory_method("staticCreateFooWithParam")
+                        .with_parameters(some_param())
+                        .with_static(true)
+                        .with_implementation(|arguments| {
+                            Ok(my_inline_service(constructor_arg(arguments, 0)))
+                        }),
+                )
+                .with_constructor(|_| {
+                    Ok(ServiceObject::new(MY_FACTORY)
+                        .method("__invoke", |_, arguments| {
+                            let some_param = match arg(arguments, 0) {
+                                Value::Null => Value::from("someString"),
+                                value => value,
+                            };
+                            Ok(my_inline_service(some_param))
+                        })
+                        .method("createFoo", |_, _| {
+                            Ok(my_inline_service(Value::from("someString")))
+                        })
+                        .method("createFooWithParam", |_, arguments| {
+                            Ok(my_inline_service(arg(arguments, 0)))
+                        })
+                        .into_value())
+                }),
+        );
+}
+
+/// The `#[AutowireInline]` attributes of `InlineAdapterConsumer::__construct()`.
+fn inline_adapter_attributes() -> [AttributeMetadata; 13] {
+    let factory = || Value::from(Reference::new("factory"));
+    let list = |values: Vec<Value>| Value::Array(PhpArray::list(values));
+    let call =
+        |method: &str, arguments: Vec<Value>| list(vec![Value::from(method), list(arguments)]);
+    let inline = |positional: Vec<Value>, calls: Option<Value>| {
+        let mut arguments = PhpArray::list(positional);
+        if let Some(calls) = calls {
+            arguments.insert("calls", calls);
+        }
+        AttributeMetadata {
+            class: "Symfony\\Component\\DependencyInjection\\Attribute\\AutowireInline".to_owned(),
+            arguments,
+        }
+    };
+    let class = || Value::from(MY_INLINE_SERVICE);
+    [
+        inline(vec![class()], None),
+        inline(vec![class(), list(vec![Value::from("bar")])], None),
+        inline(
+            vec![list(vec![
+                Value::from(MY_FACTORY),
+                Value::from("staticCreateFoo"),
+            ])],
+            None,
+        ),
+        inline(
+            vec![
+                list(vec![
+                    Value::from(MY_FACTORY),
+                    Value::from("staticCreateFooWithParam"),
+                ]),
+                list(vec![Value::from("someParam")]),
+            ],
+            None,
+        ),
+        inline(vec![list(vec![factory(), Value::from("createFoo")])], None),
+        inline(
+            vec![
+                list(vec![factory(), Value::from("createFooWithParam")]),
+                list(vec![Value::from("someParam")]),
+            ],
+            None,
+        ),
+        inline(vec![list(vec![factory()])], None),
+        inline(
+            vec![list(vec![factory()]), list(vec![Value::from("someParam")])],
+            None,
+        ),
+        inline(vec![class()], Some(list(vec![call("someMethod", vec![])]))),
+        inline(
+            vec![class()],
+            Some(list(vec![
+                call("someMethod1", vec![]),
+                call("someMethod2", vec![]),
+            ])),
+        ),
+        inline(
+            vec![class()],
+            Some(list(vec![
+                call("someMethod1", vec![Value::from("someArg")]),
+                call("someMethod2", vec![]),
+            ])),
+        ),
+        inline(
+            vec![class()],
+            Some(list(vec![
+                call("someMethod1", vec![factory()]),
+                call("someMethod2", vec![]),
+            ])),
+        ),
+        inline(
+            vec![class()],
+            Some(list(vec![
+                call("someMethod1", vec![Value::from("%someParam%")]),
+                call("someMethod2", vec![]),
+            ])),
+        ),
+    ]
+}
+
+/// `MyInlineService`, `MyFactory` and `InlineAdapterConsumer`.
+fn inline_adapter_consumer(registry: &mut ClassRegistry) {
+    my_factory(registry);
+    let attributes = inline_adapter_attributes();
+    let parameters = INLINE_ADAPTER_CONSUMER_PROPERTIES
+        .iter()
+        .zip(attributes)
+        .map(|(name, attribute)| {
+            let mut parameter = ParameterMetadata::new(name, Some(MY_INLINE_SERVICE));
+            parameter.attributes.push(attribute);
+            parameter
+        })
+        .collect();
+    registry.add_class(
+        ClassMetadata::class(INLINE_ADAPTER_CONSUMER)
+            .with_method(MethodMetadata::public("__construct").with_parameters(parameters))
+            .with_constructor(|arguments| {
+                let mut object = ServiceObject::new(INLINE_ADAPTER_CONSUMER);
+                for (i, name) in (0_i64..).zip(INLINE_ADAPTER_CONSUMER_PROPERTIES) {
+                    object = object.with_property(name, constructor_arg(arguments, i));
+                }
+                Ok(object.into_value())
+            }),
+    );
+}
+
+/// `Tests\\Compiler\\MyCallable` (in `autowiring_classes.php`).
+pub const MY_CALLABLE: &str =
+    "Symfony\\Component\\DependencyInjection\\Tests\\Compiler\\MyCallable";
+/// `Tests\\Dumper\\LazyClosureConsumer` (declared in `PhpDumperTest.php`).
+pub const LAZY_CLOSURE_CONSUMER: &str =
+    "Symfony\\Component\\DependencyInjection\\Tests\\Dumper\\LazyClosureConsumer";
+
+/// The promoted properties of `LazyClosureConsumer::__construct()`.
+const LAZY_CLOSURE_CONSUMER_PROPERTIES: [&str; 8] = [
+    "foo",
+    "baz",
+    "buz",
+    "bar",
+    "getFoo",
+    "getBar",
+    "getDsn",
+    "getDsnFromParam",
+];
+
+/// `var_dump()`, `MyCallable` and `LazyClosureConsumer`.
+fn lazy_closure_consumer(registry: &mut ClassRegistry) {
+    registry.add_function(FunctionMetadata {
+        name: "var_dump".to_owned(),
+        parameters: vec![ParameterMetadata::new("value", Some("mixed"))],
+        return_type: Some("void".to_owned()),
+        implementation: Some(Implementation::new(|_| Ok(Value::Null))),
+        ..FunctionMetadata::default()
+    });
+    registry.add_class(
+        ClassMetadata::class(MY_CALLABLE)
+            .with_method(MethodMetadata::public("__invoke").with_return_type("void"))
+            .with_method(
+                MethodMetadata::public("theMethodImpl")
+                    .with_return_type("int")
+                    .with_static(true)
+                    .with_implementation(|_| Ok(Value::Int(124))),
+            )
+            .with_constructor(|_| {
+                Ok(ServiceObject::new(MY_CALLABLE)
+                    .method("__invoke", |_, _| Ok(Value::Null))
+                    .into_value())
+            }),
+    );
+    let attribute = |class: &str, arguments: PhpArray| AttributeMetadata {
+        class: format!("Symfony\\Component\\DependencyInjection\\Attribute\\{class}"),
+        arguments,
+    };
+    let parameter =
+        |name: &str, type_: &str, attribute: AttributeMetadata, default: Option<Value>| {
+            let mut parameter = ParameterMetadata::new(name, Some(type_));
+            parameter.attributes.push(attribute);
+            match default {
+                Some(default) => parameter.with_default(default),
+                None => parameter,
+            }
+        };
+    let parameters = vec![
+        parameter(
+            "foo",
+            "Closure",
+            attribute("AutowireServiceClosure", php_array!["foo"]),
+            None,
+        ),
+        parameter(
+            "baz",
+            "Closure",
+            attribute("Autowire", php_array!["service" => "baz"]),
+            None,
+        ),
+        parameter(
+            "buz",
+            "Closure",
+            attribute(
+                "AutowireCallable",
+                php_array!["service" => "foo", "method" => "cloneFoo"],
+            ),
+            None,
+        ),
+        parameter(
+            "bar",
+            "Closure",
+            attribute("AutowireCallable", php_array!["service" => "my_callable"]),
+            None,
+        ),
+        parameter(
+            "getFoo",
+            "string|Closure|null",
+            attribute("Autowire", php_array!["env" => "FOO"]),
+            Some(Value::Null),
+        ),
+        parameter(
+            "getBar",
+            "string|Stringable",
+            attribute("Autowire", php_array!["env" => "BAR"]),
+            Some(Value::from("bar")),
+        ),
+        parameter(
+            "getDsn",
+            "?Stringable",
+            attribute("Autowire", php_array!["redis://%env(HOST)%:%env(PORT)%"]),
+            Some(Value::Null),
+        ),
+        parameter(
+            "getDsnFromParam",
+            "?Stringable",
+            attribute("Autowire", php_array!["%dsn_template%"]),
+            Some(Value::Null),
+        ),
+    ];
+    registry.add_class(
+        ClassMetadata::class(LAZY_CLOSURE_CONSUMER)
+            .with_method(MethodMetadata::public("__construct").with_parameters(parameters))
+            .with_constructor(|arguments| {
+                let mut object = ServiceObject::new(LAZY_CLOSURE_CONSUMER);
+                for (i, name) in (0_i64..).zip(LAZY_CLOSURE_CONSUMER_PROPERTIES) {
+                    object = object.with_property(name, constructor_arg(arguments, i));
+                }
+                Ok(object.into_value())
+            }),
+    );
+}
+
+/// `Tests\\Compiler\\Listener1` (in `autowiring_classes.php`).
+pub const LISTENER1: &str = "Symfony\\Component\\DependencyInjection\\Tests\\Compiler\\Listener1";
+/// `Tests\\Compiler\\Listener2` (in `autowiring_classes.php`).
+pub const LISTENER2: &str = "Symfony\\Component\\DependencyInjection\\Tests\\Compiler\\Listener2";
+/// `Tests\\Compiler\\ListenerResolver` (in `autowiring_classes.php`).
+pub const LISTENER_RESOLVER: &str =
+    "Symfony\\Component\\DependencyInjection\\Tests\\Compiler\\ListenerResolver";
+
+/// `Listener1`, `Listener2` (`#[AutowireCallable]` closures of
+/// `MyInlineService` methods) and `ListenerResolver`.
+fn listeners(registry: &mut ClassRegistry) {
+    let closure = |method: &str| {
+        let mut parameter = ParameterMetadata::new("closure", Some("Closure"));
+        parameter.attributes.push(AttributeMetadata {
+            class: "Symfony\\Component\\DependencyInjection\\Attribute\\AutowireCallable"
+                .to_owned(),
+            arguments: php_array!["service" => MY_INLINE_SERVICE, "method" => method],
+        });
+        parameter
+    };
+    registry
+        .add_class(
+            ClassMetadata::class(LISTENER1)
+                .with_method(
+                    MethodMetadata::public("__construct")
+                        .with_parameters(vec![closure("someMethod1")]),
+                )
+                .with_constructor(|arguments| {
+                    Ok(ServiceObject::new(LISTENER1)
+                        .with_property("closure", constructor_arg(arguments, 0))
+                        .into_value())
+                }),
+        )
+        .add_class(
+            ClassMetadata::class(LISTENER2)
+                .with_method(MethodMetadata::public("__construct").with_parameters(vec![
+                    closure("someMethod2"),
+                    ParameterMetadata::new("someOtherService", Some("stdClass")),
+                ]))
+                .with_constructor(|arguments| {
+                    Ok(ServiceObject::new(LISTENER2)
+                        .with_property("closure", constructor_arg(arguments, 0))
+                        .with_property("someOtherService", constructor_arg(arguments, 1))
+                        .into_value())
+                }),
+        )
+        .add_class(
+            ClassMetadata::class(LISTENER_RESOLVER)
+                .with_method(MethodMetadata::public("__construct").with_parameters(vec![
+                    ParameterMetadata::new("container", Some("Psr\\Container\\ContainerInterface")),
+                ]))
+                .with_constructor(|arguments| {
+                    Ok(ServiceObject::new(LISTENER_RESOLVER)
+                        .with_property("container", constructor_arg(arguments, 0))
+                        .into_value())
+                }),
+        );
 }

@@ -79,6 +79,9 @@ fn edges_of(
                 edges_of(graph, an, a, Edge::Lazy, out, from, report)?;
             }
         }
+        ArgDef::EnvClosure { value, .. } => {
+            edges_of(graph, an, value, Edge::Lazy, out, from, report)?;
+        }
         ArgDef::Ref {
             id,
             on_invalid,

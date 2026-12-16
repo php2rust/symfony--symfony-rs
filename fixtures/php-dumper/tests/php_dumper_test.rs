@@ -23,9 +23,11 @@
 use std::sync::{Arc, RwLock};
 
 use php_dumper_fixture::classes::{
-    CIRCULAR_SETTER_B, COMPILER_FOO, EXPRESSION_SELF_REFERENCE_STRATEGY, failing_setup_attempts,
-    reentrant_instance, registry, reset_failing_setup_attempts, reset_fails_once_configurator,
-    reset_reentrant_factory, reset_tagged_iterator_service, tagged_iterator_service_constructed,
+    CIRCULAR_SETTER_B, COMPILER_FOO, EXPRESSION_SELF_REFERENCE, EXPRESSION_SELF_REFERENCE_STRATEGY,
+    INLINE_ADAPTER_CONSUMER, LAZY_CLOSURE_CONSUMER, LISTENER_RESOLVER, LISTENER1, LISTENER2,
+    MY_INLINE_SERVICE, failing_setup_attempts, reentrant_instance, registry,
+    reset_failing_setup_attempts, reset_fails_once_configurator, reset_reentrant_factory,
+    reset_tagged_iterator_service, tagged_iterator_service_constructed,
 };
 use php_dumper_fixture::scenarios::{builder, percent_spans_with_whitespace, public_alias};
 use php_dumper_fixture::*;
@@ -41,11 +43,13 @@ use symfony_dependency_injection::closure::Closure;
 use symfony_dependency_injection::object::downcast;
 use symfony_dependency_injection::service_object::{ServiceObject, call_method};
 use symfony_dependency_injection::{
-    Container, ContainerBuilder, Definition, EnvVarProcessor, ErrorKind, InvalidBehavior, Result,
+    Container, ContainerBuilder, Definition, EnvVarProcessor, Error, ErrorKind, InvalidBehavior,
+    Result,
 };
 use symfony_deprecation_contracts::collect;
 use symfony_di_emitter::{DumperParameters, Graph, Output, RuntimeConfig, compile_container};
 use symfony_dotenv::Globals;
+use symfony_expression_language::Expression;
 
 const FIXTURES_NS: &str = "Symfony\\Component\\DependencyInjection\\Tests\\Fixtures\\";
 
@@ -653,6 +657,24 @@ fn testDumpedContainerEvictsSharedServiceOnConfiguratorFailure() {
 }
 
 #[test]
+fn testDumpedContainerEvictsSharedServiceOnPropertyTypeError() {
+    let dumped_container = evict_property_type_error::container(registry()).unwrap();
+
+    let first = get(&dumped_container, "foo").err();
+    assert_eq!(
+        Some("TypeError"),
+        first.as_ref().map(Error::class).as_deref(),
+        "->get() should throw when injecting a property fails"
+    );
+    let second = get(&dumped_container, "foo").err();
+    assert_eq!(
+        Some("TypeError"),
+        second.as_ref().map(Error::class).as_deref(),
+        "->get() should throw again instead of returning a partially-configured service"
+    );
+}
+
+#[test]
 fn testDumpedContainerEvictsSharedServiceOnMethodCallFailure() {
     reset_failing_setup_attempts();
     let dumped_container = evict_method_call::container(registry()).unwrap();
@@ -799,6 +821,21 @@ fn testExpressionInFactory() {
 }
 
 #[test]
+fn testConstructorExpressionSelfReferenceRemainsCircular() {
+    let mut container = builder();
+    container
+        .register("configuration", Some(EXPRESSION_SELF_REFERENCE))
+        .unwrap()
+        .set_public(true)
+        .add_argument(Expression::object(
+            "service(\"configuration\").getDirectory()",
+        ));
+
+    let error = container.compile(false).unwrap_err();
+    assert!(error.is(&ErrorKind::ServiceCircularReference), "{error:?}");
+}
+
+#[test]
 fn testDumpedContainerSharesBeforeSetupOnExpressionSelfReference() {
     // The PHP text assertions (share before `setStrategy()`) are left out:
     // the emitter shares a service before its setup.
@@ -815,6 +852,157 @@ fn testDumpedContainerSharesBeforeSetupOnExpressionSelfReference() {
 #[test]
 fn testWitherWithStaticReturnType() {
     let container = wither_static_return_type::container(registry()).unwrap();
+
+    let wither = get(&container, "wither").unwrap();
+    let foo = property(&wither, "foo");
+    assert_eq!(Some(COMPILER_FOO), foo.as_object().map(|o| o.class()));
+}
+
+/// `$value()` of a closure.
+fn invoke(value: &Value) -> Result<Value> {
+    match Closure::from_value(value) {
+        Some(closure) => closure.invoke(&[]),
+        None => Err(symfony_dependency_injection::Error::runtime(
+            "not a closure",
+        )),
+    }
+}
+
+/// `$value instanceof \Stringable`.
+fn is_stringable(value: &Value) -> bool {
+    value.as_object().is_some_and(|o| o.is_stringable())
+}
+
+/// `(string) $value`.
+fn string(value: &Value) -> String {
+    value
+        .to_php_string_or_stringable()
+        .map_or_default(|s| s.to_string_lossy().into_owned())
+}
+
+#[test]
+fn testAutowireCallableWithServiceLocator() {
+    let container = autowire_callable_with_service_locator::container(registry()).unwrap();
+
+    let listener_resolver = get(&container, LISTENER_RESOLVER).unwrap();
+    let locator = property(&listener_resolver, "container");
+    for listener in [LISTENER1, LISTENER2] {
+        assert_eq!(
+            Value::Bool(true),
+            call_method(&locator, "has", &[Value::from(listener)]).unwrap()
+        );
+        let service = call_method(&locator, "get", &[Value::from(listener)]).unwrap();
+        assert!(Closure::from_value(&property(&service, "closure")).is_some());
+    }
+}
+
+#[test]
+fn testAutowireClosure() {
+    let container = autowire_closure::container(registry()).unwrap();
+
+    let foo = get(&container, "foo").unwrap();
+    assert!(object_is(&foo, COMPILER_FOO));
+    let bar = get(&container, "bar").unwrap();
+    assert!(object_is(&bar, LAZY_CLOSURE_CONSUMER));
+    for name in ["foo", "baz", "buz", "getFoo"] {
+        assert!(
+            Closure::from_value(&property(&bar, name)).is_some(),
+            "{name}"
+        );
+    }
+    for name in ["getBar", "getDsn", "getDsnFromParam"] {
+        assert!(is_stringable(&property(&bar, name)), "{name}");
+    }
+    assert!(foo.identical(&invoke(&property(&bar, "foo")).unwrap()));
+    assert!(
+        get(&container, "baz")
+            .unwrap()
+            .identical(&property(&bar, "baz"))
+    );
+    let foo_clone = invoke(&property(&bar, "buz")).unwrap();
+    assert!(object_is(&foo_clone, COMPILER_FOO));
+    assert!(!foo.identical(&foo_clone));
+    assert_eq!(
+        Value::from("foo"),
+        invoke(&property(&bar, "getFoo")).unwrap()
+    );
+    assert_eq!("foo", string(&property(&bar, "getBar")));
+    assert_eq!(
+        "redis://example.com:6379",
+        string(&property(&bar, "getDsn"))
+    );
+    assert_eq!(
+        "redis://example.com:6379",
+        string(&property(&bar, "getDsnFromParam"))
+    );
+}
+
+#[test]
+fn testInlineAdapterConsumer() {
+    let container = inline_adapter_consumer::container(registry()).unwrap();
+
+    assert!(object_is(
+        &get(&container, INLINE_ADAPTER_CONSUMER).unwrap(),
+        INLINE_ADAPTER_CONSUMER
+    ));
+    let foo_service = get(&container, "foo").unwrap();
+    let bar_service = get(&container, "bar").unwrap();
+    assert!(object_is(&foo_service, INLINE_ADAPTER_CONSUMER));
+    assert!(object_is(&bar_service, INLINE_ADAPTER_CONSUMER));
+    assert!(!foo_service.identical(&bar_service));
+    let pairs = [
+        ("inlined", "inlinedWithParams"),
+        ("inlinedWithParams", "factoredFromClass"),
+        ("factoredFromClass", "factoredFromClassWithParams"),
+        ("factoredFromClassWithParams", "factoredFromService"),
+        ("factoredFromService", "factoredFromClass"),
+        ("factoredFromService", "factoredFromServiceWithParam"),
+        ("factoredFromServiceWithParam", "inlined"),
+    ];
+    for service in [&foo_service, &bar_service] {
+        for (a, b) in pairs {
+            let (a, b) = (property(service, a), property(service, b));
+            assert!(object_is(&a, MY_INLINE_SERVICE), "{a:?}");
+            assert!(!a.identical(&b), "{a:?} and {b:?}");
+        }
+    }
+}
+
+/// `$wither->foo` of a lazy `Wither`: reading the property initializes it.
+fn lazy_wither_foo(wither: &Value) -> Result<Value> {
+    use symfony_dependency_injection::service_object::initialize_lazy_object;
+    Ok(property(&initialize_lazy_object(wither)?, "foo"))
+}
+
+#[test]
+fn testLazyWither() {
+    use symfony_dependency_injection::service_object::is_uninitialized_lazy_object;
+    let container = lazy_wither::container(registry()).unwrap();
+
+    let wither = get(&container, "wither").unwrap();
+    assert!(is_uninitialized_lazy_object(&wither));
+    assert!(object_is(&lazy_wither_foo(&wither).unwrap(), COMPILER_FOO));
+}
+
+#[test]
+fn testLazyWitherNonShared() {
+    use symfony_dependency_injection::service_object::is_uninitialized_lazy_object;
+    let container = lazy_wither_non_shared::container(registry()).unwrap();
+
+    let wither1 = get(&container, "wither").unwrap();
+    assert!(is_uninitialized_lazy_object(&wither1));
+    assert!(object_is(&lazy_wither_foo(&wither1).unwrap(), COMPILER_FOO));
+
+    let wither2 = get(&container, "wither").unwrap();
+    assert!(is_uninitialized_lazy_object(&wither2));
+    assert!(object_is(&lazy_wither_foo(&wither2).unwrap(), COMPILER_FOO));
+
+    assert!(!wither1.identical(&wither2));
+}
+
+#[test]
+fn testWitherAttribute() {
+    let container = wither_attribute::container(registry()).unwrap();
 
     let wither = get(&container, "wither").unwrap();
     let foo = property(&wither, "foo");

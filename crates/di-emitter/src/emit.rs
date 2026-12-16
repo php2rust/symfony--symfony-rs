@@ -399,6 +399,12 @@ impl Emitter<'_> {
                     "unsupported argument type=\"service_locator\"",
                 ));
             }
+            ArgDef::EnvClosure { origin, .. } => {
+                return Err(Error::new(
+                    origin.location(),
+                    "unsupported argument type=\"env_closure\"",
+                ));
+            }
             ArgDef::Expression { origin, .. } => {
                 return Err(Error::new(
                     origin.location(),

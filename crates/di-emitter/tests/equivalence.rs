@@ -206,6 +206,7 @@ fn assert_refused(
 /// included).
 const YAML_EQUAL: &[(&str, usize)] = &[
     ("class_from_id.yml", 2),
+    ("services_with_env_closure.yml", 2),
     (
         "not_singly_implemented_interface_in_multiple_resources.yml",
         3,
@@ -284,12 +285,6 @@ fn yaml_refused() -> Vec<(&'static str, &'static str, Option<&'static str>, Loca
             Location::Parameter("binary".into()),
         ),
         (
-            "services_with_env_closure.yml",
-            "unsupported argument type=\"env_closure\"",
-            None,
-            Location::Service("foo".into()),
-        ),
-        (
             "services_with_service_locator_argument.yml",
             "unsupported argument type=\"service_closure\" of a value that is not a reference",
             None,
@@ -357,6 +352,7 @@ fn upstream_test_containers() {
         ("tagged_arguments", || tagged_arguments(false), 13),
         ("tagged_arguments (legacy)", || tagged_arguments(true), 13),
         ("yaml_tagged_arguments", || yaml_tagged_arguments(false), 10),
+        ("env_closure", env_closure, 2),
     ];
     for (name, container, services) in equal {
         assert_equal(name, compiled(name, container()), services);
@@ -373,12 +369,6 @@ fn upstream_test_containers() {
             container9,
             "You have requested a non-existent parameter \"foo_bar\".",
             Location::Service("bar".into()),
-        ),
-        (
-            "env_closure",
-            env_closure,
-            "unsupported argument type=\"env_closure\"",
-            Location::Service("foo".into()),
         ),
         (
             "enumeration",

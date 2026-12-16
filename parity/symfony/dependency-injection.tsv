@@ -815,7 +815,7 @@ Tests/ContainerBuilderTest.php	ContainerBuilderTest::testInitializePropertiesBef
 Tests/ContainerBuilderTest.php	ContainerBuilderTest::testInlinedDefinitions	ported	crates/dependency-injection/tests/container_builder_test.rs::testInlinedDefinitions
 Tests/ContainerBuilderTest.php	ContainerBuilderTest::testLazyClosure	ported	crates/dependency-injection/tests/container_builder_test.rs::testLazyClosure
 Tests/ContainerBuilderTest.php	ContainerBuilderTest::testLazyLoadedService	pending	
-Tests/ContainerBuilderTest.php	ContainerBuilderTest::testLazyWither	pending	
+Tests/ContainerBuilderTest.php	ContainerBuilderTest::testLazyWither	ported	crates/dependency-injection/tests/container_builder_test.rs::testLazyWither
 Tests/ContainerBuilderTest.php	ContainerBuilderTest::testMerge	ported	crates/dependency-injection/tests/container_builder_test.rs::testMerge
 Tests/ContainerBuilderTest.php	ContainerBuilderTest::testMergeAttributeAutoconfiguration	ported	crates/dependency-injection/tests/container_builder_test.rs::testMergeAttributeAutoconfiguration
 Tests/ContainerBuilderTest.php	ContainerBuilderTest::testMergeLogicException	ported	crates/dependency-injection/tests/container_builder_test.rs::testMergeLogicException
@@ -947,8 +947,8 @@ Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testAliasCanBeFoundInTheDumpedCont
 Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testAliases	pending	
 Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testAlmostCircular	pending	
 Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testArrayParameters	n/a: checks the PHP text that PhpDumper writes; the Rust emitter replaces PhpDumper (owner, December 16)	
-Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testAutowireCallableWithServiceLocator	pending	
-Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testAutowireClosure	pending	
+Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testAutowireCallableWithServiceLocator	ported	fixtures/php-dumper/tests/php_dumper_test.rs::testAutowireCallableWithServiceLocator
+Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testAutowireClosure	ported	fixtures/php-dumper/tests/php_dumper_test.rs::testAutowireClosure
 Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testCallableAdapterConsumer	ported	fixtures/php-dumper/tests/php_dumper_test.rs::testCallableAdapterConsumer
 Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testCircularDynamicEnv	ported	fixtures/php-dumper/tests/php_dumper_test.rs::testCircularDynamicEnv
 Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testCircularReferenceAllowanceForLazyServices	pending	
@@ -960,7 +960,7 @@ Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testClosureOfStaticMethodString	po
 Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testClosureProxy	ported	fixtures/php-dumper/tests/php_dumper_test.rs::testClosureProxy
 Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testConflictingMethodsWithParent	n/a: checks the PHP text that PhpDumper writes; the Rust emitter replaces PhpDumper (owner, December 16)	
 Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testConflictingServiceIds	n/a: checks the PHP text that PhpDumper writes; the Rust emitter replaces PhpDumper (owner, December 16)	
-Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testConstructorExpressionSelfReferenceRemainsCircular	pending	
+Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testConstructorExpressionSelfReferenceRemainsCircular	ported	fixtures/php-dumper/tests/php_dumper_test.rs::testConstructorExpressionSelfReferenceRemainsCircular
 Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testCurrentFactoryInlining	ported	fixtures/php-dumper/tests/php_dumper_test.rs::testCurrentFactoryInlining
 Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testCustomEnvParameters	ported	fixtures/php-dumper/tests/php_dumper_test.rs::testCustomEnvParameters
 Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testDecoratedFactoryServiceKeepsReentrantInstance	ported	fixtures/php-dumper/tests/php_dumper_test.rs::testDecoratedFactoryServiceKeepsReentrantInstance
@@ -997,7 +997,7 @@ Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testDumpedContainerEvictsCircularS
 Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testDumpedContainerEvictsPrivateSharedServiceOnFailure	ported	fixtures/php-dumper/tests/php_dumper_test.rs::testDumpedContainerEvictsPrivateSharedServiceOnFailure
 Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testDumpedContainerEvictsSharedServiceOnConfiguratorFailure	ported	fixtures/php-dumper/tests/php_dumper_test.rs::testDumpedContainerEvictsSharedServiceOnConfiguratorFailure
 Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testDumpedContainerEvictsSharedServiceOnMethodCallFailure	ported	fixtures/php-dumper/tests/php_dumper_test.rs::testDumpedContainerEvictsSharedServiceOnMethodCallFailure
-Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testDumpedContainerEvictsSharedServiceOnPropertyTypeError	pending	
+Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testDumpedContainerEvictsSharedServiceOnPropertyTypeError	ported	fixtures/php-dumper/tests/php_dumper_test.rs::testDumpedContainerEvictsSharedServiceOnPropertyTypeError
 Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testDumpedContainerEvictsWitherServiceOnSetupFailure	ported	fixtures/php-dumper/tests/php_dumper_test.rs::testDumpedContainerEvictsWitherServiceOnSetupFailure
 Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testDumpedContainerSharesBeforeSetupOnExpressionSelfReference	ported	fixtures/php-dumper/tests/php_dumper_test.rs::testDumpedContainerSharesBeforeSetupOnExpressionSelfReference
 Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testDumpedCsvEnvParameters	ported	fixtures/php-dumper/tests/php_dumper_test.rs::testDumpedCsvEnvParameters
@@ -1018,7 +1018,7 @@ Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testFileEnvProcessor	ported	fixtur
 Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testFrozenContainerWithoutAliases	ported	fixtures/php-dumper/tests/php_dumper_test.rs::testFrozenContainerWithoutAliases
 Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testHotPathOptimizations	n/a: checks the PHP text that PhpDumper writes; the Rust emitter replaces PhpDumper (owner, December 16)	
 Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testInitializePropertiesBeforeMethodCalls	ported	fixtures/php-dumper/tests/php_dumper_test.rs::testInitializePropertiesBeforeMethodCalls
-Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testInlineAdapterConsumer	pending	
+Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testInlineAdapterConsumer	ported	fixtures/php-dumper/tests/php_dumper_test.rs::testInlineAdapterConsumer
 Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testInlineSelfRef	n/a: checks the PHP text that PhpDumper writes; the Rust emitter replaces PhpDumper (owner, December 16)	
 Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testInlinedDefinitionReferencingServiceContainer	n/a: checks the PHP text that PhpDumper writes; the Rust emitter replaces PhpDumper (owner, December 16)	
 Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testInvalidFactories	ported	fixtures/php-dumper/tests/php_dumper_test.rs::testInvalidFactories
@@ -1031,8 +1031,8 @@ Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testLazyAutowireAttributeWithNulla
 Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testLazyClosure	ported	fixtures/php-dumper/tests/php_dumper_test.rs::testLazyClosure
 Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testLazyClosureInCircularReference	ported	fixtures/php-dumper/tests/php_dumper_test.rs::testLazyClosureInCircularReference
 Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testLazyClosureInConstructorCircularReference	ported	fixtures/php-dumper/tests/php_dumper_test.rs::testLazyClosureInConstructorCircularReference
-Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testLazyWither	pending	
-Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testLazyWitherNonShared	pending	
+Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testLazyWither	ported	fixtures/php-dumper/tests/php_dumper_test.rs::testLazyWither
+Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testLazyWitherNonShared	ported	fixtures/php-dumper/tests/php_dumper_test.rs::testLazyWitherNonShared
 Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testNewInInitializer	n/a: checks the PHP text that PhpDumper writes; the Rust emitter replaces PhpDumper (owner, December 16)	
 Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testNonEmptyParameters	n/a: checks the PHP text that PhpDumper writes; the Rust emitter replaces PhpDumper (owner, December 16)	
 Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testNonEmptyParametersAsFiles	n/a: checks the PHP text that PhpDumper writes; the Rust emitter replaces PhpDumper (owner, December 16)	
@@ -1063,7 +1063,7 @@ Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testTaggedIteratorServicesRemainSh
 Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testUninitializedReference	ported	fixtures/php-dumper/tests/php_dumper_test.rs::testUninitializedReference
 Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testUninitializedSyntheticReference	ported	fixtures/php-dumper/tests/php_dumper_test.rs::testUninitializedSyntheticReference
 Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testUnusedEnvParameter	ported	fixtures/php-dumper/tests/php_dumper_test.rs::testUnusedEnvParameter
-Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testWitherAttribute	pending	
+Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testWitherAttribute	ported	fixtures/php-dumper/tests/php_dumper_test.rs::testWitherAttribute
 Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testWitherWithStaticReturnType	ported	fixtures/php-dumper/tests/php_dumper_test.rs::testWitherWithStaticReturnType
 Tests/Dumper/PreloaderTest.php	PreloaderTest::testPreload	n/a: checks the opcache preload class list; Rust has no class loading (owner, December 16)	
 Tests/Dumper/PreloaderTest.php	PreloaderTest::testPreloadIntersection	n/a: checks the opcache preload class list; Rust has no class loading (owner, December 16)	

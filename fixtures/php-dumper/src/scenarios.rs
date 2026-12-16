@@ -21,11 +21,13 @@ use crate::classes::{
     CIRCULAR_WITHER, COMPILER_FOO, COMPILER_FOO_VOID, EXPRESSION_SELF_REFERENCE,
     EXPRESSION_SELF_REFERENCE_LOCATOR, EXPRESSION_SELF_REFERENCE_STRATEGY, FAILING_SETUP,
     FAILS_ONCE_CONFIGURATOR, FIXTURES_BAR, FOO, FOO_FOR_DEEP_GRAPH, FUNCTIONAL_INTERFACE,
-    INHERITED_STATIC_CALLABLE, LAZY_SERVICE_CONSUMER, NEVER_RETURNING_CALLABLE,
-    NEVER_RETURNING_INTERFACE, NULLABLE_LAZY_SERVICE_CONSUMER, REENTRANT_FACTORY,
-    ROT13_ENV_VAR_PROCESSOR, SCALAR_FACTORY, SINGLE_METHOD_INTERFACE, TAGGED_ITERATOR_SERVICE,
-    TAGGED_ITERATOR_WRAPPER, TAGGED_ITERATOR_WRAPPER_FACTORY, WITHER_FAILING_SETUP,
-    WITHER_STATIC_RETURN_TYPE, registry,
+    INHERITED_STATIC_CALLABLE, INLINE_ADAPTER_CONSUMER, LAZY_CLOSURE_CONSUMER,
+    LAZY_SERVICE_CONSUMER, LISTENER_RESOLVER, LISTENER1, LISTENER2, MY_CALLABLE, MY_FACTORY,
+    MY_INLINE_SERVICE, NEVER_RETURNING_CALLABLE, NEVER_RETURNING_INTERFACE,
+    NULLABLE_LAZY_SERVICE_CONSUMER, REENTRANT_FACTORY, ROT13_ENV_VAR_PROCESSOR, SCALAR_FACTORY,
+    SINGLE_METHOD_INTERFACE, TAGGED_ITERATOR_SERVICE, TAGGED_ITERATOR_WRAPPER,
+    TAGGED_ITERATOR_WRAPPER_FACTORY, WITHER, WITHER_FAILING_SETUP, WITHER_STATIC_RETURN_TYPE,
+    registry,
 };
 
 /// A scenario: its module name, the container's class name, and its
@@ -377,6 +379,16 @@ fn evict_configurator() -> Result<ContainerBuilder> {
     compiled(container)
 }
 
+/// testDumpedContainerEvictsSharedServiceOnPropertyTypeError
+fn evict_property_type_error() -> Result<ContainerBuilder> {
+    let mut container = builder();
+    container
+        .register("foo", Some(FAILING_SETUP))?
+        .set_public(true)
+        .set_property("count", "not-a-number");
+    compiled(container)
+}
+
 /// testDumpedContainerEvictsSharedServiceOnMethodCallFailure
 fn evict_method_call() -> Result<ContainerBuilder> {
     let mut container = builder();
@@ -724,6 +736,121 @@ fn wither_static_return_type() -> Result<ContainerBuilder> {
     container.register(COMPILER_FOO, None)?;
     container
         .register("wither", Some(WITHER_STATIC_RETURN_TYPE))?
+        .set_public(true)
+        .set_autowired(true);
+    compiled(container)
+}
+
+/// testAutowireCallableWithServiceLocator
+fn autowire_callable_with_service_locator() -> Result<ContainerBuilder> {
+    let mut container = builder();
+    container.register(MY_INLINE_SERVICE, Some(MY_INLINE_SERVICE))?;
+    container.register("stdClass", Some("stdClass"))?;
+    container
+        .register(LISTENER1, Some(LISTENER1))?
+        .set_autowired(true);
+    container
+        .register(LISTENER2, Some(LISTENER2))?
+        .set_autowired(true);
+    let typed = |class: &str| {
+        Value::from(Reference::typed(
+            class,
+            class,
+            InvalidBehavior::Exception,
+            None,
+            PhpArray::new(),
+        ))
+    };
+    container
+        .register(LISTENER_RESOLVER, Some(LISTENER_RESOLVER))?
+        .add_argument(
+            ServiceLocatorArgument::new(
+                php_array![LISTENER1 => typed(LISTENER1), LISTENER2 => typed(LISTENER2)],
+            )
+            .to_value(),
+        )
+        .set_public(true);
+    compiled(container)
+}
+
+/// testAutowireClosure
+fn autowire_closure() -> Result<ContainerBuilder> {
+    let mut container = builder();
+    container.set_parameter("env(FOO)", "foo")?;
+    container.set_parameter("env(BAR)", "foo")?;
+    container.set_parameter("env(HOST)", "example.com")?;
+    container.set_parameter("env(PORT)", "6379")?;
+    container.set_parameter("dsn_template", "redis://%env(HOST)%:%env(PORT)%")?;
+    container
+        .register("foo", Some(COMPILER_FOO))?
+        .set_public(true);
+    container
+        .register("my_callable", Some(MY_CALLABLE))?
+        .set_public(true);
+    container
+        .register("baz", Some("Closure"))?
+        .set_factory(callable("Closure", "fromCallable"))
+        .set_arguments(php_array!["var_dump"])
+        .set_public(true);
+    container
+        .register("bar", Some(LAZY_CLOSURE_CONSUMER))?
+        .set_public(true)
+        .set_autowired(true);
+    compiled(container)
+}
+
+/// testInlineAdapterConsumer
+fn inline_adapter_consumer() -> Result<ContainerBuilder> {
+    let mut container = builder();
+    container.set_parameter("someParam", 123)?;
+    container
+        .register("factory", Some(MY_FACTORY))?
+        .set_autowired(true);
+    container
+        .register("inlineService", Some(MY_INLINE_SERVICE))?
+        .set_autowired(true);
+    container
+        .register(INLINE_ADAPTER_CONSUMER, None)?
+        .set_public(true)
+        .set_autowired(true);
+    for id in ["foo", "bar"] {
+        container
+            .register(id, Some(INLINE_ADAPTER_CONSUMER))?
+            .set_public(true)
+            .set_autowired(true);
+    }
+    compiled(container)
+}
+
+/// testLazyWither (`shared`) and testLazyWitherNonShared
+fn lazy_wither_of(shared: bool) -> Result<ContainerBuilder> {
+    let mut container = builder();
+    container.register(COMPILER_FOO, None)?;
+    container
+        .register("wither", Some(WITHER))?
+        .set_shared(shared)
+        .set_lazy(true)
+        .set_public(true)
+        .set_autowired(true);
+    compiled(container)
+}
+
+/// testLazyWither
+fn lazy_wither() -> Result<ContainerBuilder> {
+    lazy_wither_of(true)
+}
+
+/// testLazyWitherNonShared
+fn lazy_wither_non_shared() -> Result<ContainerBuilder> {
+    lazy_wither_of(false)
+}
+
+/// testWitherAttribute
+fn wither_attribute() -> Result<ContainerBuilder> {
+    let mut container = builder();
+    container.register(COMPILER_FOO, None)?.set_autowired(true);
+    container
+        .register("wither", Some(WITHER))?
         .set_public(true)
         .set_autowired(true);
     compiled(container)
@@ -1099,6 +1226,11 @@ pub const SCENARIOS: &[Scenario] = &[
         build: evict_configurator,
     },
     Scenario {
+        name: "evict_property_type_error",
+        class: "Symfony_DI_PhpDumper_Test_Evict_Property_Type_Error",
+        build: evict_property_type_error,
+    },
+    Scenario {
         name: "evict_method_call",
         class: "Symfony_DI_PhpDumper_Test_Evict_Method_Call",
         build: evict_method_call,
@@ -1147,6 +1279,36 @@ pub const SCENARIOS: &[Scenario] = &[
         name: "expression_self_reference",
         class: "Symfony_DI_PhpDumper_Test_Expression_Self_Reference",
         build: expression_self_reference,
+    },
+    Scenario {
+        name: "autowire_callable_with_service_locator",
+        class: "Symfony_DI_PhpDumper_Test_AutowireCallable_With_ServiceLocator",
+        build: autowire_callable_with_service_locator,
+    },
+    Scenario {
+        name: "autowire_closure",
+        class: "Symfony_DI_PhpDumper_Test_Autowire_Closure",
+        build: autowire_closure,
+    },
+    Scenario {
+        name: "inline_adapter_consumer",
+        class: "Symfony_DI_PhpDumper_Test_Inline_Adapter_Consumer",
+        build: inline_adapter_consumer,
+    },
+    Scenario {
+        name: "lazy_wither",
+        class: "Symfony_DI_PhpDumper_Service_Wither_Lazy",
+        build: lazy_wither,
+    },
+    Scenario {
+        name: "lazy_wither_non_shared",
+        class: "Symfony_DI_PhpDumper_Service_Wither_Lazy_Non_Shared",
+        build: lazy_wither_non_shared,
+    },
+    Scenario {
+        name: "wither_attribute",
+        class: "Symfony_DI_PhpDumper_Service_Wither",
+        build: wither_attribute,
     },
     Scenario {
         name: "wither_static_return_type",
