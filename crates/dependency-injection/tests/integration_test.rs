@@ -10,7 +10,7 @@ use symfony_dependency_injection::argument::{
     IteratorArgument, RewindableGenerator, ServiceLocatorArgument,
 };
 use symfony_dependency_injection::class_metadata::{
-    ClassMetadata, ClassRegistry, MethodMetadata, ParameterMetadata,
+    AttributeMetadata, ClassMetadata, ClassRegistry, MethodMetadata, ParameterMetadata,
 };
 use symfony_dependency_injection::object::downcast;
 use symfony_dependency_injection::service_locator::{self, SERVICE_LOCATOR_CLASS};
@@ -229,6 +229,11 @@ fn static_method(name: &str, returns: Value) -> MethodMetadata {
 /// `FooBarTaggedForDefaultPriorityClass` (`__construct($param = [])`,
 /// `getParam()`).
 fn tag_classes() -> Arc<ClassRegistry> {
+    Arc::new(tag_registry())
+}
+
+/// The classes of [`tag_classes`], to add others to.
+fn tag_registry() -> ClassRegistry {
     let mut registry = ClassRegistry::new();
     service_locator::register_classes(&mut registry);
     registry
@@ -269,7 +274,7 @@ fn tag_classes() -> Arc<ClassRegistry> {
                 }),
         );
     }
-    Arc::new(registry)
+    registry
 }
 
 /// A builder with the tag classes, shared as a kernel holds it: lazy
@@ -639,4 +644,293 @@ fn testTaggedServiceLocatorWithDefaultIndex() {
 
     let expected = [(Value::from("baz"), shared_get(&container, "bar_tag"))];
     assert_same_pairs(&expected, &located(&s, &["baz"]));
+}
+
+const AUTOWIRE_ITERATOR: &str =
+    "Symfony\\Component\\DependencyInjection\\Attribute\\AutowireIterator";
+const AUTOWIRE_LOCATOR: &str =
+    "Symfony\\Component\\DependencyInjection\\Attribute\\AutowireLocator";
+
+/// A `Tests\Fixtures` consumer class: `__construct(#[$attribute(...$arguments)]
+/// $type $param)`, with `$getter()` returning it.
+fn consumer(
+    short: &str,
+    attribute: &str,
+    arguments: PhpArray,
+    type_: &str,
+    getter: &str,
+) -> ClassMetadata {
+    let class = fixture(short);
+    let constructed = class.clone();
+    let getter_name = getter.to_owned();
+    let mut parameter = ParameterMetadata::new("param", Some(type_));
+    parameter.attributes.push(AttributeMetadata {
+        class: attribute.to_owned(),
+        arguments,
+    });
+    ClassMetadata::class(&class)
+        .with_method(MethodMetadata::public("__construct").with_parameters(vec![parameter]))
+        .with_method(MethodMetadata::public(getter))
+        .with_constructor(move |arguments| {
+            let param = arguments.get(&0.into()).cloned().unwrap_or_default();
+            Ok(ServiceObject::new(&constructed)
+                .method(&getter_name, move |_, _| Ok(param.clone()))
+                .into_value())
+        })
+}
+
+/// `BarTagClass` and `FooTagClass` (registered by class name, tagged
+/// `foo_bar` with `$bar_tag` and `$foo_tag`) and the autowired `$consumer`,
+/// compiled and shared.
+fn consumer_container(
+    consumer_class: ClassMetadata,
+    bar_tag: PhpArray,
+    foo_tag: PhpArray,
+) -> Arc<Mutex<ContainerBuilder>> {
+    let consumer_name = consumer_class.name.clone();
+    let mut registry = tag_registry();
+    registry.add_class(consumer_class);
+    let mut container = ContainerBuilder::new();
+    container.set_class_registry(Arc::new(registry));
+    container
+        .register(&fixture("BarTagClass"), None)
+        .unwrap()
+        .set_public(true)
+        .add_tag("foo_bar", bar_tag);
+    container
+        .register(&fixture("FooTagClass"), None)
+        .unwrap()
+        .set_public(true)
+        .add_tag("foo_bar", foo_tag);
+    container
+        .register(&consumer_name, None)
+        .unwrap()
+        .set_autowired(true)
+        .set_public(true);
+    compiled_shared(container)
+}
+
+/// The tagged iterator of a `TaggedIteratorConsumer*` built with
+/// `#[AutowireIterator('foo_bar', ...$arguments)]`.
+fn iterator_consumer(
+    short: &str,
+    arguments: &PhpArray,
+) -> (Arc<Mutex<ContainerBuilder>>, Vec<(Value, Value)>) {
+    let mut all = php_array![0 => "foo_bar"];
+    for (k, v) in arguments.iter() {
+        all.insert(k.clone(), v.clone());
+    }
+    let container = consumer_container(
+        consumer(short, AUTOWIRE_ITERATOR, all, "iterable", "getParam"),
+        PhpArray::new(),
+        PhpArray::new(),
+    );
+    let s = shared_get(&container, &fixture(short));
+    let param = iterated(&s);
+    (container, param)
+}
+
+/// The locator of a `TaggedLocatorConsumer*` built with
+/// `#[AutowireLocator('foo_bar', ...$arguments)]`.
+fn locator_consumer(
+    short: &str,
+    arguments: &PhpArray,
+    bar_tag: PhpArray,
+    foo_tag: PhpArray,
+) -> (Arc<Mutex<ContainerBuilder>>, Value) {
+    let mut all = php_array![0 => "foo_bar"];
+    for (k, v) in arguments.iter() {
+        all.insert(k.clone(), v.clone());
+    }
+    let container = consumer_container(
+        consumer(
+            short,
+            AUTOWIRE_LOCATOR,
+            all,
+            "Psr\\Container\\ContainerInterface",
+            "getLocator",
+        ),
+        bar_tag,
+        foo_tag,
+    );
+    let s = shared_get(&container, &fixture(short));
+    let locator = call_method(&s, "getLocator", &[]).unwrap();
+    (container, locator)
+}
+
+/// `$locator->get($id)`.
+fn locator_get(locator: &Value, id: &str) -> Value {
+    call_method(locator, "get", &[Value::from(id)]).unwrap()
+}
+
+/// `array_keys($factories)` of a locator (the order of its provided
+/// services).
+fn factory_ids(locator: &Value) -> Vec<String> {
+    let provided = call_method(locator, "getProvidedServices", &[]).unwrap();
+    provided.as_array().map_or_default(|a| {
+        a.keys()
+            .map(|k| String::from_utf8_lossy(&k.bytes()).into_owned())
+            .collect()
+    })
+}
+
+/// The legacy `$defaultIndexMethod` (`#[IgnoreDeprecations]`).
+#[test]
+fn testTaggedIteratorWithDefaultIndexMethodConfiguredViaAttribute() {
+    let (container, param) = iterator_consumer(
+        "TaggedIteratorConsumerWithDefaultIndexMethod",
+        &php_array!["defaultIndexMethod" => "getDefaultFooName"],
+    );
+    assert_same_pairs(
+        &[
+            (
+                Value::from("bar_tag_class"),
+                shared_get(&container, &fixture("BarTagClass")),
+            ),
+            (
+                Value::from("foo_tag_class"),
+                shared_get(&container, &fixture("FooTagClass")),
+            ),
+        ],
+        &param,
+    );
+}
+
+/// The legacy `$defaultPriorityMethod` (`#[IgnoreDeprecations]`).
+#[test]
+fn testTaggedIteratorWithDefaultPriorityMethodConfiguredViaAttribute() {
+    let (container, param) = iterator_consumer(
+        "TaggedIteratorConsumerWithDefaultPriorityMethod",
+        &php_array!["defaultPriorityMethod" => "getPriority"],
+    );
+    assert_same_pairs(
+        &[
+            (
+                Value::Int(0),
+                shared_get(&container, &fixture("FooTagClass")),
+            ),
+            (
+                Value::Int(1),
+                shared_get(&container, &fixture("BarTagClass")),
+            ),
+        ],
+        &param,
+    );
+}
+
+/// The legacy default methods (`#[IgnoreDeprecations]`).
+#[test]
+fn testTaggedIteratorWithDefaultIndexMethodAndWithDefaultPriorityMethodConfiguredViaAttribute() {
+    let (container, param) = iterator_consumer(
+        "TaggedIteratorConsumerWithDefaultIndexMethodAndWithDefaultPriorityMethod",
+        &php_array![
+            "defaultIndexMethod" => "getDefaultFooName",
+            "defaultPriorityMethod" => "getPriority",
+        ],
+    );
+    assert_same_pairs(
+        &[
+            (
+                Value::from("foo_tag_class"),
+                shared_get(&container, &fixture("FooTagClass")),
+            ),
+            (
+                Value::from("bar_tag_class"),
+                shared_get(&container, &fixture("BarTagClass")),
+            ),
+        ],
+        &param,
+    );
+}
+
+#[test]
+fn testTaggedLocatorConfiguredViaAttribute() {
+    let (container, locator) = locator_consumer(
+        "TaggedLocatorConsumer",
+        &php_array!["indexAttribute" => "foo"],
+        php_array!["foo" => "bar_tab_class_with_defaultmethod"],
+        php_array!["foo" => "foo"],
+    );
+    assert!(
+        shared_get(&container, &fixture("BarTagClass"))
+            .identical(&locator_get(&locator, "bar_tab_class_with_defaultmethod"))
+    );
+    assert!(
+        shared_get(&container, &fixture("FooTagClass")).identical(&locator_get(&locator, "foo"))
+    );
+}
+
+#[test]
+fn testTaggedLocatorConfiguredViaAttributeWithoutIndex() {
+    let (container, locator) = locator_consumer(
+        "TaggedLocatorConsumerWithoutIndex",
+        &PhpArray::new(),
+        PhpArray::new(),
+        PhpArray::new(),
+    );
+    let (bar, foo) = (fixture("BarTagClass"), fixture("FooTagClass"));
+    assert!(shared_get(&container, &bar).identical(&locator_get(&locator, &bar)));
+    assert!(shared_get(&container, &foo).identical(&locator_get(&locator, &foo)));
+}
+
+/// The legacy `$defaultIndexMethod` (`#[IgnoreDeprecations]`).
+#[test]
+fn testTaggedLocatorWithDefaultIndexMethodConfiguredViaAttribute() {
+    let (container, locator) = locator_consumer(
+        "TaggedLocatorConsumerWithDefaultIndexMethod",
+        &php_array!["defaultIndexMethod" => "getDefaultFooName"],
+        PhpArray::new(),
+        PhpArray::new(),
+    );
+    assert!(
+        shared_get(&container, &fixture("BarTagClass"))
+            .identical(&locator_get(&locator, "bar_tag_class"))
+    );
+    assert!(
+        shared_get(&container, &fixture("FooTagClass"))
+            .identical(&locator_get(&locator, "foo_tag_class"))
+    );
+}
+
+/// The legacy `$defaultPriorityMethod` (`#[IgnoreDeprecations]`).
+#[test]
+fn testTaggedLocatorWithDefaultPriorityMethodConfiguredViaAttribute() {
+    let (_container, locator) = locator_consumer(
+        "TaggedLocatorConsumerWithDefaultPriorityMethod",
+        &php_array!["defaultPriorityMethod" => "getPriority"],
+        PhpArray::new(),
+        PhpArray::new(),
+    );
+    // We need to check priority of instances in the factories
+    assert_eq!(
+        vec![fixture("FooTagClass"), fixture("BarTagClass")],
+        factory_ids(&locator)
+    );
+}
+
+/// The legacy default methods (`#[IgnoreDeprecations]`).
+#[test]
+fn testTaggedLocatorWithDefaultIndexMethodAndWithDefaultPriorityMethodConfiguredViaAttribute() {
+    let (container, locator) = locator_consumer(
+        "TaggedLocatorConsumerWithDefaultIndexMethodAndWithDefaultPriorityMethod",
+        &php_array![
+            "defaultIndexMethod" => "getDefaultFooName",
+            "defaultPriorityMethod" => "getPriority",
+        ],
+        PhpArray::new(),
+        PhpArray::new(),
+    );
+    // We need to check priority of instances in the factories
+    assert_eq!(
+        vec!["foo_tag_class", "bar_tag_class"],
+        factory_ids(&locator)
+    );
+    assert!(
+        shared_get(&container, &fixture("BarTagClass"))
+            .identical(&locator_get(&locator, "bar_tag_class"))
+    );
+    assert!(
+        shared_get(&container, &fixture("FooTagClass"))
+            .identical(&locator_get(&locator, "foo_tag_class"))
+    );
 }
