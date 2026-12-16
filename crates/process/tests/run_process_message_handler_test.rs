@@ -15,6 +15,10 @@ fn dir() -> String {
 /// `basename(__FILE__)`.
 const FILE: &str = "run_process_message_handler_test.rs";
 
+/// The exit code of a command that is not found: 1 on Windows, 127 on
+/// other systems.
+const EXIT_CODE: i64 = if cfg!(windows) { 1 } else { 127 };
+
 #[test]
 fn testRunSuccessfulProcess() {
     let context = RunProcessMessageHandler
@@ -35,7 +39,7 @@ fn testRunFailedProcess() {
     let context = e.context().unwrap();
     assert_eq!(vec!["invalid".to_owned()], context.message.command);
     assert!(
-        [None, Some(127)].contains(&context.exit_code),
+        [None, Some(EXIT_CODE)].contains(&context.exit_code),
         "Exit code should be 1 on Windows, 127 on other systems, or null"
     );
 }
@@ -69,7 +73,7 @@ fn testRunFailedProcessFromShellCommandline() {
     let context = e.context().unwrap();
     assert_eq!(Some("invalid"), context.message.command_line.as_deref());
     assert!(
-        [None, Some(127)].contains(&context.exit_code),
+        [None, Some(EXIT_CODE)].contains(&context.exit_code),
         "Exit code should be 1 on Windows, 127 on other systems, or null"
     );
 }

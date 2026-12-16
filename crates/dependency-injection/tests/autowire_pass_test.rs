@@ -12,13 +12,12 @@
 //!   `class_exists(ClassExistenceResource::class)` to false; the port
 //!   always has the config component.
 //!
+//! The classes the `$container->get()` tests create have constructors
+//! that set their promoted properties (`constructed()`);
+//! `DateTimeImmutable` is `php-date`'s.
+//!
 //! Pending:
-//! - creating services (`$container->get()`), which the build-time port
-//!   refuses: testDecorationWithServiceAndAliasedInterface,
-//!   testLegacyAutowireUnderscoreNamedArgument,
-//!   testAutowireUnderscoreNamedArgument,
-//!   testAutowireAttributeKeepsPercentEscaping,
-//!   testLazyProxyForInterfaceWithFinalImplementation,
+//! - lazy proxies: testLazyProxyForInterfaceWithFinalImplementation,
 //!   testLazyProxyWithClassInheritance, testLazyProxyForDecoratedService;
 //! - testAutowireAttribute: a user `Autowire` subclass (`CustomAutowire`, whose constructor is
 //!   PHP code) and `$container->get()`.
@@ -44,6 +43,7 @@ use php_value::{PhpArray, Value, php_array};
 use symfony_dependency_injection::argument::{
     IteratorArgument, ServiceClosureArgument, ServiceLocatorArgument,
 };
+use symfony_dependency_injection::attribute::property;
 use symfony_dependency_injection::class_metadata::{
     AttributeMetadata, ClassMetadata, ClassRegistry, MethodMetadata, ParameterMetadata, Visibility,
 };
@@ -53,7 +53,7 @@ use symfony_dependency_injection::compiler::{
 };
 use symfony_dependency_injection::container_builder::EnvFormat;
 use symfony_dependency_injection::{
-    ContainerBuilder, ErrorKind, InvalidBehavior, Reference, Result,
+    ContainerBuilder, ErrorKind, InvalidBehavior, Reference, Result, ServiceObject,
 };
 
 const NS: &str = "Symfony\\Component\\DependencyInjection\\Tests\\Compiler\\";
@@ -110,6 +110,20 @@ fn required(mut method: MethodMetadata) -> MethodMetadata {
 
 fn class(name: &str) -> ClassMetadata {
     ClassMetadata::class(name)
+}
+
+/// `$class` with a constructor that sets the public `$properties` from
+/// its arguments, in order (promoted constructor parameters).
+fn constructed(class: ClassMetadata, properties: &'static [&'static str]) -> ClassMetadata {
+    let name = class.name.clone();
+    class.with_constructor(move |arguments| {
+        let mut object = ServiceObject::new(&name);
+        for (i, property) in (0_i64..).zip(properties) {
+            let value = arguments.get(&i.into()).cloned().unwrap_or_default();
+            object = object.with_property(property, value);
+        }
+        Ok(object.into_value())
+    })
 }
 
 fn object(attribute: AttributeMetadata) -> Value {
@@ -278,7 +292,7 @@ fn fixtures() -> Arc<ClassRegistry> {
     add(k("PrivateConstructor").with_method(ctor(vec![]).with_visibility(Visibility::Private)));
     add(i("DecoratorInterface"));
     let decorator = |s: &str| k(s).with_interfaces(&[&c("DecoratorInterface")]);
-    add(decorator("DecoratorImpl"));
+    add(constructed(decorator("DecoratorImpl"), &[]));
     add(decorator("Decorated").with_method(ctor(vec![
         p("quz", "").with_default(Value::Null),
         p("nonExistent", "?NonExistent").with_default(Value::Null),
@@ -289,8 +303,11 @@ fn fixtures() -> Arc<ClassRegistry> {
         p("logger", LOGGER_INTERFACE),
         p("decorated", &c("DecoratorInterface")),
     ])));
-    add(decorator("DecoratedDecorator")
-        .with_method(ctor(vec![p("decorator", &c("DecoratorInterface"))])));
+    add(constructed(
+        decorator("DecoratedDecorator")
+            .with_method(ctor(vec![p("decorator", &c("DecoratorInterface"))])),
+        &["decorator"],
+    ));
     add(decorator("NonAutowirableDecorator").with_method(ctor(vec![
         p("logger", LOGGER_INTERFACE),
         p("decorated1", &c("DecoratorInterface")),
@@ -332,16 +349,35 @@ fn fixtures() -> Arc<ClassRegistry> {
         .with_method(ctor(vec![p("a", &format!("({intersection})|null"))])));
 
     // autowiring_classes_80.php
-    add(k("AutowireAttributeNullFallback").with_method(ctor(vec![
-        with(
-            p("required", "string"),
-            attribute("Autowire", php_array!["%required.parameter%"]),
-        ),
-        with(
-            p("optional", "?string").with_default(Value::Null),
-            attribute("Autowire", php_array!["%optional.parameter%"]),
-        ),
-    ])));
+    add(constructed(
+        k("AutowireAttributeNullFallback").with_method(ctor(vec![
+            with(
+                p("required", "string"),
+                attribute("Autowire", php_array!["%required.parameter%"]),
+            ),
+            with(
+                p("optional", "?string").with_default(Value::Null),
+                attribute("Autowire", php_array!["%optional.parameter%"]),
+            ),
+        ])),
+        &["required", "optional"],
+    ));
+    add(constructed(
+        k("UnderscoreNamedArgument")
+            .with_method(ctor(vec![p("now_datetime", "DateTimeImmutable")])),
+        &["now_datetime"],
+    ));
+    add(constructed(
+        k("UnderscoreNamedArgumentWithTarget").with_method(ctor(vec![with(
+            p("dt", "DateTimeImmutable"),
+            attribute("Target", php_array!["now_datetime"]),
+        )])),
+        &["dt"],
+    ));
+    add(class("DateTimeImmutable")
+        .with_interfaces(&["DateTimeInterface"])
+        .with_constructor(|_| Ok(Value::new_object(php_date::DateTimeImmutable::now()))));
+    add(ClassMetadata::interface("DateTimeInterface"));
     add(k("AutowireAttributeEnv").with_method(ctor(vec![
         with(
             p("enabled", "bool"),
@@ -2645,4 +2681,125 @@ fn ignore_attributes_tag_and_non_autowired_definitions_are_skipped() {
             .decorated_service()
             .is_none()
     );
+}
+
+/// `$container->get($id)`.
+fn get(container: &mut ContainerBuilder, id: &str) -> Value {
+    container
+        .get(id, InvalidBehavior::Exception)
+        .unwrap()
+        .unwrap_or_default()
+}
+
+/// `$value instanceof $class`.
+fn instance_of(value: &Value, class: &str) -> bool {
+    value
+        .as_object()
+        .is_some_and(|o| o.class().eq_ignore_ascii_case(class) || o.instance_of(class))
+}
+
+#[test]
+fn testDecorationWithServiceAndAliasedInterface() {
+    let mut container = container();
+
+    container
+        .register(&c("DecoratorImpl"), Some(&c("DecoratorImpl")))
+        .unwrap()
+        .set_autowired(true)
+        .set_public(true);
+    container
+        .set_alias(&c("DecoratorInterface"), c("DecoratorImpl").as_str())
+        .unwrap()
+        .set_public(true);
+    container
+        .register(&c("DecoratedDecorator"), Some(&c("DecoratedDecorator")))
+        .unwrap()
+        .set_autowired(true)
+        .set_public(true)
+        .set_decorated_service(
+            Some(&c("DecoratorImpl")),
+            None,
+            0,
+            InvalidBehavior::Exception,
+        )
+        .unwrap();
+
+    container.compile(false).unwrap();
+
+    assert!(instance_of(
+        &get(&mut container, &c("DecoratorInterface")),
+        &c("DecoratedDecorator")
+    ));
+    assert!(instance_of(
+        &get(&mut container, &c("DecoratorImpl")),
+        &c("DecoratedDecorator")
+    ));
+}
+
+#[test]
+fn testAutowireUnderscoreNamedArgument() {
+    let mut container = container();
+
+    container
+        .autowire("DateTimeImmutable $now_datetime", Some("DateTimeImmutable"))
+        .unwrap();
+    container
+        .autowire("foo", Some(&c("UnderscoreNamedArgumentWithTarget")))
+        .unwrap()
+        .set_public(true);
+
+    autowire(&mut container).unwrap();
+
+    assert!(instance_of(
+        &property(&get(&mut container, "foo"), "dt"),
+        "DateTimeImmutable"
+    ));
+}
+
+/// `#[IgnoreDeprecations]`: the alias is found by the parameter name.
+#[test]
+fn testLegacyAutowireUnderscoreNamedArgument() {
+    let mut container = container();
+
+    container
+        .autowire("DateTimeImmutable $now_datetime", Some("DateTimeImmutable"))
+        .unwrap();
+    container
+        .autowire("foo", Some(&c("UnderscoreNamedArgument")))
+        .unwrap()
+        .set_public(true);
+
+    autowire(&mut container).unwrap();
+
+    assert!(instance_of(
+        &property(&get(&mut container, "foo"), "now_datetime"),
+        "DateTimeImmutable"
+    ));
+}
+
+#[test]
+fn testAutowireAttributeKeepsPercentEscaping() {
+    let mut container = container();
+
+    container
+        .register("foo", Some(&c("AutowireAttributeNullFallback")))
+        .unwrap()
+        .set_autowired(true)
+        .set_public(true);
+
+    container
+        .set_parameter("required.parameter", "my friend %%s has %%d dogs")
+        .unwrap();
+    container
+        .set_parameter("optional.parameter", "50%%%% off")
+        .unwrap();
+
+    container.compile(false).unwrap();
+
+    assert!(Value::from("my friend %%s has %%d dogs").identical(&argument(&container, "foo", 0)));
+
+    let service = get(&mut container, "foo");
+
+    assert!(Value::from("my friend %s has %d dogs").identical(&property(&service, "required")));
+    assert!(Value::from("50%% off").identical(&property(&service, "optional")));
 }

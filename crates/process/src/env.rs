@@ -38,6 +38,16 @@ fn process_environment() -> Vec<(Vec<u8>, Vec<u8>)> {
         .collect()
 }
 
+/// Whether two variable names are the same: case ignored on Windows,
+/// as the Windows environment does.
+fn same_name(a: &[u8], b: &[u8]) -> bool {
+    if cfg!(windows) {
+        a.eq_ignore_ascii_case(b)
+    } else {
+        a == b
+    }
+}
+
 /// `getenv($name)`: `None` is PHP's `false`.
 pub fn getenv(name: &str) -> Option<Vec<u8>> {
     let overlay = OVERLAY.with(|o| {
@@ -45,7 +55,7 @@ pub fn getenv(name: &str) -> Option<Vec<u8>> {
             .env
             .iter()
             .rev()
-            .find(|(k, _)| k == name.as_bytes())
+            .find(|(k, _)| same_name(k, name.as_bytes()))
             .map(|(_, v)| v.clone())
     });
     match overlay {
@@ -60,7 +70,7 @@ pub fn getenv_all() -> PhpArray {
     let mut all: Vec<(Vec<u8>, Vec<u8>)> = process_environment();
     OVERLAY.with(|o| {
         for (name, value) in &o.borrow().env {
-            let position = all.iter().position(|(k, _)| k == name);
+            let position = all.iter().position(|(k, _)| same_name(k, name));
             match (position, value) {
                 (Some(i), Some(v)) => all[i].1.clone_from(v),
                 (Some(i), None) => {

@@ -14,7 +14,6 @@
 
 use std::fmt::Write as _;
 use std::io::{Read, Write};
-use std::os::unix::process::CommandExt;
 use std::process::ExitCode;
 use std::time::Duration;
 
@@ -133,12 +132,22 @@ fn uncaught(class: &str, message: &str) -> ExitCode {
 
 /// Runs a shell script in place of this program (same process id), for
 /// the fixtures that catch signals.
+#[cfg(unix)]
 fn exec_shell(script: &str) -> ExitCode {
+    use std::os::unix::process::CommandExt;
     let error = std::process::Command::new("/bin/sh")
         .arg("-c")
         .arg(script)
         .exec();
     echo_err(format!("php stand-in: {error}\n").as_bytes());
+    ExitCode::from(255)
+}
+
+/// No signal-catching scripts on Windows, where there are no signals
+/// (the tests that send them are Unix only, as upstream's).
+#[cfg(not(unix))]
+fn exec_shell(_script: &str) -> ExitCode {
+    echo_err(b"php stand-in: signal fixtures need /bin/sh\n");
     ExitCode::from(255)
 }
 
@@ -263,8 +272,18 @@ fn run_code(code: &str, args: &[String]) -> ExitCode {
             echo(print_r(&arguments).as_bytes());
         }
         "print_r([$_SERVER['PATH'] ?? 1, $_SERVER['Path'] ?? 2]);" => {
-            let path = std::env::var("PATH").unwrap_or_else(|_| "1".to_owned());
-            let path_mixed = std::env::var("Path").unwrap_or_else(|_| "2".to_owned());
+            // `$_SERVER`'s keys keep their case (std::env::var() ignores
+            // it on Windows).
+            let server = |name: &str, default: &str| {
+                std::env::vars_os()
+                    .find(|(k, _)| k.as_os_str() == name)
+                    .map_or_else(
+                        || default.to_owned(),
+                        |(_, v)| v.to_string_lossy().into_owned(),
+                    )
+            };
+            let path = server("PATH", "1");
+            let path_mixed = server("Path", "2");
             echo(print_r(&[path, path_mixed]).as_bytes());
         }
         "echo 'ready'; trigger_error('error', E_USER_ERROR);" => {
