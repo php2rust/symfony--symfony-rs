@@ -9,19 +9,12 @@
 //! error comes from this pass, before the pending autowire passes would
 //! run on the subscriber.
 //!
-//! Pending, by reason:
-//!
-//! - they end with `AutowirePass`, not ported yet: testUnionServices,
-//!   testServiceSubscriberWithSemanticId (`union_services_locator` and
-//!   `semantic_id_locator` check their locators up to that pass);
-//! - testSubscribedServiceWithAttributes: it also returns `SubscribedService`
-//!   objects with `Autowire`, `AutowireDecorated` and `Target` attributes;
-//! - they test service-contracts' `ServiceMethodsSubscriberTrait`, which
-//!   runs PHP: testServiceMethodsSubscriberTraitWithSubscribedServiceAttributeOnStaticMethod,
-//!   testServiceMethodsSubscriberTraitWithSubscribedServiceAttributeOnMethodWithRequiredParameters,
-//!   testServiceMethodsSubscriberTraitWithSubscribedServiceAttributeOnMethodMissingReturnType.
-//!   The fixtures that use the trait in the other tests are metadata
-//!   whose `getSubscribedServices()` gives what the trait returns.
+//! The trait tests that expect a `LogicException` call
+//! `service_methods_subscriber::subscribed_services()`, the port of
+//! `ServiceMethodsSubscriberTrait::getSubscribedServices()`. The fixtures
+//! that use the trait in the other tests are metadata whose
+//! `getSubscribedServices()` gives what the trait returns, except
+//! `TestServiceSubscriberUnionWithTrait`, which the trait's port reads.
 //!
 //! Upstream: symfony/dependency-injection Tests/Compiler/RegisterServiceSubscribersPassTest.php
 #![allow(
@@ -34,18 +27,24 @@
 use std::sync::Arc;
 
 use php_value::array::Key;
+use php_value::vectors::phpunit_equals;
 use php_value::{PhpArray, Value, php_array};
 use symfony_dependency_injection::InvalidBehavior::{Exception, Ignore};
 use symfony_dependency_injection::argument::ServiceClosureArgument;
+use symfony_dependency_injection::attribute::{AUTOWIRE, AUTOWIRE_DECORATED, TARGET, new_instance};
 use symfony_dependency_injection::class_metadata::{
-    ClassMetadata, ClassRegistry, MethodMetadata, ParameterMetadata,
+    AttributeMetadata, ClassKind, ClassMetadata, ClassRegistry, MethodMetadata, ParameterMetadata,
+    Visibility,
 };
 use symfony_dependency_injection::compiler::{
-    CompilerPassInterface, RegisterServiceSubscribersPass, ResolveBindingsPass,
-    ResolveServiceSubscribersPass,
+    AutowirePass, CompilerPassInterface, RegisterServiceSubscribersPass, ResolveBindingsPass,
+    ResolveServiceSubscribersPass, SUBSCRIBED_SERVICE,
+};
+use symfony_dependency_injection::service_methods_subscriber::{
+    SERVICE_METHODS_SUBSCRIBER_TRAIT, subscribed_services,
 };
 use symfony_dependency_injection::{
-    ContainerBuilder, Definition, ErrorKind, InvalidBehavior, Reference, Result,
+    ContainerBuilder, Definition, ErrorKind, InvalidBehavior, Reference, Result, ServiceObject,
 };
 
 use crate::support;
@@ -142,17 +141,30 @@ fn container() -> ContainerBuilder {
                     .with_returns(Value::Array(services)),
             ),
     );
-    let union_trait = f("TestServiceSubscriberUnionWithTrait");
-    let mut services = PhpArray::new();
-    services.insert(
-        format!("{union_trait}::method1").as_str(),
-        Value::from(format!("?{def1}|{def2}|null")),
-    );
-    services.insert(
-        format!("{union_trait}::method2").as_str(),
-        Value::from(format!("{def1}|{def2}")),
-    );
-    registry.add_class(subscriber(&union_trait, services));
+    // This one is the trait's port, from the methods' metadata.
+    let mut union_trait = ClassMetadata::class(&f("TestServiceSubscriberUnionWithTrait"))
+        .with_interfaces(&[SUBSCRIBER]);
+    union_trait
+        .traits
+        .push(SERVICE_METHODS_SUBSCRIBER_TRAIT.to_owned());
+    for (name, type_) in [
+        ("method1", format!("{def1}|{def2}|null")),
+        ("method2", format!("{def1}|{def2}")),
+    ] {
+        let mut method = MethodMetadata::public(name)
+            .with_visibility(Visibility::Private)
+            .with_return_type(&type_);
+        method.attributes.push(AttributeMetadata {
+            class: SUBSCRIBED_SERVICE.to_owned(),
+            arguments: PhpArray::new(),
+        });
+        union_trait = union_trait.with_method(method);
+    }
+    registry.add_class(union_trait);
+    registry.add_class(ClassMetadata {
+        kind: ClassKind::Trait,
+        ..ClassMetadata::class(SERVICE_METHODS_SUBSCRIBER_TRAIT)
+    });
     let intersection_trait = f("TestServiceSubscriberIntersectionWithTrait");
     let mut services = PhpArray::new();
     services.insert(
@@ -168,9 +180,123 @@ fn container() -> ContainerBuilder {
             "another_service" => "stdClass",
         ],
     ));
+    registry.add_class(ClassMetadata::class(SUBSCRIBED_SERVICE));
+    registry.add_class(subscriber(
+        "AttributesSubscriber",
+        PhpArray::list([
+            subscribed_service(
+                "autowired",
+                "stdClass",
+                false,
+                attribute(AUTOWIRE, php_array!["service" => "service.id"]),
+            ),
+            subscribed_service(
+                "autowired.nullable",
+                "stdClass",
+                true,
+                attribute(AUTOWIRE, php_array!["service" => "service.id"]),
+            ),
+            subscribed_service(
+                "autowired.parameter",
+                "string",
+                false,
+                attribute(AUTOWIRE, php_array![0 => "%parameter.1%"]),
+            ),
+            subscribed_service(
+                "autowire.decorated",
+                "stdClass",
+                false,
+                attribute(AUTOWIRE_DECORATED, PhpArray::new()),
+            ),
+            subscribed_service(
+                "target",
+                "stdClass",
+                false,
+                attribute(TARGET, php_array![0 => "someTarget"]),
+            ),
+        ]),
+    ));
     let mut container = ContainerBuilder::new();
     container.set_class_registry(Arc::new(registry));
     container
+}
+
+/// `new $class(...$arguments)` of an attribute class.
+fn attribute(class: &str, arguments: PhpArray) -> Value {
+    new_instance(&AttributeMetadata {
+        class: class.to_owned(),
+        arguments,
+    })
+    .unwrap()
+}
+
+/// `new SubscribedService($key, $type, $nullable, attributes: $attribute)`:
+/// the constructor puts one attribute in a list.
+fn subscribed_service(key: &str, type_: &str, nullable: bool, attribute: Value) -> Value {
+    ServiceObject::new(SUBSCRIBED_SERVICE)
+        .with_property("key", Value::from(key))
+        .with_property("type", Value::from(type_))
+        .with_property("nullable", Value::Bool(nullable))
+        .with_property("attributes", Value::Array(PhpArray::list([attribute])))
+        .into_value()
+}
+
+/// PHPUnit's `assertEquals()`: `SebastianBergmann`'s `ScalarComparator` also
+/// compares a string with an object that has `__toString()`, by its string
+/// value.
+fn equals(expected: &Value, actual: &Value) -> bool {
+    match (expected, actual) {
+        (Value::Array(e), Value::Array(a)) => {
+            e.len() == a.len()
+                && e.iter()
+                    .all(|(k, v)| a.get(k).is_some_and(|w| equals(v, w)))
+        }
+        (Value::Object(e), Value::Object(a)) => {
+            e.class() == a.class()
+                && equals(&Value::Array(e.properties()), &Value::Array(a.properties()))
+        }
+        (Value::Object(_), Value::String(_)) | (Value::String(_), Value::Object(_)) => {
+            match (
+                expected.to_php_string_or_stringable(),
+                actual.to_php_string_or_stringable(),
+            ) {
+                (Some(e), Some(a)) => e == a,
+                _ => false,
+            }
+        }
+        _ => phpunit_equals(expected, actual),
+    }
+}
+
+/// `assertEquals()` of the locator's `ServiceClosureArgument`s.
+#[track_caller]
+fn assert_closures(expected: &[(&str, Value)], actual: &PhpArray) {
+    assert_eq!(expected.len(), actual.len(), "{actual:?}");
+    for (key, value) in expected {
+        let closure = actual.get(&Key::from(*key)).unwrap();
+        let closure = ServiceClosureArgument::from_value(closure).unwrap();
+        let actual = closure.value();
+        match (Reference::from_value(value), Reference::from_value(&actual)) {
+            (Some(e), Some(a)) => {
+                assert_eq!(
+                    (e.id(), e.invalid_behavior(), e.type_(), e.name()),
+                    (a.id(), a.invalid_behavior(), a.type_(), a.name()),
+                    "{key}"
+                );
+                let empty = PhpArray::new();
+                assert!(
+                    equals(
+                        &Value::Array(e.attributes().unwrap_or(&empty).clone()),
+                        &Value::Array(a.attributes().unwrap_or(&empty).clone())
+                    ),
+                    "{key}: {:?} != {:?}",
+                    e.attributes(),
+                    a.attributes()
+                );
+            }
+            _ => assert!(equals(value, &actual), "{key}: {value:?} != {actual:?}"),
+        }
+    }
 }
 
 /// Both passes, as most tests run them.
@@ -356,9 +482,8 @@ fn testWithAttributes() {
     assert_factories(&borrowed(&expected), &factories(&container, &locator));
 }
 
-/// testUnionServices up to its `AutowirePass` run.
 #[test]
-fn union_services_locator() {
+fn testUnionServices() {
     let mut container = container();
 
     container.register("bar", Some("stdClass")).unwrap();
@@ -385,6 +510,17 @@ fn union_services_locator() {
             (&first, typed(&first, &first, Exception, None)),
             ("bar", typed(&union, &union, Exception, Some("bar"))),
             ("baz", typed(&union, &union, Ignore, Some("baz"))),
+        ],
+        &factories(&container, &locator),
+    );
+
+    AutowirePass::default().process(&mut container).unwrap();
+
+    assert_factories(
+        &[
+            (&first, typed("bar", &union, Exception, None)),
+            ("bar", typed("bar", &union, Exception, Some("bar"))),
+            ("baz", typed("bar", &union, Ignore, Some("baz"))),
         ],
         &factories(&container, &locator),
     );
@@ -556,9 +692,8 @@ fn testServiceMethodsSubscriberTraitWithIntersectionReturnType() {
     );
 }
 
-/// testServiceSubscriberWithSemanticId up to its `AutowirePass` run.
 #[test]
-fn semantic_id_locator() {
+fn testServiceSubscriberWithSemanticId() {
     let mut container = container();
 
     container
@@ -588,6 +723,188 @@ fn semantic_id_locator() {
             (
                 "another_service",
                 typed("stdClass", "stdClass", Exception, Some("anotherService")),
+            ),
+        ],
+        &factories(&container, &locator),
+    );
+
+    AutowirePass::default().process(&mut container).unwrap();
+
+    assert_factories(
+        &[
+            (
+                "some.service",
+                typed("stdClass $someService", "stdClass", Exception, None),
+            ),
+            (
+                "some_service",
+                typed("stdClass $some_service", "stdClass", Exception, None),
+            ),
+            (
+                "another_service",
+                typed("stdClass $anotherService", "stdClass", Exception, None),
+            ),
+        ],
+        &factories(&container, &locator),
+    );
+}
+
+/// An anonymous class that uses `ServiceMethodsSubscriberTrait`, with
+/// `#[SubscribedService]` on its one method.
+fn trait_subscriber(method: MethodMetadata) -> ClassRegistry {
+    let mut registry = ClassRegistry::new();
+    let mut class = ClassMetadata::class("class@anonymous").with_interfaces(&[SUBSCRIBER]);
+    class
+        .traits
+        .push(SERVICE_METHODS_SUBSCRIBER_TRAIT.to_owned());
+    registry.add_class(ClassMetadata {
+        kind: ClassKind::Trait,
+        ..ClassMetadata::class(SERVICE_METHODS_SUBSCRIBER_TRAIT)
+    });
+    let mut method = method;
+    method.attributes.push(AttributeMetadata {
+        class: SUBSCRIBED_SERVICE.to_owned(),
+        arguments: PhpArray::new(),
+    });
+    registry.add_class(class.with_method(method));
+    registry
+}
+
+/// `$this->expectException(\LogicException::class); $subscriber::getSubscribedServices();`
+#[track_caller]
+fn assert_logic_exception(registry: &ClassRegistry) {
+    let e = subscribed_services(registry, "class@anonymous")
+        .unwrap()
+        .unwrap_err();
+    assert!(e.is(&ErrorKind::Logic), "{e}");
+}
+
+#[test]
+fn testServiceMethodsSubscriberTraitWithSubscribedServiceAttributeOnStaticMethod() {
+    assert_logic_exception(&trait_subscriber(
+        MethodMetadata::public("method")
+            .with_static(true)
+            .with_return_type(&f("TestDefinition1")),
+    ));
+}
+
+#[test]
+fn testServiceMethodsSubscriberTraitWithSubscribedServiceAttributeOnMethodWithRequiredParameters() {
+    let param2 = ParameterMetadata::new("param2", None).with_default(Value::Null);
+    assert_logic_exception(&trait_subscriber(
+        MethodMetadata::public("method")
+            .with_parameters(vec![ParameterMetadata::new("param1", None), param2])
+            .with_return_type(&f("TestDefinition1")),
+    ));
+}
+
+#[test]
+fn testServiceMethodsSubscriberTraitWithSubscribedServiceAttributeOnMethodMissingReturnType() {
+    assert_logic_exception(&trait_subscriber(MethodMetadata::public("method")));
+}
+
+#[test]
+fn testSubscribedServiceWithAttributes() {
+    let mut container = container();
+
+    container.set_parameter("parameter.1", "foobar").unwrap();
+    let locator = method_subscriber(&mut container, "AttributesSubscriber");
+
+    let with = |id: &str, type_: &str, behavior, name: &str, attribute: Value| {
+        Value::from(Reference::typed(
+            id,
+            type_,
+            behavior,
+            Some(name.to_owned()),
+            PhpArray::list([attribute]),
+        ))
+    };
+    let service = || attribute(AUTOWIRE, php_array!["service" => "service.id"]);
+    assert_closures(
+        &[
+            (
+                "autowired",
+                with("stdClass", "stdClass", Exception, "autowired", service()),
+            ),
+            (
+                "autowired.nullable",
+                with(
+                    "stdClass",
+                    "stdClass",
+                    Ignore,
+                    "autowired.nullable",
+                    service(),
+                ),
+            ),
+            (
+                "autowired.parameter",
+                with(
+                    "string",
+                    "string",
+                    Exception,
+                    "autowired.parameter",
+                    attribute(AUTOWIRE, php_array!["service" => "%parameter.1%"]),
+                ),
+            ),
+            (
+                "autowire.decorated",
+                with(
+                    "stdClass",
+                    "stdClass",
+                    Exception,
+                    "autowire.decorated",
+                    attribute(AUTOWIRE_DECORATED, PhpArray::new()),
+                ),
+            ),
+            (
+                "target",
+                with(
+                    "stdClass",
+                    "stdClass",
+                    Exception,
+                    "target",
+                    attribute(TARGET, php_array![0 => "someTarget"]),
+                ),
+            ),
+        ],
+        &factories(&container, &locator),
+    );
+
+    AutowirePass::default().process(&mut container).unwrap();
+
+    assert_closures(
+        &[
+            (
+                "autowired",
+                with("service.id", "stdClass", Exception, "autowired", service()),
+            ),
+            (
+                "autowired.nullable",
+                with(
+                    "service.id",
+                    "stdClass",
+                    Ignore,
+                    "autowired.nullable",
+                    service(),
+                ),
+            ),
+            ("autowired.parameter", Value::from("foobar")),
+            (
+                "autowire.decorated",
+                Value::from(Reference::with_behavior(
+                    ".service_locator.Di.wrC8.inner",
+                    InvalidBehavior::Null,
+                )),
+            ),
+            (
+                "target",
+                with(
+                    "stdClass",
+                    "stdClass",
+                    Exception,
+                    "target",
+                    attribute(TARGET, php_array![0 => "someTarget"]),
+                ),
             ),
         ],
         &factories(&container, &locator),

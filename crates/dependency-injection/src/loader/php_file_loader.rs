@@ -167,9 +167,26 @@ pub struct PhpFileLoader {
 }
 
 /// The key of a path in the registry: `\` and `/` alike, and an
-/// embedded (`vendor://`) path with its `..` segments resolved.
+/// embedded (`vendor://`) path with its `..` segments resolved. Another
+/// path has its `.` and `..` segments resolved by name (an import such
+/// as `../php/simple.php` from `yaml/` names the file registered as
+/// `php/simple.php`).
 fn file_key(path: &str) -> String {
-    symfony_finder::embedded::resolve(&path.replace('\\', "/"))
+    let path = symfony_finder::embedded::resolve(&path.replace('\\', "/"));
+    if path.contains("://") {
+        return path;
+    }
+    let mut segments: Vec<&str> = Vec::new();
+    for segment in path.split('/') {
+        match segment {
+            "." => {}
+            ".." if segments.last().is_some_and(|s| !s.is_empty() && *s != "..") => {
+                segments.pop();
+            }
+            _ => segments.push(segment),
+        }
+    }
+    segments.join("/")
 }
 
 impl PhpFileLoader {
