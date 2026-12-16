@@ -18,8 +18,8 @@
 //! locale and the count; it writes what `trans()` returns.
 //!
 //! `TranslationNodeVisitor` reads a domain given as `constant('NAME')`
-//! only when PHP has the constant; the port has no PHP constants, so such
-//! a domain is always `UNDEFINED_DOMAIN`.
+//! when the environment knows the constant (`constant()`'s constants:
+//! PHP's built-in ones and the core options' `constants`).
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
@@ -40,6 +40,7 @@ use twig::node::expression::{self, constant, context_variable};
 use twig::node::statement::{extension_node, set};
 use twig::node_visitor::NodeVisitor;
 use twig::parser::{EndTest, Parser};
+use twig::runtime::core::php_constant;
 use twig::token::{Token, TokenType};
 use twig::token_parser::{TokenParser, line_of};
 use twig::util::callable_arguments::Parameter;
@@ -719,18 +720,33 @@ impl TranslationNodeVisitor {
     }
 
     /// `getReadDomainFromArguments()`.
-    fn read_domain_from_arguments(arguments: &Node, index: i64) -> Option<Vec<u8>> {
+    fn read_domain_from_arguments(
+        arguments: &Node,
+        index: i64,
+        env: &Environment,
+    ) -> Option<Vec<u8>> {
         let argument = arguments.node("domain").or_else(|| arguments.node(index))?;
-        Self::read_domain_from_node(&argument)
+        Self::read_domain_from_node(&argument, env)
     }
 
     /// `getReadDomainFromNode()`.
-    fn read_domain_from_node(node: &Node) -> Option<Vec<u8>> {
+    fn read_domain_from_node(node: &Node, env: &Environment) -> Option<Vec<u8>> {
         if node.is(NodeClass::ConstantExpression) {
             return constant_value(node);
         }
-        // `constant('NAME')` of a defined string constant: the port has no
-        // PHP constants.
+
+        if node.is(NodeClass::FunctionExpression)
+            && node.attr_bytes("name").as_deref() == Some(b"constant")
+            && let Some(name) = node
+                .node("arguments")
+                .and_then(|arguments| arguments.child_nodes().into_iter().next())
+                .filter(|first| first.is(NodeClass::ConstantExpression))
+                .and_then(|first| constant_value(&first))
+            && let Some(php_value::Value::String(value)) = php_constant(env, &name)
+        {
+            return Some(value.as_bytes().to_vec());
+        }
+
         Some(Self::UNDEFINED_DOMAIN.as_bytes().to_vec())
     }
 
@@ -760,13 +776,13 @@ impl TranslationNodeVisitor {
     }
 
     /// `enterNode()` while enabled.
-    fn extract(&self, node: &Node) -> Result<(), Error> {
+    fn extract(&self, node: &Node, env: &Environment) -> Result<(), Error> {
         let message =
             if is_trans_filter(node) && node.get_node("node")?.is(NodeClass::ConstantExpression) {
                 // extract constant nodes with a trans filter
                 Some((
                     constant_value(&node.get_node("node")?),
-                    Self::read_domain_from_arguments(&node.get_node("arguments")?, 1),
+                    Self::read_domain_from_arguments(&node.get_node("arguments")?, 1, env),
                 ))
             } else if node.is(NodeClass::FunctionExpression)
                 && node.attr_bytes("name").as_deref() == Some(b"t")
@@ -779,7 +795,7 @@ impl TranslationNodeVisitor {
                     .map(|_| {
                         (
                             Self::read_message_from_arguments(&arguments, 0),
-                            Self::read_domain_from_arguments(&arguments, 2),
+                            Self::read_domain_from_arguments(&arguments, 2, env),
                         )
                     })
             } else if is_class(node, TRANS_NODE) {
@@ -790,7 +806,7 @@ impl TranslationNodeVisitor {
                     message => message.to_php_string(),
                 };
                 let domain = match node.node("domain") {
-                    Some(domain) => Self::read_domain_from_node(&domain),
+                    Some(domain) => Self::read_domain_from_node(&domain, env),
                     None => None,
                 };
                 Some((message, domain))
@@ -801,7 +817,7 @@ impl TranslationNodeVisitor {
                     .map(|message| {
                         Ok::<_, Error>((
                             Some(message),
-                            Self::read_domain_from_arguments(&node.get_node("arguments")?, 1),
+                            Self::read_domain_from_arguments(&node.get_node("arguments")?, 1, env),
                         ))
                     })
                     .transpose()?
@@ -816,9 +832,9 @@ impl TranslationNodeVisitor {
 }
 
 impl NodeVisitor for TranslationNodeVisitor {
-    fn enter_node(&mut self, node: Node, _env: &Environment) -> Result<Node, Error> {
+    fn enter_node(&mut self, node: Node, env: &Environment) -> Result<Node, Error> {
         if self.state().enabled {
-            self.extract(&node)?;
+            self.extract(&node, env)?;
         }
         Ok(node)
     }

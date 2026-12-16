@@ -5151,6 +5151,7 @@ dependencies = [
  "symfony-translation-contracts",
  "symfony-twig-bridge",
  "symfony-type-info",
+ "symfony-validator",
  "symfony-var-dumper",
  "symfony-web-link",
  "symfony-workflow",

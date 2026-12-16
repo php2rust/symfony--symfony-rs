@@ -19,6 +19,8 @@ name = "symfony_twig_bridge"
 [features]
 # The lint:twig command (Command/LintCommand.php), on symfony-console.
 console = ["dep:symfony-console", "dep:regex", "dep:symfony-deprecation-contracts"]
+# The Twig constraint and TwigValidator (Validator/Constraints/).
+validator = ["dep:symfony-validator", "dep:regex", "dep:symfony-deprecation-contracts"]
 
 [dependencies]
 # `iconv()` to the environment's charset in `form_encode_currency`.
@@ -52,7 +54,7 @@ symfony-stopwatch = { path = "../stopwatch" }
 # Command/*.
 symfony-console = { workspace = true, optional = true }
 regex = { version = "1.13.2", optional = true }
-# The deprecations lint:twig collects.
+# The deprecations lint:twig and TwigValidator collect.
 symfony-deprecation-contracts = { workspace = true, optional = true }
 # The DumpExtension's cloner and HTML dumper.
 symfony-var-dumper = { path = "../var-dumper" }
@@ -72,6 +74,8 @@ php-value = { workspace = true }
 symfony-mime = { path = "../mime", features = ["html-to-markdown"] }
 # NotificationEmail::exception(): FlattenException::getAsString().
 symfony-error-handler = { path = "../error-handler" }
+# The Twig constraint and its validator.
+symfony-validator = { path = "../validator", optional = true }
 
 [build-dependencies]
 # The translation definitions (`hash('xxh128')`), as in [dependencies].
@@ -79,9 +83,11 @@ twox-hash = { version = "2.1.5", default-features = false, features = ["xxhash3_
 # Compiles the templates of the `service` tests.
 twig = { workspace = true }
 serde_json = "1.0.154"
+# The translation definitions (the value of `constant()`).
+php-value = { workspace = true }
 
 [dev-dependencies]
-symfony-twig-bridge = { path = ".", features = ["console"] }
+symfony-twig-bridge = { path = ".", features = ["console", "validator"] }
 symfony-console = { workspace = true }
 # matchesRegularExpression() in HttpKernelExtensionTest.
 regex = "1.13.2"
