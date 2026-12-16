@@ -960,7 +960,7 @@ Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testClosureOfStaticMethodString	po
 Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testClosureProxy	ported	fixtures/php-dumper/tests/php_dumper_test.rs::testClosureProxy
 Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testConflictingMethodsWithParent	n/a: checks the PHP text that PhpDumper writes; the Rust emitter replaces PhpDumper (owner, December 16)	
 Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testConflictingServiceIds	n/a: checks the PHP text that PhpDumper writes; the Rust emitter replaces PhpDumper (owner, December 16)	
-Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testConstructorExpressionSelfReferenceRemainsCircular	pending	
+Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testConstructorExpressionSelfReferenceRemainsCircular	ported	fixtures/php-dumper/tests/php_dumper_test.rs::testConstructorExpressionSelfReferenceRemainsCircular
 Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testCurrentFactoryInlining	ported	fixtures/php-dumper/tests/php_dumper_test.rs::testCurrentFactoryInlining
 Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testCustomEnvParameters	ported	fixtures/php-dumper/tests/php_dumper_test.rs::testCustomEnvParameters
 Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testDecoratedFactoryServiceKeepsReentrantInstance	ported	fixtures/php-dumper/tests/php_dumper_test.rs::testDecoratedFactoryServiceKeepsReentrantInstance

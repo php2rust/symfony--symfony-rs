@@ -23,10 +23,10 @@
 use std::sync::{Arc, RwLock};
 
 use php_dumper_fixture::classes::{
-    CIRCULAR_SETTER_B, COMPILER_FOO, EXPRESSION_SELF_REFERENCE_STRATEGY, INLINE_ADAPTER_CONSUMER,
-    LAZY_CLOSURE_CONSUMER, MY_INLINE_SERVICE, failing_setup_attempts, reentrant_instance, registry,
-    reset_failing_setup_attempts, reset_fails_once_configurator, reset_reentrant_factory,
-    reset_tagged_iterator_service, tagged_iterator_service_constructed,
+    CIRCULAR_SETTER_B, COMPILER_FOO, EXPRESSION_SELF_REFERENCE, EXPRESSION_SELF_REFERENCE_STRATEGY,
+    INLINE_ADAPTER_CONSUMER, LAZY_CLOSURE_CONSUMER, MY_INLINE_SERVICE, failing_setup_attempts,
+    reentrant_instance, registry, reset_failing_setup_attempts, reset_fails_once_configurator,
+    reset_reentrant_factory, reset_tagged_iterator_service, tagged_iterator_service_constructed,
 };
 use php_dumper_fixture::scenarios::{builder, percent_spans_with_whitespace, public_alias};
 use php_dumper_fixture::*;
@@ -48,6 +48,7 @@ use symfony_dependency_injection::{
 use symfony_deprecation_contracts::collect;
 use symfony_di_emitter::{DumperParameters, Graph, Output, RuntimeConfig, compile_container};
 use symfony_dotenv::Globals;
+use symfony_expression_language::Expression;
 
 const FIXTURES_NS: &str = "Symfony\\Component\\DependencyInjection\\Tests\\Fixtures\\";
 
@@ -816,6 +817,21 @@ fn testExpressionInFactory() {
     let container = expression_in_factory::container(registry()).unwrap();
 
     assert!(Value::Int(247).identical(&property(&get(&container, "foo").unwrap(), "bar")));
+}
+
+#[test]
+fn testConstructorExpressionSelfReferenceRemainsCircular() {
+    let mut container = builder();
+    container
+        .register("configuration", Some(EXPRESSION_SELF_REFERENCE))
+        .unwrap()
+        .set_public(true)
+        .add_argument(Expression::object(
+            "service(\"configuration\").getDirectory()",
+        ));
+
+    let error = container.compile(false).unwrap_err();
+    assert!(error.is(&ErrorKind::ServiceCircularReference), "{error:?}");
 }
 
 #[test]
