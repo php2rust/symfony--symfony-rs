@@ -17,6 +17,9 @@ path = "tests/main.rs"
 name = "symfony_twig_bridge"
 
 [dependencies]
+# hash('xxh128') of a template name: TranslationDefaultDomainNodeVisitor's
+# variable for a non-constant `trans_default_domain`.
+twox-hash = { version = "2.1.5", default-features = false, features = ["xxhash3_128"] }
 twig = { workspace = true }
 # FormExtension and TwigRendererEngine.
 symfony-form = { path = "../form" }
@@ -54,6 +57,8 @@ symfony-mime = { path = "../mime", features = ["html-to-markdown"] }
 symfony-error-handler = { path = "../error-handler" }
 
 [build-dependencies]
+# The translation definitions (`hash('xxh128')`), as in [dependencies].
+twox-hash = { version = "2.1.5", default-features = false, features = ["xxhash3_128"] }
 # Compiles the templates of the `service` tests.
 twig = { workspace = true }
 serde_json = "1.0.154"

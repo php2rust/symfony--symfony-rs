@@ -28,12 +28,17 @@ use std::{env, fs};
 
 use twig::compiler::Compiler;
 use twig::extension::Extension;
+use twig::node_visitor::NodeVisitor;
 use twig::token_parser::TokenParser;
 use twig::{Environment, EnvironmentOptions, Error, Node, TwigCallable, compiler};
 
 #[path = "src/extension/form_extension/definition.rs"]
 mod form_definition;
 #[path = "src/extension/translation_extension/definition.rs"]
+#[allow(
+    dead_code,
+    reason = "the extractor's part of TranslationNodeVisitor is not used to compile"
+)]
 mod translation_definition;
 
 /// `FormExtension`, as the compiler sees it.
@@ -83,6 +88,24 @@ impl Extension for TranslationExtension {
 
     fn filters(&self) -> Vec<TwigCallable> {
         translation_definition::filters()
+    }
+
+    #[expect(
+        clippy::disallowed_types,
+        reason = "twig's Extension trait shares token parsers (Rc)"
+    )]
+    fn token_parsers(&self) -> Vec<Rc<dyn TokenParser>> {
+        translation_definition::token_parsers()
+    }
+
+    fn node_visitors(&self) -> Vec<Box<dyn NodeVisitor>> {
+        translation_definition::node_visitors(
+            &translation_definition::TranslationNodeVisitor::default(),
+        )
+    }
+
+    fn compile_statement(&self, compiler: &mut Compiler<'_>, node: &Node) -> Result<(), Error> {
+        translation_definition::compile_statement(compiler, node)
     }
 }
 
@@ -251,6 +274,67 @@ fn compile_mime_templates() {
     compile(&files, "mime_file_templates.rs");
 }
 
+/// The templates of `TranslationExtensionTest`
+/// (`tests/fixtures/translation/templates.json`: sets of template name to
+/// code), each set compiled with the translation extension in a debug
+/// environment; `translation_templates.rs` lists them by the code of
+/// their `index` template (`SETS`).
+#[expect(
+    clippy::disallowed_types,
+    reason = "twig's Environment takes its extensions as Rc, as PHP shares them"
+)]
+fn compile_translation_templates() {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/translation");
+    println!("cargo:rerun-if-changed={}", root.display());
+    let json: serde_json::Value =
+        serde_json::from_str(&fs::read_to_string(root.join("templates.json")).unwrap()).unwrap();
+    let out = env::var("OUT_DIR").unwrap();
+    let out = Path::new(&out);
+    let environment = Environment::with_options(
+        vec![Rc::new(TranslationExtension)],
+        EnvironmentOptions {
+            debug: true,
+            ..EnvironmentOptions::default()
+        },
+    )
+    .unwrap();
+    let mut index = String::new();
+    let mut sets = Vec::new();
+    for (i, set) in json.as_array().unwrap().iter().enumerate() {
+        let sources: Vec<(Vec<u8>, Vec<u8>)> = set
+            .as_object()
+            .unwrap()
+            .iter()
+            .map(|(name, code)| {
+                (
+                    name.as_bytes().to_vec(),
+                    code.as_str().unwrap().as_bytes().to_vec(),
+                )
+            })
+            .collect();
+        let file = format!("translation_{i}.rs");
+        let module =
+            compiler::compile_set(&environment, &sources).unwrap_or_else(|e| panic!("{set}: {e}"));
+        fs::write(out.join(&file), module).unwrap();
+        writeln!(
+            index,
+            "pub mod t{i} {{ include!(concat!(env!(\"OUT_DIR\"), \"/{file}\")); }}"
+        )
+        .unwrap();
+        sets.push(format!(
+            "({:?}, t{i}::TEMPLATES)",
+            set["index"].as_str().unwrap()
+        ));
+    }
+    writeln!(
+        index,
+        "pub static SETS: &[(&str, &[::twig::loader::CompiledEntry])] = &[{}];",
+        sets.join(", ")
+    )
+    .unwrap();
+    fs::write(out.join("translation_templates.rs"), index).unwrap();
+}
+
 /// The files under `dir`, as `(prefix + relative name, code)`.
 fn templates(dir: &Path, prefix: &str, out: &mut Vec<(Vec<u8>, Vec<u8>)>) {
     let mut entries: Vec<_> = fs::read_dir(dir)
@@ -276,6 +360,7 @@ fn templates(dir: &Path, prefix: &str, out: &mut Vec<(Vec<u8>, Vec<u8>)>) {
 fn main() {
     compile_form_templates();
     compile_mime_templates();
+    compile_translation_templates();
 
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/service");
     println!("cargo:rerun-if-changed={}", root.display());
