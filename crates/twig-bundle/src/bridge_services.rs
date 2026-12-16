@@ -52,7 +52,8 @@ use symfony_twig_bridge::extension::http_kernel_extension::HttpKernelRuntime;
 use symfony_twig_bridge::extension::{
     AssetExtension, CsrfExtension, CsrfRuntime, ExpressionExtension, HttpFoundationExtension,
     HttpKernelExtension, ImportMapExtension, ProfilerExtension, RoutingExtension,
-    SerializerExtension, SerializerRuntime, TranslationExtension, YamlExtension,
+    SerializerExtension, SerializerRuntime, StopwatchExtension, TranslationExtension,
+    WebLinkExtension, YamlExtension,
 };
 use symfony_twig_bridge::service::{EnvironmentObject, ExtensionObject, RuntimeObject};
 use twig::extension::Extension;
@@ -300,6 +301,7 @@ pub fn register_classes(registry: &mut ClassRegistry) {
             Ok(extension)
         }))
     });
+    register_web_link_and_stopwatch(registry);
     add(registry, HttpFoundationExtension::CLASS, |arguments| {
         let given = argument(arguments, 0, "urlHelper")
             .cloned()
@@ -569,5 +571,44 @@ fn register_asset_and_expression(registry: &mut ClassRegistry) {
             let extension: Rc<dyn Extension> = Rc::new(ExpressionExtension);
             Ok(extension)
         }))
+    });
+}
+
+/// `WebLinkExtension` and `StopwatchExtension`.
+fn register_web_link_and_stopwatch(registry: &mut ClassRegistry) {
+    // `new WebLinkExtension(RequestStack $requestStack)`: the
+    // `twig.extension.weblink` service.
+    add(registry, WebLinkExtension::CLASS, |arguments| {
+        let given = argument(arguments, 0, "requestStack")
+            .cloned()
+            .unwrap_or_default();
+        let stack = RequestStackObject::stack(&given).ok_or_else(|| {
+            type_error(
+                WebLinkExtension::CLASS,
+                0,
+                "requestStack",
+                "Symfony\\Component\\HttpFoundation\\RequestStack",
+                &given,
+            )
+        })?;
+        Ok(ExtensionObject::value(WebLinkExtension::CLASS, move || {
+            let extension: Rc<dyn Extension> = Rc::new(WebLinkExtension::new(stack.clone()));
+            Ok(extension)
+        }))
+    });
+    // `new StopwatchExtension(?Stopwatch $stopwatch = null, bool $enabled
+    // = true)`: the `twig.extension.debug.stopwatch` service.
+    add(registry, StopwatchExtension::CLASS, |arguments| {
+        let stopwatch = argument(arguments, 0, "stopwatch")
+            .and_then(symfony_http_kernel::debug::services::StopwatchObject::of);
+        let enabled = argument(arguments, 1, "enabled").is_none_or(Value::is_truthy);
+        Ok(ExtensionObject::value(
+            StopwatchExtension::CLASS,
+            move || {
+                let extension: Rc<dyn Extension> =
+                    Rc::new(StopwatchExtension::new(stopwatch.clone(), enabled));
+                Ok(extension)
+            },
+        ))
     });
 }
