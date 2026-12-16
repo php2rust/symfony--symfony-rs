@@ -1255,14 +1255,14 @@ Tests/Loader/PhpFileLoaderTest.php	PhpFileLoaderTest::testArrayConfigInvokableFa
 Tests/Loader/PhpFileLoaderTest.php	PhpFileLoaderTest::testArrayEnvConfigurator	ported	crates/dependency-injection/tests/php_file_loader_test.rs::testArrayEnvConfigurator
 Tests/Loader/PhpFileLoaderTest.php	PhpFileLoaderTest::testAutoConfigureAndChildDefinition	ported	crates/dependency-injection/tests/php_file_loader_test.rs::testAutoConfigureAndChildDefinition
 Tests/Loader/PhpFileLoaderTest.php	PhpFileLoaderTest::testConfig	ported	crates/dependency-injection/tests/php_file_loader_test.rs::testConfig
-Tests/Loader/PhpFileLoaderTest.php	PhpFileLoaderTest::testConfigServiceClosure	pending	
-Tests/Loader/PhpFileLoaderTest.php	PhpFileLoaderTest::testConfigServices	pending	
+Tests/Loader/PhpFileLoaderTest.php	PhpFileLoaderTest::testConfigServiceClosure	n/a: checks the PHP text that PhpDumper writes; the Rust emitter replaces PhpDumper (owner, December 16)	
+Tests/Loader/PhpFileLoaderTest.php	PhpFileLoaderTest::testConfigServices	n/a: checks the PHP text that PhpDumper writes; the Rust emitter replaces PhpDumper (owner, December 16)	
 Tests/Loader/PhpFileLoaderTest.php	PhpFileLoaderTest::testEnumeration	ported	crates/dependency-injection/tests/php_file_loader_test.rs::testEnumeration
 Tests/Loader/PhpFileLoaderTest.php	PhpFileLoaderTest::testEnvConfigurator	ported	crates/dependency-injection/tests/php_file_loader_test.rs::testEnvConfigurator
 Tests/Loader/PhpFileLoaderTest.php	PhpFileLoaderTest::testFactoryShortNotationNotAllowed	ported	crates/dependency-injection/tests/php_file_loader_test.rs::testFactoryShortNotationNotAllowed
 Tests/Loader/PhpFileLoaderTest.php	PhpFileLoaderTest::testInstanceofStateIsRestoredAfterImport	ported	crates/dependency-injection/tests/php_file_loader_test.rs::testInstanceofStateIsRestoredAfterImport
 Tests/Loader/PhpFileLoaderTest.php	PhpFileLoaderTest::testLoad	ported	crates/dependency-injection/tests/php_file_loader_test.rs::testLoad
-Tests/Loader/PhpFileLoaderTest.php	PhpFileLoaderTest::testNamedClosure	pending	
+Tests/Loader/PhpFileLoaderTest.php	PhpFileLoaderTest::testNamedClosure	n/a: checks the PHP text that PhpDumper writes; the Rust emitter replaces PhpDumper (owner, December 16)	
 Tests/Loader/PhpFileLoaderTest.php	PhpFileLoaderTest::testNotWhenEnv	ported	crates/dependency-injection/tests/php_file_loader_test.rs::testNotWhenEnv
 Tests/Loader/PhpFileLoaderTest.php	PhpFileLoaderTest::testPrependExtensionConfigWithImportMethod	ported	crates/dependency-injection/tests/php_file_loader_test.rs::testPrependExtensionConfigWithImportMethod
 Tests/Loader/PhpFileLoaderTest.php	PhpFileLoaderTest::testPrependExtensionConfigWithLoadMethod	ported	crates/dependency-injection/tests/php_file_loader_test.rs::testPrependExtensionConfigWithLoadMethod
