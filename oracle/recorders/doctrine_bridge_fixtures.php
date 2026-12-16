@@ -4,7 +4,8 @@
 // flags, parent and interfaces, its declared properties (type, default,
 // visibility) and methods, an enum's cases, and the mapping attributes of
 // the class, its properties and its methods (newInstance()'s public
-// properties), in the format of php2rust-doctrine-orm's model recorder
+// properties; the other attributes, such as validator constraints, under
+// "validator_attributes" in the format of lib/attributes.php), in the format of php2rust-doctrine-orm's model recorder
 // (oracle/recorders/orm_models.php there). symfony_doctrine_bridge's
 // test::recorded_classes declares them in persistence's class registry and
 // the ORM's attribute registry, as a derive macro would.
@@ -14,13 +15,15 @@
 // Doctrine classes some fixtures extend are not declared on the Rust side. Arguments name the fixture files
 // (without .php) to describe instead of all of them.
 //
-// Run with scripts/record.sh doctrine-bridge-fixtures.
+// Run with scripts/record.sh doctrine-bridge-fixtures (Tests/Fixtures) or
+// doctrine-bridge-property-info-fixtures (Tests/PropertyInfo/Fixtures).
 
 namespace {
     ini_set('display_errors', 'stderr');
     error_reporting(E_ALL);
     require __DIR__.'/lib/upstream_install.php';
     require __DIR__.'/lib/typed.php';
+    require __DIR__.'/lib/attributes.php';
 
     upstream_install('symfony/doctrine-bridge');
 }
@@ -153,8 +156,11 @@ namespace {
         return class_exists($name) || interface_exists($name) || enum_exists($name) || trait_exists($name);
     }
 
-    $prefix = 'Symfony\\Bridge\\Doctrine\\Tests\\Fixtures\\';
-    $dir = '/work/upstream/symfony/doctrine-bridge/Tests/Fixtures';
+    // FIXTURES_DIR: the fixture directory under Tests/ (Fixtures, or
+    // PropertyInfo/Fixtures for DoctrineExtractorTest).
+    $sub = getenv('FIXTURES_DIR') ?: 'Fixtures';
+    $prefix = 'Symfony\\Bridge\\Doctrine\\Tests\\'.str_replace('/', '\\', $sub).'\\';
+    $dir = '/work/upstream/symfony/doctrine-bridge/Tests/'.$sub;
     $names = array_slice($argv, 1);
     if (!$names) {
         $iterator = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($dir, FilesystemIterator::SKIP_DOTS));
@@ -201,6 +207,27 @@ namespace {
             continue;
         }
         $described[$class] = describe($reflection);
+    }
+
+    // The other attributes (validator constraints, auto-mapping), in the
+    // format of lib/attributes.php: "validator_attributes".
+    foreach (array_keys($described) as $class) {
+        $reflection = new ReflectionClass($class);
+        $recorded = record_file_attributes(file_get_contents($reflection->getFileName()));
+        $all = class_attributes($reflection, $recorded);
+        $other = static fn (array $list): array => array_values(array_filter(
+            $list,
+            static fn (array $a): bool => !str_starts_with(ltrim($a['name'], '\\'), 'Doctrine\\ORM\\Mapping\\'),
+        ));
+        $members = static fn (array $pairs): array => array_values(array_filter(
+            array_map(static fn (array $pair): array => [$pair[0], $other($pair[1])], $pairs),
+            static fn (array $pair): bool => [] !== $pair[1],
+        ));
+        $described[$class]['validator_attributes'] = [
+            'class' => $other($all['class']),
+            'properties' => $members($all['properties']),
+            'methods' => $members($all['methods']),
+        ];
     }
 
     // Parents and interfaces before the classes that use them.

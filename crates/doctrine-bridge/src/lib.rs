@@ -6,6 +6,7 @@
 
 pub mod argument_resolver;
 pub mod attribute;
+pub mod cache_warmer;
 pub mod container_aware_event_manager;
 pub mod data_collector;
 pub mod dependency_injection;

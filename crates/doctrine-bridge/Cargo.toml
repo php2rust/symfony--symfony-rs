@@ -62,6 +62,8 @@ symfony-console = { workspace = true }
 symfony-doctrine-bridge = { path = ".", features = ["console", "messenger", "security"] }
 symfony-security-core = { path = "../security-core" }
 symfony-expression-language = { path = "../expression-language" }
+# DoctrineLoaderTest::testFieldMappingsConfiguration: addXmlMappings().
+symfony-validator = { path = "../validator", features = ["property-info", "xml"] }
 
 [lints]
 workspace = true
