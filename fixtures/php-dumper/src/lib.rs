@@ -27,6 +27,7 @@ macro_rules! compiled {
 }
 
 compiled!(
+    callable_adapter_consumer,
     lazy_closure_in_circular_reference,
     lazy_closure_in_constructor_circular_reference,
     lazy_closure_static_method,

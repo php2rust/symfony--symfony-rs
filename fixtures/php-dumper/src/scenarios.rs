@@ -17,13 +17,14 @@ use symfony_dependency_injection::{
 use symfony_expression_language::Expression;
 
 use crate::classes::{
-    BAR_TAG_CLASS, CIRCULAR_SETTER_A, CIRCULAR_SETTER_B, CIRCULAR_WITHER, COMPILER_FOO,
-    COMPILER_FOO_VOID, EXPRESSION_SELF_REFERENCE, EXPRESSION_SELF_REFERENCE_LOCATOR,
-    EXPRESSION_SELF_REFERENCE_STRATEGY, FAILING_SETUP, FAILS_ONCE_CONFIGURATOR, FIXTURES_BAR, FOO,
-    FOO_FOR_DEEP_GRAPH, FUNCTIONAL_INTERFACE, INHERITED_STATIC_CALLABLE, NEVER_RETURNING_CALLABLE,
-    NEVER_RETURNING_INTERFACE, REENTRANT_FACTORY, ROT13_ENV_VAR_PROCESSOR, SCALAR_FACTORY,
-    SINGLE_METHOD_INTERFACE, TAGGED_ITERATOR_SERVICE, TAGGED_ITERATOR_WRAPPER,
-    TAGGED_ITERATOR_WRAPPER_FACTORY, WITHER_FAILING_SETUP, WITHER_STATIC_RETURN_TYPE, registry,
+    BAR_TAG_CLASS, CALLABLE_ADAPTER_CONSUMER, CIRCULAR_SETTER_A, CIRCULAR_SETTER_B,
+    CIRCULAR_WITHER, COMPILER_FOO, COMPILER_FOO_VOID, EXPRESSION_SELF_REFERENCE,
+    EXPRESSION_SELF_REFERENCE_LOCATOR, EXPRESSION_SELF_REFERENCE_STRATEGY, FAILING_SETUP,
+    FAILS_ONCE_CONFIGURATOR, FIXTURES_BAR, FOO, FOO_FOR_DEEP_GRAPH, FUNCTIONAL_INTERFACE,
+    INHERITED_STATIC_CALLABLE, NEVER_RETURNING_CALLABLE, NEVER_RETURNING_INTERFACE,
+    REENTRANT_FACTORY, ROT13_ENV_VAR_PROCESSOR, SCALAR_FACTORY, SINGLE_METHOD_INTERFACE,
+    TAGGED_ITERATOR_SERVICE, TAGGED_ITERATOR_WRAPPER, TAGGED_ITERATOR_WRAPPER_FACTORY,
+    WITHER_FAILING_SETUP, WITHER_STATIC_RETURN_TYPE, registry,
 };
 
 /// A scenario: its module name, the container's class name, and its
@@ -587,6 +588,17 @@ pub fn lazy_closure_in_constructor_circular_reference() -> Result<ContainerBuild
     compiled(container)
 }
 
+/// testCallableAdapterConsumer
+fn callable_adapter_consumer() -> Result<ContainerBuilder> {
+    let mut container = builder();
+    container.register("foo", Some(COMPILER_FOO))?;
+    container
+        .register("bar", Some(CALLABLE_ADAPTER_CONSUMER))?
+        .set_public(true)
+        .set_autowired(true);
+    compiled(container)
+}
+
 /// testCurrentFactoryInlining
 fn current_factory_inlining() -> Result<ContainerBuilder> {
     let mut container = builder();
@@ -886,6 +898,11 @@ fn lazy_argument_provide_generator() -> Result<ContainerBuilder> {
 
 /// The scenarios `build.rs` compiles, one module each.
 pub const SCENARIOS: &[Scenario] = &[
+    Scenario {
+        name: "callable_adapter_consumer",
+        class: "Symfony_DI_PhpDumper_Test_Callable_Adapter_Consumer",
+        build: callable_adapter_consumer,
+    },
     Scenario {
         name: "lazy_closure_in_circular_reference",
         class: "Symfony_DI_PhpDumper_Test_Lazy_Closure_In_Circular_Reference",

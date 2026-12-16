@@ -11,7 +11,7 @@ use php_value::object::StdClass;
 use php_value::{Key, PhpArray, PhpString, Value, php_array};
 use symfony_dependency_injection::class_metadata::{
     AttributeMetadata, ClassMetadata, ClassRegistry, FunctionMetadata, Implementation,
-    MethodMetadata, ParameterMetadata,
+    MethodMetadata, ParameterMetadata, PropertyMetadata,
 };
 use symfony_dependency_injection::env_var_classes::ENV_VAR_PROCESSOR_INTERFACE;
 use symfony_dependency_injection::service_object::call_method;
@@ -658,6 +658,7 @@ pub fn register(registry: &mut ClassRegistry) {
     expression_self_reference(registry);
     wither_static_return_type(registry);
     lazy_closure_classes(registry);
+    callable_adapter_consumer(registry);
     reentrant_factory(registry);
     fixtures_bar(registry);
     baz_and_bar(registry);
@@ -689,6 +690,34 @@ pub fn register(registry: &mut ClassRegistry) {
                     ))
                 }),
         );
+}
+
+/// `Tests\Dumper\CallableAdapterConsumer` (declared in
+/// `PhpDumperTest.php`): `__construct(#[AutowireCallable(service: 'foo',
+/// method: 'cloneFoo')] public SingleMethodInterface $foo)`.
+pub const CALLABLE_ADAPTER_CONSUMER: &str =
+    "Symfony\\Component\\DependencyInjection\\Tests\\Dumper\\CallableAdapterConsumer";
+
+fn callable_adapter_consumer(registry: &mut ClassRegistry) {
+    let mut parameter = ParameterMetadata::new("foo", Some(SINGLE_METHOD_INTERFACE));
+    parameter.attributes.push(AttributeMetadata {
+        class: "Symfony\\Component\\DependencyInjection\\Attribute\\AutowireCallable".to_owned(),
+        arguments: php_array!["service" => "foo", "method" => "cloneFoo"],
+    });
+    registry.add_class(
+        ClassMetadata::class(CALLABLE_ADAPTER_CONSUMER)
+            .with_method(MethodMetadata::public("__construct").with_parameters(vec![parameter]))
+            .with_property(PropertyMetadata {
+                name: "foo".to_owned(),
+                type_: Some(SINGLE_METHOD_INTERFACE.to_owned()),
+                ..PropertyMetadata::default()
+            })
+            .with_constructor(|arguments| {
+                Ok(ServiceObject::new(CALLABLE_ADAPTER_CONSUMER)
+                    .with_property("foo", constructor_arg(arguments, 0))
+                    .into_value())
+            }),
+    );
 }
 
 /// The fixture classes of `Tests/Argument/LazyClosureTest.php`.

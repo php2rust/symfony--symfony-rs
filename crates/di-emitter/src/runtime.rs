@@ -656,8 +656,33 @@ impl Emitter<'_> {
         })
     }
 
+    /// Whether `createService()` makes the definition with
+    /// `LazyClosure::getCode()`: a `Closure::fromCallable()` factory, lazy
+    /// or of an interface (an adapter), of a callable `[$target,
+    /// $method]` or of a service.
+    fn is_lazy_closure(&self, d: &Definition) -> Result<bool, Error> {
+        if !is_from_callable(d) {
+            return Ok(false);
+        }
+        let array_callable = match d.arguments.first() {
+            Some(ArgDef::Ref { .. } | ArgDef::Inline(_)) => true,
+            Some(ArgDef::Collection(items)) => items.len() == 2,
+            _ => false,
+        };
+        Ok(d.lazy || (array_callable && !matches!(self.closure_class(d)?.as_str(), "Closure")))
+    }
+
+    /// The class of a `Closure::fromCallable()` definition: `Closure`
+    /// when it has none.
+    fn closure_class(&self, d: &Definition) -> Result<String, Error> {
+        if d.class.is_empty() {
+            return Ok("Closure".to_owned());
+        }
+        self.class_name(&d.class, d)
+    }
+
     /// The body of the function of a `Closure::fromCallable()` service
-    /// that is lazy: `eval(LazyClosure::getCode($initializer, $callable,
+    /// that is lazy or an adapter: `eval(LazyClosure::getCode($initializer, $callable,
     /// $class, $container, $id))` as `PhpDumper` writes it, the
     /// initializer resolving the callable's target on the first call.
     fn lazy_closure_body(&self, d: &Definition) -> Result<TokenStream, Error> {
@@ -717,7 +742,7 @@ impl Emitter<'_> {
         } else {
             quote! { Some(#id) }
         };
-        let class = lit(&self.class_name(&d.class, d)?);
+        let class = lit(&self.closure_class(d)?);
         let method = lit(&method);
         let resolve = deferred(&{
             let value = self.argument(&target, d)?;
@@ -1094,7 +1119,7 @@ pub fn emit(graph: &Graph, an: &Analysis, config: &RuntimeConfig) -> Result<Stri
         }
         let f = &e.function[i];
         let doc = format!(" `{}` ({})", d.id, d.class);
-        let body = if d.lazy && is_from_callable(d) {
+        let body = if e.is_lazy_closure(d)? {
             e.lazy_closure_body(d)?
         } else if d.lazy {
             let real = Ident::new(&format!("service_{i}_real"), Span::call_site());

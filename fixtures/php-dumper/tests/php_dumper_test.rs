@@ -1138,3 +1138,17 @@ fn testLazyClosureInConstructorCircularReference() {
     let bar = get(&container, "bar").unwrap();
     assert!(foo.identical(&call_method(&bar, "offsetGet", &[Value::Int(0)]).unwrap()));
 }
+
+#[test]
+fn testCallableAdapterConsumer() {
+    // The first half compares the PHP text of callable_adapter_consumer.php.
+    let container = callable_adapter_consumer::container(registry()).unwrap();
+
+    let foo = property(&get(&container, "bar").unwrap(), "foo");
+    assert!(object_is(&foo, classes::SINGLE_METHOD_INTERFACE));
+    let foo = property(&get(&container, "bar").unwrap(), "foo");
+    assert!(object_is(
+        &call_method(&foo, "theMethod", &[]).unwrap(),
+        classes::COMPILER_FOO
+    ));
+}
