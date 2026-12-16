@@ -228,7 +228,10 @@ impl PartialEq for ConstraintViolation {
             )
             && self.root == other.root
             && self.property_path == other.property_path
-            && self.invalid_value == other.invalid_value
+            // `assertEquals()`: a `\Stringable` object equals its string,
+            // and objects compare by their properties
+            && (self.invalid_value == other.invalid_value
+                || php_value::compare::loose_equals(&self.invalid_value, &other.invalid_value))
             && self.plural == other.plural
             && self.code == other.code
             && match (&self.constraint, &other.constraint) {

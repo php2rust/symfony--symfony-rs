@@ -10,11 +10,19 @@
     reason = "test code: PHPUnit's test names, and a panic is a test failure"
 )]
 
+mod argument_resolver;
+mod console;
 mod container_aware_event_manager_test;
+mod data_collector;
 mod dependency_injection;
 mod doctrine_test_helper;
 mod entity_property_writer_test;
+mod entity_resolver_mocks;
 mod form;
 mod id_generator;
+mod messenger;
+mod middleware;
 mod mocks;
+mod security;
 mod types;
+mod validator;
