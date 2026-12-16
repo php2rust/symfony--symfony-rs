@@ -380,7 +380,7 @@ Tests/Compiler/DecoratorServicePassTest.php	DecoratorServicePassTest::testProces
 Tests/Compiler/DecoratorServicePassTest.php	DecoratorServicePassTest::testProcessNoInnerAliasWithInvalidDecorated	ported	crates/dependency-injection/tests/decorator_service_pass_test.rs::testProcessNoInnerAliasWithInvalidDecorated
 Tests/Compiler/DecoratorServicePassTest.php	DecoratorServicePassTest::testProcessWithAlias	ported	crates/dependency-injection/tests/decorator_service_pass_test.rs::testProcessWithAlias
 Tests/Compiler/DecoratorServicePassTest.php	DecoratorServicePassTest::testProcessWithInvalidDecorated	ported	crates/dependency-injection/tests/decorator_service_pass_test.rs::testProcessWithInvalidDecorated
-Tests/Compiler/DecoratorServicePassTest.php	DecoratorServicePassTest::testProcessWithInvalidDecoratedAndWrongBehavior	pending	
+Tests/Compiler/DecoratorServicePassTest.php	DecoratorServicePassTest::testProcessWithInvalidDecoratedAndWrongBehavior	n/a: passes the invalid behavior 12, which the port's closed InvalidBehavior enum cannot hold (owner, December 16)	
 Tests/Compiler/DecoratorServicePassTest.php	DecoratorServicePassTest::testProcessWithPriority	ported	crates/dependency-injection/tests/decorator_service_pass_test.rs::testProcessWithPriority
 Tests/Compiler/DecoratorServicePassTest.php	DecoratorServicePassTest::testProcessWithoutAlias	ported	crates/dependency-injection/tests/decorator_service_pass_test.rs::testProcessWithoutAlias
 Tests/Compiler/DefinitionErrorExceptionPassTest.php	DefinitionErrorExceptionPassTest::testNoExceptionThrown	ported	crates/dependency-injection/tests/definition_error_exception_pass_test.rs::testNoExceptionThrown
@@ -765,7 +765,7 @@ Tests/ContainerBuilderTest.php	ContainerBuilderTest::testDecoratedSelfReferenceI
 Tests/ContainerBuilderTest.php	ContainerBuilderTest::testDefaultRegisteredDefinitions	ported	crates/dependency-injection/tests/container_builder_test.rs::testDefaultRegisteredDefinitions
 Tests/ContainerBuilderTest.php	ContainerBuilderTest::testDefinitions	ported	crates/dependency-injection/tests/container_builder_test.rs::testDefinitions
 Tests/ContainerBuilderTest.php	ContainerBuilderTest::testDeprecateParameter	ported	crates/dependency-injection/tests/container_builder_test.rs::testDeprecateParameter
-Tests/ContainerBuilderTest.php	ContainerBuilderTest::testDeprecateParameterThrowsWhenParameterBagIsNotInternal	pending	
+Tests/ContainerBuilderTest.php	ContainerBuilderTest::testDeprecateParameterThrowsWhenParameterBagIsNotInternal	n/a: needs a user class implementing ParameterBagInterface; the port's builder uses its own ParameterBag type (owner, December 16)	
 Tests/ContainerBuilderTest.php	ContainerBuilderTest::testDeprecateParameterThrowsWhenParameterIsUndefined	ported	crates/dependency-injection/tests/container_builder_test.rs::testDeprecateParameterThrowsWhenParameterIsUndefined
 Tests/ContainerBuilderTest.php	ContainerBuilderTest::testDirectlyAccessingDeprecatedPublicService	ported	crates/dependency-injection/tests/container_builder_test.rs::testDirectlyAccessingDeprecatedPublicService
 Tests/ContainerBuilderTest.php	ContainerBuilderTest::testDynamicEnv	ported	crates/dependency-injection/tests/container_builder_test.rs::testDynamicEnv
@@ -846,7 +846,7 @@ Tests/ContainerBuilderTest.php	ContainerBuilderTest::testRegisteredButNotLoadedE
 Tests/ContainerBuilderTest.php	ContainerBuilderTest::testResolveEnvValues	ported	crates/dependency-injection/tests/container_builder_test.rs::testResolveEnvValues
 Tests/ContainerBuilderTest.php	ContainerBuilderTest::testResolveEnvValuesWithArray	ported	crates/dependency-injection/tests/container_builder_test.rs::testResolveEnvValuesWithArray
 Tests/ContainerBuilderTest.php	ContainerBuilderTest::testResolveServices	ported	crates/dependency-injection/tests/container_builder_test.rs::testResolveServices
-Tests/ContainerBuilderTest.php	ContainerBuilderTest::testResolveServicesWithCustomDefinitionClass	pending	
+Tests/ContainerBuilderTest.php	ContainerBuilderTest::testResolveServicesWithCustomDefinitionClass	n/a: needs a PHP subclass of Definition (CustomDefinition); the port's Definition is a closed type (owner, December 16)	
 Tests/ContainerBuilderTest.php	ContainerBuilderTest::testResolveServicesWithDecoratedDefinition	ported	crates/dependency-injection/tests/container_builder_test.rs::testResolveServicesWithDecoratedDefinition
 Tests/ContainerBuilderTest.php	ContainerBuilderTest::testResources	ported	crates/dependency-injection/tests/container_builder_test.rs::testResources
 Tests/ContainerBuilderTest.php	ContainerBuilderTest::testScalarService	ported	crates/dependency-injection/tests/container_builder_test.rs::testScalarService

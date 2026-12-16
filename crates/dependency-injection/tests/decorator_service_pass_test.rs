@@ -4,9 +4,9 @@
 //! `assertEquals()` on an alias compares its id, on arrays it is PHP's
 //! `==` (`loose_equals`).
 //!
-//! Not portable: testProcessWithInvalidDecoratedAndWrongBehavior passes
-//! the invalid behaviour `12`, which the port's closed `InvalidBehavior`
-//! cannot hold.
+//! n/a (owner, December 16): testProcessWithInvalidDecoratedAndWrongBehavior
+//! passes the invalid behaviour `12`, which the port's closed
+//! `InvalidBehavior` cannot hold.
 //!
 //! Upstream: symfony/dependency-injection Tests/Compiler/DecoratorServicePassTest.php
 #![allow(
