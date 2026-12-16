@@ -27,6 +27,7 @@ macro_rules! compiled {
 }
 
 compiled!(
+    lazy_autowire_attribute_already_lazy,
     lazy_autowire_attribute_with_missing_nullable_service,
     lazy_autowire_attribute,
     callable_adapter_consumer,

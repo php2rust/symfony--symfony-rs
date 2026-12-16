@@ -970,8 +970,13 @@ fn testInlineAdapterConsumer() {
 
 /// `$wither->foo` of a lazy `Wither`: reading the property initializes it.
 fn lazy_wither_foo(wither: &Value) -> Result<Value> {
+    lazy_property(wither, "foo")
+}
+
+/// `$object->$name` of a lazy object: reading a property initializes it.
+fn lazy_property(object: &Value, name: &str) -> Result<Value> {
     use symfony_dependency_injection::service_object::initialize_lazy_object;
-    Ok(property(&initialize_lazy_object(wither)?, "foo"))
+    Ok(property(&initialize_lazy_object(object)?, name))
 }
 
 #[test]
@@ -1357,6 +1362,20 @@ fn testLazyAutowireAttribute() {
             .unwrap()
             .identical(&initialize_lazy_object(&foo).unwrap())
     );
+}
+
+#[test]
+fn testLazyAutowireAttributeOnAlreadyLazyService() {
+    use symfony_dependency_injection::service_object::is_uninitialized_lazy_object;
+    let container = lazy_autowire_attribute_already_lazy::container(registry()).unwrap();
+
+    let bar = get(&container, "bar").unwrap();
+    let foo = property(&bar, "foo");
+    assert!(object_is(&foo, classes::COMPILER_FOO));
+    assert!(is_uninitialized_lazy_object(&foo));
+    // `$bar->foo->foo` initializes the lazy object.
+    assert_eq!(Value::Int(0), lazy_property(&foo, "foo").unwrap());
+    assert!(!is_uninitialized_lazy_object(&foo));
 }
 
 #[test]

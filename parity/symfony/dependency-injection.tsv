@@ -1024,7 +1024,7 @@ Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testInlinedDefinitionReferencingSe
 Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testInvalidFactories	ported	fixtures/php-dumper/tests/php_dumper_test.rs::testInvalidFactories
 Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testLazyArgumentProvideGenerator	ported	fixtures/php-dumper/tests/php_dumper_test.rs::testLazyArgumentProvideGenerator
 Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testLazyAutowireAttribute	ported	fixtures/php-dumper/tests/php_dumper_test.rs::testLazyAutowireAttribute
-Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testLazyAutowireAttributeOnAlreadyLazyService	pending	
+Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testLazyAutowireAttributeOnAlreadyLazyService	ported	fixtures/php-dumper/tests/php_dumper_test.rs::testLazyAutowireAttributeOnAlreadyLazyService
 Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testLazyAutowireAttributeWithIntersection	pending	
 Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testLazyAutowireAttributeWithMissingNullableService	ported	fixtures/php-dumper/tests/php_dumper_test.rs::testLazyAutowireAttributeWithMissingNullableService
 Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testLazyAutowireAttributeWithNullableIntersection	pending	

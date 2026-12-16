@@ -626,6 +626,21 @@ fn lazy_autowire_attribute() -> Result<ContainerBuilder> {
     compiled(container)
 }
 
+/// testLazyAutowireAttributeOnAlreadyLazyService
+fn lazy_autowire_attribute_already_lazy() -> Result<ContainerBuilder> {
+    let mut container = builder();
+    container
+        .register("foo", Some(COMPILER_FOO))?
+        .set_public(true)
+        .set_lazy(true);
+    container.set_alias(COMPILER_FOO, "foo")?;
+    container
+        .register("bar", Some(LAZY_SERVICE_CONSUMER))?
+        .set_public(true)
+        .set_autowired(true);
+    compiled(container)
+}
+
 /// testLazyAutowireAttributeWithMissingNullableService
 pub fn lazy_autowire_attribute_with_missing_nullable_service() -> Result<ContainerBuilder> {
     let mut container = builder();
@@ -1050,6 +1065,11 @@ fn lazy_argument_provide_generator() -> Result<ContainerBuilder> {
 
 /// The scenarios `build.rs` compiles, one module each.
 pub const SCENARIOS: &[Scenario] = &[
+    Scenario {
+        name: "lazy_autowire_attribute_already_lazy",
+        class: "Symfony_DI_PhpDumper_Test_Lazy_Autowire_Attribute_Already_Lazy",
+        build: lazy_autowire_attribute_already_lazy,
+    },
     Scenario {
         name: "lazy_autowire_attribute_with_missing_nullable_service",
         class: "Symfony_DI_PhpDumper_Test_Lazy_Autowire_Attribute_With_Missing_Nullable_Service",
