@@ -16,6 +16,8 @@ use std::sync::Arc;
 
 use php_value::datetime::DateTimeImmutable;
 use php_value::{Key, PhpArray, PhpString, Value};
+use php2rust_doctrine_dbal::schema::name::UnqualifiedName;
+use php2rust_doctrine_dbal::schema::{Column, PrimaryKeyConstraint, Schema, Table};
 use php2rust_doctrine_dbal::{
     Connection, Exception, ParameterType, ParameterTypes, WrapperParameterType,
 };
@@ -114,6 +116,79 @@ impl DoctrineTokenProvider {
         Self { conn }
     }
 
+    /// `configureSchema($schema, $forConnection, $isSameDatabase)`: adds
+    /// the `rememberme_token` table to the schema, unless the schema has
+    /// it or `for_connection` is another database. `is_same_database`
+    /// gets `$this->conn->executeStatement(...)`.
+    ///
+    /// # Errors
+    ///
+    /// DBAL's exception of building the table.
+    pub fn configure_schema(
+        &self,
+        schema: Schema,
+        for_connection: &Connection,
+        is_same_database: impl FnOnce(&dyn Fn(&str) -> Result<i64, Exception>) -> bool,
+    ) -> Result<Schema, Exception> {
+        if schema.has_table("rememberme_token") {
+            return Ok(schema);
+        }
+
+        if !std::ptr::eq(for_connection, Arc::as_ptr(&self.conn))
+            && !is_same_database(&|sql| {
+                run_now(async {
+                    Ok(self
+                        .conn
+                        .execute_statement(sql, &PhpArray::new(), &ParameterTypes::new())
+                        .await)
+                })
+                .unwrap_or_else(|thrown| Err(Exception::new("RuntimeException", thrown.message)))
+            })
+        {
+            return Ok(schema);
+        }
+
+        Self::add_table_to_schema(&schema)
+    }
+
+    fn add_table_to_schema(schema: &Schema) -> Result<Schema, Exception> {
+        schema
+            .edit()
+            .add_table(Self::build_schema_table()?)
+            .create()
+    }
+
+    fn build_schema_table() -> Result<Table, Exception> {
+        let string = |name: &str, length: i64| {
+            Column::editor()
+                .set_unquoted_name(name)
+                .set_type_name("string")
+                .set_length(Some(length))
+        };
+        Table::editor()
+            .set_unquoted_name("rememberme_token", None)
+            .add_column(string("series", 88).create()?)
+            .add_column(string("value", 88).create()?)
+            .add_column(
+                Column::editor()
+                    .set_unquoted_name("lastUsed")
+                    .set_type_name("datetime_immutable")
+                    .create()?,
+            )
+            .add_column(
+                string("class", 100)
+                    .set_default_value(Value::from(""))
+                    .create()?,
+            )
+            .add_column(string("username", 200).create()?)
+            .add_primary_key_constraint(PrimaryKeyConstraint::new(
+                None,
+                vec![UnqualifiedName::unquoted("series")?],
+                true,
+            )?)
+            .create()
+    }
+
     /// `loadTokenBySeries($series)` as a `PersistentToken`.
     fn load(&self, series: &str) -> Result<PersistentToken, Error> {
         let sql =
@@ -203,6 +278,10 @@ impl TokenProviderInterface for DoctrineTokenProvider {
     }
 
     fn as_token_verifier(&self) -> Option<&dyn TokenVerifierInterface> {
+        Some(self)
+    }
+
+    fn as_any(&self) -> Option<&dyn std::any::Any> {
         Some(self)
     }
 }

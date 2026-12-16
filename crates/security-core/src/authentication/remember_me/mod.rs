@@ -79,6 +79,12 @@ pub trait TokenProviderInterface: Send + Sync {
     fn as_token_verifier(&self) -> Option<&dyn TokenVerifierInterface> {
         None
     }
+
+    /// The provider as `Any`, for `$provider instanceof <a provider
+    /// class>` (a provider that gives `None` is of no other class).
+    fn as_any(&self) -> Option<&dyn std::any::Any> {
+        None
+    }
 }
 
 /// `interface TokenVerifierInterface`: checks a token value against a

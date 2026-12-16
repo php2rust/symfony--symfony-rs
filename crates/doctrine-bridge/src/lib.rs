@@ -20,6 +20,7 @@ pub mod messenger;
 pub mod middleware;
 pub mod property_info;
 #[cfg(feature = "security")]
+pub mod schema_listener;
 pub mod security;
 pub mod test;
 pub mod types;
