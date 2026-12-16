@@ -51,6 +51,11 @@ pub struct RuntimeConfig {
     /// `getRemovedIds()`: the compiled builder's removed ids
     /// (`ContainerBuilder::get_removed_ids()`), private services included.
     pub removed_ids: Vec<String>,
+    /// Whether lazy services are lazy proxies (the default). `false` is
+    /// `PhpDumper` with `setProxyDumper(new NullDumper())`: a lazy service
+    /// is created as any other, so a constructor cycle through it is
+    /// refused.
+    pub lazy_proxies: bool,
 }
 
 impl Default for RuntimeConfig {
@@ -58,6 +63,7 @@ impl Default for RuntimeConfig {
         Self {
             class: "ProjectServiceContainer".to_owned(),
             removed_ids: Vec::new(),
+            lazy_proxies: true,
         }
     }
 }

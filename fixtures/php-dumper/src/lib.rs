@@ -83,6 +83,8 @@ compiled!(
     lazy_wither_non_shared,
     wither_attribute,
     enumeration,
+    cloning_lazy_ghost_with_dependency,
+    cloning_proxy_with_dependency,
     wither_static_return_type,
     uninitialized_synthetic_reference,
     uninitialized_reference,

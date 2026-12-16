@@ -23,9 +23,10 @@
 use std::sync::{Arc, RwLock};
 
 use php_dumper_fixture::classes::{
-    CIRCULAR_SETTER_B, COMPILER_FOO, EXPRESSION_SELF_REFERENCE, EXPRESSION_SELF_REFERENCE_STRATEGY,
-    FOO_UNIT_ENUM, INLINE_ADAPTER_CONSUMER, LAZY_CLOSURE_CONSUMER, LISTENER_RESOLVER, LISTENER1,
-    LISTENER2, MY_INLINE_SERVICE, failing_setup_attempts, reentrant_instance, registry,
+    CIRCULAR_SETTER_B, COMPILER_FOO, DEPENDENCY_CONTAINER, DEPENDENCY_CONTAINER_INTERFACE,
+    EXPRESSION_SELF_REFERENCE, EXPRESSION_SELF_REFERENCE_STRATEGY, FOO_UNIT_ENUM,
+    INLINE_ADAPTER_CONSUMER, LAZY_CLOSURE_CONSUMER, LISTENER_RESOLVER, LISTENER1, LISTENER2,
+    MY_INLINE_SERVICE, failing_setup_attempts, reentrant_instance, registry,
     reset_failing_setup_attempts, reset_fails_once_configurator, reset_reentrant_factory,
     reset_tagged_iterator_service, tagged_iterator_service_constructed,
 };
@@ -41,10 +42,10 @@ use symfony_dependency_injection::class_metadata::{
 };
 use symfony_dependency_injection::closure::Closure;
 use symfony_dependency_injection::object::downcast;
-use symfony_dependency_injection::service_object::{ServiceObject, call_method};
+use symfony_dependency_injection::service_object::{ServiceObject, call_method, clone_object};
 use symfony_dependency_injection::{
     Container, ContainerBuilder, Definition, EnvVarProcessor, Error, ErrorKind, InvalidBehavior,
-    Result,
+    Reference, Result,
 };
 use symfony_deprecation_contracts::collect;
 use symfony_di_emitter::{DumperParameters, Graph, Output, RuntimeConfig, compile_container};
@@ -1012,6 +1013,71 @@ fn testWitherAttribute() {
     let wither = get(&container, "wither").unwrap();
     let foo = property(&wither, "foo");
     assert_eq!(Some(COMPILER_FOO), foo.as_object().map(|o| o.class()));
+}
+
+/// `$dumper->setProxyDumper(new NullDumper()); $dumper->dump()`.
+fn dump_without_proxies(container: &ContainerBuilder) -> std::result::Result<Output, String> {
+    let config = RuntimeConfig {
+        lazy_proxies: false,
+        ..RuntimeConfig::default()
+    };
+    Graph::from_container_builder(container, &DumperParameters::from_seed(b"test"))
+        .and_then(|graph| compile_container(&graph, &config))
+        .map_err(|e| e.message)
+}
+
+#[test]
+fn testCircularReferenceAllowanceForLazyServices() {
+    let mut container = builder();
+    container
+        .register("foo", Some("stdClass"))
+        .unwrap()
+        .add_argument(Reference::new("bar"))
+        .set_public(true);
+    container
+        .register("bar", Some("stdClass"))
+        .unwrap()
+        .set_lazy(true)
+        .add_argument(Reference::new("foo"))
+        .set_public(true);
+    container.compile(false).unwrap();
+
+    dump(&container).unwrap();
+
+    assert_eq!(
+        "Circular reference detected for service \"foo\", path: \"foo -> bar -> foo\".",
+        dump_without_proxies(&container).unwrap_err()
+    );
+}
+
+#[test]
+fn testCloningLazyGhostWithDependency() {
+    let container = cloning_lazy_ghost_with_dependency::container(registry()).unwrap();
+
+    let bar = get(&container, DEPENDENCY_CONTAINER).unwrap();
+    assert!(object_is(&bar, DEPENDENCY_CONTAINER));
+
+    let first_clone = clone_object(&bar).unwrap().unwrap();
+    let second_clone = clone_object(&bar).unwrap().unwrap();
+
+    assert!(property(&first_clone, "dependency").identical(&property(&second_clone, "dependency")));
+}
+
+#[test]
+fn testCloningProxyWithDependency() {
+    let container = cloning_proxy_with_dependency::container(registry()).unwrap();
+
+    let bar = get(&container, DEPENDENCY_CONTAINER).unwrap();
+    assert!(object_is(&bar, DEPENDENCY_CONTAINER_INTERFACE));
+
+    let first_clone = clone_object(&bar).unwrap().unwrap();
+    let second_clone = clone_object(&bar).unwrap().unwrap();
+
+    assert!(
+        call_method(&first_clone, "getDependency", &[])
+            .unwrap()
+            .identical(&call_method(&second_clone, "getDependency", &[]).unwrap())
+    );
 }
 
 /// The class and case name of an enum case (`assertSame()` on enum

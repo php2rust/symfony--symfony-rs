@@ -19,6 +19,42 @@ use symfony_dependency_injection::{
     EnvProcessor, EnvProcessorObject, Error, ErrorKind, Reference, Result, ServiceObject,
 };
 
+/// `Tests\Fixtures\DependencyContainer`.
+pub const DEPENDENCY_CONTAINER: &str =
+    "Symfony\\Component\\DependencyInjection\\Tests\\Fixtures\\DependencyContainer";
+/// `Tests\Fixtures\DependencyContainerInterface`.
+pub const DEPENDENCY_CONTAINER_INTERFACE: &str =
+    "Symfony\\Component\\DependencyInjection\\Tests\\Fixtures\\DependencyContainerInterface";
+
+/// `DependencyContainerInterface` and `DependencyContainer`, whose
+/// constructor sets its public `$dependency`, which `getDependency()`
+/// gives.
+fn dependency_container(registry: &mut ClassRegistry) {
+    let get_dependency = || MethodMetadata::public("getDependency").with_return_type("mixed");
+    registry
+        .add_class(
+            ClassMetadata::interface(DEPENDENCY_CONTAINER_INTERFACE).with_method(get_dependency()),
+        )
+        .add_class(
+            ClassMetadata::class(DEPENDENCY_CONTAINER)
+                .with_interfaces(&[DEPENDENCY_CONTAINER_INTERFACE])
+                .with_method(
+                    MethodMetadata::public("__construct")
+                        .with_parameters(vec![ParameterMetadata::new("dependency", Some("mixed"))]),
+                )
+                .with_method(get_dependency())
+                .with_constructor(|arguments| {
+                    Ok(ServiceObject::new(DEPENDENCY_CONTAINER)
+                        .implements(DEPENDENCY_CONTAINER_INTERFACE)
+                        .with_property("dependency", constructor_arg(arguments, 0))
+                        .method("getDependency", |this, _| {
+                            Ok(this.property("dependency").unwrap_or(Value::Null))
+                        })
+                        .into_value())
+                }),
+        );
+}
+
 /// `Tests\Fixtures\FooUnitEnum`.
 pub const FOO_UNIT_ENUM: &str =
     "Symfony\\Component\\DependencyInjection\\Tests\\Fixtures\\FooUnitEnum";
@@ -741,6 +777,7 @@ pub fn register(registry: &mut ClassRegistry) {
     intersection_consumers(registry);
     dedup_proxy_classes(registry);
     enumeration_classes(registry);
+    dependency_container(registry);
     nullable_lazy_service_consumer(registry);
     reentrant_factory(registry);
     fixtures_bar(registry);

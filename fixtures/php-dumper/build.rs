@@ -43,6 +43,7 @@ fn main() -> ExitCode {
                 .iter()
                 .map(|(id, _)| id.to_string())
                 .collect(),
+            ..RuntimeConfig::default()
         };
         let output = match Graph::from_container_builder(
             &builder,

@@ -355,6 +355,41 @@ pub fn is_uninitialized_lazy_object(value: &Value) -> bool {
     downcast::<ServiceObject>(value).is_some_and(ServiceObject::is_uninitialized_lazy_object)
 }
 
+/// `clone $value` of a service object: its properties copied (a shallow
+/// copy: objects in them are shared), its methods kept. A lazy proxy is
+/// initialized first; its clone is a proxy of a clone of the real
+/// instance, as PHP 8.4 clones a lazy proxy. `None` for another value.
+pub fn clone_object(value: &Value) -> Option<Result<Value>> {
+    let service = downcast::<ServiceObject>(value)?;
+    let Some(lazy) = &service.lazy else {
+        return Some(Ok(ServiceObject {
+            class: service.class.clone(),
+            interfaces: service.interfaces.clone(),
+            methods: service.methods.clone(),
+            properties: Mutex::new(lock(&service.properties).clone()),
+            lazy: None,
+        }
+        .into_value()));
+    };
+    let real = match service.instance(lazy) {
+        Ok(real) => real,
+        Err(e) => return Some(Err(e)),
+    };
+    let real = match clone_object(&real) {
+        Some(Ok(real)) => real,
+        Some(Err(e)) => return Some(Err(e)),
+        None => real,
+    };
+    Some(Ok(ServiceObject {
+        class: service.class.clone(),
+        interfaces: service.interfaces.clone(),
+        methods: service.methods.clone(),
+        properties: Mutex::new(PhpArray::new()),
+        lazy: Some(Mutex::new(Lazy::Initialized(real))),
+    }
+    .into_value()))
+}
+
 /// `ReflectionClass::initializeLazyObject()`: the real instance of a lazy
 /// proxy, created now if it is not yet; any other value is itself.
 pub fn initialize_lazy_object(value: &Value) -> Result<Value> {

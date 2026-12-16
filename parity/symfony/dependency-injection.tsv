@@ -951,10 +951,10 @@ Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testAutowireCallableWithServiceLoc
 Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testAutowireClosure	ported	fixtures/php-dumper/tests/php_dumper_test.rs::testAutowireClosure
 Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testCallableAdapterConsumer	ported	fixtures/php-dumper/tests/php_dumper_test.rs::testCallableAdapterConsumer
 Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testCircularDynamicEnv	ported	fixtures/php-dumper/tests/php_dumper_test.rs::testCircularDynamicEnv
-Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testCircularReferenceAllowanceForLazyServices	pending	
+Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testCircularReferenceAllowanceForLazyServices	ported	fixtures/php-dumper/tests/php_dumper_test.rs::testCircularReferenceAllowanceForLazyServices
 Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testCircularWitherWithBackslashesInServiceIdIsShared	ported	fixtures/php-dumper/tests/php_dumper_test.rs::testCircularWitherWithBackslashesInServiceIdIsShared
-Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testCloningLazyGhostWithDependency	pending	
-Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testCloningProxyWithDependency	pending	
+Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testCloningLazyGhostWithDependency	ported	fixtures/php-dumper/tests/php_dumper_test.rs::testCloningLazyGhostWithDependency
+Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testCloningProxyWithDependency	ported	fixtures/php-dumper/tests/php_dumper_test.rs::testCloningProxyWithDependency
 Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testClosure	n/a: checks the PHP text that PhpDumper writes; the Rust emitter replaces PhpDumper (owner, December 16)	
 Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testClosureOfStaticMethodString	ported	fixtures/php-dumper/tests/php_dumper_test.rs::testClosureOfStaticMethodString
 Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testClosureProxy	ported	fixtures/php-dumper/tests/php_dumper_test.rs::testClosureProxy

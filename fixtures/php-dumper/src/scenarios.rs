@@ -19,7 +19,8 @@ use symfony_expression_language::Expression;
 use crate::classes::{
     A_AND_I_INTERFACE_IMPLEMENTATION, A_INTERFACE, BAR_TAG_CLASS, CALLABLE_ADAPTER_CONSUMER,
     CIRCULAR_SETTER_A, CIRCULAR_SETTER_B, CIRCULAR_WITHER, COMPILER_F, COMPILER_FOO,
-    COMPILER_FOO_VOID, E_INTERFACE, EXPRESSION_SELF_REFERENCE, EXPRESSION_SELF_REFERENCE_LOCATOR,
+    COMPILER_FOO_VOID, DEPENDENCY_CONTAINER, DEPENDENCY_CONTAINER_INTERFACE, E_INTERFACE,
+    EXPRESSION_SELF_REFERENCE, EXPRESSION_SELF_REFERENCE_LOCATOR,
     EXPRESSION_SELF_REFERENCE_STRATEGY, FAILING_SETUP, FAILS_ONCE_CONFIGURATOR, FIXTURES_BAR, FOO,
     FOO_CLASS_WITH_ENUM_ATTRIBUTE, FOO_FOR_DEEP_GRAPH, FUNCTIONAL_INTERFACE, I_INTERFACE,
     INHERITED_STATIC_CALLABLE, INLINE_ADAPTER_CONSUMER, LAZY_CLOSURE_CONSUMER,
@@ -900,6 +901,34 @@ fn wither_attribute() -> Result<ContainerBuilder> {
     compiled(container)
 }
 
+/// testCloningLazyGhostWithDependency and testCloningProxyWithDependency
+fn cloning_with_dependency(proxy: bool) -> Result<ContainerBuilder> {
+    let mut container = builder();
+    container.register("dependency", Some("stdClass"))?;
+    let definition = container.register(DEPENDENCY_CONTAINER, Some(DEPENDENCY_CONTAINER))?;
+    definition
+        .add_argument(Reference::new("dependency"))
+        .set_lazy(true);
+    if proxy {
+        definition.add_tag(
+            "proxy",
+            php_array!["interface" => DEPENDENCY_CONTAINER_INTERFACE],
+        );
+    }
+    definition.set_public(true);
+    compiled(container)
+}
+
+/// testCloningLazyGhostWithDependency
+fn cloning_lazy_ghost_with_dependency() -> Result<ContainerBuilder> {
+    cloning_with_dependency(false)
+}
+
+/// testCloningProxyWithDependency
+fn cloning_proxy_with_dependency() -> Result<ContainerBuilder> {
+    cloning_with_dependency(true)
+}
+
 /// testDumpHandlesEnumeration
 fn enumeration() -> Result<ContainerBuilder> {
     let mut container = builder();
@@ -1388,6 +1417,16 @@ pub const SCENARIOS: &[Scenario] = &[
         name: "wither_attribute",
         class: "Symfony_DI_PhpDumper_Service_Wither",
         build: wither_attribute,
+    },
+    Scenario {
+        name: "cloning_lazy_ghost_with_dependency",
+        class: "Symfony_DI_PhpDumper_Service_CloningLazyGhostWithDependency",
+        build: cloning_lazy_ghost_with_dependency,
+    },
+    Scenario {
+        name: "cloning_proxy_with_dependency",
+        class: "Symfony_DI_PhpDumper_Service_CloningProxyWithDependency",
+        build: cloning_proxy_with_dependency,
     },
     Scenario {
         name: "enumeration",

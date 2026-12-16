@@ -163,6 +163,21 @@ pub fn compile(graph: &Graph, config: &Config) -> Result<Output, Error> {
 /// `parameters()`, whose services are created through the class
 /// registry as `ContainerBuilder::get()` creates them.
 pub fn compile_container(graph: &Graph, config: &RuntimeConfig) -> Result<Output, Error> {
+    let without_proxies;
+    let graph = if config.lazy_proxies {
+        graph
+    } else {
+        let mut services = graph.services.clone();
+        for service in &mut services {
+            service.lazy = false;
+        }
+        without_proxies = Graph {
+            parameters: graph.parameters.clone(),
+            services,
+            aliases: graph.aliases.clone(),
+        };
+        &without_proxies
+    };
     let analysis = scope::analyse(graph, &Config::default())?;
     let code = runtime::emit(graph, &analysis, config)?;
     Ok(Output {
