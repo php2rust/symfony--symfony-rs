@@ -1055,10 +1055,10 @@ pub fn with_kernel_test_case<R>(
     build: impl FnOnce(&str) -> Option<KernelBuild>,
     test: impl FnOnce(&WebTestCase<AbstractWebTestCase>) -> R,
 ) -> Option<R> {
-    project_dir()?;
     // A directory of the call's own: the cases of one test (rstest) run
     // at the same time, and each deletes its directory when it ends.
     static CALLS: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
+    project_dir()?;
     let call = CALLS.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
     let var_dir = std::env::temp_dir()
         .join(format!(
