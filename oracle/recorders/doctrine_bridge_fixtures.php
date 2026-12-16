@@ -186,6 +186,23 @@ namespace {
         $described[$class] = describe($reflection);
     }
 
+    // The other classes a fixture file declares (StringCastableObjectIdentity
+    // in SingleStringCastableIdEntity.php).
+    foreach (get_declared_classes() as $class) {
+        if (isset($described[$class]) || !str_starts_with($class, $prefix)) {
+            continue;
+        }
+        $reflection = new ReflectionClass($class);
+        if (!str_starts_with((string) $reflection->getFileName(), $dir.'/')) {
+            continue;
+        }
+        $parent = $reflection->getParentClass();
+        if (false !== $parent && !str_starts_with($parent->name, $prefix)) {
+            continue;
+        }
+        $described[$class] = describe($reflection);
+    }
+
     // Parents and interfaces before the classes that use them.
     $ordered = [];
     $visit = static function (string $name) use (&$visit, &$ordered, $described): void {
