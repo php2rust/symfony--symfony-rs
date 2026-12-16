@@ -81,13 +81,25 @@ pub fn sha256(data: &[u8]) -> Vec<u8> {
     Sha256::digest(data).to_vec()
 }
 
-/// `hash('sha256', $data)`: lower-case hex.
-pub fn sha256_hex(data: &[u8]) -> String {
-    sha256(data).iter().fold(String::new(), |mut out, b| {
+/// `bin2hex($bytes)`: lower-case hex.
+pub fn hex(bytes: &[u8]) -> String {
+    bytes.iter().fold(String::new(), |mut out, b| {
         use std::fmt::Write as _;
         let _ = write!(out, "{b:02x}");
         out
     })
+}
+
+/// `hash('sha256', $data)`: lower-case hex.
+pub fn sha256_hex(data: &[u8]) -> String {
+    hex(&sha256(data))
+}
+
+/// `sha1($data)`: lower-case hex.
+#[cfg(any(feature = "redis", feature = "zookeeper"))]
+pub fn sha1_hex(data: &[u8]) -> String {
+    use sha1::{Digest as _, Sha1};
+    hex(&Sha1::digest(data))
 }
 
 /// `time()`: the Unix time in seconds.

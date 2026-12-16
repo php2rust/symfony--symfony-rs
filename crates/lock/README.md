@@ -30,30 +30,48 @@ lock.release().unwrap();
 | `MemcachedStore` (feature `memcached`): one key per lock (`add()`, then `cas()` to refresh or release it), expirations over 30 days as a Unix time capped at 2038, key names that memcached rejects hashed (text or binary protocol, prefix included); over symfony/cache's ext-memcached client or a `MemcachedInterface` | `Store/MemcachedStore.php` | MemcachedStoreTest (14 of 15) |
 | `PdoStore` (feature `pdo`): one row per lock (key name, unique token, expiry from the database clock), the SQL of each driver (`sqlite`, `pgsql`, `mysql`, `oci`, `sqlsrv`), `INSERT ... ON CONFLICT` on PostgreSQL so a conflict does not abort a surrounding transaction, the table made on first use, the garbage collection probability; over a `PdoInterface` (PDO's methods that the store calls) with a `Pdo` for `sqlite:` and `pgsql:` DSNs | `Store/PdoStore.php`, `Store/DatabaseTableTrait.php` | PdoStoreTest (16 of 18) |
 | `DoctrineDbalStore` (feature `doctrine-dbal`): the same table over a Doctrine DBAL connection or URL, the table made with DBAL's schema (also inside a transaction on PostgreSQL, SQLite and SQL Server), `configureSchema()` | `Store/DoctrineDbalStore.php` | DoctrineDbalStoreTest (21 of 23) |
+| `MongoDbStore` (feature `mongodb`): one document per lock (`_id`, `token`, `expires_at`), an upsert that takes the lock when it is ours or expired (a duplicate key is a conflict), the TTL index (`createTtlIndex()`, made by `save()` with the `gcProbability`), the database from the URI path and the collection from its query (taken out of the URI given to the driver); from a URI, a `Manager` or the `Client`, `Database` and `Collection` traits; over the crate's own `MongoDB\Driver\Manager` (`mongodb` module: BSON, `OP_MSG` commands, bulk writes, queries) | `Store/MongoDbStore.php` | MongoDbStoreTest (18 of 18), MongoDbStoreDsnTest (6 of 7), MongoDbStoreFactoryTest (2 of 2) |
+| `ZookeeperStore` (feature `zookeeper`): one ephemeral node per lock at the root (`/` in a resource made `-` and the SHA-1 added, the empty resource as its SHA-1), owned by the session (no expiry), `createConnection()` for `zookeeper://` DSNs; over the crate's own `\Zookeeper` client (`zookeeper` module: a session with pings, `create()`, `get()`, `delete()`, the C client's error codes) | `Store/ZookeeperStore.php` | ZookeeperStoreTest (12 of 12), ZookeeperStoreFactoryTest (3 of 3) |
 | `PostgreSqlStore` (feature `pdo`) and `DoctrineDbalPostgreSqlStore` (feature `doctrine-dbal`): PostgreSQL advisory locks (`crc32()` of the key), read locks, blocking waits, promotion and demotion that keep the old lock when they fail, one `InMemoryStore` per connection (freed with the connection), locks the session lost forgotten; `pgsql+advisory` DSNs | `Store/PostgreSqlStore.php`, `Store/DoctrineDbalPostgreSqlStore.php` | PostgreSqlStoreTest (21 of 21), DoctrineDbalPostgreSqlStoreTest (23 of 23) |
-| `StoreFactory::createStore()` for DSNs (Redis DSNs through symfony/cache's `createConnection()`, lazy; PDO DSNs, Doctrine URLs, `pgsql+advisory` DSNs and Memcached DSNs, which connect on first use) and Redis, `\Memcached`, `\PDO` and DBAL connection objects (`create_store_for`); the DSN never appears in an error | `Store/StoreFactory.php` | StoreFactoryTest (2 of 3) |
+| `StoreFactory::createStore()` for DSNs (Redis DSNs through symfony/cache's `createConnection()`, lazy; PDO DSNs, Doctrine URLs, `pgsql+advisory` DSNs and Memcached, `mongodb` and `zookeeper://` DSNs, which connect on first use) and Redis, `\Memcached`, `\PDO`, DBAL, `MongoDB\Collection` and `\Zookeeper` connection objects (`create_store_for`); the DSN never appears in an error | `Store/StoreFactory.php` | StoreFactoryTest (2 of 3) |
 | `LockKeyNormalizer` (feature `serializer`), with the XML encoder's empty strings and numeric strings | `Serializer/LockKeyNormalizer.php` | LockKeyNormalizerTest |
 | Exceptions and their classes (`Exception::is_a`) | `Exception/*.php` | the tests above |
 | Feature `dependency-injection`: the container constructors of `LockFactory` (`setLogger()`), `FlockStore` and `InMemoryStore` | `Resources/config/lock.php` of symfony/framework-bundle | FrameworkBundle SchedulerTest |
 | symfony/console's `LockableTrait` (feature `console`, as console cannot depend on lock): `lock($name, $blocking)` with the command's name by default, `release()`, one lock at a time (`LogicException`), a `FlockStore` factory unless the command sets its own (`LockFactoryInterface`); `SemaphoreStore` is not supported here | symfony/console `Command/LockableTrait.php` | symfony/console LockableTraitTest (5 of 5) |
 
-289 upstream tests are ported, 15 are n/a and 82 are pending: the tests
-of the stores that are not ported yet (MongoDB, ZooKeeper), the MySQL
+330 upstream tests are ported, 16 are n/a and 40 are pending: the MySQL
 daylight saving time tests (no `pdo_mysql` here) and the Relay tests
 (Relay is not ported, as in symfony/cache). The Redis tests need a
 server at `REDIS_HOST` (and `REDIS_CLUSTER_HOSTS` for the cluster), the
-Memcached tests one at `MEMCACHED_HOST` (port 11211), and the PostgreSQL
+Memcached tests one at `MEMCACHED_HOST` (port 11211), the ZooKeeper
+tests one at `ZOOKEEPER_HOST` (port 2181), the MongoDB tests one at
+`MONGODB_URI` (and at `mongodb://localhost/`), and the PostgreSQL
 tests one at `POSTGRES_HOST` (user `postgres`, password `password`); they
 skip without one, and run one at a time, as they share the server and
 the key names.
 
 ## Differences
 
-- **Not ported stores.** `MongoDbStore` and `ZookeeperStore` are not
-  ported. `StoreFactory::create_store()` throws a `LogicException` that
-  names the store class for their DSNs (and for the DSNs of a store whose
-  feature is off). Connection objects go to
+- **Store features.** `StoreFactory::create_store()` throws a
+  `LogicException` that names the store class for the DSNs of a store
+  whose feature is off. Connection objects go to
   `StoreFactory::create_store_for()` (PHP's `createStore(object)`).
+- **MongoDB client.** The `MongoDB\Driver\Manager` has no
+  authentication (a URI with a user name gives an
+  `AuthenticationException`), TLS, `mongodb+srv://` URIs, replica set
+  discovery or read preferences: the first host of the URI that answers
+  takes every command. The store's `uriOptions` and `driverOptions` are
+  not taken. Its private `uri`, `namespace` and `options` are read with
+  getters.
+- **ZooKeeper exception messages.** Upstream gives the
+  `ZookeeperException` to the lock exception as its message, so PHP's
+  message is the whole string form of the exception (file, line, stack
+  trace). Here it is `<class>: <message>`, for example
+  `ZookeeperException: node exists`.
+- **ZooKeeper client.** The `\Zookeeper` client has no watches,
+  authentication or read-only sessions, and does not move a session to
+  another server: after a connection loss, the next call opens a new
+  session.
 - **Relay.** `RedisStore` takes no `Relay\Relay` or `Relay\Cluster`
   connection: Relay is not ported (as in symfony/cache).
 - **Predis `SCRIPT LOAD`.** The store loads a script on a Predis client

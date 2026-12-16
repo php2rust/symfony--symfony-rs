@@ -16,6 +16,8 @@ pub mod flock_store;
 pub mod in_memory_store;
 #[cfg(feature = "memcached")]
 pub mod memcached_store;
+#[cfg(feature = "mongodb")]
+pub mod mongo_db_store;
 pub mod null_store;
 #[cfg(feature = "pdo")]
 pub mod pdo_store;
@@ -25,6 +27,8 @@ pub mod postgre_sql_store;
 pub mod redis_store;
 pub mod semaphore_store;
 pub mod store_factory;
+#[cfg(feature = "zookeeper")]
+pub mod zookeeper_store;
 
 pub use combined_store::CombinedStore;
 #[cfg(feature = "doctrine-dbal")]
@@ -35,6 +39,8 @@ pub use flock_store::FlockStore;
 pub use in_memory_store::InMemoryStore;
 #[cfg(feature = "memcached")]
 pub use memcached_store::MemcachedStore;
+#[cfg(feature = "mongodb")]
+pub use mongo_db_store::MongoDbStore;
 pub use null_store::NullStore;
 #[cfg(feature = "pdo")]
 pub use pdo_store::PdoStore;
@@ -44,3 +50,5 @@ pub use postgre_sql_store::PostgreSqlStore;
 pub use redis_store::RedisStore;
 pub use semaphore_store::SemaphoreStore;
 pub use store_factory::StoreFactory;
+#[cfg(feature = "zookeeper")]
+pub use zookeeper_store::ZookeeperStore;

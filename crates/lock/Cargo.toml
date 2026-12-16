@@ -58,6 +58,10 @@ doctrine-dbal = ["dep:crc32fast", "dep:php2rust-doctrine-dbal"]
 memcached = ["dep:psr-cache", "dep:symfony-cache", "symfony-cache/memcached"]
 # Store/RedisStore.php, over symfony/cache's Redis clients and Predis.
 redis = ["dep:predis", "dep:psr-cache", "dep:sha1", "dep:symfony-cache", "symfony-cache/redis"]
+# Store/MongoDbStore.php, over this crate's own MongoDB client.
+mongodb = []
+# Store/ZookeeperStore.php, over this crate's own ZooKeeper client.
+zookeeper = ["dep:sha1"]
 
 [dev-dependencies]
 # The PostgreSQL store tests: crc32() of a key, the id of its advisory lock.
@@ -67,7 +71,7 @@ php2rust-doctrine-dbal = { workspace = true, features = ["pdo_pgsql"] }
 # The Redis store tests make their connections with these clients.
 predis = { workspace = true }
 symfony-cache = { path = "../cache", features = ["memcached", "redis"] }
-symfony-lock = { path = ".", features = ["console", "doctrine-dbal", "memcached", "pdo", "redis", "serializer"] }
+symfony-lock = { path = ".", features = ["console", "doctrine-dbal", "memcached", "mongodb", "pdo", "redis", "serializer", "zookeeper"] }
 
 [lints]
 workspace = true
