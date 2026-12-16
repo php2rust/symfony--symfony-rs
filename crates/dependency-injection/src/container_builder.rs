@@ -1896,15 +1896,23 @@ impl ContainerBuilder {
     /// `getEnvCounters()`: every env var with a placeholder counts, if
     /// only as 0.
     pub fn get_env_counters(&mut self) -> IdMap<i64> {
+        self.env_counters = self.env_counters();
+        self.env_counters.clone()
+    }
+
+    /// The counters `getEnvCounters()` gives, without storing the zero
+    /// counts it adds (for readers of a shared builder, such as dumpers).
+    pub fn env_counters(&self) -> IdMap<i64> {
         let env_placeholders = if self.parameter_bag.is_env_placeholder() {
             self.parameter_bag.get_env_placeholders()
         } else {
             self.env_placeholders.clone()
         };
+        let mut counters = self.env_counters.clone();
         for env in env_placeholders.keys() {
-            self.env_counters.get_or_insert_with(env, || 0);
+            counters.get_or_insert_with(env, || 0);
         }
-        self.env_counters.clone()
+        counters
     }
 
     /// `log($pass, $message)`; `pass_class` is `$pass::class`.

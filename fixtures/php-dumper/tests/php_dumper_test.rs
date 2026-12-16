@@ -1,0 +1,504 @@
+//! Tests/Dumper/PhpDumperTest.php at symfony/dependency-injection
+//! 9b34cad8: the tests of what a dumped container does. Names and
+//! assertions are PHPUnit's.
+//!
+//! The owner's decision (December 16): the Rust emitter
+//! (`symfony-di-emitter`'s `compile_container()`) replaces `PhpDumper`.
+//! So `new PhpDumper($container)` and `$dumper->dump()` are
+//! `Graph::from_container_builder()` and `compile_container()`, and the
+//! container class a test `eval()`s is the one `build.rs` compiled from
+//! the same builder (`src/scenarios.rs`), created with the fixture
+//! classes. Assertions on the PHP text of the dump are left out (tests
+//! with nothing else are n/a in the manifest).
+//!
+//! `putenv()` is a symfony-dotenv `Globals` of the test, which the
+//! container's `EnvVarProcessor` reads. testAddServiceWithoutCompilation
+//! uses an empty builder, not `containers/container9.php`: the dumper
+//! refuses any uncompiled builder before it reads it.
+//!
+//! Upstream: symfony/dependency-injection Tests/Dumper/PhpDumperTest.php
+
+#![allow(non_snake_case, reason = "test names are PHPUnit's")]
+
+use std::sync::{Arc, RwLock};
+
+use php_dumper_fixture::classes::registry;
+use php_dumper_fixture::scenarios::{builder, public_alias};
+use php_dumper_fixture::*;
+use php_value::object::StdClass;
+use php_value::{PhpArray, PhpString, Value, php_array};
+use rstest::rstest;
+use symfony_dependency_injection::class_metadata::{
+    AttributeMetadata, ClassMetadata, ClassRegistry, MethodMetadata, ParameterMetadata,
+};
+use symfony_dependency_injection::service_object::ServiceObject;
+use symfony_dependency_injection::{
+    Container, ContainerBuilder, Definition, EnvVarProcessor, ErrorKind, InvalidBehavior, Result,
+};
+use symfony_deprecation_contracts::collect;
+use symfony_di_emitter::{DumperParameters, Graph, Output, RuntimeConfig, compile_container};
+use symfony_dotenv::Globals;
+
+const FIXTURES_NS: &str = "Symfony\\Component\\DependencyInjection\\Tests\\Fixtures\\";
+
+/// `$dumper->dump()`: the builder read and compiled to Rust, or the
+/// dumper's message.
+fn dump(container: &ContainerBuilder) -> std::result::Result<Output, String> {
+    Graph::from_container_builder(container, &DumperParameters::from_seed(b"test"))
+        .and_then(|graph| compile_container(&graph, &RuntimeConfig::default()))
+        .map_err(|e| e.message)
+}
+
+/// `$container->get($id)`.
+fn get(container: &Container, id: &str) -> Result<Value> {
+    Ok(container
+        .get(id, InvalidBehavior::Exception)?
+        .unwrap_or_default())
+}
+
+/// `$object->$name`.
+fn property(object: &Value, name: &str) -> Value {
+    object
+        .as_object()
+        .and_then(|o| o.properties().get(&name.into()).cloned())
+        .unwrap_or_default()
+}
+
+/// A PHP list of strings.
+fn strings(values: &[&str]) -> Value {
+    Value::Array(PhpArray::list(values.iter().map(|v| Value::from(*v))))
+}
+
+#[test]
+fn testAddService() {
+    // The first half compares the PHP text of services9_compiled.php.
+    let mut container = builder();
+    container
+        .register("foo", Some("FooClass"))
+        .unwrap()
+        .add_argument(StdClass::object(PhpArray::new()))
+        .set_public(true);
+    container.compile(false).unwrap();
+    assert_eq!(
+        Err(
+            "Unable to dump a service container if a parameter is an object or a resource, got \"stdClass\"."
+                .to_owned()
+        ),
+        dump(&container).map(|_| ()),
+        "->dump() throws a RuntimeException if the container to be dumped has reference to objects or resources"
+    );
+}
+
+#[test]
+fn testAddServiceWithoutCompilation() {
+    assert_eq!(
+        Err("Cannot dump an uncompiled container.".to_owned()),
+        dump(&builder()).map(|_| ())
+    );
+}
+
+#[rstest]
+#[case::empty_class(&["", "method"])]
+#[case::empty_method(&["class", ""])]
+#[case::dots_class(&["...", "method"])]
+#[case::dots_method(&["class", "..."])]
+fn testInvalidFactories(#[case] factory: &[&str]) {
+    let mut container = builder();
+    let definition = Definition::new(Some("stdClass"), PhpArray::new());
+    definition.set_public(true);
+    definition.set_factory(strings(factory));
+    container.set_definition("bar", definition).unwrap();
+    container.compile(false).unwrap();
+    let message = dump(&container).map(|_| ()).unwrap_err();
+    assert!(message.contains("Cannot dump definition"), "{message}");
+}
+
+#[test]
+fn testFrozenContainerWithoutAliases() {
+    let container = frozen_no_aliases::container(registry()).unwrap();
+    assert!(!container.has("foo"));
+}
+
+#[test]
+fn testParameterWithMixedCase() {
+    let container = parameter_with_mixed_case::container(registry()).unwrap();
+    assert_eq!(Value::from("bar"), container.get_parameter("Foo").unwrap());
+    assert_eq!(Value::from("foo"), container.get_parameter("BAR").unwrap());
+}
+
+#[test]
+fn testDotPrefixedParametersAreNotAccessibleInDumpedContainer() {
+    let dumped = dot_prefixed::container(registry()).unwrap();
+    assert!(dumped.has_parameter("regular_param"));
+    assert_eq!(
+        Value::from("public_value"),
+        dumped.get_parameter("regular_param").unwrap()
+    );
+    assert!(!dumped.has_parameter(".build_param"));
+    let e = dumped.get_parameter(".build_param").unwrap_err();
+    assert!(e.is(&ErrorKind::ParameterNotFound), "{e}");
+}
+
+#[test]
+fn testUnusedEnvParameter() {
+    let mut container = builder();
+    container.get_parameter("env(FOO)").unwrap();
+    container.compile(false).unwrap();
+    assert_eq!(
+        Err(
+            "Environment variables \"FOO\" are never used. Please, check your container's configuration."
+                .to_owned()
+        ),
+        dump(&container).map(|_| ())
+    );
+}
+
+#[test]
+fn testDumpedBase64EnvParameters() {
+    let container = base64_parameters::container(registry()).unwrap();
+    assert_eq!(
+        Value::from("world"),
+        container.get_parameter("hello").unwrap()
+    );
+}
+
+#[test]
+fn testDumpedCsvEnvParameters() {
+    let container = csv_parameters::container(registry()).unwrap();
+    assert_eq!(
+        strings(&["foo", "bar"]),
+        container.get_parameter("hello").unwrap()
+    );
+}
+
+#[test]
+fn testDumpedDefaultEnvParameters() {
+    let container = default_parameters::container(registry()).unwrap();
+    assert_eq!(
+        Value::from("baz"),
+        container.get_parameter("hello").unwrap()
+    );
+    assert_eq!(
+        Value::from("foobaz"),
+        container.get_parameter("hello-bar").unwrap()
+    );
+}
+
+#[test]
+fn testDumpedJsonEnvParameters() {
+    // putenv('foobar="hello"') names a variable the container does not read.
+    let container = json_parameters::container(registry()).unwrap();
+    assert_eq!(
+        strings(&["foo", "bar"]),
+        container.get_parameter("hello").unwrap()
+    );
+    assert_eq!(Value::Null, container.get_parameter("hello-bar").unwrap());
+}
+
+#[test]
+fn testDumpedQueryEnvParameters() {
+    let container = query_string_parameters::container(registry()).unwrap();
+    assert_eq!(
+        Value::Array(php_array!["foo" => "bar", "baz" => php_array!["qux"]]),
+        container.get_parameter("hello").unwrap()
+    );
+}
+
+#[test]
+fn testDumpedUrlEnvParameters() {
+    let container = url_parameters::container(registry()).unwrap();
+    assert_eq!(
+        Value::Array(php_array![
+            "scheme" => "postgres",
+            "host" => "localhost",
+            "port" => 5432,
+            "user" => "user",
+            "path" => "database",
+            "query" => "sslmode=disable",
+            "pass" => Value::Null,
+            "fragment" => Value::Null,
+        ]),
+        container.get_parameter("hello").unwrap()
+    );
+}
+
+#[test]
+fn testCustomEnvParameters() {
+    let container = rot13_parameters::container(registry()).unwrap();
+    assert_eq!(
+        Value::from("world"),
+        container.get_parameter("hello").unwrap()
+    );
+}
+
+#[test]
+fn testResolvedBase64EnvParameters() {
+    let mut container = builder();
+    container.set_parameter("env(foo)", "d29ybGQ=").unwrap();
+    container
+        .set_parameter("hello", "%env(base64:foo)%")
+        .unwrap();
+    container.compile(true).unwrap();
+    assert_eq!(
+        &php_array!["env(foo)" => "d29ybGQ=", "hello" => "world"],
+        container.get_parameter_bag().all()
+    );
+}
+
+#[test]
+fn testFileEnvProcessor() {
+    let file = concat!(env!("CARGO_MANIFEST_DIR"), "/tests/php_dumper_test.rs");
+    let mut container = builder();
+    container.set_parameter("env(foo)", file).unwrap();
+    container
+        .set_parameter("random", "%env(file:foo)%")
+        .unwrap();
+    container.compile(true).unwrap();
+    assert_eq!(
+        Value::String(PhpString::from(std::fs::read(file).unwrap())),
+        container.get_parameter("random").unwrap()
+    );
+}
+
+#[test]
+fn testCircularDynamicEnv() {
+    let container = circular_dynamic_env::container(registry()).unwrap();
+    let mut globals = Globals::new();
+    globals.putenv(b"DUMMY_ENV_VAR=%foo%");
+    let globals = Arc::new(RwLock::new(globals));
+    container.set_default_env_var_processor(Arc::new(move |c: &Container| {
+        let this = c.downgrade().upgrade().expect("the container is alive");
+        Arc::new(EnvVarProcessor::new(this, None).with_globals(globals.clone()))
+    }));
+    let e = container.get_parameter("bar").unwrap_err();
+    assert!(e.is(&ErrorKind::ParameterCircularReference), "{e}");
+    assert_eq!(
+        "Circular reference detected for parameter \"env(resolve:DUMMY_ENV_VAR)\" (\"env(resolve:DUMMY_ENV_VAR)\" > \"env(resolve:DUMMY_ENV_VAR)\").",
+        e.message()
+    );
+}
+
+/// `Bar` and `EnvAutowireWithMissingArgument` (`autowiring_classes.php`).
+fn env_classes(container: &mut ContainerBuilder) {
+    let mut registry = ClassRegistry::new();
+    php_dumper_fixture::classes::register(&mut registry);
+    registry.add_class(
+        ClassMetadata::class(&format!("{FIXTURES_NS}Bar")).with_method(
+            MethodMetadata::public("__construct").with_parameters(vec![
+                ParameterMetadata::new("quz", None).with_default(Value::Null),
+            ]),
+        ),
+    );
+    let mut env = ParameterMetadata::new("env", Some("string"));
+    env.attributes.push(AttributeMetadata {
+        class: "Symfony\\Component\\DependencyInjection\\Attribute\\Autowire".to_owned(),
+        arguments: php_array!["env" => "SOME_ENV"],
+    });
+    registry.add_class(
+        ClassMetadata::class(&format!("{FIXTURES_NS}EnvAutowireWithMissingArgument")).with_method(
+            MethodMetadata::public("__construct")
+                .with_parameters(vec![env, ParameterMetadata::new("missing", Some("string"))]),
+        ),
+    );
+    container.set_class_registry(Arc::new(registry));
+}
+
+#[test]
+fn testEnvInAbstractDefinitionIsIgnoredWhenDefinitionIsRemoved() {
+    let mut container = ContainerBuilder::new();
+    env_classes(&mut container);
+    container
+        .register("abstract_service", Some(&format!("{FIXTURES_NS}Bar")))
+        .unwrap()
+        .set_abstract(true)
+        .set_argument("$quz", "%env(FOO)%");
+    container.compile(false).unwrap();
+
+    dump(&container).unwrap();
+
+    assert!(
+        container
+            .get_env_counters()
+            .get("FOO")
+            .copied()
+            .unwrap_or(0)
+            > 0
+    );
+}
+
+#[test]
+fn testEnvUsedByRemovedAutowiredServiceIsNotReportedAsNeverUsed() {
+    let mut container = ContainerBuilder::new();
+    env_classes(&mut container);
+    container
+        .register(
+            "foo",
+            Some(&format!("{FIXTURES_NS}EnvAutowireWithMissingArgument")),
+        )
+        .unwrap()
+        .set_autowired(true);
+    container.compile(false).unwrap();
+
+    dump(&container).unwrap();
+
+    assert!(
+        container
+            .get_env_counters()
+            .get("SOME_ENV")
+            .copied()
+            .unwrap_or(0)
+            > 0
+    );
+}
+
+/// `containers/container_deprecated_parameters.php`, compiled: its
+/// deprecations.
+fn compile_deprecated_parameters() -> Result<(ContainerBuilder, Vec<String>)> {
+    let mut container = builder();
+    container.set_parameter("foo_class", "FooClass\\Foo")?;
+    container.deprecate_parameter("foo_class", "symfony/test", "6.3", None)?;
+    container
+        .register("foo", Some("%foo_class%"))?
+        .set_public(true);
+
+    let (result, deprecations) = collect(|| container.compile(false));
+    result?;
+    let messages = deprecations
+        .iter()
+        .map(|d| String::from_utf8_lossy(&d.message).into_owned())
+        .collect();
+    Ok((container, messages))
+}
+
+const DEPRECATED_FOO_CLASS: &str =
+    "Since symfony/test 6.3: The parameter \"foo_class\" is deprecated.";
+
+#[test]
+fn testDeprecatedParameters() {
+    let (container, messages) = compile_deprecated_parameters().unwrap();
+    assert!(
+        messages.contains(&DEPRECATED_FOO_CLASS.to_owned()),
+        "{messages:?}"
+    );
+    dump(&container).unwrap();
+}
+
+#[test]
+fn testDeprecatedParametersAsFiles() {
+    // The `as_files` dump differs from the other only in its PHP text.
+    let (container, messages) = compile_deprecated_parameters().unwrap();
+    assert!(
+        messages.contains(&DEPRECATED_FOO_CLASS.to_owned()),
+        "{messages:?}"
+    );
+    dump(&container).unwrap();
+}
+
+#[test]
+fn testDumpServiceWithAbstractArgument() {
+    let class = format!("{FIXTURES_NS}FooWithAbstractArgument");
+    let mut registry = ClassRegistry::new();
+    php_dumper_fixture::classes::register(&mut registry);
+    registry.add_class(ClassMetadata::class(&class).with_method(
+        MethodMetadata::public("__construct").with_parameters(vec![
+            ParameterMetadata::new("baz", Some("string")),
+            ParameterMetadata::new("bar", Some("string")),
+        ]),
+    ));
+    let mut container = ContainerBuilder::new();
+    container.set_class_registry(Arc::new(registry));
+    container
+        .register(&class, Some(&class))
+        .unwrap()
+        .set_argument(
+            "$baz",
+            symfony_dependency_injection::argument::AbstractArgument::new(
+                "should be defined by Pass",
+            ),
+        )
+        .set_argument("$bar", "test")
+        .set_public(true);
+    container.compile(false).unwrap();
+
+    assert_eq!(
+        Err("Argument \"$baz\" of service \"Symfony\\Component\\DependencyInjection\\Tests\\Fixtures\\FooWithAbstractArgument\" is abstract: should be defined by Pass.".to_owned()),
+        dump(&container).map(|_| ())
+    );
+}
+
+#[test]
+fn testDumpHandlesLiteralClassWithRootNamespace() {
+    let container = literal_class_with_root_namespace::container(registry()).unwrap();
+    assert!(
+        get(&container, "foo")
+            .unwrap()
+            .as_object()
+            .is_some_and(|o| o.class() == "stdClass")
+    );
+}
+
+#[test]
+fn testDumpHandlesObjectClassNames() {
+    let container = object_class_name::container(registry()).unwrap();
+    assert!(
+        get(&container, "bar")
+            .unwrap()
+            .as_object()
+            .is_some_and(|o| o.class() == "stdClass")
+    );
+}
+
+#[test]
+fn testScalarService() {
+    let container = scalar_service::container(registry()).unwrap();
+    assert_eq!(
+        Value::from("some value"),
+        property(&get(&container, "bar").unwrap(), "foo")
+    );
+}
+
+#[test]
+fn testPrivateWithIgnoreOnInvalidReference() {
+    let container = private_with_ignore_on_invalid_reference::container(registry()).unwrap();
+    let bar = get(&container, "bar").unwrap();
+    let baz =
+        symfony_dependency_injection::service_object::call_method(&bar, "getBaz", &[]).unwrap();
+    assert!(
+        baz.as_object().is_some_and(|o| o.class() == "BazClass"),
+        "{baz:?}"
+    );
+}
+
+#[test]
+fn testSyntheticServiceWithNullOnInvalidReference() {
+    let container = synthetic_null_on_invalid::container(registry()).unwrap();
+
+    // Without the synthetic service being set, bar is created with synth=null.
+    let bar = get(&container, "bar").unwrap();
+    assert_eq!(Value::Null, property(&bar, "synth"));
+
+    // After setting the synthetic service, it is injected.
+    let service = ServiceObject::new("stdClass")
+        .with_property("test", Value::Int(123))
+        .into_value();
+    container
+        .set("synthetic_service", Some(service.clone()))
+        .unwrap();
+    let bar2 = get(&container, "bar").unwrap();
+    assert!(property(&bar2, "synth").identical(&service));
+    assert_eq!(Value::Int(123), property(&property(&bar2, "synth"), "test"));
+}
+
+#[test]
+fn testAliasCanBeFoundInTheDumpedContainerWhenBothTheAliasAndTheServiceArePublic() -> Result<()> {
+    let container = public_alias()?;
+
+    // Bar is found in the compiled container.
+    assert!(container.get_service_ids().contains(&"bar".to_owned()));
+
+    let container = public_alias::container(registry())?;
+
+    // Bar is still found in the dumped container.
+    assert!(container.get_service_ids().contains(&"bar".to_owned()));
+    Ok(())
+}

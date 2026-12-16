@@ -1,0 +1,47 @@
+//! `PhpDumperTest`'s containers, compiled to Rust at build time by
+//! `symfony-di-emitter` (`build.rs`): the Rust counterpart of the
+//! container classes `PhpDumper` writes and the tests `eval()`.
+//!
+//! Upstream: none
+
+pub mod classes;
+pub mod scenarios;
+
+/// One module per scenario of [`scenarios::SCENARIOS`], with the
+/// emitter's `container(registry)`.
+macro_rules! compiled {
+    ($($name:ident),* $(,)?) => {
+        $(
+            #[allow(
+                clippy::all,
+                clippy::pedantic,
+                unreachable_code,
+                unused_variables,
+                reason = "generated code: its lints are the emitter's"
+            )]
+            pub mod $name {
+                include!(concat!(env!("OUT_DIR"), "/", stringify!($name), ".rs"));
+            }
+        )*
+    };
+}
+
+compiled!(
+    frozen_no_aliases,
+    parameter_with_mixed_case,
+    dot_prefixed,
+    base64_parameters,
+    csv_parameters,
+    default_parameters,
+    json_parameters,
+    query_string_parameters,
+    url_parameters,
+    rot13_parameters,
+    circular_dynamic_env,
+    scalar_service,
+    private_with_ignore_on_invalid_reference,
+    synthetic_null_on_invalid,
+    public_alias,
+    literal_class_with_root_namespace,
+    object_class_name,
+);

@@ -123,6 +123,25 @@ fn deferred(body: &TokenStream) -> TokenStream {
     }
 }
 
+/// PHP's label pattern, `[a-zA-Z_\x7f-\xff][a-zA-Z0-9_\x7f-\xff]*`.
+fn is_identifier(s: &str) -> bool {
+    let mut bytes = s.bytes();
+    bytes
+        .next()
+        .is_some_and(|b| b.is_ascii_alphabetic() || b == b'_' || b >= 0x7f)
+        && bytes.all(|b| b.is_ascii_alphanumeric() || b == b'_' || b >= 0x7f)
+}
+
+/// `dumpLiteralClass()`'s check: labels separated by `\`, with an
+/// optional leading `\`.
+fn is_class_name(class: &str) -> bool {
+    class
+        .strip_prefix('\\')
+        .unwrap_or(class)
+        .split('\\')
+        .all(is_identifier)
+}
+
 fn string_value(s: &str) -> TokenStream {
     let b = bytes(s);
     quote! { Value::String(PhpString::from(#b)) }
@@ -418,13 +437,47 @@ impl Emitter<'_> {
     }
 
     fn factory(&self, f: &FactoryDef, d: &Definition) -> Result<TokenStream, Error> {
+        if let FactoryDef::Static { method, .. } | FactoryDef::Service { method, .. } = f
+            && !is_identifier(method)
+        {
+            return Err(refuse(
+                d,
+                format!(
+                    "Cannot dump definition because of invalid factory method ({}).",
+                    if method.is_empty() { "n/a" } else { method }
+                ),
+            ));
+        }
         Ok(match f {
             FactoryDef::Function(name) => {
                 let name = lit(name);
                 quote! { Factory::Function(#name.to_owned()) }
             }
             FactoryDef::Static { class, method } => {
-                let class = string_value(&self.class_name(class, d)?);
+                let class = self.class_name(class, d)?;
+                if class.is_empty() {
+                    return Err(refuse(
+                        d,
+                        format!(
+                            "Cannot dump definition: \"{}\" service is defined to be created by a factory but is missing the service reference, did you forget to define the factory service id or class?",
+                            if d.inline {
+                                "inline".to_owned()
+                            } else {
+                                format!("The \"{}\"", d.id)
+                            }
+                        ),
+                    ));
+                }
+                if !is_class_name(&class) {
+                    return Err(refuse(
+                        d,
+                        format!(
+                            "Cannot dump definition because of invalid class name ('{}').",
+                            class.replace('\\', "\\\\")
+                        ),
+                    ));
+                }
+                let class = string_value(&class);
                 let method = lit(method);
                 quote! { Factory::Method(#class, #method.to_owned()) }
             }

@@ -19,6 +19,8 @@
 //!
 //! Upstream: none
 
+use std::collections::HashSet;
+
 use php_value::object::EnumCase;
 use php_value::{Key, PhpArray, PhpString, Value};
 use symfony_dependency_injection::argument::{
@@ -33,7 +35,7 @@ use symfony_dependency_injection::{
 
 use crate::model::{
     Alias, ArgDef, CallDef, Definition, DeprecationDef, DumperParameters, FactoryDef, Graph,
-    OnInvalid, Origin, Parameters, escape, string_arg,
+    OnInvalid, Origin, Parameters, StrPart, escape, string_arg,
 };
 use crate::{Error, Location};
 
@@ -51,7 +53,7 @@ pub fn read(cb: &ContainerBuilder, dumper_parameters: &DumperParameters) -> Resu
     if !cb.is_compiled() {
         return Err(Error::new(
             Location::Unknown,
-            "the container is not compiled: the emitter reads the graph after the compiler passes",
+            "Cannot dump an uncompiled container.",
         ));
     }
     let mut r = Reader {
@@ -96,7 +98,86 @@ pub fn read(cb: &ContainerBuilder, dumper_parameters: &DumperParameters) -> Resu
             id,
         });
     }
+    // PhpDumper::dump(): an env var that no compiled value uses (its
+    // counter is 0 after the compiler and the dumper's own resolving) is
+    // an error.
+    let used = used_envs(&r.graph);
+    let unused: Vec<String> = cb
+        .env_counters()
+        .iter()
+        .filter(|(env, count)| **count == 0 && !used.contains(*env))
+        .map(|(env, _)| env.to_owned())
+        .collect();
+    if !unused.is_empty() {
+        return Err(Error::new(
+            Location::Unknown,
+            format!(
+                "Environment variables \"{}\" are never used. Please, check your container's configuration.",
+                unused.join("\", \"")
+            ),
+        ));
+    }
     Ok(r.graph)
+}
+
+/// The `%env(NAME)%` names in the graph's parameters and services.
+fn used_envs(graph: &Graph) -> HashSet<String> {
+    fn value(v: &Value, out: &mut HashSet<String>) {
+        match v {
+            Value::String(s) => {
+                let text = s.to_string_lossy();
+                let mut rest = &*text;
+                while let Some(start) = rest.find("%env(") {
+                    let after = &rest[start + 5..];
+                    let Some(end) = after.find(")%") else {
+                        break;
+                    };
+                    out.insert(after[..end].to_owned());
+                    rest = &after[end + 2..];
+                }
+            }
+            Value::Array(a) => a.values().for_each(|v| value(v, out)),
+            _ => {}
+        }
+    }
+    fn arg(a: &ArgDef, out: &mut HashSet<String>) {
+        match a {
+            ArgDef::Value(v) => value(v, out),
+            ArgDef::Env(parts) => {
+                for part in parts {
+                    if let StrPart::Env(name) = part {
+                        out.insert(name.clone());
+                    }
+                }
+            }
+            ArgDef::Collection(items) | ArgDef::Iterator(items) => {
+                for (_, a) in items {
+                    arg(a, out);
+                }
+            }
+            ArgDef::Ref { .. }
+            | ArgDef::Closure { .. }
+            | ArgDef::Inline(_)
+            | ArgDef::Constant(_) => {}
+        }
+    }
+    let mut out = HashSet::new();
+    for (_, v) in &graph.parameters {
+        value(v, &mut out);
+    }
+    for d in &graph.services {
+        d.arguments.iter().for_each(|a| arg(a, &mut out));
+        d.properties.iter().for_each(|(_, a)| arg(a, &mut out));
+        for call in &d.calls {
+            call.arguments.iter().for_each(|a| arg(a, &mut out));
+        }
+        for f in [&d.factory, &d.configurator].into_iter().flatten() {
+            if let FactoryDef::Service { service, .. } = f {
+                arg(service, &mut out);
+            }
+        }
+    }
+    out
 }
 
 fn on_invalid(behavior: InvalidBehavior) -> OnInvalid {
@@ -266,6 +347,10 @@ impl Reader<'_> {
         if let Some(iterator) = IteratorArgument::from_value(value) {
             // A tagged iterator holds the services it resolved to.
             return Ok(ArgDef::Iterator(self.keyed(&iterator.values(), owner)?));
+        }
+        // dumpValue(): an abstract argument is refused with its text.
+        if let Some(abstract_) = AbstractArgument::from_value(value) {
+            return Err(Self::refuse(owner, abstract_.text_with_context()));
         }
         if let Some(type_) = refused_type(value) {
             return Err(Self::refuse(

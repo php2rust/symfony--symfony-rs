@@ -1,0 +1,25 @@
+[package]
+name = "php-dumper-fixture"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+description = "PhpDumperTest's behaviour tests on containers compiled to Rust at build time by symfony-di-emitter"
+
+[dependencies]
+php-value = { workspace = true }
+symfony-dependency-injection = { path = "../../crates/dependency-injection" }
+
+[build-dependencies]
+php-value = { workspace = true }
+symfony-dependency-injection = { path = "../../crates/dependency-injection" }
+symfony-di-emitter = { path = "../../crates/di-emitter" }
+
+[dev-dependencies]
+rstest = "0.26.1"
+symfony-deprecation-contracts = { workspace = true }
+symfony-di-emitter = { path = "../../crates/di-emitter" }
+symfony-dotenv = { path = "../../crates/dotenv" }
+
+[lints]
+workspace = true

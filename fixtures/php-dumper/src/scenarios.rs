@@ -1,0 +1,311 @@
+//! The containers of `PhpDumperTest`'s behaviour tests, as each test
+//! builds and compiles them before `new PhpDumper($container)`.
+//! `build.rs` compiles each one to Rust; the tests create the compiled
+//! containers (`new \Symfony_DI_PhpDumper_Test_...()`).
+//!
+//! Upstream: none
+
+use php_value::{PhpArray, Value, php_array};
+use symfony_dependency_injection::{
+    ContainerBuilder, Definition, InvalidBehavior, ParameterBag, Reference, Result,
+};
+
+use crate::classes::{ROT13_ENV_VAR_PROCESSOR, SCALAR_FACTORY, registry};
+
+/// A scenario: its module name, the container's class name, and its
+/// compiled builder.
+pub struct Scenario {
+    pub name: &'static str,
+    pub class: &'static str,
+    pub build: fn() -> Result<ContainerBuilder>,
+}
+
+/// A builder with the fixture classes.
+pub fn builder() -> ContainerBuilder {
+    with_registry(ContainerBuilder::new())
+}
+
+/// `container` with the fixture classes.
+pub fn with_registry(mut container: ContainerBuilder) -> ContainerBuilder {
+    container.set_class_registry(registry());
+    container
+}
+
+fn compiled(mut container: ContainerBuilder) -> Result<ContainerBuilder> {
+    container.compile(false)?;
+    Ok(container)
+}
+
+/// A builder with the given parameters, compiled.
+fn with_parameters(parameters: &[(&str, &str)]) -> Result<ContainerBuilder> {
+    let mut container = builder();
+    for (name, value) in parameters {
+        container.set_parameter(name, *value)?;
+    }
+    compiled(container)
+}
+
+/// testFrozenContainerWithoutAliases
+fn frozen_no_aliases() -> Result<ContainerBuilder> {
+    compiled(builder())
+}
+
+/// testParameterWithMixedCase
+fn parameter_with_mixed_case() -> Result<ContainerBuilder> {
+    compiled(with_registry(ContainerBuilder::with_parameter_bag(
+        ParameterBag::new(&php_array!["Foo" => "bar", "BAR" => "foo"])?,
+    )))
+}
+
+/// testDotPrefixedParametersAreNotAccessibleInDumpedContainer
+fn dot_prefixed() -> Result<ContainerBuilder> {
+    with_parameters(&[
+        (".build_param", "internal_value"),
+        ("regular_param", "public_value"),
+    ])
+}
+
+/// testDumpedBase64EnvParameters (`base64_encode('world')`)
+fn base64_parameters() -> Result<ContainerBuilder> {
+    with_parameters(&[("env(foo)", "d29ybGQ="), ("hello", "%env(base64:foo)%")])
+}
+
+/// testDumpedCsvEnvParameters
+fn csv_parameters() -> Result<ContainerBuilder> {
+    with_parameters(&[("env(foo)", "foo,bar"), ("hello", "%env(csv:foo)%")])
+}
+
+/// testDumpedDefaultEnvParameters
+fn default_parameters() -> Result<ContainerBuilder> {
+    with_parameters(&[
+        ("fallback_param", "baz"),
+        ("fallback_env", "%env(foobar)%"),
+        ("env(foobar)", "foobaz"),
+        ("env(foo)", "{\"foo\": \"bar\"}"),
+        ("hello", "%env(default:fallback_param:bar)%"),
+        ("hello-bar", "%env(default:fallback_env:key:baz:json:foo)%"),
+    ])
+}
+
+/// testDumpedJsonEnvParameters
+fn json_parameters() -> Result<ContainerBuilder> {
+    with_parameters(&[
+        ("env(foo)", "[\"foo\",\"bar\"]"),
+        ("env(bar)", "null"),
+        ("hello", "%env(json:foo)%"),
+        ("hello-bar", "%env(json:bar)%"),
+    ])
+}
+
+/// testDumpedQueryEnvParameters
+fn query_string_parameters() -> Result<ContainerBuilder> {
+    with_parameters(&[
+        ("env(foo)", "foo=bar&baz[]=qux"),
+        ("hello", "%env(query_string:foo)%"),
+    ])
+}
+
+/// testDumpedUrlEnvParameters
+fn url_parameters() -> Result<ContainerBuilder> {
+    with_parameters(&[
+        (
+            "env(foo)",
+            "postgres://user@localhost:5432/database?sslmode=disable",
+        ),
+        ("hello", "%env(url:foo)%"),
+    ])
+}
+
+/// testCustomEnvParameters (`str_rot13('world')`)
+fn rot13_parameters() -> Result<ContainerBuilder> {
+    let mut container = builder();
+    container.set_parameter("env(foo)", "jbeyq")?;
+    container.set_parameter("hello", "%env(rot13:foo)%")?;
+    container
+        .register(ROT13_ENV_VAR_PROCESSOR, None)?
+        .add_tag("container.env_var_processor", PhpArray::new())
+        .set_public(true);
+    compiled(container)
+}
+
+/// testCircularDynamicEnv
+fn circular_dynamic_env() -> Result<ContainerBuilder> {
+    with_parameters(&[("foo", "%bar%"), ("bar", "%env(resolve:DUMMY_ENV_VAR)%")])
+}
+
+/// testScalarService
+fn scalar_service() -> Result<ContainerBuilder> {
+    let mut container = builder();
+    container
+        .register("foo", Some("string"))?
+        .set_factory(Value::Array(PhpArray::list([
+            Value::from(SCALAR_FACTORY),
+            Value::from("getSomeValue"),
+        ])));
+    container
+        .register("bar", Some("stdClass"))?
+        .set_property("foo", Reference::new("foo"))
+        .set_public(true);
+    compiled(container)
+}
+
+/// testPrivateWithIgnoreOnInvalidReference
+fn private_with_ignore_on_invalid_reference() -> Result<ContainerBuilder> {
+    let mut container = builder();
+    container.register("not_invalid", Some("BazClass"))?;
+    container
+        .register("bar", Some("BarClass"))?
+        .set_public(true)
+        .add_method_call(
+            "setBaz",
+            PhpArray::list([Value::from(Reference::with_behavior(
+                "not_invalid",
+                InvalidBehavior::Ignore,
+            ))]),
+            false,
+        )?;
+    compiled(container)
+}
+
+/// testSyntheticServiceWithNullOnInvalidReference
+fn synthetic_null_on_invalid() -> Result<ContainerBuilder> {
+    let mut container = builder();
+    container
+        .register("synthetic_service", Some("stdClass"))?
+        .set_public(true)
+        .set_synthetic(true);
+    let reference = || Reference::with_behavior("synthetic_service", InvalidBehavior::Null);
+    container
+        .register("bar", Some("stdClass"))?
+        .set_public(true)
+        .set_shared(false)
+        .set_property("synth", reference())
+        .set_property("synth2", reference());
+    compiled(container)
+}
+
+/// testAliasCanBeFoundInTheDumpedContainerWhenBothTheAliasAndTheServiceArePublic
+pub fn public_alias() -> Result<ContainerBuilder> {
+    let mut container = builder();
+    container
+        .register("foo", Some("stdClass"))?
+        .set_public(true);
+    container.set_alias("bar", "foo")?.set_public(true);
+    compiled(container)
+}
+
+/// testDumpHandlesLiteralClassWithRootNamespace
+fn literal_class_with_root_namespace() -> Result<ContainerBuilder> {
+    let mut container = builder();
+    container
+        .register("foo", Some("\\stdClass"))?
+        .set_public(true);
+    compiled(container)
+}
+
+/// testDumpHandlesObjectClassNames
+fn object_class_name() -> Result<ContainerBuilder> {
+    let mut container = with_registry(ContainerBuilder::with_parameter_bag(ParameterBag::new(
+        &php_array!["class" => "stdClass"],
+    )?));
+    container.set_definition("foo", Definition::new(Some("%class%"), PhpArray::new()))?;
+    container
+        .set_definition(
+            "bar",
+            Definition::new(
+                Some("stdClass"),
+                PhpArray::list([Value::from(Reference::new("foo"))]),
+            ),
+        )?
+        .set_public(true);
+    compiled(container)
+}
+
+/// The scenarios `build.rs` compiles, one module each.
+pub const SCENARIOS: &[Scenario] = &[
+    Scenario {
+        name: "frozen_no_aliases",
+        class: "Symfony_DI_PhpDumper_Test_Frozen_No_Aliases",
+        build: frozen_no_aliases,
+    },
+    Scenario {
+        name: "parameter_with_mixed_case",
+        class: "Symfony_DI_PhpDumper_Test_Parameter_With_Mixed_Case",
+        build: parameter_with_mixed_case,
+    },
+    Scenario {
+        name: "dot_prefixed",
+        class: "Symfony_DI_PhpDumper_Test_Dot_Prefixed",
+        build: dot_prefixed,
+    },
+    Scenario {
+        name: "base64_parameters",
+        class: "Symfony_DI_PhpDumper_Test_Base64Parameters",
+        build: base64_parameters,
+    },
+    Scenario {
+        name: "csv_parameters",
+        class: "Symfony_DI_PhpDumper_Test_CsvParameters",
+        build: csv_parameters,
+    },
+    Scenario {
+        name: "default_parameters",
+        class: "Symfony_DI_PhpDumper_Test_DefaultParameters",
+        build: default_parameters,
+    },
+    Scenario {
+        name: "json_parameters",
+        class: "Symfony_DI_PhpDumper_Test_JsonParameters",
+        build: json_parameters,
+    },
+    Scenario {
+        name: "query_string_parameters",
+        class: "Symfony_DI_PhpDumper_Test_QueryStringParameters",
+        build: query_string_parameters,
+    },
+    Scenario {
+        name: "url_parameters",
+        class: "Symfony_DI_PhpDumper_Test_UrlParameters",
+        build: url_parameters,
+    },
+    Scenario {
+        name: "rot13_parameters",
+        class: "Symfony_DI_PhpDumper_Test_Rot13Parameters",
+        build: rot13_parameters,
+    },
+    Scenario {
+        name: "circular_dynamic_env",
+        class: "testCircularDynamicEnv",
+        build: circular_dynamic_env,
+    },
+    Scenario {
+        name: "scalar_service",
+        class: "Symfony_DI_PhpDumper_Test_Scalar_Service",
+        build: scalar_service,
+    },
+    Scenario {
+        name: "private_with_ignore_on_invalid_reference",
+        class: "Symfony_DI_PhpDumper_Test_Private_With_Ignore_On_Invalid_Reference",
+        build: private_with_ignore_on_invalid_reference,
+    },
+    Scenario {
+        name: "synthetic_null_on_invalid",
+        class: "Symfony_DI_PhpDumper_Test_SyntheticNullOnInvalid",
+        build: synthetic_null_on_invalid,
+    },
+    Scenario {
+        name: "public_alias",
+        class: "Symfony_DI_PhpDumper_AliasesCanBeFoundInTheDumpedContainer",
+        build: public_alias,
+    },
+    Scenario {
+        name: "literal_class_with_root_namespace",
+        class: "Symfony_DI_PhpDumper_Test_Literal_Class_With_Root_Namespace",
+        build: literal_class_with_root_namespace,
+    },
+    Scenario {
+        name: "object_class_name",
+        class: "Symfony_DI_PhpDumper_Test_Object_Class_Name",
+        build: object_class_name,
+    },
+];

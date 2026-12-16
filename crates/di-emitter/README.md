@@ -82,11 +82,13 @@ refuse it with the same text:
 | A decorated (unresolved) or abstract definition | `unsupported attribute decorates="b" on <service>`, `unsupported attribute abstract="true" on <service>` |
 | A definition with a file | `unsupported element <file> in a service` |
 | A definition without a class and without a factory | `service "a" has no class` |
-| Expressions, binary strings, abstract arguments, env closures, service locators (tagged or not) | `unsupported argument type="expression"` (`binary`, `abstract`, `env_closure`, `service_locator`, `tagged_locator`) |
+| An abstract argument of a service | Symfony's `Argument "$baz" of service "foo" is abstract: should be defined by Pass.` |
+| Expressions, binary strings, env closures, service locators (tagged or not) | `unsupported argument type="expression"` (`binary`, `env_closure`, `service_locator`, `tagged_locator`) |
 | A service closure of something other than a reference | `unsupported argument type="service_closure" of a value that is not a reference` |
 | A parameter holding a reference, definition, argument object, enum case, expression or binary string | `unsupported parameter type "service"` (`constant`, `expression`, `binary`, ...) |
 | Any other object | Symfony's `Unable to dump a service container if a parameter is an object or a resource, got "stdClass".` |
-| An uncompiled `ContainerBuilder` | `the container is not compiled: ...` |
+| An uncompiled `ContainerBuilder` | Symfony's `Cannot dump an uncompiled container.` |
+| An env var with a placeholder that nothing uses | Symfony's `Environment variables "FOO" are never used. Please, check your container's configuration.` |
 | A closure, inline service or iterator inside an iterator; a synthetic service that becomes request-scoped | as worded in `emit.rs` |
 
 The XML reader also refuses every element and attribute it does not know,
