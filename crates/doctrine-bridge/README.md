@@ -28,13 +28,14 @@ the ORM's own synchronous persistence interfaces do.
 | `MapEntity` and `EntityValueResolver`: the entity of a controller argument by id, by mapped route attributes or by an expression (an `ExpressionEvaluator` function) | `Attribute/MapEntity.php`, `ArgumentResolver/EntityValueResolver.php`, `ArgumentResolver/EntityValueResolverTrait.php` | none yet (EntityValueResolverTest pending: its mocks of `ObjectManager` and `ObjectRepository`); the UX test kernel |
 | `ManagerRegistryObject`: a manager registry as the PHP object other packages' services get (`getManagerForClass()` and the owner's methods) | none | the UX test kernel; Foundry's ORM strategy (zenstruck--foundry-rs) |
 | `entity_property_writer`: the property accessor writes an entity's public properties through the ORM's `EntityObject`, with PHP's typed-property coercion and `TypeError` (from the class table's declaration), which the accessor turns into an `InvalidTypeException` | none | `tests/entity_property_writer_test.rs` |
+| `AbstractUidType`, `UuidType` and `UlidType`: the `uuid` and `ulid` DBAL types (a native GUID column, or `BINARY(16)`/`BLOB` with `toBinary()`), over symfony-uid's `UidValue`; `types::register_classes` gives the container their constructors (a DBAL `TypeObject`); `uuid_type()`/`ulid_type()` and `UUID_TYPE`/`ULID_TYPE` for `Type::addType()` | `Types/AbstractUidType.php`, `Types/UuidType.php`, `Types/UlidType.php` | UuidTypeTest 14 of 14, UlidTypeTest 13 of 13 |
 | `test::recorded_classes`: declares recorded entity classes (the reflection a recorder writes in the format of doctrine--orm-rs's model recorder, with the class's `file` when the attribute driver must find it in a directory) in persistence's class registry and the ORM's attribute registry | none | the tests' fixtures (`tests/data/fixtures.json`, `scripts/record.sh doctrine-bridge-fixtures`) |
 
 ## Known differences from PHP
 
 | Area | PHP | This port | Why |
 |---|---|---|---|
-| `uid_format` option, `UuidType`, `UlidType` | symfony/uid's formats and Doctrine types | A format other than `null` throws PHP's `Class "Symfony\Component\Uid\Uuid" not found`; the uid types are not registered | symfony/uid is not ported |
+| `DatePointType`, `DayPointType`, `TimePointType` | DBAL date types that give a `DatePoint` | Not ported | symfony-clock's `DatePoint` has no PHP object form that the DBAL port's date types read |
 | `query_builder` callables | Any method chain on the repository's `QueryBuilder` | The callable gets an `EntityRepositoryObject` whose `createQueryBuilder()` answers; Rust code makes other builders with `QueryBuilderObject::value()` | The ORM's `QueryBuilder` is not a PHP object here |
 | Resetting a manager | Lazy ghosts and proxies keep the manager's identity | The container builds a new manager for the next `get()` | Rust has no PHP lazy objects |
 | `RegisterMappingsPass` alias map | Deprecated `$configurationPattern`, `$registerAliasMethodName`, `$aliasMap` | Not ported | Deprecated since 8.1; no ported caller passes them |

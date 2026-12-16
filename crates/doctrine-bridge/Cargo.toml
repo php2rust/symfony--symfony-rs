@@ -11,6 +11,10 @@ autotests = false
 name = "integration"
 path = "tests/main.rs"
 
+[[test]]
+name = "uid"
+path = "tests/uid_main.rs"
+
 [dependencies]
 php-value = { workspace = true, features = ["vectors"] }
 serde_json = "1.0.154"
@@ -28,6 +32,7 @@ symfony-options-resolver = { path = "../options-resolver" }
 symfony-property-access = { path = "../property-access" }
 symfony-property-info = { path = "../property-info" }
 symfony-type-info = { path = "../type-info" }
+symfony-uid = { path = "../uid" }
 symfony-validator = { path = "../validator", features = ["property-info"] }
 
 [dev-dependencies]

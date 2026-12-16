@@ -7,10 +7,7 @@
 //! `$repository->createQueryBuilder('e')`) and makes it for each call.
 //! The query the builder makes runs through [`EntityQuery`], so that a
 //! test can stand in for it, as upstream's tests mock `getQuery()`
-//! ([`OrmQueryBuilderLoader::with_get_query`]). The uid types
-//! (`AbstractUidType` subclasses of symfony/uid) are not ported: a field
-//! of type `uuid`, `ulid` or `guid` is converted with the DBAL type of that
-//! name, when one is registered.
+//! ([`OrmQueryBuilderLoader::with_get_query`]).
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
@@ -29,6 +26,7 @@ use php2rust_doctrine_persistence::mapping::ClassMetadata as _;
 use symfony_form::exception::Error;
 
 use super::entity_loader_interface::EntityLoaderInterface;
+use crate::types::abstract_uid_type;
 
 /// The part of `Doctrine\ORM\Query` the loader uses.
 pub trait EntityQuery {
@@ -238,7 +236,13 @@ impl EntityLoaderInterface for OrmQueryBuilderLoader {
                 values.retain(is_integer_like);
                 ArrayParameterType::Integer
             }
-            Some(name @ ("ulid" | "uuid" | "guid")) => {
+            Some(name)
+                if matches!(name, "ulid" | "uuid" | "guid")
+                    || (types.has(name)
+                        && types.get(name).is_ok_and(|r#type| {
+                            abstract_uid_type::is_subclass(r#type.class())
+                        })) =>
+            {
                 // Like above, but we just filter out empty strings.
                 let mut kept = Vec::new();
                 for value in values {
