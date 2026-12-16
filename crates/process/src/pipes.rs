@@ -15,7 +15,11 @@
 //! previous one, as PHP fills its input buffer only once it is empty.
 //!
 //! Windows' pipes (`WindowsPipes`, output through temporary files) are not
-//! ported: the port runs the Unix pipes on every system.
+//! ported: the port runs these pipes on every system. Windows has no
+//! `poll()` for pipes, so there each output pipe has its own reader
+//! thread, and output and error output written close together may reach
+//! the process in either order. Pseudo-terminals are Unix only, as
+//! upstream's `isPtySupported()` says.
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
@@ -24,6 +28,7 @@
 use std::collections::BTreeMap;
 use std::fs::{File, OpenOptions};
 use std::io::{Read, Write};
+#[cfg(unix)]
 use std::os::fd::AsFd;
 use std::process::Stdio;
 use std::sync::atomic::{AtomicUsize, Ordering};
@@ -49,12 +54,51 @@ const CHUNK_SIZE_I64: i64 = 16384;
 const TIMEOUT_PRECISION: Duration = Duration::from_millis(200);
 
 /// An output pipe the reader thread polls.
+#[cfg(unix)]
 trait OutputPipe: Read + AsFd + Send {}
 
+#[cfg(unix)]
 impl<T: Read + AsFd + Send> OutputPipe for T {}
+
+/// An output pipe of the child.
+#[cfg(not(unix))]
+trait OutputPipe: Read + Send {}
+
+#[cfg(not(unix))]
+impl<T: Read + Send> OutputPipe for T {}
+
+/// The reader threads: one per output pipe (Windows has no `poll()` for
+/// pipes), each reading until its pipe is at its end.
+#[cfg(not(unix))]
+fn read_outputs(readers: Vec<(usize, Box<dyn OutputPipe>)>, tx: &Sender<Event>) {
+    let threads: Vec<_> = readers
+        .into_iter()
+        .map(|(fd, mut reader)| {
+            let tx = tx.clone();
+            thread::spawn(move || {
+                let mut buffer = vec![0; CHUNK_SIZE];
+                loop {
+                    match reader.read(&mut buffer) {
+                        Ok(0) | Err(_) => break,
+                        Ok(n) => {
+                            if tx.send(Event::Data(fd, buffer[..n].to_vec())).is_err() {
+                                return;
+                            }
+                        }
+                    }
+                }
+                let _ = tx.send(Event::Eof(fd));
+            })
+        })
+        .collect();
+    for thread in threads {
+        let _ = thread.join();
+    }
+}
 
 /// The reader thread: polls the output pipes and reads the ready ones in
 /// descriptor order, until each is at its end.
+#[cfg(unix)]
 fn read_outputs(mut readers: Vec<(usize, Box<dyn OutputPipe>)>, tx: &Sender<Event>) {
     use rustix::event::{PollFd, PollFlags, poll};
 
@@ -156,6 +200,7 @@ pub(crate) fn is_pty_supported() -> bool {
 }
 
 /// A pseudo-terminal: its master, and the path of its slave.
+#[cfg(unix)]
 fn open_pty() -> std::io::Result<(File, std::path::PathBuf)> {
     use rustix::pty::{OpenptFlags, grantpt, openpt, ptsname, unlockpt};
     let master = openpt(OpenptFlags::RDWR | OpenptFlags::NOCTTY)?;
@@ -165,6 +210,12 @@ fn open_pty() -> std::io::Result<(File, std::path::PathBuf)> {
     let path = php_value::path::to_path(name.as_bytes())
         .ok_or_else(|| std::io::Error::other("invalid pseudo-terminal name"))?;
     Ok((File::from(master), path))
+}
+
+/// No pseudo-terminals on Windows (`isPtySupported()` is false there).
+#[cfg(not(unix))]
+fn open_pty() -> std::io::Result<(File, std::path::PathBuf)> {
+    Err(std::io::Error::from(std::io::ErrorKind::Unsupported))
 }
 
 impl Pipes {

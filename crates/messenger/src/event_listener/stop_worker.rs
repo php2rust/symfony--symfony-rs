@@ -141,7 +141,7 @@ impl StopWorkerOnMemoryLimitListener {
     /// `new StopWorkerOnMemoryLimitListener($memoryLimit, $logger,
     /// $memoryResolver)`. PHP's default resolver is
     /// `memory_get_usage(true)`; here it is the process's resident memory
-    /// (`/proc/self/statm`), 0 where that cannot be read.
+    /// (`memory-stats`), 0 where that cannot be read.
     pub fn new(memory_limit: i64, logger: Logger, memory_resolver: Option<MemoryResolver>) -> Self {
         Self {
             memory_limit,
@@ -172,13 +172,12 @@ subscriber!(StopWorkerOnMemoryLimitListener, StopWorkerOnMemoryLimitListener::CL
     WorkerRunningEvent => "onWorkerRunning" => on_worker_running;
 ]);
 
-/// The resident memory of this process, from `/proc/self/statm` (pages of
-/// 4 KiB); 0 where it cannot be read.
+/// The resident memory of this process (`/proc/self/statm` on Linux,
+/// `GetProcessMemoryInfo()` on Windows); 0 where it cannot be read.
 fn resident_memory() -> i64 {
-    std::fs::read_to_string("/proc/self/statm")
-        .ok()
-        .and_then(|statm| statm.split_whitespace().nth(1)?.parse::<i64>().ok())
-        .map_or(0, |pages| pages.saturating_mul(4096))
+    memory_stats::memory_stats().map_or(0, |stats| {
+        i64::try_from(stats.physical_mem).unwrap_or(i64::MAX)
+    })
 }
 
 /// `StopWorkerOnMessageLimitListener`.

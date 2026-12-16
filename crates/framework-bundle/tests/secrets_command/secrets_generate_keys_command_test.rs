@@ -314,10 +314,8 @@ fn testSecretsCanBeReadWhileRotating() {
 
 #[test]
 fn testRotateKeepsFilePermissionsAndSymlinks() {
-    if cfg!(windows) {
-        eprintln!("File permissions and symlinks behave differently on Windows.");
-        return;
-    }
+    #[cfg(windows)]
+    eprintln!("File permissions and symlinks behave differently on Windows.");
     #[cfg(unix)]
     {
         use std::os::unix::fs::{PermissionsExt as _, symlink};

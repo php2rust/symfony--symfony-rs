@@ -39,6 +39,8 @@ fn testNotExitsBinaryFile() {
     );
 }
 
+/// Directories are not executable on Windows (upstream skips it there).
+#[cfg(unix)]
 #[test]
 fn testFindWithExecutableDirectory() {
     let _restore = RestorePhpBinary(getenv("PHP_BINARY"));

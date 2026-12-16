@@ -17,9 +17,12 @@ path = "tests/main.rs"
 # Inputs and environment values are PHP values; streams are php_value
 # stream resources.
 php-value = { workspace = true }
+
+[target.'cfg(unix)'.dependencies]
 # Signals (`proc_terminate()`, `posix_kill()`), pseudo-terminals,
 # `stream_select()` (`poll()`) and `is_executable()` without `unsafe`
-# (PLAN.md row "Process: child processes").
+# (PLAN.md row "Process: child processes"). Windows uses taskkill, no
+# pseudo-terminals, a reader thread per pipe and PHP's extension rule.
 rustix = { version = "1.1.6", default-features = false, features = ["std", "process", "pty", "fs", "event"] }
 
 [dev-dependencies]

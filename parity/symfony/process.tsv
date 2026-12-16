@@ -3,8 +3,8 @@ Tests/CreateNewConsoleTest.php	CreateNewConsoleTest::testItReturnsFastAfterStart
 Tests/CreateNewConsoleTest.php	CreateNewConsoleTest::testOptionCreateNewConsole	ported	crates/process/tests/create_new_console_test.rs::testOptionCreateNewConsole
 Tests/ExecutableFinderTest.php	ExecutableFinderTest::testEmptyDirInPath	ported	crates/process/tests/executable_finder_test.rs::testEmptyDirInPath
 Tests/ExecutableFinderTest.php	ExecutableFinderTest::testFind	ported	crates/process/tests/executable_finder_test.rs::testFind
-Tests/ExecutableFinderTest.php	ExecutableFinderTest::testFindBatchExecutableOnWindows	n/a: Windows only (upstream skips it on other systems)	
-Tests/ExecutableFinderTest.php	ExecutableFinderTest::testFindBuiltInCommandOnWindows	n/a: Windows only (upstream skips it on other systems)	
+Tests/ExecutableFinderTest.php	ExecutableFinderTest::testFindBatchExecutableOnWindows	ported	crates/process/tests/executable_finder_test.rs::testFindBatchExecutableOnWindows
+Tests/ExecutableFinderTest.php	ExecutableFinderTest::testFindBuiltInCommandOnWindows	ported	crates/process/tests/executable_finder_test.rs::testFindBuiltInCommandOnWindows
 Tests/ExecutableFinderTest.php	ExecutableFinderTest::testFindWithAddedSuffixes	ported	crates/process/tests/executable_finder_test.rs::testFindWithAddedSuffixes
 Tests/ExecutableFinderTest.php	ExecutableFinderTest::testFindWithDefault	ported	crates/process/tests/executable_finder_test.rs::testFindWithDefault
 Tests/ExecutableFinderTest.php	ExecutableFinderTest::testFindWithExtraDirs	ported	crates/process/tests/executable_finder_test.rs::testFindWithExtraDirs
@@ -96,7 +96,7 @@ Tests/ProcessTest.php	ProcessTest::testLongRunningProcessWithMultipleCallsToProc
 Tests/ProcessTest.php	ProcessTest::testLongRunningProcessWithMultipleCallsToProcGetStatusError	ported	crates/process/tests/process_test.rs::testLongRunningProcessWithMultipleCallsToProcGetStatusError
 Tests/ProcessTest.php	ProcessTest::testMethodsThatNeedARunningProcess	ported	crates/process/tests/process_test.rs::testMethodsThatNeedARunningProcess
 Tests/ProcessTest.php	ProcessTest::testMethodsThatNeedATerminatedProcess	ported	crates/process/tests/process_test.rs::testMethodsThatNeedATerminatedProcess
-Tests/ProcessTest.php	ProcessTest::testMsysEscapingOnWindows	n/a: Windows only (upstream skips it on other systems)	
+Tests/ProcessTest.php	ProcessTest::testMsysEscapingOnWindows	ported	crates/process/tests/process_test.rs::testMsysEscapingOnWindows
 Tests/ProcessTest.php	ProcessTest::testMultipleCallsToProcGetStatus	ported	crates/process/tests/process_test.rs::testMultipleCallsToProcGetStatus
 Tests/ProcessTest.php	ProcessTest::testMustRun	ported	crates/process/tests/process_test.rs::testMustRun
 Tests/ProcessTest.php	ProcessTest::testMustRunThrowsException	ported	crates/process/tests/process_test.rs::testMustRunThrowsException
@@ -106,7 +106,7 @@ Tests/ProcessTest.php	ProcessTest::testNonBlockingNorClearingIteratorOutput	port
 Tests/ProcessTest.php	ProcessTest::testNotIgnoringSignal	ported	crates/process/tests/process_test.rs::testNotIgnoringSignal
 Tests/ProcessTest.php	ProcessTest::testNotTerminableInputPipe	ported	crates/process/tests/process_test.rs::testNotTerminableInputPipe
 Tests/ProcessTest.php	ProcessTest::testPTYCommand	ported	crates/process/tests/process_test.rs::testPTYCommand
-Tests/ProcessTest.php	ProcessTest::testPathResolutionOnWindows	n/a: Windows only (upstream skips it on other systems)	
+Tests/ProcessTest.php	ProcessTest::testPathResolutionOnWindows	ported	crates/process/tests/process_test.rs::testPathResolutionOnWindows
 Tests/ProcessTest.php	ProcessTest::testPreparedCommand	ported	crates/process/tests/process_test.rs::testPreparedCommand
 Tests/ProcessTest.php	ProcessTest::testPreparedCommandMulti	ported	crates/process/tests/process_test.rs::testPreparedCommandMulti
 Tests/ProcessTest.php	ProcessTest::testPreparedCommandWithMissingValue	ported	crates/process/tests/process_test.rs::testPreparedCommandWithMissingValue
@@ -142,7 +142,7 @@ Tests/ProcessTest.php	ProcessTest::testSuccessfulMustRunHasCorrectExitCode	porte
 Tests/ProcessTest.php	ProcessTest::testSymfonyDotenvVarsDoesNotListExplicitlyPassedVars	ported	crates/process/tests/process_test.rs::testSymfonyDotenvVarsDoesNotListExplicitlyPassedVars
 Tests/ProcessTest.php	ProcessTest::testTTYCommand	ported	crates/process/tests/process_test.rs::testTTYCommand
 Tests/ProcessTest.php	ProcessTest::testTTYCommandExitCode	ported	crates/process/tests/process_test.rs::testTTYCommandExitCode
-Tests/ProcessTest.php	ProcessTest::testTTYInWindowsEnvironment	n/a: Windows only (upstream skips it on other systems)	
+Tests/ProcessTest.php	ProcessTest::testTTYInWindowsEnvironment	ported	crates/process/tests/process_test.rs::testTTYInWindowsEnvironment
 Tests/ProcessTest.php	ProcessTest::testTermSignalTerminatesProcessCleanly	ported	crates/process/tests/process_test.rs::testTermSignalTerminatesProcessCleanly
 Tests/ProcessTest.php	ProcessTest::testThatProcessDoesNotThrowWarningDuringRun	n/a: checks PHP's error_get_last() (no PHP warnings in Rust)	
 Tests/ProcessTest.php	ProcessTest::testUpdateStatus	ported	crates/process/tests/process_test.rs::testUpdateStatus
@@ -158,10 +158,10 @@ Tests/ProcessTest.php	ProcessTest::testZeroAsOutput	ported	crates/process/tests/
 Tests/ProcessWindowsEnvBlockTest.php	ProcessWindowsEnvBlockTest::testStartDoesNotThrowForEmptyEnv	ported	crates/process/tests/process_windows_env_block_test.rs::testStartDoesNotThrowForEmptyEnv
 Tests/ProcessWindowsEnvBlockTest.php	ProcessWindowsEnvBlockTest::testStartDoesNotThrowForNullEnv	ported	crates/process/tests/process_windows_env_block_test.rs::testStartDoesNotThrowForNullEnv
 Tests/ProcessWindowsEnvBlockTest.php	ProcessWindowsEnvBlockTest::testStartDoesNotThrowForSmallEnv	ported	crates/process/tests/process_windows_env_block_test.rs::testStartDoesNotThrowForSmallEnv
-Tests/ProcessWindowsEnvBlockTest.php	ProcessWindowsEnvBlockTest::testStartDoesNotThrowWhenEnvBlockIsExactlyAtWindowsLimit	n/a: Windows only (upstream skips it on other systems)	
-Tests/ProcessWindowsEnvBlockTest.php	ProcessWindowsEnvBlockTest::testStartDoesNotThrowWhenFalseEnvValuesExceedLimit	n/a: Windows only (upstream skips it on other systems)	
-Tests/ProcessWindowsEnvBlockTest.php	ProcessWindowsEnvBlockTest::testStartThrowsWhenMultipleEntriesCollectivelyExceedWindowsLimit	n/a: Windows only (upstream skips it on other systems)	
-Tests/ProcessWindowsEnvBlockTest.php	ProcessWindowsEnvBlockTest::testStartThrowsWhenSingleEnvValueExceedsWindowsLimit	n/a: Windows only (upstream skips it on other systems)	
+Tests/ProcessWindowsEnvBlockTest.php	ProcessWindowsEnvBlockTest::testStartDoesNotThrowWhenEnvBlockIsExactlyAtWindowsLimit	ported	crates/process/tests/process_windows_env_block_test.rs::testStartDoesNotThrowWhenEnvBlockIsExactlyAtWindowsLimit
+Tests/ProcessWindowsEnvBlockTest.php	ProcessWindowsEnvBlockTest::testStartDoesNotThrowWhenFalseEnvValuesExceedLimit	ported	crates/process/tests/process_windows_env_block_test.rs::testStartDoesNotThrowWhenFalseEnvValuesExceedLimit
+Tests/ProcessWindowsEnvBlockTest.php	ProcessWindowsEnvBlockTest::testStartThrowsWhenMultipleEntriesCollectivelyExceedWindowsLimit	ported	crates/process/tests/process_windows_env_block_test.rs::testStartThrowsWhenMultipleEntriesCollectivelyExceedWindowsLimit
+Tests/ProcessWindowsEnvBlockTest.php	ProcessWindowsEnvBlockTest::testStartThrowsWhenSingleEnvValueExceedsWindowsLimit	ported	crates/process/tests/process_windows_env_block_test.rs::testStartThrowsWhenSingleEnvValueExceedsWindowsLimit
 Tests/ProcessWindowsEnvBlockTest.php	ProcessWindowsEnvBlockTest::testWindowsEnvBlockValidationCountsMultibyteInCodeUnitsViaReflection	ported	crates/process/tests/process_windows_env_block_test.rs::testWindowsEnvBlockValidationCountsMultibyteInCodeUnitsViaReflection
 Tests/ProcessWindowsEnvBlockTest.php	ProcessWindowsEnvBlockTest::testWindowsEnvBlockValidationCountsSupplementaryCharsAsTwoCodeUnitsViaReflection	ported	crates/process/tests/process_windows_env_block_test.rs::testWindowsEnvBlockValidationCountsSupplementaryCharsAsTwoCodeUnitsViaReflection
 Tests/ProcessWindowsEnvBlockTest.php	ProcessWindowsEnvBlockTest::testWindowsEnvBlockValidationPassesAtExactLimitViaReflection	ported	crates/process/tests/process_windows_env_block_test.rs::testWindowsEnvBlockValidationPassesAtExactLimitViaReflection

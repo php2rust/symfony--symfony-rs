@@ -12,7 +12,9 @@ use symfony_asset_mapper::import_map::{
 use symfony_filesystem::Filesystem;
 use symfony_finder::fs;
 
-use crate::common::{ScratchDir, TestResult, exists, os, s, touch};
+use crate::common::{ScratchDir, TestResult, exists, s};
+#[cfg(unix)]
+use crate::common::{os, touch};
 
 fn entry() -> ImportMapEntry {
     ImportMapEntry::create_remote(

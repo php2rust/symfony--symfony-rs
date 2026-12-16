@@ -12,11 +12,16 @@
 //! callback, as in PHP. An error a callback returns there is kept and
 //! returned by the next method that returns a `Result`.
 //!
-//! Differences (README.md): commands run on Unix rules on every system
-//! (no Windows command line or environment block, no `--enable-sigchild`
-//! fallback); signals go through `kill()`; ignored signals are set to
-//! "ignore" in the child (a `trap` before the command) where PHP blocks
-//! them with `pcntl_sigprocmask()`.
+//! On Windows, as upstream: commands run through `cmd.exe /V:ON /E:ON /D
+//! /C` with upstream's escaping (`prepareWindowsCommandLine()`), signals
+//! are `taskkill /F /T`, environment names compare without case, and
+//! TTY and PTY modes are refused.
+//!
+//! Differences (README.md): no `--enable-sigchild` fallback; on Unix,
+//! signals go through `kill()` and ignored signals are set to "ignore" in
+//! the child (a `trap` before the command) where PHP blocks them with
+//! `pcntl_sigprocmask()`; on Windows the outputs come through pipes, not
+//! `WindowsPipes`' temporary files.
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
@@ -319,7 +324,35 @@ fn getcwd() -> Option<String> {
         .map(|p| String::from_utf8_lossy(&php_value::path::from_path(&p)).into_owned())
 }
 
+/// `'\\' === \DIRECTORY_SEPARATOR`.
+const WINDOWS: bool = cfg!(windows);
+
+/// `exec(sprintf('taskkill /F /T /PID %d 2>&1', $pid), $output,
+/// $exitCode)`: whether it succeeded, and its output lines.
+fn taskkill(pid: u32) -> (bool, Vec<String>) {
+    let output = Command::new("taskkill")
+        .args(["/F", "/T", "/PID", &pid.to_string()])
+        .stdin(std::process::Stdio::null())
+        .output();
+    match output {
+        Ok(output) => {
+            let mut text = String::from_utf8_lossy(&output.stdout).into_owned();
+            text.push_str(&String::from_utf8_lossy(&output.stderr));
+            let lines = text.lines().map(|l| l.trim_end().to_owned()).collect();
+            (output.status.success(), lines)
+        }
+        Err(error) => (false, vec![error.to_string()]),
+    }
+}
+
+/// `taskkill` on Windows, where there are no signals.
+#[cfg(not(unix))]
+fn send_signal(pid: u32, _signal: i64) -> bool {
+    taskkill(pid).0
+}
+
 /// `kill($pid, $signal)`, as `proc_terminate()` sends it.
+#[cfg(unix)]
 fn send_signal(pid: u32, signal: i64) -> bool {
     let Ok(raw) = i32::try_from(pid) else {
         return false;
@@ -367,12 +400,246 @@ fn wait_for_ignored_signals(child: &mut Child, signals: &[i64]) {
     }
 }
 
-/// `escapeArgument()` on Unix.
+/// `escapeArgument($argument)`.
 fn escape_argument(argument: &str) -> String {
     if argument.is_empty() {
         return "\"\"".to_owned();
     }
-    format!("'{}'", argument.replace('\'', "'\\''"))
+    if !WINDOWS {
+        return format!("'{}'", argument.replace('\'', "'\\''"));
+    }
+    escape_windows_argument(argument)
+}
+
+/// `escapeArgument($argument)` on Windows: quoted for cmd.exe, with
+/// `"`, `^`, `%`, `!` and line feeds written as
+/// `prepareWindowsCommandLine()` reads them back.
+pub fn escape_windows_argument(argument: &str) -> String {
+    if argument.is_empty() {
+        return "\"\"".to_owned();
+    }
+    let argument = argument.replace('\0', "?");
+    // /[()%!^"<>&|\s[\]=;*?'$]/
+    let special = |c: char| {
+        "()%!^\"<>&|[]=;*?'$".contains(c) || matches!(c, ' ' | '\t' | '\n' | '\x0b' | '\x0c' | '\r')
+    };
+    if !argument.contains(special) {
+        return argument;
+    }
+    // preg_replace('/(\\\\+)$/', '$1$1', $argument): `$` is the end, or
+    // before a final line feed.
+    let (body, tail) = argument
+        .strip_suffix('\n')
+        .map_or((argument.as_str(), ""), |body| (body, "\n"));
+    let trailing = body.len() - body.trim_end_matches('\\').len();
+    let argument = format!("{body}{}{tail}", "\\".repeat(trailing));
+    let argument = argument
+        .replace('"', "\"\"")
+        .replace('^', "\"^^\"")
+        .replace('%', "\"^%\"")
+        .replace('!', "\"^!\"")
+        .replace('\n', "!LF!");
+    format!("\"{argument}\"")
+}
+
+/// `preg_replace('/(\\\\*)"/', '$1$1\\"', $value)`: the backslashes
+/// before each `"` doubled, and the `"` escaped.
+fn escape_quotes_for_argv(value: &str) -> String {
+    let mut out = String::with_capacity(value.len() + 8);
+    let mut backslashes = 0;
+    for c in value.chars() {
+        match c {
+            '\\' => backslashes += 1,
+            '"' => {
+                out.push_str(&"\\".repeat(backslashes * 2));
+                out.push_str("\\\"");
+                backslashes = 0;
+            }
+            c => {
+                out.push_str(&"\\".repeat(backslashes));
+                out.push(c);
+                backslashes = 0;
+            }
+        }
+    }
+    out.push_str(&"\\".repeat(backslashes));
+    out
+}
+
+/// The end of the match of upstream's
+/// `/"(?:( [^"%!^]*+ (?: (?: !LF! | "(?:\^[%!^])?+" ) [^"%!^]*+ )++ ) |
+/// [^"]*+ )"/x` at `start` (a `"`), and its group 1 when it matched.
+fn quoted_segment(s: &[u8], start: usize) -> Option<(usize, Option<(usize, usize)>)> {
+    let n = s.len();
+    let plain = |mut i: usize| {
+        while i < n && !matches!(s[i], b'"' | b'%' | b'!' | b'^') {
+            i += 1;
+        }
+        i
+    };
+    let mut i = plain(start + 1);
+    let mut tokens = 0;
+    loop {
+        if s[i..].starts_with(b"!LF!") {
+            i += 4;
+        } else if s.get(i) == Some(&b'"') {
+            if s.get(i + 1) == Some(&b'^') && matches!(s.get(i + 2), Some(b'%' | b'!' | b'^')) {
+                if s.get(i + 3) != Some(&b'"') {
+                    break;
+                }
+                i += 4;
+            } else if s.get(i + 1) == Some(&b'"') {
+                i += 2;
+            } else {
+                break;
+            }
+        } else {
+            break;
+        }
+        tokens += 1;
+        i = plain(i);
+    }
+    if tokens > 0 && s.get(i) == Some(&b'"') {
+        return Some((i + 1, Some((start + 1, i))));
+    }
+    let close = s[start + 1..].iter().position(|&b| b == b'"')?;
+    Some((start + 1 + close + 1, None))
+}
+
+/// The variable-substitution part of `prepareWindowsCommandLine($cmd,
+/// $env)`: each quoted argument holding `"`, `%`, `!` or a line feed is
+/// moved to an environment variable named `$uid` and a counter, read
+/// back as `!NAME!` by `cmd.exe /V:ON`.
+pub fn substitute_windows_arguments(cmd: &str, env: &mut PhpArray, uid: &str) -> String {
+    let bytes = cmd.as_bytes();
+    let mut out = String::with_capacity(cmd.len());
+    let mut cache: std::collections::HashMap<String, String> = std::collections::HashMap::new();
+    let mut var_count = 0;
+    let mut position = 0;
+    let mut search = 0;
+    while let Some(offset) = bytes[search..].iter().position(|&b| b == b'"') {
+        let start = search + offset;
+        let Some((end, group)) = quoted_segment(bytes, start) else {
+            break;
+        };
+        out.push_str(&cmd[position..start]);
+        let whole = &cmd[start..end];
+        position = end;
+        search = end;
+        let Some((from, to)) = group else {
+            out.push_str(whole);
+            continue;
+        };
+        if let Some(cached) = cache.get(whole) {
+            out.push_str(cached);
+            continue;
+        }
+        let value = cmd[from..to].replace('\0', "?");
+        if !value.contains(['"', '%', '!', '\n']) {
+            out.push('"');
+            out.push_str(&value);
+            out.push('"');
+            continue;
+        }
+        let value = value
+            .replace("!LF!", "\n")
+            .replace("\"^!\"", "!")
+            .replace("\"^%\"", "%")
+            .replace("\"^^\"", "^")
+            .replace("\"\"", "\"");
+        let value = format!("\"{}\"", escape_quotes_for_argv(&value));
+        var_count += 1;
+        let var = format!("{uid}{var_count}");
+        env.insert(Key::from(var.as_str()), Value::string(value));
+        let reference = format!("!{var}!");
+        out.push_str(&reference);
+        cache.insert(whole.to_owned(), reference);
+    }
+    out.push_str(&cmd[position..]);
+    out
+}
+
+/// `$comSpec` of `prepareWindowsCommandLine()`: `cmd.exe` as
+/// `ExecutableFinder` finds it, else in `%SystemRoot%\System32`.
+fn com_spec() -> String {
+    crate::ExecutableFinder::new()
+        .find("cmd.exe", None, &[])
+        .unwrap_or_else(|| {
+            let root = env::getenv("SystemRoot")
+                .filter(|r| !r.is_empty())
+                .map_or_else(
+                    || "C:\\Windows".to_owned(),
+                    |r| String::from_utf8_lossy(&r).into_owned(),
+                );
+            format!("{root}\\System32\\cmd.exe")
+        })
+}
+
+/// `proc_open()`'s command for Windows: `cmd.exe` and its arguments as
+/// they are (`bypass_shell`).
+#[cfg(windows)]
+fn windows_command_for(program: &str, arguments: &str) -> Command {
+    use std::os::windows::process::CommandExt;
+    let mut command = Command::new(program);
+    command.raw_arg(arguments);
+    command
+}
+
+#[cfg(not(windows))]
+fn windows_command_for(program: &str, arguments: &str) -> Command {
+    let mut command = Command::new(program);
+    command.arg(arguments);
+    command
+}
+
+/// The `create_process_group` and `create_new_console` options: a new
+/// process group (Unix: `setpgid()`; Windows: `CREATE_NEW_PROCESS_GROUP`)
+/// and, on Windows, `CREATE_NEW_CONSOLE`.
+#[cfg(unix)]
+#[expect(
+    clippy::fn_params_excessive_bools,
+    reason = "proc_open()'s two options"
+)]
+fn set_process_flags(command: &mut Command, process_group: bool, _new_console: bool) {
+    use std::os::unix::process::CommandExt;
+    if process_group {
+        command.process_group(0);
+    }
+}
+
+#[cfg(windows)]
+#[expect(
+    clippy::fn_params_excessive_bools,
+    reason = "proc_open()'s two options"
+)]
+fn set_process_flags(command: &mut Command, process_group: bool, new_console: bool) {
+    use std::os::windows::process::CommandExt;
+    const CREATE_NEW_CONSOLE: u32 = 0x10;
+    const CREATE_NEW_PROCESS_GROUP: u32 = 0x200;
+    let mut flags = 0;
+    if process_group {
+        flags |= CREATE_NEW_PROCESS_GROUP;
+    }
+    if new_console {
+        flags |= CREATE_NEW_CONSOLE;
+    }
+    command.creation_flags(flags);
+}
+
+#[cfg(not(any(unix, windows)))]
+#[expect(
+    clippy::fn_params_excessive_bools,
+    reason = "proc_open()'s two options"
+)]
+fn set_process_flags(_command: &mut Command, _process_group: bool, _new_console: bool) {}
+
+/// `bin2hex(random_bytes(4))`.
+fn random_uid() -> String {
+    let nanos = SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .map_or(0, |d| d.subsec_nanos());
+    let mixed = nanos ^ std::process::id().rotate_left(16);
+    format!("{mixed:08x}")
 }
 
 /// A PHP value as a string, for an environment variable or a command
@@ -622,11 +889,31 @@ impl Process {
             !state.output_disabled || has_callback,
         );
 
+        // On Windows, environment names compare without case
+        // (array_diff_ukey(..., 'strcasecmp')).
+        let has_key = |env: &PhpArray, key: &Key| {
+            if WINDOWS {
+                let wanted = env::key_bytes(key).to_ascii_lowercase();
+                env.keys()
+                    .any(|k| env::key_bytes(k).to_ascii_lowercase() == wanted)
+            } else {
+                env.contains_key(key)
+            }
+        };
         if !state.env.is_empty() {
-            env.union(&state.env);
+            for (key, value) in state.env.iter() {
+                if !has_key(&env, key) {
+                    env.insert(key.clone(), value.clone());
+                }
+            }
         }
         let mut default_env = default_env();
-        for key in env.keys() {
+        let explicit_keys: Vec<Key> = default_env
+            .keys()
+            .filter(|key| has_key(&env, key))
+            .cloned()
+            .collect();
+        for key in &explicit_keys {
             default_env.remove(key);
         }
         // Vars passed explicitly are not loaded by Dotenv: don't let the
@@ -641,7 +928,15 @@ impl Process {
                 .collect();
             let kept: Vec<&str> = vars
                 .split(',')
-                .filter(|v| !explicit.iter().any(|e| e == v))
+                .filter(|v| {
+                    !explicit.iter().any(|e| {
+                        if WINDOWS {
+                            e.eq_ignore_ascii_case(v)
+                        } else {
+                            e == v
+                        }
+                    })
+                })
                 .collect();
             default_env.insert(dotenv_key, Value::string(kept.join(",")));
         }
@@ -657,6 +952,17 @@ impl Process {
                 }
             },
         };
+
+        // prepareWindowsCommandLine(): cmd.exe runs the command, the
+        // arguments it cannot quote are read from variables added to $env.
+        let windows_command = WINDOWS.then(|| {
+            let line = build_shell_commandline(&commandline);
+            let line = substitute_windows_arguments(&line, &mut env, &random_uid());
+            (
+                com_spec(),
+                format!("/V:ON /E:ON /D /C ({})", line.replace('\n', " ")),
+            )
+        });
 
         let mut env_pairs: Vec<(String, String)> = Vec::new();
         for (key, value) in env.iter() {
@@ -679,6 +985,23 @@ impl Process {
             }
         }
 
+        if WINDOWS {
+            let pairs: Vec<String> = env_pairs.iter().map(|(k, v)| format!("{k}={v}")).collect();
+            let pairs: Vec<&str> = pairs.iter().map(String::as_str).collect();
+            if let Err(error) = Self::validate_windows_env_block_size(&pairs) {
+                state.status = Status::Ready;
+                return Err(error);
+            }
+            // A Windows environment holds one variable per name, case
+            // ignored; the child of proc_open() sees the later one.
+            let mut kept: Vec<(String, String)> = Vec::with_capacity(env_pairs.len());
+            for (name, value) in env_pairs {
+                kept.retain(|(other, _)| !other.eq_ignore_ascii_case(&name));
+                kept.push((name, value));
+            }
+            env_pairs = kept;
+        }
+
         let cwd = state.cwd.clone().unwrap_or_default();
         if !php_value::path::to_path(cwd.as_bytes()).is_some_and(|p| p.is_dir()) {
             state.status = Status::Ready;
@@ -693,37 +1016,45 @@ impl Process {
             .create_process_group
             .as_ref()
             .is_some_and(Value::is_truthy);
+        let new_console = state
+            .options
+            .create_new_console
+            .as_ref()
+            .is_some_and(Value::is_truthy);
         let mut pipes = pipes;
         let spawn =
             |command_line: &Commandline| -> std::io::Result<(Child, Option<std::fs::File>)> {
                 let descriptors = pipes.descriptors()?;
-                let mut command = match command_line {
-                    Commandline::Array(arguments) if ignored.is_empty() => {
-                        let mut command =
-                            Command::new(arguments.first().map_or("", String::as_str));
-                        command.args(arguments.iter().skip(1));
-                        command
-                    }
-                    Commandline::Array(arguments) => {
-                        let mut command = Command::new("/bin/sh");
-                        command
-                            .arg("-c")
-                            .arg(format!("trap '' {}; exec \"$@\"", ignored.join(" ")))
-                            .arg("sh")
-                            .args(arguments);
-                        command
-                    }
-                    Commandline::Shell(line) => {
-                        let mut command = Command::new("/bin/sh");
-                        if ignored.is_empty() {
-                            command.arg("-c").arg(line);
-                        } else {
+                let mut command = match (command_line, &windows_command) {
+                    (_, Some((program, arguments))) => windows_command_for(program, arguments),
+                    (line, None) => match line {
+                        Commandline::Array(arguments) if ignored.is_empty() => {
+                            let mut command =
+                                Command::new(arguments.first().map_or("", String::as_str));
+                            command.args(arguments.iter().skip(1));
+                            command
+                        }
+                        Commandline::Array(arguments) => {
+                            let mut command = Command::new("/bin/sh");
                             command
                                 .arg("-c")
-                                .arg(format!("trap '' {}; {line}", ignored.join(" ")));
+                                .arg(format!("trap '' {}; exec \"$@\"", ignored.join(" ")))
+                                .arg("sh")
+                                .args(arguments);
+                            command
                         }
-                        command
-                    }
+                        Commandline::Shell(line) => {
+                            let mut command = Command::new("/bin/sh");
+                            if ignored.is_empty() {
+                                command.arg("-c").arg(line);
+                            } else {
+                                command
+                                    .arg("-c")
+                                    .arg(format!("trap '' {}; {line}", ignored.join(" ")));
+                            }
+                            command
+                        }
+                    },
                 };
                 command
                     .current_dir(php_value::path::to_path(cwd.as_bytes()).unwrap_or_default())
@@ -732,19 +1063,16 @@ impl Process {
                     .stdin(descriptors.stdin)
                     .stdout(descriptors.stdout)
                     .stderr(descriptors.stderr);
-                if process_group {
-                    use std::os::unix::process::CommandExt;
-                    command.process_group(0);
-                }
+                set_process_flags(&mut command, process_group, new_console);
                 let child = command.spawn()?;
                 Ok((child, descriptors.master))
             };
         let spawned = match spawn(&commandline) {
             Ok(spawned) => Ok(spawned),
             // Ensure array vs string commands behave the same
-            Err(_) if matches!(commandline, Commandline::Array(_)) => spawn(&Commandline::Shell(
-                format!("exec {}", build_shell_commandline(&commandline)),
-            )),
+            Err(_) if !WINDOWS && matches!(commandline, Commandline::Array(_)) => spawn(
+                &Commandline::Shell(format!("exec {}", build_shell_commandline(&commandline))),
+            ),
             Err(error) => Err(error),
         };
         let (mut child, master) = match spawned {
@@ -1238,6 +1566,11 @@ impl Process {
 
     /// `setTty($tty)`.
     pub fn set_tty(&self, tty: bool) -> Result<&Self> {
+        if WINDOWS && tty {
+            return Err(Error::runtime(
+                "TTY mode is not supported on Windows platform.",
+            ));
+        }
         if tty && !Self::is_tty_supported() {
             return Err(Error::runtime(
                 "TTY mode requires /dev/tty to be read/writable.",
@@ -1411,7 +1744,8 @@ impl Process {
     /// writable.
     pub fn is_tty_supported() -> bool {
         use std::io::IsTerminal;
-        std::io::stdout().is_terminal()
+        !WINDOWS
+            && std::io::stdout().is_terminal()
             && std::fs::OpenOptions::new()
                 .write(true)
                 .open("/dev/tty")
@@ -1522,7 +1856,18 @@ impl Process {
             }
             return Ok(false);
         };
-        if !send_signal(pid, signal) {
+        if WINDOWS {
+            let (ok, output) = taskkill(pid);
+            if !ok && self.is_running() {
+                if throw_exception {
+                    return Err(Error::runtime(format!(
+                        "Unable to kill the process ({}).",
+                        output.join(" ")
+                    )));
+                }
+                return Ok(false);
+            }
+        } else if !send_signal(pid, signal) {
             if throw_exception {
                 return Err(Error::runtime(format!(
                     "Error while sending signal \"{signal}\"."
@@ -1630,8 +1975,14 @@ impl State {
                 ..ProcessInformation::default()
             },
             Ok(Some(status)) => {
-                use std::os::unix::process::ExitStatusExt;
-                match (status.code(), status.signal()) {
+                #[cfg(unix)]
+                let signal = {
+                    use std::os::unix::process::ExitStatusExt;
+                    status.signal()
+                };
+                #[cfg(not(unix))]
+                let signal: Option<i32> = None;
+                match (status.code(), signal) {
                     (Some(code), _) => ProcessInformation {
                         pid,
                         exitcode: i64::from(code),
@@ -1698,15 +2049,28 @@ fn validate_timeout(timeout: Option<f64>) -> Result<Option<f64>> {
     }
 }
 
-/// `buildShellCommandline($commandline)` on Unix.
+/// `buildShellCommandline($commandline)`. On Windows the executable of
+/// an array command without a path is looked up with `ExecutableFinder`
+/// (not in the current directory, which could be untrusted).
 fn build_shell_commandline(commandline: &Commandline) -> String {
     match commandline {
         Commandline::Shell(command) => command.clone(),
-        Commandline::Array(arguments) => arguments
-            .iter()
-            .map(|a| escape_argument(a))
-            .collect::<Vec<_>>()
-            .join(" "),
+        Commandline::Array(arguments) => {
+            let mut arguments = arguments.clone();
+            if WINDOWS
+                && let Some(first) = arguments.first_mut()
+                && !first.is_empty()
+                && !first.contains([':', '/', '\\'])
+                && let Some(found) = crate::ExecutableFinder::new().find(first, None, &[])
+            {
+                *first = found;
+            }
+            arguments
+                .iter()
+                .map(|a| escape_argument(a))
+                .collect::<Vec<_>>()
+                .join(" ")
+        }
     }
 }
 
