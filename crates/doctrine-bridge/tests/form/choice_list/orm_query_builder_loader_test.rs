@@ -1,94 +1,18 @@
 //! Port of Symfony\Bridge\Doctrine\Tests\Form\ChoiceList\ORMQueryBuilderLoaderTest.
 //!
-//! Upstream mocks the builder's `getQuery()` and checks the one
-//! `setParameter()` call; here a [`RecordingQuery`] stands in for the
-//! query through `OrmQueryBuilderLoader::with_get_query`. `testFilterUid`
-//! and `testUidThrowProperException` need symfony/uid's Doctrine types
-//! (not ported): they stay pending.
+//! The mocked builder is in `orm_query_builder_loader_mock.rs`;
+//! `testFilterUid` and `testUidThrowProperException` need the bridge's uid
+//! DBAL types, so they are in `orm_query_builder_loader_uid_test.rs` (the
+//! `uid` test binary).
 //!
 //! Upstream: symfony/doctrine-bridge Tests/Form/ChoiceList/ORMQueryBuilderLoaderTest.php
 
-use std::sync::{Arc, Mutex};
-
-use php_value::{PhpArray, Thrown, Value, php_array};
+use php_value::php_array;
 use php2rust_doctrine_dbal::ArrayParameterType;
-use php2rust_doctrine_orm::entity_manager_interface::EntityManagerInterface;
-use php2rust_doctrine_orm::query_builder::QueryBuilder;
 use rstest::rstest;
-use symfony_doctrine_bridge::form::choice_list::{
-    EntityLoaderInterface, EntityQuery, OrmQueryBuilderLoader,
-};
 
-use crate::doctrine_test_helper::{FIXTURES, create_test_entity_manager};
-
-type SetParameterCall = (String, PhpArray, ArrayParameterType);
-
-/// The recorded calls of the mocked query and builder.
-#[derive(Default)]
-struct Calls {
-    get_query: usize,
-    set_parameter: Vec<SetParameterCall>,
-}
-
-/// The mocked query: `getResult()` gives `[]`.
-struct RecordingQuery(Arc<Mutex<Calls>>);
-
-impl EntityQuery for RecordingQuery {
-    fn set_parameter(
-        &self,
-        key: &str,
-        value: PhpArray,
-        r#type: ArrayParameterType,
-    ) -> Result<(), Thrown> {
-        self.0
-            .lock()
-            .unwrap()
-            .set_parameter
-            .push((key.to_owned(), value, r#type));
-        Ok(())
-    }
-
-    fn execute(&self) -> Result<Value, Thrown> {
-        Ok(Value::from(PhpArray::new()))
-    }
-
-    fn get_result(&self) -> Result<Value, Thrown> {
-        Ok(Value::from(PhpArray::new()))
-    }
-}
-
-/// `$qb->select('e')->from($classname, 'e')` on a mocked builder, and the
-/// loader over it.
-fn loader(class: &str) -> (OrmQueryBuilderLoader, Arc<Mutex<Calls>>) {
-    let em: Arc<dyn EntityManagerInterface> = create_test_entity_manager(None);
-    let class = class.to_owned();
-    let calls = Arc::new(Mutex::new(Calls::default()));
-    let recorded = Arc::clone(&calls);
-    let loader = OrmQueryBuilderLoader::with_get_query(
-        Arc::new(move || {
-            let mut qb: QueryBuilder = em.create_query_builder();
-            qb.select(vec![Value::from("e")])?.from(&class, "e", None)?;
-            Ok(qb)
-        }),
-        Arc::new(move |_qb: &QueryBuilder| {
-            recorded.lock().unwrap().get_query += 1;
-            Ok(Box::new(RecordingQuery(Arc::clone(&recorded))) as Box<dyn EntityQuery>)
-        }),
-    );
-    (loader, calls)
-}
-
-#[expect(
-    clippy::needless_pass_by_value,
-    reason = "the cases build the values inline"
-)]
-fn check(class: &str, identifier: &str, values: PhpArray, expected: SetParameterCall) {
-    let (loader, calls) = loader(class);
-    loader.get_entities_by_ids(identifier, &values).unwrap();
-    let calls = calls.lock().unwrap();
-    assert_eq!(1, calls.get_query);
-    assert_eq!(vec![expected], calls.set_parameter);
-}
+use super::orm_query_builder_loader_mock::check;
+use crate::doctrine_test_helper::FIXTURES;
 
 /// `checkIdentifierType($classname, $expectedType)`.
 fn check_identifier_type(classname: &str, expected_type: ArrayParameterType) {

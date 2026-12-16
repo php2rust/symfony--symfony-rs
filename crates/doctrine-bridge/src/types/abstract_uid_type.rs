@@ -10,12 +10,14 @@
 //!
 //! Upstream: symfony/doctrine-bridge Types/AbstractUidType.php
 
-use std::sync::Arc;
+use std::collections::HashSet;
+use std::sync::{Arc, OnceLock, PoisonError, RwLock};
 
 use php_value::{PhpArray, PhpString, Thrown, Value, php_array};
 use php2rust_doctrine_dbal::exception::Exception;
 use php2rust_doctrine_dbal::platforms::AbstractPlatform;
 use php2rust_doctrine_dbal::types::{ConversionError, ConversionException, Type};
+use symfony_uid::uuid::Static;
 use symfony_uid::value::{Uid, UidValue};
 use symfony_uid::{Error as UidError, Ulid, Uuid};
 
@@ -29,6 +31,8 @@ pub enum UidClass {
     Uuid,
     /// `Ulid::class`.
     Ulid,
+    /// A subclass of `Uuid` (a test's `CustomUuidId`), by its class name.
+    UuidSubclass(&'static str),
 }
 
 impl UidClass {
@@ -37,6 +41,9 @@ impl UidClass {
         Ok(match self {
             Self::Uuid => Uid::Uuid(Uuid::from_string(value)?),
             Self::Ulid => Uid::Ulid(Ulid::from_string(value)?),
+            Self::UuidSubclass(class) => {
+                Uid::Uuid(Uuid::from_string_as(Static::Subclass(class), value)?)
+            }
         })
     }
 }
@@ -204,6 +211,35 @@ fn thrown(error: &Exception) -> ConversionError {
 /// A uid exception other than `InvalidArgumentException`, thrown.
 fn uid_thrown(error: &UidError) -> Thrown {
     Thrown::new(error.class().name(), error.message(), 0)
+}
+
+/// The `AbstractUidType` subclasses besides `UuidType` and `UlidType`.
+fn subclasses() -> &'static RwLock<HashSet<&'static str>> {
+    static SUBCLASSES: OnceLock<RwLock<HashSet<&'static str>>> = OnceLock::new();
+    SUBCLASSES.get_or_init(RwLock::default)
+}
+
+/// Declares `class` as a subclass of `AbstractUidType`, as a PHP
+/// `class ... extends AbstractUidType` does.
+pub fn declare_subclass(class: &'static str) {
+    subclasses()
+        .write()
+        .unwrap_or_else(PoisonError::into_inner)
+        .insert(class);
+}
+
+/// `is_subclass_of($class, AbstractUidType::class)`.
+#[must_use]
+pub fn is_subclass(class: &str) -> bool {
+    let class = class.trim_start_matches('\\');
+    [super::uuid_type::CLASS, super::ulid_type::CLASS]
+        .iter()
+        .any(|known| known.eq_ignore_ascii_case(class))
+        || subclasses()
+            .read()
+            .unwrap_or_else(PoisonError::into_inner)
+            .iter()
+            .any(|known| known.eq_ignore_ascii_case(class))
 }
 
 /// The DBAL `Type` of a uid type: the conversions above, under `class`.
