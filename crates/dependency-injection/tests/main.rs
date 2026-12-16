@@ -74,6 +74,7 @@ mod inline_service_definitions_pass_test;
 mod integration_test;
 mod invalid_parameter_type_exception_test;
 mod kernel_file_locator_test;
+mod lazy_closure_test;
 mod loader_resolver_test;
 mod merge_extension_configuration_pass_test;
 mod parameter_bag_test;
