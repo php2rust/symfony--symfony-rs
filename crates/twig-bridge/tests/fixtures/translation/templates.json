@@ -1,0 +1,117 @@
+[
+  {
+    "index": "{% trans %}Percent: %value%%% (%msg%){% endtrans %}"
+  },
+  {
+    "index": "{% trans %}Hello{% endtrans %}"
+  },
+  {
+    "index": "{% trans %}%name%{% endtrans %}"
+  },
+  {
+    "index": "{% trans from elsewhere %}Hello{% endtrans %}"
+  },
+  {
+    "index": "{% trans %}Hello %name%{% endtrans %}"
+  },
+  {
+    "index": "{% trans with { '%name%': 'Symfony' } %}Hello %name%{% endtrans %}"
+  },
+  {
+    "index": "{% set vars = { '%name%': 'Symfony' } %}{% trans with vars %}Hello %name%{% endtrans %}"
+  },
+  {
+    "index": "{% trans into \"fr\"%}Hello{% endtrans %}"
+  },
+  {
+    "index": "{% trans from \"messages\" %}{0} There is no apples|{1} There is one apple|]1,Inf] There is %count% apples{% endtrans %}"
+  },
+  {
+    "index": "{% trans %}{0} There is no apples|{1} There is one apple|]1,Inf] There is %count% apples{% endtrans %}"
+  },
+  {
+    "index": "{% trans %}{0} There is no apples|{1} There is one apple|]1,Inf] There is %count% apples (%name%){% endtrans %}"
+  },
+  {
+    "index": "{% trans with { '%name%': 'Symfony' } %}{0} There is no apples|{1} There is one apple|]1,Inf] There is %count% apples (%name%){% endtrans %}"
+  },
+  {
+    "index": "{% trans into \"fr\"%}{0} There is no apples|{1} There is one apple|]1,Inf] There is %count% apples{% endtrans %}"
+  },
+  {
+    "index": "{% trans count 5 into \"fr\"%}{0} There is no apples|{1} There is one apple|]1,Inf] There is %count% apples{% endtrans %}"
+  },
+  {
+    "index": "{{ \"Hello\"|trans }}"
+  },
+  {
+    "index": "{{ name|trans }}"
+  },
+  {
+    "index": "{{ hello|trans({ '%name%': 'Symfony' }) }}"
+  },
+  {
+    "index": "{% set vars = { '%name%': 'Symfony' } %}{{ hello|trans(vars) }}"
+  },
+  {
+    "index": "{{ \"Hello\"|trans({}, \"messages\", \"fr\") }}"
+  },
+  {
+    "index": "{{ \"{0} There is no apples|{1} There is one apple|]1,Inf] There is %count% apples\"|trans(count=count) }}"
+  },
+  {
+    "index": "{{ text|trans(count=5, arguments={'%name%': 'Symfony'}) }}"
+  },
+  {
+    "index": "{{ \"{0} There is no apples|{1} There is one apple|]1,Inf] There is %count% apples\"|trans({}, \"messages\", \"fr\", count) }}"
+  },
+  {
+    "index": "{{ null|trans }}"
+  },
+  {
+    "index": "{{ foo|trans }}"
+  },
+  {
+    "index": "{{ t(\"\")|trans }}"
+  },
+  {
+    "index": "{{ t(\"Hello\")|trans }}"
+  },
+  {
+    "index": "{{ t(name)|trans }}"
+  },
+  {
+    "index": "{{ t(hello, { '%name%': 'Symfony' })|trans }}"
+  },
+  {
+    "index": "{% set vars = { '%name%': 'Symfony' } %}{{ t(hello, vars)|trans }}"
+  },
+  {
+    "index": "{{ t(\"Hello\")|trans(\"fr\") }}"
+  },
+  {
+    "index": "{{ t(\"Hello\")|trans(locale=\"fr\") }}"
+  },
+  {
+    "index": "{{ t(\"Hello\", {}, \"messages\")|trans(locale=\"fr\") }}"
+  },
+  {
+    "index": "{{ t(\"{0} There is no apples|{1} There is one apple|]1,Inf] There is %count% apples\", {'%count%': count})|trans }}"
+  },
+  {
+    "index": "\n                {%- extends \"base\" %}\n\n                {%- trans_default_domain \"foo\" %}\n\n                {%- block content %}\n                    {%- trans %}foo{% endtrans %}\n                    {%- trans from \"custom\" %}foo{% endtrans %}\n                    {{- \"foo\"|trans }}\n                    {{- \"foo\"|trans({}, \"custom\") }}\n                    {{- \"foo\"|trans(count=1) }}\n                    {{- \"foo\"|trans({\"%count%\":1}, \"custom\") }}\n                {% endblock %}\n            ",
+    "base": "\n                {%- block content \"\" %}\n            "
+  },
+  {
+    "index": "\n                {%- trans_default_domain \"foo\" %}\n\n                {%- block content %}\n                    {{- \"foo\"|trans(arguments = {}, domain = \"custom\") }}\n                    {{- \"foo\"|trans(count = 1) }}\n                    {{- \"foo\"|trans(count = 1, arguments = {}, domain = \"custom\") }}\n                    {{- \"foo\"|trans({}, domain = \"custom\") }}\n                    {{- \"foo\"|trans({}, \"custom\", locale = \"fr\") }}\n                    {{- \"foo\"|trans(arguments = {\"%count%\":1}, domain = \"custom\") }}\n                    {{- \"foo\"|trans({\"%count%\":1}, \"custom\", locale = \"fr\") }}\n                {% endblock %}\n            ",
+    "base": "\n                {%- block content \"\" %}\n            "
+  },
+  {
+    "index": "\n                {%- extends \"base\" %}\n\n                {%- trans_default_domain custom_domain %}\n\n                {%- block content %}\n                    {{- \"foo\"|trans }}\n                {%- endblock %}\n            ",
+    "base": "\n                {%- block content \"\" %}\n            "
+  },
+  {
+    "index": "\n                {%- extends \"base\" %}\n\n                {%- trans_default_domain foo_domain %}\n\n                {%- block content %}\n                    {{- \"foo\"|trans }}\n                {%- endblock %}\n            ",
+    "base": "\n                {%- trans_default_domain custom_domain %}\n\n                {{- \"foo\"|trans }}\n                {%- block content \"\" %}\n                {{- \"foo\"|trans }}\n            "
+  }
+]

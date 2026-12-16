@@ -5145,6 +5145,7 @@ dependencies = [
  "symfony-translation-contracts",
  "symfony-type-info",
  "symfony-yaml",
+ "twox-hash",
 ]
 
 [[package]]

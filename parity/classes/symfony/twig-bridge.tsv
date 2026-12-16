@@ -40,18 +40,18 @@ Node/FormThemeNode.php	FormThemeNode	27	ported	crates/twig-bridge/src/extension/
 Node/RenderBlockNode.php	RenderBlockNode	21	ported	crates/twig-bridge/src/extension/form_extension/definition.rs
 Node/SearchAndRenderBlockNode.php	SearchAndRenderBlockNode	71	ported	crates/twig-bridge/src/extension/form_extension/definition.rs
 Node/StopwatchNode.php	StopwatchNode	32	pending	
-Node/TransDefaultDomainNode.php	TransDefaultDomainNode	16	pending	
-Node/TransNode.php	TransNode	101	pending	
-NodeVisitor/Scope.php	Scope	47	pending	
-NodeVisitor/TranslationDefaultDomainNodeVisitor.php	TranslationDefaultDomainNodeVisitor	91	pending	
-NodeVisitor/TranslationNodeVisitor.php	TranslationNodeVisitor	152	pending	
+Node/TransDefaultDomainNode.php	TransDefaultDomainNode	16	ported	crates/twig-bridge/src/extension/translation_extension/definition.rs
+Node/TransNode.php	TransNode	101	ported	crates/twig-bridge/src/extension/translation_extension/definition.rs
+NodeVisitor/Scope.php	Scope	47	ported	crates/twig-bridge/src/extension/translation_extension/definition.rs
+NodeVisitor/TranslationDefaultDomainNodeVisitor.php	TranslationDefaultDomainNodeVisitor	91	ported	crates/twig-bridge/src/extension/translation_extension/definition.rs
+NodeVisitor/TranslationNodeVisitor.php	TranslationNodeVisitor	152	ported	crates/twig-bridge/src/extension/translation_extension/definition.rs
 Test/FormLayoutTestCase.php	FormLayoutTestCase	109	ported	crates/twig-bridge/tests/form/form_layout_test_case.rs
 Test/Traits/RuntimeLoaderProvider.php	RuntimeLoaderProvider	14	pending	
 TokenParser/DumpTokenParser.php	DumpTokenParser	34	pending	
 TokenParser/FormThemeTokenParser.php	FormThemeTokenParser	34	ported	crates/twig-bridge/src/extension/form_extension/definition.rs
 TokenParser/StopwatchTokenParser.php	StopwatchTokenParser	34	pending	
-TokenParser/TransDefaultDomainTokenParser.php	TransDefaultDomainTokenParser	18	pending	
-TokenParser/TransTokenParser.php	TransTokenParser	56	pending	
+TokenParser/TransDefaultDomainTokenParser.php	TransDefaultDomainTokenParser	18	ported	crates/twig-bridge/src/extension/translation_extension/definition.rs
+TokenParser/TransTokenParser.php	TransTokenParser	56	ported	crates/twig-bridge/src/extension/translation_extension/definition.rs
 Translation/TwigExtractor.php	TwigExtractor	50	pending	
 UndefinedCallableHandler.php	UndefinedCallableHandler	103	ported	crates/twig-bridge/src/undefined_callable_handler.rs crates/twig-bridge/tests/handler_profiler_recorded.rs
 Validator/Constraints/Twig.php	Twig	20	pending	

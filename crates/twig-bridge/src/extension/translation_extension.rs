@@ -1,7 +1,8 @@
 //! Port of Symfony\Bridge\Twig\Extension\TranslationExtension.php: the
-//! `trans` filter and the `t()` function. Its `trans` and
-//! `trans_default_domain` tags and node visitors are not ported yet: a
-//! template that uses them does not compile.
+//! `trans` filter, the `t()` function, the `trans` and
+//! `trans_default_domain` tags and the node visitors (their compile-time
+//! part is [`definition`]); [`trans_node`] is what a compiled `trans` tag
+//! calls.
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
@@ -11,16 +12,24 @@ pub mod definition;
 
 use std::any::Any;
 use std::fmt;
+#[expect(
+    clippy::disallowed_types,
+    reason = "twig's Extension trait shares token parsers (Rc)"
+)]
+use std::rc::Rc;
 use std::sync::{Arc, OnceLock};
 
-use definition::{CREATE_TRANSLATABLE, TRANS};
+use definition::{CREATE_TRANSLATABLE, TRANS, TranslationNodeVisitor};
 use php_value::{PhpArray, PhpString, Value};
 use symfony_translation::translatable_message::TranslatableMessage;
 use symfony_translation_contracts::{TranslatableInterface, TranslatorInterface, TranslatorTrait};
-use twig::TwigCallable;
+use twig::compiler::Compiler;
 use twig::error::Error;
 use twig::extension::Extension;
+use twig::node_visitor::NodeVisitor;
 use twig::runtime::{Call, R};
+use twig::token_parser::TokenParser;
+use twig::{Environment, Node, TwigCallable};
 
 use crate::php;
 
@@ -29,6 +38,7 @@ const TRANSLATABLE_INTERFACE: &str = "Symfony\\Contracts\\Translation\\Translata
 /// `TranslationExtension`.
 pub struct TranslationExtension {
     translator: OnceLock<Arc<dyn TranslatorInterface>>,
+    translation_node_visitor: TranslationNodeVisitor,
 }
 
 impl fmt::Debug for TranslationExtension {
@@ -49,7 +59,17 @@ impl TranslationExtension {
         if let Some(translator) = translator {
             let _ = cell.set(translator);
         }
-        Self { translator: cell }
+        Self {
+            translator: cell,
+            translation_node_visitor: TranslationNodeVisitor::default(),
+        }
+    }
+
+    /// `getTranslationNodeVisitor()`: the visitor the extractor enables
+    /// (shared with the parsers of the environment).
+    #[must_use]
+    pub fn get_translation_node_visitor(&self) -> &TranslationNodeVisitor {
+        &self.translation_node_visitor
     }
 
     /// `getTranslator()`: the translator given, else one that uses
@@ -148,16 +168,32 @@ impl Extension for TranslationExtension {
         definition::filters()
     }
 
+    #[expect(
+        clippy::disallowed_types,
+        reason = "twig's Extension trait shares token parsers (Rc)"
+    )]
+    fn token_parsers(&self) -> Vec<Rc<dyn TokenParser>> {
+        definition::token_parsers()
+    }
+
+    fn node_visitors(&self) -> Vec<Box<dyn NodeVisitor>> {
+        definition::node_visitors(&self.translation_node_visitor)
+    }
+
+    fn compile_statement(&self, compiler: &mut Compiler<'_>, node: &Node) -> Result<(), Error> {
+        definition::compile_statement(compiler, node)
+    }
+
     fn as_any(&self) -> Option<&dyn Any> {
         Some(self)
     }
 }
 
 fn with_extension<T>(
-    call: &Call<'_>,
+    env: &Environment,
     f: impl FnOnce(&TranslationExtension) -> Result<T, Error>,
 ) -> Result<T, Error> {
-    let extension = call.env.extension(TranslationExtension::CLASS)?;
+    let extension = env.extension(TranslationExtension::CLASS)?;
     let extension = extension
         .as_any()
         .and_then(|any| any.downcast_ref::<TranslationExtension>())
@@ -201,7 +237,7 @@ pub fn trans(call: &Call<'_>, arguments: Vec<Value>) -> R {
         None | Some(Value::Null) => None,
         Some(value) => Some(php::int(value, TRANS, 5, "count")?),
     };
-    with_extension(call, |extension| {
+    with_extension(call.env, |extension| {
         extension
             .trans(
                 &message,
@@ -231,9 +267,82 @@ pub fn t(call: &Call<'_>, arguments: Vec<Value>) -> R {
         Some(value) => php::array(value, CREATE_TRANSLATABLE, 2, "parameters")?,
     };
     let domain = nullable_string(arguments.get(2), CREATE_TRANSLATABLE, 3, "domain")?;
-    with_extension(call, |extension| {
+    with_extension(call.env, |extension| {
         Ok(extension
             .create_translatable(message, parameters, domain.as_deref())
             .value())
     })
+}
+
+/// `array_merge($defaults, $vars)`: a string key of `$vars` replaces the
+/// same key; integer keys are renumbered.
+fn array_merge(defaults: &Value, vars: &Value) -> Result<PhpArray, Error> {
+    let mut merged = PhpArray::new();
+    for (position, array) in [(1, defaults), (2, vars)] {
+        let Value::Array(array) = array else {
+            return Err(Error::exception(
+                "TypeError",
+                format!(
+                    "array_merge(): Argument #{position} must be of type array, {} given",
+                    array.debug_type()
+                ),
+            ));
+        };
+        for (key, value) in array.iter() {
+            match key {
+                php_value::Key::Int(_) => {
+                    let _ = merged.push(value.clone());
+                }
+                php_value::Key::Str(_) => merged.insert(key.clone(), value.clone()),
+            }
+        }
+    }
+    Ok(merged)
+}
+
+/// What a `trans` tag compiles to (`TransNode::compile()`): `yield
+/// $this->env->getExtension(TranslationExtension::class)->trans($message,
+/// array_merge($defaults, $vars), $domain, $locale, $count)`, written to
+/// `out`.
+///
+/// # Errors
+///
+/// `array_merge()`'s `TypeError`, `trans()`'s argument `TypeError`s and
+/// what the translator throws.
+#[expect(
+    clippy::too_many_arguments,
+    clippy::needless_pass_by_value,
+    reason = "the signature compiled templates call: TransNode's arguments"
+)]
+pub fn trans_node(
+    env: &Environment,
+    out: &mut Vec<u8>,
+    message: Value,
+    defaults: Value,
+    vars: Option<Value>,
+    domain: Value,
+    locale: Value,
+    count: Value,
+) -> Result<(), Error> {
+    let arguments = match &vars {
+        Some(vars) => Value::Array(array_merge(&defaults, vars)?),
+        None => defaults,
+    };
+    let domain = nullable_string(Some(&domain), TRANS, 3, "domain")?;
+    let locale = nullable_string(Some(&locale), TRANS, 4, "locale")?;
+    let count = match count {
+        Value::Null => None,
+        value => Some(php::int(&value, TRANS, 5, "count")?),
+    };
+    let translated = with_extension(env, |extension| {
+        extension.trans(
+            &message,
+            &arguments,
+            domain.as_deref(),
+            locale.as_deref(),
+            count,
+        )
+    })?;
+    out.extend_from_slice(translated.as_bytes());
+    Ok(())
 }
