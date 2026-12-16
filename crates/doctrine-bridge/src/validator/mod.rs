@@ -1,8 +1,10 @@
 //! Port of the validator parts of symfony/doctrine-bridge: the object
-//! initializer and the auto-mapping metadata loader.
+//! initializer, the auto-mapping metadata loader and the `UniqueEntity`
+//! constraint.
 //!
 //! Upstream: none
 
+pub mod constraints;
 pub mod doctrine_initializer;
 pub mod doctrine_loader;
 

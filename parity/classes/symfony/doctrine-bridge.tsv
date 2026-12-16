@@ -56,7 +56,7 @@ Types/DayPointType.php	DayPointType	20	pending
 Types/TimePointType.php	TimePointType	20	pending	
 Types/UlidType.php	UlidType	14	ported	crates/doctrine-bridge/src/types/ulid_type.rs
 Types/UuidType.php	UuidType	14	ported	crates/doctrine-bridge/src/types/uuid_type.rs
-Validator/Constraints/UniqueEntity.php	UniqueEntity	53	pending	
-Validator/Constraints/UniqueEntityValidator.php	UniqueEntityValidator	211	pending	
+Validator/Constraints/UniqueEntity.php	UniqueEntity	53	ported	crates/doctrine-bridge/src/validator/constraints/unique_entity.rs
+Validator/Constraints/UniqueEntityValidator.php	UniqueEntityValidator	211	ported	crates/doctrine-bridge/src/validator/constraints/unique_entity_validator.rs
 Validator/DoctrineInitializer.php	DoctrineInitializer	14	ported	crates/doctrine-bridge/src/validator/doctrine_initializer.rs
 Validator/DoctrineLoader.php	DoctrineLoader	98	ported	crates/doctrine-bridge/src/validator/doctrine_loader.rs

@@ -18,3 +18,4 @@ mod form;
 mod id_generator;
 mod mocks;
 mod types;
+mod validator;
