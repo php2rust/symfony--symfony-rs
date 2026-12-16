@@ -27,6 +27,7 @@ pub mod marking;
 pub mod marking_store;
 pub mod metadata;
 mod php;
+pub mod php_object;
 pub mod registry;
 pub mod support_strategy;
 pub mod transition;

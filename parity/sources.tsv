@@ -4989,6 +4989,9 @@ crates/twig-bridge/src/extension/routing_extension.rs	symfony/twig-bridge	Extens
 crates/twig-bridge/src/extension/security_extension.rs	symfony/twig-bridge	Extension/SecurityExtension.php	934f61e24587a2028ea920b651257faf293ccb11
 crates/twig-bridge/src/extension/serializer_extension.rs	symfony/twig-bridge	Extension/SerializerExtension.php	934f61e24587a2028ea920b651257faf293ccb11
 crates/twig-bridge/src/extension/serializer_extension.rs	symfony/twig-bridge	Extension/SerializerRuntime.php	934f61e24587a2028ea920b651257faf293ccb11
+crates/twig-bridge/src/extension/stopwatch_extension.rs	symfony/twig-bridge	Extension/StopwatchExtension.php	934f61e24587a2028ea920b651257faf293ccb11
+crates/twig-bridge/src/extension/stopwatch_extension/definition.rs	symfony/twig-bridge	TokenParser/StopwatchTokenParser.php	934f61e24587a2028ea920b651257faf293ccb11
+crates/twig-bridge/src/extension/stopwatch_extension/definition.rs	symfony/twig-bridge	Node/StopwatchNode.php	934f61e24587a2028ea920b651257faf293ccb11
 crates/twig-bridge/src/extension/translation_extension.rs	symfony/twig-bridge	Extension/TranslationExtension.php	934f61e24587a2028ea920b651257faf293ccb11
 crates/twig-bridge/src/extension/translation_extension/definition.rs	symfony/twig-bridge	Extension/TranslationExtension.php	934f61e24587a2028ea920b651257faf293ccb11
 crates/twig-bridge/src/extension/translation_extension/definition.rs	symfony/twig-bridge	Node/TransNode.php	934f61e24587a2028ea920b651257faf293ccb11
@@ -4998,6 +5001,8 @@ crates/twig-bridge/src/extension/translation_extension/definition.rs	symfony/twi
 crates/twig-bridge/src/extension/translation_extension/definition.rs	symfony/twig-bridge	NodeVisitor/TranslationNodeVisitor.php	934f61e24587a2028ea920b651257faf293ccb11
 crates/twig-bridge/src/extension/translation_extension/definition.rs	symfony/twig-bridge	NodeVisitor/TranslationDefaultDomainNodeVisitor.php	934f61e24587a2028ea920b651257faf293ccb11
 crates/twig-bridge/src/extension/translation_extension/definition.rs	symfony/twig-bridge	NodeVisitor/Scope.php	934f61e24587a2028ea920b651257faf293ccb11
+crates/twig-bridge/src/extension/web_link_extension.rs	symfony/twig-bridge	Extension/WebLinkExtension.php	934f61e24587a2028ea920b651257faf293ccb11
+crates/twig-bridge/src/extension/workflow_extension.rs	symfony/twig-bridge	Extension/WorkflowExtension.php	934f61e24587a2028ea920b651257faf293ccb11
 crates/twig-bridge/src/extension/yaml_extension.rs	symfony/twig-bridge	Extension/YamlExtension.php	934f61e24587a2028ea920b651257faf293ccb11
 crates/twig-bridge/src/form/twig_renderer_engine.rs	symfony/twig-bridge	Form/TwigRendererEngine.php	934f61e24587a2028ea920b651257faf293ccb11
 crates/twig-bridge/src/mime/body_renderer.rs	symfony/twig-bridge	Mime/BodyRenderer.php	934f61e24587a2028ea920b651257faf293ccb11
@@ -5048,8 +5053,11 @@ crates/twig-bridge/tests/node_visitor/translation_node_visitor_test.rs	symfony/t
 crates/twig-bridge/tests/routing_extension_test.rs	symfony/twig-bridge	Tests/Extension/RoutingExtensionTest.php	934f61e24587a2028ea920b651257faf293ccb11
 crates/twig-bridge/tests/security_extension_test.rs	symfony/twig-bridge	Tests/Extension/SecurityExtensionTest.php	934f61e24587a2028ea920b651257faf293ccb11
 crates/twig-bridge/tests/serializer_extension_test.rs	symfony/twig-bridge	Tests/Extension/SerializerExtensionTest.php	934f61e24587a2028ea920b651257faf293ccb11
+crates/twig-bridge/tests/stopwatch_extension_test.rs	symfony/twig-bridge	Tests/Extension/StopwatchExtensionTest.php	934f61e24587a2028ea920b651257faf293ccb11
 crates/twig-bridge/tests/token_parser/form_theme_token_parser_test.rs	symfony/twig-bridge	Tests/TokenParser/FormThemeTokenParserTest.php	934f61e24587a2028ea920b651257faf293ccb11
 crates/twig-bridge/tests/translation_extension_test.rs	symfony/twig-bridge	Tests/Extension/TranslationExtensionTest.php	934f61e24587a2028ea920b651257faf293ccb11
+crates/twig-bridge/tests/web_link_extension_test.rs	symfony/twig-bridge	Tests/Extension/WebLinkExtensionTest.php	934f61e24587a2028ea920b651257faf293ccb11
+crates/twig-bridge/tests/workflow_extension_test.rs	symfony/twig-bridge	Tests/Extension/WorkflowExtensionTest.php	934f61e24587a2028ea920b651257faf293ccb11
 crates/twig-bundle/src/cache_warmer/template_cache_warmer.rs	symfony/twig-bundle	CacheWarmer/TemplateCacheWarmer.php	127b678d3c8afc3639eea44a212d7db565a45509
 crates/twig-bundle/src/dependency_injection/compiler/attribute_extension_pass.rs	symfony/twig-bundle	DependencyInjection/Compiler/AttributeExtensionPass.php	127b678d3c8afc3639eea44a212d7db565a45509
 crates/twig-bundle/src/dependency_injection/compiler/extension_pass.rs	symfony/twig-bundle	DependencyInjection/Compiler/ExtensionPass.php	127b678d3c8afc3639eea44a212d7db565a45509
