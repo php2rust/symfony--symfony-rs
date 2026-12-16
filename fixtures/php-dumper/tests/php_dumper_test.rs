@@ -981,3 +981,31 @@ fn testEnvParameter() {
             .identical(&container.get_parameter("db_dsn").unwrap())
     );
 }
+
+#[test]
+fn testLazyArgumentProvideGenerator() {
+    let container = lazy_argument_provide_generator::container(registry()).unwrap();
+    let lazy_context = get(&container, "lazy_context").unwrap();
+
+    let lazy_values = property(&lazy_context, "lazyValues");
+    let lazy_empty_values = property(&lazy_context, "lazyEmptyValues");
+    let generator = downcast::<RewindableGenerator>(&lazy_values).expect("a RewindableGenerator");
+    let empty = downcast::<RewindableGenerator>(&lazy_empty_values).expect("a RewindableGenerator");
+    assert_eq!(2, generator.count().unwrap());
+    assert_eq!(0, empty.count().unwrap());
+
+    let items: Vec<(Value, Value)> = generator.get_iterator().collect::<Result<_>>().unwrap();
+    assert_eq!(2, items.len());
+    assert_eq!(Value::from("k1"), items[0].0);
+    assert_eq!(Some("stdClass"), items[0].1.as_object().map(|o| o.class()));
+    assert_eq!(Value::from("k2"), items[1].0);
+    assert_eq!(
+        Some("Symfony_DI_PhpDumper_Test_Lazy_Argument_Provide_Generator"),
+        items[1].1.as_object().map(|o| o.class())
+    );
+
+    assert_eq!(
+        PhpArray::new(),
+        iterator_to_array(&lazy_empty_values).unwrap()
+    );
+}

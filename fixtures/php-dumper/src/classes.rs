@@ -281,7 +281,8 @@ fn shallow_clone(object: &Value) -> Value {
     copy.into_value()
 }
 
-/// `includes/classes.php`'s `BarUserClass` and `MethodCallClass`, and
+/// `includes/classes.php`'s `BarUserClass`, `LazyContext` and
+/// `MethodCallClass`, and
 /// `FooForDeepGraph`.
 fn users(registry: &mut ClassRegistry) {
     registry
@@ -290,6 +291,15 @@ fn users(registry: &mut ClassRegistry) {
                 Ok(ServiceObject::new("BarUserClass")
                     .with_property("foo", Value::Null)
                     .with_property("bar", constructor_arg(arguments, 0))
+                    .into_value())
+            }),
+        )
+        .add_class(
+            // `new LazyContext($lazyValues, $lazyEmptyValues)`.
+            ClassMetadata::class("LazyContext").with_constructor(|arguments| {
+                Ok(ServiceObject::new("LazyContext")
+                    .with_property("lazyValues", constructor_arg(arguments, 0))
+                    .with_property("lazyEmptyValues", constructor_arg(arguments, 1))
                     .into_value())
             }),
         )

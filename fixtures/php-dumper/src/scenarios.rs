@@ -730,6 +730,25 @@ fn env_parameters() -> Result<ContainerBuilder> {
     compiled(container)
 }
 
+/// testLazyArgumentProvideGenerator
+fn lazy_argument_provide_generator() -> Result<ContainerBuilder> {
+    let mut container = builder();
+    container
+        .register("lazy_referenced", Some("stdClass"))?
+        .set_public(true);
+    let mut values = PhpArray::new();
+    values.insert("k1", Value::from(Reference::new("lazy_referenced")));
+    values.insert("k2", Value::from(Reference::new("service_container")));
+    container
+        .register("lazy_context", Some("LazyContext"))?
+        .set_public(true)
+        .set_arguments(PhpArray::list([
+            IteratorArgument::new(values).to_value(),
+            IteratorArgument::new(PhpArray::new()).to_value(),
+        ]));
+    compiled(container)
+}
+
 /// The scenarios `build.rs` compiles, one module each.
 pub const SCENARIOS: &[Scenario] = &[
     Scenario {
@@ -936,5 +955,10 @@ pub const SCENARIOS: &[Scenario] = &[
         name: "env_parameters",
         class: "Symfony_DI_PhpDumper_Test_EnvParameters",
         build: env_parameters,
+    },
+    Scenario {
+        name: "lazy_argument_provide_generator",
+        class: "Symfony_DI_PhpDumper_Test_Lazy_Argument_Provide_Generator",
+        build: lazy_argument_provide_generator,
     },
 ];

@@ -68,4 +68,5 @@ compiled!(
     service_locator_argument,
     reentrant_service,
     env_parameters,
+    lazy_argument_provide_generator,
 );
