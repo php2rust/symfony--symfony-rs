@@ -8,8 +8,7 @@
 //! `Symfony\Component\Form\FormRenderer`: a
 //! `FormRenderer<TwigRendererEngine>` ([`FormRendererRuntime`]).
 //!
-//! Not ported: the `form_flow_*` functions (symfony/form's `Flow` is not
-//! ported). `field_choices()` returns an array keyed by the labels, where
+//! `field_choices()` returns an array keyed by the labels, where
 //! upstream yields them from a generator: two choices with the same
 //! label are one entry.
 //!
@@ -32,6 +31,7 @@ use std::sync::Arc;
 pub use definition::CLASS;
 use php_value::{Key, PhpArray, PhpString, Value};
 use symfony_form::choice_list::view::{ChoiceGroupView, ChoiceView};
+use symfony_form::flow::form_flow_cursor::FormFlowCursor;
 use symfony_form::form_error_iterator::{ErrorItem, errors_of};
 use symfony_form::form_renderer::{FormRenderer, humanize as humanize_text};
 use symfony_form::form_view::{FormViewRef, view_object, view_of};
@@ -173,6 +173,96 @@ impl FormExtension {
     /// What the translator throws.
     pub fn get_field_choices(&self, view: &FormViewRef) -> Result<PhpArray, Error> {
         self.create_field_choices_list(&view.var("choices"), &view.var("choice_translation_domain"))
+    }
+
+    /// `$view->vars['cursor'] ?? null`: the cursor of a flow's view.
+    fn form_flow_cursor(view: &FormViewRef) -> Option<FormFlowCursor> {
+        FormFlowCursor::of(&view.var("cursor"))
+    }
+
+    /// `getFormFlowTotalSteps($view)`.
+    #[must_use]
+    pub fn get_form_flow_total_steps(&self, view: &FormViewRef) -> Option<usize> {
+        let _ = self;
+        Self::form_flow_cursor(view).map(|cursor| cursor.get_total_steps())
+    }
+
+    /// `getFormFlowSteps($view)`.
+    #[must_use]
+    pub fn get_form_flow_steps(&self, view: &FormViewRef) -> Option<Vec<String>> {
+        let _ = self;
+        Self::form_flow_cursor(view).map(|cursor| cursor.get_steps().to_vec())
+    }
+
+    /// `getFormFlowCurrentStep($view)`.
+    #[must_use]
+    pub fn get_form_flow_current_step(&self, view: &FormViewRef) -> Option<String> {
+        let _ = self;
+        Self::form_flow_cursor(view).map(|cursor| cursor.get_current_step().to_owned())
+    }
+
+    /// `getFormFlowStepIndex($view)`.
+    #[must_use]
+    pub fn get_form_flow_step_index(&self, view: &FormViewRef) -> Option<usize> {
+        let _ = self;
+        Self::form_flow_cursor(view).map(|cursor| cursor.get_step_index())
+    }
+
+    /// `getFormFlowNextStep($view)`.
+    #[must_use]
+    pub fn get_form_flow_next_step(&self, view: &FormViewRef) -> Option<String> {
+        let _ = self;
+        Self::form_flow_cursor(view).and_then(|cursor| cursor.get_next_step().map(str::to_owned))
+    }
+
+    /// `getFormFlowPreviousStep($view)`.
+    #[must_use]
+    pub fn get_form_flow_previous_step(&self, view: &FormViewRef) -> Option<String> {
+        let _ = self;
+        Self::form_flow_cursor(view)
+            .and_then(|cursor| cursor.get_previous_step().map(str::to_owned))
+    }
+
+    /// `getFormFlowFirstStep($view)`.
+    #[must_use]
+    pub fn get_form_flow_first_step(&self, view: &FormViewRef) -> Option<String> {
+        let _ = self;
+        Self::form_flow_cursor(view).map(|cursor| cursor.get_first_step().to_owned())
+    }
+
+    /// `getFormFlowLastStep($view)`.
+    #[must_use]
+    pub fn get_form_flow_last_step(&self, view: &FormViewRef) -> Option<String> {
+        let _ = self;
+        Self::form_flow_cursor(view).map(|cursor| cursor.get_last_step().to_owned())
+    }
+
+    /// `isFormFlowFirstStep($view)`.
+    #[must_use]
+    pub fn is_form_flow_first_step(&self, view: &FormViewRef) -> bool {
+        let _ = self;
+        Self::form_flow_cursor(view).is_some_and(|cursor| cursor.is_first_step())
+    }
+
+    /// `isFormFlowLastStep($view)`.
+    #[must_use]
+    pub fn is_form_flow_last_step(&self, view: &FormViewRef) -> bool {
+        let _ = self;
+        Self::form_flow_cursor(view).is_some_and(|cursor| cursor.is_last_step())
+    }
+
+    /// `canFormFlowMoveBack($view)`.
+    #[must_use]
+    pub fn can_form_flow_move_back(&self, view: &FormViewRef) -> bool {
+        let _ = self;
+        Self::form_flow_cursor(view).is_some_and(|cursor| cursor.can_move_back())
+    }
+
+    /// `canFormFlowMoveNext($view)`.
+    #[must_use]
+    pub fn can_form_flow_move_next(&self, view: &FormViewRef) -> bool {
+        let _ = self;
+        Self::form_flow_cursor(view).is_some_and(|cursor| cursor.can_move_next())
     }
 
     /// `createFieldChoicesList($choices, $translationDomain)`.
@@ -557,6 +647,44 @@ field_function! {
     )));
     /// The `field_choices()` function.
     field_choices => "getFieldChoices", |extension, view| extension.get_field_choices(&view).map(Value::from);
+    /// The `form_flow_total_steps()` function.
+    form_flow_total_steps => "getFormFlowTotalSteps", |extension, view| Ok(optional_count(extension.get_form_flow_total_steps(&view)));
+    /// The `form_flow_steps()` function.
+    form_flow_steps => "getFormFlowSteps", |extension, view| Ok(extension.get_form_flow_steps(&view).map_or(Value::Null, |steps| {
+        Value::from(PhpArray::list(steps.into_iter().map(Value::from)))
+    }));
+    /// The `form_flow_step_index()` function.
+    form_flow_step_index => "getFormFlowStepIndex", |extension, view| Ok(optional_count(extension.get_form_flow_step_index(&view)));
+    /// The `form_flow_current_step()` function.
+    form_flow_current_step => "getFormFlowCurrentStep", |extension, view| Ok(optional_step(extension.get_form_flow_current_step(&view)));
+    /// The `form_flow_next_step()` function.
+    form_flow_next_step => "getFormFlowNextStep", |extension, view| Ok(optional_step(extension.get_form_flow_next_step(&view)));
+    /// The `form_flow_previous_step()` function.
+    form_flow_previous_step => "getFormFlowPreviousStep", |extension, view| Ok(optional_step(extension.get_form_flow_previous_step(&view)));
+    /// The `form_flow_first_step()` function.
+    form_flow_first_step => "getFormFlowFirstStep", |extension, view| Ok(optional_step(extension.get_form_flow_first_step(&view)));
+    /// The `form_flow_last_step()` function.
+    form_flow_last_step => "getFormFlowLastStep", |extension, view| Ok(optional_step(extension.get_form_flow_last_step(&view)));
+    /// The `form_flow_is_first_step()` function.
+    form_flow_is_first_step => "isFormFlowFirstStep", |extension, view| Ok(Value::Bool(extension.is_form_flow_first_step(&view)));
+    /// The `form_flow_is_last_step()` function.
+    form_flow_is_last_step => "isFormFlowLastStep", |extension, view| Ok(Value::Bool(extension.is_form_flow_last_step(&view)));
+    /// The `form_flow_can_move_next()` function.
+    form_flow_can_move_next => "canFormFlowMoveNext", |extension, view| Ok(Value::Bool(extension.can_form_flow_move_next(&view)));
+    /// The `form_flow_can_move_back()` function.
+    form_flow_can_move_back => "canFormFlowMoveBack", |extension, view| Ok(Value::Bool(extension.can_form_flow_move_back(&view)));
+}
+
+/// A `?int` return value.
+fn optional_count(count: Option<usize>) -> Value {
+    count.map_or(Value::Null, |count| {
+        Value::Int(i64::try_from(count).unwrap_or(i64::MAX))
+    })
+}
+
+/// A `?string` return value.
+fn optional_step(step: Option<String>) -> Value {
+    step.map_or(Value::Null, Value::from)
 }
 
 /// The `humanize` filter: `FormRenderer::humanize($text)`.

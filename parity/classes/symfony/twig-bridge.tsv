@@ -11,7 +11,7 @@ Extension/CsrfExtension.php	CsrfExtension	12	ported	crates/twig-bridge/src/exten
 Extension/CsrfRuntime.php	CsrfRuntime	13	ported	crates/twig-bridge/src/extension/csrf_extension.rs
 Extension/DumpExtension.php	DumpExtension	51	ported	crates/twig-bridge/src/extension/dump_extension.rs
 Extension/EmojiExtension.php	EmojiExtension	31	pending	
-Extension/ExpressionExtension.php	ExpressionExtension	17	ported	crates/twig-bridge/src/extension/expression_extension.rs
+Extension/ExpressionExtension.php	ExpressionExtension	17	ported	crates/twig-bridge/src/extension/expression_extension.rs crates/twig-bridge/src/extension/expression_extension/definition.rs
 Extension/FormExtension.php	FormExtension	209	ported	crates/twig-bridge/src/extension/form_extension.rs crates/twig-bridge/src/extension/form_extension/definition.rs
 Extension/HtmlSanitizerExtension.php	HtmlSanitizerExtension	22	pending	
 Extension/HttpFoundationExtension.php	HttpFoundationExtension	27	ported	crates/twig-bridge/src/extension/http_foundation_extension.rs

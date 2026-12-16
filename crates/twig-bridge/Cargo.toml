@@ -99,6 +99,7 @@ symfony-serializer = { path = "../serializer", features = ["yaml"] }
 symfony-type-info = { path = "../type-info" }
 # SecurityExtensionTest's data provider.
 rstest = "0.26.1"
+symfony-options-resolver = { path = "../options-resolver" }
 
 [lints]
 workspace = true
