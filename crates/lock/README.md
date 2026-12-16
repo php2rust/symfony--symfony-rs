@@ -27,24 +27,30 @@ lock.release().unwrap();
 | `LockFactory`, `NoLock` | `LockFactory.php`, `NoLock.php` | LockFactoryTest |
 | Stores: in memory (read locks, promotion, demotion), `flock()` files (PHP's file names, read locks, blocking waits, promotion that releases a failed read lock, directory checks), combined stores with the consensus and unanimous strategies, the null store | `Store/InMemoryStore.php`, `Store/FlockStore.php`, `Store/CombinedStore.php`, `Store/NullStore.php`, `Strategy/*.php`, `Test/AbstractStoreTestCase.php` | InMemoryStoreTest, FlockStoreTest, CombinedStoreTest (12 of 28), NullStoreTest, the strategy tests |
 | `RedisStore` (feature `redis`): write and read locks in a sorted set per resource, upstream's Lua scripts byte for byte (`EVALSHA`, `SCRIPT LOAD` after `NOSCRIPT`), the server's `TIME` check, `WRONGTYPE` and other error replies as `LockStorageException`, the reserved `__write__` member, the Symfony 5.1 string keys refused; over symfony/cache's `\Redis`, `RedisProxy`, `\RedisArray`, `\RedisCluster` and Predis clients | `Store/RedisStore.php`, `Tests/Store/ExpiringStoreTestTrait.php` | RedisStoreTest, RedisArrayStoreTest, RedisClusterStoreTest, PredisStoreWithExceptionsTest, PredisStoreWithoutExceptionsTest (16 of 17), CombinedStoreTest (28 of 28), RedisProxyStoreFactoryTest |
+| `PdoStore` (feature `pdo`): one row per lock (key name, unique token, expiry from the database clock), the SQL of each driver (`sqlite`, `pgsql`, `mysql`, `oci`, `sqlsrv`), `INSERT ... ON CONFLICT` on PostgreSQL so a conflict does not abort a surrounding transaction, the table made on first use, the garbage collection probability; over a `PdoInterface` (PDO's methods that the store calls) with a `Pdo` for `sqlite:` and `pgsql:` DSNs | `Store/PdoStore.php`, `Store/DatabaseTableTrait.php` | PdoStoreTest (16 of 18) |
+| `DoctrineDbalStore` (feature `doctrine-dbal`): the same table over a Doctrine DBAL connection or URL, the table made with DBAL's schema (also inside a transaction on PostgreSQL, SQLite and SQL Server), `configureSchema()` | `Store/DoctrineDbalStore.php` | DoctrineDbalStoreTest (21 of 23) |
 | `StoreFactory::createStore()` for DSNs (Redis DSNs through symfony/cache's `createConnection()`, lazy) and Redis connection objects (`create_store_for`); the DSN never appears in an error | `Store/StoreFactory.php` | StoreFactoryTest (2 of 3) |
 | `LockKeyNormalizer` (feature `serializer`), with the XML encoder's empty strings and numeric strings | `Serializer/LockKeyNormalizer.php` | LockKeyNormalizerTest |
 | Exceptions and their classes (`Exception::is_a`) | `Exception/*.php` | the tests above |
 | Feature `dependency-injection`: the container constructors of `LockFactory` (`setLogger()`), `FlockStore` and `InMemoryStore` | `Resources/config/lock.php` of symfony/framework-bundle | FrameworkBundle SchedulerTest |
 | symfony/console's `LockableTrait` (feature `console`, as console cannot depend on lock): `lock($name, $blocking)` with the command's name by default, `release()`, one lock at a time (`LogicException`), a `FlockStore` factory unless the command sets its own (`LockFactoryInterface`); `SemaphoreStore` is not supported here | symfony/console `Command/LockableTrait.php` | symfony/console LockableTraitTest (5 of 5) |
 
-194 upstream tests are ported, 12 are n/a and 180 are pending: the tests
-of the stores that are not ported yet (Memcached, MongoDB, PDO, Doctrine
-DBAL, PostgreSQL, ZooKeeper) and the Relay tests (Relay is not ported,
-as in symfony/cache). The Redis tests need a server at `REDIS_HOST` (and
+231 upstream tests are ported, 14 are n/a and 141 are pending: the tests
+of the stores that are not ported yet (Memcached, MongoDB, PostgreSQL
+advisory locks, ZooKeeper), the MySQL daylight saving time tests (no
+`pdo_mysql` here) and the Relay tests (Relay is not ported, as in
+symfony/cache). The Redis tests need a server at `REDIS_HOST` (and
 `REDIS_CLUSTER_HOSTS` for the cluster) and skip without one; they run one
-at a time, as they share the server and the key names.
+at a time, as they share the server and the key names. The PostgreSQL
+tests of the PDO and DBAL stores need a server at `POSTGRES_HOST` (user
+`postgres`, password `password`) and skip without one.
 
 ## Differences
 
-- **Not ported stores.** `MemcachedStore`, `MongoDbStore`, `PdoStore`,
-  `DoctrineDbalStore`, `DoctrineDbalPostgreSqlStore`, `PostgreSqlStore`
-  and `ZookeeperStore` are not ported. `StoreFactory::create_store()`
+- **Not ported stores.** `MemcachedStore`, `MongoDbStore`,
+  `DoctrineDbalPostgreSqlStore`, `PostgreSqlStore` and `ZookeeperStore`
+  are not ported. `StoreFactory` does not make `PdoStore` or
+  `DoctrineDbalStore` from a DSN yet. `StoreFactory::create_store()`
   throws a `LogicException` that names the store class for the DSNs of
   these stores. Connection objects go to `StoreFactory::create_store_for()`
   (PHP's `createStore(object)`), which takes the Redis connections.
@@ -54,6 +60,11 @@ at a time, as they share the server and the key names.
   with a raw command; its error reply becomes the same
   `LockStorageException` that upstream's `handlePredisError()` makes,
   with or without the `exceptions` option.
+- **PDO.** `PdoStore` takes a `PdoInterface`: the PDO methods the store
+  calls (`prepare()`, `exec()`, the error mode, the driver name,
+  `inTransaction()`). The crate's `Pdo` opens `sqlite:` and `pgsql:` DSNs
+  with the Doctrine DBAL port's PDO drivers; other drivers give PDO's
+  `could not find driver`.
 - **Semaphores.** System V semaphores need the C library, which this
   workspace does not call (no `unsafe`): `SemaphoreStore::is_supported()`
   is false and the constructor throws upstream's `InvalidArgumentException`,

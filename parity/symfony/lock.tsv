@@ -90,29 +90,29 @@ Tests/Store/DoctrineDbalPostgreSqlStoreTest.php	DoctrineDbalPostgreSqlStoreTest:
 Tests/Store/DoctrineDbalPostgreSqlStoreTest.php	DoctrineDbalPostgreSqlStoreTest::testSharedLockWriteFirst	pending	
 Tests/Store/DoctrineDbalPostgreSqlStoreTest.php	DoctrineDbalPostgreSqlStoreTest::testWaitAndSaveAfterConflictReleasesLockFromInternalStore	pending	
 Tests/Store/DoctrineDbalPostgreSqlStoreTest.php	DoctrineDbalPostgreSqlStoreTest::testWaitAndSaveReadAfterConflictReleasesLockFromInternalStore	pending	
-Tests/Store/DoctrineDbalStoreTest.php	DoctrineDbalStoreTest::testAbortAfterExpiration	pending	
-Tests/Store/DoctrineDbalStoreTest.php	DoctrineDbalStoreTest::testConfigureSchemaDifferentDatabase	pending	
-Tests/Store/DoctrineDbalStoreTest.php	DoctrineDbalStoreTest::testConfigureSchemaSameDatabase	pending	
-Tests/Store/DoctrineDbalStoreTest.php	DoctrineDbalStoreTest::testConfigureSchemaTableExists	pending	
-Tests/Store/DoctrineDbalStoreTest.php	DoctrineDbalStoreTest::testCreatesTableInTransaction	pending	
-Tests/Store/DoctrineDbalStoreTest.php	DoctrineDbalStoreTest::testCreatesTableOutsideTransaction	pending	
-Tests/Store/DoctrineDbalStoreTest.php	DoctrineDbalStoreTest::testDeleteIsolated	pending	
-Tests/Store/DoctrineDbalStoreTest.php	DoctrineDbalStoreTest::testDsnIsNotExposedInTrace	pending	
-Tests/Store/DoctrineDbalStoreTest.php	DoctrineDbalStoreTest::testDsnWithPostgreSQL	pending	
-Tests/Store/DoctrineDbalStoreTest.php	DoctrineDbalStoreTest::testDsnWithSQLite	pending	
-Tests/Store/DoctrineDbalStoreTest.php	DoctrineDbalStoreTest::testExpiration	pending	
-Tests/Store/DoctrineDbalStoreTest.php	DoctrineDbalStoreTest::testExpiredLockCleaned	pending	
+Tests/Store/DoctrineDbalStoreTest.php	DoctrineDbalStoreTest::testAbortAfterExpiration	n/a: upstream skips it: Pdo expects a TTL greater than 1 sec. Simulating a slow network is too hard	
+Tests/Store/DoctrineDbalStoreTest.php	DoctrineDbalStoreTest::testConfigureSchemaDifferentDatabase	ported	crates/lock/tests/doctrine_dbal_store_test.rs::testConfigureSchemaDifferentDatabase
+Tests/Store/DoctrineDbalStoreTest.php	DoctrineDbalStoreTest::testConfigureSchemaSameDatabase	ported	crates/lock/tests/doctrine_dbal_store_test.rs::testConfigureSchemaSameDatabase
+Tests/Store/DoctrineDbalStoreTest.php	DoctrineDbalStoreTest::testConfigureSchemaTableExists	ported	crates/lock/tests/doctrine_dbal_store_test.rs::testConfigureSchemaTableExists
+Tests/Store/DoctrineDbalStoreTest.php	DoctrineDbalStoreTest::testCreatesTableInTransaction	ported	crates/lock/tests/doctrine_dbal_store_test.rs::testCreatesTableInTransaction
+Tests/Store/DoctrineDbalStoreTest.php	DoctrineDbalStoreTest::testCreatesTableOutsideTransaction	ported	crates/lock/tests/doctrine_dbal_store_test.rs::testCreatesTableOutsideTransaction
+Tests/Store/DoctrineDbalStoreTest.php	DoctrineDbalStoreTest::testDeleteIsolated	ported	crates/lock/tests/doctrine_dbal_store_test.rs::testDeleteIsolated
+Tests/Store/DoctrineDbalStoreTest.php	DoctrineDbalStoreTest::testDsnIsNotExposedInTrace	ported	crates/lock/tests/doctrine_dbal_store_test.rs::testDsnIsNotExposedInTrace
+Tests/Store/DoctrineDbalStoreTest.php	DoctrineDbalStoreTest::testDsnWithPostgreSQL	ported	crates/lock/tests/doctrine_dbal_store_test.rs::testDsnWithPostgreSQL
+Tests/Store/DoctrineDbalStoreTest.php	DoctrineDbalStoreTest::testDsnWithSQLite	ported	crates/lock/tests/doctrine_dbal_store_test.rs::testDsnWithSQLite
+Tests/Store/DoctrineDbalStoreTest.php	DoctrineDbalStoreTest::testExpiration	ported	crates/lock/tests/doctrine_dbal_store_test.rs::testExpiration
+Tests/Store/DoctrineDbalStoreTest.php	DoctrineDbalStoreTest::testExpiredLockCleaned	ported	crates/lock/tests/doctrine_dbal_store_test.rs::testExpiredLockCleaned
 Tests/Store/DoctrineDbalStoreTest.php	DoctrineDbalStoreTest::testMysqlLockSurvivesDaylightSavingTimeChange	pending	
-Tests/Store/DoctrineDbalStoreTest.php	DoctrineDbalStoreTest::testOracleClockCountsTheTimeOfDayOnce	pending	
-Tests/Store/DoctrineDbalStoreTest.php	DoctrineDbalStoreTest::testRefreshLock	pending	
-Tests/Store/DoctrineDbalStoreTest.php	DoctrineDbalStoreTest::testSave	pending	
-Tests/Store/DoctrineDbalStoreTest.php	DoctrineDbalStoreTest::testSaveDoesNotAbortSurroundingPostgresTransactionOnLockContention	pending	
-Tests/Store/DoctrineDbalStoreTest.php	DoctrineDbalStoreTest::testSavePostgresRefreshesSameKeyInsideTransaction	pending	
-Tests/Store/DoctrineDbalStoreTest.php	DoctrineDbalStoreTest::testSaveTwice	pending	
-Tests/Store/DoctrineDbalStoreTest.php	DoctrineDbalStoreTest::testSaveWithDifferentKeysOnSameResources	pending	
-Tests/Store/DoctrineDbalStoreTest.php	DoctrineDbalStoreTest::testSaveWithDifferentResources	pending	
-Tests/Store/DoctrineDbalStoreTest.php	DoctrineDbalStoreTest::testSetExpiration	pending	
-Tests/Store/DoctrineDbalStoreTest.php	DoctrineDbalStoreTest::testTableCreationInTransactionNotSupported	pending	
+Tests/Store/DoctrineDbalStoreTest.php	DoctrineDbalStoreTest::testOracleClockCountsTheTimeOfDayOnce	ported	crates/lock/tests/doctrine_dbal_store_test.rs::testOracleClockCountsTheTimeOfDayOnce
+Tests/Store/DoctrineDbalStoreTest.php	DoctrineDbalStoreTest::testRefreshLock	ported	crates/lock/tests/doctrine_dbal_store_test.rs::testRefreshLock
+Tests/Store/DoctrineDbalStoreTest.php	DoctrineDbalStoreTest::testSave	ported	crates/lock/tests/doctrine_dbal_store_test.rs::testSave
+Tests/Store/DoctrineDbalStoreTest.php	DoctrineDbalStoreTest::testSaveDoesNotAbortSurroundingPostgresTransactionOnLockContention	ported	crates/lock/tests/doctrine_dbal_store_test.rs::testSaveDoesNotAbortSurroundingPostgresTransactionOnLockContention
+Tests/Store/DoctrineDbalStoreTest.php	DoctrineDbalStoreTest::testSavePostgresRefreshesSameKeyInsideTransaction	ported	crates/lock/tests/doctrine_dbal_store_test.rs::testSavePostgresRefreshesSameKeyInsideTransaction
+Tests/Store/DoctrineDbalStoreTest.php	DoctrineDbalStoreTest::testSaveTwice	ported	crates/lock/tests/doctrine_dbal_store_test.rs::testSaveTwice
+Tests/Store/DoctrineDbalStoreTest.php	DoctrineDbalStoreTest::testSaveWithDifferentKeysOnSameResources	ported	crates/lock/tests/doctrine_dbal_store_test.rs::testSaveWithDifferentKeysOnSameResources
+Tests/Store/DoctrineDbalStoreTest.php	DoctrineDbalStoreTest::testSaveWithDifferentResources	ported	crates/lock/tests/doctrine_dbal_store_test.rs::testSaveWithDifferentResources
+Tests/Store/DoctrineDbalStoreTest.php	DoctrineDbalStoreTest::testSetExpiration	ported	crates/lock/tests/doctrine_dbal_store_test.rs::testSetExpiration
+Tests/Store/DoctrineDbalStoreTest.php	DoctrineDbalStoreTest::testTableCreationInTransactionNotSupported	ported	crates/lock/tests/doctrine_dbal_store_test.rs::testTableCreationInTransactionNotSupported
 Tests/Store/FlockStoreTest.php	FlockStoreTest::testBlockingLocks	ported	crates/lock/tests/flock_store_test.rs::testBlockingLocks
 Tests/Store/FlockStoreTest.php	FlockStoreTest::testConstructWhenRepositoryCannotBeCreated	ported	crates/lock/tests/flock_store_test.rs::testConstructWhenRepositoryCannotBeCreated
 Tests/Store/FlockStoreTest.php	FlockStoreTest::testConstructWhenRepositoryIsNotWriteable	ported	crates/lock/tests/flock_store_test.rs::testConstructWhenRepositoryIsNotWriteable
@@ -187,24 +187,24 @@ Tests/Store/MongoDbStoreTest.php	MongoDbStoreTest::testUriCollectionStrip	pendin
 Tests/Store/MongoDbStoreTest.php	MongoDbStoreTest::testUriPrecedence	pending	
 Tests/Store/NullStoreTest.php	NullStoreTest::testExistsAlwaysReturnsFalse	ported	crates/lock/tests/null_store_test.rs::testExistsAlwaysReturnsFalse
 Tests/Store/NullStoreTest.php	NullStoreTest::testSaveDoesNothing	ported	crates/lock/tests/null_store_test.rs::testSaveDoesNothing
-Tests/Store/PdoStoreTest.php	PdoStoreTest::testAbortAfterExpiration	pending	
-Tests/Store/PdoStoreTest.php	PdoStoreTest::testDeleteIsolated	pending	
-Tests/Store/PdoStoreTest.php	PdoStoreTest::testDsnWithPostgreSQL	pending	
-Tests/Store/PdoStoreTest.php	PdoStoreTest::testDsnWithSQLite	pending	
-Tests/Store/PdoStoreTest.php	PdoStoreTest::testExpiration	pending	
-Tests/Store/PdoStoreTest.php	PdoStoreTest::testExpiredLockCleaned	pending	
-Tests/Store/PdoStoreTest.php	PdoStoreTest::testInvalidTtl	pending	
-Tests/Store/PdoStoreTest.php	PdoStoreTest::testInvalidTtlConstruct	pending	
+Tests/Store/PdoStoreTest.php	PdoStoreTest::testAbortAfterExpiration	n/a: upstream skips it: Pdo expects a TTL greater than 1 sec. Simulating a slow network is too hard	
+Tests/Store/PdoStoreTest.php	PdoStoreTest::testDeleteIsolated	ported	crates/lock/tests/pdo_store_test.rs::testDeleteIsolated
+Tests/Store/PdoStoreTest.php	PdoStoreTest::testDsnWithPostgreSQL	ported	crates/lock/tests/pdo_store_test.rs::testDsnWithPostgreSQL
+Tests/Store/PdoStoreTest.php	PdoStoreTest::testDsnWithSQLite	ported	crates/lock/tests/pdo_store_test.rs::testDsnWithSQLite
+Tests/Store/PdoStoreTest.php	PdoStoreTest::testExpiration	ported	crates/lock/tests/pdo_store_test.rs::testExpiration
+Tests/Store/PdoStoreTest.php	PdoStoreTest::testExpiredLockCleaned	ported	crates/lock/tests/pdo_store_test.rs::testExpiredLockCleaned
+Tests/Store/PdoStoreTest.php	PdoStoreTest::testInvalidTtl	ported	crates/lock/tests/pdo_store_test.rs::testInvalidTtl
+Tests/Store/PdoStoreTest.php	PdoStoreTest::testInvalidTtlConstruct	ported	crates/lock/tests/pdo_store_test.rs::testInvalidTtlConstruct
 Tests/Store/PdoStoreTest.php	PdoStoreTest::testMysqlLockSurvivesDaylightSavingTimeChange	pending	
-Tests/Store/PdoStoreTest.php	PdoStoreTest::testOracleClockCountsTheTimeOfDayOnce	pending	
-Tests/Store/PdoStoreTest.php	PdoStoreTest::testRefreshLock	pending	
-Tests/Store/PdoStoreTest.php	PdoStoreTest::testSave	pending	
-Tests/Store/PdoStoreTest.php	PdoStoreTest::testSaveDoesNotAbortSurroundingPostgresTransactionOnLockContention	pending	
-Tests/Store/PdoStoreTest.php	PdoStoreTest::testSavePostgresRefreshesSameKeyInsideTransaction	pending	
-Tests/Store/PdoStoreTest.php	PdoStoreTest::testSaveTwice	pending	
-Tests/Store/PdoStoreTest.php	PdoStoreTest::testSaveWithDifferentKeysOnSameResources	pending	
-Tests/Store/PdoStoreTest.php	PdoStoreTest::testSaveWithDifferentResources	pending	
-Tests/Store/PdoStoreTest.php	PdoStoreTest::testSetExpiration	pending	
+Tests/Store/PdoStoreTest.php	PdoStoreTest::testOracleClockCountsTheTimeOfDayOnce	ported	crates/lock/tests/pdo_store_test.rs::testOracleClockCountsTheTimeOfDayOnce
+Tests/Store/PdoStoreTest.php	PdoStoreTest::testRefreshLock	ported	crates/lock/tests/pdo_store_test.rs::testRefreshLock
+Tests/Store/PdoStoreTest.php	PdoStoreTest::testSave	ported	crates/lock/tests/pdo_store_test.rs::testSave
+Tests/Store/PdoStoreTest.php	PdoStoreTest::testSaveDoesNotAbortSurroundingPostgresTransactionOnLockContention	ported	crates/lock/tests/pdo_store_test.rs::testSaveDoesNotAbortSurroundingPostgresTransactionOnLockContention
+Tests/Store/PdoStoreTest.php	PdoStoreTest::testSavePostgresRefreshesSameKeyInsideTransaction	ported	crates/lock/tests/pdo_store_test.rs::testSavePostgresRefreshesSameKeyInsideTransaction
+Tests/Store/PdoStoreTest.php	PdoStoreTest::testSaveTwice	ported	crates/lock/tests/pdo_store_test.rs::testSaveTwice
+Tests/Store/PdoStoreTest.php	PdoStoreTest::testSaveWithDifferentKeysOnSameResources	ported	crates/lock/tests/pdo_store_test.rs::testSaveWithDifferentKeysOnSameResources
+Tests/Store/PdoStoreTest.php	PdoStoreTest::testSaveWithDifferentResources	ported	crates/lock/tests/pdo_store_test.rs::testSaveWithDifferentResources
+Tests/Store/PdoStoreTest.php	PdoStoreTest::testSetExpiration	ported	crates/lock/tests/pdo_store_test.rs::testSetExpiration
 Tests/Store/PostgreSqlStoreTest.php	PostgreSqlStoreTest::testBlockingLocks	pending	
 Tests/Store/PostgreSqlStoreTest.php	PostgreSqlStoreTest::testDeleteIsolated	pending	
 Tests/Store/PostgreSqlStoreTest.php	PostgreSqlStoreTest::testFailedBlockingPromotionKeepsTheReadLock	pending	
