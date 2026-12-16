@@ -12,18 +12,48 @@ use symfony_process::{Callback, Error};
 
 /// `self::$phpBin`: the stand-in for PHP that this crate builds
 /// (`src/bin/php.rs`).
+/// On Windows, with `\\` throughout, as `\PHP_BINARY` is there (Cargo
+/// joins the target directory and the rest with `/`).
 pub fn php_bin() -> &'static str {
-    env!("CARGO_BIN_EXE_php")
+    static BIN: std::sync::LazyLock<String> = std::sync::LazyLock::new(|| {
+        let bin = env!("CARGO_BIN_EXE_php");
+        if cfg!(windows) {
+            bin.replace('/', "\\")
+        } else {
+            bin.to_owned()
+        }
+    });
+    &BIN
+}
+
+/// `\PHP_EOL`.
+pub const PHP_EOL: &str = if cfg!(windows) { "\r\n" } else { "\n" };
+
+/// `dirname($path)` with the system's separators (`php_value`'s
+/// `dirname()` is Linux PHP's, `/` only).
+pub fn dirname(path: &str) -> String {
+    std::path::Path::new(path)
+        .parent()
+        .map_or_else(String::new, |p| p.display().to_string())
+}
+
+/// `basename($path)` with the system's separators.
+pub fn basename(path: &str) -> &str {
+    std::path::Path::new(path)
+        .file_name()
+        .and_then(|n| n.to_str())
+        .unwrap_or(path)
 }
 
 /// The directory of `php_bin()`, for tests that start `php` by name from
 /// a shell command line: prepends it to `PATH` (`putenv()`), as PHP's
 /// test run has `php` in `PATH`.
 pub fn put_php_in_path() {
-    let dir = php_value::path::dirname_str(php_bin());
+    let dir = dirname(php_bin());
     let path = symfony_process::env::getenv("PATH")
         .map_or_default(|p| String::from_utf8_lossy(&p).into_owned());
-    symfony_process::env::putenv("PATH", Some(&format!("{dir}:{path}")));
+    let separator = if cfg!(windows) { ';' } else { ':' };
+    symfony_process::env::putenv("PATH", Some(&format!("{dir}{separator}{path}")));
 }
 
 /// `__DIR__` of the ported tests (this directory).

@@ -699,6 +699,9 @@ fn testTimeoutOnDestruct() {
     case::testTimeoutOnDestruct::<Curl>();
 }
 
+/// A Unix socket: no Docker socket on Windows (upstream skips it there
+/// for the same reason).
+#[cfg(unix)]
 #[test]
 fn testUnixSocket() {
     let _guard = set_up();

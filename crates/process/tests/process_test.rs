@@ -9,8 +9,9 @@
 //!
 //! n/a: testThatProcessDoesNotThrowWarningDuringRun (PHP's
 //! `error_get_last()`), testAllOutputIsActuallyReadOnTermination (reads
-//! the private `proc_open()` resource), testTTYInWindowsEnvironment,
-//! testMsysEscapingOnWindows, testPathResolutionOnWindows (Windows only).
+//! the private `proc_open()` resource). testTTYInWindowsEnvironment,
+//! testMsysEscapingOnWindows and testPathResolutionOnWindows run on
+//! Windows only, as upstream's.
 
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
@@ -18,12 +19,15 @@ use std::sync::{Arc, Mutex};
 use php_value::stream::{fclose, fopen, fwrite, rewind};
 use php_value::{PhpArray, Value};
 use rstest::rstest;
+#[cfg(unix)]
+use symfony_process::CHUNK_SIZE;
 use symfony_process::exception::Class;
 use symfony_process::process::{ERR, ITER_KEEP_OUTPUT, ITER_NON_BLOCKING, OUT};
-use symfony_process::{CHUNK_SIZE, Error, Input, InputStream, Process, Status};
+use symfony_process::{Error, Input, InputStream, Process, Status};
 
 use crate::support::{
-    assert_error, callback, env, env_values, php_bin, put_php_in_path, temporary_name, tests_dir,
+    PHP_EOL, assert_error, callback, env, env_values, php_bin, put_php_in_path, temporary_name,
+    tests_dir,
 };
 
 fn get_process(commandline: &str) -> Process {
@@ -101,7 +105,7 @@ fn testInvalidCwd() {
 #[case::shell(Process::from_shell_commandline("invalid"))]
 fn testInvalidCommand(#[case] process: Process) {
     // An invalid command should not fail during start
-    assert_eq!(127, process.run().unwrap());
+    assert_eq!(if cfg!(windows) { 1 } else { 127 }, process.run().unwrap());
 }
 
 #[test]
@@ -133,6 +137,8 @@ fn testFloatAndNullTimeout() {
     assert_eq!(None, p.get_timeout());
 }
 
+// Upstream skips it on Windows: "RequiresPhpExtension pcntl (not on Windows)"
+#[cfg(unix)]
 #[test]
 fn testStopWithTimeoutIsActuallyWorking() {
     let script = format!("{}/NonStopableProcess.php", tests_dir());
@@ -320,7 +326,7 @@ fn testCallbacksAreExecutedWithStart() {
 
     process.wait().unwrap();
 
-    assert_eq!("foo\n", *data.lock().unwrap());
+    assert_eq!(format!("foo{PHP_EOL}"), *data.lock().unwrap());
 }
 
 #[test]
@@ -476,9 +482,11 @@ fn testValidInput(#[case] expected: Option<&str>, #[case] value: Value) {
     );
 }
 
+/// `chainedCommandsOutputProvider()`: Windows has its own.
 #[rstest]
-#[case::semicolon("1\n1\n", ";", "1")]
-#[case::and("2\n2\n", "&&", "2")]
+#[cfg_attr(not(windows), case::semicolon("1\n1\n", ";", "1"))]
+#[cfg_attr(not(windows), case::and("2\n2\n", "&&", "2"))]
+#[cfg_attr(windows, case::and("2 \r\n2\r\n", "&&", "2"))]
 fn testChainedCommandsOutput(#[case] expected: &str, #[case] operator: &str, #[case] input: &str) {
     let process = get_process(&format!("echo {input} {operator} echo {input}"));
     process.run().unwrap();
@@ -588,7 +596,8 @@ fn testIncrementalOutput(#[case] error_output: bool, #[case] uri: &str) {
         assert_eq!(s, get_incremental_output(&p));
         assert_eq!("", get_incremental_output(&p));
 
-        h.unlock().unwrap();
+        // flock(LOCK_UN): the second one fails on Windows, which PHP ignores
+        let _ = h.unlock();
     }
 
     drop(h);
@@ -620,6 +629,8 @@ fn testZeroAsOutput() {
     assert_eq!("0", p.get_output().unwrap());
 }
 
+// Upstream skips it on Windows: "Windows does not support POSIX exit code"
+#[cfg(unix)]
 #[test]
 fn testExitCodeCommandFailed() {
     // such command run in bash return an exitcode 127
@@ -703,7 +714,7 @@ fn testMustRun() {
     let process = get_process("echo foo");
 
     assert!(process.same(process.must_run().unwrap()));
-    assert_eq!("foo\n", process.get_output().unwrap());
+    assert_eq!(format!("foo{PHP_EOL}"), process.get_output().unwrap());
 }
 
 #[test]
@@ -803,6 +814,8 @@ fn testStop() {
     assert!(!process.is_running());
 }
 
+// Upstream skips it on Windows: "Broken pipe notices are specific to Unix-like platforms."
+#[cfg(unix)]
 #[test]
 fn testStopDoesNotThrowAfterBrokenPipe() {
     let input = "*".repeat(CHUNK_SIZE * 32);
@@ -849,6 +862,8 @@ fn testIsNotSuccessful() {
     assert!(!process.is_successful());
 }
 
+// Upstream skips it on Windows: "Windows does not support POSIX signals"
+#[cfg(unix)]
 #[test]
 fn testProcessIsNotSignaled() {
     let process = get_process("echo foo");
@@ -856,6 +871,8 @@ fn testProcessIsNotSignaled() {
     assert!(!process.has_been_signaled().unwrap());
 }
 
+// Upstream skips it on Windows: "Windows does not support POSIX signals"
+#[cfg(unix)]
 #[test]
 fn testProcessWithoutTermSignal() {
     let process = get_process("echo foo");
@@ -863,6 +880,8 @@ fn testProcessWithoutTermSignal() {
     assert_eq!(0, process.get_term_signal().unwrap());
 }
 
+// Upstream skips it on Windows: "Windows does not support POSIX signals"
+#[cfg(unix)]
 #[test]
 fn testProcessIsSignaledIfStopped() {
     let process = get_process_for_code("sleep(32);");
@@ -873,6 +892,7 @@ fn testProcessIsSignaledIfStopped() {
 }
 
 /// `posix_kill($pid, $signal)`.
+#[cfg(unix)]
 fn posix_kill(pid: u32, signal: i64) {
     let status = std::process::Command::new("kill")
         .arg(format!("-{signal}"))
@@ -882,6 +902,8 @@ fn posix_kill(pid: u32, signal: i64) {
     assert!(status.success());
 }
 
+// Upstream skips it on Windows: "Function posix_kill is required."
+#[cfg(unix)]
 #[test]
 fn testProcessThrowsExceptionWhenExternallySignaled() {
     let process = get_process_for_code("sleep(32.1);");
@@ -1065,6 +1087,8 @@ fn testGetPidIsNullAfterRun() {
     assert_eq!(None, process.get_pid());
 }
 
+// Upstream skips it on Windows: "RequiresPhpExtension pcntl (not on Windows)"
+#[cfg(unix)]
 #[test]
 fn testSignal() {
     let script = format!("{}/SignalListener.php", tests_dir());
@@ -1080,6 +1104,8 @@ fn testSignal() {
     assert_eq!("Caught SIGUSR1", process.get_output().unwrap());
 }
 
+// Upstream skips it on Windows: "RequiresPhpExtension pcntl (not on Windows)"
+#[cfg(unix)]
 #[test]
 fn testExitCodeIsAvailableAfterSignal() {
     let process = get_process("sleep 4");
@@ -1153,6 +1179,8 @@ fn testMethodsThatNeedATerminatedProcess(#[case] method: &str) {
     );
 }
 
+// Upstream skips it on Windows: "POSIX signals do not work on Windows"
+#[cfg(unix)]
 #[test]
 fn testWrongSignal() {
     let process = get_process_for_code("sleep(38);");
@@ -1594,7 +1622,7 @@ fn testSetBadEnv() {
 
     process.run().unwrap();
 
-    assert_eq!("hello\n", process.get_output().unwrap());
+    assert_eq!(format!("hello{PHP_EOL}"), process.get_output().unwrap());
     assert_eq!("", process.get_error_output().unwrap());
 }
 
@@ -1721,12 +1749,16 @@ fn testSymfonyDotenvVarsDoesNotListExplicitlyPassedVars(
 fn testGetCommandLine() {
     let p = Process::new(["/usr/bin/php"]);
 
-    let expected = "'/usr/bin/php'";
+    let expected = if cfg!(windows) {
+        "/usr/bin/php"
+    } else {
+        "'/usr/bin/php'"
+    };
     assert_eq!(expected, p.get_command_line());
 
     let p = Process::new(["cd", "/d"]);
 
-    let expected = "'cd' '/d'";
+    let expected = if cfg!(windows) { "cd /d" } else { "'cd' '/d'" };
     assert_eq!(expected, p.get_command_line());
 }
 
@@ -1755,7 +1787,12 @@ fn testRawCommandLine() {
     let p = Process::from_shell_commandline(format!(
         "\"{}\" -r {} \"a\" \"\" \"b\"",
         php_bin(),
-        "'print_r($argv);'"
+        // escapeshellarg()
+        if cfg!(windows) {
+            "\"print_r($argv);\""
+        } else {
+            "'print_r($argv);'"
+        }
     ));
     p.run().unwrap();
 
@@ -1763,6 +1800,47 @@ fn testRawCommandLine() {
     assert_eq!(
         expected,
         p.get_output().unwrap().replace("Standard input code", "-")
+    );
+}
+
+#[cfg(windows)]
+#[test]
+fn testTTYInWindowsEnvironment() {
+    let process = get_process("echo \"foo\" >> /dev/null");
+    process.set_tty(false).unwrap();
+    assert_error(
+        process.set_tty(true).map(|_| ()),
+        Class::Runtime,
+        "TTY mode is not supported on Windows platform.",
+    );
+}
+
+#[cfg(windows)]
+#[test]
+fn testMsysEscapingOnWindows() {
+    std::fs::write("=foo.txt", "This is a test file.").unwrap();
+    let cwd = std::env::current_dir().unwrap().display().to_string();
+    let drive = &cwd[..2];
+
+    let p = get_process_array(&["type", &format!("{drive}=foo.txt")]);
+    let result = p.must_run();
+    let _ = std::fs::remove_file("=foo.txt");
+    result.unwrap();
+    assert_eq!("This is a test file.", p.get_output().unwrap());
+
+    assert_eq!(format!("type \"{drive}=foo.txt\""), p.get_command_line());
+}
+
+/// Upstream expects `C:\Windows\system32\where.EXE`: `PATH` and
+/// `PATHEXT` give the case, so it is compared without case here.
+#[cfg(windows)]
+#[test]
+fn testPathResolutionOnWindows() {
+    let process = get_process_array(&["where"]);
+
+    assert_eq!(
+        "c:\\windows\\system32\\where.exe",
+        process.get_command_line().to_lowercase()
     );
 }
 
@@ -1817,7 +1895,11 @@ fn testPreparedCommandWithNoValues() {
 
 #[test]
 fn testEnvArgument() {
-    let cmd = "echo $FOO $BAR $BAZ";
+    let cmd = if cfg!(windows) {
+        "echo !FOO! !BAR! !BAZ!"
+    } else {
+        "echo $FOO $BAR $BAZ"
+    };
     let p = Process::from_shell_commandline(cmd);
     assert!(p.get_env().is_empty());
 
@@ -1869,7 +1951,7 @@ fn testEnvVarNamesCastToString() {
 
     process.run().unwrap();
 
-    assert_eq!("hello\n", process.get_output().unwrap());
+    assert_eq!(format!("hello{PHP_EOL}"), process.get_output().unwrap());
 }
 
 #[test]
@@ -1879,7 +1961,7 @@ fn testEnvVarNamesWithEqualsSigns() {
 
     process.run().unwrap();
 
-    assert_eq!("hello\n", process.get_output().unwrap());
+    assert_eq!(format!("hello{PHP_EOL}"), process.get_output().unwrap());
 }
 
 #[test]
@@ -1889,7 +1971,7 @@ fn testEnvVarNamesWithNullBytes() {
 
     process.run().unwrap();
 
-    assert_eq!("hello\n", process.get_output().unwrap());
+    assert_eq!(format!("hello{PHP_EOL}"), process.get_output().unwrap());
 }
 
 #[test]
@@ -1899,7 +1981,7 @@ fn testEnvVarNamesEmpty() {
 
     process.run().unwrap();
 
-    assert_eq!("hello\n", process.get_output().unwrap());
+    assert_eq!(format!("hello{PHP_EOL}"), process.get_output().unwrap());
 }
 
 #[test]
@@ -1931,7 +2013,11 @@ fn testEnvCaseInsensitiveOnWindows() {
 
     let output = p.get_output().unwrap();
     let collapsed = output.split_whitespace().collect::<Vec<_>>().join(" ");
-    assert_eq!("Array ( [0] => bar/baz [1] => foo/bar )", collapsed);
+    if cfg!(windows) {
+        assert_eq!("Array ( [0] => 1 [1] => foo/bar )", collapsed);
+    } else {
+        assert_eq!("Array ( [0] => bar/baz [1] => foo/bar )", collapsed);
+    }
 }
 
 #[test]
@@ -2012,6 +2098,8 @@ fn testNotTerminableInputPipe() {
     assert!(!process.is_running());
 }
 
+// Upstream skips it on Windows: "pnctl extension is required."
+#[cfg(unix)]
 #[test]
 fn testIgnoringSignal() {
     let process = get_process_array(&["sleep", "10"]);
@@ -2025,6 +2113,8 @@ fn testIgnoringSignal() {
 
 // This test ensure that the previous test is reliable, in case of the
 // sleep command ignoring the SIGTERM signal
+// Upstream skips it on Windows: "pnctl extension is required."
+#[cfg(unix)]
 #[test]
 fn testNotIgnoringSignal() {
     let process = get_process_array(&["sleep", "10"]);
