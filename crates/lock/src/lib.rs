@@ -20,6 +20,8 @@ pub mod lock_interface;
 #[cfg(feature = "console")]
 pub mod lockable_trait;
 pub mod no_lock;
+#[cfg(feature = "pdo")]
+pub mod pdo;
 pub mod persisting_store_interface;
 pub mod php;
 #[cfg(feature = "serializer")]
