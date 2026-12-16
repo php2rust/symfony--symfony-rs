@@ -25,8 +25,8 @@ use php2rust_doctrine_orm::run_now::run_now;
 use php2rust_doctrine_orm::tools::SchemaTool;
 use php2rust_doctrine_persistence::{ManagerRegistry, ObjectManager};
 use rstest::{fixture, rstest};
-use symfony_doctrine_bridge::form::doctrine_orm_extension::doctrine_orm_extension;
 use symfony_doctrine_bridge::form::choice_list::MakeQueryBuilder;
+use symfony_doctrine_bridge::form::doctrine_orm_extension::doctrine_orm_extension;
 use symfony_doctrine_bridge::form::doctrine_orm_type_guesser::DoctrineOrmTypeGuesser;
 use symfony_doctrine_bridge::form::types::entity_type::{self, EntityType};
 use symfony_doctrine_bridge::form::values::{
@@ -589,7 +589,10 @@ impl Case {
         let em: Arc<dyn EntityManagerInterface> = self.em.clone();
         let class = class.to_owned();
         let alias = alias.to_owned();
-        Arc::new(move || em.get_repository(&class)?.create_query_builder(&alias, None))
+        Arc::new(move || {
+            em.get_repository(&class)?
+                .create_query_builder(&alias, None)
+        })
     }
 
     /// `$this->em->createQueryBuilder()->select('e')->from($class, 'e')`.
@@ -776,7 +779,11 @@ fn testSubmitSingleNonExpandedSingleAssocIdentifier(case: Case) {
     let entity1 = assoc(&inner1, "Foo");
     let entity2 = assoc(&inner2, "Bar");
     case.persist(&[&inner1, &inner2, &entity1, &entity2]);
-    let field = case.create(options(&class("SingleAssociationToIntIdEntity"), false, false));
+    let field = case.create(options(
+        &class("SingleAssociationToIntIdEntity"),
+        false,
+        false,
+    ));
     field.submit(Value::from("2"), true).unwrap();
     assert!(field.is_synchronized());
     assert_same(&object(&entity2), &field.get_data().unwrap());
@@ -805,7 +812,11 @@ fn testSubmitMultipleNonExpandedSingleAssocIdentifier(case: Case) {
     let entity2 = assoc(&inner2, "Bar");
     let entity3 = assoc(&inner3, "Baz");
     case.persist(&[&inner1, &inner2, &inner3, &entity1, &entity2, &entity3]);
-    let field = case.create(options(&class("SingleAssociationToIntIdEntity"), true, false));
+    let field = case.create(options(
+        &class("SingleAssociationToIntIdEntity"),
+        true,
+        false,
+    ));
     field
         .submit(Value::from(php_array!["1", "3"]), true)
         .unwrap();
@@ -830,7 +841,10 @@ fn submit_multiple_for_existing_data(
     let existing = ArrayCollectionObject::value(PhpArray::list([object(entities[1])]));
     field.set_data(existing.clone()).unwrap();
     field
-        .submit(Value::from(PhpArray::list(submitted.map(Value::from))), true)
+        .submit(
+            Value::from(PhpArray::list(submitted.map(Value::from))),
+            true,
+        )
         .unwrap();
     assert!(field.is_synchronized());
     // entry with index 0 ($entity2) was replaced
@@ -912,7 +926,11 @@ fn testSubmitSingleNonExpandedStringCastableIdentifier(case: Case) {
     let entity1 = castable(1, "Foo");
     let entity2 = castable(2, "Bar");
     case.persist(&[&entity1, &entity2]);
-    let field = case.create(options(&class("SingleStringCastableIdEntity"), false, false));
+    let field = case.create(options(
+        &class("SingleStringCastableIdEntity"),
+        false,
+        false,
+    ));
     field.submit(Value::from("2"), true).unwrap();
     assert!(field.is_synchronized());
     assert_same(&object(&entity2), &field.get_data().unwrap());
@@ -1091,7 +1109,10 @@ fn testOverrideChoicesValuesWithCallable(case: Case) {
     );
     assert!(field.is_synchronized(), "Field should be synchronized.");
     assert_same(&object(&entity2), &field.get_data().unwrap());
-    assert_same(&Value::from("BooGroup/Bar"), &field.get_view_data().unwrap());
+    assert_same(
+        &Value::from("BooGroup/Bar"),
+        &field.get_view_data().unwrap(),
+    );
 }
 
 #[rstest]
@@ -1566,7 +1587,9 @@ fn testPassIdAndNameToViewWithGrandParent(case: Case) {
 #[rstest]
 fn testPassTranslationDomainToView(case: Case) {
     let view = case
-        .create_unnamed(single_ident_options(php_array!["translation_domain" => "domain"]))
+        .create_unnamed(single_ident_options(
+            php_array!["translation_domain" => "domain"],
+        ))
         .create_view(None)
         .unwrap();
     assert_same(&Value::from("domain"), &var(&view, "translation_domain"));
@@ -1722,7 +1745,10 @@ fn submit_null_multiple(case: Case, #[case] expanded: bool) {
     assert_collection(&[], &form.get_data().unwrap());
     assert_collection(&[], &form.get_norm_data().unwrap());
     // View data is always an array
-    assert_same(&Value::from(PhpArray::new()), &form.get_view_data().unwrap());
+    assert_same(
+        &Value::from(PhpArray::new()),
+        &form.get_view_data().unwrap(),
+    );
 }
 
 /// `setData($data)` on a multiple field, then `submit(null)`: the data is
@@ -1733,9 +1759,15 @@ fn set_data_submit_null_multiple(case: &Case, data: Value) {
     form.submit(Value::Null, true).unwrap();
     assert!(matches!(form.get_data().unwrap(), Value::Array(_)));
     assert_equals(&Value::from(PhpArray::new()), &form.get_data().unwrap());
-    assert_equals(&Value::from(PhpArray::new()), &form.get_norm_data().unwrap());
+    assert_equals(
+        &Value::from(PhpArray::new()),
+        &form.get_norm_data().unwrap(),
+    );
     // View data is always an array
-    assert_same(&Value::from(PhpArray::new()), &form.get_view_data().unwrap());
+    assert_same(
+        &Value::from(PhpArray::new()),
+        &form.get_view_data().unwrap(),
+    );
 }
 
 #[rstest]
