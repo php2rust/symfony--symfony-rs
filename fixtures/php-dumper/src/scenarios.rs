@@ -6,16 +6,19 @@
 //! Upstream: none
 
 use php_value::{PhpArray, Value, php_array};
-use symfony_dependency_injection::argument::IteratorArgument;
+use symfony_dependency_injection::argument::{IteratorArgument, ServiceClosureArgument};
 use symfony_dependency_injection::{
     ContainerBuilder, Definition, InvalidBehavior, ParameterBag, Reference, Result,
 };
+use symfony_expression_language::Expression;
 
 use crate::classes::{
-    BAR_TAG_CLASS, CIRCULAR_SETTER_A, CIRCULAR_SETTER_B, CIRCULAR_WITHER, FAILING_SETUP,
-    FAILS_ONCE_CONFIGURATOR, FOO, FOO_FOR_DEEP_GRAPH, ROT13_ENV_VAR_PROCESSOR, SCALAR_FACTORY,
-    TAGGED_ITERATOR_SERVICE, TAGGED_ITERATOR_WRAPPER, TAGGED_ITERATOR_WRAPPER_FACTORY,
-    WITHER_FAILING_SETUP, registry,
+    BAR_TAG_CLASS, CIRCULAR_SETTER_A, CIRCULAR_SETTER_B, CIRCULAR_WITHER, COMPILER_FOO,
+    EXPRESSION_SELF_REFERENCE, EXPRESSION_SELF_REFERENCE_LOCATOR,
+    EXPRESSION_SELF_REFERENCE_STRATEGY, FAILING_SETUP, FAILS_ONCE_CONFIGURATOR, FOO,
+    FOO_FOR_DEEP_GRAPH, ROT13_ENV_VAR_PROCESSOR, SCALAR_FACTORY, TAGGED_ITERATOR_SERVICE,
+    TAGGED_ITERATOR_WRAPPER, TAGGED_ITERATOR_WRAPPER_FACTORY, WITHER_FAILING_SETUP,
+    WITHER_STATIC_RETURN_TYPE, registry,
 };
 
 /// A scenario: its module name, the container's class name, and its
@@ -493,6 +496,123 @@ fn tagged_iterator_factory() -> Result<ContainerBuilder> {
     compiled(container)
 }
 
+/// testEnvExpressionFunction
+fn env_expression_function() -> Result<ContainerBuilder> {
+    let mut container = builder();
+    container
+        .register("bar", Some("BarClass"))?
+        .set_public(true)
+        .set_property("foo", Expression::object("env(\"BAR_FOO\")"));
+    compiled(container)
+}
+
+/// testExpressionInFactory
+fn expression_in_factory() -> Result<ContainerBuilder> {
+    let mut container = builder();
+    container
+        .register("foo", Some("stdClass"))?
+        .set_public(true)
+        .set_property("bar", Value::from(Reference::new("bar")));
+    container
+        .register("bar", Some("string"))?
+        .set_factory(Value::from("@=arg(0) + args.get(0) + args.count()"))
+        .add_argument(Value::Int(123));
+    compiled(container)
+}
+
+/// testDumpedContainerSharesBeforeSetupOnExpressionSelfReference
+fn expression_self_reference() -> Result<ContainerBuilder> {
+    let mut container = builder();
+    container
+        .register("configuration", Some(EXPRESSION_SELF_REFERENCE))?
+        .set_public(true)
+        .add_method_call(
+            "setStrategy",
+            PhpArray::list([Value::from(Reference::new("strategy"))]),
+            false,
+        )?;
+    container
+        .register("strategy", Some(EXPRESSION_SELF_REFERENCE_STRATEGY))?
+        .add_argument(Value::from(Reference::new("locator")));
+    container
+        .register("locator", Some(EXPRESSION_SELF_REFERENCE_LOCATOR))?
+        .add_argument(Expression::object(
+            "service(\"configuration\").getDirectory()",
+        ));
+    compiled(container)
+}
+
+/// testWitherWithStaticReturnType
+fn wither_static_return_type() -> Result<ContainerBuilder> {
+    let mut container = builder();
+    container.register(COMPILER_FOO, None)?;
+    container
+        .register("wither", Some(WITHER_STATIC_RETURN_TYPE))?
+        .set_public(true)
+        .set_autowired(true);
+    compiled(container)
+}
+
+/// testUninitializedSyntheticReference
+fn uninitialized_synthetic_reference() -> Result<ContainerBuilder> {
+    let mut container = builder();
+    container
+        .register("foo", Some("stdClass"))?
+        .set_public(true)
+        .set_synthetic(true);
+    container
+        .register("bar", Some("stdClass"))?
+        .set_public(true)
+        .set_shared(false)
+        .set_property(
+            "foo",
+            Value::from(Reference::with_behavior(
+                "foo",
+                InvalidBehavior::IgnoreUninitialized,
+            )),
+        );
+    compiled(container)
+}
+
+/// testUninitializedReference (`containers/container_uninitialized_ref.php`)
+fn uninitialized_reference() -> Result<ContainerBuilder> {
+    let uninitialized = |id: &str| {
+        Value::from(Reference::with_behavior(
+            id,
+            InvalidBehavior::IgnoreUninitialized,
+        ))
+    };
+    let mut container = builder();
+    container
+        .register("foo1", Some("stdClass"))?
+        .set_public(true);
+    container.register("foo2", Some("stdClass"))?;
+    container.register("foo3", Some("stdClass"))?;
+    container
+        .register("baz", Some("stdClass"))?
+        .set_property("foo3", Value::from(Reference::new("foo3")))
+        .set_public(true);
+    let mut iter = PhpArray::new();
+    for id in ["foo1", "foo2", "foo3"] {
+        iter.insert(id, uninitialized(id));
+    }
+    container
+        .register("bar", Some("stdClass"))?
+        .set_property("foo1", uninitialized("foo1"))
+        .set_property("foo2", uninitialized("foo2"))
+        .set_property("foo3", uninitialized("foo3"))
+        .set_property(
+            "closures",
+            Value::Array(PhpArray::list(
+                ["foo1", "foo2", "foo3"]
+                    .map(|id| ServiceClosureArgument::new(uninitialized(id)).to_value()),
+            )),
+        )
+        .set_property("iter", IteratorArgument::new(iter).to_value())
+        .set_public(true);
+    compiled(container)
+}
+
 /// The scenarios `build.rs` compiles, one module each.
 pub const SCENARIOS: &[Scenario] = &[
     Scenario {
@@ -654,5 +774,35 @@ pub const SCENARIOS: &[Scenario] = &[
         name: "tagged_iterator_factory",
         class: "Symfony_DI_PhpDumper_Test_Tagged_Iterator_Factory",
         build: tagged_iterator_factory,
+    },
+    Scenario {
+        name: "env_expression_function",
+        class: "Symfony_DI_PhpDumper_Test_Env_Expression_Function",
+        build: env_expression_function,
+    },
+    Scenario {
+        name: "expression_in_factory",
+        class: "Symfony_DI_PhpDumper_Test_Expression_In_Factory",
+        build: expression_in_factory,
+    },
+    Scenario {
+        name: "expression_self_reference",
+        class: "Symfony_DI_PhpDumper_Test_Expression_Self_Reference",
+        build: expression_self_reference,
+    },
+    Scenario {
+        name: "wither_static_return_type",
+        class: "Symfony_DI_PhpDumper_Service_WitherStaticReturnType",
+        build: wither_static_return_type,
+    },
+    Scenario {
+        name: "uninitialized_synthetic_reference",
+        class: "Symfony_DI_PhpDumper_Test_UninitializedSyntheticReference",
+        build: uninitialized_synthetic_reference,
+    },
+    Scenario {
+        name: "uninitialized_reference",
+        class: "Symfony_DI_PhpDumper_Test_Uninitialized_Reference",
+        build: uninitialized_reference,
     },
 ];

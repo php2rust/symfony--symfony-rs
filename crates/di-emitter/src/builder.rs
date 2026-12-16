@@ -27,7 +27,7 @@ use symfony_dependency_injection::argument::{
     AbstractArgument, EnvClosureArgument, IteratorArgument, ServiceClosureArgument,
     ServiceLocatorArgument,
 };
-use symfony_dependency_injection::dumper::XmlDumper;
+use symfony_dependency_injection::dumper::{XmlDumper, expression_text};
 use symfony_dependency_injection::object::downcast;
 use symfony_dependency_injection::{
     ContainerBuilder, Definition as DiDefinition, InvalidBehavior, Parameter, Reference,
@@ -164,7 +164,8 @@ fn used_envs(graph: &Graph) -> HashSet<String> {
             ArgDef::Ref { .. }
             | ArgDef::Closure { .. }
             | ArgDef::Inline(_)
-            | ArgDef::Constant(_) => {}
+            | ArgDef::Constant(_)
+            | ArgDef::Expression { .. } => {}
         }
     }
     let mut out = HashSet::new();
@@ -350,6 +351,12 @@ impl Reader<'_> {
         // dumpValue(): an abstract argument is refused with its text.
         if let Some(abstract_) = AbstractArgument::from_value(value) {
             return Err(Self::refuse(owner, abstract_.text_with_context()));
+        }
+        if let Some(text) = expression_text(value) {
+            return Ok(ArgDef::Expression {
+                expression: String::from_utf8_lossy(text.as_bytes()).into_owned(),
+                origin: Origin(Location::Service(owner.to_owned())),
+            });
         }
         if let Some(type_) = refused_type(value) {
             return Err(Self::refuse(

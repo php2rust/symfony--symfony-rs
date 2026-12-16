@@ -59,4 +59,10 @@ compiled!(
     closure_of_static_method_string,
     current_factory_inlining,
     tagged_iterator_factory,
+    env_expression_function,
+    expression_in_factory,
+    expression_self_reference,
+    wither_static_return_type,
+    uninitialized_synthetic_reference,
+    uninitialized_reference,
 );

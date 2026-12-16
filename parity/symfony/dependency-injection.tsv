@@ -999,20 +999,20 @@ Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testDumpedContainerEvictsSharedSer
 Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testDumpedContainerEvictsSharedServiceOnMethodCallFailure	ported	fixtures/php-dumper/tests/php_dumper_test.rs::testDumpedContainerEvictsSharedServiceOnMethodCallFailure
 Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testDumpedContainerEvictsSharedServiceOnPropertyTypeError	pending	
 Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testDumpedContainerEvictsWitherServiceOnSetupFailure	ported	fixtures/php-dumper/tests/php_dumper_test.rs::testDumpedContainerEvictsWitherServiceOnSetupFailure
-Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testDumpedContainerSharesBeforeSetupOnExpressionSelfReference	pending	
+Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testDumpedContainerSharesBeforeSetupOnExpressionSelfReference	ported	fixtures/php-dumper/tests/php_dumper_test.rs::testDumpedContainerSharesBeforeSetupOnExpressionSelfReference
 Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testDumpedCsvEnvParameters	ported	fixtures/php-dumper/tests/php_dumper_test.rs::testDumpedCsvEnvParameters
 Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testDumpedDefaultEnvParameters	ported	fixtures/php-dumper/tests/php_dumper_test.rs::testDumpedDefaultEnvParameters
 Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testDumpedJsonEnvParameters	ported	fixtures/php-dumper/tests/php_dumper_test.rs::testDumpedJsonEnvParameters
 Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testDumpedQueryEnvParameters	ported	fixtures/php-dumper/tests/php_dumper_test.rs::testDumpedQueryEnvParameters
 Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testDumpedUrlEnvParameters	ported	fixtures/php-dumper/tests/php_dumper_test.rs::testDumpedUrlEnvParameters
-Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testEnvExpressionFunction	pending	
+Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testEnvExpressionFunction	ported	fixtures/php-dumper/tests/php_dumper_test.rs::testEnvExpressionFunction
 Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testEnvInAbstractDefinitionIsIgnoredWhenDefinitionIsRemoved	ported	fixtures/php-dumper/tests/php_dumper_test.rs::testEnvInAbstractDefinitionIsIgnoredWhenDefinitionIsRemoved
 Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testEnvInId	n/a: checks the PHP text that PhpDumper writes; the Rust emitter replaces PhpDumper (owner, December 16)	
 Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testEnvParameter	pending	
 Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testEnvParameterWithDot	n/a: checks the PHP text that PhpDumper writes; the Rust emitter replaces PhpDumper (owner, December 16)	
 Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testEnvUsedByRemovedAutowiredServiceIsNotReportedAsNeverUsed	ported	fixtures/php-dumper/tests/php_dumper_test.rs::testEnvUsedByRemovedAutowiredServiceIsNotReportedAsNeverUsed
 Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testErroredDefinition	pending	
-Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testExpressionInFactory	pending	
+Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testExpressionInFactory	ported	fixtures/php-dumper/tests/php_dumper_test.rs::testExpressionInFactory
 Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testExpressionReferencingPrivateService	n/a: checks the PHP text that PhpDumper writes; the Rust emitter replaces PhpDumper (owner, December 16)	
 Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testFileEnvProcessor	ported	fixtures/php-dumper/tests/php_dumper_test.rs::testFileEnvProcessor
 Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testFrozenContainerWithoutAliases	ported	fixtures/php-dumper/tests/php_dumper_test.rs::testFrozenContainerWithoutAliases
@@ -1060,11 +1060,11 @@ Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testSourceDateEpochInvalid	n/a: ch
 Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testStripComments	n/a: checks the PHP text that PhpDumper writes; the Rust emitter replaces PhpDumper (owner, December 16)	
 Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testSyntheticServiceWithNullOnInvalidReference	ported	fixtures/php-dumper/tests/php_dumper_test.rs::testSyntheticServiceWithNullOnInvalidReference
 Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testTaggedIteratorServicesRemainSharedWhenUsedByFactory	ported	fixtures/php-dumper/tests/php_dumper_test.rs::testTaggedIteratorServicesRemainSharedWhenUsedByFactory
-Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testUninitializedReference	pending	
-Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testUninitializedSyntheticReference	pending	
+Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testUninitializedReference	ported	fixtures/php-dumper/tests/php_dumper_test.rs::testUninitializedReference
+Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testUninitializedSyntheticReference	ported	fixtures/php-dumper/tests/php_dumper_test.rs::testUninitializedSyntheticReference
 Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testUnusedEnvParameter	ported	fixtures/php-dumper/tests/php_dumper_test.rs::testUnusedEnvParameter
 Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testWitherAttribute	pending	
-Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testWitherWithStaticReturnType	pending	
+Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testWitherWithStaticReturnType	ported	fixtures/php-dumper/tests/php_dumper_test.rs::testWitherWithStaticReturnType
 Tests/Dumper/PreloaderTest.php	PreloaderTest::testPreload	pending	
 Tests/Dumper/PreloaderTest.php	PreloaderTest::testPreloadIntersection	pending	
 Tests/Dumper/PreloaderTest.php	PreloaderTest::testPreloadSkipsNonExistingInterface	pending	

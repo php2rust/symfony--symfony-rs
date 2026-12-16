@@ -2734,6 +2734,7 @@ dependencies = [
  "symfony-dependency-injection",
  "symfony-di-emitter",
  "symfony-dotenv",
+ "symfony-expression-language",
 ]
 
 [[package]]

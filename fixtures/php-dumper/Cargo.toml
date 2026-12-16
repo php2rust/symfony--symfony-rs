@@ -9,10 +9,12 @@ description = "PhpDumperTest's behaviour tests on containers compiled to Rust at
 [dependencies]
 php-value = { workspace = true }
 symfony-dependency-injection = { path = "../../crates/dependency-injection" }
+symfony-expression-language = { path = "../../crates/expression-language" }
 
 [build-dependencies]
 php-value = { workspace = true }
 symfony-dependency-injection = { path = "../../crates/dependency-injection" }
+symfony-expression-language = { path = "../../crates/expression-language" }
 symfony-di-emitter = { path = "../../crates/di-emitter" }
 
 [dev-dependencies]

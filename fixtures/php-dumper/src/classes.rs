@@ -9,8 +9,8 @@ use std::sync::Arc;
 
 use php_value::{Key, PhpArray, PhpString, Value, php_array};
 use symfony_dependency_injection::class_metadata::{
-    ClassMetadata, ClassRegistry, FunctionMetadata, Implementation, MethodMetadata,
-    ParameterMetadata,
+    AttributeMetadata, ClassMetadata, ClassRegistry, FunctionMetadata, Implementation,
+    MethodMetadata, ParameterMetadata,
 };
 use symfony_dependency_injection::env_var_classes::ENV_VAR_PROCESSOR_INTERFACE;
 use symfony_dependency_injection::{
@@ -58,6 +58,107 @@ impl EnvProcessor for Rot13 {
     fn get_provided_types() -> Vec<(String, String)> {
         vec![("rot13".to_owned(), "string".to_owned())]
     }
+}
+
+/// `PhpDumperTest_ExpressionSelfReference*` (declared in `PhpDumperTest.php`).
+pub const EXPRESSION_SELF_REFERENCE: &str =
+    "Symfony\\Component\\DependencyInjection\\Tests\\Dumper\\PhpDumperTest_ExpressionSelfReference";
+pub const EXPRESSION_SELF_REFERENCE_STRATEGY: &str = "Symfony\\Component\\DependencyInjection\\Tests\\Dumper\\PhpDumperTest_ExpressionSelfReferenceStrategy";
+pub const EXPRESSION_SELF_REFERENCE_LOCATOR: &str = "Symfony\\Component\\DependencyInjection\\Tests\\Dumper\\PhpDumperTest_ExpressionSelfReferenceLocator";
+
+/// The configuration (`setStrategy()`, `getDirectory()`), its strategy
+/// (`public $locator`) and the locator (`public string $directory`).
+fn expression_self_reference(registry: &mut ClassRegistry) {
+    registry
+        .add_class(
+            ClassMetadata::class(EXPRESSION_SELF_REFERENCE)
+                .with_method(MethodMetadata::public("setStrategy"))
+                .with_method(MethodMetadata::public("getDirectory"))
+                .with_constructor(|_| {
+                    Ok(ServiceObject::new(EXPRESSION_SELF_REFERENCE)
+                        .with_property("strategy", Value::Null)
+                        .method("setStrategy", |this, arguments| {
+                            this.set_property("strategy", arg(arguments, 0));
+                            Ok(Value::Null)
+                        })
+                        .method("getDirectory", |_, _| Ok(Value::from("/tmp/proxies")))
+                        .into_value())
+                }),
+        )
+        .add_class(
+            ClassMetadata::class(EXPRESSION_SELF_REFERENCE_STRATEGY).with_constructor(
+                |arguments| {
+                    Ok(ServiceObject::new(EXPRESSION_SELF_REFERENCE_STRATEGY)
+                        .with_property("locator", constructor_arg(arguments, 0))
+                        .into_value())
+                },
+            ),
+        )
+        .add_class(
+            ClassMetadata::class(EXPRESSION_SELF_REFERENCE_LOCATOR).with_constructor(|arguments| {
+                Ok(ServiceObject::new(EXPRESSION_SELF_REFERENCE_LOCATOR)
+                    .with_property("directory", constructor_arg(arguments, 0))
+                    .into_value())
+            }),
+        );
+}
+
+/// `Tests\Compiler\Foo` and `Tests\Fixtures\WitherStaticReturnType`.
+pub const COMPILER_FOO: &str = "Symfony\\Component\\DependencyInjection\\Tests\\Compiler\\Foo";
+pub const WITHER_STATIC_RETURN_TYPE: &str =
+    "Symfony\\Component\\DependencyInjection\\Tests\\Fixtures\\WitherStaticReturnType";
+
+/// `#[Required]` on a method.
+fn required(mut method: MethodMetadata) -> MethodMetadata {
+    method.attributes.push(AttributeMetadata {
+        class: "Symfony\\Contracts\\Service\\Attribute\\Required".to_owned(),
+        arguments: PhpArray::new(),
+    });
+    method
+}
+
+/// `withFoo()` (a clone with `$foo`) and `setFoo()` (`$this` with
+/// `$foo`), both `#[Required]` and `: static`.
+fn wither_static_return_type(registry: &mut ClassRegistry) {
+    let foo_parameter = || vec![ParameterMetadata::new("foo", Some(COMPILER_FOO))];
+    registry
+        .add_class(
+            ClassMetadata::class(COMPILER_FOO)
+                .with_constructor(|_| Ok(ServiceObject::new(COMPILER_FOO).into_value())),
+        )
+        .add_class(
+            ClassMetadata::class(WITHER_STATIC_RETURN_TYPE)
+                .with_method(required(
+                    MethodMetadata::public("withFoo")
+                        .with_parameters(foo_parameter())
+                        .with_return_type("static"),
+                ))
+                .with_method({
+                    let mut set_foo = required(
+                        MethodMetadata::public("setFoo")
+                            .with_parameters(foo_parameter())
+                            .with_return_type("static"),
+                    );
+                    set_foo.doc_comment = Some("/**\n     * @return $this\n     */".to_owned());
+                    set_foo
+                })
+                .with_constructor(|_| Ok(wither_static(Value::Null))),
+        );
+}
+
+fn wither_static(foo_value: Value) -> Value {
+    ServiceObject::new(WITHER_STATIC_RETURN_TYPE)
+        .with_property("foo", foo_value)
+        .method("withFoo", |_, arguments| {
+            Ok(wither_static(arg(arguments, 0)))
+        })
+        // `return $this`: the container calls `setFoo()` as a setter
+        // (its `@return $this`) and does not read what it returns.
+        .method("setFoo", |this, arguments| {
+            this.set_property("foo", arg(arguments, 0));
+            Ok(Value::Null)
+        })
+        .into_value()
 }
 
 /// `includes/classes.php`'s `BazClass` and `BarClass` (`extends
@@ -388,6 +489,8 @@ pub fn register(registry: &mut ClassRegistry) {
         ..FunctionMetadata::default()
     });
     others(registry);
+    expression_self_reference(registry);
+    wither_static_return_type(registry);
     baz_and_bar(registry);
     users(registry);
     failing(registry);

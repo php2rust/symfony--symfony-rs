@@ -23,14 +23,15 @@
 use std::sync::{Arc, RwLock};
 
 use php_dumper_fixture::classes::{
-    CIRCULAR_SETTER_B, failing_setup_attempts, registry, reset_failing_setup_attempts,
-    reset_fails_once_configurator, reset_tagged_iterator_service,
-    tagged_iterator_service_constructed,
+    CIRCULAR_SETTER_B, COMPILER_FOO, EXPRESSION_SELF_REFERENCE_STRATEGY, failing_setup_attempts,
+    registry, reset_failing_setup_attempts, reset_fails_once_configurator,
+    reset_tagged_iterator_service, tagged_iterator_service_constructed,
 };
 use php_dumper_fixture::scenarios::{builder, percent_spans_with_whitespace, public_alias};
 use php_dumper_fixture::*;
+use php_value::compare::loose_equals;
 use php_value::object::StdClass;
-use php_value::{PhpArray, PhpString, Value, php_array};
+use php_value::{Key, PhpArray, PhpString, Value, php_array};
 use rstest::rstest;
 use symfony_dependency_injection::argument::RewindableGenerator;
 use symfony_dependency_injection::class_metadata::{
@@ -763,4 +764,137 @@ fn testTaggedIteratorServicesRemainSharedWhenUsedByFactory() {
     assert_eq!(first_iteration.len(), second_iteration.len());
     assert!(first_iteration[0].identical(&second_iteration[0]));
     assert_eq!(1, tagged_iterator_service_constructed());
+}
+
+#[test]
+fn testEnvExpressionFunction() {
+    let container = env_expression_function::container(registry()).unwrap();
+    let mut globals = Globals::new();
+    // $_ENV['BAR_FOO'] = 'Foo value';
+    globals.env.insert("BAR_FOO", Value::from("Foo value"));
+    let globals = Arc::new(RwLock::new(globals));
+    container.set_default_env_var_processor(Arc::new(move |c: &Container| {
+        let this = c.downgrade().upgrade().expect("the container is alive");
+        Arc::new(EnvVarProcessor::new(this, None).with_globals(globals.clone()))
+    }));
+
+    assert_eq!(
+        Value::from("Foo value"),
+        property(&get(&container, "bar").unwrap(), "foo")
+    );
+}
+
+#[test]
+fn testExpressionInFactory() {
+    let container = expression_in_factory::container(registry()).unwrap();
+
+    assert!(Value::Int(247).identical(&property(&get(&container, "foo").unwrap(), "bar")));
+}
+
+#[test]
+fn testDumpedContainerSharesBeforeSetupOnExpressionSelfReference() {
+    // The PHP text assertions (share before `setStrategy()`) are left out:
+    // the emitter shares a service before its setup.
+    let container = expression_self_reference::container(registry()).unwrap();
+    let configuration = get(&container, "configuration").unwrap();
+    let strategy = property(&configuration, "strategy");
+
+    assert_eq!(
+        Some(EXPRESSION_SELF_REFERENCE_STRATEGY),
+        strategy.as_object().map(|o| o.class())
+    );
+}
+
+#[test]
+fn testWitherWithStaticReturnType() {
+    let container = wither_static_return_type::container(registry()).unwrap();
+
+    let wither = get(&container, "wither").unwrap();
+    let foo = property(&wither, "foo");
+    assert_eq!(Some(COMPILER_FOO), foo.as_object().map(|o| o.class()));
+}
+
+#[test]
+fn testUninitializedSyntheticReference() {
+    let container = uninitialized_synthetic_reference::container(registry()).unwrap();
+
+    let bar = get(&container, "bar").unwrap();
+    assert_eq!(Some("stdClass"), bar.as_object().map(|o| o.class()));
+    assert_eq!(
+        php_array!["foo" => Value::Null],
+        bar.as_object().unwrap().properties()
+    );
+
+    let foo = StdClass::object(PhpArray::list([Value::Int(123)]));
+    container.set("foo", Some(foo.clone())).unwrap();
+    let bar = get(&container, "bar").unwrap();
+    assert!(foo.identical(&property(&bar, "foo")));
+}
+
+/// `iterator_to_array($iterator)`.
+fn iterator_to_array(iterator: &Value) -> Result<PhpArray> {
+    let mut array = PhpArray::new();
+    if let Some(generator) = downcast::<RewindableGenerator>(iterator) {
+        for item in generator.get_iterator() {
+            let (key, value) = item?;
+            if let Some(key) = Key::from_value(&key) {
+                array.insert(key, value);
+            }
+        }
+    }
+    Ok(array)
+}
+
+/// `$bar->closures[$i]()`.
+fn call_closure(closures: &Value, i: i64) -> Result<Value> {
+    let closure = closures
+        .as_array()
+        .and_then(|a| a.get(&Key::Int(i)).cloned())
+        .unwrap_or_default();
+    Closure::from_value(&closure).map_or(Ok(Value::Null), |c| c.invoke(&[]))
+}
+
+#[test]
+fn testUninitializedReference() {
+    let container = uninitialized_reference::container(registry()).unwrap();
+
+    let bar = get(&container, "bar").unwrap();
+
+    assert_eq!(Value::Null, property(&bar, "foo1"));
+    assert_eq!(Value::Null, property(&bar, "foo2"));
+    assert_eq!(Value::Null, property(&bar, "foo3"));
+    let closures = property(&bar, "closures");
+    assert_eq!(Value::Null, call_closure(&closures, 0).unwrap());
+    assert_eq!(Value::Null, call_closure(&closures, 1).unwrap());
+    assert_eq!(Value::Null, call_closure(&closures, 2).unwrap());
+    assert_eq!(
+        PhpArray::new(),
+        iterator_to_array(&property(&bar, "iter")).unwrap()
+    );
+
+    let container = uninitialized_reference::container(registry()).unwrap();
+
+    get(&container, "foo1").unwrap();
+    get(&container, "baz").unwrap();
+
+    let bar = get(&container, "bar").unwrap();
+
+    let std_class = || StdClass::object(PhpArray::new());
+    assert!(loose_equals(&std_class(), &property(&bar, "foo1")));
+    assert_eq!(Value::Null, property(&bar, "foo2"));
+    assert!(loose_equals(&std_class(), &property(&bar, "foo3")));
+    let closures = property(&bar, "closures");
+    assert!(loose_equals(
+        &std_class(),
+        &call_closure(&closures, 0).unwrap()
+    ));
+    assert_eq!(Value::Null, call_closure(&closures, 1).unwrap());
+    assert!(loose_equals(
+        &std_class(),
+        &call_closure(&closures, 2).unwrap()
+    ));
+    assert!(loose_equals(
+        &Value::Array(php_array!["foo1" => std_class(), "foo3" => std_class()]),
+        &Value::Array(iterator_to_array(&property(&bar, "iter")).unwrap())
+    ));
 }

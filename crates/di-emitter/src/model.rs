@@ -72,6 +72,12 @@ pub enum ArgDef {
     /// An inline (anonymous) definition: index into `Graph::services`.
     Inline(usize),
     Constant(String),
+    /// `type="expression"`: `new Expression(...)`, evaluated each time
+    /// the argument is built.
+    Expression {
+        expression: String,
+        origin: Origin,
+    },
 }
 
 #[derive(Clone, Debug, PartialEq)]

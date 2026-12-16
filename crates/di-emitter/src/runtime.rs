@@ -237,6 +237,10 @@ impl Emitter<'_> {
                 }}
             }
             ArgDef::Iterator(items) => self.iterator(items, d)?,
+            ArgDef::Expression { expression, .. } => {
+                let expression = lit(expression);
+                quote! { c.evaluate_expression(#expression, None)? }
+            }
             ArgDef::Constant(_) => {
                 return Err(refuse(
                     d,
@@ -662,6 +666,31 @@ impl Emitter<'_> {
         })
     }
 
+    /// The new instance: a service locator, an `@=` factory's
+    /// expression, a factory call or a constructor call.
+    fn create(&self, d: &Definition, id: &Literal, deprecated: bool) -> Result<TokenStream, Error> {
+        Ok(if let Some(locator) = self.locator(d)? {
+            locator
+        } else if let Some(FactoryDef::Function(name)) = &d.factory
+            && let Some(expression) = name.strip_prefix("@=")
+        {
+            // `(($args = new ServiceLocator(...)) ? (<expression>) : null)`
+            let expression = lit(expression);
+            quote! {
+                c.evaluate_expression(
+                    #expression,
+                    Some(arguments.iter().map(|(_, v)| v.clone()).collect()),
+                )?
+            }
+        } else if let Some(f) = &d.factory {
+            let factory = self.factory(f, d)?;
+            quote! { rt.create_with_factory(#id, &#factory, &arguments, #deprecated)? }
+        } else {
+            let class = lit(&self.class_name(&d.class, d)?);
+            quote! { rt.create_instance(#id, #class, &arguments, #deprecated)? }
+        })
+    }
+
     /// The body of the function creating definition `i`; for a lazy
     /// definition, of the one creating its real instance, which the
     /// proxy already shares.
@@ -698,15 +727,7 @@ impl Emitter<'_> {
         });
         let store = named_shared.then(|| quote! { c.#store_fn(#id, instance.clone()); });
 
-        let create = if let Some(locator) = self.locator(d)? {
-            locator
-        } else if let Some(f) = &d.factory {
-            let factory = self.factory(f, d)?;
-            quote! { rt.create_with_factory(#id, &#factory, &arguments, #deprecated)? }
-        } else {
-            let class = lit(&self.class_name(&d.class, d)?);
-            quote! { rt.create_instance(#id, #class, &arguments, #deprecated)? }
-        };
+        let create = self.create(d, &id, deprecated)?;
 
         let last_wither = d.calls.iter().rposition(|c| c.returns_clone);
         let share_first = if last_wither.is_none() {

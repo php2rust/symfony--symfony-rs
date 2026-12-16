@@ -292,6 +292,10 @@ impl Reader<'_> {
             "collection" => ArgDef::Collection(self.keyed(a)?),
             "iterator" => ArgDef::Iterator(self.keyed(a)?),
             "constant" => ArgDef::Constant(doc.text_content(a)),
+            "expression" => ArgDef::Expression {
+                expression: doc.text_content(a),
+                origin: origin(doc, a),
+            },
             "string" => {
                 string_arg(&doc.text_content(a), &self.parameters).map_err(|m| refuse(doc, a, m))?
             }
@@ -307,7 +311,7 @@ impl Reader<'_> {
                 }
                 v => ArgDef::Value(v),
             },
-            // expression, abstract, tagged_iterator,
+            // abstract, tagged_iterator,
             // tagged_locator, service_locator, env_closure: refused
             // rather than guessed.
             other => {

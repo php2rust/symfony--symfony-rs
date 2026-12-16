@@ -256,6 +256,42 @@ impl php_value::value::PhpObject for Container {
     fn properties(&self) -> PhpArray {
         PhpArray::new()
     }
+
+    /// The public methods an expression calls on `container`.
+    fn methods(&self) -> Vec<String> {
+        ["get", "has", "initialized", "getParameter", "hasParameter"]
+            .map(String::from)
+            .to_vec()
+    }
+
+    fn call_method(
+        &self,
+        name: &str,
+        arguments: &[Value],
+    ) -> Option<std::result::Result<Value, php_value::value::Thrown>> {
+        let text = |i: usize| {
+            arguments
+                .get(i)
+                .and_then(Value::to_php_string)
+                .map_or_else(String::new, |s| s.to_string_lossy().into_owned())
+        };
+        let result = match name.to_ascii_lowercase().as_str() {
+            "get" => {
+                let behavior = match arguments.get(1) {
+                    Some(Value::Int(i)) => InvalidBehavior::from_int(*i).unwrap_or_default(),
+                    _ => InvalidBehavior::default(),
+                };
+                self.get(&text(0), behavior)
+                    .map(|service| service.unwrap_or(Value::Null))
+            }
+            "has" => Ok(Value::Bool(self.has(&text(0)))),
+            "initialized" => Ok(Value::Bool(self.initialized(&text(0)))),
+            "getparameter" => self.get_parameter(&text(0)),
+            "hasparameter" => Ok(Value::Bool(self.has_parameter(&text(0)))),
+            _ => return None,
+        };
+        Some(result.map_err(crate::exception::to_thrown))
+    }
 }
 
 fn not_a_service(value: Value) -> Option<Value> {
@@ -724,6 +760,42 @@ impl Container {
 
         second.make_ascii_lowercase();
         String::from_utf8_lossy(&second).into_owned()
+    }
+
+    /// The code `PhpDumper` compiles an expression to, run at run time:
+    /// `container` is the container, and `args` (a factory expression's
+    /// `new ServiceLocator($arguments)`) gives the arguments by index.
+    pub fn evaluate_expression(&self, expression: &str, args: Option<Vec<Value>>) -> Result<Value> {
+        let this = self.this.clone();
+        let get_env: crate::expression_language_provider::GetEnv =
+            Arc::new(move |_: &PhpArray, name: &Value| {
+                let name = name
+                    .to_php_string()
+                    .map_or_else(String::new, |s| s.to_string_lossy().into_owned());
+                match this.upgrade() {
+                    Some(container) => container.get_env(&name),
+                    None => Ok(Value::Null),
+                }
+            });
+        let language = crate::expression_language::new(None, &[], None, Some(get_env))?;
+        let mut values = PhpArray::new();
+        values.insert("container", self.to_value());
+        if let Some(args) = args {
+            let entries = args
+                .into_iter()
+                .enumerate()
+                .map(|(i, value)| {
+                    (
+                        i.to_string(),
+                        crate::service_locator::LocatorEntry::new(move |_| Ok(value.clone())),
+                    )
+                })
+                .collect();
+            values.insert("args", ServiceLocator::new(entries).into_value());
+        }
+        language
+            .evaluate(php_value::PhpString::from(expression), &values)
+            .map_err(|e| crate::expression_language_provider::from_expression_error(&e))
     }
 
     /// `load($file)`: runs the factory of a file.
