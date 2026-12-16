@@ -2,6 +2,8 @@
 //! options (libmemcached's behaviours and the extension's own), the server
 //! list and persistent instances, and `get()`, `getMulti()`, `setMulti()`,
 //! `deleteMulti()` and `flush()` over memcached's text or binary protocol
+//! (and, for symfony/lock's `MemcachedStore`, `add()`, `cas()`, `delete()`
+//! and `get()` with `GET_EXTENDED`)
 //! (`OPT_BINARY_PROTOCOL`), with the result codes and messages the
 //! extension gives. It follows php-memcached 3.4.0 over libmemcached
 //! 1.1.4, run in the oracle (`tests/data/memcached.json`).
@@ -211,6 +213,8 @@ pub const COMPRESSION_ZLIB: i64 = 1;
 pub const RES_SUCCESS: i64 = 0;
 pub const RES_FAILURE: i64 = 1;
 pub const RES_CONNECTION_FAILURE: i64 = 3;
+pub const RES_DATA_EXISTS: i64 = 12;
+pub const RES_NOTSTORED: i64 = 14;
 pub const RES_NOTFOUND: i64 = 16;
 pub const RES_NO_SERVERS: i64 = 20;
 pub const RES_BAD_KEY_PROVIDED: i64 = 33;
@@ -704,6 +708,63 @@ impl Memcached {
         state.code = code;
         code == RES_SUCCESS
     }
+
+    /// `get($key, null, Memcached::GET_EXTENDED)`: the value and its CAS
+    /// value, `None` (`false`) on a miss or an error.
+    pub fn get_extended(&self, key: &[u8]) -> Option<(Value, u64)> {
+        let mut state = self.state();
+        let result = (|| {
+            let server = server_of(&state, key)?;
+            fetch_cas(&mut state, server, &[key], true)
+        })();
+        let found = match result {
+            Ok(mut found) => found.pop(),
+            Err(code) => {
+                state.code = code;
+                return None;
+            }
+        };
+        state.code = if found.is_some() {
+            RES_SUCCESS
+        } else {
+            RES_NOTFOUND
+        };
+        found.map(|(_, value, cas)| (value, cas))
+    }
+
+    /// `add($key, $value, $expiration)`: stores the value only when the
+    /// key does not exist (`RES_NOTSTORED` otherwise).
+    pub fn add(&self, key: &[u8], value: &Value, expiration: i64) -> bool {
+        self.store_one(key, value, expiration, StoreMode::Add)
+    }
+
+    /// `cas($casToken, $key, $value, $expiration)`: stores the value only
+    /// when the key's CAS value is still `cas_token` (`RES_DATA_EXISTS`
+    /// otherwise, `RES_NOTFOUND` without the key).
+    pub fn cas(&self, cas_token: u64, key: &[u8], value: &Value, expiration: i64) -> bool {
+        self.store_one(key, value, expiration, StoreMode::Cas(cas_token))
+    }
+
+    /// `delete($key)`.
+    pub fn delete(&self, key: &[u8]) -> bool {
+        let mut state = self.state();
+        let result = (|| {
+            let server = server_of(&state, key)?;
+            delete(&mut state, server, key)
+        })();
+        state.code = result.err().unwrap_or(RES_SUCCESS);
+        state.code == RES_SUCCESS
+    }
+
+    fn store_one(&self, key: &[u8], value: &Value, expiration: i64, mode: StoreMode) -> bool {
+        let mut state = self.state();
+        let result = (|| {
+            let server = server_of(&state, key)?;
+            store_as(&mut state, server, key, value, expiration, mode)
+        })();
+        state.code = result.err().unwrap_or(RES_SUCCESS);
+        state.code == RES_SUCCESS
+    }
 }
 
 /// The key as sent: the prefix and the key, checked as libmemcached
@@ -924,11 +985,17 @@ const MAGIC_REQUEST: u8 = 0x80;
 const OP_GET_KQ: u8 = 0x0d;
 const OP_NOOP: u8 = 0x0a;
 const OP_SET: u8 = 0x01;
+const OP_ADD: u8 = 0x02;
 const OP_DELETE: u8 = 0x04;
 const OP_FLUSH: u8 = 0x08;
 
 /// A binary protocol request.
 fn binary_request(opcode: u8, extras: &[u8], key: &[u8], value: &[u8]) -> Vec<u8> {
+    binary_request_cas(opcode, extras, key, value, 0)
+}
+
+/// A binary protocol request with a CAS value.
+fn binary_request_cas(opcode: u8, extras: &[u8], key: &[u8], value: &[u8], cas: u64) -> Vec<u8> {
     let body = extras.len() + key.len() + value.len();
     let mut packet = Vec::with_capacity(24 + body);
     packet.push(MAGIC_REQUEST);
@@ -937,7 +1004,8 @@ fn binary_request(opcode: u8, extras: &[u8], key: &[u8], value: &[u8]) -> Vec<u8
     packet.push(u8::try_from(extras.len()).unwrap_or(u8::MAX));
     packet.extend_from_slice(&[0, 0, 0]);
     packet.extend_from_slice(&u32::try_from(body).unwrap_or(u32::MAX).to_be_bytes());
-    packet.extend_from_slice(&[0; 12]);
+    packet.extend_from_slice(&[0; 4]);
+    packet.extend_from_slice(&cas.to_be_bytes());
     packet.extend_from_slice(extras);
     packet.extend_from_slice(key);
     packet.extend_from_slice(value);
@@ -948,6 +1016,7 @@ fn binary_request(opcode: u8, extras: &[u8], key: &[u8], value: &[u8]) -> Vec<u8
 struct Response {
     opcode: u8,
     status: u16,
+    cas: u64,
     extras: Vec<u8>,
     key: Vec<u8>,
     value: Vec<u8>,
@@ -965,9 +1034,12 @@ fn binary_response(stream: &mut Stream) -> std::io::Result<Response> {
     }
     let value = data.split_off(extras_len + key_len);
     let key = data.split_off(extras_len);
+    let mut cas = [0; 8];
+    cas.copy_from_slice(&header[16..24]);
     Ok(Response {
         opcode: header[1],
         status,
+        cas: u64::from_be_bytes(cas),
         extras: data,
         key,
         value,
@@ -989,6 +1061,24 @@ fn fetch(
     server: usize,
     keys: &[&[u8]],
 ) -> Result<Vec<(Vec<u8>, Value)>, Failure> {
+    Ok(fetch_cas(state, server, keys, false)?
+        .into_iter()
+        .map(|(key, value, _)| (key, value))
+        .collect())
+}
+
+/// A key found, its value and its CAS value.
+type Fetched = (Vec<u8>, Value, u64);
+
+/// Fetches keys of one server, with their CAS values (`gets` in the text
+/// protocol when `with_cas` is set, as libmemcached does with
+/// `MEMCACHED_BEHAVIOR_SUPPORT_CAS`).
+fn fetch_cas(
+    state: &mut State,
+    server: usize,
+    keys: &[&[u8]],
+    with_cas: bool,
+) -> Result<Vec<Fetched>, Failure> {
     let wire: Vec<Vec<u8>> = keys
         .iter()
         .map(|key| wire_key(state, key))
@@ -1015,11 +1105,15 @@ fn fetch(
                         response.extras[2],
                         response.extras[3],
                     ]);
-                    found.push((response.key, flags, response.value));
+                    found.push((response.key, flags, response.value, response.cas));
                 }
             }
         } else {
-            let mut request = b"get".to_vec();
+            let mut request = if with_cas {
+                b"gets".to_vec()
+            } else {
+                b"get".to_vec()
+            };
             for key in &wire {
                 request.push(b' ');
                 request.extend_from_slice(key);
@@ -1037,6 +1131,11 @@ fn fetch(
                 else {
                     return Ok(Err(RES_FAILURE));
                 };
+                let cas: u64 = parts
+                    .next()
+                    .and_then(|c| std::str::from_utf8(c).ok())
+                    .and_then(|c| c.parse().ok())
+                    .unwrap_or(0);
                 let flags: u32 = std::str::from_utf8(flags)
                     .ok()
                     .and_then(|f| f.parse().ok())
@@ -1047,16 +1146,16 @@ fn fetch(
                     .ok_or(std::io::ErrorKind::InvalidData)?;
                 let mut data = stream.read_exact(len + 2)?;
                 data.truncate(len);
-                found.push((key.to_vec(), flags, data));
+                found.push((key.to_vec(), flags, data, cas));
             }
         }
         Ok(Ok(found))
     })?;
     let mut values = Vec::new();
-    for (key, flags, data) in raw {
+    for (key, flags, data, cas) in raw {
         let key = key.strip_prefix(prefix.as_slice()).unwrap_or(&key).to_vec();
         if let Some(value) = decode(flags, &data) {
-            values.push((key, value));
+            values.push((key, value, cas));
         }
     }
     Ok(values)
@@ -1158,12 +1257,32 @@ fn encode(state: &State, value: &Value) -> (Vec<u8>, u32) {
     (data, kind | COMPRESSED | method)
 }
 
+/// How a value is stored: `set`, `add` (only a new key) or `cas` (only
+/// when the CAS value still matches).
+#[derive(Clone, Copy)]
+enum StoreMode {
+    Set,
+    Add,
+    Cas(u64),
+}
+
 fn store(
     state: &mut State,
     server: usize,
     key: &[u8],
     value: &Value,
     expiration: i64,
+) -> Result<(), Failure> {
+    store_as(state, server, key, value, expiration, StoreMode::Set)
+}
+
+fn store_as(
+    state: &mut State,
+    server: usize,
+    key: &[u8],
+    value: &Value,
+    expiration: i64,
+    mode: StoreMode,
 ) -> Result<(), Failure> {
     let wire = wire_key(state, key)?;
     let (data, flags) = encode(state, value);
@@ -1172,27 +1291,44 @@ fn store(
         if binary {
             let mut extras = flags.to_be_bytes().to_vec();
             extras.extend_from_slice(&expiration.to_be_bytes());
-            stream.write_all(&binary_request(OP_SET, &extras, &wire, &data))?;
+            let (opcode, cas) = match mode {
+                StoreMode::Set => (OP_SET, 0),
+                StoreMode::Add => (OP_ADD, 0),
+                StoreMode::Cas(cas) => (OP_SET, cas),
+            };
+            stream.write_all(&binary_request_cas(opcode, &extras, &wire, &data, cas))?;
             let response = binary_response(stream)?;
-            return Ok(match response.status {
-                0 => Ok(()),
-                3 => Err(RES_E2BIG),
+            return Ok(match (response.status, mode) {
+                (0, _) => Ok(()),
+                (1, _) => Err(RES_NOTFOUND),
+                (2, StoreMode::Add) => Err(RES_NOTSTORED),
+                (2, _) => Err(RES_DATA_EXISTS),
+                (3, _) => Err(RES_E2BIG),
                 _ => Err(RES_FAILURE),
             });
         }
-        let mut request = b"set ".to_vec();
+        let mut request = match mode {
+            StoreMode::Set => b"set ".to_vec(),
+            StoreMode::Add => b"add ".to_vec(),
+            StoreMode::Cas(_) => b"cas ".to_vec(),
+        };
         request.extend_from_slice(&wire);
-        request.extend_from_slice(format!(" {flags} {expiration} {}\r\n", data.len()).as_bytes());
+        request.extend_from_slice(format!(" {flags} {expiration} {}", data.len()).as_bytes());
+        if let StoreMode::Cas(cas) = mode {
+            request.extend_from_slice(format!(" {cas}").as_bytes());
+        }
+        request.extend_from_slice(b"\r\n");
         request.extend_from_slice(&data);
         request.extend_from_slice(b"\r\n");
         stream.write_all(&request)?;
         let line = stream.read_line()?;
-        Ok(if line == b"STORED" {
-            Ok(())
-        } else if line.starts_with(b"SERVER_ERROR object too large") {
-            Err(RES_E2BIG)
-        } else {
-            Err(RES_FAILURE)
+        Ok(match line.as_slice() {
+            b"STORED" => Ok(()),
+            b"NOT_STORED" => Err(RES_NOTSTORED),
+            b"EXISTS" => Err(RES_DATA_EXISTS),
+            b"NOT_FOUND" => Err(RES_NOTFOUND),
+            line if line.starts_with(b"SERVER_ERROR object too large") => Err(RES_E2BIG),
+            _ => Err(RES_FAILURE),
         })
     })
 }
