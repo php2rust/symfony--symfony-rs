@@ -127,12 +127,24 @@ fn testProcessFailedExceptionPopulatesInformationFromProcessOutput() {
     ] {
         assert_eq!(1, mock.calls(method), "method {method}");
     }
-    assert_eq!(
+    // assertStringMatchesFormat(): `%s` is the command line (on Windows,
+    // `php` resolved through `PATH`).
+    let message = exception.message().replace("'php'", "php");
+    let (prefix, suffix) = (
+        "The command \"",
         format!(
-            "The command \"{cmd}\" failed.\n\nExit Code: {exit_code}({exit_text})\n\nWorking directory: {working_directory}\n\nOutput:\n================\n{output}\n\nError Output:\n================\n{error_output}"
+            "\" failed.\n\nExit Code: {exit_code}({exit_text})\n\nWorking directory: {working_directory}\n\nOutput:\n================\n{output}\n\nError Output:\n================\n{error_output}"
         ),
-        exception.message().replace("'php'", "php")
     );
+    assert!(
+        message.starts_with(prefix) && message.ends_with(&suffix),
+        "{message}"
+    );
+    let command = &message[prefix.len()..message.len() - suffix.len()];
+    assert!(!command.is_empty() && !command.contains('\n'), "{message}");
+    if !cfg!(windows) {
+        assert_eq!(cmd, command);
+    }
 }
 
 /// Tests that `ProcessFailedException` does not extract information from

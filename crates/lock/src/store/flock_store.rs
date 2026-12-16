@@ -6,8 +6,7 @@
 //!
 //! Upstream: symfony/lock Store/FlockStore.php
 
-use std::fs::{self, File, OpenOptions, Permissions};
-use std::os::unix::fs::{DirBuilderExt, PermissionsExt};
+use std::fs::{self, File, OpenOptions};
 use std::sync::{Mutex, MutexGuard, PoisonError};
 
 use php_value::{Key as ArrayKey, PhpArray, PhpObject, Value};
@@ -88,11 +87,11 @@ impl FlockStore {
         let lock_path = lock_path.map_or_else(php::sys_get_temp_dir, ToOwned::to_owned);
         if !is_dir(&lock_path) {
             // `@mkdir($lockPath, 0777, true)`.
-            let created = fs::DirBuilder::new()
-                .recursive(true)
-                .mode(0o777)
-                .create(&lock_path)
-                .is_ok();
+            let mut builder = fs::DirBuilder::new();
+            builder.recursive(true);
+            #[cfg(unix)]
+            std::os::unix::fs::DirBuilderExt::mode(&mut builder, 0o777);
+            let created = builder.create(&lock_path).is_ok();
             if !created && !is_dir(&lock_path) {
                 return Err(Exception::invalid_argument(format!(
                     "The FlockStore directory \"{lock_path}\" does not exists and cannot be created."
@@ -201,8 +200,13 @@ fn open(file_name: &str) -> Result<File> {
         .create_new(true)
         .open(file_name)
     {
-        // PHP ignores chmod()'s result.
-        let _ = fs::set_permissions(file_name, Permissions::from_mode(0o666));
+        // PHP ignores chmod()'s result; on Windows 0666 leaves the new
+        // file writable, as it is.
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::PermissionsExt;
+            let _ = fs::set_permissions(file_name, fs::Permissions::from_mode(0o666));
+        }
         return Ok(file);
     }
     if let Ok(file) = existing() {

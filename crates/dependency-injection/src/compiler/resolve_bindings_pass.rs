@@ -342,12 +342,10 @@ impl ResolveBindingsPass {
             }
             if value.is_autowired()
                 && !value.has_tag("container.ignore_attributes")
-                && parameter.attributes.iter().any(|a| {
-                    a.class
-                        .trim_start_matches('\\')
-                        .eq_ignore_ascii_case(AUTOWIRE)
-                        || classes.is_a(&a.class, AUTOWIRE)
-                })
+                && parameter
+                    .attributes
+                    .iter()
+                    .any(|a| crate::attribute::attribute_is_a(&classes, &a.class, AUTOWIRE))
             {
                 continue;
             }

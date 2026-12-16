@@ -29,9 +29,18 @@ assert_eq!("foo\n", process.get_output()?);
 
 Differences:
 
-- The port runs on Unix rules. Windows' command line escaping, its
-  environment block (only the size check is ported) and `PATHEXT` are
-  not ported; their tests are Windows only upstream too.
+- On Windows the port follows upstream's Windows branches: the
+  command line runs through `cmd.exe /V:ON /E:ON /D /C` with quoted
+  arguments moved into `!uidN!` variables, Windows escaping,
+  `PATHEXT` and cmd.exe's built-in commands in `ExecutableFinder`,
+  `taskkill /F /T` for every signal, case-insensitive variable names,
+  `CREATE_NEW_PROCESS_GROUP` and `CREATE_NEW_CONSOLE`. A variable named
+  twice with different case is passed once (the later one), as the
+  child of `proc_open()` sees it. No TTY or PTY there, as upstream.
+  Each output pipe is read by its own thread, as Windows has no
+  `poll()` on pipes; output written to both pipes at once may be read
+  in another order than PHP's. The tests upstream skips on Windows are
+  `cfg(unix)`.
 - The tests start a Rust stand-in for `php` (`src/bin/php.rs`, PLAN.md
   decision 29): it knows the PHP code of each test and the fixture
   scripts by name. PHP itself never runs.

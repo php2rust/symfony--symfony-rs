@@ -86,10 +86,12 @@ pub fn base64_encode(bytes: &[u8]) -> String {
     php_value::base64::encode(bytes)
 }
 
-/// `sys_get_temp_dir()`: `$TMPDIR` (without a trailing slash) or `/tmp`.
+/// `sys_get_temp_dir()`: `$TMPDIR` (without a trailing slash) or `/tmp`;
+/// on Windows `GetTempPath()` without its trailing `\\`.
 pub fn sys_get_temp_dir() -> String {
     let dir = std::env::temp_dir().to_string_lossy().into_owned();
-    match dir.trim_end_matches('/') {
+    let separators: &[char] = if cfg!(windows) { &['/', '\\'] } else { &['/'] };
+    match dir.trim_end_matches(separators) {
         "" => "/".to_owned(),
         trimmed => trimmed.to_owned(),
     }
@@ -98,6 +100,7 @@ pub fn sys_get_temp_dir() -> String {
 /// `is_writable($path)`: `access($path, W_OK)` for this process's
 /// effective user and groups (read from `/proc/self/status`; a process
 /// without it is treated as the owner).
+#[cfg(unix)]
 pub fn is_writable(path: &str) -> bool {
     use std::os::unix::fs::MetadataExt;
     let Ok(metadata) = std::fs::metadata(path) else {
@@ -119,7 +122,16 @@ pub fn is_writable(path: &str) -> bool {
     }
 }
 
+/// `is_writable($path)` on Windows: an existing file without the
+/// read-only attribute, or a directory (Windows ignores the attribute
+/// on directories), as PHP's `access(W_OK)` there.
+#[cfg(not(unix))]
+pub fn is_writable(path: &str) -> bool {
+    std::fs::metadata(path).is_ok_and(|m| m.is_dir() || !m.permissions().readonly())
+}
+
 /// The effective user id and the group ids of this process.
+#[cfg(unix)]
 fn credentials() -> Option<(u32, Vec<u32>)> {
     let status = std::fs::read_to_string("/proc/self/status").ok()?;
     let field = |name: &str| {
