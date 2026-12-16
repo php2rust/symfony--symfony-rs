@@ -13,7 +13,22 @@ use symfony_cache::{
 };
 
 use crate::adapter_test_case as cases;
-use crate::traceable_adapter_test::{self as traceable, Case, create_pool};
+use crate::traceable_adapter_test::{self as traceable, create_pool};
+
+/// `createCachePool($defaultLifetime)`: `TraceableAdapterTest`'s pool, in
+/// directories of this class's own (the two classes run at the same
+/// time and have tests of the same names).
+pub struct Case;
+
+impl cases::Case for Case {
+    type Pool = symfony_cache::TraceableAdapter;
+
+    const LABEL: &'static str = "traceable-tag-aware";
+
+    fn create(dir: &[u8], default_lifetime: i64) -> symfony_cache::TraceableAdapter {
+        <traceable::Case as cases::Case>::create(dir, default_lifetime)
+    }
+}
 
 #[test]
 fn testGet() {
@@ -92,57 +107,57 @@ fn testDefaultLifeTime() {
 
 #[test]
 fn testGetItemMissTrace() {
-    traceable::get_item_miss_trace();
+    traceable::get_item_miss_trace::<Case>();
 }
 
 #[test]
 fn testGetItemHitTrace() {
-    traceable::get_item_hit_trace();
+    traceable::get_item_hit_trace::<Case>();
 }
 
 #[test]
 fn testGetItemsMissTrace() {
-    traceable::get_items_miss_trace();
+    traceable::get_items_miss_trace::<Case>();
 }
 
 #[test]
 fn testHasItemMissTrace() {
-    traceable::has_item_miss_trace();
+    traceable::has_item_miss_trace::<Case>();
 }
 
 #[test]
 fn testHasItemHitTrace() {
-    traceable::has_item_hit_trace();
+    traceable::has_item_hit_trace::<Case>();
 }
 
 #[test]
 fn testDeleteItemTrace() {
-    traceable::delete_item_trace();
+    traceable::delete_item_trace::<Case>();
 }
 
 #[test]
 fn testDeleteItemsTrace() {
-    traceable::delete_items_trace();
+    traceable::delete_items_trace::<Case>();
 }
 
 #[test]
 fn testSaveTrace() {
-    traceable::save_trace();
+    traceable::save_trace::<Case>();
 }
 
 #[test]
 fn testSaveDeferredTrace() {
-    traceable::save_deferred_trace();
+    traceable::save_deferred_trace::<Case>();
 }
 
 #[test]
 fn testCommitTrace() {
-    traceable::commit_trace();
+    traceable::commit_trace::<Case>();
 }
 
 #[test]
 fn testInvalidateTags() {
-    let dir = create_pool("testInvalidateTags");
+    let dir = create_pool::<Case>("testInvalidateTags");
     let items = FilesystemAdapter::create(b"", 0, Some(&dir.dir()), None).unwrap();
     let pool = TraceableTagAwareAdapter::new(
         Arc::new(TagAwareAdapter::new(Arc::new(items), None, None)),

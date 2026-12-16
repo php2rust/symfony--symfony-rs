@@ -123,13 +123,14 @@ fn assert_timed(call: &TraceableAdapterEvent) {
     assert!(call.end.is_some_and(|end| end != 0.0));
 }
 
-/// `createCachePool()`.
-pub fn create_pool(test: &str) -> Pool<TraceableAdapter> {
-    create_cache_pool::<Case>(test)
+/// `createCachePool()` of the test class `C`: each class has its own
+/// directories, as the test binary runs the classes at the same time.
+pub fn create_pool<C: cases::Case<Pool = TraceableAdapter>>(test: &str) -> Pool<TraceableAdapter> {
+    create_cache_pool::<C>(test)
 }
 
-pub fn get_item_miss_trace() {
-    let pool = create_pool("testGetItemMissTrace");
+pub fn get_item_miss_trace<C: cases::Case<Pool = TraceableAdapter>>() {
+    let pool = create_pool::<C>("testGetItemMissTrace");
     pool.get_item(b"k").unwrap();
     let call = call(&pool, 1, 0);
     assert_eq!(call.name, "getItem");
@@ -139,8 +140,8 @@ pub fn get_item_miss_trace() {
     assert_timed(&call);
 }
 
-pub fn get_item_hit_trace() {
-    let pool = create_pool("testGetItemHitTrace");
+pub fn get_item_hit_trace<C: cases::Case<Pool = TraceableAdapter>>() {
+    let pool = create_pool::<C>("testGetItemHitTrace");
     let mut item = pool.get_item(b"k").unwrap();
     item.set(Value::from("foo"));
     pool.save(&item);
@@ -150,8 +151,8 @@ pub fn get_item_hit_trace() {
     assert_eq!(call.misses, 0);
 }
 
-pub fn get_items_miss_trace() {
-    let pool = create_pool("testGetItemsMissTrace");
+pub fn get_items_miss_trace<C: cases::Case<Pool = TraceableAdapter>>() {
+    let pool = create_pool::<C>("testGetItemsMissTrace");
     let arg: [&[u8]; 2] = [b"k0", b"k1"];
     let items = pool.get_items(&arg).unwrap();
     for _item in items {}
@@ -165,8 +166,8 @@ pub fn get_items_miss_trace() {
     assert_timed(&call);
 }
 
-pub fn has_item_miss_trace() {
-    let pool = create_pool("testHasItemMissTrace");
+pub fn has_item_miss_trace<C: cases::Case<Pool = TraceableAdapter>>() {
+    let pool = create_pool::<C>("testHasItemMissTrace");
     pool.has_item(b"k").unwrap();
     let call = call(&pool, 1, 0);
     assert_eq!(call.name, "hasItem");
@@ -174,8 +175,8 @@ pub fn has_item_miss_trace() {
     assert_timed(&call);
 }
 
-pub fn has_item_hit_trace() {
-    let pool = create_pool("testHasItemHitTrace");
+pub fn has_item_hit_trace<C: cases::Case<Pool = TraceableAdapter>>() {
+    let pool = create_pool::<C>("testHasItemHitTrace");
     let mut item = pool.get_item(b"k").unwrap();
     item.set(Value::from("foo"));
     pool.save(&item);
@@ -186,8 +187,8 @@ pub fn has_item_hit_trace() {
     assert_timed(&call);
 }
 
-pub fn delete_item_trace() {
-    let pool = create_pool("testDeleteItemTrace");
+pub fn delete_item_trace<C: cases::Case<Pool = TraceableAdapter>>() {
+    let pool = create_pool::<C>("testDeleteItemTrace");
     pool.delete_item(b"k").unwrap();
     let call = call(&pool, 1, 0);
     assert_eq!(call.name, "deleteItem");
@@ -197,8 +198,8 @@ pub fn delete_item_trace() {
     assert_timed(&call);
 }
 
-pub fn delete_items_trace() {
-    let pool = create_pool("testDeleteItemsTrace");
+pub fn delete_items_trace<C: cases::Case<Pool = TraceableAdapter>>() {
+    let pool = create_pool::<C>("testDeleteItemsTrace");
     let arg: [&[u8]; 2] = [b"k0", b"k1"];
     pool.delete_items(&arg).unwrap();
     let call = call(&pool, 1, 0);
@@ -216,8 +217,8 @@ pub fn delete_items_trace() {
     assert_timed(&call);
 }
 
-pub fn save_trace() {
-    let pool = create_pool("testSaveTrace");
+pub fn save_trace<C: cases::Case<Pool = TraceableAdapter>>() {
+    let pool = create_pool::<C>("testSaveTrace");
     let mut item = pool.get_item(b"k").unwrap();
     item.set(Value::from("foo"));
     pool.save(&item);
@@ -229,8 +230,8 @@ pub fn save_trace() {
     assert_timed(&call);
 }
 
-pub fn save_deferred_trace() {
-    let pool = create_pool("testSaveDeferredTrace");
+pub fn save_deferred_trace<C: cases::Case<Pool = TraceableAdapter>>() {
+    let pool = create_pool::<C>("testSaveDeferredTrace");
     let mut item = pool.get_item(b"k").unwrap();
     item.set(Value::from("foo"));
     pool.save_deferred(&item);
@@ -242,8 +243,8 @@ pub fn save_deferred_trace() {
     assert_timed(&call);
 }
 
-pub fn commit_trace() {
-    let pool = create_pool("testCommitTrace");
+pub fn commit_trace<C: cases::Case<Pool = TraceableAdapter>>() {
+    let pool = create_pool::<C>("testCommitTrace");
     pool.commit();
     let call = call(&pool, 1, 0);
     assert_eq!(call.name, "commit");
@@ -255,50 +256,50 @@ pub fn commit_trace() {
 
 #[test]
 fn testGetItemMissTrace() {
-    get_item_miss_trace();
+    get_item_miss_trace::<Case>();
 }
 
 #[test]
 fn testGetItemHitTrace() {
-    get_item_hit_trace();
+    get_item_hit_trace::<Case>();
 }
 
 #[test]
 fn testGetItemsMissTrace() {
-    get_items_miss_trace();
+    get_items_miss_trace::<Case>();
 }
 
 #[test]
 fn testHasItemMissTrace() {
-    has_item_miss_trace();
+    has_item_miss_trace::<Case>();
 }
 
 #[test]
 fn testHasItemHitTrace() {
-    has_item_hit_trace();
+    has_item_hit_trace::<Case>();
 }
 
 #[test]
 fn testDeleteItemTrace() {
-    delete_item_trace();
+    delete_item_trace::<Case>();
 }
 
 #[test]
 fn testDeleteItemsTrace() {
-    delete_items_trace();
+    delete_items_trace::<Case>();
 }
 
 #[test]
 fn testSaveTrace() {
-    save_trace();
+    save_trace::<Case>();
 }
 
 #[test]
 fn testSaveDeferredTrace() {
-    save_deferred_trace();
+    save_deferred_trace::<Case>();
 }
 
 #[test]
 fn testCommitTrace() {
-    commit_trace();
+    commit_trace::<Case>();
 }
