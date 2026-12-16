@@ -27,7 +27,7 @@ Store/ExpiringStoreTrait.php	ExpiringStoreTrait	16	ported	crates/lock/src/store/
 Store/FlockStore.php	FlockStore	95	ported	crates/lock/src/store/flock_store.rs
 Store/InMemoryStore.php	InMemoryStore	74	ported	crates/lock/src/store/in_memory_store.rs
 Store/MemcachedStore.php	MemcachedStore	115	ported	crates/lock/src/store/memcached_store.rs
-Store/MongoDbStore.php	MongoDbStore	235	pending	
+Store/MongoDbStore.php	MongoDbStore	235	ported	crates/lock/src/store/mongo_db_store.rs
 Store/NullStore.php	NullStore	25	ported	crates/lock/src/store/null_store.rs
 Store/PdoStore.php	PdoStore	196	ported	crates/lock/src/store/pdo_store.rs
 Store/PostgreSqlStore.php	PostgreSqlStore	203	ported	crates/lock/src/store/postgre_sql_store.rs

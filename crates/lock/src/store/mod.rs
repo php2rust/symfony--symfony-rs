@@ -16,6 +16,8 @@ pub mod flock_store;
 pub mod in_memory_store;
 #[cfg(feature = "memcached")]
 pub mod memcached_store;
+#[cfg(feature = "mongodb")]
+pub mod mongo_db_store;
 pub mod null_store;
 #[cfg(feature = "pdo")]
 pub mod pdo_store;
@@ -37,6 +39,8 @@ pub use flock_store::FlockStore;
 pub use in_memory_store::InMemoryStore;
 #[cfg(feature = "memcached")]
 pub use memcached_store::MemcachedStore;
+#[cfg(feature = "mongodb")]
+pub use mongo_db_store::MongoDbStore;
 pub use null_store::NullStore;
 #[cfg(feature = "pdo")]
 pub use pdo_store::PdoStore;

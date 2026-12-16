@@ -158,33 +158,33 @@ Tests/Store/MemcachedStoreTest.php	MemcachedStoreTest::testSaveWithDifferentReso
 Tests/Store/MemcachedStoreTest.php	MemcachedStoreTest::testSetExpiration	ported	crates/lock/tests/memcached_store_test.rs::testSetExpiration
 Tests/Store/MemcachedStoreTest.php	MemcachedStoreTest::testTtlEndingAfter2038	ported	crates/lock/tests/memcached_store_test.rs::testTtlEndingAfter2038
 Tests/Store/MemcachedStoreTest.php	MemcachedStoreTest::testTtlLongerThanThirtyDays	ported	crates/lock/tests/memcached_store_test.rs::testTtlLongerThanThirtyDays
-Tests/Store/MongoDbStoreDsnTest.php	MongoDbStoreDsnTest::testCredentialsAreNotExposedInTrace	pending	
-Tests/Store/MongoDbStoreDsnTest.php	MongoDbStoreDsnTest::testDatabasePathIsDecoded	pending	
-Tests/Store/MongoDbStoreDsnTest.php	MongoDbStoreDsnTest::testDatabasePathOverridesOptions	pending	
-Tests/Store/MongoDbStoreDsnTest.php	MongoDbStoreDsnTest::testEmptyDatabasePathUsesOptions	pending	
-Tests/Store/MongoDbStoreDsnTest.php	MongoDbStoreDsnTest::testInvalidUriIsNotExposedInExceptionMessage	pending	
-Tests/Store/MongoDbStoreDsnTest.php	MongoDbStoreDsnTest::testMissingDatabaseRequiresAnOption	pending	
-Tests/Store/MongoDbStoreDsnTest.php	MongoDbStoreDsnTest::testZeroDatabasePath	pending	
-Tests/Store/MongoDbStoreFactoryTest.php	MongoDbStoreFactoryTest::testCreateMongoDbCollectionStore	pending	
-Tests/Store/MongoDbStoreFactoryTest.php	MongoDbStoreFactoryTest::testCreateMongoDbCollectionStoreAsDsn	pending	
-Tests/Store/MongoDbStoreTest.php	MongoDbStoreTest::testAbortAfterExpiration	pending	
-Tests/Store/MongoDbStoreTest.php	MongoDbStoreTest::testConstructWithClient	pending	
-Tests/Store/MongoDbStoreTest.php	MongoDbStoreTest::testConstructWithCollection	pending	
-Tests/Store/MongoDbStoreTest.php	MongoDbStoreTest::testConstructWithDatabase	pending	
-Tests/Store/MongoDbStoreTest.php	MongoDbStoreTest::testConstructionMethods	pending	
-Tests/Store/MongoDbStoreTest.php	MongoDbStoreTest::testCreateIndex	pending	
-Tests/Store/MongoDbStoreTest.php	MongoDbStoreTest::testDeleteIsolated	pending	
-Tests/Store/MongoDbStoreTest.php	MongoDbStoreTest::testExpiration	pending	
-Tests/Store/MongoDbStoreTest.php	MongoDbStoreTest::testExpiredLockCleaned	pending	
-Tests/Store/MongoDbStoreTest.php	MongoDbStoreTest::testInvalidConstructionMethods	pending	
-Tests/Store/MongoDbStoreTest.php	MongoDbStoreTest::testRefreshLock	pending	
-Tests/Store/MongoDbStoreTest.php	MongoDbStoreTest::testSave	pending	
-Tests/Store/MongoDbStoreTest.php	MongoDbStoreTest::testSaveTwice	pending	
-Tests/Store/MongoDbStoreTest.php	MongoDbStoreTest::testSaveWithDifferentKeysOnSameResources	pending	
-Tests/Store/MongoDbStoreTest.php	MongoDbStoreTest::testSaveWithDifferentResources	pending	
-Tests/Store/MongoDbStoreTest.php	MongoDbStoreTest::testSetExpiration	pending	
-Tests/Store/MongoDbStoreTest.php	MongoDbStoreTest::testUriCollectionStrip	pending	
-Tests/Store/MongoDbStoreTest.php	MongoDbStoreTest::testUriPrecedence	pending	
+Tests/Store/MongoDbStoreDsnTest.php	MongoDbStoreDsnTest::testCredentialsAreNotExposedInTrace	n/a: checks the arguments in PHP's stack trace (#[\SensitiveParameter]); Rust errors have no stack trace	
+Tests/Store/MongoDbStoreDsnTest.php	MongoDbStoreDsnTest::testDatabasePathIsDecoded	ported	crates/lock/tests/mongo_db_store_dsn_test.rs::testDatabasePathIsDecoded
+Tests/Store/MongoDbStoreDsnTest.php	MongoDbStoreDsnTest::testDatabasePathOverridesOptions	ported	crates/lock/tests/mongo_db_store_dsn_test.rs::testDatabasePathOverridesOptions
+Tests/Store/MongoDbStoreDsnTest.php	MongoDbStoreDsnTest::testEmptyDatabasePathUsesOptions	ported	crates/lock/tests/mongo_db_store_dsn_test.rs::testEmptyDatabasePathUsesOptions
+Tests/Store/MongoDbStoreDsnTest.php	MongoDbStoreDsnTest::testInvalidUriIsNotExposedInExceptionMessage	ported	crates/lock/tests/mongo_db_store_dsn_test.rs::testInvalidUriIsNotExposedInExceptionMessage
+Tests/Store/MongoDbStoreDsnTest.php	MongoDbStoreDsnTest::testMissingDatabaseRequiresAnOption	ported	crates/lock/tests/mongo_db_store_dsn_test.rs::testMissingDatabaseRequiresAnOption
+Tests/Store/MongoDbStoreDsnTest.php	MongoDbStoreDsnTest::testZeroDatabasePath	ported	crates/lock/tests/mongo_db_store_dsn_test.rs::testZeroDatabasePath
+Tests/Store/MongoDbStoreFactoryTest.php	MongoDbStoreFactoryTest::testCreateMongoDbCollectionStore	ported	crates/lock/tests/mongo_db_store_factory_test.rs::testCreateMongoDbCollectionStore
+Tests/Store/MongoDbStoreFactoryTest.php	MongoDbStoreFactoryTest::testCreateMongoDbCollectionStoreAsDsn	ported	crates/lock/tests/mongo_db_store_factory_test.rs::testCreateMongoDbCollectionStoreAsDsn
+Tests/Store/MongoDbStoreTest.php	MongoDbStoreTest::testAbortAfterExpiration	ported	crates/lock/tests/mongo_db_store_test.rs::testAbortAfterExpiration
+Tests/Store/MongoDbStoreTest.php	MongoDbStoreTest::testConstructWithClient	ported	crates/lock/tests/mongo_db_store_test.rs::testConstructWithClient
+Tests/Store/MongoDbStoreTest.php	MongoDbStoreTest::testConstructWithCollection	ported	crates/lock/tests/mongo_db_store_test.rs::testConstructWithCollection
+Tests/Store/MongoDbStoreTest.php	MongoDbStoreTest::testConstructWithDatabase	ported	crates/lock/tests/mongo_db_store_test.rs::testConstructWithDatabase
+Tests/Store/MongoDbStoreTest.php	MongoDbStoreTest::testConstructionMethods	ported	crates/lock/tests/mongo_db_store_test.rs::testConstructionMethods
+Tests/Store/MongoDbStoreTest.php	MongoDbStoreTest::testCreateIndex	ported	crates/lock/tests/mongo_db_store_test.rs::testCreateIndex
+Tests/Store/MongoDbStoreTest.php	MongoDbStoreTest::testDeleteIsolated	ported	crates/lock/tests/mongo_db_store_test.rs::testDeleteIsolated
+Tests/Store/MongoDbStoreTest.php	MongoDbStoreTest::testExpiration	ported	crates/lock/tests/mongo_db_store_test.rs::testExpiration
+Tests/Store/MongoDbStoreTest.php	MongoDbStoreTest::testExpiredLockCleaned	ported	crates/lock/tests/mongo_db_store_test.rs::testExpiredLockCleaned
+Tests/Store/MongoDbStoreTest.php	MongoDbStoreTest::testInvalidConstructionMethods	ported	crates/lock/tests/mongo_db_store_test.rs::testInvalidConstructionMethods
+Tests/Store/MongoDbStoreTest.php	MongoDbStoreTest::testRefreshLock	ported	crates/lock/tests/mongo_db_store_test.rs::testRefreshLock
+Tests/Store/MongoDbStoreTest.php	MongoDbStoreTest::testSave	ported	crates/lock/tests/mongo_db_store_test.rs::testSave
+Tests/Store/MongoDbStoreTest.php	MongoDbStoreTest::testSaveTwice	ported	crates/lock/tests/mongo_db_store_test.rs::testSaveTwice
+Tests/Store/MongoDbStoreTest.php	MongoDbStoreTest::testSaveWithDifferentKeysOnSameResources	ported	crates/lock/tests/mongo_db_store_test.rs::testSaveWithDifferentKeysOnSameResources
+Tests/Store/MongoDbStoreTest.php	MongoDbStoreTest::testSaveWithDifferentResources	ported	crates/lock/tests/mongo_db_store_test.rs::testSaveWithDifferentResources
+Tests/Store/MongoDbStoreTest.php	MongoDbStoreTest::testSetExpiration	ported	crates/lock/tests/mongo_db_store_test.rs::testSetExpiration
+Tests/Store/MongoDbStoreTest.php	MongoDbStoreTest::testUriCollectionStrip	ported	crates/lock/tests/mongo_db_store_test.rs::testUriCollectionStrip
+Tests/Store/MongoDbStoreTest.php	MongoDbStoreTest::testUriPrecedence	ported	crates/lock/tests/mongo_db_store_test.rs::testUriPrecedence
 Tests/Store/NullStoreTest.php	NullStoreTest::testExistsAlwaysReturnsFalse	ported	crates/lock/tests/null_store_test.rs::testExistsAlwaysReturnsFalse
 Tests/Store/NullStoreTest.php	NullStoreTest::testSaveDoesNothing	ported	crates/lock/tests/null_store_test.rs::testSaveDoesNothing
 Tests/Store/PdoStoreTest.php	PdoStoreTest::testAbortAfterExpiration	n/a: upstream skips it: Pdo expects a TTL greater than 1 sec. Simulating a slow network is too hard	
