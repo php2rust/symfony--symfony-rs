@@ -41,12 +41,12 @@ Middleware/Debug/Statement.php	Statement	37	ported	crates/doctrine-bridge/src/mi
 Middleware/IdleConnection/Driver.php	Driver	22	ported	crates/doctrine-bridge/src/middleware/idle_connection/mod.rs
 Middleware/IdleConnection/Listener.php	Listener	37	ported	crates/doctrine-bridge/src/middleware/idle_connection/listener.rs
 PropertyInfo/DoctrineExtractor.php	DoctrineExtractor	186	ported	crates/doctrine-bridge/src/property_info/doctrine_extractor.rs
-SchemaListener/AbstractSchemaListener.php	AbstractSchemaListener	117	pending	
-SchemaListener/DoctrineDbalCacheAdapterSchemaListener.php	DoctrineDbalCacheAdapterSchemaListener	22	pending	
-SchemaListener/LockStoreSchemaListener.php	LockStoreSchemaListener	26	pending	
-SchemaListener/MessengerTransportDoctrineSchemaListener.php	MessengerTransportDoctrineSchemaListener	26	pending	
-SchemaListener/PdoSessionHandlerSchemaListener.php	PdoSessionHandlerSchemaListener	27	pending	
-SchemaListener/RememberMeTokenProviderDoctrineSchemaListener.php	RememberMeTokenProviderDoctrineSchemaListener	29	pending	
+SchemaListener/AbstractSchemaListener.php	AbstractSchemaListener	117	ported	crates/doctrine-bridge/src/schema_listener/mod.rs
+SchemaListener/DoctrineDbalCacheAdapterSchemaListener.php	DoctrineDbalCacheAdapterSchemaListener	22	ported	crates/doctrine-bridge/src/schema_listener/listeners.rs
+SchemaListener/LockStoreSchemaListener.php	LockStoreSchemaListener	26	ported	crates/doctrine-bridge/src/schema_listener/listeners.rs
+SchemaListener/MessengerTransportDoctrineSchemaListener.php	MessengerTransportDoctrineSchemaListener	26	ported	crates/doctrine-bridge/src/schema_listener/listeners.rs
+SchemaListener/PdoSessionHandlerSchemaListener.php	PdoSessionHandlerSchemaListener	27	ported	crates/doctrine-bridge/src/schema_listener/listeners.rs
+SchemaListener/RememberMeTokenProviderDoctrineSchemaListener.php	RememberMeTokenProviderDoctrineSchemaListener	29	ported	crates/doctrine-bridge/src/schema_listener/listeners.rs
 Security/RememberMe/DoctrineTokenProvider.php	DoctrineTokenProvider	167	ported	crates/doctrine-bridge/src/security/remember_me/doctrine_token_provider.rs
 Security/User/EntityUserProvider.php	EntityUserProvider	111	ported	crates/doctrine-bridge/src/security/user/entity_user_provider.rs
 Security/User/UserLoaderInterface.php	UserLoaderInterface	6	ported	crates/doctrine-bridge/src/security/user/user_loader_interface.rs
