@@ -68,6 +68,14 @@ impl Default for RuntimeConfig {
     }
 }
 
+/// The constructor arguments of a service: see [`Emitter::arguments`].
+#[derive(Default)]
+struct Arguments {
+    creates: Vec<TokenStream>,
+    setups: Vec<TokenStream>,
+    values: Vec<TokenStream>,
+}
+
 struct Emitter<'a> {
     graph: &'a Graph,
     an: &'a Analysis,
@@ -914,6 +922,171 @@ impl Emitter<'_> {
         Ok(quote! { #class })
     }
 
+    /// The properties, method calls and configurator of an inline
+    /// definition without withers, run on `instance`.
+    fn setup(&self, d: &Definition) -> Result<TokenStream, Error> {
+        self.setup_with_store(d, None, None)
+    }
+
+    /// The inline constructor arguments of service `i` that are set up
+    /// after `i` is shared: of `new Class(...)` (not of a factory) of a
+    /// shared, not lazy service without withers, whose setup gets `i`
+    /// again ([`Self::defers_setup`]), as `PhpDumper`'s dumps of
+    /// `container_almost_circular.php` do. They have no function of
+    /// their own.
+    fn deferred_inlines(&self, i: usize) -> Vec<usize> {
+        let d = &self.graph.services[i];
+        if d.inline
+            || !d.shared
+            || d.lazy
+            || d.factory.is_some()
+            || d.calls.iter().any(|c| c.returns_clone)
+        {
+            return Vec::new();
+        }
+        d.arguments
+            .iter()
+            .filter_map(|a| match a {
+                ArgDef::Inline(j) if self.defers_setup(*j, i) => Some(*j),
+                _ => None,
+            })
+            .collect()
+    }
+
+    /// Whether inline definition `j`, a constructor argument of service
+    /// `owner`, is set up after `owner` is shared: it has a setup, no
+    /// wither, and its setup can get `owner` again (through closures and
+    /// iterators too; not through a lazy service), as in `PhpDumper`'s dumps
+    /// of `container_almost_circular.php`.
+    fn defers_setup(&self, j: usize, owner: usize) -> bool {
+        let inline = &self.graph.services[j];
+        if inline.lazy
+            || !inline.errors.is_empty()
+            || inline.calls.iter().any(|c| c.returns_clone)
+            || (inline.calls.is_empty()
+                && inline.properties.is_empty()
+                && inline.configurator.is_none())
+        {
+            return false;
+        }
+        let mut pending: Vec<&ArgDef> = inline
+            .properties
+            .iter()
+            .map(|(_, a)| a)
+            .chain(inline.calls.iter().flat_map(|c| c.arguments.iter()))
+            .collect();
+        if let Some(FactoryDef::Service { service, .. }) = &inline.configurator {
+            pending.push(service);
+        }
+        let mut seen = HashSet::new();
+        while let Some(a) = pending.pop() {
+            let target = match a {
+                ArgDef::Ref { id, .. } | ArgDef::Closure { id, .. } => self.an.resolve(id),
+                ArgDef::Inline(k) => Some(*k),
+                ArgDef::Collection(items)
+                | ArgDef::Iterator(items)
+                | ArgDef::Locator { items, .. } => {
+                    pending.extend(items.iter().map(|(_, a)| a));
+                    None
+                }
+                _ => None,
+            };
+            let Some(k) = target else {
+                continue;
+            };
+            if k == owner {
+                return true;
+            }
+            let service = &self.graph.services[k];
+            if service.lazy || !seen.insert(k) {
+                continue;
+            }
+            pending.extend(service.arguments.iter());
+            pending.extend(service.properties.iter().map(|(_, a)| a));
+            pending.extend(service.calls.iter().flat_map(|c| c.arguments.iter()));
+            if let Some(FactoryDef::Service { service, .. }) = &service.factory {
+                pending.push(service);
+            }
+            if let Some(FactoryDef::Service { service, .. }) = &service.configurator {
+                pending.push(service);
+            }
+        }
+        false
+    }
+
+    /// The constructor arguments of service `i`. Deferred inline ones
+    /// ([`Self::deferred_inlines`]) are created first (`creates`) and set
+    /// up once the service is shared (`setups`).
+    fn arguments(&self, i: usize) -> Result<Arguments, Error> {
+        let d = &self.graph.services[i];
+        let deferred = self.deferred_inlines(i);
+        let mut out = Arguments::default();
+        for a in &d.arguments {
+            let ArgDef::Inline(j) = a else {
+                out.values.push(self.argument(a, d)?);
+                continue;
+            };
+            if !deferred.contains(j) {
+                out.values.push(self.argument(a, d)?);
+                continue;
+            }
+            let inline = &self.graph.services[*j];
+            let name = Ident::new(&format!("inline_{j}"), Span::call_site());
+            let inline_arguments = inline
+                .arguments
+                .iter()
+                .map(|a| self.argument(a, inline))
+                .collect::<Result<Vec<_>, Error>>()?;
+            let inline_create = self.create(inline, &lit(""), inline.deprecation.is_some())?;
+            let inline_deprecation = self.deprecation(inline, "");
+            out.creates.push(quote! {
+                let #name = {
+                    #inline_deprecation
+                    let arguments = PhpArray::list([#(#inline_arguments),*]);
+                    #inline_create
+                };
+            });
+            let inline_setup = self.setup(inline)?;
+            out.setups.push(quote! {
+                {
+                    let instance = #name;
+                    #inline_setup
+                }
+            });
+            out.values.push(quote! { #name.clone() });
+        }
+        Ok(out)
+    }
+
+    /// The properties, calls and configurator of `d`, with `store` (the
+    /// sharing of the service) after its last wither call.
+    fn setup_with_store(
+        &self,
+        d: &Definition,
+        last_wither: Option<usize>,
+        store: Option<&TokenStream>,
+    ) -> Result<TokenStream, Error> {
+        let mut properties = Vec::new();
+        for (name, a) in &d.properties {
+            let value = self.argument(a, d)?;
+            let name = lit(name);
+            properties.push(quote! { rt.set_property(&instance, #name, #value)?; });
+        }
+        let mut calls = Vec::new();
+        for (k, call) in d.calls.iter().enumerate() {
+            calls.push(self.call(call, d)?);
+            if last_wither == Some(k) {
+                calls.push(store.cloned().unwrap_or_default());
+            }
+        }
+        let configurator = self.configurator(d)?;
+        Ok(quote! {
+            #(#properties)*
+            #(#calls)*
+            #configurator
+        })
+    }
+
     /// The body of the function creating definition `i`; for a lazy
     /// definition, of the one creating its real instance, which the
     /// proxy already shares.
@@ -938,14 +1111,14 @@ impl Emitter<'_> {
         let deprecated = d.deprecation.is_some();
         let deprecation = self.deprecation(d, shown);
 
-        let arguments = d
-            .arguments
-            .iter()
-            .map(|a| self.argument(a, d))
-            .collect::<Result<Vec<_>, Error>>()?;
-
         let (registry, store_fn) = Self::registry(d);
         let named_shared = !d.inline && d.shared && !d.lazy;
+        let Arguments {
+            creates: deferred_creates,
+            setups: deferred_setups,
+            values: arguments,
+        } = self.arguments(i)?;
+
         let already = named_shared.then(|| {
             quote! {
                 if let Some(service) = c.#registry(#id) {
@@ -974,41 +1147,22 @@ impl Emitter<'_> {
             }
         });
 
-        let mut properties = Vec::new();
-        for (name, a) in &d.properties {
-            let value = self.argument(a, d)?;
-            let name = lit(name);
-            properties.push(quote! { rt.set_property(&instance, #name, #value)?; });
-        }
-
-        let mut calls = Vec::new();
-        for (k, call) in d.calls.iter().enumerate() {
-            calls.push(self.call(call, d)?);
-            if last_wither == Some(k) {
-                calls.push(store.clone().unwrap_or_default());
-            }
-        }
-
-        let configurator = self.configurator(d)?;
-
+        let setup = self.setup_with_store(d, last_wither, store.as_ref())?;
         let mutable = if last_wither.is_some() {
             quote! { mut }
         } else {
             TokenStream::new()
         };
-        let setup = quote! {
-            #(#properties)*
-            #(#calls)*
-            #configurator
-        };
         if !named_shared || setup.is_empty() {
             return Ok(quote! {
                 #deprecation
+                #(#deferred_creates)*
                 let arguments = PhpArray::list([#(#arguments),*]);
                 #already
                 let #mutable instance = #create;
                 #reentered
                 #share_first
+                #(#deferred_setups)*
                 #setup
                 Ok(instance)
             });
@@ -1019,12 +1173,14 @@ impl Emitter<'_> {
         let unset = Self::unset(d);
         Ok(quote! {
             #deprecation
+            #(#deferred_creates)*
             let arguments = PhpArray::list([#(#arguments),*]);
             #already
             let instance = #create;
             #reentered
             #share_first
             let setup = move || -> Result<Value> {
+                #(#deferred_setups)*
                 let #mutable instance = instance;
                 #setup
                 Ok(instance)
@@ -1187,8 +1343,11 @@ pub fn emit(graph: &Graph, an: &Analysis, config: &RuntimeConfig) -> Result<Stri
     let mut synthetic_ids = Vec::new();
     // getService()'s `$this->{$method}($this)`, by method name.
     let mut located = Vec::new();
+    let deferred: HashSet<usize> = (0..graph.services.len())
+        .flat_map(|i| e.deferred_inlines(i))
+        .collect();
     for (i, d) in graph.services.iter().enumerate() {
-        if d.id == CONTAINER_ID {
+        if d.id == CONTAINER_ID || deferred.contains(&i) {
             continue;
         }
         let name = lit(&names[i]);

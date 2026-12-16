@@ -251,7 +251,14 @@ impl ServiceCreator {
         class: &str,
         initializer: impl FnOnce() -> Result<Value> + Send + 'static,
     ) -> Result<Value> {
-        let Some(metadata) = self.classes.class(class) else {
+        // PHP's own `stdClass` is always there.
+        let metadata = self.classes.class(class).or_else(|| {
+            class
+                .trim_start_matches('\\')
+                .eq_ignore_ascii_case("stdClass")
+                .then(|| Arc::new(ClassMetadata::class("stdClass")))
+        });
+        let Some(metadata) = metadata else {
             return Err(Error::invalid_argument(format!(
                 "Cannot instantiate lazy proxy for service \"{id}\"."
             )));

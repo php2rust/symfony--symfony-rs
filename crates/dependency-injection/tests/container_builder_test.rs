@@ -27,7 +27,9 @@
 //!   testCreateLazyProxy,
 //!   testCreateLazyProxyForInlineDefinition, testClosureProxy,
 //!   testClosureProxyWithStaticMethod, testLazyClosure;
-//! - not ported yet (it creates services): testAlmostCircular;
+//! - testAlmostCircular: `FactoryCircular::create()` iterates its tagged
+//!   services while the builder creates a service, which the builder port
+//!   refuses (`PhpDumperTest`'s half runs on the emitter);
 //! - needs a `Definition` subclass (`CustomDefinition extends Definition`):
 //!   testResolveServicesWithCustomDefinitionClass;
 //! - needs env var processors that are services while the builder

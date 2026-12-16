@@ -83,6 +83,8 @@ compiled!(
     lazy_wither_non_shared,
     wither_attribute,
     enumeration,
+    almost_circular_public,
+    almost_circular_private,
     cloning_lazy_ghost_with_dependency,
     cloning_proxy_with_dependency,
     wither_static_return_type,

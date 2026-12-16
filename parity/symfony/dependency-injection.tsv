@@ -945,7 +945,7 @@ Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testAddServiceIdWithUnsupportedCha
 Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testAddServiceWithoutCompilation	ported	fixtures/php-dumper/tests/php_dumper_test.rs::testAddServiceWithoutCompilation
 Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testAliasCanBeFoundInTheDumpedContainerWhenBothTheAliasAndTheServiceArePublic	ported	fixtures/php-dumper/tests/php_dumper_test.rs::testAliasCanBeFoundInTheDumpedContainerWhenBothTheAliasAndTheServiceArePublic
 Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testAliases	pending	
-Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testAlmostCircular	pending	
+Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testAlmostCircular	ported	fixtures/php-dumper/tests/almost_circular_test.rs::testAlmostCircular
 Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testArrayParameters	n/a: checks the PHP text that PhpDumper writes; the Rust emitter replaces PhpDumper (owner, December 16)	
 Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testAutowireCallableWithServiceLocator	ported	fixtures/php-dumper/tests/php_dumper_test.rs::testAutowireCallableWithServiceLocator
 Tests/Dumper/PhpDumperTest.php	PhpDumperTest::testAutowireClosure	ported	fixtures/php-dumper/tests/php_dumper_test.rs::testAutowireClosure

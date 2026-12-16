@@ -9,15 +9,130 @@ use std::sync::Arc;
 
 use php_value::object::{EnumCase, StdClass};
 use php_value::{Key, PhpArray, PhpString, Value, php_array};
+use symfony_dependency_injection::argument::RewindableGenerator;
 use symfony_dependency_injection::class_metadata::{
     AttributeMetadata, ClassMetadata, ClassRegistry, FunctionMetadata, Implementation,
     MethodMetadata, ParameterMetadata, PropertyMetadata,
 };
 use symfony_dependency_injection::env_var_classes::ENV_VAR_PROCESSOR_INTERFACE;
+use symfony_dependency_injection::object::downcast;
 use symfony_dependency_injection::service_object::call_method;
 use symfony_dependency_injection::{
     EnvProcessor, EnvProcessorObject, Error, ErrorKind, Reference, Result, ServiceObject,
 };
+
+/// `FactoryChecker` (Fixtures/includes/classes.php).
+pub const FACTORY_CHECKER: &str = "FactoryChecker";
+/// `FactoryCircular`.
+pub const FACTORY_CIRCULAR: &str = "FactoryCircular";
+/// `FooCircular`.
+pub const FOO_CIRCULAR: &str = "FooCircular";
+/// `BarCircular`.
+pub const BAR_CIRCULAR: &str = "BarCircular";
+/// `FoobarCircular`.
+pub const FOOBAR_CIRCULAR: &str = "FoobarCircular";
+/// `Tests\Fixtures\FooForCircularWithAddCalls`.
+pub const FOO_FOR_CIRCULAR_WITH_ADD_CALLS: &str =
+    "Symfony\\Component\\DependencyInjection\\Tests\\Fixtures\\FooForCircularWithAddCalls";
+
+/// The classes of `containers/container_almost_circular.php`.
+fn almost_circular_classes(registry: &mut ClassRegistry) {
+    let with_property = |class: &'static str, property: &'static str| {
+        move |arguments: &PhpArray| {
+            Ok(ServiceObject::new(class)
+                .with_property(property, constructor_arg(arguments, 0))
+                .into_value())
+        }
+    };
+    registry
+        .add_class(
+            ClassMetadata::class(FACTORY_CHECKER).with_method(
+                MethodMetadata::public("create")
+                    .with_static(true)
+                    .with_parameters(vec![ParameterMetadata::new("config", None)])
+                    .with_implementation(|arguments| {
+                        // if (!isset($config->flag))
+                        let flag = constructor_arg(arguments, 0)
+                            .as_object()
+                            .and_then(|o| o.properties().get(&Key::from("flag")).cloned());
+                        if flag.is_none_or(|f| f.is_null()) {
+                            return Err(Error::logic(
+                                "The injected config must contain a \"flag\" property.",
+                            ));
+                        }
+                        Ok(StdClass::object(PhpArray::new()))
+                    }),
+            ),
+        )
+        .add_class(
+            ClassMetadata::class(FACTORY_CIRCULAR)
+                .with_method(
+                    MethodMetadata::public("__construct")
+                        .with_parameters(vec![ParameterMetadata::new("services", None)]),
+                )
+                .with_method(MethodMetadata::public("create"))
+                .with_constructor(|arguments| {
+                    Ok(ServiceObject::new(FACTORY_CIRCULAR)
+                        .with_property("services", constructor_arg(arguments, 0))
+                        // foreach ($this->services as $service) { return $service; }
+                        .method("create", |this, _| {
+                            let services = this.property("services").unwrap_or_default();
+                            if let Some(generator) = downcast::<RewindableGenerator>(&services)
+                                && let Some(item) = generator.get_iterator().next()
+                            {
+                                return Ok(item?.1);
+                            }
+                            Ok(Value::Null)
+                        })
+                        .into_value())
+                }),
+        )
+        .add_class(
+            ClassMetadata::class(FOO_CIRCULAR)
+                .with_method(
+                    MethodMetadata::public("__construct")
+                        .with_parameters(vec![ParameterMetadata::new("bar", Some(BAR_CIRCULAR))]),
+                )
+                .with_constructor(with_property(FOO_CIRCULAR, "bar")),
+        )
+        .add_class(
+            ClassMetadata::class(BAR_CIRCULAR)
+                .with_method(MethodMetadata::public("addFoobar").with_parameters(vec![
+                    ParameterMetadata::new("foobar", Some(FOOBAR_CIRCULAR)),
+                ]))
+                .with_constructor(|_| {
+                    Ok(ServiceObject::new(BAR_CIRCULAR)
+                        .with_property("foobar", Value::Null)
+                        .method("addFoobar", |this, arguments| {
+                            this.set_property("foobar", arg(arguments, 0));
+                            Ok(Value::Null)
+                        })
+                        .into_value())
+                }),
+        )
+        .add_class(
+            ClassMetadata::class(FOOBAR_CIRCULAR)
+                .with_method(
+                    MethodMetadata::public("__construct")
+                        .with_parameters(vec![ParameterMetadata::new("foo", Some(FOO_CIRCULAR))]),
+                )
+                .with_constructor(with_property(FOOBAR_CIRCULAR, "foo")),
+        )
+        .add_class(
+            ClassMetadata::class(FOO_FOR_CIRCULAR_WITH_ADD_CALLS)
+                .with_method(
+                    MethodMetadata::public("call").with_parameters(vec![ParameterMetadata::new(
+                        "argument",
+                        Some("stdClass"),
+                    )]),
+                )
+                .with_constructor(|_| {
+                    Ok(ServiceObject::new(FOO_FOR_CIRCULAR_WITH_ADD_CALLS)
+                        .method("call", |_, _| Ok(Value::Null))
+                        .into_value())
+                }),
+        );
+}
 
 /// `Tests\Fixtures\DependencyContainer`.
 pub const DEPENDENCY_CONTAINER: &str =
@@ -778,6 +893,7 @@ pub fn register(registry: &mut ClassRegistry) {
     dedup_proxy_classes(registry);
     enumeration_classes(registry);
     dependency_container(registry);
+    almost_circular_classes(registry);
     nullable_lazy_service_consumer(registry);
     reentrant_factory(registry);
     fixtures_bar(registry);
