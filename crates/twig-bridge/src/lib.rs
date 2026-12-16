@@ -26,7 +26,10 @@ pub mod mime;
 mod php;
 mod php_strings;
 pub mod service;
+pub mod translation;
 pub mod undefined_callable_handler;
+#[cfg(feature = "validator")]
+pub mod validator;
 
 pub use app_variable::AppVariable;
 pub use undefined_callable_handler::{Install, UndefinedCallableHandler};

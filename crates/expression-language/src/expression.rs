@@ -59,7 +59,7 @@ impl PhpObject for Expression {
         properties
     }
 
-    /// `__toString()`.
+    /// `__toString()`: the expression.
     fn to_php_string(&self) -> Option<PhpString> {
         Some(self.expression.clone())
     }

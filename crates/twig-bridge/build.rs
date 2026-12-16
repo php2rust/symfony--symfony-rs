@@ -34,6 +34,8 @@ use twig::{Environment, EnvironmentOptions, Error, Node, TwigCallable, compiler}
 
 #[path = "src/extension/dump_extension/definition.rs"]
 mod dump_definition;
+#[path = "src/extension/expression_extension/definition.rs"]
+mod expression_definition;
 #[path = "src/extension/form_extension/definition.rs"]
 mod form_definition;
 #[path = "src/extension/stopwatch_extension/definition.rs"]
@@ -378,6 +380,19 @@ impl Extension for StopwatchExtension {
     }
 }
 
+/// `ExpressionExtension`, as the compiler sees it.
+struct ExpressionExtension;
+
+impl Extension for ExpressionExtension {
+    fn name(&self) -> &'static str {
+        expression_definition::CLASS
+    }
+
+    fn functions(&self) -> Vec<TwigCallable> {
+        expression_definition::functions()
+    }
+}
+
 /// `DumpExtension`, as the compiler sees it.
 struct DumpExtension;
 
@@ -445,6 +460,10 @@ fn main() {
     compile_json_templates("stopwatch", Rc::new(StopwatchExtension));
     // DumpExtensionTest::getDumpTags().
     compile_json_templates("dump", Rc::new(DumpExtension));
+    // ExpressionExtensionTest::testExpressionCreation().
+    compile_json_templates("expression", Rc::new(ExpressionExtension));
+    // FormExtensionFlowHelpersTest::testFormFlowHelpersWiredAsTwigFunctions().
+    compile_json_templates("form_flow", Rc::new(FormExtension));
     compile_translation_templates();
 
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/service");

@@ -1,0 +1,3 @@
+{
+    "template": "{{ expression('1 == 1') }}"
+}
