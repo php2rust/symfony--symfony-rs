@@ -38,17 +38,17 @@ Tests/Command/DebugCommandTest.php	DebugCommandTest::testWarningsWrongBundleOver
 Tests/Command/DebugCommandTest.php	DebugCommandTest::testWithFilter	pending	
 Tests/Command/DebugCommandTest.php	DebugCommandTest::testWithGlobals	pending	
 Tests/Command/DebugCommandTest.php	DebugCommandTest::testWithGlobalsJson	pending	
-Tests/Command/LintCommandTest.php	LintCommandTest::testComplete	pending	
-Tests/Command/LintCommandTest.php	LintCommandTest::testLintAutodetectsGithubActionEnvironment	pending	
-Tests/Command/LintCommandTest.php	LintCommandTest::testLintCorrectFile	pending	
-Tests/Command/LintCommandTest.php	LintCommandTest::testLintDefaultPaths	pending	
-Tests/Command/LintCommandTest.php	LintCommandTest::testLintFileCompileTimeException	pending	
-Tests/Command/LintCommandTest.php	LintCommandTest::testLintFileNotReadable	pending	
-Tests/Command/LintCommandTest.php	LintCommandTest::testLintFileWithMultipleReportedDeprecation	pending	
-Tests/Command/LintCommandTest.php	LintCommandTest::testLintFileWithNotReportedDeprecation	pending	
-Tests/Command/LintCommandTest.php	LintCommandTest::testLintFileWithReportedDeprecation	pending	
-Tests/Command/LintCommandTest.php	LintCommandTest::testLintIncorrectFile	pending	
-Tests/Command/LintCommandTest.php	LintCommandTest::testLintIncorrectFileWithGithubFormat	pending	
+Tests/Command/LintCommandTest.php	LintCommandTest::testComplete	ported	crates/twig-bridge/tests/command/lint_command_test.rs::testComplete
+Tests/Command/LintCommandTest.php	LintCommandTest::testLintAutodetectsGithubActionEnvironment	ported	crates/twig-bridge/tests/command/lint_command_test.rs::testLintAutodetectsGithubActionEnvironment
+Tests/Command/LintCommandTest.php	LintCommandTest::testLintCorrectFile	ported	crates/twig-bridge/tests/command/lint_command_test.rs::testLintCorrectFile
+Tests/Command/LintCommandTest.php	LintCommandTest::testLintDefaultPaths	ported	crates/twig-bridge/tests/command/lint_command_test.rs::testLintDefaultPaths
+Tests/Command/LintCommandTest.php	LintCommandTest::testLintFileCompileTimeException	ported	crates/twig-bridge/tests/command/lint_command_test.rs::testLintFileCompileTimeException
+Tests/Command/LintCommandTest.php	LintCommandTest::testLintFileNotReadable	ported	crates/twig-bridge/tests/command/lint_command_test.rs::testLintFileNotReadable
+Tests/Command/LintCommandTest.php	LintCommandTest::testLintFileWithMultipleReportedDeprecation	ported	crates/twig-bridge/tests/command/lint_command_test.rs::testLintFileWithMultipleReportedDeprecation
+Tests/Command/LintCommandTest.php	LintCommandTest::testLintFileWithNotReportedDeprecation	ported	crates/twig-bridge/tests/command/lint_command_test.rs::testLintFileWithNotReportedDeprecation
+Tests/Command/LintCommandTest.php	LintCommandTest::testLintFileWithReportedDeprecation	ported	crates/twig-bridge/tests/command/lint_command_test.rs::testLintFileWithReportedDeprecation
+Tests/Command/LintCommandTest.php	LintCommandTest::testLintIncorrectFile	ported	crates/twig-bridge/tests/command/lint_command_test.rs::testLintIncorrectFile
+Tests/Command/LintCommandTest.php	LintCommandTest::testLintIncorrectFileWithGithubFormat	ported	crates/twig-bridge/tests/command/lint_command_test.rs::testLintIncorrectFileWithGithubFormat
 Tests/ErrorRenderer/TwigErrorRendererTest.php	TwigErrorRendererTest::testFallbackToNativeRendererIfCustomTemplateNotFound	pending	
 Tests/ErrorRenderer/TwigErrorRendererTest.php	TwigErrorRendererTest::testFallbackToNativeRendererIfDebugOn	pending	
 Tests/ErrorRenderer/TwigErrorRendererTest.php	TwigErrorRendererTest::testRenderCustomErrorTemplate	pending	

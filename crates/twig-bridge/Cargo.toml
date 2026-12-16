@@ -16,6 +16,10 @@ path = "tests/main.rs"
 # Compiled templates name the bridge's functions `::symfony_twig_bridge::`.
 name = "symfony_twig_bridge"
 
+[features]
+# The lint:twig command (Command/LintCommand.php), on symfony-console.
+console = ["dep:symfony-console", "dep:regex", "dep:symfony-deprecation-contracts"]
+
 [dependencies]
 # `iconv()` to the environment's charset in `form_encode_currency`.
 encoding_rs = "0.8.44"
@@ -45,6 +49,11 @@ symfony-security-csrf = { path = "../security-csrf" }
 # The SerializerExtension's runtime.
 symfony-serializer = { path = "../serializer" }
 symfony-stopwatch = { path = "../stopwatch" }
+# Command/*.
+symfony-console = { workspace = true, optional = true }
+regex = { version = "1.13.2", optional = true }
+# The deprecations lint:twig collects.
+symfony-deprecation-contracts = { workspace = true, optional = true }
 # The DumpExtension's cloner and HTML dumper.
 symfony-var-dumper = { path = "../var-dumper" }
 # The WebLinkExtension's links.
@@ -72,6 +81,8 @@ twig = { workspace = true }
 serde_json = "1.0.154"
 
 [dev-dependencies]
+symfony-twig-bridge = { path = ".", features = ["console"] }
+symfony-console = { workspace = true }
 # matchesRegularExpression() in HttpKernelExtensionTest.
 regex = "1.13.2"
 serde_json = "1.0.154"
