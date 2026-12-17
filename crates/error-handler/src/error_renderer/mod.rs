@@ -4,6 +4,7 @@
 //!
 //! Upstream: symfony/error-handler ErrorRenderer/ErrorRendererInterface.php
 
+pub mod cli_error_renderer;
 pub mod file_link_formatter;
 pub mod html_error_renderer;
 mod views;
