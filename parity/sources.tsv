@@ -4660,6 +4660,11 @@ crates/redis-messenger/tests/transport/redis_receiver_test.rs	symfony/redis-mess
 crates/redis-messenger/tests/transport/redis_sender_test.rs	symfony/redis-messenger	Tests/Transport/RedisSenderTest.php	3320a2604aa187ab491525b3c92444185d6fe2fc
 crates/redis-messenger/tests/transport/redis_transport_factory_test.rs	symfony/redis-messenger	Tests/Transport/RedisTransportFactoryTest.php	3320a2604aa187ab491525b3c92444185d6fe2fc
 crates/redis-messenger/tests/transport/redis_transport_test.rs	symfony/redis-messenger	Tests/Transport/RedisTransportTest.php	3320a2604aa187ab491525b3c92444185d6fe2fc
+crates/redlink-notifier/src/redlink_options.rs	symfony/redlink-notifier	RedlinkOptions.php	c7422d229ecc4f519eb5809608836406efdffb24
+crates/redlink-notifier/src/redlink_transport.rs	symfony/redlink-notifier	RedlinkTransport.php	c7422d229ecc4f519eb5809608836406efdffb24
+crates/redlink-notifier/src/redlink_transport_factory.rs	symfony/redlink-notifier	RedlinkTransportFactory.php	c7422d229ecc4f519eb5809608836406efdffb24
+crates/redlink-notifier/tests/redlink_transport_factory_test.rs	symfony/redlink-notifier	Tests/RedlinkTransportFactoryTest.php	c7422d229ecc4f519eb5809608836406efdffb24
+crates/redlink-notifier/tests/redlink_transport_test.rs	symfony/redlink-notifier	Tests/RedlinkTransportTest.php	c7422d229ecc4f519eb5809608836406efdffb24
 crates/remote-event/src/attribute.rs	symfony/remote-event	Attribute/AsRemoteEventConsumer.php	64741d6d76941cc1d28b8d388bab77c5090be0cf
 crates/remote-event/src/consumer.rs	symfony/remote-event	Consumer/ConsumerInterface.php	64741d6d76941cc1d28b8d388bab77c5090be0cf
 crates/remote-event/src/event/mailer.rs	symfony/remote-event	Event/Mailer/AbstractMailerEvent.php	64741d6d76941cc1d28b8d388bab77c5090be0cf

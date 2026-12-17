@@ -114,6 +114,7 @@ symfony/pushover-notifier	v8.1.0	f3061100d569572c75602a51f0d973287ff8070c	https:
 symfony/pushy-notifier	v8.1.14	5406ef95ff837ca978ee32702633a07d1180eb27	https://github.com/symfony/pushy-notifier.git
 symfony/rate-limiter	v8.1.12	737874c97a621c546661f060357b96a33d2bf367	https://github.com/symfony/rate-limiter.git
 symfony/redis-messenger	v8.1.15	3320a2604aa187ab491525b3c92444185d6fe2fc	https://github.com/symfony/redis-messenger.git
+symfony/redlink-notifier	v8.1.0	c7422d229ecc4f519eb5809608836406efdffb24	https://github.com/symfony/redlink-notifier.git
 symfony/remote-event	v8.1.0	64741d6d76941cc1d28b8d388bab77c5090be0cf	https://github.com/symfony/remote-event.git
 symfony/resend-mailer	v8.1.15	bf71d85a69ba8653b6cb9b66c7f166d3845564a2	https://github.com/symfony/resend-mailer.git
 symfony/routing	v8.1.11	f3fefc6cad3748d538be970ca81b71f06d7aa8b3	https://github.com/symfony/routing.git

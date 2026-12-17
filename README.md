@@ -120,6 +120,7 @@ included, with 0 failed and 3 ignored (December 8, 2026, after
 | [`symfony-primotexto-notifier`](crates/primotexto-notifier/README.md) | `symfony/primotexto-notifier` | the `Primotexto` SMS transport |
 | [`symfony-pushover-notifier`](crates/pushover-notifier/README.md) | `symfony/pushover-notifier` | the `Pushover` push transport |
 | [`symfony-pushy-notifier`](crates/pushy-notifier/README.md) | `symfony/pushy-notifier` | the `Pushy` push transport |
+| [`symfony-redlink-notifier`](crates/redlink-notifier/README.md) | `symfony/redlink-notifier` | the `Redlink` SMS transport |
 | [`symfony-workflow`](crates/workflow/README.md) | `symfony/workflow` | Workflows and state machines: `Definition`, `Marking`, arcs with weights, the guard and transition events, transition blockers, `MethodMarkingStore`, `Registry`, the validators, `AuditTrailListener`, the listener attributes, the Graphviz, Mermaid and PlantUML dumpers, `GuardListener` (feature `security`), `TraceableWorkflow`, `ListenerExtractor`, the compiler passes and run-time constructors (feature `dependency-injection`), `WorkflowDataCollector` (feature `data-collector`), `workflow:dump` (feature `console`) |
 | [`symfony-semaphore`](crates/semaphore/README.md) | `symfony/semaphore` | `Key` (limit and weight), `Semaphore` and `SemaphoreFactory`, the Redis store (upstream's Lua scripts over symfony/cache's Redis clients and Predis), `LockStore` (a semaphore made of symfony/lock locks, feature `lock`), `StoreFactory`, `SemaphoreKeyNormalizer` (feature `serializer`) |
 | [`symfony-remote-event`](crates/remote-event/README.md) | `symfony/remote-event` | `RemoteEvent` and its mailer and SMS events, `ConsumerInterface`, `PayloadConverterInterface`, `ConsumeRemoteEventMessage` and `ConsumeRemoteEventHandler` (a bus handler that finds the consumer of the event type in a container) |
@@ -448,6 +449,7 @@ percentage; later changes are authoritative in `parity/`):
 | symfony/pushy-notifier | 17 | 17 | 0 | 0 |
 | symfony/rate-limiter | 139 | 139 | 0 | 0 |
 | symfony/redis-messenger | 162 | 133 | 0 | 29 |
+| symfony/redlink-notifier | 12 | 12 | 0 | 0 |
 | symfony/remote-event | 1 | 1 | 0 | 0 |
 | symfony/resend-mailer | 22 | 22 | 0 | 0 |
 | symfony/routing | 896 | 893 | 3 | 0 |
@@ -479,7 +481,7 @@ percentage; later changes are authoritative in `parity/`):
 | symfony/webhook | 12 | 12 | 0 | 0 |
 | symfony/workflow | 161 | 161 | 0 | 0 |
 | symfony/yaml | 342 | 341 | 1 | 0 |
-| **Total** | **26,550** | **25,491** | **796** | **263** |
+| **Total** | **26,562** | **25,503** | **796** | **263** |
 
 The packages that moved to their own php2rust repositories keep their test
 manifests there. Snapshot of those manifests, December 10, 2026 (each

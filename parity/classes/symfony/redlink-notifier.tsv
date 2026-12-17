@@ -1,0 +1,4 @@
+# symfony/redlink-notifier at c7422d229ecc4f519eb5809608836406efdffb24: upstream file	classes	code lines	status	rust files
+RedlinkOptions.php	RedlinkOptions	47	ported	crates/redlink-notifier/src/redlink_options.rs
+RedlinkTransport.php	RedlinkTransport	74	ported	crates/redlink-notifier/src/redlink_transport.rs
+RedlinkTransportFactory.php	RedlinkTransportFactory	25	ported	crates/redlink-notifier/src/redlink_transport_factory.rs
