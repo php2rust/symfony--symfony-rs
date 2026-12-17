@@ -47,6 +47,7 @@ symfony/firebase-notifier	v8.1.0	ee7cd6138a5d85d3f0a46bea9bdcab7925e2098a	https:
 symfony/form	v8.1.9	999df9a88cb78ee5027f2e2cc7dc2c92aea1348e	https://github.com/symfony/form.git
 symfony/forty-six-elks-notifier	v8.1.0	8de72e78331d7310224d7979d123f2e92843b695	https://github.com/symfony/forty-six-elks-notifier.git
 symfony/framework-bundle	v8.1.10	2332352f43f6689c3b1289ca0bb324c006f906c3	https://github.com/symfony/framework-bundle.git
+symfony/free-mobile-notifier	v8.1.14	48768c3a8203c262ba753450cb10be2cb229d74d	https://github.com/symfony/free-mobile-notifier.git
 symfony/google-mailer	v8.1.0	eca006d2b52442a356884675b9d54bc6f41482b4	https://github.com/symfony/google-mailer.git
 symfony/html-sanitizer	v8.1.8	c67061a71d3f8b55f899faee3167422efa4db027	https://github.com/symfony/html-sanitizer.git
 symfony/http-client	v8.1.9	f892301df77ac25613b19fc2450139c950d1368a	https://github.com/symfony/http-client.git

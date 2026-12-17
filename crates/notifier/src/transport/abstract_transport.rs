@@ -179,11 +179,19 @@ pub fn supports_with_options<M: MessageInterface, O: Any>(message: &dyn MessageI
 /// `base: AbstractTransport` field and the inherent methods
 /// `do_send(&self, &SharedMessage) -> Result<SentMessage>`,
 /// `supports_message(&dyn MessageInterface) -> bool` (an associated
-/// function) and
+/// function; with `abstract_transport!(Ty, &self)` a method, for a
+/// `supports()` that reads the transport's state) and
 /// `dsn_string(&self) -> String` (`__toString()`).
 #[macro_export]
 macro_rules! abstract_transport {
     ($ty:ty) => {
+        $crate::abstract_transport!(@impl $ty, |_this, message| <$ty>::supports_message(message));
+    };
+    // `supports()` reads the transport's state: `supports_message(&self, ..)`.
+    ($ty:ty, &self) => {
+        $crate::abstract_transport!(@impl $ty, |this, message| this.supports_message(message));
+    };
+    (@impl $ty:ty, |$this:ident, $message:ident| $supports:expr) => {
         impl $crate::transport::TransportInterface for $ty {
             fn send(
                 &self,
@@ -195,7 +203,8 @@ macro_rules! abstract_transport {
             }
 
             fn supports(&self, message: &dyn $crate::message::MessageInterface) -> bool {
-                Self::supports_message(message)
+                let ($this, $message) = (self, message);
+                $supports
             }
 
             fn to_string(&self) -> String {

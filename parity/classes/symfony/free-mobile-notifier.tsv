@@ -1,0 +1,3 @@
+# symfony/free-mobile-notifier at 48768c3a8203c262ba753450cb10be2cb229d74d: upstream file	classes	code lines	status	rust files
+FreeMobileTransport.php	FreeMobileTransport	65	ported	crates/free-mobile-notifier/src/free_mobile_transport.rs
+FreeMobileTransportFactory.php	FreeMobileTransportFactory	24	ported	crates/free-mobile-notifier/src/free_mobile_transport_factory.rs

@@ -45,6 +45,7 @@ members = [
     "crates/google-mailer",
     "crates/scaleway-mailer",
     "crates/notifier",
+    "crates/free-mobile-notifier",
     "crates/forty-six-elks-notifier",
     "crates/firebase-notifier",
     "crates/fake-sms-notifier",
