@@ -6797,6 +6797,18 @@ dependencies = [
 ]
 
 [[package]]
+name = "symfony-mastodon-notifier"
+version = "0.1.0"
+dependencies = [
+ "php2rust-value",
+ "rstest",
+ "symfony-event-dispatcher-contracts",
+ "symfony-http-client",
+ "symfony-mime",
+ "symfony-notifier",
+]
+
+[[package]]
 name = "symfony-messenger"
 version = "0.1.0"
 dependencies = [
