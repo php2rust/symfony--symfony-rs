@@ -83,6 +83,7 @@ included, with 0 failed and 3 ignored (December 8, 2026, after
 | [`symfony-discord-notifier`](crates/discord-notifier/README.md) | `symfony/discord-notifier` | the Discord webhook and bot chat transports |
 | [`symfony-engagespot-notifier`](crates/engagespot-notifier/README.md) | `symfony/engagespot-notifier` | the Engagespot push transport |
 | [`symfony-esendex-notifier`](crates/esendex-notifier/README.md) | `symfony/esendex-notifier` | the Esendex SMS transport |
+| [`symfony-expo-notifier`](crates/expo-notifier/README.md) | `symfony/expo-notifier` | the Expo push transport |
 | [`symfony-workflow`](crates/workflow/README.md) | `symfony/workflow` | Workflows and state machines: `Definition`, `Marking`, arcs with weights, the guard and transition events, transition blockers, `MethodMarkingStore`, `Registry`, the validators, `AuditTrailListener`, the listener attributes, the Graphviz, Mermaid and PlantUML dumpers, `GuardListener` (feature `security`), `TraceableWorkflow`, `ListenerExtractor`, the compiler passes and run-time constructors (feature `dependency-injection`), `WorkflowDataCollector` (feature `data-collector`), `workflow:dump` (feature `console`) |
 | [`symfony-semaphore`](crates/semaphore/README.md) | `symfony/semaphore` | `Key` (limit and weight), `Semaphore` and `SemaphoreFactory`, the Redis store (upstream's Lua scripts over symfony/cache's Redis clients and Predis), `LockStore` (a semaphore made of symfony/lock locks, feature `lock`), `StoreFactory`, `SemaphoreKeyNormalizer` (feature `serializer`) |
 | [`symfony-remote-event`](crates/remote-event/README.md) | `symfony/remote-event` | `RemoteEvent` and its mailer and SMS events, `ConsumerInterface`, `PayloadConverterInterface`, `ConsumeRemoteEventMessage` and `ConsumeRemoteEventHandler` (a bus handler that finds the consumer of the event type in a container) |
@@ -333,6 +334,7 @@ percentage; later changes are authoritative in `parity/`):
 | symfony/esendex-notifier | 17 | 17 | 0 | 0 |
 | symfony/event-dispatcher-contracts | 0 | 0 | 0 | 0 |
 | symfony/event-dispatcher | 140 | 140 | 0 | 0 |
+| symfony/expo-notifier | 10 | 10 | 0 | 0 |
 | symfony/expression-language | 106 | 101 | 5 | 0 |
 | symfony/filesystem | 157 | 152 | 5 | 0 |
 | symfony/finder | 143 | 139 | 4 | 0 |
@@ -405,7 +407,7 @@ percentage; later changes are authoritative in `parity/`):
 | symfony/webhook | 12 | 12 | 0 | 0 |
 | symfony/workflow | 161 | 161 | 0 | 0 |
 | symfony/yaml | 342 | 341 | 1 | 0 |
-| **Total** | **25,957** | **24,898** | **796** | **263** |
+| **Total** | **25,967** | **24,908** | **796** | **263** |
 
 The packages that moved to their own php2rust repositories keep their test
 manifests there. Snapshot of those manifests, December 10, 2026 (each

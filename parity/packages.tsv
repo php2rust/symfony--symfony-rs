@@ -37,6 +37,7 @@ symfony/error-handler	v8.1.10	84c6d73f990ae22dbd45625c056d7ff99ca6810d	https://g
 symfony/esendex-notifier	v8.1.0	798e44d93c6a373c5915911594552cc7bf64b02d	https://github.com/symfony/esendex-notifier.git
 symfony/event-dispatcher	v8.1.5	7458da64220376b2e0dc2d8451bf43382c1ad297	https://github.com/symfony/event-dispatcher.git
 symfony/event-dispatcher-contracts	v3.7.1	c7de7a00ffb67842132da02ea92988a39ccd9f4e	https://github.com/symfony/event-dispatcher-contracts.git
+symfony/expo-notifier	v8.1.0	ea8ed4555f296d06cac89539b121fc3c3845241b	https://github.com/symfony/expo-notifier.git
 symfony/expression-language	v8.1.9	9c2729bca940d84938dc0b435d037e4844f237c9	https://github.com/symfony/expression-language.git
 symfony/filesystem	v8.1.9	43d109c803d22c00bb820ed45df250b6a8792ca2	https://github.com/symfony/filesystem.git
 symfony/finder	v8.1.10	2f4c0f26106520d82e1b71759d2fb8d32d8b7a43	https://github.com/symfony/finder.git

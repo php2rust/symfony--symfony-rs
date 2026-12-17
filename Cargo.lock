@@ -6050,6 +6050,17 @@ name = "symfony-event-dispatcher-contracts"
 version = "0.1.0"
 
 [[package]]
+name = "symfony-expo-notifier"
+version = "0.1.0"
+dependencies = [
+ "php2rust-value",
+ "rstest",
+ "symfony-event-dispatcher-contracts",
+ "symfony-http-client",
+ "symfony-notifier",
+]
+
+[[package]]
 name = "symfony-expression-language"
 version = "0.1.0"
 dependencies = [
