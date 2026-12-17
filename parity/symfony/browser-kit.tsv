@@ -117,74 +117,74 @@ Tests/HistoryTest.php	HistoryTest::testForward	ported	crates/browser-kit/tests/h
 Tests/HistoryTest.php	HistoryTest::testIsFirstAndLastPage	ported	crates/browser-kit/tests/history_test.rs::testIsFirstAndLastPage
 Tests/HistoryTest.php	HistoryTest::testIsFirstPage	ported	crates/browser-kit/tests/history_test.rs::testIsFirstPage
 Tests/HistoryTest.php	HistoryTest::testIsLastPage	ported	crates/browser-kit/tests/history_test.rs::testIsLastPage
-Tests/HttpBrowserTest.php	HttpBrowserTest::testBack	pending	
-Tests/HttpBrowserTest.php	HttpBrowserTest::testBackAndFrowardWithRedirects	pending	
-Tests/HttpBrowserTest.php	HttpBrowserTest::testClick	pending	
-Tests/HttpBrowserTest.php	HttpBrowserTest::testClickForm	pending	
-Tests/HttpBrowserTest.php	HttpBrowserTest::testClickFormPreserveHeaders	pending	
-Tests/HttpBrowserTest.php	HttpBrowserTest::testClickLink	pending	
-Tests/HttpBrowserTest.php	HttpBrowserTest::testClickLinkNotFound	pending	
-Tests/HttpBrowserTest.php	HttpBrowserTest::testClickLinkPreserveHeaders	pending	
-Tests/HttpBrowserTest.php	HttpBrowserTest::testClickPreserveHeaders	pending	
-Tests/HttpBrowserTest.php	HttpBrowserTest::testEmptyUpload	pending	
-Tests/HttpBrowserTest.php	HttpBrowserTest::testFollowMetaRefresh	pending	
-Tests/HttpBrowserTest.php	HttpBrowserTest::testFollowRedirect	pending	
-Tests/HttpBrowserTest.php	HttpBrowserTest::testFollowRedirectDropPostMethod	pending	
-Tests/HttpBrowserTest.php	HttpBrowserTest::testFollowRedirectWithCookies	pending	
-Tests/HttpBrowserTest.php	HttpBrowserTest::testFollowRedirectWithHeaders	pending	
-Tests/HttpBrowserTest.php	HttpBrowserTest::testFollowRedirectWithMaxRedirects	pending	
-Tests/HttpBrowserTest.php	HttpBrowserTest::testFollowRedirectWithPort	pending	
-Tests/HttpBrowserTest.php	HttpBrowserTest::testFollowRedirectWithPostMethod	pending	
-Tests/HttpBrowserTest.php	HttpBrowserTest::testFollowRedirectWithoutRequest	pending	
-Tests/HttpBrowserTest.php	HttpBrowserTest::testFollowRelativeRedirect	pending	
-Tests/HttpBrowserTest.php	HttpBrowserTest::testForward	pending	
-Tests/HttpBrowserTest.php	HttpBrowserTest::testGetContent	pending	
-Tests/HttpBrowserTest.php	HttpBrowserTest::testGetCookieJar	pending	
-Tests/HttpBrowserTest.php	HttpBrowserTest::testGetCrawler	pending	
-Tests/HttpBrowserTest.php	HttpBrowserTest::testGetCrawlerNull	pending	
-Tests/HttpBrowserTest.php	HttpBrowserTest::testGetHistory	pending	
-Tests/HttpBrowserTest.php	HttpBrowserTest::testGetInternalResponseNull	pending	
-Tests/HttpBrowserTest.php	HttpBrowserTest::testGetMaxRedirects	pending	
-Tests/HttpBrowserTest.php	HttpBrowserTest::testGetRequest	pending	
-Tests/HttpBrowserTest.php	HttpBrowserTest::testGetRequestNull	pending	
-Tests/HttpBrowserTest.php	HttpBrowserTest::testGetRequestWithIpAsHttpHost	pending	
-Tests/HttpBrowserTest.php	HttpBrowserTest::testGetResponse	pending	
-Tests/HttpBrowserTest.php	HttpBrowserTest::testGetResponseNull	pending	
-Tests/HttpBrowserTest.php	HttpBrowserTest::testGetResponseWithWrappedContent	pending	
-Tests/HttpBrowserTest.php	HttpBrowserTest::testGetServerParameter	pending	
-Tests/HttpBrowserTest.php	HttpBrowserTest::testHistoryWithParametersAndNoSlash	pending	
-Tests/HttpBrowserTest.php	HttpBrowserTest::testInsulatedRequests	pending	
-Tests/HttpBrowserTest.php	HttpBrowserTest::testInternalRequest	pending	
-Tests/HttpBrowserTest.php	HttpBrowserTest::testInternalRequestNull	pending	
-Tests/HttpBrowserTest.php	HttpBrowserTest::testIsFollowingRedirects	pending	
-Tests/HttpBrowserTest.php	HttpBrowserTest::testJsonRequest	pending	
-Tests/HttpBrowserTest.php	HttpBrowserTest::testMultiPartRequestWithAdditionalParameters	pending	
-Tests/HttpBrowserTest.php	HttpBrowserTest::testMultiPartRequestWithAdditionalParametersOfTheSameName	pending	
-Tests/HttpBrowserTest.php	HttpBrowserTest::testMultiPartRequestWithBracketedArray	pending	
-Tests/HttpBrowserTest.php	HttpBrowserTest::testMultiPartRequestWithInvalidItem	pending	
-Tests/HttpBrowserTest.php	HttpBrowserTest::testMultiPartRequestWithNormalFlatArray	pending	
-Tests/HttpBrowserTest.php	HttpBrowserTest::testMultiPartRequestWithNormalNestedArray	pending	
-Tests/HttpBrowserTest.php	HttpBrowserTest::testMultiPartRequestWithSingleFile	pending	
-Tests/HttpBrowserTest.php	HttpBrowserTest::testMultipleForwardSlashesRequestPath	pending	
-Tests/HttpBrowserTest.php	HttpBrowserTest::testReload	pending	
-Tests/HttpBrowserTest.php	HttpBrowserTest::testRequestCookies	pending	
-Tests/HttpBrowserTest.php	HttpBrowserTest::testRequestHeaders	pending	
-Tests/HttpBrowserTest.php	HttpBrowserTest::testRequestHistory	pending	
-Tests/HttpBrowserTest.php	HttpBrowserTest::testRequestHttpHeaders	pending	
-Tests/HttpBrowserTest.php	HttpBrowserTest::testRequestReferer	pending	
-Tests/HttpBrowserTest.php	HttpBrowserTest::testRequestRefererCanBeOverridden	pending	
-Tests/HttpBrowserTest.php	HttpBrowserTest::testRequestSecureCookies	pending	
-Tests/HttpBrowserTest.php	HttpBrowserTest::testRequestURIConversion	pending	
-Tests/HttpBrowserTest.php	HttpBrowserTest::testRequestWithRelativeUri	pending	
-Tests/HttpBrowserTest.php	HttpBrowserTest::testRestart	pending	
-Tests/HttpBrowserTest.php	HttpBrowserTest::testSetServerParameter	pending	
-Tests/HttpBrowserTest.php	HttpBrowserTest::testSetServerParameterInRequest	pending	
-Tests/HttpBrowserTest.php	HttpBrowserTest::testSubmit	pending	
-Tests/HttpBrowserTest.php	HttpBrowserTest::testSubmitForm	pending	
-Tests/HttpBrowserTest.php	HttpBrowserTest::testSubmitFormNotFound	pending	
-Tests/HttpBrowserTest.php	HttpBrowserTest::testSubmitPassthroughHeaders	pending	
-Tests/HttpBrowserTest.php	HttpBrowserTest::testSubmitPreserveAuth	pending	
-Tests/HttpBrowserTest.php	HttpBrowserTest::testXmlHttpRequest	pending	
+Tests/HttpBrowserTest.php	HttpBrowserTest::testBack	ported	crates/browser-kit/tests/abstract_browser_test.rs::testBack
+Tests/HttpBrowserTest.php	HttpBrowserTest::testBackAndFrowardWithRedirects	ported	crates/browser-kit/tests/abstract_browser_test.rs::testBackAndFrowardWithRedirects
+Tests/HttpBrowserTest.php	HttpBrowserTest::testClick	ported	crates/browser-kit/tests/abstract_browser_test.rs::testClick
+Tests/HttpBrowserTest.php	HttpBrowserTest::testClickForm	ported	crates/browser-kit/tests/abstract_browser_test.rs::testClickForm
+Tests/HttpBrowserTest.php	HttpBrowserTest::testClickFormPreserveHeaders	ported	crates/browser-kit/tests/abstract_browser_test.rs::testClickFormPreserveHeaders
+Tests/HttpBrowserTest.php	HttpBrowserTest::testClickLink	ported	crates/browser-kit/tests/abstract_browser_test.rs::testClickLink
+Tests/HttpBrowserTest.php	HttpBrowserTest::testClickLinkNotFound	ported	crates/browser-kit/tests/abstract_browser_test.rs::testClickLinkNotFound
+Tests/HttpBrowserTest.php	HttpBrowserTest::testClickLinkPreserveHeaders	ported	crates/browser-kit/tests/abstract_browser_test.rs::testClickLinkPreserveHeaders
+Tests/HttpBrowserTest.php	HttpBrowserTest::testClickPreserveHeaders	ported	crates/browser-kit/tests/abstract_browser_test.rs::testClickPreserveHeaders
+Tests/HttpBrowserTest.php	HttpBrowserTest::testEmptyUpload	ported	crates/browser-kit-http-browser/tests/http_browser_test.rs::testEmptyUpload
+Tests/HttpBrowserTest.php	HttpBrowserTest::testFollowMetaRefresh	ported	crates/browser-kit/tests/abstract_browser_test.rs::testFollowMetaRefresh
+Tests/HttpBrowserTest.php	HttpBrowserTest::testFollowRedirect	ported	crates/browser-kit/tests/abstract_browser_test.rs::testFollowRedirect
+Tests/HttpBrowserTest.php	HttpBrowserTest::testFollowRedirectDropPostMethod	ported	crates/browser-kit/tests/abstract_browser_test.rs::testFollowRedirectDropPostMethod
+Tests/HttpBrowserTest.php	HttpBrowserTest::testFollowRedirectWithCookies	ported	crates/browser-kit/tests/abstract_browser_test.rs::testFollowRedirectWithCookies
+Tests/HttpBrowserTest.php	HttpBrowserTest::testFollowRedirectWithHeaders	ported	crates/browser-kit/tests/abstract_browser_test.rs::testFollowRedirectWithHeaders
+Tests/HttpBrowserTest.php	HttpBrowserTest::testFollowRedirectWithMaxRedirects	ported	crates/browser-kit/tests/abstract_browser_test.rs::testFollowRedirectWithMaxRedirects
+Tests/HttpBrowserTest.php	HttpBrowserTest::testFollowRedirectWithPort	ported	crates/browser-kit/tests/abstract_browser_test.rs::testFollowRedirectWithPort
+Tests/HttpBrowserTest.php	HttpBrowserTest::testFollowRedirectWithPostMethod	ported	crates/browser-kit/tests/abstract_browser_test.rs::testFollowRedirectWithPostMethod
+Tests/HttpBrowserTest.php	HttpBrowserTest::testFollowRedirectWithoutRequest	ported	crates/browser-kit/tests/abstract_browser_test.rs::testFollowRedirectWithoutRequest
+Tests/HttpBrowserTest.php	HttpBrowserTest::testFollowRelativeRedirect	ported	crates/browser-kit/tests/abstract_browser_test.rs::testFollowRelativeRedirect
+Tests/HttpBrowserTest.php	HttpBrowserTest::testForward	ported	crates/browser-kit/tests/abstract_browser_test.rs::testForward
+Tests/HttpBrowserTest.php	HttpBrowserTest::testGetContent	ported	crates/browser-kit/tests/abstract_browser_test.rs::testGetContent
+Tests/HttpBrowserTest.php	HttpBrowserTest::testGetCookieJar	ported	crates/browser-kit/tests/abstract_browser_test.rs::testGetCookieJar
+Tests/HttpBrowserTest.php	HttpBrowserTest::testGetCrawler	ported	crates/browser-kit/tests/abstract_browser_test.rs::testGetCrawler
+Tests/HttpBrowserTest.php	HttpBrowserTest::testGetCrawlerNull	ported	crates/browser-kit/tests/abstract_browser_test.rs::testGetCrawlerNull
+Tests/HttpBrowserTest.php	HttpBrowserTest::testGetHistory	ported	crates/browser-kit/tests/abstract_browser_test.rs::testGetHistory
+Tests/HttpBrowserTest.php	HttpBrowserTest::testGetInternalResponseNull	ported	crates/browser-kit/tests/abstract_browser_test.rs::testGetInternalResponseNull
+Tests/HttpBrowserTest.php	HttpBrowserTest::testGetMaxRedirects	ported	crates/browser-kit/tests/abstract_browser_test.rs::testGetMaxRedirects
+Tests/HttpBrowserTest.php	HttpBrowserTest::testGetRequest	ported	crates/browser-kit/tests/abstract_browser_test.rs::testGetRequest
+Tests/HttpBrowserTest.php	HttpBrowserTest::testGetRequestNull	ported	crates/browser-kit/tests/abstract_browser_test.rs::testGetRequestNull
+Tests/HttpBrowserTest.php	HttpBrowserTest::testGetRequestWithIpAsHttpHost	ported	crates/browser-kit/tests/abstract_browser_test.rs::testGetRequestWithIpAsHttpHost
+Tests/HttpBrowserTest.php	HttpBrowserTest::testGetResponse	ported	crates/browser-kit/tests/abstract_browser_test.rs::testGetResponse
+Tests/HttpBrowserTest.php	HttpBrowserTest::testGetResponseNull	ported	crates/browser-kit/tests/abstract_browser_test.rs::testGetResponseNull
+Tests/HttpBrowserTest.php	HttpBrowserTest::testGetResponseWithWrappedContent	ported	crates/browser-kit/tests/abstract_browser_test.rs::testGetResponseWithWrappedContent
+Tests/HttpBrowserTest.php	HttpBrowserTest::testGetServerParameter	ported	crates/browser-kit/tests/abstract_browser_test.rs::testGetServerParameter
+Tests/HttpBrowserTest.php	HttpBrowserTest::testHistoryWithParametersAndNoSlash	ported	crates/browser-kit/tests/abstract_browser_test.rs::testHistoryWithParametersAndNoSlash
+Tests/HttpBrowserTest.php	HttpBrowserTest::testInsulatedRequests	n/a: runs each request in another PHP process (symfony/process); requests run in this process here, so insulate() refuses
+Tests/HttpBrowserTest.php	HttpBrowserTest::testInternalRequest	ported	crates/browser-kit/tests/abstract_browser_test.rs::testInternalRequest
+Tests/HttpBrowserTest.php	HttpBrowserTest::testInternalRequestNull	ported	crates/browser-kit/tests/abstract_browser_test.rs::testInternalRequestNull
+Tests/HttpBrowserTest.php	HttpBrowserTest::testIsFollowingRedirects	ported	crates/browser-kit/tests/abstract_browser_test.rs::testIsFollowingRedirects
+Tests/HttpBrowserTest.php	HttpBrowserTest::testJsonRequest	ported	crates/browser-kit/tests/abstract_browser_test.rs::testJsonRequest
+Tests/HttpBrowserTest.php	HttpBrowserTest::testMultiPartRequestWithAdditionalParameters	ported	crates/browser-kit-http-browser/tests/http_browser_test.rs::testMultiPartRequestWithAdditionalParameters
+Tests/HttpBrowserTest.php	HttpBrowserTest::testMultiPartRequestWithAdditionalParametersOfTheSameName	ported	crates/browser-kit-http-browser/tests/http_browser_test.rs::testMultiPartRequestWithAdditionalParametersOfTheSameName
+Tests/HttpBrowserTest.php	HttpBrowserTest::testMultiPartRequestWithBracketedArray	ported	crates/browser-kit-http-browser/tests/http_browser_test.rs::testMultiPartRequestWithBracketedArray
+Tests/HttpBrowserTest.php	HttpBrowserTest::testMultiPartRequestWithInvalidItem	ported	crates/browser-kit-http-browser/tests/http_browser_test.rs::testMultiPartRequestWithInvalidItem
+Tests/HttpBrowserTest.php	HttpBrowserTest::testMultiPartRequestWithNormalFlatArray	ported	crates/browser-kit-http-browser/tests/http_browser_test.rs::testMultiPartRequestWithNormalFlatArray
+Tests/HttpBrowserTest.php	HttpBrowserTest::testMultiPartRequestWithNormalNestedArray	ported	crates/browser-kit-http-browser/tests/http_browser_test.rs::testMultiPartRequestWithNormalNestedArray
+Tests/HttpBrowserTest.php	HttpBrowserTest::testMultiPartRequestWithSingleFile	ported	crates/browser-kit-http-browser/tests/http_browser_test.rs::testMultiPartRequestWithSingleFile
+Tests/HttpBrowserTest.php	HttpBrowserTest::testMultipleForwardSlashesRequestPath	ported	crates/browser-kit-http-browser/tests/http_browser_test.rs::testMultipleForwardSlashesRequestPath
+Tests/HttpBrowserTest.php	HttpBrowserTest::testReload	ported	crates/browser-kit/tests/abstract_browser_test.rs::testReload
+Tests/HttpBrowserTest.php	HttpBrowserTest::testRequestCookies	ported	crates/browser-kit/tests/abstract_browser_test.rs::testRequestCookies
+Tests/HttpBrowserTest.php	HttpBrowserTest::testRequestHeaders	ported	crates/browser-kit-http-browser/tests/http_browser_test.rs::testRequestHeaders
+Tests/HttpBrowserTest.php	HttpBrowserTest::testRequestHistory	ported	crates/browser-kit/tests/abstract_browser_test.rs::testRequestHistory
+Tests/HttpBrowserTest.php	HttpBrowserTest::testRequestHttpHeaders	ported	crates/browser-kit/tests/abstract_browser_test.rs::testRequestHttpHeaders
+Tests/HttpBrowserTest.php	HttpBrowserTest::testRequestReferer	ported	crates/browser-kit/tests/abstract_browser_test.rs::testRequestReferer
+Tests/HttpBrowserTest.php	HttpBrowserTest::testRequestRefererCanBeOverridden	ported	crates/browser-kit/tests/abstract_browser_test.rs::testRequestRefererCanBeOverridden
+Tests/HttpBrowserTest.php	HttpBrowserTest::testRequestSecureCookies	ported	crates/browser-kit/tests/abstract_browser_test.rs::testRequestSecureCookies
+Tests/HttpBrowserTest.php	HttpBrowserTest::testRequestURIConversion	ported	crates/browser-kit/tests/abstract_browser_test.rs::testRequestURIConversion
+Tests/HttpBrowserTest.php	HttpBrowserTest::testRequestWithRelativeUri	ported	crates/browser-kit/tests/abstract_browser_test.rs::testRequestWithRelativeUri
+Tests/HttpBrowserTest.php	HttpBrowserTest::testRestart	ported	crates/browser-kit/tests/abstract_browser_test.rs::testRestart
+Tests/HttpBrowserTest.php	HttpBrowserTest::testSetServerParameter	ported	crates/browser-kit/tests/abstract_browser_test.rs::testSetServerParameter
+Tests/HttpBrowserTest.php	HttpBrowserTest::testSetServerParameterInRequest	ported	crates/browser-kit/tests/abstract_browser_test.rs::testSetServerParameterInRequest
+Tests/HttpBrowserTest.php	HttpBrowserTest::testSubmit	ported	crates/browser-kit/tests/abstract_browser_test.rs::testSubmit
+Tests/HttpBrowserTest.php	HttpBrowserTest::testSubmitForm	ported	crates/browser-kit/tests/abstract_browser_test.rs::testSubmitForm
+Tests/HttpBrowserTest.php	HttpBrowserTest::testSubmitFormNotFound	ported	crates/browser-kit/tests/abstract_browser_test.rs::testSubmitFormNotFound
+Tests/HttpBrowserTest.php	HttpBrowserTest::testSubmitPassthroughHeaders	ported	crates/browser-kit/tests/abstract_browser_test.rs::testSubmitPassthroughHeaders
+Tests/HttpBrowserTest.php	HttpBrowserTest::testSubmitPreserveAuth	ported	crates/browser-kit/tests/abstract_browser_test.rs::testSubmitPreserveAuth
+Tests/HttpBrowserTest.php	HttpBrowserTest::testXmlHttpRequest	ported	crates/browser-kit/tests/abstract_browser_test.rs::testXmlHttpRequest
 Tests/RequestTest.php	RequestTest::testAllParameterValuesAreConvertedToString	ported	crates/browser-kit/tests/request_test.rs::testAllParameterValuesAreConvertedToString
 Tests/RequestTest.php	RequestTest::testGetCookies	ported	crates/browser-kit/tests/request_test.rs::testGetCookies
 Tests/RequestTest.php	RequestTest::testGetFiles	ported	crates/browser-kit/tests/request_test.rs::testGetFiles

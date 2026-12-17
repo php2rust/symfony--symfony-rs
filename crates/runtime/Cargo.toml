@@ -13,6 +13,12 @@ axum = "0.8.9"
 http-body = "1.1.0"
 php-value = { workspace = true }
 symfony-http-foundation = { path = "../http-foundation" }
+# `ArgvInput` (`--env`, `--no-debug`, `InputInterface` arguments).
+symfony-console = { package = "php2rust-symfony-console", path = "../console" }
+# `.env` files, and `$_SERVER` / `$_ENV` (`Globals`).
+symfony-dotenv = { path = "../dotenv" }
+# The error handlers the runtimes register.
+symfony-error-handler = { path = "../error-handler" }
 symfony-http-kernel = { path = "../http-kernel" }
 # spawn_blocking (a PHP request runs on one thread, whose per-thread
 # superglobals it owns) and the oneshot that sends the response at
@@ -20,6 +26,7 @@ symfony-http-kernel = { path = "../http-kernel" }
 tokio = { version = "1.54.1", features = ["rt", "sync"] }
 
 [dev-dependencies]
+rstest = "0.26.1"
 php-value = { workspace = true, features = ["vectors"] }
 symfony-event-dispatcher = { path = "../event-dispatcher" }
 tokio = { version = "1.54.1", features = ["macros", "rt", "rt-multi-thread", "time"] }

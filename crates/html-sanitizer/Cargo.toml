@@ -1,0 +1,33 @@
+[package]
+name = "symfony-html-sanitizer"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+description = "Port of the symfony/html-sanitizer component"
+# The integration tests build as one binary (tests/main.rs) instead of one
+# per file: one link and one set of build artifacts.
+autotests = false
+
+[[test]]
+name = "integration"
+path = "tests/main.rs"
+
+[dependencies]
+# The configuration's element and attribute maps keep PHP's array order.
+indexmap = "2"
+# UTS #46 for league/uri's host check (IdnConverter::toAsciiOrFail()),
+# as symfony-mime's idn_to_ascii() uses it.
+idna = "1.1.0"
+# Pattern checks of the URL and meta refresh sanitizers (byte patterns,
+# as PHP's preg_match() without the u modifier).
+regex = "1.13.2"
+# NativeParser: Dom\HTMLDocument's HTML5 tree.
+symfony-php-html5 = { path = "../php-html5" }
+
+[dev-dependencies]
+rstest = "0.26.1"
+serde_json = "1.0.154"
+
+[lints]
+workspace = true
