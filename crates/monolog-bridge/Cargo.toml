@@ -13,7 +13,7 @@ path = "tests/main.rs"
 
 [dependencies]
 # monolog/monolog: records, levels, handlers, processors, formatters.
-monolog = { git = "https://github.com/php2rust/Seldaek--monolog-rs", rev = "5d1a5c4" }
+monolog = { git = "https://github.com/php2rust/Seldaek--monolog-rs", rev = "2becb3b" }
 # preg_match for the HttpCodeActivationStrategy URL list.
 php-pcre = { workspace = true }
 # PHP arrays, strings and values in records.
@@ -22,6 +22,13 @@ php-value = { workspace = true }
 symfony-console = { workspace = true }
 # Event subscribers (RouteProcessor, WebProcessor, ConsoleHandler).
 symfony-event-dispatcher = { path = "../event-dispatcher" }
+# MailerHandler sends e-mails.
+symfony-mailer = { path = "../mailer" }
+symfony-mime = { path = "../mime" }
+# NotifierHandler sends notifications.
+symfony-notifier = { path = "../notifier" }
+# ElasticsearchLogstashHandler posts records.
+symfony-http-client = { path = "../http-client" }
 # Request and RequestStack.
 symfony-http-foundation = { path = "../http-foundation" }
 # Kernel events, DebugLoggerInterface, HttpExceptionInterface.

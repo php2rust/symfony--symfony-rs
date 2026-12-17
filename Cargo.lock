@@ -1415,7 +1415,7 @@ dependencies = [
 [[package]]
 name = "graylog-gelf"
 version = "0.1.0"
-source = "git+https://github.com/php2rust/Seldaek--monolog-rs?rev=5d1a5c4#5d1a5c48b53dc2558be21598c13a12e9297902ed"
+source = "git+https://github.com/php2rust/Seldaek--monolog-rs?rev=2becb3b#2becb3b6a80250d790c30f89f0e25e60855a87c0"
 dependencies = [
  "base64 0.23.1",
  "flate2",
@@ -2549,7 +2549,7 @@ dependencies = [
 [[package]]
 name = "monolog"
 version = "0.1.0"
-source = "git+https://github.com/php2rust/Seldaek--monolog-rs?rev=5d1a5c4#5d1a5c48b53dc2558be21598c13a12e9297902ed"
+source = "git+https://github.com/php2rust/Seldaek--monolog-rs?rev=2becb3b#2becb3b6a80250d790c30f89f0e25e60855a87c0"
 dependencies = [
  "backtrace",
  "base64 0.23.1",
@@ -3031,7 +3031,7 @@ dependencies = [
 [[package]]
 name = "php-console"
 version = "0.1.0"
-source = "git+https://github.com/php2rust/Seldaek--monolog-rs?rev=5d1a5c4#5d1a5c48b53dc2558be21598c13a12e9297902ed"
+source = "git+https://github.com/php2rust/Seldaek--monolog-rs?rev=2becb3b#2becb3b6a80250d790c30f89f0e25e60855a87c0"
 dependencies = [
  "base64 0.23.1",
  "encoding_rs",
@@ -5253,8 +5253,12 @@ dependencies = [
  "php2rust-value",
  "rstest",
  "symfony-event-dispatcher",
+ "symfony-http-client",
  "symfony-http-foundation",
  "symfony-http-kernel",
+ "symfony-mailer",
+ "symfony-mime",
+ "symfony-notifier",
  "symfony-security-core",
  "symfony-var-dumper",
 ]

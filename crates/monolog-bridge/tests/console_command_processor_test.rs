@@ -213,13 +213,15 @@ fn run(application: &mut Application, name: &str) {
     application.run(&mut input, &mut NullOutput::new()).unwrap();
 }
 
-/// `new Command($name)` with `$code` as its code.
+/// `(new Command($name))->setCode($code)`.
 fn command_with_code(name: &str, code: impl Fn() + Send + Sync + 'static) -> SharedCommand {
     let code = Code::Closure(Arc::new(move |_, _| {
         code();
         Ok(0)
     }));
-    SharedCommand::new(Command::new(Some(name), Some(code)).unwrap())
+    let mut command = Command::new(Some(name), None).unwrap();
+    command.set_code(code);
+    SharedCommand::new(command)
 }
 
 #[test]

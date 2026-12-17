@@ -75,7 +75,7 @@ included, with 0 failed and 3 ignored (December 8, 2026, after
 | [`symfony-error-handler`](crates/error-handler/README.md) | `symfony/error-handler` | FlattenException, FileLinkFormatter, HtmlErrorRenderer (the error pages, compared with PHP's; no PHP stack traces); not yet ErrorHandler, DebugClassLoader |
 | [`symfony-browser-kit`](crates/browser-kit/README.md) | `symfony/browser-kit` | AbstractBrowser over a client (URIs, server parameters, cookies, history, redirects, meta refresh, links and forms), Cookie, CookieJar, History, Request, Response, the test constraints |
 | [`symfony-browser-kit-http-browser`](crates/browser-kit-http-browser/README.md) | `symfony/browser-kit` | HttpBrowser over an HttpClient (headers, cookies, form, raw and multipart bodies) |
-| [`symfony-monolog-bridge`](crates/monolog-bridge/README.md) | `symfony/monolog-bridge` | ConsoleFormatter, VarDumperFormatter, HttpCodeActivationStrategy and the processors (Debug, ConsoleCommand, Route, Token, SwitchUserToken, Web); not yet the handlers |
+| [`symfony-monolog-bridge`](crates/monolog-bridge/README.md) | `symfony/monolog-bridge` | ConsoleFormatter, VarDumperFormatter, HttpCodeActivationStrategy, the processors (Debug, ConsoleCommand, Route, Token, SwitchUserToken, Web) and the handlers (Console, ChromePhp, FirePHP, ElasticsearchLogstash, Mailer, Notifier, ServerLog); not yet ServerLogCommand |
 | [`symfony-http-client`](crates/http-client/README.md), [contracts](crates/http-client-contracts/README.md) | `symfony/http-client` | `HttpClientTrait` (option checks, URL parsing and resolution, bodies), HttpOptions, Dechunker, `MockHttpClient` with `MockResponse` and `JsonMockResponse`, the response event loop, chunks and exceptions; `OPTIONS_DEFAULTS` and the contract interfaces; `NativeHttpClient` (own port of PHP's `http://` wrapper, rustls), `CurlHttpClient` (libcurl through the `curl` crate), `ScopingHttpClient`, `HttpClient::create()`, `toStream()` and `StreamWrapper`, `AsyncResponse` and `AsyncDecoratorTrait`, `NoPrivateNetworkHttpClient`, `DnsResolvingHttpClient`, `RetryableHttpClient`, `TraceableHttpClient`, `EventSourceHttpClient`, `UriTemplateHttpClient`, `HarFileResponseFactory`, `HttpClientDataCollector`, `CachingHttpClient`, `GuzzleHttpHandler`, `Psr18Client`, `HttplugClient` |
 | [`symfony-yaml`](crates/yaml/README.md), [`symfony-dotenv`](crates/dotenv/README.md), [`symfony-finder`](crates/finder/README.md), [`symfony-css-selector`](crates/css-selector/README.md), [`symfony-dom-crawler`](crates/dom-crawler/README.md), [`symfony-options-resolver`](crates/options-resolver/README.md), [`symfony-stopwatch`](crates/stopwatch/README.md), [`symfony-clock`](crates/clock/README.md), [`symfony-expression-language`](crates/expression-language/README.md), [`symfony-intl`](crates/intl/README.md), [`symfony-web-link`](crates/web-link/README.md), [`symfony-uid`](crates/uid/README.md) | the same names | Complete: no pending upstream test (`parity/done.txt`) |
 | [`psr-log`](https://github.com/php2rust/php-fig--log-rs) | `psr/log` | The contracts |
@@ -297,7 +297,7 @@ percentage; later changes are authoritative in `parity/`):
 | symfony/mailer | 125 | 124 | 1 | 0 |
 | symfony/messenger | 627 | 622 | 5 | 0 |
 | symfony/mime | 395 | 379 | 16 | 0 |
-| symfony/monolog-bridge | 75 | 35 | 0 | 40 |
+| symfony/monolog-bridge | 75 | 75 | 0 | 0 |
 | symfony/notifier | 77 | 76 | 1 | 0 |
 | symfony/object-mapper | 109 | 109 | 0 | 0 |
 | symfony/options-resolver | 234 | 234 | 0 | 0 |
@@ -330,7 +330,7 @@ percentage; later changes are authoritative in `parity/`):
 | symfony/web-profiler-bundle | 90 | 0 | 0 | 90 |
 | symfony/workflow | 161 | 161 | 0 | 0 |
 | symfony/yaml | 342 | 341 | 1 | 0 |
-| **Total** | **24,566** | **22,979** | **718** | **869** |
+| **Total** | **24,566** | **23,019** | **718** | **829** |
 
 The packages that moved to their own php2rust repositories keep their test
 manifests there. Snapshot of those manifests, December 10, 2026 (each

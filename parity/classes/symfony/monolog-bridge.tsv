@@ -2,14 +2,14 @@
 Command/ServerLogCommand.php	ServerLogCommand	135	pending	
 Formatter/ConsoleFormatter.php	ConsoleFormatter	143	ported	crates/monolog-bridge/src/formatter/console_formatter.rs
 Formatter/VarDumperFormatter.php	VarDumperFormatter	26	ported	crates/monolog-bridge/src/formatter/var_dumper_formatter.rs
-Handler/ChromePhpHandler.php	ChromePhpHandler	40	pending	
-Handler/ConsoleHandler.php	ConsoleHandler	134	pending	
-Handler/ElasticsearchLogstashHandler.php	ElasticsearchLogstashHandler	120	pending	
+Handler/ChromePhpHandler.php	ChromePhpHandler	40	ported	crates/monolog-bridge/src/handler/chrome_php_handler.rs
+Handler/ConsoleHandler.php	ConsoleHandler	134	ported	crates/monolog-bridge/src/handler/console_handler.rs
+Handler/ElasticsearchLogstashHandler.php	ElasticsearchLogstashHandler	120	ported	crates/monolog-bridge/src/handler/elasticsearch_logstash_handler.rs
 Handler/FingersCrossed/HttpCodeActivationStrategy.php	HttpCodeActivationStrategy	43	ported	crates/monolog-bridge/src/handler/fingers_crossed/http_code_activation_strategy.rs
-Handler/FirePHPHandler.php	FirePHPHandler	42	pending	
-Handler/MailerHandler.php	MailerHandler	97	pending	
-Handler/NotifierHandler.php	NotifierHandler	53	pending	
-Handler/ServerLogHandler.php	ServerLogHandler	77	pending	
+Handler/FirePHPHandler.php	FirePHPHandler	42	ported	crates/monolog-bridge/src/handler/fire_php_handler.rs
+Handler/MailerHandler.php	MailerHandler	97	ported	crates/monolog-bridge/src/handler/mailer_handler.rs
+Handler/NotifierHandler.php	NotifierHandler	53	ported	crates/monolog-bridge/src/handler/notifier_handler.rs
+Handler/ServerLogHandler.php	ServerLogHandler	77	ported	crates/monolog-bridge/src/handler/server_log_handler.rs
 Processor/AbstractTokenProcessor.php	AbstractTokenProcessor	34	ported	crates/monolog-bridge/src/processor/abstract_token_processor.rs
 Processor/ConsoleCommandProcessor.php	ConsoleCommandProcessor	50	ported	crates/monolog-bridge/src/processor/console_command_processor.rs
 Processor/DebugProcessor.php	DebugProcessor	63	ported	crates/monolog-bridge/src/processor/debug_processor.rs

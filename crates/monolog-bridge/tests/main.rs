@@ -15,11 +15,18 @@ mod record_factory;
 mod security;
 mod stub_kernel;
 
+mod chrome_php_handler_test;
 mod console_command_processor_test;
 mod console_formatter_test;
+mod console_handler_test;
 mod debug_processor_test;
+mod elasticsearch_logstash_handler_test;
+mod fire_php_handler_test;
 mod http_code_activation_strategy_test;
+mod mailer_handler_test;
+mod notifier_handler_test;
 mod route_processor_test;
+mod server_log_handler_test;
 mod switch_user_token_processor_test;
 mod token_processor_test;
 mod web_processor_test;
