@@ -4358,6 +4358,10 @@ crates/object-mapper/src/transform/map_collection.rs	symfony/object-mapper	Trans
 crates/object-mapper/src/transform_callable_interface.rs	symfony/object-mapper	TransformCallableInterface.php	81e5c97bd58c3b0ede2fa0aeedfd23cd4e1a15a3
 crates/object-mapper/tests/dependency_injection.rs	symfony/object-mapper	Tests/DependencyInjection/ReverseMappingPassTest.php	81e5c97bd58c3b0ede2fa0aeedfd23cd4e1a15a3
 crates/object-mapper/tests/object_mapper_test.rs	symfony/object-mapper	Tests/ObjectMapperTest.php	81e5c97bd58c3b0ede2fa0aeedfd23cd4e1a15a3
+crates/octopush-notifier/src/octopush_transport.rs	symfony/octopush-notifier	OctopushTransport.php	ed4246a44fb354c991c3dde3d3e8ba076ce47ea4
+crates/octopush-notifier/src/octopush_transport_factory.rs	symfony/octopush-notifier	OctopushTransportFactory.php	ed4246a44fb354c991c3dde3d3e8ba076ce47ea4
+crates/octopush-notifier/tests/octopush_transport_factory_test.rs	symfony/octopush-notifier	Tests/OctopushTransportFactoryTest.php	ed4246a44fb354c991c3dde3d3e8ba076ce47ea4
+crates/octopush-notifier/tests/octopush_transport_test.rs	symfony/octopush-notifier	Tests/OctopushTransportTest.php	ed4246a44fb354c991c3dde3d3e8ba076ce47ea4
 crates/options-resolver/src/debug/mod.rs	symfony/options-resolver	Debug/OptionsResolverIntrospector.php	88f9c561f678a02d54b897014049fa839e33ff82
 crates/options-resolver/src/exception.rs	symfony/options-resolver	Exception/ExceptionInterface.php	88f9c561f678a02d54b897014049fa839e33ff82
 crates/options-resolver/src/exception.rs	symfony/options-resolver	Exception/AccessException.php	88f9c561f678a02d54b897014049fa839e33ff82

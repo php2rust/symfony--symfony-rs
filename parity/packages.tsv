@@ -94,6 +94,7 @@ symfony/monolog-bridge	v8.1.6	90747e82447b92c0fc701bfaf99bac0d54127039	https://g
 symfony/novu-notifier	v8.1.0	0bc0a54e72f2483417a347d44be9b20f432e9251	https://github.com/symfony/novu-notifier.git
 symfony/ntfy-notifier	v8.1.15	cf7025c4f4945833e290ae0a9dd193f2a5f29acc	https://github.com/symfony/ntfy-notifier.git
 symfony/object-mapper	v8.1.9	81e5c97bd58c3b0ede2fa0aeedfd23cd4e1a15a3	https://github.com/symfony/object-mapper.git
+symfony/octopush-notifier	v8.1.14	ed4246a44fb354c991c3dde3d3e8ba076ce47ea4	https://github.com/symfony/octopush-notifier.git
 symfony/options-resolver	v8.1.0	88f9c561f678a02d54b897014049fa839e33ff82	https://github.com/symfony/options-resolver.git
 symfony/password-hasher	v8.1.0	6934d16beaa4677f2c4584229fff1b51099dd7af	https://github.com/symfony/password-hasher.git
 symfony/postal-mailer	v8.1.12	3bd14de57ab32b068e302a41d6b108a83e6b2246	https://github.com/symfony/postal-mailer.git
