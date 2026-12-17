@@ -9,29 +9,36 @@
 //! is known. The payload is the polyfill's: object ids in their order of
 //! discovery, the `__wakeup()` / `__unserialize()` order (`states`), the
 //! properties grouped by scope, name and object (`properties`), and the
-//! masks that mark object ids in the values (`mask`, `resolve`).
+//! masks that mark object ids in the values (`mask`, `resolve`), and the
+//! `allowed_classes` list of both functions ([`Options`]).
 //!
-//! Not ported: PHP references (`php-value` has none), closures,
-//! `Serializable`, internal classes with their own state (dates,
-//! `ArrayObject`, `SplObjectStorage`, ...), lazy objects, the
-//! `allowed_classes` list. Reading builds each object once its values are
-//! built (children first), so a cycle between objects is refused, and
-//! `__wakeup()` / `__unserialize()` are the class's builder, called in
-//! that order rather than in the payload's `states` order.
+//! A class registered with [`register_mutable_class`] (and `stdClass`) is
+//! read as PHP reads it: every such object is first made empty
+//! (`newInstanceWithoutConstructor()`), then its properties are written,
+//! then `__wakeup()` and `__unserialize()` run in the payload's `states`
+//! order, so these objects can form cycles. A class registered with
+//! [`register_class`] is built in one step from its values, when an
+//! object first needs it: its objects cannot be part of a cycle, and
+//! their `__wakeup()` / `__unserialize()` is the builder.
+//!
+//! Not ported: PHP references (`php-value` has none), closures (a
+//! `php-value` closure has no function name, so it is refused as a class
+//! that cannot be instantiated), `Serializable`, lazy objects.
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
 //! Upstream: symfony/polyfill-deepclone DeepClone.php
 
-use std::collections::{BTreeMap, HashMap};
+use std::collections::{BTreeMap, HashMap, HashSet};
 use std::fmt;
 use std::sync::{Arc, LazyLock, PoisonError, RwLock};
 
 use php_value::object::{EnumCase, StdClass};
 use php_value::stream::get_resource_type;
-use php_value::value::Object;
+use php_value::value::{Object, new_object};
 use php_value::{Key, PhpArray, PhpObject, PhpString, Value};
 
+use crate::internal_classes;
 use crate::var_exporter::Error;
 
 /// One property of an object, as `deepclone_to_array()` writes it: the
@@ -89,21 +96,70 @@ pub type Build = Arc<dyn Fn(Restored) -> Result<Object, Error> + Send + Sync>;
 /// a class it leaves to the registry.
 pub type BuildWith = dyn Fn(&[u8], Restored) -> Option<Result<Object, Error>>;
 
+/// Makes an empty object of the class, as
+/// `ReflectionClass::newInstanceWithoutConstructor()` does: its declared
+/// properties hold their default values, the others are uninitialized.
+pub type Instantiate = Arc<dyn Fn() -> Result<Object, Error> + Send + Sync>;
+
+/// Writes the property `name` that the class `scope` declares (`stdClass`
+/// for a public or dynamic one) on an object of the class, as PHP's
+/// unserialization writes it: whatever its visibility. A `readonly` one
+/// that holds the same value (`===`) is left as it is; another value
+/// fails with PHP's `Cannot modify readonly property <Class>::$<name>`.
+pub type Hydrate = Arc<dyn Fn(&Object, &str, &Key, Value) -> Result<(), Error> + Send + Sync>;
+
+/// Runs `__wakeup()` on an object of the class.
+pub type Wakeup = Arc<dyn Fn(&Object) -> Result<(), Error> + Send + Sync>;
+
+/// Runs `__unserialize($data)` on an empty object of the class.
+pub type Unserialize = Arc<dyn Fn(&Object, PhpArray) -> Result<(), Error> + Send + Sync>;
+
+/// How a class whose objects can change after they are made is read and
+/// written ([`register_mutable_class`]).
 #[derive(Clone)]
-struct Hooks {
-    describe: Describe,
-    build: Build,
+pub struct MutableClass {
+    pub describe: Describe,
+    pub instantiate: Instantiate,
+    pub hydrate: Hydrate,
+    /// For a class with `__wakeup()`.
+    pub wakeup: Option<Wakeup>,
+    /// For a class with `__unserialize()`.
+    pub unserialize: Option<Unserialize>,
+}
+
+#[derive(Clone)]
+enum Hooks {
+    Built { describe: Describe, build: Build },
+    Mutable(MutableClass),
+}
+
+impl Hooks {
+    fn describe(&self) -> &Describe {
+        match self {
+            Self::Built { describe, .. } => describe,
+            Self::Mutable(class) => &class.describe,
+        }
+    }
 }
 
 static CLASSES: LazyLock<RwLock<HashMap<String, Hooks>>> =
     LazyLock::new(|| RwLock::new(HashMap::new()));
 
-/// Declares how objects of `class` are exported and built back.
+/// Declares how objects of `class` are exported and built back in one
+/// step.
 pub fn register_class(class: &str, describe: Describe, build: Build) {
     CLASSES
         .write()
         .unwrap_or_else(PoisonError::into_inner)
-        .insert(class.to_ascii_lowercase(), Hooks { describe, build });
+        .insert(class.to_ascii_lowercase(), Hooks::Built { describe, build });
+}
+
+/// Declares how objects of `class` are exported, made empty and filled.
+pub fn register_mutable_class(class: &str, hooks: MutableClass) {
+    CLASSES
+        .write()
+        .unwrap_or_else(PoisonError::into_inner)
+        .insert(class.to_ascii_lowercase(), Hooks::Mutable(hooks));
 }
 
 /// Gives the hooks of a class that is not registered by name, for a
@@ -125,6 +181,15 @@ pub fn register_resolver(resolve: Resolve) {
 
 fn hooks(class: &[u8]) -> Option<Hooks> {
     let class = String::from_utf8_lossy(class);
+    if class.eq_ignore_ascii_case(StdClass::CLASS) {
+        return Some(Hooks::Mutable(std_class()));
+    }
+    if let Some(builtin) = internal_classes::hooks(&class) {
+        return Some(match builtin {
+            internal_classes::Hooks::Built(describe, build) => Hooks::Built { describe, build },
+            internal_classes::Hooks::Mutable(class) => Hooks::Mutable(class),
+        });
+    }
     let registered = CLASSES
         .read()
         .unwrap_or_else(PoisonError::into_inner)
@@ -138,14 +203,59 @@ fn hooks(class: &[u8]) -> Option<Hooks> {
         resolvers
             .iter()
             .find_map(|resolve| resolve(&class))
-            .map(|(describe, build)| Hooks { describe, build })
+            .map(|(describe, build)| Hooks::Built { describe, build })
     })
+}
+
+/// The hooks of a class that can be made empty and filled, if it is one.
+pub fn mutable_class(class: &str) -> Option<MutableClass> {
+    match hooks(class.as_bytes())? {
+        Hooks::Mutable(class) => Some(class),
+        Hooks::Built { .. } => None,
+    }
+}
+
+/// `stdClass`: its properties are all public.
+fn std_class() -> MutableClass {
+    static CLASS: LazyLock<MutableClass> = LazyLock::new(|| MutableClass {
+        describe: Arc::new(|object: &Object| {
+            let std = object.downcast_ref::<StdClass>()?;
+            let properties = std
+                .properties()
+                .iter()
+                .map(|(name, value)| Property::new(StdClass::CLASS, name.clone(), value.clone()))
+                .collect();
+            Some(State::Properties {
+                properties,
+                wakeup: false,
+            })
+        }),
+        instantiate: Arc::new(|| Ok(new_object(StdClass::from_array(PhpArray::new())))),
+        hydrate: Arc::new(|object: &Object, _scope: &str, name: &Key, value: Value| {
+            let store = object
+                .property_store()
+                .ok_or_else(|| not_instantiable(object.class()))?;
+            store.set_bytes(&name.bytes(), value);
+            Ok(())
+        }),
+        wakeup: None,
+        unserialize: None,
+    });
+    CLASS.clone()
 }
 
 /// `Type "<type>" is not instantiable.`, var-exporter's
 /// `NotInstantiableTypeException`.
 fn not_instantiable(type_name: &str) -> Error {
     Error(format!("Type \"{type_name}\" is not instantiable."))
+}
+
+/// `Class "<class>" not found.`, var-exporter's `ClassNotFoundException`.
+fn class_not_found(class: &[u8]) -> Error {
+    Error(format!(
+        "Class \"{}\" not found.",
+        String::from_utf8_lossy(class.split(|&b| b == 0).next().unwrap_or_default())
+    ))
 }
 
 fn value_error(message: impl fmt::Display) -> Error {
@@ -168,6 +278,8 @@ struct Writer {
     pool: Vec<Option<Entry>>,
     seen: HashMap<*const (), usize>,
     objects_count: i64,
+    /// The classes that may be written, lowercased; `None` for all.
+    allowed: Option<HashSet<String>>,
 }
 
 fn address(object: &Object) -> *const () {
@@ -175,20 +287,9 @@ fn address(object: &Object) -> *const () {
 }
 
 fn describe(object: &Object) -> Result<State, Error> {
-    if let Some(std) = object.downcast_ref::<StdClass>() {
-        let properties = std
-            .properties()
-            .iter()
-            .map(|(name, value)| Property::new(StdClass::CLASS, name.clone(), value.clone()))
-            .collect();
-        return Ok(State::Properties {
-            properties,
-            wakeup: false,
-        });
-    }
     let class = object.class();
     hooks(class.as_bytes())
-        .and_then(|hooks| (hooks.describe)(object))
+        .and_then(|hooks| (hooks.describe())(object))
         .ok_or_else(|| not_instantiable(class))
 }
 
@@ -256,6 +357,14 @@ impl Writer {
         if let Some(&id) = self.seen.get(&address(object)) {
             self.objects_count += 1;
             return Ok(to_int(id));
+        }
+        if let Some(allowed) = &self.allowed
+            && !allowed.contains(&object.class().to_ascii_lowercase())
+        {
+            return Err(Error(format!(
+                "deepclone_to_array(): class \"{}\" is not allowed",
+                object.class().split('\0').next().unwrap_or_default()
+            )));
         }
         let state = describe(object)?;
         let class = PhpString::from(object.class());
@@ -432,6 +541,54 @@ fn insert_at(array: &mut PhpArray, path: &[&Key], id: i64, value: Value) {
 /// `deepclone_to_array($value)`: `['value' => $value]` for a value
 /// without objects, else the payload.
 pub fn to_array(value: &Value) -> Result<PhpArray, Error> {
+    to_array_with_options(value, &Options::default())
+}
+
+/// The `$allowed_classes` and `$allow_named_closures` arguments of
+/// `deepclone_to_array()` and `deepclone_from_array()`.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct Options {
+    /// The classes that may be written or made; `None` for all.
+    pub allowed_classes: Option<Vec<String>>,
+    /// Whether closures over named callables are allowed. `php-value`
+    /// closures have no name, so this changes nothing here.
+    pub allow_named_closures: bool,
+}
+
+impl Options {
+    /// Options that allow only `classes` (none for an empty list).
+    pub fn allowing(classes: Option<&[&str]>) -> Self {
+        Self {
+            allowed_classes: classes.map(|c| c.iter().map(|&c| c.to_owned()).collect()),
+            allow_named_closures: false,
+        }
+    }
+
+    /// `getAllowedSet()`: the classes, lowercased, after checking that each
+    /// is a class name, as `unserialize()` checks them.
+    fn allowed_set(&self, function: &str) -> Result<Option<HashSet<String>>, Error> {
+        let Some(classes) = &self.allowed_classes else {
+            return Ok(None);
+        };
+        let mut set = HashSet::new();
+        for class in classes {
+            if class
+                .bytes()
+                .any(|b| !(b.is_ascii_alphanumeric() || b == b'_' || b == b'\\' || b >= 0x80))
+            {
+                return Err(Error(format!(
+                    "{function}(): Argument $allowed_classes must be an array of class names, \"{}\" given",
+                    class.split('\0').next().unwrap_or_default()
+                )));
+            }
+            set.insert(class.to_ascii_lowercase());
+        }
+        Ok(Some(set))
+    }
+}
+
+/// `deepclone_to_array($value, $allowed_classes, $allow_named_closures)`.
+pub fn to_array_with_options(value: &Value, options: &Options) -> Result<PhpArray, Error> {
     let static_value = || {
         let mut data = PhpArray::new();
         data.insert("value", value.clone());
@@ -449,7 +606,10 @@ pub fn to_array(value: &Value) -> Result<PhpArray, Error> {
         }
         _ => return Ok(static_value()),
     }
-    let mut writer = Writer::default();
+    let mut writer = Writer {
+        allowed: options.allowed_set("deepclone_to_array")?,
+        ..Writer::default()
+    };
     let mut is_static = true;
     let (prepared, top_mask) = writer.prepare(&PhpArray::list([value.clone()]), &mut is_static)?;
     if is_static {
@@ -483,11 +643,82 @@ struct Reader<'a> {
     /// The `__unserialize()` states, by object id.
     states: HashMap<i64, (Value, Option<Value>)>,
     objects: Vec<Option<Object>>,
+    /// The hooks of the objects made empty first, by id.
+    mutable: Vec<Option<MutableClass>>,
     building: Vec<bool>,
     build: &'a BuildWith,
 }
 
 impl Reader<'_> {
+    /// The objects of mutable classes are made empty first, so that they
+    /// can refer to each other.
+    fn make_mutable(&mut self) -> Result<(), Error> {
+        for index in 0..self.meta.len() {
+            let class = self.classes[self.meta[index].0].clone();
+            if let Some(Hooks::Mutable(hooks)) = hooks(class.as_bytes()) {
+                self.objects[index] = Some((hooks.instantiate)()?);
+                self.mutable[index] = Some(hooks);
+            }
+        }
+        Ok(())
+    }
+
+    /// Then their properties are written.
+    fn hydrate_mutable(&mut self) -> Result<(), Error> {
+        for index in 0..self.meta.len() {
+            let Some(hooks) = self.mutable[index].clone() else {
+                continue;
+            };
+            if self.meta[index].1 < 0 {
+                continue;
+            }
+            let id = to_int(index);
+            let object = self.object(id)?;
+            for property in self.properties_of(id)? {
+                (hooks.hydrate)(&object, &property.scope, &property.name, property.value)?;
+            }
+        }
+        Ok(())
+    }
+
+    /// Then `__wakeup()` and `__unserialize()` run in the payload's order.
+    fn run_states(&mut self, order: Vec<(i64, bool)>) -> Result<(), Error> {
+        for (id, unserialize) in order {
+            let Some(hooks) = usize::try_from(id)
+                .ok()
+                .and_then(|index| self.mutable.get(index).cloned().flatten())
+            else {
+                continue;
+            };
+            let object = self.object(id)?;
+            if !unserialize {
+                if let Some(wakeup) = &hooks.wakeup {
+                    wakeup(&object)?;
+                }
+                continue;
+            }
+            let Some(call) = &hooks.unserialize else {
+                return Err(value_error(format!(
+                    "Argument #1 ($data) \"states\" entry references object id {id} whose class {} has no __unserialize() method",
+                    object.class()
+                )));
+            };
+            let (state, mask) = self.states.get(&id).cloned().unwrap_or_default();
+            let state = match mask {
+                Some(mask) => self.resolve_mask(state, &mask)?,
+                None => state,
+            };
+            let Value::Array(state) = state else {
+                return Err(value_error(format!(
+                    "{}::__unserialize(): Argument #1 ($data) must be of type array",
+                    object.class()
+                )));
+            };
+            call(&object, state)?;
+        }
+        Ok(())
+    }
+
     fn object(&mut self, id: i64) -> Result<Object, Error> {
         let index = usize::try_from(id)
             .ok()
@@ -575,27 +806,11 @@ impl Reader<'_> {
         if let Some(object) = (self.build)(class, restored.clone()) {
             return object;
         }
-        if class.eq_ignore_ascii_case(StdClass::CLASS.as_bytes()) {
-            let Restored::Properties(properties) = restored else {
-                return Err(value_error(
-                    "Argument #1 ($data) \"states\" entry references an object whose class stdClass has no __unserialize() method",
-                ));
-            };
-            let mut array = PhpArray::new();
-            for property in properties {
-                array.insert(property.name, property.value);
-            }
-            let Value::Object(object) = StdClass::object(array) else {
-                return Err(not_instantiable(StdClass::CLASS));
-            };
-            return Ok(object);
-        }
         match hooks(class) {
-            Some(hooks) => (hooks.build)(restored),
-            None => Err(Error(format!(
-                "Class \"{}\" not found.",
-                String::from_utf8_lossy(class.split(|&b| b == 0).next().unwrap_or_default())
-            ))),
+            Some(Hooks::Built { build, .. }) => build(restored),
+            // Made empty before any object is built
+            Some(Hooks::Mutable(_)) => Err(not_instantiable(&String::from_utf8_lossy(class))),
+            None => Err(class_not_found(class)),
         }
     }
 
@@ -644,6 +859,17 @@ pub fn from_array(data: &PhpArray) -> Result<Value, Error> {
 /// `deepclone_from_array($data)`, where `build` makes the objects of the
 /// classes it knows (`None` for the others).
 pub fn from_array_with(data: &PhpArray, build: &BuildWith) -> Result<Value, Error> {
+    from_array_with_options(data, &Options::default(), build)
+}
+
+/// `deepclone_from_array($data, $allowed_classes, $allow_named_closures)`,
+/// where `build` makes the objects of the classes it knows (`None` for the
+/// others).
+pub fn from_array_with_options(
+    data: &PhpArray,
+    options: &Options,
+    build: &BuildWith,
+) -> Result<Value, Error> {
     if let Some(value) = data.get(&Key::from("value")) {
         return Ok(value.clone());
     }
@@ -674,6 +900,7 @@ pub fn from_array_with(data: &PhpArray, build: &BuildWith) -> Result<Value, Erro
             )));
         }
     };
+    check_allowed(&classes, options)?;
     let meta = object_meta(required("objectMeta")?, classes.len())?;
     if meta.iter().any(|&(c, _)| c >= classes.len()) {
         return Err(value_error(
@@ -693,7 +920,7 @@ pub fn from_array_with(data: &PhpArray, build: &BuildWith) -> Result<Value, Erro
     };
     let properties = optional("properties")?;
     let resolve = optional("resolve")?;
-    let states = states_of(optional("states")?)?;
+    let (states, order) = states_of(optional("states")?)?;
     if let Some(refs) = data.get(&Key::from("refs"))
         && !matches!(refs, Value::Array(a) if a.is_empty())
     {
@@ -710,10 +937,14 @@ pub fn from_array_with(data: &PhpArray, build: &BuildWith) -> Result<Value, Erro
         resolve,
         states,
         objects: vec![None; count],
+        mutable: vec![None; count],
         building: vec![false; count],
         build,
     };
-    // Every object is built, as PHP builds them all.
+    reader.make_mutable()?;
+    reader.hydrate_mutable()?;
+    reader.run_states(order)?;
+    // Every other object is built, as PHP builds them all.
     for id in 0..count {
         reader.object(to_int(id))?;
     }
@@ -727,6 +958,27 @@ pub fn from_array_with(data: &PhpArray, build: &BuildWith) -> Result<Value, Erro
         (prepared, Some(mask)) => reader.resolve_mask(prepared, mask),
         (prepared, None) => Ok(prepared),
     }
+}
+
+/// Refuses a payload naming a class that `options` does not allow.
+fn check_allowed(classes: &[PhpString], options: &Options) -> Result<(), Error> {
+    if let Some(allowed) = options.allowed_set("deepclone_from_array")? {
+        for class in classes {
+            if !allowed.contains(&String::from_utf8_lossy(class.as_bytes()).to_ascii_lowercase()) {
+                return Err(value_error(format!(
+                    "class \"{}\" is not allowed",
+                    String::from_utf8_lossy(
+                        class
+                            .as_bytes()
+                            .split(|&b| b == 0)
+                            .next()
+                            .unwrap_or_default()
+                    )
+                )));
+            }
+        }
+    }
+    Ok(())
 }
 
 /// The class index and wakeup flag of each object, from `objectMeta`.
@@ -786,9 +1038,14 @@ fn object_meta(meta: &Value, class_count: usize) -> Result<Vec<(usize, i64)>, Er
     }
 }
 
-/// The `__unserialize()` states (their value and mask) by object id.
-fn states_of(states: &PhpArray) -> Result<HashMap<i64, (Value, Option<Value>)>, Error> {
+/// The `__unserialize()` states (their value and mask) by object id, and
+/// the order of the `__wakeup()` (`false`) and `__unserialize()` (`true`)
+/// calls.
+type States = (HashMap<i64, (Value, Option<Value>)>, Vec<(i64, bool)>);
+
+fn states_of(states: &PhpArray) -> Result<States, Error> {
     let mut found = HashMap::new();
+    let mut order = Vec::new();
     for state in states.values() {
         match state {
             Value::Array(state) => {
@@ -799,8 +1056,9 @@ fn states_of(states: &PhpArray) -> Result<HashMap<i64, (Value, Option<Value>)>, 
                 };
                 let value = state.get(&Key::Int(1)).cloned().unwrap_or(Value::Null);
                 found.insert(*id, (value, state.get(&Key::Int(2)).cloned()));
+                order.push((*id, true));
             }
-            Value::Int(_) => {}
+            Value::Int(id) => order.push((*id, false)),
             other => {
                 return Err(value_error(format!(
                     "Argument #1 ($data) \"states\" entry must be of type int|array, {} given",
@@ -809,5 +1067,100 @@ fn states_of(states: &PhpArray) -> Result<HashMap<i64, (Value, Option<Value>)>, 
             }
         }
     }
-    Ok(found)
+    Ok((found, order))
+}
+
+/// PHP's own classes and interfaces that exist but that this port cannot
+/// instantiate: `deepclone_hydrate()` refuses them as PHP refuses them
+/// (`NotInstantiableException`), where a class that does not exist is
+/// `ClassNotFoundException`.
+const NOT_INSTANTIABLE: &[&str] = &[
+    "Closure",
+    "Generator",
+    "IteratorIterator",
+    "RecursiveIteratorIterator",
+    "ReflectionClass",
+    "ReflectionFunction",
+    "ReflectionGenerator",
+    "ReflectionMethod",
+    "ReflectionNamedType",
+    "ReflectionProperty",
+    "SplFileInfo",
+    "SplFileObject",
+    "SplHeap",
+    "SplMaxHeap",
+    "SplMinHeap",
+    "Throwable",
+    "Traversable",
+];
+
+/// `deepclone_hydrate($class)`: a new object of `class` made without its
+/// constructor.
+///
+/// # Errors
+///
+/// `Class "<class>" not found.` for a class that is not known,
+/// `Type "<class>" is not instantiable.` for one that cannot be made empty.
+pub fn instantiate(class: &str) -> Result<Object, Error> {
+    match hooks(class.as_bytes()) {
+        Some(Hooks::Mutable(hooks)) => (hooks.instantiate)(),
+        Some(Hooks::Built { .. }) => Err(not_instantiable(class)),
+        None if NOT_INSTANTIABLE
+            .iter()
+            .any(|known| known.eq_ignore_ascii_case(class)) =>
+        {
+            Err(not_instantiable(class))
+        }
+        None => Err(class_not_found(class.as_bytes())),
+    }
+}
+
+/// `deepclone_hydrate($object, $vars)`: writes each property of `vars`,
+/// whose keys are a property's name (the one the object's class sees),
+/// `"\0*\0name"` (a protected one) or `"\0Class\0name"` (a private one of
+/// the class or a parent).
+///
+/// # Errors
+///
+/// `\ValueError` for a malformed key or a scope that is not the class or
+/// a parent; what the class's [`MutableClass::hydrate`] refuses.
+pub fn hydrate(object: &Object, vars: &PhpArray) -> Result<(), Error> {
+    if vars.is_empty() {
+        return Ok(());
+    }
+    let class = object.class().to_owned();
+    let Some(Hooks::Mutable(hooks)) = hooks(class.as_bytes()) else {
+        return Err(not_instantiable(&class));
+    };
+    for (name, value) in vars.iter() {
+        let bytes = name.bytes();
+        let (scope, real) = if bytes.first() == Some(&0) {
+            let rest = &bytes[1..];
+            let Some(sep) = rest.iter().position(|&b| b == 0) else {
+                return Err(hydrate_error("contains an invalid mangled key"));
+            };
+            let (scope, real) = (&rest[..sep], &rest[sep + 1..]);
+            if scope.is_empty() || real.contains(&0) {
+                return Err(hydrate_error("contains an invalid mangled key"));
+            }
+            let scope = String::from_utf8_lossy(scope).into_owned();
+            if scope != "*" && !scope.eq_ignore_ascii_case(&class) && !object.instance_of(&scope) {
+                return Err(hydrate_error(format!(
+                    "key scope \"{scope}\" is not a parent of \"{class}\""
+                )));
+            }
+            let scope = if scope == "*" { class.clone() } else { scope };
+            (scope, Key::from_bytes(real))
+        } else {
+            (class.clone(), name.clone())
+        };
+        (hooks.hydrate)(object, &scope, &real, value.clone())?;
+    }
+    Ok(())
+}
+
+fn hydrate_error(message: impl fmt::Display) -> Error {
+    Error(format!(
+        "deepclone_hydrate(): Argument #2 ($vars) {message}"
+    ))
 }
