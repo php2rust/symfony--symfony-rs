@@ -80,7 +80,7 @@ Session/Storage/Handler/IdentityMarshaller.php	IdentityMarshaller	18	ported	crat
 Session/Storage/Handler/MarshallingSessionHandler.php	MarshallingSessionHandler	69	ported	crates/http-foundation/src/session/storage/handler/marshalling_session_handler.rs
 Session/Storage/Handler/MemcachedSessionHandler.php	MemcachedSessionHandler	61	pending	
 Session/Storage/Handler/MigratingSessionHandler.php	MigratingSessionHandler	73	ported	crates/http-foundation/src/session/storage/handler/migrating_session_handler.rs
-Session/Storage/Handler/MongoDbSessionHandler.php	MongoDbSessionHandler	113	pending	
+Session/Storage/Handler/MongoDbSessionHandler.php	MongoDbSessionHandler	113	ported	crates/http-foundation/src/session/storage/handler/mongo_db_session_handler.rs
 Session/Storage/Handler/NativeFileSessionHandler.php	NativeFileSessionHandler	23	ported	crates/http-foundation/src/session/storage/handler/native_file_session_handler.rs
 Session/Storage/Handler/NullSessionHandler.php	NullSessionHandler	28	ported	crates/http-foundation/src/session/storage/handler/null_session_handler.rs
 Session/Storage/Handler/PdoSessionHandler.php	PdoSessionHandler	615	ported	crates/http-foundation/src/session/storage/handler/pdo_session_handler.rs

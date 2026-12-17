@@ -4632,6 +4632,7 @@ dependencies = [
  "symfony-finder",
  "symfony-http-foundation",
  "symfony-mime",
+ "symfony-php-mongodb",
  "symfony-php-pdo",
  "symfony-rate-limiter",
  "twox-hash",
@@ -4744,6 +4745,7 @@ dependencies = [
  "symfony-cache",
  "symfony-dependency-injection",
  "symfony-lock",
+ "symfony-php-mongodb",
  "symfony-php-pdo",
  "symfony-serializer",
 ]
@@ -4906,6 +4908,10 @@ version = "0.1.0"
 dependencies = [
  "php2rust-value",
 ]
+
+[[package]]
+name = "symfony-php-mongodb"
+version = "0.1.0"
 
 [[package]]
 name = "symfony-php-pdo"
