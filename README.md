@@ -286,7 +286,7 @@ percentage; later changes are authoritative in `parity/`):
 | symfony/html-sanitizer | 73 | 0 | 0 | 73 |
 | symfony/http-client-contracts | 0 | 0 | 0 | 0 |
 | symfony/http-client | 941 | 795 | 145 | 1 |
-| symfony/http-foundation | 959 | 928 | 18 | 13 |
+| symfony/http-foundation | 959 | 929 | 18 | 12 |
 | symfony/http-kernel | 1,045 | 1,007 | 19 | 19 |
 | symfony/intl | 209 | 183 | 26 | 0 |
 | symfony/json-streamer | 212 | 208 | 3 | 1 |
@@ -328,7 +328,7 @@ percentage; later changes are authoritative in `parity/`):
 | symfony/web-profiler-bundle | 90 | 0 | 0 | 90 |
 | symfony/workflow | 161 | 161 | 0 | 0 |
 | symfony/yaml | 342 | 341 | 1 | 0 |
-| **Total** | **24,566** | **22,852** | **708** | **1,006** |
+| **Total** | **24,566** | **22,853** | **708** | **1,005** |
 
 The packages that moved to their own php2rust repositories keep their test
 manifests there. Snapshot of those manifests, December 10, 2026 (each
