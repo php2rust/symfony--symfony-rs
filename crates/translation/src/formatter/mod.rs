@@ -2,10 +2,10 @@
 //! (parameters and plural forms through a translator, `IdentityTranslator`
 //! by default) and the ICU formatter's interface.
 //!
-//! `IntlFormatter` needs PHP's `\MessageFormatter` (ICU's `MessageFormat`),
-//! which this port does not have: it answers what upstream answers when
-//! the class does not exist, the `LogicException` that asks to install the
-//! intl extension (README.md).
+//! `IntlFormatter` formats with PHP's `\MessageFormatter` (ICU's
+//! `MessageFormat`) from php2rust-intl-format; a message it does not
+//! format (number and date skeletons, `spellout`) throws a
+//! `LogicException` that says so (README.md).
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
@@ -13,11 +13,16 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpArray, PhpString, Thrown};
+use php_intl_format::{MessageError, MessageFormatter as IcuMessageFormatter};
+use php_value::{Key, PhpArray, PhpString, Thrown};
 use symfony_translation_contracts::TranslatorInterface;
 
 use crate::exception::Class;
 use crate::identity_translator::IdentityTranslator;
+
+/// `class_exists(\MessageFormatter::class)`: PHP's intl `MessageFormatter`
+/// (php2rust-intl-format).
+pub const MESSAGE_FORMATTER_EXISTS: bool = true;
 
 /// `MessageFormatterInterface`.
 pub trait MessageFormatterInterface: Send + Sync {
@@ -47,7 +52,8 @@ pub trait IntlFormatterInterface: Send + Sync {
     ) -> Result<PhpString, Thrown>;
 }
 
-/// `IntlFormatter`, without ICU's `MessageFormat`.
+/// `IntlFormatter`. Upstream keeps the formatters it made by locale and
+/// message; this one makes one per call, which answers the same.
 #[derive(Clone, Copy, Debug, Default)]
 pub struct IntlFormatter;
 
@@ -55,19 +61,71 @@ impl IntlFormatterInterface for IntlFormatter {
     fn format_intl(
         &self,
         message: &[u8],
-        _locale: &str,
-        _parameters: &PhpArray,
+        locale: &str,
+        parameters: &PhpArray,
     ) -> Result<PhpString, Thrown> {
         // MessageFormatter constructor throws an exception if the message is empty
         if message.is_empty() {
             return Ok(PhpString::from(&b""[..]));
         }
-        Err(Thrown::new(
-            Class::Logic.name(),
-            "Cannot parse message translation: please install the \"intl\" PHP extension or the \"symfony/polyfill-intl-messageformatter\" package.",
-            0,
-        ))
+        let unsupported = |what: &dyn std::fmt::Display| {
+            Thrown::new(
+                Class::Logic.name(),
+                format!("Not supported by this port: {what}"),
+                0,
+            )
+        };
+        let pattern =
+            str::from_utf8(message).map_err(|_| unsupported(&"a message that is not UTF-8"))?;
+        let formatter = match IcuMessageFormatter::new(Some(locale), pattern) {
+            Ok(formatter) => formatter,
+            Err(MessageError::Intl { code, message }) => {
+                return Err(Thrown::new(
+                    Class::InvalidArgument.name(),
+                    format!("Invalid message format (error #{code}): {message}"),
+                    0,
+                ));
+            }
+            Err(e) => return Err(unsupported(&e)),
+        };
+        let mut arguments = parameters.clone();
+        for (key, value) in parameters.iter() {
+            if let Key::Str(name) = key
+                && matches!(name.as_bytes().first(), Some(b'%' | b'{'))
+            {
+                arguments.remove(key);
+                let trimmed = trim_chars(name.as_bytes(), b"%{ }");
+                arguments.insert(PhpString::from(trimmed), value.clone());
+            }
+        }
+        match formatter.format(&arguments) {
+            Ok(Some(text)) => Ok(PhpString::from(text)),
+            Ok(None) => Err(Thrown::new(
+                Class::InvalidArgument.name(),
+                format!(
+                    "Unable to format message (error #{}): {}",
+                    formatter.get_error_code(),
+                    formatter.get_error_message()
+                ),
+                0,
+            )),
+            Err(MessageError::Error(message)) => Err(Thrown::new("Error", message, 0)),
+            Err(e) => Err(unsupported(&e)),
+        }
     }
+}
+
+/// `trim($s, $characters)`.
+fn trim_chars<'a>(s: &'a [u8], characters: &[u8]) -> &'a [u8] {
+    let start = s
+        .iter()
+        .position(|b| !characters.contains(b))
+        .unwrap_or(s.len());
+    let end = s
+        .iter()
+        .rposition(|b| !characters.contains(b))
+        .map_or(start, |i| i + 1);
+    &s[start..end.max(start)]
 }
 
 /// `MessageFormatter`.

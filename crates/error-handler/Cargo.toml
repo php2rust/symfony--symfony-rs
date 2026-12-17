@@ -34,6 +34,12 @@ symfony-var-dumper = { path = "../var-dumper" }
 rstest = "0.26.1"
 php-value = { workspace = true, features = ["vectors"] }
 serde_json = { version = "1.0.154", features = ["preserve_order"] }
+# DebugClassLoaderTest declares the classes of upstream's fixture files
+# (PHP source) when it includes them: the parser translation's PhpAstExtractor uses.
+mago-syntax = "1.65.1"
+mago-allocator = "1.65.1"
+mago-database = "1.65.1"
+mago-span = "1.65.1"
 
 [lints]
 workspace = true
