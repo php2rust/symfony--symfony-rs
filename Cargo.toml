@@ -12,6 +12,8 @@ members = [
     "crates/php-classes",
     "crates/php-mongodb",
     "crates/php-pdo",
+    "crates/php-html5",
+    "crates/html-sanitizer",
     "crates/object-mapper",
     "crates/workflow",
     "crates/uid",
