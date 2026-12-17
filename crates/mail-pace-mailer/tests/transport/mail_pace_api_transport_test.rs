@@ -8,6 +8,7 @@ use php_value::{PhpArray, Value};
 use rstest::rstest;
 use symfony_http_client::MockResponse;
 use symfony_http_client::mock_http_client::Returned;
+use symfony_mail_pace_mailer::transport::MailPaceApiTransport;
 use symfony_mailer::header::TagHeader;
 use symfony_mailer::test::api::{
     at, callback_client, get, header_line, json_body, json_response, string_of, strings_of,
@@ -15,7 +16,6 @@ use symfony_mailer::test::api::{
 use symfony_mailer::transport::TransportInterface;
 use symfony_mailer::transport::abstract_http_transport::SharedHttpClient;
 use symfony_mailer::{Envelope, EnvelopeRef, SharedMessage};
-use symfony_mail_pace_mailer::transport::MailPaceApiTransport;
 use symfony_mime::part::{Body, DataPart};
 use symfony_mime::{Address, Email};
 

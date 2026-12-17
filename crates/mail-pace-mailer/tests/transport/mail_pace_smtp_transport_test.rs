@@ -2,8 +2,8 @@
 //!
 //! Upstream: symfony/mail-pace-mailer Tests/Transport/MailPaceSmtpTransportTest.php
 
-use symfony_mailer::header::TagHeader;
 use symfony_mail_pace_mailer::transport::MailPaceSmtpTransport;
+use symfony_mailer::header::TagHeader;
 use symfony_mime::Email;
 
 fn header_string(email: &Email, name: &str) -> String {
