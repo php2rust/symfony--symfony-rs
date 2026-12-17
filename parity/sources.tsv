@@ -3478,6 +3478,10 @@ crates/ldap/tests/security/check_ldap_credentials_listener_test.rs	symfony/ldap	
 crates/ldap/tests/security/ldap_authenticator_test.rs	symfony/ldap	Tests/Security/LdapAuthenticatorTest.php	8529f30e8728c0f5cca38f8183e95b65f19527db
 crates/ldap/tests/security/ldap_user_provider_test.rs	symfony/ldap	Tests/Security/LdapUserProviderTest.php	8529f30e8728c0f5cca38f8183e95b65f19527db
 crates/ldap/tests/security/ldap_user_test.rs	symfony/ldap	Tests/Security/LdapUserTest.php	8529f30e8728c0f5cca38f8183e95b65f19527db
+crates/light-sms-notifier/src/light_sms_transport.rs	symfony/light-sms-notifier	LightSmsTransport.php	d296ceaca08a2c73b2b3a49ef573d463b5c171b1
+crates/light-sms-notifier/src/light_sms_transport_factory.rs	symfony/light-sms-notifier	LightSmsTransportFactory.php	d296ceaca08a2c73b2b3a49ef573d463b5c171b1
+crates/light-sms-notifier/tests/light_sms_transport_factory_test.rs	symfony/light-sms-notifier	Tests/LightSmsTransportFactoryTest.php	d296ceaca08a2c73b2b3a49ef573d463b5c171b1
+crates/light-sms-notifier/tests/light_sms_transport_test.rs	symfony/light-sms-notifier	Tests/LightSmsTransportTest.php	d296ceaca08a2c73b2b3a49ef573d463b5c171b1
 crates/lock/src/exception.rs	symfony/lock	Exception/ExceptionInterface.php	2af660644c6a52d5fbb65b459b55f63c13c37066
 crates/lock/src/exception.rs	symfony/lock	Exception/InvalidArgumentException.php	2af660644c6a52d5fbb65b459b55f63c13c37066
 crates/lock/src/exception.rs	symfony/lock	Exception/InvalidTtlException.php	2af660644c6a52d5fbb65b459b55f63c13c37066
