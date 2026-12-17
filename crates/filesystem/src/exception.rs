@@ -80,6 +80,27 @@ impl Error {
         }
     }
 
+    /// `new FileNotFoundException($message, 0, null, $path)` with
+    /// upstream's optional message: without one, `File "<path>" could not
+    /// be found.` or `File could not be found.`.
+    pub fn file_not_found_with(message: Option<&[u8]>, path: Option<&[u8]>) -> Self {
+        let message = match (message, path) {
+            (Some(message), _) => message.to_vec(),
+            (None, None) => b"File could not be found.".to_vec(),
+            (None, Some(path)) => {
+                let mut message = b"File \"".to_vec();
+                message.extend_from_slice(path);
+                message.extend_from_slice(b"\" could not be found.");
+                message
+            }
+        };
+        Self {
+            class: Class::FileNotFound,
+            message,
+            path: path.map(<[u8]>::to_vec),
+        }
+    }
+
     /// Whether this is an `IOException` (a `FileNotFoundException`
     /// included), as `catch (IOException $e)` sees it.
     pub fn is_io(&self) -> bool {

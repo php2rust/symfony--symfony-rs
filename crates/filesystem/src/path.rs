@@ -1,8 +1,5 @@
-//! Port of Symfony\Component\Filesystem\Path.php: the methods
-//! `Filesystem::dumpFile()` needs to follow a relative symbolic link
-//! (`makeAbsolute()`, `canonicalize()`, `isAbsolute()`), the ones they
-//! share (`normalize()`, `getRoot()`, `getHomeDirectory()`), and
-//! `join()` and `makeRelative()` (symfony/asset-mapper).
+//! Port of Symfony\Component\Filesystem\Path.php: all of its static
+//! methods.
 //!
 //! Paths are bytes. `DIRECTORY_SEPARATOR` is `/` on every system, as in
 //! the rest of this workspace (Linux behaviour is canonical), so the
@@ -14,6 +11,10 @@
 //! cannot change its own environment safely (upstream's tests use
 //! `putenv()`). Upstream's buffer of canonical paths is a cache only and
 //! is not ported.
+//!
+//! `toLower()` is `mb_strtolower()` for an ASCII or UTF-8 string (what
+//! `mb_detect_encoding($string, null, true)` finds with the default
+//! detection order), else `strtolower()`.
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
@@ -262,6 +263,198 @@ impl Path {
         Ok(dot_dot_prefix)
     }
 
+    /// `getDirectory($path)` with the process environment.
+    pub fn get_directory(path: &[u8]) -> Result<Vec<u8>, Error> {
+        Self::get_directory_in(path, &Env::process())
+    }
+
+    /// `getDirectory($path)`: the canonical directory part, the scheme
+    /// kept; `""` when there is none.
+    pub fn get_directory_in(path: &[u8], env: &Env) -> Result<Vec<u8>, Error> {
+        if path.is_empty() {
+            return Ok(Vec::new());
+        }
+        let path = Self::canonicalize_in(path, env)?;
+        let (scheme, path) = match find(&path, b"://") {
+            Some(at) => (&path[..at + 3], &path[at + 3..]),
+            None => (&path[..0], &path[..]),
+        };
+        let Some(position) = path.iter().rposition(|&c| c == b'/') else {
+            return Ok(Vec::new());
+        };
+        let mut out = scheme.to_vec();
+        if position == 0 {
+            out.push(b'/');
+        } else if position == 2 && path[0].is_ascii_alphabetic() && path[1] == b':' {
+            // a Windows root, "C:/"
+            out.extend_from_slice(&path[..3]);
+        } else {
+            out.extend_from_slice(&path[..position]);
+        }
+        Ok(out)
+    }
+
+    /// `getFilenameWithoutExtension($path, $extension)`: the file name
+    /// without `extension` (and the dots before it), or without its
+    /// extension when `extension` is `None`.
+    pub fn get_filename_without_extension(path: &[u8], extension: Option<&[u8]>) -> Vec<u8> {
+        if path.is_empty() {
+            return Vec::new();
+        }
+        if let Some(extension) = extension {
+            // rtrim(basename($path, $extension), '.')
+            let mut name = php_value::path::basename(path);
+            if !extension.is_empty() && name.len() > extension.len() && name.ends_with(extension) {
+                name = &name[..name.len() - extension.len()];
+            }
+            let end = name.iter().rposition(|&c| c != b'.').map_or(0, |i| i + 1);
+            return name[..end].to_vec();
+        }
+        // pathinfo($path, PATHINFO_FILENAME)
+        let name = php_value::path::basename(path);
+        match name.iter().rposition(|&c| c == b'.') {
+            Some(dot) => name[..dot].to_vec(),
+            None => name.to_vec(),
+        }
+    }
+
+    /// `getExtension($path, $forceLowerCase)`: `pathinfo()`'s extension.
+    pub fn get_extension(path: &[u8], force_lower_case: bool) -> Vec<u8> {
+        if path.is_empty() {
+            return Vec::new();
+        }
+        let extension = php_value::path::pathinfo_extension(path);
+        if force_lower_case {
+            to_lower(extension)
+        } else {
+            extension.to_vec()
+        }
+    }
+
+    /// `hasExtension($path, $extensions, $ignoreCase)`: whether the path
+    /// has one of `extensions` (leading dots ignored), or any extension
+    /// when `extensions` is `None` or empty (upstream's `null` and `[]`;
+    /// a string is a list of one).
+    pub fn has_extension(path: &[u8], extensions: Option<&[&[u8]]>, ignore_case: bool) -> bool {
+        if path.is_empty() {
+            return false;
+        }
+        let actual = Self::get_extension(path, ignore_case);
+        let Some(extensions) = extensions.filter(|e| !e.is_empty()) else {
+            return !actual.is_empty();
+        };
+        extensions.iter().any(|&extension| {
+            let extension = if ignore_case {
+                to_lower(extension)
+            } else {
+                extension.to_vec()
+            };
+            let start = extension
+                .iter()
+                .position(|&c| c != b'.')
+                .unwrap_or(extension.len());
+            extension[start..] == actual[..]
+        })
+    }
+
+    /// `changeExtension($path, $extension)`: the path with its extension
+    /// replaced, or `extension` added when it has none; a path ending in
+    /// `/` is kept.
+    pub fn change_extension(path: &[u8], extension: &[u8]) -> Vec<u8> {
+        if path.is_empty() {
+            return Vec::new();
+        }
+        let actual = Self::get_extension(path, false);
+        let start = extension
+            .iter()
+            .position(|&c| c != b'.')
+            .unwrap_or(extension.len());
+        let extension = &extension[start..];
+        if path.ends_with(b"/") {
+            return path.to_vec();
+        }
+        let mut out;
+        // `!$actualExtension`: "" and "0" are false
+        if actual.is_empty() || actual == b"0" {
+            out = path.to_vec();
+            if !path.ends_with(b".") {
+                out.push(b'.');
+            }
+        } else {
+            out = path[..path.len() - actual.len()].to_vec();
+        }
+        out.extend_from_slice(extension);
+        out
+    }
+
+    /// `isLocal($path)`: not empty and without `://`.
+    pub fn is_local(path: &[u8]) -> bool {
+        !path.is_empty() && find(path, b"://").is_none()
+    }
+
+    /// `getLongestCommonBasePath(...$paths)` with the process environment.
+    pub fn get_longest_common_base_path(paths: &[&[u8]]) -> Result<Option<Vec<u8>>, Error> {
+        Self::get_longest_common_base_path_in(paths, &Env::process())
+    }
+
+    /// `getLongestCommonBasePath(...$paths)`: the longest canonical path
+    /// that is a base path of all of them; `None` when their roots
+    /// differ.
+    pub fn get_longest_common_base_path_in(
+        paths: &[&[u8]],
+        env: &Env,
+    ) -> Result<Option<Vec<u8>>, Error> {
+        // reset($paths) of no paths is false, canonicalized as ""
+        let first = paths.first().copied().unwrap_or_default();
+        let (bp_root, mut base_path) = split(&Self::canonicalize_in(first, env)?);
+        for &path in paths.iter().skip(1) {
+            if base_path.is_empty() {
+                break;
+            }
+            let (root, path) = split(&Self::canonicalize_in(path, env)?);
+            if root != bp_root {
+                return Ok(None);
+            }
+            let mut with_slash = path;
+            with_slash.push(b'/');
+            loop {
+                if base_path == b"." {
+                    base_path.clear();
+                    break;
+                }
+                let mut base_with_slash = base_path.clone();
+                base_with_slash.push(b'/');
+                if with_slash.starts_with(&base_with_slash) {
+                    break;
+                }
+                base_path = php_value::path::dirname(&base_path);
+            }
+        }
+        let mut out = bp_root;
+        out.extend_from_slice(&base_path);
+        Ok(Some(out))
+    }
+
+    /// `isBasePath($basePath, $ofPath)` with the process environment.
+    pub fn is_base_path(base_path: &[u8], of_path: &[u8]) -> Result<bool, Error> {
+        Self::is_base_path_in(base_path, of_path, &Env::process())
+    }
+
+    /// `isBasePath($basePath, $ofPath)`: whether `of_path` is
+    /// `base_path` or inside it, both canonicalized.
+    pub fn is_base_path_in(base_path: &[u8], of_path: &[u8], env: &Env) -> Result<bool, Error> {
+        let base_path = Self::canonicalize_in(base_path, env)?;
+        let mut of_path = Self::canonicalize_in(of_path, env)?;
+        of_path.push(b'/');
+        let end = base_path
+            .iter()
+            .rposition(|&c| c != b'/')
+            .map_or(0, |i| i + 1);
+        let mut base = base_path[..end].to_vec();
+        base.push(b'/');
+        Ok(of_path.starts_with(&base))
+    }
+
     /// `join(...$paths)` with the process environment.
     pub fn join(paths: &[&[u8]]) -> Result<Vec<u8>, Error> {
         Self::join_in(paths, &Env::process())
@@ -297,6 +490,15 @@ impl Path {
             None => Ok(Vec::new()),
             Some(path) => Self::canonicalize_in(&path, env),
         }
+    }
+}
+
+/// `toLower($string)`: `mb_strtolower()` for an ASCII or UTF-8 string,
+/// else `strtolower()`.
+fn to_lower(string: &[u8]) -> Vec<u8> {
+    match std::str::from_utf8(string) {
+        Ok(string) => string.to_lowercase().into_bytes(),
+        Err(_) => string.to_ascii_lowercase(),
     }
 }
 

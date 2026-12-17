@@ -522,3 +522,370 @@ fn testJoinVarArgs() -> TestResult {
     );
     Ok(())
 }
+
+/// `provideGetDirectoryTests()` (the rows for `DIRECTORY_SEPARATOR` `/`).
+const GET_DIRECTORY: &[(&str, &str)] = &[
+    ("/webmozart/symfony/style.css", "/webmozart/symfony"),
+    ("/webmozart/symfony", "/webmozart"),
+    ("/webmozart", "/"),
+    ("/", "/"),
+    ("", ""),
+    (
+        "phar:///webmozart/symfony/style.css",
+        "phar:///webmozart/symfony",
+    ),
+    ("phar:///webmozart/symfony", "phar:///webmozart"),
+    ("phar:///webmozart", "phar:///"),
+    ("phar:///", "phar:///"),
+    ("webmozart/symfony/style.css", "webmozart/symfony"),
+    ("webmozart/symfony", "webmozart"),
+    ("webmozart", ""),
+    ("/webmozart/./symfony/style.css", "/webmozart/symfony"),
+    ("/webmozart/../symfony/style.css", "/symfony"),
+    ("/webmozart/./../symfony/style.css", "/symfony"),
+    ("/webmozart/.././symfony/style.css", "/symfony"),
+    ("/webmozart/../../symfony/style.css", "/symfony"),
+    ("/.", "/"),
+    ("/..", "/"),
+];
+
+#[test]
+fn testGetDirectory() -> TestResult {
+    for &(path, directory) in GET_DIRECTORY {
+        assert_eq!(
+            directory.as_bytes(),
+            Path::get_directory_in(path.as_bytes(), &env())?,
+            "{path}"
+        );
+    }
+    Ok(())
+}
+
+#[test]
+fn testGetFilenameWithoutExtension() {
+    let rows: &[(&str, Option<&str>, &str)] = &[
+        ("/webmozart/symfony/style.css.twig", None, "style.css"),
+        ("/webmozart/symfony/style.css.", None, "style.css"),
+        ("/webmozart/symfony/style.css", None, "style"),
+        ("/webmozart/symfony/.style.css", None, ".style"),
+        ("/webmozart/symfony/", None, "symfony"),
+        ("/webmozart/symfony", None, "symfony"),
+        ("/", None, ""),
+        ("", None, ""),
+        ("/webmozart/symfony/style.css", Some("css"), "style"),
+        ("/webmozart/symfony/style.css", Some(".css"), "style"),
+        ("/webmozart/symfony/style.css", Some("twig"), "style.css"),
+        ("/webmozart/symfony/style.css", Some(".twig"), "style.css"),
+        ("/webmozart/symfony/style.css", Some(""), "style.css"),
+        ("/webmozart/symfony/style.css.", Some(""), "style.css"),
+        ("/webmozart/symfony/style.css.", Some("."), "style.css"),
+        ("/webmozart/symfony/style.css.", Some(".css"), "style.css"),
+        ("/webmozart/symfony/.style.css", Some("css"), ".style"),
+        ("/webmozart/symfony/.style.css", Some(".css"), ".style"),
+    ];
+    for &(path, extension, filename) in rows {
+        assert_eq!(
+            filename.as_bytes(),
+            Path::get_filename_without_extension(path.as_bytes(), extension.map(str::as_bytes)),
+            "{path} {extension:?}"
+        );
+    }
+}
+
+#[test]
+fn testGetExtension() {
+    let rows: &[(&str, bool, &str)] = &[
+        ("/webmozart/symfony/style.css.twig", false, "twig"),
+        ("/webmozart/symfony/style.css", false, "css"),
+        ("/webmozart/symfony/style.css.", false, ""),
+        ("/webmozart/symfony/", false, ""),
+        ("/webmozart/symfony", false, ""),
+        ("/", false, ""),
+        ("", false, ""),
+        ("/webmozart/symfony/style.CSS", false, "CSS"),
+        ("/webmozart/symfony/style.CSS", true, "css"),
+        ("/webmozart/symfony/style.ÄÖÜ", false, "ÄÖÜ"),
+        ("/webmozart/symfony/style.ÄÖÜ", true, "äöü"),
+    ];
+    for &(path, force_lower_case, extension) in rows {
+        assert_eq!(
+            extension.as_bytes(),
+            Path::get_extension(path.as_bytes(), force_lower_case),
+            "{path}"
+        );
+    }
+}
+
+#[test]
+fn testHasExtension() {
+    let rows: &[(bool, &str, Option<&[&str]>, bool)] = &[
+        (true, "/webmozart/symfony/style.css.twig", None, false),
+        (true, "/webmozart/symfony/style.css", None, false),
+        (false, "/webmozart/symfony/style.css.", None, false),
+        (false, "/webmozart/symfony/", None, false),
+        (false, "/webmozart/symfony", None, false),
+        (false, "/", None, false),
+        (false, "", None, false),
+        (
+            true,
+            "/webmozart/symfony/style.css.twig",
+            Some(&["twig"]),
+            false,
+        ),
+        (
+            false,
+            "/webmozart/symfony/style.css.twig",
+            Some(&["css"]),
+            false,
+        ),
+        (true, "/webmozart/symfony/style.css", Some(&["css"]), false),
+        (true, "/webmozart/symfony/style.css", Some(&[".css"]), false),
+        (true, "/webmozart/symfony/style.css.", Some(&[""]), false),
+        (false, "/webmozart/symfony/", Some(&["ext"]), false),
+        (false, "/webmozart/symfony", Some(&["ext"]), false),
+        (false, "/", Some(&["ext"]), false),
+        (false, "", Some(&["ext"]), false),
+        (false, "/webmozart/symfony/style.css", Some(&["CSS"]), false),
+        (true, "/webmozart/symfony/style.css", Some(&["CSS"]), true),
+        (false, "/webmozart/symfony/style.CSS", Some(&["css"]), false),
+        (true, "/webmozart/symfony/style.CSS", Some(&["css"]), true),
+        (true, "/webmozart/symfony/style.ÄÖÜ", Some(&["ÄÖÜ"]), false),
+        (
+            true,
+            "/webmozart/symfony/style.css",
+            Some(&["ext", "css"]),
+            false,
+        ),
+        (
+            true,
+            "/webmozart/symfony/style.css",
+            Some(&[".ext", ".css"]),
+            false,
+        ),
+        (
+            true,
+            "/webmozart/symfony/style.css.",
+            Some(&["ext", ""]),
+            false,
+        ),
+        (
+            false,
+            "/webmozart/symfony/style.css",
+            Some(&["foo", "bar", ""]),
+            false,
+        ),
+        (
+            false,
+            "/webmozart/symfony/style.css",
+            Some(&[".foo", ".bar", ""]),
+            false,
+        ),
+        // This can only be tested, when mbstring is installed
+        (true, "/webmozart/symfony/style.ÄÖÜ", Some(&["äöü"]), true),
+        (true, "/webmozart/symfony/style.ÄÖÜ", Some(&["äöü"]), true),
+    ];
+    for &(has_extension, path, extensions, ignore_case) in rows {
+        let extensions: Option<Vec<&[u8]>> =
+            extensions.map(|e| e.iter().map(|e| e.as_bytes()).collect());
+        assert_eq!(
+            has_extension,
+            Path::has_extension(path.as_bytes(), extensions.as_deref(), ignore_case),
+            "{path} {extensions:?} {ignore_case}"
+        );
+    }
+}
+
+#[test]
+fn testChangeExtension() {
+    let rows: &[(&str, &str, &str)] = &[
+        (
+            "/webmozart/symfony/style.css.twig",
+            "html",
+            "/webmozart/symfony/style.css.html",
+        ),
+        (
+            "/webmozart/symfony/style.css",
+            "sass",
+            "/webmozart/symfony/style.sass",
+        ),
+        (
+            "/webmozart/symfony/style.css",
+            ".sass",
+            "/webmozart/symfony/style.sass",
+        ),
+        (
+            "/webmozart/symfony/style.css",
+            "",
+            "/webmozart/symfony/style.",
+        ),
+        (
+            "/webmozart/symfony/style.css.",
+            "twig",
+            "/webmozart/symfony/style.css.twig",
+        ),
+        (
+            "/webmozart/symfony/style.css.",
+            "",
+            "/webmozart/symfony/style.css.",
+        ),
+        (
+            "/webmozart/symfony/style.css",
+            "äöü",
+            "/webmozart/symfony/style.äöü",
+        ),
+        (
+            "/webmozart/symfony/style.äöü",
+            "css",
+            "/webmozart/symfony/style.css",
+        ),
+        ("/webmozart/symfony/", "css", "/webmozart/symfony/"),
+        ("/webmozart/symfony", "css", "/webmozart/symfony.css"),
+        ("/", "css", "/"),
+        ("", "css", ""),
+    ];
+    for &(path, extension, expected) in rows {
+        assert_eq!(
+            expected.as_bytes(),
+            Path::change_extension(path.as_bytes(), extension.as_bytes()),
+            "{path} {extension}"
+        );
+    }
+}
+
+#[test]
+fn testIsLocal() {
+    for (path, is_local) in [
+        ("/bg.png", true),
+        ("bg.png", true),
+        ("http://example.com/bg.png", false),
+        ("http://example.com", false),
+        ("", false),
+    ] {
+        assert_eq!(is_local, Path::is_local(path.as_bytes()), "{path}");
+    }
+}
+
+/// `provideGetLongestCommonBasePathTests()` (the rows for
+/// `DIRECTORY_SEPARATOR` `/`).
+const LONGEST_COMMON_BASE_PATH: &[(&[&str], Option<&str>)] = &[
+    // same paths
+    (&["/base/path", "/base/path"], Some("/base/path")),
+    (
+        &["phar:///base/path", "phar:///base/path"],
+        Some("phar:///base/path"),
+    ),
+    // trailing slash
+    (&["/base/path/", "/base/path"], Some("/base/path")),
+    (
+        &["phar:///base/path/", "phar:///base/path"],
+        Some("phar:///base/path"),
+    ),
+    (&["/base/path", "/base/path/"], Some("/base/path")),
+    (
+        &["phar:///base/path", "phar:///base/path/"],
+        Some("phar:///base/path"),
+    ),
+    // first in second
+    (&["/base/path/sub", "/base/path"], Some("/base/path")),
+    (
+        &["phar:///base/path/sub", "phar:///base/path"],
+        Some("phar:///base/path"),
+    ),
+    // second in first
+    (&["/base/path", "/base/path/sub"], Some("/base/path")),
+    (
+        &["phar:///base/path", "phar:///base/path/sub"],
+        Some("phar:///base/path"),
+    ),
+    // first is prefix
+    (&["/base/path/di", "/base/path/dir"], Some("/base/path")),
+    (
+        &["phar:///base/path/di", "phar:///base/path/dir"],
+        Some("phar:///base/path"),
+    ),
+    // second is prefix
+    (&["/base/path/dir", "/base/path/di"], Some("/base/path")),
+    (
+        &["phar:///base/path/dir", "phar:///base/path/di"],
+        Some("phar:///base/path"),
+    ),
+    // root is common base path
+    (&["/first", "/second"], Some("/")),
+    (&["phar:///first", "phar:///second"], Some("phar:///")),
+    // three paths
+    (
+        &["/base/path/foo", "/base/path", "/base/path/bar"],
+        Some("/base/path"),
+    ),
+    (
+        &[
+            "phar:///base/path/foo",
+            "phar:///base/path",
+            "phar:///base/path/bar",
+        ],
+        Some("phar:///base/path"),
+    ),
+    // three paths with root
+    (&["/base/path/foo", "/", "/base/path/bar"], Some("/")),
+    (
+        &["phar:///base/path/foo", "phar:///", "phar:///base/path/bar"],
+        Some("phar:///"),
+    ),
+    // only one path
+    (&["/base/path"], Some("/base/path")),
+    (&["phar:///base/path"], Some("phar:///base/path")),
+];
+
+#[test]
+fn testGetLongestCommonBasePath() -> TestResult {
+    for &(paths, base_path) in LONGEST_COMMON_BASE_PATH {
+        let paths: Vec<&[u8]> = paths.iter().map(|p| p.as_bytes()).collect();
+        assert_eq!(
+            base_path.map(|b| b.as_bytes().to_vec()),
+            Path::get_longest_common_base_path_in(&paths, &env())?,
+            "{paths:?}"
+        );
+    }
+    Ok(())
+}
+
+/// `provideIsBasePathTests()` (the rows for `DIRECTORY_SEPARATOR` `/`).
+const IS_BASE_PATH: &[(&str, &str, bool)] = &[
+    // same paths
+    ("/base/path", "/base/path", true),
+    ("phar:///base/path", "phar:///base/path", true),
+    // trailing slash
+    ("/base/path/", "/base/path", true),
+    ("phar:///base/path/", "phar:///base/path", true),
+    ("/base/path", "/base/path/", true),
+    ("phar:///base/path", "phar:///base/path/", true),
+    // first in second
+    ("/base/path/sub", "/base/path", false),
+    ("phar:///base/path/sub", "phar:///base/path", false),
+    // second in first
+    ("/base/path", "/base/path/sub", true),
+    ("phar:///base/path", "phar:///base/path/sub", true),
+    // first is prefix
+    ("/base/path/di", "/base/path/dir", false),
+    ("phar:///base/path/di", "phar:///base/path/dir", false),
+    // second is prefix
+    ("/base/path/dir", "/base/path/di", false),
+    ("phar:///base/path/dir", "phar:///base/path/di", false),
+    // root
+    ("/", "/second", true),
+    ("phar:///", "phar:///second", true),
+    // different schemes
+    ("/base/path", "phar:///base/path", false),
+];
+
+#[test]
+fn testIsBasePath() -> TestResult {
+    for &(path, of_path, result) in IS_BASE_PATH {
+        assert_eq!(
+            result,
+            Path::is_base_path_in(path.as_bytes(), of_path.as_bytes(), &env())?,
+            "{path} {of_path}"
+        );
+    }
+    Ok(())
+}
