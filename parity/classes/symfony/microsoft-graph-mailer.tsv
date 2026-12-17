@@ -1,0 +1,4 @@
+# symfony/microsoft-graph-mailer at 51f2fe97c78fe684578f96a773a58dcb5943e03c: upstream file	classes	code lines	status	rust files
+TokenManager.php	TokenManager	46	ported	crates/microsoft-graph-mailer/src/token_manager.rs
+Transport/MicrosoftGraphApiTransport.php	MicrosoftGraphApiTransport	149	ported	crates/microsoft-graph-mailer/src/transport/microsoft_graph_api_transport.rs
+Transport/MicrosoftGraphTransportFactory.php	MicrosoftGraphTransportFactory	43	ported	crates/microsoft-graph-mailer/src/transport/microsoft_graph_transport_factory.rs
