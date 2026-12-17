@@ -5401,7 +5401,9 @@ dependencies = [
 name = "symfony-var-dumper"
 version = "0.1.0"
 dependencies = [
+ "html5ever",
  "php2rust-date",
+ "php2rust-dom",
  "php2rust-regex",
  "php2rust-test-support",
  "php2rust-value",
