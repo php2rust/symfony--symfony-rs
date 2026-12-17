@@ -7262,6 +7262,18 @@ dependencies = [
 ]
 
 [[package]]
+name = "symfony-pushy-notifier"
+version = "0.1.0"
+dependencies = [
+ "php2rust-date",
+ "php2rust-value",
+ "rstest",
+ "symfony-event-dispatcher-contracts",
+ "symfony-http-client",
+ "symfony-notifier",
+]
+
+[[package]]
 name = "symfony-rate-limiter"
 version = "0.1.0"
 dependencies = [
