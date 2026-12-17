@@ -57,6 +57,7 @@ mod disallow_robots_indexing_listener_test;
 mod dump_data_collector_test;
 mod dump_listener_test;
 mod error_controller_test;
+mod error_handler_configurator_test;
 mod error_listener_test;
 mod esi_fragment_renderer_test;
 mod esi_test;

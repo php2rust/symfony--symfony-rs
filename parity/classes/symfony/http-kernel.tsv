@@ -66,7 +66,7 @@ DataCollector/MemoryDataCollector.php	MemoryDataCollector	63	ported	crates/http-
 DataCollector/RequestDataCollector.php	RequestDataCollector	422	ported	crates/http-kernel/src/data_collector/request_data_collector.rs
 DataCollector/RouterDataCollector.php	RouterDataCollector	57	ported	crates/http-kernel/src/data_collector/router_data_collector.rs
 DataCollector/TimeDataCollector.php	TimeDataCollector	79	ported	crates/http-kernel/src/data_collector/time_data_collector.rs
-Debug/ErrorHandlerConfigurator.php	ErrorHandlerConfigurator	88	pending	
+Debug/ErrorHandlerConfigurator.php	ErrorHandlerConfigurator	88	ported	crates/http-kernel/src/debug/error_handler_configurator.rs
 Debug/TraceableEventDispatcher.php	TraceableEventDispatcher	65	ported	crates/http-kernel/src/debug/traceable_event_dispatcher.rs
 Debug/VirtualRequestStack.php	VirtualRequestStack	37	pending	
 DependencyInjection/ConfigurableExtension.php	ConfigurableExtension	11	ported	crates/http-kernel/src/dependency_injection/configurable_extension.rs

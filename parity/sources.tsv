@@ -2812,6 +2812,7 @@ crates/http-kernel/src/data_collector/router_data_collector.rs	symfony/http-kern
 crates/http-kernel/src/data_collector/time_data_collector.rs	symfony/http-kernel	DataCollector/TimeDataCollector.php	460658504e26a2794aa614b4fbe6cf9bac2076fe
 crates/http-kernel/src/date_time_value_resolver.rs	symfony/http-kernel	Controller/ArgumentResolver/DateTimeValueResolver.php	460658504e26a2794aa614b4fbe6cf9bac2076fe
 crates/http-kernel/src/date_time_value_resolver.rs	symfony/http-kernel	Attribute/MapDateTime.php	460658504e26a2794aa614b4fbe6cf9bac2076fe
+crates/http-kernel/src/debug/error_handler_configurator.rs	symfony/http-kernel	Debug/ErrorHandlerConfigurator.php	460658504e26a2794aa614b4fbe6cf9bac2076fe
 crates/http-kernel/src/debug/traceable_event_dispatcher.rs	symfony/http-kernel	Debug/TraceableEventDispatcher.php	460658504e26a2794aa614b4fbe6cf9bac2076fe
 crates/http-kernel/src/debug_handlers_listener.rs	symfony/http-kernel	EventListener/DebugHandlersListener.php	460658504e26a2794aa614b4fbe6cf9bac2076fe
 crates/http-kernel/src/dependency_injection/configurable_extension.rs	symfony/http-kernel	DependencyInjection/ConfigurableExtension.php	460658504e26a2794aa614b4fbe6cf9bac2076fe
@@ -2983,6 +2984,7 @@ crates/http-kernel/tests/disallow_robots_indexing_listener_test.rs	symfony/http-
 crates/http-kernel/tests/dump_data_collector_test.rs	symfony/http-kernel	Tests/DataCollector/DumpDataCollectorTest.php	460658504e26a2794aa614b4fbe6cf9bac2076fe
 crates/http-kernel/tests/dump_listener_test.rs	symfony/http-kernel	Tests/EventListener/DumpListenerTest.php	460658504e26a2794aa614b4fbe6cf9bac2076fe
 crates/http-kernel/tests/error_controller_test.rs	symfony/http-kernel	Tests/Controller/ErrorControllerTest.php	460658504e26a2794aa614b4fbe6cf9bac2076fe
+crates/http-kernel/tests/error_handler_configurator_test.rs	symfony/http-kernel	Tests/Debug/ErrorHandlerConfiguratorTest.php	460658504e26a2794aa614b4fbe6cf9bac2076fe
 crates/http-kernel/tests/error_listener_test.rs	symfony/http-kernel	Tests/EventListener/ErrorListenerTest.php	460658504e26a2794aa614b4fbe6cf9bac2076fe
 crates/http-kernel/tests/error_listener_test.rs	symfony/http-kernel	Tests/Logger.php	460658504e26a2794aa614b4fbe6cf9bac2076fe
 crates/http-kernel/tests/esi_fragment_renderer_test.rs	symfony/http-kernel	Tests/Fragment/EsiFragmentRendererTest.php	460658504e26a2794aa614b4fbe6cf9bac2076fe
