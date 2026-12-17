@@ -1,13 +1,12 @@
+//! `ContainerBuilderTest::testAlmostCircular` and
 //! `PhpDumperTest::testAlmostCircular` at symfony/dependency-injection
 //! 9b34cad8, on `Fixtures/containers/container_almost_circular.php`
-//! (`scenarios::almost_circular`), compiled by the emitter with the `NullDumper`
-//! (lazy services created as any other). The comparison of the PHP text
-//! is left out (owner, December 16).
+//! (`scenarios::almost_circular`): compiled by the builder (shared, as
+//! the closures of its iterators reach it), and compiled by the emitter
+//! with the `NullDumper` (lazy services created as any other). The
+//! comparison of the PHP text is left out (owner, December 16).
 //!
-//! `ContainerBuilderTest::testAlmostCircular` stays pending: the builder
-//! port cannot resolve an iterator's services while it creates a service
-//! (`FactoryCircular::create()` iterates its tagged services).
-//!
+//! Upstream: symfony/dependency-injection Tests/ContainerBuilderTest.php
 //! Upstream: symfony/dependency-injection Tests/Dumper/PhpDumperTest.php
 
 #![allow(non_snake_case, reason = "PHPUnit's test names")]
@@ -98,6 +97,34 @@ fn assert_almost_circular(get: &mut dyn FnMut(&str) -> Value) {
 
     let listener4 = get("listener4");
     assert!(is_std_class(&listener4));
+}
+
+/// `ContainerBuilderTest`.
+mod container_builder_test {
+    use std::sync::{Arc, Mutex};
+
+    use php_dumper_fixture::scenarios::almost_circular;
+    use rstest::rstest;
+    use symfony_dependency_injection::{ContainerInterface, InvalidBehavior};
+
+    use super::assert_almost_circular;
+
+    /// `ContainerBuilderTest::testAlmostCircular`.
+    #[rstest]
+    #[case::public(true)]
+    #[case::private(false)]
+    fn testAlmostCircular(#[case] public: bool) {
+        let shared = Arc::new(Mutex::new(almost_circular(public).unwrap()));
+        shared.lock().unwrap().set_shared(Arc::downgrade(&shared));
+        shared.lock().unwrap().compile(false).unwrap();
+
+        assert_almost_circular(&mut |id| {
+            shared
+                .get(id, InvalidBehavior::Exception)
+                .unwrap()
+                .unwrap_or_default()
+        });
+    }
 }
 
 /// `PhpDumperTest::testAlmostCircular`.

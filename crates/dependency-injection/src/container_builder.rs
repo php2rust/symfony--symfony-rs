@@ -71,6 +71,8 @@ mod create;
 mod env;
 #[path = "container_builder_lazy.rs"]
 mod lazy;
+#[path = "container_builder_park.rs"]
+mod park;
 
 /// `Symfony\Component\DependencyInjection\Container`.
 pub const CONTAINER_CLASS: &str = "Symfony\\Component\\DependencyInjection\\Container";
@@ -206,8 +208,32 @@ impl From<&Alias> for AliasTarget {
 /// A shared resource, as `getResources()` lists them.
 pub type Resource = Arc<dyn ResourceInterface>;
 
-/// The services created during one `get()` (`$inlineServices`).
-type InlineServices = IdMap<Value>;
+/// The services created during one `get()` (`$inlineServices`): an
+/// array passed by reference, so a clone is the same array, as the one a
+/// `RewindableGenerator` closure captures with `use (&$inlineServices)`.
+#[derive(Clone)]
+struct InlineServices(Arc<std::sync::Mutex<IdMap<Value>>>);
+
+impl InlineServices {
+    fn new() -> Self {
+        Self(Arc::new(std::sync::Mutex::new(IdMap::new())))
+    }
+
+    /// `$inlineServices[$id] ?? null`.
+    fn get(&self, id: &str) -> Option<Value> {
+        lock(&self.0).get(id).cloned()
+    }
+
+    /// `$inlineServices[$id] = $service`.
+    fn insert(&self, id: &str, service: Value) {
+        lock(&self.0).insert(id, service);
+    }
+
+    /// `unset($inlineServices[$id])`.
+    fn remove(&self, id: &str) {
+        lock(&self.0).remove(id);
+    }
+}
 
 fn config_error(e: &symfony_config::Error) -> Error {
     Error::new(
@@ -934,7 +960,7 @@ impl ContainerBuilder {
             None => (&mut fresh, true),
         };
         if let Some(service) = inline_services.get(id) {
-            return Ok(Some(service.clone()));
+            return Ok(Some(service));
         }
         let found = if invalid_behavior == InvalidBehavior::IgnoreUninitialized {
             match self.privates.get(id) {
@@ -1068,7 +1094,11 @@ impl ContainerBuilder {
                     "Resolving an IteratorArgument (a RewindableGenerator) of a builder that is not shared",
                 ));
             };
-            return Ok(lazy::rewindable_generator(shared, &iterator.values()));
+            return Ok(lazy::rewindable_generator(
+                shared,
+                &iterator.values(),
+                inline_services.clone(),
+            ));
         }
         if let Some(locator) = ServiceLocatorArgument::from_value(value) {
             let Some(shared) = self.shared.clone() else {
