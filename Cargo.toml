@@ -45,6 +45,7 @@ members = [
     "crates/google-mailer",
     "crates/scaleway-mailer",
     "crates/notifier",
+    "crates/line-bot-notifier",
     "crates/light-sms-notifier",
     "crates/kaz-info-teh-notifier",
     "crates/isendpro-notifier",

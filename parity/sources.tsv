@@ -3482,6 +3482,10 @@ crates/light-sms-notifier/src/light_sms_transport.rs	symfony/light-sms-notifier	
 crates/light-sms-notifier/src/light_sms_transport_factory.rs	symfony/light-sms-notifier	LightSmsTransportFactory.php	d296ceaca08a2c73b2b3a49ef573d463b5c171b1
 crates/light-sms-notifier/tests/light_sms_transport_factory_test.rs	symfony/light-sms-notifier	Tests/LightSmsTransportFactoryTest.php	d296ceaca08a2c73b2b3a49ef573d463b5c171b1
 crates/light-sms-notifier/tests/light_sms_transport_test.rs	symfony/light-sms-notifier	Tests/LightSmsTransportTest.php	d296ceaca08a2c73b2b3a49ef573d463b5c171b1
+crates/line-bot-notifier/src/line_bot_transport.rs	symfony/line-bot-notifier	LineBotTransport.php	fd8b7a589f5c84ccb18d01eb289a29ca841be74c
+crates/line-bot-notifier/src/line_bot_transport_factory.rs	symfony/line-bot-notifier	LineBotTransportFactory.php	fd8b7a589f5c84ccb18d01eb289a29ca841be74c
+crates/line-bot-notifier/tests/line_bot_transport_factory_test.rs	symfony/line-bot-notifier	Tests/LineBotTransportFactoryTest.php	fd8b7a589f5c84ccb18d01eb289a29ca841be74c
+crates/line-bot-notifier/tests/line_bot_transport_test.rs	symfony/line-bot-notifier	Tests/LineBotTransportTest.php	fd8b7a589f5c84ccb18d01eb289a29ca841be74c
 crates/lock/src/exception.rs	symfony/lock	Exception/ExceptionInterface.php	2af660644c6a52d5fbb65b459b55f63c13c37066
 crates/lock/src/exception.rs	symfony/lock	Exception/InvalidArgumentException.php	2af660644c6a52d5fbb65b459b55f63c13c37066
 crates/lock/src/exception.rs	symfony/lock	Exception/InvalidTtlException.php	2af660644c6a52d5fbb65b459b55f63c13c37066
