@@ -3581,6 +3581,16 @@ crates/lock/tests/unanimous_strategy_test.rs	symfony/lock	Tests/Strategy/Unanimo
 crates/lock/tests/unserializable_test_trait.rs	symfony/lock	Tests/Store/UnserializableTestTrait.php	2af660644c6a52d5fbb65b459b55f63c13c37066
 crates/lock/tests/zookeeper_store_factory_test.rs	symfony/lock	Tests/Store/ZookeeperStoreFactoryTest.php	2af660644c6a52d5fbb65b459b55f63c13c37066
 crates/lock/tests/zookeeper_store_test.rs	symfony/lock	Tests/Store/ZookeeperStoreTest.php	2af660644c6a52d5fbb65b459b55f63c13c37066
+crates/lox24-notifier/src/lox24_options.rs	symfony/lox24-notifier	Lox24Options.php	2f26eda6bcb8a47f2f8ab4768abe5f1ceb178912
+crates/lox24-notifier/src/lox24_transport.rs	symfony/lox24-notifier	Lox24Transport.php	2f26eda6bcb8a47f2f8ab4768abe5f1ceb178912
+crates/lox24-notifier/src/lox24_transport_factory.rs	symfony/lox24-notifier	Lox24TransportFactory.php	2f26eda6bcb8a47f2f8ab4768abe5f1ceb178912
+crates/lox24-notifier/src/type.rs	symfony/lox24-notifier	Type.php	2f26eda6bcb8a47f2f8ab4768abe5f1ceb178912
+crates/lox24-notifier/src/voice_language.rs	symfony/lox24-notifier	VoiceLanguage.php	2f26eda6bcb8a47f2f8ab4768abe5f1ceb178912
+crates/lox24-notifier/src/webhook/lox24_request_parser.rs	symfony/lox24-notifier	Webhook/Lox24RequestParser.php	2f26eda6bcb8a47f2f8ab4768abe5f1ceb178912
+crates/lox24-notifier/tests/lox24_options_test.rs	symfony/lox24-notifier	Tests/Lox24OptionsTest.php	2f26eda6bcb8a47f2f8ab4768abe5f1ceb178912
+crates/lox24-notifier/tests/lox24_transport_factory_test.rs	symfony/lox24-notifier	Tests/Lox24TransportFactoryTest.php	2f26eda6bcb8a47f2f8ab4768abe5f1ceb178912
+crates/lox24-notifier/tests/lox24_transport_test.rs	symfony/lox24-notifier	Tests/Lox24TransportTest.php	2f26eda6bcb8a47f2f8ab4768abe5f1ceb178912
+crates/lox24-notifier/tests/webhook/lox24_request_parser_test.rs	symfony/lox24-notifier	Tests/Webhook/Lox24RequestParserTest.php	2f26eda6bcb8a47f2f8ab4768abe5f1ceb178912
 crates/mail-pace-mailer/src/transport/mail_pace_api_transport.rs	symfony/mail-pace-mailer	Transport/MailPaceApiTransport.php	79f5ecf28b2a8977122b9a4824a16600a83d32f3
 crates/mail-pace-mailer/src/transport/mail_pace_smtp_transport.rs	symfony/mail-pace-mailer	Transport/MailPaceSmtpTransport.php	79f5ecf28b2a8977122b9a4824a16600a83d32f3
 crates/mail-pace-mailer/src/transport/mail_pace_transport_factory.rs	symfony/mail-pace-mailer	Transport/MailPaceTransportFactory.php	79f5ecf28b2a8977122b9a4824a16600a83d32f3
