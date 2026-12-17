@@ -22,8 +22,9 @@ pub mod lockable_trait;
 #[cfg(feature = "mongodb")]
 pub mod mongodb;
 pub mod no_lock;
+/// PHP's `\PDO` (feature `pdo`): the workspace's `symfony-php-pdo`.
 #[cfg(feature = "pdo")]
-pub mod pdo;
+pub use symfony_php_pdo as pdo;
 pub mod persisting_store_interface;
 pub mod php;
 #[cfg(feature = "serializer")]

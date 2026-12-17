@@ -404,7 +404,7 @@ Tests/RequestTest.php	RequestTest::testHttpMethodOverrideRespectsAllowedListWith
 Tests/RequestTest.php	RequestTest::testHttpMethodOverrideRespectsAllowedListWithParameter	ported	crates/http-foundation/tests/request_test.rs::testHttpMethodOverrideRespectsAllowedListWithParameter
 Tests/RequestTest.php	RequestTest::testIISRequestUri	ported	crates/http-foundation/tests/request_test.rs::testIISRequestUri
 Tests/RequestTest.php	RequestTest::testInitialize	ported	crates/http-foundation/tests/request_test.rs::testInitialize
-Tests/RequestTest.php	RequestTest::testIntlLocale	pending	
+Tests/RequestTest.php	RequestTest::testIntlLocale	ported	crates/http-foundation/tests/request_test.rs::testIntlLocale
 Tests/RequestTest.php	RequestTest::testIsMethod	ported	crates/http-foundation/tests/request_test.rs::testIsMethod
 Tests/RequestTest.php	RequestTest::testIsNoCache	ported	crates/http-foundation/tests/request_test.rs::testIsNoCache
 Tests/RequestTest.php	RequestTest::testIsXmlHttpRequest	ported	crates/http-foundation/tests/request_test.rs::testIsXmlHttpRequest
@@ -687,30 +687,30 @@ Tests/Session/Storage/Handler/NullSessionHandlerTest.php	NullSessionHandlerTest:
 Tests/Session/Storage/Handler/NullSessionHandlerTest.php	NullSessionHandlerTest::testSaveHandlers	ported	crates/http-foundation/tests/null_session_handler_test.rs::testSaveHandlers
 Tests/Session/Storage/Handler/NullSessionHandlerTest.php	NullSessionHandlerTest::testSession	ported	crates/http-foundation/tests/null_session_handler_test.rs::testSession
 Tests/Session/Storage/Handler/NullSessionHandlerTest.php	NullSessionHandlerTest::testUpdateTimestampWithEmptyDataDestroysSession	ported	crates/http-foundation/tests/null_session_handler_test.rs::testUpdateTimestampWithEmptyDataDestroysSession
-Tests/Session/Storage/Handler/PdoSessionHandlerTest.php	PdoSessionHandlerTest::testCannotBeSerialized	pending	
-Tests/Session/Storage/Handler/PdoSessionHandlerTest.php	PdoSessionHandlerTest::testCannotBeUnserialized	pending	
-Tests/Session/Storage/Handler/PdoSessionHandlerTest.php	PdoSessionHandlerTest::testConfigureSchemaDifferentDatabase	pending	
-Tests/Session/Storage/Handler/PdoSessionHandlerTest.php	PdoSessionHandlerTest::testConfigureSchemaSameDatabase	pending	
-Tests/Session/Storage/Handler/PdoSessionHandlerTest.php	PdoSessionHandlerTest::testConfigureSchemaTableExistsPdo	pending	
-Tests/Session/Storage/Handler/PdoSessionHandlerTest.php	PdoSessionHandlerTest::testCreateTableTwice	pending	
-Tests/Session/Storage/Handler/PdoSessionHandlerTest.php	PdoSessionHandlerTest::testGetConnection	pending	
-Tests/Session/Storage/Handler/PdoSessionHandlerTest.php	PdoSessionHandlerTest::testGetConnectionConnectsIfNeeded	pending	
-Tests/Session/Storage/Handler/PdoSessionHandlerTest.php	PdoSessionHandlerTest::testInexistentTable	pending	
-Tests/Session/Storage/Handler/PdoSessionHandlerTest.php	PdoSessionHandlerTest::testReadConvertsStreamToString	pending	
-Tests/Session/Storage/Handler/PdoSessionHandlerTest.php	PdoSessionHandlerTest::testReadLockedConvertsStreamToString	pending	
-Tests/Session/Storage/Handler/PdoSessionHandlerTest.php	PdoSessionHandlerTest::testReadWriteReadWithNullByte	pending	
-Tests/Session/Storage/Handler/PdoSessionHandlerTest.php	PdoSessionHandlerTest::testReadingRequiresExactlySameId	pending	
-Tests/Session/Storage/Handler/PdoSessionHandlerTest.php	PdoSessionHandlerTest::testSessionDestroy	pending	
-Tests/Session/Storage/Handler/PdoSessionHandlerTest.php	PdoSessionHandlerTest::testSessionGC	pending	
-Tests/Session/Storage/Handler/PdoSessionHandlerTest.php	PdoSessionHandlerTest::testSqlsrvDataBindingUsesStream	pending	
-Tests/Session/Storage/Handler/PdoSessionHandlerTest.php	PdoSessionHandlerTest::testTtl	pending	
-Tests/Session/Storage/Handler/PdoSessionHandlerTest.php	PdoSessionHandlerTest::testUpdateTimestampWithEmptyDataDoesNotReviveExpiredSession	pending	
-Tests/Session/Storage/Handler/PdoSessionHandlerTest.php	PdoSessionHandlerTest::testUrlDsn	pending	
-Tests/Session/Storage/Handler/PdoSessionHandlerTest.php	PdoSessionHandlerTest::testWithLazyDsnConnection	pending	
-Tests/Session/Storage/Handler/PdoSessionHandlerTest.php	PdoSessionHandlerTest::testWithLazySavePathConnection	pending	
-Tests/Session/Storage/Handler/PdoSessionHandlerTest.php	PdoSessionHandlerTest::testWriteDifferentSessionIdThanRead	pending	
-Tests/Session/Storage/Handler/PdoSessionHandlerTest.php	PdoSessionHandlerTest::testWrongPdoErrMode	pending	
-Tests/Session/Storage/Handler/PdoSessionHandlerTest.php	PdoSessionHandlerTest::testWrongUsageStillWorks	pending	
+Tests/Session/Storage/Handler/PdoSessionHandlerTest.php	PdoSessionHandlerTest::testCannotBeSerialized	n/a: serializes the handler; a Rust handler is no PHP object to give to serialize()	
+Tests/Session/Storage/Handler/PdoSessionHandlerTest.php	PdoSessionHandlerTest::testCannotBeUnserialized	n/a: unserializes the handler; a Rust handler is no PHP object to give to unserialize()	
+Tests/Session/Storage/Handler/PdoSessionHandlerTest.php	PdoSessionHandlerTest::testConfigureSchemaDifferentDatabase	ported	crates/http-foundation/tests/pdo_session_handler_test.rs::testConfigureSchemaDifferentDatabase
+Tests/Session/Storage/Handler/PdoSessionHandlerTest.php	PdoSessionHandlerTest::testConfigureSchemaSameDatabase	ported	crates/http-foundation/tests/pdo_session_handler_test.rs::testConfigureSchemaSameDatabase
+Tests/Session/Storage/Handler/PdoSessionHandlerTest.php	PdoSessionHandlerTest::testConfigureSchemaTableExistsPdo	ported	crates/http-foundation/tests/pdo_session_handler_test.rs::testConfigureSchemaTableExistsPdo
+Tests/Session/Storage/Handler/PdoSessionHandlerTest.php	PdoSessionHandlerTest::testCreateTableTwice	ported	crates/http-foundation/tests/pdo_session_handler_test.rs::testCreateTableTwice
+Tests/Session/Storage/Handler/PdoSessionHandlerTest.php	PdoSessionHandlerTest::testGetConnection	ported	crates/http-foundation/tests/pdo_session_handler_test.rs::testGetConnection
+Tests/Session/Storage/Handler/PdoSessionHandlerTest.php	PdoSessionHandlerTest::testGetConnectionConnectsIfNeeded	ported	crates/http-foundation/tests/pdo_session_handler_test.rs::testGetConnectionConnectsIfNeeded
+Tests/Session/Storage/Handler/PdoSessionHandlerTest.php	PdoSessionHandlerTest::testInexistentTable	ported	crates/http-foundation/tests/pdo_session_handler_test.rs::testInexistentTable
+Tests/Session/Storage/Handler/PdoSessionHandlerTest.php	PdoSessionHandlerTest::testReadConvertsStreamToString	ported	crates/http-foundation/tests/pdo_session_handler_test.rs::testReadConvertsStreamToString
+Tests/Session/Storage/Handler/PdoSessionHandlerTest.php	PdoSessionHandlerTest::testReadLockedConvertsStreamToString	ported	crates/http-foundation/tests/pdo_session_handler_test.rs::testReadLockedConvertsStreamToString
+Tests/Session/Storage/Handler/PdoSessionHandlerTest.php	PdoSessionHandlerTest::testReadWriteReadWithNullByte	ported	crates/http-foundation/tests/pdo_session_handler_test.rs::testReadWriteReadWithNullByte
+Tests/Session/Storage/Handler/PdoSessionHandlerTest.php	PdoSessionHandlerTest::testReadingRequiresExactlySameId	ported	crates/http-foundation/tests/pdo_session_handler_test.rs::testReadingRequiresExactlySameId
+Tests/Session/Storage/Handler/PdoSessionHandlerTest.php	PdoSessionHandlerTest::testSessionDestroy	ported	crates/http-foundation/tests/pdo_session_handler_test.rs::testSessionDestroy
+Tests/Session/Storage/Handler/PdoSessionHandlerTest.php	PdoSessionHandlerTest::testSessionGC	ported	crates/http-foundation/tests/pdo_session_handler_test.rs::testSessionGC
+Tests/Session/Storage/Handler/PdoSessionHandlerTest.php	PdoSessionHandlerTest::testSqlsrvDataBindingUsesStream	ported	crates/http-foundation/tests/pdo_session_handler_test.rs::testSqlsrvDataBindingUsesStream
+Tests/Session/Storage/Handler/PdoSessionHandlerTest.php	PdoSessionHandlerTest::testTtl	ported	crates/http-foundation/tests/pdo_session_handler_test.rs::testTtl
+Tests/Session/Storage/Handler/PdoSessionHandlerTest.php	PdoSessionHandlerTest::testUpdateTimestampWithEmptyDataDoesNotReviveExpiredSession	ported	crates/http-foundation/tests/pdo_session_handler_test.rs::testUpdateTimestampWithEmptyDataDoesNotReviveExpiredSession
+Tests/Session/Storage/Handler/PdoSessionHandlerTest.php	PdoSessionHandlerTest::testUrlDsn	ported	crates/http-foundation/tests/pdo_session_handler_test.rs::testUrlDsn
+Tests/Session/Storage/Handler/PdoSessionHandlerTest.php	PdoSessionHandlerTest::testWithLazyDsnConnection	ported	crates/http-foundation/tests/pdo_session_handler_test.rs::testWithLazyDsnConnection
+Tests/Session/Storage/Handler/PdoSessionHandlerTest.php	PdoSessionHandlerTest::testWithLazySavePathConnection	ported	crates/http-foundation/tests/pdo_session_handler_test.rs::testWithLazySavePathConnection
+Tests/Session/Storage/Handler/PdoSessionHandlerTest.php	PdoSessionHandlerTest::testWriteDifferentSessionIdThanRead	ported	crates/http-foundation/tests/pdo_session_handler_test.rs::testWriteDifferentSessionIdThanRead
+Tests/Session/Storage/Handler/PdoSessionHandlerTest.php	PdoSessionHandlerTest::testWrongPdoErrMode	ported	crates/http-foundation/tests/pdo_session_handler_test.rs::testWrongPdoErrMode
+Tests/Session/Storage/Handler/PdoSessionHandlerTest.php	PdoSessionHandlerTest::testWrongUsageStillWorks	ported	crates/http-foundation/tests/pdo_session_handler_test.rs::testWrongUsageStillWorks
 Tests/Session/Storage/Handler/PredisClusterSessionHandlerTest.php	PredisClusterSessionHandlerTest::testCloseSession	pending	
 Tests/Session/Storage/Handler/PredisClusterSessionHandlerTest.php	PredisClusterSessionHandlerTest::testDestroySession	pending	
 Tests/Session/Storage/Handler/PredisClusterSessionHandlerTest.php	PredisClusterSessionHandlerTest::testGcSession	pending	
@@ -779,12 +779,12 @@ Tests/Session/Storage/Handler/RelaySessionHandlerTest.php	RelaySessionHandlerTes
 Tests/Session/Storage/Handler/RelaySessionHandlerTest.php	RelaySessionHandlerTest::testUseSessionGcMaxLifetimeAsTimeToLive	pending	
 Tests/Session/Storage/Handler/RelaySessionHandlerTest.php	RelaySessionHandlerTest::testUseTtlOption	pending	
 Tests/Session/Storage/Handler/RelaySessionHandlerTest.php	RelaySessionHandlerTest::testWriteSession	pending	
-Tests/Session/Storage/Handler/SessionHandlerFactoryTest.php	SessionHandlerFactoryTest::testCreateFileHandler	pending	
-Tests/Session/Storage/Handler/SessionHandlerFactoryTest.php	SessionHandlerFactoryTest::testCreateHandlerWithUnsupportedDsnDoesNotLeakCredentials	pending	
+Tests/Session/Storage/Handler/SessionHandlerFactoryTest.php	SessionHandlerFactoryTest::testCreateFileHandler	ported	crates/http-foundation/tests/session_handler_factory_test.rs::testCreateFileHandler
+Tests/Session/Storage/Handler/SessionHandlerFactoryTest.php	SessionHandlerFactoryTest::testCreateHandlerWithUnsupportedDsnDoesNotLeakCredentials	ported	crates/http-foundation/tests/session_handler_factory_test.rs::testCreateHandlerWithUnsupportedDsnDoesNotLeakCredentials
 Tests/Session/Storage/Handler/SessionHandlerFactoryTest.php	SessionHandlerFactoryTest::testCreateRedisHandlerFromConnectionObject	pending	
 Tests/Session/Storage/Handler/SessionHandlerFactoryTest.php	SessionHandlerFactoryTest::testCreateRedisHandlerFromDsn	pending	
 Tests/Session/Storage/Handler/SessionHandlerFactoryTest.php	SessionHandlerFactoryTest::testCredentialsAreNotExposedInTrace	pending	
-Tests/Session/Storage/Handler/SessionIdInterfaceTest.php	SessionIdInterfaceTest::testHandlersCreateSessionIds	pending	
+Tests/Session/Storage/Handler/SessionIdInterfaceTest.php	SessionIdInterfaceTest::testHandlersCreateSessionIds	ported	crates/http-foundation/tests/session_id_interface_test.rs::testHandlersCreateSessionIds
 Tests/Session/Storage/Handler/StrictSessionHandlerTest.php	StrictSessionHandlerTest::testCloseSession	ported	crates/http-foundation/tests/strict_session_handler_test.rs::testCloseSession
 Tests/Session/Storage/Handler/StrictSessionHandlerTest.php	StrictSessionHandlerTest::testDestroy	ported	crates/http-foundation/tests/strict_session_handler_test.rs::testDestroy
 Tests/Session/Storage/Handler/StrictSessionHandlerTest.php	StrictSessionHandlerTest::testDestroyNewSession	ported	crates/http-foundation/tests/strict_session_handler_test.rs::testDestroyNewSession

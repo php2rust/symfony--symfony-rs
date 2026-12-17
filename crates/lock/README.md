@@ -80,7 +80,9 @@ the key names.
   with or without the `exceptions` option.
 - **PDO.** `PdoStore` takes a `PdoInterface`: the PDO methods the store
   calls (`prepare()`, `exec()`, the error mode, the driver name,
-  `inTransaction()`). The crate's `Pdo` opens `sqlite:` and `pgsql:` DSNs
+  `inTransaction()`). `symfony_lock::pdo` is the workspace's
+  `symfony-php-pdo` crate (shared with http-foundation's
+  `PdoSessionHandler`), whose `Pdo` opens `sqlite:` and `pgsql:` DSNs
   with the Doctrine DBAL port's PDO drivers; other drivers give PDO's
   `could not find driver`.
 - **Advisory lock registry.** PHP keeps the `InMemoryStore` of a

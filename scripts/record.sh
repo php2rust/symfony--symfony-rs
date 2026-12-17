@@ -44,7 +44,6 @@
 #   scripts/record.sh asset-mapper-renderer crates/asset-mapper/tests/data/renderer.json (ImportMapRenderer output)
 #   scripts/record.sh asset-mapper-serialized crates/asset-mapper/tests/data/serialized_assets.json (serialize() of MappedAsset)
 #   scripts/record.sh asset-mapper-downloader crates/asset-mapper/tests/data/downloader.json (installed.php, var_export())
-#   scripts/record.sh asset-mapper-versions crates/asset-mapper/tests/data/versions.json (version_compare())
 #   scripts/record.sh asset-mapper-npm-constraints crates/asset-mapper/tests/data/npm_constraints.json (ImportMapVersionChecker::convertNpmConstraint())
 #   scripts/record.sh asset-mapper-version-problems crates/asset-mapper/tests/data/version_problems.json (importmap:require/update with ImportMapVersionChecker)
 #   scripts/record.sh asset-mapper-commands crates/asset-mapper/tests/data/commands.json (the commands' output)
@@ -635,16 +634,6 @@ asset_mapper_serialized() {
     python -c 'import json,sys; json.load(open(sys.argv[1]))' "$tmp"
     mv "$tmp" "$out"
     echo "MappedAsset serialize() output written to $out"
-}
-
-asset_mapper_versions() {
-    local out=crates/asset-mapper/tests/data/versions.json tmp
-    mkdir -p oracle/out "$(dirname "$out")"
-    tmp=$(mktemp -p oracle/out)
-    oracle oracle/recorders/asset_mapper_versions.php > "$tmp"
-    python -c 'import json,sys; json.load(open(sys.argv[1]))' "$tmp"
-    mv "$tmp" "$out"
-    echo "version_compare() results written to $out"
 }
 
 asset_mapper_npm_constraints() {
@@ -2115,7 +2104,6 @@ case "${1:-}" in
     asset-mapper-renderer) asset_mapper_renderer ;;
     asset-mapper-serialized) asset_mapper_serialized ;;
     asset-mapper-downloader) asset_mapper_downloader ;;
-    asset-mapper-versions) asset_mapper_versions ;;
     asset-mapper-npm-constraints) asset_mapper_npm_constraints ;;
     asset-mapper-version-problems) asset_mapper_version_problems ;;
     asset-mapper-commands) asset_mapper_commands ;;

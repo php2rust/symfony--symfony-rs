@@ -23,6 +23,8 @@ php-value = { workspace = true }
 # PdoStore and DoctrineDbalStore: the Doctrine DBAL port, its connections
 # and its pdo_sqlite and pdo_pgsql drivers (PHP's \PDO).
 php2rust-doctrine-dbal = { workspace = true, optional = true, features = ["pdo_pgsql"] }
+# PdoStore and PostgreSqlStore: PHP's \PDO.
+symfony-php-pdo = { path = "../php-pdo", optional = true }
 # RedisStore: Predis' client, one of the connections it takes.
 predis = { workspace = true, optional = true }
 # RedisStore and MemcachedStore: the error type of symfony/cache's clients.
@@ -50,7 +52,7 @@ console = ["dep:symfony-console"]
 dependency-injection = ["dep:symfony-dependency-injection"]
 # Store/PdoStore.php and Store/PostgreSqlStore.php, on the PDO drivers of
 # the Doctrine DBAL port.
-pdo = ["dep:crc32fast", "dep:php2rust-doctrine-dbal"]
+pdo = ["dep:crc32fast", "dep:php2rust-doctrine-dbal", "dep:symfony-php-pdo"]
 # Store/DoctrineDbalStore.php and Store/DoctrineDbalPostgreSqlStore.php, on
 # the Doctrine DBAL port.
 doctrine-dbal = ["dep:crc32fast", "dep:php2rust-doctrine-dbal"]
