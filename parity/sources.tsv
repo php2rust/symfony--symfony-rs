@@ -2549,6 +2549,7 @@ crates/http-foundation/src/session/storage/handler/abstract_session_handler.rs	s
 crates/http-foundation/src/session/storage/handler/identity_marshaller.rs	symfony/http-foundation	Session/Storage/Handler/IdentityMarshaller.php	30fa3efe6e736b0d06f5331cc6abe813582c0a26
 crates/http-foundation/src/session/storage/handler/marshalling_session_handler.rs	symfony/http-foundation	Session/Storage/Handler/MarshallingSessionHandler.php	30fa3efe6e736b0d06f5331cc6abe813582c0a26
 crates/http-foundation/src/session/storage/handler/migrating_session_handler.rs	symfony/http-foundation	Session/Storage/Handler/MigratingSessionHandler.php	30fa3efe6e736b0d06f5331cc6abe813582c0a26
+crates/http-foundation/src/session/storage/handler/mongo_db_session_handler.rs	symfony/http-foundation	Session/Storage/Handler/MongoDbSessionHandler.php	30fa3efe6e736b0d06f5331cc6abe813582c0a26
 crates/http-foundation/src/session/storage/handler/native_file_session_handler.rs	symfony/http-foundation	Session/Storage/Handler/NativeFileSessionHandler.php	30fa3efe6e736b0d06f5331cc6abe813582c0a26
 crates/http-foundation/src/session/storage/handler/null_session_handler.rs	symfony/http-foundation	Session/Storage/Handler/NullSessionHandler.php	30fa3efe6e736b0d06f5331cc6abe813582c0a26
 crates/http-foundation/src/session/storage/handler/pdo_session_handler.rs	symfony/http-foundation	Session/Storage/Handler/PdoSessionHandler.php	30fa3efe6e736b0d06f5331cc6abe813582c0a26
@@ -2621,6 +2622,7 @@ crates/http-foundation/tests/method_request_matcher_test.rs	symfony/http-foundat
 crates/http-foundation/tests/migrating_session_handler_test.rs	symfony/http-foundation	Tests/Session/Storage/Handler/MigratingSessionHandlerTest.php	30fa3efe6e736b0d06f5331cc6abe813582c0a26
 crates/http-foundation/tests/mock_array_session_storage_test.rs	symfony/http-foundation	Tests/Session/Storage/MockArraySessionStorageTest.php	30fa3efe6e736b0d06f5331cc6abe813582c0a26
 crates/http-foundation/tests/mock_file_session_storage_test.rs	symfony/http-foundation	Tests/Session/Storage/MockFileSessionStorageTest.php	30fa3efe6e736b0d06f5331cc6abe813582c0a26
+crates/http-foundation/tests/mongo_db_session_handler_test.rs	symfony/http-foundation	Tests/Session/Storage/Handler/MongoDbSessionHandlerTest.php	30fa3efe6e736b0d06f5331cc6abe813582c0a26
 crates/http-foundation/tests/native_file_session_handler_test.rs	symfony/http-foundation	Tests/Session/Storage/Handler/NativeFileSessionHandlerTest.php	30fa3efe6e736b0d06f5331cc6abe813582c0a26
 crates/http-foundation/tests/native_session/mod.rs	symfony/http-foundation	Tests/Session/Storage/NativeSessionStorageTest.php	30fa3efe6e736b0d06f5331cc6abe813582c0a26
 crates/http-foundation/tests/native_session_storage_test.rs	symfony/http-foundation	Tests/Session/Storage/NativeSessionStorageTest.php	30fa3efe6e736b0d06f5331cc6abe813582c0a26

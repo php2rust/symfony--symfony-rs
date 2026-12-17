@@ -52,6 +52,7 @@ mod method_request_matcher_test;
 mod migrating_session_handler_test;
 mod mock_array_session_storage_test;
 mod mock_file_session_storage_test;
+mod mongo_db_session_handler_test;
 mod native_file_session_handler_test;
 mod native_session_recorded;
 mod native_session_storage_test;

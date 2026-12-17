@@ -22,11 +22,15 @@ intl = ["dep:php-intl"]
 # Session/Storage/Handler/PdoSessionHandler.php: PHP's \PDO (symfony-php-pdo)
 # and the table of configureSchema() (the Doctrine DBAL port).
 pdo = ["dep:php2rust-doctrine-dbal", "dep:symfony-php-pdo"]
+# Session/Storage/Handler/MongoDbSessionHandler.php: ext-mongodb's Manager
+# (symfony-php-mongodb).
+mongodb = ["dep:symfony-php-mongodb"]
 
 [dependencies]
 symfony-rate-limiter = { path = "../rate-limiter", optional = true }
 php2rust-doctrine-dbal = { workspace = true, optional = true }
 php-intl = { workspace = true, optional = true }
+symfony-php-mongodb = { path = "../php-mongodb", optional = true }
 symfony-php-pdo = { path = "../php-pdo", optional = true }
 axum = "0.8.9"
 getrandom = "0.4.3"
@@ -46,8 +50,9 @@ twox-hash = { version = "2.1.5", default-features = false, features = ["xxhash3_
 [dev-dependencies]
 php-intl = { workspace = true }
 php2rust-doctrine-dbal = { workspace = true }
+symfony-php-mongodb = { path = "../php-mongodb" }
 symfony-php-pdo = { path = "../php-pdo" }
-symfony-http-foundation = { path = ".", features = ["intl", "pdo", "rate-limiter"] }
+symfony-http-foundation = { path = ".", features = ["intl", "mongodb", "pdo", "rate-limiter"] }
 php2rust-test-support = { workspace = true }
 php-value = { workspace = true, features = ["vectors"] }
 php-date = { workspace = true }

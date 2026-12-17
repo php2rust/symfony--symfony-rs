@@ -1,0 +1,10 @@
+[package]
+name = "symfony-php-mongodb"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+description = "ext-mongodb's MongoDB\\Driver\\Manager over MongoDB's wire protocol, for the Symfony ports"
+
+[lints]
+workspace = true

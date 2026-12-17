@@ -38,7 +38,7 @@ use symfony_php_pdo::{
 use super::abstract_session_handler::{AbstractSessionHandler, Backend};
 use super::{
     HandlerResult, SessionHandlerInterface, SessionIdInterface,
-    SessionUpdateTimestampHandlerInterface,
+    SessionUpdateTimestampHandlerInterface, max_lifetime,
 };
 use crate::exception::{Class, Error};
 use crate::php_session::ini_get;
@@ -56,32 +56,7 @@ pub const LOCK_ADVISORY: i64 = 1;
 /// (the default).
 pub const LOCK_TRANSACTIONAL: i64 = 2;
 
-/// The `ttl` option: seconds, or a `\Closure` that returns them.
-#[derive(Clone)]
-pub enum Ttl {
-    /// An `int`.
-    Seconds(i64),
-    /// A `\Closure`, called at each write.
-    Callback(Arc<dyn Fn() -> i64 + Send + Sync>),
-}
-
-impl fmt::Debug for Ttl {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        match self {
-            Self::Seconds(seconds) => f.debug_tuple("Seconds").field(seconds).finish(),
-            Self::Callback(_) => f.write_str("Callback(..)"),
-        }
-    }
-}
-
-impl Ttl {
-    fn seconds(&self) -> i64 {
-        match self {
-            Self::Seconds(seconds) => *seconds,
-            Self::Callback(callback) => callback(),
-        }
-    }
-}
+pub use super::Ttl;
 
 /// The `$options` of the constructor.
 #[derive(Debug, Clone)]
@@ -247,18 +222,6 @@ fn dbal_error(error: php2rust_doctrine_dbal::Exception) -> Throwable {
 
 fn bytes(value: &[u8]) -> Value {
     Value::String(PhpString::from(value))
-}
-
-/// `(int) ($ttl ?? ini_get('session.gc_maxlifetime'))`.
-fn max_lifetime(ttl: Option<&Ttl>) -> i64 {
-    ttl.map_or_else(
-        || {
-            php_value::numeric::int_cast(&Value::String(
-                ini_get("gc_maxlifetime").unwrap_or_default(),
-            ))
-        },
-        Ttl::seconds,
-    )
 }
 
 /// `PHP 8.6 calls updateTimestamp() instead of write() for a session that
