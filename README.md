@@ -58,6 +58,7 @@ included, with 0 failed and 3 ignored (December 8, 2026, after
 | [`symfony-semaphore`](crates/semaphore/README.md) | `symfony/semaphore` | `Key` (limit and weight), `Semaphore` and `SemaphoreFactory`, the Redis store (upstream's Lua scripts over symfony/cache's Redis clients and Predis), `LockStore` (a semaphore made of symfony/lock locks, feature `lock`), `StoreFactory`, `SemaphoreKeyNormalizer` (feature `serializer`) |
 | [`symfony-remote-event`](crates/remote-event/README.md) | `symfony/remote-event` | `RemoteEvent` and its mailer and SMS events, `ConsumerInterface`, `PayloadConverterInterface`, `ConsumeRemoteEventMessage` and `ConsumeRemoteEventHandler` (a bus handler that finds the consumer of the event type in a container) |
 | [`symfony-webhook`](crates/webhook/README.md) | `symfony/webhook` | Receiving webhooks (`RequestParser` with HMAC signatures, `AbstractRequestParser`, `WebhookController`, which dispatches `ConsumeRemoteEventMessage`s) and sending them (`Transport`, the header, signature and JSON body configurators, `SendWebhookHandler`); the request parser test case helper |
+| [`symfony-redis-messenger`](crates/redis-messenger/README.md) | `symfony/redis-messenger` | The Redis Streams transport of symfony/messenger (`Connection` with delayed messages, claims of abandoned messages, Sentinel and cluster DSNs; `RedisTransport`, its receiver, sender and factory) on symfony-cache's Redis client |
 | [`symfony-psr-http-message-bridge`](crates/psr-http-message-bridge/README.md) | `symfony/psr-http-message-bridge` | `PsrHttpFactory` (HttpFoundation requests and responses to PSR-7 ones, over nyholm/psr7 or other PSR-17 factories), `HttpFoundationFactory` (PSR-7 to HttpFoundation, with the bridge's `UploadedFile`), `PsrServerRequestResolver` and `PsrResponseListener` (feature `http-kernel`) |
 | [`symfony-config`](crates/config/README.md) | `symfony/config` | Definition, Builder, dumpers, XmlUtils, loaders, resources, ConfigCache |
 | `symfony-console` | `symfony/console` | The Yaml and Dotenv commands use the [workspace Console crate](crates/console) |
@@ -314,6 +315,7 @@ percentage; later changes are authoritative in `parity/`):
 | symfony/property-info | 143 | 139 | 0 | 4 |
 | symfony/psr-http-message-bridge | 38 | 37 | 1 | 0 |
 | symfony/rate-limiter | 139 | 139 | 0 | 0 |
+| symfony/redis-messenger | 162 | 133 | 0 | 29 |
 | symfony/remote-event | 1 | 1 | 0 | 0 |
 | symfony/routing | 896 | 893 | 3 | 0 |
 | symfony/runtime | 19 | 19 | 0 | 0 |
@@ -341,7 +343,7 @@ percentage; later changes are authoritative in `parity/`):
 | symfony/webhook | 12 | 12 | 0 | 0 |
 | symfony/workflow | 161 | 161 | 0 | 0 |
 | symfony/yaml | 342 | 341 | 1 | 0 |
-| **Total** | **24,997** | **23,978** | **790** | **229** |
+| **Total** | **25,159** | **24,111** | **790** | **258** |
 
 The packages that moved to their own php2rust repositories keep their test
 manifests there. Snapshot of those manifests, December 10, 2026 (each
