@@ -152,6 +152,7 @@ symfony/sweego-mailer	v8.1.12	0dc21941d8f4c942fc29b731027e2c9bd599f5d0	https://g
 symfony/sweego-notifier	v8.1.7	7c3b80bd508fe4ca3aadc5f6f634f134a49e00a5	https://github.com/symfony/sweego-notifier.git
 symfony/telegram-notifier	v8.1.14	d9ad3259b94db166cdd45838c3ca8d1f1dd4d453	https://github.com/symfony/telegram-notifier.git
 symfony/telnyx-notifier	v8.1.0	5e813bbea1a115db5deb63fea3074588985cb9e1	https://github.com/symfony/telnyx-notifier.git
+symfony/termii-notifier	v8.1.0	dbf1412967300e49381376b1bc7044d222878e18	https://github.com/symfony/termii-notifier.git
 symfony/translation	v8.1.5	d9e1caba0d6b6f9a26710af8a2f88d37f001215a	https://github.com/symfony/translation.git
 symfony/translation-contracts	v3.7.1	ccb206b98faccc511ebae8e5fad50f2dc0b30621	https://github.com/symfony/translation-contracts.git
 symfony/twig-bridge	v8.1.10	934f61e24587a2028ea920b651257faf293ccb11	https://github.com/symfony/twig-bridge.git

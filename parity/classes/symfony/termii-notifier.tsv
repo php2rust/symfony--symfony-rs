@@ -1,0 +1,4 @@
+# symfony/termii-notifier at dbf1412967300e49381376b1bc7044d222878e18: upstream file	classes	code lines	status	rust files
+TermiiOptions.php	TermiiOptions	35	ported	crates/termii-notifier/src/termii_options.rs
+TermiiTransport.php	TermiiTransport	70	ported	crates/termii-notifier/src/termii_transport.rs
+TermiiTransportFactory.php	TermiiTransportFactory	25	ported	crates/termii-notifier/src/termii_transport_factory.rs
