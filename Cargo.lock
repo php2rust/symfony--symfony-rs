@@ -8296,6 +8296,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "symfony-zulip-notifier"
+version = "0.1.0"
+dependencies = [
+ "php2rust-value",
+ "rstest",
+ "symfony-event-dispatcher-contracts",
+ "symfony-http-client",
+ "symfony-notifier",
+]
+
+[[package]]
 name = "syn"
 version = "2.0.119"
 source = "registry+https://github.com/rust-lang/crates.io-index"

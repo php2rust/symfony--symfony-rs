@@ -1,0 +1,4 @@
+# symfony/zulip-notifier at 5a8935f594b95cd3c5d77b2a3085aca638946e8d: upstream file	classes	code lines	status	rust files
+ZulipOptions.php	ZulipOptions	26	ported	crates/zulip-notifier/src/zulip_options.rs
+ZulipTransport.php	ZulipTransport	67	ported	crates/zulip-notifier/src/zulip_transport.rs
+ZulipTransportFactory.php	ZulipTransportFactory	24	ported	crates/zulip-notifier/src/zulip_transport_factory.rs
