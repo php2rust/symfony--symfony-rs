@@ -1,0 +1,44 @@
+[package]
+name = "symfony-web-profiler-bundle"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+description = "Port of symfony/web-profiler-bundle (the web debug toolbar and the profiler pages)"
+# The integration tests build as one binary (tests/main.rs).
+autotests = false
+
+[[test]]
+name = "integration"
+path = "tests/main.rs"
+
+[lib]
+# Compiled templates name the bundle's functions `::symfony_web_profiler_bundle::`.
+name = "symfony_web_profiler_bundle"
+
+[dependencies]
+# NonceGenerator: random_bytes().
+getrandom = "0.4.3"
+php-value = { workspace = true }
+twig = { workspace = true }
+symfony-event-dispatcher = { path = "../event-dispatcher" }
+symfony-error-handler = { path = "../error-handler" }
+# preg_replace() in CodeExtension.
+php-pcre = { workspace = true }
+symfony-http-foundation = { path = "../http-foundation" }
+symfony-http-kernel = { path = "../http-kernel" }
+# `attribute`: token_get_all() for highlight_string().
+symfony-routing = { path = "../routing", features = ["attribute"] }
+# The `twig` environment the listener and controllers render with.
+symfony-twig-bridge = { path = "../twig-bridge" }
+
+[build-dependencies]
+# Compiles the templates of the CodeExtension tests.
+twig = { workspace = true }
+serde_json = "1.0.154"
+
+[dev-dependencies]
+rstest = "0.26.1"
+
+[lints]
+workspace = true

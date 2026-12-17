@@ -1,0 +1,16 @@
+//! The integration tests, as one binary.
+//!
+//! Upstream: none
+
+#![allow(
+    non_snake_case,
+    clippy::unwrap_used,
+    clippy::expect_used,
+    reason = "tests keep upstream's PHPUnit names and fail by panicking"
+)]
+
+mod code_extension_test;
+mod content_security_policy_handler_test;
+mod support;
+mod web_debug_toolbar_listener_test;
+mod web_debug_toolbar_streamed_response_listener_test;

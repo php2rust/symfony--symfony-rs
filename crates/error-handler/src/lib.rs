@@ -18,7 +18,7 @@ struct ReadmeExample;
 
 pub mod error_renderer;
 pub mod exception;
-mod php;
+pub mod php;
 pub mod throwable;
 
 pub use error_renderer::ErrorRendererInterface;

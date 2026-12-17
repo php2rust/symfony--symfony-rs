@@ -5875,6 +5875,15 @@ crates/web-link/tests/generic_link_provider_test.rs	symfony/web-link	Tests/Gener
 crates/web-link/tests/http_header_parser_test.rs	symfony/web-link	Tests/HttpHeaderParserTest.php	87ca04297acf837a1de25d3f6c31b9551235dcbd
 crates/web-link/tests/http_header_serializer_test.rs	symfony/web-link	Tests/HttpHeaderSerializerTest.php	87ca04297acf837a1de25d3f6c31b9551235dcbd
 crates/web-link/tests/link_test.rs	symfony/web-link	Tests/LinkTest.php	87ca04297acf837a1de25d3f6c31b9551235dcbd
+crates/web-profiler-bundle/src/csp/content_security_policy_handler.rs	symfony/web-profiler-bundle	Csp/ContentSecurityPolicyHandler.php	481a6d4b0b6bce7e83573576abcf01d9674cd934
+crates/web-profiler-bundle/src/csp/nonce_generator.rs	symfony/web-profiler-bundle	Csp/NonceGenerator.php	481a6d4b0b6bce7e83573576abcf01d9674cd934
+crates/web-profiler-bundle/src/event_listener/web_debug_toolbar_listener.rs	symfony/web-profiler-bundle	EventListener/WebDebugToolbarListener.php	481a6d4b0b6bce7e83573576abcf01d9674cd934
+crates/web-profiler-bundle/src/profiler/code_extension.rs	symfony/web-profiler-bundle	Profiler/CodeExtension.php	481a6d4b0b6bce7e83573576abcf01d9674cd934
+crates/web-profiler-bundle/src/profiler/code_extension/definition.rs	symfony/web-profiler-bundle	Profiler/CodeExtension.php	481a6d4b0b6bce7e83573576abcf01d9674cd934
+crates/web-profiler-bundle/tests/code_extension_test.rs	symfony/web-profiler-bundle	Tests/Profiler/CodeExtensionTest.php	481a6d4b0b6bce7e83573576abcf01d9674cd934
+crates/web-profiler-bundle/tests/content_security_policy_handler_test.rs	symfony/web-profiler-bundle	Tests/Csp/ContentSecurityPolicyHandlerTest.php	481a6d4b0b6bce7e83573576abcf01d9674cd934
+crates/web-profiler-bundle/tests/web_debug_toolbar_listener_test.rs	symfony/web-profiler-bundle	Tests/EventListener/WebDebugToolbarListenerTest.php	481a6d4b0b6bce7e83573576abcf01d9674cd934
+crates/web-profiler-bundle/tests/web_debug_toolbar_streamed_response_listener_test.rs	symfony/web-profiler-bundle	Tests/EventListener/WebDebugToolbarStreamedResponseListenerTest.php	481a6d4b0b6bce7e83573576abcf01d9674cd934
 crates/workflow/src/arc.rs	symfony/workflow	Arc.php	cac1ee8e28edb771d63a913e1d73b5145c0f7795
 crates/workflow/src/attribute.rs	symfony/workflow	Attribute/AsAnnounceListener.php	cac1ee8e28edb771d63a913e1d73b5145c0f7795
 crates/workflow/src/command/workflow_dump_command.rs	symfony/workflow	Command/WorkflowDumpCommand.php	cac1ee8e28edb771d63a913e1d73b5145c0f7795

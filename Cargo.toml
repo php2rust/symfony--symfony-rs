@@ -25,6 +25,7 @@ members = [
     "crates/console-dependency-injection",
     "crates/framework-bundle",
     "crates/twig-bundle",
+    "crates/web-profiler-bundle",
     "crates/twig-bridge",
     "crates/deprecation-contracts",
     "crates/yaml",
