@@ -136,6 +136,7 @@ symfony/sevenio-notifier	v8.1.10	d9594e8cfecf45e71b4812b0bb772b782de1e66e	https:
 symfony/simple-textin-notifier	v8.1.0	d8c5f7817960e649168bd2920a8bb863fe290614	https://github.com/symfony/simple-textin-notifier.git
 symfony/sinch-notifier	v8.1.0	a2e64e6f605963e46ba1d12d893df7a3bb2889c1	https://github.com/symfony/sinch-notifier.git
 symfony/sipgate-notifier	v8.1.0	ac2bbd1b0f7cb2e25568ebe82a0f0218b66f916e	https://github.com/symfony/sipgate-notifier.git
+symfony/slack-notifier	v8.1.0	68b60cf029c53cf33691e439eaa33511fcbe56e8	https://github.com/symfony/slack-notifier.git
 symfony/stopwatch	v8.1.0	21c07b026905d596e8379caeb115d87aa479499d	https://github.com/symfony/stopwatch.git
 symfony/string	v8.1.10	6c6110979c0150393bbb336170e286d51ab4d76c	https://github.com/symfony/string.git
 symfony/sweego-mailer	v8.1.12	0dc21941d8f4c942fc29b731027e2c9bd599f5d0	https://github.com/symfony/sweego-mailer.git

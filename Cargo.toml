@@ -45,6 +45,7 @@ members = [
     "crates/google-mailer",
     "crates/scaleway-mailer",
     "crates/notifier",
+    "crates/slack-notifier",
     "crates/sipgate-notifier",
     "crates/sinch-notifier",
     "crates/simple-textin-notifier",
