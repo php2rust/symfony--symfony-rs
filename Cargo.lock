@@ -4372,7 +4372,6 @@ name = "symfony-dom-crawler"
 version = "0.1.0"
 dependencies = [
  "encoding_rs",
- "html5ever",
  "php-dom-xpath",
  "php2rust-dom",
  "php2rust-dom-html",
@@ -4381,6 +4380,7 @@ dependencies = [
  "serde_json",
  "symfony-css-selector",
  "symfony-filesystem",
+ "symfony-php-html5",
 ]
 
 [[package]]
@@ -4401,7 +4401,10 @@ dependencies = [
  "php2rust-regex",
  "php2rust-symfony-console",
  "php2rust-value",
+ "psr-log 0.1.0 (git+https://github.com/php2rust/php-fig--log-rs?rev=c57d971657cf942ac05d0a09cc379371640c5c9c)",
+ "rstest",
  "serde_json",
+ "symfony-filesystem",
  "symfony-http-foundation",
  "symfony-var-dumper",
 ]
@@ -4553,6 +4556,18 @@ dependencies = [
  "symfony-workflow",
  "symfony-yaml",
  "twox-hash",
+]
+
+[[package]]
+name = "symfony-html-sanitizer"
+version = "0.1.0"
+dependencies = [
+ "idna",
+ "indexmap",
+ "regex",
+ "rstest",
+ "serde_json",
+ "symfony-php-html5",
 ]
 
 [[package]]
@@ -4916,6 +4931,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "symfony-php-html5"
+version = "0.1.0"
+dependencies = [
+ "html5ever",
+]
+
+[[package]]
 name = "symfony-php-mongodb"
 version = "0.1.0"
 
@@ -5002,7 +5024,11 @@ version = "0.1.0"
 dependencies = [
  "axum",
  "http-body",
+ "php2rust-symfony-console",
  "php2rust-value",
+ "rstest",
+ "symfony-dotenv",
+ "symfony-error-handler",
  "symfony-event-dispatcher",
  "symfony-http-foundation",
  "symfony-http-kernel",

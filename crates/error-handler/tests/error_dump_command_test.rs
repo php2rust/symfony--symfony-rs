@@ -1,0 +1,147 @@
+//! Port of Symfony\Component\ErrorHandler\Tests\Command\ErrorDumpCommandTest.php.
+//!
+//! Upstream adds the command to `FrameworkBundle`'s `Application` over a
+//! kernel stub, which the command never reads; here it is added to
+//! Console's `Application`. The temporary directory is one per test (the
+//! tests run in parallel), and the stub renderer is a struct.
+//!
+//! Upstream: symfony/error-handler Tests/Command/ErrorDumpCommandTest.php
+
+use std::path::{Path, PathBuf};
+use std::sync::Arc;
+
+use php_value::{PhpArray, PhpString, Value};
+use rstest::{fixture, rstest};
+use symfony_console::application::Application;
+use symfony_console::tester::command_tester::{CommandTester, ExecuteOptions};
+use symfony_error_handler::command::error_dump_command::{
+    EntrypointLookupInterface, ErrorDumpCommand,
+};
+use symfony_error_handler::exception::flatten_exception::FlattenException;
+use symfony_error_handler::throwable::Throwable;
+use symfony_error_handler::{Error, ErrorRendererInterface};
+use symfony_filesystem::Filesystem;
+
+/// The stub renderer: `<html><body>Error <code></body></html>`.
+struct StubRenderer;
+
+impl ErrorRendererInterface for StubRenderer {
+    fn render(&self, exception: &dyn Throwable) -> Result<FlattenException, Error> {
+        let status_code = exception.http_status().map_or(500, |(code, _)| code);
+        let mut flattened =
+            FlattenException::create_from_throwable(exception, None, PhpArray::new());
+        flattened.set_as_string(Some(PhpString::from(format!(
+            "<html><body>Error {status_code}</body></html>"
+        ))));
+        Ok(flattened)
+    }
+}
+
+/// The stub `EntrypointLookupInterface`.
+struct StubEntrypointLookup;
+
+impl EntrypointLookupInterface for StubEntrypointLookup {
+    fn reset(&self) {}
+}
+
+/// `setUp()`: `sys_get_temp_dir().'/error_pages'`, removed.
+#[fixture]
+fn tmp_dir() -> PathBuf {
+    let dir = std::env::temp_dir().join(format!(
+        "error_pages_{}_{}",
+        std::process::id(),
+        format!("{:?}", std::thread::current().id()).replace(['(', ')'], "")
+    ));
+    let _ = std::fs::remove_dir_all(&dir);
+    dir
+}
+
+fn command_tester() -> CommandTester {
+    let mut application = Application::new("UNKNOWN", "UNKNOWN");
+    application
+        .add_command(
+            ErrorDumpCommand::command(
+                Filesystem::new(),
+                Arc::new(StubRenderer),
+                Some(Arc::new(StubEntrypointLookup)),
+            )
+            .unwrap(),
+        )
+        .unwrap();
+    CommandTester::new(application.find("error:dump").unwrap())
+}
+
+fn input(path: &Path, extra: &[(&str, Value)]) -> PhpArray {
+    let mut input = PhpArray::new();
+    input.insert("path", Value::from(path.to_str().unwrap()));
+    for (key, value) in extra {
+        input.insert(*key, value.clone());
+    }
+    input
+}
+
+fn page(dir: &Path, name: &str) -> PathBuf {
+    dir.join(name)
+}
+
+#[rstest]
+fn testDumpPages(tmp_dir: PathBuf) {
+    let mut tester = command_tester();
+    tester
+        .execute(input(&tmp_dir, &[]), ExecuteOptions::default())
+        .unwrap();
+
+    assert!(page(&tmp_dir, "404.html").exists());
+    assert!(
+        std::fs::read_to_string(page(&tmp_dir, "404.html"))
+            .unwrap()
+            .contains("Error 404")
+    );
+    std::fs::remove_dir_all(&tmp_dir).unwrap();
+}
+
+#[rstest]
+fn testDumpPagesOnlyForGivenStatusCodes(tmp_dir: PathBuf) {
+    std::fs::create_dir_all(&tmp_dir).unwrap();
+    std::fs::write(page(&tmp_dir, "test.html"), b"").unwrap();
+
+    let mut codes = PhpArray::new();
+    codes.push(Value::from("400")).unwrap();
+    codes.push(Value::from("500")).unwrap();
+    let mut tester = command_tester();
+    tester
+        .execute(
+            input(&tmp_dir, &[("status-codes", Value::Array(codes))]),
+            ExecuteOptions::default(),
+        )
+        .unwrap();
+
+    assert!(page(&tmp_dir, "test.html").exists());
+    assert!(!page(&tmp_dir, "404.html").exists());
+
+    assert!(page(&tmp_dir, "400.html").exists());
+    assert!(
+        std::fs::read_to_string(page(&tmp_dir, "400.html"))
+            .unwrap()
+            .contains("Error 400")
+    );
+    std::fs::remove_dir_all(&tmp_dir).unwrap();
+}
+
+#[rstest]
+fn testForceRemovalPages(tmp_dir: PathBuf) {
+    std::fs::create_dir_all(&tmp_dir).unwrap();
+    std::fs::write(page(&tmp_dir, "test.html"), b"").unwrap();
+
+    let mut tester = command_tester();
+    tester
+        .execute(
+            input(&tmp_dir, &[("--force", Value::Bool(true))]),
+            ExecuteOptions::default(),
+        )
+        .unwrap();
+
+    assert!(!page(&tmp_dir, "test.html").exists());
+    assert!(page(&tmp_dir, "404.html").exists());
+    std::fs::remove_dir_all(&tmp_dir).unwrap();
+}

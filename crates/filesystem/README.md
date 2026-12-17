@@ -1,8 +1,8 @@
 # Symfony Filesystem
 
-Private workspace crate: a port of the part of `symfony/filesystem`
-v8.1.9 (`43d109c8`), as installed by symfony/demo, that Config's caches
-use, and the link and mirror methods `assets:install` uses. MIT; Symfony source and tests copyright Fabien Potencier. No PHP
+Private workspace crate: a port of `symfony/filesystem` v8.1.9
+(`43d109c8`), as installed by symfony/demo: `Filesystem` and `Path` on
+local paths and `file://` URLs. MIT; Symfony source and tests copyright Fabien Potencier. No PHP
 source code is used: the PHP built-ins (`src/php.rs`) are written from
 documentation and PHP's recorded answers. Unofficial, not affiliated with
 or endorsed by Symfony or PHP.
@@ -23,7 +23,9 @@ let _ = Filesystem::new();
 | `Path::join()` (empty parts skipped, a part after `scheme://` keeps its slashes) and `makeRelative()` (a relative path against the root loses its leading `./` and `../` segments only; upstream's messages for an absolute path against a relative base and for different roots) | `Path.php` | PathTest's testJoin, testJoinVarArgs, testMakeRelative and its three failure tests |
 | `copy()` of local files: FileNotFoundException for a missing origin, the target directory created, no copy over a target as new (whole seconds) unless forced, the source's mode masked by the umask and its modification time kept, upstream's IOException messages with PHP's warnings; `remove()` of files, links and directories (recursively, through a hidden temporary name beside a directory), missing paths ignored, "Failed to remove file" with PHP's warning | `Filesystem.php`, `Exception/FileNotFoundException.php` | FilesystemTest's testCopy* (9 of 10: a URL origin is refused, not copied) and testRemove* (5 of 8: those needing `symlink()`/`link()` wait for them) |
 | `exists()`, `symlink()` (an existing link to the same target kept, another replaced, parent directories made), `hardlink()` (one or more targets; a target with the origin's inode kept), `makePathRelative()` (`.` and `..` resolved, a file without trailing slash, drive letters), `mirror()` (default walk in the system's listing order with directories listed when entered, a custom path iterator, `delete`, `override`, `follow_symlinks`, the deprecated `copy_on_windows`, links copied as links, the target inside the origin skipped) | `Filesystem.php` | FilesystemTest's testSymlink* (4), testLink* (5), testMakePathRelative* (4, 31 provider rows) and testMirror* (13) |
-| Exceptions: IOException (with `getPath()`), InvalidArgumentException, RuntimeException | `Exception/*.php` | the tests above |
+| `mkdir()` and `touch()` of several paths (`mkdir_all`, `touch` with a list or an iterator; a missing file created, `time` and `atime`), `chmod()` recursively, `chown()` and `chgrp()` by name or id (`lchown()`/`lchgrp()` on links, recursive; names from `/etc/passwd` and `/etc/group`), `rename()` (a directory that cannot be renamed is mirrored and removed), `readlink($path, true)`, `appendToFile()` (links followed, `LOCK_EX`), stream content as any `Read` (`dump_file_from`, `append_to_file_from`), `tempnam()` with a suffix or on another wrapper (`fopen($name, 'x+')`: `php://temp`, `http://` and `compress.zlib://` as PHP answers) | `Filesystem.php` | FilesystemTest's remaining tests (66 more); PHP's warnings checked with `php -r` |
+| `Path::getDirectory()`, `getFilenameWithoutExtension()`, `getExtension()` (`mb_strtolower()` for UTF-8), `hasExtension()`, `changeExtension()`, `isLocal()`, `getLongestCommonBasePath()`, `isBasePath()` | `Path.php` | PathTest's tests of them (the `/` rows) |
+| Exceptions: IOException (with `getPath()`), FileNotFoundException's generated messages, InvalidArgumentException, RuntimeException | `Exception/*.php` | ExceptionTest and the tests above |
 
 ## Rust shape
 
@@ -46,18 +48,23 @@ let _ = Filesystem::new();
 - Missing files and paths through a file (`a.txt/x`) read as "No such
   file or directory" on every host, as the pinned PHP tests expect.
   Other failure reasons retain the host's native error text.
-- Content is a string; a stream resource has no counterpart.
+- Content is a string, or any `std::io::Read` where upstream takes a
+  stream resource (its remaining bytes are written).
+- `tempnam()` with a suffix or on another wrapper creates the file
+  with mode 0600 where upstream sets `umask(0o077)` around `fopen()`;
+  the process umask is never changed.
+- Owner and group names are read from `/etc/passwd` and `/etc/group`
+  (the C library's local files); other name services are not asked.
 - Refused with `Class::Unsupported`: stream wrappers other than `file://`
-  (`compress.zlib://`, `gs://`, user wrappers) and renaming a directory
-  (upstream's `mirror()` fallback).
+  (`compress.zlib://`, `gs://`, user wrappers) outside `tempnam()`, and
+  `phar://`, `glob://`, `data:` and `zip://` in it.
 
-## Not ported yet
+## Not ported
 
-`copy()`, `exists()`, `touch()`, `remove()`, `chown()`, `chgrp()`,
-`symlink()`, `hardlink()`, `mirror()`, `makePathRelative()`,
-`isAbsolutePath()`, `appendToFile()`, `tempnam()` with a suffix or another
-stream wrapper, the rest of Path, and ExceptionTest: 130 upstream tests
-pending in `parity/symfony/filesystem.tsv`.
+Five FilesystemTest tests are `n/a` in `parity/symfony/filesystem.tsv`:
+copying from an `http://` URL (no HTTP stream wrapper), `tempnam()` on a
+PHP userland stream wrapper (`stream_wrapper_register()`) and on
+`phar://`, and two Windows-only tests.
 
 Vectors: `scripts/record.sh config-cache` records the Filesystem calls
 with Config's caches (`crates/config/tests/data/cache.json`, replayed by
