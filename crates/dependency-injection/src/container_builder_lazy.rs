@@ -6,15 +6,14 @@
 //! the kernel holds. `service_container` (`$this` as a service) is that
 //! shared builder too.
 //!
-//! Each run of the generator resolves with its own inline services
-//! (upstream shares those of the call that created the generator). The
-//! builder is locked for each value: one resolved while the builder is
-//! creating a service (a constructor iterating its argument) is refused
-//! with a `LogicException`, where a `Mutex` would deadlock.
+//! Each run of the generator resolves with the inline services of the
+//! call that created it (`use (&$inlineServices)`). The builder is
+//! locked for each value; while it creates a service, the value is
+//! resolved through the builder parked by that creation (`park`).
 //!
 //! Upstream: symfony/dependency-injection ContainerBuilder.php
 
-use std::sync::{Arc, Mutex, MutexGuard, TryLockError, Weak};
+use std::sync::{Arc, Mutex, TryLockError, Weak};
 
 use php_value::array::Key;
 use php_value::{PhpArray, Value};
@@ -27,17 +26,27 @@ use crate::exception::{Error, Result};
 use crate::reference::Reference;
 use crate::service_locator::{ArgumentFactory, ServiceLocator};
 
-/// The shared builder, locked.
-pub(super) fn lock(
+/// `f` on the shared builder: the one parked on this thread while it
+/// creates a service ([`super::park`]), else the builder locked.
+pub(super) fn with_locked<R>(
     builder: &Arc<Mutex<ContainerBuilder>>,
-) -> Result<MutexGuard<'_, ContainerBuilder>> {
+    f: impl FnOnce(&mut ContainerBuilder) -> Result<R>,
+) -> Result<R> {
+    let f = match super::park::with_parked(builder, f) {
+        Ok(result) => return result,
+        Err(f) => f,
+    };
     match builder.try_lock() {
-        Ok(guard) => Ok(guard),
-        Err(TryLockError::Poisoned(poisoned)) => Ok(poisoned.into_inner()),
-        Err(TryLockError::WouldBlock) => Err(Error::logic(
-            "Resolving a service of an iterator or a service locator while the container builder is busy (inside the creation of a service) is not supported by this build-time port.",
-        )),
+        Ok(mut guard) => f(&mut guard),
+        Err(TryLockError::Poisoned(poisoned)) => f(&mut poisoned.into_inner()),
+        Err(TryLockError::WouldBlock) => Err(busy()),
     }
+}
+
+fn busy() -> Error {
+    Error::logic(
+        "Resolving a service of an iterator or a service locator while the container builder is busy (inside the creation of a service) is not supported by this build-time port.",
+    )
 }
 
 pub(super) fn upgrade(
@@ -90,15 +99,17 @@ impl Run {
             return Ok(None);
         }
         let builder = upgrade(&self.builder)?;
-        let mut builder = lock(&builder)?;
-        for (key, value) in self.values.by_ref() {
-            if skipped(&mut builder, &value, &mut self.inline)? {
-                continue;
+        let (values, inline) = (&mut self.values, &mut self.inline);
+        with_locked(&builder, |builder| {
+            for (key, value) in values.by_ref() {
+                if skipped(builder, &value, inline)? {
+                    continue;
+                }
+                let resolved = builder.do_resolve_services(&value, inline, false)?;
+                return Ok(Some((Value::from(key), resolved)));
             }
-            let resolved = builder.do_resolve_services(&value, &mut self.inline, false)?;
-            return Ok(Some((Value::from(key), resolved)));
-        }
-        Ok(None)
+            Ok(None)
+        })
     }
 }
 
@@ -122,6 +133,7 @@ impl Iterator for Run {
 pub(super) fn rewindable_generator(
     shared: Weak<Mutex<ContainerBuilder>>,
     values: &PhpArray,
+    inline: InlineServices,
 ) -> Value {
     let pairs: Arc<Vec<(Key, Value)>> =
         Arc::new(values.iter().map(|(k, v)| (k.clone(), v.clone())).collect());
@@ -132,21 +144,22 @@ pub(super) fn rewindable_generator(
             Box::new(Run {
                 builder: shared.clone(),
                 values: pairs.as_ref().clone().into_iter(),
-                inline: InlineServices::new(),
+                inline: inline.clone(),
             })
         }
     };
     let count = move || -> Result<i64> {
         let builder = upgrade(&shared)?;
-        let mut builder = lock(&builder)?;
-        let mut inline = InlineServices::new();
-        let mut count = 0;
-        for (_, value) in pairs.iter() {
-            if !skipped(&mut builder, value, &mut inline)? {
-                count += 1;
+        with_locked(&builder, |builder| {
+            let mut inline = InlineServices::new();
+            let mut count = 0;
+            for (_, value) in pairs.iter() {
+                if !skipped(builder, value, &mut inline)? {
+                    count += 1;
+                }
             }
-        }
-        Ok(count)
+            Ok(count)
+        })
     };
     RewindableGenerator::with_count_callback(generator, count).into_value()
 }
@@ -167,8 +180,9 @@ pub(super) fn service_locator(shared: Weak<Mutex<ContainerBuilder>>, values: &Ph
     }
     let factory: ArgumentFactory = Arc::new(move |arguments: &[Value]| {
         let builder = upgrade(&shared)?;
-        let mut builder = lock(&builder)?;
-        builder.resolve_services(arguments.first().unwrap_or(&Value::Null))
+        with_locked(&builder, |builder| {
+            builder.resolve_services(arguments.first().unwrap_or(&Value::Null))
+        })
     });
     ServiceLocator::argument(factory, refs, Some(types)).into_value()
 }
@@ -177,8 +191,7 @@ pub(super) fn service_locator(shared: Weak<Mutex<ContainerBuilder>>, values: &Ph
 pub(super) fn service_closure(shared: Weak<Mutex<ContainerBuilder>>, reference: Value) -> Value {
     Closure::object(move |_| {
         let builder = upgrade(&shared)?;
-        let mut builder = lock(&builder)?;
-        builder.resolve_services(&reference)
+        with_locked(&builder, |builder| builder.resolve_services(&reference))
     })
 }
 
@@ -193,12 +206,13 @@ pub(super) fn env_closure(
     let env_closure = crate::argument::EnvClosure::new(
         move || {
             let builder = upgrade(&shared)?;
-            let mut builder = lock(&builder)?;
-            builder.resolve_env_placeholders(
-                Value::from(expr.as_str()),
-                &crate::container_builder::EnvFormat::Resolve,
-                None,
-            )
+            with_locked(&builder, |builder| {
+                builder.resolve_env_placeholders(
+                    Value::from(expr.as_str()),
+                    &crate::container_builder::EnvFormat::Resolve,
+                    None,
+                )
+            })
         },
         default,
     );
@@ -236,7 +250,17 @@ impl SharedBuilder {
             }
             _ => {}
         }
-        let mut builder = lock(&shared)?;
+        with_locked(&shared, |builder| {
+            Self::call_on(builder, name, arguments, &text)
+        })
+    }
+
+    fn call_on(
+        builder: &mut ContainerBuilder,
+        name: &str,
+        arguments: &[Value],
+        text: &dyn Fn(usize) -> String,
+    ) -> Result<Value> {
         Ok(match name.to_ascii_lowercase().as_str() {
             "get" => {
                 let behavior = match arguments.get(1) {
@@ -358,7 +382,10 @@ impl LazyCallable {
     /// made without its constructor.
     fn resolve(&self, shared: &Weak<Mutex<ContainerBuilder>>) -> Result<Value> {
         let builder = upgrade(shared)?;
-        let mut builder = lock(&builder)?;
+        with_locked(&builder, |builder| self.resolve_in(builder))
+    }
+
+    fn resolve_in(&self, builder: &mut ContainerBuilder) -> Result<Value> {
         match builder.resolve_services(&self.target)? {
             Value::String(class) => {
                 let class = class.to_string_lossy().into_owned();

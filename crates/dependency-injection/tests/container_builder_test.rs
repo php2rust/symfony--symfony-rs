@@ -16,7 +16,9 @@
 //!
 //! Object creation (`get()` of a definition) uses Rust constructors in
 //! the class registry (`create_fixtures()`), for the fixture classes the
-//! tests create.
+//! tests create. testAlmostCircular is in
+//! fixtures/php-dumper/tests/almost_circular_test.rs, with the fixture
+//! container it shares with `PhpDumperTest`.
 //!
 //! Pending, by reason:
 //!
@@ -27,9 +29,6 @@
 //!   testCreateLazyProxy,
 //!   testCreateLazyProxyForInlineDefinition, testClosureProxy,
 //!   testClosureProxyWithStaticMethod, testLazyClosure;
-//! - testAlmostCircular: `FactoryCircular::create()` iterates its tagged
-//!   services while the builder creates a service, which the builder port
-//!   refuses (`PhpDumperTest`'s half runs on the emitter);
 //! - needs env var processors that are services while the builder
 //!   compiles (the builder reads env vars through its `EnvVarResolver`):
 //!   testEnvVarProcessorsRegisteredAfterResolvingEnvPlaceholders;
