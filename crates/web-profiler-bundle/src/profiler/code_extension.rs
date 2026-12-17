@@ -425,7 +425,7 @@ fn is_binary(s: &[u8]) -> bool {
 
 /// `strtr($subject, $pairs)`: at each position the longest key that
 /// matches is replaced; replaced text is not searched again.
-fn strtr(subject: &[u8], pairs: &[(&[u8], &[u8])]) -> Vec<u8> {
+pub(crate) fn strtr(subject: &[u8], pairs: &[(&[u8], &[u8])]) -> Vec<u8> {
     let mut out = Vec::with_capacity(subject.len());
     let mut i = 0;
     while i < subject.len() {

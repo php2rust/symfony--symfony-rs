@@ -5458,12 +5458,14 @@ dependencies = [
  "php2rust-value",
  "rstest",
  "serde_json",
+ "symfony-config",
  "symfony-error-handler",
  "symfony-event-dispatcher",
  "symfony-http-foundation",
  "symfony-http-kernel",
  "symfony-routing",
  "symfony-twig-bridge",
+ "symfony-var-dumper",
 ]
 
 [[package]]

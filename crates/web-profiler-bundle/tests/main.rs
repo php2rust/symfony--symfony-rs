@@ -10,7 +10,10 @@
 )]
 
 mod code_extension_test;
+mod configuration_test;
 mod content_security_policy_handler_test;
 mod support;
+mod template_manager_test;
 mod web_debug_toolbar_listener_test;
 mod web_debug_toolbar_streamed_response_listener_test;
+mod web_profiler_extension_test;

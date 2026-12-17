@@ -4,14 +4,14 @@ Controller/ProfilerController.php	ProfilerController	286	pending
 Controller/RouterController.php	RouterController	61	pending	
 Csp/ContentSecurityPolicyHandler.php	ContentSecurityPolicyHandler	168	ported	crates/web-profiler-bundle/src/csp/content_security_policy_handler.rs
 Csp/NonceGenerator.php	NonceGenerator	8	ported	crates/web-profiler-bundle/src/csp/nonce_generator.rs
-DependencyInjection/Configuration.php	Configuration	29	pending	
+DependencyInjection/Configuration.php	Configuration	29	ported	crates/web-profiler-bundle/src/dependency_injection/configuration.rs
 DependencyInjection/WebProfilerExtension.php	WebProfilerExtension	27	pending	
 EventListener/WebDebugToolbarListener.php	WebDebugToolbarListener	167	ported	crates/web-profiler-bundle/src/event_listener/web_debug_toolbar_listener.rs
 Profiler/CodeExtension.php	CodeExtension	203	ported	crates/web-profiler-bundle/src/profiler/code_extension.rs crates/web-profiler-bundle/src/profiler/code_extension/definition.rs
-Profiler/TemplateManager.php	TemplateManager	44	pending	
+Profiler/TemplateManager.php	TemplateManager	44	ported	crates/web-profiler-bundle/src/profiler/template_manager.rs
 Resources/config/profiler.php	-	67	pending	
 Resources/config/routing/profiler.php	-	39	pending	
 Resources/config/routing/wdt.php	-	9	pending	
 Resources/config/toolbar.php	-	18	pending	
-Twig/WebProfilerExtension.php	WebProfilerExtension	96	pending	
+Twig/WebProfilerExtension.php	WebProfilerExtension	96	ported	crates/web-profiler-bundle/src/twig/web_profiler_extension.rs
 WebProfilerBundle.php	WebProfilerBundle	11	pending	

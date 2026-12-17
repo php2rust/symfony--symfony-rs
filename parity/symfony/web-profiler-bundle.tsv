@@ -30,8 +30,8 @@ Tests/Controller/ProfilerControllerTest.php	ProfilerControllerTest::testToolbarS
 Tests/Controller/RouterControllerTest.php	RouterControllerTest::testFalseNegativeTrace	pending	
 Tests/Csp/ContentSecurityPolicyHandlerTest.php	ContentSecurityPolicyHandlerTest::testGetNonces	ported	crates/web-profiler-bundle/tests/content_security_policy_handler_test.rs::testGetNonces
 Tests/Csp/ContentSecurityPolicyHandlerTest.php	ContentSecurityPolicyHandlerTest::testOnKernelResponse	ported	crates/web-profiler-bundle/tests/content_security_policy_handler_test.rs::testOnKernelResponse
-Tests/DependencyInjection/ConfigurationTest.php	ConfigurationTest::testConfigTree	pending	
-Tests/DependencyInjection/ConfigurationTest.php	ConfigurationTest::testConfigTreeUsingInterceptRedirects	pending	
+Tests/DependencyInjection/ConfigurationTest.php	ConfigurationTest::testConfigTree	ported	crates/web-profiler-bundle/tests/configuration_test.rs::testConfigTree
+Tests/DependencyInjection/ConfigurationTest.php	ConfigurationTest::testConfigTreeUsingInterceptRedirects	ported	crates/web-profiler-bundle/tests/configuration_test.rs::testConfigTreeUsingInterceptRedirects
 Tests/DependencyInjection/WebProfilerExtensionTest.php	WebProfilerExtensionTest::testDefaultConfig	pending	
 Tests/DependencyInjection/WebProfilerExtensionTest.php	WebProfilerExtensionTest::testToolbarConfig	pending	
 Tests/DependencyInjection/WebProfilerExtensionTest.php	WebProfilerExtensionTest::testToolbarConfigUsingInterceptRedirects	pending	
@@ -79,8 +79,8 @@ Tests/Profiler/CodeExtensionTest.php	CodeExtensionTest::testFormatFile	ported	cr
 Tests/Profiler/CodeExtensionTest.php	CodeExtensionTest::testFormatFileFromTextIntegration	ported	crates/web-profiler-bundle/tests/code_extension_test.rs::testFormatFileFromTextIntegration
 Tests/Profiler/CodeExtensionTest.php	CodeExtensionTest::testFormatFileIntegration	ported	crates/web-profiler-bundle/tests/code_extension_test.rs::testFormatFileIntegration
 Tests/Profiler/CodeExtensionTest.php	CodeExtensionTest::testMethodAbbreviationIntegration	ported	crates/web-profiler-bundle/tests/code_extension_test.rs::testMethodAbbreviationIntegration
-Tests/Profiler/TemplateManagerTest.php	TemplateManagerTest::testGetNameOfInvalidTemplate	pending	
-Tests/Profiler/TemplateManagerTest.php	TemplateManagerTest::testGetNameValidTemplate	pending	
+Tests/Profiler/TemplateManagerTest.php	TemplateManagerTest::testGetNameOfInvalidTemplate	ported	crates/web-profiler-bundle/tests/template_manager_test.rs::testGetNameOfInvalidTemplate
+Tests/Profiler/TemplateManagerTest.php	TemplateManagerTest::testGetNameValidTemplate	ported	crates/web-profiler-bundle/tests/template_manager_test.rs::testGetNameValidTemplate
 Tests/Resources/IconTest.php	IconTest::testIconFileContents	pending	
 Tests/Resources/MailerPanelTest.php	MailerPanelTest::testPanelRendersTheAttachmentAndTheRawMessage	pending	
 Tests/Resources/MailerPanelTest.php	MailerPanelTest::testPanelRendersWhenTheAttachedFileIsDeleted	pending	
@@ -88,4 +88,4 @@ Tests/Resources/MailerPanelTest.php	MailerPanelTest::testPanelRendersWhenTheFile
 Tests/Resources/MinifyTest.php	MinifyTest::testNoSingleLineComments	pending	
 Tests/Resources/WorkflowPanelTest.php	WorkflowPanelTest::testPanelEscapesTagsInTheListenerMap	pending	
 Tests/Resources/WorkflowPanelTest.php	WorkflowPanelTest::testPanelEscapesTheDiagramSource	pending	
-Tests/Twig/WebProfilerExtensionTest.php	WebProfilerExtensionTest::testDumpHeaderIsDisplayed	pending	
+Tests/Twig/WebProfilerExtensionTest.php	WebProfilerExtensionTest::testDumpHeaderIsDisplayed	ported	crates/web-profiler-bundle/tests/web_profiler_extension_test.rs::testDumpHeaderIsDisplayed
