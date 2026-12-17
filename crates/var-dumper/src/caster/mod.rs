@@ -14,6 +14,7 @@ pub mod const_stub;
 pub mod cut_array_stub;
 pub mod cut_stub;
 pub mod date_caster;
+pub mod dom_caster;
 pub mod enum_stub;
 pub mod exception_caster;
 pub mod frame_stub;

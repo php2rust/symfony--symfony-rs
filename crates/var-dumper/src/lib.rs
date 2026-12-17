@@ -10,6 +10,7 @@
 
 pub mod caster;
 pub mod cloner;
+pub mod dom;
 pub mod dumper;
 pub mod exception;
 pub mod exception_object;

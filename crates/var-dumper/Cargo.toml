@@ -23,6 +23,11 @@ php-value = { workspace = true }
 php-date = { workspace = true }
 # ClassStub: the anonymous class names of an identifier.
 php-pcre = { workspace = true }
+# DOMCaster: DOMDocument::loadXML() and Dom\XMLDocument::createFromString().
+php-dom = { workspace = true }
+# DOMCaster: Dom\HTMLDocument::createFromString() (PLAN.md stack row
+# "HTML5 parsing for DomCrawler").
+html5ever = "0.40.1"
 
 [dev-dependencies]
 # The recorded dumps (tests/data/*.json).

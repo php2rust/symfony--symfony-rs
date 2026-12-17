@@ -14,6 +14,8 @@ mod cli_dumper_test;
 mod common;
 mod data_test;
 mod date_caster_test;
+mod dom_caster_test;
+mod dom_objects_test;
 mod exception_caster_test;
 mod functions_test;
 mod html_dumper_test;

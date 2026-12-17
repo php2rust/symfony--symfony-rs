@@ -5,25 +5,25 @@ Tests/Caster/CasterTest.php	CasterTest::testClassHierarchy	ported	crates/var-dum
 Tests/Caster/CasterTest.php	CasterTest::testFilter	ported	crates/var-dumper/tests/caster_test.rs::testFilter
 Tests/Caster/CasterTest.php	CasterTest::testTypeErrorInDebugInfo	ported	crates/var-dumper/tests/caster_test.rs::testTypeErrorInDebugInfo
 Tests/Caster/CurlCasterTest.php	CurlCasterTest::testCastCurl	pending	
-Tests/Caster/DOMCasterTest.php	DOMCasterTest::testCastAttr	pending	
-Tests/Caster/DOMCasterTest.php	DOMCasterTest::testCastDocument	pending	
-Tests/Caster/DOMCasterTest.php	DOMCasterTest::testCastDocumentType	pending	
-Tests/Caster/DOMCasterTest.php	DOMCasterTest::testCastElement	pending	
-Tests/Caster/DOMCasterTest.php	DOMCasterTest::testCastHTMLDocument	pending	
-Tests/Caster/DOMCasterTest.php	DOMCasterTest::testCastImplementation	pending	
-Tests/Caster/DOMCasterTest.php	DOMCasterTest::testCastModernAttr	pending	
-Tests/Caster/DOMCasterTest.php	DOMCasterTest::testCastModernDocumentType	pending	
-Tests/Caster/DOMCasterTest.php	DOMCasterTest::testCastModernElement	pending	
-Tests/Caster/DOMCasterTest.php	DOMCasterTest::testCastModernImplementation	pending	
-Tests/Caster/DOMCasterTest.php	DOMCasterTest::testCastModernNode	pending	
-Tests/Caster/DOMCasterTest.php	DOMCasterTest::testCastModernProcessingInstruction	pending	
-Tests/Caster/DOMCasterTest.php	DOMCasterTest::testCastModernText	pending	
-Tests/Caster/DOMCasterTest.php	DOMCasterTest::testCastModernXPath	pending	
-Tests/Caster/DOMCasterTest.php	DOMCasterTest::testCastNode	pending	
-Tests/Caster/DOMCasterTest.php	DOMCasterTest::testCastProcessingInstruction	pending	
-Tests/Caster/DOMCasterTest.php	DOMCasterTest::testCastText	pending	
-Tests/Caster/DOMCasterTest.php	DOMCasterTest::testCastXMLDocument	pending	
-Tests/Caster/DOMCasterTest.php	DOMCasterTest::testCastXPath	pending	
+Tests/Caster/DOMCasterTest.php	DOMCasterTest::testCastAttr	ported	crates/var-dumper/tests/dom_caster_test.rs::testCastAttr
+Tests/Caster/DOMCasterTest.php	DOMCasterTest::testCastDocument	ported	crates/var-dumper/tests/dom_caster_test.rs::testCastDocument
+Tests/Caster/DOMCasterTest.php	DOMCasterTest::testCastDocumentType	ported	crates/var-dumper/tests/dom_caster_test.rs::testCastDocumentType
+Tests/Caster/DOMCasterTest.php	DOMCasterTest::testCastElement	ported	crates/var-dumper/tests/dom_caster_test.rs::testCastElement
+Tests/Caster/DOMCasterTest.php	DOMCasterTest::testCastHTMLDocument	ported	crates/var-dumper/tests/dom_caster_test.rs::testCastHTMLDocument
+Tests/Caster/DOMCasterTest.php	DOMCasterTest::testCastImplementation	ported	crates/var-dumper/tests/dom_caster_test.rs::testCastImplementation
+Tests/Caster/DOMCasterTest.php	DOMCasterTest::testCastModernAttr	ported	crates/var-dumper/tests/dom_caster_test.rs::testCastModernAttr
+Tests/Caster/DOMCasterTest.php	DOMCasterTest::testCastModernDocumentType	ported	crates/var-dumper/tests/dom_caster_test.rs::testCastModernDocumentType
+Tests/Caster/DOMCasterTest.php	DOMCasterTest::testCastModernElement	ported	crates/var-dumper/tests/dom_caster_test.rs::testCastModernElement
+Tests/Caster/DOMCasterTest.php	DOMCasterTest::testCastModernImplementation	ported	crates/var-dumper/tests/dom_caster_test.rs::testCastModernImplementation
+Tests/Caster/DOMCasterTest.php	DOMCasterTest::testCastModernNode	ported	crates/var-dumper/tests/dom_caster_test.rs::testCastModernNode
+Tests/Caster/DOMCasterTest.php	DOMCasterTest::testCastModernProcessingInstruction	ported	crates/var-dumper/tests/dom_caster_test.rs::testCastModernProcessingInstruction
+Tests/Caster/DOMCasterTest.php	DOMCasterTest::testCastModernText	ported	crates/var-dumper/tests/dom_caster_test.rs::testCastModernText
+Tests/Caster/DOMCasterTest.php	DOMCasterTest::testCastModernXPath	ported	crates/var-dumper/tests/dom_caster_test.rs::testCastModernXPath
+Tests/Caster/DOMCasterTest.php	DOMCasterTest::testCastNode	ported	crates/var-dumper/tests/dom_caster_test.rs::testCastNode
+Tests/Caster/DOMCasterTest.php	DOMCasterTest::testCastProcessingInstruction	ported	crates/var-dumper/tests/dom_caster_test.rs::testCastProcessingInstruction
+Tests/Caster/DOMCasterTest.php	DOMCasterTest::testCastText	ported	crates/var-dumper/tests/dom_caster_test.rs::testCastText
+Tests/Caster/DOMCasterTest.php	DOMCasterTest::testCastXMLDocument	ported	crates/var-dumper/tests/dom_caster_test.rs::testCastXMLDocument
+Tests/Caster/DOMCasterTest.php	DOMCasterTest::testCastXPath	ported	crates/var-dumper/tests/dom_caster_test.rs::testCastXPath
 Tests/Caster/DateCasterTest.php	DateCasterTest::testCastDateTime	ported	crates/var-dumper/tests/date_caster_test.rs::testCastDateTime
 Tests/Caster/DateCasterTest.php	DateCasterTest::testCastDateTimeNoTimezone	ported	crates/var-dumper/tests/date_caster_test.rs::testCastDateTimeNoTimezone
 Tests/Caster/DateCasterTest.php	DateCasterTest::testCastDateTimeWithAdditionalChildProperty	ported	crates/var-dumper/tests/date_caster_test.rs::testCastDateTimeWithAdditionalChildProperty

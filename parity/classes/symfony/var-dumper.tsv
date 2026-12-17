@@ -9,7 +9,7 @@ Caster/ConstStub.php	ConstStub	27	ported	crates/var-dumper/src/caster/const_stub
 Caster/CurlCaster.php	CurlCaster	12	pending	
 Caster/CutArrayStub.php	CutArrayStub	11	ported	crates/var-dumper/src/caster/cut_array_stub.rs
 Caster/CutStub.php	CutStub	40	ported	crates/var-dumper/src/caster/cut_stub.rs
-Caster/DOMCaster.php	DOMCaster	159	pending	
+Caster/DOMCaster.php	DOMCaster	159	ported	crates/var-dumper/src/caster/dom_caster.rs
 Caster/DateCaster.php	DateCaster	90	ported	crates/var-dumper/src/caster/date_caster.rs
 Caster/DoctrineCaster.php	DoctrineCaster	37	pending	
 Caster/DsCaster.php	DsCaster	41	pending	
