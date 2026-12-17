@@ -9,3 +9,4 @@ mod deep_clone_test;
 mod hydrator_test;
 mod instantiator_test;
 mod user_class;
+mod var_exporter_test;

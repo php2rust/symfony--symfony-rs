@@ -12,7 +12,7 @@ Internal/LazyDecoratorTrait.php	LazyDecoratorTrait	109	pending
 Internal/LazyObjectRegistry.php	LazyObjectRegistry	97	pending	
 Internal/LazyObjectState.php	LazyObjectState	26	pending	
 Internal/Reference.php	Reference	10	pending	
-Internal/Registry.php	Registry	112	pending	
+Internal/Registry.php	Registry	112	ported	crates/var-exporter/src/internal/registry.rs
 LazyObjectInterface.php	LazyObjectInterface	7	pending	
 ProxyHelper.php	ProxyHelper	454	pending	
 VarExporter.php	VarExporter	35	ported	crates/var-exporter/src/var_exporter.rs

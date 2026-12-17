@@ -50,5 +50,7 @@ assert_eq!(browser.get_request().unwrap().get_uri(), "http://example.com/next");
   request to. `testInsulatedRequests` is not applicable.
 - `getHistory()`, `getCookieJar()` return references to the browser's own
   objects, which stand for upstream's identity (`assertSame`).
-- `HttpBrowser` (requests through an `HttpClientInterface`) is not ported
-  yet: `HttpBrowserTest` stays pending.
+- `HttpBrowser` (requests through an `HttpClientInterface`) is in the
+  `symfony-browser-kit-http-browser` crate, which can depend on the HTTP
+  client without a dependency cycle. `Client::do_request_with_cookie_jar()`
+  gives it the browser's cookie jar (`$this->getCookieJar()`).

@@ -44,7 +44,7 @@ included, with 0 failed and 3 ignored (December 8, 2026, after
 | [`symfony-http-foundation`](crates/http-foundation/README.md) | `symfony/http-foundation` (+ PHP request parsing) | Query, cookie and multipart parsing; ParameterBag, InputBag, ServerBag, HeaderBag, HeaderUtils, Cookie, IpUtils, AcceptHeader; File, UploadedFile and FileBag; Request; Response, JsonResponse, RedirectResponse; PHP-FPM's superglobals, uploads and output (`sapi`) |
 | [`symfony-routing`](crates/routing/README.md) | `symfony/routing` | Route, CompiledRoute, RouteCompiler, RouteCollection, UrlMatcher, CompiledUrlMatcher and its dumper, UrlGenerator, CompiledUrlGenerator, Router, the route loaders (PHP-file ports, YAML, glob, directory, object, container, closure, #[Route] attribute class, file, directory, PSR-4 and services loaders) and the routing configurators; typed registrations, URL escaping |
 | [`symfony-http-kernel`](crates/http-kernel/README.md) | `symfony/http-kernel` | HttpKernel's lifecycle on Request and Response (events, exceptions, terminate), the HttpException family, RouterListener, the ArgumentResolver, the ControllerResolver, ErrorListener and ErrorController, SessionListener, the Profiler and FileProfilerStorage; the typed Axum hook subset; Logger, DebugHandlersListener |
-| [`symfony-runtime`](crates/runtime/README.md) | `symfony/runtime` | HttpKernelRunner; the Axum adapter serving a ported kernel as nginx and PHP-FPM serve a front controller |
+| [`symfony-runtime`](crates/runtime/README.md) | `symfony/runtime` | GenericRuntime, SymfonyRuntime (options, `.env`, `--env`/`--no-debug`, argument resolvers), HttpKernelRunner, ResponseRunner, ClosureRunner, FrankenPhpWorkerRunner; the Axum adapter serving a ported kernel as nginx and PHP-FPM serve a front controller |
 | [`symfony-ldap`](crates/ldap/README.md) | `symfony/ldap` | `Ldap`, `Entry`, the ext-ldap adapter (connection with StartTLS and SASL binds, paged queries, collections, the entry manager and its update operations), `ldap_escape()`, and with feature `security` `LdapUser`, `LdapUserProvider`, `LdapAuthenticator`, `LdapBadge`, `CheckLdapCredentialsListener` and the role fetchers; its own LDAPv3 client |
 | [`symfony-mailer`](crates/mailer/README.md) | `symfony/mailer` | Envelopes, sent messages, the events and listeners, the null, round-robin, failover, routing, SMTP/ESMTP (TLS, STARTTLS, authenticators), sendmail and native transports, DSNs, `Transport::fromString()`, `Mailer` (message bus with feature `messenger`) |
 | [`symfony-mime`](crates/mime/README.md) | `symfony/mime` | MimeTypes and its guessers (the `file` command, and finfo on a pure-Rust libmagic); encoders, headers, parts, `Message` and `Email` |
@@ -65,15 +65,18 @@ included, with 0 failed and 3 ignored (December 8, 2026, after
 | [`symfony-string`](crates/string/README.md) | `symfony/string` | Byte, code point and Unicode strings, LazyString, inflectors, AsciiSlugger |
 | [`icu-transliterator`](crates/icu-transliterator/README.md) | none (ext-intl) | `Transliterator::create()` and `transliterate()` on ICU4X with CLDR's transform rules |
 | [`symfony-password-hasher`](crates/password-hasher/README.md) | `symfony/password-hasher` | Native (bcrypt, Argon2), sodium, PBKDF2, message digest, plaintext and migrating hashers, PasswordHasherFactory, UserPasswordHasher, the `security:hash-password` command (feature `console`) |
-| [`symfony-filesystem`](crates/filesystem/README.md) | `symfony/filesystem` | The `dumpFile()` subset Config's caches use |
+| [`symfony-filesystem`](crates/filesystem/README.md) | `symfony/filesystem` | Filesystem and Path (local paths and `file://`) |
+| [`symfony-html-sanitizer`](crates/html-sanitizer/README.md), [`symfony-php-html5`](crates/php-html5/README.md) | `symfony/html-sanitizer` | HtmlSanitizer, HtmlSanitizerConfig, NativeParser (the HTML5 tree of PHP 8.4's `Dom\HTMLDocument`, on html5ever), DomVisitor, the URL and meta refresh attribute sanitizers, UrlSanitizer with the part of league/uri it calls |
 | [`symfony-event-dispatcher`](crates/event-dispatcher/README.md), [contracts](crates/event-dispatcher-contracts/README.md) | `symfony/event-dispatcher` | Dispatcher, listeners, subscribers |
 | [`symfony-cache`](crates/cache/README.md) | `symfony/cache` | CacheItem, ArrayAdapter (deep copies, max lifetime, max items, sub-namespaces), NullAdapter, PhpArrayAdapter, AbstractAdapter, PhpFilesAdapter (the system cache), FilesystemAdapter, DefaultMarshaller and TagAwareAdapter |
 | [`symfony-cache-contracts`](crates/cache-contracts/README.md) | `symfony/cache-contracts` | ItemInterface, CacheInterface, TagAwareCacheInterface, NamespacedPoolInterface, CacheTrait's `get()` with early expiration |
 | `twig`, `twig-integration` | `twig/twig` | Moved on November 27 to [php2rust/twigphp--Twig-rs](https://github.com/php2rust/twigphp--Twig-rs) (packages `php2rust-twig`, library name `twig`, and `php2rust-twig-integration`), with their history, recorders and parity manifests |
 | `doctrine-dbal` | `doctrine/dbal` | Moved on November 26 to [php2rust/doctrine--dbal-rs](https://github.com/php2rust/doctrine--dbal-rs) (package `php2rust-doctrine-dbal`), with its history, recorders and parity manifest |
 | — | `doctrine/orm` | Ported in [php2rust/doctrine--orm-rs](https://github.com/php2rust/doctrine--orm-rs), which holds its parity manifests; the all-pending ORM manifest kept here until that port started was removed on December 3 |
-| [`symfony-error-handler`](crates/error-handler/README.md) | `symfony/error-handler` | FlattenException, FileLinkFormatter, HtmlErrorRenderer (the error pages, compared with PHP's; no PHP stack traces); not yet ErrorHandler, DebugClassLoader |
-| [`symfony-browser-kit`](crates/browser-kit/README.md) | `symfony/browser-kit` | AbstractBrowser over a client (URIs, server parameters, cookies, history, redirects, meta refresh, links and forms), Cookie, CookieJar, History, Request, Response, the test constraints; not yet HttpBrowser |
+| [`symfony-error-handler`](crates/error-handler/README.md) | `symfony/error-handler` | ErrorHandler (on a per-thread model of PHP's error functions), BufferingLogger, the error enhancers, FlattenException, FileLinkFormatter, HtmlErrorRenderer and CliErrorRenderer (no PHP stack traces), `error:dump`; not yet DebugClassLoader |
+| [`symfony-browser-kit`](crates/browser-kit/README.md) | `symfony/browser-kit` | AbstractBrowser over a client (URIs, server parameters, cookies, history, redirects, meta refresh, links and forms), Cookie, CookieJar, History, Request, Response, the test constraints |
+| [`symfony-browser-kit-http-browser`](crates/browser-kit-http-browser/README.md) | `symfony/browser-kit` | HttpBrowser over an HttpClient (headers, cookies, form, raw and multipart bodies) |
+| [`symfony-monolog-bridge`](crates/monolog-bridge/README.md) | `symfony/monolog-bridge` | ConsoleFormatter, VarDumperFormatter, HttpCodeActivationStrategy, the processors (Debug, ConsoleCommand, Route, Token, SwitchUserToken, Web) and the handlers (Console, ChromePhp, FirePHP, ElasticsearchLogstash, Mailer, Notifier, ServerLog); not yet ServerLogCommand |
 | [`symfony-http-client`](crates/http-client/README.md), [contracts](crates/http-client-contracts/README.md) | `symfony/http-client` | `HttpClientTrait` (option checks, URL parsing and resolution, bodies), HttpOptions, Dechunker, `MockHttpClient` with `MockResponse` and `JsonMockResponse`, the response event loop, chunks and exceptions; `OPTIONS_DEFAULTS` and the contract interfaces; `NativeHttpClient` (own port of PHP's `http://` wrapper, rustls), `CurlHttpClient` (libcurl through the `curl` crate), `ScopingHttpClient`, `HttpClient::create()`, `toStream()` and `StreamWrapper`, `AsyncResponse` and `AsyncDecoratorTrait`, `NoPrivateNetworkHttpClient`, `DnsResolvingHttpClient`, `RetryableHttpClient`, `TraceableHttpClient`, `EventSourceHttpClient`, `UriTemplateHttpClient`, `HarFileResponseFactory`, `HttpClientDataCollector`, `CachingHttpClient`, `GuzzleHttpHandler`, `Psr18Client`, `HttplugClient` |
 | [`symfony-yaml`](crates/yaml/README.md), [`symfony-dotenv`](crates/dotenv/README.md), [`symfony-finder`](crates/finder/README.md), [`symfony-css-selector`](crates/css-selector/README.md), [`symfony-dom-crawler`](crates/dom-crawler/README.md), [`symfony-options-resolver`](crates/options-resolver/README.md), [`symfony-stopwatch`](crates/stopwatch/README.md), [`symfony-clock`](crates/clock/README.md), [`symfony-expression-language`](crates/expression-language/README.md), [`symfony-intl`](crates/intl/README.md), [`symfony-web-link`](crates/web-link/README.md), [`symfony-uid`](crates/uid/README.md) | the same names | Complete: no pending upstream test (`parity/done.txt`) |
 | [`psr-log`](https://github.com/php2rust/php-fig--log-rs) | `psr/log` | The contracts |
@@ -262,7 +265,7 @@ percentage; later changes are authoritative in `parity/`):
 |---|---:|---:|---:|---:|
 | symfony/asset-mapper | 160 | 156 | 4 | 0 |
 | symfony/asset | 34 | 34 | 0 | 0 |
-| symfony/browser-kit | 206 | 137 | 1 | 68 |
+| symfony/browser-kit | 206 | 204 | 2 | 0 |
 | symfony/cache-contracts | 0 | 0 | 0 | 0 |
 | symfony/cache | 1,080 | 784 | 176 | 120 |
 | symfony/clock | 36 | 36 | 0 | 0 |
@@ -275,15 +278,15 @@ percentage; later changes are authoritative in `parity/`):
 | symfony/doctrine-bridge | 377 | 377 | 0 | 0 |
 | symfony/dom-crawler | 222 | 222 | 0 | 0 |
 | symfony/dotenv | 57 | 57 | 0 | 0 |
-| symfony/error-handler | 114 | 21 | 6 | 87 |
+| symfony/error-handler | 114 | 65 | 13 | 36 |
 | symfony/event-dispatcher-contracts | 0 | 0 | 0 | 0 |
 | symfony/event-dispatcher | 140 | 140 | 0 | 0 |
 | symfony/expression-language | 106 | 101 | 5 | 0 |
-| symfony/filesystem | 157 | 75 | 0 | 82 |
+| symfony/filesystem | 157 | 152 | 5 | 0 |
 | symfony/finder | 143 | 139 | 4 | 0 |
 | symfony/form | 2,734 | 2,722 | 12 | 0 |
 | symfony/framework-bundle | 1,089 | 1,080 | 9 | 0 |
-| symfony/html-sanitizer | 73 | 0 | 0 | 73 |
+| symfony/html-sanitizer | 73 | 73 | 0 | 0 |
 | symfony/http-client-contracts | 0 | 0 | 0 | 0 |
 | symfony/http-client | 941 | 795 | 145 | 1 |
 | symfony/http-foundation | 959 | 929 | 18 | 12 |
@@ -295,7 +298,7 @@ percentage; later changes are authoritative in `parity/`):
 | symfony/mailer | 125 | 124 | 1 | 0 |
 | symfony/messenger | 627 | 622 | 5 | 0 |
 | symfony/mime | 395 | 379 | 16 | 0 |
-| symfony/monolog-bridge | 75 | 0 | 0 | 75 |
+| symfony/monolog-bridge | 75 | 75 | 0 | 0 |
 | symfony/notifier | 77 | 76 | 1 | 0 |
 | symfony/object-mapper | 109 | 109 | 0 | 0 |
 | symfony/options-resolver | 234 | 234 | 0 | 0 |
@@ -305,7 +308,7 @@ percentage; later changes are authoritative in `parity/`):
 | symfony/property-info | 143 | 139 | 0 | 4 |
 | symfony/rate-limiter | 139 | 139 | 0 | 0 |
 | symfony/routing | 896 | 850 | 3 | 43 |
-| symfony/runtime | 19 | 0 | 0 | 19 |
+| symfony/runtime | 19 | 19 | 0 | 0 |
 | symfony/scheduler | 108 | 108 | 0 | 0 |
 | symfony/security-bundle | 323 | 323 | 0 | 0 |
 | symfony/security-core | 158 | 158 | 0 | 0 |
@@ -323,12 +326,12 @@ percentage; later changes are authoritative in `parity/`):
 | symfony/uid | 153 | 153 | 0 | 0 |
 | symfony/validator | 1,399 | 1,367 | 30 | 2 |
 | symfony/var-dumper | 237 | 152 | 56 | 29 |
-| symfony/var-exporter | 119 | 62 | 50 | 7 |
+| symfony/var-exporter | 119 | 68 | 51 | 0 |
 | symfony/web-link | 18 | 18 | 0 | 0 |
 | symfony/web-profiler-bundle | 90 | 0 | 0 | 90 |
 | symfony/workflow | 161 | 161 | 0 | 0 |
 | symfony/yaml | 342 | 341 | 1 | 0 |
-| **Total** | **24,566** | **22,943** | **767** | **856** |
+| **Total** | **24,566** | **23,304** | **781** | **481** |
 
 The packages that moved to their own php2rust repositories keep their test
 manifests there. Snapshot of those manifests, December 10, 2026 (each
@@ -387,8 +390,7 @@ PHP-FPM) with request-lab running on the ported kernel,
 symfony/mime's MIME types and guessers, and Routing's Route,
 RouteCompiler, RouteCollection, RequestContext, both URL generators and
 both matchers (route conditions wait for ExpressionLanguage).
-symfony/filesystem has only the `dumpFile()` subset that
-ConfigCache needs. Deferred DI and
+Deferred DI and
 Console integrations keep their tests pending. Per-stage detail is in
 [PLAN.md](PLAN.md#m1-progress) and `docs/milestones/`.
 

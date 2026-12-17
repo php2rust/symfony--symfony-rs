@@ -21,8 +21,9 @@
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
+use rstest::{fixture, rstest};
 use symfony_filesystem::{
-    Class, Error, Filesystem, MirrorOptions, RecursiveDirectoryIterator, php,
+    Class, Error, Filesystem, MirrorOptions, Owner, Path, RecursiveDirectoryIterator, php,
 };
 
 type TestResult = Result<(), Box<dyn std::error::Error>>;
@@ -1265,5 +1266,820 @@ fn testMirrorFromSubdirectoryInToParentDirectory() -> TestResult {
     mirror(&source_path, &target_path, MirrorOptions::default())?;
 
     assert_eq!(contents(&file1), contents(&ws.join("/foo/file1")));
+    Ok(())
+}
+
+// The rest of FilesystemTest: mkdir(), touch(), exists(), chmod()
+// recursively, chown(), chgrp(), rename(), readlink(), tempnam() with a
+// suffix or another wrapper, appendToFile() and stream content. An
+// `\ArrayObject` (upstream's Traversable) is an iterator here.
+
+#[fixture]
+fn ws() -> Workspace {
+    Workspace::new()
+}
+
+#[rstest]
+fn testMkdirCreatesDirectoriesRecursively(ws: Workspace) -> TestResult {
+    let directory = ws.join("/directory/sub_directory");
+    Filesystem::new().mkdir(&directory, 0o777)?;
+    assert!(os(&directory).is_dir());
+    Ok(())
+}
+
+#[rstest]
+fn testMkdirCreatesDirectoriesFromArray(ws: Workspace) -> TestResult {
+    let directories = [ws.join("/1"), ws.join("/2"), ws.join("/3")];
+    Filesystem::new().mkdir_all(&directories, 0o777)?;
+    assert!(directories.iter().all(|d| os(d).is_dir()));
+    Ok(())
+}
+
+#[rstest]
+fn testMkdirCreatesDirectoriesFromTraversableObject(ws: Workspace) -> TestResult {
+    let directories = [ws.join("/1"), ws.join("/2"), ws.join("/3")];
+    Filesystem::new().mkdir_all(directories.iter().map(Vec::as_slice), 0o777)?;
+    assert!(directories.iter().all(|d| os(d).is_dir()));
+    Ok(())
+}
+
+#[rstest]
+fn testMkdirCreatesDirectoriesFails(ws: Workspace) -> TestResult {
+    let dir = ws.join("/2");
+    std::fs::write(os(&dir), "")?;
+    let e = Filesystem::new().mkdir(&dir, 0o777).unwrap_err();
+    assert_eq!(e.class(), Class::Io, "{e}");
+    Ok(())
+}
+
+#[rstest]
+fn testTouchCreatesEmptyFile(ws: Workspace) -> TestResult {
+    let file = ws.join("/1");
+    Filesystem::new().touch([&file], None, None)?;
+    assert!(os(&file).is_file());
+    Ok(())
+}
+
+#[rstest]
+fn testTouchWithZeroTimestamp(ws: Workspace) -> TestResult {
+    let file = ws.join("/1");
+    Filesystem::new().touch([&file], Some(0), None)?;
+    assert_eq!(php::filemtime(&file), Some(0));
+    Ok(())
+}
+
+#[rstest]
+fn testTouchFails(ws: Workspace) {
+    let file = ws.join("/1/2");
+    let e = Filesystem::new().touch([&file], None, None).unwrap_err();
+    assert_eq!(e.class(), Class::Io, "{e}");
+}
+
+#[rstest]
+fn testTouchCreatesEmptyFilesFromArray(ws: Workspace) -> TestResult {
+    let files = [ws.join("/1"), ws.join("/2"), ws.join("/3")];
+    Filesystem::new().touch(&files, None, None)?;
+    assert!(files.iter().all(|f| os(f).is_file()));
+    Ok(())
+}
+
+#[rstest]
+fn testTouchCreatesEmptyFilesFromTraversableObject(ws: Workspace) -> TestResult {
+    let files = [ws.join("/1"), ws.join("/2"), ws.join("/3")];
+    Filesystem::new().touch(files.iter().map(Vec::as_slice), None, None)?;
+    assert!(files.iter().all(|f| os(f).is_file()));
+    Ok(())
+}
+
+#[cfg(unix)]
+#[rstest]
+fn testRemoveCleansInvalidLinks(ws: Workspace) -> TestResult {
+    let base_path = ws.join("/directory/");
+    let at = |suffix: &str| {
+        let mut p = base_path.clone();
+        p.extend_from_slice(suffix.as_bytes());
+        p
+    };
+    std::fs::create_dir(os(&base_path))?;
+    std::fs::create_dir(os(&at("dir")))?;
+    // a link to a missing file
+    let _ = std::os::unix::fs::symlink(os(&at("file")), os(&at("file-link")));
+    // a link to a directory, with a trailing slash
+    Filesystem::new().symlink(&at("dir/"), &at("dir-link"))?;
+    assert!(os(&at("dir-link")).is_dir());
+    // a link to a missing directory
+    std::fs::remove_dir(os(&at("dir")))?;
+    assert!(!os(&at("dir-link")).is_dir());
+
+    Filesystem::new().remove(&[&base_path])?;
+    assert!(!os(&base_path).exists());
+    Ok(())
+}
+
+#[rstest]
+fn testFilesExists(ws: Workspace) -> TestResult {
+    let base_path = ws.join("/directory/");
+    std::fs::create_dir(os(&base_path))?;
+    let file = [base_path.as_slice(), b"file1"].concat();
+    let folder = [base_path.as_slice(), b"folder"].concat();
+    std::fs::write(os(&file), "")?;
+    std::fs::create_dir(os(&folder))?;
+    assert!(Filesystem::new().exists(&[&file])?);
+    assert!(Filesystem::new().exists(&[&folder])?);
+    Ok(())
+}
+
+#[rstest]
+fn testFilesExistsTraversableObjectOfFilesAndDirectories(ws: Workspace) -> TestResult {
+    let dir = ws.join("/dir");
+    let file = ws.join("/file");
+    std::fs::create_dir(os(&dir))?;
+    std::fs::write(os(&file), "")?;
+    let files: Vec<&[u8]> = [&dir, &file].iter().map(|p| p.as_slice()).collect();
+    assert!(Filesystem::new().exists(&files)?);
+    Ok(())
+}
+
+#[rstest]
+fn testFilesNotExistsTraversableObjectOfFilesAndDirectories(ws: Workspace) -> TestResult {
+    let dir = ws.join("/dir");
+    let file = ws.join("/file");
+    let file2 = ws.join("/file2");
+    std::fs::create_dir(os(&dir))?;
+    std::fs::write(os(&file), "")?;
+    std::fs::write(os(&file2), "")?;
+    let files: Vec<&[u8]> = [&dir, &file, &file2].iter().map(|p| p.as_slice()).collect();
+    std::fs::remove_file(os(&file))?;
+    assert!(!Filesystem::new().exists(&files)?);
+    Ok(())
+}
+
+#[rstest]
+fn testInvalidFileNotExists(ws: Workspace) -> TestResult {
+    let seconds = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)?
+        .as_secs();
+    let path = ws.join(&format!("/directory/{seconds}"));
+    assert!(!Filesystem::new().exists(&[&path])?);
+    Ok(())
+}
+
+#[cfg(unix)]
+#[rstest]
+fn testChmodRecursive(ws: Workspace) -> TestResult {
+    let dir = ws.join("/dir");
+    std::fs::create_dir(os(&dir))?;
+    let file = ws.join("/dir/file");
+    std::fs::write(os(&file), "")?;
+    Filesystem::new().chmod_recursive([&file], 0o400, 0o000)?;
+    Filesystem::new().chmod_recursive([&dir], 0o753, 0o000)?;
+    assert_eq!(perms(&dir), 0o753);
+    assert_eq!(perms(&file), 0o753);
+    Ok(())
+}
+
+#[cfg(unix)]
+#[rstest]
+fn testChmodChangesModeOfTraversableFileObject(ws: Workspace) -> TestResult {
+    let directory = ws.join("/directory");
+    let file = ws.join("/file");
+    std::fs::create_dir(os(&directory))?;
+    std::fs::write(os(&file), "")?;
+    let files: Vec<&[u8]> = [&directory, &file].iter().map(|p| p.as_slice()).collect();
+    Filesystem::new().chmod(&files, 0o753, 0)?;
+    assert_eq!(perms(&file), 0o753);
+    assert_eq!(perms(&directory), 0o753);
+    Ok(())
+}
+
+#[cfg(unix)]
+#[rstest]
+fn testChmodChangesZeroModeOnSubdirectoriesOnRecursive(ws: Workspace) -> TestResult {
+    use std::os::unix::fs::PermissionsExt;
+    let directory = ws.join("/directory");
+    let subdirectory = ws.join("/directory/subdirectory");
+    std::fs::create_dir(os(&directory))?;
+    std::fs::create_dir(os(&subdirectory))?;
+    std::fs::set_permissions(os(&subdirectory), std::fs::Permissions::from_mode(0o000))?;
+    Filesystem::new().chmod_recursive([&directory], 0o753, 0o000)?;
+    assert_eq!(perms(&subdirectory), 0o753);
+    Ok(())
+}
+
+/// `stat($path)['uid']`.
+#[cfg(unix)]
+fn file_owner_id(path: &[u8]) -> u32 {
+    use std::os::unix::fs::MetadataExt;
+    std::fs::metadata(os(path)).expect("stat").uid()
+}
+
+/// `posix_getpwuid(stat($path)['uid'])['name']`.
+#[cfg(unix)]
+fn file_owner(path: &[u8]) -> Option<Vec<u8>> {
+    php::posix_getpwuid_name(file_owner_id(path))
+}
+
+/// `stat($path)['gid']`.
+#[cfg(unix)]
+fn file_group_id(path: &[u8]) -> u32 {
+    use std::os::unix::fs::MetadataExt;
+    std::fs::metadata(os(path)).expect("stat").gid()
+}
+
+/// `posix_getgrgid(stat($path)['gid'])['name']`.
+#[cfg(unix)]
+fn file_group(path: &[u8]) -> Option<Vec<u8>> {
+    php::posix_getgrgid_name(file_group_id(path))
+}
+
+/// `'user'.time().random_int(1000, 9999)`: a user or group that does
+/// not exist.
+fn unknown_name() -> Vec<u8> {
+    let nanos = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map_or(0, |d| d.as_nanos());
+    format!("user{}{}", nanos / 1_000_000_000, 1000 + nanos % 9000).into_bytes()
+}
+
+/// A file and a symbolic (`hard` false) or hard link to it.
+#[cfg(unix)]
+fn file_and_link(ws: &Workspace, hard: bool) -> Result<(Vec<u8>, Vec<u8>), Error> {
+    let file = ws.join("/file");
+    let link = ws.join("/link");
+    Filesystem::new().touch([&file], None, None)?;
+    if hard {
+        Filesystem::new().hardlink(&file, &[&link])?;
+    } else {
+        Filesystem::new().symlink(&file, &link)?;
+    }
+    Ok((file, link))
+}
+
+#[cfg(unix)]
+#[rstest]
+fn testChownByName(ws: Workspace) -> TestResult {
+    let dir = ws.join("/dir");
+    std::fs::create_dir(os(&dir))?;
+    let owner = file_owner(&dir).ok_or("no user name")?;
+    Filesystem::new().chown([&dir], Owner::Name(&owner), false)?;
+    assert_eq!(file_owner(&dir), Some(owner));
+    Ok(())
+}
+
+#[cfg(unix)]
+#[rstest]
+fn testChownById(ws: Workspace) -> TestResult {
+    let dir = ws.join("/dir");
+    std::fs::create_dir(os(&dir))?;
+    let owner_id = file_owner_id(&dir);
+    Filesystem::new().chown([&dir], Owner::Id(owner_id), false)?;
+    assert_eq!(file_owner_id(&dir), owner_id);
+    Ok(())
+}
+
+#[cfg(unix)]
+#[rstest]
+fn testChownRecursiveByName(ws: Workspace) -> TestResult {
+    let dir = ws.join("/dir");
+    std::fs::create_dir(os(&dir))?;
+    let file = ws.join("/dir/file");
+    std::fs::write(os(&file), "")?;
+    let owner = file_owner(&dir).ok_or("no user name")?;
+    Filesystem::new().chown([&dir], Owner::Name(&owner), true)?;
+    assert_eq!(file_owner(&file), Some(owner));
+    Ok(())
+}
+
+#[cfg(unix)]
+#[rstest]
+fn testChownRecursiveById(ws: Workspace) -> TestResult {
+    let dir = ws.join("/dir");
+    std::fs::create_dir(os(&dir))?;
+    let file = ws.join("/dir/file");
+    std::fs::write(os(&file), "")?;
+    let owner_id = file_owner_id(&dir);
+    Filesystem::new().chown([&dir], Owner::Id(owner_id), true)?;
+    assert_eq!(file_owner_id(&file), owner_id);
+    Ok(())
+}
+
+#[cfg(unix)]
+#[rstest]
+fn testChownSymlink(ws: Workspace) -> TestResult {
+    let (_, link) = file_and_link(&ws, false)?;
+    let owner = file_owner(&link).ok_or("no user name")?;
+    Filesystem::new().chown([&link], Owner::Name(&owner), false)?;
+    assert_eq!(file_owner(&link), Some(owner));
+    Ok(())
+}
+
+#[cfg(unix)]
+#[rstest]
+fn testChownLink(ws: Workspace) -> TestResult {
+    let (_, link) = file_and_link(&ws, true)?;
+    let owner = file_owner(&link).ok_or("no user name")?;
+    Filesystem::new().chown([&link], Owner::Name(&owner), false)?;
+    assert_eq!(file_owner(&link), Some(owner));
+    Ok(())
+}
+
+#[cfg(unix)]
+#[rstest]
+fn testChownSymlinkFails(ws: Workspace) -> TestResult {
+    let (_, link) = file_and_link(&ws, false)?;
+    let e = Filesystem::new()
+        .chown([&link], Owner::Name(&unknown_name()), false)
+        .unwrap_err();
+    assert_eq!(e.class(), Class::Io, "{e}");
+    Ok(())
+}
+
+#[cfg(unix)]
+#[rstest]
+fn testChownLinkFails(ws: Workspace) -> TestResult {
+    let (_, link) = file_and_link(&ws, true)?;
+    let e = Filesystem::new()
+        .chown([&link], Owner::Name(&unknown_name()), false)
+        .unwrap_err();
+    assert_eq!(e.class(), Class::Io, "{e}");
+    Ok(())
+}
+
+#[cfg(unix)]
+#[rstest]
+fn testChownFail(ws: Workspace) -> TestResult {
+    let dir = ws.join("/dir");
+    std::fs::create_dir(os(&dir))?;
+    let e = Filesystem::new()
+        .chown([&dir], Owner::Name(&unknown_name()), false)
+        .unwrap_err();
+    assert_eq!(e.class(), Class::Io, "{e}");
+    Ok(())
+}
+
+#[cfg(unix)]
+#[rstest]
+fn testChgrpByName(ws: Workspace) -> TestResult {
+    let dir = ws.join("/dir");
+    std::fs::create_dir(os(&dir))?;
+    let Some(group) = file_group(&dir) else {
+        return Ok(()); // markTestSkipped: Unable to retrieve file group name
+    };
+    Filesystem::new().chgrp([&dir], Owner::Name(&group), false)?;
+    assert_eq!(file_group(&dir), Some(group));
+    Ok(())
+}
+
+#[cfg(unix)]
+#[rstest]
+fn testChgrpById(ws: Workspace) -> TestResult {
+    let dir = ws.join("/dir");
+    std::fs::create_dir(os(&dir))?;
+    let group_id = file_group_id(&dir);
+    Filesystem::new().chgrp([&dir], Owner::Id(group_id), false)?;
+    assert_eq!(file_group_id(&dir), group_id);
+    Ok(())
+}
+
+#[cfg(unix)]
+#[rstest]
+fn testChgrpRecursive(ws: Workspace) -> TestResult {
+    let dir = ws.join("/dir");
+    std::fs::create_dir(os(&dir))?;
+    let file = ws.join("/dir/file");
+    std::fs::write(os(&file), "")?;
+    let Some(group) = file_group(&dir) else {
+        return Ok(()); // markTestSkipped: Unable to retrieve file group name
+    };
+    Filesystem::new().chgrp([&dir], Owner::Name(&group), true)?;
+    assert_eq!(file_group(&file), Some(group));
+    Ok(())
+}
+
+#[cfg(unix)]
+#[rstest]
+fn testChgrpSymlinkByName(ws: Workspace) -> TestResult {
+    let (_, link) = file_and_link(&ws, false)?;
+    let Some(group) = file_group(&link) else {
+        return Ok(()); // markTestSkipped: Unable to retrieve file group name
+    };
+    Filesystem::new().chgrp([&link], Owner::Name(&group), false)?;
+    assert_eq!(file_group(&link), Some(group));
+    Ok(())
+}
+
+#[cfg(unix)]
+#[rstest]
+fn testChgrpSymlinkById(ws: Workspace) -> TestResult {
+    let (_, link) = file_and_link(&ws, false)?;
+    let group_id = file_group_id(&link);
+    Filesystem::new().chgrp([&link], Owner::Id(group_id), false)?;
+    assert_eq!(file_group_id(&link), group_id);
+    Ok(())
+}
+
+#[cfg(unix)]
+#[rstest]
+fn testChgrpLink(ws: Workspace) -> TestResult {
+    let (_, link) = file_and_link(&ws, true)?;
+    let Some(group) = file_group(&link) else {
+        return Ok(()); // markTestSkipped: Unable to retrieve file group name
+    };
+    Filesystem::new().chgrp([&link], Owner::Name(&group), false)?;
+    assert_eq!(file_group(&link), Some(group));
+    Ok(())
+}
+
+#[cfg(unix)]
+#[rstest]
+fn testChgrpSymlinkFails(ws: Workspace) -> TestResult {
+    let (_, link) = file_and_link(&ws, false)?;
+    let e = Filesystem::new()
+        .chgrp([&link], Owner::Name(&unknown_name()), false)
+        .unwrap_err();
+    assert_eq!(e.class(), Class::Io, "{e}");
+    Ok(())
+}
+
+#[cfg(unix)]
+#[rstest]
+fn testChgrpLinkFails(ws: Workspace) -> TestResult {
+    let (_, link) = file_and_link(&ws, true)?;
+    let e = Filesystem::new()
+        .chgrp([&link], Owner::Name(&unknown_name()), false)
+        .unwrap_err();
+    assert_eq!(e.class(), Class::Io, "{e}");
+    Ok(())
+}
+
+#[cfg(unix)]
+#[rstest]
+fn testChgrpFail(ws: Workspace) -> TestResult {
+    let dir = ws.join("/dir");
+    std::fs::create_dir(os(&dir))?;
+    let e = Filesystem::new()
+        .chgrp([&dir], Owner::Name(&unknown_name()), false)
+        .unwrap_err();
+    assert_eq!(e.class(), Class::Io, "{e}");
+    Ok(())
+}
+
+#[rstest]
+fn testRename(ws: Workspace) -> TestResult {
+    let file = ws.join("/file");
+    let new_path = ws.join("/new_file");
+    std::fs::write(os(&file), "")?;
+    Filesystem::new().rename(&file, &new_path, false)?;
+    assert!(!os(&file).exists());
+    assert!(os(&new_path).exists());
+    Ok(())
+}
+
+#[rstest]
+fn testRenameThrowsExceptionIfTargetAlreadyExists(ws: Workspace) -> TestResult {
+    let file = ws.join("/file");
+    let new_path = ws.join("/new_file");
+    std::fs::write(os(&file), "")?;
+    std::fs::write(os(&new_path), "")?;
+    let e = Filesystem::new()
+        .rename(&file, &new_path, false)
+        .unwrap_err();
+    assert_eq!(e.class(), Class::Io, "{e}");
+    Ok(())
+}
+
+#[rstest]
+fn testRenameOverwritesTheTargetIfItAlreadyExists(ws: Workspace) -> TestResult {
+    let file = ws.join("/file");
+    let new_path = ws.join("/new_file");
+    std::fs::write(os(&file), "")?;
+    std::fs::write(os(&new_path), "")?;
+    Filesystem::new().rename(&file, &new_path, true)?;
+    assert!(!os(&file).exists());
+    assert!(os(&new_path).exists());
+    Ok(())
+}
+
+#[rstest]
+fn testRenameThrowsExceptionOnError(ws: Workspace) {
+    let file = ws.join("/does-not-exist");
+    let new_path = ws.join("/new_file");
+    let e = Filesystem::new()
+        .rename(&file, &new_path, false)
+        .unwrap_err();
+    assert_eq!(e.class(), Class::Io, "{e}");
+}
+
+#[rstest]
+fn testRemoveSymlink(ws: Workspace) -> TestResult {
+    let link = ws.join("/link");
+    Filesystem::new().remove(&[&link])?;
+    assert!(!os(&link).is_symlink());
+    assert!(!os(&link).is_file());
+    assert!(!os(&link).is_dir());
+    Ok(())
+}
+
+#[rstest]
+fn testRemoveLink(ws: Workspace) -> TestResult {
+    let link = ws.join("/link");
+    Filesystem::new().remove(&[&link])?;
+    assert!(!os(&link).is_file());
+    Ok(())
+}
+
+#[cfg(unix)]
+#[rstest]
+fn testReadRelativeLink(ws: Workspace) -> TestResult {
+    let fs = Filesystem::new();
+    let file = ws.join("/file");
+    let link1 = ws.join("/dir/link");
+    let link2 = ws.join("/dir/link2");
+    std::fs::write(os(&file), "")?;
+    fs.symlink(b"../file", &link1)?;
+    fs.symlink(b"link", &link2)?;
+    assert_eq!(fs.readlink(&link1), Some(b"../file".to_vec()));
+    assert_eq!(fs.readlink(&link2), Some(b"link".to_vec()));
+    assert_eq!(fs.readlink_canonicalize(&link1)?, Some(file.clone()));
+    assert_eq!(fs.readlink_canonicalize(&link2)?, Some(file.clone()));
+    assert_eq!(fs.readlink_canonicalize(&file)?, Some(file.clone()));
+    Ok(())
+}
+
+#[cfg(unix)]
+#[rstest]
+fn testReadAbsoluteLink(ws: Workspace) -> TestResult {
+    let fs = Filesystem::new();
+    let file = ws.join("/file");
+    let link1 = ws.join("/dir/link");
+    let link2 = ws.join("/dir/link2");
+    std::fs::write(os(&file), "")?;
+    fs.symlink(&file, &link1)?;
+    fs.symlink(&link1, &link2)?;
+    assert_eq!(fs.readlink(&link1), Some(file.clone()));
+    assert_eq!(fs.readlink(&link2), Some(link1.clone()));
+    assert_eq!(fs.readlink_canonicalize(&link1)?, Some(file.clone()));
+    assert_eq!(fs.readlink_canonicalize(&link2)?, Some(file.clone()));
+    assert_eq!(fs.readlink_canonicalize(&file)?, Some(file.clone()));
+    Ok(())
+}
+
+#[cfg(unix)]
+#[rstest]
+fn testReadBrokenLink(ws: Workspace) -> TestResult {
+    let fs = Filesystem::new();
+    let file = Path::join(&[&ws.real, b"file"])?;
+    let link = Path::join(&[&ws.real, b"link"])?;
+    std::fs::write(os(&file), "")?;
+    fs.symlink(&file, &link)?;
+    fs.remove(&[&file])?;
+    let target = fs.readlink(&link).ok_or("not a link")?;
+    assert_eq!(Path::normalize(&target), file);
+    assert_eq!(fs.readlink_canonicalize(&link)?, None);
+    std::fs::write(os(&file), "")?;
+    let target = fs.readlink_canonicalize(&link)?.ok_or("no target")?;
+    assert_eq!(Path::normalize(&target), file);
+    Ok(())
+}
+
+#[rstest]
+fn testReadLinkDefaultPathDoesNotExist(ws: Workspace) {
+    assert_eq!(Filesystem::new().readlink(&ws.join("/invalid")), None);
+}
+
+#[rstest]
+fn testReadLinkDefaultPathNotLink(ws: Workspace) -> TestResult {
+    let file = ws.join("/file");
+    std::fs::write(os(&file), "")?;
+    assert_eq!(Filesystem::new().readlink(&file), None);
+    Ok(())
+}
+
+#[rstest]
+fn testReadLinkCanonicalizePath(ws: Workspace) -> TestResult {
+    let file = ws.join("/file");
+    std::fs::create_dir(os(&ws.join("/dir")))?;
+    std::fs::write(os(&file), "")?;
+    assert_eq!(
+        Filesystem::new().readlink_canonicalize(&ws.join("/dir/../file"))?,
+        Some(file)
+    );
+    Ok(())
+}
+
+#[rstest]
+fn testReadLinkCanonicalizedPathDoesNotExist(ws: Workspace) -> TestResult {
+    assert_eq!(
+        Filesystem::new().readlink_canonicalize(&ws.join("invalid"))?,
+        None
+    );
+    Ok(())
+}
+
+#[cfg(unix)]
+#[rstest]
+fn testTempnamWithSuffixIsPrivate(ws: Workspace) -> TestResult {
+    let umask = php::umask();
+    let filename = Filesystem::new().tempnam_with_suffix(&ws.real, b"foo", b".txt")?;
+    assert!(os(&filename).is_file());
+    assert_eq!(perms(&filename), 0o600);
+    assert_eq!(php::umask(), umask);
+    Ok(())
+}
+
+#[rstest]
+fn testTempnamWithZlibSchemeFails(ws: Workspace) {
+    let dirname = [b"compress.zlib://".as_slice(), &ws.real].concat();
+    let e = Filesystem::new().tempnam(&dirname, b"bar").unwrap_err();
+    assert_eq!(e.class(), Class::Io, "{e}");
+}
+
+#[test]
+fn testTempnamWithPHPTempSchemeFails() -> TestResult {
+    let scheme = b"php://temp";
+    let filename = Filesystem::new().tempnam(scheme, b"bar")?;
+    assert!(filename.starts_with(scheme));
+    // php://temp deletes its file when it is closed
+    assert!(!symfony_finder::fs::file_exists(&filename));
+    Ok(())
+}
+
+#[rstest]
+fn testTempnamWithHTTPSchemeFails(ws: Workspace) {
+    let dirname = [b"http://".as_slice(), &ws.real].concat();
+    let e = Filesystem::new().tempnam(&dirname, b"bar").unwrap_err();
+    assert_eq!(e.class(), Class::Io, "{e}");
+}
+
+#[rstest]
+fn testTempnamWithSuffix(ws: Workspace) -> TestResult {
+    let filename = Filesystem::new().tempnam_with_suffix(&ws.real, b"foo", b".bar")?;
+    assert!(filename.ends_with(b".bar"));
+    assert!(os(&filename).is_file());
+    Ok(())
+}
+
+#[rstest]
+fn testTempnamWithSuffix0(ws: Workspace) -> TestResult {
+    let filename = Filesystem::new().tempnam_with_suffix(&ws.real, b"foo", b"0")?;
+    assert!(filename.ends_with(b"0"));
+    assert!(os(&filename).is_file());
+    Ok(())
+}
+
+#[rstest]
+fn testDumpFileWithResource(ws: Workspace) -> TestResult {
+    let filename = ws.join("/foo/baz.txt");
+    // fopen('php://memory', 'rw'), fwrite() and fseek($resource, 0)
+    let mut resource = std::io::Cursor::new(b"bar".to_vec());
+    Filesystem::new().dump_file_from(&filename, &mut resource)?;
+    assert!(os(&filename).is_file());
+    assert_eq!(contents(&filename), b"bar");
+    Ok(())
+}
+
+#[rstest]
+fn testDumpFileWithZlibScheme(ws: Workspace) -> TestResult {
+    // upstream's $filename has no scheme: a plain dumpFile()
+    let filename = ws.join("/foo/baz.txt");
+    Filesystem::new().dump_file(&filename, b"bar")?;
+    assert!(os(&filename).is_file());
+    assert_eq!(contents(&filename), b"bar");
+    Ok(())
+}
+
+#[rstest]
+fn testAppendToFile(ws: Workspace) -> TestResult {
+    let filename = ws.join("/foo/bar.txt");
+    Filesystem::new().dump_file(&filename, b"foo")?;
+    Filesystem::new().append_to_file(&filename, b"bar", false)?;
+    assert!(os(&filename).is_file());
+    assert_eq!(contents(&filename), b"foobar");
+    #[cfg(unix)]
+    assert_eq!(perms(&filename), 0o666 & !php::umask());
+    Ok(())
+}
+
+#[rstest]
+fn testAppendToFileWithResource(ws: Workspace) -> TestResult {
+    let filename = ws.join("/foo/bar.txt");
+    Filesystem::new().dump_file(&filename, b"foo")?;
+    let mut resource = std::io::Cursor::new(b"bar".to_vec());
+    Filesystem::new().append_to_file_from(&filename, &mut resource, false)?;
+    assert!(os(&filename).is_file());
+    assert_eq!(contents(&filename), b"foobar");
+    #[cfg(unix)]
+    assert_eq!(perms(&filename), 0o666 & !php::umask());
+    Ok(())
+}
+
+#[cfg(unix)]
+#[rstest]
+fn testAppendToFileFollowsSymlink(ws: Workspace) -> TestResult {
+    let fs = Filesystem::new();
+    let filename = ws.join("/foo.txt");
+    std::fs::write(os(&filename), "foo")?;
+    let linkname_a = ws.join("/bar.txt");
+    let linkname_b = ws.join("/baz.txt");
+    fs.symlink(&filename, &linkname_a)?;
+    fs.symlink(&linkname_a, &linkname_b)?;
+
+    fs.append_to_file(&linkname_a, b"bar", false)?;
+    fs.append_to_file(&linkname_b, b"baz", false)?;
+    for path in [&filename, &linkname_a, &linkname_b] {
+        assert_eq!(contents(path), b"foobarbaz");
+    }
+
+    fs.remove(&[&filename])?;
+    fs.append_to_file(&linkname_b, b"foo", false)?;
+    fs.append_to_file(&linkname_a, b"bar", false)?;
+    for path in [&filename, &linkname_a, &linkname_b] {
+        assert_eq!(contents(path), b"foobar");
+    }
+    Ok(())
+}
+
+#[rstest]
+fn testAppendToFileWithScheme(ws: Workspace) -> TestResult {
+    let filename = [b"file://".as_slice(), &ws.join("/foo/baz.txt")].concat();
+    Filesystem::new().dump_file(&filename, b"foo")?;
+    Filesystem::new().append_to_file(&filename, b"bar", false)?;
+    assert!(os(&filename[7..]).is_file());
+    assert_eq!(contents(&filename[7..]), b"foobar");
+    Ok(())
+}
+
+#[rstest]
+fn testAppendToFileWithZlibScheme(ws: Workspace) -> TestResult {
+    // upstream's $filename has no scheme: plain files
+    let filename = ws.join("/foo/baz.txt");
+    Filesystem::new().dump_file(&filename, b"foo")?;
+    assert_eq!(contents(&filename), b"foo");
+    Filesystem::new().append_to_file(&filename, b"bar", false)?;
+    assert!(os(&filename).is_file());
+    assert_eq!(contents(&filename), b"foobar");
+    Ok(())
+}
+
+#[rstest]
+fn testAppendToFileCreateTheFileIfNotExists(ws: Workspace) -> TestResult {
+    let filename = ws.join("/foo/bar.txt");
+    Filesystem::new().append_to_file(&filename, b"bar", false)?;
+    #[cfg(unix)]
+    assert_eq!(perms(&filename), 0o666 & !php::umask());
+    assert!(os(&filename).is_file());
+    assert_eq!(contents(&filename), b"bar");
+    Ok(())
+}
+
+/// `scandir($dir, SCANDIR_SORT_ASCENDING)`.
+fn scandir(dir: &[u8]) -> Vec<std::ffi::OsString> {
+    let mut names: Vec<_> = std::fs::read_dir(os(dir))
+        .expect("scandir")
+        .map(|entry| entry.expect("entry").file_name())
+        .collect();
+    names.sort();
+    names
+}
+
+#[rstest]
+fn testDumpRemovesTmpFilesOnFailure(ws: Workspace) -> TestResult {
+    // upstream dumps onto its Tests/Fixtures directory
+    std::fs::create_dir(os(&ws.join("/Fixtures")))?;
+    let expected = scandir(&ws.real);
+    let e = Filesystem::new()
+        .dump_file(&ws.join("/Fixtures"), b"bar")
+        .unwrap_err();
+    assert!(e.is_io(), "{e}");
+    assert_eq!(scandir(&ws.real), expected);
+    Ok(())
+}
+
+#[cfg(unix)]
+#[rstest]
+fn testDumpKeepsExistingPermissionsWhenOverwritingAnExistingFile(ws: Workspace) -> TestResult {
+    use std::os::unix::fs::PermissionsExt;
+    let filename = ws.join("/foo.txt");
+    std::fs::write(os(&filename), "FOO BAR")?;
+    std::fs::set_permissions(os(&filename), std::fs::Permissions::from_mode(0o745))?;
+    Filesystem::new().dump_file(&filename, b"bar")?;
+    assert_eq!(perms(&filename), 0o745);
+    Ok(())
+}
+
+#[cfg(unix)]
+#[rstest]
+fn testReadUnreadableFile(ws: Workspace) -> TestResult {
+    use std::os::unix::fs::PermissionsExt;
+    if !modes_bind(&ws) {
+        return Ok(()); // superuser: a mode-0 file stays readable
+    }
+    let filename = ws.join("/unreadable.txt");
+    std::fs::write(os(&filename), "Hello World")?;
+    std::fs::set_permissions(os(&filename), std::fs::Permissions::from_mode(0o000))?;
+    expect_io(
+        Filesystem::new().read_file(&filename),
+        "Failed to read file \".+/unreadable.txt\": file_get_contents(.+/unreadable.txt): Failed to open stream: Permission denied",
+    );
     Ok(())
 }
