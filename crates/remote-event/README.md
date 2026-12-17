@@ -1,0 +1,24 @@
+# Symfony RemoteEvent
+
+Private workspace crate: a port of `symfony/remote-event` v8.1.0
+(`64741d6d`). MIT; Symfony source and tests copyright Fabien Potencier.
+No PHP source code is used. Unofficial, not affiliated with or endorsed by
+Symfony or PHP.
+
+```rust
+use php_value::PhpArray;
+use symfony_remote_event::Event;
+use symfony_remote_event::event::SmsEvent;
+
+let mut sms = SmsEvent::new(SmsEvent::DELIVERED, "id-1", PhpArray::new());
+sms.set_recipient_phone("0102030405");
+let event = Event::from(sms);
+assert_eq!("delivered", event.get_name());
+```
+
+| Contract | Source | Evidence |
+|---|---|---|
+| `RemoteEvent` (name, id, payload) and its subclasses as one `Event` enum: the mailer delivery and engagement events (date, recipient, metadata, tags, reason, the event-name constants) and `SmsEvent` | `RemoteEvent.php`, `Event/**/*.php` | SmsEventTest |
+| `ConsumerInterface`, `PayloadConverterInterface`, `#[AsRemoteEventConsumer]` | `Consumer/ConsumerInterface.php`, `PayloadConverterInterface.php`, `Attribute/AsRemoteEventConsumer.php` | symfony/webhook WebhookControllerTest |
+| `ConsumeRemoteEventMessage` (a message-bus object) and `ConsumeRemoteEventHandler` (consumers from a PSR-11 locator, the `LogicException`s of a missing or wrong consumer) | `Messenger/*.php` | tests/messenger.rs |
+| Exceptions and their classes | `Exception/*.php` | the tests above |

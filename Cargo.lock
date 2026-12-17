@@ -5591,6 +5591,18 @@ dependencies = [
 ]
 
 [[package]]
+name = "symfony-remote-event"
+version = "0.1.0"
+dependencies = [
+ "php2rust-date",
+ "php2rust-value",
+ "psr-container",
+ "rstest",
+ "symfony-error-handler",
+ "symfony-messenger",
+]
+
+[[package]]
 name = "symfony-routing"
 version = "0.1.0"
 dependencies = [
@@ -6122,6 +6134,25 @@ dependencies = [
  "symfony-twig-bundle",
  "symfony-var-dumper",
  "symfony-workflow",
+]
+
+[[package]]
+name = "symfony-webhook"
+version = "0.1.0"
+dependencies = [
+ "hmac",
+ "md-5",
+ "php2rust-value",
+ "rstest",
+ "sha1 0.11.0",
+ "sha2 0.11.3",
+ "subtle",
+ "symfony-error-handler",
+ "symfony-http-client",
+ "symfony-http-foundation",
+ "symfony-messenger",
+ "symfony-remote-event",
+ "symfony-serializer",
 ]
 
 [[package]]

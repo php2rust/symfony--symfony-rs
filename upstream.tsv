@@ -16,12 +16,10 @@ psr/log	https://github.com/php-fig/log.git	f16e1d5863e37f8d8c2a01719f5b34baa2b71
 # Symfony components symfony/demo does not install, at the newest v8.1 tag
 # (December 8): the FrameworkExtension recorder autoloads them (and
 # symfony/messenger, rate-limiter and serializer, ported since December
-# 11, and symfony/semaphore, ported since December 17, from
-# parity/packages.tsv)
+# 11, and symfony/semaphore, symfony/webhook and symfony/remote-event,
+# ported since December 17, from parity/packages.tsv)
 # (oracle/recorders/lib/extra_packages.php) to record the sections that
 # need them. Read-only like the packages; never mounted into the demo.
-symfony/webhook	https://github.com/symfony/webhook.git	v8.1.7
-symfony/remote-event	https://github.com/symfony/remote-event.git	v8.1.0
 
 # What a FrameworkBundle test kernel's install has beyond upstream/'s
 # Symfony packages (the asset-mapper test install: symfony/asset-mapper with

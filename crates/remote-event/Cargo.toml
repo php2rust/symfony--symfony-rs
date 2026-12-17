@@ -1,0 +1,29 @@
+[package]
+name = "symfony-remote-event"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+description = "Port of the symfony/remote-event component"
+autotests = false
+
+[[test]]
+name = "integration"
+path = "tests/main.rs"
+
+[dependencies]
+# AbstractMailerEvent's date (`\DateTimeImmutable`).
+php-date = { workspace = true }
+php-value = { workspace = true }
+# ConsumeRemoteEventHandler's consumer locator.
+psr-container = { workspace = true }
+# A handler exception as messenger passes it on.
+symfony-error-handler = { path = "../error-handler" }
+# ConsumeRemoteEventMessage and its handler, as a message bus calls it.
+symfony-messenger = { path = "../messenger" }
+
+[dev-dependencies]
+rstest = "0.26.1"
+
+[lints]
+workspace = true

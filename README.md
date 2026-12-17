@@ -55,6 +55,8 @@ included, with 0 failed and 3 ignored (December 8, 2026, after
 | [`symfony-notifier`](crates/notifier/README.md) | `symfony/notifier` | Notifications, the chat, SMS, push, desktop, e-mail (feature `mailer`) and browser (feature `http-foundation`) channels, the channel policy, `Notifier`, `Chatter` and `Texter`, the messages, DSNs, the null, failover and round-robin transports, `Transports`, the events, the listeners and the test constraints |
 | [`symfony-workflow`](crates/workflow/README.md) | `symfony/workflow` | Workflows and state machines: `Definition`, `Marking`, arcs with weights, the guard and transition events, transition blockers, `MethodMarkingStore`, `Registry`, the validators, `AuditTrailListener`, the listener attributes, the Graphviz, Mermaid and PlantUML dumpers, `GuardListener` (feature `security`), `TraceableWorkflow`, `ListenerExtractor`, the compiler passes and run-time constructors (feature `dependency-injection`), `WorkflowDataCollector` (feature `data-collector`), `workflow:dump` (feature `console`) |
 | [`symfony-semaphore`](crates/semaphore/README.md) | `symfony/semaphore` | `Key` (limit and weight), `Semaphore` and `SemaphoreFactory`, the Redis store (upstream's Lua scripts over symfony/cache's Redis clients and Predis), `LockStore` (a semaphore made of symfony/lock locks, feature `lock`), `StoreFactory`, `SemaphoreKeyNormalizer` (feature `serializer`) |
+| [`symfony-remote-event`](crates/remote-event/README.md) | `symfony/remote-event` | `RemoteEvent` and its mailer and SMS events, `ConsumerInterface`, `PayloadConverterInterface`, `ConsumeRemoteEventMessage` and `ConsumeRemoteEventHandler` (a bus handler that finds the consumer of the event type in a container) |
+| [`symfony-webhook`](crates/webhook/README.md) | `symfony/webhook` | Receiving webhooks (`RequestParser` with HMAC signatures, `AbstractRequestParser`, `WebhookController`, which dispatches `ConsumeRemoteEventMessage`s) and sending them (`Transport`, the header, signature and JSON body configurators, `SendWebhookHandler`); the request parser test case helper |
 | [`symfony-config`](crates/config/README.md) | `symfony/config` | Definition, Builder, dumpers, XmlUtils, loaders, resources, ConfigCache |
 | `symfony-console` | `symfony/console` | The Yaml and Dotenv commands use the [workspace Console crate](crates/console) |
 | [`symfony-console-dependency-injection`](crates/console-dependency-injection/README.md) | `symfony/console` (`DependencyInjection/`) | AddConsoleCommandPass, ConsoleArgumentValueResolverPass, RegisterCommandArgumentLocatorsPass, RemoveEmptyCommandArgumentLocatorsPass, ConsoleBundle |
@@ -308,6 +310,7 @@ percentage; later changes are authoritative in `parity/`):
 | symfony/property-access | 227 | 217 | 10 | 0 |
 | symfony/property-info | 143 | 139 | 0 | 4 |
 | symfony/rate-limiter | 139 | 139 | 0 | 0 |
+| symfony/remote-event | 1 | 1 | 0 | 0 |
 | symfony/routing | 896 | 893 | 3 | 0 |
 | symfony/runtime | 19 | 19 | 0 | 0 |
 | symfony/scheduler | 108 | 108 | 0 | 0 |
@@ -331,9 +334,10 @@ percentage; later changes are authoritative in `parity/`):
 | symfony/var-exporter | 119 | 69 | 50 | 0 |
 | symfony/web-link | 18 | 18 | 0 | 0 |
 | symfony/web-profiler-bundle | 90 | 88 | 2 | 0 |
+| symfony/webhook | 12 | 12 | 0 | 0 |
 | symfony/workflow | 161 | 161 | 0 | 0 |
 | symfony/yaml | 342 | 341 | 1 | 0 |
-| **Total** | **24,694** | **23,679** | **786** | **229** |
+| **Total** | **24,707** | **23,692** | **786** | **229** |
 
 The packages that moved to their own php2rust repositories keep their test
 manifests there. Snapshot of those manifests, December 10, 2026 (each

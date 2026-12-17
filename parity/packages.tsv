@@ -47,6 +47,7 @@ symfony/process	v8.1.10	08aa69fa0998bb65a089f9e148a2c0f8b391398e	https://github.
 symfony/property-access	v8.1.10	38ce2d539230c1d0e3c42198289c4bae5e931727	https://github.com/symfony/property-access.git
 symfony/property-info	v8.1.10	cb5bfc9fbc9da75fdb1b8860a29d9c4fefb2b924	https://github.com/symfony/property-info.git
 symfony/rate-limiter	v8.1.12	737874c97a621c546661f060357b96a33d2bf367	https://github.com/symfony/rate-limiter.git
+symfony/remote-event	v8.1.0	64741d6d76941cc1d28b8d388bab77c5090be0cf	https://github.com/symfony/remote-event.git
 symfony/routing	v8.1.11	f3fefc6cad3748d538be970ca81b71f06d7aa8b3	https://github.com/symfony/routing.git
 symfony/runtime	v8.1.9	8670c7b20dacb5b1bcc07891dc35546376685af1	https://github.com/symfony/runtime.git
 symfony/scheduler	v8.1.12	85e7a2cc8bbe4504607f85f8db415a9f7f6b7d3b	https://github.com/symfony/scheduler.git
@@ -70,6 +71,7 @@ symfony/var-dumper	v8.1.10	3412a5af7d34a19515a77890fc804fe8e50d1a4f	https://gith
 symfony/var-exporter	v8.1.10	e94442cdefc1df995528d26acb40d25c2d50504d	https://github.com/symfony/var-exporter.git
 symfony/web-link	v8.1.0	87ca04297acf837a1de25d3f6c31b9551235dcbd	https://github.com/symfony/web-link.git
 symfony/web-profiler-bundle	v8.1.9	481a6d4b0b6bce7e83573576abcf01d9674cd934	https://github.com/symfony/web-profiler-bundle.git
+symfony/webhook	v8.1.15	4dac5fb3da92133b7600d29840ce1e804bb7ba7a	https://github.com/symfony/webhook.git
 symfony/workflow	v8.1.12	cac1ee8e28edb771d63a913e1d73b5145c0f7795	https://github.com/symfony/workflow.git
 symfony/yaml	v8.1.9	6107ee26a25215c3df3af0a3315e56bb4fd0b7db	https://github.com/symfony/yaml.git
 

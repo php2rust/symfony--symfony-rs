@@ -1,0 +1,2 @@
+# symfony/remote-event at 64741d6d76941cc1d28b8d388bab77c5090be0cf: upstream test	method	status	rust test
+Tests/Event/Sms/SmsEventTest.php	SmsEventTest::testPhone	ported	crates/remote-event/tests/event/sms/sms_event_test.rs::test_phone
