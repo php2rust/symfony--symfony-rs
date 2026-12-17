@@ -7,7 +7,9 @@ use symfony_validator::exception::Class;
 use symfony_validator::mapping::member_metadata::MemberMetadata;
 use symfony_validator::mapping::serialization::unserialize_member_metadata;
 
-use crate::class_def::{declare_fixtures, entity, entity_74, entity_with_hook, fixture};
+use crate::class_def::{
+    declare_fixtures, entity, entity_74, entity_74_proxy, entity_with_hook, fixture,
+};
 use crate::common::TestResult;
 
 fn class_name() -> String {
@@ -55,6 +57,20 @@ fn testGetPropertyValueFromUninitializedProperty() -> TestResult {
     let metadata = MemberMetadata::property(&fixture("Entity_74"), "uninitialized")?;
 
     assert_eq!(metadata.get_property_value(&entity)?, Value::Null);
+    Ok(())
+}
+
+#[test]
+fn testGetPropertyValueFromUninitializedPropertyShouldNotReturnNullIfMagicGetIsPresent()
+-> TestResult {
+    let entity = entity_74_proxy().value(&[])?;
+    let metadata = MemberMetadata::property(&fixture("Entity_74_Proxy"), "uninitialized")?;
+    let not_unset_metadata = MemberMetadata::property(&fixture("Entity_74_Proxy"), "notUnset")?;
+
+    assert_eq!(not_unset_metadata.get_property_value(&entity)?, Value::Null);
+    // assertEquals(42, ...): PHP passes __get()'s 42 through the property's
+    // int type.
+    assert_eq!(metadata.get_property_value(&entity)?, Value::Int(42));
     Ok(())
 }
 

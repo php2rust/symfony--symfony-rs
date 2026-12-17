@@ -102,7 +102,7 @@ Tests/Store/DoctrineDbalStoreTest.php	DoctrineDbalStoreTest::testDsnWithPostgreS
 Tests/Store/DoctrineDbalStoreTest.php	DoctrineDbalStoreTest::testDsnWithSQLite	ported	crates/lock/tests/doctrine_dbal_store_test.rs::testDsnWithSQLite
 Tests/Store/DoctrineDbalStoreTest.php	DoctrineDbalStoreTest::testExpiration	ported	crates/lock/tests/doctrine_dbal_store_test.rs::testExpiration
 Tests/Store/DoctrineDbalStoreTest.php	DoctrineDbalStoreTest::testExpiredLockCleaned	ported	crates/lock/tests/doctrine_dbal_store_test.rs::testExpiredLockCleaned
-Tests/Store/DoctrineDbalStoreTest.php	DoctrineDbalStoreTest::testMysqlLockSurvivesDaylightSavingTimeChange	pending	
+Tests/Store/DoctrineDbalStoreTest.php	DoctrineDbalStoreTest::testMysqlLockSurvivesDaylightSavingTimeChange	ported	crates/lock/tests/doctrine_dbal_store_test.rs::testMysqlLockSurvivesDaylightSavingTimeChange
 Tests/Store/DoctrineDbalStoreTest.php	DoctrineDbalStoreTest::testOracleClockCountsTheTimeOfDayOnce	ported	crates/lock/tests/doctrine_dbal_store_test.rs::testOracleClockCountsTheTimeOfDayOnce
 Tests/Store/DoctrineDbalStoreTest.php	DoctrineDbalStoreTest::testRefreshLock	ported	crates/lock/tests/doctrine_dbal_store_test.rs::testRefreshLock
 Tests/Store/DoctrineDbalStoreTest.php	DoctrineDbalStoreTest::testSave	ported	crates/lock/tests/doctrine_dbal_store_test.rs::testSave
@@ -195,7 +195,7 @@ Tests/Store/PdoStoreTest.php	PdoStoreTest::testExpiration	ported	crates/lock/tes
 Tests/Store/PdoStoreTest.php	PdoStoreTest::testExpiredLockCleaned	ported	crates/lock/tests/pdo_store_test.rs::testExpiredLockCleaned
 Tests/Store/PdoStoreTest.php	PdoStoreTest::testInvalidTtl	ported	crates/lock/tests/pdo_store_test.rs::testInvalidTtl
 Tests/Store/PdoStoreTest.php	PdoStoreTest::testInvalidTtlConstruct	ported	crates/lock/tests/pdo_store_test.rs::testInvalidTtlConstruct
-Tests/Store/PdoStoreTest.php	PdoStoreTest::testMysqlLockSurvivesDaylightSavingTimeChange	pending	
+Tests/Store/PdoStoreTest.php	PdoStoreTest::testMysqlLockSurvivesDaylightSavingTimeChange	ported	crates/lock/tests/pdo_store_test.rs::testMysqlLockSurvivesDaylightSavingTimeChange
 Tests/Store/PdoStoreTest.php	PdoStoreTest::testOracleClockCountsTheTimeOfDayOnce	ported	crates/lock/tests/pdo_store_test.rs::testOracleClockCountsTheTimeOfDayOnce
 Tests/Store/PdoStoreTest.php	PdoStoreTest::testRefreshLock	ported	crates/lock/tests/pdo_store_test.rs::testRefreshLock
 Tests/Store/PdoStoreTest.php	PdoStoreTest::testSave	ported	crates/lock/tests/pdo_store_test.rs::testSave

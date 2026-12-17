@@ -26,4 +26,22 @@ pub trait ValueResolverInterface: Send + Sync {
         input: &Input,
         member: &ReflectionMember<'_>,
     ) -> Result<Vec<Value>>;
+
+    /// `resolve($argumentName, $input, $member)` read the way `foreach`
+    /// reads a PHP generator: one value at a time, the resolver's code
+    /// running between them. A resolver whose PHP `resolve()` returns an
+    /// array gives its values at once (the default); a generator yields
+    /// them as it goes (as
+    /// [`super::traceable_value_resolver::TraceableValueResolver`] does).
+    fn resolve_lazily<'a>(
+        &'a self,
+        argument_name: &'a str,
+        input: &'a Input,
+        member: &'a ReflectionMember<'a>,
+    ) -> Box<dyn Iterator<Item = Result<Value>> + 'a> {
+        match self.resolve(argument_name, input, member) {
+            Ok(values) => Box::new(values.into_iter().map(Ok)),
+            Err(error) => Box::new(std::iter::once(Err(error))),
+        }
+    }
 }

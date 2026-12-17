@@ -9,8 +9,8 @@ description = "PHP's \\PDO and \\PDOStatement on the PDO drivers of the Doctrine
 [dependencies]
 php-value = { workspace = true }
 # The driver-level connections of the Doctrine DBAL port and its
-# pdo_sqlite and pdo_pgsql drivers stand for PHP's PDO drivers.
-php2rust-doctrine-dbal = { workspace = true, features = ["pdo_pgsql"] }
+# pdo_sqlite, pdo_pgsql and pdo_mysql drivers stand for PHP's PDO drivers.
+php2rust-doctrine-dbal = { workspace = true, features = ["pdo_pgsql", "pdo_mysql"] }
 
 [lints]
 workspace = true

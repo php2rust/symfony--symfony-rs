@@ -67,7 +67,7 @@ Loader/LoaderResolver.php	LoaderResolver	29	ported	crates/config/src/loader/load
 Loader/LoaderResolverInterface.php	LoaderResolverInterface	5	ported	crates/config/src/loader/mod.rs
 Loader/ParamConfigurator.php	ParamConfigurator	12	ported	crates/config/src/loader/mod.rs
 Resource/ClassExistenceResource.php	ClassExistenceResource	156	ported	crates/config/src/resource/class_existence_resource.rs
-Resource/ComposerResource.php	ComposerResource	43	pending	
+Resource/ComposerResource.php	ComposerResource	43	ported	crates/config/src/resource/composer_resource.rs
 Resource/DirectoryResource.php	DirectoryResource	60	ported	crates/config/src/resource/directory_resource.rs
 Resource/FileExistenceResource.php	FileExistenceResource	29	ported	crates/config/src/resource/file_existence_resource.rs
 Resource/FileResource.php	FileResource	31	ported	crates/config/src/resource/file_resource.rs

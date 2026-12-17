@@ -99,6 +99,7 @@ fn property_info_context(context: &Context, keys: &[&str]) -> symfony_property_i
         enable_constructor_extraction: get("enable_constructor_extraction").map(Value::is_truthy),
         enable_adder_remover_extraction: get("enable_adder_remover_extraction")
             .map(Value::is_truthy),
+        serializer_groups: None,
     }
 }
 
@@ -286,7 +287,7 @@ impl ObjectNormalizer {
         let mut info_context = property_info_context(context, &READ_KEYS);
         info_context.enable_constructor_extraction = Some(false);
         info_context.enable_adder_remover_extraction = Some(php::is_iterable(value));
-        let mut with_getter_setter = info_context;
+        let mut with_getter_setter = info_context.clone();
         with_getter_setter.enable_getter_setter_extraction = Some(true);
         let write_info =
             self.write_info_extractor

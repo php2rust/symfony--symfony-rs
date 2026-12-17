@@ -196,7 +196,7 @@ pub fn new_validator(class: &str) -> Option<ConstraintValidatorRef> {
         "VideoValidator" => Arc::new(video::VideoValidator),
         "WeekValidator" => Arc::new(week::WeekValidator),
         "XmlValidator" => Arc::new(xml::XmlValidator),
-        "YamlValidator" => Arc::new(yaml::YamlValidator),
+        "YamlValidator" => Arc::new(yaml::YamlValidator::default()),
         "WhenValidator" => Arc::new(when::WhenValidator::default()),
         "WordCountValidator" => Arc::new(word_count::WordCountValidator),
         _ => return None,

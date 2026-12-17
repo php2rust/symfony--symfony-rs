@@ -25,11 +25,7 @@ use symfony_type_info::{Exception, Type};
 
 /// The `$context` options the extractors read; `None` is a key that is
 /// not set.
-#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
-#[expect(
-    clippy::struct_field_names,
-    reason = "the fields keep the names of upstream's context keys"
-)]
+#[derive(Debug, Clone, Default, PartialEq)]
 pub struct Context {
     /// `enable_getter_setter_extraction`: also try the jQuery-style
     /// `name()` / `name($value)` methods.
@@ -40,12 +36,15 @@ pub struct Context {
     pub enable_constructor_extraction: Option<bool>,
     /// `enable_adder_remover_extraction`.
     pub enable_adder_remover_extraction: Option<bool>,
+    /// `serializer_groups` (SerializerExtractor): the groups, `null` for
+    /// any group.
+    pub serializer_groups: Option<php_value::Value>,
 }
 
 impl Context {
     /// The context as PHP's `$context` array: the keys that are set, in
     /// the order of the fields.
-    pub fn to_php_array(self) -> php_value::PhpArray {
+    pub fn to_php_array(&self) -> php_value::PhpArray {
         let mut array = php_value::PhpArray::new();
         if let Some(enabled) = self.enable_getter_setter_extraction {
             array.insert("enable_getter_setter_extraction", enabled.into());
@@ -61,6 +60,9 @@ impl Context {
         }
         if let Some(enabled) = self.enable_adder_remover_extraction {
             array.insert("enable_adder_remover_extraction", enabled.into());
+        }
+        if let Some(groups) = &self.serializer_groups {
+            array.insert("serializer_groups", groups.clone());
         }
         array
     }

@@ -412,6 +412,11 @@ impl This<'_> {
     pub fn set(&self, name: &str, value: Value) {
         self.0.store.set(name, value);
     }
+
+    /// `unset($this->$name)` from inside the class.
+    pub fn unset(&self, name: &str) {
+        self.0.store.unset(name);
+    }
 }
 
 impl PhpObject for Fixture {
@@ -538,6 +543,17 @@ pub fn entity() -> ClassDef {
 /// `Fixtures/Entity_74.php`.
 pub fn entity_74() -> ClassDef {
     ClassDef::of(&fixture("Entity_74"))
+}
+
+/// `Fixtures/Entity_74_Proxy.php`: the constructor unsets
+/// `$uninitialized`, and `__get()` returns 42.
+pub fn entity_74_proxy() -> ClassDef {
+    ClassDef::of(&fixture("Entity_74_Proxy"))
+        .body("__construct", |this, _| {
+            this.unset("uninitialized");
+            Ok(Value::Null)
+        })
+        .body("__get", |_, _| Ok(Value::Int(42)))
 }
 
 /// `Fixtures/EntityWithHook.php`.

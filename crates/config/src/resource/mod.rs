@@ -26,6 +26,7 @@ use crate::{Class, Error};
 
 pub mod class_existence_resource;
 pub mod class_index;
+pub mod composer_resource;
 pub mod directory_resource;
 pub mod file_existence_resource;
 pub mod file_resource;
@@ -35,6 +36,7 @@ pub mod self_checking_resource_checker;
 pub mod skipping_resource_checker;
 
 pub use class_existence_resource::ClassExistenceResource;
+pub use composer_resource::ComposerResource;
 pub use directory_resource::DirectoryResource;
 pub use file_existence_resource::FileExistenceResource;
 pub use file_resource::FileResource;

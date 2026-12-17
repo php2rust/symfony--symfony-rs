@@ -2,7 +2,9 @@
 // Records how PHP reflects symfony/property-info's test fixtures
 // (Tests/Fixtures), for crates/property-info/tests/common: classes,
 // methods, parameters, properties, defaults (lib/typed.php's format),
-// doc comments, hooks, constants.
+// doc comments, hooks, constants, and the attributes of classes,
+// methods and properties that have some (`attributes`: [name, arguments]
+// pairs, the arguments in lib/typed.php's format).
 //
 //   php oracle/recorders/property_info_fixtures.php > crates/property-info/tests/data/fixtures.json
 
@@ -73,6 +75,22 @@ function parameter(ReflectionParameter $p): array
     return $out;
 }
 
+/** [name, arguments] of each attribute. */
+function attributes(array $attributes): array
+{
+    return array_map(static fn (ReflectionAttribute $a) => [$a->getName(), typed_value($a->getArguments())], $attributes);
+}
+
+/** $record with `attributes` when the reflector has some. */
+function with_attributes(array $record, ReflectionClass|ReflectionMethod|ReflectionProperty $r): array
+{
+    if ($attributes = $r->getAttributes()) {
+        $record['attributes'] = attributes($attributes);
+    }
+
+    return $record;
+}
+
 $out = [];
 foreach ($names as $name) {
     $c = new ReflectionClass($name);
@@ -91,8 +109,9 @@ foreach ($names as $name) {
         'properties' => [],
         'constants' => [],
     ];
+    $class = with_attributes($class, $c);
     foreach ($c->getMethods() as $m) {
-        $class['methods'][] = [
+        $class['methods'][] = with_attributes([
             'name' => $m->name,
             'class' => $m->class,
             'visibility' => visibility($m),
@@ -102,12 +121,12 @@ foreach ($names as $name) {
             'return' => type($m->getReturnType()),
             'doc' => $m->getDocComment() ?: null,
             'parameters' => array_map('parameter', $m->getParameters()),
-        ];
+        ], $m);
     }
     $defaults = $c->getDefaultProperties();
     foreach ($c->getProperties() as $p) {
         $setHook = $p->getHook(PropertyHookType::Set);
-        $class['properties'][] = [
+        $class['properties'][] = with_attributes([
             'name' => $p->name,
             'class' => $p->class,
             'visibility' => visibility($p),
@@ -121,7 +140,7 @@ foreach ($names as $name) {
             'type' => type($p->getType()),
             'default' => $p->hasDefaultValue() || array_key_exists($p->name, $defaults) && $p->isStatic() ? typed_value($p->isStatic() ? $defaults[$p->name] : $p->getDefaultValue()) : null,
             'doc' => $p->getDocComment() ?: null,
-        ];
+        ], $p);
     }
     // getReflectionConstants(), for `self::TYPE_*` types; enum cases are
     // objects, so an enum's constants are left out.

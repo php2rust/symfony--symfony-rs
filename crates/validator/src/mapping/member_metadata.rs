@@ -331,6 +331,10 @@ impl MemberMetadata {
                 .and_then(|store| store.get(&self.name))
                 .unwrap_or(Value::Null));
         }
+        // An unset() property reads through `__get()`.
+        if let Some(result) = php_value::reflection::engine::get_unset(object, &self.name) {
+            return result.map_err(Error::php);
+        }
         match object.property_store() {
             Some(_) => {
                 if property.ty.is_some() {

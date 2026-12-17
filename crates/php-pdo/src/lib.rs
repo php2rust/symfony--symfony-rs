@@ -4,7 +4,7 @@
 //!
 //! [`PdoInterface`] is what a port calls on a `\PDO`; [`Pdo`] implements
 //! it over the driver-level connections of the Doctrine DBAL port
-//! (`php2rust-doctrine-dbal`): `pdo_sqlite` and `pdo_pgsql`, whose calls
+//! (`php2rust-doctrine-dbal`): `pdo_sqlite`, `pdo_pgsql` and `pdo_mysql`, whose calls
 //! finish when they are first polled, so the callers stay synchronous.
 //! Another driver gives PHP's `PDOException` "could not find driver". A
 //! test can give a port its own [`PdoInterface`], as upstream's tests give
@@ -280,8 +280,8 @@ impl Pdo {
     /// # Errors
     ///
     /// PHP's `PDOException`: "invalid data source name" without a `:`,
-    /// "could not find driver" for a driver other than `sqlite` and
-    /// `pgsql`, or the error of connecting.
+    /// "could not find driver" for a driver other than `sqlite`, `pgsql`
+    /// and `mysql`, or the error of connecting.
     pub fn new(dsn: &str, username: Option<&str>, password: Option<&str>) -> PdoResult<Self> {
         let Some((driver, rest)) = dsn.split_once(':') else {
             return Err(PdoException::new("invalid data source name"));
@@ -293,6 +293,18 @@ impl Pdo {
                 let connection =
                     run(php2rust_doctrine_dbal::driver::pdo_sqlite::Driver.connect(&params))?;
                 ("sqlite", connection)
+            }
+            "mysql" => {
+                let mut params = dsn_params(rest);
+                if let Some(username) = username {
+                    params.insert(Key::from("user"), Value::from(username));
+                }
+                if let Some(password) = password {
+                    params.insert(Key::from("password"), Value::from(password));
+                }
+                let connection =
+                    run(php2rust_doctrine_dbal::driver::pdo_mysql::Driver::new().connect(&params))?;
+                ("mysql", connection)
             }
             "pgsql" => {
                 let mut params = dsn_params(rest);

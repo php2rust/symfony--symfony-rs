@@ -1105,6 +1105,7 @@ impl PropertyAccessor {
                 enable_magic_methods_extraction: Some(self.magic_methods_flags),
                 enable_constructor_extraction: Some(false),
                 enable_adder_remover_extraction: None,
+                serializer_groups: None,
             },
         );
 
@@ -1336,6 +1337,7 @@ impl PropertyAccessor {
                     enable_magic_methods_extraction: Some(self.magic_methods_flags),
                     enable_constructor_extraction: Some(false),
                     enable_adder_remover_extraction: Some(use_adder_and_remover),
+                    serializer_groups: None,
                 },
             )
             .unwrap_or_default();

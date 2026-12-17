@@ -118,6 +118,8 @@ encoding_rs = "0.8.44"
 symfony-cache = { path = "../cache", optional = true }
 
 [dev-dependencies]
+# Parametrized tests (#[case]).
+rstest = "0.26.1"
 # testSchemaAcceptsTheFilesTheLoaderAccepts checks the YAML files with
 # the JSON schema of resources/schema (opis/json-schema).
 opis-json-schema = { workspace = true }
