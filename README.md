@@ -66,6 +66,7 @@ included, with 0 failed and 3 ignored (December 8, 2026, after
 | [`symfony-aha-send-mailer`](crates/aha-send-mailer/README.md) | `symfony/aha-send-mailer` | the `AhaSend` transports and webhook |
 | [`symfony-mailchimp-mailer`](crates/mailchimp-mailer/README.md) | `symfony/mailchimp-mailer` | the Mandrill transports and the Mailchimp webhook |
 | [`symfony-microsoft-graph-mailer`](crates/microsoft-graph-mailer/README.md) | `symfony/microsoft-graph-mailer` | the Microsoft Graph transport |
+| [`symfony-microsoft-teams-notifier`](crates/microsoft-teams-notifier/README.md) | `symfony/microsoft-teams-notifier` | the `MicrosoftTeams` chat transport |
 | [`symfony-mime`](crates/mime/README.md) | `symfony/mime` | MimeTypes and its guessers (the `file` command, and finfo on a pure-Rust libmagic); encoders, headers, parts, `Message` and `Email` |
 | [`symfony-object-mapper`](crates/object-mapper/README.md) | `symfony/object-mapper` | Object to object mapping with `#[Map]` (targets, sources, conditions, transforms, class maps, lazy nested objects), the conditions, `MapCollection`, `ReverseMappingPass` (feature `dependency-injection`), and the small PHP class runtime the mapped objects live in |
 | [`symfony-process`](crates/process/README.md) | `symfony/process` | Child processes: `Process` (array and shell command lines, run/start/wait, callbacks, incremental output and iterators, inputs and `InputStream`, timeouts, signals, TTY/PTY, environment), `ExecutableFinder`, `PhpExecutableFinder`, the Messenger `RunProcessMessage` handler and the exceptions |
@@ -452,6 +453,7 @@ percentage; later changes are authoritative in `parity/`):
 | symfony/message-media-notifier | 13 | 13 | 0 | 0 |
 | symfony/messenger | 627 | 622 | 5 | 0 |
 | symfony/microsoft-graph-mailer | 22 | 22 | 0 | 0 |
+| symfony/microsoft-teams-notifier | 110 | 110 | 0 | 0 |
 | symfony/mime | 395 | 379 | 16 | 0 |
 | symfony/mobyt-notifier | 16 | 16 | 0 | 0 |
 | symfony/monolog-bridge | 75 | 75 | 0 | 0 |
@@ -539,7 +541,7 @@ percentage; later changes are authoritative in `parity/`):
 | symfony/yunpian-notifier | 12 | 12 | 0 | 0 |
 | symfony/zendesk-notifier | 11 | 11 | 0 | 0 |
 | symfony/zulip-notifier | 18 | 18 | 0 | 0 |
-| **Total** | **27,070** | **26,011** | **796** | **263** |
+| **Total** | **27,180** | **26,121** | **796** | **263** |
 
 The packages that moved to their own php2rust repositories keep their test
 manifests there. Snapshot of those manifests, December 10, 2026 (each
