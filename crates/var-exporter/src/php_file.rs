@@ -16,11 +16,16 @@
 //! [`Parser`] reads the same syntax piece by piece, for files with a
 //! fixed shape around such values (symfony/cache's `PhpArrayAdapter`),
 //! and the `\deepclone_from_array([...], null, true)` call of a value with
-//! objects.
+//! objects. [`include_exported`] reads a file of exported code as PHP runs
+//! it: the `\deepclone_from_array()` call builds its objects, and the
+//! `Internal\Hydrator::hydrate()` call that var-exporter < 8.1 wrote
+//! throws.
 //!
 //! Upstream: none
 
 use php_value::{Key, PhpArray, Value};
+
+use crate::{Exception, deep_clone, legacy_hydrate};
 
 /// What the file returned: a value, or nothing (`include` gives `1`).
 #[derive(Debug, Clone, PartialEq)]
@@ -63,6 +68,42 @@ pub fn evaluate(source: &[u8]) -> Result<Returned, Unsupported> {
     parser.skip_trivia();
     let _ = parser.closing_tag();
     Ok(Returned::Value(value))
+}
+
+/// The call that code exported by var-exporter < 8.1 returns.
+const LEGACY_HYDRATE: &[u8] = b"\\Symfony\\Component\\VarExporter\\Internal\\Hydrator::hydrate(";
+
+/// What `include` of a file of code that `VarExporter::export()` wrote
+/// returns (`<?php return <code>;`): `Err` with what PHP throws, such as
+/// var-exporter's `LogicException` for code exported before 8.1.
+///
+/// # Errors
+///
+/// [`Unsupported`] for PHP code this reader does not run.
+pub fn include_exported(source: &[u8]) -> Result<Result<Value, Exception>, Unsupported> {
+    let mut parser = Parser::new(source);
+    parser.open_tag()?;
+    parser.skip_trivia();
+    if !parser.keyword(b"return") {
+        return Err(parser.error("only `return <exported value>;` is supported"));
+    }
+    parser.skip_trivia();
+    if parser.src[parser.pos..].starts_with(LEGACY_HYDRATE) {
+        // Its arguments only clone empty objects: the call throws
+        return Ok(legacy_hydrate().map(|()| Value::Null));
+    }
+    let value = match parser.deepclone_payload() {
+        Some(payload) => match deep_clone::from_array(&payload?) {
+            Ok(value) => value,
+            Err(error) => return Ok(Err(Exception::from(error))),
+        },
+        None => parser.expression()?,
+    };
+    parser.skip_trivia();
+    if !parser.eat(b';') {
+        return Err(parser.error("expected `;`"));
+    }
+    Ok(Ok(value))
 }
 
 /// A reader of PHP data syntax over a file's bytes, at a position.

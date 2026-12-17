@@ -21,9 +21,14 @@
 //! object first needs it: its objects cannot be part of a cycle, and
 //! their `__wakeup()` / `__unserialize()` is the builder.
 //!
+//! A `\Serializable` object without `__serialize()`, and an
+//! `__PHP_Incomplete_Class` object, are written as their `serialize()`
+//! text in place of a class name and read back with `unserialize()`
+//! ([`register_serializable_class`]).
+//!
 //! Not ported: PHP references (`php-value` has none), closures (a
 //! `php-value` closure has no function name, so it is refused as a class
-//! that cannot be instantiated), `Serializable`, lazy objects.
+//! that cannot be instantiated), lazy objects.
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
@@ -33,7 +38,9 @@ use std::collections::{BTreeMap, HashMap, HashSet};
 use std::fmt;
 use std::sync::{Arc, LazyLock, PoisonError, RwLock};
 
-use php_value::object::{EnumCase, StdClass};
+use php_value::constants::Registry;
+use php_value::object::{EnumCase, GenericObject, StdClass};
+use php_value::serialize::{Classes, Unserializer, serialize};
 use php_value::stream::get_resource_type;
 use php_value::value::{Object, new_object};
 use php_value::{Key, PhpArray, PhpObject, PhpString, Value};
@@ -152,6 +159,23 @@ pub fn register_class(class: &str, describe: Describe, build: Build) {
         .write()
         .unwrap_or_else(PoisonError::into_inner)
         .insert(class.to_ascii_lowercase(), Hooks::Built { describe, build });
+}
+
+/// Builds an object of a `\Serializable` class from what its
+/// `serialize()` returned: its `unserialize($data)`.
+pub type Unserializable = Arc<dyn Fn(&[u8]) -> Result<Object, Error> + Send + Sync>;
+
+static SERIALIZABLE: LazyLock<RwLock<HashMap<String, Unserializable>>> =
+    LazyLock::new(|| RwLock::new(HashMap::new()));
+
+/// Declares how an object of `class`, a `\Serializable` class without
+/// `__unserialize()`, is built from its `C:` serialization. Its objects are
+/// written with [`PhpObject::serializable`].
+pub fn register_serializable_class(class: &str, unserialize: Unserializable) {
+    SERIALIZABLE
+        .write()
+        .unwrap_or_else(PoisonError::into_inner)
+        .insert(class.to_ascii_lowercase(), unserialize);
 }
 
 /// Declares how objects of `class` are exported, made empty and filled.
@@ -293,6 +317,83 @@ fn describe(object: &Object) -> Result<State, Error> {
         .ok_or_else(|| not_instantiable(class))
 }
 
+/// `serialize($object)` for the objects that only `unserialize()` builds
+/// back: a `\Serializable` object without `__serialize()`, and
+/// `__PHP_Incomplete_Class` (written with the name it was read with). Its
+/// payload entry is this text in place of a class name.
+fn serialized_form(object: &Object) -> Option<PhpString> {
+    if object.class().eq_ignore_ascii_case(INCOMPLETE_CLASS) {
+        let mut properties = object.properties();
+        let name = properties.remove(&Key::from(INCOMPLETE_CLASS_NAME))?;
+        let Value::String(name) = name else {
+            return None;
+        };
+        let name = name.to_string_lossy().into_owned();
+        return Some(serialize(&Value::Object(new_object(GenericObject::new(
+            name, properties,
+        )))));
+    }
+    if object.serializable().is_some() && object.magic_serialize().is_none() {
+        return Some(serialize(&Value::Object(object.clone())));
+    }
+    None
+}
+
+const INCOMPLETE_CLASS: &str = "__PHP_Incomplete_Class";
+const INCOMPLETE_CLASS_NAME: &str = "__PHP_Incomplete_Class_Name";
+
+/// `unserialize($class)` for a payload class entry that is a
+/// serialization (`C:...` or `O:...`), as `deepclone_from_array()` reads
+/// it: a `C:` form of a class registered with
+/// [`register_serializable_class`] is given to its `unserialize()`; any
+/// other form to `unserialize()`, where a class that is not defined here
+/// becomes `__PHP_Incomplete_Class`.
+fn unserialize_entry(serialized: &[u8], id: i64) -> Result<Object, Error> {
+    if let Some((class, payload)) = custom_form(serialized) {
+        let hook = SERIALIZABLE
+            .read()
+            .unwrap_or_else(PoisonError::into_inner)
+            .get(&String::from_utf8_lossy(class).to_ascii_lowercase())
+            .cloned();
+        if let Some(unserialize) = hook {
+            return unserialize(payload);
+        }
+    }
+    let classes = Classes::new();
+    let constants = Registry::empty();
+    let failed = || {
+        value_error(format!(
+            "Argument #1 ($data) failed to unserialize object {id}"
+        ))
+    };
+    match Unserializer::new(&classes, &constants)
+        .allow_all()
+        .unserialize(serialized)
+    {
+        Ok(Some(Value::Object(object))) => Ok(object),
+        Ok(Some(other)) => Err(value_error(format!(
+            "Argument #1 ($data) object {id} did not unserialize to an object, {} given",
+            other.debug_type()
+        ))),
+        Ok(None) | Err(_) => Err(failed()),
+    }
+}
+
+/// The class and payload of `C:<n>:"<class>":<l>:{<payload>}`.
+fn custom_form(serialized: &[u8]) -> Option<(&[u8], &[u8])> {
+    let rest = serialized.strip_prefix(b"C:")?;
+    let colon = rest.iter().position(|&b| b == b':')?;
+    let class_len: usize = std::str::from_utf8(&rest[..colon]).ok()?.parse().ok()?;
+    let rest = rest[colon + 1..].strip_prefix(b"\"")?;
+    let class = rest.get(..class_len)?;
+    let rest = rest.get(class_len..)?.strip_prefix(b"\":")?;
+    let colon = rest.iter().position(|&b| b == b':')?;
+    let payload_len: usize = std::str::from_utf8(&rest[..colon]).ok()?.parse().ok()?;
+    let rest = rest[colon + 1..].strip_prefix(b"{")?;
+    let payload = rest.get(..payload_len)?;
+    (rest.get(payload_len..)? == b"}").then_some((class, payload))
+}
+
 /// The properties grouped by scope, then name.
 fn by_scope(properties: Vec<Property>) -> BTreeMap<usize, (String, PhpArray)> {
     let mut scopes: BTreeMap<usize, (String, PhpArray)> = BTreeMap::new();
@@ -365,6 +466,18 @@ impl Writer {
                 "deepclone_to_array(): class \"{}\" is not allowed",
                 object.class().split('\0').next().unwrap_or_default()
             )));
+        }
+        if let Some(serialized) = serialized_form(object) {
+            let id = self.pool.len();
+            self.seen.insert(address(object), id);
+            self.objects_count += 1;
+            self.pool.push(Some(Entry {
+                class: serialized,
+                properties: PhpArray::new(),
+                wakeup: 0,
+                mask: None,
+            }));
+            return Ok(to_int(id));
         }
         let state = describe(object)?;
         let class = PhpString::from(object.class());
@@ -735,6 +848,12 @@ impl Reader<'_> {
         self.building[index] = true;
         let (class_index, wakeup) = self.meta[index];
         let class = self.classes[class_index].clone();
+        if class.as_bytes().get(1) == Some(&b':') {
+            let object = unserialize_entry(class.as_bytes(), id)?;
+            self.objects[index] = Some(object.clone());
+            self.building[index] = false;
+            return Ok(object);
+        }
         let restored = if wakeup < 0 {
             let (state, mask) = self.states.get(&id).cloned().ok_or_else(|| {
                 value_error(format!(
