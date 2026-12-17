@@ -5862,11 +5862,13 @@ dependencies = [
  "php2rust-regex",
  "php2rust-test-support",
  "php2rust-value",
+ "psr-log 0.1.0 (git+https://github.com/php2rust/php-fig--log-rs?rev=c57d971657cf942ac05d0a09cc379371640c5c9c)",
  "rstest",
  "serde_json",
  "symfony-error-handler",
  "symfony-finder",
  "symfony-uid",
+ "twox-hash",
 ]
 
 [[package]]

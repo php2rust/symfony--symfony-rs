@@ -18,6 +18,8 @@ mod backed_enum_value_resolver;
 mod bash_completion_output;
 mod builtin_type_value_resolver;
 mod builtins;
+#[cfg(feature = "var-dumper")]
+mod cli_descriptor_test;
 mod color;
 mod command;
 mod command_failed;
@@ -46,6 +48,8 @@ mod github_action_reporter;
 mod help_command;
 mod helper;
 mod helper_set;
+#[cfg(feature = "var-dumper")]
+mod html_descriptor_test;
 mod input_argument_option;
 mod input_argv;
 mod input_array;
@@ -67,6 +71,8 @@ mod progress_indicator;
 mod question;
 mod question_helper;
 mod resolver_support;
+#[cfg(feature = "var-dumper")]
+mod server_dump_command_test;
 mod service_value_resolver;
 mod shared_command;
 mod signal_map;

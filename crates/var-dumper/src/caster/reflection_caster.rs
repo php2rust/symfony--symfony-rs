@@ -22,6 +22,26 @@ use crate::cloner::stub::Stub;
 use crate::reflection::ClosureObject;
 use crate::reflection_objects::modifier_names;
 
+/// `ReflectionCaster::unsetClosureFileInfo()`: a closure without its
+/// `file` and `line`.
+pub fn unset_closure_file_info(mut a: PhpArray) -> PhpArray {
+    for name in ["file", "line"] {
+        a.remove(&Key::from_bytes(
+            format!("{}{name}", Caster::PREFIX_VIRTUAL).as_bytes(),
+        ));
+    }
+    a
+}
+
+/// `ReflectionCaster::UNSET_CLOSURE_FILE_INFO`.
+pub fn unset_closure_file_info_casters() -> Vec<(String, crate::cloner::abstract_cloner::CasterFn)>
+{
+    vec![(
+        "Closure".to_owned(),
+        crate::cloner::abstract_cloner::caster(|_, a, _, _, _| Ok(unset_closure_file_info(a))),
+    )]
+}
+
 /// `ReflectionCaster::castClosure()`. `a` is returned as it is for a
 /// value that is not a [`ClosureObject`].
 pub fn cast_closure(c: &Value, mut a: PhpArray, stub: &mut Stub, filter: i64) -> PhpArray {

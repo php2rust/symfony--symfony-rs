@@ -57,6 +57,7 @@ pub mod profiler_listener;
 pub mod program;
 pub mod query_parameter_value_resolver;
 pub mod rate_limit_attribute_listener;
+pub mod request_context_provider;
 pub mod request_header_value_resolver;
 pub mod request_payload_value_resolver;
 pub mod response_listener;
