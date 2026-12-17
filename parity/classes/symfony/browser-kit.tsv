@@ -10,7 +10,7 @@ Exception/LogicException.php	LogicException	4	ported	crates/browser-kit/src/erro
 Exception/RuntimeException.php	RuntimeException	4	ported	crates/browser-kit/src/error.rs
 Exception/UnexpectedValueException.php	UnexpectedValueException	4	ported	crates/browser-kit/src/error.rs
 History.php	History	51	ported	crates/browser-kit/src/history.rs
-HttpBrowser.php	HttpBrowser	108	pending	
+HttpBrowser.php	HttpBrowser	108	ported	crates/browser-kit-http-browser/src/http_browser.rs
 Request.php	Request	46	ported	crates/browser-kit/src/request.rs
 Response.php	Response	66	ported	crates/browser-kit/src/response.rs
 Test/Constraint/BrowserCookieValueSame.php	BrowserCookieValueSame	38	ported	crates/browser-kit/src/test/constraint/browser_cookie_value_same.rs
