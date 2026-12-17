@@ -2594,6 +2594,11 @@ crates/gateway-api-notifier/src/gateway_api_transport_factory.rs	symfony/gateway
 crates/gateway-api-notifier/tests/gateway_api_options_test.rs	symfony/gateway-api-notifier	Tests/GatewayApiOptionsTest.php	b4c17b41e96964b28f8a4c677cb36543f2475bd9
 crates/gateway-api-notifier/tests/gateway_api_transport_factory_test.rs	symfony/gateway-api-notifier	Tests/GatewayApiTransportFactoryTest.php	b4c17b41e96964b28f8a4c677cb36543f2475bd9
 crates/gateway-api-notifier/tests/gateway_api_transport_test.rs	symfony/gateway-api-notifier	Tests/GatewayApiTransportTest.php	b4c17b41e96964b28f8a4c677cb36543f2475bd9
+crates/go-ip-notifier/src/go_ip_options.rs	symfony/go-ip-notifier	GoIpOptions.php	69285506ef596d1d9ce5db8a15cf0c2d0d056ce0
+crates/go-ip-notifier/src/go_ip_transport.rs	symfony/go-ip-notifier	GoIpTransport.php	69285506ef596d1d9ce5db8a15cf0c2d0d056ce0
+crates/go-ip-notifier/src/go_ip_transport_factory.rs	symfony/go-ip-notifier	GoIpTransportFactory.php	69285506ef596d1d9ce5db8a15cf0c2d0d056ce0
+crates/go-ip-notifier/tests/go_ip_transport_factory_test.rs	symfony/go-ip-notifier	Tests/GoIpTransportFactoryTest.php	69285506ef596d1d9ce5db8a15cf0c2d0d056ce0
+crates/go-ip-notifier/tests/go_ip_transport_test.rs	symfony/go-ip-notifier	Tests/GoIpTransportTest.php	69285506ef596d1d9ce5db8a15cf0c2d0d056ce0
 crates/google-mailer/src/transport/gmail_smtp_transport.rs	symfony/google-mailer	Transport/GmailSmtpTransport.php	eca006d2b52442a356884675b9d54bc6f41482b4
 crates/google-mailer/src/transport/gmail_transport_factory.rs	symfony/google-mailer	Transport/GmailTransportFactory.php	eca006d2b52442a356884675b9d54bc6f41482b4
 crates/google-mailer/tests/transport/gmail_transport_factory_test.rs	symfony/google-mailer	Tests/Transport/GmailTransportFactoryTest.php	eca006d2b52442a356884675b9d54bc6f41482b4

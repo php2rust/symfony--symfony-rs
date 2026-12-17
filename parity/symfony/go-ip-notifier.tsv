@@ -1,0 +1,17 @@
+# symfony/go-ip-notifier at 69285506ef596d1d9ce5db8a15cf0c2d0d056ce0: upstream test	method	status	rust test
+Tests/GoIpTransportFactoryTest.php	GoIpTransportFactoryTest::testCreate	ported	crates/go-ip-notifier/tests/go_ip_transport_factory_test.rs::testCreate
+Tests/GoIpTransportFactoryTest.php	GoIpTransportFactoryTest::testIncompleteDsnException	ported	crates/go-ip-notifier/tests/go_ip_transport_factory_test.rs::testIncompleteDsnException
+Tests/GoIpTransportFactoryTest.php	GoIpTransportFactoryTest::testMissingRequiredOptionException	ported	crates/go-ip-notifier/tests/go_ip_transport_factory_test.rs::testMissingRequiredOptionException
+Tests/GoIpTransportFactoryTest.php	GoIpTransportFactoryTest::testSupports	ported	crates/go-ip-notifier/tests/go_ip_transport_factory_test.rs::testSupports
+Tests/GoIpTransportFactoryTest.php	GoIpTransportFactoryTest::testUnsupportedSchemeException	ported	crates/go-ip-notifier/tests/go_ip_transport_factory_test.rs::testUnsupportedSchemeException
+Tests/GoIpTransportTest.php	GoIpTransportTest::testCanSetCustomHost	ported	crates/go-ip-notifier/tests/go_ip_transport_test.rs::testCanSetCustomHost
+Tests/GoIpTransportTest.php	GoIpTransportTest::testCanSetCustomHostAndPort	ported	crates/go-ip-notifier/tests/go_ip_transport_test.rs::testCanSetCustomHostAndPort
+Tests/GoIpTransportTest.php	GoIpTransportTest::testCanSetCustomPort	ported	crates/go-ip-notifier/tests/go_ip_transport_test.rs::testCanSetCustomPort
+Tests/GoIpTransportTest.php	GoIpTransportTest::testSendFailureDoesNotExposeCredentials	ported	crates/go-ip-notifier/tests/go_ip_transport_test.rs::testSendFailureDoesNotExposeCredentials
+Tests/GoIpTransportTest.php	GoIpTransportTest::testSendMessage	ported	crates/go-ip-notifier/tests/go_ip_transport_test.rs::testSendMessage
+Tests/GoIpTransportTest.php	GoIpTransportTest::testSendMessageWithSuccessfulReplyButNoMessageIdThrows	ported	crates/go-ip-notifier/tests/go_ip_transport_test.rs::testSendMessageWithSuccessfulReplyButNoMessageIdThrows
+Tests/GoIpTransportTest.php	GoIpTransportTest::testSendMessageWithUnsuccessfulReplyFromGoipThrows	ported	crates/go-ip-notifier/tests/go_ip_transport_test.rs::testSendMessageWithUnsuccessfulReplyFromGoipThrows
+Tests/GoIpTransportTest.php	GoIpTransportTest::testSupportedMessages	ported	crates/go-ip-notifier/tests/go_ip_transport_test.rs::testSupportedMessages
+Tests/GoIpTransportTest.php	GoIpTransportTest::testToString	ported	crates/go-ip-notifier/tests/go_ip_transport_test.rs::testToString
+Tests/GoIpTransportTest.php	GoIpTransportTest::testUnsupportedMessages	ported	crates/go-ip-notifier/tests/go_ip_transport_test.rs::testUnsupportedMessages
+Tests/GoIpTransportTest.php	GoIpTransportTest::testUnsupportedMessagesTrowUnsupportedMessageTypeExceptionWhenSend	ported	crates/go-ip-notifier/tests/go_ip_transport_test.rs::testUnsupportedMessagesTrowUnsupportedMessageTypeExceptionWhenSend
