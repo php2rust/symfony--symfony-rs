@@ -26,6 +26,7 @@ mod generic_retry_strategy_test;
 mod guzzle_http_handler_test;
 mod har_file_response_factory_test;
 mod http_client_data_collector_test;
+mod http_client_kernel_test;
 mod http_client_pass_test;
 mod http_client_test_case;
 mod http_client_trait_test;

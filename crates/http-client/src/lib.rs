@@ -28,6 +28,8 @@ pub mod event_source_http_client;
 pub mod exception;
 pub mod guzzle_http_handler;
 pub mod http_client;
+#[cfg(feature = "http-kernel")]
+pub mod http_client_kernel;
 pub mod http_client_trait;
 pub mod http_options;
 pub mod httplug_client;

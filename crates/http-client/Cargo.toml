@@ -23,6 +23,9 @@ dependency-injection = ["dep:symfony-dependency-injection"]
 data-collector = ["dep:symfony-http-kernel", "var-dumper"]
 # var-dumper's CurlCaster reads `curl_handle`'s curl_getinfo().
 var-dumper = ["dep:symfony-var-dumper"]
+# symfony/http-kernel's HttpClientKernel, which needs this crate (and this
+# crate depends on symfony-http-kernel for its data collector).
+http-kernel = ["dep:symfony-http-kernel"]
 
 [dependencies]
 # CurlHttpClient (PLAN.md stack row "libcurl for HttpClient's CurlHttpClient").
@@ -83,7 +86,7 @@ symfony-var-dumper = { path = "../var-dumper", optional = true }
 php-value = { workspace = true, features = ["vectors"] }
 # CachingHttpClientTest's TagAwareAdapter over an ArrayAdapter.
 symfony-cache = { path = "../cache" }
-symfony-http-client = { path = ".", features = ["dependency-injection", "data-collector"] }
+symfony-http-client = { path = ".", features = ["dependency-injection", "data-collector", "http-kernel"] }
 symfony-dependency-injection = { path = "../dependency-injection" }
 symfony-http-kernel = { path = "../http-kernel" }
 serde_json = { version = "1.0.154", features = ["preserve_order"] }
