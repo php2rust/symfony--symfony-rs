@@ -1,0 +1,234 @@
+//! Port of Symfony\Component\Mailer\Bridge\MailerSend\Tests\Transport\MailerSendApiTransportTest.php.
+//!
+//! Upstream: symfony/mailer-send-mailer Tests/Transport/MailerSendApiTransportTest.php
+
+use php_value::{PhpArray, Value, base64};
+use rstest::rstest;
+use symfony_http_client::mock_http_client::Returned;
+use symfony_http_client::response::MockResponse;
+use symfony_mailer::SharedMessage;
+use symfony_mailer::test::api::{at, callback_client, get, json_body, json_response, string_of};
+use symfony_mailer::transport::TransportInterface;
+use symfony_mailer::transport::abstract_http_transport::SharedHttpClient;
+use symfony_mailer_send_mailer::transport::MailerSendApiTransport;
+use symfony_mime::part::{Body, DataPart};
+use symfony_mime::{Address, Email};
+
+const HTTP_TRANSPORT_EXCEPTION: &str =
+    "Symfony\\Component\\Mailer\\Exception\\HttpTransportException";
+
+fn transport(client: Option<SharedHttpClient>) -> MailerSendApiTransport {
+    MailerSendApiTransport::new("ACCESS_KEY", client, None, None).expect("transport")
+}
+
+fn address(address: &str, name: &str) -> Address {
+    Address::new(address, name).expect("address")
+}
+
+/// `new MockResponse('', ['http_code' => 202, 'response_headers' =>
+/// ['x-message-id' => 'test_message_id']])`.
+fn accepted() -> Returned {
+    let mut headers = PhpArray::new();
+    headers.insert("x-message-id", Value::from("test_message_id"));
+    let mut info = PhpArray::new();
+    info.insert("http_code", Value::from(202));
+    info.insert("response_headers", Value::Array(headers));
+    Returned::from(MockResponse::new("", info))
+}
+
+/// The test mail: subject, to and from.
+fn mail() -> Email {
+    let mut mail = Email::new(None, None);
+    mail.subject("Test subject").expect("subject");
+    mail.to([address("test_to@example.com", "Test to name")])
+        .expect("to");
+    mail.from([address("test_from@example.com", "Test from name")])
+        .expect("from");
+    mail
+}
+
+/// `mail()` with a cc, a bcc and a reply-to.
+fn mail_with_copies() -> Email {
+    let mut mail = mail();
+    mail.add_cc(["test_cc@example.com"]).expect("cc");
+    mail.add_bcc(["test_bcc@example.com"]).expect("bcc");
+    mail.add_reply_to(["test_reply_to@example.com"])
+        .expect("reply-to");
+    mail
+}
+
+fn send(transport: &MailerSendApiTransport, mail: Email) -> Option<String> {
+    transport
+        .send(&SharedMessage::new(mail), None)
+        .expect("sent")
+        .expect("a message")
+        .get_message_id()
+        .map(ToOwned::to_owned)
+}
+
+/// The `HttpTransportException` message of a failed send.
+fn send_error(client: SharedHttpClient) -> String {
+    let mut mail = mail();
+    mail.text(Some(Body::from("Lorem ipsum.")), "utf-8")
+        .expect("text");
+    let error = transport(Some(client))
+        .send(&SharedMessage::new(mail), None)
+        .expect_err("an HttpTransportException");
+    assert!(error.is_a(HTTP_TRANSPORT_EXCEPTION));
+    error.message().to_string()
+}
+
+#[rstest]
+#[case::default(transport(None), "mailersend+api://api.mailersend.com")]
+#[case::host(transport(None).set_host(Some("example.com")), "mailersend+api://example.com")]
+#[case::host_port(
+    transport(None).set_host(Some("example.com")).set_port(Some(99)),
+    "mailersend+api://example.com:99"
+)]
+fn testToString(#[case] transport: MailerSendApiTransport, #[case] expected: &str) {
+    assert_eq!(expected, transport.to_string());
+}
+
+#[test]
+fn testSendBasicEmail() {
+    let client = callback_client(|method, url, options| {
+        assert_eq!("POST", method);
+        assert_eq!("https://api.mailersend.com/v1/email", url);
+
+        let body = json_body(options);
+        assert_eq!(
+            "test_from@example.com",
+            string_of(get(at(&body, "from"), "email"))
+        );
+        assert_eq!("Test from name", string_of(get(at(&body, "from"), "name")));
+        assert_eq!(
+            "test_to@example.com",
+            string_of(get(get(at(&body, "to"), 0), "email"))
+        );
+        assert_eq!(
+            "Test to name",
+            string_of(get(get(at(&body, "to"), 0), "name"))
+        );
+        assert_eq!("Test subject", string_of(at(&body, "subject")));
+        assert_eq!("Lorem ipsum.", string_of(at(&body, "text")));
+        assert_eq!(
+            "<html><body><p>Lorem ipsum.</p></body></html>",
+            string_of(at(&body, "html"))
+        );
+
+        accepted()
+    });
+
+    let mut mail = mail_with_copies();
+    mail.text(Some(Body::from("Lorem ipsum.")), "utf-8")
+        .expect("text");
+    mail.html(
+        Some(Body::from("<html><body><p>Lorem ipsum.</p></body></html>")),
+        "utf-8",
+    )
+    .expect("html");
+
+    assert_eq!(
+        Some("test_message_id".to_owned()),
+        send(&transport(Some(client)), mail)
+    );
+}
+
+#[test]
+fn testSendEmailWithAttachment() {
+    let client = callback_client(|method, url, options| {
+        assert_eq!("POST", method);
+        assert_eq!("https://api.mailersend.com/v1/email", url);
+
+        let body = json_body(options);
+        let attachment =
+            |index: i64, key: &str| string_of(get(get(at(&body, "attachments"), index), key));
+
+        assert_eq!(
+            b"content".to_vec(),
+            base64::decode(attachment(0, "content").as_bytes())
+        );
+        assert_eq!("attachment.txt", attachment(0, "filename"));
+        assert_eq!(
+            b"inline content".to_vec(),
+            base64::decode(attachment(1, "content").as_bytes())
+        );
+        assert_eq!("inline.txt", attachment(1, "filename"));
+        assert_eq!("inline", attachment(1, "disposition"));
+        assert_eq!("test_cid@symfony", attachment(1, "id"));
+
+        accepted()
+    });
+
+    let mut mail = mail_with_copies();
+    mail.html(
+        Some(Body::from(
+            "<html><body><p>Lorem ipsum.</p><img src=\"cid:test_cid@symfony\"></body></html>",
+        )),
+        "utf-8",
+    )
+    .expect("html");
+    mail.add_part(
+        DataPart::new("content", Some(b"attachment.txt"), Some("text/plain"), None).expect("part"),
+    );
+    let mut inline = DataPart::new(
+        "inline content",
+        Some(b"inline.txt"),
+        Some("text/plain"),
+        None,
+    )
+    .expect("part");
+    inline.as_inline();
+    inline.set_content_id("test_cid@symfony").expect("cid");
+    mail.add_part(inline);
+
+    assert_eq!(
+        Some("test_message_id".to_owned()),
+        send(&transport(Some(client)), mail)
+    );
+}
+
+#[test]
+fn testSendThrowsForErrorResponse() {
+    let client = callback_client(|_, _, _| {
+        let mut body = PhpArray::new();
+        body.insert("message", Value::from("i'm a teapot"));
+        json_response(&Value::Array(body), 418)
+    });
+
+    assert!(send_error(client).contains("Unable to send an email: i'm a teapot (code 418)."));
+}
+
+#[test]
+fn testSendThrowsForAllSuppressed() {
+    let client = callback_client(|_, _, _| {
+        let mut warning = PhpArray::new();
+        warning.insert("type", Value::from("ALL_SUPPRESSED"));
+        let mut body = PhpArray::new();
+        body.insert(
+            "message",
+            Value::from("There are some warnings for your request."),
+        );
+        body.insert(
+            "warnings",
+            Value::Array(PhpArray::list([Value::Array(warning)])),
+        );
+        json_response(&Value::Array(body), 202)
+    });
+
+    assert!(
+        send_error(client)
+            .contains("Unable to send an email: There are some warnings for your request.")
+    );
+}
+
+#[test]
+fn testSendThrowsForBadResponse() {
+    let client = callback_client(|_, _, _| {
+        let mut info = PhpArray::new();
+        info.insert("http_code", Value::from(202));
+        Returned::from(MockResponse::new("test", info))
+    });
+
+    assert!(send_error(client).contains("Unable to send an email: \"test\" (code 202)."));
+}

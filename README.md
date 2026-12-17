@@ -57,6 +57,7 @@ included, with 0 failed and 3 ignored (December 8, 2026, after
 | [`symfony-resend-mailer`](crates/resend-mailer/README.md) | `symfony/resend-mailer` | the Resend transports and webhook of symfony/mailer (`ResendApiTransport`, `ResendSmtpTransport`, `ResendTransportFactory`, `ResendRequestParser`, `ResendPayloadConverter`) |
 | [`symfony-mailomat-mailer`](crates/mailomat-mailer/README.md) | `symfony/mailomat-mailer` | the Mailomat transports and webhook of symfony/mailer (`MailomatApiTransport`, `MailomatSmtpTransport`, `MailomatTransportFactory`, `MailomatRequestParser`, `MailomatPayloadConverter`) |
 | [`symfony-brevo-mailer`](crates/brevo-mailer/README.md) | `symfony/brevo-mailer` | the Brevo transports and webhook of symfony/mailer (`BrevoApiTransport`, `BrevoSmtpTransport`, `BrevoTransportFactory`, `BrevoRequestParser`, `BrevoPayloadConverter`) |
+| [`symfony-mailer-send-mailer`](crates/mailer-send-mailer/README.md) | `symfony/mailer-send-mailer` | the MailerSend transports and webhook |
 | [`symfony-mime`](crates/mime/README.md) | `symfony/mime` | MimeTypes and its guessers (the `file` command, and finfo on a pure-Rust libmagic); encoders, headers, parts, `Message` and `Email` |
 | [`symfony-object-mapper`](crates/object-mapper/README.md) | `symfony/object-mapper` | Object to object mapping with `#[Map]` (targets, sources, conditions, transforms, class maps, lazy nested objects), the conditions, `MapCollection`, `ReverseMappingPass` (feature `dependency-injection`), and the small PHP class runtime the mapped objects live in |
 | [`symfony-process`](crates/process/README.md) | `symfony/process` | Child processes: `Process` (array and shell command lines, run/start/wait, callbacks, incremental output and iterators, inputs and `InputStream`, timeouts, signals, TTY/PTY, environment), `ExecutableFinder`, `PhpExecutableFinder`, the Messenger `RunProcessMessage` handler and the exceptions |
@@ -322,6 +323,7 @@ percentage; later changes are authoritative in `parity/`):
 | symfony/lock | 386 | 330 | 16 | 40 |
 | symfony/mail-pace-mailer | 15 | 15 | 0 | 0 |
 | symfony/mailer | 125 | 124 | 1 | 0 |
+| symfony/mailer-send-mailer | 25 | 25 | 0 | 0 |
 | symfony/mailomat-mailer | 16 | 16 | 0 | 0 |
 | symfony/messenger | 627 | 622 | 5 | 0 |
 | symfony/mime | 395 | 379 | 16 | 0 |
@@ -367,7 +369,7 @@ percentage; later changes are authoritative in `parity/`):
 | symfony/webhook | 12 | 12 | 0 | 0 |
 | symfony/workflow | 161 | 161 | 0 | 0 |
 | symfony/yaml | 342 | 341 | 1 | 0 |
-| **Total** | **25,555** | **24,496** | **796** | **263** |
+| **Total** | **25,580** | **24,521** | **796** | **263** |
 
 The packages that moved to their own php2rust repositories keep their test
 manifests there. Snapshot of those manifests, December 10, 2026 (each

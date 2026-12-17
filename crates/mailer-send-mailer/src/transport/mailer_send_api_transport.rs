@@ -1,0 +1,300 @@
+//! Port of Symfony\Component\Mailer\Bridge\MailerSend\Transport\MailerSendApiTransport.php.
+//!
+//! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
+//!
+//! Upstream: symfony/mailer-send-mailer Transport/MailerSendApiTransport.php
+
+use std::fmt;
+use std::sync::Arc;
+
+use php_value::{PhpArray, Value, base64};
+use psr_log::LoggerInterface;
+use symfony_event_dispatcher_contracts::EventDispatcherInterface;
+use symfony_http_client::Response;
+use symfony_mailer::exception::{Error, Result};
+use symfony_mailer::transport::abstract_http_transport::SharedHttpClient;
+use symfony_mailer::transport::api_support::{at, attachment_filename, get, string, text, truthy};
+use symfony_mailer::transport::{AbstractApiTransport, TransportInterface};
+use symfony_mailer::{EnvelopeRef, SentMessage, SharedMessage};
+use symfony_mime::header::HeaderBody;
+use symfony_mime::{Address, Email};
+
+/// `getEndpoint()`'s default host.
+const HOST: &str = "api.mailersend.com";
+
+const CLASS: &str =
+    "Symfony\\Component\\Mailer\\Bridge\\MailerSend\\Transport\\MailerSendApiTransport";
+
+/// `Symfony\Component\HttpClient\Exception\JsonException`.
+const JSON_EXCEPTION: &str = "Symfony\\Component\\HttpClient\\Exception\\JsonException";
+
+/// `final class MailerSendApiTransport extends AbstractApiTransport`.
+pub struct MailerSendApiTransport {
+    api: AbstractApiTransport,
+    key: String,
+}
+
+impl fmt::Debug for MailerSendApiTransport {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        // #[\SensitiveParameter] $key
+        f.debug_struct("MailerSendApiTransport")
+            .field("endpoint", &self.get_endpoint())
+            .finish_non_exhaustive()
+    }
+}
+
+impl MailerSendApiTransport {
+    /// `new MailerSendApiTransport($key, $client, $dispatcher, $logger)`.
+    ///
+    /// # Errors
+    ///
+    /// What `HttpClient::create()` throws.
+    pub fn new(
+        key: impl Into<String>,
+        client: Option<SharedHttpClient>,
+        dispatcher: Option<Arc<dyn EventDispatcherInterface>>,
+        logger: Option<Arc<dyn LoggerInterface>>,
+    ) -> Result<Self> {
+        Ok(Self {
+            api: AbstractApiTransport::new(client, dispatcher, logger)?,
+            key: key.into(),
+        })
+    }
+
+    /// `setHost($host)`.
+    #[must_use]
+    pub fn set_host(self, host: Option<&str>) -> Self {
+        self.api.http.set_host(host);
+        self
+    }
+
+    /// `setPort($port)`.
+    #[must_use]
+    pub fn set_port(self, port: Option<i64>) -> Self {
+        self.api.http.set_port(port);
+        self
+    }
+
+    fn do_send_api(
+        &self,
+        sent_message: &mut SentMessage,
+        email: &Email,
+        envelope: &EnvelopeRef,
+    ) -> Result<Response> {
+        let mut headers = PhpArray::new();
+        headers.insert("Authorization", Value::from(format!("Bearer {}", self.key)));
+        let mut options = PhpArray::new();
+        options.insert("json", Value::Array(Self::get_payload(email, envelope)?));
+        options.insert("headers", Value::Array(headers));
+        let url = format!("https://{}/v1/email", self.get_endpoint());
+        let response = self
+            .api
+            .http
+            .client()
+            .request("POST", url.as_bytes(), options)
+            .map_err(|e| Error::from_throwable(Box::new(e)))?;
+
+        let read = response.get_status_code().and_then(|status_code| {
+            let content = response.get_content(false)?;
+            let headers = response.get_headers(false)?;
+            Ok((status_code, content, headers))
+        });
+        let (status_code, content, response_headers) = match read {
+            Ok(read) => read,
+            Err(e) => {
+                return Err(Error::http_transport(
+                    "Could not reach the remote MailerSend server.",
+                    response,
+                )
+                .with_previous(Arc::new(e)));
+            }
+        };
+
+        let result = if content.as_bytes().is_empty() {
+            PhpArray::new()
+        } else {
+            match response.to_array(false) {
+                Ok(result) => result,
+                Err(e) if e.is_a(JSON_EXCEPTION) => {
+                    return Err(Error::http_transport(
+                        format!(
+                            "Unable to send an email: \"{}\" (code {status_code}).",
+                            content.to_string_lossy()
+                        ),
+                        response,
+                    )
+                    .with_previous(Arc::new(e)));
+                }
+                Err(e) => return Err(Error::from_throwable(Box::new(e))),
+            }
+        };
+
+        if 202 != status_code {
+            return Err(Error::http_transport(
+                format!(
+                    "Unable to send an email: {} (code {status_code}).",
+                    text(at(&result, "message"))
+                ),
+                response,
+            ));
+        }
+
+        // PHP: 'Unable to send an email: '.$result['message'] ?? 'All
+        // suppressed' (the `??` applies to the whole concatenation).
+        let warning_type = get(get(at(&result, "warnings"), 0), "type");
+        if matches!(warning_type, Value::String(t) if t.as_bytes() == b"ALL_SUPPRESSED") {
+            return Err(Error::http_transport(
+                format!("Unable to send an email: {}", text(at(&result, "message"))),
+                response,
+            ));
+        }
+
+        let message_id = get(at(&response_headers, "x-message-id"), 0);
+        if !message_id.is_null() {
+            sent_message.set_message_id(text(message_id));
+        }
+
+        Ok(response)
+    }
+
+    /// `getPayload($email, $envelope)`.
+    fn get_payload(email: &Email, envelope: &EnvelopeRef) -> Result<PhpArray> {
+        let sender = envelope.lock().get_sender()?;
+
+        let mut from = PhpArray::new();
+        // array_filter(): an empty name is left out.
+        if truthy(sender.get_address()) {
+            from.insert("email", string(sender.get_address()));
+        }
+        if truthy(sender.get_name()) {
+            from.insert("name", string(sender.get_name()));
+        }
+
+        let mut payload = PhpArray::new();
+        payload.insert("from", Value::Array(from));
+        payload.insert(
+            "to",
+            Self::prepare_addresses(&AbstractApiTransport::get_recipients(email, envelope)),
+        );
+        payload.insert("subject", email.get_subject().map_or(Value::Null, string));
+
+        let attachments = Self::prepare_attachments(email)?;
+        if !attachments.is_empty() {
+            payload.insert("attachments", Value::Array(attachments));
+        }
+
+        let reply_to = email.get_reply_to();
+        if !reply_to.is_empty() {
+            payload.insert("reply_to", Self::prepare_address(&reply_to[0]));
+        }
+
+        let cc = email.get_cc();
+        if !cc.is_empty() {
+            payload.insert("cc", Self::prepare_addresses(&cc));
+        }
+
+        let bcc = email.get_bcc();
+        if !bcc.is_empty() {
+            payload.insert("bcc", Self::prepare_addresses(&bcc));
+        }
+
+        if let Some(text) = email
+            .get_text_body()
+            .and_then(AbstractApiTransport::body_string)
+            .filter(|t| truthy(t))
+        {
+            payload.insert("text", string(text));
+        }
+
+        if let Some(html) = email
+            .get_html_body()
+            .and_then(AbstractApiTransport::body_string)
+            .filter(|h| truthy(h))
+        {
+            payload.insert("html", string(html));
+        }
+
+        Ok(payload)
+    }
+
+    /// One entry of `prepareAddresses()`.
+    fn prepare_address(address: &Address) -> Value {
+        let mut recipient = PhpArray::new();
+        recipient.insert("email", string(address.get_address()));
+        recipient.insert("name", string(address.get_name()));
+        Value::Array(recipient)
+    }
+
+    /// `prepareAddresses($addresses)`.
+    fn prepare_addresses(addresses: &[Address]) -> Value {
+        Value::Array(PhpArray::list(addresses.iter().map(Self::prepare_address)))
+    }
+
+    /// `prepareAttachments($email)`.
+    fn prepare_attachments(email: &Email) -> Result<PhpArray> {
+        let mut attachments = Vec::new();
+        for attachment in email.get_attachments() {
+            let headers = attachment.get_prepared_headers()?;
+            let filename = attachment_filename(&attachment)?;
+
+            let mut att = PhpArray::new();
+            att.insert("content", string(base64::encode(&attachment.get_body()?)));
+            att.insert("filename", filename.map_or(Value::Null, string));
+
+            if let Some(HeaderBody::Text(disposition)) =
+                headers.get_header_body("Content-Disposition")
+                && disposition == b"inline"
+            {
+                att.insert("disposition", Value::from("inline"));
+                att.insert("id", string(attachment.get_content_id()?));
+            }
+
+            attachments.push(Value::Array(att));
+        }
+
+        Ok(PhpArray::list(attachments))
+    }
+
+    /// `getEndpoint()`.
+    fn get_endpoint(&self) -> String {
+        let host = self
+            .api
+            .http
+            .host()
+            .filter(|h| !h.is_empty())
+            .unwrap_or_else(|| HOST.to_owned());
+        match self.api.http.port() {
+            Some(port) if port != 0 => format!("{host}:{port}"),
+            _ => host,
+        }
+    }
+}
+
+/// `assertEquals()` of two transports.
+impl PartialEq for MailerSendApiTransport {
+    fn eq(&self, other: &Self) -> bool {
+        self.key == other.key && self.get_endpoint() == other.get_endpoint()
+    }
+}
+
+impl fmt::Display for MailerSendApiTransport {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(f, "mailersend+api://{}", self.get_endpoint())
+    }
+}
+
+impl TransportInterface for MailerSendApiTransport {
+    fn send(
+        &self,
+        message: &SharedMessage,
+        envelope: Option<&EnvelopeRef>,
+    ) -> Result<Option<SentMessage>> {
+        self.api.send(
+            &self.to_string(),
+            CLASS,
+            message,
+            envelope,
+            |sent_message, email, envelope| self.do_send_api(sent_message, &email, &envelope),
+        )
+    }
+}

@@ -45,6 +45,7 @@ symfony/ldap	v8.1.14	8529f30e8728c0f5cca38f8183e95b65f19527db	https://github.com
 symfony/lock	v8.1.12	2af660644c6a52d5fbb65b459b55f63c13c37066	https://github.com/symfony/lock.git
 symfony/mail-pace-mailer	v8.1.13	79f5ecf28b2a8977122b9a4824a16600a83d32f3	https://github.com/symfony/mail-pace-mailer.git
 symfony/mailer	v8.1.7	8783380ecdafa23d36fc90c5873fd44b635c6e10	https://github.com/symfony/mailer.git
+symfony/mailer-send-mailer	v8.1.12	28c8a950db26a897958ddb2a21c3fbb50e5aaf55	https://github.com/symfony/mailer-send-mailer.git
 symfony/mailomat-mailer	v8.1.13	0e2ee40ea5e515d0021ba4e81a2acae096f1da80	https://github.com/symfony/mailomat-mailer.git
 symfony/messenger	v8.1.12	68de0f2959fbdd2d4318f5523db073651a3075d9	https://github.com/symfony/messenger.git
 symfony/mime	v8.1.10	8d1232052c9cdef170ed9608b3147bca4f61ff69	https://github.com/symfony/mime.git
