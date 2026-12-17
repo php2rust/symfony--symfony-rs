@@ -6191,6 +6191,21 @@ dependencies = [
 ]
 
 [[package]]
+name = "symfony-infobip-mailer"
+version = "0.1.0"
+dependencies = [
+ "php2rust-date",
+ "php2rust-value",
+ "psr-log 0.1.0 (git+https://github.com/php2rust/php-fig--log-rs?rev=c57d971657cf942ac05d0a09cc379371640c5c9c)",
+ "rstest",
+ "symfony-event-dispatcher-contracts",
+ "symfony-http-client",
+ "symfony-mailer",
+ "symfony-mime",
+ "symfony-var-dumper",
+]
+
+[[package]]
 name = "symfony-intl"
 version = "0.1.0"
 dependencies = [
