@@ -6456,6 +6456,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "symfony-infobip-notifier"
+version = "0.1.0"
+dependencies = [
+ "php2rust-value",
+ "rstest",
+ "symfony-event-dispatcher-contracts",
+ "symfony-http-client",
+ "symfony-notifier",
+]
+
+[[package]]
 name = "symfony-intl"
 version = "0.1.0"
 dependencies = [

@@ -92,6 +92,7 @@ included, with 0 failed and 3 ignored (December 8, 2026, after
 | [`symfony-gateway-api-notifier`](crates/gateway-api-notifier/README.md) | `symfony/gateway-api-notifier` | the `GatewayAPI` SMS transport |
 | [`symfony-go-ip-notifier`](crates/go-ip-notifier/README.md) | `symfony/go-ip-notifier` | the `GoIP` SMS gateway transport |
 | [`symfony-google-chat-notifier`](crates/google-chat-notifier/README.md) | `symfony/google-chat-notifier` | the Google Chat transport |
+| [`symfony-infobip-notifier`](crates/infobip-notifier/README.md) | `symfony/infobip-notifier` | the Infobip SMS transport |
 | [`symfony-workflow`](crates/workflow/README.md) | `symfony/workflow` | Workflows and state machines: `Definition`, `Marking`, arcs with weights, the guard and transition events, transition blockers, `MethodMarkingStore`, `Registry`, the validators, `AuditTrailListener`, the listener attributes, the Graphviz, Mermaid and PlantUML dumpers, `GuardListener` (feature `security`), `TraceableWorkflow`, `ListenerExtractor`, the compiler passes and run-time constructors (feature `dependency-injection`), `WorkflowDataCollector` (feature `data-collector`), `workflow:dump` (feature `console`) |
 | [`symfony-semaphore`](crates/semaphore/README.md) | `symfony/semaphore` | `Key` (limit and weight), `Semaphore` and `SemaphoreFactory`, the Redis store (upstream's Lua scripts over symfony/cache's Redis clients and Predis), `LockStore` (a semaphore made of symfony/lock locks, feature `lock`), `StoreFactory`, `SemaphoreKeyNormalizer` (feature `serializer`) |
 | [`symfony-remote-event`](crates/remote-event/README.md) | `symfony/remote-event` | `RemoteEvent` and its mailer and SMS events, `ConsumerInterface`, `PayloadConverterInterface`, `ConsumeRemoteEventMessage` and `ConsumeRemoteEventHandler` (a bus handler that finds the consumer of the event type in a container) |
@@ -363,6 +364,7 @@ percentage; later changes are authoritative in `parity/`):
 | symfony/http-foundation | 959 | 929 | 18 | 12 |
 | symfony/http-kernel | 1,045 | 1,007 | 19 | 19 |
 | symfony/infobip-mailer | 22 | 22 | 0 | 0 |
+| symfony/infobip-notifier | 12 | 12 | 0 | 0 |
 | symfony/intl | 209 | 183 | 26 | 0 |
 | symfony/json-path | 252 | 249 | 3 | 0 |
 | symfony/json-streamer | 212 | 208 | 3 | 1 |
@@ -423,7 +425,7 @@ percentage; later changes are authoritative in `parity/`):
 | symfony/webhook | 12 | 12 | 0 | 0 |
 | symfony/workflow | 161 | 161 | 0 | 0 |
 | symfony/yaml | 342 | 341 | 1 | 0 |
-| **Total** | **26,121** | **25,062** | **796** | **263** |
+| **Total** | **26,133** | **25,074** | **796** | **263** |
 
 The packages that moved to their own php2rust repositories keep their test
 manifests there. Snapshot of those manifests, December 10, 2026 (each

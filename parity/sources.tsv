@@ -3267,6 +3267,10 @@ crates/infobip-mailer/src/transport/infobip_smtp_transport.rs	symfony/infobip-ma
 crates/infobip-mailer/src/transport/infobip_transport_factory.rs	symfony/infobip-mailer	Transport/InfobipTransportFactory.php	8b4cbfbfbcbfc6b8d575b85a3048861d58e7300d
 crates/infobip-mailer/tests/transport/infobip_api_transport_factory_test.rs	symfony/infobip-mailer	Tests/Transport/InfobipApiTransportFactoryTest.php	8b4cbfbfbcbfc6b8d575b85a3048861d58e7300d
 crates/infobip-mailer/tests/transport/infobip_api_transport_test.rs	symfony/infobip-mailer	Tests/Transport/InfobipApiTransportTest.php	8b4cbfbfbcbfc6b8d575b85a3048861d58e7300d
+crates/infobip-notifier/src/infobip_transport.rs	symfony/infobip-notifier	InfobipTransport.php	dde8d620e229bf4295300f2be550ed09d80853db
+crates/infobip-notifier/src/infobip_transport_factory.rs	symfony/infobip-notifier	InfobipTransportFactory.php	dde8d620e229bf4295300f2be550ed09d80853db
+crates/infobip-notifier/tests/infobip_transport_factory_test.rs	symfony/infobip-notifier	Tests/InfobipTransportFactoryTest.php	dde8d620e229bf4295300f2be550ed09d80853db
+crates/infobip-notifier/tests/infobip_transport_test.rs	symfony/infobip-notifier	Tests/InfobipTransportTest.php	dde8d620e229bf4295300f2be550ed09d80853db
 crates/intl/src/countries.rs	symfony/intl	Countries.php	9a8ba3a0af4db32bf228ca841c319d5dc97f7d02
 crates/intl/src/currencies.rs	symfony/intl	Currencies.php	9a8ba3a0af4db32bf228ca841c319d5dc97f7d02
 crates/intl/src/data/bundle/reader/buffered_bundle_reader.rs	symfony/intl	Data/Bundle/Reader/BufferedBundleReader.php	9a8ba3a0af4db32bf228ca841c319d5dc97f7d02

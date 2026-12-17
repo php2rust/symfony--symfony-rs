@@ -119,6 +119,15 @@ impl AbstractTransport {
         self
     }
 
+    /// `$this->host` and `$this->port`, for a transport that overrides
+    /// `getEndpoint()`.
+    pub fn host_and_port(&self) -> (Option<String>, Option<i64>) {
+        self.endpoint
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .clone()
+    }
+
     /// `getEndpoint()`, with `getDefaultHost()` = `default_host`.
     pub fn endpoint(&self, default_host: &str) -> String {
         let (host, port) = self
