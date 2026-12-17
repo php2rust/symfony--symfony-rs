@@ -23,7 +23,7 @@ Caster/GdCaster.php	GdCaster	11	pending
 Caster/GmpCaster.php	GmpCaster	10	pending	
 Caster/ImagineCaster.php	ImagineCaster	20	pending	
 Caster/ImgStub.php	ImgStub	11	ported	crates/var-dumper/src/caster/img_stub.rs
-Caster/IntlCaster.php	IntlCaster	138	pending	
+Caster/IntlCaster.php	IntlCaster	138	ported	crates/var-dumper/src/caster/intl_caster.rs
 Caster/LinkStub.php	LinkStub	76	ported	crates/var-dumper/src/caster/link_stub.rs
 Caster/MemcachedCaster.php	MemcachedCaster	51	pending	
 Caster/MysqliCaster.php	MysqliCaster	14	pending	
