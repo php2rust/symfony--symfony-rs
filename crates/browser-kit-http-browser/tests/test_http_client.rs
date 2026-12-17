@@ -15,10 +15,17 @@ use symfony_http_client::{MockHttpClient, MockResponse, ResponseFactory};
 /// `TestHttpClient`: an `HttpBrowser` over a `MockHttpClient` that
 /// answers with the next response, or sends the request to the mock
 /// client, which answers with an empty `200`.
-#[derive(Debug)]
 pub struct TestHttpClient {
     http: HttpBrowser<MockHttpClient>,
     next_response: Option<Response>,
+}
+
+impl std::fmt::Debug for TestHttpClient {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("TestHttpClient")
+            .field("next_response", &self.next_response)
+            .finish_non_exhaustive()
+    }
 }
 
 impl TestHttpClient {

@@ -2,7 +2,7 @@
 //! file. Each `tests/*.rs` file is a module; the shared helpers are
 //! compiled once here.
 //!
-//! HttpBrowserTest extends AbstractBrowserTest: the symfony-browser-kit
+//! `HttpBrowserTest` extends `AbstractBrowserTest`: the symfony-browser-kit
 //! file that ports it is mounted here too, over `TestHttpClient`.
 //!
 //! Upstream: none

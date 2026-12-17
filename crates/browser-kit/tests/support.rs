@@ -1,6 +1,6 @@
 //! The assertion helpers the browser tests share. The
 //! symfony-browser-kit-http-browser tests mount this file too, for the
-//! AbstractBrowserTest tests that HttpBrowserTest inherits.
+//! `AbstractBrowserTest` tests that `HttpBrowserTest` inherits.
 //!
 //! Upstream: none
 

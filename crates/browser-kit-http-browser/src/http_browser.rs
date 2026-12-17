@@ -101,11 +101,16 @@ impl<H: HttpClientInterface> HttpBrowser<H> {
                 "plain",
                 Some("8bit"),
             )
-            .map_err(mime_error)?;
+            .map_err(|e| mime_error(&e))?;
 
             return Ok((
-                Value::String(part.body_to_string().map_err(mime_error)?.into()),
-                header_list(part.get_prepared_headers().map_err(mime_error)?.to_array()),
+                Value::String(part.body_to_string().map_err(|e| mime_error(&e))?.into()),
+                header_list(
+                    part.get_prepared_headers()
+                        .map_err(|e| mime_error(&e))?
+                        .to_array()
+                        .map_err(|e| mime_error(&e))?,
+                ),
             ));
         }
 
@@ -115,8 +120,13 @@ impl<H: HttpClientInterface> HttpBrowser<H> {
         if !uploaded_files.is_empty() {
             let fields = array_replace_recursive(form_fields(fields), uploaded_files);
             let part = MultipartPart::form_data(fields);
-            let pieces = part.body_to_iterable().map_err(mime_error)?;
-            let headers = header_list(part.get_prepared_headers().map_err(mime_error)?.to_array());
+            let pieces = part.body_to_iterable().map_err(|e| mime_error(&e))?;
+            let headers = header_list(
+                part.get_prepared_headers()
+                    .map_err(|e| mime_error(&e))?
+                    .to_array()
+                    .map_err(|e| mime_error(&e))?,
+            );
             // The client reads until an empty piece: the empty ones go.
             let mut pieces = pieces.into_iter().filter(|piece| !piece.is_empty());
             let body = BodyCallback::object(move |_| Ok(pieces.next().unwrap_or_default()));
@@ -156,12 +166,12 @@ impl<H: HttpClientInterface> HttpBrowser<H> {
         let response = self
             .client
             .request(request.get_method(), request.get_uri().as_bytes(), options)
-            .map_err(http_error)?;
+            .map_err(|e| http_error(&e))?;
 
         Ok(Response::new(
-            response.get_content(false).map_err(http_error)?,
-            response.get_status_code().map_err(http_error)?,
-            response.get_headers(false).map_err(http_error)?,
+            response.get_content(false).map_err(|e| http_error(&e))?,
+            response.get_status_code().map_err(|e| http_error(&e))?,
+            response.get_headers(false).map_err(|e| http_error(&e))?,
         ))
     }
 }
@@ -177,7 +187,7 @@ impl HttpBrowser<NativeHttpClient> {
         history: Option<History>,
         cookie_jar: Option<CookieJar>,
     ) -> Result<AbstractBrowser<Self>, Error> {
-        let client = HttpClient::create(PhpArray::new(), 6, 50).map_err(http_error)?;
+        let client = HttpClient::create(PhpArray::new(), 6, 50).map_err(|e| http_error(&e))?;
         Ok(Self::browser(client, history, cookie_jar))
     }
 }
@@ -228,7 +238,7 @@ fn get_uploaded_files(files: &PhpArray) -> Result<Vec<(FormKey, FormValue)>, Err
 
         let tmp_name = string_of(tmp_name);
         if tmp_name.is_empty() {
-            let part = DataPart::new("", Some(b""), None, None).map_err(mime_error)?;
+            let part = DataPart::new("", Some(b""), None, None).map_err(|e| mime_error(&e))?;
             uploaded_files.push((key, part.into()));
             continue;
         }
@@ -237,8 +247,8 @@ fn get_uploaded_files(files: &PhpArray) -> Result<Vec<(FormKey, FormValue)>, Err
             .get(&Key::from("name"))
             .filter(|v| !matches!(v, Value::Null))
             .map(string_of);
-        let part =
-            DataPart::from_path(&tmp_name, file_name.as_deref(), None).map_err(mime_error)?;
+        let part = DataPart::from_path(&tmp_name, file_name.as_deref(), None)
+            .map_err(|e| mime_error(&e))?;
         uploaded_files.push((key, part.into()));
     }
     Ok(uploaded_files)
@@ -331,14 +341,13 @@ fn header_list(lines: Vec<Vec<u8>>) -> PhpArray {
 fn string_of(value: &Value) -> Vec<u8> {
     value
         .to_php_string()
-        .map(|s: PhpString| s.as_bytes().to_vec())
-        .unwrap_or_default()
+        .map_or_default(|s: PhpString| s.as_bytes().to_vec())
 }
 
-fn http_error(e: symfony_http_client::Exception) -> Error {
+fn http_error(e: &symfony_http_client::Exception) -> Error {
     Error::Thrown(Thrown::new(e.class(), e.message().clone(), e.code()))
 }
 
-fn mime_error(e: symfony_mime::Error) -> Error {
+fn mime_error(e: &symfony_mime::Error) -> Error {
     Error::Thrown(Thrown::new(e.class_name(), e.message(), 0))
 }

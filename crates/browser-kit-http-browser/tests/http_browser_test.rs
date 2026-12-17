@@ -1,5 +1,5 @@
 //! Port of Symfony\Component\BrowserKit\Tests\HttpBrowserTest.php: the
-//! tests of its own. The AbstractBrowserTest tests it inherits run over
+//! tests of its own. The `AbstractBrowserTest` tests it inherits run over
 //! `TestHttpClient` (`abstract_browser_test`, mounted in `main.rs`).
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
@@ -214,14 +214,14 @@ fn assert_sent_without_files(browser: &Browser, file_contents: &[&str]) {
 }
 
 /// `$defaultHeaders + $extra`.
-fn default_headers(extra: PhpArray) -> PhpArray {
+fn default_headers(extra: &PhpArray) -> PhpArray {
     let mut headers = php_array!["user-agent" => "Symfony BrowserKit", "host" => "example.com"];
-    headers.union(&extra);
+    headers.union(extra);
     headers
 }
 
 /// The expected `$options`.
-fn expected_options(extra_headers: PhpArray, body: &str) -> PhpArray {
+fn expected_options(extra_headers: &PhpArray, body: &str) -> PhpArray {
     php_array![
         "headers" => default_headers(extra_headers),
         "body" => body,
@@ -242,19 +242,19 @@ fn json_server(key: &str) -> RequestOptions {
 #[case::get_head(
     "GET", "http://example.com/",
     with_files(php_array!["key" => "value"], PhpArray::new()),
-    expected_options(PhpArray::new(), "")
+    expected_options(&PhpArray::new(), "")
 )]
 #[case::empty_form(
     "POST",
     "http://example.com/",
     RequestOptions::default(),
-    expected_options(PhpArray::new(), "")
+    expected_options(&PhpArray::new(), "")
 )]
 #[case::form(
     "POST", "http://example.com/",
     with_files(php_array!["key" => "value", "key2" => "value"], PhpArray::new()),
     expected_options(
-        php_array!["Content-Type" => "application/x-www-form-urlencoded"],
+        &php_array!["Content-Type" => "application/x-www-form-urlencoded"],
         "key=value&key2=value"
     )
 )]
@@ -262,7 +262,7 @@ fn json_server(key: &str) -> RequestOptions {
     "POST", "http://example.com/",
     RequestOptions { content: Some("content".into()), ..RequestOptions::default() },
     expected_options(
-        php_array![
+        &php_array![
             0_i64 => "Content-Type: text/plain; charset=utf-8",
             1_i64 => "Content-Transfer-Encoding: 8bit",
         ],
@@ -272,32 +272,32 @@ fn json_server(key: &str) -> RequestOptions {
 #[case::post_json(
     "POST", "http://example.com/",
     json_server("CONTENT_TYPE"),
-    expected_options(php_array!["content-type" => "application/json"], "[\"content\"]")
+    expected_options(&php_array!["content-type" => "application/json"], "[\"content\"]")
 )]
 #[case::custom_header_with_http_prefix(
     "PUT", "http://example.com/",
     json_server("HTTP_CONTENT_TYPE"),
-    expected_options(php_array!["content-type" => "application/json"], "[\"content\"]")
+    expected_options(&php_array!["content-type" => "application/json"], "[\"content\"]")
 )]
 #[case::modify_notation_of_custom_header_with_http_prefix(
     "PUT", "http://example.com/",
     json_server("HTTP_Content-Type"),
-    expected_options(php_array!["content-type" => "application/json"], "[\"content\"]")
+    expected_options(&php_array!["content-type" => "application/json"], "[\"content\"]")
 )]
 #[case::modify_notation_of_custom_header(
     "PUT", "http://example.com/",
     json_server("Content-Type"),
-    expected_options(php_array!["content-type" => "application/json"], "[\"content\"]")
+    expected_options(&php_array!["content-type" => "application/json"], "[\"content\"]")
 )]
 #[case::get_json(
     "GET", "http://example.com/jsonrpc",
     json_server("CONTENT_TYPE"),
-    expected_options(php_array!["content-type" => "application/json"], "[\"content\"]")
+    expected_options(&php_array!["content-type" => "application/json"], "[\"content\"]")
 )]
 #[case::head_json(
     "HEAD", "http://example.com/jsonrpc",
     json_server("CONTENT_TYPE"),
-    expected_options(php_array!["content-type" => "application/json"], "[\"content\"]")
+    expected_options(&php_array!["content-type" => "application/json"], "[\"content\"]")
 )]
 fn testRequestHeaders(
     #[case] method: &str,
@@ -501,15 +501,16 @@ fn testEmptyUpload() {
     );
 
     let mut browser = HttpBrowser::browser(client, None, None);
-    request(
-        &mut browser,
-        "POST",
-        "/",
-        with_files(
-            PhpArray::new(),
-            php_array!["file" => php_array!["tmp_name" => "", "name" => "file"]],
-        ),
-    );
+    browser
+        .request(
+            "POST",
+            "/",
+            with_files(
+                PhpArray::new(),
+                php_array!["file" => php_array!["tmp_name" => "", "name" => "file"]],
+            ),
+        )
+        .unwrap();
 
     let seen = seen.lock().unwrap_or_else(PoisonError::into_inner);
     assert_eq!(seen.method, "POST");

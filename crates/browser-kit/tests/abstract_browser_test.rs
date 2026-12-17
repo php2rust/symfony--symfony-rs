@@ -4,7 +4,7 @@
 //!
 //! Upstream: symfony/browser-kit Tests/AbstractBrowserTest.php
 //!
-//! HttpBrowserTest inherits these tests: symfony-browser-kit-http-browser
+//! `HttpBrowserTest` inherits these tests: symfony-browser-kit-http-browser
 //! mounts this file too, where `TestClient` is its `TestHttpClient`.
 
 use php_value::{PhpArray, Value, php_array};
