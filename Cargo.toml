@@ -56,6 +56,8 @@ members = [
     "crates/dom-crawler",
     "crates/error-handler",
     "crates/browser-kit",
+    "crates/browser-kit-http-browser",
+    "crates/monolog-bridge",
     "crates/security-core",
     "crates/security-csrf",
     "crates/security-bundle",
