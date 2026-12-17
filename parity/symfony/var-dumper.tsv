@@ -103,14 +103,14 @@ Tests/Caster/RdKafkaCasterTest.php	RdKafkaCasterTest::testDumpTopicConf	n/a: nee
 Tests/Caster/RedisCasterTest.php	RedisCasterTest::testConnected	n/a: needs the redis extension (its \Redis class), absent here as in the oracle image (PHPUnit skips it there)	
 Tests/Caster/RedisCasterTest.php	RedisCasterTest::testNotConnected	n/a: needs the redis extension (its \Redis class), absent here as in the oracle image (PHPUnit skips it there)	
 Tests/Caster/ReflectionCasterTest.php	ReflectionCasterTest::testClosureCaster	pending	
-Tests/Caster/ReflectionCasterTest.php	ReflectionCasterTest::testClosureCasterExcludingVerbosity	pending	
+Tests/Caster/ReflectionCasterTest.php	ReflectionCasterTest::testClosureCasterExcludingVerbosity	ported	crates/var-dumper/tests/reflection_caster_test.rs::testClosureCasterExcludingVerbosity
 Tests/Caster/ReflectionCasterTest.php	ReflectionCasterTest::testExtendsReflectionType	pending	
 Tests/Caster/ReflectionCasterTest.php	ReflectionCasterTest::testFromCallableClosureCaster	pending	
 Tests/Caster/ReflectionCasterTest.php	ReflectionCasterTest::testGenerator	pending	
-Tests/Caster/ReflectionCasterTest.php	ReflectionCasterTest::testMixedReturnType	pending	
-Tests/Caster/ReflectionCasterTest.php	ReflectionCasterTest::testNewInInitializer	pending	
+Tests/Caster/ReflectionCasterTest.php	ReflectionCasterTest::testMixedReturnType	ported	crates/var-dumper/tests/reflection_caster_test.rs::testMixedReturnType
+Tests/Caster/ReflectionCasterTest.php	ReflectionCasterTest::testNewInInitializer	ported	crates/var-dumper/tests/reflection_caster_test.rs::testNewInInitializer
 Tests/Caster/ReflectionCasterTest.php	ReflectionCasterTest::testNullReturnType	pending	
-Tests/Caster/ReflectionCasterTest.php	ReflectionCasterTest::testNullableUnionReturnType	pending	
+Tests/Caster/ReflectionCasterTest.php	ReflectionCasterTest::testNullableUnionReturnType	ported	crates/var-dumper/tests/reflection_caster_test.rs::testNullableUnionReturnType
 Tests/Caster/ReflectionCasterTest.php	ReflectionCasterTest::testReflectionCaster	pending	
 Tests/Caster/ReflectionCasterTest.php	ReflectionCasterTest::testReflectionClassConstantWithAttribute	pending	
 Tests/Caster/ReflectionCasterTest.php	ReflectionCasterTest::testReflectionClassWithAttribute	pending	
@@ -128,8 +128,8 @@ Tests/Caster/ReflectionCasterTest.php	ReflectionCasterTest::testReflectionProper
 Tests/Caster/ReflectionCasterTest.php	ReflectionCasterTest::testReflectionPropertyWithAttribute	pending	
 Tests/Caster/ReflectionCasterTest.php	ReflectionCasterTest::testReflectionUnionType	pending	
 Tests/Caster/ReflectionCasterTest.php	ReflectionCasterTest::testReflectionUnionTypeWithIntersection	pending	
-Tests/Caster/ReflectionCasterTest.php	ReflectionCasterTest::testReturnType	pending	
-Tests/Caster/ReflectionCasterTest.php	ReflectionCasterTest::testUnionReturnType	pending	
+Tests/Caster/ReflectionCasterTest.php	ReflectionCasterTest::testReturnType	ported	crates/var-dumper/tests/reflection_caster_test.rs::testReturnType
+Tests/Caster/ReflectionCasterTest.php	ReflectionCasterTest::testUnionReturnType	ported	crates/var-dumper/tests/reflection_caster_test.rs::testUnionReturnType
 Tests/Caster/ResourceCasterTest.php	ResourceCasterTest::testCastDba	n/a: needs the dba extension, absent here as in the oracle image (PHPUnit skips it there)	
 Tests/Caster/ResourceCasterTest.php	ResourceCasterTest::testCastDbaOnBuggyPhp84	n/a: needs the dba extension, absent here as in the oracle image (PHPUnit skips it there)	
 Tests/Caster/SocketCasterTest.php	SocketCasterTest::testCastSocket	n/a: needs the sockets extension, absent here as in the oracle image (PHPUnit skips it there)	

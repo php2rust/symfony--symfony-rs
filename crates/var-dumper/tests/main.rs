@@ -17,6 +17,7 @@ mod date_caster_test;
 mod exception_caster_test;
 mod functions_test;
 mod html_dumper_test;
+mod reflection_caster_test;
 mod spl_caster_test;
 mod stub_caster_test;
 mod var_cloner_test;
