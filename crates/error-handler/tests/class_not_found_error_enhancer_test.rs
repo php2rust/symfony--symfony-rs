@@ -17,6 +17,7 @@ use std::sync::Arc;
 
 use php_value::{PhpArray, Thrown, Value};
 use rstest::{fixture, rstest};
+use symfony_error_handler::debug_class_loader::DebugClassLoader;
 use symfony_error_handler::engine::{self, Autoloader, ClassEntry, ClassLoader, E_ERROR};
 use symfony_error_handler::error::{self, CLASS_NOT_FOUND_ERROR, FATAL_ERROR};
 use symfony_error_handler::error_enhancer::ErrorEnhancerInterface;
@@ -142,7 +143,7 @@ fn testEnhance(
     let autoloader = match loader {
         Loader::None => None,
         Loader::Composer => Some(composer),
-        Loader::Debug => Some(Autoloader::Debug(Box::new(composer))),
+        Loader::Debug => Some(Autoloader::Debug(Arc::new(DebugClassLoader::new(composer)))),
         Loader::Closure => Some(Autoloader::Other),
     };
 
