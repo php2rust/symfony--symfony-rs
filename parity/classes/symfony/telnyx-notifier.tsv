@@ -1,0 +1,3 @@
+# symfony/telnyx-notifier at 5e813bbea1a115db5deb63fea3074588985cb9e1: upstream file	classes	code lines	status	rust files
+TelnyxTransport.php	TelnyxTransport	80	ported	crates/telnyx-notifier/src/telnyx_transport.rs
+TelnyxTransportFactory.php	TelnyxTransportFactory	24	ported	crates/telnyx-notifier/src/telnyx_transport_factory.rs
