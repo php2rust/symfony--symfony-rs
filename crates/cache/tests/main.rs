@@ -10,6 +10,7 @@
     reason = "test code: PHPUnit's test names, and a panic is a test failure"
 )]
 
+mod abstract_redis_session_handler_test_case;
 mod adapter_test_case;
 mod apcu_adapter_test;
 mod array_adapter;
@@ -34,6 +35,7 @@ mod filesystem_tag_aware_adapter_test;
 mod lock_registry_test;
 mod max_id_length_adapter_test;
 mod memcached_adapter_test;
+mod memcached_session_handler_test;
 mod namespaced_proxy_adapter_test;
 mod null_adapter;
 mod pdo_adapter_test;
@@ -50,9 +52,11 @@ mod pool_stub;
 mod predis_adapter_sentinel_test;
 mod predis_adapter_test;
 mod predis_cluster_adapter_test;
+mod predis_cluster_session_handler_test;
 mod predis_redis_cluster_adapter_test;
 mod predis_redis_replication_adapter_test;
 mod predis_replication_adapter_test;
+mod predis_session_handler_test;
 mod predis_tag_aware_adapter_test;
 mod predis_tag_aware_cluster_adapter_test;
 mod predis_tag_aware_replication_adapter_test;
@@ -64,13 +68,17 @@ mod psr16_cache_test;
 mod redis_adapter_sentinel_test;
 mod redis_adapter_test;
 mod redis_array_adapter_test;
+mod redis_array_session_handler_test;
 mod redis_cluster_adapter_test;
+mod redis_cluster_session_handler_test;
+mod redis_session_handler_test;
 mod redis_tag_aware_adapter_policy_test;
 mod redis_tag_aware_adapter_test;
 mod redis_tag_aware_array_adapter_test;
 mod redis_tag_aware_cluster_adapter_test;
 mod redis_trait_tcp_keepalive_test;
 mod redis_trait_test;
+mod session_handler_factory_test;
 mod sodium_marshaller_test;
 mod tag_aware_adapter_test;
 mod tag_aware_and_proxy_adapter_integration_test;

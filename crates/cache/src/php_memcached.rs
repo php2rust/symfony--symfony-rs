@@ -745,6 +745,33 @@ impl Memcached {
         self.store_one(key, value, expiration, StoreMode::Cas(cas_token))
     }
 
+    /// `set($key, $value, $expiration)`.
+    pub fn set(&self, key: &[u8], value: &Value, expiration: i64) -> bool {
+        self.store_one(key, value, expiration, StoreMode::Set)
+    }
+
+    /// `touch($key, $expiration)`: a new expiration time for the key
+    /// (`RES_NOTFOUND` without it).
+    pub fn touch(&self, key: &[u8], expiration: i64) -> bool {
+        let mut state = self.state();
+        let result = (|| {
+            let server = server_of(&state, key)?;
+            touch(&mut state, server, key, expiration)
+        })();
+        state.code = result.err().unwrap_or(RES_SUCCESS);
+        state.code == RES_SUCCESS
+    }
+
+    /// `quit()`: closes the connections to the servers.
+    pub fn quit(&self) -> bool {
+        let mut state = self.state();
+        for link in &mut state.links {
+            link.stream = None;
+        }
+        state.code = RES_SUCCESS;
+        true
+    }
+
     /// `delete($key)`.
     pub fn delete(&self, key: &[u8]) -> bool {
         let mut state = self.state();
@@ -988,6 +1015,7 @@ const OP_SET: u8 = 0x01;
 const OP_ADD: u8 = 0x02;
 const OP_DELETE: u8 = 0x04;
 const OP_FLUSH: u8 = 0x08;
+const OP_TOUCH: u8 = 0x1c;
 
 /// A binary protocol request.
 fn binary_request(opcode: u8, extras: &[u8], key: &[u8], value: &[u8]) -> Vec<u8> {
@@ -1352,6 +1380,33 @@ fn delete(state: &mut State, server: usize, key: &[u8]) -> Result<(), Failure> {
         let line = stream.read_line()?;
         Ok(match line.as_slice() {
             b"DELETED" => Ok(()),
+            b"NOT_FOUND" => Err(RES_NOTFOUND),
+            _ => Err(RES_FAILURE),
+        })
+    })
+}
+
+fn touch(state: &mut State, server: usize, key: &[u8], expiration: i64) -> Result<(), Failure> {
+    let wire = wire_key(state, key)?;
+    let expiration = u32::try_from(expiration).unwrap_or(0);
+    exchange(state, server, |stream, binary| {
+        if binary {
+            let extras = expiration.to_be_bytes();
+            stream.write_all(&binary_request(OP_TOUCH, &extras, &wire, &[]))?;
+            let response = binary_response(stream)?;
+            return Ok(match response.status {
+                0 => Ok(()),
+                1 => Err(RES_NOTFOUND),
+                _ => Err(RES_FAILURE),
+            });
+        }
+        let mut request = b"touch ".to_vec();
+        request.extend_from_slice(&wire);
+        request.extend_from_slice(format!(" {expiration}\r\n").as_bytes());
+        stream.write_all(&request)?;
+        let line = stream.read_line()?;
+        Ok(match line.as_slice() {
+            b"TOUCHED" => Ok(()),
             b"NOT_FOUND" => Err(RES_NOTFOUND),
             _ => Err(RES_FAILURE),
         })
