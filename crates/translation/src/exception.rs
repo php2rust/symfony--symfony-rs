@@ -1,13 +1,18 @@
 //! Port of Symfony\Component\Translation\Exception's classes that the
 //! ported files throw: `InvalidResourceException`, `NotFoundResourceException`,
-//! `InvalidArgumentException`, `LogicException` and `RuntimeException`, as
-//! classes of the crate's one [`Error`]. PHP's own errors that the loader
+//! `InvalidArgumentException`, `LogicException`, `RuntimeException`, and the
+//! provider ones (`IncompleteDsnException`, `MissingRequiredOptionException`,
+//! `UnsupportedSchemeException`, made by
+//! `provider::unsupported_scheme_exception()`), as classes of the crate's one [`Error`].
+//! `ProviderException` keeps its response and debug text: it is
+//! [`ProviderException`], whose [`Error`] has the class
+//! [`Class::Provider`]. PHP's own errors that the loader
 //! lets through (`ValueError`, `TypeError`) are classes too, and so is
 //! symfony/config's exception a loader wraps (the previous exception).
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
-//! Upstream: symfony/translation Exception/ExceptionInterface.php Exception/InvalidResourceException.php Exception/NotFoundResourceException.php Exception/InvalidArgumentException.php Exception/LogicException.php Exception/RuntimeException.php
+//! Upstream: symfony/translation Exception/ExceptionInterface.php Exception/InvalidResourceException.php Exception/NotFoundResourceException.php Exception/InvalidArgumentException.php Exception/LogicException.php Exception/RuntimeException.php Exception/IncompleteDsnException.php Exception/MissingRequiredOptionException.php Exception/ProviderException.php Exception/ProviderExceptionInterface.php
 
 use std::fmt;
 
@@ -29,6 +34,18 @@ pub enum Class {
     Logic,
     /// `Exception\RuntimeException` (extends `\RuntimeException`).
     Runtime,
+    /// `Exception\IncompleteDsnException` (extends
+    /// `Exception\InvalidArgumentException`).
+    IncompleteDsn,
+    /// `Exception\MissingRequiredOptionException` (extends
+    /// `Exception\IncompleteDsnException`).
+    MissingRequiredOption,
+    /// `Exception\UnsupportedSchemeException` (extends
+    /// `Exception\LogicException`).
+    UnsupportedScheme,
+    /// `Exception\ProviderException` (extends `Exception\RuntimeException`,
+    /// implements `ProviderExceptionInterface`).
+    Provider,
     /// `\ValueError`, an `\Error` (`mb_convert_encoding()` given an
     /// encoding it does not know).
     ValueError,
@@ -60,6 +77,16 @@ impl Class {
             Self::NativeInvalidArgument => "InvalidArgumentException",
             Self::Logic => "Symfony\\Component\\Translation\\Exception\\LogicException",
             Self::Runtime => "Symfony\\Component\\Translation\\Exception\\RuntimeException",
+            Self::IncompleteDsn => {
+                "Symfony\\Component\\Translation\\Exception\\IncompleteDsnException"
+            }
+            Self::MissingRequiredOption => {
+                "Symfony\\Component\\Translation\\Exception\\MissingRequiredOptionException"
+            }
+            Self::UnsupportedScheme => {
+                "Symfony\\Component\\Translation\\Exception\\UnsupportedSchemeException"
+            }
+            Self::Provider => "Symfony\\Component\\Translation\\Exception\\ProviderException",
             Self::ValueError => "ValueError",
             Self::TypeError => "TypeError",
             Self::PhpError => "Error",
@@ -76,6 +103,8 @@ impl Class {
                 | Self::NotFoundResource
                 | Self::InvalidArgument
                 | Self::NativeInvalidArgument
+                | Self::IncompleteDsn
+                | Self::MissingRequiredOption
         )
     }
 
@@ -88,6 +117,10 @@ impl Class {
                 | Self::InvalidArgument
                 | Self::Logic
                 | Self::Runtime
+                | Self::IncompleteDsn
+                | Self::MissingRequiredOption
+                | Self::UnsupportedScheme
+                | Self::Provider
         )
     }
 }
@@ -178,3 +211,75 @@ impl fmt::Display for Error {
 }
 
 impl std::error::Error for Error {}
+
+/// `new IncompleteDsnException($message, $dsn)`: the message, after
+/// `Invalid "$dsn" provider DSN: ` when a DSN is given.
+pub fn incomplete_dsn(message: &str, dsn: Option<&str>) -> Error {
+    incomplete(Class::IncompleteDsn, message, dsn)
+}
+
+/// `new MissingRequiredOptionException($option, $dsn)`.
+pub fn missing_required_option(option: &str, dsn: Option<&str>) -> Error {
+    incomplete(
+        Class::MissingRequiredOption,
+        &format!("The option \"{option}\" is required but missing."),
+        dsn,
+    )
+}
+
+fn incomplete(class: Class, message: &str, dsn: Option<&str>) -> Error {
+    match dsn.filter(|dsn| !dsn.is_empty() && *dsn != "0") {
+        Some(dsn) => Error::new(class, format!("Invalid \"{dsn}\" provider DSN: {message}")),
+        None => Error::new(class, message),
+    }
+}
+
+/// `ProviderException`: an exception of a translation provider, with the
+/// HTTP response it was thrown for.
+///
+/// Upstream's response is a `Symfony\Contracts\HttpClient\ResponseInterface`;
+/// here it is the PHP object whose `getInfo('debug')` gives the debug
+/// text (symfony-http-client depends, through symfony-http-kernel, on
+/// crates that depend on this one).
+#[derive(Clone, Debug)]
+pub struct ProviderException {
+    error: Error,
+    response: php_value::Object,
+    debug: Vec<u8>,
+}
+
+impl ProviderException {
+    /// `new ProviderException($message, $response, $code)`.
+    pub fn new(message: impl Into<Vec<u8>>, response: php_value::Object, code: i64) -> Self {
+        let debug = response
+            .call_method("getInfo", &[php_value::Value::from("debug")])
+            .and_then(Result::ok)
+            .and_then(|debug| match debug {
+                php_value::Value::Null => None,
+                debug => debug.to_php_string(),
+            })
+            .map_or_else(Vec::new, |debug| debug.as_bytes().to_vec());
+        let mut error = Error::new(Class::Provider, message);
+        error.code = code;
+        Self {
+            error,
+            response,
+            debug,
+        }
+    }
+
+    /// `getResponse()`.
+    pub const fn get_response(&self) -> &php_value::Object {
+        &self.response
+    }
+
+    /// `getDebug()`.
+    pub fn get_debug(&self) -> &[u8] {
+        &self.debug
+    }
+
+    /// The exception, as the crate's error.
+    pub const fn error(&self) -> &Error {
+        &self.error
+    }
+}

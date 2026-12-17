@@ -11,6 +11,8 @@
 pub mod catalogue;
 #[cfg(feature = "console")]
 pub mod command;
+#[cfg(feature = "data-collector")]
+pub mod data_collector;
 pub mod data_collector_translator;
 #[cfg(feature = "dependency-injection")]
 pub mod dependency_injection;
@@ -22,11 +24,16 @@ pub mod identity_translator;
 pub mod loader;
 pub mod locale_fallback_provider;
 pub mod locale_switcher;
+pub mod logging_translator;
 pub mod message_catalogue;
 pub mod php;
+pub mod provider;
+pub mod pseudo_localization_translator;
 pub mod reader;
+pub mod static_message;
 pub mod translatable_message;
 pub mod translator;
+pub mod translator_bag;
 pub mod util;
 pub mod writer;
 
@@ -36,8 +43,9 @@ pub use formatter::{
 };
 pub use identity_translator::IdentityTranslator;
 pub use loader::{
-    ArrayLoader, CsvFileLoader, IniFileLoader, JsonFileLoader, LoaderInterface, MoFileLoader,
-    PhpFileLoader, PoFileLoader, QtFileLoader, XliffFileLoader, YamlFileLoader,
+    ArrayLoader, CsvFileLoader, IcuDatFileLoader, IcuResFileLoader, IniFileLoader, JsonFileLoader,
+    LoaderInterface, MoFileLoader, PhpFileLoader, PoFileLoader, QtFileLoader, XliffFileLoader,
+    YamlFileLoader,
 };
 pub use locale_fallback_provider::LocaleFallbackProvider;
 pub use locale_switcher::LocaleSwitcher;
