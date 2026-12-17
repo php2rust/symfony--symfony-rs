@@ -1,20 +1,20 @@
 # symfony/error-handler at 84c6d73f990ae22dbd45625c056d7ff99ca6810d: upstream file	classes	code lines	status	rust files
-BufferingLogger.php	BufferingLogger	43	pending	
-Command/ErrorDumpCommand.php	ErrorDumpCommand	57	pending	
+BufferingLogger.php	BufferingLogger	43	ported	crates/error-handler/src/buffering_logger.rs
+Command/ErrorDumpCommand.php	ErrorDumpCommand	57	ported	crates/error-handler/src/command/error_dump_command.rs
 Debug.php	Debug	18	pending	
 DebugClassLoader.php	DebugClassLoader	1041	pending	
-Error/ClassNotFoundError.php	ClassNotFoundError	16	pending	
-Error/FatalError.php	FatalError	64	pending	
-Error/MaxExecutionTimeError.php	MaxExecutionTimeError	4	pending	
-Error/OutOfMemoryError.php	OutOfMemoryError	4	pending	
-Error/UndefinedFunctionError.php	UndefinedFunctionError	16	pending	
-Error/UndefinedMethodError.php	UndefinedMethodError	16	pending	
-ErrorEnhancer/ClassNotFoundErrorEnhancer.php	ClassNotFoundErrorEnhancer	123	pending	
-ErrorEnhancer/ErrorEnhancerInterface.php	ErrorEnhancerInterface	5	pending	
-ErrorEnhancer/UndefinedFunctionErrorEnhancer.php	UndefinedFunctionErrorEnhancer	60	pending	
-ErrorEnhancer/UndefinedMethodErrorEnhancer.php	UndefinedMethodErrorEnhancer	41	pending	
-ErrorHandler.php	ErrorHandler	537	pending	
-ErrorRenderer/CliErrorRenderer.php	CliErrorRenderer	26	pending	
+Error/ClassNotFoundError.php	ClassNotFoundError	16	ported	crates/error-handler/src/error.rs
+Error/FatalError.php	FatalError	64	ported	crates/error-handler/src/error.rs
+Error/MaxExecutionTimeError.php	MaxExecutionTimeError	4	ported	crates/error-handler/src/error.rs
+Error/OutOfMemoryError.php	OutOfMemoryError	4	ported	crates/error-handler/src/error.rs
+Error/UndefinedFunctionError.php	UndefinedFunctionError	16	ported	crates/error-handler/src/error.rs
+Error/UndefinedMethodError.php	UndefinedMethodError	16	ported	crates/error-handler/src/error.rs
+ErrorEnhancer/ClassNotFoundErrorEnhancer.php	ClassNotFoundErrorEnhancer	123	ported	crates/error-handler/src/error_enhancer/class_not_found_error_enhancer.rs
+ErrorEnhancer/ErrorEnhancerInterface.php	ErrorEnhancerInterface	5	ported	crates/error-handler/src/error_enhancer/mod.rs
+ErrorEnhancer/UndefinedFunctionErrorEnhancer.php	UndefinedFunctionErrorEnhancer	60	ported	crates/error-handler/src/error_enhancer/undefined_function_error_enhancer.rs
+ErrorEnhancer/UndefinedMethodErrorEnhancer.php	UndefinedMethodErrorEnhancer	41	ported	crates/error-handler/src/error_enhancer/undefined_method_error_enhancer.rs
+ErrorHandler.php	ErrorHandler	537	ported	crates/error-handler/src/error_handler.rs
+ErrorRenderer/CliErrorRenderer.php	CliErrorRenderer	26	ported	crates/error-handler/src/error_renderer/cli_error_renderer.rs
 ErrorRenderer/ErrorRendererInterface.php	ErrorRendererInterface	15	ported	crates/error-handler/src/error_renderer/mod.rs
 ErrorRenderer/FileLinkFormatter.php	FileLinkFormatter	64	ported	crates/error-handler/src/error_renderer/file_link_formatter.rs
 ErrorRenderer/HtmlErrorRenderer.php	HtmlErrorRenderer	241	ported	crates/error-handler/src/error_renderer/html_error_renderer.rs
@@ -31,4 +31,4 @@ Resources/views/logs.html.php	-	32	pending
 Resources/views/trace.html.php	-	41	ported	crates/error-handler/src/error_renderer/views.rs
 Resources/views/traces.html.php	-	47	ported	crates/error-handler/src/error_renderer/views.rs
 Resources/views/traces_text.html.php	-	27	ported	crates/error-handler/src/error_renderer/views.rs
-ThrowableUtils.php	ThrowableUtils	18	pending	
+ThrowableUtils.php	ThrowableUtils	18	ported	crates/error-handler/src/error.rs

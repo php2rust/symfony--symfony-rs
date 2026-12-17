@@ -9,8 +9,16 @@
 
 #![forbid(unsafe_code)]
 
+pub mod closure_runner;
+pub mod error_handler;
+pub mod frankenphp_worker_runner;
+pub mod generic_runtime;
 pub mod http_kernel_runner;
+pub mod resolver;
+pub mod response_runner;
+pub mod runtime_interface;
 pub mod server;
+pub mod symfony_runtime;
 
 use std::cell::RefCell;
 

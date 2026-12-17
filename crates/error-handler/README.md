@@ -21,6 +21,13 @@ assert!(page.get_as_string().as_bytes().starts_with(b"<!DOCTYPE html>"));
 | `FlattenException`: `createFromThrowable()` (message, code, class, file, line, status code from `HttpExceptionInterface` or 400 for `RequestExceptionInterface`, else 500, status text, merged headers, previous chain), `toArray()`, `getAllPrevious()`, `setTrace()` with `flattenArgs()`, `getAsString()`, the getters and setters, `new FlattenException()` (`new()`), and writes of the private `trace` and `traceAsString` as `ReflectionProperty::setValue()` does them (`set_raw_trace()`, `set_trace_as_string()`) | `Exception/FlattenException.php` | FlattenExceptionTest (3 tests in symfony-http-kernel); own test of `flattenArgs()`; a PHP object (`getMessage()` and the other getters) for controllers, with `(array)`'s private properties and their declarations (var-dumper ExceptionCasterTest `testFlattenException`) |
 | `SilencedErrorContext`: the severity, file, line, trace and public `count`, `jsonSerialize()`, the getters as PHP methods, its properties in PHP's order (`count`, then the private ones) and their declarations | `Exception/SilencedErrorContext.php` | http-kernel LoggerDataCollectorTest (`Deprecations.log` entries, silenced errors) |
 | `FileLinkFormatter`: IDE names, raw formats, `&guest>host` path mappings, `SYMFONY_IDE`, the request-based format | `ErrorRenderer/FileLinkFormatter.php` | FileLinkFormatterTest; recorded links (`tests/data/html_renderer.json`) |
+| `engine`: PHP's error functions for one thread (`set_error_handler()` / `restore_error_handler()` stacks, `set_exception_handler()`, `error_reporting()`, `@` (`silence()`), `trigger_error()`, `error_get_last()`, `log_errors`, `error_log`, `error_log()`), the class table that `class_exists()`, `get_parent_class()`, `get_class_methods()` and `is_a()` read, defined functions, Composer `ClassLoader` prefixes and `spl_autoload_functions()` | PHP's engine (no PHP source used) | the ErrorHandler and enhancer tests |
+| `ErrorHandler`: `register()` (with and without `replace`), `call()`, loggers (`setDefaultLogger()`, `setLoggers()` with bootstrapping flush), `throwAt()`, `scopeAt()`, `traceAt()`, `screamAt()`, `handleError()` (silenced errors cache, deprecations, `\ErrorException` thrown at the throw level), `handleException()` (logging, enhancement, handler chain, `renderException()` with the `PHP Fatal error:  Uncaught` error log line), `handleFatalError()` (`OutOfMemoryError`, `MaxExecutionTimeError`), the exit code | `ErrorHandler.php` | ErrorHandlerTest (34 tests) |
+| `BufferingLogger`: records until `cleanLogs()`; the rest go to `error_log()` on drop, dated, placeholders replaced | `BufferingLogger.php` | ErrorHandlerTest (bootstrapping logger) |
+| `error`: `FatalError` (trace without arguments, `getError()` without `trace`), `OutOfMemoryError`, `MaxExecutionTimeError`, `ClassNotFoundError`, `UndefinedFunctionError`, `UndefinedMethodError`, `ThrowableUtils::getSeverity()`, `(string)` and `getTraceAsString()` | `Error/*.php`, `ThrowableUtils.php` | FatalErrorTest |
+| Error enhancers: class not found (candidates from the Composer loaders' PSR-0 and PSR-4 directories), undefined function, undefined method (`levenshtein()`) | `ErrorEnhancer/*.php` | ClassNotFoundErrorEnhancerTest, UndefinedFunctionErrorEnhancerTest, UndefinedMethodErrorEnhancerTest |
+| `CliErrorRenderer`: the exception dumped by var-dumper's `CliDumper`, without colors | `ErrorRenderer/CliErrorRenderer.php` | ErrorHandlerTest (render exception in the CLI) |
+| `ErrorDumpCommand` (`error:dump`): the pages of the given status codes (all from 400 by default), `--force`, the confirmation to remove an existing directory | `Command/ErrorDumpCommand.php` | ErrorDumpCommandTest |
 | `HtmlErrorRenderer`: `render()` (page, `Content-Type`, `X-Debug-Exception` headers), the short page with debug off and the full page with debug on (exception chain, traces as HTML and text, arguments, file paths relative to the project, links, output content), `getBody()`, `getStylesheet()`, `isDebug()` | `ErrorRenderer/HtmlErrorRenderer.php`, `ErrorRenderer/ErrorRendererInterface.php`, `Resources/views/*.html.php`, `Resources/assets/` | HtmlErrorRendererTest; pages compared byte for byte with PHP's (`tests/data/html_renderer.json`, `scripts/record.sh error-handler-html-renderer`) |
 
 ## Differences
@@ -37,8 +44,22 @@ assert!(page.get_as_string().as_bytes().starts_with(b"<!DOCTYPE html>"));
   `FileLinkFormatter` serialization and `generateUrlFormat()`.
 - The full page's documentation link uses the pinned http-kernel version
   (8.1); PHP reads it from Composer.
-- Not ported yet: `ErrorHandler`, `DebugClassLoader`, the error
-  enhancers, `CliErrorRenderer`, `ErrorDumpCommand`.
+- PHP's error functions and class table are the per-thread `engine`
+  (each test thread has its own handlers, as PHPUnit restores them). An
+  error a Rust function raises has the place of its call
+  (`#[track_caller]`); a backtrace has the handler frame and that place
+  only. The class-not-found enhancer does not `require_once` the files
+  it finds: a candidate counts when its class is declared in the class
+  table. `ErrorDumpCommand` renders an `HttpException` of
+  [`HttpStatusException`](src/command/error_dump_command.rs) (this crate
+  cannot depend on symfony-http-kernel).
+- Not applicable (PHP code at run time): `testNotice`,
+  `testCallErrorExceptionInfo`, `testHandleTriggerDeprecation` (PHP stack
+  frames), `testAssertQuietEval` (`assert()`), the two tests with
+  exceptions of anonymous or `__toString()`-overriding PHP classes, and
+  `testCannotRedeclareClass` (`require_once`, case-insensitive file
+  systems only).
+- Not ported yet: `DebugClassLoader`.
   `SerializerErrorRenderer` is ported in symfony-framework-bundle
   (`serializer_error_renderer.rs`, with its tests), since it needs
   symfony-serializer. The FlattenException tests that throw http-kernel

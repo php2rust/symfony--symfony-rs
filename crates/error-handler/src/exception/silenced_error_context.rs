@@ -160,3 +160,18 @@ impl PhpObject for SilencedErrorContext {
         Some(Ok(value))
     }
 }
+
+/// What a logger shows of the context it gets as `exception` (it is not
+/// a throwable in PHP, but the error handler logs it in that place).
+impl std::fmt::Display for SilencedErrorContext {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(
+            f,
+            "{CLASS} in {}:{}",
+            String::from_utf8_lossy(self.file.as_bytes()),
+            self.line
+        )
+    }
+}
+
+impl std::error::Error for SilencedErrorContext {}

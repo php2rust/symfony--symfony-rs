@@ -20,10 +20,17 @@ symfony-http-foundation = { path = "../http-foundation" }
 symfony-console = { package = "php2rust-symfony-console", path = "../console" }
 # `formatFileFromText()`'s pattern (a back reference).
 php-pcre = { workspace = true }
-# `date('m-d')` for the ghost.
+# `date('m-d')` for the ghost; `error_log()`'s date.
 php-date = { workspace = true }
+# `error:dump` writes the pages.
+symfony-filesystem = { path = "../filesystem" }
+# PSR-3 loggers (`ErrorHandler`, `BufferingLogger`).
+psr-log = { workspace = true }
+# `CliErrorRenderer`: the CLI dump of the exception.
+symfony-var-dumper = { path = "../var-dumper" }
 
 [dev-dependencies]
+rstest = "0.26.1"
 php-value = { workspace = true, features = ["vectors"] }
 serde_json = { version = "1.0.154", features = ["preserve_order"] }
 
