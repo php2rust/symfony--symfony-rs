@@ -7075,6 +7075,18 @@ dependencies = [
 ]
 
 [[package]]
+name = "symfony-pager-duty-notifier"
+version = "0.1.0"
+dependencies = [
+ "php2rust-date",
+ "php2rust-value",
+ "rstest",
+ "symfony-event-dispatcher-contracts",
+ "symfony-http-client",
+ "symfony-notifier",
+]
+
+[[package]]
 name = "symfony-password-hasher"
 version = "0.1.0"
 dependencies = [

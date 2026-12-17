@@ -99,6 +99,7 @@ symfony/one-signal-notifier	v8.1.0	9b336f3cfe371394b63ec1e05c354034284b315a	http
 symfony/options-resolver	v8.1.0	88f9c561f678a02d54b897014049fa839e33ff82	https://github.com/symfony/options-resolver.git
 symfony/orange-sms-notifier	v8.1.0	ac63471f7f56652ef3a445014ebda614c0534860	https://github.com/symfony/orange-sms-notifier.git
 symfony/ovh-cloud-notifier	v8.1.0	215029603c2d73424450d3a2bad3dec46b04314b	https://github.com/symfony/ovh-cloud-notifier.git
+symfony/pager-duty-notifier	v8.1.9	d6fbb5bc458b8f7dfe446f88f53f4e8432813371	https://github.com/symfony/pager-duty-notifier.git
 symfony/password-hasher	v8.1.0	6934d16beaa4677f2c4584229fff1b51099dd7af	https://github.com/symfony/password-hasher.git
 symfony/postal-mailer	v8.1.12	3bd14de57ab32b068e302a41d6b108a83e6b2246	https://github.com/symfony/postal-mailer.git
 symfony/postmark-mailer	v8.1.12	910d558c21fcfe39bbbfbe84cdaf88e028a4d8a7	https://github.com/symfony/postmark-mailer.git

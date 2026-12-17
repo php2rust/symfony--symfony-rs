@@ -114,6 +114,7 @@ included, with 0 failed and 3 ignored (December 8, 2026, after
 | [`symfony-one-signal-notifier`](crates/one-signal-notifier/README.md) | `symfony/one-signal-notifier` | the `OneSignal` push transport |
 | [`symfony-orange-sms-notifier`](crates/orange-sms-notifier/README.md) | `symfony/orange-sms-notifier` | the `OrangeSms` SMS transport |
 | [`symfony-ovh-cloud-notifier`](crates/ovh-cloud-notifier/README.md) | `symfony/ovh-cloud-notifier` | the `OvhCloud` SMS transport |
+| [`symfony-pager-duty-notifier`](crates/pager-duty-notifier/README.md) | `symfony/pager-duty-notifier` | the `PagerDuty` push transport |
 | [`symfony-workflow`](crates/workflow/README.md) | `symfony/workflow` | Workflows and state machines: `Definition`, `Marking`, arcs with weights, the guard and transition events, transition blockers, `MethodMarkingStore`, `Registry`, the validators, `AuditTrailListener`, the listener attributes, the Graphviz, Mermaid and PlantUML dumpers, `GuardListener` (feature `security`), `TraceableWorkflow`, `ListenerExtractor`, the compiler passes and run-time constructors (feature `dependency-injection`), `WorkflowDataCollector` (feature `data-collector`), `workflow:dump` (feature `console`) |
 | [`symfony-semaphore`](crates/semaphore/README.md) | `symfony/semaphore` | `Key` (limit and weight), `Semaphore` and `SemaphoreFactory`, the Redis store (upstream's Lua scripts over symfony/cache's Redis clients and Predis), `LockStore` (a semaphore made of symfony/lock locks, feature `lock`), `StoreFactory`, `SemaphoreKeyNormalizer` (feature `serializer`) |
 | [`symfony-remote-event`](crates/remote-event/README.md) | `symfony/remote-event` | `RemoteEvent` and its mailer and SMS events, `ConsumerInterface`, `PayloadConverterInterface`, `ConsumeRemoteEventMessage` and `ConsumeRemoteEventHandler` (a bus handler that finds the consumer of the event type in a container) |
@@ -427,6 +428,7 @@ percentage; later changes are authoritative in `parity/`):
 | symfony/options-resolver | 234 | 234 | 0 | 0 |
 | symfony/orange-sms-notifier | 12 | 12 | 0 | 0 |
 | symfony/ovh-cloud-notifier | 15 | 15 | 0 | 0 |
+| symfony/pager-duty-notifier | 14 | 14 | 0 | 0 |
 | symfony/password-hasher | 87 | 87 | 0 | 0 |
 | symfony/postal-mailer | 7 | 7 | 0 | 0 |
 | symfony/postmark-mailer | 24 | 24 | 0 | 0 |
@@ -467,7 +469,7 @@ percentage; later changes are authoritative in `parity/`):
 | symfony/webhook | 12 | 12 | 0 | 0 |
 | symfony/workflow | 161 | 161 | 0 | 0 |
 | symfony/yaml | 342 | 341 | 1 | 0 |
-| **Total** | **26,473** | **25,414** | **796** | **263** |
+| **Total** | **26,487** | **25,428** | **796** | **263** |
 
 The packages that moved to their own php2rust repositories keep their test
 manifests there. Snapshot of those manifests, December 10, 2026 (each

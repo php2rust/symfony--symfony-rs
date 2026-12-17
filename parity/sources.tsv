@@ -4391,6 +4391,12 @@ crates/ovh-cloud-notifier/src/ovh_cloud_transport.rs	symfony/ovh-cloud-notifier	
 crates/ovh-cloud-notifier/src/ovh_cloud_transport_factory.rs	symfony/ovh-cloud-notifier	OvhCloudTransportFactory.php	215029603c2d73424450d3a2bad3dec46b04314b
 crates/ovh-cloud-notifier/tests/ovh_cloud_transport_factory_test.rs	symfony/ovh-cloud-notifier	Tests/OvhCloudTransportFactoryTest.php	215029603c2d73424450d3a2bad3dec46b04314b
 crates/ovh-cloud-notifier/tests/ovh_cloud_transport_test.rs	symfony/ovh-cloud-notifier	Tests/OvhCloudTransportTest.php	215029603c2d73424450d3a2bad3dec46b04314b
+crates/pager-duty-notifier/src/pager_duty_options.rs	symfony/pager-duty-notifier	PagerDutyOptions.php	d6fbb5bc458b8f7dfe446f88f53f4e8432813371
+crates/pager-duty-notifier/src/pager_duty_transport.rs	symfony/pager-duty-notifier	PagerDutyTransport.php	d6fbb5bc458b8f7dfe446f88f53f4e8432813371
+crates/pager-duty-notifier/src/pager_duty_transport_factory.rs	symfony/pager-duty-notifier	PagerDutyTransportFactory.php	d6fbb5bc458b8f7dfe446f88f53f4e8432813371
+crates/pager-duty-notifier/tests/pager_duty_options_test.rs	symfony/pager-duty-notifier	Tests/PagerDutyOptionsTest.php	d6fbb5bc458b8f7dfe446f88f53f4e8432813371
+crates/pager-duty-notifier/tests/pager_duty_transport_factory_test.rs	symfony/pager-duty-notifier	Tests/PagerDutyTransportFactoryTest.php	d6fbb5bc458b8f7dfe446f88f53f4e8432813371
+crates/pager-duty-notifier/tests/pager_duty_transport_test.rs	symfony/pager-duty-notifier	Tests/PagerDutyTransportTest.php	d6fbb5bc458b8f7dfe446f88f53f4e8432813371
 crates/password-hasher/src/command/user_password_hash_command.rs	symfony/password-hasher	Command/UserPasswordHashCommand.php	6934d16beaa4677f2c4584229fff1b51099dd7af
 crates/password-hasher/src/exception.rs	symfony/password-hasher	Exception/ExceptionInterface.php	6934d16beaa4677f2c4584229fff1b51099dd7af
 crates/password-hasher/src/exception.rs	symfony/password-hasher	Exception/InvalidPasswordException.php	6934d16beaa4677f2c4584229fff1b51099dd7af
