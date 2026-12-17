@@ -26,6 +26,8 @@ php2rust-test-support = { workspace = true }
 rstest = "0.26.1"
 # \SplFileInfo and \SplFileObject (SplCasterTest).
 symfony-finder = { path = "../finder" }
+# FlattenException and SilencedErrorContext (ExceptionCasterTest).
+symfony-error-handler = { path = "../error-handler" }
 
 [lints]
 workspace = true

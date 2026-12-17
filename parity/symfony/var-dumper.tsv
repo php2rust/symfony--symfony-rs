@@ -40,22 +40,22 @@ Tests/Caster/DateCasterTest.php	DateCasterTest::testDumpPeriod	ported	crates/var
 Tests/Caster/DateCasterTest.php	DateCasterTest::testDumpTimeZone	ported	crates/var-dumper/tests/date_caster_test.rs::testDumpTimeZone
 Tests/Caster/DateCasterTest.php	DateCasterTest::testDumpTimeZoneExcludingVerbosity	ported	crates/var-dumper/tests/date_caster_test.rs::testDumpTimeZoneExcludingVerbosity
 Tests/Caster/DoctrineCasterTest.php	DoctrineCasterTest::testCastPersistentCollection	pending	
-Tests/Caster/ExceptionCasterTest.php	ExceptionCasterTest::testAnonymous	pending	
-Tests/Caster/ExceptionCasterTest.php	ExceptionCasterTest::testCastSilencedErrorContext	pending	
-Tests/Caster/ExceptionCasterTest.php	ExceptionCasterTest::testDefaultSettings	pending	
-Tests/Caster/ExceptionCasterTest.php	ExceptionCasterTest::testDefaultSettingsOnError	pending	
-Tests/Caster/ExceptionCasterTest.php	ExceptionCasterTest::testDefaultSettingsOnErrorException	pending	
-Tests/Caster/ExceptionCasterTest.php	ExceptionCasterTest::testExcludeVerbosity	pending	
-Tests/Caster/ExceptionCasterTest.php	ExceptionCasterTest::testFlattenException	pending	
-Tests/Caster/ExceptionCasterTest.php	ExceptionCasterTest::testFrameWithArrayValue	pending	
+Tests/Caster/ExceptionCasterTest.php	ExceptionCasterTest::testAnonymous	ported	crates/var-dumper/tests/exception_caster_test.rs::testAnonymous
+Tests/Caster/ExceptionCasterTest.php	ExceptionCasterTest::testCastSilencedErrorContext	ported	crates/var-dumper/tests/exception_caster_test.rs::testCastSilencedErrorContext
+Tests/Caster/ExceptionCasterTest.php	ExceptionCasterTest::testDefaultSettings	ported	crates/var-dumper/tests/exception_caster_test.rs::testDefaultSettings
+Tests/Caster/ExceptionCasterTest.php	ExceptionCasterTest::testDefaultSettingsOnError	ported	crates/var-dumper/tests/exception_caster_test.rs::testDefaultSettingsOnError
+Tests/Caster/ExceptionCasterTest.php	ExceptionCasterTest::testDefaultSettingsOnErrorException	ported	crates/var-dumper/tests/exception_caster_test.rs::testDefaultSettingsOnErrorException
+Tests/Caster/ExceptionCasterTest.php	ExceptionCasterTest::testExcludeVerbosity	ported	crates/var-dumper/tests/exception_caster_test.rs::testExcludeVerbosity
+Tests/Caster/ExceptionCasterTest.php	ExceptionCasterTest::testFlattenException	ported	crates/var-dumper/tests/exception_caster_test.rs::testFlattenException
+Tests/Caster/ExceptionCasterTest.php	ExceptionCasterTest::testFrameWithArrayValue	ported	crates/var-dumper/tests/exception_caster_test.rs::testFrameWithArrayValue
 Tests/Caster/ExceptionCasterTest.php	ExceptionCasterTest::testFrameWithCrlfLineEndings	ported	crates/var-dumper/tests/exception_caster_test.rs::testFrameWithCrlfLineEndings
-Tests/Caster/ExceptionCasterTest.php	ExceptionCasterTest::testFrameWithObjectValue	pending	
-Tests/Caster/ExceptionCasterTest.php	ExceptionCasterTest::testFrameWithStringableValue	pending	
+Tests/Caster/ExceptionCasterTest.php	ExceptionCasterTest::testFrameWithObjectValue	ported	crates/var-dumper/tests/exception_caster_test.rs::testFrameWithObjectValue
+Tests/Caster/ExceptionCasterTest.php	ExceptionCasterTest::testFrameWithStringableValue	ported	crates/var-dumper/tests/exception_caster_test.rs::testFrameWithStringableValue
 Tests/Caster/ExceptionCasterTest.php	ExceptionCasterTest::testFrameWithTwig	pending	
-Tests/Caster/ExceptionCasterTest.php	ExceptionCasterTest::testHtmlDump	pending	
-Tests/Caster/ExceptionCasterTest.php	ExceptionCasterTest::testNoArgs	pending	
-Tests/Caster/ExceptionCasterTest.php	ExceptionCasterTest::testNoSrcContext	pending	
-Tests/Caster/ExceptionCasterTest.php	ExceptionCasterTest::testSeek	pending	
+Tests/Caster/ExceptionCasterTest.php	ExceptionCasterTest::testHtmlDump	ported	crates/var-dumper/tests/exception_caster_test.rs::testHtmlDump
+Tests/Caster/ExceptionCasterTest.php	ExceptionCasterTest::testNoArgs	ported	crates/var-dumper/tests/exception_caster_test.rs::testNoArgs
+Tests/Caster/ExceptionCasterTest.php	ExceptionCasterTest::testNoSrcContext	ported	crates/var-dumper/tests/exception_caster_test.rs::testNoSrcContext
+Tests/Caster/ExceptionCasterTest.php	ExceptionCasterTest::testSeek	ported	crates/var-dumper/tests/exception_caster_test.rs::testSeek
 Tests/Caster/ExceptionCasterTest.php	ExceptionCasterTest::testShouldReturnTraceForConcreteTwigWithError	pending	
 Tests/Caster/FFICasterTest.php	FFICasterTest::testCastAnonymousEnum	n/a: needs the ffi extension (C calls through FFI need unsafe code), absent here as in the oracle image (PHPUnit skips it there)	
 Tests/Caster/FFICasterTest.php	FFICasterTest::testCastAnonymousStruct	n/a: needs the ffi extension (C calls through FFI need unsafe code), absent here as in the oracle image (PHPUnit skips it there)	

@@ -108,7 +108,7 @@ fn build(identifier: &str, callable: Option<(&str, &str)>) -> Arc<StubObject> {
 /// `Parent@anonymous`. PHP names an anonymous class after its parent
 /// class, else its first interface, else `class`: what upstream reads
 /// back with `get_parent_class()` and `class_implements()`.
-fn anonymous_class_names(identifier: &str) -> String {
+pub(crate) fn anonymous_class_names(identifier: &str) -> String {
     static ANONYMOUS: LazyLock<Option<Pcre>> = LazyLock::new(|| {
         Pcre::new(
             b"/[a-zA-Z_\\x7f-\\xff][\\\\a-zA-Z0-9_\\x7f-\\xff]*+@anonymous\\x00.*?\\.php(?:0x?|:[0-9]++\\$)?[0-9a-fA-F]++/",

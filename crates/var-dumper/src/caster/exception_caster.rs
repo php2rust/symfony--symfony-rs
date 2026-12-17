@@ -1,10 +1,11 @@
 //! Port of Symfony\Component\VarDumper\Caster\ExceptionCaster.php: the
-//! casters of backtraces (`TraceStub`, `FrameStub`), of a
+//! casters of backtraces (`TraceStub`, `FrameStub`), of PHP exceptions
+//! ([`crate::exception_object::ExceptionObject`]), of a
 //! `FlattenException` and of a `SilencedErrorContext`.
 //!
-//! Rust errors are not PHP `\Exception`/`\Error` objects, so
-//! `castError()`, `castException()`, `castErrorException()` and
-//! `castThrowingCasterException()` have nothing to cast. A frame of a
+//! Rust errors are not PHP `\Exception`/`\Error` objects: the exceptions
+//! cast are the `ExceptionObject`s a program builds, with the trace it
+//! gives. `castThrowingCasterException()` is not ported. A frame of a
 //! Twig template (`is_subclass_of($class, 'Twig\Template')`) is not
 //! recognized: Twig templates are not PHP classes here, so the excerpt is
 //! the one of the PHP file. A function's signature in an excerpt comes
@@ -448,6 +449,112 @@ pub fn cast_frame_stub(frame: &Value, mut a: PhpArray, is_nested: bool) -> PhpAr
         );
     }
     a
+}
+
+/// `castError()`.
+pub fn cast_error(a: PhpArray, stub: &Stub, filter: i64) -> PhpArray {
+    filter_exception_array(&stub.class_str(), a, "\0Error\0", filter)
+}
+
+/// `castException()`.
+pub fn cast_exception(a: PhpArray, stub: &Stub, filter: i64) -> PhpArray {
+    filter_exception_array(&stub.class_str(), a, "\0Exception\0", filter)
+}
+
+/// `castErrorException()`: the severity as its `E_*` constant.
+pub fn cast_error_exception(mut a: PhpArray) -> PhpArray {
+    let key = Key::from_bytes(format!("{}severity", Caster::PREFIX_PROTECTED).as_bytes());
+    if let Some(Value::Int(severity)) = a.get(&key).cloned()
+        && let Some((_, name)) = ERROR_TYPES.iter().find(|(t, _)| *t == severity)
+    {
+        a.insert(
+            key,
+            const_stub::new(name, Some(Value::Int(severity))).to_value(),
+        );
+    }
+    a
+}
+
+/// `filterExceptionArray()`.
+fn filter_exception_array(x_class: &str, mut a: PhpArray, x_prefix: &str, filter: i64) -> PhpArray {
+    let private = |name: &str| Key::from_bytes(format!("{x_prefix}{name}").as_bytes());
+    let protected =
+        |name: &str| Key::from_bytes(format!("{}{name}", Caster::PREFIX_PROTECTED).as_bytes());
+
+    // Ensures the trace is always last
+    let mut trace = match a.remove(&private("trace")) {
+        Some(Value::Array(trace)) => trace,
+        _ => PhpArray::new(),
+    };
+
+    let file = a.get(&protected("file")).filter(|v| !v.is_null()).cloned();
+    let line = a.get(&protected("line")).filter(|v| !v.is_null()).cloned();
+    if filter & Caster::EXCLUDE_VERBOSE == 0 && !trace.is_empty() {
+        if let (Some(file), Some(line)) = (&file, &line) {
+            trace = trace_unshift(trace, x_class, file, line);
+        }
+        a.insert(
+            virtual_key("trace"),
+            trace_stub::new(
+                trace,
+                TraceOptions {
+                    keep_args: trace_args(),
+                    ..TraceOptions::default()
+                },
+            )
+            .to_value(),
+        );
+    }
+    if a.get(&private("previous")).is_none_or(|v| !v.is_truthy()) {
+        a.remove(&private("previous"));
+    }
+    a.remove(&private("string"));
+    a.remove(&Key::from_bytes(
+        format!("{}xdebug_message", Caster::PREFIX_DYNAMIC).as_bytes(),
+    ));
+
+    if let Some(Value::String(message)) = a.get(&protected("message"))
+        && message.as_bytes().windows(11).any(|w| w == b"@anonymous\0")
+    {
+        let message = class_stub::anonymous_class_names(&message.to_string_lossy());
+        a.insert(protected("message"), Value::from(message.as_str()));
+    }
+
+    if let (Some(file), Some(Value::Int(line))) = (file, line) {
+        let file = crate::string(&file);
+        a.insert(
+            protected("file"),
+            link_stub::new(file.as_bytes(), line, None).to_value(),
+        );
+    }
+    a
+}
+
+/// `traceUnshift()`: the place the exception was created at as the first
+/// frame, unless the trace starts there.
+fn trace_unshift(trace: PhpArray, class: &str, file: &Value, line: &Value) -> PhpArray {
+    let starts_there = trace.values().next().is_some_and(|first| {
+        matches!(first, Value::Array(first)
+            if field(first, "file").is_some_and(|f| f.identical(file))
+                && field(first, "line").is_some_and(|l| l.identical(line)))
+    });
+    if starts_there {
+        return trace;
+    }
+    let mut frame = PhpArray::new();
+    frame.insert(
+        "function",
+        if class.is_empty() {
+            Value::Null
+        } else {
+            Value::from(format!("new {class}").as_str())
+        },
+    );
+    frame.insert("file", file.clone());
+    frame.insert("line", line.clone());
+    let mut frames = vec![Value::Array(frame)];
+    frames.extend(trace.values().cloned());
+    PhpArray::list(frames)
 }
 
 /// `castFlattenException()`: a nested exception's trace as a string is

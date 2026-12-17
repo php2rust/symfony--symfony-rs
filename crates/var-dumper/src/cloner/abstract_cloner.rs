@@ -3,11 +3,12 @@
 //! a dump shows.
 //!
 //! The default casters are the ones whose caster classes are ported:
-//! `Caster::castPhpIncompleteClass()`, `StubCaster`'s and the
-//! `ExceptionCaster` ones for traces, frames, `FlattenException` and
-//! `SilencedErrorContext`. The other default casters (dates, reflection,
-//! SPL, resources, ...) are not ported yet. PHP's error handler around a clone and the garbage
-//! collector switch have no counterpart.
+//! `Caster::castPhpIncompleteClass()`, `StubCaster`'s, `ExceptionCaster`'s
+//! (exceptions, traces, frames, `FlattenException`,
+//! `SilencedErrorContext`), `ReflectionCaster`'s, `DateCaster`'s and
+//! `SplCaster`'s, and the resource casters; the extension casters are
+//! not. PHP's error handler around a clone and the garbage collector
+//! switch have no counterpart.
 //!
 //! Upstream: symfony/var-dumper Cloner/AbstractCloner.php
 
@@ -107,6 +108,18 @@ fn initial_default_casters() -> Vec<(String, CasterFn)> {
         (
             exception_caster::FLATTEN_EXCEPTION.to_owned(),
             caster(|_, a, _, nested, _| Ok(exception_caster::cast_flatten_exception(a, nested))),
+        ),
+        (
+            "ErrorException".to_owned(),
+            caster(|_, a, _, _, _| Ok(exception_caster::cast_error_exception(a))),
+        ),
+        (
+            "Exception".to_owned(),
+            caster(|_, a, stub, _, filter| Ok(exception_caster::cast_exception(a, stub, filter))),
+        ),
+        (
+            "Error".to_owned(),
+            caster(|_, a, stub, _, filter| Ok(exception_caster::cast_error(a, stub, filter))),
         ),
         (
             exception_caster::SILENCED_ERROR_CONTEXT.to_owned(),
