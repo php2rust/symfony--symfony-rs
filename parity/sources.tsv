@@ -5821,6 +5821,7 @@ crates/var-dumper/src/caster/enum_stub.rs	symfony/var-dumper	Caster/EnumStub.php
 crates/var-dumper/src/caster/exception_caster.rs	symfony/var-dumper	Caster/ExceptionCaster.php	3412a5af7d34a19515a77890fc804fe8e50d1a4f
 crates/var-dumper/src/caster/frame_stub.rs	symfony/var-dumper	Caster/FrameStub.php	3412a5af7d34a19515a77890fc804fe8e50d1a4f
 crates/var-dumper/src/caster/img_stub.rs	symfony/var-dumper	Caster/ImgStub.php	3412a5af7d34a19515a77890fc804fe8e50d1a4f
+crates/var-dumper/src/caster/intl_caster.rs	symfony/var-dumper	Caster/IntlCaster.php	3412a5af7d34a19515a77890fc804fe8e50d1a4f
 crates/var-dumper/src/caster/link_stub.rs	symfony/var-dumper	Caster/LinkStub.php	3412a5af7d34a19515a77890fc804fe8e50d1a4f
 crates/var-dumper/src/caster/reflection_caster.rs	symfony/var-dumper	Caster/ReflectionCaster.php	3412a5af7d34a19515a77890fc804fe8e50d1a4f
 crates/var-dumper/src/caster/resource_caster.rs	symfony/var-dumper	Caster/ResourceCaster.php	3412a5af7d34a19515a77890fc804fe8e50d1a4f
@@ -5854,6 +5855,7 @@ crates/var-dumper/tests/dom_caster_test.rs	symfony/var-dumper	Tests/Caster/DOMCa
 crates/var-dumper/tests/exception_caster_test.rs	symfony/var-dumper	Tests/Caster/ExceptionCasterTest.php	3412a5af7d34a19515a77890fc804fe8e50d1a4f
 crates/var-dumper/tests/functions_test.rs	symfony/var-dumper	Tests/Dumper/FunctionsTest.php	3412a5af7d34a19515a77890fc804fe8e50d1a4f
 crates/var-dumper/tests/html_dumper_test.rs	symfony/var-dumper	Tests/Dumper/HtmlDumperTest.php	3412a5af7d34a19515a77890fc804fe8e50d1a4f
+crates/var-dumper/tests/intl_caster_test.rs	symfony/var-dumper	Tests/Caster/IntlCasterTest.php	3412a5af7d34a19515a77890fc804fe8e50d1a4f
 crates/var-dumper/tests/reflection_caster_test.rs	symfony/var-dumper	Tests/Caster/ReflectionCasterTest.php	3412a5af7d34a19515a77890fc804fe8e50d1a4f
 crates/var-dumper/tests/spl_caster_test.rs	symfony/var-dumper	Tests/Caster/SplCasterTest.php	3412a5af7d34a19515a77890fc804fe8e50d1a4f
 crates/var-dumper/tests/stub_caster_test.rs	symfony/var-dumper	Tests/Caster/StubCasterTest.php	3412a5af7d34a19515a77890fc804fe8e50d1a4f

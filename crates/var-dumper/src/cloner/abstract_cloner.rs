@@ -231,6 +231,29 @@ fn initial_default_casters() -> Vec<(String, CasterFn)> {
         "XMLReader".to_owned(),
         caster(xml_reader_caster::cast_xml_reader),
     ));
+    #[cfg(feature = "intl")]
+    {
+        use crate::caster::intl_caster;
+        casters.extend(
+            [
+                (
+                    "MessageFormatter",
+                    caster(intl_caster::cast_message_formatter),
+                ),
+                (
+                    "NumberFormatter",
+                    caster(intl_caster::cast_number_formatter),
+                ),
+                ("IntlTimeZone", caster(intl_caster::cast_intl_time_zone)),
+                ("IntlCalendar", caster(intl_caster::cast_intl_calendar)),
+                (
+                    "IntlDateFormatter",
+                    caster(intl_caster::cast_intl_date_formatter),
+                ),
+            ]
+            .map(|(class, c)| (class.to_owned(), c)),
+        );
+    }
     for class in dom_caster::CAST_DOM {
         casters.push(((*class).to_owned(), caster(dom_caster::cast_dom)));
     }
