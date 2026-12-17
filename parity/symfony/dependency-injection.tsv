@@ -899,7 +899,7 @@ Tests/ContainerTest.php	ContainerTest::testSetWithNullOnUninitializedPredefinedS
 Tests/ContainerTest.php	ContainerTest::testSetWithNullResetTheService	ported	crates/dependency-injection/tests/container_test.rs::testSetWithNullResetTheService
 Tests/ContainerTest.php	ContainerTest::testThatCloningIsNotSupported	ported	crates/dependency-injection/tests/container_test.rs::testThatCloningIsNotSupported
 Tests/ContainerTest.php	ContainerTest::testUnderscore	ported	crates/dependency-injection/tests/container_test.rs::testUnderscore
-Tests/CrossCheckTest.php	CrossCheckTest::testYamlCrossCheck	pending	
+Tests/CrossCheckTest.php	CrossCheckTest::testYamlCrossCheck	n/a: compares serialize() of two ContainerBuilder objects; the port has no PHP serialized form of a builder (owner, December 17)	
 Tests/DefinitionTest.php	DefinitionTest::testAddError	ported	crates/dependency-injection/tests/definition_test.rs::testAddError
 Tests/DefinitionTest.php	DefinitionTest::testAddResourceTag	ported	crates/dependency-injection/tests/definition_test.rs::testAddResourceTag
 Tests/DefinitionTest.php	DefinitionTest::testArguments	ported	crates/dependency-injection/tests/definition_test.rs::testArguments
