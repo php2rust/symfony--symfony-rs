@@ -64,6 +64,7 @@ symfony/iqsms-notifier	v8.1.0	1aa6be98d86902b93e235f830155fe36d81bbb8b	https://g
 symfony/isendpro-notifier	v8.1.0	add146419769b1f0ef1b1c044780d3d0e5041b60	https://github.com/symfony/isendpro-notifier.git
 symfony/json-path	v8.1.15	a2319855fc504656e4c7999520735f92524359d8	https://github.com/symfony/json-path.git
 symfony/json-streamer	v8.1.12	20acdd40b0e2f1703b522a045488e9a494c7601d	https://github.com/symfony/json-streamer.git
+symfony/kaz-info-teh-notifier	v8.1.14	01629858b27b8a0fa44d89f23c4aaa14c6dc7c0f	https://github.com/symfony/kaz-info-teh-notifier.git
 symfony/ldap	v8.1.14	8529f30e8728c0f5cca38f8183e95b65f19527db	https://github.com/symfony/ldap.git
 symfony/lock	v8.1.12	2af660644c6a52d5fbb65b459b55f63c13c37066	https://github.com/symfony/lock.git
 symfony/mail-pace-mailer	v8.1.13	79f5ecf28b2a8977122b9a4824a16600a83d32f3	https://github.com/symfony/mail-pace-mailer.git

@@ -6528,6 +6528,18 @@ dependencies = [
 ]
 
 [[package]]
+name = "symfony-kaz-info-teh-notifier"
+version = "0.1.0"
+dependencies = [
+ "php2rust-dom",
+ "php2rust-value",
+ "rstest",
+ "symfony-event-dispatcher-contracts",
+ "symfony-http-client",
+ "symfony-notifier",
+]
+
+[[package]]
 name = "symfony-ldap"
 version = "0.1.0"
 dependencies = [
