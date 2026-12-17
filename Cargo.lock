@@ -5897,6 +5897,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "symfony-discord-notifier"
+version = "0.1.0"
+dependencies = [
+ "php2rust-value",
+ "rstest",
+ "symfony-event-dispatcher-contracts",
+ "symfony-http-client",
+ "symfony-notifier",
+]
+
+[[package]]
 name = "symfony-doctrine-bridge"
 version = "0.1.0"
 dependencies = [

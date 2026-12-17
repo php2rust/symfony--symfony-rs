@@ -27,35 +27,12 @@ macro_rules! array_options {
             $setter:ident($key:literal: $ty:ty);
         )*
     ) => {
-        $(#[$meta])*
-        #[derive(Debug, Clone, Default)]
-        pub struct $name {
-            options: ::php_value::PhpArray,
-        }
-
-        impl $name {
-            /// `Options::class`.
-            pub const CLASS: &'static str = $class;
-
-            /// `new Options($options)`.
-            #[must_use]
-            pub fn new(options: ::php_value::PhpArray) -> Self {
-                Self { options }
-            }
-
-            /// `$this->options[$key] = $value`.
-            #[must_use]
-            pub fn set(mut self, key: &str, value: ::php_value::Value) -> Self {
-                self.options.insert(key, value);
-                self
-            }
-
+        $crate::array_builder! {
+            $(#[$meta])*
+            pub struct $name = $class;
             $(
                 $(#[$setter_meta])*
-                #[must_use]
-                pub fn $setter(self, value: $ty) -> Self {
-                    self.set($key, ::php_value::Value::from(value))
-                }
+                $setter($key: $ty);
             )*
         }
 
@@ -72,6 +49,70 @@ macro_rules! array_options {
             fn class(&self) -> String {
                 Self::CLASS.to_owned()
             }
+        }
+    };
+}
+
+/// Writes a class that is a PHP array with one fluent setter per key and a
+/// `toArray()` (the options of [`array_options!`](crate::array_options),
+/// and objects such as a bridge's embeds or blocks).
+#[macro_export]
+macro_rules! array_builder {
+    (
+        $(#[$meta:meta])*
+        pub struct $name:ident = $class:literal;
+        $(
+            $(#[$setter_meta:meta])*
+            $setter:ident($key:literal: $ty:ty);
+        )*
+    ) => {
+        $(#[$meta])*
+        #[derive(Debug, Clone, Default)]
+        pub struct $name {
+            options: ::php_value::PhpArray,
+        }
+
+        impl $name {
+            /// The PHP class name.
+            pub const CLASS: &'static str = $class;
+
+            /// `new Class($options)`.
+            #[must_use]
+            pub fn new(options: ::php_value::PhpArray) -> Self {
+                Self { options }
+            }
+
+            /// `$this->options[$key] = $value`.
+            #[must_use]
+            pub fn set(mut self, key: &str, value: ::php_value::Value) -> Self {
+                self.options.insert(key, value);
+                self
+            }
+
+            /// `$this->options` (read).
+            #[must_use]
+            pub fn options(&self) -> &::php_value::PhpArray {
+                &self.options
+            }
+
+            /// `$this->options` (write).
+            pub fn options_mut(&mut self) -> &mut ::php_value::PhpArray {
+                &mut self.options
+            }
+
+            /// `toArray()`.
+            #[must_use]
+            pub fn array(&self) -> ::php_value::PhpArray {
+                self.options.clone()
+            }
+
+            $(
+                $(#[$setter_meta])*
+                #[must_use]
+                pub fn $setter(self, value: $ty) -> Self {
+                    self.set($key, ::php_value::Value::from(value))
+                }
+            )*
         }
     };
 }

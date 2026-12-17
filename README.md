@@ -80,6 +80,7 @@ included, with 0 failed and 3 ignored (December 8, 2026, after
 | [`symfony-click-send-notifier`](crates/click-send-notifier/README.md) | `symfony/click-send-notifier` | the ClickSend SMS transport |
 | [`symfony-clickatell-notifier`](crates/clickatell-notifier/README.md) | `symfony/clickatell-notifier` | the Clickatell SMS transport |
 | [`symfony-contact-everyone-notifier`](crates/contact-everyone-notifier/README.md) | `symfony/contact-everyone-notifier` | the Contact Everyone SMS transport |
+| [`symfony-discord-notifier`](crates/discord-notifier/README.md) | `symfony/discord-notifier` | the Discord webhook and bot chat transports |
 | [`symfony-workflow`](crates/workflow/README.md) | `symfony/workflow` | Workflows and state machines: `Definition`, `Marking`, arcs with weights, the guard and transition events, transition blockers, `MethodMarkingStore`, `Registry`, the validators, `AuditTrailListener`, the listener attributes, the Graphviz, Mermaid and PlantUML dumpers, `GuardListener` (feature `security`), `TraceableWorkflow`, `ListenerExtractor`, the compiler passes and run-time constructors (feature `dependency-injection`), `WorkflowDataCollector` (feature `data-collector`), `workflow:dump` (feature `console`) |
 | [`symfony-semaphore`](crates/semaphore/README.md) | `symfony/semaphore` | `Key` (limit and weight), `Semaphore` and `SemaphoreFactory`, the Redis store (upstream's Lua scripts over symfony/cache's Redis clients and Predis), `LockStore` (a semaphore made of symfony/lock locks, feature `lock`), `StoreFactory`, `SemaphoreKeyNormalizer` (feature `serializer`) |
 | [`symfony-remote-event`](crates/remote-event/README.md) | `symfony/remote-event` | `RemoteEvent` and its mailer and SMS events, `ConsumerInterface`, `PayloadConverterInterface`, `ConsumeRemoteEventMessage` and `ConsumeRemoteEventHandler` (a bus handler that finds the consumer of the event type in a container) |
@@ -320,6 +321,7 @@ percentage; later changes are authoritative in `parity/`):
 | symfony/debug-bundle | 11 | 11 | 0 | 0 |
 | symfony/dependency-injection | 1,436 | 1,369 | 67 | 0 |
 | symfony/deprecation-contracts | 0 | 0 | 0 | 0 |
+| symfony/discord-notifier | 36 | 36 | 0 | 0 |
 | symfony/doctrine-bridge | 377 | 377 | 0 | 0 |
 | symfony/doctrine-messenger | 131 | 121 | 5 | 5 |
 | symfony/dom-crawler | 222 | 222 | 0 | 0 |
@@ -399,7 +401,7 @@ percentage; later changes are authoritative in `parity/`):
 | symfony/webhook | 12 | 12 | 0 | 0 |
 | symfony/workflow | 161 | 161 | 0 | 0 |
 | symfony/yaml | 342 | 341 | 1 | 0 |
-| **Total** | **25,893** | **24,834** | **796** | **263** |
+| **Total** | **25,929** | **24,870** | **796** | **263** |
 
 The packages that moved to their own php2rust repositories keep their test
 manifests there. Snapshot of those manifests, December 10, 2026 (each
