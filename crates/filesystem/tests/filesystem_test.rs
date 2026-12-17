@@ -2063,7 +2063,7 @@ fn testReadBrokenLink() -> TestResult {
 
     touch(&file);
     assert_eq!(
-        Some(file.clone()),
+        Some(file),
         fs.readlink_canonical(&link)?
             .map(|l| symfony_filesystem::Path::normalize(&l))
     );
