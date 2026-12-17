@@ -5463,12 +5463,15 @@ dependencies = [
  "rstest",
  "serde_json",
  "symfony-config",
+ "symfony-dependency-injection",
  "symfony-error-handler",
  "symfony-event-dispatcher",
+ "symfony-finder",
  "symfony-http-foundation",
  "symfony-http-kernel",
  "symfony-routing",
  "symfony-twig-bridge",
+ "symfony-twig-bundle",
  "symfony-var-dumper",
 ]
 

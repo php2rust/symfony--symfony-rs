@@ -13,5 +13,7 @@ pub mod csp;
 pub mod dependency_injection;
 pub mod event_listener;
 pub mod profiler;
+pub mod resources;
+pub mod services;
 pub mod twig;
 pub mod views;

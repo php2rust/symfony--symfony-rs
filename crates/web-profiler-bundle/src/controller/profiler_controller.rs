@@ -910,7 +910,7 @@ impl PhpObject for CollectorObject {
 }
 
 /// `collector` of the panel templates.
-fn collector_value(collector: Collector) -> Value {
+pub(crate) fn collector_value(collector: Collector) -> Value {
     let class = collector
         .lock()
         .unwrap_or_else(PoisonError::into_inner)

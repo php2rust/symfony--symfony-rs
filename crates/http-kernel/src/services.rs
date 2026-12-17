@@ -983,6 +983,9 @@ impl RequestContextAwareInterface for ContextAware {
 pub struct ErrorRendererObject {
     class: String,
     renderer: Arc<dyn ErrorRendererInterface + Send + Sync>,
+    /// The renderer when it is an `HtmlErrorRenderer` (its `getBody()` and
+    /// `getStylesheet()`).
+    html: Option<Arc<HtmlErrorRenderer>>,
 }
 
 impl std::fmt::Debug for ErrorRendererObject {
@@ -1002,7 +1005,27 @@ impl ErrorRendererObject {
         Value::new_object(Self {
             class: class.into(),
             renderer,
+            html: None,
         })
+    }
+
+    /// An `HtmlErrorRenderer` of `class` (it or a subclass).
+    pub fn html_value(class: impl Into<String>, renderer: Arc<HtmlErrorRenderer>) -> Value {
+        Value::new_object(Self {
+            class: class.into(),
+            renderer: Arc::clone(&renderer) as Arc<dyn ErrorRendererInterface + Send + Sync>,
+            html: Some(renderer),
+        })
+    }
+
+    /// The `HtmlErrorRenderer` a PHP value holds, if it is one.
+    pub fn html_of(value: &Value) -> Option<Arc<HtmlErrorRenderer>> {
+        value
+            .as_object()?
+            .downcast_ref::<Self>()?
+            .html
+            .as_ref()
+            .map(Arc::clone)
     }
 
     /// The renderer a PHP value holds, if it is one.
@@ -1247,7 +1270,7 @@ fn html_error_renderer(arguments: &PhpArray) -> Result<Value> {
         .with_charset(charset.as_deref())
         .with_project_dir(project_dir)
         .with_output_buffer(output_buffer);
-    Ok(ErrorRendererObject::value(
+    Ok(ErrorRendererObject::html_value(
         HTML_ERROR_RENDERER,
         Arc::new(renderer),
     ))

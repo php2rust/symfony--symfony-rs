@@ -1,17 +1,17 @@
 # symfony/web-profiler-bundle at 481a6d4b0b6bce7e83573576abcf01d9674cd934: upstream file	classes	code lines	status	rust files
-Controller/ExceptionPanelController.php	ExceptionPanelController	28	pending	
+Controller/ExceptionPanelController.php	ExceptionPanelController	28	ported	crates/web-profiler-bundle/src/controller/exception_panel_controller.rs
 Controller/ProfilerController.php	ProfilerController	286	ported	crates/web-profiler-bundle/src/controller/profiler_controller.rs
-Controller/RouterController.php	RouterController	61	pending	
+Controller/RouterController.php	RouterController	61	ported	crates/web-profiler-bundle/src/controller/router_controller.rs
 Csp/ContentSecurityPolicyHandler.php	ContentSecurityPolicyHandler	168	ported	crates/web-profiler-bundle/src/csp/content_security_policy_handler.rs
 Csp/NonceGenerator.php	NonceGenerator	8	ported	crates/web-profiler-bundle/src/csp/nonce_generator.rs
 DependencyInjection/Configuration.php	Configuration	29	ported	crates/web-profiler-bundle/src/dependency_injection/configuration.rs
-DependencyInjection/WebProfilerExtension.php	WebProfilerExtension	27	pending	
+DependencyInjection/WebProfilerExtension.php	WebProfilerExtension	27	ported	crates/web-profiler-bundle/src/dependency_injection/web_profiler_extension.rs
 EventListener/WebDebugToolbarListener.php	WebDebugToolbarListener	167	ported	crates/web-profiler-bundle/src/event_listener/web_debug_toolbar_listener.rs
 Profiler/CodeExtension.php	CodeExtension	203	ported	crates/web-profiler-bundle/src/profiler/code_extension.rs crates/web-profiler-bundle/src/profiler/code_extension/definition.rs
 Profiler/TemplateManager.php	TemplateManager	44	ported	crates/web-profiler-bundle/src/profiler/template_manager.rs
-Resources/config/profiler.php	-	67	pending	
+Resources/config/profiler.php	-	67	ported	crates/web-profiler-bundle/src/resources/config/profiler.rs
 Resources/config/routing/profiler.php	-	39	pending	
 Resources/config/routing/wdt.php	-	9	pending	
-Resources/config/toolbar.php	-	18	pending	
+Resources/config/toolbar.php	-	18	ported	crates/web-profiler-bundle/src/resources/config/toolbar.rs
 Twig/WebProfilerExtension.php	WebProfilerExtension	96	ported	crates/web-profiler-bundle/src/twig/web_profiler_extension.rs crates/web-profiler-bundle/src/twig/web_profiler_extension/definition.rs
 WebProfilerBundle.php	WebProfilerBundle	11	pending	

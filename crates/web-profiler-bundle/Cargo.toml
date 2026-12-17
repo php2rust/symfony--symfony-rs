@@ -22,6 +22,12 @@ getrandom = "0.4.3"
 php-value = { workspace = true }
 twig = { workspace = true }
 symfony-event-dispatcher = { path = "../event-dispatcher" }
+# The bundle's extension, its service files and their constructors.
+symfony-dependency-injection = { path = "../dependency-injection" }
+# The embedded service files (`vendor://`).
+symfony-finder = { path = "../finder" }
+# ServiceUrlGenerator: the router service as a URL generator.
+symfony-twig-bundle = { path = "../twig-bundle" }
 symfony-error-handler = { path = "../error-handler" }
 # The `web_profiler` configuration tree.
 symfony-config = { path = "../config" }
