@@ -148,6 +148,7 @@ members = [
     "crates/di-emitter",
     "crates/translation",
     "crates/loco-translation-provider",
+    "crates/crowdin-translation-provider",
     "crates/translation-contracts",
     "crates/validator",
     "crates/form",
