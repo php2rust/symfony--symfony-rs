@@ -19,6 +19,7 @@ pub mod functions;
 pub mod intl_objects;
 pub mod reflection;
 pub mod reflection_objects;
+pub mod server;
 pub mod test;
 pub mod var_dumper;
 pub mod xml_reader;

@@ -92,6 +92,94 @@ impl Default for Stub {
     }
 }
 
+/// The default of a declared property, as `Stub::__serialize()` reads it
+/// from reflection.
+#[derive(Debug, Clone, PartialEq)]
+pub enum PropertyDefault {
+    /// The declared default (`null` for an untyped property without one).
+    Value(Value),
+    /// A typed property without a default (upstream's `$noDefault`).
+    None,
+}
+
+/// `Stub::__serialize()`: the initialized properties (`None` is an
+/// uninitialized one, which `foreach ($this ...)` skips) whose value is not
+/// identical to their default, and every one without a default.
+pub fn serialize_properties(properties: &[(&str, Option<Value>, PropertyDefault)]) -> PhpArray {
+    let mut data = PhpArray::new();
+    for (name, value, default) in properties {
+        let Some(value) = value else {
+            continue;
+        };
+        let keep = match default {
+            PropertyDefault::None => true,
+            PropertyDefault::Value(d) => !d.identical(value),
+        };
+        if keep {
+            data.insert(*name, value.clone());
+        }
+    }
+    data
+}
+
+impl Stub {
+    /// `Stub`'s declared properties with their values and defaults.
+    pub fn declared_properties(&self) -> Vec<(&'static str, Option<Value>, PropertyDefault)> {
+        let defaults = Self::default().to_array();
+        self.to_array()
+            .iter()
+            .filter_map(|(k, v)| {
+                let name = DECLARED.iter().find(|n| php_value::Key::from(**n) == *k)?;
+                let default = defaults.get(k).cloned().unwrap_or(Value::Null);
+                Some((*name, Some(v.clone()), PropertyDefault::Value(default)))
+            })
+            .collect()
+    }
+
+    /// `unserialize()` of a `Stub` without `__unserialize()`: the defaults,
+    /// then each serialized property set (a property of the wrong type
+    /// keeps its default).
+    pub fn from_serialized(properties: &PhpArray) -> Self {
+        let mut stub = Self::default();
+        let int = |name: &str, default: i64| match properties.get(&php_value::Key::from(name)) {
+            Some(Value::Int(i)) => *i,
+            _ => default,
+        };
+        stub.r#type = int("type", stub.r#type);
+        if let Some(class) = properties.get(&php_value::Key::from("class")) {
+            stub.class = class.clone();
+        }
+        if let Some(value) = properties.get(&php_value::Key::from("value")) {
+            stub.value = value.clone();
+        }
+        stub.cut = int("cut", 0);
+        stub.handle = int("handle", 0);
+        stub.ref_count = int("refCount", 0);
+        stub.position = int("position", 0);
+        if let Some(Value::Array(attr)) = properties.get(&php_value::Key::from("attr")) {
+            stub.attr = attr.clone();
+        }
+        stub
+    }
+}
+
+/// `Stub`'s declared property names, in declaration order.
+const DECLARED: [&str; 8] = [
+    "type", "class", "value", "cut", "handle", "refCount", "position", "attr",
+];
+
+/// Lets `unserialize()` make `Stub`s (a `Classes` entry for
+/// `Symfony\Component\VarDumper\Cloner\Stub`).
+pub fn allow_unserialize(classes: &mut php_value::serialize::Classes) {
+    classes.allow_with(
+        Kind::Stub.class(),
+        Arc::new(|properties| {
+            let object: Object = StubObject::new(Kind::Stub, Stub::from_serialized(&properties));
+            object
+        }),
+    );
+}
+
 /// The class of a stub object: `Stub` or one of the casters' subclasses,
 /// with the properties a subclass adds.
 #[derive(Debug, Clone, PartialEq)]
@@ -327,6 +415,12 @@ impl PhpObject for StubObject {
             _ => {}
         }
         a
+    }
+
+    fn magic_serialize(&self) -> Option<PhpArray> {
+        // `Stub` itself; the casters' subclasses keep the default
+        // serialization of all their properties (README.md).
+        (self.kind == Kind::Stub).then(|| serialize_properties(&self.lock().declared_properties()))
     }
 
     fn to_php_string(&self) -> Option<PhpString> {

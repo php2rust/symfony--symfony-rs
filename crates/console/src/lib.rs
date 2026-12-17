@@ -35,5 +35,7 @@ pub mod single_command_application;
 pub mod style;
 pub mod terminal;
 pub mod tester;
+#[cfg(feature = "var-dumper")]
+pub mod var_dumper;
 
 pub use exception::{ConsoleError, Result};
