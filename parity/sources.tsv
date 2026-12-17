@@ -2599,6 +2599,12 @@ crates/go-ip-notifier/src/go_ip_transport.rs	symfony/go-ip-notifier	GoIpTranspor
 crates/go-ip-notifier/src/go_ip_transport_factory.rs	symfony/go-ip-notifier	GoIpTransportFactory.php	69285506ef596d1d9ce5db8a15cf0c2d0d056ce0
 crates/go-ip-notifier/tests/go_ip_transport_factory_test.rs	symfony/go-ip-notifier	Tests/GoIpTransportFactoryTest.php	69285506ef596d1d9ce5db8a15cf0c2d0d056ce0
 crates/go-ip-notifier/tests/go_ip_transport_test.rs	symfony/go-ip-notifier	Tests/GoIpTransportTest.php	69285506ef596d1d9ce5db8a15cf0c2d0d056ce0
+crates/google-chat-notifier/src/google_chat_options.rs	symfony/google-chat-notifier	GoogleChatOptions.php	8d71bfbfdf30223d44e326e5524f6df72e9b175c
+crates/google-chat-notifier/src/google_chat_transport.rs	symfony/google-chat-notifier	GoogleChatTransport.php	8d71bfbfdf30223d44e326e5524f6df72e9b175c
+crates/google-chat-notifier/src/google_chat_transport_factory.rs	symfony/google-chat-notifier	GoogleChatTransportFactory.php	8d71bfbfdf30223d44e326e5524f6df72e9b175c
+crates/google-chat-notifier/tests/google_chat_options_test.rs	symfony/google-chat-notifier	Tests/GoogleChatOptionsTest.php	8d71bfbfdf30223d44e326e5524f6df72e9b175c
+crates/google-chat-notifier/tests/google_chat_transport_factory_test.rs	symfony/google-chat-notifier	Tests/GoogleChatTransportFactoryTest.php	8d71bfbfdf30223d44e326e5524f6df72e9b175c
+crates/google-chat-notifier/tests/google_chat_transport_test.rs	symfony/google-chat-notifier	Tests/GoogleChatTransportTest.php	8d71bfbfdf30223d44e326e5524f6df72e9b175c
 crates/google-mailer/src/transport/gmail_smtp_transport.rs	symfony/google-mailer	Transport/GmailSmtpTransport.php	eca006d2b52442a356884675b9d54bc6f41482b4
 crates/google-mailer/src/transport/gmail_transport_factory.rs	symfony/google-mailer	Transport/GmailTransportFactory.php	eca006d2b52442a356884675b9d54bc6f41482b4
 crates/google-mailer/tests/transport/gmail_transport_factory_test.rs	symfony/google-mailer	Tests/Transport/GmailTransportFactoryTest.php	eca006d2b52442a356884675b9d54bc6f41482b4

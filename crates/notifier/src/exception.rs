@@ -160,8 +160,9 @@ pub struct Error {
     class: Class,
     message: String,
     debug: String,
-    original_dsn: Option<String>,
+    original_dsn: Option<Box<str>>,
     previous: Option<Arc<dyn std::error::Error + Send + Sync>>,
+    code: i64,
     #[cfg(feature = "http-client")]
     response: Option<Box<symfony_http_client::Response>>,
 }
@@ -178,9 +179,22 @@ impl Error {
             debug: String::new(),
             original_dsn: None,
             previous: None,
+            code: 0,
             #[cfg(feature = "http-client")]
             response: None,
         }
+    }
+
+    /// The same exception with `$code`.
+    #[must_use]
+    pub fn with_code(mut self, code: i64) -> Self {
+        self.code = code;
+        self
+    }
+
+    /// `getCode()`.
+    pub fn get_code(&self) -> i64 {
+        self.code
     }
 
     /// `new InvalidArgumentException($message)`.
@@ -242,7 +256,7 @@ impl Error {
             None => message.to_owned(),
         };
         Self {
-            original_dsn: dsn.map(str::to_owned),
+            original_dsn: dsn.map(Box::from),
             ..Self::new(class, message)
         }
     }
