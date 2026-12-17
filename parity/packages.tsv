@@ -40,6 +40,7 @@ symfony/event-dispatcher-contracts	v3.7.1	c7de7a00ffb67842132da02ea92988a39ccd9f
 symfony/expo-notifier	v8.1.0	ea8ed4555f296d06cac89539b121fc3c3845241b	https://github.com/symfony/expo-notifier.git
 symfony/expression-language	v8.1.9	9c2729bca940d84938dc0b435d037e4844f237c9	https://github.com/symfony/expression-language.git
 symfony/fake-chat-notifier	v8.1.8	a510dc49ade193de66382388bc2c4f3fc0fd49c2	https://github.com/symfony/fake-chat-notifier.git
+symfony/fake-sms-notifier	v8.1.0	bcf61faa7b3079d4fc673b6953d674907de392e9	https://github.com/symfony/fake-sms-notifier.git
 symfony/filesystem	v8.1.9	43d109c803d22c00bb820ed45df250b6a8792ca2	https://github.com/symfony/filesystem.git
 symfony/finder	v8.1.10	2f4c0f26106520d82e1b71759d2fb8d32d8b7a43	https://github.com/symfony/finder.git
 symfony/form	v8.1.9	999df9a88cb78ee5027f2e2cc7dc2c92aea1348e	https://github.com/symfony/form.git

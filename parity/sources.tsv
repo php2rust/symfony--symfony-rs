@@ -1652,6 +1652,14 @@ crates/fake-chat-notifier/tests/fake_chat_email_transport_test.rs	symfony/fake-c
 crates/fake-chat-notifier/tests/fake_chat_logger_transport_test.rs	symfony/fake-chat-notifier	Tests/FakeChatLoggerTransportTest.php	a510dc49ade193de66382388bc2c4f3fc0fd49c2
 crates/fake-chat-notifier/tests/fake_chat_transport_factory_test.rs	symfony/fake-chat-notifier	Tests/FakeChatTransportFactoryTest.php	a510dc49ade193de66382388bc2c4f3fc0fd49c2
 crates/fake-chat-notifier/tests/test_logger.rs	symfony/fake-chat-notifier	Tests/TestLogger.php	a510dc49ade193de66382388bc2c4f3fc0fd49c2
+crates/fake-sms-notifier/src/fake_sms_email_transport.rs	symfony/fake-sms-notifier	FakeSmsEmailTransport.php	bcf61faa7b3079d4fc673b6953d674907de392e9
+crates/fake-sms-notifier/src/fake_sms_logger_transport.rs	symfony/fake-sms-notifier	FakeSmsLoggerTransport.php	bcf61faa7b3079d4fc673b6953d674907de392e9
+crates/fake-sms-notifier/src/fake_sms_transport_factory.rs	symfony/fake-sms-notifier	FakeSmsTransportFactory.php	bcf61faa7b3079d4fc673b6953d674907de392e9
+crates/fake-sms-notifier/src/mailer/dummy_mailer.rs	symfony/fake-sms-notifier	Mailer/DummyMailer.php	bcf61faa7b3079d4fc673b6953d674907de392e9
+crates/fake-sms-notifier/tests/fake_sms_email_transport_test.rs	symfony/fake-sms-notifier	Tests/FakeSmsEmailTransportTest.php	bcf61faa7b3079d4fc673b6953d674907de392e9
+crates/fake-sms-notifier/tests/fake_sms_logger_transport_test.rs	symfony/fake-sms-notifier	Tests/FakeSmsLoggerTransportTest.php	bcf61faa7b3079d4fc673b6953d674907de392e9
+crates/fake-sms-notifier/tests/fake_sms_transport_factory_test.rs	symfony/fake-sms-notifier	Tests/FakeSmsTransportFactoryTest.php	bcf61faa7b3079d4fc673b6953d674907de392e9
+crates/fake-sms-notifier/tests/test_logger.rs	symfony/fake-sms-notifier	Tests/TestLogger.php	bcf61faa7b3079d4fc673b6953d674907de392e9
 crates/filesystem/src/exception.rs	symfony/filesystem	Exception/IOException.php	43d109c803d22c00bb820ed45df250b6a8792ca2
 crates/filesystem/src/exception.rs	symfony/filesystem	Exception/FileNotFoundException.php	43d109c803d22c00bb820ed45df250b6a8792ca2
 crates/filesystem/src/exception.rs	symfony/filesystem	Exception/InvalidArgumentException.php	43d109c803d22c00bb820ed45df250b6a8792ca2
