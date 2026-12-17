@@ -20,7 +20,9 @@ path = "tests/main.rs"
 dependency-injection = ["dep:symfony-dependency-injection"]
 # The DataCollector namespace (HttpClientDataCollector), a profiler
 # collector (symfony/http-kernel is in upstream's require-dev only).
-data-collector = ["dep:symfony-http-kernel", "dep:symfony-var-dumper"]
+data-collector = ["dep:symfony-http-kernel", "var-dumper"]
+# var-dumper's CurlCaster reads `curl_handle`'s curl_getinfo().
+var-dumper = ["dep:symfony-var-dumper"]
 
 [dependencies]
 # CurlHttpClient (PLAN.md stack row "libcurl for HttpClient's CurlHttpClient").

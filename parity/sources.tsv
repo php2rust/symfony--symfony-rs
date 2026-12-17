@@ -1307,6 +1307,7 @@ crates/doctrine-bridge/tests/dependency_injection/compiler_pass/register_date_po
 crates/doctrine-bridge/tests/dependency_injection/compiler_pass/register_event_listeners_and_subscribers_pass_test.rs	symfony/doctrine-bridge	Tests/DependencyInjection/CompilerPass/RegisterEventListenersAndSubscribersPassTest.php	1ada49a9fd7484e39b6831472a62a2c3d61000dc
 crates/doctrine-bridge/tests/dependency_injection/compiler_pass/register_mappings_pass_test.rs	symfony/doctrine-bridge	Tests/DependencyInjection/CompilerPass/RegisterMappingsPassTest.php	1ada49a9fd7484e39b6831472a62a2c3d61000dc
 crates/doctrine-bridge/tests/dependency_injection/compiler_pass/register_uid_type_pass_test.rs	symfony/doctrine-bridge	Tests/DependencyInjection/CompilerPass/RegisterUidTypePassTest.php	1ada49a9fd7484e39b6831472a62a2c3d61000dc
+crates/doctrine-bridge/tests/doctrine_caster_test.rs	symfony/var-dumper	Tests/Caster/DoctrineCasterTest.php	3412a5af7d34a19515a77890fc804fe8e50d1a4f
 crates/doctrine-bridge/tests/doctrine_test_helper.rs	symfony/doctrine-bridge	Tests/DoctrineTestHelper.php	1ada49a9fd7484e39b6831472a62a2c3d61000dc
 crates/doctrine-bridge/tests/form/choice_list/doctrine_choice_loader_test.rs	symfony/doctrine-bridge	Tests/Form/ChoiceList/DoctrineChoiceLoaderTest.php	1ada49a9fd7484e39b6831472a62a2c3d61000dc
 crates/doctrine-bridge/tests/form/choice_list/orm_query_builder_loader_test.rs	symfony/doctrine-bridge	Tests/Form/ChoiceList/ORMQueryBuilderLoaderTest.php	1ada49a9fd7484e39b6831472a62a2c3d61000dc
@@ -2514,6 +2515,7 @@ crates/http-client/tests/async_decorator_trait_test.rs	symfony/http-client	Tests
 crates/http-client/tests/async_response_test.rs	symfony/http-client	Tests/Response/AsyncResponseTest.php	f892301df77ac25613b19fc2450139c950d1368a
 crates/http-client/tests/caching_http_client_test.rs	symfony/http-client	Tests/CachingHttpClientTest.php	f892301df77ac25613b19fc2450139c950d1368a
 crates/http-client/tests/component_http_client_test_case.rs	symfony/http-client	Tests/HttpClientTestCase.php	f892301df77ac25613b19fc2450139c950d1368a
+crates/http-client/tests/curl_caster_test.rs	symfony/var-dumper	Tests/Caster/CurlCasterTest.php	3412a5af7d34a19515a77890fc804fe8e50d1a4f
 crates/http-client/tests/curl_client_state_test.rs	symfony/http-client	Tests/Internal/CurlClientStateTest.php	f892301df77ac25613b19fc2450139c950d1368a
 crates/http-client/tests/curl_http_client_test.rs	symfony/http-client	Tests/CurlHttpClientTest.php	f892301df77ac25613b19fc2450139c950d1368a
 crates/http-client/tests/curl_response_test.rs	symfony/http-client	Tests/Response/CurlResponseTest.php	f892301df77ac25613b19fc2450139c950d1368a
@@ -5985,9 +5987,11 @@ crates/var-dumper/src/caster/args_stub.rs	symfony/var-dumper	Caster/ArgsStub.php
 crates/var-dumper/src/caster/caster.rs	symfony/var-dumper	Caster/Caster.php	3412a5af7d34a19515a77890fc804fe8e50d1a4f
 crates/var-dumper/src/caster/class_stub.rs	symfony/var-dumper	Caster/ClassStub.php	3412a5af7d34a19515a77890fc804fe8e50d1a4f
 crates/var-dumper/src/caster/const_stub.rs	symfony/var-dumper	Caster/ConstStub.php	3412a5af7d34a19515a77890fc804fe8e50d1a4f
+crates/var-dumper/src/caster/curl_caster.rs	symfony/var-dumper	Caster/CurlCaster.php	3412a5af7d34a19515a77890fc804fe8e50d1a4f
 crates/var-dumper/src/caster/cut_array_stub.rs	symfony/var-dumper	Caster/CutArrayStub.php	3412a5af7d34a19515a77890fc804fe8e50d1a4f
 crates/var-dumper/src/caster/cut_stub.rs	symfony/var-dumper	Caster/CutStub.php	3412a5af7d34a19515a77890fc804fe8e50d1a4f
 crates/var-dumper/src/caster/date_caster.rs	symfony/var-dumper	Caster/DateCaster.php	3412a5af7d34a19515a77890fc804fe8e50d1a4f
+crates/var-dumper/src/caster/doctrine_caster.rs	symfony/var-dumper	Caster/DoctrineCaster.php	3412a5af7d34a19515a77890fc804fe8e50d1a4f
 crates/var-dumper/src/caster/dom_caster.rs	symfony/var-dumper	Caster/DOMCaster.php	3412a5af7d34a19515a77890fc804fe8e50d1a4f
 crates/var-dumper/src/caster/enum_stub.rs	symfony/var-dumper	Caster/EnumStub.php	3412a5af7d34a19515a77890fc804fe8e50d1a4f
 crates/var-dumper/src/caster/exception_caster.rs	symfony/var-dumper	Caster/ExceptionCaster.php	3412a5af7d34a19515a77890fc804fe8e50d1a4f
@@ -5995,10 +5999,13 @@ crates/var-dumper/src/caster/frame_stub.rs	symfony/var-dumper	Caster/FrameStub.p
 crates/var-dumper/src/caster/img_stub.rs	symfony/var-dumper	Caster/ImgStub.php	3412a5af7d34a19515a77890fc804fe8e50d1a4f
 crates/var-dumper/src/caster/intl_caster.rs	symfony/var-dumper	Caster/IntlCaster.php	3412a5af7d34a19515a77890fc804fe8e50d1a4f
 crates/var-dumper/src/caster/link_stub.rs	symfony/var-dumper	Caster/LinkStub.php	3412a5af7d34a19515a77890fc804fe8e50d1a4f
+crates/var-dumper/src/caster/openssl_caster.rs	symfony/var-dumper	Caster/OpenSSLCaster.php	3412a5af7d34a19515a77890fc804fe8e50d1a4f
+crates/var-dumper/src/caster/pdo_caster.rs	symfony/var-dumper	Caster/PdoCaster.php	3412a5af7d34a19515a77890fc804fe8e50d1a4f
 crates/var-dumper/src/caster/reflection_caster.rs	symfony/var-dumper	Caster/ReflectionCaster.php	3412a5af7d34a19515a77890fc804fe8e50d1a4f
 crates/var-dumper/src/caster/resource_caster.rs	symfony/var-dumper	Caster/ResourceCaster.php	3412a5af7d34a19515a77890fc804fe8e50d1a4f
 crates/var-dumper/src/caster/scalar_stub.rs	symfony/var-dumper	Caster/ScalarStub.php	3412a5af7d34a19515a77890fc804fe8e50d1a4f
 crates/var-dumper/src/caster/spl_caster.rs	symfony/var-dumper	Caster/SplCaster.php	3412a5af7d34a19515a77890fc804fe8e50d1a4f
+crates/var-dumper/src/caster/sqlite_caster.rs	symfony/var-dumper	Caster/SqliteCaster.php	3412a5af7d34a19515a77890fc804fe8e50d1a4f
 crates/var-dumper/src/caster/stub_caster.rs	symfony/var-dumper	Caster/StubCaster.php	3412a5af7d34a19515a77890fc804fe8e50d1a4f
 crates/var-dumper/src/caster/symfony_caster.rs	symfony/var-dumper	Caster/SymfonyCaster.php	3412a5af7d34a19515a77890fc804fe8e50d1a4f
 crates/var-dumper/src/caster/trace_stub.rs	symfony/var-dumper	Caster/TraceStub.php	3412a5af7d34a19515a77890fc804fe8e50d1a4f
@@ -6037,9 +6044,12 @@ crates/var-dumper/tests/exception_caster_test.rs	symfony/var-dumper	Tests/Caster
 crates/var-dumper/tests/functions_test.rs	symfony/var-dumper	Tests/Dumper/FunctionsTest.php	3412a5af7d34a19515a77890fc804fe8e50d1a4f
 crates/var-dumper/tests/html_dumper_test.rs	symfony/var-dumper	Tests/Dumper/HtmlDumperTest.php	3412a5af7d34a19515a77890fc804fe8e50d1a4f
 crates/var-dumper/tests/intl_caster_test.rs	symfony/var-dumper	Tests/Caster/IntlCasterTest.php	3412a5af7d34a19515a77890fc804fe8e50d1a4f
+crates/var-dumper/tests/openssl_caster_test.rs	symfony/var-dumper	Tests/Caster/OpenSSLCasterTest.php	3412a5af7d34a19515a77890fc804fe8e50d1a4f
+crates/var-dumper/tests/pdo_caster_test.rs	symfony/var-dumper	Tests/Caster/PdoCasterTest.php	3412a5af7d34a19515a77890fc804fe8e50d1a4f
 crates/var-dumper/tests/reflection_caster_test.rs	symfony/var-dumper	Tests/Caster/ReflectionCasterTest.php	3412a5af7d34a19515a77890fc804fe8e50d1a4f
 crates/var-dumper/tests/server_dumper_test.rs	symfony/var-dumper	Tests/Dumper/ServerDumperTest.php	3412a5af7d34a19515a77890fc804fe8e50d1a4f
 crates/var-dumper/tests/spl_caster_test.rs	symfony/var-dumper	Tests/Caster/SplCasterTest.php	3412a5af7d34a19515a77890fc804fe8e50d1a4f
+crates/var-dumper/tests/sqlite_caster_test.rs	symfony/var-dumper	Tests/Caster/SqliteCasterTest.php	3412a5af7d34a19515a77890fc804fe8e50d1a4f
 crates/var-dumper/tests/stub_caster_test.rs	symfony/var-dumper	Tests/Caster/StubCasterTest.php	3412a5af7d34a19515a77890fc804fe8e50d1a4f
 crates/var-dumper/tests/stub_test.rs	symfony/var-dumper	Tests/Cloner/StubTest.php	3412a5af7d34a19515a77890fc804fe8e50d1a4f
 crates/var-dumper/tests/symfony_caster_test.rs	symfony/var-dumper	Tests/Caster/SymfonyCasterTest.php	3412a5af7d34a19515a77890fc804fe8e50d1a4f

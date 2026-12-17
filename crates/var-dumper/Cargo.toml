@@ -18,6 +18,11 @@ path = "tests/default_casters.rs"
 
 [features]
 intl = ["dep:php-intl", "dep:php-intl-format"]
+# ext/sqlite3 and pdo_sqlite objects (crate::ext), as upstream's tests
+# require ext-sqlite3 and pdo_sqlite.
+sqlite = ["dep:rusqlite"]
+# ext/openssl's RSA keys and CSRs (crate::ext::openssl).
+openssl = ["dep:rsa", "dep:x509-cert", "dep:sha1", "dep:getrandom"]
 
 [dependencies]
 # The values cloned, objects and their reflection.
@@ -40,6 +45,15 @@ twox-hash = { version = "2.1.5", default-features = false, features = ["xxhash3_
 # ext-intl).
 php-intl = { workspace = true, optional = true }
 php-intl-format = { workspace = true, optional = true }
+# SQLite for the `sqlite` feature's SQLite3 and PDO (PLAN.md row "PHP
+# extension objects for var-dumper's casters").
+rusqlite = { version = "0.43.0", default-features = false, features = ["bundled"], optional = true }
+# The `openssl` feature (same PLAN.md row): RSA keys, PKCS #10 requests
+# signed with SHA-1, the system random generator.
+rsa = { version = "0.10.0", features = ["pkcs1v15", "sha1"], optional = true }
+x509-cert = { version = "0.3.2", features = ["builder", "pem"], optional = true }
+sha1 = { version = "0.11.0", features = ["oid"], optional = true }
+getrandom = { version = "0.4.3", features = ["sys_rng"], optional = true }
 
 [dev-dependencies]
 # The recorded dumps (tests/data/*.json).

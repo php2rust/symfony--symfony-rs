@@ -307,7 +307,7 @@ percentage; later changes are authoritative in `parity/`):
 | symfony/property-access | 227 | 217 | 10 | 0 |
 | symfony/property-info | 143 | 139 | 0 | 4 |
 | symfony/rate-limiter | 139 | 139 | 0 | 0 |
-| symfony/routing | 896 | 850 | 3 | 43 |
+| symfony/routing | 896 | 893 | 3 | 0 |
 | symfony/runtime | 19 | 19 | 0 | 0 |
 | symfony/scheduler | 108 | 108 | 0 | 0 |
 | symfony/security-bundle | 323 | 323 | 0 | 0 |
@@ -319,19 +319,19 @@ percentage; later changes are authoritative in `parity/`):
 | symfony/stopwatch | 33 | 33 | 0 | 0 |
 | symfony/string | 266 | 262 | 1 | 3 |
 | symfony/translation-contracts | 0 | 0 | 0 | 0 |
-| symfony/translation | 319 | 252 | 2 | 65 |
+| symfony/translation | 319 | 317 | 2 | 0 |
 | symfony/twig-bridge | 2,021 | 2,005 | 15 | 1 |
 | symfony/twig-bundle | 43 | 42 | 1 | 0 |
 | symfony/type-info | 175 | 174 | 1 | 0 |
 | symfony/uid | 153 | 153 | 0 | 0 |
 | symfony/validator | 1,399 | 1,367 | 30 | 2 |
-| symfony/var-dumper | 237 | 173 | 58 | 6 |
+| symfony/var-dumper | 237 | 179 | 58 | 0 |
 | symfony/var-exporter | 119 | 68 | 51 | 0 |
 | symfony/web-link | 18 | 18 | 0 | 0 |
 | symfony/web-profiler-bundle | 90 | 88 | 2 | 0 |
 | symfony/workflow | 161 | 161 | 0 | 0 |
 | symfony/yaml | 342 | 341 | 1 | 0 |
-| **Total** | **24,566** | **23,455** | **786** | **325** |
+| **Total** | **24,566** | **23,569** | **786** | **211** |
 
 The packages that moved to their own php2rust repositories keep their test
 manifests there. Snapshot of those manifests, December 10, 2026 (each

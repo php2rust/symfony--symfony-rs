@@ -17,6 +17,7 @@ pub mod caching_http_client;
 pub mod callback;
 pub mod chunk;
 pub mod contracts;
+pub mod curl_handle;
 pub mod curl_http_client;
 #[cfg(feature = "data-collector")]
 pub mod data_collector;
