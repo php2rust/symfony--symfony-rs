@@ -156,3 +156,28 @@ pub fn http_build_query(query: &PhpArray) -> String {
     php_value::url::http_build_query(query, b"&")
         .map_or_default(|query| String::from_utf8_lossy(&query).into_owned())
 }
+
+/// `random_bytes($length)`: bytes from the OS CSPRNG.
+///
+/// # Errors
+///
+/// A `Random\RandomException` when the OS gives no randomness.
+pub fn random_bytes(length: usize) -> Result<Vec<u8>> {
+    let mut bytes = vec![0; length];
+    getrandom::fill(&mut bytes).map_err(|error| {
+        Error::other(
+            vec!["Random\\RandomException".to_owned(), "Exception".to_owned()],
+            format!("Cannot gather sufficient random data: {error}"),
+        )
+    })?;
+    Ok(bytes)
+}
+
+/// `bin2hex(random_bytes($length))`.
+///
+/// # Errors
+///
+/// See [`random_bytes`].
+pub fn random_hex(length: usize) -> Result<String> {
+    Ok(String::from_utf8_lossy(&php_value::url::bin2hex(&random_bytes(length)?)).into_owned())
+}

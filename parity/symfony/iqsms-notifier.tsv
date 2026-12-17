@@ -1,0 +1,13 @@
+# symfony/iqsms-notifier at 1aa6be98d86902b93e235f830155fe36d81bbb8b: upstream test	method	status	rust test
+Tests/IqsmsTransportFactoryTest.php	IqsmsTransportFactoryTest::testCreate	ported	crates/iqsms-notifier/tests/iqsms_transport_factory_test.rs::testCreate
+Tests/IqsmsTransportFactoryTest.php	IqsmsTransportFactoryTest::testIncompleteDsnException	ported	crates/iqsms-notifier/tests/iqsms_transport_factory_test.rs::testIncompleteDsnException
+Tests/IqsmsTransportFactoryTest.php	IqsmsTransportFactoryTest::testMissingRequiredOptionException	ported	crates/iqsms-notifier/tests/iqsms_transport_factory_test.rs::testMissingRequiredOptionException
+Tests/IqsmsTransportFactoryTest.php	IqsmsTransportFactoryTest::testSupports	ported	crates/iqsms-notifier/tests/iqsms_transport_factory_test.rs::testSupports
+Tests/IqsmsTransportFactoryTest.php	IqsmsTransportFactoryTest::testUnsupportedSchemeException	ported	crates/iqsms-notifier/tests/iqsms_transport_factory_test.rs::testUnsupportedSchemeException
+Tests/IqsmsTransportTest.php	IqsmsTransportTest::testCanSetCustomHost	ported	crates/iqsms-notifier/tests/iqsms_transport_test.rs::testCanSetCustomHost
+Tests/IqsmsTransportTest.php	IqsmsTransportTest::testCanSetCustomHostAndPort	ported	crates/iqsms-notifier/tests/iqsms_transport_test.rs::testCanSetCustomHostAndPort
+Tests/IqsmsTransportTest.php	IqsmsTransportTest::testCanSetCustomPort	ported	crates/iqsms-notifier/tests/iqsms_transport_test.rs::testCanSetCustomPort
+Tests/IqsmsTransportTest.php	IqsmsTransportTest::testSupportedMessages	ported	crates/iqsms-notifier/tests/iqsms_transport_test.rs::testSupportedMessages
+Tests/IqsmsTransportTest.php	IqsmsTransportTest::testToString	ported	crates/iqsms-notifier/tests/iqsms_transport_test.rs::testToString
+Tests/IqsmsTransportTest.php	IqsmsTransportTest::testUnsupportedMessages	ported	crates/iqsms-notifier/tests/iqsms_transport_test.rs::testUnsupportedMessages
+Tests/IqsmsTransportTest.php	IqsmsTransportTest::testUnsupportedMessagesTrowUnsupportedMessageTypeExceptionWhenSend	ported	crates/iqsms-notifier/tests/iqsms_transport_test.rs::testUnsupportedMessagesTrowUnsupportedMessageTypeExceptionWhenSend
