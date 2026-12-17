@@ -24,6 +24,11 @@ symfony-finder = { path = "../finder" }
 # mirror()'s deprecation of the "copy_on_windows" option.
 symfony-deprecation-contracts = { workspace = true }
 
+[target.'cfg(unix)'.dependencies]
+# chown()/chgrp() by name: the system's user and group databases
+# (getpwnam_r()/getgrnam_r(); PLAN.md stack row "File ownership").
+uzers = { version = "0.12.2", default-features = false }
+
 [dev-dependencies]
 # makePathRelative()'s data provider.
 rstest = "0.26.1"

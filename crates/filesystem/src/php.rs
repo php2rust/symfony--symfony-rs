@@ -244,6 +244,22 @@ fn create_private(path: &std::path::Path) -> std::io::Result<()> {
 
 /// `file_put_contents($filename, $data)`: the bytes written, or `None`.
 pub fn file_put_contents(filename: &[u8], data: &[u8]) -> Boxed<Option<usize>> {
+    file_put_contents_with(filename, data, false, false)
+}
+
+/// `file_put_contents($filename, $data, $flags)`: `append` is
+/// `FILE_APPEND`, `lock` `LOCK_EX` (an exclusive lock held while
+/// writing).
+#[expect(
+    clippy::fn_params_excessive_bools,
+    reason = "PHP's FILE_APPEND and LOCK_EX flags"
+)]
+pub fn file_put_contents_with(
+    filename: &[u8],
+    data: &[u8],
+    append: bool,
+    lock: bool,
+) -> Boxed<Option<usize>> {
     let failed = |reason: String| Boxed {
         value: None,
         warning: Some(format!(
@@ -256,13 +272,28 @@ pub fn file_put_contents(filename: &[u8], data: &[u8]) -> Boxed<Option<usize>> {
     };
     let mut file = match std::fs::OpenOptions::new()
         .write(true)
+        .append(append)
         .create(true)
-        .truncate(true)
+        .truncate(!append && !lock)
         .open(&path)
     {
         Ok(file) => file,
         Err(e) => return failed(reason(&e)),
     };
+    if lock {
+        // LOCK_EX: the file is truncated only once the lock is held
+        if file.lock().is_err() {
+            return Boxed {
+                value: None,
+                warning: Some(
+                    "file_put_contents(): Exclusive locks are not supported for this stream".into(),
+                ),
+            };
+        }
+        if !append && file.set_len(0).is_err() {
+            return failed("Permission denied".into());
+        }
+    }
     match file.write_all(data) {
         Ok(()) => Boxed {
             value: Some(data.len()),
@@ -543,38 +574,181 @@ pub fn filesize(filename: &[u8]) -> Option<u64> {
     std::fs::metadata(path).ok().map(|m| m.len())
 }
 
-/// `touch($filename, $mtime)`: sets the access and modification times
-/// of an existing file to `mtime` (whole seconds).
-pub fn touch(filename: &[u8], mtime: i64) -> Boxed<bool> {
-    let failed = |reason: String| Boxed {
+/// A Unix time in whole seconds as a `SystemTime`.
+fn system_time(seconds: i64) -> std::time::SystemTime {
+    let offset = std::time::Duration::from_secs(seconds.unsigned_abs());
+    if seconds >= 0 {
+        std::time::UNIX_EPOCH + offset
+    } else {
+        std::time::UNIX_EPOCH - offset
+    }
+}
+
+/// `touch($filename)` (`times` `None`: now) or `touch($filename, $mtime,
+/// $atime)` (`times` `(mtime, atime)`): creates a missing file, then
+/// sets its modification and access times.
+pub fn touch(filename: &[u8], times: Option<(i64, i64)>) -> Boxed<bool> {
+    let failed = |warning: String| Boxed {
+        value: false,
+        warning: Some(warning),
+    };
+    let cannot_create = |reason: String| {
+        failed(format!(
+            "touch(): Unable to create file {} because {reason}",
+            shown(filename)
+        ))
+    };
+    let Some(path) = local_path(filename) else {
+        return cannot_create("No such file or directory".into());
+    };
+    let file = if path.exists() {
+        std::fs::OpenOptions::new()
+            .write(true)
+            .open(&path)
+            .or_else(|_| std::fs::File::open(&path))
+    } else {
+        match std::fs::OpenOptions::new()
+            .write(true)
+            .create(true)
+            .truncate(false)
+            .open(&path)
+        {
+            Ok(file) => Ok(file),
+            Err(e) => return cannot_create(reason(&e)),
+        }
+    };
+    let (modified, accessed) = times.map_or_else(
+        || {
+            let now = std::time::SystemTime::now();
+            (now, now)
+        },
+        |(mtime, atime)| (system_time(mtime), system_time(atime)),
+    );
+    let times = std::fs::FileTimes::new()
+        .set_accessed(accessed)
+        .set_modified(modified);
+    match file.and_then(|file| file.set_times(times)) {
+        Ok(()) => Boxed {
+            value: true,
+            warning: None,
+        },
+        Err(e) => failed(format!("touch(): Utime failed: {}", reason(&e))),
+    }
+}
+
+/// `fopen($filename, 'x+')` under `umask(0o077)`, closed at once: a new
+/// file only its owner can read and write. `http://` and `https://`
+/// refuse to write: "operation failed" when the URL has no host, else
+/// the wrapper's own refusal. `None` for other stream wrappers.
+pub fn fopen_exclusive(filename: &[u8]) -> Option<Boxed<bool>> {
+    let failed = |reason: &str| Boxed {
         value: false,
         warning: Some(format!(
-            "touch(): Unable to create file {} because {reason}",
+            "fopen({}): Failed to open stream: {reason}",
             shown(filename)
         )),
     };
+    match symfony_finder::fs::scheme(filename) {
+        Some(s) if s.eq_ignore_ascii_case(b"http") || s.eq_ignore_ascii_case(b"https") => {
+            let after = &filename[s.len() + 3..];
+            return Some(if matches!(after.first(), None | Some(b'/')) {
+                failed("operation failed")
+            } else {
+                failed("HTTP wrapper does not support writeable connections")
+            });
+        }
+        Some(s) if !s.eq_ignore_ascii_case(b"file") => return None,
+        _ => {}
+    }
     let Some(path) = local_path(filename) else {
-        return failed("No such file or directory".into());
+        return Some(failed("No such file or directory"));
     };
-    let time = if mtime >= 0 {
-        std::time::UNIX_EPOCH + std::time::Duration::from_secs(mtime.unsigned_abs())
+    Some(match create_private(&path) {
+        Ok(()) => Boxed {
+            value: true,
+            warning: None,
+        },
+        Err(e) => failed(&reason(&e)),
+    })
+}
+
+/// A user or a group as `chown()`, `chgrp()` and their `l` variants
+/// take it (`string|int`): a name or an id.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Owner<'a> {
+    Name(&'a [u8]),
+    Id(u32),
+}
+
+/// What `chown()` (a user) or `chgrp()` (a group) changes.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Ownership {
+    User,
+    Group,
+}
+
+/// `chown()`, `lchown()` (`link`), `chgrp()` or `lchgrp()` (a group):
+/// a name is looked up in the system's user or group database (PHP's
+/// "Unable to find uid/gid" warning when it is not there).
+#[cfg(unix)]
+pub fn change_owner(
+    filename: &[u8],
+    owner: Owner<'_>,
+    ownership: Ownership,
+    link: bool,
+) -> Boxed<bool> {
+    let group = ownership == Ownership::Group;
+    let function = match (group, link) {
+        (false, false) => "chown",
+        (false, true) => "lchown",
+        (true, false) => "chgrp",
+        (true, true) => "lchgrp",
+    };
+    let failed = |warning: String| Boxed {
+        value: false,
+        warning: Some(warning),
+    };
+    let id = match owner {
+        Owner::Id(id) => id,
+        Owner::Name(name) => {
+            let found = php_value::path::to_os_str(name).and_then(|name| {
+                if group {
+                    uzers::get_group_by_name(name).map(|g| g.gid())
+                } else {
+                    uzers::get_user_by_name(name).map(|u| u.uid())
+                }
+            });
+            match found {
+                Some(id) => id,
+                None => {
+                    return failed(format!(
+                        "{function}(): Unable to find {} for {}",
+                        if group { "gid" } else { "uid" },
+                        shown(name)
+                    ));
+                }
+            }
+        }
+    };
+    let Some(path) = local_path(filename) else {
+        return failed(format!("{function}(): No such file or directory"));
+    };
+    let (uid, gid) = if group {
+        (None, Some(id))
     } else {
-        std::time::UNIX_EPOCH - std::time::Duration::from_secs(mtime.unsigned_abs())
+        (Some(id), None)
     };
-    let times = std::fs::FileTimes::new()
-        .set_accessed(time)
-        .set_modified(time);
-    let result = std::fs::OpenOptions::new()
-        .write(true)
-        .open(&path)
-        .or_else(|_| std::fs::File::open(&path))
-        .and_then(|file| file.set_times(times));
+    let result = if link {
+        std::os::unix::fs::lchown(&path, uid, gid)
+    } else {
+        std::os::unix::fs::chown(&path, uid, gid)
+    };
     match result {
         Ok(()) => Boxed {
             value: true,
             warning: None,
         },
-        Err(e) => failed(reason(&e)),
+        Err(e) => failed(format!("{function}(): {}", reason(&e))),
     }
 }
 

@@ -22,7 +22,7 @@
 use symfony_finder::fs;
 
 use crate::path::Path;
-use crate::php::{self, Boxed};
+use crate::php::{self, Boxed, Owner, Ownership};
 use crate::{Class, Error};
 
 /// `PHP_MAXPATHLEN` on Linux.
@@ -180,51 +180,89 @@ impl Filesystem {
         php::readlink(path)
     }
 
-    /// `tempnam($dir, $prefix)` (no suffix) for a local directory or a
-    /// `file://` one, whose scheme is kept on the result.
+    /// `tempnam($dir, $prefix)`: `tempnam_with_suffix()` with no suffix.
+    #[expect(
+        clippy::trivially_copy_pass_by_ref,
+        reason = "mirrors the upstream PHP instance method"
+    )]
+    pub fn tempnam(&self, dir: &[u8], prefix: &[u8]) -> Result<Vec<u8>, Error> {
+        self.tempnam_with_suffix(dir, prefix, b"")
+    }
+
+    /// `tempnam($dir, $prefix, $suffix)`. Without a suffix, on a local
+    /// directory or a `file://` one (whose scheme is kept on the result),
+    /// PHP's `tempnam()`. Otherwise up to 10 names
+    /// `<dir>/<prefix><8 hex digits><suffix>`, each opened with `fopen(...,
+    /// 'x+')` as a private file; `http://` and `https://` refuse it as
+    /// PHP's wrappers do. Other stream wrappers are refused with
+    /// [`Class::Unsupported`].
     #[expect(
         clippy::trivially_copy_pass_by_ref,
         clippy::unused_self,
         reason = "mirrors the upstream PHP instance method"
     )]
-    pub fn tempnam(&self, dir: &[u8], prefix: &[u8]) -> Result<Vec<u8>, Error> {
+    pub fn tempnam_with_suffix(
+        &self,
+        dir: &[u8],
+        prefix: &[u8],
+        suffix: &[u8],
+    ) -> Result<Vec<u8>, Error> {
         let (scheme, hierarchy) = scheme_and_hierarchy(dir);
-        match scheme {
-            None => {}
-            Some(s) if s == b"file" => {}
-            Some(_) => {
-                return Err(Error::new(
-                    Class::Unsupported,
-                    quoted(
-                        "Stream wrappers other than file:// are not ported: \"",
-                        dir,
-                        "\".",
-                    ),
-                ));
+        let unsupported = || {
+            Error::new(
+                Class::Unsupported,
+                quoted(
+                    "Stream wrappers other than file:// are not ported: \"",
+                    dir,
+                    "\".",
+                ),
+            )
+        };
+        if matches!(scheme, None | Some(b"file")) && suffix.is_empty() {
+            // rtrim(substr($prefix, 0, 63))
+            let prefix = &prefix[..prefix.len().min(63)];
+            let end = prefix
+                .iter()
+                .rposition(|c| !matches!(c, b' ' | b'\t' | b'\n' | b'\r' | 0 | 0x0b))
+                .map_or(0, |i| i + 1);
+            let Boxed { value, warning } = php::tempnam(hierarchy, &prefix[..end]);
+            return match value {
+                Some(file) => match scheme {
+                    Some(s) => {
+                        let mut out = s.to_vec();
+                        out.extend_from_slice(b"://");
+                        out.extend_from_slice(&file);
+                        Ok(out)
+                    }
+                    None => Ok(file),
+                },
+                None => Err(Error::io(
+                    with_warning(b"A temporary file could not be created: ".to_vec(), warning),
+                    None,
+                )),
+            };
+        }
+        let mut last_error = None;
+        for _ in 0..10 {
+            let mut tmp_file = dir.to_vec();
+            tmp_file.push(b'/');
+            tmp_file.extend_from_slice(prefix);
+            tmp_file.extend_from_slice(&random_hex());
+            tmp_file.extend_from_slice(suffix);
+            let Boxed { value, warning } =
+                php::fopen_exclusive(&tmp_file).ok_or_else(unsupported)?;
+            if value {
+                return Ok(tmp_file);
             }
+            last_error = warning;
         }
-        // rtrim(substr($prefix, 0, 63))
-        let prefix = &prefix[..prefix.len().min(63)];
-        let end = prefix
-            .iter()
-            .rposition(|c| !matches!(c, b' ' | b'\t' | b'\n' | b'\r' | 0 | 0x0b))
-            .map_or(0, |i| i + 1);
-        let Boxed { value, warning } = php::tempnam(hierarchy, &prefix[..end]);
-        match value {
-            Some(file) => match scheme {
-                Some(s) => {
-                    let mut out = s.to_vec();
-                    out.extend_from_slice(b"://");
-                    out.extend_from_slice(&file);
-                    Ok(out)
-                }
-                None => Ok(file),
-            },
-            None => Err(Error::io(
-                with_warning(b"A temporary file could not be created: ".to_vec(), warning),
-                None,
-            )),
-        }
+        Err(Error::io(
+            with_warning(
+                b"A temporary file could not be created: ".to_vec(),
+                last_error,
+            ),
+            None,
+        ))
     }
 
     /// `dumpFile($filename, $content)`: writes atomically.
@@ -299,6 +337,217 @@ impl Filesystem {
             )
         })
     }
+}
+
+impl Filesystem {
+    /// `mkdir($dirs, $mode)` for several directories, each made
+    /// recursively.
+    #[expect(
+        clippy::trivially_copy_pass_by_ref,
+        reason = "mirrors the upstream PHP instance method"
+    )]
+    pub fn mkdir_many(&self, dirs: &[&[u8]], mode: u32) -> Result<(), Error> {
+        dirs.iter().try_for_each(|dir| self.mkdir(dir, mode))
+    }
+
+    /// `touch($files, $time, $atime)`: creates missing files and sets
+    /// their modification time to `time` and access time to `atime` (or
+    /// `time`), or both to now when `time` is `None`.
+    #[expect(
+        clippy::trivially_copy_pass_by_ref,
+        clippy::unused_self,
+        reason = "mirrors the upstream PHP instance method"
+    )]
+    pub fn touch(
+        &self,
+        files: &[&[u8]],
+        time: Option<i64>,
+        atime: Option<i64>,
+    ) -> Result<(), Error> {
+        for &file in files {
+            local_only(file)?;
+            let times = time.map(|time| (time, atime.unwrap_or(time)));
+            let Boxed { value, warning } = php::touch(file, times);
+            if !value {
+                return Err(Error::io(
+                    with_warning(quoted("Failed to touch \"", file, "\": "), warning),
+                    Some(file),
+                ));
+            }
+        }
+        Ok(())
+    }
+
+    /// `chmod($files, $mode, $umask, true)`: each file's mode, then the
+    /// entries of a directory that is not a link (`FilesystemIterator`),
+    /// recursively.
+    #[expect(
+        clippy::trivially_copy_pass_by_ref,
+        reason = "mirrors the upstream PHP instance method"
+    )]
+    pub fn chmod_recursive(&self, files: &[&[u8]], mode: u32, umask: u32) -> Result<(), Error> {
+        for &file in files {
+            self.chmod(&[file], mode, umask)?;
+            if fs::is_dir(file) && !fs::is_link(file) {
+                let entries = filesystem_iterator(file)?;
+                let entries: Vec<&[u8]> = entries.iter().map(Vec::as_slice).collect();
+                self.chmod_recursive(&entries, mode, umask)?;
+            }
+        }
+        Ok(())
+    }
+
+    /// `chown($files, $user, $recursive)`: the entries of a directory
+    /// first when `recursive`, then the file (`lchown()` for a link).
+    /// Unix only: elsewhere [`Class::Unsupported`].
+    #[expect(
+        clippy::trivially_copy_pass_by_ref,
+        clippy::unused_self,
+        reason = "mirrors the upstream PHP instance method"
+    )]
+    pub fn chown(&self, files: &[&[u8]], user: Owner<'_>, recursive: bool) -> Result<(), Error> {
+        change_owners(files, user, recursive, Ownership::User)
+    }
+
+    /// `chgrp($files, $group, $recursive)`: as [`Self::chown()`] for the
+    /// group (`lchgrp()` for a link).
+    #[expect(
+        clippy::trivially_copy_pass_by_ref,
+        clippy::unused_self,
+        reason = "mirrors the upstream PHP instance method"
+    )]
+    pub fn chgrp(&self, files: &[&[u8]], group: Owner<'_>, recursive: bool) -> Result<(), Error> {
+        change_owners(files, group, recursive, Ownership::Group)
+    }
+
+    /// `readlink($path, true)`: the absolute, fully resolved path, or
+    /// `None` when `path` does not exist.
+    ///
+    /// # Errors
+    ///
+    /// An `IOException` for a path longer than `PHP_MAXPATHLEN - 2`.
+    #[expect(
+        clippy::trivially_copy_pass_by_ref,
+        reason = "mirrors the upstream PHP instance method"
+    )]
+    pub fn readlink_canonical(&self, path: &[u8]) -> Result<Option<Vec<u8>>, Error> {
+        if !self.exists(&[path])? {
+            return Ok(None);
+        }
+        Ok(fs::realpath(path))
+    }
+
+    /// `appendToFile($filename, $content, $lock)`: creates the directory
+    /// when it is missing, then appends (`FILE_APPEND`, and `LOCK_EX`
+    /// when `lock`). A link is followed.
+    #[expect(
+        clippy::trivially_copy_pass_by_ref,
+        reason = "mirrors the upstream PHP instance method"
+    )]
+    pub fn append_to_file(&self, filename: &[u8], content: &[u8], lock: bool) -> Result<(), Error> {
+        local_only(filename)?;
+        let dir = fs::dirname(filename);
+        if !fs::is_dir(&dir) {
+            self.mkdir(&dir, 0o777)?;
+        }
+        let Boxed { value, warning } = php::file_put_contents_with(filename, content, true, lock);
+        if value.is_none() {
+            return Err(Error::io(
+                with_warning(quoted("Failed to write file \"", filename, "\": "), warning),
+                Some(filename),
+            ));
+        }
+        Ok(())
+    }
+}
+
+/// `chown()`/`chgrp()` of `files`, the entries of a directory first
+/// when `recursive`.
+fn change_owners(
+    files: &[&[u8]],
+    owner: Owner<'_>,
+    recursive: bool,
+    ownership: Ownership,
+) -> Result<(), Error> {
+    for &file in files {
+        local_only(file)?;
+        if recursive && fs::is_dir(file) && !fs::is_link(file) {
+            let entries = filesystem_iterator(file)?;
+            let entries: Vec<&[u8]> = entries.iter().map(Vec::as_slice).collect();
+            change_owners(&entries, owner, true, ownership)?;
+        }
+        let Boxed { value, warning } = change_owner_of(file, owner, ownership)?;
+        if !value {
+            let prefix = if ownership == Ownership::Group {
+                "Failed to chgrp file \""
+            } else {
+                "Failed to chown file \""
+            };
+            return Err(Error::io(
+                with_warning(quoted(prefix, file, "\": "), warning),
+                Some(file),
+            ));
+        }
+    }
+    Ok(())
+}
+
+/// `chown()`/`chgrp()` of one file, `lchown()`/`lchgrp()` for a link.
+#[cfg(unix)]
+#[expect(
+    clippy::unnecessary_wraps,
+    reason = "the same signature as on other systems, where it fails"
+)]
+fn change_owner_of(
+    file: &[u8],
+    owner: Owner<'_>,
+    ownership: Ownership,
+) -> Result<Boxed<bool>, Error> {
+    Ok(php::change_owner(file, owner, ownership, fs::is_link(file)))
+}
+
+/// `chown()` and `chgrp()` are not ported off Unix.
+#[cfg(not(unix))]
+fn change_owner_of(_: &[u8], _: Owner<'_>, _: Ownership) -> Result<Boxed<bool>, Error> {
+    Err(Error::new(
+        Class::Unsupported,
+        "chown() and chgrp() are ported on Unix only.",
+    ))
+}
+
+/// `new FilesystemIterator($dir)`: the path names of the entries
+/// (`SKIP_DOTS`), in the order the system lists them; PHP's
+/// `UnexpectedValueException` when the directory cannot be opened.
+fn filesystem_iterator(dir: &[u8]) -> Result<Vec<Vec<u8>>, Error> {
+    let names = fs::read_dir(dir).map_err(|reason| {
+        let mut message = quoted(
+            "FilesystemIterator::__construct(",
+            dir,
+            "): Failed to open directory: ",
+        );
+        message.extend_from_slice(reason.as_bytes());
+        Error::new(Class::Runtime, message)
+    })?;
+    Ok(names
+        .iter()
+        .map(|name| crate::links::join(dir, name))
+        .collect())
+}
+
+/// `bin2hex(random_bytes(4))`.
+fn random_hex() -> Vec<u8> {
+    let mut bytes = [0u8; 4];
+    if getrandom::fill(&mut bytes).is_err() {
+        // no OS randomness: the clock; 'x+' refuses a taken name
+        let nanos = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .map_or(0, |d| d.subsec_nanos());
+        bytes = nanos.to_le_bytes();
+    }
+    bytes
+        .iter()
+        .flat_map(|b| format!("{b:02x}").into_bytes())
+        .collect()
 }
 
 impl Filesystem {
@@ -384,7 +633,7 @@ impl Filesystem {
         let mode = php::fileperms(origin_file).unwrap_or(0) & 0o777 & !php::umask();
         php::chmod(target_file, mode);
         if let Some(mtime) = php::filemtime(origin_file) {
-            php::touch(target_file, mtime);
+            php::touch(target_file, Some((mtime, mtime)));
         }
         let bytes_origin = php::filesize(origin_file).unwrap_or(0);
         if bytes_copied != bytes_origin {

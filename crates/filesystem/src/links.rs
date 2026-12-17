@@ -59,7 +59,7 @@ fn rtrim_separators(path: &[u8]) -> &[u8] {
 }
 
 /// `$dir.DIRECTORY_SEPARATOR.$name`.
-fn join(dir: &[u8], name: &[u8]) -> Vec<u8> {
+pub(crate) fn join(dir: &[u8], name: &[u8]) -> Vec<u8> {
     let mut path = dir.to_vec();
     path.push(std::path::MAIN_SEPARATOR as u8);
     path.extend_from_slice(name);
