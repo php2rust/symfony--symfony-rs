@@ -132,6 +132,7 @@ symfony/sendberry-notifier	v8.1.0	432cd2588734043ceea7ba7eff10bb15a9002268	https
 symfony/sendgrid-mailer	v8.1.7	a0d04df46e6ce07aec5e9533c9a00b846f843c01	https://github.com/symfony/sendgrid-mailer.git
 symfony/serializer	v8.1.13	64876a1e359955e31b7de07d795249e49bc4e7d0	https://github.com/symfony/serializer.git
 symfony/service-contracts	v3.7.3	15e6a07ec2a2c75ceb1b21dd98105ee8456d2257	https://github.com/symfony/service-contracts.git
+symfony/sevenio-notifier	v8.1.10	d9594e8cfecf45e71b4812b0bb772b782de1e66e	https://github.com/symfony/sevenio-notifier.git
 symfony/stopwatch	v8.1.0	21c07b026905d596e8379caeb115d87aa479499d	https://github.com/symfony/stopwatch.git
 symfony/string	v8.1.10	6c6110979c0150393bbb336170e286d51ab4d76c	https://github.com/symfony/string.git
 symfony/sweego-mailer	v8.1.12	0dc21941d8f4c942fc29b731027e2c9bd599f5d0	https://github.com/symfony/sweego-mailer.git

@@ -124,6 +124,7 @@ included, with 0 failed and 3 ignored (December 8, 2026, after
 | [`symfony-ring-central-notifier`](crates/ring-central-notifier/README.md) | `symfony/ring-central-notifier` | the `RingCentral` SMS transport |
 | [`symfony-rocket-chat-notifier`](crates/rocket-chat-notifier/README.md) | `symfony/rocket-chat-notifier` | the `RocketChat` chat transport |
 | [`symfony-sendberry-notifier`](crates/sendberry-notifier/README.md) | `symfony/sendberry-notifier` | the `Sendberry` SMS transport |
+| [`symfony-sevenio-notifier`](crates/sevenio-notifier/README.md) | `symfony/sevenio-notifier` | the `seven.io` SMS transport |
 | [`symfony-workflow`](crates/workflow/README.md) | `symfony/workflow` | Workflows and state machines: `Definition`, `Marking`, arcs with weights, the guard and transition events, transition blockers, `MethodMarkingStore`, `Registry`, the validators, `AuditTrailListener`, the listener attributes, the Graphviz, Mermaid and PlantUML dumpers, `GuardListener` (feature `security`), `TraceableWorkflow`, `ListenerExtractor`, the compiler passes and run-time constructors (feature `dependency-injection`), `WorkflowDataCollector` (feature `data-collector`), `workflow:dump` (feature `console`) |
 | [`symfony-semaphore`](crates/semaphore/README.md) | `symfony/semaphore` | `Key` (limit and weight), `Semaphore` and `SemaphoreFactory`, the Redis store (upstream's Lua scripts over symfony/cache's Redis clients and Predis), `LockStore` (a semaphore made of symfony/lock locks, feature `lock`), `StoreFactory`, `SemaphoreKeyNormalizer` (feature `serializer`) |
 | [`symfony-remote-event`](crates/remote-event/README.md) | `symfony/remote-event` | `RemoteEvent` and its mailer and SMS events, `ConsumerInterface`, `PayloadConverterInterface`, `ConsumeRemoteEventMessage` and `ConsumeRemoteEventHandler` (a bus handler that finds the consumer of the event type in a container) |
@@ -470,6 +471,7 @@ percentage; later changes are authoritative in `parity/`):
 | symfony/sendgrid-mailer | 33 | 33 | 0 | 0 |
 | symfony/serializer | 1,101 | 1,092 | 8 | 1 |
 | symfony/service-contracts | 0 | 0 | 0 | 0 |
+| symfony/sevenio-notifier | 15 | 15 | 0 | 0 |
 | symfony/stopwatch | 33 | 33 | 0 | 0 |
 | symfony/string | 266 | 262 | 1 | 3 |
 | symfony/sweego-mailer | 18 | 18 | 0 | 0 |
@@ -487,7 +489,7 @@ percentage; later changes are authoritative in `parity/`):
 | symfony/webhook | 12 | 12 | 0 | 0 |
 | symfony/workflow | 161 | 161 | 0 | 0 |
 | symfony/yaml | 342 | 341 | 1 | 0 |
-| **Total** | **26,607** | **25,548** | **796** | **263** |
+| **Total** | **26,622** | **25,563** | **796** | **263** |
 
 The packages that moved to their own php2rust repositories keep their test
 manifests there. Snapshot of those manifests, December 10, 2026 (each
