@@ -43,8 +43,9 @@ pub use formatter::{
 };
 pub use identity_translator::IdentityTranslator;
 pub use loader::{
-    ArrayLoader, CsvFileLoader, IniFileLoader, JsonFileLoader, LoaderInterface, MoFileLoader,
-    PhpFileLoader, PoFileLoader, QtFileLoader, XliffFileLoader, YamlFileLoader,
+    ArrayLoader, CsvFileLoader, IcuDatFileLoader, IcuResFileLoader, IniFileLoader, JsonFileLoader,
+    LoaderInterface, MoFileLoader, PhpFileLoader, PoFileLoader, QtFileLoader, XliffFileLoader,
+    YamlFileLoader,
 };
 pub use locale_fallback_provider::LocaleFallbackProvider;
 pub use locale_switcher::LocaleSwitcher;

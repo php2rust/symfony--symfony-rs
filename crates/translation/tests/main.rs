@@ -23,6 +23,8 @@ mod array_converter_test;
 mod catalogue_message_catalogue_test;
 mod csv_file_loader_test;
 mod data_collector_translator_test;
+mod icu_dat_file_loader_test;
+mod icu_res_file_loader_test;
 mod identity_translator_test;
 mod ini_file_loader_test;
 mod intl_formatter_test;

@@ -133,13 +133,13 @@ Tests/Loader/CsvFileLoaderTest.php	CsvFileLoaderTest::testLoadDoesNothingIfEmpty
 Tests/Loader/CsvFileLoaderTest.php	CsvFileLoaderTest::testLoadEdgeCases	ported	crates/translation/tests/csv_file_loader_test.rs::testLoadEdgeCases
 Tests/Loader/CsvFileLoaderTest.php	CsvFileLoaderTest::testLoadNonExistingResource	ported	crates/translation/tests/csv_file_loader_test.rs::testLoadNonExistingResource
 Tests/Loader/CsvFileLoaderTest.php	CsvFileLoaderTest::testLoadNonLocalResource	ported	crates/translation/tests/csv_file_loader_test.rs::testLoadNonLocalResource
-Tests/Loader/IcuDatFileLoaderTest.php	IcuDatFileLoaderTest::testDatEnglishLoad	pending	
-Tests/Loader/IcuDatFileLoaderTest.php	IcuDatFileLoaderTest::testDatFrenchLoad	pending	
-Tests/Loader/IcuDatFileLoaderTest.php	IcuDatFileLoaderTest::testLoadInvalidResource	pending	
-Tests/Loader/IcuDatFileLoaderTest.php	IcuDatFileLoaderTest::testLoadNonExistingResource	pending	
-Tests/Loader/IcuResFileLoaderTest.php	IcuResFileLoaderTest::testLoad	pending	
-Tests/Loader/IcuResFileLoaderTest.php	IcuResFileLoaderTest::testLoadInvalidResource	pending	
-Tests/Loader/IcuResFileLoaderTest.php	IcuResFileLoaderTest::testLoadNonExistingResource	pending	
+Tests/Loader/IcuDatFileLoaderTest.php	IcuDatFileLoaderTest::testDatEnglishLoad	ported	crates/translation/tests/icu_dat_file_loader_test.rs::testDatEnglishLoad
+Tests/Loader/IcuDatFileLoaderTest.php	IcuDatFileLoaderTest::testDatFrenchLoad	ported	crates/translation/tests/icu_dat_file_loader_test.rs::testDatFrenchLoad
+Tests/Loader/IcuDatFileLoaderTest.php	IcuDatFileLoaderTest::testLoadInvalidResource	ported	crates/translation/tests/icu_dat_file_loader_test.rs::testLoadInvalidResource
+Tests/Loader/IcuDatFileLoaderTest.php	IcuDatFileLoaderTest::testLoadNonExistingResource	ported	crates/translation/tests/icu_dat_file_loader_test.rs::testLoadNonExistingResource
+Tests/Loader/IcuResFileLoaderTest.php	IcuResFileLoaderTest::testLoad	ported	crates/translation/tests/icu_res_file_loader_test.rs::testLoad
+Tests/Loader/IcuResFileLoaderTest.php	IcuResFileLoaderTest::testLoadInvalidResource	ported	crates/translation/tests/icu_res_file_loader_test.rs::testLoadInvalidResource
+Tests/Loader/IcuResFileLoaderTest.php	IcuResFileLoaderTest::testLoadNonExistingResource	ported	crates/translation/tests/icu_res_file_loader_test.rs::testLoadNonExistingResource
 Tests/Loader/IniFileLoaderTest.php	IniFileLoaderTest::testLoad	ported	crates/translation/tests/ini_file_loader_test.rs::testLoad
 Tests/Loader/IniFileLoaderTest.php	IniFileLoaderTest::testLoadDoesNothingIfEmpty	ported	crates/translation/tests/ini_file_loader_test.rs::testLoadDoesNothingIfEmpty
 Tests/Loader/IniFileLoaderTest.php	IniFileLoaderTest::testLoadNonExistingResource	ported	crates/translation/tests/ini_file_loader_test.rs::testLoadNonExistingResource
