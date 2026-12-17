@@ -104,6 +104,7 @@ symfony/password-hasher	v8.1.0	6934d16beaa4677f2c4584229fff1b51099dd7af	https://
 symfony/plivo-notifier	v8.1.12	8ff3a11e72ea55e7ccb7e066f5ec7be4597172f3	https://github.com/symfony/plivo-notifier.git
 symfony/postal-mailer	v8.1.12	3bd14de57ab32b068e302a41d6b108a83e6b2246	https://github.com/symfony/postal-mailer.git
 symfony/postmark-mailer	v8.1.12	910d558c21fcfe39bbbfbe84cdaf88e028a4d8a7	https://github.com/symfony/postmark-mailer.git
+symfony/prelude-notifier	v8.1.2	b5421261f7d3f36f92d6f6bd0981190b07e6021e	https://github.com/symfony/prelude-notifier.git
 symfony/process	v8.1.10	08aa69fa0998bb65a089f9e148a2c0f8b391398e	https://github.com/symfony/process.git
 symfony/property-access	v8.1.10	38ce2d539230c1d0e3c42198289c4bae5e931727	https://github.com/symfony/property-access.git
 symfony/property-info	v8.1.10	cb5bfc9fbc9da75fdb1b8860a29d9c4fefb2b924	https://github.com/symfony/property-info.git
