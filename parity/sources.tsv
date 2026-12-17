@@ -5948,11 +5948,12 @@ crates/var-exporter/src/hydrator.rs	symfony/var-exporter	Hydrator.php	e94442cdef
 crates/var-exporter/src/hydrator.rs	symfony/var-exporter	Internal/Hydrator.php	e94442cdefc1df995528d26acb40d25c2d50504d
 crates/var-exporter/src/instantiator.rs	symfony/var-exporter	Instantiator.php	e94442cdefc1df995528d26acb40d25c2d50504d
 crates/var-exporter/src/internal/exporter.rs	symfony/var-exporter	Internal/Exporter.php	e94442cdefc1df995528d26acb40d25c2d50504d
+crates/var-exporter/src/internal/registry.rs	symfony/var-exporter	Internal/Registry.php	e94442cdefc1df995528d26acb40d25c2d50504d
 crates/var-exporter/src/var_exporter.rs	symfony/var-exporter	VarExporter.php	e94442cdefc1df995528d26acb40d25c2d50504d
 crates/var-exporter/tests/deep_clone/deep_clone_test.rs	symfony/var-exporter	Tests/DeepCloneTest.php	e94442cdefc1df995528d26acb40d25c2d50504d
 crates/var-exporter/tests/deep_clone/hydrator_test.rs	symfony/var-exporter	Tests/HydratorTest.php	e94442cdefc1df995528d26acb40d25c2d50504d
 crates/var-exporter/tests/deep_clone/instantiator_test.rs	symfony/var-exporter	Tests/InstantiatorTest.php	e94442cdefc1df995528d26acb40d25c2d50504d
-crates/var-exporter/tests/var_exporter_test.rs	symfony/var-exporter	Tests/VarExporterTest.php	e94442cdefc1df995528d26acb40d25c2d50504d
+crates/var-exporter/tests/deep_clone/var_exporter_test.rs	symfony/var-exporter	Tests/VarExporterTest.php	e94442cdefc1df995528d26acb40d25c2d50504d
 crates/web-link/src/event_listener/add_link_header_listener.rs	symfony/web-link	EventListener/AddLinkHeaderListener.php	87ca04297acf837a1de25d3f6c31b9551235dcbd
 crates/web-link/src/generic_link_provider.rs	symfony/web-link	GenericLinkProvider.php	87ca04297acf837a1de25d3f6c31b9551235dcbd
 crates/web-link/src/http_header_parser.rs	symfony/web-link	HttpHeaderParser.php	87ca04297acf837a1de25d3f6c31b9551235dcbd
