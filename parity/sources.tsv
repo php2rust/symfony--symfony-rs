@@ -3486,6 +3486,10 @@ crates/line-bot-notifier/src/line_bot_transport.rs	symfony/line-bot-notifier	Lin
 crates/line-bot-notifier/src/line_bot_transport_factory.rs	symfony/line-bot-notifier	LineBotTransportFactory.php	fd8b7a589f5c84ccb18d01eb289a29ca841be74c
 crates/line-bot-notifier/tests/line_bot_transport_factory_test.rs	symfony/line-bot-notifier	Tests/LineBotTransportFactoryTest.php	fd8b7a589f5c84ccb18d01eb289a29ca841be74c
 crates/line-bot-notifier/tests/line_bot_transport_test.rs	symfony/line-bot-notifier	Tests/LineBotTransportTest.php	fd8b7a589f5c84ccb18d01eb289a29ca841be74c
+crates/line-notify-notifier/src/line_notify_transport.rs	symfony/line-notify-notifier	LineNotifyTransport.php	70d23e1e64007a940522659e003aadbaebf90166
+crates/line-notify-notifier/src/line_notify_transport_factory.rs	symfony/line-notify-notifier	LineNotifyTransportFactory.php	70d23e1e64007a940522659e003aadbaebf90166
+crates/line-notify-notifier/tests/line_notify_transport_factory_test.rs	symfony/line-notify-notifier	Tests/LineNotifyTransportFactoryTest.php	70d23e1e64007a940522659e003aadbaebf90166
+crates/line-notify-notifier/tests/line_notify_transport_test.rs	symfony/line-notify-notifier	Tests/LineNotifyTransportTest.php	70d23e1e64007a940522659e003aadbaebf90166
 crates/lock/src/exception.rs	symfony/lock	Exception/ExceptionInterface.php	2af660644c6a52d5fbb65b459b55f63c13c37066
 crates/lock/src/exception.rs	symfony/lock	Exception/InvalidArgumentException.php	2af660644c6a52d5fbb65b459b55f63c13c37066
 crates/lock/src/exception.rs	symfony/lock	Exception/InvalidTtlException.php	2af660644c6a52d5fbb65b459b55f63c13c37066
