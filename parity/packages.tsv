@@ -110,6 +110,7 @@ symfony/process	v8.1.10	08aa69fa0998bb65a089f9e148a2c0f8b391398e	https://github.
 symfony/property-access	v8.1.10	38ce2d539230c1d0e3c42198289c4bae5e931727	https://github.com/symfony/property-access.git
 symfony/property-info	v8.1.10	cb5bfc9fbc9da75fdb1b8860a29d9c4fefb2b924	https://github.com/symfony/property-info.git
 symfony/psr-http-message-bridge	v8.1.15	dc389b90bf40d300bfea0298e36cb851f38ee5e5	https://github.com/symfony/psr-http-message-bridge.git
+symfony/pushover-notifier	v8.1.0	f3061100d569572c75602a51f0d973287ff8070c	https://github.com/symfony/pushover-notifier.git
 symfony/rate-limiter	v8.1.12	737874c97a621c546661f060357b96a33d2bf367	https://github.com/symfony/rate-limiter.git
 symfony/redis-messenger	v8.1.15	3320a2604aa187ab491525b3c92444185d6fe2fc	https://github.com/symfony/redis-messenger.git
 symfony/remote-event	v8.1.0	64741d6d76941cc1d28b8d388bab77c5090be0cf	https://github.com/symfony/remote-event.git

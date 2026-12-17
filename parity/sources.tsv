@@ -4594,6 +4594,11 @@ crates/psr-http-message-bridge/tests/functional/controller_test.rs	symfony/psr-h
 crates/psr-http-message-bridge/tests/functional/controller_test.rs	symfony/psr-http-message-bridge	Tests/Fixtures/App/Kernel.php	dc389b90bf40d300bfea0298e36cb851f38ee5e5
 crates/psr-http-message-bridge/tests/functional/controller_test.rs	symfony/psr-http-message-bridge	Tests/Fixtures/App/Controller/PsrRequestController.php	dc389b90bf40d300bfea0298e36cb851f38ee5e5
 crates/psr-http-message-bridge/tests/functional/covert_test.rs	symfony/psr-http-message-bridge	Tests/Functional/CovertTest.php	dc389b90bf40d300bfea0298e36cb851f38ee5e5
+crates/pushover-notifier/src/pushover_options.rs	symfony/pushover-notifier	PushoverOptions.php	f3061100d569572c75602a51f0d973287ff8070c
+crates/pushover-notifier/src/pushover_transport.rs	symfony/pushover-notifier	PushoverTransport.php	f3061100d569572c75602a51f0d973287ff8070c
+crates/pushover-notifier/src/pushover_transport_factory.rs	symfony/pushover-notifier	PushoverTransportFactory.php	f3061100d569572c75602a51f0d973287ff8070c
+crates/pushover-notifier/tests/pushover_transport_factory_test.rs	symfony/pushover-notifier	Tests/PushoverTransportFactoryTest.php	f3061100d569572c75602a51f0d973287ff8070c
+crates/pushover-notifier/tests/pushover_transport_test.rs	symfony/pushover-notifier	Tests/PushoverTransportTest.php	f3061100d569572c75602a51f0d973287ff8070c
 crates/rate-limiter/src/compound_limiter.rs	symfony/rate-limiter	CompoundLimiter.php	737874c97a621c546661f060357b96a33d2bf367
 crates/rate-limiter/src/compound_rate_limiter_factory.rs	symfony/rate-limiter	CompoundRateLimiterFactory.php	737874c97a621c546661f060357b96a33d2bf367
 crates/rate-limiter/src/exception.rs	symfony/rate-limiter	Exception/InvalidIntervalException.php	737874c97a621c546661f060357b96a33d2bf367
