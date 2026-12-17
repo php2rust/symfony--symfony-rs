@@ -42,6 +42,7 @@ symfony/json-path	v8.1.15	a2319855fc504656e4c7999520735f92524359d8	https://githu
 symfony/json-streamer	v8.1.12	20acdd40b0e2f1703b522a045488e9a494c7601d	https://github.com/symfony/json-streamer.git
 symfony/ldap	v8.1.14	8529f30e8728c0f5cca38f8183e95b65f19527db	https://github.com/symfony/ldap.git
 symfony/lock	v8.1.12	2af660644c6a52d5fbb65b459b55f63c13c37066	https://github.com/symfony/lock.git
+symfony/mail-pace-mailer	v8.1.13	79f5ecf28b2a8977122b9a4824a16600a83d32f3	https://github.com/symfony/mail-pace-mailer.git
 symfony/mailer	v8.1.7	8783380ecdafa23d36fc90c5873fd44b635c6e10	https://github.com/symfony/mailer.git
 symfony/messenger	v8.1.12	68de0f2959fbdd2d4318f5523db073651a3075d9	https://github.com/symfony/messenger.git
 symfony/mime	v8.1.10	8d1232052c9cdef170ed9608b3147bca4f61ff69	https://github.com/symfony/mime.git

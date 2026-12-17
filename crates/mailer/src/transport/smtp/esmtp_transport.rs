@@ -476,10 +476,26 @@ impl fmt::Display for EsmtpTransport {
 /// EsmtpTransport` that do not depend on its constructor: the struct
 /// (with field `esmtp`), `Deref` to [`EsmtpTransport`] (the inherited
 /// methods), `Display`, [`TransportInterface`] and `PartialEq` (PHPUnit's
-/// `assertEquals()`: the same DSN string, username and password).
+/// `assertEquals()`: the same DSN string, username and password). With
+/// `, own_send` the subclass implements `TransportInterface` itself (an
+/// overridden `send()`).
 #[macro_export]
 macro_rules! esmtp_subclass {
     ($(#[$meta:meta])* $name:ident) => {
+        $crate::esmtp_subclass!($(#[$meta])* $name, own_send);
+
+        impl $crate::transport::TransportInterface for $name {
+            fn send(
+                &self,
+                message: &$crate::SharedMessage,
+                envelope: ::std::option::Option<&$crate::EnvelopeRef>,
+            ) -> $crate::exception::Result<::std::option::Option<$crate::SentMessage>> {
+                $crate::transport::TransportInterface::send(&self.esmtp, message, envelope)
+            }
+        }
+    };
+    // a subclass that overrides send(): it implements TransportInterface
+    ($(#[$meta:meta])* $name:ident, own_send) => {
         $(#[$meta])*
         #[derive(Debug)]
         pub struct $name {
@@ -505,16 +521,6 @@ macro_rules! esmtp_subclass {
         impl ::std::fmt::Display for $name {
             fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
                 ::std::fmt::Display::fmt(&self.esmtp, f)
-            }
-        }
-
-        impl $crate::transport::TransportInterface for $name {
-            fn send(
-                &self,
-                message: &$crate::SharedMessage,
-                envelope: ::std::option::Option<&$crate::EnvelopeRef>,
-            ) -> $crate::exception::Result<::std::option::Option<$crate::SentMessage>> {
-                $crate::transport::TransportInterface::send(&self.esmtp, message, envelope)
             }
         }
     };
