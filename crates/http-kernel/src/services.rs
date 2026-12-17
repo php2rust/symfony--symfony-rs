@@ -112,6 +112,9 @@ pub const UID_VALUE_RESOLVER: &str =
 /// `Symfony\Component\ErrorHandler\ErrorRenderer\HtmlErrorRenderer`.
 pub const HTML_ERROR_RENDERER: &str =
     "Symfony\\Component\\ErrorHandler\\ErrorRenderer\\HtmlErrorRenderer";
+/// `CliErrorRenderer::class`.
+pub const CLI_ERROR_RENDERER: &str =
+    "Symfony\\Component\\ErrorHandler\\ErrorRenderer\\CliErrorRenderer";
 /// `Symfony\Component\ErrorHandler\ErrorRenderer\ErrorRendererInterface`.
 pub const ERROR_RENDERER_INTERFACE: &str =
     "Symfony\\Component\\ErrorHandler\\ErrorRenderer\\ErrorRendererInterface";
@@ -1754,6 +1757,13 @@ pub fn register_classes(registry: &mut ClassRegistry) {
     }
     add(registry, FILE_LINK_FORMATTER, file_link_formatter);
     add(registry, HTML_ERROR_RENDERER, html_error_renderer);
+    // `new CliErrorRenderer()`.
+    add(registry, CLI_ERROR_RENDERER, |_| {
+        Ok(ErrorRendererObject::value(
+            CLI_ERROR_RENDERER,
+            Arc::new(symfony_error_handler::error_renderer::cli_error_renderer::CliErrorRenderer),
+        ))
+    });
     add_static(
         registry,
         HTML_ERROR_RENDERER,

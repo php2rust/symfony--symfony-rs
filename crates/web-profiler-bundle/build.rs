@@ -10,6 +10,7 @@
     reason = "build script: a panic is a build failure"
 )]
 
+use std::fmt::Write as _;
 use std::path::Path;
 #[expect(
     clippy::disallowed_types,
@@ -134,6 +135,54 @@ fn compile_views() {
         module,
     )
     .unwrap();
+    view_files(dir);
+}
+
+/// Writes `view_files.rs`: `FILES`, each view file (the templates and the
+/// files they read with `source()`) by its path under `resources/views`,
+/// with its bytes, for the views embedded under `vendor://`.
+fn view_files(dir: &Path) {
+    let mut files = Vec::new();
+    collect_files(dir, "", &mut files);
+    files.sort();
+    let root = fs::canonicalize(dir).unwrap();
+    let mut entries = String::new();
+    for name in &files {
+        let path = root.join(name);
+        writeln!(
+            entries,
+            "    ({name:?}, include_bytes!({:?})),",
+            path.to_string_lossy()
+        )
+        .unwrap();
+    }
+    fs::write(
+        Path::new(&env::var("OUT_DIR").unwrap()).join("view_files.rs"),
+        format!("pub(crate) const FILES: &[(&str, &[u8])] = &[\n{entries}];\n"),
+    )
+    .unwrap();
+}
+
+/// The view files under `dir`, by their path after `prefix`.
+fn collect_files(dir: &Path, prefix: &str, out: &mut Vec<String>) {
+    for entry in fs::read_dir(dir).unwrap() {
+        let path = entry.unwrap().path();
+        let file_name = path.file_name().unwrap().to_string_lossy().into_owned();
+        let name = if prefix.is_empty() {
+            file_name
+        } else {
+            format!("{prefix}/{file_name}")
+        };
+        if path.is_dir() {
+            collect_files(&path, &name, out);
+        } else if path.extension().is_some_and(|e| {
+            ["twig", "svg", "js"]
+                .iter()
+                .any(|x| e.eq_ignore_ascii_case(x))
+        }) {
+            out.push(name);
+        }
+    }
 }
 
 /// The files under `dir`, named by their path after `prefix`.

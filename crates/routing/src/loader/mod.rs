@@ -65,7 +65,7 @@ pub use glob_file_loader::GlobFileLoader;
 #[cfg(feature = "config")]
 pub use object_loader::{ObjectLoader, ObjectLoaderSubclass};
 #[cfg(feature = "config")]
-pub use php_file_loader::{PhpFile, PhpFileLoader, Returned, RouteCallable};
+pub use php_file_loader::{PhpFile, PhpFileLoader, Returned, RouteCallable, register_port};
 #[cfg(feature = "attribute")]
 pub use psr4_directory_loader::Psr4DirectoryLoader;
 #[cfg(feature = "yaml")]

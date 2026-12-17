@@ -2,6 +2,7 @@
 //!
 //! Upstream: none
 
+pub mod classes;
 pub mod exception_panel_controller;
 pub mod profiler_controller;
 pub mod router_controller;

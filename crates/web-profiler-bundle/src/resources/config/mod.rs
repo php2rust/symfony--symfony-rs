@@ -5,6 +5,7 @@
 //! Upstream: none
 
 mod profiler;
+pub mod routing;
 mod toolbar;
 
 use symfony_dependency_injection::Result;

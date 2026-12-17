@@ -10,8 +10,8 @@ EventListener/WebDebugToolbarListener.php	WebDebugToolbarListener	167	ported	cra
 Profiler/CodeExtension.php	CodeExtension	203	ported	crates/web-profiler-bundle/src/profiler/code_extension.rs crates/web-profiler-bundle/src/profiler/code_extension/definition.rs
 Profiler/TemplateManager.php	TemplateManager	44	ported	crates/web-profiler-bundle/src/profiler/template_manager.rs
 Resources/config/profiler.php	-	67	ported	crates/web-profiler-bundle/src/resources/config/profiler.rs
-Resources/config/routing/profiler.php	-	39	pending	
-Resources/config/routing/wdt.php	-	9	pending	
+Resources/config/routing/profiler.php	-	39	ported	crates/web-profiler-bundle/src/resources/config/routing/profiler.rs
+Resources/config/routing/wdt.php	-	9	ported	crates/web-profiler-bundle/src/resources/config/routing/wdt.rs
 Resources/config/toolbar.php	-	18	ported	crates/web-profiler-bundle/src/resources/config/toolbar.rs
 Twig/WebProfilerExtension.php	WebProfilerExtension	96	ported	crates/web-profiler-bundle/src/twig/web_profiler_extension.rs crates/web-profiler-bundle/src/twig/web_profiler_extension/definition.rs
-WebProfilerBundle.php	WebProfilerBundle	11	pending	
+WebProfilerBundle.php	WebProfilerBundle	11	ported	crates/web-profiler-bundle/src/web_profiler_bundle.rs

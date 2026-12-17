@@ -17,3 +17,6 @@ pub mod resources;
 pub mod services;
 pub mod twig;
 pub mod views;
+pub mod web_profiler_bundle;
+
+pub use web_profiler_bundle::WebProfilerBundle;

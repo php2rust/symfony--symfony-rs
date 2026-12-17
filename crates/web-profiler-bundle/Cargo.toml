@@ -53,6 +53,8 @@ symfony-twig-bridge = { path = "../twig-bridge" }
 serde_json = "1.0.154"
 
 [dev-dependencies]
+# recorded_classes: the registry of the recorded install.
+symfony-dependency-injection = { path = "../dependency-injection", features = ["vectors"] }
 # phpunit_equals() for assertEquals.
 php-value = { workspace = true, features = ["vectors"] }
 rstest = "0.26.1"
@@ -63,6 +65,14 @@ symfony-security-core = { path = "../security-core" }
 # MailerPanelTest: a MessageDataCollector of logged messages.
 symfony-mailer = { path = "../mailer", features = ["data-collector"] }
 symfony-mime = { path = "../mime" }
+# The functional kernel (WebProfilerBundleKernel): FrameworkBundle's
+# micro kernel and KernelBrowser, the recorded classes, the console
+# bundle, and the crawler of the responses.
+symfony-framework-bundle = { path = "../framework-bundle" }
+symfony-browser-kit = { path = "../browser-kit" }
+symfony-dom-crawler = { path = "../dom-crawler" }
+symfony-console-dependency-injection = { path = "../console-dependency-injection" }
+serde_json = "1.0.154"
 
 [lints]
 workspace = true

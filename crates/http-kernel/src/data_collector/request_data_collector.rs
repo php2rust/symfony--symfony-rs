@@ -84,6 +84,19 @@ pub trait SourceReflector: Send + Sync {
     fn closure(&self, name: &str) -> ClosureSource;
 }
 
+thread_local! {
+    /// The reflection the collectors this thread makes read.
+    static REFLECTOR: std::cell::RefCell<Option<Arc<dyn SourceReflector>>> =
+        const { std::cell::RefCell::new(None) };
+}
+
+/// Sets the reflection the request collectors this thread makes read
+/// (the containers' `data_collector.request`), as a program declares its
+/// classes (`program::declare()`); `None` for none.
+pub fn set_source_reflector(reflector: Option<Arc<dyn SourceReflector>>) {
+    REFLECTOR.with(|r| *r.borrow_mut() = reflector);
+}
+
 /// No reflection: every method exists, at an unknown place.
 struct Unknown;
 
@@ -280,13 +293,18 @@ impl RequestDataCollector {
     pub const CLASS: &'static str =
         "Symfony\\Component\\HttpKernel\\DataCollector\\RequestDataCollector";
 
-    /// `new RequestDataCollector($requestStack)`.
+    /// `new RequestDataCollector($requestStack)`, with this thread's
+    /// reflection ([`set_source_reflector`]).
     pub fn new(request_stack: Option<RequestStack>) -> Self {
         Self {
             base: DataCollector::new(),
             controllers: Vec::new(),
             request_stack,
-            reflector: Arc::new(Unknown),
+            reflector: REFLECTOR.with(|r| {
+                r.borrow()
+                    .clone()
+                    .unwrap_or_else(|| Arc::new(Unknown) as Arc<dyn SourceReflector>)
+            }),
             stateless_check: None,
         }
     }
@@ -1125,6 +1143,91 @@ impl LateDataCollectorInterface for RequestDataCollector {
 impl ProfiledCollector for RequestDataCollector {
     fn class(&self) -> &str {
         Self::CLASS
+    }
+
+    fn template_methods(&self) -> Vec<&'static str> {
+        vec![
+            "getMethod",
+            "getPathInfo",
+            "getRequestRequest",
+            "getRequestQuery",
+            "getRequestFiles",
+            "getRequestHeaders",
+            "getRequestServer",
+            "getRequestCookies",
+            "getRequestAttributes",
+            "getResponseHeaders",
+            "getResponseCookies",
+            "getSessionMetadata",
+            "getSessionAttributes",
+            "getStatelessCheck",
+            "getSessionUsages",
+            "getFlashes",
+            "getContent",
+            "isJsonRequest",
+            "getPrettyJson",
+            "getContentType",
+            "getStatusText",
+            "getStatusCode",
+            "getFormat",
+            "getLocale",
+            "getDotenvVars",
+            "getRoute",
+            "getIdentifier",
+            "getRouteParams",
+            "getController",
+            "getRedirect",
+            "getForwardToken",
+            "getCurlCommand",
+        ]
+    }
+
+    fn call_template_method(
+        &self,
+        name: &str,
+        _arguments: &[Value],
+    ) -> Option<Result<Value, php_value::Thrown>> {
+        use super::parameter_bag_object::ParameterBagObject;
+
+        let bag = ParameterBagObject::value;
+        let string = |s: PhpString| Value::String(s);
+        Some(Ok(match name.to_ascii_lowercase().as_str() {
+            "getmethod" => string(self.get_method()),
+            "getpathinfo" => string(self.get_path_info()),
+            "getrequestrequest" => bag(self.get_request_request()),
+            "getrequestquery" => bag(self.get_request_query()),
+            "getrequestfiles" => bag(self.get_request_files()),
+            "getrequestheaders" => bag(self.get_request_headers()),
+            "getrequestserver" => bag(self.get_request_server()),
+            "getrequestcookies" => bag(self.get_request_cookies()),
+            "getrequestattributes" => bag(self.get_request_attributes()),
+            "getresponseheaders" => bag(self.get_response_headers()),
+            "getresponsecookies" => bag(self.get_response_cookies()),
+            "getsessionmetadata" => self.get_session_metadata(),
+            "getsessionattributes" => self.get_session_attributes(),
+            "getstatelesscheck" => Value::Bool(self.get_stateless_check()),
+            "getsessionusages" => self.get_session_usages(),
+            "getflashes" => self.get_flashes(),
+            "getcontent" => self.get_content(),
+            "isjsonrequest" => Value::Bool(self.is_json_request()),
+            "getprettyjson" => self
+                .get_pretty_json()
+                .map_or(Value::Null, |json| Value::from(json.as_str())),
+            "getcontenttype" => string(self.get_content_type()),
+            "getstatustext" => string(self.get_status_text()),
+            "getstatuscode" => Value::Int(self.get_status_code()),
+            "getformat" => self.get_format(),
+            "getlocale" => string(self.get_locale()),
+            "getdotenvvars" => bag(self.get_dotenv_vars()),
+            "getroute" => string(self.get_route()),
+            "getidentifier" => string(self.get_identifier()),
+            "getrouteparams" => self.get_route_params(),
+            "getcontroller" => self.get_controller(),
+            "getredirect" => self.get_redirect(),
+            "getforwardtoken" => self.get_forward_token().map_or(Value::Null, string),
+            "getcurlcommand" => string(self.get_curl_command()),
+            _ => return None,
+        }))
     }
 
     fn serialize(&self) -> PhpArray {
