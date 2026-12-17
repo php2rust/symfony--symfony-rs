@@ -144,6 +144,7 @@ symfony/smsapi-notifier	v8.1.0	fe8f448e586884cdcee39d34a9d441b155495e45	https://
 symfony/smsbox-notifier	v8.1.0	94c87bad417a2879ec8bd81c977f32c93e6dd149	https://github.com/symfony/smsbox-notifier.git
 symfony/smsc-notifier	v8.1.0	68a887316d839785563b44153138b3e7125e6646	https://github.com/symfony/smsc-notifier.git
 symfony/smsense-notifier	v8.1.15	b35f344df9ac89ce08f684800eba7838a7aa6641	https://github.com/symfony/smsense-notifier.git
+symfony/smsmode-notifier	v8.1.0	3ed1e97bf5bfe48a88105f8497738e17486ea897	https://github.com/symfony/smsmode-notifier.git
 symfony/stopwatch	v8.1.0	21c07b026905d596e8379caeb115d87aa479499d	https://github.com/symfony/stopwatch.git
 symfony/string	v8.1.10	6c6110979c0150393bbb336170e286d51ab4d76c	https://github.com/symfony/string.git
 symfony/sweego-mailer	v8.1.12	0dc21941d8f4c942fc29b731027e2c9bd599f5d0	https://github.com/symfony/sweego-mailer.git
