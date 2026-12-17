@@ -2251,12 +2251,27 @@ impl ContainerBuilder {
     /// builder has one (as after `RegisterEnvVarProcessorsPass`), cached;
     /// `None` without such a processor. The processor (a service) and the
     /// `$getEnv` it is given call the builder back, so it runs with the
-    /// builder parked.
+    /// builder parked. `EnvVarProcessor`'s own prefixes stay with the
+    /// builder's `EnvVarResolver`, which ports it.
     fn get_env_from_processors(&mut self, name: &str, env_name: &str) -> Result<Option<Value>> {
         let Some(shared) = self.shared.as_ref().and_then(std::sync::Weak::upgrade) else {
             return Ok(None);
         };
         if !self.has(crate::container::ENV_VAR_PROCESSORS_LOCATOR) {
+            return Ok(None);
+        }
+        let (prefix, local_name, has_prefix) = match name.find(':') {
+            Some(i) => (&name[..i], &name[i + 1..], true),
+            None => ("string", name, false),
+        };
+        // The core prefixes are `EnvVarProcessor`'s, which the builder's
+        // `EnvVarResolver` is (with the kernel's `$_ENV`/`$_SERVER` for a
+        // booted kernel): only another processor's prefix goes to its
+        // service.
+        if crate::env_var_processor::PROVIDED_TYPES
+            .iter()
+            .any(|(core, _)| *core == prefix)
+        {
             return Ok(None);
         }
         let processors = self
@@ -2265,10 +2280,6 @@ impl ContainerBuilder {
                 InvalidBehavior::Exception,
             )?
             .unwrap_or_default();
-        let (prefix, local_name, has_prefix) = match name.find(':') {
-            Some(i) => (&name[..i], &name[i + 1..], true),
-            None => ("string", name, false),
-        };
         let Some(processor) = self.parked(|| env::locator_processor(&processors, prefix))? else {
             return Ok(None);
         };
@@ -2937,53 +2948,19 @@ impl crate::container_interface::ContainerInterface for std::sync::Mutex<Contain
     /// is not created yet can be replaced (as `KernelTestCase` tests do
     /// with `self::getContainer()->set()`); a private one cannot.
     fn set(&self, id: &str, service: Option<Value>) -> Result<()> {
-        let mut builder = lock(self);
-        if builder.compiled
-            && let Some(definition) = builder.definitions.get(id)
-            && !definition.is_synthetic()
-        {
-            if !definition.is_public() {
-                return Err(Error::invalid_argument(if service.is_none() {
-                    format!("The \"{id}\" service is private, you cannot unset it.")
-                } else {
-                    format!("The \"{id}\" service is private, you cannot replace it.")
-                }));
-            }
-            if builder.services.contains_key(id) {
-                return Err(Error::invalid_argument(format!(
-                    "The \"{id}\" service is already initialized, you cannot replace it."
-                )));
-            }
-            match service {
-                None => {
-                    builder.services.remove(id);
-                }
-                Some(service) => {
-                    builder.services.insert(id, service);
-                }
-            }
-            return Ok(());
-        }
-        if builder.compiled && builder.removed_ids.contains_key(id) {
-            return Err(Error::invalid_argument(if service.is_none() {
-                format!("The \"{id}\" service is private, you cannot unset it.")
-            } else {
-                format!("The \"{id}\" service is private, you cannot replace it.")
-            }));
-        }
-        builder.set(id, service)
+        with_builder(self, |builder| set_on_compiled(builder, id, service))
     }
 
     fn get(&self, id: &str, invalid_behavior: InvalidBehavior) -> Result<Option<Value>> {
-        lock(self).get(id, invalid_behavior)
+        with_builder(self, |builder| builder.get(id, invalid_behavior))
     }
 
     fn has(&self, id: &str) -> bool {
-        lock(self).has(id)
+        with_builder(self, |builder| builder.has(id))
     }
 
     fn initialized(&self, id: &str) -> bool {
-        lock(self).initialized(id)
+        with_builder(self, |builder| builder.initialized(id))
     }
 
     /// The dumped container resolves `%env()%` parameters when they are
@@ -2991,22 +2968,23 @@ impl crate::container_interface::ContainerInterface for std::sync::Mutex<Contain
     /// `container.env_var_processors_locator` processors), so the env
     /// placeholders `compile(false)` keeps are resolved here.
     fn get_parameter(&self, name: &str) -> Result<Value> {
-        let value = lock(self).get_parameter(name)?;
+        let value = with_builder(self, |builder| builder.get_parameter(name))?;
         for env in env::used_envs(self, &value)? {
             env::get_env(self, &env)?;
         }
-        let mut builder = lock(self);
-        let escaped = builder.parameter_bag.escape_value(&value);
-        let resolved = builder.resolve_env_placeholders(escaped, &EnvFormat::Resolve, None)?;
-        Ok(builder.parameter_bag.unescape_value(&resolved))
+        with_builder(self, |builder| {
+            let escaped = builder.parameter_bag.escape_value(&value);
+            let resolved = builder.resolve_env_placeholders(escaped, &EnvFormat::Resolve, None)?;
+            Ok(builder.parameter_bag.unescape_value(&resolved))
+        })
     }
 
     fn has_parameter(&self, name: &str) -> bool {
-        lock(self).has_parameter(name)
+        with_builder(self, |builder| builder.has_parameter(name))
     }
 
     fn set_parameter(&self, name: &str, value: Value) -> Result<()> {
-        lock(self).set_parameter(name, value)
+        with_builder(self, |builder| builder.set_parameter(name, value))
     }
 
     fn as_container(&self) -> Option<&dyn crate::container_interface::ContainerProtected> {
@@ -3019,63 +2997,104 @@ impl crate::container_interface::ContainerInterface for std::sync::Mutex<Contain
 /// the lock held, so it must not call the builder back.
 impl crate::container_interface::ContainerProtected for std::sync::Mutex<ContainerBuilder> {
     fn to_value(&self) -> Value {
-        lock(self).this.clone().unwrap_or_default()
+        with_builder(self, |builder| builder.this.clone().unwrap_or_default())
     }
 
     fn has_private(&self, id: &str) -> bool {
-        lock(self).privates.contains_key(id)
+        with_builder(self, |builder| builder.privates.contains_key(id))
     }
 
     fn set_private(&self, id: &str, service: Option<Value>) {
-        let mut builder = lock(self);
-        match service {
+        with_builder(self, |builder| match service {
             Some(service) if !matches!(service, Value::Null) => {
                 builder.privates.insert(id, service);
             }
             _ => {
                 builder.privates.remove(id);
             }
-        }
+        });
     }
 
     fn set_factory(&self, id: &str, factory: Value) {
-        lock(self).factories.insert(id, factory);
+        with_builder(self, |builder| builder.factories.insert(id, factory));
     }
 
     fn reset(&self) {
-        lock(self).reset();
+        with_builder(self, ContainerBuilder::reset);
     }
 
     fn compile(&self) -> Result<()> {
-        lock(self).compile(false)
+        with_builder(self, |builder| builder.compile(false))
     }
 
     fn is_compiled(&self) -> bool {
-        lock(self).is_compiled()
+        with_builder(self, |builder| builder.is_compiled())
     }
 
     fn get_service_ids(&self) -> Vec<String> {
-        lock(self).get_service_ids()
+        with_builder(self, |builder| builder.get_service_ids())
     }
 
     fn get_removed_ids(&self) -> Vec<String> {
-        lock(self)
-            .get_removed_ids()
-            .iter()
-            .map(|(id, _)| id.to_owned())
-            .collect()
+        with_builder(self, |builder| {
+            builder
+                .get_removed_ids()
+                .iter()
+                .map(|(id, _)| id.to_owned())
+                .collect()
+        })
     }
 
     fn find_service_id(&self, service: &Value) -> Option<String> {
-        let builder = lock(self);
         let search = |map: &IdMap<Value>| {
             map.iter()
                 .find(|(_, v)| v.identical(service))
                 .map(|(id, _)| id.to_owned())
                 .filter(|id| !crate::container::is_falsy_id(id))
         };
-        search(&builder.services).or_else(|| search(&builder.privates))
+        with_builder(self, |builder| {
+            search(&builder.services).or_else(|| search(&builder.privates))
+        })
     }
+}
+
+/// `Container::set()` on a compiled builder (see the `ContainerInterface`
+/// implementation of the shared builder).
+fn set_on_compiled(builder: &mut ContainerBuilder, id: &str, service: Option<Value>) -> Result<()> {
+    if builder.compiled
+        && let Some(definition) = builder.definitions.get(id)
+        && !definition.is_synthetic()
+    {
+        if !definition.is_public() {
+            return Err(Error::invalid_argument(if service.is_none() {
+                format!("The \"{id}\" service is private, you cannot unset it.")
+            } else {
+                format!("The \"{id}\" service is private, you cannot replace it.")
+            }));
+        }
+        if builder.services.contains_key(id) {
+            return Err(Error::invalid_argument(format!(
+                "The \"{id}\" service is already initialized, you cannot replace it."
+            )));
+        }
+        match service {
+            None => {
+                builder.services.remove(id);
+            }
+            Some(service) => {
+                builder.services.insert(id, service);
+            }
+        }
+        return Ok(());
+    }
+    if builder.compiled && builder.removed_ids.contains_key(id) {
+        return Err(Error::invalid_argument(if service.is_none() {
+            format!("The \"{id}\" service is private, you cannot unset it.")
+        } else {
+            format!("The \"{id}\" service is private, you cannot replace it.")
+        }));
+    }
+    builder.set(id, service)
 }
 
 /// The container a `Container` object value is: a dumped `Container`, or
@@ -3090,6 +3109,19 @@ pub fn container_of(
     }
     lazy::shared_builder(value)
         .map(|b| b as Arc<dyn crate::container_interface::ContainerProtected>)
+}
+
+/// `f` on the shared builder: the one parked on this thread while it runs
+/// user code (a factory, or an env var processor, which may call the
+/// container back), else the builder locked.
+pub(super) fn with_builder<R>(
+    builder: &std::sync::Mutex<ContainerBuilder>,
+    f: impl FnOnce(&mut ContainerBuilder) -> R,
+) -> R {
+    match park::with_parked(builder, f) {
+        Ok(result) => result,
+        Err(f) => f(&mut lock(builder)),
+    }
 }
 
 fn lock<T>(builder: &std::sync::Mutex<T>) -> std::sync::MutexGuard<'_, T> {

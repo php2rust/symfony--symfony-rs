@@ -15,7 +15,7 @@ use std::sync::{Arc, Mutex};
 
 use php_value::Value;
 
-use super::{ContainerBuilder, EnvFormat, lock};
+use super::{ContainerBuilder, EnvFormat, with_builder};
 use crate::container::{ENV_VAR_PROCESSORS_LOCATOR, EnvProcessor, EnvProcessorObject};
 use crate::container_interface::{ContainerInterface, InvalidBehavior};
 use crate::exception::{Error, Result};
@@ -33,30 +33,36 @@ fn undefined_method(class: &str, method: &str) -> Error {
 /// The env vars whose placeholders `value` holds, as the builder's
 /// `resolveEnvPlaceholders()` finds them.
 pub(super) fn used_envs(builder: &Mutex<ContainerBuilder>, value: &Value) -> Result<Vec<String>> {
-    let mut builder = lock(builder);
-    let escaped = builder.parameter_bag.escape_value(value);
-    let mut used = Vec::new();
-    builder.resolve_env_placeholders(escaped, &EnvFormat::Placeholder, Some(&mut used))?;
-    Ok(used)
+    with_builder(builder, |builder| {
+        let escaped = builder.parameter_bag.escape_value(value);
+        let mut used = Vec::new();
+        builder.resolve_env_placeholders(escaped, &EnvFormat::Placeholder, Some(&mut used))?;
+        Ok(used)
+    })
 }
 
 /// `getEnv($name)` through the env var processors, cached in the
 /// builder's env cache.
 pub(super) fn get_env(builder: &Mutex<ContainerBuilder>, name: &str) -> Result<Value> {
     let env_name = format!("env({name})");
-    let this = {
-        let guard = lock(builder);
+    let this = with_builder(builder, |guard| {
         if let Some(cached) = guard.env_cache.get(name) {
-            return Ok(cached.clone());
+            return Err(Ok(cached.clone()));
         }
         if guard.resolving.contains(&env_name) {
-            return Err(Error::parameter_circular_reference(guard.resolving.clone()));
+            return Err(Err(Error::parameter_circular_reference(
+                guard.resolving.clone(),
+            )));
         }
-        guard.shared.as_ref().and_then(std::sync::Weak::upgrade)
+        Ok(guard.shared.as_ref().and_then(std::sync::Weak::upgrade))
+    });
+    let this = match this {
+        Ok(this) => this,
+        Err(done) => return done,
     };
     let Some(this) = this else {
         // A builder no kernel shares: its own `getEnv()` reads the env.
-        return lock(builder).get_env(name);
+        return with_builder(builder, |builder| builder.get_env(name));
     };
 
     let (mut prefix, local_name, has_prefix) = match name.find(':') {
@@ -72,11 +78,13 @@ pub(super) fn get_env(builder: &Mutex<ContainerBuilder>, name: &str) -> Result<V
         prefix = "";
     }
 
-    lock(builder).resolving.push(env_name.clone());
+    with_builder(builder, |builder| builder.resolving.push(env_name.clone()));
     let result = processor.get_env(prefix, local_name, &|n: &str| get_env(builder, n));
-    lock(builder).unresolve(&env_name);
+    with_builder(builder, |builder| builder.unresolve(&env_name));
     let value = result?;
-    lock(builder).env_cache.insert(name, value.clone());
+    with_builder(builder, |builder| {
+        builder.env_cache.insert(name, value.clone())
+    });
     Ok(value)
 }
 
