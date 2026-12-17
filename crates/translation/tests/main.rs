@@ -12,9 +12,12 @@
 )]
 
 mod common;
+mod data_collector;
 
 mod dependency_injection;
 mod dumper;
+mod exception;
+mod provider;
 
 mod array_converter_test;
 mod catalogue_message_catalogue_test;
@@ -25,6 +28,7 @@ mod ini_file_loader_test;
 mod json_file_loader_test;
 mod locale_fallback_provider_test;
 mod locale_switcher_test;
+mod logging_translator_test;
 mod merge_operation_test;
 mod message_catalogue_test;
 mod message_formatter_test;
@@ -37,8 +41,11 @@ mod recorded_catalogue;
 mod recorded_qt;
 mod recorded_translator;
 mod recorded_xliff;
+mod static_message_test;
 mod target_operation_test;
+mod translatable_test;
 mod translation_writer_test;
+mod translator_bag_test;
 mod translator_cache_test;
 mod translator_test;
 mod xliff_file_loader_test;

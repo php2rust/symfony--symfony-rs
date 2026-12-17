@@ -19,6 +19,10 @@ use symfony_translation_contracts::TranslatorInterface;
 use crate::exception::Class;
 use crate::identity_translator::IdentityTranslator;
 
+/// `class_exists(\MessageFormatter::class)`: PHP's intl `MessageFormatter`,
+/// which this port does not have yet.
+pub const MESSAGE_FORMATTER_EXISTS: bool = false;
+
 /// `MessageFormatterInterface`.
 pub trait MessageFormatterInterface: Send + Sync {
     /// `format($message, $locale, $parameters)`.

@@ -11,6 +11,8 @@
 pub mod catalogue;
 #[cfg(feature = "console")]
 pub mod command;
+#[cfg(feature = "data-collector")]
+pub mod data_collector;
 pub mod data_collector_translator;
 #[cfg(feature = "dependency-injection")]
 pub mod dependency_injection;
@@ -22,11 +24,15 @@ pub mod identity_translator;
 pub mod loader;
 pub mod locale_fallback_provider;
 pub mod locale_switcher;
+pub mod logging_translator;
 pub mod message_catalogue;
 pub mod php;
+pub mod provider;
 pub mod reader;
+pub mod static_message;
 pub mod translatable_message;
 pub mod translator;
+pub mod translator_bag;
 pub mod util;
 pub mod writer;
 
