@@ -34,6 +34,7 @@ symfony/dom-crawler	v8.1.5	94f70e1b2e5b7b8f8618871fd9eaad3e39e9f03d	https://gith
 symfony/dotenv	v8.1.6	4ea87b35c75f7052309ec9735c0eb5c1fd7d2182	https://github.com/symfony/dotenv.git
 symfony/engagespot-notifier	v8.1.12	b202429abe9f12985e45aabdbe22347a6ecf5419	https://github.com/symfony/engagespot-notifier.git
 symfony/error-handler	v8.1.10	84c6d73f990ae22dbd45625c056d7ff99ca6810d	https://github.com/symfony/error-handler.git
+symfony/esendex-notifier	v8.1.0	798e44d93c6a373c5915911594552cc7bf64b02d	https://github.com/symfony/esendex-notifier.git
 symfony/event-dispatcher	v8.1.5	7458da64220376b2e0dc2d8451bf43382c1ad297	https://github.com/symfony/event-dispatcher.git
 symfony/event-dispatcher-contracts	v3.7.1	c7de7a00ffb67842132da02ea92988a39ccd9f4e	https://github.com/symfony/event-dispatcher-contracts.git
 symfony/expression-language	v8.1.9	9c2729bca940d84938dc0b435d037e4844f237c9	https://github.com/symfony/expression-language.git
