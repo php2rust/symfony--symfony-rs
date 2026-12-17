@@ -109,12 +109,12 @@ Tests/ProxyHelperTest.php	ProxyHelperTest::testNullStandaloneReturnType	n/a: che
 Tests/ProxyHelperTest.php	ProxyHelperTest::testPropertyHooks	n/a: checks the PHP source that ProxyHelper generates; a Rust program defines no class at run time (PLAN.md decision 17; owner, December 17)	
 Tests/VarExporterTest.php	TestClass::testMethod	n/a: a method of the fixture class TestClass in VarExporterTest.php, not a test (PHPUnit runs only TestCase classes)	
 Tests/VarExporterTest.php	TestClass::testStaticMethod	n/a: a method of the fixture class TestClass in VarExporterTest.php, not a test (PHPUnit runs only TestCase classes)	
-Tests/VarExporterTest.php	VarExporterTest::testBcMathNumber	pending	
-Tests/VarExporterTest.php	VarExporterTest::testExport	pending	15 of its cases in var_exporter_test.rs export_matches_the_upstream_fixtures; the others need dates, ArrayObject, SplObjectStorage, Serializable, exceptions, hard references or closures
-Tests/VarExporterTest.php	VarExporterTest::testFailingSerialization	pending	
-Tests/VarExporterTest.php	VarExporterTest::testFlatArrayIndent	ported	crates/var-exporter/tests/var_exporter_test.rs::testFlatArrayIndent
-Tests/VarExporterTest.php	VarExporterTest::testHashContext	pending	
-Tests/VarExporterTest.php	VarExporterTest::testLoadingLegacyExportedCodeThrows	pending	
-Tests/VarExporterTest.php	VarExporterTest::testPhpIncompleteClassesAreForbidden	pending	
-Tests/VarExporterTest.php	VarExporterTest::testSleepListingUninitializedTypedPropertyEmitsNoNotice	pending	
-Tests/VarExporterTest.php	VarExporterTest::testUnicodeDirectionality	ported	crates/var-exporter/tests/var_exporter_test.rs::testUnicodeDirectionality
+Tests/VarExporterTest.php	VarExporterTest::testBcMathNumber	ported	crates/var-exporter/tests/deep_clone/var_exporter_test.rs::testBcMathNumber
+Tests/VarExporterTest.php	VarExporterTest::testExport	ported	crates/var-exporter/tests/deep_clone/var_exporter_test.rs::testExport
+Tests/VarExporterTest.php	VarExporterTest::testFailingSerialization	ported	crates/var-exporter/tests/deep_clone/var_exporter_test.rs::testFailingSerialization
+Tests/VarExporterTest.php	VarExporterTest::testFlatArrayIndent	ported	crates/var-exporter/tests/deep_clone/var_exporter_test.rs::testFlatArrayIndent
+Tests/VarExporterTest.php	VarExporterTest::testHashContext	n/a: HashContext (hash_init()) is no object in php-value: no Rust code keeps an incremental hash as a PHP value, so none is exported	
+Tests/VarExporterTest.php	VarExporterTest::testLoadingLegacyExportedCodeThrows	ported	crates/var-exporter/tests/deep_clone/var_exporter_test.rs::testLoadingLegacyExportedCodeThrows
+Tests/VarExporterTest.php	VarExporterTest::testPhpIncompleteClassesAreForbidden	ported	crates/var-exporter/tests/deep_clone/var_exporter_test.rs::testPhpIncompleteClassesAreForbidden
+Tests/VarExporterTest.php	VarExporterTest::testSleepListingUninitializedTypedPropertyEmitsNoNotice	ported	crates/var-exporter/tests/deep_clone/var_exporter_test.rs::testSleepListingUninitializedTypedPropertyEmitsNoNotice
+Tests/VarExporterTest.php	VarExporterTest::testUnicodeDirectionality	ported	crates/var-exporter/tests/deep_clone/var_exporter_test.rs::testUnicodeDirectionality

@@ -3,7 +3,8 @@
 //! (`__serialize()` / `__unserialize()` of their `date`, `timezone_type`
 //! and `timezone`), `ArrayObject` and `ArrayIterator` (`[flags, storage,
 //! members]`), `SplObjectStorage` (`[[object, info, ...], members]`) and
-//! the exceptions and errors ([`crate::throwable`]).
+//! the exceptions and errors ([`crate::throwable`]), and `BcMath\Number`
+//! (`['value' => <its string form>]`).
 //!
 //! The SPL objects are made empty first and filled by `__unserialize()`,
 //! so they can hold themselves; the dates hold no object and are built in
@@ -15,6 +16,7 @@ use std::sync::{Arc, LazyLock};
 
 use php_date::object::DateTime;
 use php_date::{DateTimeImmutable, DateTimeZone};
+use php_value::bcmath::BcNumber;
 use php_value::object::{ArrayIterator, ArrayObject};
 use php_value::spl::SplObjectStorage;
 use php_value::value::{Object, new_object};
@@ -34,6 +36,7 @@ pub(crate) fn hooks(class: &str) -> Option<Hooks> {
         "arrayobject" => Hooks::Mutable(array_like(true)),
         "arrayiterator" => Hooks::Mutable(array_like(false)),
         "splobjectstorage" => Hooks::Mutable(object_storage()),
+        "bcmath\\number" => Hooks::Built(number_describe(), number_build()),
         _ => Hooks::Mutable(throwable::class_hooks(class)?),
     })
 }
@@ -83,6 +86,30 @@ fn date_build(class: String) -> Build {
     })
 }
 
+/// `BcMath\Number::__serialize()`: its string form under `value`.
+fn number_describe() -> Describe {
+    Arc::new(|object: &Object| {
+        let number = object.downcast_ref::<BcNumber>()?;
+        let mut data = PhpArray::new();
+        data.insert("value", Value::String(number.to_php_string()));
+        Some(State::Unserialize(data))
+    })
+}
+
+fn number_build() -> Build {
+    Arc::new(|restored: Restored| {
+        let Restored::Unserialize(data) = restored else {
+            return Err(argument_error(BcNumber::CLASS));
+        };
+        match data.get(&Key::from("value")) {
+            Some(Value::String(text)) => BcNumber::parse(text.as_bytes()),
+            _ => None,
+        }
+        .map(new_object)
+        .ok_or_else(|| argument_error(BcNumber::CLASS))
+    })
+}
+
 fn not_writable(object: &Object) -> Error {
     Error(format!(
         "Cannot create dynamic property {}::$",
@@ -99,7 +126,7 @@ fn magic(object: &Object) -> Option<PhpArray> {
 }
 
 /// `ArrayObject` (`is_object`) and `ArrayIterator`: `[flags, storage,
-/// members]` (and the iterator class for `ArrayObject`).
+/// members, iterator class]`.
 fn array_like(is_object: bool) -> MutableClass {
     static OBJECT: LazyLock<MutableClass> = LazyLock::new(|| array_like_hooks(true));
     static ITERATOR: LazyLock<MutableClass> = LazyLock::new(|| array_like_hooks(false));
@@ -112,14 +139,7 @@ fn array_like(is_object: bool) -> MutableClass {
 
 fn array_like_hooks(is_object: bool) -> MutableClass {
     MutableClass {
-        describe: Arc::new(move |object: &Object| {
-            let mut data = magic(object)?;
-            if !is_object {
-                // ArrayIterator has no iterator class
-                data.remove(&Key::Int(3));
-            }
-            Some(State::Unserialize(data))
-        }),
+        describe: Arc::new(|object: &Object| magic(object).map(State::Unserialize)),
         instantiate: Arc::new(move || {
             Ok(if is_object {
                 new_object(ArrayObject::new(PhpArray::new()))

@@ -162,10 +162,13 @@ impl Throwable {
                     .read()
                     .unwrap_or_else(PoisonError::into_inner)
                     .iter()
+                    // The trace is always kept: PHP fills it when the object
+                    // is made, so the empty one is no default
                     .filter(|(name, value)| {
-                        defaults
-                            .get(name)
-                            .is_none_or(|default| !default.identical(value))
+                        *name == &Key::from("trace")
+                            || defaults
+                                .get(name)
+                                .is_none_or(|default| !default.identical(value))
                     })
                     .map(|(name, value)| {
                         let scope = if defaults.get(name).is_some() {
@@ -176,9 +179,10 @@ impl Throwable {
                         Property::new(scope, name.clone(), value.clone())
                     })
                     .collect();
+                // Exception::__wakeup() and Error::__wakeup()
                 Some(State::Properties {
                     properties,
-                    wakeup: false,
+                    wakeup: true,
                 })
             }),
             instantiate: Arc::new(move || {
@@ -194,7 +198,7 @@ impl Throwable {
                 throwable.set_key(name.clone(), value);
                 Ok(())
             }),
-            wakeup: None,
+            wakeup: Some(Arc::new(|_: &Object| Ok(()))),
             unserialize: None,
         })
     }
