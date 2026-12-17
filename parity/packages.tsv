@@ -155,6 +155,7 @@ symfony/telnyx-notifier	v8.1.0	5e813bbea1a115db5deb63fea3074588985cb9e1	https://
 symfony/termii-notifier	v8.1.0	dbf1412967300e49381376b1bc7044d222878e18	https://github.com/symfony/termii-notifier.git
 symfony/translation	v8.1.5	d9e1caba0d6b6f9a26710af8a2f88d37f001215a	https://github.com/symfony/translation.git
 symfony/translation-contracts	v3.7.1	ccb206b98faccc511ebae8e5fad50f2dc0b30621	https://github.com/symfony/translation-contracts.git
+symfony/turbo-sms-notifier	v8.1.0	23d8ea3ee49d510dadd190a82e84539637cd350a	https://github.com/symfony/turbo-sms-notifier.git
 symfony/twig-bridge	v8.1.10	934f61e24587a2028ea920b651257faf293ccb11	https://github.com/symfony/twig-bridge.git
 symfony/twig-bundle	v8.1.9	127b678d3c8afc3639eea44a212d7db565a45509	https://github.com/symfony/twig-bundle.git
 symfony/type-info	v8.1.10	2083d4516f9041b8ac550d9029afb08fcf09d0ad	https://github.com/symfony/type-info.git

@@ -7942,6 +7942,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "symfony-turbo-sms-notifier"
+version = "0.1.0"
+dependencies = [
+ "php2rust-value",
+ "rstest",
+ "symfony-event-dispatcher-contracts",
+ "symfony-http-client",
+ "symfony-notifier",
+]
+
+[[package]]
 name = "symfony-twig-bridge"
 version = "0.1.0"
 dependencies = [
