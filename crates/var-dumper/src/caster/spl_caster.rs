@@ -1,7 +1,12 @@
-//! Port of Symfony\Component\VarDumper\Caster\SplCaster.php: casts SPL classes (`ArrayObject`, `ArrayIterator`,
-//! `SplDoublyLinkedList`, `SplFileInfo`, `SplFileObject`,
-//! `SplObjectStorage`, `WeakMap`, `WeakReference`, outer iterators and
-//! heaps) to arrays, through their PHP methods.
+//! Port of Symfony\Component\VarDumper\Caster\SplCaster.php: casts SPL
+//! classes (`ArrayObject`, `ArrayIterator`, `SplDoublyLinkedList`,
+//! `SplFileInfo`, `SplFileObject`, `SplObjectStorage`, `WeakMap`,
+//! `WeakReference`, outer iterators and heaps) to arrays, through their
+//! PHP methods.
+//!
+//! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
+//!
+//! Upstream: symfony/var-dumper Caster/SplCaster.php
 
 use php_date::{DateTimeImmutable, date_default_timezone_get};
 use php_value::ops::to_int;
