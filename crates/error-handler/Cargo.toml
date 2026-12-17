@@ -22,6 +22,8 @@ symfony-console = { package = "php2rust-symfony-console", path = "../console" }
 php-pcre = { workspace = true }
 # `date('m-d')` for the ghost.
 php-date = { workspace = true }
+# var-dumper's `CliDumper` takes `FileLinkFormatter` once installed.
+symfony-var-dumper = { path = "../var-dumper" }
 
 [dev-dependencies]
 php-value = { workspace = true, features = ["vectors"] }

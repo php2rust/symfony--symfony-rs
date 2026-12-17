@@ -6,6 +6,7 @@
 
 pub mod file_link_formatter;
 pub mod html_error_renderer;
+pub mod var_dumper;
 mod views;
 
 use crate::Error;

@@ -198,7 +198,7 @@ Tests/Dumper/CliDumperTest.php	CliDumperTest::testColorsOnTerminalWhenDumpingToP
 Tests/Dumper/CliDumperTest.php	CliDumperTest::testDumpArrayWithColor	ported	crates/var-dumper/tests/cli_dumper_test.rs::testDumpArrayWithColor
 Tests/Dumper/CliDumperTest.php	CliDumperTest::testDumpWithCommaFlag	ported	crates/var-dumper/tests/cli_dumper_test.rs::testDumpWithCommaFlag
 Tests/Dumper/CliDumperTest.php	CliDumperTest::testDumpWithCommaFlagsAndExceptionCodeExcerpt	ported	crates/var-dumper/tests/cli_dumper_test.rs::testDumpWithCommaFlagsAndExceptionCodeExcerpt
-Tests/Dumper/CliDumperTest.php	CliDumperTest::testFileLinkFormat	pending	
+Tests/Dumper/CliDumperTest.php	CliDumperTest::testFileLinkFormat	ported	crates/error-handler/tests/cli_dumper_file_link_format_test.rs::testFileLinkFormat
 Tests/Dumper/CliDumperTest.php	CliDumperTest::testFlags	n/a: putenv() needs std::env::set_var, which is unsafe in Rust 2024 (unsafe code is forbidden)	
 Tests/Dumper/CliDumperTest.php	CliDumperTest::testGet	n/a: PHP references (&$value) do not exist in php-value	
 Tests/Dumper/CliDumperTest.php	CliDumperTest::testIncompleteClass	ported	crates/var-dumper/tests/cli_dumper_test.rs::testIncompleteClass
