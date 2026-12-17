@@ -881,6 +881,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "doctrine-bridge-containers-fixture"
+version = "0.1.0"
+dependencies = [
+ "php2rust-value",
+ "symfony-dependency-injection",
+ "symfony-di-emitter",
+]
+
+[[package]]
 name = "dunce"
 version = "1.0.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -4318,6 +4327,7 @@ dependencies = [
 name = "symfony-doctrine-bridge"
 version = "0.1.0"
 dependencies = [
+ "doctrine-bridge-containers-fixture",
  "getrandom 0.4.3",
  "php2rust-doctrine-collections",
  "php2rust-doctrine-dbal",

@@ -1,0 +1,19 @@
+[package]
+name = "doctrine-bridge-containers-fixture"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+description = "The containers of the doctrine-bridge ManagerRegistryTest, compiled to Rust at build time by symfony-di-emitter"
+
+[dependencies]
+php-value = { workspace = true }
+symfony-dependency-injection = { path = "../../crates/dependency-injection" }
+
+[build-dependencies]
+php-value = { workspace = true }
+symfony-dependency-injection = { path = "../../crates/dependency-injection" }
+symfony-di-emitter = { path = "../../crates/di-emitter" }
+
+[lints]
+workspace = true
