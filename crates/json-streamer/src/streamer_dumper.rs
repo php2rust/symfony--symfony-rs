@@ -5,10 +5,10 @@
 //! same data model (see the crate README). Without a config cache
 //! factory, a file is written once, when it does not exist. With one
 //! (feature `config`), the file is written when the cache is not fresh,
-//! with its `.meta` files; symfony-config has no
-//! `ReflectionClassResource`, so the classes of the type add no
-//! resource (the classes are compiled in and cannot change while the
-//! program runs).
+//! with its `.meta` files: a `ReflectionClassResource` for each class the
+//! type needs (`getResourceClassNames()`), read from the class table
+//! (the files of the class, its parents, traits and interfaces; the
+//! signature is fixed at build time, PLAN.md decision 17).
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
@@ -19,6 +19,8 @@ use std::sync::Arc;
 use php_value::Thrown;
 use symfony_type_info::Type;
 
+#[cfg(feature = "config")]
+use crate::mapping::Context;
 use crate::mapping::PropertyMetadataLoaderInterface;
 use crate::{Error, Result};
 
@@ -28,9 +30,9 @@ pub type CacheFactory = Arc<dyn symfony_config::ConfigCacheFactoryInterface + Se
 
 /// Dumps generated code to a path.
 pub struct StreamerDumper {
-    #[expect(
-        dead_code,
-        reason = "upstream reads it for the config cache's ReflectionClassResources, which symfony-config does not have"
+    #[cfg_attr(
+        not(feature = "config"),
+        expect(dead_code, reason = "read for the config cache's resources")
     )]
     property_metadata_loader: Arc<dyn PropertyMetadataLoaderInterface>,
     cache_dir: Vec<u8>,
@@ -96,7 +98,11 @@ impl StreamerDumper {
     /// when the directory or the file cannot be written.
     pub fn dump(
         &self,
-        _type: &Type,
+        #[cfg_attr(
+            not(feature = "config"),
+            expect(unused_variables, reason = "read by the config cache")
+        )]
+        r#type: &Type,
         path: &[u8],
         generate_content: impl FnOnce() -> Result<String>,
     ) -> Result<()> {
@@ -108,8 +114,15 @@ impl StreamerDumper {
                 let Some(generate_content) = generate_content.take() else {
                     return Ok(());
                 };
+                let resources = match self.resources(r#type) {
+                    Ok(resources) => resources,
+                    Err(error) => {
+                        failure = Some(error);
+                        return Ok(());
+                    }
+                };
                 match generate_content() {
-                    Ok(content) => cache.write(content.as_bytes(), Some(&[])),
+                    Ok(content) => cache.write(content.as_bytes(), Some(&resources)),
                     Err(error) => {
                         failure = Some(error);
                         Ok(())
@@ -133,5 +146,99 @@ impl StreamerDumper {
             std::fs::write(&file, content).map_err(|e| io_error(path, &e))?;
         }
         Ok(())
+    }
+
+    /// `new ReflectionClassResource(new \ReflectionClass($c))` for each
+    /// of the type's resource classes.
+    #[cfg(feature = "config")]
+    fn resources(
+        &self,
+        r#type: &Type,
+    ) -> Result<Vec<Arc<dyn symfony_config::resource::ResourceInterface>>> {
+        use symfony_config::resource::reflection_class_resource::ReflectionClassResource;
+
+        let mut class_names = Vec::new();
+        self.resource_class_names(r#type, &mut class_names, &Context::new(r#type.clone()))?;
+        Ok(class_names
+            .iter()
+            .map(|class| {
+                Arc::new(ReflectionClassResource::new(&reflected_class(class), &[]))
+                    as Arc<dyn symfony_config::resource::ResourceInterface>
+            })
+            .collect())
+    }
+
+    /// `getResourceClassNames($type, $classNames, $context)`: the classes
+    /// of the object types in `type`, of their properties' types and of
+    /// generic types' variable types, each once, in the order met.
+    #[cfg(feature = "config")]
+    fn resource_class_names(
+        &self,
+        r#type: &Type,
+        class_names: &mut Vec<String>,
+        context: &Context,
+    ) -> Result<()> {
+        use symfony_type_info::ty::Traversal;
+
+        for t in r#type.traverse(Traversal::All) {
+            // `$t instanceof ObjectType`: enum types are object types.
+            if let Some(class_name) = t.get_class_name() {
+                if class_names.iter().any(|c| c == class_name) {
+                    continue;
+                }
+                class_names.push(class_name.to_owned());
+                let properties = self.property_metadata_loader.load(
+                    class_name,
+                    &php_value::PhpArray::new(),
+                    context,
+                )?;
+                for (_, property) in properties.iter() {
+                    self.resource_class_names(property.get_type(), class_names, context)?;
+                }
+            }
+            if let Type::Generic(generic) = &t {
+                for variable_type in generic.get_variable_types() {
+                    self.resource_class_names(variable_type, class_names, context)?;
+                }
+            }
+        }
+        Ok(())
+    }
+}
+
+/// The `\ReflectionClass` of `class` as the class table declares it: the
+/// files of its interfaces, then of the class, its traits and its parents
+/// (`loadFiles()`), and no signature hash (fixed at build time).
+#[cfg(feature = "config")]
+fn reflected_class(
+    class: &str,
+) -> symfony_config::resource::reflection_class_resource::ReflectedClass {
+    use symfony_type_info::class_table;
+
+    let mut files: Vec<Vec<u8>> = Vec::new();
+    let mut push = |name: &str| {
+        if let Some(entry) = class_table::get(name)
+            && let Some(file) = &entry.source.file_name
+        {
+            files.push(file.as_bytes().to_vec());
+        }
+    };
+    if let Some(entry) = class_table::get(class) {
+        for interface in &entry.info.interfaces {
+            push(interface);
+        }
+        let mut current = Some(entry);
+        while let Some(entry) = current {
+            push(&entry.info.name);
+            for used in &entry.source.traits {
+                push(used);
+            }
+            current = entry.info.parent().and_then(class_table::get);
+        }
+    }
+    symfony_config::resource::reflection_class_resource::ReflectedClass {
+        name: class.to_owned(),
+        files,
+        hash: String::new(),
     }
 }
