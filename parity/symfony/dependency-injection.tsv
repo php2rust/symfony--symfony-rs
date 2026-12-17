@@ -726,7 +726,7 @@ Tests/ContainerBuilderTest.php	ContainerBuilderTest::testAddGetCompilerPass	port
 Tests/ContainerBuilderTest.php	ContainerBuilderTest::testAddObjectResource	ported	crates/dependency-injection/tests/container_builder_test.rs::testAddObjectResource
 Tests/ContainerBuilderTest.php	ContainerBuilderTest::testAliases	ported	crates/dependency-injection/tests/container_builder_test.rs::testAliases
 Tests/ContainerBuilderTest.php	ContainerBuilderTest::testAliasesKeepInvalidBehavior	ported	crates/dependency-injection/tests/container_builder_test.rs::testAliasesKeepInvalidBehavior
-Tests/ContainerBuilderTest.php	ContainerBuilderTest::testAlmostCircular	pending	
+Tests/ContainerBuilderTest.php	ContainerBuilderTest::testAlmostCircular	ported	fixtures/php-dumper/tests/almost_circular_test.rs::container_builder_test::testAlmostCircular
 Tests/ContainerBuilderTest.php	ContainerBuilderTest::testArgumentsHaveHigherPriorityThanBindings	ported	crates/dependency-injection/tests/container_builder_test.rs::testArgumentsHaveHigherPriorityThanBindings
 Tests/ContainerBuilderTest.php	ContainerBuilderTest::testAutoAliasing	ported	crates/dependency-injection/tests/container_builder_test.rs::testAutoAliasing
 Tests/ContainerBuilderTest.php	ContainerBuilderTest::testAutowire	ported	crates/dependency-injection/tests/container_builder_test.rs::testAutowire
