@@ -15,6 +15,11 @@
 //!   `mkdir()` (recursive), `readlink()`, `sys_get_temp_dir()`;
 //! - the warning each one gives on failure, which Filesystem appends to
 //!   its messages (`self::$lastError`);
+//! - `touch()`, `file_put_contents()` with `FILE_APPEND`, `fopen()` in
+//!   mode `x+` on the wrappers `tempnam()` meets, `chown()`, `chgrp()`,
+//!   `lchown()` and `lchgrp()` (names looked up in `/etc/passwd` and
+//!   `/etc/group`, as the C library's local files are read),
+//!   `posix_getpwuid()` and `posix_getgrgid()` names;
 //! - `parse_url($url, PHP_URL_SCHEME)`, from Config's recorded corpus
 //!   (`crates/config/tests/data/loaders.json`).
 //!
@@ -543,9 +548,16 @@ pub fn filesize(filename: &[u8]) -> Option<u64> {
     std::fs::metadata(path).ok().map(|m| m.len())
 }
 
-/// `touch($filename, $mtime)`: sets the access and modification times
-/// of an existing file to `mtime` (whole seconds).
+/// `touch($filename, $mtime)`: creates the file if it is missing and
+/// sets its access and modification times to `mtime` (whole seconds).
 pub fn touch(filename: &[u8], mtime: i64) -> Boxed<bool> {
+    touch_times(filename, Some((mtime, mtime)))
+}
+
+/// `touch($filename)` (`None`: the current time) or
+/// `touch($filename, $mtime, $atime)` (`Some((mtime, atime))`): creates
+/// the file if it is missing, then sets its times.
+pub fn touch_times(filename: &[u8], times: Option<(i64, i64)>) -> Boxed<bool> {
     let failed = |reason: String| Boxed {
         value: false,
         warning: Some(format!(
@@ -556,26 +568,288 @@ pub fn touch(filename: &[u8], mtime: i64) -> Boxed<bool> {
     let Some(path) = local_path(filename) else {
         return failed("No such file or directory".into());
     };
-    let time = if mtime >= 0 {
-        std::time::UNIX_EPOCH + std::time::Duration::from_secs(mtime.unsigned_abs())
-    } else {
-        std::time::UNIX_EPOCH - std::time::Duration::from_secs(mtime.unsigned_abs())
-    };
-    let times = std::fs::FileTimes::new()
-        .set_accessed(time)
-        .set_modified(time);
-    let result = std::fs::OpenOptions::new()
+    let file = match std::fs::OpenOptions::new()
         .write(true)
+        .create(true)
+        .truncate(false)
         .open(&path)
         .or_else(|_| std::fs::File::open(&path))
-        .and_then(|file| file.set_times(times));
-    match result {
+    {
+        Ok(file) => file,
+        Err(e) => return failed(reason(&e)),
+    };
+    let now = std::time::SystemTime::now();
+    let (modified, accessed) = times.map_or((now, now), |(mtime, atime)| {
+        (epoch_seconds(mtime), epoch_seconds(atime))
+    });
+    let times = std::fs::FileTimes::new()
+        .set_accessed(accessed)
+        .set_modified(modified);
+    match file.set_times(times) {
+        Ok(()) => Boxed {
+            value: true,
+            warning: None,
+        },
+        Err(e) => Boxed {
+            value: false,
+            warning: Some(format!("touch(): Utime failed: {}", reason(&e))),
+        },
+    }
+}
+
+/// A Unix time stamp in whole seconds as a `SystemTime`.
+fn epoch_seconds(seconds: i64) -> std::time::SystemTime {
+    let span = std::time::Duration::from_secs(seconds.unsigned_abs());
+    if seconds >= 0 {
+        std::time::UNIX_EPOCH + span
+    } else {
+        std::time::UNIX_EPOCH - span
+    }
+}
+
+/// `file_put_contents($filename, $data, FILE_APPEND [| LOCK_EX])`: the
+/// bytes appended, or `None` with PHP's warning. The file is created if
+/// missing (through a dangling symbolic link too, as `open()` does).
+pub fn file_append_contents(filename: &[u8], data: &[u8], lock: bool) -> Boxed<Option<usize>> {
+    let failed = |reason: String| Boxed {
+        value: None,
+        warning: Some(format!(
+            "file_put_contents({}): Failed to open stream: {reason}",
+            shown(filename)
+        )),
+    };
+    let Some(path) = local_path(filename) else {
+        return failed("No such file or directory".into());
+    };
+    let mut file = match std::fs::OpenOptions::new()
+        .append(true)
+        .create(true)
+        .open(&path)
+    {
+        Ok(file) => file,
+        Err(e) => return failed(reason(&e)),
+    };
+    if lock && file.lock().is_err() {
+        return Boxed {
+            value: None,
+            warning: Some(
+                "file_put_contents(): Exclusive locks are not supported for this stream".into(),
+            ),
+        };
+    }
+    match file.write_all(data) {
+        Ok(()) => Boxed {
+            value: Some(data.len()),
+            warning: None,
+        },
+        Err(_) => Boxed {
+            value: None,
+            warning: Some(format!(
+                "file_put_contents(): Only 0 of {} bytes written, possibly out of free disk space",
+                data.len()
+            )),
+        },
+    }
+}
+
+/// `fopen($filename, 'x+')` then `fclose()`, as `Filesystem::tempnam()`
+/// calls it under `umask(0o077)`: creates a new file only its owner can
+/// read and write, or gives PHP's last warning.
+///
+/// Wrappers: none and `file://` are local files; `php://temp…`,
+/// `php://memory`, `php://stdin`, `stdout`, `stderr`, `input` and
+/// `output` open (in memory, no file is made), other `php://` paths do
+/// not; `http://` and `https://` are read-only, `ftp://` and `ftps://`
+/// refuse read and write together, `compress.zlib://` refuses mode `x`;
+/// a scheme PHP has no wrapper for is read as a local path, after PHP's
+/// "Unable to find the wrapper" warning. `phar://`, `glob://`, `data:`
+/// and `compress.bzip2://` are refused with `Err(None)`.
+///
+/// # Errors
+///
+/// `Err(Some(warning))` where PHP fails, `Err(None)` for a wrapper this
+/// port has no counterpart for.
+pub fn fopen_exclusive(filename: &[u8]) -> Result<(), Option<String>> {
+    let failed = |reason: &str| {
+        Some(format!(
+            "fopen({}): Failed to open stream: {reason}",
+            shown(filename)
+        ))
+    };
+    let at = filename.windows(3).position(|w| w == b"://");
+    let (scheme, rest) = match at {
+        Some(at) => (
+            Some(filename[..at].to_ascii_lowercase()),
+            &filename[at + 3..],
+        ),
+        None => (None, filename),
+    };
+    let local = match scheme.as_deref() {
+        None | Some(b"file") => rest,
+        Some(b"php") => {
+            let lower = rest.to_ascii_lowercase();
+            let opens = lower.starts_with(b"temp")
+                || matches!(
+                    lower.as_slice(),
+                    b"memory" | b"stdin" | b"stdout" | b"stderr" | b"input" | b"output"
+                );
+            return if opens {
+                Ok(())
+            } else {
+                Err(failed("operation failed"))
+            };
+        }
+        Some(b"http" | b"https") => {
+            return Err(failed(
+                "HTTP wrapper does not support writeable connections",
+            ));
+        }
+        Some(b"ftp" | b"ftps") => {
+            return Err(failed(
+                "FTP does not support simultaneous read/write connections",
+            ));
+        }
+        Some(b"compress.zlib") => return Err(failed("operation failed")),
+        Some(b"phar" | b"glob" | b"data" | b"compress.bzip2" | b"zip") => return Err(None),
+        Some(_) => filename,
+    };
+    let Some(path) = php_value::path::to_path(local).filter(|_| !local.is_empty()) else {
+        return Err(failed("No such file or directory"));
+    };
+    create_private(&path).map_err(|e| failed(&reason(&e)))
+}
+
+/// Which owner [`chown`] or group [`chgrp`] sets: PHP's `string|int`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Owner<'a> {
+    /// A user or group name, looked up in `/etc/passwd` or `/etc/group`.
+    Name(&'a [u8]),
+    /// A numeric user or group id.
+    Id(u32),
+}
+
+/// `chown($filename, $user)`, or `lchown()` (the link itself) when
+/// `link` is true.
+pub fn chown(filename: &[u8], user: Owner<'_>, link: bool) -> Boxed<bool> {
+    let function = if link { "lchown" } else { "chown" };
+    let id = match user {
+        Owner::Id(id) => id,
+        Owner::Name(name) => match lookup_id(b"/etc/passwd", name) {
+            Some(id) => id,
+            None => {
+                return Boxed {
+                    value: false,
+                    warning: Some(format!(
+                        "{function}(): Unable to find uid for {}",
+                        shown(name)
+                    )),
+                };
+            }
+        },
+    };
+    set_owner(filename, function, Some(id), None, link)
+}
+
+/// `chgrp($filename, $group)`, or `lchgrp()` (the link itself) when
+/// `link` is true.
+pub fn chgrp(filename: &[u8], group: Owner<'_>, link: bool) -> Boxed<bool> {
+    let function = if link { "lchgrp" } else { "chgrp" };
+    let id = match group {
+        Owner::Id(id) => id,
+        Owner::Name(name) => match lookup_id(b"/etc/group", name) {
+            Some(id) => id,
+            None => {
+                return Boxed {
+                    value: false,
+                    warning: Some(format!(
+                        "{function}(): Unable to find gid for {}",
+                        shown(name)
+                    )),
+                };
+            }
+        },
+    };
+    set_owner(filename, function, None, Some(id), link)
+}
+
+#[cfg(unix)]
+fn set_owner(
+    filename: &[u8],
+    function: &str,
+    uid: Option<u32>,
+    gid: Option<u32>,
+    link: bool,
+) -> Boxed<bool> {
+    let failed = |reason: String| Boxed {
+        value: false,
+        warning: Some(format!("{function}(): {reason}")),
+    };
+    let Some(path) = local_path(filename) else {
+        return failed("No such file or directory".into());
+    };
+    let changed = if link {
+        std::os::unix::fs::lchown(&path, uid, gid)
+    } else {
+        std::os::unix::fs::chown(&path, uid, gid)
+    };
+    match changed {
         Ok(()) => Boxed {
             value: true,
             warning: None,
         },
         Err(e) => failed(reason(&e)),
     }
+}
+
+/// Windows has no owners or groups to set: PHP fails there.
+#[cfg(not(unix))]
+fn set_owner(
+    _filename: &[u8],
+    function: &str,
+    _uid: Option<u32>,
+    _gid: Option<u32>,
+    _link: bool,
+) -> Boxed<bool> {
+    Boxed {
+        value: false,
+        warning: Some(format!("{function}(): Operation not permitted")),
+    }
+}
+
+/// The third field (the id) of the line of `database` (`/etc/passwd` or
+/// `/etc/group`) whose first field is `name`, as `getpwnam()` and
+/// `getgrnam()` read the local files.
+fn lookup_id(database: &[u8], name: &[u8]) -> Option<u32> {
+    let contents = std::fs::read(php_value::path::to_path(database)?).ok()?;
+    contents.split(|&c| c == b'\n').find_map(|line| {
+        let mut fields = line.split(|&c| c == b':');
+        if fields.next()? != name {
+            return None;
+        }
+        std::str::from_utf8(fields.nth(1)?).ok()?.parse().ok()
+    })
+}
+
+/// The first field (the name) of the line of `database` whose third
+/// field is `id`.
+fn lookup_name(database: &[u8], id: u32) -> Option<Vec<u8>> {
+    let contents = std::fs::read(php_value::path::to_path(database)?).ok()?;
+    contents.split(|&c| c == b'\n').find_map(|line| {
+        let mut fields = line.split(|&c| c == b':');
+        let name = fields.next()?;
+        let found: u32 = std::str::from_utf8(fields.nth(1)?).ok()?.parse().ok()?;
+        (found == id).then(|| name.to_vec())
+    })
+}
+
+/// `posix_getpwuid($uid)['name']`, or `None` (PHP's false).
+pub fn posix_getpwuid_name(uid: u32) -> Option<Vec<u8>> {
+    lookup_name(b"/etc/passwd", uid)
+}
+
+/// `posix_getgrgid($gid)['name']`, or `None` (PHP's false).
+pub fn posix_getgrgid_name(gid: u32) -> Option<Vec<u8>> {
+    lookup_name(b"/etc/group", gid)
 }
 
 /// `fopen($filename, 'r')`: the open file, or PHP's warning.
