@@ -29,6 +29,7 @@ impl WebhookThrowable {
             Error::Webhook(e) => e.class().name().to_owned(),
             Error::HttpFoundation(e) => e.class().name().to_owned(),
             Error::Php(e) => e.class.clone(),
+            Error::Bridge { class, .. } => class.clone(),
             Error::Messenger(e) => e.class(),
             Error::Matcher(_) | Error::HttpClient(_) | Error::Serializer(_) => {
                 "Exception".to_owned()

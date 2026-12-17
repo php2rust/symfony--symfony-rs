@@ -203,6 +203,16 @@ pub enum Error {
     Messenger(Throwable),
     /// One of PHP's own errors (`\JsonException`, `\ValueError`).
     Php(Thrown),
+    /// What a bridge's own code throws through its request parser (a
+    /// mailer or notifier exception), with its class name and message.
+    Bridge {
+        /// Its class.
+        class: String,
+        /// `getMessage()`.
+        message: String,
+        /// The exception.
+        error: Arc<dyn std::error::Error + Send + Sync>,
+    },
 }
 
 impl Error {
@@ -216,6 +226,21 @@ impl Error {
             Self::Serializer(e) => e.message.clone(),
             Self::Messenger(e) => String::from_utf8_lossy(e.message().as_bytes()).into_owned(),
             Self::Php(e) => String::from_utf8_lossy(e.message.as_bytes()).into_owned(),
+            Self::Bridge { message, .. } => message.clone(),
+        }
+    }
+
+    /// A bridge's own exception of class `class`, with its message (see
+    /// [`Error::Bridge`]).
+    pub fn bridge(
+        class: impl Into<String>,
+        message: impl Into<String>,
+        error: impl std::error::Error + Send + Sync + 'static,
+    ) -> Self {
+        Self::Bridge {
+            class: class.into(),
+            message: message.into(),
+            error: Arc::new(error),
         }
     }
 

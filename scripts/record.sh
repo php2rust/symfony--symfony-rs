@@ -36,6 +36,7 @@
 #   scripts/record.sh validator-spoofchecker crates/validator/tests/data/spoofchecker.json (Spoofchecker for NoSuspiciousCharacters)
 #   scripts/record.sh validator-word-parts crates/validator/tests/data/word_parts.json (IntlBreakIterator word parts)
 #   scripts/record.sh json-path-crawls crates/json-path/tests/data/crawls.json (the crawls and tokenize() calls of upstream's JsonCrawlerTest, CustomFunctionTest and JsonPathTokenizerTest)
+#   scripts/record.sh webhook-fixtures crates/<bridge>/tests/data/webhook_fixtures.json (the remote events of every pinned mailer or notifier bridge's Tests/Webhook/Fixtures/*.php)
 #   scripts/record.sh var-exporter crates/var-exporter/tests/data/export.json (VarExporter::export() without objects)
 #   scripts/record.sh var-exporter-objects crates/var-exporter/tests/data/objects.json (VarExporter::export() with objects)
 #   scripts/record.sh twig-bundle-form-services crates/twig-bundle/tests/data/form_services.json (a form rendered by the form services)
@@ -445,6 +446,23 @@ http_client_user_stream() {
     python -c 'import json,sys; d=json.load(open(sys.argv[1])); print(len(d["cases"]), "cases")' "$tmp"
     mv "$tmp" "$out"
     echo "user stream wrapper vectors written to $out"
+}
+
+webhook_fixtures() {
+    local package name dir out tmp
+    mkdir -p oracle/out
+    for package in $(awk -F'\t' '$1 ~ /^symfony\/.*-(mailer|notifier)$/ { print $1 }' parity/packages.tsv); do
+        name=${package#symfony/}
+        dir=upstream/$package/Tests/Webhook/Fixtures
+        [[ -d $dir && -d crates/$name ]] || continue
+        out=crates/$name/tests/data/webhook_fixtures.json
+        mkdir -p "$(dirname "$out")"
+        tmp=$(mktemp -p oracle/out)
+        oracle oracle/recorders/webhook_fixtures.php "$dir" > "$tmp"
+        python -c 'import json,sys; json.load(open(sys.argv[1]))' "$tmp"
+        mv "$tmp" "$out"
+        echo "$package webhook fixtures written to $out"
+    done
 }
 
 json_path_crawls() {
@@ -2140,6 +2158,7 @@ case "${1:-}" in
     validator-spoofchecker) validator_spoofchecker ;;
     validator-word-parts) validator_word_parts ;;
     json-path-crawls) json_path_crawls ;;
+    webhook-fixtures) webhook_fixtures ;;
     var-exporter) var_exporter ;;
     var-exporter-objects) var_exporter_objects ;;
     browser-kit-cookie-dates) browser_kit_cookie_dates ;;

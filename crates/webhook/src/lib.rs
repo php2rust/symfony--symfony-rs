@@ -13,7 +13,7 @@ struct ReadmeExample;
 pub mod client;
 pub mod controller;
 pub mod exception;
-mod hash;
+pub mod hash;
 pub mod messenger;
 pub mod server;
 pub mod subscriber;

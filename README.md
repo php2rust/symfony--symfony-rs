@@ -53,6 +53,7 @@ included, with 0 failed and 3 ignored (December 8, 2026, after
 | [`symfony-azure-mailer`](crates/azure-mailer/README.md) | `symfony/azure-mailer` | the Azure Communication Services API transport of symfony/mailer (`AzureApiTransport`, `AzureTransportFactory`) |
 | [`symfony-infobip-mailer`](crates/infobip-mailer/README.md) | `symfony/infobip-mailer` | the Infobip transports of symfony/mailer (`InfobipApiTransport`, `InfobipSmtpTransport`, `InfobipTransportFactory`) |
 | [`symfony-mail-pace-mailer`](crates/mail-pace-mailer/README.md) | `symfony/mail-pace-mailer` | the MailPace transports of symfony/mailer (`MailPaceApiTransport`, `MailPaceSmtpTransport`, `MailPaceTransportFactory`) |
+| [`symfony-sweego-mailer`](crates/sweego-mailer/README.md) | `symfony/sweego-mailer` | the Sweego transports and webhook of symfony/mailer (`SweegoApiTransport`, `SweegoSmtpTransport`, `SweegoTransportFactory`, `SweegoRequestParser`, `SweegoPayloadConverter`) |
 | [`symfony-mime`](crates/mime/README.md) | `symfony/mime` | MimeTypes and its guessers (the `file` command, and finfo on a pure-Rust libmagic); encoders, headers, parts, `Message` and `Email` |
 | [`symfony-object-mapper`](crates/object-mapper/README.md) | `symfony/object-mapper` | Object to object mapping with `#[Map]` (targets, sources, conditions, transforms, class maps, lazy nested objects), the conditions, `MapCollection`, `ReverseMappingPass` (feature `dependency-injection`), and the small PHP class runtime the mapped objects live in |
 | [`symfony-process`](crates/process/README.md) | `symfony/process` | Child processes: `Process` (array and shell command lines, run/start/wait, callbacks, incremental output and iterators, inputs and `InputStream`, timeouts, signals, TTY/PTY, environment), `ExecutableFinder`, `PhpExecutableFinder`, the Messenger `RunProcessMessage` handler and the exceptions |
@@ -345,6 +346,7 @@ percentage; later changes are authoritative in `parity/`):
 | symfony/service-contracts | 0 | 0 | 0 | 0 |
 | symfony/stopwatch | 33 | 33 | 0 | 0 |
 | symfony/string | 266 | 262 | 1 | 3 |
+| symfony/sweego-mailer | 18 | 18 | 0 | 0 |
 | symfony/translation-contracts | 0 | 0 | 0 | 0 |
 | symfony/translation | 319 | 317 | 2 | 0 |
 | symfony/twig-bridge | 2,021 | 2,005 | 15 | 1 |
@@ -359,7 +361,7 @@ percentage; later changes are authoritative in `parity/`):
 | symfony/webhook | 12 | 12 | 0 | 0 |
 | symfony/workflow | 161 | 161 | 0 | 0 |
 | symfony/yaml | 342 | 341 | 1 | 0 |
-| **Total** | **25,483** | **24,424** | **796** | **263** |
+| **Total** | **25,501** | **24,442** | **796** | **263** |
 
 The packages that moved to their own php2rust repositories keep their test
 manifests there. Snapshot of those manifests, December 10, 2026 (each

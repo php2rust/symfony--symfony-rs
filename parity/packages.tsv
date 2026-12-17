@@ -71,6 +71,7 @@ symfony/serializer	v8.1.13	64876a1e359955e31b7de07d795249e49bc4e7d0	https://gith
 symfony/service-contracts	v3.7.3	15e6a07ec2a2c75ceb1b21dd98105ee8456d2257	https://github.com/symfony/service-contracts.git
 symfony/stopwatch	v8.1.0	21c07b026905d596e8379caeb115d87aa479499d	https://github.com/symfony/stopwatch.git
 symfony/string	v8.1.10	6c6110979c0150393bbb336170e286d51ab4d76c	https://github.com/symfony/string.git
+symfony/sweego-mailer	v8.1.12	0dc21941d8f4c942fc29b731027e2c9bd599f5d0	https://github.com/symfony/sweego-mailer.git
 symfony/translation	v8.1.5	d9e1caba0d6b6f9a26710af8a2f88d37f001215a	https://github.com/symfony/translation.git
 symfony/translation-contracts	v3.7.1	ccb206b98faccc511ebae8e5fad50f2dc0b30621	https://github.com/symfony/translation-contracts.git
 symfony/twig-bridge	v8.1.10	934f61e24587a2028ea920b651257faf293ccb11	https://github.com/symfony/twig-bridge.git

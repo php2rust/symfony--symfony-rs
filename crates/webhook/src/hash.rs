@@ -1,4 +1,5 @@
-//! `hash_hmac()` and `hash_equals()`.
+//! `hash_hmac()` and `hash_equals()`, for this component's own parser and
+//! the bridges' request parsers.
 //!
 //! Upstream: none
 
@@ -7,7 +8,25 @@ use php_value::Thrown;
 use subtle::ConstantTimeEq;
 
 /// `hash_hmac($algo, $data, $key)`: lowercase hexadecimal.
-pub(crate) fn hash_hmac(algo: &str, data: &[u8], key: &[u8]) -> Result<Vec<u8>, Thrown> {
+///
+/// # Errors
+///
+/// PHP's `ValueError` for an unknown algorithm.
+pub fn hash_hmac(algo: &str, data: &[u8], key: &[u8]) -> Result<Vec<u8>, Thrown> {
+    let raw = hash_hmac_binary(algo, data, key)?;
+    let mut hex = Vec::with_capacity(raw.len() * 2);
+    for byte in raw {
+        hex.extend_from_slice(format!("{byte:02x}").as_bytes());
+    }
+    Ok(hex)
+}
+
+/// `hash_hmac($algo, $data, $key, true)`: the raw bytes.
+///
+/// # Errors
+///
+/// PHP's `ValueError` for an unknown algorithm.
+pub fn hash_hmac_binary(algo: &str, data: &[u8], key: &[u8]) -> Result<Vec<u8>, Thrown> {
     fn mac<M: Mac + KeyInit>(data: &[u8], key: &[u8]) -> Vec<u8> {
         // HMAC takes keys of any length.
         let Ok(mut mac) = <M as KeyInit>::new_from_slice(key) else {
@@ -33,14 +52,10 @@ pub(crate) fn hash_hmac(algo: &str, data: &[u8], key: &[u8]) -> Result<Vec<u8>, 
             ));
         }
     };
-    let mut hex = Vec::with_capacity(raw.len() * 2);
-    for byte in raw {
-        hex.extend_from_slice(format!("{byte:02x}").as_bytes());
-    }
-    Ok(hex)
+    Ok(raw)
 }
 
 /// `hash_equals($known, $user)`: compared in constant time.
-pub(crate) fn hash_equals(known: &[u8], user: &[u8]) -> bool {
+pub fn hash_equals(known: &[u8], user: &[u8]) -> bool {
     known.len() == user.len() && bool::from(known.ct_eq(user))
 }

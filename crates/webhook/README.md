@@ -14,7 +14,14 @@ request configurators, `Messenger\SendWebhookHandler`).
   `HttpException` and `HttpExceptionInterface`.
 - `Test\AbstractRequestParserTestCase` is the `test` module: the same
   request, and the `.json` fixtures of a directory. A PHP fixture with the
-  expected event cannot be included: each test gives its expected value.
+  expected event cannot be included. With the `fixtures` feature, a bridge's
+  tests read the payloads and expected events that
+  `scripts/record.sh webhook-fixtures` records from its fixtures
+  (`test::recorded_fixtures()`) and compare them as `assertEquals()` does
+  (`test::equals_recorded()`).
+- `hash::hash_hmac()`, `hash_hmac_binary()` and `hash_equals()` are there
+  for the bridges' parsers too. A bridge's own exception (a mailer
+  `InvalidArgumentException`) is an `Error::Bridge`.
 
 ```rust
 use symfony_webhook::Subscriber;

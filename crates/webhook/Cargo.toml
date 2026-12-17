@@ -19,7 +19,11 @@ md-5 = { version = "0.11.0", default-features = false }
 sha1 = { version = "0.11.0", default-features = false }
 sha2 = { version = "0.11.2", default-features = false }
 subtle = { version = "2.6.1", default-features = false }
+# test::recorded_fixtures(): the dates of the recorded remote events.
+php-date = { workspace = true, optional = true }
 php-value = { workspace = true }
+# test::recorded_fixtures(): the recorded remote events, as typed JSON.
+serde_json = { version = "1.0.154", optional = true }
 # A webhook exception as messenger passes it on.
 symfony-error-handler = { path = "../error-handler" }
 # Transport's HttpClientInterface and HttpOptions.
@@ -31,6 +35,11 @@ symfony-messenger = { path = "../messenger" }
 symfony-remote-event = { path = "../remote-event" }
 # JsonBodyConfigurator's SerializerPayloadSerializer.
 symfony-serializer = { path = "../serializer" }
+
+[features]
+# test::recorded_fixtures() and test::equals_recorded(), for the request
+# parser tests of the bridges (scripts/record.sh webhook-fixtures).
+fixtures = ["dep:php-date", "dep:serde_json", "php-value/vectors"]
 
 [dev-dependencies]
 rstest = "0.26.1"
