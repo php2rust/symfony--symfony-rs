@@ -20,23 +20,11 @@ mod cookie_test;
 mod history_test;
 mod request_test;
 mod response_test;
+mod support;
 mod test_client;
 
-use php_value::{Key, PhpArray, Value};
-
-/// `$array[$key]`, `null` when missing.
-pub fn at<'a>(array: &'a PhpArray, key: &str) -> &'a Value {
-    static NULL: Value = Value::Null;
-    array.get(&Key::from(key)).unwrap_or(&NULL)
-}
-
-/// `$value` as a string, for `assertSame('...', $value)` on strings.
-pub fn text(value: &Value) -> Option<String> {
-    match value {
-        Value::String(s) => Some(String::from_utf8_lossy(s.as_bytes()).into_owned()),
-        _ => None,
-    }
-}
+use php_value::PhpArray;
+use support::{assert_equals, assert_same, at, text};
 
 /// `array_keys($array)`, as strings.
 pub fn keys(array: &PhpArray) -> Vec<String> {
@@ -44,33 +32,4 @@ pub fn keys(array: &PhpArray) -> Vec<String> {
         .keys()
         .map(|k| String::from_utf8_lossy(&k.bytes()).into_owned())
         .collect()
-}
-
-/// `assertSame($expected, $actual)` on arrays.
-///
-/// # Panics
-///
-/// When they differ.
-#[track_caller]
-pub fn assert_same(expected: &PhpArray, actual: &PhpArray) {
-    assert!(
-        Value::Array(expected.clone()).identical(&Value::Array(actual.clone())),
-        "expected {expected:?}, got {actual:?}"
-    );
-}
-
-/// `assertEquals($expected, $actual)` on arrays.
-///
-/// # Panics
-///
-/// When they differ.
-#[track_caller]
-pub fn assert_equals(expected: &PhpArray, actual: &PhpArray) {
-    assert!(
-        php_value::vectors::phpunit_equals(
-            &Value::Array(expected.clone()),
-            &Value::Array(actual.clone())
-        ),
-        "expected {expected:?}, got {actual:?}"
-    );
 }
