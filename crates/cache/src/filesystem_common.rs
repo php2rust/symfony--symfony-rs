@@ -265,7 +265,7 @@ impl FilesystemCommon {
             } else {
                 expires_at
             };
-            let touched = fs::touch(&tmp, time);
+            let touched = fs::touch(&tmp, Some((time, time)));
             if let Some(warning) = touched.warning {
                 let _ = fs::unlink(&tmp);
                 return Err(thrown(warning));
