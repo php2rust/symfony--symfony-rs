@@ -64,6 +64,7 @@ included, with 0 failed and 3 ignored (December 8, 2026, after
 | [`symfony-mailtrap-mailer`](crates/mailtrap-mailer/README.md) | `symfony/mailtrap-mailer` | the Mailtrap transports and webhook |
 | [`symfony-sendgrid-mailer`](crates/sendgrid-mailer/README.md) | `symfony/sendgrid-mailer` | the Sendgrid transports, suppression group header and webhook |
 | [`symfony-aha-send-mailer`](crates/aha-send-mailer/README.md) | `symfony/aha-send-mailer` | the `AhaSend` transports and webhook |
+| [`symfony-mailchimp-mailer`](crates/mailchimp-mailer/README.md) | `symfony/mailchimp-mailer` | the Mandrill transports and the Mailchimp webhook |
 | [`symfony-mime`](crates/mime/README.md) | `symfony/mime` | MimeTypes and its guessers (the `file` command, and finfo on a pure-Rust libmagic); encoders, headers, parts, `Message` and `Email` |
 | [`symfony-object-mapper`](crates/object-mapper/README.md) | `symfony/object-mapper` | Object to object mapping with `#[Map]` (targets, sources, conditions, transforms, class maps, lazy nested objects), the conditions, `MapCollection`, `ReverseMappingPass` (feature `dependency-injection`), and the small PHP class runtime the mapped objects live in |
 | [`symfony-process`](crates/process/README.md) | `symfony/process` | Child processes: `Process` (array and shell command lines, run/start/wait, callbacks, incremental output and iterators, inputs and `InputStream`, timeouts, signals, TTY/PTY, environment), `ExecutableFinder`, `PhpExecutableFinder`, the Messenger `RunProcessMessage` handler and the exceptions |
@@ -329,6 +330,7 @@ percentage; later changes are authoritative in `parity/`):
 | symfony/ldap | 69 | 69 | 0 | 0 |
 | symfony/lock | 386 | 330 | 16 | 40 |
 | symfony/mail-pace-mailer | 15 | 15 | 0 | 0 |
+| symfony/mailchimp-mailer | 32 | 32 | 0 | 0 |
 | symfony/mailer | 125 | 124 | 1 | 0 |
 | symfony/mailer-send-mailer | 25 | 25 | 0 | 0 |
 | symfony/mailgun-mailer | 29 | 29 | 0 | 0 |
@@ -381,7 +383,7 @@ percentage; later changes are authoritative in `parity/`):
 | symfony/webhook | 12 | 12 | 0 | 0 |
 | symfony/workflow | 161 | 161 | 0 | 0 |
 | symfony/yaml | 342 | 341 | 1 | 0 |
-| **Total** | **25,733** | **24,674** | **796** | **263** |
+| **Total** | **25,765** | **24,706** | **796** | **263** |
 
 The packages that moved to their own php2rust repositories keep their test
 manifests there. Snapshot of those manifests, December 10, 2026 (each
