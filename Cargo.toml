@@ -36,6 +36,7 @@ members = [
     "crates/var-exporter",
     "crates/var-dumper",
     "crates/config",
+    "crates/debug-bundle",
     "crates/dependency-injection",
     "crates/di-emitter",
     "crates/translation",

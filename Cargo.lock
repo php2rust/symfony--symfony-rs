@@ -4292,6 +4292,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "symfony-debug-bundle"
+version = "0.1.0"
+dependencies = [
+ "php2rust-value",
+ "rstest",
+ "symfony-dependency-injection",
+]
+
+[[package]]
 name = "symfony-dependency-injection"
 version = "0.1.0"
 dependencies = [
