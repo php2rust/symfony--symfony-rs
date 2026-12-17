@@ -6640,6 +6640,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "symfony-loco-translation-provider"
+version = "0.1.0"
+dependencies = [
+ "php2rust-value",
+ "psr-log 0.1.0 (git+https://github.com/php2rust/php-fig--log-rs?rev=c57d971657cf942ac05d0a09cc379371640c5c9c)",
+ "rstest",
+ "symfony-http-client",
+ "symfony-translation",
+]
+
+[[package]]
 name = "symfony-lox24-notifier"
 version = "0.1.0"
 dependencies = [

@@ -1,0 +1,41 @@
+# symfony-loco-translation-provider
+
+Port of
+[symfony/loco-translation-provider](https://github.com/symfony/loco-translation-provider)
+(pin in `parity/packages.tsv`): the [Loco](https://localise.biz)
+translation provider of `symfony-translation`.
+
+```text
+loco://API_KEY@default
+loco://API_KEY@default?status=translated,provisional
+```
+
+- `LocoProvider::write()` creates an asset (`<domain>__<key>`) for each
+  key of the default locale's catalogue, tags new assets with their
+  domain (creating missing tags), creates missing locales, then posts each
+  translation as `text/plain`. `read()` asks `export/locale/<locale>.xlf`
+  for each locale and domain (`*` for all domains), with the
+  `If-Modified-Since` of the translator bag's catalogue when the provider
+  has a bag: a 304 keeps the bag's messages, a 404 skips the locale, and
+  content that is not XLIFF is an `InvalidResourceException` (the loader
+  never reads a local file). `delete()` deletes each key's asset. An HTTP
+  status of 500 or more is a `ProviderException` with the response;
+  lower failures are logged.
+- `LocoProviderFactory` creates the provider from a `loco` DSN: the user is
+  the API key, the host `default` is `localise.biz`, and the `status`
+  option restricts what `read()` exports. Its HTTP client is the given
+  one in a `RetryableHttpClient` (three retries) scoped to
+  `https://<host>/api/`.
+
+Contract notes:
+
+- A `ProviderException` is a thrown `ProviderException` whose properties
+  `response` (the response as a PHP object with `getInfo()`,
+  `getStatusCode()`, `getHeaders()` and `getContent()`) and `debug` hold
+  what `getResponse()` and `getDebug()` give.
+- An HTTP client error of the factory (a host that does not resolve to a
+  base URI) is an `\InvalidArgumentException` of the translation
+  component.
+
+Tests: `cargo test -p symfony-loco-translation-provider` (a mock HTTP
+client; no network).

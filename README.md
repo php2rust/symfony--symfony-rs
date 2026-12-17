@@ -167,6 +167,7 @@ included, with 0 failed and 3 ignored (December 8, 2026, after
 | [`symfony-twig-bundle`](crates/twig-bundle/README.md) | `symfony/twig-bundle` | TwigBundle, its service files (`Resources/config/*.php`), the `twig` configuration tree, TwigExtension and the compiler passes |
 | [`symfony-twig-bridge`](crates/twig-bridge/README.md) | `symfony/twig-bridge` | `AppVariable`, `UndefinedCallableHandler`, the Form (with `TwigRendererEngine` and all the compiled form themes), HttpFoundation, ImportMap, Profiler, Dump, Expression, HtmlSanitizer, Routing, Security, LogoutUrl, Stopwatch, WebLink and Workflow extensions, `TwigErrorRenderer`, the `#[Template]` attribute and its listener, the `debug:twig` and `lint:twig` commands, the `Twig` constraint, the `TwigExtractor`, `TemplatedEmail`, `NotificationEmail` and `BodyRenderer`, on php2rust's Twig port |
 | [`symfony-translation`](crates/translation/README.md) | `symfony/translation` | MessageCatalogue, XLIFF and Qt loaders |
+| [`symfony-loco-translation-provider`](crates/loco-translation-provider/README.md) | `symfony/loco-translation-provider` | the `Loco` translation provider |
 | [`symfony-validator`](crates/validator/README.md), [`symfony-translation-contracts`](crates/translation-contracts/README.md) | `symfony/validator`, `symfony/translation-contracts` | Constraint, violations and their list, the violation builder, the execution context, the constraint validator test case; NotNull, IsNull, Blank, NotBlank, IsTrue, IsFalse, Valid, Callback, Length, All, Collection, Required, Optional, Range, the comparison constraints (LessThan, GreaterThan, EqualTo, IdenticalTo, Positive, Negative, DivisibleBy and the others), Type, Count, Choice, Regex, Email (HTML5 modes; strict mode with feature `email-strict`), Luhn, CardScheme, Iban, Isbn, Issn, Isin, Uuid, Ulid, Hostname, Url, Ip, Cidr, MacAddress, CssColor, Date, Time, Week, Json, Unique, Sequentially, AtLeastOneOf, Country, Language, Currency, Bic, Timezone, Locale, Expression, ExpressionSyntax, When, File, Image, Video, NotCompromisedPassword, PasswordStrength, Xml, Yaml, WordCount, Charset, DateTime, NoSuspiciousCharacters, Compound (and `CompoundConstraintTestCase`); class metadata, the lazy-loading metadata factory, `LoaderChain`, `StaticMethodLoader`, `AttributeLoader` (attributes declared as data), the YAML and XML file loaders; `ValidatorBuilder` and `Validation`; the recursive validator; the compiler passes and `ContainerConstraintValidatorFactory` (feature `dependency-injection`); `PropertyInfoLoader` (feature `property-info`). `TranslatorTrait` (parameters and plural forms) |
 | [`symfony-string`](crates/string/README.md) | `symfony/string` | Byte, code point and Unicode strings, LazyString, inflectors, AsciiSlugger |
 | [`icu-transliterator`](crates/icu-transliterator/README.md) | none (ext-intl) | `Transliterator::create()` and `transliterate()` on ICU4X with CLDR's transform rules |
@@ -437,6 +438,7 @@ percentage; later changes are authoritative in `parity/`):
 | symfony/line-notify-notifier | 12 | 12 | 0 | 0 |
 | symfony/linked-in-notifier | 21 | 21 | 0 | 0 |
 | symfony/lock | 386 | 330 | 16 | 40 |
+| symfony/loco-translation-provider | 42 | 42 | 0 | 0 |
 | symfony/lox24-notifier | 58 | 58 | 0 | 0 |
 | symfony/mail-pace-mailer | 15 | 15 | 0 | 0 |
 | symfony/mailchimp-mailer | 32 | 32 | 0 | 0 |
@@ -543,7 +545,7 @@ percentage; later changes are authoritative in `parity/`):
 | symfony/yunpian-notifier | 12 | 12 | 0 | 0 |
 | symfony/zendesk-notifier | 11 | 11 | 0 | 0 |
 | symfony/zulip-notifier | 18 | 18 | 0 | 0 |
-| **Total** | **27,194** | **26,135** | **796** | **263** |
+| **Total** | **27,236** | **26,177** | **796** | **263** |
 
 The packages that moved to their own php2rust repositories keep their test
 manifests there. Snapshot of those manifests, December 10, 2026 (each

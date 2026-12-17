@@ -89,9 +89,9 @@ Resources/bin/translation-status.php	-	210	pending
 Resources/data/parents.php	-	159	pending	
 Resources/functions.php	-	7	pending	
 StaticMessage.php	StaticMessage	18	ported	crates/translation/src/static_message.rs
-Test/AbstractProviderFactoryTestCase.php	AbstractProviderFactoryTestCase	37	pending	
-Test/IncompleteDsnTestTrait.php	IncompleteDsnTestTrait	19	pending	
-Test/ProviderTestCase.php	ProviderTestCase	54	pending	
+Test/AbstractProviderFactoryTestCase.php	AbstractProviderFactoryTestCase	37	ported	crates/translation/src/test/abstract_provider_factory_test_case.rs
+Test/IncompleteDsnTestTrait.php	IncompleteDsnTestTrait	19	ported	crates/translation/src/test/incomplete_dsn_test_trait.rs
+Test/ProviderTestCase.php	ProviderTestCase	54	ported	crates/translation/src/test/provider_test_case.rs
 TranslatableMessage.php	TranslatableMessage	34	ported	crates/translation/src/translatable_message.rs
 Translator.php	Translator	297	ported	crates/translation/src/translator.rs
 TranslatorBag.php	TranslatorBag	69	ported	crates/translation/src/translator_bag.rs

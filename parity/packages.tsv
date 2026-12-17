@@ -72,6 +72,7 @@ symfony/line-bot-notifier	v8.1.0	fd8b7a589f5c84ccb18d01eb289a29ca841be74c	https:
 symfony/line-notify-notifier	v8.1.0	70d23e1e64007a940522659e003aadbaebf90166	https://github.com/symfony/line-notify-notifier.git
 symfony/linked-in-notifier	v8.1.0	83a45677c9e77c8b98316d0ef0a81d047954c5bd	https://github.com/symfony/linked-in-notifier.git
 symfony/lock	v8.1.12	2af660644c6a52d5fbb65b459b55f63c13c37066	https://github.com/symfony/lock.git
+symfony/loco-translation-provider	v8.1.11	09647a033673622aa1ea3a7f174cd8698e90ebc9	https://github.com/symfony/loco-translation-provider.git
 symfony/lox24-notifier	v8.1.6	2f26eda6bcb8a47f2f8ab4768abe5f1ceb178912	https://github.com/symfony/lox24-notifier.git
 symfony/mail-pace-mailer	v8.1.13	79f5ecf28b2a8977122b9a4824a16600a83d32f3	https://github.com/symfony/mail-pace-mailer.git
 symfony/mailchimp-mailer	v8.1.14	c69f82863566ba434711fe6dbb1bb9abceecbece	https://github.com/symfony/mailchimp-mailer.git

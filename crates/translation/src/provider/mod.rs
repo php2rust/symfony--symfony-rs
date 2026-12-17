@@ -2,9 +2,11 @@
 //! translation provider and its factory, the DSN, the null provider, the
 //! filtering decorator and the provider collection with its factory.
 //!
-//! No provider bridge (Crowdin, Loco, Lokalise, Phrase) is ported, so
-//! [`UnsupportedSchemeException`](unsupported_scheme_exception) names
-//! their packages as not installed.
+//! The provider bridges (Crowdin, Loco, Lokalise, Phrase) are crates of
+//! their own that depend on this one, so
+//! [`UnsupportedSchemeException`](unsupported_scheme_exception) cannot ask
+//! whether their factory class exists: a bridge counts as installed when
+//! its own factory throws (the `$name` it passes is the provider).
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
@@ -153,15 +155,17 @@ const SCHEME_TO_PACKAGE_MAP: [(&str, &str, &str); 4] = [
 ];
 
 /// Port of Symfony\Component\Translation\Exception\UnsupportedSchemeException.php:
-/// `new UnsupportedSchemeException($dsn, $name, $supported)`. No bridge
-/// factory class exists here, so a known provider's scheme always asks to
-/// install its package.
+/// `new UnsupportedSchemeException($dsn, $name, $supported)`.
+/// `class_exists()` of a known provider's factory is true only when that
+/// factory throws (`$name` is the provider); otherwise the message asks
+/// to install its package.
 pub fn unsupported_scheme_exception(dsn: &Dsn, name: Option<&str>, supported: &[&str]) -> Error {
     let scheme = dsn.get_scheme().to_string_lossy();
     let provider = scheme.split('+').next().unwrap_or_default();
     if let Some((_, _class, package)) = SCHEME_TO_PACKAGE_MAP
         .iter()
-        .find(|(name, _, _)| *name == provider)
+        .find(|(known, _, _)| *known == provider)
+        && name.is_none_or(|name| name != provider)
     {
         return Error::new(
             Class::UnsupportedScheme,
