@@ -4,10 +4,12 @@
 //! `get_error_handler()`, `error_reporting()`, the `@` operator,
 //! `trigger_error()`, `error_get_last()`, `error_log()` and the ini
 //! settings `log_errors` and `error_log`; and the class and function
-//! tables the error enhancers read (`class_exists()`,
-//! `get_parent_class()`, `class_implements()`, `get_class_methods()`,
-//! `get_defined_functions()`, `spl_autoload_functions()` with Composer's
-//! `ClassLoader` prefixes).
+//! tables the error enhancers and `DebugClassLoader` read
+//! (`class_exists()`, `get_parent_class()`, `class_implements()`,
+//! `get_class_methods()`, `get_defined_functions()`, `class_alias()`;
+//! see `engine/classes.rs`) with the autoloader stack (`spl_autoload_register()`,
+//! `spl_autoload_functions()`, Composer's `ClassLoader` and an include
+//! handler that stands in for `include`; see `engine/autoload.rs`).
 //!
 //! Written from the PHP manual. Each thread has its own state, as a PHP
 //! request has its own: tests running in parallel do not see each
@@ -40,10 +42,24 @@ use std::cell::RefCell;
 use std::fmt;
 use std::io::Write as _;
 use std::panic::Location;
-use std::path::PathBuf;
 use std::sync::Arc;
 
 use php_value::{PhpString, Thrown};
+
+mod autoload;
+mod classes;
+
+pub use autoload::{
+    Autoloader, ClassFinder, ClassLoader, IncludeFn, exists, include, lookup, set_include_handler,
+    spl_autoload_call, spl_autoload_functions, spl_autoload_register,
+    spl_autoload_register_prepend, spl_autoload_unregister, spl_autoload_unregister_all,
+};
+pub use classes::{
+    ClassEntry, ClassKind, ConstantEntry, MethodEntry, Modifiers, Origin, PropertyEntry,
+    Visibility, class, class_alias, class_exists, class_implements, class_parents, class_uses,
+    declare_class, get_class_methods, get_constant, get_constants, get_declared, get_method,
+    get_methods, get_parent_class, get_properties, has_method, is_a, is_subclass_of, link_class,
+};
 
 /// `E_ERROR`.
 pub const E_ERROR: i64 = 1;
@@ -222,110 +238,6 @@ pub struct LastError {
     pub line: i64,
 }
 
-/// What a class-like name is (`class_exists()`, `interface_exists()`,
-/// `trait_exists()`).
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum ClassKind {
-    Class,
-    Interface,
-    Trait,
-}
-
-/// A declared class: what reflection gives of it.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct ClassEntry {
-    pub name: String,
-    pub kind: ClassKind,
-    pub parent: Option<String>,
-    pub interfaces: Vec<String>,
-    /// `get_class_methods()`, in declaration order.
-    pub methods: Vec<String>,
-}
-
-impl ClassEntry {
-    /// A class with no parent, interfaces or methods.
-    pub fn class(name: &str) -> Self {
-        Self {
-            name: name.to_owned(),
-            kind: ClassKind::Class,
-            parent: None,
-            interfaces: Vec::new(),
-            methods: Vec::new(),
-        }
-    }
-
-    /// With `extends $parent`.
-    #[must_use]
-    pub fn extends(mut self, parent: &str) -> Self {
-        self.parent = Some(parent.to_owned());
-        self
-    }
-
-    /// With these methods.
-    #[must_use]
-    pub fn with_methods(mut self, methods: &[&str]) -> Self {
-        self.methods = methods.iter().map(|&m| m.to_owned()).collect();
-        self
-    }
-
-    /// As an interface or a trait.
-    #[must_use]
-    pub const fn of_kind(mut self, kind: ClassKind) -> Self {
-        self.kind = kind;
-        self
-    }
-}
-
-/// Composer's `ClassLoader`, as far as the class-not-found enhancer reads
-/// it: its PSR-0 and PSR-4 prefixes.
-#[derive(Debug, Clone, Default, PartialEq, Eq)]
-pub struct ClassLoader {
-    prefixes: Vec<(String, Vec<PathBuf>)>,
-    prefixes_psr4: Vec<(String, Vec<PathBuf>)>,
-}
-
-impl ClassLoader {
-    /// `add($prefix, $paths)`: PSR-0.
-    pub fn add(&mut self, prefix: &str, path: PathBuf) {
-        add_prefix(&mut self.prefixes, prefix, path);
-    }
-
-    /// `addPsr4($prefix, $paths)`.
-    pub fn add_psr4(&mut self, prefix: &str, path: PathBuf) {
-        add_prefix(&mut self.prefixes_psr4, prefix, path);
-    }
-
-    /// `getPrefixes()`.
-    pub fn get_prefixes(&self) -> &[(String, Vec<PathBuf>)] {
-        &self.prefixes
-    }
-
-    /// `getPrefixesPsr4()`.
-    pub fn get_prefixes_psr4(&self) -> &[(String, Vec<PathBuf>)] {
-        &self.prefixes_psr4
-    }
-}
-
-fn add_prefix(prefixes: &mut Vec<(String, Vec<PathBuf>)>, prefix: &str, path: PathBuf) {
-    if let Some((_, paths)) = prefixes.iter_mut().find(|(p, _)| p == prefix) {
-        paths.push(path);
-    } else {
-        prefixes.push((prefix.to_owned(), vec![path]));
-    }
-}
-
-/// An entry of `spl_autoload_functions()`.
-#[derive(Debug, Clone)]
-pub enum Autoloader {
-    /// `[$classLoader, 'loadClass']`.
-    Composer(Arc<ClassLoader>),
-    /// `[$debugClassLoader, 'loadClass']`, wrapping another autoloader
-    /// (`getClassLoader()`).
-    Debug(Box<Self>),
-    /// A closure or another callable.
-    Other,
-}
-
 struct Engine {
     error_handler: Option<(ErrorCallable, i64)>,
     error_handlers: Vec<Option<(ErrorCallable, i64)>>,
@@ -338,6 +250,11 @@ struct Engine {
     classes: Vec<ClassEntry>,
     functions: Vec<String>,
     autoloaders: Vec<Autoloader>,
+    /// `class_alias()`: alias to class.
+    aliases: Vec<(String, String)>,
+    /// The classes being autoloaded (lowercase).
+    autoloading: Vec<String>,
+    include_handler: Option<Arc<IncludeFn>>,
 }
 
 impl Default for Engine {
@@ -354,6 +271,9 @@ impl Default for Engine {
             classes: builtin_classes(),
             functions: Vec::new(),
             autoloaders: Vec::new(),
+            aliases: Vec::new(),
+            autoloading: Vec::new(),
+            include_handler: None,
         }
     }
 }
@@ -367,14 +287,23 @@ fn with<R>(f: impl FnOnce(&mut Engine) -> R) -> R {
 }
 
 /// The classes PHP declares that the error handler and its enhancers
-/// read: the throwables, `stdClass` and `SplObjectStorage` (PHP 8.4's
+/// read: the throwables, `stdClass`, `Iterator` and `SplObjectStorage` (PHP 8.4's
 /// methods).
 fn builtin_classes() -> Vec<ClassEntry> {
     let mut classes = vec![
         ClassEntry::class("Throwable").of_kind(ClassKind::Interface),
         ClassEntry::class("Stringable").of_kind(ClassKind::Interface),
         ClassEntry::class("stdClass"),
+        ClassEntry::class("Traversable").of_kind(ClassKind::Interface),
     ];
+    let mut iterator = ClassEntry::class("Iterator")
+        .of_kind(ClassKind::Interface)
+        .with_methods(&["current", "next", "key", "valid", "rewind"]);
+    iterator.interfaces = vec!["Traversable".to_owned()];
+    for method in &mut iterator.methods {
+        method.modifiers.insert(Modifiers::ABSTRACT);
+    }
+    classes.push(iterator);
     for (name, parent) in [
         ("Exception", None),
         ("ErrorException", Some("Exception")),
@@ -445,6 +374,9 @@ fn builtin_classes() -> Vec<ClassEntry> {
     .map(str::to_owned)
     .to_vec();
     classes.push(storage);
+    for class in &mut classes {
+        class.origin = Origin::Internal;
+    }
     classes
 }
 
@@ -645,82 +577,6 @@ pub fn error_log(message: &[u8], r#type: i64) -> bool {
     std::io::stderr().write_all(&line).is_ok()
 }
 
-/// Declares a class (as the converter compiles it in).
-pub fn declare_class(entry: ClassEntry) {
-    with(|e| {
-        e.classes
-            .retain(|c| !c.name.eq_ignore_ascii_case(&entry.name));
-        e.classes.push(entry);
-    });
-}
-
-/// The declared class named `name`, case-insensitively.
-pub fn class(name: &str) -> Option<ClassEntry> {
-    let name = name.trim_start_matches('\\');
-    with(|e| {
-        e.classes
-            .iter()
-            .find(|c| c.name.eq_ignore_ascii_case(name))
-            .cloned()
-    })
-}
-
-/// `class_exists($name, false)` (or `interface_exists()`,
-/// `trait_exists()` for `kind`).
-pub fn class_exists(name: &str, kind: ClassKind) -> bool {
-    class(name).is_some_and(|c| c.kind == kind)
-}
-
-/// `get_parent_class($name)`.
-pub fn get_parent_class(name: &str) -> Option<String> {
-    class(name).and_then(|c| c.parent)
-}
-
-/// `class_parents($name)`, nearest first.
-pub fn class_parents(name: &str) -> Vec<String> {
-    let mut parents = Vec::new();
-    let mut current = get_parent_class(name);
-    while let Some(parent) = current {
-        current = get_parent_class(&parent);
-        let parent = class(&parent).map_or(parent, |c| c.name);
-        parents.push(parent);
-    }
-    parents
-}
-
-/// `class_implements($name)`: its interfaces and its parents'.
-pub fn class_implements(name: &str) -> Vec<String> {
-    let mut interfaces = Vec::new();
-    let mut current = class(name);
-    while let Some(entry) = current {
-        for interface in &entry.interfaces {
-            if !interfaces.contains(interface) {
-                interfaces.push(interface.clone());
-            }
-        }
-        current = entry.parent.as_deref().and_then(class);
-    }
-    interfaces
-}
-
-/// `is_a($class, $of, true)` over the declared classes.
-pub fn is_a(class_name: &str, of: &str) -> bool {
-    let of = of.trim_start_matches('\\');
-    let class_name = class_name.trim_start_matches('\\');
-    if class_name.eq_ignore_ascii_case(of) {
-        return true;
-    }
-    class_parents(class_name)
-        .iter()
-        .chain(class_implements(class_name).iter())
-        .any(|c| c.eq_ignore_ascii_case(of))
-}
-
-/// `get_class_methods($name)`: `None` when the class is not declared.
-pub fn get_class_methods(name: &str) -> Option<Vec<String>> {
-    class(name).map(|c| c.methods)
-}
-
 /// Declares a user function (`function foo() {}`).
 pub fn define_function(name: &str) {
     with(|e| {
@@ -735,22 +591,6 @@ pub fn define_function(name: &str) {
 /// internal functions are not listed.
 pub fn get_defined_functions() -> Vec<String> {
     with(|e| e.functions.clone())
-}
-
-/// `spl_autoload_functions()`.
-pub fn spl_autoload_functions() -> Vec<Autoloader> {
-    with(|e| e.autoloaders.clone())
-}
-
-/// `spl_autoload_register($autoloader)`.
-pub fn spl_autoload_register(autoloader: Autoloader) {
-    with(|e| e.autoloaders.push(autoloader));
-}
-
-/// Unregisters every autoloader, returning them
-/// (`array_map('spl_autoload_unregister', spl_autoload_functions())`).
-pub fn spl_autoload_unregister_all() -> Vec<Autoloader> {
-    with(|e| std::mem::take(&mut e.autoloaders))
 }
 
 thread_local! {

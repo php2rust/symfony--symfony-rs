@@ -4397,6 +4397,10 @@ dependencies = [
 name = "symfony-error-handler"
 version = "0.1.0"
 dependencies = [
+ "mago-allocator",
+ "mago-database",
+ "mago-span",
+ "mago-syntax",
  "php2rust-date",
  "php2rust-regex",
  "php2rust-symfony-console",

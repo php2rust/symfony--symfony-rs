@@ -1,8 +1,8 @@
 # symfony/error-handler at 84c6d73f990ae22dbd45625c056d7ff99ca6810d: upstream file	classes	code lines	status	rust files
 BufferingLogger.php	BufferingLogger	43	ported	crates/error-handler/src/buffering_logger.rs
 Command/ErrorDumpCommand.php	ErrorDumpCommand	57	ported	crates/error-handler/src/command/error_dump_command.rs
-Debug.php	Debug	18	pending	
-DebugClassLoader.php	DebugClassLoader	1041	pending	
+Debug.php	Debug	18	ported	crates/error-handler/src/debug.rs
+DebugClassLoader.php	DebugClassLoader	1041	ported	crates/error-handler/src/debug_class_loader.rs
 Error/ClassNotFoundError.php	ClassNotFoundError	16	ported	crates/error-handler/src/error.rs
 Error/FatalError.php	FatalError	64	ported	crates/error-handler/src/error.rs
 Error/MaxExecutionTimeError.php	MaxExecutionTimeError	4	ported	crates/error-handler/src/error.rs
@@ -21,7 +21,7 @@ ErrorRenderer/HtmlErrorRenderer.php	HtmlErrorRenderer	241	ported	crates/error-ha
 ErrorRenderer/SerializerErrorRenderer.php	SerializerErrorRenderer	52	ported	crates/framework-bundle/src/serializer_error_renderer.rs
 Exception/FlattenException.php	FlattenException	307	ported	crates/error-handler/src/exception/flatten_exception.rs
 Exception/SilencedErrorContext.php	SilencedErrorContext	40	ported	crates/error-handler/src/exception/silenced_error_context.rs
-Internal/TentativeTypes.php	TentativeTypes	1626	pending	
+Internal/TentativeTypes.php	TentativeTypes	1626	ported	crates/error-handler/src/internal/tentative_types.rs
 Resources/assets/images/symfony-ghost.svg.php	-	1	ported	crates/error-handler/src/error_renderer/views.rs
 Resources/bin/extract-tentative-return-types.php	-	55	pending	
 Resources/views/error.html.php	-	4	ported	crates/error-handler/src/error_renderer/views.rs
