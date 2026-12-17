@@ -1,114 +1,114 @@
 # symfony/var-exporter at e94442cdefc1df995528d26acb40d25c2d50504d: upstream test	method	status	rust test
-Tests/DeepCloneTest.php	DeepCloneTest::testArrayIteratorPreservesIdentityWithSharedItem	pending	
-Tests/DeepCloneTest.php	DeepCloneTest::testArrayObjectPreservesIdentityWithSharedItem	pending	
-Tests/DeepCloneTest.php	DeepCloneTest::testArrayWithObjects	pending	
-Tests/DeepCloneTest.php	DeepCloneTest::testCircularReference	pending	
-Tests/DeepCloneTest.php	DeepCloneTest::testCloneAs	pending	
-Tests/DeepCloneTest.php	DeepCloneTest::testCloneAsRequiresObject	pending	
-Tests/DeepCloneTest.php	DeepCloneTest::testClonePermitsListedClass	pending	
-Tests/DeepCloneTest.php	DeepCloneTest::testCloneRejectsDisallowedClass	pending	
-Tests/DeepCloneTest.php	DeepCloneTest::testConsecutiveClonesHaveIndependentHardRefs	pending	
-Tests/DeepCloneTest.php	DeepCloneTest::testConstructorRejectsDisallowedClass	pending	
-Tests/DeepCloneTest.php	DeepCloneTest::testDateTime	pending	
-Tests/DeepCloneTest.php	DeepCloneTest::testDateTimeImmutable	pending	
-Tests/DeepCloneTest.php	DeepCloneTest::testDeepCloneArrayWithMultipleHardRefs	pending	
-Tests/DeepCloneTest.php	DeepCloneTest::testDeepCloneEnumHardRef	pending	
-Tests/DeepCloneTest.php	DeepCloneTest::testDeepCloneMatchesSerializeUnserialize	pending	
-Tests/DeepCloneTest.php	DeepCloneTest::testDeepCloneOfLazyProxyMaterializesAndClones	pending	
-Tests/DeepCloneTest.php	DeepCloneTest::testDeepCloneRejectsDisallowedClass	pending	
-Tests/DeepCloneTest.php	DeepCloneTest::testDeepCloneRejectsNonInstantiableClass	pending	
-Tests/DeepCloneTest.php	DeepCloneTest::testDeepCloneScalarHardRef	pending	
-Tests/DeepCloneTest.php	DeepCloneTest::testDeepCloneWithAllowedClasses	pending	
-Tests/DeepCloneTest.php	DeepCloneTest::testFromArrayRejectsMalformedPayload	pending	
-Tests/DeepCloneTest.php	DeepCloneTest::testFromArrayThrowsClassNotFoundException	pending	
-Tests/DeepCloneTest.php	DeepCloneTest::testFromArrayWithErrorScope	pending	
-Tests/DeepCloneTest.php	DeepCloneTest::testFromArrayWithExceptionScope	pending	
-Tests/DeepCloneTest.php	DeepCloneTest::testIsStaticValue	pending	
-Tests/DeepCloneTest.php	DeepCloneTest::testMixedSerializationClassesInSameIteration	pending	
-Tests/DeepCloneTest.php	DeepCloneTest::testNamedClosure	pending	
-Tests/DeepCloneTest.php	DeepCloneTest::testNamedClosureIsRefusedByDefault	pending	
-Tests/DeepCloneTest.php	DeepCloneTest::testNestedObjects	pending	
-Tests/DeepCloneTest.php	DeepCloneTest::testObjectContainingDateTimeImmutable	pending	
-Tests/DeepCloneTest.php	DeepCloneTest::testOriginalArrayObjectMutationDoesNotAffectClone	pending	
-Tests/DeepCloneTest.php	DeepCloneTest::testOriginalMutationDoesNotAffectClone	pending	
-Tests/DeepCloneTest.php	DeepCloneTest::testPrivateAndProtectedProperties	pending	
-Tests/DeepCloneTest.php	DeepCloneTest::testReadonlyProperties	pending	
-Tests/DeepCloneTest.php	DeepCloneTest::testReadonlyPropertyContainingReferences	pending	
-Tests/DeepCloneTest.php	DeepCloneTest::testRepeatedClones	pending	
-Tests/DeepCloneTest.php	DeepCloneTest::testRepeatedClonesWithNestedGraph	pending	
-Tests/DeepCloneTest.php	DeepCloneTest::testSameObjectMultipleReferences	pending	
-Tests/DeepCloneTest.php	DeepCloneTest::testScalars	pending	
-Tests/DeepCloneTest.php	DeepCloneTest::testSerializeClonerStaticValue	pending	
-Tests/DeepCloneTest.php	DeepCloneTest::testSerializeClonerStripsEmptyProperties	pending	
-Tests/DeepCloneTest.php	DeepCloneTest::testSerializeClonerWithCircularRef	pending	
-Tests/DeepCloneTest.php	DeepCloneTest::testSerializeClonerWithNullByteKey	pending	
-Tests/DeepCloneTest.php	DeepCloneTest::testSerializeClonerWithObjects	pending	
-Tests/DeepCloneTest.php	DeepCloneTest::testSerializeProducesPureArray	pending	
-Tests/DeepCloneTest.php	DeepCloneTest::testSerializeRoundtripWithClosureProperty	pending	
-Tests/DeepCloneTest.php	DeepCloneTest::testSerializeRoundtripWithHardRefs	pending	
-Tests/DeepCloneTest.php	DeepCloneTest::testSerializeRoundtripWithNamedClosure	pending	
-Tests/DeepCloneTest.php	DeepCloneTest::testSerializeUnserialize	pending	
-Tests/DeepCloneTest.php	DeepCloneTest::testSimpleArray	pending	
-Tests/DeepCloneTest.php	DeepCloneTest::testSimpleObject	pending	
-Tests/DeepCloneTest.php	DeepCloneTest::testSleepWakeup	pending	
-Tests/DeepCloneTest.php	DeepCloneTest::testSplObjectStorage	pending	
-Tests/DeepCloneTest.php	DeepCloneTest::testSplObjectStoragePreservesIdentityWithSharedKey	pending	
-Tests/DeepCloneTest.php	DeepCloneTest::testSplObjectStoragePreservesIdentityWithSharedValue	pending	
-Tests/DeepCloneTest.php	DeepCloneTest::testStaticValues	pending	
-Tests/DeepCloneTest.php	DeepCloneTest::testToArrayFromArrayScalarHardRef	pending	
-Tests/DeepCloneTest.php	DeepCloneTest::testToArrayFromArrayStaticValue	pending	
-Tests/DeepCloneTest.php	DeepCloneTest::testToArrayFromArrayWithCircularRef	pending	
-Tests/DeepCloneTest.php	DeepCloneTest::testToArrayFromArrayWithNamedClosure	pending	
-Tests/DeepCloneTest.php	DeepCloneTest::testToArrayFromArrayWithObjects	pending	
-Tests/DeepCloneTest.php	DeepCloneTest::testUnitEnum	pending	
-Tests/DeepCloneTest.php	DeepCloneTest::testUnsharedHardRefProducesStaticValue	pending	
-Tests/HydratorTest.php	HydratorTest::testHydrateArrayIteratorMagicNullKey	pending	
-Tests/HydratorTest.php	HydratorTest::testHydrateArrayObjectMagicNullKey	pending	
-Tests/HydratorTest.php	HydratorTest::testHydrateInitializedReadonlyPropertyDifferentValueThrows	pending	
-Tests/HydratorTest.php	HydratorTest::testHydrateInitializedReadonlyPropertySameValueIsIdempotent	pending	
-Tests/HydratorTest.php	HydratorTest::testHydrateSplObjectStorageMagicNullKey	pending	
-Tests/HydratorTest.php	HydratorTest::testHydrateUninitializedReadonlyProperty	pending	
-Tests/HydratorTest.php	HydratorTest::testHydrateUninitializedReadonlyPropertyAfterHydratorPrimedReflector	pending	
-Tests/InstantiatorTest.php	InstantiatorTest::testFailingInstantiation	pending	
-Tests/InstantiatorTest.php	InstantiatorTest::testInstantiate	pending	
-Tests/InstantiatorTest.php	InstantiatorTest::testNotFoundClass	pending	
-Tests/InstantiatorTest.php	InstantiatorTest::testPhpReferences	pending	
-Tests/LazyProxyTraitTest.php	LazyProxyTraitTest::testAbstractPropertyHooks	pending	
-Tests/LazyProxyTraitTest.php	LazyProxyTraitTest::testAsymmetricVisibility	pending	
-Tests/LazyProxyTraitTest.php	LazyProxyTraitTest::testClone	pending	
-Tests/LazyProxyTraitTest.php	LazyProxyTraitTest::testConcretePropertyHooks	pending	
-Tests/LazyProxyTraitTest.php	LazyProxyTraitTest::testDestruct	pending	
-Tests/LazyProxyTraitTest.php	LazyProxyTraitTest::testDynamicProperty	pending	
-Tests/LazyProxyTraitTest.php	LazyProxyTraitTest::testFinalPublicClass	pending	
-Tests/LazyProxyTraitTest.php	LazyProxyTraitTest::testFluent	pending	
-Tests/LazyProxyTraitTest.php	LazyProxyTraitTest::testGetter	pending	
-Tests/LazyProxyTraitTest.php	LazyProxyTraitTest::testIndirectModification	pending	
-Tests/LazyProxyTraitTest.php	LazyProxyTraitTest::testInitialize	pending	
-Tests/LazyProxyTraitTest.php	LazyProxyTraitTest::testInternalClass	pending	
-Tests/LazyProxyTraitTest.php	LazyProxyTraitTest::testNormalization	pending	
-Tests/LazyProxyTraitTest.php	LazyProxyTraitTest::testOverwritePropClass	pending	
-Tests/LazyProxyTraitTest.php	LazyProxyTraitTest::testReadOnlyClass	pending	
-Tests/LazyProxyTraitTest.php	LazyProxyTraitTest::testReinitReadonlyLazyProxy	pending	
-Tests/LazyProxyTraitTest.php	LazyProxyTraitTest::testReinitRegularLazyProxy	pending	
-Tests/LazyProxyTraitTest.php	LazyProxyTraitTest::testStringMagicGet	pending	
-Tests/LazyProxyTraitTest.php	LazyProxyTraitTest::testUnserialize	pending	
-Tests/LazyProxyTraitTest.php	LazyProxyTraitTest::testVariadicArguments	pending	
-Tests/LazyProxyTraitTest.php	LazyProxyTraitTest::testVariadicArgumentsWithOptionalParameters	pending	
-Tests/LazyProxyTraitTest.php	LazyProxyTraitTest::testWakeup	pending	
-Tests/LazyProxyTraitTest.php	LazyProxyTraitTest::testWither	pending	
-Tests/ProxyHelperTest.php	ProxyHelperTest::testAttributes	pending	
-Tests/ProxyHelperTest.php	ProxyHelperTest::testExportSignature	pending	
-Tests/ProxyHelperTest.php	ProxyHelperTest::testExportSignatureFQ	pending	
-Tests/ProxyHelperTest.php	ProxyHelperTest::testGenerateLazyProxy	pending	
-Tests/ProxyHelperTest.php	ProxyHelperTest::testGenerateLazyProxyForClassWithUnserializeMagicMethod	pending	
-Tests/ProxyHelperTest.php	ProxyHelperTest::testGenerateLazyProxyForInterfaces	pending	
-Tests/ProxyHelperTest.php	ProxyHelperTest::testGenerateLazyProxyWithArrayParameterDefaults	pending	
-Tests/ProxyHelperTest.php	ProxyHelperTest::testGenerateLazyProxyWithNewInParameterDefaults	pending	
-Tests/ProxyHelperTest.php	ProxyHelperTest::testGenerateLazyProxyWithStringParameterDefaults	pending	
-Tests/ProxyHelperTest.php	ProxyHelperTest::testNullStandaloneReturnType	pending	
-Tests/ProxyHelperTest.php	ProxyHelperTest::testPropertyHooks	pending	
-Tests/VarExporterTest.php	TestClass::testMethod	pending	
-Tests/VarExporterTest.php	TestClass::testStaticMethod	pending	
+Tests/DeepCloneTest.php	DeepCloneTest::testArrayIteratorPreservesIdentityWithSharedItem	ported	crates/var-exporter/tests/deep_clone/deep_clone_test.rs::testArrayIteratorPreservesIdentityWithSharedItem
+Tests/DeepCloneTest.php	DeepCloneTest::testArrayObjectPreservesIdentityWithSharedItem	ported	crates/var-exporter/tests/deep_clone/deep_clone_test.rs::testArrayObjectPreservesIdentityWithSharedItem
+Tests/DeepCloneTest.php	DeepCloneTest::testArrayWithObjects	ported	crates/var-exporter/tests/deep_clone/deep_clone_test.rs::testArrayWithObjects
+Tests/DeepCloneTest.php	DeepCloneTest::testCircularReference	ported	crates/var-exporter/tests/deep_clone/deep_clone_test.rs::testCircularReference
+Tests/DeepCloneTest.php	DeepCloneTest::testCloneAs	ported	crates/var-exporter/tests/deep_clone/deep_clone_test.rs::testCloneAs
+Tests/DeepCloneTest.php	DeepCloneTest::testCloneAsRequiresObject	ported	crates/var-exporter/tests/deep_clone/deep_clone_test.rs::testCloneAsRequiresObject
+Tests/DeepCloneTest.php	DeepCloneTest::testClonePermitsListedClass	ported	crates/var-exporter/tests/deep_clone/deep_clone_test.rs::testClonePermitsListedClass
+Tests/DeepCloneTest.php	DeepCloneTest::testCloneRejectsDisallowedClass	ported	crates/var-exporter/tests/deep_clone/deep_clone_test.rs::testCloneRejectsDisallowedClass
+Tests/DeepCloneTest.php	DeepCloneTest::testConsecutiveClonesHaveIndependentHardRefs	n/a: PHP references (&$value) do not exist in php-value	
+Tests/DeepCloneTest.php	DeepCloneTest::testConstructorRejectsDisallowedClass	ported	crates/var-exporter/tests/deep_clone/deep_clone_test.rs::testConstructorRejectsDisallowedClass
+Tests/DeepCloneTest.php	DeepCloneTest::testDateTime	ported	crates/var-exporter/tests/deep_clone/deep_clone_test.rs::testDateTime
+Tests/DeepCloneTest.php	DeepCloneTest::testDateTimeImmutable	ported	crates/var-exporter/tests/deep_clone/deep_clone_test.rs::testDateTimeImmutable
+Tests/DeepCloneTest.php	DeepCloneTest::testDeepCloneArrayWithMultipleHardRefs	n/a: PHP references (&$value) do not exist in php-value	
+Tests/DeepCloneTest.php	DeepCloneTest::testDeepCloneEnumHardRef	n/a: PHP references (&$value) do not exist in php-value	
+Tests/DeepCloneTest.php	DeepCloneTest::testDeepCloneMatchesSerializeUnserialize	ported	crates/var-exporter/tests/deep_clone/deep_clone_test.rs::testDeepCloneMatchesSerializeUnserialize
+Tests/DeepCloneTest.php	DeepCloneTest::testDeepCloneOfLazyProxyMaterializesAndClones	n/a: evals the lazy proxy class that ProxyHelper::generateLazyProxy() writes; a Rust program defines no class at run time (PLAN.md decision 17; owner, December 17)	
+Tests/DeepCloneTest.php	DeepCloneTest::testDeepCloneRejectsDisallowedClass	ported	crates/var-exporter/tests/deep_clone/deep_clone_test.rs::testDeepCloneRejectsDisallowedClass
+Tests/DeepCloneTest.php	DeepCloneTest::testDeepCloneRejectsNonInstantiableClass	ported	crates/var-exporter/tests/deep_clone/deep_clone_test.rs::testDeepCloneRejectsNonInstantiableClass
+Tests/DeepCloneTest.php	DeepCloneTest::testDeepCloneScalarHardRef	n/a: PHP references (&$value) do not exist in php-value	
+Tests/DeepCloneTest.php	DeepCloneTest::testDeepCloneWithAllowedClasses	ported	crates/var-exporter/tests/deep_clone/deep_clone_test.rs::testDeepCloneWithAllowedClasses
+Tests/DeepCloneTest.php	DeepCloneTest::testFromArrayRejectsMalformedPayload	ported	crates/var-exporter/tests/deep_clone/deep_clone_test.rs::testFromArrayRejectsMalformedPayload
+Tests/DeepCloneTest.php	DeepCloneTest::testFromArrayThrowsClassNotFoundException	ported	crates/var-exporter/tests/deep_clone/deep_clone_test.rs::testFromArrayThrowsClassNotFoundException
+Tests/DeepCloneTest.php	DeepCloneTest::testFromArrayWithErrorScope	ported	crates/var-exporter/tests/deep_clone/deep_clone_test.rs::testFromArrayWithErrorScope
+Tests/DeepCloneTest.php	DeepCloneTest::testFromArrayWithExceptionScope	ported	crates/var-exporter/tests/deep_clone/deep_clone_test.rs::testFromArrayWithExceptionScope
+Tests/DeepCloneTest.php	DeepCloneTest::testIsStaticValue	ported	crates/var-exporter/tests/deep_clone/deep_clone_test.rs::testIsStaticValue
+Tests/DeepCloneTest.php	DeepCloneTest::testMixedSerializationClassesInSameIteration	ported	crates/var-exporter/tests/deep_clone/deep_clone_test.rs::testMixedSerializationClassesInSameIteration
+Tests/DeepCloneTest.php	DeepCloneTest::testNamedClosure	n/a: a closure over a named callable (strlen(...)); php-value closures have no function name, so DeepCloner refuses every closure (as ArrayAdapterTest::testGetValuesWithNamedClosure)	
+Tests/DeepCloneTest.php	DeepCloneTest::testNamedClosureIsRefusedByDefault	n/a: a closure over a named callable (strlen(...)); php-value closures have no function name, so DeepCloner refuses every closure (as ArrayAdapterTest::testGetValuesWithNamedClosure)	
+Tests/DeepCloneTest.php	DeepCloneTest::testNestedObjects	ported	crates/var-exporter/tests/deep_clone/deep_clone_test.rs::testNestedObjects
+Tests/DeepCloneTest.php	DeepCloneTest::testObjectContainingDateTimeImmutable	ported	crates/var-exporter/tests/deep_clone/deep_clone_test.rs::testObjectContainingDateTimeImmutable
+Tests/DeepCloneTest.php	DeepCloneTest::testOriginalArrayObjectMutationDoesNotAffectClone	ported	crates/var-exporter/tests/deep_clone/deep_clone_test.rs::testOriginalArrayObjectMutationDoesNotAffectClone
+Tests/DeepCloneTest.php	DeepCloneTest::testOriginalMutationDoesNotAffectClone	ported	crates/var-exporter/tests/deep_clone/deep_clone_test.rs::testOriginalMutationDoesNotAffectClone
+Tests/DeepCloneTest.php	DeepCloneTest::testPrivateAndProtectedProperties	ported	crates/var-exporter/tests/deep_clone/deep_clone_test.rs::testPrivateAndProtectedProperties
+Tests/DeepCloneTest.php	DeepCloneTest::testReadonlyProperties	ported	crates/var-exporter/tests/deep_clone/deep_clone_test.rs::testReadonlyProperties
+Tests/DeepCloneTest.php	DeepCloneTest::testReadonlyPropertyContainingReferences	ported	crates/var-exporter/tests/deep_clone/deep_clone_test.rs::testReadonlyPropertyContainingReferences
+Tests/DeepCloneTest.php	DeepCloneTest::testRepeatedClones	ported	crates/var-exporter/tests/deep_clone/deep_clone_test.rs::testRepeatedClones
+Tests/DeepCloneTest.php	DeepCloneTest::testRepeatedClonesWithNestedGraph	ported	crates/var-exporter/tests/deep_clone/deep_clone_test.rs::testRepeatedClonesWithNestedGraph
+Tests/DeepCloneTest.php	DeepCloneTest::testSameObjectMultipleReferences	ported	crates/var-exporter/tests/deep_clone/deep_clone_test.rs::testSameObjectMultipleReferences
+Tests/DeepCloneTest.php	DeepCloneTest::testScalars	ported	crates/var-exporter/tests/deep_clone/deep_clone_test.rs::testScalars
+Tests/DeepCloneTest.php	DeepCloneTest::testSerializeClonerStaticValue	ported	crates/var-exporter/tests/deep_clone/deep_clone_test.rs::testSerializeClonerStaticValue
+Tests/DeepCloneTest.php	DeepCloneTest::testSerializeClonerStripsEmptyProperties	ported	crates/var-exporter/tests/deep_clone/deep_clone_test.rs::testSerializeClonerStripsEmptyProperties
+Tests/DeepCloneTest.php	DeepCloneTest::testSerializeClonerWithCircularRef	ported	crates/var-exporter/tests/deep_clone/deep_clone_test.rs::testSerializeClonerWithCircularRef
+Tests/DeepCloneTest.php	DeepCloneTest::testSerializeClonerWithNullByteKey	ported	crates/var-exporter/tests/deep_clone/deep_clone_test.rs::testSerializeClonerWithNullByteKey
+Tests/DeepCloneTest.php	DeepCloneTest::testSerializeClonerWithObjects	ported	crates/var-exporter/tests/deep_clone/deep_clone_test.rs::testSerializeClonerWithObjects
+Tests/DeepCloneTest.php	DeepCloneTest::testSerializeProducesPureArray	ported	crates/var-exporter/tests/deep_clone/deep_clone_test.rs::testSerializeProducesPureArray
+Tests/DeepCloneTest.php	DeepCloneTest::testSerializeRoundtripWithClosureProperty	n/a: a closure over a named callable (strlen(...)); php-value closures have no function name, so DeepCloner refuses every closure (as ArrayAdapterTest::testGetValuesWithNamedClosure)	
+Tests/DeepCloneTest.php	DeepCloneTest::testSerializeRoundtripWithHardRefs	n/a: PHP references (&$value) do not exist in php-value	
+Tests/DeepCloneTest.php	DeepCloneTest::testSerializeRoundtripWithNamedClosure	n/a: a closure over a named callable (strlen(...)); php-value closures have no function name, so DeepCloner refuses every closure (as ArrayAdapterTest::testGetValuesWithNamedClosure)	
+Tests/DeepCloneTest.php	DeepCloneTest::testSerializeUnserialize	ported	crates/var-exporter/tests/deep_clone/deep_clone_test.rs::testSerializeUnserialize
+Tests/DeepCloneTest.php	DeepCloneTest::testSimpleArray	ported	crates/var-exporter/tests/deep_clone/deep_clone_test.rs::testSimpleArray
+Tests/DeepCloneTest.php	DeepCloneTest::testSimpleObject	ported	crates/var-exporter/tests/deep_clone/deep_clone_test.rs::testSimpleObject
+Tests/DeepCloneTest.php	DeepCloneTest::testSleepWakeup	ported	crates/var-exporter/tests/deep_clone/deep_clone_test.rs::testSleepWakeup
+Tests/DeepCloneTest.php	DeepCloneTest::testSplObjectStorage	ported	crates/var-exporter/tests/deep_clone/deep_clone_test.rs::testSplObjectStorage
+Tests/DeepCloneTest.php	DeepCloneTest::testSplObjectStoragePreservesIdentityWithSharedKey	ported	crates/var-exporter/tests/deep_clone/deep_clone_test.rs::testSplObjectStoragePreservesIdentityWithSharedKey
+Tests/DeepCloneTest.php	DeepCloneTest::testSplObjectStoragePreservesIdentityWithSharedValue	ported	crates/var-exporter/tests/deep_clone/deep_clone_test.rs::testSplObjectStoragePreservesIdentityWithSharedValue
+Tests/DeepCloneTest.php	DeepCloneTest::testStaticValues	ported	crates/var-exporter/tests/deep_clone/deep_clone_test.rs::testStaticValues
+Tests/DeepCloneTest.php	DeepCloneTest::testToArrayFromArrayScalarHardRef	n/a: PHP references (&$value) do not exist in php-value	
+Tests/DeepCloneTest.php	DeepCloneTest::testToArrayFromArrayStaticValue	ported	crates/var-exporter/tests/deep_clone/deep_clone_test.rs::testToArrayFromArrayStaticValue
+Tests/DeepCloneTest.php	DeepCloneTest::testToArrayFromArrayWithCircularRef	ported	crates/var-exporter/tests/deep_clone/deep_clone_test.rs::testToArrayFromArrayWithCircularRef
+Tests/DeepCloneTest.php	DeepCloneTest::testToArrayFromArrayWithNamedClosure	n/a: a closure over a named callable (strlen(...)); php-value closures have no function name, so DeepCloner refuses every closure (as ArrayAdapterTest::testGetValuesWithNamedClosure)	
+Tests/DeepCloneTest.php	DeepCloneTest::testToArrayFromArrayWithObjects	ported	crates/var-exporter/tests/deep_clone/deep_clone_test.rs::testToArrayFromArrayWithObjects
+Tests/DeepCloneTest.php	DeepCloneTest::testUnitEnum	ported	crates/var-exporter/tests/deep_clone/deep_clone_test.rs::testUnitEnum
+Tests/DeepCloneTest.php	DeepCloneTest::testUnsharedHardRefProducesStaticValue	n/a: PHP references (&$value) do not exist in php-value	
+Tests/HydratorTest.php	HydratorTest::testHydrateArrayIteratorMagicNullKey	ported	crates/var-exporter/tests/deep_clone/hydrator_test.rs::testHydrateArrayIteratorMagicNullKey
+Tests/HydratorTest.php	HydratorTest::testHydrateArrayObjectMagicNullKey	ported	crates/var-exporter/tests/deep_clone/hydrator_test.rs::testHydrateArrayObjectMagicNullKey
+Tests/HydratorTest.php	HydratorTest::testHydrateInitializedReadonlyPropertyDifferentValueThrows	ported	crates/var-exporter/tests/deep_clone/hydrator_test.rs::testHydrateInitializedReadonlyPropertyDifferentValueThrows
+Tests/HydratorTest.php	HydratorTest::testHydrateInitializedReadonlyPropertySameValueIsIdempotent	ported	crates/var-exporter/tests/deep_clone/hydrator_test.rs::testHydrateInitializedReadonlyPropertySameValueIsIdempotent
+Tests/HydratorTest.php	HydratorTest::testHydrateSplObjectStorageMagicNullKey	ported	crates/var-exporter/tests/deep_clone/hydrator_test.rs::testHydrateSplObjectStorageMagicNullKey
+Tests/HydratorTest.php	HydratorTest::testHydrateUninitializedReadonlyProperty	ported	crates/var-exporter/tests/deep_clone/hydrator_test.rs::testHydrateUninitializedReadonlyProperty
+Tests/HydratorTest.php	HydratorTest::testHydrateUninitializedReadonlyPropertyAfterHydratorPrimedReflector	ported	crates/var-exporter/tests/deep_clone/hydrator_test.rs::testHydrateUninitializedReadonlyPropertyAfterHydratorPrimedReflector
+Tests/InstantiatorTest.php	InstantiatorTest::testFailingInstantiation	ported	crates/var-exporter/tests/deep_clone/instantiator_test.rs::testFailingInstantiation
+Tests/InstantiatorTest.php	InstantiatorTest::testInstantiate	ported	crates/var-exporter/tests/deep_clone/instantiator_test.rs::testInstantiate
+Tests/InstantiatorTest.php	InstantiatorTest::testNotFoundClass	ported	crates/var-exporter/tests/deep_clone/instantiator_test.rs::testNotFoundClass
+Tests/InstantiatorTest.php	InstantiatorTest::testPhpReferences	n/a: PHP references (&$value) do not exist in php-value	
+Tests/LazyProxyTraitTest.php	LazyProxyTraitTest::testAbstractPropertyHooks	n/a: evals the lazy proxy class that ProxyHelper::generateLazyProxy() writes; a Rust program defines no class at run time (PLAN.md decision 17; owner, December 17)	
+Tests/LazyProxyTraitTest.php	LazyProxyTraitTest::testAsymmetricVisibility	n/a: evals the lazy proxy class that ProxyHelper::generateLazyProxy() writes; a Rust program defines no class at run time (PLAN.md decision 17; owner, December 17)	
+Tests/LazyProxyTraitTest.php	LazyProxyTraitTest::testClone	n/a: evals the lazy proxy class that ProxyHelper::generateLazyProxy() writes; a Rust program defines no class at run time (PLAN.md decision 17; owner, December 17)	
+Tests/LazyProxyTraitTest.php	LazyProxyTraitTest::testConcretePropertyHooks	n/a: evals the lazy proxy class that ProxyHelper::generateLazyProxy() writes; a Rust program defines no class at run time (PLAN.md decision 17; owner, December 17)	
+Tests/LazyProxyTraitTest.php	LazyProxyTraitTest::testDestruct	n/a: evals the lazy proxy class that ProxyHelper::generateLazyProxy() writes; a Rust program defines no class at run time (PLAN.md decision 17; owner, December 17)	
+Tests/LazyProxyTraitTest.php	LazyProxyTraitTest::testDynamicProperty	n/a: evals the lazy proxy class that ProxyHelper::generateLazyProxy() writes; a Rust program defines no class at run time (PLAN.md decision 17; owner, December 17)	
+Tests/LazyProxyTraitTest.php	LazyProxyTraitTest::testFinalPublicClass	n/a: evals the lazy proxy class that ProxyHelper::generateLazyProxy() writes; a Rust program defines no class at run time (PLAN.md decision 17; owner, December 17)	
+Tests/LazyProxyTraitTest.php	LazyProxyTraitTest::testFluent	n/a: evals the lazy proxy class that ProxyHelper::generateLazyProxy() writes; a Rust program defines no class at run time (PLAN.md decision 17; owner, December 17)	
+Tests/LazyProxyTraitTest.php	LazyProxyTraitTest::testGetter	n/a: evals the lazy proxy class that ProxyHelper::generateLazyProxy() writes; a Rust program defines no class at run time (PLAN.md decision 17; owner, December 17)	
+Tests/LazyProxyTraitTest.php	LazyProxyTraitTest::testIndirectModification	n/a: evals the lazy proxy class that ProxyHelper::generateLazyProxy() writes; a Rust program defines no class at run time (PLAN.md decision 17; owner, December 17)	
+Tests/LazyProxyTraitTest.php	LazyProxyTraitTest::testInitialize	n/a: evals the lazy proxy class that ProxyHelper::generateLazyProxy() writes; a Rust program defines no class at run time (PLAN.md decision 17; owner, December 17)	
+Tests/LazyProxyTraitTest.php	LazyProxyTraitTest::testInternalClass	n/a: evals the lazy proxy class that ProxyHelper::generateLazyProxy() writes; a Rust program defines no class at run time (PLAN.md decision 17; owner, December 17)	
+Tests/LazyProxyTraitTest.php	LazyProxyTraitTest::testNormalization	n/a: evals the lazy proxy class that ProxyHelper::generateLazyProxy() writes; a Rust program defines no class at run time (PLAN.md decision 17; owner, December 17)	
+Tests/LazyProxyTraitTest.php	LazyProxyTraitTest::testOverwritePropClass	n/a: evals the lazy proxy class that ProxyHelper::generateLazyProxy() writes; a Rust program defines no class at run time (PLAN.md decision 17; owner, December 17)	
+Tests/LazyProxyTraitTest.php	LazyProxyTraitTest::testReadOnlyClass	n/a: evals the lazy proxy class that ProxyHelper::generateLazyProxy() writes; a Rust program defines no class at run time (PLAN.md decision 17; owner, December 17)	
+Tests/LazyProxyTraitTest.php	LazyProxyTraitTest::testReinitReadonlyLazyProxy	n/a: evals the lazy proxy class that ProxyHelper::generateLazyProxy() writes; a Rust program defines no class at run time (PLAN.md decision 17; owner, December 17)	
+Tests/LazyProxyTraitTest.php	LazyProxyTraitTest::testReinitRegularLazyProxy	n/a: evals the lazy proxy class that ProxyHelper::generateLazyProxy() writes; a Rust program defines no class at run time (PLAN.md decision 17; owner, December 17)	
+Tests/LazyProxyTraitTest.php	LazyProxyTraitTest::testStringMagicGet	n/a: evals the lazy proxy class that ProxyHelper::generateLazyProxy() writes; a Rust program defines no class at run time (PLAN.md decision 17; owner, December 17)	
+Tests/LazyProxyTraitTest.php	LazyProxyTraitTest::testUnserialize	n/a: evals the lazy proxy class that ProxyHelper::generateLazyProxy() writes; a Rust program defines no class at run time (PLAN.md decision 17; owner, December 17)	
+Tests/LazyProxyTraitTest.php	LazyProxyTraitTest::testVariadicArguments	n/a: evals the lazy proxy class that ProxyHelper::generateLazyProxy() writes; a Rust program defines no class at run time (PLAN.md decision 17; owner, December 17)	
+Tests/LazyProxyTraitTest.php	LazyProxyTraitTest::testVariadicArgumentsWithOptionalParameters	n/a: evals the lazy proxy class that ProxyHelper::generateLazyProxy() writes; a Rust program defines no class at run time (PLAN.md decision 17; owner, December 17)	
+Tests/LazyProxyTraitTest.php	LazyProxyTraitTest::testWakeup	n/a: evals the lazy proxy class that ProxyHelper::generateLazyProxy() writes; a Rust program defines no class at run time (PLAN.md decision 17; owner, December 17)	
+Tests/LazyProxyTraitTest.php	LazyProxyTraitTest::testWither	n/a: evals the lazy proxy class that ProxyHelper::generateLazyProxy() writes; a Rust program defines no class at run time (PLAN.md decision 17; owner, December 17)	
+Tests/ProxyHelperTest.php	ProxyHelperTest::testAttributes	n/a: checks the PHP source that ProxyHelper generates; a Rust program defines no class at run time (PLAN.md decision 17; owner, December 17)	
+Tests/ProxyHelperTest.php	ProxyHelperTest::testExportSignature	n/a: checks the PHP source that ProxyHelper generates; a Rust program defines no class at run time (PLAN.md decision 17; owner, December 17)	
+Tests/ProxyHelperTest.php	ProxyHelperTest::testExportSignatureFQ	n/a: checks the PHP source that ProxyHelper generates; a Rust program defines no class at run time (PLAN.md decision 17; owner, December 17)	
+Tests/ProxyHelperTest.php	ProxyHelperTest::testGenerateLazyProxy	n/a: checks the PHP source that ProxyHelper generates; a Rust program defines no class at run time (PLAN.md decision 17; owner, December 17)	
+Tests/ProxyHelperTest.php	ProxyHelperTest::testGenerateLazyProxyForClassWithUnserializeMagicMethod	n/a: checks the PHP source that ProxyHelper generates; a Rust program defines no class at run time (PLAN.md decision 17; owner, December 17)	
+Tests/ProxyHelperTest.php	ProxyHelperTest::testGenerateLazyProxyForInterfaces	n/a: checks the PHP source that ProxyHelper generates; a Rust program defines no class at run time (PLAN.md decision 17; owner, December 17)	
+Tests/ProxyHelperTest.php	ProxyHelperTest::testGenerateLazyProxyWithArrayParameterDefaults	n/a: checks the PHP source that ProxyHelper generates; a Rust program defines no class at run time (PLAN.md decision 17; owner, December 17)	
+Tests/ProxyHelperTest.php	ProxyHelperTest::testGenerateLazyProxyWithNewInParameterDefaults	n/a: checks the PHP source that ProxyHelper generates; a Rust program defines no class at run time (PLAN.md decision 17; owner, December 17)	
+Tests/ProxyHelperTest.php	ProxyHelperTest::testGenerateLazyProxyWithStringParameterDefaults	n/a: checks the PHP source that ProxyHelper generates; a Rust program defines no class at run time (PLAN.md decision 17; owner, December 17)	
+Tests/ProxyHelperTest.php	ProxyHelperTest::testNullStandaloneReturnType	n/a: checks the PHP source that ProxyHelper generates; a Rust program defines no class at run time (PLAN.md decision 17; owner, December 17)	
+Tests/ProxyHelperTest.php	ProxyHelperTest::testPropertyHooks	n/a: checks the PHP source that ProxyHelper generates; a Rust program defines no class at run time (PLAN.md decision 17; owner, December 17)	
+Tests/VarExporterTest.php	TestClass::testMethod	n/a: a method of the fixture class TestClass in VarExporterTest.php, not a test (PHPUnit runs only TestCase classes)	
+Tests/VarExporterTest.php	TestClass::testStaticMethod	n/a: a method of the fixture class TestClass in VarExporterTest.php, not a test (PHPUnit runs only TestCase classes)	
 Tests/VarExporterTest.php	VarExporterTest::testBcMathNumber	pending	
 Tests/VarExporterTest.php	VarExporterTest::testExport	pending	15 of its cases in var_exporter_test.rs export_matches_the_upstream_fixtures; the others need dates, ArrayObject, SplObjectStorage, Serializable, exceptions, hard references or closures
 Tests/VarExporterTest.php	VarExporterTest::testFailingSerialization	pending	
