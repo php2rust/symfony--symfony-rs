@@ -5826,6 +5826,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "symfony-contact-everyone-notifier"
+version = "0.1.0"
+dependencies = [
+ "php2rust-value",
+ "rstest",
+ "symfony-event-dispatcher-contracts",
+ "symfony-http-client",
+ "symfony-notifier",
+]
+
+[[package]]
 name = "symfony-css-selector"
 version = "0.1.0"
 dependencies = [
