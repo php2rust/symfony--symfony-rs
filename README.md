@@ -50,6 +50,7 @@ included, with 0 failed and 3 ignored (December 8, 2026, after
 | [`symfony-postal-mailer`](crates/postal-mailer/README.md) | `symfony/postal-mailer` | The Postal API transport of symfony/mailer (`PostalApiTransport`, `PostalTransportFactory`) |
 | [`symfony-scaleway-mailer`](crates/scaleway-mailer/README.md) | `symfony/scaleway-mailer` | The Scaleway transports of symfony/mailer (`ScalewayApiTransport`, `ScalewaySmtpTransport`, `ScalewayTransportFactory`) |
 | [`symfony-google-mailer`](crates/google-mailer/README.md) | `symfony/google-mailer` | the Gmail SMTP transport of symfony/mailer (`GmailSmtpTransport`, `GmailTransportFactory`) |
+| [`symfony-azure-mailer`](crates/azure-mailer/README.md) | `symfony/azure-mailer` | the Azure Communication Services API transport of symfony/mailer (`AzureApiTransport`, `AzureTransportFactory`) |
 | [`symfony-mime`](crates/mime/README.md) | `symfony/mime` | MimeTypes and its guessers (the `file` command, and finfo on a pure-Rust libmagic); encoders, headers, parts, `Message` and `Email` |
 | [`symfony-object-mapper`](crates/object-mapper/README.md) | `symfony/object-mapper` | Object to object mapping with `#[Map]` (targets, sources, conditions, transforms, class maps, lazy nested objects), the conditions, `MapCollection`, `ReverseMappingPass` (feature `dependency-injection`), and the small PHP class runtime the mapped objects live in |
 | [`symfony-process`](crates/process/README.md) | `symfony/process` | Child processes: `Process` (array and shell command lines, run/start/wait, callbacks, incremental output and iterators, inputs and `InputStream`, timeouts, signals, TTY/PTY, environment), `ExecutableFinder`, `PhpExecutableFinder`, the Messenger `RunProcessMessage` handler and the exceptions |
@@ -277,6 +278,7 @@ percentage; later changes are authoritative in `parity/`):
 | symfony/amqp-messenger | 128 | 127 | 1 | 0 |
 | symfony/asset-mapper | 160 | 156 | 4 | 0 |
 | symfony/asset | 34 | 34 | 0 | 0 |
+| symfony/azure-mailer | 10 | 10 | 0 | 0 |
 | symfony/browser-kit | 206 | 204 | 2 | 0 |
 | symfony/cache-contracts | 0 | 0 | 0 | 0 |
 | symfony/cache | 1,080 | 784 | 176 | 120 |
@@ -353,7 +355,7 @@ percentage; later changes are authoritative in `parity/`):
 | symfony/webhook | 12 | 12 | 0 | 0 |
 | symfony/workflow | 161 | 161 | 0 | 0 |
 | symfony/yaml | 342 | 341 | 1 | 0 |
-| **Total** | **25,436** | **24,377** | **796** | **263** |
+| **Total** | **25,446** | **24,387** | **796** | **263** |
 
 The packages that moved to their own php2rust repositories keep their test
 manifests there. Snapshot of those manifests, December 10, 2026 (each

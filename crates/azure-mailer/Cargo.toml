@@ -1,0 +1,30 @@
+[package]
+name = "symfony-azure-mailer"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+description = "Port of symfony/azure-mailer: the Azure Communication Services API transport of symfony/mailer"
+autotests = false
+
+[[test]]
+name = "integration"
+path = "tests/main.rs"
+
+[dependencies]
+getrandom = "0.4.3"
+hmac = "0.13.0"
+php-date = { workspace = true }
+php-value = { workspace = true }
+psr-log = { workspace = true }
+symfony-event-dispatcher-contracts = { path = "../event-dispatcher-contracts" }
+symfony-http-client = { path = "../http-client" }
+symfony-mailer = { path = "../mailer", features = ["http-client"] }
+symfony-mime = { path = "../mime" }
+sha2 = { version = "0.11.2", default-features = false }
+
+[dev-dependencies]
+rstest = "0.26.1"
+
+[lints]
+workspace = true

@@ -153,6 +153,15 @@ impl Header {
         }
     }
 
+    /// The PHP class of the subclass of `UnstructuredHeader` this header is
+    /// an instance of (symfony/mailer's `TagHeader`, `MetadataHeader`).
+    pub const fn subclass(&self) -> Option<&'static str> {
+        match self {
+            Self::Unstructured(h) => h.subclass(),
+            _ => None,
+        }
+    }
+
     fn base(&self) -> &HeaderBase {
         each!(self, h => &h.base)
     }

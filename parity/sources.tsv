@@ -146,6 +146,10 @@ crates/asset/tests/path_package_test.rs	symfony/asset	Tests/PathPackageTest.php	
 crates/asset/tests/request_stack_context_test.rs	symfony/asset	Tests/Context/RequestStackContextTest.php	4bd4d143b7e53f40d45877df52eb2b18282bdac4
 crates/asset/tests/static_version_strategy_test.rs	symfony/asset	Tests/VersionStrategy/StaticVersionStrategyTest.php	4bd4d143b7e53f40d45877df52eb2b18282bdac4
 crates/asset/tests/url_package_test.rs	symfony/asset	Tests/UrlPackageTest.php	4bd4d143b7e53f40d45877df52eb2b18282bdac4
+crates/azure-mailer/src/transport/azure_api_transport.rs	symfony/azure-mailer	Transport/AzureApiTransport.php	71619aa9d3a8225305a144d67a5b7fd94b99e8b7
+crates/azure-mailer/src/transport/azure_transport_factory.rs	symfony/azure-mailer	Transport/AzureTransportFactory.php	71619aa9d3a8225305a144d67a5b7fd94b99e8b7
+crates/azure-mailer/tests/transport/azure_api_transport_test.rs	symfony/azure-mailer	Tests/Transport/AzureApiTransportTest.php	71619aa9d3a8225305a144d67a5b7fd94b99e8b7
+crates/azure-mailer/tests/transport/azure_transport_factory_test.rs	symfony/azure-mailer	Tests/Transport/AzureTransportFactoryTest.php	71619aa9d3a8225305a144d67a5b7fd94b99e8b7
 crates/browser-kit-http-browser/src/http_browser.rs	symfony/browser-kit	HttpBrowser.php	90f77a846d0772aaf3dec24456410d160d06e6d0
 crates/browser-kit-http-browser/tests/http_browser_test.rs	symfony/browser-kit	Tests/HttpBrowserTest.php	90f77a846d0772aaf3dec24456410d160d06e6d0
 crates/browser-kit-http-browser/tests/test_http_client.rs	symfony/browser-kit	Tests/TestHttpClient.php	90f77a846d0772aaf3dec24456410d160d06e6d0
@@ -3408,6 +3412,8 @@ crates/mailer/src/exception.rs	symfony/mailer	Exception/TransportExceptionInterf
 crates/mailer/src/exception.rs	symfony/mailer	Exception/UnexpectedResponseException.php	8783380ecdafa23d36fc90c5873fd44b635c6e10
 crates/mailer/src/exception.rs	symfony/mailer	Exception/IncompleteDsnException.php	8783380ecdafa23d36fc90c5873fd44b635c6e10
 crates/mailer/src/exception.rs	symfony/mailer	Exception/UnsupportedSchemeException.php	8783380ecdafa23d36fc90c5873fd44b635c6e10
+crates/mailer/src/header/metadata_header.rs	symfony/mailer	Header/MetadataHeader.php	8783380ecdafa23d36fc90c5873fd44b635c6e10
+crates/mailer/src/header/tag_header.rs	symfony/mailer	Header/TagHeader.php	8783380ecdafa23d36fc90c5873fd44b635c6e10
 crates/mailer/src/mailer.rs	symfony/mailer	Mailer.php	8783380ecdafa23d36fc90c5873fd44b635c6e10
 crates/mailer/src/mailer.rs	symfony/mailer	MailerInterface.php	8783380ecdafa23d36fc90c5873fd44b635c6e10
 crates/mailer/src/messenger/message_handler.rs	symfony/mailer	Messenger/MessageHandler.php	8783380ecdafa23d36fc90c5873fd44b635c6e10

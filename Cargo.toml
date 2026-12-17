@@ -26,6 +26,7 @@ members = [
     "crates/redis-messenger",
     "crates/mailer",
     "crates/postal-mailer",
+    "crates/azure-mailer",
     "crates/google-mailer",
     "crates/scaleway-mailer",
     "crates/notifier",

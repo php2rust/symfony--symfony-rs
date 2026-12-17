@@ -25,8 +25,8 @@ Exception/TransportException.php	TransportException	13	ported	crates/mailer/src/
 Exception/TransportExceptionInterface.php	TransportExceptionInterface	6	ported	crates/mailer/src/exception.rs
 Exception/UnexpectedResponseException.php	UnexpectedResponseException	4	ported	crates/mailer/src/exception.rs
 Exception/UnsupportedSchemeException.php	UnsupportedSchemeException	105	ported	crates/mailer/src/exception.rs
-Header/MetadataHeader.php	MetadataHeader	15	pending	
-Header/TagHeader.php	TagHeader	9	pending	
+Header/MetadataHeader.php	MetadataHeader	15	ported	crates/mailer/src/header/metadata_header.rs
+Header/TagHeader.php	TagHeader	9	ported	crates/mailer/src/header/tag_header.rs
 Mailer.php	Mailer	46	ported	crates/mailer/src/mailer.rs
 MailerInterface.php	MailerInterface	7	ported	crates/mailer/src/mailer.rs
 Messenger/MessageHandler.php	MessageHandler	14	ported	crates/mailer/src/messenger/message_handler.rs

@@ -5595,6 +5595,23 @@ dependencies = [
 ]
 
 [[package]]
+name = "symfony-azure-mailer"
+version = "0.1.0"
+dependencies = [
+ "getrandom 0.4.4",
+ "hmac 0.13.0",
+ "php2rust-date",
+ "php2rust-value",
+ "psr-log 0.1.0 (git+https://github.com/php2rust/php-fig--log-rs?rev=c57d971657cf942ac05d0a09cc379371640c5c9c)",
+ "rstest",
+ "sha2 0.11.3",
+ "symfony-event-dispatcher-contracts",
+ "symfony-http-client",
+ "symfony-mailer",
+ "symfony-mime",
+]
+
+[[package]]
 name = "symfony-browser-kit"
 version = "0.1.0"
 dependencies = [

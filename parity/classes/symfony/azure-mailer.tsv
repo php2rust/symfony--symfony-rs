@@ -1,0 +1,3 @@
+# symfony/azure-mailer at 71619aa9d3a8225305a144d67a5b7fd94b99e8b7: upstream file	classes	code lines	status	rust files
+Transport/AzureApiTransport.php	AzureApiTransport	179	ported	crates/azure-mailer/src/transport/azure_api_transport.rs
+Transport/AzureTransportFactory.php	AzureTransportFactory	25	ported	crates/azure-mailer/src/transport/azure_transport_factory.rs
