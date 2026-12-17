@@ -8023,6 +8023,20 @@ dependencies = [
 ]
 
 [[package]]
+name = "symfony-twilio-notifier"
+version = "0.1.0"
+dependencies = [
+ "php2rust-value",
+ "rstest",
+ "symfony-event-dispatcher-contracts",
+ "symfony-http-client",
+ "symfony-http-foundation",
+ "symfony-notifier",
+ "symfony-remote-event",
+ "symfony-webhook",
+]
+
+[[package]]
 name = "symfony-type-info"
 version = "0.1.0"
 dependencies = [

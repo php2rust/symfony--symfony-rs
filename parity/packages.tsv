@@ -158,6 +158,7 @@ symfony/translation-contracts	v3.7.1	ccb206b98faccc511ebae8e5fad50f2dc0b30621	ht
 symfony/turbo-sms-notifier	v8.1.0	23d8ea3ee49d510dadd190a82e84539637cd350a	https://github.com/symfony/turbo-sms-notifier.git
 symfony/twig-bridge	v8.1.10	934f61e24587a2028ea920b651257faf293ccb11	https://github.com/symfony/twig-bridge.git
 symfony/twig-bundle	v8.1.9	127b678d3c8afc3639eea44a212d7db565a45509	https://github.com/symfony/twig-bundle.git
+symfony/twilio-notifier	v8.1.7	d52cb69dc7e68441be7832317928e885ac7bca1e	https://github.com/symfony/twilio-notifier.git
 symfony/type-info	v8.1.10	2083d4516f9041b8ac550d9029afb08fcf09d0ad	https://github.com/symfony/type-info.git
 symfony/uid	v8.1.9	cb487cf30380f0b0b090973bb9c0588193c06685	https://github.com/symfony/uid.git
 symfony/validator	v8.1.9	020b0f92a34367a36ffad5956501f971545a3b9b	https://github.com/symfony/validator.git
