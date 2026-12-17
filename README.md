@@ -66,6 +66,7 @@ included, with 0 failed and 3 ignored (December 8, 2026, after
 | [`icu-transliterator`](crates/icu-transliterator/README.md) | none (ext-intl) | `Transliterator::create()` and `transliterate()` on ICU4X with CLDR's transform rules |
 | [`symfony-password-hasher`](crates/password-hasher/README.md) | `symfony/password-hasher` | Native (bcrypt, Argon2), sodium, PBKDF2, message digest, plaintext and migrating hashers, PasswordHasherFactory, UserPasswordHasher, the `security:hash-password` command (feature `console`) |
 | [`symfony-filesystem`](crates/filesystem/README.md) | `symfony/filesystem` | Filesystem and Path (local paths and `file://`) |
+| [`symfony-html-sanitizer`](crates/html-sanitizer/README.md), [`symfony-php-html5`](crates/php-html5/README.md) | `symfony/html-sanitizer` | HtmlSanitizer, HtmlSanitizerConfig, NativeParser (the HTML5 tree of PHP 8.4's `Dom\HTMLDocument`, on html5ever), DomVisitor, the URL and meta refresh attribute sanitizers, UrlSanitizer with the part of league/uri it calls |
 | [`symfony-event-dispatcher`](crates/event-dispatcher/README.md), [contracts](crates/event-dispatcher-contracts/README.md) | `symfony/event-dispatcher` | Dispatcher, listeners, subscribers |
 | [`symfony-cache`](crates/cache/README.md) | `symfony/cache` | CacheItem, ArrayAdapter (deep copies, max lifetime, max items, sub-namespaces), NullAdapter, PhpArrayAdapter, AbstractAdapter, PhpFilesAdapter (the system cache), FilesystemAdapter, DefaultMarshaller and TagAwareAdapter |
 | [`symfony-cache-contracts`](crates/cache-contracts/README.md) | `symfony/cache-contracts` | ItemInterface, CacheInterface, TagAwareCacheInterface, NamespacedPoolInterface, CacheTrait's `get()` with early expiration |
@@ -283,7 +284,7 @@ percentage; later changes are authoritative in `parity/`):
 | symfony/finder | 143 | 139 | 4 | 0 |
 | symfony/form | 2,734 | 2,722 | 12 | 0 |
 | symfony/framework-bundle | 1,089 | 1,080 | 9 | 0 |
-| symfony/html-sanitizer | 73 | 0 | 0 | 73 |
+| symfony/html-sanitizer | 73 | 73 | 0 | 0 |
 | symfony/http-client-contracts | 0 | 0 | 0 | 0 |
 | symfony/http-client | 941 | 795 | 145 | 1 |
 | symfony/http-foundation | 959 | 929 | 18 | 12 |
@@ -328,7 +329,7 @@ percentage; later changes are authoritative in `parity/`):
 | symfony/web-profiler-bundle | 90 | 0 | 0 | 90 |
 | symfony/workflow | 161 | 161 | 0 | 0 |
 | symfony/yaml | 342 | 341 | 1 | 0 |
-| **Total** | **24,566** | **22,954** | **722** | **890** |
+| **Total** | **24,566** | **23,027** | **722** | **817** |
 
 The packages that moved to their own php2rust repositories keep their test
 manifests there. Snapshot of those manifests, December 10, 2026 (each

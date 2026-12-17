@@ -18,3 +18,4 @@ symfony/ldap
 symfony/security-http
 symfony/security-bundle
 symfony/filesystem
+symfony/html-sanitizer
