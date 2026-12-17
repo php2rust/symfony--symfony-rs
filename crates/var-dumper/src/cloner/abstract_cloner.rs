@@ -21,8 +21,8 @@ use super::data::Data;
 use super::stub::{Stub, StubObject};
 use crate::caster::caster::Caster;
 use crate::caster::{
-    date_caster, exception_caster, reflection_caster, resource_caster, spl_caster, stub_caster,
-    symfony_caster,
+    date_caster, dom_caster, exception_caster, reflection_caster, resource_caster, spl_caster,
+    stub_caster, symfony_caster,
 };
 use crate::exception::throwing_caster_exception;
 use crate::reflection;
@@ -203,6 +203,33 @@ fn initial_default_casters() -> Vec<(String, CasterFn)> {
         ),
         ("DatePeriod".to_owned(), caster(date_caster::cast_period)),
     ]);
+    casters.extend(
+        [
+            (
+                "DOMException",
+                caster(|_, a, _, _, _| Ok(dom_caster::cast_exception(a))),
+            ),
+            (
+                "Dom\\Exception",
+                caster(|_, a, _, _, _| Ok(dom_caster::cast_exception(a))),
+            ),
+            (
+                "DOMImplementation",
+                caster(|_, a, _, _, _| Ok(dom_caster::cast_implementation(a))),
+            ),
+            (
+                "Dom\\Implementation",
+                caster(|_, a, _, _, _| Ok(dom_caster::cast_implementation(a))),
+            ),
+            ("DOMDocument", caster(dom_caster::cast_document)),
+            ("Dom\\XMLDocument", caster(dom_caster::cast_xml_document)),
+            ("Dom\\HTMLDocument", caster(dom_caster::cast_html_document)),
+        ]
+        .map(|(class, c)| (class.to_owned(), c)),
+    );
+    for class in dom_caster::CAST_DOM {
+        casters.push(((*class).to_owned(), caster(dom_caster::cast_dom)));
+    }
     casters.push((
         ":stream".to_owned(),
         caster(|r, a, stub, nested, _| resource_caster::cast_stream(r, a, stub, nested)),
