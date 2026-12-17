@@ -1,5 +1,5 @@
 # symfony/var-dumper at 3412a5af7d34a19515a77890fc804fe8e50d1a4f: upstream test	method	status	rust test
-Tests/Caster/AddressInfoCasterTest.php	AddressInfoCasterTest::testCaster	pending	
+Tests/Caster/AddressInfoCasterTest.php	AddressInfoCasterTest::testCaster	n/a: needs the sockets extension, absent here as in the oracle image (PHPUnit skips it there)	
 Tests/Caster/CasterTest.php	CasterTest::testAnonymousClass	ported	crates/var-dumper/tests/caster_test.rs::testAnonymousClass
 Tests/Caster/CasterTest.php	CasterTest::testClassHierarchy	ported	crates/var-dumper/tests/caster_test.rs::testClassHierarchy
 Tests/Caster/CasterTest.php	CasterTest::testFilter	ported	crates/var-dumper/tests/caster_test.rs::testFilter
@@ -57,51 +57,51 @@ Tests/Caster/ExceptionCasterTest.php	ExceptionCasterTest::testNoArgs	pending
 Tests/Caster/ExceptionCasterTest.php	ExceptionCasterTest::testNoSrcContext	pending	
 Tests/Caster/ExceptionCasterTest.php	ExceptionCasterTest::testSeek	pending	
 Tests/Caster/ExceptionCasterTest.php	ExceptionCasterTest::testShouldReturnTraceForConcreteTwigWithError	pending	
-Tests/Caster/FFICasterTest.php	FFICasterTest::testCastAnonymousEnum	pending	
-Tests/Caster/FFICasterTest.php	FFICasterTest::testCastAnonymousStruct	pending	
-Tests/Caster/FFICasterTest.php	FFICasterTest::testCastAnonymousUnion	pending	
-Tests/Caster/FFICasterTest.php	FFICasterTest::testCastComplexType	pending	
-Tests/Caster/FFICasterTest.php	FFICasterTest::testCastCuttedPointerToChar	pending	
-Tests/Caster/FFICasterTest.php	FFICasterTest::testCastFunctionWithArguments	pending	
-Tests/Caster/FFICasterTest.php	FFICasterTest::testCastIntFunction	pending	
-Tests/Caster/FFICasterTest.php	FFICasterTest::testCastNamedEnum	pending	
-Tests/Caster/FFICasterTest.php	FFICasterTest::testCastNamedStruct	pending	
-Tests/Caster/FFICasterTest.php	FFICasterTest::testCastNamedUnion	pending	
-Tests/Caster/FFICasterTest.php	FFICasterTest::testCastNonCuttedPointerToChar	pending	
-Tests/Caster/FFICasterTest.php	FFICasterTest::testCastNonTrailingCharPointer	pending	
-Tests/Caster/FFICasterTest.php	FFICasterTest::testCastPointerToEmptyScalars	pending	
-Tests/Caster/FFICasterTest.php	FFICasterTest::testCastPointerToNonEmptyScalars	pending	
-Tests/Caster/FFICasterTest.php	FFICasterTest::testCastPointerToStruct	pending	
-Tests/Caster/FFICasterTest.php	FFICasterTest::testCastScalar	pending	
-Tests/Caster/FFICasterTest.php	FFICasterTest::testCastUnionWithDirectReferencedFields	pending	
-Tests/Caster/FFICasterTest.php	FFICasterTest::testCastUnionWithMixedFields	pending	
-Tests/Caster/FFICasterTest.php	FFICasterTest::testCastUnionWithPointerReferencedFields	pending	
-Tests/Caster/FFICasterTest.php	FFICasterTest::testCastVoidFunction	pending	
+Tests/Caster/FFICasterTest.php	FFICasterTest::testCastAnonymousEnum	n/a: needs the ffi extension (C calls through FFI need unsafe code), absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Caster/FFICasterTest.php	FFICasterTest::testCastAnonymousStruct	n/a: needs the ffi extension (C calls through FFI need unsafe code), absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Caster/FFICasterTest.php	FFICasterTest::testCastAnonymousUnion	n/a: needs the ffi extension (C calls through FFI need unsafe code), absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Caster/FFICasterTest.php	FFICasterTest::testCastComplexType	n/a: needs the ffi extension (C calls through FFI need unsafe code), absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Caster/FFICasterTest.php	FFICasterTest::testCastCuttedPointerToChar	n/a: needs the ffi extension (C calls through FFI need unsafe code), absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Caster/FFICasterTest.php	FFICasterTest::testCastFunctionWithArguments	n/a: needs the ffi extension (C calls through FFI need unsafe code), absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Caster/FFICasterTest.php	FFICasterTest::testCastIntFunction	n/a: needs the ffi extension (C calls through FFI need unsafe code), absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Caster/FFICasterTest.php	FFICasterTest::testCastNamedEnum	n/a: needs the ffi extension (C calls through FFI need unsafe code), absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Caster/FFICasterTest.php	FFICasterTest::testCastNamedStruct	n/a: needs the ffi extension (C calls through FFI need unsafe code), absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Caster/FFICasterTest.php	FFICasterTest::testCastNamedUnion	n/a: needs the ffi extension (C calls through FFI need unsafe code), absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Caster/FFICasterTest.php	FFICasterTest::testCastNonCuttedPointerToChar	n/a: needs the ffi extension (C calls through FFI need unsafe code), absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Caster/FFICasterTest.php	FFICasterTest::testCastNonTrailingCharPointer	n/a: needs the ffi extension (C calls through FFI need unsafe code), absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Caster/FFICasterTest.php	FFICasterTest::testCastPointerToEmptyScalars	n/a: needs the ffi extension (C calls through FFI need unsafe code), absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Caster/FFICasterTest.php	FFICasterTest::testCastPointerToNonEmptyScalars	n/a: needs the ffi extension (C calls through FFI need unsafe code), absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Caster/FFICasterTest.php	FFICasterTest::testCastPointerToStruct	n/a: needs the ffi extension (C calls through FFI need unsafe code), absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Caster/FFICasterTest.php	FFICasterTest::testCastScalar	n/a: needs the ffi extension (C calls through FFI need unsafe code), absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Caster/FFICasterTest.php	FFICasterTest::testCastUnionWithDirectReferencedFields	n/a: needs the ffi extension (C calls through FFI need unsafe code), absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Caster/FFICasterTest.php	FFICasterTest::testCastUnionWithMixedFields	n/a: needs the ffi extension (C calls through FFI need unsafe code), absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Caster/FFICasterTest.php	FFICasterTest::testCastUnionWithPointerReferencedFields	n/a: needs the ffi extension (C calls through FFI need unsafe code), absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Caster/FFICasterTest.php	FFICasterTest::testCastVoidFunction	n/a: needs the ffi extension (C calls through FFI need unsafe code), absent here as in the oracle image (PHPUnit skips it there)	
 Tests/Caster/FiberCasterTest.php	FiberCasterTest::testCastFiberNotStarted	pending	
 Tests/Caster/FiberCasterTest.php	FiberCasterTest::testCastFiberRunning	pending	
 Tests/Caster/FiberCasterTest.php	FiberCasterTest::testCastFiberSuspended	pending	
 Tests/Caster/FiberCasterTest.php	FiberCasterTest::testCastFiberTerminated	pending	
-Tests/Caster/GmpCasterTest.php	GmpCasterTest::testCastGmp	pending	
+Tests/Caster/GmpCasterTest.php	GmpCasterTest::testCastGmp	n/a: needs the gmp extension, absent here as in the oracle image (PHPUnit skips it there)	
 Tests/Caster/IntlCasterTest.php	IntlCasterTest::testCastDateFormatter	pending	
 Tests/Caster/IntlCasterTest.php	IntlCasterTest::testCastIntlCalendar	pending	
 Tests/Caster/IntlCasterTest.php	IntlCasterTest::testCastIntlTimeZoneWithDST	pending	
 Tests/Caster/IntlCasterTest.php	IntlCasterTest::testCastIntlTimeZoneWithoutDST	pending	
 Tests/Caster/IntlCasterTest.php	IntlCasterTest::testCastNumberFormatter	pending	
 Tests/Caster/IntlCasterTest.php	IntlCasterTest::testMessageFormatter	pending	
-Tests/Caster/MemcachedCasterTest.php	MemcachedCasterTest::testCastMemcachedWithCustomOptions	pending	
-Tests/Caster/MemcachedCasterTest.php	MemcachedCasterTest::testCastMemcachedWithDefaultOptions	pending	
-Tests/Caster/MysqliCasterTest.php	MysqliCasterTest::testNotConnected	pending	
+Tests/Caster/MemcachedCasterTest.php	MemcachedCasterTest::testCastMemcachedWithCustomOptions	n/a: needs the memcached extension (its \Memcached class), absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Caster/MemcachedCasterTest.php	MemcachedCasterTest::testCastMemcachedWithDefaultOptions	n/a: needs the memcached extension (its \Memcached class), absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Caster/MysqliCasterTest.php	MysqliCasterTest::testNotConnected	n/a: needs the mysqli extension, absent here as in the oracle image (PHPUnit skips it there)	
 Tests/Caster/OpenSSLCasterTest.php	OpenSSLCasterTest::testAsymmetricKey	pending	
 Tests/Caster/OpenSSLCasterTest.php	OpenSSLCasterTest::testOpensslCsr	pending	
 Tests/Caster/PdoCasterTest.php	PdoCasterTest::testCastPdo	pending	
-Tests/Caster/RdKafkaCasterTest.php	RdKafkaCasterTest::testDumpConf	pending	
-Tests/Caster/RdKafkaCasterTest.php	RdKafkaCasterTest::testDumpKafkaConsumer	pending	
-Tests/Caster/RdKafkaCasterTest.php	RdKafkaCasterTest::testDumpMessage	pending	
-Tests/Caster/RdKafkaCasterTest.php	RdKafkaCasterTest::testDumpProducer	pending	
-Tests/Caster/RdKafkaCasterTest.php	RdKafkaCasterTest::testDumpProducerTopic	pending	
-Tests/Caster/RdKafkaCasterTest.php	RdKafkaCasterTest::testDumpTopicConf	pending	
-Tests/Caster/RedisCasterTest.php	RedisCasterTest::testConnected	pending	
-Tests/Caster/RedisCasterTest.php	RedisCasterTest::testNotConnected	pending	
+Tests/Caster/RdKafkaCasterTest.php	RdKafkaCasterTest::testDumpConf	n/a: needs the rdkafka extension and a Kafka broker, absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Caster/RdKafkaCasterTest.php	RdKafkaCasterTest::testDumpKafkaConsumer	n/a: needs the rdkafka extension and a Kafka broker, absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Caster/RdKafkaCasterTest.php	RdKafkaCasterTest::testDumpMessage	n/a: needs the rdkafka extension and a Kafka broker, absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Caster/RdKafkaCasterTest.php	RdKafkaCasterTest::testDumpProducer	n/a: needs the rdkafka extension and a Kafka broker, absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Caster/RdKafkaCasterTest.php	RdKafkaCasterTest::testDumpProducerTopic	n/a: needs the rdkafka extension and a Kafka broker, absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Caster/RdKafkaCasterTest.php	RdKafkaCasterTest::testDumpTopicConf	n/a: needs the rdkafka extension and a Kafka broker, absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Caster/RedisCasterTest.php	RedisCasterTest::testConnected	n/a: needs the redis extension (its \Redis class), absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Caster/RedisCasterTest.php	RedisCasterTest::testNotConnected	n/a: needs the redis extension (its \Redis class), absent here as in the oracle image (PHPUnit skips it there)	
 Tests/Caster/ReflectionCasterTest.php	ReflectionCasterTest::testClosureCaster	pending	
 Tests/Caster/ReflectionCasterTest.php	ReflectionCasterTest::testClosureCasterExcludingVerbosity	pending	
 Tests/Caster/ReflectionCasterTest.php	ReflectionCasterTest::testExtendsReflectionType	pending	
@@ -130,11 +130,11 @@ Tests/Caster/ReflectionCasterTest.php	ReflectionCasterTest::testReflectionUnionT
 Tests/Caster/ReflectionCasterTest.php	ReflectionCasterTest::testReflectionUnionTypeWithIntersection	pending	
 Tests/Caster/ReflectionCasterTest.php	ReflectionCasterTest::testReturnType	pending	
 Tests/Caster/ReflectionCasterTest.php	ReflectionCasterTest::testUnionReturnType	pending	
-Tests/Caster/ResourceCasterTest.php	ResourceCasterTest::testCastDba	pending	
-Tests/Caster/ResourceCasterTest.php	ResourceCasterTest::testCastDbaOnBuggyPhp84	pending	
-Tests/Caster/SocketCasterTest.php	SocketCasterTest::testCastSocket	pending	
-Tests/Caster/SocketCasterTest.php	SocketCasterTest::testCastSocketIpV6	pending	
-Tests/Caster/SocketCasterTest.php	SocketCasterTest::testCastUnixSocket	pending	
+Tests/Caster/ResourceCasterTest.php	ResourceCasterTest::testCastDba	n/a: needs the dba extension, absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Caster/ResourceCasterTest.php	ResourceCasterTest::testCastDbaOnBuggyPhp84	n/a: needs the dba extension, absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Caster/SocketCasterTest.php	SocketCasterTest::testCastSocket	n/a: needs the sockets extension, absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Caster/SocketCasterTest.php	SocketCasterTest::testCastSocketIpV6	n/a: needs the sockets extension, absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Caster/SocketCasterTest.php	SocketCasterTest::testCastUnixSocket	n/a: needs the sockets extension, absent here as in the oracle image (PHPUnit skips it there)	
 Tests/Caster/SplCasterTest.php	SplCasterTest::testArrayIterator	pending	
 Tests/Caster/SplCasterTest.php	SplCasterTest::testBadSplFileInfo	pending	
 Tests/Caster/SplCasterTest.php	SplCasterTest::testCastArrayObject	pending	
