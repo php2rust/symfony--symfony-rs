@@ -135,15 +135,15 @@ Tests/Caster/ResourceCasterTest.php	ResourceCasterTest::testCastDbaOnBuggyPhp84	
 Tests/Caster/SocketCasterTest.php	SocketCasterTest::testCastSocket	n/a: needs the sockets extension, absent here as in the oracle image (PHPUnit skips it there)	
 Tests/Caster/SocketCasterTest.php	SocketCasterTest::testCastSocketIpV6	n/a: needs the sockets extension, absent here as in the oracle image (PHPUnit skips it there)	
 Tests/Caster/SocketCasterTest.php	SocketCasterTest::testCastUnixSocket	n/a: needs the sockets extension, absent here as in the oracle image (PHPUnit skips it there)	
-Tests/Caster/SplCasterTest.php	SplCasterTest::testArrayIterator	pending	
-Tests/Caster/SplCasterTest.php	SplCasterTest::testBadSplFileInfo	pending	
-Tests/Caster/SplCasterTest.php	SplCasterTest::testCastArrayObject	pending	
-Tests/Caster/SplCasterTest.php	SplCasterTest::testCastFileInfo	pending	
-Tests/Caster/SplCasterTest.php	SplCasterTest::testCastFileObject	pending	
-Tests/Caster/SplCasterTest.php	SplCasterTest::testCastObjectStorageDumpsInfo	pending	
-Tests/Caster/SplCasterTest.php	SplCasterTest::testCastObjectStorageIsntModified	pending	
-Tests/Caster/SplCasterTest.php	SplCasterTest::testCastSplDoublyLinkedList	pending	
-Tests/Caster/SplCasterTest.php	SplCasterTest::testWeakMap	pending	
+Tests/Caster/SplCasterTest.php	SplCasterTest::testArrayIterator	ported	crates/var-dumper/tests/spl_caster_test.rs::testArrayIterator
+Tests/Caster/SplCasterTest.php	SplCasterTest::testBadSplFileInfo	ported	crates/var-dumper/tests/spl_caster_test.rs::testBadSplFileInfo
+Tests/Caster/SplCasterTest.php	SplCasterTest::testCastArrayObject	ported	crates/var-dumper/tests/spl_caster_test.rs::testCastArrayObject
+Tests/Caster/SplCasterTest.php	SplCasterTest::testCastFileInfo	ported	crates/var-dumper/tests/spl_caster_test.rs::testCastFileInfo
+Tests/Caster/SplCasterTest.php	SplCasterTest::testCastFileObject	ported	crates/var-dumper/tests/spl_caster_test.rs::testCastFileObject
+Tests/Caster/SplCasterTest.php	SplCasterTest::testCastObjectStorageDumpsInfo	ported	crates/var-dumper/tests/spl_caster_test.rs::testCastObjectStorageDumpsInfo
+Tests/Caster/SplCasterTest.php	SplCasterTest::testCastObjectStorageIsntModified	ported	crates/var-dumper/tests/spl_caster_test.rs::testCastObjectStorageIsntModified
+Tests/Caster/SplCasterTest.php	SplCasterTest::testCastSplDoublyLinkedList	ported	crates/var-dumper/tests/spl_caster_test.rs::testCastSplDoublyLinkedList
+Tests/Caster/SplCasterTest.php	SplCasterTest::testWeakMap	ported	crates/var-dumper/tests/spl_caster_test.rs::testWeakMap
 Tests/Caster/SqliteCasterTest.php	SqliteCasterTest::testSqlite3Result	pending	
 Tests/Caster/StubCasterTest.php	StubCasterTest::testArgsStubNoParamWithExtraArgs	ported	crates/var-dumper/tests/stub_caster_test.rs::testArgsStubNoParamWithExtraArgs
 Tests/Caster/StubCasterTest.php	StubCasterTest::testArgsStubWithClosure	ported	crates/var-dumper/tests/stub_caster_test.rs::testArgsStubWithClosure
