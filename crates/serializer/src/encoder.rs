@@ -17,6 +17,7 @@ use std::sync::{PoisonError, RwLock};
 use php_value::json::{self, EncodeFailure, JSON_PRESERVE_ZERO_FRACTION, JSON_THROW_ON_ERROR};
 use php_value::{Key, PhpArray, PhpString, Thrown, Value};
 
+#[cfg(not(feature = "jsonlint"))]
 use crate::exception::Class;
 use crate::mapping::array_merge as array_merge_context;
 use crate::{Component, Context, Error, Result, SerializerComponent};
@@ -418,14 +419,7 @@ impl DecoderInterface for JsonDecode {
                 let detailed = context_option(context, defaults, Self::DETAILED_ERROR_MESSAGES)
                     .is_some_and(Value::is_truthy);
                 if detailed {
-                    // seld/jsonlint is not ported.
-                    return Err(Error::new(
-                        Class::Unsupported,
-                        format!(
-                            "Enabling \"{}\" serializer option requires seld/jsonlint. Try running \"composer require seld/jsonlint\".",
-                            Self::DETAILED_ERROR_MESSAGES
-                        ),
-                    ));
+                    return Err(detailed_error(data, error.message()));
                 }
                 Err(Error::not_encodable(error.message()))
             }
@@ -435,6 +429,36 @@ impl DecoderInterface for JsonDecode {
     fn supports_decoding(&self, format: &str, _context: &Context) -> bool {
         format == JSON_FORMAT
     }
+}
+
+/// The `json_decode_detailed_errors` exception: the message of
+/// `(new JsonParser())->lint($data)`, or `json_last_error_msg()` when the
+/// lint finds nothing.
+#[cfg(feature = "jsonlint")]
+fn detailed_error(data: &[u8], error_message: &str) -> Error {
+    let message = match json_lint::JsonParser::new().lint(data, 0) {
+        Ok(Some(exception)) => String::from_utf8_lossy(exception.message()).into_owned(),
+        Ok(None) => String::new(),
+        Err(error) => String::from_utf8_lossy(&error.message()).into_owned(),
+    };
+    if message.is_empty() {
+        Error::not_encodable(error_message)
+    } else {
+        Error::not_encodable(message)
+    }
+}
+
+/// Without seld/jsonlint (feature `jsonlint` off): the
+/// `UnsupportedException` of upstream's `class_exists()` check.
+#[cfg(not(feature = "jsonlint"))]
+fn detailed_error(_data: &[u8], _error_message: &str) -> Error {
+    Error::new(
+        Class::Unsupported,
+        format!(
+            "Enabling \"{}\" serializer option requires seld/jsonlint. Try running \"composer require seld/jsonlint\".",
+            JsonDecode::DETAILED_ERROR_MESSAGES
+        ),
+    )
 }
 
 /// `JsonEncoder`.

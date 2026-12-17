@@ -5,6 +5,7 @@
 use php_value::compare::loose_equals;
 use php_value::object::StdClass;
 use php_value::{PhpArray, Value};
+use rstest::rstest;
 use symfony_serializer::encoder::{DecoderInterface, JsonDecode, JsonEncoder};
 
 use super::array;
@@ -41,25 +42,39 @@ fn testDecode() {
     }
 }
 
-/// `testDecodeWithException()` for the provider cases that do not need
-/// seld/jsonlint (`json_decode_detailed_errors` off). The jsonlint cases
-/// are not ported, so the test stays pending.
-#[test]
-fn decode_with_exception_without_jsonlint() {
-    let cases = [
-        ("{'foo': 'bar'}", "Syntax error", PhpArray::new()),
-        (
-            "kaboom!",
-            "Syntax error",
-            array(&[("json_decode_detailed_errors", Value::Bool(false))]),
-        ),
-    ];
-    let decode = JsonDecode::default();
-    for (value, message, context) in cases {
-        let error = decode
-            .decode(value.as_bytes(), JsonEncoder::FORMAT, &context)
-            .unwrap_err();
-        assert!(error.is_a("Symfony\\Component\\Serializer\\Exception\\UnexpectedValueException"));
-        assert!(error.get_message().contains(message), "{value}");
-    }
+/// `testDecodeWithException()`: the cases with
+/// `json_decode_detailed_errors` need seld/jsonlint (feature `jsonlint`).
+#[rstest]
+#[case::single_quotes("{'foo': 'bar'}", "Syntax error", PhpArray::new())]
+#[cfg_attr(
+    feature = "jsonlint",
+    case::single_quotes_detailed(
+        "{'foo': 'bar'}",
+        "single quotes instead of double quotes",
+        array(&[("json_decode_detailed_errors", Value::Bool(true))]),
+    )
+)]
+#[case::kaboom(
+    "kaboom!",
+    "Syntax error",
+    array(&[("json_decode_detailed_errors", Value::Bool(false))]),
+)]
+#[cfg_attr(
+    feature = "jsonlint",
+    case::kaboom_detailed(
+        "kaboom!",
+        "Expected one of: 'STRING', 'NUMBER', 'NULL',",
+        array(&[("json_decode_detailed_errors", Value::Bool(true))]),
+    )
+)]
+fn testDecodeWithException(#[case] value: &str, #[case] message: &str, #[case] context: PhpArray) {
+    let error = JsonDecode::default()
+        .decode(value.as_bytes(), JsonEncoder::FORMAT, &context)
+        .unwrap_err();
+    assert!(
+        error.is_a("Symfony\\Component\\Serializer\\Exception\\UnexpectedValueException")
+            && error.get_message().contains(message),
+        "{}",
+        error.get_message()
+    );
 }

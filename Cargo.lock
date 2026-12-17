@@ -4344,6 +4344,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "seld-jsonlint"
+version = "0.1.0"
+source = "git+https://github.com/php2rust/seld--jsonlint-rs?rev=588fcec71f0326521537d05539ec3278a0d03962#588fcec71f0326521537d05539ec3278a0d03962"
+dependencies = [
+ "php2rust-value",
+]
+
+[[package]]
 name = "semver"
 version = "1.0.28"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -5798,6 +5806,7 @@ dependencies = [
  "php2rust-value",
  "psr-cache",
  "rstest",
+ "seld-jsonlint",
  "serde_json",
  "symfony-cache",
  "symfony-config",
