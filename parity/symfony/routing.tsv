@@ -781,49 +781,49 @@ Tests/RequestContextTest.php	RequestContextTest::testPort	ported	crates/routing/
 Tests/RequestContextTest.php	RequestContextTest::testQueryString	ported	crates/routing/tests/request_context_test.rs::testQueryString
 Tests/RequestContextTest.php	RequestContextTest::testScheme	ported	crates/routing/tests/request_context_test.rs::testScheme
 Tests/RequestContextTest.php	RequestContextTest::testSetParameter	ported	crates/routing/tests/request_context_test.rs::testSetParameter
-Tests/Requirement/EnumRequirementTest.php	EnumRequirementTest::testCaseFromAnotherEnum	pending	
-Tests/Requirement/EnumRequirementTest.php	EnumRequirementTest::testCaseNotABackedEnum	pending	
-Tests/Requirement/EnumRequirementTest.php	EnumRequirementTest::testInRoute	pending	
-Tests/Requirement/EnumRequirementTest.php	EnumRequirementTest::testNotABackedEnum	pending	
-Tests/Requirement/EnumRequirementTest.php	EnumRequirementTest::testToString	pending	
-Tests/Requirement/RequirementTest.php	RequirementTest::testAsciiSlugKO	pending	
-Tests/Requirement/RequirementTest.php	RequirementTest::testAsciiSlugOK	pending	
-Tests/Requirement/RequirementTest.php	RequirementTest::testCatchAllKO	pending	
-Tests/Requirement/RequirementTest.php	RequirementTest::testCatchAllOK	pending	
-Tests/Requirement/RequirementTest.php	RequirementTest::testDateYmdKO	pending	
-Tests/Requirement/RequirementTest.php	RequirementTest::testDateYmdOK	pending	
-Tests/Requirement/RequirementTest.php	RequirementTest::testDigitsKO	pending	
-Tests/Requirement/RequirementTest.php	RequirementTest::testDigitsOK	pending	
-Tests/Requirement/RequirementTest.php	RequirementTest::testMongoDbIdKO	pending	
-Tests/Requirement/RequirementTest.php	RequirementTest::testMongoDbIdOK	pending	
-Tests/Requirement/RequirementTest.php	RequirementTest::testPositiveIntKO	pending	
-Tests/Requirement/RequirementTest.php	RequirementTest::testPositiveIntOK	pending	
-Tests/Requirement/RequirementTest.php	RequirementTest::testUidBase32KO	pending	
-Tests/Requirement/RequirementTest.php	RequirementTest::testUidBase32OK	pending	
-Tests/Requirement/RequirementTest.php	RequirementTest::testUidBase58KO	pending	
-Tests/Requirement/RequirementTest.php	RequirementTest::testUidBase58OK	pending	
-Tests/Requirement/RequirementTest.php	RequirementTest::testUidRfc4122KO	pending	
-Tests/Requirement/RequirementTest.php	RequirementTest::testUidRfc4122OK	pending	
-Tests/Requirement/RequirementTest.php	RequirementTest::testUidRfc9562KO	pending	
-Tests/Requirement/RequirementTest.php	RequirementTest::testUidRfc9562OK	pending	
-Tests/Requirement/RequirementTest.php	RequirementTest::testUlidKO	pending	
-Tests/Requirement/RequirementTest.php	RequirementTest::testUlidOK	pending	
-Tests/Requirement/RequirementTest.php	RequirementTest::testUuidKO	pending	
-Tests/Requirement/RequirementTest.php	RequirementTest::testUuidOK	pending	
-Tests/Requirement/RequirementTest.php	RequirementTest::testUuidV1KO	pending	
-Tests/Requirement/RequirementTest.php	RequirementTest::testUuidV1OK	pending	
-Tests/Requirement/RequirementTest.php	RequirementTest::testUuidV3KO	pending	
-Tests/Requirement/RequirementTest.php	RequirementTest::testUuidV3OK	pending	
-Tests/Requirement/RequirementTest.php	RequirementTest::testUuidV4KO	pending	
-Tests/Requirement/RequirementTest.php	RequirementTest::testUuidV4OK	pending	
-Tests/Requirement/RequirementTest.php	RequirementTest::testUuidV5KO	pending	
-Tests/Requirement/RequirementTest.php	RequirementTest::testUuidV5OK	pending	
-Tests/Requirement/RequirementTest.php	RequirementTest::testUuidV6KO	pending	
-Tests/Requirement/RequirementTest.php	RequirementTest::testUuidV6OK	pending	
-Tests/Requirement/RequirementTest.php	RequirementTest::testUuidV7KO	pending	
-Tests/Requirement/RequirementTest.php	RequirementTest::testUuidV7OK	pending	
-Tests/Requirement/RequirementTest.php	RequirementTest::testUuidV8KO	pending	
-Tests/Requirement/RequirementTest.php	RequirementTest::testUuidV8OK	pending	
+Tests/Requirement/EnumRequirementTest.php	EnumRequirementTest::testCaseFromAnotherEnum	ported	crates/routing/tests/enum_requirement_test.rs::testCaseFromAnotherEnum
+Tests/Requirement/EnumRequirementTest.php	EnumRequirementTest::testCaseNotABackedEnum	ported	crates/routing/tests/enum_requirement_test.rs::testCaseNotABackedEnum
+Tests/Requirement/EnumRequirementTest.php	EnumRequirementTest::testInRoute	ported	crates/routing/tests/enum_requirement_test.rs::testInRoute
+Tests/Requirement/EnumRequirementTest.php	EnumRequirementTest::testNotABackedEnum	ported	crates/routing/tests/enum_requirement_test.rs::testNotABackedEnum
+Tests/Requirement/EnumRequirementTest.php	EnumRequirementTest::testToString	ported	crates/routing/tests/enum_requirement_test.rs::testToString
+Tests/Requirement/RequirementTest.php	RequirementTest::testAsciiSlugKO	ported	crates/routing/tests/requirement_test.rs::testAsciiSlugKO
+Tests/Requirement/RequirementTest.php	RequirementTest::testAsciiSlugOK	ported	crates/routing/tests/requirement_test.rs::testAsciiSlugOK
+Tests/Requirement/RequirementTest.php	RequirementTest::testCatchAllKO	ported	crates/routing/tests/requirement_test.rs::testCatchAllKO
+Tests/Requirement/RequirementTest.php	RequirementTest::testCatchAllOK	ported	crates/routing/tests/requirement_test.rs::testCatchAllOK
+Tests/Requirement/RequirementTest.php	RequirementTest::testDateYmdKO	ported	crates/routing/tests/requirement_test.rs::testDateYmdKO
+Tests/Requirement/RequirementTest.php	RequirementTest::testDateYmdOK	ported	crates/routing/tests/requirement_test.rs::testDateYmdOK
+Tests/Requirement/RequirementTest.php	RequirementTest::testDigitsKO	ported	crates/routing/tests/requirement_test.rs::testDigitsKO
+Tests/Requirement/RequirementTest.php	RequirementTest::testDigitsOK	ported	crates/routing/tests/requirement_test.rs::testDigitsOK
+Tests/Requirement/RequirementTest.php	RequirementTest::testMongoDbIdKO	ported	crates/routing/tests/requirement_test.rs::testMongoDbIdKO
+Tests/Requirement/RequirementTest.php	RequirementTest::testMongoDbIdOK	ported	crates/routing/tests/requirement_test.rs::testMongoDbIdOK
+Tests/Requirement/RequirementTest.php	RequirementTest::testPositiveIntKO	ported	crates/routing/tests/requirement_test.rs::testPositiveIntKO
+Tests/Requirement/RequirementTest.php	RequirementTest::testPositiveIntOK	ported	crates/routing/tests/requirement_test.rs::testPositiveIntOK
+Tests/Requirement/RequirementTest.php	RequirementTest::testUidBase32KO	ported	crates/routing/tests/requirement_test.rs::testUidBase32KO
+Tests/Requirement/RequirementTest.php	RequirementTest::testUidBase32OK	ported	crates/routing/tests/requirement_test.rs::testUidBase32OK
+Tests/Requirement/RequirementTest.php	RequirementTest::testUidBase58KO	ported	crates/routing/tests/requirement_test.rs::testUidBase58KO
+Tests/Requirement/RequirementTest.php	RequirementTest::testUidBase58OK	ported	crates/routing/tests/requirement_test.rs::testUidBase58OK
+Tests/Requirement/RequirementTest.php	RequirementTest::testUidRfc4122KO	ported	crates/routing/tests/requirement_test.rs::testUidRfc4122KO
+Tests/Requirement/RequirementTest.php	RequirementTest::testUidRfc4122OK	ported	crates/routing/tests/requirement_test.rs::testUidRfc4122OK
+Tests/Requirement/RequirementTest.php	RequirementTest::testUidRfc9562KO	ported	crates/routing/tests/requirement_test.rs::testUidRfc9562KO
+Tests/Requirement/RequirementTest.php	RequirementTest::testUidRfc9562OK	ported	crates/routing/tests/requirement_test.rs::testUidRfc9562OK
+Tests/Requirement/RequirementTest.php	RequirementTest::testUlidKO	ported	crates/routing/tests/requirement_test.rs::testUlidKO
+Tests/Requirement/RequirementTest.php	RequirementTest::testUlidOK	ported	crates/routing/tests/requirement_test.rs::testUlidOK
+Tests/Requirement/RequirementTest.php	RequirementTest::testUuidKO	ported	crates/routing/tests/requirement_test.rs::testUuidKO
+Tests/Requirement/RequirementTest.php	RequirementTest::testUuidOK	ported	crates/routing/tests/requirement_test.rs::testUuidOK
+Tests/Requirement/RequirementTest.php	RequirementTest::testUuidV1KO	ported	crates/routing/tests/requirement_test.rs::testUuidV1KO
+Tests/Requirement/RequirementTest.php	RequirementTest::testUuidV1OK	ported	crates/routing/tests/requirement_test.rs::testUuidV1OK
+Tests/Requirement/RequirementTest.php	RequirementTest::testUuidV3KO	ported	crates/routing/tests/requirement_test.rs::testUuidV3KO
+Tests/Requirement/RequirementTest.php	RequirementTest::testUuidV3OK	ported	crates/routing/tests/requirement_test.rs::testUuidV3OK
+Tests/Requirement/RequirementTest.php	RequirementTest::testUuidV4KO	ported	crates/routing/tests/requirement_test.rs::testUuidV4KO
+Tests/Requirement/RequirementTest.php	RequirementTest::testUuidV4OK	ported	crates/routing/tests/requirement_test.rs::testUuidV4OK
+Tests/Requirement/RequirementTest.php	RequirementTest::testUuidV5KO	ported	crates/routing/tests/requirement_test.rs::testUuidV5KO
+Tests/Requirement/RequirementTest.php	RequirementTest::testUuidV5OK	ported	crates/routing/tests/requirement_test.rs::testUuidV5OK
+Tests/Requirement/RequirementTest.php	RequirementTest::testUuidV6KO	ported	crates/routing/tests/requirement_test.rs::testUuidV6KO
+Tests/Requirement/RequirementTest.php	RequirementTest::testUuidV6OK	ported	crates/routing/tests/requirement_test.rs::testUuidV6OK
+Tests/Requirement/RequirementTest.php	RequirementTest::testUuidV7KO	ported	crates/routing/tests/requirement_test.rs::testUuidV7KO
+Tests/Requirement/RequirementTest.php	RequirementTest::testUuidV7OK	ported	crates/routing/tests/requirement_test.rs::testUuidV7OK
+Tests/Requirement/RequirementTest.php	RequirementTest::testUuidV8KO	ported	crates/routing/tests/requirement_test.rs::testUuidV8KO
+Tests/Requirement/RequirementTest.php	RequirementTest::testUuidV8OK	ported	crates/routing/tests/requirement_test.rs::testUuidV8OK
 Tests/RouteCollectionTest.php	RouteCollectionTest::testAddCollection	ported	crates/routing/tests/route_collection_test.rs::testAddCollection
 Tests/RouteCollectionTest.php	RouteCollectionTest::testAddCollectionWithResources	ported	crates/routing/tests/route_collection_test.rs::testAddCollectionWithResources
 Tests/RouteCollectionTest.php	RouteCollectionTest::testAddDefaultsAndRequirementsAndOptions	ported	crates/routing/tests/route_collection_test.rs::testAddDefaultsAndRequirementsAndOptions

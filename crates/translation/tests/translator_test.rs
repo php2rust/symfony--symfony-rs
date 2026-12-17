@@ -3,15 +3,15 @@
 //! tests/fixtures (the `.mo` one read from `upstream/`).
 //!
 //! The ICU tests (`testTransICU`, `testIntlFormattedDomain`,
-//! `testTransICUWithGlobalParameters`) need PHP's `\MessageFormatter`,
-//! which this port does not have: they stay pending, as PHPUnit skips
-//! them without the intl extension.
+//! `testTransICUWithGlobalParameters`) format with php2rust-intl-format's
+//! `MessageFormatter`.
 //!
 //! Upstream: symfony/translation Tests/TranslatorTest.php
 
 use std::sync::{Arc, Mutex};
 
 use php_value::{Key, PhpArray, PhpString, Thrown, Value};
+use rstest::rstest;
 use symfony_translation::translatable_message::TranslatableMessage;
 use symfony_translation::{
     ArrayLoader, Class, CsvFileLoader, IniFileLoader, IntlFormatterInterface, JsonFileLoader,
@@ -801,4 +801,85 @@ fn testTransWithGlobalTranslatableParameters() {
         trans_in(&t, "welcome", &link("autre.fr"), None, Some("fr")),
         "Bienvenue sur autre.fr!"
     );
+}
+
+const APPLES: &str = "{apples, plural, =0 {There are no apples} one {There is one apple} other {There are # apples}}";
+
+fn apples(count: i64) -> PhpArray {
+    let mut p = PhpArray::new();
+    p.insert("{apples}", Value::Int(count));
+    p
+}
+
+// getTransICUTests(): expected, id, translation, parameters, locale, domain
+#[rstest]
+#[case::data_set_0("There are no apples", apples(0))]
+#[case::data_set_1("There is one apple", apples(1))]
+#[case::data_set_2("There are 3 apples", apples(3))]
+fn testTransICU(#[case] expected: &str, #[case] parameters: PhpArray) {
+    let _l = DefaultLocale::en();
+    let domain = "test+intl-icu";
+    let t = with_array("en");
+    t.add_resource("array", array(&[(APPLES, APPLES)]), "en", Some(domain))
+        .expect("resource");
+    let translated = t
+        .trans_message(
+            Some(APPLES.as_bytes()),
+            &parameters,
+            Some(domain),
+            Some("en"),
+        )
+        .expect("trans");
+    assert_eq!(translated.to_string_lossy(), expected);
+}
+
+#[test]
+fn testIntlFormattedDomain() {
+    let _l = DefaultLocale::en();
+    let t = with_array("en");
+    let mut bob = PhpArray::new();
+    bob.insert("%name%", Value::from("Bob"));
+
+    t.add_resource(
+        "array",
+        array(&[("some_message", "Hello %name%")]),
+        "en",
+        None,
+    )
+    .expect("resource");
+    let translated = t
+        .trans_message(Some(b"some_message"), &bob, None, None)
+        .expect("trans");
+    assert_eq!(translated.as_bytes(), b"Hello Bob");
+
+    t.add_resource(
+        "array",
+        array(&[("some_message", "Hi {name}")]),
+        "en",
+        Some("messages+intl-icu"),
+    )
+    .expect("resource");
+    let translated = t
+        .trans_message(Some(b"some_message"), &bob, None, None)
+        .expect("trans");
+    assert_eq!(translated.as_bytes(), b"Hi Bob");
+}
+
+#[test]
+fn testTransICUWithGlobalParameters() {
+    let _l = DefaultLocale::en();
+    let domain = "test+intl-icu";
+    let t = with_array("en");
+    t.add_resource("array", array(&[("apples", APPLES)]), "en", Some(domain))
+        .expect("resource");
+    t.add_global_parameter("{apples}", Value::Int(42));
+
+    let translated = t
+        .trans_message(Some(b"apples"), &PhpArray::new(), Some(domain), None)
+        .expect("trans");
+    assert_eq!(translated.as_bytes(), b"There are 42 apples");
+    let translated = t
+        .trans_message(Some(b"apples"), &apples(1), Some(domain), None)
+        .expect("trans");
+    assert_eq!(translated.as_bytes(), b"There is one apple");
 }

@@ -4,6 +4,7 @@
 //! Upstream: none
 
 mod local;
+mod resource_bundle;
 
 pub mod array_loader;
 pub mod csv_file_loader;
