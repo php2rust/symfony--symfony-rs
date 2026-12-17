@@ -106,6 +106,7 @@
 #   scripts/record.sh security-core-signature crates/security-core/tests/data/signature.json (SignatureHasher::computeSignatureHash() hashes)
 #   scripts/record.sh framework-bundle-functional-kernel crates/framework-bundle/tests/data/functional/*.json (FrameworkBundle's functional AppKernel, one file per test case)
 #   scripts/record.sh twig-bundle-functional-kernel crates/twig-bundle/tests/data/functional.json (TwigBundle's functional kernels)
+#   scripts/record.sh web-profiler-bundle-functional-kernel crates/web-profiler-bundle/tests/data/functional.json (WebProfilerBundle's functional kernel)
 #   scripts/record.sh security-bundle-functional-kernel crates/security-bundle/tests/data/functional/*.json (SecurityBundle's functional AppKernel, one file per test class)
 #   scripts/record.sh framework-bundle-functional-kernel-redis crates/framework-bundle/tests/data/functional/CachePoolsRedis.json (CachePoolsTest's Redis configs; PHPREDIS_SRC, a Redis server)
 #   scripts/record.sh di-services-bundle crates/dependency-injection/tests/data/services_bundle.json
@@ -1869,6 +1870,16 @@ twig_bundle_functional_kernel() {
     echo "TwigBundle functional kernel vectors written to $out"
 }
 
+web_profiler_bundle_functional_kernel() {
+    local out=crates/web-profiler-bundle/tests/data/functional.json tmp
+    mkdir -p oracle/out crates/web-profiler-bundle/tests/data
+    tmp=$(mktemp -p oracle/out)
+    oracle oracle/recorders/web_profiler_bundle_functional_kernel.php > "$tmp"
+    python -c 'import json,sys; json.load(open(sys.argv[1], encoding="utf-8"))' "$tmp"
+    mv "$tmp" "$out"
+    echo "WebProfilerBundle functional kernel vectors written to $out"
+}
+
 twig_bundle_extension() {
     local out=crates/twig-bundle/tests/data/extension.json tmp
     mkdir -p oracle/out crates/twig-bundle/tests/data
@@ -2182,6 +2193,7 @@ case "${1:-}" in
     twig-bundle-services) twig_bundle_services ;;
     twig-bundle-extension) twig_bundle_extension ;;
     twig-bundle-functional-kernel) twig_bundle_functional_kernel ;;
+    web-profiler-bundle-functional-kernel) web_profiler_bundle_functional_kernel ;;
     security-bundle-extension) security_bundle_extension ;;
     security-bundle-passes) security_bundle_passes ;;
     security-bundle-session-domain) security_bundle_session_domain ;;

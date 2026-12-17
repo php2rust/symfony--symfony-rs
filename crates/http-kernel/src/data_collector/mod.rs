@@ -16,6 +16,7 @@ pub mod exception_data_collector;
 pub mod late_data_collector_interface;
 pub mod logger_data_collector;
 pub mod memory_data_collector;
+pub mod parameter_bag_object;
 pub mod request_data_collector;
 pub mod router_data_collector;
 pub mod time_data_collector;

@@ -1,0 +1,78 @@
+[package]
+name = "symfony-web-profiler-bundle"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+description = "Port of symfony/web-profiler-bundle (the web debug toolbar and the profiler pages)"
+# The integration tests build as one binary (tests/main.rs).
+autotests = false
+
+[[test]]
+name = "integration"
+path = "tests/main.rs"
+
+[lib]
+# Compiled templates name the bundle's functions `::symfony_web_profiler_bundle::`.
+name = "symfony_web_profiler_bundle"
+
+[dependencies]
+# NonceGenerator: random_bytes().
+getrandom = "0.4.3"
+php-value = { workspace = true }
+twig = { workspace = true }
+symfony-event-dispatcher = { path = "../event-dispatcher" }
+# The bundle's extension, its service files and their constructors.
+symfony-dependency-injection = { path = "../dependency-injection" }
+# The embedded service files (`vendor://`).
+symfony-finder = { path = "../finder" }
+# ServiceUrlGenerator: the router service as a URL generator.
+symfony-twig-bundle = { path = "../twig-bundle" }
+symfony-error-handler = { path = "../error-handler" }
+# The `web_profiler` configuration tree.
+symfony-config = { path = "../config" }
+# preg_replace() in CodeExtension.
+php-pcre = { workspace = true }
+symfony-http-foundation = { path = "../http-foundation" }
+symfony-http-kernel = { path = "../http-kernel" }
+# `attribute`: token_get_all() for highlight_string().
+symfony-routing = { path = "../routing", features = ["attribute"] }
+# The `twig` environment the listener and controllers render with.
+symfony-twig-bridge = { path = "../twig-bridge" }
+# HtmlDumper and Data for the profiler_dump functions.
+symfony-var-dumper = { path = "../var-dumper" }
+
+[build-dependencies]
+# Compiles the templates of the CodeExtension tests and the bundle's views
+# (with twig-bridge's RoutingExtension, HttpKernelExtension and
+# HttpFoundationExtension).
+twig = { workspace = true }
+symfony-http-foundation = { path = "../http-foundation" }
+symfony-routing = { path = "../routing" }
+symfony-twig-bridge = { path = "../twig-bridge" }
+serde_json = "1.0.154"
+
+[dev-dependencies]
+# recorded_classes: the registry of the recorded install.
+symfony-dependency-injection = { path = "../dependency-injection", features = ["vectors"] }
+# phpunit_equals() for assertEquals.
+php-value = { workspace = true, features = ["vectors"] }
+rstest = "0.26.1"
+# WorkflowPanelTest: a WorkflowDataCollector, a GuardListener and its
+# security collaborators.
+symfony-workflow = { path = "../workflow", features = ["security", "data-collector"] }
+symfony-security-core = { path = "../security-core" }
+# MailerPanelTest: a MessageDataCollector of logged messages.
+symfony-mailer = { path = "../mailer", features = ["data-collector"] }
+symfony-mime = { path = "../mime" }
+# The functional kernel (WebProfilerBundleKernel): FrameworkBundle's
+# micro kernel and KernelBrowser, the recorded classes, the console
+# bundle, and the crawler of the responses.
+symfony-framework-bundle = { path = "../framework-bundle" }
+symfony-browser-kit = { path = "../browser-kit" }
+symfony-dom-crawler = { path = "../dom-crawler" }
+symfony-console-dependency-injection = { path = "../console-dependency-injection" }
+serde_json = "1.0.154"
+
+[lints]
+workspace = true

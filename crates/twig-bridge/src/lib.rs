@@ -25,7 +25,7 @@ pub mod event_listener;
 pub mod extension;
 pub mod form;
 pub mod mime;
-mod php;
+pub mod php;
 mod php_strings;
 pub mod service;
 pub mod translation;

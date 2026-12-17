@@ -12,14 +12,16 @@
 //!
 //! Upstream: symfony/error-handler ErrorRenderer/CliErrorRenderer.php
 
-use php_value::{Key, PhpArray, PhpObject, Thrown, Value};
+use php_value::{Key, PhpArray, PhpObject, PhpString, Thrown, Value};
 use symfony_var_dumper::cloner::abstract_cloner::ClonerInterface as _;
 use symfony_var_dumper::cloner::var_cloner::VarCloner;
 use symfony_var_dumper::dumper::abstract_dumper::DataDumperInterface as _;
 use symfony_var_dumper::dumper::cli_dumper::CliDumper;
 use symfony_var_dumper::exception_object::ExceptionObject;
 
+use crate::error_renderer::ErrorRendererInterface;
 use crate::exception::flatten_exception::FlattenException;
+use crate::throwable::Throwable;
 use crate::{Error, error};
 
 /// `CliErrorRenderer`.
@@ -33,17 +35,62 @@ impl CliErrorRenderer {
         reason = "upstream's render() is an instance method"
     )]
     pub fn render(&self, exception: &Thrown) -> Result<FlattenException, Error> {
-        let mut cloner = VarCloner::default();
-        let mut dumper = CliDumper::new(None, None, 0);
-        let dump = dumper
-            .dump(&cloner.clone_var(&exception_value(exception)), true)
-            .map_err(|thrown| Box::new(thrown) as Error)?
-            .unwrap_or_default();
         let mut flattened =
             FlattenException::create_from_throwable(exception, None, PhpArray::new());
-        flattened.set_as_string(Some(dump));
+        flattened.set_as_string(Some(dump(exception)?));
         Ok(flattened)
     }
+}
+
+/// The CLI dump of the exception.
+fn dump(exception: &Thrown) -> Result<PhpString, Error> {
+    let mut cloner = VarCloner::default();
+    let mut dumper = CliDumper::new(None, None, 0);
+    Ok(dumper
+        .dump(&cloner.clone_var(&exception_value(exception)), true)
+        .map_err(|thrown| Box::new(thrown) as Error)?
+        .unwrap_or_default())
+}
+
+/// `render($exception)` of any `\Throwable`: the flattened exception
+/// keeps what it reads of the exception (an HTTP exception's status code
+/// and headers), and the dump is that of the exception's getters.
+impl ErrorRendererInterface for CliErrorRenderer {
+    fn render(&self, exception: &dyn Throwable) -> Result<FlattenException, Error> {
+        let mut flattened =
+            FlattenException::create_from_throwable(exception, None, PhpArray::new());
+        flattened.set_as_string(Some(dump(&thrown_of(exception))?));
+        Ok(flattened)
+    }
+}
+
+/// The exception as a [`Thrown`]: its class, message, code, file, line,
+/// trace and previous exceptions.
+fn thrown_of(exception: &dyn Throwable) -> Thrown {
+    let code = exception.code();
+    let mut thrown = Thrown::new(
+        exception.class(),
+        exception.message(),
+        match code {
+            Value::Int(code) => code,
+            _ => 0,
+        },
+    )
+    .with_property("file", Value::String(exception.file()))
+    .with_property("line", Value::Int(exception.line()))
+    .with_property(
+        "trace",
+        Value::Array(PhpArray::list(
+            exception.trace().into_iter().map(Value::Array),
+        )),
+    );
+    if let Value::String(_) = code {
+        thrown = thrown.with_property("code", code);
+    }
+    thrown.previous = exception
+        .previous()
+        .map(|previous| Box::new(thrown_of(previous.as_ref())));
+    thrown
 }
 
 /// The exception as the PHP object the dumper casts.

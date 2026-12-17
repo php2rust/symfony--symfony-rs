@@ -1,0 +1,8 @@
+{
+    "class_abbreviation": "{{ 'Bare'|abbr_class }}\n{{ fqcn|abbr_class }}\n{{ xss|abbr_class }}",
+    "method_abbreviation": "{{ 'Bare::Method'|abbr_method }}\n{{ fqcn|abbr_method }}\n{{ 'Closure'|abbr_method }}\n{{ 'Method'|abbr_method }}\n{{ xss|abbr_method }}",
+    "format_args": "{{ args|format_args }}\n{{ xss|format_args }}\n{{ args|format_args_as_text }}\n{{ xss|format_args_as_text }}",
+    "format_file": "{{ 'foo/bar/baz.php'|format_file(21) }}",
+    "file_excerpt": "{{ file_path|file_excerpt(line, src_context) }}",
+    "format_file_from_text": "{{ 'in \"foo/bar/baz.php\" at line 21'|format_file_from_text }}\n{{ 'in &quot;foo/bar/baz.php&quot; on line 21'|format_file_from_text }}\n{{ 'in \"<script>\" on line 21'|format_file_from_text }}"
+}

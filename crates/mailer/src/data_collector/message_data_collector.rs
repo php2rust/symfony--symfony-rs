@@ -171,6 +171,39 @@ impl ProfiledCollector for MessageDataCollector {
         Self::CLASS
     }
 
+    fn template_methods(&self) -> Vec<&'static str> {
+        vec!["getEvents", "base64Encode"]
+    }
+
+    /// `getEvents()` as the profiler's objects (from the stored data) and
+    /// `base64Encode($data)`.
+    fn call_template_method(
+        &self,
+        name: &str,
+        arguments: &[Value],
+    ) -> Option<Result<Value, php_value::Thrown>> {
+        Some(Ok(match name.to_ascii_lowercase().as_str() {
+            "getevents" => {
+                let stored = match &self.base.data {
+                    Value::Array(data) => data
+                        .get(&php_value::Key::from("events"))
+                        .cloned()
+                        .unwrap_or_default(),
+                    _ => Value::Null,
+                };
+                super::template_objects::events_value(&stored)
+            }
+            "base64encode" => {
+                let data = arguments
+                    .first()
+                    .and_then(Value::to_php_string)
+                    .unwrap_or_default();
+                Value::from(Self::base64_encode(data.as_bytes()).as_str())
+            }
+            _ => return None,
+        }))
+    }
+
     fn serialize(&self) -> PhpArray {
         self.base.serialize()
     }

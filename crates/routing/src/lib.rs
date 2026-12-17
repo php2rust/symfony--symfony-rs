@@ -34,7 +34,7 @@ pub mod loader;
 mod ordered;
 mod php;
 #[cfg(feature = "attribute")]
-mod php_tokens;
+pub mod php_tokens;
 pub mod redirectable_url_matcher;
 pub mod request_context;
 pub mod request_context_object;

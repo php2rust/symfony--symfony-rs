@@ -464,6 +464,35 @@ impl ProfiledCollector for WorkflowDataCollector {
         Self::CLASS
     }
 
+    fn template_methods(&self) -> Vec<&'static str> {
+        vec![
+            "getWorkflows",
+            "getCallsCount",
+            "hash",
+            "buildMermaidLiveLink",
+        ]
+    }
+
+    fn call_template_method(
+        &self,
+        name: &str,
+        arguments: &[Value],
+    ) -> Option<std::result::Result<Value, php_value::Thrown>> {
+        let string = || {
+            arguments
+                .first()
+                .and_then(Value::to_php_string)
+                .map_or_default(|s| s.to_string_lossy().into_owned())
+        };
+        Some(Ok(match name.to_ascii_lowercase().as_str() {
+            "getworkflows" => Value::Array(self.get_workflows()),
+            "getcallscount" => Value::Int(self.get_calls_count()),
+            "hash" => Value::from(Self::hash(&string()).as_str()),
+            "buildmermaidlivelink" => Value::from(self.build_mermaid_live_link(&string()).as_str()),
+            _ => return None,
+        }))
+    }
+
     fn serialize(&self) -> PhpArray {
         self.base.serialize()
     }

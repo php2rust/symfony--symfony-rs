@@ -1,0 +1,28 @@
+[package]
+name = "symfony-debug-bundle"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+description = "Port of the symfony/debug-bundle package"
+# The integration tests build as one binary (tests/main.rs) instead of one
+# per file: one link and one set of build artifacts.
+autotests = false
+
+[[test]]
+name = "integration"
+path = "tests/main.rs"
+
+[dependencies]
+# Parameter and argument values.
+php-value = { workspace = true }
+# Compiler passes and the container builder.
+symfony-dependency-injection = { path = "../dependency-injection" }
+
+[dev-dependencies]
+# phpunit_equals() for assertEquals on objects.
+php-value = { workspace = true, features = ["vectors"] }
+rstest = "0.26.1"
+
+[lints]
+workspace = true
