@@ -3219,6 +3219,7 @@ crates/lock/tests/memcached_store_test.rs	symfony/lock	Tests/Store/MemcachedStor
 crates/lock/tests/mongo_db_store_dsn_test.rs	symfony/lock	Tests/Store/MongoDbStoreDsnTest.php	2af660644c6a52d5fbb65b459b55f63c13c37066
 crates/lock/tests/mongo_db_store_factory_test.rs	symfony/lock	Tests/Store/MongoDbStoreFactoryTest.php	2af660644c6a52d5fbb65b459b55f63c13c37066
 crates/lock/tests/mongo_db_store_test.rs	symfony/lock	Tests/Store/MongoDbStoreTest.php	2af660644c6a52d5fbb65b459b55f63c13c37066
+crates/lock/tests/mysql_daylight_saving_time_test_trait.rs	symfony/lock	Tests/Store/MysqlDaylightSavingTimeTestTrait.php	2af660644c6a52d5fbb65b459b55f63c13c37066
 crates/lock/tests/null_store_test.rs	symfony/lock	Tests/Store/NullStoreTest.php	2af660644c6a52d5fbb65b459b55f63c13c37066
 crates/lock/tests/pdo_store_test.rs	symfony/lock	Tests/Store/PdoStoreTest.php	2af660644c6a52d5fbb65b459b55f63c13c37066
 crates/lock/tests/postgre_sql_store_test.rs	symfony/lock	Tests/Store/PostgreSqlStoreTest.php	2af660644c6a52d5fbb65b459b55f63c13c37066
