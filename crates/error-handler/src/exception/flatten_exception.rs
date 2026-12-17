@@ -19,8 +19,9 @@
 //!
 //! Upstream: symfony/error-handler Exception/FlattenException.php
 
-use std::sync::Arc;
+use std::sync::{Arc, LazyLock};
 
+use php_value::reflection::{ClassInfo, PropertyInfo, Visibility};
 use php_value::{Key, PhpArray, PhpObject, PhpString, Thrown, Value};
 
 use crate::throwable::Throwable;
@@ -529,6 +530,39 @@ const METHODS: [&str; 13] = [
     "getAsString",
 ];
 
+/// The declared properties, for `(array)` casts and dumps.
+static CLASS_INFO: LazyLock<ClassInfo> = LazyLock::new(|| {
+    [
+        ("message", "string"),
+        ("code", "string|int"),
+        ("previous", "?self"),
+        ("trace", "array"),
+        ("traceAsString", "string"),
+        ("class", "string"),
+        ("statusCode", "int"),
+        ("statusText", "string"),
+        ("headers", "array"),
+        ("file", "string"),
+        ("line", "int"),
+        ("asString", "?string"),
+        (
+            "dataRepresentation",
+            "Symfony\\Component\\VarDumper\\Cloner\\Data",
+        ),
+    ]
+    .into_iter()
+    .fold(
+        ClassInfo::new(FlattenException::CLASS),
+        |info, (name, ty)| {
+            info.property(
+                PropertyInfo::new(name)
+                    .typed(ty)
+                    .visibility(Visibility::Private),
+            )
+        },
+    )
+});
+
 /// A `FlattenException` as a PHP object (a controller's `$exception`
 /// argument): its getters.
 impl PhpObject for FlattenException {
@@ -536,8 +570,42 @@ impl PhpObject for FlattenException {
         Self::CLASS
     }
 
+    /// `(array) $e`: the private properties in declaration order;
+    /// `$dataRepresentation` is never set here, so it is uninitialized.
     fn properties(&self) -> PhpArray {
-        PhpArray::new()
+        let key = |name: &str| Key::from_bytes(format!("\0{}\0{name}", Self::CLASS).as_bytes());
+        let mut a = PhpArray::new();
+        a.insert(key("message"), Value::String(self.message.clone()));
+        a.insert(key("code"), self.code.clone());
+        a.insert(
+            key("previous"),
+            self.previous
+                .as_ref()
+                .map_or(Value::Null, |p| Value::new_object(Self::clone(p))),
+        );
+        a.insert(key("trace"), Value::Array(self.trace_array()));
+        a.insert(
+            key("traceAsString"),
+            Value::String(self.trace_as_string.clone()),
+        );
+        a.insert(
+            key("class"),
+            Value::String(PhpString::from(self.class.as_str())),
+        );
+        a.insert(key("statusCode"), Value::Int(self.status_code));
+        a.insert(key("statusText"), Value::String(self.status_text.clone()));
+        a.insert(key("headers"), Value::Array(self.headers.clone()));
+        a.insert(key("file"), Value::String(self.file.clone()));
+        a.insert(key("line"), Value::Int(self.line));
+        a.insert(
+            key("asString"),
+            self.as_string.clone().map_or(Value::Null, Value::String),
+        );
+        a
+    }
+
+    fn class_info(&self) -> Option<&ClassInfo> {
+        Some(&CLASS_INFO)
     }
 
     fn instance_of(&self, class: &str) -> bool {

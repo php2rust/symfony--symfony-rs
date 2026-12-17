@@ -40,23 +40,23 @@ Tests/Caster/DateCasterTest.php	DateCasterTest::testDumpPeriod	ported	crates/var
 Tests/Caster/DateCasterTest.php	DateCasterTest::testDumpTimeZone	ported	crates/var-dumper/tests/date_caster_test.rs::testDumpTimeZone
 Tests/Caster/DateCasterTest.php	DateCasterTest::testDumpTimeZoneExcludingVerbosity	ported	crates/var-dumper/tests/date_caster_test.rs::testDumpTimeZoneExcludingVerbosity
 Tests/Caster/DoctrineCasterTest.php	DoctrineCasterTest::testCastPersistentCollection	pending	
-Tests/Caster/ExceptionCasterTest.php	ExceptionCasterTest::testAnonymous	pending	
-Tests/Caster/ExceptionCasterTest.php	ExceptionCasterTest::testCastSilencedErrorContext	pending	
-Tests/Caster/ExceptionCasterTest.php	ExceptionCasterTest::testDefaultSettings	pending	
-Tests/Caster/ExceptionCasterTest.php	ExceptionCasterTest::testDefaultSettingsOnError	pending	
-Tests/Caster/ExceptionCasterTest.php	ExceptionCasterTest::testDefaultSettingsOnErrorException	pending	
-Tests/Caster/ExceptionCasterTest.php	ExceptionCasterTest::testExcludeVerbosity	pending	
-Tests/Caster/ExceptionCasterTest.php	ExceptionCasterTest::testFlattenException	pending	
-Tests/Caster/ExceptionCasterTest.php	ExceptionCasterTest::testFrameWithArrayValue	pending	
+Tests/Caster/ExceptionCasterTest.php	ExceptionCasterTest::testAnonymous	ported	crates/var-dumper/tests/exception_caster_test.rs::testAnonymous
+Tests/Caster/ExceptionCasterTest.php	ExceptionCasterTest::testCastSilencedErrorContext	ported	crates/var-dumper/tests/exception_caster_test.rs::testCastSilencedErrorContext
+Tests/Caster/ExceptionCasterTest.php	ExceptionCasterTest::testDefaultSettings	ported	crates/var-dumper/tests/exception_caster_test.rs::testDefaultSettings
+Tests/Caster/ExceptionCasterTest.php	ExceptionCasterTest::testDefaultSettingsOnError	ported	crates/var-dumper/tests/exception_caster_test.rs::testDefaultSettingsOnError
+Tests/Caster/ExceptionCasterTest.php	ExceptionCasterTest::testDefaultSettingsOnErrorException	ported	crates/var-dumper/tests/exception_caster_test.rs::testDefaultSettingsOnErrorException
+Tests/Caster/ExceptionCasterTest.php	ExceptionCasterTest::testExcludeVerbosity	ported	crates/var-dumper/tests/exception_caster_test.rs::testExcludeVerbosity
+Tests/Caster/ExceptionCasterTest.php	ExceptionCasterTest::testFlattenException	ported	crates/var-dumper/tests/exception_caster_test.rs::testFlattenException
+Tests/Caster/ExceptionCasterTest.php	ExceptionCasterTest::testFrameWithArrayValue	ported	crates/var-dumper/tests/exception_caster_test.rs::testFrameWithArrayValue
 Tests/Caster/ExceptionCasterTest.php	ExceptionCasterTest::testFrameWithCrlfLineEndings	ported	crates/var-dumper/tests/exception_caster_test.rs::testFrameWithCrlfLineEndings
-Tests/Caster/ExceptionCasterTest.php	ExceptionCasterTest::testFrameWithObjectValue	pending	
-Tests/Caster/ExceptionCasterTest.php	ExceptionCasterTest::testFrameWithStringableValue	pending	
-Tests/Caster/ExceptionCasterTest.php	ExceptionCasterTest::testFrameWithTwig	pending	
-Tests/Caster/ExceptionCasterTest.php	ExceptionCasterTest::testHtmlDump	pending	
-Tests/Caster/ExceptionCasterTest.php	ExceptionCasterTest::testNoArgs	pending	
-Tests/Caster/ExceptionCasterTest.php	ExceptionCasterTest::testNoSrcContext	pending	
-Tests/Caster/ExceptionCasterTest.php	ExceptionCasterTest::testSeek	pending	
-Tests/Caster/ExceptionCasterTest.php	ExceptionCasterTest::testShouldReturnTraceForConcreteTwigWithError	pending	
+Tests/Caster/ExceptionCasterTest.php	ExceptionCasterTest::testFrameWithObjectValue	ported	crates/var-dumper/tests/exception_caster_test.rs::testFrameWithObjectValue
+Tests/Caster/ExceptionCasterTest.php	ExceptionCasterTest::testFrameWithStringableValue	ported	crates/var-dumper/tests/exception_caster_test.rs::testFrameWithStringableValue
+Tests/Caster/ExceptionCasterTest.php	ExceptionCasterTest::testFrameWithTwig	ported	crates/var-dumper/tests/exception_caster_test.rs::testFrameWithTwig
+Tests/Caster/ExceptionCasterTest.php	ExceptionCasterTest::testHtmlDump	ported	crates/var-dumper/tests/exception_caster_test.rs::testHtmlDump
+Tests/Caster/ExceptionCasterTest.php	ExceptionCasterTest::testNoArgs	ported	crates/var-dumper/tests/exception_caster_test.rs::testNoArgs
+Tests/Caster/ExceptionCasterTest.php	ExceptionCasterTest::testNoSrcContext	ported	crates/var-dumper/tests/exception_caster_test.rs::testNoSrcContext
+Tests/Caster/ExceptionCasterTest.php	ExceptionCasterTest::testSeek	ported	crates/var-dumper/tests/exception_caster_test.rs::testSeek
+Tests/Caster/ExceptionCasterTest.php	ExceptionCasterTest::testShouldReturnTraceForConcreteTwigWithError	ported	crates/var-dumper/tests/exception_caster_test.rs::testShouldReturnTraceForConcreteTwigWithError
 Tests/Caster/FFICasterTest.php	FFICasterTest::testCastAnonymousEnum	n/a: needs the ffi extension (C calls through FFI need unsafe code), absent here as in the oracle image (PHPUnit skips it there)	
 Tests/Caster/FFICasterTest.php	FFICasterTest::testCastAnonymousStruct	n/a: needs the ffi extension (C calls through FFI need unsafe code), absent here as in the oracle image (PHPUnit skips it there)	
 Tests/Caster/FFICasterTest.php	FFICasterTest::testCastAnonymousUnion	n/a: needs the ffi extension (C calls through FFI need unsafe code), absent here as in the oracle image (PHPUnit skips it there)	
@@ -77,10 +77,10 @@ Tests/Caster/FFICasterTest.php	FFICasterTest::testCastUnionWithDirectReferencedF
 Tests/Caster/FFICasterTest.php	FFICasterTest::testCastUnionWithMixedFields	n/a: needs the ffi extension (C calls through FFI need unsafe code), absent here as in the oracle image (PHPUnit skips it there)	
 Tests/Caster/FFICasterTest.php	FFICasterTest::testCastUnionWithPointerReferencedFields	n/a: needs the ffi extension (C calls through FFI need unsafe code), absent here as in the oracle image (PHPUnit skips it there)	
 Tests/Caster/FFICasterTest.php	FFICasterTest::testCastVoidFunction	n/a: needs the ffi extension (C calls through FFI need unsafe code), absent here as in the oracle image (PHPUnit skips it there)	
-Tests/Caster/FiberCasterTest.php	FiberCasterTest::testCastFiberNotStarted	pending	
-Tests/Caster/FiberCasterTest.php	FiberCasterTest::testCastFiberRunning	pending	
-Tests/Caster/FiberCasterTest.php	FiberCasterTest::testCastFiberSuspended	pending	
-Tests/Caster/FiberCasterTest.php	FiberCasterTest::testCastFiberTerminated	pending	
+Tests/Caster/FiberCasterTest.php	FiberCasterTest::testCastFiberNotStarted	n/a: PHP fibers (Fiber objects and their suspended stacks) do not exist in Rust or php-value	
+Tests/Caster/FiberCasterTest.php	FiberCasterTest::testCastFiberRunning	n/a: PHP fibers (Fiber objects and their suspended stacks) do not exist in Rust or php-value	
+Tests/Caster/FiberCasterTest.php	FiberCasterTest::testCastFiberSuspended	n/a: PHP fibers (Fiber objects and their suspended stacks) do not exist in Rust or php-value	
+Tests/Caster/FiberCasterTest.php	FiberCasterTest::testCastFiberTerminated	n/a: PHP fibers (Fiber objects and their suspended stacks) do not exist in Rust or php-value	
 Tests/Caster/GmpCasterTest.php	GmpCasterTest::testCastGmp	n/a: needs the gmp extension, absent here as in the oracle image (PHPUnit skips it there)	
 Tests/Caster/IntlCasterTest.php	IntlCasterTest::testCastDateFormatter	pending	
 Tests/Caster/IntlCasterTest.php	IntlCasterTest::testCastIntlCalendar	pending	
@@ -102,34 +102,34 @@ Tests/Caster/RdKafkaCasterTest.php	RdKafkaCasterTest::testDumpProducerTopic	n/a:
 Tests/Caster/RdKafkaCasterTest.php	RdKafkaCasterTest::testDumpTopicConf	n/a: needs the rdkafka extension and a Kafka broker, absent here as in the oracle image (PHPUnit skips it there)	
 Tests/Caster/RedisCasterTest.php	RedisCasterTest::testConnected	n/a: needs the redis extension (its \Redis class), absent here as in the oracle image (PHPUnit skips it there)	
 Tests/Caster/RedisCasterTest.php	RedisCasterTest::testNotConnected	n/a: needs the redis extension (its \Redis class), absent here as in the oracle image (PHPUnit skips it there)	
-Tests/Caster/ReflectionCasterTest.php	ReflectionCasterTest::testClosureCaster	pending	
-Tests/Caster/ReflectionCasterTest.php	ReflectionCasterTest::testClosureCasterExcludingVerbosity	pending	
-Tests/Caster/ReflectionCasterTest.php	ReflectionCasterTest::testExtendsReflectionType	pending	
-Tests/Caster/ReflectionCasterTest.php	ReflectionCasterTest::testFromCallableClosureCaster	pending	
-Tests/Caster/ReflectionCasterTest.php	ReflectionCasterTest::testGenerator	pending	
-Tests/Caster/ReflectionCasterTest.php	ReflectionCasterTest::testMixedReturnType	pending	
-Tests/Caster/ReflectionCasterTest.php	ReflectionCasterTest::testNewInInitializer	pending	
-Tests/Caster/ReflectionCasterTest.php	ReflectionCasterTest::testNullReturnType	pending	
-Tests/Caster/ReflectionCasterTest.php	ReflectionCasterTest::testNullableUnionReturnType	pending	
-Tests/Caster/ReflectionCasterTest.php	ReflectionCasterTest::testReflectionCaster	pending	
-Tests/Caster/ReflectionCasterTest.php	ReflectionCasterTest::testReflectionClassConstantWithAttribute	pending	
-Tests/Caster/ReflectionCasterTest.php	ReflectionCasterTest::testReflectionClassWithAttribute	pending	
-Tests/Caster/ReflectionCasterTest.php	ReflectionCasterTest::testReflectionIntersectionType	pending	
-Tests/Caster/ReflectionCasterTest.php	ReflectionCasterTest::testReflectionMethodWithAttribute	pending	
-Tests/Caster/ReflectionCasterTest.php	ReflectionCasterTest::testReflectionNamedType	pending	
-Tests/Caster/ReflectionCasterTest.php	ReflectionCasterTest::testReflectionParameter	pending	
-Tests/Caster/ReflectionCasterTest.php	ReflectionCasterTest::testReflectionParameterIntersection	pending	
-Tests/Caster/ReflectionCasterTest.php	ReflectionCasterTest::testReflectionParameterMixed	pending	
-Tests/Caster/ReflectionCasterTest.php	ReflectionCasterTest::testReflectionParameterNullableUnion	pending	
-Tests/Caster/ReflectionCasterTest.php	ReflectionCasterTest::testReflectionParameterScalar	pending	
-Tests/Caster/ReflectionCasterTest.php	ReflectionCasterTest::testReflectionParameterUnion	pending	
-Tests/Caster/ReflectionCasterTest.php	ReflectionCasterTest::testReflectionParameterWithAttribute	pending	
-Tests/Caster/ReflectionCasterTest.php	ReflectionCasterTest::testReflectionPropertyScalar	pending	
-Tests/Caster/ReflectionCasterTest.php	ReflectionCasterTest::testReflectionPropertyWithAttribute	pending	
-Tests/Caster/ReflectionCasterTest.php	ReflectionCasterTest::testReflectionUnionType	pending	
-Tests/Caster/ReflectionCasterTest.php	ReflectionCasterTest::testReflectionUnionTypeWithIntersection	pending	
-Tests/Caster/ReflectionCasterTest.php	ReflectionCasterTest::testReturnType	pending	
-Tests/Caster/ReflectionCasterTest.php	ReflectionCasterTest::testUnionReturnType	pending	
+Tests/Caster/ReflectionCasterTest.php	ReflectionCasterTest::testClosureCaster	n/a: PHP references (&$value) do not exist in php-value	
+Tests/Caster/ReflectionCasterTest.php	ReflectionCasterTest::testClosureCasterExcludingVerbosity	ported	crates/var-dumper/tests/reflection_caster_test.rs::testClosureCasterExcludingVerbosity
+Tests/Caster/ReflectionCasterTest.php	ReflectionCasterTest::testExtendsReflectionType	ported	crates/var-dumper/tests/reflection_caster_test.rs::testExtendsReflectionType
+Tests/Caster/ReflectionCasterTest.php	ReflectionCasterTest::testFromCallableClosureCaster	ported	crates/var-dumper/tests/reflection_caster_test.rs::testFromCallableClosureCaster
+Tests/Caster/ReflectionCasterTest.php	ReflectionCasterTest::testGenerator	n/a: PHP generators (suspended frames, Generator objects) do not exist in Rust or php-value	
+Tests/Caster/ReflectionCasterTest.php	ReflectionCasterTest::testMixedReturnType	ported	crates/var-dumper/tests/reflection_caster_test.rs::testMixedReturnType
+Tests/Caster/ReflectionCasterTest.php	ReflectionCasterTest::testNewInInitializer	ported	crates/var-dumper/tests/reflection_caster_test.rs::testNewInInitializer
+Tests/Caster/ReflectionCasterTest.php	ReflectionCasterTest::testNullReturnType	ported	crates/var-dumper/tests/reflection_caster_test.rs::testNullReturnType
+Tests/Caster/ReflectionCasterTest.php	ReflectionCasterTest::testNullableUnionReturnType	ported	crates/var-dumper/tests/reflection_caster_test.rs::testNullableUnionReturnType
+Tests/Caster/ReflectionCasterTest.php	ReflectionCasterTest::testReflectionCaster	ported	crates/var-dumper/tests/reflection_caster_test.rs::testReflectionCaster
+Tests/Caster/ReflectionCasterTest.php	ReflectionCasterTest::testReflectionClassConstantWithAttribute	ported	crates/var-dumper/tests/reflection_caster_test.rs::testReflectionClassConstantWithAttribute
+Tests/Caster/ReflectionCasterTest.php	ReflectionCasterTest::testReflectionClassWithAttribute	ported	crates/var-dumper/tests/reflection_caster_test.rs::testReflectionClassWithAttribute
+Tests/Caster/ReflectionCasterTest.php	ReflectionCasterTest::testReflectionIntersectionType	ported	crates/var-dumper/tests/reflection_caster_test.rs::testReflectionIntersectionType
+Tests/Caster/ReflectionCasterTest.php	ReflectionCasterTest::testReflectionMethodWithAttribute	ported	crates/var-dumper/tests/reflection_caster_test.rs::testReflectionMethodWithAttribute
+Tests/Caster/ReflectionCasterTest.php	ReflectionCasterTest::testReflectionNamedType	ported	crates/var-dumper/tests/reflection_caster_test.rs::testReflectionNamedType
+Tests/Caster/ReflectionCasterTest.php	ReflectionCasterTest::testReflectionParameter	ported	crates/var-dumper/tests/reflection_caster_test.rs::testReflectionParameter
+Tests/Caster/ReflectionCasterTest.php	ReflectionCasterTest::testReflectionParameterIntersection	ported	crates/var-dumper/tests/reflection_caster_test.rs::testReflectionParameterIntersection
+Tests/Caster/ReflectionCasterTest.php	ReflectionCasterTest::testReflectionParameterMixed	ported	crates/var-dumper/tests/reflection_caster_test.rs::testReflectionParameterMixed
+Tests/Caster/ReflectionCasterTest.php	ReflectionCasterTest::testReflectionParameterNullableUnion	ported	crates/var-dumper/tests/reflection_caster_test.rs::testReflectionParameterNullableUnion
+Tests/Caster/ReflectionCasterTest.php	ReflectionCasterTest::testReflectionParameterScalar	ported	crates/var-dumper/tests/reflection_caster_test.rs::testReflectionParameterScalar
+Tests/Caster/ReflectionCasterTest.php	ReflectionCasterTest::testReflectionParameterUnion	ported	crates/var-dumper/tests/reflection_caster_test.rs::testReflectionParameterUnion
+Tests/Caster/ReflectionCasterTest.php	ReflectionCasterTest::testReflectionParameterWithAttribute	ported	crates/var-dumper/tests/reflection_caster_test.rs::testReflectionParameterWithAttribute
+Tests/Caster/ReflectionCasterTest.php	ReflectionCasterTest::testReflectionPropertyScalar	ported	crates/var-dumper/tests/reflection_caster_test.rs::testReflectionPropertyScalar
+Tests/Caster/ReflectionCasterTest.php	ReflectionCasterTest::testReflectionPropertyWithAttribute	ported	crates/var-dumper/tests/reflection_caster_test.rs::testReflectionPropertyWithAttribute
+Tests/Caster/ReflectionCasterTest.php	ReflectionCasterTest::testReflectionUnionType	ported	crates/var-dumper/tests/reflection_caster_test.rs::testReflectionUnionType
+Tests/Caster/ReflectionCasterTest.php	ReflectionCasterTest::testReflectionUnionTypeWithIntersection	ported	crates/var-dumper/tests/reflection_caster_test.rs::testReflectionUnionTypeWithIntersection
+Tests/Caster/ReflectionCasterTest.php	ReflectionCasterTest::testReturnType	ported	crates/var-dumper/tests/reflection_caster_test.rs::testReturnType
+Tests/Caster/ReflectionCasterTest.php	ReflectionCasterTest::testUnionReturnType	ported	crates/var-dumper/tests/reflection_caster_test.rs::testUnionReturnType
 Tests/Caster/ResourceCasterTest.php	ResourceCasterTest::testCastDba	n/a: needs the dba extension, absent here as in the oracle image (PHPUnit skips it there)	
 Tests/Caster/ResourceCasterTest.php	ResourceCasterTest::testCastDbaOnBuggyPhp84	n/a: needs the dba extension, absent here as in the oracle image (PHPUnit skips it there)	
 Tests/Caster/SocketCasterTest.php	SocketCasterTest::testCastSocket	n/a: needs the sockets extension, absent here as in the oracle image (PHPUnit skips it there)	
@@ -149,17 +149,17 @@ Tests/Caster/StubCasterTest.php	StubCasterTest::testArgsStubNoParamWithExtraArgs
 Tests/Caster/StubCasterTest.php	StubCasterTest::testArgsStubWithClosure	ported	crates/var-dumper/tests/stub_caster_test.rs::testArgsStubWithClosure
 Tests/Caster/StubCasterTest.php	StubCasterTest::testArgsStubWithDefaults	ported	crates/var-dumper/tests/stub_caster_test.rs::testArgsStubWithDefaults
 Tests/Caster/StubCasterTest.php	StubCasterTest::testArgsStubWithExtraArgs	ported	crates/var-dumper/tests/stub_caster_test.rs::testArgsStubWithExtraArgs
-Tests/Caster/StubCasterTest.php	StubCasterTest::testClassStub	pending	
-Tests/Caster/StubCasterTest.php	StubCasterTest::testClassStubWithAnonymousClass	pending	
-Tests/Caster/StubCasterTest.php	StubCasterTest::testClassStubWithNotExistingClass	pending	
-Tests/Caster/StubCasterTest.php	StubCasterTest::testClassStubWithNotExistingMethod	pending	
+Tests/Caster/StubCasterTest.php	StubCasterTest::testClassStub	ported	crates/var-dumper/tests/stub_caster_test.rs::testClassStub
+Tests/Caster/StubCasterTest.php	StubCasterTest::testClassStubWithAnonymousClass	ported	crates/var-dumper/tests/stub_caster_test.rs::testClassStubWithAnonymousClass
+Tests/Caster/StubCasterTest.php	StubCasterTest::testClassStubWithNotExistingClass	ported	crates/var-dumper/tests/stub_caster_test.rs::testClassStubWithNotExistingClass
+Tests/Caster/StubCasterTest.php	StubCasterTest::testClassStubWithNotExistingMethod	ported	crates/var-dumper/tests/stub_caster_test.rs::testClassStubWithNotExistingMethod
 Tests/Caster/StubCasterTest.php	StubCasterTest::testEmptyStub	ported	crates/var-dumper/tests/stub_caster_test.rs::testEmptyStub
-Tests/Caster/StubCasterTest.php	StubCasterTest::testLinkStub	pending	
-Tests/Caster/StubCasterTest.php	StubCasterTest::testLinkStubWithNoFileLink	pending	
+Tests/Caster/StubCasterTest.php	StubCasterTest::testLinkStub	ported	crates/var-dumper/tests/stub_caster_test.rs::testLinkStub
+Tests/Caster/StubCasterTest.php	StubCasterTest::testLinkStubWithNoFileLink	ported	crates/var-dumper/tests/stub_caster_test.rs::testLinkStubWithNoFileLink
 Tests/Caster/StubCasterTest.php	StubCasterTest::testVirtualPropertyStub	ported	crates/var-dumper/tests/stub_caster_test.rs::testVirtualPropertyStub
 Tests/Caster/StubCasterTest.php	StubCasterTest::testVirtualPropertyWithoutTypeStub	ported	crates/var-dumper/tests/stub_caster_test.rs::testVirtualPropertyWithoutTypeStub
-Tests/Caster/SymfonyCasterTest.php	SymfonyCasterTest::testCastUlid	pending	
-Tests/Caster/SymfonyCasterTest.php	SymfonyCasterTest::testCastUuid	pending	
+Tests/Caster/SymfonyCasterTest.php	SymfonyCasterTest::testCastUlid	ported	crates/var-dumper/tests/symfony_caster_test.rs::testCastUlid
+Tests/Caster/SymfonyCasterTest.php	SymfonyCasterTest::testCastUuid	ported	crates/var-dumper/tests/symfony_caster_test.rs::testCastUuid
 Tests/Caster/XmlReaderCasterTest.php	XmlReaderCasterTest::testParserProperty	pending	
 Tests/Caster/XmlReaderCasterTest.php	XmlReaderCasterTest::testWithUninitializedXMLReader	pending	
 Tests/Cloner/DataTest.php	DataTest::testArray	ported	crates/var-dumper/tests/data_test.rs::testArray
@@ -170,7 +170,7 @@ Tests/Cloner/DataTest.php	DataTest::testStub	ported	crates/var-dumper/tests/data
 Tests/Cloner/StubTest.php	StubTest::testUninitializedStubPropertiesAreLeftUninitialized	pending	
 Tests/Cloner/StubTest.php	StubTest::testUnserializeNullInTypedProperty	pending	
 Tests/Cloner/StubTest.php	StubTest::testUnserializeNullValue	pending	
-Tests/Cloner/VarClonerTest.php	VarClonerTest::testAddCaster	pending	
+Tests/Cloner/VarClonerTest.php	VarClonerTest::testAddCaster	ported	crates/var-dumper/tests/default_casters.rs::testAddCaster
 Tests/Cloner/VarClonerTest.php	VarClonerTest::testCaster	ported	crates/var-dumper/tests/var_cloner_test.rs::testCaster
 Tests/Cloner/VarClonerTest.php	VarClonerTest::testClone	ported	crates/var-dumper/tests/var_cloner_test.rs::testClone
 Tests/Cloner/VarClonerTest.php	VarClonerTest::testJsonCast	n/a: var_dump() of an object (php-value refuses objects)	
@@ -197,7 +197,7 @@ Tests/Dumper/CliDumperTest.php	CliDumperTest::testCollapse	ported	crates/var-dum
 Tests/Dumper/CliDumperTest.php	CliDumperTest::testColorsOnTerminalWhenDumpingToPhpOutput	n/a: runs a PHP script (Fixtures/dump_colors.php) with PHP_BINARY under a PTY	
 Tests/Dumper/CliDumperTest.php	CliDumperTest::testDumpArrayWithColor	ported	crates/var-dumper/tests/cli_dumper_test.rs::testDumpArrayWithColor
 Tests/Dumper/CliDumperTest.php	CliDumperTest::testDumpWithCommaFlag	ported	crates/var-dumper/tests/cli_dumper_test.rs::testDumpWithCommaFlag
-Tests/Dumper/CliDumperTest.php	CliDumperTest::testDumpWithCommaFlagsAndExceptionCodeExcerpt	pending	
+Tests/Dumper/CliDumperTest.php	CliDumperTest::testDumpWithCommaFlagsAndExceptionCodeExcerpt	ported	crates/var-dumper/tests/cli_dumper_test.rs::testDumpWithCommaFlagsAndExceptionCodeExcerpt
 Tests/Dumper/CliDumperTest.php	CliDumperTest::testFileLinkFormat	pending	
 Tests/Dumper/CliDumperTest.php	CliDumperTest::testFlags	n/a: putenv() needs std::env::set_var, which is unsafe in Rust 2024 (unsafe code is forbidden)	
 Tests/Dumper/CliDumperTest.php	CliDumperTest::testGet	n/a: PHP references (&$value) do not exist in php-value	

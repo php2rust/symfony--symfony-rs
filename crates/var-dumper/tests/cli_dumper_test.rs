@@ -6,11 +6,13 @@ use std::sync::{Arc, Mutex};
 
 use php_value::constants::Registry;
 use php_value::object::StdClass;
-use php_value::reflection::{ClassInfo, PropertyInfo, PropertyKind, Visibility};
+use php_value::reflection::{ClassInfo, MethodInfo, PropertyInfo, PropertyKind, Visibility};
 use php_value::serialize::{Classes, unserialize};
 use php_value::stream::{fclose, fopen, stream_get_contents, temp_stream};
 use php_value::{Key, PhpArray, Value};
 use symfony_var_dumper::cloner::abstract_cloner::ClonerInterface;
+use symfony_var_dumper::exception_object::ExceptionObject;
+use symfony_var_dumper::reflection::{self, FunctionInfo};
 use symfony_var_dumper::test::var_dumper_test_trait::{VarDumperTestTrait, string_matches_format};
 use symfony_var_dumper::{
     CliDumper, Data, DataDumperInterface, Kind, Output, Stub, StubObject, VarCloner,
@@ -290,6 +292,77 @@ fn testCollapse() {
             "  ]\n",
             "}\n",
         ),
+        String::from_utf8_lossy(dump.as_bytes())
+    );
+}
+
+const CLI_DUMPER_TEST: &str = "Symfony\\Component\\VarDumper\\Tests\\Dumper\\CliDumperTest";
+
+#[test]
+fn testDumpWithCommaFlagsAndExceptionCodeExcerpt() {
+    let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../upstream/symfony/var-dumper/Tests/Dumper/CliDumperTest.php");
+    let Some(file) = path
+        .canonicalize()
+        .ok()
+        .and_then(|p| p.to_str().map(str::to_owned))
+    else {
+        eprintln!(
+            "upstream/ is not fetched: testDumpWithCommaFlagsAndExceptionCodeExcerpt skipped"
+        );
+        return;
+    };
+    let test = "testDumpWithCommaFlagsAndExceptionCodeExcerpt";
+    reflection::register_function(
+        Some(CLI_DUMPER_TEST),
+        test,
+        FunctionInfo::new(MethodInfo::new(test)),
+    );
+    let mut dumper = CliDumper::new(None, None, CliDumper::DUMP_TRAILING_COMMA);
+    dumper.set_colors(false);
+    let mut cloner = VarCloner::default();
+
+    // `new \RuntimeException('foo')` at line 155, called by PHPUnit
+    let mut caller = PhpArray::new();
+    caller.insert(
+        "file",
+        Value::from("/vendor/phpunit/phpunit/src/Framework/TestCase.php"),
+    );
+    caller.insert("line", Value::Int(1));
+    caller.insert("function", Value::from(test));
+    caller.insert("class", Value::from(CLI_DUMPER_TEST));
+    caller.insert("type", Value::from("->"));
+    caller.insert("args", Value::Array(PhpArray::new()));
+    let ex = Value::new_object(
+        ExceptionObject::exception("foo")
+            .of_class("RuntimeException")
+            .created_at(file.as_bytes(), 155, vec![caller]),
+    );
+
+    let dump = dumper
+        .dump(&cloner.clone_var(&ex).with_ref_handles(false), true)
+        .unwrap()
+        .unwrap();
+
+    let expected = "RuntimeException {
+  #message: \"foo\"
+  #code: 0
+  #file: \"%ACliDumperTest.php\"
+  #line: %d
+  trace: {
+    %ACliDumperTest.php:%d {
+      Symfony\\Component\\VarDumper\\Tests\\Dumper\\CliDumperTest->testDumpWithCommaFlagsAndExceptionCodeExcerpt()
+      › 
+      › $ex = new \\RuntimeException('foo');
+      › 
+    }
+    %A
+  }
+}
+";
+    assert!(
+        string_matches_format(expected.as_bytes(), dump.as_bytes()),
+        "--- expected\n{expected}\n--- actual\n{}",
         String::from_utf8_lossy(dump.as_bytes())
     );
 }

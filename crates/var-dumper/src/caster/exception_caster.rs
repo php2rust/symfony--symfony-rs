@@ -1,14 +1,15 @@
 //! Port of Symfony\Component\VarDumper\Caster\ExceptionCaster.php: the
-//! casters of backtraces (`TraceStub`, `FrameStub`), of a
+//! casters of backtraces (`TraceStub`, `FrameStub`), of PHP exceptions
+//! ([`crate::exception_object::ExceptionObject`]), of a
 //! `FlattenException` and of a `SilencedErrorContext`.
 //!
-//! Rust errors are not PHP `\Exception`/`\Error` objects, so
-//! `castError()`, `castException()`, `castErrorException()` and
-//! `castThrowingCasterException()` have nothing to cast. A frame of a
-//! Twig template (`is_subclass_of($class, 'Twig\Template')`) is not
-//! recognized: Twig templates are not PHP classes here, so the excerpt is
-//! the one of the PHP file. A function's signature in an excerpt comes
-//! from [`crate::reflection::function`].
+//! Rust errors are not PHP `\Exception`/`\Error` objects: the exceptions
+//! cast are the `ExceptionObject`s a program builds, with the trace it
+//! gives. `castThrowingCasterException()` is not ported. A frame of a
+//! Twig template is shown from the template's source when the frame has
+//! the template object, or when its class was registered with
+//! [`crate::reflection::register_twig_template`]. A function's signature
+//! in an excerpt comes from [`crate::reflection::function`].
 //!
 //! `$srcContext` and `$traceArgs` are static properties in PHP; here they
 //! are kept per thread ([`set_src_context`], [`set_trace_args`]), as is
@@ -392,13 +393,23 @@ pub fn cast_frame_stub(frame: &Value, mut a: PhpArray, is_nested: bool) -> PhpAr
 
             let is_file = to_path(&file).is_some_and(|p| p.is_file());
             if is_file && 0 <= context {
-                let contents = to_path(&file)
-                    .and_then(|p| std::fs::read(p).ok())
-                    .unwrap_or_default();
-                src = extract_source(&contents, line, context, "php", Some(&file), &f).to_value();
-                src_key.extend(format!(":{line}").into_bytes());
-                if ellipsis != 0 {
-                    ellipsis += 1 + i64::try_from(line.to_string().len()).unwrap_or(0);
+                if let Some(template) = twig_template(&f) {
+                    ellipsis = 0;
+                    if let Some((twig_src, twig_key)) = twig_source(&template, &f, line, context) {
+                        src = twig_src;
+                        src_key = twig_key;
+                    }
+                }
+                if src_key == file {
+                    let contents = to_path(&file)
+                        .and_then(|p| std::fs::read(p).ok())
+                        .unwrap_or_default();
+                    src =
+                        extract_source(&contents, line, context, "php", Some(&file), &f).to_value();
+                    src_key.extend(format!(":{line}").into_bytes());
+                    if ellipsis != 0 {
+                        ellipsis += 1 + i64::try_from(line.to_string().len()).unwrap_or(0);
+                    }
                 }
                 src_attr.push_str("&separator= &file=");
                 src_attr.push_str(&String::from_utf8_lossy(&rawurlencode(&file)));
@@ -450,6 +461,112 @@ pub fn cast_frame_stub(frame: &Value, mut a: PhpArray, is_nested: bool) -> PhpAr
     a
 }
 
+/// `castError()`.
+pub fn cast_error(a: PhpArray, stub: &Stub, filter: i64) -> PhpArray {
+    filter_exception_array(&stub.class_str(), a, "\0Error\0", filter)
+}
+
+/// `castException()`.
+pub fn cast_exception(a: PhpArray, stub: &Stub, filter: i64) -> PhpArray {
+    filter_exception_array(&stub.class_str(), a, "\0Exception\0", filter)
+}
+
+/// `castErrorException()`: the severity as its `E_*` constant.
+pub fn cast_error_exception(mut a: PhpArray) -> PhpArray {
+    let key = Key::from_bytes(format!("{}severity", Caster::PREFIX_PROTECTED).as_bytes());
+    if let Some(Value::Int(severity)) = a.get(&key).cloned()
+        && let Some((_, name)) = ERROR_TYPES.iter().find(|(t, _)| *t == severity)
+    {
+        a.insert(
+            key,
+            const_stub::new(name, Some(Value::Int(severity))).to_value(),
+        );
+    }
+    a
+}
+
+/// `filterExceptionArray()`.
+fn filter_exception_array(x_class: &str, mut a: PhpArray, x_prefix: &str, filter: i64) -> PhpArray {
+    let private = |name: &str| Key::from_bytes(format!("{x_prefix}{name}").as_bytes());
+    let protected =
+        |name: &str| Key::from_bytes(format!("{}{name}", Caster::PREFIX_PROTECTED).as_bytes());
+
+    // Ensures the trace is always last
+    let mut trace = match a.remove(&private("trace")) {
+        Some(Value::Array(trace)) => trace,
+        _ => PhpArray::new(),
+    };
+
+    let file = a.get(&protected("file")).filter(|v| !v.is_null()).cloned();
+    let line = a.get(&protected("line")).filter(|v| !v.is_null()).cloned();
+    if filter & Caster::EXCLUDE_VERBOSE == 0 && !trace.is_empty() {
+        if let (Some(file), Some(line)) = (&file, &line) {
+            trace = trace_unshift(trace, x_class, file, line);
+        }
+        a.insert(
+            virtual_key("trace"),
+            trace_stub::new(
+                trace,
+                TraceOptions {
+                    keep_args: trace_args(),
+                    ..TraceOptions::default()
+                },
+            )
+            .to_value(),
+        );
+    }
+    if a.get(&private("previous")).is_none_or(|v| !v.is_truthy()) {
+        a.remove(&private("previous"));
+    }
+    a.remove(&private("string"));
+    a.remove(&Key::from_bytes(
+        format!("{}xdebug_message", Caster::PREFIX_DYNAMIC).as_bytes(),
+    ));
+
+    if let Some(Value::String(message)) = a.get(&protected("message"))
+        && message.as_bytes().windows(11).any(|w| w == b"@anonymous\0")
+    {
+        let message = class_stub::anonymous_class_names(&message.to_string_lossy());
+        a.insert(protected("message"), Value::from(message.as_str()));
+    }
+
+    if let (Some(file), Some(Value::Int(line))) = (file, line) {
+        let file = crate::string(&file);
+        a.insert(
+            protected("file"),
+            link_stub::new(file.as_bytes(), line, None).to_value(),
+        );
+    }
+    a
+}
+
+/// `traceUnshift()`: the place the exception was created at as the first
+/// frame, unless the trace starts there.
+fn trace_unshift(trace: PhpArray, class: &str, file: &Value, line: &Value) -> PhpArray {
+    let starts_there = trace.values().next().is_some_and(|first| {
+        matches!(first, Value::Array(first)
+            if field(first, "file").is_some_and(|f| f.identical(file))
+                && field(first, "line").is_some_and(|l| l.identical(line)))
+    });
+    if starts_there {
+        return trace;
+    }
+    let mut frame = PhpArray::new();
+    frame.insert(
+        "function",
+        if class.is_empty() {
+            Value::Null
+        } else {
+            Value::from(format!("new {class}").as_str())
+        },
+    );
+    frame.insert("file", file.clone());
+    frame.insert("line", line.clone());
+    let mut frames = vec![Value::Array(frame)];
+    frames.extend(trace.values().cloned());
+    PhpArray::list(frames)
+}
+
 /// `castFlattenException()`: a nested exception's trace as a string is
 /// cut.
 pub fn cast_flatten_exception(mut a: PhpArray, is_nested: bool) -> PhpArray {
@@ -459,6 +576,68 @@ pub fn cast_flatten_exception(mut a: PhpArray, is_nested: bool) -> PhpArray {
         a.insert(k, cut_stub::new(&value).to_value());
     }
     a
+}
+
+/// The template of a frame of a `Twig\Template` subclass: the frame's
+/// object, else a new instance of its class
+/// ([`reflection::register_twig_template`]).
+fn twig_template(f: &PhpArray) -> Option<php_value::Object> {
+    let class = text(f, "class");
+    if class.is_empty() {
+        return None;
+    }
+    if let Some(Value::Object(object)) = field(f, "object")
+        && object.instance_of("Twig\\Template")
+    {
+        return Some(object.clone());
+    }
+    reflection::twig_template(&String::from_utf8_lossy(&class))
+}
+
+fn call(object: &php_value::Object, method: &str) -> Option<Value> {
+    object.call_method(method, &[])?.ok()
+}
+
+/// The excerpt of the template's source at the template line of the
+/// frame's PHP line (`getDebugInfo()`), and its key
+/// (`path:line` or `name:line`).
+fn twig_source(
+    template: &php_value::Object,
+    f: &PhpArray,
+    line: i64,
+    context: i64,
+) -> Option<(Value, Vec<u8>)> {
+    let source = call(template, "getSourceContext");
+    let source = source.as_ref().and_then(Value::as_object);
+    let template_src = source
+        .and_then(|s| call(s, "getCode"))
+        .or_else(|| call(template, "getSource"))
+        .map_or_else(Vec::new, |code| crate::string(&code).as_bytes().to_vec());
+    let Some(Value::Array(info)) = call(template, "getDebugInfo") else {
+        return None;
+    };
+    let template_line = php_value::ops::to_int(info.get(&Key::Int(line))?);
+    let template_path = source
+        .and_then(|s| call(s, "getPath"))
+        .map(|path| crate::string(&path).as_bytes().to_vec())
+        .filter(|path| to_path(path).is_some_and(|p| p.is_file()));
+    if template_src.is_empty() {
+        return None;
+    }
+    let src = extract_source(
+        &template_src,
+        template_line,
+        context,
+        "twig",
+        template_path.as_deref(),
+        f,
+    );
+    let mut key = template_path.unwrap_or_else(|| {
+        call(template, "getTemplateName")
+            .map_or_else(Vec::new, |name| crate::string(&name).as_bytes().to_vec())
+    });
+    key.extend(format!(":{template_line}").into_bytes());
+    Some((src.to_value(), key))
 }
 
 /// The file and line of `eval()`'d code or of a runtime-created function:
