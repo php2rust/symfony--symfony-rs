@@ -132,6 +132,7 @@ included, with 0 failed and 3 ignored (December 8, 2026, after
 | [`symfony-sms-biuras-notifier`](crates/sms-biuras-notifier/README.md) | `symfony/sms-biuras-notifier` | the `SmsBiuras` SMS transport |
 | [`symfony-sms-factor-notifier`](crates/sms-factor-notifier/README.md) | `symfony/sms-factor-notifier` | the `SMSFactor` SMS transport |
 | [`symfony-sms-sluzba-notifier`](crates/sms-sluzba-notifier/README.md) | `symfony/sms-sluzba-notifier` | the `sms-sluzba.cz` SMS transport |
+| [`symfony-smsapi-notifier`](crates/smsapi-notifier/README.md) | `symfony/smsapi-notifier` | the `Smsapi` SMS transport |
 | [`symfony-workflow`](crates/workflow/README.md) | `symfony/workflow` | Workflows and state machines: `Definition`, `Marking`, arcs with weights, the guard and transition events, transition blockers, `MethodMarkingStore`, `Registry`, the validators, `AuditTrailListener`, the listener attributes, the Graphviz, Mermaid and PlantUML dumpers, `GuardListener` (feature `security`), `TraceableWorkflow`, `ListenerExtractor`, the compiler passes and run-time constructors (feature `dependency-injection`), `WorkflowDataCollector` (feature `data-collector`), `workflow:dump` (feature `console`) |
 | [`symfony-semaphore`](crates/semaphore/README.md) | `symfony/semaphore` | `Key` (limit and weight), `Semaphore` and `SemaphoreFactory`, the Redis store (upstream's Lua scripts over symfony/cache's Redis clients and Predis), `LockStore` (a semaphore made of symfony/lock locks, feature `lock`), `StoreFactory`, `SemaphoreKeyNormalizer` (feature `serializer`) |
 | [`symfony-remote-event`](crates/remote-event/README.md) | `symfony/remote-event` | `RemoteEvent` and its mailer and SMS events, `ConsumerInterface`, `PayloadConverterInterface`, `ConsumeRemoteEventMessage` and `ConsumeRemoteEventHandler` (a bus handler that finds the consumer of the event type in a container) |
@@ -486,6 +487,7 @@ percentage; later changes are authoritative in `parity/`):
 | symfony/sms-biuras-notifier | 14 | 14 | 0 | 0 |
 | symfony/sms-factor-notifier | 11 | 11 | 0 | 0 |
 | symfony/sms-sluzba-notifier | 12 | 12 | 0 | 0 |
+| symfony/smsapi-notifier | 12 | 12 | 0 | 0 |
 | symfony/stopwatch | 33 | 33 | 0 | 0 |
 | symfony/string | 266 | 262 | 1 | 3 |
 | symfony/sweego-mailer | 18 | 18 | 0 | 0 |
@@ -503,7 +505,7 @@ percentage; later changes are authoritative in `parity/`):
 | symfony/webhook | 12 | 12 | 0 | 0 |
 | symfony/workflow | 161 | 161 | 0 | 0 |
 | symfony/yaml | 342 | 341 | 1 | 0 |
-| **Total** | **26,736** | **25,677** | **796** | **263** |
+| **Total** | **26,748** | **25,689** | **796** | **263** |
 
 The packages that moved to their own php2rust repositories keep their test
 manifests there. Snapshot of those manifests, December 10, 2026 (each

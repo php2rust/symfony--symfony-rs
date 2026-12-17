@@ -5762,6 +5762,10 @@ crates/sms-sluzba-notifier/src/sms_sluzba_transport.rs	symfony/sms-sluzba-notifi
 crates/sms-sluzba-notifier/src/sms_sluzba_transport_factory.rs	symfony/sms-sluzba-notifier	SmsSluzbaTransportFactory.php	27114b2e691514bcff045ff64a1e23f0db2a181f
 crates/sms-sluzba-notifier/tests/sms_sluzba_transport_factory_test.rs	symfony/sms-sluzba-notifier	Tests/SmsSluzbaTransportFactoryTest.php	27114b2e691514bcff045ff64a1e23f0db2a181f
 crates/sms-sluzba-notifier/tests/sms_sluzba_transport_test.rs	symfony/sms-sluzba-notifier	Tests/SmsSluzbaTransportTest.php	27114b2e691514bcff045ff64a1e23f0db2a181f
+crates/smsapi-notifier/src/smsapi_transport.rs	symfony/smsapi-notifier	SmsapiTransport.php	fe8f448e586884cdcee39d34a9d441b155495e45
+crates/smsapi-notifier/src/smsapi_transport_factory.rs	symfony/smsapi-notifier	SmsapiTransportFactory.php	fe8f448e586884cdcee39d34a9d441b155495e45
+crates/smsapi-notifier/tests/smsapi_transport_factory_test.rs	symfony/smsapi-notifier	Tests/SmsapiTransportFactoryTest.php	fe8f448e586884cdcee39d34a9d441b155495e45
+crates/smsapi-notifier/tests/smsapi_transport_test.rs	symfony/smsapi-notifier	Tests/SmsapiTransportTest.php	fe8f448e586884cdcee39d34a9d441b155495e45
 crates/stopwatch/src/section.rs	symfony/stopwatch	Section.php	21c07b026905d596e8379caeb115d87aa479499d
 crates/stopwatch/src/stopwatch.rs	symfony/stopwatch	Stopwatch.php	21c07b026905d596e8379caeb115d87aa479499d
 crates/stopwatch/src/stopwatch_event.rs	symfony/stopwatch	StopwatchEvent.php	21c07b026905d596e8379caeb115d87aa479499d

@@ -1,0 +1,3 @@
+# symfony/smsapi-notifier at fe8f448e586884cdcee39d34a9d441b155495e45: upstream file	classes	code lines	status	rust files
+SmsapiTransport.php	SmsapiTransport	86	ported	crates/smsapi-notifier/src/smsapi_transport.rs
+SmsapiTransportFactory.php	SmsapiTransportFactory	25	ported	crates/smsapi-notifier/src/smsapi_transport_factory.rs
