@@ -10,6 +10,8 @@ use php_value::{Key, PhpArray, PhpObject, Value};
 use symfony_var_dumper::test::var_dumper_test_trait::string_matches_format;
 use symfony_var_dumper::{Data, VarCloner};
 
+pub mod dump_server;
+
 /// `(new VarCloner())->cloneVar($value)`.
 pub fn clone_var(value: &Value) -> Data {
     VarCloner::default().clone_var_filtered(value, 0)
