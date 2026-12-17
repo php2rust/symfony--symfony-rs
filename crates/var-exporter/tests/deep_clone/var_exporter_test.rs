@@ -9,21 +9,24 @@
 //! `external-references`) and on closures over named callables
 //! (`named-closure-method`, `named-closure-static`) are left out, as the
 //! `DeepCloneTest` tests on them (n/a): php-value has neither. `private-fcc`
-//! runs only on PHP 8.5, and the oracle is PHP 8.4. The `datetime` case
-//! is left out too: php-date has no `DateInterval` object for what
-//! `diff()` returns (its `days`), so neither the interval nor the
-//! `DatePeriod` built on it can be made.
+//! runs only on PHP 8.5, and the oracle is PHP 8.4. In the `datetime`
+//! case the interval is built with the fields that `$start->diff()` gives
+//! (`d` and `days` 7): php-date's `diff()` refuses a date in an identifier
+//! zone such as `Europe/Paris`.
 //!
 //! `testFailingSerialization` leaves out its array that holds a reference
-//! to itself, and the dump checks of its values. `testHashContext` is n/a
-//! (no `HashContext` object in php-value).
+//! to itself, and the dump checks of its values.
 //!
 //! Upstream: symfony/var-exporter Tests/VarExporterTest.php
 
 use std::sync::{Arc, LazyLock, Once, PoisonError, RwLock};
 
+use php_date::object::DateTime;
+use php_date::{DateDiff, DatePeriod, DateTimeImmutable, DateTimeZone, PeriodEnd};
 use php_value::bcmath::BcNumber;
 use php_value::constants::Registry as Constants;
+use php_value::date_interval::DateInterval;
+use php_value::hash_context::HashContext;
 use php_value::object::{ArrayIterator, ArrayObject, Closure, GenericObject, StdClass};
 use php_value::serialize::{Classes, Unserializer, serialize, unserialize};
 use php_value::spl::SplObjectStorage;
@@ -498,6 +501,32 @@ fn scalar_or_internal_case(name: &str) -> Option<(Value, bool)> {
             Value::Array(php_array![5 => true, 1 => true, 2 => true, 6 => true]),
             true,
         ),
+        "datetime" => {
+            let paris = DateTimeZone::new("Europe/Paris").ok()?;
+            let epoch = DateTimeImmutable::new("@0", None).ok()?;
+            let start = DateTimeImmutable::new("2009-10-11", Some(&paris)).ok()?;
+            // $start->diff(new \DateTimeImmutable('2009-10-18', $tz))
+            let interval = Value::new_object(DateDiff {
+                interval: DateInterval {
+                    d: 7,
+                    ..DateInterval::default()
+                },
+                days: 7,
+            });
+            let start = Value::new_object(start);
+            let period =
+                DatePeriod::from_values(&start, &interval, &PeriodEnd::Recurrences(4), 0)?.ok()?;
+            (
+                Value::Array(PhpArray::list([
+                    DateTime::object(epoch.clone()),
+                    Value::new_object(epoch),
+                    Value::new_object(paris),
+                    interval,
+                    Value::new_object(period),
+                ])),
+                false,
+            )
+        }
         "array-object" => {
             // $value = new ArrayObject(); $value[0] = 1;
             // $value->foo = new \ArrayObject(); $value[1] = $value;
@@ -715,6 +744,7 @@ fn more_user_case(name: &str) -> Option<(Value, bool)> {
 #[case::bool("bool")]
 #[case::simple_array("simple-array")]
 #[case::partially_indexed_array("partially-indexed-array")]
+#[case::datetime("datetime")]
 #[case::array_object("array-object")]
 #[case::array_iterator("array-iterator")]
 #[case::array_object_custom("array-object-custom")]
@@ -849,6 +879,26 @@ fn testFailingSerialization(#[case] name: &str) {
             if m.starts_with("Type \"") && m.ends_with("\" is not instantiable.")),
         "{error:?}"
     );
+}
+
+#[test]
+fn testHashContext() -> TestResult {
+    let value = HashContext::init("md5")?;
+    value.update(b"foo")?;
+
+    let exported = VarExporter::export(&Value::new_object(value.copy()?))?;
+    let copy = include_exported(format!("<?php return {exported};").as_bytes())
+        .map_err(|e| e.message)??;
+    let Value::Object(copy) = copy else {
+        return Err("an object".into());
+    };
+    let copy = copy.downcast_ref::<HashContext>().ok_or("a HashContext")?;
+
+    value.update(b"bar")?;
+    copy.update(b"bar")?;
+
+    assert_eq!(value.finalize()?, copy.finalize()?);
+    Ok(())
 }
 
 #[test]
