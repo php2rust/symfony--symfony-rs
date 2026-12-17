@@ -4967,6 +4967,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "symfony-emoji"
+version = "0.1.0"
+dependencies = [
+ "rstest",
+ "serde_json",
+]
+
+[[package]]
 name = "symfony-error-handler"
 version = "0.1.0"
 dependencies = [

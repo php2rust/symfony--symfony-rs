@@ -23,6 +23,7 @@ members = [
     "crates/clock",
     "crates/string",
     "crates/icu-transliterator",
+    "crates/emoji",
     "crates/console",
     "crates/console-dependency-injection",
     "crates/framework-bundle",

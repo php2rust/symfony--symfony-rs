@@ -19,6 +19,7 @@ symfony/deprecation-contracts	v3.7.1	f3202fa1b5097b0af062dc978b32ecf63404e31d	ht
 symfony/doctrine-bridge	v8.1.9	1ada49a9fd7484e39b6831472a62a2c3d61000dc	https://github.com/symfony/doctrine-bridge.git
 symfony/dom-crawler	v8.1.5	94f70e1b2e5b7b8f8618871fd9eaad3e39e9f03d	https://github.com/symfony/dom-crawler.git
 symfony/dotenv	v8.1.6	4ea87b35c75f7052309ec9735c0eb5c1fd7d2182	https://github.com/symfony/dotenv.git
+symfony/emoji	v8.1.0	a9dad533b2b90593938c4db76874f50820cbdca8	https://github.com/symfony/emoji.git
 symfony/error-handler	v8.1.10	84c6d73f990ae22dbd45625c056d7ff99ca6810d	https://github.com/symfony/error-handler.git
 symfony/event-dispatcher	v8.1.5	7458da64220376b2e0dc2d8451bf43382c1ad297	https://github.com/symfony/event-dispatcher.git
 symfony/event-dispatcher-contracts	v3.7.1	c7de7a00ffb67842132da02ea92988a39ccd9f4e	https://github.com/symfony/event-dispatcher-contracts.git

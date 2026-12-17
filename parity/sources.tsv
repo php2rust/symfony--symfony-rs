@@ -1403,6 +1403,8 @@ crates/dotenv/src/exception.rs	symfony/dotenv	Exception/VariableCircularReferenc
 crates/dotenv/tests/debug_command.rs	symfony/dotenv	Tests/Command/DebugCommandTest.php	4ea87b35c75f7052309ec9735c0eb5c1fd7d2182
 crates/dotenv/tests/dotenv_dump_command.rs	symfony/dotenv	Tests/Command/DotenvDumpCommandTest.php	4ea87b35c75f7052309ec9735c0eb5c1fd7d2182
 crates/dotenv/tests/dotenv_test.rs	symfony/dotenv	Tests/DotenvTest.php	4ea87b35c75f7052309ec9735c0eb5c1fd7d2182
+crates/emoji/src/emoji_transliterator.rs	symfony/emoji	EmojiTransliterator.php	a9dad533b2b90593938c4db76874f50820cbdca8
+crates/emoji/tests/emoji_transliterator_test.rs	symfony/emoji	Tests/EmojiTransliteratorTest.php	a9dad533b2b90593938c4db76874f50820cbdca8
 crates/error-handler/src/buffering_logger.rs	symfony/error-handler	BufferingLogger.php	84c6d73f990ae22dbd45625c056d7ff99ca6810d
 crates/error-handler/src/command/error_dump_command.rs	symfony/error-handler	Command/ErrorDumpCommand.php	84c6d73f990ae22dbd45625c056d7ff99ca6810d
 crates/error-handler/src/debug.rs	symfony/error-handler	Debug.php	84c6d73f990ae22dbd45625c056d7ff99ca6810d
@@ -2483,6 +2485,7 @@ crates/http-client/src/exception.rs	symfony/http-client	Exception/ServerExceptio
 crates/http-client/src/exception.rs	symfony/http-client	Exception/HttpExceptionTrait.php	f892301df77ac25613b19fc2450139c950d1368a
 crates/http-client/src/guzzle_http_handler.rs	symfony/http-client	GuzzleHttpHandler.php	f892301df77ac25613b19fc2450139c950d1368a
 crates/http-client/src/http_client.rs	symfony/http-client	HttpClient.php	f892301df77ac25613b19fc2450139c950d1368a
+crates/http-client/src/http_client_kernel.rs	symfony/http-kernel	HttpClientKernel.php	460658504e26a2794aa614b4fbe6cf9bac2076fe
 crates/http-client/src/http_client_trait.rs	symfony/http-client	HttpClientTrait.php	f892301df77ac25613b19fc2450139c950d1368a
 crates/http-client/src/http_options.rs	symfony/http-client	HttpOptions.php	f892301df77ac25613b19fc2450139c950d1368a
 crates/http-client/src/httplug_client.rs	symfony/http-client	HttplugClient.php	f892301df77ac25613b19fc2450139c950d1368a
@@ -2533,6 +2536,7 @@ crates/http-client/tests/generic_retry_strategy_test.rs	symfony/http-client	Test
 crates/http-client/tests/guzzle_http_handler_test.rs	symfony/http-client	Tests/GuzzleHttpHandlerTest.php	f892301df77ac25613b19fc2450139c950d1368a
 crates/http-client/tests/har_file_response_factory_test.rs	symfony/http-client	Tests/Test/HarFileResponseFactoryTest.php	f892301df77ac25613b19fc2450139c950d1368a
 crates/http-client/tests/http_client_data_collector_test.rs	symfony/http-client	Tests/DataCollector/HttpClientDataCollectorTest.php	f892301df77ac25613b19fc2450139c950d1368a
+crates/http-client/tests/http_client_kernel_test.rs	symfony/http-kernel	Tests/HttpClientKernelTest.php	460658504e26a2794aa614b4fbe6cf9bac2076fe
 crates/http-client/tests/http_client_pass_test.rs	symfony/http-client	Tests/DependencyInjection/HttpClientPassTest.php	f892301df77ac25613b19fc2450139c950d1368a
 crates/http-client/tests/http_client_test_case.rs	symfony/http-client-contracts	Test/HttpClientTestCase.php	35be0019e2c2c9fba80f9dc033290a5240f7b44f
 crates/http-client/tests/http_client_trait_test.rs	symfony/http-client	Tests/HttpClientTraitTest.php	f892301df77ac25613b19fc2450139c950d1368a
@@ -3019,6 +3023,7 @@ crates/http-kernel/tests/is_signature_valid_attribute_listener_test.rs	symfony/h
 crates/http-kernel/tests/is_signature_valid_attribute_listener_test.rs	symfony/http-kernel	Tests/Fixtures/IsSignatureValidAttributeMethodsController.php	460658504e26a2794aa614b4fbe6cf9bac2076fe
 crates/http-kernel/tests/kernel_test.rs	symfony/http-kernel	Tests/KernelTest.php	460658504e26a2794aa614b4fbe6cf9bac2076fe
 crates/http-kernel/tests/kernel_test.rs	symfony/http-kernel	Tests/Fixtures/KernelWithoutBundles.php	460658504e26a2794aa614b4fbe6cf9bac2076fe
+crates/http-kernel/tests/kernel_unserialize_trampoline_test.rs	symfony/http-kernel	Tests/KernelUnserializeTrampolineTest.php	460658504e26a2794aa614b4fbe6cf9bac2076fe
 crates/http-kernel/tests/locale_aware_listener_test.rs	symfony/http-kernel	Tests/EventListener/LocaleAwareListenerTest.php	460658504e26a2794aa614b4fbe6cf9bac2076fe
 crates/http-kernel/tests/locale_listener_test.rs	symfony/http-kernel	Tests/EventListener/LocaleListenerTest.php	460658504e26a2794aa614b4fbe6cf9bac2076fe
 crates/http-kernel/tests/logger_data_collector_test.rs	symfony/http-kernel	Tests/DataCollector/LoggerDataCollectorTest.php	460658504e26a2794aa614b4fbe6cf9bac2076fe

@@ -119,6 +119,7 @@
 #   scripts/record.sh translation-qt crates/translation/tests/data/qt.json
 #   scripts/record.sh string       crates/string/tests/data/{unicode,wordwrap,builtins,case,inflector,lazy,*_test}.*, crates/string/data/iconv_translit.tsv
 #   scripts/record.sh icu-transliterator crates/icu-transliterator/tests/data/oracle.json (ext-intl's Transliterator on the oracle's ICU 72.1)
+#   scripts/record.sh emoji        crates/emoji/data/*.tsv (symfony/emoji's maps) and crates/emoji/tests/data/oracle.json (EmojiTransliterator on ICU 72.1)
 #   scripts/record.sh css-selector crates/css-selector/tests/data/php.json
 #   scripts/record.sh options-resolver crates/options-resolver/tests/data/*.json
 #   scripts/record.sh finder       crates/finder/tests/data/{providers,php}.json
@@ -1133,6 +1134,37 @@ icu_transliterator() {
     python -c 'import json,sys; d = json.load(open(sys.argv[1], encoding="utf-8")); assert d["versions"]["icu"] == "72.1"' "$tmp"
     mv "$tmp" "$out"
     echo "Transliterator cases written to $out"
+}
+
+emoji() {
+    local out=crates/emoji/tests/data/oracle.json tmp
+    mkdir -p oracle/out crates/emoji/data crates/emoji/tests/data
+    tmp=$(mktemp -p oracle/out)
+    oracle -d memory_limit=-1 oracle/recorders/emoji_data.php > "$tmp"
+    python - "$tmp" crates/emoji/data <<'PY'
+import os, sys
+src, dest = sys.argv[1], sys.argv[2]
+for name in os.listdir(dest):
+    if name.endswith('.tsv'):
+        os.remove(os.path.join(dest, name))
+out = None
+with open(src, encoding='utf-8', newline='') as f:
+    for line in f:
+        if line.startswith('== '):
+            if out:
+                out.close()
+            out = open(os.path.join(dest, line[3:].rstrip('\n') + '.tsv'), 'w', encoding='utf-8', newline='')
+        else:
+            out.write(line)
+out.close()
+print(len([n for n in os.listdir(dest) if n.endswith('.tsv')]), 'emoji maps written to', dest)
+PY
+    rm -f "$tmp"
+    tmp=$(mktemp -p oracle/out)
+    oracle oracle/recorders/emoji_transliterator.php > "$tmp"
+    python -c 'import json,sys; d = json.load(open(sys.argv[1], encoding="utf-8")); assert d["versions"]["icu"] == "72.1"' "$tmp"
+    mv "$tmp" "$out"
+    echo "EmojiTransliterator cases written to $out"
 }
 
 string() {
@@ -2258,6 +2290,7 @@ case "${1:-}" in
     di-yaml-windows-file) di_yaml_windows_file ;;
     twig-trial) twig_trial ;;
     icu-transliterator) icu_transliterator ;;
+    emoji) emoji ;;
     all) routing; routing_route; routing_request_context; routing_url_generator; routing_url_matcher; routing_compiled_url_generator; multipart; request_vars; event_dispatcher; stopwatch; clock; intl_data; intl; yaml; dotenv; config; string; console; css_selector; options_resolver; finder; http_foundation; http_foundation_files; http_foundation_request; http_foundation_response; http_foundation_streamed_response; http_foundation_event_stream; http_foundation_streamed_json; http_foundation_binary_file; http_foundation_request_matchers; http_foundation_session; http_foundation_session_handlers; http_foundation_native_session; http_foundation_request_session; http_foundation_json_redirect; http_kernel_lifecycle; http_kernel_router_listener; http_kernel_welcome; http_kernel_argument_resolver; http_kernel_controller_resolver; http_kernel_container_controller_resolver; http_kernel_response_listener; runtime_fpm; routing_from_request; mime_fileinfo; password_hasher; expression_language; translation_xliff; translation_qt; config_cache; di_parameter_bag; di_env_var_processor; di_dumpers; di_yaml_windows_file; di_abstract_extension; di_kernel_bundle; http_kernel_bundle; di_create_service ;;
-    *) echo "usage: scripts/record.sh intl-data|intl|routing|routing-route|routing-request-context|routing-from-request|routing-url-generator|routing-url-matcher|routing-compiled-url-generator|routing-compiled-url-matcher|multipart|request-vars|second-app-w1|converter-fixture|di-trial|event-dispatcher|stopwatch|http-client-test-server|http-client-native-wrapper|http-client-user-stream|http-client-filter-ip|clock|cache|yaml|yaml-unreadable|dotenv|config|config-xml-utils|config-loaders|config-definition-loader|string|console|console-pcntl|css-selector|options-resolver|finder|http-foundation|http-foundation-files|http-foundation-request|http-foundation-response|http-foundation-streamed-response|http-foundation-event-stream|http-foundation-streamed-json|http-foundation-binary-file|http-foundation-request-matchers|http-foundation-session|http-foundation-session-handlers|http-foundation-native-session|http-foundation-request-session|http-foundation-json-redirect|http-kernel-lifecycle|http-kernel-router-listener|http-kernel-welcome|http-kernel-argument-resolver|http-kernel-controller-resolver|http-kernel-container-controller-resolver|http-kernel-response-listener|mime-fileinfo|mime-quoted-printable|mime-phrase|mime-serialize|mime-strip-tags|password-hasher|expression-language|http-foundation-releases|translation-xliff|translation-qt|config-cache|twig-trial|di-parameter-bag|di-env-var-processor|di-dumpers|di-abstract-extension|di-kernel-bundle|http-kernel-bundle|di-create-service|di-yaml-windows-file|all" >&2; exit 2 ;;
+    *) echo "usage: scripts/record.sh intl-data|intl|routing|routing-route|routing-request-context|routing-from-request|routing-url-generator|routing-url-matcher|routing-compiled-url-generator|routing-compiled-url-matcher|multipart|request-vars|second-app-w1|converter-fixture|di-trial|event-dispatcher|stopwatch|http-client-test-server|http-client-native-wrapper|http-client-user-stream|http-client-filter-ip|clock|cache|yaml|yaml-unreadable|dotenv|config|config-xml-utils|config-loaders|config-definition-loader|string|console|console-pcntl|css-selector|options-resolver|finder|http-foundation|http-foundation-files|http-foundation-request|http-foundation-response|http-foundation-streamed-response|http-foundation-event-stream|http-foundation-streamed-json|http-foundation-binary-file|http-foundation-request-matchers|http-foundation-session|http-foundation-session-handlers|http-foundation-native-session|http-foundation-request-session|http-foundation-json-redirect|http-kernel-lifecycle|http-kernel-router-listener|http-kernel-welcome|http-kernel-argument-resolver|http-kernel-controller-resolver|http-kernel-container-controller-resolver|http-kernel-response-listener|mime-fileinfo|mime-quoted-printable|mime-phrase|mime-serialize|mime-strip-tags|password-hasher|expression-language|http-foundation-releases|translation-xliff|translation-qt|config-cache|twig-trial|di-parameter-bag|di-env-var-processor|di-dumpers|di-abstract-extension|di-kernel-bundle|http-kernel-bundle|di-create-service|di-yaml-windows-file|emoji|all" >&2; exit 2 ;;
 esac
