@@ -263,8 +263,12 @@ impl Error {
     pub fn unsupported_scheme(dsn: &Dsn, name: Option<&str>, supported: &[&str]) -> Self {
         let scheme = dsn.get_scheme();
         let provider = scheme.split_once('+').map_or(scheme, |(p, _)| p);
-        if let Some(package) = bridge_package(provider) {
-            // no bridge is ported: its class never exists
+        // `class_exists($package['class'])`: a bridge's factory throws with
+        // its own name, so its class exists; the bridge of another name is
+        // not known to be installed.
+        if let Some(package) = bridge_package(provider)
+            && name != Some(provider)
+        {
             return Self::new(
                 Class::UnsupportedScheme,
                 format!(

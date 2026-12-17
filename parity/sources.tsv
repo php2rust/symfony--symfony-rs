@@ -3410,8 +3410,10 @@ crates/mailer/src/mailer.rs	symfony/mailer	MailerInterface.php	8783380ecdafa23d3
 crates/mailer/src/messenger/message_handler.rs	symfony/mailer	Messenger/MessageHandler.php	8783380ecdafa23d36fc90c5873fd44b635c6e10
 crates/mailer/src/messenger/send_email_message.rs	symfony/mailer	Messenger/SendEmailMessage.php	8783380ecdafa23d36fc90c5873fd44b635c6e10
 crates/mailer/src/sent_message.rs	symfony/mailer	SentMessage.php	8783380ecdafa23d36fc90c5873fd44b635c6e10
+crates/mailer/src/test/abstract_transport_factory_test_case.rs	symfony/mailer	Test/AbstractTransportFactoryTestCase.php	8783380ecdafa23d36fc90c5873fd44b635c6e10
 crates/mailer/src/test/constraint/email_count.rs	symfony/mailer	Test/Constraint/EmailCount.php	8783380ecdafa23d36fc90c5873fd44b635c6e10
 crates/mailer/src/test/constraint/email_is_queued.rs	symfony/mailer	Test/Constraint/EmailIsQueued.php	8783380ecdafa23d36fc90c5873fd44b635c6e10
+crates/mailer/src/test/incomplete_dsn_test_trait.rs	symfony/mailer	Test/IncompleteDsnTestTrait.php	8783380ecdafa23d36fc90c5873fd44b635c6e10
 crates/mailer/src/transport/abstract_api_transport.rs	symfony/mailer	Transport/AbstractApiTransport.php	8783380ecdafa23d36fc90c5873fd44b635c6e10
 crates/mailer/src/transport/abstract_http_transport.rs	symfony/mailer	Transport/AbstractHttpTransport.php	8783380ecdafa23d36fc90c5873fd44b635c6e10
 crates/mailer/src/transport/abstract_transport.rs	symfony/mailer	Transport/AbstractTransport.php	8783380ecdafa23d36fc90c5873fd44b635c6e10
@@ -4050,6 +4052,10 @@ crates/password-hasher/tests/sodium_password_hasher.rs	symfony/password-hasher	T
 crates/password-hasher/tests/user_password_hasher.rs	symfony/password-hasher	Tests/Hasher/UserPasswordHasherTest.php	6934d16beaa4677f2c4584229fff1b51099dd7af
 crates/password-hasher/tests/user_password_hasher.rs	symfony/password-hasher	Tests/Fixtures/TestLegacyPasswordAuthenticatedUser.php	6934d16beaa4677f2c4584229fff1b51099dd7af
 crates/password-hasher/tests/user_password_hasher.rs	symfony/password-hasher	Tests/Fixtures/TestPasswordAuthenticatedUser.php	6934d16beaa4677f2c4584229fff1b51099dd7af
+crates/postal-mailer/src/transport/postal_api_transport.rs	symfony/postal-mailer	Transport/PostalApiTransport.php	3bd14de57ab32b068e302a41d6b108a83e6b2246
+crates/postal-mailer/src/transport/postal_transport_factory.rs	symfony/postal-mailer	Transport/PostalTransportFactory.php	3bd14de57ab32b068e302a41d6b108a83e6b2246
+crates/postal-mailer/tests/transport/postal_api_transport_test.rs	symfony/postal-mailer	Tests/Transport/PostalApiTransportTest.php	3bd14de57ab32b068e302a41d6b108a83e6b2246
+crates/postal-mailer/tests/transport/postal_transport_factory_test.rs	symfony/postal-mailer	Tests/Transport/PostalTransportFactoryTest.php	3bd14de57ab32b068e302a41d6b108a83e6b2246
 crates/process/src/exception.rs	symfony/process	Exception/ExceptionInterface.php	08aa69fa0998bb65a089f9e148a2c0f8b391398e
 crates/process/src/exception.rs	symfony/process	Exception/InvalidArgumentException.php	08aa69fa0998bb65a089f9e148a2c0f8b391398e
 crates/process/src/exception.rs	symfony/process	Exception/LogicException.php	08aa69fa0998bb65a089f9e148a2c0f8b391398e

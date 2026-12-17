@@ -47,6 +47,7 @@ included, with 0 failed and 3 ignored (December 8, 2026, after
 | [`symfony-runtime`](crates/runtime/README.md) | `symfony/runtime` | GenericRuntime, SymfonyRuntime (options, `.env`, `--env`/`--no-debug`, argument resolvers), HttpKernelRunner, ResponseRunner, ClosureRunner, FrankenPhpWorkerRunner; the Axum adapter serving a ported kernel as nginx and PHP-FPM serve a front controller |
 | [`symfony-ldap`](crates/ldap/README.md) | `symfony/ldap` | `Ldap`, `Entry`, the ext-ldap adapter (connection with StartTLS and SASL binds, paged queries, collections, the entry manager and its update operations), `ldap_escape()`, and with feature `security` `LdapUser`, `LdapUserProvider`, `LdapAuthenticator`, `LdapBadge`, `CheckLdapCredentialsListener` and the role fetchers; its own LDAPv3 client |
 | [`symfony-mailer`](crates/mailer/README.md) | `symfony/mailer` | Envelopes, sent messages, the events and listeners, the null, round-robin, failover, routing, SMTP/ESMTP (TLS, STARTTLS, authenticators), sendmail and native transports, DSNs, `Transport::fromString()`, `Mailer` (message bus with feature `messenger`) |
+| [`symfony-postal-mailer`](crates/postal-mailer/README.md) | `symfony/postal-mailer` | The Postal API transport of symfony/mailer (`PostalApiTransport`, `PostalTransportFactory`) |
 | [`symfony-mime`](crates/mime/README.md) | `symfony/mime` | MimeTypes and its guessers (the `file` command, and finfo on a pure-Rust libmagic); encoders, headers, parts, `Message` and `Email` |
 | [`symfony-object-mapper`](crates/object-mapper/README.md) | `symfony/object-mapper` | Object to object mapping with `#[Map]` (targets, sources, conditions, transforms, class maps, lazy nested objects), the conditions, `MapCollection`, `ReverseMappingPass` (feature `dependency-injection`), and the small PHP class runtime the mapped objects live in |
 | [`symfony-process`](crates/process/README.md) | `symfony/process` | Child processes: `Process` (array and shell command lines, run/start/wait, callbacks, incremental output and iterators, inputs and `InputStream`, timeouts, signals, TTY/PTY, environment), `ExecutableFinder`, `PhpExecutableFinder`, the Messenger `RunProcessMessage` handler and the exceptions |
@@ -314,6 +315,7 @@ percentage; later changes are authoritative in `parity/`):
 | symfony/object-mapper | 109 | 109 | 0 | 0 |
 | symfony/options-resolver | 234 | 234 | 0 | 0 |
 | symfony/password-hasher | 87 | 87 | 0 | 0 |
+| symfony/postal-mailer | 7 | 7 | 0 | 0 |
 | symfony/process | 168 | 156 | 12 | 0 |
 | symfony/property-access | 227 | 217 | 10 | 0 |
 | symfony/property-info | 143 | 139 | 0 | 4 |
@@ -347,7 +349,7 @@ percentage; later changes are authoritative in `parity/`):
 | symfony/webhook | 12 | 12 | 0 | 0 |
 | symfony/workflow | 161 | 161 | 0 | 0 |
 | symfony/yaml | 342 | 341 | 1 | 0 |
-| **Total** | **25,418** | **24,359** | **796** | **263** |
+| **Total** | **25,425** | **24,366** | **796** | **263** |
 
 The packages that moved to their own php2rust repositories keep their test
 manifests there. Snapshot of those manifests, December 10, 2026 (each

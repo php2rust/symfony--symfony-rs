@@ -32,10 +32,10 @@ MailerInterface.php	MailerInterface	7	ported	crates/mailer/src/mailer.rs
 Messenger/MessageHandler.php	MessageHandler	14	ported	crates/mailer/src/messenger/message_handler.rs
 Messenger/SendEmailMessage.php	SendEmailMessage	19	ported	crates/mailer/src/messenger/send_email_message.rs
 SentMessage.php	SentMessage	64	ported	crates/mailer/src/sent_message.rs
-Test/AbstractTransportFactoryTestCase.php	AbstractTransportFactoryTestCase	41	pending	
+Test/AbstractTransportFactoryTestCase.php	AbstractTransportFactoryTestCase	41	ported	crates/mailer/src/test/abstract_transport_factory_test_case.rs
 Test/Constraint/EmailCount.php	EmailCount	37	ported	crates/mailer/src/test/constraint/email_count.rs
 Test/Constraint/EmailIsQueued.php	EmailIsQueued	18	ported	crates/mailer/src/test/constraint/email_is_queued.rs
-Test/IncompleteDsnTestTrait.php	IncompleteDsnTestTrait	15	pending	
+Test/IncompleteDsnTestTrait.php	IncompleteDsnTestTrait	15	ported	crates/mailer/src/test/incomplete_dsn_test_trait.rs
 Transport.php	Transport	156	ported	crates/mailer/src/transport_factory.rs
 Transport/AbstractApiTransport.php	AbstractApiTransport	30	ported	crates/mailer/src/transport/abstract_api_transport.rs
 Transport/AbstractHttpTransport.php	AbstractHttpTransport	47	ported	crates/mailer/src/transport/abstract_http_transport.rs

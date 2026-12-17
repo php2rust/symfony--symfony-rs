@@ -1,0 +1,8 @@
+# symfony/postal-mailer at 3bd14de57ab32b068e302a41d6b108a83e6b2246: upstream test	method	status	rust test
+Tests/Transport/PostalApiTransportTest.php	PostalApiTransportTest::testSend	ported	crates/postal-mailer/tests/transport/postal_api_transport_test.rs::testSend
+Tests/Transport/PostalApiTransportTest.php	PostalApiTransportTest::testSendThrowsForErrorResponse	ported	crates/postal-mailer/tests/transport/postal_api_transport_test.rs::testSendThrowsForErrorResponse
+Tests/Transport/PostalApiTransportTest.php	PostalApiTransportTest::testToString	ported	crates/postal-mailer/tests/transport/postal_api_transport_test.rs::testToString
+Tests/Transport/PostalTransportFactoryTest.php	PostalTransportFactoryTest::testCreate	ported	crates/postal-mailer/tests/transport/postal_transport_factory_test.rs::testCreate
+Tests/Transport/PostalTransportFactoryTest.php	PostalTransportFactoryTest::testIncompleteDsnException	ported	crates/postal-mailer/tests/transport/postal_transport_factory_test.rs::testIncompleteDsnException
+Tests/Transport/PostalTransportFactoryTest.php	PostalTransportFactoryTest::testSupports	ported	crates/postal-mailer/tests/transport/postal_transport_factory_test.rs::testSupports
+Tests/Transport/PostalTransportFactoryTest.php	PostalTransportFactoryTest::testUnsupportedSchemeException	ported	crates/postal-mailer/tests/transport/postal_transport_factory_test.rs::testUnsupportedSchemeException

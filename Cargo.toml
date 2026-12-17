@@ -25,6 +25,7 @@ members = [
     "crates/doctrine-messenger",
     "crates/redis-messenger",
     "crates/mailer",
+    "crates/postal-mailer",
     "crates/notifier",
     "crates/clock",
     "crates/string",
