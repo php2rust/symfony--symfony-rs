@@ -5897,7 +5897,7 @@ dependencies = [
 name = "symfony-web-profiler-bundle"
 version = "0.1.0"
 dependencies = [
- "getrandom 0.4.3",
+ "getrandom 0.4.4",
  "php2rust-regex",
  "php2rust-twig",
  "php2rust-value",
