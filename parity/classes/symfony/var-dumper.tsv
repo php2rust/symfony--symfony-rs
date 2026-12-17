@@ -60,17 +60,17 @@ Command/Descriptor/HtmlDescriptor.php	HtmlDescriptor	92	pending
 Command/ServerDumpCommand.php	ServerDumpCommand	78	pending	
 Dumper/AbstractDumper.php	AbstractDumper	141	ported	crates/var-dumper/src/dumper/abstract_dumper.rs
 Dumper/CliDumper.php	CliDumper	516	ported	crates/var-dumper/src/dumper/cli_dumper.rs
-Dumper/ContextProvider/CliContextProvider.php	CliContextProvider	14	pending	
-Dumper/ContextProvider/ContextProviderInterface.php	ContextProviderInterface	5	pending	
-Dumper/ContextProvider/RequestContextProvider.php	RequestContextProvider	28	pending	
-Dumper/ContextProvider/SourceContextProvider.php	SourceContextProvider	85	pending	
-Dumper/ContextualizedDumper.php	ContextualizedDumper	19	pending	
+Dumper/ContextProvider/CliContextProvider.php	CliContextProvider	14	ported	crates/var-dumper/src/dumper/context_provider/cli_context_provider.rs
+Dumper/ContextProvider/ContextProviderInterface.php	ContextProviderInterface	5	ported	crates/var-dumper/src/dumper/context_provider/mod.rs
+Dumper/ContextProvider/RequestContextProvider.php	RequestContextProvider	28	ported	crates/http-kernel/src/request_context_provider.rs
+Dumper/ContextProvider/SourceContextProvider.php	SourceContextProvider	85	ported	crates/var-dumper/src/dumper/context_provider/source_context_provider.rs
+Dumper/ContextualizedDumper.php	ContextualizedDumper	19	ported	crates/var-dumper/src/dumper/contextualized_dumper.rs
 Dumper/DataDumperInterface.php	DataDumperInterface	6	pending	
 Dumper/HtmlDumper.php	HtmlDumper	935	ported	crates/var-dumper/src/dumper/html_dumper.rs
-Dumper/ServerDumper.php	ServerDumper	26	pending	
+Dumper/ServerDumper.php	ServerDumper	26	ported	crates/var-dumper/src/dumper/server_dumper.rs
 Exception/ThrowingCasterException.php	ThrowingCasterException	8	ported	crates/var-dumper/src/exception/throwing_caster_exception.rs
 Resources/functions/dump.php	-	43	ported	crates/var-dumper/src/functions.rs
-Server/Connection.php	Connection	60	pending	
-Server/DumpServer.php	DumpServer	69	pending	
+Server/Connection.php	Connection	60	ported	crates/var-dumper/src/server/connection.rs
+Server/DumpServer.php	DumpServer	69	ported	crates/var-dumper/src/server/dump_server.rs
 Test/VarDumperTestTrait.php	VarDumperTestTrait	55	ported	crates/var-dumper/src/test/var_dumper_test_trait.rs
 VarDumper.php	VarDumper	87	ported	crates/var-dumper/src/var_dumper.rs

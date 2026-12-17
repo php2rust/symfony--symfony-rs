@@ -12,6 +12,8 @@
 mod caster_test;
 mod cli_dumper_test;
 mod common;
+mod connection_test;
+mod contextualized_dumper_test;
 mod data_test;
 mod date_caster_test;
 mod dom_caster_test;
@@ -21,6 +23,7 @@ mod functions_test;
 mod html_dumper_test;
 mod intl_caster_test;
 mod reflection_caster_test;
+mod server_dumper_test;
 mod spl_caster_test;
 mod stub_caster_test;
 mod stub_test;
