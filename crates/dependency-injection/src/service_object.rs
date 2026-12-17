@@ -50,7 +50,8 @@ pub struct ServiceObject {
     interfaces: Vec<String>,
     methods: Vec<(String, Option<Method>)>,
     properties: Mutex<PhpArray>,
-    lazy: Option<Mutex<Lazy>>,
+    /// `None` for an object that is not lazy.
+    lazy: Mutex<Option<Lazy>>,
 }
 
 impl fmt::Debug for ServiceObject {
@@ -79,7 +80,7 @@ impl ServiceObject {
             interfaces: Vec::new(),
             methods: Vec::new(),
             properties: Mutex::new(PhpArray::new()),
-            lazy: None,
+            lazy: Mutex::new(None),
         }
     }
 
@@ -113,16 +114,33 @@ impl ServiceObject {
             interfaces,
             methods: methods.into_iter().map(|m| (m, None)).collect(),
             properties: Mutex::new(PhpArray::new()),
-            lazy: Some(Mutex::new(Lazy::Uninitialized(Box::new(initializer)))),
+            lazy: Mutex::new(Some(Lazy::Uninitialized(Box::new(initializer)))),
         }
     }
 
     /// The real instance of an initialized lazy proxy.
     fn initialized(&self) -> Option<Value> {
-        match &*lock(self.lazy.as_ref()?) {
-            Lazy::Initialized(real) => Some(real.clone()),
+        match &*lock(&self.lazy) {
+            Some(Lazy::Initialized(real)) => Some(real.clone()),
             _ => None,
         }
+    }
+
+    /// Whether this is a lazy object, initialized or not.
+    pub fn is_lazy_object(&self) -> bool {
+        lock(&self.lazy).is_some()
+    }
+
+    /// `ReflectionClass::resetAsLazyProxy()`: the object becomes an
+    /// uninitialized lazy proxy of the object `initializer` creates on
+    /// first use. Its properties are dropped; its class, interfaces and
+    /// methods stay.
+    pub fn reset_as_lazy_proxy(
+        &self,
+        initializer: impl FnOnce() -> Result<Value> + Send + 'static,
+    ) {
+        *lock(&self.properties) = PhpArray::new();
+        *lock(&self.lazy) = Some(Lazy::Uninitialized(Box::new(initializer)));
     }
 
     /// Declares an implemented interface (or parent class).
@@ -190,6 +208,25 @@ impl ServiceObject {
         lock(&self.properties).insert(php_value::Key::from_bytes(name.as_bytes()), value);
     }
 
+    /// `$object->$name` as PHP reads it: a lazy object is initialized
+    /// first.
+    pub fn read_property(&self, name: &str) -> Result<Option<Value>> {
+        if let Some(real) = self.instance() {
+            real?;
+        }
+        Ok(self.property(name))
+    }
+
+    /// `$object->$name = $value` as PHP writes it: a lazy object is
+    /// initialized first.
+    pub fn write_property(&self, name: &str, value: Value) -> Result<()> {
+        if let Some(real) = self.instance() {
+            real?;
+        }
+        self.set_property(name, value);
+        Ok(())
+    }
+
     /// `method_exists($object, $name)` (case-insensitive, as PHP).
     pub fn method_exists(&self, name: &str) -> bool {
         self.methods
@@ -199,26 +236,32 @@ impl ServiceObject {
 
     /// Whether this is a lazy proxy whose instance is not created yet.
     pub fn is_uninitialized_lazy_object(&self) -> bool {
-        self.lazy
+        lock(&self.lazy)
             .as_ref()
-            .is_some_and(|l| !matches!(&*lock(l), Lazy::Initialized(_)))
+            .is_some_and(|l| !matches!(l, Lazy::Initialized(_)))
     }
 
-    /// The real instance of a lazy proxy, created on first use.
-    fn instance(&self, lazy: &Mutex<Lazy>) -> Result<Value> {
-        let state = std::mem::replace(&mut *lock(lazy), Lazy::Initializing);
-        match state {
+    /// Sets the state of a lazy object.
+    fn set_lazy(&self, state: Lazy) {
+        *lock(&self.lazy) = Some(state);
+    }
+
+    /// The real instance of a lazy proxy, created on first use; `None`
+    /// for an object that is not lazy.
+    fn instance(&self) -> Option<Result<Value>> {
+        let state = std::mem::replace(lock(&self.lazy).as_mut()?, Lazy::Initializing);
+        Some(match state {
             Lazy::Initialized(real) => {
-                *lock(lazy) = Lazy::Initialized(real.clone());
+                self.set_lazy(Lazy::Initialized(real.clone()));
                 Ok(real)
             }
             Lazy::Uninitialized(initializer) => match initializer() {
                 Ok(real) => {
-                    *lock(lazy) = Lazy::Initialized(real.clone());
+                    self.set_lazy(Lazy::Initialized(real.clone()));
                     Ok(real)
                 }
                 Err(e) => {
-                    *lock(lazy) = Lazy::Initializing;
+                    self.set_lazy(Lazy::Initializing);
                     Err(e)
                 }
             },
@@ -229,16 +272,18 @@ impl ServiceObject {
                     self.class
                 ),
             )),
-        }
+        })
     }
 
     /// `$object->$name(...$args)`.
     pub fn call(&self, name: &str, args: &[Value]) -> Result<Value> {
-        if let Some(lazy) = &self.lazy {
+        if self.is_lazy_object() {
             if !self.method_exists(name) {
                 return Err(undefined_method(&self.class, name));
             }
-            return call_method(&self.instance(lazy)?, name, args);
+            if let Some(real) = self.instance() {
+                return call_method(&real?, name, args);
+            }
         }
         match self
             .methods
@@ -361,19 +406,19 @@ pub fn is_uninitialized_lazy_object(value: &Value) -> bool {
 /// instance, as PHP 8.4 clones a lazy proxy. `None` for another value.
 pub fn clone_object(value: &Value) -> Option<Result<Value>> {
     let service = downcast::<ServiceObject>(value)?;
-    let Some(lazy) = &service.lazy else {
-        return Some(Ok(ServiceObject {
-            class: service.class.clone(),
-            interfaces: service.interfaces.clone(),
-            methods: service.methods.clone(),
-            properties: Mutex::new(lock(&service.properties).clone()),
-            lazy: None,
+    let real = match service.instance() {
+        None => {
+            return Some(Ok(ServiceObject {
+                class: service.class.clone(),
+                interfaces: service.interfaces.clone(),
+                methods: service.methods.clone(),
+                properties: Mutex::new(lock(&service.properties).clone()),
+                lazy: Mutex::new(None),
+            }
+            .into_value()));
         }
-        .into_value()));
-    };
-    let real = match service.instance(lazy) {
-        Ok(real) => real,
-        Err(e) => return Some(Err(e)),
+        Some(Ok(real)) => real,
+        Some(Err(e)) => return Some(Err(e)),
     };
     let real = match clone_object(&real) {
         Some(Ok(real)) => real,
@@ -385,7 +430,7 @@ pub fn clone_object(value: &Value) -> Option<Result<Value>> {
         interfaces: service.interfaces.clone(),
         methods: service.methods.clone(),
         properties: Mutex::new(PhpArray::new()),
-        lazy: Some(Mutex::new(Lazy::Initialized(real))),
+        lazy: Mutex::new(Some(Lazy::Initialized(real))),
     }
     .into_value()))
 }
@@ -393,11 +438,35 @@ pub fn clone_object(value: &Value) -> Option<Result<Value>> {
 /// `ReflectionClass::initializeLazyObject()`: the real instance of a lazy
 /// proxy, created now if it is not yet; any other value is itself.
 pub fn initialize_lazy_object(value: &Value) -> Result<Value> {
-    match downcast::<ServiceObject>(value) {
-        Some(service) => match &service.lazy {
-            Some(lazy) => service.instance(lazy),
-            None => Ok(value.clone()),
-        },
+    match downcast::<ServiceObject>(value).and_then(ServiceObject::instance) {
+        Some(real) => real,
         None => Ok(value.clone()),
+    }
+}
+
+/// Whether `value` is a lazy object, initialized or not.
+pub fn is_lazy_object(value: &Value) -> bool {
+    downcast::<ServiceObject>(value).is_some_and(ServiceObject::is_lazy_object)
+}
+
+/// `ReflectionClass::resetAsLazyProxy($value, $initializer)`
+/// ([`ServiceObject::reset_as_lazy_proxy`]). Only a [`ServiceObject`] can
+/// be made lazy: any other value is an `Error`.
+pub fn reset_as_lazy_proxy(
+    value: &Value,
+    initializer: impl FnOnce() -> Result<Value> + Send + 'static,
+) -> Result<()> {
+    match downcast::<ServiceObject>(value) {
+        Some(service) => {
+            service.reset_as_lazy_proxy(initializer);
+            Ok(())
+        }
+        None => Err(Error::new(
+            ErrorKind::Other("Error".to_owned()),
+            format!(
+                "An object of type {} cannot be made lazy",
+                value.debug_type()
+            ),
+        )),
     }
 }

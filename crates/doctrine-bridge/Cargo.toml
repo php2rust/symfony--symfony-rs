@@ -73,6 +73,8 @@ symfony-security-core = { path = "../security-core" }
 symfony-expression-language = { path = "../expression-language" }
 # DoctrineLoaderTest::testFieldMappingsConfiguration: addXmlMappings().
 symfony-validator = { path = "../validator", features = ["property-info", "xml"] }
+# ManagerRegistryTest: its containers, compiled by the DI emitter.
+doctrine-bridge-containers-fixture = { path = "../../fixtures/doctrine-bridge-containers" }
 
 [lints]
 workspace = true
