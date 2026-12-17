@@ -3,8 +3,9 @@
 //! An exception is an `ExceptionObject` created where upstream's helper
 //! creates it, with the trace PHP records (the test method, then
 //! PHPUnit's frames); its frames' excerpts are read from `upstream/`'s
-//! test file, as upstream reads its own file. The two Twig tests stay
-//! pending. [`traces_match_php`] checks the trace, frame and arguments
+//! test file, as upstream reads its own file. The Twig fixture template
+//! is a Rust object with the PHP methods the caster calls.
+//! [`traces_match_php`] checks the trace, frame and arguments
 //! casters against dumps recorded from PHP
 //! (`oracle/recorders/var_dumper_traces.php`).
 //!
@@ -901,5 +902,239 @@ fn testFlattenException() {
 ]"#,
         &Value::Array(PhpArray::list(vec![Value::new_object(f)])),
         Caster::EXCLUDE_VERBOSE,
+    );
+}
+
+const TWIG_TEMPLATE: &str = "__TwigTemplate_VarDumperFixture_u75a09";
+
+/// `upstream/`'s `Tests/Fixtures/Twig.php`, the file of the fixture
+/// template classes.
+fn twig_fixture_file() -> Vec<u8> {
+    Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../upstream/symfony/var-dumper/Tests/Fixtures/Twig.php")
+        .canonicalize()
+        .ok()
+        .and_then(|p| p.to_str().map(|p| p.as_bytes().to_vec()))
+        .unwrap_or_default()
+}
+
+/// `new Twig\Source($code, $name, $path)`.
+#[derive(Debug)]
+struct TwigSource {
+    code: &'static str,
+    name: &'static str,
+    path: Vec<u8>,
+}
+
+impl PhpObject for TwigSource {
+    fn class(&self) -> &'static str {
+        "Twig\\Source"
+    }
+
+    fn properties(&self) -> PhpArray {
+        PhpArray::new()
+    }
+
+    fn call_method(&self, name: &str, _arguments: &[Value]) -> Option<Result<Value, Thrown>> {
+        Some(Ok(match name.to_ascii_lowercase().as_str() {
+            "getcode" => Value::from(self.code),
+            "getname" => Value::from(self.name),
+            "getpath" => Value::String(PhpString::from(self.path.as_slice())),
+            _ => return None,
+        }))
+    }
+}
+
+/// `class __TwigTemplate_VarDumperFixture_u75a09 extends
+/// AbstractTwigTemplate` (`Fixtures/Twig.php`), whose source is in its
+/// `$path`, else in `Twig.php`.
+#[derive(Debug)]
+struct FixtureTemplate {
+    path: Option<Vec<u8>>,
+}
+
+impl PhpObject for FixtureTemplate {
+    fn class(&self) -> &'static str {
+        TWIG_TEMPLATE
+    }
+
+    fn properties(&self) -> PhpArray {
+        let mut a = PhpArray::new();
+        a.insert(Key::from_bytes(b"\0*\0parent"), Value::Bool(false));
+        a.insert(
+            Key::from_bytes(b"\0*\0blocks"),
+            Value::Array(PhpArray::new()),
+        );
+        a.insert(
+            Key::from_bytes(format!("\0{TWIG_TEMPLATE}\0path").as_bytes()),
+            self.path.as_ref().map_or(Value::Null, |p| {
+                Value::String(PhpString::from(p.as_slice()))
+            }),
+        );
+        a
+    }
+
+    fn instance_of(&self, class: &str) -> bool {
+        ["Twig\\Template", "AbstractTwigTemplate", TWIG_TEMPLATE]
+            .iter()
+            .any(|c| class.trim_start_matches('\\').eq_ignore_ascii_case(c))
+    }
+
+    fn call_method(&self, name: &str, _arguments: &[Value]) -> Option<Result<Value, Thrown>> {
+        Some(Ok(match name.to_ascii_lowercase().as_str() {
+            "gettemplatename" => Value::from("foo.twig"),
+            "getdebuginfo" => {
+                let mut info = PhpArray::new();
+                info.insert(33, Value::Int(1));
+                info.insert(34, Value::Int(2));
+                Value::Array(info)
+            }
+            "getsourcecontext" => Value::new_object(TwigSource {
+                code: "   foo bar\n     twig source\n\n",
+                name: "foo.twig",
+                path: self.path.clone().unwrap_or_else(twig_fixture_file),
+            }),
+            _ => return None,
+        }))
+    }
+}
+
+#[test]
+fn testFrameWithTwig() {
+    let Some(test_file) = upstream_test_file("testFrameWithTwig") else {
+        return;
+    };
+    let twig = Value::String(PhpString::from(twig_fixture_file()));
+    reflection::register_twig_template(TWIG_TEMPLATE, || {
+        php_value::value::new_object(FixtureTemplate { path: None })
+    });
+
+    let f = Value::Array(PhpArray::list(vec![
+        frame_stub::new(
+            frame(&[
+                ("file", twig.clone()),
+                ("line", Value::Int(33)),
+                ("class", Value::from(TWIG_TEMPLATE)),
+            ]),
+            true,
+            false,
+        )
+        .to_value(),
+        frame_stub::new(
+            frame(&[
+                ("file", twig),
+                ("line", Value::Int(34)),
+                ("class", Value::from(TWIG_TEMPLATE)),
+                (
+                    "object",
+                    Value::new_object(FixtureTemplate {
+                        path: Some(test_file),
+                    }),
+                ),
+            ]),
+            true,
+            false,
+        )
+        .to_value(),
+    ]));
+
+    assert_dump_matches_format(
+        r#"array:2 [
+  0 => {
+    class: "__TwigTemplate_VarDumperFixture_u75a09"
+    src: {
+      %sTwig.php:1 {
+        ›%s
+        › foo bar
+        ›   twig source
+      }
+    }
+  }
+  1 => {
+    class: "__TwigTemplate_VarDumperFixture_u75a09"
+    object: __TwigTemplate_VarDumperFixture_u75a09 {
+    %A
+    }
+    src: {
+      %sExceptionCasterTest.php:2 {
+        › foo bar
+        ›   twig source
+        ›%s
+      }
+    }
+  }
+]"#,
+        &f,
+        0,
+    );
+}
+
+#[test]
+fn testShouldReturnTraceForConcreteTwigWithError() {
+    let Some(test_file) = upstream_test_file("testShouldReturnTraceForConcreteTwigWithError")
+    else {
+        return;
+    };
+    let twig = Value::String(PhpString::from(twig_fixture_file()));
+    reflection::register_function(
+        Some("AbstractTwigTemplate"),
+        "provideError",
+        FunctionInfo::new(MethodInfo::new("provideError")),
+    );
+    // `(new __TwigTemplate_VarDumperFixture_u75a09(null, __FILE__))
+    // ->provideError()`: `getTrace()` of the exception `createError()`
+    // creates
+    let trace = PhpArray::list(vec![
+        Value::Array(frame(&[
+            ("file", twig),
+            ("line", Value::Int(12)),
+            ("function", Value::from("createError")),
+            ("class", Value::from("AbstractTwigTemplate")),
+            ("type", Value::from("->")),
+            ("args", Value::Array(PhpArray::new())),
+        ])),
+        Value::Array(frame(&[
+            ("file", Value::String(PhpString::from(test_file))),
+            ("line", Value::Int(241)),
+            ("function", Value::from("provideError")),
+            ("class", Value::from("AbstractTwigTemplate")),
+            ("type", Value::from("->")),
+            ("args", Value::Array(PhpArray::new())),
+        ])),
+        Value::Array(frame(&[
+            (
+                "file",
+                Value::from("/vendor/phpunit/phpunit/src/Framework/TestCase.php"),
+            ),
+            ("line", Value::Int(1)),
+            (
+                "function",
+                Value::from("testShouldReturnTraceForConcreteTwigWithError"),
+            ),
+            ("class", Value::from(TEST_CLASS)),
+            ("type", Value::from("->")),
+            ("args", Value::Array(PhpArray::new())),
+        ])),
+    ]);
+    let mut properties = PhpArray::new();
+    properties.insert(
+        "trace",
+        trace_stub::new(trace, TraceOptions::default()).to_value(),
+    );
+    let wrapper = php_value::object::StdClass::object(properties);
+
+    assert_dump_matches_format(
+        r#"{
+  +"trace": {
+    %sTwig.php:%d {
+      AbstractTwigTemplate->provideError()
+      › {
+      ›     return $this->createError();
+      › }
+    }
+    %sExceptionCasterTest.php:%d { …}
+%A"#,
+        &wrapper,
+        0,
     );
 }

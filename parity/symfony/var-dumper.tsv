@@ -51,12 +51,12 @@ Tests/Caster/ExceptionCasterTest.php	ExceptionCasterTest::testFrameWithArrayValu
 Tests/Caster/ExceptionCasterTest.php	ExceptionCasterTest::testFrameWithCrlfLineEndings	ported	crates/var-dumper/tests/exception_caster_test.rs::testFrameWithCrlfLineEndings
 Tests/Caster/ExceptionCasterTest.php	ExceptionCasterTest::testFrameWithObjectValue	ported	crates/var-dumper/tests/exception_caster_test.rs::testFrameWithObjectValue
 Tests/Caster/ExceptionCasterTest.php	ExceptionCasterTest::testFrameWithStringableValue	ported	crates/var-dumper/tests/exception_caster_test.rs::testFrameWithStringableValue
-Tests/Caster/ExceptionCasterTest.php	ExceptionCasterTest::testFrameWithTwig	pending	
+Tests/Caster/ExceptionCasterTest.php	ExceptionCasterTest::testFrameWithTwig	ported	crates/var-dumper/tests/exception_caster_test.rs::testFrameWithTwig
 Tests/Caster/ExceptionCasterTest.php	ExceptionCasterTest::testHtmlDump	ported	crates/var-dumper/tests/exception_caster_test.rs::testHtmlDump
 Tests/Caster/ExceptionCasterTest.php	ExceptionCasterTest::testNoArgs	ported	crates/var-dumper/tests/exception_caster_test.rs::testNoArgs
 Tests/Caster/ExceptionCasterTest.php	ExceptionCasterTest::testNoSrcContext	ported	crates/var-dumper/tests/exception_caster_test.rs::testNoSrcContext
 Tests/Caster/ExceptionCasterTest.php	ExceptionCasterTest::testSeek	ported	crates/var-dumper/tests/exception_caster_test.rs::testSeek
-Tests/Caster/ExceptionCasterTest.php	ExceptionCasterTest::testShouldReturnTraceForConcreteTwigWithError	pending	
+Tests/Caster/ExceptionCasterTest.php	ExceptionCasterTest::testShouldReturnTraceForConcreteTwigWithError	ported	crates/var-dumper/tests/exception_caster_test.rs::testShouldReturnTraceForConcreteTwigWithError
 Tests/Caster/FFICasterTest.php	FFICasterTest::testCastAnonymousEnum	n/a: needs the ffi extension (C calls through FFI need unsafe code), absent here as in the oracle image (PHPUnit skips it there)	
 Tests/Caster/FFICasterTest.php	FFICasterTest::testCastAnonymousStruct	n/a: needs the ffi extension (C calls through FFI need unsafe code), absent here as in the oracle image (PHPUnit skips it there)	
 Tests/Caster/FFICasterTest.php	FFICasterTest::testCastAnonymousUnion	n/a: needs the ffi extension (C calls through FFI need unsafe code), absent here as in the oracle image (PHPUnit skips it there)	

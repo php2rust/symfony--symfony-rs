@@ -6,10 +6,10 @@
 //! Rust errors are not PHP `\Exception`/`\Error` objects: the exceptions
 //! cast are the `ExceptionObject`s a program builds, with the trace it
 //! gives. `castThrowingCasterException()` is not ported. A frame of a
-//! Twig template (`is_subclass_of($class, 'Twig\Template')`) is not
-//! recognized: Twig templates are not PHP classes here, so the excerpt is
-//! the one of the PHP file. A function's signature in an excerpt comes
-//! from [`crate::reflection::function`].
+//! Twig template is shown from the template's source when the frame has
+//! the template object, or when its class was registered with
+//! [`crate::reflection::register_twig_template`]. A function's signature
+//! in an excerpt comes from [`crate::reflection::function`].
 //!
 //! `$srcContext` and `$traceArgs` are static properties in PHP; here they
 //! are kept per thread ([`set_src_context`], [`set_trace_args`]), as is
@@ -393,13 +393,23 @@ pub fn cast_frame_stub(frame: &Value, mut a: PhpArray, is_nested: bool) -> PhpAr
 
             let is_file = to_path(&file).is_some_and(|p| p.is_file());
             if is_file && 0 <= context {
-                let contents = to_path(&file)
-                    .and_then(|p| std::fs::read(p).ok())
-                    .unwrap_or_default();
-                src = extract_source(&contents, line, context, "php", Some(&file), &f).to_value();
-                src_key.extend(format!(":{line}").into_bytes());
-                if ellipsis != 0 {
-                    ellipsis += 1 + i64::try_from(line.to_string().len()).unwrap_or(0);
+                if let Some(template) = twig_template(&f) {
+                    ellipsis = 0;
+                    if let Some((twig_src, twig_key)) = twig_source(&template, &f, line, context) {
+                        src = twig_src;
+                        src_key = twig_key;
+                    }
+                }
+                if src_key == file {
+                    let contents = to_path(&file)
+                        .and_then(|p| std::fs::read(p).ok())
+                        .unwrap_or_default();
+                    src =
+                        extract_source(&contents, line, context, "php", Some(&file), &f).to_value();
+                    src_key.extend(format!(":{line}").into_bytes());
+                    if ellipsis != 0 {
+                        ellipsis += 1 + i64::try_from(line.to_string().len()).unwrap_or(0);
+                    }
                 }
                 src_attr.push_str("&separator= &file=");
                 src_attr.push_str(&String::from_utf8_lossy(&rawurlencode(&file)));
@@ -566,6 +576,68 @@ pub fn cast_flatten_exception(mut a: PhpArray, is_nested: bool) -> PhpArray {
         a.insert(k, cut_stub::new(&value).to_value());
     }
     a
+}
+
+/// The template of a frame of a `Twig\Template` subclass: the frame's
+/// object, else a new instance of its class
+/// ([`reflection::register_twig_template`]).
+fn twig_template(f: &PhpArray) -> Option<php_value::Object> {
+    let class = text(f, "class");
+    if class.is_empty() {
+        return None;
+    }
+    if let Some(Value::Object(object)) = field(f, "object")
+        && object.instance_of("Twig\\Template")
+    {
+        return Some(object.clone());
+    }
+    reflection::twig_template(&String::from_utf8_lossy(&class))
+}
+
+fn call(object: &php_value::Object, method: &str) -> Option<Value> {
+    object.call_method(method, &[])?.ok()
+}
+
+/// The excerpt of the template's source at the template line of the
+/// frame's PHP line (`getDebugInfo()`), and its key
+/// (`path:line` or `name:line`).
+fn twig_source(
+    template: &php_value::Object,
+    f: &PhpArray,
+    line: i64,
+    context: i64,
+) -> Option<(Value, Vec<u8>)> {
+    let source = call(template, "getSourceContext");
+    let source = source.as_ref().and_then(Value::as_object);
+    let template_src = source
+        .and_then(|s| call(s, "getCode"))
+        .or_else(|| call(template, "getSource"))
+        .map_or_else(Vec::new, |code| crate::string(&code).as_bytes().to_vec());
+    let Some(Value::Array(info)) = call(template, "getDebugInfo") else {
+        return None;
+    };
+    let template_line = php_value::ops::to_int(info.get(&Key::Int(line))?);
+    let template_path = source
+        .and_then(|s| call(s, "getPath"))
+        .map(|path| crate::string(&path).as_bytes().to_vec())
+        .filter(|path| to_path(path).is_some_and(|p| p.is_file()));
+    if template_src.is_empty() {
+        return None;
+    }
+    let src = extract_source(
+        &template_src,
+        template_line,
+        context,
+        "twig",
+        template_path.as_deref(),
+        f,
+    );
+    let mut key = template_path.unwrap_or_else(|| {
+        call(template, "getTemplateName")
+            .map_or_else(Vec::new, |name| crate::string(&name).as_bytes().to_vec())
+    });
+    key.extend(format!(":{template_line}").into_bytes());
+    Some((src.to_value(), key))
 }
 
 /// The file and line of `eval()`'d code or of a runtime-created function:
