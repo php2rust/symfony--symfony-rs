@@ -24,6 +24,9 @@ enum Source {
 struct State {
     source: Source,
     eof: bool,
+    /// The bytes read so far, as a user stream wrapper's `stream_read()`
+    /// counts what it returns.
+    bytes_read: usize,
 }
 
 /// A PHP stream resource.
@@ -49,7 +52,11 @@ pub enum Whence {
 
 impl Stream {
     fn of(source: Source) -> Self {
-        Self(Arc::new(Mutex::new(State { source, eof: false })))
+        Self(Arc::new(Mutex::new(State {
+            source,
+            eof: false,
+            bytes_read: 0,
+        })))
     }
 
     fn state(&self) -> std::sync::MutexGuard<'_, State> {
@@ -121,7 +128,7 @@ impl Stream {
     /// `fseek()`: whether the position moved (`0` in PHP) or not (`-1`).
     pub fn seek(&self, offset: i64, whence: Whence) -> bool {
         let mut state = self.state();
-        let State { source, eof } = &mut *state;
+        let State { source, eof, .. } = &mut *state;
         let Source::Memory { bytes, position } = source else {
             return false;
         };
@@ -150,8 +157,12 @@ impl Stream {
     /// `fread()`: at most `length` bytes from the position.
     pub fn read(&self, length: usize) -> Vec<u8> {
         let mut state = self.state();
-        let State { source, eof } = &mut *state;
-        match source {
+        let State {
+            source,
+            eof,
+            bytes_read,
+        } = &mut *state;
+        let out = match source {
             Source::Memory { bytes, position } => {
                 let start = (*position).min(bytes.len());
                 let end = start.saturating_add(length).min(bytes.len());
@@ -178,7 +189,14 @@ impl Stream {
                 *position += out.len();
                 out
             }
-        }
+        };
+        *bytes_read += out.len();
+        out
+    }
+
+    /// How many bytes the reads of the stream returned so far.
+    pub fn bytes_read(&self) -> usize {
+        self.state().bytes_read
     }
 
     /// `stream_get_contents($stream, $length ?? -1, $offset ?? -1)`: the

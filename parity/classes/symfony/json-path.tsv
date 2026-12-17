@@ -1,0 +1,26 @@
+# symfony/json-path at a2319855fc504656e4c7999520735f92524359d8: upstream file	classes	code lines	status	rust files
+Attribute/AsJsonPathFunction.php	AsJsonPathFunction	11	ported	crates/json-path/src/attribute/as_json_path_function.rs
+Exception/ExceptionInterface.php	ExceptionInterface	4	ported	crates/json-path/src/exception.rs
+Exception/InvalidArgumentException.php	InvalidArgumentException	4	ported	crates/json-path/src/exception.rs
+Exception/InvalidJsonPathException.php	InvalidJsonPathException	8	ported	crates/json-path/src/exception.rs
+Exception/InvalidJsonStringInputException.php	InvalidJsonStringInputException	8	ported	crates/json-path/src/exception.rs
+Exception/JsonCrawlerException.php	JsonCrawlerException	8	ported	crates/json-path/src/exception.rs
+FunctionReturnType.php	FunctionReturnType	7	ported	crates/json-path/src/function_return_type.rs
+JsonCrawler.php	JsonCrawler	1095	ported	crates/json-path/src/json_crawler.rs
+JsonCrawlerInterface.php	JsonCrawlerInterface	7	ported	crates/json-path/src/json_crawler_interface.rs
+JsonPath.php	JsonPath	65	ported	crates/json-path/src/json_path.rs
+JsonPathCrawler.php	JsonPathCrawler	15	ported	crates/json-path/src/json_path_crawler.rs
+JsonPathCrawlerInterface.php	JsonPathCrawlerInterface	5	ported	crates/json-path/src/json_path_crawler_interface.rs
+JsonPathUtils.php	JsonPathUtils	189	ported	crates/json-path/src/json_path_utils.rs
+Nothing.php	Nothing	5	ported	crates/json-path/src/functions.rs
+Test/JsonPathAssertionsTrait.php	JsonPathAssertionsTrait	35	ported	crates/json-path/src/test/json_path_assertions_trait.rs
+Test/JsonPathContains.php	JsonPathContains	22	ported	crates/json-path/src/test/json_path_contains.rs
+Test/JsonPathCount.php	JsonPathCount	20	ported	crates/json-path/src/test/json_path_count.rs
+Test/JsonPathEquals.php	JsonPathEquals	20	ported	crates/json-path/src/test/json_path_equals.rs
+Test/JsonPathNotContains.php	JsonPathNotContains	22	ported	crates/json-path/src/test/json_path_not_contains.rs
+Test/JsonPathNotEquals.php	JsonPathNotEquals	20	ported	crates/json-path/src/test/json_path_not_equals.rs
+Test/JsonPathNotSame.php	JsonPathNotSame	20	ported	crates/json-path/src/test/json_path_not_same.rs
+Test/JsonPathSame.php	JsonPathSame	20	ported	crates/json-path/src/test/json_path_same.rs
+Tokenizer/JsonPathToken.php	JsonPathToken	9	ported	crates/json-path/src/tokenizer/json_path_token.rs
+Tokenizer/JsonPathTokenizer.php	JsonPathTokenizer	500	ported	crates/json-path/src/tokenizer/json_path_tokenizer.rs
+Tokenizer/TokenType.php	TokenType	7	ported	crates/json-path/src/tokenizer/token_type.rs

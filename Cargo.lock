@@ -5283,6 +5283,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "symfony-json-path"
+version = "0.1.0"
+dependencies = [
+ "php2rust-regex",
+ "php2rust-value",
+ "rstest",
+ "symfony-json-streamer",
+]
+
+[[package]]
 name = "symfony-json-streamer"
 version = "0.1.0"
 dependencies = [

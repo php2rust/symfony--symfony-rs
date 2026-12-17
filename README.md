@@ -51,6 +51,7 @@ included, with 0 failed and 3 ignored (December 8, 2026, after
 | [`symfony-object-mapper`](crates/object-mapper/README.md) | `symfony/object-mapper` | Object to object mapping with `#[Map]` (targets, sources, conditions, transforms, class maps, lazy nested objects), the conditions, `MapCollection`, `ReverseMappingPass` (feature `dependency-injection`), and the small PHP class runtime the mapped objects live in |
 | [`symfony-process`](crates/process/README.md) | `symfony/process` | Child processes: `Process` (array and shell command lines, run/start/wait, callbacks, incremental output and iterators, inputs and `InputStream`, timeouts, signals, TTY/PTY, environment), `ExecutableFinder`, `PhpExecutableFinder`, the Messenger `RunProcessMessage` handler and the exceptions |
 | [`symfony-scheduler`](crates/scheduler/README.md) | `symfony/scheduler` | Recurring messages and their triggers (periodical, cron with hashed expressions, callback, jitter, excluded times), `Schedule`, the `Checkpoint` shared by workers through a lock and a cache, `MessageGenerator`, `Scheduler` with its events, the Messenger transport and event listener, the trigger normalizer, `AddScheduleMessengerPass` and `debug:scheduler` |
+| [`symfony-json-path`](crates/json-path/README.md) | `symfony/json-path` | `JsonCrawler` (RFC 9535 queries over a JSON string or a stream, the stream reduced to the part a query needs with json-streamer's splitter, node and regex budgets), `JsonPath` (the query builder), the tokenizer, custom functions (`FunctionsProvider`, `FunctionReturnType`), `JsonPathCrawler`, and the PHPUnit assertions (`test` module) |
 | [`symfony-json-streamer`](crates/json-streamer/README.md) | `symfony/json-streamer` | JSON streams: JsonStreamWriter and JsonStreamReader (they run the data model), the generated PHP files, the cache warmer and the compiler passes |
 | [`symfony-notifier`](crates/notifier/README.md) | `symfony/notifier` | Notifications, the chat, SMS, push, desktop, e-mail (feature `mailer`) and browser (feature `http-foundation`) channels, the channel policy, `Notifier`, `Chatter` and `Texter`, the messages, DSNs, the null, failover and round-robin transports, `Transports`, the events, the listeners and the test constraints |
 | [`symfony-workflow`](crates/workflow/README.md) | `symfony/workflow` | Workflows and state machines: `Definition`, `Marking`, arcs with weights, the guard and transition events, transition blockers, `MethodMarkingStore`, `Registry`, the validators, `AuditTrailListener`, the listener attributes, the Graphviz, Mermaid and PlantUML dumpers, `GuardListener` (feature `security`), `TraceableWorkflow`, `ListenerExtractor`, the compiler passes and run-time constructors (feature `dependency-injection`), `WorkflowDataCollector` (feature `data-collector`), `workflow:dump` (feature `console`) |
@@ -296,6 +297,7 @@ percentage; later changes are authoritative in `parity/`):
 | symfony/http-foundation | 959 | 929 | 18 | 12 |
 | symfony/http-kernel | 1,045 | 1,007 | 19 | 19 |
 | symfony/intl | 209 | 183 | 26 | 0 |
+| symfony/json-path | 252 | 249 | 3 | 0 |
 | symfony/json-streamer | 212 | 208 | 3 | 1 |
 | symfony/ldap | 69 | 69 | 0 | 0 |
 | symfony/lock | 386 | 330 | 16 | 40 |
@@ -339,7 +341,7 @@ percentage; later changes are authoritative in `parity/`):
 | symfony/webhook | 12 | 12 | 0 | 0 |
 | symfony/workflow | 161 | 161 | 0 | 0 |
 | symfony/yaml | 342 | 341 | 1 | 0 |
-| **Total** | **24,745** | **23,729** | **787** | **229** |
+| **Total** | **24,997** | **23,978** | **790** | **229** |
 
 The packages that moved to their own php2rust repositories keep their test
 manifests there. Snapshot of those manifests, December 10, 2026 (each

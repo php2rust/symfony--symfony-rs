@@ -35,6 +35,7 @@
 #   scripts/record.sh validator-serialize crates/validator/tests/data/serialize.json (serialize() of metadata and constraints)
 #   scripts/record.sh validator-spoofchecker crates/validator/tests/data/spoofchecker.json (Spoofchecker for NoSuspiciousCharacters)
 #   scripts/record.sh validator-word-parts crates/validator/tests/data/word_parts.json (IntlBreakIterator word parts)
+#   scripts/record.sh json-path-crawls crates/json-path/tests/data/crawls.json (the crawls and tokenize() calls of upstream's JsonCrawlerTest, CustomFunctionTest and JsonPathTokenizerTest)
 #   scripts/record.sh var-exporter crates/var-exporter/tests/data/export.json (VarExporter::export() without objects)
 #   scripts/record.sh var-exporter-objects crates/var-exporter/tests/data/objects.json (VarExporter::export() with objects)
 #   scripts/record.sh twig-bundle-form-services crates/twig-bundle/tests/data/form_services.json (a form rendered by the form services)
@@ -444,6 +445,16 @@ http_client_user_stream() {
     python -c 'import json,sys; d=json.load(open(sys.argv[1])); print(len(d["cases"]), "cases")' "$tmp"
     mv "$tmp" "$out"
     echo "user stream wrapper vectors written to $out"
+}
+
+json_path_crawls() {
+    local out=crates/json-path/tests/data/crawls.json tmp
+    mkdir -p oracle/out "$(dirname "$out")"
+    tmp=$(mktemp -p oracle/out)
+    oracle -d memory_limit=4G oracle/recorders/json_path_crawler.php > "$tmp"
+    python -c 'import json,sys; json.load(open(sys.argv[1]))' "$tmp"
+    mv "$tmp" "$out"
+    echo "json-path crawls written to $out"
 }
 
 var_exporter() {
@@ -2128,6 +2139,7 @@ case "${1:-}" in
     validator-serialize) validator_serialize ;;
     validator-spoofchecker) validator_spoofchecker ;;
     validator-word-parts) validator_word_parts ;;
+    json-path-crawls) json_path_crawls ;;
     var-exporter) var_exporter ;;
     var-exporter-objects) var_exporter_objects ;;
     browser-kit-cookie-dates) browser_kit_cookie_dates ;;
