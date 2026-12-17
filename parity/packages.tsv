@@ -97,6 +97,7 @@ symfony/object-mapper	v8.1.9	81e5c97bd58c3b0ede2fa0aeedfd23cd4e1a15a3	https://gi
 symfony/octopush-notifier	v8.1.14	ed4246a44fb354c991c3dde3d3e8ba076ce47ea4	https://github.com/symfony/octopush-notifier.git
 symfony/one-signal-notifier	v8.1.0	9b336f3cfe371394b63ec1e05c354034284b315a	https://github.com/symfony/one-signal-notifier.git
 symfony/options-resolver	v8.1.0	88f9c561f678a02d54b897014049fa839e33ff82	https://github.com/symfony/options-resolver.git
+symfony/orange-sms-notifier	v8.1.0	ac63471f7f56652ef3a445014ebda614c0534860	https://github.com/symfony/orange-sms-notifier.git
 symfony/password-hasher	v8.1.0	6934d16beaa4677f2c4584229fff1b51099dd7af	https://github.com/symfony/password-hasher.git
 symfony/postal-mailer	v8.1.12	3bd14de57ab32b068e302a41d6b108a83e6b2246	https://github.com/symfony/postal-mailer.git
 symfony/postmark-mailer	v8.1.12	910d558c21fcfe39bbbfbe84cdaf88e028a4d8a7	https://github.com/symfony/postmark-mailer.git
