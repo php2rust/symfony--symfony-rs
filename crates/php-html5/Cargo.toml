@@ -1,0 +1,15 @@
+[package]
+name = "symfony-php-html5"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+description = "The parse tree of PHP 8.4's Dom\\HTMLDocument (HTML5 tree construction), for the Symfony ports"
+
+[dependencies]
+# The HTML5 tree construction of Dom\HTMLDocument (PLAN.md stack row
+# "HTML5 parsing for DomCrawler").
+html5ever = "0.40.1"
+
+[lints]
+workspace = true

@@ -5,6 +5,7 @@
 //!
 //! Upstream: symfony/filesystem Tests/PathTest.php
 
+use rstest::rstest;
 use symfony_filesystem::{Class, Env, Path};
 
 type TestResult = Result<(), Box<dyn std::error::Error>>;
@@ -520,5 +521,225 @@ fn testJoinVarArgs() -> TestResult {
         join(&["/path", "to", "/test", "subdir/"])?,
         b"/path/to/test/subdir"
     );
+    Ok(())
+}
+
+#[rstest]
+#[case::row_0(b"/webmozart/symfony/style.css", b"/webmozart/symfony")]
+#[case::row_1(b"/webmozart/symfony", b"/webmozart")]
+#[case::row_2(b"/webmozart", b"/")]
+#[case::row_3(b"/", b"/")]
+#[case::row_4(b"", b"")]
+#[case::row_5(b"phar:///webmozart/symfony/style.css", b"phar:///webmozart/symfony")]
+#[case::row_6(b"phar:///webmozart/symfony", b"phar:///webmozart")]
+#[case::row_7(b"phar:///webmozart", b"phar:///")]
+#[case::row_8(b"phar:///", b"phar:///")]
+#[case::row_9(b"webmozart/symfony/style.css", b"webmozart/symfony")]
+#[case::row_10(b"webmozart/symfony", b"webmozart")]
+#[case::row_11(b"webmozart", b"")]
+#[case::row_12(b"/webmozart/./symfony/style.css", b"/webmozart/symfony")]
+#[case::row_13(b"/webmozart/../symfony/style.css", b"/symfony")]
+#[case::row_14(b"/webmozart/./../symfony/style.css", b"/symfony")]
+#[case::row_15(b"/webmozart/.././symfony/style.css", b"/symfony")]
+#[case::row_16(b"/webmozart/../../symfony/style.css", b"/symfony")]
+#[case::row_17(b"/.", b"/")]
+#[case::row_18(b"/..", b"/")]
+fn testGetDirectory(#[case] path: &[u8], #[case] directory: &[u8]) -> TestResult {
+    assert_eq!(Path::get_directory_in(path, &env())?, directory);
+    Ok(())
+}
+
+#[rstest]
+#[case::row_0(b"/webmozart/symfony/style.css.twig", None, b"style.css")]
+#[case::row_1(b"/webmozart/symfony/style.css.", None, b"style.css")]
+#[case::row_2(b"/webmozart/symfony/style.css", None, b"style")]
+#[case::row_3(b"/webmozart/symfony/.style.css", None, b".style")]
+#[case::row_4(b"/webmozart/symfony/", None, b"symfony")]
+#[case::row_5(b"/webmozart/symfony", None, b"symfony")]
+#[case::row_6(b"/", None, b"")]
+#[case::row_7(b"", None, b"")]
+#[case::row_8(b"/webmozart/symfony/style.css", Some(b"css".as_slice()), b"style")]
+#[case::row_9(b"/webmozart/symfony/style.css", Some(b".css".as_slice()), b"style")]
+#[case::row_10(b"/webmozart/symfony/style.css", Some(b"twig".as_slice()), b"style.css")]
+#[case::row_11(b"/webmozart/symfony/style.css", Some(b".twig".as_slice()), b"style.css")]
+#[case::row_12(b"/webmozart/symfony/style.css", Some(b"".as_slice()), b"style.css")]
+#[case::row_13(b"/webmozart/symfony/style.css.", Some(b"".as_slice()), b"style.css")]
+#[case::row_14(b"/webmozart/symfony/style.css.", Some(b".".as_slice()), b"style.css")]
+#[case::row_15(b"/webmozart/symfony/style.css.", Some(b".css".as_slice()), b"style.css")]
+#[case::row_16(b"/webmozart/symfony/.style.css", Some(b"css".as_slice()), b".style")]
+#[case::row_17(b"/webmozart/symfony/.style.css", Some(b".css".as_slice()), b".style")]
+fn testGetFilenameWithoutExtension(
+    #[case] path: &[u8],
+    #[case] extension: Option<&[u8]>,
+    #[case] filename: &[u8],
+) {
+    assert_eq!(
+        Path::get_filename_without_extension(path, extension),
+        filename
+    );
+}
+
+#[rstest]
+#[case::row_0(b"/webmozart/symfony/style.css.twig", false, b"twig")]
+#[case::row_1(b"/webmozart/symfony/style.css", false, b"css")]
+#[case::row_2(b"/webmozart/symfony/style.css.", false, b"")]
+#[case::row_3(b"/webmozart/symfony/", false, b"")]
+#[case::row_4(b"/webmozart/symfony", false, b"")]
+#[case::row_5(b"/", false, b"")]
+#[case::row_6(b"", false, b"")]
+#[case::row_7(b"/webmozart/symfony/style.CSS", false, b"CSS")]
+#[case::row_8(b"/webmozart/symfony/style.CSS", true, b"css")]
+#[case::row_9("/webmozart/symfony/style.ÄÖÜ".as_bytes(), false, "ÄÖÜ".as_bytes())]
+#[case::row_10("/webmozart/symfony/style.ÄÖÜ".as_bytes(), true, "äöü".as_bytes())]
+fn testGetExtension(#[case] path: &[u8], #[case] force_lower_case: bool, #[case] extension: &[u8]) {
+    assert_eq!(Path::get_extension(path, force_lower_case), extension);
+}
+
+#[rstest]
+#[case::row_0(true, b"/webmozart/symfony/style.css.twig", &[], false)]
+#[case::row_1(true, b"/webmozart/symfony/style.css", &[], false)]
+#[case::row_2(false, b"/webmozart/symfony/style.css.", &[], false)]
+#[case::row_3(false, b"/webmozart/symfony/", &[], false)]
+#[case::row_4(false, b"/webmozart/symfony", &[], false)]
+#[case::row_5(false, b"/", &[], false)]
+#[case::row_6(false, b"", &[], false)]
+#[case::row_7(true, b"/webmozart/symfony/style.css.twig", &[b"twig".as_slice()], false)]
+#[case::row_8(false, b"/webmozart/symfony/style.css.twig", &[b"css".as_slice()], false)]
+#[case::row_9(true, b"/webmozart/symfony/style.css", &[b"css".as_slice()], false)]
+#[case::row_10(true, b"/webmozart/symfony/style.css", &[b".css".as_slice()], false)]
+#[case::row_11(true, b"/webmozart/symfony/style.css.", &[b"".as_slice()], false)]
+#[case::row_12(false, b"/webmozart/symfony/", &[b"ext".as_slice()], false)]
+#[case::row_13(false, b"/webmozart/symfony", &[b"ext".as_slice()], false)]
+#[case::row_14(false, b"/", &[b"ext".as_slice()], false)]
+#[case::row_15(false, b"", &[b"ext".as_slice()], false)]
+#[case::row_16(false, b"/webmozart/symfony/style.css", &[b"CSS".as_slice()], false)]
+#[case::row_17(true, b"/webmozart/symfony/style.css", &[b"CSS".as_slice()], true)]
+#[case::row_18(false, b"/webmozart/symfony/style.CSS", &[b"css".as_slice()], false)]
+#[case::row_19(true, b"/webmozart/symfony/style.CSS", &[b"css".as_slice()], true)]
+#[case::row_20(true, "/webmozart/symfony/style.ÄÖÜ".as_bytes(), &["ÄÖÜ".as_bytes()], false)]
+#[case::row_21(true, b"/webmozart/symfony/style.css", &[b"ext".as_slice(), b"css".as_slice()], false)]
+#[case::row_22(true, b"/webmozart/symfony/style.css", &[b".ext".as_slice(), b".css".as_slice()], false)]
+#[case::row_23(true, b"/webmozart/symfony/style.css.", &[b"ext".as_slice(), b"".as_slice()], false)]
+#[case::row_24(false, b"/webmozart/symfony/style.css", &[b"foo".as_slice(), b"bar".as_slice(), b"".as_slice()], false)]
+#[case::row_25(false, b"/webmozart/symfony/style.css", &[b".foo".as_slice(), b".bar".as_slice(), b"".as_slice()], false)]
+#[case::row_26(true, "/webmozart/symfony/style.ÄÖÜ".as_bytes(), &["äöü".as_bytes()], true)]
+#[case::row_27(true, "/webmozart/symfony/style.ÄÖÜ".as_bytes(), &["äöü".as_bytes()], true)]
+fn testHasExtension(
+    #[case] has_extension: bool,
+    #[case] path: &[u8],
+    #[case] extensions: &[&[u8]],
+    #[case] ignore_case: bool,
+) {
+    assert_eq!(
+        Path::has_extension(path, extensions, ignore_case),
+        has_extension
+    );
+}
+
+#[rstest]
+#[case::row_0(
+    b"/webmozart/symfony/style.css.twig",
+    b"html",
+    b"/webmozart/symfony/style.css.html"
+)]
+#[case::row_1(
+    b"/webmozart/symfony/style.css",
+    b"sass",
+    b"/webmozart/symfony/style.sass"
+)]
+#[case::row_2(
+    b"/webmozart/symfony/style.css",
+    b".sass",
+    b"/webmozart/symfony/style.sass"
+)]
+#[case::row_3(b"/webmozart/symfony/style.css", b"", b"/webmozart/symfony/style.")]
+#[case::row_4(
+    b"/webmozart/symfony/style.css.",
+    b"twig",
+    b"/webmozart/symfony/style.css.twig"
+)]
+#[case::row_5(
+    b"/webmozart/symfony/style.css.",
+    b"",
+    b"/webmozart/symfony/style.css."
+)]
+#[case::row_6(b"/webmozart/symfony/style.css", "äöü".as_bytes(), "/webmozart/symfony/style.äöü".as_bytes())]
+#[case::row_7("/webmozart/symfony/style.äöü".as_bytes(), b"css", b"/webmozart/symfony/style.css")]
+#[case::row_8(b"/webmozart/symfony/", b"css", b"/webmozart/symfony/")]
+#[case::row_9(b"/webmozart/symfony", b"css", b"/webmozart/symfony.css")]
+#[case::row_10(b"/", b"css", b"/")]
+#[case::row_11(b"", b"css", b"")]
+fn testChangeExtension(
+    #[case] path: &[u8],
+    #[case] extension: &[u8],
+    #[case] path_expected: &[u8],
+) {
+    assert_eq!(Path::change_extension(path, extension), path_expected);
+}
+
+#[rstest]
+#[case::row_0(b"/bg.png", true)]
+#[case::row_1(b"bg.png", true)]
+#[case::row_2(b"http://example.com/bg.png", false)]
+#[case::row_3(b"http://example.com", false)]
+#[case::row_4(b"", false)]
+fn testIsLocal(#[case] path: &[u8], #[case] is_local: bool) {
+    assert_eq!(Path::is_local(path), is_local);
+}
+
+#[rstest]
+#[case::row_0(&[b"/base/path".as_slice(), b"/base/path".as_slice()], Some(b"/base/path".as_slice()))]
+#[case::row_1(&[b"phar:///base/path".as_slice(), b"phar:///base/path".as_slice()], Some(b"phar:///base/path".as_slice()))]
+#[case::row_2(&[b"/base/path/".as_slice(), b"/base/path".as_slice()], Some(b"/base/path".as_slice()))]
+#[case::row_3(&[b"phar:///base/path/".as_slice(), b"phar:///base/path".as_slice()], Some(b"phar:///base/path".as_slice()))]
+#[case::row_4(&[b"/base/path".as_slice(), b"/base/path/".as_slice()], Some(b"/base/path".as_slice()))]
+#[case::row_5(&[b"phar:///base/path".as_slice(), b"phar:///base/path/".as_slice()], Some(b"phar:///base/path".as_slice()))]
+#[case::row_6(&[b"/base/path/sub".as_slice(), b"/base/path".as_slice()], Some(b"/base/path".as_slice()))]
+#[case::row_7(&[b"phar:///base/path/sub".as_slice(), b"phar:///base/path".as_slice()], Some(b"phar:///base/path".as_slice()))]
+#[case::row_8(&[b"/base/path".as_slice(), b"/base/path/sub".as_slice()], Some(b"/base/path".as_slice()))]
+#[case::row_9(&[b"phar:///base/path".as_slice(), b"phar:///base/path/sub".as_slice()], Some(b"phar:///base/path".as_slice()))]
+#[case::row_10(&[b"/base/path/di".as_slice(), b"/base/path/dir".as_slice()], Some(b"/base/path".as_slice()))]
+#[case::row_11(&[b"phar:///base/path/di".as_slice(), b"phar:///base/path/dir".as_slice()], Some(b"phar:///base/path".as_slice()))]
+#[case::row_12(&[b"/base/path/dir".as_slice(), b"/base/path/di".as_slice()], Some(b"/base/path".as_slice()))]
+#[case::row_13(&[b"phar:///base/path/dir".as_slice(), b"phar:///base/path/di".as_slice()], Some(b"phar:///base/path".as_slice()))]
+#[case::row_14(&[b"/first".as_slice(), b"/second".as_slice()], Some(b"/".as_slice()))]
+#[case::row_15(&[b"phar:///first".as_slice(), b"phar:///second".as_slice()], Some(b"phar:///".as_slice()))]
+#[case::row_16(&[b"/base/path/foo".as_slice(), b"/base/path".as_slice(), b"/base/path/bar".as_slice()], Some(b"/base/path".as_slice()))]
+#[case::row_17(&[b"phar:///base/path/foo".as_slice(), b"phar:///base/path".as_slice(), b"phar:///base/path/bar".as_slice()], Some(b"phar:///base/path".as_slice()))]
+#[case::row_18(&[b"/base/path/foo".as_slice(), b"/".as_slice(), b"/base/path/bar".as_slice()], Some(b"/".as_slice()))]
+#[case::row_19(&[b"phar:///base/path/foo".as_slice(), b"phar:///".as_slice(), b"phar:///base/path/bar".as_slice()], Some(b"phar:///".as_slice()))]
+#[case::row_20(&[b"/base/path".as_slice()], Some(b"/base/path".as_slice()))]
+#[case::row_21(&[b"phar:///base/path".as_slice()], Some(b"phar:///base/path".as_slice()))]
+fn testGetLongestCommonBasePath(
+    #[case] paths: &[&[u8]],
+    #[case] base_path: Option<&[u8]>,
+) -> TestResult {
+    assert_eq!(
+        Path::get_longest_common_base_path_in(paths, &env())?.as_deref(),
+        base_path
+    );
+    Ok(())
+}
+
+#[rstest]
+#[case::row_0(b"/base/path", b"/base/path", true)]
+#[case::row_1(b"phar:///base/path", b"phar:///base/path", true)]
+#[case::row_2(b"/base/path/", b"/base/path", true)]
+#[case::row_3(b"phar:///base/path/", b"phar:///base/path", true)]
+#[case::row_4(b"/base/path", b"/base/path/", true)]
+#[case::row_5(b"phar:///base/path", b"phar:///base/path/", true)]
+#[case::row_6(b"/base/path/sub", b"/base/path", false)]
+#[case::row_7(b"phar:///base/path/sub", b"phar:///base/path", false)]
+#[case::row_8(b"/base/path", b"/base/path/sub", true)]
+#[case::row_9(b"phar:///base/path", b"phar:///base/path/sub", true)]
+#[case::row_10(b"/base/path/di", b"/base/path/dir", false)]
+#[case::row_11(b"phar:///base/path/di", b"phar:///base/path/dir", false)]
+#[case::row_12(b"/base/path/dir", b"/base/path/di", false)]
+#[case::row_13(b"phar:///base/path/dir", b"phar:///base/path/di", false)]
+#[case::row_14(b"/", b"/second", true)]
+#[case::row_15(b"phar:///", b"phar:///second", true)]
+#[case::row_16(b"/base/path", b"phar:///base/path", false)]
+fn testIsBasePath(#[case] path: &[u8], #[case] of_path: &[u8], #[case] result: bool) -> TestResult {
+    assert_eq!(Path::is_base_path_in(path, of_path, &env())?, result);
     Ok(())
 }

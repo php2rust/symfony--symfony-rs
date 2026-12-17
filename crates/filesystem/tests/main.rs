@@ -6,5 +6,6 @@
 
 #![allow(non_snake_case, reason = "the test names are PHPUnit's")]
 
+mod exception_test;
 mod filesystem_test;
 mod path_test;
