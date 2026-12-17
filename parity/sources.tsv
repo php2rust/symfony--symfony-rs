@@ -150,6 +150,14 @@ crates/azure-mailer/src/transport/azure_api_transport.rs	symfony/azure-mailer	Tr
 crates/azure-mailer/src/transport/azure_transport_factory.rs	symfony/azure-mailer	Transport/AzureTransportFactory.php	71619aa9d3a8225305a144d67a5b7fd94b99e8b7
 crates/azure-mailer/tests/transport/azure_api_transport_test.rs	symfony/azure-mailer	Tests/Transport/AzureApiTransportTest.php	71619aa9d3a8225305a144d67a5b7fd94b99e8b7
 crates/azure-mailer/tests/transport/azure_transport_factory_test.rs	symfony/azure-mailer	Tests/Transport/AzureTransportFactoryTest.php	71619aa9d3a8225305a144d67a5b7fd94b99e8b7
+crates/brevo-mailer/src/remote_event/brevo_payload_converter.rs	symfony/brevo-mailer	RemoteEvent/BrevoPayloadConverter.php	4c63f5e68a7572196f5814ea4f59f081151ab84c
+crates/brevo-mailer/src/transport/brevo_api_transport.rs	symfony/brevo-mailer	Transport/BrevoApiTransport.php	4c63f5e68a7572196f5814ea4f59f081151ab84c
+crates/brevo-mailer/src/transport/brevo_smtp_transport.rs	symfony/brevo-mailer	Transport/BrevoSmtpTransport.php	4c63f5e68a7572196f5814ea4f59f081151ab84c
+crates/brevo-mailer/src/transport/brevo_transport_factory.rs	symfony/brevo-mailer	Transport/BrevoTransportFactory.php	4c63f5e68a7572196f5814ea4f59f081151ab84c
+crates/brevo-mailer/src/webhook/brevo_request_parser.rs	symfony/brevo-mailer	Webhook/BrevoRequestParser.php	4c63f5e68a7572196f5814ea4f59f081151ab84c
+crates/brevo-mailer/tests/transport/brevo_api_transport_test.rs	symfony/brevo-mailer	Tests/Transport/BrevoApiTransportTest.php	4c63f5e68a7572196f5814ea4f59f081151ab84c
+crates/brevo-mailer/tests/transport/brevo_transport_factory_test.rs	symfony/brevo-mailer	Tests/Transport/BrevoTransportFactoryTest.php	4c63f5e68a7572196f5814ea4f59f081151ab84c
+crates/brevo-mailer/tests/webhook/brevo_request_parser_test.rs	symfony/brevo-mailer	Tests/Webhook/BrevoRequestParserTest.php	4c63f5e68a7572196f5814ea4f59f081151ab84c
 crates/browser-kit-http-browser/src/http_browser.rs	symfony/browser-kit	HttpBrowser.php	90f77a846d0772aaf3dec24456410d160d06e6d0
 crates/browser-kit-http-browser/tests/http_browser_test.rs	symfony/browser-kit	Tests/HttpBrowserTest.php	90f77a846d0772aaf3dec24456410d160d06e6d0
 crates/browser-kit-http-browser/tests/test_http_client.rs	symfony/browser-kit	Tests/TestHttpClient.php	90f77a846d0772aaf3dec24456410d160d06e6d0
