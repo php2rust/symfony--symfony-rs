@@ -13,8 +13,13 @@
 //!
 //! Upstream: none
 
+use std::sync::atomic::{AtomicI64, Ordering};
+
+use php_value::ops::to_int;
 use php_value::stream::{self, Resource};
 use php_value::{PhpArray, PhpObject, PhpString, Thrown, Value};
+
+use crate::fs::{self, Stat};
 
 /// `\SplFileInfo::class`.
 pub const SPL_FILE_INFO: &str = "SplFileInfo";
@@ -42,11 +47,176 @@ pub struct FileInfoObject {
 }
 
 /// `new \SplFileObject($filename)`: an open file.
-#[derive(Debug, Clone)]
+#[derive(Debug)]
 pub struct FileObject {
     class: String,
     pathname: Vec<u8>,
     stream: Resource,
+    /// `setFlags()`.
+    flags: AtomicI64,
+    /// The lines `fgets()` has read since the last `rewind()`.
+    line: AtomicI64,
+}
+
+impl Clone for FileObject {
+    fn clone(&self) -> Self {
+        Self {
+            class: self.class.clone(),
+            pathname: self.pathname.clone(),
+            stream: self.stream.clone(),
+            flags: AtomicI64::new(self.flags.load(Ordering::Relaxed)),
+            line: AtomicI64::new(self.line.load(Ordering::Relaxed)),
+        }
+    }
+}
+
+/// The `\SplFileInfo` methods that read the path or the file system.
+const FILE_INFO_METHODS: &[&str] = &[
+    "getPath",
+    "getFilename",
+    "getBasename",
+    "getPathname",
+    "getExtension",
+    "getRealPath",
+    "getATime",
+    "getMTime",
+    "getCTime",
+    "getInode",
+    "getSize",
+    "getPerms",
+    "getOwner",
+    "getGroup",
+    "getType",
+    "isWritable",
+    "isReadable",
+    "isExecutable",
+    "isFile",
+    "isDir",
+    "isLink",
+    "getLinkTarget",
+];
+
+/// `getPath()`: the part of `pathname` before its last `/` ("" without
+/// one).
+fn path_part(pathname: &[u8]) -> &[u8] {
+    match pathname.iter().rposition(|&c| c == b'/') {
+        Some(at) => &pathname[..at],
+        None => b"",
+    }
+}
+
+/// `getExtension()`: what follows the last `.` of the file name.
+fn extension(pathname: &[u8]) -> &[u8] {
+    let name = filename(pathname);
+    name.iter()
+        .rposition(|&c| c == b'.')
+        .map_or(&b""[..], |at| &name[at + 1..])
+}
+
+/// `getBasename($suffix)`: the file name without `$suffix` when it ends
+/// with it (and is longer).
+fn basename<'a>(pathname: &'a [u8], suffix: &[u8]) -> &'a [u8] {
+    let name = filename(pathname);
+    if !suffix.is_empty() && name.len() > suffix.len() && name.ends_with(suffix) {
+        &name[..name.len() - suffix.len()]
+    } else {
+        name
+    }
+}
+
+fn int(n: i64) -> Value {
+    Value::Int(n)
+}
+
+/// The `\SplFileInfo` method `name` (any case) of `pathname`, or `None`
+/// for another method.
+fn file_info_call(
+    pathname: &[u8],
+    name: &str,
+    arguments: &[Value],
+) -> Option<Result<Value, Thrown>> {
+    let method = FILE_INFO_METHODS
+        .iter()
+        .find(|m| m.eq_ignore_ascii_case(name))?;
+    let shown = String::from_utf8_lossy(pathname);
+    let stat = |field: fn(&Stat) -> i64| {
+        fs::stat(pathname).map(|s| int(field(&s))).ok_or_else(|| {
+            runtime_exception(format!("SplFileInfo::{method}(): stat failed for {shown}"))
+        })
+    };
+    let is =
+        |test: fn(&Stat) -> bool| Ok(Value::Bool(fs::stat(pathname).is_some_and(|s| test(&s))));
+    Some(match *method {
+        "getPath" => Ok(bytes(path_part(pathname))),
+        "getFilename" => Ok(bytes(filename(pathname))),
+        "getBasename" => {
+            let suffix = arguments
+                .first()
+                .and_then(Value::to_php_string)
+                .map_or_else(Vec::new, |s| s.as_bytes().to_vec());
+            Ok(bytes(basename(pathname, &suffix)))
+        }
+        "getPathname" => Ok(bytes(pathname)),
+        "getExtension" => Ok(bytes(extension(pathname))),
+        "getRealPath" => Ok(fs::realpath(pathname).map_or(Value::Bool(false), |p| bytes(&p))),
+        "getATime" => stat(|s| s.atime),
+        "getMTime" => stat(|s| s.mtime),
+        "getCTime" => stat(|s| s.ctime),
+        "getInode" => stat(|s| s.ino),
+        "getSize" => stat(|s| s.size),
+        "getPerms" => stat(|s| i64::from(s.mode)),
+        "getOwner" => stat(|s| s.uid),
+        "getGroup" => stat(|s| s.gid),
+        "getType" => match fs::lstat(pathname) {
+            Some(s) if s.is_link() => Ok(Value::from("link")),
+            Some(s) if s.is_dir() => Ok(Value::from("dir")),
+            Some(_) => Ok(Value::from("file")),
+            None => Err(runtime_exception(format!(
+                "SplFileInfo::getType(): Lstat failed for {shown}"
+            ))),
+        },
+        "isWritable" => Ok(Value::Bool(fs::is_writable(pathname))),
+        "isReadable" => Ok(Value::Bool(fs::is_readable(pathname))),
+        "isExecutable" => is(|s| s.mode & 0o111 != 0),
+        "isFile" => is(Stat::is_file),
+        "isDir" => is(Stat::is_dir),
+        "isLink" => Ok(Value::Bool(fs::is_link(pathname))),
+        "getLinkTarget" => fs::readlink(pathname).map(|t| bytes(&t)).map_err(|reason| {
+            runtime_exception(format!("Unable to read link {shown}, error: {reason}"))
+        }),
+        _ => return None,
+    })
+}
+
+/// `fstat()`: the 13 numbered entries, then the same by name; false for a
+/// file the system cannot stat (a URL).
+fn fstat(pathname: &[u8]) -> Value {
+    let Some(s) = fs::stat(pathname) else {
+        return Value::Bool(false);
+    };
+    let fields = [
+        ("dev", s.dev),
+        ("ino", s.ino),
+        ("mode", i64::from(s.mode)),
+        ("nlink", s.nlink),
+        ("uid", s.uid),
+        ("gid", s.gid),
+        ("rdev", s.rdev),
+        ("size", s.size),
+        ("atime", s.atime),
+        ("mtime", s.mtime),
+        ("ctime", s.ctime),
+        ("blksize", s.blksize),
+        ("blocks", s.blocks),
+    ];
+    let mut array = PhpArray::new();
+    for (index, (_, value)) in (0_i64..).zip(fields) {
+        array.insert(index, int(value));
+    }
+    for (name, value) in fields {
+        array.insert(name, int(value));
+    }
+    Value::Array(array)
 }
 
 fn is_one_of(types: &[&str], class: &str) -> bool {
@@ -152,17 +322,18 @@ impl PhpObject for FileInfoObject {
     }
 
     fn methods(&self) -> Vec<String> {
-        ["getPathname", "getFilename", "openFile", "__toString"]
-            .map(str::to_owned)
-            .to_vec()
+        FILE_INFO_METHODS
+            .iter()
+            .chain(&["openFile", "__toString"])
+            .map(|m| (*m).to_owned())
+            .collect()
     }
 
-    fn call_method(&self, name: &str, _arguments: &[Value]) -> Option<Result<Value, Thrown>> {
+    fn call_method(&self, name: &str, arguments: &[Value]) -> Option<Result<Value, Thrown>> {
         Some(match name.to_ascii_lowercase().as_str() {
-            "getpathname" | "__tostring" => Ok(bytes(&self.pathname)),
-            "getfilename" => Ok(bytes(self.get_filename())),
+            "__tostring" => Ok(bytes(&self.pathname)),
             "openfile" => self.open_file().map(Value::new_object),
-            _ => return None,
+            _ => return file_info_call(&self.pathname, name, arguments),
         })
     }
 }
@@ -214,6 +385,8 @@ impl FileObject {
             class: SPL_FILE_OBJECT.to_owned(),
             pathname,
             stream,
+            flags: AtomicI64::new(0),
+            line: AtomicI64::new(0),
         })
     }
 
@@ -233,7 +406,18 @@ impl FileObject {
     ///
     /// PHP's error for a closed stream.
     pub fn rewind(&self) -> Result<(), Thrown> {
+        self.line.store(0, Ordering::Relaxed);
         stream::rewind(&self.stream).map(|_| ())
+    }
+
+    /// `getFlags()`.
+    pub fn flags(&self) -> i64 {
+        self.flags.load(Ordering::Relaxed)
+    }
+
+    /// `setFlags($flags)`.
+    pub fn set_flags(&self, flags: i64) {
+        self.flags.store(flags, Ordering::Relaxed);
     }
 
     /// `eof()`.
@@ -267,6 +451,7 @@ impl FileObject {
                 break;
             }
         }
+        self.line.fetch_add(1, Ordering::Relaxed);
         Ok(PhpString::from(line))
     }
 }
@@ -287,27 +472,42 @@ impl PhpObject for FileObject {
     }
 
     fn methods(&self) -> Vec<String> {
-        [
-            "getPathname",
-            "getFilename",
-            "openFile",
-            "rewind",
-            "eof",
-            "fgets",
-        ]
-        .map(str::to_owned)
-        .to_vec()
+        FILE_INFO_METHODS
+            .iter()
+            .chain(&[
+                "openFile",
+                "rewind",
+                "eof",
+                "fgets",
+                "key",
+                "getFlags",
+                "setFlags",
+                "getMaxLineLen",
+                "getCsvControl",
+                "fstat",
+            ])
+            .map(|m| (*m).to_owned())
+            .collect()
     }
 
-    fn call_method(&self, name: &str, _arguments: &[Value]) -> Option<Result<Value, Thrown>> {
+    fn call_method(&self, name: &str, arguments: &[Value]) -> Option<Result<Value, Thrown>> {
         Some(match name.to_ascii_lowercase().as_str() {
-            "getpathname" => Ok(bytes(&self.pathname)),
-            "getfilename" => Ok(bytes(self.get_filename())),
             "openfile" => open_file(&self.pathname).map(Value::new_object),
             "rewind" => self.rewind().map(|()| Value::Null),
             "eof" => self.eof().map(Value::Bool),
             "fgets" => self.fgets().map(Value::String),
-            _ => return None,
+            "key" => Ok(int(self.line.load(Ordering::Relaxed))),
+            "getflags" => Ok(int(self.flags())),
+            "setflags" => {
+                self.set_flags(arguments.first().map_or(0, to_int));
+                Ok(Value::Null)
+            }
+            "getmaxlinelen" => Ok(int(0)),
+            "getcsvcontrol" => Ok(Value::Array(PhpArray::list(
+                [",", "\"", "\\"].map(Value::from),
+            ))),
+            "fstat" => Ok(fstat(&self.pathname)),
+            _ => return file_info_call(&self.pathname, name, arguments),
         })
     }
 }

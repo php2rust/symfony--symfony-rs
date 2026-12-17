@@ -25,6 +25,17 @@ pub struct Stat {
     pub atime: i64,
     pub mtime: i64,
     pub ctime: i64,
+    /// `st_dev`, `st_ino`, `st_nlink`, `st_uid`, `st_gid`, `st_rdev`,
+    /// `st_blksize`, `st_blocks` (0 where the system has none, as PHP on
+    /// Windows; wrappers may leave them 0).
+    pub dev: i64,
+    pub ino: i64,
+    pub nlink: i64,
+    pub uid: i64,
+    pub gid: i64,
+    pub rdev: i64,
+    pub blksize: i64,
+    pub blocks: i64,
 }
 
 pub const S_IFMT: u32 = 0o170_000;
@@ -163,6 +174,14 @@ fn stat_of(m: &std::fs::Metadata) -> Stat {
         atime: m.atime(),
         mtime: m.mtime(),
         ctime: m.ctime(),
+        dev: i64::try_from(m.dev()).unwrap_or(i64::MAX),
+        ino: i64::try_from(m.ino()).unwrap_or(i64::MAX),
+        nlink: i64::try_from(m.nlink()).unwrap_or(i64::MAX),
+        uid: i64::from(m.uid()),
+        gid: i64::from(m.gid()),
+        rdev: i64::try_from(m.rdev()).unwrap_or(i64::MAX),
+        blksize: i64::try_from(m.blksize()).unwrap_or(i64::MAX),
+        blocks: i64::try_from(m.blocks()).unwrap_or(i64::MAX),
     }
 }
 
@@ -188,6 +207,8 @@ fn stat_of(m: &std::fs::Metadata) -> Stat {
         mtime: secs(&m.modified()),
         // as PHP on Windows: the creation time
         ctime: secs(&m.created()),
+        nlink: 1,
+        ..Stat::default()
     }
 }
 
@@ -299,6 +320,28 @@ pub fn read(path: &[u8]) -> Result<Vec<u8>, String> {
             "file_get_contents(): Unable to find the wrapper \"{}\"",
             String::from_utf8_lossy(scheme(path).unwrap_or_default())
         )),
+    }
+}
+
+/// `readlink()` of a local path: the link's target as stored, or the
+/// reason PHP's error gives ("Invalid argument" for a file that is not a
+/// link).
+pub fn readlink(path: &[u8]) -> Result<Vec<u8>, String> {
+    let Target::Local(p) = target(path) else {
+        return Err("No such file or directory".into());
+    };
+    match std::fs::read_link(&p) {
+        Ok(t) => Ok(os_bytes(t.into_os_string())),
+        Err(_) if std::fs::symlink_metadata(&p).is_ok() => Err("Invalid argument".into()),
+        Err(e) => Err(reason(&e)),
+    }
+}
+
+/// `is_writable()` of a local path: it exists and is not read-only.
+pub fn is_writable(path: &[u8]) -> bool {
+    match target(path) {
+        Target::Local(p) => std::fs::metadata(p).is_ok_and(|m| !m.permissions().readonly()),
+        Target::Wrapper(_) | Target::Unknown => false,
     }
 }
 
