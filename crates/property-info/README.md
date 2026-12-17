@@ -8,8 +8,9 @@ Symfony.
 This crate holds the extractor interfaces, `ReflectionExtractor`,
 `PropertyInfoExtractor`, its PSR-6 cache, `ConstructorExtractor`,
 `PhpStanExtractor`, `PhpDocExtractor` with `PhpDocTypeHelper`, and the
-DependencyInjection passes (feature `dependency-injection`). 139 of the
-143 upstream tests are ported; the Serializer extractor is pending.
+DependencyInjection passes (feature `dependency-injection`). All 143
+upstream tests are ported. `SerializerExtractor` is in symfony-serializer
+(`symfony_serializer::property_info`), which depends on this crate.
 
 | Contract | Source | Evidence |
 |---|---|---|
@@ -52,6 +53,3 @@ How the Rust form differs from PHP's:
   `PhpDocExtractor::new()` with no factory and no
   `phpdocumentor/reflection-docblock` cannot happen (the crate is a
   dependency), so the upstream `LogicException` has no Rust case.
-
-Not ported yet: SerializerExtractor (needs symfony/serializer's class
-metadata and attribute loader).

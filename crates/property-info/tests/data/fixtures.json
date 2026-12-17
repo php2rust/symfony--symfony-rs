@@ -1647,7 +1647,48 @@
                 "default": [
                     "null"
                 ],
-                "doc": "/**\n     * @var \\DateTimeImmutable[]\n     */"
+                "doc": "/**\n     * @var \\DateTimeImmutable[]\n     */",
+                "attributes": [
+                    [
+                        "Symfony\\Component\\Serializer\\Attribute\\Groups",
+                        [
+                            "array",
+                            [
+                                [
+                                    [
+                                        "int",
+                                        0
+                                    ],
+                                    [
+                                        "array",
+                                        [
+                                            [
+                                                [
+                                                    "int",
+                                                    0
+                                                ],
+                                                [
+                                                    "string",
+                                                    "YQ=="
+                                                ]
+                                            ],
+                                            [
+                                                [
+                                                    "int",
+                                                    1
+                                                ],
+                                                [
+                                                    "string",
+                                                    "Yg=="
+                                                ]
+                                            ]
+                                        ]
+                                    ]
+                                ]
+                            ]
+                        ]
+                    ]
+                ]
             },
             {
                 "name": "collectionAsObject",
@@ -5531,7 +5572,38 @@
                 "default": [
                     "null"
                 ],
-                "doc": null
+                "doc": null,
+                "attributes": [
+                    [
+                        "Symfony\\Component\\Serializer\\Attribute\\Groups",
+                        [
+                            "array",
+                            [
+                                [
+                                    [
+                                        "int",
+                                        0
+                                    ],
+                                    [
+                                        "array",
+                                        [
+                                            [
+                                                [
+                                                    "int",
+                                                    0
+                                                ],
+                                                [
+                                                    "string",
+                                                    "YQ=="
+                                                ]
+                                            ]
+                                        ]
+                                    ]
+                                ]
+                            ]
+                        ]
+                    ]
+                ]
             },
             {
                 "name": "ignoredProperty",
@@ -5548,7 +5620,45 @@
                 "default": [
                     "null"
                 ],
-                "doc": null
+                "doc": null,
+                "attributes": [
+                    [
+                        "Symfony\\Component\\Serializer\\Attribute\\Groups",
+                        [
+                            "array",
+                            [
+                                [
+                                    [
+                                        "int",
+                                        0
+                                    ],
+                                    [
+                                        "array",
+                                        [
+                                            [
+                                                [
+                                                    "int",
+                                                    0
+                                                ],
+                                                [
+                                                    "string",
+                                                    "YQ=="
+                                                ]
+                                            ]
+                                        ]
+                                    ]
+                                ]
+                            ]
+                        ]
+                    ],
+                    [
+                        "Symfony\\Component\\Serializer\\Attribute\\Ignore",
+                        [
+                            "array",
+                            []
+                        ]
+                    ]
+                ]
             }
         ],
         "constants": []

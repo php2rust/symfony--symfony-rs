@@ -4956,10 +4956,12 @@ dependencies = [
  "phpdocumentor-type-resolver",
  "phpstan-phpdoc-parser",
  "psr-cache",
+ "rstest",
  "serde_json",
  "symfony-cache",
  "symfony-dependency-injection",
  "symfony-property-info",
+ "symfony-serializer",
  "symfony-string",
  "symfony-type-info",
 ]

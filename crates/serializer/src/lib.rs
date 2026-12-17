@@ -35,6 +35,7 @@ pub mod mime;
 pub mod name_converter;
 pub mod normalizer;
 pub mod php;
+pub mod property_info;
 pub mod serializer;
 #[cfg(feature = "uid")]
 pub mod uid;
