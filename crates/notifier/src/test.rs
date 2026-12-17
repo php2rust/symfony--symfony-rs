@@ -6,12 +6,18 @@
 
 pub mod abstract_transport_factory_test_case;
 pub mod constraint;
+#[cfg(feature = "mailer")]
+pub mod dummy_mailer;
 pub mod dummy_message;
 pub mod http;
 pub mod messages;
+pub mod test_options;
 pub mod transport_test_case;
 
+#[cfg(feature = "mailer")]
+pub use dummy_mailer::DummyMailer;
 pub use dummy_message::DummyMessage;
+pub use test_options::TestOptions;
 
 /// `assertSame($expected, $actual)` of two PHP arrays.
 ///

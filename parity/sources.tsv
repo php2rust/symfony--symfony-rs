@@ -1645,6 +1645,13 @@ crates/expression-language/tests/node_node.rs	symfony/expression-language	Tests/
 crates/expression-language/tests/node_null_coalesced_name_node.rs	symfony/expression-language	Tests/Node/NullCoalescedNameNodeTest.php	9c2729bca940d84938dc0b435d037e4844f237c9
 crates/expression-language/tests/node_unary_node.rs	symfony/expression-language	Tests/Node/UnaryNodeTest.php	9c2729bca940d84938dc0b435d037e4844f237c9
 crates/expression-language/tests/parser.rs	symfony/expression-language	Tests/ParserTest.php	9c2729bca940d84938dc0b435d037e4844f237c9
+crates/fake-chat-notifier/src/fake_chat_email_transport.rs	symfony/fake-chat-notifier	FakeChatEmailTransport.php	a510dc49ade193de66382388bc2c4f3fc0fd49c2
+crates/fake-chat-notifier/src/fake_chat_logger_transport.rs	symfony/fake-chat-notifier	FakeChatLoggerTransport.php	a510dc49ade193de66382388bc2c4f3fc0fd49c2
+crates/fake-chat-notifier/src/fake_chat_transport_factory.rs	symfony/fake-chat-notifier	FakeChatTransportFactory.php	a510dc49ade193de66382388bc2c4f3fc0fd49c2
+crates/fake-chat-notifier/tests/fake_chat_email_transport_test.rs	symfony/fake-chat-notifier	Tests/FakeChatEmailTransportTest.php	a510dc49ade193de66382388bc2c4f3fc0fd49c2
+crates/fake-chat-notifier/tests/fake_chat_logger_transport_test.rs	symfony/fake-chat-notifier	Tests/FakeChatLoggerTransportTest.php	a510dc49ade193de66382388bc2c4f3fc0fd49c2
+crates/fake-chat-notifier/tests/fake_chat_transport_factory_test.rs	symfony/fake-chat-notifier	Tests/FakeChatTransportFactoryTest.php	a510dc49ade193de66382388bc2c4f3fc0fd49c2
+crates/fake-chat-notifier/tests/test_logger.rs	symfony/fake-chat-notifier	Tests/TestLogger.php	a510dc49ade193de66382388bc2c4f3fc0fd49c2
 crates/filesystem/src/exception.rs	symfony/filesystem	Exception/IOException.php	43d109c803d22c00bb820ed45df250b6a8792ca2
 crates/filesystem/src/exception.rs	symfony/filesystem	Exception/FileNotFoundException.php	43d109c803d22c00bb820ed45df250b6a8792ca2
 crates/filesystem/src/exception.rs	symfony/filesystem	Exception/InvalidArgumentException.php	43d109c803d22c00bb820ed45df250b6a8792ca2
@@ -4134,7 +4141,9 @@ crates/notifier/src/test/constraint.rs	symfony/notifier	Test/Constraint/Notifica
 crates/notifier/src/test/constraint.rs	symfony/notifier	Test/Constraint/NotificationIsQueued.php	056e5c8e0f485d993a24e557ba6a09a957c0b489
 crates/notifier/src/test/constraint.rs	symfony/notifier	Test/Constraint/NotificationSubjectContains.php	056e5c8e0f485d993a24e557ba6a09a957c0b489
 crates/notifier/src/test/constraint.rs	symfony/notifier	Test/Constraint/NotificationTransportIsEqual.php	056e5c8e0f485d993a24e557ba6a09a957c0b489
+crates/notifier/src/test/dummy_mailer.rs	symfony/notifier	Tests/Mailer/DummyMailer.php	056e5c8e0f485d993a24e557ba6a09a957c0b489
 crates/notifier/src/test/dummy_message.rs	symfony/notifier	Tests/Transport/DummyMessage.php	056e5c8e0f485d993a24e557ba6a09a957c0b489
+crates/notifier/src/test/test_options.rs	symfony/notifier	Tests/Fixtures/TestOptions.php	056e5c8e0f485d993a24e557ba6a09a957c0b489
 crates/notifier/src/test/transport_test_case.rs	symfony/notifier	Test/TransportTestCase.php	056e5c8e0f485d993a24e557ba6a09a957c0b489
 crates/notifier/src/transport/abstract_transport.rs	symfony/notifier	Transport/AbstractTransport.php	056e5c8e0f485d993a24e557ba6a09a957c0b489
 crates/notifier/src/transport/abstract_transport_factory.rs	symfony/notifier	Transport/AbstractTransportFactory.php	056e5c8e0f485d993a24e557ba6a09a957c0b489
