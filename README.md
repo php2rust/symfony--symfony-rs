@@ -61,6 +61,7 @@ included, with 0 failed and 3 ignored (December 8, 2026, after
 | [`symfony-postmark-mailer`](crates/postmark-mailer/README.md) | `symfony/postmark-mailer` | the Postmark transports and webhook |
 | [`symfony-mailgun-mailer`](crates/mailgun-mailer/README.md) | `symfony/mailgun-mailer` | the Mailgun transports and webhook |
 | [`symfony-mailjet-mailer`](crates/mailjet-mailer/README.md) | `symfony/mailjet-mailer` | the Mailjet transports and webhook |
+| [`symfony-mailtrap-mailer`](crates/mailtrap-mailer/README.md) | `symfony/mailtrap-mailer` | the Mailtrap transports and webhook |
 | [`symfony-mime`](crates/mime/README.md) | `symfony/mime` | MimeTypes and its guessers (the `file` command, and finfo on a pure-Rust libmagic); encoders, headers, parts, `Message` and `Email` |
 | [`symfony-object-mapper`](crates/object-mapper/README.md) | `symfony/object-mapper` | Object to object mapping with `#[Map]` (targets, sources, conditions, transforms, class maps, lazy nested objects), the conditions, `MapCollection`, `ReverseMappingPass` (feature `dependency-injection`), and the small PHP class runtime the mapped objects live in |
 | [`symfony-process`](crates/process/README.md) | `symfony/process` | Child processes: `Process` (array and shell command lines, run/start/wait, callbacks, incremental output and iterators, inputs and `InputStream`, timeouts, signals, TTY/PTY, environment), `ExecutableFinder`, `PhpExecutableFinder`, the Messenger `RunProcessMessage` handler and the exceptions |
@@ -330,6 +331,7 @@ percentage; later changes are authoritative in `parity/`):
 | symfony/mailgun-mailer | 29 | 29 | 0 | 0 |
 | symfony/mailjet-mailer | 21 | 21 | 0 | 0 |
 | symfony/mailomat-mailer | 16 | 16 | 0 | 0 |
+| symfony/mailtrap-mailer | 19 | 19 | 0 | 0 |
 | symfony/messenger | 627 | 622 | 5 | 0 |
 | symfony/mime | 395 | 379 | 16 | 0 |
 | symfony/monolog-bridge | 75 | 75 | 0 | 0 |
@@ -375,7 +377,7 @@ percentage; later changes are authoritative in `parity/`):
 | symfony/webhook | 12 | 12 | 0 | 0 |
 | symfony/workflow | 161 | 161 | 0 | 0 |
 | symfony/yaml | 342 | 341 | 1 | 0 |
-| **Total** | **25,654** | **24,595** | **796** | **263** |
+| **Total** | **25,673** | **24,614** | **796** | **263** |
 
 The packages that moved to their own php2rust repositories keep their test
 manifests there. Snapshot of those manifests, December 10, 2026 (each

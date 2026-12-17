@@ -1,0 +1,6 @@
+# symfony/mailtrap-mailer at 1fb9f33ade0c344db8b6d1c8879edbf5ced804d3: upstream file	classes	code lines	status	rust files
+RemoteEvent/MailtrapPayloadConverter.php	MailtrapPayloadConverter	40	ported	crates/mailtrap-mailer/src/remote_event/mailtrap_payload_converter.rs
+Transport/MailtrapApiTransport.php	MailtrapApiTransport	123	ported	crates/mailtrap-mailer/src/transport/mailtrap_api_transport.rs
+Transport/MailtrapSmtpTransport.php	MailtrapSmtpTransport	50	ported	crates/mailtrap-mailer/src/transport/mailtrap_smtp_transport.rs
+Transport/MailtrapTransportFactory.php	MailtrapTransportFactory	27	ported	crates/mailtrap-mailer/src/transport/mailtrap_transport_factory.rs
+Webhook/MailtrapRequestParser.php	MailtrapRequestParser	50	ported	crates/mailtrap-mailer/src/webhook/mailtrap_request_parser.rs
