@@ -6809,6 +6809,19 @@ dependencies = [
 ]
 
 [[package]]
+name = "symfony-matrix-notifier"
+version = "0.1.0"
+dependencies = [
+ "php2rust-value",
+ "rstest",
+ "symfony-event-dispatcher-contracts",
+ "symfony-http-client",
+ "symfony-mime",
+ "symfony-notifier",
+ "symfony-uid",
+]
+
+[[package]]
 name = "symfony-messenger"
 version = "0.1.0"
 dependencies = [
