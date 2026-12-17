@@ -75,6 +75,7 @@ included, with 0 failed and 3 ignored (December 8, 2026, after
 | [`symfony-notifier`](crates/notifier/README.md) | `symfony/notifier` | Notifications, the chat, SMS, push, desktop, e-mail (feature `mailer`) and browser (feature `http-foundation`) channels, the channel policy, `Notifier`, `Chatter` and `Texter`, the messages, DSNs, the null, failover and round-robin transports, `Transports`, the events, the listeners, the test constraints, and the bridges' shared transport and factory test cases (feature `http-client`: the transports' HTTP client) |
 | [`symfony-all-my-sms-notifier`](crates/all-my-sms-notifier/README.md) | `symfony/all-my-sms-notifier` | the AllMySms SMS transport |
 | [`symfony-bandwidth-notifier`](crates/bandwidth-notifier/README.md) | `symfony/bandwidth-notifier` | the Bandwidth SMS transport |
+| [`symfony-bluesky-notifier`](crates/bluesky-notifier/README.md) | `symfony/bluesky-notifier` | the `Bluesky` chat transport |
 | [`symfony-brevo-notifier`](crates/brevo-notifier/README.md) | `symfony/brevo-notifier` | the Brevo SMS transport |
 | [`symfony-chatwork-notifier`](crates/chatwork-notifier/README.md) | `symfony/chatwork-notifier` | the Chatwork chat transport |
 | [`symfony-click-send-notifier`](crates/click-send-notifier/README.md) | `symfony/click-send-notifier` | the ClickSend SMS transport |
@@ -373,6 +374,7 @@ percentage; later changes are authoritative in `parity/`):
 | symfony/asset | 34 | 34 | 0 | 0 |
 | symfony/azure-mailer | 10 | 10 | 0 | 0 |
 | symfony/bandwidth-notifier | 17 | 17 | 0 | 0 |
+| symfony/bluesky-notifier | 30 | 30 | 0 | 0 |
 | symfony/brevo-mailer | 16 | 16 | 0 | 0 |
 | symfony/brevo-notifier | 14 | 14 | 0 | 0 |
 | symfony/browser-kit | 206 | 204 | 2 | 0 |
@@ -537,7 +539,7 @@ percentage; later changes are authoritative in `parity/`):
 | symfony/yunpian-notifier | 12 | 12 | 0 | 0 |
 | symfony/zendesk-notifier | 11 | 11 | 0 | 0 |
 | symfony/zulip-notifier | 18 | 18 | 0 | 0 |
-| **Total** | **27,040** | **25,981** | **796** | **263** |
+| **Total** | **27,070** | **26,011** | **796** | **263** |
 
 The packages that moved to their own php2rust repositories keep their test
 manifests there. Snapshot of those manifests, December 10, 2026 (each

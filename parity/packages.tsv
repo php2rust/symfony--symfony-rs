@@ -12,6 +12,7 @@ symfony/asset	v8.1.0	4bd4d143b7e53f40d45877df52eb2b18282bdac4	https://github.com
 symfony/asset-mapper	v8.1.9	0842b428dca2e1cff36226b5438807eb73484743	https://github.com/symfony/asset-mapper.git
 symfony/azure-mailer	v8.1.0	71619aa9d3a8225305a144d67a5b7fd94b99e8b7	https://github.com/symfony/azure-mailer.git
 symfony/bandwidth-notifier	v8.1.15	5aed34a0b4793a5103480ed93d18544e4d47e786	https://github.com/symfony/bandwidth-notifier.git
+symfony/bluesky-notifier	v8.1.13	a414943eeeaae0f4b3927087d4a37e442690c841	https://github.com/symfony/bluesky-notifier.git
 symfony/brevo-mailer	v8.1.10	4c63f5e68a7572196f5814ea4f59f081151ab84c	https://github.com/symfony/brevo-mailer.git
 symfony/brevo-notifier	v8.1.12	ebc6b1d3c4d11f198806882cd40b405aeda14ace	https://github.com/symfony/brevo-notifier.git
 symfony/browser-kit	v8.1.9	90f77a846d0772aaf3dec24456410d160d06e6d0	https://github.com/symfony/browser-kit.git
