@@ -45,6 +45,7 @@ members = [
     "crates/google-mailer",
     "crates/scaleway-mailer",
     "crates/notifier",
+    "crates/sendberry-notifier",
     "crates/rocket-chat-notifier",
     "crates/ring-central-notifier",
     "crates/redlink-notifier",
