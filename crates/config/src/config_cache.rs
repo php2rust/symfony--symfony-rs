@@ -94,7 +94,7 @@ pub struct ResourceClasses {
 }
 
 impl Default for ResourceClasses {
-    /// Config's filesystem resources.
+    /// Config's filesystem and class resources.
     fn default() -> Self {
         let mut classes = Self {
             classes: HashMap::new(),
@@ -114,6 +114,26 @@ impl Default for ResourceClasses {
         classes.register(
             crate::resource::glob_resource::CLASS,
             Arc::new(|data| Ok(Arc::new(GlobResource::from_serialized(data)?) as _)),
+        );
+        classes.register(
+            crate::resource::class_existence_resource::CLASS,
+            Arc::new(|data| {
+                Ok(
+                    Arc::new(crate::resource::ClassExistenceResource::from_serialized(
+                        data,
+                    )?) as _,
+                )
+            }),
+        );
+        classes.register(
+            crate::resource::reflection_class_resource::CLASS,
+            Arc::new(|data| {
+                Ok(
+                    Arc::new(crate::resource::ReflectionClassResource::from_serialized(
+                        data,
+                    )?) as _,
+                )
+            }),
         );
         classes
     }

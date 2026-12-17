@@ -21,10 +21,12 @@
 //!   `addObjectResource()`). A class the registry does not know (a pass
 //!   written in Rust, say) has no PHP file, so `addObjectResource()`
 //!   tracks nothing for it.
-//! - symfony-config has no `ClassExistenceResource`,
-//!   `ReflectionClassResource` or `ComposerResource`: class lookups add
-//!   no resource, and there is no Composer autoloader to name vendor
-//!   directories, so `inVendors()` is false and every file resource is
+//! - `getReflectionClass()` tracks a `ClassExistenceResource` or a
+//!   `ReflectionClassResource` over the class registry (PLAN.md decision
+//!   17), which also gives the Composer autoloader's PSR-4 prefixes and
+//!   the vendor directories (`ComposerResource` is not ported). Only
+//!   `addResource()` of a `ClassExistenceResource` and
+//!   `getReflectionClass()` read `inVendors()`; every file resource is
 //!   tracked.
 //! - Env vars are read through an [`EnvVarResolver`] that the build
 //!   sets (`EnvVarProcessor` and the processors locator); without one,
@@ -44,8 +46,11 @@ use std::sync::Arc;
 use php_value::array::Key;
 use php_value::{PhpArray, PhpString, Value};
 use symfony_config::composer;
+use symfony_config::resource::class_index::{ClassIndex, with_class_index};
 use symfony_config::resource::{
-    DirectoryResource, FileExistenceResource, FileResource, GlobResource, ResourceInterface, xxh128,
+    ClassExistenceResource, DirectoryResource, FileExistenceResource, FileResource, GlobResource,
+    ReflectedClass, ReflectionClassResource, ResourceInterface, SelfCheckingResourceInterface,
+    xxh128,
 };
 use symfony_deprecation_contracts::trigger_deprecation;
 
@@ -713,9 +718,61 @@ impl ContainerBuilder {
         if !self.track_resources {
             return self;
         }
+        let existence = resource
+            .as_any()
+            .and_then(|r| r.downcast_ref::<ClassExistenceResource>())
+            .map(|r| r.get_resource().to_owned());
+        if let Some(class) = existence {
+            if self.class_resource_in_vendor(&class) {
+                return self;
+            }
+            self.resources.insert(class, resource);
+            return self;
+        }
         let key = String::from_utf8_lossy(&resource.to_string()).into_owned();
         self.resources.insert(key, resource);
         self
+    }
+
+    /// Whether `addResource()` skips the `ClassExistenceResource` of
+    /// `class`: an existing class declared in a vendor directory, or a
+    /// missing one that no PSR-4 prefix of the Composer autoloader maps
+    /// to a directory outside the vendors (no autoloader of the
+    /// application would load it). An autoloader that is not Composer's
+    /// may load anything.
+    fn class_resource_in_vendor(&self, class: &str) -> bool {
+        let index: Arc<dyn ClassIndex> = self.classes.clone();
+        let fresh = with_class_index(index, || {
+            ClassExistenceResource::new(class, Some(false)).is_fresh(1)
+        });
+        if fresh.is_ok_and(|fresh| !fresh) {
+            let file = self
+                .classes
+                .reflect(class)
+                .ok()
+                .flatten()
+                .and_then(|c| c.file.clone());
+            return file.is_some_and(|f| self.in_vendors(&f));
+        }
+        let Some(psr4) = self.classes.psr4() else {
+            return false;
+        };
+        let mut in_vendor = true;
+        for (prefix, dirs) in psr4 {
+            if !class.starts_with(prefix.as_str()) {
+                continue;
+            }
+            for dir in dirs {
+                let Some(dir) = symfony_finder::fs::realpath(dir.as_bytes()) else {
+                    continue;
+                };
+                in_vendor = self.in_vendors(&String::from_utf8_lossy(&dir));
+                if !in_vendor {
+                    return false;
+                }
+            }
+        }
+        in_vendor
     }
 
     /// `setResources($resources)`.
@@ -780,24 +837,109 @@ impl ContainerBuilder {
         if INTERNAL_TYPES.contains(&class.as_str()) {
             return Ok(None);
         }
-        let reflector = if let Some(Some(cached)) = self.class_reflectors.get(&class) {
-            Some(cached.clone())
+        let mut resource = None;
+        let reflector = if let Some(cached) = self.class_reflectors.get(&class) {
+            cached.clone()
         } else {
-            match self.classes.reflect(&class) {
-                Ok(found) => found,
-                Err(message) if throw => {
+            // `new ClassExistenceResource($class, false)`, fresh while the
+            // class does not exist.
+            let existence = ClassExistenceResource::new(&class, Some(false));
+            let index: Arc<dyn ClassIndex> = self.classes.clone();
+            let found = with_class_index(index, || existence.is_fresh(0));
+            resource = Some(existence);
+            match found {
+                Ok(false) => self.classes.reflect(&class).ok().flatten(),
+                Err(e) if throw => {
                     return Err(Error::new(
-                        ErrorKind::Other("ReflectionException".to_string()),
-                        message,
+                        ErrorKind::Other(e.class().name().to_owned()),
+                        String::from_utf8_lossy(e.get_message()).into_owned(),
                     ));
                 }
-                Err(_) => None,
+                // Fresh: the class does not exist.
+                Ok(true) | Err(_) => None,
             }
         };
         if self.track_resources {
+            match &reflector {
+                None => {
+                    let resource = resource
+                        .unwrap_or_else(|| ClassExistenceResource::new(&class, Some(false)));
+                    self.add_resource(Arc::new(resource));
+                }
+                Some(reflected) if !reflected.is_internal => {
+                    if !reflected
+                        .file
+                        .as_deref()
+                        .is_some_and(|f| self.in_vendors(f))
+                    {
+                        let vendors: Vec<Vec<u8>> = self
+                            .classes
+                            .vendors()
+                            .iter()
+                            .map(|v| v.as_bytes().to_vec())
+                            .collect();
+                        let resource = ReflectionClassResource::new(
+                            &self.reflected_class(reflected),
+                            &vendors,
+                        );
+                        self.add_resource(Arc::new(resource));
+                    }
+                }
+                Some(_) => {}
+            }
             self.class_reflectors.insert(class, reflector.clone());
         }
         Ok(reflector)
+    }
+
+    /// The `\ReflectionClass` a `ReflectionClassResource` reads: the
+    /// files of the class's interfaces, then of the class, its traits and
+    /// its parents (`loadFiles()`), and the signature hash the converter
+    /// recorded (none: an empty hash, the class being fixed at build
+    /// time).
+    fn reflected_class(&self, class: &ClassMetadata) -> ReflectedClass {
+        fn load(registry: &ClassRegistry, class: &ClassMetadata, files: &mut Vec<Vec<u8>>) {
+            for interface in registry.interface_names(class) {
+                if let Some(interface) = registry.class(&interface) {
+                    load(registry, &interface, files);
+                }
+            }
+            let mut current = Some(Arc::new(class.clone()));
+            while let Some(c) = current {
+                if let Some(file) = &c.file {
+                    files.push(file.as_bytes().to_vec());
+                }
+                for trait_ in &c.traits {
+                    if let Some(t) = registry.class(trait_) {
+                        load(registry, &t, files);
+                    }
+                }
+                current = c.parent.as_deref().and_then(|p| registry.class(p));
+            }
+        }
+        let mut files = Vec::new();
+        load(&self.classes, class, &mut files);
+        ReflectedClass {
+            name: class.name.clone(),
+            files,
+            hash: String::new(),
+        }
+    }
+
+    /// `inVendors($path)`: whether `path` (a file: its directory) is in
+    /// one of Composer's vendor directories.
+    fn in_vendors(&self, path: &str) -> bool {
+        let path = path.as_bytes();
+        let dir = if symfony_finder::fs::is_file(path) {
+            php_value::path::dirname(path)
+        } else {
+            path.to_vec()
+        };
+        let dir = symfony_finder::fs::realpath(&dir).unwrap_or(dir);
+        self.classes.vendors().iter().any(|vendor| {
+            let vendor = vendor.as_bytes();
+            dir.starts_with(vendor) && dir.get(vendor.len()) == Some(&b'/')
+        })
     }
 
     /// `ContainerBuilder::willBeAvailable($package, $class,
@@ -2104,9 +2246,60 @@ impl ContainerBuilder {
             .collect()
     }
 
+    /// `Container::getEnv()` through the processor of the prefix in the
+    /// `container.env_var_processors_locator` service, when a shared
+    /// builder has one (as after `RegisterEnvVarProcessorsPass`), cached;
+    /// `None` without such a processor. The processor (a service) and the
+    /// `$getEnv` it is given call the builder back, so it runs with the
+    /// builder parked. `EnvVarProcessor`'s own prefixes stay with the
+    /// builder's `EnvVarResolver`, which ports it.
+    fn get_env_from_processors(&mut self, name: &str, env_name: &str) -> Result<Option<Value>> {
+        let Some(shared) = self.shared.as_ref().and_then(std::sync::Weak::upgrade) else {
+            return Ok(None);
+        };
+        if !self.has(crate::container::ENV_VAR_PROCESSORS_LOCATOR) {
+            return Ok(None);
+        }
+        let (prefix, local_name, has_prefix) = match name.find(':') {
+            Some(i) => (&name[..i], &name[i + 1..], true),
+            None => ("string", name, false),
+        };
+        // The core prefixes are `EnvVarProcessor`'s, which the builder's
+        // `EnvVarResolver` is (with the kernel's `$_ENV`/`$_SERVER` for a
+        // booted kernel): only another processor's prefix goes to its
+        // service.
+        if crate::env_var_processor::PROVIDED_TYPES
+            .iter()
+            .any(|(core, _)| *core == prefix)
+        {
+            return Ok(None);
+        }
+        let processors = self
+            .get(
+                crate::container::ENV_VAR_PROCESSORS_LOCATOR,
+                InvalidBehavior::Exception,
+            )?
+            .unwrap_or_default();
+        let Some(processor) = self.parked(|| env::locator_processor(&processors, prefix))? else {
+            return Ok(None);
+        };
+        let prefix = if has_prefix { prefix } else { "" };
+        self.resolving.push(env_name.to_owned());
+        let result = self.parked(|| {
+            processor.get_env(prefix, local_name, &|n: &str| {
+                lazy::with_locked(&shared, |builder| builder.get_env(n))
+            })
+        });
+        self.unresolve(env_name);
+        let value = result?;
+        self.env_cache.insert(name, value.clone());
+        Ok(Some(value))
+    }
+
     /// `getEnv($name)`: `Container::getEnv()` (cached, circular uses
-    /// refused) through the [`EnvVarResolver`], then the builder's
-    /// placeholder handling.
+    /// refused) through the processor of its prefix
+    /// ([`Self::get_env_from_processors`]), else the [`EnvVarResolver`],
+    /// then the builder's placeholder handling.
     pub fn get_env(&mut self, name: &str) -> Result<Value> {
         let env_name = format!("env({name})");
         if self.resolving.contains(&env_name) {
@@ -2114,6 +2307,8 @@ impl ContainerBuilder {
         }
         let value = if let Some(cached) = self.env_cache.get(name) {
             cached.clone()
+        } else if let Some(value) = self.get_env_from_processors(name, &env_name)? {
+            value
         } else {
             let resolver = self
                 .env_var_resolver
@@ -2753,53 +2948,19 @@ impl crate::container_interface::ContainerInterface for std::sync::Mutex<Contain
     /// is not created yet can be replaced (as `KernelTestCase` tests do
     /// with `self::getContainer()->set()`); a private one cannot.
     fn set(&self, id: &str, service: Option<Value>) -> Result<()> {
-        let mut builder = lock(self);
-        if builder.compiled
-            && let Some(definition) = builder.definitions.get(id)
-            && !definition.is_synthetic()
-        {
-            if !definition.is_public() {
-                return Err(Error::invalid_argument(if service.is_none() {
-                    format!("The \"{id}\" service is private, you cannot unset it.")
-                } else {
-                    format!("The \"{id}\" service is private, you cannot replace it.")
-                }));
-            }
-            if builder.services.contains_key(id) {
-                return Err(Error::invalid_argument(format!(
-                    "The \"{id}\" service is already initialized, you cannot replace it."
-                )));
-            }
-            match service {
-                None => {
-                    builder.services.remove(id);
-                }
-                Some(service) => {
-                    builder.services.insert(id, service);
-                }
-            }
-            return Ok(());
-        }
-        if builder.compiled && builder.removed_ids.contains_key(id) {
-            return Err(Error::invalid_argument(if service.is_none() {
-                format!("The \"{id}\" service is private, you cannot unset it.")
-            } else {
-                format!("The \"{id}\" service is private, you cannot replace it.")
-            }));
-        }
-        builder.set(id, service)
+        with_builder(self, |builder| set_on_compiled(builder, id, service))
     }
 
     fn get(&self, id: &str, invalid_behavior: InvalidBehavior) -> Result<Option<Value>> {
-        lock(self).get(id, invalid_behavior)
+        with_builder(self, |builder| builder.get(id, invalid_behavior))
     }
 
     fn has(&self, id: &str) -> bool {
-        lock(self).has(id)
+        with_builder(self, |builder| builder.has(id))
     }
 
     fn initialized(&self, id: &str) -> bool {
-        lock(self).initialized(id)
+        with_builder(self, |builder| builder.initialized(id))
     }
 
     /// The dumped container resolves `%env()%` parameters when they are
@@ -2807,22 +2968,23 @@ impl crate::container_interface::ContainerInterface for std::sync::Mutex<Contain
     /// `container.env_var_processors_locator` processors), so the env
     /// placeholders `compile(false)` keeps are resolved here.
     fn get_parameter(&self, name: &str) -> Result<Value> {
-        let value = lock(self).get_parameter(name)?;
+        let value = with_builder(self, |builder| builder.get_parameter(name))?;
         for env in env::used_envs(self, &value)? {
             env::get_env(self, &env)?;
         }
-        let mut builder = lock(self);
-        let escaped = builder.parameter_bag.escape_value(&value);
-        let resolved = builder.resolve_env_placeholders(escaped, &EnvFormat::Resolve, None)?;
-        Ok(builder.parameter_bag.unescape_value(&resolved))
+        with_builder(self, |builder| {
+            let escaped = builder.parameter_bag.escape_value(&value);
+            let resolved = builder.resolve_env_placeholders(escaped, &EnvFormat::Resolve, None)?;
+            Ok(builder.parameter_bag.unescape_value(&resolved))
+        })
     }
 
     fn has_parameter(&self, name: &str) -> bool {
-        lock(self).has_parameter(name)
+        with_builder(self, |builder| builder.has_parameter(name))
     }
 
     fn set_parameter(&self, name: &str, value: Value) -> Result<()> {
-        lock(self).set_parameter(name, value)
+        with_builder(self, |builder| builder.set_parameter(name, value))
     }
 
     fn as_container(&self) -> Option<&dyn crate::container_interface::ContainerProtected> {
@@ -2835,63 +2997,104 @@ impl crate::container_interface::ContainerInterface for std::sync::Mutex<Contain
 /// the lock held, so it must not call the builder back.
 impl crate::container_interface::ContainerProtected for std::sync::Mutex<ContainerBuilder> {
     fn to_value(&self) -> Value {
-        lock(self).this.clone().unwrap_or_default()
+        with_builder(self, |builder| builder.this.clone().unwrap_or_default())
     }
 
     fn has_private(&self, id: &str) -> bool {
-        lock(self).privates.contains_key(id)
+        with_builder(self, |builder| builder.privates.contains_key(id))
     }
 
     fn set_private(&self, id: &str, service: Option<Value>) {
-        let mut builder = lock(self);
-        match service {
+        with_builder(self, |builder| match service {
             Some(service) if !matches!(service, Value::Null) => {
                 builder.privates.insert(id, service);
             }
             _ => {
                 builder.privates.remove(id);
             }
-        }
+        });
     }
 
     fn set_factory(&self, id: &str, factory: Value) {
-        lock(self).factories.insert(id, factory);
+        with_builder(self, |builder| builder.factories.insert(id, factory));
     }
 
     fn reset(&self) {
-        lock(self).reset();
+        with_builder(self, ContainerBuilder::reset);
     }
 
     fn compile(&self) -> Result<()> {
-        lock(self).compile(false)
+        with_builder(self, |builder| builder.compile(false))
     }
 
     fn is_compiled(&self) -> bool {
-        lock(self).is_compiled()
+        with_builder(self, |builder| builder.is_compiled())
     }
 
     fn get_service_ids(&self) -> Vec<String> {
-        lock(self).get_service_ids()
+        with_builder(self, |builder| builder.get_service_ids())
     }
 
     fn get_removed_ids(&self) -> Vec<String> {
-        lock(self)
-            .get_removed_ids()
-            .iter()
-            .map(|(id, _)| id.to_owned())
-            .collect()
+        with_builder(self, |builder| {
+            builder
+                .get_removed_ids()
+                .iter()
+                .map(|(id, _)| id.to_owned())
+                .collect()
+        })
     }
 
     fn find_service_id(&self, service: &Value) -> Option<String> {
-        let builder = lock(self);
         let search = |map: &IdMap<Value>| {
             map.iter()
                 .find(|(_, v)| v.identical(service))
                 .map(|(id, _)| id.to_owned())
                 .filter(|id| !crate::container::is_falsy_id(id))
         };
-        search(&builder.services).or_else(|| search(&builder.privates))
+        with_builder(self, |builder| {
+            search(&builder.services).or_else(|| search(&builder.privates))
+        })
     }
+}
+
+/// `Container::set()` on a compiled builder (see the `ContainerInterface`
+/// implementation of the shared builder).
+fn set_on_compiled(builder: &mut ContainerBuilder, id: &str, service: Option<Value>) -> Result<()> {
+    if builder.compiled
+        && let Some(definition) = builder.definitions.get(id)
+        && !definition.is_synthetic()
+    {
+        if !definition.is_public() {
+            return Err(Error::invalid_argument(if service.is_none() {
+                format!("The \"{id}\" service is private, you cannot unset it.")
+            } else {
+                format!("The \"{id}\" service is private, you cannot replace it.")
+            }));
+        }
+        if builder.services.contains_key(id) {
+            return Err(Error::invalid_argument(format!(
+                "The \"{id}\" service is already initialized, you cannot replace it."
+            )));
+        }
+        match service {
+            None => {
+                builder.services.remove(id);
+            }
+            Some(service) => {
+                builder.services.insert(id, service);
+            }
+        }
+        return Ok(());
+    }
+    if builder.compiled && builder.removed_ids.contains_key(id) {
+        return Err(Error::invalid_argument(if service.is_none() {
+            format!("The \"{id}\" service is private, you cannot unset it.")
+        } else {
+            format!("The \"{id}\" service is private, you cannot replace it.")
+        }));
+    }
+    builder.set(id, service)
 }
 
 /// The container a `Container` object value is: a dumped `Container`, or
@@ -2906,6 +3109,19 @@ pub fn container_of(
     }
     lazy::shared_builder(value)
         .map(|b| b as Arc<dyn crate::container_interface::ContainerProtected>)
+}
+
+/// `f` on the shared builder: the one parked on this thread while it runs
+/// user code (a factory, or an env var processor, which may call the
+/// container back), else the builder locked.
+pub(super) fn with_builder<R>(
+    builder: &std::sync::Mutex<ContainerBuilder>,
+    f: impl FnOnce(&mut ContainerBuilder) -> R,
+) -> R {
+    match park::with_parked(builder, f) {
+        Ok(result) => result,
+        Err(f) => f(&mut lock(builder)),
+    }
 }
 
 fn lock<T>(builder: &std::sync::Mutex<T>) -> std::sync::MutexGuard<'_, T> {

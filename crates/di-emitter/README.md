@@ -87,7 +87,7 @@ refuse it with the same text:
 | A constructor (or factory) cycle | `Circular reference detected for service "a", path: "a -> b -> a".` |
 | A `%name%` of a parameter that does not exist | `You have requested a non-existent parameter "name".` |
 | A decorated (unresolved) or abstract definition | `unsupported attribute decorates="b" on <service>`, `unsupported attribute abstract="true" on <service>` |
-| A definition with a file | `unsupported element <file> in a service` |
+| A definition whose file is named by an env var (a file named plainly is left out: its classes are in the class registry) | `unsupported element <file> named by an env var in a service` |
 | A definition without a class and without a factory | `service "a" has no class` |
 | An abstract argument of a service | Symfony's `Argument "$baz" of service "foo" is abstract: should be defined by Pass.` |
 | Expressions (only in `emit()`: the run-time container evaluates them), strings that are not UTF-8 (a `type="binary"` string of UTF-8 text, such as one with control characters, is read), service locators (tagged or not; only in `emit()` for the untagged ones) | `unsupported argument type="expression"` (`binary`, `service_locator`, `tagged_locator`) |

@@ -267,7 +267,7 @@ fn yaml_refused() -> Vec<(&'static str, &'static str, Option<&'static str>, Loca
     vec![
         (
             "container_with_env_placeholders.yml",
-            "unsupported element <file> in a service",
+            "unsupported element <file> named by an env var in a service",
             None,
             Location::Service("service".into()),
         ),
@@ -374,7 +374,7 @@ fn upstream_test_containers() {
         (
             "env_placeholders",
             env_placeholders,
-            "unsupported element <file> in a service",
+            "unsupported element <file> named by an env var in a service",
             Location::Service("service".into()),
         ),
     ];

@@ -14,7 +14,11 @@
 //! `putenv()` is a symfony-dotenv `Globals` of the test, which the
 //! container's `EnvVarProcessor` reads. testAddServiceWithoutCompilation
 //! uses an empty builder, not `containers/container9.php`: the dumper
-//! refuses any uncompiled builder before it reads it.
+//! refuses any uncompiled builder before it reads it. The container9
+//! tests (and testOverrideServiceWhenUsingADumpedContainer, whose
+//! `services9_compiled.php` is container9's dump) share one compiled
+//! container9; a service's `setFile()` is left out by the emitter, as the
+//! file's classes are in the class registry.
 //!
 //! Upstream: symfony/dependency-injection Tests/Dumper/PhpDumperTest.php
 
@@ -1566,4 +1570,68 @@ fn testLazyAutowireAttributeWithMissingNullableService() {
     assert!(property(&bar, "foo").is_null());
     assert!(property(&bar, "bar").is_null());
     assert!(property(&bar, "baz").is_null());
+}
+
+/// `containers/container9.php`'s compiled container (with `foo_bar` set).
+fn container9_compiled() -> Result<Arc<Container>> {
+    container9::container(registry())
+}
+
+#[test]
+fn testAliases() {
+    let container = container9_compiled().unwrap();
+    let foo = get(&container, "foo").unwrap();
+    assert!(foo.identical(&get(&container, "alias_for_foo").unwrap()));
+    assert!(foo.identical(&get(&container, "alias_for_alias").unwrap()));
+}
+
+#[test]
+fn testErroredDefinition() {
+    let container = container9_compiled().unwrap();
+    let e = get(&container, "runtime_error").unwrap_err();
+    assert!(e.is(&ErrorKind::Runtime), "{e}");
+    assert_eq!("Service \"errored_definition\" is broken.", e.message());
+}
+
+#[test]
+fn testOverrideServiceWhenUsingADumpedContainer() {
+    let container = container9_compiled().unwrap();
+    get(&container, "decorator_service").unwrap();
+    let decorator = StdClass::object(PhpArray::new());
+    let e = container
+        .set("decorator_service", Some(decorator))
+        .unwrap_err();
+    assert!(e.is(&ErrorKind::InvalidArgument), "{e}");
+    assert_eq!(
+        "The \"decorator_service\" service is already initialized, you cannot replace it.",
+        e.message()
+    );
+}
+
+#[test]
+fn testNonSharedLazy() {
+    use symfony_dependency_injection::service_object::is_uninitialized_lazy_object;
+    let container = non_shared_lazy::container(registry()).unwrap();
+
+    let foo1 = get(&container, "foo").unwrap();
+    assert!(is_uninitialized_lazy_object(&foo1));
+
+    let foo2 = get(&container, "foo").unwrap();
+    assert!(is_uninitialized_lazy_object(&foo2));
+
+    assert!(!foo1.identical(&foo2));
+}
+
+#[test]
+fn testNonSharedLazyAsFiles() {
+    use symfony_dependency_injection::service_object::is_uninitialized_lazy_object;
+    let container = non_shared_lazy_as_files::container(registry()).unwrap();
+
+    let foo1 = get(&container, "non_shared_foo").unwrap();
+    assert!(is_uninitialized_lazy_object(&foo1));
+
+    let foo2 = get(&container, "non_shared_foo").unwrap();
+    assert!(is_uninitialized_lazy_object(&foo2));
+
+    assert!(!foo1.identical(&foo2));
 }

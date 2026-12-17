@@ -66,13 +66,13 @@ Loader/LoaderInterface.php	LoaderInterface	8	ported	crates/config/src/loader/mod
 Loader/LoaderResolver.php	LoaderResolver	29	ported	crates/config/src/loader/loader_resolver.rs
 Loader/LoaderResolverInterface.php	LoaderResolverInterface	5	ported	crates/config/src/loader/mod.rs
 Loader/ParamConfigurator.php	ParamConfigurator	12	ported	crates/config/src/loader/mod.rs
-Resource/ClassExistenceResource.php	ClassExistenceResource	156	pending	
+Resource/ClassExistenceResource.php	ClassExistenceResource	156	ported	crates/config/src/resource/class_existence_resource.rs
 Resource/ComposerResource.php	ComposerResource	43	pending	
 Resource/DirectoryResource.php	DirectoryResource	60	ported	crates/config/src/resource/directory_resource.rs
 Resource/FileExistenceResource.php	FileExistenceResource	29	ported	crates/config/src/resource/file_existence_resource.rs
 Resource/FileResource.php	FileResource	31	ported	crates/config/src/resource/file_resource.rs
 Resource/GlobResource.php	GlobResource	199	ported	crates/config/src/resource/glob_resource.rs
-Resource/ReflectionClassResource.php	ReflectionClassResource	174	pending	
+Resource/ReflectionClassResource.php	ReflectionClassResource	174	ported	crates/config/src/resource/reflection_class_resource.rs
 Resource/ResourceInterface.php	ResourceInterface	5	ported	crates/config/src/resource/mod.rs
 Resource/SelfCheckingResourceChecker.php	SelfCheckingResourceChecker	15	ported	crates/config/src/resource/self_checking_resource_checker.rs
 Resource/SelfCheckingResourceInterface.php	SelfCheckingResourceInterface	5	ported	crates/config/src/resource/mod.rs

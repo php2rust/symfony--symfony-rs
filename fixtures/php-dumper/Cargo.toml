@@ -8,11 +8,17 @@ description = "PhpDumperTest's behaviour tests on containers compiled to Rust at
 
 [dependencies]
 php-value = { workspace = true }
+symfony-config = { path = "../../crates/config" }
+# `containers.rs` (shared with the DI tests) reads the recorded dumps.
+serde_json = "1.0.154"
 symfony-dependency-injection = { path = "../../crates/dependency-injection" }
 symfony-expression-language = { path = "../../crates/expression-language" }
 
 [build-dependencies]
 php-value = { workspace = true }
+symfony-config = { path = "../../crates/config" }
+# `containers.rs` (shared with the DI tests) reads the recorded dumps.
+serde_json = "1.0.154"
 symfony-dependency-injection = { path = "../../crates/dependency-injection" }
 symfony-expression-language = { path = "../../crates/expression-language" }
 symfony-di-emitter = { path = "../../crates/di-emitter" }

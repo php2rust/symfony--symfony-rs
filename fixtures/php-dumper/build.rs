@@ -10,6 +10,8 @@
     reason = "the test helpers of the classes are for the tests"
 )]
 mod classes;
+#[path = "../../crates/dependency-injection/tests/support/containers.rs"]
+mod containers;
 #[path = "src/scenarios.rs"]
 mod scenarios;
 
