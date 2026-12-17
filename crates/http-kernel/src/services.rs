@@ -112,6 +112,9 @@ pub const UID_VALUE_RESOLVER: &str =
 /// `Symfony\Component\ErrorHandler\ErrorRenderer\HtmlErrorRenderer`.
 pub const HTML_ERROR_RENDERER: &str =
     "Symfony\\Component\\ErrorHandler\\ErrorRenderer\\HtmlErrorRenderer";
+/// `CliErrorRenderer::class`.
+pub const CLI_ERROR_RENDERER: &str =
+    "Symfony\\Component\\ErrorHandler\\ErrorRenderer\\CliErrorRenderer";
 /// `Symfony\Component\ErrorHandler\ErrorRenderer\ErrorRendererInterface`.
 pub const ERROR_RENDERER_INTERFACE: &str =
     "Symfony\\Component\\ErrorHandler\\ErrorRenderer\\ErrorRendererInterface";
@@ -983,6 +986,9 @@ impl RequestContextAwareInterface for ContextAware {
 pub struct ErrorRendererObject {
     class: String,
     renderer: Arc<dyn ErrorRendererInterface + Send + Sync>,
+    /// The renderer when it is an `HtmlErrorRenderer` (its `getBody()` and
+    /// `getStylesheet()`).
+    html: Option<Arc<HtmlErrorRenderer>>,
 }
 
 impl std::fmt::Debug for ErrorRendererObject {
@@ -1002,7 +1008,27 @@ impl ErrorRendererObject {
         Value::new_object(Self {
             class: class.into(),
             renderer,
+            html: None,
         })
+    }
+
+    /// An `HtmlErrorRenderer` of `class` (it or a subclass).
+    pub fn html_value(class: impl Into<String>, renderer: Arc<HtmlErrorRenderer>) -> Value {
+        Value::new_object(Self {
+            class: class.into(),
+            renderer: Arc::clone(&renderer) as Arc<dyn ErrorRendererInterface + Send + Sync>,
+            html: Some(renderer),
+        })
+    }
+
+    /// The `HtmlErrorRenderer` a PHP value holds, if it is one.
+    pub fn html_of(value: &Value) -> Option<Arc<HtmlErrorRenderer>> {
+        value
+            .as_object()?
+            .downcast_ref::<Self>()?
+            .html
+            .as_ref()
+            .map(Arc::clone)
     }
 
     /// The renderer a PHP value holds, if it is one.
@@ -1247,7 +1273,7 @@ fn html_error_renderer(arguments: &PhpArray) -> Result<Value> {
         .with_charset(charset.as_deref())
         .with_project_dir(project_dir)
         .with_output_buffer(output_buffer);
-    Ok(ErrorRendererObject::value(
+    Ok(ErrorRendererObject::html_value(
         HTML_ERROR_RENDERER,
         Arc::new(renderer),
     ))
@@ -1731,6 +1757,13 @@ pub fn register_classes(registry: &mut ClassRegistry) {
     }
     add(registry, FILE_LINK_FORMATTER, file_link_formatter);
     add(registry, HTML_ERROR_RENDERER, html_error_renderer);
+    // `new CliErrorRenderer()`.
+    add(registry, CLI_ERROR_RENDERER, |_| {
+        Ok(ErrorRendererObject::value(
+            CLI_ERROR_RENDERER,
+            Arc::new(symfony_error_handler::error_renderer::cli_error_renderer::CliErrorRenderer),
+        ))
+    });
     add_static(
         registry,
         HTML_ERROR_RENDERER,

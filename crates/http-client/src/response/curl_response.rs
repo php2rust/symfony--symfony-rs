@@ -555,8 +555,12 @@ fn first_header(headers: &PhpArray, name: &str) -> Option<Vec<u8>> {
 
 /// The `curl_getinfo()` getters of an easy handle, in or out of the multi
 /// handle.
-pub trait Getters {
+pub trait Getters: InfoGetters {
     fn handler(&self) -> &CurlHandler;
+}
+
+/// The getters `curl_getinfo()` reads from libcurl.
+pub trait InfoGetters {
     fn effective_url_bytes(&self) -> Option<Vec<u8>>;
     fn content_type_bytes(&self) -> Option<Vec<u8>>;
     fn response_code(&self) -> i64;
@@ -584,6 +588,14 @@ macro_rules! impl_getters {
             fn handler(&self) -> &CurlHandler {
                 self.get_ref()
             }
+        }
+        impl_info_getters!($ty);
+    };
+}
+
+macro_rules! impl_info_getters {
+    ($ty:ty) => {
+        impl InfoGetters for $ty {
             fn effective_url_bytes(&self) -> Option<Vec<u8>> {
                 self.effective_url_bytes()
                     .ok()
@@ -648,6 +660,7 @@ macro_rules! impl_getters {
 
 impl_getters!(Easy2<CurlHandler>);
 impl_getters!(Easy2Handle<CurlHandler>);
+impl_info_getters!(curl::easy::Easy);
 
 /// curl's times are microseconds.
 fn micros(t: f64) -> f64 {
@@ -663,13 +676,20 @@ fn micros_int(t: f64) -> i64 {
 }
 
 /// `curl_getinfo($ch)`, kept by the handler.
+pub fn store_info<G: Getters>(easy: &G) {
+    let handler = easy.handler();
+    let mut state = lock(&handler.state);
+    let info = curl_getinfo(easy, &state);
+    state.curl_info = info;
+}
+
+/// `curl_getinfo($ch)` of a handle and what its handler knows of the
+/// transfer.
 #[expect(
     clippy::too_many_lines,
     reason = "the keys of PHP's curl_getinfo() array"
 )]
-pub fn store_info<G: Getters>(easy: &G) {
-    let handler = easy.handler();
-    let mut state = lock(&handler.state);
+pub fn curl_getinfo<G: InfoGetters + ?Sized>(easy: &G, state: &HandlerState) -> PhpArray {
     let leg = easy.times();
     let t: Vec<f64> = leg
         .iter()
@@ -774,7 +794,7 @@ pub fn store_info<G: Getters>(easy: &G) {
     let path = |p: &Option<Vec<u8>>| Value::String(p.clone().unwrap_or_default().into());
     info.insert("capath", path(&state.capath));
     info.insert("cainfo", path(&state.cainfo));
-    state.curl_info = info;
+    info
 }
 
 /// The response's error for a transfer curl reports done.
@@ -898,18 +918,19 @@ fn transfer_done(worker: &mut CurlWorker, id: i64, result: std::result::Result<(
     }
     let wait_for = lock(&state).wait_for;
 
-    let url = Getters::effective_url_bytes(handle).unwrap_or_else(|| lock(&state).url.clone());
+    let url = InfoGetters::effective_url_bytes(handle).unwrap_or_else(|| lock(&state).url.clone());
     #[expect(clippy::float_cmp, reason = "PHP's === on curl's sizes")]
     let ok = match &result {
         Ok(()) => true,
         Err(e) => {
             e.is_too_many_redirects()
                 || b"_0" == &wait_for
-                || Getters::download_size(handle) == Getters::content_length_download(handle)
+                || InfoGetters::download_size(handle)
+                    == InfoGetters::content_length_download(handle)
                 || (b'C' == wait_for[0]
                     && e.extra_description()
                         == Some("OpenSSL SSL_read: SSL_ERROR_SYSCALL, errno 0")
-                    && -1.0 == Getters::content_length_download(handle)
+                    && -1.0 == InfoGetters::content_length_download(handle)
                     && match lock(&core).headers.get(&Key::from("connection")) {
                         Some(Value::Array(values)) => values
                             .values()
@@ -951,9 +972,9 @@ fn retry_ntlm_on_fresh_connection(
         _ => false,
     };
     if curl_sys::CURLE_OK != code
-        || 401 != Getters::response_code(handle)
+        || 401 != InfoGetters::response_code(handle)
         || !ntlm_available
-        || 0 != Getters::num_connects(handle)
+        || 0 != InfoGetters::num_connects(handle)
         || worker
             .shared
             .lock()

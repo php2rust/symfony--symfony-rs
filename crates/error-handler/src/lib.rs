@@ -18,13 +18,16 @@ struct ReadmeExample;
 
 pub mod buffering_logger;
 pub mod command;
+pub mod debug;
+pub mod debug_class_loader;
 pub mod engine;
 pub mod error;
 pub mod error_enhancer;
 pub mod error_handler;
 pub mod error_renderer;
 pub mod exception;
-mod php;
+pub mod internal;
+pub mod php;
 pub mod throwable;
 
 pub use buffering_logger::BufferingLogger;

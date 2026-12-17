@@ -4,7 +4,8 @@
 //! and `timezone`), `ArrayObject` and `ArrayIterator` (`[flags, storage,
 //! members]`), `SplObjectStorage` (`[[object, info, ...], members]`) and
 //! the exceptions and errors ([`crate::throwable`]), and `BcMath\Number`
-//! (`['value' => <its string form>]`).
+//! (`['value' => <its string form>]`), `DateInterval` and `DatePeriod`
+//! (php-date; their `__serialize()` arrays) and `HashContext`.
 //!
 //! The SPL objects are made empty first and filled by `__unserialize()`,
 //! so they can hold themselves; the dates hold no object and are built in
@@ -15,8 +16,12 @@
 use std::sync::{Arc, LazyLock};
 
 use php_date::object::DateTime;
-use php_date::{DateTimeImmutable, DateTimeZone};
+use php_date::{
+    DateDiff, DatePeriod, DateTimeImmutable, DateTimeZone, PeriodEnd, RelativeInterval,
+};
 use php_value::bcmath::BcNumber;
+use php_value::date_interval::DateInterval;
+use php_value::hash_context::HashContext;
 use php_value::object::{ArrayIterator, ArrayObject};
 use php_value::spl::SplObjectStorage;
 use php_value::value::{Object, new_object};
@@ -37,6 +42,9 @@ pub(crate) fn hooks(class: &str) -> Option<Hooks> {
         "arrayiterator" => Hooks::Mutable(array_like(false)),
         "splobjectstorage" => Hooks::Mutable(object_storage()),
         "bcmath\\number" => Hooks::Built(number_describe(), number_build()),
+        "dateinterval" => Hooks::Built(date_describe(), interval_build()),
+        "dateperiod" => Hooks::Built(date_describe(), period_build()),
+        "hashcontext" => Hooks::Built(hash_describe(), hash_build()),
         _ => Hooks::Mutable(throwable::class_hooks(class)?),
     })
 }
@@ -83,6 +91,112 @@ fn date_build(class: String) -> Build {
         } else {
             new_object(instant)
         })
+    })
+}
+
+fn int_at(data: &PhpArray, key: &str) -> Option<i64> {
+    match data.get(&Key::from(key)) {
+        Some(Value::Int(n)) => Some(*n),
+        _ => None,
+    }
+}
+
+/// `DateInterval::__unserialize()`: a text interval
+/// (`createFromDateString()`, `from_string`), or the fields, with the
+/// `days` of an interval `diff()` made.
+fn interval_build() -> Build {
+    Arc::new(|restored: Restored| {
+        let class = DateInterval::CLASS;
+        let Restored::Unserialize(data) = restored else {
+            return Err(argument_error(class));
+        };
+        if data.get(&Key::from("from_string")) == Some(&Value::Bool(true)) {
+            return string_at(&data, "date_string")
+                .and_then(|text| RelativeInterval::create_from_date_string(&text).ok())
+                .map(new_object)
+                .ok_or_else(|| argument_error(class));
+        }
+        let field = |key: &str| int_at(&data, key).ok_or_else(|| argument_error(class));
+        let seconds = match data.get(&Key::from("f")) {
+            Some(Value::Float(f)) => *f,
+            _ => return Err(argument_error(class)),
+        };
+        #[expect(
+            clippy::cast_possible_truncation,
+            reason = "f is a fraction of a second: its microseconds fit"
+        )]
+        let microsecond = (seconds * 1_000_000.0).round() as i64;
+        let interval = DateInterval {
+            y: field("y")?,
+            m: field("m")?,
+            d: field("d")?,
+            h: field("h")?,
+            i: field("i")?,
+            s: field("s")?,
+            microsecond,
+            invert: field("invert")? != 0,
+        };
+        Ok(match int_at(&data, "days") {
+            Some(days) => new_object(DateDiff { interval, days }),
+            None => new_object(interval),
+        })
+    })
+}
+
+/// `DatePeriod::__unserialize()`: the start date, the interval, and the
+/// end date or the number of recurrences.
+fn period_build() -> Build {
+    Arc::new(|restored: Restored| {
+        let class = DatePeriod::CLASS;
+        let Restored::Unserialize(data) = restored else {
+            return Err(argument_error(class));
+        };
+        let get = |key: &str| data.get(&Key::from(key)).cloned().unwrap_or_default();
+        let include_start = get("include_start_date") == Value::Bool(true);
+        let include_end = get("include_end_date") == Value::Bool(true);
+        let end = match get("end") {
+            Value::Null => PeriodEnd::Recurrences(
+                int_at(&data, "recurrences").ok_or_else(|| argument_error(class))?
+                    - i64::from(include_start)
+                    - i64::from(include_end),
+            ),
+            end => PeriodEnd::Date(end),
+        };
+        let options = if include_start {
+            0
+        } else {
+            DatePeriod::EXCLUDE_START_DATE
+        } | if include_end {
+            DatePeriod::INCLUDE_END_DATE
+        } else {
+            0
+        };
+        DatePeriod::from_values(&get("start"), &get("interval"), &end, options)
+            .and_then(Result::ok)
+            .map(new_object)
+            .ok_or_else(|| argument_error(class))
+    })
+}
+
+/// `HashContext::__serialize()`.
+fn hash_describe() -> Describe {
+    Arc::new(|object: &Object| {
+        object
+            .downcast_ref::<HashContext>()?
+            .serialize()
+            .ok()
+            .map(State::Unserialize)
+    })
+}
+
+fn hash_build() -> Build {
+    Arc::new(|restored: Restored| {
+        let Restored::Unserialize(data) = restored else {
+            return Err(argument_error(HashContext::CLASS));
+        };
+        HashContext::unserialize(&data)
+            .map(new_object)
+            .ok_or_else(|| argument_error(HashContext::CLASS))
     })
 }
 

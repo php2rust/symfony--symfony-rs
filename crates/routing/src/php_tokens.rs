@@ -17,7 +17,7 @@
 
 /// A token's kind.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub(crate) enum Kind {
+pub enum Kind {
     InlineHtml,
     OpenTag,
     CloseTag,
@@ -46,7 +46,7 @@ pub(crate) enum Kind {
 
 /// A token: a single character, or a kind with its text.
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub(crate) enum Token<'a> {
+pub enum Token<'a> {
     Char(u8),
     Named(Kind, &'a [u8]),
 }
@@ -541,7 +541,7 @@ impl Lexer<'_> {
 }
 
 /// `token_get_all($source)`.
-pub(crate) fn token_get_all(src: &[u8]) -> Vec<Token<'_>> {
+pub fn token_get_all(src: &[u8]) -> Vec<Token<'_>> {
     let mut lexer = Lexer {
         src,
         pos: 0,

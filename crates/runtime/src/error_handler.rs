@@ -5,7 +5,7 @@
 //! [`engine`](symfony_error_handler::engine). The ini settings they write
 //! (`display_errors`, `zend.assertions`, `assert.*`) have no counterpart:
 //! a converted application has no PHP assertions and writes no errors to
-//! its output. `DebugClassLoader::enable()` is not ported.
+//! its output.
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
@@ -13,6 +13,7 @@
 
 use std::sync::Arc;
 
+use symfony_error_handler::debug_class_loader::DebugClassLoader;
 use symfony_error_handler::engine::{
     self, E_ALL, E_COMPILE_ERROR, E_CORE_ERROR, E_DEPRECATED, E_ERROR, E_PARSE,
     E_RECOVERABLE_ERROR, E_USER_DEPRECATED, E_USER_ERROR, ErrorCallable,
@@ -68,6 +69,9 @@ impl SymfonyErrorHandler {
     /// `SymfonyErrorHandler::register($debug)`.
     pub fn register(debug: bool) {
         engine::set_error_reporting(E_ALL & !E_DEPRECATED & !E_USER_DEPRECATED);
+        if debug {
+            DebugClassLoader::enable(None);
+        }
         ErrorHandler::register(
             Some(ErrorHandler::new(
                 Some(Arc::new(BufferingLogger::new())),

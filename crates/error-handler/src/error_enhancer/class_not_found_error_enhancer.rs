@@ -94,7 +94,7 @@ fn class_candidates(class: &str) -> Vec<String> {
     let mut classes: Vec<String> = Vec::new();
     for autoloader in engine::spl_autoload_functions() {
         let autoloader = match autoloader {
-            Autoloader::Debug(inner) => *inner,
+            Autoloader::Debug(debug) => debug.get_class_loader().clone(),
             other => other,
         };
         let Autoloader::Composer(loader) = autoloader else {

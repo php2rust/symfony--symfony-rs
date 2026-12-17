@@ -16,6 +16,7 @@ mod console;
 mod container_aware_event_manager_test;
 mod data_collector;
 mod dependency_injection;
+mod doctrine_caster_test;
 mod doctrine_test_helper;
 mod entity_property_writer_test;
 mod entity_resolver_mocks;

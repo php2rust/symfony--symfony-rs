@@ -113,7 +113,7 @@ Tests/VarExporterTest.php	VarExporterTest::testBcMathNumber	ported	crates/var-ex
 Tests/VarExporterTest.php	VarExporterTest::testExport	ported	crates/var-exporter/tests/deep_clone/var_exporter_test.rs::testExport
 Tests/VarExporterTest.php	VarExporterTest::testFailingSerialization	ported	crates/var-exporter/tests/deep_clone/var_exporter_test.rs::testFailingSerialization
 Tests/VarExporterTest.php	VarExporterTest::testFlatArrayIndent	ported	crates/var-exporter/tests/deep_clone/var_exporter_test.rs::testFlatArrayIndent
-Tests/VarExporterTest.php	VarExporterTest::testHashContext	n/a: HashContext (hash_init()) is no object in php-value: no Rust code keeps an incremental hash as a PHP value, so none is exported	
+Tests/VarExporterTest.php	VarExporterTest::testHashContext	ported	crates/var-exporter/tests/deep_clone/var_exporter_test.rs::testHashContext
 Tests/VarExporterTest.php	VarExporterTest::testLoadingLegacyExportedCodeThrows	ported	crates/var-exporter/tests/deep_clone/var_exporter_test.rs::testLoadingLegacyExportedCodeThrows
 Tests/VarExporterTest.php	VarExporterTest::testPhpIncompleteClassesAreForbidden	ported	crates/var-exporter/tests/deep_clone/var_exporter_test.rs::testPhpIncompleteClassesAreForbidden
 Tests/VarExporterTest.php	VarExporterTest::testSleepListingUninitializedTypedPropertyEmitsNoNotice	ported	crates/var-exporter/tests/deep_clone/var_exporter_test.rs::testSleepListingUninitializedTypedPropertyEmitsNoNotice
