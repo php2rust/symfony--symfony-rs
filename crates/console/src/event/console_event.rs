@@ -55,6 +55,11 @@ impl ConsoleEvent {
         &mut self.output
     }
 
+    /// `getOutput()`, read only.
+    pub fn output(&self) -> &EventOutput {
+        &self.output
+    }
+
     /// The caller's output itself, when the event was made with
     /// [`EventOutput::shared`]: a listener may keep it.
     pub fn shared_output(&self) -> Option<crate::output::shared_output::SharedOutputRef> {

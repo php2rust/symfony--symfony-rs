@@ -52,6 +52,7 @@ mod controller_resolver_test;
 mod controller_resolver_this;
 mod data_collector_test;
 mod date_time_value_resolver_test;
+mod debug_handlers_listener_test;
 mod deprecated_classes_test;
 mod disallow_robots_indexing_listener_test;
 mod dump_data_collector_test;
