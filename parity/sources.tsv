@@ -4317,6 +4317,13 @@ crates/notifier/tests/texter_test.rs	symfony/notifier	Tests/TexterTest.php	056e5
 crates/notifier/tests/transport_test.rs	symfony/notifier	Tests/TransportTest.php	056e5c8e0f485d993a24e557ba6a09a957c0b489
 crates/notifier/tests/transports_test.rs	symfony/notifier	Tests/Transport/TransportsTest.php	056e5c8e0f485d993a24e557ba6a09a957c0b489
 crates/notifier/tests/unsupported_scheme_exception_test.rs	symfony/notifier	Tests/Exception/UnsupportedSchemeExceptionTest.php	056e5c8e0f485d993a24e557ba6a09a957c0b489
+crates/novu-notifier/src/novu_options.rs	symfony/novu-notifier	NovuOptions.php	0bc0a54e72f2483417a347d44be9b20f432e9251
+crates/novu-notifier/src/novu_subscriber_recipient.rs	symfony/novu-notifier	NovuSubscriberRecipient.php	0bc0a54e72f2483417a347d44be9b20f432e9251
+crates/novu-notifier/src/novu_transport.rs	symfony/novu-notifier	NovuTransport.php	0bc0a54e72f2483417a347d44be9b20f432e9251
+crates/novu-notifier/src/novu_transport_factory.rs	symfony/novu-notifier	NovuTransportFactory.php	0bc0a54e72f2483417a347d44be9b20f432e9251
+crates/novu-notifier/tests/novu_options_test.rs	symfony/novu-notifier	Tests/NovuOptionsTest.php	0bc0a54e72f2483417a347d44be9b20f432e9251
+crates/novu-notifier/tests/novu_transport_factory_test.rs	symfony/novu-notifier	Tests/NovuTransportFactoryTest.php	0bc0a54e72f2483417a347d44be9b20f432e9251
+crates/novu-notifier/tests/novu_transport_test.rs	symfony/novu-notifier	Tests/NovuTransportTest.php	0bc0a54e72f2483417a347d44be9b20f432e9251
 crates/object-mapper/src/attribute/map.rs	symfony/object-mapper	Attribute/Map.php	81e5c97bd58c3b0ede2fa0aeedfd23cd4e1a15a3
 crates/object-mapper/src/condition/class_rule.rs	symfony/object-mapper	Condition/ClassRule.php	81e5c97bd58c3b0ede2fa0aeedfd23cd4e1a15a3
 crates/object-mapper/src/condition/class_rule_condition_callable_interface.rs	symfony/object-mapper	Condition/ClassRuleConditionCallableInterface.php	81e5c97bd58c3b0ede2fa0aeedfd23cd4e1a15a3

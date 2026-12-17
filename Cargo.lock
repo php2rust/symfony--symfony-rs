@@ -6983,6 +6983,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "symfony-novu-notifier"
+version = "0.1.0"
+dependencies = [
+ "php2rust-value",
+ "rstest",
+ "symfony-event-dispatcher-contracts",
+ "symfony-http-client",
+ "symfony-notifier",
+]
+
+[[package]]
 name = "symfony-object-mapper"
 version = "0.1.0"
 dependencies = [
