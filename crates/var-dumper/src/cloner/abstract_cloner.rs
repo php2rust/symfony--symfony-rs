@@ -22,7 +22,7 @@ use super::stub::{Stub, StubObject};
 use crate::caster::caster::Caster;
 use crate::caster::{
     date_caster, dom_caster, exception_caster, reflection_caster, resource_caster, spl_caster,
-    stub_caster, symfony_caster,
+    stub_caster, symfony_caster, xml_reader_caster,
 };
 use crate::exception::throwing_caster_exception;
 use crate::reflection;
@@ -227,6 +227,10 @@ fn initial_default_casters() -> Vec<(String, CasterFn)> {
         ]
         .map(|(class, c)| (class.to_owned(), c)),
     );
+    casters.push((
+        "XMLReader".to_owned(),
+        caster(xml_reader_caster::cast_xml_reader),
+    ));
     for class in dom_caster::CAST_DOM {
         casters.push(((*class).to_owned(), caster(dom_caster::cast_dom)));
     }

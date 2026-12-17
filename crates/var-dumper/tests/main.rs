@@ -25,3 +25,4 @@ mod stub_caster_test;
 mod symfony_caster_test;
 mod var_cloner_test;
 mod var_dumper_test_trait_test;
+mod xml_reader_caster_test;

@@ -19,6 +19,7 @@ pub mod reflection;
 pub mod reflection_objects;
 pub mod test;
 pub mod var_dumper;
+pub mod xml_reader;
 
 pub use cloner::abstract_cloner::{CasterFn, ClonerInterface, caster};
 pub use cloner::data::Data;

@@ -45,7 +45,7 @@ Caster/TraceStub.php	TraceStub	14	ported	crates/var-dumper/src/caster/trace_stub
 Caster/UninitializedStub.php	UninitializedStub	8	ported	crates/var-dumper/src/caster/uninitialized_stub.rs
 Caster/UuidCaster.php	UuidCaster	13	pending	
 Caster/VirtualStub.php	VirtualStub	9	ported	crates/var-dumper/src/caster/virtual_stub.rs
-Caster/XmlReaderCaster.php	XmlReaderCaster	66	pending	
+Caster/XmlReaderCaster.php	XmlReaderCaster	66	ported	crates/var-dumper/src/caster/xml_reader_caster.rs
 Caster/XmlResourceCaster.php	XmlResourceCaster	40	pending	
 Cloner/AbstractCloner.php	AbstractCloner	276	ported	crates/var-dumper/src/cloner/abstract_cloner.rs
 Cloner/ClonerInterface.php	ClonerInterface	5	pending	
