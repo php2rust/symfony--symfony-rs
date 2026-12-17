@@ -24,21 +24,21 @@ Tests/Caster/DOMCasterTest.php	DOMCasterTest::testCastProcessingInstruction	pend
 Tests/Caster/DOMCasterTest.php	DOMCasterTest::testCastText	pending	
 Tests/Caster/DOMCasterTest.php	DOMCasterTest::testCastXMLDocument	pending	
 Tests/Caster/DOMCasterTest.php	DOMCasterTest::testCastXPath	pending	
-Tests/Caster/DateCasterTest.php	DateCasterTest::testCastDateTime	pending	
-Tests/Caster/DateCasterTest.php	DateCasterTest::testCastDateTimeNoTimezone	pending	
-Tests/Caster/DateCasterTest.php	DateCasterTest::testCastDateTimeWithAdditionalChildProperty	pending	
-Tests/Caster/DateCasterTest.php	DateCasterTest::testCastInterval	pending	
-Tests/Caster/DateCasterTest.php	DateCasterTest::testCastPeriod	pending	
-Tests/Caster/DateCasterTest.php	DateCasterTest::testCastPeriodWithNonForwardInterval	pending	
-Tests/Caster/DateCasterTest.php	DateCasterTest::testCastPeriodWithSubSecondInterval	pending	
-Tests/Caster/DateCasterTest.php	DateCasterTest::testCastTimeZone	pending	
-Tests/Caster/DateCasterTest.php	DateCasterTest::testDumpDateTime	pending	
-Tests/Caster/DateCasterTest.php	DateCasterTest::testDumpDateTimeImmutable	pending	
-Tests/Caster/DateCasterTest.php	DateCasterTest::testDumpInterval	pending	
-Tests/Caster/DateCasterTest.php	DateCasterTest::testDumpIntervalExcludingVerbosity	pending	
-Tests/Caster/DateCasterTest.php	DateCasterTest::testDumpPeriod	pending	
-Tests/Caster/DateCasterTest.php	DateCasterTest::testDumpTimeZone	pending	
-Tests/Caster/DateCasterTest.php	DateCasterTest::testDumpTimeZoneExcludingVerbosity	pending	
+Tests/Caster/DateCasterTest.php	DateCasterTest::testCastDateTime	ported	crates/var-dumper/tests/date_caster_test.rs::testCastDateTime
+Tests/Caster/DateCasterTest.php	DateCasterTest::testCastDateTimeNoTimezone	ported	crates/var-dumper/tests/date_caster_test.rs::testCastDateTimeNoTimezone
+Tests/Caster/DateCasterTest.php	DateCasterTest::testCastDateTimeWithAdditionalChildProperty	ported	crates/var-dumper/tests/date_caster_test.rs::testCastDateTimeWithAdditionalChildProperty
+Tests/Caster/DateCasterTest.php	DateCasterTest::testCastInterval	ported	crates/var-dumper/tests/date_caster_test.rs::testCastInterval
+Tests/Caster/DateCasterTest.php	DateCasterTest::testCastPeriod	ported	crates/var-dumper/tests/date_caster_test.rs::testCastPeriod
+Tests/Caster/DateCasterTest.php	DateCasterTest::testCastPeriodWithNonForwardInterval	ported	crates/var-dumper/tests/date_caster_test.rs::testCastPeriodWithNonForwardInterval
+Tests/Caster/DateCasterTest.php	DateCasterTest::testCastPeriodWithSubSecondInterval	ported	crates/var-dumper/tests/date_caster_test.rs::testCastPeriodWithSubSecondInterval
+Tests/Caster/DateCasterTest.php	DateCasterTest::testCastTimeZone	ported	crates/var-dumper/tests/date_caster_test.rs::testCastTimeZone
+Tests/Caster/DateCasterTest.php	DateCasterTest::testDumpDateTime	ported	crates/var-dumper/tests/date_caster_test.rs::testDumpDateTime
+Tests/Caster/DateCasterTest.php	DateCasterTest::testDumpDateTimeImmutable	ported	crates/var-dumper/tests/date_caster_test.rs::testDumpDateTimeImmutable
+Tests/Caster/DateCasterTest.php	DateCasterTest::testDumpInterval	ported	crates/var-dumper/tests/date_caster_test.rs::testDumpInterval
+Tests/Caster/DateCasterTest.php	DateCasterTest::testDumpIntervalExcludingVerbosity	ported	crates/var-dumper/tests/date_caster_test.rs::testDumpIntervalExcludingVerbosity
+Tests/Caster/DateCasterTest.php	DateCasterTest::testDumpPeriod	ported	crates/var-dumper/tests/date_caster_test.rs::testDumpPeriod
+Tests/Caster/DateCasterTest.php	DateCasterTest::testDumpTimeZone	ported	crates/var-dumper/tests/date_caster_test.rs::testDumpTimeZone
+Tests/Caster/DateCasterTest.php	DateCasterTest::testDumpTimeZoneExcludingVerbosity	ported	crates/var-dumper/tests/date_caster_test.rs::testDumpTimeZoneExcludingVerbosity
 Tests/Caster/DoctrineCasterTest.php	DoctrineCasterTest::testCastPersistentCollection	pending	
 Tests/Caster/ExceptionCasterTest.php	ExceptionCasterTest::testAnonymous	pending	
 Tests/Caster/ExceptionCasterTest.php	ExceptionCasterTest::testCastSilencedErrorContext	pending	

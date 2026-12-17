@@ -32,6 +32,7 @@ assert_eq!(data.to_php_string().as_bytes(), b"array (count=1)");
 | `ResourceCaster::castStream()` (the `:stream` default caster): `stream_get_meta_data()` plus the stream context's parameters (`['options' => []]`: php-value has no stream contexts), the `uri` as a `LinkStub` | `Caster/ResourceCaster.php` | http-kernel RequestDataCollectorTest `testCollect` (PHP 8.4.27's meta data and context parameters of a plain file stream) |
 | `ExceptionCaster`: `castTraceStub()`, `castFrameStub()` (source excerpts with the caller's signature), `castFlattenException()`, `castSilencedErrorContext()`, `$srcContext`, `$traceArgs`; `TraceStub`, `FrameStub`, `ArgsStub` | `Caster/ExceptionCaster.php`, `Caster/TraceStub.php`, `Caster/FrameStub.php`, `Caster/ArgsStub.php` | ExceptionCasterTest 1 of 17, StubCasterTest `testArgsStub*` 4, `traces_match_php` (12 dumps recorded from PHP: `scripts/record.sh var-dumper-traces`) |
 | `VarDumperTestTrait`: `assertDumpEquals()`, `assertDumpMatchesFormat()`, `getDump()`, `setUpVarDumper()` | `Test/VarDumperTestTrait.php` | VarDumperTestTraitTest 3 of 3 |
+| `DateCaster`: `castDateTime()` (the date with its zone, `@timestamp` in the class, the weekday, "from now" and DST in the title; a subclass of `DateTime` too), `castInterval()`, `castTimeZone()`, `castPeriod()` (the first 3 dates and how many more), as default casters of `DateTimeInterface`, `DateInterval`, `DateTimeZone` and `DatePeriod` (php2rust-date's objects) | `Caster/DateCaster.php` | DateCasterTest 15 of 15 |
 | `ReflectionCaster::castClosure()` (the `Closure` default caster) for `reflection::ClosureObject`: signature, `class`, `returnType`, `file` (a `LinkStub`) and `line` (start to end) from the declaration a program gives; other closures keep an empty cast | `Caster/ReflectionCaster.php` | symfony-form TextDescriptorTest `testDescribeOption`, DebugCommandTest `testDebugCustomFormTypeOption` (closure dumps of upstream's fixtures) |
 
 ## Rust shape
@@ -68,8 +69,13 @@ assert_eq!(data.to_php_string().as_bytes(), b"array (count=1)");
   `castError()`, `castException()`, `castErrorException()` and
   `castThrowingCasterException()` are not ported. A Twig template's frame
   is not recognized (its excerpt is the PHP file's).
+- `castTimeZone()`'s title is empty: it is the region name from intl's
+  `Locale::getDisplayRegion()`, which this port does not have (as in PHP
+  without intl). A "from now" that php2rust-date refuses to compute (the
+  default time zone an identifier zone other than `UTC`) is a
+  `ThrowingCasterException` in the dump.
 - Not ported yet: `HtmlDumper`, `ServerDumper`, the casters
-  for dates, reflection, SPL, resources other than streams and extensions,
+  for reflection, SPL, resources other than streams and extensions,
   `ClassDumpStub` and `castClassDump()`, `Stub::__serialize()`,
   `ClassStub::wrapCallable()` and the signature of a callable in a
   `ClassStub`.

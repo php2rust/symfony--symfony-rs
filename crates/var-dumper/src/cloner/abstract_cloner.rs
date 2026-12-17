@@ -19,7 +19,9 @@ use php_value::{Key, PhpArray, PhpString, Thrown, Value};
 use super::data::Data;
 use super::stub::{Stub, StubObject};
 use crate::caster::caster::Caster;
-use crate::caster::{exception_caster, reflection_caster, resource_caster, stub_caster};
+use crate::caster::{
+    date_caster, exception_caster, reflection_caster, resource_caster, stub_caster,
+};
 use crate::exception::throwing_caster_exception;
 use crate::reflection;
 
@@ -111,6 +113,21 @@ fn initial_default_casters() -> Vec<(String, CasterFn)> {
         "Closure".to_owned(),
         caster(|c, a, stub, _, filter| Ok(reflection_caster::cast_closure(c, a, stub, filter))),
     ));
+    casters.extend([
+        (
+            "DateTimeInterface".to_owned(),
+            caster(date_caster::cast_date_time),
+        ),
+        (
+            "DateInterval".to_owned(),
+            caster(date_caster::cast_interval),
+        ),
+        (
+            "DateTimeZone".to_owned(),
+            caster(date_caster::cast_time_zone),
+        ),
+        ("DatePeriod".to_owned(), caster(date_caster::cast_period)),
+    ]);
     casters.push((
         ":stream".to_owned(),
         caster(|r, a, stub, nested, _| resource_caster::cast_stream(r, a, stub, nested)),
