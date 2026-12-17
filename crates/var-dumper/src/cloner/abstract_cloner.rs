@@ -20,7 +20,7 @@ use super::data::Data;
 use super::stub::{Stub, StubObject};
 use crate::caster::caster::Caster;
 use crate::caster::{
-    date_caster, exception_caster, reflection_caster, resource_caster, stub_caster,
+    date_caster, exception_caster, reflection_caster, resource_caster, spl_caster, stub_caster,
 };
 use crate::exception::throwing_caster_exception;
 use crate::reflection;
@@ -113,6 +113,25 @@ fn initial_default_casters() -> Vec<(String, CasterFn)> {
         "Closure".to_owned(),
         caster(|c, a, stub, _, filter| Ok(reflection_caster::cast_closure(c, a, stub, filter))),
     ));
+    casters.extend(
+        [
+            ("ArrayObject", caster(spl_caster::cast_spl_array)),
+            ("ArrayIterator", caster(spl_caster::cast_spl_array)),
+            (
+                "SplDoublyLinkedList",
+                caster(spl_caster::cast_doubly_linked_list),
+            ),
+            ("SplFileInfo", caster(spl_caster::cast_file_info)),
+            ("SplFileObject", caster(spl_caster::cast_file_object)),
+            ("SplHeap", caster(spl_caster::cast_heap)),
+            ("SplObjectStorage", caster(spl_caster::cast_object_storage)),
+            ("SplPriorityQueue", caster(spl_caster::cast_heap)),
+            ("OuterIterator", caster(spl_caster::cast_outer_iterator)),
+            ("WeakMap", caster(spl_caster::cast_weak_map)),
+            ("WeakReference", caster(spl_caster::cast_weak_reference)),
+        ]
+        .map(|(class, c)| (class.to_owned(), c)),
+    );
     casters.extend([
         (
             "DateTimeInterface".to_owned(),

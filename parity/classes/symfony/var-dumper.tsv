@@ -37,7 +37,7 @@ Caster/ReflectionCaster.php	ReflectionCaster	344	ported	crates/var-dumper/src/ca
 Caster/ResourceCaster.php	ResourceCaster	30	ported	crates/var-dumper/src/caster/resource_caster.rs
 Caster/ScalarStub.php	ScalarStub	9	ported	crates/var-dumper/src/caster/scalar_stub.rs
 Caster/SocketCaster.php	SocketCaster	34	pending	
-Caster/SplCaster.php	SplCaster	210	pending	
+Caster/SplCaster.php	SplCaster	210	ported	crates/var-dumper/src/caster/spl_caster.rs
 Caster/SqliteCaster.php	SqliteCaster	13	pending	
 Caster/StubCaster.php	StubCaster	68	ported	crates/var-dumper/src/caster/stub_caster.rs
 Caster/SymfonyCaster.php	SymfonyCaster	86	pending	
