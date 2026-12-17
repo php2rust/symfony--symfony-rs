@@ -2452,6 +2452,9 @@ crates/framework-bundle/tests/validator_cache_warmer_test.rs	symfony/framework-b
 crates/framework-bundle/tests/web_test_case_test.rs	symfony/framework-bundle	Tests/Test/WebTestCaseTest.php	2332352f43f6689c3b1289ca0bb324c006f906c3
 crates/framework-bundle/tests/xliff_lint_command_test.rs	symfony/framework-bundle	Tests/Command/XliffLintCommandTest.php	2332352f43f6689c3b1289ca0bb324c006f906c3
 crates/framework-bundle/tests/yaml_lint_command_test.rs	symfony/framework-bundle	Tests/Command/YamlLintCommandTest.php	2332352f43f6689c3b1289ca0bb324c006f906c3
+crates/google-mailer/src/transport/gmail_smtp_transport.rs	symfony/google-mailer	Transport/GmailSmtpTransport.php	eca006d2b52442a356884675b9d54bc6f41482b4
+crates/google-mailer/src/transport/gmail_transport_factory.rs	symfony/google-mailer	Transport/GmailTransportFactory.php	eca006d2b52442a356884675b9d54bc6f41482b4
+crates/google-mailer/tests/transport/gmail_transport_factory_test.rs	symfony/google-mailer	Tests/Transport/GmailTransportFactoryTest.php	eca006d2b52442a356884675b9d54bc6f41482b4
 crates/html-sanitizer/src/html_sanitizer.rs	symfony/html-sanitizer	HtmlSanitizer.php	c67061a71d3f8b55f899faee3167422efa4db027
 crates/html-sanitizer/src/html_sanitizer.rs	symfony/html-sanitizer	HtmlSanitizerInterface.php	c67061a71d3f8b55f899faee3167422efa4db027
 crates/html-sanitizer/src/html_sanitizer_config.rs	symfony/html-sanitizer	HtmlSanitizerConfig.php	c67061a71d3f8b55f899faee3167422efa4db027

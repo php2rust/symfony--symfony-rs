@@ -49,6 +49,7 @@ included, with 0 failed and 3 ignored (December 8, 2026, after
 | [`symfony-mailer`](crates/mailer/README.md) | `symfony/mailer` | Envelopes, sent messages, the events and listeners, the null, round-robin, failover, routing, SMTP/ESMTP (TLS, STARTTLS, authenticators), sendmail and native transports, DSNs, `Transport::fromString()`, `Mailer` (message bus with feature `messenger`) |
 | [`symfony-postal-mailer`](crates/postal-mailer/README.md) | `symfony/postal-mailer` | The Postal API transport of symfony/mailer (`PostalApiTransport`, `PostalTransportFactory`) |
 | [`symfony-scaleway-mailer`](crates/scaleway-mailer/README.md) | `symfony/scaleway-mailer` | The Scaleway transports of symfony/mailer (`ScalewayApiTransport`, `ScalewaySmtpTransport`, `ScalewayTransportFactory`) |
+| [`symfony-google-mailer`](crates/google-mailer/README.md) | `symfony/google-mailer` | the Gmail SMTP transport of symfony/mailer (`GmailSmtpTransport`, `GmailTransportFactory`) |
 | [`symfony-mime`](crates/mime/README.md) | `symfony/mime` | MimeTypes and its guessers (the `file` command, and finfo on a pure-Rust libmagic); encoders, headers, parts, `Message` and `Email` |
 | [`symfony-object-mapper`](crates/object-mapper/README.md) | `symfony/object-mapper` | Object to object mapping with `#[Map]` (targets, sources, conditions, transforms, class maps, lazy nested objects), the conditions, `MapCollection`, `ReverseMappingPass` (feature `dependency-injection`), and the small PHP class runtime the mapped objects live in |
 | [`symfony-process`](crates/process/README.md) | `symfony/process` | Child processes: `Process` (array and shell command lines, run/start/wait, callbacks, incremental output and iterators, inputs and `InputStream`, timeouts, signals, TTY/PTY, environment), `ExecutableFinder`, `PhpExecutableFinder`, the Messenger `RunProcessMessage` handler and the exceptions |
@@ -298,6 +299,7 @@ percentage; later changes are authoritative in `parity/`):
 | symfony/finder | 143 | 139 | 4 | 0 |
 | symfony/form | 2,734 | 2,722 | 12 | 0 |
 | symfony/framework-bundle | 1,089 | 1,080 | 9 | 0 |
+| symfony/google-mailer | 4 | 4 | 0 | 0 |
 | symfony/html-sanitizer | 73 | 73 | 0 | 0 |
 | symfony/http-client-contracts | 0 | 0 | 0 | 0 |
 | symfony/http-client | 941 | 795 | 145 | 1 |
@@ -351,7 +353,7 @@ percentage; later changes are authoritative in `parity/`):
 | symfony/webhook | 12 | 12 | 0 | 0 |
 | symfony/workflow | 161 | 161 | 0 | 0 |
 | symfony/yaml | 342 | 341 | 1 | 0 |
-| **Total** | **25,432** | **24,373** | **796** | **263** |
+| **Total** | **25,436** | **24,377** | **796** | **263** |
 
 The packages that moved to their own php2rust repositories keep their test
 manifests there. Snapshot of those manifests, December 10, 2026 (each

@@ -6019,6 +6019,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "symfony-google-mailer"
+version = "0.1.0"
+dependencies = [
+ "psr-log 0.1.0 (git+https://github.com/php2rust/php-fig--log-rs?rev=c57d971657cf942ac05d0a09cc379371640c5c9c)",
+ "rstest",
+ "symfony-event-dispatcher-contracts",
+ "symfony-mailer",
+]
+
+[[package]]
 name = "symfony-html-sanitizer"
 version = "0.1.0"
 dependencies = [

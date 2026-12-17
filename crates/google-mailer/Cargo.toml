@@ -1,0 +1,24 @@
+[package]
+name = "symfony-google-mailer"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+description = "Port of symfony/google-mailer: the Gmail SMTP transport of symfony/mailer"
+autotests = false
+
+[[test]]
+name = "integration"
+path = "tests/main.rs"
+
+[dependencies]
+psr-log = { workspace = true }
+symfony-event-dispatcher-contracts = { path = "../event-dispatcher-contracts" }
+symfony-mailer = { path = "../mailer" }
+
+[dev-dependencies]
+rstest = "0.26.1"
+symfony-mailer = { path = "../mailer", features = ["http-client"] }
+
+[lints]
+workspace = true
