@@ -1,0 +1,3 @@
+# symfony/unifonic-notifier at 9affe0b98aa188048fec00d70ad193b8b7da8ea6: upstream file	classes	code lines	status	rust files
+UnifonicTransport.php	UnifonicTransport	63	ported	crates/unifonic-notifier/src/unifonic_transport.rs
+UnifonicTransportFactory.php	UnifonicTransportFactory	24	ported	crates/unifonic-notifier/src/unifonic_transport_factory.rs
