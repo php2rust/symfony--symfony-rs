@@ -126,6 +126,12 @@ impl Default for ResourceClasses {
             }),
         );
         classes.register(
+            crate::resource::composer_resource::CLASS,
+            Arc::new(|data| {
+                Ok(Arc::new(crate::resource::ComposerResource::from_serialized(data)?) as _)
+            }),
+        );
+        classes.register(
             crate::resource::reflection_class_resource::CLASS,
             Arc::new(|data| {
                 Ok(

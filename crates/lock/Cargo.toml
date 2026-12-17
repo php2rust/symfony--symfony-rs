@@ -22,7 +22,7 @@ getrandom = "0.4.3"
 php-value = { workspace = true }
 # PdoStore and DoctrineDbalStore: the Doctrine DBAL port, its connections
 # and its pdo_sqlite and pdo_pgsql drivers (PHP's \PDO).
-php2rust-doctrine-dbal = { workspace = true, optional = true, features = ["pdo_pgsql"] }
+php2rust-doctrine-dbal = { workspace = true, optional = true, features = ["pdo_pgsql", "pdo_mysql"] }
 # PdoStore and PostgreSqlStore: PHP's \PDO.
 symfony-php-mongodb = { path = "../php-mongodb", optional = true }
 symfony-php-pdo = { path = "../php-pdo", optional = true }
@@ -70,7 +70,7 @@ zookeeper = ["dep:sha1"]
 # The PostgreSQL store tests: crc32() of a key, the id of its advisory lock.
 crc32fast = "1.5.0"
 # The DBAL store tests make their connections and doubles with DBAL.
-php2rust-doctrine-dbal = { workspace = true, features = ["pdo_pgsql"] }
+php2rust-doctrine-dbal = { workspace = true, features = ["pdo_pgsql", "pdo_mysql"] }
 # The Redis store tests make their connections with these clients.
 predis = { workspace = true }
 symfony-cache = { path = "../cache", features = ["memcached", "redis"] }

@@ -2,9 +2,11 @@
 //! times a value resolver's `resolve()` as a stopwatch event named after
 //! the resolver, in the `controller.argument_value_resolver` category.
 //!
-//! PHP's `resolve()` is a generator, whose event stops once its caller
-//! has read all the values; here the values are a list, so the event stops
-//! when the inner resolver returns (also when it throws).
+//! PHP's `resolve()` is a generator: its event starts when the caller
+//! reads the first value and stops once the caller has read them all
+//! ([`ValueResolverInterface::resolve_lazily`]). The event is not stopped
+//! when the inner resolver throws, or when the caller stops reading
+//! early, as upstream has no `finally`.
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
@@ -60,17 +62,81 @@ impl ValueResolverInterface for TraceableValueResolver {
         request: &RequestHandle,
         argument: &ArgumentMetadata,
     ) -> Result<Vec<Value>, Throwable> {
-        let method = format!("{}::resolve", self.inner.class());
-        self.stopwatch
-            .start(&method, Some("controller.argument_value_resolver"));
+        self.resolve_lazily(request, argument).collect()
+    }
 
-        let resolved = self.inner.resolve(request, argument);
-        // The event was just started: stop() cannot fail.
-        let _ = self.stopwatch.stop(&method);
-        resolved
+    fn resolve_lazily<'a>(
+        &'a self,
+        request: &'a RequestHandle,
+        argument: &'a ArgumentMetadata,
+    ) -> Box<dyn Iterator<Item = Result<Value, Throwable>> + 'a> {
+        Box::new(Timed {
+            resolver: self,
+            request,
+            argument,
+            state: State::NotStarted,
+        })
     }
 
     fn key_name(&self) -> Option<String> {
         self.inner.key_name()
+    }
+}
+
+/// Where the generator of [`TraceableValueResolver::resolve_lazily`] is.
+enum State<'a> {
+    /// Its body has not run yet.
+    NotStarted,
+    /// It is in `yield from $this->inner->resolve(...)`.
+    Delegating(Box<dyn Iterator<Item = Result<Value, Throwable>> + 'a>),
+    /// It has returned or thrown.
+    Done,
+}
+
+/// The generator of [`TraceableValueResolver::resolve_lazily`].
+struct Timed<'a> {
+    resolver: &'a TraceableValueResolver,
+    request: &'a RequestHandle,
+    argument: &'a ArgumentMetadata,
+    state: State<'a>,
+}
+
+impl Timed<'_> {
+    fn method(&self) -> String {
+        format!("{}::resolve", self.resolver.inner.class())
+    }
+}
+
+impl Iterator for Timed<'_> {
+    type Item = Result<Value, Throwable>;
+
+    fn next(&mut self) -> Option<Self::Item> {
+        if matches!(self.state, State::NotStarted) {
+            self.resolver
+                .stopwatch
+                .start(&self.method(), Some("controller.argument_value_resolver"));
+            self.state = State::Delegating(
+                self.resolver
+                    .inner
+                    .resolve_lazily(self.request, self.argument),
+            );
+        }
+        let State::Delegating(inner) = &mut self.state else {
+            return None;
+        };
+        match inner.next() {
+            Some(Ok(value)) => Some(Ok(value)),
+            Some(Err(thrown)) => {
+                // The exception leaves the generator before stop().
+                self.state = State::Done;
+                Some(Err(thrown))
+            }
+            None => {
+                self.state = State::Done;
+                // The event was started above: stop() cannot fail.
+                let _ = self.resolver.stopwatch.stop(&self.method());
+                None
+            }
+        }
     }
 }

@@ -30,6 +30,7 @@ mod memcached_store_test;
 mod mongo_db_store_dsn_test;
 mod mongo_db_store_factory_test;
 mod mongo_db_store_test;
+mod mysql_daylight_saving_time_test_trait;
 mod null_store_test;
 mod pdo_store_test;
 mod postgre_sql_store_test;

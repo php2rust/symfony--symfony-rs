@@ -10,7 +10,10 @@
 //! pattern through `Parser::preg_match()`, input that is not UTF-8 fails
 //! with PCRE's message, as there. PHP constants and enums come from the
 //! `Environment`'s registry; `unserialize()` creates only the classes it
-//! allows (PLAN.md decision 3).
+//! allows (PLAN.md decision 3). A `ParseException` that a class's
+//! constructor or an error handler throws while `unserialize()` runs ends
+//! the parse, as in PHP; another exception is not carried (the parse
+//! errors here are `ParseException`s only) and the value is `false`.
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
@@ -25,7 +28,7 @@ use php_value::numeric::{
     Number, float_to_string, hexdec, is_numeric, octdec, string_to_float, string_to_int,
 };
 use php_value::object::{ArrayObject, EnumCase, StdClass, to_array};
-use php_value::serialize::{Classes, serialize, unserialize};
+use php_value::serialize::{Classes, Unserializer, serialize};
 use php_value::{Key, PhpArray, PhpObject, PhpString, Value};
 use regex::bytes::Regex;
 
@@ -1112,10 +1115,17 @@ impl Inline {
                     ));
                 };
                 let environment = &self.environment;
-                return Ok(
-                    unserialize(&serialized, &environment.classes, &environment.constants)
-                        .unwrap_or(Value::Bool(false)),
-                );
+                return match Unserializer::new(&environment.classes, &environment.constants)
+                    .unserialize(&serialized)
+                {
+                    Ok(value) => Ok(value.unwrap_or(Value::Bool(false))),
+                    // a ParseException that an error handler threw while a
+                    // class's `__unserialize()` ran
+                    Err(thrown) => match ParseException::from_thrown(&thrown) {
+                        Some(e) => Err(e),
+                        None => Ok(Value::Bool(false)),
+                    },
+                };
             }
             if self.exception_on_invalid_type {
                 return Err(self.error(
