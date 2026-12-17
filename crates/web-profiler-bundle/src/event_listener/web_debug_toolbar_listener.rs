@@ -390,29 +390,7 @@ impl WebDebugToolbarListener {
     /// uses an `AutoExpireFlashBag`.
     fn keep_flashes(&self, request: &RequestHandle) -> Result<(), Throwable> {
         let _ = self;
-        let session = request.with_mut(|r| {
-            if r.has_session(false) {
-                r.get_session().map(Some)
-            } else {
-                Ok(None)
-            }
-        });
-        let Some(session) = session.map_err(foundation)? else {
-            return Ok(());
-        };
-        if !session.is_started() {
-            return Ok(());
-        }
-        let Some(aware) = session.as_flash_bag_aware() else {
-            return Ok(());
-        };
-        let bag = aware.get_flash_bag().map_err(foundation)?;
-        if bag.as_any().downcast_ref::<AutoExpireFlashBag>().is_none() {
-            return Ok(());
-        }
-        // keep current flashes for one more request if using AutoExpireFlashBag
-        let flashes = bag.peek_all().map_err(foundation)?;
-        bag.set_all(flashes).map_err(foundation)
+        keep_flashes(request)
     }
 
     /// The `EventStreamResponse` part: `symfony:debug:started` before the
@@ -696,4 +674,32 @@ impl EventSubscriber for WebDebugToolbarListener {
     fn subscribed_events(&self) -> Vec<(&'static str, Subscription)> {
         Self::get_subscribed_events()
     }
+}
+
+/// Keeps the current flashes for one more request when the session is
+/// started and its flash bag is an `AutoExpireFlashBag`.
+pub(crate) fn keep_flashes(request: &RequestHandle) -> Result<(), Throwable> {
+    let session = request.with_mut(|r| {
+        if r.has_session(false) {
+            r.get_session().map(Some)
+        } else {
+            Ok(None)
+        }
+    });
+    let Some(session) = session.map_err(foundation)? else {
+        return Ok(());
+    };
+    if !session.is_started() {
+        return Ok(());
+    }
+    let Some(aware) = session.as_flash_bag_aware() else {
+        return Ok(());
+    };
+    let bag = aware.get_flash_bag().map_err(foundation)?;
+    if bag.as_any().downcast_ref::<AutoExpireFlashBag>().is_none() {
+        return Ok(());
+    }
+    // keep current flashes for one more request if using AutoExpireFlashBag
+    let flashes = bag.peek_all().map_err(foundation)?;
+    bag.set_all(flashes).map_err(foundation)
 }

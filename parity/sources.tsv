@@ -5877,6 +5877,7 @@ crates/web-link/tests/generic_link_provider_test.rs	symfony/web-link	Tests/Gener
 crates/web-link/tests/http_header_parser_test.rs	symfony/web-link	Tests/HttpHeaderParserTest.php	87ca04297acf837a1de25d3f6c31b9551235dcbd
 crates/web-link/tests/http_header_serializer_test.rs	symfony/web-link	Tests/HttpHeaderSerializerTest.php	87ca04297acf837a1de25d3f6c31b9551235dcbd
 crates/web-link/tests/link_test.rs	symfony/web-link	Tests/LinkTest.php	87ca04297acf837a1de25d3f6c31b9551235dcbd
+crates/web-profiler-bundle/src/controller/profiler_controller.rs	symfony/web-profiler-bundle	Controller/ProfilerController.php	481a6d4b0b6bce7e83573576abcf01d9674cd934
 crates/web-profiler-bundle/src/csp/content_security_policy_handler.rs	symfony/web-profiler-bundle	Csp/ContentSecurityPolicyHandler.php	481a6d4b0b6bce7e83573576abcf01d9674cd934
 crates/web-profiler-bundle/src/csp/nonce_generator.rs	symfony/web-profiler-bundle	Csp/NonceGenerator.php	481a6d4b0b6bce7e83573576abcf01d9674cd934
 crates/web-profiler-bundle/src/dependency_injection/configuration.rs	symfony/web-profiler-bundle	DependencyInjection/Configuration.php	481a6d4b0b6bce7e83573576abcf01d9674cd934
@@ -5891,6 +5892,7 @@ crates/web-profiler-bundle/tests/configuration_test.rs	symfony/web-profiler-bund
 crates/web-profiler-bundle/tests/content_security_policy_handler_test.rs	symfony/web-profiler-bundle	Tests/Csp/ContentSecurityPolicyHandlerTest.php	481a6d4b0b6bce7e83573576abcf01d9674cd934
 crates/web-profiler-bundle/tests/icon_test.rs	symfony/web-profiler-bundle	Tests/Resources/IconTest.php	481a6d4b0b6bce7e83573576abcf01d9674cd934
 crates/web-profiler-bundle/tests/minify_test.rs	symfony/web-profiler-bundle	Tests/Resources/MinifyTest.php	481a6d4b0b6bce7e83573576abcf01d9674cd934
+crates/web-profiler-bundle/tests/profiler_controller_test.rs	symfony/web-profiler-bundle	Tests/Controller/ProfilerControllerTest.php	481a6d4b0b6bce7e83573576abcf01d9674cd934
 crates/web-profiler-bundle/tests/template_manager_test.rs	symfony/web-profiler-bundle	Tests/Profiler/TemplateManagerTest.php	481a6d4b0b6bce7e83573576abcf01d9674cd934
 crates/web-profiler-bundle/tests/web_debug_toolbar_listener_test.rs	symfony/web-profiler-bundle	Tests/EventListener/WebDebugToolbarListenerTest.php	481a6d4b0b6bce7e83573576abcf01d9674cd934
 crates/web-profiler-bundle/tests/web_debug_toolbar_streamed_response_listener_test.rs	symfony/web-profiler-bundle	Tests/EventListener/WebDebugToolbarStreamedResponseListenerTest.php	481a6d4b0b6bce7e83573576abcf01d9674cd934

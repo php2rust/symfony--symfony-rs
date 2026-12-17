@@ -14,8 +14,8 @@ Symfony or PHP.
 | `TemplateManager`: the panel templates of a profile, `NotFoundHttpException` for an unknown panel, `UnexpectedValueException` for a missing template | `Profiler/TemplateManager.php` | TemplateManagerTest |
 | Twig `WebProfilerExtension`: `dumpData()` and `dumpLog()` (`{key}` placeholders replaced by dumps; the dumper header once per output, a new output when the outermost template is left) | `Twig/WebProfilerExtension.php` | WebProfilerExtensionTest |
 | `CodeExtension`: `abbr_class`, `abbr_method`, `format_args`, `format_args_as_text`, `file_excerpt` (PHP files through a `highlight_string()` port with the PHP 8.3+ markup), `format_file`, `format_file_from_text`, `format_log_message`, `file_link`, `file_relative` | `Profiler/CodeExtension.php` | CodeExtensionTest |
-
 | The bundle's views (`Resources/views`, copied to `resources/views`), compiled at build time as `@WebProfiler/...` with `CodeExtension`, `WebProfilerExtension` (`profiler_dump`, `profiler_dump_log`, `profiler_mailer_body`, `profiler_mailer_as_string`) and twig-bridge's routing, HTTP kernel and HTTP foundation extensions; `views::ViewsLoader` gives them and the raw `source()` files (`time.js`, the Mermaid build) | `Resources/views` | IconTest, MinifyTest |
+| `ProfilerController`: `home`, `panel` (default panel: exception, then dump, then request), `toolbar`, `toolbarStylesheet`, `searchBar`, `searchResults`, `search`, `font` and `open` (only files under the base directory) actions; 404 when the profiler is disabled or the token is not found; CSP nonces. `phpinfo` is a 404 (no PHP runtime), `xdebug` is a 404 (no Xdebug) | `Controller/ProfilerController.php` | ProfilerControllerTest (unit tests) |
 
 The font `Resources/fonts/JetBrainsMono.woff2` is a binary file and is not
 copied.

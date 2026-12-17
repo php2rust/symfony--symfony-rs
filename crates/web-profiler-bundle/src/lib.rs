@@ -8,6 +8,7 @@
 // The compiled views name this crate's functions by their absolute path.
 extern crate self as symfony_web_profiler_bundle;
 
+pub mod controller;
 pub mod csp;
 pub mod dependency_injection;
 pub mod event_listener;
