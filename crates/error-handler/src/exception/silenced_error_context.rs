@@ -4,8 +4,10 @@
 //!
 //! Upstream: symfony/error-handler Exception/SilencedErrorContext.php
 
+use std::sync::LazyLock;
 use std::sync::atomic::{AtomicI64, Ordering};
 
+use php_value::reflection::{ClassInfo, PropertyInfo, Visibility};
 use php_value::{Key, PhpArray, PhpObject, PhpString, Value};
 
 /// `Symfony\Component\ErrorHandler\Exception\SilencedErrorContext`.
@@ -89,9 +91,28 @@ impl SilencedErrorContext {
     }
 }
 
+/// `public int $count = 1` and the promoted private properties.
+static CLASS_INFO: LazyLock<ClassInfo> = LazyLock::new(|| {
+    let private = |name: &str, ty: &str| {
+        PropertyInfo::new(name)
+            .typed(ty)
+            .visibility(Visibility::Private)
+    };
+    ClassInfo::new(CLASS)
+        .property(PropertyInfo::new("count").typed("int"))
+        .property(private("severity", "int"))
+        .property(private("file", "string"))
+        .property(private("line", "int"))
+        .property(private("trace", "array"))
+});
+
 impl PhpObject for SilencedErrorContext {
     fn class(&self) -> &'static str {
         CLASS
+    }
+
+    fn class_info(&self) -> Option<&ClassInfo> {
+        Some(&CLASS_INFO)
     }
 
     /// `(array) $context`: `$count` is declared first, then the promoted

@@ -131,6 +131,34 @@ pub fn function(class: Option<&str>, function: &str) -> Option<FunctionInfo> {
         .cloned()
 }
 
+/// Creates an instance of a compiled Twig template class without its
+/// constructor (`unserialize('O:...:{}')` in PHP).
+pub type TemplateFactory = fn() -> php_value::Object;
+
+static TEMPLATES: RwLock<Option<HashMap<String, TemplateFactory>>> = RwLock::new(None);
+
+/// Records that `class` is an instantiable subclass of `Twig\Template`,
+/// created by `create`: `ExceptionCaster` shows a frame of it from the
+/// template's source.
+pub fn register_twig_template(class: &str, create: TemplateFactory) {
+    TEMPLATES
+        .write()
+        .unwrap_or_else(PoisonError::into_inner)
+        .get_or_insert_with(HashMap::new)
+        .insert(class.trim_start_matches('\\').to_ascii_lowercase(), create);
+}
+
+/// A new instance of the Twig template class `class`, when it was
+/// registered.
+pub fn twig_template(class: &str) -> Option<php_value::Object> {
+    let create = *TEMPLATES
+        .read()
+        .unwrap_or_else(PoisonError::into_inner)
+        .as_ref()?
+        .get(&class.trim_start_matches('\\').to_ascii_lowercase())?;
+    Some(create())
+}
+
 /// A `\Closure` as `new \ReflectionFunction($closure)` describes it: an
 /// anonymous function with its parameters, return type and declaring
 /// place (`function`), its end line (`getEndLine()`) and the class it was
@@ -144,6 +172,11 @@ pub struct ClosureObject {
     pub end_line: i64,
     /// `getClosureCalledClass()`.
     pub called_class: Option<String>,
+    /// The function's name when it is not anonymous (a closure made from
+    /// a method or function, `$object->method(...)`).
+    pub name: Option<String>,
+    /// `getClosureThis()`.
+    pub this: Option<php_value::Value>,
 }
 
 impl ClosureObject {
@@ -154,7 +187,23 @@ impl ClosureObject {
             function,
             end_line,
             called_class,
+            name: None,
+            this: None,
         }
+    }
+
+    /// The closure of the function or method `name` (not anonymous).
+    #[must_use]
+    pub fn named(mut self, name: &str) -> Self {
+        self.name = Some(name.to_owned());
+        self
+    }
+
+    /// The closure bound to the object `this`.
+    #[must_use]
+    pub fn bound_to(mut self, this: php_value::Value) -> Self {
+        self.this = Some(this);
+        self
     }
 }
 

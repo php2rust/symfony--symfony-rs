@@ -22,19 +22,20 @@ assert_eq!(data.to_php_string().as_bytes(), b"array (count=1)");
 
 | Contract | Source | Evidence |
 |---|---|---|
-| `VarCloner::cloneVar()`: the breadth-first queue of items and stubs, `setMaxItems()`, `setMaxString()`, `setMinDepth()`, casters by class, parent, interface and `*` (an exception from a caster becomes a `ThrowingCasterException` entry) | `Cloner/VarCloner.php`, `Cloner/AbstractCloner.php`, `Exception/ThrowingCasterException.php` | VarClonerTest 5 of 8 (3 n/a) |
+| `VarCloner::cloneVar()`: the breadth-first queue of items and stubs, `setMaxItems()`, `setMaxString()`, `setMinDepth()`, casters by class, parent, interface and `*` (an exception from a caster becomes a `ThrowingCasterException` entry) | `Cloner/VarCloner.php`, `Cloner/AbstractCloner.php`, `Exception/ThrowingCasterException.php` | VarClonerTest 6 of 8 (2 n/a; `testAddCaster` in its own test binary, as `addDefaultCasters()` changes the process's casters) |
 | `Data`: `getType()`, `getValue()`, `seek()`, `__get()`, `ArrayAccess`, `count()`, iteration, `__toString()`, `with*()`, `dump()` through a `DumperInterface` | `Cloner/Data.php`, `Cloner/Cursor.php`, `Cloner/DumperInterface.php` | DataTest 4 of 5 (1 n/a) |
 | `Caster::castObject()` (visibility prefixes, uninitialized and virtual properties, `__debugInfo()`, anonymous classes, class hierarchy order), `filter()`, `castPhpIncompleteClass()` | `Caster/Caster.php` | CasterTest 4 of 4 |
-| `Stub` and the stubs casters return: `CutStub`, `CutArrayStub`, `ConstStub`, `ClassStub`, `LinkStub`, `EnumStub`, `ScalarStub`, `UninitializedStub`, `VirtualStub`; `StubCaster` | `Cloner/Stub.php`, `Caster/*Stub.php`, `Caster/StubCaster.php` | DataTest `testStub`, VarClonerTest, StubCasterTest 7 of 13 |
-| `CliDumper`: keys, strings (multi-line, binary, cut, `maxStringWidth`), control and invisible characters, hashes, references, collapse, the `DUMP_*` flags, ANSI styles and color detection (`NO_COLOR`, `FORCE_COLOR`, `--ansi`, `TERM`), source links; output to standard output, a stream, a line callback or a returned string | `Dumper/CliDumper.php`, `Dumper/AbstractDumper.php`, `Dumper/DataDumperInterface.php` | CliDumperTest 9 of 19 (8 n/a) |
+| `Stub` and the stubs casters return: `CutStub`, `CutArrayStub`, `ConstStub`, `ClassStub`, `LinkStub`, `EnumStub`, `ScalarStub`, `UninitializedStub`, `VirtualStub`; `StubCaster` | `Cloner/Stub.php`, `Caster/*Stub.php`, `Caster/StubCaster.php` | DataTest `testStub`, VarClonerTest, StubCasterTest 13 of 13 (`ClassStub` with a `[class, method]` callable and anonymous class names) |
+| `CliDumper`: keys, strings (multi-line, binary, cut, `maxStringWidth`), control and invisible characters, hashes, references, collapse, the `DUMP_*` flags, ANSI styles and color detection (`NO_COLOR`, `FORCE_COLOR`, `--ansi`, `TERM`), source links; output to standard output, a stream, a line callback or a returned string | `Dumper/CliDumper.php`, `Dumper/AbstractDumper.php`, `Dumper/DataDumperInterface.php` | CliDumperTest 10 of 19 (8 n/a; an exception excerpt with a trailing comma) |
 | `HtmlDumper`: the JavaScript and CSS header (written once per output; themes, styles, display options as JSON), the dump boundaries and id, HTML styles (references with anchors, titles, ellipses, control and invisible characters, source links, virtual properties), compact or expanded hashes by `maxDepth`, `ImgStub` images, numeric entities for non-ASCII, CSP nonces (static or a closure, separate style nonce); `ImgStub`; `utf8Encode()` from CP1251 | `Dumper/HtmlDumper.php`, `Caster/ImgStub.php` | HtmlDumperTest 11 of 12 (1 n/a); 4 dumps recorded from PHP 8.4.27 (`scripts/record.sh var-dumper-html`, `tests/data/html_dumper.json`) byte for byte |
 | `var_dumper` (`VarDumper::dump()`, `setHandler()`), `functions::dump()` (the global `dump()`): the handler and what `dump()` returns (nothing, its one argument, or all of them with labels) | `VarDumper.php`, `Resources/functions/dump.php` | FunctionsTest 5 of 5 |
 | `ResourceCaster::castStream()` (the `:stream` default caster): `stream_get_meta_data()` plus the stream context's parameters (`['options' => []]`: php-value has no stream contexts), the `uri` as a `LinkStub` | `Caster/ResourceCaster.php` | http-kernel RequestDataCollectorTest `testCollect` (PHP 8.4.27's meta data and context parameters of a plain file stream) |
-| `ExceptionCaster`: `castTraceStub()`, `castFrameStub()` (source excerpts with the caller's signature), `castFlattenException()`, `castSilencedErrorContext()`, `$srcContext`, `$traceArgs`; `TraceStub`, `FrameStub`, `ArgsStub` | `Caster/ExceptionCaster.php`, `Caster/TraceStub.php`, `Caster/FrameStub.php`, `Caster/ArgsStub.php` | ExceptionCasterTest 1 of 17, StubCasterTest `testArgsStub*` 4, `traces_match_php` (12 dumps recorded from PHP: `scripts/record.sh var-dumper-traces`) |
+| `ExceptionCaster`: `castTraceStub()`, `castFrameStub()` (source excerpts with the caller's signature), `castError()`, `castException()`, `castErrorException()` (trace with the creation place first, file as a `LinkStub`, `@anonymous` class names in the message) for `exception_object::ExceptionObject`, `castFlattenException()`, `castSilencedErrorContext()`, `$srcContext`, `$traceArgs`; `TraceStub`, `FrameStub`, `ArgsStub` | `Caster/ExceptionCaster.php`, `Caster/TraceStub.php`, `Caster/FrameStub.php`, `Caster/ArgsStub.php` | ExceptionCasterTest 17 of 17 (excerpts from `upstream/`'s test file and Twig fixture), Twig template frames, StubCasterTest `testArgsStub*` 4, `traces_match_php` (12 dumps recorded from PHP: `scripts/record.sh var-dumper-traces`) |
 | `VarDumperTestTrait`: `assertDumpEquals()`, `assertDumpMatchesFormat()`, `getDump()`, `setUpVarDumper()` | `Test/VarDumperTestTrait.php` | VarDumperTestTraitTest 3 of 3 |
 | `DateCaster`: `castDateTime()` (the date with its zone, `@timestamp` in the class, the weekday, "from now" and DST in the title; a subclass of `DateTime` too), `castInterval()`, `castTimeZone()`, `castPeriod()` (the first 3 dates and how many more), as default casters of `DateTimeInterface`, `DateInterval`, `DateTimeZone` and `DatePeriod` (php2rust-date's objects) | `Caster/DateCaster.php` | DateCasterTest 15 of 15 |
 | `SplCaster`: `castArrayObject()`/`castArrayIterator()` (properties, storage, flags, iterator class), `castDoublyLinkedList()`, `castFileInfo()` (the path parts and the file's stat, dates in the default time zone; an object whose parent constructor was not called), `castFileObject()` (CSV control, flags, `fstat()` cut to 6 entries, `eof()`, `key()`), `castObjectStorage()`, `castWeakMap()`, `castWeakReference()`, `castOuterIterator()`, `castHeap()`, as default casters of the SPL classes (php2rust-value's `ArrayObject`, `ArrayIterator`, `spl` objects; symfony-finder's `SplFileInfo`/`SplFileObject`) | `Caster/SplCaster.php` | SplCasterTest 9 of 9 |
-| `ReflectionCaster::castClosure()` (the `Closure` default caster) for `reflection::ClosureObject`: signature, `class`, `returnType`, `file` (a `LinkStub`) and `line` (start to end) from the declaration a program gives; other closures keep an empty cast | `Caster/ReflectionCaster.php` | symfony-form TextDescriptorTest `testDescribeOption`, DebugCommandTest `testDebugCustomFormTypeOption` (closure dumps of upstream's fixtures) |
+| `SymfonyCaster`: `castUuid()` (`toBase58`, `toBase32`, `time` of a time-based uid) and `castUlid()` (`toBase58`, `toRfc4122`, `time`), through the uid object's PHP methods (symfony-uid's `UidValue`) | `Caster/SymfonyCaster.php` | SymfonyCasterTest 2 of 2 |
+| `ReflectionCaster`: `castClosure()` (the `Closure` default caster) for `reflection::ClosureObject` (signature, `class`, `returnType`, `this`, a method closure shown as `Class::method`, `file` (a `LinkStub`) and `line` (start to end) from the declaration a program gives; other closures keep an empty cast); `castType()`, `castAttribute()`, `castClass()`, `castFunctionAbstract()`, `castClassConstant()`, `castMethod()`, `castParameter()`, `castProperty()` for the `Reflection*` objects of `reflection_objects` (built from a `ClassDescription`: php-value's `ClassInfo` with modifiers, constants, attributes, location, extension) | `Caster/ReflectionCaster.php` | ReflectionCasterTest 26 of 28 (2 n/a: `use (&$b)` references, generators); symfony-form TextDescriptorTest `testDescribeOption`, DebugCommandTest `testDebugCustomFormTypeOption` |
 
 ## Rust shape
 
@@ -66,10 +67,14 @@ assert_eq!(data.to_php_string().as_bytes(), b"array (count=1)");
   `php://stdout`, `php://stderr` and standard output can be a terminal.
 - A class's non-private properties come before its private ones in a
   dump (`ClassInfo` keeps the two apart); PHP keeps declaration order.
-- Rust errors are not PHP `\Exception`/`\Error` objects:
-  `castError()`, `castException()`, `castErrorException()` and
-  `castThrowingCasterException()` are not ported. A Twig template's frame
-  is not recognized (its excerpt is the PHP file's).
+- Rust errors are not PHP `\Exception`/`\Error` objects and have no PHP
+  trace: `castError()`, `castException()` and `castErrorException()` cast
+  an `exception_object::ExceptionObject`, whose file, line and trace
+  frames a program gives. `castThrowingCasterException()` is not ported.
+- A frame of a Twig template is shown from the template's source when the
+  frame has the template object, or when its class was registered with
+  `reflection::register_twig_template()` (PHP creates one with
+  `unserialize()`).
 - `castTimeZone()`'s title is empty: it is the region name from intl's
   `Locale::getDisplayRegion()`, which this port does not have (as in PHP
   without intl). A "from now" that php2rust-date refuses to compute (the
@@ -78,8 +83,8 @@ assert_eq!(data.to_php_string().as_bytes(), b"array (count=1)");
 - `castObjectStorage()` reads the objects and their info from
   `SplObjectStorage::__serialize()`, not from a clone it iterates: the
   same entries, and the storage's position does not move either way.
-- Not ported yet: `HtmlDumper`, `ServerDumper`, the casters
-  for reflection, resources other than streams and extensions,
+- Not ported yet: `ServerDumper`, `ReflectionCaster::castReflectionGenerator()`
+  (no PHP generators), closure `use` variables, resources other than streams and extensions,
   `ClassDumpStub` and `castClassDump()`, `Stub::__serialize()`,
-  `ClassStub::wrapCallable()` and the signature of a callable in a
-  `ClassStub`.
+  `ClassStub::wrapCallable()`, and a `ClassStub` callable other than a
+  `[class, method]` pair.
