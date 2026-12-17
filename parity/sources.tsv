@@ -4697,6 +4697,12 @@ crates/ring-central-notifier/src/ring_central_transport_factory.rs	symfony/ring-
 crates/ring-central-notifier/tests/ring_central_options_test.rs	symfony/ring-central-notifier	Tests/RingCentralOptionsTest.php	e1305395a56b9ebc69470e59cfb83e77a5ce0f6c
 crates/ring-central-notifier/tests/ring_central_transport_factory_test.rs	symfony/ring-central-notifier	Tests/RingCentralTransportFactoryTest.php	e1305395a56b9ebc69470e59cfb83e77a5ce0f6c
 crates/ring-central-notifier/tests/ring_central_transport_test.rs	symfony/ring-central-notifier	Tests/RingCentralTransportTest.php	e1305395a56b9ebc69470e59cfb83e77a5ce0f6c
+crates/rocket-chat-notifier/src/rocket_chat_options.rs	symfony/rocket-chat-notifier	RocketChatOptions.php	98157bf7dcb5d88ee0532118c633e6ac0fb2925b
+crates/rocket-chat-notifier/src/rocket_chat_transport.rs	symfony/rocket-chat-notifier	RocketChatTransport.php	98157bf7dcb5d88ee0532118c633e6ac0fb2925b
+crates/rocket-chat-notifier/src/rocket_chat_transport_factory.rs	symfony/rocket-chat-notifier	RocketChatTransportFactory.php	98157bf7dcb5d88ee0532118c633e6ac0fb2925b
+crates/rocket-chat-notifier/tests/rocket_chat_options_test.rs	symfony/rocket-chat-notifier	Tests/RocketChatOptionsTest.php	98157bf7dcb5d88ee0532118c633e6ac0fb2925b
+crates/rocket-chat-notifier/tests/rocket_chat_transport_factory_test.rs	symfony/rocket-chat-notifier	Tests/RocketChatTransportFactoryTest.php	98157bf7dcb5d88ee0532118c633e6ac0fb2925b
+crates/rocket-chat-notifier/tests/rocket_chat_transport_test.rs	symfony/rocket-chat-notifier	Tests/RocketChatTransportTest.php	98157bf7dcb5d88ee0532118c633e6ac0fb2925b
 crates/routing/src/alias.rs	symfony/routing	Alias.php	f3fefc6cad3748d538be970ca81b71f06d7aa8b3
 crates/routing/src/attribute/deprecated_alias.rs	symfony/routing	Attribute/DeprecatedAlias.php	f3fefc6cad3748d538be970ca81b71f06d7aa8b3
 crates/routing/src/attribute/route.rs	symfony/routing	Attribute/Route.php	f3fefc6cad3748d538be970ca81b71f06d7aa8b3

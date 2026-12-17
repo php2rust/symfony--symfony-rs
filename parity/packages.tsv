@@ -118,6 +118,7 @@ symfony/redlink-notifier	v8.1.0	c7422d229ecc4f519eb5809608836406efdffb24	https:/
 symfony/remote-event	v8.1.0	64741d6d76941cc1d28b8d388bab77c5090be0cf	https://github.com/symfony/remote-event.git
 symfony/resend-mailer	v8.1.15	bf71d85a69ba8653b6cb9b66c7f166d3845564a2	https://github.com/symfony/resend-mailer.git
 symfony/ring-central-notifier	v8.1.0	e1305395a56b9ebc69470e59cfb83e77a5ce0f6c	https://github.com/symfony/ring-central-notifier.git
+symfony/rocket-chat-notifier	v8.1.14	98157bf7dcb5d88ee0532118c633e6ac0fb2925b	https://github.com/symfony/rocket-chat-notifier.git
 symfony/routing	v8.1.11	f3fefc6cad3748d538be970ca81b71f06d7aa8b3	https://github.com/symfony/routing.git
 symfony/runtime	v8.1.9	8670c7b20dacb5b1bcc07891dc35546376685af1	https://github.com/symfony/runtime.git
 symfony/scaleway-mailer	v8.1.0	5afb29def223dbadbff70748d7ffb0e8c3a8977d	https://github.com/symfony/scaleway-mailer.git
