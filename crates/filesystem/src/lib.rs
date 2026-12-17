@@ -1,8 +1,6 @@
-//! Port of the symfony/filesystem component: the part `ConfigCache` and
-//! `ResourceCheckerConfigCache` use (`dumpFile()`, `readFile()`, `chmod()`
-//! and what they call), the link and mirror methods (`links`), and
-//! `Path`'s canonicalization. See README.md for
-//! the contract.
+//! Port of the symfony/filesystem component: `Filesystem` (the link and
+//! mirror methods in `links`), `Path` and the exceptions, on local paths
+//! and `file://` URLs. See README.md for the contract.
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!

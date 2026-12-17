@@ -4,7 +4,7 @@ version = "0.1.0"
 edition = "2024"
 license = "MIT"
 publish = false
-description = "Port of the symfony/filesystem component (the subset Config's caches use)"
+description = "Port of the symfony/filesystem component"
 # The integration tests build as one binary (tests/main.rs) instead of one
 # per file: one link and one set of build artifacts.
 autotests = false
@@ -32,6 +32,10 @@ uzers = { version = "0.12.2", default-features = false }
 [dev-dependencies]
 # makePathRelative()'s data provider.
 rstest = "0.26.1"
+
+[target.'cfg(unix)'.dev-dependencies]
+# getFileOwner()/getFileGroup(): posix_getpwuid()/posix_getgrgid() names.
+uzers = { version = "0.12.2", default-features = false }
 
 [lints]
 workspace = true

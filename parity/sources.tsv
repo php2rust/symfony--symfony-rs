@@ -1465,6 +1465,7 @@ crates/filesystem/src/exception.rs	symfony/filesystem	Exception/RuntimeException
 crates/filesystem/src/filesystem.rs	symfony/filesystem	Filesystem.php	43d109c803d22c00bb820ed45df250b6a8792ca2
 crates/filesystem/src/links.rs	symfony/filesystem	Filesystem.php	43d109c803d22c00bb820ed45df250b6a8792ca2
 crates/filesystem/src/path.rs	symfony/filesystem	Path.php	43d109c803d22c00bb820ed45df250b6a8792ca2
+crates/filesystem/tests/exception_test.rs	symfony/filesystem	Tests/ExceptionTest.php	43d109c803d22c00bb820ed45df250b6a8792ca2
 crates/filesystem/tests/filesystem_test.rs	symfony/filesystem	Tests/FilesystemTest.php	43d109c803d22c00bb820ed45df250b6a8792ca2
 crates/filesystem/tests/filesystem_test.rs	symfony/filesystem	Tests/FilesystemTestCase.php	43d109c803d22c00bb820ed45df250b6a8792ca2
 crates/filesystem/tests/path_test.rs	symfony/filesystem	Tests/PathTest.php	43d109c803d22c00bb820ed45df250b6a8792ca2

@@ -10,6 +10,11 @@
 //!   names take), created with mode 0600 and `O_EXCL`; the system's
 //!   temporary directory when `dir` is missing or not writable (with
 //!   PHP's notice);
+//! - `touch()` (with PHP 8.4's "Unable to create file" and "Utime failed"
+//!   warnings), `fopen($file, 'x+')` under `umask(0o077)`, `chown()`,
+//!   `lchown()`, `chgrp()` and `lchgrp()` (names through the system's
+//!   user and group databases; "Unable to find uid/gid" for unknown ones),
+//!   `file_put_contents()` with `FILE_APPEND` and `LOCK_EX`;
 //! - `file_get_contents()`, `file_put_contents()`, `chmod()`, `fileperms()`, `rename()` (a copy
 //!   and an unlink across file systems, as PHP's plain wrapper does),
 //!   `mkdir()` (recursive), `readlink()`, `sys_get_temp_dir()`;

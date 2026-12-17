@@ -65,7 +65,7 @@ included, with 0 failed and 3 ignored (December 8, 2026, after
 | [`symfony-string`](crates/string/README.md) | `symfony/string` | Byte, code point and Unicode strings, LazyString, inflectors, AsciiSlugger |
 | [`icu-transliterator`](crates/icu-transliterator/README.md) | none (ext-intl) | `Transliterator::create()` and `transliterate()` on ICU4X with CLDR's transform rules |
 | [`symfony-password-hasher`](crates/password-hasher/README.md) | `symfony/password-hasher` | Native (bcrypt, Argon2), sodium, PBKDF2, message digest, plaintext and migrating hashers, PasswordHasherFactory, UserPasswordHasher, the `security:hash-password` command (feature `console`) |
-| [`symfony-filesystem`](crates/filesystem/README.md) | `symfony/filesystem` | The `dumpFile()` subset Config's caches use |
+| [`symfony-filesystem`](crates/filesystem/README.md) | `symfony/filesystem` | Filesystem, Path and the exceptions, on local paths and `file://` |
 | [`symfony-event-dispatcher`](crates/event-dispatcher/README.md), [contracts](crates/event-dispatcher-contracts/README.md) | `symfony/event-dispatcher` | Dispatcher, listeners, subscribers |
 | [`symfony-cache`](crates/cache/README.md) | `symfony/cache` | CacheItem, ArrayAdapter (deep copies, max lifetime, max items, sub-namespaces), NullAdapter, PhpArrayAdapter, AbstractAdapter, PhpFilesAdapter (the system cache), FilesystemAdapter, DefaultMarshaller and TagAwareAdapter |
 | [`symfony-cache-contracts`](crates/cache-contracts/README.md) | `symfony/cache-contracts` | ItemInterface, CacheInterface, TagAwareCacheInterface, NamespacedPoolInterface, CacheTrait's `get()` with early expiration |

@@ -1,8 +1,9 @@
 //! Port of Symfony\Component\Filesystem\Filesystem.php: `dumpFile()`
 //! with what it calls (`mkdir()`, `tempnam()`, `rename()`, `readlink()`),
-//! `readFile()`, `chmod()`, `copy()`, `remove()` and `isAbsolutePath()`,
-//! on local paths and
-//! `file://` URLs.
+//! `readFile()`, `appendToFile()`, `chmod()`, `chown()`, `chgrp()`,
+//! `touch()`, `copy()`, `remove()` and `isAbsolutePath()`, on local paths
+//! and `file://` URLs (the link and mirror methods are in
+//! [`crate::links`]).
 //!
 //! `dumpFile()` is upstream's atomic write: a temporary file in the
 //! target's directory (`tempnam()`, mode 0600), the content, the target's

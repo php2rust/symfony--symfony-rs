@@ -1,43 +1,43 @@
 # symfony/filesystem at 43d109c803d22c00bb820ed45df250b6a8792ca2: upstream test	method	status	rust test
-Tests/ExceptionTest.php	ExceptionTest::testCustomMessage	pending	
-Tests/ExceptionTest.php	ExceptionTest::testGeneratedMessage	pending	
-Tests/ExceptionTest.php	ExceptionTest::testGeneratedMessageWithoutPath	pending	
-Tests/ExceptionTest.php	ExceptionTest::testGetPath	pending	
-Tests/FilesystemTest.php	FilesystemTest::testAppendToFile	pending	
-Tests/FilesystemTest.php	FilesystemTest::testAppendToFileCreateTheFileIfNotExists	pending	
-Tests/FilesystemTest.php	FilesystemTest::testAppendToFileFollowsSymlink	pending	
-Tests/FilesystemTest.php	FilesystemTest::testAppendToFileWithResource	pending	
-Tests/FilesystemTest.php	FilesystemTest::testAppendToFileWithScheme	pending	
-Tests/FilesystemTest.php	FilesystemTest::testAppendToFileWithZlibScheme	pending	
-Tests/FilesystemTest.php	FilesystemTest::testChgrpById	pending	
-Tests/FilesystemTest.php	FilesystemTest::testChgrpByName	pending	
-Tests/FilesystemTest.php	FilesystemTest::testChgrpFail	pending	
-Tests/FilesystemTest.php	FilesystemTest::testChgrpLink	pending	
-Tests/FilesystemTest.php	FilesystemTest::testChgrpLinkFails	pending	
-Tests/FilesystemTest.php	FilesystemTest::testChgrpRecursive	pending	
-Tests/FilesystemTest.php	FilesystemTest::testChgrpSymlinkById	pending	
-Tests/FilesystemTest.php	FilesystemTest::testChgrpSymlinkByName	pending	
-Tests/FilesystemTest.php	FilesystemTest::testChgrpSymlinkFails	pending	
+Tests/ExceptionTest.php	ExceptionTest::testCustomMessage	ported	crates/filesystem/tests/exception_test.rs::testCustomMessage
+Tests/ExceptionTest.php	ExceptionTest::testGeneratedMessage	ported	crates/filesystem/tests/exception_test.rs::testGeneratedMessage
+Tests/ExceptionTest.php	ExceptionTest::testGeneratedMessageWithoutPath	ported	crates/filesystem/tests/exception_test.rs::testGeneratedMessageWithoutPath
+Tests/ExceptionTest.php	ExceptionTest::testGetPath	ported	crates/filesystem/tests/exception_test.rs::testGetPath
+Tests/FilesystemTest.php	FilesystemTest::testAppendToFile	ported	crates/filesystem/tests/filesystem_test.rs::testAppendToFile
+Tests/FilesystemTest.php	FilesystemTest::testAppendToFileCreateTheFileIfNotExists	ported	crates/filesystem/tests/filesystem_test.rs::testAppendToFileCreateTheFileIfNotExists
+Tests/FilesystemTest.php	FilesystemTest::testAppendToFileFollowsSymlink	ported	crates/filesystem/tests/filesystem_test.rs::testAppendToFileFollowsSymlink
+Tests/FilesystemTest.php	FilesystemTest::testAppendToFileWithResource	n/a: a stream resource as content; the port takes bytes (&[u8])	
+Tests/FilesystemTest.php	FilesystemTest::testAppendToFileWithScheme	ported	crates/filesystem/tests/filesystem_test.rs::testAppendToFileWithScheme
+Tests/FilesystemTest.php	FilesystemTest::testAppendToFileWithZlibScheme	n/a: the compress.zlib:// stream wrapper is not ported (refused as Unsupported)	
+Tests/FilesystemTest.php	FilesystemTest::testChgrpById	ported	crates/filesystem/tests/filesystem_test.rs::testChgrpById
+Tests/FilesystemTest.php	FilesystemTest::testChgrpByName	ported	crates/filesystem/tests/filesystem_test.rs::testChgrpByName
+Tests/FilesystemTest.php	FilesystemTest::testChgrpFail	ported	crates/filesystem/tests/filesystem_test.rs::testChgrpFail
+Tests/FilesystemTest.php	FilesystemTest::testChgrpLink	ported	crates/filesystem/tests/filesystem_test.rs::testChgrpLink
+Tests/FilesystemTest.php	FilesystemTest::testChgrpLinkFails	ported	crates/filesystem/tests/filesystem_test.rs::testChgrpLinkFails
+Tests/FilesystemTest.php	FilesystemTest::testChgrpRecursive	ported	crates/filesystem/tests/filesystem_test.rs::testChgrpRecursive
+Tests/FilesystemTest.php	FilesystemTest::testChgrpSymlinkById	ported	crates/filesystem/tests/filesystem_test.rs::testChgrpSymlinkById
+Tests/FilesystemTest.php	FilesystemTest::testChgrpSymlinkByName	ported	crates/filesystem/tests/filesystem_test.rs::testChgrpSymlinkByName
+Tests/FilesystemTest.php	FilesystemTest::testChgrpSymlinkFails	ported	crates/filesystem/tests/filesystem_test.rs::testChgrpSymlinkFails
 Tests/FilesystemTest.php	FilesystemTest::testChmodAppliesUmask	ported	crates/filesystem/tests/filesystem_test.rs::testChmodAppliesUmask
 Tests/FilesystemTest.php	FilesystemTest::testChmodChangesFileMode	ported	crates/filesystem/tests/filesystem_test.rs::testChmodChangesFileMode
 Tests/FilesystemTest.php	FilesystemTest::testChmodChangesModeOfArrayOfFiles	ported	crates/filesystem/tests/filesystem_test.rs::testChmodChangesModeOfArrayOfFiles
-Tests/FilesystemTest.php	FilesystemTest::testChmodChangesModeOfTraversableFileObject	pending	
-Tests/FilesystemTest.php	FilesystemTest::testChmodChangesZeroModeOnSubdirectoriesOnRecursive	pending	
-Tests/FilesystemTest.php	FilesystemTest::testChmodRecursive	pending	
-Tests/FilesystemTest.php	FilesystemTest::testChownById	pending	
-Tests/FilesystemTest.php	FilesystemTest::testChownByName	pending	
-Tests/FilesystemTest.php	FilesystemTest::testChownFail	pending	
-Tests/FilesystemTest.php	FilesystemTest::testChownLink	pending	
-Tests/FilesystemTest.php	FilesystemTest::testChownLinkFails	pending	
-Tests/FilesystemTest.php	FilesystemTest::testChownRecursiveById	pending	
-Tests/FilesystemTest.php	FilesystemTest::testChownRecursiveByName	pending	
-Tests/FilesystemTest.php	FilesystemTest::testChownSymlink	pending	
-Tests/FilesystemTest.php	FilesystemTest::testChownSymlinkFails	pending	
+Tests/FilesystemTest.php	FilesystemTest::testChmodChangesModeOfTraversableFileObject	ported	crates/filesystem/tests/filesystem_test.rs::testChmodChangesModeOfTraversableFileObject
+Tests/FilesystemTest.php	FilesystemTest::testChmodChangesZeroModeOnSubdirectoriesOnRecursive	ported	crates/filesystem/tests/filesystem_test.rs::testChmodChangesZeroModeOnSubdirectoriesOnRecursive
+Tests/FilesystemTest.php	FilesystemTest::testChmodRecursive	ported	crates/filesystem/tests/filesystem_test.rs::testChmodRecursive
+Tests/FilesystemTest.php	FilesystemTest::testChownById	ported	crates/filesystem/tests/filesystem_test.rs::testChownById
+Tests/FilesystemTest.php	FilesystemTest::testChownByName	ported	crates/filesystem/tests/filesystem_test.rs::testChownByName
+Tests/FilesystemTest.php	FilesystemTest::testChownFail	ported	crates/filesystem/tests/filesystem_test.rs::testChownFail
+Tests/FilesystemTest.php	FilesystemTest::testChownLink	ported	crates/filesystem/tests/filesystem_test.rs::testChownLink
+Tests/FilesystemTest.php	FilesystemTest::testChownLinkFails	ported	crates/filesystem/tests/filesystem_test.rs::testChownLinkFails
+Tests/FilesystemTest.php	FilesystemTest::testChownRecursiveById	ported	crates/filesystem/tests/filesystem_test.rs::testChownRecursiveById
+Tests/FilesystemTest.php	FilesystemTest::testChownRecursiveByName	ported	crates/filesystem/tests/filesystem_test.rs::testChownRecursiveByName
+Tests/FilesystemTest.php	FilesystemTest::testChownSymlink	ported	crates/filesystem/tests/filesystem_test.rs::testChownSymlink
+Tests/FilesystemTest.php	FilesystemTest::testChownSymlinkFails	ported	crates/filesystem/tests/filesystem_test.rs::testChownSymlinkFails
 Tests/FilesystemTest.php	FilesystemTest::testCopyCreatesNewFile	ported	crates/filesystem/tests/filesystem_test.rs::testCopyCreatesNewFile
 Tests/FilesystemTest.php	FilesystemTest::testCopyCreatesTargetDirectoryIfItDoesNotExist	ported	crates/filesystem/tests/filesystem_test.rs::testCopyCreatesTargetDirectoryIfItDoesNotExist
 Tests/FilesystemTest.php	FilesystemTest::testCopyDoesNotOverrideExistingFileByDefault	ported	crates/filesystem/tests/filesystem_test.rs::testCopyDoesNotOverrideExistingFileByDefault
 Tests/FilesystemTest.php	FilesystemTest::testCopyFails	ported	crates/filesystem/tests/filesystem_test.rs::testCopyFails
-Tests/FilesystemTest.php	FilesystemTest::testCopyForOriginUrlsAndExistingLocalFileDefaultsToCopy	pending	
+Tests/FilesystemTest.php	FilesystemTest::testCopyForOriginUrlsAndExistingLocalFileDefaultsToCopy	n/a: copies from http:// served by PHP's built-in web server; copy() takes local files only	
 Tests/FilesystemTest.php	FilesystemTest::testCopyOverridesExistingFileIfForced	ported	crates/filesystem/tests/filesystem_test.rs::testCopyOverridesExistingFileIfForced
 Tests/FilesystemTest.php	FilesystemTest::testCopyOverridesExistingFileIfModified	ported	crates/filesystem/tests/filesystem_test.rs::testCopyOverridesExistingFileIfModified
 Tests/FilesystemTest.php	FilesystemTest::testCopyShouldKeepExecutionPermission	ported	crates/filesystem/tests/filesystem_test.rs::testCopyShouldKeepExecutionPermission
@@ -49,16 +49,16 @@ Tests/FilesystemTest.php	FilesystemTest::testDumpFileCleansUpAfterFailure	ported
 Tests/FilesystemTest.php	FilesystemTest::testDumpFileFollowsSymlink	ported	crates/filesystem/tests/filesystem_test.rs::testDumpFileFollowsSymlink
 Tests/FilesystemTest.php	FilesystemTest::testDumpFileOverwritesAnExistingFile	ported	crates/filesystem/tests/filesystem_test.rs::testDumpFileOverwritesAnExistingFile
 Tests/FilesystemTest.php	FilesystemTest::testDumpFileWithFileScheme	ported	crates/filesystem/tests/filesystem_test.rs::testDumpFileWithFileScheme
-Tests/FilesystemTest.php	FilesystemTest::testDumpFileWithResource	pending	
-Tests/FilesystemTest.php	FilesystemTest::testDumpFileWithZlibScheme	pending	
-Tests/FilesystemTest.php	FilesystemTest::testDumpKeepsExistingPermissionsWhenOverwritingAnExistingFile	pending	
-Tests/FilesystemTest.php	FilesystemTest::testDumpRemovesTmpFilesOnFailure	pending	
-Tests/FilesystemTest.php	FilesystemTest::testDumpToProtectedDirectory	pending	
-Tests/FilesystemTest.php	FilesystemTest::testFilesExists	pending	
-Tests/FilesystemTest.php	FilesystemTest::testFilesExistsFails	pending	
-Tests/FilesystemTest.php	FilesystemTest::testFilesExistsTraversableObjectOfFilesAndDirectories	pending	
-Tests/FilesystemTest.php	FilesystemTest::testFilesNotExistsTraversableObjectOfFilesAndDirectories	pending	
-Tests/FilesystemTest.php	FilesystemTest::testInvalidFileNotExists	pending	
+Tests/FilesystemTest.php	FilesystemTest::testDumpFileWithResource	n/a: a stream resource as content; the port takes bytes (&[u8])	
+Tests/FilesystemTest.php	FilesystemTest::testDumpFileWithZlibScheme	n/a: the compress.zlib:// stream wrapper is not ported (refused as Unsupported)	
+Tests/FilesystemTest.php	FilesystemTest::testDumpKeepsExistingPermissionsWhenOverwritingAnExistingFile	ported	crates/filesystem/tests/filesystem_test.rs::testDumpKeepsExistingPermissionsWhenOverwritingAnExistingFile
+Tests/FilesystemTest.php	FilesystemTest::testDumpRemovesTmpFilesOnFailure	ported	crates/filesystem/tests/filesystem_test.rs::testDumpRemovesTmpFilesOnFailure
+Tests/FilesystemTest.php	FilesystemTest::testDumpToProtectedDirectory	ported	crates/filesystem/tests/filesystem_test.rs::testDumpToProtectedDirectory
+Tests/FilesystemTest.php	FilesystemTest::testFilesExists	ported	crates/filesystem/tests/filesystem_test.rs::testFilesExists
+Tests/FilesystemTest.php	FilesystemTest::testFilesExistsFails	ported	crates/filesystem/tests/filesystem_test.rs::testFilesExistsFails
+Tests/FilesystemTest.php	FilesystemTest::testFilesExistsTraversableObjectOfFilesAndDirectories	ported	crates/filesystem/tests/filesystem_test.rs::testFilesExistsTraversableObjectOfFilesAndDirectories
+Tests/FilesystemTest.php	FilesystemTest::testFilesNotExistsTraversableObjectOfFilesAndDirectories	ported	crates/filesystem/tests/filesystem_test.rs::testFilesNotExistsTraversableObjectOfFilesAndDirectories
+Tests/FilesystemTest.php	FilesystemTest::testInvalidFileNotExists	ported	crates/filesystem/tests/filesystem_test.rs::testInvalidFileNotExists
 Tests/FilesystemTest.php	FilesystemTest::testIsAbsolutePath	ported	crates/filesystem/tests/filesystem_test.rs::testIsAbsolutePath
 Tests/FilesystemTest.php	FilesystemTest::testLink	ported	crates/filesystem/tests/filesystem_test.rs::testLink
 Tests/FilesystemTest.php	FilesystemTest::testLinkIsNotOverwrittenIfAlreadyCreated	ported	crates/filesystem/tests/filesystem_test.rs::testLinkIsNotOverwrittenIfAlreadyCreated
@@ -82,33 +82,33 @@ Tests/FilesystemTest.php	FilesystemTest::testMirrorCreatesEmptyDirectory	ported	
 Tests/FilesystemTest.php	FilesystemTest::testMirrorFollowSymlinksOverridesCopyOnWindows	ported	crates/filesystem/tests/filesystem_test.rs::testMirrorFollowSymlinksOverridesCopyOnWindows
 Tests/FilesystemTest.php	FilesystemTest::testMirrorFromSubdirectoryInToParentDirectory	ported	crates/filesystem/tests/filesystem_test.rs::testMirrorFromSubdirectoryInToParentDirectory
 Tests/FilesystemTest.php	FilesystemTest::testMirrorWithCustomIteratorAndDeleteOption	ported	crates/filesystem/tests/filesystem_test.rs::testMirrorWithCustomIteratorAndDeleteOption
-Tests/FilesystemTest.php	FilesystemTest::testMkdirCreatesDirectoriesFails	pending	
-Tests/FilesystemTest.php	FilesystemTest::testMkdirCreatesDirectoriesFromArray	pending	
-Tests/FilesystemTest.php	FilesystemTest::testMkdirCreatesDirectoriesFromTraversableObject	pending	
-Tests/FilesystemTest.php	FilesystemTest::testMkdirCreatesDirectoriesRecursively	pending	
-Tests/FilesystemTest.php	FilesystemTest::testReadAbsoluteLink	pending	
-Tests/FilesystemTest.php	FilesystemTest::testReadBrokenLink	pending	
+Tests/FilesystemTest.php	FilesystemTest::testMkdirCreatesDirectoriesFails	ported	crates/filesystem/tests/filesystem_test.rs::testMkdirCreatesDirectoriesFails
+Tests/FilesystemTest.php	FilesystemTest::testMkdirCreatesDirectoriesFromArray	ported	crates/filesystem/tests/filesystem_test.rs::testMkdirCreatesDirectoriesFromArray
+Tests/FilesystemTest.php	FilesystemTest::testMkdirCreatesDirectoriesFromTraversableObject	ported	crates/filesystem/tests/filesystem_test.rs::testMkdirCreatesDirectoriesFromTraversableObject
+Tests/FilesystemTest.php	FilesystemTest::testMkdirCreatesDirectoriesRecursively	ported	crates/filesystem/tests/filesystem_test.rs::testMkdirCreatesDirectoriesRecursively
+Tests/FilesystemTest.php	FilesystemTest::testReadAbsoluteLink	ported	crates/filesystem/tests/filesystem_test.rs::testReadAbsoluteLink
+Tests/FilesystemTest.php	FilesystemTest::testReadBrokenLink	ported	crates/filesystem/tests/filesystem_test.rs::testReadBrokenLink
 Tests/FilesystemTest.php	FilesystemTest::testReadDirectory	ported	crates/filesystem/tests/filesystem_test.rs::testReadDirectory
 Tests/FilesystemTest.php	FilesystemTest::testReadFile	ported	crates/filesystem/tests/filesystem_test.rs::testReadFile
-Tests/FilesystemTest.php	FilesystemTest::testReadLinkCanonicalizePath	pending	
-Tests/FilesystemTest.php	FilesystemTest::testReadLinkCanonicalizedPathDoesNotExist	pending	
-Tests/FilesystemTest.php	FilesystemTest::testReadLinkDefaultPathDoesNotExist	pending	
-Tests/FilesystemTest.php	FilesystemTest::testReadLinkDefaultPathNotLink	pending	
+Tests/FilesystemTest.php	FilesystemTest::testReadLinkCanonicalizePath	ported	crates/filesystem/tests/filesystem_test.rs::testReadLinkCanonicalizePath
+Tests/FilesystemTest.php	FilesystemTest::testReadLinkCanonicalizedPathDoesNotExist	ported	crates/filesystem/tests/filesystem_test.rs::testReadLinkCanonicalizedPathDoesNotExist
+Tests/FilesystemTest.php	FilesystemTest::testReadLinkDefaultPathDoesNotExist	ported	crates/filesystem/tests/filesystem_test.rs::testReadLinkDefaultPathDoesNotExist
+Tests/FilesystemTest.php	FilesystemTest::testReadLinkDefaultPathNotLink	ported	crates/filesystem/tests/filesystem_test.rs::testReadLinkDefaultPathNotLink
 Tests/FilesystemTest.php	FilesystemTest::testReadNonExistentFile	ported	crates/filesystem/tests/filesystem_test.rs::testReadNonExistentFile
-Tests/FilesystemTest.php	FilesystemTest::testReadRelativeLink	pending	
-Tests/FilesystemTest.php	FilesystemTest::testReadUnreadableFile	pending	
+Tests/FilesystemTest.php	FilesystemTest::testReadRelativeLink	ported	crates/filesystem/tests/filesystem_test.rs::testReadRelativeLink
+Tests/FilesystemTest.php	FilesystemTest::testReadUnreadableFile	ported	crates/filesystem/tests/filesystem_test.rs::testReadUnreadableFile
 Tests/FilesystemTest.php	FilesystemTest::testRemoveCleansArrayOfFilesAndDirectories	ported	crates/filesystem/tests/filesystem_test.rs::testRemoveCleansArrayOfFilesAndDirectories
 Tests/FilesystemTest.php	FilesystemTest::testRemoveCleansFilesAndDirectoriesIteratively	ported	crates/filesystem/tests/filesystem_test.rs::testRemoveCleansFilesAndDirectoriesIteratively
-Tests/FilesystemTest.php	FilesystemTest::testRemoveCleansInvalidLinks	pending	
+Tests/FilesystemTest.php	FilesystemTest::testRemoveCleansInvalidLinks	ported	crates/filesystem/tests/filesystem_test.rs::testRemoveCleansInvalidLinks
 Tests/FilesystemTest.php	FilesystemTest::testRemoveCleansTraversableObjectOfFilesAndDirectories	ported	crates/filesystem/tests/filesystem_test.rs::testRemoveCleansTraversableObjectOfFilesAndDirectories
 Tests/FilesystemTest.php	FilesystemTest::testRemoveIgnoresNonExistingFiles	ported	crates/filesystem/tests/filesystem_test.rs::testRemoveIgnoresNonExistingFiles
-Tests/FilesystemTest.php	FilesystemTest::testRemoveLink	pending	
-Tests/FilesystemTest.php	FilesystemTest::testRemoveSymlink	pending	
+Tests/FilesystemTest.php	FilesystemTest::testRemoveLink	ported	crates/filesystem/tests/filesystem_test.rs::testRemoveLink
+Tests/FilesystemTest.php	FilesystemTest::testRemoveSymlink	ported	crates/filesystem/tests/filesystem_test.rs::testRemoveSymlink
 Tests/FilesystemTest.php	FilesystemTest::testRemoveThrowsExceptionOnPermissionDenied	ported	crates/filesystem/tests/filesystem_test.rs::testRemoveThrowsExceptionOnPermissionDenied
-Tests/FilesystemTest.php	FilesystemTest::testRename	pending	
-Tests/FilesystemTest.php	FilesystemTest::testRenameOverwritesTheTargetIfItAlreadyExists	pending	
-Tests/FilesystemTest.php	FilesystemTest::testRenameThrowsExceptionIfTargetAlreadyExists	pending	
-Tests/FilesystemTest.php	FilesystemTest::testRenameThrowsExceptionOnError	pending	
+Tests/FilesystemTest.php	FilesystemTest::testRename	ported	crates/filesystem/tests/filesystem_test.rs::testRename
+Tests/FilesystemTest.php	FilesystemTest::testRenameOverwritesTheTargetIfItAlreadyExists	ported	crates/filesystem/tests/filesystem_test.rs::testRenameOverwritesTheTargetIfItAlreadyExists
+Tests/FilesystemTest.php	FilesystemTest::testRenameThrowsExceptionIfTargetAlreadyExists	ported	crates/filesystem/tests/filesystem_test.rs::testRenameThrowsExceptionIfTargetAlreadyExists
+Tests/FilesystemTest.php	FilesystemTest::testRenameThrowsExceptionOnError	ported	crates/filesystem/tests/filesystem_test.rs::testRenameThrowsExceptionOnError
 Tests/FilesystemTest.php	FilesystemTest::testSymlink	ported	crates/filesystem/tests/filesystem_test.rs::testSymlink
 Tests/FilesystemTest.php	FilesystemTest::testSymlinkCreatesTargetDirectoryIfItDoesNotExist	ported	crates/filesystem/tests/filesystem_test.rs::testSymlinkCreatesTargetDirectoryIfItDoesNotExist
 Tests/FilesystemTest.php	FilesystemTest::testSymlinkIsNotOverwrittenIfAlreadyCreated	ported	crates/filesystem/tests/filesystem_test.rs::testSymlinkIsNotOverwrittenIfAlreadyCreated
@@ -117,33 +117,33 @@ Tests/FilesystemTest.php	FilesystemTest::testTempnam	ported	crates/filesystem/te
 Tests/FilesystemTest.php	FilesystemTest::testTempnamOnUnwritableFallsBackToSysTmp	ported	crates/filesystem/tests/filesystem_test.rs::testTempnamOnUnwritableFallsBackToSysTmp
 Tests/FilesystemTest.php	FilesystemTest::testTempnamTrimsTrailingWhitespaceFromTruncatedPrefix	ported	crates/filesystem/tests/filesystem_test.rs::testTempnamTrimsTrailingWhitespaceFromTruncatedPrefix
 Tests/FilesystemTest.php	FilesystemTest::testTempnamWithFileScheme	ported	crates/filesystem/tests/filesystem_test.rs::testTempnamWithFileScheme
-Tests/FilesystemTest.php	FilesystemTest::testTempnamWithHTTPSchemeFails	pending	
-Tests/FilesystemTest.php	FilesystemTest::testTempnamWithMockScheme	pending	
-Tests/FilesystemTest.php	FilesystemTest::testTempnamWithPHPTempSchemeFails	pending	
-Tests/FilesystemTest.php	FilesystemTest::testTempnamWithPharSchemeFails	pending	
-Tests/FilesystemTest.php	FilesystemTest::testTempnamWithSuffix	pending	
-Tests/FilesystemTest.php	FilesystemTest::testTempnamWithSuffix0	pending	
-Tests/FilesystemTest.php	FilesystemTest::testTempnamWithSuffixIsPrivate	pending	
-Tests/FilesystemTest.php	FilesystemTest::testTempnamWithZlibSchemeFails	pending	
-Tests/FilesystemTest.php	FilesystemTest::testTouchCreatesEmptyFile	pending	
-Tests/FilesystemTest.php	FilesystemTest::testTouchCreatesEmptyFilesFromArray	pending	
-Tests/FilesystemTest.php	FilesystemTest::testTouchCreatesEmptyFilesFromTraversableObject	pending	
-Tests/FilesystemTest.php	FilesystemTest::testTouchFails	pending	
-Tests/FilesystemTest.php	FilesystemTest::testTouchWithZeroTimestamp	pending	
+Tests/FilesystemTest.php	FilesystemTest::testTempnamWithHTTPSchemeFails	ported	crates/filesystem/tests/filesystem_test.rs::testTempnamWithHTTPSchemeFails
+Tests/FilesystemTest.php	FilesystemTest::testTempnamWithMockScheme	n/a: registers a user stream wrapper (stream_wrapper_register()); user wrappers are not ported	
+Tests/FilesystemTest.php	FilesystemTest::testTempnamWithPHPTempSchemeFails	n/a: the php://temp stream is not ported (refused as Unsupported)	
+Tests/FilesystemTest.php	FilesystemTest::testTempnamWithPharSchemeFails	n/a: needs the Phar extension; the phar:// stream wrapper is not ported (refused as Unsupported)	
+Tests/FilesystemTest.php	FilesystemTest::testTempnamWithSuffix	ported	crates/filesystem/tests/filesystem_test.rs::testTempnamWithSuffix
+Tests/FilesystemTest.php	FilesystemTest::testTempnamWithSuffix0	ported	crates/filesystem/tests/filesystem_test.rs::testTempnamWithSuffix0
+Tests/FilesystemTest.php	FilesystemTest::testTempnamWithSuffixIsPrivate	ported	crates/filesystem/tests/filesystem_test.rs::testTempnamWithSuffixIsPrivate
+Tests/FilesystemTest.php	FilesystemTest::testTempnamWithZlibSchemeFails	n/a: the compress.zlib:// stream wrapper is not ported (refused as Unsupported)	
+Tests/FilesystemTest.php	FilesystemTest::testTouchCreatesEmptyFile	ported	crates/filesystem/tests/filesystem_test.rs::testTouchCreatesEmptyFile
+Tests/FilesystemTest.php	FilesystemTest::testTouchCreatesEmptyFilesFromArray	ported	crates/filesystem/tests/filesystem_test.rs::testTouchCreatesEmptyFilesFromArray
+Tests/FilesystemTest.php	FilesystemTest::testTouchCreatesEmptyFilesFromTraversableObject	ported	crates/filesystem/tests/filesystem_test.rs::testTouchCreatesEmptyFilesFromTraversableObject
+Tests/FilesystemTest.php	FilesystemTest::testTouchFails	ported	crates/filesystem/tests/filesystem_test.rs::testTouchFails
+Tests/FilesystemTest.php	FilesystemTest::testTouchWithZeroTimestamp	ported	crates/filesystem/tests/filesystem_test.rs::testTouchWithZeroTimestamp
 Tests/PathTest.php	PathTest::testCanonicalize	ported	crates/filesystem/tests/path_test.rs::testCanonicalize
-Tests/PathTest.php	PathTest::testChangeExtension	pending	
-Tests/PathTest.php	PathTest::testGetDirectory	pending	
-Tests/PathTest.php	PathTest::testGetExtension	pending	
-Tests/PathTest.php	PathTest::testGetFilenameWithoutExtension	pending	
+Tests/PathTest.php	PathTest::testChangeExtension	ported	crates/filesystem/tests/path_test.rs::testChangeExtension
+Tests/PathTest.php	PathTest::testGetDirectory	ported	crates/filesystem/tests/path_test.rs::testGetDirectory
+Tests/PathTest.php	PathTest::testGetExtension	ported	crates/filesystem/tests/path_test.rs::testGetExtension
+Tests/PathTest.php	PathTest::testGetFilenameWithoutExtension	ported	crates/filesystem/tests/path_test.rs::testGetFilenameWithoutExtension
 Tests/PathTest.php	PathTest::testGetHomeDirectoryFailsIfNotSupportedOperatingSystem	ported	crates/filesystem/tests/path_test.rs::testGetHomeDirectoryFailsIfNotSupportedOperatingSystem
 Tests/PathTest.php	PathTest::testGetHomeDirectoryForUnix	ported	crates/filesystem/tests/path_test.rs::testGetHomeDirectoryForUnix
 Tests/PathTest.php	PathTest::testGetHomeDirectoryForWindows	ported	crates/filesystem/tests/path_test.rs::testGetHomeDirectoryForWindows
-Tests/PathTest.php	PathTest::testGetLongestCommonBasePath	pending	
+Tests/PathTest.php	PathTest::testGetLongestCommonBasePath	ported	crates/filesystem/tests/path_test.rs::testGetLongestCommonBasePath
 Tests/PathTest.php	PathTest::testGetRoot	ported	crates/filesystem/tests/path_test.rs::testGetRoot
-Tests/PathTest.php	PathTest::testHasExtension	pending	
+Tests/PathTest.php	PathTest::testHasExtension	ported	crates/filesystem/tests/path_test.rs::testHasExtension
 Tests/PathTest.php	PathTest::testIsAbsolute	ported	crates/filesystem/tests/path_test.rs::testIsAbsolute
-Tests/PathTest.php	PathTest::testIsBasePath	pending	
-Tests/PathTest.php	PathTest::testIsLocal	pending	
+Tests/PathTest.php	PathTest::testIsBasePath	ported	crates/filesystem/tests/path_test.rs::testIsBasePath
+Tests/PathTest.php	PathTest::testIsLocal	ported	crates/filesystem/tests/path_test.rs::testIsLocal
 Tests/PathTest.php	PathTest::testIsRelative	ported	crates/filesystem/tests/path_test.rs::testIsRelative
 Tests/PathTest.php	PathTest::testJoin	ported	crates/filesystem/tests/path_test.rs::testJoin
 Tests/PathTest.php	PathTest::testJoinVarArgs	ported	crates/filesystem/tests/path_test.rs::testJoinVarArgs
