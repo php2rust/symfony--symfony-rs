@@ -15,6 +15,7 @@ mod base_node_test;
 mod boolean_node_definition_test;
 mod boolean_node_test;
 mod class_existence_resource_test;
+mod composer_resource_test;
 mod config_cache_factory_test;
 mod config_cache_test;
 mod definition_file_loader_test;

@@ -261,8 +261,8 @@ Tests/Resource/ClassExistenceResourceTest.php	ClassExistenceResourceTest::testIs
 Tests/Resource/ClassExistenceResourceTest.php	ClassExistenceResourceTest::testIsFreshWhenClassExists	ported	crates/config/tests/class_existence_resource_test.rs::testIsFreshWhenClassExists
 Tests/Resource/ClassExistenceResourceTest.php	ClassExistenceResourceTest::testParseError	ported	crates/config/tests/class_existence_resource_test.rs::testParseError
 Tests/Resource/ClassExistenceResourceTest.php	ClassExistenceResourceTest::testToString	ported	crates/config/tests/class_existence_resource_test.rs::testToString
-Tests/Resource/ComposerResourceTest.php	ComposerResourceTest::testGetVendor	pending	
-Tests/Resource/ComposerResourceTest.php	ComposerResourceTest::testSerializeUnserialize	pending	
+Tests/Resource/ComposerResourceTest.php	ComposerResourceTest::testGetVendor	ported	crates/config/tests/composer_resource_test.rs::testGetVendor
+Tests/Resource/ComposerResourceTest.php	ComposerResourceTest::testSerializeUnserialize	ported	crates/config/tests/composer_resource_test.rs::testSerializeUnserialize
 Tests/Resource/DirectoryResourceTest.php	DirectoryResourceTest::testFilterRegexListMatch	ported	crates/config/tests/directory_resource_test.rs::testFilterRegexListMatch
 Tests/Resource/DirectoryResourceTest.php	DirectoryResourceTest::testFilterRegexListNoMatch	ported	crates/config/tests/directory_resource_test.rs::testFilterRegexListNoMatch
 Tests/Resource/DirectoryResourceTest.php	DirectoryResourceTest::testGetPattern	ported	crates/config/tests/directory_resource_test.rs::testGetPattern

@@ -24,7 +24,7 @@
 //! - `getReflectionClass()` tracks a `ClassExistenceResource` or a
 //!   `ReflectionClassResource` over the class registry (PLAN.md decision
 //!   17), which also gives the Composer autoloader's PSR-4 prefixes and
-//!   the vendor directories (`ComposerResource` is not ported). Only
+//!   the vendor directories. Only
 //!   `addResource()` of a `ClassExistenceResource` and
 //!   `getReflectionClass()` read `inVendors()`; every file resource is
 //!   tracked.

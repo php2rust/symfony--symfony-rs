@@ -450,6 +450,7 @@ crates/config/src/loader/mod.rs	symfony/config	Loader/LoaderResolverInterface.ph
 crates/config/src/loader/mod.rs	symfony/config	Loader/DirectoryAwareLoaderInterface.php	4a0e7dd1645b9213c71bf8bac205b7cdc30ce0ec
 crates/config/src/loader/mod.rs	symfony/config	Loader/ParamConfigurator.php	4a0e7dd1645b9213c71bf8bac205b7cdc30ce0ec
 crates/config/src/resource/class_existence_resource.rs	symfony/config	Resource/ClassExistenceResource.php	4a0e7dd1645b9213c71bf8bac205b7cdc30ce0ec
+crates/config/src/resource/composer_resource.rs	symfony/config	Resource/ComposerResource.php	4a0e7dd1645b9213c71bf8bac205b7cdc30ce0ec
 crates/config/src/resource/directory_resource.rs	symfony/config	Resource/DirectoryResource.php	4a0e7dd1645b9213c71bf8bac205b7cdc30ce0ec
 crates/config/src/resource/file_existence_resource.rs	symfony/config	Resource/FileExistenceResource.php	4a0e7dd1645b9213c71bf8bac205b7cdc30ce0ec
 crates/config/src/resource/file_resource.rs	symfony/config	Resource/FileResource.php	4a0e7dd1645b9213c71bf8bac205b7cdc30ce0ec
@@ -485,6 +486,7 @@ crates/config/tests/common/mod.rs	symfony/config	Tests/Fixtures/TestEnum2.php	4a
 crates/config/tests/common/mod.rs	symfony/config	Tests/Fixtures/StringBackedTestEnum.php	4a0e7dd1645b9213c71bf8bac205b7cdc30ce0ec
 crates/config/tests/common/mod.rs	symfony/config	Tests/Fixtures/StringBackedTestEnum2.php	4a0e7dd1645b9213c71bf8bac205b7cdc30ce0ec
 crates/config/tests/common/mod.rs	symfony/config	Tests/Fixtures/IntegerBackedTestEnum.php	4a0e7dd1645b9213c71bf8bac205b7cdc30ce0ec
+crates/config/tests/composer_resource_test.rs	symfony/config	Tests/Resource/ComposerResourceTest.php	4a0e7dd1645b9213c71bf8bac205b7cdc30ce0ec
 crates/config/tests/config_cache_test.rs	symfony/config	Tests/ConfigCacheTest.php	4a0e7dd1645b9213c71bf8bac205b7cdc30ce0ec
 crates/config/tests/definition_file_loader_test.rs	symfony/config	Tests/Definition/Loader/DefinitionFileLoaderTest.php	4a0e7dd1645b9213c71bf8bac205b7cdc30ce0ec
 crates/config/tests/delegating_loader_test.rs	symfony/config	Tests/Loader/DelegatingLoaderTest.php	4a0e7dd1645b9213c71bf8bac205b7cdc30ce0ec

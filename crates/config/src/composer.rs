@@ -32,6 +32,28 @@ static DEV_REQUIREMENTS: RwLock<Vec<String>> = RwLock::new(Vec::new());
 /// `getRootPackage()['name']`, once registered.
 static ROOT_PACKAGE: RwLock<Option<String>> = RwLock::new(None);
 
+/// The vendor directories of the Composer autoloaders the program
+/// declared (`ComposerAutoloaderInit*` classes: the directory two levels
+/// above each one's file), in declaration order.
+static AUTOLOADER_VENDORS: RwLock<Vec<Vec<u8>>> = RwLock::new(Vec::new());
+
+/// Registers the vendor directories of the program's Composer
+/// autoloaders (what PHP finds by reflecting the declared
+/// `ComposerAutoloaderInit*` classes), replacing the earlier ones.
+pub fn set_autoloader_vendors(vendors: impl IntoIterator<Item = Vec<u8>>) {
+    *AUTOLOADER_VENDORS
+        .write()
+        .unwrap_or_else(PoisonError::into_inner) = vendors.into_iter().collect();
+}
+
+/// The vendor directories of the program's Composer autoloaders.
+pub fn autoloader_vendors() -> Vec<Vec<u8>> {
+    AUTOLOADER_VENDORS
+        .read()
+        .unwrap_or_else(PoisonError::into_inner)
+        .clone()
+}
+
 /// Registers installed packages (name, normalized version), replacing
 /// earlier entries of the same name.
 pub fn set_installed_versions<'a>(packages: impl IntoIterator<Item = (&'a str, Option<&'a str>)>) {
