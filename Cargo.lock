@@ -4206,6 +4206,7 @@ dependencies = [
  "psr-log 0.1.0 (git+https://github.com/php2rust/php-fig--log-rs?rev=c57d971657cf942ac05d0a09cc379371640c5c9c)",
  "psr-simple-cache",
  "redis",
+ "rstest",
  "serde_json",
  "snap",
  "symfony-cache",

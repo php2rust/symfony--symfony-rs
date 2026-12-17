@@ -107,6 +107,35 @@ impl RedisConnection {
         }
     }
 
+    /// `$redis->$name($key, ...$args)`: a command on one key, sent to
+    /// the instance of an array or the node of a cluster that holds it.
+    /// An error reply of Predis is `Err` (its `ErrorInterface`); phpredis
+    /// gives `false` for one.
+    ///
+    /// # Errors
+    ///
+    /// What the client throws.
+    pub fn call(&self, name: &'static str, key: &[u8], args: &[&[u8]]) -> Result<Reply, Throwable> {
+        let command = Command {
+            name,
+            args: std::iter::once(key)
+                .chain(args.iter().copied())
+                .map(<[u8]>::to_vec)
+                .collect(),
+            keys: vec![0],
+        };
+        match self {
+            Self::Redis(redis) => redis.command(&command).map(Ok),
+            Self::Array(array) => array.instance_for(key).command(&command).map(Ok),
+            Self::Cluster(cluster) => cluster.command(&command).map(Ok),
+            Self::Predis(client) => match client.call(name, predis_arguments(&command.args)) {
+                Ok(predis::Response::Error(error)) => Ok(Err(error.message().to_owned())),
+                Ok(response) => Ok(Ok(response.to_value())),
+                Err(e) => Err(predis_error(e)),
+            },
+        }
+    }
+
     /// `setOption($option, $value)`, on every instance of an array.
     pub fn set_option(&self, option: i64, value: &Value) -> bool {
         match self {
