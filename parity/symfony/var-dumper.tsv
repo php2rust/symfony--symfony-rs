@@ -4,7 +4,7 @@ Tests/Caster/CasterTest.php	CasterTest::testAnonymousClass	ported	crates/var-dum
 Tests/Caster/CasterTest.php	CasterTest::testClassHierarchy	ported	crates/var-dumper/tests/caster_test.rs::testClassHierarchy
 Tests/Caster/CasterTest.php	CasterTest::testFilter	ported	crates/var-dumper/tests/caster_test.rs::testFilter
 Tests/Caster/CasterTest.php	CasterTest::testTypeErrorInDebugInfo	ported	crates/var-dumper/tests/caster_test.rs::testTypeErrorInDebugInfo
-Tests/Caster/CurlCasterTest.php	CurlCasterTest::testCastCurl	pending	
+Tests/Caster/CurlCasterTest.php	CurlCasterTest::testCastCurl	ported	crates/http-client/tests/curl_caster_test.rs::testCastCurl
 Tests/Caster/DOMCasterTest.php	DOMCasterTest::testCastAttr	ported	crates/var-dumper/tests/dom_caster_test.rs::testCastAttr
 Tests/Caster/DOMCasterTest.php	DOMCasterTest::testCastDocument	ported	crates/var-dumper/tests/dom_caster_test.rs::testCastDocument
 Tests/Caster/DOMCasterTest.php	DOMCasterTest::testCastDocumentType	ported	crates/var-dumper/tests/dom_caster_test.rs::testCastDocumentType
@@ -39,7 +39,7 @@ Tests/Caster/DateCasterTest.php	DateCasterTest::testDumpIntervalExcludingVerbosi
 Tests/Caster/DateCasterTest.php	DateCasterTest::testDumpPeriod	ported	crates/var-dumper/tests/date_caster_test.rs::testDumpPeriod
 Tests/Caster/DateCasterTest.php	DateCasterTest::testDumpTimeZone	ported	crates/var-dumper/tests/date_caster_test.rs::testDumpTimeZone
 Tests/Caster/DateCasterTest.php	DateCasterTest::testDumpTimeZoneExcludingVerbosity	ported	crates/var-dumper/tests/date_caster_test.rs::testDumpTimeZoneExcludingVerbosity
-Tests/Caster/DoctrineCasterTest.php	DoctrineCasterTest::testCastPersistentCollection	pending	
+Tests/Caster/DoctrineCasterTest.php	DoctrineCasterTest::testCastPersistentCollection	ported	crates/doctrine-bridge/tests/doctrine_caster_test.rs::testCastPersistentCollection
 Tests/Caster/ExceptionCasterTest.php	ExceptionCasterTest::testAnonymous	ported	crates/var-dumper/tests/exception_caster_test.rs::testAnonymous
 Tests/Caster/ExceptionCasterTest.php	ExceptionCasterTest::testCastSilencedErrorContext	ported	crates/var-dumper/tests/exception_caster_test.rs::testCastSilencedErrorContext
 Tests/Caster/ExceptionCasterTest.php	ExceptionCasterTest::testDefaultSettings	ported	crates/var-dumper/tests/exception_caster_test.rs::testDefaultSettings
@@ -91,9 +91,9 @@ Tests/Caster/IntlCasterTest.php	IntlCasterTest::testMessageFormatter	ported	crat
 Tests/Caster/MemcachedCasterTest.php	MemcachedCasterTest::testCastMemcachedWithCustomOptions	n/a: needs the memcached extension (its \Memcached class), absent here as in the oracle image (PHPUnit skips it there)	
 Tests/Caster/MemcachedCasterTest.php	MemcachedCasterTest::testCastMemcachedWithDefaultOptions	n/a: needs the memcached extension (its \Memcached class), absent here as in the oracle image (PHPUnit skips it there)	
 Tests/Caster/MysqliCasterTest.php	MysqliCasterTest::testNotConnected	n/a: needs the mysqli extension, absent here as in the oracle image (PHPUnit skips it there)	
-Tests/Caster/OpenSSLCasterTest.php	OpenSSLCasterTest::testAsymmetricKey	pending	
-Tests/Caster/OpenSSLCasterTest.php	OpenSSLCasterTest::testOpensslCsr	pending	
-Tests/Caster/PdoCasterTest.php	PdoCasterTest::testCastPdo	pending	
+Tests/Caster/OpenSSLCasterTest.php	OpenSSLCasterTest::testAsymmetricKey	ported	crates/var-dumper/tests/openssl_caster_test.rs::testAsymmetricKey
+Tests/Caster/OpenSSLCasterTest.php	OpenSSLCasterTest::testOpensslCsr	ported	crates/var-dumper/tests/openssl_caster_test.rs::testOpensslCsr
+Tests/Caster/PdoCasterTest.php	PdoCasterTest::testCastPdo	ported	crates/var-dumper/tests/pdo_caster_test.rs::testCastPdo
 Tests/Caster/RdKafkaCasterTest.php	RdKafkaCasterTest::testDumpConf	n/a: needs the rdkafka extension and a Kafka broker, absent here as in the oracle image (PHPUnit skips it there)	
 Tests/Caster/RdKafkaCasterTest.php	RdKafkaCasterTest::testDumpKafkaConsumer	n/a: needs the rdkafka extension and a Kafka broker, absent here as in the oracle image (PHPUnit skips it there)	
 Tests/Caster/RdKafkaCasterTest.php	RdKafkaCasterTest::testDumpMessage	n/a: needs the rdkafka extension and a Kafka broker, absent here as in the oracle image (PHPUnit skips it there)	
@@ -144,7 +144,7 @@ Tests/Caster/SplCasterTest.php	SplCasterTest::testCastObjectStorageDumpsInfo	por
 Tests/Caster/SplCasterTest.php	SplCasterTest::testCastObjectStorageIsntModified	ported	crates/var-dumper/tests/spl_caster_test.rs::testCastObjectStorageIsntModified
 Tests/Caster/SplCasterTest.php	SplCasterTest::testCastSplDoublyLinkedList	ported	crates/var-dumper/tests/spl_caster_test.rs::testCastSplDoublyLinkedList
 Tests/Caster/SplCasterTest.php	SplCasterTest::testWeakMap	ported	crates/var-dumper/tests/spl_caster_test.rs::testWeakMap
-Tests/Caster/SqliteCasterTest.php	SqliteCasterTest::testSqlite3Result	pending	
+Tests/Caster/SqliteCasterTest.php	SqliteCasterTest::testSqlite3Result	ported	crates/var-dumper/tests/sqlite_caster_test.rs::testSqlite3Result
 Tests/Caster/StubCasterTest.php	StubCasterTest::testArgsStubNoParamWithExtraArgs	ported	crates/var-dumper/tests/stub_caster_test.rs::testArgsStubNoParamWithExtraArgs
 Tests/Caster/StubCasterTest.php	StubCasterTest::testArgsStubWithClosure	ported	crates/var-dumper/tests/stub_caster_test.rs::testArgsStubWithClosure
 Tests/Caster/StubCasterTest.php	StubCasterTest::testArgsStubWithDefaults	ported	crates/var-dumper/tests/stub_caster_test.rs::testArgsStubWithDefaults

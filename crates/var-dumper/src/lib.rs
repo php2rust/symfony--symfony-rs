@@ -14,6 +14,7 @@ pub mod dom;
 pub mod dumper;
 pub mod exception;
 pub mod exception_object;
+pub mod ext;
 pub mod functions;
 #[cfg(feature = "intl")]
 pub mod intl_objects;
