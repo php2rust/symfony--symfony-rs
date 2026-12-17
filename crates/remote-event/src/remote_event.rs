@@ -5,7 +5,7 @@
 
 use php_value::{PhpArray, PhpObject, Value};
 
-use crate::event::{MailerDeliveryEvent, MailerEngagementEvent, SmsEvent};
+use crate::event::{AbstractMailerEvent, MailerDeliveryEvent, MailerEngagementEvent, SmsEvent};
 
 /// `RemoteEvent`.
 #[derive(Clone, Debug, PartialEq)]
@@ -82,6 +82,24 @@ impl Event {
             Self::MailerDelivery(event) => event.mailer().remote_event(),
             Self::MailerEngagement(event) => event.mailer().remote_event(),
             Self::Sms(event) => event.remote_event(),
+        }
+    }
+
+    /// The `AbstractMailerEvent` part of a mailer event.
+    pub fn mailer(&self) -> Option<&AbstractMailerEvent> {
+        match self {
+            Self::MailerDelivery(event) => Some(event.mailer()),
+            Self::MailerEngagement(event) => Some(event.mailer()),
+            Self::Remote(_) | Self::Sms(_) => None,
+        }
+    }
+
+    /// The `AbstractMailerEvent` part of a mailer event, for its setters.
+    pub fn mailer_mut(&mut self) -> Option<&mut AbstractMailerEvent> {
+        match self {
+            Self::MailerDelivery(event) => Some(event.mailer_mut()),
+            Self::MailerEngagement(event) => Some(event.mailer_mut()),
+            Self::Remote(_) | Self::Sms(_) => None,
         }
     }
 

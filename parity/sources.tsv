@@ -4282,6 +4282,16 @@ crates/remote-event/src/messenger.rs	symfony/remote-event	Messenger/ConsumeRemot
 crates/remote-event/src/payload_converter_interface.rs	symfony/remote-event	PayloadConverterInterface.php	64741d6d76941cc1d28b8d388bab77c5090be0cf
 crates/remote-event/src/remote_event.rs	symfony/remote-event	RemoteEvent.php	64741d6d76941cc1d28b8d388bab77c5090be0cf
 crates/remote-event/tests/event/sms/sms_event_test.rs	symfony/remote-event	Tests/Event/Sms/SmsEventTest.php	64741d6d76941cc1d28b8d388bab77c5090be0cf
+crates/resend-mailer/src/remote_event/resend_payload_converter.rs	symfony/resend-mailer	RemoteEvent/ResendPayloadConverter.php	bf71d85a69ba8653b6cb9b66c7f166d3845564a2
+crates/resend-mailer/src/transport/resend_api_transport.rs	symfony/resend-mailer	Transport/ResendApiTransport.php	bf71d85a69ba8653b6cb9b66c7f166d3845564a2
+crates/resend-mailer/src/transport/resend_smtp_transport.rs	symfony/resend-mailer	Transport/ResendSmtpTransport.php	bf71d85a69ba8653b6cb9b66c7f166d3845564a2
+crates/resend-mailer/src/transport/resend_transport_factory.rs	symfony/resend-mailer	Transport/ResendTransportFactory.php	bf71d85a69ba8653b6cb9b66c7f166d3845564a2
+crates/resend-mailer/src/webhook/resend_request_parser.rs	symfony/resend-mailer	Webhook/ResendRequestParser.php	bf71d85a69ba8653b6cb9b66c7f166d3845564a2
+crates/resend-mailer/tests/remote_event/resend_payload_converter_test.rs	symfony/resend-mailer	Tests/RemoteEvent/ResendPayloadConverterTest.php	bf71d85a69ba8653b6cb9b66c7f166d3845564a2
+crates/resend-mailer/tests/transport/resend_api_transport_test.rs	symfony/resend-mailer	Tests/Transport/ResendApiTransportTest.php	bf71d85a69ba8653b6cb9b66c7f166d3845564a2
+crates/resend-mailer/tests/transport/resend_transport_factory_test.rs	symfony/resend-mailer	Tests/Transport/ResendTransportFactoryTest.php	bf71d85a69ba8653b6cb9b66c7f166d3845564a2
+crates/resend-mailer/tests/webhook/resend_malformed_payload_request_parser_test.rs	symfony/resend-mailer	Tests/Webhook/ResendMalformedPayloadRequestParserTest.php	bf71d85a69ba8653b6cb9b66c7f166d3845564a2
+crates/resend-mailer/tests/webhook/resend_request_parser_test.rs	symfony/resend-mailer	Tests/Webhook/ResendRequestParserTest.php	bf71d85a69ba8653b6cb9b66c7f166d3845564a2
 crates/routing/src/alias.rs	symfony/routing	Alias.php	f3fefc6cad3748d538be970ca81b71f06d7aa8b3
 crates/routing/src/attribute/deprecated_alias.rs	symfony/routing	Attribute/DeprecatedAlias.php	f3fefc6cad3748d538be970ca81b71f06d7aa8b3
 crates/routing/src/attribute/route.rs	symfony/routing	Attribute/Route.php	f3fefc6cad3748d538be970ca81b71f06d7aa8b3

@@ -7,9 +7,7 @@
 use php_date::DateTimeImmutable;
 use php_value::{PhpArray, Value};
 use symfony_mailer::transport::api_support::{at, get, text};
-use symfony_remote_event::event::{
-    AbstractMailerEvent, MailerDeliveryEvent, MailerEngagementEvent,
-};
+use symfony_remote_event::event::{MailerDeliveryEvent, MailerEngagementEvent};
 use symfony_remote_event::{Event, Exception, ExceptionClass, PayloadConverterInterface, Result};
 
 /// `final class SweegoPayloadConverter implements PayloadConverterInterface`.
@@ -62,7 +60,7 @@ impl PayloadConverterInterface for SweegoPayloadConverter {
             ));
         };
 
-        if let Some(mailer) = mailer_part(&mut event) {
+        if let Some(mailer) = event.mailer_mut() {
             mailer.set_date(date);
             mailer.set_recipient_email(text(at(payload, "recipient")));
             mailer.set_metadata(match at(payload, "headers") {
@@ -72,14 +70,5 @@ impl PayloadConverterInterface for SweegoPayloadConverter {
         }
 
         Ok(event)
-    }
-}
-
-/// The `AbstractMailerEvent` part of a mailer event.
-fn mailer_part(event: &mut Event) -> Option<&mut AbstractMailerEvent> {
-    match event {
-        Event::MailerDelivery(event) => Some(event.mailer_mut()),
-        Event::MailerEngagement(event) => Some(event.mailer_mut()),
-        Event::Remote(_) | Event::Sms(_) => None,
     }
 }

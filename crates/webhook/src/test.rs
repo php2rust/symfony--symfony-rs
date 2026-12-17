@@ -188,7 +188,7 @@ fn event_equals(expected: &serde_json::Value, event: &symfony_remote_event::Even
     use php_value::PhpObject;
     use php_value::vectors::{base64, decode, phpunit_equals};
     use serde_json::{Value as Json, json};
-    use symfony_remote_event::Event;
+    use symfony_remote_event::event::AbstractMailerEvent;
 
     if expected[1].as_str() != Some(event.class()) {
         return false;
@@ -215,11 +215,7 @@ fn event_equals(expected: &serde_json::Value, event: &symfony_remote_event::Even
         return false;
     }
 
-    let date = match event {
-        Event::MailerDelivery(event) => event.mailer().get_date(),
-        Event::MailerEngagement(event) => event.mailer().get_date(),
-        Event::Remote(_) | Event::Sms(_) => None,
-    };
+    let date = event.mailer().and_then(AbstractMailerEvent::get_date);
     match (expected_date, date) {
         (None, None) => true,
         // ["datetime", "Y-m-d\TH:i:s.uP", zone, U]: the instant is U and the
