@@ -1,7 +1,8 @@
 //! Port of Symfony\Component\String\Slugger\AsciiSlugger.php.
 //!
-//! symfony/emoji is not ported: `with_emoji()` refuses anything but
-//! `false` with upstream's `LogicException`, as PHP does without the package.
+//! `withEmoji()` needs symfony/emoji (feature `emoji`); without it,
+//! `with_emoji()` refuses anything but `false` with upstream's
+//! `LogicException`, as PHP does without the package.
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
@@ -11,6 +12,8 @@ use std::collections::HashMap;
 use std::sync::{Arc, Mutex};
 
 use icu_transliterator::Transliterator;
+#[cfg(feature = "emoji")]
+use symfony_emoji::EmojiTransliterator;
 use symfony_translation_contracts::LocaleAwareInterface;
 
 use super::SluggerInterface;
@@ -83,10 +86,35 @@ impl Default for SymbolsMap {
     }
 }
 
+/// `$emoji`: `false`, `true` (the slug's locale) or a locale.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub enum Emoji {
+    /// `false`: no emoji transliterator.
+    #[default]
+    Off,
+    /// `true`: the emoji names of the slug's locale.
+    SameLocale,
+    /// A locale whose emoji names are used.
+    Locale(String),
+}
+
+impl From<bool> for Emoji {
+    fn from(emoji: bool) -> Self {
+        if emoji { Self::SameLocale } else { Self::Off }
+    }
+}
+
+impl From<&str> for Emoji {
+    fn from(locale: &str) -> Self {
+        Self::Locale(locale.to_owned())
+    }
+}
+
 /// `AsciiSlugger`.
 #[derive(Debug)]
 pub struct AsciiSlugger {
     default_locale: Option<String>,
+    emoji: Emoji,
     symbols_map: SymbolsMap,
     /// `$transliterators`: the transliterator of each locale (`None`: the
     /// locale has none).
@@ -97,6 +125,7 @@ impl Clone for AsciiSlugger {
     fn clone(&self) -> Self {
         Self {
             default_locale: self.default_locale.clone(),
+            emoji: self.emoji.clone(),
             symbols_map: self.symbols_map.clone(),
             transliterators: Mutex::new(self.cache().clone()),
         }
@@ -115,6 +144,7 @@ impl AsciiSlugger {
     pub fn new(default_locale: Option<&str>, symbols_map: Option<SymbolsMap>) -> Self {
         Self {
             default_locale: default_locale.map(str::to_owned),
+            emoji: Emoji::Off,
             symbols_map: symbols_map.unwrap_or_default(),
             transliterators: Mutex::new(HashMap::new()),
         }
@@ -126,15 +156,43 @@ impl AsciiSlugger {
             .unwrap_or_else(std::sync::PoisonError::into_inner)
     }
 
-    /// `withEmoji($emoji)`: symfony/emoji is not ported, so only `false`
-    /// (no emoji) is accepted.
-    pub fn with_emoji(&self, emoji: bool) -> Result<Self> {
-        if emoji {
+    /// `withEmoji($emoji)`: `true` uses the slug's locale, `false`
+    /// disables emoji, and a locale uses that locale.
+    ///
+    /// # Errors
+    ///
+    /// Upstream's `LogicException` for anything but `false` without
+    /// symfony/emoji (feature `emoji`).
+    pub fn with_emoji(&self, emoji: impl Into<Emoji>) -> Result<Self> {
+        let emoji = emoji.into();
+        if emoji != Emoji::Off && !cfg!(feature = "emoji") {
             return Err(Error::Logic(
                 "You cannot use the \"Symfony\\Component\\String\\Slugger\\AsciiSlugger::withEmoji()\" method as the \"symfony/emoji\" package is not installed. Try running \"composer require symfony/emoji\".".to_owned(),
             ));
         }
-        Ok(self.clone())
+        let mut new = self.clone();
+        new.emoji = emoji;
+        Ok(new)
+    }
+
+    /// `createEmojiTransliterator($locale)`.
+    #[cfg(feature = "emoji")]
+    fn create_emoji_transliterator(&self, locale: Option<&str>) -> Option<EmojiTransliterator> {
+        let locale = match &self.emoji {
+            Emoji::Off => return None,
+            Emoji::SameLocale => locale,
+            Emoji::Locale(locale) => Some(locale.as_str()),
+        };
+        let mut locale = locale.map(|l| l.replace('-', "_"));
+        while let Some(l) = locale {
+            if let Ok(transliterator) =
+                EmojiTransliterator::create(&format!("emoji-{l}"), EmojiTransliterator::FORWARD)
+            {
+                return Some(transliterator);
+            }
+            locale = parent_locale(Some(&l));
+        }
+        None
     }
 
     /// `createTransliterator($locale)`.
@@ -194,6 +252,13 @@ impl SluggerInterface for AsciiSlugger {
             transliterator.push(AsciiRule::rule("de-ASCII"));
         } else if let Some(l) = truthy {
             transliterator.extend(self.create_transliterator(l).map(AsciiRule::Transliterator));
+        }
+
+        #[cfg(feature = "emoji")]
+        if let Some(emoji_transliterator) = self.create_emoji_transliterator(locale) {
+            transliterator.push(AsciiRule::closure(move |s| {
+                emoji_transliterator.transliterate_str(s)
+            }));
         }
 
         if let SymbolsMap::Closure(symbols_map) = &self.symbols_map {

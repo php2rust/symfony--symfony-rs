@@ -21,10 +21,18 @@ php-pcre = { workspace = true }
 php-value = { workspace = true }
 # ascii() and the locale*() methods: ext-intl's Transliterator.
 icu-transliterator = { path = "../icu-transliterator" }
+# AsciiSlugger::withEmoji() (symfony/emoji is in upstream's require-dev
+# only).
+symfony-emoji = { path = "../emoji", optional = true }
 # AsciiSlugger implements LocaleAwareInterface.
 symfony-translation-contracts = { path = "../translation-contracts" }
 
+[features]
+# AsciiSlugger::withEmoji().
+emoji = ["dep:symfony-emoji"]
+
 [dev-dependencies]
+rstest = "0.26.1"
 php-value = { workspace = true, features = ["vectors"] }
 serde_json = "1.0.154"
 

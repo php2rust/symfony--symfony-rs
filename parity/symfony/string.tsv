@@ -166,14 +166,14 @@ Tests/LazyStringTest.php	LazyStringTest::testResolve	ported	crates/string/tests/
 Tests/LazyStringTest.php	LazyStringTest::testReturnTypeError	ported	crates/string/tests/lazy_string_test.rs::testReturnTypeError
 Tests/Slugger/AsciiSluggerTest.php	AsciiSluggerTest::testGetLocaleDefaultsToEmptyString	ported	crates/string/tests/ascii_slugger_test.rs::testGetLocaleDefaultsToEmptyString
 Tests/Slugger/AsciiSluggerTest.php	AsciiSluggerTest::testHyphenatedArabicLocaleUsesParentSymbolsMap	ported	crates/string/tests/ascii_slugger_test.rs::testHyphenatedArabicLocaleUsesParentSymbolsMap
-Tests/Slugger/AsciiSluggerTest.php	AsciiSluggerTest::testHyphenatedLocaleUsesParentEmojiTransliterator	pending	
+Tests/Slugger/AsciiSluggerTest.php	AsciiSluggerTest::testHyphenatedLocaleUsesParentEmojiTransliterator	ported	crates/string/tests/ascii_slugger_test.rs::testHyphenatedLocaleUsesParentEmojiTransliterator
 Tests/Slugger/AsciiSluggerTest.php	AsciiSluggerTest::testHyphenatedLocaleUsesParentTransliterator	ported	crates/string/tests/ascii_slugger_test.rs::testHyphenatedLocaleUsesParentTransliterator
 Tests/Slugger/AsciiSluggerTest.php	AsciiSluggerTest::testHyphenatedLocaleUsesScriptTransliterator	ported	crates/string/tests/ascii_slugger_test.rs::testHyphenatedLocaleUsesScriptTransliterator
 Tests/Slugger/AsciiSluggerTest.php	AsciiSluggerTest::testHyphenatedParentSymbolsMap	ported	crates/string/tests/ascii_slugger_test.rs::testHyphenatedParentSymbolsMap
 Tests/Slugger/AsciiSluggerTest.php	AsciiSluggerTest::testParentSymbolsMapPreservesHyphens	ported	crates/string/tests/ascii_slugger_test.rs::testParentSymbolsMapPreservesHyphens
 Tests/Slugger/AsciiSluggerTest.php	AsciiSluggerTest::testSlug	ported	crates/string/tests/ascii_slugger_test.rs::testSlug
-Tests/Slugger/AsciiSluggerTest.php	AsciiSluggerTest::testSlugEmoji	pending	
-Tests/Slugger/AsciiSluggerTest.php	AsciiSluggerTest::testSlugEmojiWithSetLocale	pending	
+Tests/Slugger/AsciiSluggerTest.php	AsciiSluggerTest::testSlugEmoji	ported	crates/string/tests/ascii_slugger_test.rs::testSlugEmoji
+Tests/Slugger/AsciiSluggerTest.php	AsciiSluggerTest::testSlugEmojiWithSetLocale	ported	crates/string/tests/ascii_slugger_test.rs::testSlugEmojiWithSetLocale
 Tests/Slugger/AsciiSluggerTest.php	AsciiSluggerTest::testSluggingParentLocaleDoesNotDependOnPreviousCalls	ported	crates/string/tests/ascii_slugger_test.rs::testSluggingParentLocaleDoesNotDependOnPreviousCalls
 Tests/SluggerTest.php	SluggerTest::testSeparatorWithoutLocale	ported	crates/string/tests/slugger_test.rs::testSeparatorWithoutLocale
 Tests/SluggerTest.php	SluggerTest::testSlug	ported	crates/string/tests/slugger_test.rs::testSlug

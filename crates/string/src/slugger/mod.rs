@@ -6,7 +6,7 @@
 
 mod ascii_slugger;
 
-pub use ascii_slugger::{AsciiSlugger, SymbolsMap};
+pub use ascii_slugger::{AsciiSlugger, Emoji, SymbolsMap};
 
 use crate::UnicodeString;
 use crate::exception::Result;

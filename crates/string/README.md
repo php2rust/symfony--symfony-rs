@@ -19,7 +19,7 @@ Methods that throw in PHP return `Result<_, Error>`.
 | CodePointString: code points (`mb_*()`), NFC/NFD/NFKC/NFKD `normalize()`, `codePointsAt()` | `CodePointString.php`, `AbstractUnicodeString.php` | CodePointStringTest: 78 of 78 |
 | UnicodeString: NFC kept, grapheme clusters (`grapheme_*()`), the NFD state of `normalize()` | `UnicodeString.php`, `AbstractUnicodeString.php` | UnicodeStringTest: 80 of 81 (1 `n/a`) |
 | `ascii($rules)` (rule names, `Transliterator`s and closures as `AsciiRule`; `any-latin/bgn` falls back to `any-latin`, as on ICU 72), `localeLower()`, `localeUpper()`, `localeTitle()` (with the parent locale, else `lower()`, `upper()`, `mb_convert_case()`): ext-intl's `Transliterator` from `crates/icu-transliterator`; iconv's `ASCII//TRANSLIT` last fallback from a table recorded from the oracle's glibc (`data/iconv_translit.tsv`, 1,634 code points) | `AbstractUnicodeString.php` | `testAscii`, `testAsciiClosureRule`, `testLocaleLower`, `testLocaleUpper`, `testLocaleTitle` on both classes |
-| AsciiSlugger (`SluggerInterface`, `LocaleAwareInterface`): locale transliterators (`/BGN` first), parent locales, symbols maps or a symbols closure; `withEmoji()` accepts only `false` (symfony/emoji is not ported) | `Slugger/AsciiSlugger.php`, `Slugger/SluggerInterface.php` | AsciiSluggerTest: 8 of 11, SluggerTest: 9 of 9 |
+| AsciiSlugger (`SluggerInterface`, `LocaleAwareInterface`): locale transliterators (`/BGN` first), parent locales, symbols maps or a symbols closure; `withEmoji()` (`true`, `false` or a locale, with parent locales) on symfony-emoji's `EmojiTransliterator` (feature `emoji`; without it, upstream's `LogicException` for anything but `false`) | `Slugger/AsciiSlugger.php`, `Slugger/SluggerInterface.php` | AsciiSluggerTest: 11 of 11, SluggerTest: 9 of 9 |
 | Case: `lower()`, `upper()`, `title()`, `camel()`, `snake()`, `kebab()`, `pascal()`, `folded()` (NFKC_CF and the compat-less fold), `ignoreCase()` searches | `AbstractUnicodeString.php`, `UnicodeString.php` | mbstring's mappings and ICU's NFKC_CF of every code point, recorded (`tests/data/case.tsv`, 11,881 code points), and the final sigma rule (`builtins.json`) |
 | `match()`, `replaceMatches()`, `split()` with flags, on PHP patterns through php-pcre | `AbstractString.php` | `testReplaceMatches`, `testSplit` (`PREG_SPLIT_*` flags) |
 | `u()`, `b()`, `s()` | `Resources/functions.php` | FunctionsTest: 3 of 3 |
@@ -100,10 +100,3 @@ and AsciiSlugger; `symfony-translation-contracts` for
   itself; the port calls the method again.
 - `split()` with `PREG_SPLIT_OFFSET_CAPTURE` is `split_offsets()`, since
   its chunks carry offsets; `s()` returns the `Str` enum.
-
-## Not ported
-
-The emoji transliteration of `AsciiSlugger::withEmoji()` needs
-symfony/emoji's `EmojiTransliterator`, which is not ported: `testSlugEmoji`,
-`testSlugEmojiWithSetLocale` and
-`testHyphenatedLocaleUsesParentEmojiTransliterator` stay `pending`.
