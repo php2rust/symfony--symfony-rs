@@ -1,0 +1,6 @@
+# symfony/mailjet-mailer at 78cda79bd7f6e431afd36cf933f261b78bdacdd0: upstream file	classes	code lines	status	rust files
+RemoteEvent/MailjetPayloadConverter.php	MailjetPayloadConverter	46	ported	crates/mailjet-mailer/src/remote_event/mailjet_payload_converter.rs
+Transport/MailjetApiTransport.php	MailjetApiTransport	176	ported	crates/mailjet-mailer/src/transport/mailjet_api_transport.rs
+Transport/MailjetSmtpTransport.php	MailjetSmtpTransport	14	ported	crates/mailjet-mailer/src/transport/mailjet_smtp_transport.rs
+Transport/MailjetTransportFactory.php	MailjetTransportFactory	27	ported	crates/mailjet-mailer/src/transport/mailjet_transport_factory.rs
+Webhook/MailjetRequestParser.php	MailjetRequestParser	36	ported	crates/mailjet-mailer/src/webhook/mailjet_request_parser.rs

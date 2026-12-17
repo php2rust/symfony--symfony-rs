@@ -1,0 +1,128 @@
+//! Port of Symfony\Component\Mailer\Bridge\Mailjet\Tests\Webhook\MailjetRequestParserTest.php.
+//!
+//! Upstream: symfony/mailjet-mailer Tests/Webhook/MailjetRequestParserTest.php
+
+use std::path::Path;
+
+use php_value::{PhpArray, PhpString, Value, base64};
+use rstest::rstest;
+use symfony_http_foundation::request::{Create, Request};
+use symfony_mailjet_mailer::remote_event::MailjetPayloadConverter;
+use symfony_mailjet_mailer::webhook::MailjetRequestParser;
+use symfony_webhook::client::RequestParserInterface;
+use symfony_webhook::test::{AbstractRequestParserTestCase, equals_recorded, recorded_fixture};
+use symfony_webhook::{ExceptionClass, Result};
+
+/// The recorded `getPayloads()` (scripts/record.sh webhook-fixtures).
+fn fixtures() -> &'static Path {
+    Path::new(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/tests/data/webhook_fixtures.json"
+    ))
+}
+
+/// `'Basic '.base64_encode($credentials)`.
+fn basic(credentials: &str) -> String {
+    format!("Basic {}", base64::encode(credentials.as_bytes()))
+}
+
+/// `Request::create('/', 'POST', [], [], [], $server, $payload)`.
+fn request(server: &[(&str, &str)], payload: &str) -> Result<Request> {
+    let mut bag = PhpArray::new();
+    for (key, value) in server {
+        bag.insert(*key, Value::from(*value));
+    }
+    Ok(Request::create_with(
+        "/",
+        Create {
+            method: Some(PhpString::from("POST")),
+            server: bag,
+            content: payload.into(),
+            ..Create::default()
+        },
+    )?)
+}
+
+struct MailjetRequestParserTest;
+
+impl AbstractRequestParserTestCase for MailjetRequestParserTest {
+    fn create_request_parser(&self) -> Box<dyn RequestParserInterface> {
+        Box::new(MailjetRequestParser::new(MailjetPayloadConverter))
+    }
+
+    fn get_secret(&self) -> String {
+        ":top-secret".to_owned()
+    }
+
+    fn create_request(&self, payload: &str) -> Result<Request> {
+        request(
+            &[
+                ("Content-Type", "application/json"),
+                ("HTTP_Authorization", &basic(":top-secret")),
+            ],
+            payload,
+        )
+    }
+}
+
+/// `getPayloads()`: every fixture of `Fixtures/`.
+#[rstest]
+#[case::blocked("blocked.json")]
+#[case::bounce("bounce.json")]
+#[case::click("click.json")]
+#[case::open("open.json")]
+#[case::sent("sent.json")]
+#[case::spam("spam.json")]
+#[case::unsub("unsub.json")]
+fn testParse(#[case] name: &str) {
+    let fixture = recorded_fixture(fixtures(), name);
+
+    let parsed = MailjetRequestParserTest
+        .parse(&fixture.payload)
+        .expect("parsed");
+
+    assert!(equals_recorded(&fixture.expected, parsed.as_ref()));
+}
+
+/// The rejection of a `sent.json` request with `credentials` (none: no
+/// `Authorization` header) when the secret is `:top-secret`.
+fn rejected_credentials(credentials: Option<&str>) -> (Option<ExceptionClass>, String) {
+    let parser = MailjetRequestParser::new(MailjetPayloadConverter);
+    let payload = recorded_fixture(fixtures(), "sent.json").payload;
+    let authorization = credentials.map(basic);
+    let mut server = vec![("Content-Type", "application/json")];
+    if let Some(authorization) = &authorization {
+        server.push(("HTTP_Authorization", authorization));
+    }
+    let mut request = request(&server, &payload).expect("a request");
+
+    let error = parser
+        .parse(&mut request, ":top-secret")
+        .expect_err("a RejectWebhookException");
+    (
+        error.as_webhook().map(symfony_webhook::Exception::class),
+        error.message(),
+    )
+}
+
+#[test]
+fn testRejectMissingCredentials() {
+    assert_eq!(
+        (
+            Some(ExceptionClass::RejectWebhook),
+            "Invalid credentials.".to_owned()
+        ),
+        rejected_credentials(None)
+    );
+}
+
+#[test]
+fn testRejectWrongSecret() {
+    assert_eq!(
+        (
+            Some(ExceptionClass::RejectWebhook),
+            "Invalid credentials.".to_owned()
+        ),
+        rejected_credentials(Some(":wrong-secret"))
+    );
+}
