@@ -172,6 +172,7 @@ symfony/webhook	v8.1.15	4dac5fb3da92133b7600d29840ce1e804bb7ba7a	https://github.
 symfony/workflow	v8.1.12	cac1ee8e28edb771d63a913e1d73b5145c0f7795	https://github.com/symfony/workflow.git
 symfony/yaml	v8.1.9	6107ee26a25215c3df3af0a3315e56bb4fd0b7db	https://github.com/symfony/yaml.git
 symfony/yunpian-notifier	v8.1.0	3caf0fd6f3d055729b3a2fef7ecd813bbbfad048	https://github.com/symfony/yunpian-notifier.git
+symfony/zendesk-notifier	v8.1.0	1fe29bde0cd1434b6750fd02099bb1ba51fb8bb5	https://github.com/symfony/zendesk-notifier.git
 
 symfony/console	v8.1.9	630e74196a2635ec0f06c12bd3fb47cfedf85157	https://github.com/symfony/console.git
 symfony/notifier	v8.1.11	056e5c8e0f485d993a24e557ba6a09a957c0b489	https://github.com/symfony/notifier.git
