@@ -1,0 +1,122 @@
+//! What the bridges' transports do with the HTTP client: send a request,
+//! read a response's status code and decoded body, and read PHP arrays.
+//! Upstream's bridges write these steps in each `doSend()`; they are
+//! here once.
+//!
+//! Upstream: none
+
+use std::sync::Arc;
+
+use php_value::{Key, PhpArray, Value};
+use symfony_http_client::Response;
+
+use super::SharedHttpClient;
+use crate::{Error, Result};
+
+/// `$client->request($method, $url, $options)`.
+///
+/// # Errors
+///
+/// What the client throws (a `TransportExceptionInterface`).
+pub fn request(
+    client: &SharedHttpClient,
+    method: &str,
+    url: &str,
+    options: PhpArray,
+) -> Result<Response> {
+    client
+        .request(method, url.as_bytes(), options)
+        .map_err(|error| Error::from_throwable(Box::new(error)))
+}
+
+/// `$response->getStatusCode()`, with upstream's
+/// `catch (TransportExceptionInterface $e) { throw new
+/// TransportException($unreachable, $response, 0, $e); }`.
+///
+/// # Errors
+///
+/// A `TransportException` with the message `unreachable`.
+pub fn status_code(response: &Response, unreachable: &str) -> Result<i64> {
+    response.get_status_code().map_err(|error| {
+        Error::http_transport(unreachable, response).with_previous(Arc::new(error))
+    })
+}
+
+/// `$response->toArray(false)`.
+///
+/// # Errors
+///
+/// What `toArray()` throws (a `DecodingExceptionInterface` for a body that
+/// is not a JSON array).
+pub fn to_array(response: &Response) -> Result<PhpArray> {
+    response
+        .to_array(false)
+        .map_err(|error| Error::from_throwable(Box::new(error)))
+}
+
+/// `$response->getContent(false)`.
+///
+/// # Errors
+///
+/// What `getContent()` throws.
+pub fn content(response: &Response) -> Result<String> {
+    response
+        .get_content(false)
+        .map(|content| content.to_string_lossy().into_owned())
+        .map_err(|error| Error::from_throwable(Box::new(error)))
+}
+
+/// `$array[$key]` (`null` when it is not set).
+#[must_use]
+pub fn at<'a>(array: &'a PhpArray, key: &str) -> &'a Value {
+    array.get(&Key::from(key)).unwrap_or(&Value::Null)
+}
+
+/// `$value[$key]` (`null` when `$value` is not an array or has no such
+/// key).
+#[must_use]
+pub fn get(value: &Value, key: impl Into<Key>) -> &Value {
+    match value {
+        Value::Array(array) => array.get(&key.into()).unwrap_or(&Value::Null),
+        _ => &Value::Null,
+    }
+}
+
+/// `(string) $value`, as `sprintf('%s')` writes it (an array is
+/// `Array`).
+#[must_use]
+pub fn text(value: &Value) -> String {
+    match value {
+        Value::Array(_) => "Array".to_owned(),
+        _ => php_value::ops::to_string(value)
+            .map_or_else(|_| String::new(), |s| s.to_string_lossy().into_owned()),
+    }
+}
+
+/// `array_filter($array)`: the entries whose value is truthy.
+#[must_use]
+pub fn array_filter(array: &PhpArray) -> PhpArray {
+    let mut filtered = PhpArray::new();
+    for (key, value) in array.iter() {
+        if value.is_truthy() {
+            filtered.insert(key.clone(), value.clone());
+        }
+    }
+    filtered
+}
+
+/// `[$key => $value, ...]`.
+#[must_use]
+pub fn array<const N: usize>(entries: [(&str, Value); N]) -> PhpArray {
+    let mut array = PhpArray::new();
+    for (key, value) in entries {
+        array.insert(key, value);
+    }
+    array
+}
+
+/// A string or `null`.
+#[must_use]
+pub fn nullable(value: Option<&str>) -> Value {
+    value.map_or(Value::Null, Value::from)
+}

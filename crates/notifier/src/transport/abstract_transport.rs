@@ -43,6 +43,52 @@ fn dispatch(
         .map_err(Error::from_throwable)
 }
 
+/// A shared HTTP client (`HttpClientInterface`).
+#[cfg(feature = "http-client")]
+pub type SharedHttpClient = Arc<dyn symfony_http_client::HttpClientInterface>;
+
+/// The `$client` of `AbstractTransport::__construct($client, ...)`:
+/// without a client, `HttpClient::create()`.
+///
+/// # Errors
+///
+/// What `HttpClient::create()` throws.
+#[cfg(feature = "http-client")]
+pub fn http_client(client: Option<SharedHttpClient>) -> Result<SharedHttpClient> {
+    match client {
+        Some(client) => Ok(client),
+        None => Ok(Arc::new(
+            symfony_http_client::HttpClient::create(php_value::PhpArray::new(), 6, 50)
+                .map_err(|error| Error::from_throwable(Box::new(error)))?,
+        )),
+    }
+}
+
+/// A transport that extends `AbstractTransport`: `setHost()` and
+/// `setPort()` (the bridges' tests set them).
+pub trait ConfigurableTransport: super::TransportInterface {
+    /// The `AbstractTransport` part.
+    fn abstract_transport(&self) -> &AbstractTransport;
+
+    /// `setHost($host)`.
+    fn set_host(&self, host: Option<&str>) -> &Self
+    where
+        Self: Sized,
+    {
+        self.abstract_transport().set_host(host);
+        self
+    }
+
+    /// `setPort($port)`.
+    fn set_port(&self, port: Option<i64>) -> &Self
+    where
+        Self: Sized,
+    {
+        self.abstract_transport().set_port(port);
+        self
+    }
+}
+
 impl AbstractTransport {
     /// `__construct($client, $dispatcher)`.
     pub fn new(dispatcher: Option<Arc<dyn EventDispatcherInterface>>) -> Self {

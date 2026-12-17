@@ -162,6 +162,8 @@ pub struct Error {
     debug: String,
     original_dsn: Option<String>,
     previous: Option<Arc<dyn std::error::Error + Send + Sync>>,
+    #[cfg(feature = "http-client")]
+    response: Option<Box<symfony_http_client::Response>>,
 }
 
 /// The notifier's result.
@@ -176,6 +178,8 @@ impl Error {
             debug: String::new(),
             original_dsn: None,
             previous: None,
+            #[cfg(feature = "http-client")]
+            response: None,
         }
     }
 
@@ -201,6 +205,29 @@ impl Error {
             debug: debug.into(),
             ..Self::new(Class::Transport, message)
         }
+    }
+
+    /// `new TransportException($message, $response)`: the response's
+    /// `debug` info is `debug`, and `getResponse()` gives the response.
+    #[cfg(feature = "http-client")]
+    pub fn http_transport(
+        message: impl Into<String>,
+        response: &symfony_http_client::Response,
+    ) -> Self {
+        let debug = match response.get_info(Some("debug")) {
+            php_value::Value::String(debug) => debug.to_string_lossy().into_owned(),
+            _ => String::new(),
+        };
+        Self {
+            response: Some(Box::new(response.clone())),
+            ..Self::transport(message, debug)
+        }
+    }
+
+    /// `getResponse()` of a `TransportException` made from a response.
+    #[cfg(feature = "http-client")]
+    pub fn get_response(&self) -> Option<&symfony_http_client::Response> {
+        self.response.as_deref()
     }
 
     /// `new IncompleteDsnException($message, $dsn)`.
@@ -277,7 +304,10 @@ impl Error {
         let scheme = dsn.get_scheme();
         let provider = scheme.split_once('+').map_or(scheme, |(p, _)| p);
         let package = bridge(provider);
+        // A bridge's own factory throws with its name: that bridge is
+        // installed (`class_exists()` is true for it).
         if let Some((class, package)) = &package
+            && name.is_none_or(|name| !name.eq_ignore_ascii_case(provider))
             && !bridge_class_exists(class)
         {
             return Self::new(

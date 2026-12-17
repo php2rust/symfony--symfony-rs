@@ -1,0 +1,14 @@
+# symfony/all-my-sms-notifier at 595e5aca47161411751955586a45e52dd9bb28a9: upstream test	method	status	rust test
+Tests/AllMySmsOptionsTest.php	AllMySmsOptionsTest::testAllMySmsOptions	ported	crates/all-my-sms-notifier/tests/all_my_sms_options_test.rs::testAllMySmsOptions
+Tests/AllMySmsTransportFactoryTest.php	AllMySmsTransportFactoryTest::testCreate	ported	crates/all-my-sms-notifier/tests/all_my_sms_transport_factory_test.rs::testCreate
+Tests/AllMySmsTransportFactoryTest.php	AllMySmsTransportFactoryTest::testIncompleteDsnException	ported	crates/all-my-sms-notifier/tests/all_my_sms_transport_factory_test.rs::testIncompleteDsnException
+Tests/AllMySmsTransportFactoryTest.php	AllMySmsTransportFactoryTest::testSupports	ported	crates/all-my-sms-notifier/tests/all_my_sms_transport_factory_test.rs::testSupports
+Tests/AllMySmsTransportFactoryTest.php	AllMySmsTransportFactoryTest::testUnsupportedSchemeException	ported	crates/all-my-sms-notifier/tests/all_my_sms_transport_factory_test.rs::testUnsupportedSchemeException
+Tests/AllMySmsTransportTest.php	AllMySmsTransportTest::testCanSetCustomHost	ported	crates/all-my-sms-notifier/tests/all_my_sms_transport_test.rs::testCanSetCustomHost
+Tests/AllMySmsTransportTest.php	AllMySmsTransportTest::testCanSetCustomHostAndPort	ported	crates/all-my-sms-notifier/tests/all_my_sms_transport_test.rs::testCanSetCustomHostAndPort
+Tests/AllMySmsTransportTest.php	AllMySmsTransportTest::testCanSetCustomPort	ported	crates/all-my-sms-notifier/tests/all_my_sms_transport_test.rs::testCanSetCustomPort
+Tests/AllMySmsTransportTest.php	AllMySmsTransportTest::testSentMessageInfo	ported	crates/all-my-sms-notifier/tests/all_my_sms_transport_test.rs::testSentMessageInfo
+Tests/AllMySmsTransportTest.php	AllMySmsTransportTest::testSupportedMessages	ported	crates/all-my-sms-notifier/tests/all_my_sms_transport_test.rs::testSupportedMessages
+Tests/AllMySmsTransportTest.php	AllMySmsTransportTest::testToString	ported	crates/all-my-sms-notifier/tests/all_my_sms_transport_test.rs::testToString
+Tests/AllMySmsTransportTest.php	AllMySmsTransportTest::testUnsupportedMessages	ported	crates/all-my-sms-notifier/tests/all_my_sms_transport_test.rs::testUnsupportedMessages
+Tests/AllMySmsTransportTest.php	AllMySmsTransportTest::testUnsupportedMessagesTrowUnsupportedMessageTypeExceptionWhenSend	ported	crates/all-my-sms-notifier/tests/all_my_sms_transport_test.rs::testUnsupportedMessagesTrowUnsupportedMessageTypeExceptionWhenSend

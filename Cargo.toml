@@ -45,6 +45,7 @@ members = [
     "crates/google-mailer",
     "crates/scaleway-mailer",
     "crates/notifier",
+    "crates/all-my-sms-notifier",
     "crates/clock",
     "crates/string",
     "crates/icu-transliterator",
