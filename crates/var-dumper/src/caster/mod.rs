@@ -11,9 +11,11 @@ pub mod args_stub;
 pub mod caster;
 pub mod class_stub;
 pub mod const_stub;
+pub mod curl_caster;
 pub mod cut_array_stub;
 pub mod cut_stub;
 pub mod date_caster;
+pub mod doctrine_caster;
 pub mod dom_caster;
 pub mod enum_stub;
 pub mod exception_caster;
@@ -22,10 +24,14 @@ pub mod img_stub;
 #[cfg(feature = "intl")]
 pub mod intl_caster;
 pub mod link_stub;
+#[cfg(feature = "openssl")]
+pub mod openssl_caster;
+pub mod pdo_caster;
 pub mod reflection_caster;
 pub mod resource_caster;
 pub mod scalar_stub;
 pub mod spl_caster;
+pub mod sqlite_caster;
 pub mod stub_caster;
 pub mod symfony_caster;
 pub mod trace_stub;

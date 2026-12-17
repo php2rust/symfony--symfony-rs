@@ -231,6 +231,45 @@ fn initial_default_casters() -> Vec<(String, CasterFn)> {
         "XMLReader".to_owned(),
         caster(xml_reader_caster::cast_xml_reader),
     ));
+    {
+        use crate::caster::{curl_caster, doctrine_caster, pdo_caster, sqlite_caster};
+        casters.extend(
+            [
+                (
+                    "Doctrine\\Common\\Proxy\\Proxy",
+                    caster(|o, a, stub, nested, filter| {
+                        Ok(doctrine_caster::cast_common_proxy(
+                            o, a, stub, nested, filter,
+                        ))
+                    }),
+                ),
+                (
+                    "Doctrine\\ORM\\Proxy\\Proxy",
+                    caster(|o, a, stub, nested, filter| {
+                        Ok(doctrine_caster::cast_orm_proxy(o, a, stub, nested, filter))
+                    }),
+                ),
+                (
+                    "Doctrine\\ORM\\PersistentCollection",
+                    caster(|o, a, stub, nested, filter| {
+                        Ok(doctrine_caster::cast_persistent_collection(
+                            o, a, stub, nested, filter,
+                        ))
+                    }),
+                ),
+                (
+                    "CurlHandle",
+                    caster(|o, a, stub, nested, filter| {
+                        Ok(curl_caster::cast_curl(o, a, stub, nested, filter))
+                    }),
+                ),
+                ("PDO", caster(pdo_caster::cast_pdo)),
+                ("PDOStatement", caster(pdo_caster::cast_pdo_statement)),
+                ("SQLite3Result", caster(sqlite_caster::cast_sqlite3_result)),
+            ]
+            .map(|(class, c)| (class.to_owned(), c)),
+        );
+    }
     #[cfg(feature = "intl")]
     {
         use crate::caster::intl_caster;
@@ -249,6 +288,23 @@ fn initial_default_casters() -> Vec<(String, CasterFn)> {
                 (
                     "IntlDateFormatter",
                     caster(intl_caster::cast_intl_date_formatter),
+                ),
+            ]
+            .map(|(class, c)| (class.to_owned(), c)),
+        );
+    }
+    #[cfg(feature = "openssl")]
+    {
+        use crate::caster::openssl_caster;
+        casters.extend(
+            [
+                (
+                    "OpenSSLAsymmetricKey",
+                    caster(openssl_caster::cast_openssl_asymmetric_key),
+                ),
+                (
+                    "OpenSSLCertificateSigningRequest",
+                    caster(openssl_caster::cast_openssl_csr),
                 ),
             ]
             .map(|(class, c)| (class.to_owned(), c)),
