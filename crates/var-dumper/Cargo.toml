@@ -14,6 +14,8 @@ path = "tests/main.rs"
 [dependencies]
 # The values cloned, objects and their reflection.
 php-value = { workspace = true }
+# DateCaster: the date classes, DatePeriod and their arithmetic.
+php-date = { workspace = true }
 
 [dev-dependencies]
 # The recorded dumps (tests/data/*.json).
