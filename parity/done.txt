@@ -17,3 +17,4 @@ symfony/security-core
 symfony/ldap
 symfony/security-http
 symfony/security-bundle
+symfony/filesystem
