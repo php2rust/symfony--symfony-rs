@@ -93,7 +93,16 @@ fn processor(
     let processors = builder
         .get(ENV_VAR_PROCESSORS_LOCATOR, InvalidBehavior::Exception)?
         .unwrap_or_default();
-    let Some(processors) = downcast::<ServiceLocator>(&processors) else {
+    locator_processor(&processors, prefix)
+}
+
+/// `$processors->has($prefix) ? $processors->get($prefix) : null` on the
+/// `container.env_var_processors_locator` service `processors`.
+pub(super) fn locator_processor(
+    processors: &Value,
+    prefix: &str,
+) -> Result<Option<Arc<dyn EnvProcessor>>> {
+    let Some(processors) = downcast::<ServiceLocator>(processors) else {
         return Err(undefined_method(&processors.debug_type(), "has"));
     };
     if !processors.has(prefix) {

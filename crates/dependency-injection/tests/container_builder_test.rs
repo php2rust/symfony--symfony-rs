@@ -29,9 +29,6 @@
 //!   testCreateLazyProxy,
 //!   testCreateLazyProxyForInlineDefinition, testClosureProxy,
 //!   testClosureProxyWithStaticMethod, testLazyClosure;
-//! - needs env var processors that are services while the builder
-//!   compiles (the builder reads env vars through its `EnvVarResolver`):
-//!   testEnvVarProcessorsRegisteredAfterResolvingEnvPlaceholders;
 //! - needs a loader (and object creation): testLazyLoadedService;
 //! - needs symfony-config's `ClassExistenceResource` and
 //!   `ReflectionClassResource`: testGetReflectionClass,
@@ -1619,6 +1616,92 @@ fn testCompileWithResolveMissingEnv() {
         "Symfony\\Component\\DependencyInjection\\Exception\\EnvNotFoundException",
         "Environment variable not found: \"FOO\".",
     );
+}
+
+/// `Rot13EnvVarProcessor` (declared in `ContainerBuilderTest.php`):
+/// `str_rot13($getEnv($name))`.
+struct Rot13;
+
+impl symfony_dependency_injection::EnvProcessor for Rot13 {
+    fn get_env(
+        &self,
+        _prefix: &str,
+        name: &str,
+        get_env: &dyn Fn(&str) -> Result<Value>,
+    ) -> Result<Value> {
+        let value = get_env(name)?.to_php_string().unwrap_or_default();
+        let rotated: Vec<u8> = value
+            .as_bytes()
+            .iter()
+            .map(|&b| match b {
+                b'a'..=b'z' => (b - b'a' + 13) % 26 + b'a',
+                b'A'..=b'Z' => (b - b'A' + 13) % 26 + b'A',
+                _ => b,
+            })
+            .collect();
+        Ok(Value::String(php_value::PhpString::from(rotated)))
+    }
+
+    fn get_provided_types() -> Vec<(String, String)> {
+        vec![("rot13".to_owned(), "string".to_owned())]
+    }
+}
+
+/// The builder is shared, as the processors locator's closures resolve
+/// the processors through it (PHP's `$this`).
+#[test]
+fn testEnvVarProcessorsRegisteredAfterResolvingEnvPlaceholders() {
+    use symfony_dependency_injection::EnvProcessorObject;
+    use symfony_dependency_injection::env_var_classes::ENV_VAR_PROCESSOR_INTERFACE;
+
+    let rot13_class = tests_class("Rot13EnvVarProcessor");
+    let mut registry = ClassRegistry::new();
+    symfony_dependency_injection::service_locator::register_classes(&mut registry);
+    registry.add_class(ClassMetadata::interface(ENV_VAR_PROCESSOR_INTERFACE));
+    let class = rot13_class.clone();
+    registry.add_class(
+        ClassMetadata::class(&rot13_class)
+            .with_interfaces(&[ENV_VAR_PROCESSOR_INTERFACE])
+            .with_method(
+                MethodMetadata::public("getProvidedTypes")
+                    .with_static(true)
+                    .with_return_type("array")
+                    .with_returns(Value::Array(php_value::php_array!["rot13" => "string"])),
+            )
+            .with_constructor(move |_| {
+                Ok(EnvProcessorObject::value(class.as_str(), Arc::new(Rot13)))
+            }),
+    );
+    let mut container = env_container(&[]);
+    container.set_class_registry(Arc::new(registry));
+    container.set_parameter("env(FOO)", "foo").unwrap();
+    container.set_parameter("bar", "%env(rot13:FOO)%").unwrap();
+    container
+        .register("rot13", Some(&rot13_class))
+        .unwrap()
+        .add_tag("container.env_var_processor", PhpArray::new());
+    let shared = Arc::new(std::sync::Mutex::new(container));
+    let mut container = shared.lock().unwrap();
+    container.set_shared(Arc::downgrade(&shared));
+
+    assert!(
+        s("foo").identical(
+            &container
+                .resolve_env_placeholders(s("%env(FOO)%"), &EnvFormat::Resolve, None)
+                .unwrap()
+        )
+    );
+
+    let e = container
+        .resolve_env_placeholders(s("%env(MISSING_ENV_VAR)%"), &EnvFormat::Resolve, None)
+        .unwrap_err();
+    assert!(
+        e.instance_of("Symfony\\Component\\DependencyInjection\\Exception\\EnvNotFoundException")
+    );
+
+    support::compile(&mut container, true).unwrap();
+
+    assert!(s("sbb").identical(&container.get_parameter("bar").unwrap()));
 }
 
 #[test]

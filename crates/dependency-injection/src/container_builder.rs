@@ -2104,9 +2104,49 @@ impl ContainerBuilder {
             .collect()
     }
 
+    /// `Container::getEnv()` through the processor of the prefix in the
+    /// `container.env_var_processors_locator` service, when a shared
+    /// builder has one (as after `RegisterEnvVarProcessorsPass`), cached;
+    /// `None` without such a processor. The processor (a service) and the
+    /// `$getEnv` it is given call the builder back, so it runs with the
+    /// builder parked.
+    fn get_env_from_processors(&mut self, name: &str, env_name: &str) -> Result<Option<Value>> {
+        let Some(shared) = self.shared.as_ref().and_then(std::sync::Weak::upgrade) else {
+            return Ok(None);
+        };
+        if !self.has(crate::container::ENV_VAR_PROCESSORS_LOCATOR) {
+            return Ok(None);
+        }
+        let processors = self
+            .get(
+                crate::container::ENV_VAR_PROCESSORS_LOCATOR,
+                InvalidBehavior::Exception,
+            )?
+            .unwrap_or_default();
+        let (prefix, local_name, has_prefix) = match name.find(':') {
+            Some(i) => (&name[..i], &name[i + 1..], true),
+            None => ("string", name, false),
+        };
+        let Some(processor) = self.parked(|| env::locator_processor(&processors, prefix))? else {
+            return Ok(None);
+        };
+        let prefix = if has_prefix { prefix } else { "" };
+        self.resolving.push(env_name.to_owned());
+        let result = self.parked(|| {
+            processor.get_env(prefix, local_name, &|n: &str| {
+                lazy::with_locked(&shared, |builder| builder.get_env(n))
+            })
+        });
+        self.unresolve(env_name);
+        let value = result?;
+        self.env_cache.insert(name, value.clone());
+        Ok(Some(value))
+    }
+
     /// `getEnv($name)`: `Container::getEnv()` (cached, circular uses
-    /// refused) through the [`EnvVarResolver`], then the builder's
-    /// placeholder handling.
+    /// refused) through the processor of its prefix
+    /// ([`Self::get_env_from_processors`]), else the [`EnvVarResolver`],
+    /// then the builder's placeholder handling.
     pub fn get_env(&mut self, name: &str) -> Result<Value> {
         let env_name = format!("env({name})");
         if self.resolving.contains(&env_name) {
@@ -2114,6 +2154,8 @@ impl ContainerBuilder {
         }
         let value = if let Some(cached) = self.env_cache.get(name) {
             cached.clone()
+        } else if let Some(value) = self.get_env_from_processors(name, &env_name)? {
+            value
         } else {
             let resolver = self
                 .env_var_resolver
