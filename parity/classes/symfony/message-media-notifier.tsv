@@ -1,0 +1,4 @@
+# symfony/message-media-notifier at 03a385f5e34f19e227ac6b31cc19fd2e7e3d4efe: upstream file	classes	code lines	status	rust files
+MessageMediaOptions.php	MessageMediaOptions	57	ported	crates/message-media-notifier/src/message_media_options.rs
+MessageMediaTransport.php	MessageMediaTransport	72	ported	crates/message-media-notifier/src/message_media_transport.rs
+MessageMediaTransportFactory.php	MessageMediaTransportFactory	24	ported	crates/message-media-notifier/src/message_media_transport_factory.rs

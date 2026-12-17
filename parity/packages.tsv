@@ -85,6 +85,7 @@ symfony/mastodon-notifier	v8.1.0	ff50037948139a774ce38f2c849c4c73ec4e8c10	https:
 symfony/matrix-notifier	v8.1.15	63f99df2d66d095cd3932f3f90a882c36c708599	https://github.com/symfony/matrix-notifier.git
 symfony/mattermost-notifier	v8.1.0	351d08817a1618ed0c6bd41424a718574ca89079	https://github.com/symfony/mattermost-notifier.git
 symfony/message-bird-notifier	v8.1.0	cd0c6884121fbec8bc38efdce7e4a87bfc30a488	https://github.com/symfony/message-bird-notifier.git
+symfony/message-media-notifier	v8.1.0	03a385f5e34f19e227ac6b31cc19fd2e7e3d4efe	https://github.com/symfony/message-media-notifier.git
 symfony/messenger	v8.1.12	68de0f2959fbdd2d4318f5523db073651a3075d9	https://github.com/symfony/messenger.git
 symfony/microsoft-graph-mailer	v8.1.15	51f2fe97c78fe684578f96a773a58dcb5943e03c	https://github.com/symfony/microsoft-graph-mailer.git
 symfony/mime	v8.1.10	8d1232052c9cdef170ed9608b3147bca4f61ff69	https://github.com/symfony/mime.git
