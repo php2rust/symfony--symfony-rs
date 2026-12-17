@@ -1,0 +1,4 @@
+# symfony/vonage-notifier at 620038b48debc682c1000488dc81a2fefc33bbb8: upstream file	classes	code lines	status	rust files
+VonageTransport.php	VonageTransport	60	ported	crates/vonage-notifier/src/vonage_transport.rs
+VonageTransportFactory.php	VonageTransportFactory	24	ported	crates/vonage-notifier/src/vonage_transport_factory.rs
+Webhook/VonageRequestParser.php	VonageRequestParser	83	ported	crates/vonage-notifier/src/webhook/vonage_request_parser.rs

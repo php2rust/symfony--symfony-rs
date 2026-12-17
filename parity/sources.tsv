@@ -6853,6 +6853,12 @@ crates/var-exporter/tests/deep_clone/deep_clone_test.rs	symfony/var-exporter	Tes
 crates/var-exporter/tests/deep_clone/hydrator_test.rs	symfony/var-exporter	Tests/HydratorTest.php	e94442cdefc1df995528d26acb40d25c2d50504d
 crates/var-exporter/tests/deep_clone/instantiator_test.rs	symfony/var-exporter	Tests/InstantiatorTest.php	e94442cdefc1df995528d26acb40d25c2d50504d
 crates/var-exporter/tests/deep_clone/var_exporter_test.rs	symfony/var-exporter	Tests/VarExporterTest.php	e94442cdefc1df995528d26acb40d25c2d50504d
+crates/vonage-notifier/src/vonage_transport.rs	symfony/vonage-notifier	VonageTransport.php	620038b48debc682c1000488dc81a2fefc33bbb8
+crates/vonage-notifier/src/vonage_transport_factory.rs	symfony/vonage-notifier	VonageTransportFactory.php	620038b48debc682c1000488dc81a2fefc33bbb8
+crates/vonage-notifier/src/webhook/vonage_request_parser.rs	symfony/vonage-notifier	Webhook/VonageRequestParser.php	620038b48debc682c1000488dc81a2fefc33bbb8
+crates/vonage-notifier/tests/vonage_transport_factory_test.rs	symfony/vonage-notifier	Tests/VonageTransportFactoryTest.php	620038b48debc682c1000488dc81a2fefc33bbb8
+crates/vonage-notifier/tests/vonage_transport_test.rs	symfony/vonage-notifier	Tests/VonageTransportTest.php	620038b48debc682c1000488dc81a2fefc33bbb8
+crates/vonage-notifier/tests/webhook/vonage_request_parser_test.rs	symfony/vonage-notifier	Tests/Webhook/VonageRequestParserTest.php	620038b48debc682c1000488dc81a2fefc33bbb8
 crates/web-link/src/event_listener/add_link_header_listener.rs	symfony/web-link	EventListener/AddLinkHeaderListener.php	87ca04297acf837a1de25d3f6c31b9551235dcbd
 crates/web-link/src/generic_link_provider.rs	symfony/web-link	GenericLinkProvider.php	87ca04297acf837a1de25d3f6c31b9551235dcbd
 crates/web-link/src/http_header_parser.rs	symfony/web-link	HttpHeaderParser.php	87ca04297acf837a1de25d3f6c31b9551235dcbd

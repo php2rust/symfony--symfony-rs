@@ -165,6 +165,7 @@ symfony/unifonic-notifier	v8.1.0	9affe0b98aa188048fec00d70ad193b8b7da8ea6	https:
 symfony/validator	v8.1.9	020b0f92a34367a36ffad5956501f971545a3b9b	https://github.com/symfony/validator.git
 symfony/var-dumper	v8.1.10	3412a5af7d34a19515a77890fc804fe8e50d1a4f	https://github.com/symfony/var-dumper.git
 symfony/var-exporter	v8.1.10	e94442cdefc1df995528d26acb40d25c2d50504d	https://github.com/symfony/var-exporter.git
+symfony/vonage-notifier	v8.1.7	620038b48debc682c1000488dc81a2fefc33bbb8	https://github.com/symfony/vonage-notifier.git
 symfony/web-link	v8.1.0	87ca04297acf837a1de25d3f6c31b9551235dcbd	https://github.com/symfony/web-link.git
 symfony/web-profiler-bundle	v8.1.9	481a6d4b0b6bce7e83573576abcf01d9674cd934	https://github.com/symfony/web-profiler-bundle.git
 symfony/webhook	v8.1.15	4dac5fb3da92133b7600d29840ce1e804bb7ba7a	https://github.com/symfony/webhook.git
