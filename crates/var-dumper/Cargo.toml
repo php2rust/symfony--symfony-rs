@@ -11,6 +11,11 @@ autotests = false
 name = "integration"
 path = "tests/main.rs"
 
+# AbstractCloner::addDefaultCasters() changes the process's casters.
+[[test]]
+name = "default_casters"
+path = "tests/default_casters.rs"
+
 [dependencies]
 # The values cloned, objects and their reflection.
 php-value = { workspace = true }
