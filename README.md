@@ -146,6 +146,7 @@ included, with 0 failed and 3 ignored (December 8, 2026, after
 | [`symfony-twilio-notifier`](crates/twilio-notifier/README.md) | `symfony/twilio-notifier` | the `Twilio` SMS transport and webhook |
 | [`symfony-unifonic-notifier`](crates/unifonic-notifier/README.md) | `symfony/unifonic-notifier` | the `Unifonic` SMS transport |
 | [`symfony-vonage-notifier`](crates/vonage-notifier/README.md) | `symfony/vonage-notifier` | the `Vonage` SMS transport and webhook |
+| [`symfony-yunpian-notifier`](crates/yunpian-notifier/README.md) | `symfony/yunpian-notifier` | the `Yunpian` SMS transport |
 | [`symfony-workflow`](crates/workflow/README.md) | `symfony/workflow` | Workflows and state machines: `Definition`, `Marking`, arcs with weights, the guard and transition events, transition blockers, `MethodMarkingStore`, `Registry`, the validators, `AuditTrailListener`, the listener attributes, the Graphviz, Mermaid and PlantUML dumpers, `GuardListener` (feature `security`), `TraceableWorkflow`, `ListenerExtractor`, the compiler passes and run-time constructors (feature `dependency-injection`), `WorkflowDataCollector` (feature `data-collector`), `workflow:dump` (feature `console`) |
 | [`symfony-semaphore`](crates/semaphore/README.md) | `symfony/semaphore` | `Key` (limit and weight), `Semaphore` and `SemaphoreFactory`, the Redis store (upstream's Lua scripts over symfony/cache's Redis clients and Predis), `LockStore` (a semaphore made of symfony/lock locks, feature `lock`), `StoreFactory`, `SemaphoreKeyNormalizer` (feature `serializer`) |
 | [`symfony-remote-event`](crates/remote-event/README.md) | `symfony/remote-event` | `RemoteEvent` and its mailer and SMS events, `ConsumerInterface`, `PayloadConverterInterface`, `ConsumeRemoteEventMessage` and `ConsumeRemoteEventHandler` (a bus handler that finds the consumer of the event type in a container) |
@@ -531,7 +532,8 @@ percentage; later changes are authoritative in `parity/`):
 | symfony/webhook | 12 | 12 | 0 | 0 |
 | symfony/workflow | 161 | 161 | 0 | 0 |
 | symfony/yaml | 342 | 341 | 1 | 0 |
-| **Total** | **26,999** | **25,940** | **796** | **263** |
+| symfony/yunpian-notifier | 12 | 12 | 0 | 0 |
+| **Total** | **27,011** | **25,952** | **796** | **263** |
 
 The packages that moved to their own php2rust repositories keep their test
 manifests there. Snapshot of those manifests, December 10, 2026 (each
