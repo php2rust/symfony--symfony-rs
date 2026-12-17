@@ -432,6 +432,12 @@ crates/chatwork-notifier/tests/chatwork_message_body_builder_test.rs	symfony/cha
 crates/chatwork-notifier/tests/chatwork_options_test.rs	symfony/chatwork-notifier	Tests/ChatworkOptionsTest.php	663a20605435acbe9e11ee463bcd30d82e24dedd
 crates/chatwork-notifier/tests/chatwork_transport_factory_test.rs	symfony/chatwork-notifier	Tests/ChatworkTransportFactoryTest.php	663a20605435acbe9e11ee463bcd30d82e24dedd
 crates/chatwork-notifier/tests/chatwork_transport_test.rs	symfony/chatwork-notifier	Tests/ChatworkTransportTest.php	663a20605435acbe9e11ee463bcd30d82e24dedd
+crates/click-send-notifier/src/click_send_options.rs	symfony/click-send-notifier	ClickSendOptions.php	efde428ff834a4f843439ec2befb103968b1f804
+crates/click-send-notifier/src/click_send_transport.rs	symfony/click-send-notifier	ClickSendTransport.php	efde428ff834a4f843439ec2befb103968b1f804
+crates/click-send-notifier/src/click_send_transport_factory.rs	symfony/click-send-notifier	ClickSendTransportFactory.php	efde428ff834a4f843439ec2befb103968b1f804
+crates/click-send-notifier/tests/click_send_options_test.rs	symfony/click-send-notifier	Tests/ClickSendOptionsTest.php	efde428ff834a4f843439ec2befb103968b1f804
+crates/click-send-notifier/tests/click_send_transport_factory_test.rs	symfony/click-send-notifier	Tests/ClickSendTransportFactoryTest.php	efde428ff834a4f843439ec2befb103968b1f804
+crates/click-send-notifier/tests/click_send_transport_test.rs	symfony/click-send-notifier	Tests/ClickSendTransportTest.php	efde428ff834a4f843439ec2befb103968b1f804
 crates/clock/src/clock.rs	symfony/clock	Clock.php	945ea3b64d6da9c1c2c354fe5c07b27455df6442
 crates/clock/src/clock_aware_trait.rs	symfony/clock	ClockAwareTrait.php	945ea3b64d6da9c1c2c354fe5c07b27455df6442
 crates/clock/src/clock_interface.rs	symfony/clock	ClockInterface.php	945ea3b64d6da9c1c2c354fe5c07b27455df6442

@@ -139,3 +139,20 @@ pub fn auth_basic(user: &str, password: &str) -> Value {
         Value::from(password),
     ]))
 }
+
+/// `preg_match($pattern, $subject) === 1`.
+///
+/// # Errors
+///
+/// A `LogicException` when the pattern does not compile (a bug).
+pub fn preg_match(pattern: &str, subject: &str) -> Result<bool> {
+    let regex = php_pcre::Pcre::new(pattern.as_bytes()).map_err(|e| Error::logic(e.to_string()))?;
+    Ok(regex.is_match(subject.as_bytes()).unwrap_or(false))
+}
+
+/// `http_build_query($query, '', '&')`.
+#[must_use]
+pub fn http_build_query(query: &PhpArray) -> String {
+    php_value::url::http_build_query(query, b"&")
+        .map_or_default(|query| String::from_utf8_lossy(&query).into_owned())
+}

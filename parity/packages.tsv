@@ -18,6 +18,7 @@ symfony/browser-kit	v8.1.9	90f77a846d0772aaf3dec24456410d160d06e6d0	https://gith
 symfony/cache	v8.1.10	385f37a95296a9d4bc0204c9c49ee4765d4fe989	https://github.com/symfony/cache.git
 symfony/cache-contracts	v3.7.1	9789738bc19af1106dc54d6afba9a0b467516cf2	https://github.com/symfony/cache-contracts.git
 symfony/chatwork-notifier	v8.1.0	663a20605435acbe9e11ee463bcd30d82e24dedd	https://github.com/symfony/chatwork-notifier.git
+symfony/click-send-notifier	v8.1.0	efde428ff834a4f843439ec2befb103968b1f804	https://github.com/symfony/click-send-notifier.git
 symfony/clock	v8.1.9	945ea3b64d6da9c1c2c354fe5c07b27455df6442	https://github.com/symfony/clock.git
 symfony/config	v8.1.10	4a0e7dd1645b9213c71bf8bac205b7cdc30ce0ec	https://github.com/symfony/config.git
 symfony/css-selector	v8.1.6	08e2905152a39cf3fd1745d83f8c483e258887d9	https://github.com/symfony/css-selector.git
