@@ -46,6 +46,7 @@ symfony/password-hasher	v8.1.0	6934d16beaa4677f2c4584229fff1b51099dd7af	https://
 symfony/process	v8.1.10	08aa69fa0998bb65a089f9e148a2c0f8b391398e	https://github.com/symfony/process.git
 symfony/property-access	v8.1.10	38ce2d539230c1d0e3c42198289c4bae5e931727	https://github.com/symfony/property-access.git
 symfony/property-info	v8.1.10	cb5bfc9fbc9da75fdb1b8860a29d9c4fefb2b924	https://github.com/symfony/property-info.git
+symfony/psr-http-message-bridge	v8.1.15	dc389b90bf40d300bfea0298e36cb851f38ee5e5	https://github.com/symfony/psr-http-message-bridge.git
 symfony/rate-limiter	v8.1.12	737874c97a621c546661f060357b96a33d2bf367	https://github.com/symfony/rate-limiter.git
 symfony/remote-event	v8.1.0	64741d6d76941cc1d28b8d388bab77c5090be0cf	https://github.com/symfony/remote-event.git
 symfony/routing	v8.1.11	f3fefc6cad3748d538be970ca81b71f06d7aa8b3	https://github.com/symfony/routing.git

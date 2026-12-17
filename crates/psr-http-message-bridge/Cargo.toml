@@ -1,0 +1,33 @@
+[package]
+name = "symfony-psr-http-message-bridge"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+description = "Port of the symfony/psr-http-message-bridge: PSR-7 messages to and from HttpFoundation"
+autotests = false
+
+[[test]]
+name = "integration"
+path = "tests/main.rs"
+
+[dependencies]
+# The default PSR-17 factories (upstream discovers nyholm/psr7).
+nyholm-psr7 = { workspace = true }
+php-value = { workspace = true }
+psr-http-factory = { workspace = true }
+psr-http-message = { workspace = true }
+symfony-http-foundation = { path = "../http-foundation" }
+# PsrServerRequestResolver and PsrResponseListener (upstream: suggested).
+symfony-event-dispatcher = { path = "../event-dispatcher", optional = true }
+symfony-http-kernel = { path = "../http-kernel", optional = true }
+
+[features]
+http-kernel = ["dep:symfony-event-dispatcher", "dep:symfony-http-kernel"]
+
+[dev-dependencies]
+symfony-browser-kit = { path = "../browser-kit" }
+rstest = "0.26.1"
+
+[lints]
+workspace = true

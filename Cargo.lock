@@ -2826,7 +2826,7 @@ dependencies = [
 [[package]]
 name = "nyholm-psr7"
 version = "0.1.0"
-source = "git+https://github.com/php2rust/nyholm--psr7-rs?rev=32e5d341b87621a65426f7fda8d858c7a64d450b#32e5d341b87621a65426f7fda8d858c7a64d450b"
+source = "git+https://github.com/php2rust/nyholm--psr7-rs?rev=17b10a6730df8bdcde9a802909a52f548bdd585d#17b10a6730df8bdcde9a802909a52f548bdd585d"
 dependencies = [
  "php2rust-value",
  "psr-http-factory",
@@ -5577,6 +5577,21 @@ dependencies = [
  "symfony-serializer",
  "symfony-string",
  "symfony-type-info",
+]
+
+[[package]]
+name = "symfony-psr-http-message-bridge"
+version = "0.1.0"
+dependencies = [
+ "nyholm-psr7",
+ "php2rust-value",
+ "psr-http-factory",
+ "psr-http-message",
+ "rstest",
+ "symfony-browser-kit",
+ "symfony-event-dispatcher",
+ "symfony-http-foundation",
+ "symfony-http-kernel",
 ]
 
 [[package]]
