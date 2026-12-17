@@ -8,6 +8,7 @@ pub mod abstract_transport_factory_test_case;
 pub mod constraint;
 pub mod dummy_message;
 pub mod http;
+pub mod messages;
 pub mod transport_test_case;
 
 pub use dummy_message::DummyMessage;

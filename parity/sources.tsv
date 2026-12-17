@@ -182,6 +182,11 @@ crates/brevo-mailer/src/webhook/brevo_request_parser.rs	symfony/brevo-mailer	Web
 crates/brevo-mailer/tests/transport/brevo_api_transport_test.rs	symfony/brevo-mailer	Tests/Transport/BrevoApiTransportTest.php	4c63f5e68a7572196f5814ea4f59f081151ab84c
 crates/brevo-mailer/tests/transport/brevo_transport_factory_test.rs	symfony/brevo-mailer	Tests/Transport/BrevoTransportFactoryTest.php	4c63f5e68a7572196f5814ea4f59f081151ab84c
 crates/brevo-mailer/tests/webhook/brevo_request_parser_test.rs	symfony/brevo-mailer	Tests/Webhook/BrevoRequestParserTest.php	4c63f5e68a7572196f5814ea4f59f081151ab84c
+crates/brevo-notifier/src/brevo_options.rs	symfony/brevo-notifier	BrevoOptions.php	ebc6b1d3c4d11f198806882cd40b405aeda14ace
+crates/brevo-notifier/src/brevo_transport.rs	symfony/brevo-notifier	BrevoTransport.php	ebc6b1d3c4d11f198806882cd40b405aeda14ace
+crates/brevo-notifier/src/brevo_transport_factory.rs	symfony/brevo-notifier	BrevoTransportFactory.php	ebc6b1d3c4d11f198806882cd40b405aeda14ace
+crates/brevo-notifier/tests/brevo_transport_factory_test.rs	symfony/brevo-notifier	Tests/BrevoTransportFactoryTest.php	ebc6b1d3c4d11f198806882cd40b405aeda14ace
+crates/brevo-notifier/tests/brevo_transport_test.rs	symfony/brevo-notifier	Tests/BrevoTransportTest.php	ebc6b1d3c4d11f198806882cd40b405aeda14ace
 crates/browser-kit-http-browser/src/http_browser.rs	symfony/browser-kit	HttpBrowser.php	90f77a846d0772aaf3dec24456410d160d06e6d0
 crates/browser-kit-http-browser/tests/http_browser_test.rs	symfony/browser-kit	Tests/HttpBrowserTest.php	90f77a846d0772aaf3dec24456410d160d06e6d0
 crates/browser-kit-http-browser/tests/test_http_client.rs	symfony/browser-kit	Tests/TestHttpClient.php	90f77a846d0772aaf3dec24456410d160d06e6d0

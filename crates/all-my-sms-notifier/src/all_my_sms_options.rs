@@ -6,7 +6,7 @@
 
 symfony_notifier::array_options! {
     /// `final class AllMySmsOptions implements MessageOptionsInterface`.
-    pub struct AllMySmsOptions;
+    pub struct AllMySmsOptions = "Symfony\\Component\\Notifier\\Bridge\\AllMySms\\AllMySmsOptions";
     recipient_id: |_options| None;
     /// `alerting($alerting)`.
     alerting("alerting": i64);

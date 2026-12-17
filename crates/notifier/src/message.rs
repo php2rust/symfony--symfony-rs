@@ -43,6 +43,16 @@ pub trait MessageOptionsInterface: Any + Send + Sync + fmt::Debug {
 
     /// `getRecipientId()`.
     fn recipient_id(&self) -> Option<String>;
+
+    /// `get_debug_type($options)`: the PHP class name (the Rust type name
+    /// unless the type says otherwise).
+    fn class(&self) -> String {
+        std::any::type_name::<Self>()
+            .rsplit("::")
+            .next()
+            .unwrap_or_default()
+            .to_owned()
+    }
 }
 
 /// Shared message options.

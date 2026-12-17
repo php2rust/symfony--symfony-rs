@@ -8,7 +8,7 @@ use php_value::PhpArray;
 
 symfony_notifier::array_options! {
     /// `final class BandwidthOptions implements MessageOptionsInterface`.
-    pub struct BandwidthOptions;
+    pub struct BandwidthOptions = "Symfony\\Component\\Notifier\\Bridge\\Bandwidth\\BandwidthOptions";
     recipient_id: |_options| None;
     /// `accountId($accountId)`.
     account_id("accountId": &str);
