@@ -79,6 +79,11 @@ refer to the symfony-rs plan, where this crate came from.
   EventObject`): an event owns the input while it is dispatched and
   records what listeners write to its output; the application writes
   that to the real output after the dispatch (`event::event_output`).
+  An event made with `EventOutput::shared()` holds a shared output
+  (`SharedOutputRef`) instead: writes go to it at once, and a listener
+  can keep it (`ConsoleEvent::shared_output()`), as monolog-bridge's
+  `ConsoleHandler` keeps PHP's output object. `Application` still
+  dispatches events that record.
 - A subclass's `doRun()` is a closure given to `run_using()`. A subclass
   that overrides more (FrameworkBundle's `Application`) is an
   `ApplicationSubclass` set on the application: `doRun()`,
