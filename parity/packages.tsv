@@ -56,6 +56,7 @@ symfony/redis-messenger	v8.1.15	3320a2604aa187ab491525b3c92444185d6fe2fc	https:/
 symfony/remote-event	v8.1.0	64741d6d76941cc1d28b8d388bab77c5090be0cf	https://github.com/symfony/remote-event.git
 symfony/routing	v8.1.11	f3fefc6cad3748d538be970ca81b71f06d7aa8b3	https://github.com/symfony/routing.git
 symfony/runtime	v8.1.9	8670c7b20dacb5b1bcc07891dc35546376685af1	https://github.com/symfony/runtime.git
+symfony/scaleway-mailer	v8.1.0	5afb29def223dbadbff70748d7ffb0e8c3a8977d	https://github.com/symfony/scaleway-mailer.git
 symfony/scheduler	v8.1.12	85e7a2cc8bbe4504607f85f8db415a9f7f6b7d3b	https://github.com/symfony/scheduler.git
 symfony/security-bundle	v8.1.9	31993005911620056ea14e282b9c5cb11223ea6c	https://github.com/symfony/security-bundle.git
 symfony/security-core	v8.1.9	41968f1068f89edf881ef4ae0e691e0d9dd5d448	https://github.com/symfony/security-core.git

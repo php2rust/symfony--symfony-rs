@@ -471,3 +471,51 @@ impl fmt::Display for EsmtpTransport {
         self.smtp.fmt(f)
     }
 }
+
+/// The parts of a bridge's `final class XSmtpTransport extends
+/// EsmtpTransport` that do not depend on its constructor: the struct
+/// (with field `esmtp`), `Deref` to [`EsmtpTransport`] (the inherited
+/// methods), `Display`, [`TransportInterface`] and `PartialEq` (PHPUnit's
+/// `assertEquals()`: the same DSN string, username and password).
+#[macro_export]
+macro_rules! esmtp_subclass {
+    ($(#[$meta:meta])* $name:ident) => {
+        $(#[$meta])*
+        #[derive(Debug)]
+        pub struct $name {
+            esmtp: $crate::transport::smtp::esmtp_transport::EsmtpTransport,
+        }
+
+        impl PartialEq for $name {
+            fn eq(&self, other: &Self) -> bool {
+                self.to_string() == other.to_string()
+                    && self.esmtp.get_username() == other.esmtp.get_username()
+                    && self.esmtp.get_password() == other.esmtp.get_password()
+            }
+        }
+
+        impl ::std::ops::Deref for $name {
+            type Target = $crate::transport::smtp::esmtp_transport::EsmtpTransport;
+
+            fn deref(&self) -> &Self::Target {
+                &self.esmtp
+            }
+        }
+
+        impl ::std::fmt::Display for $name {
+            fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+                ::std::fmt::Display::fmt(&self.esmtp, f)
+            }
+        }
+
+        impl $crate::transport::TransportInterface for $name {
+            fn send(
+                &self,
+                message: &$crate::SharedMessage,
+                envelope: ::std::option::Option<&$crate::EnvelopeRef>,
+            ) -> $crate::exception::Result<::std::option::Option<$crate::SentMessage>> {
+                $crate::transport::TransportInterface::send(&self.esmtp, message, envelope)
+            }
+        }
+    };
+}

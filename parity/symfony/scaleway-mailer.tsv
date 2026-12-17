@@ -1,0 +1,8 @@
+# symfony/scaleway-mailer at 5afb29def223dbadbff70748d7ffb0e8c3a8977d: upstream test	method	status	rust test
+Tests/Transport/ScalewayApiTransportTest.php	ScalewayApiTransportTest::testSend	ported	crates/scaleway-mailer/tests/transport/scaleway_api_transport_test.rs::testSend
+Tests/Transport/ScalewayApiTransportTest.php	ScalewayApiTransportTest::testSendThrowsForErrorResponse	ported	crates/scaleway-mailer/tests/transport/scaleway_api_transport_test.rs::testSendThrowsForErrorResponse
+Tests/Transport/ScalewayApiTransportTest.php	ScalewayApiTransportTest::testToString	ported	crates/scaleway-mailer/tests/transport/scaleway_api_transport_test.rs::testToString
+Tests/Transport/ScalewayTransportFactoryTest.php	ScalewayTransportFactoryTest::testCreate	ported	crates/scaleway-mailer/tests/transport/scaleway_transport_factory_test.rs::testCreate
+Tests/Transport/ScalewayTransportFactoryTest.php	ScalewayTransportFactoryTest::testIncompleteDsnException	ported	crates/scaleway-mailer/tests/transport/scaleway_transport_factory_test.rs::testIncompleteDsnException
+Tests/Transport/ScalewayTransportFactoryTest.php	ScalewayTransportFactoryTest::testSupports	ported	crates/scaleway-mailer/tests/transport/scaleway_transport_factory_test.rs::testSupports
+Tests/Transport/ScalewayTransportFactoryTest.php	ScalewayTransportFactoryTest::testUnsupportedSchemeException	ported	crates/scaleway-mailer/tests/transport/scaleway_transport_factory_test.rs::testUnsupportedSchemeException

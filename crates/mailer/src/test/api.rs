@@ -57,3 +57,27 @@ pub fn json_response(body: &Value, http_code: i64) -> Returned {
     #[expect(clippy::expect_used, reason = "test helper: a bad body is a test bug")]
     Returned::from(JsonMockResponse::new(body, info).expect("a JSON body"))
 }
+
+/// `new MockHttpClient()`.
+#[must_use]
+pub fn mock_client() -> crate::transport::abstract_http_transport::SharedHttpClient {
+    std::sync::Arc::new(symfony_http_client::MockHttpClient::new(
+        symfony_http_client::mock_http_client::ResponseFactory::None,
+        None,
+    ))
+}
+
+/// `new MockHttpClient($callback)`.
+#[must_use]
+pub fn callback_client(
+    callback: impl Fn(&str, &str, &PhpArray) -> Returned + Send + Sync + 'static,
+) -> crate::transport::abstract_http_transport::SharedHttpClient {
+    std::sync::Arc::new(symfony_http_client::MockHttpClient::new(
+        symfony_http_client::mock_http_client::ResponseFactory::callback(
+            move |method, url, options| {
+                Ok(callback(method, &String::from_utf8_lossy(url), options))
+            },
+        ),
+        None,
+    ))
+}

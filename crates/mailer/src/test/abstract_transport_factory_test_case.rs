@@ -57,3 +57,27 @@ pub trait AbstractTransportFactoryTestCase {
             .filter(|error| error.is_a(UNSUPPORTED_SCHEME))
     }
 }
+
+/// `new Dsn($scheme, $host, $user, $password, $port, $options)`.
+#[must_use]
+pub fn dsn(
+    scheme: &str,
+    host: &str,
+    user: Option<&str>,
+    password: Option<&str>,
+    port: Option<i64>,
+    options: &[(&str, &str)],
+) -> Dsn {
+    let mut array = php_value::PhpArray::new();
+    for (key, value) in options {
+        array.insert(*key, php_value::Value::from(*value));
+    }
+    Dsn::new(
+        scheme,
+        host,
+        user.map(str::to_owned),
+        password.map(str::to_owned),
+        port,
+        array,
+    )
+}
