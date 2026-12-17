@@ -1,0 +1,4 @@
+# symfony/mobyt-notifier at 61be0ac8f7c2fe08d73dd904a58eafca149b6828: upstream file	classes	code lines	status	rust files
+MobytOptions.php	MobytOptions	49	ported	crates/mobyt-notifier/src/mobyt_options.rs
+MobytTransport.php	MobytTransport	70	ported	crates/mobyt-notifier/src/mobyt_transport.rs
+MobytTransportFactory.php	MobytTransportFactory	25	ported	crates/mobyt-notifier/src/mobyt_transport_factory.rs

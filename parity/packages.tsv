@@ -89,6 +89,7 @@ symfony/message-media-notifier	v8.1.0	03a385f5e34f19e227ac6b31cc19fd2e7e3d4efe	h
 symfony/messenger	v8.1.12	68de0f2959fbdd2d4318f5523db073651a3075d9	https://github.com/symfony/messenger.git
 symfony/microsoft-graph-mailer	v8.1.15	51f2fe97c78fe684578f96a773a58dcb5943e03c	https://github.com/symfony/microsoft-graph-mailer.git
 symfony/mime	v8.1.10	8d1232052c9cdef170ed9608b3147bca4f61ff69	https://github.com/symfony/mime.git
+symfony/mobyt-notifier	v8.1.0	61be0ac8f7c2fe08d73dd904a58eafca149b6828	https://github.com/symfony/mobyt-notifier.git
 symfony/monolog-bridge	v8.1.6	90747e82447b92c0fc701bfaf99bac0d54127039	https://github.com/symfony/monolog-bridge.git
 symfony/object-mapper	v8.1.9	81e5c97bd58c3b0ede2fa0aeedfd23cd4e1a15a3	https://github.com/symfony/object-mapper.git
 symfony/options-resolver	v8.1.0	88f9c561f678a02d54b897014049fa839e33ff82	https://github.com/symfony/options-resolver.git
