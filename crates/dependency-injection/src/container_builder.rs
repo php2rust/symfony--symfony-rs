@@ -21,10 +21,12 @@
 //!   `addObjectResource()`). A class the registry does not know (a pass
 //!   written in Rust, say) has no PHP file, so `addObjectResource()`
 //!   tracks nothing for it.
-//! - symfony-config has no `ClassExistenceResource`,
-//!   `ReflectionClassResource` or `ComposerResource`: class lookups add
-//!   no resource, and there is no Composer autoloader to name vendor
-//!   directories, so `inVendors()` is false and every file resource is
+//! - `getReflectionClass()` tracks a `ClassExistenceResource` or a
+//!   `ReflectionClassResource` over the class registry (PLAN.md decision
+//!   17), which also gives the Composer autoloader's PSR-4 prefixes and
+//!   the vendor directories (`ComposerResource` is not ported). Only
+//!   `addResource()` of a `ClassExistenceResource` and
+//!   `getReflectionClass()` read `inVendors()`; every file resource is
 //!   tracked.
 //! - Env vars are read through an [`EnvVarResolver`] that the build
 //!   sets (`EnvVarProcessor` and the processors locator); without one,
@@ -44,8 +46,11 @@ use std::sync::Arc;
 use php_value::array::Key;
 use php_value::{PhpArray, PhpString, Value};
 use symfony_config::composer;
+use symfony_config::resource::class_index::{ClassIndex, with_class_index};
 use symfony_config::resource::{
-    DirectoryResource, FileExistenceResource, FileResource, GlobResource, ResourceInterface, xxh128,
+    ClassExistenceResource, DirectoryResource, FileExistenceResource, FileResource, GlobResource,
+    ReflectedClass, ReflectionClassResource, ResourceInterface, SelfCheckingResourceInterface,
+    xxh128,
 };
 use symfony_deprecation_contracts::trigger_deprecation;
 
@@ -713,9 +718,61 @@ impl ContainerBuilder {
         if !self.track_resources {
             return self;
         }
+        let existence = resource
+            .as_any()
+            .and_then(|r| r.downcast_ref::<ClassExistenceResource>())
+            .map(|r| r.get_resource().to_owned());
+        if let Some(class) = existence {
+            if self.class_resource_in_vendor(&class) {
+                return self;
+            }
+            self.resources.insert(class, resource);
+            return self;
+        }
         let key = String::from_utf8_lossy(&resource.to_string()).into_owned();
         self.resources.insert(key, resource);
         self
+    }
+
+    /// Whether `addResource()` skips the `ClassExistenceResource` of
+    /// `class`: an existing class declared in a vendor directory, or a
+    /// missing one that no PSR-4 prefix of the Composer autoloader maps
+    /// to a directory outside the vendors (no autoloader of the
+    /// application would load it). An autoloader that is not Composer's
+    /// may load anything.
+    fn class_resource_in_vendor(&self, class: &str) -> bool {
+        let index: Arc<dyn ClassIndex> = self.classes.clone();
+        let fresh = with_class_index(index, || {
+            ClassExistenceResource::new(class, Some(false)).is_fresh(1)
+        });
+        if fresh.is_ok_and(|fresh| !fresh) {
+            let file = self
+                .classes
+                .reflect(class)
+                .ok()
+                .flatten()
+                .and_then(|c| c.file.clone());
+            return file.is_some_and(|f| self.in_vendors(&f));
+        }
+        let Some(psr4) = self.classes.psr4() else {
+            return false;
+        };
+        let mut in_vendor = true;
+        for (prefix, dirs) in psr4 {
+            if !class.starts_with(prefix.as_str()) {
+                continue;
+            }
+            for dir in dirs {
+                let Some(dir) = symfony_finder::fs::realpath(dir.as_bytes()) else {
+                    continue;
+                };
+                in_vendor = self.in_vendors(&String::from_utf8_lossy(&dir));
+                if !in_vendor {
+                    return false;
+                }
+            }
+        }
+        in_vendor
     }
 
     /// `setResources($resources)`.
@@ -780,24 +837,109 @@ impl ContainerBuilder {
         if INTERNAL_TYPES.contains(&class.as_str()) {
             return Ok(None);
         }
-        let reflector = if let Some(Some(cached)) = self.class_reflectors.get(&class) {
-            Some(cached.clone())
+        let mut resource = None;
+        let reflector = if let Some(cached) = self.class_reflectors.get(&class) {
+            cached.clone()
         } else {
-            match self.classes.reflect(&class) {
-                Ok(found) => found,
-                Err(message) if throw => {
+            // `new ClassExistenceResource($class, false)`, fresh while the
+            // class does not exist.
+            let existence = ClassExistenceResource::new(&class, Some(false));
+            let index: Arc<dyn ClassIndex> = self.classes.clone();
+            let found = with_class_index(index, || existence.is_fresh(0));
+            resource = Some(existence);
+            match found {
+                Ok(false) => self.classes.reflect(&class).ok().flatten(),
+                Err(e) if throw => {
                     return Err(Error::new(
-                        ErrorKind::Other("ReflectionException".to_string()),
-                        message,
+                        ErrorKind::Other(e.class().name().to_owned()),
+                        String::from_utf8_lossy(e.get_message()).into_owned(),
                     ));
                 }
-                Err(_) => None,
+                // Fresh: the class does not exist.
+                Ok(true) | Err(_) => None,
             }
         };
         if self.track_resources {
+            match &reflector {
+                None => {
+                    let resource = resource
+                        .unwrap_or_else(|| ClassExistenceResource::new(&class, Some(false)));
+                    self.add_resource(Arc::new(resource));
+                }
+                Some(reflected) if !reflected.is_internal => {
+                    if !reflected
+                        .file
+                        .as_deref()
+                        .is_some_and(|f| self.in_vendors(f))
+                    {
+                        let vendors: Vec<Vec<u8>> = self
+                            .classes
+                            .vendors()
+                            .iter()
+                            .map(|v| v.as_bytes().to_vec())
+                            .collect();
+                        let resource = ReflectionClassResource::new(
+                            &self.reflected_class(reflected),
+                            &vendors,
+                        );
+                        self.add_resource(Arc::new(resource));
+                    }
+                }
+                Some(_) => {}
+            }
             self.class_reflectors.insert(class, reflector.clone());
         }
         Ok(reflector)
+    }
+
+    /// The `\ReflectionClass` a `ReflectionClassResource` reads: the
+    /// files of the class's interfaces, then of the class, its traits and
+    /// its parents (`loadFiles()`), and the signature hash the converter
+    /// recorded (none: an empty hash, the class being fixed at build
+    /// time).
+    fn reflected_class(&self, class: &ClassMetadata) -> ReflectedClass {
+        fn load(registry: &ClassRegistry, class: &ClassMetadata, files: &mut Vec<Vec<u8>>) {
+            for interface in registry.interface_names(class) {
+                if let Some(interface) = registry.class(&interface) {
+                    load(registry, &interface, files);
+                }
+            }
+            let mut current = Some(Arc::new(class.clone()));
+            while let Some(c) = current {
+                if let Some(file) = &c.file {
+                    files.push(file.as_bytes().to_vec());
+                }
+                for trait_ in &c.traits {
+                    if let Some(t) = registry.class(trait_) {
+                        load(registry, &t, files);
+                    }
+                }
+                current = c.parent.as_deref().and_then(|p| registry.class(p));
+            }
+        }
+        let mut files = Vec::new();
+        load(&self.classes, class, &mut files);
+        ReflectedClass {
+            name: class.name.clone(),
+            files,
+            hash: String::new(),
+        }
+    }
+
+    /// `inVendors($path)`: whether `path` (a file: its directory) is in
+    /// one of Composer's vendor directories.
+    fn in_vendors(&self, path: &str) -> bool {
+        let path = path.as_bytes();
+        let dir = if symfony_finder::fs::is_file(path) {
+            php_value::path::dirname(path)
+        } else {
+            path.to_vec()
+        };
+        let dir = symfony_finder::fs::realpath(&dir).unwrap_or(dir);
+        self.classes.vendors().iter().any(|vendor| {
+            let vendor = vendor.as_bytes();
+            dir.starts_with(vendor) && dir.get(vendor.len()) == Some(&b'/')
+        })
     }
 
     /// `ContainerBuilder::willBeAvailable($package, $class,

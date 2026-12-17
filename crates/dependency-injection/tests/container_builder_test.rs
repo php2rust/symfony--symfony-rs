@@ -29,10 +29,6 @@
 //!   testCreateLazyProxy,
 //!   testCreateLazyProxyForInlineDefinition, testClosureProxy,
 //!   testClosureProxyWithStaticMethod, testLazyClosure;
-//! - needs a loader (and object creation): testLazyLoadedService;
-//! - needs symfony-config's `ClassExistenceResource` and
-//!   `ReflectionClassResource`: testGetReflectionClass,
-//!   testCompilesClassDefinitionsOfLazyServices.
 //!
 //! Upstream: symfony/dependency-injection Tests/ContainerBuilderTest.php
 #![allow(
@@ -1063,6 +1059,150 @@ fn testGetReflectionClassOnInternalTypes() {
                 .is_none()
         );
     }
+}
+
+/// `BazClass` and `BarClass` of `Fixtures/includes/classes.php`, and the
+/// test run's Composer autoloader: the package's PSR-4 prefix mapped to
+/// its directory (not a vendor directory). `None` when `upstream/` is not
+/// fetched.
+fn class_resource_registry() -> Option<ClassRegistry> {
+    let tests = upstream_dir()?;
+    let classes = tests.join("Fixtures/includes/classes.php");
+    let classes = classes.to_str()?.to_owned();
+    let package = tests.parent()?.to_str()?.to_owned();
+    let mut registry = ClassRegistry::new();
+    registry.add_class(ClassMetadata::class("BazClass").with_file(&classes));
+    registry.add_class(
+        ClassMetadata::class("BarClass")
+            .with_parent("BazClass")
+            .with_file(&classes),
+    );
+    registry.set_psr4(vec![(
+        "Symfony\\Component\\DependencyInjection\\".to_owned(),
+        vec![package],
+    )]);
+    Some(registry)
+}
+
+#[test]
+fn testGetReflectionClass() {
+    let Some(registry) = class_resource_registry() else {
+        return;
+    };
+    let mut container = ContainerBuilder::new();
+    container.set_class_registry(Arc::new(registry));
+
+    container.set_resource_tracking(false);
+    let r1 = container
+        .get_reflection_class(Some("BarClass"), true)
+        .unwrap();
+
+    assert!(
+        container.get_resources().is_empty(),
+        "No resources get registered without resource tracking"
+    );
+
+    container.set_resource_tracking(true);
+    let r2 = container
+        .get_reflection_class(Some("BarClass"), true)
+        .unwrap();
+    let r3 = container
+        .get_reflection_class(Some("BarClass"), true)
+        .unwrap();
+
+    assert!(
+        container
+            .get_reflection_class(Some(&tests_class("BarMissingClass")), true)
+            .unwrap()
+            .is_none()
+    );
+
+    // No resource should be added for this class because no autoloader would be able to load it
+    assert!(
+        container
+            .get_reflection_class(Some("BarMissingClass"), true)
+            .unwrap()
+            .is_none()
+    );
+
+    assert_eq!(r1, r2);
+    assert!(Arc::ptr_eq(r2.as_ref().unwrap(), r3.as_ref().unwrap()));
+
+    let resources = container.get_resources();
+
+    assert_eq!(2, resources.len());
+
+    assert_eq!(b"reflection.BarClass".to_vec(), resources[0].to_string());
+    assert_eq!(
+        tests_class("BarMissingClass").into_bytes(),
+        resources.last().unwrap().to_string()
+    );
+}
+
+#[test]
+fn testCompilesClassDefinitionsOfLazyServices() {
+    let Some(registry) = class_resource_registry() else {
+        return;
+    };
+    let mut container = ContainerBuilder::new();
+    container.set_class_registry(Arc::new(registry));
+
+    assert!(
+        container.get_resources().is_empty(),
+        "No resources get registered without resource tracking"
+    );
+
+    container
+        .register("foo", Some("BarClass"))
+        .unwrap()
+        .set_public(true);
+    container.get_definition("foo").unwrap().set_lazy(true);
+
+    support::compile(&mut container, false).unwrap();
+
+    assert!(
+        container
+            .get_resources()
+            .into_iter()
+            .any(|resource| resource.to_string() == b"reflection.BarClass")
+    );
+}
+
+#[test]
+fn testLazyLoadedService() {
+    use symfony_config::loader::LoaderInterface;
+    use symfony_dependency_injection::loader::closure_loader::LoaderClosure;
+    use symfony_dependency_injection::loader::{ClosureLoader, shared};
+
+    let Some(registry) = class_resource_registry() else {
+        return;
+    };
+    let mut container = ContainerBuilder::new();
+    container.set_class_registry(Arc::new(registry));
+    let container = shared(container);
+    let loader = ClosureLoader::new(container.clone(), None);
+    let closure = LoaderClosure::new(|container, _env| {
+        container.set("a", Some(ServiceObject::new("BazClass").into_value()))?;
+        let definition = Definition::with_class("BazClass");
+        definition.set_lazy(true);
+        definition.set_public(true);
+        container.set_definition("a", definition)?;
+        Ok(Value::Null)
+    });
+    loader.load(&closure.to_value(), None).unwrap();
+
+    let mut container = container.lock().unwrap();
+    container.set_resource_tracking(true);
+
+    support::compile(&mut container, false).unwrap();
+
+    let resources = container.get_resources();
+
+    let class_in_list = resources
+        .iter()
+        .any(|resource| resource.to_string() == b"reflection.BazClass");
+
+    assert!(class_in_list);
 }
 
 fn without_php(resources: &[Arc<dyn ResourceInterface>]) -> Vec<(String, Vec<u8>)> {

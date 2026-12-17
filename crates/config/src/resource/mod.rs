@@ -24,17 +24,22 @@ use php_value::{Key, PhpArray, Value};
 
 use crate::{Class, Error};
 
+pub mod class_existence_resource;
+pub mod class_index;
 pub mod directory_resource;
 pub mod file_existence_resource;
 pub mod file_resource;
 pub mod glob_resource;
+pub mod reflection_class_resource;
 pub mod self_checking_resource_checker;
 pub mod skipping_resource_checker;
 
+pub use class_existence_resource::ClassExistenceResource;
 pub use directory_resource::DirectoryResource;
 pub use file_existence_resource::FileExistenceResource;
 pub use file_resource::FileResource;
 pub use glob_resource::GlobResource;
+pub use reflection_class_resource::{ReflectedClass, ReflectionClassResource};
 pub use self_checking_resource_checker::SelfCheckingResourceChecker;
 pub use skipping_resource_checker::SkippingResourceChecker;
 

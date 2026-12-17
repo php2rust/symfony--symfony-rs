@@ -250,17 +250,17 @@ Tests/Loader/LoaderTest.php	LoaderTest::testImportWithType	ported	crates/config/
 Tests/Loader/LoaderTest.php	LoaderTest::testResolve	ported	crates/config/tests/loader_test.rs::testResolve
 Tests/Loader/LoaderTest.php	LoaderTest::testResolveWhenResolverCannotFindLoader	ported	crates/config/tests/loader_test.rs::testResolveWhenResolverCannotFindLoader
 Tests/Loader/LoaderTest.php	LoaderTest::testResolveWithoutSetResolver	ported	crates/config/tests/loader_test.rs::testResolveWithoutSetResolver
-Tests/Resource/ClassExistenceResourceTest.php	ClassExistenceResourceTest::testBadFileName	pending	
-Tests/Resource/ClassExistenceResourceTest.php	ClassExistenceResourceTest::testBadFileNameBis	pending	
-Tests/Resource/ClassExistenceResourceTest.php	ClassExistenceResourceTest::testBadParentWithNoTimestamp	pending	
-Tests/Resource/ClassExistenceResourceTest.php	ClassExistenceResourceTest::testBadParentWithTimestamp	pending	
-Tests/Resource/ClassExistenceResourceTest.php	ClassExistenceResourceTest::testConditionalClass	pending	
-Tests/Resource/ClassExistenceResourceTest.php	ClassExistenceResourceTest::testExistsKo	pending	
-Tests/Resource/ClassExistenceResourceTest.php	ClassExistenceResourceTest::testGetResource	pending	
-Tests/Resource/ClassExistenceResourceTest.php	ClassExistenceResourceTest::testIsFreshWhenClassDoesNotExist	pending	
-Tests/Resource/ClassExistenceResourceTest.php	ClassExistenceResourceTest::testIsFreshWhenClassExists	pending	
-Tests/Resource/ClassExistenceResourceTest.php	ClassExistenceResourceTest::testParseError	pending	
-Tests/Resource/ClassExistenceResourceTest.php	ClassExistenceResourceTest::testToString	pending	
+Tests/Resource/ClassExistenceResourceTest.php	ClassExistenceResourceTest::testBadFileName	ported	crates/config/tests/class_existence_resource_test.rs::testBadFileName
+Tests/Resource/ClassExistenceResourceTest.php	ClassExistenceResourceTest::testBadFileNameBis	ported	crates/config/tests/class_existence_resource_test.rs::testBadFileNameBis
+Tests/Resource/ClassExistenceResourceTest.php	ClassExistenceResourceTest::testBadParentWithNoTimestamp	ported	crates/config/tests/class_existence_resource_test.rs::testBadParentWithNoTimestamp
+Tests/Resource/ClassExistenceResourceTest.php	ClassExistenceResourceTest::testBadParentWithTimestamp	ported	crates/config/tests/class_existence_resource_test.rs::testBadParentWithTimestamp
+Tests/Resource/ClassExistenceResourceTest.php	ClassExistenceResourceTest::testConditionalClass	ported	crates/config/tests/class_existence_resource_test.rs::testConditionalClass
+Tests/Resource/ClassExistenceResourceTest.php	ClassExistenceResourceTest::testExistsKo	n/a: registers an autoloader at run time; class existence is fixed when the application is built (PLAN.md decision 17)	
+Tests/Resource/ClassExistenceResourceTest.php	ClassExistenceResourceTest::testGetResource	ported	crates/config/tests/class_existence_resource_test.rs::testGetResource
+Tests/Resource/ClassExistenceResourceTest.php	ClassExistenceResourceTest::testIsFreshWhenClassDoesNotExist	n/a: eval()s the class at run time; class existence is fixed when the application is built (PLAN.md decision 17)	
+Tests/Resource/ClassExistenceResourceTest.php	ClassExistenceResourceTest::testIsFreshWhenClassExists	ported	crates/config/tests/class_existence_resource_test.rs::testIsFreshWhenClassExists
+Tests/Resource/ClassExistenceResourceTest.php	ClassExistenceResourceTest::testParseError	ported	crates/config/tests/class_existence_resource_test.rs::testParseError
+Tests/Resource/ClassExistenceResourceTest.php	ClassExistenceResourceTest::testToString	ported	crates/config/tests/class_existence_resource_test.rs::testToString
 Tests/Resource/ComposerResourceTest.php	ComposerResourceTest::testGetVendor	pending	
 Tests/Resource/ComposerResourceTest.php	ComposerResourceTest::testSerializeUnserialize	pending	
 Tests/Resource/DirectoryResourceTest.php	DirectoryResourceTest::testFilterRegexListMatch	ported	crates/config/tests/directory_resource_test.rs::testFilterRegexListMatch
@@ -304,16 +304,16 @@ Tests/Resource/GlobResourceTest.php	GlobResourceTest::testIteratorSkipsSubfolder
 Tests/Resource/GlobResourceTest.php	GlobResourceTest::testPhar	n/a: phar:// archives; no PHP archive reader exists here (GlobResource refuses phar:// prefixes)	
 Tests/Resource/GlobResourceTest.php	GlobResourceTest::testSerializeUnserialize	ported	crates/config/tests/glob_resource_test.rs::testSerializeUnserialize
 Tests/Resource/GlobResourceTest.php	GlobResourceTest::testUnbalancedBraceFallback	ported	crates/config/tests/glob_resource_test.rs::testUnbalancedBraceFallback
-Tests/Resource/ReflectionClassResourceTest.php	ReflectionClassResourceTest::testBackedEnum	pending	
-Tests/Resource/ReflectionClassResourceTest.php	ReflectionClassResourceTest::testEnum	pending	
-Tests/Resource/ReflectionClassResourceTest.php	ReflectionClassResourceTest::testEventSubscriber	pending	
-Tests/Resource/ReflectionClassResourceTest.php	ReflectionClassResourceTest::testHashedSignature	pending	
-Tests/Resource/ReflectionClassResourceTest.php	ReflectionClassResourceTest::testIgnoresObjectsInSignature	pending	
-Tests/Resource/ReflectionClassResourceTest.php	ReflectionClassResourceTest::testIsFresh	pending	
-Tests/Resource/ReflectionClassResourceTest.php	ReflectionClassResourceTest::testIsFreshForDeletedResources	pending	
-Tests/Resource/ReflectionClassResourceTest.php	ReflectionClassResourceTest::testSerializeUnserialize	pending	
-Tests/Resource/ReflectionClassResourceTest.php	ReflectionClassResourceTest::testServiceSubscriber	pending	
-Tests/Resource/ReflectionClassResourceTest.php	ReflectionClassResourceTest::testToString	pending	
+Tests/Resource/ReflectionClassResourceTest.php	ReflectionClassResourceTest::testBackedEnum	n/a: changes a class's code or static state at run time or reads generateSignature(); the converter computes the signature from the PHP source (PLAN.md decision 17)	
+Tests/Resource/ReflectionClassResourceTest.php	ReflectionClassResourceTest::testEnum	n/a: changes a class's code or static state at run time or reads generateSignature(); the converter computes the signature from the PHP source (PLAN.md decision 17)	
+Tests/Resource/ReflectionClassResourceTest.php	ReflectionClassResourceTest::testEventSubscriber	n/a: changes a class's code or static state at run time or reads generateSignature(); the converter computes the signature from the PHP source (PLAN.md decision 17)	
+Tests/Resource/ReflectionClassResourceTest.php	ReflectionClassResourceTest::testHashedSignature	n/a: changes a class's code or static state at run time or reads generateSignature(); the converter computes the signature from the PHP source (PLAN.md decision 17)	
+Tests/Resource/ReflectionClassResourceTest.php	ReflectionClassResourceTest::testIgnoresObjectsInSignature	n/a: changes a class's code or static state at run time or reads generateSignature(); the converter computes the signature from the PHP source (PLAN.md decision 17)	
+Tests/Resource/ReflectionClassResourceTest.php	ReflectionClassResourceTest::testIsFresh	ported	crates/config/tests/reflection_class_resource_test.rs::testIsFresh
+Tests/Resource/ReflectionClassResourceTest.php	ReflectionClassResourceTest::testIsFreshForDeletedResources	ported	crates/config/tests/reflection_class_resource_test.rs::testIsFreshForDeletedResources
+Tests/Resource/ReflectionClassResourceTest.php	ReflectionClassResourceTest::testSerializeUnserialize	ported	crates/config/tests/reflection_class_resource_test.rs::testSerializeUnserialize
+Tests/Resource/ReflectionClassResourceTest.php	ReflectionClassResourceTest::testServiceSubscriber	n/a: changes a class's code or static state at run time or reads generateSignature(); the converter computes the signature from the PHP source (PLAN.md decision 17)	
+Tests/Resource/ReflectionClassResourceTest.php	ReflectionClassResourceTest::testToString	ported	crates/config/tests/reflection_class_resource_test.rs::testToString
 Tests/ResourceCheckerConfigCacheTest.php	ResourceCheckerConfigCacheTest::testCacheIsFreshIfEmptyCheckerIteratorProvided	ported	crates/config/tests/resource_checker_config_cache_test.rs::testCacheIsFreshIfEmptyCheckerIteratorProvided
 Tests/ResourceCheckerConfigCacheTest.php	ResourceCheckerConfigCacheTest::testCacheIsFreshIfNoCheckerProvided	ported	crates/config/tests/resource_checker_config_cache_test.rs::testCacheIsFreshIfNoCheckerProvided
 Tests/ResourceCheckerConfigCacheTest.php	ResourceCheckerConfigCacheTest::testCacheIsNotFreshIfEmpty	ported	crates/config/tests/resource_checker_config_cache_test.rs::testCacheIsNotFreshIfEmpty

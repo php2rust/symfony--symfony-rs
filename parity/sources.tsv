@@ -449,12 +449,14 @@ crates/config/src/loader/mod.rs	symfony/config	Loader/LoaderInterface.php	4a0e7d
 crates/config/src/loader/mod.rs	symfony/config	Loader/LoaderResolverInterface.php	4a0e7dd1645b9213c71bf8bac205b7cdc30ce0ec
 crates/config/src/loader/mod.rs	symfony/config	Loader/DirectoryAwareLoaderInterface.php	4a0e7dd1645b9213c71bf8bac205b7cdc30ce0ec
 crates/config/src/loader/mod.rs	symfony/config	Loader/ParamConfigurator.php	4a0e7dd1645b9213c71bf8bac205b7cdc30ce0ec
+crates/config/src/resource/class_existence_resource.rs	symfony/config	Resource/ClassExistenceResource.php	4a0e7dd1645b9213c71bf8bac205b7cdc30ce0ec
 crates/config/src/resource/directory_resource.rs	symfony/config	Resource/DirectoryResource.php	4a0e7dd1645b9213c71bf8bac205b7cdc30ce0ec
 crates/config/src/resource/file_existence_resource.rs	symfony/config	Resource/FileExistenceResource.php	4a0e7dd1645b9213c71bf8bac205b7cdc30ce0ec
 crates/config/src/resource/file_resource.rs	symfony/config	Resource/FileResource.php	4a0e7dd1645b9213c71bf8bac205b7cdc30ce0ec
 crates/config/src/resource/glob_resource.rs	symfony/config	Resource/GlobResource.php	4a0e7dd1645b9213c71bf8bac205b7cdc30ce0ec
 crates/config/src/resource/mod.rs	symfony/config	Resource/ResourceInterface.php	4a0e7dd1645b9213c71bf8bac205b7cdc30ce0ec
 crates/config/src/resource/mod.rs	symfony/config	Resource/SelfCheckingResourceInterface.php	4a0e7dd1645b9213c71bf8bac205b7cdc30ce0ec
+crates/config/src/resource/reflection_class_resource.rs	symfony/config	Resource/ReflectionClassResource.php	4a0e7dd1645b9213c71bf8bac205b7cdc30ce0ec
 crates/config/src/resource/self_checking_resource_checker.rs	symfony/config	Resource/SelfCheckingResourceChecker.php	4a0e7dd1645b9213c71bf8bac205b7cdc30ce0ec
 crates/config/src/resource/skipping_resource_checker.rs	symfony/config	Resource/SkippingResourceChecker.php	4a0e7dd1645b9213c71bf8bac205b7cdc30ce0ec
 crates/config/src/util/exception.rs	symfony/config	Util/Exception/XmlParsingException.php	4a0e7dd1645b9213c71bf8bac205b7cdc30ce0ec
@@ -466,6 +468,7 @@ crates/config/tests/array_shape_generator_test.rs	symfony/config	Tests/Definitio
 crates/config/tests/base_node_test.rs	symfony/config	Tests/Definition/BaseNodeTest.php	4a0e7dd1645b9213c71bf8bac205b7cdc30ce0ec
 crates/config/tests/boolean_node_definition_test.rs	symfony/config	Tests/Definition/Builder/BooleanNodeDefinitionTest.php	4a0e7dd1645b9213c71bf8bac205b7cdc30ce0ec
 crates/config/tests/boolean_node_test.rs	symfony/config	Tests/Definition/BooleanNodeTest.php	4a0e7dd1645b9213c71bf8bac205b7cdc30ce0ec
+crates/config/tests/class_existence_resource_test.rs	symfony/config	Tests/Resource/ClassExistenceResourceTest.php	4a0e7dd1645b9213c71bf8bac205b7cdc30ce0ec
 crates/config/tests/common/builder.rs	symfony/config	Tests/Fixtures/BarNode.php	4a0e7dd1645b9213c71bf8bac205b7cdc30ce0ec
 crates/config/tests/common/builder.rs	symfony/config	Tests/Fixtures/Builder/BarNodeDefinition.php	4a0e7dd1645b9213c71bf8bac205b7cdc30ce0ec
 crates/config/tests/common/builder.rs	symfony/config	Tests/Fixtures/Builder/NodeBuilder.php	4a0e7dd1645b9213c71bf8bac205b7cdc30ce0ec
@@ -506,6 +509,7 @@ crates/config/tests/node_definition_test.rs	symfony/config	Tests/Definition/Buil
 crates/config/tests/normalization_test.rs	symfony/config	Tests/Definition/NormalizationTest.php	4a0e7dd1645b9213c71bf8bac205b7cdc30ce0ec
 crates/config/tests/numeric_node_definition_test.rs	symfony/config	Tests/Definition/Builder/NumericNodeDefinitionTest.php	4a0e7dd1645b9213c71bf8bac205b7cdc30ce0ec
 crates/config/tests/prototyped_array_node_test.rs	symfony/config	Tests/Definition/PrototypedArrayNodeTest.php	4a0e7dd1645b9213c71bf8bac205b7cdc30ce0ec
+crates/config/tests/reflection_class_resource_test.rs	symfony/config	Tests/Resource/ReflectionClassResourceTest.php	4a0e7dd1645b9213c71bf8bac205b7cdc30ce0ec
 crates/config/tests/resource_checker_config_cache_test.rs	symfony/config	Tests/ResourceCheckerConfigCacheTest.php	4a0e7dd1645b9213c71bf8bac205b7cdc30ce0ec
 crates/config/tests/scalar_node_test.rs	symfony/config	Tests/Definition/ScalarNodeTest.php	4a0e7dd1645b9213c71bf8bac205b7cdc30ce0ec
 crates/config/tests/string_node_test.rs	symfony/config	Tests/Definition/StringNodeTest.php	4a0e7dd1645b9213c71bf8bac205b7cdc30ce0ec

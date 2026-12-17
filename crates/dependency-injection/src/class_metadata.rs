@@ -481,11 +481,40 @@ pub fn with_class_registry<T>(classes: &Arc<ClassRegistry>, f: impl FnOnce() -> 
 pub struct ClassRegistry {
     classes: HashMap<String, Arc<ClassMetadata>>,
     functions: HashMap<String, Arc<FunctionMetadata>>,
+    /// The PSR-4 prefixes of the Composer autoloader and their
+    /// directories (`ClassLoader::getPrefixesPsr4()`); `None`: an
+    /// autoloader that is not Composer's.
+    psr4: Option<Vec<(String, Vec<String>)>>,
+    /// Composer's vendor directories (`ComposerResource::getVendors()`).
+    vendors: Vec<String>,
 }
 
 impl ClassRegistry {
     pub fn new() -> Self {
         Self::default()
+    }
+
+    /// Sets the Composer autoloader's PSR-4 prefixes and directories.
+    pub fn set_psr4(&mut self, prefixes: Vec<(String, Vec<String>)>) -> &mut Self {
+        self.psr4 = Some(prefixes);
+        self
+    }
+
+    /// The Composer autoloader's PSR-4 prefixes, when the autoloader is
+    /// Composer's.
+    pub fn psr4(&self) -> Option<&[(String, Vec<String>)]> {
+        self.psr4.as_deref()
+    }
+
+    /// Sets Composer's vendor directories.
+    pub fn set_vendors(&mut self, vendors: Vec<String>) -> &mut Self {
+        self.vendors = vendors;
+        self
+    }
+
+    /// Composer's vendor directories.
+    pub fn vendors(&self) -> &[String] {
+        &self.vendors
     }
 
     /// Declares a class (replacing one of the same name).
@@ -712,5 +741,22 @@ impl ClassRegistry {
         self.interface_names(&metadata)
             .iter()
             .any(|i| key(i) == key(parent))
+    }
+}
+
+/// The registry answers what the autoloader would (PLAN.md decision 17):
+/// for `ClassExistenceResource` and `ReflectionClassResource`.
+impl symfony_config::resource::class_index::ClassIndex for ClassRegistry {
+    fn class_state(&self, class: &str) -> symfony_config::resource::class_index::ClassState {
+        use symfony_config::resource::class_index::ClassState;
+        match self.reflect(class) {
+            Ok(Some(_)) => ClassState::Exists,
+            Ok(None) => ClassState::Missing,
+            Err(message) => ClassState::Fails {
+                class: "ReflectionException".to_owned(),
+                exception: true,
+                message,
+            },
+        }
     }
 }

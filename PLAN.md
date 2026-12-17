@@ -855,7 +855,10 @@ the PSR-7 bridge, and Notifier bridges nobody asks for.
     container cache relying on File and Glob resources only. The rows
     stay `pending` until the owner decides. **Owner, November 23: the
     build-time class registry.** The rows stay `pending` until that stage
-    ports them; tests that change PHP code at run time become `n/a`.
+    ports them; tests that change PHP code at run time become `n/a`. Done December 17: ClassExistenceResource and
+    ReflectionClassResource over `symfony-config`'s `ClassIndex`, which
+    DI's `ClassRegistry` gives (13 tests ported, 8 `n/a`);
+    ComposerResource (2 tests) stays `pending`.
 18. **MIME type guessing (`File::getMimeType()`, M2-A, November 24).**
     symfony/mime's `MimeTypes` asks `FileinfoMimeTypeGuesser` first: PHP's
     `finfo`, which runs the libmagic copy and magic database bundled with
@@ -1431,10 +1434,10 @@ Stack rows (searched November 19):
       `isFresh()` calls and 39 filesystem calls; all match but 9 listed
       (1 `r:` reference, 8 GlobResource restores). Stage log
       [docs/milestones/m1-c-config-cache.md](docs/milestones/m1-c-config-cache.md).
-      Config stays partial (25 rows `pending`): the reflection-based
+      Config stayed partial then (25 rows `pending`): the reflection-based
       resources (23 tests; decision 17) and `Definition/Loader`,
       `Definition/Configurator` and `Definition/Configuration.php` (2
-      tests; DefinitionFileLoader includes PHP files).
+      tests); December 17 only ComposerResource's 2 remain.
 - [ ] M1-D. Done: provisional converter contract 0.1
       ([docs/converter-contract.md](docs/converter-contract.md)), with
       prior art compared (stack row above); the second app recommended
