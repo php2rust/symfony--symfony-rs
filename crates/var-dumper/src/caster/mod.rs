@@ -19,6 +19,8 @@ pub mod enum_stub;
 pub mod exception_caster;
 pub mod frame_stub;
 pub mod img_stub;
+#[cfg(feature = "intl")]
+pub mod intl_caster;
 pub mod link_stub;
 pub mod reflection_caster;
 pub mod resource_caster;
