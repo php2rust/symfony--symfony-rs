@@ -27,7 +27,7 @@ pub mod error_handler;
 pub mod error_renderer;
 pub mod exception;
 pub mod internal;
-mod php;
+pub mod php;
 pub mod throwable;
 
 pub use buffering_logger::BufferingLogger;

@@ -4707,6 +4707,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "symfony-debug-bundle"
+version = "0.1.0"
+dependencies = [
+ "php2rust-value",
+ "rstest",
+ "symfony-dependency-injection",
+]
+
+[[package]]
 name = "symfony-dependency-injection"
 version = "0.1.0"
 dependencies = [
@@ -5921,6 +5930,37 @@ dependencies = [
  "symfony-event-dispatcher",
  "symfony-http-foundation",
  "symfony-http-kernel",
+]
+
+[[package]]
+name = "symfony-web-profiler-bundle"
+version = "0.1.0"
+dependencies = [
+ "getrandom 0.4.4",
+ "php2rust-regex",
+ "php2rust-twig",
+ "php2rust-value",
+ "rstest",
+ "serde_json",
+ "symfony-browser-kit",
+ "symfony-config",
+ "symfony-console-dependency-injection",
+ "symfony-dependency-injection",
+ "symfony-dom-crawler",
+ "symfony-error-handler",
+ "symfony-event-dispatcher",
+ "symfony-finder",
+ "symfony-framework-bundle",
+ "symfony-http-foundation",
+ "symfony-http-kernel",
+ "symfony-mailer",
+ "symfony-mime",
+ "symfony-routing",
+ "symfony-security-core",
+ "symfony-twig-bridge",
+ "symfony-twig-bundle",
+ "symfony-var-dumper",
+ "symfony-workflow",
 ]
 
 [[package]]

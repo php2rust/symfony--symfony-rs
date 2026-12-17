@@ -8,14 +8,16 @@
 //! it. What the file returns is handled as upstream handles it: a
 //! configurator callable ([`RouteCallable`]) is called with a
 //! `RoutingConfigurator`, an array is loaded as YAML files are, a
-//! `RouteCollection` is the result. Loading a path with no registered
-//! port is an error saying so.
+//! `RouteCollection` is the result. A port can also be registered for
+//! every loader ([`register_port`]): the routing files of a bundle, which
+//! the loaders a container makes are not given one by one. Loading a
+//! path with no registered port is an error saying so.
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
 //! Upstream: symfony/routing Loader/PhpFileLoader.php
 
-use std::collections::HashMap;
+use std::collections::{BTreeMap, HashMap};
 use std::fmt;
 use std::sync::{Arc, PoisonError, RwLock, Weak};
 
@@ -104,6 +106,28 @@ impl fmt::Debug for PhpFile {
     }
 }
 
+/// The ports registered for every loader, by path.
+static PORTS: RwLock<BTreeMap<Vec<u8>, PhpFile>> = RwLock::new(BTreeMap::new());
+
+/// Registers the Rust port of the PHP file at `path` for every
+/// `PhpFileLoader` (again: replaces it). A loader's own registrations
+/// ([`PhpFileLoader::register`]) come first.
+pub fn register_port(path: &str, file: PhpFile) {
+    PORTS
+        .write()
+        .unwrap_or_else(PoisonError::into_inner)
+        .insert(file_key(path.as_bytes()), file);
+}
+
+/// The port registered for every loader at `path`.
+fn port(path: &[u8]) -> Option<PhpFile> {
+    PORTS
+        .read()
+        .unwrap_or_else(PoisonError::into_inner)
+        .get(&file_key(path))
+        .cloned()
+}
+
 /// `PhpFileLoader`.
 pub struct PhpFileLoader {
     file: FileLoader,
@@ -188,6 +212,7 @@ impl PhpFileLoader {
             .unwrap_or_else(PoisonError::into_inner)
             .get(&file_key(&path))
             .cloned()
+            .or_else(|| port(&path))
             .ok_or_else(|| {
                 ConfigError::new(
                     ConfigClass::Runtime,

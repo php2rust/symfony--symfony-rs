@@ -1,0 +1,7 @@
+//! Port of the symfony/debug-bundle package.
+//!
+//! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
+//!
+//! Upstream: none
+
+pub mod dependency_injection;
