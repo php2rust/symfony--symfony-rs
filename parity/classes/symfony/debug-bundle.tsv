@@ -2,6 +2,6 @@
 Command/ServerDumpPlaceholderCommand.php	ServerDumpPlaceholderCommand	29	pending	
 DebugBundle.php	DebugBundle	32	pending	
 DependencyInjection/Compiler/DumpDataCollectorPass.php	DumpDataCollectorPass	24	ported	crates/debug-bundle/src/dependency_injection/compiler/dump_data_collector_pass.rs
-DependencyInjection/Configuration.php	Configuration	42	pending	
-DependencyInjection/DebugExtension.php	DebugExtension	65	pending	
-Resources/config/services.php	-	120	pending	
+DependencyInjection/Configuration.php	Configuration	42	ported	crates/debug-bundle/src/dependency_injection/configuration.rs
+DependencyInjection/DebugExtension.php	DebugExtension	65	ported	crates/debug-bundle/src/dependency_injection/debug_extension.rs
+Resources/config/services.php	-	120	ported	crates/debug-bundle/src/resources/config/services.rs

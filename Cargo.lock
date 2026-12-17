@@ -4712,7 +4712,13 @@ version = "0.1.0"
 dependencies = [
  "php2rust-value",
  "rstest",
+ "symfony-config",
  "symfony-dependency-injection",
+ "symfony-error-handler",
+ "symfony-finder",
+ "symfony-http-foundation",
+ "symfony-http-kernel",
+ "symfony-var-dumper",
 ]
 
 [[package]]
