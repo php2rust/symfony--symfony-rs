@@ -54,10 +54,10 @@ Cloner/Data.php	Data	320	ported	crates/var-dumper/src/cloner/data.rs
 Cloner/DumperInterface.php	DumperInterface	8	ported	crates/var-dumper/src/cloner/dumper_interface.rs
 Cloner/Stub.php	Stub	47	ported	crates/var-dumper/src/cloner/stub.rs
 Cloner/VarCloner.php	VarCloner	190	ported	crates/var-dumper/src/cloner/var_cloner.rs
-Command/Descriptor/CliDescriptor.php	CliDescriptor	55	pending	
-Command/Descriptor/DumpDescriptorInterface.php	DumpDescriptorInterface	7	pending	
-Command/Descriptor/HtmlDescriptor.php	HtmlDescriptor	92	pending	
-Command/ServerDumpCommand.php	ServerDumpCommand	78	pending	
+Command/Descriptor/CliDescriptor.php	CliDescriptor	55	ported	crates/console/src/var_dumper/cli_descriptor.rs
+Command/Descriptor/DumpDescriptorInterface.php	DumpDescriptorInterface	7	ported	crates/console/src/var_dumper/dump_descriptor_interface.rs
+Command/Descriptor/HtmlDescriptor.php	HtmlDescriptor	92	ported	crates/console/src/var_dumper/html_descriptor.rs
+Command/ServerDumpCommand.php	ServerDumpCommand	78	ported	crates/console/src/var_dumper/server_dump_command.rs
 Dumper/AbstractDumper.php	AbstractDumper	141	ported	crates/var-dumper/src/dumper/abstract_dumper.rs
 Dumper/CliDumper.php	CliDumper	516	ported	crates/var-dumper/src/dumper/cli_dumper.rs
 Dumper/ContextProvider/CliContextProvider.php	CliContextProvider	14	ported	crates/var-dumper/src/dumper/context_provider/cli_context_provider.rs
