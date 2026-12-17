@@ -5831,6 +5831,7 @@ crates/var-dumper/src/caster/symfony_caster.rs	symfony/var-dumper	Caster/Symfony
 crates/var-dumper/src/caster/trace_stub.rs	symfony/var-dumper	Caster/TraceStub.php	3412a5af7d34a19515a77890fc804fe8e50d1a4f
 crates/var-dumper/src/caster/uninitialized_stub.rs	symfony/var-dumper	Caster/UninitializedStub.php	3412a5af7d34a19515a77890fc804fe8e50d1a4f
 crates/var-dumper/src/caster/virtual_stub.rs	symfony/var-dumper	Caster/VirtualStub.php	3412a5af7d34a19515a77890fc804fe8e50d1a4f
+crates/var-dumper/src/caster/xml_reader_caster.rs	symfony/var-dumper	Caster/XmlReaderCaster.php	3412a5af7d34a19515a77890fc804fe8e50d1a4f
 crates/var-dumper/src/cloner/abstract_cloner.rs	symfony/var-dumper	Cloner/AbstractCloner.php	3412a5af7d34a19515a77890fc804fe8e50d1a4f
 crates/var-dumper/src/cloner/cursor.rs	symfony/var-dumper	Cloner/Cursor.php	3412a5af7d34a19515a77890fc804fe8e50d1a4f
 crates/var-dumper/src/cloner/data.rs	symfony/var-dumper	Cloner/Data.php	3412a5af7d34a19515a77890fc804fe8e50d1a4f
@@ -5859,6 +5860,7 @@ crates/var-dumper/tests/stub_caster_test.rs	symfony/var-dumper	Tests/Caster/Stub
 crates/var-dumper/tests/symfony_caster_test.rs	symfony/var-dumper	Tests/Caster/SymfonyCasterTest.php	3412a5af7d34a19515a77890fc804fe8e50d1a4f
 crates/var-dumper/tests/var_cloner_test.rs	symfony/var-dumper	Tests/Cloner/VarClonerTest.php	3412a5af7d34a19515a77890fc804fe8e50d1a4f
 crates/var-dumper/tests/var_dumper_test_trait_test.rs	symfony/var-dumper	Tests/Test/VarDumperTestTraitTest.php	3412a5af7d34a19515a77890fc804fe8e50d1a4f
+crates/var-dumper/tests/xml_reader_caster_test.rs	symfony/var-dumper	Tests/Caster/XmlReaderCasterTest.php	3412a5af7d34a19515a77890fc804fe8e50d1a4f
 crates/var-exporter/src/deep_clone.rs	symfony/polyfill-deepclone	DeepClone.php	v1.44.1
 crates/var-exporter/src/deep_cloner.rs	symfony/var-exporter	DeepCloner.php	e94442cdefc1df995528d26acb40d25c2d50504d
 crates/var-exporter/src/exception.rs	symfony/var-exporter	Exception/ExceptionInterface.php	e94442cdefc1df995528d26acb40d25c2d50504d

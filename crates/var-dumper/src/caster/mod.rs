@@ -29,3 +29,4 @@ pub mod symfony_caster;
 pub mod trace_stub;
 pub mod uninitialized_stub;
 pub mod virtual_stub;
+pub mod xml_reader_caster;

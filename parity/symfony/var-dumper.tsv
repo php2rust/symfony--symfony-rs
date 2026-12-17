@@ -160,8 +160,8 @@ Tests/Caster/StubCasterTest.php	StubCasterTest::testVirtualPropertyStub	ported	c
 Tests/Caster/StubCasterTest.php	StubCasterTest::testVirtualPropertyWithoutTypeStub	ported	crates/var-dumper/tests/stub_caster_test.rs::testVirtualPropertyWithoutTypeStub
 Tests/Caster/SymfonyCasterTest.php	SymfonyCasterTest::testCastUlid	ported	crates/var-dumper/tests/symfony_caster_test.rs::testCastUlid
 Tests/Caster/SymfonyCasterTest.php	SymfonyCasterTest::testCastUuid	ported	crates/var-dumper/tests/symfony_caster_test.rs::testCastUuid
-Tests/Caster/XmlReaderCasterTest.php	XmlReaderCasterTest::testParserProperty	pending	
-Tests/Caster/XmlReaderCasterTest.php	XmlReaderCasterTest::testWithUninitializedXMLReader	pending	
+Tests/Caster/XmlReaderCasterTest.php	XmlReaderCasterTest::testParserProperty	ported	crates/var-dumper/tests/xml_reader_caster_test.rs::testParserProperty
+Tests/Caster/XmlReaderCasterTest.php	XmlReaderCasterTest::testWithUninitializedXMLReader	ported	crates/var-dumper/tests/xml_reader_caster_test.rs::testWithUninitializedXMLReader
 Tests/Cloner/DataTest.php	DataTest::testArray	ported	crates/var-dumper/tests/data_test.rs::testArray
 Tests/Cloner/DataTest.php	DataTest::testBasicData	ported	crates/var-dumper/tests/data_test.rs::testBasicData
 Tests/Cloner/DataTest.php	DataTest::testHardRefs	n/a: PHP references (&$value) do not exist in php-value	
