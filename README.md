@@ -44,7 +44,7 @@ included, with 0 failed and 3 ignored (December 8, 2026, after
 | [`symfony-http-foundation`](crates/http-foundation/README.md) | `symfony/http-foundation` (+ PHP request parsing) | Query, cookie and multipart parsing; ParameterBag, InputBag, ServerBag, HeaderBag, HeaderUtils, Cookie, IpUtils, AcceptHeader; File, UploadedFile and FileBag; Request; Response, JsonResponse, RedirectResponse; PHP-FPM's superglobals, uploads and output (`sapi`) |
 | [`symfony-routing`](crates/routing/README.md) | `symfony/routing` | Route, CompiledRoute, RouteCompiler, RouteCollection, UrlMatcher, CompiledUrlMatcher and its dumper, UrlGenerator, CompiledUrlGenerator, Router, the route loaders (PHP-file ports, YAML, glob, directory, object, container, closure, #[Route] attribute class, file, directory, PSR-4 and services loaders) and the routing configurators; typed registrations, URL escaping |
 | [`symfony-http-kernel`](crates/http-kernel/README.md) | `symfony/http-kernel` | HttpKernel's lifecycle on Request and Response (events, exceptions, terminate), the HttpException family, RouterListener, the ArgumentResolver, the ControllerResolver, ErrorListener and ErrorController, SessionListener, the Profiler and FileProfilerStorage; the typed Axum hook subset; Logger, DebugHandlersListener |
-| [`symfony-runtime`](crates/runtime/README.md) | `symfony/runtime` | HttpKernelRunner; the Axum adapter serving a ported kernel as nginx and PHP-FPM serve a front controller |
+| [`symfony-runtime`](crates/runtime/README.md) | `symfony/runtime` | GenericRuntime, SymfonyRuntime (options, `.env`, `--env`/`--no-debug`, argument resolvers), HttpKernelRunner, ResponseRunner, ClosureRunner, FrankenPhpWorkerRunner; the Axum adapter serving a ported kernel as nginx and PHP-FPM serve a front controller |
 | [`symfony-ldap`](crates/ldap/README.md) | `symfony/ldap` | `Ldap`, `Entry`, the ext-ldap adapter (connection with StartTLS and SASL binds, paged queries, collections, the entry manager and its update operations), `ldap_escape()`, and with feature `security` `LdapUser`, `LdapUserProvider`, `LdapAuthenticator`, `LdapBadge`, `CheckLdapCredentialsListener` and the role fetchers; its own LDAPv3 client |
 | [`symfony-mailer`](crates/mailer/README.md) | `symfony/mailer` | Envelopes, sent messages, the events and listeners, the null, round-robin, failover, routing, SMTP/ESMTP (TLS, STARTTLS, authenticators), sendmail and native transports, DSNs, `Transport::fromString()`, `Mailer` (message bus with feature `messenger`) |
 | [`symfony-mime`](crates/mime/README.md) | `symfony/mime` | MimeTypes and its guessers (the `file` command, and finfo on a pure-Rust libmagic); encoders, headers, parts, `Message` and `Email` |
@@ -72,7 +72,7 @@ included, with 0 failed and 3 ignored (December 8, 2026, after
 | `twig`, `twig-integration` | `twig/twig` | Moved on November 27 to [php2rust/twigphp--Twig-rs](https://github.com/php2rust/twigphp--Twig-rs) (packages `php2rust-twig`, library name `twig`, and `php2rust-twig-integration`), with their history, recorders and parity manifests |
 | `doctrine-dbal` | `doctrine/dbal` | Moved on November 26 to [php2rust/doctrine--dbal-rs](https://github.com/php2rust/doctrine--dbal-rs) (package `php2rust-doctrine-dbal`), with its history, recorders and parity manifest |
 | — | `doctrine/orm` | Ported in [php2rust/doctrine--orm-rs](https://github.com/php2rust/doctrine--orm-rs), which holds its parity manifests; the all-pending ORM manifest kept here until that port started was removed on December 3 |
-| [`symfony-error-handler`](crates/error-handler/README.md) | `symfony/error-handler` | FlattenException, FileLinkFormatter, HtmlErrorRenderer (the error pages, compared with PHP's; no PHP stack traces); not yet ErrorHandler, DebugClassLoader |
+| [`symfony-error-handler`](crates/error-handler/README.md) | `symfony/error-handler` | ErrorHandler (on a per-thread model of PHP's error functions), BufferingLogger, the error enhancers, FlattenException, FileLinkFormatter, HtmlErrorRenderer and CliErrorRenderer (no PHP stack traces), `error:dump`; not yet DebugClassLoader |
 | [`symfony-browser-kit`](crates/browser-kit/README.md) | `symfony/browser-kit` | AbstractBrowser over a client (URIs, server parameters, cookies, history, redirects, meta refresh, links and forms), Cookie, CookieJar, History, Request, Response, the test constraints |
 | [`symfony-browser-kit-http-browser`](crates/browser-kit-http-browser/README.md) | `symfony/browser-kit` | HttpBrowser over an HttpClient (headers, cookies, form, raw and multipart bodies) |
 | [`symfony-monolog-bridge`](crates/monolog-bridge/README.md) | `symfony/monolog-bridge` | ConsoleFormatter, VarDumperFormatter, HttpCodeActivationStrategy, the processors (Debug, ConsoleCommand, Route, Token, SwitchUserToken, Web) and the handlers (Console, ChromePhp, FirePHP, ElasticsearchLogstash, Mailer, Notifier, ServerLog); not yet ServerLogCommand |
@@ -277,7 +277,7 @@ percentage; later changes are authoritative in `parity/`):
 | symfony/doctrine-bridge | 377 | 377 | 0 | 0 |
 | symfony/dom-crawler | 222 | 222 | 0 | 0 |
 | symfony/dotenv | 57 | 57 | 0 | 0 |
-| symfony/error-handler | 114 | 21 | 6 | 87 |
+| symfony/error-handler | 114 | 65 | 13 | 36 |
 | symfony/event-dispatcher-contracts | 0 | 0 | 0 | 0 |
 | symfony/event-dispatcher | 140 | 140 | 0 | 0 |
 | symfony/expression-language | 106 | 101 | 5 | 0 |
@@ -307,7 +307,7 @@ percentage; later changes are authoritative in `parity/`):
 | symfony/property-info | 143 | 139 | 0 | 4 |
 | symfony/rate-limiter | 139 | 139 | 0 | 0 |
 | symfony/routing | 896 | 850 | 3 | 43 |
-| symfony/runtime | 19 | 0 | 0 | 19 |
+| symfony/runtime | 19 | 19 | 0 | 0 |
 | symfony/scheduler | 108 | 108 | 0 | 0 |
 | symfony/security-bundle | 323 | 323 | 0 | 0 |
 | symfony/security-core | 158 | 158 | 0 | 0 |
@@ -330,7 +330,7 @@ percentage; later changes are authoritative in `parity/`):
 | symfony/web-profiler-bundle | 90 | 0 | 0 | 90 |
 | symfony/workflow | 161 | 161 | 0 | 0 |
 | symfony/yaml | 342 | 341 | 1 | 0 |
-| **Total** | **24,566** | **23,085** | **768** | **713** |
+| **Total** | **24,566** | **23,148** | **775** | **643** |
 
 The packages that moved to their own php2rust repositories keep their test
 manifests there. Snapshot of those manifests, December 10, 2026 (each

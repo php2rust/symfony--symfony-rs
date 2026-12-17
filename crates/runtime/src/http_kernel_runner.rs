@@ -29,6 +29,12 @@ pub trait RunnableKernel: HttpKernelInterface {
     fn as_terminable(&self) -> Option<&dyn TerminableInterface> {
         None
     }
+
+    /// `clone $kernel`, for a worker that resets the kernel between
+    /// requests; `None` keeps the same kernel.
+    fn clone_kernel(&self) -> Option<Arc<dyn RunnableKernel>> {
+        None
+    }
 }
 
 impl RunnableKernel for HttpKernel {
@@ -77,5 +83,11 @@ impl HttpKernelRunner {
         }
 
         Ok(0)
+    }
+}
+
+impl crate::runtime_interface::RunnerInterface for HttpKernelRunner {
+    fn run(&mut self) -> Result<i64, Throwable> {
+        Self::run(self)
     }
 }

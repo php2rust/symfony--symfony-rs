@@ -1,7 +1,7 @@
 # symfony/error-handler at 84c6d73f990ae22dbd45625c056d7ff99ca6810d: upstream test	method	status	rust test
-Tests/Command/ErrorDumpCommandTest.php	ErrorDumpCommandTest::testDumpPages	pending	
-Tests/Command/ErrorDumpCommandTest.php	ErrorDumpCommandTest::testDumpPagesOnlyForGivenStatusCodes	pending	
-Tests/Command/ErrorDumpCommandTest.php	ErrorDumpCommandTest::testForceRemovalPages	pending	
+Tests/Command/ErrorDumpCommandTest.php	ErrorDumpCommandTest::testDumpPages	ported	crates/error-handler/tests/error_dump_command_test.rs::testDumpPages
+Tests/Command/ErrorDumpCommandTest.php	ErrorDumpCommandTest::testDumpPagesOnlyForGivenStatusCodes	ported	crates/error-handler/tests/error_dump_command_test.rs::testDumpPagesOnlyForGivenStatusCodes
+Tests/Command/ErrorDumpCommandTest.php	ErrorDumpCommandTest::testForceRemovalPages	ported	crates/error-handler/tests/error_dump_command_test.rs::testForceRemovalPages
 Tests/DebugClassLoaderTest.php	DebugClassLoaderTest::testClassAlias	pending	
 Tests/DebugClassLoaderTest.php	DebugClassLoaderTest::testClassConstantReturnTypeDoesNotTriggerAutoloading	pending	
 Tests/DebugClassLoaderTest.php	DebugClassLoaderTest::testDeprecatedSuper	pending	
@@ -38,54 +38,54 @@ Tests/DebugClassLoaderTest.php	DebugClassLoaderTest::testVirtualUseWithAbstractC
 Tests/DebugClassLoaderTest.php	DebugClassLoaderTest::testVirtualUseWithInheritedInterface	pending	
 Tests/DebugClassLoaderTest.php	DebugClassLoaderTest::testVirtualUseWithMagicCall	pending	
 Tests/DebugClassLoaderTest.php	DebugClassLoaderTest::testVirtualUseWithMagicCallInterface	pending	
-Tests/Error/FatalErrorTest.php	FatalErrorTest::testGetErrorDoesNotKeepTheTrace	pending	
-Tests/Error/FatalErrorTest.php	FatalErrorTest::testGetTraceAsStringDoesNotTriggerWarning	pending	
-Tests/Error/FatalErrorTest.php	FatalErrorTest::testGetTraceWithoutTraceArgs	pending	
-Tests/ErrorEnhancer/ClassNotFoundErrorEnhancerTest.php	ClassNotFoundErrorEnhancerTest::testCannotRedeclareClass	pending	
-Tests/ErrorEnhancer/ClassNotFoundErrorEnhancerTest.php	ClassNotFoundErrorEnhancerTest::testEnhance	pending	
-Tests/ErrorEnhancer/ClassNotFoundErrorEnhancerTest.php	ClassNotFoundErrorEnhancerTest::testEnhanceWithFatalError	pending	
-Tests/ErrorEnhancer/UndefinedFunctionErrorEnhancerTest.php	UndefinedFunctionErrorEnhancerTest::testEnhance	pending	
-Tests/ErrorEnhancer/UndefinedMethodErrorEnhancerTest.php	UndefinedMethodErrorEnhancerTest::testEnhance	pending	
-Tests/ErrorHandlerTest.php	ErrorHandlerTest::testAssertQuietEval	pending	
-Tests/ErrorHandlerTest.php	ErrorHandlerTest::testBootstrappingLogger	pending	
-Tests/ErrorHandlerTest.php	ErrorHandlerTest::testCallErrorExceptionInfo	pending	
-Tests/ErrorHandlerTest.php	ErrorHandlerTest::testCallRestoreErrorHandler	pending	
-Tests/ErrorHandlerTest.php	ErrorHandlerTest::testConstruct	pending	
-Tests/ErrorHandlerTest.php	ErrorHandlerTest::testCustomExceptionHandler	pending	
-Tests/ErrorHandlerTest.php	ErrorHandlerTest::testDefaultLogger	pending	
-Tests/ErrorHandlerTest.php	ErrorHandlerTest::testErrorGetLast	pending	
-Tests/ErrorHandlerTest.php	ErrorHandlerTest::testErrorHandlerWhenLogging	pending	
-Tests/ErrorHandlerTest.php	ErrorHandlerTest::testFailureCall	pending	
-Tests/ErrorHandlerTest.php	ErrorHandlerTest::testHandleDeprecation	pending	
-Tests/ErrorHandlerTest.php	ErrorHandlerTest::testHandleError	pending	
-Tests/ErrorHandlerTest.php	ErrorHandlerTest::testHandleErrorException	pending	
-Tests/ErrorHandlerTest.php	ErrorHandlerTest::testHandleErrorWithAnonymousClass	pending	
-Tests/ErrorHandlerTest.php	ErrorHandlerTest::testHandleException	pending	
-Tests/ErrorHandlerTest.php	ErrorHandlerTest::testHandleExceptionDoesNotLogWhenACustomHandlerIsSet	pending	
-Tests/ErrorHandlerTest.php	ErrorHandlerTest::testHandleExceptionStopsWhenTheLoggerThrows	pending	
-Tests/ErrorHandlerTest.php	ErrorHandlerTest::testHandleFatalError	pending	
-Tests/ErrorHandlerTest.php	ErrorHandlerTest::testHandleFatalErrorCreatesMaxExecutionTimeError	pending	
-Tests/ErrorHandlerTest.php	ErrorHandlerTest::testHandleFatalErrorCreatesOutOfMemoryError	pending	
-Tests/ErrorHandlerTest.php	ErrorHandlerTest::testHandleFatalErrorCreatesOutOfMemoryErrorForOutOfMemoryMessage	pending	
-Tests/ErrorHandlerTest.php	ErrorHandlerTest::testHandleFatalErrorUsesBacktraceProvidedByPhp	pending	
-Tests/ErrorHandlerTest.php	ErrorHandlerTest::testHandleTriggerDeprecation	pending	
-Tests/ErrorHandlerTest.php	ErrorHandlerTest::testNotice	pending	
-Tests/ErrorHandlerTest.php	ErrorHandlerTest::testRegister	pending	
-Tests/ErrorHandlerTest.php	ErrorHandlerTest::testRegisterWithoutReplaceLeavesForeignHandlersInPlace	pending	
-Tests/ErrorHandlerTest.php	ErrorHandlerTest::testRegisterWithoutReplaceStillDecoratesTheExceptionHandler	pending	
-Tests/ErrorHandlerTest.php	ErrorHandlerTest::testRenderException	pending	
-Tests/ErrorHandlerTest.php	ErrorHandlerTest::testRenderExceptionDoesNotLogFatalErrors	pending	
-Tests/ErrorHandlerTest.php	ErrorHandlerTest::testRenderExceptionDoesNotLogOnceACustomHandlerRan	pending	
-Tests/ErrorHandlerTest.php	ErrorHandlerTest::testRenderExceptionDoesNotLogWhenACustomHandlerThrew	pending	
-Tests/ErrorHandlerTest.php	ErrorHandlerTest::testRenderExceptionDoesNotLogWhenALoggerIsSet	pending	
-Tests/ErrorHandlerTest.php	ErrorHandlerTest::testRenderExceptionDoesNotLogWhenErrorReportingExcludesErrors	pending	
-Tests/ErrorHandlerTest.php	ErrorHandlerTest::testRenderExceptionDoesNotLogWhenLogErrorsIsDisabled	pending	
-Tests/ErrorHandlerTest.php	ErrorHandlerTest::testRenderExceptionLogsTheParentOfAnonymousClasses	pending	
-Tests/ErrorHandlerTest.php	ErrorHandlerTest::testRenderExceptionRendersWhenToStringThrows	pending	
-Tests/ErrorHandlerTest.php	ErrorHandlerTest::testRenderExceptionWithMaxExecutionTimeError	pending	
-Tests/ErrorHandlerTest.php	ErrorHandlerTest::testRenderExceptionWithOutOfMemoryError	pending	
-Tests/ErrorHandlerTest.php	ErrorHandlerTest::testSettingLoggerWhenExceptionIsBuffered	pending	
-Tests/ErrorHandlerTest.php	ErrorHandlerTest::testSuccessCall	pending	
+Tests/Error/FatalErrorTest.php	FatalErrorTest::testGetErrorDoesNotKeepTheTrace	ported	crates/error-handler/tests/fatal_error_test.rs::testGetErrorDoesNotKeepTheTrace
+Tests/Error/FatalErrorTest.php	FatalErrorTest::testGetTraceAsStringDoesNotTriggerWarning	ported	crates/error-handler/tests/fatal_error_test.rs::testGetTraceAsStringDoesNotTriggerWarning
+Tests/Error/FatalErrorTest.php	FatalErrorTest::testGetTraceWithoutTraceArgs	ported	crates/error-handler/tests/fatal_error_test.rs::testGetTraceWithoutTraceArgs
+Tests/ErrorEnhancer/ClassNotFoundErrorEnhancerTest.php	ClassNotFoundErrorEnhancerTest::testCannotRedeclareClass	n/a: require_once of a PHP file; upstream runs it on case-insensitive file systems only	
+Tests/ErrorEnhancer/ClassNotFoundErrorEnhancerTest.php	ClassNotFoundErrorEnhancerTest::testEnhance	ported	crates/error-handler/tests/class_not_found_error_enhancer_test.rs::testEnhance
+Tests/ErrorEnhancer/ClassNotFoundErrorEnhancerTest.php	ClassNotFoundErrorEnhancerTest::testEnhanceWithFatalError	ported	crates/error-handler/tests/class_not_found_error_enhancer_test.rs::testEnhanceWithFatalError
+Tests/ErrorEnhancer/UndefinedFunctionErrorEnhancerTest.php	UndefinedFunctionErrorEnhancerTest::testEnhance	ported	crates/error-handler/tests/undefined_function_error_enhancer_test.rs::testEnhance
+Tests/ErrorEnhancer/UndefinedMethodErrorEnhancerTest.php	UndefinedMethodErrorEnhancerTest::testEnhance	ported	crates/error-handler/tests/undefined_method_error_enhancer_test.rs::testEnhance
+Tests/ErrorHandlerTest.php	ErrorHandlerTest::testAssertQuietEval	n/a: PHP's assert() and its zend.assertions settings	
+Tests/ErrorHandlerTest.php	ErrorHandlerTest::testBootstrappingLogger	ported	crates/error-handler/tests/error_handler_test.rs::testBootstrappingLogger
+Tests/ErrorHandlerTest.php	ErrorHandlerTest::testCallErrorExceptionInfo	n/a: the PHP stack frames of the \ErrorException (PLAN.md decision 23)	
+Tests/ErrorHandlerTest.php	ErrorHandlerTest::testCallRestoreErrorHandler	ported	crates/error-handler/tests/error_handler_test.rs::testCallRestoreErrorHandler
+Tests/ErrorHandlerTest.php	ErrorHandlerTest::testConstruct	ported	crates/error-handler/tests/error_handler_test.rs::testConstruct
+Tests/ErrorHandlerTest.php	ErrorHandlerTest::testCustomExceptionHandler	ported	crates/error-handler/tests/error_handler_test.rs::testCustomExceptionHandler
+Tests/ErrorHandlerTest.php	ErrorHandlerTest::testDefaultLogger	ported	crates/error-handler/tests/error_handler_test.rs::testDefaultLogger
+Tests/ErrorHandlerTest.php	ErrorHandlerTest::testErrorGetLast	ported	crates/error-handler/tests/error_handler_test.rs::testErrorGetLast
+Tests/ErrorHandlerTest.php	ErrorHandlerTest::testErrorHandlerWhenLogging	ported	crates/error-handler/tests/error_handler_test.rs::testErrorHandlerWhenLogging
+Tests/ErrorHandlerTest.php	ErrorHandlerTest::testFailureCall	ported	crates/error-handler/tests/error_handler_test.rs::testFailureCall
+Tests/ErrorHandlerTest.php	ErrorHandlerTest::testHandleDeprecation	ported	crates/error-handler/tests/error_handler_test.rs::testHandleDeprecation
+Tests/ErrorHandlerTest.php	ErrorHandlerTest::testHandleError	ported	crates/error-handler/tests/error_handler_test.rs::testHandleError
+Tests/ErrorHandlerTest.php	ErrorHandlerTest::testHandleErrorException	ported	crates/error-handler/tests/error_handler_test.rs::testHandleErrorException
+Tests/ErrorHandlerTest.php	ErrorHandlerTest::testHandleErrorWithAnonymousClass	ported	crates/error-handler/tests/error_handler_test.rs::testHandleErrorWithAnonymousClass
+Tests/ErrorHandlerTest.php	ErrorHandlerTest::testHandleException	ported	crates/error-handler/tests/error_handler_test.rs::testHandleException
+Tests/ErrorHandlerTest.php	ErrorHandlerTest::testHandleExceptionDoesNotLogWhenACustomHandlerIsSet	ported	crates/error-handler/tests/error_handler_test.rs::testHandleExceptionDoesNotLogWhenACustomHandlerIsSet
+Tests/ErrorHandlerTest.php	ErrorHandlerTest::testHandleExceptionStopsWhenTheLoggerThrows	ported	crates/error-handler/tests/error_handler_test.rs::testHandleExceptionStopsWhenTheLoggerThrows
+Tests/ErrorHandlerTest.php	ErrorHandlerTest::testHandleFatalError	ported	crates/error-handler/tests/error_handler_test.rs::testHandleFatalError
+Tests/ErrorHandlerTest.php	ErrorHandlerTest::testHandleFatalErrorCreatesMaxExecutionTimeError	ported	crates/error-handler/tests/error_handler_test.rs::testHandleFatalErrorCreatesMaxExecutionTimeError
+Tests/ErrorHandlerTest.php	ErrorHandlerTest::testHandleFatalErrorCreatesOutOfMemoryError	ported	crates/error-handler/tests/error_handler_test.rs::testHandleFatalErrorCreatesOutOfMemoryError
+Tests/ErrorHandlerTest.php	ErrorHandlerTest::testHandleFatalErrorCreatesOutOfMemoryErrorForOutOfMemoryMessage	ported	crates/error-handler/tests/error_handler_test.rs::testHandleFatalErrorCreatesOutOfMemoryErrorForOutOfMemoryMessage
+Tests/ErrorHandlerTest.php	ErrorHandlerTest::testHandleFatalErrorUsesBacktraceProvidedByPhp	ported	crates/error-handler/tests/error_handler_test.rs::testHandleFatalErrorUsesBacktraceProvidedByPhp
+Tests/ErrorHandlerTest.php	ErrorHandlerTest::testHandleTriggerDeprecation	n/a: the PHP stack frame of the trigger_deprecation() call (PLAN.md decision 23)	
+Tests/ErrorHandlerTest.php	ErrorHandlerTest::testNotice	n/a: an undefined variable in PHP code and the PHP stack frames of the \ErrorException (PLAN.md decision 23)	
+Tests/ErrorHandlerTest.php	ErrorHandlerTest::testRegister	ported	crates/error-handler/tests/error_handler_test.rs::testRegister
+Tests/ErrorHandlerTest.php	ErrorHandlerTest::testRegisterWithoutReplaceLeavesForeignHandlersInPlace	ported	crates/error-handler/tests/error_handler_test.rs::testRegisterWithoutReplaceLeavesForeignHandlersInPlace
+Tests/ErrorHandlerTest.php	ErrorHandlerTest::testRegisterWithoutReplaceStillDecoratesTheExceptionHandler	ported	crates/error-handler/tests/error_handler_test.rs::testRegisterWithoutReplaceStillDecoratesTheExceptionHandler
+Tests/ErrorHandlerTest.php	ErrorHandlerTest::testRenderException	ported	crates/error-handler/tests/error_handler_test.rs::testRenderException
+Tests/ErrorHandlerTest.php	ErrorHandlerTest::testRenderExceptionDoesNotLogFatalErrors	ported	crates/error-handler/tests/error_handler_test.rs::testRenderExceptionDoesNotLogFatalErrors
+Tests/ErrorHandlerTest.php	ErrorHandlerTest::testRenderExceptionDoesNotLogOnceACustomHandlerRan	ported	crates/error-handler/tests/error_handler_test.rs::testRenderExceptionDoesNotLogOnceACustomHandlerRan
+Tests/ErrorHandlerTest.php	ErrorHandlerTest::testRenderExceptionDoesNotLogWhenACustomHandlerThrew	ported	crates/error-handler/tests/error_handler_test.rs::testRenderExceptionDoesNotLogWhenACustomHandlerThrew
+Tests/ErrorHandlerTest.php	ErrorHandlerTest::testRenderExceptionDoesNotLogWhenALoggerIsSet	ported	crates/error-handler/tests/error_handler_test.rs::testRenderExceptionDoesNotLogWhenALoggerIsSet
+Tests/ErrorHandlerTest.php	ErrorHandlerTest::testRenderExceptionDoesNotLogWhenErrorReportingExcludesErrors	ported	crates/error-handler/tests/error_handler_test.rs::testRenderExceptionDoesNotLogWhenErrorReportingExcludesErrors
+Tests/ErrorHandlerTest.php	ErrorHandlerTest::testRenderExceptionDoesNotLogWhenLogErrorsIsDisabled	ported	crates/error-handler/tests/error_handler_test.rs::testRenderExceptionDoesNotLogWhenLogErrorsIsDisabled
+Tests/ErrorHandlerTest.php	ErrorHandlerTest::testRenderExceptionLogsTheParentOfAnonymousClasses	n/a: an exception of an anonymous PHP class defined at run time (PLAN.md decision 17)	
+Tests/ErrorHandlerTest.php	ErrorHandlerTest::testRenderExceptionRendersWhenToStringThrows	n/a: a PHP exception class overriding __toString() at run time (PLAN.md decision 17)	
+Tests/ErrorHandlerTest.php	ErrorHandlerTest::testRenderExceptionWithMaxExecutionTimeError	ported	crates/error-handler/tests/error_handler_test.rs::testRenderExceptionWithMaxExecutionTimeError
+Tests/ErrorHandlerTest.php	ErrorHandlerTest::testRenderExceptionWithOutOfMemoryError	ported	crates/error-handler/tests/error_handler_test.rs::testRenderExceptionWithOutOfMemoryError
+Tests/ErrorHandlerTest.php	ErrorHandlerTest::testSettingLoggerWhenExceptionIsBuffered	ported	crates/error-handler/tests/error_handler_test.rs::testSettingLoggerWhenExceptionIsBuffered
+Tests/ErrorHandlerTest.php	ErrorHandlerTest::testSuccessCall	ported	crates/error-handler/tests/error_handler_test.rs::testSuccessCall
 Tests/ErrorRenderer/FileLinkFormatterTest.php	FileLinkFormatterTest::testAfterUnserialize	n/a: PHP serialize()/unserialize() of the object is not ported	
 Tests/ErrorRenderer/FileLinkFormatterTest.php	FileLinkFormatterTest::testIdeFileLinkFormat	ported	crates/error-handler/tests/file_link_formatter_test.rs::testIdeFileLinkFormat
 Tests/ErrorRenderer/FileLinkFormatterTest.php	FileLinkFormatterTest::testIdeFileLinkFormatWithPathMappingParameters	ported	crates/error-handler/tests/file_link_formatter_test.rs::testIdeFileLinkFormatWithPathMappingParameters
