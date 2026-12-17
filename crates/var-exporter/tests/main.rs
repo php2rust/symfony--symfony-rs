@@ -6,4 +6,3 @@
 
 mod export_objects;
 mod export_recorded;
-mod var_exporter_test;

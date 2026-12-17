@@ -31,16 +31,16 @@ type TestResult = Result<(), Box<dyn std::error::Error>>;
 const FIXTURES: &str = "Symfony\\Component\\VarExporter\\Tests\\Fixtures\\";
 const TESTS: &str = "Symfony\\Component\\VarExporter\\Tests\\";
 
-fn fixture(name: &str) -> String {
+pub(crate) fn fixture(name: &str) -> String {
     format!("{FIXTURES}{name}")
 }
 
-fn tests(name: &str) -> String {
+pub(crate) fn tests(name: &str) -> String {
     format!("{TESTS}{name}")
 }
 
 /// `Tests/Fixtures/MyWakeup.php`.
-static MY_WAKEUP: LazyLock<Arc<UserClass>> = LazyLock::new(|| {
+pub(crate) static MY_WAKEUP: LazyLock<Arc<UserClass>> = LazyLock::new(|| {
     let mut class = UserClass::new(&fixture("MyWakeup"))
         .public("sub", Value::Null)
         .public("bis", Value::Null)
@@ -60,7 +60,7 @@ static MY_WAKEUP: LazyLock<Arc<UserClass>> = LazyLock::new(|| {
 });
 
 /// `Tests/Fixtures/GoodNight.php`.
-static GOOD_NIGHT: LazyLock<Arc<UserClass>> = LazyLock::new(|| {
+pub(crate) static GOOD_NIGHT: LazyLock<Arc<UserClass>> = LazyLock::new(|| {
     let name = fixture("GoodNight");
     let mut class = UserClass::new(&name)
         .public("good", Value::Null)
@@ -78,7 +78,7 @@ static GOOD_NIGHT: LazyLock<Arc<UserClass>> = LazyLock::new(|| {
 });
 
 /// `Tests/Fixtures/FooReadonly.php`.
-static FOO_READONLY: LazyLock<Arc<UserClass>> = LazyLock::new(|| {
+pub(crate) static FOO_READONLY: LazyLock<Arc<UserClass>> = LazyLock::new(|| {
     Arc::new(
         UserClass::new(&fixture("FooReadonly"))
             .public_readonly("name")

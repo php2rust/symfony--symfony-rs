@@ -12,7 +12,7 @@
 use std::sync::{Arc, PoisonError, RwLock};
 
 use php_value::value::{Object, Thrown, new_object};
-use php_value::{Key, PhpArray, PhpObject, Value};
+use php_value::{Key, PhpArray, PhpObject, PhpString, Value};
 use symfony_var_exporter::Error;
 use symfony_var_exporter::deep_clone::{self, MutableClass, Property, State};
 
@@ -26,6 +26,10 @@ pub enum Visibility {
 
 /// A declared property.
 #[derive(Debug, Clone)]
+#[expect(
+    clippy::struct_excessive_bools,
+    reason = "PHP's readonly and private(set) modifiers"
+)]
 pub struct Declared {
     pub class: String,
     pub name: String,
@@ -33,6 +37,9 @@ pub struct Declared {
     pub readonly: bool,
     /// `None` for a typed property without a default (uninitialized).
     pub default: Option<Value>,
+    /// `public private(set)`: written in the class's scope, as a
+    /// `readonly` one.
+    pub private_set: bool,
 }
 
 /// A method of a fixture class, written in Rust.
@@ -44,6 +51,10 @@ pub type Sleep = Arc<dyn Fn(&UserObject) -> Vec<String> + Send + Sync>;
 pub type Serialize = Arc<dyn Fn(&UserObject) -> PhpArray + Send + Sync>;
 /// `__unserialize($data)`.
 pub type UnserializeMethod = Arc<dyn Fn(&UserObject, &PhpArray) + Send + Sync>;
+/// `Serializable::serialize()`.
+pub type SerializableMethod = Arc<dyn Fn(&UserObject) -> PhpString + Send + Sync>;
+/// `Serializable::unserialize($data)`.
+pub type UnserializableMethod = Arc<dyn Fn(&UserObject, &[u8]) + Send + Sync>;
 
 /// A class declared by a test.
 #[derive(Clone)]
@@ -57,6 +68,8 @@ pub struct UserClass {
     pub wakeup: Option<Method>,
     pub serialize: Option<Serialize>,
     pub unserialize: Option<UnserializeMethod>,
+    /// For a class that implements `\Serializable`.
+    pub serializable: Option<(SerializableMethod, UnserializableMethod)>,
 }
 
 impl std::fmt::Debug for UserClass {
@@ -75,6 +88,7 @@ impl UserClass {
             wakeup: None,
             serialize: None,
             unserialize: None,
+            serializable: None,
         }
     }
 
@@ -102,6 +116,7 @@ impl UserClass {
             visibility,
             readonly,
             default,
+            private_set: false,
         };
         let own = self
             .properties
@@ -116,6 +131,20 @@ impl UserClass {
     #[must_use]
     pub fn public(self, name: &str, default: Value) -> Self {
         self.property(name, Visibility::Public, false, Some(default))
+    }
+
+    /// `public private(set) <type> $name` (uninitialized until set).
+    #[must_use]
+    pub fn public_private_set(mut self, name: &str) -> Self {
+        self = self.property(name, Visibility::Public, false, None);
+        if let Some(declared) = self
+            .properties
+            .iter_mut()
+            .find(|p| p.class == self.name && p.name == name)
+        {
+            declared.private_set = true;
+        }
+        self
     }
 
     /// `public readonly <type> $name` (uninitialized until set).
@@ -142,7 +171,8 @@ impl UserClass {
     /// The scope a payload gives the property: the declaring class, or
     /// `stdClass` for a public one that is not `readonly`.
     fn scope_of(declared: &Declared) -> String {
-        if declared.visibility == Visibility::Public && !declared.readonly {
+        if declared.visibility == Visibility::Public && !declared.readonly && !declared.private_set
+        {
             "stdClass".to_owned()
         } else {
             declared.class.clone()
@@ -183,6 +213,17 @@ impl UserClass {
                 Ok(())
             }) as deep_clone::Unserialize
         });
+        if let Some((_, unserialize)) = self.serializable.clone() {
+            let class = Arc::clone(self);
+            deep_clone::register_serializable_class(
+                &self.name,
+                Arc::new(move |payload: &[u8]| {
+                    let object = class.instantiate();
+                    unserialize(&object, payload);
+                    Ok(new_object(object))
+                }),
+            );
+        }
         deep_clone::register_mutable_class(
             &self.name,
             MutableClass {
@@ -241,6 +282,11 @@ impl UserObject {
                 }
             }
         }
+    }
+
+    /// `$this->name` as code of the class `scope` reads it.
+    pub fn get_in(&self, scope: &str, name: &str) -> Option<Value> {
+        self.read(scope, name)
     }
 
     fn read(&self, scope: &str, name: &str) -> Option<Value> {
@@ -321,10 +367,26 @@ impl UserObject {
             if class.unserialize.is_some() {
                 return State::Unserialize(data);
             }
+            // The keys name the properties that unserialize() writes
+            let data = data
+                .iter()
+                .map(|(key, value)| {
+                    let name = String::from_utf8_lossy(&key.bytes()).into_owned();
+                    let mangled = class
+                        .properties
+                        .iter()
+                        .find(|p| p.name == name)
+                        .map_or(name, Self::mangled);
+                    (Key::from(mangled.as_str()), value.clone())
+                })
+                .collect::<PhpArray>();
             return State::Properties {
                 properties: self.by_scope(&data),
                 wakeup: class.wakeup.is_some(),
             };
+        }
+        if class.unserialize.is_some() {
+            return State::Unserialize(self.properties());
         }
         let array = match &class.sleep {
             Some(sleep) => {
@@ -443,6 +505,11 @@ impl PhpObject for UserObject {
             Some(d) if d.visibility != Visibility::Public => None,
             _ => self.read("stdClass", &name),
         }
+    }
+
+    fn serializable(&self) -> Option<PhpString> {
+        let (serialize, _) = self.class.serializable.as_ref()?;
+        Some(serialize(self))
     }
 
     fn instance_of(&self, class: &str) -> bool {
