@@ -5720,6 +5720,10 @@ crates/sinch-notifier/src/sinch_transport.rs	symfony/sinch-notifier	SinchTranspo
 crates/sinch-notifier/src/sinch_transport_factory.rs	symfony/sinch-notifier	SinchTransportFactory.php	a2e64e6f605963e46ba1d12d893df7a3bb2889c1
 crates/sinch-notifier/tests/sinch_transport_factory_test.rs	symfony/sinch-notifier	Tests/SinchTransportFactoryTest.php	a2e64e6f605963e46ba1d12d893df7a3bb2889c1
 crates/sinch-notifier/tests/sinch_transport_test.rs	symfony/sinch-notifier	Tests/SinchTransportTest.php	a2e64e6f605963e46ba1d12d893df7a3bb2889c1
+crates/sipgate-notifier/src/sipgate_transport.rs	symfony/sipgate-notifier	SipgateTransport.php	ac2bbd1b0f7cb2e25568ebe82a0f0218b66f916e
+crates/sipgate-notifier/src/sipgate_transport_factory.rs	symfony/sipgate-notifier	SipgateTransportFactory.php	ac2bbd1b0f7cb2e25568ebe82a0f0218b66f916e
+crates/sipgate-notifier/tests/sipgate_transport_factory_test.rs	symfony/sipgate-notifier	Tests/SipgateTransportFactoryTest.php	ac2bbd1b0f7cb2e25568ebe82a0f0218b66f916e
+crates/sipgate-notifier/tests/sipgate_transport_test.rs	symfony/sipgate-notifier	Tests/SipgateTransportTest.php	ac2bbd1b0f7cb2e25568ebe82a0f0218b66f916e
 crates/stopwatch/src/section.rs	symfony/stopwatch	Section.php	21c07b026905d596e8379caeb115d87aa479499d
 crates/stopwatch/src/stopwatch.rs	symfony/stopwatch	Stopwatch.php	21c07b026905d596e8379caeb115d87aa479499d
 crates/stopwatch/src/stopwatch_event.rs	symfony/stopwatch	StopwatchEvent.php	21c07b026905d596e8379caeb115d87aa479499d
