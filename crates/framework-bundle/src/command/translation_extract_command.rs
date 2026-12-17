@@ -3,8 +3,8 @@
 //! the default) templates and code, merges them with its translation files
 //! and shows them (`--dump-messages`) or writes the files (`--force`).
 //!
-//! `moveMessagesToIntlDomainsIfPossible()` moves nothing, as in PHP without
-//! the intl extension: this port has no ICU `MessageFormatter`. PHP's
+//! `moveMessagesToIntlDomainsIfPossible()` runs as in PHP with the intl
+//! extension (php2rust-intl-format's `MessageFormatter`). PHP's
 //! `sort()` of the listed ids compares two numeric strings as numbers and
 //! other strings byte by byte.
 //!
@@ -30,6 +30,7 @@ use symfony_console::output::output::OutputInterface;
 use symfony_console::style::symfony_style::SymfonyStyle;
 use symfony_translation::catalogue::{AbstractOperation, Batch, MergeOperation, TargetOperation};
 use symfony_translation::extractor::ExtractorInterface;
+use symfony_translation::formatter::MESSAGE_FORMATTER_EXISTS;
 use symfony_translation::reader::TranslationReaderInterface;
 use symfony_translation::writer::TranslationWriterInterface;
 use symfony_translation::{INTL_DOMAIN_SUFFIX, MessageCatalogue};
@@ -576,7 +577,7 @@ impl CommandHandler for TranslationExtractCommand {
 
         operation
             .operation()
-            .move_messages_to_intl_domains_if_possible(Batch::New, false)
+            .move_messages_to_intl_domains_if_possible(Batch::New, MESSAGE_FORMATTER_EXISTS)
             .map_err(|e| translation_error(&e))?;
 
         let sort = input.get_option("sort")?;

@@ -1,8 +1,6 @@
 //! TranslatorCacheTest.php at symfony/translation v8.1.5. Names and
 //! assertions are PHPUnit's.
 //!
-//! `testThatACacheIsUsed` formats an `+intl-icu` message: PHPUnit skips it
-//! without `\MessageFormatter`, which this port does not have (pending).
 //! The test resource classes are registered with the cache factory, as
 //! PHP's autoloader would find them when the meta file is read.
 //!
@@ -12,6 +10,7 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
 use php_value::{PhpArray, Value};
+use rstest::rstest;
 use symfony_config::config_cache::ResourceClasses;
 use symfony_config::config_cache_factory::ConfigCacheFactory;
 use symfony_config::resource::{ResourceInterface, SelfCheckingResourceInterface};
@@ -119,6 +118,58 @@ fn trans(t: &Translator, id: &str) -> String {
 
 fn array(pairs: &[(&str, &str)]) -> Value {
     Value::Array(messages(pairs))
+}
+
+fn trans_in(t: &Translator, id: &str, domain: &str) -> String {
+    t.trans_message(Some(id.as_bytes()), &PhpArray::new(), Some(domain), None)
+        .expect("trans")
+        .to_string_lossy()
+        .into_owned()
+}
+
+#[rstest]
+#[case::data_set_0(true)]
+#[case::data_set_1(false)]
+fn testThatACacheIsUsed(#[case] debug: bool) {
+    let _l = DefaultLocale::en();
+    let dir = TmpDir::new("sf_translation");
+    let (locale, format, msgid) = ("any_locale", "some_format", "test");
+    let intl = format!("{msgid}+intl");
+
+    // Prime the cache
+    let t = translator(locale, &dir, debug);
+    t.add_loader(format, Arc::new(ArrayLoader));
+    t.add_resource(format, array(&[(msgid, "OK")]), locale, None)
+        .expect("resource");
+    t.add_resource(
+        format,
+        array(&[(&intl, "OK")]),
+        locale,
+        Some("messages+intl-icu"),
+    )
+    .expect("resource");
+    trans(&t, msgid);
+    trans_in(&t, &intl, "messages+intl-icu");
+
+    // Try again and see we get a valid result whilst no loader can be used
+    let t = translator(locale, &dir, debug);
+    t.add_loader(format, Arc::new(FailingLoader));
+    t.add_resource(format, array(&[(msgid, "OK")]), locale, None)
+        .expect("resource");
+    t.add_resource(
+        format,
+        array(&[(&intl, "OK")]),
+        locale,
+        Some("messages+intl-icu"),
+    )
+    .expect("resource");
+    assert_eq!(
+        trans(&t, msgid),
+        "OK",
+        "-> caching does not work in {}",
+        if debug { "debug" } else { "production" }
+    );
+    assert_eq!(trans_in(&t, &intl, "messages+intl-icu"), "OK");
 }
 
 #[test]
