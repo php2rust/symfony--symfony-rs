@@ -4346,7 +4346,7 @@ dependencies = [
 [[package]]
 name = "seld-jsonlint"
 version = "0.1.0"
-source = "git+https://github.com/php2rust/seld--jsonlint-rs?rev=588fcec71f0326521537d05539ec3278a0d03962#588fcec71f0326521537d05539ec3278a0d03962"
+source = "git+https://github.com/php2rust/seld--jsonlint-rs?rev=c6a48a7f1002251d1ebd935ea007a26acd1a5552#c6a48a7f1002251d1ebd935ea007a26acd1a5552"
 dependencies = [
  "php2rust-value",
 ]
@@ -5180,6 +5180,7 @@ dependencies = [
  "psr-http-factory",
  "psr-http-message",
  "psr-log 0.1.0 (git+https://github.com/php2rust/php-fig--log-rs?rev=c57d971657cf942ac05d0a09cc379371640c5c9c)",
+ "rstest",
  "rustls",
  "rustls-native-certs",
  "serde_json",

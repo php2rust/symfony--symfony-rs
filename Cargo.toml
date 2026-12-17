@@ -149,7 +149,7 @@ predis = { git = "https://github.com/php2rust/predis--predis-rs", rev = "b9b9322
 opis-json-schema = { git = "https://github.com/php2rust/opis--json-schema-rs", rev = "fe0414d467cfc114929c9a7711f0eebd819312ab" }
 # seld/jsonlint (php2rust/seld--jsonlint-rs; library name `json_lint`), for
 # the serializer's `json_decode_detailed_errors` option.
-seld-jsonlint = { git = "https://github.com/php2rust/seld--jsonlint-rs", rev = "588fcec71f0326521537d05539ec3278a0d03962" }
+seld-jsonlint = { git = "https://github.com/php2rust/seld--jsonlint-rs", rev = "c6a48a7f1002251d1ebd935ea007a26acd1a5552" }
 # league/html-to-markdown (symfony/mime LeagueHtmlToMarkdownConverter).
 php2rust-html-to-markdown = { git = "https://github.com/php2rust/thephpleague--html-to-markdown-rs", rev = "6483cab5e7d5cfd88be4d0e07c28ad074517b309" }
 # phpstan/phpdoc-parser (php2rust/phpstan--phpdoc-parser-rs; library name
