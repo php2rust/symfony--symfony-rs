@@ -5781,6 +5781,10 @@ crates/smsbox-notifier/tests/smsbox_options_test.rs	symfony/smsbox-notifier	Test
 crates/smsbox-notifier/tests/smsbox_transport_factory_test.rs	symfony/smsbox-notifier	Tests/SmsboxTransportFactoryTest.php	94c87bad417a2879ec8bd81c977f32c93e6dd149
 crates/smsbox-notifier/tests/smsbox_transport_test.rs	symfony/smsbox-notifier	Tests/SmsboxTransportTest.php	94c87bad417a2879ec8bd81c977f32c93e6dd149
 crates/smsbox-notifier/tests/webhook/smsbox_request_parser_test.rs	symfony/smsbox-notifier	Tests/Webhook/SmsboxRequestParserTest.php	94c87bad417a2879ec8bd81c977f32c93e6dd149
+crates/smsc-notifier/src/smsc_transport.rs	symfony/smsc-notifier	SmscTransport.php	68a887316d839785563b44153138b3e7125e6646
+crates/smsc-notifier/src/smsc_transport_factory.rs	symfony/smsc-notifier	SmscTransportFactory.php	68a887316d839785563b44153138b3e7125e6646
+crates/smsc-notifier/tests/smsc_transport_factory_test.rs	symfony/smsc-notifier	Tests/SmscTransportFactoryTest.php	68a887316d839785563b44153138b3e7125e6646
+crates/smsc-notifier/tests/smsc_transport_test.rs	symfony/smsc-notifier	Tests/SmscTransportTest.php	68a887316d839785563b44153138b3e7125e6646
 crates/stopwatch/src/section.rs	symfony/stopwatch	Section.php	21c07b026905d596e8379caeb115d87aa479499d
 crates/stopwatch/src/stopwatch.rs	symfony/stopwatch	Stopwatch.php	21c07b026905d596e8379caeb115d87aa479499d
 crates/stopwatch/src/stopwatch_event.rs	symfony/stopwatch	StopwatchEvent.php	21c07b026905d596e8379caeb115d87aa479499d

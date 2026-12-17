@@ -1,0 +1,12 @@
+# symfony/smsc-notifier at 68a887316d839785563b44153138b3e7125e6646: upstream test	method	status	rust test
+Tests/SmscTransportFactoryTest.php	SmscTransportFactoryTest::testCreate	ported	crates/smsc-notifier/tests/smsc_transport_factory_test.rs::testCreate
+Tests/SmscTransportFactoryTest.php	SmscTransportFactoryTest::testMissingRequiredOptionException	ported	crates/smsc-notifier/tests/smsc_transport_factory_test.rs::testMissingRequiredOptionException
+Tests/SmscTransportFactoryTest.php	SmscTransportFactoryTest::testSupports	ported	crates/smsc-notifier/tests/smsc_transport_factory_test.rs::testSupports
+Tests/SmscTransportFactoryTest.php	SmscTransportFactoryTest::testUnsupportedSchemeException	ported	crates/smsc-notifier/tests/smsc_transport_factory_test.rs::testUnsupportedSchemeException
+Tests/SmscTransportTest.php	SmscTransportTest::testCanSetCustomHost	ported	crates/smsc-notifier/tests/smsc_transport_test.rs::testCanSetCustomHost
+Tests/SmscTransportTest.php	SmscTransportTest::testCanSetCustomHostAndPort	ported	crates/smsc-notifier/tests/smsc_transport_test.rs::testCanSetCustomHostAndPort
+Tests/SmscTransportTest.php	SmscTransportTest::testCanSetCustomPort	ported	crates/smsc-notifier/tests/smsc_transport_test.rs::testCanSetCustomPort
+Tests/SmscTransportTest.php	SmscTransportTest::testSupportedMessages	ported	crates/smsc-notifier/tests/smsc_transport_test.rs::testSupportedMessages
+Tests/SmscTransportTest.php	SmscTransportTest::testToString	ported	crates/smsc-notifier/tests/smsc_transport_test.rs::testToString
+Tests/SmscTransportTest.php	SmscTransportTest::testUnsupportedMessages	ported	crates/smsc-notifier/tests/smsc_transport_test.rs::testUnsupportedMessages
+Tests/SmscTransportTest.php	SmscTransportTest::testUnsupportedMessagesTrowUnsupportedMessageTypeExceptionWhenSend	ported	crates/smsc-notifier/tests/smsc_transport_test.rs::testUnsupportedMessagesTrowUnsupportedMessageTypeExceptionWhenSend
