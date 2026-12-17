@@ -11,11 +11,18 @@ autotests = false
 name = "integration"
 path = "tests/main.rs"
 
+# AbstractCloner::addDefaultCasters() changes the process's casters.
+[[test]]
+name = "default_casters"
+path = "tests/default_casters.rs"
+
 [dependencies]
 # The values cloned, objects and their reflection.
 php-value = { workspace = true }
 # DateCaster: the date classes, DatePeriod and their arithmetic.
 php-date = { workspace = true }
+# ClassStub: the anonymous class names of an identifier.
+php-pcre = { workspace = true }
 
 [dev-dependencies]
 # The recorded dumps (tests/data/*.json).
@@ -24,6 +31,10 @@ php2rust-test-support = { workspace = true }
 rstest = "0.26.1"
 # \SplFileInfo and \SplFileObject (SplCasterTest).
 symfony-finder = { path = "../finder" }
+# FlattenException and SilencedErrorContext (ExceptionCasterTest).
+symfony-error-handler = { path = "../error-handler" }
+# Uuid and Ulid objects (SymfonyCasterTest).
+symfony-uid = { path = "../uid" }
 
 [lints]
 workspace = true

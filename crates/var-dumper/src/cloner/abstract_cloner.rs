@@ -3,11 +3,12 @@
 //! a dump shows.
 //!
 //! The default casters are the ones whose caster classes are ported:
-//! `Caster::castPhpIncompleteClass()`, `StubCaster`'s and the
-//! `ExceptionCaster` ones for traces, frames, `FlattenException` and
-//! `SilencedErrorContext`. The other default casters (dates, reflection,
-//! SPL, resources, ...) are not ported yet. PHP's error handler around a clone and the garbage
-//! collector switch have no counterpart.
+//! `Caster::castPhpIncompleteClass()`, `StubCaster`'s, `ExceptionCaster`'s
+//! (exceptions, traces, frames, `FlattenException`,
+//! `SilencedErrorContext`), `ReflectionCaster`'s, `DateCaster`'s and
+//! `SplCaster`'s, `SymfonyCaster`'s uid casters, and the resource casters; the extension casters are
+//! not. PHP's error handler around a clone and the garbage collector
+//! switch have no counterpart.
 //!
 //! Upstream: symfony/var-dumper Cloner/AbstractCloner.php
 
@@ -21,6 +22,7 @@ use super::stub::{Stub, StubObject};
 use crate::caster::caster::Caster;
 use crate::caster::{
     date_caster, exception_caster, reflection_caster, resource_caster, spl_caster, stub_caster,
+    symfony_caster,
 };
 use crate::exception::throwing_caster_exception;
 use crate::reflection;
@@ -60,6 +62,10 @@ const STUB_CASTER_CUT_INTERNALS: [&str; 11] = [
     "Mockery\\MockInterface",
 ];
 
+#[expect(
+    clippy::too_many_lines,
+    reason = "one table, as $defaultCasters is upstream"
+)]
 fn initial_default_casters() -> Vec<(String, CasterFn)> {
     let mut casters: Vec<(String, CasterFn)> = vec![
         (
@@ -105,14 +111,64 @@ fn initial_default_casters() -> Vec<(String, CasterFn)> {
             caster(|_, a, _, nested, _| Ok(exception_caster::cast_flatten_exception(a, nested))),
         ),
         (
+            "ErrorException".to_owned(),
+            caster(|_, a, _, _, _| Ok(exception_caster::cast_error_exception(a))),
+        ),
+        (
+            "Exception".to_owned(),
+            caster(|_, a, stub, _, filter| Ok(exception_caster::cast_exception(a, stub, filter))),
+        ),
+        (
+            "Error".to_owned(),
+            caster(|_, a, stub, _, filter| Ok(exception_caster::cast_error(a, stub, filter))),
+        ),
+        (
             exception_caster::SILENCED_ERROR_CONTEXT.to_owned(),
             caster(|_, a, _, _, _| Ok(exception_caster::cast_silenced_error_context(a))),
+        ),
+    ]);
+    casters.extend([
+        (
+            "Symfony\\Component\\Uid\\Ulid".to_owned(),
+            caster(|c, a, _, _, _| symfony_caster::cast_ulid(c, a)),
+        ),
+        (
+            "Symfony\\Component\\Uid\\Uuid".to_owned(),
+            caster(|c, a, _, _, _| symfony_caster::cast_uuid(c, a)),
         ),
     ]);
     casters.push((
         "Closure".to_owned(),
         caster(|c, a, stub, _, filter| Ok(reflection_caster::cast_closure(c, a, stub, filter))),
     ));
+    casters.extend(
+        [
+            ("ReflectionType", caster(reflection_caster::cast_type)),
+            (
+                "ReflectionAttribute",
+                caster(reflection_caster::cast_attribute),
+            ),
+            ("ReflectionClass", caster(reflection_caster::cast_class)),
+            (
+                "ReflectionClassConstant",
+                caster(reflection_caster::cast_class_constant),
+            ),
+            (
+                "ReflectionFunctionAbstract",
+                caster(reflection_caster::cast_function_abstract),
+            ),
+            ("ReflectionMethod", caster(reflection_caster::cast_method)),
+            (
+                "ReflectionParameter",
+                caster(reflection_caster::cast_parameter),
+            ),
+            (
+                "ReflectionProperty",
+                caster(reflection_caster::cast_property),
+            ),
+        ]
+        .map(|(class, c)| (class.to_owned(), c)),
+    );
     casters.extend(
         [
             ("ArrayObject", caster(spl_caster::cast_spl_array)),

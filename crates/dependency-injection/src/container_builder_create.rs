@@ -72,7 +72,7 @@ impl ContainerBuilder {
         if id.is_none()
             && let Some(service) = inline_services.get(&inline_key)
         {
-            return Ok(service.clone());
+            return Ok(service);
         }
         let shown = id.unwrap_or("");
         if definition.is_child() {
@@ -159,15 +159,16 @@ impl ContainerBuilder {
                 let real_id = id.map(str::to_owned);
                 let initializer = move || {
                     let builder = lazy::upgrade(&shared)?;
-                    let mut builder = lazy::lock(&builder)?;
-                    let mut inline = InlineServices::new();
-                    builder.create_service_or_proxy(
-                        &real,
-                        &mut inline,
-                        true,
-                        real_id.as_deref(),
-                        false,
-                    )
+                    lazy::with_locked(&builder, |builder| {
+                        let mut inline = InlineServices::new();
+                        builder.create_service_or_proxy(
+                            &real,
+                            &mut inline,
+                            true,
+                            real_id.as_deref(),
+                            false,
+                        )
+                    })
                 };
                 // the `interface` of each `proxy` tag: a proxy of those
                 let interfaces: Vec<String> = definition
@@ -277,18 +278,22 @@ impl ContainerBuilder {
                 {
                     self.get_reset_map().into_value()
                 }
-                Some(factory) => creator.create_with_factory(
-                    shown,
-                    factory,
-                    &arguments,
-                    definition.is_deprecated(),
-                )?,
-                None => creator.create_instance(
-                    shown,
-                    &text(&class),
-                    &arguments,
-                    definition.is_deprecated(),
-                )?,
+                Some(factory) => self.parked(|| {
+                    creator.create_with_factory(
+                        shown,
+                        factory,
+                        &arguments,
+                        definition.is_deprecated(),
+                    )
+                })?,
+                None => self.parked(|| {
+                    creator.create_instance(
+                        shown,
+                        &text(&class),
+                        &arguments,
+                        definition.is_deprecated(),
+                    )
+                })?,
             }
         };
 
@@ -392,8 +397,8 @@ impl ContainerBuilder {
                     service.debug_type()
                 )));
             }
-            self.creator()
-                .call_callable(&callable, &PhpArray::list([service.clone()]))?;
+            let creator = self.creator();
+            self.parked(|| creator.call_callable(&callable, &PhpArray::list([service.clone()])))?;
         }
 
         let reset_tags = definition.tag("container.tracked_for_reset");
@@ -448,7 +453,7 @@ impl ContainerBuilder {
             _ => Vec::new(),
         };
         let method = call.get(&Key::Int(0)).map_or_default(text);
-        let result = call_method(&service, &method, &arguments)?;
+        let result = self.parked(|| call_method(&service, &method, &arguments))?;
 
         Ok(if call.get(&Key::Int(2)).is_some_and(Value::is_truthy) {
             result

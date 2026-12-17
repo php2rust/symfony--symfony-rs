@@ -1,6 +1,7 @@
 //! A symfony/uid object as a PHP value ([`UidValue`]): its class,
-//! `protected $uid`, the string conversions, `jsonSerialize()` and the
-//! `to*()` methods, for the value resolvers that give uids (console's and
+//! `protected $uid`, the string conversions, `jsonSerialize()`, the
+//! `to*()` methods and `getDateTime()` of a time-based uid (var-dumper's
+//! `SymfonyCaster`), for the value resolvers that give uids (console's and
 //! http-kernel's `UidValueResolver`).
 //!
 //! Upstream: none
@@ -49,6 +50,17 @@ impl UidValue {
     }
 }
 
+impl UidValue {
+    /// `getDateTime()` of a `TimeBasedUidInterface` uid; `None` for
+    /// another class (which has no such method).
+    fn date_time(&self) -> Option<crate::exception::Result<php_date::DateTimeImmutable>> {
+        match &self.uid {
+            Uid::Uuid(uuid) => uuid.get_date_time(),
+            Uid::Ulid(ulid) => Some(ulid.get_date_time()),
+        }
+    }
+}
+
 impl PhpObject for UidValue {
     fn class(&self) -> &str {
         self.uid.as_abstract().class()
@@ -80,7 +92,7 @@ impl PhpObject for UidValue {
     }
 
     fn methods(&self) -> Vec<String> {
-        [
+        let mut methods = [
             "toBinary",
             "toBase58",
             "toBase32",
@@ -93,7 +105,11 @@ impl PhpObject for UidValue {
             "jsonSerialize",
         ]
         .map(str::to_owned)
-        .to_vec()
+        .to_vec();
+        if self.date_time().is_some() {
+            methods.push("getDateTime".to_owned());
+        }
+        methods
     }
 
     fn call_method(&self, name: &str, _arguments: &[Value]) -> Option<Result<Value, Thrown>> {
@@ -105,6 +121,12 @@ impl PhpObject for UidValue {
             "torfc4122" | "torfc9562" => Value::from(uid.to_rfc4122()),
             "tohex" => Value::from(uid.to_hex()),
             "hash" | "tostring" | "__tostring" | "jsonserialize" => Value::from(uid.to_string()),
+            "getdatetime" => {
+                return self.date_time().map(|date| {
+                    date.map(Value::new_object)
+                        .map_err(|e| Thrown::new(e.class().name(), e.message(), 0))
+                });
+            }
             _ => return None,
         };
         Some(Ok(value))

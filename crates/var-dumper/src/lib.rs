@@ -12,8 +12,10 @@ pub mod caster;
 pub mod cloner;
 pub mod dumper;
 pub mod exception;
+pub mod exception_object;
 pub mod functions;
 pub mod reflection;
+pub mod reflection_objects;
 pub mod test;
 pub mod var_dumper;
 
