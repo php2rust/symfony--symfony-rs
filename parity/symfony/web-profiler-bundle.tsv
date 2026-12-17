@@ -82,9 +82,9 @@ Tests/Profiler/CodeExtensionTest.php	CodeExtensionTest::testMethodAbbreviationIn
 Tests/Profiler/TemplateManagerTest.php	TemplateManagerTest::testGetNameOfInvalidTemplate	ported	crates/web-profiler-bundle/tests/template_manager_test.rs::testGetNameOfInvalidTemplate
 Tests/Profiler/TemplateManagerTest.php	TemplateManagerTest::testGetNameValidTemplate	ported	crates/web-profiler-bundle/tests/template_manager_test.rs::testGetNameValidTemplate
 Tests/Resources/IconTest.php	IconTest::testIconFileContents	ported	crates/web-profiler-bundle/tests/icon_test.rs::testIconFileContents
-Tests/Resources/MailerPanelTest.php	MailerPanelTest::testPanelRendersTheAttachmentAndTheRawMessage	pending	
-Tests/Resources/MailerPanelTest.php	MailerPanelTest::testPanelRendersWhenTheAttachedFileIsDeleted	pending	
-Tests/Resources/MailerPanelTest.php	MailerPanelTest::testPanelRendersWhenTheFileOfANonEmailMessageIsDeleted	pending	
+Tests/Resources/MailerPanelTest.php	MailerPanelTest::testPanelRendersTheAttachmentAndTheRawMessage	ported	crates/web-profiler-bundle/tests/mailer_panel_test.rs::testPanelRendersTheAttachmentAndTheRawMessage
+Tests/Resources/MailerPanelTest.php	MailerPanelTest::testPanelRendersWhenTheAttachedFileIsDeleted	ported	crates/web-profiler-bundle/tests/mailer_panel_test.rs::testPanelRendersWhenTheAttachedFileIsDeleted
+Tests/Resources/MailerPanelTest.php	MailerPanelTest::testPanelRendersWhenTheFileOfANonEmailMessageIsDeleted	ported	crates/web-profiler-bundle/tests/mailer_panel_test.rs::testPanelRendersWhenTheFileOfANonEmailMessageIsDeleted
 Tests/Resources/MinifyTest.php	MinifyTest::testNoSingleLineComments	ported	crates/web-profiler-bundle/tests/minify_test.rs::testNoSingleLineComments
 Tests/Resources/WorkflowPanelTest.php	WorkflowPanelTest::testPanelEscapesTagsInTheListenerMap	ported	crates/web-profiler-bundle/tests/workflow_panel_test.rs::testPanelEscapesTagsInTheListenerMap
 Tests/Resources/WorkflowPanelTest.php	WorkflowPanelTest::testPanelEscapesTheDiagramSource	ported	crates/web-profiler-bundle/tests/workflow_panel_test.rs::testPanelEscapesTheDiagramSource

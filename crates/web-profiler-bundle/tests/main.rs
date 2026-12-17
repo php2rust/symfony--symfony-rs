@@ -13,6 +13,7 @@ mod code_extension_test;
 mod configuration_test;
 mod content_security_policy_handler_test;
 mod icon_test;
+mod mailer_panel_test;
 mod minify_test;
 mod profiler_controller_test;
 mod support;

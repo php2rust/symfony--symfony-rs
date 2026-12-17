@@ -5469,6 +5469,8 @@ dependencies = [
  "symfony-finder",
  "symfony-http-foundation",
  "symfony-http-kernel",
+ "symfony-mailer",
+ "symfony-mime",
  "symfony-routing",
  "symfony-security-core",
  "symfony-twig-bridge",
