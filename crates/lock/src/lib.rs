@@ -19,8 +19,10 @@ pub mod lock_factory;
 pub mod lock_interface;
 #[cfg(feature = "console")]
 pub mod lockable_trait;
+/// ext-mongodb's `MongoDB\Driver\Manager` (feature `mongodb`): the
+/// workspace's `symfony-php-mongodb`.
 #[cfg(feature = "mongodb")]
-pub mod mongodb;
+pub use symfony_php_mongodb as mongodb;
 pub mod no_lock;
 /// PHP's `\PDO` (feature `pdo`): the workspace's `symfony-php-pdo`.
 #[cfg(feature = "pdo")]

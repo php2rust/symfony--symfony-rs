@@ -24,32 +24,9 @@ use crate::store::expiring_store_trait::check_not_expired;
 /// `MongoDbStore::class`, also the key state that holds the token.
 pub const CLASS: &str = "Symfony\\Component\\Lock\\Store\\MongoDbStore";
 
-/// `MongoDB\Client`: the getter the store calls.
-pub trait ClientInterface: Send + Sync + std::fmt::Debug {
-    /// `getManager()`.
-    fn get_manager(&self) -> Arc<Manager>;
-}
-
-/// `MongoDB\Database`: the getters the store calls.
-pub trait DatabaseInterface: Send + Sync + std::fmt::Debug {
-    /// `getManager()`.
-    fn get_manager(&self) -> Arc<Manager>;
-
-    /// `getDatabaseName()`.
-    fn get_database_name(&self) -> String;
-}
-
-/// `MongoDB\Collection`: the getters the store calls.
-pub trait CollectionInterface: Send + Sync + std::fmt::Debug {
-    /// `getManager()`.
-    fn get_manager(&self) -> Arc<Manager>;
-
-    /// `getDatabaseName()`.
-    fn get_database_name(&self) -> String;
-
-    /// `getCollectionName()`.
-    fn get_collection_name(&self) -> String;
-}
+/// The `MongoDB\Client`, `MongoDB\Database` and `MongoDB\Collection`
+/// getters the store calls.
+pub use crate::mongodb::{ClientInterface, CollectionInterface, DatabaseInterface};
 
 /// The `$mongo` argument of the constructor.
 #[derive(Debug, Clone)]
@@ -361,6 +338,7 @@ impl MongoDbStore {
 
         self.manager()
             .execute_bulk_write(&self.namespace, &write, WriteConcern::Majority)
+            .map(|_| ())
     }
 
     /// `getUniqueToken($key)`.
@@ -460,6 +438,7 @@ impl PersistingStoreInterface for MongoDbStore {
 
         self.manager()
             .execute_bulk_write(&self.namespace, &write, WriteConcern::Majority)
+            .map(|_| ())
             .map_err(|e| thrown(&e))
     }
 

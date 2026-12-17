@@ -1,5 +1,6 @@
-//! ext-mongodb's `MongoDB\Driver\Manager`, the part `MongoDbStore` calls
-//! (feature `mongodb`): commands, bulk writes and queries over MongoDB's
+//! ext-mongodb's `MongoDB\Driver\Manager`, the part symfony/lock's
+//! `MongoDbStore` and symfony/http-foundation's `MongoDbSessionHandler`
+//! call: commands, bulk writes and queries over MongoDB's
 //! wire protocol (`OP_MSG` with BSON documents, MongoDB 3.6 and later),
 //! and the BSON types they use.
 //!
@@ -447,6 +448,9 @@ pub type MongoResult<T> = Result<T, MongoException>;
 /// A write of a [`BulkWrite`].
 #[derive(Debug, Clone, PartialEq)]
 enum Write {
+    Insert {
+        document: Document,
+    },
     Update {
         filter: Document,
         update: Document,
@@ -468,6 +472,11 @@ impl BulkWrite {
         Self(Vec::new())
     }
 
+    /// `insert($document)`.
+    pub fn insert(&mut self, document: Document) {
+        self.0.push(Write::Insert { document });
+    }
+
     /// `update($filter, $newObj, ['upsert' => $upsert])`.
     pub fn update(&mut self, filter: Document, update: Document, upsert: bool) {
         self.0.push(Write::Update {
@@ -486,6 +495,21 @@ impl BulkWrite {
     }
 }
 
+/// `MongoDB\Driver\WriteResult`: the counts of a bulk write.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub struct WriteResult {
+    /// `getInsertedCount()`.
+    pub inserted: i64,
+    /// `getMatchedCount()`.
+    pub matched: i64,
+    /// `getModifiedCount()`.
+    pub modified: i64,
+    /// `getUpsertedCount()`.
+    pub upserted: i64,
+    /// `getDeletedCount()`.
+    pub deleted: i64,
+}
+
 /// `MongoDB\Driver\WriteConcern`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum WriteConcern {
@@ -493,6 +517,35 @@ pub enum WriteConcern {
     Default,
     /// `new WriteConcern(WriteConcern::MAJORITY)`.
     Majority,
+}
+
+// mongodb/mongodb's classes, as their users mock them.
+
+/// `MongoDB\Client`: the getter the Symfony ports call.
+pub trait ClientInterface: Send + Sync + std::fmt::Debug {
+    /// `getManager()`.
+    fn get_manager(&self) -> std::sync::Arc<Manager>;
+}
+
+/// `MongoDB\Database`: the getters the Symfony ports call.
+pub trait DatabaseInterface: Send + Sync + std::fmt::Debug {
+    /// `getManager()`.
+    fn get_manager(&self) -> std::sync::Arc<Manager>;
+
+    /// `getDatabaseName()`.
+    fn get_database_name(&self) -> String;
+}
+
+/// `MongoDB\Collection`: the getters the Symfony ports call.
+pub trait CollectionInterface: Send + Sync + std::fmt::Debug {
+    /// `getManager()`.
+    fn get_manager(&self) -> std::sync::Arc<Manager>;
+
+    /// `getDatabaseName()`.
+    fn get_database_name(&self) -> String;
+
+    /// `getCollectionName()`.
+    fn get_collection_name(&self) -> String;
 }
 
 const OP_MSG: i32 = 2013;
@@ -735,7 +788,7 @@ impl Manager {
         namespace: &str,
         bulk: &BulkWrite,
         write_concern: WriteConcern,
-    ) -> MongoResult<()> {
+    ) -> MongoResult<WriteResult> {
         let (db, collection) = split_namespace(namespace)?;
         if bulk.0.is_empty() {
             return Err(MongoException::new(
@@ -745,14 +798,29 @@ impl Manager {
             ));
         }
         let mut offset = 0;
+        let mut result = WriteResult::default();
         for group in bulk.0.chunk_by(|a, b| {
             matches!(
                 (a, b),
-                (Write::Update { .. }, Write::Update { .. })
+                (Write::Insert { .. }, Write::Insert { .. })
+                    | (Write::Update { .. }, Write::Update { .. })
                     | (Write::Delete { .. }, Write::Delete { .. })
             )
         }) {
             let mut command = match group[0] {
+                Write::Insert { .. } => {
+                    let documents = group
+                        .iter()
+                        .filter_map(|write| match write {
+                            Write::Insert { document } => Some(Bson::Document(document.clone())),
+                            Write::Update { .. } | Write::Delete { .. } => None,
+                        })
+                        .collect::<Vec<_>>();
+                    Document::new()
+                        .with("insert", collection)
+                        .with("ordered", true)
+                        .with("documents", documents)
+                }
                 Write::Update { .. } => {
                     let updates = group
                         .iter()
@@ -767,7 +835,7 @@ impl Manager {
                                     .with("u", update.clone())
                                     .with("upsert", *upsert),
                             )),
-                            Write::Delete { .. } => None,
+                            Write::Insert { .. } | Write::Delete { .. } => None,
                         })
                         .collect::<Vec<_>>();
                     Document::new()
@@ -784,7 +852,7 @@ impl Manager {
                                     .with("q", filter.clone())
                                     .with("limit", *limit),
                             )),
-                            Write::Update { .. } => None,
+                            Write::Insert { .. } | Write::Update { .. } => None,
                         })
                         .collect::<Vec<_>>();
                     Document::new()
@@ -798,9 +866,27 @@ impl Manager {
             }
             let reply = self.execute_command(db, command)?;
             bulk_write_errors(&reply, offset)?;
+            let n = reply.get("n").and_then(Bson::as_i64).unwrap_or_default();
+            match group[0] {
+                Write::Insert { .. } => result.inserted += n,
+                Write::Update { .. } => {
+                    let upserted = reply
+                        .get("upserted")
+                        .and_then(Bson::as_array)
+                        .map_or(0, <[Bson]>::len);
+                    let upserted = i64::try_from(upserted).unwrap_or(i64::MAX);
+                    result.upserted += upserted;
+                    result.matched += n - upserted;
+                    result.modified += reply
+                        .get("nModified")
+                        .and_then(Bson::as_i64)
+                        .unwrap_or_default();
+                }
+                Write::Delete { .. } => result.deleted += n,
+            }
             offset += group.len();
         }
-        Ok(())
+        Ok(result)
     }
 }
 

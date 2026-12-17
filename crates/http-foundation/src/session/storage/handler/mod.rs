@@ -13,6 +13,7 @@
 //! Upstream: none
 
 use std::fmt;
+use std::sync::Arc;
 
 use php_value::{PhpString, Value};
 
@@ -23,6 +24,8 @@ pub mod identity_marshaller;
 pub mod marshaller_interface;
 pub mod marshalling_session_handler;
 pub mod migrating_session_handler;
+#[cfg(feature = "mongodb")]
+pub mod mongo_db_session_handler;
 pub mod native_file_session_handler;
 pub mod null_session_handler;
 #[cfg(feature = "pdo")]
@@ -31,6 +34,47 @@ pub mod session_handler_factory;
 pub mod strict_session_handler;
 
 /// What a handler method returns, or what it threw.
+/// The `ttl` option: seconds, or a `\Closure` that returns them.
+#[derive(Clone)]
+pub enum Ttl {
+    /// An `int`.
+    Seconds(i64),
+    /// A `\Closure`, called at each write.
+    Callback(Arc<dyn Fn() -> i64 + Send + Sync>),
+}
+
+impl fmt::Debug for Ttl {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::Seconds(seconds) => f.debug_tuple("Seconds").field(seconds).finish(),
+            Self::Callback(_) => f.write_str("Callback(..)"),
+        }
+    }
+}
+
+impl Ttl {
+    /// The seconds: the callback's answer for a `\Closure`.
+    pub fn seconds(&self) -> i64 {
+        match self {
+            Self::Seconds(seconds) => *seconds,
+            Self::Callback(callback) => callback(),
+        }
+    }
+}
+
+/// `(int) ($ttl ?? ini_get('session.gc_maxlifetime'))`: the lifetime of a
+/// written session.
+pub fn max_lifetime(ttl: Option<&Ttl>) -> i64 {
+    ttl.map_or_else(
+        || {
+            php_value::numeric::int_cast(&Value::String(
+                crate::php_session::ini_get("gc_maxlifetime").unwrap_or_default(),
+            ))
+        },
+        Ttl::seconds,
+    )
+}
+
 pub type HandlerResult<T> = Result<T, Throwable>;
 
 /// `\SessionHandlerInterface`.
