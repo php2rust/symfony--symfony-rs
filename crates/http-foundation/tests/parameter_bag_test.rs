@@ -25,7 +25,7 @@ use php_value::filter::{
 };
 use php_value::object::{Closure, GenericObject, StringableObject};
 use php_value::{Key, PhpArray, PhpString, Value, php_array};
-use symfony_http_foundation::exception::{Class, Error};
+use symfony_http_foundation::exception::Error;
 use symfony_http_foundation::parameter_bag::ParameterBag;
 
 use crate::common;
@@ -458,13 +458,8 @@ fn testGetStringExceptionWithObject() {
     );
 }
 
-/// `$bag->filter('url', '', \FILTER_VALIDATE_URL, ...)` and
-/// `FILTER_VALIDATE_EMAIL` are refused (php-value does not reproduce
-/// them), so testFilter checks its other assertions and that these two
-/// filters are refused rather than approximated; it stays `pending` in the
-/// manifest until they are ported.
 #[test]
-fn filter_assertions_without_email_and_url() -> TestResult {
+fn testFilter() -> TestResult {
     let bag = ParameterBag::new(php_array![
         "digits" => "0123ab",
         "email" => "example@example.com",
@@ -496,25 +491,38 @@ fn filter_assertions_without_email_and_url() -> TestResult {
         "->filter() gets a value of parameter as integer filtering out invalid characters"
     );
 
-    let refused = bag.filter(
-        "email",
-        s(""),
-        FILTER_VALIDATE_EMAIL,
-        &Value::Array(PhpArray::new()),
+    assert_eq!(
+        bag.filter(
+            "email",
+            s(""),
+            FILTER_VALIDATE_EMAIL,
+            &Value::Array(PhpArray::new())
+        )?,
+        s("example@example.com"),
+        "->filter() gets a value of parameter as email"
     );
-    assert!(
-        matches!(&refused, Err(e) if e.class() == Class::NotPorted),
-        "{refused:?}"
+
+    assert_eq!(
+        bag.filter(
+            "url",
+            s(""),
+            FILTER_VALIDATE_URL,
+            &Value::Array(php_array!["flags" => FILTER_FLAG_PATH_REQUIRED]),
+        )?,
+        s("http://example.com/foo"),
+        "->filter() gets a value of parameter as URL with a path"
     );
-    let refused = bag.filter(
-        "url",
-        s(""),
-        FILTER_VALIDATE_URL,
-        &Value::Int(FILTER_FLAG_PATH_REQUIRED),
-    );
-    assert!(
-        matches!(&refused, Err(e) if e.class() == Class::NotPorted),
-        "{refused:?}"
+
+    // This test is repeated for code-coverage
+    assert_eq!(
+        bag.filter(
+            "url",
+            s(""),
+            FILTER_VALIDATE_URL,
+            &Value::Int(FILTER_FLAG_PATH_REQUIRED)
+        )?,
+        s("http://example.com/foo"),
+        "->filter() gets a value of parameter as URL with a path"
     );
 
     let range = Value::Array(php_array![
