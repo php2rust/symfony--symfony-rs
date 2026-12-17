@@ -82,12 +82,12 @@ Tests/Caster/FiberCasterTest.php	FiberCasterTest::testCastFiberRunning	n/a: PHP 
 Tests/Caster/FiberCasterTest.php	FiberCasterTest::testCastFiberSuspended	n/a: PHP fibers (Fiber objects and their suspended stacks) do not exist in Rust or php-value	
 Tests/Caster/FiberCasterTest.php	FiberCasterTest::testCastFiberTerminated	n/a: PHP fibers (Fiber objects and their suspended stacks) do not exist in Rust or php-value	
 Tests/Caster/GmpCasterTest.php	GmpCasterTest::testCastGmp	n/a: needs the gmp extension, absent here as in the oracle image (PHPUnit skips it there)	
-Tests/Caster/IntlCasterTest.php	IntlCasterTest::testCastDateFormatter	pending	
-Tests/Caster/IntlCasterTest.php	IntlCasterTest::testCastIntlCalendar	pending	
-Tests/Caster/IntlCasterTest.php	IntlCasterTest::testCastIntlTimeZoneWithDST	pending	
-Tests/Caster/IntlCasterTest.php	IntlCasterTest::testCastIntlTimeZoneWithoutDST	pending	
-Tests/Caster/IntlCasterTest.php	IntlCasterTest::testCastNumberFormatter	pending	
-Tests/Caster/IntlCasterTest.php	IntlCasterTest::testMessageFormatter	pending	
+Tests/Caster/IntlCasterTest.php	IntlCasterTest::testCastDateFormatter	ported	crates/var-dumper/tests/intl_caster_test.rs::testCastDateFormatter
+Tests/Caster/IntlCasterTest.php	IntlCasterTest::testCastIntlCalendar	ported	crates/var-dumper/tests/intl_caster_test.rs::testCastIntlCalendar
+Tests/Caster/IntlCasterTest.php	IntlCasterTest::testCastIntlTimeZoneWithDST	ported	crates/var-dumper/tests/intl_caster_test.rs::testCastIntlTimeZoneWithDST
+Tests/Caster/IntlCasterTest.php	IntlCasterTest::testCastIntlTimeZoneWithoutDST	ported	crates/var-dumper/tests/intl_caster_test.rs::testCastIntlTimeZoneWithoutDST
+Tests/Caster/IntlCasterTest.php	IntlCasterTest::testCastNumberFormatter	ported	crates/var-dumper/tests/intl_caster_test.rs::testCastNumberFormatter
+Tests/Caster/IntlCasterTest.php	IntlCasterTest::testMessageFormatter	ported	crates/var-dumper/tests/intl_caster_test.rs::testMessageFormatter
 Tests/Caster/MemcachedCasterTest.php	MemcachedCasterTest::testCastMemcachedWithCustomOptions	n/a: needs the memcached extension (its \Memcached class), absent here as in the oracle image (PHPUnit skips it there)	
 Tests/Caster/MemcachedCasterTest.php	MemcachedCasterTest::testCastMemcachedWithDefaultOptions	n/a: needs the memcached extension (its \Memcached class), absent here as in the oracle image (PHPUnit skips it there)	
 Tests/Caster/MysqliCasterTest.php	MysqliCasterTest::testNotConnected	n/a: needs the mysqli extension, absent here as in the oracle image (PHPUnit skips it there)	
