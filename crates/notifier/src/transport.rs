@@ -14,7 +14,7 @@ pub mod transport_factory_interface;
 pub mod transport_interface;
 pub mod transports;
 
-pub use abstract_transport::{AbstractTransport, ConfigurableTransport};
+pub use abstract_transport::{AbstractTransport, ConfigurableTransport, supports_with_options};
 #[cfg(feature = "http-client")]
 pub use abstract_transport::{SharedHttpClient, http_client};
 pub use abstract_transport_factory::AbstractTransportFactory;

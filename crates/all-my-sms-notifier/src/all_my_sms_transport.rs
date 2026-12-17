@@ -4,17 +4,16 @@
 //!
 //! Upstream: symfony/all-my-sms-notifier AllMySmsTransport.php
 
-use std::any::Any;
 use std::sync::Arc;
 
 use php_value::{PhpArray, Value};
 use symfony_event_dispatcher_contracts::EventDispatcherInterface;
 use symfony_notifier::message::{MessageInterface, SentMessage, SharedMessage, SmsMessage};
 use symfony_notifier::transport::http_support::{
-    array, array_filter, at, request, status_code, text, to_array,
+    array, array_filter, at, auth_basic, nullable, request, status_code, str_or, text, to_array,
 };
 use symfony_notifier::transport::{
-    AbstractTransport, ConfigurableTransport, SharedHttpClient, TransportInterface, http_client,
+    AbstractTransport, SharedHttpClient, http_client, supports_with_options,
 };
 use symfony_notifier::{Error, Result};
 
@@ -70,7 +69,20 @@ impl AllMySmsTransport {
         self.base.endpoint(HOST)
     }
 
-    /// `doSend($message)`.
+    fn dsn_string(&self) -> String {
+        format!(
+            "allmysms://{}{}",
+            self.get_endpoint(),
+            self.from
+                .as_ref()
+                .map_or_else(String::new, |from| format!("?from={from}"))
+        )
+    }
+
+    fn supports_message(message: &dyn MessageInterface) -> bool {
+        supports_with_options::<SmsMessage, AllMySmsOptions>(message)
+    }
+
     fn do_send(&self, message: &SharedMessage) -> Result<SentMessage> {
         let Some(sms) = message.downcast_ref::<SmsMessage>() else {
             return Err(Error::unsupported_message_type(
@@ -81,13 +93,10 @@ impl AllMySmsTransport {
         };
 
         let mut options = sms.options().map_or_else(PhpArray::new, |o| o.to_array());
-        let from = sms.get_from();
-        let from = if from.is_empty() || from == "0" {
-            self.from.as_deref().map_or(Value::Null, Value::from)
-        } else {
-            Value::from(from)
-        };
-        options.insert("from", from);
+        options.insert(
+            "from",
+            str_or(&sms.get_from(), nullable(self.from.as_deref())),
+        );
         options.insert("to", Value::from(sms.get_phone()));
         options.insert("text", Value::from(sms.subject()));
 
@@ -97,13 +106,7 @@ impl AllMySmsTransport {
             "POST",
             &endpoint,
             array([
-                (
-                    "auth_basic",
-                    Value::Array(PhpArray::list(vec![
-                        Value::from(self.login.as_str()),
-                        Value::from(self.api_key.as_str()),
-                    ])),
-                ),
+                ("auth_basic", auth_basic(&self.login, &self.api_key)),
                 ("json", Value::Array(array_filter(&options))),
             ]),
         )?;
@@ -141,40 +144,11 @@ impl AllMySmsTransport {
             ("cost", at(&success, "cost").clone()),
         ]);
 
-        let sent_message = SentMessage::new(message.clone(), self.to_string(), additional_info);
+        let sent_message = SentMessage::new(message.clone(), self.dsn_string(), additional_info);
         sent_message.set_message_id(&text(at(&success, "smsId")));
 
         Ok(sent_message)
     }
 }
 
-impl TransportInterface for AllMySmsTransport {
-    fn send(&self, message: &SharedMessage) -> Result<Option<SentMessage>> {
-        self.base
-            .send(message, |message| self.do_send(message))
-            .map(Some)
-    }
-
-    fn supports(&self, message: &dyn MessageInterface) -> bool {
-        message.downcast_ref::<SmsMessage>().is_some()
-            && message
-                .options()
-                .is_none_or(|options| (&*options as &dyn Any).is::<AllMySmsOptions>())
-    }
-
-    fn to_string(&self) -> String {
-        format!(
-            "allmysms://{}{}",
-            self.get_endpoint(),
-            self.from
-                .as_ref()
-                .map_or_else(String::new, |from| format!("?from={from}"))
-        )
-    }
-}
-
-impl ConfigurableTransport for AllMySmsTransport {
-    fn abstract_transport(&self) -> &AbstractTransport {
-        &self.base
-    }
-}
+symfony_notifier::abstract_transport!(AllMySmsTransport);

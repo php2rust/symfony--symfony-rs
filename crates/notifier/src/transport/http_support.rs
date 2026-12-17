@@ -120,3 +120,22 @@ pub fn array<const N: usize>(entries: [(&str, Value); N]) -> PhpArray {
 pub fn nullable(value: Option<&str>) -> Value {
     value.map_or(Value::Null, Value::from)
 }
+
+/// `$value ?: $default` of a string (`''` and `'0'` are falsy).
+#[must_use]
+pub fn str_or(value: &str, default: Value) -> Value {
+    if value.is_empty() || value == "0" {
+        default
+    } else {
+        Value::from(value)
+    }
+}
+
+/// `[$user, $password]` (the `auth_basic` option).
+#[must_use]
+pub fn auth_basic(user: &str, password: &str) -> Value {
+    Value::Array(PhpArray::list(vec![
+        Value::from(user),
+        Value::from(password),
+    ]))
+}

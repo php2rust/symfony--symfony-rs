@@ -10,6 +10,7 @@
 //!
 //! Upstream: symfony/notifier Message/MessageInterface.php Message/MessageOptionsInterface.php Message/FromNotificationInterface.php
 
+pub mod array_options;
 pub mod chat_message;
 pub mod desktop_message;
 #[cfg(feature = "mailer")]

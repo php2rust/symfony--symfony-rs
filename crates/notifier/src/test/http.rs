@@ -9,7 +9,8 @@
 use std::sync::Arc;
 
 use php_value::{Key, PhpArray, Value};
-use symfony_http_client::mock_http_client::{FactoryItem, ResponseFactory, Returned};
+pub use symfony_http_client::mock_http_client::Returned;
+use symfony_http_client::mock_http_client::{FactoryItem, ResponseFactory};
 use symfony_http_client::{JsonMockResponse, MockHttpClient, MockResponse, Response};
 
 use crate::transport::SharedHttpClient;

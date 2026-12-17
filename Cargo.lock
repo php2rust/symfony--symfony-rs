@@ -5640,6 +5640,18 @@ dependencies = [
 ]
 
 [[package]]
+name = "symfony-bandwidth-notifier"
+version = "0.1.0"
+dependencies = [
+ "php2rust-regex",
+ "php2rust-value",
+ "rstest",
+ "symfony-event-dispatcher-contracts",
+ "symfony-http-client",
+ "symfony-notifier",
+]
+
+[[package]]
 name = "symfony-brevo-mailer"
 version = "0.1.0"
 dependencies = [
