@@ -12,3 +12,16 @@ pub mod messages;
 pub mod transport_test_case;
 
 pub use dummy_message::DummyMessage;
+
+/// `assertSame($expected, $actual)` of two PHP arrays.
+///
+/// # Panics
+///
+/// When they are not identical.
+pub fn assert_same_array(expected: php_value::PhpArray, actual: php_value::PhpArray) {
+    let (expected, actual) = (
+        php_value::Value::Array(expected),
+        php_value::Value::Array(actual),
+    );
+    assert!(expected.identical(&actual), "{expected:?} !== {actual:?}");
+}
