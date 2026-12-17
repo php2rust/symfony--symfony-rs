@@ -60,6 +60,10 @@ const STUB_CASTER_CUT_INTERNALS: [&str; 11] = [
     "Mockery\\MockInterface",
 ];
 
+#[expect(
+    clippy::too_many_lines,
+    reason = "one table, as $defaultCasters is upstream"
+)]
 fn initial_default_casters() -> Vec<(String, CasterFn)> {
     let mut casters: Vec<(String, CasterFn)> = vec![
         (
@@ -113,6 +117,34 @@ fn initial_default_casters() -> Vec<(String, CasterFn)> {
         "Closure".to_owned(),
         caster(|c, a, stub, _, filter| Ok(reflection_caster::cast_closure(c, a, stub, filter))),
     ));
+    casters.extend(
+        [
+            ("ReflectionType", caster(reflection_caster::cast_type)),
+            (
+                "ReflectionAttribute",
+                caster(reflection_caster::cast_attribute),
+            ),
+            ("ReflectionClass", caster(reflection_caster::cast_class)),
+            (
+                "ReflectionClassConstant",
+                caster(reflection_caster::cast_class_constant),
+            ),
+            (
+                "ReflectionFunctionAbstract",
+                caster(reflection_caster::cast_function_abstract),
+            ),
+            ("ReflectionMethod", caster(reflection_caster::cast_method)),
+            (
+                "ReflectionParameter",
+                caster(reflection_caster::cast_parameter),
+            ),
+            (
+                "ReflectionProperty",
+                caster(reflection_caster::cast_property),
+            ),
+        ]
+        .map(|(class, c)| (class.to_owned(), c)),
+    );
     casters.extend(
         [
             ("ArrayObject", caster(spl_caster::cast_spl_array)),

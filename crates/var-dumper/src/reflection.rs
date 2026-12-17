@@ -144,6 +144,11 @@ pub struct ClosureObject {
     pub end_line: i64,
     /// `getClosureCalledClass()`.
     pub called_class: Option<String>,
+    /// The function's name when it is not anonymous (a closure made from
+    /// a method or function, `$object->method(...)`).
+    pub name: Option<String>,
+    /// `getClosureThis()`.
+    pub this: Option<php_value::Value>,
 }
 
 impl ClosureObject {
@@ -154,7 +159,23 @@ impl ClosureObject {
             function,
             end_line,
             called_class,
+            name: None,
+            this: None,
         }
+    }
+
+    /// The closure of the function or method `name` (not anonymous).
+    #[must_use]
+    pub fn named(mut self, name: &str) -> Self {
+        self.name = Some(name.to_owned());
+        self
+    }
+
+    /// The closure bound to the object `this`.
+    #[must_use]
+    pub fn bound_to(mut self, this: php_value::Value) -> Self {
+        self.this = Some(this);
+        self
     }
 }
 

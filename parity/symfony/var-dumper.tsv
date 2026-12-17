@@ -102,32 +102,32 @@ Tests/Caster/RdKafkaCasterTest.php	RdKafkaCasterTest::testDumpProducerTopic	n/a:
 Tests/Caster/RdKafkaCasterTest.php	RdKafkaCasterTest::testDumpTopicConf	n/a: needs the rdkafka extension and a Kafka broker, absent here as in the oracle image (PHPUnit skips it there)	
 Tests/Caster/RedisCasterTest.php	RedisCasterTest::testConnected	n/a: needs the redis extension (its \Redis class), absent here as in the oracle image (PHPUnit skips it there)	
 Tests/Caster/RedisCasterTest.php	RedisCasterTest::testNotConnected	n/a: needs the redis extension (its \Redis class), absent here as in the oracle image (PHPUnit skips it there)	
-Tests/Caster/ReflectionCasterTest.php	ReflectionCasterTest::testClosureCaster	pending	
+Tests/Caster/ReflectionCasterTest.php	ReflectionCasterTest::testClosureCaster	n/a: PHP references (&$value) do not exist in php-value	
 Tests/Caster/ReflectionCasterTest.php	ReflectionCasterTest::testClosureCasterExcludingVerbosity	ported	crates/var-dumper/tests/reflection_caster_test.rs::testClosureCasterExcludingVerbosity
-Tests/Caster/ReflectionCasterTest.php	ReflectionCasterTest::testExtendsReflectionType	pending	
-Tests/Caster/ReflectionCasterTest.php	ReflectionCasterTest::testFromCallableClosureCaster	pending	
-Tests/Caster/ReflectionCasterTest.php	ReflectionCasterTest::testGenerator	pending	
+Tests/Caster/ReflectionCasterTest.php	ReflectionCasterTest::testExtendsReflectionType	ported	crates/var-dumper/tests/reflection_caster_test.rs::testExtendsReflectionType
+Tests/Caster/ReflectionCasterTest.php	ReflectionCasterTest::testFromCallableClosureCaster	ported	crates/var-dumper/tests/reflection_caster_test.rs::testFromCallableClosureCaster
+Tests/Caster/ReflectionCasterTest.php	ReflectionCasterTest::testGenerator	n/a: PHP generators (suspended frames, Generator objects) do not exist in Rust or php-value	
 Tests/Caster/ReflectionCasterTest.php	ReflectionCasterTest::testMixedReturnType	ported	crates/var-dumper/tests/reflection_caster_test.rs::testMixedReturnType
 Tests/Caster/ReflectionCasterTest.php	ReflectionCasterTest::testNewInInitializer	ported	crates/var-dumper/tests/reflection_caster_test.rs::testNewInInitializer
-Tests/Caster/ReflectionCasterTest.php	ReflectionCasterTest::testNullReturnType	pending	
+Tests/Caster/ReflectionCasterTest.php	ReflectionCasterTest::testNullReturnType	ported	crates/var-dumper/tests/reflection_caster_test.rs::testNullReturnType
 Tests/Caster/ReflectionCasterTest.php	ReflectionCasterTest::testNullableUnionReturnType	ported	crates/var-dumper/tests/reflection_caster_test.rs::testNullableUnionReturnType
-Tests/Caster/ReflectionCasterTest.php	ReflectionCasterTest::testReflectionCaster	pending	
-Tests/Caster/ReflectionCasterTest.php	ReflectionCasterTest::testReflectionClassConstantWithAttribute	pending	
-Tests/Caster/ReflectionCasterTest.php	ReflectionCasterTest::testReflectionClassWithAttribute	pending	
-Tests/Caster/ReflectionCasterTest.php	ReflectionCasterTest::testReflectionIntersectionType	pending	
-Tests/Caster/ReflectionCasterTest.php	ReflectionCasterTest::testReflectionMethodWithAttribute	pending	
-Tests/Caster/ReflectionCasterTest.php	ReflectionCasterTest::testReflectionNamedType	pending	
-Tests/Caster/ReflectionCasterTest.php	ReflectionCasterTest::testReflectionParameter	pending	
-Tests/Caster/ReflectionCasterTest.php	ReflectionCasterTest::testReflectionParameterIntersection	pending	
-Tests/Caster/ReflectionCasterTest.php	ReflectionCasterTest::testReflectionParameterMixed	pending	
-Tests/Caster/ReflectionCasterTest.php	ReflectionCasterTest::testReflectionParameterNullableUnion	pending	
-Tests/Caster/ReflectionCasterTest.php	ReflectionCasterTest::testReflectionParameterScalar	pending	
-Tests/Caster/ReflectionCasterTest.php	ReflectionCasterTest::testReflectionParameterUnion	pending	
-Tests/Caster/ReflectionCasterTest.php	ReflectionCasterTest::testReflectionParameterWithAttribute	pending	
-Tests/Caster/ReflectionCasterTest.php	ReflectionCasterTest::testReflectionPropertyScalar	pending	
-Tests/Caster/ReflectionCasterTest.php	ReflectionCasterTest::testReflectionPropertyWithAttribute	pending	
-Tests/Caster/ReflectionCasterTest.php	ReflectionCasterTest::testReflectionUnionType	pending	
-Tests/Caster/ReflectionCasterTest.php	ReflectionCasterTest::testReflectionUnionTypeWithIntersection	pending	
+Tests/Caster/ReflectionCasterTest.php	ReflectionCasterTest::testReflectionCaster	ported	crates/var-dumper/tests/reflection_caster_test.rs::testReflectionCaster
+Tests/Caster/ReflectionCasterTest.php	ReflectionCasterTest::testReflectionClassConstantWithAttribute	ported	crates/var-dumper/tests/reflection_caster_test.rs::testReflectionClassConstantWithAttribute
+Tests/Caster/ReflectionCasterTest.php	ReflectionCasterTest::testReflectionClassWithAttribute	ported	crates/var-dumper/tests/reflection_caster_test.rs::testReflectionClassWithAttribute
+Tests/Caster/ReflectionCasterTest.php	ReflectionCasterTest::testReflectionIntersectionType	ported	crates/var-dumper/tests/reflection_caster_test.rs::testReflectionIntersectionType
+Tests/Caster/ReflectionCasterTest.php	ReflectionCasterTest::testReflectionMethodWithAttribute	ported	crates/var-dumper/tests/reflection_caster_test.rs::testReflectionMethodWithAttribute
+Tests/Caster/ReflectionCasterTest.php	ReflectionCasterTest::testReflectionNamedType	ported	crates/var-dumper/tests/reflection_caster_test.rs::testReflectionNamedType
+Tests/Caster/ReflectionCasterTest.php	ReflectionCasterTest::testReflectionParameter	ported	crates/var-dumper/tests/reflection_caster_test.rs::testReflectionParameter
+Tests/Caster/ReflectionCasterTest.php	ReflectionCasterTest::testReflectionParameterIntersection	ported	crates/var-dumper/tests/reflection_caster_test.rs::testReflectionParameterIntersection
+Tests/Caster/ReflectionCasterTest.php	ReflectionCasterTest::testReflectionParameterMixed	ported	crates/var-dumper/tests/reflection_caster_test.rs::testReflectionParameterMixed
+Tests/Caster/ReflectionCasterTest.php	ReflectionCasterTest::testReflectionParameterNullableUnion	ported	crates/var-dumper/tests/reflection_caster_test.rs::testReflectionParameterNullableUnion
+Tests/Caster/ReflectionCasterTest.php	ReflectionCasterTest::testReflectionParameterScalar	ported	crates/var-dumper/tests/reflection_caster_test.rs::testReflectionParameterScalar
+Tests/Caster/ReflectionCasterTest.php	ReflectionCasterTest::testReflectionParameterUnion	ported	crates/var-dumper/tests/reflection_caster_test.rs::testReflectionParameterUnion
+Tests/Caster/ReflectionCasterTest.php	ReflectionCasterTest::testReflectionParameterWithAttribute	ported	crates/var-dumper/tests/reflection_caster_test.rs::testReflectionParameterWithAttribute
+Tests/Caster/ReflectionCasterTest.php	ReflectionCasterTest::testReflectionPropertyScalar	ported	crates/var-dumper/tests/reflection_caster_test.rs::testReflectionPropertyScalar
+Tests/Caster/ReflectionCasterTest.php	ReflectionCasterTest::testReflectionPropertyWithAttribute	ported	crates/var-dumper/tests/reflection_caster_test.rs::testReflectionPropertyWithAttribute
+Tests/Caster/ReflectionCasterTest.php	ReflectionCasterTest::testReflectionUnionType	ported	crates/var-dumper/tests/reflection_caster_test.rs::testReflectionUnionType
+Tests/Caster/ReflectionCasterTest.php	ReflectionCasterTest::testReflectionUnionTypeWithIntersection	ported	crates/var-dumper/tests/reflection_caster_test.rs::testReflectionUnionTypeWithIntersection
 Tests/Caster/ReflectionCasterTest.php	ReflectionCasterTest::testReturnType	ported	crates/var-dumper/tests/reflection_caster_test.rs::testReturnType
 Tests/Caster/ReflectionCasterTest.php	ReflectionCasterTest::testUnionReturnType	ported	crates/var-dumper/tests/reflection_caster_test.rs::testUnionReturnType
 Tests/Caster/ResourceCasterTest.php	ResourceCasterTest::testCastDba	n/a: needs the dba extension, absent here as in the oracle image (PHPUnit skips it there)	
