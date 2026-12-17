@@ -14,7 +14,7 @@ path = "tests/main.rs"
 [dependencies]
 # The HTML5 tree construction of Dom\HTMLDocument (PLAN.md stack row
 # "HTML5 parsing for DomCrawler").
-html5ever = "0.40.1"
+symfony-php-html5 = { path = "../php-html5" }
 # The DOMDocument tree and saveHTML().
 php2rust-dom-html = { workspace = true }
 # DOMXPath.
