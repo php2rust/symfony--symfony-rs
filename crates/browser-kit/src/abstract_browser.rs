@@ -36,6 +36,23 @@ pub trait Client {
     /// What the application threw.
     fn do_request(&mut self, request: &Self::Request) -> Result<Self::Response, Error>;
 
+    /// `doRequest($request)` for a client that also reads the browser's
+    /// cookie jar (`$this->getCookieJar()`, as `HttpBrowser::getHeaders()`
+    /// does). The browser calls this one; by default it is
+    /// [`do_request()`](Self::do_request).
+    ///
+    /// # Errors
+    ///
+    /// What the application threw.
+    fn do_request_with_cookie_jar(
+        &mut self,
+        request: &Self::Request,
+        cookie_jar: &mut CookieJar,
+    ) -> Result<Self::Response, Error> {
+        let _ = cookie_jar;
+        self.do_request(request)
+    }
+
     /// `filterRequest($request)`: the browser's request as this client's
     /// own.
     ///
@@ -590,7 +607,9 @@ impl<C: Client> AbstractBrowser<C> {
         let Some(request) = self.request.as_ref() else {
             return Err(not_requested("getRequest"));
         };
-        let response = self.client.do_request(request)?;
+        let response = self
+            .client
+            .do_request_with_cookie_jar(request, &mut self.cookie_jar)?;
         let internal_response = self.client.filter_response(&response)?;
         self.response = Some(response);
 

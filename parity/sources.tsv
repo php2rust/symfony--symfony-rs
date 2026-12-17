@@ -129,6 +129,9 @@ crates/asset/tests/path_package_test.rs	symfony/asset	Tests/PathPackageTest.php	
 crates/asset/tests/request_stack_context_test.rs	symfony/asset	Tests/Context/RequestStackContextTest.php	4bd4d143b7e53f40d45877df52eb2b18282bdac4
 crates/asset/tests/static_version_strategy_test.rs	symfony/asset	Tests/VersionStrategy/StaticVersionStrategyTest.php	4bd4d143b7e53f40d45877df52eb2b18282bdac4
 crates/asset/tests/url_package_test.rs	symfony/asset	Tests/UrlPackageTest.php	4bd4d143b7e53f40d45877df52eb2b18282bdac4
+crates/browser-kit-http-browser/src/http_browser.rs	symfony/browser-kit	HttpBrowser.php	90f77a846d0772aaf3dec24456410d160d06e6d0
+crates/browser-kit-http-browser/tests/http_browser_test.rs	symfony/browser-kit	Tests/HttpBrowserTest.php	90f77a846d0772aaf3dec24456410d160d06e6d0
+crates/browser-kit-http-browser/tests/test_http_client.rs	symfony/browser-kit	Tests/TestHttpClient.php	90f77a846d0772aaf3dec24456410d160d06e6d0
 crates/browser-kit/src/abstract_browser.rs	symfony/browser-kit	AbstractBrowser.php	90f77a846d0772aaf3dec24456410d160d06e6d0
 crates/browser-kit/src/cookie.rs	symfony/browser-kit	Cookie.php	90f77a846d0772aaf3dec24456410d160d06e6d0
 crates/browser-kit/src/cookie_jar.rs	symfony/browser-kit	CookieJar.php	90f77a846d0772aaf3dec24456410d160d06e6d0

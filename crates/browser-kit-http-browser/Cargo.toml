@@ -1,0 +1,36 @@
+[package]
+name = "symfony-browser-kit-http-browser"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+description = "Port of symfony/browser-kit's HttpBrowser: a browser that sends its requests through an HttpClientInterface"
+# A crate of its own: symfony-http-kernel depends on symfony-browser-kit
+# (HttpKernelBrowser), and symfony-http-client's data-collector feature
+# depends on symfony-http-kernel, so symfony-browser-kit itself cannot
+# depend on symfony-http-client without a cycle.
+# The integration tests build as one binary (tests/main.rs) instead of one
+# per file: one link and one set of build artifacts.
+autotests = false
+
+[[test]]
+name = "integration"
+path = "tests/main.rs"
+
+[dependencies]
+# Arrays, http_build_query(), the exceptions other components throw.
+php-value = { workspace = true }
+symfony-browser-kit = { path = "../browser-kit" }
+# HttpClientInterface, HttpClient::create(), the BodyCallback of a
+# streamed body.
+symfony-http-client = { path = "../http-client" }
+# TextPart, DataPart and FormDataPart for request bodies.
+symfony-mime = { path = "../mime" }
+
+[dev-dependencies]
+# phpunit_equals() for assertEquals().
+php-value = { workspace = true, features = ["vectors"] }
+rstest = "0.26.1"
+
+[lints]
+workspace = true
