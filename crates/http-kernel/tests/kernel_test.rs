@@ -15,8 +15,7 @@
 //! nothing (see `kernel.rs`), so testInitializeContainerClearsOldContainers,
 //! testContainerBuildLockIsReleasedWhenContainerFailsToBuild,
 //! testContainerBuildLockIsHeldWhileDumpingAndReleasedAfterBoot,
-//! testKernelReset, testWarmupIsNotRunOnSubsequentBoot, testSourceDateEpoch
-//! and testSourceDateEpochWithKernelContainerBuildTime are not ported.
+//! testKernelReset and testWarmupIsNotRunOnSubsequentBoot are not ported.
 //!
 //! A kernel that is an `ExtensionInterface` or a `CompilerPassInterface`
 //! (the anonymous kernel of testKernelExtension, `PassKernel`) is a
@@ -2022,4 +2021,71 @@ fn testServicesAreNotResetBetweenHttpCacheFragments() {
     kernel.boot().unwrap();
 
     assert_eq!(1, counter.load(Ordering::SeqCst));
+}
+
+/// Globals whose `$_SERVER['SOURCE_DATE_EPOCH']` is `$sourceDateEpoch`.
+fn source_date_epoch_globals(source_date_epoch: i64) -> Arc<Mutex<Globals>> {
+    let globals = empty_globals();
+    globals.lock().unwrap().server.insert(
+        Key::from("SOURCE_DATE_EPOCH"),
+        Value::from(source_date_epoch),
+    );
+    globals
+}
+
+fn build_time(kernel: &AppKernel<TestKernel>) -> Value {
+    kernel
+        .get_container()
+        .unwrap()
+        .get_parameter("container.build_time")
+        .unwrap()
+}
+
+#[test]
+fn testSourceDateEpoch() {
+    let source_date_epoch = 1_609_459_200; // 2021-01-01 00:00:00 UTC
+
+    // The anonymous kernel: no bundles, an empty configuration.
+    let dir = VarDir::new("source_date_epoch");
+    let kernel = AbstractKernel::with_globals(
+        "test",
+        true,
+        Kernel::wrap(TestKernel::new(
+            Variant::WithoutBundles,
+            &format!("{}/Fixtures", dir.path()),
+        )),
+        source_date_epoch_globals(source_date_epoch),
+    )
+    .unwrap();
+
+    kernel.boot().unwrap();
+
+    assert!(build_time(&kernel).identical(&Value::from(source_date_epoch)));
+}
+
+#[test]
+fn testSourceDateEpochWithKernelContainerBuildTime() {
+    let source_date_epoch = 1_609_459_200; // 2021-01-01 00:00:00 UTC
+    let kernel_build_time: i64 = 1_609_545_600; // 2021-01-02 00:00:00 UTC
+
+    let dir = VarDir::new("source_date_epoch_build_time");
+    let mut subclass = TestKernel::new(
+        Variant::CustomProjectDir,
+        &format!("{}/Fixtures", dir.path()),
+    );
+    subclass.build_container = Some(Arc::new(move |container: &mut ContainerBuilder| {
+        container.set_parameter("kernel.container_build_time", kernel_build_time)
+    }));
+    let kernel = AbstractKernel::with_globals(
+        "test",
+        true,
+        Kernel::wrap(subclass),
+        source_date_epoch_globals(source_date_epoch),
+    )
+    .unwrap();
+
+    kernel.boot().unwrap();
+
+    // kernel.container_build_time should take precedence over SOURCE_DATE_EPOCH
+    assert!(build_time(&kernel).identical(&Value::from(kernel_build_time)));
 }

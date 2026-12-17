@@ -987,8 +987,8 @@ Tests/KernelTest.php	KernelTest::testServicesAreNotResetBetweenHttpCacheFragment
 Tests/KernelTest.php	KernelTest::testServicesResetter	ported	crates/http-kernel/tests/kernel_test.rs::testServicesResetter
 Tests/KernelTest.php	KernelTest::testShutdownCallsShutdownOnAllBundles	ported	crates/http-kernel/tests/kernel_test.rs::testShutdownCallsShutdownOnAllBundles
 Tests/KernelTest.php	KernelTest::testShutdownGivesNullContainerToAllBundles	ported	crates/http-kernel/tests/kernel_test.rs::testShutdownGivesNullContainerToAllBundles
-Tests/KernelTest.php	KernelTest::testSourceDateEpoch	pending	
-Tests/KernelTest.php	KernelTest::testSourceDateEpochWithKernelContainerBuildTime	pending	
+Tests/KernelTest.php	KernelTest::testSourceDateEpoch	ported	crates/http-kernel/tests/kernel_test.rs::testSourceDateEpoch
+Tests/KernelTest.php	KernelTest::testSourceDateEpochWithKernelContainerBuildTime	ported	crates/http-kernel/tests/kernel_test.rs::testSourceDateEpochWithKernelContainerBuildTime
 Tests/KernelTest.php	KernelTest::testTerminateDelegatesTerminationOnlyForTerminableInterface	ported	crates/http-kernel/tests/kernel_test.rs::testTerminateDelegatesTerminationOnlyForTerminableInterface
 Tests/KernelTest.php	KernelTest::testTerminateFallsBackToHttpKernelWhenHttpCacheIsNotTerminable	ported	crates/http-kernel/tests/kernel_test.rs::testTerminateFallsBackToHttpKernelWhenHttpCacheIsNotTerminable
 Tests/KernelTest.php	KernelTest::testTerminateGoesThroughHttpCache	ported	crates/http-kernel/tests/kernel_test.rs::testTerminateGoesThroughHttpCache
