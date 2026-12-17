@@ -1,0 +1,21 @@
+<article data-dedup-id="d8bece1c">
+    <header>
+        <div class="row">
+            <h2 class="col"><code>GET</code> <a href="http://localhost/foo">http://localhost/foo</a></h2>
+            <time class="col text-small" title="2018-12-14T16:17:48+00:00" datetime="2018-12-14T16:17:48+00:00">
+                Fri, 14 Dec 2018 16:17:48 +0000
+            </time>
+        </div>
+        <div class="row">
+    <ul class="tags">
+        <li><span class="badge">controller</span><span class='dumped-tag'>[DUMPED]</span></li>
+    </ul>
+</div>
+    </header>
+    <section class="body">
+        <p class="text-small">
+            
+        </p>
+        [DUMPED]
+    </section>
+</article>

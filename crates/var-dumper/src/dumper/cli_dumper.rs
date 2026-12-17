@@ -6,8 +6,10 @@
 //! Windows 16-color styles are not set: on Windows 10 1703 and later
 //! (`10.0.15063`, the only Windows Rust supports) `isWindowsTrueColor()`
 //! is always true. The `fileLinkFormat` display option is a format string
-//! (`%f` and `%l`); its default is what `FileLinkFormatter` gives without
-//! a configured IDE, `file://%f#L%l`. A stream resource is a terminal
+//! (`%f` and `%l`) or a formatter. Its default is a new
+//! `FileLinkFormatter` when one is installed
+//! ([`set_file_link_formatter_class`]: symfony-error-handler's), else
+//! `file://%f#L%l` (there is no `xdebug.file_link_format` ini setting). A stream resource is a terminal
 //! only for `php://stdout` and `php://stderr` (php-value streams cannot
 //! say `stream_isatty()`).
 //!
@@ -15,7 +17,7 @@
 
 use std::env;
 use std::io::{self, IsTerminal};
-use std::sync::Mutex;
+use std::sync::{Arc, Mutex};
 
 use php_value::array::Key;
 use php_value::numeric::float_to_string;
@@ -23,7 +25,7 @@ use php_value::stream::stream_get_meta_data;
 use php_value::{PhpArray, PhpString, Thrown, Value, vars};
 
 use super::abstract_dumper::{AbstractDumper, DataDumperInterface, Output};
-use super::html_dumper::HtmlState;
+use super::html_dumper::{FileLinkFormatter, HtmlState};
 use crate::cloner::cursor::Cursor;
 use crate::cloner::data::Data;
 use crate::cloner::dumper_interface::DumperInterface;
@@ -32,6 +34,39 @@ use crate::cloner::stub::Stub;
 /// `CliDumper::$defaultColors`: unset until the first dump to standard
 /// output looks at the terminal.
 static DEFAULT_COLORS: Mutex<Option<bool>> = Mutex::new(None);
+
+/// `class_exists(FileLinkFormatter::class)`: how to make a new
+/// `FileLinkFormatter`, once a crate installed one.
+type FileLinkFormatterClass = Arc<dyn Fn() -> FileLinkFormatter + Send + Sync>;
+
+static FILE_LINK_FORMATTER_CLASS: Mutex<Option<FileLinkFormatterClass>> = Mutex::new(None);
+
+/// Installs `Symfony\Component\ErrorHandler\ErrorRenderer\FileLinkFormatter`:
+/// each new `CliDumper` then takes `new_formatter()` as its
+/// `fileLinkFormat`. `None` uninstalls it.
+pub fn set_file_link_formatter_class(new_formatter: Option<FileLinkFormatterClass>) {
+    *FILE_LINK_FORMATTER_CLASS
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner) = new_formatter;
+}
+
+/// The `fileLinkFormat` display option.
+#[derive(Clone)]
+enum LinkFormat {
+    /// A format with `%f` and `%l`.
+    Format(String),
+    /// A `FileLinkFormatter`.
+    Formatter(FileLinkFormatter),
+}
+
+impl std::fmt::Debug for LinkFormat {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::Format(format) => f.debug_tuple("Format").field(format).finish(),
+            Self::Formatter(_) => f.write_str("Formatter"),
+        }
+    }
+}
 
 /// The default `$styles`.
 const STYLES: [(&str, &str); 13] = [
@@ -87,7 +122,7 @@ pub struct CliDumper {
     pub(super) styles: Styles,
     collapse_next_hash: bool,
     pub(super) expand_next_hash: bool,
-    file_link_format: Option<String>,
+    file_link_format: Option<LinkFormat>,
     handles_href_gracefully: Option<bool>,
     /// The first error of an output write; `dump()` returns it.
     pub(super) error: Option<Thrown>,
@@ -167,7 +202,16 @@ impl CliDumper {
             styles: Styles::from_pairs(&STYLES),
             collapse_next_hash: false,
             expand_next_hash: false,
-            file_link_format: Some("file://%f#L%l".to_owned()),
+            file_link_format: Some(
+                FILE_LINK_FORMATTER_CLASS
+                    .lock()
+                    .unwrap_or_else(std::sync::PoisonError::into_inner)
+                    .as_ref()
+                    .map_or_else(
+                        || LinkFormat::Format("file://%f#L%l".to_owned()),
+                        |new_formatter| LinkFormat::Formatter(new_formatter()),
+                    ),
+            ),
             handles_href_gracefully: None,
             error: None,
             html: None,
@@ -219,7 +263,15 @@ impl CliDumper {
     /// `setDisplayOptions(['fileLinkFormat' => ...])`: `None` (or `""`)
     /// gives no source links.
     pub fn set_file_link_format(&mut self, format: Option<&str>) {
-        self.file_link_format = format.filter(|f| !f.is_empty()).map(str::to_owned);
+        self.file_link_format = format
+            .filter(|f| !f.is_empty())
+            .map(|f| LinkFormat::Format(f.to_owned()));
+    }
+
+    /// `setDisplayOptions(['fileLinkFormat' => $formatter])` with a
+    /// `FileLinkFormatter`; `None` gives no source links.
+    pub fn set_file_link_formatter(&mut self, formatter: Option<FileLinkFormatter>) {
+        self.file_link_format = formatter.map(LinkFormat::Formatter);
     }
 
     /// `$this->style($style, $value)` (protected upstream, reached by
@@ -647,7 +699,10 @@ impl CliDumper {
 
     /// `getSourceLink()`.
     fn get_source_link(&self, file: &[u8], line: i64) -> Option<Vec<u8>> {
-        let format = self.file_link_format.as_deref()?;
+        let format = match self.file_link_format.as_ref()? {
+            LinkFormat::Format(format) => format,
+            LinkFormat::Formatter(formatter) => return formatter(file, line),
+        };
         let mut href = Vec::new();
         let mut rest = format.as_bytes();
         while let Some(first) = rest.first() {
