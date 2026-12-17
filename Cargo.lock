@@ -5641,6 +5641,23 @@ dependencies = [
 ]
 
 [[package]]
+name = "symfony-semaphore"
+version = "0.1.0"
+dependencies = [
+ "getrandom 0.4.4",
+ "php2rust-value",
+ "predis",
+ "psr-cache",
+ "psr-log 0.1.0 (git+https://github.com/php2rust/php-fig--log-rs?rev=c57d971657cf942ac05d0a09cc379371640c5c9c)",
+ "rstest",
+ "sha1 0.11.0",
+ "symfony-cache",
+ "symfony-lock",
+ "symfony-semaphore",
+ "symfony-serializer",
+]
+
+[[package]]
 name = "symfony-serializer"
 version = "0.1.0"
 dependencies = [
