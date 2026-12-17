@@ -961,18 +961,18 @@ Tests/KernelTest.php	KernelTest::testClassCacheIsNotLoadedByDefault	ported	crate
 Tests/KernelTest.php	KernelTest::testClassNameValidityGetter	ported	crates/http-kernel/tests/kernel_test.rs::testClassNameValidityGetter
 Tests/KernelTest.php	KernelTest::testClone	ported	crates/http-kernel/tests/kernel_test.rs::testClone
 Tests/KernelTest.php	KernelTest::testConstructor	ported	crates/http-kernel/tests/kernel_test.rs::testConstructor
-Tests/KernelTest.php	KernelTest::testContainerBuildLockIsHeldWhileDumpingAndReleasedAfterBoot	pending	
-Tests/KernelTest.php	KernelTest::testContainerBuildLockIsReleasedWhenContainerFailsToBuild	pending	
+Tests/KernelTest.php	KernelTest::testContainerBuildLockIsHeldWhileDumpingAndReleasedAfterBoot	n/a: checks the PHP container file that Kernel dumps to var/cache (meta file, legacy dirs, build lock, fresh-cache check); the Rust kernel builds its container in memory (owner, December 17)	
+Tests/KernelTest.php	KernelTest::testContainerBuildLockIsReleasedWhenContainerFailsToBuild	n/a: checks the PHP container file that Kernel dumps to var/cache (meta file, legacy dirs, build lock, fresh-cache check); the Rust kernel builds its container in memory (owner, December 17)	
 Tests/KernelTest.php	KernelTest::testDebugBootSetsShellVerbosity	ported	crates/http-kernel/tests/kernel_test.rs::testDebugBootSetsShellVerbosity
 Tests/KernelTest.php	KernelTest::testEmptyEnv	ported	crates/http-kernel/tests/kernel_test.rs::testEmptyEnv
 Tests/KernelTest.php	KernelTest::testHandleBootsTheKernel	ported	crates/http-kernel/tests/kernel_test.rs::testHandleBootsTheKernel
 Tests/KernelTest.php	KernelTest::testHandleCallsHandleOnHttpKernel	ported	crates/http-kernel/tests/kernel_test.rs::testHandleCallsHandleOnHttpKernel
 Tests/KernelTest.php	KernelTest::testHttpCacheHandlesRequestsAfterKernelBoot	ported	crates/http-kernel/tests/kernel_test.rs::testHttpCacheHandlesRequestsAfterKernelBoot
 Tests/KernelTest.php	KernelTest::testInitializeBundleThrowsExceptionWhenRegisteringTwoBundlesWithTheSameName	ported	crates/http-kernel/tests/kernel_test.rs::testInitializeBundleThrowsExceptionWhenRegisteringTwoBundlesWithTheSameName
-Tests/KernelTest.php	KernelTest::testInitializeContainerClearsOldContainers	pending	
+Tests/KernelTest.php	KernelTest::testInitializeContainerClearsOldContainers	n/a: checks the PHP container file that Kernel dumps to var/cache (meta file, legacy dirs, build lock, fresh-cache check); the Rust kernel builds its container in memory (owner, December 17)	
 Tests/KernelTest.php	KernelTest::testKernelExtension	ported	crates/http-kernel/tests/kernel_test.rs::testKernelExtension
 Tests/KernelTest.php	KernelTest::testKernelPass	ported	crates/http-kernel/tests/kernel_test.rs::testKernelPass
-Tests/KernelTest.php	KernelTest::testKernelReset	pending	
+Tests/KernelTest.php	KernelTest::testKernelReset	n/a: checks the PHP container file that Kernel dumps to var/cache (meta file, legacy dirs, build lock, fresh-cache check); the Rust kernel builds its container in memory (owner, December 17)	
 Tests/KernelTest.php	KernelTest::testKernelStartTimeIsResetWhileBootingAlreadyBootedKernel	ported	crates/http-kernel/tests/kernel_test.rs::testKernelStartTimeIsResetWhileBootingAlreadyBootedKernel
 Tests/KernelTest.php	KernelTest::testKernelWithoutBundles	ported	crates/http-kernel/tests/kernel_test.rs::testKernelWithoutBundles
 Tests/KernelTest.php	KernelTest::testLocateResourceOnDirectories	ported	crates/http-kernel/tests/kernel_test.rs::testLocateResourceOnDirectories
@@ -995,7 +995,7 @@ Tests/KernelTest.php	KernelTest::testTerminateGoesThroughHttpCache	ported	crates
 Tests/KernelTest.php	KernelTest::testTerminateReturnsSilentlyIfKernelIsNotBooted	ported	crates/http-kernel/tests/kernel_test.rs::testTerminateReturnsSilentlyIfKernelIsNotBooted
 Tests/KernelTest.php	KernelTest::testTrustedParameters	ported	crates/http-kernel/tests/kernel_test.rs::testTrustedParameters
 Tests/KernelTest.php	KernelTest::testWarmup	ported	crates/http-kernel/tests/kernel_test.rs::testWarmup
-Tests/KernelTest.php	KernelTest::testWarmupIsNotRunOnSubsequentBoot	pending	
+Tests/KernelTest.php	KernelTest::testWarmupIsNotRunOnSubsequentBoot	n/a: checks the PHP container file that Kernel dumps to var/cache (meta file, legacy dirs, build lock, fresh-cache check); the Rust kernel builds its container in memory (owner, December 17)	
 Tests/KernelUnserializeTrampolineTest.php	KernelUnserializeTrampolineTest::testUnserializeRejectsStringableTrampoline	ported	crates/http-kernel/tests/kernel_unserialize_trampoline_test.rs::testUnserializeRejectsStringableTrampoline
 Tests/Log/LoggerTest.php	LoggerTest::testContextCanContainAnything	ported	crates/http-kernel/tests/logger_test.rs::testContextCanContainAnything
 Tests/Log/LoggerTest.php	LoggerTest::testContextExceptionKeyCanBeExceptionOrOtherValues	ported	crates/http-kernel/tests/logger_test.rs::testContextExceptionKeyCanBeExceptionOrOtherValues

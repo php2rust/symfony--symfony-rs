@@ -11,7 +11,7 @@
 //! `Fixtures/Bundle1Bundle` and are skipped when `upstream/` is not
 //! fetched. The globals start empty.
 //!
-//! Pending: the kernel keeps its compiled container in memory and dumps
+//! n/a: the kernel keeps its compiled container in memory and dumps
 //! nothing (see `kernel.rs`), so testInitializeContainerClearsOldContainers,
 //! testContainerBuildLockIsReleasedWhenContainerFailsToBuild,
 //! testContainerBuildLockIsHeldWhileDumpingAndReleasedAfterBoot,
