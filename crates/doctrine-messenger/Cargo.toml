@@ -1,0 +1,32 @@
+[package]
+name = "symfony-doctrine-messenger"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+description = "Port of symfony/doctrine-messenger: the Doctrine DBAL transport of symfony/messenger"
+# The integration tests build as one binary (tests/main.rs) instead of one
+# per file: one link and one set of build artifacts.
+autotests = false
+
+[[test]]
+name = "integration"
+path = "tests/main.rs"
+
+[dependencies]
+php-value = { workspace = true }
+php2rust-doctrine-dbal = { workspace = true }
+psr-log = { workspace = true }
+symfony-clock = { path = "../clock" }
+symfony-error-handler = { path = "../error-handler" }
+symfony-event-dispatcher = { path = "../event-dispatcher" }
+symfony-messenger = { path = "../messenger" }
+
+[dev-dependencies]
+php2rust-doctrine-dbal = { workspace = true, features = ["pdo_pgsql"] }
+rstest = "0.26.1"
+symfony-messenger = { path = "../messenger", features = ["serializer"] }
+symfony-serializer = { path = "../serializer" }
+
+[lints]
+workspace = true

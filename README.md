@@ -59,6 +59,7 @@ included, with 0 failed and 3 ignored (December 8, 2026, after
 | [`symfony-remote-event`](crates/remote-event/README.md) | `symfony/remote-event` | `RemoteEvent` and its mailer and SMS events, `ConsumerInterface`, `PayloadConverterInterface`, `ConsumeRemoteEventMessage` and `ConsumeRemoteEventHandler` (a bus handler that finds the consumer of the event type in a container) |
 | [`symfony-webhook`](crates/webhook/README.md) | `symfony/webhook` | Receiving webhooks (`RequestParser` with HMAC signatures, `AbstractRequestParser`, `WebhookController`, which dispatches `ConsumeRemoteEventMessage`s) and sending them (`Transport`, the header, signature and JSON body configurators, `SendWebhookHandler`); the request parser test case helper |
 | [`symfony-redis-messenger`](crates/redis-messenger/README.md) | `symfony/redis-messenger` | The Redis Streams transport of symfony/messenger (`Connection` with delayed messages, claims of abandoned messages, Sentinel and cluster DSNs; `RedisTransport`, its receiver, sender and factory) on symfony-cache's Redis client |
+| [`symfony-doctrine-messenger`](crates/doctrine-messenger/README.md) | `symfony/doctrine-messenger` | The Doctrine DBAL transport of symfony/messenger (`Connection` with delayed messages, redelivery and keepalive; `PostgreSqlConnection` with LISTEN/NOTIFY; the receiver, sender, transport, factory and `PostgreSqlNotifyOnIdleListener`) on the doctrine/dbal port |
 | [`symfony-psr-http-message-bridge`](crates/psr-http-message-bridge/README.md) | `symfony/psr-http-message-bridge` | `PsrHttpFactory` (HttpFoundation requests and responses to PSR-7 ones, over nyholm/psr7 or other PSR-17 factories), `HttpFoundationFactory` (PSR-7 to HttpFoundation, with the bridge's `UploadedFile`), `PsrServerRequestResolver` and `PsrResponseListener` (feature `http-kernel`) |
 | [`symfony-config`](crates/config/README.md) | `symfony/config` | Definition, Builder, dumpers, XmlUtils, loaders, resources, ConfigCache |
 | `symfony-console` | `symfony/console` | The Yaml and Dotenv commands use the [workspace Console crate](crates/console) |
@@ -282,6 +283,7 @@ percentage; later changes are authoritative in `parity/`):
 | symfony/dependency-injection | 1,436 | 1,369 | 67 | 0 |
 | symfony/deprecation-contracts | 0 | 0 | 0 | 0 |
 | symfony/doctrine-bridge | 377 | 377 | 0 | 0 |
+| symfony/doctrine-messenger | 131 | 121 | 5 | 5 |
 | symfony/dom-crawler | 222 | 222 | 0 | 0 |
 | symfony/dotenv | 57 | 57 | 0 | 0 |
 | symfony/error-handler | 114 | 100 | 14 | 0 |
@@ -343,7 +345,7 @@ percentage; later changes are authoritative in `parity/`):
 | symfony/webhook | 12 | 12 | 0 | 0 |
 | symfony/workflow | 161 | 161 | 0 | 0 |
 | symfony/yaml | 342 | 341 | 1 | 0 |
-| **Total** | **25,159** | **24,111** | **790** | **258** |
+| **Total** | **25,290** | **24,232** | **795** | **263** |
 
 The packages that moved to their own php2rust repositories keep their test
 manifests there. Snapshot of those manifests, December 10, 2026 (each

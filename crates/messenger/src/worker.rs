@@ -392,9 +392,10 @@ impl Worker {
             }
 
             if !self.flush(Force::After(30.0))? && !envelope_handled {
-                self.dispatch(&mut WorkerRunningEvent::new(self.clone(), true))?;
+                let mut event = WorkerRunningEvent::new(self.clone(), true);
+                self.dispatch(&mut event)?;
 
-                if self.0.should_stop.load(Ordering::SeqCst) {
+                if self.0.should_stop.load(Ordering::SeqCst) || event.should_skip_sleep() {
                     continue;
                 }
 

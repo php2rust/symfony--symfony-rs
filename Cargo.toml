@@ -21,6 +21,7 @@ members = [
     "crates/workflow",
     "crates/uid",
     "crates/messenger",
+    "crates/doctrine-messenger",
     "crates/redis-messenger",
     "crates/mailer",
     "crates/notifier",

@@ -187,9 +187,14 @@ impl EventObject for WorkerRateLimitedEvent {
 
 /// `WorkerRunningEvent`.
 #[derive(Clone)]
+#[expect(
+    clippy::struct_excessive_bools,
+    reason = "upstream's two independent flags, isWorkerIdle and skipSleep"
+)]
 pub struct WorkerRunningEvent {
     worker: Worker,
     is_worker_idle: bool,
+    skip_sleep: bool,
 }
 
 impl WorkerRunningEvent {
@@ -200,6 +205,7 @@ impl WorkerRunningEvent {
         Self {
             worker,
             is_worker_idle,
+            skip_sleep: false,
         }
     }
 
@@ -211,6 +217,19 @@ impl WorkerRunningEvent {
     /// `isWorkerIdle()`.
     pub const fn is_worker_idle(&self) -> bool {
         self.is_worker_idle
+    }
+
+    /// `skipSleep()` (symfony/messenger v8.1.15): tells an idle worker to
+    /// poll its receivers again right away instead of sleeping. Meant for
+    /// listeners that block until a message is available, e.g. on a
+    /// database notification.
+    pub const fn skip_sleep(&mut self) {
+        self.skip_sleep = true;
+    }
+
+    /// `shouldSkipSleep()` (symfony/messenger v8.1.15).
+    pub const fn should_skip_sleep(&self) -> bool {
+        self.skip_sleep
     }
 }
 

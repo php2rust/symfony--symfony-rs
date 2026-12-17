@@ -4933,6 +4933,21 @@ dependencies = [
 ]
 
 [[package]]
+name = "symfony-doctrine-messenger"
+version = "0.1.0"
+dependencies = [
+ "php2rust-doctrine-dbal",
+ "php2rust-value",
+ "psr-log 0.1.0 (git+https://github.com/php2rust/php-fig--log-rs?rev=c57d971657cf942ac05d0a09cc379371640c5c9c)",
+ "rstest",
+ "symfony-clock",
+ "symfony-error-handler",
+ "symfony-event-dispatcher",
+ "symfony-messenger",
+ "symfony-serializer",
+]
+
+[[package]]
 name = "symfony-dom-crawler"
 version = "0.1.0"
 dependencies = [

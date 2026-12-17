@@ -17,6 +17,7 @@ symfony/debug-bundle	v8.1.0	2da1f202b38f646dbee032529cfd8e727cd12cd1	https://git
 symfony/dependency-injection	v8.1.10	9b34cad844bcbc878a05056e3ffac5377e0e140a	https://github.com/symfony/dependency-injection.git
 symfony/deprecation-contracts	v3.7.1	f3202fa1b5097b0af062dc978b32ecf63404e31d	https://github.com/symfony/deprecation-contracts.git
 symfony/doctrine-bridge	v8.1.9	1ada49a9fd7484e39b6831472a62a2c3d61000dc	https://github.com/symfony/doctrine-bridge.git
+symfony/doctrine-messenger	v8.1.15	cde06c252f55af0c9cf098bff97b9a07ae9974b0	https://github.com/symfony/doctrine-messenger.git
 symfony/dom-crawler	v8.1.5	94f70e1b2e5b7b8f8618871fd9eaad3e39e9f03d	https://github.com/symfony/dom-crawler.git
 symfony/dotenv	v8.1.6	4ea87b35c75f7052309ec9735c0eb5c1fd7d2182	https://github.com/symfony/dotenv.git
 symfony/error-handler	v8.1.10	84c6d73f990ae22dbd45625c056d7ff99ca6810d	https://github.com/symfony/error-handler.git
