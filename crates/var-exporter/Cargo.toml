@@ -11,12 +11,22 @@ autotests = false
 name = "integration"
 path = "tests/main.rs"
 
+# Declares upstream's fixture classes (MyWakeup, GoodNight, ...) as
+# objects that can change, which the integration binary declares as
+# objects built in one step: each binary has its own class registry.
+[[test]]
+name = "deep_clone"
+path = "tests/deep_clone/main.rs"
+
 [dependencies]
 # The values exported, and var_export() of numbers.
 php-value = { workspace = true }
+# The date classes DeepCloner copies.
+php-date = { workspace = true }
 
 [dev-dependencies]
 php2rust-test-support = { workspace = true }
+rstest = "0.26.1"
 serde_json = "1.0.154"
 
 [lints]
