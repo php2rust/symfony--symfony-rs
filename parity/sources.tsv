@@ -5795,6 +5795,10 @@ crates/smsmode-notifier/src/smsmode_transport_factory.rs	symfony/smsmode-notifie
 crates/smsmode-notifier/tests/smsmode_options_test.rs	symfony/smsmode-notifier	Tests/SmsmodeOptionsTest.php	3ed1e97bf5bfe48a88105f8497738e17486ea897
 crates/smsmode-notifier/tests/smsmode_transport_factory_test.rs	symfony/smsmode-notifier	Tests/SmsmodeTransportFactoryTest.php	3ed1e97bf5bfe48a88105f8497738e17486ea897
 crates/smsmode-notifier/tests/smsmode_transport_test.rs	symfony/smsmode-notifier	Tests/SmsmodeTransportTest.php	3ed1e97bf5bfe48a88105f8497738e17486ea897
+crates/spot-hit-notifier/src/spot_hit_transport.rs	symfony/spot-hit-notifier	SpotHitTransport.php	d04c894d2d9a715974546bf0bee0b8c65fa04d1d
+crates/spot-hit-notifier/src/spot_hit_transport_factory.rs	symfony/spot-hit-notifier	SpotHitTransportFactory.php	d04c894d2d9a715974546bf0bee0b8c65fa04d1d
+crates/spot-hit-notifier/tests/spot_hit_transport_factory_test.rs	symfony/spot-hit-notifier	Tests/SpotHitTransportFactoryTest.php	d04c894d2d9a715974546bf0bee0b8c65fa04d1d
+crates/spot-hit-notifier/tests/spot_hit_transport_test.rs	symfony/spot-hit-notifier	Tests/SpotHitTransportTest.php	d04c894d2d9a715974546bf0bee0b8c65fa04d1d
 crates/stopwatch/src/section.rs	symfony/stopwatch	Section.php	21c07b026905d596e8379caeb115d87aa479499d
 crates/stopwatch/src/stopwatch.rs	symfony/stopwatch	Stopwatch.php	21c07b026905d596e8379caeb115d87aa479499d
 crates/stopwatch/src/stopwatch_event.rs	symfony/stopwatch	StopwatchEvent.php	21c07b026905d596e8379caeb115d87aa479499d
