@@ -53,6 +53,23 @@ pub trait ValueResolverInterface: Send + Sync {
         argument: &ArgumentMetadata,
     ) -> Result<Vec<Value>, Throwable>;
 
+    /// `resolve($request, $argument)` read the way `foreach` reads a PHP
+    /// generator: one value at a time, the resolver's code running
+    /// between them. A resolver whose PHP `resolve()` returns an array
+    /// gives its values at once (the default); one whose `resolve()` is a
+    /// generator yields them as it goes (as
+    /// [`crate::traceable_value_resolver::TraceableValueResolver`] does).
+    fn resolve_lazily<'a>(
+        &'a self,
+        request: &'a RequestHandle,
+        argument: &'a ArgumentMetadata,
+    ) -> Box<dyn Iterator<Item = Result<Value, Throwable>> + 'a> {
+        match self.resolve(request, argument) {
+            Ok(values) => Box::new(values.into_iter().map(Ok)),
+            Err(thrown) => Box::new(std::iter::once(Err(thrown))),
+        }
+    }
+
     /// The name of a resolver that stands for one made on first use (the
     /// string key of its iterable): what `$name` is where the resolver
     /// list gives none.

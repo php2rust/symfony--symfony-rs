@@ -82,6 +82,7 @@ mod terminal;
 mod tester_constraint;
 mod traceable_argument_resolver;
 mod traceable_command;
+mod traceable_value_resolver;
 mod tree_helper;
 mod tree_node;
 mod tree_style;
