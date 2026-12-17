@@ -5,10 +5,14 @@
 //! in require-dev only). Without the feature, `new Yaml()` gives upstream's
 //! `LogicException` for a missing component.
 //!
-//! The validator's error handler turns a deprecation that the parse
-//! triggers into a `ParseException`; the Rust parser triggers none (its
-//! `unserialize()` of `!php/object` values runs no user code), so that
-//! path is not ported.
+//! The validator's error handler turns an `E_USER_DEPRECATED` that the
+//! parse triggers (a class's `__unserialize()` for a `!php/object` value)
+//! into a `ParseException`, which the parser gives its line and snippet.
+//! The classes `!php/object` may create are those of the environment
+//! given to [`YamlValidator::with_environment`] (PHP's defined classes).
+//! An earlier error handler is not asked for the other errors (the
+//! handlers of `php_value::error_handler` are only restored); they are
+//! left to PHP's standard handler, which writes nothing here.
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
@@ -89,8 +93,24 @@ crate::constraint!(Yaml {
 });
 
 /// `YamlValidator`.
-#[derive(Debug, Clone, Copy, Default)]
-pub struct YamlValidator;
+#[derive(Debug, Clone, Default)]
+pub struct YamlValidator {
+    /// The constants and classes the parser sees.
+    #[cfg(feature = "yaml")]
+    environment: Option<std::sync::Arc<symfony_yaml::Environment>>,
+}
+
+impl YamlValidator {
+    /// A validator whose parser creates the classes of `environment` for
+    /// `!php/object` values.
+    #[cfg(feature = "yaml")]
+    #[must_use]
+    pub fn with_environment(environment: std::sync::Arc<symfony_yaml::Environment>) -> Self {
+        Self {
+            environment: Some(environment),
+        }
+    }
+}
 
 impl ConstraintValidatorInterface for YamlValidator {
     fn validate(
@@ -115,9 +135,29 @@ impl ConstraintValidatorInterface for YamlValidator {
 
         #[cfg(feature = "yaml")]
         {
-            let mut parser = symfony_yaml::parser::Parser::new();
+            use php_value::error_handler::{self, E_ALL, ErrorLevel};
+
+            let mut parser = self.environment.clone().map_or_else(
+                symfony_yaml::parser::Parser::new,
+                symfony_yaml::parser::Parser::with_environment,
+            );
             let flags = symfony_yaml::Flags(u32::try_from(constraint.flags).unwrap_or(0));
-            if let Err(e) = parser.parse(value.as_bytes(), flags) {
+            // @see \Symfony\Component\Yaml\Command\LintCommand::validate(); the
+            // line given here is replaced by the parser's, which catches the
+            // exception and sets its line and snippet
+            let result = error_handler::with_handler(
+                E_ALL,
+                |error| {
+                    if error.level == ErrorLevel::UserDeprecated {
+                        let message = error.message.to_string_lossy().into_owned();
+                        return Err(symfony_yaml::ParseException::new(message, -1, None, None)
+                            .into_thrown());
+                    }
+                    Ok(false)
+                },
+                || parser.parse(value.as_bytes(), flags),
+            );
+            if let Err(e) = result {
                 context
                     .build_violation(constraint.message.as_str())?
                     .set_parameter("{{ error }}", Value::String(e.get_message().clone()))

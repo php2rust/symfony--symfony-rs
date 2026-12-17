@@ -13,8 +13,8 @@
 
 use std::fmt;
 
-use php_value::PhpString;
 use php_value::json::{JsonFlags, encode_string};
+use php_value::{PhpString, Thrown, Value};
 
 /// Thrown when an error occurs during parsing.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -27,6 +27,50 @@ pub struct ParseException {
 }
 
 impl ParseException {
+    /// `ParseException::class`.
+    pub const CLASS: &'static str = "Symfony\\Component\\Yaml\\Exception\\ParseException";
+
+    /// The exception as PHP code (an error handler) throws it: the class,
+    /// the message, and the raw message, line, snippet and file as
+    /// properties.
+    #[must_use]
+    pub fn into_thrown(self) -> Thrown {
+        let snippet = self.snippet.clone().map_or(Value::Null, Value::String);
+        let file = self.parsed_file.clone().map_or(Value::Null, Value::from);
+        Thrown::new(Self::CLASS, self.message, 0)
+            .with_property("rawMessage", Value::from(self.raw_message))
+            .with_property("parsedLine", Value::Int(self.parsed_line))
+            .with_property("snippet", snippet)
+            .with_property("parsedFile", file)
+    }
+
+    /// The `ParseException` that PHP code threw ([`Self::into_thrown`]);
+    /// `None` for another class.
+    #[must_use]
+    pub fn from_thrown(thrown: &Thrown) -> Option<Self> {
+        if thrown.class != Self::CLASS {
+            return None;
+        }
+        let text = |name: &str| match thrown.property(name) {
+            Some(Value::String(s)) => Some(s.clone()),
+            _ => None,
+        };
+        let raw_message = text("rawMessage").map_or_else(
+            || thrown.message.to_string_lossy().into_owned(),
+            |s| s.to_string_lossy().into_owned(),
+        );
+        let parsed_line = match thrown.property("parsedLine") {
+            Some(Value::Int(line)) => *line,
+            _ => -1,
+        };
+        Some(Self::new(
+            raw_message,
+            parsed_line,
+            text("snippet"),
+            text("parsedFile").map(|s| s.to_string_lossy().into_owned()),
+        ))
+    }
+
     pub fn new(
         raw_message: impl Into<String>,
         parsed_line: i64,

@@ -1127,7 +1127,7 @@ Tests/Constraints/XmlValidatorTest.php	XmlValidatorTest::testValidXmlFormatValue
 Tests/Constraints/XmlValidatorTest.php	XmlValidatorTest::testValidXmlSchema	ported	crates/validator/tests/constraints/xml_validator_test.rs::testValidXmlSchema
 Tests/Constraints/XmlValidatorTest.php	XmlValidatorTest::testXmlSchemaWithFlags	ported	crates/validator/tests/constraints/xml_validator_test.rs::testXmlSchemaWithFlags
 Tests/Constraints/YamlTest.php	YamlTest::testAttributes	ported	crates/validator/tests/constraints/yaml_test.rs::testAttributes
-Tests/Constraints/YamlValidatorTest.php	YamlValidatorTest::testDeprecationTriggersParseException	pending	
+Tests/Constraints/YamlValidatorTest.php	YamlValidatorTest::testDeprecationTriggersParseException	ported	crates/validator/tests/constraints/yaml_validator_test.rs::testDeprecationTriggersParseException
 Tests/Constraints/YamlValidatorTest.php	YamlValidatorTest::testInvalidFlags	ported	crates/validator/tests/constraints/yaml_validator_test.rs::testInvalidFlags
 Tests/Constraints/YamlValidatorTest.php	YamlValidatorTest::testInvalidValues	ported	crates/validator/tests/constraints/yaml_validator_test.rs::testInvalidValues
 Tests/Constraints/YamlValidatorTest.php	YamlValidatorTest::testYamlIsValid	ported	crates/validator/tests/constraints/yaml_validator_test.rs::testYamlIsValid
