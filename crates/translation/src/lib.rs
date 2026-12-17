@@ -28,6 +28,7 @@ pub mod logging_translator;
 pub mod message_catalogue;
 pub mod php;
 pub mod provider;
+pub mod pseudo_localization_translator;
 pub mod reader;
 pub mod static_message;
 pub mod translatable_message;

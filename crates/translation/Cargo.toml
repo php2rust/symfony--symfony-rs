@@ -30,6 +30,8 @@ php-dom = { workspace = true }
 # IntlFormatter: PHP's \MessageFormatter.
 php-intl-format = { workspace = true }
 php-value = { workspace = true }
+# PseudoLocalizationTranslator's `parse_html` (DOMDocument::loadHTML()).
+php2rust-dom-html = { workspace = true }
 # LoggingTranslator's logger.
 psr-log = { workspace = true }
 symfony-config = { path = "../config" }

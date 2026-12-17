@@ -82,7 +82,7 @@ Provider/ProviderFactoryInterface.php	ProviderFactoryInterface	8	ported	crates/t
 Provider/ProviderInterface.php	ProviderInterface	9	ported	crates/translation/src/provider/mod.rs
 Provider/TranslationProviderCollection.php	TranslationProviderCollection	29	ported	crates/translation/src/provider/translation_provider_collection.rs
 Provider/TranslationProviderCollectionFactory.php	TranslationProviderCollectionFactory	31	ported	crates/translation/src/provider/translation_provider_collection_factory.rs
-PseudoLocalizationTranslator.php	PseudoLocalizationTranslator	270	pending	
+PseudoLocalizationTranslator.php	PseudoLocalizationTranslator	270	ported	crates/translation/src/pseudo_localization_translator.rs
 Reader/TranslationReader.php	TranslationReader	27	ported	crates/translation/src/reader/mod.rs
 Reader/TranslationReaderInterface.php	TranslationReaderInterface	6	ported	crates/translation/src/reader/mod.rs
 Resources/bin/translation-status.php	-	210	pending	

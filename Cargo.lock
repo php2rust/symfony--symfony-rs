@@ -5231,6 +5231,7 @@ dependencies = [
  "mago-span",
  "mago-syntax",
  "php2rust-dom",
+ "php2rust-dom-html",
  "php2rust-intl",
  "php2rust-intl-format",
  "php2rust-regex",

@@ -37,6 +37,7 @@ mod mo_file_loader_test;
 mod php_ast_extractor_test;
 mod php_file_loader_test;
 mod po_file_loader_test;
+mod pseudo_localization_translator_test;
 mod qt_file_loader_test;
 mod recorded_catalogue;
 mod recorded_qt;
