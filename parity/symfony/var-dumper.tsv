@@ -149,13 +149,13 @@ Tests/Caster/StubCasterTest.php	StubCasterTest::testArgsStubNoParamWithExtraArgs
 Tests/Caster/StubCasterTest.php	StubCasterTest::testArgsStubWithClosure	ported	crates/var-dumper/tests/stub_caster_test.rs::testArgsStubWithClosure
 Tests/Caster/StubCasterTest.php	StubCasterTest::testArgsStubWithDefaults	ported	crates/var-dumper/tests/stub_caster_test.rs::testArgsStubWithDefaults
 Tests/Caster/StubCasterTest.php	StubCasterTest::testArgsStubWithExtraArgs	ported	crates/var-dumper/tests/stub_caster_test.rs::testArgsStubWithExtraArgs
-Tests/Caster/StubCasterTest.php	StubCasterTest::testClassStub	pending	
-Tests/Caster/StubCasterTest.php	StubCasterTest::testClassStubWithAnonymousClass	pending	
-Tests/Caster/StubCasterTest.php	StubCasterTest::testClassStubWithNotExistingClass	pending	
-Tests/Caster/StubCasterTest.php	StubCasterTest::testClassStubWithNotExistingMethod	pending	
+Tests/Caster/StubCasterTest.php	StubCasterTest::testClassStub	ported	crates/var-dumper/tests/stub_caster_test.rs::testClassStub
+Tests/Caster/StubCasterTest.php	StubCasterTest::testClassStubWithAnonymousClass	ported	crates/var-dumper/tests/stub_caster_test.rs::testClassStubWithAnonymousClass
+Tests/Caster/StubCasterTest.php	StubCasterTest::testClassStubWithNotExistingClass	ported	crates/var-dumper/tests/stub_caster_test.rs::testClassStubWithNotExistingClass
+Tests/Caster/StubCasterTest.php	StubCasterTest::testClassStubWithNotExistingMethod	ported	crates/var-dumper/tests/stub_caster_test.rs::testClassStubWithNotExistingMethod
 Tests/Caster/StubCasterTest.php	StubCasterTest::testEmptyStub	ported	crates/var-dumper/tests/stub_caster_test.rs::testEmptyStub
-Tests/Caster/StubCasterTest.php	StubCasterTest::testLinkStub	pending	
-Tests/Caster/StubCasterTest.php	StubCasterTest::testLinkStubWithNoFileLink	pending	
+Tests/Caster/StubCasterTest.php	StubCasterTest::testLinkStub	ported	crates/var-dumper/tests/stub_caster_test.rs::testLinkStub
+Tests/Caster/StubCasterTest.php	StubCasterTest::testLinkStubWithNoFileLink	ported	crates/var-dumper/tests/stub_caster_test.rs::testLinkStubWithNoFileLink
 Tests/Caster/StubCasterTest.php	StubCasterTest::testVirtualPropertyStub	ported	crates/var-dumper/tests/stub_caster_test.rs::testVirtualPropertyStub
 Tests/Caster/StubCasterTest.php	StubCasterTest::testVirtualPropertyWithoutTypeStub	ported	crates/var-dumper/tests/stub_caster_test.rs::testVirtualPropertyWithoutTypeStub
 Tests/Caster/SymfonyCasterTest.php	SymfonyCasterTest::testCastUlid	pending	

@@ -8,9 +8,12 @@
 
 use php_value::reflection::{MethodInfo, ParameterInfo, PropertyInfo, PropertyKind, Visibility};
 use php_value::{PhpArray, Value};
-use symfony_var_dumper::caster::{args_stub, scalar_stub, virtual_stub};
+use symfony_var_dumper::HtmlDumper;
+use symfony_var_dumper::caster::{args_stub, class_stub, link_stub, scalar_stub, virtual_stub};
 use symfony_var_dumper::reflection::{self, FunctionInfo};
 use symfony_var_dumper::test::var_dumper_test_trait::VarDumperTestTrait;
+
+use crate::common::{assert_string_matches_format, clone_var};
 
 fn dump_matches_format(expected: &str, args: Vec<Value>) {
     VarDumperTestTrait::new().assert_dump_matches_format(
@@ -143,4 +146,125 @@ fn testVirtualPropertyWithoutTypeStub() {
     let args = vec![virtual_stub::new(&property).to_value()];
 
     dump_matches_format(concat!("array:1 [\n", "  0 => ~\n", "]"), args);
+}
+
+const FOO_INTERFACE: &str = "Symfony\\Component\\VarDumper\\Tests\\Fixtures\\FooInterface";
+const FOO_INTERFACE_FILE: &[u8] = b"/upstream/Tests/Fixtures/FooInterface.php";
+
+/// `interface FooInterface` (line 5) and its `foo(?\stdClass $a,
+/// ?\stdClass $b = null)` (line 10).
+fn declare_foo_interface() {
+    reflection::register_class(FOO_INTERFACE, FOO_INTERFACE_FILE, 5);
+    let method = MethodInfo::new("foo")
+        .parameter(ParameterInfo::new("a").typed("?stdClass"))
+        .parameter(
+            ParameterInfo::new("b")
+                .typed("?stdClass")
+                .optional(Value::Null),
+        );
+    reflection::register_function(
+        Some(FOO_INTERFACE),
+        "foo",
+        FunctionInfo::new(method).declared_at(FOO_INTERFACE_FILE, 10),
+    );
+}
+
+/// `$dumper = new HtmlDumper()` with the test's header and boundaries,
+/// the dump of `[$stub]` returned with `display_options`.
+fn html_dump(stub: Value, display_options: &[(&str, &str)]) -> Vec<u8> {
+    let mut options = PhpArray::new();
+    for (key, value) in display_options {
+        options.insert(*key, Value::from(*value));
+    }
+    let mut dumper = HtmlDumper::new(None, None, 0);
+    dumper.set_dump_header(Some("<foo></foo>"));
+    dumper.set_dump_boundaries("<bar>", "</bar>");
+    let data = clone_var(&Value::Array(PhpArray::list(vec![stub])));
+    dumper
+        .dump_with_options(&data, true, options)
+        .ok()
+        .flatten()
+        .map_or_else(Vec::new, |dump| dump.as_bytes().to_vec())
+}
+
+/// The dump of `[$stub]` as one `<a>` link around `span`.
+fn assert_link(stub: Value, display_options: &[(&str, &str)], link: &str) {
+    let expected = format!(
+        "<foo></foo><bar><span class=sf-dump-note>array:1</span> [<samp data-depth=1 class=sf-dump-expanded>\n  <span class=sf-dump-index>0</span> => \"{link}\"\n</samp>]\n</bar>\n"
+    );
+    assert_string_matches_format(expected.as_bytes(), &html_dump(stub, display_options));
+}
+
+#[test]
+fn testLinkStub() {
+    let file = concat!(env!("CARGO_MANIFEST_DIR"), "/tests/stub_caster_test.rs");
+    let var = link_stub::new(STUB_CASTER_TEST.as_bytes(), 0, Some(file.as_bytes())).to_value();
+
+    assert_link(
+        var,
+        &[("fileLinkFormat", "%f:%l")],
+        "<a href=\"%sstub_caster_test.rs:0\" rel=\"noopener noreferrer\"><span class=sf-dump-str title=\"55 characters\">Symfony\\Component\\VarDumper\\Tests\\Caster\\StubCasterTest</span></a>",
+    );
+}
+
+#[test]
+fn testLinkStubWithNoFileLink() {
+    let var = link_stub::new(b"example.com", 0, Some(b"http://example.com")).to_value();
+
+    assert_link(
+        var,
+        &[("fileLinkFormat", "%f:%l")],
+        "<a href=\"http://example.com\" target=\"_blank\" rel=\"noopener noreferrer\"><span class=sf-dump-str title=\"11 characters\">example.com</span></a>",
+    );
+}
+
+#[test]
+fn testClassStub() {
+    declare_foo_interface();
+    let var = class_stub::with_method("hello", FOO_INTERFACE, "foo").to_value();
+
+    assert_link(
+        var,
+        &[("fileLinkFormat", "%f:%l")],
+        "<a href=\"%sFooInterface.php:10\" rel=\"noopener noreferrer\"><span class=sf-dump-str title=\"40 characters\">hello(?stdClass $a, ?stdClass $b = null)</span></a>",
+    );
+}
+
+#[test]
+fn testClassStubWithNotExistingClass() {
+    let var =
+        class_stub::new("Symfony\\Component\\VarDumper\\Tests\\Caster\\NotExisting").to_value();
+
+    assert_link(
+        var,
+        &[],
+        "<span class=\"sf-dump-str sf-dump-ellipsization\" title=\"Symfony\\Component\\VarDumper\\Tests\\Caster\\NotExisting\n52 characters\"><span class=\"sf-dump-ellipsis sf-dump-ellipsis-class\">Symfony\\Component\\VarDumper\\Tests\\Caster</span><span class=\"sf-dump-ellipsis sf-dump-ellipsis-class\">\\</span><span class=\"sf-dump-ellipsis-tail\">NotExisting</span></span>",
+    );
+}
+
+#[test]
+fn testClassStubWithNotExistingMethod() {
+    declare_foo_interface();
+    let var = class_stub::with_method("hello", FOO_INTERFACE, "missing").to_value();
+
+    assert_link(
+        var,
+        &[("fileLinkFormat", "%f:%l")],
+        "<a href=\"%sFooInterface.php:5\" rel=\"noopener noreferrer\"><span class=sf-dump-str title=\"5 characters\">hello</span></a>",
+    );
+}
+
+#[test]
+fn testClassStubWithAnonymousClass() {
+    // `new class extends \Exception {}` at line 239: PHP names the class
+    // after its parent, its file and line.
+    let class = "Exception@anonymous\0/upstream/Tests/Caster/StubCasterTest.php:239$0";
+    reflection::register_class(class, b"/upstream/Tests/Caster/StubCasterTest.php", 239);
+    let var = class_stub::new(class).to_value();
+
+    assert_link(
+        var,
+        &[("fileLinkFormat", "%f:%l")],
+        "<a href=\"%sStubCasterTest.php:239\" rel=\"noopener noreferrer\"><span class=sf-dump-str title=\"19 characters\">Exception@anonymous</span></a>",
+    );
 }

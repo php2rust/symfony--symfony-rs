@@ -16,6 +16,8 @@ path = "tests/main.rs"
 php-value = { workspace = true }
 # DateCaster: the date classes, DatePeriod and their arithmetic.
 php-date = { workspace = true }
+# ClassStub: the anonymous class names of an identifier.
+php-pcre = { workspace = true }
 
 [dev-dependencies]
 # The recorded dumps (tests/data/*.json).
