@@ -11,6 +11,8 @@
 
 mod code_extension_test;
 mod configuration_test;
+mod icon_test;
+mod minify_test;
 mod content_security_policy_handler_test;
 mod support;
 mod template_manager_test;

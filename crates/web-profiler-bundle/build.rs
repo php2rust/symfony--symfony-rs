@@ -45,6 +45,8 @@ fn main() {
     let root = Path::new("tests/fixtures/code_extension");
     println!("cargo:rerun-if-changed={}", root.display());
     println!("cargo:rerun-if-changed=src/profiler/code_extension/definition.rs");
+    // The icon tests have one case per file (rstest `#[files]`).
+    println!("cargo:rerun-if-changed=resources/views");
     let json: serde_json::Value =
         serde_json::from_str(&fs::read_to_string(root.join("templates.json")).unwrap()).unwrap();
     let sources: Vec<(Vec<u8>, Vec<u8>)> = json

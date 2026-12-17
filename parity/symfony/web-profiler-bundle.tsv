@@ -81,11 +81,11 @@ Tests/Profiler/CodeExtensionTest.php	CodeExtensionTest::testFormatFileIntegratio
 Tests/Profiler/CodeExtensionTest.php	CodeExtensionTest::testMethodAbbreviationIntegration	ported	crates/web-profiler-bundle/tests/code_extension_test.rs::testMethodAbbreviationIntegration
 Tests/Profiler/TemplateManagerTest.php	TemplateManagerTest::testGetNameOfInvalidTemplate	ported	crates/web-profiler-bundle/tests/template_manager_test.rs::testGetNameOfInvalidTemplate
 Tests/Profiler/TemplateManagerTest.php	TemplateManagerTest::testGetNameValidTemplate	ported	crates/web-profiler-bundle/tests/template_manager_test.rs::testGetNameValidTemplate
-Tests/Resources/IconTest.php	IconTest::testIconFileContents	pending	
+Tests/Resources/IconTest.php	IconTest::testIconFileContents	ported	crates/web-profiler-bundle/tests/icon_test.rs::testIconFileContents
 Tests/Resources/MailerPanelTest.php	MailerPanelTest::testPanelRendersTheAttachmentAndTheRawMessage	pending	
 Tests/Resources/MailerPanelTest.php	MailerPanelTest::testPanelRendersWhenTheAttachedFileIsDeleted	pending	
 Tests/Resources/MailerPanelTest.php	MailerPanelTest::testPanelRendersWhenTheFileOfANonEmailMessageIsDeleted	pending	
-Tests/Resources/MinifyTest.php	MinifyTest::testNoSingleLineComments	pending	
+Tests/Resources/MinifyTest.php	MinifyTest::testNoSingleLineComments	ported	crates/web-profiler-bundle/tests/minify_test.rs::testNoSingleLineComments
 Tests/Resources/WorkflowPanelTest.php	WorkflowPanelTest::testPanelEscapesTagsInTheListenerMap	pending	
 Tests/Resources/WorkflowPanelTest.php	WorkflowPanelTest::testPanelEscapesTheDiagramSource	pending	
 Tests/Twig/WebProfilerExtensionTest.php	WebProfilerExtensionTest::testDumpHeaderIsDisplayed	ported	crates/web-profiler-bundle/tests/web_profiler_extension_test.rs::testDumpHeaderIsDisplayed
