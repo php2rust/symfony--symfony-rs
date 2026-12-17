@@ -38,6 +38,11 @@ couchbase = ["dep:snap"]
 # Psr16Cache.php and Adapter/Psr16Adapter.php (psr/simple-cache is in
 # upstream's require-dev only).
 simple-cache = ["dep:psr-simple-cache"]
+# symfony/http-foundation's Redis and Memcached session handlers and the
+# part of its SessionHandlerFactory that needs this crate
+# (symfony/http-foundation cannot depend on symfony/cache: the data collector
+# depends on it).
+session = ["dep:symfony-http-foundation", "memcached", "redis"]
 data-collector = ["dep:symfony-http-foundation", "dep:symfony-http-kernel", "dep:symfony-stopwatch", "dep:symfony-var-dumper"]
 
 [dependencies]
@@ -96,12 +101,13 @@ twox-hash = { version = "2.1.5", default-features = false, features = ["xxhash3_
 psr-simple-cache = { workspace = true }
 # LockRegistryTest: abs(crc32($key)) % 2, the slot of a key.
 crc32fast = "1.5.0"
-symfony-cache = { path = ".", features = ["couchbase", "data-collector", "dependency-injection", "doctrine-dbal", "memcached", "messenger", "pdo", "redis", "simple-cache", "sodium"] }
+symfony-cache = { path = ".", features = ["couchbase", "data-collector", "dependency-injection", "doctrine-dbal", "memcached", "messenger", "pdo", "redis", "session", "simple-cache", "sodium"] }
 symfony-dependency-injection = { path = "../dependency-injection" }
 # CachePoolPassTest dumps a compiled container (upstream's PhpDumper).
 symfony-di-emitter = { path = "../di-emitter" }
 php-value = { workspace = true, features = ["vectors"] }
 serde_json = "1"
+rstest = "0.26.1"
 php2rust-doctrine-dbal = { workspace = true }
 symfony-http-foundation = { path = "../http-foundation" }
 symfony-http-kernel = { path = "../http-kernel" }
