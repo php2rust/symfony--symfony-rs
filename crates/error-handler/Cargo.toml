@@ -26,7 +26,8 @@ php-date = { workspace = true }
 symfony-filesystem = { path = "../filesystem" }
 # PSR-3 loggers (`ErrorHandler`, `BufferingLogger`).
 psr-log = { workspace = true }
-# `CliErrorRenderer`: the CLI dump of the exception.
+# `CliErrorRenderer`: the CLI dump of the exception; var-dumper's
+# `CliDumper` takes `FileLinkFormatter` once installed.
 symfony-var-dumper = { path = "../var-dumper" }
 
 [dev-dependencies]

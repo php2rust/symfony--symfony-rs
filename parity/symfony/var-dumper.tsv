@@ -167,9 +167,9 @@ Tests/Cloner/DataTest.php	DataTest::testBasicData	ported	crates/var-dumper/tests
 Tests/Cloner/DataTest.php	DataTest::testHardRefs	n/a: PHP references (&$value) do not exist in php-value	
 Tests/Cloner/DataTest.php	DataTest::testObject	ported	crates/var-dumper/tests/data_test.rs::testObject
 Tests/Cloner/DataTest.php	DataTest::testStub	ported	crates/var-dumper/tests/data_test.rs::testStub
-Tests/Cloner/StubTest.php	StubTest::testUninitializedStubPropertiesAreLeftUninitialized	pending	
-Tests/Cloner/StubTest.php	StubTest::testUnserializeNullInTypedProperty	pending	
-Tests/Cloner/StubTest.php	StubTest::testUnserializeNullValue	pending	
+Tests/Cloner/StubTest.php	StubTest::testUninitializedStubPropertiesAreLeftUninitialized	ported	crates/var-dumper/tests/stub_test.rs::testUninitializedStubPropertiesAreLeftUninitialized
+Tests/Cloner/StubTest.php	StubTest::testUnserializeNullInTypedProperty	ported	crates/var-dumper/tests/stub_test.rs::testUnserializeNullInTypedProperty
+Tests/Cloner/StubTest.php	StubTest::testUnserializeNullValue	ported	crates/var-dumper/tests/stub_test.rs::testUnserializeNullValue
 Tests/Cloner/VarClonerTest.php	VarClonerTest::testAddCaster	ported	crates/var-dumper/tests/default_casters.rs::testAddCaster
 Tests/Cloner/VarClonerTest.php	VarClonerTest::testCaster	ported	crates/var-dumper/tests/var_cloner_test.rs::testCaster
 Tests/Cloner/VarClonerTest.php	VarClonerTest::testClone	ported	crates/var-dumper/tests/var_cloner_test.rs::testClone
@@ -178,16 +178,16 @@ Tests/Cloner/VarClonerTest.php	VarClonerTest::testLimits	ported	crates/var-dumpe
 Tests/Cloner/VarClonerTest.php	VarClonerTest::testMaxIntBoundary	ported	crates/var-dumper/tests/var_cloner_test.rs::testMaxIntBoundary
 Tests/Cloner/VarClonerTest.php	VarClonerTest::testPhp74	n/a: PHP references (&$value) do not exist in php-value	
 Tests/Cloner/VarClonerTest.php	VarClonerTest::testPhp81Enums	ported	crates/var-dumper/tests/var_cloner_test.rs::testPhp81Enums
-Tests/Command/Descriptor/CliDescriptorTest.php	CliDescriptorTest::testDescribe	pending	
-Tests/Command/Descriptor/CliDescriptorTest.php	CliDescriptorTest::testItEscapesContextStrings	pending	
-Tests/Command/Descriptor/CliDescriptorTest.php	CliDescriptorTest::testItEscapesTheDumpedController	pending	
-Tests/Command/Descriptor/CliDescriptorTest.php	CliDescriptorTest::testItEscapesTheFileLink	pending	
-Tests/Command/Descriptor/HtmlDescriptorTest.php	HtmlDescriptorTest::testDescribe	pending	
-Tests/Command/Descriptor/HtmlDescriptorTest.php	HtmlDescriptorTest::testItEscapesContextStrings	pending	
-Tests/Command/Descriptor/HtmlDescriptorTest.php	HtmlDescriptorTest::testItKeepsContextStringsThatAreNotValidUtf8	pending	
-Tests/Command/Descriptor/HtmlDescriptorTest.php	HtmlDescriptorTest::testItKeepsTheDumpedControllerAsMarkup	pending	
-Tests/Command/Descriptor/HtmlDescriptorTest.php	HtmlDescriptorTest::testItOutputsStylesAndScriptsOnFirstDescribeCall	pending	
-Tests/Command/ServerDumpCommandTest.php	ServerDumpCommandTest::testComplete	pending	
+Tests/Command/Descriptor/CliDescriptorTest.php	CliDescriptorTest::testDescribe	ported	crates/console/tests/cli_descriptor_test.rs::testDescribe
+Tests/Command/Descriptor/CliDescriptorTest.php	CliDescriptorTest::testItEscapesContextStrings	ported	crates/console/tests/cli_descriptor_test.rs::testItEscapesContextStrings
+Tests/Command/Descriptor/CliDescriptorTest.php	CliDescriptorTest::testItEscapesTheDumpedController	ported	crates/console/tests/cli_descriptor_test.rs::testItEscapesTheDumpedController
+Tests/Command/Descriptor/CliDescriptorTest.php	CliDescriptorTest::testItEscapesTheFileLink	ported	crates/console/tests/cli_descriptor_test.rs::testItEscapesTheFileLink
+Tests/Command/Descriptor/HtmlDescriptorTest.php	HtmlDescriptorTest::testDescribe	ported	crates/console/tests/html_descriptor_test.rs::testDescribe
+Tests/Command/Descriptor/HtmlDescriptorTest.php	HtmlDescriptorTest::testItEscapesContextStrings	ported	crates/console/tests/html_descriptor_test.rs::testItEscapesContextStrings
+Tests/Command/Descriptor/HtmlDescriptorTest.php	HtmlDescriptorTest::testItKeepsContextStringsThatAreNotValidUtf8	ported	crates/console/tests/html_descriptor_test.rs::testItKeepsContextStringsThatAreNotValidUtf8
+Tests/Command/Descriptor/HtmlDescriptorTest.php	HtmlDescriptorTest::testItKeepsTheDumpedControllerAsMarkup	ported	crates/console/tests/html_descriptor_test.rs::testItKeepsTheDumpedControllerAsMarkup
+Tests/Command/Descriptor/HtmlDescriptorTest.php	HtmlDescriptorTest::testItOutputsStylesAndScriptsOnFirstDescribeCall	ported	crates/console/tests/html_descriptor_test.rs::testItOutputsStylesAndScriptsOnFirstDescribeCall
+Tests/Command/ServerDumpCommandTest.php	ServerDumpCommandTest::testComplete	ported	crates/console/tests/server_dump_command_test.rs::testComplete
 Tests/Dumper/CliDumperTest.php	CliDumperTest::testBuiltInClassString	ported	crates/var-dumper/tests/cli_dumper_test.rs::testBuiltInClassString
 Tests/Dumper/CliDumperTest.php	CliDumperTest::testC1ControlCharsAreEscaped	ported	crates/var-dumper/tests/cli_dumper_test.rs::testC1ControlCharsAreEscaped
 Tests/Dumper/CliDumperTest.php	CliDumperTest::testClassDumpStubNested	n/a: ClassDumpStub needs a PHP class table (static properties), which php-value does not have	
@@ -198,7 +198,7 @@ Tests/Dumper/CliDumperTest.php	CliDumperTest::testColorsOnTerminalWhenDumpingToP
 Tests/Dumper/CliDumperTest.php	CliDumperTest::testDumpArrayWithColor	ported	crates/var-dumper/tests/cli_dumper_test.rs::testDumpArrayWithColor
 Tests/Dumper/CliDumperTest.php	CliDumperTest::testDumpWithCommaFlag	ported	crates/var-dumper/tests/cli_dumper_test.rs::testDumpWithCommaFlag
 Tests/Dumper/CliDumperTest.php	CliDumperTest::testDumpWithCommaFlagsAndExceptionCodeExcerpt	ported	crates/var-dumper/tests/cli_dumper_test.rs::testDumpWithCommaFlagsAndExceptionCodeExcerpt
-Tests/Dumper/CliDumperTest.php	CliDumperTest::testFileLinkFormat	pending	
+Tests/Dumper/CliDumperTest.php	CliDumperTest::testFileLinkFormat	ported	crates/error-handler/tests/cli_dumper_file_link_format_test.rs::testFileLinkFormat
 Tests/Dumper/CliDumperTest.php	CliDumperTest::testFlags	n/a: putenv() needs std::env::set_var, which is unsafe in Rust 2024 (unsafe code is forbidden)	
 Tests/Dumper/CliDumperTest.php	CliDumperTest::testGet	n/a: PHP references (&$value) do not exist in php-value	
 Tests/Dumper/CliDumperTest.php	CliDumperTest::testIncompleteClass	ported	crates/var-dumper/tests/cli_dumper_test.rs::testIncompleteClass
@@ -207,10 +207,10 @@ Tests/Dumper/CliDumperTest.php	CliDumperTest::testObjectCast	ported	crates/var-d
 Tests/Dumper/CliDumperTest.php	CliDumperTest::testRefsInProperties	n/a: PHP references (&$value) do not exist in php-value	
 Tests/Dumper/CliDumperTest.php	CliDumperTest::testThrowingCaster	n/a: the caster is PHP code given to eval() and a Twig template class fixture	
 Tests/Dumper/CliDumperTest.php	CliDumperTest::testVirtualProperties	ported	crates/var-dumper/tests/cli_dumper_test.rs::testVirtualProperties
-Tests/Dumper/ContextProvider/RequestContextProviderTest.php	RequestContextProviderTest::testGetContextOnNullRequest	pending	
-Tests/Dumper/ContextProvider/RequestContextProviderTest.php	RequestContextProviderTest::testGetContextOnRequest	pending	
-Tests/Dumper/ContextProvider/SourceContextProviderTest.php	SourceContextProviderTest::testTwigFileExcerptWithCrlfLineEndings	pending	
-Tests/Dumper/ContextualizedDumperTest.php	ContextualizedDumperTest::testContextualizedCliDumper	pending	
+Tests/Dumper/ContextProvider/RequestContextProviderTest.php	RequestContextProviderTest::testGetContextOnNullRequest	ported	crates/http-kernel/tests/request_context_provider_test.rs::testGetContextOnNullRequest
+Tests/Dumper/ContextProvider/RequestContextProviderTest.php	RequestContextProviderTest::testGetContextOnRequest	ported	crates/http-kernel/tests/request_context_provider_test.rs::testGetContextOnRequest
+Tests/Dumper/ContextProvider/SourceContextProviderTest.php	SourceContextProviderTest::testTwigFileExcerptWithCrlfLineEndings	n/a: the dump place comes from #[track_caller]; a compiled Twig template is not a frame of the Rust call stack	
+Tests/Dumper/ContextualizedDumperTest.php	ContextualizedDumperTest::testContextualizedCliDumper	ported	crates/var-dumper/tests/contextualized_dumper_test.rs::testContextualizedCliDumper
 Tests/Dumper/FunctionsTest.php	FunctionsTest::testDumpReturnsAllArgsInArray	ported	crates/var-dumper/tests/functions_test.rs::testDumpReturnsAllArgsInArray
 Tests/Dumper/FunctionsTest.php	FunctionsTest::testDumpReturnsAllNamedArgsInArray	ported	crates/var-dumper/tests/functions_test.rs::testDumpReturnsAllNamedArgsInArray
 Tests/Dumper/FunctionsTest.php	FunctionsTest::testDumpReturnsFirstArg	ported	crates/var-dumper/tests/functions_test.rs::testDumpReturnsFirstArg
@@ -228,11 +228,11 @@ Tests/Dumper/HtmlDumperTest.php	HtmlDumperTest::testNonceClosureMayReturnNullToS
 Tests/Dumper/HtmlDumperTest.php	HtmlDumperTest::testNonceClosureMustReturnStringOrNull	ported	crates/var-dumper/tests/html_dumper_test.rs::testNonceClosureMustReturnStringOrNull
 Tests/Dumper/HtmlDumperTest.php	HtmlDumperTest::testNonceIsEscaped	ported	crates/var-dumper/tests/html_dumper_test.rs::testNonceIsEscaped
 Tests/Dumper/HtmlDumperTest.php	HtmlDumperTest::testVirtualProperties	ported	crates/var-dumper/tests/html_dumper_test.rs::testVirtualProperties
-Tests/Dumper/ServerDumperTest.php	ServerDumperTest::testDump	pending	
-Tests/Dumper/ServerDumperTest.php	ServerDumperTest::testDumpForwardsToWrappedDumperWhenServerIsUnavailable	pending	
-Tests/Server/ConnectionTest.php	ConnectionTest::testDump	pending	
-Tests/Server/ConnectionTest.php	ConnectionTest::testDumpClassString	pending	
-Tests/Server/ConnectionTest.php	ConnectionTest::testNoServer	pending	
+Tests/Dumper/ServerDumperTest.php	ServerDumperTest::testDump	ported	crates/var-dumper/tests/server_dumper_test.rs::testDump
+Tests/Dumper/ServerDumperTest.php	ServerDumperTest::testDumpForwardsToWrappedDumperWhenServerIsUnavailable	ported	crates/var-dumper/tests/server_dumper_test.rs::testDumpForwardsToWrappedDumperWhenServerIsUnavailable
+Tests/Server/ConnectionTest.php	ConnectionTest::testDump	ported	crates/var-dumper/tests/connection_test.rs::testDump
+Tests/Server/ConnectionTest.php	ConnectionTest::testDumpClassString	n/a: a class-string dump needs a PHP class table (static properties), which php-value does not have	
+Tests/Server/ConnectionTest.php	ConnectionTest::testNoServer	ported	crates/var-dumper/tests/connection_test.rs::testNoServer
 Tests/Test/VarDumperTestTraitTest.php	VarDumperTestTraitTest::testAllowsNonScalarExpectation	ported	crates/var-dumper/tests/var_dumper_test_trait_test.rs::testAllowsNonScalarExpectation
 Tests/Test/VarDumperTestTraitTest.php	VarDumperTestTraitTest::testItCanBeConfigured	ported	crates/var-dumper/tests/var_dumper_test_trait_test.rs::testItCanBeConfigured
 Tests/Test/VarDumperTestTraitTest.php	VarDumperTestTraitTest::testItComparesLargeData	ported	crates/var-dumper/tests/var_dumper_test_trait_test.rs::testItComparesLargeData

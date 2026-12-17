@@ -1,0 +1,21 @@
+<article data-dedup-id="%s">
+    <header>
+        <div class="row">
+            <h2 class="col">-</h2>
+            <time class="col text-small" title="2018-12-14T16:17:48+00:00" datetime="2018-12-14T16:17:48+00:00">
+                Fri, 14 Dec 2018 16:17:48 +0000
+            </time>
+        </div>
+        <div class="row">
+    <ul class="tags">
+        <li><span class="badge">project dir</span>src/Symfony/</li>
+    </ul>
+</div>
+    </header>
+    <section class="body">
+        <p class="text-small">
+            <a href="phpstorm://open?file=/Users/ogi/symfony/src/Symfony/Component/VarDumper/Tests/Command/Descriptor/CliDescriptorTest.php&amp;line=30">CliDescriptorTest.php on line 30</a>
+        </p>
+        [DUMPED]
+    </section>
+</article>

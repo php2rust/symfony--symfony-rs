@@ -692,6 +692,10 @@ crates/console/src/tester/constraint/command_failed.rs	symfony/console	Tester/Co
 crates/console/src/tester/constraint/command_is_invalid.rs	symfony/console	Tester/Constraint/CommandIsInvalid.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
 crates/console/src/tester/constraint/command_is_successful.rs	symfony/console	Tester/Constraint/CommandIsSuccessful.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
 crates/console/src/tester/execution_result.rs	symfony/console	Tester/ExecutionResult.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
+crates/console/src/var_dumper/cli_descriptor.rs	symfony/var-dumper	Command/Descriptor/CliDescriptor.php	3412a5af7d34a19515a77890fc804fe8e50d1a4f
+crates/console/src/var_dumper/dump_descriptor_interface.rs	symfony/var-dumper	Command/Descriptor/DumpDescriptorInterface.php	3412a5af7d34a19515a77890fc804fe8e50d1a4f
+crates/console/src/var_dumper/html_descriptor.rs	symfony/var-dumper	Command/Descriptor/HtmlDescriptor.php	3412a5af7d34a19515a77890fc804fe8e50d1a4f
+crates/console/src/var_dumper/server_dump_command.rs	symfony/var-dumper	Command/ServerDumpCommand.php	3412a5af7d34a19515a77890fc804fe8e50d1a4f
 crates/console/tests/ansi_color_mode.rs	symfony/console	Tests/Output/AnsiColorModeTest.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
 crates/console/tests/application.rs	symfony/console	Tests/ApplicationTest.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
 crates/console/tests/application_registry.rs	symfony/console	Tests/ApplicationTest.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
@@ -701,6 +705,7 @@ crates/console/tests/application_tester.rs	symfony/console	Tests/Tester/Applicat
 crates/console/tests/backed_enum_value_resolver.rs	symfony/console	Tests/ArgumentResolver/ValueResolver/BackedEnumValueResolverTest.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
 crates/console/tests/bash_completion_output.rs	symfony/console	Tests/Completion/Output/BashCompletionOutputTest.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
 crates/console/tests/builtin_type_value_resolver.rs	symfony/console	Tests/ArgumentResolver/ValueResolver/BuiltinTypeValueResolverTest.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
+crates/console/tests/cli_descriptor_test.rs	symfony/var-dumper	Tests/Command/Descriptor/CliDescriptorTest.php	3412a5af7d34a19515a77890fc804fe8e50d1a4f
 crates/console/tests/color.rs	symfony/console	Tests/ColorTest.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
 crates/console/tests/command.rs	symfony/console	Tests/Command/CommandTest.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
 crates/console/tests/command.rs	symfony/console	Tests/Fixtures/TestCommand.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
@@ -753,6 +758,7 @@ crates/console/tests/help_command.rs	symfony/console	Tests/Fixtures/FooCommand.p
 crates/console/tests/helper.rs	symfony/console	Tests/Helper/HelperTest.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
 crates/console/tests/helper_set.rs	symfony/console	Tests/Helper/HelperSetTest.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
 crates/console/tests/helper_set.rs	symfony/console	Tests/Helper/FormatterHelperTest.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
+crates/console/tests/html_descriptor_test.rs	symfony/var-dumper	Tests/Command/Descriptor/HtmlDescriptorTest.php	3412a5af7d34a19515a77890fc804fe8e50d1a4f
 crates/console/tests/input_argument_option.rs	symfony/console	Tests/Input/InputArgumentTest.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
 crates/console/tests/input_argument_option.rs	symfony/console	Tests/Input/InputOptionTest.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
 crates/console/tests/input_argv.rs	symfony/console	Tests/Input/ArgvInputTest.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
@@ -789,6 +795,7 @@ crates/console/tests/question.rs	symfony/console	Tests/Question/ChoiceQuestionTe
 crates/console/tests/question.rs	symfony/console	Tests/Question/ConfirmationQuestionTest.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
 crates/console/tests/question_helper.rs	symfony/console	Tests/Helper/QuestionHelperTest.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
 crates/console/tests/question_helper.rs	symfony/console	Tests/Helper/AbstractQuestionHelperTestCase.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
+crates/console/tests/server_dump_command_test.rs	symfony/var-dumper	Tests/Command/ServerDumpCommandTest.php	3412a5af7d34a19515a77890fc804fe8e50d1a4f
 crates/console/tests/service_value_resolver.rs	symfony/console	Tests/ArgumentResolver/ValueResolver/ServiceValueResolverTest.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
 crates/console/tests/signal_map.rs	symfony/console	Tests/SignalRegistry/SignalMapTest.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
 crates/console/tests/signal_registry.rs	symfony/console	Tests/SignalRegistry/SignalRegistryTest.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
@@ -1417,6 +1424,7 @@ crates/error-handler/src/exception/flatten_exception.rs	symfony/error-handler	Ex
 crates/error-handler/src/exception/silenced_error_context.rs	symfony/error-handler	Exception/SilencedErrorContext.php	84c6d73f990ae22dbd45625c056d7ff99ca6810d
 crates/error-handler/src/internal/tentative_types.rs	symfony/error-handler	Internal/TentativeTypes.php	84c6d73f990ae22dbd45625c056d7ff99ca6810d
 crates/error-handler/tests/class_not_found_error_enhancer_test.rs	symfony/error-handler	Tests/ErrorEnhancer/ClassNotFoundErrorEnhancerTest.php	84c6d73f990ae22dbd45625c056d7ff99ca6810d
+crates/error-handler/tests/cli_dumper_file_link_format_test.rs	symfony/var-dumper	Tests/Dumper/CliDumperTest.php	3412a5af7d34a19515a77890fc804fe8e50d1a4f
 crates/error-handler/tests/debug_class_loader_test.rs	symfony/error-handler	Tests/DebugClassLoaderTest.php	84c6d73f990ae22dbd45625c056d7ff99ca6810d
 crates/error-handler/tests/error_dump_command_test.rs	symfony/error-handler	Tests/Command/ErrorDumpCommandTest.php	84c6d73f990ae22dbd45625c056d7ff99ca6810d
 crates/error-handler/tests/error_handler_test.rs	symfony/error-handler	Tests/ErrorHandlerTest.php	84c6d73f990ae22dbd45625c056d7ff99ca6810d
@@ -2898,6 +2906,7 @@ crates/http-kernel/src/query_parameter_value_resolver.rs	symfony/http-kernel	Con
 crates/http-kernel/src/query_parameter_value_resolver.rs	symfony/http-kernel	Attribute/MapQueryParameter.php	460658504e26a2794aa614b4fbe6cf9bac2076fe
 crates/http-kernel/src/rate_limit_attribute_listener.rs	symfony/http-kernel	EventListener/RateLimitAttributeListener.php	460658504e26a2794aa614b4fbe6cf9bac2076fe
 crates/http-kernel/src/rate_limit_attribute_listener.rs	symfony/http-kernel	Attribute/RateLimit.php	460658504e26a2794aa614b4fbe6cf9bac2076fe
+crates/http-kernel/src/request_context_provider.rs	symfony/var-dumper	Dumper/ContextProvider/RequestContextProvider.php	3412a5af7d34a19515a77890fc804fe8e50d1a4f
 crates/http-kernel/src/request_header_value_resolver.rs	symfony/http-kernel	Controller/ArgumentResolver/RequestHeaderValueResolver.php	460658504e26a2794aa614b4fbe6cf9bac2076fe
 crates/http-kernel/src/request_header_value_resolver.rs	symfony/http-kernel	Attribute/MapRequestHeader.php	460658504e26a2794aa614b4fbe6cf9bac2076fe
 crates/http-kernel/src/request_payload_value_resolver.rs	symfony/http-kernel	Controller/ArgumentResolver/RequestPayloadValueResolver.php	460658504e26a2794aa614b4fbe6cf9bac2076fe
@@ -3021,6 +3030,7 @@ crates/http-kernel/tests/register_controller_argument_locators_pass_test.rs	symf
 crates/http-kernel/tests/register_locale_aware_services_pass_test.rs	symfony/http-kernel	Tests/DependencyInjection/RegisterLocaleAwareServicesPassTest.php	460658504e26a2794aa614b4fbe6cf9bac2076fe
 crates/http-kernel/tests/remove_empty_controller_argument_locators_pass_test.rs	symfony/http-kernel	Tests/DependencyInjection/RemoveEmptyControllerArgumentLocatorsPassTest.php	460658504e26a2794aa614b4fbe6cf9bac2076fe
 crates/http-kernel/tests/request_attribute_value_resolver_test.rs	symfony/http-kernel	Tests/Controller/ArgumentResolver/RequestAttributeValueResolverTest.php	460658504e26a2794aa614b4fbe6cf9bac2076fe
+crates/http-kernel/tests/request_context_provider_test.rs	symfony/var-dumper	Tests/Dumper/ContextProvider/RequestContextProviderTest.php	3412a5af7d34a19515a77890fc804fe8e50d1a4f
 crates/http-kernel/tests/request_data_collector_test.rs	symfony/http-kernel	Tests/DataCollector/RequestDataCollectorTest.php	460658504e26a2794aa614b4fbe6cf9bac2076fe
 crates/http-kernel/tests/request_header_value_resolver_test.rs	symfony/http-kernel	Tests/Controller/ArgumentResolver/RequestHeaderValueResolverTest.php	460658504e26a2794aa614b4fbe6cf9bac2076fe
 crates/http-kernel/tests/request_payload_value_resolver_test.rs	symfony/http-kernel	Tests/Controller/ArgumentResolver/RequestPayloadValueResolverTest.php	460658504e26a2794aa614b4fbe6cf9bac2076fe
@@ -5954,13 +5964,22 @@ crates/var-dumper/src/cloner/stub.rs	symfony/var-dumper	Cloner/Stub.php	3412a5af
 crates/var-dumper/src/cloner/var_cloner.rs	symfony/var-dumper	Cloner/VarCloner.php	3412a5af7d34a19515a77890fc804fe8e50d1a4f
 crates/var-dumper/src/dumper/abstract_dumper.rs	symfony/var-dumper	Dumper/AbstractDumper.php	3412a5af7d34a19515a77890fc804fe8e50d1a4f
 crates/var-dumper/src/dumper/cli_dumper.rs	symfony/var-dumper	Dumper/CliDumper.php	3412a5af7d34a19515a77890fc804fe8e50d1a4f
+crates/var-dumper/src/dumper/context_provider/cli_context_provider.rs	symfony/var-dumper	Dumper/ContextProvider/CliContextProvider.php	3412a5af7d34a19515a77890fc804fe8e50d1a4f
+crates/var-dumper/src/dumper/context_provider/mod.rs	symfony/var-dumper	Dumper/ContextProvider/ContextProviderInterface.php	3412a5af7d34a19515a77890fc804fe8e50d1a4f
+crates/var-dumper/src/dumper/context_provider/source_context_provider.rs	symfony/var-dumper	Dumper/ContextProvider/SourceContextProvider.php	3412a5af7d34a19515a77890fc804fe8e50d1a4f
+crates/var-dumper/src/dumper/contextualized_dumper.rs	symfony/var-dumper	Dumper/ContextualizedDumper.php	3412a5af7d34a19515a77890fc804fe8e50d1a4f
 crates/var-dumper/src/dumper/html_dumper.rs	symfony/var-dumper	Dumper/HtmlDumper.php	3412a5af7d34a19515a77890fc804fe8e50d1a4f
+crates/var-dumper/src/dumper/server_dumper.rs	symfony/var-dumper	Dumper/ServerDumper.php	3412a5af7d34a19515a77890fc804fe8e50d1a4f
 crates/var-dumper/src/exception/throwing_caster_exception.rs	symfony/var-dumper	Exception/ThrowingCasterException.php	3412a5af7d34a19515a77890fc804fe8e50d1a4f
 crates/var-dumper/src/functions.rs	symfony/var-dumper	Resources/functions/dump.php	3412a5af7d34a19515a77890fc804fe8e50d1a4f
+crates/var-dumper/src/server/connection.rs	symfony/var-dumper	Server/Connection.php	3412a5af7d34a19515a77890fc804fe8e50d1a4f
+crates/var-dumper/src/server/dump_server.rs	symfony/var-dumper	Server/DumpServer.php	3412a5af7d34a19515a77890fc804fe8e50d1a4f
 crates/var-dumper/src/test/var_dumper_test_trait.rs	symfony/var-dumper	Test/VarDumperTestTrait.php	3412a5af7d34a19515a77890fc804fe8e50d1a4f
 crates/var-dumper/src/var_dumper.rs	symfony/var-dumper	VarDumper.php	3412a5af7d34a19515a77890fc804fe8e50d1a4f
 crates/var-dumper/tests/caster_test.rs	symfony/var-dumper	Tests/Caster/CasterTest.php	3412a5af7d34a19515a77890fc804fe8e50d1a4f
 crates/var-dumper/tests/cli_dumper_test.rs	symfony/var-dumper	Tests/Dumper/CliDumperTest.php	3412a5af7d34a19515a77890fc804fe8e50d1a4f
+crates/var-dumper/tests/connection_test.rs	symfony/var-dumper	Tests/Server/ConnectionTest.php	3412a5af7d34a19515a77890fc804fe8e50d1a4f
+crates/var-dumper/tests/contextualized_dumper_test.rs	symfony/var-dumper	Tests/Dumper/ContextualizedDumperTest.php	3412a5af7d34a19515a77890fc804fe8e50d1a4f
 crates/var-dumper/tests/data_test.rs	symfony/var-dumper	Tests/Cloner/DataTest.php	3412a5af7d34a19515a77890fc804fe8e50d1a4f
 crates/var-dumper/tests/date_caster_test.rs	symfony/var-dumper	Tests/Caster/DateCasterTest.php	3412a5af7d34a19515a77890fc804fe8e50d1a4f
 crates/var-dumper/tests/default_casters.rs	symfony/var-dumper	Tests/Cloner/VarClonerTest.php	3412a5af7d34a19515a77890fc804fe8e50d1a4f
@@ -5970,8 +5989,10 @@ crates/var-dumper/tests/functions_test.rs	symfony/var-dumper	Tests/Dumper/Functi
 crates/var-dumper/tests/html_dumper_test.rs	symfony/var-dumper	Tests/Dumper/HtmlDumperTest.php	3412a5af7d34a19515a77890fc804fe8e50d1a4f
 crates/var-dumper/tests/intl_caster_test.rs	symfony/var-dumper	Tests/Caster/IntlCasterTest.php	3412a5af7d34a19515a77890fc804fe8e50d1a4f
 crates/var-dumper/tests/reflection_caster_test.rs	symfony/var-dumper	Tests/Caster/ReflectionCasterTest.php	3412a5af7d34a19515a77890fc804fe8e50d1a4f
+crates/var-dumper/tests/server_dumper_test.rs	symfony/var-dumper	Tests/Dumper/ServerDumperTest.php	3412a5af7d34a19515a77890fc804fe8e50d1a4f
 crates/var-dumper/tests/spl_caster_test.rs	symfony/var-dumper	Tests/Caster/SplCasterTest.php	3412a5af7d34a19515a77890fc804fe8e50d1a4f
 crates/var-dumper/tests/stub_caster_test.rs	symfony/var-dumper	Tests/Caster/StubCasterTest.php	3412a5af7d34a19515a77890fc804fe8e50d1a4f
+crates/var-dumper/tests/stub_test.rs	symfony/var-dumper	Tests/Cloner/StubTest.php	3412a5af7d34a19515a77890fc804fe8e50d1a4f
 crates/var-dumper/tests/symfony_caster_test.rs	symfony/var-dumper	Tests/Caster/SymfonyCasterTest.php	3412a5af7d34a19515a77890fc804fe8e50d1a4f
 crates/var-dumper/tests/var_cloner_test.rs	symfony/var-dumper	Tests/Cloner/VarClonerTest.php	3412a5af7d34a19515a77890fc804fe8e50d1a4f
 crates/var-dumper/tests/var_dumper_test_trait_test.rs	symfony/var-dumper	Tests/Test/VarDumperTestTraitTest.php	3412a5af7d34a19515a77890fc804fe8e50d1a4f

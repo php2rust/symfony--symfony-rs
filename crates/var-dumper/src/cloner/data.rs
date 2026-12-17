@@ -24,7 +24,7 @@ use crate::caster::caster::Caster;
 /// The class name.
 pub const CLASS: &str = "Symfony\\Component\\VarDumper\\Cloner\\Data";
 
-const SOURCE_CONTEXT_PROVIDER: &str =
+pub(crate) const SOURCE_CONTEXT_PROVIDER: &str =
     "Symfony\\Component\\VarDumper\\Dumper\\ContextProvider\\SourceContextProvider";
 
 /// A cloned value.
