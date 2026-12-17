@@ -209,7 +209,7 @@ Tests/Dumper/CliDumperTest.php	CliDumperTest::testThrowingCaster	n/a: the caster
 Tests/Dumper/CliDumperTest.php	CliDumperTest::testVirtualProperties	ported	crates/var-dumper/tests/cli_dumper_test.rs::testVirtualProperties
 Tests/Dumper/ContextProvider/RequestContextProviderTest.php	RequestContextProviderTest::testGetContextOnNullRequest	ported	crates/http-kernel/tests/request_context_provider_test.rs::testGetContextOnNullRequest
 Tests/Dumper/ContextProvider/RequestContextProviderTest.php	RequestContextProviderTest::testGetContextOnRequest	ported	crates/http-kernel/tests/request_context_provider_test.rs::testGetContextOnRequest
-Tests/Dumper/ContextProvider/SourceContextProviderTest.php	SourceContextProviderTest::testTwigFileExcerptWithCrlfLineEndings	pending	
+Tests/Dumper/ContextProvider/SourceContextProviderTest.php	SourceContextProviderTest::testTwigFileExcerptWithCrlfLineEndings	n/a: the dump place comes from #[track_caller]; a compiled Twig template is not a frame of the Rust call stack	
 Tests/Dumper/ContextualizedDumperTest.php	ContextualizedDumperTest::testContextualizedCliDumper	ported	crates/var-dumper/tests/contextualized_dumper_test.rs::testContextualizedCliDumper
 Tests/Dumper/FunctionsTest.php	FunctionsTest::testDumpReturnsAllArgsInArray	ported	crates/var-dumper/tests/functions_test.rs::testDumpReturnsAllArgsInArray
 Tests/Dumper/FunctionsTest.php	FunctionsTest::testDumpReturnsAllNamedArgsInArray	ported	crates/var-dumper/tests/functions_test.rs::testDumpReturnsAllNamedArgsInArray
@@ -231,7 +231,7 @@ Tests/Dumper/HtmlDumperTest.php	HtmlDumperTest::testVirtualProperties	ported	cra
 Tests/Dumper/ServerDumperTest.php	ServerDumperTest::testDump	ported	crates/var-dumper/tests/server_dumper_test.rs::testDump
 Tests/Dumper/ServerDumperTest.php	ServerDumperTest::testDumpForwardsToWrappedDumperWhenServerIsUnavailable	ported	crates/var-dumper/tests/server_dumper_test.rs::testDumpForwardsToWrappedDumperWhenServerIsUnavailable
 Tests/Server/ConnectionTest.php	ConnectionTest::testDump	ported	crates/var-dumper/tests/connection_test.rs::testDump
-Tests/Server/ConnectionTest.php	ConnectionTest::testDumpClassString	pending	
+Tests/Server/ConnectionTest.php	ConnectionTest::testDumpClassString	n/a: a class-string dump needs a PHP class table (static properties), which php-value does not have	
 Tests/Server/ConnectionTest.php	ConnectionTest::testNoServer	ported	crates/var-dumper/tests/connection_test.rs::testNoServer
 Tests/Test/VarDumperTestTraitTest.php	VarDumperTestTraitTest::testAllowsNonScalarExpectation	ported	crates/var-dumper/tests/var_dumper_test_trait_test.rs::testAllowsNonScalarExpectation
 Tests/Test/VarDumperTestTraitTest.php	VarDumperTestTraitTest::testItCanBeConfigured	ported	crates/var-dumper/tests/var_dumper_test_trait_test.rs::testItCanBeConfigured
