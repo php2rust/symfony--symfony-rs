@@ -89,6 +89,7 @@ included, with 0 failed and 3 ignored (December 8, 2026, after
 | [`symfony-firebase-notifier`](crates/firebase-notifier/README.md) | `symfony/firebase-notifier` | the Firebase push transport |
 | [`symfony-forty-six-elks-notifier`](crates/forty-six-elks-notifier/README.md) | `symfony/forty-six-elks-notifier` | the 46elks SMS transport |
 | [`symfony-free-mobile-notifier`](crates/free-mobile-notifier/README.md) | `symfony/free-mobile-notifier` | the Free Mobile SMS transport |
+| [`symfony-gateway-api-notifier`](crates/gateway-api-notifier/README.md) | `symfony/gateway-api-notifier` | the `GatewayAPI` SMS transport |
 | [`symfony-workflow`](crates/workflow/README.md) | `symfony/workflow` | Workflows and state machines: `Definition`, `Marking`, arcs with weights, the guard and transition events, transition blockers, `MethodMarkingStore`, `Registry`, the validators, `AuditTrailListener`, the listener attributes, the Graphviz, Mermaid and PlantUML dumpers, `GuardListener` (feature `security`), `TraceableWorkflow`, `ListenerExtractor`, the compiler passes and run-time constructors (feature `dependency-injection`), `WorkflowDataCollector` (feature `data-collector`), `workflow:dump` (feature `console`) |
 | [`symfony-semaphore`](crates/semaphore/README.md) | `symfony/semaphore` | `Key` (limit and weight), `Semaphore` and `SemaphoreFactory`, the Redis store (upstream's Lua scripts over symfony/cache's Redis clients and Predis), `LockStore` (a semaphore made of symfony/lock locks, feature `lock`), `StoreFactory`, `SemaphoreKeyNormalizer` (feature `serializer`) |
 | [`symfony-remote-event`](crates/remote-event/README.md) | `symfony/remote-event` | `RemoteEvent` and its mailer and SMS events, `ConsumerInterface`, `PayloadConverterInterface`, `ConsumeRemoteEventMessage` and `ConsumeRemoteEventHandler` (a bus handler that finds the consumer of the event type in a container) |
@@ -350,6 +351,7 @@ percentage; later changes are authoritative in `parity/`):
 | symfony/forty-six-elks-notifier | 13 | 13 | 0 | 0 |
 | symfony/framework-bundle | 1,089 | 1,080 | 9 | 0 |
 | symfony/free-mobile-notifier | 14 | 14 | 0 | 0 |
+| symfony/gateway-api-notifier | 14 | 14 | 0 | 0 |
 | symfony/google-mailer | 4 | 4 | 0 | 0 |
 | symfony/html-sanitizer | 73 | 73 | 0 | 0 |
 | symfony/http-client-contracts | 0 | 0 | 0 | 0 |
@@ -417,7 +419,7 @@ percentage; later changes are authoritative in `parity/`):
 | symfony/webhook | 12 | 12 | 0 | 0 |
 | symfony/workflow | 161 | 161 | 0 | 0 |
 | symfony/yaml | 342 | 341 | 1 | 0 |
-| **Total** | **26,071** | **25,012** | **796** | **263** |
+| **Total** | **26,085** | **25,026** | **796** | **263** |
 
 The packages that moved to their own php2rust repositories keep their test
 manifests there. Snapshot of those manifests, December 10, 2026 (each
