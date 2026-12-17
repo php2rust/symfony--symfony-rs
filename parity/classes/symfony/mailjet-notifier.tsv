@@ -1,0 +1,3 @@
+# symfony/mailjet-notifier at 050a8526403a83e451d76bceea8e76456c59c8bf: upstream file	classes	code lines	status	rust files
+MailjetTransport.php	MailjetTransport	57	ported	crates/mailjet-notifier/src/mailjet_transport.rs
+MailjetTransportFactory.php	MailjetTransportFactory	23	ported	crates/mailjet-notifier/src/mailjet_transport_factory.rs
