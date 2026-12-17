@@ -8,3 +8,8 @@ Symfony or PHP.
 | Contract | Source | Evidence |
 |---|---|---|
 | `DumpDataCollectorPass`: `data_collector.dump` gets `request_stack` when `.virtual_request_stack` is not there, no request stack when the toolbar is off or not configured, and no runtime mode when `kernel.runtime_mode.web` is not set | `DependencyInjection/Compiler/DumpDataCollectorPass.php` | DumpDataCollectorPassTest |
+| `DebugExtension`: the `debug` configuration (`max_items`, `min_depth`, `max_string_length`, `dump_destination`, `theme`), `services.php`, the cloner's `addCasters(ReflectionCaster::UNSET_CLOSURE_FILE_INFO)` call, and the dump server, connection and CLI dumper set from `dump_destination` (`tcp://` host, a stream, or none) | `DependencyInjection/DebugExtension.php`, `DependencyInjection/Configuration.php`, `Resources/config/services.php` | DebugExtensionTest |
+| Service constructors for the container: `DumpServer`, `Connection` and its context providers, `CliDumper` (`php://stdout`, `php://stderr` or a stream PHP's `fopen()` port opens), `DumpDataCollector` | `src/services.rs` (not upstream) | DebugExtensionTest |
+
+Not ported yet: `DebugBundle.php` (the `VarDumper::setHandler()` of
+`boot()`) and `Command/ServerDumpPlaceholderCommand.php`.

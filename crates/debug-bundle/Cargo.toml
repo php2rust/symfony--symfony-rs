@@ -16,8 +16,20 @@ path = "tests/main.rs"
 [dependencies]
 # Parameter and argument values.
 php-value = { workspace = true }
-# Compiler passes and the container builder.
+# The configuration tree and the file locator of DebugExtension.
+symfony-config = { path = "../config" }
+# Compiler passes, the container builder and the service file loader.
 symfony-dependency-injection = { path = "../dependency-injection" }
+# FileLinkFormatter, for the dumpers and the source context provider.
+symfony-error-handler = { path = "../error-handler" }
+# The embedded service file (vendor://).
+symfony-finder = { path = "../finder" }
+# The request stack service.
+symfony-http-foundation = { path = "../http-foundation" }
+# DumpDataCollector, the stopwatch service and RequestContextProvider.
+symfony-http-kernel = { path = "../http-kernel" }
+# The dump server, its connection, the CLI dumper and context providers.
+symfony-var-dumper = { path = "../var-dumper" }
 
 [dev-dependencies]
 # phpunit_equals() for assertEquals on objects.
