@@ -27,6 +27,8 @@ php-ast = ["dep:mago-syntax", "dep:mago-allocator", "dep:mago-database", "dep:ma
 
 [dependencies]
 php-dom = { workspace = true }
+# IntlFormatter: PHP's \MessageFormatter.
+php-intl-format = { workspace = true }
 php-value = { workspace = true }
 # LoggingTranslator's logger.
 psr-log = { workspace = true }

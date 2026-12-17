@@ -4,7 +4,7 @@ Catalogue/MergeOperation.php	MergeOperation	43	ported	crates/translation/src/cat
 Catalogue/OperationInterface.php	OperationInterface	10	ported	crates/translation/src/catalogue/operation_interface.rs
 Catalogue/TargetOperation.php	TargetOperation	47	ported	crates/translation/src/catalogue/target_operation.rs
 CatalogueMetadataAwareInterface.php	CatalogueMetadataAwareInterface	7	ported	crates/translation/src/message_catalogue.rs
-Command/TranslationLintCommand.php	TranslationLintCommand	95	pending	
+Command/TranslationLintCommand.php	TranslationLintCommand	95	ported	crates/translation/src/command/translation_lint_command.rs
 Command/TranslationPullCommand.php	TranslationPullCommand	134	pending	
 Command/TranslationPushCommand.php	TranslationPushCommand	128	pending	
 Command/TranslationTrait.php	TranslationTrait	50	pending	
