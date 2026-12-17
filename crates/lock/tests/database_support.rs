@@ -1,5 +1,5 @@
 //! Shared setup of the PDO and Doctrine DBAL store tests: the temporary
-//! SQLite files, `POSTGRES_HOST`, and the locks that run the tests of one
+//! SQLite files, `POSTGRES_HOST`, `MYSQL_HOST`, and the locks that run the tests of one
 //! database one at a time (they share its table and key names, as
 //! PHPUnit runs them in order).
 //!
@@ -8,6 +8,8 @@
 use std::sync::{Mutex, MutexGuard, PoisonError};
 
 use symfony_lock::php;
+
+use crate::mysql_daylight_saving_time_test_trait::MysqlParams;
 
 /// `tempnam(sys_get_temp_dir(), $prefix)`: a new empty file.
 pub fn tempnam(prefix: &str) -> String {
@@ -34,6 +36,29 @@ pub fn postgres_host() -> Option<String> {
         eprintln!("skipped: Missing POSTGRES_HOST env variable");
     }
     host
+}
+
+/// `getenv('MYSQL_HOST')`, `getenv('MYSQL_USERNAME') ?: 'root'` and
+/// `getenv('MYSQL_PASSWORD') ?: ''`; `None` (the test skips) without
+/// `MYSQL_HOST`.
+pub fn mysql_params(dbname: &'static str) -> Option<MysqlParams> {
+    let env = |name: &str| std::env::var(name).ok().filter(|v| !v.is_empty());
+    let Some(host) = env("MYSQL_HOST") else {
+        eprintln!("skipped: Missing MYSQL_HOST env variable");
+        return None;
+    };
+    Some(MysqlParams {
+        host,
+        user: env("MYSQL_USERNAME").unwrap_or_else(|| "root".to_owned()),
+        password: env("MYSQL_PASSWORD").unwrap_or_default(),
+        dbname,
+    })
+}
+
+/// Runs the tests that use the MySQL server one at a time.
+pub fn mysql_guard() -> MutexGuard<'static, ()> {
+    static GUARD: Mutex<()> = Mutex::new(());
+    GUARD.lock().unwrap_or_else(PoisonError::into_inner)
 }
 
 /// Runs the tests that use the PostgreSQL server one at a time.

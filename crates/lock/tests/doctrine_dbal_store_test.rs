@@ -2,8 +2,8 @@
 //!
 //! The tests run one at a time on one SQLite file (`self::$dbFile`), as
 //! PHPUnit runs them. The PostgreSQL tests skip without `POSTGRES_HOST`.
-//! `testAbortAfterExpiration` is skipped upstream. The MySQL daylight
-//! saving time test is not ported (no `pdo_mysql` here).
+//! The MySQL daylight saving time test skips without `MYSQL_HOST`.
+//! `testAbortAfterExpiration` is skipped upstream.
 //!
 //! The PHPUnit doubles of `Connection` are connections with
 //! [`ConnectionOverrides`]: the statements, the transaction state and the
@@ -29,6 +29,7 @@ use symfony_lock::store::doctrine_dbal_store::{DbalConnOrUrl, DoctrineDbalStore}
 
 use crate::abstract_redis_store_test_case::uniqid;
 use crate::database_support::{self as db, class_guard};
+use crate::mysql_daylight_saving_time_test_trait::{self as mysql_dst, MysqlParams, MysqlStore};
 use crate::support::method;
 use crate::{abstract_store_test_case as base, expiring_store_test_trait as expiring};
 
@@ -610,4 +611,36 @@ fn testOracleClockCountsTheTimeOfDayOnce() {
         statements[0].contains("VALUES (?, ?, (TRUNC(systimestamp AT TIME ZONE 'UTC', 'MI') - DATE '1970-01-01') * 86400 + EXTRACT(SECOND FROM systimestamp) + 300)"),
         "{statements:?}"
     );
+}
+
+/// `createMysqlStore()`: `DriverManager::getConnection(['driver' =>
+/// 'pdo_mysql'] + $params, $config)`, `new DoctrineDbalStore($conn, [],
+/// 0.0)` and `$conn->executeStatement(...)`.
+fn create_mysql_store(params: &MysqlParams) -> MysqlStore {
+    let mut connection_params = PhpArray::new();
+    connection_params.insert("driver", Value::from("pdo_mysql"));
+    connection_params.insert("host", Value::from(params.host.as_str()));
+    connection_params.insert("user", Value::from(params.user.as_str()));
+    connection_params.insert("password", Value::from(params.password.as_str()));
+    connection_params.insert("dbname", Value::from(params.dbname));
+    let conn =
+        Arc::new(DriverManager::get_connection(connection_params, Some(dbal_config())).unwrap());
+    let store = DoctrineDbalStore::new(
+        DbalConnOrUrl::Connection(Arc::clone(&conn)),
+        TableOptions::default(),
+        0.0,
+        300,
+    )
+    .unwrap();
+    (
+        Box::new(store),
+        Box::new(move |sql: &str| {
+            poll(conn.execute_statement(sql, &PhpArray::new(), &ParameterTypes::new())).unwrap();
+        }),
+    )
+}
+
+#[test]
+fn testMysqlLockSurvivesDaylightSavingTimeChange() {
+    mysql_dst::mysql_lock_survives_daylight_saving_time_change(&create_mysql_store);
 }

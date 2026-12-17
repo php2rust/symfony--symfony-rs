@@ -2,8 +2,8 @@
 //!
 //! The tests run one at a time on one SQLite file (`self::$dbFile`), as
 //! PHPUnit runs them. The PostgreSQL tests skip without `POSTGRES_HOST`.
-//! `testAbortAfterExpiration` is skipped upstream. The MySQL daylight
-//! saving time test is not ported (no `pdo_mysql` here).
+//! The MySQL daylight saving time test skips without `MYSQL_HOST`.
+//! `testAbortAfterExpiration` is skipped upstream.
 
 use std::sync::{Arc, Mutex, MutexGuard, OnceLock};
 
@@ -15,6 +15,7 @@ use symfony_lock::store::pdo_store::{PdoConnOrDsn, PdoStore, PdoStoreOptions};
 
 use crate::abstract_redis_store_test_case::uniqid;
 use crate::database_support::{self as db, class_guard};
+use crate::mysql_daylight_saving_time_test_trait::{self as mysql_dst, MysqlParams, MysqlStore};
 use crate::support::method;
 use crate::{abstract_store_test_case as base, expiring_store_test_trait as expiring};
 
@@ -341,4 +342,32 @@ fn testOracleClockCountsTheTimeOfDayOnce() {
         prepared[0].contains("VALUES (:id, :token, (TRUNC(systimestamp AT TIME ZONE 'UTC', 'MI') - DATE '1970-01-01') * 86400 + EXTRACT(SECOND FROM systimestamp) + 300)"),
         "{prepared:?}"
     );
+}
+
+/// `createMysqlStore()`: `new PdoStore($pdo, [], 0.0)` and `$pdo->exec(...)`.
+fn create_mysql_store(params: &MysqlParams) -> MysqlStore {
+    let pdo = Pdo::new(
+        &format!("mysql:host={};dbname={}", params.host, params.dbname),
+        Some(&params.user),
+        Some(&params.password),
+    )
+    .unwrap();
+    let store = PdoStore::new(
+        PdoConnOrDsn::Pdo(Arc::new(pdo.clone())),
+        PdoStoreOptions::default(),
+        0.0,
+        300,
+    )
+    .unwrap();
+    (
+        Box::new(store),
+        Box::new(move |sql: &str| {
+            pdo.exec(sql).unwrap();
+        }),
+    )
+}
+
+#[test]
+fn testMysqlLockSurvivesDaylightSavingTimeChange() {
+    mysql_dst::mysql_lock_survives_daylight_saving_time_change(&create_mysql_store);
 }
