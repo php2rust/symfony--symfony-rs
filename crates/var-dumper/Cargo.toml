@@ -16,6 +16,9 @@ path = "tests/main.rs"
 name = "default_casters"
 path = "tests/default_casters.rs"
 
+[features]
+intl = ["dep:php-intl", "dep:php-intl-format"]
+
 [dependencies]
 # The values cloned, objects and their reflection.
 php-value = { workspace = true }
@@ -28,6 +31,10 @@ php-dom = { workspace = true }
 # DOMCaster: Dom\HTMLDocument::createFromString() (PLAN.md stack row
 # "HTML5 parsing for DomCrawler").
 html5ever = "0.40.1"
+# IntlCaster: the intl objects (feature `intl`, as upstream's tests require
+# ext-intl).
+php-intl = { workspace = true, optional = true }
+php-intl-format = { workspace = true, optional = true }
 
 [dev-dependencies]
 # The recorded dumps (tests/data/*.json).
