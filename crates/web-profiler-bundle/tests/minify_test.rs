@@ -21,7 +21,7 @@ fn testNoSingleLineComments() {
         })
         .collect();
     js_files.sort();
-    assert!(!js_files.is_empty());
+    assert_ne!(0, js_files.len());
 
     for js_file in js_files {
         let file_contents = fs::read_to_string(dir.join("base_js.html.twig")).unwrap();

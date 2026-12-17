@@ -13,5 +13,5 @@ Resources/config/profiler.php	-	67	pending
 Resources/config/routing/profiler.php	-	39	pending	
 Resources/config/routing/wdt.php	-	9	pending	
 Resources/config/toolbar.php	-	18	pending	
-Twig/WebProfilerExtension.php	WebProfilerExtension	96	ported	crates/web-profiler-bundle/src/twig/web_profiler_extension.rs
+Twig/WebProfilerExtension.php	WebProfilerExtension	96	ported	crates/web-profiler-bundle/src/twig/web_profiler_extension.rs crates/web-profiler-bundle/src/twig/web_profiler_extension/definition.rs
 WebProfilerBundle.php	WebProfilerBundle	11	pending	

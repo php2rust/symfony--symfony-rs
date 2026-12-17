@@ -5885,9 +5885,12 @@ crates/web-profiler-bundle/src/profiler/code_extension.rs	symfony/web-profiler-b
 crates/web-profiler-bundle/src/profiler/code_extension/definition.rs	symfony/web-profiler-bundle	Profiler/CodeExtension.php	481a6d4b0b6bce7e83573576abcf01d9674cd934
 crates/web-profiler-bundle/src/profiler/template_manager.rs	symfony/web-profiler-bundle	Profiler/TemplateManager.php	481a6d4b0b6bce7e83573576abcf01d9674cd934
 crates/web-profiler-bundle/src/twig/web_profiler_extension.rs	symfony/web-profiler-bundle	Twig/WebProfilerExtension.php	481a6d4b0b6bce7e83573576abcf01d9674cd934
+crates/web-profiler-bundle/src/twig/web_profiler_extension/definition.rs	symfony/web-profiler-bundle	Twig/WebProfilerExtension.php	481a6d4b0b6bce7e83573576abcf01d9674cd934
 crates/web-profiler-bundle/tests/code_extension_test.rs	symfony/web-profiler-bundle	Tests/Profiler/CodeExtensionTest.php	481a6d4b0b6bce7e83573576abcf01d9674cd934
 crates/web-profiler-bundle/tests/configuration_test.rs	symfony/web-profiler-bundle	Tests/DependencyInjection/ConfigurationTest.php	481a6d4b0b6bce7e83573576abcf01d9674cd934
 crates/web-profiler-bundle/tests/content_security_policy_handler_test.rs	symfony/web-profiler-bundle	Tests/Csp/ContentSecurityPolicyHandlerTest.php	481a6d4b0b6bce7e83573576abcf01d9674cd934
+crates/web-profiler-bundle/tests/icon_test.rs	symfony/web-profiler-bundle	Tests/Resources/IconTest.php	481a6d4b0b6bce7e83573576abcf01d9674cd934
+crates/web-profiler-bundle/tests/minify_test.rs	symfony/web-profiler-bundle	Tests/Resources/MinifyTest.php	481a6d4b0b6bce7e83573576abcf01d9674cd934
 crates/web-profiler-bundle/tests/template_manager_test.rs	symfony/web-profiler-bundle	Tests/Profiler/TemplateManagerTest.php	481a6d4b0b6bce7e83573576abcf01d9674cd934
 crates/web-profiler-bundle/tests/web_debug_toolbar_listener_test.rs	symfony/web-profiler-bundle	Tests/EventListener/WebDebugToolbarListenerTest.php	481a6d4b0b6bce7e83573576abcf01d9674cd934
 crates/web-profiler-bundle/tests/web_debug_toolbar_streamed_response_listener_test.rs	symfony/web-profiler-bundle	Tests/EventListener/WebDebugToolbarStreamedResponseListenerTest.php	481a6d4b0b6bce7e83573576abcf01d9674cd934

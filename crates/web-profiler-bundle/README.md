@@ -15,8 +15,7 @@ Symfony or PHP.
 | Twig `WebProfilerExtension`: `dumpData()` and `dumpLog()` (`{key}` placeholders replaced by dumps; the dumper header once per output, a new output when the outermost template is left) | `Twig/WebProfilerExtension.php` | WebProfilerExtensionTest |
 | `CodeExtension`: `abbr_class`, `abbr_method`, `format_args`, `format_args_as_text`, `file_excerpt` (PHP files through a `highlight_string()` port with the PHP 8.3+ markup), `format_file`, `format_file_from_text`, `format_log_message`, `file_link`, `file_relative` | `Profiler/CodeExtension.php` | CodeExtensionTest |
 
-The Twig templates of the bundle are not compiled yet: the listener renders
-`@WebProfiler/Profiler/toolbar_js.html.twig` through the
-`TemplateRenderer` it is given, and the Twig functions of
-`WebProfilerExtension` (`profiler_dump`, `profiler_dump_log`,
-`profiler_mailer_*`) come with the compiled templates.
+| The bundle's views (`Resources/views`, copied to `resources/views`), compiled at build time as `@WebProfiler/...` with `CodeExtension`, `WebProfilerExtension` (`profiler_dump`, `profiler_dump_log`, `profiler_mailer_body`, `profiler_mailer_as_string`) and twig-bridge's routing, HTTP kernel and HTTP foundation extensions; `views::ViewsLoader` gives them and the raw `source()` files (`time.js`, the Mermaid build) | `Resources/views` | IconTest, MinifyTest |
+
+The font `Resources/fonts/JetBrainsMono.woff2` is a binary file and is not
+copied.

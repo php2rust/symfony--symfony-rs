@@ -22,15 +22,20 @@ use std::rc::Rc;
 use std::sync::{Arc, Mutex, PoisonError};
 
 use php_value::{PhpArray, PhpString, Thrown, Value};
+use symfony_twig_bridge::php;
 use symfony_var_dumper::cloner::data::Data;
 use symfony_var_dumper::dumper::abstract_dumper::Output;
 use symfony_var_dumper::dumper::html_dumper::HtmlDumper;
+use twig::Error;
 use twig::extension::Extension;
 use twig::extension::profiler::ProfilerHooks;
 use twig::profiler::Profile;
-use twig::runtime::Environment;
+use twig::runtime::{Call, Environment, R};
 
 use crate::profiler::code_extension::strtr;
+
+#[path = "web_profiler_extension/definition.rs"]
+mod definition;
 
 /// The bytes the dumper wrote since the last read.
 type Buffer = Arc<Mutex<Vec<u8>>>;
@@ -205,6 +210,10 @@ impl Extension for WebProfilerExtension {
         Self::CLASS
     }
 
+    fn functions(&self) -> Vec<twig::TwigCallable> {
+        definition::functions()
+    }
+
     fn profiler(&self) -> Option<&dyn ProfilerHooks> {
         Some(self)
     }
@@ -262,4 +271,143 @@ fn inline(message: &[u8]) -> PhpString {
     out.extend_from_slice(message);
     out.extend_from_slice(b"</span>");
     PhpString::from(out)
+}
+
+/// The extension of the environment the template runs in.
+fn with_extension<T>(
+    call: &Call<'_>,
+    f: impl FnOnce(&WebProfilerExtension) -> Result<T, Thrown>,
+) -> Result<T, Error> {
+    let extension = call.env.extension(WebProfilerExtension::CLASS)?;
+    let extension = extension
+        .as_any()
+        .and_then(|any| any.downcast_ref::<WebProfilerExtension>())
+        .ok_or_else(|| {
+            Error::logic(format!(
+                "The \"{}\" extension is not this port's.",
+                WebProfilerExtension::CLASS
+            ))
+        })?;
+    f(extension).map_err(|e| thrown(&e))
+}
+
+/// A PHP exception thrown on through the template.
+fn thrown(e: &Thrown) -> Error {
+    Error::exception(e.class.clone(), e.message.as_bytes().to_vec())
+}
+
+/// The `TypeError` of a call whose argument is not a `Data`.
+fn not_data(method: &str, position: usize, name: &str, value: &Value) -> Error {
+    php::type_error(
+        &format!("{}::{method}", WebProfilerExtension::CLASS),
+        position,
+        name,
+        "Symfony\\Component\\VarDumper\\Cloner\\Data",
+        value,
+    )
+}
+
+/// `profiler_dump(data, maxDepth = 0)`.
+///
+/// # Errors
+///
+/// A `TypeError` for an argument of another type, and what the dumper
+/// throws.
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "the signature compiled templates call"
+)]
+pub fn profiler_dump(call: &Call<'_>, arguments: Vec<Value>) -> R {
+    let data = arguments.first().cloned().unwrap_or_default();
+    let data = Data::from_value(&data).ok_or_else(|| not_data("dumpData", 2, "data", &data))?;
+    let max_depth = match arguments.get(1) {
+        None => 0,
+        Some(value) => php::int(
+            value,
+            &format!("{}::dumpData", WebProfilerExtension::CLASS),
+            3,
+            "maxDepth",
+        )?,
+    };
+    with_extension(call, |e| e.dump_data(call.env, data, max_depth)).map(Value::String)
+}
+
+/// `profiler_dump_log(message, context = null)`.
+///
+/// # Errors
+///
+/// A `TypeError` for a context of another type, and what the escaper or
+/// the dumper throws.
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "the signature compiled templates call"
+)]
+pub fn profiler_dump_log(call: &Call<'_>, arguments: Vec<Value>) -> R {
+    let message = arguments
+        .first()
+        .and_then(Value::to_php_string)
+        .unwrap_or_default();
+    let context = arguments.get(1).cloned().unwrap_or_default();
+    let context = if context.is_null() {
+        None
+    } else {
+        Some(
+            Data::from_value(&context)
+                .ok_or_else(|| not_data("dumpLog", 3, "context", &context))?,
+        )
+    };
+    with_extension(call, |e| e.dump_log(call.env, message.as_bytes(), context)).map(Value::String)
+}
+
+/// `$part->getBody()` or `$message->toString()`; `null` when it throws the
+/// mime `InvalidArgumentException` (a file that cannot be read anymore).
+fn mime_call(value: &Value, method: &str) -> R {
+    let Value::Object(object) = value else {
+        return Err(Error::exception(
+            "TypeError",
+            format!(
+                "Call to a member function {method}() on {}",
+                value.debug_type()
+            ),
+        ));
+    };
+    match object.call_method(method, &[]) {
+        Some(Ok(value)) => Ok(value),
+        Some(Err(e)) if e.class == MIME_INVALID_ARGUMENT => Ok(Value::Null),
+        Some(Err(e)) => Err(thrown(&e)),
+        None => Err(Error::exception(
+            "Error",
+            format!("Call to undefined method {}::{method}()", object.class()),
+        )),
+    }
+}
+
+/// `Symfony\Component\Mime\Exception\InvalidArgumentException`.
+const MIME_INVALID_ARGUMENT: &str = "Symfony\\Component\\Mime\\Exception\\InvalidArgumentException";
+
+/// `profiler_mailer_body(part)`: `mailerBody()`.
+///
+/// # Errors
+///
+/// What the part throws, other than the mime `InvalidArgumentException`.
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "the signature compiled templates call"
+)]
+pub fn profiler_mailer_body(_call: &Call<'_>, arguments: Vec<Value>) -> R {
+    mime_call(&arguments.first().cloned().unwrap_or_default(), "getBody")
+}
+
+/// `profiler_mailer_as_string(message)`: `mailerAsString()`.
+///
+/// # Errors
+///
+/// What the message throws, other than the mime
+/// `InvalidArgumentException`.
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "the signature compiled templates call"
+)]
+pub fn profiler_mailer_as_string(_call: &Call<'_>, arguments: Vec<Value>) -> R {
+    mime_call(&arguments.first().cloned().unwrap_or_default(), "toString")
 }

@@ -23,6 +23,8 @@ use twig::{Environment, TwigCallable, compiler};
 
 #[path = "src/profiler/code_extension/definition.rs"]
 mod definition;
+#[path = "src/twig/web_profiler_extension/definition.rs"]
+mod web_profiler_definition;
 
 /// `CodeExtension`, as the compiler sees it.
 struct CodeExtension;
@@ -34,6 +36,19 @@ impl Extension for CodeExtension {
 
     fn filters(&self) -> Vec<TwigCallable> {
         definition::filters()
+    }
+}
+
+/// The Twig `WebProfilerExtension`, as the compiler sees it.
+struct WebProfilerExtension;
+
+impl Extension for WebProfilerExtension {
+    fn name(&self) -> &'static str {
+        web_profiler_definition::CLASS
+    }
+
+    fn functions(&self) -> Vec<TwigCallable> {
+        web_profiler_definition::functions()
     }
 }
 
@@ -69,4 +84,70 @@ fn main() {
         module,
     )
     .unwrap();
+    compile_views();
+}
+
+/// Compiles the bundle's views (`resources/views`, as
+/// `@WebProfiler/...`) into `views.rs`, with the extensions whose
+/// functions and filters they call.
+#[expect(
+    clippy::disallowed_types,
+    reason = "twig's Environment takes its extensions as Rc, as PHP shares them"
+)]
+fn compile_views() {
+    use symfony_http_foundation::request_stack::RequestStack;
+    use symfony_http_foundation::url_helper::UrlHelper;
+    use symfony_routing::request_context::RequestContext;
+    use symfony_routing::route_collection::RouteCollection;
+    use symfony_routing::url_generator::UrlGenerator;
+    use symfony_twig_bridge::extension::{
+        HttpFoundationExtension, HttpKernelExtension, RoutingExtension,
+    };
+
+    // What the compiler reads of the extensions is their functions: the
+    // generator is never called.
+    let generator = UrlGenerator::new(
+        RouteCollection::default(),
+        RequestContext::default(),
+        None,
+        None,
+    );
+    let extensions: Vec<Rc<dyn Extension>> = vec![
+        Rc::new(CodeExtension),
+        Rc::new(WebProfilerExtension),
+        Rc::new(RoutingExtension::new(Box::new(generator))),
+        Rc::new(HttpKernelExtension),
+        Rc::new(HttpFoundationExtension::new(UrlHelper::new(
+            RequestStack::default(),
+            None,
+        ))),
+    ];
+    let environment = Environment::new(extensions).unwrap();
+    let dir = Path::new("resources/views");
+    let mut templates = Vec::new();
+    collect(dir, "@WebProfiler", &mut templates);
+    templates.sort();
+    let module =
+        compiler::compile_set(&environment, &templates).unwrap_or_else(|e| panic!("views: {e}"));
+    fs::write(
+        Path::new(&env::var("OUT_DIR").unwrap()).join("views.rs"),
+        module,
+    )
+    .unwrap();
+}
+
+/// The files under `dir`, named by their path after `prefix`.
+fn collect(dir: &Path, prefix: &str, out: &mut Vec<(Vec<u8>, Vec<u8>)>) {
+    for entry in fs::read_dir(dir).unwrap() {
+        let path = entry.unwrap().path();
+        let name = format!("{prefix}/{}", path.file_name().unwrap().to_string_lossy());
+        if path.is_dir() {
+            collect(&path, &name, out);
+        } else if path
+            .extension()
+            .is_some_and(|e| e.eq_ignore_ascii_case("twig") || e.eq_ignore_ascii_case("svg"))
+        {
+            out.push((name.into_bytes(), fs::read(&path).unwrap()));
+        }
+    }
 }
