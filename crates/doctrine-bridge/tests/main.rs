@@ -21,6 +21,7 @@ mod entity_property_writer_test;
 mod entity_resolver_mocks;
 mod form;
 mod id_generator;
+mod manager_registry_test;
 mod messenger;
 mod middleware;
 mod mocks;

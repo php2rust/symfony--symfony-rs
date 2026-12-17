@@ -809,6 +809,39 @@ impl Container {
         }
     }
 
+    /// The closure `Symfony\Bridge\Doctrine\ManagerRegistry::resetService()`
+    /// binds into the container: `$factory(true)` called with
+    /// `[$this->services, $this->privates]` kept and restored after. It
+    /// creates the service `name` (or an alias's target) again: a lazy
+    /// service is a new uninitialized lazy object. A compiled method
+    /// gives a shared service it already has, so its entry is removed
+    /// while the factory runs (PHP's methods create the service anyway).
+    pub fn create_service_again(&self, name: &str) -> Result<Value> {
+        let (id, services, privates) = {
+            let mut state = self.state();
+            let id = state
+                .aliases
+                .get(name)
+                .cloned()
+                .unwrap_or_else(|| name.to_owned());
+            let kept = (state.services.clone(), state.privates.clone());
+            state.services.remove(&id);
+            state.privates.remove(&id);
+            (id, kept.0, kept.1)
+        };
+        let result = match (self.file_map.get(&id), self.method_map.get(&id)) {
+            (Some(file), _) => self.load(file),
+            (None, Some(method)) => self.call_factory_method(method),
+            (None, None) => Err(Error::logic(format!(
+                "The \"{id}\" service is synthetic and cannot be reset."
+            ))),
+        };
+        let mut state = self.state();
+        state.services = services;
+        state.privates = privates;
+        result
+    }
+
     /// Sets the fallback processor `getEnv()` uses when the locator has
     /// none for a prefix (`new EnvVarProcessor($this)`).
     pub fn set_default_env_var_processor(&self, processor: DefaultEnvProcessor) {
