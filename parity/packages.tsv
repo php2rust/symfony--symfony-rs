@@ -92,6 +92,7 @@ symfony/mime	v8.1.10	8d1232052c9cdef170ed9608b3147bca4f61ff69	https://github.com
 symfony/mobyt-notifier	v8.1.0	61be0ac8f7c2fe08d73dd904a58eafca149b6828	https://github.com/symfony/mobyt-notifier.git
 symfony/monolog-bridge	v8.1.6	90747e82447b92c0fc701bfaf99bac0d54127039	https://github.com/symfony/monolog-bridge.git
 symfony/novu-notifier	v8.1.0	0bc0a54e72f2483417a347d44be9b20f432e9251	https://github.com/symfony/novu-notifier.git
+symfony/ntfy-notifier	v8.1.15	cf7025c4f4945833e290ae0a9dd193f2a5f29acc	https://github.com/symfony/ntfy-notifier.git
 symfony/object-mapper	v8.1.9	81e5c97bd58c3b0ede2fa0aeedfd23cd4e1a15a3	https://github.com/symfony/object-mapper.git
 symfony/options-resolver	v8.1.0	88f9c561f678a02d54b897014049fa839e33ff82	https://github.com/symfony/options-resolver.git
 symfony/password-hasher	v8.1.0	6934d16beaa4677f2c4584229fff1b51099dd7af	https://github.com/symfony/password-hasher.git
