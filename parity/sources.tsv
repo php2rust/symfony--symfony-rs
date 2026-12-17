@@ -4082,6 +4082,8 @@ crates/routing/src/redirectable_url_matcher.rs	symfony/routing	Matcher/Redirecta
 crates/routing/src/redirectable_url_matcher.rs	symfony/routing	Matcher/RedirectableUrlMatcherInterface.php	f3fefc6cad3748d538be970ca81b71f06d7aa8b3
 crates/routing/src/request_context.rs	symfony/routing	RequestContext.php	f3fefc6cad3748d538be970ca81b71f06d7aa8b3
 crates/routing/src/request_context.rs	symfony/routing	RequestContextAwareInterface.php	f3fefc6cad3748d538be970ca81b71f06d7aa8b3
+crates/routing/src/requirement/enum_requirement.rs	symfony/routing	Requirement/EnumRequirement.php	f3fefc6cad3748d538be970ca81b71f06d7aa8b3
+crates/routing/src/requirement/requirement.rs	symfony/routing	Requirement/Requirement.php	f3fefc6cad3748d538be970ca81b71f06d7aa8b3
 crates/routing/src/route.rs	symfony/routing	Route.php	f3fefc6cad3748d538be970ca81b71f06d7aa8b3
 crates/routing/src/route_collection.rs	symfony/routing	RouteCollection.php	f3fefc6cad3748d538be970ca81b71f06d7aa8b3
 crates/routing/src/route_compiler.rs	symfony/routing	RouteCompiler.php	f3fefc6cad3748d538be970ca81b71f06d7aa8b3
@@ -4112,6 +4114,7 @@ crates/routing/tests/compiled_url_matcher_dumper_test.rs	symfony/routing	Tests/M
 crates/routing/tests/compiled_url_matcher_test.rs	symfony/routing	Tests/Matcher/CompiledUrlMatcherTest.php	f3fefc6cad3748d538be970ca81b71f06d7aa8b3
 crates/routing/tests/container_loader_test.rs	symfony/routing	Tests/Loader/ContainerLoaderTest.php	f3fefc6cad3748d538be970ca81b71f06d7aa8b3
 crates/routing/tests/directory_loader_test.rs	symfony/routing	Tests/Loader/DirectoryLoaderTest.php	f3fefc6cad3748d538be970ca81b71f06d7aa8b3
+crates/routing/tests/enum_requirement_test.rs	symfony/routing	Tests/Requirement/EnumRequirementTest.php	f3fefc6cad3748d538be970ca81b71f06d7aa8b3
 crates/routing/tests/expression_language_provider_test.rs	symfony/routing	Tests/Matcher/ExpressionLanguageProviderTest.php	f3fefc6cad3748d538be970ca81b71f06d7aa8b3
 crates/routing/tests/glob_file_loader_test.rs	symfony/routing	Tests/Loader/GlobFileLoaderTest.php	f3fefc6cad3748d538be970ca81b71f06d7aa8b3
 crates/routing/tests/object_loader_test.rs	symfony/routing	Tests/Loader/ObjectLoaderTest.php	f3fefc6cad3748d538be970ca81b71f06d7aa8b3
@@ -4120,6 +4123,7 @@ crates/routing/tests/prefix_trait_test.rs	symfony/routing	Tests/Loader/Configura
 crates/routing/tests/psr4_directory_loader_test.rs	symfony/routing	Tests/Loader/Psr4DirectoryLoaderTest.php	f3fefc6cad3748d538be970ca81b71f06d7aa8b3
 crates/routing/tests/redirectable_url_matcher_test.rs	symfony/routing	Tests/Matcher/RedirectableUrlMatcherTest.php	f3fefc6cad3748d538be970ca81b71f06d7aa8b3
 crates/routing/tests/request_context_test.rs	symfony/routing	Tests/RequestContextTest.php	f3fefc6cad3748d538be970ca81b71f06d7aa8b3
+crates/routing/tests/requirement_test.rs	symfony/routing	Tests/Requirement/RequirementTest.php	f3fefc6cad3748d538be970ca81b71f06d7aa8b3
 crates/routing/tests/route_collection_test.rs	symfony/routing	Tests/RouteCollectionTest.php	f3fefc6cad3748d538be970ca81b71f06d7aa8b3
 crates/routing/tests/route_compiler_test.rs	symfony/routing	Tests/RouteCompilerTest.php	f3fefc6cad3748d538be970ca81b71f06d7aa8b3
 crates/routing/tests/route_test.rs	symfony/routing	Tests/RouteTest.php	f3fefc6cad3748d538be970ca81b71f06d7aa8b3
