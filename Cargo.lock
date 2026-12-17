@@ -7063,6 +7063,18 @@ dependencies = [
 ]
 
 [[package]]
+name = "symfony-ovh-cloud-notifier"
+version = "0.1.0"
+dependencies = [
+ "php2rust-value",
+ "rstest",
+ "sha1 0.11.0",
+ "symfony-event-dispatcher-contracts",
+ "symfony-http-client",
+ "symfony-notifier",
+]
+
+[[package]]
 name = "symfony-password-hasher"
 version = "0.1.0"
 dependencies = [

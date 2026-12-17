@@ -4387,6 +4387,10 @@ crates/orange-sms-notifier/src/orange_sms_transport.rs	symfony/orange-sms-notifi
 crates/orange-sms-notifier/src/orange_sms_transport_factory.rs	symfony/orange-sms-notifier	OrangeSmsTransportFactory.php	ac63471f7f56652ef3a445014ebda614c0534860
 crates/orange-sms-notifier/tests/orange_sms_transport_factory_test.rs	symfony/orange-sms-notifier	Tests/OrangeSmsTransportFactoryTest.php	ac63471f7f56652ef3a445014ebda614c0534860
 crates/orange-sms-notifier/tests/orange_sms_transport_test.rs	symfony/orange-sms-notifier	Tests/OrangeSmsTransportTest.php	ac63471f7f56652ef3a445014ebda614c0534860
+crates/ovh-cloud-notifier/src/ovh_cloud_transport.rs	symfony/ovh-cloud-notifier	OvhCloudTransport.php	215029603c2d73424450d3a2bad3dec46b04314b
+crates/ovh-cloud-notifier/src/ovh_cloud_transport_factory.rs	symfony/ovh-cloud-notifier	OvhCloudTransportFactory.php	215029603c2d73424450d3a2bad3dec46b04314b
+crates/ovh-cloud-notifier/tests/ovh_cloud_transport_factory_test.rs	symfony/ovh-cloud-notifier	Tests/OvhCloudTransportFactoryTest.php	215029603c2d73424450d3a2bad3dec46b04314b
+crates/ovh-cloud-notifier/tests/ovh_cloud_transport_test.rs	symfony/ovh-cloud-notifier	Tests/OvhCloudTransportTest.php	215029603c2d73424450d3a2bad3dec46b04314b
 crates/password-hasher/src/command/user_password_hash_command.rs	symfony/password-hasher	Command/UserPasswordHashCommand.php	6934d16beaa4677f2c4584229fff1b51099dd7af
 crates/password-hasher/src/exception.rs	symfony/password-hasher	Exception/ExceptionInterface.php	6934d16beaa4677f2c4584229fff1b51099dd7af
 crates/password-hasher/src/exception.rs	symfony/password-hasher	Exception/InvalidPasswordException.php	6934d16beaa4677f2c4584229fff1b51099dd7af

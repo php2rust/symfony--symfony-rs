@@ -45,6 +45,7 @@ members = [
     "crates/google-mailer",
     "crates/scaleway-mailer",
     "crates/notifier",
+    "crates/ovh-cloud-notifier",
     "crates/orange-sms-notifier",
     "crates/one-signal-notifier",
     "crates/octopush-notifier",
