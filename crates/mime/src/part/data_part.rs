@@ -246,6 +246,13 @@ impl DataPart {
         self.filename.as_deref()
     }
 
+    /// `(new \ReflectionProperty($part, 'filename'))->setValue($part,
+    /// $filename)`: the file name only, not the part's name (the mailer
+    /// bridges rename inline parts this way).
+    pub fn set_filename(&mut self, filename: Option<Vec<u8>>) {
+        self.filename = filename;
+    }
+
     /// `getContentType()`: `type/subtype`.
     pub fn get_content_type(&self) -> String {
         format!("{}/{}", self.get_media_type(), self.get_media_subtype())

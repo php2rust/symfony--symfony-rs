@@ -26,6 +26,7 @@ members = [
     "crates/redis-messenger",
     "crates/mailer",
     "crates/postal-mailer",
+    "crates/mailgun-mailer",
     "crates/postmark-mailer",
     "crates/mailer-send-mailer",
     "crates/brevo-mailer",
