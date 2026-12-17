@@ -1,0 +1,4 @@
+# symfony/sms-factor-notifier at 6e2164c563743f47d8b4ae462956b0cc7657fe3c: upstream file	classes	code lines	status	rust files
+SmsFactorPushType.php	SmsFactorPushType	6	ported	crates/sms-factor-notifier/src/sms_factor_push_type.rs
+SmsFactorTransport.php	SmsFactorTransport	74	ported	crates/sms-factor-notifier/src/sms_factor_transport.rs
+SmsFactorTransportFactory.php	SmsFactorTransportFactory	32	ported	crates/sms-factor-notifier/src/sms_factor_transport_factory.rs
