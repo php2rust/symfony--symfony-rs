@@ -6328,6 +6328,23 @@ dependencies = [
 ]
 
 [[package]]
+name = "symfony-mailomat-mailer"
+version = "0.1.0"
+dependencies = [
+ "php2rust-date",
+ "php2rust-value",
+ "psr-log 0.1.0 (git+https://github.com/php2rust/php-fig--log-rs?rev=c57d971657cf942ac05d0a09cc379371640c5c9c)",
+ "rstest",
+ "symfony-event-dispatcher-contracts",
+ "symfony-http-client",
+ "symfony-http-foundation",
+ "symfony-mailer",
+ "symfony-mime",
+ "symfony-remote-event",
+ "symfony-webhook",
+]
+
+[[package]]
 name = "symfony-messenger"
 version = "0.1.0"
 dependencies = [
