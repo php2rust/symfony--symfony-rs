@@ -374,3 +374,153 @@ impl UserWrapper for StreamWrapper {
         Ok(stat)
     }
 }
+
+/// `stream_get_meta_data($stream)['wrapper_data']` of a resource
+/// [`StreamWrapper::into_resource`] gives: the wrapper as a PHP object,
+/// for `getResponse()`.
+#[derive(Clone)]
+pub struct StreamWrapperObject(Response);
+
+impl fmt::Debug for StreamWrapperObject {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str(CLASS)
+    }
+}
+
+/// `StreamWrapper::class`.
+const CLASS: &str = "Symfony\\Component\\HttpClient\\Response\\StreamWrapper";
+
+impl StreamWrapperObject {
+    /// `getResponse()`.
+    pub fn get_response(&self) -> &Response {
+        &self.0
+    }
+}
+
+impl php_value::PhpObject for StreamWrapperObject {
+    fn class(&self) -> &str {
+        CLASS
+    }
+
+    fn properties(&self) -> PhpArray {
+        PhpArray::new()
+    }
+}
+
+impl StreamWrapper {
+    /// The stream as PHP's resource: `fopen()` of the wrapper's URL
+    /// (`Symfony-Component-HttpClient-Response-StreamWrapper://<url>`),
+    /// with PHP's meta data for a user wrapper (`tests/data/
+    /// plain_fopen.json`, `user_space`). The wrapper's warnings are
+    /// raised as the stream functions' own.
+    pub fn into_resource(stream: ResponseResource) -> Resource {
+        let url = stream
+            .wrapper_data()
+            .response
+            .get_info(Some("url"))
+            .to_php_string()
+            .map_or_else(Vec::new, |url| url.as_bytes().to_vec());
+        let mut uri = CLASS.replace('\\', "-").into_bytes();
+        uri.extend_from_slice(b"://");
+        uri.extend_from_slice(&url);
+        Resource::custom(ResourceStream {
+            stream,
+            uri: String::from_utf8_lossy(&uri).into_owned(),
+        })
+    }
+}
+
+/// [`StreamWrapper::into_resource`]'s stream.
+struct ResourceStream {
+    stream: ResponseResource,
+    uri: String,
+}
+
+impl ResourceStream {
+    /// Raises the wrapper's warnings, then gives `result`.
+    fn warned<T>(&mut self, result: Result<T>) -> std::result::Result<T, php_value::Thrown> {
+        for warning in self.stream.wrapper_mut().take_warnings() {
+            stream::warn_custom(warning);
+        }
+        result.map_err(Exception::into_thrown)
+    }
+}
+
+impl stream::CustomStream for ResourceStream {
+    fn read(&mut self, length: usize) -> std::result::Result<Option<Vec<u8>>, php_value::Thrown> {
+        let result = self
+            .stream
+            .fread(length)
+            .map(|data| data.map(|d| d.as_bytes().to_vec()));
+        self.warned(result)
+    }
+
+    fn write(&mut self, _data: &[u8]) -> std::result::Result<Option<i64>, php_value::Thrown> {
+        // The wrapper has no stream_write(): PHP's fwrite() fails.
+        Ok(Some(0))
+    }
+
+    fn eof(&mut self) -> std::result::Result<bool, php_value::Thrown> {
+        let eof = self.stream.feof();
+        self.warned(Ok(eof))
+    }
+
+    fn tell(&mut self) -> Option<i64> {
+        Some(self.stream.ftell())
+    }
+
+    fn seek(&mut self, offset: i64, whence: i64) -> std::result::Result<i64, php_value::Thrown> {
+        let result = self.stream.fseek(offset, whence);
+        self.warned(result)
+    }
+
+    fn contents(
+        &mut self,
+        length: Option<usize>,
+    ) -> std::result::Result<Option<Vec<u8>>, php_value::Thrown> {
+        let result = match length {
+            None => self
+                .stream
+                .stream_get_contents()
+                .map(|data| Some(data.as_bytes().to_vec())),
+            Some(length) => {
+                let mut out = Vec::new();
+                let mut result = Ok(());
+                while out.len() < length {
+                    match self.stream.fread((length - out.len()).min(8192)) {
+                        Ok(Some(data)) if !data.as_bytes().is_empty() => {
+                            out.extend_from_slice(data.as_bytes());
+                        }
+                        Ok(_) => break,
+                        Err(e) => {
+                            result = Err(e);
+                            break;
+                        }
+                    }
+                }
+                result.map(|()| Some(out))
+            }
+        };
+        self.warned(result)
+    }
+
+    fn meta_data(&mut self) -> PhpArray {
+        let mut meta = PhpArray::new();
+        meta.insert("timed_out", false.into());
+        meta.insert("blocked", true.into());
+        meta.insert("eof", false.into());
+        meta.insert(
+            "wrapper_data",
+            Value::new_object(StreamWrapperObject(Response::clone(
+                &self.stream.wrapper_data().response,
+            ))),
+        );
+        meta.insert("wrapper_type", "user-space".into());
+        meta.insert("stream_type", "user-space".into());
+        meta.insert("mode", "r".into());
+        meta.insert("unread_bytes", self.stream.unread_bytes().into());
+        meta.insert("seekable", true.into());
+        meta.insert("uri", self.uri.as_str().into());
+        meta
+    }
+}

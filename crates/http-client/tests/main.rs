@@ -42,6 +42,7 @@ mod native_wrapper_test;
 mod no_private_network_http_client_test;
 mod php;
 mod ping_webhook_message_handler_test;
+mod plain_fopen_test;
 mod psr18_client_test;
 mod retryable_http_client_test;
 mod scoping_http_client_test;

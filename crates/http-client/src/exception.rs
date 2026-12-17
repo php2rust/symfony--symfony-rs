@@ -403,6 +403,17 @@ impl fmt::Display for Exception {
 
 impl std::error::Error for Exception {}
 
+impl Exception {
+    /// The exception as php-value's `Thrown` (class, message, code and
+    /// previous exceptions), for a php-value stream function that lets it
+    /// through.
+    pub fn into_thrown(self) -> Thrown {
+        let mut thrown = Thrown::new(self.class(), self.message, self.code);
+        thrown.previous = self.previous.map(|p| Box::new(p.into_thrown()));
+        thrown
+    }
+}
+
 impl From<Thrown> for Exception {
     fn from(thrown: Thrown) -> Self {
         let mut exception = Self::other(thrown.class, thrown.message).with_code(thrown.code);

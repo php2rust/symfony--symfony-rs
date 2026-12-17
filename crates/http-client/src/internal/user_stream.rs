@@ -104,6 +104,12 @@ impl<W: UserWrapper> UserStream<W> {
         &self.wrapper
     }
 
+    /// `stream_get_meta_data($stream)['unread_bytes']`: bytes read from
+    /// the wrapper and not given out yet.
+    pub fn unread_bytes(&self) -> i64 {
+        len_i64(self.buffer.len())
+    }
+
     /// The wrapper, to change.
     pub const fn wrapper_mut(&mut self) -> &mut W {
         &mut self.wrapper

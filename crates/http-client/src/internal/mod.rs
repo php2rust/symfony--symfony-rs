@@ -11,4 +11,5 @@ pub mod generator;
 pub mod http_wrapper;
 pub mod httplug_wait_loop;
 pub mod native_client_state;
+pub mod plain_fopen;
 pub mod user_stream;
