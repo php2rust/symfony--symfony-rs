@@ -447,7 +447,7 @@ Tests/RequestTest.php	RequestTest::testTrustedValuesCache	ported	crates/http-fou
 Tests/RequestTest.php	RequestTest::testUnsafeMethodOverride	ported	crates/http-foundation/tests/request_test.rs::testUnsafeMethodOverride
 Tests/RequestTest.php	RequestTest::testUrlencodedStringPrefix	ported	crates/http-foundation/tests/request_test.rs::testUrlencodedStringPrefix
 Tests/RequestTest.php	RequestTest::testVeryLongHosts	ported	crates/http-foundation/tests/request_test.rs::testVeryLongHosts
-Tests/ResponseFunctionalTest.php	ResponseFunctionalTest::testCookie	pending	
+Tests/ResponseFunctionalTest.php	ResponseFunctionalTest::testCookie	ported	crates/http-foundation/tests/functional.rs::testCookie
 Tests/ResponseFunctionalTest.php	ResponseFunctionalTest::testInformationalResponse	n/a: needs FrankenPHP serving early_hints.php on port 80 (#[Group('integration')]); headers_send() is recorded as OutputCall::HeadersSend and checked by response_recorded.rs	
 Tests/ResponseHeaderBagTest.php	ResponseHeaderBagTest::testAllPreserveCase	ported	crates/http-foundation/tests/response_header_bag_test.rs::testAllPreserveCase
 Tests/ResponseHeaderBagTest.php	ResponseHeaderBagTest::testCacheControlClone	ported	crates/http-foundation/tests/response_header_bag_test.rs::testCacheControlClone

@@ -18,7 +18,7 @@
 )]
 
 use std::fmt::Write as _;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 #[expect(
     clippy::disallowed_types,
     reason = "twig's Environment takes its extensions as Rc, as PHP shares them"
@@ -150,7 +150,7 @@ fn compile_form_set_with(templates: &[(Vec<u8>, Vec<u8>)], file: &str, strict_va
 /// The form themes, and the template sets of the form engine tests
 /// (`engine.json`: set name, then template name to code).
 fn compile_form_templates() {
-    let manifest = Path::new(env!("CARGO_MANIFEST_DIR"));
+    let manifest = manifest_dir();
     let themes = manifest.join("resources/views/Form");
     println!("cargo:rerun-if-changed={}", themes.display());
     let mut sources = Vec::new();
@@ -230,7 +230,7 @@ impl Extension for MimeTestExtension {
     reason = "twig's Environment takes its extensions as Rc, as PHP shares them"
 )]
 fn compile_mime_templates() {
-    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/mime");
+    let root = manifest_dir().join("tests/fixtures/mime");
     println!("cargo:rerun-if-changed={}", root.display());
     let json: serde_json::Value =
         serde_json::from_str(&fs::read_to_string(root.join("body_renderer.json")).unwrap())
@@ -292,7 +292,7 @@ fn compile_mime_templates() {
     reason = "twig's Environment takes its extensions as Rc, as PHP shares them"
 )]
 fn compile_translation_templates() {
-    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/translation");
+    let root = manifest_dir().join("tests/fixtures/translation");
     println!("cargo:rerun-if-changed={}", root.display());
     let json: serde_json::Value =
         serde_json::from_str(&fs::read_to_string(root.join("templates.json")).unwrap()).unwrap();
@@ -447,9 +447,7 @@ fn compile_json_templates(fixture: &str, extension: Rc<dyn Extension>) {
     reason = "twig's Environment takes its extensions as Rc, as PHP shares them"
 )]
 fn compile_json_templates_with(fixture: &str, extensions: Vec<Rc<dyn Extension>>) {
-    let root = Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("tests/fixtures")
-        .join(fixture);
+    let root = manifest_dir().join("tests/fixtures").join(fixture);
     println!("cargo:rerun-if-changed={}", root.display());
     let json: serde_json::Value =
         serde_json::from_str(&fs::read_to_string(root.join("templates.json")).unwrap()).unwrap();
@@ -496,7 +494,7 @@ fn main() {
     compile_json_templates("html_sanitizer", Rc::new(HtmlSanitizerExtension));
     compile_translation_templates();
 
-    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/service");
+    let root = manifest_dir().join("tests/fixtures/service");
     println!("cargo:rerun-if-changed={}", root.display());
     println!("cargo:rerun-if-changed=build.rs");
 
@@ -517,4 +515,11 @@ fn main() {
         .unwrap_or_else(|e| panic!("{e}"));
     let out = Path::new(&env::var("OUT_DIR").unwrap()).join("service_templates.rs");
     fs::write(out, module).unwrap();
+}
+
+/// The crate's directory, read when the script runs: a path compiled in
+/// with `env!` would stay that of the checkout that built the script, which
+/// a shared target directory reuses for other checkouts.
+fn manifest_dir() -> PathBuf {
+    PathBuf::from(std::env::var_os("CARGO_MANIFEST_DIR").expect("cargo sets CARGO_MANIFEST_DIR"))
 }

@@ -49,6 +49,10 @@ twox-hash = { version = "2.1.5", default-features = false, features = ["xxhash3_
 
 [dev-dependencies]
 php-intl = { workspace = true }
+# ResponseFunctionalTest's deleted_cookie fixture: SessionListener over a
+# Container (a dev-dependency cycle, as upstream's require-dev).
+symfony-dependency-injection = { path = "../dependency-injection" }
+symfony-http-kernel = { path = "../http-kernel" }
 php2rust-doctrine-dbal = { workspace = true }
 symfony-php-mongodb = { path = "../php-mongodb" }
 symfony-php-pdo = { path = "../php-pdo" }

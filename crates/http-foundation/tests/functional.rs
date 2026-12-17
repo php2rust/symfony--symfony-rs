@@ -7,11 +7,10 @@
 //! PHPUnit's; a data provider's sets run in one test.
 //!
 //! `testCookie` reads each fixture's `.expected` file from `upstream/`
-//! (skipped with a note when it is not fetched); its `deleted_cookie` set
-//! needs the Session classes (`SessionListener`, `NativeSessionStorage`),
-//! which are not ported, so the other five sets run in
-//! `cookie_fixtures_without_a_session` and the manifest row stays
-//! pending.
+//! (skipped with a note when it is not fetched); each fixture is a case.
+//! `deleted_cookie` runs http-kernel's `SessionListener` over a native
+//! session (a dev-dependency), and the formats' `%s` and `%d` are
+//! PHPUnit's.
 //!
 //! Upstream: symfony/http-foundation Tests/RequestFunctionalTest.php Tests/ResponseFunctionalTest.php
 #![allow(
@@ -25,16 +24,32 @@
 )]
 
 use std::path::{Path, PathBuf};
+use std::sync::Arc;
 
-use php_value::{PhpArray, PhpString, Value};
+use php_value::{Handle, PhpArray, PhpString, Value};
+use rstest::rstest;
+use symfony_dependency_injection::container::Container;
 use symfony_http_foundation::cookie::{Cookie, Options};
 use symfony_http_foundation::file_bag::uploaded_file;
 use symfony_http_foundation::header_bag::ResponseHeaderBag;
 use symfony_http_foundation::json_response::JsonResponse;
-use symfony_http_foundation::php::{Globals, set_globals, take_globals, with_output};
+use symfony_http_foundation::php::{Globals, set_globals, take_globals, with_globals, with_output};
+use symfony_http_foundation::php_session;
 use symfony_http_foundation::request::Request;
+use symfony_http_foundation::request_stack::{RequestHandle, RequestStack};
+use symfony_http_foundation::request_stack_object::RequestStackObject;
 use symfony_http_foundation::response::Response;
 use symfony_http_foundation::sapi::{self, CgiRequest, Ini, Sapi, SetCookie};
+use symfony_http_foundation::session::session_factory::SessionFactory;
+use symfony_http_foundation::session::storage::native_session_storage_factory::NativeSessionStorageFactory;
+use symfony_http_foundation::session_object::{SESSION_FACTORY, SessionFactoryObject};
+use symfony_http_kernel::controller::ResponseHandle;
+use symfony_http_kernel::event::{RequestEvent, ResponseEvent};
+use symfony_http_kernel::exception::Throwable;
+use symfony_http_kernel::http_kernel::HttpKernelInterface;
+use symfony_http_kernel::session_listener::SessionListener;
+
+use crate::native_session::SavePath;
 
 fn param(name: &str, value: &str) -> (PhpString, PhpString) {
     (PhpString::from(name), PhpString::from(value))
@@ -309,9 +324,10 @@ fn response_fixture(fixture: &str) -> Vec<u8> {
                 Err(e) => sapi.echo(e.message().as_bytes()),
             }
         }
+        "deleted_cookie" => deleted_cookie(r),
         other => panic!("no fixture {other}"),
     }
-    for call in with_output(|o| o.calls.clone()) {
+    for call in with_output(|o| std::mem::take(&mut o.calls)) {
         sapi.apply(&call);
     }
     for (cookie, raw) in after_send {
@@ -319,6 +335,10 @@ fn response_fixture(fixture: &str) -> Vec<u8> {
     }
     // register_shutdown_function()
     sapi.echo(b"\n");
+    let _ = php_session::session_write_close();
+    for call in with_output(|o| std::mem::take(&mut o.calls)) {
+        sapi.apply(&call);
+    }
     let list = sapi.headers_list();
     sapi.echo(&print_r(&list));
     sapi.echo(b"shutdown\n");
@@ -326,26 +346,119 @@ fn response_fixture(fixture: &str) -> Vec<u8> {
     sapi.end().body
 }
 
+/// `deleted_cookie.php`: a session started through `SessionListener`
+/// with the fixture's session id, then invalidated; the listener clears
+/// its cookie on the response.
+fn deleted_cookie(r: Response) {
+    let _save_path = SavePath::set_up();
+    let session_id = "vqd4dpbtst3af0k4sdl18nebkn";
+    php_session::set_session_id(session_id);
+    let session_name = php_session::session_name();
+    with_globals(|g| {
+        g.cookie
+            .insert(session_name.clone(), Value::string(session_id));
+    });
+
+    let request: RequestHandle = Handle::new(Request::default());
+    request.with_mut(|r| {
+        r.cookies_mut()
+            .set(
+                session_name.to_string_lossy().as_ref(),
+                Value::string(session_id),
+            )
+            .unwrap();
+    });
+
+    let request_stack = RequestStack::new([]);
+    request_stack.push(request.clone());
+
+    let session_factory = SessionFactory::new(
+        request_stack.clone(),
+        Arc::new(NativeSessionStorageFactory::new(
+            PhpArray::new(),
+            None,
+            None,
+            false,
+        )),
+        None,
+    );
+
+    let container = Container::new(None);
+    container
+        .set(
+            "request_stack",
+            Some(RequestStackObject::value(request_stack)),
+        )
+        .unwrap();
+    container
+        .set(
+            "session_factory",
+            Some(SessionFactoryObject::value(
+                SESSION_FACTORY,
+                Arc::new(session_factory),
+            )),
+        )
+        .unwrap();
+
+    let listener = SessionListener::new(Some(container), false, PhpArray::new());
+
+    let kernel: Arc<dyn HttpKernelInterface> = Arc::new(FixtureKernel);
+    let response: ResponseHandle = Handle::new(r);
+    listener.on_kernel_request(&RequestEvent::new(
+        kernel.clone(),
+        request.clone(),
+        Some(MAIN_REQUEST),
+    ));
+    let session = request.with_mut(Request::get_session).unwrap();
+    session.set("foo", Value::string("bar")).unwrap();
+    session.invalidate(None).unwrap();
+
+    let mut event = ResponseEvent::new(kernel, request, MAIN_REQUEST, response.clone(), None);
+    listener.on_kernel_response(&mut event).unwrap();
+
+    response
+        .with_mut(|r| r.send_headers(None).map(|_| ()))
+        .unwrap();
+}
+
+const MAIN_REQUEST: i64 = <dyn HttpKernelInterface>::MAIN_REQUEST;
+
+/// The fixture's anonymous kernel; the listener does not call it.
+struct FixtureKernel;
+
+impl HttpKernelInterface for FixtureKernel {
+    fn handle(&self, _: &RequestHandle, _: i64, _: bool) -> Result<ResponseHandle, Throwable> {
+        unreachable!("the listener does not call the kernel")
+    }
+}
+
 /// `assertStringMatchesFormatFile()` for formats without placeholders
 /// other than `%%`.
 fn matches_format(format: &[u8], actual: &[u8]) -> bool {
-    let mut expected = Vec::new();
+    let mut tokens = Vec::new();
     let mut at = 0;
     while at < format.len() {
-        if format[at] == b'%' && format.get(at + 1) == Some(&b'%') {
-            expected.push(b'%');
-            at += 2;
-        } else {
-            // PHPUnit's placeholders; any other `%` is itself.
-            assert!(
-                !(format[at] == b'%'
-                    && format
-                        .get(at + 1)
-                        .is_some_and(|b| b"esSaAwidxfc".contains(b))),
-                "a format placeholder this port does not read"
-            );
-            expected.push(format[at]);
-            at += 1;
+        match (format[at], format.get(at + 1)) {
+            (b'%', Some(b'%')) => {
+                tokens.push(Token::Byte(b'%'));
+                at += 2;
+            }
+            (b'%', Some(b's')) => {
+                tokens.push(Token::Line);
+                at += 2;
+            }
+            (b'%', Some(b'd')) => {
+                tokens.push(Token::Digits);
+                at += 2;
+            }
+            (b'%', Some(b)) if b"eSaAwixfc".contains(b) => {
+                panic!("a format placeholder this port does not read");
+            }
+            // any other `%` is itself
+            (byte, _) => {
+                tokens.push(Token::Byte(byte));
+                at += 1;
+            }
         }
     }
     // PHPUnit compares with the trailing newlines of both trimmed.
@@ -354,35 +467,91 @@ fn matches_format(format: &[u8], actual: &[u8]) -> bool {
             .rposition(|b| !matches!(b, b'\n' | b'\r'))
             .map_or(0, |e| e + 1)
     };
-    expected[..trim(&expected)] == actual[..trim(actual)]
+    let end = tokens
+        .iter()
+        .rposition(|t| !matches!(t, Token::Byte(b'\n' | b'\r')))
+        .map_or(0, |e| e + 1);
+    matches_tokens(&tokens[..end], &actual[..trim(actual)])
 }
 
-/// `ResponseFunctionalTest::testCookie` for every fixture but
-/// `deleted_cookie` (see the module documentation).
-#[test]
-fn cookie_fixtures_without_a_session() {
+/// A piece of an `assertStringMatchesFormat()` format.
+#[derive(Clone, Copy)]
+enum Token {
+    /// The byte itself.
+    Byte(u8),
+    /// `%s`: one or more bytes up to the end of the line.
+    Line,
+    /// `%d`: one or more digits.
+    Digits,
+}
+
+/// Whether the whole of `actual` matches the tokens (backtracking, as
+/// PHPUnit's regular expression does).
+fn matches_tokens(tokens: &[Token], actual: &[u8]) -> bool {
+    let Some((first, rest)) = tokens.split_first() else {
+        return actual.is_empty();
+    };
+    match *first {
+        Token::Byte(byte) => actual.first() == Some(&byte) && matches_tokens(rest, &actual[1..]),
+        Token::Line | Token::Digits => {
+            let fits = |b: &u8| match first {
+                Token::Digits => b.is_ascii_digit(),
+                _ => !matches!(b, b'\n' | b'\r'),
+            };
+            let longest = actual.iter().take_while(|b| fits(b)).count();
+            (1..=longest)
+                .rev()
+                .any(|len| matches_tokens(rest, &actual[len..]))
+        }
+    }
+}
+
+/// `ResponseFunctionalTest::testCookie`: every `cookie` fixture of
+/// `provideCookie()`, as a case.
+#[rstest]
+#[case::cookie_raw_urlencode("cookie_raw_urlencode")]
+#[case::cookie_samesite_lax("cookie_samesite_lax")]
+#[case::cookie_samesite_strict("cookie_samesite_strict")]
+#[case::cookie_urlencode("cookie_urlencode")]
+#[case::deleted_cookie("deleted_cookie")]
+#[case::invalid_cookie_name("invalid_cookie_name")]
+fn testCookie(#[case] fixture: &str) {
     let dir = Path::new(env!("CARGO_MANIFEST_DIR"))
         .join("../../upstream/symfony/http-foundation/Tests/Fixtures/response-functional");
     if !dir.is_dir() {
         eprintln!("skipped: upstream/ is not fetched (scripts/fetch-upstream.sh)");
         return;
     }
-    for fixture in [
-        "cookie_raw_urlencode",
-        "cookie_samesite_lax",
-        "cookie_samesite_strict",
-        "cookie_urlencode",
-        "invalid_cookie_name",
-    ] {
-        let result = response_fixture(fixture);
-        // preg_replace_callback('/expires=[^;]++/', ...): no fixture here
-        // sets an expiry.
-        assert!(!result.windows(8).any(|w| w == b"expires="));
-        let expected = std::fs::read(dir.join(format!("{fixture}.expected"))).unwrap();
-        assert!(
-            matches_format(&expected, &result),
-            "{fixture}:\n{}",
-            String::from_utf8_lossy(&result)
-        );
+    let result = expires_with_spaces(&response_fixture(fixture));
+    let expected = std::fs::read(dir.join(format!("{fixture}.expected"))).unwrap();
+    assert!(
+        matches_format(&expected, &result),
+        "{fixture}:\n{}",
+        String::from_utf8_lossy(&result)
+    );
+}
+
+/// `preg_replace_callback('/expires=[^;]++/', fn ($m) => str_replace('-',
+/// ' ', $m[0]), $result)`.
+fn expires_with_spaces(result: &[u8]) -> Vec<u8> {
+    let mut out = Vec::with_capacity(result.len());
+    let mut at = 0;
+    while at < result.len() {
+        if result[at..].starts_with(b"expires=") {
+            let end = result[at..]
+                .iter()
+                .position(|&b| b == b';')
+                .map_or(result.len(), |end| at + end);
+            out.extend(
+                result[at..end]
+                    .iter()
+                    .map(|&b| if b == b'-' { b' ' } else { b }),
+            );
+            at = end;
+        } else {
+            out.push(result[at]);
+            at += 1;
+        }
     }
+    out
 }
