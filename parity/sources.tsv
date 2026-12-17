@@ -5785,6 +5785,10 @@ crates/smsc-notifier/src/smsc_transport.rs	symfony/smsc-notifier	SmscTransport.p
 crates/smsc-notifier/src/smsc_transport_factory.rs	symfony/smsc-notifier	SmscTransportFactory.php	68a887316d839785563b44153138b3e7125e6646
 crates/smsc-notifier/tests/smsc_transport_factory_test.rs	symfony/smsc-notifier	Tests/SmscTransportFactoryTest.php	68a887316d839785563b44153138b3e7125e6646
 crates/smsc-notifier/tests/smsc_transport_test.rs	symfony/smsc-notifier	Tests/SmscTransportTest.php	68a887316d839785563b44153138b3e7125e6646
+crates/smsense-notifier/src/smsense_transport.rs	symfony/smsense-notifier	SmsenseTransport.php	b35f344df9ac89ce08f684800eba7838a7aa6641
+crates/smsense-notifier/src/smsense_transport_factory.rs	symfony/smsense-notifier	SmsenseTransportFactory.php	b35f344df9ac89ce08f684800eba7838a7aa6641
+crates/smsense-notifier/tests/smsense_transport_factory_test.rs	symfony/smsense-notifier	Tests/SmsenseTransportFactoryTest.php	b35f344df9ac89ce08f684800eba7838a7aa6641
+crates/smsense-notifier/tests/smsense_transport_test.rs	symfony/smsense-notifier	Tests/SmsenseTransportTest.php	b35f344df9ac89ce08f684800eba7838a7aa6641
 crates/stopwatch/src/section.rs	symfony/stopwatch	Section.php	21c07b026905d596e8379caeb115d87aa479499d
 crates/stopwatch/src/stopwatch.rs	symfony/stopwatch	Stopwatch.php	21c07b026905d596e8379caeb115d87aa479499d
 crates/stopwatch/src/stopwatch_event.rs	symfony/stopwatch	StopwatchEvent.php	21c07b026905d596e8379caeb115d87aa479499d
