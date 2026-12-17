@@ -1,0 +1,3 @@
+# symfony/forty-six-elks-notifier at 8de72e78331d7310224d7979d123f2e92843b695: upstream file	classes	code lines	status	rust files
+FortySixElksTransport.php	FortySixElksTransport	58	ported	crates/forty-six-elks-notifier/src/forty_six_elks_transport.rs
+FortySixElksTransportFactory.php	FortySixElksTransportFactory	20	ported	crates/forty-six-elks-notifier/src/forty_six_elks_transport_factory.rs

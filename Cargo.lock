@@ -6162,6 +6162,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "symfony-forty-six-elks-notifier"
+version = "0.1.0"
+dependencies = [
+ "php2rust-value",
+ "rstest",
+ "symfony-event-dispatcher-contracts",
+ "symfony-http-client",
+ "symfony-notifier",
+]
+
+[[package]]
 name = "symfony-framework-bundle"
 version = "0.1.0"
 dependencies = [

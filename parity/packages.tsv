@@ -45,6 +45,7 @@ symfony/filesystem	v8.1.9	43d109c803d22c00bb820ed45df250b6a8792ca2	https://githu
 symfony/finder	v8.1.10	2f4c0f26106520d82e1b71759d2fb8d32d8b7a43	https://github.com/symfony/finder.git
 symfony/firebase-notifier	v8.1.0	ee7cd6138a5d85d3f0a46bea9bdcab7925e2098a	https://github.com/symfony/firebase-notifier.git
 symfony/form	v8.1.9	999df9a88cb78ee5027f2e2cc7dc2c92aea1348e	https://github.com/symfony/form.git
+symfony/forty-six-elks-notifier	v8.1.0	8de72e78331d7310224d7979d123f2e92843b695	https://github.com/symfony/forty-six-elks-notifier.git
 symfony/framework-bundle	v8.1.10	2332352f43f6689c3b1289ca0bb324c006f906c3	https://github.com/symfony/framework-bundle.git
 symfony/google-mailer	v8.1.0	eca006d2b52442a356884675b9d54bc6f41482b4	https://github.com/symfony/google-mailer.git
 symfony/html-sanitizer	v8.1.8	c67061a71d3f8b55f899faee3167422efa4db027	https://github.com/symfony/html-sanitizer.git
