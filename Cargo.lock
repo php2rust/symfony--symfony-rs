@@ -8065,6 +8065,21 @@ dependencies = [
 ]
 
 [[package]]
+name = "symfony-twitter-notifier"
+version = "0.1.0"
+dependencies = [
+ "hmac 0.13.0",
+ "php2rust-value",
+ "rstest",
+ "sha1 0.11.0",
+ "symfony-event-dispatcher-contracts",
+ "symfony-http-client",
+ "symfony-mime",
+ "symfony-notifier",
+ "twox-hash",
+]
+
+[[package]]
 name = "symfony-type-info"
 version = "0.1.0"
 dependencies = [

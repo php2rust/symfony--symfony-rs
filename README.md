@@ -145,6 +145,7 @@ included, with 0 failed and 3 ignored (December 8, 2026, after
 | [`symfony-telnyx-notifier`](crates/telnyx-notifier/README.md) | `symfony/telnyx-notifier` | the `Telnyx` SMS transport |
 | [`symfony-termii-notifier`](crates/termii-notifier/README.md) | `symfony/termii-notifier` | the `Termii` SMS transport |
 | [`symfony-turbo-sms-notifier`](crates/turbo-sms-notifier/README.md) | `symfony/turbo-sms-notifier` | the `TurboSMS` SMS transport |
+| [`symfony-twitter-notifier`](crates/twitter-notifier/README.md) | `symfony/twitter-notifier` | the `Twitter` chat transport |
 | [`symfony-twilio-notifier`](crates/twilio-notifier/README.md) | `symfony/twilio-notifier` | the `Twilio` SMS transport and webhook |
 | [`symfony-unifonic-notifier`](crates/unifonic-notifier/README.md) | `symfony/unifonic-notifier` | the `Unifonic` SMS transport |
 | [`symfony-vonage-notifier`](crates/vonage-notifier/README.md) | `symfony/vonage-notifier` | the `Vonage` SMS transport and webhook |
@@ -526,6 +527,7 @@ percentage; later changes are authoritative in `parity/`):
 | symfony/twig-bridge | 2,021 | 2,005 | 15 | 1 |
 | symfony/twig-bundle | 43 | 42 | 1 | 0 |
 | symfony/twilio-notifier | 22 | 22 | 0 | 0 |
+| symfony/twitter-notifier | 14 | 14 | 0 | 0 |
 | symfony/type-info | 175 | 174 | 1 | 0 |
 | symfony/uid | 153 | 153 | 0 | 0 |
 | symfony/unifonic-notifier | 14 | 14 | 0 | 0 |
@@ -541,7 +543,7 @@ percentage; later changes are authoritative in `parity/`):
 | symfony/yunpian-notifier | 12 | 12 | 0 | 0 |
 | symfony/zendesk-notifier | 11 | 11 | 0 | 0 |
 | symfony/zulip-notifier | 18 | 18 | 0 | 0 |
-| **Total** | **27,180** | **26,121** | **796** | **263** |
+| **Total** | **27,194** | **26,135** | **796** | **263** |
 
 The packages that moved to their own php2rust repositories keep their test
 manifests there. Snapshot of those manifests, December 10, 2026 (each

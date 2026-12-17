@@ -6251,6 +6251,11 @@ crates/twilio-notifier/src/webhook/twilio_request_parser.rs	symfony/twilio-notif
 crates/twilio-notifier/tests/twilio_transport_factory_test.rs	symfony/twilio-notifier	Tests/TwilioTransportFactoryTest.php	d52cb69dc7e68441be7832317928e885ac7bca1e
 crates/twilio-notifier/tests/twilio_transport_test.rs	symfony/twilio-notifier	Tests/TwilioTransportTest.php	d52cb69dc7e68441be7832317928e885ac7bca1e
 crates/twilio-notifier/tests/webhook/twilio_request_parser_test.rs	symfony/twilio-notifier	Tests/Webhook/TwilioRequestParserTest.php	d52cb69dc7e68441be7832317928e885ac7bca1e
+crates/twitter-notifier/src/twitter_options.rs	symfony/twitter-notifier	TwitterOptions.php	a6866856331c261ecedf342ed31aa68de99b288c
+crates/twitter-notifier/src/twitter_transport.rs	symfony/twitter-notifier	TwitterTransport.php	a6866856331c261ecedf342ed31aa68de99b288c
+crates/twitter-notifier/src/twitter_transport_factory.rs	symfony/twitter-notifier	TwitterTransportFactory.php	a6866856331c261ecedf342ed31aa68de99b288c
+crates/twitter-notifier/tests/twitter_transport_factory_test.rs	symfony/twitter-notifier	Tests/TwitterTransportFactoryTest.php	a6866856331c261ecedf342ed31aa68de99b288c
+crates/twitter-notifier/tests/twitter_transport_test.rs	symfony/twitter-notifier	Tests/TwitterTransportTest.php	a6866856331c261ecedf342ed31aa68de99b288c
 crates/type-info/src/exception.rs	symfony/type-info	Exception/ExceptionInterface.php	2083d4516f9041b8ac550d9029afb08fcf09d0ad
 crates/type-info/src/exception.rs	symfony/type-info	Exception/InvalidArgumentException.php	2083d4516f9041b8ac550d9029afb08fcf09d0ad
 crates/type-info/src/exception.rs	symfony/type-info	Exception/LogicException.php	2083d4516f9041b8ac550d9029afb08fcf09d0ad
