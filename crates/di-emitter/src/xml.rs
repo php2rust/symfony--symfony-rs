@@ -27,6 +27,20 @@ fn refuse(doc: &Document, node: NodeId, message: impl Into<String>) -> Error {
     Error::new(Location::Line(doc.line(node)), message)
 }
 
+/// A service's `<file>`, `PhpDumper`'s `require_once`: left out, as the
+/// file's classes are in the class registry (see `builder.rs`), unless an
+/// env var names it.
+fn file(doc: &Document, node: NodeId) -> Result<(), Error> {
+    if doc.text_content(node).contains("%env(") {
+        return Err(refuse(
+            doc,
+            node,
+            "unsupported element <file> named by an env var in a service",
+        ));
+    }
+    Ok(())
+}
+
 fn origin(doc: &Document, node: NodeId) -> Origin {
     Origin(Location::Line(doc.line(node)))
 }
@@ -504,6 +518,7 @@ impl Reader<'_> {
                     }
                     def.tags.push(name);
                 }
+                Some("file") => file(doc, c)?,
                 // Triggered when the service is created.
                 Some("deprecated") => {
                     def.deprecation = Some(DeprecationDef {

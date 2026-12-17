@@ -23,14 +23,14 @@ use crate::classes::{
     E_INTERFACE, EXPRESSION_SELF_REFERENCE, EXPRESSION_SELF_REFERENCE_LOCATOR,
     EXPRESSION_SELF_REFERENCE_STRATEGY, FACTORY_CHECKER, FACTORY_CIRCULAR, FAILING_SETUP,
     FAILS_ONCE_CONFIGURATOR, FIXTURES_BAR, FOO, FOO_CIRCULAR, FOO_CLASS_WITH_ENUM_ATTRIBUTE,
-    FOO_FOR_CIRCULAR_WITH_ADD_CALLS, FOO_FOR_DEEP_GRAPH, FOOBAR_CIRCULAR, FUNCTIONAL_INTERFACE,
-    I_INTERFACE, INHERITED_STATIC_CALLABLE, INLINE_ADAPTER_CONSUMER, LAZY_CLOSURE_CONSUMER,
-    LAZY_SERVICE_CONSUMER, LISTENER_RESOLVER, LISTENER1, LISTENER2, MY_CALLABLE, MY_FACTORY,
-    MY_INLINE_SERVICE, NEVER_RETURNING_CALLABLE, NEVER_RETURNING_INTERFACE,
-    NULLABLE_INTERSECTION_LAZY_CONSUMER, NULLABLE_LAZY_SERVICE_CONSUMER, REENTRANT_FACTORY,
-    ROT13_ENV_VAR_PROCESSOR, SCALAR_FACTORY, SINGLE_METHOD_INTERFACE, TAGGED_ITERATOR_SERVICE,
-    TAGGED_ITERATOR_WRAPPER, TAGGED_ITERATOR_WRAPPER_FACTORY, WITHER, WITHER_FAILING_SETUP,
-    WITHER_STATIC_RETURN_TYPE, foo_unit_enum, registry,
+    FOO_FOR_CIRCULAR_WITH_ADD_CALLS, FOO_FOR_DEEP_GRAPH, FOO_LAZY_CLASS, FOOBAR_CIRCULAR,
+    FUNCTIONAL_INTERFACE, I_INTERFACE, INHERITED_STATIC_CALLABLE, INLINE_ADAPTER_CONSUMER,
+    LAZY_CLOSURE_CONSUMER, LAZY_SERVICE_CONSUMER, LISTENER_RESOLVER, LISTENER1, LISTENER2,
+    MY_CALLABLE, MY_FACTORY, MY_INLINE_SERVICE, NEVER_RETURNING_CALLABLE,
+    NEVER_RETURNING_INTERFACE, NULLABLE_INTERSECTION_LAZY_CONSUMER, NULLABLE_LAZY_SERVICE_CONSUMER,
+    REENTRANT_FACTORY, ROT13_ENV_VAR_PROCESSOR, SCALAR_FACTORY, SINGLE_METHOD_INTERFACE,
+    TAGGED_ITERATOR_SERVICE, TAGGED_ITERATOR_WRAPPER, TAGGED_ITERATOR_WRAPPER_FACTORY, WITHER,
+    WITHER_FAILING_SETUP, WITHER_STATIC_RETURN_TYPE, foo_unit_enum, registry,
 };
 
 /// A scenario: its module name, the container's class name, and its
@@ -902,6 +902,42 @@ fn wither_attribute() -> Result<ContainerBuilder> {
     compiled(container)
 }
 
+/// testAliases, testErroredDefinition and
+/// testOverrideServiceWhenUsingADumpedContainer: `containers/container9.php`
+/// with `foo_bar` set, compiled (`services9_compiled.php` is its dump).
+fn container9() -> Result<ContainerBuilder> {
+    let mut container = with_registry(crate::containers::container9());
+    container.set_parameter("foo_bar", "foo_bar")?;
+    compiled(container)
+}
+
+/// testNonSharedLazy and testNonSharedLazyAsFiles: a non-shared lazy
+/// `Bar\FooLazyClass` with its file (`includes/foo_lazy.php`).
+fn non_shared_lazy_of(id: &str) -> Result<ContainerBuilder> {
+    let mut container = builder();
+    let file = crate::containers::real_fixtures_path()
+        .join("includes")
+        .join("foo_lazy.php");
+    container
+        .register(id, Some(FOO_LAZY_CLASS))?
+        .set_file(Some(&file.to_string_lossy()))
+        .set_shared(false)
+        .set_lazy(true)
+        .set_public(true);
+    compiled(container)
+}
+
+/// testNonSharedLazy
+fn non_shared_lazy() -> Result<ContainerBuilder> {
+    non_shared_lazy_of("foo")
+}
+
+/// testNonSharedLazyAsFiles (`as_files` changes only the PHP files
+/// `PhpDumper` writes).
+fn non_shared_lazy_as_files() -> Result<ContainerBuilder> {
+    non_shared_lazy_of("non_shared_foo")
+}
+
 /// `new TaggedIteratorArgument($tag)`.
 fn tagged(tag: &str) -> Value {
     IteratorArgument::tagged(tag, None, false, Vec::new(), true).to_value()
@@ -1419,6 +1455,21 @@ fn lazy_argument_provide_generator() -> Result<ContainerBuilder> {
 
 /// The scenarios `build.rs` compiles, one module each.
 pub const SCENARIOS: &[Scenario] = &[
+    Scenario {
+        name: "container9",
+        class: "ProjectServiceContainer",
+        build: container9,
+    },
+    Scenario {
+        name: "non_shared_lazy",
+        class: "Symfony_DI_PhpDumper_Service_Non_Shared_Lazy",
+        build: non_shared_lazy,
+    },
+    Scenario {
+        name: "non_shared_lazy_as_files",
+        class: "Symfony_DI_PhpDumper_Service_Non_Shared_Lazy_As_File",
+        build: non_shared_lazy_as_files,
+    },
     Scenario {
         name: "lazy_autowire_attribute_already_lazy",
         class: "Symfony_DI_PhpDumper_Test_Lazy_Autowire_Attribute_Already_Lazy",

@@ -5,6 +5,8 @@
 //! Upstream: none
 
 pub mod classes;
+#[path = "../../../crates/dependency-injection/tests/support/containers.rs"]
+mod containers;
 pub mod scenarios;
 
 /// One module per scenario of [`scenarios::SCENARIOS`], with the
@@ -27,6 +29,9 @@ macro_rules! compiled {
 }
 
 compiled!(
+    container9,
+    non_shared_lazy,
+    non_shared_lazy_as_files,
     lazy_autowire_attribute_already_lazy,
     dedup_lazy_proxy_interfaces,
     lazy_autowire_attribute_with_missing_nullable_service,

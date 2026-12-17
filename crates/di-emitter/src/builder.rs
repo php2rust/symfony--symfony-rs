@@ -606,10 +606,15 @@ impl Reader<'_> {
             }
             "mixed".to_owned()
         };
-        if d.file().is_some_and(|f| truthy(&f)) {
+        // `<file>`: PhpDumper writes `require_once` of it before the
+        // service is created. A compiled container has no PHP to load: the
+        // file's classes and functions are in the class registry, so the
+        // file is left out, as `ContainerBuilder::createService()` does.
+        // A file named by an env var would be read at run time: refused.
+        if d.file().is_some_and(|f| self.text(&f).contains("%env(")) {
             return Err(Self::refuse(
                 owner,
-                "unsupported element <file> in a service",
+                "unsupported element <file> named by an env var in a service",
             ));
         }
         let index = self.graph.services.len();

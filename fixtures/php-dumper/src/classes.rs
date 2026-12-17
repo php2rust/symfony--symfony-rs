@@ -525,7 +525,18 @@ fn baz_and_bar(registry: &mut ClassRegistry) {
     registry
         .add_class(
             ClassMetadata::class("BazClass")
-                .with_constructor(|_| Ok(ServiceObject::new("BazClass").into_value())),
+                .with_method(MethodMetadata::public("configure"))
+                .with_method(
+                    MethodMetadata::public("getInstance")
+                        .with_static(true)
+                        .with_implementation(|_| Ok(baz_class())),
+                )
+                .with_method(
+                    MethodMetadata::public("configureStatic1")
+                        .with_static(true)
+                        .with_implementation(|_| Ok(Value::Null)),
+                )
+                .with_constructor(|_| Ok(baz_class())),
         )
         .add_class(
             ClassMetadata::class("BarClass")
@@ -545,6 +556,96 @@ fn baz_and_bar(registry: &mut ClassRegistry) {
                         .into_value())
                 }),
         );
+}
+
+/// `new BazClass()`: `configure($instance)` calls `$instance->configure()`.
+fn baz_class() -> Value {
+    ServiceObject::new("BazClass")
+        .method("configure", |_, arguments| {
+            call_method(&arg(arguments, 0), "configure", &[])
+        })
+        .into_value()
+}
+
+/// `includes/foo.php`'s `Bar\FooClass`.
+pub const BAR_FOO_CLASS: &str = "Bar\\FooClass";
+/// `includes/foo_lazy.php`'s `Bar\FooLazyClass` (`public int $foo = 0`).
+pub const FOO_LAZY_CLASS: &str = "Bar\\FooLazyClass";
+
+/// `new Bar\FooClass($arguments = [])`.
+fn bar_foo_class(arguments: &PhpArray) -> ServiceObject {
+    let arguments = match constructor_arg(arguments, 0) {
+        Value::Null => Value::Array(PhpArray::new()),
+        value => value,
+    };
+    let mut object = ServiceObject::new(BAR_FOO_CLASS);
+    for name in ["qux", "foo", "moo", "otherInstances", "bar"] {
+        object = object.with_property(name, Value::Null);
+    }
+    for name in ["initialized", "configured", "called"] {
+        object = object.with_property(name, Value::Bool(false));
+    }
+    object
+        .with_property("arguments", arguments)
+        .method("initialize", |this, _| {
+            this.set_property("initialized", Value::Bool(true));
+            Ok(Value::Null)
+        })
+        .method("configure", |this, _| {
+            this.set_property("configured", Value::Bool(true));
+            Ok(Value::Null)
+        })
+        .method("setBar", |this, arguments| {
+            this.set_property("bar", arg(arguments, 0));
+            Ok(Value::Null)
+        })
+        .method("setOtherInstances", |this, arguments| {
+            this.set_property("otherInstances", arg(arguments, 0));
+            Ok(Value::Null)
+        })
+}
+
+/// The classes of `containers/container9.php` that its tests create:
+/// `Bar\FooClass` (`includes/foo.php`), `sc_configure()`
+/// (`includes/classes.php`; `BazClass` is in [`baz_and_bar`]) and
+/// `Bar\FooLazyClass`.
+fn container9_classes(registry: &mut ClassRegistry) {
+    registry
+        .add_class(
+            ClassMetadata::class(BAR_FOO_CLASS)
+                .with_method(MethodMetadata::public("__construct"))
+                .with_method(
+                    MethodMetadata::public("getInstance")
+                        .with_static(true)
+                        .with_implementation(|arguments| {
+                            let object = bar_foo_class(arguments);
+                            object.set_property("called", Value::Bool(true));
+                            Ok(object.into_value())
+                        }),
+                )
+                .with_constructor(|arguments| Ok(bar_foo_class(arguments).into_value())),
+        )
+        .add_class(
+            ClassMetadata::class(FOO_LAZY_CLASS)
+                .with_property(PropertyMetadata {
+                    name: "foo".to_owned(),
+                    type_: Some("int".to_owned()),
+                    default: Some(Value::Int(0)),
+                    ..PropertyMetadata::default()
+                })
+                .with_constructor(|_| {
+                    Ok(ServiceObject::new(FOO_LAZY_CLASS)
+                        .with_property("foo", Value::Int(0))
+                        .into_value())
+                }),
+        );
+    registry.add_function(FunctionMetadata {
+        name: "sc_configure".to_owned(),
+        implementation: Some(Implementation::new(|arguments| {
+            call_method(&constructor_arg(arguments, 0), "configure", &[])
+        })),
+        ..FunctionMetadata::default()
+    });
 }
 
 /// `Tests\Dumper\FooForDeepGraph` (declared in `PhpDumperTest.php`).
@@ -898,6 +999,7 @@ pub fn register(registry: &mut ClassRegistry) {
     reentrant_factory(registry);
     fixtures_bar(registry);
     baz_and_bar(registry);
+    container9_classes(registry);
     users(registry);
     failing(registry);
     registry
