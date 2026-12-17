@@ -21,3 +21,4 @@ mod web_debug_toolbar_listener_test;
 mod web_debug_toolbar_streamed_response_listener_test;
 mod web_profiler_extension_di_test;
 mod web_profiler_extension_test;
+mod workflow_panel_test;

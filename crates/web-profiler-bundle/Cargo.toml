@@ -56,6 +56,10 @@ serde_json = "1.0.154"
 # phpunit_equals() for assertEquals.
 php-value = { workspace = true, features = ["vectors"] }
 rstest = "0.26.1"
+# WorkflowPanelTest: a WorkflowDataCollector, a GuardListener and its
+# security collaborators.
+symfony-workflow = { path = "../workflow", features = ["security", "data-collector"] }
+symfony-security-core = { path = "../security-core" }
 
 [lints]
 workspace = true

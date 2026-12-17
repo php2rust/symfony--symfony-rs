@@ -1,14 +1,15 @@
 //! What the profiler needs of a data collector beyond
 //! `DataCollectorInterface`: PHP's `clone`, `serialize()` (its class and
 //! `__serialize()`), `instanceof LateDataCollectorInterface` and
-//! `LoggerDataCollector::countErrors()`.
+//! `LoggerDataCollector::countErrors()`; and the getters the profiler's
+//! templates call.
 //!
 //! Upstream: none
 
 use std::any::Any;
 use std::sync::{Arc, Mutex};
 
-use php_value::PhpArray;
+use php_value::{PhpArray, Thrown, Value};
 
 use crate::data_collector::DataCollectorInterface;
 
@@ -32,6 +33,25 @@ pub trait ProfiledCollector: DataCollectorInterface + Send + Any {
     /// `countErrors()` for a `LoggerDataCollector`; `None` for another
     /// collector.
     fn count_errors(&self) -> Option<i64> {
+        None
+    }
+
+    /// The PHP methods that the profiler's templates call on the collector
+    /// (`collector.calls`: `getCalls()`), beyond `getName()`.
+    fn template_methods(&self) -> Vec<&'static str> {
+        Vec::new()
+    }
+
+    /// Calls `name` (one of [`template_methods`]) with `arguments`;
+    /// `None` for a method the collector does not have.
+    ///
+    /// [`template_methods`]: ProfiledCollector::template_methods
+    fn call_template_method(
+        &self,
+        name: &str,
+        arguments: &[Value],
+    ) -> Option<Result<Value, Thrown>> {
+        let _ = (name, arguments);
         None
     }
 

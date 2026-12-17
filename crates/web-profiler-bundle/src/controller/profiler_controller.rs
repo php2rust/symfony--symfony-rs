@@ -895,22 +895,36 @@ impl PhpObject for CollectorObject {
         PhpArray::new()
     }
 
+    fn methods(&self) -> Vec<String> {
+        let collector = self
+            .collector
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner);
+        std::iter::once("getName")
+            .chain(collector.template_methods())
+            .map(str::to_owned)
+            .collect()
+    }
+
     fn call_method(
         &self,
         name: &str,
-        _arguments: &[Value],
+        arguments: &[Value],
     ) -> Option<Result<Value, php_value::Thrown>> {
         let collector = self
             .collector
             .lock()
             .unwrap_or_else(PoisonError::into_inner);
-        name.eq_ignore_ascii_case("getName")
-            .then(|| Ok(Value::from(collector.get_name())))
+        if name.eq_ignore_ascii_case("getName") {
+            return Some(Ok(Value::from(collector.get_name())));
+        }
+        collector.call_template_method(name, arguments)
     }
 }
 
-/// `collector` of the panel templates.
-pub(crate) fn collector_value(collector: Collector) -> Value {
+/// `collector` of the panel templates: the collector's class, `getName()`
+/// and the getters it gives the templates.
+pub fn collector_value(collector: Collector) -> Value {
     let class = collector
         .lock()
         .unwrap_or_else(PoisonError::into_inner)
