@@ -10,4 +10,4 @@ pub mod stream;
 
 pub use esmtp_transport::{EsmtpClient, EsmtpTransport, SharedAuthenticator};
 pub use esmtp_transport_factory::EsmtpTransportFactory;
-pub use smtp_transport::{CommandHook, SmtpTransport};
+pub use smtp_transport::{CommandHook, MessageIdParser, SmtpTransport};

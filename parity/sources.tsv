@@ -1,4 +1,16 @@
 # rust file	package	upstream path	reference
+crates/aha-send-mailer/src/event/aha_send_delivery_event.rs	symfony/aha-send-mailer	Event/AhaSendDeliveryEvent.php	cb0eb5f76379ce0867ea3a52c8d9f70597cfd093
+crates/aha-send-mailer/src/remote_event/aha_send_payload_converter.rs	symfony/aha-send-mailer	RemoteEvent/AhaSendPayloadConverter.php	cb0eb5f76379ce0867ea3a52c8d9f70597cfd093
+crates/aha-send-mailer/src/transport/aha_send_api_transport.rs	symfony/aha-send-mailer	Transport/AhaSendApiTransport.php	cb0eb5f76379ce0867ea3a52c8d9f70597cfd093
+crates/aha-send-mailer/src/transport/aha_send_smtp_transport.rs	symfony/aha-send-mailer	Transport/AhaSendSmtpTransport.php	cb0eb5f76379ce0867ea3a52c8d9f70597cfd093
+crates/aha-send-mailer/src/transport/aha_send_transport_factory.rs	symfony/aha-send-mailer	Transport/AhaSendTransportFactory.php	cb0eb5f76379ce0867ea3a52c8d9f70597cfd093
+crates/aha-send-mailer/src/webhook/aha_send_request_parser.rs	symfony/aha-send-mailer	Webhook/AhaSendRequestParser.php	cb0eb5f76379ce0867ea3a52c8d9f70597cfd093
+crates/aha-send-mailer/tests/transport/aha_send_api_transport_test.rs	symfony/aha-send-mailer	Tests/Transport/AhaSendApiTransportTest.php	cb0eb5f76379ce0867ea3a52c8d9f70597cfd093
+crates/aha-send-mailer/tests/transport/aha_send_smtp_transport_test.rs	symfony/aha-send-mailer	Tests/Transport/AhaSendSmtpTransportTest.php	cb0eb5f76379ce0867ea3a52c8d9f70597cfd093
+crates/aha-send-mailer/tests/transport/aha_send_transport_factory_test.rs	symfony/aha-send-mailer	Tests/Transport/AhaSendTransportFactoryTest.php	cb0eb5f76379ce0867ea3a52c8d9f70597cfd093
+crates/aha-send-mailer/tests/webhook/aha_send_missing_signature_request_parser_test.rs	symfony/aha-send-mailer	Tests/Webhook/AhaSendMissingSignatureRequestParserTest.php	cb0eb5f76379ce0867ea3a52c8d9f70597cfd093
+crates/aha-send-mailer/tests/webhook/aha_send_request_parser_test.rs	symfony/aha-send-mailer	Tests/Webhook/AhaSendRequestParserTest.php	cb0eb5f76379ce0867ea3a52c8d9f70597cfd093
+crates/aha-send-mailer/tests/webhook/aha_send_wrong_signature_request_parser_test.rs	symfony/aha-send-mailer	Tests/Webhook/AhaSendWrongSignatureRequestParserTest.php	cb0eb5f76379ce0867ea3a52c8d9f70597cfd093
 crates/amqp-messenger/src/transport/amqp_factory.rs	symfony/amqp-messenger	Transport/AmqpFactory.php	6085fc8bd97f80db7c2d8d1a365c3b965551e672
 crates/amqp-messenger/src/transport/amqp_priority_stamp.rs	symfony/amqp-messenger	Transport/AmqpPriorityStamp.php	6085fc8bd97f80db7c2d8d1a365c3b965551e672
 crates/amqp-messenger/src/transport/amqp_received_stamp.rs	symfony/amqp-messenger	Transport/AmqpReceivedStamp.php	6085fc8bd97f80db7c2d8d1a365c3b965551e672

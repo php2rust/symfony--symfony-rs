@@ -23,7 +23,7 @@ use super::auth::{
     AuthenticatorInterface, CramMd5Authenticator, LoginAuthenticator, PlainAuthenticator,
     XOAuth2Authenticator,
 };
-use super::smtp_transport::{CommandHook, SmtpState, SmtpTransport, trim};
+use super::smtp_transport::{CommandHook, MessageIdParser, SmtpState, SmtpTransport, trim};
 use super::stream::{SocketStream, Stream};
 use crate::exception::{Error, Result};
 use crate::sent_message::SentMessage;
@@ -384,6 +384,13 @@ impl EsmtpTransport {
     #[must_use]
     pub fn with_command_hook(self, hook: CommandHook) -> Self {
         self.smtp.set_hook(hook);
+        self
+    }
+
+    /// A subclass of `EsmtpTransport` that overrides `parseMessageId()`.
+    #[must_use]
+    pub fn with_message_id_parser(self, parser: MessageIdParser) -> Self {
+        self.smtp.set_message_id_parser(parser);
         self
     }
 

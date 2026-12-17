@@ -5537,6 +5537,23 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "13c2bddecc57b384dee18652358fb23172facb8a2c51ccc10d74c157bdea3292"
 
 [[package]]
+name = "symfony-aha-send-mailer"
+version = "0.1.0"
+dependencies = [
+ "php2rust-date",
+ "php2rust-value",
+ "psr-log 0.1.0 (git+https://github.com/php2rust/php-fig--log-rs?rev=c57d971657cf942ac05d0a09cc379371640c5c9c)",
+ "rstest",
+ "symfony-event-dispatcher-contracts",
+ "symfony-http-client",
+ "symfony-http-foundation",
+ "symfony-mailer",
+ "symfony-mime",
+ "symfony-remote-event",
+ "symfony-webhook",
+]
+
+[[package]]
 name = "symfony-amqp-messenger"
 version = "0.1.0"
 dependencies = [
