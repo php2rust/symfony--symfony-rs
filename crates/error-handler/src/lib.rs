@@ -16,11 +16,19 @@
 #[doc = include_str!("../README.md")]
 struct ReadmeExample;
 
+pub mod buffering_logger;
+pub mod command;
+pub mod engine;
+pub mod error;
+pub mod error_enhancer;
+pub mod error_handler;
 pub mod error_renderer;
 pub mod exception;
 pub mod php;
 pub mod throwable;
 
+pub use buffering_logger::BufferingLogger;
+pub use error_handler::ErrorHandler;
 pub use error_renderer::ErrorRendererInterface;
 pub use error_renderer::file_link_formatter::FileLinkFormatter;
 pub use error_renderer::html_error_renderer::HtmlErrorRenderer;
