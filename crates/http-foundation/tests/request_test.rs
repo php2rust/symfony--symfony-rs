@@ -219,6 +219,24 @@ fn testGetContentTypeFormat() -> TestResult {
 }
 
 #[test]
+fn testIntlLocale() {
+    let _t = TearDown;
+    let mut request = Request::default();
+
+    request.set_default_locale("fr");
+    assert_eq!(s("fr"), request.get_locale());
+    assert_eq!("fr", php_intl::Locale::get_default());
+
+    request.set_locale("en");
+    assert_eq!(s("en"), request.get_locale());
+    assert_eq!("en", php_intl::Locale::get_default());
+
+    request.set_default_locale("de");
+    assert_eq!(s("en"), request.get_locale());
+    assert_eq!("en", php_intl::Locale::get_default());
+}
+
+#[test]
 fn testSetDefaultLocale() {
     let _t = TearDown;
     let mut request = Request::default();

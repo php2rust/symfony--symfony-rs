@@ -1982,9 +1982,13 @@ impl Request {
         self.session = SessionSlot::Factory(factory);
     }
 
-    /// `setDefaultLocale($locale)`.
+    /// `setDefaultLocale($locale)`: also PHP's default locale while the
+    /// request has none of its own.
     pub fn set_default_locale(&mut self, locale: impl Into<PhpString>) {
         self.default_locale = locale.into();
+        if self.locale.is_none() {
+            set_php_default_locale(&self.default_locale);
+        }
     }
 
     /// `getDefaultLocale()`.
@@ -1992,9 +1996,11 @@ impl Request {
         self.default_locale.clone()
     }
 
-    /// `setLocale($locale)`.
+    /// `setLocale($locale)`: also PHP's default locale.
     pub fn set_locale(&mut self, locale: impl Into<PhpString>) {
-        self.locale = Some(locale.into());
+        let locale = locale.into();
+        set_php_default_locale(&locale);
+        self.locale = Some(locale);
     }
 
     /// `getLocale()`.
@@ -2752,3 +2758,14 @@ fn port_type_error(value: &Value) -> Error {
         ),
     )
 }
+
+/// `setPhpDefaultLocale($locale)`: `\Locale::setDefault($locale)` when
+/// the intl extension is there (feature `intl`), else nothing.
+#[cfg(feature = "intl")]
+fn set_php_default_locale(locale: &PhpString) {
+    php_intl::Locale::set_default(&locale.to_string_lossy());
+}
+
+/// `setPhpDefaultLocale($locale)` without the intl extension: nothing.
+#[cfg(not(feature = "intl"))]
+const fn set_php_default_locale(_locale: &PhpString) {}

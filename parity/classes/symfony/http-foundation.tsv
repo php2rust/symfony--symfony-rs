@@ -83,9 +83,9 @@ Session/Storage/Handler/MigratingSessionHandler.php	MigratingSessionHandler	73	p
 Session/Storage/Handler/MongoDbSessionHandler.php	MongoDbSessionHandler	113	pending	
 Session/Storage/Handler/NativeFileSessionHandler.php	NativeFileSessionHandler	23	ported	crates/http-foundation/src/session/storage/handler/native_file_session_handler.rs
 Session/Storage/Handler/NullSessionHandler.php	NullSessionHandler	28	ported	crates/http-foundation/src/session/storage/handler/null_session_handler.rs
-Session/Storage/Handler/PdoSessionHandler.php	PdoSessionHandler	615	pending	
+Session/Storage/Handler/PdoSessionHandler.php	PdoSessionHandler	615	ported	crates/http-foundation/src/session/storage/handler/pdo_session_handler.rs
 Session/Storage/Handler/RedisSessionHandler.php	RedisSessionHandler	61	pending	
-Session/Storage/Handler/SessionHandlerFactory.php	SessionHandlerFactory	69	pending	
+Session/Storage/Handler/SessionHandlerFactory.php	SessionHandlerFactory	69	ported	crates/http-foundation/src/session/storage/handler/session_handler_factory.rs
 Session/Storage/Handler/StrictSessionHandler.php	StrictSessionHandler	52	ported	crates/http-foundation/src/session/storage/handler/strict_session_handler.rs
 Session/Storage/MetadataBag.php	MetadataBag	68	ported	crates/http-foundation/src/session/storage/metadata_bag.rs
 Session/Storage/MockArraySessionStorage.php	MockArraySessionStorage	117	ported	crates/http-foundation/src/session/storage/mock_array_session_storage.rs

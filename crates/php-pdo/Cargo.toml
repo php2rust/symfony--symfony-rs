@@ -1,0 +1,16 @@
+[package]
+name = "symfony-php-pdo"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+description = "PHP's \\PDO and \\PDOStatement on the PDO drivers of the Doctrine DBAL port, for the Symfony ports"
+
+[dependencies]
+php-value = { workspace = true }
+# The driver-level connections of the Doctrine DBAL port and its
+# pdo_sqlite and pdo_pgsql drivers stand for PHP's PDO drivers.
+php2rust-doctrine-dbal = { workspace = true, features = ["pdo_pgsql"] }
+
+[lints]
+workspace = true

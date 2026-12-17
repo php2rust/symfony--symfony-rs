@@ -25,6 +25,9 @@ pub mod marshalling_session_handler;
 pub mod migrating_session_handler;
 pub mod native_file_session_handler;
 pub mod null_session_handler;
+#[cfg(feature = "pdo")]
+pub mod pdo_session_handler;
+pub mod session_handler_factory;
 pub mod strict_session_handler;
 
 /// What a handler method returns, or what it threw.

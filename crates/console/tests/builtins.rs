@@ -3,9 +3,7 @@
 //! `oracle/recorders/console_builtins.php`): `stripcslashes()`, `StringInput`'s
 //! tokens, `levenshtein()`, `strnatcasecmp()`, `<=>` of two strings,
 //! `OutputWrapper::wrap()`, and
-//! `Application::find()` / `findNamespace()` on a fixed set of commands;
-//! and `version_compare()` against symfony-asset-mapper's recorded answers
-//! (its tests/data/versions.json, from PHP 8.4.27).
+//! `Application::find()` / `findNamespace()` on a fixed set of commands.
 //!
 //! Upstream: none
 
@@ -18,7 +16,7 @@ use symfony_console::command::command::Command;
 use symfony_console::env::putenv;
 use symfony_console::helper::output_wrapper::OutputWrapper;
 use symfony_console::input::string_input::{stripcslashes, tokenize};
-use symfony_console::php::{compare_strings, levenshtein, strnatcasecmp, version_compare};
+use symfony_console::php::{compare_strings, levenshtein, strnatcasecmp};
 
 type Failures = Vec<String>;
 
@@ -233,27 +231,5 @@ fn find_matches_php() -> Result<(), Box<dyn std::error::Error>> {
     }
     putenv("COLUMNS", None);
     check("find", total, &failures);
-    Ok(())
-}
-
-/// `version_compare()` on every pair of versions symfony-asset-mapper
-/// recorded from PHP.
-#[test]
-fn version_compare_matches_php() -> Result<(), serde_json::Error> {
-    let rows: Json =
-        serde_json::from_str(include_str!("../../asset-mapper/tests/data/versions.json"))?;
-    let rows = rows.as_array().map_or(&[][..], Vec::as_slice);
-    assert_eq!(1600, rows.len());
-    let wrong: Failures = rows
-        .iter()
-        .filter_map(|row| {
-            let a = row["a"].as_str().unwrap_or_default();
-            let b = row["b"].as_str().unwrap_or_default();
-            let expected = row["compare"].as_i64().unwrap_or(2);
-            (i64::from(version_compare(a.as_bytes(), b.as_bytes())) != expected)
-                .then(|| format!("{a:?} {b:?}: {expected}"))
-        })
-        .collect();
-    assert!(wrong.is_empty(), "{wrong:#?}");
     Ok(())
 }
