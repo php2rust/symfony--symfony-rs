@@ -41,7 +41,7 @@ pub struct TranslatorBag {
 
 /// `array_diff($values, $without)`: the values whose string is not one of
 /// `$without`'s, keys kept.
-fn array_diff(values: &PhpArray, without: &PhpArray) -> PhpArray {
+pub(crate) fn array_diff(values: &PhpArray, without: &PhpArray) -> PhpArray {
     let strings: Vec<Option<PhpString>> = without.values().map(Value::to_php_string).collect();
     values
         .iter()

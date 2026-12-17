@@ -5,9 +5,9 @@ Catalogue/OperationInterface.php	OperationInterface	10	ported	crates/translation
 Catalogue/TargetOperation.php	TargetOperation	47	ported	crates/translation/src/catalogue/target_operation.rs
 CatalogueMetadataAwareInterface.php	CatalogueMetadataAwareInterface	7	ported	crates/translation/src/message_catalogue.rs
 Command/TranslationLintCommand.php	TranslationLintCommand	95	ported	crates/translation/src/command/translation_lint_command.rs
-Command/TranslationPullCommand.php	TranslationPullCommand	134	pending	
-Command/TranslationPushCommand.php	TranslationPushCommand	128	pending	
-Command/TranslationTrait.php	TranslationTrait	50	pending	
+Command/TranslationPullCommand.php	TranslationPullCommand	134	ported	crates/translation/src/command/translation_pull_command.rs
+Command/TranslationPushCommand.php	TranslationPushCommand	128	ported	crates/translation/src/command/translation_push_command.rs
+Command/TranslationTrait.php	TranslationTrait	50	ported	crates/translation/src/command/translation_trait.rs
 Command/XliffLintCommand.php	XliffLintCommand	212	ported	crates/translation/src/command/xliff_lint_command.rs
 DataCollector/TranslationDataCollector.php	TranslationDataCollector	107	ported	crates/translation/src/data_collector/translation_data_collector.rs
 DataCollectorTranslator.php	DataCollectorTranslator	103	ported	crates/translation/src/data_collector_translator.rs

@@ -59,6 +59,13 @@ pub trait ProviderInterface: Send + Sync + fmt::Debug {
     ///
     /// The provider's error.
     fn delete(&self, translator_bag: &dyn TranslatorBagInterface) -> Result<(), Thrown>;
+
+    /// `$provider->getDomains()` when the provider is a `FilteringProvider`
+    /// (the push command's `instanceof` and the pull command's
+    /// `method_exists()`), else `None`.
+    fn filtering_domains(&self) -> Option<PhpArray> {
+        None
+    }
 }
 
 /// `ProviderFactoryInterface`.

@@ -90,4 +90,8 @@ impl ProviderInterface for FilteringProvider {
     fn delete(&self, translator_bag: &dyn TranslatorBagInterface) -> Result<(), Thrown> {
         self.provider.delete(translator_bag)
     }
+
+    fn filtering_domains(&self) -> Option<PhpArray> {
+        Some(self.domains.clone())
+    }
 }
