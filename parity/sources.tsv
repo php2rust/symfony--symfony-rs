@@ -4362,6 +4362,12 @@ crates/octopush-notifier/src/octopush_transport.rs	symfony/octopush-notifier	Oct
 crates/octopush-notifier/src/octopush_transport_factory.rs	symfony/octopush-notifier	OctopushTransportFactory.php	ed4246a44fb354c991c3dde3d3e8ba076ce47ea4
 crates/octopush-notifier/tests/octopush_transport_factory_test.rs	symfony/octopush-notifier	Tests/OctopushTransportFactoryTest.php	ed4246a44fb354c991c3dde3d3e8ba076ce47ea4
 crates/octopush-notifier/tests/octopush_transport_test.rs	symfony/octopush-notifier	Tests/OctopushTransportTest.php	ed4246a44fb354c991c3dde3d3e8ba076ce47ea4
+crates/one-signal-notifier/src/one_signal_options.rs	symfony/one-signal-notifier	OneSignalOptions.php	9b336f3cfe371394b63ec1e05c354034284b315a
+crates/one-signal-notifier/src/one_signal_transport.rs	symfony/one-signal-notifier	OneSignalTransport.php	9b336f3cfe371394b63ec1e05c354034284b315a
+crates/one-signal-notifier/src/one_signal_transport_factory.rs	symfony/one-signal-notifier	OneSignalTransportFactory.php	9b336f3cfe371394b63ec1e05c354034284b315a
+crates/one-signal-notifier/tests/one_signal_options_test.rs	symfony/one-signal-notifier	Tests/OneSignalOptionsTest.php	9b336f3cfe371394b63ec1e05c354034284b315a
+crates/one-signal-notifier/tests/one_signal_transport_factory_test.rs	symfony/one-signal-notifier	Tests/OneSignalTransportFactoryTest.php	9b336f3cfe371394b63ec1e05c354034284b315a
+crates/one-signal-notifier/tests/one_signal_transport_test.rs	symfony/one-signal-notifier	Tests/OneSignalTransportTest.php	9b336f3cfe371394b63ec1e05c354034284b315a
 crates/options-resolver/src/debug/mod.rs	symfony/options-resolver	Debug/OptionsResolverIntrospector.php	88f9c561f678a02d54b897014049fa839e33ff82
 crates/options-resolver/src/exception.rs	symfony/options-resolver	Exception/ExceptionInterface.php	88f9c561f678a02d54b897014049fa839e33ff82
 crates/options-resolver/src/exception.rs	symfony/options-resolver	Exception/AccessException.php	88f9c561f678a02d54b897014049fa839e33ff82
