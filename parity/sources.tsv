@@ -5859,6 +5859,7 @@ crates/var-dumper/tests/intl_caster_test.rs	symfony/var-dumper	Tests/Caster/Intl
 crates/var-dumper/tests/reflection_caster_test.rs	symfony/var-dumper	Tests/Caster/ReflectionCasterTest.php	3412a5af7d34a19515a77890fc804fe8e50d1a4f
 crates/var-dumper/tests/spl_caster_test.rs	symfony/var-dumper	Tests/Caster/SplCasterTest.php	3412a5af7d34a19515a77890fc804fe8e50d1a4f
 crates/var-dumper/tests/stub_caster_test.rs	symfony/var-dumper	Tests/Caster/StubCasterTest.php	3412a5af7d34a19515a77890fc804fe8e50d1a4f
+crates/var-dumper/tests/stub_test.rs	symfony/var-dumper	Tests/Cloner/StubTest.php	3412a5af7d34a19515a77890fc804fe8e50d1a4f
 crates/var-dumper/tests/symfony_caster_test.rs	symfony/var-dumper	Tests/Caster/SymfonyCasterTest.php	3412a5af7d34a19515a77890fc804fe8e50d1a4f
 crates/var-dumper/tests/var_cloner_test.rs	symfony/var-dumper	Tests/Cloner/VarClonerTest.php	3412a5af7d34a19515a77890fc804fe8e50d1a4f
 crates/var-dumper/tests/var_dumper_test_trait_test.rs	symfony/var-dumper	Tests/Test/VarDumperTestTraitTest.php	3412a5af7d34a19515a77890fc804fe8e50d1a4f

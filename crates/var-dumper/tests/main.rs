@@ -23,6 +23,7 @@ mod intl_caster_test;
 mod reflection_caster_test;
 mod spl_caster_test;
 mod stub_caster_test;
+mod stub_test;
 mod symfony_caster_test;
 mod var_cloner_test;
 mod var_dumper_test_trait_test;
