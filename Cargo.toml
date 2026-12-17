@@ -45,6 +45,7 @@ members = [
     "crates/google-mailer",
     "crates/scaleway-mailer",
     "crates/notifier",
+    "crates/smsbox-notifier",
     "crates/smsapi-notifier",
     "crates/sms-sluzba-notifier",
     "crates/sms-factor-notifier",

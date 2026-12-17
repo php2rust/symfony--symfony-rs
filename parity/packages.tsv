@@ -141,6 +141,7 @@ symfony/sms-biuras-notifier	v8.1.14	1689255723cb4cbde07fcdbaf72ce6a95c9e1410	htt
 symfony/sms-factor-notifier	v8.1.0	6e2164c563743f47d8b4ae462956b0cc7657fe3c	https://github.com/symfony/sms-factor-notifier.git
 symfony/sms-sluzba-notifier	v8.1.14	27114b2e691514bcff045ff64a1e23f0db2a181f	https://github.com/symfony/sms-sluzba-notifier.git
 symfony/smsapi-notifier	v8.1.0	fe8f448e586884cdcee39d34a9d441b155495e45	https://github.com/symfony/smsapi-notifier.git
+symfony/smsbox-notifier	v8.1.0	94c87bad417a2879ec8bd81c977f32c93e6dd149	https://github.com/symfony/smsbox-notifier.git
 symfony/stopwatch	v8.1.0	21c07b026905d596e8379caeb115d87aa479499d	https://github.com/symfony/stopwatch.git
 symfony/string	v8.1.10	6c6110979c0150393bbb336170e286d51ab4d76c	https://github.com/symfony/string.git
 symfony/sweego-mailer	v8.1.12	0dc21941d8f4c942fc29b731027e2c9bd599f5d0	https://github.com/symfony/sweego-mailer.git

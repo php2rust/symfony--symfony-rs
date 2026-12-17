@@ -1,0 +1,37 @@
+[package]
+name = "symfony-smsbox-notifier"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+description = "Port of symfony/smsbox-notifier: the `Smsbox` SMS transport"
+autotests = false
+
+[[test]]
+name = "integration"
+path = "tests/main.rs"
+
+[dependencies]
+php-date = { workspace = true }
+php-pcre = { workspace = true }
+php-value = { workspace = true }
+# SmsboxOptions::dateTime() compares with Clock::get().
+symfony-clock = { path = "../clock" }
+symfony-event-dispatcher-contracts = { path = "../event-dispatcher-contracts" }
+symfony-http-client = { path = "../http-client" }
+# SmsboxRequestParser's Request and request matchers.
+symfony-http-foundation = { path = "../http-foundation" }
+# SmsboxOptions::destIso() checks Countries::exists() (the monorepo has
+# symfony/intl, so class_exists(Countries::class) is true there).
+symfony-intl = { path = "../intl" }
+symfony-notifier = { path = "../notifier", features = ["http-client"] }
+# SmsboxRequestParser's SMS events.
+symfony-remote-event = { path = "../remote-event" }
+# SmsboxRequestParser (an AbstractRequestParser).
+symfony-webhook = { path = "../webhook" }
+
+[dev-dependencies]
+rstest = "0.26.1"
+
+[lints]
+workspace = true
