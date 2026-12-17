@@ -5409,6 +5409,7 @@ dependencies = [
  "serde_json",
  "symfony-error-handler",
  "symfony-finder",
+ "symfony-uid",
 ]
 
 [[package]]

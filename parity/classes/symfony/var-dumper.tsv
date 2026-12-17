@@ -40,7 +40,7 @@ Caster/SocketCaster.php	SocketCaster	34	pending
 Caster/SplCaster.php	SplCaster	210	ported	crates/var-dumper/src/caster/spl_caster.rs
 Caster/SqliteCaster.php	SqliteCaster	13	pending	
 Caster/StubCaster.php	StubCaster	68	ported	crates/var-dumper/src/caster/stub_caster.rs
-Caster/SymfonyCaster.php	SymfonyCaster	86	pending	
+Caster/SymfonyCaster.php	SymfonyCaster	86	ported	crates/var-dumper/src/caster/symfony_caster.rs
 Caster/TraceStub.php	TraceStub	14	ported	crates/var-dumper/src/caster/trace_stub.rs
 Caster/UninitializedStub.php	UninitializedStub	8	ported	crates/var-dumper/src/caster/uninitialized_stub.rs
 Caster/UuidCaster.php	UuidCaster	13	pending	

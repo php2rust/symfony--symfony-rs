@@ -158,8 +158,8 @@ Tests/Caster/StubCasterTest.php	StubCasterTest::testLinkStub	ported	crates/var-d
 Tests/Caster/StubCasterTest.php	StubCasterTest::testLinkStubWithNoFileLink	ported	crates/var-dumper/tests/stub_caster_test.rs::testLinkStubWithNoFileLink
 Tests/Caster/StubCasterTest.php	StubCasterTest::testVirtualPropertyStub	ported	crates/var-dumper/tests/stub_caster_test.rs::testVirtualPropertyStub
 Tests/Caster/StubCasterTest.php	StubCasterTest::testVirtualPropertyWithoutTypeStub	ported	crates/var-dumper/tests/stub_caster_test.rs::testVirtualPropertyWithoutTypeStub
-Tests/Caster/SymfonyCasterTest.php	SymfonyCasterTest::testCastUlid	pending	
-Tests/Caster/SymfonyCasterTest.php	SymfonyCasterTest::testCastUuid	pending	
+Tests/Caster/SymfonyCasterTest.php	SymfonyCasterTest::testCastUlid	ported	crates/var-dumper/tests/symfony_caster_test.rs::testCastUlid
+Tests/Caster/SymfonyCasterTest.php	SymfonyCasterTest::testCastUuid	ported	crates/var-dumper/tests/symfony_caster_test.rs::testCastUuid
 Tests/Caster/XmlReaderCasterTest.php	XmlReaderCasterTest::testParserProperty	pending	
 Tests/Caster/XmlReaderCasterTest.php	XmlReaderCasterTest::testWithUninitializedXMLReader	pending	
 Tests/Cloner/DataTest.php	DataTest::testArray	ported	crates/var-dumper/tests/data_test.rs::testArray

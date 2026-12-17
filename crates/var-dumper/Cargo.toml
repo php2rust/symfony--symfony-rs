@@ -28,6 +28,8 @@ rstest = "0.26.1"
 symfony-finder = { path = "../finder" }
 # FlattenException and SilencedErrorContext (ExceptionCasterTest).
 symfony-error-handler = { path = "../error-handler" }
+# Uuid and Ulid objects (SymfonyCasterTest).
+symfony-uid = { path = "../uid" }
 
 [lints]
 workspace = true

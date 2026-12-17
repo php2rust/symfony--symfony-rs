@@ -6,7 +6,7 @@
 //! `Caster::castPhpIncompleteClass()`, `StubCaster`'s, `ExceptionCaster`'s
 //! (exceptions, traces, frames, `FlattenException`,
 //! `SilencedErrorContext`), `ReflectionCaster`'s, `DateCaster`'s and
-//! `SplCaster`'s, and the resource casters; the extension casters are
+//! `SplCaster`'s, `SymfonyCaster`'s uid casters, and the resource casters; the extension casters are
 //! not. PHP's error handler around a clone and the garbage collector
 //! switch have no counterpart.
 //!
@@ -22,6 +22,7 @@ use super::stub::{Stub, StubObject};
 use crate::caster::caster::Caster;
 use crate::caster::{
     date_caster, exception_caster, reflection_caster, resource_caster, spl_caster, stub_caster,
+    symfony_caster,
 };
 use crate::exception::throwing_caster_exception;
 use crate::reflection;
@@ -124,6 +125,16 @@ fn initial_default_casters() -> Vec<(String, CasterFn)> {
         (
             exception_caster::SILENCED_ERROR_CONTEXT.to_owned(),
             caster(|_, a, _, _, _| Ok(exception_caster::cast_silenced_error_context(a))),
+        ),
+    ]);
+    casters.extend([
+        (
+            "Symfony\\Component\\Uid\\Ulid".to_owned(),
+            caster(|c, a, _, _, _| symfony_caster::cast_ulid(c, a)),
+        ),
+        (
+            "Symfony\\Component\\Uid\\Uuid".to_owned(),
+            caster(|c, a, _, _, _| symfony_caster::cast_uuid(c, a)),
         ),
     ]);
     casters.push((
