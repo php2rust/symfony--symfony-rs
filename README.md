@@ -76,6 +76,7 @@ included, with 0 failed and 3 ignored (December 8, 2026, after
 | [`symfony-all-my-sms-notifier`](crates/all-my-sms-notifier/README.md) | `symfony/all-my-sms-notifier` | the AllMySms SMS transport |
 | [`symfony-bandwidth-notifier`](crates/bandwidth-notifier/README.md) | `symfony/bandwidth-notifier` | the Bandwidth SMS transport |
 | [`symfony-brevo-notifier`](crates/brevo-notifier/README.md) | `symfony/brevo-notifier` | the Brevo SMS transport |
+| [`symfony-chatwork-notifier`](crates/chatwork-notifier/README.md) | `symfony/chatwork-notifier` | the Chatwork chat transport |
 | [`symfony-workflow`](crates/workflow/README.md) | `symfony/workflow` | Workflows and state machines: `Definition`, `Marking`, arcs with weights, the guard and transition events, transition blockers, `MethodMarkingStore`, `Registry`, the validators, `AuditTrailListener`, the listener attributes, the Graphviz, Mermaid and PlantUML dumpers, `GuardListener` (feature `security`), `TraceableWorkflow`, `ListenerExtractor`, the compiler passes and run-time constructors (feature `dependency-injection`), `WorkflowDataCollector` (feature `data-collector`), `workflow:dump` (feature `console`) |
 | [`symfony-semaphore`](crates/semaphore/README.md) | `symfony/semaphore` | `Key` (limit and weight), `Semaphore` and `SemaphoreFactory`, the Redis store (upstream's Lua scripts over symfony/cache's Redis clients and Predis), `LockStore` (a semaphore made of symfony/lock locks, feature `lock`), `StoreFactory`, `SemaphoreKeyNormalizer` (feature `serializer`) |
 | [`symfony-remote-event`](crates/remote-event/README.md) | `symfony/remote-event` | `RemoteEvent` and its mailer and SMS events, `ConsumerInterface`, `PayloadConverterInterface`, `ConsumeRemoteEventMessage` and `ConsumeRemoteEventHandler` (a bus handler that finds the consumer of the event type in a container) |
@@ -305,6 +306,7 @@ percentage; later changes are authoritative in `parity/`):
 | symfony/browser-kit | 206 | 204 | 2 | 0 |
 | symfony/cache-contracts | 0 | 0 | 0 | 0 |
 | symfony/cache | 1,080 | 784 | 176 | 120 |
+| symfony/chatwork-notifier | 19 | 19 | 0 | 0 |
 | symfony/clock | 36 | 36 | 0 | 0 |
 | symfony/config | 334 | 322 | 10 | 2 |
 | symfony/console | 1,152 | 1,129 | 22 | 1 |
@@ -391,7 +393,7 @@ percentage; later changes are authoritative in `parity/`):
 | symfony/webhook | 12 | 12 | 0 | 0 |
 | symfony/workflow | 161 | 161 | 0 | 0 |
 | symfony/yaml | 342 | 341 | 1 | 0 |
-| **Total** | **25,831** | **24,772** | **796** | **263** |
+| **Total** | **25,850** | **24,791** | **796** | **263** |
 
 The packages that moved to their own php2rust repositories keep their test
 manifests there. Snapshot of those manifests, December 10, 2026 (each

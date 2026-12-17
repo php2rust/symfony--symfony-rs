@@ -1,0 +1,20 @@
+# symfony-chatwork-notifier
+
+Port of [symfony/chatwork-notifier](https://github.com/symfony/chatwork-notifier)
+(pin in `parity/packages.tsv`): the [Chatwork](https://www.chatwork.com)
+chat transport of `symfony-notifier`.
+
+```text
+chatwork://API_TOKEN@default?room_id=ROOM_ID
+```
+
+- `ChatworkTransport` posts a `ChatMessage` as a form
+  (`X-ChatWorkToken` header) to
+  `https://api.chatwork.com/v2/rooms/ROOM_ID/messages`.
+- `ChatworkMessageBodyBuilder` writes the body: one `[To:ID]` line per
+  user, then the subject, and `self_unread`.
+- `ChatworkOptions` set `to` and `selfUnread`.
+- `ChatworkTransportFactory` creates the transport from a `chatwork` DSN.
+
+Tests: `cargo test -p symfony-chatwork-notifier` (a mock HTTP client; no
+network).
