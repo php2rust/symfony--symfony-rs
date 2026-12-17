@@ -996,7 +996,7 @@ Tests/KernelTest.php	KernelTest::testTerminateReturnsSilentlyIfKernelIsNotBooted
 Tests/KernelTest.php	KernelTest::testTrustedParameters	ported	crates/http-kernel/tests/kernel_test.rs::testTrustedParameters
 Tests/KernelTest.php	KernelTest::testWarmup	ported	crates/http-kernel/tests/kernel_test.rs::testWarmup
 Tests/KernelTest.php	KernelTest::testWarmupIsNotRunOnSubsequentBoot	pending	
-Tests/KernelUnserializeTrampolineTest.php	KernelUnserializeTrampolineTest::testUnserializeRejectsStringableTrampoline	pending	
+Tests/KernelUnserializeTrampolineTest.php	KernelUnserializeTrampolineTest::testUnserializeRejectsStringableTrampoline	ported	crates/http-kernel/tests/kernel_unserialize_trampoline_test.rs::testUnserializeRejectsStringableTrampoline
 Tests/Log/LoggerTest.php	LoggerTest::testContextCanContainAnything	ported	crates/http-kernel/tests/logger_test.rs::testContextCanContainAnything
 Tests/Log/LoggerTest.php	LoggerTest::testContextExceptionKeyCanBeExceptionOrOtherValues	ported	crates/http-kernel/tests/logger_test.rs::testContextExceptionKeyCanBeExceptionOrOtherValues
 Tests/Log/LoggerTest.php	LoggerTest::testContextReplacement	ported	crates/http-kernel/tests/logger_test.rs::testContextReplacement

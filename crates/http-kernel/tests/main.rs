@@ -76,6 +76,7 @@ mod http_kernel_test;
 mod inline_fragment_renderer_test;
 mod is_signature_valid_attribute_listener_test;
 mod kernel_test;
+mod kernel_unserialize_trampoline_test;
 mod lifecycle;
 mod lifecycle_recorded;
 mod locale_aware_listener_test;

@@ -641,6 +641,16 @@ fn app(environment: &str, debug: bool, subclass: TestKernel) -> Result<Arc<AppKe
     AbstractKernel::with_globals(environment, debug, Kernel::wrap(subclass), empty_globals())
 }
 
+/// `KernelWithoutBundles::__unserialize($data)`, for
+/// `KernelUnserializeTrampolineTest`.
+pub(crate) fn unserialize_kernel_without_bundles(data: &PhpArray) -> Result<php_value::Object> {
+    let kernel = AbstractKernel::unserialize(
+        data,
+        Kernel::wrap(TestKernel::new(Variant::WithoutBundles, &tests_dir())),
+    )?;
+    Ok(kernel)
+}
+
 /// `new KernelForTest($environment, $debug, $fakeContainer, $bundles)`.
 fn kernel_for_test(
     environment: &str,
