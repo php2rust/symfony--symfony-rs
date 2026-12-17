@@ -214,7 +214,13 @@ impl ServiceObject {
         if let Some(real) = self.instance() {
             real?;
         }
-        Ok(self.property(name))
+        match self.property(name) {
+            // An undefined property goes to `__get()`, as PHP's does.
+            None if self.method_exists("__get") => {
+                self.call("__get", &[Value::from(name)]).map(Some)
+            }
+            property => Ok(property),
+        }
     }
 
     /// `$object->$name = $value` as PHP writes it: a lazy object is

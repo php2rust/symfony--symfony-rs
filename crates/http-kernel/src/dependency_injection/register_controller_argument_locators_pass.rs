@@ -13,7 +13,7 @@
 
 use php_value::{Key, PhpArray, Value};
 use symfony_dependency_injection::argument::BoundArgument;
-use symfony_dependency_injection::attribute::autowire;
+use symfony_dependency_injection::attribute::{self, autowire};
 use symfony_dependency_injection::class_metadata::{
     ClassKind, ClassMetadata, ClassRegistry, FunctionReflector, MethodMetadata, ParameterMetadata,
     Visibility,
@@ -329,7 +329,9 @@ impl RegisterControllerArgumentLocatorsPass {
                 } else {
                     InvalidBehavior::Exception
                 };
-                let attribute = new_autowire_attribute(first)?;
+                // `$attribute->newInstance()`: a subclass of `Autowire` by
+                // the constructor of its class metadata.
+                let attribute = attribute::new_instance_in(&registry, first)?;
                 let value = container
                     .get_parameter_bag()
                     .resolve_value(&autowire::value_of(&attribute), &[])?;

@@ -432,20 +432,41 @@ pub(super) fn lazy_adapter(
         )
         .into_value();
     }
-    let service = std::sync::OnceLock::new();
-    let mut adapter = crate::service_object::ServiceObject::new(interface);
+    let service: Arc<std::sync::OnceLock<Value>> = Arc::default();
+    let method = callable.method.clone();
+    let target = {
+        let service = Arc::clone(&service);
+        move || -> Result<Value> {
+            if let Some(target) = service.get() {
+                return Ok(target.clone());
+            }
+            let resolved = callable.resolve(&shared)?;
+            Ok(service.get_or_init(|| resolved).clone())
+        }
+    };
+    let target = Arc::new(target);
+    // `new class(...) extends LazyClosure implements $interface`.
+    let mut adapter = crate::service_object::ServiceObject::new(interface)
+        .implements(crate::argument::lazy_closure::LazyClosure::CLASS);
     for name in interfaces {
         adapter = adapter.implements(name);
     }
+    let get_target = Arc::clone(&target);
     adapter
         .method(interface_method, move |_, arguments| {
-            let target = if let Some(target) = service.get() {
-                target
-            } else {
-                let resolved = callable.resolve(&shared)?;
-                service.get_or_init(|| resolved)
-            };
-            crate::service_object::call_method(target, &callable.method, arguments)
+            crate::service_object::call_method(&target()?, &method, arguments)
+        })
+        // `LazyClosure::__get()`: only `service` can be read.
+        .method("__get", move |_, arguments| {
+            let name = arguments
+                .first()
+                .map_or_else(String::new, crate::service_creator::text);
+            if name != "service" {
+                return Err(Error::invalid_argument(format!(
+                    "Cannot read property \"{name}\" from a lazy closure."
+                )));
+            }
+            get_target()
         })
         .into_value()
 }
