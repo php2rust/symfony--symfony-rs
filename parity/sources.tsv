@@ -5307,6 +5307,7 @@ crates/twig-bridge/src/extension/csrf_extension.rs	symfony/twig-bridge	Extension
 crates/twig-bridge/src/extension/dump_extension.rs	symfony/twig-bridge	Extension/DumpExtension.php	934f61e24587a2028ea920b651257faf293ccb11
 crates/twig-bridge/src/extension/dump_extension/definition.rs	symfony/twig-bridge	TokenParser/DumpTokenParser.php	934f61e24587a2028ea920b651257faf293ccb11
 crates/twig-bridge/src/extension/dump_extension/definition.rs	symfony/twig-bridge	Node/DumpNode.php	934f61e24587a2028ea920b651257faf293ccb11
+crates/twig-bridge/src/extension/emoji_extension.rs	symfony/twig-bridge	Extension/EmojiExtension.php	934f61e24587a2028ea920b651257faf293ccb11
 crates/twig-bridge/src/extension/expression_extension.rs	symfony/twig-bridge	Extension/ExpressionExtension.php	934f61e24587a2028ea920b651257faf293ccb11
 crates/twig-bridge/src/extension/expression_extension/definition.rs	symfony/twig-bridge	Extension/ExpressionExtension.php	934f61e24587a2028ea920b651257faf293ccb11
 crates/twig-bridge/src/extension/form_extension.rs	symfony/twig-bridge	Extension/FormExtension.php	934f61e24587a2028ea920b651257faf293ccb11
@@ -5356,6 +5357,7 @@ crates/twig-bridge/tests/app_variable_test.rs	symfony/twig-bridge	Tests/AppVaria
 crates/twig-bridge/tests/command/debug_command_test.rs	symfony/twig-bridge	Tests/Command/DebugCommandTest.php	934f61e24587a2028ea920b651257faf293ccb11
 crates/twig-bridge/tests/command/lint_command_test.rs	symfony/twig-bridge	Tests/Command/LintCommandTest.php	934f61e24587a2028ea920b651257faf293ccb11
 crates/twig-bridge/tests/dump_extension_test.rs	symfony/twig-bridge	Tests/Extension/DumpExtensionTest.php	934f61e24587a2028ea920b651257faf293ccb11
+crates/twig-bridge/tests/emoji_extension_test.rs	symfony/twig-bridge	Tests/Extension/EmojiExtensionTest.php	934f61e24587a2028ea920b651257faf293ccb11
 crates/twig-bridge/tests/error_renderer/twig_error_renderer_test.rs	symfony/twig-bridge	Tests/ErrorRenderer/TwigErrorRendererTest.php	934f61e24587a2028ea920b651257faf293ccb11
 crates/twig-bridge/tests/event_listener/template_attribute_listener_test.rs	symfony/twig-bridge	Tests/EventListener/TemplateAttributeListenerTest.php	934f61e24587a2028ea920b651257faf293ccb11
 crates/twig-bridge/tests/expression_extension_test.rs	symfony/twig-bridge	Tests/Extension/ExpressionExtensionTest.php	934f61e24587a2028ea920b651257faf293ccb11

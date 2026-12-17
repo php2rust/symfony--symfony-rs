@@ -5919,6 +5919,7 @@ dependencies = [
  "symfony-asset",
  "symfony-asset-mapper",
  "symfony-dom-crawler",
+ "symfony-emoji",
  "symfony-error-handler",
  "symfony-expression-language",
  "symfony-finder",

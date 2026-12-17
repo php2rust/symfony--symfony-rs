@@ -21,3 +21,4 @@ symfony/filesystem
 symfony/html-sanitizer
 symfony/emoji
 symfony/string
+symfony/twig-bridge
