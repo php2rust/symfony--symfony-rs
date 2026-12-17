@@ -1,0 +1,3 @@
+# symfony/isendpro-notifier at add146419769b1f0ef1b1c044780d3d0e5041b60: upstream file	classes	code lines	status	rust files
+IsendproTransport.php	IsendproTransport	86	ported	crates/isendpro-notifier/src/isendpro_transport.rs
+IsendproTransportFactory.php	IsendproTransportFactory	24	ported	crates/isendpro-notifier/src/isendpro_transport_factory.rs
