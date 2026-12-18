@@ -8048,6 +8048,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "symfony-tui"
+version = "0.1.0"
+dependencies = [
+ "rstest",
+ "symfony-string",
+]
+
+[[package]]
 name = "symfony-turbo-sms-notifier"
 version = "0.1.0"
 dependencies = [

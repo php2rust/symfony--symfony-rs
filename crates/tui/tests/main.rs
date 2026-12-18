@@ -10,5 +10,6 @@
     reason = "test code: PHPUnit's test names, and a panic is a test failure"
 )]
 
+mod ansi;
 mod style;
 mod support;

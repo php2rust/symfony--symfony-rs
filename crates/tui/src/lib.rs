@@ -9,7 +9,9 @@
 
 #![forbid(unsafe_code)]
 
+pub mod ansi;
 pub mod exception;
+mod php;
 pub mod style;
 mod tables;
 

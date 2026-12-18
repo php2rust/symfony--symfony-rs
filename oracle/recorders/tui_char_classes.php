@@ -7,7 +7,8 @@
 // - mismeasured: AnsiUtils::MISMEASURED_BY_MB_STRWIDTH matches it;
 // - punctuation: the class of AnsiUtils::isPunctuation() matches it;
 // - whitespace: /\s/u matches it (AnsiUtils::isWhitespace());
-// - word: /\w/u matches it.
+// - word: /\w/u matches it;
+// - cjk: TextWrapper::CJK_PATTERN matches it.
 //
 // Each line is "<class>\t<first>\t<last>", code points in hex, one line per
 // range of consecutive code points. Surrogates are skipped (not UTF-8).
@@ -19,6 +20,7 @@ $classes = [
     'punctuation' => static fn (string $c): bool => 1 === preg_match('/[(){}[\]<>.,;:\'"!?+\-=*\/\\\\|&%^$#@~`\p{Pd}\p{Ps}\p{Pe}\p{Pi}\p{Pf}\p{Po}]/u', $c),
     'whitespace' => static fn (string $c): bool => 1 === preg_match('/\s/u', $c),
     'word' => static fn (string $c): bool => 1 === preg_match('/\w/u', $c),
+    'cjk' => static fn (string $c): bool => 1 === preg_match('/[\p{Han}\p{Hiragana}\p{Katakana}\p{Hangul}\p{Bopomofo}]/u', $c),
 ];
 
 printf("# PCRE %s, mbstring %s\n", PCRE_VERSION, \defined('MB_ONIGURUMA_VERSION') ? 'oniguruma '.MB_ONIGURUMA_VERSION : 'without oniguruma');

@@ -1,0 +1,167 @@
+//! The PHP functions symfony/tui calls, on PHP's byte strings:
+//! `mb_strwidth()`, `mb_strlen()`, `mb_scrub()`, `grapheme_str_split()`
+//! and the PCRE character classes of `AnsiUtils`, with the oracle's
+//! per code point answers (`tables.rs`).
+//!
+//! Written from the PHP manual and the oracle's answers (no php-src,
+//! PLAN.md decision 8).
+//!
+//! Upstream: none
+
+use symfony_string::{AbstractString, CodePointString};
+
+use crate::tables;
+
+fn in_ranges(table: &[(u32, u32)], c: char) -> bool {
+    let cp = c as u32;
+    table
+        .binary_search_by(|&(lo, hi)| {
+            if hi < cp {
+                std::cmp::Ordering::Less
+            } else if lo > cp {
+                std::cmp::Ordering::Greater
+            } else {
+                std::cmp::Ordering::Equal
+            }
+        })
+        .is_ok()
+}
+
+/// One unit of a byte string as mbstring reads it: a character, or an
+/// invalid sequence (a maximal subpart, as `mb_scrub()` replaces it).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum Unit<'a> {
+    Char(char, &'a [u8]),
+    Invalid(&'a [u8]),
+}
+
+/// The units of `bytes`, in order.
+pub(crate) fn units(bytes: &[u8]) -> Vec<Unit<'_>> {
+    let mut units = Vec::new();
+    for chunk in bytes.utf8_chunks() {
+        let valid = chunk.valid();
+        let mut at = 0;
+        for c in valid.chars() {
+            let len = c.len_utf8();
+            units.push(Unit::Char(c, &valid.as_bytes()[at..at + len]));
+            at += len;
+        }
+        if !chunk.invalid().is_empty() {
+            units.push(Unit::Invalid(chunk.invalid()));
+        }
+    }
+    units
+}
+
+/// `preg_match('//u', $bytes)`: whether the bytes are valid UTF-8.
+pub(crate) fn is_utf8(bytes: &[u8]) -> bool {
+    std::str::from_utf8(bytes).is_ok()
+}
+
+/// `mb_scrub($bytes, 'UTF-8')`: each invalid sequence replaced by `?`.
+pub(crate) fn mb_scrub(bytes: &[u8]) -> String {
+    let mut out = String::with_capacity(bytes.len());
+    for chunk in bytes.utf8_chunks() {
+        out.push_str(chunk.valid());
+        if !chunk.invalid().is_empty() {
+            out.push('?');
+        }
+    }
+    out
+}
+
+/// `mb_strlen($bytes, 'UTF-8')`.
+pub(crate) fn mb_strlen(bytes: &[u8]) -> usize {
+    units(bytes).len()
+}
+
+/// `mb_strwidth($bytes, 'UTF-8')`: two columns for the characters
+/// mbstring calls wide, one for every other character and every invalid
+/// sequence.
+pub(crate) fn mb_strwidth(bytes: &[u8]) -> usize {
+    units(bytes)
+        .iter()
+        .map(|unit| match unit {
+            Unit::Char(c, _) if in_ranges(tables::MB_WIDE, *c) => 2,
+            _ => 1,
+        })
+        .sum()
+}
+
+/// `preg_match('/[<class>]/u', $bytes)` for a recorded class: false on
+/// invalid UTF-8, as PCRE refuses it.
+fn class_match(bytes: &[u8], table: &[(u32, u32)]) -> bool {
+    std::str::from_utf8(bytes).is_ok_and(|s| s.chars().any(|c| in_ranges(table, c)))
+}
+
+/// `preg_match(AnsiUtils::MISMEASURED_BY_MB_STRWIDTH, $bytes)`.
+pub(crate) fn has_mismeasured(bytes: &[u8]) -> bool {
+    class_match(bytes, tables::MISMEASURED)
+}
+
+/// `preg_match('/[(){}...\p{Po}]/u', $bytes)` of `AnsiUtils::isPunctuation()`.
+pub(crate) fn has_punctuation(bytes: &[u8]) -> bool {
+    class_match(bytes, tables::PUNCTUATION)
+}
+
+/// `preg_match('/\s/u', $bytes)`.
+pub(crate) fn has_whitespace(bytes: &[u8]) -> bool {
+    class_match(bytes, tables::WHITESPACE)
+}
+
+/// `preg_match(TextWrapper::CJK_PATTERN, $bytes)`.
+pub(crate) fn has_cjk(bytes: &[u8]) -> bool {
+    class_match(bytes, tables::CJK)
+}
+
+/// Whether `/\w/u` matches the character.
+pub(crate) fn is_word_char(c: char) -> bool {
+    in_ranges(tables::WORD, c)
+}
+
+/// Whether `/\s/u` matches the character.
+pub(crate) fn is_whitespace_char(c: char) -> bool {
+    in_ranges(tables::WHITESPACE, c)
+}
+
+/// `new CodePointString($s)->width(false)`.
+pub(crate) fn code_point_width(s: &str) -> usize {
+    CodePointString::new(s).width(false)
+}
+
+/// `grapheme_str_split($bytes)`: the grapheme clusters, an invalid
+/// sequence counting as one character (it takes the marks after it).
+pub(crate) fn grapheme_str_split(bytes: &[u8]) -> Vec<&[u8]> {
+    if let Ok(s) = std::str::from_utf8(bytes) {
+        return symfony_string::intl::str_split(s)
+            .into_iter()
+            .map(str::as_bytes)
+            .collect();
+    }
+
+    // Read each invalid sequence as U+FFFD, and map the boundaries back.
+    let mut text = String::with_capacity(bytes.len() + 8);
+    let mut offsets = Vec::with_capacity(bytes.len() + 1);
+    let mut at = 0;
+    for unit in units(bytes) {
+        let (c, raw) = match unit {
+            Unit::Char(c, raw) => (c, raw),
+            Unit::Invalid(raw) => ('\u{FFFD}', raw),
+        };
+        offsets.push((text.len(), at));
+        text.push(c);
+        at += raw.len();
+    }
+    offsets.push((text.len(), at));
+
+    let bounds = symfony_string::intl::boundaries(&text);
+    let byte_at = |text_at: usize| {
+        offsets
+            .binary_search_by_key(&text_at, |&(t, _)| t)
+            .map_or(bytes.len(), |i| offsets[i].1)
+    };
+    bounds
+        .windows(2)
+        .map(|w| &bytes[byte_at(w[0])..byte_at(w[1])])
+        .collect()
+}

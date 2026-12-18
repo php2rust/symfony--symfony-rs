@@ -31,6 +31,7 @@ CLASSES = {
     ),
     "whitespace": ("WHITESPACE", "Code points `/\\s/u` matches."),
     "word": ("WORD", "Code points `/\\w/u` matches."),
+    "cjk": ("CJK", "Code points `TextWrapper::CJK_PATTERN` matches."),
 }
 
 

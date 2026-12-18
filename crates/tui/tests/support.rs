@@ -56,3 +56,9 @@ pub fn assert_not_contains(needle: impl AsRef<[u8]>, haystack: impl AsRef<[u8]>)
         show(needle)
     );
 }
+
+/// Concatenates byte strings, for PHP strings that mix `\x..` bytes and
+/// `\u{..}` characters.
+pub fn cat(parts: &[&[u8]]) -> Vec<u8> {
+    parts.concat()
+}
