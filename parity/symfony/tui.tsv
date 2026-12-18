@@ -760,8 +760,8 @@ Tests/TuiTest.php	TuiTest::testClear	ported	crates/tui/tests/tui_test.rs::testCl
 Tests/TuiTest.php	TuiTest::testContainerOperations	ported	crates/tui/tests/tui_test.rs::testContainerOperations
 Tests/TuiTest.php	TuiTest::testDefaultRendersContentAtTop	ported	crates/tui/tests/tui_test.rs::testDefaultRendersContentAtTop
 Tests/TuiTest.php	TuiTest::testEscapeKeyIsDispatchedViaSimulateInput	ported	crates/tui/tests/tui_test.rs::testEscapeKeyIsDispatchedViaSimulateInput
-Tests/TuiTest.php	TuiTest::testExitDuringRunRestoresTheTerminal	pending	
-Tests/TuiTest.php	TuiTest::testExitOfAForkedChildDoesNotRestoreTheTerminal	pending	
+Tests/TuiTest.php	TuiTest::testExitDuringRunRestoresTheTerminal	n/a: checks that PHP's exit() during run() restores the terminal through the shutdown function Tui registers; Rust has no shutdown functions and std::process::exit() runs no destructors, so the port documents calling Tui::stop() before exiting instead	
+Tests/TuiTest.php	TuiTest::testExitOfAForkedChildDoesNotRestoreTheTerminal	n/a: forks the running TUI with pcntl_fork() and checks the child's exit() skips the shutdown function; forking needs unsafe libc calls, which the port forbids, and Rust has no exit-time terminal restore for a child to skip	
 Tests/TuiTest.php	TuiTest::testFocus	ported	crates/tui/tests/tui_test.rs::testFocus
 Tests/TuiTest.php	TuiTest::testGetById	ported	crates/tui/tests/tui_test.rs::testGetById
 Tests/TuiTest.php	TuiTest::testGetByIdFindsNestedWidget	ported	crates/tui/tests/tui_test.rs::testGetByIdFindsNestedWidget
@@ -769,7 +769,7 @@ Tests/TuiTest.php	TuiTest::testGetByIdThrowsWhenNotFound	ported	crates/tui/tests
 Tests/TuiTest.php	TuiTest::testInputEventCanConsumeGlobalInputBeforeFocusedWidget	ported	crates/tui/tests/tui_test.rs::testInputEventCanConsumeGlobalInputBeforeFocusedWidget
 Tests/TuiTest.php	TuiTest::testInputEventCanConsumeKittyCtrlCSequence	ported	crates/tui/tests/tui_test.rs::testInputEventCanConsumeKittyCtrlCSequence
 Tests/TuiTest.php	TuiTest::testInputEventCanPassThroughToFocusedWidget	ported	crates/tui/tests/tui_test.rs::testInputEventCanPassThroughToFocusedWidget
-Tests/TuiTest.php	TuiTest::testKeepsRunningOnceStdinIsGone	pending	
+Tests/TuiTest.php	TuiTest::testKeepsRunningOnceStdinIsGone	ported	crates/tui/tests/tui_test.rs::testKeepsRunningOnceStdinIsGone
 Tests/TuiTest.php	TuiTest::testMultipleComponents	ported	crates/tui/tests/tui_test.rs::testMultipleComponents
 Tests/TuiTest.php	TuiTest::testNothingIsDrawnOnceStopped	ported	crates/tui/tests/tui_test.rs::testNothingIsDrawnOnceStopped
 Tests/TuiTest.php	TuiTest::testNothingIsDrawnWhenAWidgetStopsTheTuiWhileRendering	ported	crates/tui/tests/tui_test.rs::testNothingIsDrawnWhenAWidgetStopsTheTuiWhileRendering
