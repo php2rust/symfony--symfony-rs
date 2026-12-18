@@ -39,6 +39,7 @@ mod autowire_required_properties_pass_test;
 mod autowire_test;
 mod autowiring_failed_exception_test;
 mod booted_builder_env;
+mod booted_builder_lazy_ghost;
 mod booted_builder_set;
 mod check_alias_validity_pass_test;
 mod check_arguments_validity_pass_test;

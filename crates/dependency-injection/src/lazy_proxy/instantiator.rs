@@ -5,9 +5,10 @@
 //! `LazyServiceInstantiator` makes the proxy as a lazy
 //! [`ServiceObject`]: an instance of the proxy class, its parent and
 //! interfaces, that forwards each method call to the real instance,
-//! created on the first call. PHP's lazy ghosts are not ported: where
-//! PHP makes a ghost, this makes such a proxy of the class itself, and
-//! the real instantiator takes no ghost to fill.
+//! created on the first call. Its real instantiator takes no ghost to
+//! fill, so where PHP makes a lazy ghost, this makes such a proxy of the
+//! class itself; `ContainerBuilder` makes the ghost, with the class's
+//! [`LazyGhost`](crate::class_metadata::LazyGhost).
 //!
 //! Upstream: symfony/dependency-injection LazyProxy/Instantiator/LazyServiceInstantiator.php LazyProxy/Instantiator/InstantiatorInterface.php LazyProxy/Instantiator/RealServiceInstantiator.php
 
