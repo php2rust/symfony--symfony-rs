@@ -78,6 +78,7 @@ crates/asset-mapper/src/command/asset_mapper_compile_command.rs	symfony/asset-ma
 crates/asset-mapper/src/command/compress_assets_command.rs	symfony/asset-mapper	Command/CompressAssetsCommand.php	0842b428dca2e1cff36226b5438807eb73484743
 crates/asset-mapper/src/command/debug_asset_mapper_command.rs	symfony/asset-mapper	Command/DebugAssetMapperCommand.php	0842b428dca2e1cff36226b5438807eb73484743
 crates/asset-mapper/src/command/import_map_audit_command.rs	symfony/asset-mapper	Command/ImportMapAuditCommand.php	0842b428dca2e1cff36226b5438807eb73484743
+crates/asset-mapper/src/command/import_map_install_command.rs	symfony/asset-mapper	Command/ImportMapInstallCommand.php	0842b428dca2e1cff36226b5438807eb73484743
 crates/asset-mapper/src/command/import_map_outdated_command.rs	symfony/asset-mapper	Command/ImportMapOutdatedCommand.php	0842b428dca2e1cff36226b5438807eb73484743
 crates/asset-mapper/src/command/import_map_remove_command.rs	symfony/asset-mapper	Command/ImportMapRemoveCommand.php	0842b428dca2e1cff36226b5438807eb73484743
 crates/asset-mapper/src/command/import_map_require_command.rs	symfony/asset-mapper	Command/ImportMapRequireCommand.php	0842b428dca2e1cff36226b5438807eb73484743

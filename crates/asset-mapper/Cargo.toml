@@ -87,6 +87,8 @@ psr-cache = { workspace = true }
 symfony-cache = { path = "../cache" }
 symfony-event-dispatcher = { path = "../event-dispatcher" }
 symfony-http-kernel = { path = "../http-kernel" }
+# Parameterized tests.
+rstest = "0.26.1"
 
 [lints]
 workspace = true

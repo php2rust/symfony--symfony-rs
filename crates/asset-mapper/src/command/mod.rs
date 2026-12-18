@@ -5,9 +5,6 @@
 //! `asset-map:compile` dispatches `PreAssetsCompileEvent`
 //! (`crate::event`).
 //!
-//! `importmap:install` needs symfony/console's `ProgressBar`; it is not
-//! ported yet.
-//!
 //! Upstream: none
 
 use php_value::Value;
@@ -17,6 +14,7 @@ pub mod asset_mapper_compile_command;
 pub mod compress_assets_command;
 pub mod debug_asset_mapper_command;
 pub mod import_map_audit_command;
+pub mod import_map_install_command;
 pub mod import_map_outdated_command;
 pub mod import_map_remove_command;
 pub mod import_map_require_command;
@@ -27,6 +25,7 @@ pub use asset_mapper_compile_command::AssetMapperCompileCommand;
 pub use compress_assets_command::CompressAssetsCommand;
 pub use debug_asset_mapper_command::DebugAssetMapperCommand;
 pub use import_map_audit_command::ImportMapAuditCommand;
+pub use import_map_install_command::ImportMapInstallCommand;
 pub use import_map_outdated_command::ImportMapOutdatedCommand;
 pub use import_map_remove_command::ImportMapRemoveCommand;
 pub use import_map_require_command::ImportMapRequireCommand;
