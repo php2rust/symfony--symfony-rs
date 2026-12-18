@@ -7380,6 +7380,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "symfony-phpunit-bridge"
+version = "0.1.0"
+dependencies = [
+ "php2rust-date",
+ "php2rust-regex",
+ "php2rust-value",
+ "rstest",
+ "symfony-php-classes",
+]
+
+[[package]]
 name = "symfony-phrase-translation-provider"
 version = "0.1.0"
 dependencies = [

@@ -1,0 +1,31 @@
+[package]
+name = "symfony-phpunit-bridge"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+description = "Port of the symfony/phpunit-bridge component: ClockMock, DnsMock, ClassExistsMock and the deprecation handler's configuration"
+# The integration tests build as one binary (tests/main.rs) instead of one
+# per file: one link and one set of build artifacts.
+autotests = false
+
+[[test]]
+name = "integration"
+path = "tests/main.rs"
+
+[dependencies]
+# The mocked clock that the workspace's time-sensitive tests share
+# (php_value::clock), PHP values for the deprecation handler.
+php-value = { workspace = true }
+# date(), gmdate() and strtotime() on the mocked clock.
+php-date = { workspace = true }
+# preg_match() for the deprecation handler's ignore patterns.
+php-pcre = { workspace = true }
+# class_exists(), interface_exists(), trait_exists() and enum_exists().
+symfony-php-classes = { path = "../php-classes" }
+
+[dev-dependencies]
+rstest = "0.26.1"
+
+[lints]
+workspace = true

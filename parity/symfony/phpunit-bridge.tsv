@@ -1,122 +1,122 @@
 # symfony/phpunit-bridge at 787a8c62569b9b119262c2ee04582a36f3b00d42: upstream test	method	status	rust test
-Tests/ClassExistsMockTest.php	ClassExistsMockTest::testClassExists	pending	
-Tests/ClassExistsMockTest.php	ClassExistsMockTest::testClassExistsOnEnums	pending	
-Tests/ClassExistsMockTest.php	ClassExistsMockTest::testEnumExists	pending	
-Tests/ClassExistsMockTest.php	ClassExistsMockTest::testEnumExistsOnClasses	pending	
-Tests/ClassExistsMockTest.php	ClassExistsMockTest::testInterfaceExists	pending	
-Tests/ClassExistsMockTest.php	ClassExistsMockTest::testTraitExists	pending	
-Tests/ClockMockTest.php	ClockMockTest::testDate	pending	
-Tests/ClockMockTest.php	ClockMockTest::testGmDate	pending	
-Tests/ClockMockTest.php	ClockMockTest::testHrTime	pending	
-Tests/ClockMockTest.php	ClockMockTest::testHrTimeAsNumber	pending	
-Tests/ClockMockTest.php	ClockMockTest::testHrTimeAsNumberWithLeadingZerosInTheNanoseconds	pending	
-Tests/ClockMockTest.php	ClockMockTest::testHrTimeWithoutClockMock	pending	
-Tests/ClockMockTest.php	ClockMockTest::testMicrotime	pending	
-Tests/ClockMockTest.php	ClockMockTest::testMicrotimeAsFloat	pending	
-Tests/ClockMockTest.php	ClockMockTest::testSleep	pending	
-Tests/ClockMockTest.php	ClockMockTest::testStrToTime	pending	
-Tests/ClockMockTest.php	ClockMockTest::testTime	pending	
-Tests/ClockMockTest.php	ClockMockTest::testUsleep	pending	
-Tests/CoverageListenerTest.php	CoverageListenerTest::test	pending	
-Tests/DeprecationErrorHandler/ConfigurationTest.php	ConfigurationTest::testBaselineArgumentException	pending	
-Tests/DeprecationErrorHandler/ConfigurationTest.php	ConfigurationTest::testBaselineFileException	pending	
-Tests/DeprecationErrorHandler/ConfigurationTest.php	ConfigurationTest::testBaselineFileWriteError	pending	
-Tests/DeprecationErrorHandler/ConfigurationTest.php	ConfigurationTest::testBaselineGenerationEmptyFile	pending	
-Tests/DeprecationErrorHandler/ConfigurationTest.php	ConfigurationTest::testBaselineGenerationNoFile	pending	
-Tests/DeprecationErrorHandler/ConfigurationTest.php	ConfigurationTest::testBaselineGenerationWithDeprecationTriggeredByDebugClassLoader	pending	
-Tests/DeprecationErrorHandler/ConfigurationTest.php	ConfigurationTest::testExistingBaseline	pending	
-Tests/DeprecationErrorHandler/ConfigurationTest.php	ConfigurationTest::testExistingBaselineAndGeneration	pending	
-Tests/DeprecationErrorHandler/ConfigurationTest.php	ConfigurationTest::testExistingIgnoreFile	pending	
-Tests/DeprecationErrorHandler/ConfigurationTest.php	ConfigurationTest::testIgnoreFileException	pending	
-Tests/DeprecationErrorHandler/ConfigurationTest.php	ConfigurationTest::testIgnoreFilePatternException	pending	
-Tests/DeprecationErrorHandler/ConfigurationTest.php	ConfigurationTest::testIgnoreFilePatternInvalid	pending	
-Tests/DeprecationErrorHandler/ConfigurationTest.php	ConfigurationTest::testIndirectThresholdIsUsedAsADefaultForDirectAndSelfThreshold	pending	
-Tests/DeprecationErrorHandler/ConfigurationTest.php	ConfigurationTest::testItCanBeDisabled	pending	
-Tests/DeprecationErrorHandler/ConfigurationTest.php	ConfigurationTest::testItCanBePartiallyShushed	pending	
-Tests/DeprecationErrorHandler/ConfigurationTest.php	ConfigurationTest::testItCanBeShushed	pending	
-Tests/DeprecationErrorHandler/ConfigurationTest.php	ConfigurationTest::testItCanTellWhetherToDisplayAStackTrace	pending	
-Tests/DeprecationErrorHandler/ConfigurationTest.php	ConfigurationTest::testItNoticesExceededDirectThreshold	pending	
-Tests/DeprecationErrorHandler/ConfigurationTest.php	ConfigurationTest::testItNoticesExceededIndirectThreshold	pending	
-Tests/DeprecationErrorHandler/ConfigurationTest.php	ConfigurationTest::testItNoticesExceededSelfThreshold	pending	
-Tests/DeprecationErrorHandler/ConfigurationTest.php	ConfigurationTest::testItNoticesExceededTotalThreshold	pending	
-Tests/DeprecationErrorHandler/ConfigurationTest.php	ConfigurationTest::testItThrowsOnStringishThreshold	pending	
-Tests/DeprecationErrorHandler/ConfigurationTest.php	ConfigurationTest::testItThrowsOnStringishValue	pending	
-Tests/DeprecationErrorHandler/ConfigurationTest.php	ConfigurationTest::testItThrowsOnUnknownConfigurationOption	pending	
-Tests/DeprecationErrorHandler/ConfigurationTest.php	ConfigurationTest::testItThrowsOnUnknownThreshold	pending	
-Tests/DeprecationErrorHandler/ConfigurationTest.php	ConfigurationTest::testItThrowsOnUnknownVerbosityGroup	pending	
-Tests/DeprecationErrorHandler/ConfigurationTest.php	ConfigurationTest::testOutputIsNotVerboseInWeakMode	pending	
-Tests/DeprecationErrorHandler/ConfigurationTest.php	ConfigurationTest::testToleratesForIndividualGroups	pending	
-Tests/DeprecationErrorHandler/DeprecationGroupTest.php	DeprecationGroupTest::testItAllowsAddingANoticeWithoutClutteringTheMemory	pending	
-Tests/DeprecationErrorHandler/DeprecationGroupTest.php	DeprecationGroupTest::testItGroupsByMessage	pending	
-Tests/DeprecationErrorHandler/DeprecationNoticeTest.php	DeprecationNoticeTest::testItCountsBothTypesOfOccurrences	pending	
-Tests/DeprecationErrorHandler/DeprecationNoticeTest.php	DeprecationNoticeTest::testItGroupsByCaller	pending	
-Tests/DeprecationErrorHandler/DeprecationTest.php	DeprecationTest::testGetTypeDetectsSelf	pending	
-Tests/DeprecationErrorHandler/DeprecationTest.php	DeprecationTest::testGetTypeUsesRightTrace	pending	
-Tests/DeprecationErrorHandler/DeprecationTest.php	DeprecationTest::testItCanBeConvertedToAString	pending	
-Tests/DeprecationErrorHandler/DeprecationTest.php	DeprecationTest::testItCanDetermineTheClassWhereTheDeprecationHappened	pending	
-Tests/DeprecationErrorHandler/DeprecationTest.php	DeprecationTest::testItCanTellWhetherItIsInternal	pending	
-Tests/DeprecationErrorHandler/DeprecationTest.php	DeprecationTest::testItMutesOnlySpecificErrorMessagesWhenTheCallingCodeIsInPhpunit	pending	
-Tests/DeprecationErrorHandler/DeprecationTest.php	DeprecationTest::testItRulesOutFilesOutsideVendorsAsIndirect	pending	
-Tests/DeprecationErrorHandler/DeprecationTest.php	DeprecationTest::testItTakesMutesDeprecationFromPhpUnitFiles	pending	
-Tests/DeprecationErrorHandler/DeprecationTest.php	DeprecationTest::testLegacyTestMethodIsDetectedAsSuch	pending	
-Tests/DeprecationErrorHandler/DeprecationTest.php	DeprecationTest::testMethodInheritedFromAnInternalClassIsNotLegacy	pending	
-Tests/DeprecationErrorHandler/DeprecationTest.php	DeprecationTest::testNotMutedIfNotCalledFromAClassButARandomFile	pending	
-Tests/DeprecationErrorHandler/fake_vendor/acme/lib/deprecation_riddled.php	FooTestCase::testLegacyFoo	pending	
-Tests/DeprecationErrorHandler/fake_vendor/acme/lib/deprecation_riddled.php	FooTestCase::testNonLegacyBar	pending	
-Tests/DnsMockTest.php	DnsMockTest::testCheckdnsrr	pending	
-Tests/DnsMockTest.php	DnsMockTest::testDnsGetRecord	pending	
-Tests/DnsMockTest.php	DnsMockTest::testGethostbyaddr	pending	
-Tests/DnsMockTest.php	DnsMockTest::testGethostbyname	pending	
-Tests/DnsMockTest.php	DnsMockTest::testGethostbynamel	pending	
-Tests/DnsMockTest.php	DnsMockTest::testGetmxrr	pending	
-Tests/EnumExistsMockTest.php	EnumExistsMockTest::testClassExists	pending	
-Tests/EnumExistsMockTest.php	EnumExistsMockTest::testEnumExists	pending	
-Tests/ExpectDeprecationTraitTest.php	ExpectDeprecationTraitTest::testMany	pending	
-Tests/ExpectDeprecationTraitTest.php	ExpectDeprecationTraitTest::testManyWithAnnotation	pending	
-Tests/ExpectDeprecationTraitTest.php	ExpectDeprecationTraitTest::testOne	pending	
-Tests/ExpectDeprecationTraitTest.php	ExpectDeprecationTraitTest::testOneInIsolation	pending	
-Tests/ExpectDeprecationTraitTest.php	ExpectDeprecationTraitTest::testOneWithAnnotation	pending	
-Tests/ExpectedDeprecationAnnotationTest.php	ExpectedDeprecationAnnotationTest::testMany	pending	
-Tests/ExpectedDeprecationAnnotationTest.php	ExpectedDeprecationAnnotationTest::testOne	pending	
-Tests/FailTests/ExpectDeprecationTraitTestFail.php	ExpectDeprecationTraitTestFail::testOne	pending	
-Tests/FailTests/ExpectDeprecationTraitTestFail.php	ExpectDeprecationTraitTestFail::testOneInIsolation	pending	
-Tests/FailTests/NoAssertionsTestNotRisky.php	NoAssertionsTestNotRisky::testOne	pending	
-Tests/FailTests/NoAssertionsTestRisky.php	NoAssertionsTestRisky::testOne	pending	
-Tests/FailTests/NoAssertionsTestRisky.php	NoAssertionsTestRisky::testTwo	pending	
-Tests/Fixtures/coverage/tests/BarCovTest.php	BarCovTest::testBarCov	pending	
-Tests/Fixtures/coverage/tests/CoversDefaultClassTest.php	CoversDefaultClassTest::test	pending	
-Tests/Fixtures/coverage/tests/CoversNothingTest.php	CoversNothingTest::test	pending	
-Tests/Fixtures/coverage/tests/CoversTest.php	CoversTest::test	pending	
-Tests/Fixtures/coverage/tests/SutNotFoundTest.php	SutNotFoundTest::test	pending	
-Tests/Metadata/AttributeReaderTest.php	AttributeReaderTest::testAttributesAreCached	pending	
-Tests/Metadata/AttributeReaderTest.php	AttributeReaderTest::testAttributesAreRead	pending	
-Tests/Metadata/Fixtures/FooBar.php	FooBar::testOne	pending	
-Tests/Metadata/Fixtures/FooBar.php	FooBar::testThree	pending	
-Tests/Metadata/Fixtures/FooBar.php	FooBar::testTwo	pending	
-Tests/OnlyExpectingDeprecationSkippedTest.php	OnlyExpectingDeprecationSkippedTest::testExpectingOnlyDeprecations	pending	
-Tests/ProcessIsolationTest.php	ProcessIsolationTest::testCallingOtherErrorHandler	pending	
-Tests/ProcessIsolationTest.php	ProcessIsolationTest::testIsolation	pending	
-Tests/SimplePhpunitTest.php	SimplePhpunitTest::testInstallsInTheProjectVendorWhenVendorIsASymlink	pending	
-Tests/SimplePhpunitTest.php	SimplePhpunitTest::testMaxParallelLimitsHowManyComponentsRunAtOnce	pending	
-Tests/SymfonyExtension.php	SymfonyExtension::testCheckdnsrrMockIsRegistered	pending	
-Tests/SymfonyExtension.php	SymfonyExtension::testDateMockIsRegistered	pending	
-Tests/SymfonyExtension.php	SymfonyExtension::testDnsCheckRecordMockIsRegistered	pending	
-Tests/SymfonyExtension.php	SymfonyExtension::testDnsGetMxMockIsRegistered	pending	
-Tests/SymfonyExtension.php	SymfonyExtension::testDnsGetRecordMockIsRegistered	pending	
-Tests/SymfonyExtension.php	SymfonyExtension::testExtensionOfFinalClass	pending	
-Tests/SymfonyExtension.php	SymfonyExtension::testGethostbyaddrMockIsRegistered	pending	
-Tests/SymfonyExtension.php	SymfonyExtension::testGethostbynameMockIsRegistered	pending	
-Tests/SymfonyExtension.php	SymfonyExtension::testGethostbynamelMockIsRegistered	pending	
-Tests/SymfonyExtension.php	SymfonyExtension::testGetmxrrMockIsRegistered	pending	
-Tests/SymfonyExtension.php	SymfonyExtension::testGmdateMockIsRegistered	pending	
-Tests/SymfonyExtension.php	SymfonyExtension::testHrtimeMockIsRegistered	pending	
-Tests/SymfonyExtension.php	SymfonyExtension::testMicrotimeMockIsRegistered	pending	
-Tests/SymfonyExtension.php	SymfonyExtension::testSleepMockIsRegistered	pending	
-Tests/SymfonyExtension.php	SymfonyExtension::testTimeMockIsRegistered	pending	
-Tests/SymfonyExtension.php	SymfonyExtension::testUsleepMockIsRegistered	pending	
-Tests/SymfonyExtensionWithManualRegister.php	SymfonyExtensionWithManualRegister::testDate	pending	
-Tests/SymfonyExtensionWithManualRegister.php	SymfonyExtensionWithManualRegister::testDnsGetRecord	pending	
-Tests/SymfonyExtensionWithManualRegister.php	SymfonyExtensionWithManualRegister::testGetHostByName	pending	
-Tests/SymfonyExtensionWithManualRegister.php	SymfonyExtensionWithManualRegister::testTime	pending	
-Tests/SymfonyTestsListenerTest.php	SymfonyTestsListenerTest::testStderrDoesNotCorruptJunitOutput	pending	
-Tests/SymfonyTestsListenerTest.php	SymfonyTestsListenerTest::testStderrDoesNotCorruptJunitOutputWhenAllTestsAlreadyRan	pending	
+Tests/ClassExistsMockTest.php	ClassExistsMockTest::testClassExists	ported	crates/phpunit-bridge/tests/class_exists_mock_test.rs::testClassExists
+Tests/ClassExistsMockTest.php	ClassExistsMockTest::testClassExistsOnEnums	ported	crates/phpunit-bridge/tests/class_exists_mock_test.rs::testClassExistsOnEnums
+Tests/ClassExistsMockTest.php	ClassExistsMockTest::testEnumExists	ported	crates/phpunit-bridge/tests/class_exists_mock_test.rs::testEnumExists
+Tests/ClassExistsMockTest.php	ClassExistsMockTest::testEnumExistsOnClasses	ported	crates/phpunit-bridge/tests/class_exists_mock_test.rs::testEnumExistsOnClasses
+Tests/ClassExistsMockTest.php	ClassExistsMockTest::testInterfaceExists	ported	crates/phpunit-bridge/tests/class_exists_mock_test.rs::testInterfaceExists
+Tests/ClassExistsMockTest.php	ClassExistsMockTest::testTraitExists	ported	crates/phpunit-bridge/tests/class_exists_mock_test.rs::testTraitExists
+Tests/ClockMockTest.php	ClockMockTest::testDate	ported	crates/phpunit-bridge/tests/clock_mock_test.rs::testDate
+Tests/ClockMockTest.php	ClockMockTest::testGmDate	ported	crates/phpunit-bridge/tests/clock_mock_test.rs::testGmDate
+Tests/ClockMockTest.php	ClockMockTest::testHrTime	ported	crates/phpunit-bridge/tests/clock_mock_test.rs::testHrTime
+Tests/ClockMockTest.php	ClockMockTest::testHrTimeAsNumber	ported	crates/phpunit-bridge/tests/clock_mock_test.rs::testHrTimeAsNumber
+Tests/ClockMockTest.php	ClockMockTest::testHrTimeAsNumberWithLeadingZerosInTheNanoseconds	ported	crates/phpunit-bridge/tests/clock_mock_test.rs::testHrTimeAsNumberWithLeadingZerosInTheNanoseconds
+Tests/ClockMockTest.php	ClockMockTest::testHrTimeWithoutClockMock	ported	crates/phpunit-bridge/tests/clock_mock_test.rs::testHrTimeWithoutClockMock
+Tests/ClockMockTest.php	ClockMockTest::testMicrotime	ported	crates/phpunit-bridge/tests/clock_mock_test.rs::testMicrotime
+Tests/ClockMockTest.php	ClockMockTest::testMicrotimeAsFloat	ported	crates/phpunit-bridge/tests/clock_mock_test.rs::testMicrotimeAsFloat
+Tests/ClockMockTest.php	ClockMockTest::testSleep	ported	crates/phpunit-bridge/tests/clock_mock_test.rs::testSleep
+Tests/ClockMockTest.php	ClockMockTest::testStrToTime	ported	crates/phpunit-bridge/tests/clock_mock_test.rs::testStrToTime
+Tests/ClockMockTest.php	ClockMockTest::testTime	ported	crates/phpunit-bridge/tests/clock_mock_test.rs::testTime
+Tests/ClockMockTest.php	ClockMockTest::testUsleep	ported	crates/phpunit-bridge/tests/clock_mock_test.rs::testUsleep
+Tests/CoverageListenerTest.php	CoverageListenerTest::test	n/a: runs PHPUnit < 10 with the bridge's CoverageListener on fixture projects and checks its @covers output; a PHPUnit runner behaviour; Rust's test harness has no PHPUnit to drive	
+Tests/DeprecationErrorHandler/ConfigurationTest.php	ConfigurationTest::testBaselineArgumentException	ported	crates/phpunit-bridge/tests/deprecation_error_handler/configuration_test.rs::testBaselineArgumentException
+Tests/DeprecationErrorHandler/ConfigurationTest.php	ConfigurationTest::testBaselineFileException	ported	crates/phpunit-bridge/tests/deprecation_error_handler/configuration_test.rs::testBaselineFileException
+Tests/DeprecationErrorHandler/ConfigurationTest.php	ConfigurationTest::testBaselineFileWriteError	ported	crates/phpunit-bridge/tests/deprecation_error_handler/configuration_test.rs::testBaselineFileWriteError
+Tests/DeprecationErrorHandler/ConfigurationTest.php	ConfigurationTest::testBaselineGenerationEmptyFile	ported	crates/phpunit-bridge/tests/deprecation_error_handler/configuration_test.rs::testBaselineGenerationEmptyFile
+Tests/DeprecationErrorHandler/ConfigurationTest.php	ConfigurationTest::testBaselineGenerationNoFile	ported	crates/phpunit-bridge/tests/deprecation_error_handler/configuration_test.rs::testBaselineGenerationNoFile
+Tests/DeprecationErrorHandler/ConfigurationTest.php	ConfigurationTest::testBaselineGenerationWithDeprecationTriggeredByDebugClassLoader	ported	crates/phpunit-bridge/tests/deprecation_error_handler/configuration_test.rs::testBaselineGenerationWithDeprecationTriggeredByDebugClassLoader
+Tests/DeprecationErrorHandler/ConfigurationTest.php	ConfigurationTest::testExistingBaseline	ported	crates/phpunit-bridge/tests/deprecation_error_handler/configuration_test.rs::testExistingBaseline
+Tests/DeprecationErrorHandler/ConfigurationTest.php	ConfigurationTest::testExistingBaselineAndGeneration	ported	crates/phpunit-bridge/tests/deprecation_error_handler/configuration_test.rs::testExistingBaselineAndGeneration
+Tests/DeprecationErrorHandler/ConfigurationTest.php	ConfigurationTest::testExistingIgnoreFile	ported	crates/phpunit-bridge/tests/deprecation_error_handler/configuration_test.rs::testExistingIgnoreFile
+Tests/DeprecationErrorHandler/ConfigurationTest.php	ConfigurationTest::testIgnoreFileException	ported	crates/phpunit-bridge/tests/deprecation_error_handler/configuration_test.rs::testIgnoreFileException
+Tests/DeprecationErrorHandler/ConfigurationTest.php	ConfigurationTest::testIgnoreFilePatternException	n/a: expects PCRE's "Backtrack limit exhausted" on a catastrophic pattern; php-pcre hands this pattern (no lookaround or backreference) to the Rust regex engine, which matches it in linear time without backtracking, so the match ends with no result instead of reaching a backtrack limit	
+Tests/DeprecationErrorHandler/ConfigurationTest.php	ConfigurationTest::testIgnoreFilePatternInvalid	ported	crates/phpunit-bridge/tests/deprecation_error_handler/configuration_test.rs::testIgnoreFilePatternInvalid
+Tests/DeprecationErrorHandler/ConfigurationTest.php	ConfigurationTest::testIndirectThresholdIsUsedAsADefaultForDirectAndSelfThreshold	ported	crates/phpunit-bridge/tests/deprecation_error_handler/configuration_test.rs::testIndirectThresholdIsUsedAsADefaultForDirectAndSelfThreshold
+Tests/DeprecationErrorHandler/ConfigurationTest.php	ConfigurationTest::testItCanBeDisabled	ported	crates/phpunit-bridge/tests/deprecation_error_handler/configuration_test.rs::testItCanBeDisabled
+Tests/DeprecationErrorHandler/ConfigurationTest.php	ConfigurationTest::testItCanBePartiallyShushed	ported	crates/phpunit-bridge/tests/deprecation_error_handler/configuration_test.rs::testItCanBePartiallyShushed
+Tests/DeprecationErrorHandler/ConfigurationTest.php	ConfigurationTest::testItCanBeShushed	ported	crates/phpunit-bridge/tests/deprecation_error_handler/configuration_test.rs::testItCanBeShushed
+Tests/DeprecationErrorHandler/ConfigurationTest.php	ConfigurationTest::testItCanTellWhetherToDisplayAStackTrace	ported	crates/phpunit-bridge/tests/deprecation_error_handler/configuration_test.rs::testItCanTellWhetherToDisplayAStackTrace
+Tests/DeprecationErrorHandler/ConfigurationTest.php	ConfigurationTest::testItNoticesExceededDirectThreshold	ported	crates/phpunit-bridge/tests/deprecation_error_handler/configuration_test.rs::testItNoticesExceededDirectThreshold
+Tests/DeprecationErrorHandler/ConfigurationTest.php	ConfigurationTest::testItNoticesExceededIndirectThreshold	ported	crates/phpunit-bridge/tests/deprecation_error_handler/configuration_test.rs::testItNoticesExceededIndirectThreshold
+Tests/DeprecationErrorHandler/ConfigurationTest.php	ConfigurationTest::testItNoticesExceededSelfThreshold	ported	crates/phpunit-bridge/tests/deprecation_error_handler/configuration_test.rs::testItNoticesExceededSelfThreshold
+Tests/DeprecationErrorHandler/ConfigurationTest.php	ConfigurationTest::testItNoticesExceededTotalThreshold	ported	crates/phpunit-bridge/tests/deprecation_error_handler/configuration_test.rs::testItNoticesExceededTotalThreshold
+Tests/DeprecationErrorHandler/ConfigurationTest.php	ConfigurationTest::testItThrowsOnStringishThreshold	ported	crates/phpunit-bridge/tests/deprecation_error_handler/configuration_test.rs::testItThrowsOnStringishThreshold
+Tests/DeprecationErrorHandler/ConfigurationTest.php	ConfigurationTest::testItThrowsOnStringishValue	ported	crates/phpunit-bridge/tests/deprecation_error_handler/configuration_test.rs::testItThrowsOnStringishValue
+Tests/DeprecationErrorHandler/ConfigurationTest.php	ConfigurationTest::testItThrowsOnUnknownConfigurationOption	ported	crates/phpunit-bridge/tests/deprecation_error_handler/configuration_test.rs::testItThrowsOnUnknownConfigurationOption
+Tests/DeprecationErrorHandler/ConfigurationTest.php	ConfigurationTest::testItThrowsOnUnknownThreshold	ported	crates/phpunit-bridge/tests/deprecation_error_handler/configuration_test.rs::testItThrowsOnUnknownThreshold
+Tests/DeprecationErrorHandler/ConfigurationTest.php	ConfigurationTest::testItThrowsOnUnknownVerbosityGroup	ported	crates/phpunit-bridge/tests/deprecation_error_handler/configuration_test.rs::testItThrowsOnUnknownVerbosityGroup
+Tests/DeprecationErrorHandler/ConfigurationTest.php	ConfigurationTest::testOutputIsNotVerboseInWeakMode	ported	crates/phpunit-bridge/tests/deprecation_error_handler/configuration_test.rs::testOutputIsNotVerboseInWeakMode
+Tests/DeprecationErrorHandler/ConfigurationTest.php	ConfigurationTest::testToleratesForIndividualGroups	ported	crates/phpunit-bridge/tests/deprecation_error_handler/configuration_test.rs::testToleratesForIndividualGroups
+Tests/DeprecationErrorHandler/DeprecationGroupTest.php	DeprecationGroupTest::testItAllowsAddingANoticeWithoutClutteringTheMemory	ported	crates/phpunit-bridge/tests/deprecation_error_handler/deprecation_group_test.rs::testItAllowsAddingANoticeWithoutClutteringTheMemory
+Tests/DeprecationErrorHandler/DeprecationGroupTest.php	DeprecationGroupTest::testItGroupsByMessage	ported	crates/phpunit-bridge/tests/deprecation_error_handler/deprecation_group_test.rs::testItGroupsByMessage
+Tests/DeprecationErrorHandler/DeprecationNoticeTest.php	DeprecationNoticeTest::testItCountsBothTypesOfOccurrences	ported	crates/phpunit-bridge/tests/deprecation_error_handler/deprecation_notice_test.rs::testItCountsBothTypesOfOccurrences
+Tests/DeprecationErrorHandler/DeprecationNoticeTest.php	DeprecationNoticeTest::testItGroupsByCaller	ported	crates/phpunit-bridge/tests/deprecation_error_handler/deprecation_notice_test.rs::testItGroupsByCaller
+Tests/DeprecationErrorHandler/DeprecationTest.php	DeprecationTest::testGetTypeDetectsSelf	ported	crates/phpunit-bridge/tests/deprecation_error_handler/deprecation_test.rs::testGetTypeDetectsSelf
+Tests/DeprecationErrorHandler/DeprecationTest.php	DeprecationTest::testGetTypeUsesRightTrace	ported	crates/phpunit-bridge/tests/deprecation_error_handler/deprecation_test.rs::testGetTypeUsesRightTrace
+Tests/DeprecationErrorHandler/DeprecationTest.php	DeprecationTest::testItCanBeConvertedToAString	ported	crates/phpunit-bridge/tests/deprecation_error_handler/deprecation_test.rs::testItCanBeConvertedToAString
+Tests/DeprecationErrorHandler/DeprecationTest.php	DeprecationTest::testItCanDetermineTheClassWhereTheDeprecationHappened	ported	crates/phpunit-bridge/tests/deprecation_error_handler/deprecation_test.rs::testItCanDetermineTheClassWhereTheDeprecationHappened
+Tests/DeprecationErrorHandler/DeprecationTest.php	DeprecationTest::testItCanTellWhetherItIsInternal	ported	crates/phpunit-bridge/tests/deprecation_error_handler/deprecation_test.rs::testItCanTellWhetherItIsInternal
+Tests/DeprecationErrorHandler/DeprecationTest.php	DeprecationTest::testItMutesOnlySpecificErrorMessagesWhenTheCallingCodeIsInPhpunit	ported	crates/phpunit-bridge/tests/deprecation_error_handler/deprecation_test.rs::testItMutesOnlySpecificErrorMessagesWhenTheCallingCodeIsInPhpunit
+Tests/DeprecationErrorHandler/DeprecationTest.php	DeprecationTest::testItRulesOutFilesOutsideVendorsAsIndirect	ported	crates/phpunit-bridge/tests/deprecation_error_handler/deprecation_test.rs::testItRulesOutFilesOutsideVendorsAsIndirect
+Tests/DeprecationErrorHandler/DeprecationTest.php	DeprecationTest::testItTakesMutesDeprecationFromPhpUnitFiles	ported	crates/phpunit-bridge/tests/deprecation_error_handler/deprecation_test.rs::testItTakesMutesDeprecationFromPhpUnitFiles
+Tests/DeprecationErrorHandler/DeprecationTest.php	DeprecationTest::testLegacyTestMethodIsDetectedAsSuch	ported	crates/phpunit-bridge/tests/deprecation_error_handler/deprecation_test.rs::testLegacyTestMethodIsDetectedAsSuch
+Tests/DeprecationErrorHandler/DeprecationTest.php	DeprecationTest::testMethodInheritedFromAnInternalClassIsNotLegacy	ported	crates/phpunit-bridge/tests/deprecation_error_handler/deprecation_test.rs::testMethodInheritedFromAnInternalClassIsNotLegacy
+Tests/DeprecationErrorHandler/DeprecationTest.php	DeprecationTest::testNotMutedIfNotCalledFromAClassButARandomFile	ported	crates/phpunit-bridge/tests/deprecation_error_handler/deprecation_test.rs::testNotMutedIfNotCalledFromAClassButARandomFile
+Tests/DeprecationErrorHandler/fake_vendor/acme/lib/deprecation_riddled.php	FooTestCase::testLegacyFoo	n/a: a fixture of the deprecation handler's .phpt tests, which run PHP scripts under the handler, not a test of its own	
+Tests/DeprecationErrorHandler/fake_vendor/acme/lib/deprecation_riddled.php	FooTestCase::testNonLegacyBar	n/a: a fixture of the deprecation handler's .phpt tests, which run PHP scripts under the handler, not a test of its own	
+Tests/DnsMockTest.php	DnsMockTest::testCheckdnsrr	ported	crates/phpunit-bridge/tests/dns_mock_test.rs::testCheckdnsrr
+Tests/DnsMockTest.php	DnsMockTest::testDnsGetRecord	ported	crates/phpunit-bridge/tests/dns_mock_test.rs::testDnsGetRecord
+Tests/DnsMockTest.php	DnsMockTest::testGethostbyaddr	ported	crates/phpunit-bridge/tests/dns_mock_test.rs::testGethostbyaddr
+Tests/DnsMockTest.php	DnsMockTest::testGethostbyname	ported	crates/phpunit-bridge/tests/dns_mock_test.rs::testGethostbyname
+Tests/DnsMockTest.php	DnsMockTest::testGethostbynamel	ported	crates/phpunit-bridge/tests/dns_mock_test.rs::testGethostbynamel
+Tests/DnsMockTest.php	DnsMockTest::testGetmxrr	ported	crates/phpunit-bridge/tests/dns_mock_test.rs::testGetmxrr
+Tests/EnumExistsMockTest.php	EnumExistsMockTest::testClassExists	ported	crates/phpunit-bridge/tests/enum_exists_mock_test.rs::testClassExists
+Tests/EnumExistsMockTest.php	EnumExistsMockTest::testEnumExists	ported	crates/phpunit-bridge/tests/enum_exists_mock_test.rs::testEnumExists
+Tests/ExpectDeprecationTraitTest.php	ExpectDeprecationTraitTest::testMany	n/a: expectDeprecation() inside PHPUnit < 10's legacy group, checked by PHPUnit's listener; a PHPUnit runner behaviour; Rust's test harness has no PHPUnit to drive	
+Tests/ExpectDeprecationTraitTest.php	ExpectDeprecationTraitTest::testManyWithAnnotation	n/a: expectDeprecation() inside PHPUnit < 10's legacy group, checked by PHPUnit's listener; a PHPUnit runner behaviour; Rust's test harness has no PHPUnit to drive	
+Tests/ExpectDeprecationTraitTest.php	ExpectDeprecationTraitTest::testOne	n/a: expectDeprecation() inside PHPUnit < 10's legacy group, checked by PHPUnit's listener; a PHPUnit runner behaviour; Rust's test harness has no PHPUnit to drive	
+Tests/ExpectDeprecationTraitTest.php	ExpectDeprecationTraitTest::testOneInIsolation	n/a: expectDeprecation() inside PHPUnit < 10's legacy group, checked by PHPUnit's listener; a PHPUnit runner behaviour; Rust's test harness has no PHPUnit to drive	
+Tests/ExpectDeprecationTraitTest.php	ExpectDeprecationTraitTest::testOneWithAnnotation	n/a: expectDeprecation() inside PHPUnit < 10's legacy group, checked by PHPUnit's listener; a PHPUnit runner behaviour; Rust's test harness has no PHPUnit to drive	
+Tests/ExpectedDeprecationAnnotationTest.php	ExpectedDeprecationAnnotationTest::testMany	n/a: the @expectedDeprecation annotation inside PHPUnit < 10's legacy group; a PHPUnit runner behaviour; Rust's test harness has no PHPUnit to drive	
+Tests/ExpectedDeprecationAnnotationTest.php	ExpectedDeprecationAnnotationTest::testOne	n/a: the @expectedDeprecation annotation inside PHPUnit < 10's legacy group; a PHPUnit runner behaviour; Rust's test harness has no PHPUnit to drive	
+Tests/FailTests/ExpectDeprecationTraitTestFail.php	ExpectDeprecationTraitTestFail::testOne	n/a: a fixture test case that a .phpt file runs under PHPUnit to see it fail, not a test of its own	
+Tests/FailTests/ExpectDeprecationTraitTestFail.php	ExpectDeprecationTraitTestFail::testOneInIsolation	n/a: a fixture test case that a .phpt file runs under PHPUnit to see it fail, not a test of its own	
+Tests/FailTests/NoAssertionsTestNotRisky.php	NoAssertionsTestNotRisky::testOne	n/a: a fixture test case that a .phpt file runs under PHPUnit to check risky reporting, not a test of its own	
+Tests/FailTests/NoAssertionsTestRisky.php	NoAssertionsTestRisky::testOne	n/a: a fixture test case that a .phpt file runs under PHPUnit to check risky reporting, not a test of its own	
+Tests/FailTests/NoAssertionsTestRisky.php	NoAssertionsTestRisky::testTwo	n/a: a fixture test case that a .phpt file runs under PHPUnit to check risky reporting, not a test of its own	
+Tests/Fixtures/coverage/tests/BarCovTest.php	BarCovTest::testBarCov	n/a: a fixture test case that CoverageListenerTest runs under PHPUnit, not a test of its own	
+Tests/Fixtures/coverage/tests/CoversDefaultClassTest.php	CoversDefaultClassTest::test	n/a: a fixture test case that CoverageListenerTest runs under PHPUnit, not a test of its own	
+Tests/Fixtures/coverage/tests/CoversNothingTest.php	CoversNothingTest::test	n/a: a fixture test case that CoverageListenerTest runs under PHPUnit, not a test of its own	
+Tests/Fixtures/coverage/tests/CoversTest.php	CoversTest::test	n/a: a fixture test case that CoverageListenerTest runs under PHPUnit, not a test of its own	
+Tests/Fixtures/coverage/tests/SutNotFoundTest.php	SutNotFoundTest::test	n/a: a fixture test case that CoverageListenerTest runs under PHPUnit, not a test of its own	
+Tests/Metadata/AttributeReaderTest.php	AttributeReaderTest::testAttributesAreCached	n/a: reads PHPUnit metadata attributes (#[Group], #[TimeSensitive]...) of test methods by reflection; Rust tests carry no PHPUnit metadata	
+Tests/Metadata/AttributeReaderTest.php	AttributeReaderTest::testAttributesAreRead	n/a: reads PHPUnit metadata attributes (#[Group], #[TimeSensitive]...) of test methods by reflection; Rust tests carry no PHPUnit metadata	
+Tests/Metadata/Fixtures/FooBar.php	FooBar::testOne	n/a: a fixture class with PHPUnit metadata attributes for AttributeReaderTest, not a test of its own	
+Tests/Metadata/Fixtures/FooBar.php	FooBar::testThree	n/a: a fixture class with PHPUnit metadata attributes for AttributeReaderTest, not a test of its own	
+Tests/Metadata/Fixtures/FooBar.php	FooBar::testTwo	n/a: a fixture class with PHPUnit metadata attributes for AttributeReaderTest, not a test of its own	
+Tests/OnlyExpectingDeprecationSkippedTest.php	OnlyExpectingDeprecationSkippedTest::testExpectingOnlyDeprecations	n/a: checks that PHPUnit skips a legacy test that needs a missing PHP extension; a PHPUnit runner behaviour; Rust's test harness has no PHPUnit to drive	
+Tests/ProcessIsolationTest.php	ProcessIsolationTest::testCallingOtherErrorHandler	n/a: PHPUnit's @runTestsInSeparateProcesses with the legacy group under PHPUnit < 10; a PHPUnit runner behaviour; Rust's test harness has no PHPUnit to drive	
+Tests/ProcessIsolationTest.php	ProcessIsolationTest::testIsolation	n/a: PHPUnit's @runTestsInSeparateProcesses with the legacy group under PHPUnit < 10; a PHPUnit runner behaviour; Rust's test harness has no PHPUnit to drive	
+Tests/SimplePhpunitTest.php	SimplePhpunitTest::testInstallsInTheProjectVendorWhenVendorIsASymlink	n/a: runs the simple-phpunit script, which installs PHPUnit with Composer into vendor/; Rust has no PHPUnit to install	
+Tests/SimplePhpunitTest.php	SimplePhpunitTest::testMaxParallelLimitsHowManyComponentsRunAtOnce	n/a: runs the simple-phpunit script, which installs PHPUnit with Composer into vendor/; Rust has no PHPUnit to install	
+Tests/SymfonyExtension.php	SymfonyExtension::testCheckdnsrrMockIsRegistered	n/a: checks that the PHPUnit 10+ extension registers ClockMock/DnsMock functions in the namespaces named by #[TimeSensitive]/#[DnsSensitive]; Rust has no namespaced function fallback, the mocks are thread-local overrides tested by ClockMockTest and DnsMockTest	
+Tests/SymfonyExtension.php	SymfonyExtension::testDateMockIsRegistered	n/a: checks that the PHPUnit 10+ extension registers ClockMock/DnsMock functions in the namespaces named by #[TimeSensitive]/#[DnsSensitive]; Rust has no namespaced function fallback, the mocks are thread-local overrides tested by ClockMockTest and DnsMockTest	
+Tests/SymfonyExtension.php	SymfonyExtension::testDnsCheckRecordMockIsRegistered	n/a: checks that the PHPUnit 10+ extension registers ClockMock/DnsMock functions in the namespaces named by #[TimeSensitive]/#[DnsSensitive]; Rust has no namespaced function fallback, the mocks are thread-local overrides tested by ClockMockTest and DnsMockTest	
+Tests/SymfonyExtension.php	SymfonyExtension::testDnsGetMxMockIsRegistered	n/a: checks that the PHPUnit 10+ extension registers ClockMock/DnsMock functions in the namespaces named by #[TimeSensitive]/#[DnsSensitive]; Rust has no namespaced function fallback, the mocks are thread-local overrides tested by ClockMockTest and DnsMockTest	
+Tests/SymfonyExtension.php	SymfonyExtension::testDnsGetRecordMockIsRegistered	n/a: checks that the PHPUnit 10+ extension registers ClockMock/DnsMock functions in the namespaces named by #[TimeSensitive]/#[DnsSensitive]; Rust has no namespaced function fallback, the mocks are thread-local overrides tested by ClockMockTest and DnsMockTest	
+Tests/SymfonyExtension.php	SymfonyExtension::testExtensionOfFinalClass	n/a: checks that the PHPUnit 10+ extension registers ClockMock/DnsMock functions in the namespaces named by #[TimeSensitive]/#[DnsSensitive]; Rust has no namespaced function fallback, the mocks are thread-local overrides tested by ClockMockTest and DnsMockTest	
+Tests/SymfonyExtension.php	SymfonyExtension::testGethostbyaddrMockIsRegistered	n/a: checks that the PHPUnit 10+ extension registers ClockMock/DnsMock functions in the namespaces named by #[TimeSensitive]/#[DnsSensitive]; Rust has no namespaced function fallback, the mocks are thread-local overrides tested by ClockMockTest and DnsMockTest	
+Tests/SymfonyExtension.php	SymfonyExtension::testGethostbynameMockIsRegistered	n/a: checks that the PHPUnit 10+ extension registers ClockMock/DnsMock functions in the namespaces named by #[TimeSensitive]/#[DnsSensitive]; Rust has no namespaced function fallback, the mocks are thread-local overrides tested by ClockMockTest and DnsMockTest	
+Tests/SymfonyExtension.php	SymfonyExtension::testGethostbynamelMockIsRegistered	n/a: checks that the PHPUnit 10+ extension registers ClockMock/DnsMock functions in the namespaces named by #[TimeSensitive]/#[DnsSensitive]; Rust has no namespaced function fallback, the mocks are thread-local overrides tested by ClockMockTest and DnsMockTest	
+Tests/SymfonyExtension.php	SymfonyExtension::testGetmxrrMockIsRegistered	n/a: checks that the PHPUnit 10+ extension registers ClockMock/DnsMock functions in the namespaces named by #[TimeSensitive]/#[DnsSensitive]; Rust has no namespaced function fallback, the mocks are thread-local overrides tested by ClockMockTest and DnsMockTest	
+Tests/SymfonyExtension.php	SymfonyExtension::testGmdateMockIsRegistered	n/a: checks that the PHPUnit 10+ extension registers ClockMock/DnsMock functions in the namespaces named by #[TimeSensitive]/#[DnsSensitive]; Rust has no namespaced function fallback, the mocks are thread-local overrides tested by ClockMockTest and DnsMockTest	
+Tests/SymfonyExtension.php	SymfonyExtension::testHrtimeMockIsRegistered	n/a: checks that the PHPUnit 10+ extension registers ClockMock/DnsMock functions in the namespaces named by #[TimeSensitive]/#[DnsSensitive]; Rust has no namespaced function fallback, the mocks are thread-local overrides tested by ClockMockTest and DnsMockTest	
+Tests/SymfonyExtension.php	SymfonyExtension::testMicrotimeMockIsRegistered	n/a: checks that the PHPUnit 10+ extension registers ClockMock/DnsMock functions in the namespaces named by #[TimeSensitive]/#[DnsSensitive]; Rust has no namespaced function fallback, the mocks are thread-local overrides tested by ClockMockTest and DnsMockTest	
+Tests/SymfonyExtension.php	SymfonyExtension::testSleepMockIsRegistered	n/a: checks that the PHPUnit 10+ extension registers ClockMock/DnsMock functions in the namespaces named by #[TimeSensitive]/#[DnsSensitive]; Rust has no namespaced function fallback, the mocks are thread-local overrides tested by ClockMockTest and DnsMockTest	
+Tests/SymfonyExtension.php	SymfonyExtension::testTimeMockIsRegistered	n/a: checks that the PHPUnit 10+ extension registers ClockMock/DnsMock functions in the namespaces named by #[TimeSensitive]/#[DnsSensitive]; Rust has no namespaced function fallback, the mocks are thread-local overrides tested by ClockMockTest and DnsMockTest	
+Tests/SymfonyExtension.php	SymfonyExtension::testUsleepMockIsRegistered	n/a: checks that the PHPUnit 10+ extension registers ClockMock/DnsMock functions in the namespaces named by #[TimeSensitive]/#[DnsSensitive]; Rust has no namespaced function fallback, the mocks are thread-local overrides tested by ClockMockTest and DnsMockTest	
+Tests/SymfonyExtensionWithManualRegister.php	SymfonyExtensionWithManualRegister::testDate	n/a: checks that the PHPUnit 10+ extension keeps ClockMock/DnsMock functions registered by hand in a namespace; Rust has no namespaced function fallback, the mocks are thread-local overrides tested by ClockMockTest and DnsMockTest	
+Tests/SymfonyExtensionWithManualRegister.php	SymfonyExtensionWithManualRegister::testDnsGetRecord	n/a: checks that the PHPUnit 10+ extension keeps ClockMock/DnsMock functions registered by hand in a namespace; Rust has no namespaced function fallback, the mocks are thread-local overrides tested by ClockMockTest and DnsMockTest	
+Tests/SymfonyExtensionWithManualRegister.php	SymfonyExtensionWithManualRegister::testGetHostByName	n/a: checks that the PHPUnit 10+ extension keeps ClockMock/DnsMock functions registered by hand in a namespace; Rust has no namespaced function fallback, the mocks are thread-local overrides tested by ClockMockTest and DnsMockTest	
+Tests/SymfonyExtensionWithManualRegister.php	SymfonyExtensionWithManualRegister::testTime	n/a: checks that the PHPUnit 10+ extension keeps ClockMock/DnsMock functions registered by hand in a namespace; Rust has no namespaced function fallback, the mocks are thread-local overrides tested by ClockMockTest and DnsMockTest	
+Tests/SymfonyTestsListenerTest.php	SymfonyTestsListenerTest::testStderrDoesNotCorruptJunitOutput	n/a: runs PHPUnit < 10 with the bridge's test listener and checks its JUnit XML output; a PHPUnit runner behaviour; Rust's test harness has no PHPUnit to drive	
+Tests/SymfonyTestsListenerTest.php	SymfonyTestsListenerTest::testStderrDoesNotCorruptJunitOutputWhenAllTestsAlreadyRan	n/a: runs PHPUnit < 10 with the bridge's test listener and checks its JUnit XML output; a PHPUnit runner behaviour; Rust's test harness has no PHPUnit to drive	
