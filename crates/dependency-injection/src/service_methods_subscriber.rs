@@ -11,12 +11,12 @@
 //!
 //! Upstream: symfony/service-contracts ServiceMethodsSubscriberTrait.php
 
-use php_value::array::Key;
 use php_value::{PhpArray, Value};
+use symfony_service_contracts::attribute::SubscribedService;
 
-use crate::class_metadata::{AttributeMetadata, ClassMetadata, ClassRegistry};
+use crate::class_metadata::{ClassMetadata, ClassRegistry};
 use crate::compiler::SUBSCRIBED_SERVICE;
-use crate::{Error, Result, ServiceObject};
+use crate::{Error, Result};
 
 /// `ServiceMethodsSubscriberTrait::class`.
 pub const SERVICE_METHODS_SUBSCRIBER_TRAIT: &str =
@@ -28,8 +28,12 @@ pub const SERVICE_METHODS_SUBSCRIBER_TRAIT: &str =
 pub fn subscribed_services(registry: &ClassRegistry, class: &str) -> Option<Result<PhpArray>> {
     let mut current = registry.class(class);
     while let Some(c) = current {
-        if uses_trait(&c) {
-            return Some(trait_services(registry, &c));
+        if uses_trait(&c, SERVICE_METHODS_SUBSCRIBER_TRAIT) {
+            return Some(trait_services(registry, &c, true));
+        }
+        if uses_trait(&c, crate::service_subscriber::SERVICE_SUBSCRIBER_TRAIT) {
+            crate::service_subscriber::trigger_deprecation_once();
+            return Some(trait_services(registry, &c, false));
         }
         if c.declared_method("getSubscribedServices").is_some() {
             return None;
@@ -39,15 +43,21 @@ pub fn subscribed_services(registry: &ClassRegistry, class: &str) -> Option<Resu
     None
 }
 
-fn uses_trait(class: &ClassMetadata) -> bool {
+fn uses_trait(class: &ClassMetadata, trait_: &str) -> bool {
     class
         .traits
         .iter()
-        .any(|t| t.trim_start_matches('\\') == SERVICE_METHODS_SUBSCRIBER_TRAIT)
+        .any(|t| t.trim_start_matches('\\') == trait_)
 }
 
-/// The trait's method, `self::class` being `class`.
-fn trait_services(registry: &ClassRegistry, class: &ClassMetadata) -> Result<PhpArray> {
+/// The trait's method, `self::class` being `class`. The deprecated
+/// `ServiceSubscriberTrait` reads only methods (`with_properties` is
+/// `false`); `ServiceMethodsSubscriberTrait` reads properties too.
+pub(crate) fn trait_services(
+    registry: &ClassRegistry,
+    class: &ClassMetadata,
+    with_properties: bool,
+) -> Result<PhpArray> {
     let this = class.name.as_str();
     // `method_exists(get_parent_class(self::class) ?: '', __FUNCTION__) ? parent::getSubscribedServices() : []`
     let mut services = match class.parent.as_deref() {
@@ -75,6 +85,7 @@ fn trait_services(registry: &ClassRegistry, class: &ClassMetadata) -> Result<Php
     let properties = class
         .properties
         .iter()
+        .filter(|_| with_properties)
         .map(|p| (false, &p.name, &p.attributes));
     for (is_method, name, attributes) in methods.chain(properties) {
         let Some(attribute) = attributes
@@ -108,7 +119,7 @@ fn trait_services(registry: &ClassRegistry, class: &ClassMetadata) -> Result<Php
             )));
         };
 
-        let attribute = SubscribedService::new(attribute);
+        let attribute = SubscribedService::from_arguments(&attribute.arguments);
         let (type_name, allows_null) = type_name_and_null(&autowire_type);
         let key = attribute.key.unwrap_or(default_key);
         let type_ = attribute.type_.unwrap_or(type_name);
@@ -119,12 +130,13 @@ fn trait_services(registry: &ClassRegistry, class: &ClassMetadata) -> Result<Php
             services.insert(key.as_str(), Value::from(format!("{prefix}{type_}")));
         } else {
             let _ = services.push(
-                ServiceObject::new(SUBSCRIBED_SERVICE)
-                    .with_property("key", Value::from(key))
-                    .with_property("type", Value::from(type_))
-                    .with_property("nullable", Value::Bool(nullable))
-                    .with_property("attributes", Value::Array(attribute.attributes))
-                    .into_value(),
+                SubscribedService {
+                    key: Some(key),
+                    type_: Some(type_),
+                    nullable,
+                    attributes: attribute.attributes,
+                }
+                .to_value(),
             );
         }
     }
@@ -148,41 +160,4 @@ fn type_name_and_null(declared: &str) -> (String, bool) {
         .iter()
         .any(|p| p.eq_ignore_ascii_case("null") || p.eq_ignore_ascii_case("mixed"));
     (declared.to_string(), allows_null)
-}
-
-/// `new SubscribedService(...)` from the attribute's arguments.
-struct SubscribedService {
-    key: Option<String>,
-    type_: Option<String>,
-    nullable: bool,
-    attributes: PhpArray,
-}
-
-impl SubscribedService {
-    /// `__construct(?string $key = null, ?string $type = null, bool $nullable = false, array|object $attributes = [])`.
-    fn new(attribute: &AttributeMetadata) -> Self {
-        let argument = |position: i64, name: &str| {
-            attribute
-                .arguments
-                .get(&Key::Int(position))
-                .or_else(|| attribute.arguments.get(&Key::from(name)))
-                .cloned()
-                .unwrap_or(Value::Null)
-        };
-        let text = |v: Value| match v {
-            Value::Null => None,
-            v => v.to_php_string().map(|s| s.to_string_lossy().into_owned()),
-        };
-        let attributes = match argument(3, "attributes") {
-            Value::Null => PhpArray::new(),
-            Value::Array(a) => a,
-            object => PhpArray::list([object]),
-        };
-        Self {
-            key: text(argument(0, "key")),
-            type_: text(argument(1, "type")),
-            nullable: argument(2, "nullable").is_truthy(),
-            attributes,
-        }
-    }
 }

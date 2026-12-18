@@ -120,6 +120,7 @@ mod resolve_tagged_iterator_argument_pass_test;
 mod rewindable_generator_test;
 mod service_locator_tag_pass_test;
 mod service_locator_test;
+mod service_subscriber_trait_test;
 mod services_resetter_test;
 mod static_env_var_loader_test;
 mod tag_decorator_pass_test;

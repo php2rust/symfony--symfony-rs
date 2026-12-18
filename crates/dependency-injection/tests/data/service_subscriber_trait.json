@@ -1,0 +1,9 @@
+{
+    "parent": "a:1:{s:18:\"TraitParent::first\";s:8:\"stdClass\";}",
+    "child": "a:5:{s:18:\"TraitParent::first\";s:8:\"stdClass\";s:20:\"TraitChild::optional\";s:18:\"?DateTimeInterface\";s:10:\"custom_key\";s:9:\"Some\\Type\";i:0;O:53:\"Symfony\\Contracts\\Service\\Attribute\\SubscribedService\":4:{s:10:\"attributes\";a:1:{i:0;O:54:\"Symfony\\Component\\DependencyInjection\\Attribute\\Target\":1:{s:4:\"name\";s:9:\"githubApi\";}}s:3:\"key\";s:25:\"TraitChild::withAttribute\";s:4:\"type\";s:8:\"stdClass\";s:8:\"nullable\";b:0;}s:17:\"TraitChild::union\";s:32:\"?stdClass|DateTimeInterface|null\";}",
+    "static_method": "Cannot use \"Symfony\\Contracts\\Service\\Attribute\\SubscribedService\" on method \"StaticMethodSubscriber::method()\" (can only be used on non-static, non-abstract methods with no parameters).",
+    "no_return_type": "Cannot use \"Symfony\\Contracts\\Service\\Attribute\\SubscribedService\" on methods without a return type in \"method::NoReturnTypeSubscriber()\".",
+    "deprecations": [
+        "Since symfony/contracts v3.5: \"Symfony\\Contracts\\Service\\ServiceSubscriberTrait\" is deprecated, use \"ServiceMethodsSubscriberTrait\" instead."
+    ]
+}

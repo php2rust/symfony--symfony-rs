@@ -6082,6 +6082,7 @@ dependencies = [
  "symfony-dotenv",
  "symfony-expression-language",
  "symfony-finder",
+ "symfony-service-contracts",
  "symfony-yaml",
 ]
 
@@ -7921,6 +7922,16 @@ dependencies = [
  "symfony-var-dumper",
  "symfony-yaml",
  "twox-hash",
+]
+
+[[package]]
+name = "symfony-service-contracts"
+version = "0.1.0"
+dependencies = [
+ "php2rust-value",
+ "psr-container",
+ "rstest",
+ "serde_json",
 ]
 
 [[package]]
