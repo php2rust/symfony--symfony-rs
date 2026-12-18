@@ -154,17 +154,17 @@ Tests/Ansi/TextWrapperTest.php	TextWrapperTest::testWrapBasic	ported	crates/tui/
 Tests/Ansi/TextWrapperTest.php	TextWrapperTest::testWrapVeryLongWord	ported	crates/tui/tests/ansi/text_wrapper_test.rs::testWrapVeryLongWord
 Tests/Ansi/TextWrapperTest.php	TextWrapperTest::testWrapWhitespaceOnlyLineWithTrailingAnsiCodeRespectsWidth	ported	crates/tui/tests/ansi/text_wrapper_test.rs::testWrapWhitespaceOnlyLineWithTrailingAnsiCodeRespectsWidth
 Tests/Ansi/TextWrapperTest.php	TextWrapperTest::testWrapWithAnsiCodes	ported	crates/tui/tests/ansi/text_wrapper_test.rs::testWrapWithAnsiCodes
-Tests/Event/ChangeEventTest.php	ChangeEventTest::testIsBlank	pending	
-Tests/Event/SubmitEventTest.php	SubmitEventTest::testIsBlank	pending	
+Tests/Event/ChangeEventTest.php	ChangeEventTest::testIsBlank	ported	crates/tui/tests/event/change_event_test.rs::testIsBlank
+Tests/Event/SubmitEventTest.php	SubmitEventTest::testIsBlank	ported	crates/tui/tests/event/submit_event_test.rs::testIsBlank
 Tests/Event/TickEventTest.php	TickEventTest::testDeltaTimeCanBeProvided	ported	crates/tui/tests/event/tick_event_test.rs::testDeltaTimeCanBeProvided
 Tests/Event/TickEventTest.php	TickEventTest::testDeltaTimeDefaultsToZero	ported	crates/tui/tests/event/tick_event_test.rs::testDeltaTimeDefaultsToZero
 Tests/Event/TickEventTest.php	TickEventTest::testHasNoBusyHintByDefault	ported	crates/tui/tests/event/tick_event_test.rs::testHasNoBusyHintByDefault
 Tests/Event/TickEventTest.php	TickEventTest::testSetBusyFalseMarksIdle	ported	crates/tui/tests/event/tick_event_test.rs::testSetBusyFalseMarksIdle
 Tests/Event/TickEventTest.php	TickEventTest::testSetBusyTrueMarksBusy	ported	crates/tui/tests/event/tick_event_test.rs::testSetBusyTrueMarksBusy
-Tests/Focus/FocusManagerTest.php	FocusManagerTest::testCustomFocusKeybindings	pending	
-Tests/Focus/FocusManagerTest.php	FocusManagerTest::testFocusChangedEventProvidesPreviousWidget	pending	
-Tests/Focus/FocusManagerTest.php	FocusManagerTest::testFocusNavigation	pending	
-Tests/Focus/FocusManagerTest.php	FocusManagerTest::testHandleInputMovesFocus	pending	
+Tests/Focus/FocusManagerTest.php	FocusManagerTest::testCustomFocusKeybindings	ported	crates/tui/tests/focus/focus_manager_test.rs::testCustomFocusKeybindings
+Tests/Focus/FocusManagerTest.php	FocusManagerTest::testFocusChangedEventProvidesPreviousWidget	ported	crates/tui/tests/focus/focus_manager_test.rs::testFocusChangedEventProvidesPreviousWidget
+Tests/Focus/FocusManagerTest.php	FocusManagerTest::testFocusNavigation	ported	crates/tui/tests/focus/focus_manager_test.rs::testFocusNavigation
+Tests/Focus/FocusManagerTest.php	FocusManagerTest::testHandleInputMovesFocus	ported	crates/tui/tests/focus/focus_manager_test.rs::testHandleInputMovesFocus
 Tests/Input/KeyParserTest.php	KeyParserTest::testAltBackspaceVariants	ported	crates/tui/tests/input/key_parser_test.rs::testAltBackspaceVariants
 Tests/Input/KeyParserTest.php	KeyParserTest::testAltShiftLetterIsEscFollowedByTheUppercaseLetterWithoutTheKittyProtocol	ported	crates/tui/tests/input/key_parser_test.rs::testAltShiftLetterIsEscFollowedByTheUppercaseLetterWithoutTheKittyProtocol
 Tests/Input/KeyParserTest.php	KeyParserTest::testCsiFunctionKey	ported	crates/tui/tests/input/key_parser_test.rs::testCsiFunctionKey
@@ -241,8 +241,8 @@ Tests/Input/StdinBufferTest.php	StdinBufferTest::testUnterminatedPasteAbortsAtCa
 Tests/Input/StdinBufferTest.php	StdinBufferTest::testUnterminatedPasteAbortsAtCapWhenEveryWriteEndsWithAPartialEndMarker	ported	crates/tui/tests/input/stdin_buffer_test.rs::testUnterminatedPasteAbortsAtCapWhenEveryWriteEndsWithAPartialEndMarker
 Tests/Input/StdinBufferTest.php	StdinBufferTest::testUtf8CharacterSplitAcrossReadsIsNotReadAsHighByteMeta	ported	crates/tui/tests/input/stdin_buffer_test.rs::testUtf8CharacterSplitAcrossReadsIsNotReadAsHighByteMeta
 Tests/Input/StdinBufferTest.php	StdinBufferTest::testUtf8MultiByte	ported	crates/tui/tests/input/stdin_buffer_test.rs::testUtf8MultiByte
-Tests/KeySequenceParserTest.php	KeySequenceParserTest::testGetKeyMap	pending	
-Tests/KeySequenceParserTest.php	KeySequenceParserTest::testParseKeys	pending	
+Tests/KeySequenceParserTest.php	KeySequenceParserTest::testGetKeyMap	ported	crates/tui/tests/key_sequence_parser_test.rs::testGetKeyMap
+Tests/KeySequenceParserTest.php	KeySequenceParserTest::testParseKeys	ported	crates/tui/tests/key_sequence_parser_test.rs::testParseKeys
 Tests/Loop/AdaptativeTickerTest.php	AdaptativeTickerTest::testATickerDroppedWithoutStoppingLeavesNothingHeld	ported	crates/tui/tests/loop/adaptative_ticker_test.rs::testATickerDroppedWithoutStoppingLeavesNothingHeld
 Tests/Loop/AdaptativeTickerTest.php	AdaptativeTickerTest::testRefreshDisablesPollingWhenExplicitlyIdleWithoutOtherWork	ported	crates/tui/tests/loop/adaptative_ticker_test.rs::testRefreshDisablesPollingWhenExplicitlyIdleWithoutOtherWork
 Tests/Loop/AdaptativeTickerTest.php	AdaptativeTickerTest::testRefreshSchedulesIdlePollingWhenTickStateIsUnknown	ported	crates/tui/tests/loop/adaptative_ticker_test.rs::testRefreshSchedulesIdlePollingWhenTickStateIsUnknown
@@ -547,7 +547,7 @@ Tests/Style/StyleSheetTest.php	StyleSheetTest::testBreakpointDoesNotOverrideInst
 Tests/Style/StyleSheetTest.php	StyleSheetTest::testBreakpointMergeWithOtherStylesheet	ported	crates/tui/tests/style/style_sheet_test.rs::testBreakpointMergeWithOtherStylesheet
 Tests/Style/StyleSheetTest.php	StyleSheetTest::testBreakpointMergesWithBaseRules	ported	crates/tui/tests/style/style_sheet_test.rs::testBreakpointMergesWithBaseRules
 Tests/Style/StyleSheetTest.php	StyleSheetTest::testBreakpointWithFqcnSelector	ported	crates/tui/tests/style/style_sheet_test.rs::testBreakpointWithFqcnSelector
-Tests/Style/StyleSheetTest.php	StyleSheetTest::testBreakpointWithStateSelector	pending	
+Tests/Style/StyleSheetTest.php	StyleSheetTest::testBreakpointWithStateSelector	ported	crates/tui/tests/style/style_sheet_test.rs::testBreakpointWithStateSelector
 Tests/Style/StyleSheetTest.php	StyleSheetTest::testBreakpointWithUniversalSelector	ported	crates/tui/tests/style/style_sheet_test.rs::testBreakpointWithUniversalSelector
 Tests/Style/StyleSheetTest.php	StyleSheetTest::testFontFromClassSelector	ported	crates/tui/tests/style/style_sheet_test.rs::testFontFromClassSelector
 Tests/Style/StyleSheetTest.php	StyleSheetTest::testGetRulesReturnsAllRulesAfterMerge	ported	crates/tui/tests/style/style_sheet_test.rs::testGetRulesReturnsAllRulesAfterMerge
@@ -569,17 +569,17 @@ Tests/Style/StyleSheetTest.php	StyleSheetTest::testMergePaddingInheritance	porte
 Tests/Style/StyleSheetTest.php	StyleSheetTest::testMergePreservesNonOverlappingSelectors	ported	crates/tui/tests/style/style_sheet_test.rs::testMergePreservesNonOverlappingSelectors
 Tests/Style/StyleSheetTest.php	StyleSheetTest::testMergeSheetsNewRulesAdded	ported	crates/tui/tests/style/style_sheet_test.rs::testMergeSheetsNewRulesAdded
 Tests/Style/StyleSheetTest.php	StyleSheetTest::testMergeSheetsRulesOverride	ported	crates/tui/tests/style/style_sheet_test.rs::testMergeSheetsRulesOverride
-Tests/Style/StyleSheetTest.php	StyleSheetTest::testMergeStateSelectors	pending	
+Tests/Style/StyleSheetTest.php	StyleSheetTest::testMergeStateSelectors	ported	crates/tui/tests/style/style_sheet_test.rs::testMergeStateSelectors
 Tests/Style/StyleSheetTest.php	StyleSheetTest::testMergeWithInstanceStyle	ported	crates/tui/tests/style/style_sheet_test.rs::testMergeWithInstanceStyle
 Tests/Style/StyleSheetTest.php	StyleSheetTest::testMultipleBreakpointsAscendingOrder	ported	crates/tui/tests/style/style_sheet_test.rs::testMultipleBreakpointsAscendingOrder
-Tests/Style/StyleSheetTest.php	StyleSheetTest::testResolveElementByCssClass	pending	
+Tests/Style/StyleSheetTest.php	StyleSheetTest::testResolveElementByCssClass	ported	crates/tui/tests/style/style_sheet_test.rs::testResolveElementByCssClass
 Tests/Style/StyleSheetTest.php	StyleSheetTest::testResolveElementByFqcn	ported	crates/tui/tests/style/style_sheet_test.rs::testResolveElementByFqcn
-Tests/Style/StyleSheetTest.php	StyleSheetTest::testResolveElementCascadeOrder	pending	
-Tests/Style/StyleSheetTest.php	StyleSheetTest::testResolveElementClassWithStateFlag	pending	
+Tests/Style/StyleSheetTest.php	StyleSheetTest::testResolveElementCascadeOrder	ported	crates/tui/tests/style/style_sheet_test.rs::testResolveElementCascadeOrder
+Tests/Style/StyleSheetTest.php	StyleSheetTest::testResolveElementClassWithStateFlag	ported	crates/tui/tests/style/style_sheet_test.rs::testResolveElementClassWithStateFlag
 Tests/Style/StyleSheetTest.php	StyleSheetTest::testResolveElementDoesNotAffectWidgetResolve	ported	crates/tui/tests/style/style_sheet_test.rs::testResolveElementDoesNotAffectWidgetResolve
-Tests/Style/StyleSheetTest.php	StyleSheetTest::testResolveElementFqcnAndClassMerge	pending	
+Tests/Style/StyleSheetTest.php	StyleSheetTest::testResolveElementFqcnAndClassMerge	ported	crates/tui/tests/style/style_sheet_test.rs::testResolveElementFqcnAndClassMerge
 Tests/Style/StyleSheetTest.php	StyleSheetTest::testResolveElementReturnsEmptyForNoRules	ported	crates/tui/tests/style/style_sheet_test.rs::testResolveElementReturnsEmptyForNoRules
-Tests/Style/StyleSheetTest.php	StyleSheetTest::testResolveElementWithStateFlag	pending	
+Tests/Style/StyleSheetTest.php	StyleSheetTest::testResolveElementWithStateFlag	ported	crates/tui/tests/style/style_sheet_test.rs::testResolveElementWithStateFlag
 Tests/Style/StyleSheetTest.php	StyleSheetTest::testResolveWithClassSelector	ported	crates/tui/tests/style/style_sheet_test.rs::testResolveWithClassSelector
 Tests/Style/StyleSheetTest.php	StyleSheetTest::testResolveWithFqcnSelector	ported	crates/tui/tests/style/style_sheet_test.rs::testResolveWithFqcnSelector
 Tests/Style/StyleSheetTest.php	StyleSheetTest::testResolveWithNoRules	ported	crates/tui/tests/style/style_sheet_test.rs::testResolveWithNoRules
@@ -650,13 +650,13 @@ Tests/Style/TailwindStylesheetTest.php	TailwindStylesheetTest::testPaddingIndivi
 Tests/Style/TailwindStylesheetTest.php	TailwindStylesheetTest::testPaddingLastWins	ported	crates/tui/tests/style/tailwind_stylesheet_test.rs::testPaddingLastWins
 Tests/Style/TailwindStylesheetTest.php	TailwindStylesheetTest::testPaddingPartialOverride	ported	crates/tui/tests/style/tailwind_stylesheet_test.rs::testPaddingPartialOverride
 Tests/Style/TailwindStylesheetTest.php	TailwindStylesheetTest::testRegularClassRulesStillWork	ported	crates/tui/tests/style/tailwind_stylesheet_test.rs::testRegularClassRulesStillWork
-Tests/Style/TailwindStylesheetTest.php	TailwindStylesheetTest::testRegularStateSelectorsStillWork	pending	
-Tests/Style/TailwindStylesheetTest.php	TailwindStylesheetTest::testRendererMergesDefaultsUnderneathUtilities	pending	
+Tests/Style/TailwindStylesheetTest.php	TailwindStylesheetTest::testRegularStateSelectorsStillWork	ported	crates/tui/tests/style/tailwind_stylesheet_test.rs::testRegularStateSelectorsStillWork
+Tests/Style/TailwindStylesheetTest.php	TailwindStylesheetTest::testRendererMergesDefaultsUnderneathUtilities	ported	crates/tui/tests/style/tailwind_stylesheet_test.rs::testRendererMergesDefaultsUnderneathUtilities
 Tests/Style/TailwindStylesheetTest.php	TailwindStylesheetTest::testRendererResolvesUtilityClassesThroughStylesheet	ported	crates/tui/tests/style/tailwind_stylesheet_test.rs::testRendererResolvesUtilityClassesThroughStylesheet
-Tests/Style/TailwindStylesheetTest.php	TailwindStylesheetTest::testResolveElementDoesNotMatchUtilityClassNames	pending	
-Tests/Style/TailwindStylesheetTest.php	TailwindStylesheetTest::testResolveElementMatchesCssClassesNotUtilityClasses	pending	
-Tests/Style/TailwindStylesheetTest.php	TailwindStylesheetTest::testResolveElementWithStateDoesNotMatchUtilityClassNames	pending	
-Tests/Style/TailwindStylesheetTest.php	TailwindStylesheetTest::testResolveElementWithUtilityAndCssClassCombination	pending	
+Tests/Style/TailwindStylesheetTest.php	TailwindStylesheetTest::testResolveElementDoesNotMatchUtilityClassNames	ported	crates/tui/tests/style/tailwind_stylesheet_test.rs::testResolveElementDoesNotMatchUtilityClassNames
+Tests/Style/TailwindStylesheetTest.php	TailwindStylesheetTest::testResolveElementMatchesCssClassesNotUtilityClasses	ported	crates/tui/tests/style/tailwind_stylesheet_test.rs::testResolveElementMatchesCssClassesNotUtilityClasses
+Tests/Style/TailwindStylesheetTest.php	TailwindStylesheetTest::testResolveElementWithStateDoesNotMatchUtilityClassNames	ported	crates/tui/tests/style/tailwind_stylesheet_test.rs::testResolveElementWithStateDoesNotMatchUtilityClassNames
+Tests/Style/TailwindStylesheetTest.php	TailwindStylesheetTest::testResolveElementWithUtilityAndCssClassCombination	ported	crates/tui/tests/style/tailwind_stylesheet_test.rs::testResolveElementWithUtilityAndCssClassCombination
 Tests/Style/TailwindStylesheetTest.php	TailwindStylesheetTest::testShade500IsTailwindBaseColor	ported	crates/tui/tests/style/tailwind_stylesheet_test.rs::testShade500IsTailwindBaseColor
 Tests/Style/TailwindStylesheetTest.php	TailwindStylesheetTest::testShade50IsVeryLight	ported	crates/tui/tests/style/tailwind_stylesheet_test.rs::testShade50IsVeryLight
 Tests/Style/TailwindStylesheetTest.php	TailwindStylesheetTest::testShade950IsVeryDark	ported	crates/tui/tests/style/tailwind_stylesheet_test.rs::testShade950IsVeryDark
@@ -673,7 +673,7 @@ Tests/Style/TailwindStylesheetTest.php	TailwindStylesheetTest::testUtilityCoexis
 Tests/Style/TailwindStylesheetTest.php	TailwindStylesheetTest::testUtilityOverridesBreakpoints	ported	crates/tui/tests/style/tailwind_stylesheet_test.rs::testUtilityOverridesBreakpoints
 Tests/Style/TailwindStylesheetTest.php	TailwindStylesheetTest::testUtilityOverridesFqcnRules	ported	crates/tui/tests/style/tailwind_stylesheet_test.rs::testUtilityOverridesFqcnRules
 Tests/Style/TailwindStylesheetTest.php	TailwindStylesheetTest::testUtilityOverridesRegularClassRules	ported	crates/tui/tests/style/tailwind_stylesheet_test.rs::testUtilityOverridesRegularClassRules
-Tests/Style/TailwindStylesheetTest.php	TailwindStylesheetTest::testUtilityOverridesStateSelectors	pending	
+Tests/Style/TailwindStylesheetTest.php	TailwindStylesheetTest::testUtilityOverridesStateSelectors	ported	crates/tui/tests/style/tailwind_stylesheet_test.rs::testUtilityOverridesStateSelectors
 Tests/Style/TailwindStylesheetTest.php	TailwindStylesheetTest::testUtilityOverridesUniversalRule	ported	crates/tui/tests/style/tailwind_stylesheet_test.rs::testUtilityOverridesUniversalRule
 Tests/Terminal/BellTest.php	BellTest::testBellOnTeeTerminalWritesToBothTerminals	ported	crates/tui/tests/terminal/bell_test.rs::testBellOnTeeTerminalWritesToBothTerminals
 Tests/Terminal/BellTest.php	BellTest::testBellWritesBelCharacter	ported	crates/tui/tests/terminal/bell_test.rs::testBellWritesBelCharacter
@@ -766,9 +766,9 @@ Tests/TuiTest.php	TuiTest::testFocus	ported	crates/tui/tests/tui_test.rs::testFo
 Tests/TuiTest.php	TuiTest::testGetById	ported	crates/tui/tests/tui_test.rs::testGetById
 Tests/TuiTest.php	TuiTest::testGetByIdFindsNestedWidget	ported	crates/tui/tests/tui_test.rs::testGetByIdFindsNestedWidget
 Tests/TuiTest.php	TuiTest::testGetByIdThrowsWhenNotFound	ported	crates/tui/tests/tui_test.rs::testGetByIdThrowsWhenNotFound
-Tests/TuiTest.php	TuiTest::testInputEventCanConsumeGlobalInputBeforeFocusedWidget	pending	
-Tests/TuiTest.php	TuiTest::testInputEventCanConsumeKittyCtrlCSequence	pending	
-Tests/TuiTest.php	TuiTest::testInputEventCanPassThroughToFocusedWidget	pending	
+Tests/TuiTest.php	TuiTest::testInputEventCanConsumeGlobalInputBeforeFocusedWidget	ported	crates/tui/tests/tui_test.rs::testInputEventCanConsumeGlobalInputBeforeFocusedWidget
+Tests/TuiTest.php	TuiTest::testInputEventCanConsumeKittyCtrlCSequence	ported	crates/tui/tests/tui_test.rs::testInputEventCanConsumeKittyCtrlCSequence
+Tests/TuiTest.php	TuiTest::testInputEventCanPassThroughToFocusedWidget	ported	crates/tui/tests/tui_test.rs::testInputEventCanPassThroughToFocusedWidget
 Tests/TuiTest.php	TuiTest::testKeepsRunningOnceStdinIsGone	pending	
 Tests/TuiTest.php	TuiTest::testMultipleComponents	ported	crates/tui/tests/tui_test.rs::testMultipleComponents
 Tests/TuiTest.php	TuiTest::testNothingIsDrawnOnceStopped	ported	crates/tui/tests/tui_test.rs::testNothingIsDrawnOnceStopped
@@ -782,11 +782,11 @@ Tests/TuiTest.php	TuiTest::testOnWorksWithInvokableObject	pending
 Tests/TuiTest.php	TuiTest::testRenderAllLinesRespectWidth	ported	crates/tui/tests/tui_test.rs::testRenderAllLinesRespectWidth
 Tests/TuiTest.php	TuiTest::testRequestRenderForce	ported	crates/tui/tests/tui_test.rs::testRequestRenderForce
 Tests/TuiTest.php	TuiTest::testResizeRepaintsTheWholeScreenUnlessOnlyTheHeightChangedInTermux	pending	
-Tests/TuiTest.php	TuiTest::testRootAutoFocusesFirstFocusable	pending	
+Tests/TuiTest.php	TuiTest::testRootAutoFocusesFirstFocusable	ported	crates/tui/tests/tui_test.rs::testRootAutoFocusesFirstFocusable
 Tests/TuiTest.php	TuiTest::testSameSizeResizeRepaintsTheFullScreen	ported	crates/tui/tests/tui_test.rs::testSameSizeResizeRepaintsTheFullScreen
 Tests/TuiTest.php	TuiTest::testScheduledCallbacksRunAgainWhenAStoppedTuiStartsAgain	ported	crates/tui/tests/tui_test.rs::testScheduledCallbacksRunAgainWhenAStoppedTuiStartsAgain
-Tests/TuiTest.php	TuiTest::testSimulateInput	pending	
-Tests/TuiTest.php	TuiTest::testSimulateInputAfterStop	pending	
+Tests/TuiTest.php	TuiTest::testSimulateInput	ported	crates/tui/tests/tui_test.rs::testSimulateInput
+Tests/TuiTest.php	TuiTest::testSimulateInputAfterStop	ported	crates/tui/tests/tui_test.rs::testSimulateInputAfterStop
 Tests/TuiTest.php	TuiTest::testSimulateResize	ported	crates/tui/tests/tui_test.rs::testSimulateResize
 Tests/TuiTest.php	TuiTest::testSimulateResizeTriggersRender	ported	crates/tui/tests/tui_test.rs::testSimulateResizeTriggersRender
 Tests/TuiTest.php	TuiTest::testStartAfterStopDrawsTheFrameBelowTheOutputPrintedInBetween	ported	crates/tui/tests/tui_test.rs::testStartAfterStopDrawsTheFrameBelowTheOutputPrintedInBetween
@@ -795,32 +795,32 @@ Tests/TuiTest.php	TuiTest::testStartStillClearsTheScreenWhenAForcedRenderWasPend
 Tests/TuiTest.php	TuiTest::testStartWithAnotherSizeDoesNotClearTheScreen	ported	crates/tui/tests/tui_test.rs::testStartWithAnotherSizeDoesNotClearTheScreen
 Tests/TuiTest.php	TuiTest::testStopFromInputEventListenerDoesNotCrash	ported	crates/tui/tests/tui_test.rs::testStopFromInputEventListenerDoesNotCrash
 Tests/TuiTest.php	TuiTest::testStopLeavesCursorOnTheLineBelowTheFrame	ported	crates/tui/tests/tui_test.rs::testStopLeavesCursorOnTheLineBelowTheFrame
-Tests/TuiTest.php	TuiTest::testStopLeavesCursorOnTheLineBelowTheFrameWhenARepaintIsPending	pending	
-Tests/TuiTest.php	TuiTest::testStopRightAfterARestartDoesNotMoveTheCursor	pending	
+Tests/TuiTest.php	TuiTest::testStopLeavesCursorOnTheLineBelowTheFrameWhenARepaintIsPending	ported	crates/tui/tests/tui_test.rs::testStopLeavesCursorOnTheLineBelowTheFrameWhenARepaintIsPending
+Tests/TuiTest.php	TuiTest::testStopRightAfterARestartDoesNotMoveTheCursor	ported	crates/tui/tests/tui_test.rs::testStopRightAfterARestartDoesNotMoveTheCursor
 Tests/TuiTest.php	TuiTest::testTickInvalidationQueuesRenderWithoutExplicitRequest	ported	crates/tui/tests/tui_test.rs::testTickInvalidationQueuesRenderWithoutExplicitRequest
 Tests/TuiTest.php	TuiTest::testWidgetsAreNotRenderedOnceStopped	ported	crates/tui/tests/tui_test.rs::testWidgetsAreNotRenderedOnceStopped
-Tests/Widget/BracketedPasteTraitTest.php	BracketedPasteTraitTest::testBufferingClearsDataWhileInPaste	pending	
-Tests/Widget/BracketedPasteTraitTest.php	BracketedPasteTraitTest::testConsecutivePastes	pending	
-Tests/Widget/BracketedPasteTraitTest.php	BracketedPasteTraitTest::testDataAfterEndMarkerIsPreserved	pending	
-Tests/Widget/BracketedPasteTraitTest.php	BracketedPasteTraitTest::testDataBeforeStartMarkerIsPreserved	pending	
-Tests/Widget/BracketedPasteTraitTest.php	BracketedPasteTraitTest::testDataBeforeStartMarkerWithoutEndIsPreservedAsPrefix	pending	
-Tests/Widget/BracketedPasteTraitTest.php	BracketedPasteTraitTest::testEmptyPaste	pending	
-Tests/Widget/BracketedPasteTraitTest.php	BracketedPasteTraitTest::testMultiChunkPaste	pending	
-Tests/Widget/BracketedPasteTraitTest.php	BracketedPasteTraitTest::testNoPasteMarkers	pending	
-Tests/Widget/BracketedPasteTraitTest.php	BracketedPasteTraitTest::testOverflowedPasteEndMarkerCanBeSplitAcrossChunks	pending	
-Tests/Widget/BracketedPasteTraitTest.php	BracketedPasteTraitTest::testPartialPasteEndMarkerIsKeptAsContent	pending	
-Tests/Widget/BracketedPasteTraitTest.php	BracketedPasteTraitTest::testPasteWithNewlines	pending	
-Tests/Widget/BracketedPasteTraitTest.php	BracketedPasteTraitTest::testSingleChunkPaste	pending	
-Tests/Widget/BracketedPasteTraitTest.php	BracketedPasteTraitTest::testUnterminatedPasteAbortsAtCap	pending	
-Tests/Widget/CancellableLoaderWidgetTest.php	CancellableLoaderWidgetTest::testCancelViaCtrlC	pending	
-Tests/Widget/CancellableLoaderWidgetTest.php	CancellableLoaderWidgetTest::testCancelViaEscapeKey	pending	
-Tests/Widget/CancellableLoaderWidgetTest.php	CancellableLoaderWidgetTest::testCancelWithoutListener	pending	
-Tests/Widget/CancellableLoaderWidgetTest.php	CancellableLoaderWidgetTest::testListenersRemovedOnDetach	pending	
-Tests/Widget/CancellableLoaderWidgetTest.php	CancellableLoaderWidgetTest::testMultipleCancellationsCallListenerEachTime	pending	
-Tests/Widget/CancellableLoaderWidgetTest.php	CancellableLoaderWidgetTest::testMultipleListenersAllCalled	pending	
-Tests/Widget/CancellableLoaderWidgetTest.php	CancellableLoaderWidgetTest::testNonCancelInputDoesNotCancel	pending	
-Tests/Widget/CancellableLoaderWidgetTest.php	CancellableLoaderWidgetTest::testReset	pending	
-Tests/Widget/CancellableLoaderWidgetTest.php	CancellableLoaderWidgetTest::testStartResetsCancelledState	pending	
+Tests/Widget/BracketedPasteTraitTest.php	BracketedPasteTraitTest::testBufferingClearsDataWhileInPaste	ported	crates/tui/tests/widget/bracketed_paste_trait_test.rs::testBufferingClearsDataWhileInPaste
+Tests/Widget/BracketedPasteTraitTest.php	BracketedPasteTraitTest::testConsecutivePastes	ported	crates/tui/tests/widget/bracketed_paste_trait_test.rs::testConsecutivePastes
+Tests/Widget/BracketedPasteTraitTest.php	BracketedPasteTraitTest::testDataAfterEndMarkerIsPreserved	ported	crates/tui/tests/widget/bracketed_paste_trait_test.rs::testDataAfterEndMarkerIsPreserved
+Tests/Widget/BracketedPasteTraitTest.php	BracketedPasteTraitTest::testDataBeforeStartMarkerIsPreserved	ported	crates/tui/tests/widget/bracketed_paste_trait_test.rs::testDataBeforeStartMarkerIsPreserved
+Tests/Widget/BracketedPasteTraitTest.php	BracketedPasteTraitTest::testDataBeforeStartMarkerWithoutEndIsPreservedAsPrefix	ported	crates/tui/tests/widget/bracketed_paste_trait_test.rs::testDataBeforeStartMarkerWithoutEndIsPreservedAsPrefix
+Tests/Widget/BracketedPasteTraitTest.php	BracketedPasteTraitTest::testEmptyPaste	ported	crates/tui/tests/widget/bracketed_paste_trait_test.rs::testEmptyPaste
+Tests/Widget/BracketedPasteTraitTest.php	BracketedPasteTraitTest::testMultiChunkPaste	ported	crates/tui/tests/widget/bracketed_paste_trait_test.rs::testMultiChunkPaste
+Tests/Widget/BracketedPasteTraitTest.php	BracketedPasteTraitTest::testNoPasteMarkers	ported	crates/tui/tests/widget/bracketed_paste_trait_test.rs::testNoPasteMarkers
+Tests/Widget/BracketedPasteTraitTest.php	BracketedPasteTraitTest::testOverflowedPasteEndMarkerCanBeSplitAcrossChunks	ported	crates/tui/tests/widget/bracketed_paste_trait_test.rs::testOverflowedPasteEndMarkerCanBeSplitAcrossChunks
+Tests/Widget/BracketedPasteTraitTest.php	BracketedPasteTraitTest::testPartialPasteEndMarkerIsKeptAsContent	ported	crates/tui/tests/widget/bracketed_paste_trait_test.rs::testPartialPasteEndMarkerIsKeptAsContent
+Tests/Widget/BracketedPasteTraitTest.php	BracketedPasteTraitTest::testPasteWithNewlines	ported	crates/tui/tests/widget/bracketed_paste_trait_test.rs::testPasteWithNewlines
+Tests/Widget/BracketedPasteTraitTest.php	BracketedPasteTraitTest::testSingleChunkPaste	ported	crates/tui/tests/widget/bracketed_paste_trait_test.rs::testSingleChunkPaste
+Tests/Widget/BracketedPasteTraitTest.php	BracketedPasteTraitTest::testUnterminatedPasteAbortsAtCap	ported	crates/tui/tests/widget/bracketed_paste_trait_test.rs::testUnterminatedPasteAbortsAtCap
+Tests/Widget/CancellableLoaderWidgetTest.php	CancellableLoaderWidgetTest::testCancelViaCtrlC	ported	crates/tui/tests/widget/cancellable_loader_widget_test.rs::testCancelViaCtrlC
+Tests/Widget/CancellableLoaderWidgetTest.php	CancellableLoaderWidgetTest::testCancelViaEscapeKey	ported	crates/tui/tests/widget/cancellable_loader_widget_test.rs::testCancelViaEscapeKey
+Tests/Widget/CancellableLoaderWidgetTest.php	CancellableLoaderWidgetTest::testCancelWithoutListener	ported	crates/tui/tests/widget/cancellable_loader_widget_test.rs::testCancelWithoutListener
+Tests/Widget/CancellableLoaderWidgetTest.php	CancellableLoaderWidgetTest::testListenersRemovedOnDetach	ported	crates/tui/tests/widget/cancellable_loader_widget_test.rs::testListenersRemovedOnDetach
+Tests/Widget/CancellableLoaderWidgetTest.php	CancellableLoaderWidgetTest::testMultipleCancellationsCallListenerEachTime	ported	crates/tui/tests/widget/cancellable_loader_widget_test.rs::testMultipleCancellationsCallListenerEachTime
+Tests/Widget/CancellableLoaderWidgetTest.php	CancellableLoaderWidgetTest::testMultipleListenersAllCalled	ported	crates/tui/tests/widget/cancellable_loader_widget_test.rs::testMultipleListenersAllCalled
+Tests/Widget/CancellableLoaderWidgetTest.php	CancellableLoaderWidgetTest::testNonCancelInputDoesNotCancel	ported	crates/tui/tests/widget/cancellable_loader_widget_test.rs::testNonCancelInputDoesNotCancel
+Tests/Widget/CancellableLoaderWidgetTest.php	CancellableLoaderWidgetTest::testReset	ported	crates/tui/tests/widget/cancellable_loader_widget_test.rs::testReset
+Tests/Widget/CancellableLoaderWidgetTest.php	CancellableLoaderWidgetTest::testStartResetsCancelledState	ported	crates/tui/tests/widget/cancellable_loader_widget_test.rs::testStartResetsCancelledState
 Tests/Widget/ContainerTest.php	ContainerTest::testBeforeRenderIsCalledByRenderer	ported	crates/tui/tests/widget/container_test.rs::testBeforeRenderIsCalledByRenderer
 Tests/Widget/ContainerTest.php	ContainerTest::testBorderOuterStyleInheritsFromGrandparent	ported	crates/tui/tests/widget/container_test.rs::testBorderOuterStyleInheritsFromGrandparent
 Tests/Widget/ContainerTest.php	ContainerTest::testChildrenStylesAppliedByRenderer	ported	crates/tui/tests/widget/container_test.rs::testChildrenStylesAppliedByRenderer
@@ -1054,66 +1054,66 @@ Tests/Widget/FigletTest.php	FigletTest::testTailwindFontUtilityDoesNotSelectAFig
 Tests/Widget/FigletTest.php	FigletTest::testTruncatesWhenTooWide	ported	crates/tui/tests/widget/figlet_test.rs::testTruncatesWhenTooWide
 Tests/Widget/FigletTest.php	FigletTest::testUnknownFontThrows	ported	crates/tui/tests/widget/figlet_test.rs::testUnknownFontThrows
 Tests/Widget/FigletTest.php	FigletTest::testWithoutFontRendersNormalText	ported	crates/tui/tests/widget/figlet_test.rs::testWithoutFontRendersNormalText
-Tests/Widget/InputTest.php	InputTest::testBackspace	pending	
-Tests/Widget/InputTest.php	InputTest::testCursorMovement	pending	
-Tests/Widget/InputTest.php	InputTest::testDeleteToEnd	pending	
-Tests/Widget/InputTest.php	InputTest::testDeleteWordBackwardWithAltBackspace	pending	
-Tests/Widget/InputTest.php	InputTest::testDeleteWordBackwardWithCtrlW	pending	
-Tests/Widget/InputTest.php	InputTest::testEmptyInputChunkIsIgnored	pending	
-Tests/Widget/InputTest.php	InputTest::testFocusable	pending	
-Tests/Widget/InputTest.php	InputTest::testInvalidUtf8BytesAreIgnored	pending	
-Tests/Widget/InputTest.php	InputTest::testOnCancelCallback	pending	
-Tests/Widget/InputTest.php	InputTest::testOnChangeCallback	pending	
-Tests/Widget/InputTest.php	InputTest::testOnInputCallbackConsumesEvent	pending	
-Tests/Widget/InputTest.php	InputTest::testOnInputCallbackPassesThrough	pending	
-Tests/Widget/InputTest.php	InputTest::testOnSubmitCallback	pending	
-Tests/Widget/InputTest.php	InputTest::testPasteThatSanitizesToNothingIsIgnored	pending	
-Tests/Widget/InputTest.php	InputTest::testPastedCtrlLetterKeysAreDecodedBeforeBeingRemoved	pending	
-Tests/Widget/InputTest.php	InputTest::testPastedEscapeSequencesAreStripped	pending	
-Tests/Widget/InputTest.php	InputTest::testPastedNewlinesAndControlBytesAreRemoved	pending	
-Tests/Widget/InputTest.php	InputTest::testRenderDoesNotSplitEmojiAtCursor	pending	
-Tests/Widget/InputTest.php	InputTest::testRenderDoesNotSplitMultiByteCharacterAtCursor	pending	
-Tests/Widget/InputTest.php	InputTest::testRenderEmpty	pending	
-Tests/Widget/InputTest.php	InputTest::testRenderLineWidth	pending	
-Tests/Widget/InputTest.php	InputTest::testRenderScrollingWithCJKCharacters	pending	
-Tests/Widget/InputTest.php	InputTest::testRenderScrollingWithMixedWidthCharacters	pending	
-Tests/Widget/InputTest.php	InputTest::testRenderWithEmptyPrompt	pending	
-Tests/Widget/InputTest.php	InputTest::testRenderWithPrompt	pending	
-Tests/Widget/InputTest.php	InputTest::testRenderWithPromptWiderThanAvailableColumns	pending	
-Tests/Widget/InputTest.php	InputTest::testRenderWithPromptWiderThanAvailableColumnsEmptyPrompt	pending	
-Tests/Widget/InputTest.php	InputTest::testRenderWithValue	pending	
-Tests/Widget/InputTest.php	InputTest::testSetValueRemovesNewlines	pending	
-Tests/Widget/InputTest.php	InputTest::testTypeCharacter	pending	
-Tests/Widget/InputTest.php	InputTest::testTypeKeysInTheXtermFormat	pending	
-Tests/Widget/InputTest.php	InputTest::testTypeKittyKeypadKeys	pending	
-Tests/Widget/InputTest.php	InputTest::testUtf8BackspaceAfterSetValue	pending	
-Tests/Widget/InputTest.php	InputTest::testUtf8ControlCharactersIgnored	pending	
-Tests/Widget/InputTest.php	InputTest::testUtf8CursorMovementLeft	pending	
-Tests/Widget/InputTest.php	InputTest::testUtf8DeleteRange	pending	
-Tests/Widget/InputTest.php	InputTest::testUtf8Deletion	pending	
-Tests/Widget/InputTest.php	InputTest::testUtf8MultipleBackspaces	pending	
-Tests/Widget/InputTest.php	InputTest::testUtf8TypeMultibyte	pending	
-Tests/Widget/InputTest.php	InputTest::testUtf8WordMovement	pending	
-Tests/Widget/LoaderTest.php	LoaderTest::testAMessageWithLineBreaksStaysOnOneRow	pending	
-Tests/Widget/LoaderTest.php	LoaderTest::testAddSpinnerStyle	pending	
-Tests/Widget/LoaderTest.php	LoaderTest::testAddSpinnerStyleRequiresAtLeastTwo	pending	
-Tests/Widget/LoaderTest.php	LoaderTest::testAnimationResumesWhenAStoppedTuiStartsAgain	pending	
-Tests/Widget/LoaderTest.php	LoaderTest::testAttachSchedulesTickWhenRunning	pending	
-Tests/Widget/LoaderTest.php	LoaderTest::testConstructorStripsControlBytes	pending	
-Tests/Widget/LoaderTest.php	LoaderTest::testDefaultFinishedIndicatorRendersEmpty	pending	
-Tests/Widget/LoaderTest.php	LoaderTest::testDetachClearsScheduledTickId	pending	
-Tests/Widget/LoaderTest.php	LoaderTest::testFinishedIndicatorShownAfterStop	pending	
-Tests/Widget/LoaderTest.php	LoaderTest::testNotStartedLoaderDoesNotScheduleTickOnAttach	pending	
-Tests/Widget/LoaderTest.php	LoaderTest::testRenderIncludesBlankLine	pending	
-Tests/Widget/LoaderTest.php	LoaderTest::testRenderIncludesSpinnerAndMessage	pending	
-Tests/Widget/LoaderTest.php	LoaderTest::testSetIntervalMustBePositive	pending	
-Tests/Widget/LoaderTest.php	LoaderTest::testSetIntervalReschedulesTickWhenRunningAndAttached	pending	
-Tests/Widget/LoaderTest.php	LoaderTest::testSetMessageStripsControlBytes	pending	
-Tests/Widget/LoaderTest.php	LoaderTest::testSetSpinnerStyle	pending	
-Tests/Widget/LoaderTest.php	LoaderTest::testStartResetsFinishedState	pending	
-Tests/Widget/LoaderTest.php	LoaderTest::testSubElementStylesFromStylesheet	pending	
-Tests/Widget/LoaderTest.php	LoaderTest::testTickAdvancesWithElapsedDelta	pending	
-Tests/Widget/LoaderTest.php	LoaderTest::testUnknownSpinnerStyleThrows	pending	
+Tests/Widget/InputTest.php	InputTest::testBackspace	ported	crates/tui/tests/widget/input_test.rs::testBackspace
+Tests/Widget/InputTest.php	InputTest::testCursorMovement	ported	crates/tui/tests/widget/input_test.rs::testCursorMovement
+Tests/Widget/InputTest.php	InputTest::testDeleteToEnd	ported	crates/tui/tests/widget/input_test.rs::testDeleteToEnd
+Tests/Widget/InputTest.php	InputTest::testDeleteWordBackwardWithAltBackspace	ported	crates/tui/tests/widget/input_test.rs::testDeleteWordBackwardWithAltBackspace
+Tests/Widget/InputTest.php	InputTest::testDeleteWordBackwardWithCtrlW	ported	crates/tui/tests/widget/input_test.rs::testDeleteWordBackwardWithCtrlW
+Tests/Widget/InputTest.php	InputTest::testEmptyInputChunkIsIgnored	ported	crates/tui/tests/widget/input_test.rs::testEmptyInputChunkIsIgnored
+Tests/Widget/InputTest.php	InputTest::testFocusable	ported	crates/tui/tests/widget/input_test.rs::testFocusable
+Tests/Widget/InputTest.php	InputTest::testInvalidUtf8BytesAreIgnored	ported	crates/tui/tests/widget/input_test.rs::testInvalidUtf8BytesAreIgnored
+Tests/Widget/InputTest.php	InputTest::testOnCancelCallback	ported	crates/tui/tests/widget/input_test.rs::testOnCancelCallback
+Tests/Widget/InputTest.php	InputTest::testOnChangeCallback	ported	crates/tui/tests/widget/input_test.rs::testOnChangeCallback
+Tests/Widget/InputTest.php	InputTest::testOnInputCallbackConsumesEvent	ported	crates/tui/tests/widget/input_test.rs::testOnInputCallbackConsumesEvent
+Tests/Widget/InputTest.php	InputTest::testOnInputCallbackPassesThrough	ported	crates/tui/tests/widget/input_test.rs::testOnInputCallbackPassesThrough
+Tests/Widget/InputTest.php	InputTest::testOnSubmitCallback	ported	crates/tui/tests/widget/input_test.rs::testOnSubmitCallback
+Tests/Widget/InputTest.php	InputTest::testPasteThatSanitizesToNothingIsIgnored	ported	crates/tui/tests/widget/input_test.rs::testPasteThatSanitizesToNothingIsIgnored
+Tests/Widget/InputTest.php	InputTest::testPastedCtrlLetterKeysAreDecodedBeforeBeingRemoved	ported	crates/tui/tests/widget/input_test.rs::testPastedCtrlLetterKeysAreDecodedBeforeBeingRemoved
+Tests/Widget/InputTest.php	InputTest::testPastedEscapeSequencesAreStripped	ported	crates/tui/tests/widget/input_test.rs::testPastedEscapeSequencesAreStripped
+Tests/Widget/InputTest.php	InputTest::testPastedNewlinesAndControlBytesAreRemoved	ported	crates/tui/tests/widget/input_test.rs::testPastedNewlinesAndControlBytesAreRemoved
+Tests/Widget/InputTest.php	InputTest::testRenderDoesNotSplitEmojiAtCursor	ported	crates/tui/tests/widget/input_test.rs::testRenderDoesNotSplitEmojiAtCursor
+Tests/Widget/InputTest.php	InputTest::testRenderDoesNotSplitMultiByteCharacterAtCursor	ported	crates/tui/tests/widget/input_test.rs::testRenderDoesNotSplitMultiByteCharacterAtCursor
+Tests/Widget/InputTest.php	InputTest::testRenderEmpty	ported	crates/tui/tests/widget/input_test.rs::testRenderEmpty
+Tests/Widget/InputTest.php	InputTest::testRenderLineWidth	ported	crates/tui/tests/widget/input_test.rs::testRenderLineWidth
+Tests/Widget/InputTest.php	InputTest::testRenderScrollingWithCJKCharacters	ported	crates/tui/tests/widget/input_test.rs::testRenderScrollingWithCJKCharacters
+Tests/Widget/InputTest.php	InputTest::testRenderScrollingWithMixedWidthCharacters	ported	crates/tui/tests/widget/input_test.rs::testRenderScrollingWithMixedWidthCharacters
+Tests/Widget/InputTest.php	InputTest::testRenderWithEmptyPrompt	ported	crates/tui/tests/widget/input_test.rs::testRenderWithEmptyPrompt
+Tests/Widget/InputTest.php	InputTest::testRenderWithPrompt	ported	crates/tui/tests/widget/input_test.rs::testRenderWithPrompt
+Tests/Widget/InputTest.php	InputTest::testRenderWithPromptWiderThanAvailableColumns	ported	crates/tui/tests/widget/input_test.rs::testRenderWithPromptWiderThanAvailableColumns
+Tests/Widget/InputTest.php	InputTest::testRenderWithPromptWiderThanAvailableColumnsEmptyPrompt	ported	crates/tui/tests/widget/input_test.rs::testRenderWithPromptWiderThanAvailableColumnsEmptyPrompt
+Tests/Widget/InputTest.php	InputTest::testRenderWithValue	ported	crates/tui/tests/widget/input_test.rs::testRenderWithValue
+Tests/Widget/InputTest.php	InputTest::testSetValueRemovesNewlines	ported	crates/tui/tests/widget/input_test.rs::testSetValueRemovesNewlines
+Tests/Widget/InputTest.php	InputTest::testTypeCharacter	ported	crates/tui/tests/widget/input_test.rs::testTypeCharacter
+Tests/Widget/InputTest.php	InputTest::testTypeKeysInTheXtermFormat	ported	crates/tui/tests/widget/input_test.rs::testTypeKeysInTheXtermFormat
+Tests/Widget/InputTest.php	InputTest::testTypeKittyKeypadKeys	ported	crates/tui/tests/widget/input_test.rs::testTypeKittyKeypadKeys
+Tests/Widget/InputTest.php	InputTest::testUtf8BackspaceAfterSetValue	ported	crates/tui/tests/widget/input_test.rs::testUtf8BackspaceAfterSetValue
+Tests/Widget/InputTest.php	InputTest::testUtf8ControlCharactersIgnored	ported	crates/tui/tests/widget/input_test.rs::testUtf8ControlCharactersIgnored
+Tests/Widget/InputTest.php	InputTest::testUtf8CursorMovementLeft	ported	crates/tui/tests/widget/input_test.rs::testUtf8CursorMovementLeft
+Tests/Widget/InputTest.php	InputTest::testUtf8DeleteRange	ported	crates/tui/tests/widget/input_test.rs::testUtf8DeleteRange
+Tests/Widget/InputTest.php	InputTest::testUtf8Deletion	ported	crates/tui/tests/widget/input_test.rs::testUtf8Deletion
+Tests/Widget/InputTest.php	InputTest::testUtf8MultipleBackspaces	ported	crates/tui/tests/widget/input_test.rs::testUtf8MultipleBackspaces
+Tests/Widget/InputTest.php	InputTest::testUtf8TypeMultibyte	ported	crates/tui/tests/widget/input_test.rs::testUtf8TypeMultibyte
+Tests/Widget/InputTest.php	InputTest::testUtf8WordMovement	ported	crates/tui/tests/widget/input_test.rs::testUtf8WordMovement
+Tests/Widget/LoaderTest.php	LoaderTest::testAMessageWithLineBreaksStaysOnOneRow	ported	crates/tui/tests/widget/loader_test.rs::testAMessageWithLineBreaksStaysOnOneRow
+Tests/Widget/LoaderTest.php	LoaderTest::testAddSpinnerStyle	ported	crates/tui/tests/widget/loader_test.rs::testAddSpinnerStyle
+Tests/Widget/LoaderTest.php	LoaderTest::testAddSpinnerStyleRequiresAtLeastTwo	ported	crates/tui/tests/widget/loader_test.rs::testAddSpinnerStyleRequiresAtLeastTwo
+Tests/Widget/LoaderTest.php	LoaderTest::testAnimationResumesWhenAStoppedTuiStartsAgain	ported	crates/tui/tests/widget/loader_test.rs::testAnimationResumesWhenAStoppedTuiStartsAgain
+Tests/Widget/LoaderTest.php	LoaderTest::testAttachSchedulesTickWhenRunning	ported	crates/tui/tests/widget/loader_test.rs::testAttachSchedulesTickWhenRunning
+Tests/Widget/LoaderTest.php	LoaderTest::testConstructorStripsControlBytes	ported	crates/tui/tests/widget/loader_test.rs::testConstructorStripsControlBytes
+Tests/Widget/LoaderTest.php	LoaderTest::testDefaultFinishedIndicatorRendersEmpty	ported	crates/tui/tests/widget/loader_test.rs::testDefaultFinishedIndicatorRendersEmpty
+Tests/Widget/LoaderTest.php	LoaderTest::testDetachClearsScheduledTickId	ported	crates/tui/tests/widget/loader_test.rs::testDetachClearsScheduledTickId
+Tests/Widget/LoaderTest.php	LoaderTest::testFinishedIndicatorShownAfterStop	ported	crates/tui/tests/widget/loader_test.rs::testFinishedIndicatorShownAfterStop
+Tests/Widget/LoaderTest.php	LoaderTest::testNotStartedLoaderDoesNotScheduleTickOnAttach	ported	crates/tui/tests/widget/loader_test.rs::testNotStartedLoaderDoesNotScheduleTickOnAttach
+Tests/Widget/LoaderTest.php	LoaderTest::testRenderIncludesBlankLine	ported	crates/tui/tests/widget/loader_test.rs::testRenderIncludesBlankLine
+Tests/Widget/LoaderTest.php	LoaderTest::testRenderIncludesSpinnerAndMessage	ported	crates/tui/tests/widget/loader_test.rs::testRenderIncludesSpinnerAndMessage
+Tests/Widget/LoaderTest.php	LoaderTest::testSetIntervalMustBePositive	ported	crates/tui/tests/widget/loader_test.rs::testSetIntervalMustBePositive
+Tests/Widget/LoaderTest.php	LoaderTest::testSetIntervalReschedulesTickWhenRunningAndAttached	ported	crates/tui/tests/widget/loader_test.rs::testSetIntervalReschedulesTickWhenRunningAndAttached
+Tests/Widget/LoaderTest.php	LoaderTest::testSetMessageStripsControlBytes	ported	crates/tui/tests/widget/loader_test.rs::testSetMessageStripsControlBytes
+Tests/Widget/LoaderTest.php	LoaderTest::testSetSpinnerStyle	ported	crates/tui/tests/widget/loader_test.rs::testSetSpinnerStyle
+Tests/Widget/LoaderTest.php	LoaderTest::testStartResetsFinishedState	ported	crates/tui/tests/widget/loader_test.rs::testStartResetsFinishedState
+Tests/Widget/LoaderTest.php	LoaderTest::testSubElementStylesFromStylesheet	ported	crates/tui/tests/widget/loader_test.rs::testSubElementStylesFromStylesheet
+Tests/Widget/LoaderTest.php	LoaderTest::testTickAdvancesWithElapsedDelta	ported	crates/tui/tests/widget/loader_test.rs::testTickAdvancesWithElapsedDelta
+Tests/Widget/LoaderTest.php	LoaderTest::testUnknownSpinnerStyleThrows	ported	crates/tui/tests/widget/loader_test.rs::testUnknownSpinnerStyleThrows
 Tests/Widget/Markdown/DarkTerminalThemeTest.php	DarkTerminalThemeTest::testAfterClosesOnlyTheColorsOfBefore	pending	
 Tests/Widget/Markdown/DarkTerminalThemeTest.php	DarkTerminalThemeTest::testEscapeRestoresTheColorOfTheParentToken	pending	
 Tests/Widget/MarkdownTest.php	MarkdownTest::testAllLinesRespectWidth	pending	
@@ -1201,27 +1201,27 @@ Tests/Widget/ProgressBarTest.php	ProgressBarTest::testTickDoesNotAdvanceDetermin
 Tests/Widget/ProgressBarTest.php	ProgressBarTest::testTickWhenNotRunningReturnsFalse	pending	
 Tests/Widget/ProgressBarTest.php	ProgressBarTest::testTickWhenRunningReturnsTrue	pending	
 Tests/Widget/ProgressBarTest.php	ProgressBarTest::testUnknownPlaceholderLeftAsIs	pending	
-Tests/Widget/SelectListTest.php	SelectListTest::testALabelThatFitsIsNotCut	pending	
-Tests/Widget/SelectListTest.php	SelectListTest::testALabelWithLineBreaksDoesNotBreakTheRows	pending	
-Tests/Widget/SelectListTest.php	SelectListTest::testCancelStillWorksOnEmptyFilteredItems	pending	
-Tests/Widget/SelectListTest.php	SelectListTest::testFilter	pending	
-Tests/Widget/SelectListTest.php	SelectListTest::testFilterNoMatch	pending	
-Tests/Widget/SelectListTest.php	SelectListTest::testItemsAreTruncatedToTheWidth	pending	
-Tests/Widget/SelectListTest.php	SelectListTest::testNavigateDown	pending	
-Tests/Widget/SelectListTest.php	SelectListTest::testNavigateUp	pending	
-Tests/Widget/SelectListTest.php	SelectListTest::testNavigateWrapsAtBottom	pending	
-Tests/Widget/SelectListTest.php	SelectListTest::testNavigateWrapsAtTop	pending	
-Tests/Widget/SelectListTest.php	SelectListTest::testNavigationOnEmptyFilteredItemsDoesNotCrash	pending	
-Tests/Widget/SelectListTest.php	SelectListTest::testNoMatchLineIsTruncatedToTheWidth	pending	
-Tests/Widget/SelectListTest.php	SelectListTest::testNormalizesMultilineDescription	pending	
-Tests/Widget/SelectListTest.php	SelectListTest::testOnCancelCallback	pending	
-Tests/Widget/SelectListTest.php	SelectListTest::testOnSelectCallback	pending	
-Tests/Widget/SelectListTest.php	SelectListTest::testOnSelectionChangeCallback	pending	
-Tests/Widget/SelectListTest.php	SelectListTest::testRenderShowsItems	pending	
-Tests/Widget/SelectListTest.php	SelectListTest::testRenderShowsSelectedIndicator	pending	
-Tests/Widget/SelectListTest.php	SelectListTest::testRendersWithinWidth	pending	
-Tests/Widget/SelectListTest.php	SelectListTest::testSelectedRowGetsTheSameWidthBudgetAsTheOthers	pending	
-Tests/Widget/SelectListTest.php	SelectListTest::testSelectedRowWithoutDescriptionGetsTheSameWidthBudget	pending	
+Tests/Widget/SelectListTest.php	SelectListTest::testALabelThatFitsIsNotCut	ported	crates/tui/tests/widget/select_list_test.rs::testALabelThatFitsIsNotCut
+Tests/Widget/SelectListTest.php	SelectListTest::testALabelWithLineBreaksDoesNotBreakTheRows	ported	crates/tui/tests/widget/select_list_test.rs::testALabelWithLineBreaksDoesNotBreakTheRows
+Tests/Widget/SelectListTest.php	SelectListTest::testCancelStillWorksOnEmptyFilteredItems	ported	crates/tui/tests/widget/select_list_test.rs::testCancelStillWorksOnEmptyFilteredItems
+Tests/Widget/SelectListTest.php	SelectListTest::testFilter	ported	crates/tui/tests/widget/select_list_test.rs::testFilter
+Tests/Widget/SelectListTest.php	SelectListTest::testFilterNoMatch	ported	crates/tui/tests/widget/select_list_test.rs::testFilterNoMatch
+Tests/Widget/SelectListTest.php	SelectListTest::testItemsAreTruncatedToTheWidth	ported	crates/tui/tests/widget/select_list_test.rs::testItemsAreTruncatedToTheWidth
+Tests/Widget/SelectListTest.php	SelectListTest::testNavigateDown	ported	crates/tui/tests/widget/select_list_test.rs::testNavigateDown
+Tests/Widget/SelectListTest.php	SelectListTest::testNavigateUp	ported	crates/tui/tests/widget/select_list_test.rs::testNavigateUp
+Tests/Widget/SelectListTest.php	SelectListTest::testNavigateWrapsAtBottom	ported	crates/tui/tests/widget/select_list_test.rs::testNavigateWrapsAtBottom
+Tests/Widget/SelectListTest.php	SelectListTest::testNavigateWrapsAtTop	ported	crates/tui/tests/widget/select_list_test.rs::testNavigateWrapsAtTop
+Tests/Widget/SelectListTest.php	SelectListTest::testNavigationOnEmptyFilteredItemsDoesNotCrash	ported	crates/tui/tests/widget/select_list_test.rs::testNavigationOnEmptyFilteredItemsDoesNotCrash
+Tests/Widget/SelectListTest.php	SelectListTest::testNoMatchLineIsTruncatedToTheWidth	ported	crates/tui/tests/widget/select_list_test.rs::testNoMatchLineIsTruncatedToTheWidth
+Tests/Widget/SelectListTest.php	SelectListTest::testNormalizesMultilineDescription	ported	crates/tui/tests/widget/select_list_test.rs::testNormalizesMultilineDescription
+Tests/Widget/SelectListTest.php	SelectListTest::testOnCancelCallback	ported	crates/tui/tests/widget/select_list_test.rs::testOnCancelCallback
+Tests/Widget/SelectListTest.php	SelectListTest::testOnSelectCallback	ported	crates/tui/tests/widget/select_list_test.rs::testOnSelectCallback
+Tests/Widget/SelectListTest.php	SelectListTest::testOnSelectionChangeCallback	ported	crates/tui/tests/widget/select_list_test.rs::testOnSelectionChangeCallback
+Tests/Widget/SelectListTest.php	SelectListTest::testRenderShowsItems	ported	crates/tui/tests/widget/select_list_test.rs::testRenderShowsItems
+Tests/Widget/SelectListTest.php	SelectListTest::testRenderShowsSelectedIndicator	ported	crates/tui/tests/widget/select_list_test.rs::testRenderShowsSelectedIndicator
+Tests/Widget/SelectListTest.php	SelectListTest::testRendersWithinWidth	ported	crates/tui/tests/widget/select_list_test.rs::testRendersWithinWidth
+Tests/Widget/SelectListTest.php	SelectListTest::testSelectedRowGetsTheSameWidthBudgetAsTheOthers	ported	crates/tui/tests/widget/select_list_test.rs::testSelectedRowGetsTheSameWidthBudgetAsTheOthers
+Tests/Widget/SelectListTest.php	SelectListTest::testSelectedRowWithoutDescriptionGetsTheSameWidthBudget	ported	crates/tui/tests/widget/select_list_test.rs::testSelectedRowWithoutDescriptionGetsTheSameWidthBudget
 Tests/Widget/SettingsListTest.php	SettingsListTest::testALabelOrValueWithLineBreaksStaysOnItsRow	pending	
 Tests/Widget/SettingsListTest.php	SettingsListTest::testChangingTheKeysRendersTheHintAgain	pending	
 Tests/Widget/SettingsListTest.php	SettingsListTest::testCycleValueLeft	pending	

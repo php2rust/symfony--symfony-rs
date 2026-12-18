@@ -12,7 +12,7 @@ use symfony_tui::render::{RenderContext, Renderer};
 use symfony_tui::style::{Style, StyleSheet};
 use symfony_tui::terminal::{ScreenBuffer, TerminalInterface, VirtualTerminal};
 use symfony_tui::widget::{
-    AbstractWidget, ContainerWidget, Lines, TextWidget, Widget, WidgetRef, same_widget,
+    AbstractWidget, ContainerWidget, InputWidget, Lines, TextWidget, Widget, WidgetRef, same_widget,
 };
 use symfony_tui::{Exception, Result, Tui};
 
@@ -141,6 +141,19 @@ fn testFocus() {
 }
 
 #[test]
+fn testRootAutoFocusesFirstFocusable() {
+    let terminal = terminal(40, 10);
+    let tui = Tui::new(terminal);
+
+    tui.add(TextWidget::new("Hello"));
+
+    let input: WidgetRef = InputWidget::new();
+    tui.add(input.clone());
+
+    assert!(same_widget(&input, &tui.get_focus().unwrap()));
+}
+
+#[test]
 fn testRequestRenderForce() {
     let terminal = terminal(40, 10);
     let tui = Tui::new(terminal.clone());
@@ -259,6 +272,45 @@ fn testRenderAllLinesRespectWidth() {
         let width = AnsiUtils::visible_width(line);
         assert!(width <= 40, "Line {i} exceeds width: {width}");
     }
+}
+
+#[test]
+fn testSimulateInput() {
+    let terminal = terminal(40, 10);
+    let tui = Tui::new(terminal.clone());
+
+    let input = InputWidget::new();
+    let input_ref: WidgetRef = input.clone();
+    tui.add(input_ref.clone());
+    tui.set_focus(Some(&input_ref));
+
+    tui.start();
+
+    // Simulate typing
+    VirtualTerminal::simulate_input_shared(&terminal, b"H");
+    VirtualTerminal::simulate_input_shared(&terminal, b"i");
+
+    assert_eq!(b"Hi".as_slice(), input.get_value());
+}
+
+#[test]
+fn testSimulateInputAfterStop() {
+    let terminal = terminal(40, 10);
+    let tui = Tui::new(terminal.clone());
+
+    let input = InputWidget::new();
+    let input_ref: WidgetRef = input.clone();
+    tui.add(input_ref.clone());
+    tui.set_focus(Some(&input_ref));
+
+    tui.start();
+    VirtualTerminal::simulate_input_shared(&terminal, b"A");
+    tui.stop();
+
+    // After stop, simulateInput should be a no-op
+    VirtualTerminal::simulate_input_shared(&terminal, b"B");
+
+    assert_eq!(b"A".as_slice(), input.get_value());
 }
 
 #[test]
@@ -481,6 +533,155 @@ fn testSameSizeResizeRepaintsTheFullScreen() {
     tui.process_render().unwrap();
 
     assert_contains("Hello", output(&terminal));
+}
+
+/// `pendingRepaintProvider`: what requests a full repaint.
+type RepaintRequest = fn(&Tui, &Terminal);
+
+#[rstest]
+#[case::forced_render((|tui, _| tui.request_render(true)) as RepaintRequest)]
+#[case::scroll_offset((|tui, _| tui.set_scroll_offset(1)) as RepaintRequest)]
+#[case::resize(
+    (|_, terminal| VirtualTerminal::simulate_resize_shared(terminal, 20, 10)) as RepaintRequest
+)]
+fn testStopLeavesCursorOnTheLineBelowTheFrameWhenARepaintIsPending(
+    #[case] request_repaint: RepaintRequest,
+) {
+    let terminal = terminal(20, 10);
+    let tui = Tui::new(terminal.clone());
+    tui.add(TextWidget::new("one"));
+    tui.add(InputWidget::new());
+    tui.add(TextWidget::new("three"));
+
+    tui.start();
+    tui.process_render().unwrap();
+    request_repaint(&tui, &terminal);
+    tui.stop();
+
+    let mut screen = ScreenBuffer::new(20, 10);
+    screen.write(&output(&terminal));
+    screen.write(b"PROMPT");
+
+    assert_eq!(
+        vec!["one", ">", "three", "PROMPT"],
+        strings(&screen_lines(&screen)[..4])
+    );
+}
+
+#[rstest]
+#[case::forced_render((|tui, _| tui.request_render(true)) as RepaintRequest)]
+#[case::scroll_offset((|tui, _| tui.set_scroll_offset(1)) as RepaintRequest)]
+#[case::resize(
+    (|_, terminal| VirtualTerminal::simulate_resize_shared(terminal, 20, 10)) as RepaintRequest
+)]
+fn testStopRightAfterARestartDoesNotMoveTheCursor(#[case] request_repaint: RepaintRequest) {
+    let terminal = terminal(20, 10);
+    let tui = Tui::new(terminal.clone());
+    tui.add(TextWidget::new("one"));
+    tui.add(InputWidget::new());
+    tui.add(TextWidget::new("three"));
+
+    tui.start();
+    tui.process_render().unwrap();
+    request_repaint(&tui, &terminal);
+    tui.stop();
+    tui.start();
+    terminal.borrow_mut().clear_output();
+    tui.stop();
+
+    assert_eq!(show(b"\x1b[0 q\x1b[?25h"), show(output(&terminal)));
+}
+
+/// `new Keybindings(['quit' => [Key::ctrl('c')]])`.
+fn quit_on_ctrl_c() -> Keybindings {
+    Keybindings::new([("quit".to_owned(), vec![key::ctrl("c")])].into(), None)
+}
+
+#[test]
+fn testInputEventCanConsumeGlobalInputBeforeFocusedWidget() {
+    let terminal = terminal(40, 10);
+    let tui = Tui::new(terminal);
+
+    let input = InputWidget::new();
+    let input_ref: WidgetRef = input.clone();
+    tui.add(input_ref.clone());
+    tui.set_focus(Some(&input_ref));
+
+    let called = Rc::new(Cell::new(false));
+    let global_keys = quit_on_ctrl_c();
+    {
+        let called = Rc::clone(&called);
+        tui.add_listener(
+            move |event: &mut InputEvent| {
+                if global_keys.matches(event.get_data(), "quit") {
+                    called.set(true);
+                    event.stop_propagation();
+                }
+            },
+            0,
+        );
+    }
+
+    tui.handle_input(b"\x03");
+
+    assert!(called.get());
+    assert_eq!(b"".as_slice(), input.get_value());
+}
+
+#[test]
+fn testInputEventCanPassThroughToFocusedWidget() {
+    let terminal = terminal(40, 10);
+    let tui = Tui::new(terminal);
+
+    let input = InputWidget::new();
+    let input_ref: WidgetRef = input.clone();
+    tui.add(input_ref.clone());
+    tui.set_focus(Some(&input_ref));
+
+    let global_keys = quit_on_ctrl_c();
+    tui.add_listener(
+        move |event: &mut InputEvent| {
+            if global_keys.matches(event.get_data(), "quit") {
+                event.stop_propagation();
+            }
+        },
+        0,
+    );
+
+    tui.handle_input(b"a");
+
+    assert_eq!(b"a".as_slice(), input.get_value());
+}
+
+#[test]
+fn testInputEventCanConsumeKittyCtrlCSequence() {
+    let terminal = terminal(40, 10);
+    let tui = Tui::new(terminal);
+
+    let input = InputWidget::new();
+    let input_ref: WidgetRef = input.clone();
+    tui.add(input_ref.clone());
+    tui.set_focus(Some(&input_ref));
+
+    let called = Rc::new(Cell::new(false));
+    let global_keys = quit_on_ctrl_c();
+    {
+        let called = Rc::clone(&called);
+        tui.add_listener(
+            move |event: &mut InputEvent| {
+                if global_keys.matches(event.get_data(), "quit") {
+                    called.set(true);
+                    event.stop_propagation();
+                }
+            },
+            0,
+        );
+    }
+
+    tui.handle_input(b"\x1b[99;5u");
+
+    assert!(called.get());
+    assert_eq!(b"".as_slice(), input.get_value());
 }
 
 #[test]

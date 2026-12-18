@@ -4,7 +4,9 @@ use std::rc::Rc;
 
 use rstest::rstest;
 use symfony_tui::style::{Color, Direction, Style, StyleSheet, StyleSheetHooks};
-use symfony_tui::widget::{ContainerWidget, TextWidget, Widget};
+use symfony_tui::widget::{
+    ContainerWidget, InputWidget, SelectItem, SelectListWidget, TextWidget, Widget,
+};
 
 /// `Color::named($name)->toForegroundCode()`.
 fn fg(name: &str) -> String {
@@ -409,6 +411,36 @@ fn testMergePreservesNonOverlappingSelectors() {
 }
 
 #[test]
+fn testMergeStateSelectors() {
+    // Default sheet
+    let mut default_sheet = StyleSheet::default();
+    default_sheet.add_rule(
+        format!("{}:focus", InputWidget::CLASS),
+        Style::new().with_bold(true),
+    );
+
+    // User sheet
+    let mut user_sheet = StyleSheet::default();
+    user_sheet.add_rule(
+        format!("{}:focus", InputWidget::CLASS),
+        with_color("yellow"),
+    );
+
+    // Merge replaces the state selector rule
+    let merged = default_sheet.merge(&user_sheet);
+
+    // Create a focused widget
+    let widget = InputWidget::new();
+    widget.set_focused(true);
+
+    let resolved = merged.resolve(&*widget, None);
+
+    // User sheet replaced the rule, so bold is gone
+    assert_eq!(None, resolved.get_bold());
+    assert_eq!(fg("yellow"), color(&resolved));
+}
+
+#[test]
 fn testMergeWithInstanceStyle() {
     let mut default_sheet = StyleSheet::default();
     default_sheet.add_rule("*", padding(&[2]).with_color("red").unwrap());
@@ -498,6 +530,116 @@ fn testResolveElementReturnsEmptyForNoRules() {
 
     assert_eq!(None, style.get_bold());
     assert!(style.get_color().is_none());
+}
+
+#[test]
+fn testResolveElementByCssClass() {
+    let stylesheet = StyleSheet::new([(".my-list::selected", with_color("green"))]);
+
+    let items = vec![SelectItem::new("a", "A")];
+    let widget = SelectListWidget::new(items);
+    widget.base().add_style_class("my-list");
+
+    let style = stylesheet.resolve_element(&*widget, "selected");
+
+    assert_eq!(fg("green"), color(&style));
+}
+
+#[test]
+fn testResolveElementFqcnAndClassMerge() {
+    // FQCN rule sets bold, CSS class rule sets color
+    let stylesheet = StyleSheet::new([
+        (
+            format!("{}::selected", SelectListWidget::CLASS),
+            Style::new().with_bold(true),
+        ),
+        (".custom-list::selected".to_owned(), with_color("red")),
+    ]);
+
+    let items = vec![SelectItem::new("a", "A")];
+    let widget = SelectListWidget::new(items);
+    widget.base().add_style_class("custom-list");
+
+    let style = stylesheet.resolve_element(&*widget, "selected");
+
+    // Both should be merged: bold from FQCN, color from class
+    assert_eq!(Some(true), style.get_bold());
+    assert_eq!(fg("red"), color(&style));
+}
+
+#[test]
+fn testResolveElementWithStateFlag() {
+    let stylesheet = StyleSheet::new([
+        (
+            format!("{}::cursor", InputWidget::CLASS),
+            Style::new().with_reverse(true),
+        ),
+        (
+            format!("{}::cursor:focus", InputWidget::CLASS),
+            with_color("cyan"),
+        ),
+    ]);
+
+    // Unfocused: only reverse
+    let widget = InputWidget::new();
+    let style = stylesheet.resolve_element(&*widget, "cursor");
+    assert_eq!(Some(true), style.get_reverse());
+    assert!(style.get_color().is_none());
+
+    // Focused: reverse + color
+    widget.set_focused(true);
+    let style = stylesheet.resolve_element(&*widget, "cursor");
+    assert_eq!(Some(true), style.get_reverse());
+    assert_eq!(fg("cyan"), color(&style));
+}
+
+#[test]
+fn testResolveElementClassWithStateFlag() {
+    let stylesheet = StyleSheet::new([
+        (".my-input::cursor", Style::new().with_reverse(true)),
+        (".my-input::cursor:focus", with_color("yellow")),
+    ]);
+
+    let widget = InputWidget::new();
+    widget.base().add_style_class("my-input");
+
+    // Unfocused
+    let style = stylesheet.resolve_element(&*widget, "cursor");
+    assert_eq!(Some(true), style.get_reverse());
+    assert!(style.get_color().is_none());
+
+    // Focused
+    widget.set_focused(true);
+    let style = stylesheet.resolve_element(&*widget, "cursor");
+    assert_eq!(Some(true), style.get_reverse());
+    assert_eq!(fg("yellow"), color(&style));
+}
+
+#[test]
+fn testResolveElementCascadeOrder() {
+    // Class rule overrides FQCN rule, state overrides both
+    let stylesheet = StyleSheet::new([
+        (
+            format!("{}::selected", SelectListWidget::CLASS),
+            with_color("red"),
+        ),
+        (".themed::selected".to_owned(), with_color("blue")),
+        (".themed::selected:focus".to_owned(), with_color("green")),
+    ]);
+
+    let items = vec![SelectItem::new("a", "A")];
+    let widget = SelectListWidget::new(items);
+    widget.base().add_style_class("themed");
+
+    // Unfocused: .themed::selected overrides FQCN::selected
+    let style = stylesheet.resolve_element(&*widget, "selected");
+    // Blue from .themed overrides red from FQCN
+    assert_eq!(fg("blue"), color(&style));
+
+    // Focused: .themed::selected:focus on top
+    widget.set_focused(true);
+    let style = stylesheet.resolve_element(&*widget, "selected");
+    assert_eq!(fg("green"), color(&style));
 }
 
 #[test]
@@ -672,6 +814,31 @@ fn testBreakpointWithFqcnSelector() {
     assert_eq!(
         Some(Direction::Horizontal),
         stylesheet.resolve(&*widget, Some(100)).get_direction()
+    );
+}
+
+#[test]
+fn testBreakpointWithStateSelector() {
+    let mut stylesheet = StyleSheet::default();
+    stylesheet.add_breakpoint(
+        100,
+        format!("{}:focus", InputWidget::CLASS),
+        Style::new().with_bold(true),
+    );
+
+    let widget = InputWidget::new();
+
+    // Unfocused at any width: no bold
+    assert_eq!(None, stylesheet.resolve(&*widget, Some(200)).get_bold());
+
+    // Focused below threshold: no bold
+    widget.set_focused(true);
+    assert_eq!(None, stylesheet.resolve(&*widget, Some(80)).get_bold());
+
+    // Focused above threshold: bold
+    assert_eq!(
+        Some(true),
+        stylesheet.resolve(&*widget, Some(100)).get_bold()
     );
 }
 

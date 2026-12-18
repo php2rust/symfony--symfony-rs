@@ -5,9 +5,10 @@ use std::rc::Rc;
 use rstest::rstest;
 use symfony_tui::render::Renderer;
 use symfony_tui::style::{
-    Align, Color, Direction, Style, StyleSheet, TailwindStylesheet, TextAlign, VerticalAlign,
+    Align, Color, CursorShape, Direction, Style, StyleSheet, TailwindStylesheet, TextAlign,
+    VerticalAlign,
 };
-use symfony_tui::widget::{ContainerWidget, TextWidget, Widget};
+use symfony_tui::widget::{ContainerWidget, InputWidget, TextWidget, Widget};
 
 /// `Color::named($name)->toForegroundCode()`.
 fn fg(name: &str) -> String {
@@ -528,6 +529,27 @@ fn testUtilityOverridesUniversalRule() {
 }
 
 #[test]
+fn testUtilityOverridesStateSelectors() {
+    let mut stylesheet = tailwind();
+    stylesheet.add_rule(
+        format!("{}:focus", InputWidget::CLASS),
+        with_background("blue"),
+    );
+
+    let widget = InputWidget::new();
+    widget.set_focused(true);
+    widget.base().add_style_class("bg-red-500");
+
+    let resolved = stylesheet.resolve(&*widget, None);
+
+    // Utility bg-red-500 overrides :focus background
+    assert_eq!(
+        hex("#ef4444").to_rgb(),
+        resolved.get_background().unwrap().to_rgb()
+    );
+}
+
+#[test]
 fn testInstanceStyleOverridesUtility() {
     let stylesheet = tailwind();
     let widget = text(&["p-2", "bold"]);
@@ -559,6 +581,31 @@ fn testRegularClassRulesStillWork() {
         resolved.get_color().unwrap().to_foreground_code()
     );
     assert_eq!(Some(true), resolved.get_bold());
+}
+
+#[test]
+fn testRegularStateSelectorsStillWork() {
+    let mut stylesheet = tailwind();
+    stylesheet.add_rule(".input-field", with_background("black"));
+    stylesheet.add_rule(".input-field:focus", with_background("blue"));
+
+    let widget = InputWidget::new();
+    widget.base().add_style_class("input-field");
+
+    // Unfocused: black background
+    let resolved = stylesheet.resolve(&*widget, None);
+    assert_eq!(
+        fg("black"),
+        resolved.get_background().unwrap().to_foreground_code()
+    );
+
+    // Focused: blue background
+    widget.set_focused(true);
+    let resolved = stylesheet.resolve(&*widget, None);
+    assert_eq!(
+        fg("blue"),
+        resolved.get_background().unwrap().to_foreground_code()
+    );
 }
 
 #[test]
@@ -649,6 +696,69 @@ fn testTailwindFamilies(#[case] family: &str, #[case] hex_value: &str) {
 }
 
 // --- Breakpoints still work ---
+
+#[test]
+fn testResolveElementDoesNotMatchUtilityClassNames() {
+    let mut stylesheet = tailwind();
+    // A rule targeting ".bold::cursor": "bold" is a utility class name
+    stylesheet.add_rule(".bold::cursor", with_background("red"));
+
+    let widget = InputWidget::new();
+    widget.base().add_style_class("bold");
+
+    let style = stylesheet.resolve_element(&*widget, "cursor");
+
+    // "bold" is a utility class, not a CSS class; ".bold::cursor" must not match
+    assert!(style.get_background().is_none());
+}
+
+#[test]
+fn testResolveElementMatchesCssClassesNotUtilityClasses() {
+    let mut stylesheet = tailwind();
+    stylesheet.add_rule(".my-input::cursor", Style::new().with_reverse(true));
+
+    let widget = InputWidget::new();
+    widget.base().add_style_class("my-input");
+    widget.base().add_style_class("bold");
+
+    let style = stylesheet.resolve_element(&*widget, "cursor");
+
+    // .my-input is a real CSS class; should match
+    assert_eq!(Some(true), style.get_reverse());
+}
+
+#[test]
+fn testResolveElementWithUtilityAndCssClassCombination() {
+    let mut stylesheet = tailwind();
+    stylesheet.add_rule(".my-input::cursor", Style::new().with_reverse(true));
+    stylesheet.add_rule(".p-2::cursor", with_background("blue"));
+
+    let widget = InputWidget::new();
+    widget.base().add_style_class("my-input");
+    widget.base().add_style_class("p-2");
+
+    let style = stylesheet.resolve_element(&*widget, "cursor");
+
+    // .my-input::cursor should match (real CSS class)
+    assert_eq!(Some(true), style.get_reverse());
+    // .p-2::cursor should NOT match (p-2 is a utility class)
+    assert!(style.get_background().is_none());
+}
+
+#[test]
+fn testResolveElementWithStateDoesNotMatchUtilityClassNames() {
+    let mut stylesheet = tailwind();
+    stylesheet.add_rule(".bold::cursor:focus", with_color("cyan"));
+
+    let widget = InputWidget::new();
+    widget.base().add_style_class("bold");
+    widget.set_focused(true);
+
+    let style = stylesheet.resolve_element(&*widget, "cursor");
+
+    // "bold" is a utility class; ".bold::cursor:focus" must not match
+    assert!(style.get_color().is_none());
+}
 
 #[test]
 fn testBreakpointsStillWork() {
@@ -983,6 +1093,21 @@ fn testInvalidShadeNumberIsNotUtility() {
 }
 
 // --- Renderer integration ---
+
+#[test]
+fn testRendererMergesDefaultsUnderneathUtilities() {
+    let stylesheet = tailwind();
+    let renderer = Renderer::with(Some(&stylesheet), None);
+
+    // DefaultStyleSheet defines InputWidget::cursor with CursorShape::Block
+    // Verify the default style is available through the merged stylesheet
+    let input = InputWidget::new();
+    let resolved = renderer
+        .get_style_sheet()
+        .resolve_element(&*input, "cursor");
+
+    assert_eq!(Some(CursorShape::Block), resolved.get_cursor_shape());
+}
 
 #[test]
 fn testRendererResolvesUtilityClassesThroughStylesheet() {

@@ -13,7 +13,10 @@
 
 mod ansi;
 mod event;
+mod focus;
 mod input;
+mod key_sequence_parser;
+mod key_sequence_parser_test;
 mod r#loop;
 mod render;
 mod style;
