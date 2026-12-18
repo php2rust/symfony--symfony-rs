@@ -14,12 +14,10 @@
 //! input's values are taken one at a time, when the writer has written the
 //! previous one, as PHP fills its input buffer only once it is empty.
 //!
-//! Windows' pipes (`WindowsPipes`, output through temporary files) are not
-//! ported: the port runs these pipes on every system. Windows has no
-//! `poll()` for pipes, so there each output pipe has its own reader
-//! thread, and output and error output written close together may reach
-//! the process in either order. Pseudo-terminals are Unix only, as
-//! upstream's `isPtySupported()` says.
+//! On Windows, as upstream's `WindowsPipes`, the outputs go to temporary
+//! files ([`crate::windows_pipes`]) when they are read, and the input is
+//! written as above. Pseudo-terminals are Unix only, as upstream's
+//! `isPtySupported()` says.
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
@@ -42,6 +40,7 @@ use php_value::stream::{Resource, feof, fread};
 
 use crate::exception::{Error, Result};
 use crate::process_utils::{Input, InputIterator};
+use crate::windows_pipes::OutputFiles;
 
 /// `PipesInterface::CHUNK_SIZE`.
 pub const CHUNK_SIZE: usize = 16384;
@@ -179,9 +178,11 @@ pub(crate) struct Descriptors {
     pub master: Option<File>,
 }
 
-/// `UnixPipes`.
+/// `UnixPipes`, or `WindowsPipes` when it has output files.
 #[expect(clippy::struct_excessive_bools, reason = "UnixPipes' own flags")]
 pub(crate) struct Pipes {
+    /// `WindowsPipes`' output files.
+    files: Option<OutputFiles>,
     stdin: Option<Sender<WriteMessage>>,
     /// Values sent to the writer and not written yet.
     pending: Arc<AtomicUsize>,
@@ -219,14 +220,22 @@ fn open_pty() -> std::io::Result<(File, std::path::PathBuf)> {
 }
 
 impl Pipes {
-    /// `new UnixPipes($ttyMode, $ptyMode, $input, $haveReadSupport)`.
-    #[expect(clippy::fn_params_excessive_bools, reason = "UnixPipes' constructor")]
+    /// `new UnixPipes($ttyMode, $ptyMode, $input, $haveReadSupport)`, or
+    /// with `windows`, `new WindowsPipes($input, $haveReadSupport)`, which
+    /// fails when it cannot open its temporary files.
+    #[expect(clippy::fn_params_excessive_bools, reason = "the pipes' constructors")]
     pub fn new(
+        windows: bool,
         tty_mode: bool,
         pty_mode: bool,
         input: Option<Input>,
         have_read_support: bool,
-    ) -> Self {
+    ) -> Result<Self> {
+        let files = if windows && have_read_support {
+            Some(OutputFiles::new()?)
+        } else {
+            None
+        };
         let input = match input {
             None => InputState::None,
             Some(Input::Text(text)) => InputState::Text(text),
@@ -241,7 +250,8 @@ impl Pipes {
                 current: None,
             },
         };
-        Self {
+        Ok(Self {
+            files,
             stdin: None,
             pending: Arc::new(AtomicUsize::new(0)),
             events: None,
@@ -250,12 +260,20 @@ impl Pipes {
             have_read_support,
             tty_mode,
             pty_mode,
-        }
+        })
+    }
+
+    /// `WindowsPipes::getFiles()`: the descriptor and path of each output
+    /// file, which the command line redirects the outputs to.
+    pub fn files(&self) -> impl Iterator<Item = (usize, &std::path::Path)> {
+        self.files.iter().flat_map(OutputFiles::files)
     }
 
     /// `getDescriptors()`.
     pub fn descriptors(&self) -> std::io::Result<Descriptors> {
-        if !self.have_read_support {
+        // WindowsPipes: the outputs are redirected within the command
+        // line, and the process gets the null device
+        if !self.have_read_support || self.files.is_some() {
             return Ok(Descriptors {
                 stdin: Stdio::piped(),
                 stdout: Stdio::null(),
@@ -470,6 +488,9 @@ impl Pipes {
     /// `blocking`. The result is keyed by descriptor (1, then 2).
     pub fn read_and_write(&mut self, blocking: bool) -> Result<Vec<(usize, Vec<u8>)>> {
         self.write()?;
+        if self.files.is_some() {
+            return Ok(self.read_files(blocking));
+        }
         let Some(events) = &self.events else {
             return Ok(Vec::new());
         };
@@ -495,6 +516,28 @@ impl Pipes {
             .collect())
     }
 
+    /// `WindowsPipes::readAndWrite()` after `write()`: waits up to 0.2
+    /// seconds when `blocking` (for the input to be written, if there is
+    /// some to write), then reads what the output files got.
+    fn read_files(&mut self, blocking: bool) -> Vec<(usize, Vec<u8>)> {
+        let writing = self.pending.load(Ordering::SeqCst) > 0;
+        if blocking {
+            if writing {
+                if let Some(events) = &self.events {
+                    let _ = events.recv_timeout(TIMEOUT_PRECISION);
+                }
+            } else if self.files.as_ref().is_some_and(OutputFiles::is_open) {
+                thread::sleep(TIMEOUT_PRECISION);
+            }
+        }
+        if let Some(events) = &self.events {
+            while events.try_recv().is_ok() {}
+        }
+        self.files
+            .as_mut()
+            .map_or_else(Vec::new, |files| files.read(false))
+    }
+
     fn apply(&mut self, event: Event, read: &mut BTreeMap<usize, Vec<u8>>) {
         match event {
             Event::Data(fd, data) => read.entry(fd).or_default().extend_from_slice(&data),
@@ -506,6 +549,9 @@ impl Pipes {
     /// Reads what the outputs still hold once the process ended: PHP reads
     /// the pipes until they are empty.
     pub fn read_remaining(&mut self) -> Vec<(usize, Vec<u8>)> {
+        if let Some(files) = self.files.as_mut() {
+            return files.read(true);
+        }
         let mut read: BTreeMap<usize, Vec<u8>> = BTreeMap::new();
         while self.open[1] || self.open[2] {
             let Some(events) = &self.events else {
@@ -528,6 +574,9 @@ impl Pipes {
 
     /// `areOpen()`.
     pub fn are_open(&self) -> bool {
+        if let Some(files) = &self.files {
+            return self.stdin.is_some() && files.is_open();
+        }
         self.stdin.is_some() || self.open[1] || self.open[2]
     }
 
@@ -536,5 +585,8 @@ impl Pipes {
         self.stdin = None;
         self.events = None;
         self.open = [false; 3];
+        if let Some(files) = self.files.as_mut() {
+            files.close();
+        }
     }
 }

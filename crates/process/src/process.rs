@@ -20,8 +20,7 @@
 //! Differences (README.md): no `--enable-sigchild` fallback; on Unix,
 //! signals go through `kill()` and ignored signals are set to "ignore" in
 //! the child (a `trap` before the command) where PHP blocks them with
-//! `pcntl_sigprocmask()`; on Windows the outputs come through pipes, not
-//! `WindowsPipes`' temporary files.
+//! `pcntl_sigprocmask()`.
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
@@ -883,11 +882,12 @@ impl Process {
         state.set_callback(callback);
         state.callback_active = true;
         let pipes = Pipes::new(
+            WINDOWS,
             state.tty,
             state.pty,
             state.input.clone(),
             !state.output_disabled || has_callback,
-        );
+        )?;
 
         // On Windows, environment names compare without case
         // (array_diff_ukey(..., 'strcasecmp')).
@@ -958,10 +958,16 @@ impl Process {
         let windows_command = WINDOWS.then(|| {
             let line = build_shell_commandline(&commandline);
             let line = substitute_windows_arguments(&line, &mut env, &random_uid());
-            (
-                com_spec(),
-                format!("/V:ON /E:ON /D /C ({})", line.replace('\n', " ")),
-            )
+            let mut arguments = format!("/V:ON /E:ON /D /C ({})", line.replace('\n', " "));
+            for (offset, filename) in pipes.files() {
+                let filename = php_value::path::from_path(filename);
+                arguments.push(' ');
+                arguments.push_str(&offset.to_string());
+                arguments.push_str(">\"");
+                arguments.push_str(&String::from_utf8_lossy(&filename));
+                arguments.push('"');
+            }
+            (com_spec(), arguments)
         });
 
         let mut env_pairs: Vec<(String, String)> = Vec::new();
@@ -1138,8 +1144,8 @@ impl Process {
 
         loop {
             self.check_timeout()?;
-            let running =
-                self.is_running() && self.lock().pipes.as_ref().is_some_and(Pipes::are_open);
+            let running = self.is_running()
+                && (WINDOWS || self.lock().pipes.as_ref().is_some_and(Pipes::are_open));
             self.take_pending_error()?;
             self.read_pipes(running)?;
             if !running {
@@ -1239,11 +1245,17 @@ impl Process {
         }
         loop {
             self.check_timeout()?;
+            // On Windows, the output files stay open until the process ends
+            let windows_running = WINDOWS && self.is_running();
             let (running, output) = {
                 let mut state = self.lock();
                 match state.pipes.as_mut() {
                     Some(pipes) => {
-                        let running = pipes.are_open();
+                        let running = if WINDOWS {
+                            windows_running
+                        } else {
+                            pipes.are_open()
+                        };
                         let output =
                             pipes.read_and_write(running && !ready.load(Ordering::SeqCst))?;
                         (running, output)

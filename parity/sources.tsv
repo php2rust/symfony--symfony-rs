@@ -4637,6 +4637,7 @@ crates/process/src/pipes.rs	symfony/process	Pipes/AbstractPipes.php	08aa69fa0998
 crates/process/src/pipes.rs	symfony/process	Pipes/UnixPipes.php	08aa69fa0998bb65a089f9e148a2c0f8b391398e
 crates/process/src/process.rs	symfony/process	Process.php	08aa69fa0998bb65a089f9e148a2c0f8b391398e
 crates/process/src/process_utils.rs	symfony/process	ProcessUtils.php	08aa69fa0998bb65a089f9e148a2c0f8b391398e
+crates/process/src/windows_pipes.rs	symfony/process	Pipes/WindowsPipes.php	08aa69fa0998bb65a089f9e148a2c0f8b391398e
 crates/process/tests/create_new_console_test.rs	symfony/process	Tests/CreateNewConsoleTest.php	08aa69fa0998bb65a089f9e148a2c0f8b391398e
 crates/process/tests/executable_finder_test.rs	symfony/process	Tests/ExecutableFinderTest.php	08aa69fa0998bb65a089f9e148a2c0f8b391398e
 crates/process/tests/php_executable_finder_test.rs	symfony/process	Tests/PhpExecutableFinderTest.php	08aa69fa0998bb65a089f9e148a2c0f8b391398e
@@ -6287,6 +6288,8 @@ crates/tui/src/widget/focusable_trait.rs	symfony/tui	Widget/FocusableTrait.php	c
 crates/tui/src/widget/input_widget.rs	symfony/tui	Widget/InputWidget.php	cce4454a05aacdecd3fedce2c37fb19d7190708d
 crates/tui/src/widget/keybindings_trait.rs	symfony/tui	Widget/KeybindingsTrait.php	cce4454a05aacdecd3fedce2c37fb19d7190708d
 crates/tui/src/widget/loader_widget.rs	symfony/tui	Widget/LoaderWidget.php	cce4454a05aacdecd3fedce2c37fb19d7190708d
+crates/tui/src/widget/markdown/dark_terminal_theme.rs	symfony/tui	Widget/Markdown/DarkTerminalTheme.php	cce4454a05aacdecd3fedce2c37fb19d7190708d
+crates/tui/src/widget/markdown_widget.rs	symfony/tui	Widget/MarkdownWidget.php	cce4454a05aacdecd3fedce2c37fb19d7190708d
 crates/tui/src/widget/parent_interface.rs	symfony/tui	Widget/ParentInterface.php	cce4454a05aacdecd3fedce2c37fb19d7190708d
 crates/tui/src/widget/progress_bar_widget.rs	symfony/tui	Widget/ProgressBarWidget.php	cce4454a05aacdecd3fedce2c37fb19d7190708d
 crates/tui/src/widget/quitable_trait.rs	symfony/tui	Widget/QuitableTrait.php	cce4454a05aacdecd3fedce2c37fb19d7190708d
@@ -6358,6 +6361,8 @@ crates/tui/tests/widget/figlet/font_registry_test.rs	symfony/tui	Tests/Widget/Fi
 crates/tui/tests/widget/figlet_test.rs	symfony/tui	Tests/Widget/FigletTest.php	cce4454a05aacdecd3fedce2c37fb19d7190708d
 crates/tui/tests/widget/input_test.rs	symfony/tui	Tests/Widget/InputTest.php	cce4454a05aacdecd3fedce2c37fb19d7190708d
 crates/tui/tests/widget/loader_test.rs	symfony/tui	Tests/Widget/LoaderTest.php	cce4454a05aacdecd3fedce2c37fb19d7190708d
+crates/tui/tests/widget/markdown/dark_terminal_theme_test.rs	symfony/tui	Tests/Widget/Markdown/DarkTerminalThemeTest.php	cce4454a05aacdecd3fedce2c37fb19d7190708d
+crates/tui/tests/widget/markdown_test.rs	symfony/tui	Tests/Widget/MarkdownTest.php	cce4454a05aacdecd3fedce2c37fb19d7190708d
 crates/tui/tests/widget/progress_bar_test.rs	symfony/tui	Tests/Widget/ProgressBarTest.php	cce4454a05aacdecd3fedce2c37fb19d7190708d
 crates/tui/tests/widget/select_list_test.rs	symfony/tui	Tests/Widget/SelectListTest.php	cce4454a05aacdecd3fedce2c37fb19d7190708d
 crates/tui/tests/widget/settings_list_test.rs	symfony/tui	Tests/Widget/SettingsListTest.php	cce4454a05aacdecd3fedce2c37fb19d7190708d

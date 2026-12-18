@@ -1114,41 +1114,41 @@ Tests/Widget/LoaderTest.php	LoaderTest::testStartResetsFinishedState	ported	crat
 Tests/Widget/LoaderTest.php	LoaderTest::testSubElementStylesFromStylesheet	ported	crates/tui/tests/widget/loader_test.rs::testSubElementStylesFromStylesheet
 Tests/Widget/LoaderTest.php	LoaderTest::testTickAdvancesWithElapsedDelta	ported	crates/tui/tests/widget/loader_test.rs::testTickAdvancesWithElapsedDelta
 Tests/Widget/LoaderTest.php	LoaderTest::testUnknownSpinnerStyleThrows	ported	crates/tui/tests/widget/loader_test.rs::testUnknownSpinnerStyleThrows
-Tests/Widget/Markdown/DarkTerminalThemeTest.php	DarkTerminalThemeTest::testAfterClosesOnlyTheColorsOfBefore	pending	
-Tests/Widget/Markdown/DarkTerminalThemeTest.php	DarkTerminalThemeTest::testEscapeRestoresTheColorOfTheParentToken	pending	
-Tests/Widget/MarkdownTest.php	MarkdownTest::testAllLinesRespectWidth	pending	
-Tests/Widget/MarkdownTest.php	MarkdownTest::testBlockStyleIsRestoredAfterAnInlineStyle	pending	
-Tests/Widget/MarkdownTest.php	MarkdownTest::testCacheInvalidation	pending	
-Tests/Widget/MarkdownTest.php	MarkdownTest::testCodeBlockWithLongLines	pending	
-Tests/Widget/MarkdownTest.php	MarkdownTest::testCodeEndingWithFenceCharactersIsKept	pending	
-Tests/Widget/MarkdownTest.php	MarkdownTest::testControlCharactersWrittenAsEntitiesAreStripped	pending	
-Tests/Widget/MarkdownTest.php	MarkdownTest::testGetTextIsStableAcrossRenders	pending	
-Tests/Widget/MarkdownTest.php	MarkdownTest::testHighlightedTokenKeepsItsColorOnItsNextLines	pending	
-Tests/Widget/MarkdownTest.php	MarkdownTest::testHtmlCommentsAreHidden	pending	
-Tests/Widget/MarkdownTest.php	MarkdownTest::testHtmlIsKeptWithoutItsComments	pending	
-Tests/Widget/MarkdownTest.php	MarkdownTest::testLinkUrlIsShownOnce	pending	
-Tests/Widget/MarkdownTest.php	MarkdownTest::testLongCodeLineIsWrapped	pending	
-Tests/Widget/MarkdownTest.php	MarkdownTest::testLongLinesAreWrapped	pending	
-Tests/Widget/MarkdownTest.php	MarkdownTest::testLooseListItemsAreSeparatedByABlankLine	pending	
-Tests/Widget/MarkdownTest.php	MarkdownTest::testNarrowTableKeepsWordsAndWideCharactersWhole	pending	
-Tests/Widget/MarkdownTest.php	MarkdownTest::testOrderedListWithTwoDigitMarkers	pending	
-Tests/Widget/MarkdownTest.php	MarkdownTest::testPartialClosingFenceIsNotRenderedAsCode	pending	
-Tests/Widget/MarkdownTest.php	MarkdownTest::testRenderElement	pending	
-Tests/Widget/MarkdownTest.php	MarkdownTest::testRenderEmpty	pending	
-Tests/Widget/MarkdownTest.php	MarkdownTest::testRenderRawHtmlBlocksWithoutDroppingSurroundingText	pending	
-Tests/Widget/MarkdownTest.php	MarkdownTest::testRenderRawHtmlTags	pending	
-Tests/Widget/MarkdownTest.php	MarkdownTest::testRenderSingleTildesAsText	pending	
-Tests/Widget/MarkdownTest.php	MarkdownTest::testRenderTaskListCheckboxes	pending	
-Tests/Widget/MarkdownTest.php	MarkdownTest::testRenderUnattachedUsesDefaultElementStyles	pending	
-Tests/Widget/MarkdownTest.php	MarkdownTest::testRenderWithPadding	pending	
-Tests/Widget/MarkdownTest.php	MarkdownTest::testSetTextPreservesValidUtf8	pending	
-Tests/Widget/MarkdownTest.php	MarkdownTest::testSetTextSanitizesInvalidUtf8	pending	
-Tests/Widget/MarkdownTest.php	MarkdownTest::testStrikethroughThatWrapsDoesNotGoOnIntoThePadding	pending	
-Tests/Widget/MarkdownTest.php	MarkdownTest::testTableWithOneVeryWideColumnStaysInsideTheWidth	pending	
-Tests/Widget/MarkdownTest.php	MarkdownTest::testWrappedCodeBackgroundDoesNotGoOnIntoThePadding	pending	
-Tests/Widget/MarkdownTest.php	MarkdownTest::testWrappedTableCellBackgroundDoesNotLeakIntoTheRestOfTheRow	pending	
-Tests/Widget/MarkdownTest.php	MarkdownTest::testWrappedTableCellInABlockquoteKeepsTheQuoteStyleForTheRestOfTheRow	pending	
-Tests/Widget/MarkdownTest.php	MarkdownTest::testWrappedTableCellStyleDoesNotLeakIntoTheRestOfTheRow	pending	
+Tests/Widget/Markdown/DarkTerminalThemeTest.php	DarkTerminalThemeTest::testAfterClosesOnlyTheColorsOfBefore	ported	crates/tui/tests/widget/markdown/dark_terminal_theme_test.rs::testAfterClosesOnlyTheColorsOfBefore
+Tests/Widget/Markdown/DarkTerminalThemeTest.php	DarkTerminalThemeTest::testEscapeRestoresTheColorOfTheParentToken	ported	crates/tui/tests/widget/markdown/dark_terminal_theme_test.rs::testEscapeRestoresTheColorOfTheParentToken
+Tests/Widget/MarkdownTest.php	MarkdownTest::testAllLinesRespectWidth	ported	crates/tui/tests/widget/markdown_test.rs::testAllLinesRespectWidth
+Tests/Widget/MarkdownTest.php	MarkdownTest::testBlockStyleIsRestoredAfterAnInlineStyle	ported	crates/tui/tests/widget/markdown_test.rs::testBlockStyleIsRestoredAfterAnInlineStyle
+Tests/Widget/MarkdownTest.php	MarkdownTest::testCacheInvalidation	ported	crates/tui/tests/widget/markdown_test.rs::testCacheInvalidation
+Tests/Widget/MarkdownTest.php	MarkdownTest::testCodeBlockWithLongLines	ported	crates/tui/tests/widget/markdown_test.rs::testCodeBlockWithLongLines
+Tests/Widget/MarkdownTest.php	MarkdownTest::testCodeEndingWithFenceCharactersIsKept	ported	crates/tui/tests/widget/markdown_test.rs::testCodeEndingWithFenceCharactersIsKept
+Tests/Widget/MarkdownTest.php	MarkdownTest::testControlCharactersWrittenAsEntitiesAreStripped	ported	crates/tui/tests/widget/markdown_test.rs::testControlCharactersWrittenAsEntitiesAreStripped
+Tests/Widget/MarkdownTest.php	MarkdownTest::testGetTextIsStableAcrossRenders	ported	crates/tui/tests/widget/markdown_test.rs::testGetTextIsStableAcrossRenders
+Tests/Widget/MarkdownTest.php	MarkdownTest::testHighlightedTokenKeepsItsColorOnItsNextLines	ported	crates/tui/tests/widget/markdown_test.rs::testHighlightedTokenKeepsItsColorOnItsNextLines
+Tests/Widget/MarkdownTest.php	MarkdownTest::testHtmlCommentsAreHidden	ported	crates/tui/tests/widget/markdown_test.rs::testHtmlCommentsAreHidden
+Tests/Widget/MarkdownTest.php	MarkdownTest::testHtmlIsKeptWithoutItsComments	ported	crates/tui/tests/widget/markdown_test.rs::testHtmlIsKeptWithoutItsComments
+Tests/Widget/MarkdownTest.php	MarkdownTest::testLinkUrlIsShownOnce	ported	crates/tui/tests/widget/markdown_test.rs::testLinkUrlIsShownOnce
+Tests/Widget/MarkdownTest.php	MarkdownTest::testLongCodeLineIsWrapped	ported	crates/tui/tests/widget/markdown_test.rs::testLongCodeLineIsWrapped
+Tests/Widget/MarkdownTest.php	MarkdownTest::testLongLinesAreWrapped	ported	crates/tui/tests/widget/markdown_test.rs::testLongLinesAreWrapped
+Tests/Widget/MarkdownTest.php	MarkdownTest::testLooseListItemsAreSeparatedByABlankLine	ported	crates/tui/tests/widget/markdown_test.rs::testLooseListItemsAreSeparatedByABlankLine
+Tests/Widget/MarkdownTest.php	MarkdownTest::testNarrowTableKeepsWordsAndWideCharactersWhole	ported	crates/tui/tests/widget/markdown_test.rs::testNarrowTableKeepsWordsAndWideCharactersWhole
+Tests/Widget/MarkdownTest.php	MarkdownTest::testOrderedListWithTwoDigitMarkers	ported	crates/tui/tests/widget/markdown_test.rs::testOrderedListWithTwoDigitMarkers
+Tests/Widget/MarkdownTest.php	MarkdownTest::testPartialClosingFenceIsNotRenderedAsCode	ported	crates/tui/tests/widget/markdown_test.rs::testPartialClosingFenceIsNotRenderedAsCode
+Tests/Widget/MarkdownTest.php	MarkdownTest::testRenderElement	ported	crates/tui/tests/widget/markdown_test.rs::testRenderElement
+Tests/Widget/MarkdownTest.php	MarkdownTest::testRenderEmpty	ported	crates/tui/tests/widget/markdown_test.rs::testRenderEmpty
+Tests/Widget/MarkdownTest.php	MarkdownTest::testRenderRawHtmlBlocksWithoutDroppingSurroundingText	ported	crates/tui/tests/widget/markdown_test.rs::testRenderRawHtmlBlocksWithoutDroppingSurroundingText
+Tests/Widget/MarkdownTest.php	MarkdownTest::testRenderRawHtmlTags	ported	crates/tui/tests/widget/markdown_test.rs::testRenderRawHtmlTags
+Tests/Widget/MarkdownTest.php	MarkdownTest::testRenderSingleTildesAsText	ported	crates/tui/tests/widget/markdown_test.rs::testRenderSingleTildesAsText
+Tests/Widget/MarkdownTest.php	MarkdownTest::testRenderTaskListCheckboxes	ported	crates/tui/tests/widget/markdown_test.rs::testRenderTaskListCheckboxes
+Tests/Widget/MarkdownTest.php	MarkdownTest::testRenderUnattachedUsesDefaultElementStyles	ported	crates/tui/tests/widget/markdown_test.rs::testRenderUnattachedUsesDefaultElementStyles
+Tests/Widget/MarkdownTest.php	MarkdownTest::testRenderWithPadding	ported	crates/tui/tests/widget/markdown_test.rs::testRenderWithPadding
+Tests/Widget/MarkdownTest.php	MarkdownTest::testSetTextPreservesValidUtf8	ported	crates/tui/tests/widget/markdown_test.rs::testSetTextPreservesValidUtf8
+Tests/Widget/MarkdownTest.php	MarkdownTest::testSetTextSanitizesInvalidUtf8	ported	crates/tui/tests/widget/markdown_test.rs::testSetTextSanitizesInvalidUtf8
+Tests/Widget/MarkdownTest.php	MarkdownTest::testStrikethroughThatWrapsDoesNotGoOnIntoThePadding	ported	crates/tui/tests/widget/markdown_test.rs::testStrikethroughThatWrapsDoesNotGoOnIntoThePadding
+Tests/Widget/MarkdownTest.php	MarkdownTest::testTableWithOneVeryWideColumnStaysInsideTheWidth	ported	crates/tui/tests/widget/markdown_test.rs::testTableWithOneVeryWideColumnStaysInsideTheWidth
+Tests/Widget/MarkdownTest.php	MarkdownTest::testWrappedCodeBackgroundDoesNotGoOnIntoThePadding	ported	crates/tui/tests/widget/markdown_test.rs::testWrappedCodeBackgroundDoesNotGoOnIntoThePadding
+Tests/Widget/MarkdownTest.php	MarkdownTest::testWrappedTableCellBackgroundDoesNotLeakIntoTheRestOfTheRow	ported	crates/tui/tests/widget/markdown_test.rs::testWrappedTableCellBackgroundDoesNotLeakIntoTheRestOfTheRow
+Tests/Widget/MarkdownTest.php	MarkdownTest::testWrappedTableCellInABlockquoteKeepsTheQuoteStyleForTheRestOfTheRow	ported	crates/tui/tests/widget/markdown_test.rs::testWrappedTableCellInABlockquoteKeepsTheQuoteStyleForTheRestOfTheRow
+Tests/Widget/MarkdownTest.php	MarkdownTest::testWrappedTableCellStyleDoesNotLeakIntoTheRestOfTheRow	ported	crates/tui/tests/widget/markdown_test.rs::testWrappedTableCellStyleDoesNotLeakIntoTheRestOfTheRow
 Tests/Widget/ProgressBarTest.php	ProgressBarTest::testAMessageWithLineBreaksStaysOnOneRow	ported	crates/tui/tests/widget/progress_bar_test.rs::testAMessageWithLineBreaksStaysOnOneRow
 Tests/Widget/ProgressBarTest.php	ProgressBarTest::testAdvance	ported	crates/tui/tests/widget/progress_bar_test.rs::testAdvance
 Tests/Widget/ProgressBarTest.php	ProgressBarTest::testAttachResumesScheduledTickWhenRunning	ported	crates/tui/tests/widget/progress_bar_test.rs::testAttachResumesScheduledTickWhenRunning
