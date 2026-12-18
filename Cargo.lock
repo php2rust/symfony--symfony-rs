@@ -2082,7 +2082,7 @@ dependencies = [
 [[package]]
 name = "guzzle"
 version = "0.1.0"
-source = "git+https://github.com/php2rust/guzzle--guzzle-rs?rev=088d8837679b5cf932077ceec3b53aafc13507bb#088d8837679b5cf932077ceec3b53aafc13507bb"
+source = "git+https://github.com/php2rust/guzzle--guzzle-rs?rev=ed6c1d1c76afe6b4e313b5b03fdc1a9c111056d9#ed6c1d1c76afe6b4e313b5b03fdc1a9c111056d9"
 dependencies = [
  "guzzle-promises",
  "guzzle-psr7",
@@ -2102,11 +2102,19 @@ dependencies = [
 [[package]]
 name = "guzzle-psr7"
 version = "0.1.0"
-source = "git+https://github.com/php2rust/guzzle--psr7-rs?rev=8363ed0f15c58386190751c3f9de85563d9dd445#8363ed0f15c58386190751c3f9de85563d9dd445"
+source = "git+https://github.com/php2rust/guzzle--psr7-rs?rev=215eabc2e683168a5be4b5671210581ebb8e15f1#215eabc2e683168a5be4b5671210581ebb8e15f1"
 dependencies = [
+ "crc32fast",
+ "flate2",
+ "getrandom 0.3.4",
+ "md-5 0.10.6",
+ "php2rust-regex",
  "php2rust-symfony-deprecation-contracts",
  "php2rust-value",
+ "psr-http-factory",
  "psr-http-message",
+ "sha1 0.10.7",
+ "sha2 0.10.9",
 ]
 
 [[package]]
@@ -3313,6 +3321,16 @@ checksum = "47e1ffaa40ddd1f3ed91f717a33c8c0ee23fff369e3aa8772b9605cc1d22f4c3"
 
 [[package]]
 name = "md-5"
+version = "0.10.6"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "d89e7ee0cfbedfc4da3340218492196241d89eefb6dab27de5df917a6d2e78cf"
+dependencies = [
+ "cfg-if",
+ "digest 0.10.7",
+]
+
+[[package]]
+name = "md-5"
 version = "0.11.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "69b6441f590336821bb897fb28fc622898ccceb1d6cea3fde5ea86b090c4de98"
@@ -3419,7 +3437,7 @@ dependencies = [
  "getrandom 0.4.4",
  "graylog-gelf",
  "lettre",
- "md-5",
+ "md-5 0.11.0",
  "memory-stats",
  "php-console",
  "php2rust-date",
@@ -4178,7 +4196,7 @@ name = "php2rust-doctrine-orm"
 version = "0.1.0"
 source = "git+https://github.com/php2rust/doctrine--orm-rs?rev=d38e605637ac881eccc2e4d4c6baa37435890056#d38e605637ac881eccc2e4d4c6baa37435890056"
 dependencies = [
- "md-5",
+ "md-5 0.11.0",
  "php2rust-doctrine-collections",
  "php2rust-doctrine-dbal",
  "php2rust-doctrine-event-manager",
@@ -4529,7 +4547,7 @@ dependencies = [
  "bytes",
  "fallible-iterator 0.2.0",
  "hmac 0.13.0",
- "md-5",
+ "md-5 0.11.0",
  "memchr",
  "rand 0.10.5",
  "sha2 0.11.3",
@@ -5999,7 +6017,7 @@ dependencies = [
  "flate2",
  "getrandom 0.4.4",
  "indexmap",
- "md-5",
+ "md-5 0.11.0",
  "php2rust-date",
  "php2rust-doctrine-dbal",
  "php2rust-value",
@@ -6490,7 +6508,7 @@ name = "symfony-framework-bundle"
 version = "0.1.0"
 dependencies = [
  "crypto_box",
- "md-5",
+ "md-5 0.11.0",
  "php2rust-date",
  "php2rust-regex",
  "php2rust-symfony-console",
@@ -6632,7 +6650,7 @@ dependencies = [
  "guzzle-promises",
  "guzzle-psr7",
  "idna",
- "md-5",
+ "md-5 0.11.0",
  "nyholm-psr7",
  "php-http-httplug",
  "php-http-promise",
@@ -6875,7 +6893,7 @@ dependencies = [
 name = "symfony-light-sms-notifier"
 version = "0.1.0"
 dependencies = [
- "md-5",
+ "md-5 0.11.0",
  "php2rust-value",
  "rstest",
  "symfony-event-dispatcher-contracts",
@@ -7011,7 +7029,7 @@ name = "symfony-mailer"
 version = "0.1.0"
 dependencies = [
  "getrandom 0.4.4",
- "md-5",
+ "md-5 0.11.0",
  "php2rust-regex",
  "php2rust-symfony-console",
  "php2rust-twig",
@@ -7198,7 +7216,7 @@ version = "0.1.0"
 dependencies = [
  "getrandom 0.4.4",
  "hmac 0.13.0",
- "md-5",
+ "md-5 0.11.0",
  "memory-stats",
  "php2rust-date",
  "php2rust-regex",
@@ -7446,7 +7464,7 @@ dependencies = [
  "bcrypt",
  "getrandom 0.4.4",
  "hmac 0.13.0",
- "md-5",
+ "md-5 0.11.0",
  "php2rust-symfony-console",
  "php2rust-value",
  "rstest",
@@ -7823,7 +7841,7 @@ dependencies = [
 name = "symfony-security-bundle"
 version = "0.1.0"
 dependencies = [
- "md-5",
+ "md-5 0.11.0",
  "php2rust-regex",
  "php2rust-symfony-console",
  "php2rust-symfony-deprecation-contracts",
@@ -8486,7 +8504,7 @@ name = "symfony-uid"
 version = "0.1.0"
 dependencies = [
  "getrandom 0.4.4",
- "md-5",
+ "md-5 0.11.0",
  "php2rust-date",
  "php2rust-regex",
  "php2rust-symfony-console",
@@ -8657,7 +8675,7 @@ name = "symfony-webhook"
 version = "0.1.0"
 dependencies = [
  "hmac 0.13.0",
- "md-5",
+ "md-5 0.11.0",
  "php2rust-date",
  "php2rust-value",
  "rstest",

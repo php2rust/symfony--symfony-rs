@@ -221,9 +221,9 @@ composer-semver = { git = "https://github.com/php2rust/composer--semver-rs", rev
 # psr/http-message (php2rust/guzzle--guzzle-rs, guzzle--psr7-rs,
 # guzzle--promises-rs, php-fig--http-message-rs), for symfony/http-client's
 # GuzzleHttpHandler.
-guzzle = { git = "https://github.com/php2rust/guzzle--guzzle-rs", rev = "088d8837679b5cf932077ceec3b53aafc13507bb" }
+guzzle = { git = "https://github.com/php2rust/guzzle--guzzle-rs", rev = "ed6c1d1c76afe6b4e313b5b03fdc1a9c111056d9" }
 guzzle-promises = { git = "https://github.com/php2rust/guzzle--promises-rs", rev = "4c49accd11b3545cc07e2314604f2e01d1279edd" }
-guzzle-psr7 = { git = "https://github.com/php2rust/guzzle--psr7-rs", rev = "8363ed0f15c58386190751c3f9de85563d9dd445" }
+guzzle-psr7 = { git = "https://github.com/php2rust/guzzle--psr7-rs", rev = "215eabc2e683168a5be4b5671210581ebb8e15f1" }
 psr-http-message = { git = "https://github.com/php2rust/php-fig--http-message-rs", rev = "694d4cb4baef6f97af84a2f501cdb6e2d936621d" }
 # php-http/httplug and php-http/promise (php2rust/php-http--httplug-rs,
 # php-http--promise-rs), for symfony/http-client's HttplugClient.
