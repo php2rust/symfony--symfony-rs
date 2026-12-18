@@ -391,7 +391,7 @@ fn escapeshellarg(argument: &str) -> String {
 }
 
 /// A fixture running as a child process, PHP's `proc_open()` with pipes.
-struct Fixture {
+pub(crate) struct Fixture {
     child: Child,
     stdin: Option<ChildStdin>,
     stdout: Option<PipeReader>,
@@ -402,7 +402,7 @@ impl Fixture {
     /// Starts the fixture `name`, with standard error in the output when
     /// `merge_stderr` (`2 => ['redirect', 1]`), and reads away what the
     /// test harness prints before it.
-    fn spawn(
+    pub(crate) fn spawn(
         name: &str,
         argument: Option<&str>,
         envs: &[(&str, &str)],
@@ -456,7 +456,7 @@ impl Fixture {
     }
 
     /// `readUntil()`: reads the output byte by byte until it ends with `end`.
-    fn read_until(&mut self, end: &[u8]) {
+    pub(crate) fn read_until(&mut self, end: &[u8]) {
         let stdout = self.stdout.as_mut().unwrap();
         let mut output = Vec::new();
         let deadline = Instant::now() + Duration::from_secs(10);
@@ -496,7 +496,7 @@ impl Fixture {
     }
 
     /// `stream_get_contents($pipes[2])`.
-    fn read_errors(&mut self) -> String {
+    pub(crate) fn read_errors(&mut self) -> String {
         let mut errors = Vec::new();
         if let Some(mut stderr) = self.stderr.take() {
             stderr.read_to_end(&mut errors).unwrap();
@@ -504,8 +504,34 @@ impl Fixture {
         String::from_utf8_lossy(&errors).into_owned()
     }
 
+    /// `fclose($pipes[0])`.
+    pub(crate) fn close_stdin(&mut self) {
+        drop(self.stdin.take());
+    }
+
+    /// `proc_get_status($process)`: `running`, or the exit code and
+    /// signal (`exitcode`, `termsig`) once the child ended.
+    pub(crate) fn status(&mut self) -> (bool, i32, i32) {
+        use std::os::unix::process::ExitStatusExt;
+
+        match self.child.try_wait().unwrap() {
+            None => (true, -1, 0),
+            Some(status) => (
+                false,
+                status.code().unwrap_or(-1),
+                status.signal().unwrap_or(0),
+            ),
+        }
+    }
+
+    /// `proc_terminate($process)`: SIGTERM.
+    pub(crate) fn terminate(&mut self) {
+        let pid = rustix::process::Pid::from_raw(i32::try_from(self.child.id()).unwrap()).unwrap();
+        let _ = rustix::process::kill_process(pid, rustix::process::Signal::TERM);
+    }
+
     /// `proc_close()`: the exit code.
-    fn close(mut self) -> Option<i32> {
+    pub(crate) fn close(mut self) -> Option<i32> {
         drop(self.stdin.take());
         drop(self.stdout.take());
         self.child.wait().unwrap().code()
@@ -528,6 +554,7 @@ fn fixture() {
         "stop_on_ctrl_c" => stop_on_ctrl_c(),
         "stop_on_escape" => stop_on_escape(),
         "write_to_non_blocking_stdout" => write_to_non_blocking_stdout(),
+        "run_with_stdin_at_eof" => run_with_stdin_at_eof(),
         _ => panic!("No fixture {name}."),
     }
 
@@ -710,4 +737,18 @@ fn write_to_non_blocking_stdout() {
     let mut text = vec![b'x'; length];
     text.extend_from_slice(b"[end]");
     Terminal::new().write(&text);
+}
+
+/// `Tests/Fixtures/run_with_stdin_at_eof.php`: a TUI whose STDIN is at
+/// end of file.
+fn run_with_stdin_at_eof() {
+    let tui = symfony_tui::Tui::on_terminal(symfony_tui::TuiOptions::default());
+    let text: symfony_tui::widget::WidgetRef = symfony_tui::widget::TextWidget::new("Hello");
+    tui.add(text);
+
+    echo(b"[run]\n");
+
+    tui.run().unwrap();
+
+    echo(b"[run returned]");
 }

@@ -6225,6 +6225,10 @@ crates/tui/src/widget/abstract_widget.rs	symfony/tui	Widget/AbstractWidget.php	c
 crates/tui/src/widget/bracketed_paste_trait.rs	symfony/tui	Widget/BracketedPasteTrait.php	cce4454a05aacdecd3fedce2c37fb19d7190708d
 crates/tui/src/widget/cancellable_loader_widget.rs	symfony/tui	Widget/CancellableLoaderWidget.php	cce4454a05aacdecd3fedce2c37fb19d7190708d
 crates/tui/src/widget/container_widget.rs	symfony/tui	Widget/ContainerWidget.php	cce4454a05aacdecd3fedce2c37fb19d7190708d
+crates/tui/src/widget/editor/editor_document.rs	symfony/tui	Widget/Editor/EditorDocument.php	cce4454a05aacdecd3fedce2c37fb19d7190708d
+crates/tui/src/widget/editor/editor_renderer.rs	symfony/tui	Widget/Editor/EditorRenderer.php	cce4454a05aacdecd3fedce2c37fb19d7190708d
+crates/tui/src/widget/editor/editor_viewport.rs	symfony/tui	Widget/Editor/EditorViewport.php	cce4454a05aacdecd3fedce2c37fb19d7190708d
+crates/tui/src/widget/editor_widget.rs	symfony/tui	Widget/EditorWidget.php	cce4454a05aacdecd3fedce2c37fb19d7190708d
 crates/tui/src/widget/figlet/figlet_font.rs	symfony/tui	Widget/Figlet/FigletFont.php	cce4454a05aacdecd3fedce2c37fb19d7190708d
 crates/tui/src/widget/figlet/figlet_renderer.rs	symfony/tui	Widget/Figlet/FigletRenderer.php	cce4454a05aacdecd3fedce2c37fb19d7190708d
 crates/tui/src/widget/figlet/font_registry.rs	symfony/tui	Widget/Figlet/FontRegistry.php	cce4454a05aacdecd3fedce2c37fb19d7190708d
@@ -6294,6 +6298,10 @@ crates/tui/tests/tui_test.rs	symfony/tui	Tests/TuiTest.php	cce4454a05aacdecd3fed
 crates/tui/tests/widget/bracketed_paste_trait_test.rs	symfony/tui	Tests/Widget/BracketedPasteTraitTest.php	cce4454a05aacdecd3fedce2c37fb19d7190708d
 crates/tui/tests/widget/cancellable_loader_widget_test.rs	symfony/tui	Tests/Widget/CancellableLoaderWidgetTest.php	cce4454a05aacdecd3fedce2c37fb19d7190708d
 crates/tui/tests/widget/container_test.rs	symfony/tui	Tests/Widget/ContainerTest.php	cce4454a05aacdecd3fedce2c37fb19d7190708d
+crates/tui/tests/widget/editor/editor_document_test.rs	symfony/tui	Tests/Widget/Editor/EditorDocumentTest.php	cce4454a05aacdecd3fedce2c37fb19d7190708d
+crates/tui/tests/widget/editor/editor_renderer_test.rs	symfony/tui	Tests/Widget/Editor/EditorRendererTest.php	cce4454a05aacdecd3fedce2c37fb19d7190708d
+crates/tui/tests/widget/editor/editor_viewport_test.rs	symfony/tui	Tests/Widget/Editor/EditorViewportTest.php	cce4454a05aacdecd3fedce2c37fb19d7190708d
+crates/tui/tests/widget/editor_test.rs	symfony/tui	Tests/Widget/EditorTest.php	cce4454a05aacdecd3fedce2c37fb19d7190708d
 crates/tui/tests/widget/figlet/figlet_font_test.rs	symfony/tui	Tests/Widget/Figlet/FigletFontTest.php	cce4454a05aacdecd3fedce2c37fb19d7190708d
 crates/tui/tests/widget/figlet/figlet_renderer_test.rs	symfony/tui	Tests/Widget/Figlet/FigletRendererTest.php	cce4454a05aacdecd3fedce2c37fb19d7190708d
 crates/tui/tests/widget/figlet/font_registry_test.rs	symfony/tui	Tests/Widget/Figlet/FontRegistryTest.php	cce4454a05aacdecd3fedce2c37fb19d7190708d

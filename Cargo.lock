@@ -8190,6 +8190,7 @@ name = "symfony-tui"
 version = "0.1.0"
 dependencies = [
  "flate2",
+ "getrandom 0.4.4",
  "indexmap",
  "php2rust-value",
  "revolt-event-loop",

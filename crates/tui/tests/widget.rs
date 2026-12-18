@@ -5,6 +5,8 @@
 mod bracketed_paste_trait_test;
 mod cancellable_loader_widget_test;
 mod container_test;
+mod editor;
+mod editor_test;
 mod figlet;
 mod figlet_test;
 mod input_test;

@@ -60,6 +60,12 @@ pub trait StyleSheetHooks {
     fn merge_styles(&self, styles: Vec<Rc<Style>>) -> Rc<Style> {
         StyleSheet::default_merge_styles(styles)
     }
+
+    /// `resolveElement()`; [`StyleSheet::default_resolve_element()`] is
+    /// `parent::resolveElement()`.
+    fn resolve_element(&self, sheet: &StyleSheet, widget: &dyn Widget, element: &str) -> Rc<Style> {
+        sheet.default_resolve_element(widget, element)
+    }
 }
 
 /// The rules of one breakpoint, or the base rules: selector to style.
@@ -201,6 +207,16 @@ impl StyleSheet {
     /// the widget's states.
     #[must_use]
     pub fn resolve_element(&self, widget: &dyn Widget, element: &str) -> Rc<Style> {
+        match &self.hooks {
+            Some(hooks) => hooks.resolve_element(self, widget, element),
+            None => self.default_resolve_element(widget, element),
+        }
+    }
+
+    /// `StyleSheet::resolveElement()` itself, for a subclass's hook to call
+    /// as `parent::resolveElement()`.
+    #[must_use]
+    pub fn default_resolve_element(&self, widget: &dyn Widget, element: &str) -> Rc<Style> {
         let css_classes = self.get_css_classes(widget);
         let class_hierarchy = widget.base().get_class_hierarchy();
         let mut applicable_styles = Vec::new();
