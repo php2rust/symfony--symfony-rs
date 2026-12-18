@@ -1109,6 +1109,10 @@ impl ContainerProtected for Container {
         Self::to_value(self)
     }
 
+    fn has_service(&self, id: &str) -> bool {
+        self.state().services.contains_key(id)
+    }
+
     fn has_private(&self, id: &str) -> bool {
         self.state()
             .privates

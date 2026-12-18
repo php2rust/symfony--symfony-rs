@@ -301,6 +301,9 @@ pub struct ContainerBuilder {
     /// Whether service arguments read their env vars when the service is
     /// created, as the dumped container does.
     run_time_envs: bool,
+    /// Whether `initialized()` follows the aliases, as the dumped
+    /// container's `$aliases` do.
+    dumped_aliases: bool,
     env_counters: IdMap<i64>,
     autoconfigured_instanceof: IdMap<Definition>,
     autoconfigured_attributes: IdMap<Vec<AttributeConfigurator>>,
@@ -379,6 +382,7 @@ impl ContainerBuilder {
             used_tags: Vec::new(),
             env_placeholders: EnvPlaceholderMap::new(),
             run_time_envs: false,
+            dumped_aliases: false,
             env_counters: IdMap::new(),
             autoconfigured_instanceof: IdMap::new(),
             autoconfigured_attributes: IdMap::new(),
@@ -475,6 +479,16 @@ impl ContainerBuilder {
     /// created. A kernel boots on the builder itself, so it needs this.
     pub fn resolve_envs_at_run_time(&mut self) {
         self.run_time_envs = true;
+    }
+
+    /// Makes the compiled builder run as the container `PhpDumper` writes
+    /// from it, which a kernel boots on: its env placeholders read when a
+    /// service is created ([`Self::resolve_envs_at_run_time`]), and
+    /// `initialized()` of an alias that of the service it names (the
+    /// dumped container's `$aliases`, every alias left once compiled).
+    pub fn run_as_dumped_container(&mut self) {
+        self.resolve_envs_at_run_time();
+        self.dumped_aliases = true;
     }
 
     /// `value` with its env placeholders read, when
@@ -600,9 +614,20 @@ impl ContainerBuilder {
         }
     }
 
-    /// `initialized($id)`.
+    /// `initialized($id)`: `Container::initialized()`, which follows an
+    /// alias of the dumped container ([`Self::run_as_dumped_container`]).
     pub fn initialized(&self, id: &str) -> bool {
-        id != "service_container" && self.services.contains_key(id)
+        let mut id = id.to_owned();
+        if self.dumped_aliases {
+            // `$aliases` names the service an alias resolves to
+            for _ in 0..=self.alias_definitions.len() {
+                match self.alias_definitions.get(&id) {
+                    Some(alias) => id = alias.id(),
+                    None => break,
+                }
+            }
+        }
+        id != "service_container" && self.services.contains_key(&id)
     }
 
     /// `Container::has($id)`.
@@ -2998,6 +3023,10 @@ impl crate::container_interface::ContainerInterface for std::sync::Mutex<Contain
 impl crate::container_interface::ContainerProtected for std::sync::Mutex<ContainerBuilder> {
     fn to_value(&self) -> Value {
         with_builder(self, |builder| builder.this.clone().unwrap_or_default())
+    }
+
+    fn has_service(&self, id: &str) -> bool {
+        with_builder(self, |builder| builder.services.contains_key(id))
     }
 
     fn has_private(&self, id: &str) -> bool {

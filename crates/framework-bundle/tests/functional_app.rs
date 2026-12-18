@@ -1092,7 +1092,7 @@ pub fn booted(container: &dyn ContainerInterface, ids: &[String]) -> (Vec<String
     let protected = container.as_container().expect("a Container");
     let mut services: Vec<String> = ids
         .iter()
-        .filter(|id| container.initialized(id))
+        .filter(|id| protected.has_service(id))
         .cloned()
         .collect();
     services.sort();

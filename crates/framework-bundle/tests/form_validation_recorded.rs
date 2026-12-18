@@ -315,7 +315,7 @@ fn the_form_factory_validates_as_php_does() {
     ids.dedup();
     let services: Vec<String> = ids
         .iter()
-        .filter(|id| container.initialized(id))
+        .filter(|id| protected.has_service(id))
         .cloned()
         .collect();
     let privates: Vec<String> = ids
