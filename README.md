@@ -403,6 +403,7 @@ percentage; later changes are authoritative in `parity/`):
 | symfony/doctrine-messenger | 131 | 121 | 5 | 5 |
 | symfony/dom-crawler | 222 | 222 | 0 | 0 |
 | symfony/dotenv | 57 | 57 | 0 | 0 |
+| symfony/emoji | 10 | 10 | 0 | 0 |
 | symfony/engagespot-notifier | 11 | 11 | 0 | 0 |
 | symfony/error-handler | 114 | 100 | 14 | 0 |
 | symfony/esendex-notifier | 17 | 17 | 0 | 0 |
@@ -425,9 +426,9 @@ percentage; later changes are authoritative in `parity/`):
 | symfony/google-mailer | 4 | 4 | 0 | 0 |
 | symfony/html-sanitizer | 73 | 73 | 0 | 0 |
 | symfony/http-client-contracts | 0 | 0 | 0 | 0 |
-| symfony/http-client | 941 | 795 | 145 | 1 |
-| symfony/http-foundation | 959 | 929 | 18 | 12 |
-| symfony/http-kernel | 1,045 | 1,008 | 19 | 18 |
+| symfony/http-client | 941 | 796 | 145 | 0 |
+| symfony/http-foundation | 959 | 930 | 18 | 11 |
+| symfony/http-kernel | 1,045 | 1,021 | 24 | 0 |
 | symfony/infobip-mailer | 22 | 22 | 0 | 0 |
 | symfony/infobip-notifier | 12 | 12 | 0 | 0 |
 | symfony/intl | 209 | 183 | 26 | 0 |
@@ -506,7 +507,7 @@ percentage; later changes are authoritative in `parity/`):
 | symfony/semaphore | 128 | 105 | 1 | 22 |
 | symfony/sendberry-notifier | 12 | 12 | 0 | 0 |
 | symfony/sendgrid-mailer | 33 | 33 | 0 | 0 |
-| symfony/serializer | 1,101 | 1,092 | 8 | 1 |
+| symfony/serializer | 1,101 | 1,093 | 8 | 0 |
 | symfony/service-contracts | 0 | 0 | 0 | 0 |
 | symfony/sevenio-notifier | 15 | 15 | 0 | 0 |
 | symfony/simple-textin-notifier | 13 | 13 | 0 | 0 |
@@ -523,7 +524,7 @@ percentage; later changes are authoritative in `parity/`):
 | symfony/smsmode-notifier | 16 | 16 | 0 | 0 |
 | symfony/spot-hit-notifier | 13 | 13 | 0 | 0 |
 | symfony/stopwatch | 33 | 33 | 0 | 0 |
-| symfony/string | 266 | 262 | 1 | 3 |
+| symfony/string | 266 | 265 | 1 | 0 |
 | symfony/sweego-mailer | 18 | 18 | 0 | 0 |
 | symfony/sweego-notifier | 22 | 22 | 0 | 0 |
 | symfony/telegram-notifier | 35 | 35 | 0 | 0 |
@@ -532,7 +533,7 @@ percentage; later changes are authoritative in `parity/`):
 | symfony/translation-contracts | 0 | 0 | 0 | 0 |
 | symfony/translation | 319 | 317 | 2 | 0 |
 | symfony/turbo-sms-notifier | 19 | 19 | 0 | 0 |
-| symfony/twig-bridge | 2,021 | 2,005 | 15 | 1 |
+| symfony/twig-bridge | 2,021 | 2,006 | 15 | 0 |
 | symfony/twig-bundle | 43 | 42 | 1 | 0 |
 | symfony/twilio-notifier | 22 | 22 | 0 | 0 |
 | symfony/twitter-notifier | 14 | 14 | 0 | 0 |
@@ -551,7 +552,7 @@ percentage; later changes are authoritative in `parity/`):
 | symfony/yunpian-notifier | 12 | 12 | 0 | 0 |
 | symfony/zendesk-notifier | 11 | 11 | 0 | 0 |
 | symfony/zulip-notifier | 18 | 18 | 0 | 0 |
-| **Total** | **27,315** | **26,269** | **796** | **250** |
+| **Total** | **27,325** | **26,299** | **801** | **225** |
 
 The packages that moved to their own php2rust repositories, and the
 dependencies ported in their own php2rust repositories, keep their test
@@ -654,12 +655,11 @@ has no manifest on its default branch yet):
 
 Every package pinned in `parity/packages.tsv` has a manifest; those
 without a Rust port yet are all `pending`, and the contracts packages
-that ship no PHPUnit tests have the header line alone. On December 18, 2026, 167 of the
-178 manifests have no pending rows (20 of them are listed in
-`parity/done.txt`). The 11 packages with pending rows are Cache (120, the
-Relay tests), Lock (38), RedisMessenger (29), Semaphore (22), HttpKernel
-(18), HttpFoundation (12), DoctrineMessenger (5), String (3), HttpClient,
-Serializer and TwigBridge (1 each). M1 is underway: Config has its Definition, Builder, dumpers, XmlUtils, loaders,
+that ship no PHPUnit tests have the header line alone. On December 18, 2026, 173 of the
+179 manifests have no pending rows (26 of them are listed in
+`parity/done.txt`). The 6 packages with pending rows are Cache (120, the
+Relay tests), Lock (38), RedisMessenger (29), Semaphore (22),
+HttpFoundation (11, the Relay tests) and DoctrineMessenger (5). M1 is underway: Config has its Definition, Builder, dumpers, XmlUtils, loaders,
 filesystem resources and ConfigCache ported (the reflection-based
 resources, decision 17, are a later stage); String, Console (the subset the Yaml and
 Dotenv commands use), Translation's XLIFF and Qt loaders and the XML
