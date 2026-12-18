@@ -88,6 +88,7 @@
 #   scripts/record.sh di-abstract-extension crates/dependency-injection/tests/data/abstract_extension.json
 #   scripts/record.sh di-kernel-bundle crates/dependency-injection/tests/data/kernel_bundle.json
 #   scripts/record.sh di-hash crates/dependency-injection/tests/data/hash.json
+#   scripts/record.sh di-attributes crates/dependency-injection/tests/data/attributes.json (the objects the DI attribute classes build)
 #   scripts/record.sh console-di crates/console-dependency-injection/tests/data/di_passes.json
 #   scripts/record.sh console-di-locators crates/console-dependency-injection/tests/data/argument_locators.json
 #   scripts/record.sh console-bundle crates/console-dependency-injection/tests/data/console_bundle.json
@@ -1650,6 +1651,16 @@ di_kernel_bundle() {
     echo "Kernel bundle vectors written to $out"
 }
 
+di_attributes() {
+    local out=crates/dependency-injection/tests/data/attributes.json tmp
+    mkdir -p oracle/out crates/dependency-injection/tests/data
+    tmp=$(mktemp -p oracle/out)
+    oracle oracle/recorders/di_attributes.php > "$tmp"
+    python -c 'import json,sys; json.load(open(sys.argv[1], encoding="utf-8"))' "$tmp"
+    mv "$tmp" "$out"
+    echo "DI attribute objects written to $out"
+}
+
 di_hash() {
     local out=crates/dependency-injection/tests/data/hash.json tmp
     mkdir -p oracle/out crates/dependency-injection/tests/data
@@ -2335,6 +2346,7 @@ case "${1:-}" in
     security-bundle-functional-kernel) security_bundle_functional_kernel ;;
     twig-bridge-handler) twig_bridge_handler ;;
     twig-bridge-translation) twig_bridge_translation ;;
+    di-attributes) di_attributes ;;
     di-hash) di_hash ;;
     http-kernel-bundle) http_kernel_bundle ;;
     di-create-service) di_create_service ;;

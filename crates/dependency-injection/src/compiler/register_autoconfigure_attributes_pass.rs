@@ -26,38 +26,13 @@ use php_value::{PhpArray, Value};
 use super::autowire_required_properties_pass::attributes_of;
 use super::compiler_pass_interface::CompilerPassInterface;
 use crate::argument::{BoundArgument, INSTANCEOF_BINDING, ServiceClosureArgument};
+use crate::attribute::{self, AUTOCONFIGURE, LAZY, autoconfigure};
 use crate::class_metadata::{AttributeMetadata, ClassMetadata};
 use crate::container_builder::ContainerBuilder;
 use crate::container_interface::InvalidBehavior;
 use crate::definition::Definition;
 use crate::exception::{Error, Result};
 use crate::reference::Reference;
-
-/// `Autoconfigure::class`.
-pub const AUTOCONFIGURE: &str = "Symfony\\Component\\DependencyInjection\\Attribute\\Autoconfigure";
-/// `AutoconfigureTag::class`.
-pub const AUTOCONFIGURE_TAG: &str =
-    "Symfony\\Component\\DependencyInjection\\Attribute\\AutoconfigureTag";
-/// `AutoconfigureResourceTag::class`.
-pub const AUTOCONFIGURE_RESOURCE_TAG: &str =
-    "Symfony\\Component\\DependencyInjection\\Attribute\\AutoconfigureResourceTag";
-/// `Lazy::class`.
-pub const LAZY: &str = "Symfony\\Component\\DependencyInjection\\Attribute\\Lazy";
-
-/// `Autoconfigure::__construct()`'s parameters, in order.
-const AUTOCONFIGURE_PARAMETERS: [&str; 11] = [
-    "tags",
-    "calls",
-    "bind",
-    "lazy",
-    "public",
-    "shared",
-    "autowire",
-    "properties",
-    "configurator",
-    "constructor",
-    "resourceTags",
-];
 
 /// `ContentLoaderTrait::INSTANCEOF_KEYWORDS`.
 const INSTANCEOF_KEYWORDS: [&str; 11] = [
@@ -130,82 +105,30 @@ fn key(class: &str) -> String {
     class.trim_start_matches('\\').to_ascii_lowercase()
 }
 
-/// `(array) $attribute->newInstance()`.
+/// `(array) $attribute->newInstance()`: the core classes by their ports
+/// in [`crate::attribute`], a subclass by the constructor of its class
+/// metadata (the container's class registry); a subclass without one is
+/// refused.
 fn attribute_to_array(
     container: &ContainerBuilder,
     attribute: &AttributeMetadata,
 ) -> Result<PhpArray> {
-    let argument = |position: i64, name: &str| {
-        attribute
-            .arguments
-            .get(&Key::from(name))
-            .or_else(|| attribute.arguments.get(&Key::Int(position)))
-            .cloned()
-    };
-    let class = key(&attribute.class);
-    let mut properties = PhpArray::new();
-    if class == key(LAZY) {
-        properties.insert("lazy", argument(0, "lazy").unwrap_or(Value::Bool(true)));
-        return Ok(properties);
-    }
-    let tag = |type_: &str| -> (String, Value) {
-        let name = argument(0, "name").filter(|v| !v.is_null());
-        let attributes = argument(1, "attributes").unwrap_or(Value::Array(PhpArray::new()));
-        let mut tag = PhpArray::new();
-        match name.as_ref().and_then(Value::to_php_string) {
-            Some(name) => tag.insert(Key::from(name), attributes),
-            None => tag.insert(0, attributes),
-        }
-        (
-            type_.to_string(),
-            Value::Array(PhpArray::list([Value::Array(tag)])),
-        )
-    };
-    let given: Vec<(String, Value)> = if class == key(AUTOCONFIGURE) {
-        AUTOCONFIGURE_PARAMETERS
-            .iter()
-            .zip(0..)
-            .filter_map(|(name, position)| {
-                argument(position, name).map(|v| ((*name).to_string(), v))
-            })
-            .collect()
-    } else if class == key(AUTOCONFIGURE_TAG) {
-        vec![tag("tags")]
-    } else if class == key(AUTOCONFIGURE_RESOURCE_TAG) {
-        vec![tag("resourceTags")]
-    } else if let Some(constructor) = container
-        .class_registry()
-        .class(&attribute.class)
-        .and_then(|class| class.constructor.clone())
-    {
-        let instance = constructor.call(&attribute.arguments)?;
-        let Value::Object(instance) = instance else {
-            return Err(Error::logic(format!(
-                "The constructor of the attribute \"{}\" gave no object.",
-                attribute.class.trim_start_matches('\\')
-            )));
-        };
-        instance
-            .properties()
-            .iter()
-            .map(|(name, value)| {
-                (
-                    String::from_utf8_lossy(&name.bytes()).into_owned(),
-                    value.clone(),
-                )
-            })
-            .collect()
-    } else {
+    let instance = attribute::new_instance_in(&container.class_registry(), attribute)?;
+    let Value::Object(instance) = instance else {
         return Err(Error::logic(format!(
-            "Instantiating the attribute \"{}\" needs PHP code to run, which this build-time port does not do.",
+            "The constructor of the attribute \"{}\" gave no object.",
             attribute.class.trim_start_matches('\\')
         )));
     };
-    for name in AUTOCONFIGURE_PARAMETERS {
+    if key(&attribute.class) == key(LAZY) {
+        return Ok(instance.properties());
+    }
+    let mut properties = PhpArray::new();
+    for name in autoconfigure::PARAMETERS {
         properties.insert(name, Value::Null);
     }
-    for (name, value) in given {
-        properties.insert(name.as_str(), value);
+    for (name, value) in instance.properties().iter() {
+        properties.insert(name.clone(), value.clone());
     }
     Ok(properties)
 }

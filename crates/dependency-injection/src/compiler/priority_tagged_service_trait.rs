@@ -20,14 +20,13 @@ use php_value::{PhpArray, Value};
 use symfony_deprecation_contracts::trigger_deprecation;
 
 use crate::argument::IteratorArgument;
+pub use crate::attribute::AS_TAGGED_ITEM;
+use crate::attribute::as_tagged_item;
 use crate::class_metadata::{AttributeMetadata, ClassMetadata, ClassRegistry};
 use crate::container_builder::ContainerBuilder;
 use crate::container_interface::InvalidBehavior;
 use crate::exception::{Error, Result};
 use crate::reference::Reference;
-
-/// `AsTaggedItem::class`.
-pub const AS_TAGGED_ITEM: &str = "Symfony\\Component\\DependencyInjection\\Attribute\\AsTaggedItem";
 
 /// The `string|TaggedIteratorArgument $tagName` of the trait.
 #[derive(Debug, Clone)]
@@ -209,8 +208,8 @@ pub fn find_and_sort_tagged_services(
             && let Some(r) = &reflector
         {
             for attribute in class_attributes(r, AS_TAGGED_ITEM) {
-                let index = attribute_argument(attribute, 0, "index").unwrap_or_default();
-                let priority = attribute_argument(attribute, 1, "priority").unwrap_or_default();
+                let as_tagged_item::Arguments { index, priority } =
+                    as_tagged_item::Arguments::from_attribute(attribute);
                 let mut entry = PhpArray::new();
                 entry.insert("priority", priority.clone());
                 entry.insert(index_attribute.as_deref().unwrap_or(""), index.clone());
@@ -360,7 +359,7 @@ pub fn find_and_sort_tagged_services(
                     if default_index.is_none() {
                         default_index = class_attributes(inner, AS_TAGGED_ITEM)
                             .next()
-                            .and_then(|a| attribute_argument(a, 0, "index"))
+                            .map(|a| as_tagged_item::Arguments::from_attribute(a).index)
                             .filter(|v| !v.is_null());
                     }
                 }

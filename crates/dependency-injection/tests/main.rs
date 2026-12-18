@@ -27,6 +27,7 @@ mod alias_test;
 mod analyze_service_references_pass_test;
 mod app_reference_test;
 mod attribute_autoconfiguration_pass_test;
+mod attribute_objects_test;
 mod auto_alias_service_pass_test;
 mod autowire_callable_test;
 mod autowire_inline_test;
