@@ -17,13 +17,16 @@
 //!   returns.
 //! - The multipart boundary and the keys that stand for streams are fresh
 //!   random bytes, where PHP chains xxh128 hashes from a random seed: both
-//!   are only unique tokens.
+//!   are only unique tokens. Their lengths follow PHP's `static $cookie`:
+//!   8 bytes (a 10-character boundary) until a body has held a stream, and
+//!   16 bytes (the xxh128 hash, a 22-character boundary) from then on.
 //! - `idn_to_ascii()` is the `idna` crate's UTS #46 processing
 //!   (nontransitional, STD3 rules, bidi and joiner checks, DNS lengths);
 //!   PHP's intl extension is assumed loaded.
 //!
 //! Upstream: symfony/http-client HttpClientTrait.php
 
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Mutex, PoisonError};
 use std::{fmt, mem};
 
@@ -772,7 +775,13 @@ fn normalize_form(mut form: PhpArray, normalized_headers: &mut PhpArray) -> Resu
     let boundary = if let Some(boundary) = multipart_boundary(&content_type) {
         boundary
     } else {
-        let boundary = token(&random_bytes::<8>());
+        // `$cookie ??= random_bytes(8)`: the cookie is an xxh128 hash
+        // (16 bytes) once any body held a stream (`static $cookie`).
+        let boundary = if COOKIE_HASHED.load(Ordering::Relaxed) {
+            token(&random_bytes::<16>())
+        } else {
+            token(&random_bytes::<8>())
+        };
         let line = concat(&[b"Content-Type: multipart/form-data; boundary=", &boundary]);
         normalized_headers.insert("content-type", header_list(&line));
         boundary
@@ -1005,6 +1014,7 @@ fn cast_form(form: &mut PhpArray, streams: &mut Vec<(Vec<u8>, Resource)>) -> Res
         match value {
             Value::Array(children) => cast_form(children, streams)?,
             Value::Resource(resource) => {
+                COOKIE_HASHED.store(true, Ordering::Relaxed);
                 let k = token(&random_bytes::<16>());
                 streams.push((k.clone(), resource.clone()));
                 *value = Value::String(k.into());
@@ -1039,6 +1049,11 @@ fn token(bytes: &[u8]) -> Vec<u8> {
     encoded.truncate(encoded.len().saturating_sub(2));
     encoded
 }
+
+/// Whether PHP's `static $cookie` in `normalizeBody()` is an xxh128 hash
+/// yet: it becomes one the first time a body part is a stream, and stays
+/// one for the rest of the process.
+static COOKIE_HASHED: AtomicBool = AtomicBool::new(false);
 
 fn random_bytes<const N: usize>() -> [u8; N] {
     let mut bytes = [0; N];
