@@ -781,7 +781,7 @@ Tests/TuiTest.php	TuiTest::testOnTickReceivesDeltaTime	ported	crates/tui/tests/t
 Tests/TuiTest.php	TuiTest::testOnWorksWithInvokableObject	pending	
 Tests/TuiTest.php	TuiTest::testRenderAllLinesRespectWidth	ported	crates/tui/tests/tui_test.rs::testRenderAllLinesRespectWidth
 Tests/TuiTest.php	TuiTest::testRequestRenderForce	ported	crates/tui/tests/tui_test.rs::testRequestRenderForce
-Tests/TuiTest.php	TuiTest::testResizeRepaintsTheWholeScreenUnlessOnlyTheHeightChangedInTermux	pending	
+Tests/TuiTest.php	TuiTest::testResizeRepaintsTheWholeScreenUnlessOnlyTheHeightChangedInTermux	ported	crates/tui/tests/tui_test.rs::testResizeRepaintsTheWholeScreenUnlessOnlyTheHeightChangedInTermux
 Tests/TuiTest.php	TuiTest::testRootAutoFocusesFirstFocusable	ported	crates/tui/tests/tui_test.rs::testRootAutoFocusesFirstFocusable
 Tests/TuiTest.php	TuiTest::testSameSizeResizeRepaintsTheFullScreen	ported	crates/tui/tests/tui_test.rs::testSameSizeResizeRepaintsTheFullScreen
 Tests/TuiTest.php	TuiTest::testScheduledCallbacksRunAgainWhenAStoppedTuiStartsAgain	ported	crates/tui/tests/tui_test.rs::testScheduledCallbacksRunAgainWhenAStoppedTuiStartsAgain
@@ -790,7 +790,7 @@ Tests/TuiTest.php	TuiTest::testSimulateInputAfterStop	ported	crates/tui/tests/tu
 Tests/TuiTest.php	TuiTest::testSimulateResize	ported	crates/tui/tests/tui_test.rs::testSimulateResize
 Tests/TuiTest.php	TuiTest::testSimulateResizeTriggersRender	ported	crates/tui/tests/tui_test.rs::testSimulateResizeTriggersRender
 Tests/TuiTest.php	TuiTest::testStartAfterStopDrawsTheFrameBelowTheOutputPrintedInBetween	ported	crates/tui/tests/tui_test.rs::testStartAfterStopDrawsTheFrameBelowTheOutputPrintedInBetween
-Tests/TuiTest.php	TuiTest::testStartReadsTheSizeOnceTheTerminalIsStarted	pending	
+Tests/TuiTest.php	TuiTest::testStartReadsTheSizeOnceTheTerminalIsStarted	ported	crates/tui/tests/tui_test.rs::testStartReadsTheSizeOnceTheTerminalIsStarted
 Tests/TuiTest.php	TuiTest::testStartStillClearsTheScreenWhenAForcedRenderWasPending	ported	crates/tui/tests/tui_test.rs::testStartStillClearsTheScreenWhenAForcedRenderWasPending
 Tests/TuiTest.php	TuiTest::testStartWithAnotherSizeDoesNotClearTheScreen	ported	crates/tui/tests/tui_test.rs::testStartWithAnotherSizeDoesNotClearTheScreen
 Tests/TuiTest.php	TuiTest::testStopFromInputEventListenerDoesNotCrash	ported	crates/tui/tests/tui_test.rs::testStopFromInputEventListenerDoesNotCrash

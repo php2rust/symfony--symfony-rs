@@ -10,13 +10,15 @@ use symfony_tui::event::{InputEvent, TickEvent};
 use symfony_tui::input::{Keybindings, key};
 use symfony_tui::render::{RenderContext, Renderer};
 use symfony_tui::style::{Style, StyleSheet};
+use symfony_tui::terminal::env::{getenv, putenv};
+use symfony_tui::terminal::terminal_interface::{Callback, InputCallback};
 use symfony_tui::terminal::{ScreenBuffer, TerminalInterface, VirtualTerminal};
 use symfony_tui::widget::{
     AbstractWidget, ContainerWidget, InputWidget, Lines, TextWidget, Widget, WidgetRef, same_widget,
 };
 use symfony_tui::{Exception, Result, Tui};
 
-use crate::support::{assert_contains, assert_not_contains, show};
+use crate::support::{assert_contains, assert_not_contains, contains, show};
 
 type Terminal = Rc<RefCell<VirtualTerminal>>;
 
@@ -495,6 +497,134 @@ fn testStartStillClearsTheScreenWhenAForcedRenderWasPending() {
 
     assert_contains("\x1b[2J", output(&terminal));
     assert_contains("Hello", output(&terminal));
+}
+
+/// Restores the environment variables it saved, as upstream's `finally`
+/// blocks do with `putenv()`.
+struct EnvRestore(Vec<(&'static str, Option<Vec<u8>>)>);
+
+impl EnvRestore {
+    /// `$previous[$name] = getenv($name); putenv($name);` for each name.
+    fn clear(names: [&'static str; 4]) -> Self {
+        let previous = names.iter().map(|&name| (name, getenv(name))).collect();
+        for name in names {
+            putenv(name, None);
+        }
+        Self(previous)
+    }
+}
+
+impl Drop for EnvRestore {
+    fn drop(&mut self) {
+        for (name, value) in &self.0 {
+            let value = value
+                .as_ref()
+                .map(|value| String::from_utf8_lossy(value).into_owned());
+            putenv(name, value.as_deref());
+        }
+    }
+}
+
+/// `$this->createStub(TerminalInterface::class)` with the callbacks of
+/// testStartReadsTheSizeOnceTheTerminalIsStarted.
+struct SizeStubTerminal {
+    started: Rc<Cell<bool>>,
+    rows: Rc<Cell<i64>>,
+    output: Rc<RefCell<Vec<u8>>>,
+    on_resize: Rc<RefCell<Option<Callback>>>,
+}
+
+impl TerminalInterface for SizeStubTerminal {
+    fn start(
+        &mut self,
+        _on_input: InputCallback,
+        on_resize: Callback,
+        _on_kitty_protocol_activated: Callback,
+    ) {
+        self.started.set(true);
+        self.on_resize.replace(Some(on_resize));
+    }
+
+    fn stop(&mut self) {}
+
+    fn write(&mut self, data: &[u8]) {
+        self.output.borrow_mut().extend_from_slice(data);
+    }
+
+    // A size cached before start() and read again once the terminal is started
+    fn get_columns(&self) -> i64 {
+        if self.started.get() { 40 } else { 80 }
+    }
+
+    fn get_rows(&self) -> i64 {
+        self.rows.get()
+    }
+
+    fn is_kitty_protocol_active(&self) -> bool {
+        false
+    }
+
+    fn move_by(&mut self, _lines: i64) {}
+
+    fn hide_cursor(&mut self) {}
+
+    fn show_cursor(&mut self) {}
+
+    fn clear_line(&mut self) {}
+
+    fn clear_from_cursor(&mut self) {}
+
+    fn clear_screen(&mut self) {}
+
+    fn set_title(&mut self, _title: &[u8]) {}
+
+    fn bell(&mut self) {}
+
+    fn is_virtual(&self) -> bool {
+        false
+    }
+}
+
+/// `implode("\n", range(1, 30))`.
+fn thirty_lines() -> String {
+    (1..=30)
+        .map(|n| n.to_string())
+        .collect::<Vec<_>>()
+        .join("\n")
+}
+
+#[test]
+fn testStartReadsTheSizeOnceTheTerminalIsStarted() {
+    let _restore = EnvRestore::clear(["TERMUX_VERSION", "TMUX", "STY", "ZELLIJ"]);
+    putenv("TERMUX_VERSION", Some("0.118"));
+
+    let started = Rc::new(Cell::new(false));
+    let rows = Rc::new(Cell::new(20));
+    let output = Rc::new(RefCell::new(Vec::new()));
+    let on_resize: Rc<RefCell<Option<Callback>>> = Rc::default();
+    let terminal = Rc::new(RefCell::new(SizeStubTerminal {
+        started,
+        rows: rows.clone(),
+        output: output.clone(),
+        on_resize: on_resize.clone(),
+    }));
+
+    let tui = Tui::new(terminal);
+    tui.add(TextWidget::new(thirty_lines()));
+    tui.start();
+    tui.process_render().unwrap();
+    output.borrow_mut().clear();
+
+    rows.set(12);
+    let mut resize = on_resize.take().unwrap();
+    resize();
+    on_resize.replace(Some(resize));
+    tui.process_render().unwrap();
+
+    assert!(
+        !contains(&*output.borrow(), "\x1b[2J"),
+        "Only the height changed since the terminal was started."
+    );
 }
 
 #[test]
@@ -984,6 +1114,42 @@ fn testOnInfersEventClassWithPriority() {
 
     assert_eq!(vec!["high", "low"], *order.borrow());
     tui.stop();
+}
+
+#[rstest]
+#[case::height_change_in_termux(Some("0.118"), None, 40, 12, false)]
+#[case::width_change_in_termux(Some("0.118"), None, 30, 20, true)]
+#[case::same_size_in_termux(Some("0.118"), None, 40, 20, true)]
+#[case::height_change_in_tmux_in_termux(Some("0.118"), Some(("TMUX", "/tmp/tmux-10123/default,1234,0")), 40, 12, true)]
+#[case::height_change_in_gnu_screen_in_termux(Some("0.118"), Some(("STY", "1234.pts-0.localhost")), 40, 12, true)]
+#[case::height_change_in_zellij_in_termux(Some("0.118"), Some(("ZELLIJ", "0")), 40, 12, true)]
+#[case::height_change_elsewhere(None, None, 40, 12, true)]
+fn testResizeRepaintsTheWholeScreenUnlessOnlyTheHeightChangedInTermux(
+    #[case] termux_version: Option<&str>,
+    #[case] multiplexer: Option<(&str, &str)>,
+    #[case] columns: i64,
+    #[case] rows: i64,
+    #[case] repaints: bool,
+) {
+    let _restore = EnvRestore::clear(["TERMUX_VERSION", "TMUX", "STY", "ZELLIJ"]);
+    if let Some(termux_version) = termux_version {
+        putenv("TERMUX_VERSION", Some(termux_version));
+    }
+    if let Some((name, value)) = multiplexer {
+        putenv(name, Some(value));
+    }
+
+    let terminal = terminal(40, 20);
+    let tui = Tui::new(terminal.clone());
+    tui.add(TextWidget::new(thirty_lines()));
+    tui.start();
+    tui.process_render().unwrap();
+    terminal.borrow_mut().clear_output();
+
+    VirtualTerminal::simulate_resize_shared(&terminal, columns, rows);
+    tui.process_render().unwrap();
+
+    assert_eq!(repaints, contains(output(&terminal), "\x1b[2J"));
 }
 
 #[test]
