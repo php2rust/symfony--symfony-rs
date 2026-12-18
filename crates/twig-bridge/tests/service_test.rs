@@ -321,3 +321,57 @@ fn a_path_that_is_not_a_directory_is_a_loader_error() {
         error.message
     );
 }
+
+/// A suggestor of the packages that define a filter, as twig/extra-bundle's
+/// `MissingExtensionSuggestor`: `suggestFilter($name)` throws for `markdown_to_html`.
+#[derive(Debug)]
+struct Suggestor;
+
+impl PhpObject for Suggestor {
+    fn class(&self) -> &'static str {
+        "Twig\\Extra\\TwigExtraBundle\\MissingExtensionSuggestor"
+    }
+
+    fn properties(&self) -> PhpArray {
+        PhpArray::new()
+    }
+
+    fn call_method(&self, name: &str, arguments: &[Value]) -> Option<Result<Value, Thrown>> {
+        if name != "suggestFilter" {
+            return None;
+        }
+        let filter = arguments.first().map_or_else(String::new, text);
+        Some(if filter == "markdown_to_html" {
+            Err(Thrown::new(
+                "Twig\\Error\\SyntaxError",
+                "The \"markdown_to_html\" filter is part of the MarkdownExtension.",
+                0,
+            ))
+        } else {
+            Ok(Value::Bool(false))
+        })
+    }
+}
+
+#[test]
+fn undefined_filter_callbacks_are_asked_for_an_unknown_filter() {
+    let twig = twig();
+    let callback = Value::Array(php_array![
+        0 => Value::Object(Arc::new(Suggestor)),
+        1 => "suggestFilter",
+    ]);
+    call(&twig, "registerUndefinedFilterCallback", &[callback]).unwrap();
+    let environment = EnvironmentObject::of(&twig).unwrap();
+
+    let error = environment
+        .with_environment(|env| env.filter(b"markdown_to_html").map(|_| ()))
+        .unwrap_err();
+    assert_eq!("Twig\\Error\\SyntaxError", error.class());
+    // `false`: no filter, and no error
+    assert!(
+        environment
+            .with_environment(|env| env.filter(b"nope"))
+            .unwrap()
+            .is_none()
+    );
+}
