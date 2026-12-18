@@ -77,3 +77,83 @@ pub trait TerminalInterface {
     /// Whether this is a virtual (non-TTY) terminal.
     fn is_virtual(&self) -> bool;
 }
+
+/// A terminal shared by the TUI, its screen writer and its widgets, as a
+/// PHP object is.
+#[expect(
+    clippy::disallowed_types,
+    reason = "the terminal is shared by the TUI, its screen writer and its widgets"
+)]
+pub type SharedTerminal = std::rc::Rc<std::cell::RefCell<dyn TerminalInterface>>;
+
+#[expect(
+    clippy::disallowed_types,
+    reason = "the terminal is shared by the TUI, its screen writer and its widgets"
+)]
+impl<T: TerminalInterface + ?Sized> TerminalInterface for std::rc::Rc<std::cell::RefCell<T>> {
+    fn start(
+        &mut self,
+        on_input: InputCallback,
+        on_resize: Callback,
+        on_kitty_protocol_activated: Callback,
+    ) {
+        self.borrow_mut()
+            .start(on_input, on_resize, on_kitty_protocol_activated);
+    }
+
+    fn stop(&mut self) {
+        self.borrow_mut().stop();
+    }
+
+    fn write(&mut self, data: &[u8]) {
+        self.borrow_mut().write(data);
+    }
+
+    fn get_columns(&self) -> i64 {
+        self.borrow().get_columns()
+    }
+
+    fn get_rows(&self) -> i64 {
+        self.borrow().get_rows()
+    }
+
+    fn is_kitty_protocol_active(&self) -> bool {
+        self.borrow().is_kitty_protocol_active()
+    }
+
+    fn move_by(&mut self, lines: i64) {
+        self.borrow_mut().move_by(lines);
+    }
+
+    fn hide_cursor(&mut self) {
+        self.borrow_mut().hide_cursor();
+    }
+
+    fn show_cursor(&mut self) {
+        self.borrow_mut().show_cursor();
+    }
+
+    fn clear_line(&mut self) {
+        self.borrow_mut().clear_line();
+    }
+
+    fn clear_from_cursor(&mut self) {
+        self.borrow_mut().clear_from_cursor();
+    }
+
+    fn clear_screen(&mut self) {
+        self.borrow_mut().clear_screen();
+    }
+
+    fn set_title(&mut self, title: &[u8]) {
+        self.borrow_mut().set_title(title);
+    }
+
+    fn bell(&mut self) {
+        self.borrow_mut().bell();
+    }
+
+    fn is_virtual(&self) -> bool {
+        self.borrow().is_virtual()
+    }
+}

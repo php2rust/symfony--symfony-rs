@@ -2,8 +2,14 @@
 //! repeat callbacks executed from the TUI tick.
 //!
 //! Upstream: symfony/tui Loop/TickScheduler.php
+#![expect(
+    clippy::disallowed_types,
+    reason = "a run calls the callback without the schedule borrowed, so the callback may schedule and cancel"
+)]
 
+use std::cell::{Cell, RefCell};
 use std::fmt;
+use std::rc::Rc;
 
 use indexmap::IndexMap;
 use php_value::clock;
@@ -12,25 +18,35 @@ use php_value::numeric::float_to_string;
 use crate::exception::{Exception, Result};
 use crate::php;
 
+/// A scheduled callback, shared with the run that calls it.
+type Callback = Rc<RefCell<dyn FnMut()>>;
+
 /// One scheduled callback.
+#[derive(Clone)]
 struct Scheduled {
-    callback: Box<dyn FnMut()>,
+    callback: Callback,
     interval: f64,
     next_run_at: f64,
 }
 
 /// `TickScheduler`.
+///
+/// Its methods take `&self`, as the callbacks it runs may schedule and
+/// cancel on it.
 #[derive(Default)]
 pub struct TickScheduler {
-    counter: i64,
-    intervals: IndexMap<String, Scheduled>,
+    counter: Cell<i64>,
+    intervals: RefCell<IndexMap<String, Scheduled>>,
 }
 
 impl fmt::Debug for TickScheduler {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         f.debug_struct("TickScheduler")
-            .field("counter", &self.counter)
-            .field("intervals", &self.intervals.keys().collect::<Vec<_>>())
+            .field("counter", &self.counter.get())
+            .field(
+                "intervals",
+                &self.intervals.borrow().keys().collect::<Vec<_>>(),
+            )
             .finish()
     }
 }
@@ -49,7 +65,7 @@ impl TickScheduler {
     ///
     /// `InvalidArgumentException` when the interval is not greater than 0.
     pub fn schedule(
-        &mut self,
+        &self,
         callback: impl FnMut() + 'static,
         interval_seconds: f64,
     ) -> Result<String> {
@@ -60,12 +76,12 @@ impl TickScheduler {
             )));
         }
 
-        self.counter += 1;
-        let id = format!("interval-{}", self.counter);
-        self.intervals.insert(
+        self.counter.set(self.counter.get() + 1);
+        let id = format!("interval-{}", self.counter.get());
+        self.intervals.borrow_mut().insert(
             id.clone(),
             Scheduled {
-                callback: Box::new(callback),
+                callback: Rc::new(RefCell::new(callback)),
                 interval: interval_seconds,
                 next_run_at: clock::microtime() + interval_seconds,
             },
@@ -75,23 +91,28 @@ impl TickScheduler {
     }
 
     /// `cancel()`.
-    pub fn cancel(&mut self, id: &str) {
-        self.intervals.shift_remove(id);
+    pub fn cancel(&self, id: &str) {
+        self.intervals.borrow_mut().shift_remove(id);
     }
 
     /// Runs the callbacks that are due at `now` (default `microtime(true)`).
-    pub fn run_due(&mut self, now: Option<f64>) {
-        if self.intervals.is_empty() {
+    pub fn run_due(&self, now: Option<f64>) {
+        if self.intervals.borrow().is_empty() {
             return;
         }
 
         let now = now.unwrap_or_else(clock::microtime);
-        let ids: Vec<String> = self.intervals.keys().cloned().collect();
+        let intervals: Vec<(String, Scheduled)> = self
+            .intervals
+            .borrow()
+            .iter()
+            .map(|(id, interval)| (id.clone(), interval.clone()))
+            .collect();
 
-        for id in ids {
-            let Some(interval) = self.intervals.get_mut(&id) else {
+        for (id, interval) in intervals {
+            if !self.intervals.borrow().contains_key(&id) {
                 continue;
-            };
+            }
 
             if interval.next_run_at > now {
                 continue;
@@ -118,8 +139,13 @@ impl TickScheduler {
                 next_run_at = interval.next_run_at + periods * interval.interval;
             }
 
-            interval.next_run_at = next_run_at;
-            (interval.callback)();
+            if let Some(scheduled) = self.intervals.borrow_mut().get_mut(&id) {
+                scheduled.next_run_at = next_run_at;
+            }
+            // A callback running again from inside itself is skipped.
+            if let Ok(mut callback) = interval.callback.try_borrow_mut() {
+                callback();
+            }
         }
     }
 
@@ -129,6 +155,7 @@ impl TickScheduler {
     pub fn get_next_delay(&self, now: Option<f64>) -> Option<f64> {
         let next_at = self
             .intervals
+            .borrow()
             .values()
             .map(|interval| interval.next_run_at)
             .reduce(php::min)?;

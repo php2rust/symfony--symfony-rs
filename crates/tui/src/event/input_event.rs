@@ -47,6 +47,10 @@ impl InputEvent {
     }
 }
 
+impl super::EventClass for InputEvent {
+    const CLASS: &'static str = Self::CLASS;
+}
+
 impl EventObject for InputEvent {
     fn class(&self) -> &'static str {
         Self::CLASS

@@ -20,7 +20,7 @@ fn counter() -> (impl FnMut() + 'static, Rc<Cell<i64>>) {
 
 #[test]
 fn testScheduleRejectsNonPositiveIntervals() {
-    let mut scheduler = TickScheduler::new();
+    let scheduler = TickScheduler::new();
 
     assert!(matches!(
         scheduler.schedule(|| {}, 0.0),
@@ -30,7 +30,7 @@ fn testScheduleRejectsNonPositiveIntervals() {
 
 #[test]
 fn testRunDueExecutesAndReschedulesCallbacks() {
-    let mut scheduler = TickScheduler::new();
+    let scheduler = TickScheduler::new();
     let (callback, calls) = counter();
     let start = clock::microtime();
 
@@ -56,7 +56,7 @@ fn testRunDueExecutesAndReschedulesCallbacks() {
 
 #[test]
 fn testRunDueDoesNotDriftBehindTheInterval() {
-    let mut scheduler = TickScheduler::new();
+    let scheduler = TickScheduler::new();
     let (callback, calls) = counter();
     let start = clock::microtime();
 
@@ -76,7 +76,7 @@ fn testRunDueDoesNotDriftBehindTheInterval() {
 
 #[test]
 fn testRunDueSkipsPeriodsMissedWhileTheLoopWasStalled() {
-    let mut scheduler = TickScheduler::new();
+    let scheduler = TickScheduler::new();
     let (callback, calls) = counter();
     let start = clock::microtime();
 
@@ -98,7 +98,7 @@ fn testRunDueSkipsPeriodsMissedWhileTheLoopWasStalled() {
 
 #[test]
 fn testCancelPreventsFutureExecution() {
-    let mut scheduler = TickScheduler::new();
+    let scheduler = TickScheduler::new();
     let (callback, calls) = counter();
     let start = clock::microtime();
 
@@ -119,7 +119,7 @@ fn testGetNextDelayReturnsNullWhenNoIntervals() {
 
 #[test]
 fn testGetNextDelayReturnsSmallestDelay() {
-    let mut scheduler = TickScheduler::new();
+    let scheduler = TickScheduler::new();
     let start = clock::microtime();
 
     scheduler.schedule(|| {}, 0.5).unwrap();

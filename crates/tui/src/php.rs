@@ -283,3 +283,29 @@ pub(crate) fn php_int(s: &[u8]) -> i64 {
     }
     if negative { -value } else { value }
 }
+
+/// The characters `trim()` strips by default: " \t\n\r\0\x0B".
+const TRIM_CHARS: &[u8] = b" \t\n\r\0\x0B";
+
+/// `trim($s)`.
+pub(crate) fn trim(s: &[u8]) -> &[u8] {
+    rtrim(ltrim(s))
+}
+
+/// `ltrim($s)`.
+pub(crate) fn ltrim(s: &[u8]) -> &[u8] {
+    let start = s
+        .iter()
+        .position(|b| !TRIM_CHARS.contains(b))
+        .unwrap_or(s.len());
+    &s[start..]
+}
+
+/// `rtrim($s)`.
+pub(crate) fn rtrim(s: &[u8]) -> &[u8] {
+    let end = s
+        .iter()
+        .rposition(|b| !TRIM_CHARS.contains(b))
+        .map_or(0, |end| end + 1);
+    &s[..end]
+}

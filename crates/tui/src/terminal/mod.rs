@@ -9,5 +9,5 @@ pub mod virtual_terminal;
 
 pub use screen_buffer::ScreenBuffer;
 pub use tee_terminal::TeeTerminal;
-pub use terminal_interface::{Callback, InputCallback, TerminalInterface};
+pub use terminal_interface::{Callback, InputCallback, SharedTerminal, TerminalInterface};
 pub use virtual_terminal::VirtualTerminal;

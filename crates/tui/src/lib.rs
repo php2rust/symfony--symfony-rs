@@ -12,6 +12,7 @@
 pub mod ansi;
 pub mod event;
 pub mod exception;
+pub mod focus;
 pub mod input;
 pub mod r#loop;
 mod php;
@@ -19,6 +20,8 @@ pub mod render;
 pub mod style;
 mod tables;
 pub mod terminal;
+pub mod tui;
 pub mod widget;
 
 pub use exception::{Exception, RenderException, Result};
+pub use tui::{TickCallback, Tui, TuiOptions};
