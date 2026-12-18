@@ -1,0 +1,4 @@
+# symfony/ring-central-notifier at e1305395a56b9ebc69470e59cfb83e77a5ce0f6c: upstream file	classes	code lines	status	rust files
+RingCentralOptions.php	RingCentralOptions	28	ported	crates/ring-central-notifier/src/ring_central_options.rs
+RingCentralTransport.php	RingCentralTransport	62	ported	crates/ring-central-notifier/src/ring_central_transport.rs
+RingCentralTransportFactory.php	RingCentralTransportFactory	24	ported	crates/ring-central-notifier/src/ring_central_transport_factory.rs

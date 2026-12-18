@@ -1,0 +1,30 @@
+[package]
+name = "symfony-twilio-notifier"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+description = "Port of symfony/twilio-notifier: the `Twilio` SMS transport and webhook"
+autotests = false
+
+[[test]]
+name = "integration"
+path = "tests/main.rs"
+
+[dependencies]
+php-value = { workspace = true }
+symfony-event-dispatcher-contracts = { path = "../event-dispatcher-contracts" }
+symfony-http-client = { path = "../http-client" }
+# TwilioRequestParser's Request and request matcher.
+symfony-http-foundation = { path = "../http-foundation" }
+symfony-notifier = { path = "../notifier", features = ["http-client"] }
+# TwilioRequestParser's SmsEvent.
+symfony-remote-event = { path = "../remote-event" }
+# TwilioRequestParser (an AbstractRequestParser).
+symfony-webhook = { path = "../webhook" }
+
+[dev-dependencies]
+rstest = "0.26.1"
+
+[lints]
+workspace = true

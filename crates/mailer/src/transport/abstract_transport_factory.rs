@@ -22,16 +22,20 @@ use crate::transport::dsn::Dsn;
 pub struct AbstractTransportFactory {
     /// `$this->dispatcher`.
     pub dispatcher: Option<Arc<dyn EventDispatcherInterface>>,
+    /// `$this->client`.
+    #[cfg(feature = "http-client")]
+    pub client: Option<Arc<dyn symfony_http_client::HttpClientInterface>>,
     /// `$this->logger`.
     pub logger: Option<Arc<dyn LoggerInterface>>,
 }
 
 impl std::fmt::Debug for AbstractTransportFactory {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        f.debug_struct("AbstractTransportFactory")
-            .field("dispatcher", &self.dispatcher.is_some())
-            .field("logger", &self.logger.is_some())
-            .finish()
+        let mut debug = f.debug_struct("AbstractTransportFactory");
+        debug.field("dispatcher", &self.dispatcher.is_some());
+        #[cfg(feature = "http-client")]
+        debug.field("client", &self.client.is_some());
+        debug.field("logger", &self.logger.is_some()).finish()
     }
 }
 
@@ -41,7 +45,27 @@ impl AbstractTransportFactory {
         dispatcher: Option<Arc<dyn EventDispatcherInterface>>,
         logger: Option<Arc<dyn LoggerInterface>>,
     ) -> Self {
-        Self { dispatcher, logger }
+        Self {
+            dispatcher,
+            #[cfg(feature = "http-client")]
+            client: None,
+            logger,
+        }
+    }
+
+    /// `__construct($dispatcher, $client, $logger)` with a client.
+    #[cfg(feature = "http-client")]
+    #[must_use]
+    pub fn with_client(
+        dispatcher: Option<Arc<dyn EventDispatcherInterface>>,
+        client: Option<Arc<dyn symfony_http_client::HttpClientInterface>>,
+        logger: Option<Arc<dyn LoggerInterface>>,
+    ) -> Self {
+        Self {
+            dispatcher,
+            client,
+            logger,
+        }
     }
 
     /// `supports($dsn)`: the scheme is one of `schemes`

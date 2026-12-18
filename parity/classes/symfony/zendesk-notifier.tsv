@@ -1,0 +1,4 @@
+# symfony/zendesk-notifier at 1fe29bde0cd1434b6750fd02099bb1ba51fb8bb5: upstream file	classes	code lines	status	rust files
+ZendeskOptions.php	ZendeskOptions	24	ported	crates/zendesk-notifier/src/zendesk_options.rs
+ZendeskTransport.php	ZendeskTransport	66	ported	crates/zendesk-notifier/src/zendesk_transport.rs
+ZendeskTransportFactory.php	ZendeskTransportFactory	34	ported	crates/zendesk-notifier/src/zendesk_transport_factory.rs

@@ -1,0 +1,3 @@
+# symfony/crowdin-translation-provider at 17dbae0d89c8a3ebee13aee2e9ad6750dd308bc7: upstream file	classes	code lines	status	rust files
+CrowdinProvider.php	CrowdinProvider	314	ported	crates/crowdin-translation-provider/src/crowdin_provider.rs
+CrowdinProviderFactory.php	CrowdinProviderFactory	40	ported	crates/crowdin-translation-provider/src/crowdin_provider_factory.rs

@@ -1,0 +1,3 @@
+# symfony/smsc-notifier at 68a887316d839785563b44153138b3e7125e6646: upstream file	classes	code lines	status	rust files
+SmscTransport.php	SmscTransport	66	ported	crates/smsc-notifier/src/smsc_transport.rs
+SmscTransportFactory.php	SmscTransportFactory	23	ported	crates/smsc-notifier/src/smsc_transport_factory.rs

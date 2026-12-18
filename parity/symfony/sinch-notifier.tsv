@@ -1,0 +1,13 @@
+# symfony/sinch-notifier at a2e64e6f605963e46ba1d12d893df7a3bb2889c1: upstream test	method	status	rust test
+Tests/SinchTransportFactoryTest.php	SinchTransportFactoryTest::testCreate	ported	crates/sinch-notifier/tests/sinch_transport_factory_test.rs::testCreate
+Tests/SinchTransportFactoryTest.php	SinchTransportFactoryTest::testIncompleteDsnException	ported	crates/sinch-notifier/tests/sinch_transport_factory_test.rs::testIncompleteDsnException
+Tests/SinchTransportFactoryTest.php	SinchTransportFactoryTest::testMissingRequiredOptionException	ported	crates/sinch-notifier/tests/sinch_transport_factory_test.rs::testMissingRequiredOptionException
+Tests/SinchTransportFactoryTest.php	SinchTransportFactoryTest::testSupports	ported	crates/sinch-notifier/tests/sinch_transport_factory_test.rs::testSupports
+Tests/SinchTransportFactoryTest.php	SinchTransportFactoryTest::testUnsupportedSchemeException	ported	crates/sinch-notifier/tests/sinch_transport_factory_test.rs::testUnsupportedSchemeException
+Tests/SinchTransportTest.php	SinchTransportTest::testCanSetCustomHost	ported	crates/sinch-notifier/tests/sinch_transport_test.rs::testCanSetCustomHost
+Tests/SinchTransportTest.php	SinchTransportTest::testCanSetCustomHostAndPort	ported	crates/sinch-notifier/tests/sinch_transport_test.rs::testCanSetCustomHostAndPort
+Tests/SinchTransportTest.php	SinchTransportTest::testCanSetCustomPort	ported	crates/sinch-notifier/tests/sinch_transport_test.rs::testCanSetCustomPort
+Tests/SinchTransportTest.php	SinchTransportTest::testSupportedMessages	ported	crates/sinch-notifier/tests/sinch_transport_test.rs::testSupportedMessages
+Tests/SinchTransportTest.php	SinchTransportTest::testToString	ported	crates/sinch-notifier/tests/sinch_transport_test.rs::testToString
+Tests/SinchTransportTest.php	SinchTransportTest::testUnsupportedMessages	ported	crates/sinch-notifier/tests/sinch_transport_test.rs::testUnsupportedMessages
+Tests/SinchTransportTest.php	SinchTransportTest::testUnsupportedMessagesTrowUnsupportedMessageTypeExceptionWhenSend	ported	crates/sinch-notifier/tests/sinch_transport_test.rs::testUnsupportedMessagesTrowUnsupportedMessageTypeExceptionWhenSend

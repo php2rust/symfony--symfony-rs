@@ -1,0 +1,4 @@
+# symfony/mattermost-notifier at 351d08817a1618ed0c6bd41424a718574ca89079: upstream file	classes	code lines	status	rust files
+MattermostOptions.php	MattermostOptions	24	ported	crates/mattermost-notifier/src/mattermost_options.rs
+MattermostTransport.php	MattermostTransport	61	ported	crates/mattermost-notifier/src/mattermost_transport.rs
+MattermostTransportFactory.php	MattermostTransportFactory	24	ported	crates/mattermost-notifier/src/mattermost_transport_factory.rs

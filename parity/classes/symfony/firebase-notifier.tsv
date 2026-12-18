@@ -1,0 +1,7 @@
+# symfony/firebase-notifier at ee7cd6138a5d85d3f0a46bea9bdcab7925e2098a: upstream file	classes	code lines	status	rust files
+FirebaseOptions.php	FirebaseOptions	40	ported	crates/firebase-notifier/src/firebase_options.rs
+FirebaseTransport.php	FirebaseTransport	70	ported	crates/firebase-notifier/src/firebase_transport.rs
+FirebaseTransportFactory.php	FirebaseTransportFactory	22	ported	crates/firebase-notifier/src/firebase_transport_factory.rs
+Notification/AndroidNotification.php	AndroidNotification	55	ported	crates/firebase-notifier/src/notification/android_notification.rs
+Notification/IOSNotification.php	IOSNotification	45	ported	crates/firebase-notifier/src/notification/ios_notification.rs
+Notification/WebNotification.php	WebNotification	15	ported	crates/firebase-notifier/src/notification/web_notification.rs

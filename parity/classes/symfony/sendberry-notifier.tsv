@@ -1,0 +1,3 @@
+# symfony/sendberry-notifier at 432cd2588734043ceea7ba7eff10bb15a9002268: upstream file	classes	code lines	status	rust files
+SendberryTransport.php	SendberryTransport	76	ported	crates/sendberry-notifier/src/sendberry_transport.rs
+SendberryTransportFactory.php	SendberryTransportFactory	21	ported	crates/sendberry-notifier/src/sendberry_transport_factory.rs

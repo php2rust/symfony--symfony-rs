@@ -1,0 +1,3 @@
+# symfony/sinch-notifier at a2e64e6f605963e46ba1d12d893df7a3bb2889c1: upstream file	classes	code lines	status	rust files
+SinchTransport.php	SinchTransport	59	ported	crates/sinch-notifier/src/sinch_transport.rs
+SinchTransportFactory.php	SinchTransportFactory	24	ported	crates/sinch-notifier/src/sinch_transport_factory.rs

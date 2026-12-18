@@ -1,0 +1,4 @@
+# symfony/mastodon-notifier at ff50037948139a774ce38f2c849c4c73ec4e8c10: upstream file	classes	code lines	status	rust files
+MastodonOptions.php	MastodonOptions	36	ported	crates/mastodon-notifier/src/mastodon_options.rs
+MastodonTransport.php	MastodonTransport	109	ported	crates/mastodon-notifier/src/mastodon_transport.rs
+MastodonTransportFactory.php	MastodonTransportFactory	22	ported	crates/mastodon-notifier/src/mastodon_transport_factory.rs

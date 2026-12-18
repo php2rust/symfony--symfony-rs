@@ -1,19 +1,22 @@
 //! Port of symfony/notifier Transport/AbstractTransport.php.
 //!
 //! A transport built on it holds an [`AbstractTransport`] and gives its
-//! `doSend()` to [`AbstractTransport::send`]. The HTTP client upstream
-//! keeps for the bridges is not held: no bridge is ported.
+//! `doSend()` to [`AbstractTransport::send`]. A bridge's transport holds
+//! the HTTP client itself (`http_client()`, feature `http-client`), and
+//! [`abstract_transport!`](crate::abstract_transport) writes its
+//! `TransportInterface`.
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
 //! Upstream: symfony/notifier Transport/AbstractTransport.php
 
+use std::any::Any;
 use std::sync::{Arc, Mutex, PoisonError};
 
 use symfony_event_dispatcher_contracts::{EventDispatcherInterface, EventObject};
 
 use crate::event::{FailedMessageEvent, MessageEvent, SentMessageEvent};
-use crate::message::{SentMessage, SharedMessage};
+use crate::message::{MessageInterface, SentMessage, SharedMessage};
 use crate::{Error, Result};
 
 /// `AbstractTransport::HOST`.
@@ -43,6 +46,52 @@ fn dispatch(
         .map_err(Error::from_throwable)
 }
 
+/// A shared HTTP client (`HttpClientInterface`).
+#[cfg(feature = "http-client")]
+pub type SharedHttpClient = Arc<dyn symfony_http_client::HttpClientInterface>;
+
+/// The `$client` of `AbstractTransport::__construct($client, ...)`:
+/// without a client, `HttpClient::create()`.
+///
+/// # Errors
+///
+/// What `HttpClient::create()` throws.
+#[cfg(feature = "http-client")]
+pub fn http_client(client: Option<SharedHttpClient>) -> Result<SharedHttpClient> {
+    match client {
+        Some(client) => Ok(client),
+        None => Ok(Arc::new(
+            symfony_http_client::HttpClient::create(php_value::PhpArray::new(), 6, 50)
+                .map_err(|error| Error::from_throwable(Box::new(error)))?,
+        )),
+    }
+}
+
+/// A transport that extends `AbstractTransport`: `setHost()` and
+/// `setPort()` (the bridges' tests set them).
+pub trait ConfigurableTransport: super::TransportInterface {
+    /// The `AbstractTransport` part.
+    fn abstract_transport(&self) -> &AbstractTransport;
+
+    /// `setHost($host)`.
+    fn set_host(&self, host: Option<&str>) -> &Self
+    where
+        Self: Sized,
+    {
+        self.abstract_transport().set_host(host);
+        self
+    }
+
+    /// `setPort($port)`.
+    fn set_port(&self, port: Option<i64>) -> &Self
+    where
+        Self: Sized,
+    {
+        self.abstract_transport().set_port(port);
+        self
+    }
+}
+
 impl AbstractTransport {
     /// `__construct($client, $dispatcher)`.
     pub fn new(dispatcher: Option<Arc<dyn EventDispatcherInterface>>) -> Self {
@@ -68,6 +117,15 @@ impl AbstractTransport {
             .unwrap_or_else(PoisonError::into_inner)
             .1 = port;
         self
+    }
+
+    /// `$this->host` and `$this->port`, for a transport that overrides
+    /// `getEndpoint()`.
+    pub fn host_and_port(&self) -> (Option<String>, Option<i64>) {
+        self.endpoint
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .clone()
     }
 
     /// `getEndpoint()`, with `getDefaultHost()` = `default_host`.
@@ -113,4 +171,60 @@ impl AbstractTransport {
         dispatch(dispatcher, &mut SentMessageEvent::new(sent.clone()))?;
         Ok(sent)
     }
+}
+
+/// `$message instanceof M && (null === $message->getOptions() ||
+/// $message->getOptions() instanceof O)`: what most bridges' `supports()`
+/// say.
+pub fn supports_with_options<M: MessageInterface, O: Any>(message: &dyn MessageInterface) -> bool {
+    message.downcast_ref::<M>().is_some()
+        && message
+            .options()
+            .is_none_or(|options| (&*options as &dyn Any).is::<O>())
+}
+
+/// Writes `TransportInterface` and [`ConfigurableTransport`] for a
+/// bridge's transport that extends `AbstractTransport`: the type has a
+/// `base: AbstractTransport` field and the inherent methods
+/// `do_send(&self, &SharedMessage) -> Result<SentMessage>`,
+/// `supports_message(&dyn MessageInterface) -> bool` (an associated
+/// function; with `abstract_transport!(Ty, &self)` a method, for a
+/// `supports()` that reads the transport's state) and
+/// `dsn_string(&self) -> String` (`__toString()`).
+#[macro_export]
+macro_rules! abstract_transport {
+    ($ty:ty) => {
+        $crate::abstract_transport!(@impl $ty, |_this, message| <$ty>::supports_message(message));
+    };
+    // `supports()` reads the transport's state: `supports_message(&self, ..)`.
+    ($ty:ty, &self) => {
+        $crate::abstract_transport!(@impl $ty, |this, message| this.supports_message(message));
+    };
+    (@impl $ty:ty, |$this:ident, $message:ident| $supports:expr) => {
+        impl $crate::transport::TransportInterface for $ty {
+            fn send(
+                &self,
+                message: &$crate::message::SharedMessage,
+            ) -> $crate::Result<Option<$crate::message::SentMessage>> {
+                self.base
+                    .send(message, |message| self.do_send(message))
+                    .map(Some)
+            }
+
+            fn supports(&self, message: &dyn $crate::message::MessageInterface) -> bool {
+                let ($this, $message) = (self, message);
+                $supports
+            }
+
+            fn to_string(&self) -> String {
+                self.dsn_string()
+            }
+        }
+
+        impl $crate::transport::ConfigurableTransport for $ty {
+            fn abstract_transport(&self) -> &$crate::transport::AbstractTransport {
+                &self.base
+            }
+        }
+    };
 }

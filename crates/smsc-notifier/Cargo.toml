@@ -1,0 +1,24 @@
+[package]
+name = "symfony-smsc-notifier"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+description = "Port of symfony/smsc-notifier: the `SMSC` SMS transport"
+autotests = false
+
+[[test]]
+name = "integration"
+path = "tests/main.rs"
+
+[dependencies]
+php-value = { workspace = true }
+symfony-event-dispatcher-contracts = { path = "../event-dispatcher-contracts" }
+symfony-http-client = { path = "../http-client" }
+symfony-notifier = { path = "../notifier", features = ["http-client"] }
+
+[dev-dependencies]
+rstest = "0.26.1"
+
+[lints]
+workspace = true

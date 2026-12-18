@@ -1,0 +1,4 @@
+# symfony/mail-pace-mailer at 79f5ecf28b2a8977122b9a4824a16600a83d32f3: upstream file	classes	code lines	status	rust files
+Transport/MailPaceApiTransport.php	MailPaceApiTransport	119	ported	crates/mail-pace-mailer/src/transport/mail_pace_api_transport.rs
+Transport/MailPaceSmtpTransport.php	MailPaceSmtpTransport	43	ported	crates/mail-pace-mailer/src/transport/mail_pace_smtp_transport.rs
+Transport/MailPaceTransportFactory.php	MailPaceTransportFactory	25	ported	crates/mail-pace-mailer/src/transport/mail_pace_transport_factory.rs

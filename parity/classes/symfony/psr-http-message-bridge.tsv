@@ -1,0 +1,8 @@
+# symfony/psr-http-message-bridge at dc389b90bf40d300bfea0298e36cb851f38ee5e5: upstream file	classes	code lines	status	rust files
+ArgumentValueResolver/PsrServerRequestResolver.php	PsrServerRequestResolver	27	ported	crates/psr-http-message-bridge/src/argument_value_resolver/psr_server_request_resolver.rs
+EventListener/PsrResponseListener.php	PsrResponseListener	29	ported	crates/psr-http-message-bridge/src/event_listener/psr_response_listener.rs
+Factory/HttpFoundationFactory.php	HttpFoundationFactory	118	ported	crates/psr-http-message-bridge/src/factory/http_foundation_factory.rs
+Factory/PsrHttpFactory.php	PsrHttpFactory	157	ported	crates/psr-http-message-bridge/src/factory/psr_http_factory.rs
+Factory/UploadedFile.php	UploadedFile	44	ported	crates/psr-http-message-bridge/src/factory/uploaded_file.rs
+HttpFoundationFactoryInterface.php	HttpFoundationFactoryInterface	10	ported	crates/psr-http-message-bridge/src/http_foundation_factory_interface.rs
+HttpMessageFactoryInterface.php	HttpMessageFactoryInterface	10	ported	crates/psr-http-message-bridge/src/http_message_factory_interface.rs

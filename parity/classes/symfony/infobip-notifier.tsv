@@ -1,0 +1,3 @@
+# symfony/infobip-notifier at dde8d620e229bf4295300f2be550ed09d80853db: upstream file	classes	code lines	status	rust files
+InfobipTransport.php	InfobipTransport	70	ported	crates/infobip-notifier/src/infobip_transport.rs
+InfobipTransportFactory.php	InfobipTransportFactory	23	ported	crates/infobip-notifier/src/infobip_transport_factory.rs

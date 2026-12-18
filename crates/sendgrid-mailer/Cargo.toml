@@ -1,0 +1,40 @@
+[package]
+name = "symfony-sendgrid-mailer"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+description = "Port of symfony/sendgrid-mailer: the Sendgrid transports and webhook of symfony/mailer"
+autotests = false
+
+[[test]]
+name = "integration"
+path = "tests/main.rs"
+
+[dependencies]
+# SendgridPayloadConverter's dates.
+php-date = { workspace = true }
+php-value = { workspace = true }
+psr-log = { workspace = true }
+symfony-event-dispatcher-contracts = { path = "../event-dispatcher-contracts" }
+symfony-http-client = { path = "../http-client" }
+# SendgridRequestParser's Request and request matchers.
+symfony-http-foundation = { path = "../http-foundation" }
+symfony-mailer = { path = "../mailer", features = ["http-client"] }
+symfony-mime = { path = "../mime" }
+# SendgridPayloadConverter's mailer events.
+symfony-remote-event = { path = "../remote-event" }
+# SendgridRequestParser (an AbstractRequestParser).
+symfony-webhook = { path = "../webhook" }
+# SendgridRequestParser's openssl_verify() of RSA and EC P-256 keys
+# (PLAN.md "Sendgrid's webhook signatures").
+p256 = { version = "0.14.0", default-features = false, features = ["ecdsa", "pkcs8", "std"] }
+rsa = { version = "0.10.0", features = ["pkcs1v15"] }
+sha2 = "0.11.2"
+
+[dev-dependencies]
+rstest = "0.26.1"
+symfony-webhook = { path = "../webhook", features = ["fixtures"] }
+
+[lints]
+workspace = true

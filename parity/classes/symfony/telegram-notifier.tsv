@@ -1,0 +1,12 @@
+# symfony/telegram-notifier at d9ad3259b94db166cdd45838c3ca8d1f1dd4d453: upstream file	classes	code lines	status	rust files
+Reply/Markup/AbstractTelegramReplyMarkup.php	AbstractTelegramReplyMarkup	9	ported	crates/telegram-notifier/src/reply/markup/abstract_telegram_reply_markup.rs
+Reply/Markup/Button/AbstractKeyboardButton.php	AbstractKeyboardButton	9	ported	crates/telegram-notifier/src/reply/markup/button/abstract_keyboard_button.rs
+Reply/Markup/Button/InlineKeyboardButton.php	InlineKeyboardButton	43	ported	crates/telegram-notifier/src/reply/markup/button/inline_keyboard_button.rs
+Reply/Markup/Button/KeyboardButton.php	KeyboardButton	23	ported	crates/telegram-notifier/src/reply/markup/button/keyboard_button.rs
+Reply/Markup/ForceReply.php	ForceReply	9	ported	crates/telegram-notifier/src/reply/markup/force_reply.rs
+Reply/Markup/InlineKeyboardMarkup.php	InlineKeyboardMarkup	15	ported	crates/telegram-notifier/src/reply/markup/inline_keyboard_markup.rs
+Reply/Markup/ReplyKeyboardMarkup.php	ReplyKeyboardMarkup	30	ported	crates/telegram-notifier/src/reply/markup/reply_keyboard_markup.rs
+Reply/Markup/ReplyKeyboardRemove.php	ReplyKeyboardRemove	9	ported	crates/telegram-notifier/src/reply/markup/reply_keyboard_remove.rs
+TelegramOptions.php	TelegramOptions	171	ported	crates/telegram-notifier/src/telegram_options.rs
+TelegramTransport.php	TelegramTransport	167	ported	crates/telegram-notifier/src/telegram_transport.rs
+TelegramTransportFactory.php	TelegramTransportFactory	34	ported	crates/telegram-notifier/src/telegram_transport_factory.rs

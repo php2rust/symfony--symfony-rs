@@ -1,0 +1,93 @@
+//! Port of Symfony\Component\Mailer\Bridge\Resend\RemoteEvent\ResendPayloadConverter.php.
+//!
+//! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
+//!
+//! Upstream: symfony/resend-mailer RemoteEvent/ResendPayloadConverter.php
+
+use php_date::DateTimeImmutable;
+use php_value::{PhpArray, Value};
+use symfony_mailer::transport::api_support::{at, get, text};
+use symfony_remote_event::event::{MailerDeliveryEvent, MailerEngagementEvent};
+use symfony_remote_event::{Event, Exception, ExceptionClass, PayloadConverterInterface, Result};
+
+/// `final class ResendPayloadConverter implements PayloadConverterInterface`.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct ResendPayloadConverter;
+
+/// `$value ?? $default` of a nested value: `null` and missing keys fall
+/// through.
+fn non_null(value: &Value) -> Option<&Value> {
+    (!value.is_null()).then_some(value)
+}
+
+impl PayloadConverterInterface for ResendPayloadConverter {
+    fn convert(&self, payload: &PhpArray) -> Result<Event> {
+        let event_type = text(at(payload, "type"));
+        let data = at(payload, "data");
+        let id = text(get(data, "email_id"));
+        let mut event: Event = match event_type.as_str() {
+            "email.sent"
+            | "email.delivered"
+            | "email.delivery_delayed"
+            | "email.bounced"
+            | "email.failed"
+            | "email.suppressed" => {
+                let name = match event_type.as_str() {
+                    "email.sent" => MailerDeliveryEvent::RECEIVED,
+                    "email.delivered" => MailerDeliveryEvent::DELIVERED,
+                    "email.delivery_delayed" => MailerDeliveryEvent::DEFERRED,
+                    "email.bounced" => MailerDeliveryEvent::BOUNCE,
+                    _ => MailerDeliveryEvent::DROPPED,
+                };
+
+                let mut event = MailerDeliveryEvent::new(name, id, payload.clone());
+                if MailerDeliveryEvent::DROPPED == name {
+                    let reason = non_null(get(get(data, "failed"), "reason"))
+                        .or_else(|| non_null(get(get(data, "suppressed"), "message")))
+                        .map_or_default(text);
+                    event.set_reason(reason);
+                }
+                event.into()
+            }
+            _ => {
+                let name = match event_type.as_str() {
+                    "email.clicked" => MailerEngagementEvent::CLICK,
+                    "email.opened" => MailerEngagementEvent::OPEN,
+                    "email.complained" => MailerEngagementEvent::SPAM,
+                    _ => {
+                        return Err(Exception::new(
+                            ExceptionClass::Parse,
+                            format!("Unsupported event \"{event_type}\"."),
+                        ));
+                    }
+                };
+                MailerEngagementEvent::new(name, id, payload.clone()).into()
+            }
+        };
+
+        let created_at = text(at(payload, "created_at"));
+        let Ok(created) =
+            DateTimeImmutable::create_from_format("Y-m-d\\TH:i:s.uP", &created_at, None)
+        else {
+            return Err(Exception::new(
+                ExceptionClass::Parse,
+                format!("Invalid date \"{created_at}\"."),
+            ));
+        };
+
+        if let Some(mailer) = event.mailer_mut() {
+            mailer.set_date(created);
+            let to = match get(data, "to") {
+                Value::Array(to) => to.values().map(text).collect::<Vec<_>>().join(", "),
+                other => text(other),
+            };
+            mailer.set_recipient_email(to);
+            mailer.set_metadata(match data {
+                Value::Array(data) => data.clone(),
+                _ => PhpArray::new(),
+            });
+        }
+
+        Ok(event)
+    }
+}

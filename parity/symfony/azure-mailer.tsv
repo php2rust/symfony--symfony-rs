@@ -1,0 +1,11 @@
+# symfony/azure-mailer at 71619aa9d3a8225305a144d67a5b7fd94b99e8b7: upstream test	method	status	rust test
+Tests/Transport/AzureApiTransportTest.php	AzureApiTransportTest::testCustomHeader	ported	crates/azure-mailer/tests/transport/azure_api_transport_test.rs::testCustomHeader
+Tests/Transport/AzureApiTransportTest.php	AzureApiTransportTest::testInlineAttachment	ported	crates/azure-mailer/tests/transport/azure_api_transport_test.rs::testInlineAttachment
+Tests/Transport/AzureApiTransportTest.php	AzureApiTransportTest::testItDoesNotAllowToAddResourceNameWithDot	ported	crates/azure-mailer/tests/transport/azure_api_transport_test.rs::testItDoesNotAllowToAddResourceNameWithDot
+Tests/Transport/AzureApiTransportTest.php	AzureApiTransportTest::testSend	ported	crates/azure-mailer/tests/transport/azure_api_transport_test.rs::testSend
+Tests/Transport/AzureApiTransportTest.php	AzureApiTransportTest::testTagAndMetadataHeaders	ported	crates/azure-mailer/tests/transport/azure_api_transport_test.rs::testTagAndMetadataHeaders
+Tests/Transport/AzureApiTransportTest.php	AzureApiTransportTest::testToString	ported	crates/azure-mailer/tests/transport/azure_api_transport_test.rs::testToString
+Tests/Transport/AzureTransportFactoryTest.php	AzureTransportFactoryTest::testCreate	ported	crates/azure-mailer/tests/transport/azure_transport_factory_test.rs::testCreate
+Tests/Transport/AzureTransportFactoryTest.php	AzureTransportFactoryTest::testIncompleteDsnException	ported	crates/azure-mailer/tests/transport/azure_transport_factory_test.rs::testIncompleteDsnException
+Tests/Transport/AzureTransportFactoryTest.php	AzureTransportFactoryTest::testSupports	ported	crates/azure-mailer/tests/transport/azure_transport_factory_test.rs::testSupports
+Tests/Transport/AzureTransportFactoryTest.php	AzureTransportFactoryTest::testUnsupportedSchemeException	ported	crates/azure-mailer/tests/transport/azure_transport_factory_test.rs::testUnsupportedSchemeException

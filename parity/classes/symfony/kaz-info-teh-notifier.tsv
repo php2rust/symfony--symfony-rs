@@ -1,0 +1,3 @@
+# symfony/kaz-info-teh-notifier at 01629858b27b8a0fa44d89f23c4aaa14c6dc7c0f: upstream file	classes	code lines	status	rust files
+KazInfoTehTransport.php	KazInfoTehTransport	78	ported	crates/kaz-info-teh-notifier/src/kaz_info_teh_transport.rs
+KazInfoTehTransportFactory.php	KazInfoTehTransportFactory	25	ported	crates/kaz-info-teh-notifier/src/kaz_info_teh_transport_factory.rs

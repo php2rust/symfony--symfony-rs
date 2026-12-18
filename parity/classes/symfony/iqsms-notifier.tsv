@@ -1,0 +1,3 @@
+# symfony/iqsms-notifier at 1aa6be98d86902b93e235f830155fe36d81bbb8b: upstream file	classes	code lines	status	rust files
+IqsmsTransport.php	IqsmsTransport	64	ported	crates/iqsms-notifier/src/iqsms_transport.rs
+IqsmsTransportFactory.php	IqsmsTransportFactory	24	ported	crates/iqsms-notifier/src/iqsms_transport_factory.rs

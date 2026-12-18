@@ -31,6 +31,7 @@ pub mod provider;
 pub mod pseudo_localization_translator;
 pub mod reader;
 pub mod static_message;
+pub mod test;
 pub mod translatable_message;
 pub mod translator;
 pub mod translator_bag;

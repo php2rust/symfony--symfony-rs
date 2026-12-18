@@ -1,0 +1,23 @@
+# symfony/webhook at 4dac5fb3da92133b7600d29840ce1e804bb7ba7a: upstream file	classes	code lines	status	rust files
+Client/AbstractRequestParser.php	AbstractRequestParser	35	ported	crates/webhook/src/client/abstract_request_parser.rs
+Client/RequestParser.php	RequestParser	53	ported	crates/webhook/src/client/request_parser.rs
+Client/RequestParserInterface.php	RequestParserInterface	11	ported	crates/webhook/src/client/request_parser_interface.rs
+Controller/WebhookController.php	WebhookController	30	ported	crates/webhook/src/controller.rs
+Exception/ExceptionInterface.php	ExceptionInterface	4	ported	crates/webhook/src/exception.rs
+Exception/InvalidArgumentException.php	InvalidArgumentException	4	ported	crates/webhook/src/exception.rs
+Exception/LogicException.php	LogicException	4	ported	crates/webhook/src/exception.rs
+Exception/RejectWebhookException.php	RejectWebhookException	9	ported	crates/webhook/src/exception.rs
+Exception/RuntimeException.php	RuntimeException	4	ported	crates/webhook/src/exception.rs
+Messenger/SendWebhookHandler.php	SendWebhookHandler	13	ported	crates/webhook/src/messenger.rs
+Messenger/SendWebhookMessage.php	SendWebhookMessage	19	ported	crates/webhook/src/messenger.rs
+Server/HeaderSignatureConfigurator.php	HeaderSignatureConfigurator	27	ported	crates/webhook/src/server/header_signature_configurator.rs
+Server/HeadersConfigurator.php	HeadersConfigurator	18	ported	crates/webhook/src/server/headers_configurator.rs
+Server/JsonBodyConfigurator.php	JsonBodyConfigurator	20	ported	crates/webhook/src/server/json_body_configurator.rs
+Server/NativeJsonPayloadSerializer.php	NativeJsonPayloadSerializer	8	ported	crates/webhook/src/server/native_json_payload_serializer.rs
+Server/PayloadSerializerInterface.php	PayloadSerializerInterface	5	ported	crates/webhook/src/server/payload_serializer_interface.rs
+Server/RequestConfiguratorInterface.php	RequestConfiguratorInterface	7	ported	crates/webhook/src/server/request_configurator_interface.rs
+Server/SerializerPayloadSerializer.php	SerializerPayloadSerializer	13	ported	crates/webhook/src/server/serializer_payload_serializer.rs
+Server/Transport.php	Transport	23	ported	crates/webhook/src/server/transport.rs
+Server/TransportInterface.php	TransportInterface	7	ported	crates/webhook/src/server/transport_interface.rs
+Subscriber.php	Subscriber	21	ported	crates/webhook/src/subscriber.rs
+Test/AbstractRequestParserTestCase.php	AbstractRequestParserTestCase	46	ported	crates/webhook/src/test.rs

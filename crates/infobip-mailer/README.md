@@ -1,0 +1,22 @@
+# symfony-infobip-mailer
+
+Port of [symfony/infobip-mailer](https://github.com/symfony/infobip-mailer)
+(pin in `parity/packages.tsv`): the Infobip transports of
+`symfony-mailer`.
+
+```text
+infobip+api://KEY@BASE_URL
+infobip+smtp://KEY@default[?require_tls=false]
+```
+
+- `InfobipApiTransport` posts an `Email` as `multipart/form-data` to
+  `https://BASE_URL/email/3/send` (the `X-Infobip-*` headers become form
+  fields; inline images are referenced by file name). The form body is
+  sent as one string, where upstream gives the HTTP client an iterator.
+- `InfobipSmtpTransport` is an `EsmtpTransport` to
+  `smtp-api.infobip.com:587` with TLS required.
+- `InfobipTransportFactory` creates them from `infobip`, `infobip+api`,
+  `infobip+smtp` and `infobip+smtps` DSNs.
+
+Tests: `cargo test -p symfony-infobip-mailer` (a mock HTTP client; no
+network).

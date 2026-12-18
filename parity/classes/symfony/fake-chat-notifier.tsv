@@ -1,0 +1,4 @@
+# symfony/fake-chat-notifier at a510dc49ade193de66382388bc2c4f3fc0fd49c2: upstream file	classes	code lines	status	rust files
+FakeChatEmailTransport.php	FakeChatEmailTransport	53	ported	crates/fake-chat-notifier/src/fake_chat_email_transport.rs
+FakeChatLoggerTransport.php	FakeChatLoggerTransport	40	ported	crates/fake-chat-notifier/src/fake_chat_logger_transport.rs
+FakeChatTransportFactory.php	FakeChatTransportFactory	48	ported	crates/fake-chat-notifier/src/fake_chat_transport_factory.rs

@@ -1,0 +1,14 @@
+# symfony/spot-hit-notifier at d04c894d2d9a715974546bf0bee0b8c65fa04d1d: upstream test	method	status	rust test
+Tests/SpotHitTransportFactoryTest.php	SpotHitTransportFactoryTest::testCreate	ported	crates/spot-hit-notifier/tests/spot_hit_transport_factory_test.rs::testCreate
+Tests/SpotHitTransportFactoryTest.php	SpotHitTransportFactoryTest::testIncompleteDsnException	ported	crates/spot-hit-notifier/tests/spot_hit_transport_factory_test.rs::testIncompleteDsnException
+Tests/SpotHitTransportFactoryTest.php	SpotHitTransportFactoryTest::testSupports	ported	crates/spot-hit-notifier/tests/spot_hit_transport_factory_test.rs::testSupports
+Tests/SpotHitTransportFactoryTest.php	SpotHitTransportFactoryTest::testUnsupportedSchemeException	ported	crates/spot-hit-notifier/tests/spot_hit_transport_factory_test.rs::testUnsupportedSchemeException
+Tests/SpotHitTransportTest.php	SpotHitTransportTest::testCanSetCustomHost	ported	crates/spot-hit-notifier/tests/spot_hit_transport_test.rs::testCanSetCustomHost
+Tests/SpotHitTransportTest.php	SpotHitTransportTest::testCanSetCustomHostAndPort	ported	crates/spot-hit-notifier/tests/spot_hit_transport_test.rs::testCanSetCustomHostAndPort
+Tests/SpotHitTransportTest.php	SpotHitTransportTest::testCanSetCustomPort	ported	crates/spot-hit-notifier/tests/spot_hit_transport_test.rs::testCanSetCustomPort
+Tests/SpotHitTransportTest.php	SpotHitTransportTest::testShouldForwardArgumentToRequest	ported	crates/spot-hit-notifier/tests/spot_hit_transport_test.rs::testShouldForwardArgumentToRequest
+Tests/SpotHitTransportTest.php	SpotHitTransportTest::testShouldSendAMessageUsingTheSpotHitAPI	ported	crates/spot-hit-notifier/tests/spot_hit_transport_test.rs::testShouldSendAMessageUsingTheSpotHitAPI
+Tests/SpotHitTransportTest.php	SpotHitTransportTest::testSupportedMessages	ported	crates/spot-hit-notifier/tests/spot_hit_transport_test.rs::testSupportedMessages
+Tests/SpotHitTransportTest.php	SpotHitTransportTest::testToString	ported	crates/spot-hit-notifier/tests/spot_hit_transport_test.rs::testToString
+Tests/SpotHitTransportTest.php	SpotHitTransportTest::testUnsupportedMessages	ported	crates/spot-hit-notifier/tests/spot_hit_transport_test.rs::testUnsupportedMessages
+Tests/SpotHitTransportTest.php	SpotHitTransportTest::testUnsupportedMessagesTrowUnsupportedMessageTypeExceptionWhenSend	ported	crates/spot-hit-notifier/tests/spot_hit_transport_test.rs::testUnsupportedMessagesTrowUnsupportedMessageTypeExceptionWhenSend

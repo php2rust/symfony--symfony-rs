@@ -17,7 +17,9 @@
 //!
 //! Upstream: symfony/http-foundation File/UploadedFile.php
 
+use std::fmt;
 use std::ops::Deref;
+use std::sync::Arc;
 
 use php_value::numeric::string_to_int;
 use php_value::{Number, PhpArray, PhpObject, PhpString, Thrown, Value};
@@ -37,6 +39,34 @@ pub const DEFAULT_POST_MAX_SIZE: &[u8] = b"8M";
 /// PHP's default `upload_max_filesize`.
 pub const DEFAULT_UPLOAD_MAX_FILESIZE: &[u8] = b"2M";
 
+/// A subclass of `UploadedFile` that moves its file another way (the PSR-7
+/// bridge's `UploadedFile` moves the PSR-7 uploaded file).
+pub trait UploadedFileSubclass: fmt::Debug + Send + Sync {
+    /// `$file::class`.
+    fn class(&self) -> &str;
+
+    /// What `move()` does outside test mode for a valid file: the file is
+    /// moved to `target`, or the message of the exception that stopped it.
+    ///
+    /// # Errors
+    ///
+    /// The message of what the move threw.
+    fn move_to(&self, target: &[u8]) -> std::result::Result<(), String>;
+}
+
+/// The [`UploadedFileSubclass`] of an [`UploadedFile`], compared by
+/// identity.
+#[derive(Debug, Clone)]
+struct Subclass(Arc<dyn UploadedFileSubclass>);
+
+impl PartialEq for Subclass {
+    fn eq(&self, other: &Self) -> bool {
+        Arc::ptr_eq(&self.0, &other.0)
+    }
+}
+
+impl Eq for Subclass {}
+
 /// `new UploadedFile($path, $originalName, $mimeType, $error, $test)`.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct UploadedFile {
@@ -46,6 +76,7 @@ pub struct UploadedFile {
     error: i64,
     original_path: PhpString,
     test: bool,
+    subclass: Option<Subclass>,
 }
 
 impl Deref for UploadedFile {
@@ -58,7 +89,9 @@ impl Deref for UploadedFile {
 
 impl PhpObject for UploadedFile {
     fn class(&self) -> &str {
-        CLASS
+        self.subclass
+            .as_ref()
+            .map_or(CLASS, |subclass| subclass.0.class())
     }
 
     fn properties(&self) -> PhpArray {
@@ -66,7 +99,13 @@ impl PhpObject for UploadedFile {
     }
 
     fn instance_of(&self, class: &str) -> bool {
-        class.trim_start_matches('\\').eq_ignore_ascii_case(CLASS) || crate::file::is_a_file(class)
+        let class = class.trim_start_matches('\\');
+        class.eq_ignore_ascii_case(CLASS)
+            || crate::file::is_a_file(class)
+            || self
+                .subclass
+                .as_ref()
+                .is_some_and(|subclass| class.eq_ignore_ascii_case(subclass.0.class()))
     }
 
     fn to_php_string(&self) -> Option<PhpString> {
@@ -218,7 +257,15 @@ impl UploadedFile {
             error,
             original_path: PhpString::from(original_path),
             test,
+            subclass: None,
         })
+    }
+
+    /// The same file as an instance of a subclass.
+    #[must_use]
+    pub fn with_subclass(mut self, subclass: Arc<dyn UploadedFileSubclass>) -> Self {
+        self.subclass = Some(Subclass(subclass));
+        self
     }
 
     /// The file as a plain `File`.
@@ -279,6 +326,20 @@ impl UploadedFile {
                 return self.file.move_to(directory, name);
             }
             let target = self.file.get_target_file(directory, name)?;
+            if let Some(Subclass(subclass)) = &self.subclass {
+                if let Err(message) = subclass.move_to(target.get_pathname()) {
+                    return Err(Error::new(
+                        Class::File,
+                        format!(
+                            "Could not move the file \"{}\" to \"{}\" ({message}).",
+                            String::from_utf8_lossy(self.file.get_pathname()),
+                            String::from_utf8_lossy(target.get_pathname()),
+                        ),
+                    ));
+                }
+                chmod_moved(&target);
+                return Ok(target);
+            }
             let (moved, warning) =
                 php::move_uploaded_file(self.file.get_pathname(), target.get_pathname());
             if !moved {

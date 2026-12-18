@@ -41,6 +41,7 @@ pub mod response;
 pub mod retry;
 pub mod retryable_http_client;
 pub mod scoping_http_client;
+pub mod shared;
 pub mod test;
 pub mod throttling_http_client;
 pub mod traceable_http_client;

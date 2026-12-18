@@ -1,0 +1,18 @@
+# symfony-iqsms-notifier
+
+Port of [symfony/iqsms-notifier](https://github.com/symfony/iqsms-notifier)
+(pin in `parity/packages.tsv`): the [Iqsms](https://iqsms.ru) SMS transport
+of `symfony-notifier`.
+
+```text
+iqsms://LOGIN:PASSWORD@default?from=FROM
+```
+
+- `IqsmsTransport` posts an `SmsMessage` as JSON (login and password in the
+  body, a random client id) to `https://api.iqsms.ru/messages/v2/send.json`;
+  every message must be `accepted`, and the message id is the first
+  message's `smscId`.
+- `IqsmsTransportFactory` creates the transport from an `iqsms` DSN.
+
+Tests: `cargo test -p symfony-iqsms-notifier` (a mock HTTP client; no
+network).

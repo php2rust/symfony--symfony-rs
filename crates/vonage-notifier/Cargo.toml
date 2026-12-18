@@ -1,0 +1,32 @@
+[package]
+name = "symfony-vonage-notifier"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+description = "Port of symfony/vonage-notifier: the `Vonage` SMS transport and webhook"
+autotests = false
+
+[[test]]
+name = "integration"
+path = "tests/main.rs"
+
+[dependencies]
+php-value = { workspace = true }
+symfony-event-dispatcher-contracts = { path = "../event-dispatcher-contracts" }
+# VonageRequestParser's `hash('sha256')` of the payload.
+sha2 = { version = "0.11.2", default-features = false }
+symfony-http-client = { path = "../http-client" }
+# VonageRequestParser's Request and request matchers.
+symfony-http-foundation = { path = "../http-foundation" }
+symfony-notifier = { path = "../notifier", features = ["http-client"] }
+# VonageRequestParser's SmsEvent.
+symfony-remote-event = { path = "../remote-event" }
+# VonageRequestParser (an AbstractRequestParser).
+symfony-webhook = { path = "../webhook" }
+
+[dev-dependencies]
+rstest = "0.26.1"
+
+[lints]
+workspace = true

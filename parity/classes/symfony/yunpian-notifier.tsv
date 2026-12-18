@@ -1,0 +1,3 @@
+# symfony/yunpian-notifier at 3caf0fd6f3d055729b3a2fef7ecd813bbbfad048: upstream file	classes	code lines	status	rust files
+YunpianTransport.php	YunpianTransport	56	ported	crates/yunpian-notifier/src/yunpian_transport.rs
+YunpianTransportFactory.php	YunpianTransportFactory	20	ported	crates/yunpian-notifier/src/yunpian_transport_factory.rs

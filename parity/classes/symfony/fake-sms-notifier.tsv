@@ -1,0 +1,5 @@
+# symfony/fake-sms-notifier at bcf61faa7b3079d4fc673b6953d674907de392e9: upstream file	classes	code lines	status	rust files
+FakeSmsEmailTransport.php	FakeSmsEmailTransport	49	ported	crates/fake-sms-notifier/src/fake_sms_email_transport.rs
+FakeSmsLoggerTransport.php	FakeSmsLoggerTransport	36	ported	crates/fake-sms-notifier/src/fake_sms_logger_transport.rs
+FakeSmsTransportFactory.php	FakeSmsTransportFactory	48	ported	crates/fake-sms-notifier/src/fake_sms_transport_factory.rs
+Mailer/DummyMailer.php	DummyMailer	12	ported	crates/fake-sms-notifier/src/mailer/dummy_mailer.rs

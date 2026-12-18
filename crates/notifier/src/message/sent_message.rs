@@ -4,6 +4,7 @@
 //!
 //! Upstream: symfony/notifier Message/SentMessage.php
 
+use std::any::Any;
 use std::fmt;
 use std::sync::{Arc, Mutex, PoisonError};
 
@@ -21,6 +22,8 @@ struct Inner {
     transport: String,
     info: PhpArray,
     message_id: Mutex<Option<String>>,
+    /// A subclass's own state (`SlackSentMessage`'s channel id, ...).
+    subclass: Option<Box<dyn Any + Send + Sync>>,
 }
 
 impl fmt::Debug for SentMessage {
@@ -42,7 +45,32 @@ impl SentMessage {
             transport: transport.into(),
             info,
             message_id: Mutex::new(None),
+            subclass: None,
         }))
+    }
+
+    /// `new <Subclass>($original, $transport, ...)`: a sent message of a
+    /// subclass, which holds the subclass's own state; read it back with
+    /// [`Self::subclass`] (`$sentMessage instanceof <Subclass>`).
+    pub fn with_subclass(
+        original: SharedMessage,
+        transport: impl Into<String>,
+        info: PhpArray,
+        subclass: Box<dyn Any + Send + Sync>,
+    ) -> Self {
+        Self(Arc::new(Inner {
+            original,
+            transport: transport.into(),
+            info,
+            message_id: Mutex::new(None),
+            subclass: Some(subclass),
+        }))
+    }
+
+    /// The subclass state that [`Self::with_subclass`] stored, when it is
+    /// a `T`.
+    pub fn subclass<T: Any>(&self) -> Option<&T> {
+        self.0.subclass.as_deref()?.downcast_ref()
     }
 
     /// `getOriginalMessage()`.

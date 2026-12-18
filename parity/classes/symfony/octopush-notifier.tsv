@@ -1,0 +1,3 @@
+# symfony/octopush-notifier at ed4246a44fb354c991c3dde3d3e8ba076ce47ea4: upstream file	classes	code lines	status	rust files
+OctopushTransport.php	OctopushTransport	67	ported	crates/octopush-notifier/src/octopush_transport.rs
+OctopushTransportFactory.php	OctopushTransportFactory	25	ported	crates/octopush-notifier/src/octopush_transport_factory.rs

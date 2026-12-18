@@ -1,0 +1,20 @@
+# symfony-unifonic-notifier
+
+Port of [symfony/unifonic-notifier](https://github.com/symfony/unifonic-notifier)
+(pin in `parity/packages.tsv`): the [Unifonic](https://www.unifonic.com) SMS
+transport of `symfony-notifier`.
+
+```text
+unifonic://APP_SID@default?from=FROM
+```
+
+- `UnifonicTransport` posts an `SmsMessage` as a form to
+  `https://el.cloud.unifonic.com/rest/SMS/messages`, with the app SID in
+  the body. The message's sender, else the DSN's `from`, is the
+  `SenderID`. A status other than 200, or a reply whose `success` is not
+  `true`, is an error.
+- `UnifonicTransportFactory` creates the transport from a `unifonic` DSN.
+  The `from` option is optional.
+
+Tests: `cargo test -p symfony-unifonic-notifier` (a mock HTTP client; no
+network).

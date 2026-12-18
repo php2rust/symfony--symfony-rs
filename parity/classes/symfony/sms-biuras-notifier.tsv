@@ -1,0 +1,3 @@
+# symfony/sms-biuras-notifier at 1689255723cb4cbde07fcdbaf72ce6a95c9e1410: upstream file	classes	code lines	status	rust files
+SmsBiurasTransport.php	SmsBiurasTransport	90	ported	crates/sms-biuras-notifier/src/sms_biuras_transport.rs
+SmsBiurasTransportFactory.php	SmsBiurasTransportFactory	25	ported	crates/sms-biuras-notifier/src/sms_biuras_transport_factory.rs

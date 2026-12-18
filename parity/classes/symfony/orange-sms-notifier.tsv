@@ -1,0 +1,3 @@
+# symfony/orange-sms-notifier at ac63471f7f56652ef3a445014ebda614c0534860: upstream file	classes	code lines	status	rust files
+OrangeSmsTransport.php	OrangeSmsTransport	83	ported	crates/orange-sms-notifier/src/orange_sms_transport.rs
+OrangeSmsTransportFactory.php	OrangeSmsTransportFactory	25	ported	crates/orange-sms-notifier/src/orange_sms_transport_factory.rs

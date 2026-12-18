@@ -1,0 +1,17 @@
+# symfony/brevo-mailer at 4c63f5e68a7572196f5814ea4f59f081151ab84c: upstream test	method	status	rust test
+Tests/Transport/BrevoApiTransportTest.php	BrevoApiTransportTest::testCustomHeader	ported	crates/brevo-mailer/tests/transport/brevo_api_transport_test.rs::testCustomHeader
+Tests/Transport/BrevoApiTransportTest.php	BrevoApiTransportTest::testSend	ported	crates/brevo-mailer/tests/transport/brevo_api_transport_test.rs::testSend
+Tests/Transport/BrevoApiTransportTest.php	BrevoApiTransportTest::testSendForIdnDomains	ported	crates/brevo-mailer/tests/transport/brevo_api_transport_test.rs::testSendForIdnDomains
+Tests/Transport/BrevoApiTransportTest.php	BrevoApiTransportTest::testSendThrowsForErrorResponse	ported	crates/brevo-mailer/tests/transport/brevo_api_transport_test.rs::testSendThrowsForErrorResponse
+Tests/Transport/BrevoApiTransportTest.php	BrevoApiTransportTest::testToString	ported	crates/brevo-mailer/tests/transport/brevo_api_transport_test.rs::testToString
+Tests/Transport/BrevoTransportFactoryTest.php	BrevoTransportFactoryTest::testCreate	ported	crates/brevo-mailer/tests/transport/brevo_transport_factory_test.rs::testCreate
+Tests/Transport/BrevoTransportFactoryTest.php	BrevoTransportFactoryTest::testIncompleteDsnException	ported	crates/brevo-mailer/tests/transport/brevo_transport_factory_test.rs::testIncompleteDsnException
+Tests/Transport/BrevoTransportFactoryTest.php	BrevoTransportFactoryTest::testSupports	ported	crates/brevo-mailer/tests/transport/brevo_transport_factory_test.rs::testSupports
+Tests/Transport/BrevoTransportFactoryTest.php	BrevoTransportFactoryTest::testUnsupportedSchemeException	ported	crates/brevo-mailer/tests/transport/brevo_transport_factory_test.rs::testUnsupportedSchemeException
+Tests/Webhook/BrevoRequestParserTest.php	BrevoRequestParserTest::testAcceptsExplicitlyAllowedIp	ported	crates/brevo-mailer/tests/webhook/brevo_request_parser_test.rs::testAcceptsExplicitlyAllowedIp
+Tests/Webhook/BrevoRequestParserTest.php	BrevoRequestParserTest::testDefaultRejectsLocalhost	ported	crates/brevo-mailer/tests/webhook/brevo_request_parser_test.rs::testDefaultRejectsLocalhost
+Tests/Webhook/BrevoRequestParserTest.php	BrevoRequestParserTest::testParse	ported	crates/brevo-mailer/tests/webhook/brevo_request_parser_test.rs::testParse
+Tests/Webhook/BrevoRequestParserTest.php	BrevoRequestParserTest::testProviderIpsExcludesLocalhost	ported	crates/brevo-mailer/tests/webhook/brevo_request_parser_test.rs::testProviderIpsExcludesLocalhost
+Tests/Webhook/BrevoRequestParserTest.php	BrevoRequestParserTest::testRejectMissingCredentials	ported	crates/brevo-mailer/tests/webhook/brevo_request_parser_test.rs::testRejectMissingCredentials
+Tests/Webhook/BrevoRequestParserTest.php	BrevoRequestParserTest::testRejectMissingMessageIdAndCampaignId	ported	crates/brevo-mailer/tests/webhook/brevo_request_parser_test.rs::testRejectMissingMessageIdAndCampaignId
+Tests/Webhook/BrevoRequestParserTest.php	BrevoRequestParserTest::testRejectWrongSecret	ported	crates/brevo-mailer/tests/webhook/brevo_request_parser_test.rs::testRejectWrongSecret

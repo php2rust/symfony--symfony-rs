@@ -1,0 +1,3 @@
+# symfony/simple-textin-notifier at d8c5f7817960e649168bd2920a8bb863fe290614: upstream file	classes	code lines	status	rust files
+SimpleTextinTransport.php	SimpleTextinTransport	63	ported	crates/simple-textin-notifier/src/simple_textin_transport.rs
+SimpleTextinTransportFactory.php	SimpleTextinTransportFactory	24	ported	crates/simple-textin-notifier/src/simple_textin_transport_factory.rs

@@ -1,0 +1,4 @@
+# symfony/bandwidth-notifier at 5aed34a0b4793a5103480ed93d18544e4d47e786: upstream file	classes	code lines	status	rust files
+BandwidthOptions.php	BandwidthOptions	47	ported	crates/bandwidth-notifier/src/bandwidth_options.rs
+BandwidthTransport.php	BandwidthTransport	76	ported	crates/bandwidth-notifier/src/bandwidth_transport.rs
+BandwidthTransportFactory.php	BandwidthTransportFactory	28	ported	crates/bandwidth-notifier/src/bandwidth_transport_factory.rs

@@ -1,0 +1,5 @@
+# symfony/google-mailer at eca006d2b52442a356884675b9d54bc6f41482b4: upstream test	method	status	rust test
+Tests/Transport/GmailTransportFactoryTest.php	GmailTransportFactoryTest::testCreate	ported	crates/google-mailer/tests/transport/gmail_transport_factory_test.rs::testCreate
+Tests/Transport/GmailTransportFactoryTest.php	GmailTransportFactoryTest::testIncompleteDsnException	ported	crates/google-mailer/tests/transport/gmail_transport_factory_test.rs::testIncompleteDsnException
+Tests/Transport/GmailTransportFactoryTest.php	GmailTransportFactoryTest::testSupports	ported	crates/google-mailer/tests/transport/gmail_transport_factory_test.rs::testSupports
+Tests/Transport/GmailTransportFactoryTest.php	GmailTransportFactoryTest::testUnsupportedSchemeException	ported	crates/google-mailer/tests/transport/gmail_transport_factory_test.rs::testUnsupportedSchemeException

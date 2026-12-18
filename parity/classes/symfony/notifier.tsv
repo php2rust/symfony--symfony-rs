@@ -62,14 +62,14 @@ Recipient/Recipient.php	Recipient	25	ported	crates/notifier/src/recipient.rs
 Recipient/RecipientInterface.php	RecipientInterface	4	ported	crates/notifier/src/recipient.rs
 Recipient/SmsRecipientInterface.php	SmsRecipientInterface	5	ported	crates/notifier/src/recipient.rs
 Recipient/SmsRecipientTrait.php	SmsRecipientTrait	9	ported	crates/notifier/src/recipient.rs
-Test/AbstractTransportFactoryTestCase.php	AbstractTransportFactoryTestCase	38	pending	
+Test/AbstractTransportFactoryTestCase.php	AbstractTransportFactoryTestCase	38	ported	crates/notifier/src/test/abstract_transport_factory_test_case.rs
 Test/Constraint/NotificationCount.php	NotificationCount	37	ported	crates/notifier/src/test/constraint.rs
 Test/Constraint/NotificationIsQueued.php	NotificationIsQueued	18	ported	crates/notifier/src/test/constraint.rs
 Test/Constraint/NotificationSubjectContains.php	NotificationSubjectContains	22	ported	crates/notifier/src/test/constraint.rs
 Test/Constraint/NotificationTransportIsEqual.php	NotificationTransportIsEqual	22	ported	crates/notifier/src/test/constraint.rs
-Test/IncompleteDsnTestTrait.php	IncompleteDsnTestTrait	19	pending	
-Test/MissingRequiredOptionTestTrait.php	MissingRequiredOptionTestTrait	19	pending	
-Test/TransportTestCase.php	TransportTestCase	59	pending	
+Test/IncompleteDsnTestTrait.php	IncompleteDsnTestTrait	19	ported	crates/notifier/src/test/abstract_transport_factory_test_case.rs
+Test/MissingRequiredOptionTestTrait.php	MissingRequiredOptionTestTrait	19	ported	crates/notifier/src/test/abstract_transport_factory_test_case.rs
+Test/TransportTestCase.php	TransportTestCase	59	ported	crates/notifier/src/test/transport_test_case.rs
 Texter.php	Texter	33	ported	crates/notifier/src/chatter.rs
 TexterInterface.php	TexterInterface	5	ported	crates/notifier/src/chatter.rs
 Transport.php	Transport	155	ported	crates/notifier/src/transport_factory.rs

@@ -13,6 +13,9 @@ use crate::exception::Result;
 pub struct UnstructuredHeader {
     pub(crate) base: HeaderBase,
     value: Vec<u8>,
+    /// The PHP class of a subclass from another package (symfony/mailer's
+    /// `TagHeader`, `MetadataHeader`), `None` for this class.
+    subclass: Option<&'static str>,
 }
 
 header_common!(UnstructuredHeader);
@@ -25,7 +28,21 @@ impl UnstructuredHeader {
         Ok(Self {
             base: HeaderBase::new(name)?,
             value: value.as_ref().to_vec(),
+            subclass: None,
         })
+    }
+
+    /// The header as an instance of a subclass (`new TagHeader(...)` in
+    /// symfony/mailer): `$header instanceof` that class is then true.
+    #[must_use]
+    pub const fn with_subclass(mut self, class: &'static str) -> Self {
+        self.subclass = Some(class);
+        self
+    }
+
+    /// The PHP class of the subclass this header is an instance of.
+    pub const fn subclass(&self) -> Option<&'static str> {
+        self.subclass
     }
 
     /// `getValue()`.

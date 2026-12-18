@@ -16,20 +16,44 @@ use crate::{Error, Result};
 #[derive(Clone, Default)]
 pub struct AbstractTransportFactory {
     dispatcher: Option<Arc<dyn EventDispatcherInterface>>,
+    #[cfg(feature = "http-client")]
+    client: Option<super::SharedHttpClient>,
 }
 
 impl std::fmt::Debug for AbstractTransportFactory {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        f.debug_struct("AbstractTransportFactory")
-            .field("dispatcher", &self.dispatcher.is_some())
-            .finish()
+        let mut f = f.debug_struct("AbstractTransportFactory");
+        f.field("dispatcher", &self.dispatcher.is_some());
+        #[cfg(feature = "http-client")]
+        f.field("client", &self.client.is_some());
+        f.finish()
     }
 }
 
 impl AbstractTransportFactory {
     /// `__construct($dispatcher, $client)`.
     pub fn new(dispatcher: Option<Arc<dyn EventDispatcherInterface>>) -> Self {
-        Self { dispatcher }
+        Self {
+            dispatcher,
+            #[cfg(feature = "http-client")]
+            client: None,
+        }
+    }
+
+    /// `__construct($dispatcher, $client)`.
+    #[cfg(feature = "http-client")]
+    #[must_use]
+    pub fn with_client(
+        dispatcher: Option<Arc<dyn EventDispatcherInterface>>,
+        client: Option<super::SharedHttpClient>,
+    ) -> Self {
+        Self { dispatcher, client }
+    }
+
+    /// `$this->client`.
+    #[cfg(feature = "http-client")]
+    pub fn client(&self) -> Option<&super::SharedHttpClient> {
+        self.client.as_ref()
     }
 
     /// `$this->dispatcher`.

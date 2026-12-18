@@ -1,0 +1,4 @@
+# symfony/message-bird-notifier at cd0c6884121fbec8bc38efdce7e4a87bfc30a488: upstream file	classes	code lines	status	rust files
+MessageBirdOptions.php	MessageBirdOptions	77	ported	crates/message-bird-notifier/src/message_bird_options.rs
+MessageBirdTransport.php	MessageBirdTransport	63	ported	crates/message-bird-notifier/src/message_bird_transport.rs
+MessageBirdTransportFactory.php	MessageBirdTransportFactory	23	ported	crates/message-bird-notifier/src/message_bird_transport_factory.rs

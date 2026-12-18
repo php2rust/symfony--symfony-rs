@@ -47,14 +47,119 @@ included, with 0 failed and 3 ignored (December 8, 2026, after
 | [`symfony-runtime`](crates/runtime/README.md) | `symfony/runtime` | GenericRuntime, SymfonyRuntime (options, `.env`, `--env`/`--no-debug`, argument resolvers), HttpKernelRunner, ResponseRunner, ClosureRunner, FrankenPhpWorkerRunner; the Axum adapter serving a ported kernel as nginx and PHP-FPM serve a front controller |
 | [`symfony-ldap`](crates/ldap/README.md) | `symfony/ldap` | `Ldap`, `Entry`, the ext-ldap adapter (connection with StartTLS and SASL binds, paged queries, collections, the entry manager and its update operations), `ldap_escape()`, and with feature `security` `LdapUser`, `LdapUserProvider`, `LdapAuthenticator`, `LdapBadge`, `CheckLdapCredentialsListener` and the role fetchers; its own LDAPv3 client |
 | [`symfony-mailer`](crates/mailer/README.md) | `symfony/mailer` | Envelopes, sent messages, the events and listeners, the null, round-robin, failover, routing, SMTP/ESMTP (TLS, STARTTLS, authenticators), sendmail and native transports, DSNs, `Transport::fromString()`, `Mailer` (message bus with feature `messenger`) |
+| [`symfony-postal-mailer`](crates/postal-mailer/README.md) | `symfony/postal-mailer` | The Postal API transport of symfony/mailer (`PostalApiTransport`, `PostalTransportFactory`) |
+| [`symfony-scaleway-mailer`](crates/scaleway-mailer/README.md) | `symfony/scaleway-mailer` | The Scaleway transports of symfony/mailer (`ScalewayApiTransport`, `ScalewaySmtpTransport`, `ScalewayTransportFactory`) |
+| [`symfony-google-mailer`](crates/google-mailer/README.md) | `symfony/google-mailer` | the Gmail SMTP transport of symfony/mailer (`GmailSmtpTransport`, `GmailTransportFactory`) |
+| [`symfony-azure-mailer`](crates/azure-mailer/README.md) | `symfony/azure-mailer` | the Azure Communication Services API transport of symfony/mailer (`AzureApiTransport`, `AzureTransportFactory`) |
+| [`symfony-infobip-mailer`](crates/infobip-mailer/README.md) | `symfony/infobip-mailer` | the Infobip transports of symfony/mailer (`InfobipApiTransport`, `InfobipSmtpTransport`, `InfobipTransportFactory`) |
+| [`symfony-mail-pace-mailer`](crates/mail-pace-mailer/README.md) | `symfony/mail-pace-mailer` | the MailPace transports of symfony/mailer (`MailPaceApiTransport`, `MailPaceSmtpTransport`, `MailPaceTransportFactory`) |
+| [`symfony-sweego-mailer`](crates/sweego-mailer/README.md) | `symfony/sweego-mailer` | the Sweego transports and webhook of symfony/mailer (`SweegoApiTransport`, `SweegoSmtpTransport`, `SweegoTransportFactory`, `SweegoRequestParser`, `SweegoPayloadConverter`) |
+| [`symfony-resend-mailer`](crates/resend-mailer/README.md) | `symfony/resend-mailer` | the Resend transports and webhook of symfony/mailer (`ResendApiTransport`, `ResendSmtpTransport`, `ResendTransportFactory`, `ResendRequestParser`, `ResendPayloadConverter`) |
+| [`symfony-mailomat-mailer`](crates/mailomat-mailer/README.md) | `symfony/mailomat-mailer` | the Mailomat transports and webhook of symfony/mailer (`MailomatApiTransport`, `MailomatSmtpTransport`, `MailomatTransportFactory`, `MailomatRequestParser`, `MailomatPayloadConverter`) |
+| [`symfony-brevo-mailer`](crates/brevo-mailer/README.md) | `symfony/brevo-mailer` | the Brevo transports and webhook of symfony/mailer (`BrevoApiTransport`, `BrevoSmtpTransport`, `BrevoTransportFactory`, `BrevoRequestParser`, `BrevoPayloadConverter`) |
+| [`symfony-mailer-send-mailer`](crates/mailer-send-mailer/README.md) | `symfony/mailer-send-mailer` | the MailerSend transports and webhook |
+| [`symfony-postmark-mailer`](crates/postmark-mailer/README.md) | `symfony/postmark-mailer` | the Postmark transports and webhook |
+| [`symfony-mailgun-mailer`](crates/mailgun-mailer/README.md) | `symfony/mailgun-mailer` | the Mailgun transports and webhook |
+| [`symfony-mailjet-mailer`](crates/mailjet-mailer/README.md) | `symfony/mailjet-mailer` | the Mailjet transports and webhook |
+| [`symfony-mailtrap-mailer`](crates/mailtrap-mailer/README.md) | `symfony/mailtrap-mailer` | the Mailtrap transports and webhook |
+| [`symfony-sendgrid-mailer`](crates/sendgrid-mailer/README.md) | `symfony/sendgrid-mailer` | the Sendgrid transports, suppression group header and webhook |
+| [`symfony-aha-send-mailer`](crates/aha-send-mailer/README.md) | `symfony/aha-send-mailer` | the `AhaSend` transports and webhook |
+| [`symfony-mailchimp-mailer`](crates/mailchimp-mailer/README.md) | `symfony/mailchimp-mailer` | the Mandrill transports and the Mailchimp webhook |
+| [`symfony-microsoft-graph-mailer`](crates/microsoft-graph-mailer/README.md) | `symfony/microsoft-graph-mailer` | the Microsoft Graph transport |
+| [`symfony-microsoft-teams-notifier`](crates/microsoft-teams-notifier/README.md) | `symfony/microsoft-teams-notifier` | the `MicrosoftTeams` chat transport |
 | [`symfony-mime`](crates/mime/README.md) | `symfony/mime` | MimeTypes and its guessers (the `file` command, and finfo on a pure-Rust libmagic); encoders, headers, parts, `Message` and `Email` |
 | [`symfony-object-mapper`](crates/object-mapper/README.md) | `symfony/object-mapper` | Object to object mapping with `#[Map]` (targets, sources, conditions, transforms, class maps, lazy nested objects), the conditions, `MapCollection`, `ReverseMappingPass` (feature `dependency-injection`), and the small PHP class runtime the mapped objects live in |
 | [`symfony-process`](crates/process/README.md) | `symfony/process` | Child processes: `Process` (array and shell command lines, run/start/wait, callbacks, incremental output and iterators, inputs and `InputStream`, timeouts, signals, TTY/PTY, environment), `ExecutableFinder`, `PhpExecutableFinder`, the Messenger `RunProcessMessage` handler and the exceptions |
 | [`symfony-scheduler`](crates/scheduler/README.md) | `symfony/scheduler` | Recurring messages and their triggers (periodical, cron with hashed expressions, callback, jitter, excluded times), `Schedule`, the `Checkpoint` shared by workers through a lock and a cache, `MessageGenerator`, `Scheduler` with its events, the Messenger transport and event listener, the trigger normalizer, `AddScheduleMessengerPass` and `debug:scheduler` |
+| [`symfony-json-path`](crates/json-path/README.md) | `symfony/json-path` | `JsonCrawler` (RFC 9535 queries over a JSON string or a stream, the stream reduced to the part a query needs with json-streamer's splitter, node and regex budgets), `JsonPath` (the query builder), the tokenizer, custom functions (`FunctionsProvider`, `FunctionReturnType`), `JsonPathCrawler`, and the PHPUnit assertions (`test` module) |
 | [`symfony-json-streamer`](crates/json-streamer/README.md) | `symfony/json-streamer` | JSON streams: JsonStreamWriter and JsonStreamReader (they run the data model), the generated PHP files, the cache warmer and the compiler passes |
-| [`symfony-notifier`](crates/notifier/README.md) | `symfony/notifier` | Notifications, the chat, SMS, push, desktop, e-mail (feature `mailer`) and browser (feature `http-foundation`) channels, the channel policy, `Notifier`, `Chatter` and `Texter`, the messages, DSNs, the null, failover and round-robin transports, `Transports`, the events, the listeners and the test constraints |
+| [`symfony-notifier`](crates/notifier/README.md) | `symfony/notifier` | Notifications, the chat, SMS, push, desktop, e-mail (feature `mailer`) and browser (feature `http-foundation`) channels, the channel policy, `Notifier`, `Chatter` and `Texter`, the messages, DSNs, the null, failover and round-robin transports, `Transports`, the events, the listeners, the test constraints, and the bridges' shared transport and factory test cases (feature `http-client`: the transports' HTTP client) |
+| [`symfony-all-my-sms-notifier`](crates/all-my-sms-notifier/README.md) | `symfony/all-my-sms-notifier` | the AllMySms SMS transport |
+| [`symfony-bandwidth-notifier`](crates/bandwidth-notifier/README.md) | `symfony/bandwidth-notifier` | the Bandwidth SMS transport |
+| [`symfony-bluesky-notifier`](crates/bluesky-notifier/README.md) | `symfony/bluesky-notifier` | the `Bluesky` chat transport |
+| [`symfony-brevo-notifier`](crates/brevo-notifier/README.md) | `symfony/brevo-notifier` | the Brevo SMS transport |
+| [`symfony-chatwork-notifier`](crates/chatwork-notifier/README.md) | `symfony/chatwork-notifier` | the Chatwork chat transport |
+| [`symfony-click-send-notifier`](crates/click-send-notifier/README.md) | `symfony/click-send-notifier` | the ClickSend SMS transport |
+| [`symfony-clickatell-notifier`](crates/clickatell-notifier/README.md) | `symfony/clickatell-notifier` | the Clickatell SMS transport |
+| [`symfony-contact-everyone-notifier`](crates/contact-everyone-notifier/README.md) | `symfony/contact-everyone-notifier` | the Contact Everyone SMS transport |
+| [`symfony-discord-notifier`](crates/discord-notifier/README.md) | `symfony/discord-notifier` | the Discord webhook and bot chat transports |
+| [`symfony-engagespot-notifier`](crates/engagespot-notifier/README.md) | `symfony/engagespot-notifier` | the Engagespot push transport |
+| [`symfony-esendex-notifier`](crates/esendex-notifier/README.md) | `symfony/esendex-notifier` | the Esendex SMS transport |
+| [`symfony-expo-notifier`](crates/expo-notifier/README.md) | `symfony/expo-notifier` | the Expo push transport |
+| [`symfony-fake-chat-notifier`](crates/fake-chat-notifier/README.md) | `symfony/fake-chat-notifier` | the `FakeChat` e-mail and logger transports |
+| [`symfony-fake-sms-notifier`](crates/fake-sms-notifier/README.md) | `symfony/fake-sms-notifier` | the `FakeSms` e-mail and logger transports |
+| [`symfony-firebase-notifier`](crates/firebase-notifier/README.md) | `symfony/firebase-notifier` | the Firebase push transport |
+| [`symfony-forty-six-elks-notifier`](crates/forty-six-elks-notifier/README.md) | `symfony/forty-six-elks-notifier` | the 46elks SMS transport |
+| [`symfony-free-mobile-notifier`](crates/free-mobile-notifier/README.md) | `symfony/free-mobile-notifier` | the Free Mobile SMS transport |
+| [`symfony-gateway-api-notifier`](crates/gateway-api-notifier/README.md) | `symfony/gateway-api-notifier` | the `GatewayAPI` SMS transport |
+| [`symfony-go-ip-notifier`](crates/go-ip-notifier/README.md) | `symfony/go-ip-notifier` | the `GoIP` SMS gateway transport |
+| [`symfony-google-chat-notifier`](crates/google-chat-notifier/README.md) | `symfony/google-chat-notifier` | the Google Chat transport |
+| [`symfony-infobip-notifier`](crates/infobip-notifier/README.md) | `symfony/infobip-notifier` | the Infobip SMS transport |
+| [`symfony-iqsms-notifier`](crates/iqsms-notifier/README.md) | `symfony/iqsms-notifier` | the Iqsms SMS transport |
+| [`symfony-isendpro-notifier`](crates/isendpro-notifier/README.md) | `symfony/isendpro-notifier` | the `iSendPro` SMS transport |
+| [`symfony-kaz-info-teh-notifier`](crates/kaz-info-teh-notifier/README.md) | `symfony/kaz-info-teh-notifier` | the `KazInfoTeh` SMS transport |
+| [`symfony-light-sms-notifier`](crates/light-sms-notifier/README.md) | `symfony/light-sms-notifier` | the `LightSms` SMS transport |
+| [`symfony-line-bot-notifier`](crates/line-bot-notifier/README.md) | `symfony/line-bot-notifier` | the LINE bot chat transport |
+| [`symfony-line-notify-notifier`](crates/line-notify-notifier/README.md) | `symfony/line-notify-notifier` | the LINE Notify chat transport |
+| [`symfony-linked-in-notifier`](crates/linked-in-notifier/README.md) | `symfony/linked-in-notifier` | the `LinkedIn` chat transport |
+| [`symfony-lox24-notifier`](crates/lox24-notifier/README.md) | `symfony/lox24-notifier` | the `LOX24` SMS transport and webhook |
+| [`symfony-mailjet-notifier`](crates/mailjet-notifier/README.md) | `symfony/mailjet-notifier` | the `Mailjet` SMS transport |
+| [`symfony-mastodon-notifier`](crates/mastodon-notifier/README.md) | `symfony/mastodon-notifier` | the `Mastodon` chat transport |
+| [`symfony-matrix-notifier`](crates/matrix-notifier/README.md) | `symfony/matrix-notifier` | the `Matrix` chat transport |
+| [`symfony-mattermost-notifier`](crates/mattermost-notifier/README.md) | `symfony/mattermost-notifier` | the `Mattermost` chat transport |
+| [`symfony-message-bird-notifier`](crates/message-bird-notifier/README.md) | `symfony/message-bird-notifier` | the `MessageBird` SMS transport |
+| [`symfony-message-media-notifier`](crates/message-media-notifier/README.md) | `symfony/message-media-notifier` | the `MessageMedia` SMS transport |
+| [`symfony-mobyt-notifier`](crates/mobyt-notifier/README.md) | `symfony/mobyt-notifier` | the `Mobyt` SMS transport |
+| [`symfony-novu-notifier`](crates/novu-notifier/README.md) | `symfony/novu-notifier` | the `Novu` push transport |
+| [`symfony-ntfy-notifier`](crates/ntfy-notifier/README.md) | `symfony/ntfy-notifier` | the `Ntfy` push transport |
+| [`symfony-octopush-notifier`](crates/octopush-notifier/README.md) | `symfony/octopush-notifier` | the `Octopush` SMS transport |
+| [`symfony-one-signal-notifier`](crates/one-signal-notifier/README.md) | `symfony/one-signal-notifier` | the `OneSignal` push transport |
+| [`symfony-orange-sms-notifier`](crates/orange-sms-notifier/README.md) | `symfony/orange-sms-notifier` | the `OrangeSms` SMS transport |
+| [`symfony-ovh-cloud-notifier`](crates/ovh-cloud-notifier/README.md) | `symfony/ovh-cloud-notifier` | the `OvhCloud` SMS transport |
+| [`symfony-pager-duty-notifier`](crates/pager-duty-notifier/README.md) | `symfony/pager-duty-notifier` | the `PagerDuty` push transport |
+| [`symfony-plivo-notifier`](crates/plivo-notifier/README.md) | `symfony/plivo-notifier` | the `Plivo` SMS transport |
+| [`symfony-prelude-notifier`](crates/prelude-notifier/README.md) | `symfony/prelude-notifier` | the `Prelude` SMS transport |
+| [`symfony-primotexto-notifier`](crates/primotexto-notifier/README.md) | `symfony/primotexto-notifier` | the `Primotexto` SMS transport |
+| [`symfony-pushover-notifier`](crates/pushover-notifier/README.md) | `symfony/pushover-notifier` | the `Pushover` push transport |
+| [`symfony-pushy-notifier`](crates/pushy-notifier/README.md) | `symfony/pushy-notifier` | the `Pushy` push transport |
+| [`symfony-redlink-notifier`](crates/redlink-notifier/README.md) | `symfony/redlink-notifier` | the `Redlink` SMS transport |
+| [`symfony-ring-central-notifier`](crates/ring-central-notifier/README.md) | `symfony/ring-central-notifier` | the `RingCentral` SMS transport |
+| [`symfony-rocket-chat-notifier`](crates/rocket-chat-notifier/README.md) | `symfony/rocket-chat-notifier` | the `RocketChat` chat transport |
+| [`symfony-sendberry-notifier`](crates/sendberry-notifier/README.md) | `symfony/sendberry-notifier` | the `Sendberry` SMS transport |
+| [`symfony-sevenio-notifier`](crates/sevenio-notifier/README.md) | `symfony/sevenio-notifier` | the `seven.io` SMS transport |
+| [`symfony-simple-textin-notifier`](crates/simple-textin-notifier/README.md) | `symfony/simple-textin-notifier` | the `SimpleTexting` SMS transport |
+| [`symfony-sinch-notifier`](crates/sinch-notifier/README.md) | `symfony/sinch-notifier` | the `Sinch` SMS transport |
+| [`symfony-sipgate-notifier`](crates/sipgate-notifier/README.md) | `symfony/sipgate-notifier` | the `Sipgate` SMS transport |
+| [`symfony-slack-notifier`](crates/slack-notifier/README.md) | `symfony/slack-notifier` | the `Slack` chat transport |
+| [`symfony-sms-biuras-notifier`](crates/sms-biuras-notifier/README.md) | `symfony/sms-biuras-notifier` | the `SmsBiuras` SMS transport |
+| [`symfony-sms-factor-notifier`](crates/sms-factor-notifier/README.md) | `symfony/sms-factor-notifier` | the `SMSFactor` SMS transport |
+| [`symfony-sms-sluzba-notifier`](crates/sms-sluzba-notifier/README.md) | `symfony/sms-sluzba-notifier` | the `sms-sluzba.cz` SMS transport |
+| [`symfony-smsapi-notifier`](crates/smsapi-notifier/README.md) | `symfony/smsapi-notifier` | the `Smsapi` SMS transport |
+| [`symfony-smsbox-notifier`](crates/smsbox-notifier/README.md) | `symfony/smsbox-notifier` | the `Smsbox` SMS transport |
+| [`symfony-smsc-notifier`](crates/smsc-notifier/README.md) | `symfony/smsc-notifier` | the `SMSC` SMS transport |
+| [`symfony-smsense-notifier`](crates/smsense-notifier/README.md) | `symfony/smsense-notifier` | the `SMSense` SMS transport |
+| [`symfony-smsmode-notifier`](crates/smsmode-notifier/README.md) | `symfony/smsmode-notifier` | the `Smsmode` SMS transport |
+| [`symfony-spot-hit-notifier`](crates/spot-hit-notifier/README.md) | `symfony/spot-hit-notifier` | the `SpotHit` SMS transport |
+| [`symfony-sweego-notifier`](crates/sweego-notifier/README.md) | `symfony/sweego-notifier` | the `Sweego` SMS transport and webhook |
+| [`symfony-telegram-notifier`](crates/telegram-notifier/README.md) | `symfony/telegram-notifier` | the `Telegram` chat transport |
+| [`symfony-telnyx-notifier`](crates/telnyx-notifier/README.md) | `symfony/telnyx-notifier` | the `Telnyx` SMS transport |
+| [`symfony-termii-notifier`](crates/termii-notifier/README.md) | `symfony/termii-notifier` | the `Termii` SMS transport |
+| [`symfony-turbo-sms-notifier`](crates/turbo-sms-notifier/README.md) | `symfony/turbo-sms-notifier` | the `TurboSMS` SMS transport |
+| [`symfony-twitter-notifier`](crates/twitter-notifier/README.md) | `symfony/twitter-notifier` | the `Twitter` chat transport |
+| [`symfony-twilio-notifier`](crates/twilio-notifier/README.md) | `symfony/twilio-notifier` | the `Twilio` SMS transport and webhook |
+| [`symfony-unifonic-notifier`](crates/unifonic-notifier/README.md) | `symfony/unifonic-notifier` | the `Unifonic` SMS transport |
+| [`symfony-vonage-notifier`](crates/vonage-notifier/README.md) | `symfony/vonage-notifier` | the `Vonage` SMS transport and webhook |
+| [`symfony-yunpian-notifier`](crates/yunpian-notifier/README.md) | `symfony/yunpian-notifier` | the `Yunpian` SMS transport |
+| [`symfony-zendesk-notifier`](crates/zendesk-notifier/README.md) | `symfony/zendesk-notifier` | the `Zendesk` chat transport |
+| [`symfony-zulip-notifier`](crates/zulip-notifier/README.md) | `symfony/zulip-notifier` | the `Zulip` chat transport |
 | [`symfony-workflow`](crates/workflow/README.md) | `symfony/workflow` | Workflows and state machines: `Definition`, `Marking`, arcs with weights, the guard and transition events, transition blockers, `MethodMarkingStore`, `Registry`, the validators, `AuditTrailListener`, the listener attributes, the Graphviz, Mermaid and PlantUML dumpers, `GuardListener` (feature `security`), `TraceableWorkflow`, `ListenerExtractor`, the compiler passes and run-time constructors (feature `dependency-injection`), `WorkflowDataCollector` (feature `data-collector`), `workflow:dump` (feature `console`) |
 | [`symfony-semaphore`](crates/semaphore/README.md) | `symfony/semaphore` | `Key` (limit and weight), `Semaphore` and `SemaphoreFactory`, the Redis store (upstream's Lua scripts over symfony/cache's Redis clients and Predis), `LockStore` (a semaphore made of symfony/lock locks, feature `lock`), `StoreFactory`, `SemaphoreKeyNormalizer` (feature `serializer`) |
+| [`symfony-remote-event`](crates/remote-event/README.md) | `symfony/remote-event` | `RemoteEvent` and its mailer and SMS events, `ConsumerInterface`, `PayloadConverterInterface`, `ConsumeRemoteEventMessage` and `ConsumeRemoteEventHandler` (a bus handler that finds the consumer of the event type in a container) |
+| [`symfony-webhook`](crates/webhook/README.md) | `symfony/webhook` | Receiving webhooks (`RequestParser` with HMAC signatures, `AbstractRequestParser`, `WebhookController`, which dispatches `ConsumeRemoteEventMessage`s) and sending them (`Transport`, the header, signature and JSON body configurators, `SendWebhookHandler`); the request parser test case helper |
+| [`symfony-redis-messenger`](crates/redis-messenger/README.md) | `symfony/redis-messenger` | The Redis Streams transport of symfony/messenger (`Connection` with delayed messages, claims of abandoned messages, Sentinel and cluster DSNs; `RedisTransport`, its receiver, sender and factory) on symfony-cache's Redis client |
+| [`symfony-doctrine-messenger`](crates/doctrine-messenger/README.md) | `symfony/doctrine-messenger` | The Doctrine DBAL transport of symfony/messenger (`Connection` with delayed messages, redelivery and keepalive; `PostgreSqlConnection` with LISTEN/NOTIFY; the receiver, sender, transport, factory and `PostgreSqlNotifyOnIdleListener`) on the doctrine/dbal port |
+| [`symfony-amqp-messenger`](crates/amqp-messenger/README.md) | `symfony/amqp-messenger` | The AMQP (RabbitMQ) transport of symfony/messenger (`Connection` with delay and retry queues, publisher confirms and heartbeats; `AmqpTransport`, its receiver, sender, stamps and factory) on a small ext-amqp layer over the lapin client |
+| [`symfony-psr-http-message-bridge`](crates/psr-http-message-bridge/README.md) | `symfony/psr-http-message-bridge` | `PsrHttpFactory` (HttpFoundation requests and responses to PSR-7 ones, over nyholm/psr7 or other PSR-17 factories), `HttpFoundationFactory` (PSR-7 to HttpFoundation, with the bridge's `UploadedFile`), `PsrServerRequestResolver` and `PsrResponseListener` (feature `http-kernel`) |
 | [`symfony-config`](crates/config/README.md) | `symfony/config` | Definition, Builder, dumpers, XmlUtils, loaders, resources, ConfigCache |
 | `symfony-console` | `symfony/console` | The Yaml and Dotenv commands use the [workspace Console crate](crates/console) |
 | [`symfony-console-dependency-injection`](crates/console-dependency-injection/README.md) | `symfony/console` (`DependencyInjection/`) | AddConsoleCommandPass, ConsoleArgumentValueResolverPass, RegisterCommandArgumentLocatorsPass, RemoveEmptyCommandArgumentLocatorsPass, ConsoleBundle |
@@ -62,6 +167,9 @@ included, with 0 failed and 3 ignored (December 8, 2026, after
 | [`symfony-twig-bundle`](crates/twig-bundle/README.md) | `symfony/twig-bundle` | TwigBundle, its service files (`Resources/config/*.php`), the `twig` configuration tree, TwigExtension and the compiler passes |
 | [`symfony-twig-bridge`](crates/twig-bridge/README.md) | `symfony/twig-bridge` | `AppVariable`, `UndefinedCallableHandler`, the Form (with `TwigRendererEngine` and all the compiled form themes), HttpFoundation, ImportMap, Profiler, Dump, Expression, HtmlSanitizer, Routing, Security, LogoutUrl, Stopwatch, WebLink and Workflow extensions, `TwigErrorRenderer`, the `#[Template]` attribute and its listener, the `debug:twig` and `lint:twig` commands, the `Twig` constraint, the `TwigExtractor`, `TemplatedEmail`, `NotificationEmail` and `BodyRenderer`, on php2rust's Twig port |
 | [`symfony-translation`](crates/translation/README.md) | `symfony/translation` | MessageCatalogue, XLIFF and Qt loaders |
+| [`symfony-loco-translation-provider`](crates/loco-translation-provider/README.md) | `symfony/loco-translation-provider` | the `Loco` translation provider |
+| [`symfony-crowdin-translation-provider`](crates/crowdin-translation-provider/README.md) | `symfony/crowdin-translation-provider` | the `Crowdin` translation provider |
+| [`symfony-lokalise-translation-provider`](crates/lokalise-translation-provider/README.md) | `symfony/lokalise-translation-provider` | the `Lokalise` translation provider |
 | [`symfony-validator`](crates/validator/README.md), [`symfony-translation-contracts`](crates/translation-contracts/README.md) | `symfony/validator`, `symfony/translation-contracts` | Constraint, violations and their list, the violation builder, the execution context, the constraint validator test case; NotNull, IsNull, Blank, NotBlank, IsTrue, IsFalse, Valid, Callback, Length, All, Collection, Required, Optional, Range, the comparison constraints (LessThan, GreaterThan, EqualTo, IdenticalTo, Positive, Negative, DivisibleBy and the others), Type, Count, Choice, Regex, Email (HTML5 modes; strict mode with feature `email-strict`), Luhn, CardScheme, Iban, Isbn, Issn, Isin, Uuid, Ulid, Hostname, Url, Ip, Cidr, MacAddress, CssColor, Date, Time, Week, Json, Unique, Sequentially, AtLeastOneOf, Country, Language, Currency, Bic, Timezone, Locale, Expression, ExpressionSyntax, When, File, Image, Video, NotCompromisedPassword, PasswordStrength, Xml, Yaml, WordCount, Charset, DateTime, NoSuspiciousCharacters, Compound (and `CompoundConstraintTestCase`); class metadata, the lazy-loading metadata factory, `LoaderChain`, `StaticMethodLoader`, `AttributeLoader` (attributes declared as data), the YAML and XML file loaders; `ValidatorBuilder` and `Validation`; the recursive validator; the compiler passes and `ContainerConstraintValidatorFactory` (feature `dependency-injection`); `PropertyInfoLoader` (feature `property-info`). `TranslatorTrait` (parameters and plural forms) |
 | [`symfony-string`](crates/string/README.md) | `symfony/string` | Byte, code point and Unicode strings, LazyString, inflectors, AsciiSlugger |
 | [`icu-transliterator`](crates/icu-transliterator/README.md) | none (ext-intl) | `Transliterator::create()` and `transliterate()` on ICU4X with CLDR's transform rules |
@@ -264,76 +372,184 @@ percentage; later changes are authoritative in `parity/`):
 
 | Package | Upstream tests | Ported | N/A | Pending |
 |---|---:|---:|---:|---:|
+| symfony/aha-send-mailer | 27 | 27 | 0 | 0 |
+| symfony/all-my-sms-notifier | 13 | 13 | 0 | 0 |
+| symfony/amqp-messenger | 128 | 127 | 1 | 0 |
 | symfony/asset-mapper | 160 | 156 | 4 | 0 |
 | symfony/asset | 34 | 34 | 0 | 0 |
+| symfony/azure-mailer | 10 | 10 | 0 | 0 |
+| symfony/bandwidth-notifier | 17 | 17 | 0 | 0 |
+| symfony/bluesky-notifier | 30 | 30 | 0 | 0 |
+| symfony/brevo-mailer | 16 | 16 | 0 | 0 |
+| symfony/brevo-notifier | 14 | 14 | 0 | 0 |
 | symfony/browser-kit | 206 | 204 | 2 | 0 |
 | symfony/cache-contracts | 0 | 0 | 0 | 0 |
 | symfony/cache | 1,080 | 784 | 176 | 120 |
+| symfony/chatwork-notifier | 19 | 19 | 0 | 0 |
+| symfony/click-send-notifier | 15 | 15 | 0 | 0 |
+| symfony/clickatell-notifier | 13 | 13 | 0 | 0 |
 | symfony/clock | 36 | 36 | 0 | 0 |
 | symfony/config | 334 | 322 | 10 | 2 |
 | symfony/console | 1,152 | 1,129 | 22 | 1 |
+| symfony/contact-everyone-notifier | 15 | 15 | 0 | 0 |
+| symfony/crowdin-translation-provider | 26 | 26 | 0 | 0 |
 | symfony/css-selector | 85 | 80 | 5 | 0 |
 | symfony/debug-bundle | 11 | 11 | 0 | 0 |
 | symfony/dependency-injection | 1,436 | 1,369 | 67 | 0 |
 | symfony/deprecation-contracts | 0 | 0 | 0 | 0 |
+| symfony/discord-notifier | 36 | 36 | 0 | 0 |
 | symfony/doctrine-bridge | 377 | 377 | 0 | 0 |
+| symfony/doctrine-messenger | 131 | 121 | 5 | 5 |
 | symfony/dom-crawler | 222 | 222 | 0 | 0 |
 | symfony/dotenv | 57 | 57 | 0 | 0 |
+| symfony/engagespot-notifier | 11 | 11 | 0 | 0 |
 | symfony/error-handler | 114 | 100 | 14 | 0 |
+| symfony/esendex-notifier | 17 | 17 | 0 | 0 |
 | symfony/event-dispatcher-contracts | 0 | 0 | 0 | 0 |
 | symfony/event-dispatcher | 140 | 140 | 0 | 0 |
+| symfony/expo-notifier | 10 | 10 | 0 | 0 |
 | symfony/expression-language | 106 | 101 | 5 | 0 |
+| symfony/fake-chat-notifier | 29 | 29 | 0 | 0 |
+| symfony/fake-sms-notifier | 27 | 27 | 0 | 0 |
 | symfony/filesystem | 157 | 152 | 5 | 0 |
 | symfony/finder | 143 | 139 | 4 | 0 |
+| symfony/firebase-notifier | 21 | 21 | 0 | 0 |
 | symfony/form | 2,734 | 2,722 | 12 | 0 |
+| symfony/forty-six-elks-notifier | 13 | 13 | 0 | 0 |
 | symfony/framework-bundle | 1,089 | 1,080 | 9 | 0 |
+| symfony/free-mobile-notifier | 14 | 14 | 0 | 0 |
+| symfony/gateway-api-notifier | 14 | 14 | 0 | 0 |
+| symfony/go-ip-notifier | 16 | 16 | 0 | 0 |
+| symfony/google-chat-notifier | 20 | 20 | 0 | 0 |
+| symfony/google-mailer | 4 | 4 | 0 | 0 |
 | symfony/html-sanitizer | 73 | 73 | 0 | 0 |
 | symfony/http-client-contracts | 0 | 0 | 0 | 0 |
 | symfony/http-client | 941 | 795 | 145 | 1 |
 | symfony/http-foundation | 959 | 929 | 18 | 12 |
 | symfony/http-kernel | 1,045 | 1,007 | 19 | 19 |
+| symfony/infobip-mailer | 22 | 22 | 0 | 0 |
+| symfony/infobip-notifier | 12 | 12 | 0 | 0 |
 | symfony/intl | 209 | 183 | 26 | 0 |
+| symfony/iqsms-notifier | 12 | 12 | 0 | 0 |
+| symfony/isendpro-notifier | 14 | 14 | 0 | 0 |
+| symfony/json-path | 252 | 249 | 3 | 0 |
 | symfony/json-streamer | 212 | 208 | 3 | 1 |
+| symfony/kaz-info-teh-notifier | 14 | 14 | 0 | 0 |
 | symfony/ldap | 69 | 69 | 0 | 0 |
+| symfony/light-sms-notifier | 13 | 13 | 0 | 0 |
+| symfony/line-bot-notifier | 14 | 14 | 0 | 0 |
+| symfony/line-notify-notifier | 12 | 12 | 0 | 0 |
+| symfony/linked-in-notifier | 21 | 21 | 0 | 0 |
 | symfony/lock | 386 | 330 | 16 | 40 |
+| symfony/loco-translation-provider | 42 | 42 | 0 | 0 |
+| symfony/lokalise-translation-provider | 25 | 25 | 0 | 0 |
+| symfony/lox24-notifier | 58 | 58 | 0 | 0 |
+| symfony/mail-pace-mailer | 15 | 15 | 0 | 0 |
+| symfony/mailchimp-mailer | 32 | 32 | 0 | 0 |
 | symfony/mailer | 125 | 124 | 1 | 0 |
+| symfony/mailer-send-mailer | 25 | 25 | 0 | 0 |
+| symfony/mailgun-mailer | 29 | 29 | 0 | 0 |
+| symfony/mailjet-mailer | 21 | 21 | 0 | 0 |
+| symfony/mailjet-notifier | 11 | 11 | 0 | 0 |
+| symfony/mailomat-mailer | 16 | 16 | 0 | 0 |
+| symfony/mailtrap-mailer | 19 | 19 | 0 | 0 |
+| symfony/mastodon-notifier | 14 | 14 | 0 | 0 |
+| symfony/matrix-notifier | 16 | 16 | 0 | 0 |
+| symfony/mattermost-notifier | 12 | 12 | 0 | 0 |
+| symfony/message-bird-notifier | 13 | 13 | 0 | 0 |
+| symfony/message-media-notifier | 13 | 13 | 0 | 0 |
 | symfony/messenger | 627 | 622 | 5 | 0 |
+| symfony/microsoft-graph-mailer | 22 | 22 | 0 | 0 |
+| symfony/microsoft-teams-notifier | 110 | 110 | 0 | 0 |
 | symfony/mime | 395 | 379 | 16 | 0 |
+| symfony/mobyt-notifier | 16 | 16 | 0 | 0 |
 | symfony/monolog-bridge | 75 | 75 | 0 | 0 |
 | symfony/notifier | 77 | 76 | 1 | 0 |
+| symfony/novu-notifier | 13 | 13 | 0 | 0 |
+| symfony/ntfy-notifier | 16 | 16 | 0 | 0 |
 | symfony/object-mapper | 109 | 109 | 0 | 0 |
+| symfony/octopush-notifier | 14 | 14 | 0 | 0 |
+| symfony/one-signal-notifier | 17 | 17 | 0 | 0 |
 | symfony/options-resolver | 234 | 234 | 0 | 0 |
+| symfony/orange-sms-notifier | 12 | 12 | 0 | 0 |
+| symfony/ovh-cloud-notifier | 15 | 15 | 0 | 0 |
+| symfony/pager-duty-notifier | 14 | 14 | 0 | 0 |
 | symfony/password-hasher | 87 | 87 | 0 | 0 |
+| symfony/plivo-notifier | 15 | 15 | 0 | 0 |
+| symfony/postal-mailer | 7 | 7 | 0 | 0 |
+| symfony/postmark-mailer | 24 | 24 | 0 | 0 |
+| symfony/prelude-notifier | 14 | 14 | 0 | 0 |
+| symfony/primotexto-notifier | 5 | 5 | 0 | 0 |
 | symfony/process | 168 | 156 | 12 | 0 |
 | symfony/property-access | 227 | 217 | 10 | 0 |
 | symfony/property-info | 143 | 139 | 0 | 4 |
+| symfony/psr-http-message-bridge | 38 | 37 | 1 | 0 |
+| symfony/pushover-notifier | 12 | 12 | 0 | 0 |
+| symfony/pushy-notifier | 17 | 17 | 0 | 0 |
 | symfony/rate-limiter | 139 | 139 | 0 | 0 |
+| symfony/redis-messenger | 162 | 133 | 0 | 29 |
+| symfony/redlink-notifier | 12 | 12 | 0 | 0 |
+| symfony/remote-event | 1 | 1 | 0 | 0 |
+| symfony/resend-mailer | 22 | 22 | 0 | 0 |
+| symfony/ring-central-notifier | 15 | 15 | 0 | 0 |
+| symfony/rocket-chat-notifier | 18 | 18 | 0 | 0 |
 | symfony/routing | 896 | 893 | 3 | 0 |
 | symfony/runtime | 19 | 19 | 0 | 0 |
+| symfony/scaleway-mailer | 7 | 7 | 0 | 0 |
 | symfony/scheduler | 108 | 108 | 0 | 0 |
 | symfony/security-bundle | 323 | 323 | 0 | 0 |
 | symfony/security-core | 158 | 158 | 0 | 0 |
 | symfony/security-csrf | 109 | 109 | 0 | 0 |
 | symfony/security-http | 503 | 497 | 6 | 0 |
 | symfony/semaphore | 128 | 105 | 1 | 22 |
+| symfony/sendberry-notifier | 12 | 12 | 0 | 0 |
+| symfony/sendgrid-mailer | 33 | 33 | 0 | 0 |
 | symfony/serializer | 1,101 | 1,092 | 8 | 1 |
 | symfony/service-contracts | 0 | 0 | 0 | 0 |
+| symfony/sevenio-notifier | 15 | 15 | 0 | 0 |
+| symfony/simple-textin-notifier | 13 | 13 | 0 | 0 |
+| symfony/sinch-notifier | 12 | 12 | 0 | 0 |
+| symfony/sipgate-notifier | 13 | 13 | 0 | 0 |
+| symfony/slack-notifier | 39 | 39 | 0 | 0 |
+| symfony/sms-biuras-notifier | 14 | 14 | 0 | 0 |
+| symfony/sms-factor-notifier | 11 | 11 | 0 | 0 |
+| symfony/sms-sluzba-notifier | 12 | 12 | 0 | 0 |
+| symfony/smsapi-notifier | 12 | 12 | 0 | 0 |
+| symfony/smsbox-notifier | 39 | 39 | 0 | 0 |
+| symfony/smsc-notifier | 11 | 11 | 0 | 0 |
+| symfony/smsense-notifier | 14 | 14 | 0 | 0 |
+| symfony/smsmode-notifier | 16 | 16 | 0 | 0 |
+| symfony/spot-hit-notifier | 13 | 13 | 0 | 0 |
 | symfony/stopwatch | 33 | 33 | 0 | 0 |
 | symfony/string | 266 | 262 | 1 | 3 |
+| symfony/sweego-mailer | 18 | 18 | 0 | 0 |
+| symfony/sweego-notifier | 22 | 22 | 0 | 0 |
+| symfony/telegram-notifier | 35 | 35 | 0 | 0 |
+| symfony/telnyx-notifier | 12 | 12 | 0 | 0 |
+| symfony/termii-notifier | 15 | 15 | 0 | 0 |
 | symfony/translation-contracts | 0 | 0 | 0 | 0 |
 | symfony/translation | 319 | 317 | 2 | 0 |
+| symfony/turbo-sms-notifier | 19 | 19 | 0 | 0 |
 | symfony/twig-bridge | 2,021 | 2,005 | 15 | 1 |
 | symfony/twig-bundle | 43 | 42 | 1 | 0 |
+| symfony/twilio-notifier | 22 | 22 | 0 | 0 |
+| symfony/twitter-notifier | 14 | 14 | 0 | 0 |
 | symfony/type-info | 175 | 174 | 1 | 0 |
 | symfony/uid | 153 | 153 | 0 | 0 |
+| symfony/unifonic-notifier | 14 | 14 | 0 | 0 |
 | symfony/validator | 1,399 | 1,367 | 30 | 2 |
 | symfony/var-dumper | 237 | 179 | 58 | 0 |
 | symfony/var-exporter | 119 | 69 | 50 | 0 |
+| symfony/vonage-notifier | 19 | 19 | 0 | 0 |
 | symfony/web-link | 18 | 18 | 0 | 0 |
 | symfony/web-profiler-bundle | 90 | 88 | 2 | 0 |
+| symfony/webhook | 12 | 12 | 0 | 0 |
 | symfony/workflow | 161 | 161 | 0 | 0 |
 | symfony/yaml | 342 | 341 | 1 | 0 |
-| **Total** | **24,694** | **23,679** | **786** | **229** |
+| symfony/yunpian-notifier | 12 | 12 | 0 | 0 |
+| symfony/zendesk-notifier | 11 | 11 | 0 | 0 |
+| symfony/zulip-notifier | 18 | 18 | 0 | 0 |
+| **Total** | **27,287** | **26,228** | **796** | **263** |
 
 The packages that moved to their own php2rust repositories keep their test
 manifests there. Snapshot of those manifests, December 10, 2026 (each
