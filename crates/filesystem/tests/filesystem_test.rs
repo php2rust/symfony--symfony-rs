@@ -23,8 +23,10 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 
 use rstest::{fixture, rstest};
 use symfony_filesystem::{
-    Class, Error, Filesystem, MirrorOptions, Owner, Path, RecursiveDirectoryIterator, php,
+    Class, Error, Filesystem, MirrorOptions, RecursiveDirectoryIterator, php,
 };
+#[cfg(unix)]
+use symfony_filesystem::{Owner, Path};
 
 type TestResult = Result<(), Box<dyn std::error::Error>>;
 
@@ -1494,6 +1496,7 @@ fn file_group(path: &[u8]) -> Option<Vec<u8>> {
 
 /// `'user'.time().random_int(1000, 9999)`: a user or group that does
 /// not exist.
+#[cfg(unix)]
 fn unknown_name() -> Vec<u8> {
     let nanos = std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)
