@@ -6119,6 +6119,11 @@ crates/tui/src/input/key.rs	symfony/tui	Input/Key.php	cce4454a05aacdecd3fedce2c3
 crates/tui/src/input/key_parser.rs	symfony/tui	Input/KeyParser.php	cce4454a05aacdecd3fedce2c37fb19d7190708d
 crates/tui/src/input/keybindings.rs	symfony/tui	Input/Keybindings.php	cce4454a05aacdecd3fedce2c37fb19d7190708d
 crates/tui/src/input/stdin_buffer.rs	symfony/tui	Input/StdinBuffer.php	cce4454a05aacdecd3fedce2c37fb19d7190708d
+crates/tui/src/loop/fixed_step_accumulator.rs	symfony/tui	Loop/FixedStepAccumulator.php	cce4454a05aacdecd3fedce2c37fb19d7190708d
+crates/tui/src/loop/loop_clock.rs	symfony/tui	Loop/LoopClock.php	cce4454a05aacdecd3fedce2c37fb19d7190708d
+crates/tui/src/loop/periodic_stepper.rs	symfony/tui	Loop/PeriodicStepper.php	cce4454a05aacdecd3fedce2c37fb19d7190708d
+crates/tui/src/loop/tick_runtime_interface.rs	symfony/tui	Loop/TickRuntimeInterface.php	cce4454a05aacdecd3fedce2c37fb19d7190708d
+crates/tui/src/loop/tick_scheduler.rs	symfony/tui	Loop/TickScheduler.php	cce4454a05aacdecd3fedce2c37fb19d7190708d
 crates/tui/src/style/align.rs	symfony/tui	Style/Align.php	cce4454a05aacdecd3fedce2c37fb19d7190708d
 crates/tui/src/style/border.rs	symfony/tui	Style/Border.php	cce4454a05aacdecd3fedce2c37fb19d7190708d
 crates/tui/src/style/border_pattern.rs	symfony/tui	Style/BorderPattern.php	cce4454a05aacdecd3fedce2c37fb19d7190708d
@@ -6140,6 +6145,10 @@ crates/tui/tests/ansi/screen_buffer_html_renderer_test.rs	symfony/tui	Tests/Ansi
 crates/tui/tests/ansi/text_wrapper_test.rs	symfony/tui	Tests/Ansi/TextWrapperTest.php	cce4454a05aacdecd3fedce2c37fb19d7190708d
 crates/tui/tests/input/key_parser_test.rs	symfony/tui	Tests/Input/KeyParserTest.php	cce4454a05aacdecd3fedce2c37fb19d7190708d
 crates/tui/tests/input/stdin_buffer_test.rs	symfony/tui	Tests/Input/StdinBufferTest.php	cce4454a05aacdecd3fedce2c37fb19d7190708d
+crates/tui/tests/loop/fixed_step_accumulator_test.rs	symfony/tui	Tests/Loop/FixedStepAccumulatorTest.php	cce4454a05aacdecd3fedce2c37fb19d7190708d
+crates/tui/tests/loop/loop_clock_test.rs	symfony/tui	Tests/Loop/LoopClockTest.php	cce4454a05aacdecd3fedce2c37fb19d7190708d
+crates/tui/tests/loop/periodic_stepper_test.rs	symfony/tui	Tests/Loop/PeriodicStepperTest.php	cce4454a05aacdecd3fedce2c37fb19d7190708d
+crates/tui/tests/loop/tick_scheduler_test.rs	symfony/tui	Tests/Loop/TickSchedulerTest.php	cce4454a05aacdecd3fedce2c37fb19d7190708d
 crates/tui/tests/style/border_pattern_test.rs	symfony/tui	Tests/Style/BorderPatternTest.php	cce4454a05aacdecd3fedce2c37fb19d7190708d
 crates/tui/tests/style/border_test.rs	symfony/tui	Tests/Style/BorderTest.php	cce4454a05aacdecd3fedce2c37fb19d7190708d
 crates/tui/tests/style/color_test.rs	symfony/tui	Tests/Style/ColorTest.php	cce4454a05aacdecd3fedce2c37fb19d7190708d

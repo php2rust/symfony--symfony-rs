@@ -18,6 +18,8 @@ path = "tests/main.rs"
 symfony-string = { path = "../string" }
 # PHP's ordered arrays: ScreenBuffer's cells, the renderer's CSS map.
 indexmap = "2"
+# PHP's float to string and to int, microtime() and its mocked clock.
+php-value = { workspace = true }
 
 [dev-dependencies]
 rstest = "0.26.1"

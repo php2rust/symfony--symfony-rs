@@ -12,6 +12,7 @@
 pub mod ansi;
 pub mod exception;
 pub mod input;
+pub mod r#loop;
 mod php;
 pub mod style;
 mod tables;

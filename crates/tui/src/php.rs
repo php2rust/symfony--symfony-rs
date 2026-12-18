@@ -8,6 +8,9 @@
 //!
 //! Upstream: none
 
+use std::sync::LazyLock;
+use std::time::Instant;
+
 use symfony_string::{AbstractString, CodePointString};
 
 use crate::tables;
@@ -226,6 +229,34 @@ pub(crate) fn grapheme_extract(bytes: &[u8], start: usize) -> Option<(&[u8], usi
         }
     };
     (len > 0).then(|| (&rest[..len], start + len))
+}
+
+/// `max($a, $b)` of two floats: `$b` unless `$a >= $b`, so a NAN second
+/// argument wins, as in PHP.
+pub(crate) fn max(a: f64, b: f64) -> f64 {
+    if a >= b { a } else { b }
+}
+
+/// `min($a, $b)` of two floats: `$b` unless `$a <= $b`, so a NAN second
+/// argument wins, as in PHP.
+pub(crate) fn min(a: f64, b: f64) -> f64 {
+    if a <= b { a } else { b }
+}
+
+/// `(int) floor($value)`: out of the int range, PHP wraps modulo 2^64.
+pub(crate) fn int_floor(value: f64) -> i64 {
+    php_value::numeric::float_to_int(value.floor())
+}
+
+/// `hrtime(true) / 1e9`: seconds on a monotonic clock, counted from the
+/// first reading. Under a mocked clock (`php_value::clock`), the mocked
+/// seconds, as symfony/phpunit-bridge's `ClockMock::hrtime()` gives them.
+pub(crate) fn hrtime() -> f64 {
+    static ORIGIN: LazyLock<Instant> = LazyLock::new(Instant::now);
+    if php_value::clock::is_mocked() {
+        return php_value::clock::microtime();
+    }
+    ORIGIN.elapsed().as_secs_f64()
 }
 
 /// PHP's `(int)` cast of a string: leading whitespace, an optional sign,

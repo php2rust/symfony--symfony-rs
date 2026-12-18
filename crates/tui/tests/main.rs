@@ -12,6 +12,7 @@
 
 mod ansi;
 mod input;
+mod r#loop;
 mod style;
 mod support;
 mod terminal;
