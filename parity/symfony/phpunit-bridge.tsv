@@ -17,7 +17,7 @@ Tests/ClockMockTest.php	ClockMockTest::testSleep	pending
 Tests/ClockMockTest.php	ClockMockTest::testStrToTime	pending	
 Tests/ClockMockTest.php	ClockMockTest::testTime	pending	
 Tests/ClockMockTest.php	ClockMockTest::testUsleep	pending	
-Tests/CoverageListenerTest.php	CoverageListenerTest::test	pending	
+Tests/CoverageListenerTest.php	CoverageListenerTest::test	n/a: runs PHPUnit < 10 with the bridge's CoverageListener on fixture projects and checks its @covers output; a PHPUnit runner behaviour; Rust's test harness has no PHPUnit to drive	
 Tests/DeprecationErrorHandler/ConfigurationTest.php	ConfigurationTest::testBaselineArgumentException	pending	
 Tests/DeprecationErrorHandler/ConfigurationTest.php	ConfigurationTest::testBaselineFileException	pending	
 Tests/DeprecationErrorHandler/ConfigurationTest.php	ConfigurationTest::testBaselineFileWriteError	pending	
@@ -61,8 +61,8 @@ Tests/DeprecationErrorHandler/DeprecationTest.php	DeprecationTest::testItTakesMu
 Tests/DeprecationErrorHandler/DeprecationTest.php	DeprecationTest::testLegacyTestMethodIsDetectedAsSuch	pending	
 Tests/DeprecationErrorHandler/DeprecationTest.php	DeprecationTest::testMethodInheritedFromAnInternalClassIsNotLegacy	pending	
 Tests/DeprecationErrorHandler/DeprecationTest.php	DeprecationTest::testNotMutedIfNotCalledFromAClassButARandomFile	pending	
-Tests/DeprecationErrorHandler/fake_vendor/acme/lib/deprecation_riddled.php	FooTestCase::testLegacyFoo	pending	
-Tests/DeprecationErrorHandler/fake_vendor/acme/lib/deprecation_riddled.php	FooTestCase::testNonLegacyBar	pending	
+Tests/DeprecationErrorHandler/fake_vendor/acme/lib/deprecation_riddled.php	FooTestCase::testLegacyFoo	n/a: a fixture of the deprecation handler's .phpt tests, which run PHP scripts under the handler, not a test of its own	
+Tests/DeprecationErrorHandler/fake_vendor/acme/lib/deprecation_riddled.php	FooTestCase::testNonLegacyBar	n/a: a fixture of the deprecation handler's .phpt tests, which run PHP scripts under the handler, not a test of its own	
 Tests/DnsMockTest.php	DnsMockTest::testCheckdnsrr	pending	
 Tests/DnsMockTest.php	DnsMockTest::testDnsGetRecord	pending	
 Tests/DnsMockTest.php	DnsMockTest::testGethostbyaddr	pending	
@@ -71,52 +71,52 @@ Tests/DnsMockTest.php	DnsMockTest::testGethostbynamel	pending
 Tests/DnsMockTest.php	DnsMockTest::testGetmxrr	pending	
 Tests/EnumExistsMockTest.php	EnumExistsMockTest::testClassExists	pending	
 Tests/EnumExistsMockTest.php	EnumExistsMockTest::testEnumExists	pending	
-Tests/ExpectDeprecationTraitTest.php	ExpectDeprecationTraitTest::testMany	pending	
-Tests/ExpectDeprecationTraitTest.php	ExpectDeprecationTraitTest::testManyWithAnnotation	pending	
-Tests/ExpectDeprecationTraitTest.php	ExpectDeprecationTraitTest::testOne	pending	
-Tests/ExpectDeprecationTraitTest.php	ExpectDeprecationTraitTest::testOneInIsolation	pending	
-Tests/ExpectDeprecationTraitTest.php	ExpectDeprecationTraitTest::testOneWithAnnotation	pending	
-Tests/ExpectedDeprecationAnnotationTest.php	ExpectedDeprecationAnnotationTest::testMany	pending	
-Tests/ExpectedDeprecationAnnotationTest.php	ExpectedDeprecationAnnotationTest::testOne	pending	
-Tests/FailTests/ExpectDeprecationTraitTestFail.php	ExpectDeprecationTraitTestFail::testOne	pending	
-Tests/FailTests/ExpectDeprecationTraitTestFail.php	ExpectDeprecationTraitTestFail::testOneInIsolation	pending	
-Tests/FailTests/NoAssertionsTestNotRisky.php	NoAssertionsTestNotRisky::testOne	pending	
-Tests/FailTests/NoAssertionsTestRisky.php	NoAssertionsTestRisky::testOne	pending	
-Tests/FailTests/NoAssertionsTestRisky.php	NoAssertionsTestRisky::testTwo	pending	
-Tests/Fixtures/coverage/tests/BarCovTest.php	BarCovTest::testBarCov	pending	
-Tests/Fixtures/coverage/tests/CoversDefaultClassTest.php	CoversDefaultClassTest::test	pending	
-Tests/Fixtures/coverage/tests/CoversNothingTest.php	CoversNothingTest::test	pending	
-Tests/Fixtures/coverage/tests/CoversTest.php	CoversTest::test	pending	
-Tests/Fixtures/coverage/tests/SutNotFoundTest.php	SutNotFoundTest::test	pending	
-Tests/Metadata/AttributeReaderTest.php	AttributeReaderTest::testAttributesAreCached	pending	
-Tests/Metadata/AttributeReaderTest.php	AttributeReaderTest::testAttributesAreRead	pending	
-Tests/Metadata/Fixtures/FooBar.php	FooBar::testOne	pending	
-Tests/Metadata/Fixtures/FooBar.php	FooBar::testThree	pending	
-Tests/Metadata/Fixtures/FooBar.php	FooBar::testTwo	pending	
-Tests/OnlyExpectingDeprecationSkippedTest.php	OnlyExpectingDeprecationSkippedTest::testExpectingOnlyDeprecations	pending	
-Tests/ProcessIsolationTest.php	ProcessIsolationTest::testCallingOtherErrorHandler	pending	
-Tests/ProcessIsolationTest.php	ProcessIsolationTest::testIsolation	pending	
-Tests/SimplePhpunitTest.php	SimplePhpunitTest::testInstallsInTheProjectVendorWhenVendorIsASymlink	pending	
-Tests/SimplePhpunitTest.php	SimplePhpunitTest::testMaxParallelLimitsHowManyComponentsRunAtOnce	pending	
-Tests/SymfonyExtension.php	SymfonyExtension::testCheckdnsrrMockIsRegistered	pending	
-Tests/SymfonyExtension.php	SymfonyExtension::testDateMockIsRegistered	pending	
-Tests/SymfonyExtension.php	SymfonyExtension::testDnsCheckRecordMockIsRegistered	pending	
-Tests/SymfonyExtension.php	SymfonyExtension::testDnsGetMxMockIsRegistered	pending	
-Tests/SymfonyExtension.php	SymfonyExtension::testDnsGetRecordMockIsRegistered	pending	
-Tests/SymfonyExtension.php	SymfonyExtension::testExtensionOfFinalClass	pending	
-Tests/SymfonyExtension.php	SymfonyExtension::testGethostbyaddrMockIsRegistered	pending	
-Tests/SymfonyExtension.php	SymfonyExtension::testGethostbynameMockIsRegistered	pending	
-Tests/SymfonyExtension.php	SymfonyExtension::testGethostbynamelMockIsRegistered	pending	
-Tests/SymfonyExtension.php	SymfonyExtension::testGetmxrrMockIsRegistered	pending	
-Tests/SymfonyExtension.php	SymfonyExtension::testGmdateMockIsRegistered	pending	
-Tests/SymfonyExtension.php	SymfonyExtension::testHrtimeMockIsRegistered	pending	
-Tests/SymfonyExtension.php	SymfonyExtension::testMicrotimeMockIsRegistered	pending	
-Tests/SymfonyExtension.php	SymfonyExtension::testSleepMockIsRegistered	pending	
-Tests/SymfonyExtension.php	SymfonyExtension::testTimeMockIsRegistered	pending	
-Tests/SymfonyExtension.php	SymfonyExtension::testUsleepMockIsRegistered	pending	
-Tests/SymfonyExtensionWithManualRegister.php	SymfonyExtensionWithManualRegister::testDate	pending	
-Tests/SymfonyExtensionWithManualRegister.php	SymfonyExtensionWithManualRegister::testDnsGetRecord	pending	
-Tests/SymfonyExtensionWithManualRegister.php	SymfonyExtensionWithManualRegister::testGetHostByName	pending	
-Tests/SymfonyExtensionWithManualRegister.php	SymfonyExtensionWithManualRegister::testTime	pending	
-Tests/SymfonyTestsListenerTest.php	SymfonyTestsListenerTest::testStderrDoesNotCorruptJunitOutput	pending	
-Tests/SymfonyTestsListenerTest.php	SymfonyTestsListenerTest::testStderrDoesNotCorruptJunitOutputWhenAllTestsAlreadyRan	pending	
+Tests/ExpectDeprecationTraitTest.php	ExpectDeprecationTraitTest::testMany	n/a: expectDeprecation() inside PHPUnit < 10's legacy group, checked by PHPUnit's listener; a PHPUnit runner behaviour; Rust's test harness has no PHPUnit to drive	
+Tests/ExpectDeprecationTraitTest.php	ExpectDeprecationTraitTest::testManyWithAnnotation	n/a: expectDeprecation() inside PHPUnit < 10's legacy group, checked by PHPUnit's listener; a PHPUnit runner behaviour; Rust's test harness has no PHPUnit to drive	
+Tests/ExpectDeprecationTraitTest.php	ExpectDeprecationTraitTest::testOne	n/a: expectDeprecation() inside PHPUnit < 10's legacy group, checked by PHPUnit's listener; a PHPUnit runner behaviour; Rust's test harness has no PHPUnit to drive	
+Tests/ExpectDeprecationTraitTest.php	ExpectDeprecationTraitTest::testOneInIsolation	n/a: expectDeprecation() inside PHPUnit < 10's legacy group, checked by PHPUnit's listener; a PHPUnit runner behaviour; Rust's test harness has no PHPUnit to drive	
+Tests/ExpectDeprecationTraitTest.php	ExpectDeprecationTraitTest::testOneWithAnnotation	n/a: expectDeprecation() inside PHPUnit < 10's legacy group, checked by PHPUnit's listener; a PHPUnit runner behaviour; Rust's test harness has no PHPUnit to drive	
+Tests/ExpectedDeprecationAnnotationTest.php	ExpectedDeprecationAnnotationTest::testMany	n/a: the @expectedDeprecation annotation inside PHPUnit < 10's legacy group; a PHPUnit runner behaviour; Rust's test harness has no PHPUnit to drive	
+Tests/ExpectedDeprecationAnnotationTest.php	ExpectedDeprecationAnnotationTest::testOne	n/a: the @expectedDeprecation annotation inside PHPUnit < 10's legacy group; a PHPUnit runner behaviour; Rust's test harness has no PHPUnit to drive	
+Tests/FailTests/ExpectDeprecationTraitTestFail.php	ExpectDeprecationTraitTestFail::testOne	n/a: a fixture test case that a .phpt file runs under PHPUnit to see it fail, not a test of its own	
+Tests/FailTests/ExpectDeprecationTraitTestFail.php	ExpectDeprecationTraitTestFail::testOneInIsolation	n/a: a fixture test case that a .phpt file runs under PHPUnit to see it fail, not a test of its own	
+Tests/FailTests/NoAssertionsTestNotRisky.php	NoAssertionsTestNotRisky::testOne	n/a: a fixture test case that a .phpt file runs under PHPUnit to check risky reporting, not a test of its own	
+Tests/FailTests/NoAssertionsTestRisky.php	NoAssertionsTestRisky::testOne	n/a: a fixture test case that a .phpt file runs under PHPUnit to check risky reporting, not a test of its own	
+Tests/FailTests/NoAssertionsTestRisky.php	NoAssertionsTestRisky::testTwo	n/a: a fixture test case that a .phpt file runs under PHPUnit to check risky reporting, not a test of its own	
+Tests/Fixtures/coverage/tests/BarCovTest.php	BarCovTest::testBarCov	n/a: a fixture test case that CoverageListenerTest runs under PHPUnit, not a test of its own	
+Tests/Fixtures/coverage/tests/CoversDefaultClassTest.php	CoversDefaultClassTest::test	n/a: a fixture test case that CoverageListenerTest runs under PHPUnit, not a test of its own	
+Tests/Fixtures/coverage/tests/CoversNothingTest.php	CoversNothingTest::test	n/a: a fixture test case that CoverageListenerTest runs under PHPUnit, not a test of its own	
+Tests/Fixtures/coverage/tests/CoversTest.php	CoversTest::test	n/a: a fixture test case that CoverageListenerTest runs under PHPUnit, not a test of its own	
+Tests/Fixtures/coverage/tests/SutNotFoundTest.php	SutNotFoundTest::test	n/a: a fixture test case that CoverageListenerTest runs under PHPUnit, not a test of its own	
+Tests/Metadata/AttributeReaderTest.php	AttributeReaderTest::testAttributesAreCached	n/a: reads PHPUnit metadata attributes (#[Group], #[TimeSensitive]...) of test methods by reflection; Rust tests carry no PHPUnit metadata	
+Tests/Metadata/AttributeReaderTest.php	AttributeReaderTest::testAttributesAreRead	n/a: reads PHPUnit metadata attributes (#[Group], #[TimeSensitive]...) of test methods by reflection; Rust tests carry no PHPUnit metadata	
+Tests/Metadata/Fixtures/FooBar.php	FooBar::testOne	n/a: a fixture class with PHPUnit metadata attributes for AttributeReaderTest, not a test of its own	
+Tests/Metadata/Fixtures/FooBar.php	FooBar::testThree	n/a: a fixture class with PHPUnit metadata attributes for AttributeReaderTest, not a test of its own	
+Tests/Metadata/Fixtures/FooBar.php	FooBar::testTwo	n/a: a fixture class with PHPUnit metadata attributes for AttributeReaderTest, not a test of its own	
+Tests/OnlyExpectingDeprecationSkippedTest.php	OnlyExpectingDeprecationSkippedTest::testExpectingOnlyDeprecations	n/a: checks that PHPUnit skips a legacy test that needs a missing PHP extension; a PHPUnit runner behaviour; Rust's test harness has no PHPUnit to drive	
+Tests/ProcessIsolationTest.php	ProcessIsolationTest::testCallingOtherErrorHandler	n/a: PHPUnit's @runTestsInSeparateProcesses with the legacy group under PHPUnit < 10; a PHPUnit runner behaviour; Rust's test harness has no PHPUnit to drive	
+Tests/ProcessIsolationTest.php	ProcessIsolationTest::testIsolation	n/a: PHPUnit's @runTestsInSeparateProcesses with the legacy group under PHPUnit < 10; a PHPUnit runner behaviour; Rust's test harness has no PHPUnit to drive	
+Tests/SimplePhpunitTest.php	SimplePhpunitTest::testInstallsInTheProjectVendorWhenVendorIsASymlink	n/a: runs the simple-phpunit script, which installs PHPUnit with Composer into vendor/; Rust has no PHPUnit to install	
+Tests/SimplePhpunitTest.php	SimplePhpunitTest::testMaxParallelLimitsHowManyComponentsRunAtOnce	n/a: runs the simple-phpunit script, which installs PHPUnit with Composer into vendor/; Rust has no PHPUnit to install	
+Tests/SymfonyExtension.php	SymfonyExtension::testCheckdnsrrMockIsRegistered	n/a: checks that the PHPUnit 10+ extension registers ClockMock/DnsMock functions in the namespaces named by #[TimeSensitive]/#[DnsSensitive]; Rust has no namespaced function fallback, the mocks are thread-local overrides tested by ClockMockTest and DnsMockTest	
+Tests/SymfonyExtension.php	SymfonyExtension::testDateMockIsRegistered	n/a: checks that the PHPUnit 10+ extension registers ClockMock/DnsMock functions in the namespaces named by #[TimeSensitive]/#[DnsSensitive]; Rust has no namespaced function fallback, the mocks are thread-local overrides tested by ClockMockTest and DnsMockTest	
+Tests/SymfonyExtension.php	SymfonyExtension::testDnsCheckRecordMockIsRegistered	n/a: checks that the PHPUnit 10+ extension registers ClockMock/DnsMock functions in the namespaces named by #[TimeSensitive]/#[DnsSensitive]; Rust has no namespaced function fallback, the mocks are thread-local overrides tested by ClockMockTest and DnsMockTest	
+Tests/SymfonyExtension.php	SymfonyExtension::testDnsGetMxMockIsRegistered	n/a: checks that the PHPUnit 10+ extension registers ClockMock/DnsMock functions in the namespaces named by #[TimeSensitive]/#[DnsSensitive]; Rust has no namespaced function fallback, the mocks are thread-local overrides tested by ClockMockTest and DnsMockTest	
+Tests/SymfonyExtension.php	SymfonyExtension::testDnsGetRecordMockIsRegistered	n/a: checks that the PHPUnit 10+ extension registers ClockMock/DnsMock functions in the namespaces named by #[TimeSensitive]/#[DnsSensitive]; Rust has no namespaced function fallback, the mocks are thread-local overrides tested by ClockMockTest and DnsMockTest	
+Tests/SymfonyExtension.php	SymfonyExtension::testExtensionOfFinalClass	n/a: checks that the PHPUnit 10+ extension registers ClockMock/DnsMock functions in the namespaces named by #[TimeSensitive]/#[DnsSensitive]; Rust has no namespaced function fallback, the mocks are thread-local overrides tested by ClockMockTest and DnsMockTest	
+Tests/SymfonyExtension.php	SymfonyExtension::testGethostbyaddrMockIsRegistered	n/a: checks that the PHPUnit 10+ extension registers ClockMock/DnsMock functions in the namespaces named by #[TimeSensitive]/#[DnsSensitive]; Rust has no namespaced function fallback, the mocks are thread-local overrides tested by ClockMockTest and DnsMockTest	
+Tests/SymfonyExtension.php	SymfonyExtension::testGethostbynameMockIsRegistered	n/a: checks that the PHPUnit 10+ extension registers ClockMock/DnsMock functions in the namespaces named by #[TimeSensitive]/#[DnsSensitive]; Rust has no namespaced function fallback, the mocks are thread-local overrides tested by ClockMockTest and DnsMockTest	
+Tests/SymfonyExtension.php	SymfonyExtension::testGethostbynamelMockIsRegistered	n/a: checks that the PHPUnit 10+ extension registers ClockMock/DnsMock functions in the namespaces named by #[TimeSensitive]/#[DnsSensitive]; Rust has no namespaced function fallback, the mocks are thread-local overrides tested by ClockMockTest and DnsMockTest	
+Tests/SymfonyExtension.php	SymfonyExtension::testGetmxrrMockIsRegistered	n/a: checks that the PHPUnit 10+ extension registers ClockMock/DnsMock functions in the namespaces named by #[TimeSensitive]/#[DnsSensitive]; Rust has no namespaced function fallback, the mocks are thread-local overrides tested by ClockMockTest and DnsMockTest	
+Tests/SymfonyExtension.php	SymfonyExtension::testGmdateMockIsRegistered	n/a: checks that the PHPUnit 10+ extension registers ClockMock/DnsMock functions in the namespaces named by #[TimeSensitive]/#[DnsSensitive]; Rust has no namespaced function fallback, the mocks are thread-local overrides tested by ClockMockTest and DnsMockTest	
+Tests/SymfonyExtension.php	SymfonyExtension::testHrtimeMockIsRegistered	n/a: checks that the PHPUnit 10+ extension registers ClockMock/DnsMock functions in the namespaces named by #[TimeSensitive]/#[DnsSensitive]; Rust has no namespaced function fallback, the mocks are thread-local overrides tested by ClockMockTest and DnsMockTest	
+Tests/SymfonyExtension.php	SymfonyExtension::testMicrotimeMockIsRegistered	n/a: checks that the PHPUnit 10+ extension registers ClockMock/DnsMock functions in the namespaces named by #[TimeSensitive]/#[DnsSensitive]; Rust has no namespaced function fallback, the mocks are thread-local overrides tested by ClockMockTest and DnsMockTest	
+Tests/SymfonyExtension.php	SymfonyExtension::testSleepMockIsRegistered	n/a: checks that the PHPUnit 10+ extension registers ClockMock/DnsMock functions in the namespaces named by #[TimeSensitive]/#[DnsSensitive]; Rust has no namespaced function fallback, the mocks are thread-local overrides tested by ClockMockTest and DnsMockTest	
+Tests/SymfonyExtension.php	SymfonyExtension::testTimeMockIsRegistered	n/a: checks that the PHPUnit 10+ extension registers ClockMock/DnsMock functions in the namespaces named by #[TimeSensitive]/#[DnsSensitive]; Rust has no namespaced function fallback, the mocks are thread-local overrides tested by ClockMockTest and DnsMockTest	
+Tests/SymfonyExtension.php	SymfonyExtension::testUsleepMockIsRegistered	n/a: checks that the PHPUnit 10+ extension registers ClockMock/DnsMock functions in the namespaces named by #[TimeSensitive]/#[DnsSensitive]; Rust has no namespaced function fallback, the mocks are thread-local overrides tested by ClockMockTest and DnsMockTest	
+Tests/SymfonyExtensionWithManualRegister.php	SymfonyExtensionWithManualRegister::testDate	n/a: checks that the PHPUnit 10+ extension keeps ClockMock/DnsMock functions registered by hand in a namespace; Rust has no namespaced function fallback, the mocks are thread-local overrides tested by ClockMockTest and DnsMockTest	
+Tests/SymfonyExtensionWithManualRegister.php	SymfonyExtensionWithManualRegister::testDnsGetRecord	n/a: checks that the PHPUnit 10+ extension keeps ClockMock/DnsMock functions registered by hand in a namespace; Rust has no namespaced function fallback, the mocks are thread-local overrides tested by ClockMockTest and DnsMockTest	
+Tests/SymfonyExtensionWithManualRegister.php	SymfonyExtensionWithManualRegister::testGetHostByName	n/a: checks that the PHPUnit 10+ extension keeps ClockMock/DnsMock functions registered by hand in a namespace; Rust has no namespaced function fallback, the mocks are thread-local overrides tested by ClockMockTest and DnsMockTest	
+Tests/SymfonyExtensionWithManualRegister.php	SymfonyExtensionWithManualRegister::testTime	n/a: checks that the PHPUnit 10+ extension keeps ClockMock/DnsMock functions registered by hand in a namespace; Rust has no namespaced function fallback, the mocks are thread-local overrides tested by ClockMockTest and DnsMockTest	
+Tests/SymfonyTestsListenerTest.php	SymfonyTestsListenerTest::testStderrDoesNotCorruptJunitOutput	n/a: runs PHPUnit < 10 with the bridge's test listener and checks its JUnit XML output; a PHPUnit runner behaviour; Rust's test harness has no PHPUnit to drive	
+Tests/SymfonyTestsListenerTest.php	SymfonyTestsListenerTest::testStderrDoesNotCorruptJunitOutputWhenAllTestsAlreadyRan	n/a: runs PHPUnit < 10 with the bridge's test listener and checks its JUnit XML output; a PHPUnit runner behaviour; Rust's test harness has no PHPUnit to drive	
