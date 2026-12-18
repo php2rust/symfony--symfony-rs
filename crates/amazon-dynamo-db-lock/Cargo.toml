@@ -1,0 +1,27 @@
+[package]
+name = "symfony-amazon-dynamo-db-lock"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+description = "Port of symfony/amazon-dynamo-db-lock: the Amazon DynamoDB store of symfony/lock"
+# The tests build as one binary (tests/main.rs) instead of one per file:
+# one link and one set of build artifacts.
+autotests = false
+
+[[test]]
+name = "integration"
+path = "tests/main.rs"
+
+[dependencies]
+async-aws-core = { git = "https://github.com/php2rust/async-aws--aws-rs", rev = "86973d406b42dd863ff125fe0780f18145f2ec45" }
+async-aws-dynamo-db = { git = "https://github.com/php2rust/async-aws--aws-rs", rev = "86973d406b42dd863ff125fe0780f18145f2ec45" }
+php-value = { workspace = true }
+symfony-lock = { path = "../lock" }
+
+[dev-dependencies]
+psr-log = { workspace = true }
+symfony-http-client = { path = "../http-client" }
+
+[lints]
+workspace = true

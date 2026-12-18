@@ -276,7 +276,7 @@ dependencies = [
 [[package]]
 name = "async-aws-core"
 version = "0.1.0"
-source = "git+https://github.com/php2rust/async-aws--aws-rs?rev=133537b57ea6d66d45a9b9f7a7471a29a4b698f9#133537b57ea6d66d45a9b9f7a7471a29a4b698f9"
+source = "git+https://github.com/php2rust/async-aws--aws-rs?rev=86973d406b42dd863ff125fe0780f18145f2ec45#86973d406b42dd863ff125fe0780f18145f2ec45"
 dependencies = [
  "hmac 0.13.0",
  "php2rust-date",
@@ -288,9 +288,19 @@ dependencies = [
 ]
 
 [[package]]
+name = "async-aws-dynamo-db"
+version = "0.1.0"
+source = "git+https://github.com/php2rust/async-aws--aws-rs?rev=86973d406b42dd863ff125fe0780f18145f2ec45#86973d406b42dd863ff125fe0780f18145f2ec45"
+dependencies = [
+ "async-aws-core",
+ "php2rust-date",
+ "php2rust-value",
+]
+
+[[package]]
 name = "async-aws-ses"
 version = "0.1.0"
-source = "git+https://github.com/php2rust/async-aws--aws-rs?rev=133537b57ea6d66d45a9b9f7a7471a29a4b698f9#133537b57ea6d66d45a9b9f7a7471a29a4b698f9"
+source = "git+https://github.com/php2rust/async-aws--aws-rs?rev=86973d406b42dd863ff125fe0780f18145f2ec45#86973d406b42dd863ff125fe0780f18145f2ec45"
 dependencies = [
  "async-aws-core",
  "php2rust-value",
@@ -299,7 +309,7 @@ dependencies = [
 [[package]]
 name = "async-aws-sns"
 version = "0.1.0"
-source = "git+https://github.com/php2rust/async-aws--aws-rs?rev=133537b57ea6d66d45a9b9f7a7471a29a4b698f9#133537b57ea6d66d45a9b9f7a7471a29a4b698f9"
+source = "git+https://github.com/php2rust/async-aws--aws-rs?rev=86973d406b42dd863ff125fe0780f18145f2ec45#86973d406b42dd863ff125fe0780f18145f2ec45"
 dependencies = [
  "async-aws-core",
  "php2rust-value",
@@ -308,7 +318,7 @@ dependencies = [
 [[package]]
 name = "async-aws-sqs"
 version = "0.1.0"
-source = "git+https://github.com/php2rust/async-aws--aws-rs?rev=133537b57ea6d66d45a9b9f7a7471a29a4b698f9#133537b57ea6d66d45a9b9f7a7471a29a4b698f9"
+source = "git+https://github.com/php2rust/async-aws--aws-rs?rev=86973d406b42dd863ff125fe0780f18145f2ec45#86973d406b42dd863ff125fe0780f18145f2ec45"
 dependencies = [
  "async-aws-core",
  "php2rust-value",
@@ -5658,6 +5668,18 @@ dependencies = [
  "symfony-event-dispatcher-contracts",
  "symfony-http-client",
  "symfony-notifier",
+]
+
+[[package]]
+name = "symfony-amazon-dynamo-db-lock"
+version = "0.1.0"
+dependencies = [
+ "async-aws-core",
+ "async-aws-dynamo-db",
+ "php2rust-value",
+ "psr-log 0.1.0 (git+https://github.com/php2rust/php-fig--log-rs?rev=c57d971657cf942ac05d0a09cc379371640c5c9c)",
+ "symfony-http-client",
+ "symfony-lock",
 ]
 
 [[package]]

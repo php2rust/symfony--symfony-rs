@@ -1,0 +1,25 @@
+# symfony/amazon-dynamo-db-lock at 47f58ecdca96efec6671365fc336dec1c8ebda93: upstream test	method	status	rust test
+Tests/Functional/Store/DynamoDbStoreTest.php	DynamoDbStoreTest::testDeleteIsolated	ported	crates/amazon-dynamo-db-lock/tests/functional/store/dynamo_db_store_test.rs::testDeleteIsolated
+Tests/Functional/Store/DynamoDbStoreTest.php	DynamoDbStoreTest::testSave	ported	crates/amazon-dynamo-db-lock/tests/functional/store/dynamo_db_store_test.rs::testSave
+Tests/Functional/Store/DynamoDbStoreTest.php	DynamoDbStoreTest::testSaveTwice	ported	crates/amazon-dynamo-db-lock/tests/functional/store/dynamo_db_store_test.rs::testSaveTwice
+Tests/Functional/Store/DynamoDbStoreTest.php	DynamoDbStoreTest::testSaveWithDifferentKeysOnSameResources	ported	crates/amazon-dynamo-db-lock/tests/functional/store/dynamo_db_store_test.rs::testSaveWithDifferentKeysOnSameResources
+Tests/Functional/Store/DynamoDbStoreTest.php	DynamoDbStoreTest::testSaveWithDifferentResources	ported	crates/amazon-dynamo-db-lock/tests/functional/store/dynamo_db_store_test.rs::testSaveWithDifferentResources
+Tests/Store/DynamoDbStoreTest.php	DynamoDbStoreTest::testDeleteIsScopedToTheOwnerToken	ported	crates/amazon-dynamo-db-lock/tests/store/dynamo_db_store_test.rs::testDeleteIsScopedToTheOwnerToken
+Tests/Store/DynamoDbStoreTest.php	DynamoDbStoreTest::testDeleteOfALockHeldBySomeoneElseIsIgnored	ported	crates/amazon-dynamo-db-lock/tests/store/dynamo_db_store_test.rs::testDeleteOfALockHeldBySomeoneElseIsIgnored
+Tests/Store/DynamoDbStoreTest.php	DynamoDbStoreTest::testDsnPrecedence	ported	crates/amazon-dynamo-db-lock/tests/store/dynamo_db_store_test.rs::testDsnPrecedence
+Tests/Store/DynamoDbStoreTest.php	DynamoDbStoreTest::testExtraOptions	ported	crates/amazon-dynamo-db-lock/tests/store/dynamo_db_store_test.rs::testExtraOptions
+Tests/Store/DynamoDbStoreTest.php	DynamoDbStoreTest::testExtraParamsInQuery	ported	crates/amazon-dynamo-db-lock/tests/store/dynamo_db_store_test.rs::testExtraParamsInQuery
+Tests/Store/DynamoDbStoreTest.php	DynamoDbStoreTest::testFromDsn	ported	crates/amazon-dynamo-db-lock/tests/store/dynamo_db_store_test.rs::testFromDsn
+Tests/Store/DynamoDbStoreTest.php	DynamoDbStoreTest::testFromDsnWithCustomEndpoint	ported	crates/amazon-dynamo-db-lock/tests/store/dynamo_db_store_test.rs::testFromDsnWithCustomEndpoint
+Tests/Store/DynamoDbStoreTest.php	DynamoDbStoreTest::testFromDsnWithCustomEndpointAndPort	ported	crates/amazon-dynamo-db-lock/tests/store/dynamo_db_store_test.rs::testFromDsnWithCustomEndpointAndPort
+Tests/Store/DynamoDbStoreTest.php	DynamoDbStoreTest::testFromDsnWithInvalidOption	ported	crates/amazon-dynamo-db-lock/tests/store/dynamo_db_store_test.rs::testFromDsnWithInvalidOption
+Tests/Store/DynamoDbStoreTest.php	DynamoDbStoreTest::testFromDsnWithInvalidQueryString	ported	crates/amazon-dynamo-db-lock/tests/store/dynamo_db_store_test.rs::testFromDsnWithInvalidQueryString
+Tests/Store/DynamoDbStoreTest.php	DynamoDbStoreTest::testFromDsnWithInvalidQueryStringAndOption	ported	crates/amazon-dynamo-db-lock/tests/store/dynamo_db_store_test.rs::testFromDsnWithInvalidQueryStringAndOption
+Tests/Store/DynamoDbStoreTest.php	DynamoDbStoreTest::testFromDsnWithQueryOptions	ported	crates/amazon-dynamo-db-lock/tests/store/dynamo_db_store_test.rs::testFromDsnWithQueryOptions
+Tests/Store/DynamoDbStoreTest.php	DynamoDbStoreTest::testFromDsnWithRegion	ported	crates/amazon-dynamo-db-lock/tests/store/dynamo_db_store_test.rs::testFromDsnWithRegion
+Tests/Store/DynamoDbStoreTest.php	DynamoDbStoreTest::testFromDsnWithSslMode	ported	crates/amazon-dynamo-db-lock/tests/store/dynamo_db_store_test.rs::testFromDsnWithSslMode
+Tests/Store/DynamoDbStoreTest.php	DynamoDbStoreTest::testFromDsnWithSslModeOnDefault	ported	crates/amazon-dynamo-db-lock/tests/store/dynamo_db_store_test.rs::testFromDsnWithSslModeOnDefault
+Tests/Store/DynamoDbStoreTest.php	DynamoDbStoreTest::testFromDsnWithTableNameOption	ported	crates/amazon-dynamo-db-lock/tests/store/dynamo_db_store_test.rs::testFromDsnWithTableNameOption
+Tests/Store/DynamoDbStoreTest.php	DynamoDbStoreTest::testFromInvalidDsn	ported	crates/amazon-dynamo-db-lock/tests/store/dynamo_db_store_test.rs::testFromInvalidDsn
+Tests/Store/DynamoDbStoreTest.php	DynamoDbStoreTest::testFromUnsupportedDsn	ported	crates/amazon-dynamo-db-lock/tests/store/dynamo_db_store_test.rs::testFromUnsupportedDsn
+Tests/Store/DynamoDbStoreTest.php	DynamoDbStoreTest::testOptionsAreNotExposedInTrace	n/a: checks that PHP exception traces hide call arguments (#[\SensitiveParameter]); Rust errors keep no call arguments or traces	

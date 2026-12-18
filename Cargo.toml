@@ -24,6 +24,7 @@ members = [
     "crates/messenger",
     "crates/amqp-messenger",
     "crates/beanstalkd-messenger",
+    "crates/amazon-dynamo-db-lock",
     "crates/amazon-sqs-messenger",
     "crates/doctrine-messenger",
     "crates/redis-messenger",
