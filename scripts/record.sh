@@ -38,6 +38,7 @@
 #   scripts/record.sh json-path-crawls crates/json-path/tests/data/crawls.json (the crawls and tokenize() calls of upstream's JsonCrawlerTest, CustomFunctionTest and JsonPathTokenizerTest)
 #   scripts/record.sh webhook-fixtures crates/<bridge>/tests/data/webhook_fixtures[_<version>].json (the remote events of every pinned mailer or notifier bridge's Tests/Webhook[/<version>]/Fixtures/*.php)
 #   scripts/record.sh var-exporter crates/var-exporter/tests/data/export.json (VarExporter::export() without objects)
+#   scripts/record.sh tui-char-classes crates/tui/tests/data/char_classes.tsv (mb_strwidth() and the PCRE classes symfony/tui uses, per code point; then scripts/gen-tui-tables.py)
 #   scripts/record.sh var-exporter-objects crates/var-exporter/tests/data/objects.json (VarExporter::export() with objects)
 #   scripts/record.sh twig-bundle-form-services crates/twig-bundle/tests/data/form_services.json (a form rendered by the form services)
 #   scripts/record.sh browser-kit-cookie-dates crates/browser-kit/tests/data/cookie_dates.json (how Cookie reads expires dates)
@@ -483,6 +484,16 @@ json_path_crawls() {
     python -c 'import json,sys; json.load(open(sys.argv[1]))' "$tmp"
     mv "$tmp" "$out"
     echo "json-path crawls written to $out"
+}
+
+tui_char_classes() {
+    local out=crates/tui/tests/data/char_classes.tsv tmp
+    mkdir -p oracle/out "$(dirname "$out")"
+    tmp=$(mktemp -p oracle/out)
+    oracle oracle/recorders/tui_char_classes.php > "$tmp"
+    mv "$tmp" "$out"
+    python scripts/gen-tui-tables.py
+    echo "tui char classes written to $out"
 }
 
 var_exporter() {
@@ -2170,6 +2181,7 @@ case "${1:-}" in
     json-path-crawls) json_path_crawls ;;
     webhook-fixtures) webhook_fixtures ;;
     var-exporter) var_exporter ;;
+    tui-char-classes) tui_char_classes ;;
     var-exporter-objects) var_exporter_objects ;;
     browser-kit-cookie-dates) browser_kit_cookie_dates ;;
     twig-bundle-form-services) twig_bundle_form_services ;;
