@@ -6110,6 +6110,8 @@ crates/tui/src/ansi/ansi_code_tracker.rs	symfony/tui	Ansi/AnsiCodeTracker.php	cc
 crates/tui/src/ansi/ansi_utils.rs	symfony/tui	Ansi/AnsiUtils.php	cce4454a05aacdecd3fedce2c37fb19d7190708d
 crates/tui/src/ansi/screen_buffer_html_renderer.rs	symfony/tui	Ansi/ScreenBufferHtmlRenderer.php	cce4454a05aacdecd3fedce2c37fb19d7190708d
 crates/tui/src/ansi/text_wrapper.rs	symfony/tui	Ansi/TextWrapper.php	cce4454a05aacdecd3fedce2c37fb19d7190708d
+crates/tui/src/event/input_event.rs	symfony/tui	Event/InputEvent.php	cce4454a05aacdecd3fedce2c37fb19d7190708d
+crates/tui/src/event/tick_event.rs	symfony/tui	Event/TickEvent.php	cce4454a05aacdecd3fedce2c37fb19d7190708d
 crates/tui/src/exception.rs	symfony/tui	Exception/ExceptionInterface.php	cce4454a05aacdecd3fedce2c37fb19d7190708d
 crates/tui/src/exception.rs	symfony/tui	Exception/InvalidArgumentException.php	cce4454a05aacdecd3fedce2c37fb19d7190708d
 crates/tui/src/exception.rs	symfony/tui	Exception/LogicException.php	cce4454a05aacdecd3fedce2c37fb19d7190708d
@@ -6147,6 +6149,7 @@ crates/tui/tests/ansi/ansi_code_tracker_test.rs	symfony/tui	Tests/Ansi/AnsiCodeT
 crates/tui/tests/ansi/ansi_utils_test.rs	symfony/tui	Tests/Ansi/AnsiUtilsTest.php	cce4454a05aacdecd3fedce2c37fb19d7190708d
 crates/tui/tests/ansi/screen_buffer_html_renderer_test.rs	symfony/tui	Tests/Ansi/ScreenBufferHtmlRendererTest.php	cce4454a05aacdecd3fedce2c37fb19d7190708d
 crates/tui/tests/ansi/text_wrapper_test.rs	symfony/tui	Tests/Ansi/TextWrapperTest.php	cce4454a05aacdecd3fedce2c37fb19d7190708d
+crates/tui/tests/event/tick_event_test.rs	symfony/tui	Tests/Event/TickEventTest.php	cce4454a05aacdecd3fedce2c37fb19d7190708d
 crates/tui/tests/input/key_parser_test.rs	symfony/tui	Tests/Input/KeyParserTest.php	cce4454a05aacdecd3fedce2c37fb19d7190708d
 crates/tui/tests/input/stdin_buffer_test.rs	symfony/tui	Tests/Input/StdinBufferTest.php	cce4454a05aacdecd3fedce2c37fb19d7190708d
 crates/tui/tests/loop/fixed_step_accumulator_test.rs	symfony/tui	Tests/Loop/FixedStepAccumulatorTest.php	cce4454a05aacdecd3fedce2c37fb19d7190708d

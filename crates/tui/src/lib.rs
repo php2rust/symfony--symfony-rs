@@ -10,6 +10,7 @@
 #![forbid(unsafe_code)]
 
 pub mod ansi;
+pub mod event;
 pub mod exception;
 pub mod input;
 pub mod r#loop;

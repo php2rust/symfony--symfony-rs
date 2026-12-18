@@ -11,6 +11,7 @@
 )]
 
 mod ansi;
+mod event;
 mod input;
 mod r#loop;
 mod style;

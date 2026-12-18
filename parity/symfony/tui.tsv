@@ -156,11 +156,11 @@ Tests/Ansi/TextWrapperTest.php	TextWrapperTest::testWrapWhitespaceOnlyLineWithTr
 Tests/Ansi/TextWrapperTest.php	TextWrapperTest::testWrapWithAnsiCodes	ported	crates/tui/tests/ansi/text_wrapper_test.rs::testWrapWithAnsiCodes
 Tests/Event/ChangeEventTest.php	ChangeEventTest::testIsBlank	pending	
 Tests/Event/SubmitEventTest.php	SubmitEventTest::testIsBlank	pending	
-Tests/Event/TickEventTest.php	TickEventTest::testDeltaTimeCanBeProvided	pending	
-Tests/Event/TickEventTest.php	TickEventTest::testDeltaTimeDefaultsToZero	pending	
-Tests/Event/TickEventTest.php	TickEventTest::testHasNoBusyHintByDefault	pending	
-Tests/Event/TickEventTest.php	TickEventTest::testSetBusyFalseMarksIdle	pending	
-Tests/Event/TickEventTest.php	TickEventTest::testSetBusyTrueMarksBusy	pending	
+Tests/Event/TickEventTest.php	TickEventTest::testDeltaTimeCanBeProvided	ported	crates/tui/tests/event/tick_event_test.rs::testDeltaTimeCanBeProvided
+Tests/Event/TickEventTest.php	TickEventTest::testDeltaTimeDefaultsToZero	ported	crates/tui/tests/event/tick_event_test.rs::testDeltaTimeDefaultsToZero
+Tests/Event/TickEventTest.php	TickEventTest::testHasNoBusyHintByDefault	ported	crates/tui/tests/event/tick_event_test.rs::testHasNoBusyHintByDefault
+Tests/Event/TickEventTest.php	TickEventTest::testSetBusyFalseMarksIdle	ported	crates/tui/tests/event/tick_event_test.rs::testSetBusyFalseMarksIdle
+Tests/Event/TickEventTest.php	TickEventTest::testSetBusyTrueMarksBusy	ported	crates/tui/tests/event/tick_event_test.rs::testSetBusyTrueMarksBusy
 Tests/Focus/FocusManagerTest.php	FocusManagerTest::testCustomFocusKeybindings	pending	
 Tests/Focus/FocusManagerTest.php	FocusManagerTest::testFocusChangedEventProvidesPreviousWidget	pending	
 Tests/Focus/FocusManagerTest.php	FocusManagerTest::testFocusNavigation	pending	

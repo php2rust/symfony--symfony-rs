@@ -8055,6 +8055,7 @@ dependencies = [
  "php2rust-value",
  "rstest",
  "serde_json",
+ "symfony-event-dispatcher-contracts",
  "symfony-string",
 ]
 
