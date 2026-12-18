@@ -112,8 +112,12 @@ impl PhpObject for ObjectManagerObject {
         PhpArray::new()
     }
 
+    /// `instanceof`: its class, `ObjectManager` and, for the ORM's,
+    /// `EntityManagerInterface`.
     fn instance_of(&self, class: &str) -> bool {
-        class.eq_ignore_ascii_case(OBJECT_MANAGER)
+        let class = class.trim_start_matches('\\');
+        class.eq_ignore_ascii_case(self.class())
+            || class.eq_ignore_ascii_case(OBJECT_MANAGER)
             || (self.is_orm && class.eq_ignore_ascii_case(ENTITY_MANAGER_INTERFACE))
     }
 }
