@@ -80,6 +80,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "ee2b2e91eb5db869ce567ad25f44ac14e1e3d1017d9866214b4314c108909860"
 dependencies = [
  "cfg-if",
+ "getrandom 0.3.4",
  "getrandom 0.4.4",
  "once_cell",
  "serde",
@@ -4057,20 +4058,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "php2rust-doctrine-dbal"
-version = "0.1.0"
-source = "git+https://github.com/php2rust/doctrine--dbal-rs?rev=9c448457bf623b9fd211d6c61837fbe01d417eea#9c448457bf623b9fd211d6c61837fbe01d417eea"
-dependencies = [
- "libsqlite3-sys",
- "php2rust-regex",
- "php2rust-value",
- "psr-log 0.1.0 (git+https://github.com/php2rust/php-fig--log-rs?rev=1049c05dd431c53dfb1fa7fc688f2f3e66260bbf)",
- "rusqlite",
- "sha1 0.10.7",
- "sha2 0.10.9",
-]
-
-[[package]]
 name = "php2rust-doctrine-event-manager"
 version = "0.1.0"
 source = "git+https://github.com/php2rust/doctrine--event-manager-rs?rev=6b7b1dc8689e3e58362aaed7c8da9dc87eb80543#6b7b1dc8689e3e58362aaed7c8da9dc87eb80543"
@@ -4099,11 +4086,11 @@ dependencies = [
 [[package]]
 name = "php2rust-doctrine-orm"
 version = "0.1.0"
-source = "git+https://github.com/php2rust/doctrine--orm-rs?rev=a62bd6f5e09a94ab1347b797b85f022b6969feae#a62bd6f5e09a94ab1347b797b85f022b6969feae"
+source = "git+https://github.com/php2rust/doctrine--orm-rs?rev=c0c67345784550de6dce0b2a2504dea38bbbd1e8#c0c67345784550de6dce0b2a2504dea38bbbd1e8"
 dependencies = [
  "md-5",
  "php2rust-doctrine-collections",
- "php2rust-doctrine-dbal 0.1.0 (git+https://github.com/php2rust/doctrine--dbal-rs?rev=9c448457bf623b9fd211d6c61837fbe01d417eea)",
+ "php2rust-doctrine-dbal",
  "php2rust-doctrine-event-manager",
  "php2rust-doctrine-inflector",
  "php2rust-doctrine-lexer",
@@ -5917,7 +5904,7 @@ dependencies = [
  "indexmap",
  "md-5",
  "php2rust-date",
- "php2rust-doctrine-dbal 0.1.0 (git+https://github.com/php2rust/doctrine--dbal-rs?rev=134859e4c0cbe696ca5d1f660d6c83ae58f741a7)",
+ "php2rust-doctrine-dbal",
  "php2rust-value",
  "predis",
  "psr-cache",
@@ -6131,7 +6118,7 @@ dependencies = [
  "doctrine-bridge-containers-fixture",
  "getrandom 0.4.4",
  "php2rust-doctrine-collections",
- "php2rust-doctrine-dbal 0.1.0 (git+https://github.com/php2rust/doctrine--dbal-rs?rev=134859e4c0cbe696ca5d1f660d6c83ae58f741a7)",
+ "php2rust-doctrine-dbal",
  "php2rust-doctrine-event-manager",
  "php2rust-doctrine-orm",
  "php2rust-doctrine-persistence",
@@ -6169,7 +6156,7 @@ dependencies = [
 name = "symfony-doctrine-messenger"
 version = "0.1.0"
 dependencies = [
- "php2rust-doctrine-dbal 0.1.0 (git+https://github.com/php2rust/doctrine--dbal-rs?rev=134859e4c0cbe696ca5d1f660d6c83ae58f741a7)",
+ "php2rust-doctrine-dbal",
  "php2rust-value",
  "psr-log 0.1.0 (git+https://github.com/php2rust/php-fig--log-rs?rev=c57d971657cf942ac05d0a09cc379371640c5c9c)",
  "rstest",
@@ -6597,7 +6584,7 @@ dependencies = [
  "getrandom 0.4.4",
  "hmac 0.13.0",
  "php2rust-date",
- "php2rust-doctrine-dbal 0.1.0 (git+https://github.com/php2rust/doctrine--dbal-rs?rev=134859e4c0cbe696ca5d1f660d6c83ae58f741a7)",
+ "php2rust-doctrine-dbal",
  "php2rust-intl",
  "php2rust-regex",
  "php2rust-symfony-deprecation-contracts",
@@ -6833,7 +6820,7 @@ version = "0.1.0"
 dependencies = [
  "crc32fast",
  "getrandom 0.4.4",
- "php2rust-doctrine-dbal 0.1.0 (git+https://github.com/php2rust/doctrine--dbal-rs?rev=134859e4c0cbe696ca5d1f660d6c83ae58f741a7)",
+ "php2rust-doctrine-dbal",
  "php2rust-symfony-console",
  "php2rust-value",
  "predis",
@@ -7389,7 +7376,7 @@ version = "0.1.0"
 name = "symfony-php-pdo"
 version = "0.1.0"
 dependencies = [
- "php2rust-doctrine-dbal 0.1.0 (git+https://github.com/php2rust/doctrine--dbal-rs?rev=134859e4c0cbe696ca5d1f660d6c83ae58f741a7)",
+ "php2rust-doctrine-dbal",
  "php2rust-value",
 ]
 
