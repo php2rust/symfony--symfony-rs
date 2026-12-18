@@ -165,3 +165,19 @@ pub(crate) fn grapheme_str_split(bytes: &[u8]) -> Vec<&[u8]> {
         .map(|w| &bytes[byte_at(w[0])..byte_at(w[1])])
         .collect()
 }
+
+/// PHP's `(int)` cast of a string: leading whitespace, an optional sign,
+/// then the leading digits; saturates like PHP does on overflow.
+pub(crate) fn php_int(s: &[u8]) -> i64 {
+    let s = s.trim_ascii_start();
+    let (negative, digits) = match s.first() {
+        Some(b'-') => (true, &s[1..]),
+        Some(b'+') => (false, &s[1..]),
+        _ => (false, s),
+    };
+    let mut value: i64 = 0;
+    for &b in digits.iter().take_while(|b| b.is_ascii_digit()) {
+        value = value.saturating_mul(10).saturating_add(i64::from(b - b'0'));
+    }
+    if negative { -value } else { value }
+}

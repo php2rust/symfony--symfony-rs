@@ -4,21 +4,7 @@
 //!
 //! Upstream: symfony/tui Ansi/AnsiCodeTracker.php
 
-/// `(int) $string`: the leading integer of a PHP numeric string, 0 when
-/// there is none.
-fn php_int(s: &[u8]) -> i64 {
-    let s = s.trim_ascii_start();
-    let (negative, digits) = match s.first() {
-        Some(b'-') => (true, &s[1..]),
-        Some(b'+') => (false, &s[1..]),
-        _ => (false, s),
-    };
-    let mut value: i64 = 0;
-    for &b in digits.iter().take_while(|b| b.is_ascii_digit()) {
-        value = value.saturating_mul(10).saturating_add(i64::from(b - b'0'));
-    }
-    if negative { -value } else { value }
-}
+use crate::php::php_int;
 
 /// `AnsiCodeTracker`.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
