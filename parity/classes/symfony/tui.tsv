@@ -66,10 +66,10 @@ Widget/AbstractWidget.php	AbstractWidget	222	ported	crates/tui/src/widget/abstra
 Widget/BracketedPasteTrait.php	BracketedPasteTrait	69	ported	crates/tui/src/widget/bracketed_paste_trait.rs
 Widget/CancellableLoaderWidget.php	CancellableLoaderWidget	47	ported	crates/tui/src/widget/cancellable_loader_widget.rs
 Widget/ContainerWidget.php	ContainerWidget	80	ported	crates/tui/src/widget/container_widget.rs
-Widget/Editor/EditorDocument.php	EditorDocument	611	pending	
-Widget/Editor/EditorRenderer.php	EditorRenderer	147	pending	
-Widget/Editor/EditorViewport.php	EditorViewport	82	pending	
-Widget/EditorWidget.php	EditorWidget	392	pending	
+Widget/Editor/EditorDocument.php	EditorDocument	611	ported	crates/tui/src/widget/editor/editor_document.rs
+Widget/Editor/EditorRenderer.php	EditorRenderer	147	ported	crates/tui/src/widget/editor/editor_renderer.rs
+Widget/Editor/EditorViewport.php	EditorViewport	82	ported	crates/tui/src/widget/editor/editor_viewport.rs
+Widget/EditorWidget.php	EditorWidget	392	ported	crates/tui/src/widget/editor_widget.rs
 Widget/Figlet/FigletFont.php	FigletFont	125	ported	crates/tui/src/widget/figlet/figlet_font.rs
 Widget/Figlet/FigletRenderer.php	FigletRenderer	39	ported	crates/tui/src/widget/figlet/figlet_renderer.rs
 Widget/Figlet/FontRegistry.php	FontRegistry	39	ported	crates/tui/src/widget/figlet/font_registry.rs

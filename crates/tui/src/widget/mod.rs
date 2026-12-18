@@ -6,6 +6,8 @@ pub mod abstract_widget;
 pub mod bracketed_paste_trait;
 pub mod cancellable_loader_widget;
 pub mod container_widget;
+pub mod editor;
+pub mod editor_widget;
 pub mod figlet;
 pub mod focusable_interface;
 pub mod focusable_trait;
@@ -30,6 +32,7 @@ pub use abstract_widget::{AbstractWidget, Lines, Widget, WidgetRef, downcast, sa
 pub use bracketed_paste_trait::BracketedPasteTrait;
 pub use cancellable_loader_widget::CancellableLoaderWidget;
 pub use container_widget::ContainerWidget;
+pub use editor_widget::EditorWidget;
 pub use focusable_interface::{FocusableInterface, InputCallback};
 pub use focusable_trait::FocusableTrait;
 pub use input_widget::InputWidget;
