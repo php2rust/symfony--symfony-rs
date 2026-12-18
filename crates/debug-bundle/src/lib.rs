@@ -4,6 +4,10 @@
 //!
 //! Upstream: none
 
+pub mod command;
+mod debug_bundle;
 pub mod dependency_injection;
 pub mod resources;
 pub mod services;
+
+pub use debug_bundle::DebugBundle;

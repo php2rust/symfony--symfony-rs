@@ -28,6 +28,7 @@ mod import_map_config_reader_test;
 mod import_map_entries_test;
 mod import_map_entry_test;
 mod import_map_generator_test;
+mod import_map_install_command_recorded;
 mod import_map_manager_test;
 mod import_map_outdated_command_test;
 mod import_map_renderer_test;

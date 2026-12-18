@@ -3,21 +3,28 @@
 //! (a newline right after a closing `?>` is not output, and each included
 //! file's output is trimmed). The assets they inline are upstream's files,
 //! copied to `resources/assets/` (`symfony-ghost.svg` without its PHP
-//! tag). `logs.html.php` is not ported: the renderer has no logger.
+//! tag).
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
-//! Upstream: symfony/error-handler Resources/views/error.html.php Resources/views/exception_full.html.php Resources/views/exception.html.php Resources/views/traces.html.php Resources/views/trace.html.php Resources/views/traces_text.html.php Resources/assets/images/symfony-ghost.svg.php
+//! Upstream: symfony/error-handler Resources/views/error.html.php Resources/views/exception_full.html.php Resources/views/exception.html.php Resources/views/traces.html.php Resources/views/trace.html.php Resources/views/traces_text.html.php Resources/views/logs.html.php Resources/assets/images/symfony-ghost.svg.php
 
 #![expect(
     clippy::doc_markdown,
     reason = "the Upstream line names files as scripts/sources.sh reads them"
 )]
 
+use php_value::json::{JSON_PRETTY_PRINT, JSON_UNESCAPED_SLASHES, JSON_UNESCAPED_UNICODE};
 use php_value::{Key, PhpArray, Value};
 
-use super::html_error_renderer::{Context, HtmlErrorRenderer, abbr_class};
+/// `E_DEPRECATED`.
+const E_DEPRECATED: i64 = 8192;
+/// `E_USER_DEPRECATED`.
+const E_USER_DEPRECATED: i64 = 16384;
+
+use super::html_error_renderer::{Context, DebugLogger, HtmlErrorRenderer, abbr_class};
 use crate::exception::flatten_exception::FlattenException;
+use crate::exception::silenced_error_context::CLASS as SILENCED_ERROR_CONTEXT;
 use crate::php;
 
 pub(crate) const ERROR_CSS: &str = include_str!("../../resources/assets/css/error.css");
@@ -213,8 +220,11 @@ pub(crate) fn exception(c: &Context<'_>) -> Vec<u8> {
         let expand = with_user_code.contains(&i) || (with_user_code.is_empty() && i == 0);
         o.b(&traces(c.renderer, e, i + 1, expand));
     }
-    o.t("            </div>\n        </div>\n\n        ")
-        .t("\n        <div class=\"tab\">\n            <h3 class=\"tab-title\">\n                ");
+    o.t("            </div>\n        </div>\n\n        ");
+    if let Some(logger) = c.logger {
+        o.b(&logs_tab(c.renderer, logger));
+    }
+    o.t("\n        <div class=\"tab\">\n            <h3 class=\"tab-title\">\n                ");
     if count > 1 {
         o.t("                    Stack Traces <span class=\"badge\">")
             .n(count)
@@ -234,6 +244,158 @@ pub(crate) fn exception(c: &Context<'_>) -> Vec<u8> {
     }
     o.t("    </div>\n</div>\n");
     o.done()
+}
+
+/// The logs tab of `views/exception.html.php`, when it has a logger.
+fn logs_tab(renderer: &HtmlErrorRenderer, logger: &dyn DebugLogger) -> Vec<u8> {
+    let mut o = Out(Vec::new());
+    let logs = logger.get_logs();
+    let errors = logger.count_errors();
+    o.t("        <div class=\"tab ")
+        .t(if logs.is_empty() { "disabled" } else { "" })
+        .t("\">\n            <h3 class=\"tab-title\">\n                Logs\n                ");
+    if errors != 0 {
+        o.t("<span class=\"badge status-error\">")
+            .n(errors)
+            .t("</span>");
+    }
+    o.t("            </h3>\n\n            <div class=\"tab-content\">\n                ");
+    if logs.is_empty() {
+        o.t("                    <div class=\"empty\">\n                        <p>No log messages</p>\n                    </div>\n                ");
+    } else {
+        o.t("                    ")
+            .b(&self::logs(renderer, &logs))
+            .t("                ");
+    }
+    o.t("            </div>\n        </div>\n        ");
+    o.0
+}
+
+/// `views/logs.html.php`.
+fn logs(renderer: &HtmlErrorRenderer, logs: &[PhpArray]) -> Vec<u8> {
+    let channel_is_defined = logs
+        .first()
+        .and_then(|log| log.get(&Key::from("channel")))
+        .is_some_and(|channel| !matches!(channel, Value::Null));
+    let mut o = Out(Vec::new());
+    o.t("<table class=\"logs\" data-filter-level=\"Emergency,Alert,Critical,Error,Warning,Notice,Info,Debug\" data-filters>\n    <thead>\n        <tr>\n            <th data-filter=\"level\">Level</th>\n            ");
+    if channel_is_defined {
+        o.t("<th data-filter=\"channel\">Channel</th>");
+    }
+    o.t("            <th class=\"full-width\">Message</th>\n        </tr>\n    </thead>\n\n    <tbody>\n    ");
+    for log in logs {
+        let field = |name: &str| log.get(&Key::from(name)).cloned().unwrap_or(Value::Null);
+        let bytes = |name: &str| {
+            php_value::ops::to_string(&field(name))
+                .map_or_else(|_| Vec::new(), |text| text.as_bytes().to_vec())
+        };
+        let int = |name: &str| match field(name) {
+            Value::Int(i) => i,
+            #[expect(
+                clippy::cast_possible_truncation,
+                reason = "PHP's (int) of a float timestamp or priority"
+            )]
+            Value::Float(f) => f as i64,
+            other => php_value::ops::to_string(&other)
+                .ok()
+                .and_then(|text| {
+                    std::str::from_utf8(text.as_bytes())
+                        .ok()?
+                        .trim()
+                        .parse()
+                        .ok()
+                })
+                .unwrap_or(0),
+        };
+        let context = match field("context") {
+            Value::Array(context) => context,
+            _ => PhpArray::new(),
+        };
+        let priority = int("priority");
+        let status = log_status(priority, &context);
+        let priority_name = renderer.escape(&bytes("priorityName"));
+        let channel = renderer.escape(&bytes("channel"));
+        o.t("        <tr class=\"status-")
+            .t(status)
+            .t("\" data-filter-level=\"")
+            .b(&priority_name.to_ascii_lowercase())
+            .t("\"");
+        if channel_is_defined {
+            o.t(" data-filter-channel=\"").b(&channel).t("\"");
+        }
+        o.t(">\n            <td class=\"text-small nowrap\">\n                <span class=\"colored text-bold\">")
+            .b(&priority_name)
+            .t("</span>\n                <span class=\"text-muted newline\">")
+            .t(&php_date::DateTimeImmutable::now()
+                .set_timestamp(int("timestamp"))
+                .format("H:i:s"))
+            .t("</span>\n            </td>\n            ");
+        if channel_is_defined {
+            o.t("            <td class=\"text-small text-bold nowrap\">\n                ")
+                .b(&channel)
+                .t("            </td>\n            ");
+        }
+        o.t("            <td>\n                ")
+            .b(&renderer.format_log_message(&bytes("message"), &context))
+            .t("                ");
+        if !context.is_empty() {
+            let json = php_value::json::encode(
+                &Value::Array(context),
+                JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES,
+                512,
+            )
+            .ok()
+            .and_then(|encoded| encoded.json)
+            .unwrap_or_default();
+            o.t("                <pre class=\"text-muted prewrap m-t-5\">")
+                .b(&renderer.escape(json.as_bytes()))
+                .t("</pre>\n                ");
+        }
+        o.t("            </td>\n        </tr>\n    ");
+    }
+    o.t("    </tbody>\n</table>\n");
+    o.done()
+}
+
+/// A record's `status-` class: by priority, and `warning` for a
+/// deprecation's context exception.
+fn log_status(priority: i64, context: &PhpArray) -> &'static str {
+    if priority >= 400 {
+        "error"
+    } else if priority >= 300 {
+        "warning"
+    } else {
+        let severity = match context.get(&Key::from("exception")) {
+            Some(Value::Object(exception))
+                if is_a(&**exception, "ErrorException")
+                    || is_a(&**exception, SILENCED_ERROR_CONTEXT) =>
+            {
+                // `getSeverity()`, or an `\ErrorException`'s
+                // `$severity` property where the object has no methods.
+                match exception.call_method("getSeverity", &[]) {
+                    Some(Ok(Value::Int(severity))) => severity,
+                    _ => match exception
+                        .properties()
+                        .get(&Key::from_bytes(b"\0*\0severity"))
+                    {
+                        Some(Value::Int(severity)) => *severity,
+                        _ => 0,
+                    },
+                }
+            }
+            _ => 0,
+        };
+        if severity == E_DEPRECATED || severity == E_USER_DEPRECATED {
+            "warning"
+        } else {
+            "normal"
+        }
+    }
+}
+
+/// `$object instanceof $class`: its own class, or a parent or interface.
+fn is_a(object: &dyn php_value::value::PhpObject, class: &str) -> bool {
+    object.class().eq_ignore_ascii_case(class) || object.instance_of(class)
 }
 
 /// `views/traces.html.php`.

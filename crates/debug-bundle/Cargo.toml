@@ -22,6 +22,9 @@ symfony-config = { path = "../config" }
 symfony-dependency-injection = { path = "../dependency-injection" }
 # FileLinkFormatter, for the dumpers and the source context provider.
 symfony-error-handler = { path = "../error-handler" }
+# ServerDumpPlaceholderCommand: the console command and the var-dumper
+# ServerDumpCommand it copies.
+symfony-console = { workspace = true, features = ["var-dumper"] }
 # The embedded service file (vendor://).
 symfony-finder = { path = "../finder" }
 # The request stack service.
@@ -35,6 +38,7 @@ symfony-var-dumper = { path = "../var-dumper" }
 # phpunit_equals() for assertEquals on objects.
 php-value = { workspace = true, features = ["vectors"] }
 rstest = "0.26.1"
+serde_json = "1.0.154"
 
 [lints]
 workspace = true

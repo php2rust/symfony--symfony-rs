@@ -506,4 +506,8 @@ impl ApplicationSubclass for FrameworkApplication {
     fn as_any(&self) -> &dyn std::any::Any {
         self
     }
+
+    fn kernel(&self) -> Option<Box<dyn std::any::Any + Send>> {
+        Some(Box::new(Arc::clone(&self.kernel)))
+    }
 }

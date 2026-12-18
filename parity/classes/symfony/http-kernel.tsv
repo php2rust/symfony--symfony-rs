@@ -1,6 +1,6 @@
 # symfony/http-kernel at 460658504e26a2794aa614b4fbe6cf9bac2076fe: upstream file	classes	code lines	status	rust files
 Attribute/AsController.php	AsController	5	ported	crates/http-kernel/src/controller_resolver.rs
-Attribute/AsTargetedValueResolver.php	AsTargetedValueResolver	8	pending	
+Attribute/AsTargetedValueResolver.php	AsTargetedValueResolver	8	ported	crates/http-kernel/src/attribute/as_targeted_value_resolver.rs
 Attribute/Cache.php	Cache	24	ported	crates/http-kernel/src/cache_attribute.rs
 Attribute/IsSignatureValid.php	IsSignatureValid	14	ported	crates/http-kernel/src/is_signature_valid_attribute_listener.rs
 Attribute/MapDateTime.php	MapDateTime	14	ported	crates/http-kernel/src/date_time_value_resolver.rs
@@ -68,7 +68,7 @@ DataCollector/RouterDataCollector.php	RouterDataCollector	57	ported	crates/http-
 DataCollector/TimeDataCollector.php	TimeDataCollector	79	ported	crates/http-kernel/src/data_collector/time_data_collector.rs
 Debug/ErrorHandlerConfigurator.php	ErrorHandlerConfigurator	88	ported	crates/http-kernel/src/debug/error_handler_configurator.rs
 Debug/TraceableEventDispatcher.php	TraceableEventDispatcher	65	ported	crates/http-kernel/src/debug/traceable_event_dispatcher.rs
-Debug/VirtualRequestStack.php	VirtualRequestStack	37	pending	
+Debug/VirtualRequestStack.php	VirtualRequestStack	37	ported	crates/http-kernel/src/debug/virtual_request_stack.rs
 DependencyInjection/ConfigurableExtension.php	ConfigurableExtension	11	ported	crates/http-kernel/src/dependency_injection/configurable_extension.rs
 DependencyInjection/ControllerArgumentValueResolverPass.php	ControllerArgumentValueResolverPass	47	ported	crates/http-kernel/src/dependency_injection/controller_argument_value_resolver_pass.rs
 DependencyInjection/ControllerAttributesListenerPass.php	ControllerAttributesListenerPass	35	ported	crates/http-kernel/src/dependency_injection/controller_attributes_listener_pass.rs
@@ -122,7 +122,7 @@ Exception/ControllerDoesNotReturnResponseException.php	ControllerDoesNotReturnRe
 Exception/GoneHttpException.php	GoneHttpException	8	ported	crates/http-kernel/src/exception.rs
 Exception/HttpException.php	HttpException	45	ported	crates/http-kernel/src/exception.rs
 Exception/HttpExceptionInterface.php	HttpExceptionInterface	6	ported	crates/http-kernel/src/exception.rs
-Exception/InvalidMetadataException.php	InvalidMetadataException	4	pending	
+Exception/InvalidMetadataException.php	InvalidMetadataException	4	ported	crates/http-kernel/src/exception.rs
 Exception/LengthRequiredHttpException.php	LengthRequiredHttpException	8	ported	crates/http-kernel/src/exception.rs
 Exception/LockedHttpException.php	LockedHttpException	8	ported	crates/http-kernel/src/exception.rs
 Exception/MethodNotAllowedHttpException.php	MethodNotAllowedHttpException	9	ported	crates/http-kernel/src/exception.rs
@@ -166,7 +166,7 @@ HttpKernelInterface.php	HttpKernelInterface	9	ported	crates/http-kernel/src/http
 Kernel.php	Kernel	230	ported	crates/http-kernel/src/kernel.rs
 KernelEvents.php	KernelEvents	30	ported	crates/http-kernel/src/http_kernel.rs
 KernelInterface.php	KernelInterface	12	ported	crates/http-kernel/src/kernel.rs
-Log/DebugLoggerConfigurator.php	DebugLoggerConfigurator	33	pending	
+Log/DebugLoggerConfigurator.php	DebugLoggerConfigurator	33	ported	crates/http-kernel/src/log/debug_logger_configurator.rs
 Log/DebugLoggerInterface.php	DebugLoggerInterface	8	ported	crates/http-kernel/src/log/debug_logger_interface.rs
 Log/Logger.php	Logger	140	ported	crates/http-kernel/src/log/logger.rs
 Profiler/FileProfilerStorage.php	FileProfilerStorage	255	ported	crates/http-kernel/src/profiler/file_profiler_storage.rs

@@ -20,7 +20,7 @@ Node/UnaryNode.php	UnaryNode	44	ported	crates/expression-language/src/node/unary
 ParsedExpression.php	ParsedExpression	15	ported	crates/expression-language/src/parsed_expression.rs
 Parser.php	Parser	337	ported	crates/expression-language/src/parser.rs
 Resources/bin/generate_operator_regex.php	-	14	ported	crates/expression-language/src/lexer.rs
-SerializedParsedExpression.php	SerializedParsedExpression	15	pending	
+SerializedParsedExpression.php	SerializedParsedExpression	15	ported	crates/expression-language/src/serialized_parsed_expression.rs
 SyntaxError.php	SyntaxError	26	ported	crates/expression-language/src/syntax_error.rs
 Token.php	Token	24	ported	crates/expression-language/src/token.rs
 TokenStream.php	TokenStream	40	ported	crates/expression-language/src/token_stream.rs

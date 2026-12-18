@@ -2,8 +2,9 @@
 //! value breadth-first into the queue a [`Data`] reads.
 //!
 //! PHP references (`&$value`) do not exist in a [`Value`], so no hard
-//! reference stub is made. A class name at the top (`ClassDumpStub`) is
-//! not ported: a Rust program has no class table to look it up in.
+//! reference stub is made. A class name at the top is not made a
+//! `ClassDumpStub`: a Rust program has no class table to look it up in
+//! (a caller can dump one made with `caster::class_dump_stub::new()`).
 //! Object handles are [`object_id`]s.
 //!
 //! Upstream: symfony/var-dumper Cloner/VarCloner.php

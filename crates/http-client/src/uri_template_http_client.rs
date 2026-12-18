@@ -12,6 +12,7 @@ use std::sync::Arc;
 use php_value::{Key, PhpArray, Value};
 
 use crate::contracts::{HttpClientInterface, Response, ResponseStream};
+use crate::decorator_trait::DecoratorTrait;
 use crate::exception::{Exception, Result};
 
 /// `\Closure(string $url, array $vars): string`.
@@ -65,6 +66,22 @@ impl<C: HttpClientInterface> UriTemplateHttpClient<C> {
     }
 }
 
+impl<C: HttpClientInterface> DecoratorTrait for UriTemplateHttpClient<C> {
+    type Client = C;
+
+    fn client(&self) -> &C {
+        &self.client
+    }
+
+    fn with_client(&self, client: C) -> Self {
+        Self {
+            client,
+            expander: self.expander.clone(),
+            default_vars: self.default_vars.clone(),
+        }
+    }
+}
+
 impl<C: HttpClientInterface> HttpClientInterface for UriTemplateHttpClient<C> {
     fn request(&self, method: &str, url: &[u8], mut options: PhpArray) -> Result<Response> {
         let mut vars = self.default_vars.clone();
@@ -91,7 +108,7 @@ impl<C: HttpClientInterface> HttpClientInterface for UriTemplateHttpClient<C> {
     }
 
     fn stream(&self, responses: Vec<Response>, timeout: Option<f64>) -> ResponseStream {
-        self.client.stream(responses, timeout)
+        self.decorated_stream(responses, timeout)
     }
 
     fn with_options(&self, mut options: PhpArray) -> Result<Self> {
@@ -109,6 +126,6 @@ impl<C: HttpClientInterface> HttpClientInterface for UriTemplateHttpClient<C> {
     }
 
     fn reset(&self) {
-        self.client.reset();
+        self.decorated_reset();
     }
 }

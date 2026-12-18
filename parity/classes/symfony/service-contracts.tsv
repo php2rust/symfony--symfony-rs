@@ -1,14 +1,14 @@
 # symfony/service-contracts at 15e6a07ec2a2c75ceb1b21dd98105ee8456d2257: upstream file	classes	code lines	status	rust files
-Attribute/Required.php	Required	9	pending	
-Attribute/SubscribedService.php	SubscribedService	16	pending	
-ContainerAwareInterface.php	ContainerAwareInterface	4	pending	
-ContainerProviderInterface.php	ContainerProviderInterface	6	pending	
-ResetInterface.php	ResetInterface	5	pending	
-ServiceCollectionInterface.php	ServiceCollectionInterface	4	pending	
+Attribute/Required.php	Required	9	ported	crates/service-contracts/src/attribute/required.rs
+Attribute/SubscribedService.php	SubscribedService	16	ported	crates/service-contracts/src/attribute/subscribed_service.rs
+ContainerAwareInterface.php	ContainerAwareInterface	4	ported	crates/service-contracts/src/container_provider_interface.rs
+ContainerProviderInterface.php	ContainerProviderInterface	6	ported	crates/service-contracts/src/container_provider_interface.rs
+ResetInterface.php	ResetInterface	5	ported	crates/service-contracts/src/reset_interface.rs
+ServiceCollectionInterface.php	ServiceCollectionInterface	4	ported	crates/service-contracts/src/service_collection_interface.rs
 ServiceLocatorTrait.php	ServiceLocatorTrait	76	ported	crates/dependency-injection/src/service_locator.rs
 ServiceMethodsSubscriberTrait.php	ServiceMethodsSubscriberTrait	63	ported	crates/dependency-injection/src/service_methods_subscriber.rs
-ServiceProviderInterface.php	ServiceProviderInterface	8	ported	crates/messenger/src/container.rs
-ServiceSubscriberInterface.php	ServiceSubscriberInterface	6	pending	
-ServiceSubscriberTrait.php	ServiceSubscriberTrait	46	pending	
+ServiceProviderInterface.php	ServiceProviderInterface	8	ported	crates/messenger/src/container.rs crates/service-contracts/src/service_provider_interface.rs
+ServiceSubscriberInterface.php	ServiceSubscriberInterface	6	ported	crates/service-contracts/src/service_subscriber_interface.rs
+ServiceSubscriberTrait.php	ServiceSubscriberTrait	46	ported	crates/dependency-injection/src/service_subscriber.rs
 Test/ServiceLocatorTest.php	ServiceLocatorTest	4	n/a: PHPUnit base test class; crates/dependency-injection/tests/service_locator_test.rs has the tests	
 Test/ServiceLocatorTestCase.php	ServiceLocatorTestCase	68	ported	crates/dependency-injection/tests/service_locator_test.rs

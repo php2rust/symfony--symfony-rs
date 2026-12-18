@@ -102,4 +102,4 @@ User/UserCheckerInterface.php	UserCheckerInterface	8	ported	crates/security-core
 User/UserInterface.php	UserInterface	6	ported	crates/security-core/src/user/user_interface.rs
 User/UserProviderInterface.php	UserProviderInterface	9	ported	crates/security-core/src/user/user_provider_interface.rs
 Validator/Constraints/UserPassword.php	UserPassword	24	ported	crates/security-core/src/validator/constraints/user_password.rs
-Validator/Constraints/UserPasswordValidator.php	UserPasswordValidator	42	pending	
+Validator/Constraints/UserPasswordValidator.php	UserPasswordValidator	42	ported	crates/security-core/src/validator/constraints/user_password_validator.rs

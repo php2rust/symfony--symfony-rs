@@ -560,6 +560,9 @@ impl Command {
             input.set_argument("command", name.into())?;
         }
 
+        // PHP's helpers share the input object that doRunCommand() gave
+        // them, so they see it bound; the Rust helpers hold a copy.
+        self.share_input_with_helpers(input);
         handler.initialize(self, input, output)?;
 
         // cli_set_process_title(): the title is kept, the process is not
@@ -581,6 +584,7 @@ impl Command {
         }
 
         input.validate()?;
+        self.share_input_with_helpers(input);
 
         if let Some(code) = self.code.clone() {
             return match (code.call(), &invokable) {
@@ -591,6 +595,17 @@ impl Command {
         }
 
         handler.execute(self, input, output)
+    }
+
+    /// Gives the input again to the helpers that implement
+    /// `InputAwareInterface`, after `run()` changed it (bound it, or
+    /// `interact()` set values), as PHP's helpers share the object.
+    fn share_input_with_helpers(&self, input: &Input) {
+        for (_, helper) in self.helper_set.iter().flat_map(|set| set.iter()) {
+            if let Some(aware) = helper.as_input_aware() {
+                aware.set_input(input);
+            }
+        }
     }
 
     /// `complete($input, $suggestions)`.

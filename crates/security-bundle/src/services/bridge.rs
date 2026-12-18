@@ -30,12 +30,14 @@ use symfony_password_hasher::{
 };
 use symfony_property_access::dependency_injection::PropertyAccessorObject;
 use symfony_security_core::authorization::AuthorizationChecker;
+use symfony_security_core::validator::constraints::UserPasswordValidator;
 use symfony_security_http::impersonate::ImpersonateUrlGenerator;
 use symfony_security_http::impersonate::impersonate_url_generator::IMPERSONATE_URL_GENERATOR;
 use symfony_security_http::logout::LogoutUrlGenerator;
 use symfony_twig_bridge::extension::security_extension::SecurityChecker;
 use symfony_twig_bridge::extension::{LogoutUrlExtension, SecurityExtension};
 use symfony_twig_bridge::service::ExtensionObject;
+use symfony_validator::dependency_injection::services::ConstraintValidatorObject;
 use twig::extension::Extension;
 
 use super::object::ServiceObject;
@@ -97,10 +99,40 @@ fn password_hashers(value: &Value) -> Result<Vec<(String, HasherConfig)>> {
         .collect()
 }
 
+/// `UserPasswordValidator::class`.
+const USER_PASSWORD_VALIDATOR: &str = UserPasswordValidator::CLASS;
+
 /// Declares the constructors of these services to `registry`.
 pub(super) fn register_classes(registry: &mut ClassRegistry) {
     register_password_hashers(registry);
+    register_user_password_validator(registry);
     register_twig(registry);
+}
+
+/// `security.validator.user_password` (`security.php`).
+fn register_user_password_validator(registry: &mut ClassRegistry) {
+    add(registry, USER_PASSWORD_VALIDATOR, |arguments| {
+        let token_storage = required(
+            arguments,
+            USER_PASSWORD_VALIDATOR,
+            0,
+            "tokenStorage",
+            "Symfony\\Component\\Security\\Core\\Authentication\\Token\\Storage\\TokenStorageInterface",
+            token_storage_of,
+        )?;
+        let hasher_factory = required(
+            arguments,
+            USER_PASSWORD_VALIDATOR,
+            1,
+            "hasherFactory",
+            PASSWORD_HASHER_FACTORY_INTERFACES[0],
+            ServiceObject::<dyn PasswordHasherFactoryInterface>::of,
+        )?;
+        Ok(ConstraintValidatorObject::value(
+            USER_PASSWORD_VALIDATOR,
+            Arc::new(UserPasswordValidator::new(token_storage, hasher_factory)),
+        ))
+    });
 }
 
 /// `password_hasher.php`.

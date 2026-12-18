@@ -1,8 +1,7 @@
 //! Port of Symfony\Component\VarDumper\Server\DumpServer.php.
 //!
 //! It reads PHP's payloads (`Connection`): `unserialize()` may make
-//! `Data` and `Stub` objects (`ClassDumpStub` is not ported: it becomes
-//! an incomplete object). The clients are read in turn without threads.
+//! `Data`, `Stub` and `ClassDumpStub` objects. The clients are read in turn without threads.
 //! `listen()` returns when the callback asks it to (upstream's callback
 //! ends the process with `exit()`). Only `tcp://` hosts are written.
 //!

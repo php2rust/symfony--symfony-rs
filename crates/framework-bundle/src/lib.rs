@@ -26,6 +26,7 @@ pub mod dependency_injection;
 pub mod error_handler;
 pub mod event_listener;
 pub mod framework_bundle;
+pub mod http_cache;
 pub mod http_services;
 pub mod kernel;
 pub mod kernel_browser;

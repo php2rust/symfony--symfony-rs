@@ -1,9 +1,6 @@
 //! Port of Symfony\Component\VarDumper\Caster\StubCaster.php: casters for
 //! the stubs themselves, and `cutInternals()`.
 //!
-//! `castClassDump()` is not ported (`ClassDumpStub` needs static property
-//! values, which class info does not hold).
-//!
 //! Upstream: symfony/var-dumper Caster/StubCaster.php
 
 use php_value::{Key, PhpArray, Value};
@@ -42,6 +39,25 @@ pub fn cast_stub(c: &Value, a: PhpArray, stub: &mut Stub, is_nested: bool) -> Ph
         stub.class = Value::Int(Stub::STRING_BINARY);
     }
     PhpArray::new()
+}
+
+/// `castClassDump()`: a nested `ClassDumpStub` is dumped as an object of
+/// its class, with its static properties.
+pub fn cast_class_dump(c: &Value, a: PhpArray, stub: &mut Stub, is_nested: bool) -> PhpArray {
+    if !is_nested {
+        return a;
+    }
+    let Some(c) = StubObject::from_value(c) else {
+        return a;
+    };
+    let c = c.get();
+    stub.class = c.class;
+    stub.attr = c.attr;
+    stub.handle = 0;
+    match c.value {
+        Value::Array(value) => value,
+        _ => PhpArray::new(),
+    }
 }
 
 /// `castCutArray()`: only the preserved keys of a nested `CutArrayStub`.

@@ -10,8 +10,9 @@
 //! `symfony-http-foundation`'s `Output::sapi`; `register_argc_argv` is
 //! off on web SAPIs (php.ini-production). An anonymous subclass that
 //! overrides `resolveType()` is a [`SymfonyRuntimeSubclass`]. Console
-//! applications and commands (`Application`, `Command`, `OutputInterface`,
-//! `ConsoleApplicationRunner`) and `set_time_limit()` are not ported.
+//! applications and commands (`Application`, `Command`, `OutputInterface`)
+//! and `set_time_limit()` are not ported; `getRunner()` does not make a
+//! [`ConsoleApplicationRunner`](crate::console_application_runner::ConsoleApplicationRunner) yet.
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!

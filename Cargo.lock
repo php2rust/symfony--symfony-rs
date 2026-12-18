@@ -5865,6 +5865,7 @@ dependencies = [
  "php2rust-value",
  "psr-cache",
  "psr-log 0.1.0 (git+https://github.com/php2rust/php-fig--log-rs?rev=c57d971657cf942ac05d0a09cc379371640c5c9c)",
+ "rstest",
  "serde_json",
  "symfony-asset",
  "symfony-asset-mapper",
@@ -6150,8 +6151,10 @@ dependencies = [
 name = "symfony-debug-bundle"
 version = "0.1.0"
 dependencies = [
+ "php2rust-symfony-console",
  "php2rust-value",
  "rstest",
+ "serde_json",
  "symfony-config",
  "symfony-dependency-injection",
  "symfony-error-handler",
@@ -6178,6 +6181,7 @@ dependencies = [
  "symfony-dotenv",
  "symfony-expression-language",
  "symfony-finder",
+ "symfony-service-contracts",
  "symfony-yaml",
 ]
 
@@ -6239,6 +6243,7 @@ dependencies = [
  "symfony-options-resolver",
  "symfony-property-access",
  "symfony-property-info",
+ "symfony-security-bundle",
  "symfony-security-core",
  "symfony-security-http",
  "symfony-stopwatch",
@@ -6713,6 +6718,7 @@ dependencies = [
  "base64 0.23.1",
  "flate2",
  "getrandom 0.4.4",
+ "monolog",
  "php2rust-date",
  "php2rust-regex",
  "php2rust-symfony-console",
@@ -7296,7 +7302,9 @@ dependencies = [
  "php2rust-symfony-console",
  "php2rust-value",
  "rstest",
+ "serde_json",
  "symfony-event-dispatcher",
+ "symfony-expression-language",
  "symfony-http-client",
  "symfony-http-foundation",
  "symfony-http-kernel",
@@ -7758,6 +7766,7 @@ dependencies = [
  "php2rust-symfony-console",
  "php2rust-value",
  "rstest",
+ "serde_json",
  "symfony-dotenv",
  "symfony-error-handler",
  "symfony-event-dispatcher",
@@ -7852,6 +7861,7 @@ dependencies = [
  "symfony-security-http",
  "symfony-twig-bridge",
  "symfony-twig-bundle",
+ "symfony-validator",
  "symfony-var-dumper",
 ]
 
@@ -7872,6 +7882,7 @@ dependencies = [
  "symfony-event-dispatcher-contracts",
  "symfony-expression-language",
  "symfony-http-foundation",
+ "symfony-password-hasher",
  "symfony-property-access",
  "symfony-translation",
  "symfony-type-info",
@@ -7912,6 +7923,7 @@ dependencies = [
  "psr-cache",
  "psr-log 0.1.0 (git+https://github.com/php2rust/php-fig--log-rs?rev=c57d971657cf942ac05d0a09cc379371640c5c9c)",
  "rstest",
+ "serde_json",
  "sha2 0.11.3",
  "subtle",
  "symfony-cache",
@@ -7922,6 +7934,9 @@ dependencies = [
  "symfony-http-client",
  "symfony-http-foundation",
  "symfony-http-kernel",
+ "symfony-mailer",
+ "symfony-mime",
+ "symfony-notifier",
  "symfony-password-hasher",
  "symfony-property-access",
  "symfony-rate-limiter",
@@ -8017,6 +8032,16 @@ dependencies = [
  "symfony-var-dumper",
  "symfony-yaml",
  "twox-hash",
+]
+
+[[package]]
+name = "symfony-service-contracts"
+version = "0.1.0"
+dependencies = [
+ "php2rust-value",
+ "psr-container",
+ "rstest",
+ "serde_json",
 ]
 
 [[package]]
@@ -8395,6 +8420,7 @@ dependencies = [
 name = "symfony-twig-bundle"
 version = "0.1.0"
 dependencies = [
+ "php2rust-symfony-console",
  "php2rust-symfony-deprecation-contracts",
  "php2rust-twig",
  "php2rust-value",

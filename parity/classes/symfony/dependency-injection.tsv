@@ -13,13 +13,13 @@ Argument/ServiceClosureArgument.php	ServiceClosureArgument	22	ported	crates/depe
 Argument/ServiceLocator.php	ServiceLocator	24	ported	crates/dependency-injection/src/service_locator.rs
 Argument/ServiceLocatorArgument.php	ServiceLocatorArgument	27	ported	crates/dependency-injection/src/argument/service_locator_argument.rs
 Argument/TaggedIteratorArgument.php	TaggedIteratorArgument	68	ported	crates/dependency-injection/src/argument/iterator_argument.rs
-Attribute/AsAlias.php	AsAlias	14	pending	
-Attribute/AsDecorator.php	AsDecorator	12	pending	
-Attribute/AsTagDecorator.php	AsTagDecorator	12	pending	
-Attribute/AsTaggedItem.php	AsTaggedItem	10	pending	
-Attribute/Autoconfigure.php	Autoconfigure	19	pending	
-Attribute/AutoconfigureResourceTag.php	AutoconfigureResourceTag	13	pending	
-Attribute/AutoconfigureTag.php	AutoconfigureTag	13	pending	
+Attribute/AsAlias.php	AsAlias	14	ported	crates/dependency-injection/src/attribute/as_alias.rs
+Attribute/AsDecorator.php	AsDecorator	12	ported	crates/dependency-injection/src/attribute/as_decorator.rs
+Attribute/AsTagDecorator.php	AsTagDecorator	12	ported	crates/dependency-injection/src/attribute/as_tag_decorator.rs
+Attribute/AsTaggedItem.php	AsTaggedItem	10	ported	crates/dependency-injection/src/attribute/as_tagged_item.rs
+Attribute/Autoconfigure.php	Autoconfigure	19	ported	crates/dependency-injection/src/attribute/autoconfigure.rs
+Attribute/AutoconfigureResourceTag.php	AutoconfigureResourceTag	13	ported	crates/dependency-injection/src/attribute/autoconfigure_resource_tag.rs
+Attribute/AutoconfigureTag.php	AutoconfigureTag	13	ported	crates/dependency-injection/src/attribute/autoconfigure_tag.rs
 Attribute/Autowire.php	Autowire	44	ported	crates/dependency-injection/src/attribute/autowire.rs
 Attribute/AutowireCallable.php	AutowireCallable	29	ported	crates/dependency-injection/src/attribute/autowire_callable.rs
 Attribute/AutowireDecorated.php	AutowireDecorated	5	ported	crates/dependency-injection/src/attribute/autowire_decorated.rs
@@ -28,11 +28,11 @@ Attribute/AutowireIterator.php	AutowireIterator	27	ported	crates/dependency-inje
 Attribute/AutowireLocator.php	AutowireLocator	66	ported	crates/dependency-injection/src/attribute/autowire_locator.rs
 Attribute/AutowireMethodOf.php	AutowireMethodOf	16	ported	crates/dependency-injection/src/attribute/autowire_method_of.rs
 Attribute/AutowireServiceClosure.php	AutowireServiceClosure	11	ported	crates/dependency-injection/src/attribute/autowire_service_closure.rs
-Attribute/Exclude.php	Exclude	5	pending	
+Attribute/Exclude.php	Exclude	5	ported	crates/dependency-injection/src/attribute/exclude.rs
 Attribute/Lazy.php	Lazy	9	ported	crates/dependency-injection/src/attribute/lazy.rs
 Attribute/Target.php	Target	37	ported	crates/dependency-injection/src/attribute/target.rs
-Attribute/When.php	When	8	pending	
-Attribute/WhenNot.php	WhenNot	9	pending	
+Attribute/When.php	When	8	ported	crates/dependency-injection/src/attribute/when.rs
+Attribute/WhenNot.php	WhenNot	9	ported	crates/dependency-injection/src/attribute/when_not.rs
 ChildDefinition.php	ChildDefinition	37	ported	crates/dependency-injection/src/definition.rs
 Compiler/AbstractRecursivePass.php	AbstractRecursivePass	197	ported	crates/dependency-injection/src/compiler/abstract_recursive_pass.rs
 Compiler/AddBehaviorDescribingTagsPass.php	AddBehaviorDescribingTagsPass	24	ported	crates/dependency-injection/src/compiler/add_behavior_describing_tags_pass.rs

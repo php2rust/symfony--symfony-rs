@@ -12,12 +12,12 @@ use symfony_dependency_injection::{ContainerBuilder, Reference, Result};
 
 use super::pass;
 use crate::dependency_injection::security_extension::string;
+use crate::remember_me::DecoratedRememberMeHandler;
 
 /// `HANDLER_TAG`.
 const HANDLER_TAG: &str = "security.remember_me_handler";
 /// `DecoratedRememberMeHandler::class`.
-const DECORATED_REMEMBER_ME_HANDLER: &str =
-    "Symfony\\Bundle\\SecurityBundle\\RememberMe\\DecoratedRememberMeHandler";
+const DECORATED_REMEMBER_ME_HANDLER: &str = DecoratedRememberMeHandler::CLASS;
 
 pass!(
     /// `final class ReplaceDecoratedRememberMeHandlerPass implements CompilerPassInterface`.

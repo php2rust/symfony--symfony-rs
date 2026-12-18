@@ -799,6 +799,14 @@ pub trait ApplicationSubclass: Send + Sync {
     /// The subclass as `Any`, for a caller that knows its type
     /// (`$application instanceof`).
     fn as_any(&self) -> &dyn std::any::Any;
+
+    /// `getKernel()`, for a subclass that has one (`FrameworkBundle`'s
+    /// `Application`): the kernel handle as `Any` (an
+    /// `Arc<dyn KernelInterface>` of symfony-http-kernel), so a crate that
+    /// cannot name the subclass can still reach it. `None` by default.
+    fn kernel(&self) -> Option<Box<dyn std::any::Any + Send>> {
+        None
+    }
 }
 
 /// `doRun()` as `run()` calls it: the application's own, or a
@@ -1478,6 +1486,12 @@ impl Application {
         input: &mut Input,
         output: &mut dyn OutputInterface,
     ) -> Result<i64> {
+        let helper_set = command.lock().get_helper_set().cloned();
+        for (_, helper) in helper_set.iter().flat_map(|set| set.iter()) {
+            if let Some(aware) = helper.as_input_aware() {
+                aware.set_input(input);
+            }
+        }
         let (command_signals, signalable) = {
             let command = command.lock();
             (command.get_subscribed_signals()?, command.signalable())

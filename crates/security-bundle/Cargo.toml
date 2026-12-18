@@ -55,7 +55,9 @@ symfony-expression-language = { path = "../expression-language" }
 symfony-console = { workspace = true, optional = true }
 # The token storage of the lazy firewall context; the traceable access
 # decision manager and its votes.
-symfony-security-core = { path = "../security-core", features = ["event-dispatcher", "expression-language", "http-foundation"] }
+symfony-security-core = { path = "../security-core", features = ["event-dispatcher", "expression-language", "http-foundation", "validator"] }
+# The security.validator.user_password service (a constraint validator).
+symfony-validator = { path = "../validator", features = ["dependency-injection"] }
 # ExposeSecurityLevel; the firewall and its listeners.
 symfony-security-http = { path = "../security-http" }
 # The Security helper: the logout CSRF check.

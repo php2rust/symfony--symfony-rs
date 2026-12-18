@@ -14,6 +14,8 @@
 
 use php_value::array::Key;
 use php_value::{PhpArray, Value};
+pub use symfony_service_contracts::attribute::subscribed_service::SUBSCRIBED_SERVICE;
+pub use symfony_service_contracts::service_subscriber_interface::SERVICE_SUBSCRIBER_INTERFACE;
 
 use super::abstract_recursive_pass::{
     AbstractRecursivePass, RecursivePassState, recursive_process,
@@ -26,12 +28,6 @@ use crate::container_interface::InvalidBehavior;
 use crate::definition::Definition;
 use crate::exception::{Error, Result};
 use crate::reference::Reference;
-
-/// `ServiceSubscriberInterface::class`.
-pub const SERVICE_SUBSCRIBER_INTERFACE: &str =
-    "Symfony\\Contracts\\Service\\ServiceSubscriberInterface";
-/// `SubscribedService::class`.
-pub const SUBSCRIBED_SERVICE: &str = "Symfony\\Contracts\\Service\\Attribute\\SubscribedService";
 /// `Autowire::class`.
 pub const AUTOWIRE: &str = "Symfony\\Component\\DependencyInjection\\Attribute\\Autowire";
 

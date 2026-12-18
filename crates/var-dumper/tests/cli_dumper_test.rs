@@ -10,6 +10,7 @@ use php_value::reflection::{ClassInfo, MethodInfo, PropertyInfo, PropertyKind, V
 use php_value::serialize::{Classes, unserialize};
 use php_value::stream::{fclose, fopen, stream_get_contents, temp_stream};
 use php_value::{Key, PhpArray, Value};
+use symfony_var_dumper::caster::class_dump_stub;
 use symfony_var_dumper::cloner::abstract_cloner::ClonerInterface;
 use symfony_var_dumper::exception_object::ExceptionObject;
 use symfony_var_dumper::reflection::{self, FunctionInfo};
@@ -180,6 +181,92 @@ fn testBuiltInClassString() {
     for class_string in ["stdClass", "locale", "FFI\\CType"] {
         dump_matches_format(&format!("\"{class_string}\""), &s(class_string));
     }
+}
+
+/// `ClassStringFixture`: its static properties.
+fn class_string_fixture() -> ClassInfo {
+    ClassInfo::new("Symfony\\Component\\VarDumper\\Tests\\Fixtures\\ClassStringFixture")
+        .property(
+            PropertyInfo::new("publicStatic")
+                .typed("string")
+                .kind(PropertyKind::Static)
+                .default_value(s("public value")),
+        )
+        .property(
+            PropertyInfo::new("protectedStatic")
+                .typed("int")
+                .visibility(Visibility::Protected)
+                .kind(PropertyKind::Static)
+                .default_value(Value::Int(42)),
+        )
+        .property(
+            PropertyInfo::new("privateStatic")
+                .typed("bool")
+                .visibility(Visibility::Private)
+                .kind(PropertyKind::Static)
+                .default_value(Value::Bool(true)),
+        )
+        .property(
+            PropertyInfo::new("notInitialized")
+                .typed("string")
+                .kind(PropertyKind::Static),
+        )
+}
+
+/// The output PHP 8.4 gives (the test's format, with `%A` as the
+/// indentation).
+#[test]
+fn testClassDumpStubNested() {
+    let mut data = PhpArray::new();
+    data.insert(
+        "foo",
+        class_dump_stub::new(&class_string_fixture(), None, &[]).to_value(),
+    );
+    dump_equals(
+        concat!(
+            "array:1 [\n",
+            "  \"foo\" => Symfony\\Component\\VarDumper\\Tests\\Fixtures\\ClassStringFixture {\n",
+            "    +publicStatic (static): \"public value\"\n",
+            "    #protectedStatic (static): 42\n",
+            "    -privateStatic (static): true\n",
+            "    +notInitialized (static): ? string\n",
+            "  }\n",
+            "]",
+        ),
+        &Value::Array(data),
+    );
+}
+
+/// A static property's current value, given by the caller, is dumped in
+/// place of its default (the output PHP 8.4 gives after setting them).
+#[test]
+fn testClassDumpStubNestedWithChangedValue() {
+    let mut data = PhpArray::new();
+    data.insert(
+        "foo",
+        class_dump_stub::new(
+            &class_string_fixture(),
+            None,
+            &[
+                ("protectedStatic", Value::Int(7)),
+                ("notInitialized", s("set")),
+            ],
+        )
+        .to_value(),
+    );
+    dump_equals(
+        concat!(
+            "array:1 [\n",
+            "  \"foo\" => Symfony\\Component\\VarDumper\\Tests\\Fixtures\\ClassStringFixture {\n",
+            "    +publicStatic (static): \"public value\"\n",
+            "    #protectedStatic (static): 7\n",
+            "    -privateStatic (static): true\n",
+            "    +notInitialized (static): \"set\"\n",
+            "  }\n",
+            "]",
+        ),
+        &Value::Array(data),
+    );
 }
 
 #[test]

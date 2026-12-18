@@ -103,7 +103,7 @@ Helper/FormatterHelper.php	FormatterHelper	45	ported	crates/console/src/helper/f
 Helper/Helper.php	Helper	113	ported	crates/console/src/helper/helper.rs
 Helper/HelperInterface.php	HelperInterface	7	ported	crates/console/src/helper/helper_set.rs
 Helper/HelperSet.php	HelperSet	35	ported	crates/console/src/helper/helper_set.rs
-Helper/InputAwareHelper.php	InputAwareHelper	11	pending	
+Helper/InputAwareHelper.php	InputAwareHelper	11	ported	crates/console/src/helper/input_aware_helper.rs
 Helper/OutputWrapper.php	OutputWrapper	30	ported	crates/console/src/helper/output_wrapper.rs
 Helper/ProcessHelper.php	ProcessHelper	74	ported	crates/console/src/helper/process_helper.rs
 Helper/ProgressBar.php	ProgressBar	508	ported	crates/console/src/helper/progress_bar.rs
@@ -125,11 +125,11 @@ Input/ArrayInput.php	ArrayInput	124	ported	crates/console/src/input/input.rs
 Input/File/InputFile.php	InputFile	182	ported	crates/console/src/input/file/input_file.rs
 Input/Input.php	Input	136	ported	crates/console/src/input/input.rs
 Input/InputArgument.php	InputArgument	80	ported	crates/console/src/input/input_argument.rs
-Input/InputAwareInterface.php	InputAwareInterface	5	pending	
+Input/InputAwareInterface.php	InputAwareInterface	5	ported	crates/console/src/input/input_aware_interface.rs
 Input/InputDefinition.php	InputDefinition	230	ported	crates/console/src/input/input_definition.rs
 Input/InputInterface.php	InputInterface	22	ported	crates/console/src/input/input.rs
 Input/InputOption.php	InputOption	146	ported	crates/console/src/input/input_option.rs
-Input/RawInputInterface.php	RawInputInterface	7	pending	
+Input/RawInputInterface.php	RawInputInterface	7	ported	crates/console/src/input/input.rs
 Input/StreamableInputInterface.php	StreamableInputInterface	6	ported	crates/console/src/input/input.rs
 Input/StringInput.php	StringInput	45	ported	crates/console/src/input/string_input.rs
 Interaction/Interaction.php	Interaction	29	ported	crates/console/src/interaction/interaction.rs

@@ -1,0 +1,24 @@
+{
+    "nothing": {
+        "status": 0,
+        "display": "\n [OK] No assets to install.                                                     \n\n",
+        "files": []
+    },
+    "one package": {
+        "status": 0,
+        "display": "0/1 >-------------------------- https://cdn.jsdelivr.net/npm/lodash@4.17.21/+esm\n1/1 =========================== https://cdn.jsdelivr.net/npm/lodash@4.17.21/+esm\n [OK] Downloaded 1 package into assets/vendor.                                  \n\n",
+        "files": {
+            "assets/vendor/installed.php": "<?php return array (\n  'lodash' => \n  array (\n    'version' => '4.17.21',\n    'dependencies' => \n    array (\n    ),\n    'extraFiles' => \n    array (\n    ),\n  ),\n);",
+            "assets/vendor/lodash/lodash.index.js": "export default \"https://cdn.jsdelivr.net/npm/lodash@4.17.21/+esm\";"
+        }
+    },
+    "two packages": {
+        "status": 0,
+        "display": "0/2 >-------------------------- https://cdn.jsdelivr.net/npm/lodash@4.17.21/+esm\n2/2 =========================== https://cdn.jsdelivr.net/npm/json5@1.0.0/+esm\n [OK] Downloaded 2 packages into assets/vendor.                                 \n\n",
+        "files": {
+            "assets/vendor/installed.php": "<?php return array (\n  'lodash' => \n  array (\n    'version' => '4.17.21',\n    'dependencies' => \n    array (\n    ),\n    'extraFiles' => \n    array (\n    ),\n  ),\n  'json5' => \n  array (\n    'version' => '1.0.0',\n    'dependencies' => \n    array (\n    ),\n    'extraFiles' => \n    array (\n    ),\n  ),\n);",
+            "assets/vendor/json5/json5.index.js": "export default \"https://cdn.jsdelivr.net/npm/json5@1.0.0/+esm\";",
+            "assets/vendor/lodash/lodash.index.js": "export default \"https://cdn.jsdelivr.net/npm/lodash@4.17.21/+esm\";"
+        }
+    }
+}

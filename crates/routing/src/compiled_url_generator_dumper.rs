@@ -11,7 +11,10 @@
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
-//! Upstream: symfony/routing Generator/Dumper/CompiledUrlGeneratorDumper.php Generator/Dumper/GeneratorDumper.php
+//! `GeneratorDumperInterface` has one implementation, this dumper:
+//! `getRoutes()` is [`CompiledUrlGeneratorDumper::routes`].
+//!
+//! Upstream: symfony/routing Generator/Dumper/CompiledUrlGeneratorDumper.php Generator/Dumper/GeneratorDumper.php Generator/Dumper/GeneratorDumperInterface.php
 //!
 //! [`CompiledUrlGenerator`]: crate::compiled_url_generator::CompiledUrlGenerator
 

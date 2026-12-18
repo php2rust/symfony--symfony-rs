@@ -54,6 +54,7 @@ pub mod service_creator;
 pub mod service_locator;
 pub mod service_methods_subscriber;
 pub mod service_object;
+pub mod service_subscriber;
 pub mod services_resetter;
 pub mod tagged_container_interface;
 pub mod typed_property;

@@ -49,6 +49,16 @@ impl ArrayNode {
         }
     }
 
+    /// An `ArrayNode` (or `ArgumentsNode`) with these `$nodes` (keys and
+    /// values, alternating) and `$index`, as `unserialize()` restores it.
+    pub(crate) const fn from_parts(nodes: Vec<Node>, index: i64, arguments: bool) -> Self {
+        Self {
+            nodes,
+            index,
+            arguments,
+        }
+    }
+
     /// Whether this is an `ArgumentsNode`.
     pub fn is_arguments(&self) -> bool {
         self.arguments

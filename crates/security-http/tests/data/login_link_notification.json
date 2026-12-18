@@ -1,0 +1,101 @@
+{
+    "url": "https://example.com/login_check?user=weaverryan&expires=1234&hash=abc",
+    "sms": [
+        {
+            "seconds": 30,
+            "phone": "+15551234567",
+            "subject": "Click on the link to confirm you want to sign in. This link will expire in 0 minute. https://example.com/login_check?user=weaverryan&expires=1234&hash=abc"
+        },
+        {
+            "seconds": 59,
+            "phone": "+15551234567",
+            "subject": "Click on the link to confirm you want to sign in. This link will expire in 0 minute. https://example.com/login_check?user=weaverryan&expires=1234&hash=abc"
+        },
+        {
+            "seconds": 60,
+            "phone": "+15551234567",
+            "subject": "Click on the link to confirm you want to sign in. This link will expire in 1 minute. https://example.com/login_check?user=weaverryan&expires=1234&hash=abc"
+        },
+        {
+            "seconds": 61,
+            "phone": "+15551234567",
+            "subject": "Click on the link to confirm you want to sign in. This link will expire in 1 minutes. https://example.com/login_check?user=weaverryan&expires=1234&hash=abc"
+        },
+        {
+            "seconds": 119,
+            "phone": "+15551234567",
+            "subject": "Click on the link to confirm you want to sign in. This link will expire in 1 minutes. https://example.com/login_check?user=weaverryan&expires=1234&hash=abc"
+        },
+        {
+            "seconds": 600,
+            "phone": "+15551234567",
+            "subject": "Click on the link to confirm you want to sign in. This link will expire in 10 minutes. https://example.com/login_check?user=weaverryan&expires=1234&hash=abc"
+        },
+        {
+            "seconds": 3599,
+            "phone": "+15551234567",
+            "subject": "Click on the link to confirm you want to sign in. This link will expire in 59 minutes. https://example.com/login_check?user=weaverryan&expires=1234&hash=abc"
+        },
+        {
+            "seconds": 3600,
+            "phone": "+15551234567",
+            "subject": "Click on the link to confirm you want to sign in. This link will expire in 1 hour. https://example.com/login_check?user=weaverryan&expires=1234&hash=abc"
+        },
+        {
+            "seconds": 3601,
+            "phone": "+15551234567",
+            "subject": "Click on the link to confirm you want to sign in. This link will expire in 1 hour. https://example.com/login_check?user=weaverryan&expires=1234&hash=abc"
+        },
+        {
+            "seconds": 7199,
+            "phone": "+15551234567",
+            "subject": "Click on the link to confirm you want to sign in. This link will expire in 1 hour. https://example.com/login_check?user=weaverryan&expires=1234&hash=abc"
+        },
+        {
+            "seconds": 7200,
+            "phone": "+15551234567",
+            "subject": "Click on the link to confirm you want to sign in. This link will expire in 2 hours. https://example.com/login_check?user=weaverryan&expires=1234&hash=abc"
+        },
+        {
+            "seconds": 86400,
+            "phone": "+15551234567",
+            "subject": "Click on the link to confirm you want to sign in. This link will expire in 24 hours. https://example.com/login_check?user=weaverryan&expires=1234&hash=abc"
+        },
+        {
+            "seconds": -30,
+            "phone": "+15551234567",
+            "subject": "Click on the link to confirm you want to sign in. This link will expire in -1 minute. https://example.com/login_check?user=weaverryan&expires=1234&hash=abc"
+        },
+        {
+            "seconds": -90,
+            "phone": "+15551234567",
+            "subject": "Click on the link to confirm you want to sign in. This link will expire in -2 minute. https://example.com/login_check?user=weaverryan&expires=1234&hash=abc"
+        }
+    ],
+    "email": [
+        {
+            "content": "",
+            "seconds": 600,
+            "to": [
+                "ryan@example.com"
+            ],
+            "subject": "Sign in!",
+            "context_content": "Click on the button below to confirm you want to sign in. This link will expire in 10 minutes.",
+            "action_text": "Sign in",
+            "action_url": "https://example.com/login_check?user=weaverryan&expires=1234&hash=abc",
+            "importance": null
+        },
+        {
+            "content": "Hello there",
+            "seconds": 600,
+            "to": [
+                "ryan@example.com"
+            ],
+            "subject": "Sign in!",
+            "context_content": "Hello there",
+            "action_text": "Sign in",
+            "action_url": "https://example.com/login_check?user=weaverryan&expires=1234&hash=abc",
+            "importance": null
+        }
+    ]
+}

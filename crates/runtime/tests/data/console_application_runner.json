@@ -1,0 +1,55 @@
+[
+    [
+        "no default env",
+        null,
+        false,
+        {
+            "command": "show"
+        },
+        3,
+        "help,silent,quiet,verbose,version,ansi,no-interaction\nenv=-\nno-debug=-\n"
+    ],
+    [
+        "default env",
+        "dev",
+        false,
+        {
+            "command": "show"
+        },
+        3,
+        "help,silent,quiet,verbose,version,ansi,no-interaction,env,no-debug\nenv='dev'\nno-debug=false\n"
+    ],
+    [
+        "env given",
+        "dev",
+        false,
+        {
+            "command": "show",
+            "--env": "prod",
+            "--no-debug": true
+        },
+        3,
+        "help,silent,quiet,verbose,version,ansi,no-interaction,env,no-debug\nenv='prod'\nno-debug=true\n"
+    ],
+    [
+        "shortcut given",
+        "test",
+        false,
+        {
+            "command": "show",
+            "-e": "prod"
+        },
+        3,
+        "help,silent,quiet,verbose,version,ansi,no-interaction,env,no-debug\nenv='prod'\nno-debug=false\n"
+    ],
+    [
+        "own env option",
+        "dev",
+        true,
+        {
+            "command": "show"
+        },
+        3,
+        "help,silent,quiet,verbose,version,ansi,no-interaction,env,no-debug\nenv='own'\nno-debug=false\n"
+    ]
+]

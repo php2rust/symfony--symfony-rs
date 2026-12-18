@@ -39,6 +39,7 @@ use symfony_config::loader::{FileLoader as BaseFileLoader, GlobResult, LoaderInt
 use super::{SharedContainer, di, lock};
 use crate::alias::Alias;
 use crate::argument::BoundArgument;
+use crate::attribute::{as_alias, when, when_not};
 use crate::class_metadata::{AttributeMetadata, ClassMetadata, ClassRegistry};
 use crate::compiler::RegisterAutoconfigureAttributesPass;
 use crate::compiler::deep_clone::deep_clone;
@@ -293,14 +294,14 @@ impl FileLoader {
                     }
 
                     for attribute in &when {
-                        if attribute_string(attribute, 0, "env").as_deref() == Some(env) {
+                        if when::env(attribute).as_deref() == Some(env) {
                             excluded = false;
                             break;
                         }
                     }
 
                     for attribute in &not_when {
-                        excluded = attribute_string(attribute, 0, "env").as_deref() == Some(env);
+                        excluded = when_not::env(attribute).as_deref() == Some(env);
                         if excluded {
                             break;
                         }
@@ -372,14 +373,13 @@ impl FileLoader {
             }
             let default_alias = (interfaces.len() == 1).then(|| interfaces[0].clone());
             for attribute in attributes(&registry, &r, "AsAlias", true) {
-                let alias = attribute_string(attribute, 0, "id").or_else(|| default_alias.clone());
-                let public = attribute_value(attribute, 1, "public").is_some_and(|v| v.is_truthy());
-                let when: Vec<String> = match attribute_value(attribute, 2, "when") {
-                    Some(Value::Array(a)) => a.values().map(string_of).collect(),
-                    Some(Value::String(s)) => vec![s.to_string_lossy().into_owned()],
-                    _ => Vec::new(),
-                };
-                let target = attribute_string(attribute, 3, "target");
+                let as_alias::Arguments {
+                    id,
+                    public,
+                    when,
+                    target,
+                } = as_alias::Arguments::from_attribute(attribute);
+                let alias = id.or_else(|| default_alias.clone());
                 let Some(alias) = alias else {
                     return Err(Error::logic(format!(
                         "Alias cannot be automatically determined for class \"{class}\". If you have used the #[AsAlias] attribute with a class implementing multiple interfaces, add the interface you want to alias to the first parameter of #[AsAlias]."
@@ -840,21 +840,6 @@ fn attributes<'a>(
             .eq_ignore_ascii_case(&wanted)
             || (instance_of && registry.is_a(&a.class, &wanted))
     })
-}
-
-/// A constructor argument of an attribute, by position or name.
-fn attribute_value(attribute: &AttributeMetadata, position: i64, name: &str) -> Option<Value> {
-    attribute
-        .arguments
-        .get(&Key::from(name))
-        .or_else(|| attribute.arguments.get(&Key::Int(position)))
-        .cloned()
-}
-
-fn attribute_string(attribute: &AttributeMetadata, position: i64, name: &str) -> Option<String> {
-    attribute_value(attribute, position, name)
-        .filter(|v| !v.is_null())
-        .map(|v| string_of(&v))
 }
 
 /// The prototype's clone: `clone $prototype`, with a deep copy of each

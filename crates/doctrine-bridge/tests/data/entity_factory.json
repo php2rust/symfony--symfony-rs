@@ -1,0 +1,52 @@
+{
+    "key": "entity",
+    "configs": {
+        "class_only": {
+            "config": {
+                "class": "App\\Entity\\User",
+                "property": null,
+                "manager_name": null
+            }
+        },
+        "all_keys": {
+            "config": {
+                "class": "App\\Entity\\User",
+                "property": "email",
+                "manager_name": "customer"
+            }
+        },
+        "missing_class": {
+            "error": [
+                "Symfony\\Component\\Config\\Definition\\Exception\\InvalidConfigurationException",
+                "The child config \"class\" under \"entity\" must be configured: The full entity class name of your user class."
+            ]
+        },
+        "empty_class": {
+            "error": [
+                "Symfony\\Component\\Config\\Definition\\Exception\\InvalidConfigurationException",
+                "The path \"entity.class\" cannot contain an empty value, but got \"\".\nHint: The full entity class name of your user class."
+            ]
+        },
+        "null_class": {
+            "error": [
+                "Symfony\\Component\\Config\\Definition\\Exception\\InvalidConfigurationException",
+                "The path \"entity.class\" cannot contain an empty value, but got null.\nHint: The full entity class name of your user class."
+            ]
+        },
+        "unknown_key": {
+            "error": [
+                "Symfony\\Component\\Config\\Definition\\Exception\\InvalidConfigurationException",
+                "Unrecognized option \"table\" under \"entity\". Available options are \"class\", \"manager_name\", \"property\"."
+            ]
+        }
+    },
+    "definition": {
+        "class": "Symfony\\Component\\DependencyInjection\\ChildDefinition",
+        "parent": "doctrine.orm.security.user.provider",
+        "arguments": [
+            "App\\Entity\\User",
+            "email",
+            "customer"
+        ]
+    }
+}

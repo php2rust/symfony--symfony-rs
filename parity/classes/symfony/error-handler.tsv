@@ -27,7 +27,7 @@ Resources/bin/extract-tentative-return-types.php	-	55	n/a: developer script for 
 Resources/views/error.html.php	-	4	ported	crates/error-handler/src/error_renderer/views.rs
 Resources/views/exception.html.php	-	71	ported	crates/error-handler/src/error_renderer/views.rs
 Resources/views/exception_full.html.php	-	18	ported	crates/error-handler/src/error_renderer/views.rs
-Resources/views/logs.html.php	-	32	pending	
+Resources/views/logs.html.php	-	32	ported	crates/error-handler/src/error_renderer/views.rs
 Resources/views/trace.html.php	-	41	ported	crates/error-handler/src/error_renderer/views.rs
 Resources/views/traces.html.php	-	47	ported	crates/error-handler/src/error_renderer/views.rs
 Resources/views/traces_text.html.php	-	27	ported	crates/error-handler/src/error_renderer/views.rs

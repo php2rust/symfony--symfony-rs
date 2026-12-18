@@ -16,7 +16,7 @@ Resolver/DebugClosureResolver.php	DebugClosureResolver	18	ported	crates/runtime/
 ResolverInterface.php	ResolverInterface	5	ported	crates/runtime/src/runtime_interface.rs
 Runner/ClosureRunner.php	ClosureRunner	22	ported	crates/runtime/src/closure_runner.rs
 Runner/FrankenPhpWorkerRunner.php	FrankenPhpWorkerRunner	46	ported	crates/runtime/src/frankenphp_worker_runner.rs
-Runner/Symfony/ConsoleApplicationRunner.php	ConsoleApplicationRunner	30	pending	
+Runner/Symfony/ConsoleApplicationRunner.php	ConsoleApplicationRunner	30	ported	crates/runtime/src/console_application_runner.rs
 Runner/Symfony/HttpKernelRunner.php	HttpKernelRunner	32	ported	crates/runtime/src/http_kernel_runner.rs
 Runner/Symfony/ResponseRunner.php	ResponseRunner	15	ported	crates/runtime/src/response_runner.rs
 RunnerInterface.php	RunnerInterface	5	ported	crates/runtime/src/runtime_interface.rs

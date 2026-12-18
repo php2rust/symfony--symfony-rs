@@ -11,6 +11,7 @@
 
 use php_value::array::Key;
 use php_value::{PhpArray, Value};
+pub use symfony_service_contracts::attribute::required::REQUIRED;
 
 use super::abstract_recursive_pass::{
     AbstractRecursivePass, RecursivePassState, recursive_process,
@@ -20,9 +21,6 @@ use crate::class_metadata::{ClassMetadata, ClassRegistry, MethodMetadata};
 use crate::container_builder::ContainerBuilder;
 use crate::definition::Definition;
 use crate::exception::Result;
-
-/// `Required::class`.
-pub const REQUIRED: &str = "Symfony\\Contracts\\Service\\Attribute\\Required";
 
 /// `AutowireRequiredMethodsPass`.
 #[derive(Debug, Clone)]

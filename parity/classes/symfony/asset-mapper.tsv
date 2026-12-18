@@ -8,7 +8,7 @@ Command/AssetMapperCompileCommand.php	AssetMapperCompileCommand	89	ported	crates
 Command/CompressAssetsCommand.php	CompressAssetsCommand	40	ported	crates/asset-mapper/src/command/compress_assets_command.rs
 Command/DebugAssetMapperCommand.php	DebugAssetMapperCommand	144	ported	crates/asset-mapper/src/command/debug_asset_mapper_command.rs
 Command/ImportMapAuditCommand.php	ImportMapAuditCommand	167	ported	crates/asset-mapper/src/command/import_map_audit_command.rs
-Command/ImportMapInstallCommand.php	ImportMapInstallCommand	50	pending	
+Command/ImportMapInstallCommand.php	ImportMapInstallCommand	50	ported	crates/asset-mapper/src/command/import_map_install_command.rs
 Command/ImportMapOutdatedCommand.php	ImportMapOutdatedCommand	104	ported	crates/asset-mapper/src/command/import_map_outdated_command.rs
 Command/ImportMapRemoveCommand.php	ImportMapRemoveCommand	44	ported	crates/asset-mapper/src/command/import_map_remove_command.rs
 Command/ImportMapRequireCommand.php	ImportMapRequireCommand	131	ported	crates/asset-mapper/src/command/import_map_require_command.rs

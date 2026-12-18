@@ -28,6 +28,7 @@ assert_eq!(language.compile("price * 2", &names).unwrap(), "($price * 2)");
 | Node trees: `__toString()`, `dump()`, `compile()` to PHP source byte for byte (upstream's `matches` closure included), `evaluate()` | `Node/*.php`, `Compiler.php` | The 11 node test classes; 322 expressions (dump, compiled source, result); 55 compiled sources that upstream's tests `eval()` |
 | PHP 8.4 semantics of every operator: arithmetic and its `TypeError`s, `**`, `%`, bitwise operators on ints and strings, comparisons (`zend_compare`: numeric strings, objects, enum cases, NAN), `==` / `===`, `in`, `contains`, `starts with`, `ends with`, `~`, `..` (`range()`), `matches` (`preg_match()`) | `Node/BinaryNode.php`, `Node/UnaryNode.php` | BinaryNodeTest; 69,024 binary and 240 unary operations on 48 operands, 576 ranges, 450 `matches` calls recorded from PHP 8.4.27 |
 | Functions: `register()`, `addFunction()`, providers, `ExpressionFunction::fromPhp()` with its messages, built-in `constant()`, `min()`, `max()` and `enum()`; no registration after the parser exists | `ExpressionFunction.php`, `ExpressionFunctionProviderInterface.php`, `ExpressionLanguage.php` | ExpressionFunctionTest (2), ExpressionLanguageTest (36) |
+| `SerializedParsedExpression`: `getNodes()` rebuilds the nodes from PHP's `serialize()` form; PHP's return type `TypeError` for other forms | `SerializedParsedExpression.php` | 28 node trees and 5 other forms recorded from PHP 8.4 (tests/data/serialized.json) |
 | The parse cache: the PSR-6 key (`asort()` of the names, `rawurlencode()`, flags), one parse per key, parsed expressions passed through | `ExpressionLanguage.php`, `Expression.php`, `ParsedExpression.php` | testCachedParse, testCachingWithDifferentNamesOrder |
 
 Vectors: `scripts/record.sh expression-language` runs
@@ -62,8 +63,11 @@ tests are `n/a`: they test PHP's `serialize()` of objects.
   not one of them; `with_constants()` takes a registry with the
   application's constants and enums. A class constant of a class that is
   not a registered enum fails with `Class "X" not found`.
-- `SerializedParsedExpression` is not ported: it needs PHP's
-  `unserialize()` of the node objects.
+- `SerializedParsedExpression::nodes()` rebuilds the node enum from
+  PHP's `serialize()` form (tests/data/serialized.json). Upstream
+  unserializes any class; here only the node classes and `stdClass` are
+  built, and a node whose properties do not fit its class gives a
+  `LogicException` (PHP builds it and fails later).
 
 ## Rust shape
 

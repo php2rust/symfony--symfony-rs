@@ -8,7 +8,11 @@
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
-//! Upstream: symfony/validator Validator/RecursiveContextualValidator.php
+//! `GroupProviderInterface` (`getGroups($object)`, a list of groups or a
+//! `GroupSequence`) is what a [`GroupProviderLocator`] answers for the
+//! provider service a class names.
+//!
+//! Upstream: symfony/validator Validator/RecursiveContextualValidator.php GroupProviderInterface.php
 
 use std::ops::{Deref, DerefMut};
 use std::sync::Arc;

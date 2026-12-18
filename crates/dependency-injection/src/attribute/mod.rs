@@ -11,6 +11,13 @@
 //!
 //! Upstream: none
 
+pub mod as_alias;
+pub mod as_decorator;
+pub mod as_tag_decorator;
+pub mod as_tagged_item;
+pub mod autoconfigure;
+pub mod autoconfigure_resource_tag;
+pub mod autoconfigure_tag;
 pub mod autowire;
 pub mod autowire_callable;
 pub mod autowire_decorated;
@@ -19,8 +26,11 @@ pub mod autowire_iterator;
 pub mod autowire_locator;
 pub mod autowire_method_of;
 pub mod autowire_service_closure;
+pub mod exclude;
 pub mod lazy;
 pub mod target;
+pub mod when;
+pub mod when_not;
 
 use std::sync::Arc;
 
@@ -29,8 +39,26 @@ use php_value::object::GenericObject;
 use php_value::{PhpArray, Value};
 
 use crate::class_metadata::{AttributeMetadata, ClassRegistry};
+use crate::container_interface::InvalidBehavior;
 use crate::exception::{Error, Result};
 
+/// `AsAlias::class`.
+pub const AS_ALIAS: &str = "Symfony\\Component\\DependencyInjection\\Attribute\\AsAlias";
+/// `AsDecorator::class`.
+pub const AS_DECORATOR: &str = "Symfony\\Component\\DependencyInjection\\Attribute\\AsDecorator";
+/// `AsTagDecorator::class`.
+pub const AS_TAG_DECORATOR: &str =
+    "Symfony\\Component\\DependencyInjection\\Attribute\\AsTagDecorator";
+/// `AsTaggedItem::class`.
+pub const AS_TAGGED_ITEM: &str = "Symfony\\Component\\DependencyInjection\\Attribute\\AsTaggedItem";
+/// `Autoconfigure::class`.
+pub const AUTOCONFIGURE: &str = "Symfony\\Component\\DependencyInjection\\Attribute\\Autoconfigure";
+/// `AutoconfigureResourceTag::class`.
+pub const AUTOCONFIGURE_RESOURCE_TAG: &str =
+    "Symfony\\Component\\DependencyInjection\\Attribute\\AutoconfigureResourceTag";
+/// `AutoconfigureTag::class`.
+pub const AUTOCONFIGURE_TAG: &str =
+    "Symfony\\Component\\DependencyInjection\\Attribute\\AutoconfigureTag";
 /// `Autowire::class`.
 pub const AUTOWIRE: &str = "Symfony\\Component\\DependencyInjection\\Attribute\\Autowire";
 /// `AutowireCallable::class`.
@@ -54,10 +82,16 @@ pub const AUTOWIRE_METHOD_OF: &str =
 /// `AutowireServiceClosure::class`.
 pub const AUTOWIRE_SERVICE_CLOSURE: &str =
     "Symfony\\Component\\DependencyInjection\\Attribute\\AutowireServiceClosure";
+/// `Exclude::class`.
+pub const EXCLUDE: &str = "Symfony\\Component\\DependencyInjection\\Attribute\\Exclude";
 /// `Lazy::class`.
 pub const LAZY: &str = "Symfony\\Component\\DependencyInjection\\Attribute\\Lazy";
 /// `Target::class`.
 pub const TARGET: &str = "Symfony\\Component\\DependencyInjection\\Attribute\\Target";
+/// `When::class`.
+pub const WHEN: &str = "Symfony\\Component\\DependencyInjection\\Attribute\\When";
+/// `WhenNot::class`.
+pub const WHEN_NOT: &str = "Symfony\\Component\\DependencyInjection\\Attribute\\WhenNot";
 
 /// A class name as PHP compares it: no leading `\`, case-insensitive.
 pub(crate) fn key(class: &str) -> String {
@@ -74,6 +108,8 @@ fn core_parent(class: &str) -> Option<&'static str> {
         (AUTOWIRE_ITERATOR, AUTOWIRE),
         (AUTOWIRE_LOCATOR, AUTOWIRE),
         (AUTOWIRE_SERVICE_CLOSURE, AUTOWIRE),
+        (AUTOCONFIGURE_TAG, AUTOCONFIGURE),
+        (AUTOCONFIGURE_RESOURCE_TAG, AUTOCONFIGURE),
     ]
     .into_iter()
     .find(|(c, _)| key(c) == k)
@@ -146,6 +182,17 @@ pub(crate) fn string_arg(
     non_null_arg(attribute, position, name).and_then(|v| string_of(&v))
 }
 
+/// A `string` parameter's argument as PHP coerces a scalar to it
+/// (`null` counted as absent).
+pub(crate) fn coerced_string_arg(
+    attribute: &AttributeMetadata,
+    position: i64,
+    name: &str,
+) -> Option<String> {
+    non_null_arg(attribute, position, name)
+        .and_then(|v| v.to_php_string().map(|s| s.to_string_lossy().into_owned()))
+}
+
 /// The text of a string value.
 pub(crate) fn string_of(value: &Value) -> Option<String> {
     match value {
@@ -174,6 +221,44 @@ pub fn new_instance_in(registry: &ClassRegistry, attribute: &AttributeMetadata) 
         Some(constructor) => constructor.call(&attribute.arguments),
         None => Err(needs_php_code(attribute)),
     }
+}
+
+/// The first argument (`first`, required), `priority` and `onInvalid`
+/// of `#[AsDecorator]` and `#[AsTagDecorator]`.
+pub(crate) fn decoration_arguments(
+    attribute: &AttributeMetadata,
+    first: &str,
+) -> Result<(String, i64, i64)> {
+    let Some(target) = arg(attribute, 0, first)
+        .and_then(|v| v.to_php_string().map(|s| s.to_string_lossy().into_owned()))
+    else {
+        return Err(Error::logic(format!(
+            "The attribute \"{}\" needs its \"${first}\" argument.",
+            attribute.class
+        )));
+    };
+    let int = |v: Option<Value>, default: i64| match v {
+        Some(Value::Int(i)) => i,
+        _ => default,
+    };
+    Ok((
+        target,
+        int(arg(attribute, 1, "priority"), 0),
+        int(
+            arg(attribute, 2, "onInvalid"),
+            InvalidBehavior::Exception.as_int(),
+        ),
+    ))
+}
+
+/// The required `$env` argument of `#[When]` and `#[WhenNot]`.
+fn required_env(attribute: &AttributeMetadata) -> Result<String> {
+    coerced_string_arg(attribute, 0, "env").ok_or_else(|| {
+        Error::logic(format!(
+            "The attribute \"{}\" needs its \"$env\" argument.",
+            attribute.class
+        ))
+    })
 }
 
 fn needs_php_code(attribute: &AttributeMetadata) -> Error {
@@ -225,6 +310,51 @@ fn core_new_instance(attribute: &AttributeMetadata) -> Option<Result<Value>> {
         return Some(Ok(lazy::new(
             arg(attribute, 0, "lazy").unwrap_or(Value::Bool(true)),
         )));
+    }
+    if k == key(AS_ALIAS) {
+        return Some(Ok(as_alias::new(&as_alias::Arguments::from_attribute(
+            attribute,
+        ))));
+    }
+    if k == key(AS_DECORATOR) {
+        return Some(
+            as_decorator::Arguments::from_attribute(attribute).map(|a| as_decorator::new(&a)),
+        );
+    }
+    if k == key(AS_TAG_DECORATOR) {
+        return Some(
+            as_tag_decorator::Arguments::from_attribute(attribute)
+                .map(|a| as_tag_decorator::new(&a)),
+        );
+    }
+    if k == key(AS_TAGGED_ITEM) {
+        return Some(Ok(as_tagged_item::new(
+            &as_tagged_item::Arguments::from_attribute(attribute),
+        )));
+    }
+    if k == key(AUTOCONFIGURE) {
+        return Some(Ok(autoconfigure::new(
+            &autoconfigure::Arguments::from_attribute(attribute),
+        )));
+    }
+    if k == key(AUTOCONFIGURE_TAG) {
+        return Some(Ok(autoconfigure_tag::new(
+            &autoconfigure_tag::Arguments::from_attribute(attribute),
+        )));
+    }
+    if k == key(AUTOCONFIGURE_RESOURCE_TAG) {
+        return Some(Ok(autoconfigure_resource_tag::new(
+            &autoconfigure_resource_tag::Arguments::from_attribute(attribute),
+        )));
+    }
+    if k == key(EXCLUDE) {
+        return Some(Ok(exclude::new()));
+    }
+    if k == key(WHEN) {
+        return Some(required_env(attribute).map(|env| when::new(&env)));
+    }
+    if k == key(WHEN_NOT) {
+        return Some(required_env(attribute).map(|env| when_not::new(&env)));
     }
     if k == key(TARGET) {
         return Some(Ok(target::new(string_arg(attribute, 0, "name").as_deref())));

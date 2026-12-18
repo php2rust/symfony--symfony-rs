@@ -71,7 +71,7 @@ ErrorHandler/ErrorRenderer/RuntimeModeErrorRendererSelector.php	RuntimeModeError
 EventListener/ConsoleProfilerListener.php	ConsoleProfilerListener	122	ported	crates/framework-bundle/src/event_listener/console_profiler_listener.rs
 EventListener/SuggestMissingPackageSubscriber.php	SuggestMissingPackageSubscriber	50	ported	crates/framework-bundle/src/event_listener/suggest_missing_package_subscriber.rs
 FrameworkBundle.php	FrameworkBundle	211	ported	crates/framework-bundle/src/framework_bundle.rs
-HttpCache/HttpCache.php	HttpCache	53	pending	
+HttpCache/HttpCache.php	HttpCache	53	ported	crates/framework-bundle/src/http_cache.rs
 Kernel/MicroKernelTrait.php	MicroKernelTrait	110	ported	crates/framework-bundle/src/kernel/micro_kernel_trait.rs
 KernelBrowser.php	KernelBrowser	164	ported	crates/framework-bundle/src/kernel_browser.rs
 Resources/bin/check-unused-known-tags.php	-	9	n/a: developer script for Symfony's own repository	
@@ -117,8 +117,8 @@ Resources/config/rate_limiter.php	-	20	ported	crates/framework-bundle/src/resour
 Resources/config/remote_event.php	-	11	ported	crates/framework-bundle/src/resources/config/remote_event.rs
 Resources/config/request.php	-	9	ported	crates/framework-bundle/src/resources/config/request.rs
 Resources/config/routing.php	-	183	ported	crates/framework-bundle/src/resources/config/routing.rs
-Resources/config/routing/errors.php	-	8	pending	
-Resources/config/routing/webhook.php	-	7	pending	
+Resources/config/routing/errors.php	-	8	ported	crates/framework-bundle/src/resources/config/routes/errors.rs
+Resources/config/routing/webhook.php	-	7	ported	crates/framework-bundle/src/resources/config/routes/webhook.rs
 Resources/config/scheduler.php	-	29	ported	crates/framework-bundle/src/resources/config/scheduler.rs
 Resources/config/secrets.php	-	22	ported	crates/framework-bundle/src/resources/config/secrets.rs
 Resources/config/security_csrf.php	-	48	ported	crates/framework-bundle/src/resources/config/security_csrf.rs
@@ -141,12 +141,12 @@ Resources/config/web_link.php	-	17	ported	crates/framework-bundle/src/resources/
 Resources/config/webhook.php	-	59	ported	crates/framework-bundle/src/resources/config/webhook.rs
 Resources/config/workflow.php	-	33	ported	crates/framework-bundle/src/resources/config/workflow.rs
 Resources/config/workflow_debug.php	-	16	ported	crates/framework-bundle/src/resources/config/workflow_debug.rs
-Routing/Attribute/AsRoutingConditionService.php	AsRoutingConditionService	12	pending	
+Routing/Attribute/AsRoutingConditionService.php	AsRoutingConditionService	12	ported	crates/framework-bundle/src/routing/as_routing_condition_service.rs
 Routing/AttributeRouteControllerLoader.php	AttributeRouteControllerLoader	22	ported	crates/framework-bundle/src/routing/attribute_route_controller_loader.rs crates/framework-bundle/src/routing/mod.rs
 Routing/DelegatingLoader.php	DelegatingLoader	44	ported	crates/framework-bundle/src/routing/delegating_loader.rs crates/framework-bundle/src/routing/mod.rs
 Routing/RedirectableCompiledUrlMatcher.php	RedirectableCompiledUrlMatcher	19	ported	crates/framework-bundle/src/routing/mod.rs crates/framework-bundle/src/routing/redirectable_compiled_url_matcher.rs fixtures/converter-app/src/runtime/framework_bundle.rs
 Routing/RequestContextResetter.php	RequestContextResetter	25	ported	crates/framework-bundle/src/routing/request_context_resetter.rs
-Routing/RouteLoaderInterface.php	RouteLoaderInterface	4	pending	
+Routing/RouteLoaderInterface.php	RouteLoaderInterface	4	ported	crates/framework-bundle/src/routing/route_loader_interface.rs
 Routing/Router.php	Router	139	ported	crates/framework-bundle/src/routing/mod.rs crates/framework-bundle/src/routing/router.rs
 Secrets/AbstractVault.php	AbstractVault	36	ported	crates/framework-bundle/src/secrets/mod.rs
 Secrets/DotenvVault.php	DotenvVault	68	ported	crates/framework-bundle/src/secrets/dotenv_vault.rs
@@ -160,6 +160,6 @@ Test/MailerAssertionsTrait.php	MailerAssertionsTrait	102	ported	crates/framework
 Test/NotificationAssertionsTrait.php	NotificationAssertionsTrait	65	ported	crates/framework-bundle/src/test/notification_assertions.rs
 Test/TestBrowserToken.php	TestBrowserToken	36	ported	crates/framework-bundle/src/test/test_browser_token.rs
 Test/TestContainer.php	TestContainer	96	ported	crates/framework-bundle/src/test/test_container.rs
-Test/WebTestAssertionsTrait.php	WebTestAssertionsTrait	7	pending	
+Test/WebTestAssertionsTrait.php	WebTestAssertionsTrait	7	ported	crates/framework-bundle/src/test/web_test_assertions.rs
 Test/WebTestCase.php	WebTestCase	38	ported	crates/framework-bundle/src/test/web_test_case.rs
 Translation/Translator.php	Translator	103	ported	crates/framework-bundle/src/translation/mod.rs crates/framework-bundle/src/translation/translator.rs crates/framework-bundle/src/translation/translator_object.rs

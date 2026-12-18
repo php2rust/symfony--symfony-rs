@@ -128,4 +128,5 @@ mod traceable_value_resolver_test;
 mod uid_value_resolver_test;
 mod uploaded_file_value_resolver_test;
 mod validate_request_listener_test;
+mod virtual_request_stack_test;
 mod with_log_level_test;

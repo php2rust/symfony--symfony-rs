@@ -87,7 +87,7 @@ Reader/TranslationReader.php	TranslationReader	27	ported	crates/translation/src/
 Reader/TranslationReaderInterface.php	TranslationReaderInterface	6	ported	crates/translation/src/reader/mod.rs
 Resources/bin/translation-status.php	-	210	n/a: developer script that checks the status of Symfony's own translation files	
 Resources/data/parents.php	-	159	n/a: data, shipped converted to JSON (parents.json, scripts/record.sh translation-translator)	
-Resources/functions.php	-	7	pending	
+Resources/functions.php	-	7	ported	crates/translation/src/functions.rs
 StaticMessage.php	StaticMessage	18	ported	crates/translation/src/static_message.rs
 Test/AbstractProviderFactoryTestCase.php	AbstractProviderFactoryTestCase	37	ported	crates/translation/src/test/abstract_provider_factory_test_case.rs
 Test/IncompleteDsnTestTrait.php	IncompleteDsnTestTrait	19	ported	crates/translation/src/test/incomplete_dsn_test_trait.rs

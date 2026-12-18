@@ -41,8 +41,8 @@ use symfony_security_http::remember_me::{
 use super::login_link::ExpiredSignatureStorageService;
 use super::object::ServiceObject;
 use super::{add, logger, required, string, subscriber, token_storage_argument, user_provider_of};
-use crate::remember_me::FirewallAwareRememberMeHandler;
 use crate::remember_me::firewall_aware_remember_me_handler::remember_me_handler_of;
+use crate::remember_me::{DecoratedRememberMeHandler, FirewallAwareRememberMeHandler};
 use crate::security::FirewallMap;
 
 /// `SignatureHasher::class`.
@@ -352,6 +352,21 @@ pub(super) fn register_classes(registry: &mut ClassRegistry) {
             ))
         },
     );
+    add(registry, DecoratedRememberMeHandler::CLASS, |arguments| {
+        let class = DecoratedRememberMeHandler::CLASS;
+        let handler = required(
+            arguments,
+            class,
+            0,
+            "handler",
+            "Symfony\\Component\\Security\\Http\\RememberMe\\RememberMeHandlerInterface",
+            remember_me_handler_of,
+        )?;
+        Ok(handler_value(
+            class,
+            Arc::new(DecoratedRememberMeHandler::new(handler)),
+        ))
+    });
     add(
         registry,
         check_remember_me_conditions_listener::CLASS,

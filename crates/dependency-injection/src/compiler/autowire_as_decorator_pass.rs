@@ -9,21 +9,15 @@
 //!
 //! Upstream: symfony/dependency-injection Compiler/AutowireAsDecoratorPass.php
 
-use php_value::array::Key;
 use php_value::{PhpArray, Value};
 
 use super::autowire_required_properties_pass::attributes_of;
 use super::compiler_pass_interface::CompilerPassInterface;
+use crate::attribute::{AS_DECORATOR, AS_TAG_DECORATOR, as_decorator, as_tag_decorator};
 use crate::class_metadata::AttributeMetadata;
 use crate::container_builder::ContainerBuilder;
 use crate::container_interface::InvalidBehavior;
-use crate::exception::{Error, Result};
-
-/// `AsDecorator::class`.
-pub const AS_DECORATOR: &str = "Symfony\\Component\\DependencyInjection\\Attribute\\AsDecorator";
-/// `AsTagDecorator::class`.
-pub const AS_TAG_DECORATOR: &str =
-    "Symfony\\Component\\DependencyInjection\\Attribute\\AsTagDecorator";
+use crate::exception::Result;
 
 /// `AutowireAsDecoratorPass`.
 #[derive(Debug, Clone, Copy, Default)]
@@ -37,33 +31,21 @@ struct Decoration {
     on_invalid: i64,
 }
 
-fn decoration(attribute: &AttributeMetadata, first: &str) -> Result<Decoration> {
-    let argument = |position: i64, name: &str| {
-        attribute
-            .arguments
-            .get(&Key::from(name))
-            .or_else(|| attribute.arguments.get(&Key::Int(position)))
-            .cloned()
-    };
-    let Some(target) = argument(0, first)
-        .and_then(|v| v.to_php_string().map(|s| s.to_string_lossy().into_owned()))
-    else {
-        return Err(Error::logic(format!(
-            "The attribute \"{}\" needs its \"${first}\" argument.",
-            attribute.class
-        )));
-    };
-    let int = |v: Option<Value>, default: i64| match v {
-        Some(Value::Int(i)) => i,
-        _ => default,
-    };
+fn decoration(attribute: &AttributeMetadata) -> Result<Decoration> {
+    let a = as_decorator::Arguments::from_attribute(attribute)?;
     Ok(Decoration {
-        target,
-        priority: int(argument(1, "priority"), 0),
-        on_invalid: int(
-            argument(2, "onInvalid"),
-            InvalidBehavior::Exception.as_int(),
-        ),
+        target: a.decorates,
+        priority: a.priority,
+        on_invalid: a.on_invalid,
+    })
+}
+
+fn tag_decoration(attribute: &AttributeMetadata) -> Result<Decoration> {
+    let a = as_tag_decorator::Arguments::from_attribute(attribute)?;
+    Ok(Decoration {
+        target: a.tag,
+        priority: a.priority,
+        on_invalid: a.on_invalid,
     })
 }
 
@@ -105,7 +87,7 @@ impl CompilerPassInterface for AutowireAsDecoratorPass {
             }
 
             if decorator_attributes.len() == 1 && tag_decorator_attributes.is_empty() {
-                let attribute = decoration(decorator_attributes[0], "decorates")?;
+                let attribute = decoration(decorator_attributes[0])?;
                 definition.set_decorated_service(
                     Some(&attribute.target),
                     None,
@@ -116,7 +98,7 @@ impl CompilerPassInterface for AutowireAsDecoratorPass {
             }
 
             for attribute in decorator_attributes {
-                let attribute = decoration(attribute, "decorates")?;
+                let attribute = decoration(attribute)?;
 
                 let cloned_definition = definition.clone_object();
                 cloned_definition.set_decorated_service(
@@ -132,7 +114,7 @@ impl CompilerPassInterface for AutowireAsDecoratorPass {
             }
 
             for attribute in tag_decorator_attributes {
-                let attribute = decoration(attribute, "tag")?;
+                let attribute = tag_decoration(attribute)?;
 
                 let cloned_definition = definition.clone_object();
                 let mut tag_attributes = PhpArray::new();

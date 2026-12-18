@@ -25,7 +25,6 @@ use symfony_dependency_injection::class_metadata::{
 use symfony_dependency_injection::container_interface::ContainerInterface;
 use symfony_dependency_injection::parameter_bag::container_bag_object::ContainerBagObject;
 use symfony_dependency_injection::service_locator::ServiceLocator;
-use symfony_dependency_injection::service_object::ServiceObject;
 use symfony_dependency_injection::{Error, ErrorKind};
 use symfony_routing::expression_language_provider::{self, ExpressionLanguageProvider};
 use symfony_routing::loader::{
@@ -40,10 +39,10 @@ use super::attribute_route_controller_loader::{self, AttributeRouteControllerLoa
 use super::request_context_resetter::{self, RequestContextResetter};
 use super::router::{self, RouterContainer};
 use super::router_object::RouterObject;
-use super::{Router, delegating_loader};
+use super::{Router, as_routing_condition_service, delegating_loader};
 
 /// The argument at `position` or named `name`.
-fn argument(arguments: &PhpArray, position: i64, name: &str) -> Option<Value> {
+pub(super) fn argument(arguments: &PhpArray, position: i64, name: &str) -> Option<Value> {
     arguments
         .get(&Key::Int(position))
         .or_else(|| arguments.get(&Key::from(name)))
@@ -57,7 +56,7 @@ fn string(arguments: &PhpArray, position: i64, name: &str) -> Option<String> {
         .map(|s| s.to_string_lossy().into_owned())
 }
 
-fn int(arguments: &PhpArray, position: i64, name: &str, default: i64) -> i64 {
+pub(super) fn int(arguments: &PhpArray, position: i64, name: &str, default: i64) -> i64 {
     argument(arguments, position, name).map_or(default, |v| php_value::ops::to_int(&v))
 }
 
@@ -475,9 +474,9 @@ fn register_condition_classes(registry: &mut ClassRegistry) {
     );
     add(
         registry,
-        AS_ROUTING_CONDITION_SERVICE,
+        as_routing_condition_service::CLASS,
         &[],
-        new_as_routing_condition_service,
+        |arguments| Ok(as_routing_condition_service::new(arguments)),
     );
 }
 
@@ -504,31 +503,3 @@ fn new_expression_language_provider(
     };
     Ok(ExpressionLanguageProvider::new(locator).into_value())
 }
-
-/// `new AsRoutingConditionService($alias, $priority)`:
-/// `parent::__construct('routing.condition_service', ['alias' => $alias,
-/// 'priority' => $priority])`.
-#[expect(clippy::unnecessary_wraps, reason = "a class constructor")]
-fn new_as_routing_condition_service(
-    arguments: &PhpArray,
-) -> symfony_dependency_injection::Result<Value> {
-    let alias = argument(arguments, 0, "alias").unwrap_or(Value::Null);
-    let priority = int(arguments, 1, "priority", 0);
-    let mut attributes = PhpArray::new();
-    attributes.insert("alias", alias);
-    attributes.insert("priority", Value::Int(priority));
-    let mut tag = PhpArray::new();
-    tag.insert("routing.condition_service", Value::Array(attributes));
-    Ok(ServiceObject::new(AS_ROUTING_CONDITION_SERVICE)
-        .implements(AUTOCONFIGURE_TAG)
-        .implements(AUTOCONFIGURE)
-        .with_property("tags", Value::Array(PhpArray::list([Value::Array(tag)])))
-        .into_value())
-}
-
-/// The `#[AsRoutingConditionService]` attribute class.
-const AS_ROUTING_CONDITION_SERVICE: &str =
-    "Symfony\\Bundle\\FrameworkBundle\\Routing\\Attribute\\AsRoutingConditionService";
-const AUTOCONFIGURE_TAG: &str =
-    "Symfony\\Component\\DependencyInjection\\Attribute\\AutoconfigureTag";
-const AUTOCONFIGURE: &str = "Symfony\\Component\\DependencyInjection\\Attribute\\Autoconfigure";

@@ -13,6 +13,7 @@ pub mod file;
 #[allow(clippy::module_inception)]
 pub mod input;
 pub mod input_argument;
+pub mod input_aware_interface;
 pub mod input_definition;
 pub mod input_option;
 pub mod input_stream;

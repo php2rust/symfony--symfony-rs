@@ -46,6 +46,7 @@ mod json_login_authenticator_test;
 mod jwe_test;
 mod login_link_authenticator_test;
 mod login_link_handler_test;
+mod login_link_notification_test;
 mod login_throttling_listener_test;
 mod logout_listener_test;
 mod logout_url_generator_test;

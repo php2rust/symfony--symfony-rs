@@ -1,0 +1,106 @@
+{
+    "debug, no options": {
+        "options": {
+            "debug": true,
+            "trace_level": "full",
+            "stale_if_error": 0,
+            "default_ttl": 0
+        },
+        "store_dir": "cache/http_cache",
+        "surrogate": "Symfony\\Component\\HttpKernel\\HttpCache\\Esi",
+        "content": "hello",
+        "trace": "GET /: miss",
+        "cache_service": true
+    },
+    "debug, empty options": {
+        "options": {
+            "debug": false,
+            "trace_level": "none",
+            "stale_if_error": 60,
+            "default_ttl": 0
+        },
+        "store_dir": "cache/http_cache",
+        "surrogate": "Symfony\\Component\\HttpKernel\\HttpCache\\Esi",
+        "content": "hello",
+        "trace": null,
+        "cache_service": true
+    },
+    "no debug, no options": {
+        "options": {
+            "debug": false,
+            "trace_level": "none",
+            "stale_if_error": 60,
+            "default_ttl": 0
+        },
+        "store_dir": "cache/http_cache",
+        "surrogate": "Symfony\\Component\\HttpKernel\\HttpCache\\Esi",
+        "content": "hello",
+        "trace": null,
+        "cache_service": true
+    },
+    "debug option keeps stale_if_error": {
+        "options": {
+            "debug": true,
+            "trace_level": "full",
+            "stale_if_error": 5,
+            "default_ttl": 0
+        },
+        "store_dir": "cache/http_cache",
+        "surrogate": "Symfony\\Component\\HttpKernel\\HttpCache\\Esi",
+        "content": "hello",
+        "trace": "GET /: miss",
+        "cache_service": true
+    },
+    "debug option sets stale_if_error": {
+        "options": {
+            "debug": true,
+            "trace_level": "short",
+            "stale_if_error": 0,
+            "default_ttl": 10
+        },
+        "store_dir": "cache/http_cache",
+        "surrogate": "Symfony\\Component\\HttpKernel\\HttpCache\\Esi",
+        "content": "hello",
+        "trace": "miss/store",
+        "cache_service": true
+    },
+    "cache directory": {
+        "options": {
+            "debug": false,
+            "trace_level": "none",
+            "stale_if_error": 60,
+            "default_ttl": 0
+        },
+        "store_dir": "custom",
+        "surrogate": "Symfony\\Component\\HttpKernel\\HttpCache\\Esi",
+        "content": "hello",
+        "trace": null,
+        "cache_service": true
+    },
+    "store": {
+        "options": {
+            "debug": false,
+            "trace_level": "none",
+            "stale_if_error": 60,
+            "default_ttl": 0
+        },
+        "store_dir": "given-store",
+        "surrogate": "Symfony\\Component\\HttpKernel\\HttpCache\\Esi",
+        "content": "hello",
+        "trace": null,
+        "cache_service": true
+    },
+    "surrogate": {
+        "options": {
+            "debug": false,
+            "trace_level": "none",
+            "stale_if_error": 60,
+            "default_ttl": 0
+        },
+        "store_dir": "cache/http_cache",
+        "surrogate": "Symfony\\Component\\HttpKernel\\HttpCache\\Ssi",
+        "content": "hello",
+        "trace": null,
+        "cache_service": true
+    }
+}

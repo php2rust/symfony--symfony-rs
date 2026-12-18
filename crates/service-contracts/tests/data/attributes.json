@@ -1,0 +1,50 @@
+[
+    {
+        "name": "required_default",
+        "class": "Symfony\\Contracts\\Service\\Attribute\\Required",
+        "arguments": "a:0:{}",
+        "instance": "O:44:\"Symfony\\Contracts\\Service\\Attribute\\Required\":1:{s:8:\"priority\";i:0;}"
+    },
+    {
+        "name": "required_priority",
+        "class": "Symfony\\Contracts\\Service\\Attribute\\Required",
+        "arguments": "a:1:{i:0;i:5;}",
+        "instance": "O:44:\"Symfony\\Contracts\\Service\\Attribute\\Required\":1:{s:8:\"priority\";i:5;}"
+    },
+    {
+        "name": "required_named",
+        "class": "Symfony\\Contracts\\Service\\Attribute\\Required",
+        "arguments": "a:1:{s:8:\"priority\";i:-3;}",
+        "instance": "O:44:\"Symfony\\Contracts\\Service\\Attribute\\Required\":1:{s:8:\"priority\";i:-3;}"
+    },
+    {
+        "name": "subscribed_service_default",
+        "class": "Symfony\\Contracts\\Service\\Attribute\\SubscribedService",
+        "arguments": "a:0:{}",
+        "instance": "O:53:\"Symfony\\Contracts\\Service\\Attribute\\SubscribedService\":4:{s:10:\"attributes\";a:0:{}s:3:\"key\";N;s:4:\"type\";N;s:8:\"nullable\";b:0;}"
+    },
+    {
+        "name": "subscribed_service_key_type",
+        "class": "Symfony\\Contracts\\Service\\Attribute\\SubscribedService",
+        "arguments": "a:2:{i:0;s:6:\"logger\";i:1;s:23:\"Psr\\Log\\LoggerInterface\";}",
+        "instance": "O:53:\"Symfony\\Contracts\\Service\\Attribute\\SubscribedService\":4:{s:10:\"attributes\";a:0:{}s:3:\"key\";s:6:\"logger\";s:4:\"type\";s:23:\"Psr\\Log\\LoggerInterface\";s:8:\"nullable\";b:0;}"
+    },
+    {
+        "name": "subscribed_service_nullable",
+        "class": "Symfony\\Contracts\\Service\\Attribute\\SubscribedService",
+        "arguments": "a:2:{s:4:\"type\";s:3:\"Foo\";s:8:\"nullable\";b:1;}",
+        "instance": "O:53:\"Symfony\\Contracts\\Service\\Attribute\\SubscribedService\":4:{s:10:\"attributes\";a:0:{}s:3:\"key\";N;s:4:\"type\";s:3:\"Foo\";s:8:\"nullable\";b:1;}"
+    },
+    {
+        "name": "subscribed_service_one_attribute",
+        "class": "Symfony\\Contracts\\Service\\Attribute\\SubscribedService",
+        "arguments": "a:4:{i:0;s:11:\"http_client\";i:1;s:19:\"HttpClientInterface\";i:2;b:0;i:3;O:8:\"stdClass\":1:{s:4:\"name\";s:9:\"githubApi\";}}",
+        "instance": "O:53:\"Symfony\\Contracts\\Service\\Attribute\\SubscribedService\":4:{s:10:\"attributes\";a:1:{i:0;O:8:\"stdClass\":1:{s:4:\"name\";s:9:\"githubApi\";}}s:3:\"key\";s:11:\"http_client\";s:4:\"type\";s:19:\"HttpClientInterface\";s:8:\"nullable\";b:0;}"
+    },
+    {
+        "name": "subscribed_service_attribute_list",
+        "class": "Symfony\\Contracts\\Service\\Attribute\\SubscribedService",
+        "arguments": "a:1:{s:10:\"attributes\";a:2:{i:0;O:8:\"stdClass\":1:{s:4:\"name\";s:9:\"githubApi\";}i:1;O:8:\"stdClass\":1:{s:4:\"name\";s:5:\"other\";}}}",
+        "instance": "O:53:\"Symfony\\Contracts\\Service\\Attribute\\SubscribedService\":4:{s:10:\"attributes\";a:2:{i:0;O:8:\"stdClass\":1:{s:4:\"name\";s:9:\"githubApi\";}i:1;O:8:\"stdClass\":1:{s:4:\"name\";s:5:\"other\";}}s:3:\"key\";N;s:4:\"type\";N;s:8:\"nullable\";b:0;}"
+    }
+]

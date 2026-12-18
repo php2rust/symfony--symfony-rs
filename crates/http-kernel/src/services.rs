@@ -43,7 +43,7 @@ use symfony_dependency_injection::logger_object::logger_of;
 use symfony_dependency_injection::service_locator::ServiceLocator;
 use symfony_dependency_injection::service_object::initialize_lazy_object;
 use symfony_error_handler::error_renderer::html_error_renderer::{
-    Debug, HtmlErrorRenderer, OutputBuffer,
+    Debug, DebugLogger, HtmlErrorRenderer, OutputBuffer,
 };
 use symfony_error_handler::{ErrorRendererInterface, FileLinkFormatter};
 use symfony_event_dispatcher::EventSubscriber;
@@ -1269,14 +1269,31 @@ fn html_error_renderer(arguments: &PhpArray) -> Result<Value> {
     if let Some(formatter) = file_link_format {
         renderer = renderer.with_file_link_format(formatter);
     }
+    // `$logger`: its logs tab shows only for a `DebugLoggerInterface`.
+    let logger = crate::log::debug_logger_of(&argument(arguments, 5, "logger"))
+        .map(|logger| Arc::new(ErrorPageLogger(logger)) as Arc<dyn DebugLogger>);
     let renderer = renderer
         .with_charset(charset.as_deref())
         .with_project_dir(project_dir)
-        .with_output_buffer(output_buffer);
+        .with_output_buffer(output_buffer)
+        .with_logger(logger);
     Ok(ErrorRendererObject::html_value(
         HTML_ERROR_RENDERER,
         Arc::new(renderer),
     ))
+}
+
+/// A debug logger as the logs of `HtmlErrorRenderer`'s page.
+struct ErrorPageLogger(Arc<dyn crate::log::DebugLoggerInterface>);
+
+impl DebugLogger for ErrorPageLogger {
+    fn get_logs(&self) -> Vec<PhpArray> {
+        self.0.get_logs(None)
+    }
+
+    fn count_errors(&self) -> i64 {
+        self.0.count_errors(None)
+    }
 }
 
 /// `HtmlErrorRenderer::isDebug($requestStack, $debug)`.

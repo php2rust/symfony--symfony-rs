@@ -20,7 +20,7 @@
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
-//! Upstream: symfony/http-kernel Exception/HttpException.php Exception/HttpExceptionInterface.php Exception/AccessDeniedHttpException.php Exception/BadRequestHttpException.php Exception/ConflictHttpException.php Exception/GoneHttpException.php Exception/LengthRequiredHttpException.php Exception/LockedHttpException.php Exception/MethodNotAllowedHttpException.php Exception/NotAcceptableHttpException.php Exception/NotFoundHttpException.php Exception/PreconditionFailedHttpException.php Exception/PreconditionRequiredHttpException.php Exception/ServiceUnavailableHttpException.php Exception/TooManyRequestsHttpException.php Exception/UnauthorizedHttpException.php Exception/UnprocessableEntityHttpException.php Exception/UnsupportedMediaTypeHttpException.php Exception/ControllerDoesNotReturnResponseException.php Exception/NearMissValueResolverException.php Exception/ResolverNotFoundException.php Exception/UnexpectedSessionUsageException.php
+//! Upstream: symfony/http-kernel Exception/HttpException.php Exception/HttpExceptionInterface.php Exception/AccessDeniedHttpException.php Exception/BadRequestHttpException.php Exception/ConflictHttpException.php Exception/GoneHttpException.php Exception/LengthRequiredHttpException.php Exception/LockedHttpException.php Exception/MethodNotAllowedHttpException.php Exception/NotAcceptableHttpException.php Exception/NotFoundHttpException.php Exception/PreconditionFailedHttpException.php Exception/PreconditionRequiredHttpException.php Exception/ServiceUnavailableHttpException.php Exception/TooManyRequestsHttpException.php Exception/UnauthorizedHttpException.php Exception/UnprocessableEntityHttpException.php Exception/UnsupportedMediaTypeHttpException.php Exception/ControllerDoesNotReturnResponseException.php Exception/NearMissValueResolverException.php Exception/ResolverNotFoundException.php Exception/UnexpectedSessionUsageException.php Exception/InvalidMetadataException.php
 
 use std::fmt;
 use std::sync::{Arc, PoisonError, RwLock};
@@ -169,6 +169,9 @@ pub enum PhpClass {
     ResolverNotFoundException,
     /// `Symfony\Component\HttpKernel\Exception\UnexpectedSessionUsageException`.
     UnexpectedSessionUsageException,
+    /// `Symfony\Component\HttpKernel\Exception\InvalidMetadataException`
+    /// (upstream declares it and throws it nowhere).
+    InvalidMetadataException,
 }
 
 impl PhpClass {
@@ -217,6 +220,12 @@ impl PhpClass {
             ],
             Self::UnexpectedSessionUsageException => &[
                 "Symfony\\Component\\HttpKernel\\Exception\\UnexpectedSessionUsageException",
+                "LogicException",
+                "Exception",
+                "Throwable",
+            ],
+            Self::InvalidMetadataException => &[
+                "Symfony\\Component\\HttpKernel\\Exception\\InvalidMetadataException",
                 "LogicException",
                 "Exception",
                 "Throwable",

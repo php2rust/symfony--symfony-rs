@@ -29,6 +29,9 @@ subtle = { version = "2.6.1", default-features = false, optional = true }
 symfony-property-access = { path = "../property-access", optional = true }
 # The UserPassword constraint.
 symfony-validator = { path = "../validator", optional = true }
+# The password hasher of a user (UserPasswordValidator, security-http's
+# listeners).
+symfony-password-hasher = { path = "../password-hasher", optional = true }
 # The event TraceableVoter dispatches.
 symfony-event-dispatcher-contracts = { path = "../event-dispatcher-contracts", optional = true }
 
@@ -39,7 +42,9 @@ expression-language = ["dep:symfony-expression-language"]
 # Authentication/RememberMe: persistent tokens and their verifiers.
 cache = ["dep:psr-cache", "dep:subtle"]
 # Validator: the UserPassword constraint.
-validator = ["dep:symfony-validator"]
+validator = ["dep:symfony-validator", "password-hasher"]
+# User/PasswordUser: a user as the password hasher factory's user object.
+password-hasher = ["dep:symfony-password-hasher"]
 # Signature: SignatureHasher and ExpiredSignatureStorage.
 signature = ["cache", "dep:hmac", "dep:sha2", "dep:symfony-property-access"]
 

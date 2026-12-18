@@ -32,6 +32,7 @@ assert!(page.get_as_string().as_bytes().starts_with(b"<!DOCTYPE html>"));
 | `Debug::enable()`: error level, `DebugClassLoader::enable()` and an `ErrorHandler` with a `BufferingLogger` | `Debug.php` | none upstream; symfony-runtime `SymfonyErrorHandler` does the same with debug on |
 | `error_renderer::var_dumper::install()`: symfony-var-dumper's `CliDumper` then makes a `new FileLinkFormatter()` for its source links, as upstream does when this package is installed | `Dumper/CliDumper.php` of symfony/var-dumper (its constructor) | var-dumper's CliDumperTest `testFileLinkFormat` |
 | `HtmlErrorRenderer`: `render()` (page, `Content-Type`, `X-Debug-Exception` headers), the short page with debug off and the full page with debug on (exception chain, traces as HTML and text, arguments, file paths relative to the project, links, output content), `getBody()`, `getStylesheet()`, `isDebug()` | `ErrorRenderer/HtmlErrorRenderer.php`, `ErrorRenderer/ErrorRendererInterface.php`, `Resources/views/*.html.php`, `Resources/assets/` | HtmlErrorRendererTest; pages compared byte for byte with PHP's (`tests/data/html_renderer.json`, `scripts/record.sh error-handler-html-renderer`) |
+| `HtmlErrorRenderer` logs tab (`$logger` as a debug logger, the `DebugLogger` trait here): record levels, channels, deprecation severities of `ErrorException` and `SilencedErrorContext`, `{placeholder}` messages, JSON context | `Resources/views/logs.html.php`, `ErrorRenderer/HtmlErrorRenderer.php` | tab compared byte for byte with PHP's (`tests/data/logs_view.json`, `scripts/record.sh error-handler-logs-view`) |
 
 ## Differences
 
@@ -42,7 +43,7 @@ assert!(page.get_as_string().as_bytes().starts_with(b"<!DOCTYPE html>"));
   stack traces and are not applicable.
 - Not ported: file excerpts in the full page (`highlight_file()` of PHP
   source; the code box is empty), the exception properties box
-  (`createWithDataRepresentation()`), the logs tab (`$logger`),
+  (`createWithDataRepresentation()`),
   `getAndCleanOutputBuffer()`, `setTemplate()`, anonymous class names,
   `FileLinkFormatter` serialization and `generateUrlFormat()`.
 - The full page's documentation link uses the pinned http-kernel version

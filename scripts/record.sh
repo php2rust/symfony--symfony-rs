@@ -54,6 +54,7 @@
 #   scripts/record.sh asset-mapper-npm-constraints crates/asset-mapper/tests/data/npm_constraints.json (ImportMapVersionChecker::convertNpmConstraint())
 #   scripts/record.sh asset-mapper-version-problems crates/asset-mapper/tests/data/version_problems.json (importmap:require/update with ImportMapVersionChecker)
 #   scripts/record.sh asset-mapper-commands crates/asset-mapper/tests/data/commands.json (the commands' output)
+#   scripts/record.sh asset-mapper-import-map-install crates/asset-mapper/tests/data/import_map_install.json (needs upstream/)
 #   scripts/record.sh asset-mapper-dev-server crates/asset-mapper/tests/data/dev_server.json (AssetMapperDevServerSubscriber)
 #   scripts/record.sh asset-mapper-compile-debug crates/asset-mapper/tests/data/compile_debug.json (asset-map:compile, debug:asset-map)
 #   scripts/record.sh dom-xpath    crates/dom-xpath/tests/data/xpath.json (DOMXPath::evaluate() on loadHTML() documents)
@@ -88,6 +89,10 @@
 #   scripts/record.sh di-abstract-extension crates/dependency-injection/tests/data/abstract_extension.json
 #   scripts/record.sh di-kernel-bundle crates/dependency-injection/tests/data/kernel_bundle.json
 #   scripts/record.sh di-hash crates/dependency-injection/tests/data/hash.json
+#   scripts/record.sh monolog-server-log-command crates/monolog-bridge/tests/data/server_log_command.json (server:log on ServerLogHandler lines; monolog from the demo's vendor/)
+#   scripts/record.sh service-contracts-attributes crates/service-contracts/tests/data/attributes.json (Required and SubscribedService objects)
+#   scripts/record.sh di-service-subscriber-trait crates/dependency-injection/tests/data/service_subscriber_trait.json (the deprecated ServiceSubscriberTrait)
+#   scripts/record.sh di-attributes crates/dependency-injection/tests/data/attributes.json (the objects the DI attribute classes build)
 #   scripts/record.sh console-di crates/console-dependency-injection/tests/data/di_passes.json
 #   scripts/record.sh console-di-locators crates/console-dependency-injection/tests/data/argument_locators.json
 #   scripts/record.sh console-bundle crates/console-dependency-injection/tests/data/console_bundle.json
@@ -118,6 +123,16 @@
 #   scripts/record.sh framework-bundle-functional-kernel-redis crates/framework-bundle/tests/data/functional/CachePoolsRedis.json (CachePoolsTest's Redis configs; PHPREDIS_SRC, a Redis server)
 #   scripts/record.sh di-services-bundle crates/dependency-injection/tests/data/services_bundle.json
 #   scripts/record.sh http-kernel-bundle crates/http-kernel/tests/data/bundle.json
+#   scripts/record.sh framework-bundle-routing-files crates/framework-bundle/tests/data/routing_files.json (needs upstream/)
+#   scripts/record.sh runtime-console-application-runner crates/runtime/tests/data/console_application_runner.json (needs upstream/)
+#   scripts/record.sh twig-bundle-lint-command crates/twig-bundle/tests/data/lint_command.json (needs upstream/)
+#   scripts/record.sh framework-bundle-http-cache crates/framework-bundle/tests/data/http_cache.json (needs upstream/)
+#   scripts/record.sh debug-bundle-boot crates/debug-bundle/tests/data/boot.json (needs upstream/)
+#   scripts/record.sh debug-bundle-server-dump-placeholder crates/debug-bundle/tests/data/server_dump_placeholder.json (needs upstream/)
+#   scripts/record.sh error-handler-logs-view crates/error-handler/tests/data/logs_view.json (HtmlErrorRenderer logs tab; needs upstream/)
+#   scripts/record.sh doctrine-bridge-entity-factory crates/doctrine-bridge/tests/data/entity_factory.json (needs upstream/)
+#   scripts/record.sh security-http-login-link-notification crates/security-http/tests/data/login_link_notification.json (needs upstream/ and egulias/email-validator: EGULIAS_DIR)
+#   scripts/record.sh http-kernel-virtual-request-stack crates/http-kernel/tests/data/virtual_request_stack.json (needs upstream/)
 #   scripts/record.sh di-create-service crates/dependency-injection/tests/data/create_service.json
 #   scripts/record.sh config-cache crates/config/tests/data/cache.json (Filesystem calls included)
 #   scripts/record.sh translation-xliff crates/translation/tests/data/xliff.json
@@ -159,6 +174,7 @@
 #   scripts/record.sh mime-strip-tags crates/mime/tests/data/strip_tags.json (strip_tags())
 #   scripts/record.sh workflow-dumpers crates/workflow/tests/data/dumpers.json (needs upstream/; the assertions of the dumper tests)
 #   scripts/record.sh expression-language crates/expression-language/tests/data/php.json (needs upstream/)
+#   scripts/record.sh expression-language-serialized crates/expression-language/tests/data/serialized.json (needs upstream/; SerializedParsedExpression::getNodes())
 #   scripts/record.sh password-hasher crates/password-hasher/tests/data/php.json (needs upstream/; verifies tests/data/rust_hashes.json)
 #   scripts/record.sh http-foundation-releases oracle/out/{ip,header}_utils_<tag>.json (earlier releases, advisory checks)
 #   scripts/record.sh di-parameter-bag crates/dependency-injection/tests/data/parameter_bag.json (ParameterBag)
@@ -763,6 +779,16 @@ asset_mapper_commands() {
     python -c 'import json,sys; json.load(open(sys.argv[1]))' "$tmp"
     mv "$tmp" "$out"
     echo "AssetMapper command output written to $out"
+}
+
+asset_mapper_import_map_install() {
+    local out=crates/asset-mapper/tests/data/import_map_install.json tmp
+    mkdir -p oracle/out "$(dirname "$out")"
+    tmp=$(mktemp -p oracle/out)
+    oracle oracle/recorders/asset_mapper_import_map_install.php > "$tmp"
+    python -c 'import json,sys; json.load(open(sys.argv[1], encoding="utf-8"))' "$tmp"
+    mv "$tmp" "$out"
+    echo "importmap:install output written to $out"
 }
 
 asset_mapper_dev_server() {
@@ -1650,6 +1676,46 @@ di_kernel_bundle() {
     echo "Kernel bundle vectors written to $out"
 }
 
+monolog_server_log_command() {
+    local out=crates/monolog-bridge/tests/data/server_log_command.json tmp
+    mkdir -p oracle/out crates/monolog-bridge/tests/data
+    tmp=$(mktemp -p oracle/out)
+    oracle oracle/recorders/monolog_server_log_command.php > "$tmp"
+    python -c 'import json,sys; json.load(open(sys.argv[1], encoding="utf-8"))' "$tmp"
+    mv "$tmp" "$out"
+    echo "server:log outputs written to $out"
+}
+
+service_contracts_attributes() {
+    local out=crates/service-contracts/tests/data/attributes.json tmp
+    mkdir -p oracle/out crates/service-contracts/tests/data
+    tmp=$(mktemp -p oracle/out)
+    oracle oracle/recorders/service_contracts_attributes.php > "$tmp"
+    python -c 'import json,sys; json.load(open(sys.argv[1], encoding="utf-8"))' "$tmp"
+    mv "$tmp" "$out"
+    echo "service-contracts attribute objects written to $out"
+}
+
+di_service_subscriber_trait() {
+    local out=crates/dependency-injection/tests/data/service_subscriber_trait.json tmp
+    mkdir -p oracle/out crates/dependency-injection/tests/data
+    tmp=$(mktemp -p oracle/out)
+    oracle oracle/recorders/di_service_subscriber_trait.php > "$tmp"
+    python -c 'import json,sys; json.load(open(sys.argv[1], encoding="utf-8"))' "$tmp"
+    mv "$tmp" "$out"
+    echo "ServiceSubscriberTrait vectors written to $out"
+}
+
+di_attributes() {
+    local out=crates/dependency-injection/tests/data/attributes.json tmp
+    mkdir -p oracle/out crates/dependency-injection/tests/data
+    tmp=$(mktemp -p oracle/out)
+    oracle oracle/recorders/di_attributes.php > "$tmp"
+    python -c 'import json,sys; json.load(open(sys.argv[1], encoding="utf-8"))' "$tmp"
+    mv "$tmp" "$out"
+    echo "DI attribute objects written to $out"
+}
+
 di_hash() {
     local out=crates/dependency-injection/tests/data/hash.json tmp
     mkdir -p oracle/out crates/dependency-injection/tests/data
@@ -2037,6 +2103,106 @@ http_kernel_bundle() {
     echo "http-kernel bundle vectors written to $out"
 }
 
+framework_bundle_routing_files() {
+    local out=crates/framework-bundle/tests/data/routing_files.json tmp
+    mkdir -p oracle/out crates/framework-bundle/tests/data
+    tmp=$(mktemp -p oracle/out)
+    oracle oracle/recorders/framework_bundle_routing_files.php > "$tmp"
+    python -c 'import json,sys; json.load(open(sys.argv[1], encoding="utf-8"))' "$tmp"
+    mv "$tmp" "$out"
+    echo "FrameworkBundle routing file vectors written to $out"
+}
+
+runtime_console_application_runner() {
+    local out=crates/runtime/tests/data/console_application_runner.json tmp
+    mkdir -p oracle/out crates/runtime/tests/data
+    tmp=$(mktemp -p oracle/out)
+    oracle oracle/recorders/runtime_console_application_runner.php > "$tmp"
+    python -c 'import json,sys; json.load(open(sys.argv[1], encoding="utf-8"))' "$tmp"
+    mv "$tmp" "$out"
+    echo "ConsoleApplicationRunner vectors written to $out"
+}
+
+doctrine_bridge_entity_factory() {
+    local out=crates/doctrine-bridge/tests/data/entity_factory.json tmp
+    mkdir -p oracle/out crates/doctrine-bridge/tests/data
+    tmp=$(mktemp -p oracle/out)
+    oracle oracle/recorders/doctrine_bridge_entity_factory.php > "$tmp"
+    python -c 'import json,sys; json.load(open(sys.argv[1], encoding="utf-8"))' "$tmp"
+    mv "$tmp" "$out"
+    echo "EntityFactory vectors written to $out"
+}
+
+security_http_login_link_notification() {
+    local out=crates/security-http/tests/data/login_link_notification.json tmp
+    mkdir -p oracle/out crates/security-http/tests/data
+    tmp=$(mktemp -p oracle/out)
+    oracle oracle/recorders/security_http_login_link_notification.php > "$tmp"
+    python -c 'import json,sys; json.load(open(sys.argv[1], encoding="utf-8"))' "$tmp"
+    mv "$tmp" "$out"
+    echo "LoginLinkNotification vectors written to $out"
+}
+
+error_handler_logs_view() {
+    local out=crates/error-handler/tests/data/logs_view.json tmp
+    mkdir -p oracle/out crates/error-handler/tests/data
+    tmp=$(mktemp -p oracle/out)
+    oracle oracle/recorders/error_handler_logs_view.php > "$tmp"
+    python -c 'import json,sys; json.load(open(sys.argv[1], encoding="utf-8"))' "$tmp"
+    mv "$tmp" "$out"
+    echo "HtmlErrorRenderer logs tab vectors written to $out"
+}
+
+framework_bundle_http_cache() {
+    local out=crates/framework-bundle/tests/data/http_cache.json tmp
+    mkdir -p oracle/out crates/framework-bundle/tests/data
+    tmp=$(mktemp -p oracle/out)
+    oracle oracle/recorders/framework_bundle_http_cache.php > "$tmp"
+    python -c 'import json,sys; json.load(open(sys.argv[1], encoding="utf-8"))' "$tmp"
+    mv "$tmp" "$out"
+    echo "FrameworkBundle HttpCache vectors written to $out"
+}
+
+debug_bundle_boot() {
+    local out=crates/debug-bundle/tests/data/boot.json tmp
+    mkdir -p oracle/out crates/debug-bundle/tests/data
+    tmp=$(mktemp -p oracle/out)
+    oracle oracle/recorders/debug_bundle_boot.php > "$tmp"
+    python -c 'import json,sys; json.load(open(sys.argv[1], encoding="utf-8"))' "$tmp"
+    mv "$tmp" "$out"
+    echo "DebugBundle boot vectors written to $out"
+}
+
+debug_bundle_server_dump_placeholder() {
+    local out=crates/debug-bundle/tests/data/server_dump_placeholder.json tmp
+    mkdir -p oracle/out crates/debug-bundle/tests/data
+    tmp=$(mktemp -p oracle/out)
+    oracle oracle/recorders/debug_bundle_server_dump_placeholder.php > "$tmp"
+    python -c 'import json,sys; json.load(open(sys.argv[1], encoding="utf-8"))' "$tmp"
+    mv "$tmp" "$out"
+    echo "DebugBundle ServerDumpPlaceholderCommand vectors written to $out"
+}
+
+twig_bundle_lint_command() {
+    local out=crates/twig-bundle/tests/data/lint_command.json tmp
+    mkdir -p oracle/out crates/twig-bundle/tests/data
+    tmp=$(mktemp -p oracle/out)
+    oracle oracle/recorders/twig_bundle_lint_command.php > "$tmp"
+    python -c 'import json,sys; json.load(open(sys.argv[1], encoding="utf-8"))' "$tmp"
+    mv "$tmp" "$out"
+    echo "TwigBundle LintCommand vectors written to $out"
+}
+
+http_kernel_virtual_request_stack() {
+    local out=crates/http-kernel/tests/data/virtual_request_stack.json tmp
+    mkdir -p oracle/out crates/http-kernel/tests/data
+    tmp=$(mktemp -p oracle/out)
+    oracle oracle/recorders/http_kernel_virtual_request_stack.php > "$tmp"
+    python -c 'import json,sys; json.load(open(sys.argv[1], encoding="utf-8"))' "$tmp"
+    mv "$tmp" "$out"
+    echo "VirtualRequestStack vectors written to $out"
+}
+
 di_create_service() {
     local out=crates/dependency-injection/tests/data/create_service.json tmp
     mkdir -p oracle/out crates/dependency-injection/tests/data
@@ -2206,6 +2372,16 @@ cache_php_files_adapter() {
     echo "PhpFilesAdapter vectors written to $out"
 }
 
+expression_language_serialized() {
+    local out=crates/expression-language/tests/data/serialized.json tmp
+    mkdir -p oracle/out "$(dirname "$out")"
+    tmp=$(mktemp -p oracle/out)
+    oracle oracle/recorders/expression_language_serialized.php > "$tmp"
+    python -c 'import json,sys; json.load(open(sys.argv[1]))' "$tmp"
+    mv "$tmp" "$out"
+    echo "SerializedParsedExpression vectors written to $out"
+}
+
 expression_language() {
     local out=crates/expression-language/tests/data/php.json tmp
     mkdir -p oracle/out "$(dirname "$out")"
@@ -2274,6 +2450,7 @@ case "${1:-}" in
     asset-mapper-npm-constraints) asset_mapper_npm_constraints ;;
     asset-mapper-version-problems) asset_mapper_version_problems ;;
     asset-mapper-commands) asset_mapper_commands ;;
+    asset-mapper-import-map-install) asset_mapper_import_map_install ;;
     asset-mapper-dev-server) asset_mapper_dev_server ;;
     asset-mapper-compile-debug) asset_mapper_compile_debug ;;
     dom-xpath) dom_xpath ;;
@@ -2335,8 +2512,22 @@ case "${1:-}" in
     security-bundle-functional-kernel) security_bundle_functional_kernel ;;
     twig-bridge-handler) twig_bridge_handler ;;
     twig-bridge-translation) twig_bridge_translation ;;
+    monolog-server-log-command) monolog_server_log_command ;;
+    service-contracts-attributes) service_contracts_attributes ;;
+    di-service-subscriber-trait) di_service_subscriber_trait ;;
+    di-attributes) di_attributes ;;
     di-hash) di_hash ;;
     http-kernel-bundle) http_kernel_bundle ;;
+    http-kernel-virtual-request-stack) http_kernel_virtual_request_stack ;;
+    framework-bundle-routing-files) framework_bundle_routing_files ;;
+    runtime-console-application-runner) runtime_console_application_runner ;;
+    twig-bundle-lint-command) twig_bundle_lint_command ;;
+    debug-bundle-boot) debug_bundle_boot ;;
+    framework-bundle-http-cache) framework_bundle_http_cache ;;
+    debug-bundle-server-dump-placeholder) debug_bundle_server_dump_placeholder ;;
+    error-handler-logs-view) error_handler_logs_view ;;
+    doctrine-bridge-entity-factory) doctrine_bridge_entity_factory ;;
+    security-http-login-link-notification) security_http_login_link_notification ;;
     di-create-service) di_create_service ;;
     translation-xliff) translation_xliff ;;
     translation-xliff-lint) translation_xliff_lint ;;
@@ -2377,6 +2568,7 @@ case "${1:-}" in
     mime-strip-tags) mime_strip_tags ;;
     workflow-dumpers) workflow_dumpers ;;
     expression-language) expression_language ;;
+    expression-language-serialized) expression_language_serialized ;;
     password-hasher) password_hasher ;;
     http-foundation-releases) http_foundation_releases ;;
     di-parameter-bag) di_parameter_bag ;;
@@ -2393,6 +2585,6 @@ case "${1:-}" in
     twig-trial) twig_trial ;;
     icu-transliterator) icu_transliterator ;;
     emoji) emoji ;;
-    all) routing; routing_route; routing_request_context; routing_url_generator; routing_url_matcher; routing_compiled_url_generator; multipart; request_vars; event_dispatcher; stopwatch; clock; intl_data; intl; yaml; dotenv; config; string; console; css_selector; options_resolver; finder; http_foundation; http_foundation_files; http_foundation_request; http_foundation_response; http_foundation_streamed_response; http_foundation_event_stream; http_foundation_streamed_json; http_foundation_binary_file; http_foundation_request_matchers; http_foundation_session; http_foundation_session_handlers; http_foundation_native_session; http_foundation_request_session; http_foundation_json_redirect; http_kernel_lifecycle; http_kernel_router_listener; http_kernel_welcome; http_kernel_argument_resolver; http_kernel_controller_resolver; http_kernel_container_controller_resolver; http_kernel_response_listener; runtime_fpm; routing_from_request; mime_fileinfo; password_hasher; expression_language; translation_xliff; translation_qt; config_cache; di_parameter_bag; di_env_var_processor; di_dumpers; di_yaml_windows_file; di_abstract_extension; di_kernel_bundle; http_kernel_bundle; di_create_service ;;
-    *) echo "usage: scripts/record.sh intl-data|intl|routing|routing-route|routing-request-context|routing-from-request|routing-url-generator|routing-url-matcher|routing-compiled-url-generator|routing-compiled-url-matcher|multipart|request-vars|second-app-w1|converter-fixture|di-trial|event-dispatcher|stopwatch|http-client-test-server|http-client-native-wrapper|http-client-user-stream|http-client-plain-fopen|http-client-filter-ip|clock|cache|yaml|yaml-unreadable|dotenv|config|config-xml-utils|config-loaders|config-definition-loader|string|console|console-pcntl|css-selector|options-resolver|finder|http-foundation|http-foundation-files|http-foundation-request|http-foundation-response|http-foundation-streamed-response|http-foundation-event-stream|http-foundation-streamed-json|http-foundation-binary-file|http-foundation-request-matchers|http-foundation-session|http-foundation-session-handlers|http-foundation-native-session|http-foundation-request-session|http-foundation-json-redirect|http-kernel-lifecycle|http-kernel-router-listener|http-kernel-welcome|http-kernel-argument-resolver|http-kernel-controller-resolver|http-kernel-container-controller-resolver|http-kernel-response-listener|mime-fileinfo|mime-quoted-printable|mime-phrase|mime-serialize|mime-strip-tags|password-hasher|expression-language|http-foundation-releases|translation-xliff|translation-qt|config-cache|twig-trial|di-parameter-bag|di-env-var-processor|di-dumpers|di-abstract-extension|di-kernel-bundle|http-kernel-bundle|di-create-service|di-yaml-windows-file|emoji|all" >&2; exit 2 ;;
+    all) routing; routing_route; routing_request_context; routing_url_generator; routing_url_matcher; routing_compiled_url_generator; multipart; request_vars; event_dispatcher; stopwatch; clock; intl_data; intl; yaml; dotenv; config; string; console; css_selector; options_resolver; finder; http_foundation; http_foundation_files; http_foundation_request; http_foundation_response; http_foundation_streamed_response; http_foundation_event_stream; http_foundation_streamed_json; http_foundation_binary_file; http_foundation_request_matchers; http_foundation_session; http_foundation_session_handlers; http_foundation_native_session; http_foundation_request_session; http_foundation_json_redirect; http_kernel_lifecycle; http_kernel_router_listener; http_kernel_welcome; http_kernel_argument_resolver; http_kernel_controller_resolver; http_kernel_container_controller_resolver; http_kernel_response_listener; runtime_fpm; routing_from_request; mime_fileinfo; password_hasher; expression_language; expression_language_serialized; translation_xliff; translation_qt; config_cache; di_parameter_bag; di_env_var_processor; di_dumpers; di_yaml_windows_file; di_abstract_extension; di_kernel_bundle; http_kernel_bundle; http_kernel_virtual_request_stack; framework_bundle_routing_files; runtime_console_application_runner; twig_bundle_lint_command; debug_bundle_server_dump_placeholder; debug_bundle_boot; asset_mapper_import_map_install; framework_bundle_http_cache; error_handler_logs_view; security_http_login_link_notification; doctrine_bridge_entity_factory; di_create_service ;;
+    *) echo "usage: scripts/record.sh intl-data|intl|routing|routing-route|routing-request-context|routing-from-request|routing-url-generator|routing-url-matcher|routing-compiled-url-generator|routing-compiled-url-matcher|multipart|request-vars|second-app-w1|converter-fixture|di-trial|event-dispatcher|stopwatch|http-client-test-server|http-client-native-wrapper|http-client-user-stream|http-client-plain-fopen|http-client-filter-ip|clock|cache|yaml|yaml-unreadable|dotenv|config|config-xml-utils|config-loaders|config-definition-loader|string|console|console-pcntl|css-selector|options-resolver|finder|http-foundation|http-foundation-files|http-foundation-request|http-foundation-response|http-foundation-streamed-response|http-foundation-event-stream|http-foundation-streamed-json|http-foundation-binary-file|http-foundation-request-matchers|http-foundation-session|http-foundation-session-handlers|http-foundation-native-session|http-foundation-request-session|http-foundation-json-redirect|http-kernel-lifecycle|http-kernel-router-listener|http-kernel-welcome|http-kernel-argument-resolver|http-kernel-controller-resolver|http-kernel-container-controller-resolver|http-kernel-response-listener|mime-fileinfo|mime-quoted-printable|mime-phrase|mime-serialize|mime-strip-tags|password-hasher|expression-language|expression-language-serialized|http-foundation-releases|translation-xliff|translation-qt|config-cache|twig-trial|di-parameter-bag|di-env-var-processor|di-dumpers|di-abstract-extension|di-kernel-bundle|http-kernel-bundle|http-kernel-virtual-request-stack|framework-bundle-routing-files|runtime-console-application-runner|twig-bundle-lint-command|debug-bundle-server-dump-placeholder|debug-bundle-boot|asset-mapper-import-map-install|framework-bundle-http-cache|error-handler-logs-view|security-http-login-link-notification|doctrine-bridge-entity-factory|http-kernel-virtual-request-stack|di-create-service|di-yaml-windows-file|emoji|all" >&2; exit 2 ;;
 esac

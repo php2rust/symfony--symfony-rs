@@ -21,6 +21,9 @@ symfony-deprecation-contracts = { workspace = true }
 symfony-config = { path = "../config" }
 # realpath(), is_file() and file_exists() for the kernel.
 symfony-finder = { path = "../finder" }
+# The contract interfaces' names and the Required and SubscribedService
+# attributes.
+symfony-service-contracts = { path = "../service-contracts" }
 # PSR-11 for ServiceLocator, ContainerBag and ReverseContainer.
 psr-container = { workspace = true }
 # A PSR-3 logger as a PHP value (logger_object.rs).

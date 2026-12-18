@@ -1,0 +1,25 @@
+[package]
+name = "symfony-service-contracts"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+description = "Port of symfony/service-contracts: ResetInterface, the service subscriber and provider interfaces, ContainerProviderInterface and the Required and SubscribedService attributes"
+autotests = false
+
+[[test]]
+name = "integration"
+path = "tests/main.rs"
+
+[dependencies]
+php-value = { workspace = true }
+psr-container = { workspace = true }
+
+[dev-dependencies]
+# Data-provider tests (`#[case]`).
+rstest = "0.26.1"
+# Reading tests/data/attributes.json.
+serde_json = "1.0.154"
+
+[lints]
+workspace = true

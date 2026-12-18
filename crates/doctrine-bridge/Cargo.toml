@@ -29,6 +29,9 @@ messenger = ["dep:symfony-messenger", "dep:symfony-error-handler", "dep:psr-log"
 # The entity user provider (Security/User/), on symfony-security-core, and
 # the remember-me schema listener's configurator, on symfony-security-http.
 security = ["dep:symfony-security-core", "symfony-security-core/cache", "dep:symfony-config", "dep:symfony-security-http"]
+# The `entity` user provider factory (DependencyInjection/Security/), on
+# symfony-security-bundle.
+security-bundle = ["security", "dep:symfony-security-bundle"]
 
 [dependencies]
 php-value = { workspace = true, features = ["vectors"] }
@@ -57,6 +60,7 @@ symfony-property-access = { path = "../property-access" }
 symfony-property-info = { path = "../property-info" }
 symfony-security-core = { path = "../security-core", optional = true }
 symfony-security-http = { path = "../security-http", optional = true }
+symfony-security-bundle = { path = "../security-bundle", optional = true }
 symfony-stopwatch = { path = "../stopwatch" }
 symfony-type-info = { path = "../type-info" }
 symfony-uid = { path = "../uid" }
@@ -68,7 +72,7 @@ symfony-var-dumper = { path = "../var-dumper" }
 php2rust-doctrine-dbal = { workspace = true, features = ["pdo_pgsql"] }
 rstest = "0.26.1"
 symfony-console = { workspace = true }
-symfony-doctrine-bridge = { path = ".", features = ["console", "messenger", "security"] }
+symfony-doctrine-bridge = { path = ".", features = ["console", "messenger", "security", "security-bundle"] }
 symfony-security-core = { path = "../security-core" }
 symfony-expression-language = { path = "../expression-language" }
 # DoctrineLoaderTest::testFieldMappingsConfiguration: addXmlMappings().

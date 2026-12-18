@@ -49,6 +49,7 @@ mod property_info;
 mod rate_limiter;
 mod remote_event;
 mod request;
+pub mod routes;
 mod routing;
 mod scheduler;
 mod secrets;
@@ -182,6 +183,7 @@ pub fn embed_files() {
     for name in ["messenger.php", "validator.php"] {
         symfony_finder::embedded::embed(&format!("{CONFIG_DIR}/{name}"), b"");
     }
+    routes::install();
 }
 
 /// The service files, embedded, with their Rust ports: each file's URL

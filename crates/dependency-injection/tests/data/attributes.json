@@ -1,0 +1,152 @@
+[
+    {
+        "name": "as_alias_default",
+        "class": "Symfony\\Component\\DependencyInjection\\Attribute\\AsAlias",
+        "arguments": "a:0:{}",
+        "instance": "O:55:\"Symfony\\Component\\DependencyInjection\\Attribute\\AsAlias\":4:{s:4:\"when\";a:0:{}s:2:\"id\";N;s:6:\"public\";b:0;s:6:\"target\";N;}"
+    },
+    {
+        "name": "as_alias_id",
+        "class": "Symfony\\Component\\DependencyInjection\\Attribute\\AsAlias",
+        "arguments": "a:1:{i:0;s:10:\"app.mailer\";}",
+        "instance": "O:55:\"Symfony\\Component\\DependencyInjection\\Attribute\\AsAlias\":4:{s:4:\"when\";a:0:{}s:2:\"id\";s:10:\"app.mailer\";s:6:\"public\";b:0;s:6:\"target\";N;}"
+    },
+    {
+        "name": "as_alias_all_named",
+        "class": "Symfony\\Component\\DependencyInjection\\Attribute\\AsAlias",
+        "arguments": "a:4:{s:2:\"id\";s:10:\"app.mailer\";s:6:\"public\";b:1;s:4:\"when\";a:2:{i:0;s:3:\"dev\";i:1;s:4:\"test\";}s:6:\"target\";s:6:\"mailer\";}",
+        "instance": "O:55:\"Symfony\\Component\\DependencyInjection\\Attribute\\AsAlias\":4:{s:4:\"when\";a:2:{i:0;s:3:\"dev\";i:1;s:4:\"test\";}s:2:\"id\";s:10:\"app.mailer\";s:6:\"public\";b:1;s:6:\"target\";s:6:\"mailer\";}"
+    },
+    {
+        "name": "as_alias_when_string",
+        "class": "Symfony\\Component\\DependencyInjection\\Attribute\\AsAlias",
+        "arguments": "a:1:{s:4:\"when\";s:4:\"prod\";}",
+        "instance": "O:55:\"Symfony\\Component\\DependencyInjection\\Attribute\\AsAlias\":4:{s:4:\"when\";a:1:{i:0;s:4:\"prod\";}s:2:\"id\";N;s:6:\"public\";b:0;s:6:\"target\";N;}"
+    },
+    {
+        "name": "as_alias_positional",
+        "class": "Symfony\\Component\\DependencyInjection\\Attribute\\AsAlias",
+        "arguments": "a:4:{i:0;s:3:\"Foo\";i:1;b:0;i:2;a:1:{i:0;s:3:\"dev\";}i:3;s:3:\"bar\";}",
+        "instance": "O:55:\"Symfony\\Component\\DependencyInjection\\Attribute\\AsAlias\":4:{s:4:\"when\";a:1:{i:0;s:3:\"dev\";}s:2:\"id\";s:3:\"Foo\";s:6:\"public\";b:0;s:6:\"target\";s:3:\"bar\";}"
+    },
+    {
+        "name": "as_decorator",
+        "class": "Symfony\\Component\\DependencyInjection\\Attribute\\AsDecorator",
+        "arguments": "a:1:{i:0;s:6:\"mailer\";}",
+        "instance": "O:59:\"Symfony\\Component\\DependencyInjection\\Attribute\\AsDecorator\":3:{s:9:\"decorates\";s:6:\"mailer\";s:8:\"priority\";i:0;s:9:\"onInvalid\";i:1;}"
+    },
+    {
+        "name": "as_decorator_named",
+        "class": "Symfony\\Component\\DependencyInjection\\Attribute\\AsDecorator",
+        "arguments": "a:3:{s:9:\"decorates\";s:6:\"mailer\";s:8:\"priority\";i:5;s:9:\"onInvalid\";i:3;}",
+        "instance": "O:59:\"Symfony\\Component\\DependencyInjection\\Attribute\\AsDecorator\":3:{s:9:\"decorates\";s:6:\"mailer\";s:8:\"priority\";i:5;s:9:\"onInvalid\";i:3;}"
+    },
+    {
+        "name": "as_tag_decorator",
+        "class": "Symfony\\Component\\DependencyInjection\\Attribute\\AsTagDecorator",
+        "arguments": "a:1:{i:0;s:23:\"kernel.event_subscriber\";}",
+        "instance": "O:62:\"Symfony\\Component\\DependencyInjection\\Attribute\\AsTagDecorator\":3:{s:3:\"tag\";s:23:\"kernel.event_subscriber\";s:8:\"priority\";i:0;s:9:\"onInvalid\";i:1;}"
+    },
+    {
+        "name": "as_tag_decorator_named",
+        "class": "Symfony\\Component\\DependencyInjection\\Attribute\\AsTagDecorator",
+        "arguments": "a:3:{s:3:\"tag\";s:11:\"app.handler\";s:8:\"priority\";i:-2;s:9:\"onInvalid\";i:0;}",
+        "instance": "O:62:\"Symfony\\Component\\DependencyInjection\\Attribute\\AsTagDecorator\":3:{s:3:\"tag\";s:11:\"app.handler\";s:8:\"priority\";i:-2;s:9:\"onInvalid\";i:0;}"
+    },
+    {
+        "name": "as_tagged_item_default",
+        "class": "Symfony\\Component\\DependencyInjection\\Attribute\\AsTaggedItem",
+        "arguments": "a:0:{}",
+        "instance": "O:60:\"Symfony\\Component\\DependencyInjection\\Attribute\\AsTaggedItem\":2:{s:5:\"index\";N;s:8:\"priority\";N;}"
+    },
+    {
+        "name": "as_tagged_item",
+        "class": "Symfony\\Component\\DependencyInjection\\Attribute\\AsTaggedItem",
+        "arguments": "a:2:{i:0;s:3:\"foo\";i:1;i:10;}",
+        "instance": "O:60:\"Symfony\\Component\\DependencyInjection\\Attribute\\AsTaggedItem\":2:{s:5:\"index\";s:3:\"foo\";s:8:\"priority\";i:10;}"
+    },
+    {
+        "name": "as_tagged_item_named",
+        "class": "Symfony\\Component\\DependencyInjection\\Attribute\\AsTaggedItem",
+        "arguments": "a:1:{s:8:\"priority\";i:3;}",
+        "instance": "O:60:\"Symfony\\Component\\DependencyInjection\\Attribute\\AsTaggedItem\":2:{s:5:\"index\";N;s:8:\"priority\";i:3;}"
+    },
+    {
+        "name": "autoconfigure_default",
+        "class": "Symfony\\Component\\DependencyInjection\\Attribute\\Autoconfigure",
+        "arguments": "a:0:{}",
+        "instance": "O:61:\"Symfony\\Component\\DependencyInjection\\Attribute\\Autoconfigure\":11:{s:4:\"tags\";N;s:5:\"calls\";N;s:4:\"bind\";N;s:4:\"lazy\";N;s:6:\"public\";N;s:6:\"shared\";N;s:8:\"autowire\";N;s:10:\"properties\";N;s:12:\"configurator\";N;s:11:\"constructor\";N;s:12:\"resourceTags\";N;}"
+    },
+    {
+        "name": "autoconfigure_named",
+        "class": "Symfony\\Component\\DependencyInjection\\Attribute\\Autoconfigure",
+        "arguments": "a:4:{s:4:\"tags\";a:2:{i:0;s:7:\"app.tag\";i:1;a:1:{s:5:\"other\";a:1:{s:1:\"a\";i:1;}}}s:4:\"lazy\";b:1;s:6:\"public\";b:0;s:11:\"constructor\";s:6:\"create\";}",
+        "instance": "O:61:\"Symfony\\Component\\DependencyInjection\\Attribute\\Autoconfigure\":11:{s:4:\"tags\";a:2:{i:0;s:7:\"app.tag\";i:1;a:1:{s:5:\"other\";a:1:{s:1:\"a\";i:1;}}}s:5:\"calls\";N;s:4:\"bind\";N;s:4:\"lazy\";b:1;s:6:\"public\";b:0;s:6:\"shared\";N;s:8:\"autowire\";N;s:10:\"properties\";N;s:12:\"configurator\";N;s:11:\"constructor\";s:6:\"create\";s:12:\"resourceTags\";N;}"
+    },
+    {
+        "name": "autoconfigure_positional",
+        "class": "Symfony\\Component\\DependencyInjection\\Attribute\\Autoconfigure",
+        "arguments": "a:11:{i:0;N;i:1;a:1:{i:0;a:1:{s:6:\"setFoo\";a:1:{i:0;s:1:\"x\";}}}i:2;a:1:{s:4:\"$bar\";s:3:\"baz\";}i:3;s:10:\"Some\\Iface\";i:4;b:1;i:5;b:0;i:6;b:1;i:7;a:1:{s:1:\"p\";i:1;}i:8;a:2:{i:0;s:8:\"@factory\";i:1;s:9:\"configure\";}i:9;N;i:10;a:1:{i:0;a:1:{s:3:\"res\";a:0:{}}}}",
+        "instance": "O:61:\"Symfony\\Component\\DependencyInjection\\Attribute\\Autoconfigure\":11:{s:4:\"tags\";N;s:5:\"calls\";a:1:{i:0;a:1:{s:6:\"setFoo\";a:1:{i:0;s:1:\"x\";}}}s:4:\"bind\";a:1:{s:4:\"$bar\";s:3:\"baz\";}s:4:\"lazy\";s:10:\"Some\\Iface\";s:6:\"public\";b:1;s:6:\"shared\";b:0;s:8:\"autowire\";b:1;s:10:\"properties\";a:1:{s:1:\"p\";i:1;}s:12:\"configurator\";a:2:{i:0;s:8:\"@factory\";i:1;s:9:\"configure\";}s:11:\"constructor\";N;s:12:\"resourceTags\";a:1:{i:0;a:1:{s:3:\"res\";a:0:{}}}}"
+    },
+    {
+        "name": "autoconfigure_tag_default",
+        "class": "Symfony\\Component\\DependencyInjection\\Attribute\\AutoconfigureTag",
+        "arguments": "a:0:{}",
+        "instance": "O:64:\"Symfony\\Component\\DependencyInjection\\Attribute\\AutoconfigureTag\":11:{s:4:\"tags\";a:1:{i:0;a:1:{i:0;a:0:{}}}s:5:\"calls\";N;s:4:\"bind\";N;s:4:\"lazy\";N;s:6:\"public\";N;s:6:\"shared\";N;s:8:\"autowire\";N;s:10:\"properties\";N;s:12:\"configurator\";N;s:11:\"constructor\";N;s:12:\"resourceTags\";N;}"
+    },
+    {
+        "name": "autoconfigure_tag",
+        "class": "Symfony\\Component\\DependencyInjection\\Attribute\\AutoconfigureTag",
+        "arguments": "a:2:{i:0;s:11:\"app.handler\";i:1;a:1:{s:8:\"priority\";i:4;}}",
+        "instance": "O:64:\"Symfony\\Component\\DependencyInjection\\Attribute\\AutoconfigureTag\":11:{s:4:\"tags\";a:1:{i:0;a:1:{s:11:\"app.handler\";a:1:{s:8:\"priority\";i:4;}}}s:5:\"calls\";N;s:4:\"bind\";N;s:4:\"lazy\";N;s:6:\"public\";N;s:6:\"shared\";N;s:8:\"autowire\";N;s:10:\"properties\";N;s:12:\"configurator\";N;s:11:\"constructor\";N;s:12:\"resourceTags\";N;}"
+    },
+    {
+        "name": "autoconfigure_tag_named",
+        "class": "Symfony\\Component\\DependencyInjection\\Attribute\\AutoconfigureTag",
+        "arguments": "a:1:{s:10:\"attributes\";a:1:{s:1:\"x\";s:1:\"y\";}}",
+        "instance": "O:64:\"Symfony\\Component\\DependencyInjection\\Attribute\\AutoconfigureTag\":11:{s:4:\"tags\";a:1:{i:0;a:1:{i:0;a:1:{s:1:\"x\";s:1:\"y\";}}}s:5:\"calls\";N;s:4:\"bind\";N;s:4:\"lazy\";N;s:6:\"public\";N;s:6:\"shared\";N;s:8:\"autowire\";N;s:10:\"properties\";N;s:12:\"configurator\";N;s:11:\"constructor\";N;s:12:\"resourceTags\";N;}"
+    },
+    {
+        "name": "autoconfigure_resource_tag_default",
+        "class": "Symfony\\Component\\DependencyInjection\\Attribute\\AutoconfigureResourceTag",
+        "arguments": "a:0:{}",
+        "instance": "O:72:\"Symfony\\Component\\DependencyInjection\\Attribute\\AutoconfigureResourceTag\":11:{s:4:\"tags\";N;s:5:\"calls\";N;s:4:\"bind\";N;s:4:\"lazy\";N;s:6:\"public\";N;s:6:\"shared\";N;s:8:\"autowire\";N;s:10:\"properties\";N;s:12:\"configurator\";N;s:11:\"constructor\";N;s:12:\"resourceTags\";a:1:{i:0;a:1:{i:0;a:0:{}}}}"
+    },
+    {
+        "name": "autoconfigure_resource_tag",
+        "class": "Symfony\\Component\\DependencyInjection\\Attribute\\AutoconfigureResourceTag",
+        "arguments": "a:2:{i:0;s:12:\"app.resource\";i:1;a:1:{s:1:\"a\";b:1;}}",
+        "instance": "O:72:\"Symfony\\Component\\DependencyInjection\\Attribute\\AutoconfigureResourceTag\":11:{s:4:\"tags\";N;s:5:\"calls\";N;s:4:\"bind\";N;s:4:\"lazy\";N;s:6:\"public\";N;s:6:\"shared\";N;s:8:\"autowire\";N;s:10:\"properties\";N;s:12:\"configurator\";N;s:11:\"constructor\";N;s:12:\"resourceTags\";a:1:{i:0;a:1:{s:12:\"app.resource\";a:1:{s:1:\"a\";b:1;}}}}"
+    },
+    {
+        "name": "exclude",
+        "class": "Symfony\\Component\\DependencyInjection\\Attribute\\Exclude",
+        "arguments": "a:0:{}",
+        "instance": "O:55:\"Symfony\\Component\\DependencyInjection\\Attribute\\Exclude\":0:{}"
+    },
+    {
+        "name": "when",
+        "class": "Symfony\\Component\\DependencyInjection\\Attribute\\When",
+        "arguments": "a:1:{i:0;s:3:\"dev\";}",
+        "instance": "O:52:\"Symfony\\Component\\DependencyInjection\\Attribute\\When\":1:{s:3:\"env\";s:3:\"dev\";}"
+    },
+    {
+        "name": "when_named",
+        "class": "Symfony\\Component\\DependencyInjection\\Attribute\\When",
+        "arguments": "a:1:{s:3:\"env\";s:4:\"test\";}",
+        "instance": "O:52:\"Symfony\\Component\\DependencyInjection\\Attribute\\When\":1:{s:3:\"env\";s:4:\"test\";}"
+    },
+    {
+        "name": "when_not",
+        "class": "Symfony\\Component\\DependencyInjection\\Attribute\\WhenNot",
+        "arguments": "a:1:{i:0;s:4:\"prod\";}",
+        "instance": "O:55:\"Symfony\\Component\\DependencyInjection\\Attribute\\WhenNot\":1:{s:3:\"env\";s:4:\"prod\";}"
+    },
+    {
+        "name": "when_not_named",
+        "class": "Symfony\\Component\\DependencyInjection\\Attribute\\WhenNot",
+        "arguments": "a:1:{s:3:\"env\";s:3:\"dev\";}",
+        "instance": "O:55:\"Symfony\\Component\\DependencyInjection\\Attribute\\WhenNot\":1:{s:3:\"env\";s:3:\"dev\";}"
+    }
+]

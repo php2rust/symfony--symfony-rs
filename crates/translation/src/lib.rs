@@ -20,6 +20,7 @@ pub mod dumper;
 pub mod exception;
 pub mod extractor;
 pub mod formatter;
+pub mod functions;
 pub mod identity_translator;
 pub mod loader;
 pub mod locale_fallback_provider;

@@ -31,7 +31,7 @@ pub const CLASS: &str = "Symfony\\Bundle\\DebugBundle\\DependencyInjection\\Debu
 
 /// `ServerDumpPlaceholderCommand::class`.
 pub const SERVER_DUMP_PLACEHOLDER_COMMAND: &str =
-    "Symfony\\Bundle\\DebugBundle\\Command\\ServerDumpPlaceholderCommand";
+    crate::command::server_dump_placeholder_command::CLASS;
 
 /// `ReflectionCaster::class`.
 const REFLECTION_CASTER: &str = "Symfony\\Component\\VarDumper\\Caster\\ReflectionCaster";

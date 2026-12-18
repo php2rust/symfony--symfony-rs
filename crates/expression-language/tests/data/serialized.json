@@ -1,0 +1,274 @@
+{
+    "php": "8.4.5",
+    "cases": [
+        [
+            "25",
+            [],
+            "Tzo1NDoiU3ltZm9ueVxDb21wb25lbnRcRXhwcmVzc2lvbkxhbmd1YWdlXE5vZGVcQ29uc3RhbnROb2RlIjo0OntzOjU6Im5vZGVzIjthOjA6e31zOjEwOiJhdHRyaWJ1dGVzIjthOjE6e3M6NToidmFsdWUiO2k6MjU7fXM6Njg6IgBTeW1mb255XENvbXBvbmVudFxFeHByZXNzaW9uTGFuZ3VhZ2VcTm9kZVxDb25zdGFudE5vZGUAaXNJZGVudGlmaWVyIjtiOjA7czoxMDoiaXNOdWxsU2FmZSI7YjowO30=",
+            "ConstantNode(value: 25)",
+            "25"
+        ],
+        [
+            "\"text\"",
+            [],
+            "Tzo1NDoiU3ltZm9ueVxDb21wb25lbnRcRXhwcmVzc2lvbkxhbmd1YWdlXE5vZGVcQ29uc3RhbnROb2RlIjo0OntzOjU6Im5vZGVzIjthOjA6e31zOjEwOiJhdHRyaWJ1dGVzIjthOjE6e3M6NToidmFsdWUiO3M6NDoidGV4dCI7fXM6Njg6IgBTeW1mb255XENvbXBvbmVudFxFeHByZXNzaW9uTGFuZ3VhZ2VcTm9kZVxDb25zdGFudE5vZGUAaXNJZGVudGlmaWVyIjtiOjA7czoxMDoiaXNOdWxsU2FmZSI7YjowO30=",
+            "ConstantNode(value: 'text')",
+            "\"text\""
+        ],
+        [
+            "null",
+            [],
+            "Tzo1NDoiU3ltZm9ueVxDb21wb25lbnRcRXhwcmVzc2lvbkxhbmd1YWdlXE5vZGVcQ29uc3RhbnROb2RlIjo0OntzOjU6Im5vZGVzIjthOjA6e31zOjEwOiJhdHRyaWJ1dGVzIjthOjE6e3M6NToidmFsdWUiO047fXM6Njg6IgBTeW1mb255XENvbXBvbmVudFxFeHByZXNzaW9uTGFuZ3VhZ2VcTm9kZVxDb25zdGFudE5vZGUAaXNJZGVudGlmaWVyIjtiOjA7czoxMDoiaXNOdWxsU2FmZSI7YjowO30=",
+            "ConstantNode(value: NULL)",
+            "null"
+        ],
+        [
+            "true",
+            [],
+            "Tzo1NDoiU3ltZm9ueVxDb21wb25lbnRcRXhwcmVzc2lvbkxhbmd1YWdlXE5vZGVcQ29uc3RhbnROb2RlIjo0OntzOjU6Im5vZGVzIjthOjA6e31zOjEwOiJhdHRyaWJ1dGVzIjthOjE6e3M6NToidmFsdWUiO2I6MTt9czo2ODoiAFN5bWZvbnlcQ29tcG9uZW50XEV4cHJlc3Npb25MYW5ndWFnZVxOb2RlXENvbnN0YW50Tm9kZQBpc0lkZW50aWZpZXIiO2I6MDtzOjEwOiJpc051bGxTYWZlIjtiOjA7fQ==",
+            "ConstantNode(value: true)",
+            "true"
+        ],
+        [
+            "1.5e3",
+            [],
+            "Tzo1NDoiU3ltZm9ueVxDb21wb25lbnRcRXhwcmVzc2lvbkxhbmd1YWdlXE5vZGVcQ29uc3RhbnROb2RlIjo0OntzOjU6Im5vZGVzIjthOjA6e31zOjEwOiJhdHRyaWJ1dGVzIjthOjE6e3M6NToidmFsdWUiO2Q6MTUwMDt9czo2ODoiAFN5bWZvbnlcQ29tcG9uZW50XEV4cHJlc3Npb25MYW5ndWFnZVxOb2RlXENvbnN0YW50Tm9kZQBpc0lkZW50aWZpZXIiO2I6MDtzOjEwOiJpc051bGxTYWZlIjtiOjA7fQ==",
+            "ConstantNode(value: 1500.0)",
+            "1500"
+        ],
+        [
+            "foo",
+            [
+                "foo"
+            ],
+            "Tzo1MDoiU3ltZm9ueVxDb21wb25lbnRcRXhwcmVzc2lvbkxhbmd1YWdlXE5vZGVcTmFtZU5vZGUiOjI6e3M6NToibm9kZXMiO2E6MDp7fXM6MTA6ImF0dHJpYnV0ZXMiO2E6MTp7czo0OiJuYW1lIjtzOjM6ImZvbyI7fX0=",
+            "NameNode(name: 'foo')",
+            "foo"
+        ],
+        [
+            "foo ?? \"none\"",
+            [
+                "foo"
+            ],
+            "Tzo1ODoiU3ltZm9ueVxDb21wb25lbnRcRXhwcmVzc2lvbkxhbmd1YWdlXE5vZGVcTnVsbENvYWxlc2NlTm9kZSI6Mjp7czo1OiJub2RlcyI7YToyOntzOjU6ImV4cHIxIjtPOjUwOiJTeW1mb255XENvbXBvbmVudFxFeHByZXNzaW9uTGFuZ3VhZ2VcTm9kZVxOYW1lTm9kZSI6Mjp7czo1OiJub2RlcyI7YTowOnt9czoxMDoiYXR0cmlidXRlcyI7YToxOntzOjQ6Im5hbWUiO3M6MzoiZm9vIjt9fXM6NToiZXhwcjIiO086NTQ6IlN5bWZvbnlcQ29tcG9uZW50XEV4cHJlc3Npb25MYW5ndWFnZVxOb2RlXENvbnN0YW50Tm9kZSI6NDp7czo1OiJub2RlcyI7YTowOnt9czoxMDoiYXR0cmlidXRlcyI7YToxOntzOjU6InZhbHVlIjtzOjQ6Im5vbmUiO31zOjY4OiIAU3ltZm9ueVxDb21wb25lbnRcRXhwcmVzc2lvbkxhbmd1YWdlXE5vZGVcQ29uc3RhbnROb2RlAGlzSWRlbnRpZmllciI7YjowO3M6MTA6ImlzTnVsbFNhZmUiO2I6MDt9fXM6MTA6ImF0dHJpYnV0ZXMiO2E6MDp7fX0=",
+            "NullCoalesceNode(\n    NameNode(name: 'foo')\n    ConstantNode(value: 'none')\n)",
+            "(foo) ?? (\"none\")"
+        ],
+        [
+            "-foo",
+            [
+                "foo"
+            ],
+            "Tzo1MToiU3ltZm9ueVxDb21wb25lbnRcRXhwcmVzc2lvbkxhbmd1YWdlXE5vZGVcVW5hcnlOb2RlIjoyOntzOjU6Im5vZGVzIjthOjE6e3M6NDoibm9kZSI7Tzo1MDoiU3ltZm9ueVxDb21wb25lbnRcRXhwcmVzc2lvbkxhbmd1YWdlXE5vZGVcTmFtZU5vZGUiOjI6e3M6NToibm9kZXMiO2E6MDp7fXM6MTA6ImF0dHJpYnV0ZXMiO2E6MTp7czo0OiJuYW1lIjtzOjM6ImZvbyI7fX19czoxMDoiYXR0cmlidXRlcyI7YToxOntzOjg6Im9wZXJhdG9yIjtzOjE6Ii0iO319",
+            "UnaryNode(operator: '-'\n    NameNode(name: 'foo')\n)",
+            "(- foo)"
+        ],
+        [
+            "not foo",
+            [
+                "foo"
+            ],
+            "Tzo1MToiU3ltZm9ueVxDb21wb25lbnRcRXhwcmVzc2lvbkxhbmd1YWdlXE5vZGVcVW5hcnlOb2RlIjoyOntzOjU6Im5vZGVzIjthOjE6e3M6NDoibm9kZSI7Tzo1MDoiU3ltZm9ueVxDb21wb25lbnRcRXhwcmVzc2lvbkxhbmd1YWdlXE5vZGVcTmFtZU5vZGUiOjI6e3M6NToibm9kZXMiO2E6MDp7fXM6MTA6ImF0dHJpYnV0ZXMiO2E6MTp7czo0OiJuYW1lIjtzOjM6ImZvbyI7fX19czoxMDoiYXR0cmlidXRlcyI7YToxOntzOjg6Im9wZXJhdG9yIjtzOjM6Im5vdCI7fX0=",
+            "UnaryNode(operator: 'not'\n    NameNode(name: 'foo')\n)",
+            "(not foo)"
+        ],
+        [
+            "1 + 2 * 3",
+            [],
+            "Tzo1MjoiU3ltZm9ueVxDb21wb25lbnRcRXhwcmVzc2lvbkxhbmd1YWdlXE5vZGVcQmluYXJ5Tm9kZSI6Mjp7czo1OiJub2RlcyI7YToyOntzOjQ6ImxlZnQiO086NTQ6IlN5bWZvbnlcQ29tcG9uZW50XEV4cHJlc3Npb25MYW5ndWFnZVxOb2RlXENvbnN0YW50Tm9kZSI6NDp7czo1OiJub2RlcyI7YTowOnt9czoxMDoiYXR0cmlidXRlcyI7YToxOntzOjU6InZhbHVlIjtpOjE7fXM6Njg6IgBTeW1mb255XENvbXBvbmVudFxFeHByZXNzaW9uTGFuZ3VhZ2VcTm9kZVxDb25zdGFudE5vZGUAaXNJZGVudGlmaWVyIjtiOjA7czoxMDoiaXNOdWxsU2FmZSI7YjowO31zOjU6InJpZ2h0IjtPOjUyOiJTeW1mb255XENvbXBvbmVudFxFeHByZXNzaW9uTGFuZ3VhZ2VcTm9kZVxCaW5hcnlOb2RlIjoyOntzOjU6Im5vZGVzIjthOjI6e3M6NDoibGVmdCI7Tzo1NDoiU3ltZm9ueVxDb21wb25lbnRcRXhwcmVzc2lvbkxhbmd1YWdlXE5vZGVcQ29uc3RhbnROb2RlIjo0OntzOjU6Im5vZGVzIjthOjA6e31zOjEwOiJhdHRyaWJ1dGVzIjthOjE6e3M6NToidmFsdWUiO2k6Mjt9czo2ODoiAFN5bWZvbnlcQ29tcG9uZW50XEV4cHJlc3Npb25MYW5ndWFnZVxOb2RlXENvbnN0YW50Tm9kZQBpc0lkZW50aWZpZXIiO2I6MDtzOjEwOiJpc051bGxTYWZlIjtiOjA7fXM6NToicmlnaHQiO086NTQ6IlN5bWZvbnlcQ29tcG9uZW50XEV4cHJlc3Npb25MYW5ndWFnZVxOb2RlXENvbnN0YW50Tm9kZSI6NDp7czo1OiJub2RlcyI7YTowOnt9czoxMDoiYXR0cmlidXRlcyI7YToxOntzOjU6InZhbHVlIjtpOjM7fXM6Njg6IgBTeW1mb255XENvbXBvbmVudFxFeHByZXNzaW9uTGFuZ3VhZ2VcTm9kZVxDb25zdGFudE5vZGUAaXNJZGVudGlmaWVyIjtiOjA7czoxMDoiaXNOdWxsU2FmZSI7YjowO319czoxMDoiYXR0cmlidXRlcyI7YToxOntzOjg6Im9wZXJhdG9yIjtzOjE6IioiO319fXM6MTA6ImF0dHJpYnV0ZXMiO2E6MTp7czo4OiJvcGVyYXRvciI7czoxOiIrIjt9fQ==",
+            "BinaryNode(operator: '+'\n    ConstantNode(value: 1)\n    BinaryNode(operator: '*'\n        ConstantNode(value: 2)\n        ConstantNode(value: 3)\n    )\n)",
+            "(1 + (2 * 3))"
+        ],
+        [
+            "a ~ \"x\" ~ b",
+            [
+                "a",
+                "b"
+            ],
+            "Tzo1MjoiU3ltZm9ueVxDb21wb25lbnRcRXhwcmVzc2lvbkxhbmd1YWdlXE5vZGVcQmluYXJ5Tm9kZSI6Mjp7czo1OiJub2RlcyI7YToyOntzOjQ6ImxlZnQiO086NTI6IlN5bWZvbnlcQ29tcG9uZW50XEV4cHJlc3Npb25MYW5ndWFnZVxOb2RlXEJpbmFyeU5vZGUiOjI6e3M6NToibm9kZXMiO2E6Mjp7czo0OiJsZWZ0IjtPOjUwOiJTeW1mb255XENvbXBvbmVudFxFeHByZXNzaW9uTGFuZ3VhZ2VcTm9kZVxOYW1lTm9kZSI6Mjp7czo1OiJub2RlcyI7YTowOnt9czoxMDoiYXR0cmlidXRlcyI7YToxOntzOjQ6Im5hbWUiO3M6MToiYSI7fX1zOjU6InJpZ2h0IjtPOjU0OiJTeW1mb255XENvbXBvbmVudFxFeHByZXNzaW9uTGFuZ3VhZ2VcTm9kZVxDb25zdGFudE5vZGUiOjQ6e3M6NToibm9kZXMiO2E6MDp7fXM6MTA6ImF0dHJpYnV0ZXMiO2E6MTp7czo1OiJ2YWx1ZSI7czoxOiJ4Ijt9czo2ODoiAFN5bWZvbnlcQ29tcG9uZW50XEV4cHJlc3Npb25MYW5ndWFnZVxOb2RlXENvbnN0YW50Tm9kZQBpc0lkZW50aWZpZXIiO2I6MDtzOjEwOiJpc051bGxTYWZlIjtiOjA7fX1zOjEwOiJhdHRyaWJ1dGVzIjthOjE6e3M6ODoib3BlcmF0b3IiO3M6MToifiI7fX1zOjU6InJpZ2h0IjtPOjUwOiJTeW1mb255XENvbXBvbmVudFxFeHByZXNzaW9uTGFuZ3VhZ2VcTm9kZVxOYW1lTm9kZSI6Mjp7czo1OiJub2RlcyI7YTowOnt9czoxMDoiYXR0cmlidXRlcyI7YToxOntzOjQ6Im5hbWUiO3M6MToiYiI7fX19czoxMDoiYXR0cmlidXRlcyI7YToxOntzOjg6Im9wZXJhdG9yIjtzOjE6In4iO319",
+            "BinaryNode(operator: '~'\n    BinaryNode(operator: '~'\n        NameNode(name: 'a')\n        ConstantNode(value: 'x')\n    )\n    NameNode(name: 'b')\n)",
+            "((a ~ \"x\") ~ b)"
+        ],
+        [
+            "a in [1, 2]",
+            [
+                "a"
+            ],
+            "Tzo1MjoiU3ltZm9ueVxDb21wb25lbnRcRXhwcmVzc2lvbkxhbmd1YWdlXE5vZGVcQmluYXJ5Tm9kZSI6Mjp7czo1OiJub2RlcyI7YToyOntzOjQ6ImxlZnQiO086NTA6IlN5bWZvbnlcQ29tcG9uZW50XEV4cHJlc3Npb25MYW5ndWFnZVxOb2RlXE5hbWVOb2RlIjoyOntzOjU6Im5vZGVzIjthOjA6e31zOjEwOiJhdHRyaWJ1dGVzIjthOjE6e3M6NDoibmFtZSI7czoxOiJhIjt9fXM6NToicmlnaHQiO086NTE6IlN5bWZvbnlcQ29tcG9uZW50XEV4cHJlc3Npb25MYW5ndWFnZVxOb2RlXEFycmF5Tm9kZSI6Mzp7czo1OiJub2RlcyI7YTo0OntpOjA7Tzo1NDoiU3ltZm9ueVxDb21wb25lbnRcRXhwcmVzc2lvbkxhbmd1YWdlXE5vZGVcQ29uc3RhbnROb2RlIjo0OntzOjU6Im5vZGVzIjthOjA6e31zOjEwOiJhdHRyaWJ1dGVzIjthOjE6e3M6NToidmFsdWUiO2k6MDt9czo2ODoiAFN5bWZvbnlcQ29tcG9uZW50XEV4cHJlc3Npb25MYW5ndWFnZVxOb2RlXENvbnN0YW50Tm9kZQBpc0lkZW50aWZpZXIiO2I6MDtzOjEwOiJpc051bGxTYWZlIjtiOjA7fWk6MTtPOjU0OiJTeW1mb255XENvbXBvbmVudFxFeHByZXNzaW9uTGFuZ3VhZ2VcTm9kZVxDb25zdGFudE5vZGUiOjQ6e3M6NToibm9kZXMiO2E6MDp7fXM6MTA6ImF0dHJpYnV0ZXMiO2E6MTp7czo1OiJ2YWx1ZSI7aToxO31zOjY4OiIAU3ltZm9ueVxDb21wb25lbnRcRXhwcmVzc2lvbkxhbmd1YWdlXE5vZGVcQ29uc3RhbnROb2RlAGlzSWRlbnRpZmllciI7YjowO3M6MTA6ImlzTnVsbFNhZmUiO2I6MDt9aToyO086NTQ6IlN5bWZvbnlcQ29tcG9uZW50XEV4cHJlc3Npb25MYW5ndWFnZVxOb2RlXENvbnN0YW50Tm9kZSI6NDp7czo1OiJub2RlcyI7YTowOnt9czoxMDoiYXR0cmlidXRlcyI7YToxOntzOjU6InZhbHVlIjtpOjE7fXM6Njg6IgBTeW1mb255XENvbXBvbmVudFxFeHByZXNzaW9uTGFuZ3VhZ2VcTm9kZVxDb25zdGFudE5vZGUAaXNJZGVudGlmaWVyIjtiOjA7czoxMDoiaXNOdWxsU2FmZSI7YjowO31pOjM7Tzo1NDoiU3ltZm9ueVxDb21wb25lbnRcRXhwcmVzc2lvbkxhbmd1YWdlXE5vZGVcQ29uc3RhbnROb2RlIjo0OntzOjU6Im5vZGVzIjthOjA6e31zOjEwOiJhdHRyaWJ1dGVzIjthOjE6e3M6NToidmFsdWUiO2k6Mjt9czo2ODoiAFN5bWZvbnlcQ29tcG9uZW50XEV4cHJlc3Npb25MYW5ndWFnZVxOb2RlXENvbnN0YW50Tm9kZQBpc0lkZW50aWZpZXIiO2I6MDtzOjEwOiJpc051bGxTYWZlIjtiOjA7fX1zOjEwOiJhdHRyaWJ1dGVzIjthOjA6e31zOjg6IgAqAGluZGV4IjtpOjE7fX1zOjEwOiJhdHRyaWJ1dGVzIjthOjE6e3M6ODoib3BlcmF0b3IiO3M6MjoiaW4iO319",
+            "BinaryNode(operator: 'in'\n    NameNode(name: 'a')\n    ArrayNode(\n        ConstantNode(value: 0)\n        ConstantNode(value: 1)\n        ConstantNode(value: 1)\n        ConstantNode(value: 2)\n    )\n)",
+            "(a in [1, 2])"
+        ],
+        [
+            "a matches \"/^x/\"",
+            [
+                "a"
+            ],
+            "Tzo1MjoiU3ltZm9ueVxDb21wb25lbnRcRXhwcmVzc2lvbkxhbmd1YWdlXE5vZGVcQmluYXJ5Tm9kZSI6Mjp7czo1OiJub2RlcyI7YToyOntzOjQ6ImxlZnQiO086NTA6IlN5bWZvbnlcQ29tcG9uZW50XEV4cHJlc3Npb25MYW5ndWFnZVxOb2RlXE5hbWVOb2RlIjoyOntzOjU6Im5vZGVzIjthOjA6e31zOjEwOiJhdHRyaWJ1dGVzIjthOjE6e3M6NDoibmFtZSI7czoxOiJhIjt9fXM6NToicmlnaHQiO086NTQ6IlN5bWZvbnlcQ29tcG9uZW50XEV4cHJlc3Npb25MYW5ndWFnZVxOb2RlXENvbnN0YW50Tm9kZSI6NDp7czo1OiJub2RlcyI7YTowOnt9czoxMDoiYXR0cmlidXRlcyI7YToxOntzOjU6InZhbHVlIjtzOjQ6Ii9eeC8iO31zOjY4OiIAU3ltZm9ueVxDb21wb25lbnRcRXhwcmVzc2lvbkxhbmd1YWdlXE5vZGVcQ29uc3RhbnROb2RlAGlzSWRlbnRpZmllciI7YjowO3M6MTA6ImlzTnVsbFNhZmUiO2I6MDt9fXM6MTA6ImF0dHJpYnV0ZXMiO2E6MTp7czo4OiJvcGVyYXRvciI7czo3OiJtYXRjaGVzIjt9fQ==",
+            "BinaryNode(operator: 'matches'\n    NameNode(name: 'a')\n    ConstantNode(value: '/^x/')\n)",
+            "(a matches \"/^x/\")"
+        ],
+        [
+            "a ? b : c",
+            [
+                "a",
+                "b",
+                "c"
+            ],
+            "Tzo1NzoiU3ltZm9ueVxDb21wb25lbnRcRXhwcmVzc2lvbkxhbmd1YWdlXE5vZGVcQ29uZGl0aW9uYWxOb2RlIjoyOntzOjU6Im5vZGVzIjthOjM6e3M6NToiZXhwcjEiO086NTA6IlN5bWZvbnlcQ29tcG9uZW50XEV4cHJlc3Npb25MYW5ndWFnZVxOb2RlXE5hbWVOb2RlIjoyOntzOjU6Im5vZGVzIjthOjA6e31zOjEwOiJhdHRyaWJ1dGVzIjthOjE6e3M6NDoibmFtZSI7czoxOiJhIjt9fXM6NToiZXhwcjIiO086NTA6IlN5bWZvbnlcQ29tcG9uZW50XEV4cHJlc3Npb25MYW5ndWFnZVxOb2RlXE5hbWVOb2RlIjoyOntzOjU6Im5vZGVzIjthOjA6e31zOjEwOiJhdHRyaWJ1dGVzIjthOjE6e3M6NDoibmFtZSI7czoxOiJiIjt9fXM6NToiZXhwcjMiO086NTA6IlN5bWZvbnlcQ29tcG9uZW50XEV4cHJlc3Npb25MYW5ndWFnZVxOb2RlXE5hbWVOb2RlIjoyOntzOjU6Im5vZGVzIjthOjA6e31zOjEwOiJhdHRyaWJ1dGVzIjthOjE6e3M6NDoibmFtZSI7czoxOiJjIjt9fX1zOjEwOiJhdHRyaWJ1dGVzIjthOjA6e319",
+            "ConditionalNode(\n    NameNode(name: 'a')\n    NameNode(name: 'b')\n    NameNode(name: 'c')\n)",
+            "(a ? b : c)"
+        ],
+        [
+            "a ?: b",
+            [
+                "a",
+                "b"
+            ],
+            "Tzo1NzoiU3ltZm9ueVxDb21wb25lbnRcRXhwcmVzc2lvbkxhbmd1YWdlXE5vZGVcQ29uZGl0aW9uYWxOb2RlIjoyOntzOjU6Im5vZGVzIjthOjM6e3M6NToiZXhwcjEiO086NTA6IlN5bWZvbnlcQ29tcG9uZW50XEV4cHJlc3Npb25MYW5ndWFnZVxOb2RlXE5hbWVOb2RlIjoyOntzOjU6Im5vZGVzIjthOjA6e31zOjEwOiJhdHRyaWJ1dGVzIjthOjE6e3M6NDoibmFtZSI7czoxOiJhIjt9fXM6NToiZXhwcjIiO3I6MztzOjU6ImV4cHIzIjtPOjUwOiJTeW1mb255XENvbXBvbmVudFxFeHByZXNzaW9uTGFuZ3VhZ2VcTm9kZVxOYW1lTm9kZSI6Mjp7czo1OiJub2RlcyI7YTowOnt9czoxMDoiYXR0cmlidXRlcyI7YToxOntzOjQ6Im5hbWUiO3M6MToiYiI7fX19czoxMDoiYXR0cmlidXRlcyI7YTowOnt9fQ==",
+            "ConditionalNode(\n    NameNode(name: 'a')\n    NameNode(name: 'a')\n    NameNode(name: 'b')\n)",
+            "(a ? a : b)"
+        ],
+        [
+            "[1, 2, [3]]",
+            [],
+            "Tzo1MToiU3ltZm9ueVxDb21wb25lbnRcRXhwcmVzc2lvbkxhbmd1YWdlXE5vZGVcQXJyYXlOb2RlIjozOntzOjU6Im5vZGVzIjthOjY6e2k6MDtPOjU0OiJTeW1mb255XENvbXBvbmVudFxFeHByZXNzaW9uTGFuZ3VhZ2VcTm9kZVxDb25zdGFudE5vZGUiOjQ6e3M6NToibm9kZXMiO2E6MDp7fXM6MTA6ImF0dHJpYnV0ZXMiO2E6MTp7czo1OiJ2YWx1ZSI7aTowO31zOjY4OiIAU3ltZm9ueVxDb21wb25lbnRcRXhwcmVzc2lvbkxhbmd1YWdlXE5vZGVcQ29uc3RhbnROb2RlAGlzSWRlbnRpZmllciI7YjowO3M6MTA6ImlzTnVsbFNhZmUiO2I6MDt9aToxO086NTQ6IlN5bWZvbnlcQ29tcG9uZW50XEV4cHJlc3Npb25MYW5ndWFnZVxOb2RlXENvbnN0YW50Tm9kZSI6NDp7czo1OiJub2RlcyI7YTowOnt9czoxMDoiYXR0cmlidXRlcyI7YToxOntzOjU6InZhbHVlIjtpOjE7fXM6Njg6IgBTeW1mb255XENvbXBvbmVudFxFeHByZXNzaW9uTGFuZ3VhZ2VcTm9kZVxDb25zdGFudE5vZGUAaXNJZGVudGlmaWVyIjtiOjA7czoxMDoiaXNOdWxsU2FmZSI7YjowO31pOjI7Tzo1NDoiU3ltZm9ueVxDb21wb25lbnRcRXhwcmVzc2lvbkxhbmd1YWdlXE5vZGVcQ29uc3RhbnROb2RlIjo0OntzOjU6Im5vZGVzIjthOjA6e31zOjEwOiJhdHRyaWJ1dGVzIjthOjE6e3M6NToidmFsdWUiO2k6MTt9czo2ODoiAFN5bWZvbnlcQ29tcG9uZW50XEV4cHJlc3Npb25MYW5ndWFnZVxOb2RlXENvbnN0YW50Tm9kZQBpc0lkZW50aWZpZXIiO2I6MDtzOjEwOiJpc051bGxTYWZlIjtiOjA7fWk6MztPOjU0OiJTeW1mb255XENvbXBvbmVudFxFeHByZXNzaW9uTGFuZ3VhZ2VcTm9kZVxDb25zdGFudE5vZGUiOjQ6e3M6NToibm9kZXMiO2E6MDp7fXM6MTA6ImF0dHJpYnV0ZXMiO2E6MTp7czo1OiJ2YWx1ZSI7aToyO31zOjY4OiIAU3ltZm9ueVxDb21wb25lbnRcRXhwcmVzc2lvbkxhbmd1YWdlXE5vZGVcQ29uc3RhbnROb2RlAGlzSWRlbnRpZmllciI7YjowO3M6MTA6ImlzTnVsbFNhZmUiO2I6MDt9aTo0O086NTQ6IlN5bWZvbnlcQ29tcG9uZW50XEV4cHJlc3Npb25MYW5ndWFnZVxOb2RlXENvbnN0YW50Tm9kZSI6NDp7czo1OiJub2RlcyI7YTowOnt9czoxMDoiYXR0cmlidXRlcyI7YToxOntzOjU6InZhbHVlIjtpOjI7fXM6Njg6IgBTeW1mb255XENvbXBvbmVudFxFeHByZXNzaW9uTGFuZ3VhZ2VcTm9kZVxDb25zdGFudE5vZGUAaXNJZGVudGlmaWVyIjtiOjA7czoxMDoiaXNOdWxsU2FmZSI7YjowO31pOjU7Tzo1MToiU3ltZm9ueVxDb21wb25lbnRcRXhwcmVzc2lvbkxhbmd1YWdlXE5vZGVcQXJyYXlOb2RlIjozOntzOjU6Im5vZGVzIjthOjI6e2k6MDtPOjU0OiJTeW1mb255XENvbXBvbmVudFxFeHByZXNzaW9uTGFuZ3VhZ2VcTm9kZVxDb25zdGFudE5vZGUiOjQ6e3M6NToibm9kZXMiO2E6MDp7fXM6MTA6ImF0dHJpYnV0ZXMiO2E6MTp7czo1OiJ2YWx1ZSI7aTowO31zOjY4OiIAU3ltZm9ueVxDb21wb25lbnRcRXhwcmVzc2lvbkxhbmd1YWdlXE5vZGVcQ29uc3RhbnROb2RlAGlzSWRlbnRpZmllciI7YjowO3M6MTA6ImlzTnVsbFNhZmUiO2I6MDt9aToxO086NTQ6IlN5bWZvbnlcQ29tcG9uZW50XEV4cHJlc3Npb25MYW5ndWFnZVxOb2RlXENvbnN0YW50Tm9kZSI6NDp7czo1OiJub2RlcyI7YTowOnt9czoxMDoiYXR0cmlidXRlcyI7YToxOntzOjU6InZhbHVlIjtpOjM7fXM6Njg6IgBTeW1mb255XENvbXBvbmVudFxFeHByZXNzaW9uTGFuZ3VhZ2VcTm9kZVxDb25zdGFudE5vZGUAaXNJZGVudGlmaWVyIjtiOjA7czoxMDoiaXNOdWxsU2FmZSI7YjowO319czoxMDoiYXR0cmlidXRlcyI7YTowOnt9czo4OiIAKgBpbmRleCI7aTowO319czoxMDoiYXR0cmlidXRlcyI7YTowOnt9czo4OiIAKgBpbmRleCI7aToyO30=",
+            "ArrayNode(\n    ConstantNode(value: 0)\n    ConstantNode(value: 1)\n    ConstantNode(value: 1)\n    ConstantNode(value: 2)\n    ConstantNode(value: 2)\n    ArrayNode(\n        ConstantNode(value: 0)\n        ConstantNode(value: 3)\n    )\n)",
+            "[1, 2, [3]]"
+        ],
+        [
+            "{a: 1, \"b\": 2, 3: c}",
+            [
+                "c"
+            ],
+            "Tzo1MToiU3ltZm9ueVxDb21wb25lbnRcRXhwcmVzc2lvbkxhbmd1YWdlXE5vZGVcQXJyYXlOb2RlIjozOntzOjU6Im5vZGVzIjthOjY6e2k6MDtPOjU0OiJTeW1mb255XENvbXBvbmVudFxFeHByZXNzaW9uTGFuZ3VhZ2VcTm9kZVxDb25zdGFudE5vZGUiOjQ6e3M6NToibm9kZXMiO2E6MDp7fXM6MTA6ImF0dHJpYnV0ZXMiO2E6MTp7czo1OiJ2YWx1ZSI7czoxOiJhIjt9czo2ODoiAFN5bWZvbnlcQ29tcG9uZW50XEV4cHJlc3Npb25MYW5ndWFnZVxOb2RlXENvbnN0YW50Tm9kZQBpc0lkZW50aWZpZXIiO2I6MDtzOjEwOiJpc051bGxTYWZlIjtiOjA7fWk6MTtPOjU0OiJTeW1mb255XENvbXBvbmVudFxFeHByZXNzaW9uTGFuZ3VhZ2VcTm9kZVxDb25zdGFudE5vZGUiOjQ6e3M6NToibm9kZXMiO2E6MDp7fXM6MTA6ImF0dHJpYnV0ZXMiO2E6MTp7czo1OiJ2YWx1ZSI7aToxO31zOjY4OiIAU3ltZm9ueVxDb21wb25lbnRcRXhwcmVzc2lvbkxhbmd1YWdlXE5vZGVcQ29uc3RhbnROb2RlAGlzSWRlbnRpZmllciI7YjowO3M6MTA6ImlzTnVsbFNhZmUiO2I6MDt9aToyO086NTQ6IlN5bWZvbnlcQ29tcG9uZW50XEV4cHJlc3Npb25MYW5ndWFnZVxOb2RlXENvbnN0YW50Tm9kZSI6NDp7czo1OiJub2RlcyI7YTowOnt9czoxMDoiYXR0cmlidXRlcyI7YToxOntzOjU6InZhbHVlIjtzOjE6ImIiO31zOjY4OiIAU3ltZm9ueVxDb21wb25lbnRcRXhwcmVzc2lvbkxhbmd1YWdlXE5vZGVcQ29uc3RhbnROb2RlAGlzSWRlbnRpZmllciI7YjowO3M6MTA6ImlzTnVsbFNhZmUiO2I6MDt9aTozO086NTQ6IlN5bWZvbnlcQ29tcG9uZW50XEV4cHJlc3Npb25MYW5ndWFnZVxOb2RlXENvbnN0YW50Tm9kZSI6NDp7czo1OiJub2RlcyI7YTowOnt9czoxMDoiYXR0cmlidXRlcyI7YToxOntzOjU6InZhbHVlIjtpOjI7fXM6Njg6IgBTeW1mb255XENvbXBvbmVudFxFeHByZXNzaW9uTGFuZ3VhZ2VcTm9kZVxDb25zdGFudE5vZGUAaXNJZGVudGlmaWVyIjtiOjA7czoxMDoiaXNOdWxsU2FmZSI7YjowO31pOjQ7Tzo1NDoiU3ltZm9ueVxDb21wb25lbnRcRXhwcmVzc2lvbkxhbmd1YWdlXE5vZGVcQ29uc3RhbnROb2RlIjo0OntzOjU6Im5vZGVzIjthOjA6e31zOjEwOiJhdHRyaWJ1dGVzIjthOjE6e3M6NToidmFsdWUiO2k6Mzt9czo2ODoiAFN5bWZvbnlcQ29tcG9uZW50XEV4cHJlc3Npb25MYW5ndWFnZVxOb2RlXENvbnN0YW50Tm9kZQBpc0lkZW50aWZpZXIiO2I6MDtzOjEwOiJpc051bGxTYWZlIjtiOjA7fWk6NTtPOjUwOiJTeW1mb255XENvbXBvbmVudFxFeHByZXNzaW9uTGFuZ3VhZ2VcTm9kZVxOYW1lTm9kZSI6Mjp7czo1OiJub2RlcyI7YTowOnt9czoxMDoiYXR0cmlidXRlcyI7YToxOntzOjQ6Im5hbWUiO3M6MToiYyI7fX19czoxMDoiYXR0cmlidXRlcyI7YTowOnt9czo4OiIAKgBpbmRleCI7aTotMTt9",
+            "ArrayNode(\n    ConstantNode(value: 'a')\n    ConstantNode(value: 1)\n    ConstantNode(value: 'b')\n    ConstantNode(value: 2)\n    ConstantNode(value: 3)\n    NameNode(name: 'c')\n)",
+            "{\"a\": 1, \"b\": 2, 3: c}"
+        ],
+        [
+            "constant(\"PHP_VERSION\")",
+            [],
+            "Tzo1NDoiU3ltZm9ueVxDb21wb25lbnRcRXhwcmVzc2lvbkxhbmd1YWdlXE5vZGVcRnVuY3Rpb25Ob2RlIjoyOntzOjU6Im5vZGVzIjthOjE6e3M6OToiYXJndW1lbnRzIjtPOjQ2OiJTeW1mb255XENvbXBvbmVudFxFeHByZXNzaW9uTGFuZ3VhZ2VcTm9kZVxOb2RlIjoyOntzOjU6Im5vZGVzIjthOjE6e2k6MDtPOjU0OiJTeW1mb255XENvbXBvbmVudFxFeHByZXNzaW9uTGFuZ3VhZ2VcTm9kZVxDb25zdGFudE5vZGUiOjQ6e3M6NToibm9kZXMiO2E6MDp7fXM6MTA6ImF0dHJpYnV0ZXMiO2E6MTp7czo1OiJ2YWx1ZSI7czoxMToiUEhQX1ZFUlNJT04iO31zOjY4OiIAU3ltZm9ueVxDb21wb25lbnRcRXhwcmVzc2lvbkxhbmd1YWdlXE5vZGVcQ29uc3RhbnROb2RlAGlzSWRlbnRpZmllciI7YjowO3M6MTA6ImlzTnVsbFNhZmUiO2I6MDt9fXM6MTA6ImF0dHJpYnV0ZXMiO2E6MDp7fX19czoxMDoiYXR0cmlidXRlcyI7YToxOntzOjQ6Im5hbWUiO3M6ODoiY29uc3RhbnQiO319",
+            "FunctionNode(name: 'constant'\n    Node(\n        ConstantNode(value: 'PHP_VERSION')\n    )\n)",
+            "constant(\"PHP_VERSION\")"
+        ],
+        [
+            "max(1, a, 3)",
+            [
+                "a"
+            ],
+            "Tzo1NDoiU3ltZm9ueVxDb21wb25lbnRcRXhwcmVzc2lvbkxhbmd1YWdlXE5vZGVcRnVuY3Rpb25Ob2RlIjoyOntzOjU6Im5vZGVzIjthOjE6e3M6OToiYXJndW1lbnRzIjtPOjQ2OiJTeW1mb255XENvbXBvbmVudFxFeHByZXNzaW9uTGFuZ3VhZ2VcTm9kZVxOb2RlIjoyOntzOjU6Im5vZGVzIjthOjM6e2k6MDtPOjU0OiJTeW1mb255XENvbXBvbmVudFxFeHByZXNzaW9uTGFuZ3VhZ2VcTm9kZVxDb25zdGFudE5vZGUiOjQ6e3M6NToibm9kZXMiO2E6MDp7fXM6MTA6ImF0dHJpYnV0ZXMiO2E6MTp7czo1OiJ2YWx1ZSI7aToxO31zOjY4OiIAU3ltZm9ueVxDb21wb25lbnRcRXhwcmVzc2lvbkxhbmd1YWdlXE5vZGVcQ29uc3RhbnROb2RlAGlzSWRlbnRpZmllciI7YjowO3M6MTA6ImlzTnVsbFNhZmUiO2I6MDt9aToxO086NTA6IlN5bWZvbnlcQ29tcG9uZW50XEV4cHJlc3Npb25MYW5ndWFnZVxOb2RlXE5hbWVOb2RlIjoyOntzOjU6Im5vZGVzIjthOjA6e31zOjEwOiJhdHRyaWJ1dGVzIjthOjE6e3M6NDoibmFtZSI7czoxOiJhIjt9fWk6MjtPOjU0OiJTeW1mb255XENvbXBvbmVudFxFeHByZXNzaW9uTGFuZ3VhZ2VcTm9kZVxDb25zdGFudE5vZGUiOjQ6e3M6NToibm9kZXMiO2E6MDp7fXM6MTA6ImF0dHJpYnV0ZXMiO2E6MTp7czo1OiJ2YWx1ZSI7aTozO31zOjY4OiIAU3ltZm9ueVxDb21wb25lbnRcRXhwcmVzc2lvbkxhbmd1YWdlXE5vZGVcQ29uc3RhbnROb2RlAGlzSWRlbnRpZmllciI7YjowO3M6MTA6ImlzTnVsbFNhZmUiO2I6MDt9fXM6MTA6ImF0dHJpYnV0ZXMiO2E6MDp7fX19czoxMDoiYXR0cmlidXRlcyI7YToxOntzOjQ6Im5hbWUiO3M6MzoibWF4Ijt9fQ==",
+            "FunctionNode(name: 'max'\n    Node(\n        ConstantNode(value: 1)\n        NameNode(name: 'a')\n        ConstantNode(value: 3)\n    )\n)",
+            "max(1, a, 3)"
+        ],
+        [
+            "foo.bar",
+            [
+                "foo"
+            ],
+            "Tzo1MzoiU3ltZm9ueVxDb21wb25lbnRcRXhwcmVzc2lvbkxhbmd1YWdlXE5vZGVcR2V0QXR0ck5vZGUiOjI6e3M6NToibm9kZXMiO2E6Mzp7czo0OiJub2RlIjtPOjUwOiJTeW1mb255XENvbXBvbmVudFxFeHByZXNzaW9uTGFuZ3VhZ2VcTm9kZVxOYW1lTm9kZSI6Mjp7czo1OiJub2RlcyI7YTowOnt9czoxMDoiYXR0cmlidXRlcyI7YToxOntzOjQ6Im5hbWUiO3M6MzoiZm9vIjt9fXM6OToiYXR0cmlidXRlIjtPOjU0OiJTeW1mb255XENvbXBvbmVudFxFeHByZXNzaW9uTGFuZ3VhZ2VcTm9kZVxDb25zdGFudE5vZGUiOjQ6e3M6NToibm9kZXMiO2E6MDp7fXM6MTA6ImF0dHJpYnV0ZXMiO2E6MTp7czo1OiJ2YWx1ZSI7czozOiJiYXIiO31zOjY4OiIAU3ltZm9ueVxDb21wb25lbnRcRXhwcmVzc2lvbkxhbmd1YWdlXE5vZGVcQ29uc3RhbnROb2RlAGlzSWRlbnRpZmllciI7YjoxO3M6MTA6ImlzTnVsbFNhZmUiO2I6MDt9czo5OiJhcmd1bWVudHMiO086NTU6IlN5bWZvbnlcQ29tcG9uZW50XEV4cHJlc3Npb25MYW5ndWFnZVxOb2RlXEFyZ3VtZW50c05vZGUiOjM6e3M6NToibm9kZXMiO2E6MDp7fXM6MTA6ImF0dHJpYnV0ZXMiO2E6MDp7fXM6ODoiACoAaW5kZXgiO2k6LTE7fX1zOjEwOiJhdHRyaWJ1dGVzIjthOjQ6e3M6NDoidHlwZSI7aToxO3M6MTY6ImlzX251bGxfY29hbGVzY2UiO2I6MDtzOjE4OiJpc19zaG9ydF9jaXJjdWl0ZWQiO2I6MDtzOjEyOiJpc19udWxsX3NhZmUiO2I6MDt9fQ==",
+            "GetAttrNode(type: 1, is_null_coalesce: false, is_short_circuited: false, is_null_safe: false\n    NameNode(name: 'foo')\n    ConstantNode(value: 'bar')\n    ArgumentsNode()\n)",
+            "foo.bar"
+        ],
+        [
+            "foo?.bar",
+            [
+                "foo"
+            ],
+            "Tzo1MzoiU3ltZm9ueVxDb21wb25lbnRcRXhwcmVzc2lvbkxhbmd1YWdlXE5vZGVcR2V0QXR0ck5vZGUiOjI6e3M6NToibm9kZXMiO2E6Mzp7czo0OiJub2RlIjtPOjUwOiJTeW1mb255XENvbXBvbmVudFxFeHByZXNzaW9uTGFuZ3VhZ2VcTm9kZVxOYW1lTm9kZSI6Mjp7czo1OiJub2RlcyI7YTowOnt9czoxMDoiYXR0cmlidXRlcyI7YToxOntzOjQ6Im5hbWUiO3M6MzoiZm9vIjt9fXM6OToiYXR0cmlidXRlIjtPOjU0OiJTeW1mb255XENvbXBvbmVudFxFeHByZXNzaW9uTGFuZ3VhZ2VcTm9kZVxDb25zdGFudE5vZGUiOjQ6e3M6NToibm9kZXMiO2E6MDp7fXM6MTA6ImF0dHJpYnV0ZXMiO2E6MTp7czo1OiJ2YWx1ZSI7czozOiJiYXIiO31zOjY4OiIAU3ltZm9ueVxDb21wb25lbnRcRXhwcmVzc2lvbkxhbmd1YWdlXE5vZGVcQ29uc3RhbnROb2RlAGlzSWRlbnRpZmllciI7YjoxO3M6MTA6ImlzTnVsbFNhZmUiO2I6MTt9czo5OiJhcmd1bWVudHMiO086NTU6IlN5bWZvbnlcQ29tcG9uZW50XEV4cHJlc3Npb25MYW5ndWFnZVxOb2RlXEFyZ3VtZW50c05vZGUiOjM6e3M6NToibm9kZXMiO2E6MDp7fXM6MTA6ImF0dHJpYnV0ZXMiO2E6MDp7fXM6ODoiACoAaW5kZXgiO2k6LTE7fX1zOjEwOiJhdHRyaWJ1dGVzIjthOjQ6e3M6NDoidHlwZSI7aToxO3M6MTY6ImlzX251bGxfY29hbGVzY2UiO2I6MDtzOjE4OiJpc19zaG9ydF9jaXJjdWl0ZWQiO2I6MDtzOjEyOiJpc19udWxsX3NhZmUiO2I6MDt9fQ==",
+            "GetAttrNode(type: 1, is_null_coalesce: false, is_short_circuited: false, is_null_safe: false\n    NameNode(name: 'foo')\n    ConstantNode(value: 'bar')\n    ArgumentsNode()\n)",
+            "foo?.bar"
+        ],
+        [
+            "foo.bar(1, 2)",
+            [
+                "foo"
+            ],
+            "Tzo1MzoiU3ltZm9ueVxDb21wb25lbnRcRXhwcmVzc2lvbkxhbmd1YWdlXE5vZGVcR2V0QXR0ck5vZGUiOjI6e3M6NToibm9kZXMiO2E6Mzp7czo0OiJub2RlIjtPOjUwOiJTeW1mb255XENvbXBvbmVudFxFeHByZXNzaW9uTGFuZ3VhZ2VcTm9kZVxOYW1lTm9kZSI6Mjp7czo1OiJub2RlcyI7YTowOnt9czoxMDoiYXR0cmlidXRlcyI7YToxOntzOjQ6Im5hbWUiO3M6MzoiZm9vIjt9fXM6OToiYXR0cmlidXRlIjtPOjU0OiJTeW1mb255XENvbXBvbmVudFxFeHByZXNzaW9uTGFuZ3VhZ2VcTm9kZVxDb25zdGFudE5vZGUiOjQ6e3M6NToibm9kZXMiO2E6MDp7fXM6MTA6ImF0dHJpYnV0ZXMiO2E6MTp7czo1OiJ2YWx1ZSI7czozOiJiYXIiO31zOjY4OiIAU3ltZm9ueVxDb21wb25lbnRcRXhwcmVzc2lvbkxhbmd1YWdlXE5vZGVcQ29uc3RhbnROb2RlAGlzSWRlbnRpZmllciI7YjoxO3M6MTA6ImlzTnVsbFNhZmUiO2I6MDt9czo5OiJhcmd1bWVudHMiO086NTU6IlN5bWZvbnlcQ29tcG9uZW50XEV4cHJlc3Npb25MYW5ndWFnZVxOb2RlXEFyZ3VtZW50c05vZGUiOjM6e3M6NToibm9kZXMiO2E6NDp7aTowO086NTQ6IlN5bWZvbnlcQ29tcG9uZW50XEV4cHJlc3Npb25MYW5ndWFnZVxOb2RlXENvbnN0YW50Tm9kZSI6NDp7czo1OiJub2RlcyI7YTowOnt9czoxMDoiYXR0cmlidXRlcyI7YToxOntzOjU6InZhbHVlIjtpOjA7fXM6Njg6IgBTeW1mb255XENvbXBvbmVudFxFeHByZXNzaW9uTGFuZ3VhZ2VcTm9kZVxDb25zdGFudE5vZGUAaXNJZGVudGlmaWVyIjtiOjA7czoxMDoiaXNOdWxsU2FmZSI7YjowO31pOjE7Tzo1NDoiU3ltZm9ueVxDb21wb25lbnRcRXhwcmVzc2lvbkxhbmd1YWdlXE5vZGVcQ29uc3RhbnROb2RlIjo0OntzOjU6Im5vZGVzIjthOjA6e31zOjEwOiJhdHRyaWJ1dGVzIjthOjE6e3M6NToidmFsdWUiO2k6MTt9czo2ODoiAFN5bWZvbnlcQ29tcG9uZW50XEV4cHJlc3Npb25MYW5ndWFnZVxOb2RlXENvbnN0YW50Tm9kZQBpc0lkZW50aWZpZXIiO2I6MDtzOjEwOiJpc051bGxTYWZlIjtiOjA7fWk6MjtPOjU0OiJTeW1mb255XENvbXBvbmVudFxFeHByZXNzaW9uTGFuZ3VhZ2VcTm9kZVxDb25zdGFudE5vZGUiOjQ6e3M6NToibm9kZXMiO2E6MDp7fXM6MTA6ImF0dHJpYnV0ZXMiO2E6MTp7czo1OiJ2YWx1ZSI7aToxO31zOjY4OiIAU3ltZm9ueVxDb21wb25lbnRcRXhwcmVzc2lvbkxhbmd1YWdlXE5vZGVcQ29uc3RhbnROb2RlAGlzSWRlbnRpZmllciI7YjowO3M6MTA6ImlzTnVsbFNhZmUiO2I6MDt9aTozO086NTQ6IlN5bWZvbnlcQ29tcG9uZW50XEV4cHJlc3Npb25MYW5ndWFnZVxOb2RlXENvbnN0YW50Tm9kZSI6NDp7czo1OiJub2RlcyI7YTowOnt9czoxMDoiYXR0cmlidXRlcyI7YToxOntzOjU6InZhbHVlIjtpOjI7fXM6Njg6IgBTeW1mb255XENvbXBvbmVudFxFeHByZXNzaW9uTGFuZ3VhZ2VcTm9kZVxDb25zdGFudE5vZGUAaXNJZGVudGlmaWVyIjtiOjA7czoxMDoiaXNOdWxsU2FmZSI7YjowO319czoxMDoiYXR0cmlidXRlcyI7YTowOnt9czo4OiIAKgBpbmRleCI7aToxO319czoxMDoiYXR0cmlidXRlcyI7YTo0OntzOjQ6InR5cGUiO2k6MjtzOjE2OiJpc19udWxsX2NvYWxlc2NlIjtiOjA7czoxODoiaXNfc2hvcnRfY2lyY3VpdGVkIjtiOjA7czoxMjoiaXNfbnVsbF9zYWZlIjtiOjA7fX0=",
+            "GetAttrNode(type: 2, is_null_coalesce: false, is_short_circuited: false, is_null_safe: false\n    NameNode(name: 'foo')\n    ConstantNode(value: 'bar')\n    ArgumentsNode(\n        ConstantNode(value: 0)\n        ConstantNode(value: 1)\n        ConstantNode(value: 1)\n        ConstantNode(value: 2)\n    )\n)",
+            "foo.bar(1, 2)"
+        ],
+        [
+            "foo?.bar()",
+            [
+                "foo"
+            ],
+            "Tzo1MzoiU3ltZm9ueVxDb21wb25lbnRcRXhwcmVzc2lvbkxhbmd1YWdlXE5vZGVcR2V0QXR0ck5vZGUiOjI6e3M6NToibm9kZXMiO2E6Mzp7czo0OiJub2RlIjtPOjUwOiJTeW1mb255XENvbXBvbmVudFxFeHByZXNzaW9uTGFuZ3VhZ2VcTm9kZVxOYW1lTm9kZSI6Mjp7czo1OiJub2RlcyI7YTowOnt9czoxMDoiYXR0cmlidXRlcyI7YToxOntzOjQ6Im5hbWUiO3M6MzoiZm9vIjt9fXM6OToiYXR0cmlidXRlIjtPOjU0OiJTeW1mb255XENvbXBvbmVudFxFeHByZXNzaW9uTGFuZ3VhZ2VcTm9kZVxDb25zdGFudE5vZGUiOjQ6e3M6NToibm9kZXMiO2E6MDp7fXM6MTA6ImF0dHJpYnV0ZXMiO2E6MTp7czo1OiJ2YWx1ZSI7czozOiJiYXIiO31zOjY4OiIAU3ltZm9ueVxDb21wb25lbnRcRXhwcmVzc2lvbkxhbmd1YWdlXE5vZGVcQ29uc3RhbnROb2RlAGlzSWRlbnRpZmllciI7YjoxO3M6MTA6ImlzTnVsbFNhZmUiO2I6MTt9czo5OiJhcmd1bWVudHMiO086NTU6IlN5bWZvbnlcQ29tcG9uZW50XEV4cHJlc3Npb25MYW5ndWFnZVxOb2RlXEFyZ3VtZW50c05vZGUiOjM6e3M6NToibm9kZXMiO2E6MDp7fXM6MTA6ImF0dHJpYnV0ZXMiO2E6MDp7fXM6ODoiACoAaW5kZXgiO2k6LTE7fX1zOjEwOiJhdHRyaWJ1dGVzIjthOjQ6e3M6NDoidHlwZSI7aToyO3M6MTY6ImlzX251bGxfY29hbGVzY2UiO2I6MDtzOjE4OiJpc19zaG9ydF9jaXJjdWl0ZWQiO2I6MDtzOjEyOiJpc19udWxsX3NhZmUiO2I6MDt9fQ==",
+            "GetAttrNode(type: 2, is_null_coalesce: false, is_short_circuited: false, is_null_safe: false\n    NameNode(name: 'foo')\n    ConstantNode(value: 'bar')\n    ArgumentsNode()\n)",
+            "foo?.bar()"
+        ],
+        [
+            "foo[\"bar\"]",
+            [
+                "foo"
+            ],
+            "Tzo1MzoiU3ltZm9ueVxDb21wb25lbnRcRXhwcmVzc2lvbkxhbmd1YWdlXE5vZGVcR2V0QXR0ck5vZGUiOjI6e3M6NToibm9kZXMiO2E6Mzp7czo0OiJub2RlIjtPOjUwOiJTeW1mb255XENvbXBvbmVudFxFeHByZXNzaW9uTGFuZ3VhZ2VcTm9kZVxOYW1lTm9kZSI6Mjp7czo1OiJub2RlcyI7YTowOnt9czoxMDoiYXR0cmlidXRlcyI7YToxOntzOjQ6Im5hbWUiO3M6MzoiZm9vIjt9fXM6OToiYXR0cmlidXRlIjtPOjU0OiJTeW1mb255XENvbXBvbmVudFxFeHByZXNzaW9uTGFuZ3VhZ2VcTm9kZVxDb25zdGFudE5vZGUiOjQ6e3M6NToibm9kZXMiO2E6MDp7fXM6MTA6ImF0dHJpYnV0ZXMiO2E6MTp7czo1OiJ2YWx1ZSI7czozOiJiYXIiO31zOjY4OiIAU3ltZm9ueVxDb21wb25lbnRcRXhwcmVzc2lvbkxhbmd1YWdlXE5vZGVcQ29uc3RhbnROb2RlAGlzSWRlbnRpZmllciI7YjowO3M6MTA6ImlzTnVsbFNhZmUiO2I6MDt9czo5OiJhcmd1bWVudHMiO086NTU6IlN5bWZvbnlcQ29tcG9uZW50XEV4cHJlc3Npb25MYW5ndWFnZVxOb2RlXEFyZ3VtZW50c05vZGUiOjM6e3M6NToibm9kZXMiO2E6MDp7fXM6MTA6ImF0dHJpYnV0ZXMiO2E6MDp7fXM6ODoiACoAaW5kZXgiO2k6LTE7fX1zOjEwOiJhdHRyaWJ1dGVzIjthOjQ6e3M6NDoidHlwZSI7aTozO3M6MTY6ImlzX251bGxfY29hbGVzY2UiO2I6MDtzOjE4OiJpc19zaG9ydF9jaXJjdWl0ZWQiO2I6MDtzOjEyOiJpc19udWxsX3NhZmUiO2I6MDt9fQ==",
+            "GetAttrNode(type: 3, is_null_coalesce: false, is_short_circuited: false, is_null_safe: false\n    NameNode(name: 'foo')\n    ConstantNode(value: 'bar')\n    ArgumentsNode()\n)",
+            "foo[\"bar\"]"
+        ],
+        [
+            "foo?.[\"bar\"]",
+            [
+                "foo"
+            ],
+            "Tzo1MzoiU3ltZm9ueVxDb21wb25lbnRcRXhwcmVzc2lvbkxhbmd1YWdlXE5vZGVcR2V0QXR0ck5vZGUiOjI6e3M6NToibm9kZXMiO2E6Mzp7czo0OiJub2RlIjtPOjUwOiJTeW1mb255XENvbXBvbmVudFxFeHByZXNzaW9uTGFuZ3VhZ2VcTm9kZVxOYW1lTm9kZSI6Mjp7czo1OiJub2RlcyI7YTowOnt9czoxMDoiYXR0cmlidXRlcyI7YToxOntzOjQ6Im5hbWUiO3M6MzoiZm9vIjt9fXM6OToiYXR0cmlidXRlIjtPOjU0OiJTeW1mb255XENvbXBvbmVudFxFeHByZXNzaW9uTGFuZ3VhZ2VcTm9kZVxDb25zdGFudE5vZGUiOjQ6e3M6NToibm9kZXMiO2E6MDp7fXM6MTA6ImF0dHJpYnV0ZXMiO2E6MTp7czo1OiJ2YWx1ZSI7czozOiJiYXIiO31zOjY4OiIAU3ltZm9ueVxDb21wb25lbnRcRXhwcmVzc2lvbkxhbmd1YWdlXE5vZGVcQ29uc3RhbnROb2RlAGlzSWRlbnRpZmllciI7YjowO3M6MTA6ImlzTnVsbFNhZmUiO2I6MDt9czo5OiJhcmd1bWVudHMiO086NTU6IlN5bWZvbnlcQ29tcG9uZW50XEV4cHJlc3Npb25MYW5ndWFnZVxOb2RlXEFyZ3VtZW50c05vZGUiOjM6e3M6NToibm9kZXMiO2E6MDp7fXM6MTA6ImF0dHJpYnV0ZXMiO2E6MDp7fXM6ODoiACoAaW5kZXgiO2k6LTE7fX1zOjEwOiJhdHRyaWJ1dGVzIjthOjQ6e3M6NDoidHlwZSI7aTozO3M6MTY6ImlzX251bGxfY29hbGVzY2UiO2I6MDtzOjE4OiJpc19zaG9ydF9jaXJjdWl0ZWQiO2I6MDtzOjEyOiJpc19udWxsX3NhZmUiO2I6MTt9fQ==",
+            "GetAttrNode(type: 3, is_null_coalesce: false, is_short_circuited: false, is_null_safe: true\n    NameNode(name: 'foo')\n    ConstantNode(value: 'bar')\n    ArgumentsNode()\n)",
+            "foo?.[\"bar\"]"
+        ],
+        [
+            "foo.bar.baz ?? 0",
+            [
+                "foo"
+            ],
+            "Tzo1ODoiU3ltZm9ueVxDb21wb25lbnRcRXhwcmVzc2lvbkxhbmd1YWdlXE5vZGVcTnVsbENvYWxlc2NlTm9kZSI6Mjp7czo1OiJub2RlcyI7YToyOntzOjU6ImV4cHIxIjtPOjUzOiJTeW1mb255XENvbXBvbmVudFxFeHByZXNzaW9uTGFuZ3VhZ2VcTm9kZVxHZXRBdHRyTm9kZSI6Mjp7czo1OiJub2RlcyI7YTozOntzOjQ6Im5vZGUiO086NTM6IlN5bWZvbnlcQ29tcG9uZW50XEV4cHJlc3Npb25MYW5ndWFnZVxOb2RlXEdldEF0dHJOb2RlIjoyOntzOjU6Im5vZGVzIjthOjM6e3M6NDoibm9kZSI7Tzo1MDoiU3ltZm9ueVxDb21wb25lbnRcRXhwcmVzc2lvbkxhbmd1YWdlXE5vZGVcTmFtZU5vZGUiOjI6e3M6NToibm9kZXMiO2E6MDp7fXM6MTA6ImF0dHJpYnV0ZXMiO2E6MTp7czo0OiJuYW1lIjtzOjM6ImZvbyI7fX1zOjk6ImF0dHJpYnV0ZSI7Tzo1NDoiU3ltZm9ueVxDb21wb25lbnRcRXhwcmVzc2lvbkxhbmd1YWdlXE5vZGVcQ29uc3RhbnROb2RlIjo0OntzOjU6Im5vZGVzIjthOjA6e31zOjEwOiJhdHRyaWJ1dGVzIjthOjE6e3M6NToidmFsdWUiO3M6MzoiYmFyIjt9czo2ODoiAFN5bWZvbnlcQ29tcG9uZW50XEV4cHJlc3Npb25MYW5ndWFnZVxOb2RlXENvbnN0YW50Tm9kZQBpc0lkZW50aWZpZXIiO2I6MTtzOjEwOiJpc051bGxTYWZlIjtiOjA7fXM6OToiYXJndW1lbnRzIjtPOjU1OiJTeW1mb255XENvbXBvbmVudFxFeHByZXNzaW9uTGFuZ3VhZ2VcTm9kZVxBcmd1bWVudHNOb2RlIjozOntzOjU6Im5vZGVzIjthOjA6e31zOjEwOiJhdHRyaWJ1dGVzIjthOjA6e31zOjg6IgAqAGluZGV4IjtpOi0xO319czoxMDoiYXR0cmlidXRlcyI7YTo0OntzOjQ6InR5cGUiO2k6MTtzOjE2OiJpc19udWxsX2NvYWxlc2NlIjtiOjA7czoxODoiaXNfc2hvcnRfY2lyY3VpdGVkIjtiOjA7czoxMjoiaXNfbnVsbF9zYWZlIjtiOjA7fX1zOjk6ImF0dHJpYnV0ZSI7Tzo1NDoiU3ltZm9ueVxDb21wb25lbnRcRXhwcmVzc2lvbkxhbmd1YWdlXE5vZGVcQ29uc3RhbnROb2RlIjo0OntzOjU6Im5vZGVzIjthOjA6e31zOjEwOiJhdHRyaWJ1dGVzIjthOjE6e3M6NToidmFsdWUiO3M6MzoiYmF6Ijt9czo2ODoiAFN5bWZvbnlcQ29tcG9uZW50XEV4cHJlc3Npb25MYW5ndWFnZVxOb2RlXENvbnN0YW50Tm9kZQBpc0lkZW50aWZpZXIiO2I6MTtzOjEwOiJpc051bGxTYWZlIjtiOjA7fXM6OToiYXJndW1lbnRzIjtPOjU1OiJTeW1mb255XENvbXBvbmVudFxFeHByZXNzaW9uTGFuZ3VhZ2VcTm9kZVxBcmd1bWVudHNOb2RlIjozOntzOjU6Im5vZGVzIjthOjA6e31zOjEwOiJhdHRyaWJ1dGVzIjthOjA6e31zOjg6IgAqAGluZGV4IjtpOi0xO319czoxMDoiYXR0cmlidXRlcyI7YTo0OntzOjQ6InR5cGUiO2k6MTtzOjE2OiJpc19udWxsX2NvYWxlc2NlIjtiOjA7czoxODoiaXNfc2hvcnRfY2lyY3VpdGVkIjtiOjA7czoxMjoiaXNfbnVsbF9zYWZlIjtiOjA7fX1zOjU6ImV4cHIyIjtPOjU0OiJTeW1mb255XENvbXBvbmVudFxFeHByZXNzaW9uTGFuZ3VhZ2VcTm9kZVxDb25zdGFudE5vZGUiOjQ6e3M6NToibm9kZXMiO2E6MDp7fXM6MTA6ImF0dHJpYnV0ZXMiO2E6MTp7czo1OiJ2YWx1ZSI7aTowO31zOjY4OiIAU3ltZm9ueVxDb21wb25lbnRcRXhwcmVzc2lvbkxhbmd1YWdlXE5vZGVcQ29uc3RhbnROb2RlAGlzSWRlbnRpZmllciI7YjowO3M6MTA6ImlzTnVsbFNhZmUiO2I6MDt9fXM6MTA6ImF0dHJpYnV0ZXMiO2E6MDp7fX0=",
+            "NullCoalesceNode(\n    GetAttrNode(type: 1, is_null_coalesce: false, is_short_circuited: false, is_null_safe: false\n        GetAttrNode(type: 1, is_null_coalesce: false, is_short_circuited: false, is_null_safe: false\n            NameNode(name: 'foo')\n            ConstantNode(value: 'bar')\n            ArgumentsNode()\n        )\n        ConstantNode(value: 'baz')\n        ArgumentsNode()\n    )\n    ConstantNode(value: 0)\n)",
+            "(foo.bar.baz) ?? (0)"
+        ],
+        [
+            "a..b",
+            [
+                "a",
+                "b"
+            ],
+            "Tzo1MjoiU3ltZm9ueVxDb21wb25lbnRcRXhwcmVzc2lvbkxhbmd1YWdlXE5vZGVcQmluYXJ5Tm9kZSI6Mjp7czo1OiJub2RlcyI7YToyOntzOjQ6ImxlZnQiO086NTA6IlN5bWZvbnlcQ29tcG9uZW50XEV4cHJlc3Npb25MYW5ndWFnZVxOb2RlXE5hbWVOb2RlIjoyOntzOjU6Im5vZGVzIjthOjA6e31zOjEwOiJhdHRyaWJ1dGVzIjthOjE6e3M6NDoibmFtZSI7czoxOiJhIjt9fXM6NToicmlnaHQiO086NTA6IlN5bWZvbnlcQ29tcG9uZW50XEV4cHJlc3Npb25MYW5ndWFnZVxOb2RlXE5hbWVOb2RlIjoyOntzOjU6Im5vZGVzIjthOjA6e31zOjEwOiJhdHRyaWJ1dGVzIjthOjE6e3M6NDoibmFtZSI7czoxOiJiIjt9fX1zOjEwOiJhdHRyaWJ1dGVzIjthOjE6e3M6ODoib3BlcmF0b3IiO3M6MjoiLi4iO319",
+            "BinaryNode(operator: '..'\n    NameNode(name: 'a')\n    NameNode(name: 'b')\n)",
+            "(a .. b)"
+        ],
+        [
+            "a << 2 | b",
+            [
+                "a",
+                "b"
+            ],
+            "Tzo1MjoiU3ltZm9ueVxDb21wb25lbnRcRXhwcmVzc2lvbkxhbmd1YWdlXE5vZGVcQmluYXJ5Tm9kZSI6Mjp7czo1OiJub2RlcyI7YToyOntzOjQ6ImxlZnQiO086NTI6IlN5bWZvbnlcQ29tcG9uZW50XEV4cHJlc3Npb25MYW5ndWFnZVxOb2RlXEJpbmFyeU5vZGUiOjI6e3M6NToibm9kZXMiO2E6Mjp7czo0OiJsZWZ0IjtPOjUwOiJTeW1mb255XENvbXBvbmVudFxFeHByZXNzaW9uTGFuZ3VhZ2VcTm9kZVxOYW1lTm9kZSI6Mjp7czo1OiJub2RlcyI7YTowOnt9czoxMDoiYXR0cmlidXRlcyI7YToxOntzOjQ6Im5hbWUiO3M6MToiYSI7fX1zOjU6InJpZ2h0IjtPOjU0OiJTeW1mb255XENvbXBvbmVudFxFeHByZXNzaW9uTGFuZ3VhZ2VcTm9kZVxDb25zdGFudE5vZGUiOjQ6e3M6NToibm9kZXMiO2E6MDp7fXM6MTA6ImF0dHJpYnV0ZXMiO2E6MTp7czo1OiJ2YWx1ZSI7aToyO31zOjY4OiIAU3ltZm9ueVxDb21wb25lbnRcRXhwcmVzc2lvbkxhbmd1YWdlXE5vZGVcQ29uc3RhbnROb2RlAGlzSWRlbnRpZmllciI7YjowO3M6MTA6ImlzTnVsbFNhZmUiO2I6MDt9fXM6MTA6ImF0dHJpYnV0ZXMiO2E6MTp7czo4OiJvcGVyYXRvciI7czoyOiI8PCI7fX1zOjU6InJpZ2h0IjtPOjUwOiJTeW1mb255XENvbXBvbmVudFxFeHByZXNzaW9uTGFuZ3VhZ2VcTm9kZVxOYW1lTm9kZSI6Mjp7czo1OiJub2RlcyI7YTowOnt9czoxMDoiYXR0cmlidXRlcyI7YToxOntzOjQ6Im5hbWUiO3M6MToiYiI7fX19czoxMDoiYXR0cmlidXRlcyI7YToxOntzOjg6Im9wZXJhdG9yIjtzOjE6InwiO319",
+            "BinaryNode(operator: '|'\n    BinaryNode(operator: '<<'\n        NameNode(name: 'a')\n        ConstantNode(value: 2)\n    )\n    NameNode(name: 'b')\n)",
+            "((a << 2) | b)"
+        ]
+    ],
+    "invalid": [
+        [
+            "",
+            "TypeError",
+            "Symfony\\Component\\ExpressionLanguage\\SerializedParsedExpression::getNodes(): Return value must be of type Symfony\\Component\\ExpressionLanguage\\Node\\Node, false returned"
+        ],
+        [
+            "eA==",
+            "TypeError",
+            "Symfony\\Component\\ExpressionLanguage\\SerializedParsedExpression::getNodes(): Return value must be of type Symfony\\Component\\ExpressionLanguage\\Node\\Node, false returned"
+        ],
+        [
+            "aTo1Ow==",
+            "TypeError",
+            "Symfony\\Component\\ExpressionLanguage\\SerializedParsedExpression::getNodes(): Return value must be of type Symfony\\Component\\ExpressionLanguage\\Node\\Node, int returned"
+        ],
+        [
+            "Tzo4OiJzdGRDbGFzcyI6MDp7fQ==",
+            "TypeError",
+            "Symfony\\Component\\ExpressionLanguage\\SerializedParsedExpression::getNodes(): Return value must be of type Symfony\\Component\\ExpressionLanguage\\Node\\Node, stdClass returned"
+        ],
+        [
+            "YTowOnt9",
+            "TypeError",
+            "Symfony\\Component\\ExpressionLanguage\\SerializedParsedExpression::getNodes(): Return value must be of type Symfony\\Component\\ExpressionLanguage\\Node\\Node, array returned"
+        ]
+    ]
+}

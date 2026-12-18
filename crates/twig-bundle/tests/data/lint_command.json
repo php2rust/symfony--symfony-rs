@@ -1,0 +1,9 @@
+{
+    "help": "The <info>%command.name%</info> command lints a template and outputs to STDOUT\nthe first encountered syntax error.\n\nYou can validate the syntax of contents passed from STDIN:\n\n  <info>cat filename | php %command.full_name% -</info>\n\nOr the syntax of a file:\n\n  <info>php %command.full_name% filename</info>\n\nOr of a whole directory:\n\n  <info>php %command.full_name% dirname</info>\n\nThe <info>--format</info> option specifies the format of the command output:\n\n  <info>php %command.full_name% dirname --format=json</info>\n\nOr all template files in a bundle:\n\n  <info>php %command.full_name% @AcmeDemoBundle</info>\n",
+    "status": 0,
+    "display": "\n [OK] All 1 Twig files contain valid syntax.                                    \n\n",
+    "no_application": [
+        "Error",
+        "Call to a member function getKernel() on null"
+    ]
+}

@@ -7,7 +7,9 @@
 //! - PHP registers a shutdown function that cleans up the store; here the
 //!   store's lock files are closed when it is dropped.
 //! - The protected methods (`pass()`, `lookup()`, `fetch()`, ...) are not
-//!   hooks a subclass can change.
+//!   hooks a subclass can change; a subclass that runs code before
+//!   `forward()` (the `HttpCache` of `FrameworkBundle`) sets a forward hook
+//!   ([`HttpCache::set_forward_hook`]).
 //! - The kernel is `TerminableInterface` when its
 //!   [`HttpKernelInterface::as_terminable_kernel`] says so.
 //!
@@ -17,7 +19,7 @@
 //! Upstream: symfony/http-kernel HttpCache/HttpCache.php HttpCache/CacheWasLockedException.php
 
 use std::fmt;
-use std::sync::{Arc, Mutex, MutexGuard, PoisonError, Weak};
+use std::sync::{Arc, Mutex, MutexGuard, OnceLock, PoisonError, Weak};
 
 use php_value::datetime::{DateTimeImmutable, TimeZone};
 use php_value::numeric::int_cast;
@@ -128,9 +130,13 @@ struct State {
     backend_request: Option<RequestHandle>,
 }
 
+/// What a subclass's `forward()` does before `parent::forward()`.
+pub type ForwardHook = Box<dyn Fn(&Arc<HttpCache>) -> Result<(), Throwable> + Send + Sync>;
+
 /// `HttpCache`.
 pub struct HttpCache {
     this: Weak<Self>,
+    forward_hook: OnceLock<ForwardHook>,
     kernel: Arc<dyn HttpKernelInterface>,
     store: Arc<dyn StoreInterface>,
     surrogate: Option<Arc<dyn SurrogateInterface>>,
@@ -156,6 +162,7 @@ impl HttpCache {
         });
         Arc::new_cyclic(|this| Self {
             this: this.clone(),
+            forward_hook: OnceLock::new(),
             kernel,
             store,
             surrogate,
@@ -167,6 +174,20 @@ impl HttpCache {
 
     fn state(&self) -> MutexGuard<'_, State> {
         self.state.lock().unwrap_or_else(PoisonError::into_inner)
+    }
+
+    /// Sets what `forward()` does first, as a subclass that overrides it
+    /// and then calls `parent::forward()`. Only the first hook is kept.
+    pub fn set_forward_hook(&self, hook: ForwardHook) {
+        let _ = self.forward_hook.set(hook);
+    }
+
+    /// `$this->options`, with `trace_level` as the constructor set it.
+    pub fn get_options(&self) -> Options {
+        Options {
+            trace_level: Some(self.trace_level),
+            ..self.options.clone()
+        }
     }
 
     /// `getStore()`.
@@ -622,6 +643,12 @@ impl HttpCache {
         catch: bool,
         entry: Option<&ResponseHandle>,
     ) -> Result<ResponseHandle, Throwable> {
+        if let Some(hook) = self.forward_hook.get()
+            && let Some(this) = self.this.upgrade()
+        {
+            hook(&this)?;
+        }
+
         if let Some(surrogate) = &self.surrogate {
             surrogate.add_surrogate_capability(request)?;
         }

@@ -1,0 +1,139 @@
+//! `LoginLinkNotification`, replayed from
+//! `tests/data/login_link_notification.json`
+//! (`oracle/recorders/security_http_login_link_notification.php`,
+//! `scripts/record.sh security-http-login-link-notification`): the SMS
+//! text for links that expire after a number of seconds, and the parts of
+//! the `NotificationEmail` (recipient, subject, content, action). The
+//! e-mail factory here records the parts and makes a plain `Email`.
+//! Upstream has no test for the class.
+//!
+//! Upstream: none
+
+use std::sync::{Arc, Mutex, PoisonError};
+use std::time::{SystemTime, UNIX_EPOCH};
+
+use php_value::datetime::{DateTimeImmutable, TimeZone};
+use rstest::{fixture, rstest};
+use serde_json::Value as Json;
+use symfony_mime::Email;
+use symfony_notifier::notification::SharedNotification;
+use symfony_notifier::recipient::Recipient;
+use symfony_security_http::login_link::LoginLinkDetails;
+use symfony_security_http::login_link::login_link_notification::{self, NotificationEmailParts};
+
+/// The e-mail parts: to, subject, content, action text and URL.
+type Parts = Vec<(String, String, String, String, String)>;
+
+#[fixture]
+fn data() -> Json {
+    serde_json::from_str(include_str!("data/login_link_notification.json")).unwrap()
+}
+
+/// A login link to `url` that expires `seconds` from now.
+fn notification(url: &str, seconds: i64, subject: &str) -> SharedNotification {
+    let now = SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .unwrap()
+        .as_secs();
+    let expires_at = DateTimeImmutable::from_timestamp(
+        i64::try_from(now).unwrap() + seconds,
+        0,
+        TimeZone::Offset(0),
+    );
+    login_link_notification::new(LoginLinkDetails::new(url, expires_at), subject, &[])
+}
+
+fn recipient() -> Recipient {
+    Recipient::new("ryan@example.com", "+15551234567").unwrap()
+}
+
+/// The recorded SMS cases, by index.
+#[rstest]
+#[case::in_30_s(0)]
+#[case::in_59_s(1)]
+#[case::in_60_s(2)]
+#[case::in_61_s(3)]
+#[case::in_119_s(4)]
+#[case::in_600_s(5)]
+#[case::in_3599_s(6)]
+#[case::in_3600_s(7)]
+#[case::in_3601_s(8)]
+#[case::in_7199_s(9)]
+#[case::in_7200_s(10)]
+#[case::in_86400_s(11)]
+#[case::expired_30_s_ago(12)]
+#[case::expired_90_s_ago(13)]
+fn test_sms_message(data: Json, #[case] index: usize) {
+    let url = data["url"].as_str().unwrap();
+    let case = &data["sms"][index];
+    let notification = notification(url, case["seconds"].as_i64().unwrap(), "Welcome!");
+    let message = notification
+        .hooks()
+        .unwrap()
+        .as_sms_message(&notification, &recipient(), None)
+        .unwrap()
+        .unwrap()
+        .unwrap();
+    assert_eq!(case["subject"].as_str().unwrap(), message.subject());
+}
+
+/// The parts `asEmailMessage()` gives the `NotificationEmail`, and the
+/// `LogicException` without twig-bridge. (One test: the factory is
+/// global.)
+#[rstest]
+fn test_email_message(data: Json) {
+    let url = data["url"].as_str().unwrap();
+    let without = notification(url, 600, "Sign in!");
+    let error = without
+        .hooks()
+        .unwrap()
+        .as_email_message(&without, &recipient(), None)
+        .unwrap()
+        .unwrap_err();
+    assert_eq!(
+        "The \"Symfony\\Component\\Security\\Http\\LoginLink\\LoginLinkNotification::asEmailMessage()\" method requires symfony/twig-bridge. Try running \"composer require symfony/twig-bridge\".",
+        error.to_string()
+    );
+
+    let seen: Arc<Mutex<Parts>> = Arc::default();
+    let record = Arc::clone(&seen);
+    login_link_notification::use_notification_email(Arc::new(
+        move |parts: &NotificationEmailParts<'_>| {
+            record.lock().unwrap_or_else(PoisonError::into_inner).push((
+                parts.to.to_owned(),
+                parts.subject.to_owned(),
+                parts.content.to_owned(),
+                parts.action_text.to_owned(),
+                parts.action_url.to_owned(),
+            ));
+            Ok(Email::new(None, None))
+        },
+    ));
+
+    let mut expected = Parts::new();
+    for case in data["email"].as_array().unwrap() {
+        let notification = notification(url, case["seconds"].as_i64().unwrap(), "Sign in!");
+        let content = case["content"].as_str().unwrap();
+        if !content.is_empty() {
+            notification.content(content);
+        }
+        notification
+            .hooks()
+            .unwrap()
+            .as_email_message(&notification, &recipient(), None)
+            .unwrap()
+            .unwrap()
+            .unwrap();
+        expected.push((
+            case["to"][0].as_str().unwrap().to_owned(),
+            case["subject"].as_str().unwrap().to_owned(),
+            case["context_content"].as_str().unwrap().to_owned(),
+            case["action_text"].as_str().unwrap().to_owned(),
+            case["action_url"].as_str().unwrap().to_owned(),
+        ));
+    }
+    assert_eq!(
+        expected,
+        *seen.lock().unwrap_or_else(PoisonError::into_inner)
+    );
+}

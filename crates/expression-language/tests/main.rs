@@ -29,3 +29,4 @@ mod node_null_coalesced_name_node;
 mod node_unary_node;
 mod parser;
 mod php;
+mod serialized_parsed_expression;

@@ -13,6 +13,8 @@ pub mod missing_user_provider;
 pub mod oauth2_user;
 pub mod oidc_user;
 pub mod password_upgrader_interface;
+#[cfg(feature = "password-hasher")]
+pub mod password_user;
 pub mod user_checker_interface;
 pub mod user_interface;
 pub mod user_provider_interface;
