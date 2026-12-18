@@ -21,6 +21,7 @@ mod extension_pass_test;
 mod extension_recorded;
 mod form_services_test;
 mod functional;
+mod lint_command_test;
 mod safe_class_pass_test;
 mod service_files_recorded;
 mod services_test;

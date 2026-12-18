@@ -19,8 +19,10 @@ symfony-finder = { path = "../finder" }
 symfony-http-kernel = { path = "../http-kernel" }
 # TwigErrorRenderer's `$debug`.
 symfony-error-handler = { path = "../error-handler" }
-# The `twig` service and its loader, extension and runtime services.
-symfony-twig-bridge = { path = "../twig-bridge" }
+# The `twig` service and its loader, extension and runtime services;
+# the bridge's lint:twig command, which Command/LintCommand.php extends.
+symfony-twig-bridge = { path = "../twig-bridge", features = ["console"] }
+symfony-console = { workspace = true }
 # The `assets.packages` service of the AssetExtension.
 symfony-asset = { path = "../asset" }
 # The form renderer of the `twig.form.renderer` service.

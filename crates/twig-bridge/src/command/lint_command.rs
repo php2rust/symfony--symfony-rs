@@ -79,12 +79,18 @@ enum Outcome {
     },
 }
 
+/// A subclass's `findFiles($filename)`: given the file name and the
+/// parent's `findFiles()` (`TwigBundle`'s resolves `@Bundle` paths first).
+pub type FindFiles =
+    Box<dyn Fn(&str, &dyn Fn(&str) -> Result<Vec<String>>) -> Result<Vec<String>> + Send + Sync>;
+
 /// `LintCommand`.
 pub struct LintCommand {
     twig: Arc<EnvironmentObject>,
     name_patterns: Vec<String>,
     excludes: Vec<String>,
     format: String,
+    find_files: Option<FindFiles>,
 }
 
 impl LintCommand {
@@ -109,7 +115,15 @@ impl LintCommand {
             name_patterns: name_patterns.unwrap_or_else(|| vec!["*.twig".to_owned()]),
             excludes: Vec::new(),
             format: String::new(),
+            find_files: None,
         }
+    }
+
+    /// The command with a subclass's `findFiles()`.
+    #[must_use]
+    pub fn with_find_files(mut self, find_files: FindFiles) -> Self {
+        self.find_files = Some(find_files);
+        self
     }
 
     /// `getFilesInfo($filenames, $showDeprecations)`.
@@ -132,10 +146,18 @@ impl LintCommand {
         Ok(files_info)
     }
 
-    /// `findFiles($filename)`: the file, or the files of the directory
-    /// whose names match the name patterns, outside the excluded
-    /// directories.
+    /// `findFiles($filename)`: a subclass's, or [`Self::parent_find_files`].
     fn find_files(&self, filename: &str) -> Result<Vec<String>> {
+        match &self.find_files {
+            Some(find_files) => find_files(filename, &|f| self.parent_find_files(f)),
+            None => self.parent_find_files(filename),
+        }
+    }
+
+    /// This class's `findFiles($filename)`: the file, or the files of the
+    /// directory whose names match the name patterns, outside the
+    /// excluded directories.
+    fn parent_find_files(&self, filename: &str) -> Result<Vec<String>> {
         let path = Path::new(filename);
         if path.is_file() {
             return Ok(vec![filename.to_owned()]);

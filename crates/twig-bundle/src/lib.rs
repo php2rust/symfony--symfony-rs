@@ -18,6 +18,7 @@
 pub mod attribute_extension;
 pub mod bridge_services;
 pub mod cache_warmer;
+pub mod command;
 pub mod dependency_injection;
 pub mod form_services;
 pub mod resources;

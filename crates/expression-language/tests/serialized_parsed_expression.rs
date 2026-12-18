@@ -59,8 +59,7 @@ fn nodes_dump_as_php_dumps_them() {
             let expression = row[0].as_str().expect("expression");
             let parsed = SerializedParsedExpression::new(expression, b64(&row[2]));
             let dump = parsed.nodes().and_then(|n| n.dump()).expect("dump");
-            (dump != row[4].as_str().expect("dump"))
-                .then(|| format!("{expression}: {dump:?}"))
+            (dump != row[4].as_str().expect("dump")).then(|| format!("{expression}: {dump:?}"))
         })
         .collect();
     assert_eq!(failures, Vec::<String>::new());
