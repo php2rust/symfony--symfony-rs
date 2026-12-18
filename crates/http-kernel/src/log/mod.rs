@@ -5,6 +5,8 @@
 //!
 //! Upstream: none
 
+#[cfg(feature = "monolog")]
+pub mod debug_logger_configurator;
 pub mod debug_logger_interface;
 pub mod logger;
 

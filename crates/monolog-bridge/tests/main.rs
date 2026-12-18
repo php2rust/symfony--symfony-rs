@@ -19,6 +19,7 @@ mod chrome_php_handler_test;
 mod console_command_processor_test;
 mod console_formatter_test;
 mod console_handler_test;
+mod debug_logger_configurator_test;
 mod debug_processor_test;
 mod elasticsearch_logstash_handler_test;
 mod fire_php_handler_test;

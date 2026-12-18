@@ -166,7 +166,7 @@ HttpKernelInterface.php	HttpKernelInterface	9	ported	crates/http-kernel/src/http
 Kernel.php	Kernel	230	ported	crates/http-kernel/src/kernel.rs
 KernelEvents.php	KernelEvents	30	ported	crates/http-kernel/src/http_kernel.rs
 KernelInterface.php	KernelInterface	12	ported	crates/http-kernel/src/kernel.rs
-Log/DebugLoggerConfigurator.php	DebugLoggerConfigurator	33	pending	
+Log/DebugLoggerConfigurator.php	DebugLoggerConfigurator	33	ported	crates/http-kernel/src/log/debug_logger_configurator.rs
 Log/DebugLoggerInterface.php	DebugLoggerInterface	8	ported	crates/http-kernel/src/log/debug_logger_interface.rs
 Log/Logger.php	Logger	140	ported	crates/http-kernel/src/log/logger.rs
 Profiler/FileProfilerStorage.php	FileProfilerStorage	255	ported	crates/http-kernel/src/profiler/file_profiler_storage.rs

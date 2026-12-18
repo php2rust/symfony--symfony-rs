@@ -32,7 +32,7 @@ symfony-http-client = { path = "../http-client" }
 # Request and RequestStack.
 symfony-http-foundation = { path = "../http-foundation" }
 # Kernel events, DebugLoggerInterface, HttpExceptionInterface.
-symfony-http-kernel = { path = "../http-kernel" }
+symfony-http-kernel = { path = "../http-kernel", features = ["monolog"] }
 # TokenProcessor and SwitchUserTokenProcessor read the token storage.
 symfony-security-core = { path = "../security-core" }
 # ServerLogCommand reads the record dates (createFromFormat()).

@@ -6620,6 +6620,7 @@ dependencies = [
  "base64 0.23.1",
  "flate2",
  "getrandom 0.4.4",
+ "monolog",
  "php2rust-date",
  "php2rust-regex",
  "php2rust-symfony-console",
