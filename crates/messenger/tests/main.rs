@@ -17,6 +17,7 @@ mod decode_failed_message_middleware_test;
 mod deduplicate_middleware_test;
 mod deferred_batch_message_queue_test;
 mod dispatch_after_current_bus_middleware_test;
+mod dispatch_pcntl_signal_listener_test;
 mod dummy_receiver;
 mod envelope_test;
 mod error_details_stamp_test;
