@@ -6,7 +6,9 @@ use std::rc::Rc;
 use symfony_tui::render::RenderContext;
 use symfony_tui::style::{Style, StyleSheet};
 use symfony_tui::terminal::{ScreenBuffer, VirtualTerminal};
-use symfony_tui::widget::{AbstractWidget, ContainerWidget, Lines, Widget, WidgetRef};
+use symfony_tui::widget::{
+    AbstractWidget, ContainerWidget, Lines, ProgressBarWidget, Widget, WidgetRef,
+};
 use symfony_tui::{Result, Tui};
 
 use crate::support::assert_contains;
@@ -134,4 +136,37 @@ fn testTheTextAfterASubElementThatCancelsTheBackgroundKeepsTheBackgroundOfTheCon
     let line = first_styled_line(&terminal);
     assert_contains(b"\x1b[33mK", &line);
     assert_contains(b"\x1b[44m] rest", &line);
+}
+
+#[test]
+fn testTheTextAfterANestedSubElementKeepsTheStyleOfTheOuterOne() {
+    let terminal = terminal();
+    let tui = Tui::new(terminal.clone());
+    tui.add_style_sheet(&StyleSheet::new([
+        (
+            ProgressBarWidget::CLASS.to_owned(),
+            Style::new().with_color("red").unwrap(),
+        ),
+        (
+            format!("{}::text", ProgressBarWidget::CLASS),
+            Style::new().with_color("yellow").unwrap(),
+        ),
+        (
+            format!("{}::bar-fill", ProgressBarWidget::CLASS),
+            Style::new().with_color("green").unwrap(),
+        ),
+        (
+            format!("{}::bar-empty", ProgressBarWidget::CLASS),
+            Style::new().with_color("blue").unwrap(),
+        ),
+    ]));
+    let progress_bar = ProgressBarWidget::with(10, Some("[%bar%] done"));
+    progress_bar.set_bar_width(4);
+    progress_bar.set_progress(5);
+    tui.add(progress_bar);
+    tui.start();
+    tui.process_render().unwrap();
+
+    let line = first_styled_line(&terminal);
+    assert_contains(b"\x1b[33m] done", &line);
 }

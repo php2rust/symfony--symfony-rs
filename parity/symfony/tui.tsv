@@ -775,10 +775,10 @@ Tests/TuiTest.php	TuiTest::testNothingIsDrawnOnceStopped	ported	crates/tui/tests
 Tests/TuiTest.php	TuiTest::testNothingIsDrawnWhenAWidgetStopsTheTuiWhileRendering	ported	crates/tui/tests/tui_test.rs::testNothingIsDrawnWhenAWidgetStopsTheTuiWhileRendering
 Tests/TuiTest.php	TuiTest::testOnInfersEventClassFromClosureTypeHint	ported	crates/tui/tests/tui_test.rs::testOnInfersEventClassFromClosureTypeHint
 Tests/TuiTest.php	TuiTest::testOnInfersEventClassWithPriority	ported	crates/tui/tests/tui_test.rs::testOnInfersEventClassWithPriority
-Tests/TuiTest.php	TuiTest::testOnThrowsWhenEventClassCannotBeInferred	pending	
-Tests/TuiTest.php	TuiTest::testOnThrowsWhenTypeHintIsNotAClass	pending	
+Tests/TuiTest.php	TuiTest::testOnThrowsWhenEventClassCannotBeInferred	n/a: Tui::on() takes the event class as a type parameter, so a listener without an inferable class does not compile	
+Tests/TuiTest.php	TuiTest::testOnThrowsWhenTypeHintIsNotAClass	n/a: Tui::on() takes the event class as a type parameter, so a listener typed with a non-class does not compile	
 Tests/TuiTest.php	TuiTest::testOnTickReceivesDeltaTime	ported	crates/tui/tests/tui_test.rs::testOnTickReceivesDeltaTime
-Tests/TuiTest.php	TuiTest::testOnWorksWithInvokableObject	pending	
+Tests/TuiTest.php	TuiTest::testOnWorksWithInvokableObject	n/a: Rust has no invokable objects apart from closures, which testOnInfersEventClassFromClosureTypeHint covers	
 Tests/TuiTest.php	TuiTest::testRenderAllLinesRespectWidth	ported	crates/tui/tests/tui_test.rs::testRenderAllLinesRespectWidth
 Tests/TuiTest.php	TuiTest::testRequestRenderForce	ported	crates/tui/tests/tui_test.rs::testRequestRenderForce
 Tests/TuiTest.php	TuiTest::testResizeRepaintsTheWholeScreenUnlessOnlyTheHeightChangedInTermux	ported	crates/tui/tests/tui_test.rs::testResizeRepaintsTheWholeScreenUnlessOnlyTheHeightChangedInTermux
@@ -1241,7 +1241,7 @@ Tests/Widget/SettingsListTest.php	SettingsListTest::testSubmenuCloseSetsChildren
 Tests/Widget/SettingsListTest.php	SettingsListTest::testSubmenuListenersCleanedUpOnDetach	ported	crates/tui/tests/widget/settings_list_test.rs::testSubmenuListenersCleanedUpOnDetach
 Tests/Widget/SettingsListTest.php	SettingsListTest::testSubmenuRenderedThroughRenderer	ported	crates/tui/tests/widget/settings_list_test.rs::testSubmenuRenderedThroughRenderer
 Tests/Widget/SettingsListTest.php	SettingsListTest::testUpdateValue	ported	crates/tui/tests/widget/settings_list_test.rs::testUpdateValue
-Tests/Widget/SubElementStyleTest.php	SubElementStyleTest::testTheTextAfterANestedSubElementKeepsTheStyleOfTheOuterOne	pending	
+Tests/Widget/SubElementStyleTest.php	SubElementStyleTest::testTheTextAfterANestedSubElementKeepsTheStyleOfTheOuterOne	ported	crates/tui/tests/widget/sub_element_style_test.rs::testTheTextAfterANestedSubElementKeepsTheStyleOfTheOuterOne
 Tests/Widget/SubElementStyleTest.php	SubElementStyleTest::testTheTextAfterASubElementKeepsTheStyleOfTheContainer	ported	crates/tui/tests/widget/sub_element_style_test.rs::testTheTextAfterASubElementKeepsTheStyleOfTheContainer
 Tests/Widget/SubElementStyleTest.php	SubElementStyleTest::testTheTextAfterASubElementKeepsTheWidgetStyle	ported	crates/tui/tests/widget/sub_element_style_test.rs::testTheTextAfterASubElementKeepsTheWidgetStyle
 Tests/Widget/SubElementStyleTest.php	SubElementStyleTest::testTheTextAfterASubElementThatCancelsTheBackgroundKeepsTheBackgroundOfTheContainer	ported	crates/tui/tests/widget/sub_element_style_test.rs::testTheTextAfterASubElementThatCancelsTheBackgroundKeepsTheBackgroundOfTheContainer
