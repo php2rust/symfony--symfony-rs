@@ -20,10 +20,10 @@ use crate::dependency_injection::security_extension::{
     get, invalid_configuration, load_service_file, ref_value, string,
 };
 use crate::php::isset;
+use crate::remember_me::DecoratedRememberMeHandler;
 
 /// `DecoratedRememberMeHandler::class`.
-const DECORATED_REMEMBER_ME_HANDLER: &str =
-    "Symfony\\Bundle\\SecurityBundle\\RememberMe\\DecoratedRememberMeHandler";
+const DECORATED_REMEMBER_ME_HANDLER: &str = DecoratedRememberMeHandler::CLASS;
 
 /// `DoctrineTokenProvider::class`.
 const DOCTRINE_TOKEN_PROVIDER: &str =

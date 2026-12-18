@@ -27,6 +27,7 @@ mod in_memory_factory_test;
 mod login_link;
 mod main_configuration_test;
 mod passes_recorded;
+mod remember_me;
 mod routing;
 mod security;
 mod security_extension_test;
