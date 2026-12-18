@@ -14,6 +14,7 @@ mod ansi;
 mod event;
 mod input;
 mod r#loop;
+mod render;
 mod style;
 mod support;
 mod terminal;

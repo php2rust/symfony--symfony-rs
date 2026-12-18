@@ -187,6 +187,12 @@ impl ScreenBuffer {
         self.scrollback.iter().map(render_cells).collect()
     }
 
+    /// The cursor row. Rust only: upstream's tests read the private
+    /// `$cursorRow` by reflection.
+    pub const fn get_cursor_row(&self) -> i64 {
+        self.cursor_row
+    }
+
     /// The cells, row by row.
     pub fn get_cells(&self) -> &Rows {
         &self.cells
