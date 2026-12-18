@@ -552,7 +552,7 @@ percentage; later changes are authoritative in `parity/`):
 | symfony/uid | 153 | 153 | 0 | 0 |
 | symfony/unifonic-notifier | 14 | 14 | 0 | 0 |
 | symfony/validator | 1,399 | 1,369 | 30 | 0 |
-| symfony/var-dumper | 237 | 179 | 58 | 0 |
+| symfony/var-dumper | 237 | 180 | 57 | 0 |
 | symfony/var-exporter | 119 | 69 | 50 | 0 |
 | symfony/vonage-notifier | 19 | 19 | 0 | 0 |
 | symfony/web-link | 18 | 18 | 0 | 0 |
@@ -563,7 +563,7 @@ percentage; later changes are authoritative in `parity/`):
 | symfony/yunpian-notifier | 12 | 12 | 0 | 0 |
 | symfony/zendesk-notifier | 11 | 11 | 0 | 0 |
 | symfony/zulip-notifier | 18 | 18 | 0 | 0 |
-| **Total** | **27,535** | **26,506** | **809** | **220** |
+| **Total** | **27,535** | **26,507** | **808** | **220** |
 
 The packages that moved to their own php2rust repositories, and the
 dependencies ported in their own php2rust repositories, keep their test

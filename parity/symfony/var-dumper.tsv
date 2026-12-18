@@ -190,7 +190,7 @@ Tests/Command/Descriptor/HtmlDescriptorTest.php	HtmlDescriptorTest::testItOutput
 Tests/Command/ServerDumpCommandTest.php	ServerDumpCommandTest::testComplete	ported	crates/console/tests/server_dump_command_test.rs::testComplete
 Tests/Dumper/CliDumperTest.php	CliDumperTest::testBuiltInClassString	ported	crates/var-dumper/tests/cli_dumper_test.rs::testBuiltInClassString
 Tests/Dumper/CliDumperTest.php	CliDumperTest::testC1ControlCharsAreEscaped	ported	crates/var-dumper/tests/cli_dumper_test.rs::testC1ControlCharsAreEscaped
-Tests/Dumper/CliDumperTest.php	CliDumperTest::testClassDumpStubNested	n/a: ClassDumpStub needs a PHP class table (static properties), which php-value does not have	
+Tests/Dumper/CliDumperTest.php	CliDumperTest::testClassDumpStubNested	ported	crates/var-dumper/tests/cli_dumper_test.rs::testClassDumpStubNested
 Tests/Dumper/CliDumperTest.php	CliDumperTest::testClassString	n/a: a class-string dump needs a PHP class table (static properties), which php-value does not have	
 Tests/Dumper/CliDumperTest.php	CliDumperTest::testClosedResource	ported	crates/var-dumper/tests/cli_dumper_test.rs::testClosedResource
 Tests/Dumper/CliDumperTest.php	CliDumperTest::testCollapse	ported	crates/var-dumper/tests/cli_dumper_test.rs::testCollapse

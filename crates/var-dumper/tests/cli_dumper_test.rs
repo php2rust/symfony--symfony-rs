@@ -240,7 +240,7 @@ fn testClassDumpStubNested() {
 /// A static property's current value, given by the caller, is dumped in
 /// place of its default (the output PHP 8.4 gives after setting them).
 #[test]
-fn testClassDumpStubNestedWithChangedValue() {
+fn class_dump_stub_nested_with_changed_value() {
     let mut data = PhpArray::new();
     data.insert(
         "foo",

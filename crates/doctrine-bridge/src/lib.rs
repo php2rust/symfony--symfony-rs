@@ -19,8 +19,8 @@ pub mod manager_registry_object;
 pub mod messenger;
 pub mod middleware;
 pub mod property_info;
-#[cfg(feature = "security")]
 pub mod schema_listener;
+#[cfg(feature = "security")]
 pub mod security;
 pub mod test;
 pub mod types;

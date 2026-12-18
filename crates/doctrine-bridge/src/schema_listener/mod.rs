@@ -13,6 +13,7 @@
 //!
 //! Upstream: symfony/doctrine-bridge SchemaListener/AbstractSchemaListener.php
 
+#[cfg(any(feature = "cache", feature = "lock", feature = "security"))]
 mod configurators;
 mod listeners;
 
