@@ -53,6 +53,10 @@ impl TickEvent {
     }
 }
 
+impl super::EventClass for TickEvent {
+    const CLASS: &'static str = Self::CLASS;
+}
+
 impl EventObject for TickEvent {
     fn class(&self) -> &'static str {
         Self::CLASS

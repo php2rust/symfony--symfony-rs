@@ -22,6 +22,21 @@ symfony-event-dispatcher-contracts = { path = "../event-dispatcher-contracts" }
 indexmap = "2"
 # PHP's float to string and to int, microtime() and its mocked clock.
 php-value = { workspace = true }
+# revolt/event-loop: AdaptativeTicker, Terminal and Tui run on it
+# (php2rust/revolt--event-loop-rs, the revision symfony/tui needs).
+revolt-event-loop = { git = "https://github.com/php2rust/revolt--event-loop-rs", rev = "7e57f1c6eda026648779c47d6b91aadd56ec8309" }
+# FigletFont::load() reads fonts zipped the way FIGlet ships them
+# (ZipArchive in upstream), as Lokalise's provider reads its export.
+zip = { version = "9.9.0", default-features = false, features = ["deflate-flate2"] }
+# The pure-Rust backend of zip's deflate (flate2's default feature).
+flate2 = "1.1"
+
+[target.'cfg(unix)'.dependencies]
+# Terminal reads STDIN and writes STDOUT with one system call each, as
+# PHP's unbuffered streams do, waits on them with `poll()`
+# (`stream_select()`) and names SIGWINCH, without `unsafe` (PLAN.md row
+# "TUI terminal I/O"). Windows has no Terminal: upstream's needs stty.
+rustix = { version = "1.1.6", default-features = false, features = ["std", "event", "process"] }
 
 [dev-dependencies]
 rstest = "0.26.1"

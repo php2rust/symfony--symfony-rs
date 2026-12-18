@@ -3,12 +3,14 @@
 //!
 //! Upstream: none
 
+pub mod adaptative_ticker;
 pub mod fixed_step_accumulator;
 pub mod loop_clock;
 pub mod periodic_stepper;
 pub mod tick_runtime_interface;
 pub mod tick_scheduler;
 
+pub use adaptative_ticker::AdaptativeTicker;
 pub use fixed_step_accumulator::FixedStepAccumulator;
 pub use loop_clock::LoopClock;
 pub use periodic_stepper::PeriodicStepper;

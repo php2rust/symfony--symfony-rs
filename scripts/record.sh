@@ -41,6 +41,7 @@
 #   scripts/record.sh var-exporter crates/var-exporter/tests/data/export.json (VarExporter::export() without objects)
 #   scripts/record.sh tui-char-classes crates/tui/tests/data/char_classes.tsv (mb_strwidth() and the PCRE classes symfony/tui uses, per code point; then scripts/gen-tui-tables.py)
 #   scripts/record.sh tui-screen-buffer crates/tui/tests/data/screen_buffer.json (ScreenBuffer and ScreenBufferHtmlRenderer on terminal output; needs intl)
+#   scripts/record.sh tui-cell-buffer crates/tui/tests/data/cell_buffer.json (CellBuffer::writeAnsiLines() and toLines() on generated SGR and wide-character input)
 #   scripts/record.sh tui-key-parser crates/tui/tests/data/key_parser.json (KeyParser on terminal input, with the Kitty protocol off and on)
 #   scripts/record.sh var-exporter-objects crates/var-exporter/tests/data/objects.json (VarExporter::export() with objects)
 #   scripts/record.sh twig-bundle-form-services crates/twig-bundle/tests/data/form_services.json (a form rendered by the form services)
@@ -519,6 +520,16 @@ tui_screen_buffer() {
     python -c "import json,sys; json.load(open(sys.argv[1]))" "$tmp"
     mv "$tmp" "$out"
     echo "tui screen buffer vectors written to $out"
+}
+
+tui_cell_buffer() {
+    local out=crates/tui/tests/data/cell_buffer.json tmp
+    mkdir -p oracle/out "$(dirname "$out")"
+    tmp=$(mktemp -p oracle/out)
+    oracle oracle/recorders/tui_cell_buffer.php > "$tmp"
+    python -c "import json,sys; json.load(open(sys.argv[1]))" "$tmp"
+    mv "$tmp" "$out"
+    echo "tui cell buffer vectors written to $out"
 }
 
 tui_key_parser() {
@@ -2250,6 +2261,7 @@ case "${1:-}" in
     var-exporter) var_exporter ;;
     tui-char-classes) tui_char_classes ;;
     tui-screen-buffer) tui_screen_buffer ;;
+    tui-cell-buffer) tui_cell_buffer ;;
     tui-key-parser) tui_key_parser ;;
     var-exporter-objects) var_exporter_objects ;;
     browser-kit-cookie-dates) browser_kit_cookie_dates ;;
