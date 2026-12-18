@@ -4637,6 +4637,7 @@ crates/process/src/pipes.rs	symfony/process	Pipes/AbstractPipes.php	08aa69fa0998
 crates/process/src/pipes.rs	symfony/process	Pipes/UnixPipes.php	08aa69fa0998bb65a089f9e148a2c0f8b391398e
 crates/process/src/process.rs	symfony/process	Process.php	08aa69fa0998bb65a089f9e148a2c0f8b391398e
 crates/process/src/process_utils.rs	symfony/process	ProcessUtils.php	08aa69fa0998bb65a089f9e148a2c0f8b391398e
+crates/process/src/windows_pipes.rs	symfony/process	Pipes/WindowsPipes.php	08aa69fa0998bb65a089f9e148a2c0f8b391398e
 crates/process/tests/create_new_console_test.rs	symfony/process	Tests/CreateNewConsoleTest.php	08aa69fa0998bb65a089f9e148a2c0f8b391398e
 crates/process/tests/executable_finder_test.rs	symfony/process	Tests/ExecutableFinderTest.php	08aa69fa0998bb65a089f9e148a2c0f8b391398e
 crates/process/tests/php_executable_finder_test.rs	symfony/process	Tests/PhpExecutableFinderTest.php	08aa69fa0998bb65a089f9e148a2c0f8b391398e

@@ -19,6 +19,6 @@ PhpSubprocess.php	PhpSubprocess	89	n/a: runs PHP code with the php binary
 Pipes/AbstractPipes.php	AbstractPipes	147	ported	crates/process/src/pipes.rs
 Pipes/PipesInterface.php	PipesInterface	11	ported	crates/process/src/pipes.rs
 Pipes/UnixPipes.php	UnixPipes	99	ported	crates/process/src/pipes.rs
-Pipes/WindowsPipes.php	WindowsPipes	137	pending	
+Pipes/WindowsPipes.php	WindowsPipes	137	ported	crates/process/src/windows_pipes.rs
 Process.php	Process	955	ported	crates/process/src/process.rs
 ProcessUtils.php	ProcessUtils	30	ported	crates/process/src/process_utils.rs
