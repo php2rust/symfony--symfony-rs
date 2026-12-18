@@ -481,15 +481,15 @@ Tests/Render/TextAlignTest.php	TextAlignTest::testTextCenterWithColor	ported	cra
 Tests/Render/TextAlignTest.php	TextAlignTest::testTextCenterWithPadding	ported	crates/tui/tests/render/text_align_test.rs::testTextCenterWithPadding
 Tests/Render/WidgetRectTest.php	WidgetRectTest::testContains	ported	crates/tui/tests/render/widget_rect_test.rs::testContains
 Tests/Render/WidgetRectTest.php	WidgetRectTest::testToRelative	ported	crates/tui/tests/render/widget_rect_test.rs::testToRelative
-Tests/StateDiffTest.php	StateDiffTest::testAddedLines	pending	
-Tests/StateDiffTest.php	StateDiffTest::testChangedLines	pending	
-Tests/StateDiffTest.php	StateDiffTest::testComplexDiff	pending	
-Tests/StateDiffTest.php	StateDiffTest::testEmptyInputEdgeCases	pending	
-Tests/StateDiffTest.php	StateDiffTest::testHtmlReport	pending	
-Tests/StateDiffTest.php	StateDiffTest::testIdenticalOutputs	pending	
-Tests/StateDiffTest.php	StateDiffTest::testRemovedLines	pending	
-Tests/StateDiffTest.php	StateDiffTest::testSideBySide	pending	
-Tests/StateDiffTest.php	StateDiffTest::testUnifiedDiffFormat	pending	
+Tests/StateDiffTest.php	StateDiffTest::testAddedLines	ported	crates/tui/tests/state_diff_test.rs::testAddedLines
+Tests/StateDiffTest.php	StateDiffTest::testChangedLines	ported	crates/tui/tests/state_diff_test.rs::testChangedLines
+Tests/StateDiffTest.php	StateDiffTest::testComplexDiff	ported	crates/tui/tests/state_diff_test.rs::testComplexDiff
+Tests/StateDiffTest.php	StateDiffTest::testEmptyInputEdgeCases	ported	crates/tui/tests/state_diff_test.rs::testEmptyInputEdgeCases
+Tests/StateDiffTest.php	StateDiffTest::testHtmlReport	ported	crates/tui/tests/state_diff_test.rs::testHtmlReport
+Tests/StateDiffTest.php	StateDiffTest::testIdenticalOutputs	ported	crates/tui/tests/state_diff_test.rs::testIdenticalOutputs
+Tests/StateDiffTest.php	StateDiffTest::testRemovedLines	ported	crates/tui/tests/state_diff_test.rs::testRemovedLines
+Tests/StateDiffTest.php	StateDiffTest::testSideBySide	ported	crates/tui/tests/state_diff_test.rs::testSideBySide
+Tests/StateDiffTest.php	StateDiffTest::testUnifiedDiffFormat	ported	crates/tui/tests/state_diff_test.rs::testUnifiedDiffFormat
 Tests/Style/BorderPatternTest.php	BorderPatternTest::testFromNameReturnsExpectedCharsAndIsNone	ported	crates/tui/tests/style/border_pattern_test.rs::testFromNameReturnsExpectedCharsAndIsNone
 Tests/Style/BorderPatternTest.php	BorderPatternTest::testFromNameThrowsOnUnknown	ported	crates/tui/tests/style/border_pattern_test.rs::testFromNameThrowsOnUnknown
 Tests/Style/BorderPatternTest.php	BorderPatternTest::testNonReverseVideoStrategiesDoNotEmitReverseVideoAnsi	ported	crates/tui/tests/style/border_pattern_test.rs::testNonReverseVideoStrategiesDoNotEmitReverseVideoAnsi
@@ -724,23 +724,23 @@ Tests/Terminal/ScreenBufferTest.php	ScreenBufferTest::testWideCharacterWithStyle
 Tests/Terminal/ScreenBufferTest.php	ScreenBufferTest::testWriteAndGetScreen	ported	crates/tui/tests/terminal/screen_buffer_test.rs::testWriteAndGetScreen
 Tests/Terminal/ScreenBufferTest.php	ScreenBufferTest::testWritingRightOfAnErasedRangeKeepsTheCharactersInBetween	ported	crates/tui/tests/terminal/screen_buffer_test.rs::testWritingRightOfAnErasedRangeKeepsTheCharactersInBetween
 Tests/Terminal/ScreenBufferTest.php	ScreenBufferTest::testWritingRightOfAnErasedRangeKeepsTheirStyles	ported	crates/tui/tests/terminal/screen_buffer_test.rs::testWritingRightOfAnErasedRangeKeepsTheirStyles
-Tests/Terminal/TerminalTest.php	TerminalTest::testALoneEscapeIsTheEscapeKeyOnceNothingFollows	pending	
-Tests/Terminal/TerminalTest.php	TerminalTest::testALoneEscapeWaitsLongerOverSsh	pending	
-Tests/Terminal/TerminalTest.php	TerminalTest::testAnEscapeSequenceSplitAcrossReadsIsNotTakenForTheEscapeKey	pending	
-Tests/Terminal/TerminalTest.php	TerminalTest::testAnEscapeSequenceThatNeverCompletesStopsHoldingInputBack	pending	
-Tests/Terminal/TerminalTest.php	TerminalTest::testDiscardsTheKeyReleasesStillOnTheirWayWhenStopping	pending	
-Tests/Terminal/TerminalTest.php	TerminalTest::testFireAndForgetDoesNotBlock	pending	
-Tests/Terminal/TerminalTest.php	TerminalTest::testFireAndForgetProcessSurvivesCallerScope	pending	
-Tests/Terminal/TerminalTest.php	TerminalTest::testLeavesNoCallbackBehindOnceStoppedAfterStdinReachedEof	pending	
-Tests/Terminal/TerminalTest.php	TerminalTest::testLeavesNoCallbackBehindWhenAPendingKeyStopsTheTerminal	pending	
-Tests/Terminal/TerminalTest.php	TerminalTest::testStartForgetsTheSizeReadBefore	pending	
-Tests/Terminal/TerminalTest.php	TerminalTest::testStopsWatchingStdinOnceItReachedEof	pending	
-Tests/Terminal/TerminalTest.php	TerminalTest::testStopsWithoutAReplyOfTheTerminal	pending	
-Tests/Terminal/TerminalTest.php	TerminalTest::testTheStartOfASplitSequenceIsDroppedWhenItsEndNeverComes	pending	
-Tests/Terminal/TerminalTest.php	TerminalTest::testUsesTheSizeFromTheEnvironmentWhenSttyCannotTell	pending	
-Tests/Terminal/TerminalTest.php	TerminalTest::testWriteGivesUpWhenNothingReadsStdoutAnymore	pending	
-Tests/Terminal/TerminalTest.php	TerminalTest::testWritesTheWholeStringWhenStdoutIsNonBlocking	pending	
-Tests/Terminal/TerminalTest.php	TerminalTest::testZeroDimensionsFallBackToTheDefaultSize	pending	
+Tests/Terminal/TerminalTest.php	TerminalTest::testALoneEscapeIsTheEscapeKeyOnceNothingFollows	ported	crates/tui/tests/terminal/terminal_test.rs::testALoneEscapeIsTheEscapeKeyOnceNothingFollows
+Tests/Terminal/TerminalTest.php	TerminalTest::testALoneEscapeWaitsLongerOverSsh	ported	crates/tui/tests/terminal/terminal_test.rs::testALoneEscapeWaitsLongerOverSsh
+Tests/Terminal/TerminalTest.php	TerminalTest::testAnEscapeSequenceSplitAcrossReadsIsNotTakenForTheEscapeKey	ported	crates/tui/tests/terminal/terminal_test.rs::testAnEscapeSequenceSplitAcrossReadsIsNotTakenForTheEscapeKey
+Tests/Terminal/TerminalTest.php	TerminalTest::testAnEscapeSequenceThatNeverCompletesStopsHoldingInputBack	ported	crates/tui/tests/terminal/terminal_test.rs::testAnEscapeSequenceThatNeverCompletesStopsHoldingInputBack
+Tests/Terminal/TerminalTest.php	TerminalTest::testDiscardsTheKeyReleasesStillOnTheirWayWhenStopping	ported	crates/tui/tests/terminal/terminal_test.rs::testDiscardsTheKeyReleasesStillOnTheirWayWhenStopping
+Tests/Terminal/TerminalTest.php	TerminalTest::testFireAndForgetDoesNotBlock	ported	crates/tui/tests/terminal/terminal_test.rs::testFireAndForgetDoesNotBlock
+Tests/Terminal/TerminalTest.php	TerminalTest::testFireAndForgetProcessSurvivesCallerScope	ported	crates/tui/tests/terminal/terminal_test.rs::testFireAndForgetProcessSurvivesCallerScope
+Tests/Terminal/TerminalTest.php	TerminalTest::testLeavesNoCallbackBehindOnceStoppedAfterStdinReachedEof	ported	crates/tui/tests/terminal/terminal_test.rs::testLeavesNoCallbackBehindOnceStoppedAfterStdinReachedEof
+Tests/Terminal/TerminalTest.php	TerminalTest::testLeavesNoCallbackBehindWhenAPendingKeyStopsTheTerminal	ported	crates/tui/tests/terminal/terminal_test.rs::testLeavesNoCallbackBehindWhenAPendingKeyStopsTheTerminal
+Tests/Terminal/TerminalTest.php	TerminalTest::testStartForgetsTheSizeReadBefore	ported	crates/tui/tests/terminal/terminal_test.rs::testStartForgetsTheSizeReadBefore
+Tests/Terminal/TerminalTest.php	TerminalTest::testStopsWatchingStdinOnceItReachedEof	ported	crates/tui/tests/terminal/terminal_test.rs::testStopsWatchingStdinOnceItReachedEof
+Tests/Terminal/TerminalTest.php	TerminalTest::testStopsWithoutAReplyOfTheTerminal	ported	crates/tui/tests/terminal/terminal_test.rs::testStopsWithoutAReplyOfTheTerminal
+Tests/Terminal/TerminalTest.php	TerminalTest::testTheStartOfASplitSequenceIsDroppedWhenItsEndNeverComes	ported	crates/tui/tests/terminal/terminal_test.rs::testTheStartOfASplitSequenceIsDroppedWhenItsEndNeverComes
+Tests/Terminal/TerminalTest.php	TerminalTest::testUsesTheSizeFromTheEnvironmentWhenSttyCannotTell	ported	crates/tui/tests/terminal/terminal_test.rs::testUsesTheSizeFromTheEnvironmentWhenSttyCannotTell
+Tests/Terminal/TerminalTest.php	TerminalTest::testWriteGivesUpWhenNothingReadsStdoutAnymore	ported	crates/tui/tests/terminal/terminal_test.rs::testWriteGivesUpWhenNothingReadsStdoutAnymore
+Tests/Terminal/TerminalTest.php	TerminalTest::testWritesTheWholeStringWhenStdoutIsNonBlocking	ported	crates/tui/tests/terminal/terminal_test.rs::testWritesTheWholeStringWhenStdoutIsNonBlocking
+Tests/Terminal/TerminalTest.php	TerminalTest::testZeroDimensionsFallBackToTheDefaultSize	ported	crates/tui/tests/terminal/terminal_test.rs::testZeroDimensionsFallBackToTheDefaultSize
 Tests/Terminal/VirtualTerminalTest.php	VirtualTerminalTest::testConsumeOutputReturnsAndClearsBuffer	ported	crates/tui/tests/terminal/virtual_terminal_test.rs::testConsumeOutputReturnsAndClearsBuffer
 Tests/Terminal/VirtualTerminalTest.php	VirtualTerminalTest::testSetTitleSanitizesInput	ported	crates/tui/tests/terminal/virtual_terminal_test.rs::testSetTitleSanitizesInput
 Tests/Terminal/VirtualTerminalTest.php	VirtualTerminalTest::testSimulateInputForwardsKeySequences	ported	crates/tui/tests/terminal/virtual_terminal_test.rs::testSimulateInputForwardsKeySequences
@@ -1149,58 +1149,58 @@ Tests/Widget/MarkdownTest.php	MarkdownTest::testWrappedCodeBackgroundDoesNotGoOn
 Tests/Widget/MarkdownTest.php	MarkdownTest::testWrappedTableCellBackgroundDoesNotLeakIntoTheRestOfTheRow	pending	
 Tests/Widget/MarkdownTest.php	MarkdownTest::testWrappedTableCellInABlockquoteKeepsTheQuoteStyleForTheRestOfTheRow	pending	
 Tests/Widget/MarkdownTest.php	MarkdownTest::testWrappedTableCellStyleDoesNotLeakIntoTheRestOfTheRow	pending	
-Tests/Widget/ProgressBarTest.php	ProgressBarTest::testAMessageWithLineBreaksStaysOnOneRow	pending	
-Tests/Widget/ProgressBarTest.php	ProgressBarTest::testAdvance	pending	
-Tests/Widget/ProgressBarTest.php	ProgressBarTest::testAttachResumesScheduledTickWhenRunning	pending	
-Tests/Widget/ProgressBarTest.php	ProgressBarTest::testBarCharacters	pending	
-Tests/Widget/ProgressBarTest.php	ProgressBarTest::testBarOffset	pending	
-Tests/Widget/ProgressBarTest.php	ProgressBarTest::testBarOffsetIndeterminate	pending	
-Tests/Widget/ProgressBarTest.php	ProgressBarTest::testBarWidth	pending	
-Tests/Widget/ProgressBarTest.php	ProgressBarTest::testBarWidthMinimumIsOne	pending	
-Tests/Widget/ProgressBarTest.php	ProgressBarTest::testConstructionDeterminate	pending	
-Tests/Widget/ProgressBarTest.php	ProgressBarTest::testConstructionIndeterminate	pending	
-Tests/Widget/ProgressBarTest.php	ProgressBarTest::testCustomPlaceholderFormatter	pending	
-Tests/Widget/ProgressBarTest.php	ProgressBarTest::testDefaultPlaceholderFormatter	pending	
-Tests/Widget/ProgressBarTest.php	ProgressBarTest::testDetachClearsScheduledTickId	pending	
-Tests/Widget/ProgressBarTest.php	ProgressBarTest::testElapsedPlaceholder	pending	
-Tests/Widget/ProgressBarTest.php	ProgressBarTest::testEstimatedAndRemainingAtZeroStep	pending	
-Tests/Widget/ProgressBarTest.php	ProgressBarTest::testFinish	pending	
-Tests/Widget/ProgressBarTest.php	ProgressBarTest::testFinishIndeterminate	pending	
-Tests/Widget/ProgressBarTest.php	ProgressBarTest::testFormat	pending	
-Tests/Widget/ProgressBarTest.php	ProgressBarTest::testFormatConstants	pending	
-Tests/Widget/ProgressBarTest.php	ProgressBarTest::testFormatSpecifiers	pending	
-Tests/Widget/ProgressBarTest.php	ProgressBarTest::testGetRemainingIndeterminate	pending	
-Tests/Widget/ProgressBarTest.php	ProgressBarTest::testInstanceFormatterOverridesDefault	pending	
-Tests/Widget/ProgressBarTest.php	ProgressBarTest::testLineFillsAvailableWidth	pending	
-Tests/Widget/ProgressBarTest.php	ProgressBarTest::testMemoryPlaceholder	pending	
-Tests/Widget/ProgressBarTest.php	ProgressBarTest::testMessages	pending	
-Tests/Widget/ProgressBarTest.php	ProgressBarTest::testNamedMessages	pending	
-Tests/Widget/ProgressBarTest.php	ProgressBarTest::testNegativeMaxStepsMakesIndeterminate	pending	
-Tests/Widget/ProgressBarTest.php	ProgressBarTest::testPercentAtZeroMax	pending	
-Tests/Widget/ProgressBarTest.php	ProgressBarTest::testRenderBarShrinkingToFitWidth	pending	
-Tests/Widget/ProgressBarTest.php	ProgressBarTest::testRenderComplete	pending	
-Tests/Widget/ProgressBarTest.php	ProgressBarTest::testRenderDeterminate	pending	
-Tests/Widget/ProgressBarTest.php	ProgressBarTest::testRenderInATerminalTooNarrowForTheBar	pending	
-Tests/Widget/ProgressBarTest.php	ProgressBarTest::testRenderIndeterminate	pending	
-Tests/Widget/ProgressBarTest.php	ProgressBarTest::testRenderNeverExceedsTheAvailableWidth	pending	
-Tests/Widget/ProgressBarTest.php	ProgressBarTest::testRenderWithMessagePlaceholder	pending	
-Tests/Widget/ProgressBarTest.php	ProgressBarTest::testSetMaxStepsToZeroMakesIndeterminate	pending	
-Tests/Widget/ProgressBarTest.php	ProgressBarTest::testSetMaxStepsUpdatesPercent	pending	
-Tests/Widget/ProgressBarTest.php	ProgressBarTest::testSetProgress	pending	
-Tests/Widget/ProgressBarTest.php	ProgressBarTest::testSetProgressBeyondMaxExtendsMax	pending	
-Tests/Widget/ProgressBarTest.php	ProgressBarTest::testSetProgressNegativeClampsToZero	pending	
-Tests/Widget/ProgressBarTest.php	ProgressBarTest::testStartAtNegativeStepClampsToZero	pending	
-Tests/Widget/ProgressBarTest.php	ProgressBarTest::testStartKeepsMaxIfNull	pending	
-Tests/Widget/ProgressBarTest.php	ProgressBarTest::testStartResetsState	pending	
-Tests/Widget/ProgressBarTest.php	ProgressBarTest::testStepWidth	pending	
-Tests/Widget/ProgressBarTest.php	ProgressBarTest::testStepWidthIndeterminate	pending	
-Tests/Widget/ProgressBarTest.php	ProgressBarTest::testSubElementStylesFromStylesheet	pending	
-Tests/Widget/ProgressBarTest.php	ProgressBarTest::testTheBarIsAsWideAsItWasAskedToBe	pending	
-Tests/Widget/ProgressBarTest.php	ProgressBarTest::testTickAdvancesIndeterminateBar	pending	
-Tests/Widget/ProgressBarTest.php	ProgressBarTest::testTickDoesNotAdvanceDeterminateBar	pending	
-Tests/Widget/ProgressBarTest.php	ProgressBarTest::testTickWhenNotRunningReturnsFalse	pending	
-Tests/Widget/ProgressBarTest.php	ProgressBarTest::testTickWhenRunningReturnsTrue	pending	
-Tests/Widget/ProgressBarTest.php	ProgressBarTest::testUnknownPlaceholderLeftAsIs	pending	
+Tests/Widget/ProgressBarTest.php	ProgressBarTest::testAMessageWithLineBreaksStaysOnOneRow	ported	crates/tui/tests/widget/progress_bar_test.rs::testAMessageWithLineBreaksStaysOnOneRow
+Tests/Widget/ProgressBarTest.php	ProgressBarTest::testAdvance	ported	crates/tui/tests/widget/progress_bar_test.rs::testAdvance
+Tests/Widget/ProgressBarTest.php	ProgressBarTest::testAttachResumesScheduledTickWhenRunning	ported	crates/tui/tests/widget/progress_bar_test.rs::testAttachResumesScheduledTickWhenRunning
+Tests/Widget/ProgressBarTest.php	ProgressBarTest::testBarCharacters	ported	crates/tui/tests/widget/progress_bar_test.rs::testBarCharacters
+Tests/Widget/ProgressBarTest.php	ProgressBarTest::testBarOffset	ported	crates/tui/tests/widget/progress_bar_test.rs::testBarOffset
+Tests/Widget/ProgressBarTest.php	ProgressBarTest::testBarOffsetIndeterminate	ported	crates/tui/tests/widget/progress_bar_test.rs::testBarOffsetIndeterminate
+Tests/Widget/ProgressBarTest.php	ProgressBarTest::testBarWidth	ported	crates/tui/tests/widget/progress_bar_test.rs::testBarWidth
+Tests/Widget/ProgressBarTest.php	ProgressBarTest::testBarWidthMinimumIsOne	ported	crates/tui/tests/widget/progress_bar_test.rs::testBarWidthMinimumIsOne
+Tests/Widget/ProgressBarTest.php	ProgressBarTest::testConstructionDeterminate	ported	crates/tui/tests/widget/progress_bar_test.rs::testConstructionDeterminate
+Tests/Widget/ProgressBarTest.php	ProgressBarTest::testConstructionIndeterminate	ported	crates/tui/tests/widget/progress_bar_test.rs::testConstructionIndeterminate
+Tests/Widget/ProgressBarTest.php	ProgressBarTest::testCustomPlaceholderFormatter	ported	crates/tui/tests/widget/progress_bar_test.rs::testCustomPlaceholderFormatter
+Tests/Widget/ProgressBarTest.php	ProgressBarTest::testDefaultPlaceholderFormatter	ported	crates/tui/tests/widget/progress_bar_test.rs::testDefaultPlaceholderFormatter
+Tests/Widget/ProgressBarTest.php	ProgressBarTest::testDetachClearsScheduledTickId	ported	crates/tui/tests/widget/progress_bar_test.rs::testDetachClearsScheduledTickId
+Tests/Widget/ProgressBarTest.php	ProgressBarTest::testElapsedPlaceholder	ported	crates/tui/tests/widget/progress_bar_test.rs::testElapsedPlaceholder
+Tests/Widget/ProgressBarTest.php	ProgressBarTest::testEstimatedAndRemainingAtZeroStep	ported	crates/tui/tests/widget/progress_bar_test.rs::testEstimatedAndRemainingAtZeroStep
+Tests/Widget/ProgressBarTest.php	ProgressBarTest::testFinish	ported	crates/tui/tests/widget/progress_bar_test.rs::testFinish
+Tests/Widget/ProgressBarTest.php	ProgressBarTest::testFinishIndeterminate	ported	crates/tui/tests/widget/progress_bar_test.rs::testFinishIndeterminate
+Tests/Widget/ProgressBarTest.php	ProgressBarTest::testFormat	ported	crates/tui/tests/widget/progress_bar_test.rs::testFormat
+Tests/Widget/ProgressBarTest.php	ProgressBarTest::testFormatConstants	ported	crates/tui/tests/widget/progress_bar_test.rs::testFormatConstants
+Tests/Widget/ProgressBarTest.php	ProgressBarTest::testFormatSpecifiers	ported	crates/tui/tests/widget/progress_bar_test.rs::testFormatSpecifiers
+Tests/Widget/ProgressBarTest.php	ProgressBarTest::testGetRemainingIndeterminate	ported	crates/tui/tests/widget/progress_bar_test.rs::testGetRemainingIndeterminate
+Tests/Widget/ProgressBarTest.php	ProgressBarTest::testInstanceFormatterOverridesDefault	ported	crates/tui/tests/widget/progress_bar_test.rs::testInstanceFormatterOverridesDefault
+Tests/Widget/ProgressBarTest.php	ProgressBarTest::testLineFillsAvailableWidth	ported	crates/tui/tests/widget/progress_bar_test.rs::testLineFillsAvailableWidth
+Tests/Widget/ProgressBarTest.php	ProgressBarTest::testMemoryPlaceholder	ported	crates/tui/tests/widget/progress_bar_test.rs::testMemoryPlaceholder
+Tests/Widget/ProgressBarTest.php	ProgressBarTest::testMessages	ported	crates/tui/tests/widget/progress_bar_test.rs::testMessages
+Tests/Widget/ProgressBarTest.php	ProgressBarTest::testNamedMessages	ported	crates/tui/tests/widget/progress_bar_test.rs::testNamedMessages
+Tests/Widget/ProgressBarTest.php	ProgressBarTest::testNegativeMaxStepsMakesIndeterminate	ported	crates/tui/tests/widget/progress_bar_test.rs::testNegativeMaxStepsMakesIndeterminate
+Tests/Widget/ProgressBarTest.php	ProgressBarTest::testPercentAtZeroMax	ported	crates/tui/tests/widget/progress_bar_test.rs::testPercentAtZeroMax
+Tests/Widget/ProgressBarTest.php	ProgressBarTest::testRenderBarShrinkingToFitWidth	ported	crates/tui/tests/widget/progress_bar_test.rs::testRenderBarShrinkingToFitWidth
+Tests/Widget/ProgressBarTest.php	ProgressBarTest::testRenderComplete	ported	crates/tui/tests/widget/progress_bar_test.rs::testRenderComplete
+Tests/Widget/ProgressBarTest.php	ProgressBarTest::testRenderDeterminate	ported	crates/tui/tests/widget/progress_bar_test.rs::testRenderDeterminate
+Tests/Widget/ProgressBarTest.php	ProgressBarTest::testRenderInATerminalTooNarrowForTheBar	ported	crates/tui/tests/widget/progress_bar_test.rs::testRenderInATerminalTooNarrowForTheBar
+Tests/Widget/ProgressBarTest.php	ProgressBarTest::testRenderIndeterminate	ported	crates/tui/tests/widget/progress_bar_test.rs::testRenderIndeterminate
+Tests/Widget/ProgressBarTest.php	ProgressBarTest::testRenderNeverExceedsTheAvailableWidth	ported	crates/tui/tests/widget/progress_bar_test.rs::testRenderNeverExceedsTheAvailableWidth
+Tests/Widget/ProgressBarTest.php	ProgressBarTest::testRenderWithMessagePlaceholder	ported	crates/tui/tests/widget/progress_bar_test.rs::testRenderWithMessagePlaceholder
+Tests/Widget/ProgressBarTest.php	ProgressBarTest::testSetMaxStepsToZeroMakesIndeterminate	ported	crates/tui/tests/widget/progress_bar_test.rs::testSetMaxStepsToZeroMakesIndeterminate
+Tests/Widget/ProgressBarTest.php	ProgressBarTest::testSetMaxStepsUpdatesPercent	ported	crates/tui/tests/widget/progress_bar_test.rs::testSetMaxStepsUpdatesPercent
+Tests/Widget/ProgressBarTest.php	ProgressBarTest::testSetProgress	ported	crates/tui/tests/widget/progress_bar_test.rs::testSetProgress
+Tests/Widget/ProgressBarTest.php	ProgressBarTest::testSetProgressBeyondMaxExtendsMax	ported	crates/tui/tests/widget/progress_bar_test.rs::testSetProgressBeyondMaxExtendsMax
+Tests/Widget/ProgressBarTest.php	ProgressBarTest::testSetProgressNegativeClampsToZero	ported	crates/tui/tests/widget/progress_bar_test.rs::testSetProgressNegativeClampsToZero
+Tests/Widget/ProgressBarTest.php	ProgressBarTest::testStartAtNegativeStepClampsToZero	ported	crates/tui/tests/widget/progress_bar_test.rs::testStartAtNegativeStepClampsToZero
+Tests/Widget/ProgressBarTest.php	ProgressBarTest::testStartKeepsMaxIfNull	ported	crates/tui/tests/widget/progress_bar_test.rs::testStartKeepsMaxIfNull
+Tests/Widget/ProgressBarTest.php	ProgressBarTest::testStartResetsState	ported	crates/tui/tests/widget/progress_bar_test.rs::testStartResetsState
+Tests/Widget/ProgressBarTest.php	ProgressBarTest::testStepWidth	ported	crates/tui/tests/widget/progress_bar_test.rs::testStepWidth
+Tests/Widget/ProgressBarTest.php	ProgressBarTest::testStepWidthIndeterminate	ported	crates/tui/tests/widget/progress_bar_test.rs::testStepWidthIndeterminate
+Tests/Widget/ProgressBarTest.php	ProgressBarTest::testSubElementStylesFromStylesheet	ported	crates/tui/tests/widget/progress_bar_test.rs::testSubElementStylesFromStylesheet
+Tests/Widget/ProgressBarTest.php	ProgressBarTest::testTheBarIsAsWideAsItWasAskedToBe	ported	crates/tui/tests/widget/progress_bar_test.rs::testTheBarIsAsWideAsItWasAskedToBe
+Tests/Widget/ProgressBarTest.php	ProgressBarTest::testTickAdvancesIndeterminateBar	ported	crates/tui/tests/widget/progress_bar_test.rs::testTickAdvancesIndeterminateBar
+Tests/Widget/ProgressBarTest.php	ProgressBarTest::testTickDoesNotAdvanceDeterminateBar	ported	crates/tui/tests/widget/progress_bar_test.rs::testTickDoesNotAdvanceDeterminateBar
+Tests/Widget/ProgressBarTest.php	ProgressBarTest::testTickWhenNotRunningReturnsFalse	ported	crates/tui/tests/widget/progress_bar_test.rs::testTickWhenNotRunningReturnsFalse
+Tests/Widget/ProgressBarTest.php	ProgressBarTest::testTickWhenRunningReturnsTrue	ported	crates/tui/tests/widget/progress_bar_test.rs::testTickWhenRunningReturnsTrue
+Tests/Widget/ProgressBarTest.php	ProgressBarTest::testUnknownPlaceholderLeftAsIs	ported	crates/tui/tests/widget/progress_bar_test.rs::testUnknownPlaceholderLeftAsIs
 Tests/Widget/SelectListTest.php	SelectListTest::testALabelThatFitsIsNotCut	ported	crates/tui/tests/widget/select_list_test.rs::testALabelThatFitsIsNotCut
 Tests/Widget/SelectListTest.php	SelectListTest::testALabelWithLineBreaksDoesNotBreakTheRows	ported	crates/tui/tests/widget/select_list_test.rs::testALabelWithLineBreaksDoesNotBreakTheRows
 Tests/Widget/SelectListTest.php	SelectListTest::testCancelStillWorksOnEmptyFilteredItems	ported	crates/tui/tests/widget/select_list_test.rs::testCancelStillWorksOnEmptyFilteredItems
@@ -1222,25 +1222,25 @@ Tests/Widget/SelectListTest.php	SelectListTest::testRenderShowsSelectedIndicator
 Tests/Widget/SelectListTest.php	SelectListTest::testRendersWithinWidth	ported	crates/tui/tests/widget/select_list_test.rs::testRendersWithinWidth
 Tests/Widget/SelectListTest.php	SelectListTest::testSelectedRowGetsTheSameWidthBudgetAsTheOthers	ported	crates/tui/tests/widget/select_list_test.rs::testSelectedRowGetsTheSameWidthBudgetAsTheOthers
 Tests/Widget/SelectListTest.php	SelectListTest::testSelectedRowWithoutDescriptionGetsTheSameWidthBudget	ported	crates/tui/tests/widget/select_list_test.rs::testSelectedRowWithoutDescriptionGetsTheSameWidthBudget
-Tests/Widget/SettingsListTest.php	SettingsListTest::testALabelOrValueWithLineBreaksStaysOnItsRow	pending	
-Tests/Widget/SettingsListTest.php	SettingsListTest::testChangingTheKeysRendersTheHintAgain	pending	
-Tests/Widget/SettingsListTest.php	SettingsListTest::testCycleValueLeft	pending	
-Tests/Widget/SettingsListTest.php	SettingsListTest::testCycleValueRight	pending	
-Tests/Widget/SettingsListTest.php	SettingsListTest::testCyclingFromAValueThatIsNotInTheList	pending	
-Tests/Widget/SettingsListTest.php	SettingsListTest::testCyclingFromTheFirstValueIsUnchanged	pending	
-Tests/Widget/SettingsListTest.php	SettingsListTest::testDescriptionIsWrapped	pending	
-Tests/Widget/SettingsListTest.php	SettingsListTest::testDetachClearsActiveSubmenu	pending	
-Tests/Widget/SettingsListTest.php	SettingsListTest::testEachRowOfTheDescriptionIsStyled	pending	
-Tests/Widget/SettingsListTest.php	SettingsListTest::testGetValueReturnsNullForUnknownId	pending	
-Tests/Widget/SettingsListTest.php	SettingsListTest::testHintNamesTheConfiguredKeys	pending	
-Tests/Widget/SettingsListTest.php	SettingsListTest::testNavigateDown	pending	
-Tests/Widget/SettingsListTest.php	SettingsListTest::testOnCancelCallback	pending	
-Tests/Widget/SettingsListTest.php	SettingsListTest::testOnChangeCallback	pending	
-Tests/Widget/SettingsListTest.php	SettingsListTest::testRenderShowsItems	pending	
-Tests/Widget/SettingsListTest.php	SettingsListTest::testSubmenuCloseSetsChildrenEmpty	pending	
-Tests/Widget/SettingsListTest.php	SettingsListTest::testSubmenuListenersCleanedUpOnDetach	pending	
-Tests/Widget/SettingsListTest.php	SettingsListTest::testSubmenuRenderedThroughRenderer	pending	
-Tests/Widget/SettingsListTest.php	SettingsListTest::testUpdateValue	pending	
+Tests/Widget/SettingsListTest.php	SettingsListTest::testALabelOrValueWithLineBreaksStaysOnItsRow	ported	crates/tui/tests/widget/settings_list_test.rs::testALabelOrValueWithLineBreaksStaysOnItsRow
+Tests/Widget/SettingsListTest.php	SettingsListTest::testChangingTheKeysRendersTheHintAgain	ported	crates/tui/tests/widget/settings_list_test.rs::testChangingTheKeysRendersTheHintAgain
+Tests/Widget/SettingsListTest.php	SettingsListTest::testCycleValueLeft	ported	crates/tui/tests/widget/settings_list_test.rs::testCycleValueLeft
+Tests/Widget/SettingsListTest.php	SettingsListTest::testCycleValueRight	ported	crates/tui/tests/widget/settings_list_test.rs::testCycleValueRight
+Tests/Widget/SettingsListTest.php	SettingsListTest::testCyclingFromAValueThatIsNotInTheList	ported	crates/tui/tests/widget/settings_list_test.rs::testCyclingFromAValueThatIsNotInTheList
+Tests/Widget/SettingsListTest.php	SettingsListTest::testCyclingFromTheFirstValueIsUnchanged	ported	crates/tui/tests/widget/settings_list_test.rs::testCyclingFromTheFirstValueIsUnchanged
+Tests/Widget/SettingsListTest.php	SettingsListTest::testDescriptionIsWrapped	ported	crates/tui/tests/widget/settings_list_test.rs::testDescriptionIsWrapped
+Tests/Widget/SettingsListTest.php	SettingsListTest::testDetachClearsActiveSubmenu	ported	crates/tui/tests/widget/settings_list_test.rs::testDetachClearsActiveSubmenu
+Tests/Widget/SettingsListTest.php	SettingsListTest::testEachRowOfTheDescriptionIsStyled	ported	crates/tui/tests/widget/settings_list_test.rs::testEachRowOfTheDescriptionIsStyled
+Tests/Widget/SettingsListTest.php	SettingsListTest::testGetValueReturnsNullForUnknownId	ported	crates/tui/tests/widget/settings_list_test.rs::testGetValueReturnsNullForUnknownId
+Tests/Widget/SettingsListTest.php	SettingsListTest::testHintNamesTheConfiguredKeys	ported	crates/tui/tests/widget/settings_list_test.rs::testHintNamesTheConfiguredKeys
+Tests/Widget/SettingsListTest.php	SettingsListTest::testNavigateDown	ported	crates/tui/tests/widget/settings_list_test.rs::testNavigateDown
+Tests/Widget/SettingsListTest.php	SettingsListTest::testOnCancelCallback	ported	crates/tui/tests/widget/settings_list_test.rs::testOnCancelCallback
+Tests/Widget/SettingsListTest.php	SettingsListTest::testOnChangeCallback	ported	crates/tui/tests/widget/settings_list_test.rs::testOnChangeCallback
+Tests/Widget/SettingsListTest.php	SettingsListTest::testRenderShowsItems	ported	crates/tui/tests/widget/settings_list_test.rs::testRenderShowsItems
+Tests/Widget/SettingsListTest.php	SettingsListTest::testSubmenuCloseSetsChildrenEmpty	ported	crates/tui/tests/widget/settings_list_test.rs::testSubmenuCloseSetsChildrenEmpty
+Tests/Widget/SettingsListTest.php	SettingsListTest::testSubmenuListenersCleanedUpOnDetach	ported	crates/tui/tests/widget/settings_list_test.rs::testSubmenuListenersCleanedUpOnDetach
+Tests/Widget/SettingsListTest.php	SettingsListTest::testSubmenuRenderedThroughRenderer	ported	crates/tui/tests/widget/settings_list_test.rs::testSubmenuRenderedThroughRenderer
+Tests/Widget/SettingsListTest.php	SettingsListTest::testUpdateValue	ported	crates/tui/tests/widget/settings_list_test.rs::testUpdateValue
 Tests/Widget/SubElementStyleTest.php	SubElementStyleTest::testTheTextAfterANestedSubElementKeepsTheStyleOfTheOuterOne	pending	
 Tests/Widget/SubElementStyleTest.php	SubElementStyleTest::testTheTextAfterASubElementKeepsTheStyleOfTheContainer	ported	crates/tui/tests/widget/sub_element_style_test.rs::testTheTextAfterASubElementKeepsTheStyleOfTheContainer
 Tests/Widget/SubElementStyleTest.php	SubElementStyleTest::testTheTextAfterASubElementKeepsTheWidgetStyle	ported	crates/tui/tests/widget/sub_element_style_test.rs::testTheTextAfterASubElementKeepsTheWidgetStyle

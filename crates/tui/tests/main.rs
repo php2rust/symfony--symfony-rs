@@ -19,6 +19,8 @@ mod key_sequence_parser;
 mod key_sequence_parser_test;
 mod r#loop;
 mod render;
+mod state_diff;
+mod state_diff_test;
 mod style;
 mod support;
 mod terminal;
