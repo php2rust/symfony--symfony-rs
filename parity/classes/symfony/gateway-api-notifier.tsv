@@ -1,0 +1,4 @@
+# symfony/gateway-api-notifier at b4c17b41e96964b28f8a4c677cb36543f2475bd9: upstream file	classes	code lines	status	rust files
+GatewayApiOptions.php	GatewayApiOptions	37	ported	crates/gateway-api-notifier/src/gateway_api_options.rs
+GatewayApiTransport.php	GatewayApiTransport	57	ported	crates/gateway-api-notifier/src/gateway_api_transport.rs
+GatewayApiTransportFactory.php	GatewayApiTransportFactory	23	ported	crates/gateway-api-notifier/src/gateway_api_transport_factory.rs

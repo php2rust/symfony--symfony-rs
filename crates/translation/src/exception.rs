@@ -282,4 +282,19 @@ impl ProviderException {
     pub const fn error(&self) -> &Error {
         &self.error
     }
+
+    /// The exception as a thrown PHP value; its response and debug text
+    /// are the properties `response` and `debug`.
+    pub fn to_thrown(&self) -> php_value::Thrown {
+        let mut thrown = self.error.to_thrown();
+        thrown.properties.insert(
+            "response",
+            php_value::Value::Object(std::sync::Arc::clone(&self.response)),
+        );
+        thrown.properties.insert(
+            "debug",
+            php_value::Value::String(self.debug.as_slice().into()),
+        );
+        thrown
+    }
 }

@@ -1,0 +1,456 @@
+//! Port of Symfony\Component\Messenger\Bridge\Doctrine\Tests\Transport\DoctrineReceiverTest.php.
+//!
+//! Upstream: symfony/doctrine-messenger Tests/Transport/DoctrineReceiverTest.php
+
+use std::sync::Arc;
+
+use php_value::{PhpArray, Value};
+use php2rust_doctrine_dbal::Exception as DbalException;
+use symfony_doctrine_messenger::transport::{
+    Connection, ConnectionInterface, DbalConnection, DoctrineReceivedStamp, DoctrineReceiver,
+};
+use symfony_messenger::Envelope;
+use symfony_messenger::exception::{ExceptionClass, MessengerException, Throwable};
+use symfony_messenger::stamp::{Stamp, TransportMessageIdStamp, stamp};
+use symfony_messenger::transport::receiver::{
+    KeepaliveReceiverInterface, ListableReceiverInterface, ReceiverInterface,
+};
+use symfony_messenger::transport::serialization::SerializerInterface;
+
+use crate::support::{
+    DUMMY_MESSAGE, Expect, MockConnection, MockDbal, MockSerializer, assert_object_equals,
+    create_serializer, dbal_exception, dummy, list_of, map, runtime_exception, std_class,
+};
+
+const TRANSPORT_EXCEPTION: &str = "Symfony\\Component\\Messenger\\Exception\\TransportException";
+const DECODING_FAILED: &str =
+    "Symfony\\Component\\Messenger\\Exception\\MessageDecodingFailedException";
+
+fn receiver(
+    connection: &Arc<MockConnection>,
+    serializer: Arc<dyn SerializerInterface>,
+) -> DoctrineReceiver {
+    DoctrineReceiver::new(
+        Arc::clone(connection) as Arc<dyn ConnectionInterface>,
+        Some(serializer),
+    )
+}
+
+/// `createDoctrineEnvelope()`.
+fn create_doctrine_envelope() -> Value {
+    Value::Array(map(vec![
+        ("id", Value::Int(1)),
+        ("body", Value::from("{\"message\": \"Hi\"}")),
+        (
+            "headers",
+            Value::Array(map(vec![("type", Value::from(DUMMY_MESSAGE))])),
+        ),
+    ]))
+}
+
+/// `createRetriedDoctrineEnvelope()`.
+fn create_retried_doctrine_envelope() -> Value {
+    Value::Array(map(vec![
+        ("id", Value::Int(3)),
+        ("body", Value::from("{\"message\": \"Hi\"}")),
+        (
+            "headers",
+            Value::Array(map(vec![
+                ("type", Value::from(DUMMY_MESSAGE)),
+                (
+                    "X-Message-Stamp-Symfony\\Component\\Messenger\\Stamp\\BusNameStamp",
+                    Value::from("[{\"busName\":\"messenger.bus.default\"}]"),
+                ),
+                (
+                    "X-Message-Stamp-Symfony\\Component\\Messenger\\Stamp\\TransportMessageIdStamp",
+                    Value::from("[{\"id\":1},{\"id\":2}]"),
+                ),
+                (
+                    "X-Message-Stamp-Symfony\\Component\\Messenger\\Stamp\\ErrorDetailsStamp",
+                    Value::from(
+                        "[{\"exceptionClass\":\"Symfony\\\\Component\\\\Messenger\\\\Exception\\\\RecoverableMessageHandlingException\",\"exceptionCode\":0,\"exceptionMessage\":\"\",\"flattenException\":null}]",
+                    ),
+                ),
+                (
+                    "X-Message-Stamp-Symfony\\Component\\Messenger\\Stamp\\DelayStamp",
+                    Value::from("[{\"delay\":1000},{\"delay\":1000}]"),
+                ),
+                (
+                    "X-Message-Stamp-Symfony\\Component\\Messenger\\Stamp\\RedeliveryStamp",
+                    Value::from(
+                        "[{\"retryCount\":1,\"redeliveredAt\":\"2025-01-05T13:58:25+00:00\"},{\"retryCount\":2,\"redeliveredAt\":\"2025-01-05T13:59:26+00:00\"}]",
+                    ),
+                ),
+                ("Content-Type", Value::from("application/json")),
+            ])),
+        ),
+    ]))
+}
+
+/// `new DeadlockException(...)` of a `\PDOException('Deadlock', 40001)`.
+fn create_deadlock_exception() -> Throwable {
+    dbal_exception(DbalException::DEADLOCK_EXCEPTION, "Deadlock")
+}
+
+/// `new Envelope(new \stdClass(), [new DoctrineReceivedStamp('1')])`.
+fn received_envelope() -> Envelope {
+    let stamps: Vec<Stamp> = vec![stamp(DoctrineReceivedStamp::new("1"))];
+    Envelope::new(std_class(), stamps)
+}
+
+fn transport_message_ids(envelope: &Envelope) -> usize {
+    envelope.all_of(TransportMessageIdStamp::CLASS).len()
+}
+
+#[test]
+fn testItReturnsTheDecodedMessageToTheHandler() {
+    let serializer = create_serializer();
+
+    let connection = Arc::new(MockConnection::new());
+    connection.on(
+        "get",
+        Expect::any().returns(list_of(vec![create_doctrine_envelope()])),
+    );
+
+    let receiver = receiver(&connection, serializer);
+    let actual_envelopes = receiver.get(None).unwrap();
+    assert_eq!(1, actual_envelopes.len());
+    let actual_envelope = &actual_envelopes[0];
+    assert_object_equals(&dummy("Hi"), actual_envelope.get_message());
+
+    let doctrine_received_stamp = actual_envelope
+        .last_of::<DoctrineReceivedStamp>(DoctrineReceivedStamp::CLASS)
+        .expect("a DoctrineReceivedStamp");
+    assert_eq!("1", doctrine_received_stamp.get_id());
+
+    let transport_message_id_stamp = actual_envelope
+        .last_of::<TransportMessageIdStamp>(TransportMessageIdStamp::CLASS)
+        .expect("a TransportMessageIdStamp");
+    assert_eq!(&Value::Int(1), transport_message_id_stamp.get_id());
+}
+
+#[test]
+fn testItReturnsSerializedEnvelopeWhenDecodingFails() {
+    let serializer = MockSerializer {
+        decode: Box::new(|_| {
+            Err(
+                MessengerException::new(ExceptionClass::MessageDecodingFailed(PhpArray::new()), "")
+                    .into_throwable(),
+            )
+        }),
+        ..MockSerializer::new()
+    };
+
+    let connection = Arc::new(MockConnection::new());
+    connection.on(
+        "get",
+        Expect::any().returns(list_of(vec![create_doctrine_envelope()])),
+    );
+
+    let receiver = receiver(&connection, Arc::new(serializer));
+    let envelopes = receiver.get(None).unwrap();
+
+    assert_eq!(1, envelopes.len());
+    assert!(envelopes[0].get_message().instance_of(DECODING_FAILED));
+}
+
+#[test]
+fn testOccursRetryableExceptionFromConnection() {
+    let serializer = create_serializer();
+    let connection = Arc::new(MockConnection::new());
+    connection.on("get", Expect::any().throws(create_deadlock_exception()));
+
+    let receiver = receiver(&connection, serializer);
+    assert!(receiver.get(None).unwrap().is_empty());
+    assert!(receiver.get(None).unwrap().is_empty());
+    if let Err(exception) = receiver.get(None) {
+        // skip, and retry
+        assert!(exception.is_a(TRANSPORT_EXCEPTION));
+    }
+    assert!(receiver.get(None).unwrap().is_empty());
+    assert!(receiver.get(None).unwrap().is_empty());
+    let Err(e) = receiver.get(None) else {
+        panic!("get() should throw");
+    };
+    assert!(e.is_a(TRANSPORT_EXCEPTION));
+}
+
+#[test]
+fn testGetReplacesExistingTransportMessageIdStamps() {
+    let serializer = create_serializer();
+
+    let connection = Arc::new(MockConnection::new());
+    connection.on(
+        "get",
+        Expect::any().returns(list_of(vec![create_retried_doctrine_envelope()])),
+    );
+
+    let receiver = receiver(&connection, serializer);
+    let actual_envelopes = receiver.get(None).unwrap();
+
+    assert_eq!(1, transport_message_ids(&actual_envelopes[0]));
+}
+
+#[test]
+fn testGetUsesFetchSizeWhenProvided() {
+    let serializer = create_serializer();
+
+    let connection = Arc::new(MockConnection::new());
+    connection.on(
+        "get",
+        Expect::once()
+            .with(vec![Value::Int(7)])
+            .returns(list_of(vec![create_doctrine_envelope()])),
+    );
+
+    let receiver = receiver(&connection, serializer);
+    let actual_envelopes = receiver.get(Some(7)).unwrap();
+
+    assert_eq!(1, actual_envelopes.len());
+}
+
+#[test]
+fn testAll() {
+    let serializer = create_serializer();
+
+    let connection = Arc::new(MockConnection::new());
+    connection.on(
+        "findAll",
+        Expect::once()
+            .with(vec![Value::Int(50)])
+            .returns(list_of(vec![
+                create_doctrine_envelope(),
+                create_doctrine_envelope(),
+            ])),
+    );
+
+    let receiver = receiver(&connection, serializer);
+    let actual_envelopes = receiver.all(Some(50)).unwrap();
+    assert_eq!(2, actual_envelopes.len());
+    assert_object_equals(&dummy("Hi"), actual_envelopes[0].get_message());
+}
+
+#[test]
+fn testAllReplacesExistingTransportMessageIdStamps() {
+    let serializer = create_serializer();
+
+    let connection = Arc::new(MockConnection::new());
+    connection.on(
+        "findAll",
+        Expect::once().returns(list_of(vec![
+            create_retried_doctrine_envelope(),
+            create_retried_doctrine_envelope(),
+        ])),
+    );
+
+    let receiver = receiver(&connection, serializer);
+    for actual_envelope in receiver.all(None).unwrap() {
+        assert_eq!(1, transport_message_ids(&actual_envelope));
+    }
+}
+
+#[test]
+fn testFind() {
+    let serializer = create_serializer();
+
+    let connection = Arc::new(MockConnection::new());
+    connection.on(
+        "find",
+        Expect::once()
+            .with(vec![Value::Int(10)])
+            .returns(create_doctrine_envelope()),
+    );
+
+    let receiver = receiver(&connection, serializer);
+    let actual_envelope = receiver.find(&Value::Int(10)).unwrap().unwrap();
+    assert_object_equals(&dummy("Hi"), actual_envelope.get_message());
+}
+
+#[test]
+fn testFindReplacesExistingTransportMessageIdStamps() {
+    let serializer = create_serializer();
+
+    let connection = Arc::new(MockConnection::new());
+    connection.on(
+        "find",
+        Expect::once()
+            .with(vec![Value::Int(3)])
+            .returns(create_retried_doctrine_envelope()),
+    );
+
+    let receiver = receiver(&connection, serializer);
+    let actual_envelope = receiver.find(&Value::Int(3)).unwrap().unwrap();
+
+    assert_eq!(1, transport_message_ids(&actual_envelope));
+}
+
+/// `ack()` or `reject()` of the receiver.
+fn settle(receiver: &DoctrineReceiver, method: &str, envelope: &Envelope) -> Result<(), Throwable> {
+    if method == "ack" {
+        receiver.ack(envelope)
+    } else {
+        receiver.reject(envelope)
+    }
+}
+
+#[rstest::rstest]
+#[case::testAck("ack")]
+#[case::testReject("reject")]
+fn testAck(#[case] method: &str) {
+    let serializer = create_serializer();
+    let connection = Arc::new(MockConnection::new());
+
+    let envelope = received_envelope();
+    let receiver = receiver(&connection, serializer);
+
+    connection.on(
+        method,
+        Expect::once().with(vec![Value::from("1")]).returns(true),
+    );
+
+    settle(&receiver, method, &envelope).unwrap();
+}
+
+#[rstest::rstest]
+#[case::testAckThrowsRetryableException("ack")]
+#[case::testRejectThrowsRetryableException("reject")]
+fn testAckThrowsRetryableException(#[case] method: &str) {
+    let serializer = create_serializer();
+    let connection = Arc::new(MockConnection::new());
+
+    let envelope = received_envelope();
+    let receiver = receiver(&connection, serializer);
+
+    let deadlock_exception = create_deadlock_exception();
+    let mut calls = 0;
+    connection.on(
+        method,
+        Expect::exactly(2)
+            .with(vec![Value::from("1")])
+            .callback(move |_| {
+                calls += 1;
+                if calls == 1 {
+                    Err(Arc::clone(&deadlock_exception))
+                } else {
+                    Ok(Value::Bool(true))
+                }
+            }),
+    );
+
+    settle(&receiver, method, &envelope).unwrap();
+}
+
+#[rstest::rstest]
+#[case::testAckThrowsRetryableExceptionAndRetriesFail("ack")]
+#[case::testRejectThrowsRetryableExceptionAndRetriesFail("reject")]
+fn testAckThrowsRetryableExceptionAndRetriesFail(#[case] method: &str) {
+    let serializer = create_serializer();
+    let connection = Arc::new(MockConnection::new());
+
+    let envelope = received_envelope();
+    let receiver = receiver(&connection, serializer);
+
+    connection.on(
+        method,
+        Expect::exactly(4)
+            .with(vec![Value::from("1")])
+            .throws(create_deadlock_exception()),
+    );
+
+    let Err(e) = settle(&receiver, method, &envelope) else {
+        panic!("{method}() should throw");
+    };
+    assert!(e.is_a(TRANSPORT_EXCEPTION));
+}
+
+#[rstest::rstest]
+#[case::testAckThrowsException("ack")]
+#[case::testRejectThrowsException("reject")]
+fn testAckThrowsException(#[case] method: &str) {
+    let serializer = create_serializer();
+    let connection = Arc::new(MockConnection::new());
+
+    let envelope = received_envelope();
+    let receiver = receiver(&connection, serializer);
+
+    let exception = runtime_exception("");
+
+    connection.on(
+        method,
+        Expect::once()
+            .with(vec![Value::from("1")])
+            .throws(Arc::clone(&exception)),
+    );
+
+    let Err(e) = settle(&receiver, method, &envelope) else {
+        panic!("{method}() should throw");
+    };
+    assert_eq!(exception.class(), e.class());
+}
+
+#[test]
+fn testKeepalive() {
+    let serializer = create_serializer();
+    let connection = Arc::new(MockConnection::new());
+
+    let envelope = received_envelope();
+    let receiver = receiver(&connection, serializer);
+
+    connection.on("keepalive", Expect::once().with(vec![Value::from("1")]));
+
+    receiver.keepalive(&envelope, None).unwrap();
+}
+
+/// A receiver on a real `Connection` whose DBAL connection's `delete()`
+/// is configured by `expect`.
+fn receiver_on_dbal(expect: Expect) -> (DoctrineReceiver, Arc<MockDbal>) {
+    let driver = Arc::new(MockDbal::new());
+    driver.on("delete", expect);
+    let connection = Connection::new(
+        PhpArray::new(),
+        Arc::clone(&driver) as Arc<dyn DbalConnection>,
+    );
+    (
+        DoctrineReceiver::new(Arc::new(connection), Some(create_serializer())),
+        driver,
+    )
+}
+
+/// `->with('messenger_messages', ['id' => '1'])`.
+fn delete_args() -> Vec<Value> {
+    vec![
+        Value::from("messenger_messages"),
+        Value::Array(map(vec![("id", Value::from("1"))])),
+    ]
+}
+
+#[rstest::rstest]
+#[case::testAckRetriesADeadlockReportedByTheConnection("ack")]
+#[case::testRejectRetriesADeadlockReportedByTheConnection("reject")]
+fn testAckRetriesADeadlockReportedByTheConnection(#[case] method: &str) {
+    let mut calls = 0;
+    let (receiver, _driver) =
+        receiver_on_dbal(Expect::exactly(2).with(delete_args()).callback(move |_| {
+            calls += 1;
+            if calls == 1 {
+                Err(create_deadlock_exception())
+            } else {
+                Ok(Value::Int(1))
+            }
+        }));
+
+    settle(&receiver, method, &received_envelope()).unwrap();
+}
+
+#[test]
+fn testAckThrowsWhenTheConnectionKeepsDeadlocking() {
+    let deadlock_exception = create_deadlock_exception();
+    let (receiver, _driver) =
+        receiver_on_dbal(Expect::exactly(4).throws(Arc::clone(&deadlock_exception)));
+
+    let Err(e) = receiver.ack(&received_envelope()) else {
+        panic!("A TransportException should have been thrown.");
+    };
+    assert!(e.is_a(TRANSPORT_EXCEPTION));
+    assert!(Arc::ptr_eq(&deadlock_exception, &e.previous().unwrap()));
+}

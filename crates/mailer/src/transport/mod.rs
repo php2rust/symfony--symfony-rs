@@ -8,6 +8,8 @@ pub mod abstract_api_transport;
 pub mod abstract_http_transport;
 pub mod abstract_transport;
 pub mod abstract_transport_factory;
+#[cfg(feature = "http-client")]
+pub mod api_support;
 pub mod dsn;
 pub mod native_transport_factory;
 pub mod null_transport;

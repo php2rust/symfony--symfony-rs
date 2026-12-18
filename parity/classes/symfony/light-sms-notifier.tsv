@@ -1,0 +1,3 @@
+# symfony/light-sms-notifier at d296ceaca08a2c73b2b3a49ef573d463b5c171b1: upstream file	classes	code lines	status	rust files
+LightSmsTransport.php	LightSmsTransport	129	ported	crates/light-sms-notifier/src/light_sms_transport.rs
+LightSmsTransportFactory.php	LightSmsTransportFactory	24	ported	crates/light-sms-notifier/src/light_sms_transport_factory.rs

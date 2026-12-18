@@ -1,0 +1,20 @@
+# symfony-smsapi-notifier
+
+Port of [symfony/smsapi-notifier](https://github.com/symfony/smsapi-notifier)
+(pin in `parity/packages.tsv`): the [SMSAPI](https://www.smsapi.pl) SMS
+transport of `symfony-notifier`.
+
+```text
+smsapi://TOKEN@default?from=FROM&fast=0&test=0
+```
+
+- `SmsapiTransport` posts an `SmsMessage` as a form to
+  `https://api.smsapi.pl/sms.do`, with the token as a bearer token.
+  `set_fast()` and `set_test()` set the `fast` and `test` flags. The id
+  of the first `list` entry of the reply is the sent message's id; a
+  reply with `error`, a status other than 200 or a body that is not JSON
+  is an error.
+- `SmsapiTransportFactory` creates the transport from a `smsapi` DSN.
+
+Tests: `cargo test -p symfony-smsapi-notifier` (a mock HTTP client; no
+network).

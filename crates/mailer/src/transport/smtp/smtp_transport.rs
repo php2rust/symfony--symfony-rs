@@ -7,7 +7,8 @@
 //! The transport's state is one [`SmtpState`] behind a mutex, as a
 //! transport is shared. `EsmtpTransport` (a subclass upstream) is the same
 //! state with its ESMTP part set (see `esmtp_transport`); a PHP subclass
-//! that overrides `executeCommand()` is a [`CommandHook`].
+//! that overrides `executeCommand()` is a [`CommandHook`], one that
+//! overrides `parseMessageId()` a [`MessageIdParser`].
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
@@ -39,6 +40,10 @@ const CLASS: &str = "Symfony\\Component\\Mailer\\Transport\\Smtp\\SmtpTransport"
 pub type CommandHook =
     Arc<dyn Fn(&mut EsmtpClient<'_>, &[u8], &[i64]) -> Result<Vec<u8>> + Send + Sync>;
 
+/// A subclass's `parseMessageId($mtaResult)`: the message id in the
+/// server's reply to the message's end, or `""` to keep the `Message-ID`.
+pub type MessageIdParser = fn(&[u8]) -> String;
+
 /// The properties of an `SmtpTransport` (and of an `EsmtpTransport`).
 pub struct SmtpState {
     started: bool,
@@ -51,6 +56,7 @@ pub struct SmtpState {
     domain: String,
     pub(crate) esmtp: Option<Esmtp>,
     hook: Option<CommandHook>,
+    message_id_parser: MessageIdParser,
     logger: Arc<dyn LoggerInterface>,
 }
 
@@ -185,6 +191,7 @@ impl SmtpState {
             domain: "[127.0.0.1]".to_owned(),
             esmtp: None,
             hook: None,
+            message_id_parser: parse_message_id,
             logger,
         }
     }
@@ -283,7 +290,7 @@ impl SmtpState {
         message.append_debug(&self.stream.get_debug());
         self.last_message_time = microtime();
         if !result.is_empty() {
-            let id = parse_message_id(&result);
+            let id = (self.message_id_parser)(&result);
             if !id.is_empty() {
                 message.set_message_id(id);
             }
@@ -485,6 +492,11 @@ impl SmtpTransport {
         f(&mut *self.state().stream)
     }
 
+    /// `$stream`, replaced (tests set it through `ReflectionProperty`).
+    pub fn set_stream(&self, stream: Box<dyn Stream>) {
+        self.state().stream = stream;
+    }
+
     /// `setRestartThreshold($threshold, $sleep)`.
     pub fn set_restart_threshold(&self, threshold: i64, sleep: i64) {
         let mut state = self.state();
@@ -554,6 +566,10 @@ impl SmtpTransport {
     /// What the stream's `terminate()` throws.
     pub fn stop(&self) -> Result<()> {
         self.state().stop()
+    }
+
+    pub(crate) fn set_message_id_parser(&self, parser: MessageIdParser) {
+        self.state().message_id_parser = parser;
     }
 
     pub(crate) fn set_hook(&self, hook: CommandHook) {

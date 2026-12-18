@@ -3,9 +3,10 @@
 //!
 //! A subclass holds an [`AbstractApiTransport`] and sends with
 //! [`AbstractApiTransport::send`], whose closure is its `doSendApi()`.
-//! `getRecipients()` is not ported: it filters the envelope's recipients
-//! by object identity (`in_array(..., true)`), which the `Address` values
-//! of this port do not have.
+//! `getRecipients()` filters the envelope's recipients by value: PHP
+//! compares the `Address` objects by identity (`in_array(..., true)`),
+//! which the `Address` values of this port do not have. The two differ
+//! only for an address given twice as two objects.
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
@@ -17,7 +18,8 @@ use psr_log::LoggerInterface;
 use symfony_event_dispatcher_contracts::EventDispatcherInterface;
 use symfony_http_client::Response;
 use symfony_mime::message_converter::MessageConverter;
-use symfony_mime::{Email, Message};
+use symfony_mime::part::Body;
+use symfony_mime::{Address, Email, Message};
 
 use crate::exception::{Class, Error, Result};
 use crate::sent_message::SentMessage;
@@ -107,5 +109,28 @@ impl AbstractApiTransport {
 
         let envelope = message.get_envelope().clone();
         do_send_api(message, email, envelope)
+    }
+
+    /// `getRecipients($email, $envelope)`: the envelope's recipients that
+    /// are not in the email's `Cc` and `Bcc`.
+    #[must_use]
+    pub fn get_recipients(email: &Email, envelope: &EnvelopeRef) -> Vec<Address> {
+        let copies: Vec<Address> = email.get_cc().into_iter().chain(email.get_bcc()).collect();
+        envelope
+            .lock()
+            .get_recipients()
+            .into_iter()
+            .filter(|address| !copies.contains(address))
+            .collect()
+    }
+
+    /// The bytes of a string body (`getTextBody()`/`getHTMLBody()` that is
+    /// a string); `None` for a stream or a file body.
+    #[must_use]
+    pub fn body_string(body: &Body) -> Option<Vec<u8>> {
+        match body {
+            Body::String(bytes) => Some(bytes.clone()),
+            Body::Stream(_) | Body::File(_) => None,
+        }
     }
 }

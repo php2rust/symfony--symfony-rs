@@ -1,0 +1,5 @@
+# symfony/pushy-notifier at 5406ef95ff837ca978ee32702633a07d1180eb27: upstream file	classes	code lines	status	rust files
+Enum/InterruptionLevel.php	InterruptionLevel	8	ported	crates/pushy-notifier/src/interruption_level.rs
+PushyOptions.php	PushyOptions	95	ported	crates/pushy-notifier/src/pushy_options.rs
+PushyTransport.php	PushyTransport	72	ported	crates/pushy-notifier/src/pushy_transport.rs
+PushyTransportFactory.php	PushyTransportFactory	22	ported	crates/pushy-notifier/src/pushy_transport_factory.rs

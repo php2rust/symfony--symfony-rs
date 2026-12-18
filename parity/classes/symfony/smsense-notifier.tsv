@@ -1,0 +1,3 @@
+# symfony/smsense-notifier at b35f344df9ac89ce08f684800eba7838a7aa6641: upstream file	classes	code lines	status	rust files
+SmsenseTransport.php	SmsenseTransport	63	ported	crates/smsense-notifier/src/smsense_transport.rs
+SmsenseTransportFactory.php	SmsenseTransportFactory	22	ported	crates/smsense-notifier/src/smsense_transport_factory.rs

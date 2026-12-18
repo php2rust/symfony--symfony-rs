@@ -1,0 +1,3 @@
+# symfony/line-notify-notifier at 70d23e1e64007a940522659e003aadbaebf90166: upstream file	classes	code lines	status	rust files
+LineNotifyTransport.php	LineNotifyTransport	54	ported	crates/line-notify-notifier/src/line_notify_transport.rs
+LineNotifyTransportFactory.php	LineNotifyTransportFactory	22	ported	crates/line-notify-notifier/src/line_notify_transport_factory.rs

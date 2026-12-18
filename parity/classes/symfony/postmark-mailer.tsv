@@ -1,0 +1,8 @@
+# symfony/postmark-mailer at 910d558c21fcfe39bbbfbe84cdaf88e028a4d8a7: upstream file	classes	code lines	status	rust files
+Event/PostmarkDeliveryEvent.php	PostmarkDeliveryEvent	30	ported	crates/postmark-mailer/src/event/postmark_delivery_event.rs
+RemoteEvent/PostmarkPayloadConverter.php	PostmarkPayloadConverter	53	ported	crates/postmark-mailer/src/remote_event/postmark_payload_converter.rs
+Transport/MessageStreamHeader.php	MessageStreamHeader	9	ported	crates/postmark-mailer/src/transport/message_stream_header.rs
+Transport/PostmarkApiTransport.php	PostmarkApiTransport	133	ported	crates/postmark-mailer/src/transport/postmark_api_transport.rs
+Transport/PostmarkSmtpTransport.php	PostmarkSmtpTransport	56	ported	crates/postmark-mailer/src/transport/postmark_smtp_transport.rs
+Transport/PostmarkTransportFactory.php	PostmarkTransportFactory	34	ported	crates/postmark-mailer/src/transport/postmark_transport_factory.rs
+Webhook/PostmarkRequestParser.php	PostmarkRequestParser	48	ported	crates/postmark-mailer/src/webhook/postmark_request_parser.rs

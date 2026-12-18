@@ -1,0 +1,14 @@
+# symfony/discord-notifier at 9e403b81fbcb3b6954e0e03d138198834b7fc3df: upstream file	classes	code lines	status	rust files
+DiscordBotTransport.php	DiscordBotTransport	79	ported	crates/discord-notifier/src/discord_bot_transport.rs
+DiscordOptions.php	DiscordOptions	51	ported	crates/discord-notifier/src/discord_options.rs
+DiscordTransport.php	DiscordTransport	75	ported	crates/discord-notifier/src/discord_transport.rs
+DiscordTransportFactory.php	DiscordTransportFactory	30	ported	crates/discord-notifier/src/discord_transport_factory.rs
+Embeds/AbstractDiscordEmbed.php	AbstractDiscordEmbed	9	ported	crates/discord-notifier/src/embeds.rs
+Embeds/AbstractDiscordEmbedObject.php	AbstractDiscordEmbedObject	9	ported	crates/discord-notifier/src/embeds.rs
+Embeds/DiscordAuthorEmbedObject.php	DiscordAuthorEmbedObject	24	ported	crates/discord-notifier/src/embeds/discord_author_embed_object.rs
+Embeds/DiscordEmbed.php	DiscordEmbed	57	ported	crates/discord-notifier/src/embeds/discord_embed.rs
+Embeds/DiscordEmbedInterface.php	DiscordEmbedInterface	5	ported	crates/discord-notifier/src/embeds.rs
+Embeds/DiscordEmbedObjectInterface.php	DiscordEmbedObjectInterface	5	ported	crates/discord-notifier/src/embeds.rs
+Embeds/DiscordFieldEmbedObject.php	DiscordFieldEmbedObject	19	ported	crates/discord-notifier/src/embeds/discord_field_embed_object.rs
+Embeds/DiscordFooterEmbedObject.php	DiscordFooterEmbedObject	19	ported	crates/discord-notifier/src/embeds/discord_footer_embed_object.rs
+Embeds/DiscordMediaEmbedObject.php	DiscordMediaEmbedObject	24	ported	crates/discord-notifier/src/embeds/discord_media_embed_object.rs

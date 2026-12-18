@@ -16,6 +16,7 @@ pub mod envelope;
 pub mod event;
 pub mod event_listener;
 pub mod exception;
+pub mod header;
 pub mod mailer;
 #[cfg(feature = "messenger")]
 pub mod messenger;

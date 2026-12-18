@@ -1,0 +1,4 @@
+# symfony/twitter-notifier at a6866856331c261ecedf342ed31aa68de99b288c: upstream file	classes	code lines	status	rust files
+TwitterOptions.php	TwitterOptions	97	ported	crates/twitter-notifier/src/twitter_options.rs
+TwitterTransport.php	TwitterTransport	244	ported	crates/twitter-notifier/src/twitter_transport.rs
+TwitterTransportFactory.php	TwitterTransportFactory	29	ported	crates/twitter-notifier/src/twitter_transport_factory.rs

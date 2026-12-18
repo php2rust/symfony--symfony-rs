@@ -1,0 +1,18 @@
+# symfony/semaphore at 9af3febc3696f6a30adf39cc4766da06697c9086: upstream file	classes	code lines	status	rust files
+Exception/ExceptionInterface.php	ExceptionInterface	4	ported	crates/semaphore/src/exception.rs
+Exception/InvalidArgumentException.php	InvalidArgumentException	4	ported	crates/semaphore/src/exception.rs
+Exception/RuntimeException.php	RuntimeException	4	ported	crates/semaphore/src/exception.rs
+Exception/SemaphoreAcquiringException.php	SemaphoreAcquiringException	9	ported	crates/semaphore/src/exception.rs
+Exception/SemaphoreExpiredException.php	SemaphoreExpiredException	9	ported	crates/semaphore/src/exception.rs
+Exception/SemaphoreReleasingException.php	SemaphoreReleasingException	9	ported	crates/semaphore/src/exception.rs
+Exception/SemaphoreStorageException.php	SemaphoreStorageException	4	ported	crates/semaphore/src/exception.rs
+Exception/UnserializableKeyException.php	UnserializableKeyException	4	ported	crates/semaphore/src/exception.rs
+Key.php	Key	104	ported	crates/semaphore/src/key.rs
+PersistingStoreInterface.php	PersistingStoreInterface	11	ported	crates/semaphore/src/persisting_store_interface.rs
+Semaphore.php	Semaphore	96	ported	crates/semaphore/src/semaphore.rs
+SemaphoreFactory.php	SemaphoreFactory	23	ported	crates/semaphore/src/semaphore_factory.rs
+SemaphoreInterface.php	SemaphoreInterface	13	ported	crates/semaphore/src/semaphore_interface.rs
+Serializer/SemaphoreKeyNormalizer.php	SemaphoreKeyNormalizer	54	ported	crates/semaphore/src/serializer.rs
+Store/LockStore.php	LockStore	119	ported	crates/semaphore/src/store/lock_store.rs
+Store/RedisStore.php	RedisStore	212	ported	crates/semaphore/src/store/redis_store.rs
+Store/StoreFactory.php	StoreFactory	36	ported	crates/semaphore/src/store/store_factory.rs

@@ -1,0 +1,22 @@
+# symfony-fake-sms-notifier
+
+Port of [symfony/fake-sms-notifier](https://github.com/symfony/fake-sms-notifier)
+(pin in `parity/packages.tsv`): the FakeSms transports of
+`symfony-notifier`, for development. They do not send an SMS.
+
+```text
+fakesms+email://MAILER_TRANSPORT?to=TO&from=FROM
+fakesms+logger://default
+```
+
+- `FakeSmsEmailTransport` sends an `SmsMessage` as an e-mail with a
+  `symfony-mailer` `MailerInterface`. A mailer transport other than
+  `default` goes into the `X-Transport` header.
+- `FakeSmsLoggerTransport` writes the phone number of an `SmsMessage` to a
+  `psr-log` logger (level `info`).
+- `FakeSmsTransportFactory` creates the transports. It needs a mailer for
+  `fakesms+email` and a logger for `fakesms+logger`.
+- `mailer::DummyMailer` keeps the last e-mail it got.
+
+Tests: `cargo test -p symfony-fake-sms-notifier` (the dummy mailer and a
+test logger; no network).

@@ -1,0 +1,6 @@
+# symfony/resend-mailer at bf71d85a69ba8653b6cb9b66c7f166d3845564a2: upstream file	classes	code lines	status	rust files
+RemoteEvent/ResendPayloadConverter.php	ResendPayloadConverter	40	ported	crates/resend-mailer/src/remote_event/resend_payload_converter.rs
+Transport/ResendApiTransport.php	ResendApiTransport	124	ported	crates/resend-mailer/src/transport/resend_api_transport.rs
+Transport/ResendSmtpTransport.php	ResendSmtpTransport	13	ported	crates/resend-mailer/src/transport/resend_smtp_transport.rs
+Transport/ResendTransportFactory.php	ResendTransportFactory	22	ported	crates/resend-mailer/src/transport/resend_transport_factory.rs
+Webhook/ResendRequestParser.php	ResendRequestParser	101	ported	crates/resend-mailer/src/webhook/resend_request_parser.rs

@@ -1,0 +1,8 @@
+# symfony/mailchimp-mailer at c69f82863566ba434711fe6dbb1bb9abceecbece: upstream file	classes	code lines	status	rust files
+RemoteEvent/MailchimpPayloadConverter.php	MailchimpPayloadConverter	57	ported	crates/mailchimp-mailer/src/remote_event/mailchimp_payload_converter.rs
+Transport/MandrillApiTransport.php	MandrillApiTransport	141	ported	crates/mailchimp-mailer/src/transport/mandrill_api_transport.rs
+Transport/MandrillHeadersTrait.php	MandrillHeadersTrait	39	ported	crates/mailchimp-mailer/src/transport/mandrill_headers_trait.rs
+Transport/MandrillHttpTransport.php	MandrillHttpTransport	61	ported	crates/mailchimp-mailer/src/transport/mandrill_http_transport.rs
+Transport/MandrillSmtpTransport.php	MandrillSmtpTransport	15	ported	crates/mailchimp-mailer/src/transport/mandrill_smtp_transport.rs
+Transport/MandrillTransportFactory.php	MandrillTransportFactory	30	ported	crates/mailchimp-mailer/src/transport/mandrill_transport_factory.rs
+Webhook/MailchimpRequestParser.php	MailchimpRequestParser	86	ported	crates/mailchimp-mailer/src/webhook/mailchimp_request_parser.rs

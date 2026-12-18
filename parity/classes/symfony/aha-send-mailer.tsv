@@ -1,0 +1,7 @@
+# symfony/aha-send-mailer at cb0eb5f76379ce0867ea3a52c8d9f70597cfd093: upstream file	classes	code lines	status	rust files
+Event/AhaSendDeliveryEvent.php	AhaSendDeliveryEvent	12	ported	crates/aha-send-mailer/src/event/aha_send_delivery_event.rs
+RemoteEvent/AhaSendPayloadConverter.php	AhaSendPayloadConverter	40	ported	crates/aha-send-mailer/src/remote_event/aha_send_payload_converter.rs
+Transport/AhaSendApiTransport.php	AhaSendApiTransport	157	ported	crates/aha-send-mailer/src/transport/aha_send_api_transport.rs
+Transport/AhaSendSmtpTransport.php	AhaSendSmtpTransport	44	ported	crates/aha-send-mailer/src/transport/aha_send_smtp_transport.rs
+Transport/AhaSendTransportFactory.php	AhaSendTransportFactory	31	ported	crates/aha-send-mailer/src/transport/aha_send_transport_factory.rs
+Webhook/AhaSendRequestParser.php	AhaSendRequestParser	65	ported	crates/aha-send-mailer/src/webhook/aha_send_request_parser.rs

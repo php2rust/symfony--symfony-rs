@@ -1,0 +1,31 @@
+[package]
+name = "symfony-amqp-messenger"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+description = "Port of symfony/amqp-messenger: the AMQP transport of symfony/messenger"
+# The integration tests build as one binary (tests/main.rs) instead of one
+# per file: one link and one set of build artifacts.
+autotests = false
+
+[[test]]
+name = "integration"
+path = "tests/main.rs"
+
+[dependencies]
+lapin = "4.13.0"
+php-value = { workspace = true }
+symfony-error-handler = { path = "../error-handler" }
+symfony-messenger = { path = "../messenger" }
+tokio = { version = "1.54.1", features = ["rt", "rt-multi-thread", "time"] }
+
+[dev-dependencies]
+rstest = "0.26.1"
+symfony-event-dispatcher = { path = "../event-dispatcher" }
+symfony-event-dispatcher-contracts = { path = "../event-dispatcher-contracts" }
+symfony-messenger = { path = "../messenger", features = ["serializer"] }
+symfony-serializer = { path = "../serializer" }
+
+[lints]
+workspace = true

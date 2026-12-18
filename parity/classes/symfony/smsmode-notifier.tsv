@@ -1,0 +1,4 @@
+# symfony/smsmode-notifier at 3ed1e97bf5bfe48a88105f8497738e17486ea897: upstream file	classes	code lines	status	rust files
+SmsmodeOptions.php	SmsmodeOptions	27	ported	crates/smsmode-notifier/src/smsmode_options.rs
+SmsmodeTransport.php	SmsmodeTransport	65	ported	crates/smsmode-notifier/src/smsmode_transport.rs
+SmsmodeTransportFactory.php	SmsmodeTransportFactory	24	ported	crates/smsmode-notifier/src/smsmode_transport_factory.rs

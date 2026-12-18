@@ -1,0 +1,17 @@
+# symfony/matrix-notifier at 63f99df2d66d095cd3932f3f90a882c36c708599: upstream test	method	status	rust test
+Tests/MatrixOptionsTest.php	MatrixOptionsTest::testGetRecipientId	ported	crates/matrix-notifier/tests/matrix_options_test.rs::testGetRecipientId
+Tests/MatrixOptionsTest.php	MatrixOptionsTest::testToArray	ported	crates/matrix-notifier/tests/matrix_options_test.rs::testToArray
+Tests/MatrixTransportFactoryTest.php	MatrixTransportFactoryTest::testCreate	ported	crates/matrix-notifier/tests/matrix_transport_factory_test.rs::testCreate
+Tests/MatrixTransportFactoryTest.php	MatrixTransportFactoryTest::testIncompleteDsnException	ported	crates/matrix-notifier/tests/matrix_transport_factory_test.rs::testIncompleteDsnException
+Tests/MatrixTransportFactoryTest.php	MatrixTransportFactoryTest::testSupports	ported	crates/matrix-notifier/tests/matrix_transport_factory_test.rs::testSupports
+Tests/MatrixTransportFactoryTest.php	MatrixTransportFactoryTest::testUnsupportedSchemeException	ported	crates/matrix-notifier/tests/matrix_transport_factory_test.rs::testUnsupportedSchemeException
+Tests/MatrixTransportTest.php	MatrixTransportTest::testCanSetCustomHost	ported	crates/matrix-notifier/tests/matrix_transport_test.rs::testCanSetCustomHost
+Tests/MatrixTransportTest.php	MatrixTransportTest::testCanSetCustomHostAndPort	ported	crates/matrix-notifier/tests/matrix_transport_test.rs::testCanSetCustomHostAndPort
+Tests/MatrixTransportTest.php	MatrixTransportTest::testCanSetCustomPort	ported	crates/matrix-notifier/tests/matrix_transport_test.rs::testCanSetCustomPort
+Tests/MatrixTransportTest.php	MatrixTransportTest::testSendPutsTheRoomIdInOnePathSegment	ported	crates/matrix-notifier/tests/matrix_transport_test.rs::testSendPutsTheRoomIdInOnePathSegment
+Tests/MatrixTransportTest.php	MatrixTransportTest::testSupportedMessages	ported	crates/matrix-notifier/tests/matrix_transport_test.rs::testSupportedMessages
+Tests/MatrixTransportTest.php	MatrixTransportTest::testToString	ported	crates/matrix-notifier/tests/matrix_transport_test.rs::testToString
+Tests/MatrixTransportTest.php	MatrixTransportTest::testUnsupportedMessages	ported	crates/matrix-notifier/tests/matrix_transport_test.rs::testUnsupportedMessages
+Tests/MatrixTransportTest.php	MatrixTransportTest::testUnsupportedMessagesTrowUnsupportedMessageTypeExceptionWhenSend	ported	crates/matrix-notifier/tests/matrix_transport_test.rs::testUnsupportedMessagesTrowUnsupportedMessageTypeExceptionWhenSend
+Tests/MatrixTransportTest.php	MatrixTransportTest::testUnsupportedMsgType	ported	crates/matrix-notifier/tests/matrix_transport_test.rs::testUnsupportedMsgType
+Tests/MatrixTransportTest.php	MatrixTransportTest::testUnsupportedRecipients	ported	crates/matrix-notifier/tests/matrix_transport_test.rs::testUnsupportedRecipients

@@ -1,0 +1,5 @@
+# symfony/chatwork-notifier at 663a20605435acbe9e11ee463bcd30d82e24dedd: upstream file	classes	code lines	status	rust files
+ChatworkMessageBodyBuilder.php	ChatworkMessageBodyBuilder	38	ported	crates/chatwork-notifier/src/chatwork_message_body_builder.rs
+ChatworkOptions.php	ChatworkOptions	27	ported	crates/chatwork-notifier/src/chatwork_options.rs
+ChatworkTransport.php	ChatworkTransport	66	ported	crates/chatwork-notifier/src/chatwork_transport.rs
+ChatworkTransportFactory.php	ChatworkTransportFactory	24	ported	crates/chatwork-notifier/src/chatwork_transport_factory.rs

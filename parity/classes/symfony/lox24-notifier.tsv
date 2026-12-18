@@ -1,0 +1,7 @@
+# symfony/lox24-notifier at 2f26eda6bcb8a47f2f8ab4768abe5f1ceb178912: upstream file	classes	code lines	status	rust files
+Lox24Options.php	Lox24Options	46	ported	crates/lox24-notifier/src/lox24_options.rs
+Lox24Transport.php	Lox24Transport	136	ported	crates/lox24-notifier/src/lox24_transport.rs
+Lox24TransportFactory.php	Lox24TransportFactory	24	ported	crates/lox24-notifier/src/lox24_transport_factory.rs
+Type.php	Type	13	ported	crates/lox24-notifier/src/type.rs
+VoiceLanguage.php	VoiceLanguage	10	ported	crates/lox24-notifier/src/voice_language.rs
+Webhook/Lox24RequestParser.php	Lox24RequestParser	102	ported	crates/lox24-notifier/src/webhook/lox24_request_parser.rs

@@ -1,0 +1,7 @@
+# symfony/sendgrid-mailer at a0d04df46e6ce07aec5e9533c9a00b846f843c01: upstream file	classes	code lines	status	rust files
+Header/SuppressionGroupHeader.php	SuppressionGroupHeader	22	ported	crates/sendgrid-mailer/src/header/suppression_group_header.rs
+RemoteEvent/SendgridPayloadConverter.php	SendgridPayloadConverter	40	ported	crates/sendgrid-mailer/src/remote_event/sendgrid_payload_converter.rs
+Transport/SendgridApiTransport.php	SendgridApiTransport	164	ported	crates/sendgrid-mailer/src/transport/sendgrid_api_transport.rs
+Transport/SendgridSmtpTransport.php	SendgridSmtpTransport	55	ported	crates/sendgrid-mailer/src/transport/sendgrid_smtp_transport.rs
+Transport/SendgridTransportFactory.php	SendgridTransportFactory	27	ported	crates/sendgrid-mailer/src/transport/sendgrid_transport_factory.rs
+Webhook/SendgridRequestParser.php	SendgridRequestParser	74	ported	crates/sendgrid-mailer/src/webhook/sendgrid_request_parser.rs

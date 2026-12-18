@@ -1,0 +1,4 @@
+# symfony/click-send-notifier at efde428ff834a4f843439ec2befb103968b1f804: upstream file	classes	code lines	status	rust files
+ClickSendOptions.php	ClickSendOptions	47	ported	crates/click-send-notifier/src/click_send_options.rs
+ClickSendTransport.php	ClickSendTransport	74	ported	crates/click-send-notifier/src/click_send_transport.rs
+ClickSendTransportFactory.php	ClickSendTransportFactory	28	ported	crates/click-send-notifier/src/click_send_transport_factory.rs

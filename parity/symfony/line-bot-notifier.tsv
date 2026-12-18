@@ -1,0 +1,15 @@
+# symfony/line-bot-notifier at fd8b7a589f5c84ccb18d01eb289a29ca841be74c: upstream test	method	status	rust test
+Tests/LineBotTransportFactoryTest.php	LineBotTransportFactoryTest::testCreate	ported	crates/line-bot-notifier/tests/line_bot_transport_factory_test.rs::testCreate
+Tests/LineBotTransportFactoryTest.php	LineBotTransportFactoryTest::testDsnToken	ported	crates/line-bot-notifier/tests/line_bot_transport_factory_test.rs::testDsnToken
+Tests/LineBotTransportFactoryTest.php	LineBotTransportFactoryTest::testIncompleteDsnException	ported	crates/line-bot-notifier/tests/line_bot_transport_factory_test.rs::testIncompleteDsnException
+Tests/LineBotTransportFactoryTest.php	LineBotTransportFactoryTest::testMissingRequiredOptionException	ported	crates/line-bot-notifier/tests/line_bot_transport_factory_test.rs::testMissingRequiredOptionException
+Tests/LineBotTransportFactoryTest.php	LineBotTransportFactoryTest::testSupports	ported	crates/line-bot-notifier/tests/line_bot_transport_factory_test.rs::testSupports
+Tests/LineBotTransportFactoryTest.php	LineBotTransportFactoryTest::testUnsupportedSchemeException	ported	crates/line-bot-notifier/tests/line_bot_transport_factory_test.rs::testUnsupportedSchemeException
+Tests/LineBotTransportTest.php	LineBotTransportTest::testCanSetCustomHost	ported	crates/line-bot-notifier/tests/line_bot_transport_test.rs::testCanSetCustomHost
+Tests/LineBotTransportTest.php	LineBotTransportTest::testCanSetCustomHostAndPort	ported	crates/line-bot-notifier/tests/line_bot_transport_test.rs::testCanSetCustomHostAndPort
+Tests/LineBotTransportTest.php	LineBotTransportTest::testCanSetCustomPort	ported	crates/line-bot-notifier/tests/line_bot_transport_test.rs::testCanSetCustomPort
+Tests/LineBotTransportTest.php	LineBotTransportTest::testSendWithErrorResponseThrows	ported	crates/line-bot-notifier/tests/line_bot_transport_test.rs::testSendWithErrorResponseThrows
+Tests/LineBotTransportTest.php	LineBotTransportTest::testSupportedMessages	ported	crates/line-bot-notifier/tests/line_bot_transport_test.rs::testSupportedMessages
+Tests/LineBotTransportTest.php	LineBotTransportTest::testToString	ported	crates/line-bot-notifier/tests/line_bot_transport_test.rs::testToString
+Tests/LineBotTransportTest.php	LineBotTransportTest::testUnsupportedMessages	ported	crates/line-bot-notifier/tests/line_bot_transport_test.rs::testUnsupportedMessages
+Tests/LineBotTransportTest.php	LineBotTransportTest::testUnsupportedMessagesTrowUnsupportedMessageTypeExceptionWhenSend	ported	crates/line-bot-notifier/tests/line_bot_transport_test.rs::testUnsupportedMessagesTrowUnsupportedMessageTypeExceptionWhenSend

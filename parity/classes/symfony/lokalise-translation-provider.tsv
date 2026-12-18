@@ -1,0 +1,3 @@
+# symfony/lokalise-translation-provider at 67bcee06564ecb2b57c6fc1639dc75f59b199f32: upstream file	classes	code lines	status	rust files
+LokaliseProvider.php	LokaliseProvider	369	ported	crates/lokalise-translation-provider/src/lokalise_provider.rs
+LokaliseProviderFactory.php	LokaliseProviderFactory	37	ported	crates/lokalise-translation-provider/src/lokalise_provider_factory.rs

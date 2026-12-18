@@ -1,0 +1,4 @@
+# symfony/infobip-mailer at 8b4cbfbfbcbfc6b8d575b85a3048861d58e7300d: upstream file	classes	code lines	status	rust files
+Transport/InfobipApiTransport.php	InfobipApiTransport	138	ported	crates/infobip-mailer/src/transport/infobip_api_transport.rs
+Transport/InfobipSmtpTransport.php	InfobipSmtpTransport	14	ported	crates/infobip-mailer/src/transport/infobip_smtp_transport.rs
+Transport/InfobipTransportFactory.php	InfobipTransportFactory	31	ported	crates/infobip-mailer/src/transport/infobip_transport_factory.rs

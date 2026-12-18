@@ -1,0 +1,4 @@
+# symfony/matrix-notifier at 63f99df2d66d095cd3932f3f90a882c36c708599: upstream file	classes	code lines	status	rust files
+MatrixOptions.php	MatrixOptions	17	ported	crates/matrix-notifier/src/matrix_options.rs
+MatrixTransport.php	MatrixTransport	130	ported	crates/matrix-notifier/src/matrix_transport.rs
+MatrixTransportFactory.php	MatrixTransportFactory	22	ported	crates/matrix-notifier/src/matrix_transport_factory.rs

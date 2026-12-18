@@ -1,0 +1,20 @@
+# symfony-ntfy-notifier
+
+Port of [symfony/ntfy-notifier](https://github.com/symfony/ntfy-notifier)
+(pin in `parity/packages.tsv`): the [ntfy](https://ntfy.sh) push transport
+of `symfony-notifier`.
+
+```text
+ntfy://[USER:PASSWORD@]default/TOPIC?secureHttp=true
+```
+
+- `NtfyTransport` posts a `PushMessage` as JSON to the ntfy server
+  (`https://ntfy.sh` by default, `http` with `secureHttp=off`); a user and
+  password give basic auth, a password alone is a bearer token. The
+  reply's `id` is the sent message's id.
+- `NtfyOptions` holds the ntfy message fields (priority, tags, delay,
+  actions, ...); `set_delay()` checks the date against `symfony-clock`.
+- `NtfyTransportFactory` creates the transport from a `ntfy` DSN.
+
+Tests: `cargo test -p symfony-ntfy-notifier` (a mock HTTP client; no
+network).

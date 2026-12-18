@@ -1,0 +1,4 @@
+# symfony/scaleway-mailer at 5afb29def223dbadbff70748d7ffb0e8c3a8977d: upstream file	classes	code lines	status	rust files
+Transport/ScalewayApiTransport.php	ScalewayApiTransport	128	ported	crates/scaleway-mailer/src/transport/scaleway_api_transport.rs
+Transport/ScalewaySmtpTransport.php	ScalewaySmtpTransport	13	ported	crates/scaleway-mailer/src/transport/scaleway_smtp_transport.rs
+Transport/ScalewayTransportFactory.php	ScalewayTransportFactory	30	ported	crates/scaleway-mailer/src/transport/scaleway_transport_factory.rs

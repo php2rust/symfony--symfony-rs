@@ -1,0 +1,72 @@
+//! Port of Symfony\Component\Notifier\Bridge\Clickatell\ClickatellTransportFactory.
+//!
+//! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
+//!
+//! Upstream: symfony/clickatell-notifier ClickatellTransportFactory.php
+
+use std::sync::Arc;
+
+use symfony_event_dispatcher_contracts::EventDispatcherInterface;
+use symfony_notifier::transport::{
+    AbstractTransportFactory, ConfigurableTransport, Dsn, SharedHttpClient, SharedTransport,
+    TransportFactoryInterface,
+};
+use symfony_notifier::{Error, Result};
+
+use crate::ClickatellTransport;
+
+const SCHEMES: [&str; 1] = ["clickatell"];
+
+/// `final class ClickatellTransportFactory extends AbstractTransportFactory`.
+#[derive(Debug, Clone, Default)]
+pub struct ClickatellTransportFactory {
+    base: AbstractTransportFactory,
+}
+
+impl ClickatellTransportFactory {
+    /// `new ClickatellTransportFactory($dispatcher, $client)`.
+    #[must_use]
+    pub fn new(
+        dispatcher: Option<Arc<dyn EventDispatcherInterface>>,
+        client: Option<SharedHttpClient>,
+    ) -> Self {
+        Self {
+            base: AbstractTransportFactory::with_client(dispatcher, client),
+        }
+    }
+
+    /// `create($dsn)` as a `ClickatellTransport`.
+    ///
+    /// # Errors
+    ///
+    /// `UnsupportedSchemeException`, `IncompleteDsnException`.
+    pub fn create_clickatell(&self, dsn: &Dsn) -> Result<ClickatellTransport> {
+        if dsn.get_scheme() != "clickatell" {
+            return Err(Error::unsupported_scheme(dsn, Some("clickatell"), &SCHEMES));
+        }
+
+        let auth_token = AbstractTransportFactory::get_user(dsn)?;
+        let from = dsn.get_string_option("from");
+        let host = (dsn.get_host() != "default").then(|| dsn.get_host());
+        let port = dsn.get_port(None);
+
+        let transport = ClickatellTransport::new(
+            &auth_token,
+            from.as_deref(),
+            self.base.client().cloned(),
+            self.base.dispatcher().cloned(),
+        )?;
+        transport.set_host(host).set_port(port);
+        Ok(transport)
+    }
+}
+
+impl TransportFactoryInterface for ClickatellTransportFactory {
+    fn create(&self, dsn: &Dsn) -> Result<SharedTransport> {
+        Ok(Arc::new(self.create_clickatell(dsn)?))
+    }
+
+    fn supports(&self, dsn: &Dsn) -> bool {
+        AbstractTransportFactory::supports(dsn, &SCHEMES)
+    }
+}

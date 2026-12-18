@@ -1,0 +1,22 @@
+# symfony-spot-hit-notifier
+
+Port of [symfony/spot-hit-notifier](https://github.com/symfony/spot-hit-notifier)
+(pin in `parity/packages.tsv`): the [SpotHit](https://www.spot-hit.fr) SMS
+transport of `symfony-notifier`.
+
+```text
+spothit://TOKEN@default?from=FROM&smslong=1&smslongnbr=3
+```
+
+- `SpotHitTransport` posts an `SmsMessage` as a form to
+  `https://www.spot-hit.fr/api/envoyer/sms` (type `premium`), with the token
+  as the `key` field. `set_sms_long()` and `set_long_nbr()` add the
+  `smslong` and `smslongnbr` fields. A reply whose `resultat` is false is
+  an error that holds the `erreurs` list; the reply's `id` is the sent
+  message's id.
+- `SpotHitTransportFactory` creates the transport from a `spothit` DSN.
+  The `from`, `smslong` (a boolean) and `smslongnbr` (an integer) options
+  are optional; a value that does not validate is ignored.
+
+Tests: `cargo test -p symfony-spot-hit-notifier` (a mock HTTP client; no
+network).

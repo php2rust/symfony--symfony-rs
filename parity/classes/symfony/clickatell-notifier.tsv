@@ -1,0 +1,3 @@
+# symfony/clickatell-notifier at 64186c39863b125dbec105acbd7dedc398396fda: upstream file	classes	code lines	status	rust files
+ClickatellTransport.php	ClickatellTransport	69	ported	crates/clickatell-notifier/src/clickatell_transport.rs
+ClickatellTransportFactory.php	ClickatellTransportFactory	23	ported	crates/clickatell-notifier/src/clickatell_transport_factory.rs

@@ -1,0 +1,29 @@
+[package]
+name = "symfony-infobip-mailer"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+description = "Port of symfony/infobip-mailer: the Infobip transports of symfony/mailer"
+autotests = false
+
+[[test]]
+name = "integration"
+path = "tests/main.rs"
+
+[dependencies]
+php-value = { workspace = true }
+psr-log = { workspace = true }
+symfony-event-dispatcher-contracts = { path = "../event-dispatcher-contracts" }
+symfony-http-client = { path = "../http-client" }
+symfony-mailer = { path = "../mailer", features = ["http-client"] }
+symfony-mime = { path = "../mime" }
+
+[dev-dependencies]
+php-date = { workspace = true }
+rstest = "0.26.1"
+# PHPUnit's assertStringMatchesFormat().
+symfony-var-dumper = { path = "../var-dumper" }
+
+[lints]
+workspace = true

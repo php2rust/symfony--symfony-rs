@@ -47,7 +47,14 @@ pub const NON_SENDABLE_STAMP_INTERFACE: &str =
     "Symfony\\Component\\Messenger\\Stamp\\NonSendableStampInterface";
 
 /// A stamp: any PHP object of a class that implements `StampInterface`.
-pub trait StampInterface: PhpObject {}
+pub trait StampInterface: PhpObject {
+    /// `$stamp->getAmqpEnvelope()->isRedelivery()` for symfony/amqp-messenger's
+    /// `AmqpReceivedStamp` (which this crate cannot name); `false` for
+    /// every other stamp.
+    fn is_amqp_redelivery(&self) -> bool {
+        false
+    }
+}
 
 /// A shared stamp.
 pub type Stamp = Arc<dyn StampInterface>;

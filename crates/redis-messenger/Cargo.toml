@@ -1,0 +1,31 @@
+[package]
+name = "symfony-redis-messenger"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+description = "Port of symfony/redis-messenger: the Redis streams transport of symfony/messenger"
+# The integration tests build as one binary (tests/main.rs) instead of one
+# per file: one link and one set of build artifacts.
+autotests = false
+
+[[test]]
+name = "integration"
+path = "tests/main.rs"
+
+[dependencies]
+# base64_encode(random_bytes(9)): the id of a delayed message.
+getrandom = "0.4"
+php-value = { workspace = true }
+# The `\Redis`, `\RedisCluster` and `\RedisSentinel` clients of ext-redis,
+# as symfony/cache ports them (PLAN.md: the lock crate's RedisStore row).
+symfony-cache = { path = "../cache", features = ["redis"] }
+symfony-messenger = { path = "../messenger" }
+
+[dev-dependencies]
+rstest = "0.26.1"
+symfony-messenger = { path = "../messenger", features = ["serializer"] }
+symfony-serializer = { path = "../serializer" }
+
+[lints]
+workspace = true

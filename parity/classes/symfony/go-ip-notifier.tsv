@@ -1,0 +1,4 @@
+# symfony/go-ip-notifier at 69285506ef596d1d9ce5db8a15cf0c2d0d056ce0: upstream file	classes	code lines	status	rust files
+GoIpOptions.php	GoIpOptions	23	ported	crates/go-ip-notifier/src/go_ip_options.rs
+GoIpTransport.php	GoIpTransport	83	ported	crates/go-ip-notifier/src/go_ip_transport.rs
+GoIpTransportFactory.php	GoIpTransportFactory	29	ported	crates/go-ip-notifier/src/go_ip_transport_factory.rs

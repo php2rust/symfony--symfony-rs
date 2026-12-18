@@ -1,0 +1,6 @@
+# symfony/brevo-mailer at 4c63f5e68a7572196f5814ea4f59f081151ab84c: upstream file	classes	code lines	status	rust files
+RemoteEvent/BrevoPayloadConverter.php	BrevoPayloadConverter	53	ported	crates/brevo-mailer/src/remote_event/brevo_payload_converter.rs
+Transport/BrevoApiTransport.php	BrevoApiTransport	144	ported	crates/brevo-mailer/src/transport/brevo_api_transport.rs
+Transport/BrevoSmtpTransport.php	BrevoSmtpTransport	13	ported	crates/brevo-mailer/src/transport/brevo_smtp_transport.rs
+Transport/BrevoTransportFactory.php	BrevoTransportFactory	31	ported	crates/brevo-mailer/src/transport/brevo_transport_factory.rs
+Webhook/BrevoRequestParser.php	BrevoRequestParser	49	ported	crates/brevo-mailer/src/webhook/brevo_request_parser.rs

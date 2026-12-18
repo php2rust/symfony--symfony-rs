@@ -1,0 +1,5 @@
+# symfony/primotexto-notifier at 9f171b3a3be43258ddf6d507b68b0f4e9cf47364: upstream file	classes	code lines	status	rust files
+PrimotextoErrorCode.php	PrimotextoErrorCode	49	ported	crates/primotexto-notifier/src/primotexto_error_code.rs
+PrimotextoOptions.php	PrimotextoOptions	32	ported	crates/primotexto-notifier/src/primotexto_options.rs
+PrimotextoTransport.php	PrimotextoTransport	63	ported	crates/primotexto-notifier/src/primotexto_transport.rs
+PrimotextoTransportFactory.php	PrimotextoTransportFactory	23	ported	crates/primotexto-notifier/src/primotexto_transport_factory.rs

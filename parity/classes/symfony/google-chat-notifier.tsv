@@ -1,0 +1,4 @@
+# symfony/google-chat-notifier at 8d71bfbfdf30223d44e326e5524f6df72e9b175c: upstream file	classes	code lines	status	rust files
+GoogleChatOptions.php	GoogleChatOptions	58	ported	crates/google-chat-notifier/src/google_chat_options.rs
+GoogleChatTransport.php	GoogleChatTransport	90	ported	crates/google-chat-notifier/src/google_chat_transport.rs
+GoogleChatTransportFactory.php	GoogleChatTransportFactory	25	ported	crates/google-chat-notifier/src/google_chat_transport_factory.rs

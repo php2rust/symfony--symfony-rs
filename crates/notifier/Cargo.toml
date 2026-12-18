@@ -18,6 +18,8 @@ required-features = ["mailer", "http-foundation", "messenger"]
 # parse_url(), parse_str(), rawurldecode(), FILTER_VALIDATE_BOOLEAN for Dsn;
 # the messages are PHP objects.
 php-value = { workspace = true }
+# TransportTestCase's assertMatchesRegularExpression().
+php-pcre = { workspace = true }
 # MessageEvent, SentMessageEvent and FailedMessageEvent.
 symfony-event-dispatcher-contracts = { path = "../event-dispatcher-contracts" }
 # The listeners are event subscribers.
@@ -40,7 +42,12 @@ symfony-dependency-injection = { path = "../dependency-injection", optional = tr
 # is in upstream's require-dev only).
 symfony-http-kernel = { path = "../http-kernel", optional = true }
 
+# The HTTP client of the bridges' transports (feature `http-client`):
+# AbstractTransport's `$client`, TransportException's response.
+symfony-http-client = { path = "../http-client", optional = true }
+
 [features]
+http-client = ["dep:symfony-http-client"]
 messenger = ["dep:symfony-messenger"]
 http-foundation = ["dep:symfony-http-foundation"]
 mailer = ["dep:symfony-mailer", "dep:symfony-mime"]

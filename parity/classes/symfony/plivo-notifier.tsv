@@ -1,0 +1,4 @@
+# symfony/plivo-notifier at 8ff3a11e72ea55e7ccb7e066f5ec7be4597172f3: upstream file	classes	code lines	status	rust files
+PlivoOptions.php	PlivoOptions	52	ported	crates/plivo-notifier/src/plivo_options.rs
+PlivoTransport.php	PlivoTransport	68	ported	crates/plivo-notifier/src/plivo_transport.rs
+PlivoTransportFactory.php	PlivoTransportFactory	25	ported	crates/plivo-notifier/src/plivo_transport_factory.rs

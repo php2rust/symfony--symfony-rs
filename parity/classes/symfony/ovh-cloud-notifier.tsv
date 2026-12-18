@@ -1,0 +1,3 @@
+# symfony/ovh-cloud-notifier at 215029603c2d73424450d3a2bad3dec46b04314b: upstream file	classes	code lines	status	rust files
+OvhCloudTransport.php	OvhCloudTransport	104	ported	crates/ovh-cloud-notifier/src/ovh_cloud_transport.rs
+OvhCloudTransportFactory.php	OvhCloudTransportFactory	27	ported	crates/ovh-cloud-notifier/src/ovh_cloud_transport_factory.rs

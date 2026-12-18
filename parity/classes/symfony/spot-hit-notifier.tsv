@@ -1,0 +1,3 @@
+# symfony/spot-hit-notifier at d04c894d2d9a715974546bf0bee0b8c65fa04d1d: upstream file	classes	code lines	status	rust files
+SpotHitTransport.php	SpotHitTransport	84	ported	crates/spot-hit-notifier/src/spot_hit_transport.rs
+SpotHitTransportFactory.php	SpotHitTransportFactory	25	ported	crates/spot-hit-notifier/src/spot_hit_transport_factory.rs

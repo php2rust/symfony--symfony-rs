@@ -1,0 +1,10 @@
+# symfony/linked-in-notifier at 83a45677c9e77c8b98316d0ef0a81d047954c5bd: upstream file	classes	code lines	status	rust files
+LinkedInOptions.php	LinkedInOptions	82	ported	crates/linked-in-notifier/src/linked_in_options.rs
+LinkedInTransport.php	LinkedInTransport	85	ported	crates/linked-in-notifier/src/linked_in_transport.rs
+LinkedInTransportFactory.php	LinkedInTransportFactory	23	ported	crates/linked-in-notifier/src/linked_in_transport_factory.rs
+Share/AbstractLinkedInShare.php	AbstractLinkedInShare	9	ported	crates/linked-in-notifier/src/share/mod.rs
+Share/AuthorShare.php	AuthorShare	14	ported	crates/linked-in-notifier/src/share/author_share.rs
+Share/LifecycleStateShare.php	LifecycleStateShare	31	ported	crates/linked-in-notifier/src/share/lifecycle_state_share.rs
+Share/ShareContentShare.php	ShareContentShare	57	ported	crates/linked-in-notifier/src/share/share_content_share.rs
+Share/ShareMediaShare.php	ShareMediaShare	40	ported	crates/linked-in-notifier/src/share/share_media_share.rs
+Share/VisibilityShare.php	VisibilityShare	33	ported	crates/linked-in-notifier/src/share/visibility_share.rs

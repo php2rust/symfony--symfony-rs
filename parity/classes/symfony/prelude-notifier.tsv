@@ -1,0 +1,4 @@
+# symfony/prelude-notifier at b5421261f7d3f36f92d6f6bd0981190b07e6021e: upstream file	classes	code lines	status	rust files
+PreludeOptions.php	PreludeOptions	62	ported	crates/prelude-notifier/src/prelude_options.rs
+PreludeTransport.php	PreludeTransport	73	ported	crates/prelude-notifier/src/prelude_transport.rs
+PreludeTransportFactory.php	PreludeTransportFactory	23	ported	crates/prelude-notifier/src/prelude_transport_factory.rs

@@ -1,0 +1,8 @@
+# symfony/mailgun-mailer at 93c78c5247170f60eb75024071aebda2060b9e2a: upstream file	classes	code lines	status	rust files
+RemoteEvent/MailgunPayloadConverter.php	MailgunPayloadConverter	69	ported	crates/mailgun-mailer/src/remote_event/mailgun_payload_converter.rs
+Transport/MailgunApiTransport.php	MailgunApiTransport	146	ported	crates/mailgun-mailer/src/transport/mailgun_api_transport.rs
+Transport/MailgunHeadersTrait.php	MailgunHeadersTrait	35	ported	crates/mailgun-mailer/src/transport/mailgun_headers_trait.rs
+Transport/MailgunHttpTransport.php	MailgunHttpTransport	67	ported	crates/mailgun-mailer/src/transport/mailgun_http_transport.rs
+Transport/MailgunSmtpTransport.php	MailgunSmtpTransport	15	ported	crates/mailgun-mailer/src/transport/mailgun_smtp_transport.rs
+Transport/MailgunTransportFactory.php	MailgunTransportFactory	31	ported	crates/mailgun-mailer/src/transport/mailgun_transport_factory.rs
+Webhook/MailgunRequestParser.php	MailgunRequestParser	57	ported	crates/mailgun-mailer/src/webhook/mailgun_request_parser.rs

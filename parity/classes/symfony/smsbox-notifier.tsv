@@ -1,0 +1,11 @@
+# symfony/smsbox-notifier at 94c87bad417a2879ec8bd81c977f32c93e6dd149: upstream file	classes	code lines	status	rust files
+Enum/Charset.php	Charset	7	ported	crates/smsbox-notifier/src/enums/charset.rs
+Enum/Day.php	Day	15	ported	crates/smsbox-notifier/src/enums/day.rs
+Enum/Encoding.php	Encoding	7	ported	crates/smsbox-notifier/src/enums/encoding.rs
+Enum/Mode.php	Mode	7	ported	crates/smsbox-notifier/src/enums/mode.rs
+Enum/Strategy.php	Strategy	8	ported	crates/smsbox-notifier/src/enums/strategy.rs
+Enum/Udh.php	Udh	7	ported	crates/smsbox-notifier/src/enums/udh.rs
+SmsboxOptions.php	SmsboxOptions	151	ported	crates/smsbox-notifier/src/smsbox_options.rs
+SmsboxTransport.php	SmsboxTransport	112	ported	crates/smsbox-notifier/src/smsbox_transport.rs
+SmsboxTransportFactory.php	SmsboxTransportFactory	32	ported	crates/smsbox-notifier/src/smsbox_transport_factory.rs
+Webhook/SmsboxRequestParser.php	SmsboxRequestParser	55	ported	crates/smsbox-notifier/src/webhook/smsbox_request_parser.rs

@@ -312,6 +312,16 @@ impl Exception {
             || self.interface().is_some_and(|i| i.is_a(class))
     }
 
+    /// The exception as a thrown PHP value, its previous ones chained.
+    pub fn to_thrown(&self) -> Thrown {
+        let mut thrown = Thrown::new(self.class(), self.message.clone(), self.code);
+        thrown.previous = self
+            .previous
+            .as_deref()
+            .map(|previous| Box::new(previous.to_thrown()));
+        thrown
+    }
+
     /// A PHP `\Error` (thrown through the event loop as it is).
     pub fn is_error(&self) -> bool {
         matches!(&self.kind, Kind::Other(class) if class.ends_with("Error"))

@@ -1,0 +1,23 @@
+[package]
+name = "symfony-json-path"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+description = "Port of symfony/json-path: RFC 9535 JSONPath queries over JSON documents"
+autotests = false
+
+[[test]]
+name = "integration"
+path = "tests/main.rs"
+
+[dependencies]
+php-pcre = { workspace = true }
+php-value = { workspace = true }
+symfony-json-streamer = { path = "../json-streamer" }
+
+[dev-dependencies]
+rstest = "0.26.1"
+
+[lints]
+workspace = true

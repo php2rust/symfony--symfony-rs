@@ -96,6 +96,16 @@ impl Dsn {
         }
     }
 
+    /// `getOption($key)` as a `?string` (an array option is `None`).
+    pub fn get_string_option(&self, key: &str) -> Option<String> {
+        match self.options.get(&Key::from(key)) {
+            Some(Value::Null | Value::Array(_)) | None => None,
+            Some(value) => value
+                .to_php_string()
+                .map(|value| value.to_string_lossy().into_owned()),
+        }
+    }
+
     /// `getRequiredOption($key)`.
     ///
     /// # Errors

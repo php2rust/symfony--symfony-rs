@@ -1,0 +1,17 @@
+# symfony/ntfy-notifier at cf7025c4f4945833e290ae0a9dd193f2a5f29acc: upstream test	method	status	rust test
+Tests/NtfyOptionsTest.php	NtfyOptionsTest::testNtfyOptions	ported	crates/ntfy-notifier/tests/ntfy_options_test.rs::testNtfyOptions
+Tests/NtfyTransportFactoryTest.php	NtfyTransportFactoryTest::testCreate	ported	crates/ntfy-notifier/tests/ntfy_transport_factory_test.rs::testCreate
+Tests/NtfyTransportFactoryTest.php	NtfyTransportFactoryTest::testCreateUsesGivenHttpClientAndDispatcher	ported	crates/ntfy-notifier/tests/ntfy_transport_factory_test.rs::testCreateUsesGivenHttpClientAndDispatcher
+Tests/NtfyTransportFactoryTest.php	NtfyTransportFactoryTest::testSecureHttpOption	ported	crates/ntfy-notifier/tests/ntfy_transport_factory_test.rs::testSecureHttpOption
+Tests/NtfyTransportFactoryTest.php	NtfyTransportFactoryTest::testSupports	ported	crates/ntfy-notifier/tests/ntfy_transport_factory_test.rs::testSupports
+Tests/NtfyTransportFactoryTest.php	NtfyTransportFactoryTest::testUnsupportedSchemeException	ported	crates/ntfy-notifier/tests/ntfy_transport_factory_test.rs::testUnsupportedSchemeException
+Tests/NtfyTransportTest.php	NtfyTransportTest::testCanSetCustomHost	ported	crates/ntfy-notifier/tests/ntfy_transport_test.rs::testCanSetCustomHost
+Tests/NtfyTransportTest.php	NtfyTransportTest::testCanSetCustomHostAndPort	ported	crates/ntfy-notifier/tests/ntfy_transport_test.rs::testCanSetCustomHostAndPort
+Tests/NtfyTransportTest.php	NtfyTransportTest::testCanSetCustomPort	ported	crates/ntfy-notifier/tests/ntfy_transport_test.rs::testCanSetCustomPort
+Tests/NtfyTransportTest.php	NtfyTransportTest::testSend	ported	crates/ntfy-notifier/tests/ntfy_transport_test.rs::testSend
+Tests/NtfyTransportTest.php	NtfyTransportTest::testSendWithPassword	ported	crates/ntfy-notifier/tests/ntfy_transport_test.rs::testSendWithPassword
+Tests/NtfyTransportTest.php	NtfyTransportTest::testSendWithUserAndPassword	ported	crates/ntfy-notifier/tests/ntfy_transport_test.rs::testSendWithUserAndPassword
+Tests/NtfyTransportTest.php	NtfyTransportTest::testSupportedMessages	ported	crates/ntfy-notifier/tests/ntfy_transport_test.rs::testSupportedMessages
+Tests/NtfyTransportTest.php	NtfyTransportTest::testToString	ported	crates/ntfy-notifier/tests/ntfy_transport_test.rs::testToString
+Tests/NtfyTransportTest.php	NtfyTransportTest::testUnsupportedMessages	ported	crates/ntfy-notifier/tests/ntfy_transport_test.rs::testUnsupportedMessages
+Tests/NtfyTransportTest.php	NtfyTransportTest::testUnsupportedMessagesTrowUnsupportedMessageTypeExceptionWhenSend	ported	crates/ntfy-notifier/tests/ntfy_transport_test.rs::testUnsupportedMessagesTrowUnsupportedMessageTypeExceptionWhenSend

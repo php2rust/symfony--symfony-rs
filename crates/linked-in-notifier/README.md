@@ -1,0 +1,22 @@
+# symfony-linked-in-notifier
+
+Port of [symfony/linked-in-notifier](https://github.com/symfony/linked-in-notifier)
+(pin in `parity/packages.tsv`): the [LinkedIn](https://learn.microsoft.com/en-us/linkedin/marketing/community-management/shares/ugc-post-api)
+chat transport of `symfony-notifier`.
+
+```text
+linkedin://ACCESS_TOKEN:USER_ID@default
+```
+
+- `LinkedInTransport` posts a `ChatMessage` as a UGC post (JSON, bearer
+  token, `X-Restli-Protocol-Version: 2.0.0`) to
+  `https://api.linkedin.com/v2/ugcPosts`; the reply's `id` is the sent
+  message's id.
+- `LinkedInOptions` is the post body; `share::{AuthorShare,
+  LifecycleStateShare, ShareContentShare, ShareMediaShare,
+  VisibilityShare}` build its parts and check their values (a
+  `LogicException` for a value upstream does not allow).
+- `LinkedInTransportFactory` creates the transport from a `linkedin` DSN.
+
+Tests: `cargo test -p symfony-linked-in-notifier` (a mock HTTP client; no
+network).

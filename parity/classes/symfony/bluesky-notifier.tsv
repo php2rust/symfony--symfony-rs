@@ -1,0 +1,4 @@
+# symfony/bluesky-notifier at a414943eeeaae0f4b3927087d4a37e442690c841: upstream file	classes	code lines	status	rust files
+BlueskyOptions.php	BlueskyOptions	36	ported	crates/bluesky-notifier/src/bluesky_options.rs
+BlueskyTransport.php	BlueskyTransport	233	ported	crates/bluesky-notifier/src/bluesky_transport.rs
+BlueskyTransportFactory.php	BlueskyTransportFactory	36	ported	crates/bluesky-notifier/src/bluesky_transport_factory.rs

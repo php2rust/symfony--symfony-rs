@@ -1,0 +1,124 @@
+//! Upstream: symfony/ring-central-notifier Tests/RingCentralTransportTest.php
+
+use php_value::{PhpArray, Value};
+use rstest::rstest;
+use symfony_notifier::message::SharedMessage;
+use symfony_notifier::test::http::{
+    Returned, callback_client, json_encode, mock_client, mock_response,
+};
+use symfony_notifier::test::messages::{chat, dummy, options, sms, sms_with};
+use symfony_notifier::test::transport_test_case as test_case;
+use symfony_notifier::transport::{SharedHttpClient, TransportInterface};
+use symfony_ring_central_notifier::{RingCentralOptions, RingCentralTransport};
+
+fn create_transport(client: Option<SharedHttpClient>, from: &str) -> RingCentralTransport {
+    RingCentralTransport::new(
+        "apiToken",
+        from,
+        Some(client.unwrap_or_else(mock_client)),
+        None,
+    )
+    .unwrap()
+}
+
+#[rstest]
+#[case::d0(
+    "ringcentral://platform.ringcentral.com?from=from",
+    create_transport(None, "from")
+)]
+fn testToString(#[case] expected: &str, #[case] transport: RingCentralTransport) {
+    test_case::to_string(expected, &transport);
+}
+
+#[rstest]
+#[case::d0(sms("0611223344", "Hello!"), create_transport(None, "from"))]
+#[case::d1(sms_with("0611223344", "Hello!", "from", Some(options(RingCentralOptions::new(PhpArray::from_iter([("from", Value::from("foo"))]))))), create_transport(None, "from"))]
+fn testSupportedMessages(#[case] message: SharedMessage, #[case] transport: RingCentralTransport) {
+    test_case::supported_messages(&message, &transport);
+}
+
+#[rstest]
+#[case::d0(chat("Hello!"), create_transport(None, "from"))]
+#[case::d1(dummy(), create_transport(None, "from"))]
+fn testUnsupportedMessages(
+    #[case] message: SharedMessage,
+    #[case] transport: RingCentralTransport,
+) {
+    test_case::unsupported_messages(&message, &transport);
+}
+
+#[rstest]
+#[case::d0(chat("Hello!"), create_transport(None, "from"))]
+#[case::d1(dummy(), create_transport(None, "from"))]
+fn testUnsupportedMessagesTrowUnsupportedMessageTypeExceptionWhenSend(
+    #[case] message: SharedMessage,
+    #[case] transport: RingCentralTransport,
+) {
+    test_case::unsupported_messages_throw(&message, &transport);
+}
+
+#[test]
+fn testCanSetCustomHost() {
+    test_case::can_set_custom_host(&create_transport(None, "from"));
+}
+
+#[test]
+fn testCanSetCustomPort() {
+    test_case::can_set_custom_port(&create_transport(None, "from"));
+}
+
+#[test]
+fn testCanSetCustomHostAndPort() {
+    test_case::can_set_custom_host_and_port(&create_transport(None, "from"));
+}
+
+#[rstest]
+#[case::no_zero_at_start_if_phone_number("+0")]
+#[case::phone_number_too_short("+1")]
+fn testInvalidArgumentExceptionIsThrownIfFromIsInvalid(#[case] from: &str) {
+    let transport = create_transport(None, from);
+
+    let error = transport.send(&sms("+33612345678", "Hello!")).unwrap_err();
+    assert!(error.is_a("Symfony\\Component\\Notifier\\Exception\\InvalidArgumentException"));
+    assert!(error.message().contains(&format!(
+        "The \"From\" number \"{from}\" is not a valid phone number."
+    )));
+}
+
+#[rstest]
+#[case::d0("+11")]
+#[case::d1("+112")]
+#[case::d2("+1123")]
+#[case::d3("+11234")]
+#[case::d4("+112345")]
+#[case::d5("+1123456")]
+#[case::d6("+11234567")]
+#[case::d7("+112345678")]
+#[case::d8("+1123456789")]
+#[case::d9("+11234567891")]
+#[case::d10("+112345678912")]
+#[case::d11("+1123456789123")]
+#[case::d12("+11234567891234")]
+#[case::d13("+112345678912345")]
+fn testNoInvalidArgumentExceptionIsThrownIfFromIsValid(#[case] from: &str) {
+    let message = sms("+33612345678", "Hello!");
+    let client = callback_client(|method, url, _options| {
+        assert_eq!("POST", method);
+        assert_eq!(
+            "https://platform.ringcentral.com/restapi/v1.0/account/~/extension/~/sms",
+            url
+        );
+
+        Returned::Response(mock_response(
+            &json_encode(&Value::Array(PhpArray::from_iter([(
+                "id",
+                Value::from("foo"),
+            )]))),
+            200,
+        ))
+    });
+    let transport = create_transport(Some(client), from);
+    let sent_message = transport.send(&message).unwrap().unwrap();
+
+    assert_eq!(Some("foo".to_owned()), sent_message.get_message_id());
+}

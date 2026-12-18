@@ -1,0 +1,5 @@
+# symfony/novu-notifier at 0bc0a54e72f2483417a347d44be9b20f432e9251: upstream file	classes	code lines	status	rust files
+NovuOptions.php	NovuOptions	33	ported	crates/novu-notifier/src/novu_options.rs
+NovuSubscriberRecipient.php	NovuSubscriberRecipient	48	ported	crates/novu-notifier/src/novu_subscriber_recipient.rs
+NovuTransport.php	NovuTransport	70	ported	crates/novu-notifier/src/novu_transport.rs
+NovuTransportFactory.php	NovuTransportFactory	23	ported	crates/novu-notifier/src/novu_transport_factory.rs

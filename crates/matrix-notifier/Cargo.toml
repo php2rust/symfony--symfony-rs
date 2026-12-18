@@ -1,0 +1,28 @@
+[package]
+name = "symfony-matrix-notifier"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+description = "Port of symfony/matrix-notifier: the `Matrix` chat transport"
+autotests = false
+
+[[test]]
+name = "integration"
+path = "tests/main.rs"
+
+[dependencies]
+php-value = { workspace = true }
+symfony-event-dispatcher-contracts = { path = "../event-dispatcher-contracts" }
+symfony-http-client = { path = "../http-client" }
+# `strip_tags()` (php.rs, checked against PHP there).
+symfony-mime = { path = "../mime" }
+symfony-notifier = { path = "../notifier", features = ["http-client"] }
+# MatrixTransport's transaction ids (`Uuid::v4()`).
+symfony-uid = { path = "../uid" }
+
+[dev-dependencies]
+rstest = "0.26.1"
+
+[lints]
+workspace = true

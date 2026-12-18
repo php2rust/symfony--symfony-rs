@@ -1,0 +1,22 @@
+# symfony/microsoft-teams-notifier at d34d3e57ee31275e23806de5c2e5dd90b664cb8e: upstream file	classes	code lines	status	rust files
+Action/ActionCard.php	ActionCard	25	ported	crates/microsoft-teams-notifier/src/action/action_card.rs
+Action/ActionCardCompatibleActionInterface.php	ActionCardCompatibleActionInterface	4	ported	crates/microsoft-teams-notifier/src/action.rs
+Action/ActionInterface.php	ActionInterface	5	ported	crates/microsoft-teams-notifier/src/action.rs
+Action/Element/Header.php	Header	19	ported	crates/microsoft-teams-notifier/src/action/element/header.rs
+Action/HttpPostAction.php	HttpPostAction	35	ported	crates/microsoft-teams-notifier/src/action/http_post_action.rs
+Action/Input/AbstractInput.php	AbstractInput	29	ported	crates/microsoft-teams-notifier/src/action/input/abstract_input.rs
+Action/Input/DateInput.php	DateInput	14	ported	crates/microsoft-teams-notifier/src/action/input/date_input.rs
+Action/Input/InputInterface.php	InputInterface	5	ported	crates/microsoft-teams-notifier/src/action/input.rs
+Action/Input/MultiChoiceInput.php	MultiChoiceInput	32	ported	crates/microsoft-teams-notifier/src/action/input/multi_choice_input.rs
+Action/Input/TextInput.php	TextInput	19	ported	crates/microsoft-teams-notifier/src/action/input/text_input.rs
+Action/InvokeAddInCommandAction.php	InvokeAddInCommandAction	29	ported	crates/microsoft-teams-notifier/src/action/invoke_add_in_command_action.rs
+Action/OpenUriAction.php	OpenUriAction	29	ported	crates/microsoft-teams-notifier/src/action/open_uri_action.rs
+MicrosoftTeamsOptions.php	MicrosoftTeamsOptions	97	ported	crates/microsoft-teams-notifier/src/microsoft_teams_options.rs
+MicrosoftTeamsTransport.php	MicrosoftTeamsTransport	65	ported	crates/microsoft-teams-notifier/src/microsoft_teams_transport.rs
+MicrosoftTeamsTransportFactory.php	MicrosoftTeamsTransportFactory	29	ported	crates/microsoft-teams-notifier/src/microsoft_teams_transport_factory.rs
+Section/Field/Activity.php	Activity	29	ported	crates/microsoft-teams-notifier/src/section/field/activity.rs
+Section/Field/Fact.php	Fact	19	ported	crates/microsoft-teams-notifier/src/section/field/fact.rs
+Section/Field/Image.php	Image	19	ported	crates/microsoft-teams-notifier/src/section/field/image.rs
+Section/Section.php	Section	50	ported	crates/microsoft-teams-notifier/src/section/section.rs
+Section/SectionInterface.php	SectionInterface	5	ported	crates/microsoft-teams-notifier/src/section.rs
+Test/Action/Input/AbstractInputTestCase.php	AbstractInputTestCase	37	ported	crates/microsoft-teams-notifier/src/test/action/input/abstract_input_test_case.rs

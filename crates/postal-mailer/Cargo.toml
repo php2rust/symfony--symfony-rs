@@ -1,0 +1,26 @@
+[package]
+name = "symfony-postal-mailer"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+description = "Port of symfony/postal-mailer: the Postal API transport of symfony/mailer"
+autotests = false
+
+[[test]]
+name = "integration"
+path = "tests/main.rs"
+
+[dependencies]
+php-value = { workspace = true }
+psr-log = { workspace = true }
+symfony-event-dispatcher-contracts = { path = "../event-dispatcher-contracts" }
+symfony-http-client = { path = "../http-client" }
+symfony-mailer = { path = "../mailer", features = ["http-client"] }
+symfony-mime = { path = "../mime" }
+
+[dev-dependencies]
+rstest = "0.26.1"
+
+[lints]
+workspace = true

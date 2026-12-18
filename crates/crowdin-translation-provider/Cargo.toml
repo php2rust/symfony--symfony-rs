@@ -1,0 +1,26 @@
+[package]
+name = "symfony-crowdin-translation-provider"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+description = "Port of symfony/crowdin-translation-provider: the Crowdin translation provider"
+autotests = false
+
+[[test]]
+name = "integration"
+path = "tests/main.rs"
+
+[dependencies]
+php-value = { workspace = true }
+php-pcre = { workspace = true }
+psr-log = { workspace = true }
+symfony-http-client = { path = "../http-client" }
+symfony-translation = { path = "../translation" }
+
+[dev-dependencies]
+php-value = { workspace = true, features = ["vectors"] }
+rstest = "0.26.1"
+
+[lints]
+workspace = true
