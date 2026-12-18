@@ -7763,6 +7763,7 @@ dependencies = [
  "symfony-security-http",
  "symfony-twig-bridge",
  "symfony-twig-bundle",
+ "symfony-validator",
  "symfony-var-dumper",
 ]
 
@@ -7783,6 +7784,7 @@ dependencies = [
  "symfony-event-dispatcher-contracts",
  "symfony-expression-language",
  "symfony-http-foundation",
+ "symfony-password-hasher",
  "symfony-property-access",
  "symfony-translation",
  "symfony-type-info",

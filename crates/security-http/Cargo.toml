@@ -86,7 +86,7 @@ twox-hash = { version = "2.1.5", default-features = false, features = ["xxhash3_
 symfony-translation-contracts = { path = "../translation-contracts" }
 # Tokens, users, the authorization checker; remember-me tokens and
 # signatures.
-symfony-security-core = { path = "../security-core", features = ["http-foundation", "event-dispatcher", "signature"] }
+symfony-security-core = { path = "../security-core", features = ["http-foundation", "event-dispatcher", "signature", "password-hasher"] }
 
 [dev-dependencies]
 # The CAS and OAuth2 token handler tests.

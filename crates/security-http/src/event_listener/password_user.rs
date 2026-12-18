@@ -1,73 +1,8 @@
-//! A security user as the user object of symfony/password-hasher: the
-//! password hasher factory picks a hasher by the user's class, its parents
-//! and interfaces, as PHP's `instanceof` does.
+//! The security user as the user object of symfony/password-hasher, now
+//! in security-core ([`symfony_security_core::user::password_user`]).
 //!
 //! Upstream: none
 
-use std::sync::{Mutex, PoisonError};
-
-use symfony_password_hasher::user::{PasswordAuthenticatedUserInterface, PhpClass, UserObject};
-use symfony_security_core::user::UserRef;
-use symfony_security_core::user::user_interface::USER_INTERFACE;
-
-/// `PasswordAuthenticatedUserInterface::class`.
-pub const PASSWORD_AUTHENTICATED_USER_INTERFACE: &str =
-    "Symfony\\Component\\Security\\Core\\User\\PasswordAuthenticatedUserInterface";
-
-/// Class names, kept for the program's life: `PhpClass` borrows them.
-static CLASS_NAMES: Mutex<Vec<&'static str>> = Mutex::new(Vec::new());
-
-fn class_name(name: &str) -> &'static str {
-    let mut names = CLASS_NAMES.lock().unwrap_or_else(PoisonError::into_inner);
-    if let Some(interned) = names.iter().find(|n| **n == name) {
-        return interned;
-    }
-    let interned: &'static str = Box::leak(name.to_owned().into_boxed_str());
-    names.push(interned);
-    interned
-}
-
-/// A user that is a `PasswordAuthenticatedUserInterface`.
-pub struct PasswordUser {
-    user: UserRef,
-    class: &'static str,
-    parents: Vec<&'static str>,
-}
-
-impl PasswordUser {
-    /// The user, when it is a `PasswordAuthenticatedUserInterface`.
-    pub fn of(user: &UserRef) -> Option<Self> {
-        user.as_password_authenticated()?;
-        let mut parents = vec![PASSWORD_AUTHENTICATED_USER_INTERFACE, USER_INTERFACE];
-        if let Some(info) = user.class_info() {
-            parents.extend(info.parents.iter().map(|p| class_name(p)));
-            parents.extend(info.interfaces.iter().map(|i| class_name(i)));
-        }
-        Some(Self {
-            user: user.clone(),
-            class: class_name(user.class()),
-            parents,
-        })
-    }
-}
-
-impl PasswordUser {
-    /// `$user->getPassword()`.
-    pub fn get_password_of_user(&self) -> Option<String> {
-        PasswordAuthenticatedUserInterface::get_password(self)
-    }
-}
-
-impl UserObject for PasswordUser {
-    fn php_class(&self) -> PhpClass<'_> {
-        PhpClass::new(self.class, &self.parents)
-    }
-}
-
-impl PasswordAuthenticatedUserInterface for PasswordUser {
-    fn get_password(&self) -> Option<String> {
-        self.user
-            .as_password_authenticated()
-            .and_then(symfony_security_core::user::user_interface::PasswordAuthenticatedUserInterface::get_password)
-    }
-}
+pub use symfony_security_core::user::password_user::{
+    PASSWORD_AUTHENTICATED_USER_INTERFACE, PasswordUser,
+};

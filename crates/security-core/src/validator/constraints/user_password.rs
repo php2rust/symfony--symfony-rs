@@ -87,6 +87,10 @@ impl UserPassword {
     }
 }
 
+impl symfony_validator::constraints::ClassName for UserPassword {
+    const NAME: &'static str = Self::CLASS;
+}
+
 symfony_validator::constraint!(UserPassword {
     fn error_names(&self) -> &'static [(&'static str, &'static str)] {
         Self::ERROR_NAMES
