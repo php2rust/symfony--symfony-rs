@@ -10,21 +10,9 @@ use serde_json::Value;
 use symfony_tui::ansi::ScreenBufferHtmlRenderer;
 use symfony_tui::terminal::ScreenBuffer;
 
-use crate::support::show;
+use crate::support::{recorded as bytes, show};
 
 const VECTORS: &str = include_str!("../data/screen_buffer.json");
-
-/// A recorded byte string: a JSON string, or `{"hex": "..."}`.
-fn bytes(value: &Value) -> Vec<u8> {
-    if let Some(s) = value.as_str() {
-        return s.as_bytes().to_vec();
-    }
-    let hex = value["hex"].as_str().expect("a string or {\"hex\": ...}");
-    (0..hex.len())
-        .step_by(2)
-        .map(|at| u8::from_str_radix(&hex[at..at + 2], 16).expect("hex"))
-        .collect()
-}
 
 fn list(value: &Value) -> Vec<Vec<u8>> {
     value

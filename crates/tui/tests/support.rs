@@ -62,3 +62,16 @@ pub fn assert_not_contains(needle: impl AsRef<[u8]>, haystack: impl AsRef<[u8]>)
 pub fn cat(parts: &[&[u8]]) -> Vec<u8> {
     parts.concat()
 }
+
+/// A byte string as the oracle recorders write it: a JSON string, or
+/// `{"hex": "..."}` when it is not valid UTF-8.
+pub fn recorded(value: &serde_json::Value) -> Vec<u8> {
+    if let Some(s) = value.as_str() {
+        return s.as_bytes().to_vec();
+    }
+    let hex = value["hex"].as_str().expect("a string or {\"hex\": ...}");
+    (0..hex.len())
+        .step_by(2)
+        .map(|at| u8::from_str_radix(&hex[at..at + 2], 16).expect("hex"))
+        .collect()
+}

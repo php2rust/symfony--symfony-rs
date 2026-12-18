@@ -6115,6 +6115,10 @@ crates/tui/src/exception.rs	symfony/tui	Exception/InvalidArgumentException.php	c
 crates/tui/src/exception.rs	symfony/tui	Exception/LogicException.php	cce4454a05aacdecd3fedce2c37fb19d7190708d
 crates/tui/src/exception.rs	symfony/tui	Exception/RenderException.php	cce4454a05aacdecd3fedce2c37fb19d7190708d
 crates/tui/src/exception.rs	symfony/tui	Exception/RuntimeException.php	cce4454a05aacdecd3fedce2c37fb19d7190708d
+crates/tui/src/input/key.rs	symfony/tui	Input/Key.php	cce4454a05aacdecd3fedce2c37fb19d7190708d
+crates/tui/src/input/key_parser.rs	symfony/tui	Input/KeyParser.php	cce4454a05aacdecd3fedce2c37fb19d7190708d
+crates/tui/src/input/keybindings.rs	symfony/tui	Input/Keybindings.php	cce4454a05aacdecd3fedce2c37fb19d7190708d
+crates/tui/src/input/stdin_buffer.rs	symfony/tui	Input/StdinBuffer.php	cce4454a05aacdecd3fedce2c37fb19d7190708d
 crates/tui/src/style/align.rs	symfony/tui	Style/Align.php	cce4454a05aacdecd3fedce2c37fb19d7190708d
 crates/tui/src/style/border.rs	symfony/tui	Style/Border.php	cce4454a05aacdecd3fedce2c37fb19d7190708d
 crates/tui/src/style/border_pattern.rs	symfony/tui	Style/BorderPattern.php	cce4454a05aacdecd3fedce2c37fb19d7190708d
@@ -6131,6 +6135,8 @@ crates/tui/tests/ansi/ansi_code_tracker_test.rs	symfony/tui	Tests/Ansi/AnsiCodeT
 crates/tui/tests/ansi/ansi_utils_test.rs	symfony/tui	Tests/Ansi/AnsiUtilsTest.php	cce4454a05aacdecd3fedce2c37fb19d7190708d
 crates/tui/tests/ansi/screen_buffer_html_renderer_test.rs	symfony/tui	Tests/Ansi/ScreenBufferHtmlRendererTest.php	cce4454a05aacdecd3fedce2c37fb19d7190708d
 crates/tui/tests/ansi/text_wrapper_test.rs	symfony/tui	Tests/Ansi/TextWrapperTest.php	cce4454a05aacdecd3fedce2c37fb19d7190708d
+crates/tui/tests/input/key_parser_test.rs	symfony/tui	Tests/Input/KeyParserTest.php	cce4454a05aacdecd3fedce2c37fb19d7190708d
+crates/tui/tests/input/stdin_buffer_test.rs	symfony/tui	Tests/Input/StdinBufferTest.php	cce4454a05aacdecd3fedce2c37fb19d7190708d
 crates/tui/tests/style/border_pattern_test.rs	symfony/tui	Tests/Style/BorderPatternTest.php	cce4454a05aacdecd3fedce2c37fb19d7190708d
 crates/tui/tests/style/border_test.rs	symfony/tui	Tests/Style/BorderTest.php	cce4454a05aacdecd3fedce2c37fb19d7190708d
 crates/tui/tests/style/color_test.rs	symfony/tui	Tests/Style/ColorTest.php	cce4454a05aacdecd3fedce2c37fb19d7190708d

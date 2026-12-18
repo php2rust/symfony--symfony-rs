@@ -126,6 +126,12 @@ pub(crate) fn is_whitespace_char(c: char) -> bool {
     in_ranges(tables::WHITESPACE, c)
 }
 
+/// Whether `KeyParser::isNonLatinLetterOrDigit()` is true for the character:
+/// a letter, mark or digit of a script other than Latin, Common or Inherited.
+pub(crate) fn is_non_latin_letter_or_digit(c: char) -> bool {
+    in_ranges(tables::NON_LATIN, c)
+}
+
 /// `new CodePointString($s)->width(false)`.
 pub(crate) fn code_point_width(s: &str) -> usize {
     CodePointString::new(s).width(false)

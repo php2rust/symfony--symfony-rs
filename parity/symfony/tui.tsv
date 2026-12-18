@@ -165,47 +165,47 @@ Tests/Focus/FocusManagerTest.php	FocusManagerTest::testCustomFocusKeybindings	pe
 Tests/Focus/FocusManagerTest.php	FocusManagerTest::testFocusChangedEventProvidesPreviousWidget	pending	
 Tests/Focus/FocusManagerTest.php	FocusManagerTest::testFocusNavigation	pending	
 Tests/Focus/FocusManagerTest.php	FocusManagerTest::testHandleInputMovesFocus	pending	
-Tests/Input/KeyParserTest.php	KeyParserTest::testAltBackspaceVariants	pending	
-Tests/Input/KeyParserTest.php	KeyParserTest::testAltShiftLetterIsEscFollowedByTheUppercaseLetterWithoutTheKittyProtocol	pending	
-Tests/Input/KeyParserTest.php	KeyParserTest::testCsiFunctionKey	pending	
-Tests/Input/KeyParserTest.php	KeyParserTest::testCtrlAltLetterMatchesBothEncodingsWithoutTheKittyFlag	pending	
-Tests/Input/KeyParserTest.php	KeyParserTest::testCursorPositionReportIsNotF3WithTheKittyProtocol	pending	
-Tests/Input/KeyParserTest.php	KeyParserTest::testDecodePrintable	pending	
-Tests/Input/KeyParserTest.php	KeyParserTest::testDigitKeysDoNotCrossMatch	pending	
-Tests/Input/KeyParserTest.php	KeyParserTest::testFunctionKeyWithUnnameableModifierIsNotReported	pending	
-Tests/Input/KeyParserTest.php	KeyParserTest::testIsKeyRelease	pending	
-Tests/Input/KeyParserTest.php	KeyParserTest::testIsKeyRepeat	pending	
-Tests/Input/KeyParserTest.php	KeyParserTest::testKeyOfALatinLayoutDoesNotStandForItsPhysicalPosition	pending	
-Tests/Input/KeyParserTest.php	KeyParserTest::testKeyOfANonLatinLayoutStandsForItsPhysicalPosition	pending	
-Tests/Input/KeyParserTest.php	KeyParserTest::testKittyBaseLayoutKeyIsIgnoredForMatching	pending	
-Tests/Input/KeyParserTest.php	KeyParserTest::testKittyBaseLayoutKeyIsIgnoredForParsing	pending	
-Tests/Input/KeyParserTest.php	KeyParserTest::testLetterOfANonLatinLayoutStillTypesItself	pending	
-Tests/Input/KeyParserTest.php	KeyParserTest::testLockModifiersAreStillIgnored	pending	
-Tests/Input/KeyParserTest.php	KeyParserTest::testMatchesHandlesAliases	pending	
-Tests/Input/KeyParserTest.php	KeyParserTest::testMatchesKey	pending	
-Tests/Input/KeyParserTest.php	KeyParserTest::testMatchesKittyKeypadKeysAsTheKeysTheyStandFor	pending	
-Tests/Input/KeyParserTest.php	KeyParserTest::testMatchesLegacyAltSymbols	pending	
-Tests/Input/KeyParserTest.php	KeyParserTest::testMatchesNormalizesModifierOrder	pending	
-Tests/Input/KeyParserTest.php	KeyParserTest::testModifiedCsiFunctionKeyDoesNotMatchTheUnmodifiedKey	pending	
-Tests/Input/KeyParserTest.php	KeyParserTest::testModifiedEscapeMatchesWhatParseNames	pending	
-Tests/Input/KeyParserTest.php	KeyParserTest::testModifiedFunctionKeyRelease	pending	
-Tests/Input/KeyParserTest.php	KeyParserTest::testModifiedPlusKeyCanBeBound	pending	
-Tests/Input/KeyParserTest.php	KeyParserTest::testModifiedPlusKeyKeepsThePlusAsTheKey	pending	
-Tests/Input/KeyParserTest.php	KeyParserTest::testModifyOtherKeys	pending	
-Tests/Input/KeyParserTest.php	KeyParserTest::testModifyOtherKeysEnter	pending	
-Tests/Input/KeyParserTest.php	KeyParserTest::testModifyOtherKeysEnterDoesNotMatchAnotherModifier	pending	
-Tests/Input/KeyParserTest.php	KeyParserTest::testModifyOtherKeysIsNotParsedAsAFunctionKey	pending	
-Tests/Input/KeyParserTest.php	KeyParserTest::testParseEmptyString	pending	
-Tests/Input/KeyParserTest.php	KeyParserTest::testParseKey	pending	
-Tests/Input/KeyParserTest.php	KeyParserTest::testParseKittyProtocol	pending	
-Tests/Input/KeyParserTest.php	KeyParserTest::testParseModifiedFunctionKey	pending	
-Tests/Input/KeyParserTest.php	KeyParserTest::testParseUnmodifiedFunctionKey	pending	
-Tests/Input/KeyParserTest.php	KeyParserTest::testPlusKeyIsReportedWithoutModifiers	pending	
-Tests/Input/KeyParserTest.php	KeyParserTest::testShiftedDigitsAndSymbolsDoNotMatchTheUnshiftedKey	pending	
-Tests/Input/KeyParserTest.php	KeyParserTest::testShiftedLettersStillMatchTheUppercaseByte	pending	
-Tests/Input/KeyParserTest.php	KeyParserTest::testShiftedSymbolIsNamedByTheSymbol	pending	
-Tests/Input/KeyParserTest.php	KeyParserTest::testShiftedSymbolKeepsTheOtherModifiers	pending	
-Tests/Input/KeyParserTest.php	KeyParserTest::testUnnameableModifierIsNotReportedAsAnUnmodifiedKey	pending	
+Tests/Input/KeyParserTest.php	KeyParserTest::testAltBackspaceVariants	ported	crates/tui/tests/input/key_parser_test.rs::testAltBackspaceVariants
+Tests/Input/KeyParserTest.php	KeyParserTest::testAltShiftLetterIsEscFollowedByTheUppercaseLetterWithoutTheKittyProtocol	ported	crates/tui/tests/input/key_parser_test.rs::testAltShiftLetterIsEscFollowedByTheUppercaseLetterWithoutTheKittyProtocol
+Tests/Input/KeyParserTest.php	KeyParserTest::testCsiFunctionKey	ported	crates/tui/tests/input/key_parser_test.rs::testCsiFunctionKey
+Tests/Input/KeyParserTest.php	KeyParserTest::testCtrlAltLetterMatchesBothEncodingsWithoutTheKittyFlag	ported	crates/tui/tests/input/key_parser_test.rs::testCtrlAltLetterMatchesBothEncodingsWithoutTheKittyFlag
+Tests/Input/KeyParserTest.php	KeyParserTest::testCursorPositionReportIsNotF3WithTheKittyProtocol	ported	crates/tui/tests/input/key_parser_test.rs::testCursorPositionReportIsNotF3WithTheKittyProtocol
+Tests/Input/KeyParserTest.php	KeyParserTest::testDecodePrintable	ported	crates/tui/tests/input/key_parser_test.rs::testDecodePrintable
+Tests/Input/KeyParserTest.php	KeyParserTest::testDigitKeysDoNotCrossMatch	ported	crates/tui/tests/input/key_parser_test.rs::testDigitKeysDoNotCrossMatch
+Tests/Input/KeyParserTest.php	KeyParserTest::testFunctionKeyWithUnnameableModifierIsNotReported	ported	crates/tui/tests/input/key_parser_test.rs::testFunctionKeyWithUnnameableModifierIsNotReported
+Tests/Input/KeyParserTest.php	KeyParserTest::testIsKeyRelease	ported	crates/tui/tests/input/key_parser_test.rs::testIsKeyRelease
+Tests/Input/KeyParserTest.php	KeyParserTest::testIsKeyRepeat	ported	crates/tui/tests/input/key_parser_test.rs::testIsKeyRepeat
+Tests/Input/KeyParserTest.php	KeyParserTest::testKeyOfALatinLayoutDoesNotStandForItsPhysicalPosition	ported	crates/tui/tests/input/key_parser_test.rs::testKeyOfALatinLayoutDoesNotStandForItsPhysicalPosition
+Tests/Input/KeyParserTest.php	KeyParserTest::testKeyOfANonLatinLayoutStandsForItsPhysicalPosition	ported	crates/tui/tests/input/key_parser_test.rs::testKeyOfANonLatinLayoutStandsForItsPhysicalPosition
+Tests/Input/KeyParserTest.php	KeyParserTest::testKittyBaseLayoutKeyIsIgnoredForMatching	ported	crates/tui/tests/input/key_parser_test.rs::testKittyBaseLayoutKeyIsIgnoredForMatching
+Tests/Input/KeyParserTest.php	KeyParserTest::testKittyBaseLayoutKeyIsIgnoredForParsing	ported	crates/tui/tests/input/key_parser_test.rs::testKittyBaseLayoutKeyIsIgnoredForParsing
+Tests/Input/KeyParserTest.php	KeyParserTest::testLetterOfANonLatinLayoutStillTypesItself	ported	crates/tui/tests/input/key_parser_test.rs::testLetterOfANonLatinLayoutStillTypesItself
+Tests/Input/KeyParserTest.php	KeyParserTest::testLockModifiersAreStillIgnored	ported	crates/tui/tests/input/key_parser_test.rs::testLockModifiersAreStillIgnored
+Tests/Input/KeyParserTest.php	KeyParserTest::testMatchesHandlesAliases	ported	crates/tui/tests/input/key_parser_test.rs::testMatchesHandlesAliases
+Tests/Input/KeyParserTest.php	KeyParserTest::testMatchesKey	ported	crates/tui/tests/input/key_parser_test.rs::testMatchesKey
+Tests/Input/KeyParserTest.php	KeyParserTest::testMatchesKittyKeypadKeysAsTheKeysTheyStandFor	ported	crates/tui/tests/input/key_parser_test.rs::testMatchesKittyKeypadKeysAsTheKeysTheyStandFor
+Tests/Input/KeyParserTest.php	KeyParserTest::testMatchesLegacyAltSymbols	ported	crates/tui/tests/input/key_parser_test.rs::testMatchesLegacyAltSymbols
+Tests/Input/KeyParserTest.php	KeyParserTest::testMatchesNormalizesModifierOrder	ported	crates/tui/tests/input/key_parser_test.rs::testMatchesNormalizesModifierOrder
+Tests/Input/KeyParserTest.php	KeyParserTest::testModifiedCsiFunctionKeyDoesNotMatchTheUnmodifiedKey	ported	crates/tui/tests/input/key_parser_test.rs::testModifiedCsiFunctionKeyDoesNotMatchTheUnmodifiedKey
+Tests/Input/KeyParserTest.php	KeyParserTest::testModifiedEscapeMatchesWhatParseNames	ported	crates/tui/tests/input/key_parser_test.rs::testModifiedEscapeMatchesWhatParseNames
+Tests/Input/KeyParserTest.php	KeyParserTest::testModifiedFunctionKeyRelease	ported	crates/tui/tests/input/key_parser_test.rs::testModifiedFunctionKeyRelease
+Tests/Input/KeyParserTest.php	KeyParserTest::testModifiedPlusKeyCanBeBound	ported	crates/tui/tests/input/key_parser_test.rs::testModifiedPlusKeyCanBeBound
+Tests/Input/KeyParserTest.php	KeyParserTest::testModifiedPlusKeyKeepsThePlusAsTheKey	ported	crates/tui/tests/input/key_parser_test.rs::testModifiedPlusKeyKeepsThePlusAsTheKey
+Tests/Input/KeyParserTest.php	KeyParserTest::testModifyOtherKeys	ported	crates/tui/tests/input/key_parser_test.rs::testModifyOtherKeys
+Tests/Input/KeyParserTest.php	KeyParserTest::testModifyOtherKeysEnter	ported	crates/tui/tests/input/key_parser_test.rs::testModifyOtherKeysEnter
+Tests/Input/KeyParserTest.php	KeyParserTest::testModifyOtherKeysEnterDoesNotMatchAnotherModifier	ported	crates/tui/tests/input/key_parser_test.rs::testModifyOtherKeysEnterDoesNotMatchAnotherModifier
+Tests/Input/KeyParserTest.php	KeyParserTest::testModifyOtherKeysIsNotParsedAsAFunctionKey	ported	crates/tui/tests/input/key_parser_test.rs::testModifyOtherKeysIsNotParsedAsAFunctionKey
+Tests/Input/KeyParserTest.php	KeyParserTest::testParseEmptyString	ported	crates/tui/tests/input/key_parser_test.rs::testParseEmptyString
+Tests/Input/KeyParserTest.php	KeyParserTest::testParseKey	ported	crates/tui/tests/input/key_parser_test.rs::testParseKey
+Tests/Input/KeyParserTest.php	KeyParserTest::testParseKittyProtocol	ported	crates/tui/tests/input/key_parser_test.rs::testParseKittyProtocol
+Tests/Input/KeyParserTest.php	KeyParserTest::testParseModifiedFunctionKey	ported	crates/tui/tests/input/key_parser_test.rs::testParseModifiedFunctionKey
+Tests/Input/KeyParserTest.php	KeyParserTest::testParseUnmodifiedFunctionKey	ported	crates/tui/tests/input/key_parser_test.rs::testParseUnmodifiedFunctionKey
+Tests/Input/KeyParserTest.php	KeyParserTest::testPlusKeyIsReportedWithoutModifiers	ported	crates/tui/tests/input/key_parser_test.rs::testPlusKeyIsReportedWithoutModifiers
+Tests/Input/KeyParserTest.php	KeyParserTest::testShiftedDigitsAndSymbolsDoNotMatchTheUnshiftedKey	ported	crates/tui/tests/input/key_parser_test.rs::testShiftedDigitsAndSymbolsDoNotMatchTheUnshiftedKey
+Tests/Input/KeyParserTest.php	KeyParserTest::testShiftedLettersStillMatchTheUppercaseByte	ported	crates/tui/tests/input/key_parser_test.rs::testShiftedLettersStillMatchTheUppercaseByte
+Tests/Input/KeyParserTest.php	KeyParserTest::testShiftedSymbolIsNamedByTheSymbol	ported	crates/tui/tests/input/key_parser_test.rs::testShiftedSymbolIsNamedByTheSymbol
+Tests/Input/KeyParserTest.php	KeyParserTest::testShiftedSymbolKeepsTheOtherModifiers	ported	crates/tui/tests/input/key_parser_test.rs::testShiftedSymbolKeepsTheOtherModifiers
+Tests/Input/KeyParserTest.php	KeyParserTest::testUnnameableModifierIsNotReportedAsAnUnmodifiedKey	ported	crates/tui/tests/input/key_parser_test.rs::testUnnameableModifierIsNotReportedAsAnUnmodifiedKey
 Tests/Input/StdinBufferTest.php	StdinBufferTest::testBracketedPaste	ported	crates/tui/tests/input/stdin_buffer_test.rs::testBracketedPaste
 Tests/Input/StdinBufferTest.php	StdinBufferTest::testClearResetsAllState	ported	crates/tui/tests/input/stdin_buffer_test.rs::testClearResetsAllState
 Tests/Input/StdinBufferTest.php	StdinBufferTest::testDataAfterPasteEndIsProcessed	ported	crates/tui/tests/input/stdin_buffer_test.rs::testDataAfterPasteEndIsProcessed
