@@ -41,6 +41,60 @@ enum Setup {
     RuntimeLoader(Arc<RuntimeLoaderObject>),
     Lexer(Arc<LexerObject>),
     Configure(Box<Configure>),
+    Undefined(Undefined, Value),
+}
+
+/// What a `registerUndefined*Callback()` callback gives.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Undefined {
+    Filter,
+    Function,
+    Test,
+    TokenParser,
+}
+
+/// Calls a PHP callback (`[$object, 'method']`, or an invokable object)
+/// with the name Twig did not find: `false` for none. A callback that
+/// gives a `TwigFilter`, `TwigFunction`, `TwigTest` or token parser
+/// object (one PHP creates at run time) has no Rust counterpart.
+fn undefined_callback(callable: &Value, name: &[u8]) -> Result<(), twig::Error> {
+    let (target, method) = match callable {
+        Value::Array(pair) if pair.len() == 2 => (
+            pair.get(&Key::Int(0)).cloned().unwrap_or_default(),
+            pair.get(&Key::Int(1))
+                .and_then(Value::to_php_string)
+                .map_or_else(String::new, |m| m.to_string_lossy().into_owned()),
+        ),
+        Value::Object(_) => (callable.clone(), "__invoke".to_owned()),
+        other => {
+            return Err(twig::Error::logic(format!(
+                "The undefined callable callback \"{}\" has no Rust counterpart.",
+                other.debug_type()
+            )));
+        }
+    };
+    let Value::Object(object) = &target else {
+        return Err(twig::Error::logic(format!(
+            "The undefined callable callback on \"{}\" has no Rust counterpart.",
+            target.debug_type()
+        )));
+    };
+    let result = object
+        .call_method(&method, &[Value::from(PhpString::from(name.to_vec()))])
+        .ok_or_else(|| {
+            twig::Error::exception(
+                "Error",
+                format!("Call to undefined method {}::{method}()", object.class()),
+            )
+        })?
+        .map_err(|e| twig::Error::exception(e.class, e.message.as_bytes().to_vec()))?;
+    match result {
+        Value::Bool(false) => Ok(()),
+        other => Err(twig::Error::logic(format!(
+            "The undefined callable callback gave \"{}\", which has no Rust counterpart.",
+            other.debug_type()
+        ))),
+    }
 }
 
 thread_local! {
@@ -198,6 +252,17 @@ impl EnvironmentObject {
         self.setup().push(Setup::Configure(Box::new(configure)));
     }
 
+    /// `registerUndefinedFilterCallback($callable)` and the function,
+    /// test and token parser ones, for the environments built from now on
+    /// (and this thread's, if built): a callback that suggests a package
+    /// (twig/extra-bundle's `MissingExtensionSuggestor`) throws for a name.
+    fn register_undefined(&self, kind: Undefined, callable: Value) {
+        if let Some(environment) = self.built_here() {
+            register_undefined(&environment, kind, &callable);
+        }
+        self.setup().push(Setup::Undefined(kind, callable));
+    }
+
     /// The environment this thread built from this service, if any.
     #[must_use]
     pub fn built_here(&self) -> Option<Rc<Environment>> {
@@ -283,6 +348,9 @@ impl EnvironmentObject {
                 Setup::Global(name, value) => environment.add_global(name, value.clone())?,
                 Setup::RuntimeLoader(loader) => environment.add_runtime_loader(loader.loader()),
                 Setup::Configure(configure) => configure(&environment),
+                Setup::Undefined(kind, callable) => {
+                    register_undefined(&environment, *kind, callable);
+                }
             }
         }
         // PHP's environment escapes with `getRuntime(EscaperRuntime::class)`:
@@ -398,6 +466,34 @@ impl EnvironmentObject {
                 }
                 None => missing("a lexer"),
             },
+            "registerundefinedfiltercallback" => {
+                self.register_undefined(
+                    Undefined::Filter,
+                    arguments.first().cloned().unwrap_or_default(),
+                );
+                Ok(Value::Null)
+            }
+            "registerundefinedfunctioncallback" => {
+                self.register_undefined(
+                    Undefined::Function,
+                    arguments.first().cloned().unwrap_or_default(),
+                );
+                Ok(Value::Null)
+            }
+            "registerundefinedtestcallback" => {
+                self.register_undefined(
+                    Undefined::Test,
+                    arguments.first().cloned().unwrap_or_default(),
+                );
+                Ok(Value::Null)
+            }
+            "registerundefinedtokenparsercallback" => {
+                self.register_undefined(
+                    Undefined::TokenParser,
+                    arguments.first().cloned().unwrap_or_default(),
+                );
+                Ok(Value::Null)
+            }
             "getcache" => Ok(self
                 .cache
                 .lock()
@@ -472,8 +568,35 @@ impl EnvironmentObject {
     }
 }
 
+/// Registers a PHP callback on an environment.
+fn register_undefined(environment: &Environment, kind: Undefined, callable: &Value) {
+    let callable = callable.clone();
+    match kind {
+        Undefined::Filter => {
+            environment.register_undefined_filter_callback(move |name| {
+                undefined_callback(&callable, name).map(|()| None)
+            });
+        }
+        Undefined::Function => {
+            environment.register_undefined_function_callback(move |name| {
+                undefined_callback(&callable, name).map(|()| None)
+            });
+        }
+        Undefined::Test => {
+            environment.register_undefined_test_callback(move |name| {
+                undefined_callback(&callable, name).map(|()| None)
+            });
+        }
+        Undefined::TokenParser => {
+            environment.register_undefined_token_parser_callback(move |name| {
+                undefined_callback(&callable, name).map(|()| None)
+            });
+        }
+    }
+}
+
 /// The methods [`EnvironmentObject`] answers.
-const METHODS: [&str; 19] = [
+const METHODS: [&str; 23] = [
     "getLoader",
     "setLoader",
     "addExtension",
@@ -493,6 +616,10 @@ const METHODS: [&str; 19] = [
     "isDebug",
     "isStrictVariables",
     "getCharset",
+    "registerUndefinedFilterCallback",
+    "registerUndefinedFunctionCallback",
+    "registerUndefinedTestCallback",
+    "registerUndefinedTokenParserCallback",
 ];
 
 impl PhpObject for EnvironmentObject {
