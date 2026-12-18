@@ -28,12 +28,13 @@ use symfony_http_kernel::profiler::collector::collector;
 use symfony_http_kernel::profiler::services::{COLLECTOR, collector_value};
 use symfony_http_kernel::request_context_provider::RequestContextProvider;
 use symfony_http_kernel::services::{FileLinkFormatterObject, argument};
+use symfony_var_dumper::caster::reflection_caster;
 use symfony_var_dumper::dumper::context_provider::ContextProviderInterface;
 use symfony_var_dumper::dumper::context_provider::cli_context_provider::CliContextProvider;
 use symfony_var_dumper::dumper::context_provider::source_context_provider::SourceContextProvider;
 use symfony_var_dumper::server::connection::Connection;
 use symfony_var_dumper::server::dump_server::DumpServer;
-use symfony_var_dumper::{CliDumper, Data, DataDumperInterface, Output};
+use symfony_var_dumper::{CliDumper, Data, DataDumperInterface, Output, VarCloner};
 
 /// `Symfony\Bridge\Twig\Extension\DumpExtension`.
 pub const DUMP_EXTENSION: &str = "Symfony\\Bridge\\Twig\\Extension\\DumpExtension";
@@ -85,6 +86,7 @@ const CONFIGURATION_INTERFACE: &str =
     "Symfony\\Component\\Config\\Definition\\ConfigurationInterface";
 const CONTEXT_PROVIDER_INTERFACE: &str =
     "Symfony\\Component\\VarDumper\\Dumper\\ContextProvider\\ContextProviderInterface";
+const CLONER_INTERFACE: &str = "Symfony\\Component\\VarDumper\\Cloner\\ClonerInterface";
 const DATA_DUMPER_INTERFACE: &str = "Symfony\\Component\\VarDumper\\Dumper\\DataDumperInterface";
 
 /// A PHP method of a [`ServiceObject`]: the service, the method's name
@@ -593,4 +595,90 @@ pub fn register_classes(registry: &mut ClassRegistry) {
     });
 
     add(registry, DUMP_DATA_COLLECTOR, construct_dump_data_collector);
+
+    add(registry, VAR_CLONER, construct_var_cloner);
+}
+
+/// The `var_dumper.cloner` service.
+pub type SharedVarCloner = Mutex<VarCloner>;
+
+/// `Symfony\Component\VarDumper\Caster\ReflectionCaster::unsetClosureFileInfo`,
+/// the one caster callable `addCasters()` takes here.
+const UNSET_CLOSURE_FILE_INFO: &str =
+    "Symfony\\Component\\VarDumper\\Caster\\ReflectionCaster::unsetClosureFileInfo";
+
+/// `new VarCloner($casters)`, with the methods `DebugExtension` calls on
+/// it (`setMaxItems()`, `setMinDepth()`, `setMaxString()`, `addCasters()`).
+fn construct_var_cloner(arguments: &PhpArray) -> Result<Value> {
+    if !matches!(argument(arguments, 0, "casters"), Value::Null) {
+        return Err(Error::new(
+            ErrorKind::Logic,
+            format!("{VAR_CLONER}::__construct(): only the default casters are supported."),
+        ));
+    }
+    Ok(Value::new_object(
+        ServiceObject {
+            class: VAR_CLONER,
+            interfaces: &[CLONER_INTERFACE],
+            service: Arc::new(Mutex::new(VarCloner::default())),
+            methods: &[],
+            call: None,
+        }
+        .with_methods(
+            &["setMaxItems", "setMinDepth", "setMaxString", "addCasters"],
+            call_var_cloner,
+        ),
+    ))
+}
+
+/// A method of the `var_dumper.cloner` service.
+#[expect(
+    clippy::unnecessary_wraps,
+    reason = "a `MethodCall`: `None` is a method the service does not have"
+)]
+fn call_var_cloner(
+    cloner: &SharedVarCloner,
+    method: &str,
+    arguments: &[Value],
+) -> Option<std::result::Result<Value, Thrown>> {
+    Some(var_cloner_method(cloner, method, arguments))
+}
+
+/// `$cloner->$method(...$arguments)`.
+fn var_cloner_method(
+    cloner: &SharedVarCloner,
+    method: &str,
+    arguments: &[Value],
+) -> std::result::Result<Value, Thrown> {
+    let mut cloner = cloner.lock().unwrap_or_else(PoisonError::into_inner);
+    let int = || arguments.first().map_or(0, php_value::ops::to_int);
+    match method {
+        "setMaxItems" => cloner.set_max_items(int()),
+        "setMinDepth" => cloner.set_min_depth(int()),
+        "setMaxString" => cloner.set_max_string(int()),
+        _ => {
+            let Some(Value::Array(casters)) = arguments.first() else {
+                return Ok(Value::Null);
+            };
+            for (r#type, callback) in casters.iter() {
+                let known = matches!(callback, Value::String(c) if c.as_bytes() == UNSET_CLOSURE_FILE_INFO.as_bytes());
+                if !known {
+                    return Err(Thrown::new(
+                        "LogicException",
+                        format!(
+                            "{VAR_CLONER}::addCasters(): only {UNSET_CLOSURE_FILE_INFO} is supported as a caster."
+                        ),
+                        0,
+                    ));
+                }
+                let r#type = String::from_utf8_lossy(&r#type.bytes()).into_owned();
+                cloner.add_casters(
+                    reflection_caster::unset_closure_file_info_casters()
+                        .into_iter()
+                        .map(|(_, callback)| (r#type.clone(), callback)),
+                );
+            }
+        }
+    }
+    Ok(Value::Null)
 }

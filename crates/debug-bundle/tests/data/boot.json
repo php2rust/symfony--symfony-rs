@@ -1,0 +1,42 @@
+{
+    "debug": {
+        "handler_set": true,
+        "passes": [
+            "Symfony\\Bundle\\DebugBundle\\DependencyInjection\\Compiler\\DumpDataCollectorPass"
+        ],
+        "dumps_count": 2,
+        "dumps": [
+            {
+                "label": "",
+                "data": "<pre class=sf-dump id=sf-dump-ID data-indent-pad=\"  \"><span class=sf-dump-note>array:2</span> [<samp data-depth=1 class=sf-dump-expanded>\n  <span class=sf-dump-key>0</span> => \"<span class=sf-dump-str title=\"6 characters\">abcdef</span>\"\n  \"<span class=sf-dump-key>x</span>\" => <span class=sf-dump-num>2</span>\n</samp>]\n</pre><script>Sfdump(\"sf-dump-ID\")</script>\n"
+            },
+            {
+                "label": "my label",
+                "data": "<pre class=sf-dump id=sf-dump-ID data-indent-pad=\"  \">\"<span class=sf-dump-str title=\"8 characters\">label me</span>\"\n</pre><script>Sfdump(\"sf-dump-ID\")</script>\n"
+            }
+        ]
+    },
+    "debug_max_string": {
+        "handler_set": true,
+        "passes": [
+            "Symfony\\Bundle\\DebugBundle\\DependencyInjection\\Compiler\\DumpDataCollectorPass"
+        ],
+        "dumps_count": 2,
+        "dumps": [
+            {
+                "label": "",
+                "data": "<pre class=sf-dump id=sf-dump-ID data-indent-pad=\"  \"><span class=sf-dump-note>array:2</span> [<samp data-depth=1 class=sf-dump-expanded>\n  <span class=sf-dump-key>0</span> => \"<span class=sf-dump-str title=\"6 characters\">abc</span>\"&#8230;3\n  \"<span class=sf-dump-key>x</span>\" => <span class=sf-dump-num>2</span>\n</samp>]\n</pre><script>Sfdump(\"sf-dump-ID\")</script>\n"
+            },
+            {
+                "label": "my label",
+                "data": "<pre class=sf-dump id=sf-dump-ID data-indent-pad=\"  \">\"<span class=sf-dump-str title=\"8 characters\">lab</span>\"&#8230;5\n</pre><script>Sfdump(\"sf-dump-ID\")</script>\n"
+            }
+        ]
+    },
+    "no_debug": {
+        "handler_set": false,
+        "passes": [
+            "Symfony\\Bundle\\DebugBundle\\DependencyInjection\\Compiler\\DumpDataCollectorPass"
+        ]
+    }
+}
