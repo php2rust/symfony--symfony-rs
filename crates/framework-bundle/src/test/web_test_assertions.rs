@@ -6,11 +6,13 @@
 //! thread-local [`WebClient`], set with [`get_client`] (`Some(client)`). The
 //! failure of a missing client names `WebTestCase` (PHP names the test
 //! class, `__CLASS__` of the trait).
-//! `HttpClientAssertionsTrait` is in [`super::http_client_assertions`].
+//! `HttpClientAssertionsTrait` is in [`super::http_client_assertions`];
+//! this module re-exports it, so it is also `WebTestAssertionsTrait`,
+//! which uses the three traits.
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
-//! Upstream: symfony/framework-bundle Test/BrowserKitAssertionsTrait.php Test/DomCrawlerAssertionsTrait.php
+//! Upstream: symfony/framework-bundle Test/BrowserKitAssertionsTrait.php Test/DomCrawlerAssertionsTrait.php Test/WebTestAssertionsTrait.php
 
 use std::cell::{Cell, RefCell};
 
@@ -33,6 +35,8 @@ use symfony_http_foundation::response::Response;
 use symfony_http_foundation::test::constraint as response_constraint;
 use symfony_http_kernel::controller::ResponseHandle;
 
+/// `use HttpClientAssertionsTrait;` of `WebTestAssertionsTrait`.
+pub use super::http_client_assertions::*;
 use super::phpunit::{
     AssertionError, BrowserKit, Constraint, DomCrawler, ErrorException, HttpFoundation, LogicalAnd,
     LogicalNot, assert_array_has_key, assert_array_not_has_key, assert_not_empty,

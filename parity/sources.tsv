@@ -2501,6 +2501,7 @@ crates/framework-bundle/src/test/test_browser_token.rs	symfony/framework-bundle	
 crates/framework-bundle/src/test/test_container.rs	symfony/framework-bundle	Test/TestContainer.php	2332352f43f6689c3b1289ca0bb324c006f906c3
 crates/framework-bundle/src/test/web_test_assertions.rs	symfony/framework-bundle	Test/BrowserKitAssertionsTrait.php	2332352f43f6689c3b1289ca0bb324c006f906c3
 crates/framework-bundle/src/test/web_test_assertions.rs	symfony/framework-bundle	Test/DomCrawlerAssertionsTrait.php	2332352f43f6689c3b1289ca0bb324c006f906c3
+crates/framework-bundle/src/test/web_test_assertions.rs	symfony/framework-bundle	Test/WebTestAssertionsTrait.php	2332352f43f6689c3b1289ca0bb324c006f906c3
 crates/framework-bundle/src/test/web_test_case.rs	symfony/framework-bundle	Test/WebTestCase.php	2332352f43f6689c3b1289ca0bb324c006f906c3
 crates/framework-bundle/src/translation/mod.rs	symfony/framework-bundle	Translation/Translator.php	2332352f43f6689c3b1289ca0bb324c006f906c3
 crates/framework-bundle/src/translation/translator.rs	symfony/framework-bundle	Translation/Translator.php	2332352f43f6689c3b1289ca0bb324c006f906c3
