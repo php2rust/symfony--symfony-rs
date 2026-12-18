@@ -1,16 +1,16 @@
 # symfony/phpunit-bridge at 787a8c62569b9b119262c2ee04582a36f3b00d42: upstream file	classes	code lines	status	rust files
 Attribute/DnsSensitive.php	DnsSensitive	9	pending	
 Attribute/TimeSensitive.php	TimeSensitive	9	pending	
-ClassExistsMock.php	ClassExistsMock	63	pending	
-ClockMock.php	ClockMock	139	pending	
+ClassExistsMock.php	ClassExistsMock	63	ported	crates/phpunit-bridge/src/class_exists_mock.rs
+ClockMock.php	ClockMock	139	ported	crates/phpunit-bridge/src/clock_mock.rs
 ConstraintTrait.php	ConstraintTrait ConstraintTrait	14	pending	
 CoverageListener.php	CoverageListener	80	pending	
 DeprecationErrorHandler.php	DeprecationErrorHandler	317	pending	
-DeprecationErrorHandler/Configuration.php	Configuration	273	pending	
-DeprecationErrorHandler/Deprecation.php	Deprecation	313	pending	
-DeprecationErrorHandler/DeprecationGroup.php	DeprecationGroup	32	pending	
-DeprecationErrorHandler/DeprecationNotice.php	DeprecationNotice	26	pending	
-DnsMock.php	DnsMock	185	pending	
+DeprecationErrorHandler/Configuration.php	Configuration	273	ported	crates/phpunit-bridge/src/deprecation_error_handler/configuration.rs
+DeprecationErrorHandler/Deprecation.php	Deprecation	313	ported	crates/phpunit-bridge/src/deprecation_error_handler/deprecation.rs
+DeprecationErrorHandler/DeprecationGroup.php	DeprecationGroup	32	ported	crates/phpunit-bridge/src/deprecation_error_handler/deprecation_group.rs
+DeprecationErrorHandler/DeprecationNotice.php	DeprecationNotice	26	ported	crates/phpunit-bridge/src/deprecation_error_handler/deprecation_notice.rs
+DnsMock.php	DnsMock	185	ported	crates/phpunit-bridge/src/dns_mock.rs
 ExpectDeprecationTrait.php	ExpectDeprecationTrait ExpectDeprecationTrait	14	pending	
 ExpectUserDeprecationMessageTrait.php	ExpectUserDeprecationMessageTrait ExpectUserDeprecationMessageTrait	16	pending	
 Extension/EnableClockMockSubscriber.php	EnableClockMockSubscriber	31	pending	
