@@ -6054,8 +6054,10 @@ dependencies = [
 name = "symfony-debug-bundle"
 version = "0.1.0"
 dependencies = [
+ "php2rust-symfony-console",
  "php2rust-value",
  "rstest",
+ "serde_json",
  "symfony-config",
  "symfony-dependency-injection",
  "symfony-error-handler",

@@ -8,3 +8,4 @@
 
 mod debug_extension_test;
 mod dump_data_collector_pass_test;
+mod server_dump_placeholder_command_test;
