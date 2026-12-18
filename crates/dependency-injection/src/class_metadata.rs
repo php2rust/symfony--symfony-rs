@@ -63,6 +63,54 @@ impl PartialEq for Implementation {
     }
 }
 
+/// What a lazy ghost's initializer does with the ghost, given as the
+/// value of its class: the `$initializer` of `newLazyGhost($initializer)`.
+pub type GhostInitializer = Arc<dyn Fn(&Value) -> Result<()> + Send + Sync>;
+
+type GhostCallable = dyn Fn(&PhpArray, GhostInitializer) -> Result<Value> + Send + Sync;
+
+/// The Rust code of `(new \ReflectionClass($class))->newLazyGhost($initializer)`:
+/// an uninitialized lazy ghost of the class that runs the initializer, with
+/// itself, the first time it is used.
+///
+/// Rust has no object without its parts, so the ghost is made over the
+/// arguments of its constructor (spread as for an [`Implementation`]),
+/// which PHP's initializer passes to `__construct()`: the ghost stands for
+/// the instance `new $class(...$arguments)` gives, and the initializer does
+/// what follows the construction.
+#[derive(Clone)]
+pub struct LazyGhost(Arc<GhostCallable>);
+
+impl LazyGhost {
+    pub fn new(
+        f: impl Fn(&PhpArray, GhostInitializer) -> Result<Value> + Send + Sync + 'static,
+    ) -> Self {
+        Self(Arc::new(f))
+    }
+
+    /// The ghost over `arguments`, initialized by `initializer`.
+    pub fn new_lazy_ghost(
+        &self,
+        arguments: &PhpArray,
+        initializer: GhostInitializer,
+    ) -> Result<Value> {
+        (self.0)(arguments, initializer)
+    }
+}
+
+impl fmt::Debug for LazyGhost {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str("LazyGhost")
+    }
+}
+
+/// The same code: the same closure.
+impl PartialEq for LazyGhost {
+    fn eq(&self, other: &Self) -> bool {
+        Arc::ptr_eq(&self.0, &other.0)
+    }
+}
+
 /// What a class-like declares itself as.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum ClassKind {
@@ -257,6 +305,10 @@ pub struct ClassMetadata {
     /// instance. A class that declares no `__construct()` needs none (its
     /// instance has the class's public property defaults).
     pub constructor: Option<Implementation>,
+    /// The Rust code of `newLazyGhost()` for the class: how a lazy
+    /// service that PHP makes a ghost is made. Without it, such a service
+    /// is a lazy proxy of the class.
+    pub lazy_ghost: Option<LazyGhost>,
     /// The constants it declares, in order (`getReflectionConstants()`
     /// of the class itself), with their values.
     pub constants: Vec<(String, Value)>,
@@ -317,6 +369,16 @@ impl ClassMetadata {
         f: impl Fn(&PhpArray) -> Result<Value> + Send + Sync + 'static,
     ) -> Self {
         self.constructor = Some(Implementation::new(f));
+        self
+    }
+
+    /// The same class, whose lazy ghosts `f` makes ([`LazyGhost`]).
+    #[must_use]
+    pub fn with_lazy_ghost(
+        mut self,
+        f: impl Fn(&PhpArray, GhostInitializer) -> Result<Value> + Send + Sync + 'static,
+    ) -> Self {
+        self.lazy_ghost = Some(LazyGhost::new(f));
         self
     }
 
@@ -538,8 +600,8 @@ impl ClassRegistry {
     }
 
     /// Gives the classes of this registry the Rust code `from` has for
-    /// them: the constructor, and the static method implementations and
-    /// return values they lack.
+    /// them: the constructor, the lazy ghost, and the static method
+    /// implementations and return values they lack.
     /// A class `from` has and this registry has not stays undeclared.
     /// The functions `from` implements (PHP's internal functions, which
     /// always exist) replace this registry's that have no implementation.
@@ -562,6 +624,10 @@ impl ClassRegistry {
             let mut changed = adopted.constructor.is_none() && source.constructor.is_some();
             if changed {
                 adopted.constructor.clone_from(&source.constructor);
+            }
+            if adopted.lazy_ghost.is_none() && source.lazy_ghost.is_some() {
+                adopted.lazy_ghost.clone_from(&source.lazy_ghost);
+                changed = true;
             }
             for method in &source.methods {
                 if method.implementation.is_none() && method.returns.is_none() {

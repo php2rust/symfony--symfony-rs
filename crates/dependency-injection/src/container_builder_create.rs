@@ -10,10 +10,18 @@
 //! A `Closure::fromCallable()` service is made from a closure or an
 //! `[$object, $method]` callable.
 //!
-//! Not created here (an error says so): lazy services (proxies),
-//! `Closure::fromCallable()` of a function name or a static method,
-//! and expression factories (`@=`). `setFile()`'s file is not
-//! loaded: there is no PHP to load.
+//! A lazy service is a lazy proxy of its class, or the class's lazy
+//! ghost where `LazyServiceInstantiator` makes a ghost
+//! (`isProxyCandidate()`) and the class registry has the class's
+//! [`LazyGhost`] (Rust code of `newLazyGhost()`): the ghost is made over
+//! the constructor arguments, resolved when the ghost is made (Rust has
+//! no object without its parts), and its initializer does what follows
+//! the construction (properties, method calls, configurator). A class
+//! without such code gets a proxy of the class.
+//!
+//! Not created here (an error says so): `Closure::fromCallable()` of a
+//! function name or a static method, and expression factories (`@=`).
+//! `setFile()`'s file is not loaded: there is no PHP to load.
 //!
 //! Upstream: symfony/dependency-injection ContainerBuilder.php
 
@@ -25,10 +33,11 @@ use symfony_deprecation_contracts::trigger_deprecation;
 
 use super::{ContainerBuilder, InlineServices, lazy, object_creation_error};
 use crate::argument::ServiceLocatorArgument;
-use crate::class_metadata::ClassKind;
+use crate::class_metadata::{ClassKind, GhostInitializer, LazyGhost};
 use crate::container_interface::InvalidBehavior;
 use crate::definition::Definition;
 use crate::exception::{Error, Result};
+use crate::lazy_proxy::{DumperInterface, LazyServiceDumper, ProxyKind};
 use crate::reference::Reference;
 use crate::service_creator::{Factory, set_property, spread, text};
 use crate::service_object::call_method;
@@ -150,9 +159,15 @@ impl ContainerBuilder {
             .proxy_instantiator
             .as_ref()
             .is_some_and(|instantiator| instantiator.creates_real_service());
+        let mut ghost = None;
         if definition.is_lazy() && !from_callable && !real_service {
             if !try_proxy {
                 // the proxy's initializer: the real service
+            } else if let Some(shared) = self.shared.clone()
+                && let Some(lazy_ghost) = self.lazy_ghost(definition, class_name.as_deref(), id)?
+            {
+                // the ghost, made below over the constructor arguments
+                ghost = Some((lazy_ghost, shared));
             } else if let Some(shared) = self.shared.clone() {
                 let class = class_name.clone().unwrap_or_default();
                 let real = definition.clone();
@@ -260,6 +275,32 @@ impl ContainerBuilder {
             _ => PhpArray::new(),
         });
 
+        if let Some((lazy_ghost, shared)) = ghost {
+            let real = definition.clone();
+            let initializer: GhostInitializer = Arc::new(move |ghost: &Value| {
+                let builder = lazy::upgrade(&shared)?;
+                lazy::with_locked(&builder, |builder| builder.initialize_ghost(&real, ghost))
+            });
+            let class = text(&class);
+            if !definition.is_deprecated()
+                && let Some(reflected) = self.creator().reflect_for_creation(&class)?
+                && crate::service_creator::is_deprecated_class(&reflected)
+            {
+                trigger_deprecation(
+                    b"",
+                    b"",
+                    format!(
+                        "The \"{shown}\" service relies on the deprecated \"{}\" class. It should either be deprecated or its implementation upgraded.",
+                        reflected.name
+                    )
+                    .as_bytes(),
+                );
+            }
+            let proxy = self.parked(|| lazy_ghost.new_lazy_ghost(&arguments, initializer))?;
+            self.share_service(definition, &proxy, id, &inline_key, inline_services);
+            return Ok(proxy);
+        }
+
         let service = if let Some(expression) = expression_factory {
             let locator = arguments
                 .values()
@@ -311,6 +352,54 @@ impl ContainerBuilder {
                 Err(e)
             }
         }
+    }
+
+    /// The class's [`LazyGhost`] when `LazyServiceInstantiator` makes
+    /// the lazy `definition` of `class` a ghost: `isProxyCandidate()` of
+    /// `(clone $definition)->setClass($class)` gives `$asGhostObject`.
+    fn lazy_ghost(
+        &self,
+        definition: &Definition,
+        class: Option<&str>,
+        id: Option<&str>,
+    ) -> Result<Option<LazyGhost>> {
+        let Some(class) = class else {
+            return Ok(None);
+        };
+        let Some(lazy_ghost) = self
+            .classes
+            .class(class)
+            .and_then(|metadata| metadata.lazy_ghost.clone())
+        else {
+            return Ok(None);
+        };
+        let candidate = definition.clone_object();
+        candidate.set_class(Some(class));
+        let dumper = LazyServiceDumper::new(self.classes.clone(), "");
+        Ok(
+            (dumper.is_proxy_candidate(&candidate, Some(id.unwrap_or(class)))?
+                == Some(ProxyKind::Ghost))
+            .then_some(lazy_ghost),
+        )
+    }
+
+    /// The initializer of a lazy ghost (`createService($definition,
+    /// $inlineServices, true, $id, $ghost)`): what follows the
+    /// construction, done on the ghost, which the builder already shares.
+    fn initialize_ghost(&mut self, definition: &Definition, ghost: &Value) -> Result<()> {
+        let inline_key = match definition.to_value() {
+            Value::Object(object) => format!("\0{:p}", Arc::as_ptr(&object).cast::<()>()),
+            _ => String::from("\0"),
+        };
+        let mut inline_services = InlineServices::new();
+        self.set_up_service(
+            definition,
+            ghost.clone(),
+            None,
+            &inline_key,
+            &mut inline_services,
+        )?;
+        Ok(())
     }
 
     /// What follows the instantiation in `createService()`: sharing,

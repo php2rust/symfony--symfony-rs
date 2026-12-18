@@ -21,6 +21,9 @@ const NAMESPACE: &str = "Symfony\\Component\\PropertyInfo\\";
 pub struct ExtractorService {
     /// The class (`get_debug_type()`).
     pub class: String,
+    /// Its parent classes (`instanceof`): the bridge's `DoctrineExtractor`
+    /// for the bundle's, which extends it.
+    pub parents: Vec<String>,
     /// `PropertyListExtractorInterface`.
     pub list: Option<Arc<dyn PropertyListExtractor>>,
     /// `PropertyTypeExtractorInterface`.
@@ -64,7 +67,12 @@ impl PhpObject for ExtractorService {
 
     fn instance_of(&self, class: &str) -> bool {
         let class = class.trim_start_matches('\\');
-        if class.eq_ignore_ascii_case(&self.class) {
+        if class.eq_ignore_ascii_case(&self.class)
+            || self
+                .parents
+                .iter()
+                .any(|parent| class.eq_ignore_ascii_case(parent))
+        {
             return true;
         }
         let Some(short) = class

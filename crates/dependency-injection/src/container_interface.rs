@@ -99,6 +99,10 @@ pub trait ContainerProtected: ContainerInterface {
     /// The container as a PHP object value (`$this`).
     fn to_value(&self) -> Value;
 
+    /// `isset($this->services[$id])`: a shared public service the
+    /// container holds (an alias is not one of them).
+    fn has_service(&self, id: &str) -> bool;
+
     /// `isset($this->privates[$id])`.
     fn has_private(&self, id: &str) -> bool;
 

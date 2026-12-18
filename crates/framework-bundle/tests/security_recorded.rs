@@ -343,7 +343,7 @@ fn booted(kernel: &MicroAppKernel<SecurityKernel>, recorded: &Json) -> (Vec<Stri
     ids.dedup();
     let services = ids
         .iter()
-        .filter(|id| container.initialized(id))
+        .filter(|id| protected.has_service(id))
         .cloned()
         .collect();
     let privates = ids
