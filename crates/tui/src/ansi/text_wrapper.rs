@@ -18,6 +18,10 @@ pub struct Chunk {
 }
 
 #[derive(Clone, Debug)]
+#[expect(
+    clippy::struct_excessive_bools,
+    reason = "the keys of the PHP token array"
+)]
 struct Token {
     text: Vec<u8>,
     width: usize,
@@ -29,7 +33,7 @@ struct Token {
 pub(crate) fn rtrim(s: &[u8]) -> &[u8] {
     let end = s
         .iter()
-        .rposition(|b| !matches!(b, b' ' | b'\t' | b'\n' | b'\r' | 0 | 0x0B))
+        .rposition(|b| !matches!(b, b' ' | b'\t' | b'\n' | b'\r' | 0 | 0x0b))
         .map_or(0, |p| p + 1);
     &s[..end]
 }
@@ -246,7 +250,6 @@ fn wrap_single_line(line: &[u8], width: i64) -> Vec<Vec<u8>> {
                 done.extend(tracker.get_line_end_reset());
                 wrapped.push(done);
                 current_line.clear();
-                current_visible_length = 0;
             }
 
             let (broken_lines, last_width) = break_long_word(&token.text, uwidth, &mut tracker);
@@ -263,17 +266,18 @@ fn wrap_single_line(line: &[u8], width: i64) -> Vec<Vec<u8>> {
 
         if total_needed > uwidth && current_visible_length > 0 {
             // The codes of this whitespace can end the style of the previous word, so they end this line
-            let mut ending = Vec::new();
-            if token.is_whitespace && token.has_ansi {
+            let ending: Vec<u8> = if token.is_whitespace && token.has_ansi {
                 tracker.process_text(&token.text);
                 token.has_ansi = false;
-                ending = token
+                token
                     .text
                     .iter()
                     .copied()
                     .filter(|&b| b != b' ' && b != b'\t')
-                    .collect();
-            }
+                    .collect()
+            } else {
+                Vec::new()
+            };
 
             let mut line_to_wrap = rtrim(&current_line).to_vec();
             line_to_wrap.extend(ending);
@@ -314,6 +318,7 @@ fn wrap_single_line(line: &[u8], width: i64) -> Vec<Vec<u8>> {
         .collect()
 }
 
+#[expect(clippy::too_many_lines, reason = "one upstream method, kept whole")]
 fn split_into_tokens_with_ansi(text: &[u8]) -> Vec<Token> {
     let mut tokens = Vec::new();
     let mut current: Vec<u8> = Vec::new();
@@ -505,7 +510,11 @@ fn split_cjk_token(word: &[u8]) -> Vec<Token> {
 
 /// A long word broken into lines (`breakLongWord()`): the lines and the
 /// width of the last one.
-fn break_long_word(word: &[u8], width: usize, tracker: &mut AnsiCodeTracker) -> (Vec<Vec<u8>>, usize) {
+fn break_long_word(
+    word: &[u8],
+    width: usize,
+    tracker: &mut AnsiCodeTracker,
+) -> (Vec<Vec<u8>>, usize) {
     enum Segment<'a> {
         Ansi(&'a [u8]),
         Grapheme(&'a [u8]),
@@ -563,7 +572,10 @@ fn break_long_word(word: &[u8], width: usize, tracker: &mut AnsiCodeTracker) -> 
             }
             // Turn off the styles that would bleed into the padding
             current_line.extend(tracker.get_line_end_reset());
-            lines.push(std::mem::replace(&mut current_line, tracker.get_active_codes()));
+            lines.push(std::mem::replace(
+                &mut current_line,
+                tracker.get_active_codes(),
+            ));
             current_width = 0;
         }
 

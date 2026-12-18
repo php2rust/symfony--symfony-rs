@@ -8,6 +8,10 @@ use crate::php::php_int;
 
 /// `AnsiCodeTracker`.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
+#[expect(
+    clippy::struct_excessive_bools,
+    reason = "the attribute flags of the PHP class"
+)]
 pub struct AnsiCodeTracker {
     bold: bool,
     dim: bool,
@@ -175,7 +179,8 @@ impl AnsiCodeTracker {
         while i + 1 < text.len() {
             if text[i] == 0x1b && text[i + 1] == b'[' {
                 let mut j = i + 2;
-                while j < text.len() && (text[j].is_ascii_digit() || text[j] == b';' || text[j] == b':')
+                while j < text.len()
+                    && (text[j].is_ascii_digit() || text[j] == b';' || text[j] == b':')
                 {
                     j += 1;
                 }

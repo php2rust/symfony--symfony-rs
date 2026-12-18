@@ -23,6 +23,7 @@ fn testNamedColor(#[case] name: &str, #[case] expected_fg: &str, #[case] expecte
 }
 
 #[test]
+#[expect(clippy::similar_names, reason = "the two spellings under test")]
 fn testColorAliases() {
     let gray = Color::named("gray").unwrap();
     let grey = Color::named("grey").unwrap();
@@ -89,7 +90,10 @@ fn testHexColorParsing(#[case] hex: &str, #[case] expected_fg: &str) {
 #[case::invalid_characters("#gg0000")]
 #[case::invalid_length("#ff00")]
 fn testInvalidHexColor(#[case] hex: &str) {
-    assert!(matches!(Color::hex(hex), Err(Exception::InvalidArgument(_))));
+    assert!(matches!(
+        Color::hex(hex),
+        Err(Exception::InvalidArgument(_))
+    ));
 }
 
 #[test]

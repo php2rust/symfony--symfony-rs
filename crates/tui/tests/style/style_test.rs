@@ -10,14 +10,22 @@ use crate::support::{assert_contains, assert_not_contains, count, position};
 
 #[test]
 fn testBorderWithSingleElementArray() {
-    let style = Style::border(&[2], Some(border_pattern::DOUBLE.into()), Some("red".into())).unwrap();
+    let style = Style::border(
+        &[2],
+        Some(border_pattern::DOUBLE.into()),
+        Some("red".into()),
+    )
+    .unwrap();
     let border = style.get_border().unwrap();
 
     assert_eq!(2, border.top);
     assert_eq!(2, border.right);
     assert_eq!(2, border.bottom);
     assert_eq!(2, border.left);
-    assert_eq!(BorderPattern::double().get_chars(), border.pattern.get_chars());
+    assert_eq!(
+        BorderPattern::double().get_chars(),
+        border.pattern.get_chars()
+    );
     assert_eq!(
         BorderPattern::double().get_strategies(),
         border.pattern.get_strategies()

@@ -30,6 +30,9 @@ impl CursorShape {
 
     /// `tryFrom()`.
     pub fn try_from(value: i64) -> Option<Self> {
-        Self::CASES.iter().copied().find(|case| case.value() == value)
+        Self::CASES
+            .iter()
+            .copied()
+            .find(|case| case.value() == value)
     }
 }

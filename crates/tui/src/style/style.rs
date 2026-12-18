@@ -199,7 +199,7 @@ impl fmt::Debug for Style {
             .field("align", &self.align)
             .field("vertical_align", &self.vertical_align)
             .field("flex", &self.flex)
-            .finish()
+            .finish_non_exhaustive()
     }
 }
 
@@ -682,14 +682,15 @@ fn restore_after_resets(text: &[u8], ansi: &AnsiCodes, codes: &[String], out: &m
     let mut opened: Vec<String> = Vec::new();
     let mut i = 0;
     while i < text.len() {
-        if text[i] == 0x1b && text.get(i + 1) == Some(&b'[') {
-            if let Some(params) = match_restore_sequence(text, i, codes) {
-                let length = 2 + params.len() + 1;
-                out.extend_from_slice(&text[i..i + length]);
-                restore_for(params, ansi, &mut opened, out);
-                i += length;
-                continue;
-            }
+        if text[i] == 0x1b
+            && text.get(i + 1) == Some(&b'[')
+            && let Some(params) = match_restore_sequence(text, i, codes)
+        {
+            let length = 2 + params.len() + 1;
+            out.extend_from_slice(&text[i..i + length]);
+            restore_for(params, ansi, &mut opened, out);
+            i += length;
+            continue;
         }
         out.push(text[i]);
         i += 1;
@@ -712,7 +713,11 @@ fn restore_for(params: &[u8], ansi: &AnsiCodes, opened: &mut Vec<String>, out: &
         .collect();
     let mut i = 0;
     while i < params.len() {
-        let param = if params[i] == "4:0" { "24" } else { params[i].as_str() };
+        let param = if params[i] == "4:0" {
+            "24"
+        } else {
+            params[i].as_str()
+        };
         if param.is_empty() || param == "0" {
             opened.clear();
             restore.clone_from(&all);

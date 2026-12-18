@@ -36,20 +36,20 @@ pub struct Slice {
 }
 
 fn is_csi_param(b: u8) -> bool {
-    (0x30..=0x3F).contains(&b)
+    (0x30..=0x3f).contains(&b)
 }
 
 fn is_intermediate(b: u8) -> bool {
-    (0x20..=0x2F).contains(&b)
+    (0x20..=0x2f).contains(&b)
 }
 
 fn is_final(b: u8) -> bool {
-    (0x40..=0x7E).contains(&b)
+    (0x40..=0x7e).contains(&b)
 }
 
 /// `preg_match('/^[\x20-\x7E]*$/', $s)`.
 fn is_printable_ascii(s: &[u8]) -> bool {
-    s.iter().all(|b| (0x20..=0x7E).contains(b))
+    s.iter().all(|b| (0x20..=0x7e).contains(b))
 }
 
 /// The inline CSI fast path: the end of `ESC [ params final` at `at`, when
@@ -118,12 +118,12 @@ fn all_esc_match(s: &[u8], at: usize) -> Option<usize> {
         while j < s.len() && is_intermediate(s[j]) {
             j += 1;
         }
-        if j < s.len() && (0x30..=0x7E).contains(&s[j]) {
+        if j < s.len() && (0x30..=0x7e).contains(&s[j]) {
             return Some(j + 1 - at);
         }
     }
     // Two-byte
-    (0x30..=0x7E).contains(&next).then_some(2)
+    (0x30..=0x7e).contains(&next).then_some(2)
 }
 
 /// `preg_replace(ALL_ESC_PATTERN, '', $s)`.
@@ -170,6 +170,10 @@ pub fn visible_width(s: &[u8]) -> usize {
             if is_printable_ascii(segment) {
                 fast_width += segment.len();
             } else if segment.contains(&b'\t') {
+                #[expect(
+                    clippy::naive_bytecount,
+                    reason = "short segments; no dependency for it"
+                )]
                 let tab_count = segment.iter().filter(|&&b| b == b'\t').count();
                 fast_width += segment.len() - tab_count + tab_count * TAB_WIDTH;
                 let without_tabs: Vec<u8> =
@@ -313,7 +317,7 @@ pub fn extract_ansi_code(s: &[u8], pos: usize) -> Option<AnsiCode<'_>> {
         while j < len && is_intermediate(s[j]) {
             j += 1;
         }
-        if j < len && (0x30..=0x7E).contains(&s[j]) {
+        if j < len && (0x30..=0x7e).contains(&s[j]) {
             return found(j + 1);
         }
 
@@ -321,7 +325,7 @@ pub fn extract_ansi_code(s: &[u8], pos: usize) -> Option<AnsiCode<'_>> {
     }
 
     // Fe (0x40-0x5F), Fp (0x30-0x3F), Fs (0x60-0x7E) two-byte sequences
-    if (0x30..=0x7E).contains(&next) {
+    if (0x30..=0x7e).contains(&next) {
         return found(pos + 2);
     }
 
@@ -448,17 +452,15 @@ pub fn slice_with_width(line: &[u8], start_col: i64, length: i64, strict: bool) 
             // ASCII fast path: each byte is exactly 1 column wide
             let seg_end_col = current_col + seg_len;
 
+            // A segment before the start is skipped.
             if seg_end_col <= start_col {
-                current_col = seg_end_col;
             } else if current_col >= start_col && seg_end_col <= end_col {
                 flush(&mut result, &mut pending_ansi);
                 result.extend_from_slice(segment);
                 result_width += segment.len();
-                current_col = seg_end_col;
             } else {
                 let skip_chars = (start_col - current_col).max(0);
-                let take_chars =
-                    (seg_len - skip_chars).min(end_col - current_col.max(start_col));
+                let take_chars = (seg_len - skip_chars).min(end_col - current_col.max(start_col));
 
                 if take_chars > 0 {
                     flush(&mut result, &mut pending_ansi);
@@ -467,8 +469,8 @@ pub fn slice_with_width(line: &[u8], start_col: i64, length: i64, strict: bool) 
                     result.extend_from_slice(&segment[from..to.min(segment.len())]);
                     result_width += to - from;
                 }
-                current_col = seg_end_col;
             }
+            current_col = seg_end_col;
         } else {
             // Take the whole segment when it fits, unless mb_strwidth() would mismeasure it
             let seg_width = to_i64(if php::has_mismeasured(segment) {

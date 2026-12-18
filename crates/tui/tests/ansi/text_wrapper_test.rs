@@ -278,21 +278,41 @@ fn testCjkTextKeepsItsStyleAcrossBreaks() {
 
 #[test]
 fn testStyleAtACjkBreakOnlyCoversItsCharacters() {
-    assert_eq!(lines(&["\x1b[44m中\x1b[49m", "文"]), wrap("\x1b[44m中\x1b[49m文", 2));
-    assert_eq!(lines(&["\x1b[44mab\x1b[49m", "中"]), wrap("\x1b[44mab\x1b[49m中", 2));
-    assert_eq!(lines(&["中", "\x1b[44m文\x1b[49m"]), wrap("中\x1b[44m文\x1b[49m", 2));
+    assert_eq!(
+        lines(&["\x1b[44m中\x1b[49m", "文"]),
+        wrap("\x1b[44m中\x1b[49m文", 2)
+    );
+    assert_eq!(
+        lines(&["\x1b[44mab\x1b[49m", "中"]),
+        wrap("\x1b[44mab\x1b[49m中", 2)
+    );
+    assert_eq!(
+        lines(&["中", "\x1b[44m文\x1b[49m"]),
+        wrap("中\x1b[44m文\x1b[49m", 2)
+    );
 }
 
 #[test]
 fn testStyleAtABreakInALongWordOnlyCoversItsCharacters() {
-    assert_eq!(lines(&["abc", "\x1b[44mdef\x1b[49m"]), wrap("abc\x1b[44mdef\x1b[49m", 3));
-    assert_eq!(lines(&["\x1b[44mabc\x1b[49m", "def"]), wrap("\x1b[44mabc\x1b[49mdef", 3));
+    assert_eq!(
+        lines(&["abc", "\x1b[44mdef\x1b[49m"]),
+        wrap("abc\x1b[44mdef\x1b[49m", 3)
+    );
+    assert_eq!(
+        lines(&["\x1b[44mabc\x1b[49m", "def"]),
+        wrap("\x1b[44mabc\x1b[49mdef", 3)
+    );
 }
 
 #[test]
 fn testUnderlineAtANewlineOnlyCoversItsCharacters() {
     assert_eq!(
-        lines(&["\x1b[4mab\x1b[24m", "\x1b[4mcd\x1b[24m", "\x1b[4mef\x1b[24m", "\x1b[4mgh\x1b[24m"]),
+        lines(&[
+            "\x1b[4mab\x1b[24m",
+            "\x1b[4mcd\x1b[24m",
+            "\x1b[4mef\x1b[24m",
+            "\x1b[4mgh\x1b[24m"
+        ]),
         wrap("\x1b[4mab cd\nef gh\x1b[24m", 2)
     );
 }
@@ -359,19 +379,28 @@ fn testBreakingAWordOfEmojiSequences() {
     let thumbs = "\u{1F44D}\u{1F3FD}";
 
     assert_eq!(
-        vec![format!("{thumbs}{thumbs}").into_bytes(), thumbs.as_bytes().to_vec()],
+        vec![
+            format!("{thumbs}{thumbs}").into_bytes(),
+            thumbs.as_bytes().to_vec()
+        ],
         wrap(thumbs.repeat(3), 4)
     );
 }
 
 #[test]
 fn testStyleEndingAtWrapIsNotCarriedToNextLine() {
-    assert_eq!(lines(&["ab \x1b[4mcd\x1b[24m", "ef"]), wrap("ab \x1b[4mcd\x1b[24m ef", 5));
+    assert_eq!(
+        lines(&["ab \x1b[4mcd\x1b[24m", "ef"]),
+        wrap("ab \x1b[4mcd\x1b[24m ef", 5)
+    );
     assert_eq!(
         lines(&["ab \x1b[44;4mcd\x1b[24;49m", "ef"]),
         wrap("ab \x1b[44;4mcd\x1b[24;49m ef", 5)
     );
-    assert_eq!(lines(&["ab \x1b[4mcd\x1b[24m"]), wrap("ab \x1b[4mcd\x1b[24m ", 5));
+    assert_eq!(
+        lines(&["ab \x1b[4mcd\x1b[24m"]),
+        wrap("ab \x1b[4mcd\x1b[24m ", 5)
+    );
 }
 
 #[test]
@@ -409,11 +438,19 @@ fn testInverseIsTurnedOffAtLineEndAndOnAgainOnTheNextLine() {
 #[test]
 fn testLineBeforeALongWordIsTrimmedBeforeTheLineEndReset() {
     assert_eq!(
-        lines(&["aaa\x1b[4m\x1b[24m", "\x1b[4mabcdefghi\x1b[24m", "\x1b[4mj\x1b[24m"]),
+        lines(&[
+            "aaa\x1b[4m\x1b[24m",
+            "\x1b[4mabcdefghi\x1b[24m",
+            "\x1b[4mj\x1b[24m"
+        ]),
         wrap("aaa\x1b[4m    abcdefghij\x1b[24m", 9)
     );
     assert_eq!(
-        lines(&["aaa\x1b[9m\x1b[29m", "\x1b[9mabcdefghi\x1b[29m", "\x1b[9mj\x1b[29m"]),
+        lines(&[
+            "aaa\x1b[9m\x1b[29m",
+            "\x1b[9mabcdefghi\x1b[29m",
+            "\x1b[9mj\x1b[29m"
+        ]),
         wrap("aaa\x1b[9m    abcdefghij\x1b[29m", 9)
     );
 }
@@ -434,14 +471,20 @@ fn testLinkThatWrapsIsClosedAndReopenedOnEachLine() {
             "\x1b]8;;https://x.org\x07link text\x1b]8;;\x07",
             "end",
         ]),
-        wrap("see \x1b]8;;https://x.org\x07the link text\x1b]8;;\x07 end", 10)
+        wrap(
+            "see \x1b]8;;https://x.org\x07the link text\x1b]8;;\x07 end",
+            10
+        )
     );
     assert_eq!(
         lines(&[
             "\x1b]8;;https://x.org\x07\x1b[4mthe link\x1b[24m\x1b]8;;\x07",
             "\x1b[4m\x1b]8;;https://x.org\x07text\x1b[24m\x1b]8;;\x07 end",
         ]),
-        wrap("\x1b]8;;https://x.org\x07\x1b[4mthe link text\x1b[24m\x1b]8;;\x07 end", 10)
+        wrap(
+            "\x1b]8;;https://x.org\x07\x1b[4mthe link text\x1b[24m\x1b]8;;\x07 end",
+            10
+        )
     );
 }
 

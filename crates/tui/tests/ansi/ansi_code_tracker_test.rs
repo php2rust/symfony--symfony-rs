@@ -57,24 +57,40 @@ fn testBoldAndDimResetTogether(mut tracker: AnsiCodeTracker) {
 fn testStyledUnderlinesAreKeptAcrossLines(mut tracker: AnsiCodeTracker) {
     tracker.process(b"\x1b[4m");
     tracker.process(b"\x1b[4:3m");
-    assert_eq!("\x1b[4:3m", active(&tracker), "The curly underline, not a plain one.");
+    assert_eq!(
+        "\x1b[4:3m",
+        active(&tracker),
+        "The curly underline, not a plain one."
+    );
 
     tracker.process(b"\x1b[4:0m");
     assert_eq!("", active(&tracker));
 
     tracker.process(b"\x1b[21m");
     tracker.process(b"\x1b[4:3m");
-    assert_eq!("\x1b[4:3m", active(&tracker), "The curly underline replaces the double one.");
+    assert_eq!(
+        "\x1b[4:3m",
+        active(&tracker),
+        "The curly underline replaces the double one."
+    );
 
     tracker.process(b"\x1b[0m");
     assert_eq!("", active(&tracker));
 
     tracker.process(b"\x1b[4:4;58;5;1m");
     tracker.process(b"\x1b[4m");
-    assert_eq!("\x1b[4;58;5;1m", active(&tracker), "A plain underline replaces the dotted one.");
+    assert_eq!(
+        "\x1b[4;58;5;1m",
+        active(&tracker),
+        "A plain underline replaces the dotted one."
+    );
 
     tracker.process_text(b"x\x1b[4:5my");
-    assert_eq!("\x1b[4:5;58;5;1m", active(&tracker), "Also when scanning text.");
+    assert_eq!(
+        "\x1b[4:5;58;5;1m",
+        active(&tracker),
+        "Also when scanning text."
+    );
 
     tracker.process_text(b"\x1b[38:2::255:0:0;5m");
     assert_eq!(
@@ -276,9 +292,7 @@ fn testGetLineEndResetReturnsResetWhenUnderlineActive(mut tracker: AnsiCodeTrack
 }
 
 #[rstest]
-fn testGetLineEndResetReturnsResetWhenUnderlineActiveWithOtherCodes(
-    mut tracker: AnsiCodeTracker,
-) {
+fn testGetLineEndResetReturnsResetWhenUnderlineActiveWithOtherCodes(mut tracker: AnsiCodeTracker) {
     tracker.process(b"\x1b[1;4;31m"); // bold + underline + red
     assert_eq!("\x1b[24m", line_end_reset(&tracker));
 }

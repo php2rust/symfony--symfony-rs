@@ -13,7 +13,7 @@ pub mod ansi;
 pub mod exception;
 mod php;
 pub mod style;
-pub mod terminal;
 mod tables;
+pub mod terminal;
 
 pub use exception::{Exception, RenderException, Result};

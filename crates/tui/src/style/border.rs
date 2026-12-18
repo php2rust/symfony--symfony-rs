@@ -9,6 +9,10 @@ use crate::style::{Color, ColorValue, Style};
 
 /// What the pattern arguments take: a pattern, or a pattern's name.
 #[derive(Clone, Debug, PartialEq, Eq)]
+#[expect(
+    clippy::large_enum_variant,
+    reason = "the union type of a PHP argument, built once per call"
+)]
 pub enum PatternValue {
     /// A pattern, taken as is.
     Pattern(BorderPattern),

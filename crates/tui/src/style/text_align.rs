@@ -15,7 +15,7 @@ pub enum TextAlign {
 
 impl TextAlign {
     /// Every case, in declaration order (`cases()`).
-    pub const CASES: &[Self] = &[Self::Left, Self::Center, Self::Right, ];
+    pub const CASES: &[Self] = &[Self::Left, Self::Center, Self::Right];
 
     /// The backed value (`->value`).
     pub fn value(self) -> &'static str {
@@ -28,6 +28,9 @@ impl TextAlign {
 
     /// `tryFrom()`.
     pub fn try_from(value: &str) -> Option<Self> {
-        Self::CASES.iter().copied().find(|case| case.value() == value)
+        Self::CASES
+            .iter()
+            .copied()
+            .find(|case| case.value() == value)
     }
 }

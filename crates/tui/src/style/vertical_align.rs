@@ -15,7 +15,7 @@ pub enum VerticalAlign {
 
 impl VerticalAlign {
     /// Every case, in declaration order (`cases()`).
-    pub const CASES: &[Self] = &[Self::Top, Self::Center, Self::Bottom, ];
+    pub const CASES: &[Self] = &[Self::Top, Self::Center, Self::Bottom];
 
     /// The backed value (`->value`).
     pub fn value(self) -> &'static str {
@@ -28,6 +28,9 @@ impl VerticalAlign {
 
     /// `tryFrom()`.
     pub fn try_from(value: &str) -> Option<Self> {
-        Self::CASES.iter().copied().find(|case| case.value() == value)
+        Self::CASES
+            .iter()
+            .copied()
+            .find(|case| case.value() == value)
     }
 }

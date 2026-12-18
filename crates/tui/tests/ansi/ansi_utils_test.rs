@@ -62,7 +62,10 @@ fn testVisibleWidthConsistencyBetweenSlowPathAndGraphemeWidth() {
 
 #[test]
 fn testStripAnsiCodes() {
-    assert_eq!(b"Hello".to_vec(), AnsiUtils::strip_ansi_codes(b"\x1b[31mHello\x1b[0m"));
+    assert_eq!(
+        b"Hello".to_vec(),
+        AnsiUtils::strip_ansi_codes(b"\x1b[31mHello\x1b[0m")
+    );
     assert_eq!(b"Hello".to_vec(), AnsiUtils::strip_ansi_codes(b"Hello"));
     assert_eq!(b"".to_vec(), AnsiUtils::strip_ansi_codes(b"\x1b[0m"));
 }
@@ -126,8 +129,14 @@ fn testExtractAnsiCodeReturnsNull(#[case] input: &str) {
 
 #[test]
 fn testTruncateToWidthNoTruncation() {
-    assert_eq!(b"Hello".to_vec(), AnsiUtils::truncate_to_width(b"Hello", 10, b"...", false));
-    assert_eq!(b"Hello".to_vec(), AnsiUtils::truncate_to_width(b"Hello", 5, b"...", false));
+    assert_eq!(
+        b"Hello".to_vec(),
+        AnsiUtils::truncate_to_width(b"Hello", 10, b"...", false)
+    );
+    assert_eq!(
+        b"Hello".to_vec(),
+        AnsiUtils::truncate_to_width(b"Hello", 5, b"...", false)
+    );
 }
 
 #[test]
@@ -176,8 +185,14 @@ fn testTruncateToWidthDoesNotSplitUnicodeEllipsis(
 
 #[test]
 fn testSliceByColumn() {
-    assert_eq!(b"llo".to_vec(), AnsiUtils::slice_by_column(b"Hello", 2, 3, false));
-    assert_eq!(b"He".to_vec(), AnsiUtils::slice_by_column(b"Hello", 0, 2, false));
+    assert_eq!(
+        b"llo".to_vec(),
+        AnsiUtils::slice_by_column(b"Hello", 2, 3, false)
+    );
+    assert_eq!(
+        b"He".to_vec(),
+        AnsiUtils::slice_by_column(b"Hello", 0, 2, false)
+    );
 }
 
 #[test]
@@ -250,7 +265,10 @@ fn testVisibleWidthWithCursorMovement(#[case] input: &str, #[case] expected: usi
 #[case::cursor_up_text("\x1b[5AHello", "Hello")]
 #[case::text_cursor_down("Hello\x1b[3B", "Hello")]
 fn testStripAnsiCodesWithCursorMovement(#[case] input: &str, #[case] expected: &str) {
-    assert_eq!(expected.as_bytes(), AnsiUtils::strip_ansi_codes(input.as_bytes()));
+    assert_eq!(
+        expected.as_bytes(),
+        AnsiUtils::strip_ansi_codes(input.as_bytes())
+    );
 }
 
 #[test]
@@ -265,7 +283,9 @@ fn testVisibleWidthWithKittyImageAndCursorUp() {
 fn testContainsImage() {
     assert!(!AnsiUtils::contains_image(b"Hello"));
     assert!(AnsiUtils::contains_image(b"\x1b_Gdata\x1b\\"));
-    assert!(AnsiUtils::contains_image(b"\x1b]1337;File=inline=1:data\x07"));
+    assert!(AnsiUtils::contains_image(
+        b"\x1b]1337;File=inline=1:data\x07"
+    ));
 }
 
 #[test]
@@ -309,7 +329,10 @@ fn testVisibleWidthWithOnlyAnsiSequences() {
     "Hello"
 )]
 fn testStripAnsiCodesWithSequenceTypes(#[case] input: &str, #[case] expected: &str) {
-    assert_eq!(expected.as_bytes(), AnsiUtils::strip_ansi_codes(input.as_bytes()));
+    assert_eq!(
+        expected.as_bytes(),
+        AnsiUtils::strip_ansi_codes(input.as_bytes())
+    );
 }
 
 #[rstest]
@@ -402,7 +425,8 @@ fn testTruncateToWidthWithAccentedCharacters(
     #[case] ellipsis: &str,
     #[case] expected_suffix: &str,
 ) {
-    let result = AnsiUtils::truncate_to_width(text.as_bytes(), max_width, ellipsis.as_bytes(), false);
+    let result =
+        AnsiUtils::truncate_to_width(text.as_bytes(), max_width, ellipsis.as_bytes(), false);
     let result_width = width(&result);
 
     // Result should fit within max width
@@ -442,17 +466,35 @@ fn testVisibleWidthCountsACombiningMarkWithItsBaseCharacter() {
 
 #[test]
 fn testSliceByColumnGivesTabsTheSameWidthAsVisibleWidth() {
-    assert_eq!(b"a".to_vec(), AnsiUtils::slice_by_column(b"a\tb", 0, 2, false));
-    assert_eq!(b"a\t".to_vec(), AnsiUtils::slice_by_column(b"a\tb", 0, 4, false));
-    assert_eq!(b"a\tb".to_vec(), AnsiUtils::slice_by_column(b"a\tb", 0, 5, false));
+    assert_eq!(
+        b"a".to_vec(),
+        AnsiUtils::slice_by_column(b"a\tb", 0, 2, false)
+    );
+    assert_eq!(
+        b"a\t".to_vec(),
+        AnsiUtils::slice_by_column(b"a\tb", 0, 4, false)
+    );
+    assert_eq!(
+        b"a\tb".to_vec(),
+        AnsiUtils::slice_by_column(b"a\tb", 0, 5, false)
+    );
 }
 
 #[test]
 fn testTruncateToWidthNeverExceedsTheWidthWithTabs() {
-    assert_eq!(3, width(AnsiUtils::truncate_to_width(b"\t\t\t", 3, b"", false)));
-    assert_eq!(4, width(AnsiUtils::truncate_to_width(b"a\tb\tc", 4, b"", false)));
+    assert_eq!(
+        3,
+        width(AnsiUtils::truncate_to_width(b"\t\t\t", 3, b"", false))
+    );
+    assert_eq!(
+        4,
+        width(AnsiUtils::truncate_to_width(b"a\tb\tc", 4, b"", false))
+    );
     // A tab is never split, so the result stops below the limit here.
-    assert_eq!(4, width(AnsiUtils::truncate_to_width(b"\tx\t\t", 6, b"", false)));
+    assert_eq!(
+        4,
+        width(AnsiUtils::truncate_to_width(b"\tx\t\t", 6, b"", false))
+    );
 }
 
 #[test]
@@ -495,7 +537,12 @@ fn testSliceByColumnStopsAtAWideCharacterInsteadOfTakingLaterColumns() {
 fn testTruncateToWidthDoesNotPullInCharactersPastAWideCharacter() {
     assert_eq!(
         "\x1b[31m東\x1b[0m…".as_bytes(),
-        AnsiUtils::truncate_to_width("\x1b[31m東京\x1b[0m OK".as_bytes(), 4, "…".as_bytes(), false)
+        AnsiUtils::truncate_to_width(
+            "\x1b[31m東京\x1b[0m OK".as_bytes(),
+            4,
+            "…".as_bytes(),
+            false
+        )
     );
 }
 
@@ -767,8 +814,14 @@ fn testVisibleWidthCountsAColumnPerInvalidSequence(#[case] text: Vec<u8>, #[case
 fn testSliceByColumnKeepsSlicingMalformedUtf8() {
     let line = cat(&[b"ab\xC3", "\u{0301}".as_bytes(), b"cdef"]);
 
-    assert_eq!(b"ab".to_vec(), AnsiUtils::slice_by_column(&line, 0, 2, false));
-    assert_eq!(b"cdef".to_vec(), AnsiUtils::slice_by_column(&line, 3, 4, false));
+    assert_eq!(
+        b"ab".to_vec(),
+        AnsiUtils::slice_by_column(&line, 0, 2, false)
+    );
+    assert_eq!(
+        b"cdef".to_vec(),
+        AnsiUtils::slice_by_column(&line, 3, 4, false)
+    );
     assert!(width(AnsiUtils::slice_by_column(&line, 0, 4, false)) <= 4);
 }
 

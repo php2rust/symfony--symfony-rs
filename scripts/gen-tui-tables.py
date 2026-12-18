@@ -35,6 +35,21 @@ CLASSES = {
 }
 
 
+# Attributes of a table that nothing ported reads yet.
+ATTRIBUTES = {
+    "word": '#[expect(dead_code, reason = "for WordNavigator.php, not ported yet")]',
+}
+
+
+def literal(value: int) -> str:
+    """A hex literal, in groups of four digits past five (clippy::unreadable_literal)."""
+    digits = f"{value:x}"
+    if len(digits) > 5:
+        digits = digits.rjust(-(-len(digits) // 4) * 4, "0")
+        digits = "_".join(digits[i : i + 4] for i in range(0, len(digits), 4))
+    return f"0x{digits}"
+
+
 def render() -> str:
     header = ""
     ranges: dict[str, list[tuple[int, int]]] = {name: [] for name in CLASSES}
@@ -55,9 +70,11 @@ def render() -> str:
     ]
     for name, (const, doc) in CLASSES.items():
         out.append(f"/// {doc}")
+        if name in ATTRIBUTES:
+            out.append(ATTRIBUTES[name])
         out.append(f"pub(crate) const {const}: &[(u32, u32)] = &[")
         for first, last in ranges[name]:
-            out.append(f"    (0x{first:X}, 0x{last:X}),")
+            out.append(f"    ({literal(first)}, {literal(last)}),")
         out.append("];")
         out.append("")
     return "\n".join(out).rstrip("\n") + "\n"

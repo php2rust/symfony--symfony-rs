@@ -7,10 +7,18 @@ use symfony_tui::style::{Border, Color, ColorValue, PatternValue, Style};
 
 use crate::support::assert_contains;
 
+#[expect(
+    clippy::unnecessary_wraps,
+    reason = "fills the nullable arguments of the PHP signatures"
+)]
 fn pattern(name: &str) -> Option<PatternValue> {
     Some(name.into())
 }
 
+#[expect(
+    clippy::unnecessary_wraps,
+    reason = "fills the nullable arguments of the PHP signatures"
+)]
 fn color(color: &str) -> Option<ColorValue> {
     Some(color.into())
 }

@@ -40,6 +40,7 @@ pub type Strategies = [[i64; 3]; 3];
 
 /// `BorderPattern`: immutable border characters and strategies.
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
+#[must_use]
 pub struct BorderPattern {
     chars: Chars,
     strategies: Strategies,
@@ -48,10 +49,7 @@ pub struct BorderPattern {
 impl Default for BorderPattern {
     /// `new BorderPattern()`: no characters (the `none` pattern).
     fn default() -> Self {
-        Self::new(
-            [["", "", ""], ["", "", ""], ["", "", ""]],
-            [[0; 3]; 3],
-        )
+        Self::new([["", "", ""], ["", "", ""], ["", "", ""]], [[0; 3]; 3])
     }
 }
 
@@ -76,6 +74,7 @@ impl BorderPattern {
 
     /// `applyBorderSegment($segment, $strategy, $outerStyle, $innerStyle,
     /// $borderColor)`.
+    #[expect(clippy::unused_self, reason = "an instance method in PHP")]
     pub fn apply_border_segment(
         &self,
         segment: &str,
@@ -122,6 +121,7 @@ impl BorderPattern {
     }
 
     /// `applyInnerSegment($segment, $outerStyle, $innerStyle)`.
+    #[expect(clippy::unused_self, reason = "an instance method in PHP")]
     pub fn apply_inner_segment(
         &self,
         segment: &str,
