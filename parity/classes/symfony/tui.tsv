@@ -79,7 +79,7 @@ Widget/InputWidget.php	InputWidget	299	ported	crates/tui/src/widget/input_widget
 Widget/KeybindingsTrait.php	KeybindingsTrait	34	ported	crates/tui/src/widget/keybindings_trait.rs
 Widget/LoaderWidget.php	LoaderWidget	167	ported	crates/tui/src/widget/loader_widget.rs
 Widget/Markdown/DarkTerminalTheme.php	DarkTerminalTheme	42	pending	
-Widget/MarkdownWidget.php	MarkdownWidget	510	pending	
+Widget/MarkdownWidget.php	MarkdownWidget	510	ported	crates/tui/src/widget/markdown_widget.rs
 Widget/ParentInterface.php	ParentInterface	5	ported	crates/tui/src/widget/parent_interface.rs
 Widget/ProgressBarWidget.php	ProgressBarWidget	367	ported	crates/tui/src/widget/progress_bar_widget.rs
 Widget/QuitableTrait.php	QuitableTrait	23	ported	crates/tui/src/widget/quitable_trait.rs

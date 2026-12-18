@@ -6288,6 +6288,7 @@ crates/tui/src/widget/focusable_trait.rs	symfony/tui	Widget/FocusableTrait.php	c
 crates/tui/src/widget/input_widget.rs	symfony/tui	Widget/InputWidget.php	cce4454a05aacdecd3fedce2c37fb19d7190708d
 crates/tui/src/widget/keybindings_trait.rs	symfony/tui	Widget/KeybindingsTrait.php	cce4454a05aacdecd3fedce2c37fb19d7190708d
 crates/tui/src/widget/loader_widget.rs	symfony/tui	Widget/LoaderWidget.php	cce4454a05aacdecd3fedce2c37fb19d7190708d
+crates/tui/src/widget/markdown_widget.rs	symfony/tui	Widget/MarkdownWidget.php	cce4454a05aacdecd3fedce2c37fb19d7190708d
 crates/tui/src/widget/parent_interface.rs	symfony/tui	Widget/ParentInterface.php	cce4454a05aacdecd3fedce2c37fb19d7190708d
 crates/tui/src/widget/progress_bar_widget.rs	symfony/tui	Widget/ProgressBarWidget.php	cce4454a05aacdecd3fedce2c37fb19d7190708d
 crates/tui/src/widget/quitable_trait.rs	symfony/tui	Widget/QuitableTrait.php	cce4454a05aacdecd3fedce2c37fb19d7190708d
@@ -6359,6 +6360,7 @@ crates/tui/tests/widget/figlet/font_registry_test.rs	symfony/tui	Tests/Widget/Fi
 crates/tui/tests/widget/figlet_test.rs	symfony/tui	Tests/Widget/FigletTest.php	cce4454a05aacdecd3fedce2c37fb19d7190708d
 crates/tui/tests/widget/input_test.rs	symfony/tui	Tests/Widget/InputTest.php	cce4454a05aacdecd3fedce2c37fb19d7190708d
 crates/tui/tests/widget/loader_test.rs	symfony/tui	Tests/Widget/LoaderTest.php	cce4454a05aacdecd3fedce2c37fb19d7190708d
+crates/tui/tests/widget/markdown_test.rs	symfony/tui	Tests/Widget/MarkdownTest.php	cce4454a05aacdecd3fedce2c37fb19d7190708d
 crates/tui/tests/widget/progress_bar_test.rs	symfony/tui	Tests/Widget/ProgressBarTest.php	cce4454a05aacdecd3fedce2c37fb19d7190708d
 crates/tui/tests/widget/select_list_test.rs	symfony/tui	Tests/Widget/SelectListTest.php	cce4454a05aacdecd3fedce2c37fb19d7190708d
 crates/tui/tests/widget/settings_list_test.rs	symfony/tui	Tests/Widget/SettingsListTest.php	cce4454a05aacdecd3fedce2c37fb19d7190708d
