@@ -1654,7 +1654,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "e35d6e78f4cebb90e51d543db8fe41528851d6deeef6ef21ebd4bfdc1e784776"
 dependencies = [
  "libc",
- "windows-sys 0.61.2",
+ "windows-sys 0.52.0",
 ]
 
 [[package]]
@@ -4132,7 +4132,7 @@ dependencies = [
 [[package]]
 name = "php2rust-doctrine-dbal"
 version = "0.1.0"
-source = "git+https://github.com/php2rust/doctrine--dbal-rs?rev=134859e4c0cbe696ca5d1f660d6c83ae58f741a7#134859e4c0cbe696ca5d1f660d6c83ae58f741a7"
+source = "git+https://github.com/php2rust/doctrine--dbal-rs?rev=c3bc7dbe0d853eb0250c452b3b331ed934732fd2#c3bc7dbe0d853eb0250c452b3b331ed934732fd2"
 dependencies = [
  "bytes",
  "fallible-iterator 0.2.0",
@@ -4141,7 +4141,7 @@ dependencies = [
  "php2rust-regex",
  "php2rust-value",
  "postgres-protocol",
- "psr-log 0.1.0 (git+https://github.com/php2rust/php-fig--log-rs?rev=1049c05dd431c53dfb1fa7fc688f2f3e66260bbf)",
+ "psr-log 0.1.0 (git+https://github.com/php2rust/php-fig--log-rs?rev=c57d971657cf942ac05d0a09cc379371640c5c9c)",
  "rusqlite",
  "sha1 0.10.7",
  "sha2 0.10.9",
@@ -4176,7 +4176,7 @@ dependencies = [
 [[package]]
 name = "php2rust-doctrine-orm"
 version = "0.1.0"
-source = "git+https://github.com/php2rust/doctrine--orm-rs?rev=c0c67345784550de6dce0b2a2504dea38bbbd1e8#c0c67345784550de6dce0b2a2504dea38bbbd1e8"
+source = "git+https://github.com/php2rust/doctrine--orm-rs?rev=d38e605637ac881eccc2e4d4c6baa37435890056#d38e605637ac881eccc2e4d4c6baa37435890056"
 dependencies = [
  "md-5",
  "php2rust-doctrine-collections",
@@ -5135,7 +5135,7 @@ dependencies = [
  "errno",
  "libc",
  "linux-raw-sys",
- "windows-sys 0.61.2",
+ "windows-sys 0.52.0",
 ]
 
 [[package]]
@@ -5207,7 +5207,7 @@ dependencies = [
  "security-framework",
  "security-framework-sys",
  "webpki-root-certs",
- "windows-sys 0.61.2",
+ "windows-sys 0.52.0",
 ]
 
 [[package]]
@@ -9458,7 +9458,7 @@ version = "0.1.11"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "c2a7b1c03c876122aa43f3020e6c3c3ee5c05081c9a00739faf7503aeba10d22"
 dependencies = [
- "windows-sys 0.61.2",
+ "windows-sys 0.52.0",
 ]
 
 [[package]]

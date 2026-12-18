@@ -243,9 +243,9 @@ psr-container = { git = "https://github.com/php2rust/php-fig--container-rs", rev
 # doctrine/orm, doctrine/persistence and doctrine/dbal (php2rust/doctrine--orm-rs,
 # doctrine--persistence-rs, doctrine--dbal-rs), for symfony/doctrine-bridge.
 # The DBAL revision is the one the ORM port pins, so the build has one DBAL.
-php2rust-doctrine-orm = { git = "https://github.com/php2rust/doctrine--orm-rs", rev = "c0c67345784550de6dce0b2a2504dea38bbbd1e8" }
+php2rust-doctrine-orm = { git = "https://github.com/php2rust/doctrine--orm-rs", rev = "d38e605637ac881eccc2e4d4c6baa37435890056" }
 php2rust-doctrine-persistence = { git = "https://github.com/php2rust/doctrine--persistence-rs", rev = "cdceca844af7dedcb99f1a24b6c4234cb2c38b9e" }
-php2rust-doctrine-dbal = { git = "https://github.com/php2rust/doctrine--dbal-rs", rev = "134859e4c0cbe696ca5d1f660d6c83ae58f741a7" }
+php2rust-doctrine-dbal = { git = "https://github.com/php2rust/doctrine--dbal-rs", rev = "c3bc7dbe0d853eb0250c452b3b331ed934732fd2" }
 php2rust-doctrine-collections = { git = "https://github.com/php2rust/doctrine--collections-rs", rev = "c801f9a3a2b7376a025fd31d67c61fd8170a19d3" }
 php2rust-doctrine-event-manager = { git = "https://github.com/php2rust/doctrine--event-manager-rs", rev = "6b7b1dc8689e3e58362aaed7c8da9dc87eb80543" }
 psr-log = { git = "https://github.com/php2rust/php-fig--log-rs", rev = "c57d971657cf942ac05d0a09cc379371640c5c9c" }
