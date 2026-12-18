@@ -850,163 +850,163 @@ Tests/Widget/ContainerTest.php	ContainerTest::testResponsiveDirectionViaBreakpoi
 Tests/Widget/ContainerTest.php	ContainerTest::testStyleWithBackground	ported	crates/tui/tests/widget/container_test.rs::testStyleWithBackground
 Tests/Widget/ContainerTest.php	ContainerTest::testStyleWithGap	ported	crates/tui/tests/widget/container_test.rs::testStyleWithGap
 Tests/Widget/ContainerTest.php	ContainerTest::testStyleWithPadding	ported	crates/tui/tests/widget/container_test.rs::testStyleWithPadding
-Tests/Widget/Editor/EditorDocumentTest.php	EditorDocumentTest::testCursorMoveEndsTheCurrentKill	pending	
-Tests/Widget/Editor/EditorDocumentTest.php	EditorDocumentTest::testCursorMoveEndsTheCurrentYank	pending	
-Tests/Widget/Editor/EditorDocumentTest.php	EditorDocumentTest::testDeleteCharBackward	pending	
-Tests/Widget/Editor/EditorDocumentTest.php	EditorDocumentTest::testDeleteCharBackwardAtStartOfDocument	pending	
-Tests/Widget/Editor/EditorDocumentTest.php	EditorDocumentTest::testDeleteCharBackwardAtStartOfLine	pending	
-Tests/Widget/Editor/EditorDocumentTest.php	EditorDocumentTest::testDeleteCharForward	pending	
-Tests/Widget/Editor/EditorDocumentTest.php	EditorDocumentTest::testDeleteCharForwardAtEndOfDocument	pending	
-Tests/Widget/Editor/EditorDocumentTest.php	EditorDocumentTest::testDeleteCharForwardMergesLines	pending	
-Tests/Widget/Editor/EditorDocumentTest.php	EditorDocumentTest::testDeleteLine	pending	
-Tests/Widget/Editor/EditorDocumentTest.php	EditorDocumentTest::testDeleteLineSingleEmptyLine	pending	
-Tests/Widget/Editor/EditorDocumentTest.php	EditorDocumentTest::testDeleteToLineEnd	pending	
-Tests/Widget/Editor/EditorDocumentTest.php	EditorDocumentTest::testDeleteToLineEndAtEnd	pending	
-Tests/Widget/Editor/EditorDocumentTest.php	EditorDocumentTest::testDeleteToLineStart	pending	
-Tests/Widget/Editor/EditorDocumentTest.php	EditorDocumentTest::testDeleteToLineStartAtStart	pending	
-Tests/Widget/Editor/EditorDocumentTest.php	EditorDocumentTest::testDeleteWordBackward	pending	
-Tests/Widget/Editor/EditorDocumentTest.php	EditorDocumentTest::testDeleteWordForward	pending	
-Tests/Widget/Editor/EditorDocumentTest.php	EditorDocumentTest::testDeletingALineLandsTheCursorOnACharacterBoundary	pending	
-Tests/Widget/Editor/EditorDocumentTest.php	EditorDocumentTest::testInsertNewLine	pending	
-Tests/Widget/Editor/EditorDocumentTest.php	EditorDocumentTest::testInsertNewLineSplitsAtCursor	pending	
-Tests/Widget/Editor/EditorDocumentTest.php	EditorDocumentTest::testInsertText	pending	
-Tests/Widget/Editor/EditorDocumentTest.php	EditorDocumentTest::testInsertTextMultiline	pending	
-Tests/Widget/Editor/EditorDocumentTest.php	EditorDocumentTest::testJumpToChar	pending	
-Tests/Widget/Editor/EditorDocumentTest.php	EditorDocumentTest::testKilledPasteMarkerIsYankedAsThePastedContentAfterSetText	pending	
-Tests/Widget/Editor/EditorDocumentTest.php	EditorDocumentTest::testKilledPasteMarkerIsYankedAsThePastedContentInADocumentThatSharesTheKillRing	pending	
-Tests/Widget/Editor/EditorDocumentTest.php	EditorDocumentTest::testKilledTextAroundAPasteMarkerIsYankedWithThePastedContent	pending	
-Tests/Widget/Editor/EditorDocumentTest.php	EditorDocumentTest::testLargePasteCreatesMarker	pending	
-Tests/Widget/Editor/EditorDocumentTest.php	EditorDocumentTest::testMoveCursorByRows	pending	
-Tests/Widget/Editor/EditorDocumentTest.php	EditorDocumentTest::testMoveCursorByRowsGoesOverAWrappedPasteMarker	pending	
-Tests/Widget/Editor/EditorDocumentTest.php	EditorDocumentTest::testMoveCursorLeftCrossesLineBoundary	pending	
-Tests/Widget/Editor/EditorDocumentTest.php	EditorDocumentTest::testMoveCursorLeftRight	pending	
-Tests/Widget/Editor/EditorDocumentTest.php	EditorDocumentTest::testMoveCursorRightCrossesLineBoundary	pending	
-Tests/Widget/Editor/EditorDocumentTest.php	EditorDocumentTest::testMoveCursorUpDown	pending	
-Tests/Widget/Editor/EditorDocumentTest.php	EditorDocumentTest::testMoveToLineStartEnd	pending	
-Tests/Widget/Editor/EditorDocumentTest.php	EditorDocumentTest::testMoveWordBackwards	pending	
-Tests/Widget/Editor/EditorDocumentTest.php	EditorDocumentTest::testMoveWordForwards	pending	
-Tests/Widget/Editor/EditorDocumentTest.php	EditorDocumentTest::testMovingDownOntoAShorterLineOfWideCharactersKeepsTheDocumentValid	pending	
-Tests/Widget/Editor/EditorDocumentTest.php	EditorDocumentTest::testMovingUpOntoALineOfWideCharactersKeepsTheDocumentValid	pending	
-Tests/Widget/Editor/EditorDocumentTest.php	EditorDocumentTest::testMultiLinePasteIsASingleUndoStep	pending	
-Tests/Widget/Editor/EditorDocumentTest.php	EditorDocumentTest::testMultiLinePasteIsRedoneInOneStep	pending	
-Tests/Widget/Editor/EditorDocumentTest.php	EditorDocumentTest::testNewEditClearsRedoStack	pending	
-Tests/Widget/Editor/EditorDocumentTest.php	EditorDocumentTest::testPasteInTheMiddleOfALine	pending	
-Tests/Widget/Editor/EditorDocumentTest.php	EditorDocumentTest::testPasteStripsControlBytesToPreventTerminalInjection	pending	
-Tests/Widget/Editor/EditorDocumentTest.php	EditorDocumentTest::testPasteStripsUtf8EncodedC1Controls	pending	
-Tests/Widget/Editor/EditorDocumentTest.php	EditorDocumentTest::testSetCursorColLandsOnACharacterBoundary	pending	
-Tests/Widget/Editor/EditorDocumentTest.php	EditorDocumentTest::testSetTextClearsPasteMarkers	pending	
-Tests/Widget/Editor/EditorDocumentTest.php	EditorDocumentTest::testSetTextClearsUndoRedoStacks	pending	
-Tests/Widget/Editor/EditorDocumentTest.php	EditorDocumentTest::testSetTextEndsTheCurrentKill	pending	
-Tests/Widget/Editor/EditorDocumentTest.php	EditorDocumentTest::testSetTextEndsTheCurrentYank	pending	
-Tests/Widget/Editor/EditorDocumentTest.php	EditorDocumentTest::testSetTextNormalizesLineEndings	pending	
-Tests/Widget/Editor/EditorDocumentTest.php	EditorDocumentTest::testSetTextResetsCursorPosition	pending	
-Tests/Widget/Editor/EditorDocumentTest.php	EditorDocumentTest::testSetTextReturnsWhetherStateChanged	pending	
-Tests/Widget/Editor/EditorDocumentTest.php	EditorDocumentTest::testSmallPasteDoesNotCreateMarker	pending	
-Tests/Widget/Editor/EditorDocumentTest.php	EditorDocumentTest::testUndoOfAKilledPasteMarkerRestoresTheMarker	pending	
-Tests/Widget/Editor/EditorDocumentTest.php	EditorDocumentTest::testUndoOnEmptyStack	pending	
-Tests/Widget/Editor/EditorDocumentTest.php	EditorDocumentTest::testUndoRedo	pending	
-Tests/Widget/Editor/EditorDocumentTest.php	EditorDocumentTest::testUndoStackIsBoundedByMemoryBudget	pending	
-Tests/Widget/Editor/EditorDocumentTest.php	EditorDocumentTest::testUtf8BackwardDeletion	pending	
-Tests/Widget/Editor/EditorDocumentTest.php	EditorDocumentTest::testYankAndYankPop	pending	
-Tests/Widget/Editor/EditorDocumentTest.php	EditorDocumentTest::testYankPopOfAKilledPasteMarkerInsertsThePastedContent	pending	
-Tests/Widget/Editor/EditorDocumentTest.php	EditorDocumentTest::testYankPopWithNoYank	pending	
-Tests/Widget/Editor/EditorDocumentTest.php	EditorDocumentTest::testYankWithEmptyKillRing	pending	
-Tests/Widget/Editor/EditorRendererTest.php	EditorRendererTest::testACharacterWiderThanTheBoxDoesNotOverflowTheLine	pending	
-Tests/Widget/Editor/EditorRendererTest.php	EditorRendererTest::testAWrappedLineDoesNotRenderMoreRowsThanTheEditorHas	pending	
-Tests/Widget/Editor/EditorRendererTest.php	EditorRendererTest::testCursorAtTheEndOfAFullLineSitsOnItsLastCharacterThatTakesAColumn	pending	
-Tests/Widget/Editor/EditorRendererTest.php	EditorRendererTest::testRenderCursorAtEndProducesValidUtf8	pending	
-Tests/Widget/Editor/EditorRendererTest.php	EditorRendererTest::testRenderEmojiProducesValidUtf8	pending	
-Tests/Widget/Editor/EditorRendererTest.php	EditorRendererTest::testRenderEmptyDocument	pending	
-Tests/Widget/Editor/EditorRendererTest.php	EditorRendererTest::testRenderLinesDoNotExceedWidth	pending	
-Tests/Widget/Editor/EditorRendererTest.php	EditorRendererTest::testRenderMultipleLines	pending	
-Tests/Widget/Editor/EditorRendererTest.php	EditorRendererTest::testRenderPadsInFillMode	pending	
-Tests/Widget/Editor/EditorRendererTest.php	EditorRendererTest::testRenderScrollIndicatorAbove	pending	
-Tests/Widget/Editor/EditorRendererTest.php	EditorRendererTest::testRenderScrollIndicatorBelow	pending	
-Tests/Widget/Editor/EditorRendererTest.php	EditorRendererTest::testRenderWrappedLineDoesNotExceedWidth	pending	
-Tests/Widget/Editor/EditorRendererTest.php	EditorRendererTest::testTheCursorStaysOnScreenWhenItsLineIsCutDown	pending	
-Tests/Widget/Editor/EditorRendererTest.php	EditorRendererTest::testTheScrollIndicatorIsCutToTheWidth	pending	
-Tests/Widget/Editor/EditorRendererTest.php	EditorRendererTest::testTheScrollIndicatorStillFillsTheFrameWhenItFits	pending	
-Tests/Widget/Editor/EditorViewportTest.php	EditorViewportTest::testComputeViewportExpandedMode	pending	
-Tests/Widget/Editor/EditorViewportTest.php	EditorViewportTest::testComputeViewportKeepsCursorVisible	pending	
-Tests/Widget/Editor/EditorViewportTest.php	EditorViewportTest::testComputeViewportReportsLinesAboveAndBelow	pending	
-Tests/Widget/Editor/EditorViewportTest.php	EditorViewportTest::testComputeViewportScrollsUpWhenCursorAbove	pending	
-Tests/Widget/Editor/EditorViewportTest.php	EditorViewportTest::testReset	pending	
-Tests/Widget/Editor/EditorViewportTest.php	EditorViewportTest::testTheMinimumLinesAreShownPastTheContentAsFarAsThereIsRoom	pending	
-Tests/Widget/EditorTest.php	EditorTest::testBackspace	pending	
-Tests/Widget/EditorTest.php	EditorTest::testBackspaceWithEmojiThenRender	pending	
-Tests/Widget/EditorTest.php	EditorTest::testCtrlJInsertsANewLine	pending	
-Tests/Widget/EditorTest.php	EditorTest::testCursorAfterEmoji	pending	
-Tests/Widget/EditorTest.php	EditorTest::testCursorAtEndOfFullWidthLine	pending	
-Tests/Widget/EditorTest.php	EditorTest::testCursorBoundaryBehavior	pending	
-Tests/Widget/EditorTest.php	EditorTest::testCursorMovement	pending	
-Tests/Widget/EditorTest.php	EditorTest::testCursorPositionAfterTypingSpace	pending	
-Tests/Widget/EditorTest.php	EditorTest::testCursorRenderingWithUtf8	pending	
-Tests/Widget/EditorTest.php	EditorTest::testDeleteLine	pending	
-Tests/Widget/EditorTest.php	EditorTest::testDeleteLineLastLine	pending	
-Tests/Widget/EditorTest.php	EditorTest::testDeleteLineSingleLine	pending	
-Tests/Widget/EditorTest.php	EditorTest::testDeleteToEnd	pending	
-Tests/Widget/EditorTest.php	EditorTest::testDeleteWordBackward	pending	
-Tests/Widget/EditorTest.php	EditorTest::testDeletingOneOfTwoAdjacentPasteMarkersKeepsTheOther	pending	
-Tests/Widget/EditorTest.php	EditorTest::testEmptyInputChunkWhileWaitingForAJumpTarget	pending	
-Tests/Widget/EditorTest.php	EditorTest::testEnterCreatesNewLine	pending	
-Tests/Widget/EditorTest.php	EditorTest::testExpandVerticallyTakesTheNamedArgumentOfItsInterface	pending	
-Tests/Widget/EditorTest.php	EditorTest::testFocusable	pending	
-Tests/Widget/EditorTest.php	EditorTest::testJumpToCharacter	pending	
-Tests/Widget/EditorTest.php	EditorTest::testKeybinding	pending	
-Tests/Widget/EditorTest.php	EditorTest::testLargePasteCreatesMarkerAndGetTextReturnsFullContent	pending	
-Tests/Widget/EditorTest.php	EditorTest::testLargePasteNormalizesLineEndings	pending	
-Tests/Widget/EditorTest.php	EditorTest::testLongLineWrapping	pending	
-Tests/Widget/EditorTest.php	EditorTest::testLongLineWrappingWithCursorAtEnd	pending	
-Tests/Widget/EditorTest.php	EditorTest::testMinVisibleLinesCountWrappedRows	pending	
-Tests/Widget/EditorTest.php	EditorTest::testMinVisibleLinesShowsEmptyRows	pending	
-Tests/Widget/EditorTest.php	EditorTest::testMultipleLargePastesExpandCorrectly	pending	
-Tests/Widget/EditorTest.php	EditorTest::testMultipleUndoAndRedo	pending	
-Tests/Widget/EditorTest.php	EditorTest::testOnChangeCallback	pending	
-Tests/Widget/EditorTest.php	EditorTest::testPageDownShowsEveryWrappedLine	pending	
-Tests/Widget/EditorTest.php	EditorTest::testPageScrollDown	pending	
-Tests/Widget/EditorTest.php	EditorTest::testPageScrollFallsBackBeforeFirstRender	pending	
-Tests/Widget/EditorTest.php	EditorTest::testPageScrollRespectsMaxVisibleLines	pending	
-Tests/Widget/EditorTest.php	EditorTest::testPageScrollRespectsVerticallyExpandedMode	pending	
-Tests/Widget/EditorTest.php	EditorTest::testPageScrollUp	pending	
-Tests/Widget/EditorTest.php	EditorTest::testPasteContentContainingMarkerLikeText	pending	
-Tests/Widget/EditorTest.php	EditorTest::testPasteDecodesCtrlLetterKeys	pending	
-Tests/Widget/EditorTest.php	EditorTest::testPasteMarkerCollisionWithUserText	pending	
-Tests/Widget/EditorTest.php	EditorTest::testPasteMarkerIsEditedAsAWhole	pending	
-Tests/Widget/EditorTest.php	EditorTest::testPasteMarkerUniqueness	pending	
-Tests/Widget/EditorTest.php	EditorTest::testPasteNormalizesLineEndings	pending	
-Tests/Widget/EditorTest.php	EditorTest::testRedoDoesNothingWhenStackIsEmpty	pending	
-Tests/Widget/EditorTest.php	EditorTest::testRedoRestoresUndoneState	pending	
-Tests/Widget/EditorTest.php	EditorTest::testRedoStackClearedOnNewEdit	pending	
-Tests/Widget/EditorTest.php	EditorTest::testRenderEmpty	pending	
-Tests/Widget/EditorTest.php	EditorTest::testRenderResolvesElementStylesOncePerPass	pending	
-Tests/Widget/EditorTest.php	EditorTest::testRenderWithWrappingLinesRespectsDisplayRowBudget	pending	
-Tests/Widget/EditorTest.php	EditorTest::testRenderWithinWidth	pending	
-Tests/Widget/EditorTest.php	EditorTest::testScrollWithWrappingLinesKeepsCursorVisible	pending	
-Tests/Widget/EditorTest.php	EditorTest::testSetTextClearsPasteMarkers	pending	
-Tests/Widget/EditorTest.php	EditorTest::testSetTextClearsUndoRedoStacks	pending	
-Tests/Widget/EditorTest.php	EditorTest::testSetTextNormalizesLineEndings	pending	
-Tests/Widget/EditorTest.php	EditorTest::testSmallPasteDoesNotCreateMarker	pending	
-Tests/Widget/EditorTest.php	EditorTest::testSpaceAtEndOfFullWidthLineDoesNotExceedWidth	pending	
-Tests/Widget/EditorTest.php	EditorTest::testTextThatLooksLikeAPasteMarkerIsEditedByCharacter	pending	
-Tests/Widget/EditorTest.php	EditorTest::testTypeCharacter	pending	
-Tests/Widget/EditorTest.php	EditorTest::testTypeKeysInTheXtermFormat	pending	
-Tests/Widget/EditorTest.php	EditorTest::testTypeKittyKeypadKeys	pending	
-Tests/Widget/EditorTest.php	EditorTest::testTypingAfterSetTextWithCarriageReturn	pending	
-Tests/Widget/EditorTest.php	EditorTest::testTypingEmojiDirectly	pending	
-Tests/Widget/EditorTest.php	EditorTest::testTypingInMiddleOfLine	pending	
-Tests/Widget/EditorTest.php	EditorTest::testTypingMovesCursor	pending	
-Tests/Widget/EditorTest.php	EditorTest::testTypingWithEmojiThenRegularText	pending	
-Tests/Widget/EditorTest.php	EditorTest::testUndoRedoWithNewLine	pending	
-Tests/Widget/EditorTest.php	EditorTest::testUndoRestoresPreviousState	pending	
-Tests/Widget/EditorTest.php	EditorTest::testUpAndDownMoveThroughTheRowsOfAWrappedLine	pending	
-Tests/Widget/EditorTest.php	EditorTest::testUtf8BackwardDeletion	pending	
-Tests/Widget/EditorTest.php	EditorTest::testUtf8CursorLeftMovement	pending	
-Tests/Widget/EditorTest.php	EditorTest::testUtf8CursorRightMovement	pending	
-Tests/Widget/EditorTest.php	EditorTest::testUtf8ForwardDeletion	pending	
-Tests/Widget/EditorTest.php	EditorTest::testUtf8MultilineWithMultibyte	pending	
-Tests/Widget/EditorTest.php	EditorTest::testUtf8MultipleBackspaces	pending	
-Tests/Widget/EditorTest.php	EditorTest::testUtf8Operations	pending	
-Tests/Widget/EditorTest.php	EditorTest::testUtf8TypeMultibyte	pending	
+Tests/Widget/Editor/EditorDocumentTest.php	EditorDocumentTest::testCursorMoveEndsTheCurrentKill	ported	crates/tui/tests/widget/editor/editor_document_test.rs::testCursorMoveEndsTheCurrentKill
+Tests/Widget/Editor/EditorDocumentTest.php	EditorDocumentTest::testCursorMoveEndsTheCurrentYank	ported	crates/tui/tests/widget/editor/editor_document_test.rs::testCursorMoveEndsTheCurrentYank
+Tests/Widget/Editor/EditorDocumentTest.php	EditorDocumentTest::testDeleteCharBackward	ported	crates/tui/tests/widget/editor/editor_document_test.rs::testDeleteCharBackward
+Tests/Widget/Editor/EditorDocumentTest.php	EditorDocumentTest::testDeleteCharBackwardAtStartOfDocument	ported	crates/tui/tests/widget/editor/editor_document_test.rs::testDeleteCharBackwardAtStartOfDocument
+Tests/Widget/Editor/EditorDocumentTest.php	EditorDocumentTest::testDeleteCharBackwardAtStartOfLine	ported	crates/tui/tests/widget/editor/editor_document_test.rs::testDeleteCharBackwardAtStartOfLine
+Tests/Widget/Editor/EditorDocumentTest.php	EditorDocumentTest::testDeleteCharForward	ported	crates/tui/tests/widget/editor/editor_document_test.rs::testDeleteCharForward
+Tests/Widget/Editor/EditorDocumentTest.php	EditorDocumentTest::testDeleteCharForwardAtEndOfDocument	ported	crates/tui/tests/widget/editor/editor_document_test.rs::testDeleteCharForwardAtEndOfDocument
+Tests/Widget/Editor/EditorDocumentTest.php	EditorDocumentTest::testDeleteCharForwardMergesLines	ported	crates/tui/tests/widget/editor/editor_document_test.rs::testDeleteCharForwardMergesLines
+Tests/Widget/Editor/EditorDocumentTest.php	EditorDocumentTest::testDeleteLine	ported	crates/tui/tests/widget/editor/editor_document_test.rs::testDeleteLine
+Tests/Widget/Editor/EditorDocumentTest.php	EditorDocumentTest::testDeleteLineSingleEmptyLine	ported	crates/tui/tests/widget/editor/editor_document_test.rs::testDeleteLineSingleEmptyLine
+Tests/Widget/Editor/EditorDocumentTest.php	EditorDocumentTest::testDeleteToLineEnd	ported	crates/tui/tests/widget/editor/editor_document_test.rs::testDeleteToLineEnd
+Tests/Widget/Editor/EditorDocumentTest.php	EditorDocumentTest::testDeleteToLineEndAtEnd	ported	crates/tui/tests/widget/editor/editor_document_test.rs::testDeleteToLineEndAtEnd
+Tests/Widget/Editor/EditorDocumentTest.php	EditorDocumentTest::testDeleteToLineStart	ported	crates/tui/tests/widget/editor/editor_document_test.rs::testDeleteToLineStart
+Tests/Widget/Editor/EditorDocumentTest.php	EditorDocumentTest::testDeleteToLineStartAtStart	ported	crates/tui/tests/widget/editor/editor_document_test.rs::testDeleteToLineStartAtStart
+Tests/Widget/Editor/EditorDocumentTest.php	EditorDocumentTest::testDeleteWordBackward	ported	crates/tui/tests/widget/editor/editor_document_test.rs::testDeleteWordBackward
+Tests/Widget/Editor/EditorDocumentTest.php	EditorDocumentTest::testDeleteWordForward	ported	crates/tui/tests/widget/editor/editor_document_test.rs::testDeleteWordForward
+Tests/Widget/Editor/EditorDocumentTest.php	EditorDocumentTest::testDeletingALineLandsTheCursorOnACharacterBoundary	ported	crates/tui/tests/widget/editor/editor_document_test.rs::testDeletingALineLandsTheCursorOnACharacterBoundary
+Tests/Widget/Editor/EditorDocumentTest.php	EditorDocumentTest::testInsertNewLine	ported	crates/tui/tests/widget/editor/editor_document_test.rs::testInsertNewLine
+Tests/Widget/Editor/EditorDocumentTest.php	EditorDocumentTest::testInsertNewLineSplitsAtCursor	ported	crates/tui/tests/widget/editor/editor_document_test.rs::testInsertNewLineSplitsAtCursor
+Tests/Widget/Editor/EditorDocumentTest.php	EditorDocumentTest::testInsertText	ported	crates/tui/tests/widget/editor/editor_document_test.rs::testInsertText
+Tests/Widget/Editor/EditorDocumentTest.php	EditorDocumentTest::testInsertTextMultiline	ported	crates/tui/tests/widget/editor/editor_document_test.rs::testInsertTextMultiline
+Tests/Widget/Editor/EditorDocumentTest.php	EditorDocumentTest::testJumpToChar	ported	crates/tui/tests/widget/editor/editor_document_test.rs::testJumpToChar
+Tests/Widget/Editor/EditorDocumentTest.php	EditorDocumentTest::testKilledPasteMarkerIsYankedAsThePastedContentAfterSetText	ported	crates/tui/tests/widget/editor/editor_document_test.rs::testKilledPasteMarkerIsYankedAsThePastedContentAfterSetText
+Tests/Widget/Editor/EditorDocumentTest.php	EditorDocumentTest::testKilledPasteMarkerIsYankedAsThePastedContentInADocumentThatSharesTheKillRing	ported	crates/tui/tests/widget/editor/editor_document_test.rs::testKilledPasteMarkerIsYankedAsThePastedContentInADocumentThatSharesTheKillRing
+Tests/Widget/Editor/EditorDocumentTest.php	EditorDocumentTest::testKilledTextAroundAPasteMarkerIsYankedWithThePastedContent	ported	crates/tui/tests/widget/editor/editor_document_test.rs::testKilledTextAroundAPasteMarkerIsYankedWithThePastedContent
+Tests/Widget/Editor/EditorDocumentTest.php	EditorDocumentTest::testLargePasteCreatesMarker	ported	crates/tui/tests/widget/editor/editor_document_test.rs::testLargePasteCreatesMarker
+Tests/Widget/Editor/EditorDocumentTest.php	EditorDocumentTest::testMoveCursorByRows	ported	crates/tui/tests/widget/editor/editor_document_test.rs::testMoveCursorByRows
+Tests/Widget/Editor/EditorDocumentTest.php	EditorDocumentTest::testMoveCursorByRowsGoesOverAWrappedPasteMarker	ported	crates/tui/tests/widget/editor/editor_document_test.rs::testMoveCursorByRowsGoesOverAWrappedPasteMarker
+Tests/Widget/Editor/EditorDocumentTest.php	EditorDocumentTest::testMoveCursorLeftCrossesLineBoundary	ported	crates/tui/tests/widget/editor/editor_document_test.rs::testMoveCursorLeftCrossesLineBoundary
+Tests/Widget/Editor/EditorDocumentTest.php	EditorDocumentTest::testMoveCursorLeftRight	ported	crates/tui/tests/widget/editor/editor_document_test.rs::testMoveCursorLeftRight
+Tests/Widget/Editor/EditorDocumentTest.php	EditorDocumentTest::testMoveCursorRightCrossesLineBoundary	ported	crates/tui/tests/widget/editor/editor_document_test.rs::testMoveCursorRightCrossesLineBoundary
+Tests/Widget/Editor/EditorDocumentTest.php	EditorDocumentTest::testMoveCursorUpDown	ported	crates/tui/tests/widget/editor/editor_document_test.rs::testMoveCursorUpDown
+Tests/Widget/Editor/EditorDocumentTest.php	EditorDocumentTest::testMoveToLineStartEnd	ported	crates/tui/tests/widget/editor/editor_document_test.rs::testMoveToLineStartEnd
+Tests/Widget/Editor/EditorDocumentTest.php	EditorDocumentTest::testMoveWordBackwards	ported	crates/tui/tests/widget/editor/editor_document_test.rs::testMoveWordBackwards
+Tests/Widget/Editor/EditorDocumentTest.php	EditorDocumentTest::testMoveWordForwards	ported	crates/tui/tests/widget/editor/editor_document_test.rs::testMoveWordForwards
+Tests/Widget/Editor/EditorDocumentTest.php	EditorDocumentTest::testMovingDownOntoAShorterLineOfWideCharactersKeepsTheDocumentValid	ported	crates/tui/tests/widget/editor/editor_document_test.rs::testMovingDownOntoAShorterLineOfWideCharactersKeepsTheDocumentValid
+Tests/Widget/Editor/EditorDocumentTest.php	EditorDocumentTest::testMovingUpOntoALineOfWideCharactersKeepsTheDocumentValid	ported	crates/tui/tests/widget/editor/editor_document_test.rs::testMovingUpOntoALineOfWideCharactersKeepsTheDocumentValid
+Tests/Widget/Editor/EditorDocumentTest.php	EditorDocumentTest::testMultiLinePasteIsASingleUndoStep	ported	crates/tui/tests/widget/editor/editor_document_test.rs::testMultiLinePasteIsASingleUndoStep
+Tests/Widget/Editor/EditorDocumentTest.php	EditorDocumentTest::testMultiLinePasteIsRedoneInOneStep	ported	crates/tui/tests/widget/editor/editor_document_test.rs::testMultiLinePasteIsRedoneInOneStep
+Tests/Widget/Editor/EditorDocumentTest.php	EditorDocumentTest::testNewEditClearsRedoStack	ported	crates/tui/tests/widget/editor/editor_document_test.rs::testNewEditClearsRedoStack
+Tests/Widget/Editor/EditorDocumentTest.php	EditorDocumentTest::testPasteInTheMiddleOfALine	ported	crates/tui/tests/widget/editor/editor_document_test.rs::testPasteInTheMiddleOfALine
+Tests/Widget/Editor/EditorDocumentTest.php	EditorDocumentTest::testPasteStripsControlBytesToPreventTerminalInjection	ported	crates/tui/tests/widget/editor/editor_document_test.rs::testPasteStripsControlBytesToPreventTerminalInjection
+Tests/Widget/Editor/EditorDocumentTest.php	EditorDocumentTest::testPasteStripsUtf8EncodedC1Controls	ported	crates/tui/tests/widget/editor/editor_document_test.rs::testPasteStripsUtf8EncodedC1Controls
+Tests/Widget/Editor/EditorDocumentTest.php	EditorDocumentTest::testSetCursorColLandsOnACharacterBoundary	ported	crates/tui/tests/widget/editor/editor_document_test.rs::testSetCursorColLandsOnACharacterBoundary
+Tests/Widget/Editor/EditorDocumentTest.php	EditorDocumentTest::testSetTextClearsPasteMarkers	ported	crates/tui/tests/widget/editor/editor_document_test.rs::testSetTextClearsPasteMarkers
+Tests/Widget/Editor/EditorDocumentTest.php	EditorDocumentTest::testSetTextClearsUndoRedoStacks	ported	crates/tui/tests/widget/editor/editor_document_test.rs::testSetTextClearsUndoRedoStacks
+Tests/Widget/Editor/EditorDocumentTest.php	EditorDocumentTest::testSetTextEndsTheCurrentKill	ported	crates/tui/tests/widget/editor/editor_document_test.rs::testSetTextEndsTheCurrentKill
+Tests/Widget/Editor/EditorDocumentTest.php	EditorDocumentTest::testSetTextEndsTheCurrentYank	ported	crates/tui/tests/widget/editor/editor_document_test.rs::testSetTextEndsTheCurrentYank
+Tests/Widget/Editor/EditorDocumentTest.php	EditorDocumentTest::testSetTextNormalizesLineEndings	ported	crates/tui/tests/widget/editor/editor_document_test.rs::testSetTextNormalizesLineEndings
+Tests/Widget/Editor/EditorDocumentTest.php	EditorDocumentTest::testSetTextResetsCursorPosition	ported	crates/tui/tests/widget/editor/editor_document_test.rs::testSetTextResetsCursorPosition
+Tests/Widget/Editor/EditorDocumentTest.php	EditorDocumentTest::testSetTextReturnsWhetherStateChanged	ported	crates/tui/tests/widget/editor/editor_document_test.rs::testSetTextReturnsWhetherStateChanged
+Tests/Widget/Editor/EditorDocumentTest.php	EditorDocumentTest::testSmallPasteDoesNotCreateMarker	ported	crates/tui/tests/widget/editor/editor_document_test.rs::testSmallPasteDoesNotCreateMarker
+Tests/Widget/Editor/EditorDocumentTest.php	EditorDocumentTest::testUndoOfAKilledPasteMarkerRestoresTheMarker	ported	crates/tui/tests/widget/editor/editor_document_test.rs::testUndoOfAKilledPasteMarkerRestoresTheMarker
+Tests/Widget/Editor/EditorDocumentTest.php	EditorDocumentTest::testUndoOnEmptyStack	ported	crates/tui/tests/widget/editor/editor_document_test.rs::testUndoOnEmptyStack
+Tests/Widget/Editor/EditorDocumentTest.php	EditorDocumentTest::testUndoRedo	ported	crates/tui/tests/widget/editor/editor_document_test.rs::testUndoRedo
+Tests/Widget/Editor/EditorDocumentTest.php	EditorDocumentTest::testUndoStackIsBoundedByMemoryBudget	ported	crates/tui/tests/widget/editor/editor_document_test.rs::testUndoStackIsBoundedByMemoryBudget
+Tests/Widget/Editor/EditorDocumentTest.php	EditorDocumentTest::testUtf8BackwardDeletion	ported	crates/tui/tests/widget/editor/editor_document_test.rs::testUtf8BackwardDeletion
+Tests/Widget/Editor/EditorDocumentTest.php	EditorDocumentTest::testYankAndYankPop	ported	crates/tui/tests/widget/editor/editor_document_test.rs::testYankAndYankPop
+Tests/Widget/Editor/EditorDocumentTest.php	EditorDocumentTest::testYankPopOfAKilledPasteMarkerInsertsThePastedContent	ported	crates/tui/tests/widget/editor/editor_document_test.rs::testYankPopOfAKilledPasteMarkerInsertsThePastedContent
+Tests/Widget/Editor/EditorDocumentTest.php	EditorDocumentTest::testYankPopWithNoYank	ported	crates/tui/tests/widget/editor/editor_document_test.rs::testYankPopWithNoYank
+Tests/Widget/Editor/EditorDocumentTest.php	EditorDocumentTest::testYankWithEmptyKillRing	ported	crates/tui/tests/widget/editor/editor_document_test.rs::testYankWithEmptyKillRing
+Tests/Widget/Editor/EditorRendererTest.php	EditorRendererTest::testACharacterWiderThanTheBoxDoesNotOverflowTheLine	ported	crates/tui/tests/widget/editor/editor_renderer_test.rs::testACharacterWiderThanTheBoxDoesNotOverflowTheLine
+Tests/Widget/Editor/EditorRendererTest.php	EditorRendererTest::testAWrappedLineDoesNotRenderMoreRowsThanTheEditorHas	ported	crates/tui/tests/widget/editor/editor_renderer_test.rs::testAWrappedLineDoesNotRenderMoreRowsThanTheEditorHas
+Tests/Widget/Editor/EditorRendererTest.php	EditorRendererTest::testCursorAtTheEndOfAFullLineSitsOnItsLastCharacterThatTakesAColumn	ported	crates/tui/tests/widget/editor/editor_renderer_test.rs::testCursorAtTheEndOfAFullLineSitsOnItsLastCharacterThatTakesAColumn
+Tests/Widget/Editor/EditorRendererTest.php	EditorRendererTest::testRenderCursorAtEndProducesValidUtf8	ported	crates/tui/tests/widget/editor/editor_renderer_test.rs::testRenderCursorAtEndProducesValidUtf8
+Tests/Widget/Editor/EditorRendererTest.php	EditorRendererTest::testRenderEmojiProducesValidUtf8	ported	crates/tui/tests/widget/editor/editor_renderer_test.rs::testRenderEmojiProducesValidUtf8
+Tests/Widget/Editor/EditorRendererTest.php	EditorRendererTest::testRenderEmptyDocument	ported	crates/tui/tests/widget/editor/editor_renderer_test.rs::testRenderEmptyDocument
+Tests/Widget/Editor/EditorRendererTest.php	EditorRendererTest::testRenderLinesDoNotExceedWidth	ported	crates/tui/tests/widget/editor/editor_renderer_test.rs::testRenderLinesDoNotExceedWidth
+Tests/Widget/Editor/EditorRendererTest.php	EditorRendererTest::testRenderMultipleLines	ported	crates/tui/tests/widget/editor/editor_renderer_test.rs::testRenderMultipleLines
+Tests/Widget/Editor/EditorRendererTest.php	EditorRendererTest::testRenderPadsInFillMode	ported	crates/tui/tests/widget/editor/editor_renderer_test.rs::testRenderPadsInFillMode
+Tests/Widget/Editor/EditorRendererTest.php	EditorRendererTest::testRenderScrollIndicatorAbove	ported	crates/tui/tests/widget/editor/editor_renderer_test.rs::testRenderScrollIndicatorAbove
+Tests/Widget/Editor/EditorRendererTest.php	EditorRendererTest::testRenderScrollIndicatorBelow	ported	crates/tui/tests/widget/editor/editor_renderer_test.rs::testRenderScrollIndicatorBelow
+Tests/Widget/Editor/EditorRendererTest.php	EditorRendererTest::testRenderWrappedLineDoesNotExceedWidth	ported	crates/tui/tests/widget/editor/editor_renderer_test.rs::testRenderWrappedLineDoesNotExceedWidth
+Tests/Widget/Editor/EditorRendererTest.php	EditorRendererTest::testTheCursorStaysOnScreenWhenItsLineIsCutDown	ported	crates/tui/tests/widget/editor/editor_renderer_test.rs::testTheCursorStaysOnScreenWhenItsLineIsCutDown
+Tests/Widget/Editor/EditorRendererTest.php	EditorRendererTest::testTheScrollIndicatorIsCutToTheWidth	ported	crates/tui/tests/widget/editor/editor_renderer_test.rs::testTheScrollIndicatorIsCutToTheWidth
+Tests/Widget/Editor/EditorRendererTest.php	EditorRendererTest::testTheScrollIndicatorStillFillsTheFrameWhenItFits	ported	crates/tui/tests/widget/editor/editor_renderer_test.rs::testTheScrollIndicatorStillFillsTheFrameWhenItFits
+Tests/Widget/Editor/EditorViewportTest.php	EditorViewportTest::testComputeViewportExpandedMode	ported	crates/tui/tests/widget/editor/editor_viewport_test.rs::testComputeViewportExpandedMode
+Tests/Widget/Editor/EditorViewportTest.php	EditorViewportTest::testComputeViewportKeepsCursorVisible	ported	crates/tui/tests/widget/editor/editor_viewport_test.rs::testComputeViewportKeepsCursorVisible
+Tests/Widget/Editor/EditorViewportTest.php	EditorViewportTest::testComputeViewportReportsLinesAboveAndBelow	ported	crates/tui/tests/widget/editor/editor_viewport_test.rs::testComputeViewportReportsLinesAboveAndBelow
+Tests/Widget/Editor/EditorViewportTest.php	EditorViewportTest::testComputeViewportScrollsUpWhenCursorAbove	ported	crates/tui/tests/widget/editor/editor_viewport_test.rs::testComputeViewportScrollsUpWhenCursorAbove
+Tests/Widget/Editor/EditorViewportTest.php	EditorViewportTest::testReset	ported	crates/tui/tests/widget/editor/editor_viewport_test.rs::testReset
+Tests/Widget/Editor/EditorViewportTest.php	EditorViewportTest::testTheMinimumLinesAreShownPastTheContentAsFarAsThereIsRoom	ported	crates/tui/tests/widget/editor/editor_viewport_test.rs::testTheMinimumLinesAreShownPastTheContentAsFarAsThereIsRoom
+Tests/Widget/EditorTest.php	EditorTest::testBackspace	ported	crates/tui/tests/widget/editor_test.rs::testBackspace
+Tests/Widget/EditorTest.php	EditorTest::testBackspaceWithEmojiThenRender	ported	crates/tui/tests/widget/editor_test.rs::testBackspaceWithEmojiThenRender
+Tests/Widget/EditorTest.php	EditorTest::testCtrlJInsertsANewLine	ported	crates/tui/tests/widget/editor_test.rs::testCtrlJInsertsANewLine
+Tests/Widget/EditorTest.php	EditorTest::testCursorAfterEmoji	ported	crates/tui/tests/widget/editor_test.rs::testCursorAfterEmoji
+Tests/Widget/EditorTest.php	EditorTest::testCursorAtEndOfFullWidthLine	ported	crates/tui/tests/widget/editor_test.rs::testCursorAtEndOfFullWidthLine
+Tests/Widget/EditorTest.php	EditorTest::testCursorBoundaryBehavior	ported	crates/tui/tests/widget/editor_test.rs::testCursorBoundaryBehavior
+Tests/Widget/EditorTest.php	EditorTest::testCursorMovement	ported	crates/tui/tests/widget/editor_test.rs::testCursorMovement
+Tests/Widget/EditorTest.php	EditorTest::testCursorPositionAfterTypingSpace	ported	crates/tui/tests/widget/editor_test.rs::testCursorPositionAfterTypingSpace
+Tests/Widget/EditorTest.php	EditorTest::testCursorRenderingWithUtf8	ported	crates/tui/tests/widget/editor_test.rs::testCursorRenderingWithUtf8
+Tests/Widget/EditorTest.php	EditorTest::testDeleteLine	ported	crates/tui/tests/widget/editor_test.rs::testDeleteLine
+Tests/Widget/EditorTest.php	EditorTest::testDeleteLineLastLine	ported	crates/tui/tests/widget/editor_test.rs::testDeleteLineLastLine
+Tests/Widget/EditorTest.php	EditorTest::testDeleteLineSingleLine	ported	crates/tui/tests/widget/editor_test.rs::testDeleteLineSingleLine
+Tests/Widget/EditorTest.php	EditorTest::testDeleteToEnd	ported	crates/tui/tests/widget/editor_test.rs::testDeleteToEnd
+Tests/Widget/EditorTest.php	EditorTest::testDeleteWordBackward	ported	crates/tui/tests/widget/editor_test.rs::testDeleteWordBackward
+Tests/Widget/EditorTest.php	EditorTest::testDeletingOneOfTwoAdjacentPasteMarkersKeepsTheOther	ported	crates/tui/tests/widget/editor_test.rs::testDeletingOneOfTwoAdjacentPasteMarkersKeepsTheOther
+Tests/Widget/EditorTest.php	EditorTest::testEmptyInputChunkWhileWaitingForAJumpTarget	ported	crates/tui/tests/widget/editor_test.rs::testEmptyInputChunkWhileWaitingForAJumpTarget
+Tests/Widget/EditorTest.php	EditorTest::testEnterCreatesNewLine	ported	crates/tui/tests/widget/editor_test.rs::testEnterCreatesNewLine
+Tests/Widget/EditorTest.php	EditorTest::testExpandVerticallyTakesTheNamedArgumentOfItsInterface	ported	crates/tui/tests/widget/editor_test.rs::testExpandVerticallyTakesTheNamedArgumentOfItsInterface
+Tests/Widget/EditorTest.php	EditorTest::testFocusable	ported	crates/tui/tests/widget/editor_test.rs::testFocusable
+Tests/Widget/EditorTest.php	EditorTest::testJumpToCharacter	ported	crates/tui/tests/widget/editor_test.rs::testJumpToCharacter
+Tests/Widget/EditorTest.php	EditorTest::testKeybinding	ported	crates/tui/tests/widget/editor_test.rs::testKeybinding
+Tests/Widget/EditorTest.php	EditorTest::testLargePasteCreatesMarkerAndGetTextReturnsFullContent	ported	crates/tui/tests/widget/editor_test.rs::testLargePasteCreatesMarkerAndGetTextReturnsFullContent
+Tests/Widget/EditorTest.php	EditorTest::testLargePasteNormalizesLineEndings	ported	crates/tui/tests/widget/editor_test.rs::testLargePasteNormalizesLineEndings
+Tests/Widget/EditorTest.php	EditorTest::testLongLineWrapping	ported	crates/tui/tests/widget/editor_test.rs::testLongLineWrapping
+Tests/Widget/EditorTest.php	EditorTest::testLongLineWrappingWithCursorAtEnd	ported	crates/tui/tests/widget/editor_test.rs::testLongLineWrappingWithCursorAtEnd
+Tests/Widget/EditorTest.php	EditorTest::testMinVisibleLinesCountWrappedRows	ported	crates/tui/tests/widget/editor_test.rs::testMinVisibleLinesCountWrappedRows
+Tests/Widget/EditorTest.php	EditorTest::testMinVisibleLinesShowsEmptyRows	ported	crates/tui/tests/widget/editor_test.rs::testMinVisibleLinesShowsEmptyRows
+Tests/Widget/EditorTest.php	EditorTest::testMultipleLargePastesExpandCorrectly	ported	crates/tui/tests/widget/editor_test.rs::testMultipleLargePastesExpandCorrectly
+Tests/Widget/EditorTest.php	EditorTest::testMultipleUndoAndRedo	ported	crates/tui/tests/widget/editor_test.rs::testMultipleUndoAndRedo
+Tests/Widget/EditorTest.php	EditorTest::testOnChangeCallback	ported	crates/tui/tests/widget/editor_test.rs::testOnChangeCallback
+Tests/Widget/EditorTest.php	EditorTest::testPageDownShowsEveryWrappedLine	ported	crates/tui/tests/widget/editor_test.rs::testPageDownShowsEveryWrappedLine
+Tests/Widget/EditorTest.php	EditorTest::testPageScrollDown	ported	crates/tui/tests/widget/editor_test.rs::testPageScrollDown
+Tests/Widget/EditorTest.php	EditorTest::testPageScrollFallsBackBeforeFirstRender	ported	crates/tui/tests/widget/editor_test.rs::testPageScrollFallsBackBeforeFirstRender
+Tests/Widget/EditorTest.php	EditorTest::testPageScrollRespectsMaxVisibleLines	ported	crates/tui/tests/widget/editor_test.rs::testPageScrollRespectsMaxVisibleLines
+Tests/Widget/EditorTest.php	EditorTest::testPageScrollRespectsVerticallyExpandedMode	ported	crates/tui/tests/widget/editor_test.rs::testPageScrollRespectsVerticallyExpandedMode
+Tests/Widget/EditorTest.php	EditorTest::testPageScrollUp	ported	crates/tui/tests/widget/editor_test.rs::testPageScrollUp
+Tests/Widget/EditorTest.php	EditorTest::testPasteContentContainingMarkerLikeText	ported	crates/tui/tests/widget/editor_test.rs::testPasteContentContainingMarkerLikeText
+Tests/Widget/EditorTest.php	EditorTest::testPasteDecodesCtrlLetterKeys	ported	crates/tui/tests/widget/editor_test.rs::testPasteDecodesCtrlLetterKeys
+Tests/Widget/EditorTest.php	EditorTest::testPasteMarkerCollisionWithUserText	ported	crates/tui/tests/widget/editor_test.rs::testPasteMarkerCollisionWithUserText
+Tests/Widget/EditorTest.php	EditorTest::testPasteMarkerIsEditedAsAWhole	ported	crates/tui/tests/widget/editor_test.rs::testPasteMarkerIsEditedAsAWhole
+Tests/Widget/EditorTest.php	EditorTest::testPasteMarkerUniqueness	ported	crates/tui/tests/widget/editor_test.rs::testPasteMarkerUniqueness
+Tests/Widget/EditorTest.php	EditorTest::testPasteNormalizesLineEndings	ported	crates/tui/tests/widget/editor_test.rs::testPasteNormalizesLineEndings
+Tests/Widget/EditorTest.php	EditorTest::testRedoDoesNothingWhenStackIsEmpty	ported	crates/tui/tests/widget/editor_test.rs::testRedoDoesNothingWhenStackIsEmpty
+Tests/Widget/EditorTest.php	EditorTest::testRedoRestoresUndoneState	ported	crates/tui/tests/widget/editor_test.rs::testRedoRestoresUndoneState
+Tests/Widget/EditorTest.php	EditorTest::testRedoStackClearedOnNewEdit	ported	crates/tui/tests/widget/editor_test.rs::testRedoStackClearedOnNewEdit
+Tests/Widget/EditorTest.php	EditorTest::testRenderEmpty	ported	crates/tui/tests/widget/editor_test.rs::testRenderEmpty
+Tests/Widget/EditorTest.php	EditorTest::testRenderResolvesElementStylesOncePerPass	ported	crates/tui/tests/widget/editor_test.rs::testRenderResolvesElementStylesOncePerPass
+Tests/Widget/EditorTest.php	EditorTest::testRenderWithWrappingLinesRespectsDisplayRowBudget	ported	crates/tui/tests/widget/editor_test.rs::testRenderWithWrappingLinesRespectsDisplayRowBudget
+Tests/Widget/EditorTest.php	EditorTest::testRenderWithinWidth	ported	crates/tui/tests/widget/editor_test.rs::testRenderWithinWidth
+Tests/Widget/EditorTest.php	EditorTest::testScrollWithWrappingLinesKeepsCursorVisible	ported	crates/tui/tests/widget/editor_test.rs::testScrollWithWrappingLinesKeepsCursorVisible
+Tests/Widget/EditorTest.php	EditorTest::testSetTextClearsPasteMarkers	ported	crates/tui/tests/widget/editor_test.rs::testSetTextClearsPasteMarkers
+Tests/Widget/EditorTest.php	EditorTest::testSetTextClearsUndoRedoStacks	ported	crates/tui/tests/widget/editor_test.rs::testSetTextClearsUndoRedoStacks
+Tests/Widget/EditorTest.php	EditorTest::testSetTextNormalizesLineEndings	ported	crates/tui/tests/widget/editor_test.rs::testSetTextNormalizesLineEndings
+Tests/Widget/EditorTest.php	EditorTest::testSmallPasteDoesNotCreateMarker	ported	crates/tui/tests/widget/editor_test.rs::testSmallPasteDoesNotCreateMarker
+Tests/Widget/EditorTest.php	EditorTest::testSpaceAtEndOfFullWidthLineDoesNotExceedWidth	ported	crates/tui/tests/widget/editor_test.rs::testSpaceAtEndOfFullWidthLineDoesNotExceedWidth
+Tests/Widget/EditorTest.php	EditorTest::testTextThatLooksLikeAPasteMarkerIsEditedByCharacter	ported	crates/tui/tests/widget/editor_test.rs::testTextThatLooksLikeAPasteMarkerIsEditedByCharacter
+Tests/Widget/EditorTest.php	EditorTest::testTypeCharacter	ported	crates/tui/tests/widget/editor_test.rs::testTypeCharacter
+Tests/Widget/EditorTest.php	EditorTest::testTypeKeysInTheXtermFormat	ported	crates/tui/tests/widget/editor_test.rs::testTypeKeysInTheXtermFormat
+Tests/Widget/EditorTest.php	EditorTest::testTypeKittyKeypadKeys	ported	crates/tui/tests/widget/editor_test.rs::testTypeKittyKeypadKeys
+Tests/Widget/EditorTest.php	EditorTest::testTypingAfterSetTextWithCarriageReturn	ported	crates/tui/tests/widget/editor_test.rs::testTypingAfterSetTextWithCarriageReturn
+Tests/Widget/EditorTest.php	EditorTest::testTypingEmojiDirectly	ported	crates/tui/tests/widget/editor_test.rs::testTypingEmojiDirectly
+Tests/Widget/EditorTest.php	EditorTest::testTypingInMiddleOfLine	ported	crates/tui/tests/widget/editor_test.rs::testTypingInMiddleOfLine
+Tests/Widget/EditorTest.php	EditorTest::testTypingMovesCursor	ported	crates/tui/tests/widget/editor_test.rs::testTypingMovesCursor
+Tests/Widget/EditorTest.php	EditorTest::testTypingWithEmojiThenRegularText	ported	crates/tui/tests/widget/editor_test.rs::testTypingWithEmojiThenRegularText
+Tests/Widget/EditorTest.php	EditorTest::testUndoRedoWithNewLine	ported	crates/tui/tests/widget/editor_test.rs::testUndoRedoWithNewLine
+Tests/Widget/EditorTest.php	EditorTest::testUndoRestoresPreviousState	ported	crates/tui/tests/widget/editor_test.rs::testUndoRestoresPreviousState
+Tests/Widget/EditorTest.php	EditorTest::testUpAndDownMoveThroughTheRowsOfAWrappedLine	ported	crates/tui/tests/widget/editor_test.rs::testUpAndDownMoveThroughTheRowsOfAWrappedLine
+Tests/Widget/EditorTest.php	EditorTest::testUtf8BackwardDeletion	ported	crates/tui/tests/widget/editor_test.rs::testUtf8BackwardDeletion
+Tests/Widget/EditorTest.php	EditorTest::testUtf8CursorLeftMovement	ported	crates/tui/tests/widget/editor_test.rs::testUtf8CursorLeftMovement
+Tests/Widget/EditorTest.php	EditorTest::testUtf8CursorRightMovement	ported	crates/tui/tests/widget/editor_test.rs::testUtf8CursorRightMovement
+Tests/Widget/EditorTest.php	EditorTest::testUtf8ForwardDeletion	ported	crates/tui/tests/widget/editor_test.rs::testUtf8ForwardDeletion
+Tests/Widget/EditorTest.php	EditorTest::testUtf8MultilineWithMultibyte	ported	crates/tui/tests/widget/editor_test.rs::testUtf8MultilineWithMultibyte
+Tests/Widget/EditorTest.php	EditorTest::testUtf8MultipleBackspaces	ported	crates/tui/tests/widget/editor_test.rs::testUtf8MultipleBackspaces
+Tests/Widget/EditorTest.php	EditorTest::testUtf8Operations	ported	crates/tui/tests/widget/editor_test.rs::testUtf8Operations
+Tests/Widget/EditorTest.php	EditorTest::testUtf8TypeMultibyte	ported	crates/tui/tests/widget/editor_test.rs::testUtf8TypeMultibyte
 Tests/Widget/Figlet/FigletFontTest.php	FigletFontTest::testDeutschCharactersFollowAsciiCharacters	ported	crates/tui/tests/widget/figlet/figlet_font_test.rs::testDeutschCharactersFollowAsciiCharacters
 Tests/Widget/Figlet/FigletFontTest.php	FigletFontTest::testGetCharacterForUnknownCodepoint	ported	crates/tui/tests/widget/figlet/figlet_font_test.rs::testGetCharacterForUnknownCodepoint
 Tests/Widget/Figlet/FigletFontTest.php	FigletFontTest::testGetCharacterReturnsCorrectHeight	ported	crates/tui/tests/widget/figlet/figlet_font_test.rs::testGetCharacterReturnsCorrectHeight
