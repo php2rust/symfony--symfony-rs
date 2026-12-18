@@ -2,7 +2,7 @@
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
-//! Upstream: symfony/form FormTypeInterface.php
+//! Upstream: symfony/form FormTypeInterface.php AbstractType.php ButtonTypeInterface.php SubmitButtonTypeInterface.php
 
 use std::any::Any;
 use std::sync::Arc;

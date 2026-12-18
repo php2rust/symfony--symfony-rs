@@ -9,7 +9,7 @@
 //! PHP makes a ghost, this makes such a proxy of the class itself, and
 //! the real instantiator takes no ghost to fill.
 //!
-//! Upstream: symfony/dependency-injection LazyProxy/Instantiator/LazyServiceInstantiator.php
+//! Upstream: symfony/dependency-injection LazyProxy/Instantiator/LazyServiceInstantiator.php LazyProxy/Instantiator/InstantiatorInterface.php LazyProxy/Instantiator/RealServiceInstantiator.php
 
 use std::sync::Arc;
 

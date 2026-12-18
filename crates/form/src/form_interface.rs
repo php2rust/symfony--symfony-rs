@@ -8,7 +8,7 @@
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
-//! Upstream: symfony/form FormInterface.php
+//! Upstream: symfony/form FormInterface.php ClearableErrorsInterface.php
 
 use std::any::Any;
 use std::sync::{Arc, Mutex};

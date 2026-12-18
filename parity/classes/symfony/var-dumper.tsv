@@ -1,6 +1,6 @@
 # symfony/var-dumper at 3412a5af7d34a19515a77890fc804fe8e50d1a4f: upstream file	classes	code lines	status	rust files
-Caster/AddressInfoCaster.php	AddressInfoCaster	60	pending	
-Caster/AmqpCaster.php	AmqpCaster	151	pending	
+Caster/AddressInfoCaster.php	AddressInfoCaster	60	n/a: casts objects of a PHP extension or library that the port does not have	
+Caster/AmqpCaster.php	AmqpCaster	151	n/a: casts objects of a PHP extension or library that the port does not have	
 Caster/ArgsStub.php	ArgsStub	54	ported	crates/var-dumper/src/caster/args_stub.rs
 Caster/Caster.php	Caster	136	ported	crates/var-dumper/src/caster/caster.rs
 Caster/ClassDumpStub.php	ClassDumpStub	25	pending	
@@ -12,43 +12,43 @@ Caster/CutStub.php	CutStub	40	ported	crates/var-dumper/src/caster/cut_stub.rs
 Caster/DOMCaster.php	DOMCaster	159	ported	crates/var-dumper/src/caster/dom_caster.rs
 Caster/DateCaster.php	DateCaster	90	ported	crates/var-dumper/src/caster/date_caster.rs
 Caster/DoctrineCaster.php	DoctrineCaster	37	ported	crates/var-dumper/src/caster/doctrine_caster.rs
-Caster/DsCaster.php	DsCaster	41	pending	
-Caster/DsPairStub.php	DsPairStub	12	pending	
+Caster/DsCaster.php	DsCaster	41	n/a: casts objects of a PHP extension or library that the port does not have	
+Caster/DsPairStub.php	DsPairStub	12	n/a: casts objects of a PHP extension or library that the port does not have	
 Caster/EnumStub.php	EnumStub	11	ported	crates/var-dumper/src/caster/enum_stub.rs
 Caster/ExceptionCaster.php	ExceptionCaster	325	ported	crates/var-dumper/src/caster/exception_caster.rs
-Caster/FFICaster.php	FFICaster	114	pending	
-Caster/FiberCaster.php	FiberCaster	22	pending	
+Caster/FFICaster.php	FFICaster	114	n/a: casts objects of a PHP extension or library that the port does not have	
+Caster/FiberCaster.php	FiberCaster	22	n/a: casts objects of a PHP extension or library that the port does not have	
 Caster/FrameStub.php	FrameStub	11	ported	crates/var-dumper/src/caster/frame_stub.rs
-Caster/GdCaster.php	GdCaster	11	pending	
-Caster/GmpCaster.php	GmpCaster	10	pending	
-Caster/ImagineCaster.php	ImagineCaster	20	pending	
+Caster/GdCaster.php	GdCaster	11	n/a: casts objects of a PHP extension or library that the port does not have	
+Caster/GmpCaster.php	GmpCaster	10	n/a: casts objects of a PHP extension or library that the port does not have	
+Caster/ImagineCaster.php	ImagineCaster	20	n/a: casts objects of a PHP extension or library that the port does not have	
 Caster/ImgStub.php	ImgStub	11	ported	crates/var-dumper/src/caster/img_stub.rs
 Caster/IntlCaster.php	IntlCaster	138	ported	crates/var-dumper/src/caster/intl_caster.rs
 Caster/LinkStub.php	LinkStub	76	ported	crates/var-dumper/src/caster/link_stub.rs
-Caster/MemcachedCaster.php	MemcachedCaster	51	pending	
-Caster/MysqliCaster.php	MysqliCaster	14	pending	
+Caster/MemcachedCaster.php	MemcachedCaster	51	n/a: casts objects of a PHP extension or library that the port does not have	
+Caster/MysqliCaster.php	MysqliCaster	14	n/a: casts objects of a PHP extension or library that the port does not have	
 Caster/OpenSSLCaster.php	OpenSSLCaster	42	ported	crates/var-dumper/src/caster/openssl_caster.rs
 Caster/PdoCaster.php	PdoCaster	91	ported	crates/var-dumper/src/caster/pdo_caster.rs
-Caster/PgSqlCaster.php	PgSqlCaster	119	pending	
-Caster/ProxyManagerCaster.php	ProxyManagerCaster	14	pending	
-Caster/RdKafkaCaster.php	RdKafkaCaster	131	pending	
-Caster/RedisCaster.php	RedisCaster	113	pending	
+Caster/PgSqlCaster.php	PgSqlCaster	119	n/a: casts objects of a PHP extension or library that the port does not have	
+Caster/ProxyManagerCaster.php	ProxyManagerCaster	14	n/a: casts objects of a PHP extension or library that the port does not have	
+Caster/RdKafkaCaster.php	RdKafkaCaster	131	n/a: casts objects of a PHP extension or library that the port does not have	
+Caster/RedisCaster.php	RedisCaster	113	n/a: casts objects of a PHP extension or library that the port does not have	
 Caster/ReflectionCaster.php	ReflectionCaster	344	ported	crates/var-dumper/src/caster/reflection_caster.rs
 Caster/ResourceCaster.php	ResourceCaster	30	ported	crates/var-dumper/src/caster/resource_caster.rs
 Caster/ScalarStub.php	ScalarStub	9	ported	crates/var-dumper/src/caster/scalar_stub.rs
-Caster/SocketCaster.php	SocketCaster	34	pending	
+Caster/SocketCaster.php	SocketCaster	34	n/a: casts objects of a PHP extension or library that the port does not have	
 Caster/SplCaster.php	SplCaster	210	ported	crates/var-dumper/src/caster/spl_caster.rs
 Caster/SqliteCaster.php	SqliteCaster	13	ported	crates/var-dumper/src/caster/sqlite_caster.rs
 Caster/StubCaster.php	StubCaster	68	ported	crates/var-dumper/src/caster/stub_caster.rs
 Caster/SymfonyCaster.php	SymfonyCaster	86	ported	crates/var-dumper/src/caster/symfony_caster.rs
 Caster/TraceStub.php	TraceStub	14	ported	crates/var-dumper/src/caster/trace_stub.rs
 Caster/UninitializedStub.php	UninitializedStub	8	ported	crates/var-dumper/src/caster/uninitialized_stub.rs
-Caster/UuidCaster.php	UuidCaster	13	pending	
+Caster/UuidCaster.php	UuidCaster	13	n/a: casts objects of a PHP extension or library that the port does not have	
 Caster/VirtualStub.php	VirtualStub	9	ported	crates/var-dumper/src/caster/virtual_stub.rs
 Caster/XmlReaderCaster.php	XmlReaderCaster	66	ported	crates/var-dumper/src/caster/xml_reader_caster.rs
-Caster/XmlResourceCaster.php	XmlResourceCaster	40	pending	
+Caster/XmlResourceCaster.php	XmlResourceCaster	40	n/a: casts objects of a PHP extension or library that the port does not have	
 Cloner/AbstractCloner.php	AbstractCloner	276	ported	crates/var-dumper/src/cloner/abstract_cloner.rs
-Cloner/ClonerInterface.php	ClonerInterface	5	pending	
+Cloner/ClonerInterface.php	ClonerInterface	5	ported	crates/var-dumper/src/cloner/abstract_cloner.rs
 Cloner/Cursor.php	Cursor	25	ported	crates/var-dumper/src/cloner/cursor.rs
 Cloner/Data.php	Data	320	ported	crates/var-dumper/src/cloner/data.rs
 Cloner/DumperInterface.php	DumperInterface	8	ported	crates/var-dumper/src/cloner/dumper_interface.rs
@@ -65,7 +65,7 @@ Dumper/ContextProvider/ContextProviderInterface.php	ContextProviderInterface	5	p
 Dumper/ContextProvider/RequestContextProvider.php	RequestContextProvider	28	ported	crates/http-kernel/src/request_context_provider.rs
 Dumper/ContextProvider/SourceContextProvider.php	SourceContextProvider	85	ported	crates/var-dumper/src/dumper/context_provider/source_context_provider.rs
 Dumper/ContextualizedDumper.php	ContextualizedDumper	19	ported	crates/var-dumper/src/dumper/contextualized_dumper.rs
-Dumper/DataDumperInterface.php	DataDumperInterface	6	pending	
+Dumper/DataDumperInterface.php	DataDumperInterface	6	ported	crates/var-dumper/src/dumper/abstract_dumper.rs
 Dumper/HtmlDumper.php	HtmlDumper	935	ported	crates/var-dumper/src/dumper/html_dumper.rs
 Dumper/ServerDumper.php	ServerDumper	26	ported	crates/var-dumper/src/dumper/server_dumper.rs
 Exception/ThrowingCasterException.php	ThrowingCasterException	8	ported	crates/var-dumper/src/exception/throwing_caster_exception.rs

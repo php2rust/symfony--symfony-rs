@@ -3,8 +3,7 @@
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
-//! Upstream: symfony/workflow Metadata/MetadataStoreInterface.php
-//! Metadata/GetMetadataTrait.php
+//! Upstream: symfony/workflow Metadata/MetadataStoreInterface.php Metadata/GetMetadataTrait.php
 
 use std::fmt;
 use std::sync::Arc;

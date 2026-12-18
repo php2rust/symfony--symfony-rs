@@ -9,11 +9,7 @@
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
-//! Upstream: symfony/workflow Attribute/AsAnnounceListener.php
-//! Attribute/AsCompletedListener.php Attribute/AsEnterListener.php
-//! Attribute/AsEnteredListener.php Attribute/AsGuardListener.php
-//! Attribute/AsLeaveListener.php Attribute/AsTransitionListener.php
-//! Attribute/BuildEventNameTrait.php
+//! Upstream: symfony/workflow Attribute/AsAnnounceListener.php Attribute/AsCompletedListener.php Attribute/AsEnterListener.php Attribute/AsEnteredListener.php Attribute/AsGuardListener.php Attribute/AsLeaveListener.php Attribute/AsTransitionListener.php Attribute/BuildEventNameTrait.php
 
 use crate::exception::{Error, Result};
 

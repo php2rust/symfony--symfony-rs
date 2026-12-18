@@ -7,7 +7,7 @@ Cookie.php	Cookie	278	ported	crates/http-foundation/src/cookie.rs crates/http-fo
 EventStreamResponse.php	EventStreamResponse	59	ported	crates/http-foundation/src/event_stream_response.rs
 Exception/BadRequestException.php	BadRequestException	4	ported	crates/http-foundation/src/exception.rs
 Exception/ConflictingHeadersException.php	ConflictingHeadersException	4	ported	crates/http-foundation/src/exception.rs
-Exception/ExceptionInterface.php	ExceptionInterface	4	pending	
+Exception/ExceptionInterface.php	ExceptionInterface	4	ported	crates/http-foundation/src/exception.rs
 Exception/ExpiredSignedUriException.php	ExpiredSignedUriException	10	ported	crates/http-foundation/src/exception.rs
 Exception/JsonException.php	JsonException	4	ported	crates/http-foundation/src/exception.rs
 Exception/LogicException.php	LogicException	4	ported	crates/http-foundation/src/exception.rs

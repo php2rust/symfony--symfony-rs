@@ -6,7 +6,7 @@
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
-//! Upstream: symfony/serializer Normalizer/CustomNormalizer.php
+//! Upstream: symfony/serializer Normalizer/CustomNormalizer.php Normalizer/DenormalizableInterface.php Normalizer/NormalizableInterface.php
 
 use php_value::{Object, Thrown, Value};
 

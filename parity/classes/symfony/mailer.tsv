@@ -16,7 +16,7 @@ EventListener/SmimeCertificateRepositoryInterface.php	SmimeCertificateRepository
 EventListener/SmimeEncryptedMessageListener.php	SmimeEncryptedMessageListener	43	ported	crates/mailer/src/event_listener/smime_encrypted_message_listener.rs
 EventListener/SmimeSignedMessageListener.php	SmimeSignedMessageListener	26	ported	crates/mailer/src/event_listener/smime_signed_message_listener.rs
 Exception/ExceptionInterface.php	ExceptionInterface	4	ported	crates/mailer/src/exception.rs
-Exception/HttpTransportException.php	HttpTransportException	17	pending	
+Exception/HttpTransportException.php	HttpTransportException	17	ported	crates/mailer/src/exception.rs
 Exception/IncompleteDsnException.php	IncompleteDsnException	4	ported	crates/mailer/src/exception.rs
 Exception/InvalidArgumentException.php	InvalidArgumentException	4	ported	crates/mailer/src/exception.rs
 Exception/LogicException.php	LogicException	4	ported	crates/mailer/src/exception.rs

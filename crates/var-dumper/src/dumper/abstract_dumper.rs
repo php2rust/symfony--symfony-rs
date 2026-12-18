@@ -9,7 +9,7 @@
 //! ISO-8859-1; another charset takes upstream's fallback conversion, as
 //! when `iconv` fails.
 //!
-//! Upstream: symfony/var-dumper Dumper/AbstractDumper.php
+//! Upstream: symfony/var-dumper Dumper/AbstractDumper.php Dumper/DataDumperInterface.php
 
 use std::fmt;
 use std::io::{self, Write};

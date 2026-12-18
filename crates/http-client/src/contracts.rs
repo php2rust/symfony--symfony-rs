@@ -9,6 +9,7 @@
 //! error, as PHP's generator does after a throw.
 //!
 //! Upstream: symfony/http-client-contracts HttpClientInterface.php ResponseInterface.php ChunkInterface.php ResponseStreamInterface.php
+//! Upstream: symfony/http-client Response/StreamableInterface.php
 
 use std::any::Any;
 use std::fmt;

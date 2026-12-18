@@ -35,7 +35,7 @@ Command/CompleteCommand.php	CompleteCommand	160	ported	crates/console/src/comman
 Command/DumpCompletionCommand.php	DumpCompletionCommand	112	ported	crates/console/src/command/default_commands.rs
 Command/HelpCommand.php	HelpCommand	51	ported	crates/console/src/command/default_commands.rs
 Command/InvokableCommand.php	InvokableCommand	182	ported	crates/console/src/command/command.rs crates/console/src/command/invokable_command.rs
-Command/LazyCommand.php	LazyCommand	142	pending	
+Command/LazyCommand.php	LazyCommand	142	ported	crates/console-dependency-injection/src/lazy_command.rs
 Command/ListCommand.php	ListCommand	52	ported	crates/console/src/command/default_commands.rs
 Command/LockableTrait.php	LockableTrait	51	ported	crates/lock/src/lockable_trait.rs
 Command/SignalableCommandInterface.php	SignalableCommandInterface	6	ported	crates/console/src/command/signalable_command_interface.rs
@@ -167,7 +167,7 @@ Terminal/Image/KittyGraphicsProtocol.php	KittyGraphicsProtocol	100	ported	crates
 Tester/ApplicationTester.php	ApplicationTester	42	ported	crates/console/src/tester/application_tester.rs
 Tester/CommandCompletionTester.php	CommandCompletionTester	28	ported	crates/console/src/tester/command_completion_tester.rs
 Tester/CommandTester.php	CommandTester	68	ported	crates/console/src/tester/command_tester.rs
-Tester/ConsoleAssertionsTrait.php	ConsoleAssertionsTrait	41	pending	
+Tester/ConsoleAssertionsTrait.php	ConsoleAssertionsTrait	41	n/a: PHPUnit assertion trait; Rust tests use assert!	
 Tester/Constraint/CommandFailed.php	CommandFailed	26	ported	crates/console/src/tester/constraint/command_failed.rs crates/framework-bundle/src/test/console_command_assertions.rs
 Tester/Constraint/CommandIsInvalid.php	CommandIsInvalid	26	ported	crates/console/src/tester/constraint/command_is_invalid.rs crates/framework-bundle/src/test/console_command_assertions.rs
 Tester/Constraint/CommandIsSuccessful.php	CommandIsSuccessful	26	ported	crates/console/src/tester/constraint/command_is_successful.rs crates/framework-bundle/src/test/console_command_assertions.rs

@@ -9,7 +9,7 @@
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
-//! Upstream: symfony/yaml Exception/ParseException.php Exception/DumpException.php Exception/RuntimeException.php
+//! Upstream: symfony/yaml Exception/ParseException.php Exception/DumpException.php Exception/RuntimeException.php Exception/ExceptionInterface.php
 
 use std::fmt;
 

@@ -3,7 +3,7 @@ Command/LintCommand.php	LintCommand	214	ported	crates/yaml/src/command/lint_comm
 Dumper.php	Dumper	120	ported	crates/yaml/src/dumper.rs
 Escaper.php	Escaper	42	ported	crates/yaml/src/escaper.rs
 Exception/DumpException.php	DumpException	4	ported	crates/yaml/src/exception.rs
-Exception/ExceptionInterface.php	ExceptionInterface	4	pending	
+Exception/ExceptionInterface.php	ExceptionInterface	4	ported	crates/yaml/src/exception.rs
 Exception/ParseException.php	ParseException	62	ported	crates/yaml/src/exception.rs
 Exception/RuntimeException.php	RuntimeException	4	ported	crates/yaml/src/exception.rs
 Inline.php	Inline	749	ported	crates/yaml/src/inline.rs crates/yaml/src/timestamp.rs

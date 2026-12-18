@@ -32,6 +32,12 @@ while IFS= read -r file; do
     if [[ -z "$lines" ]]; then
         echo "no Upstream line: $file" >&2; status=1; continue
     fi
+    # Only the Upstream line itself is read: paths on the next doc line
+    # would not count.
+    if grep -A1 -E '^//! Upstream: ' "$file" | grep -qE '^//! ([^[:space:]]+\.php[[:space:]]*)+$'; then
+        echo "Upstream line continues on the next line in $file; put every path on the Upstream line" >&2
+        status=1
+    fi
     while IFS= read -r line; do
         read -r package paths <<< "$line"
         [[ "$package" == none ]] && continue

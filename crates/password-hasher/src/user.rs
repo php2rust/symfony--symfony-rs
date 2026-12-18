@@ -7,7 +7,7 @@
 //! against its configuration keys as PHP does (case-insensitive class
 //! names).
 //!
-//! Upstream: none
+//! Upstream: symfony/security-core User/LegacyPasswordAuthenticatedUserInterface.php
 
 use crate::hasher::password_hasher_aware_interface::PasswordHasherAwareInterface;
 

@@ -6,7 +6,7 @@
 //! A collection whose type is not `array` is a `\Generator` in PHP; here
 //! its entries are read at once ([`Generator`]).
 //!
-//! Upstream: none
+//! Upstream: symfony/json-streamer StreamReaderInterface.php
 
 use std::collections::HashMap;
 use std::sync::Arc;

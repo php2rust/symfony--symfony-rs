@@ -1,5 +1,5 @@
 # symfony/http-client at f892301df77ac25613b19fc2450139c950d1368a: upstream file	classes	code lines	status	rust files
-AmpHttpClient.php	AmpHttpClient	111	pending	
+AmpHttpClient.php	AmpHttpClient	111	n/a: AmpHttpClient runs on the amphp PHP library; the port has the curl and native clients	
 AsyncDecoratorTrait.php	AsyncDecoratorTrait	17	ported	crates/http-client/src/async_decorator_trait.rs
 Caching/Freshness.php	Freshness	8	ported	crates/http-client/src/caching.rs
 CachingHttpClient.php	CachingHttpClient	776	ported	crates/http-client/src/caching_http_client.rs
@@ -30,11 +30,11 @@ HttpClient.php	HttpClient	38	ported	crates/http-client/src/http_client.rs
 HttpClientTrait.php	HttpClientTrait	633	ported	crates/http-client/src/http_client_trait.rs
 HttpOptions.php	HttpOptions	173	ported	crates/http-client/src/http_options.rs
 HttplugClient.php	HttplugClient	207	ported	crates/http-client/src/httplug_client.rs
-Internal/AmpBody.php	AmpBody	108	pending	
-Internal/AmpClientState.php	AmpClientState	154	pending	
-Internal/AmpListener.php	AmpListener	175	pending	
-Internal/AmpResolver.php	AmpResolver	36	pending	
-Internal/Canary.php	Canary	20	pending	
+Internal/AmpBody.php	AmpBody	108	n/a: AmpHttpClient runs on the amphp PHP library; the port has the curl and native clients	
+Internal/AmpClientState.php	AmpClientState	154	n/a: AmpHttpClient runs on the amphp PHP library; the port has the curl and native clients	
+Internal/AmpListener.php	AmpListener	175	n/a: AmpHttpClient runs on the amphp PHP library; the port has the curl and native clients	
+Internal/AmpResolver.php	AmpResolver	36	n/a: AmpHttpClient runs on the amphp PHP library; the port has the curl and native clients	
+Internal/Canary.php	Canary	20	n/a: PHP destructor trick of the curl client; Rust uses Drop	
 Internal/ClientState.php	ClientState	7	ported	crates/http-client/src/internal/client_state.rs
 Internal/CurlClientState.php	CurlClientState	117	ported	crates/http-client/src/internal/curl_client_state.rs
 Internal/Dechunker.php	Dechunker	82	ported	crates/http-client/src/internal/dechunker.rs
@@ -42,15 +42,15 @@ Internal/DnsCache.php	DnsCache	7	ported	crates/http-client/src/internal/curl_cli
 Internal/FollowRedirectsTrait.php	FollowRedirectsTrait	56	ported	crates/http-client/src/internal/follow_redirects_trait.rs
 Internal/HttplugWaitLoop.php	HttplugWaitLoop	107	ported	crates/http-client/src/internal/httplug_wait_loop.rs
 Internal/NativeClientState.php	NativeClientState	20	ported	crates/http-client/src/internal/native_client_state.rs
-Internal/OutgoingRequest.php	OutgoingRequest	9	pending	
-Internal/PushedResponse.php	PushedResponse	12	pending	
+Internal/OutgoingRequest.php	OutgoingRequest	9	n/a: HTTP/2 server push of the curl client; the port does not support push	
+Internal/PushedResponse.php	PushedResponse	12	n/a: HTTP/2 server push of the curl client; the port does not support push	
 Messenger/PingWebhookMessage.php	PingWebhookMessage	15	ported	crates/http-client/src/messenger/ping_webhook_message.rs
 Messenger/PingWebhookMessageHandler.php	PingWebhookMessageHandler	16	ported	crates/http-client/src/messenger/ping_webhook_message_handler.rs
 MockHttpClient.php	MockHttpClient	74	ported	crates/http-client/src/mock_http_client.rs
 NativeHttpClient.php	NativeHttpClient	361	ported	crates/http-client/src/native_http_client.rs
 NoPrivateNetworkHttpClient.php	NoPrivateNetworkHttpClient	130	ported	crates/http-client/src/no_private_network_http_client.rs
 Psr18Client.php	Psr18Client Psr18NetworkException Psr18RequestException	187	ported	crates/http-client/src/psr18_client.rs
-Response/AmpResponse.php	AmpResponse	352	pending	
+Response/AmpResponse.php	AmpResponse	352	n/a: AmpHttpClient runs on the amphp PHP library; the port has the curl and native clients	
 Response/AsyncContext.php	AsyncContext	115	ported	crates/http-client/src/response/async_context.rs
 Response/AsyncResponse.php	AsyncResponse	379	ported	crates/http-client/src/response/async_response.rs
 Response/CommonResponseTrait.php	CommonResponseTrait	132	ported	crates/http-client/src/response/transport.rs
@@ -61,7 +61,7 @@ Response/MockResponse.php	MockResponse	232	ported	crates/http-client/src/respons
 Response/NativeResponse.php	NativeResponse	263	ported	crates/http-client/src/response/native_response.rs
 Response/ResponseStream.php	ResponseStream	31	ported	crates/http-client/src/async_decorator_trait.rs
 Response/StreamWrapper.php	StreamWrapper	219	ported	crates/http-client/src/response/stream_wrapper.rs
-Response/StreamableInterface.php	StreamableInterface	9	pending	
+Response/StreamableInterface.php	StreamableInterface	9	ported	crates/http-client/src/contracts.rs
 Response/TraceableResponse.php	TraceableResponse	162	ported	crates/http-client/src/response/traceable_response.rs
 Response/TransportResponseTrait.php	TransportResponseTrait	218	ported	crates/http-client/src/response/transport.rs
 Retry/GenericRetryStrategy.php	GenericRetryStrategy	72	ported	crates/http-client/src/retry/generic_retry_strategy.rs

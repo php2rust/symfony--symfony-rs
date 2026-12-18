@@ -7,8 +7,8 @@ ResetInterface.php	ResetInterface	5	pending
 ServiceCollectionInterface.php	ServiceCollectionInterface	4	pending	
 ServiceLocatorTrait.php	ServiceLocatorTrait	76	ported	crates/dependency-injection/src/service_locator.rs
 ServiceMethodsSubscriberTrait.php	ServiceMethodsSubscriberTrait	63	ported	crates/dependency-injection/src/service_methods_subscriber.rs
-ServiceProviderInterface.php	ServiceProviderInterface	8	pending	
+ServiceProviderInterface.php	ServiceProviderInterface	8	ported	crates/messenger/src/container.rs
 ServiceSubscriberInterface.php	ServiceSubscriberInterface	6	pending	
 ServiceSubscriberTrait.php	ServiceSubscriberTrait	46	pending	
-Test/ServiceLocatorTest.php	ServiceLocatorTest	4	pending	
+Test/ServiceLocatorTest.php	ServiceLocatorTest	4	n/a: PHPUnit base test class; crates/dependency-injection/tests/service_locator_test.rs has the tests	
 Test/ServiceLocatorTestCase.php	ServiceLocatorTestCase	68	ported	crates/dependency-injection/tests/service_locator_test.rs

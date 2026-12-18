@@ -8,11 +8,11 @@ Hydrator.php	Hydrator	32	ported	crates/var-exporter/src/hydrator.rs
 Instantiator.php	Instantiator	41	ported	crates/var-exporter/src/instantiator.rs
 Internal/Exporter.php	Exporter	117	ported	crates/var-exporter/src/internal/exporter.rs
 Internal/Hydrator.php	Hydrator	9	ported	crates/var-exporter/src/hydrator.rs
-Internal/LazyDecoratorTrait.php	LazyDecoratorTrait	109	pending	
-Internal/LazyObjectRegistry.php	LazyObjectRegistry	97	pending	
-Internal/LazyObjectState.php	LazyObjectState	26	pending	
+Internal/LazyDecoratorTrait.php	LazyDecoratorTrait	109	n/a: PHP lazy ghost objects (engine feature)	
+Internal/LazyObjectRegistry.php	LazyObjectRegistry	97	n/a: PHP lazy ghost objects (engine feature)	
+Internal/LazyObjectState.php	LazyObjectState	26	n/a: PHP lazy ghost objects (engine feature)	
 Internal/Reference.php	Reference	10	pending	
 Internal/Registry.php	Registry	112	ported	crates/var-exporter/src/internal/registry.rs
-LazyObjectInterface.php	LazyObjectInterface	7	pending	
-ProxyHelper.php	ProxyHelper	454	pending	
+LazyObjectInterface.php	LazyObjectInterface	7	n/a: PHP lazy ghost objects (engine feature)	
+ProxyHelper.php	ProxyHelper	454	n/a: generates PHP proxy source code; Rust has no runtime class generation	
 VarExporter.php	VarExporter	35	ported	crates/var-exporter/src/var_exporter.rs

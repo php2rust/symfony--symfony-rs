@@ -4,7 +4,7 @@
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
-//! Upstream: symfony/validator Constraints/GroupSequenceProvider.php
+//! Upstream: symfony/validator Constraints/GroupSequenceProvider.php GroupSequenceProviderInterface.php
 
 /// `GroupSequenceProvider`.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]

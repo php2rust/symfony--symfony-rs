@@ -4,7 +4,7 @@
 //! $description, $isHidden, $commandFactory, $isEnabled)`, whose factory
 //! is the container's service closure of the real command.
 //!
-//! Upstream: none
+//! Upstream: symfony/console Command/LazyCommand.php
 
 use std::sync::Arc;
 

@@ -4,9 +4,7 @@
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
-//! Upstream: symfony/workflow Event/LeaveEvent.php
-//! Event/TransitionEvent.php Event/EnterEvent.php Event/EnteredEvent.php
-//! Event/CompletedEvent.php Event/AnnounceEvent.php
+//! Upstream: symfony/workflow Event/LeaveEvent.php Event/TransitionEvent.php Event/EnterEvent.php Event/EnteredEvent.php Event/CompletedEvent.php Event/AnnounceEvent.php
 
 use std::ops::{Deref, DerefMut};
 use std::sync::Arc;

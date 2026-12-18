@@ -2,7 +2,7 @@
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
-//! Upstream: symfony/form FormTypeExtensionInterface.php
+//! Upstream: symfony/form FormTypeExtensionInterface.php AbstractTypeExtension.php
 
 use std::any::Any;
 use std::sync::Arc;

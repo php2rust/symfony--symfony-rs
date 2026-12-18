@@ -32,6 +32,11 @@ def text(path: Path) -> str:
     return path.read_text(encoding="utf-8", errors="surrogateescape")
 
 
+# A doc line of upstream paths only, right after an Upstream line: the paths
+# would not count, because only the Upstream line itself is read.
+CONTINUED = re.compile(r"//! (\S+\.php\s*)+$")
+
+
 def source_map(root: Path) -> tuple[str, list[str]]:
     known: dict[str, str] = {}
     for name in ("parity/packages.tsv", "upstream.tsv"):
@@ -42,11 +47,15 @@ def source_map(root: Path) -> tuple[str, list[str]]:
     output = ["# rust file\tpackage\tupstream path\treference\n"]
     errors = []
     for name in rust_files(root, fixtures=True):
+        source = text(root / name).splitlines()
         lines = [line.removeprefix("//! Upstream: ")
-                 for line in text(root / name).splitlines()
-                 if line.startswith("//! Upstream: ")]
+                 for line in source if line.startswith("//! Upstream: ")]
         if not lines:
             errors.append(f"no Upstream line: {name}")
+        if any(line.startswith("//! Upstream: ") and CONTINUED.match(after)
+               for line, after in zip(source, source[1:])):
+            errors.append(f"Upstream line continues on the next line in {name}; "
+                          "put every path on the Upstream line")
         for line in lines:
             fields = line.split()
             package = fields[0] if fields else ""

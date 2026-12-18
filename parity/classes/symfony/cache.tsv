@@ -51,28 +51,28 @@ Traits/ContractsTrait.php	ContractsTrait	72	ported	crates/cache/src/abstract_ada
 Traits/FilesystemCommonTrait.php	FilesystemCommonTrait	140	ported	crates/cache/src/filesystem_common.rs crates/cache/src/php_files_adapter.rs
 Traits/FilesystemTrait.php	FilesystemTrait	77	ported	crates/cache/src/filesystem_adapter.rs
 Traits/ProxyTrait.php	ProxyTrait	17	ported	crates/cache/src/proxy_adapter.rs crates/cache/src/psr16_cache.rs
-Traits/Redis62ProxyTrait.php	Redis62ProxyTrait Redis62ProxyTrait	30	pending	
-Traits/Redis63ProxyTrait.php	Redis63ProxyTrait Redis63ProxyTrait	118	pending	
-Traits/RedisCluster62ProxyTrait.php	RedisCluster62ProxyTrait RedisCluster62ProxyTrait	26	pending	
-Traits/RedisCluster63ProxyTrait.php	RedisCluster63ProxyTrait RedisCluster63ProxyTrait	118	pending	
+Traits/Redis62ProxyTrait.php	Redis62ProxyTrait Redis62ProxyTrait	30	n/a: method signatures for one phpredis version; one Rust type covers all versions	
+Traits/Redis63ProxyTrait.php	Redis63ProxyTrait Redis63ProxyTrait	118	n/a: method signatures for one phpredis version; one Rust type covers all versions	
+Traits/RedisCluster62ProxyTrait.php	RedisCluster62ProxyTrait RedisCluster62ProxyTrait	26	n/a: method signatures for one phpredis version; one Rust type covers all versions	
+Traits/RedisCluster63ProxyTrait.php	RedisCluster63ProxyTrait RedisCluster63ProxyTrait	118	n/a: method signatures for one phpredis version; one Rust type covers all versions	
 Traits/RedisClusterNodeProxy.php	RedisClusterNodeProxy	21	ported	crates/cache/src/php_redis_cluster.rs
 Traits/RedisClusterProxy.php	RedisClusterProxy	909	ported	crates/cache/src/php_redis_cluster.rs
-Traits/RedisProxy.php	RedisProxy	1025	pending	
-Traits/RedisProxyTrait.php	RedisProxyTrait	29	pending	
+Traits/RedisProxy.php	RedisProxy	1025	ported	crates/cache/src/php_redis.rs
+Traits/RedisProxyTrait.php	RedisProxyTrait	29	n/a: method signatures for one phpredis version; one Rust type covers all versions	
 Traits/RedisTrait.php	RedisTrait	679	ported	crates/cache/src/redis_trait.rs
-Traits/Relay/Relay20Trait.php	Relay20Trait Relay20Trait	26	pending	
-Traits/Relay/Relay21Trait.php	Relay21Trait Relay21Trait	18	pending	
-Traits/Relay/Relay22Trait.php	Relay22Trait Relay22Trait	18	pending	
-Traits/Relay/Relay30Trait.php	Relay30Trait Relay30Trait	26	pending	
-Traits/Relay/Relay40Trait.php	Relay40Trait Relay40Trait Relay40Trait Relay40Trait	66	pending	
-Traits/Relay/Relay502Trait.php	Relay502Trait Relay502Trait	218	pending	
-Traits/Relay/Relay50Trait.php	Relay50Trait Relay50Trait	14	pending	
-Traits/Relay/RelayCluster20Trait.php	RelayCluster20Trait RelayCluster20Trait	26	pending	
-Traits/Relay/RelayCluster21Trait.php	RelayCluster21Trait RelayCluster21Trait	18	pending	
-Traits/Relay/RelayCluster30Trait.php	RelayCluster30Trait RelayCluster30Trait	18	pending	
-Traits/Relay/RelayCluster40Trait.php	RelayCluster40Trait RelayCluster40Trait RelayCluster40Trait RelayCluster40Trait	102	pending	
-Traits/Relay/RelayCluster502Trait.php	RelayCluster502Trait RelayCluster502Trait	114	pending	
-Traits/Relay/RelayCluster50Trait.php	RelayCluster50Trait RelayCluster50Trait	26	pending	
-Traits/RelayClusterProxy.php	RelayClusterProxy	1027	pending	
-Traits/RelayProxy.php	RelayProxy	1289	pending	
+Traits/Relay/Relay20Trait.php	Relay20Trait Relay20Trait	26	n/a: wraps the Relay PHP extension; the port talks to Redis with the redis crate	
+Traits/Relay/Relay21Trait.php	Relay21Trait Relay21Trait	18	n/a: wraps the Relay PHP extension; the port talks to Redis with the redis crate	
+Traits/Relay/Relay22Trait.php	Relay22Trait Relay22Trait	18	n/a: wraps the Relay PHP extension; the port talks to Redis with the redis crate	
+Traits/Relay/Relay30Trait.php	Relay30Trait Relay30Trait	26	n/a: wraps the Relay PHP extension; the port talks to Redis with the redis crate	
+Traits/Relay/Relay40Trait.php	Relay40Trait Relay40Trait Relay40Trait Relay40Trait	66	n/a: wraps the Relay PHP extension; the port talks to Redis with the redis crate	
+Traits/Relay/Relay502Trait.php	Relay502Trait Relay502Trait	218	n/a: wraps the Relay PHP extension; the port talks to Redis with the redis crate	
+Traits/Relay/Relay50Trait.php	Relay50Trait Relay50Trait	14	n/a: wraps the Relay PHP extension; the port talks to Redis with the redis crate	
+Traits/Relay/RelayCluster20Trait.php	RelayCluster20Trait RelayCluster20Trait	26	n/a: wraps the Relay PHP extension; the port talks to Redis with the redis crate	
+Traits/Relay/RelayCluster21Trait.php	RelayCluster21Trait RelayCluster21Trait	18	n/a: wraps the Relay PHP extension; the port talks to Redis with the redis crate	
+Traits/Relay/RelayCluster30Trait.php	RelayCluster30Trait RelayCluster30Trait	18	n/a: wraps the Relay PHP extension; the port talks to Redis with the redis crate	
+Traits/Relay/RelayCluster40Trait.php	RelayCluster40Trait RelayCluster40Trait RelayCluster40Trait RelayCluster40Trait	102	n/a: wraps the Relay PHP extension; the port talks to Redis with the redis crate	
+Traits/Relay/RelayCluster502Trait.php	RelayCluster502Trait RelayCluster502Trait	114	n/a: wraps the Relay PHP extension; the port talks to Redis with the redis crate	
+Traits/Relay/RelayCluster50Trait.php	RelayCluster50Trait RelayCluster50Trait	26	n/a: wraps the Relay PHP extension; the port talks to Redis with the redis crate	
+Traits/RelayClusterProxy.php	RelayClusterProxy	1027	n/a: wraps the Relay PHP extension; the port talks to Redis with the redis crate	
+Traits/RelayProxy.php	RelayProxy	1289	n/a: wraps the Relay PHP extension; the port talks to Redis with the redis crate	
 Traits/ValueWrapper.php	\xA9	50	ported	crates/cache/src/value_wrapper.rs

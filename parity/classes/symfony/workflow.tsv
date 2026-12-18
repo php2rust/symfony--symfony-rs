@@ -1,13 +1,13 @@
 # symfony/workflow at cac1ee8e28edb771d63a913e1d73b5145c0f7795: upstream file	classes	code lines	status	rust files
 Arc.php	Arc	15	ported	crates/workflow/src/arc.rs
 Attribute/AsAnnounceListener.php	AsAnnounceListener	16	ported	crates/workflow/src/attribute.rs
-Attribute/AsCompletedListener.php	AsCompletedListener	16	pending	
-Attribute/AsEnterListener.php	AsEnterListener	16	pending	
-Attribute/AsEnteredListener.php	AsEnteredListener	16	pending	
-Attribute/AsGuardListener.php	AsGuardListener	16	pending	
-Attribute/AsLeaveListener.php	AsLeaveListener	16	pending	
-Attribute/AsTransitionListener.php	AsTransitionListener	16	pending	
-Attribute/BuildEventNameTrait.php	BuildEventNameTrait	18	pending	
+Attribute/AsCompletedListener.php	AsCompletedListener	16	ported	crates/workflow/src/attribute.rs
+Attribute/AsEnterListener.php	AsEnterListener	16	ported	crates/workflow/src/attribute.rs
+Attribute/AsEnteredListener.php	AsEnteredListener	16	ported	crates/workflow/src/attribute.rs
+Attribute/AsGuardListener.php	AsGuardListener	16	ported	crates/workflow/src/attribute.rs
+Attribute/AsLeaveListener.php	AsLeaveListener	16	ported	crates/workflow/src/attribute.rs
+Attribute/AsTransitionListener.php	AsTransitionListener	16	ported	crates/workflow/src/attribute.rs
+Attribute/BuildEventNameTrait.php	BuildEventNameTrait	18	ported	crates/workflow/src/attribute.rs
 Command/WorkflowDumpCommand.php	WorkflowDumpCommand	114	ported	crates/workflow/src/command/workflow_dump_command.rs
 DataCollector/WorkflowDataCollector.php	WorkflowDataCollector	113	ported	crates/workflow/src/data_collector/workflow_data_collector.rs
 Debug/ListenerExtractor.php	ListenerExtractor	116	ported	crates/workflow/src/debug/listener_extractor.rs
@@ -22,32 +22,32 @@ Dumper/GraphvizDumper.php	GraphvizDumper	257	ported	crates/workflow/src/dumper/g
 Dumper/MermaidDumper.php	MermaidDumper	188	ported	crates/workflow/src/dumper/mermaid_dumper.rs
 Dumper/PlantUmlDumper.php	PlantUmlDumper	185	ported	crates/workflow/src/dumper/plant_uml_dumper.rs
 Dumper/StateMachineGraphvizDumper.php	StateMachineGraphvizDumper	63	ported	crates/workflow/src/dumper/state_machine_graphviz_dumper.rs
-Event/AnnounceEvent.php	AnnounceEvent	16	pending	
-Event/CompletedEvent.php	CompletedEvent	16	pending	
-Event/EnterEvent.php	EnterEvent	16	pending	
-Event/EnteredEvent.php	EnteredEvent	16	pending	
+Event/AnnounceEvent.php	AnnounceEvent	16	ported	crates/workflow/src/event/events.rs
+Event/CompletedEvent.php	CompletedEvent	16	ported	crates/workflow/src/event/events.rs
+Event/EnterEvent.php	EnterEvent	16	ported	crates/workflow/src/event/events.rs
+Event/EnteredEvent.php	EnteredEvent	16	ported	crates/workflow/src/event/events.rs
 Event/Event.php	Event	35	ported	crates/workflow/src/event/workflow_event.rs
-Event/EventNameTrait.php	EventNameTrait	27	pending	
+Event/EventNameTrait.php	EventNameTrait	27	ported	crates/workflow/src/event/workflow_event.rs
 Event/GuardEvent.php	GuardEvent	42	ported	crates/workflow/src/event/guard_event.rs
 Event/HasContextTrait.php	HasContextTrait	9	ported	crates/workflow/src/event/workflow_event.rs
 Event/LeaveEvent.php	LeaveEvent	16	ported	crates/workflow/src/event/events.rs
-Event/TransitionEvent.php	TransitionEvent	20	pending	
+Event/TransitionEvent.php	TransitionEvent	20	ported	crates/workflow/src/event/events.rs
 EventListener/AuditTrailListener.php	AuditTrailListener	35	ported	crates/workflow/src/event_listener/audit_trail_listener.rs
 EventListener/ExpressionLanguage.php	ExpressionLanguage	19	ported	crates/workflow/src/event_listener/expression_language.rs
 EventListener/GuardExpression.php	GuardExpression	18	ported	crates/workflow/src/event_listener/guard_expression.rs
 EventListener/GuardListener.php	GuardListener	67	ported	crates/workflow/src/event_listener/guard_listener.rs
 Exception/ExceptionInterface.php	ExceptionInterface	4	ported	crates/workflow/src/exception.rs
-Exception/InvalidArgumentException.php	InvalidArgumentException	4	pending	
-Exception/InvalidDefinitionException.php	InvalidDefinitionException	4	pending	
-Exception/LogicException.php	LogicException	4	pending	
-Exception/NotEnabledTransitionException.php	NotEnabledTransitionException	19	pending	
-Exception/RuntimeException.php	RuntimeException	4	pending	
-Exception/TransitionException.php	TransitionException	30	pending	
-Exception/UndefinedTransitionException.php	UndefinedTransitionException	9	pending	
+Exception/InvalidArgumentException.php	InvalidArgumentException	4	ported	crates/workflow/src/exception.rs
+Exception/InvalidDefinitionException.php	InvalidDefinitionException	4	ported	crates/workflow/src/exception.rs
+Exception/LogicException.php	LogicException	4	ported	crates/workflow/src/exception.rs
+Exception/NotEnabledTransitionException.php	NotEnabledTransitionException	19	ported	crates/workflow/src/exception.rs
+Exception/RuntimeException.php	RuntimeException	4	ported	crates/workflow/src/exception.rs
+Exception/TransitionException.php	TransitionException	30	ported	crates/workflow/src/exception.rs
+Exception/UndefinedTransitionException.php	UndefinedTransitionException	9	ported	crates/workflow/src/exception.rs
 Marking.php	Marking	58	ported	crates/workflow/src/marking.rs
 MarkingStore/MarkingStoreInterface.php	MarkingStoreInterface	7	ported	crates/workflow/src/marking_store/marking_store_interface.rs
 MarkingStore/MethodMarkingStore.php	MethodMarkingStore MarkingStoreMethod	86	ported	crates/workflow/src/marking_store/method_marking_store.rs
-Metadata/GetMetadataTrait.php	GetMetadataTrait	13	pending	
+Metadata/GetMetadataTrait.php	GetMetadataTrait	13	ported	crates/workflow/src/metadata/metadata_store_interface.rs
 Metadata/InMemoryMetadataStore.php	InMemoryMetadataStore	26	ported	crates/workflow/src/metadata/in_memory_metadata_store.rs
 Metadata/MetadataStoreInterface.php	MetadataStoreInterface	9	ported	crates/workflow/src/metadata/metadata_store_interface.rs
 Registry.php	Registry	54	ported	crates/workflow/src/registry.rs

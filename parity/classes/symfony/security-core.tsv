@@ -76,10 +76,10 @@ Exception/TokenNotFoundException.php	TokenNotFoundException	8	ported	crates/secu
 Exception/TooManyLoginAttemptsAuthenticationException.php	TooManyLoginAttemptsAuthenticationException	28	ported	crates/security-core/src/exception.rs
 Exception/UnsupportedUserException.php	UnsupportedUserException	4	ported	crates/security-core/src/exception.rs
 Exception/UserNotFoundException.php	UserNotFoundException	33	ported	crates/security-core/src/exception.rs
-Role/Role.php	Role	12	pending	
+Role/Role.php	Role	12	n/a: reads Symfony 4 session payloads only	
 Role/RoleHierarchy.php	RoleHierarchy	63	ported	crates/security-core/src/role/role_hierarchy.rs
 Role/RoleHierarchyInterface.php	RoleHierarchyInterface	5	ported	crates/security-core/src/role/role_hierarchy.rs
-Role/SwitchUserRole.php	SwitchUserRole	6	pending	
+Role/SwitchUserRole.php	SwitchUserRole	6	n/a: reads Symfony 4 session payloads only	
 Signature/Exception/ExpiredSignatureException.php	ExpiredSignatureException	5	ported	crates/security-core/src/signature/mod.rs
 Signature/Exception/InvalidSignatureException.php	InvalidSignatureException	5	ported	crates/security-core/src/signature/mod.rs
 Signature/ExpiredSignatureStorage.php	ExpiredSignatureStorage	27	ported	crates/security-core/src/signature/expired_signature_storage.rs
@@ -92,7 +92,7 @@ User/EquatableInterface.php	EquatableInterface	5	ported	crates/security-core/src
 User/InMemoryUser.php	InMemoryUser	58	ported	crates/security-core/src/user/in_memory_user.rs
 User/InMemoryUserChecker.php	InMemoryUserChecker	20	ported	crates/security-core/src/user/in_memory_user_checker.rs
 User/InMemoryUserProvider.php	InMemoryUserProvider	55	ported	crates/security-core/src/user/in_memory_user_provider.rs
-User/LegacyPasswordAuthenticatedUserInterface.php	LegacyPasswordAuthenticatedUserInterface	5	pending	
+User/LegacyPasswordAuthenticatedUserInterface.php	LegacyPasswordAuthenticatedUserInterface	5	ported	crates/password-hasher/src/user.rs
 User/MissingUserProvider.php	MissingUserProvider	25	ported	crates/security-core/src/user/missing_user_provider.rs
 User/OAuth2User.php	OAuth2User	33	ported	crates/security-core/src/user/oauth2_user.rs
 User/OidcUser.php	OidcUser	127	ported	crates/security-core/src/user/oidc_user.rs

@@ -7,12 +7,7 @@
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
-//! Upstream: symfony/workflow Exception/ExceptionInterface.php
-//! Exception/InvalidArgumentException.php
-//! Exception/InvalidDefinitionException.php Exception/LogicException.php
-//! Exception/NotEnabledTransitionException.php
-//! Exception/RuntimeException.php Exception/TransitionException.php
-//! Exception/UndefinedTransitionException.php
+//! Upstream: symfony/workflow Exception/ExceptionInterface.php Exception/InvalidArgumentException.php Exception/InvalidDefinitionException.php Exception/LogicException.php Exception/NotEnabledTransitionException.php Exception/RuntimeException.php Exception/TransitionException.php Exception/UndefinedTransitionException.php
 
 use std::fmt;
 use std::sync::Arc;
