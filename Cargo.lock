@@ -8147,6 +8147,7 @@ dependencies = [
  "php2rust-value",
  "revolt-event-loop",
  "rstest",
+ "rustix",
  "serde_json",
  "symfony-event-dispatcher-contracts",
  "symfony-string",

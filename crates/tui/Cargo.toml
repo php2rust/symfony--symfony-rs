@@ -31,6 +31,13 @@ zip = { version = "9.9.0", default-features = false, features = ["deflate-flate2
 # The pure-Rust backend of zip's deflate (flate2's default feature).
 flate2 = "1.1"
 
+[target.'cfg(unix)'.dependencies]
+# Terminal reads STDIN and writes STDOUT with one system call each, as
+# PHP's unbuffered streams do, waits on them with `poll()`
+# (`stream_select()`) and names SIGWINCH, without `unsafe` (PLAN.md row
+# "TUI terminal I/O"). Windows has no Terminal: upstream's needs stty.
+rustix = { version = "1.1.6", default-features = false, features = ["std", "event", "process"] }
+
 [dev-dependencies]
 rstest = "0.26.1"
 # Reads the recorded vectors (tests/data/*.json).
