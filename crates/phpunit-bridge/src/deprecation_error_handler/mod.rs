@@ -2,7 +2,7 @@
 //! its configuration (`SYMFONY_DEPRECATIONS_HELPER`), a deprecation and
 //! where it comes from, and the groups that count them.
 //!
-//! Upstream: none
+//! Upstream: symfony/phpunit-bridge DeprecationErrorHandler.php
 
 pub mod configuration;
 pub mod deprecation;

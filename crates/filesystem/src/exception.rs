@@ -4,7 +4,7 @@
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
-//! Upstream: symfony/filesystem Exception/IOException.php Exception/FileNotFoundException.php Exception/InvalidArgumentException.php Exception/RuntimeException.php
+//! Upstream: symfony/filesystem Exception/IOException.php Exception/FileNotFoundException.php Exception/InvalidArgumentException.php Exception/RuntimeException.php Exception/ExceptionInterface.php Exception/IOExceptionInterface.php
 
 use std::fmt;
 

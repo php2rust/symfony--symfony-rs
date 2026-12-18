@@ -135,7 +135,7 @@ Exception/ResolverNotFoundException.php	ResolverNotFoundException	17	ported	crat
 Exception/ServiceUnavailableHttpException.php	ServiceUnavailableHttpException	11	ported	crates/http-kernel/src/exception.rs
 Exception/TooManyRequestsHttpException.php	TooManyRequestsHttpException	11	ported	crates/http-kernel/src/exception.rs
 Exception/UnauthorizedHttpException.php	UnauthorizedHttpException	9	ported	crates/http-kernel/src/exception.rs
-Exception/UnexpectedSessionUsageException.php	UnexpectedSessionUsageException	4	pending	
+Exception/UnexpectedSessionUsageException.php	UnexpectedSessionUsageException	4	ported	crates/http-kernel/src/exception.rs
 Exception/UnprocessableEntityHttpException.php	UnprocessableEntityHttpException	8	ported	crates/http-kernel/src/exception.rs
 Exception/UnsupportedMediaTypeHttpException.php	UnsupportedMediaTypeHttpException	8	ported	crates/http-kernel/src/exception.rs
 Fragment/AbstractSurrogateFragmentRenderer.php	AbstractSurrogateFragmentRenderer	51	ported	crates/http-kernel/src/fragment/abstract_surrogate_fragment_renderer.rs
@@ -172,7 +172,7 @@ Log/Logger.php	Logger	140	ported	crates/http-kernel/src/log/logger.rs
 Profiler/FileProfilerStorage.php	FileProfilerStorage	255	ported	crates/http-kernel/src/profiler/file_profiler_storage.rs
 Profiler/Profile.php	Profile	162	ported	crates/http-kernel/src/profiler/profile.rs
 Profiler/Profiler.php	Profiler	145	ported	crates/http-kernel/src/profiler/profiler.rs
-Profiler/ProfilerStateChecker.php	ProfilerStateChecker	18	pending	
+Profiler/ProfilerStateChecker.php	ProfilerStateChecker	18	ported	crates/http-kernel/src/profiler/services.rs
 Profiler/ProfilerStorageInterface.php	ProfilerStorageInterface	8	ported	crates/http-kernel/src/profiler/profiler_storage_interface.rs
 RebootableInterface.php	RebootableInterface	5	ported	crates/http-kernel/src/kernel.rs
 Resources/welcome.html.php	-	123	ported	crates/http-kernel/src/router_listener.rs

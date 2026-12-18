@@ -43,8 +43,8 @@ Read/Lexer.php	Lexer	201	ported	crates/json-streamer/src/read/lexer.rs
 Read/PhpGenerator.php	PhpGenerator	309	ported	crates/json-streamer/src/read/php_generator.rs
 Read/Splitter.php	Splitter	118	ported	crates/json-streamer/src/read/splitter.rs
 Read/StreamReaderGenerator.php	StreamReaderGenerator	130	ported	crates/json-streamer/src/read/stream_reader_generator.rs
-StreamReaderInterface.php	StreamReaderInterface	6	pending	
-StreamWriterInterface.php	StreamWriterInterface	6	pending	
+StreamReaderInterface.php	StreamReaderInterface	6	ported	crates/json-streamer/src/read/stream_reader.rs
+StreamWriterInterface.php	StreamWriterInterface	6	ported	crates/json-streamer/src/write/stream_writer.rs
 StreamerDumper.php	StreamerDumper	63	ported	crates/json-streamer/src/streamer_dumper.rs
 Transformer/DateIntervalValueObjectTransformer.php	DateIntervalValueObjectTransformer	57	ported	crates/json-streamer/src/transformer/date_interval_value_object_transformer.rs
 Transformer/DateTimeValueObjectTransformer.php	DateTimeValueObjectTransformer	68	ported	crates/json-streamer/src/transformer/date_time_value_object_transformer.rs

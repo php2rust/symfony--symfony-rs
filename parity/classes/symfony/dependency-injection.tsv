@@ -102,8 +102,8 @@ Definition.php	Definition	410	ported	crates/dependency-injection/src/definition.
 Dumper/Dumper.php	Dumper	9	ported	crates/dependency-injection/src/dumper/dumper.rs
 Dumper/DumperInterface.php	DumperInterface	5	ported	crates/dependency-injection/src/dumper/dumper_interface.rs
 Dumper/GraphvizDumper.php	GraphvizDumper	174	ported	crates/dependency-injection/src/dumper/graphviz_dumper.rs
-Dumper/PhpDumper.php	PhpDumper	2046	pending	
-Dumper/Preloader.php	Preloader	91	pending	
+Dumper/PhpDumper.php	PhpDumper	2046	n/a: dumps the container as PHP and makes the opcache preload file; crates/di-emitter emits Rust instead (dumper/mod.rs says so)	
+Dumper/Preloader.php	Preloader	91	n/a: dumps the container as PHP and makes the opcache preload file; crates/di-emitter emits Rust instead (dumper/mod.rs says so)	
 Dumper/XmlDumper.php	XmlDumper	385	ported	crates/dependency-injection/src/dumper/xml_dumper.rs
 Dumper/YamlDumper.php	YamlDumper	303	ported	crates/dependency-injection/src/dumper/yaml_dumper.rs
 EnvVarLoaderInterface.php	EnvVarLoaderInterface	5	ported	crates/dependency-injection/src/env_var_loader_interface.rs
@@ -144,9 +144,9 @@ Kernel/KernelTrait.php	KernelTrait	526	ported	crates/dependency-injection/src/ke
 Kernel/RequiredBundle.php	RequiredBundle	10	ported	crates/dependency-injection/src/kernel/required_bundle.rs
 Kernel/Resources/config/services.php	-	81	ported	crates/dependency-injection/src/kernel/services_config.rs
 Kernel/ServicesBundle.php	ServicesBundle	107	ported	crates/dependency-injection/src/kernel/services_bundle.rs
-LazyProxy/Instantiator/InstantiatorInterface.php	InstantiatorInterface	7	pending	
+LazyProxy/Instantiator/InstantiatorInterface.php	InstantiatorInterface	7	ported	crates/dependency-injection/src/lazy_proxy/instantiator.rs
 LazyProxy/Instantiator/LazyServiceInstantiator.php	LazyServiceInstantiator	26	ported	crates/dependency-injection/src/lazy_proxy/instantiator.rs crates/dependency-injection/src/service_creator.rs
-LazyProxy/Instantiator/RealServiceInstantiator.php	RealServiceInstantiator	10	pending	
+LazyProxy/Instantiator/RealServiceInstantiator.php	RealServiceInstantiator	10	ported	crates/dependency-injection/src/lazy_proxy/instantiator.rs
 LazyProxy/PhpDumper/DumperInterface.php	DumperInterface	8	ported	crates/dependency-injection/src/lazy_proxy/mod.rs
 LazyProxy/PhpDumper/LazyServiceDumper.php	LazyServiceDumper	141	ported	crates/dependency-injection/src/lazy_proxy/lazy_service_dumper.rs
 LazyProxy/PhpDumper/NullDumper.php	NullDumper	17	ported	crates/dependency-injection/src/lazy_proxy/null_dumper.rs

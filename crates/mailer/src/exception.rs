@@ -12,7 +12,7 @@
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
-//! Upstream: symfony/mailer Exception/ExceptionInterface.php Exception/InvalidArgumentException.php Exception/LogicException.php Exception/RuntimeException.php Exception/TransportException.php Exception/TransportExceptionInterface.php Exception/UnexpectedResponseException.php Exception/IncompleteDsnException.php Exception/UnsupportedSchemeException.php
+//! Upstream: symfony/mailer Exception/ExceptionInterface.php Exception/InvalidArgumentException.php Exception/LogicException.php Exception/RuntimeException.php Exception/TransportException.php Exception/TransportExceptionInterface.php Exception/UnexpectedResponseException.php Exception/IncompleteDsnException.php Exception/UnsupportedSchemeException.php Exception/HttpTransportException.php
 
 use std::fmt;
 use std::fmt::Write as _;

@@ -1,7 +1,7 @@
 # symfony/runtime at 8670c7b20dacb5b1bcc07891dc35546376685af1: upstream file	classes	code lines	status	rust files
 GenericRuntime.php	GenericRuntime	141	ported	crates/runtime/src/generic_runtime.rs
 Internal/BasicErrorHandler.php	BasicErrorHandler	29	ported	crates/runtime/src/error_handler.rs
-Internal/ComposerPlugin.php	ComposerPlugin	82	pending	
+Internal/ComposerPlugin.php	ComposerPlugin	82	n/a: Composer plugin that writes autoload_runtime.php; Cargo has no equivalent	
 Internal/Console/ApplicationRuntime.php	ApplicationRuntime	5	ported	crates/runtime/src/symfony_runtime.rs
 Internal/Console/Command/CommandRuntime.php	CommandRuntime	5	ported	crates/runtime/src/symfony_runtime.rs
 Internal/Console/Input/InputInterfaceRuntime.php	InputInterfaceRuntime	5	ported	crates/runtime/src/symfony_runtime.rs

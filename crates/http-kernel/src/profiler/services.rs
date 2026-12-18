@@ -16,7 +16,7 @@
 //! `VirtualRequestStack` only differs for the virtual requests of the
 //! console profiler, which is not ported.
 //!
-//! Upstream: none
+//! Upstream: symfony/http-kernel Profiler/ProfilerStateChecker.php
 
 use std::collections::BTreeMap;
 use std::fmt;

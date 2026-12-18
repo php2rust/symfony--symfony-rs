@@ -7,8 +7,7 @@
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
-//! Upstream: symfony/workflow Event/Event.php Event/HasContextTrait.php
-//! Event/EventNameTrait.php
+//! Upstream: symfony/workflow Event/Event.php Event/HasContextTrait.php Event/EventNameTrait.php
 
 use std::sync::Arc;
 

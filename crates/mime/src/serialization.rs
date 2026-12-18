@@ -13,10 +13,7 @@
 //! cannot hold (a `FormDataPart` field that is not a string, a part or an
 //! array) is refused with [`Class::NotPorted`].
 //!
-//! Upstream: symfony/mime RawMessage.php Message.php Email.php
-//! Part/AbstractPart.php Part/TextPart.php Part/DataPart.php
-//! Part/MessagePart.php Part/SMimePart.php Part/AbstractMultipartPart.php
-//! Part/Multipart/RelatedPart.php Part/Multipart/FormDataPart.php
+//! Upstream: symfony/mime RawMessage.php Message.php Email.php Part/AbstractPart.php Part/TextPart.php Part/DataPart.php Part/MessagePart.php Part/SMimePart.php Part/AbstractMultipartPart.php Part/Multipart/RelatedPart.php Part/Multipart/FormDataPart.php
 
 use std::sync::Arc;
 

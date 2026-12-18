@@ -4,7 +4,7 @@
 //! PHP's container holds any value; here a container holds services of
 //! one Rust type, so that no caller has to cast them back.
 //!
-//! Upstream: none
+//! Upstream: symfony/service-contracts ServiceProviderInterface.php
 
 use std::fmt;
 use std::sync::Arc;

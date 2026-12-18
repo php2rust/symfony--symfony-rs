@@ -1,11 +1,11 @@
 # symfony/form at 999df9a88cb78ee5027f2e2cc7dc2c92aea1348e: upstream file	classes	code lines	status	rust files
 AbstractExtension.php	AbstractExtension	91	ported	crates/form/src/abstract_extension.rs
 AbstractRendererEngine.php	AbstractRendererEngine	100	ported	crates/form/src/abstract_renderer_engine.rs
-AbstractType.php	AbstractType	27	pending	
-AbstractTypeExtension.php	AbstractTypeExtension	17	pending	
+AbstractType.php	AbstractType	27	ported	crates/form/src/form_type_interface.rs
+AbstractTypeExtension.php	AbstractTypeExtension	17	ported	crates/form/src/form_type_extension_interface.rs
 Button.php	Button	177	ported	crates/form/src/button.rs
 ButtonBuilder.php	ButtonBuilder	300	ported	crates/form/src/button_builder.rs
-ButtonTypeInterface.php	ButtonTypeInterface	4	pending	
+ButtonTypeInterface.php	ButtonTypeInterface	4	ported	crates/form/src/form_type_interface.rs
 CallbackTransformer.php	CallbackTransformer	19	ported	crates/form/src/callback_transformer.rs
 ChoiceList/ArrayChoiceList.php	ArrayChoiceList	112	ported	crates/form/src/choice_list/array_choice_list.rs
 ChoiceList/ChoiceList.php	ChoiceList	60	ported	crates/form/src/choice_list/facade.rs
@@ -34,7 +34,7 @@ ChoiceList/Loader/LazyChoiceLoader.php	LazyChoiceLoader	29	ported	crates/form/sr
 ChoiceList/View/ChoiceGroupView.php	ChoiceGroupView	13	ported	crates/form/src/choice_list/view/choice_group_view.rs
 ChoiceList/View/ChoiceListView.php	ChoiceListView	18	ported	crates/form/src/choice_list/view/choice_list_view.rs
 ChoiceList/View/ChoiceView.php	ChoiceView	13	ported	crates/form/src/choice_list/view/choice_view.rs
-ClearableErrorsInterface.php	ClearableErrorsInterface	5	pending	
+ClearableErrorsInterface.php	ClearableErrorsInterface	5	ported	crates/form/src/form_interface.rs
 ClickableInterface.php	ClickableInterface	5	ported	crates/form/src/button.rs
 Command/DebugCommand.php	DebugCommand	227	ported	crates/form/src/command/debug_command.rs
 Console/Descriptor/Descriptor.php	Descriptor	150	ported	crates/form/src/console/descriptor/descriptor.rs
@@ -253,12 +253,12 @@ ResolvedFormTypeInterface.php	ResolvedFormTypeInterface	15	ported	crates/form/sr
 ReversedTransformer.php	ReversedTransformer	16	ported	crates/form/src/reversed_transformer.rs
 SubmitButton.php	SubmitButton	19	ported	crates/form/src/button.rs
 SubmitButtonBuilder.php	SubmitButtonBuilder	8	ported	crates/form/src/button_builder.rs
-SubmitButtonTypeInterface.php	SubmitButtonTypeInterface	4	pending	
-Test/FormBuilderInterface.php	FormBuilderInterface	5	pending	
+SubmitButtonTypeInterface.php	SubmitButtonTypeInterface	4	ported	crates/form/src/form_type_interface.rs
+Test/FormBuilderInterface.php	FormBuilderInterface	5	n/a: PHPUnit helper (mock interfaces, base test case or test trait)	
 Test/FormIntegrationTestCase.php	FormIntegrationTestCase	37	ported	crates/form/tests/extension/core/types/base_type_test_case.rs
-Test/FormInterface.php	FormInterface	5	pending	
-Test/FormPerformanceTestCase.php	FormPerformanceTestCase	31	pending	
-Test/Traits/ValidatorExtensionTrait.php	ValidatorExtensionTrait	26	pending	
+Test/FormInterface.php	FormInterface	5	n/a: PHPUnit helper (mock interfaces, base test case or test trait)	
+Test/FormPerformanceTestCase.php	FormPerformanceTestCase	31	n/a: PHPUnit helper (mock interfaces, base test case or test trait)	
+Test/Traits/ValidatorExtensionTrait.php	ValidatorExtensionTrait	26	n/a: PHPUnit helper (mock interfaces, base test case or test trait)	
 Test/TypeTestCase.php	TypeTestCase	36	ported	crates/form/tests/extension/core/types/base_type_test_case.rs
 Util/FormUtil.php	FormUtil	71	ported	crates/form/src/util/form_util.rs
 Util/InheritDataAwareIterator.php	InheritDataAwareIterator	12	ported	crates/form/src/form.rs

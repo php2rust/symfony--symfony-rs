@@ -10,7 +10,7 @@
 //! not. PHP's error handler around a clone and the garbage collector
 //! switch have no counterpart.
 //!
-//! Upstream: symfony/var-dumper Cloner/AbstractCloner.php
+//! Upstream: symfony/var-dumper Cloner/AbstractCloner.php Cloner/ClonerInterface.php
 
 use std::collections::HashMap;
 use std::sync::{Arc, PoisonError, RwLock};

@@ -46,7 +46,7 @@ NodeVisitor/Scope.php	Scope	47	ported	crates/twig-bridge/src/extension/translati
 NodeVisitor/TranslationDefaultDomainNodeVisitor.php	TranslationDefaultDomainNodeVisitor	91	ported	crates/twig-bridge/src/extension/translation_extension/definition.rs
 NodeVisitor/TranslationNodeVisitor.php	TranslationNodeVisitor	152	ported	crates/twig-bridge/src/extension/translation_extension/definition.rs
 Test/FormLayoutTestCase.php	FormLayoutTestCase	109	ported	crates/twig-bridge/tests/form/form_layout_test_case.rs
-Test/Traits/RuntimeLoaderProvider.php	RuntimeLoaderProvider	14	pending	
+Test/Traits/RuntimeLoaderProvider.php	RuntimeLoaderProvider	14	n/a: PHPUnit test trait	
 TokenParser/DumpTokenParser.php	DumpTokenParser	34	ported	crates/twig-bridge/src/extension/dump_extension/definition.rs
 TokenParser/FormThemeTokenParser.php	FormThemeTokenParser	34	ported	crates/twig-bridge/src/extension/form_extension/definition.rs
 TokenParser/StopwatchTokenParser.php	StopwatchTokenParser	34	ported	crates/twig-bridge/src/extension/stopwatch_extension/definition.rs

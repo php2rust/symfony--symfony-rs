@@ -155,6 +155,7 @@ class ReferenceParityTests(unittest.TestCase):
             "// missing mapping\n",
             "//! Upstream: symfony/unknown Example.php\n",
             "//! Upstream: symfony/example\n",
+            "//! Upstream: symfony/example Example.php\n//! Other.php\n",
         ):
             with self.subTest(content=content):
                 self.write(name, content)

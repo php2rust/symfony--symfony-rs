@@ -3,7 +3,7 @@
 //! `Write/PhpGenerator.php` writes that file (the same checks, the same
 //! `json_encode()` calls and depths, the same chunk boundaries).
 //!
-//! Upstream: none
+//! Upstream: symfony/json-streamer StreamWriterInterface.php
 
 use std::collections::{HashMap, HashSet};
 

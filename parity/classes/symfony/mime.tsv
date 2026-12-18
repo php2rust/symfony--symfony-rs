@@ -49,18 +49,18 @@ MessageConverter.php	MessageConverter	87	ported	crates/mime/src/message_converte
 MimeTypeGuesserInterface.php	MimeTypeGuesserInterface	6	ported	crates/mime/src/mime_types.rs
 MimeTypes.php	MimeTypes	3796	ported	crates/mime/src/map.rs crates/mime/src/mime_types.rs
 MimeTypesInterface.php	MimeTypesInterface	6	ported	crates/mime/src/mime_types.rs
-Part/AbstractMultipartPart.php	AbstractMultipartPart	91	ported	crates/mime/src/part/abstract_multipart_part.rs
-Part/AbstractPart.php	AbstractPart	101	ported	crates/mime/src/part.rs
-Part/DataPart.php	DataPart	108	ported	crates/mime/src/part/data_part.rs
+Part/AbstractMultipartPart.php	AbstractMultipartPart	91	ported	crates/mime/src/part/abstract_multipart_part.rs crates/mime/src/serialization.rs
+Part/AbstractPart.php	AbstractPart	101	ported	crates/mime/src/part.rs crates/mime/src/serialization.rs
+Part/DataPart.php	DataPart	108	ported	crates/mime/src/part/data_part.rs crates/mime/src/serialization.rs
 Part/File.php	File	29	ported	crates/mime/src/part/file.rs
-Part/MessagePart.php	MessagePart	45	ported	crates/mime/src/part/message_part.rs
+Part/MessagePart.php	MessagePart	45	ported	crates/mime/src/part/message_part.rs crates/mime/src/serialization.rs
 Part/Multipart/AlternativePart.php	AlternativePart	9	ported	crates/mime/src/part/abstract_multipart_part.rs
 Part/Multipart/DigestPart.php	DigestPart	14	ported	crates/mime/src/part/abstract_multipart_part.rs
-Part/Multipart/FormDataPart.php	FormDataPart	77	ported	crates/mime/src/part/multipart/form_data_part.rs
+Part/Multipart/FormDataPart.php	FormDataPart	77	ported	crates/mime/src/part/multipart/form_data_part.rs crates/mime/src/serialization.rs
 Part/Multipart/MixedPart.php	MixedPart	9	ported	crates/mime/src/part/abstract_multipart_part.rs
-Part/Multipart/RelatedPart.php	RelatedPart	49	ported	crates/mime/src/part/abstract_multipart_part.rs
-Part/SMimePart.php	SMimePart	82	ported	crates/mime/src/part/smime_part.rs
-Part/TextPart.php	TextPart	201	ported	crates/mime/src/part/text_part.rs
+Part/Multipart/RelatedPart.php	RelatedPart	49	ported	crates/mime/src/part/abstract_multipart_part.rs crates/mime/src/serialization.rs
+Part/SMimePart.php	SMimePart	82	ported	crates/mime/src/part/smime_part.rs crates/mime/src/serialization.rs
+Part/TextPart.php	TextPart	201	ported	crates/mime/src/part/text_part.rs crates/mime/src/serialization.rs
 RawMessage.php	RawMessage	71	ported	crates/mime/src/raw_message.rs crates/mime/src/serialization.rs
 Test/Constraint/EmailAddressContains.php	EmailAddressContains	39	ported	crates/mime/src/test/constraint/email_address_contains.rs
 Test/Constraint/EmailAttachmentCount.php	EmailAttachmentCount	26	ported	crates/mime/src/test/constraint/email_attachment_count.rs

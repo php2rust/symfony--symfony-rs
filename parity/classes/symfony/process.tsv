@@ -14,8 +14,8 @@ Messenger/RunProcessContext.php	RunProcessContext	16	ported	crates/process/src/m
 Messenger/RunProcessMessage.php	RunProcessMessage	23	ported	crates/process/src/messenger.rs
 Messenger/RunProcessMessageHandler.php	RunProcessMessageHandler	19	ported	crates/process/src/messenger.rs
 PhpExecutableFinder.php	PhpExecutableFinder	56	ported	crates/process/src/php_executable_finder.rs
-PhpProcess.php	PhpProcess	38	pending	
-PhpSubprocess.php	PhpSubprocess	89	pending	
+PhpProcess.php	PhpProcess	38	n/a: runs PHP code with the php binary	
+PhpSubprocess.php	PhpSubprocess	89	n/a: runs PHP code with the php binary	
 Pipes/AbstractPipes.php	AbstractPipes	147	ported	crates/process/src/pipes.rs
 Pipes/PipesInterface.php	PipesInterface	11	ported	crates/process/src/pipes.rs
 Pipes/UnixPipes.php	UnixPipes	99	ported	crates/process/src/pipes.rs

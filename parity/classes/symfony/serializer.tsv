@@ -99,7 +99,7 @@ Normalizer/DataUriNormalizer.php	DataUriNormalizer	104	ported	crates/serializer/
 Normalizer/DateIntervalNormalizer.php	DateIntervalNormalizer	77	ported	crates/serializer/src/normalizer/date_interval_normalizer.rs
 Normalizer/DateTimeNormalizer.php	DateTimeNormalizer	128	ported	crates/serializer/src/normalizer/date_time_normalizer.rs
 Normalizer/DateTimeZoneNormalizer.php	DateTimeZoneNormalizer	38	ported	crates/serializer/src/normalizer/date_time_zone_normalizer.rs
-Normalizer/DenormalizableInterface.php	DenormalizableInterface	5	pending	
+Normalizer/DenormalizableInterface.php	DenormalizableInterface	5	ported	crates/serializer/src/normalizer/custom_normalizer.rs
 Normalizer/DenormalizerAwareInterface.php	DenormalizerAwareInterface	5	ported	crates/serializer/src/normalizer.rs
 Normalizer/DenormalizerAwareTrait.php	DenormalizerAwareTrait	9	ported	crates/serializer/src/normalizer.rs
 Normalizer/DenormalizerInterface.php	DenormalizerInterface	16	ported	crates/serializer/src/normalizer.rs
@@ -107,7 +107,7 @@ Normalizer/FormErrorNormalizer.php	FormErrorNormalizer	56	ported	crates/serializ
 Normalizer/GetSetMethodNormalizer.php	GetSetMethodNormalizer	156	ported	crates/serializer/src/normalizer/get_set_method_normalizer.rs
 Normalizer/JsonSerializableNormalizer.php	JsonSerializableNormalizer	37	ported	crates/serializer/src/normalizer/json_serializable_normalizer.rs
 Normalizer/MimeMessageNormalizer.php	MimeMessageNormalizer	103	ported	crates/serializer/src/normalizer/mime_message_normalizer.rs
-Normalizer/NormalizableInterface.php	NormalizableInterface	5	pending	
+Normalizer/NormalizableInterface.php	NormalizableInterface	5	ported	crates/serializer/src/normalizer/custom_normalizer.rs
 Normalizer/NormalizerAwareInterface.php	NormalizerAwareInterface	5	ported	crates/serializer/src/normalizer.rs
 Normalizer/NormalizerAwareTrait.php	NormalizerAwareTrait	9	ported	crates/serializer/src/normalizer.rs
 Normalizer/NormalizerInterface.php	NormalizerInterface	11	ported	crates/serializer/src/normalizer.rs
