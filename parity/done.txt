@@ -19,3 +19,8 @@ symfony/security-http
 symfony/security-bundle
 symfony/filesystem
 symfony/html-sanitizer
+symfony/emoji
+symfony/string
+symfony/twig-bridge
+symfony/http-kernel
+symfony/http-client

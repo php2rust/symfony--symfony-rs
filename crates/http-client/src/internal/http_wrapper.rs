@@ -703,6 +703,12 @@ impl HttpStream {
         self.timed_out
     }
 
+    /// Body bytes read with the head and not read yet (PHP's
+    /// `unread_bytes`, in part).
+    pub fn unread_bytes(&self) -> usize {
+        self.pending.len()
+    }
+
     /// `feof($h)`.
     pub fn eof(&self) -> bool {
         self.eof && self.pending.is_empty()

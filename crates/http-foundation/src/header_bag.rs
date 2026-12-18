@@ -161,6 +161,10 @@ struct Response {
     computed_cache_control: PhpArray,
     cookies: CookieTree,
     header_names: Ordered<PhpString>,
+    /// A subclass whose `computeCacheControlValue()` returns
+    /// `getCacheControlHeader()` (see
+    /// [`ResponseHeaderBag::keeping_cache_control`]).
+    keep_cache_control: bool,
 }
 
 /// `HeaderBag`.
@@ -531,6 +535,9 @@ impl HeaderBag {
 
     /// `ResponseHeaderBag::computeCacheControlValue()`.
     fn compute_cache_control_value(&mut self) -> PhpString {
+        if self.response.as_ref().is_some_and(|r| r.keep_cache_control) {
+            return self.cache_control_header().unwrap_or_default();
+        }
         if self.cache_control.is_empty() {
             if self.has("Last-Modified") || self.has("Expires") {
                 // allows for heuristic expiration (RFC 7234 Section 4.2.2)
@@ -682,6 +689,25 @@ impl ResponseHeaderBag {
     ) -> Result<Self> {
         let mut bag = HeaderBag {
             response: Some(Response::default()),
+            ..HeaderBag::default()
+        };
+        bag.add(headers)?;
+        bag.response_defaults()?;
+        Ok(Self(bag))
+    }
+
+    /// `new class($headers) extends ResponseHeaderBag` whose
+    /// `computeCacheControlValue()` returns `getCacheControlHeader()`,
+    /// which keeps the original value (symfony/http-kernel's
+    /// `HttpClientKernel`).
+    pub fn keeping_cache_control<K: AsRef<[u8]>, V: Into<HeaderValues>>(
+        headers: impl IntoIterator<Item = (K, V)>,
+    ) -> Result<Self> {
+        let mut bag = HeaderBag {
+            response: Some(Response {
+                keep_cache_control: true,
+                ..Response::default()
+            }),
             ..HeaderBag::default()
         };
         bag.add(headers)?;

@@ -102,6 +102,12 @@ pub trait HttpKernelInterface: Send + Sync {
     fn as_http_cache(&self) -> Option<&crate::http_cache::HttpCache> {
         None
     }
+
+    /// `method_exists($kernel, 'terminateWithException')`: the kernel as
+    /// an `HttpKernel`, the one kernel with that method.
+    fn as_http_kernel(&self) -> Option<&HttpKernel> {
+        None
+    }
 }
 
 impl dyn HttpKernelInterface {
@@ -545,6 +551,10 @@ impl HttpKernelInterface for HttpKernel {
     }
 
     fn as_terminable_kernel(&self) -> Option<&dyn TerminableInterface> {
+        Some(self)
+    }
+
+    fn as_http_kernel(&self) -> Option<&HttpKernel> {
         Some(self)
     }
 }

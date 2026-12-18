@@ -1,7 +1,7 @@
 //! Port of symfony/string's `AsciiSluggerTest` (with ext-intl). The
 //! emoji tests (`testSlugEmoji`, `testSlugEmojiWithSetLocale`,
 //! `testHyphenatedLocaleUsesParentEmojiTransliterator`) need
-//! symfony/emoji, which is not ported.
+//! symfony/emoji (feature `emoji`).
 //!
 //! Upstream: symfony/string Tests/Slugger/AsciiSluggerTest.php
 
@@ -121,4 +121,97 @@ fn testGetLocaleDefaultsToEmptyString() {
 
     slugger.set_locale("en");
     assert_eq!("en", slugger.get_locale());
+}
+
+#[cfg(feature = "emoji")]
+#[test]
+fn testHyphenatedLocaleUsesParentEmojiTransliterator() {
+    let slugger = AsciiSlugger::default().with_emoji(true).unwrap();
+
+    assert_eq!(
+        slug(&slugger, "😺", "-", Some("zh_Hant_HK")),
+        slug(&slugger, "😺", "-", Some("zh-Hant-HK"))
+    );
+}
+
+/// `provideSlugEmojiTests()`.
+#[cfg(feature = "emoji")]
+#[rstest::rstest]
+#[case::fr(
+    "un-chat-qui-sourit-chat-noir-et-un-tete-de-lion-vont-au-parc-national",
+    "un 😺, 🐈‍⬛, et un 🦁 vont au 🏞️",
+    Some("fr"),
+    symfony_string::slugger::Emoji::SameLocale
+)]
+#[case::en(
+    "a-grinning-cat-black-cat-and-a-lion-go-to-national-park-smiling-face-with-heart-eyes-party-popper-yellow-heart",
+    "a 😺, 🐈‍⬛, and a 🦁 go to 🏞️... 😍 🎉 💛",
+    Some("en"),
+    symfony_string::slugger::Emoji::SameLocale
+)]
+#[case::no_locale(
+    "a-and-a-go-to",
+    "a 😺, 🐈‍⬛, and a 🦁 go to 🏞️... 😍 🎉 💛",
+    None,
+    symfony_string::slugger::Emoji::SameLocale
+)]
+#[case::slack(
+    "a-smiley-cat-black-cat-and-a-lion-face-go-to-national-park-heart-eyes-tada-yellow-heart",
+    "a 😺, 🐈‍⬛, and a 🦁 go to 🏞️... 😍 🎉 💛",
+    None,
+    "slack".into()
+)]
+#[case::github(
+    "a-smiley-cat-black-cat-and-a-lion-go-to-national-park-heart-eyes-tada-yellow-heart",
+    "a 😺, 🐈‍⬛, and a 🦁 go to 🏞️... 😍 🎉 💛",
+    None,
+    "github".into()
+)]
+#[case::en_github(
+    "a-smiley-cat-black-cat-and-a-lion-go-to-national-park-heart-eyes-tada-yellow-heart",
+    "a 😺, 🐈‍⬛, and a 🦁 go to 🏞️... 😍 🎉 💛",
+    Some("en"),
+    "github".into()
+)]
+#[case::parent_locale(
+    "un-chat-qui-sourit-chat-noir-et-un-tete-de-lion-vont-au-parc-national",
+    "un 😺, 🐈‍⬛, et un 🦁 vont au 🏞️",
+    Some("fr_XX"), // Fallback on parent locale
+    symfony_string::slugger::Emoji::SameLocale
+)]
+#[case::undefined_locale(
+    "un-et-un-vont-au",
+    "un 😺, 🐈‍⬛, et un 🦁 vont au 🏞️",
+    Some("undefined_locale"), // Behaves the same as if emoji support is disabled
+    symfony_string::slugger::Emoji::SameLocale
+)]
+fn testSlugEmoji(
+    #[case] expected: &str,
+    #[case] string: &str,
+    #[case] locale: Option<&str>,
+    #[case] emoji: symfony_string::slugger::Emoji,
+) {
+    let slugger = AsciiSlugger::default();
+    let slugger = slugger.with_emoji(emoji).unwrap();
+
+    assert_eq!(expected, slug(&slugger, string, "-", locale));
+}
+
+/// `setlocale(LC_ALL, 'C.UTF-8')` changes nothing the slugger reads: the
+/// slug has no locale.
+#[cfg(feature = "emoji")]
+#[test]
+fn testSlugEmojiWithSetLocale() {
+    let slugger = AsciiSlugger::default();
+    let slugger = slugger.with_emoji(true).unwrap();
+
+    assert_eq!(
+        "a-and-a-go-to",
+        slug(
+            &slugger,
+            "a 😺, 🐈‍⬛, and a 🦁 go to 🏞️... 😍 🎉 💛",
+            "-",
+            None
+        )
+    );
 }

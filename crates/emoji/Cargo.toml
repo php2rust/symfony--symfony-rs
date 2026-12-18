@@ -1,0 +1,21 @@
+[package]
+name = "symfony-emoji"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+description = "Port of the symfony/emoji component: EmojiTransliterator on symfony/emoji's CLDR emoji maps"
+# The integration tests build as one binary (tests/main.rs) instead of one
+# per file: one link and one set of build artifacts.
+autotests = false
+
+[[test]]
+name = "integration"
+path = "tests/main.rs"
+
+[dev-dependencies]
+rstest = "0.26.1"
+serde_json = "1.0.154"
+
+[lints]
+workspace = true

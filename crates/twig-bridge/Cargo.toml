@@ -22,7 +22,12 @@ console = ["dep:symfony-console", "dep:regex", "dep:symfony-deprecation-contract
 # The Twig constraint and TwigValidator (Validator/Constraints/).
 validator = ["dep:symfony-validator", "dep:regex", "dep:symfony-deprecation-contracts"]
 
+# The emojify filter (Extension/EmojiExtension.php; symfony/emoji is in
+# upstream's require-dev only).
+emoji = ["dep:symfony-emoji"]
+
 [dependencies]
+symfony-emoji = { path = "../emoji", optional = true }
 # `iconv()` to the environment's charset in `form_encode_currency`.
 encoding_rs = "0.8.44"
 # hash('xxh128') of a template name: TranslationDefaultDomainNodeVisitor's

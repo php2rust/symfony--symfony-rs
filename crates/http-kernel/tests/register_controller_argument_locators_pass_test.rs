@@ -8,9 +8,8 @@
 //! a shared builder whose class registry has `ServiceLocator`'s
 //! constructor and PHP's `current()` ([`compiled`]).
 //!
-//! Not ported (pending): testAutowireAttribute, whose `expression:` and
-//! `@=` arguments need an `ExpressionLanguage` in `ContainerBuilder`
-//! (symfony-dependency-injection has none).
+//! `CustomAutowire` (a user subclass of `Autowire`) is created by the
+//! constructor its class metadata gives (`parent::__construct(param:)`).
 //!
 //! Upstream: symfony/http-kernel Tests/DependencyInjection/RegisterControllerArgumentLocatorsPassTest.php
 
@@ -19,14 +18,18 @@ use std::sync::{Arc, Mutex};
 use php_value::array::Key;
 use php_value::vectors::phpunit_equals;
 use php_value::{PhpArray, Value, php_array};
+use symfony_dependency_injection::argument::lazy_closure::LazyClosure;
 use symfony_dependency_injection::argument::{RewindableGenerator, ServiceClosureArgument};
+use symfony_dependency_injection::attribute::autowire;
 use symfony_dependency_injection::class_metadata::{
     AttributeMetadata, ClassKind, ClassMetadata, ClassRegistry, FunctionMetadata, Implementation,
     MethodMetadata, ParameterMetadata, Visibility,
 };
 use symfony_dependency_injection::compiler::{CompilerPassInterface, new_autowire_attribute};
 use symfony_dependency_injection::container_interface::ContainerInterface;
+use symfony_dependency_injection::object::downcast;
 use symfony_dependency_injection::service_locator::{self, SERVICE_LOCATOR_CLASS, ServiceLocator};
+use symfony_dependency_injection::service_object::ServiceObject;
 use symfony_dependency_injection::{
     ContainerBuilder, Definition, ErrorKind, InvalidBehavior, Reference, Result,
 };
@@ -44,6 +47,8 @@ const AUTOWIRE_ITERATOR: &str =
     "Symfony\\Component\\DependencyInjection\\Attribute\\AutowireIterator";
 const AUTOWIRE_LOCATOR: &str =
     "Symfony\\Component\\DependencyInjection\\Attribute\\AutowireLocator";
+const AUTOWIRE_CALLABLE: &str =
+    "Symfony\\Component\\DependencyInjection\\Attribute\\AutowireCallable";
 
 fn c(short: &str) -> String {
     format!("{NS}{short}")
@@ -238,6 +243,85 @@ fn registry() -> Arc<ClassRegistry> {
                         })
                         .unwrap()
                     ])],
+                ),
+            ],
+        )],
+    ));
+    // interface FooInterface { public function foo(); }
+    registry.add_class(
+        ClassMetadata::interface(&c("FooInterface")).with_method(MethodMetadata::public("foo")),
+    );
+    // class CustomAutowire extends Autowire { __construct(string $parameter)
+    // { parent::__construct(param: $parameter); } }
+    registry.add_class(
+        ClassMetadata::class(&c("CustomAutowire"))
+            .with_parent(AUTOWIRE)
+            .with_method(method("__construct", vec![p("parameter", "string")]))
+            .with_constructor(|arguments| {
+                let parameter = arguments
+                    .get(&Key::Int(0))
+                    .or_else(|| arguments.get(&Key::from("parameter")))
+                    .and_then(Value::to_php_string)
+                    .map(|s| s.to_string_lossy().into_owned());
+                autowire::new(
+                    &c("CustomAutowire"),
+                    autowire::Arguments {
+                        param: parameter,
+                        ..autowire::Arguments::default()
+                    },
+                )
+            }),
+    );
+    registry.add_class(class(
+        "WithAutowireAttribute",
+        vec![method(
+            "fooAction",
+            vec![
+                with(
+                    p("service1", "stdClass"),
+                    AUTOWIRE,
+                    php_array!["service" => "some.id"],
+                ),
+                with(
+                    p("value", "string"),
+                    AUTOWIRE,
+                    php_array!["value" => "%some.parameter%/bar"],
+                ),
+                with(
+                    p("expression", "string"),
+                    AUTOWIRE,
+                    php_array!["expression" => "parameter('some.parameter')"],
+                ),
+                with(
+                    p("serviceAsValue", "stdClass"),
+                    AUTOWIRE,
+                    php_array!["@some.id"],
+                ),
+                with(
+                    p("expressionAsValue", "stdClass"),
+                    AUTOWIRE,
+                    php_array!["@=service('some.id')"],
+                ),
+                with(p("rawValue", "string"), AUTOWIRE, php_array!["bar"]),
+                with(
+                    p("suit", SUIT),
+                    AUTOWIRE,
+                    php_array!["env" => format!("enum:\\{SUIT}:APP_SUIT")],
+                ),
+                with(
+                    p("escapedRawValue", "string"),
+                    AUTOWIRE,
+                    php_array!["@@bar"],
+                ),
+                with(
+                    p("customAutowire", "string"),
+                    &c("CustomAutowire"),
+                    php_array!["some.parameter"],
+                ),
+                with(
+                    p("autowireCallable", &c("FooInterface")),
+                    AUTOWIRE_CALLABLE,
+                    php_array!["service" => "some.id", "method" => "bar"],
                 ),
             ],
         )],
@@ -872,6 +956,59 @@ fn testResponseArgumentIsIgnored() {
         keys(&controllers(&container)).is_empty(),
         "Response typed argument is ignored"
     );
+}
+
+#[test]
+fn testAutowireAttribute() {
+    let mut container = container();
+    container
+        .get_definition("argument_resolver.service")
+        .unwrap()
+        .set_class(Some("stdClass"));
+
+    container
+        .register("some.id", Some("stdClass"))
+        .unwrap()
+        .set_public(true);
+    container.set_parameter("some.parameter", "foo").unwrap();
+
+    tagged(&mut container, "foo", "WithAutowireAttribute");
+
+    process(&mut container).unwrap();
+    let (container, locator_id) = compiled(container);
+
+    let locator = action_service_locator(&container, &locator_id, "foo::fooAction");
+    let locator = locator_of(&locator);
+
+    let std_class = |value: &Value| value.as_object().is_some_and(|o| o.class() == "stdClass");
+    assert_eq!(10, locator.get_provided_services().len());
+    assert!(std_class(&locator.get("service1").unwrap()));
+    assert!(Value::from("foo/bar").identical(&locator.get("value").unwrap()));
+    assert!(Value::from("foo").identical(&locator.get("expression").unwrap()));
+    assert!(std_class(&locator.get("serviceAsValue").unwrap()));
+    assert!(std_class(&locator.get("expressionAsValue").unwrap()));
+    assert!(Value::from("bar").identical(&locator.get("rawValue").unwrap()));
+    let suit = locator.get("suit").unwrap();
+    assert!(
+        suit.to_php_string()
+            .unwrap()
+            .to_string_lossy()
+            .contains("Symfony_Component_HttpKernel_Tests_Fixtures_Suit_APP_SUIT"),
+        "{suit:?}"
+    );
+    assert!(Value::from("@bar").identical(&locator.get("escapedRawValue").unwrap()));
+    assert!(Value::from("foo").identical(&locator.get("customAutowire").unwrap()));
+    let autowire_callable = locator.get("autowireCallable").unwrap();
+    let object = autowire_callable.as_object().unwrap();
+    assert!(object.instance_of(&c("FooInterface")));
+    assert!(object.instance_of(LazyClosure::CLASS));
+    let service = downcast::<ServiceObject>(&autowire_callable)
+        .unwrap()
+        .read_property("service")
+        .unwrap()
+        .unwrap();
+    assert!(std_class(&service));
+    assert!(!locator.has("service2"));
 }
 
 #[test]

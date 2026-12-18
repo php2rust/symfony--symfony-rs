@@ -1,0 +1,132 @@
+//! Port of Symfony\Bridge\Twig\Extension\EmojiExtension.php: the
+//! `emojify` filter, which turns short codes (`:wave:`) into emoji with
+//! symfony-emoji's reverse transliterators (feature `emoji`).
+//!
+//! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
+//!
+//! Upstream: symfony/twig-bridge Extension/EmojiExtension.php
+
+use std::any::Any;
+
+use php_value::Value;
+#[cfg(feature = "emoji")]
+use symfony_emoji::EmojiTransliterator;
+use twig::TwigCallable;
+use twig::error::Error;
+use twig::extension::Extension;
+use twig::runtime::{Call, R};
+use twig::util::callable_arguments::Parameter;
+
+use crate::php;
+
+const EMOJIFY: &str = "Symfony\\Bridge\\Twig\\Extension\\EmojiExtension::emojify";
+
+/// `final class EmojiExtension extends AbstractExtension`.
+#[derive(Debug)]
+pub struct EmojiExtension {
+    default_catalog: String,
+}
+
+impl EmojiExtension {
+    /// `EmojiExtension::class`.
+    pub const CLASS: &str = "Symfony\\Bridge\\Twig\\Extension\\EmojiExtension";
+
+    /// `new EmojiExtension($defaultCatalog)` (`'text'` when `None`).
+    ///
+    /// # Errors
+    ///
+    /// Upstream's `LogicException` without symfony/emoji (feature
+    /// `emoji`).
+    pub fn new(default_catalog: Option<&str>) -> Result<Self, Error> {
+        if !cfg!(feature = "emoji") {
+            return Err(Error::logic(
+                "You cannot use the \"emojify\" filter as the \"Emoji\" component is not installed. Try running \"composer require symfony/emoji\".",
+            ));
+        }
+        Ok(Self {
+            default_catalog: default_catalog.unwrap_or("text").to_owned(),
+        })
+    }
+
+    /// `emojify($string, $catalog)`: converts emoji short codes (`:wave:`)
+    /// to real emoji (👋).
+    ///
+    /// # Errors
+    ///
+    /// A `LogicException` for a catalog that has no reverse map (and,
+    /// without symfony/emoji, the one of [`EmojiExtension::new`]).
+    pub fn emojify(&self, string: &str, catalog: Option<&str>) -> Result<String, Error> {
+        let catalog = catalog.unwrap_or(&self.default_catalog);
+        #[cfg(feature = "emoji")]
+        {
+            let tr = EmojiTransliterator::create(catalog, EmojiTransliterator::REVERSE).map_err(
+                |_| Error::logic(format!("The emoji catalog \"{catalog}\" is not available.")),
+            )?;
+            Ok(tr.transliterate_str(string))
+        }
+        #[cfg(not(feature = "emoji"))]
+        {
+            let _ = (string, catalog);
+            Self::new(None).map(|_| String::new())
+        }
+    }
+}
+
+impl Extension for EmojiExtension {
+    fn name(&self) -> &str {
+        Self::CLASS
+    }
+
+    fn filters(&self) -> Vec<TwigCallable> {
+        vec![TwigCallable::filter("emojify", Some(EMOJIFY)).rust(
+            "::symfony_twig_bridge::extension::emoji_extension::emojify",
+            vec![
+                Parameter::required("string"),
+                Parameter::optional_null("catalog"),
+            ],
+        )]
+    }
+
+    fn as_any(&self) -> Option<&dyn Any> {
+        Some(self)
+    }
+}
+
+/// The `emojify` filter.
+///
+/// # Errors
+///
+/// A `TypeError` for arguments that are not strings, the `LogicException`
+/// of an unknown catalog, and a `LogicException` when the environment's
+/// extension is not this port's.
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "the signature compiled templates call"
+)]
+pub fn emojify(call: &Call<'_>, arguments: Vec<Value>) -> R {
+    let string = php::string(
+        arguments.first().unwrap_or(&Value::Null),
+        EMOJIFY,
+        1,
+        "string",
+    )?;
+    let catalog = match arguments.get(1) {
+        None | Some(Value::Null) => None,
+        Some(value) => Some(php::string(value, EMOJIFY, 2, "catalog")?),
+    };
+    let extension = call.env.extension(EmojiExtension::CLASS)?;
+    let extension = extension
+        .as_any()
+        .and_then(|any| any.downcast_ref::<EmojiExtension>())
+        .ok_or_else(|| {
+            Error::logic(format!(
+                "The \"{}\" extension is not this port's.",
+                EmojiExtension::CLASS
+            ))
+        })?;
+    let emojified = extension.emojify(
+        &string.to_string_lossy(),
+        catalog.map(|s| s.to_string_lossy().into_owned()).as_deref(),
+    )?;
+    Ok(Value::from(emojified))
+}

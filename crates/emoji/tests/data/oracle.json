@@ -1,0 +1,4694 @@
+{
+    "versions": {
+        "php": "8.4.27",
+        "icu": "72.1"
+    },
+    "list_ids": [
+        "emoji-af",
+        "emoji-ak",
+        "emoji-am",
+        "emoji-ar",
+        "emoji-ar_sa",
+        "emoji-as",
+        "emoji-ast",
+        "emoji-az",
+        "emoji-ba",
+        "emoji-be",
+        "emoji-bew",
+        "emoji-bg",
+        "emoji-bgn",
+        "emoji-blo",
+        "emoji-bn",
+        "emoji-br",
+        "emoji-bs",
+        "emoji-ca",
+        "emoji-ca_es",
+        "emoji-ca_es_valencia",
+        "emoji-ccp",
+        "emoji-ceb",
+        "emoji-chr",
+        "emoji-ckb",
+        "emoji-cs",
+        "emoji-cv",
+        "emoji-cy",
+        "emoji-da",
+        "emoji-de",
+        "emoji-de_ch",
+        "emoji-dsb",
+        "emoji-el",
+        "emoji-en",
+        "emoji-en_001",
+        "emoji-en_au",
+        "emoji-en_ca",
+        "emoji-en_gb",
+        "emoji-en_in",
+        "emoji-es",
+        "emoji-es_419",
+        "emoji-es_mx",
+        "emoji-es_us",
+        "emoji-et",
+        "emoji-eu",
+        "emoji-fa",
+        "emoji-ff_adlm",
+        "emoji-fi",
+        "emoji-fil",
+        "emoji-fo",
+        "emoji-fr",
+        "emoji-fr_ca",
+        "emoji-frr",
+        "emoji-ga",
+        "emoji-gd",
+        "emoji-github",
+        "emoji-gitlab",
+        "emoji-gl",
+        "emoji-gu",
+        "emoji-ha",
+        "emoji-ha_ne",
+        "emoji-he",
+        "emoji-hi",
+        "emoji-hi_latn",
+        "emoji-hr",
+        "emoji-hsb",
+        "emoji-hu",
+        "emoji-hy",
+        "emoji-ia",
+        "emoji-id",
+        "emoji-ig",
+        "emoji-is",
+        "emoji-it",
+        "emoji-ja",
+        "emoji-jv",
+        "emoji-ka",
+        "emoji-kab",
+        "emoji-kk",
+        "emoji-kk_arab",
+        "emoji-kl",
+        "emoji-km",
+        "emoji-kn",
+        "emoji-ko",
+        "emoji-kok",
+        "emoji-ku",
+        "emoji-ky",
+        "emoji-lb",
+        "emoji-lij",
+        "emoji-lo",
+        "emoji-lt",
+        "emoji-lv",
+        "emoji-mi",
+        "emoji-mk",
+        "emoji-ml",
+        "emoji-mn",
+        "emoji-mni",
+        "emoji-mr",
+        "emoji-ms",
+        "emoji-mt",
+        "emoji-my",
+        "emoji-ne",
+        "emoji-nl",
+        "emoji-nn",
+        "emoji-no",
+        "emoji-nso",
+        "emoji-oc",
+        "emoji-om",
+        "emoji-or",
+        "emoji-pa",
+        "emoji-pa_arab",
+        "emoji-pap",
+        "emoji-pcm",
+        "emoji-pl",
+        "emoji-ps",
+        "emoji-pt",
+        "emoji-pt_pt",
+        "emoji-qu",
+        "emoji-quc",
+        "emoji-rhg",
+        "emoji-rm",
+        "emoji-ro",
+        "emoji-root",
+        "emoji-ru",
+        "emoji-rw",
+        "emoji-sat",
+        "emoji-sc",
+        "emoji-sd",
+        "emoji-shn",
+        "emoji-si",
+        "emoji-sk",
+        "emoji-sl",
+        "emoji-slack",
+        "emoji-so",
+        "emoji-sq",
+        "emoji-sr",
+        "emoji-sr_cyrl",
+        "emoji-sr_cyrl_ba",
+        "emoji-sr_latn",
+        "emoji-sr_latn_ba",
+        "emoji-strip",
+        "emoji-sv",
+        "emoji-sv_fi",
+        "emoji-sw",
+        "emoji-sw_ke",
+        "emoji-syr",
+        "emoji-ta",
+        "emoji-te",
+        "emoji-text",
+        "emoji-tg",
+        "emoji-th",
+        "emoji-ti",
+        "emoji-tk",
+        "emoji-tn",
+        "emoji-to",
+        "emoji-tr",
+        "emoji-ug",
+        "emoji-uk",
+        "emoji-ur",
+        "emoji-uz",
+        "emoji-vec",
+        "emoji-vi",
+        "emoji-wo",
+        "emoji-xh",
+        "emoji-yo",
+        "emoji-yo_bj",
+        "emoji-yue",
+        "emoji-yue_hans",
+        "emoji-zh",
+        "emoji-zh_hant",
+        "emoji-zh_hant_hk",
+        "emoji-zu",
+        "github-emoji",
+        "gitlab-emoji",
+        "slack-emoji",
+        "text-emoji"
+    ],
+    "create": [
+        {
+            "id": "en",
+            "direction": 0,
+            "result": "emoji-en"
+        },
+        {
+            "id": "en",
+            "direction": 1,
+            "exception": "transliterator_create_inverse: could not create inverse ICU transliterator: U_INVALID_ID",
+            "code": 65569
+        },
+        {
+            "id": "EN",
+            "direction": 0,
+            "result": "emoji-en"
+        },
+        {
+            "id": "EN",
+            "direction": 1,
+            "exception": "transliterator_create_inverse: could not create inverse ICU transliterator: U_INVALID_ID",
+            "code": 65569
+        },
+        {
+            "id": "emoji-en",
+            "direction": 0,
+            "result": "emoji-en"
+        },
+        {
+            "id": "emoji-en",
+            "direction": 1,
+            "exception": "transliterator_create_inverse: could not create inverse ICU transliterator: U_INVALID_ID",
+            "code": 65569
+        },
+        {
+            "id": "Emoji-FR",
+            "direction": 0,
+            "result": "emoji-fr"
+        },
+        {
+            "id": "Emoji-FR",
+            "direction": 1,
+            "exception": "transliterator_create_inverse: could not create inverse ICU transliterator: U_INVALID_ID",
+            "code": 65569
+        },
+        {
+            "id": "invalid",
+            "direction": 0,
+            "exception": "transliterator_create: unable to open ICU transliterator with id \"emoji-invalid\": U_INVALID_ID",
+            "code": 65569
+        },
+        {
+            "id": "invalid",
+            "direction": 1,
+            "exception": "transliterator_create_inverse: could not create inverse ICU transliterator: U_INVALID_ID",
+            "code": 65569
+        },
+        {
+            "id": "emoji-invalid",
+            "direction": 0,
+            "exception": "transliterator_create: unable to open ICU transliterator with id \"emoji-invalid\": U_INVALID_ID",
+            "code": 65569
+        },
+        {
+            "id": "emoji-invalid",
+            "direction": 1,
+            "exception": "transliterator_create_inverse: could not create inverse ICU transliterator: U_INVALID_ID",
+            "code": 65569
+        },
+        {
+            "id": "github",
+            "direction": 0,
+            "result": "emoji-github"
+        },
+        {
+            "id": "github",
+            "direction": 1,
+            "result": "github-emoji"
+        },
+        {
+            "id": "github-emoji",
+            "direction": 0,
+            "result": "github-emoji"
+        },
+        {
+            "id": "github-emoji",
+            "direction": 1,
+            "result": "emoji-github"
+        },
+        {
+            "id": "GitHub-Emoji",
+            "direction": 0,
+            "result": "github-emoji"
+        },
+        {
+            "id": "GitHub-Emoji",
+            "direction": 1,
+            "result": "emoji-github"
+        },
+        {
+            "id": "text",
+            "direction": 0,
+            "result": "emoji-text"
+        },
+        {
+            "id": "text",
+            "direction": 1,
+            "result": "text-emoji"
+        },
+        {
+            "id": "slack-emoji",
+            "direction": 0,
+            "result": "slack-emoji"
+        },
+        {
+            "id": "slack-emoji",
+            "direction": 1,
+            "result": "emoji-slack"
+        },
+        {
+            "id": "strip",
+            "direction": 0,
+            "result": "emoji-strip"
+        },
+        {
+            "id": "strip",
+            "direction": 1,
+            "exception": "transliterator_create_inverse: could not create inverse ICU transliterator: U_INVALID_ID",
+            "code": 65569
+        },
+        {
+            "id": "../en",
+            "direction": 0,
+            "exception": "transliterator_create: unable to open ICU transliterator with id \"emoji-../en\": U_INVALID_ID",
+            "code": 65569
+        },
+        {
+            "id": "../en",
+            "direction": 1,
+            "exception": "transliterator_create_inverse: could not create inverse ICU transliterator: U_INVALID_ID",
+            "code": 65569
+        },
+        {
+            "id": "emoji-../en",
+            "direction": 0,
+            "exception": "transliterator_create: unable to open ICU transliterator with id \"emoji-../en\": U_INVALID_ID",
+            "code": 65569
+        },
+        {
+            "id": "emoji-../en",
+            "direction": 1,
+            "exception": "transliterator_create_inverse: could not create inverse ICU transliterator: U_INVALID_ID",
+            "code": 65569
+        },
+        {
+            "id": "emoji-en_ca",
+            "direction": 0,
+            "result": "emoji-en_ca"
+        },
+        {
+            "id": "emoji-en_ca",
+            "direction": 1,
+            "exception": "transliterator_create_inverse: could not create inverse ICU transliterator: U_INVALID_ID",
+            "code": 65569
+        },
+        {
+            "id": "emoji-zh_hant_hk",
+            "direction": 0,
+            "result": "emoji-zh_hant_hk"
+        },
+        {
+            "id": "emoji-zh_hant_hk",
+            "direction": 1,
+            "exception": "transliterator_create_inverse: could not create inverse ICU transliterator: U_INVALID_ID",
+            "code": 65569
+        },
+        {
+            "id": "emoji-zh_hant",
+            "direction": 0,
+            "result": "emoji-zh_hant"
+        },
+        {
+            "id": "emoji-zh_hant",
+            "direction": 1,
+            "exception": "transliterator_create_inverse: could not create inverse ICU transliterator: U_INVALID_ID",
+            "code": 65569
+        },
+        {
+            "id": "emoji-fr_xx",
+            "direction": 0,
+            "exception": "transliterator_create: unable to open ICU transliterator with id \"emoji-fr_xx\": U_INVALID_ID",
+            "code": 65569
+        },
+        {
+            "id": "emoji-fr_xx",
+            "direction": 1,
+            "exception": "transliterator_create_inverse: could not create inverse ICU transliterator: U_INVALID_ID",
+            "code": 65569
+        },
+        {
+            "id": "emoji-undefined_locale",
+            "direction": 0,
+            "exception": "transliterator_create: unable to open ICU transliterator with id \"emoji-undefined_locale\": U_INVALID_ID",
+            "code": 65569
+        },
+        {
+            "id": "emoji-undefined_locale",
+            "direction": 1,
+            "exception": "transliterator_create_inverse: could not create inverse ICU transliterator: U_INVALID_ID",
+            "code": 65569
+        },
+        {
+            "id": "",
+            "direction": 0,
+            "exception": "transliterator_create: unable to open ICU transliterator with id \"emoji-\": U_INVALID_ID",
+            "code": 65569
+        },
+        {
+            "id": "",
+            "direction": 1,
+            "exception": "transliterator_create_inverse: could not create inverse ICU transliterator: U_INVALID_ID",
+            "code": 65569
+        },
+        {
+            "id": "emoji-",
+            "direction": 0,
+            "exception": "transliterator_create: unable to open ICU transliterator with id \"emoji-\": U_INVALID_ID",
+            "code": 65569
+        },
+        {
+            "id": "emoji-",
+            "direction": 1,
+            "exception": "transliterator_create_inverse: could not create inverse ICU transliterator: U_INVALID_ID",
+            "code": 65569
+        },
+        {
+            "id": "en ",
+            "direction": 0,
+            "exception": "transliterator_create: unable to open ICU transliterator with id \"emoji-en \": U_INVALID_ID",
+            "code": 65569
+        },
+        {
+            "id": "en ",
+            "direction": 1,
+            "exception": "transliterator_create_inverse: could not create inverse ICU transliterator: U_INVALID_ID",
+            "code": 65569
+        },
+        {
+            "id": "emoji-a/b",
+            "direction": 0,
+            "exception": "transliterator_create: unable to open ICU transliterator with id \"emoji-a/b\": U_INVALID_ID",
+            "code": 65569
+        },
+        {
+            "id": "emoji-a/b",
+            "direction": 1,
+            "exception": "transliterator_create_inverse: could not create inverse ICU transliterator: U_INVALID_ID",
+            "code": 65569
+        },
+        {
+            "id": "emoji-en.php",
+            "direction": 0,
+            "exception": "transliterator_create: unable to open ICU transliterator with id \"emoji-en.php\": U_INVALID_ID",
+            "code": 65569
+        },
+        {
+            "id": "emoji-en.php",
+            "direction": 1,
+            "exception": "transliterator_create_inverse: could not create inverse ICU transliterator: U_INVALID_ID",
+            "code": 65569
+        }
+    ],
+    "whole": [
+        {
+            "id": "emoji-en",
+            "input": "756e20f09f98ba2c20f09f9088e2808de2ac9b2c206574206120f09fa68120766f6e7420617520f09f8f9eefb88f",
+            "result": "756e206772696e6e696e67206361742c20626c61636b206361742c2065742061206c696f6e20766f6e74206175206e6174696f6e616c207061726befb88f"
+        },
+        {
+            "id": "emoji-en",
+            "input": "6120f09f98ba2c20f09f9088e2808de2ac9b2c20616e64206120f09fa68120676f20746f20f09f8f9eefb88f2e2e2e20f09f988d20f09f8e8920f09f929b",
+            "result": "61206772696e6e696e67206361742c20626c61636b206361742c20616e642061206c696f6e20676f20746f206e6174696f6e616c207061726befb88f2e2e2e20736d696c696e67206661636520776974682068656172742d6579657320706172747920706f707065722079656c6c6f77206865617274"
+        },
+        {
+            "id": "emoji-en",
+            "input": "e28694202d20e28694efb88f",
+            "result": "6c6566742d7269676874206172726f77202d206c6566742d7269676874206172726f77efb88f"
+        },
+        {
+            "id": "emoji-en",
+            "input": "f09fa4bc",
+            "result": "70656f706c652077726573746c696e67"
+        },
+        {
+            "id": "emoji-en",
+            "input": "3a613a",
+            "result": "3a613a"
+        },
+        {
+            "id": "emoji-en",
+            "input": "3a746164613a203a2b313a203a736d696c653a",
+            "result": "3a746164613a203a2b313a203a736d696c653a"
+        },
+        {
+            "id": "emoji-en",
+            "input": "706c61696e206173636969",
+            "result": "706c61696e206173636969"
+        },
+        {
+            "id": "emoji-en",
+            "input": "c2a9c2aee284a220f09f85b0efb88f20f09f85b0",
+            "result": "c2a9c2ae7472616465206d61726b204120627574746f6e2028626c6f6f64207479706529efb88f204120627574746f6e2028626c6f6f64207479706529"
+        },
+        {
+            "id": "emoji-en",
+            "input": "f09f9880",
+            "result": "6772696e6e696e672066616365"
+        },
+        {
+            "id": "emoji-en",
+            "input": "",
+            "result": ""
+        },
+        {
+            "id": "emoji-en",
+            "input": "3a74616461",
+            "result": "3a74616461"
+        },
+        {
+            "id": "emoji-en",
+            "input": "613a746164613a62",
+            "result": "613a746164613a62"
+        },
+        {
+            "id": "emoji-en",
+            "input": "4e6f7420e9205554462d38",
+            "result": false,
+            "code": 10,
+            "message": "String conversion of string to UTF-16 failed: U_INVALID_CHAR_FOUND"
+        },
+        {
+            "id": "emoji-en",
+            "input": "f09f98",
+            "result": false,
+            "code": 10,
+            "message": "String conversion of string to UTF-16 failed: U_INVALID_CHAR_FOUND"
+        },
+        {
+            "id": "emoji-en",
+            "input": "f09f9880ff",
+            "result": false,
+            "code": 10,
+            "message": "String conversion of string to UTF-16 failed: U_INVALID_CHAR_FOUND"
+        },
+        {
+            "id": "emoji-fr",
+            "input": "756e20f09f98ba2c20f09f9088e2808de2ac9b2c206574206120f09fa68120766f6e7420617520f09f8f9eefb88f",
+            "result": "756e20636861742071756920736f757269742c2063686174206e6f69722c20657420612074c3aa7465206465206c696f6e20766f6e742061752070617263206e6174696f6e616cefb88f"
+        },
+        {
+            "id": "emoji-fr",
+            "input": "6120f09f98ba2c20f09f9088e2808de2ac9b2c20616e64206120f09fa68120676f20746f20f09f8f9eefb88f2e2e2e20f09f988d20f09f8e8920f09f929b",
+            "result": "6120636861742071756920736f757269742c2063686174206e6f69722c20616e6420612074c3aa7465206465206c696f6e20676f20746f2070617263206e6174696f6e616cefb88f2e2e2e2076697361676520736f757269616e742061766563207965757820656e20666f726d652064652063c593757220636f74696c6c6f6e732063c5937572206a61756e65"
+        },
+        {
+            "id": "emoji-fr",
+            "input": "e28694202d20e28694efb88f",
+            "result": "666cc3a8636865206761756368652064726f697465202d20666cc3a8636865206761756368652064726f697465efb88f"
+        },
+        {
+            "id": "emoji-fr",
+            "input": "f09fa4bc",
+            "result": "706572736f6e6e65732066616973616e74206465206c61206c75747465"
+        },
+        {
+            "id": "emoji-fr",
+            "input": "3a613a",
+            "result": "3a613a"
+        },
+        {
+            "id": "emoji-fr",
+            "input": "3a746164613a203a2b313a203a736d696c653a",
+            "result": "3a746164613a203a2b313a203a736d696c653a"
+        },
+        {
+            "id": "emoji-fr",
+            "input": "706c61696e206173636969",
+            "result": "706c61696e206173636969"
+        },
+        {
+            "id": "emoji-fr",
+            "input": "c2a9c2aee284a220f09f85b0efb88f20f09f85b0",
+            "result": "c2a9c2ae6d617271756520636f6d6d65726369616c652064c3a9706f73c3a9652067726f7570652073616e6775696e2041efb88f2067726f7570652073616e6775696e2041"
+        },
+        {
+            "id": "emoji-fr",
+            "input": "f09f9880",
+            "result": "766973616765207269657572"
+        },
+        {
+            "id": "emoji-fr",
+            "input": "",
+            "result": ""
+        },
+        {
+            "id": "emoji-fr",
+            "input": "3a74616461",
+            "result": "3a74616461"
+        },
+        {
+            "id": "emoji-fr",
+            "input": "613a746164613a62",
+            "result": "613a746164613a62"
+        },
+        {
+            "id": "emoji-fr",
+            "input": "4e6f7420e9205554462d38",
+            "result": false,
+            "code": 10,
+            "message": "String conversion of string to UTF-16 failed: U_INVALID_CHAR_FOUND"
+        },
+        {
+            "id": "emoji-fr",
+            "input": "f09f98",
+            "result": false,
+            "code": 10,
+            "message": "String conversion of string to UTF-16 failed: U_INVALID_CHAR_FOUND"
+        },
+        {
+            "id": "emoji-fr",
+            "input": "f09f9880ff",
+            "result": false,
+            "code": 10,
+            "message": "String conversion of string to UTF-16 failed: U_INVALID_CHAR_FOUND"
+        },
+        {
+            "id": "emoji-github",
+            "input": "756e20f09f98ba2c20f09f9088e2808de2ac9b2c206574206120f09fa68120766f6e7420617520f09f8f9eefb88f",
+            "result": "756e203a736d696c65795f6361743a2c203a626c61636b5f6361743a2c2065742061203a6c696f6e3a20766f6e74206175203a6e6174696f6e616c5f7061726b3aefb88f"
+        },
+        {
+            "id": "emoji-github",
+            "input": "6120f09f98ba2c20f09f9088e2808de2ac9b2c20616e64206120f09fa68120676f20746f20f09f8f9eefb88f2e2e2e20f09f988d20f09f8e8920f09f929b",
+            "result": "61203a736d696c65795f6361743a2c203a626c61636b5f6361743a2c20616e642061203a6c696f6e3a20676f20746f203a6e6174696f6e616c5f7061726b3aefb88f2e2e2e203a68656172745f657965733a203a746164613a203a79656c6c6f775f68656172743a"
+        },
+        {
+            "id": "emoji-github",
+            "input": "e28694202d20e28694efb88f",
+            "result": "3a6c6566745f72696768745f6172726f773a202d203a6c6566745f72696768745f6172726f773aefb88f"
+        },
+        {
+            "id": "emoji-github",
+            "input": "f09fa4bc",
+            "result": "3a77726573746c696e673a"
+        },
+        {
+            "id": "emoji-github",
+            "input": "3a613a",
+            "result": "3a613a"
+        },
+        {
+            "id": "emoji-github",
+            "input": "3a746164613a203a2b313a203a736d696c653a",
+            "result": "3a746164613a203a2b313a203a736d696c653a"
+        },
+        {
+            "id": "emoji-github",
+            "input": "706c61696e206173636969",
+            "result": "706c61696e206173636969"
+        },
+        {
+            "id": "emoji-github",
+            "input": "c2a9c2aee284a220f09f85b0efb88f20f09f85b0",
+            "result": "3a636f707972696768743a3a726567697374657265643a3a746d3a203a613aefb88f203a613a"
+        },
+        {
+            "id": "emoji-github",
+            "input": "f09f9880",
+            "result": "3a6772696e6e696e673a"
+        },
+        {
+            "id": "emoji-github",
+            "input": "",
+            "result": ""
+        },
+        {
+            "id": "emoji-github",
+            "input": "3a74616461",
+            "result": "3a74616461"
+        },
+        {
+            "id": "emoji-github",
+            "input": "613a746164613a62",
+            "result": "613a746164613a62"
+        },
+        {
+            "id": "emoji-github",
+            "input": "4e6f7420e9205554462d38",
+            "result": false,
+            "code": 10,
+            "message": "String conversion of string to UTF-16 failed: U_INVALID_CHAR_FOUND"
+        },
+        {
+            "id": "emoji-github",
+            "input": "f09f98",
+            "result": false,
+            "code": 10,
+            "message": "String conversion of string to UTF-16 failed: U_INVALID_CHAR_FOUND"
+        },
+        {
+            "id": "emoji-github",
+            "input": "f09f9880ff",
+            "result": false,
+            "code": 10,
+            "message": "String conversion of string to UTF-16 failed: U_INVALID_CHAR_FOUND"
+        },
+        {
+            "id": "emoji-gitlab",
+            "input": "756e20f09f98ba2c20f09f9088e2808de2ac9b2c206574206120f09fa68120766f6e7420617520f09f8f9eefb88f",
+            "result": "756e203a736d696c65795f6361743a2c203a626c61636b5f6361743a2c2065742061203a6c696f6e5f666163653a20766f6e74206175203a7061726b3a"
+        },
+        {
+            "id": "emoji-gitlab",
+            "input": "6120f09f98ba2c20f09f9088e2808de2ac9b2c20616e64206120f09fa68120676f20746f20f09f8f9eefb88f2e2e2e20f09f988d20f09f8e8920f09f929b",
+            "result": "61203a736d696c65795f6361743a2c203a626c61636b5f6361743a2c20616e642061203a6c696f6e5f666163653a20676f20746f203a7061726b3a2e2e2e203a68656172745f657965733a203a746164613a203a79656c6c6f775f68656172743a"
+        },
+        {
+            "id": "emoji-gitlab",
+            "input": "e28694202d20e28694efb88f",
+            "result": "e28694202d203a6c6566745f72696768745f6172726f773a"
+        },
+        {
+            "id": "emoji-gitlab",
+            "input": "f09fa4bc",
+            "result": "3a77726573746c6572733a"
+        },
+        {
+            "id": "emoji-gitlab",
+            "input": "3a613a",
+            "result": "3a613a"
+        },
+        {
+            "id": "emoji-gitlab",
+            "input": "3a746164613a203a2b313a203a736d696c653a",
+            "result": "3a746164613a203a2b313a203a736d696c653a"
+        },
+        {
+            "id": "emoji-gitlab",
+            "input": "706c61696e206173636969",
+            "result": "706c61696e206173636969"
+        },
+        {
+            "id": "emoji-gitlab",
+            "input": "c2a9c2aee284a220f09f85b0efb88f20f09f85b0",
+            "result": "c2a9c2aee284a2203a613a20f09f85b0"
+        },
+        {
+            "id": "emoji-gitlab",
+            "input": "f09f9880",
+            "result": "3a6772696e6e696e673a"
+        },
+        {
+            "id": "emoji-gitlab",
+            "input": "",
+            "result": ""
+        },
+        {
+            "id": "emoji-gitlab",
+            "input": "3a74616461",
+            "result": "3a74616461"
+        },
+        {
+            "id": "emoji-gitlab",
+            "input": "613a746164613a62",
+            "result": "613a746164613a62"
+        },
+        {
+            "id": "emoji-gitlab",
+            "input": "4e6f7420e9205554462d38",
+            "result": false,
+            "code": 10,
+            "message": "String conversion of string to UTF-16 failed: U_INVALID_CHAR_FOUND"
+        },
+        {
+            "id": "emoji-gitlab",
+            "input": "f09f98",
+            "result": false,
+            "code": 10,
+            "message": "String conversion of string to UTF-16 failed: U_INVALID_CHAR_FOUND"
+        },
+        {
+            "id": "emoji-gitlab",
+            "input": "f09f9880ff",
+            "result": false,
+            "code": 10,
+            "message": "String conversion of string to UTF-16 failed: U_INVALID_CHAR_FOUND"
+        },
+        {
+            "id": "emoji-slack",
+            "input": "756e20f09f98ba2c20f09f9088e2808de2ac9b2c206574206120f09fa68120766f6e7420617520f09f8f9eefb88f",
+            "result": "756e203a736d696c65795f6361743a2c203a626c61636b5f6361743a2c2065742061203a6c696f6e5f666163653a20766f6e74206175203a6e6174696f6e616c5f7061726b3a"
+        },
+        {
+            "id": "emoji-slack",
+            "input": "6120f09f98ba2c20f09f9088e2808de2ac9b2c20616e64206120f09fa68120676f20746f20f09f8f9eefb88f2e2e2e20f09f988d20f09f8e8920f09f929b",
+            "result": "61203a736d696c65795f6361743a2c203a626c61636b5f6361743a2c20616e642061203a6c696f6e5f666163653a20676f20746f203a6e6174696f6e616c5f7061726b3a2e2e2e203a68656172745f657965733a203a746164613a203a79656c6c6f775f68656172743a"
+        },
+        {
+            "id": "emoji-slack",
+            "input": "e28694202d20e28694efb88f",
+            "result": "e28694202d203a6c6566745f72696768745f6172726f773a"
+        },
+        {
+            "id": "emoji-slack",
+            "input": "f09fa4bc",
+            "result": "3a77726573746c6572733a"
+        },
+        {
+            "id": "emoji-slack",
+            "input": "3a613a",
+            "result": "3a613a"
+        },
+        {
+            "id": "emoji-slack",
+            "input": "3a746164613a203a2b313a203a736d696c653a",
+            "result": "3a746164613a203a2b313a203a736d696c653a"
+        },
+        {
+            "id": "emoji-slack",
+            "input": "706c61696e206173636969",
+            "result": "706c61696e206173636969"
+        },
+        {
+            "id": "emoji-slack",
+            "input": "c2a9c2aee284a220f09f85b0efb88f20f09f85b0",
+            "result": "c2a9c2aee284a2203a613a20f09f85b0"
+        },
+        {
+            "id": "emoji-slack",
+            "input": "f09f9880",
+            "result": "3a6772696e6e696e673a"
+        },
+        {
+            "id": "emoji-slack",
+            "input": "",
+            "result": ""
+        },
+        {
+            "id": "emoji-slack",
+            "input": "3a74616461",
+            "result": "3a74616461"
+        },
+        {
+            "id": "emoji-slack",
+            "input": "613a746164613a62",
+            "result": "613a746164613a62"
+        },
+        {
+            "id": "emoji-slack",
+            "input": "4e6f7420e9205554462d38",
+            "result": false,
+            "code": 10,
+            "message": "String conversion of string to UTF-16 failed: U_INVALID_CHAR_FOUND"
+        },
+        {
+            "id": "emoji-slack",
+            "input": "f09f98",
+            "result": false,
+            "code": 10,
+            "message": "String conversion of string to UTF-16 failed: U_INVALID_CHAR_FOUND"
+        },
+        {
+            "id": "emoji-slack",
+            "input": "f09f9880ff",
+            "result": false,
+            "code": 10,
+            "message": "String conversion of string to UTF-16 failed: U_INVALID_CHAR_FOUND"
+        },
+        {
+            "id": "emoji-text",
+            "input": "756e20f09f98ba2c20f09f9088e2808de2ac9b2c206574206120f09fa68120766f6e7420617520f09f8f9eefb88f",
+            "result": "756e203a736d696c65792d6361743a2c203a626c61636b2d6361743a2c2065742061203a6c696f6e2d666163653a20766f6e74206175203a7061726b3a"
+        },
+        {
+            "id": "emoji-text",
+            "input": "6120f09f98ba2c20f09f9088e2808de2ac9b2c20616e64206120f09fa68120676f20746f20f09f8f9eefb88f2e2e2e20f09f988d20f09f8e8920f09f929b",
+            "result": "61203a736d696c65792d6361743a2c203a626c61636b2d6361743a2c20616e642061203a6c696f6e2d666163653a20676f20746f203a7061726b3a2e2e2e203a68656172742d657965733a203a746164613a203a79656c6c6f772d68656172743a"
+        },
+        {
+            "id": "emoji-text",
+            "input": "e28694202d20e28694efb88f",
+            "result": "3a6c6566742d72696768742d6172726f773a202d203a6c6566742d72696768742d6172726f773a"
+        },
+        {
+            "id": "emoji-text",
+            "input": "f09fa4bc",
+            "result": "3a77726573746c696e673a"
+        },
+        {
+            "id": "emoji-text",
+            "input": "3a613a",
+            "result": "3a613a"
+        },
+        {
+            "id": "emoji-text",
+            "input": "3a746164613a203a2b313a203a736d696c653a",
+            "result": "3a746164613a203a2b313a203a736d696c653a"
+        },
+        {
+            "id": "emoji-text",
+            "input": "706c61696e206173636969",
+            "result": "706c61696e206173636969"
+        },
+        {
+            "id": "emoji-text",
+            "input": "c2a9c2aee284a220f09f85b0efb88f20f09f85b0",
+            "result": "3a636f707972696768743a3a726567697374657265643a3a746d3a203a613a203a613a"
+        },
+        {
+            "id": "emoji-text",
+            "input": "f09f9880",
+            "result": "3a6772696e6e696e673a"
+        },
+        {
+            "id": "emoji-text",
+            "input": "",
+            "result": ""
+        },
+        {
+            "id": "emoji-text",
+            "input": "3a74616461",
+            "result": "3a74616461"
+        },
+        {
+            "id": "emoji-text",
+            "input": "613a746164613a62",
+            "result": "613a746164613a62"
+        },
+        {
+            "id": "emoji-text",
+            "input": "4e6f7420e9205554462d38",
+            "result": false,
+            "code": 10,
+            "message": "String conversion of string to UTF-16 failed: U_INVALID_CHAR_FOUND"
+        },
+        {
+            "id": "emoji-text",
+            "input": "f09f98",
+            "result": false,
+            "code": 10,
+            "message": "String conversion of string to UTF-16 failed: U_INVALID_CHAR_FOUND"
+        },
+        {
+            "id": "emoji-text",
+            "input": "f09f9880ff",
+            "result": false,
+            "code": 10,
+            "message": "String conversion of string to UTF-16 failed: U_INVALID_CHAR_FOUND"
+        },
+        {
+            "id": "emoji-strip",
+            "input": "756e20f09f98ba2c20f09f9088e2808de2ac9b2c206574206120f09fa68120766f6e7420617520f09f8f9eefb88f",
+            "result": "756e202c202c20657420612020766f6e7420617520"
+        },
+        {
+            "id": "emoji-strip",
+            "input": "6120f09f98ba2c20f09f9088e2808de2ac9b2c20616e64206120f09fa68120676f20746f20f09f8f9eefb88f2e2e2e20f09f988d20f09f8e8920f09f929b",
+            "result": "61202c202c20616e6420612020676f20746f202e2e2e202020"
+        },
+        {
+            "id": "emoji-strip",
+            "input": "e28694202d20e28694efb88f",
+            "result": "202d20"
+        },
+        {
+            "id": "emoji-strip",
+            "input": "f09fa4bc",
+            "result": ""
+        },
+        {
+            "id": "emoji-strip",
+            "input": "3a613a",
+            "result": "3a613a"
+        },
+        {
+            "id": "emoji-strip",
+            "input": "3a746164613a203a2b313a203a736d696c653a",
+            "result": "3a746164613a203a2b313a203a736d696c653a"
+        },
+        {
+            "id": "emoji-strip",
+            "input": "706c61696e206173636969",
+            "result": "706c61696e206173636969"
+        },
+        {
+            "id": "emoji-strip",
+            "input": "c2a9c2aee284a220f09f85b0efb88f20f09f85b0",
+            "result": "2020"
+        },
+        {
+            "id": "emoji-strip",
+            "input": "f09f9880",
+            "result": ""
+        },
+        {
+            "id": "emoji-strip",
+            "input": "",
+            "result": ""
+        },
+        {
+            "id": "emoji-strip",
+            "input": "3a74616461",
+            "result": "3a74616461"
+        },
+        {
+            "id": "emoji-strip",
+            "input": "613a746164613a62",
+            "result": "613a746164613a62"
+        },
+        {
+            "id": "emoji-strip",
+            "input": "4e6f7420e9205554462d38",
+            "result": false,
+            "code": 10,
+            "message": "String conversion of string to UTF-16 failed: U_INVALID_CHAR_FOUND"
+        },
+        {
+            "id": "emoji-strip",
+            "input": "f09f98",
+            "result": false,
+            "code": 10,
+            "message": "String conversion of string to UTF-16 failed: U_INVALID_CHAR_FOUND"
+        },
+        {
+            "id": "emoji-strip",
+            "input": "f09f9880ff",
+            "result": false,
+            "code": 10,
+            "message": "String conversion of string to UTF-16 failed: U_INVALID_CHAR_FOUND"
+        },
+        {
+            "id": "github-emoji",
+            "input": "756e20f09f98ba2c20f09f9088e2808de2ac9b2c206574206120f09fa68120766f6e7420617520f09f8f9eefb88f",
+            "result": "756e20f09f98ba2c20f09f9088e2808de2ac9b2c206574206120f09fa68120766f6e7420617520f09f8f9eefb88f"
+        },
+        {
+            "id": "github-emoji",
+            "input": "6120f09f98ba2c20f09f9088e2808de2ac9b2c20616e64206120f09fa68120676f20746f20f09f8f9eefb88f2e2e2e20f09f988d20f09f8e8920f09f929b",
+            "result": "6120f09f98ba2c20f09f9088e2808de2ac9b2c20616e64206120f09fa68120676f20746f20f09f8f9eefb88f2e2e2e20f09f988d20f09f8e8920f09f929b"
+        },
+        {
+            "id": "github-emoji",
+            "input": "e28694202d20e28694efb88f",
+            "result": "e28694202d20e28694efb88f"
+        },
+        {
+            "id": "github-emoji",
+            "input": "f09fa4bc",
+            "result": "f09fa4bc"
+        },
+        {
+            "id": "github-emoji",
+            "input": "3a613a",
+            "result": "f09f85b0"
+        },
+        {
+            "id": "github-emoji",
+            "input": "3a746164613a203a2b313a203a736d696c653a",
+            "result": "f09f8e89203a2b313a20f09f9884"
+        },
+        {
+            "id": "github-emoji",
+            "input": "706c61696e206173636969",
+            "result": "706c61696e206173636969"
+        },
+        {
+            "id": "github-emoji",
+            "input": "c2a9c2aee284a220f09f85b0efb88f20f09f85b0",
+            "result": "c2a9c2aee284a220f09f85b0efb88f20f09f85b0"
+        },
+        {
+            "id": "github-emoji",
+            "input": "f09f9880",
+            "result": "f09f9880"
+        },
+        {
+            "id": "github-emoji",
+            "input": "",
+            "result": ""
+        },
+        {
+            "id": "github-emoji",
+            "input": "3a74616461",
+            "result": "3a74616461"
+        },
+        {
+            "id": "github-emoji",
+            "input": "613a746164613a62",
+            "result": "61f09f8e8962"
+        },
+        {
+            "id": "github-emoji",
+            "input": "4e6f7420e9205554462d38",
+            "result": false,
+            "code": 10,
+            "message": "String conversion of string to UTF-16 failed: U_INVALID_CHAR_FOUND"
+        },
+        {
+            "id": "github-emoji",
+            "input": "f09f98",
+            "result": false,
+            "code": 10,
+            "message": "String conversion of string to UTF-16 failed: U_INVALID_CHAR_FOUND"
+        },
+        {
+            "id": "github-emoji",
+            "input": "f09f9880ff",
+            "result": false,
+            "code": 10,
+            "message": "String conversion of string to UTF-16 failed: U_INVALID_CHAR_FOUND"
+        },
+        {
+            "id": "gitlab-emoji",
+            "input": "756e20f09f98ba2c20f09f9088e2808de2ac9b2c206574206120f09fa68120766f6e7420617520f09f8f9eefb88f",
+            "result": "756e20f09f98ba2c20f09f9088e2808de2ac9b2c206574206120f09fa68120766f6e7420617520f09f8f9eefb88f"
+        },
+        {
+            "id": "gitlab-emoji",
+            "input": "6120f09f98ba2c20f09f9088e2808de2ac9b2c20616e64206120f09fa68120676f20746f20f09f8f9eefb88f2e2e2e20f09f988d20f09f8e8920f09f929b",
+            "result": "6120f09f98ba2c20f09f9088e2808de2ac9b2c20616e64206120f09fa68120676f20746f20f09f8f9eefb88f2e2e2e20f09f988d20f09f8e8920f09f929b"
+        },
+        {
+            "id": "gitlab-emoji",
+            "input": "e28694202d20e28694efb88f",
+            "result": "e28694202d20e28694efb88f"
+        },
+        {
+            "id": "gitlab-emoji",
+            "input": "f09fa4bc",
+            "result": "f09fa4bc"
+        },
+        {
+            "id": "gitlab-emoji",
+            "input": "3a613a",
+            "result": "f09f85b0efb88f"
+        },
+        {
+            "id": "gitlab-emoji",
+            "input": "3a746164613a203a2b313a203a736d696c653a",
+            "result": "f09f8e89203a2b313a20f09f9884"
+        },
+        {
+            "id": "gitlab-emoji",
+            "input": "706c61696e206173636969",
+            "result": "706c61696e206173636969"
+        },
+        {
+            "id": "gitlab-emoji",
+            "input": "c2a9c2aee284a220f09f85b0efb88f20f09f85b0",
+            "result": "c2a9c2aee284a220f09f85b0efb88f20f09f85b0"
+        },
+        {
+            "id": "gitlab-emoji",
+            "input": "f09f9880",
+            "result": "f09f9880"
+        },
+        {
+            "id": "gitlab-emoji",
+            "input": "",
+            "result": ""
+        },
+        {
+            "id": "gitlab-emoji",
+            "input": "3a74616461",
+            "result": "3a74616461"
+        },
+        {
+            "id": "gitlab-emoji",
+            "input": "613a746164613a62",
+            "result": "61f09f8e8962"
+        },
+        {
+            "id": "gitlab-emoji",
+            "input": "4e6f7420e9205554462d38",
+            "result": false,
+            "code": 10,
+            "message": "String conversion of string to UTF-16 failed: U_INVALID_CHAR_FOUND"
+        },
+        {
+            "id": "gitlab-emoji",
+            "input": "f09f98",
+            "result": false,
+            "code": 10,
+            "message": "String conversion of string to UTF-16 failed: U_INVALID_CHAR_FOUND"
+        },
+        {
+            "id": "gitlab-emoji",
+            "input": "f09f9880ff",
+            "result": false,
+            "code": 10,
+            "message": "String conversion of string to UTF-16 failed: U_INVALID_CHAR_FOUND"
+        },
+        {
+            "id": "slack-emoji",
+            "input": "756e20f09f98ba2c20f09f9088e2808de2ac9b2c206574206120f09fa68120766f6e7420617520f09f8f9eefb88f",
+            "result": "756e20f09f98ba2c20f09f9088e2808de2ac9b2c206574206120f09fa68120766f6e7420617520f09f8f9eefb88f"
+        },
+        {
+            "id": "slack-emoji",
+            "input": "6120f09f98ba2c20f09f9088e2808de2ac9b2c20616e64206120f09fa68120676f20746f20f09f8f9eefb88f2e2e2e20f09f988d20f09f8e8920f09f929b",
+            "result": "6120f09f98ba2c20f09f9088e2808de2ac9b2c20616e64206120f09fa68120676f20746f20f09f8f9eefb88f2e2e2e20f09f988d20f09f8e8920f09f929b"
+        },
+        {
+            "id": "slack-emoji",
+            "input": "e28694202d20e28694efb88f",
+            "result": "e28694202d20e28694efb88f"
+        },
+        {
+            "id": "slack-emoji",
+            "input": "f09fa4bc",
+            "result": "f09fa4bc"
+        },
+        {
+            "id": "slack-emoji",
+            "input": "3a613a",
+            "result": "f09f85b0efb88f"
+        },
+        {
+            "id": "slack-emoji",
+            "input": "3a746164613a203a2b313a203a736d696c653a",
+            "result": "f09f8e8920f09f918d20f09f9884"
+        },
+        {
+            "id": "slack-emoji",
+            "input": "706c61696e206173636969",
+            "result": "706c61696e206173636969"
+        },
+        {
+            "id": "slack-emoji",
+            "input": "c2a9c2aee284a220f09f85b0efb88f20f09f85b0",
+            "result": "c2a9c2aee284a220f09f85b0efb88f20f09f85b0"
+        },
+        {
+            "id": "slack-emoji",
+            "input": "f09f9880",
+            "result": "f09f9880"
+        },
+        {
+            "id": "slack-emoji",
+            "input": "",
+            "result": ""
+        },
+        {
+            "id": "slack-emoji",
+            "input": "3a74616461",
+            "result": "3a74616461"
+        },
+        {
+            "id": "slack-emoji",
+            "input": "613a746164613a62",
+            "result": "61f09f8e8962"
+        },
+        {
+            "id": "slack-emoji",
+            "input": "4e6f7420e9205554462d38",
+            "result": false,
+            "code": 10,
+            "message": "String conversion of string to UTF-16 failed: U_INVALID_CHAR_FOUND"
+        },
+        {
+            "id": "slack-emoji",
+            "input": "f09f98",
+            "result": false,
+            "code": 10,
+            "message": "String conversion of string to UTF-16 failed: U_INVALID_CHAR_FOUND"
+        },
+        {
+            "id": "slack-emoji",
+            "input": "f09f9880ff",
+            "result": false,
+            "code": 10,
+            "message": "String conversion of string to UTF-16 failed: U_INVALID_CHAR_FOUND"
+        },
+        {
+            "id": "text-emoji",
+            "input": "756e20f09f98ba2c20f09f9088e2808de2ac9b2c206574206120f09fa68120766f6e7420617520f09f8f9eefb88f",
+            "result": "756e20f09f98ba2c20f09f9088e2808de2ac9b2c206574206120f09fa68120766f6e7420617520f09f8f9eefb88f"
+        },
+        {
+            "id": "text-emoji",
+            "input": "6120f09f98ba2c20f09f9088e2808de2ac9b2c20616e64206120f09fa68120676f20746f20f09f8f9eefb88f2e2e2e20f09f988d20f09f8e8920f09f929b",
+            "result": "6120f09f98ba2c20f09f9088e2808de2ac9b2c20616e64206120f09fa68120676f20746f20f09f8f9eefb88f2e2e2e20f09f988d20f09f8e8920f09f929b"
+        },
+        {
+            "id": "text-emoji",
+            "input": "e28694202d20e28694efb88f",
+            "result": "e28694202d20e28694efb88f"
+        },
+        {
+            "id": "text-emoji",
+            "input": "f09fa4bc",
+            "result": "f09fa4bc"
+        },
+        {
+            "id": "text-emoji",
+            "input": "3a613a",
+            "result": "f09f85b0efb88f"
+        },
+        {
+            "id": "text-emoji",
+            "input": "3a746164613a203a2b313a203a736d696c653a",
+            "result": "f09f8e8920f09f918d20f09f9884"
+        },
+        {
+            "id": "text-emoji",
+            "input": "706c61696e206173636969",
+            "result": "706c61696e206173636969"
+        },
+        {
+            "id": "text-emoji",
+            "input": "c2a9c2aee284a220f09f85b0efb88f20f09f85b0",
+            "result": "c2a9c2aee284a220f09f85b0efb88f20f09f85b0"
+        },
+        {
+            "id": "text-emoji",
+            "input": "f09f9880",
+            "result": "f09f9880"
+        },
+        {
+            "id": "text-emoji",
+            "input": "",
+            "result": ""
+        },
+        {
+            "id": "text-emoji",
+            "input": "3a74616461",
+            "result": "3a74616461"
+        },
+        {
+            "id": "text-emoji",
+            "input": "613a746164613a62",
+            "result": "61f09f8e8962"
+        },
+        {
+            "id": "text-emoji",
+            "input": "4e6f7420e9205554462d38",
+            "result": false,
+            "code": 10,
+            "message": "String conversion of string to UTF-16 failed: U_INVALID_CHAR_FOUND"
+        },
+        {
+            "id": "text-emoji",
+            "input": "f09f98",
+            "result": false,
+            "code": 10,
+            "message": "String conversion of string to UTF-16 failed: U_INVALID_CHAR_FOUND"
+        },
+        {
+            "id": "text-emoji",
+            "input": "f09f9880ff",
+            "result": false,
+            "code": 10,
+            "message": "String conversion of string to UTF-16 failed: U_INVALID_CHAR_FOUND"
+        },
+        {
+            "id": "emoji-en_ca",
+            "input": "756e20f09f98ba2c20f09f9088e2808de2ac9b2c206574206120f09fa68120766f6e7420617520f09f8f9eefb88f",
+            "result": "756e206772696e6e696e67206361742c20626c61636b206361742c2065742061206c696f6e20766f6e74206175206e6174696f6e616c207061726befb88f"
+        },
+        {
+            "id": "emoji-en_ca",
+            "input": "6120f09f98ba2c20f09f9088e2808de2ac9b2c20616e64206120f09fa68120676f20746f20f09f8f9eefb88f2e2e2e20f09f988d20f09f8e8920f09f929b",
+            "result": "61206772696e6e696e67206361742c20626c61636b206361742c20616e642061206c696f6e20676f20746f206e6174696f6e616c207061726befb88f2e2e2e20736d696c696e6720666163652077697468206865617274206579657320706172747920706f707065722079656c6c6f77206865617274"
+        },
+        {
+            "id": "emoji-en_ca",
+            "input": "e28694202d20e28694efb88f",
+            "result": "6c6566742d7269676874206172726f77202d206c6566742d7269676874206172726f77efb88f"
+        },
+        {
+            "id": "emoji-en_ca",
+            "input": "f09fa4bc",
+            "result": "70656f706c652077726573746c696e67"
+        },
+        {
+            "id": "emoji-en_ca",
+            "input": "3a613a",
+            "result": "3a613a"
+        },
+        {
+            "id": "emoji-en_ca",
+            "input": "3a746164613a203a2b313a203a736d696c653a",
+            "result": "3a746164613a203a2b313a203a736d696c653a"
+        },
+        {
+            "id": "emoji-en_ca",
+            "input": "706c61696e206173636969",
+            "result": "706c61696e206173636969"
+        },
+        {
+            "id": "emoji-en_ca",
+            "input": "c2a9c2aee284a220f09f85b0efb88f20f09f85b0",
+            "result": "c2a9c2ae74726164656d61726b204120627574746f6e2028626c6f6f64207479706529efb88f204120627574746f6e2028626c6f6f64207479706529"
+        },
+        {
+            "id": "emoji-en_ca",
+            "input": "f09f9880",
+            "result": "6772696e6e696e672066616365"
+        },
+        {
+            "id": "emoji-en_ca",
+            "input": "",
+            "result": ""
+        },
+        {
+            "id": "emoji-en_ca",
+            "input": "3a74616461",
+            "result": "3a74616461"
+        },
+        {
+            "id": "emoji-en_ca",
+            "input": "613a746164613a62",
+            "result": "613a746164613a62"
+        },
+        {
+            "id": "emoji-en_ca",
+            "input": "4e6f7420e9205554462d38",
+            "result": false,
+            "code": 10,
+            "message": "String conversion of string to UTF-16 failed: U_INVALID_CHAR_FOUND"
+        },
+        {
+            "id": "emoji-en_ca",
+            "input": "f09f98",
+            "result": false,
+            "code": 10,
+            "message": "String conversion of string to UTF-16 failed: U_INVALID_CHAR_FOUND"
+        },
+        {
+            "id": "emoji-en_ca",
+            "input": "f09f9880ff",
+            "result": false,
+            "code": 10,
+            "message": "String conversion of string to UTF-16 failed: U_INVALID_CHAR_FOUND"
+        }
+    ],
+    "slice": [
+        {
+            "input": "f09f9880f09f9880",
+            "start": -1,
+            "end": -2,
+            "value_error": "Transliterator::transliterate(): Argument #3 ($end) must be greater than or equal to -1"
+        },
+        {
+            "input": "f09f9880f09f9880",
+            "start": -1,
+            "end": -1,
+            "value_error": "Transliterator::transliterate(): Argument #2 ($start) must be greater than or equal to 0"
+        },
+        {
+            "input": "f09f9880f09f9880",
+            "start": -1,
+            "end": 0,
+            "value_error": "Transliterator::transliterate(): Argument #2 ($start) must be greater than or equal to 0"
+        },
+        {
+            "input": "f09f9880f09f9880",
+            "start": -1,
+            "end": 1,
+            "value_error": "Transliterator::transliterate(): Argument #2 ($start) must be greater than or equal to 0"
+        },
+        {
+            "input": "f09f9880f09f9880",
+            "start": -1,
+            "end": 2,
+            "value_error": "Transliterator::transliterate(): Argument #2 ($start) must be greater than or equal to 0"
+        },
+        {
+            "input": "f09f9880f09f9880",
+            "start": -1,
+            "end": 3,
+            "value_error": "Transliterator::transliterate(): Argument #2 ($start) must be greater than or equal to 0"
+        },
+        {
+            "input": "f09f9880f09f9880",
+            "start": -1,
+            "end": 4,
+            "value_error": "Transliterator::transliterate(): Argument #2 ($start) must be greater than or equal to 0"
+        },
+        {
+            "input": "f09f9880f09f9880",
+            "start": -1,
+            "end": 5,
+            "value_error": "Transliterator::transliterate(): Argument #2 ($start) must be greater than or equal to 0"
+        },
+        {
+            "input": "f09f9880f09f9880",
+            "start": -1,
+            "end": 6,
+            "value_error": "Transliterator::transliterate(): Argument #2 ($start) must be greater than or equal to 0"
+        },
+        {
+            "input": "f09f9880f09f9880",
+            "start": -1,
+            "end": 7,
+            "value_error": "Transliterator::transliterate(): Argument #2 ($start) must be greater than or equal to 0"
+        },
+        {
+            "input": "f09f9880f09f9880",
+            "start": 0,
+            "end": -2,
+            "value_error": "Transliterator::transliterate(): Argument #3 ($end) must be greater than or equal to -1"
+        },
+        {
+            "input": "f09f9880f09f9880",
+            "start": 0,
+            "end": -1,
+            "result": "6772696e6e696e6720666163656772696e6e696e672066616365"
+        },
+        {
+            "input": "f09f9880f09f9880",
+            "start": 0,
+            "end": 0,
+            "result": "f09f9880f09f9880"
+        },
+        {
+            "input": "f09f9880f09f9880",
+            "start": 0,
+            "end": 1,
+            "hangs": true
+        },
+        {
+            "input": "f09f9880f09f9880",
+            "start": 0,
+            "end": 2,
+            "result": "6772696e6e696e672066616365f09f9880"
+        },
+        {
+            "input": "f09f9880f09f9880",
+            "start": 0,
+            "end": 3,
+            "hangs": true
+        },
+        {
+            "input": "f09f9880f09f9880",
+            "start": 0,
+            "end": 4,
+            "result": "6772696e6e696e6720666163656772696e6e696e672066616365"
+        },
+        {
+            "input": "f09f9880f09f9880",
+            "start": 0,
+            "end": 5,
+            "result": false,
+            "code": 1,
+            "message": "transliterator_transliterate: Neither \"start\" nor the \"end\" arguments can exceed the number of UTF-16 code units (in this case, 4): U_ILLEGAL_ARGUMENT_ERROR"
+        },
+        {
+            "input": "f09f9880f09f9880",
+            "start": 0,
+            "end": 6,
+            "result": false,
+            "code": 1,
+            "message": "transliterator_transliterate: Neither \"start\" nor the \"end\" arguments can exceed the number of UTF-16 code units (in this case, 4): U_ILLEGAL_ARGUMENT_ERROR"
+        },
+        {
+            "input": "f09f9880f09f9880",
+            "start": 0,
+            "end": 7,
+            "result": false,
+            "code": 1,
+            "message": "transliterator_transliterate: Neither \"start\" nor the \"end\" arguments can exceed the number of UTF-16 code units (in this case, 4): U_ILLEGAL_ARGUMENT_ERROR"
+        },
+        {
+            "input": "f09f9880f09f9880",
+            "start": 1,
+            "end": -2,
+            "value_error": "Transliterator::transliterate(): Argument #3 ($end) must be greater than or equal to -1"
+        },
+        {
+            "input": "f09f9880f09f9880",
+            "start": 1,
+            "end": -1,
+            "result": false,
+            "code": 10,
+            "message": "Error converting value to UTF-8: U_INVALID_CHAR_FOUND"
+        },
+        {
+            "input": "f09f9880f09f9880",
+            "start": 1,
+            "end": 0,
+            "value_error": "Transliterator::transliterate(): Argument #2 ($start) must be less than or equal to argument #3 ($end)"
+        },
+        {
+            "input": "f09f9880f09f9880",
+            "start": 1,
+            "end": 1,
+            "result": "f09f9880f09f9880"
+        },
+        {
+            "input": "f09f9880f09f9880",
+            "start": 1,
+            "end": 2,
+            "hangs": true
+        },
+        {
+            "input": "f09f9880f09f9880",
+            "start": 1,
+            "end": 3,
+            "result": false,
+            "code": 10,
+            "message": "Error converting value to UTF-8: U_INVALID_CHAR_FOUND"
+        },
+        {
+            "input": "f09f9880f09f9880",
+            "start": 1,
+            "end": 4,
+            "result": false,
+            "code": 10,
+            "message": "Error converting value to UTF-8: U_INVALID_CHAR_FOUND"
+        },
+        {
+            "input": "f09f9880f09f9880",
+            "start": 1,
+            "end": 5,
+            "result": false,
+            "code": 1,
+            "message": "transliterator_transliterate: Neither \"start\" nor the \"end\" arguments can exceed the number of UTF-16 code units (in this case, 4): U_ILLEGAL_ARGUMENT_ERROR"
+        },
+        {
+            "input": "f09f9880f09f9880",
+            "start": 1,
+            "end": 6,
+            "result": false,
+            "code": 1,
+            "message": "transliterator_transliterate: Neither \"start\" nor the \"end\" arguments can exceed the number of UTF-16 code units (in this case, 4): U_ILLEGAL_ARGUMENT_ERROR"
+        },
+        {
+            "input": "f09f9880f09f9880",
+            "start": 1,
+            "end": 7,
+            "result": false,
+            "code": 1,
+            "message": "transliterator_transliterate: Neither \"start\" nor the \"end\" arguments can exceed the number of UTF-16 code units (in this case, 4): U_ILLEGAL_ARGUMENT_ERROR"
+        },
+        {
+            "input": "f09f9880f09f9880",
+            "start": 2,
+            "end": -2,
+            "value_error": "Transliterator::transliterate(): Argument #3 ($end) must be greater than or equal to -1"
+        },
+        {
+            "input": "f09f9880f09f9880",
+            "start": 2,
+            "end": -1,
+            "result": "f09f98806772696e6e696e672066616365"
+        },
+        {
+            "input": "f09f9880f09f9880",
+            "start": 2,
+            "end": 0,
+            "value_error": "Transliterator::transliterate(): Argument #2 ($start) must be less than or equal to argument #3 ($end)"
+        },
+        {
+            "input": "f09f9880f09f9880",
+            "start": 2,
+            "end": 1,
+            "value_error": "Transliterator::transliterate(): Argument #2 ($start) must be less than or equal to argument #3 ($end)"
+        },
+        {
+            "input": "f09f9880f09f9880",
+            "start": 2,
+            "end": 2,
+            "result": "f09f9880f09f9880"
+        },
+        {
+            "input": "f09f9880f09f9880",
+            "start": 2,
+            "end": 3,
+            "hangs": true
+        },
+        {
+            "input": "f09f9880f09f9880",
+            "start": 2,
+            "end": 4,
+            "result": "f09f98806772696e6e696e672066616365"
+        },
+        {
+            "input": "f09f9880f09f9880",
+            "start": 2,
+            "end": 5,
+            "result": false,
+            "code": 1,
+            "message": "transliterator_transliterate: Neither \"start\" nor the \"end\" arguments can exceed the number of UTF-16 code units (in this case, 4): U_ILLEGAL_ARGUMENT_ERROR"
+        },
+        {
+            "input": "f09f9880f09f9880",
+            "start": 2,
+            "end": 6,
+            "result": false,
+            "code": 1,
+            "message": "transliterator_transliterate: Neither \"start\" nor the \"end\" arguments can exceed the number of UTF-16 code units (in this case, 4): U_ILLEGAL_ARGUMENT_ERROR"
+        },
+        {
+            "input": "f09f9880f09f9880",
+            "start": 2,
+            "end": 7,
+            "result": false,
+            "code": 1,
+            "message": "transliterator_transliterate: Neither \"start\" nor the \"end\" arguments can exceed the number of UTF-16 code units (in this case, 4): U_ILLEGAL_ARGUMENT_ERROR"
+        },
+        {
+            "input": "f09f9880f09f9880",
+            "start": 3,
+            "end": -2,
+            "value_error": "Transliterator::transliterate(): Argument #3 ($end) must be greater than or equal to -1"
+        },
+        {
+            "input": "f09f9880f09f9880",
+            "start": 3,
+            "end": -1,
+            "result": false,
+            "code": 10,
+            "message": "Error converting value to UTF-8: U_INVALID_CHAR_FOUND"
+        },
+        {
+            "input": "f09f9880f09f9880",
+            "start": 3,
+            "end": 0,
+            "value_error": "Transliterator::transliterate(): Argument #2 ($start) must be less than or equal to argument #3 ($end)"
+        },
+        {
+            "input": "f09f9880f09f9880",
+            "start": 3,
+            "end": 1,
+            "value_error": "Transliterator::transliterate(): Argument #2 ($start) must be less than or equal to argument #3 ($end)"
+        },
+        {
+            "input": "f09f9880f09f9880",
+            "start": 3,
+            "end": 2,
+            "value_error": "Transliterator::transliterate(): Argument #2 ($start) must be less than or equal to argument #3 ($end)"
+        },
+        {
+            "input": "f09f9880f09f9880",
+            "start": 3,
+            "end": 3,
+            "result": "f09f9880f09f9880"
+        },
+        {
+            "input": "f09f9880f09f9880",
+            "start": 3,
+            "end": 4,
+            "result": false,
+            "code": 10,
+            "message": "Error converting value to UTF-8: U_INVALID_CHAR_FOUND"
+        },
+        {
+            "input": "f09f9880f09f9880",
+            "start": 3,
+            "end": 5,
+            "result": false,
+            "code": 1,
+            "message": "transliterator_transliterate: Neither \"start\" nor the \"end\" arguments can exceed the number of UTF-16 code units (in this case, 4): U_ILLEGAL_ARGUMENT_ERROR"
+        },
+        {
+            "input": "f09f9880f09f9880",
+            "start": 3,
+            "end": 6,
+            "result": false,
+            "code": 1,
+            "message": "transliterator_transliterate: Neither \"start\" nor the \"end\" arguments can exceed the number of UTF-16 code units (in this case, 4): U_ILLEGAL_ARGUMENT_ERROR"
+        },
+        {
+            "input": "f09f9880f09f9880",
+            "start": 3,
+            "end": 7,
+            "result": false,
+            "code": 1,
+            "message": "transliterator_transliterate: Neither \"start\" nor the \"end\" arguments can exceed the number of UTF-16 code units (in this case, 4): U_ILLEGAL_ARGUMENT_ERROR"
+        },
+        {
+            "input": "f09f9880f09f9880",
+            "start": 4,
+            "end": -2,
+            "value_error": "Transliterator::transliterate(): Argument #3 ($end) must be greater than or equal to -1"
+        },
+        {
+            "input": "f09f9880f09f9880",
+            "start": 4,
+            "end": -1,
+            "result": "f09f9880f09f9880"
+        },
+        {
+            "input": "f09f9880f09f9880",
+            "start": 4,
+            "end": 0,
+            "value_error": "Transliterator::transliterate(): Argument #2 ($start) must be less than or equal to argument #3 ($end)"
+        },
+        {
+            "input": "f09f9880f09f9880",
+            "start": 4,
+            "end": 1,
+            "value_error": "Transliterator::transliterate(): Argument #2 ($start) must be less than or equal to argument #3 ($end)"
+        },
+        {
+            "input": "f09f9880f09f9880",
+            "start": 4,
+            "end": 2,
+            "value_error": "Transliterator::transliterate(): Argument #2 ($start) must be less than or equal to argument #3 ($end)"
+        },
+        {
+            "input": "f09f9880f09f9880",
+            "start": 4,
+            "end": 3,
+            "value_error": "Transliterator::transliterate(): Argument #2 ($start) must be less than or equal to argument #3 ($end)"
+        },
+        {
+            "input": "f09f9880f09f9880",
+            "start": 4,
+            "end": 4,
+            "result": "f09f9880f09f9880"
+        },
+        {
+            "input": "f09f9880f09f9880",
+            "start": 4,
+            "end": 5,
+            "result": false,
+            "code": 1,
+            "message": "transliterator_transliterate: Neither \"start\" nor the \"end\" arguments can exceed the number of UTF-16 code units (in this case, 4): U_ILLEGAL_ARGUMENT_ERROR"
+        },
+        {
+            "input": "f09f9880f09f9880",
+            "start": 4,
+            "end": 6,
+            "result": false,
+            "code": 1,
+            "message": "transliterator_transliterate: Neither \"start\" nor the \"end\" arguments can exceed the number of UTF-16 code units (in this case, 4): U_ILLEGAL_ARGUMENT_ERROR"
+        },
+        {
+            "input": "f09f9880f09f9880",
+            "start": 4,
+            "end": 7,
+            "result": false,
+            "code": 1,
+            "message": "transliterator_transliterate: Neither \"start\" nor the \"end\" arguments can exceed the number of UTF-16 code units (in this case, 4): U_ILLEGAL_ARGUMENT_ERROR"
+        },
+        {
+            "input": "f09f9880f09f9880",
+            "start": 5,
+            "end": -2,
+            "value_error": "Transliterator::transliterate(): Argument #3 ($end) must be greater than or equal to -1"
+        },
+        {
+            "input": "f09f9880f09f9880",
+            "start": 5,
+            "end": -1,
+            "result": false,
+            "code": 1,
+            "message": "transliterator_transliterate: Neither \"start\" nor the \"end\" arguments can exceed the number of UTF-16 code units (in this case, 4): U_ILLEGAL_ARGUMENT_ERROR"
+        },
+        {
+            "input": "f09f9880f09f9880",
+            "start": 5,
+            "end": 0,
+            "value_error": "Transliterator::transliterate(): Argument #2 ($start) must be less than or equal to argument #3 ($end)"
+        },
+        {
+            "input": "f09f9880f09f9880",
+            "start": 5,
+            "end": 1,
+            "value_error": "Transliterator::transliterate(): Argument #2 ($start) must be less than or equal to argument #3 ($end)"
+        },
+        {
+            "input": "f09f9880f09f9880",
+            "start": 5,
+            "end": 2,
+            "value_error": "Transliterator::transliterate(): Argument #2 ($start) must be less than or equal to argument #3 ($end)"
+        },
+        {
+            "input": "f09f9880f09f9880",
+            "start": 5,
+            "end": 3,
+            "value_error": "Transliterator::transliterate(): Argument #2 ($start) must be less than or equal to argument #3 ($end)"
+        },
+        {
+            "input": "f09f9880f09f9880",
+            "start": 5,
+            "end": 4,
+            "value_error": "Transliterator::transliterate(): Argument #2 ($start) must be less than or equal to argument #3 ($end)"
+        },
+        {
+            "input": "f09f9880f09f9880",
+            "start": 5,
+            "end": 5,
+            "result": false,
+            "code": 1,
+            "message": "transliterator_transliterate: Neither \"start\" nor the \"end\" arguments can exceed the number of UTF-16 code units (in this case, 4): U_ILLEGAL_ARGUMENT_ERROR"
+        },
+        {
+            "input": "f09f9880f09f9880",
+            "start": 5,
+            "end": 6,
+            "result": false,
+            "code": 1,
+            "message": "transliterator_transliterate: Neither \"start\" nor the \"end\" arguments can exceed the number of UTF-16 code units (in this case, 4): U_ILLEGAL_ARGUMENT_ERROR"
+        },
+        {
+            "input": "f09f9880f09f9880",
+            "start": 5,
+            "end": 7,
+            "result": false,
+            "code": 1,
+            "message": "transliterator_transliterate: Neither \"start\" nor the \"end\" arguments can exceed the number of UTF-16 code units (in this case, 4): U_ILLEGAL_ARGUMENT_ERROR"
+        },
+        {
+            "input": "f09f9880f09f9880",
+            "start": 6,
+            "end": -2,
+            "value_error": "Transliterator::transliterate(): Argument #3 ($end) must be greater than or equal to -1"
+        },
+        {
+            "input": "f09f9880f09f9880",
+            "start": 6,
+            "end": -1,
+            "result": false,
+            "code": 1,
+            "message": "transliterator_transliterate: Neither \"start\" nor the \"end\" arguments can exceed the number of UTF-16 code units (in this case, 4): U_ILLEGAL_ARGUMENT_ERROR"
+        },
+        {
+            "input": "f09f9880f09f9880",
+            "start": 6,
+            "end": 0,
+            "value_error": "Transliterator::transliterate(): Argument #2 ($start) must be less than or equal to argument #3 ($end)"
+        },
+        {
+            "input": "f09f9880f09f9880",
+            "start": 6,
+            "end": 1,
+            "value_error": "Transliterator::transliterate(): Argument #2 ($start) must be less than or equal to argument #3 ($end)"
+        },
+        {
+            "input": "f09f9880f09f9880",
+            "start": 6,
+            "end": 2,
+            "value_error": "Transliterator::transliterate(): Argument #2 ($start) must be less than or equal to argument #3 ($end)"
+        },
+        {
+            "input": "f09f9880f09f9880",
+            "start": 6,
+            "end": 3,
+            "value_error": "Transliterator::transliterate(): Argument #2 ($start) must be less than or equal to argument #3 ($end)"
+        },
+        {
+            "input": "f09f9880f09f9880",
+            "start": 6,
+            "end": 4,
+            "value_error": "Transliterator::transliterate(): Argument #2 ($start) must be less than or equal to argument #3 ($end)"
+        },
+        {
+            "input": "f09f9880f09f9880",
+            "start": 6,
+            "end": 5,
+            "value_error": "Transliterator::transliterate(): Argument #2 ($start) must be less than or equal to argument #3 ($end)"
+        },
+        {
+            "input": "f09f9880f09f9880",
+            "start": 6,
+            "end": 6,
+            "result": false,
+            "code": 1,
+            "message": "transliterator_transliterate: Neither \"start\" nor the \"end\" arguments can exceed the number of UTF-16 code units (in this case, 4): U_ILLEGAL_ARGUMENT_ERROR"
+        },
+        {
+            "input": "f09f9880f09f9880",
+            "start": 6,
+            "end": 7,
+            "result": false,
+            "code": 1,
+            "message": "transliterator_transliterate: Neither \"start\" nor the \"end\" arguments can exceed the number of UTF-16 code units (in this case, 4): U_ILLEGAL_ARGUMENT_ERROR"
+        },
+        {
+            "input": "416263",
+            "start": -1,
+            "end": -2,
+            "value_error": "Transliterator::transliterate(): Argument #3 ($end) must be greater than or equal to -1"
+        },
+        {
+            "input": "416263",
+            "start": -1,
+            "end": -1,
+            "value_error": "Transliterator::transliterate(): Argument #2 ($start) must be greater than or equal to 0"
+        },
+        {
+            "input": "416263",
+            "start": -1,
+            "end": 0,
+            "value_error": "Transliterator::transliterate(): Argument #2 ($start) must be greater than or equal to 0"
+        },
+        {
+            "input": "416263",
+            "start": -1,
+            "end": 1,
+            "value_error": "Transliterator::transliterate(): Argument #2 ($start) must be greater than or equal to 0"
+        },
+        {
+            "input": "416263",
+            "start": -1,
+            "end": 2,
+            "value_error": "Transliterator::transliterate(): Argument #2 ($start) must be greater than or equal to 0"
+        },
+        {
+            "input": "416263",
+            "start": -1,
+            "end": 3,
+            "value_error": "Transliterator::transliterate(): Argument #2 ($start) must be greater than or equal to 0"
+        },
+        {
+            "input": "416263",
+            "start": -1,
+            "end": 4,
+            "value_error": "Transliterator::transliterate(): Argument #2 ($start) must be greater than or equal to 0"
+        },
+        {
+            "input": "416263",
+            "start": -1,
+            "end": 5,
+            "value_error": "Transliterator::transliterate(): Argument #2 ($start) must be greater than or equal to 0"
+        },
+        {
+            "input": "416263",
+            "start": -1,
+            "end": 6,
+            "value_error": "Transliterator::transliterate(): Argument #2 ($start) must be greater than or equal to 0"
+        },
+        {
+            "input": "416263",
+            "start": -1,
+            "end": 7,
+            "value_error": "Transliterator::transliterate(): Argument #2 ($start) must be greater than or equal to 0"
+        },
+        {
+            "input": "416263",
+            "start": 0,
+            "end": -2,
+            "value_error": "Transliterator::transliterate(): Argument #3 ($end) must be greater than or equal to -1"
+        },
+        {
+            "input": "416263",
+            "start": 0,
+            "end": -1,
+            "result": "416263"
+        },
+        {
+            "input": "416263",
+            "start": 0,
+            "end": 0,
+            "result": "416263"
+        },
+        {
+            "input": "416263",
+            "start": 0,
+            "end": 1,
+            "result": "416263"
+        },
+        {
+            "input": "416263",
+            "start": 0,
+            "end": 2,
+            "result": "416263"
+        },
+        {
+            "input": "416263",
+            "start": 0,
+            "end": 3,
+            "result": "416263"
+        },
+        {
+            "input": "416263",
+            "start": 0,
+            "end": 4,
+            "result": false,
+            "code": 1,
+            "message": "transliterator_transliterate: Neither \"start\" nor the \"end\" arguments can exceed the number of UTF-16 code units (in this case, 3): U_ILLEGAL_ARGUMENT_ERROR"
+        },
+        {
+            "input": "416263",
+            "start": 0,
+            "end": 5,
+            "result": false,
+            "code": 1,
+            "message": "transliterator_transliterate: Neither \"start\" nor the \"end\" arguments can exceed the number of UTF-16 code units (in this case, 3): U_ILLEGAL_ARGUMENT_ERROR"
+        },
+        {
+            "input": "416263",
+            "start": 0,
+            "end": 6,
+            "result": false,
+            "code": 1,
+            "message": "transliterator_transliterate: Neither \"start\" nor the \"end\" arguments can exceed the number of UTF-16 code units (in this case, 3): U_ILLEGAL_ARGUMENT_ERROR"
+        },
+        {
+            "input": "416263",
+            "start": 0,
+            "end": 7,
+            "result": false,
+            "code": 1,
+            "message": "transliterator_transliterate: Neither \"start\" nor the \"end\" arguments can exceed the number of UTF-16 code units (in this case, 3): U_ILLEGAL_ARGUMENT_ERROR"
+        },
+        {
+            "input": "416263",
+            "start": 1,
+            "end": -2,
+            "value_error": "Transliterator::transliterate(): Argument #3 ($end) must be greater than or equal to -1"
+        },
+        {
+            "input": "416263",
+            "start": 1,
+            "end": -1,
+            "result": "416263"
+        },
+        {
+            "input": "416263",
+            "start": 1,
+            "end": 0,
+            "value_error": "Transliterator::transliterate(): Argument #2 ($start) must be less than or equal to argument #3 ($end)"
+        },
+        {
+            "input": "416263",
+            "start": 1,
+            "end": 1,
+            "result": "416263"
+        },
+        {
+            "input": "416263",
+            "start": 1,
+            "end": 2,
+            "result": "416263"
+        },
+        {
+            "input": "416263",
+            "start": 1,
+            "end": 3,
+            "result": "416263"
+        },
+        {
+            "input": "416263",
+            "start": 1,
+            "end": 4,
+            "result": false,
+            "code": 1,
+            "message": "transliterator_transliterate: Neither \"start\" nor the \"end\" arguments can exceed the number of UTF-16 code units (in this case, 3): U_ILLEGAL_ARGUMENT_ERROR"
+        },
+        {
+            "input": "416263",
+            "start": 1,
+            "end": 5,
+            "result": false,
+            "code": 1,
+            "message": "transliterator_transliterate: Neither \"start\" nor the \"end\" arguments can exceed the number of UTF-16 code units (in this case, 3): U_ILLEGAL_ARGUMENT_ERROR"
+        },
+        {
+            "input": "416263",
+            "start": 1,
+            "end": 6,
+            "result": false,
+            "code": 1,
+            "message": "transliterator_transliterate: Neither \"start\" nor the \"end\" arguments can exceed the number of UTF-16 code units (in this case, 3): U_ILLEGAL_ARGUMENT_ERROR"
+        },
+        {
+            "input": "416263",
+            "start": 1,
+            "end": 7,
+            "result": false,
+            "code": 1,
+            "message": "transliterator_transliterate: Neither \"start\" nor the \"end\" arguments can exceed the number of UTF-16 code units (in this case, 3): U_ILLEGAL_ARGUMENT_ERROR"
+        },
+        {
+            "input": "416263",
+            "start": 2,
+            "end": -2,
+            "value_error": "Transliterator::transliterate(): Argument #3 ($end) must be greater than or equal to -1"
+        },
+        {
+            "input": "416263",
+            "start": 2,
+            "end": -1,
+            "result": "416263"
+        },
+        {
+            "input": "416263",
+            "start": 2,
+            "end": 0,
+            "value_error": "Transliterator::transliterate(): Argument #2 ($start) must be less than or equal to argument #3 ($end)"
+        },
+        {
+            "input": "416263",
+            "start": 2,
+            "end": 1,
+            "value_error": "Transliterator::transliterate(): Argument #2 ($start) must be less than or equal to argument #3 ($end)"
+        },
+        {
+            "input": "416263",
+            "start": 2,
+            "end": 2,
+            "result": "416263"
+        },
+        {
+            "input": "416263",
+            "start": 2,
+            "end": 3,
+            "result": "416263"
+        },
+        {
+            "input": "416263",
+            "start": 2,
+            "end": 4,
+            "result": false,
+            "code": 1,
+            "message": "transliterator_transliterate: Neither \"start\" nor the \"end\" arguments can exceed the number of UTF-16 code units (in this case, 3): U_ILLEGAL_ARGUMENT_ERROR"
+        },
+        {
+            "input": "416263",
+            "start": 2,
+            "end": 5,
+            "result": false,
+            "code": 1,
+            "message": "transliterator_transliterate: Neither \"start\" nor the \"end\" arguments can exceed the number of UTF-16 code units (in this case, 3): U_ILLEGAL_ARGUMENT_ERROR"
+        },
+        {
+            "input": "416263",
+            "start": 2,
+            "end": 6,
+            "result": false,
+            "code": 1,
+            "message": "transliterator_transliterate: Neither \"start\" nor the \"end\" arguments can exceed the number of UTF-16 code units (in this case, 3): U_ILLEGAL_ARGUMENT_ERROR"
+        },
+        {
+            "input": "416263",
+            "start": 2,
+            "end": 7,
+            "result": false,
+            "code": 1,
+            "message": "transliterator_transliterate: Neither \"start\" nor the \"end\" arguments can exceed the number of UTF-16 code units (in this case, 3): U_ILLEGAL_ARGUMENT_ERROR"
+        },
+        {
+            "input": "416263",
+            "start": 3,
+            "end": -2,
+            "value_error": "Transliterator::transliterate(): Argument #3 ($end) must be greater than or equal to -1"
+        },
+        {
+            "input": "416263",
+            "start": 3,
+            "end": -1,
+            "result": "416263"
+        },
+        {
+            "input": "416263",
+            "start": 3,
+            "end": 0,
+            "value_error": "Transliterator::transliterate(): Argument #2 ($start) must be less than or equal to argument #3 ($end)"
+        },
+        {
+            "input": "416263",
+            "start": 3,
+            "end": 1,
+            "value_error": "Transliterator::transliterate(): Argument #2 ($start) must be less than or equal to argument #3 ($end)"
+        },
+        {
+            "input": "416263",
+            "start": 3,
+            "end": 2,
+            "value_error": "Transliterator::transliterate(): Argument #2 ($start) must be less than or equal to argument #3 ($end)"
+        },
+        {
+            "input": "416263",
+            "start": 3,
+            "end": 3,
+            "result": "416263"
+        },
+        {
+            "input": "416263",
+            "start": 3,
+            "end": 4,
+            "result": false,
+            "code": 1,
+            "message": "transliterator_transliterate: Neither \"start\" nor the \"end\" arguments can exceed the number of UTF-16 code units (in this case, 3): U_ILLEGAL_ARGUMENT_ERROR"
+        },
+        {
+            "input": "416263",
+            "start": 3,
+            "end": 5,
+            "result": false,
+            "code": 1,
+            "message": "transliterator_transliterate: Neither \"start\" nor the \"end\" arguments can exceed the number of UTF-16 code units (in this case, 3): U_ILLEGAL_ARGUMENT_ERROR"
+        },
+        {
+            "input": "416263",
+            "start": 3,
+            "end": 6,
+            "result": false,
+            "code": 1,
+            "message": "transliterator_transliterate: Neither \"start\" nor the \"end\" arguments can exceed the number of UTF-16 code units (in this case, 3): U_ILLEGAL_ARGUMENT_ERROR"
+        },
+        {
+            "input": "416263",
+            "start": 3,
+            "end": 7,
+            "result": false,
+            "code": 1,
+            "message": "transliterator_transliterate: Neither \"start\" nor the \"end\" arguments can exceed the number of UTF-16 code units (in this case, 3): U_ILLEGAL_ARGUMENT_ERROR"
+        },
+        {
+            "input": "416263",
+            "start": 4,
+            "end": -2,
+            "value_error": "Transliterator::transliterate(): Argument #3 ($end) must be greater than or equal to -1"
+        },
+        {
+            "input": "416263",
+            "start": 4,
+            "end": -1,
+            "result": false,
+            "code": 1,
+            "message": "transliterator_transliterate: Neither \"start\" nor the \"end\" arguments can exceed the number of UTF-16 code units (in this case, 3): U_ILLEGAL_ARGUMENT_ERROR"
+        },
+        {
+            "input": "416263",
+            "start": 4,
+            "end": 0,
+            "value_error": "Transliterator::transliterate(): Argument #2 ($start) must be less than or equal to argument #3 ($end)"
+        },
+        {
+            "input": "416263",
+            "start": 4,
+            "end": 1,
+            "value_error": "Transliterator::transliterate(): Argument #2 ($start) must be less than or equal to argument #3 ($end)"
+        },
+        {
+            "input": "416263",
+            "start": 4,
+            "end": 2,
+            "value_error": "Transliterator::transliterate(): Argument #2 ($start) must be less than or equal to argument #3 ($end)"
+        },
+        {
+            "input": "416263",
+            "start": 4,
+            "end": 3,
+            "value_error": "Transliterator::transliterate(): Argument #2 ($start) must be less than or equal to argument #3 ($end)"
+        },
+        {
+            "input": "416263",
+            "start": 4,
+            "end": 4,
+            "result": false,
+            "code": 1,
+            "message": "transliterator_transliterate: Neither \"start\" nor the \"end\" arguments can exceed the number of UTF-16 code units (in this case, 3): U_ILLEGAL_ARGUMENT_ERROR"
+        },
+        {
+            "input": "416263",
+            "start": 4,
+            "end": 5,
+            "result": false,
+            "code": 1,
+            "message": "transliterator_transliterate: Neither \"start\" nor the \"end\" arguments can exceed the number of UTF-16 code units (in this case, 3): U_ILLEGAL_ARGUMENT_ERROR"
+        },
+        {
+            "input": "416263",
+            "start": 4,
+            "end": 6,
+            "result": false,
+            "code": 1,
+            "message": "transliterator_transliterate: Neither \"start\" nor the \"end\" arguments can exceed the number of UTF-16 code units (in this case, 3): U_ILLEGAL_ARGUMENT_ERROR"
+        },
+        {
+            "input": "416263",
+            "start": 4,
+            "end": 7,
+            "result": false,
+            "code": 1,
+            "message": "transliterator_transliterate: Neither \"start\" nor the \"end\" arguments can exceed the number of UTF-16 code units (in this case, 3): U_ILLEGAL_ARGUMENT_ERROR"
+        },
+        {
+            "input": "416263",
+            "start": 5,
+            "end": -2,
+            "value_error": "Transliterator::transliterate(): Argument #3 ($end) must be greater than or equal to -1"
+        },
+        {
+            "input": "416263",
+            "start": 5,
+            "end": -1,
+            "result": false,
+            "code": 1,
+            "message": "transliterator_transliterate: Neither \"start\" nor the \"end\" arguments can exceed the number of UTF-16 code units (in this case, 3): U_ILLEGAL_ARGUMENT_ERROR"
+        },
+        {
+            "input": "416263",
+            "start": 5,
+            "end": 0,
+            "value_error": "Transliterator::transliterate(): Argument #2 ($start) must be less than or equal to argument #3 ($end)"
+        },
+        {
+            "input": "416263",
+            "start": 5,
+            "end": 1,
+            "value_error": "Transliterator::transliterate(): Argument #2 ($start) must be less than or equal to argument #3 ($end)"
+        },
+        {
+            "input": "416263",
+            "start": 5,
+            "end": 2,
+            "value_error": "Transliterator::transliterate(): Argument #2 ($start) must be less than or equal to argument #3 ($end)"
+        },
+        {
+            "input": "416263",
+            "start": 5,
+            "end": 3,
+            "value_error": "Transliterator::transliterate(): Argument #2 ($start) must be less than or equal to argument #3 ($end)"
+        },
+        {
+            "input": "416263",
+            "start": 5,
+            "end": 4,
+            "value_error": "Transliterator::transliterate(): Argument #2 ($start) must be less than or equal to argument #3 ($end)"
+        },
+        {
+            "input": "416263",
+            "start": 5,
+            "end": 5,
+            "result": false,
+            "code": 1,
+            "message": "transliterator_transliterate: Neither \"start\" nor the \"end\" arguments can exceed the number of UTF-16 code units (in this case, 3): U_ILLEGAL_ARGUMENT_ERROR"
+        },
+        {
+            "input": "416263",
+            "start": 5,
+            "end": 6,
+            "result": false,
+            "code": 1,
+            "message": "transliterator_transliterate: Neither \"start\" nor the \"end\" arguments can exceed the number of UTF-16 code units (in this case, 3): U_ILLEGAL_ARGUMENT_ERROR"
+        },
+        {
+            "input": "416263",
+            "start": 5,
+            "end": 7,
+            "result": false,
+            "code": 1,
+            "message": "transliterator_transliterate: Neither \"start\" nor the \"end\" arguments can exceed the number of UTF-16 code units (in this case, 3): U_ILLEGAL_ARGUMENT_ERROR"
+        },
+        {
+            "input": "416263",
+            "start": 6,
+            "end": -2,
+            "value_error": "Transliterator::transliterate(): Argument #3 ($end) must be greater than or equal to -1"
+        },
+        {
+            "input": "416263",
+            "start": 6,
+            "end": -1,
+            "result": false,
+            "code": 1,
+            "message": "transliterator_transliterate: Neither \"start\" nor the \"end\" arguments can exceed the number of UTF-16 code units (in this case, 3): U_ILLEGAL_ARGUMENT_ERROR"
+        },
+        {
+            "input": "416263",
+            "start": 6,
+            "end": 0,
+            "value_error": "Transliterator::transliterate(): Argument #2 ($start) must be less than or equal to argument #3 ($end)"
+        },
+        {
+            "input": "416263",
+            "start": 6,
+            "end": 1,
+            "value_error": "Transliterator::transliterate(): Argument #2 ($start) must be less than or equal to argument #3 ($end)"
+        },
+        {
+            "input": "416263",
+            "start": 6,
+            "end": 2,
+            "value_error": "Transliterator::transliterate(): Argument #2 ($start) must be less than or equal to argument #3 ($end)"
+        },
+        {
+            "input": "416263",
+            "start": 6,
+            "end": 3,
+            "value_error": "Transliterator::transliterate(): Argument #2 ($start) must be less than or equal to argument #3 ($end)"
+        },
+        {
+            "input": "416263",
+            "start": 6,
+            "end": 4,
+            "value_error": "Transliterator::transliterate(): Argument #2 ($start) must be less than or equal to argument #3 ($end)"
+        },
+        {
+            "input": "416263",
+            "start": 6,
+            "end": 5,
+            "value_error": "Transliterator::transliterate(): Argument #2 ($start) must be less than or equal to argument #3 ($end)"
+        },
+        {
+            "input": "416263",
+            "start": 6,
+            "end": 6,
+            "result": false,
+            "code": 1,
+            "message": "transliterator_transliterate: Neither \"start\" nor the \"end\" arguments can exceed the number of UTF-16 code units (in this case, 3): U_ILLEGAL_ARGUMENT_ERROR"
+        },
+        {
+            "input": "416263",
+            "start": 6,
+            "end": 7,
+            "result": false,
+            "code": 1,
+            "message": "transliterator_transliterate: Neither \"start\" nor the \"end\" arguments can exceed the number of UTF-16 code units (in this case, 3): U_ILLEGAL_ARGUMENT_ERROR"
+        },
+        {
+            "input": "61f09f988062f09f988063",
+            "start": -1,
+            "end": -2,
+            "value_error": "Transliterator::transliterate(): Argument #3 ($end) must be greater than or equal to -1"
+        },
+        {
+            "input": "61f09f988062f09f988063",
+            "start": -1,
+            "end": -1,
+            "value_error": "Transliterator::transliterate(): Argument #2 ($start) must be greater than or equal to 0"
+        },
+        {
+            "input": "61f09f988062f09f988063",
+            "start": -1,
+            "end": 0,
+            "value_error": "Transliterator::transliterate(): Argument #2 ($start) must be greater than or equal to 0"
+        },
+        {
+            "input": "61f09f988062f09f988063",
+            "start": -1,
+            "end": 1,
+            "value_error": "Transliterator::transliterate(): Argument #2 ($start) must be greater than or equal to 0"
+        },
+        {
+            "input": "61f09f988062f09f988063",
+            "start": -1,
+            "end": 2,
+            "value_error": "Transliterator::transliterate(): Argument #2 ($start) must be greater than or equal to 0"
+        },
+        {
+            "input": "61f09f988062f09f988063",
+            "start": -1,
+            "end": 3,
+            "value_error": "Transliterator::transliterate(): Argument #2 ($start) must be greater than or equal to 0"
+        },
+        {
+            "input": "61f09f988062f09f988063",
+            "start": -1,
+            "end": 4,
+            "value_error": "Transliterator::transliterate(): Argument #2 ($start) must be greater than or equal to 0"
+        },
+        {
+            "input": "61f09f988062f09f988063",
+            "start": -1,
+            "end": 5,
+            "value_error": "Transliterator::transliterate(): Argument #2 ($start) must be greater than or equal to 0"
+        },
+        {
+            "input": "61f09f988062f09f988063",
+            "start": -1,
+            "end": 6,
+            "value_error": "Transliterator::transliterate(): Argument #2 ($start) must be greater than or equal to 0"
+        },
+        {
+            "input": "61f09f988062f09f988063",
+            "start": -1,
+            "end": 7,
+            "value_error": "Transliterator::transliterate(): Argument #2 ($start) must be greater than or equal to 0"
+        },
+        {
+            "input": "61f09f988062f09f988063",
+            "start": 0,
+            "end": -2,
+            "value_error": "Transliterator::transliterate(): Argument #3 ($end) must be greater than or equal to -1"
+        },
+        {
+            "input": "61f09f988062f09f988063",
+            "start": 0,
+            "end": -1,
+            "result": "616772696e6e696e672066616365626772696e6e696e67206661636563"
+        },
+        {
+            "input": "61f09f988062f09f988063",
+            "start": 0,
+            "end": 0,
+            "result": "61f09f988062f09f988063"
+        },
+        {
+            "input": "61f09f988062f09f988063",
+            "start": 0,
+            "end": 1,
+            "result": "61f09f988062f09f988063"
+        },
+        {
+            "input": "61f09f988062f09f988063",
+            "start": 0,
+            "end": 2,
+            "hangs": true
+        },
+        {
+            "input": "61f09f988062f09f988063",
+            "start": 0,
+            "end": 3,
+            "result": "616772696e6e696e67206661636562f09f988063"
+        },
+        {
+            "input": "61f09f988062f09f988063",
+            "start": 0,
+            "end": 4,
+            "result": "616772696e6e696e67206661636562f09f988063"
+        },
+        {
+            "input": "61f09f988062f09f988063",
+            "start": 0,
+            "end": 5,
+            "hangs": true
+        },
+        {
+            "input": "61f09f988062f09f988063",
+            "start": 0,
+            "end": 6,
+            "result": "616772696e6e696e672066616365626772696e6e696e67206661636563"
+        },
+        {
+            "input": "61f09f988062f09f988063",
+            "start": 0,
+            "end": 7,
+            "result": "616772696e6e696e672066616365626772696e6e696e67206661636563"
+        },
+        {
+            "input": "61f09f988062f09f988063",
+            "start": 1,
+            "end": -2,
+            "value_error": "Transliterator::transliterate(): Argument #3 ($end) must be greater than or equal to -1"
+        },
+        {
+            "input": "61f09f988062f09f988063",
+            "start": 1,
+            "end": -1,
+            "result": "616772696e6e696e672066616365626772696e6e696e67206661636563"
+        },
+        {
+            "input": "61f09f988062f09f988063",
+            "start": 1,
+            "end": 0,
+            "value_error": "Transliterator::transliterate(): Argument #2 ($start) must be less than or equal to argument #3 ($end)"
+        },
+        {
+            "input": "61f09f988062f09f988063",
+            "start": 1,
+            "end": 1,
+            "result": "61f09f988062f09f988063"
+        },
+        {
+            "input": "61f09f988062f09f988063",
+            "start": 1,
+            "end": 2,
+            "hangs": true
+        },
+        {
+            "input": "61f09f988062f09f988063",
+            "start": 1,
+            "end": 3,
+            "result": "616772696e6e696e67206661636562f09f988063"
+        },
+        {
+            "input": "61f09f988062f09f988063",
+            "start": 1,
+            "end": 4,
+            "result": "616772696e6e696e67206661636562f09f988063"
+        },
+        {
+            "input": "61f09f988062f09f988063",
+            "start": 1,
+            "end": 5,
+            "hangs": true
+        },
+        {
+            "input": "61f09f988062f09f988063",
+            "start": 1,
+            "end": 6,
+            "result": "616772696e6e696e672066616365626772696e6e696e67206661636563"
+        },
+        {
+            "input": "61f09f988062f09f988063",
+            "start": 1,
+            "end": 7,
+            "result": "616772696e6e696e672066616365626772696e6e696e67206661636563"
+        },
+        {
+            "input": "61f09f988062f09f988063",
+            "start": 2,
+            "end": -2,
+            "value_error": "Transliterator::transliterate(): Argument #3 ($end) must be greater than or equal to -1"
+        },
+        {
+            "input": "61f09f988062f09f988063",
+            "start": 2,
+            "end": -1,
+            "result": false,
+            "code": 10,
+            "message": "Error converting value to UTF-8: U_INVALID_CHAR_FOUND"
+        },
+        {
+            "input": "61f09f988062f09f988063",
+            "start": 2,
+            "end": 0,
+            "value_error": "Transliterator::transliterate(): Argument #2 ($start) must be less than or equal to argument #3 ($end)"
+        },
+        {
+            "input": "61f09f988062f09f988063",
+            "start": 2,
+            "end": 1,
+            "value_error": "Transliterator::transliterate(): Argument #2 ($start) must be less than or equal to argument #3 ($end)"
+        },
+        {
+            "input": "61f09f988062f09f988063",
+            "start": 2,
+            "end": 2,
+            "result": "61f09f988062f09f988063"
+        },
+        {
+            "input": "61f09f988062f09f988063",
+            "start": 2,
+            "end": 3,
+            "result": false,
+            "code": 10,
+            "message": "Error converting value to UTF-8: U_INVALID_CHAR_FOUND"
+        },
+        {
+            "input": "61f09f988062f09f988063",
+            "start": 2,
+            "end": 4,
+            "result": false,
+            "code": 10,
+            "message": "Error converting value to UTF-8: U_INVALID_CHAR_FOUND"
+        },
+        {
+            "input": "61f09f988062f09f988063",
+            "start": 2,
+            "end": 5,
+            "hangs": true
+        },
+        {
+            "input": "61f09f988062f09f988063",
+            "start": 2,
+            "end": 6,
+            "result": false,
+            "code": 10,
+            "message": "Error converting value to UTF-8: U_INVALID_CHAR_FOUND"
+        },
+        {
+            "input": "61f09f988062f09f988063",
+            "start": 2,
+            "end": 7,
+            "result": false,
+            "code": 10,
+            "message": "Error converting value to UTF-8: U_INVALID_CHAR_FOUND"
+        },
+        {
+            "input": "61f09f988062f09f988063",
+            "start": 3,
+            "end": -2,
+            "value_error": "Transliterator::transliterate(): Argument #3 ($end) must be greater than or equal to -1"
+        },
+        {
+            "input": "61f09f988062f09f988063",
+            "start": 3,
+            "end": -1,
+            "result": "61f09f9880626772696e6e696e67206661636563"
+        },
+        {
+            "input": "61f09f988062f09f988063",
+            "start": 3,
+            "end": 0,
+            "value_error": "Transliterator::transliterate(): Argument #2 ($start) must be less than or equal to argument #3 ($end)"
+        },
+        {
+            "input": "61f09f988062f09f988063",
+            "start": 3,
+            "end": 1,
+            "value_error": "Transliterator::transliterate(): Argument #2 ($start) must be less than or equal to argument #3 ($end)"
+        },
+        {
+            "input": "61f09f988062f09f988063",
+            "start": 3,
+            "end": 2,
+            "value_error": "Transliterator::transliterate(): Argument #2 ($start) must be less than or equal to argument #3 ($end)"
+        },
+        {
+            "input": "61f09f988062f09f988063",
+            "start": 3,
+            "end": 3,
+            "result": "61f09f988062f09f988063"
+        },
+        {
+            "input": "61f09f988062f09f988063",
+            "start": 3,
+            "end": 4,
+            "result": "61f09f988062f09f988063"
+        },
+        {
+            "input": "61f09f988062f09f988063",
+            "start": 3,
+            "end": 5,
+            "hangs": true
+        },
+        {
+            "input": "61f09f988062f09f988063",
+            "start": 3,
+            "end": 6,
+            "result": "61f09f9880626772696e6e696e67206661636563"
+        },
+        {
+            "input": "61f09f988062f09f988063",
+            "start": 3,
+            "end": 7,
+            "result": "61f09f9880626772696e6e696e67206661636563"
+        },
+        {
+            "input": "61f09f988062f09f988063",
+            "start": 4,
+            "end": -2,
+            "value_error": "Transliterator::transliterate(): Argument #3 ($end) must be greater than or equal to -1"
+        },
+        {
+            "input": "61f09f988062f09f988063",
+            "start": 4,
+            "end": -1,
+            "result": "61f09f9880626772696e6e696e67206661636563"
+        },
+        {
+            "input": "61f09f988062f09f988063",
+            "start": 4,
+            "end": 0,
+            "value_error": "Transliterator::transliterate(): Argument #2 ($start) must be less than or equal to argument #3 ($end)"
+        },
+        {
+            "input": "61f09f988062f09f988063",
+            "start": 4,
+            "end": 1,
+            "value_error": "Transliterator::transliterate(): Argument #2 ($start) must be less than or equal to argument #3 ($end)"
+        },
+        {
+            "input": "61f09f988062f09f988063",
+            "start": 4,
+            "end": 2,
+            "value_error": "Transliterator::transliterate(): Argument #2 ($start) must be less than or equal to argument #3 ($end)"
+        },
+        {
+            "input": "61f09f988062f09f988063",
+            "start": 4,
+            "end": 3,
+            "value_error": "Transliterator::transliterate(): Argument #2 ($start) must be less than or equal to argument #3 ($end)"
+        },
+        {
+            "input": "61f09f988062f09f988063",
+            "start": 4,
+            "end": 4,
+            "result": "61f09f988062f09f988063"
+        },
+        {
+            "input": "61f09f988062f09f988063",
+            "start": 4,
+            "end": 5,
+            "hangs": true
+        },
+        {
+            "input": "61f09f988062f09f988063",
+            "start": 4,
+            "end": 6,
+            "result": "61f09f9880626772696e6e696e67206661636563"
+        },
+        {
+            "input": "61f09f988062f09f988063",
+            "start": 4,
+            "end": 7,
+            "result": "61f09f9880626772696e6e696e67206661636563"
+        },
+        {
+            "input": "61f09f988062f09f988063",
+            "start": 5,
+            "end": -2,
+            "value_error": "Transliterator::transliterate(): Argument #3 ($end) must be greater than or equal to -1"
+        },
+        {
+            "input": "61f09f988062f09f988063",
+            "start": 5,
+            "end": -1,
+            "result": false,
+            "code": 10,
+            "message": "Error converting value to UTF-8: U_INVALID_CHAR_FOUND"
+        },
+        {
+            "input": "61f09f988062f09f988063",
+            "start": 5,
+            "end": 0,
+            "value_error": "Transliterator::transliterate(): Argument #2 ($start) must be less than or equal to argument #3 ($end)"
+        },
+        {
+            "input": "61f09f988062f09f988063",
+            "start": 5,
+            "end": 1,
+            "value_error": "Transliterator::transliterate(): Argument #2 ($start) must be less than or equal to argument #3 ($end)"
+        },
+        {
+            "input": "61f09f988062f09f988063",
+            "start": 5,
+            "end": 2,
+            "value_error": "Transliterator::transliterate(): Argument #2 ($start) must be less than or equal to argument #3 ($end)"
+        },
+        {
+            "input": "61f09f988062f09f988063",
+            "start": 5,
+            "end": 3,
+            "value_error": "Transliterator::transliterate(): Argument #2 ($start) must be less than or equal to argument #3 ($end)"
+        },
+        {
+            "input": "61f09f988062f09f988063",
+            "start": 5,
+            "end": 4,
+            "value_error": "Transliterator::transliterate(): Argument #2 ($start) must be less than or equal to argument #3 ($end)"
+        },
+        {
+            "input": "61f09f988062f09f988063",
+            "start": 5,
+            "end": 5,
+            "result": "61f09f988062f09f988063"
+        },
+        {
+            "input": "61f09f988062f09f988063",
+            "start": 5,
+            "end": 6,
+            "result": false,
+            "code": 10,
+            "message": "Error converting value to UTF-8: U_INVALID_CHAR_FOUND"
+        },
+        {
+            "input": "61f09f988062f09f988063",
+            "start": 5,
+            "end": 7,
+            "result": false,
+            "code": 10,
+            "message": "Error converting value to UTF-8: U_INVALID_CHAR_FOUND"
+        },
+        {
+            "input": "61f09f988062f09f988063",
+            "start": 6,
+            "end": -2,
+            "value_error": "Transliterator::transliterate(): Argument #3 ($end) must be greater than or equal to -1"
+        },
+        {
+            "input": "61f09f988062f09f988063",
+            "start": 6,
+            "end": -1,
+            "result": "61f09f988062f09f988063"
+        },
+        {
+            "input": "61f09f988062f09f988063",
+            "start": 6,
+            "end": 0,
+            "value_error": "Transliterator::transliterate(): Argument #2 ($start) must be less than or equal to argument #3 ($end)"
+        },
+        {
+            "input": "61f09f988062f09f988063",
+            "start": 6,
+            "end": 1,
+            "value_error": "Transliterator::transliterate(): Argument #2 ($start) must be less than or equal to argument #3 ($end)"
+        },
+        {
+            "input": "61f09f988062f09f988063",
+            "start": 6,
+            "end": 2,
+            "value_error": "Transliterator::transliterate(): Argument #2 ($start) must be less than or equal to argument #3 ($end)"
+        },
+        {
+            "input": "61f09f988062f09f988063",
+            "start": 6,
+            "end": 3,
+            "value_error": "Transliterator::transliterate(): Argument #2 ($start) must be less than or equal to argument #3 ($end)"
+        },
+        {
+            "input": "61f09f988062f09f988063",
+            "start": 6,
+            "end": 4,
+            "value_error": "Transliterator::transliterate(): Argument #2 ($start) must be less than or equal to argument #3 ($end)"
+        },
+        {
+            "input": "61f09f988062f09f988063",
+            "start": 6,
+            "end": 5,
+            "value_error": "Transliterator::transliterate(): Argument #2 ($start) must be less than or equal to argument #3 ($end)"
+        },
+        {
+            "input": "61f09f988062f09f988063",
+            "start": 6,
+            "end": 6,
+            "result": "61f09f988062f09f988063"
+        },
+        {
+            "input": "61f09f988062f09f988063",
+            "start": 6,
+            "end": 7,
+            "result": "61f09f988062f09f988063"
+        },
+        {
+            "input": "",
+            "start": -1,
+            "end": -2,
+            "value_error": "Transliterator::transliterate(): Argument #3 ($end) must be greater than or equal to -1"
+        },
+        {
+            "input": "",
+            "start": -1,
+            "end": -1,
+            "value_error": "Transliterator::transliterate(): Argument #2 ($start) must be greater than or equal to 0"
+        },
+        {
+            "input": "",
+            "start": -1,
+            "end": 0,
+            "value_error": "Transliterator::transliterate(): Argument #2 ($start) must be greater than or equal to 0"
+        },
+        {
+            "input": "",
+            "start": -1,
+            "end": 1,
+            "value_error": "Transliterator::transliterate(): Argument #2 ($start) must be greater than or equal to 0"
+        },
+        {
+            "input": "",
+            "start": -1,
+            "end": 2,
+            "value_error": "Transliterator::transliterate(): Argument #2 ($start) must be greater than or equal to 0"
+        },
+        {
+            "input": "",
+            "start": -1,
+            "end": 3,
+            "value_error": "Transliterator::transliterate(): Argument #2 ($start) must be greater than or equal to 0"
+        },
+        {
+            "input": "",
+            "start": -1,
+            "end": 4,
+            "value_error": "Transliterator::transliterate(): Argument #2 ($start) must be greater than or equal to 0"
+        },
+        {
+            "input": "",
+            "start": -1,
+            "end": 5,
+            "value_error": "Transliterator::transliterate(): Argument #2 ($start) must be greater than or equal to 0"
+        },
+        {
+            "input": "",
+            "start": -1,
+            "end": 6,
+            "value_error": "Transliterator::transliterate(): Argument #2 ($start) must be greater than or equal to 0"
+        },
+        {
+            "input": "",
+            "start": -1,
+            "end": 7,
+            "value_error": "Transliterator::transliterate(): Argument #2 ($start) must be greater than or equal to 0"
+        },
+        {
+            "input": "",
+            "start": 0,
+            "end": -2,
+            "value_error": "Transliterator::transliterate(): Argument #3 ($end) must be greater than or equal to -1"
+        },
+        {
+            "input": "",
+            "start": 0,
+            "end": -1,
+            "result": ""
+        },
+        {
+            "input": "",
+            "start": 0,
+            "end": 0,
+            "result": ""
+        },
+        {
+            "input": "",
+            "start": 0,
+            "end": 1,
+            "result": false,
+            "code": 1,
+            "message": "transliterator_transliterate: Neither \"start\" nor the \"end\" arguments can exceed the number of UTF-16 code units (in this case, 0): U_ILLEGAL_ARGUMENT_ERROR"
+        },
+        {
+            "input": "",
+            "start": 0,
+            "end": 2,
+            "result": false,
+            "code": 1,
+            "message": "transliterator_transliterate: Neither \"start\" nor the \"end\" arguments can exceed the number of UTF-16 code units (in this case, 0): U_ILLEGAL_ARGUMENT_ERROR"
+        },
+        {
+            "input": "",
+            "start": 0,
+            "end": 3,
+            "result": false,
+            "code": 1,
+            "message": "transliterator_transliterate: Neither \"start\" nor the \"end\" arguments can exceed the number of UTF-16 code units (in this case, 0): U_ILLEGAL_ARGUMENT_ERROR"
+        },
+        {
+            "input": "",
+            "start": 0,
+            "end": 4,
+            "result": false,
+            "code": 1,
+            "message": "transliterator_transliterate: Neither \"start\" nor the \"end\" arguments can exceed the number of UTF-16 code units (in this case, 0): U_ILLEGAL_ARGUMENT_ERROR"
+        },
+        {
+            "input": "",
+            "start": 0,
+            "end": 5,
+            "result": false,
+            "code": 1,
+            "message": "transliterator_transliterate: Neither \"start\" nor the \"end\" arguments can exceed the number of UTF-16 code units (in this case, 0): U_ILLEGAL_ARGUMENT_ERROR"
+        },
+        {
+            "input": "",
+            "start": 0,
+            "end": 6,
+            "result": false,
+            "code": 1,
+            "message": "transliterator_transliterate: Neither \"start\" nor the \"end\" arguments can exceed the number of UTF-16 code units (in this case, 0): U_ILLEGAL_ARGUMENT_ERROR"
+        },
+        {
+            "input": "",
+            "start": 0,
+            "end": 7,
+            "result": false,
+            "code": 1,
+            "message": "transliterator_transliterate: Neither \"start\" nor the \"end\" arguments can exceed the number of UTF-16 code units (in this case, 0): U_ILLEGAL_ARGUMENT_ERROR"
+        },
+        {
+            "input": "",
+            "start": 1,
+            "end": -2,
+            "value_error": "Transliterator::transliterate(): Argument #3 ($end) must be greater than or equal to -1"
+        },
+        {
+            "input": "",
+            "start": 1,
+            "end": -1,
+            "result": false,
+            "code": 1,
+            "message": "transliterator_transliterate: Neither \"start\" nor the \"end\" arguments can exceed the number of UTF-16 code units (in this case, 0): U_ILLEGAL_ARGUMENT_ERROR"
+        },
+        {
+            "input": "",
+            "start": 1,
+            "end": 0,
+            "value_error": "Transliterator::transliterate(): Argument #2 ($start) must be less than or equal to argument #3 ($end)"
+        },
+        {
+            "input": "",
+            "start": 1,
+            "end": 1,
+            "result": false,
+            "code": 1,
+            "message": "transliterator_transliterate: Neither \"start\" nor the \"end\" arguments can exceed the number of UTF-16 code units (in this case, 0): U_ILLEGAL_ARGUMENT_ERROR"
+        },
+        {
+            "input": "",
+            "start": 1,
+            "end": 2,
+            "result": false,
+            "code": 1,
+            "message": "transliterator_transliterate: Neither \"start\" nor the \"end\" arguments can exceed the number of UTF-16 code units (in this case, 0): U_ILLEGAL_ARGUMENT_ERROR"
+        },
+        {
+            "input": "",
+            "start": 1,
+            "end": 3,
+            "result": false,
+            "code": 1,
+            "message": "transliterator_transliterate: Neither \"start\" nor the \"end\" arguments can exceed the number of UTF-16 code units (in this case, 0): U_ILLEGAL_ARGUMENT_ERROR"
+        },
+        {
+            "input": "",
+            "start": 1,
+            "end": 4,
+            "result": false,
+            "code": 1,
+            "message": "transliterator_transliterate: Neither \"start\" nor the \"end\" arguments can exceed the number of UTF-16 code units (in this case, 0): U_ILLEGAL_ARGUMENT_ERROR"
+        },
+        {
+            "input": "",
+            "start": 1,
+            "end": 5,
+            "result": false,
+            "code": 1,
+            "message": "transliterator_transliterate: Neither \"start\" nor the \"end\" arguments can exceed the number of UTF-16 code units (in this case, 0): U_ILLEGAL_ARGUMENT_ERROR"
+        },
+        {
+            "input": "",
+            "start": 1,
+            "end": 6,
+            "result": false,
+            "code": 1,
+            "message": "transliterator_transliterate: Neither \"start\" nor the \"end\" arguments can exceed the number of UTF-16 code units (in this case, 0): U_ILLEGAL_ARGUMENT_ERROR"
+        },
+        {
+            "input": "",
+            "start": 1,
+            "end": 7,
+            "result": false,
+            "code": 1,
+            "message": "transliterator_transliterate: Neither \"start\" nor the \"end\" arguments can exceed the number of UTF-16 code units (in this case, 0): U_ILLEGAL_ARGUMENT_ERROR"
+        },
+        {
+            "input": "",
+            "start": 2,
+            "end": -2,
+            "value_error": "Transliterator::transliterate(): Argument #3 ($end) must be greater than or equal to -1"
+        },
+        {
+            "input": "",
+            "start": 2,
+            "end": -1,
+            "result": false,
+            "code": 1,
+            "message": "transliterator_transliterate: Neither \"start\" nor the \"end\" arguments can exceed the number of UTF-16 code units (in this case, 0): U_ILLEGAL_ARGUMENT_ERROR"
+        },
+        {
+            "input": "",
+            "start": 2,
+            "end": 0,
+            "value_error": "Transliterator::transliterate(): Argument #2 ($start) must be less than or equal to argument #3 ($end)"
+        },
+        {
+            "input": "",
+            "start": 2,
+            "end": 1,
+            "value_error": "Transliterator::transliterate(): Argument #2 ($start) must be less than or equal to argument #3 ($end)"
+        },
+        {
+            "input": "",
+            "start": 2,
+            "end": 2,
+            "result": false,
+            "code": 1,
+            "message": "transliterator_transliterate: Neither \"start\" nor the \"end\" arguments can exceed the number of UTF-16 code units (in this case, 0): U_ILLEGAL_ARGUMENT_ERROR"
+        },
+        {
+            "input": "",
+            "start": 2,
+            "end": 3,
+            "result": false,
+            "code": 1,
+            "message": "transliterator_transliterate: Neither \"start\" nor the \"end\" arguments can exceed the number of UTF-16 code units (in this case, 0): U_ILLEGAL_ARGUMENT_ERROR"
+        },
+        {
+            "input": "",
+            "start": 2,
+            "end": 4,
+            "result": false,
+            "code": 1,
+            "message": "transliterator_transliterate: Neither \"start\" nor the \"end\" arguments can exceed the number of UTF-16 code units (in this case, 0): U_ILLEGAL_ARGUMENT_ERROR"
+        },
+        {
+            "input": "",
+            "start": 2,
+            "end": 5,
+            "result": false,
+            "code": 1,
+            "message": "transliterator_transliterate: Neither \"start\" nor the \"end\" arguments can exceed the number of UTF-16 code units (in this case, 0): U_ILLEGAL_ARGUMENT_ERROR"
+        },
+        {
+            "input": "",
+            "start": 2,
+            "end": 6,
+            "result": false,
+            "code": 1,
+            "message": "transliterator_transliterate: Neither \"start\" nor the \"end\" arguments can exceed the number of UTF-16 code units (in this case, 0): U_ILLEGAL_ARGUMENT_ERROR"
+        },
+        {
+            "input": "",
+            "start": 2,
+            "end": 7,
+            "result": false,
+            "code": 1,
+            "message": "transliterator_transliterate: Neither \"start\" nor the \"end\" arguments can exceed the number of UTF-16 code units (in this case, 0): U_ILLEGAL_ARGUMENT_ERROR"
+        },
+        {
+            "input": "",
+            "start": 3,
+            "end": -2,
+            "value_error": "Transliterator::transliterate(): Argument #3 ($end) must be greater than or equal to -1"
+        },
+        {
+            "input": "",
+            "start": 3,
+            "end": -1,
+            "result": false,
+            "code": 1,
+            "message": "transliterator_transliterate: Neither \"start\" nor the \"end\" arguments can exceed the number of UTF-16 code units (in this case, 0): U_ILLEGAL_ARGUMENT_ERROR"
+        },
+        {
+            "input": "",
+            "start": 3,
+            "end": 0,
+            "value_error": "Transliterator::transliterate(): Argument #2 ($start) must be less than or equal to argument #3 ($end)"
+        },
+        {
+            "input": "",
+            "start": 3,
+            "end": 1,
+            "value_error": "Transliterator::transliterate(): Argument #2 ($start) must be less than or equal to argument #3 ($end)"
+        },
+        {
+            "input": "",
+            "start": 3,
+            "end": 2,
+            "value_error": "Transliterator::transliterate(): Argument #2 ($start) must be less than or equal to argument #3 ($end)"
+        },
+        {
+            "input": "",
+            "start": 3,
+            "end": 3,
+            "result": false,
+            "code": 1,
+            "message": "transliterator_transliterate: Neither \"start\" nor the \"end\" arguments can exceed the number of UTF-16 code units (in this case, 0): U_ILLEGAL_ARGUMENT_ERROR"
+        },
+        {
+            "input": "",
+            "start": 3,
+            "end": 4,
+            "result": false,
+            "code": 1,
+            "message": "transliterator_transliterate: Neither \"start\" nor the \"end\" arguments can exceed the number of UTF-16 code units (in this case, 0): U_ILLEGAL_ARGUMENT_ERROR"
+        },
+        {
+            "input": "",
+            "start": 3,
+            "end": 5,
+            "result": false,
+            "code": 1,
+            "message": "transliterator_transliterate: Neither \"start\" nor the \"end\" arguments can exceed the number of UTF-16 code units (in this case, 0): U_ILLEGAL_ARGUMENT_ERROR"
+        },
+        {
+            "input": "",
+            "start": 3,
+            "end": 6,
+            "result": false,
+            "code": 1,
+            "message": "transliterator_transliterate: Neither \"start\" nor the \"end\" arguments can exceed the number of UTF-16 code units (in this case, 0): U_ILLEGAL_ARGUMENT_ERROR"
+        },
+        {
+            "input": "",
+            "start": 3,
+            "end": 7,
+            "result": false,
+            "code": 1,
+            "message": "transliterator_transliterate: Neither \"start\" nor the \"end\" arguments can exceed the number of UTF-16 code units (in this case, 0): U_ILLEGAL_ARGUMENT_ERROR"
+        },
+        {
+            "input": "",
+            "start": 4,
+            "end": -2,
+            "value_error": "Transliterator::transliterate(): Argument #3 ($end) must be greater than or equal to -1"
+        },
+        {
+            "input": "",
+            "start": 4,
+            "end": -1,
+            "result": false,
+            "code": 1,
+            "message": "transliterator_transliterate: Neither \"start\" nor the \"end\" arguments can exceed the number of UTF-16 code units (in this case, 0): U_ILLEGAL_ARGUMENT_ERROR"
+        },
+        {
+            "input": "",
+            "start": 4,
+            "end": 0,
+            "value_error": "Transliterator::transliterate(): Argument #2 ($start) must be less than or equal to argument #3 ($end)"
+        },
+        {
+            "input": "",
+            "start": 4,
+            "end": 1,
+            "value_error": "Transliterator::transliterate(): Argument #2 ($start) must be less than or equal to argument #3 ($end)"
+        },
+        {
+            "input": "",
+            "start": 4,
+            "end": 2,
+            "value_error": "Transliterator::transliterate(): Argument #2 ($start) must be less than or equal to argument #3 ($end)"
+        },
+        {
+            "input": "",
+            "start": 4,
+            "end": 3,
+            "value_error": "Transliterator::transliterate(): Argument #2 ($start) must be less than or equal to argument #3 ($end)"
+        },
+        {
+            "input": "",
+            "start": 4,
+            "end": 4,
+            "result": false,
+            "code": 1,
+            "message": "transliterator_transliterate: Neither \"start\" nor the \"end\" arguments can exceed the number of UTF-16 code units (in this case, 0): U_ILLEGAL_ARGUMENT_ERROR"
+        },
+        {
+            "input": "",
+            "start": 4,
+            "end": 5,
+            "result": false,
+            "code": 1,
+            "message": "transliterator_transliterate: Neither \"start\" nor the \"end\" arguments can exceed the number of UTF-16 code units (in this case, 0): U_ILLEGAL_ARGUMENT_ERROR"
+        },
+        {
+            "input": "",
+            "start": 4,
+            "end": 6,
+            "result": false,
+            "code": 1,
+            "message": "transliterator_transliterate: Neither \"start\" nor the \"end\" arguments can exceed the number of UTF-16 code units (in this case, 0): U_ILLEGAL_ARGUMENT_ERROR"
+        },
+        {
+            "input": "",
+            "start": 4,
+            "end": 7,
+            "result": false,
+            "code": 1,
+            "message": "transliterator_transliterate: Neither \"start\" nor the \"end\" arguments can exceed the number of UTF-16 code units (in this case, 0): U_ILLEGAL_ARGUMENT_ERROR"
+        },
+        {
+            "input": "",
+            "start": 5,
+            "end": -2,
+            "value_error": "Transliterator::transliterate(): Argument #3 ($end) must be greater than or equal to -1"
+        },
+        {
+            "input": "",
+            "start": 5,
+            "end": -1,
+            "result": false,
+            "code": 1,
+            "message": "transliterator_transliterate: Neither \"start\" nor the \"end\" arguments can exceed the number of UTF-16 code units (in this case, 0): U_ILLEGAL_ARGUMENT_ERROR"
+        },
+        {
+            "input": "",
+            "start": 5,
+            "end": 0,
+            "value_error": "Transliterator::transliterate(): Argument #2 ($start) must be less than or equal to argument #3 ($end)"
+        },
+        {
+            "input": "",
+            "start": 5,
+            "end": 1,
+            "value_error": "Transliterator::transliterate(): Argument #2 ($start) must be less than or equal to argument #3 ($end)"
+        },
+        {
+            "input": "",
+            "start": 5,
+            "end": 2,
+            "value_error": "Transliterator::transliterate(): Argument #2 ($start) must be less than or equal to argument #3 ($end)"
+        },
+        {
+            "input": "",
+            "start": 5,
+            "end": 3,
+            "value_error": "Transliterator::transliterate(): Argument #2 ($start) must be less than or equal to argument #3 ($end)"
+        },
+        {
+            "input": "",
+            "start": 5,
+            "end": 4,
+            "value_error": "Transliterator::transliterate(): Argument #2 ($start) must be less than or equal to argument #3 ($end)"
+        },
+        {
+            "input": "",
+            "start": 5,
+            "end": 5,
+            "result": false,
+            "code": 1,
+            "message": "transliterator_transliterate: Neither \"start\" nor the \"end\" arguments can exceed the number of UTF-16 code units (in this case, 0): U_ILLEGAL_ARGUMENT_ERROR"
+        },
+        {
+            "input": "",
+            "start": 5,
+            "end": 6,
+            "result": false,
+            "code": 1,
+            "message": "transliterator_transliterate: Neither \"start\" nor the \"end\" arguments can exceed the number of UTF-16 code units (in this case, 0): U_ILLEGAL_ARGUMENT_ERROR"
+        },
+        {
+            "input": "",
+            "start": 5,
+            "end": 7,
+            "result": false,
+            "code": 1,
+            "message": "transliterator_transliterate: Neither \"start\" nor the \"end\" arguments can exceed the number of UTF-16 code units (in this case, 0): U_ILLEGAL_ARGUMENT_ERROR"
+        },
+        {
+            "input": "",
+            "start": 6,
+            "end": -2,
+            "value_error": "Transliterator::transliterate(): Argument #3 ($end) must be greater than or equal to -1"
+        },
+        {
+            "input": "",
+            "start": 6,
+            "end": -1,
+            "result": false,
+            "code": 1,
+            "message": "transliterator_transliterate: Neither \"start\" nor the \"end\" arguments can exceed the number of UTF-16 code units (in this case, 0): U_ILLEGAL_ARGUMENT_ERROR"
+        },
+        {
+            "input": "",
+            "start": 6,
+            "end": 0,
+            "value_error": "Transliterator::transliterate(): Argument #2 ($start) must be less than or equal to argument #3 ($end)"
+        },
+        {
+            "input": "",
+            "start": 6,
+            "end": 1,
+            "value_error": "Transliterator::transliterate(): Argument #2 ($start) must be less than or equal to argument #3 ($end)"
+        },
+        {
+            "input": "",
+            "start": 6,
+            "end": 2,
+            "value_error": "Transliterator::transliterate(): Argument #2 ($start) must be less than or equal to argument #3 ($end)"
+        },
+        {
+            "input": "",
+            "start": 6,
+            "end": 3,
+            "value_error": "Transliterator::transliterate(): Argument #2 ($start) must be less than or equal to argument #3 ($end)"
+        },
+        {
+            "input": "",
+            "start": 6,
+            "end": 4,
+            "value_error": "Transliterator::transliterate(): Argument #2 ($start) must be less than or equal to argument #3 ($end)"
+        },
+        {
+            "input": "",
+            "start": 6,
+            "end": 5,
+            "value_error": "Transliterator::transliterate(): Argument #2 ($start) must be less than or equal to argument #3 ($end)"
+        },
+        {
+            "input": "",
+            "start": 6,
+            "end": 6,
+            "result": false,
+            "code": 1,
+            "message": "transliterator_transliterate: Neither \"start\" nor the \"end\" arguments can exceed the number of UTF-16 code units (in this case, 0): U_ILLEGAL_ARGUMENT_ERROR"
+        },
+        {
+            "input": "",
+            "start": 6,
+            "end": 7,
+            "result": false,
+            "code": 1,
+            "message": "transliterator_transliterate: Neither \"start\" nor the \"end\" arguments can exceed the number of UTF-16 code units (in this case, 0): U_ILLEGAL_ARGUMENT_ERROR"
+        },
+        {
+            "input": "4e6f7420e9205554462d38",
+            "start": -1,
+            "end": -2,
+            "value_error": "Transliterator::transliterate(): Argument #3 ($end) must be greater than or equal to -1"
+        },
+        {
+            "input": "4e6f7420e9205554462d38",
+            "start": -1,
+            "end": -1,
+            "value_error": "Transliterator::transliterate(): Argument #2 ($start) must be greater than or equal to 0"
+        },
+        {
+            "input": "4e6f7420e9205554462d38",
+            "start": -1,
+            "end": 0,
+            "value_error": "Transliterator::transliterate(): Argument #2 ($start) must be greater than or equal to 0"
+        },
+        {
+            "input": "4e6f7420e9205554462d38",
+            "start": -1,
+            "end": 1,
+            "value_error": "Transliterator::transliterate(): Argument #2 ($start) must be greater than or equal to 0"
+        },
+        {
+            "input": "4e6f7420e9205554462d38",
+            "start": -1,
+            "end": 2,
+            "value_error": "Transliterator::transliterate(): Argument #2 ($start) must be greater than or equal to 0"
+        },
+        {
+            "input": "4e6f7420e9205554462d38",
+            "start": -1,
+            "end": 3,
+            "value_error": "Transliterator::transliterate(): Argument #2 ($start) must be greater than or equal to 0"
+        },
+        {
+            "input": "4e6f7420e9205554462d38",
+            "start": -1,
+            "end": 4,
+            "value_error": "Transliterator::transliterate(): Argument #2 ($start) must be greater than or equal to 0"
+        },
+        {
+            "input": "4e6f7420e9205554462d38",
+            "start": -1,
+            "end": 5,
+            "value_error": "Transliterator::transliterate(): Argument #2 ($start) must be greater than or equal to 0"
+        },
+        {
+            "input": "4e6f7420e9205554462d38",
+            "start": -1,
+            "end": 6,
+            "value_error": "Transliterator::transliterate(): Argument #2 ($start) must be greater than or equal to 0"
+        },
+        {
+            "input": "4e6f7420e9205554462d38",
+            "start": -1,
+            "end": 7,
+            "value_error": "Transliterator::transliterate(): Argument #2 ($start) must be greater than or equal to 0"
+        },
+        {
+            "input": "4e6f7420e9205554462d38",
+            "start": 0,
+            "end": -2,
+            "value_error": "Transliterator::transliterate(): Argument #3 ($end) must be greater than or equal to -1"
+        },
+        {
+            "input": "4e6f7420e9205554462d38",
+            "start": 0,
+            "end": -1,
+            "result": false,
+            "code": 10,
+            "message": "String conversion of string to UTF-16 failed: U_INVALID_CHAR_FOUND"
+        },
+        {
+            "input": "4e6f7420e9205554462d38",
+            "start": 0,
+            "end": 0,
+            "result": false,
+            "code": 10,
+            "message": "String conversion of string to UTF-16 failed: U_INVALID_CHAR_FOUND"
+        },
+        {
+            "input": "4e6f7420e9205554462d38",
+            "start": 0,
+            "end": 1,
+            "result": false,
+            "code": 10,
+            "message": "String conversion of string to UTF-16 failed: U_INVALID_CHAR_FOUND"
+        },
+        {
+            "input": "4e6f7420e9205554462d38",
+            "start": 0,
+            "end": 2,
+            "result": false,
+            "code": 10,
+            "message": "String conversion of string to UTF-16 failed: U_INVALID_CHAR_FOUND"
+        },
+        {
+            "input": "4e6f7420e9205554462d38",
+            "start": 0,
+            "end": 3,
+            "result": false,
+            "code": 10,
+            "message": "String conversion of string to UTF-16 failed: U_INVALID_CHAR_FOUND"
+        },
+        {
+            "input": "4e6f7420e9205554462d38",
+            "start": 0,
+            "end": 4,
+            "result": false,
+            "code": 10,
+            "message": "String conversion of string to UTF-16 failed: U_INVALID_CHAR_FOUND"
+        },
+        {
+            "input": "4e6f7420e9205554462d38",
+            "start": 0,
+            "end": 5,
+            "result": false,
+            "code": 10,
+            "message": "String conversion of string to UTF-16 failed: U_INVALID_CHAR_FOUND"
+        },
+        {
+            "input": "4e6f7420e9205554462d38",
+            "start": 0,
+            "end": 6,
+            "result": false,
+            "code": 10,
+            "message": "String conversion of string to UTF-16 failed: U_INVALID_CHAR_FOUND"
+        },
+        {
+            "input": "4e6f7420e9205554462d38",
+            "start": 0,
+            "end": 7,
+            "result": false,
+            "code": 10,
+            "message": "String conversion of string to UTF-16 failed: U_INVALID_CHAR_FOUND"
+        },
+        {
+            "input": "4e6f7420e9205554462d38",
+            "start": 1,
+            "end": -2,
+            "value_error": "Transliterator::transliterate(): Argument #3 ($end) must be greater than or equal to -1"
+        },
+        {
+            "input": "4e6f7420e9205554462d38",
+            "start": 1,
+            "end": -1,
+            "result": false,
+            "code": 10,
+            "message": "String conversion of string to UTF-16 failed: U_INVALID_CHAR_FOUND"
+        },
+        {
+            "input": "4e6f7420e9205554462d38",
+            "start": 1,
+            "end": 0,
+            "value_error": "Transliterator::transliterate(): Argument #2 ($start) must be less than or equal to argument #3 ($end)"
+        },
+        {
+            "input": "4e6f7420e9205554462d38",
+            "start": 1,
+            "end": 1,
+            "result": false,
+            "code": 10,
+            "message": "String conversion of string to UTF-16 failed: U_INVALID_CHAR_FOUND"
+        },
+        {
+            "input": "4e6f7420e9205554462d38",
+            "start": 1,
+            "end": 2,
+            "result": false,
+            "code": 10,
+            "message": "String conversion of string to UTF-16 failed: U_INVALID_CHAR_FOUND"
+        },
+        {
+            "input": "4e6f7420e9205554462d38",
+            "start": 1,
+            "end": 3,
+            "result": false,
+            "code": 10,
+            "message": "String conversion of string to UTF-16 failed: U_INVALID_CHAR_FOUND"
+        },
+        {
+            "input": "4e6f7420e9205554462d38",
+            "start": 1,
+            "end": 4,
+            "result": false,
+            "code": 10,
+            "message": "String conversion of string to UTF-16 failed: U_INVALID_CHAR_FOUND"
+        },
+        {
+            "input": "4e6f7420e9205554462d38",
+            "start": 1,
+            "end": 5,
+            "result": false,
+            "code": 10,
+            "message": "String conversion of string to UTF-16 failed: U_INVALID_CHAR_FOUND"
+        },
+        {
+            "input": "4e6f7420e9205554462d38",
+            "start": 1,
+            "end": 6,
+            "result": false,
+            "code": 10,
+            "message": "String conversion of string to UTF-16 failed: U_INVALID_CHAR_FOUND"
+        },
+        {
+            "input": "4e6f7420e9205554462d38",
+            "start": 1,
+            "end": 7,
+            "result": false,
+            "code": 10,
+            "message": "String conversion of string to UTF-16 failed: U_INVALID_CHAR_FOUND"
+        },
+        {
+            "input": "4e6f7420e9205554462d38",
+            "start": 2,
+            "end": -2,
+            "value_error": "Transliterator::transliterate(): Argument #3 ($end) must be greater than or equal to -1"
+        },
+        {
+            "input": "4e6f7420e9205554462d38",
+            "start": 2,
+            "end": -1,
+            "result": false,
+            "code": 10,
+            "message": "String conversion of string to UTF-16 failed: U_INVALID_CHAR_FOUND"
+        },
+        {
+            "input": "4e6f7420e9205554462d38",
+            "start": 2,
+            "end": 0,
+            "value_error": "Transliterator::transliterate(): Argument #2 ($start) must be less than or equal to argument #3 ($end)"
+        },
+        {
+            "input": "4e6f7420e9205554462d38",
+            "start": 2,
+            "end": 1,
+            "value_error": "Transliterator::transliterate(): Argument #2 ($start) must be less than or equal to argument #3 ($end)"
+        },
+        {
+            "input": "4e6f7420e9205554462d38",
+            "start": 2,
+            "end": 2,
+            "result": false,
+            "code": 10,
+            "message": "String conversion of string to UTF-16 failed: U_INVALID_CHAR_FOUND"
+        },
+        {
+            "input": "4e6f7420e9205554462d38",
+            "start": 2,
+            "end": 3,
+            "result": false,
+            "code": 10,
+            "message": "String conversion of string to UTF-16 failed: U_INVALID_CHAR_FOUND"
+        },
+        {
+            "input": "4e6f7420e9205554462d38",
+            "start": 2,
+            "end": 4,
+            "result": false,
+            "code": 10,
+            "message": "String conversion of string to UTF-16 failed: U_INVALID_CHAR_FOUND"
+        },
+        {
+            "input": "4e6f7420e9205554462d38",
+            "start": 2,
+            "end": 5,
+            "result": false,
+            "code": 10,
+            "message": "String conversion of string to UTF-16 failed: U_INVALID_CHAR_FOUND"
+        },
+        {
+            "input": "4e6f7420e9205554462d38",
+            "start": 2,
+            "end": 6,
+            "result": false,
+            "code": 10,
+            "message": "String conversion of string to UTF-16 failed: U_INVALID_CHAR_FOUND"
+        },
+        {
+            "input": "4e6f7420e9205554462d38",
+            "start": 2,
+            "end": 7,
+            "result": false,
+            "code": 10,
+            "message": "String conversion of string to UTF-16 failed: U_INVALID_CHAR_FOUND"
+        },
+        {
+            "input": "4e6f7420e9205554462d38",
+            "start": 3,
+            "end": -2,
+            "value_error": "Transliterator::transliterate(): Argument #3 ($end) must be greater than or equal to -1"
+        },
+        {
+            "input": "4e6f7420e9205554462d38",
+            "start": 3,
+            "end": -1,
+            "result": false,
+            "code": 10,
+            "message": "String conversion of string to UTF-16 failed: U_INVALID_CHAR_FOUND"
+        },
+        {
+            "input": "4e6f7420e9205554462d38",
+            "start": 3,
+            "end": 0,
+            "value_error": "Transliterator::transliterate(): Argument #2 ($start) must be less than or equal to argument #3 ($end)"
+        },
+        {
+            "input": "4e6f7420e9205554462d38",
+            "start": 3,
+            "end": 1,
+            "value_error": "Transliterator::transliterate(): Argument #2 ($start) must be less than or equal to argument #3 ($end)"
+        },
+        {
+            "input": "4e6f7420e9205554462d38",
+            "start": 3,
+            "end": 2,
+            "value_error": "Transliterator::transliterate(): Argument #2 ($start) must be less than or equal to argument #3 ($end)"
+        },
+        {
+            "input": "4e6f7420e9205554462d38",
+            "start": 3,
+            "end": 3,
+            "result": false,
+            "code": 10,
+            "message": "String conversion of string to UTF-16 failed: U_INVALID_CHAR_FOUND"
+        },
+        {
+            "input": "4e6f7420e9205554462d38",
+            "start": 3,
+            "end": 4,
+            "result": false,
+            "code": 10,
+            "message": "String conversion of string to UTF-16 failed: U_INVALID_CHAR_FOUND"
+        },
+        {
+            "input": "4e6f7420e9205554462d38",
+            "start": 3,
+            "end": 5,
+            "result": false,
+            "code": 10,
+            "message": "String conversion of string to UTF-16 failed: U_INVALID_CHAR_FOUND"
+        },
+        {
+            "input": "4e6f7420e9205554462d38",
+            "start": 3,
+            "end": 6,
+            "result": false,
+            "code": 10,
+            "message": "String conversion of string to UTF-16 failed: U_INVALID_CHAR_FOUND"
+        },
+        {
+            "input": "4e6f7420e9205554462d38",
+            "start": 3,
+            "end": 7,
+            "result": false,
+            "code": 10,
+            "message": "String conversion of string to UTF-16 failed: U_INVALID_CHAR_FOUND"
+        },
+        {
+            "input": "4e6f7420e9205554462d38",
+            "start": 4,
+            "end": -2,
+            "value_error": "Transliterator::transliterate(): Argument #3 ($end) must be greater than or equal to -1"
+        },
+        {
+            "input": "4e6f7420e9205554462d38",
+            "start": 4,
+            "end": -1,
+            "result": false,
+            "code": 10,
+            "message": "String conversion of string to UTF-16 failed: U_INVALID_CHAR_FOUND"
+        },
+        {
+            "input": "4e6f7420e9205554462d38",
+            "start": 4,
+            "end": 0,
+            "value_error": "Transliterator::transliterate(): Argument #2 ($start) must be less than or equal to argument #3 ($end)"
+        },
+        {
+            "input": "4e6f7420e9205554462d38",
+            "start": 4,
+            "end": 1,
+            "value_error": "Transliterator::transliterate(): Argument #2 ($start) must be less than or equal to argument #3 ($end)"
+        },
+        {
+            "input": "4e6f7420e9205554462d38",
+            "start": 4,
+            "end": 2,
+            "value_error": "Transliterator::transliterate(): Argument #2 ($start) must be less than or equal to argument #3 ($end)"
+        },
+        {
+            "input": "4e6f7420e9205554462d38",
+            "start": 4,
+            "end": 3,
+            "value_error": "Transliterator::transliterate(): Argument #2 ($start) must be less than or equal to argument #3 ($end)"
+        },
+        {
+            "input": "4e6f7420e9205554462d38",
+            "start": 4,
+            "end": 4,
+            "result": false,
+            "code": 10,
+            "message": "String conversion of string to UTF-16 failed: U_INVALID_CHAR_FOUND"
+        },
+        {
+            "input": "4e6f7420e9205554462d38",
+            "start": 4,
+            "end": 5,
+            "result": false,
+            "code": 10,
+            "message": "String conversion of string to UTF-16 failed: U_INVALID_CHAR_FOUND"
+        },
+        {
+            "input": "4e6f7420e9205554462d38",
+            "start": 4,
+            "end": 6,
+            "result": false,
+            "code": 10,
+            "message": "String conversion of string to UTF-16 failed: U_INVALID_CHAR_FOUND"
+        },
+        {
+            "input": "4e6f7420e9205554462d38",
+            "start": 4,
+            "end": 7,
+            "result": false,
+            "code": 10,
+            "message": "String conversion of string to UTF-16 failed: U_INVALID_CHAR_FOUND"
+        },
+        {
+            "input": "4e6f7420e9205554462d38",
+            "start": 5,
+            "end": -2,
+            "value_error": "Transliterator::transliterate(): Argument #3 ($end) must be greater than or equal to -1"
+        },
+        {
+            "input": "4e6f7420e9205554462d38",
+            "start": 5,
+            "end": -1,
+            "result": false,
+            "code": 10,
+            "message": "String conversion of string to UTF-16 failed: U_INVALID_CHAR_FOUND"
+        },
+        {
+            "input": "4e6f7420e9205554462d38",
+            "start": 5,
+            "end": 0,
+            "value_error": "Transliterator::transliterate(): Argument #2 ($start) must be less than or equal to argument #3 ($end)"
+        },
+        {
+            "input": "4e6f7420e9205554462d38",
+            "start": 5,
+            "end": 1,
+            "value_error": "Transliterator::transliterate(): Argument #2 ($start) must be less than or equal to argument #3 ($end)"
+        },
+        {
+            "input": "4e6f7420e9205554462d38",
+            "start": 5,
+            "end": 2,
+            "value_error": "Transliterator::transliterate(): Argument #2 ($start) must be less than or equal to argument #3 ($end)"
+        },
+        {
+            "input": "4e6f7420e9205554462d38",
+            "start": 5,
+            "end": 3,
+            "value_error": "Transliterator::transliterate(): Argument #2 ($start) must be less than or equal to argument #3 ($end)"
+        },
+        {
+            "input": "4e6f7420e9205554462d38",
+            "start": 5,
+            "end": 4,
+            "value_error": "Transliterator::transliterate(): Argument #2 ($start) must be less than or equal to argument #3 ($end)"
+        },
+        {
+            "input": "4e6f7420e9205554462d38",
+            "start": 5,
+            "end": 5,
+            "result": false,
+            "code": 10,
+            "message": "String conversion of string to UTF-16 failed: U_INVALID_CHAR_FOUND"
+        },
+        {
+            "input": "4e6f7420e9205554462d38",
+            "start": 5,
+            "end": 6,
+            "result": false,
+            "code": 10,
+            "message": "String conversion of string to UTF-16 failed: U_INVALID_CHAR_FOUND"
+        },
+        {
+            "input": "4e6f7420e9205554462d38",
+            "start": 5,
+            "end": 7,
+            "result": false,
+            "code": 10,
+            "message": "String conversion of string to UTF-16 failed: U_INVALID_CHAR_FOUND"
+        },
+        {
+            "input": "4e6f7420e9205554462d38",
+            "start": 6,
+            "end": -2,
+            "value_error": "Transliterator::transliterate(): Argument #3 ($end) must be greater than or equal to -1"
+        },
+        {
+            "input": "4e6f7420e9205554462d38",
+            "start": 6,
+            "end": -1,
+            "result": false,
+            "code": 10,
+            "message": "String conversion of string to UTF-16 failed: U_INVALID_CHAR_FOUND"
+        },
+        {
+            "input": "4e6f7420e9205554462d38",
+            "start": 6,
+            "end": 0,
+            "value_error": "Transliterator::transliterate(): Argument #2 ($start) must be less than or equal to argument #3 ($end)"
+        },
+        {
+            "input": "4e6f7420e9205554462d38",
+            "start": 6,
+            "end": 1,
+            "value_error": "Transliterator::transliterate(): Argument #2 ($start) must be less than or equal to argument #3 ($end)"
+        },
+        {
+            "input": "4e6f7420e9205554462d38",
+            "start": 6,
+            "end": 2,
+            "value_error": "Transliterator::transliterate(): Argument #2 ($start) must be less than or equal to argument #3 ($end)"
+        },
+        {
+            "input": "4e6f7420e9205554462d38",
+            "start": 6,
+            "end": 3,
+            "value_error": "Transliterator::transliterate(): Argument #2 ($start) must be less than or equal to argument #3 ($end)"
+        },
+        {
+            "input": "4e6f7420e9205554462d38",
+            "start": 6,
+            "end": 4,
+            "value_error": "Transliterator::transliterate(): Argument #2 ($start) must be less than or equal to argument #3 ($end)"
+        },
+        {
+            "input": "4e6f7420e9205554462d38",
+            "start": 6,
+            "end": 5,
+            "value_error": "Transliterator::transliterate(): Argument #2 ($start) must be less than or equal to argument #3 ($end)"
+        },
+        {
+            "input": "4e6f7420e9205554462d38",
+            "start": 6,
+            "end": 6,
+            "result": false,
+            "code": 10,
+            "message": "String conversion of string to UTF-16 failed: U_INVALID_CHAR_FOUND"
+        },
+        {
+            "input": "4e6f7420e9205554462d38",
+            "start": 6,
+            "end": 7,
+            "result": false,
+            "code": 10,
+            "message": "String conversion of string to UTF-16 failed: U_INVALID_CHAR_FOUND"
+        },
+        {
+            "input": "f09f9088e2808de2ac9b78f09fa681",
+            "start": -1,
+            "end": -2,
+            "value_error": "Transliterator::transliterate(): Argument #3 ($end) must be greater than or equal to -1"
+        },
+        {
+            "input": "f09f9088e2808de2ac9b78f09fa681",
+            "start": -1,
+            "end": -1,
+            "value_error": "Transliterator::transliterate(): Argument #2 ($start) must be greater than or equal to 0"
+        },
+        {
+            "input": "f09f9088e2808de2ac9b78f09fa681",
+            "start": -1,
+            "end": 0,
+            "value_error": "Transliterator::transliterate(): Argument #2 ($start) must be greater than or equal to 0"
+        },
+        {
+            "input": "f09f9088e2808de2ac9b78f09fa681",
+            "start": -1,
+            "end": 1,
+            "value_error": "Transliterator::transliterate(): Argument #2 ($start) must be greater than or equal to 0"
+        },
+        {
+            "input": "f09f9088e2808de2ac9b78f09fa681",
+            "start": -1,
+            "end": 2,
+            "value_error": "Transliterator::transliterate(): Argument #2 ($start) must be greater than or equal to 0"
+        },
+        {
+            "input": "f09f9088e2808de2ac9b78f09fa681",
+            "start": -1,
+            "end": 3,
+            "value_error": "Transliterator::transliterate(): Argument #2 ($start) must be greater than or equal to 0"
+        },
+        {
+            "input": "f09f9088e2808de2ac9b78f09fa681",
+            "start": -1,
+            "end": 4,
+            "value_error": "Transliterator::transliterate(): Argument #2 ($start) must be greater than or equal to 0"
+        },
+        {
+            "input": "f09f9088e2808de2ac9b78f09fa681",
+            "start": -1,
+            "end": 5,
+            "value_error": "Transliterator::transliterate(): Argument #2 ($start) must be greater than or equal to 0"
+        },
+        {
+            "input": "f09f9088e2808de2ac9b78f09fa681",
+            "start": -1,
+            "end": 6,
+            "value_error": "Transliterator::transliterate(): Argument #2 ($start) must be greater than or equal to 0"
+        },
+        {
+            "input": "f09f9088e2808de2ac9b78f09fa681",
+            "start": -1,
+            "end": 7,
+            "value_error": "Transliterator::transliterate(): Argument #2 ($start) must be greater than or equal to 0"
+        },
+        {
+            "input": "f09f9088e2808de2ac9b78f09fa681",
+            "start": 0,
+            "end": -2,
+            "value_error": "Transliterator::transliterate(): Argument #3 ($end) must be greater than or equal to -1"
+        },
+        {
+            "input": "f09f9088e2808de2ac9b78f09fa681",
+            "start": 0,
+            "end": -1,
+            "result": "626c61636b20636174786c696f6e"
+        },
+        {
+            "input": "f09f9088e2808de2ac9b78f09fa681",
+            "start": 0,
+            "end": 0,
+            "result": "f09f9088e2808de2ac9b78f09fa681"
+        },
+        {
+            "input": "f09f9088e2808de2ac9b78f09fa681",
+            "start": 0,
+            "end": 1,
+            "hangs": true
+        },
+        {
+            "input": "f09f9088e2808de2ac9b78f09fa681",
+            "start": 0,
+            "end": 2,
+            "result": "636174e2808de2ac9b78f09fa681"
+        },
+        {
+            "input": "f09f9088e2808de2ac9b78f09fa681",
+            "start": 0,
+            "end": 3,
+            "result": "636174e2808de2ac9b78f09fa681"
+        },
+        {
+            "input": "f09f9088e2808de2ac9b78f09fa681",
+            "start": 0,
+            "end": 4,
+            "result": "626c61636b2063617478f09fa681"
+        },
+        {
+            "input": "f09f9088e2808de2ac9b78f09fa681",
+            "start": 0,
+            "end": 5,
+            "result": "626c61636b2063617478f09fa681"
+        },
+        {
+            "input": "f09f9088e2808de2ac9b78f09fa681",
+            "start": 0,
+            "end": 6,
+            "hangs": true
+        },
+        {
+            "input": "f09f9088e2808de2ac9b78f09fa681",
+            "start": 0,
+            "end": 7,
+            "result": "626c61636b20636174786c696f6e"
+        },
+        {
+            "input": "f09f9088e2808de2ac9b78f09fa681",
+            "start": 1,
+            "end": -2,
+            "value_error": "Transliterator::transliterate(): Argument #3 ($end) must be greater than or equal to -1"
+        },
+        {
+            "input": "f09f9088e2808de2ac9b78f09fa681",
+            "start": 1,
+            "end": -1,
+            "result": false,
+            "code": 10,
+            "message": "Error converting value to UTF-8: U_INVALID_CHAR_FOUND"
+        },
+        {
+            "input": "f09f9088e2808de2ac9b78f09fa681",
+            "start": 1,
+            "end": 0,
+            "value_error": "Transliterator::transliterate(): Argument #2 ($start) must be less than or equal to argument #3 ($end)"
+        },
+        {
+            "input": "f09f9088e2808de2ac9b78f09fa681",
+            "start": 1,
+            "end": 1,
+            "result": "f09f9088e2808de2ac9b78f09fa681"
+        },
+        {
+            "input": "f09f9088e2808de2ac9b78f09fa681",
+            "start": 1,
+            "end": 2,
+            "result": false,
+            "code": 10,
+            "message": "Error converting value to UTF-8: U_INVALID_CHAR_FOUND"
+        },
+        {
+            "input": "f09f9088e2808de2ac9b78f09fa681",
+            "start": 1,
+            "end": 3,
+            "result": false,
+            "code": 10,
+            "message": "Error converting value to UTF-8: U_INVALID_CHAR_FOUND"
+        },
+        {
+            "input": "f09f9088e2808de2ac9b78f09fa681",
+            "start": 1,
+            "end": 4,
+            "result": false,
+            "code": 10,
+            "message": "Error converting value to UTF-8: U_INVALID_CHAR_FOUND"
+        },
+        {
+            "input": "f09f9088e2808de2ac9b78f09fa681",
+            "start": 1,
+            "end": 5,
+            "result": false,
+            "code": 10,
+            "message": "Error converting value to UTF-8: U_INVALID_CHAR_FOUND"
+        },
+        {
+            "input": "f09f9088e2808de2ac9b78f09fa681",
+            "start": 1,
+            "end": 6,
+            "hangs": true
+        },
+        {
+            "input": "f09f9088e2808de2ac9b78f09fa681",
+            "start": 1,
+            "end": 7,
+            "result": false,
+            "code": 10,
+            "message": "Error converting value to UTF-8: U_INVALID_CHAR_FOUND"
+        },
+        {
+            "input": "f09f9088e2808de2ac9b78f09fa681",
+            "start": 2,
+            "end": -2,
+            "value_error": "Transliterator::transliterate(): Argument #3 ($end) must be greater than or equal to -1"
+        },
+        {
+            "input": "f09f9088e2808de2ac9b78f09fa681",
+            "start": 2,
+            "end": -1,
+            "result": "f09f9088e2808d626c61636b206c6172676520737175617265786c696f6e"
+        },
+        {
+            "input": "f09f9088e2808de2ac9b78f09fa681",
+            "start": 2,
+            "end": 0,
+            "value_error": "Transliterator::transliterate(): Argument #2 ($start) must be less than or equal to argument #3 ($end)"
+        },
+        {
+            "input": "f09f9088e2808de2ac9b78f09fa681",
+            "start": 2,
+            "end": 1,
+            "value_error": "Transliterator::transliterate(): Argument #2 ($start) must be less than or equal to argument #3 ($end)"
+        },
+        {
+            "input": "f09f9088e2808de2ac9b78f09fa681",
+            "start": 2,
+            "end": 2,
+            "result": "f09f9088e2808de2ac9b78f09fa681"
+        },
+        {
+            "input": "f09f9088e2808de2ac9b78f09fa681",
+            "start": 2,
+            "end": 3,
+            "result": "f09f9088e2808de2ac9b78f09fa681"
+        },
+        {
+            "input": "f09f9088e2808de2ac9b78f09fa681",
+            "start": 2,
+            "end": 4,
+            "result": "f09f9088e2808d626c61636b206c617267652073717561726578f09fa681"
+        },
+        {
+            "input": "f09f9088e2808de2ac9b78f09fa681",
+            "start": 2,
+            "end": 5,
+            "result": "f09f9088e2808d626c61636b206c617267652073717561726578f09fa681"
+        },
+        {
+            "input": "f09f9088e2808de2ac9b78f09fa681",
+            "start": 2,
+            "end": 6,
+            "hangs": true
+        },
+        {
+            "input": "f09f9088e2808de2ac9b78f09fa681",
+            "start": 2,
+            "end": 7,
+            "result": "f09f9088e2808d626c61636b206c6172676520737175617265786c696f6e"
+        },
+        {
+            "input": "f09f9088e2808de2ac9b78f09fa681",
+            "start": 3,
+            "end": -2,
+            "value_error": "Transliterator::transliterate(): Argument #3 ($end) must be greater than or equal to -1"
+        },
+        {
+            "input": "f09f9088e2808de2ac9b78f09fa681",
+            "start": 3,
+            "end": -1,
+            "result": "f09f9088e2808d626c61636b206c6172676520737175617265786c696f6e"
+        },
+        {
+            "input": "f09f9088e2808de2ac9b78f09fa681",
+            "start": 3,
+            "end": 0,
+            "value_error": "Transliterator::transliterate(): Argument #2 ($start) must be less than or equal to argument #3 ($end)"
+        },
+        {
+            "input": "f09f9088e2808de2ac9b78f09fa681",
+            "start": 3,
+            "end": 1,
+            "value_error": "Transliterator::transliterate(): Argument #2 ($start) must be less than or equal to argument #3 ($end)"
+        },
+        {
+            "input": "f09f9088e2808de2ac9b78f09fa681",
+            "start": 3,
+            "end": 2,
+            "value_error": "Transliterator::transliterate(): Argument #2 ($start) must be less than or equal to argument #3 ($end)"
+        },
+        {
+            "input": "f09f9088e2808de2ac9b78f09fa681",
+            "start": 3,
+            "end": 3,
+            "result": "f09f9088e2808de2ac9b78f09fa681"
+        },
+        {
+            "input": "f09f9088e2808de2ac9b78f09fa681",
+            "start": 3,
+            "end": 4,
+            "result": "f09f9088e2808d626c61636b206c617267652073717561726578f09fa681"
+        },
+        {
+            "input": "f09f9088e2808de2ac9b78f09fa681",
+            "start": 3,
+            "end": 5,
+            "result": "f09f9088e2808d626c61636b206c617267652073717561726578f09fa681"
+        },
+        {
+            "input": "f09f9088e2808de2ac9b78f09fa681",
+            "start": 3,
+            "end": 6,
+            "hangs": true
+        },
+        {
+            "input": "f09f9088e2808de2ac9b78f09fa681",
+            "start": 3,
+            "end": 7,
+            "result": "f09f9088e2808d626c61636b206c6172676520737175617265786c696f6e"
+        },
+        {
+            "input": "f09f9088e2808de2ac9b78f09fa681",
+            "start": 4,
+            "end": -2,
+            "value_error": "Transliterator::transliterate(): Argument #3 ($end) must be greater than or equal to -1"
+        },
+        {
+            "input": "f09f9088e2808de2ac9b78f09fa681",
+            "start": 4,
+            "end": -1,
+            "result": "f09f9088e2808de2ac9b786c696f6e"
+        },
+        {
+            "input": "f09f9088e2808de2ac9b78f09fa681",
+            "start": 4,
+            "end": 0,
+            "value_error": "Transliterator::transliterate(): Argument #2 ($start) must be less than or equal to argument #3 ($end)"
+        },
+        {
+            "input": "f09f9088e2808de2ac9b78f09fa681",
+            "start": 4,
+            "end": 1,
+            "value_error": "Transliterator::transliterate(): Argument #2 ($start) must be less than or equal to argument #3 ($end)"
+        },
+        {
+            "input": "f09f9088e2808de2ac9b78f09fa681",
+            "start": 4,
+            "end": 2,
+            "value_error": "Transliterator::transliterate(): Argument #2 ($start) must be less than or equal to argument #3 ($end)"
+        },
+        {
+            "input": "f09f9088e2808de2ac9b78f09fa681",
+            "start": 4,
+            "end": 3,
+            "value_error": "Transliterator::transliterate(): Argument #2 ($start) must be less than or equal to argument #3 ($end)"
+        },
+        {
+            "input": "f09f9088e2808de2ac9b78f09fa681",
+            "start": 4,
+            "end": 4,
+            "result": "f09f9088e2808de2ac9b78f09fa681"
+        },
+        {
+            "input": "f09f9088e2808de2ac9b78f09fa681",
+            "start": 4,
+            "end": 5,
+            "result": "f09f9088e2808de2ac9b78f09fa681"
+        },
+        {
+            "input": "f09f9088e2808de2ac9b78f09fa681",
+            "start": 4,
+            "end": 6,
+            "hangs": true
+        },
+        {
+            "input": "f09f9088e2808de2ac9b78f09fa681",
+            "start": 4,
+            "end": 7,
+            "result": "f09f9088e2808de2ac9b786c696f6e"
+        },
+        {
+            "input": "f09f9088e2808de2ac9b78f09fa681",
+            "start": 5,
+            "end": -2,
+            "value_error": "Transliterator::transliterate(): Argument #3 ($end) must be greater than or equal to -1"
+        },
+        {
+            "input": "f09f9088e2808de2ac9b78f09fa681",
+            "start": 5,
+            "end": -1,
+            "result": "f09f9088e2808de2ac9b786c696f6e"
+        },
+        {
+            "input": "f09f9088e2808de2ac9b78f09fa681",
+            "start": 5,
+            "end": 0,
+            "value_error": "Transliterator::transliterate(): Argument #2 ($start) must be less than or equal to argument #3 ($end)"
+        },
+        {
+            "input": "f09f9088e2808de2ac9b78f09fa681",
+            "start": 5,
+            "end": 1,
+            "value_error": "Transliterator::transliterate(): Argument #2 ($start) must be less than or equal to argument #3 ($end)"
+        },
+        {
+            "input": "f09f9088e2808de2ac9b78f09fa681",
+            "start": 5,
+            "end": 2,
+            "value_error": "Transliterator::transliterate(): Argument #2 ($start) must be less than or equal to argument #3 ($end)"
+        },
+        {
+            "input": "f09f9088e2808de2ac9b78f09fa681",
+            "start": 5,
+            "end": 3,
+            "value_error": "Transliterator::transliterate(): Argument #2 ($start) must be less than or equal to argument #3 ($end)"
+        },
+        {
+            "input": "f09f9088e2808de2ac9b78f09fa681",
+            "start": 5,
+            "end": 4,
+            "value_error": "Transliterator::transliterate(): Argument #2 ($start) must be less than or equal to argument #3 ($end)"
+        },
+        {
+            "input": "f09f9088e2808de2ac9b78f09fa681",
+            "start": 5,
+            "end": 5,
+            "result": "f09f9088e2808de2ac9b78f09fa681"
+        },
+        {
+            "input": "f09f9088e2808de2ac9b78f09fa681",
+            "start": 5,
+            "end": 6,
+            "hangs": true
+        },
+        {
+            "input": "f09f9088e2808de2ac9b78f09fa681",
+            "start": 5,
+            "end": 7,
+            "result": "f09f9088e2808de2ac9b786c696f6e"
+        },
+        {
+            "input": "f09f9088e2808de2ac9b78f09fa681",
+            "start": 6,
+            "end": -2,
+            "value_error": "Transliterator::transliterate(): Argument #3 ($end) must be greater than or equal to -1"
+        },
+        {
+            "input": "f09f9088e2808de2ac9b78f09fa681",
+            "start": 6,
+            "end": -1,
+            "result": false,
+            "code": 10,
+            "message": "Error converting value to UTF-8: U_INVALID_CHAR_FOUND"
+        },
+        {
+            "input": "f09f9088e2808de2ac9b78f09fa681",
+            "start": 6,
+            "end": 0,
+            "value_error": "Transliterator::transliterate(): Argument #2 ($start) must be less than or equal to argument #3 ($end)"
+        },
+        {
+            "input": "f09f9088e2808de2ac9b78f09fa681",
+            "start": 6,
+            "end": 1,
+            "value_error": "Transliterator::transliterate(): Argument #2 ($start) must be less than or equal to argument #3 ($end)"
+        },
+        {
+            "input": "f09f9088e2808de2ac9b78f09fa681",
+            "start": 6,
+            "end": 2,
+            "value_error": "Transliterator::transliterate(): Argument #2 ($start) must be less than or equal to argument #3 ($end)"
+        },
+        {
+            "input": "f09f9088e2808de2ac9b78f09fa681",
+            "start": 6,
+            "end": 3,
+            "value_error": "Transliterator::transliterate(): Argument #2 ($start) must be less than or equal to argument #3 ($end)"
+        },
+        {
+            "input": "f09f9088e2808de2ac9b78f09fa681",
+            "start": 6,
+            "end": 4,
+            "value_error": "Transliterator::transliterate(): Argument #2 ($start) must be less than or equal to argument #3 ($end)"
+        },
+        {
+            "input": "f09f9088e2808de2ac9b78f09fa681",
+            "start": 6,
+            "end": 5,
+            "value_error": "Transliterator::transliterate(): Argument #2 ($start) must be less than or equal to argument #3 ($end)"
+        },
+        {
+            "input": "f09f9088e2808de2ac9b78f09fa681",
+            "start": 6,
+            "end": 6,
+            "result": "f09f9088e2808de2ac9b78f09fa681"
+        },
+        {
+            "input": "f09f9088e2808de2ac9b78f09fa681",
+            "start": 6,
+            "end": 7,
+            "result": false,
+            "code": 10,
+            "message": "Error converting value to UTF-8: U_INVALID_CHAR_FOUND"
+        }
+    ],
+    "exceptions": [
+        {
+            "input": "4e6f7420e9205554462d38",
+            "start": 0,
+            "end": -1,
+            "exception": "String conversion of string to UTF-16 failed",
+            "code": 0
+        },
+        {
+            "input": "f09f9880f09f9880",
+            "start": 1,
+            "end": -1,
+            "exception": "Error converting value to UTF-8",
+            "code": 0
+        },
+        {
+            "input": "416263",
+            "start": 1,
+            "end": 5,
+            "exception": "transliterator_transliterate: Neither \"start\" nor the \"end\" arguments can exceed the number of UTF-16 code units (in this case, 3)",
+            "code": 0
+        },
+        {
+            "input": "416263",
+            "start": 2,
+            "end": 1,
+            "value_error": "Transliterator::transliterate(): Argument #2 ($start) must be less than or equal to argument #3 ($end)"
+        },
+        {
+            "input": "416263",
+            "start": -1,
+            "end": -1,
+            "value_error": "Transliterator::transliterate(): Argument #2 ($start) must be greater than or equal to 0"
+        },
+        {
+            "input": "416263",
+            "start": 0,
+            "end": -2,
+            "value_error": "Transliterator::transliterate(): Argument #3 ($end) must be greater than or equal to -1"
+        }
+    ],
+    "error_state": [
+        {
+            "when": "new",
+            "code": 0,
+            "message": ""
+        },
+        {
+            "when": "after bad offsets",
+            "code": 1,
+            "message": "transliterator_transliterate: Neither \"start\" nor the \"end\" arguments can exceed the number of UTF-16 code units (in this case, 3): U_ILLEGAL_ARGUMENT_ERROR"
+        },
+        {
+            "when": "after good slice",
+            "code": 0,
+            "message": "U_ZERO_ERROR"
+        },
+        {
+            "when": "after not UTF-8",
+            "code": 10,
+            "message": "String conversion of string to UTF-16 failed: U_INVALID_CHAR_FOUND"
+        },
+        {
+            "when": "after lone surrogate",
+            "code": 10,
+            "message": "Error converting value to UTF-8: U_INVALID_CHAR_FOUND"
+        },
+        {
+            "when": "after whole string",
+            "code": 10,
+            "message": "Error converting value to UTF-8: U_INVALID_CHAR_FOUND"
+        },
+        {
+            "when": "new, after not UTF-8",
+            "code": 10,
+            "message": "String conversion of string to UTF-16 failed: U_INVALID_CHAR_FOUND"
+        }
+    ]
+}

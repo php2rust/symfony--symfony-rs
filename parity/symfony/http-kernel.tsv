@@ -317,10 +317,10 @@ Tests/DataCollector/TimeDataCollectorTest.php	TimeDataCollectorTest::testGetName
 Tests/DataCollector/TimeDataCollectorTest.php	TimeDataCollectorTest::testLateCollect	ported	crates/http-kernel/tests/time_data_collector_test.rs::testLateCollect
 Tests/DataCollector/TimeDataCollectorTest.php	TimeDataCollectorTest::testReset	ported	crates/http-kernel/tests/time_data_collector_test.rs::testReset
 Tests/DataCollector/TimeDataCollectorTest.php	TimeDataCollectorTest::testSetEvents	ported	crates/http-kernel/tests/time_data_collector_test.rs::testSetEvents
-Tests/Debug/ErrorHandlerConfiguratorTest.php	ErrorHandlerConfiguratorTest::testConfigure	pending	
-Tests/Debug/ErrorHandlerConfiguratorTest.php	ErrorHandlerConfiguratorTest::testConfigureKeepsTheLoggersSetOnTheHandler	pending	
-Tests/Debug/ErrorHandlerConfiguratorTest.php	ErrorHandlerConfiguratorTest::testConfigureReplacesTheLoggersOfAPreviousConfigurator	pending	
-Tests/Debug/ErrorHandlerConfiguratorTest.php	ErrorHandlerConfiguratorTest::testLevelsAssignedToLoggers	pending	
+Tests/Debug/ErrorHandlerConfiguratorTest.php	ErrorHandlerConfiguratorTest::testConfigure	ported	crates/http-kernel/tests/error_handler_configurator_test.rs::testConfigure
+Tests/Debug/ErrorHandlerConfiguratorTest.php	ErrorHandlerConfiguratorTest::testConfigureKeepsTheLoggersSetOnTheHandler	ported	crates/http-kernel/tests/error_handler_configurator_test.rs::testConfigureKeepsTheLoggersSetOnTheHandler
+Tests/Debug/ErrorHandlerConfiguratorTest.php	ErrorHandlerConfiguratorTest::testConfigureReplacesTheLoggersOfAPreviousConfigurator	ported	crates/http-kernel/tests/error_handler_configurator_test.rs::testConfigureReplacesTheLoggersOfAPreviousConfigurator
+Tests/Debug/ErrorHandlerConfiguratorTest.php	ErrorHandlerConfiguratorTest::testLevelsAssignedToLoggers	ported	crates/http-kernel/tests/error_handler_configurator_test.rs::testLevelsAssignedToLoggers
 Tests/Debug/TraceableEventDispatcherTest.php	TraceableEventDispatcherTest::testAddListenerNested	ported	crates/http-kernel/tests/traceable_event_dispatcher_test.rs::testAddListenerNested
 Tests/Debug/TraceableEventDispatcherTest.php	TraceableEventDispatcherTest::testListenerCanRemoveItselfWhenExecuted	ported	crates/http-kernel/tests/traceable_event_dispatcher_test.rs::testListenerCanRemoveItselfWhenExecuted
 Tests/Debug/TraceableEventDispatcherTest.php	TraceableEventDispatcherTest::testStopwatchCheckControllerOnRequestEvent	ported	crates/http-kernel/tests/traceable_event_dispatcher_test.rs::testStopwatchCheckControllerOnRequestEvent
@@ -347,7 +347,7 @@ Tests/DependencyInjection/MergeExtensionConfigurationPassTest.php	MergeExtension
 Tests/DependencyInjection/RegisterControllerArgumentLocatorsPassTest.php	RegisterControllerArgumentLocatorsPassTest::testAlias	ported	crates/http-kernel/tests/register_controller_argument_locators_pass_test.rs::testAlias
 Tests/DependencyInjection/RegisterControllerArgumentLocatorsPassTest.php	RegisterControllerArgumentLocatorsPassTest::testAllActions	ported	crates/http-kernel/tests/register_controller_argument_locators_pass_test.rs::testAllActions
 Tests/DependencyInjection/RegisterControllerArgumentLocatorsPassTest.php	RegisterControllerArgumentLocatorsPassTest::testArgumentWithNoTypeHintIsOk	ported	crates/http-kernel/tests/register_controller_argument_locators_pass_test.rs::testArgumentWithNoTypeHintIsOk
-Tests/DependencyInjection/RegisterControllerArgumentLocatorsPassTest.php	RegisterControllerArgumentLocatorsPassTest::testAutowireAttribute	pending	
+Tests/DependencyInjection/RegisterControllerArgumentLocatorsPassTest.php	RegisterControllerArgumentLocatorsPassTest::testAutowireAttribute	ported	crates/http-kernel/tests/register_controller_argument_locators_pass_test.rs::testAutowireAttribute
 Tests/DependencyInjection/RegisterControllerArgumentLocatorsPassTest.php	RegisterControllerArgumentLocatorsPassTest::testAutowireAttributeInvalidReference	ported	crates/http-kernel/tests/register_controller_argument_locators_pass_test.rs::testAutowireAttributeInvalidReference
 Tests/DependencyInjection/RegisterControllerArgumentLocatorsPassTest.php	RegisterControllerArgumentLocatorsPassTest::testAutowireAttributeNullableInvalidReferenceResolvesToNull	ported	crates/http-kernel/tests/register_controller_argument_locators_pass_test.rs::testAutowireAttributeNullableInvalidReferenceResolvesToNull
 Tests/DependencyInjection/RegisterControllerArgumentLocatorsPassTest.php	RegisterControllerArgumentLocatorsPassTest::testAutowireIteratorAndAutowireLocatorAttributes	ported	crates/http-kernel/tests/register_controller_argument_locators_pass_test.rs::testAutowireIteratorAndAutowireLocatorAttributes
@@ -441,10 +441,10 @@ Tests/EventListener/ControllerAttributesListenerTest.php	ControllerAttributesLis
 Tests/EventListener/ControllerAttributesListenerTest.php	ControllerAttributesListenerTest::testOnKernelControllerHandlesControllerChanges	ported	crates/http-kernel/tests/controller_attributes_listener_test.rs::testOnKernelControllerHandlesControllerChanges
 Tests/EventListener/ControllerAttributesListenerTest.php	ControllerAttributesListenerTest::testOnKernelResponseDispatchesEventsInReverseOrder	ported	crates/http-kernel/tests/controller_attributes_listener_test.rs::testOnKernelResponseDispatchesEventsInReverseOrder
 Tests/EventListener/ControllerAttributesListenerTest.php	ControllerAttributesListenerTest::testOnKernelResponseDoesNothingWhenNoControllerEvent	ported	crates/http-kernel/tests/controller_attributes_listener_test.rs::testOnKernelResponseDoesNothingWhenNoControllerEvent
-Tests/EventListener/DebugHandlersListenerTest.php	DebugHandlersListenerTest::testConfigure	pending	
-Tests/EventListener/DebugHandlersListenerTest.php	DebugHandlersListenerTest::testConfigureForHttpKernelWithNoTerminateWithException	pending	
-Tests/EventListener/DebugHandlersListenerTest.php	DebugHandlersListenerTest::testConsoleEvent	pending	
-Tests/EventListener/DebugHandlersListenerTest.php	DebugHandlersListenerTest::testReplaceExistingExceptionHandler	pending	
+Tests/EventListener/DebugHandlersListenerTest.php	DebugHandlersListenerTest::testConfigure	ported	crates/http-kernel/tests/debug_handlers_listener_test.rs::testConfigure
+Tests/EventListener/DebugHandlersListenerTest.php	DebugHandlersListenerTest::testConfigureForHttpKernelWithNoTerminateWithException	ported	crates/http-kernel/tests/debug_handlers_listener_test.rs::testConfigureForHttpKernelWithNoTerminateWithException
+Tests/EventListener/DebugHandlersListenerTest.php	DebugHandlersListenerTest::testConsoleEvent	ported	crates/http-kernel/tests/debug_handlers_listener_test.rs::testConsoleEvent
+Tests/EventListener/DebugHandlersListenerTest.php	DebugHandlersListenerTest::testReplaceExistingExceptionHandler	ported	crates/http-kernel/tests/debug_handlers_listener_test.rs::testReplaceExistingExceptionHandler
 Tests/EventListener/DisallowRobotsIndexingListenerTest.php	DisallowRobotsIndexingListenerTest::testInvoke	ported	crates/http-kernel/tests/disallow_robots_indexing_listener_test.rs::testInvoke
 Tests/EventListener/DumpListenerTest.php	DumpListenerTest::testConfigure	ported	crates/http-kernel/tests/dump_listener_test.rs::testConfigure
 Tests/EventListener/DumpListenerTest.php	DumpListenerTest::testConfigureWithProfilerDumper	ported	crates/http-kernel/tests/dump_listener_test.rs::testConfigureWithProfilerDumper
@@ -903,7 +903,7 @@ Tests/HttpCache/SubRequestHandlerTest.php	SubRequestHandlerTest::testTrustedForw
 Tests/HttpCache/SubRequestHandlerTest.php	SubRequestHandlerTest::testTrustedHeadersAreKept	ported	crates/http-kernel/tests/sub_request_handler_test.rs::testTrustedHeadersAreKept
 Tests/HttpCache/SubRequestHandlerTest.php	SubRequestHandlerTest::testTrustedXForwardedForHeader	ported	crates/http-kernel/tests/sub_request_handler_test.rs::testTrustedXForwardedForHeader
 Tests/HttpCache/SubRequestHandlerTest.php	SubRequestHandlerTest::testUntrustedHeadersAreRemoved	ported	crates/http-kernel/tests/sub_request_handler_test.rs::testUntrustedHeadersAreRemoved
-Tests/HttpClientKernelTest.php	HttpClientKernelTest::testHandlePassesMaxRedirectsHttpClientOption	pending	
+Tests/HttpClientKernelTest.php	HttpClientKernelTest::testHandlePassesMaxRedirectsHttpClientOption	ported	crates/http-client/tests/http_client_kernel_test.rs::testHandlePassesMaxRedirectsHttpClientOption
 Tests/HttpKernelBrowserTest.php	HttpKernelBrowserTest::testAcceptHeaderNotSet	ported	crates/http-kernel/tests/http_kernel_browser_test.rs::testAcceptHeaderNotSet
 Tests/HttpKernelBrowserTest.php	HttpKernelBrowserTest::testDoRequest	ported	crates/http-kernel/tests/http_kernel_browser_test.rs::testDoRequest
 Tests/HttpKernelBrowserTest.php	HttpKernelBrowserTest::testFilterResponseConvertsCookies	ported	crates/http-kernel/tests/http_kernel_browser_test.rs::testFilterResponseConvertsCookies
@@ -961,18 +961,18 @@ Tests/KernelTest.php	KernelTest::testClassCacheIsNotLoadedByDefault	ported	crate
 Tests/KernelTest.php	KernelTest::testClassNameValidityGetter	ported	crates/http-kernel/tests/kernel_test.rs::testClassNameValidityGetter
 Tests/KernelTest.php	KernelTest::testClone	ported	crates/http-kernel/tests/kernel_test.rs::testClone
 Tests/KernelTest.php	KernelTest::testConstructor	ported	crates/http-kernel/tests/kernel_test.rs::testConstructor
-Tests/KernelTest.php	KernelTest::testContainerBuildLockIsHeldWhileDumpingAndReleasedAfterBoot	pending	
-Tests/KernelTest.php	KernelTest::testContainerBuildLockIsReleasedWhenContainerFailsToBuild	pending	
+Tests/KernelTest.php	KernelTest::testContainerBuildLockIsHeldWhileDumpingAndReleasedAfterBoot	n/a: checks the PHP container file that Kernel dumps to var/cache (meta file, legacy dirs, build lock, fresh-cache check); the Rust kernel builds its container in memory (owner, December 17)	
+Tests/KernelTest.php	KernelTest::testContainerBuildLockIsReleasedWhenContainerFailsToBuild	n/a: checks the PHP container file that Kernel dumps to var/cache (meta file, legacy dirs, build lock, fresh-cache check); the Rust kernel builds its container in memory (owner, December 17)	
 Tests/KernelTest.php	KernelTest::testDebugBootSetsShellVerbosity	ported	crates/http-kernel/tests/kernel_test.rs::testDebugBootSetsShellVerbosity
 Tests/KernelTest.php	KernelTest::testEmptyEnv	ported	crates/http-kernel/tests/kernel_test.rs::testEmptyEnv
 Tests/KernelTest.php	KernelTest::testHandleBootsTheKernel	ported	crates/http-kernel/tests/kernel_test.rs::testHandleBootsTheKernel
 Tests/KernelTest.php	KernelTest::testHandleCallsHandleOnHttpKernel	ported	crates/http-kernel/tests/kernel_test.rs::testHandleCallsHandleOnHttpKernel
 Tests/KernelTest.php	KernelTest::testHttpCacheHandlesRequestsAfterKernelBoot	ported	crates/http-kernel/tests/kernel_test.rs::testHttpCacheHandlesRequestsAfterKernelBoot
 Tests/KernelTest.php	KernelTest::testInitializeBundleThrowsExceptionWhenRegisteringTwoBundlesWithTheSameName	ported	crates/http-kernel/tests/kernel_test.rs::testInitializeBundleThrowsExceptionWhenRegisteringTwoBundlesWithTheSameName
-Tests/KernelTest.php	KernelTest::testInitializeContainerClearsOldContainers	pending	
+Tests/KernelTest.php	KernelTest::testInitializeContainerClearsOldContainers	n/a: checks the PHP container file that Kernel dumps to var/cache (meta file, legacy dirs, build lock, fresh-cache check); the Rust kernel builds its container in memory (owner, December 17)	
 Tests/KernelTest.php	KernelTest::testKernelExtension	ported	crates/http-kernel/tests/kernel_test.rs::testKernelExtension
 Tests/KernelTest.php	KernelTest::testKernelPass	ported	crates/http-kernel/tests/kernel_test.rs::testKernelPass
-Tests/KernelTest.php	KernelTest::testKernelReset	pending	
+Tests/KernelTest.php	KernelTest::testKernelReset	n/a: checks the PHP container file that Kernel dumps to var/cache (meta file, legacy dirs, build lock, fresh-cache check); the Rust kernel builds its container in memory (owner, December 17)	
 Tests/KernelTest.php	KernelTest::testKernelStartTimeIsResetWhileBootingAlreadyBootedKernel	ported	crates/http-kernel/tests/kernel_test.rs::testKernelStartTimeIsResetWhileBootingAlreadyBootedKernel
 Tests/KernelTest.php	KernelTest::testKernelWithoutBundles	ported	crates/http-kernel/tests/kernel_test.rs::testKernelWithoutBundles
 Tests/KernelTest.php	KernelTest::testLocateResourceOnDirectories	ported	crates/http-kernel/tests/kernel_test.rs::testLocateResourceOnDirectories
@@ -987,16 +987,16 @@ Tests/KernelTest.php	KernelTest::testServicesAreNotResetBetweenHttpCacheFragment
 Tests/KernelTest.php	KernelTest::testServicesResetter	ported	crates/http-kernel/tests/kernel_test.rs::testServicesResetter
 Tests/KernelTest.php	KernelTest::testShutdownCallsShutdownOnAllBundles	ported	crates/http-kernel/tests/kernel_test.rs::testShutdownCallsShutdownOnAllBundles
 Tests/KernelTest.php	KernelTest::testShutdownGivesNullContainerToAllBundles	ported	crates/http-kernel/tests/kernel_test.rs::testShutdownGivesNullContainerToAllBundles
-Tests/KernelTest.php	KernelTest::testSourceDateEpoch	pending	
-Tests/KernelTest.php	KernelTest::testSourceDateEpochWithKernelContainerBuildTime	pending	
+Tests/KernelTest.php	KernelTest::testSourceDateEpoch	ported	crates/http-kernel/tests/kernel_test.rs::testSourceDateEpoch
+Tests/KernelTest.php	KernelTest::testSourceDateEpochWithKernelContainerBuildTime	ported	crates/http-kernel/tests/kernel_test.rs::testSourceDateEpochWithKernelContainerBuildTime
 Tests/KernelTest.php	KernelTest::testTerminateDelegatesTerminationOnlyForTerminableInterface	ported	crates/http-kernel/tests/kernel_test.rs::testTerminateDelegatesTerminationOnlyForTerminableInterface
 Tests/KernelTest.php	KernelTest::testTerminateFallsBackToHttpKernelWhenHttpCacheIsNotTerminable	ported	crates/http-kernel/tests/kernel_test.rs::testTerminateFallsBackToHttpKernelWhenHttpCacheIsNotTerminable
 Tests/KernelTest.php	KernelTest::testTerminateGoesThroughHttpCache	ported	crates/http-kernel/tests/kernel_test.rs::testTerminateGoesThroughHttpCache
 Tests/KernelTest.php	KernelTest::testTerminateReturnsSilentlyIfKernelIsNotBooted	ported	crates/http-kernel/tests/kernel_test.rs::testTerminateReturnsSilentlyIfKernelIsNotBooted
 Tests/KernelTest.php	KernelTest::testTrustedParameters	ported	crates/http-kernel/tests/kernel_test.rs::testTrustedParameters
 Tests/KernelTest.php	KernelTest::testWarmup	ported	crates/http-kernel/tests/kernel_test.rs::testWarmup
-Tests/KernelTest.php	KernelTest::testWarmupIsNotRunOnSubsequentBoot	pending	
-Tests/KernelUnserializeTrampolineTest.php	KernelUnserializeTrampolineTest::testUnserializeRejectsStringableTrampoline	pending	
+Tests/KernelTest.php	KernelTest::testWarmupIsNotRunOnSubsequentBoot	n/a: checks the PHP container file that Kernel dumps to var/cache (meta file, legacy dirs, build lock, fresh-cache check); the Rust kernel builds its container in memory (owner, December 17)	
+Tests/KernelUnserializeTrampolineTest.php	KernelUnserializeTrampolineTest::testUnserializeRejectsStringableTrampoline	ported	crates/http-kernel/tests/kernel_unserialize_trampoline_test.rs::testUnserializeRejectsStringableTrampoline
 Tests/Log/LoggerTest.php	LoggerTest::testContextCanContainAnything	ported	crates/http-kernel/tests/logger_test.rs::testContextCanContainAnything
 Tests/Log/LoggerTest.php	LoggerTest::testContextExceptionKeyCanBeExceptionOrOtherValues	ported	crates/http-kernel/tests/logger_test.rs::testContextExceptionKeyCanBeExceptionOrOtherValues
 Tests/Log/LoggerTest.php	LoggerTest::testContextReplacement	ported	crates/http-kernel/tests/logger_test.rs::testContextReplacement

@@ -191,7 +191,7 @@ Tests/Encoder/CsvEncoderTest.php	CsvEncoderTest::testSupportEncoding	ported	crat
 Tests/Encoder/CsvEncoderTest.php	CsvEncoderTest::testSupportsDecoding	ported	crates/serializer/tests/encoder/csv_encoder_test.rs::testSupportsDecoding
 Tests/Encoder/CsvEncoderTest.php	CsvEncoderTest::testTrueFalseValues	ported	crates/serializer/tests/encoder/csv_encoder_test.rs::testTrueFalseValues
 Tests/Encoder/JsonDecodeTest.php	JsonDecodeTest::testDecode	ported	crates/serializer/tests/encoder/json_decode_test.rs::testDecode
-Tests/Encoder/JsonDecodeTest.php	JsonDecodeTest::testDecodeWithException	pending	
+Tests/Encoder/JsonDecodeTest.php	JsonDecodeTest::testDecodeWithException	ported	crates/serializer/tests/encoder/json_decode_test.rs::testDecodeWithException
 Tests/Encoder/JsonDecodeTest.php	JsonDecodeTest::testSupportsDecoding	ported	crates/serializer/tests/encoder/json_decode_test.rs::testSupportsDecoding
 Tests/Encoder/JsonEncodeTest.php	JsonEncodeTest::testEncode	ported	crates/serializer/tests/encoder/json_encode_test.rs::testEncode
 Tests/Encoder/JsonEncodeTest.php	JsonEncodeTest::testEncodeWithError	ported	crates/serializer/tests/encoder/json_encode_test.rs::testEncodeWithError

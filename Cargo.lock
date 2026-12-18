@@ -3964,7 +3964,7 @@ dependencies = [
 [[package]]
 name = "php2rust-date"
 version = "0.1.0"
-source = "git+https://github.com/php2rust/compatibility-tools-rs?rev=9901e8ade9308fb26146d49bac903d3589fb0499#9901e8ade9308fb26146d49bac903d3589fb0499"
+source = "git+https://github.com/php2rust/compatibility-tools-rs?rev=b28aed5cc2e6dee7cb958ed4095e8489a1d51a83#b28aed5cc2e6dee7cb958ed4095e8489a1d51a83"
 dependencies = [
  "jiff 1.0.3",
  "php2rust-value",
@@ -4053,12 +4053,12 @@ dependencies = [
 [[package]]
 name = "php2rust-dom"
 version = "0.1.0"
-source = "git+https://github.com/php2rust/compatibility-tools-rs?rev=9901e8ade9308fb26146d49bac903d3589fb0499#9901e8ade9308fb26146d49bac903d3589fb0499"
+source = "git+https://github.com/php2rust/compatibility-tools-rs?rev=b28aed5cc2e6dee7cb958ed4095e8489a1d51a83#b28aed5cc2e6dee7cb958ed4095e8489a1d51a83"
 
 [[package]]
 name = "php2rust-dom-html"
 version = "0.1.0"
-source = "git+https://github.com/php2rust/compatibility-tools-rs?rev=9901e8ade9308fb26146d49bac903d3589fb0499#9901e8ade9308fb26146d49bac903d3589fb0499"
+source = "git+https://github.com/php2rust/compatibility-tools-rs?rev=b28aed5cc2e6dee7cb958ed4095e8489a1d51a83#b28aed5cc2e6dee7cb958ed4095e8489a1d51a83"
 
 [[package]]
 name = "php2rust-html-to-markdown"
@@ -4081,7 +4081,7 @@ dependencies = [
 [[package]]
 name = "php2rust-intl"
 version = "0.1.0"
-source = "git+https://github.com/php2rust/compatibility-tools-rs?rev=9901e8ade9308fb26146d49bac903d3589fb0499#9901e8ade9308fb26146d49bac903d3589fb0499"
+source = "git+https://github.com/php2rust/compatibility-tools-rs?rev=b28aed5cc2e6dee7cb958ed4095e8489a1d51a83#b28aed5cc2e6dee7cb958ed4095e8489a1d51a83"
 dependencies = [
  "icu_collator",
  "icu_locale_core",
@@ -4091,7 +4091,7 @@ dependencies = [
 [[package]]
 name = "php2rust-intl-format"
 version = "0.1.0"
-source = "git+https://github.com/php2rust/compatibility-tools?rev=9901e8ade9308fb26146d49bac903d3589fb0499#9901e8ade9308fb26146d49bac903d3589fb0499"
+source = "git+https://github.com/php2rust/compatibility-tools?rev=b28aed5cc2e6dee7cb958ed4095e8489a1d51a83#b28aed5cc2e6dee7cb958ed4095e8489a1d51a83"
 dependencies = [
  "fixed_decimal",
  "icu_calendar",
@@ -4112,7 +4112,7 @@ dependencies = [
 [[package]]
 name = "php2rust-regex"
 version = "0.1.0"
-source = "git+https://github.com/php2rust/compatibility-tools-rs?rev=9901e8ade9308fb26146d49bac903d3589fb0499#9901e8ade9308fb26146d49bac903d3589fb0499"
+source = "git+https://github.com/php2rust/compatibility-tools-rs?rev=b28aed5cc2e6dee7cb958ed4095e8489a1d51a83#b28aed5cc2e6dee7cb958ed4095e8489a1d51a83"
 dependencies = [
  "fancy-regex",
 ]
@@ -4153,7 +4153,7 @@ version = "0.1.0"
 [[package]]
 name = "php2rust-test-support"
 version = "0.1.0"
-source = "git+https://github.com/php2rust/compatibility-tools-rs?rev=9901e8ade9308fb26146d49bac903d3589fb0499#9901e8ade9308fb26146d49bac903d3589fb0499"
+source = "git+https://github.com/php2rust/compatibility-tools-rs?rev=b28aed5cc2e6dee7cb958ed4095e8489a1d51a83#b28aed5cc2e6dee7cb958ed4095e8489a1d51a83"
 dependencies = [
  "serde_json",
 ]
@@ -4176,7 +4176,7 @@ dependencies = [
 [[package]]
 name = "php2rust-value"
 version = "0.1.0"
-source = "git+https://github.com/php2rust/compatibility-tools-rs?rev=9901e8ade9308fb26146d49bac903d3589fb0499#9901e8ade9308fb26146d49bac903d3589fb0499"
+source = "git+https://github.com/php2rust/compatibility-tools-rs?rev=b28aed5cc2e6dee7cb958ed4095e8489a1d51a83#b28aed5cc2e6dee7cb958ed4095e8489a1d51a83"
 dependencies = [
  "jiff 1.0.3",
  "serde_json",
@@ -5204,6 +5204,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "seld-jsonlint"
+version = "0.1.0"
+source = "git+https://github.com/php2rust/seld--jsonlint-rs?rev=c6a48a7f1002251d1ebd935ea007a26acd1a5552#c6a48a7f1002251d1ebd935ea007a26acd1a5552"
+dependencies = [
+ "php2rust-value",
+]
+
+[[package]]
 name = "semver"
 version = "1.0.28"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -6045,6 +6053,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "symfony-emoji"
+version = "0.1.0"
+dependencies = [
+ "rstest",
+ "serde_json",
+]
+
+[[package]]
 name = "symfony-engagespot-notifier"
 version = "0.1.0"
 dependencies = [
@@ -6387,6 +6403,7 @@ dependencies = [
  "psr-http-factory",
  "psr-http-message",
  "psr-log 0.1.0 (git+https://github.com/php2rust/php-fig--log-rs?rev=c57d971657cf942ac05d0a09cc379371640c5c9c)",
+ "rstest",
  "rustls",
  "rustls-native-certs",
  "serde_json",
@@ -7733,6 +7750,7 @@ dependencies = [
  "php2rust-value",
  "psr-cache",
  "rstest",
+ "seld-jsonlint",
  "serde_json",
  "symfony-cache",
  "symfony-config",
@@ -7933,7 +7951,9 @@ dependencies = [
  "icu-transliterator",
  "php2rust-regex",
  "php2rust-value",
+ "rstest",
  "serde_json",
+ "symfony-emoji",
  "symfony-translation-contracts",
  "unicode-normalization",
  "unicode-segmentation",
@@ -8076,6 +8096,7 @@ dependencies = [
  "symfony-asset",
  "symfony-asset-mapper",
  "symfony-dom-crawler",
+ "symfony-emoji",
  "symfony-error-handler",
  "symfony-expression-language",
  "symfony-finder",

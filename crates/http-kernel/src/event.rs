@@ -87,6 +87,21 @@ impl KernelEvent {
     }
 }
 
+impl KernelEvent {
+    /// `KernelEvent::class`.
+    pub const CLASS: &'static str = "Symfony\\Component\\HttpKernel\\Event\\KernelEvent";
+}
+
+impl EventObject for KernelEvent {
+    fn class(&self) -> &'static str {
+        Self::CLASS
+    }
+
+    fn is_propagation_stopped(&self) -> bool {
+        self.event.is_propagation_stopped()
+    }
+}
+
 macro_rules! kernel_event {
     ($type:ty, $class:literal, $($base:ident).+) => {
         impl $type {

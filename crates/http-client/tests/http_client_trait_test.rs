@@ -3,23 +3,31 @@
 //! PHPUnit's; each data provider is a table, run case by case. The test
 //! class uses the trait, so `__CLASS__` is the test class.
 //!
-//! Not ported here (pending in the parity manifest):
 //! `testNormalizeBodyMultipartForwardStream` (group `network`) downloads
-//! a file with the native stream wrapper and with a client.
+//! a file with PHP's `http://` wrapper (`fopen()`, registered by
+//! `plain_fopen::register()`) and with a client's `toStream()`; it skips,
+//! with a note on stderr, when the host cannot be reached.
 //!
 //! Upstream: symfony/http-client Tests/HttpClientTraitTest.php
+
+use std::net::{TcpStream, ToSocketAddrs};
+use std::time::Duration;
 
 use md5::Md5;
 use php_value::object::StdClass;
 use php_value::stream::{self, WrapperOrOptions};
 use php_value::{PhpArray, Value};
+use rstest::rstest;
 use sha1::Sha1;
 use sha2::{Digest, Sha256};
+use symfony_http_client::contracts::HttpClientInterface as _;
 use symfony_http_client::http_client_trait::{
     BodyCallback, CHUNK_SIZE, normalize_body, normalize_peer_fingerprint, parse_url,
     remove_dot_segments, resolve_url,
 };
-use symfony_http_client::{Exception, HttpClientTrait, UrlParts};
+use symfony_http_client::internal::plain_fopen;
+use symfony_http_client::response::stream_wrapper::StreamWrapper;
+use symfony_http_client::{Exception, HttpClient, HttpClientTrait, UrlParts};
 use symfony_http_client_contracts::options_defaults;
 
 use crate::php::{assoc, at, list, s, strings};
@@ -216,6 +224,101 @@ fn testNormalizeBodyMultipart() {
 
     let expected = "--ABCDEF\r\nContent-Disposition: form-data; name=\"foo[]\"\r\n\r\nbar\r\n--ABCDEF\r\nContent-Disposition: form-data; name=\"bar[0]\"; filename=\"test.txt\"\r\nContent-Type: text/plain\r\n\r\nfoobarbaz\r\n--ABCDEF--\r\n";
     assert_eq!(expected, String::from_utf8(result).unwrap());
+}
+
+/// The file `provideNormalizeBodyMultipartForwardStream()` downloads.
+const EMOJI_URL: &str = "https://github.githubassets.com/images/icons/emoji/unicode/1f44d.png";
+
+/// `provideNormalizeBodyMultipartForwardStream()`'s `native` case:
+/// `fopen($url, 'r')`.
+fn native_stream() -> Value {
+    plain_fopen::register();
+    Value::Resource(stream::fopen(EMOJI_URL.as_bytes(), b"r").unwrap().unwrap())
+}
+
+/// Its `symfony` case: `HttpClient::create()->request('GET',
+/// $url)->toStream()`.
+fn symfony_stream() -> Value {
+    let client = HttpClient::create(PhpArray::new(), 6, 50).unwrap();
+    let response = client
+        .request("GET", EMOJI_URL.as_bytes(), PhpArray::new())
+        .unwrap();
+    let stream = response.to_stream(true).unwrap().unwrap();
+    Value::Resource(StreamWrapper::into_resource(stream))
+}
+
+/// Whether the download's host answers (group `network`).
+fn network() -> bool {
+    let reachable = ("github.githubassets.com", 443)
+        .to_socket_addrs()
+        .ok()
+        .and_then(|mut addresses| addresses.next())
+        .is_some_and(|address| {
+            TcpStream::connect_timeout(&address, Duration::from_secs(5)).is_ok()
+        });
+    if !reachable {
+        eprintln!("skipped: github.githubassets.com cannot be reached (group network)");
+    }
+    reachable
+}
+
+#[rstest]
+#[case::native(native_stream)]
+#[case::symfony(symfony_stream)]
+fn testNormalizeBodyMultipartForwardStream(#[case] stream: fn() -> Value) {
+    if !network() {
+        return;
+    }
+    let body = assoc([("logo", stream())]);
+
+    let mut headers = PhpArray::new();
+    let body = normalize_body(Value::Array(body), &mut headers).unwrap();
+    let callback = body
+        .as_object()
+        .and_then(|o| o.downcast_ref::<BodyCallback>())
+        .unwrap();
+
+    let mut result = Vec::new();
+    loop {
+        let data = callback.read(CHUNK_SIZE).unwrap();
+        if data.is_empty() {
+            break;
+        }
+        result.extend(data);
+    }
+
+    let first = |name: &str| {
+        let Value::Array(lines) = at(&headers, name) else {
+            panic!("no {name} header");
+        };
+        String::from_utf8(
+            lines
+                .values()
+                .next()
+                .unwrap()
+                .to_php_string()
+                .unwrap()
+                .as_bytes()
+                .to_vec(),
+        )
+        .unwrap()
+    };
+    let content_type = first("content-type");
+    let boundary = content_type
+        .strip_prefix("Content-Type: multipart/form-data; boundary=")
+        .unwrap();
+    assert!(!boundary.is_empty() && !boundary.contains('\n'));
+    assert_eq!("Content-Length: 3086", first("content-length"));
+    assert_eq!(3086, result.len());
+
+    // `assertStringMatchesFormat()`, `%A` being one or more bytes.
+    let head = format!(
+        "--{boundary}\r\nContent-Disposition: form-data; name=\"logo\"; filename=\"1f44d.png\"\r\nContent-Type: image/png\r\n\r\n"
+    );
+    let tail = format!("\r\n--{boundary}--\r\n");
+    assert!(result.starts_with(head.as_bytes()));
+    assert!(result.ends_with(tail.as_bytes()));
+    assert!(head.len() + tail.len() < result.len());
 }
 
 #[test]

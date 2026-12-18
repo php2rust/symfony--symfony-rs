@@ -1535,6 +1535,8 @@ crates/dotenv/src/exception.rs	symfony/dotenv	Exception/VariableCircularReferenc
 crates/dotenv/tests/debug_command.rs	symfony/dotenv	Tests/Command/DebugCommandTest.php	4ea87b35c75f7052309ec9735c0eb5c1fd7d2182
 crates/dotenv/tests/dotenv_dump_command.rs	symfony/dotenv	Tests/Command/DotenvDumpCommandTest.php	4ea87b35c75f7052309ec9735c0eb5c1fd7d2182
 crates/dotenv/tests/dotenv_test.rs	symfony/dotenv	Tests/DotenvTest.php	4ea87b35c75f7052309ec9735c0eb5c1fd7d2182
+crates/emoji/src/emoji_transliterator.rs	symfony/emoji	EmojiTransliterator.php	a9dad533b2b90593938c4db76874f50820cbdca8
+crates/emoji/tests/emoji_transliterator_test.rs	symfony/emoji	Tests/EmojiTransliteratorTest.php	a9dad533b2b90593938c4db76874f50820cbdca8
 crates/engagespot-notifier/src/engagespot_options.rs	symfony/engagespot-notifier	EngagespotOptions.php	b202429abe9f12985e45aabdbe22347a6ecf5419
 crates/engagespot-notifier/src/engagespot_transport.rs	symfony/engagespot-notifier	EngagespotTransport.php	b202429abe9f12985e45aabdbe22347a6ecf5419
 crates/engagespot-notifier/src/engagespot_transport_factory.rs	symfony/engagespot-notifier	EngagespotTransportFactory.php	b202429abe9f12985e45aabdbe22347a6ecf5419
@@ -2685,6 +2687,7 @@ crates/http-client/src/exception.rs	symfony/http-client	Exception/ServerExceptio
 crates/http-client/src/exception.rs	symfony/http-client	Exception/HttpExceptionTrait.php	f892301df77ac25613b19fc2450139c950d1368a
 crates/http-client/src/guzzle_http_handler.rs	symfony/http-client	GuzzleHttpHandler.php	f892301df77ac25613b19fc2450139c950d1368a
 crates/http-client/src/http_client.rs	symfony/http-client	HttpClient.php	f892301df77ac25613b19fc2450139c950d1368a
+crates/http-client/src/http_client_kernel.rs	symfony/http-kernel	HttpClientKernel.php	460658504e26a2794aa614b4fbe6cf9bac2076fe
 crates/http-client/src/http_client_trait.rs	symfony/http-client	HttpClientTrait.php	f892301df77ac25613b19fc2450139c950d1368a
 crates/http-client/src/http_options.rs	symfony/http-client	HttpOptions.php	f892301df77ac25613b19fc2450139c950d1368a
 crates/http-client/src/httplug_client.rs	symfony/http-client	HttplugClient.php	f892301df77ac25613b19fc2450139c950d1368a
@@ -2735,6 +2738,7 @@ crates/http-client/tests/generic_retry_strategy_test.rs	symfony/http-client	Test
 crates/http-client/tests/guzzle_http_handler_test.rs	symfony/http-client	Tests/GuzzleHttpHandlerTest.php	f892301df77ac25613b19fc2450139c950d1368a
 crates/http-client/tests/har_file_response_factory_test.rs	symfony/http-client	Tests/Test/HarFileResponseFactoryTest.php	f892301df77ac25613b19fc2450139c950d1368a
 crates/http-client/tests/http_client_data_collector_test.rs	symfony/http-client	Tests/DataCollector/HttpClientDataCollectorTest.php	f892301df77ac25613b19fc2450139c950d1368a
+crates/http-client/tests/http_client_kernel_test.rs	symfony/http-kernel	Tests/HttpClientKernelTest.php	460658504e26a2794aa614b4fbe6cf9bac2076fe
 crates/http-client/tests/http_client_pass_test.rs	symfony/http-client	Tests/DependencyInjection/HttpClientPassTest.php	f892301df77ac25613b19fc2450139c950d1368a
 crates/http-client/tests/http_client_test_case.rs	symfony/http-client-contracts	Test/HttpClientTestCase.php	35be0019e2c2c9fba80f9dc033290a5240f7b44f
 crates/http-client/tests/http_client_trait_test.rs	symfony/http-client	Tests/HttpClientTraitTest.php	f892301df77ac25613b19fc2450139c950d1368a
@@ -3010,6 +3014,7 @@ crates/http-kernel/src/data_collector/router_data_collector.rs	symfony/http-kern
 crates/http-kernel/src/data_collector/time_data_collector.rs	symfony/http-kernel	DataCollector/TimeDataCollector.php	460658504e26a2794aa614b4fbe6cf9bac2076fe
 crates/http-kernel/src/date_time_value_resolver.rs	symfony/http-kernel	Controller/ArgumentResolver/DateTimeValueResolver.php	460658504e26a2794aa614b4fbe6cf9bac2076fe
 crates/http-kernel/src/date_time_value_resolver.rs	symfony/http-kernel	Attribute/MapDateTime.php	460658504e26a2794aa614b4fbe6cf9bac2076fe
+crates/http-kernel/src/debug/error_handler_configurator.rs	symfony/http-kernel	Debug/ErrorHandlerConfigurator.php	460658504e26a2794aa614b4fbe6cf9bac2076fe
 crates/http-kernel/src/debug/traceable_event_dispatcher.rs	symfony/http-kernel	Debug/TraceableEventDispatcher.php	460658504e26a2794aa614b4fbe6cf9bac2076fe
 crates/http-kernel/src/debug_handlers_listener.rs	symfony/http-kernel	EventListener/DebugHandlersListener.php	460658504e26a2794aa614b4fbe6cf9bac2076fe
 crates/http-kernel/src/dependency_injection/configurable_extension.rs	symfony/http-kernel	DependencyInjection/ConfigurableExtension.php	460658504e26a2794aa614b4fbe6cf9bac2076fe
@@ -3175,12 +3180,14 @@ crates/http-kernel/tests/controller_event_test.rs	symfony/http-kernel	Tests/Even
 crates/http-kernel/tests/controller_resolver_test.rs	symfony/http-kernel	Tests/Controller/ControllerResolverTest.php	460658504e26a2794aa614b4fbe6cf9bac2076fe
 crates/http-kernel/tests/data_collector_test.rs	symfony/http-kernel	Tests/DataCollector/DataCollectorTest.php	460658504e26a2794aa614b4fbe6cf9bac2076fe
 crates/http-kernel/tests/date_time_value_resolver_test.rs	symfony/http-kernel	Tests/Controller/ArgumentResolver/DateTimeValueResolverTest.php	460658504e26a2794aa614b4fbe6cf9bac2076fe
+crates/http-kernel/tests/debug_handlers_listener_test.rs	symfony/http-kernel	Tests/EventListener/DebugHandlersListenerTest.php	460658504e26a2794aa614b4fbe6cf9bac2076fe
 crates/http-kernel/tests/deprecated_classes_test.rs	symfony/http-kernel	Tests/DependencyInjection/ServicesResetterTest.php	460658504e26a2794aa614b4fbe6cf9bac2076fe
 crates/http-kernel/tests/deprecated_classes_test.rs	symfony/http-kernel	Tests/DependencyInjection/ResettableServicePassTest.php	460658504e26a2794aa614b4fbe6cf9bac2076fe
 crates/http-kernel/tests/disallow_robots_indexing_listener_test.rs	symfony/http-kernel	Tests/EventListener/DisallowRobotsIndexingListenerTest.php	460658504e26a2794aa614b4fbe6cf9bac2076fe
 crates/http-kernel/tests/dump_data_collector_test.rs	symfony/http-kernel	Tests/DataCollector/DumpDataCollectorTest.php	460658504e26a2794aa614b4fbe6cf9bac2076fe
 crates/http-kernel/tests/dump_listener_test.rs	symfony/http-kernel	Tests/EventListener/DumpListenerTest.php	460658504e26a2794aa614b4fbe6cf9bac2076fe
 crates/http-kernel/tests/error_controller_test.rs	symfony/http-kernel	Tests/Controller/ErrorControllerTest.php	460658504e26a2794aa614b4fbe6cf9bac2076fe
+crates/http-kernel/tests/error_handler_configurator_test.rs	symfony/http-kernel	Tests/Debug/ErrorHandlerConfiguratorTest.php	460658504e26a2794aa614b4fbe6cf9bac2076fe
 crates/http-kernel/tests/error_listener_test.rs	symfony/http-kernel	Tests/EventListener/ErrorListenerTest.php	460658504e26a2794aa614b4fbe6cf9bac2076fe
 crates/http-kernel/tests/error_listener_test.rs	symfony/http-kernel	Tests/Logger.php	460658504e26a2794aa614b4fbe6cf9bac2076fe
 crates/http-kernel/tests/esi_fragment_renderer_test.rs	symfony/http-kernel	Tests/Fragment/EsiFragmentRendererTest.php	460658504e26a2794aa614b4fbe6cf9bac2076fe
@@ -3221,6 +3228,7 @@ crates/http-kernel/tests/is_signature_valid_attribute_listener_test.rs	symfony/h
 crates/http-kernel/tests/is_signature_valid_attribute_listener_test.rs	symfony/http-kernel	Tests/Fixtures/IsSignatureValidAttributeMethodsController.php	460658504e26a2794aa614b4fbe6cf9bac2076fe
 crates/http-kernel/tests/kernel_test.rs	symfony/http-kernel	Tests/KernelTest.php	460658504e26a2794aa614b4fbe6cf9bac2076fe
 crates/http-kernel/tests/kernel_test.rs	symfony/http-kernel	Tests/Fixtures/KernelWithoutBundles.php	460658504e26a2794aa614b4fbe6cf9bac2076fe
+crates/http-kernel/tests/kernel_unserialize_trampoline_test.rs	symfony/http-kernel	Tests/KernelUnserializeTrampolineTest.php	460658504e26a2794aa614b4fbe6cf9bac2076fe
 crates/http-kernel/tests/locale_aware_listener_test.rs	symfony/http-kernel	Tests/EventListener/LocaleAwareListenerTest.php	460658504e26a2794aa614b4fbe6cf9bac2076fe
 crates/http-kernel/tests/locale_listener_test.rs	symfony/http-kernel	Tests/EventListener/LocaleListenerTest.php	460658504e26a2794aa614b4fbe6cf9bac2076fe
 crates/http-kernel/tests/logger_data_collector_test.rs	symfony/http-kernel	Tests/DataCollector/LoggerDataCollectorTest.php	460658504e26a2794aa614b4fbe6cf9bac2076fe
@@ -6123,6 +6131,7 @@ crates/twig-bridge/src/extension/csrf_extension.rs	symfony/twig-bridge	Extension
 crates/twig-bridge/src/extension/dump_extension.rs	symfony/twig-bridge	Extension/DumpExtension.php	934f61e24587a2028ea920b651257faf293ccb11
 crates/twig-bridge/src/extension/dump_extension/definition.rs	symfony/twig-bridge	TokenParser/DumpTokenParser.php	934f61e24587a2028ea920b651257faf293ccb11
 crates/twig-bridge/src/extension/dump_extension/definition.rs	symfony/twig-bridge	Node/DumpNode.php	934f61e24587a2028ea920b651257faf293ccb11
+crates/twig-bridge/src/extension/emoji_extension.rs	symfony/twig-bridge	Extension/EmojiExtension.php	934f61e24587a2028ea920b651257faf293ccb11
 crates/twig-bridge/src/extension/expression_extension.rs	symfony/twig-bridge	Extension/ExpressionExtension.php	934f61e24587a2028ea920b651257faf293ccb11
 crates/twig-bridge/src/extension/expression_extension/definition.rs	symfony/twig-bridge	Extension/ExpressionExtension.php	934f61e24587a2028ea920b651257faf293ccb11
 crates/twig-bridge/src/extension/form_extension.rs	symfony/twig-bridge	Extension/FormExtension.php	934f61e24587a2028ea920b651257faf293ccb11
@@ -6172,6 +6181,7 @@ crates/twig-bridge/tests/app_variable_test.rs	symfony/twig-bridge	Tests/AppVaria
 crates/twig-bridge/tests/command/debug_command_test.rs	symfony/twig-bridge	Tests/Command/DebugCommandTest.php	934f61e24587a2028ea920b651257faf293ccb11
 crates/twig-bridge/tests/command/lint_command_test.rs	symfony/twig-bridge	Tests/Command/LintCommandTest.php	934f61e24587a2028ea920b651257faf293ccb11
 crates/twig-bridge/tests/dump_extension_test.rs	symfony/twig-bridge	Tests/Extension/DumpExtensionTest.php	934f61e24587a2028ea920b651257faf293ccb11
+crates/twig-bridge/tests/emoji_extension_test.rs	symfony/twig-bridge	Tests/Extension/EmojiExtensionTest.php	934f61e24587a2028ea920b651257faf293ccb11
 crates/twig-bridge/tests/error_renderer/twig_error_renderer_test.rs	symfony/twig-bridge	Tests/ErrorRenderer/TwigErrorRendererTest.php	934f61e24587a2028ea920b651257faf293ccb11
 crates/twig-bridge/tests/event_listener/template_attribute_listener_test.rs	symfony/twig-bridge	Tests/EventListener/TemplateAttributeListenerTest.php	934f61e24587a2028ea920b651257faf293ccb11
 crates/twig-bridge/tests/expression_extension_test.rs	symfony/twig-bridge	Tests/Extension/ExpressionExtensionTest.php	934f61e24587a2028ea920b651257faf293ccb11

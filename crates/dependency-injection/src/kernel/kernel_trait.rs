@@ -24,7 +24,9 @@
 use std::collections::HashSet;
 use std::sync::Arc;
 
-use php_value::filter::{FILTER_NULL_ON_FAILURE, FILTER_VALIDATE_BOOL, filter_var};
+use php_value::filter::{
+    FILTER_NULL_ON_FAILURE, FILTER_VALIDATE_BOOL, FILTER_VALIDATE_INT, filter_var,
+};
 use php_value::{Key, PhpArray, Value};
 use symfony_config::loader::{DelegatingLoader, LoaderInterface, LoaderResolver};
 
@@ -189,9 +191,21 @@ impl<K: KernelSubclass> AbstractKernel<K> {
             if builder.has_parameter("kernel.container_build_time") {
                 php_value::ops::to_int(&builder.get_parameter("kernel.container_build_time")?)
             } else {
-                std::time::SystemTime::now()
-                    .duration_since(std::time::UNIX_EPOCH)
-                    .map_or(0, |d| i64::try_from(d.as_secs()).unwrap_or(i64::MAX))
+                // `filter_var($_SERVER['SOURCE_DATE_EPOCH'] ?? null,
+                // \FILTER_VALIDATE_INT, \FILTER_NULL_ON_FAILURE) ?? time()`
+                let epoch = self
+                    .globals()
+                    .server
+                    .get(&Key::from("SOURCE_DATE_EPOCH"))
+                    .map(|v| {
+                        filter_var(v, FILTER_VALIDATE_INT, &Value::Int(FILTER_NULL_ON_FAILURE))
+                    });
+                match epoch {
+                    Some(Ok(Value::Int(epoch))) => epoch,
+                    _ => std::time::SystemTime::now()
+                        .duration_since(std::time::UNIX_EPOCH)
+                        .map_or(0, |d| i64::try_from(d.as_secs()).unwrap_or(i64::MAX)),
+                }
             }
         };
         lock(&container).add_build_parameters(build_time);

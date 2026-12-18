@@ -254,7 +254,7 @@ Tests/ParameterBagTest.php	ParameterBagTest::testAllThrowsForNonArrayValues	port
 Tests/ParameterBagTest.php	ParameterBagTest::testAllWithInputKey	ported	crates/http-foundation/tests/parameter_bag_test.rs::testAllWithInputKey
 Tests/ParameterBagTest.php	ParameterBagTest::testConstructor	ported	crates/http-foundation/tests/parameter_bag_test.rs::testConstructor
 Tests/ParameterBagTest.php	ParameterBagTest::testCount	ported	crates/http-foundation/tests/parameter_bag_test.rs::testCount
-Tests/ParameterBagTest.php	ParameterBagTest::testFilter	pending	
+Tests/ParameterBagTest.php	ParameterBagTest::testFilter	ported	crates/http-foundation/tests/parameter_bag_test.rs::testFilter
 Tests/ParameterBagTest.php	ParameterBagTest::testFilterArrayWithCycle	n/a: builds a PHP reference (&$value) into the array; php-value arrays are plain values and cannot hold references or cycles (PLAN.md decision 3)	
 Tests/ParameterBagTest.php	ParameterBagTest::testFilterArrayWithInvalidValue	ported	crates/http-foundation/tests/parameter_bag_test.rs::testFilterArrayWithInvalidValue
 Tests/ParameterBagTest.php	ParameterBagTest::testFilterArrayWithInvalidValueWithoutFlags	ported	crates/http-foundation/tests/parameter_bag_test.rs::testFilterArrayWithInvalidValueWithoutFlags

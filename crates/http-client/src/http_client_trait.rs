@@ -17,13 +17,16 @@
 //!   returns.
 //! - The multipart boundary and the keys that stand for streams are fresh
 //!   random bytes, where PHP chains xxh128 hashes from a random seed: both
-//!   are only unique tokens.
+//!   are only unique tokens. Their lengths follow PHP's `static $cookie`:
+//!   8 bytes (a 10-character boundary) until a body has held a stream, and
+//!   16 bytes (the xxh128 hash, a 22-character boundary) from then on.
 //! - `idn_to_ascii()` is the `idna` crate's UTS #46 processing
 //!   (nontransitional, STD3 rules, bidi and joiner checks, DNS lengths);
 //!   PHP's intl extension is assumed loaded.
 //!
 //! Upstream: symfony/http-client HttpClientTrait.php
 
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Mutex, PoisonError};
 use std::{fmt, mem};
 
@@ -35,8 +38,10 @@ use php_value::{Key, PhpArray, PhpObject, PhpString, Thrown, Value, base64, nume
 use symfony_http_client_contracts as contracts;
 use symfony_mime::MimeTypeGuesser;
 
+use crate::contracts::Response;
 use crate::exception::{Exception, Result};
 use crate::internal::dechunker::Dechunker;
+use crate::response::stream_wrapper::StreamWrapperObject;
 
 /// `HttpClientTrait::$CHUNK_SIZE`.
 pub const CHUNK_SIZE: usize = 16372;
@@ -770,7 +775,13 @@ fn normalize_form(mut form: PhpArray, normalized_headers: &mut PhpArray) -> Resu
     let boundary = if let Some(boundary) = multipart_boundary(&content_type) {
         boundary
     } else {
-        let boundary = token(&random_bytes::<8>());
+        // `$cookie ??= random_bytes(8)`: the cookie is an xxh128 hash
+        // (16 bytes) once any body held a stream (`static $cookie`).
+        let boundary = if COOKIE_HASHED.load(Ordering::Relaxed) {
+            token(&random_bytes::<16>())
+        } else {
+            token(&random_bytes::<8>())
+        };
         let line = concat(&[b"Content-Type: multipart/form-data; boundary=", &boundary]);
         normalized_headers.insert("content-type", header_list(&line));
         boundary
@@ -885,10 +896,49 @@ fn stream_part_head(
     let filename = escape_name(php_value::path::basename(&filename));
     let mut content_type = meta_string("content_type");
 
-    let size = stream_size(stream)?;
-    if 0 < size {
-        add_length(content_length, size);
+    // `$m['wrapper_data']`: a `StreamWrapper`'s response headers, or the
+    // header lines of PHP's `http://` wrapper.
+    let wrapper_data = meta.get(&Key::from("wrapper_data")).cloned();
+    let stream_wrapper = match &wrapper_data {
+        Some(Value::Object(object)) => object
+            .downcast_ref::<StreamWrapperObject>()
+            .map(|w| Response::clone(w.get_response())),
+        _ => None,
+    };
+    let (mut has_content_length, headers) = if let Some(response) = stream_wrapper {
+        (false, response.get_info(Some("response_headers")))
     } else {
+        let size = stream_size(stream, &meta)?;
+        if 0 < size {
+            add_length(content_length, size);
+        }
+        (0 < size, wrapper_data.unwrap_or(Value::Null))
+    };
+
+    if let Value::Array(headers) = &headers {
+        for h in headers.values() {
+            let Value::String(h) = h else {
+                continue;
+            };
+            let h = h.as_bytes();
+            if starts_with_ignore_case(h, b"Content-Type: ") {
+                if content_type.is_none() {
+                    content_type = Some(h[14..].to_vec());
+                }
+            } else if !has_content_length && starts_with_ignore_case(h, b"Content-Length: ") {
+                has_content_length = true;
+                if 0 <= *content_length {
+                    *content_length = content_length.saturating_add(php_value::numeric::int_cast(
+                        &Value::String(h[16..].to_vec().into()),
+                    ));
+                }
+            } else if starts_with_ignore_case(h, b"Content-Encoding: ") {
+                *content_length = -1;
+            }
+        }
+    }
+
+    if !has_content_length {
         *content_length = -1;
     }
 
@@ -964,6 +1014,7 @@ fn cast_form(form: &mut PhpArray, streams: &mut Vec<(Vec<u8>, Resource)>) -> Res
         match value {
             Value::Array(children) => cast_form(children, streams)?,
             Value::Resource(resource) => {
+                COOKIE_HASHED.store(true, Ordering::Relaxed);
                 let k = token(&random_bytes::<16>());
                 streams.push((k.clone(), resource.clone()));
                 *value = Value::String(k.into());
@@ -998,6 +1049,11 @@ fn token(bytes: &[u8]) -> Vec<u8> {
     encoded.truncate(encoded.len().saturating_sub(2));
     encoded
 }
+
+/// Whether PHP's `static $cookie` in `normalizeBody()` is an xxh128 hash
+/// yet: it becomes one the first time a body part is a stream, and stays
+/// one for the rest of the process.
+static COOKIE_HASHED: AtomicBool = AtomicBool::new(false);
 
 fn random_bytes<const N: usize>() -> [u8; N] {
     let mut bytes = [0; N];
@@ -1048,8 +1104,18 @@ fn multipart_boundary(content_type: &[u8]) -> Option<Vec<u8>> {
     None
 }
 
-/// `fstat($stream)['size']`: the stream's length, its position kept.
-fn stream_size(stream: &Resource) -> Result<usize> {
+/// `0 === stripos($h, $prefix)`.
+fn starts_with_ignore_case(h: &[u8], prefix: &[u8]) -> bool {
+    h.len() >= prefix.len() && h[..prefix.len()].eq_ignore_ascii_case(prefix)
+}
+
+/// `fstat($stream)['size'] ?? 0`: the stream's length, its position
+/// kept; 0 for a stream that cannot seek (PHP's `fstat()` is false for
+/// an `http://` stream).
+fn stream_size(stream: &Resource, meta: &PhpArray) -> Result<usize> {
+    if matches!(meta.get(&Key::from("seekable")), Some(Value::Bool(false))) {
+        return Ok(0);
+    }
     let Some(position) = stream::ftell(stream)? else {
         return Ok(0);
     };
