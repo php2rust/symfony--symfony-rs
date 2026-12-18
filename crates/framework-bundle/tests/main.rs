@@ -68,6 +68,7 @@ mod functional_session_controller;
 mod functional_sub_request_controller;
 mod functional_test_bundle;
 mod functional_uid_controller;
+mod http_cache_test;
 mod http_client_test;
 mod json_path_pass;
 mod json_streamer_test;

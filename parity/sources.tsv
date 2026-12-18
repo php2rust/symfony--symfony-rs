@@ -2411,6 +2411,7 @@ crates/framework-bundle/src/error_handler.rs	symfony/framework-bundle	ErrorHandl
 crates/framework-bundle/src/event_listener/console_profiler_listener.rs	symfony/framework-bundle	EventListener/ConsoleProfilerListener.php	2332352f43f6689c3b1289ca0bb324c006f906c3
 crates/framework-bundle/src/event_listener/suggest_missing_package_subscriber.rs	symfony/framework-bundle	EventListener/SuggestMissingPackageSubscriber.php	2332352f43f6689c3b1289ca0bb324c006f906c3
 crates/framework-bundle/src/framework_bundle.rs	symfony/framework-bundle	FrameworkBundle.php	2332352f43f6689c3b1289ca0bb324c006f906c3
+crates/framework-bundle/src/http_cache.rs	symfony/framework-bundle	HttpCache/HttpCache.php	2332352f43f6689c3b1289ca0bb324c006f906c3
 crates/framework-bundle/src/kernel/micro_kernel_trait.rs	symfony/framework-bundle	Kernel/MicroKernelTrait.php	2332352f43f6689c3b1289ca0bb324c006f906c3
 crates/framework-bundle/src/kernel_browser.rs	symfony/framework-bundle	KernelBrowser.php	2332352f43f6689c3b1289ca0bb324c006f906c3
 crates/framework-bundle/src/resources/config/asset_mapper.rs	symfony/framework-bundle	Resources/config/asset_mapper.php	2332352f43f6689c3b1289ca0bb324c006f906c3

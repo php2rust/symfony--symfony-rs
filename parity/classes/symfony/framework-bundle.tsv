@@ -71,7 +71,7 @@ ErrorHandler/ErrorRenderer/RuntimeModeErrorRendererSelector.php	RuntimeModeError
 EventListener/ConsoleProfilerListener.php	ConsoleProfilerListener	122	ported	crates/framework-bundle/src/event_listener/console_profiler_listener.rs
 EventListener/SuggestMissingPackageSubscriber.php	SuggestMissingPackageSubscriber	50	ported	crates/framework-bundle/src/event_listener/suggest_missing_package_subscriber.rs
 FrameworkBundle.php	FrameworkBundle	211	ported	crates/framework-bundle/src/framework_bundle.rs
-HttpCache/HttpCache.php	HttpCache	53	pending	
+HttpCache/HttpCache.php	HttpCache	53	ported	crates/framework-bundle/src/http_cache.rs
 Kernel/MicroKernelTrait.php	MicroKernelTrait	110	ported	crates/framework-bundle/src/kernel/micro_kernel_trait.rs
 KernelBrowser.php	KernelBrowser	164	ported	crates/framework-bundle/src/kernel_browser.rs
 Resources/bin/check-unused-known-tags.php	-	9	n/a: developer script for Symfony's own repository	
