@@ -169,6 +169,7 @@ included, with 0 failed and 3 ignored (December 8, 2026, after
 | [`symfony-translation`](crates/translation/README.md) | `symfony/translation` | MessageCatalogue, XLIFF and Qt loaders |
 | [`symfony-loco-translation-provider`](crates/loco-translation-provider/README.md) | `symfony/loco-translation-provider` | the `Loco` translation provider |
 | [`symfony-crowdin-translation-provider`](crates/crowdin-translation-provider/README.md) | `symfony/crowdin-translation-provider` | the `Crowdin` translation provider |
+| [`symfony-lokalise-translation-provider`](crates/lokalise-translation-provider/README.md) | `symfony/lokalise-translation-provider` | the `Lokalise` translation provider |
 | [`symfony-validator`](crates/validator/README.md), [`symfony-translation-contracts`](crates/translation-contracts/README.md) | `symfony/validator`, `symfony/translation-contracts` | Constraint, violations and their list, the violation builder, the execution context, the constraint validator test case; NotNull, IsNull, Blank, NotBlank, IsTrue, IsFalse, Valid, Callback, Length, All, Collection, Required, Optional, Range, the comparison constraints (LessThan, GreaterThan, EqualTo, IdenticalTo, Positive, Negative, DivisibleBy and the others), Type, Count, Choice, Regex, Email (HTML5 modes; strict mode with feature `email-strict`), Luhn, CardScheme, Iban, Isbn, Issn, Isin, Uuid, Ulid, Hostname, Url, Ip, Cidr, MacAddress, CssColor, Date, Time, Week, Json, Unique, Sequentially, AtLeastOneOf, Country, Language, Currency, Bic, Timezone, Locale, Expression, ExpressionSyntax, When, File, Image, Video, NotCompromisedPassword, PasswordStrength, Xml, Yaml, WordCount, Charset, DateTime, NoSuspiciousCharacters, Compound (and `CompoundConstraintTestCase`); class metadata, the lazy-loading metadata factory, `LoaderChain`, `StaticMethodLoader`, `AttributeLoader` (attributes declared as data), the YAML and XML file loaders; `ValidatorBuilder` and `Validation`; the recursive validator; the compiler passes and `ContainerConstraintValidatorFactory` (feature `dependency-injection`); `PropertyInfoLoader` (feature `property-info`). `TranslatorTrait` (parameters and plural forms) |
 | [`symfony-string`](crates/string/README.md) | `symfony/string` | Byte, code point and Unicode strings, LazyString, inflectors, AsciiSlugger |
 | [`icu-transliterator`](crates/icu-transliterator/README.md) | none (ext-intl) | `Transliterator::create()` and `transliterate()` on ICU4X with CLDR's transform rules |
@@ -441,6 +442,7 @@ percentage; later changes are authoritative in `parity/`):
 | symfony/linked-in-notifier | 21 | 21 | 0 | 0 |
 | symfony/lock | 386 | 330 | 16 | 40 |
 | symfony/loco-translation-provider | 42 | 42 | 0 | 0 |
+| symfony/lokalise-translation-provider | 25 | 25 | 0 | 0 |
 | symfony/lox24-notifier | 58 | 58 | 0 | 0 |
 | symfony/mail-pace-mailer | 15 | 15 | 0 | 0 |
 | symfony/mailchimp-mailer | 32 | 32 | 0 | 0 |
@@ -547,7 +549,7 @@ percentage; later changes are authoritative in `parity/`):
 | symfony/yunpian-notifier | 12 | 12 | 0 | 0 |
 | symfony/zendesk-notifier | 11 | 11 | 0 | 0 |
 | symfony/zulip-notifier | 18 | 18 | 0 | 0 |
-| **Total** | **27,262** | **26,203** | **796** | **263** |
+| **Total** | **27,287** | **26,228** | **796** | **263** |
 
 The packages that moved to their own php2rust repositories keep their test
 manifests there. Snapshot of those manifests, December 10, 2026 (each

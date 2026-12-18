@@ -149,6 +149,7 @@ members = [
     "crates/translation",
     "crates/loco-translation-provider",
     "crates/crowdin-translation-provider",
+    "crates/lokalise-translation-provider",
     "crates/translation-contracts",
     "crates/validator",
     "crates/form",
