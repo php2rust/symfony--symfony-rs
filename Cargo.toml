@@ -11,6 +11,7 @@ members = [
     "crates/remote-event",
     "crates/semaphore",
     "crates/tui",
+    "crates/phpunit-bridge",
     "crates/ldap",
     "crates/web-link",
     "crates/php-classes",
