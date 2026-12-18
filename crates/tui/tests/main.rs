@@ -4,10 +4,11 @@
 //! Upstream: none
 
 #![allow(
+    clippy::disallowed_types,
     clippy::expect_used,
     clippy::unwrap_used,
     non_snake_case,
-    reason = "test code: PHPUnit's test names, and a panic is a test failure"
+    reason = "test code: PHPUnit's test names, widgets in Rc as the library shares them, and a panic is a test failure"
 )]
 
 mod ansi;

@@ -539,55 +539,55 @@ Tests/Style/PaddingTest.php	PaddingTest::testFromInvalidArray	ported	crates/tui/
 Tests/Style/PaddingTest.php	PaddingTest::testNegativeValuesClampedToZero	ported	crates/tui/tests/style/padding_test.rs::testNegativeValuesClampedToZero
 Tests/Style/PaddingTest.php	PaddingTest::testXy	ported	crates/tui/tests/style/padding_test.rs::testXy
 Tests/Style/PaddingTest.php	PaddingTest::testXyDefaultY	ported	crates/tui/tests/style/padding_test.rs::testXyDefaultY
-Tests/Style/StyleSheetTest.php	StyleSheetTest::testBoolPropertyExplicitFalse	pending	
-Tests/Style/StyleSheetTest.php	StyleSheetTest::testBoolPropertyInheritance	pending	
-Tests/Style/StyleSheetTest.php	StyleSheetTest::testBreakpointAppliesAtOrAboveThreshold	pending	
-Tests/Style/StyleSheetTest.php	StyleSheetTest::testBreakpointDoesNotApplyWithoutColumns	pending	
-Tests/Style/StyleSheetTest.php	StyleSheetTest::testBreakpointDoesNotOverrideInstanceStyle	pending	
-Tests/Style/StyleSheetTest.php	StyleSheetTest::testBreakpointMergeWithOtherStylesheet	pending	
-Tests/Style/StyleSheetTest.php	StyleSheetTest::testBreakpointMergesWithBaseRules	pending	
-Tests/Style/StyleSheetTest.php	StyleSheetTest::testBreakpointWithFqcnSelector	pending	
+Tests/Style/StyleSheetTest.php	StyleSheetTest::testBoolPropertyExplicitFalse	ported	crates/tui/tests/style/style_sheet_test.rs::testBoolPropertyExplicitFalse
+Tests/Style/StyleSheetTest.php	StyleSheetTest::testBoolPropertyInheritance	ported	crates/tui/tests/style/style_sheet_test.rs::testBoolPropertyInheritance
+Tests/Style/StyleSheetTest.php	StyleSheetTest::testBreakpointAppliesAtOrAboveThreshold	ported	crates/tui/tests/style/style_sheet_test.rs::testBreakpointAppliesAtOrAboveThreshold
+Tests/Style/StyleSheetTest.php	StyleSheetTest::testBreakpointDoesNotApplyWithoutColumns	ported	crates/tui/tests/style/style_sheet_test.rs::testBreakpointDoesNotApplyWithoutColumns
+Tests/Style/StyleSheetTest.php	StyleSheetTest::testBreakpointDoesNotOverrideInstanceStyle	ported	crates/tui/tests/style/style_sheet_test.rs::testBreakpointDoesNotOverrideInstanceStyle
+Tests/Style/StyleSheetTest.php	StyleSheetTest::testBreakpointMergeWithOtherStylesheet	ported	crates/tui/tests/style/style_sheet_test.rs::testBreakpointMergeWithOtherStylesheet
+Tests/Style/StyleSheetTest.php	StyleSheetTest::testBreakpointMergesWithBaseRules	ported	crates/tui/tests/style/style_sheet_test.rs::testBreakpointMergesWithBaseRules
+Tests/Style/StyleSheetTest.php	StyleSheetTest::testBreakpointWithFqcnSelector	ported	crates/tui/tests/style/style_sheet_test.rs::testBreakpointWithFqcnSelector
 Tests/Style/StyleSheetTest.php	StyleSheetTest::testBreakpointWithStateSelector	pending	
-Tests/Style/StyleSheetTest.php	StyleSheetTest::testBreakpointWithUniversalSelector	pending	
-Tests/Style/StyleSheetTest.php	StyleSheetTest::testFontFromClassSelector	pending	
-Tests/Style/StyleSheetTest.php	StyleSheetTest::testGetRulesReturnsAllRulesAfterMerge	pending	
-Tests/Style/StyleSheetTest.php	StyleSheetTest::testHiddenMergesCorrectly	pending	
-Tests/Style/StyleSheetTest.php	StyleSheetTest::testHiddenNullDoesNotOverride	pending	
-Tests/Style/StyleSheetTest.php	StyleSheetTest::testInstanceStyleExplicitZeroOverridesStylesheet	pending	
-Tests/Style/StyleSheetTest.php	StyleSheetTest::testInstanceStyleFontOverridesStylesheet	pending	
-Tests/Style/StyleSheetTest.php	StyleSheetTest::testInstanceStyleOverridesStylesheet	pending	
-Tests/Style/StyleSheetTest.php	StyleSheetTest::testMergeBorderExplicitZero	pending	
-Tests/Style/StyleSheetTest.php	StyleSheetTest::testMergeBorderInheritance	pending	
-Tests/Style/StyleSheetTest.php	StyleSheetTest::testMergeColorInheritance	pending	
-Tests/Style/StyleSheetTest.php	StyleSheetTest::testMergeDoesNotAffectSourceSheet	pending	
-Tests/Style/StyleSheetTest.php	StyleSheetTest::testMergeFontInheritance	pending	
-Tests/Style/StyleSheetTest.php	StyleSheetTest::testMergeFontOverride	pending	
-Tests/Style/StyleSheetTest.php	StyleSheetTest::testMergeMultipleClasses	pending	
-Tests/Style/StyleSheetTest.php	StyleSheetTest::testMergeMultipleSheets	pending	
-Tests/Style/StyleSheetTest.php	StyleSheetTest::testMergePaddingExplicitZero	pending	
-Tests/Style/StyleSheetTest.php	StyleSheetTest::testMergePaddingInheritance	pending	
-Tests/Style/StyleSheetTest.php	StyleSheetTest::testMergePreservesNonOverlappingSelectors	pending	
-Tests/Style/StyleSheetTest.php	StyleSheetTest::testMergeSheetsNewRulesAdded	pending	
-Tests/Style/StyleSheetTest.php	StyleSheetTest::testMergeSheetsRulesOverride	pending	
+Tests/Style/StyleSheetTest.php	StyleSheetTest::testBreakpointWithUniversalSelector	ported	crates/tui/tests/style/style_sheet_test.rs::testBreakpointWithUniversalSelector
+Tests/Style/StyleSheetTest.php	StyleSheetTest::testFontFromClassSelector	ported	crates/tui/tests/style/style_sheet_test.rs::testFontFromClassSelector
+Tests/Style/StyleSheetTest.php	StyleSheetTest::testGetRulesReturnsAllRulesAfterMerge	ported	crates/tui/tests/style/style_sheet_test.rs::testGetRulesReturnsAllRulesAfterMerge
+Tests/Style/StyleSheetTest.php	StyleSheetTest::testHiddenMergesCorrectly	ported	crates/tui/tests/style/style_sheet_test.rs::testHiddenMergesCorrectly
+Tests/Style/StyleSheetTest.php	StyleSheetTest::testHiddenNullDoesNotOverride	ported	crates/tui/tests/style/style_sheet_test.rs::testHiddenNullDoesNotOverride
+Tests/Style/StyleSheetTest.php	StyleSheetTest::testInstanceStyleExplicitZeroOverridesStylesheet	ported	crates/tui/tests/style/style_sheet_test.rs::testInstanceStyleExplicitZeroOverridesStylesheet
+Tests/Style/StyleSheetTest.php	StyleSheetTest::testInstanceStyleFontOverridesStylesheet	ported	crates/tui/tests/style/style_sheet_test.rs::testInstanceStyleFontOverridesStylesheet
+Tests/Style/StyleSheetTest.php	StyleSheetTest::testInstanceStyleOverridesStylesheet	ported	crates/tui/tests/style/style_sheet_test.rs::testInstanceStyleOverridesStylesheet
+Tests/Style/StyleSheetTest.php	StyleSheetTest::testMergeBorderExplicitZero	ported	crates/tui/tests/style/style_sheet_test.rs::testMergeBorderExplicitZero
+Tests/Style/StyleSheetTest.php	StyleSheetTest::testMergeBorderInheritance	ported	crates/tui/tests/style/style_sheet_test.rs::testMergeBorderInheritance
+Tests/Style/StyleSheetTest.php	StyleSheetTest::testMergeColorInheritance	ported	crates/tui/tests/style/style_sheet_test.rs::testMergeColorInheritance
+Tests/Style/StyleSheetTest.php	StyleSheetTest::testMergeDoesNotAffectSourceSheet	ported	crates/tui/tests/style/style_sheet_test.rs::testMergeDoesNotAffectSourceSheet
+Tests/Style/StyleSheetTest.php	StyleSheetTest::testMergeFontInheritance	ported	crates/tui/tests/style/style_sheet_test.rs::testMergeFontInheritance
+Tests/Style/StyleSheetTest.php	StyleSheetTest::testMergeFontOverride	ported	crates/tui/tests/style/style_sheet_test.rs::testMergeFontOverride
+Tests/Style/StyleSheetTest.php	StyleSheetTest::testMergeMultipleClasses	ported	crates/tui/tests/style/style_sheet_test.rs::testMergeMultipleClasses
+Tests/Style/StyleSheetTest.php	StyleSheetTest::testMergeMultipleSheets	ported	crates/tui/tests/style/style_sheet_test.rs::testMergeMultipleSheets
+Tests/Style/StyleSheetTest.php	StyleSheetTest::testMergePaddingExplicitZero	ported	crates/tui/tests/style/style_sheet_test.rs::testMergePaddingExplicitZero
+Tests/Style/StyleSheetTest.php	StyleSheetTest::testMergePaddingInheritance	ported	crates/tui/tests/style/style_sheet_test.rs::testMergePaddingInheritance
+Tests/Style/StyleSheetTest.php	StyleSheetTest::testMergePreservesNonOverlappingSelectors	ported	crates/tui/tests/style/style_sheet_test.rs::testMergePreservesNonOverlappingSelectors
+Tests/Style/StyleSheetTest.php	StyleSheetTest::testMergeSheetsNewRulesAdded	ported	crates/tui/tests/style/style_sheet_test.rs::testMergeSheetsNewRulesAdded
+Tests/Style/StyleSheetTest.php	StyleSheetTest::testMergeSheetsRulesOverride	ported	crates/tui/tests/style/style_sheet_test.rs::testMergeSheetsRulesOverride
 Tests/Style/StyleSheetTest.php	StyleSheetTest::testMergeStateSelectors	pending	
-Tests/Style/StyleSheetTest.php	StyleSheetTest::testMergeWithInstanceStyle	pending	
-Tests/Style/StyleSheetTest.php	StyleSheetTest::testMultipleBreakpointsAscendingOrder	pending	
+Tests/Style/StyleSheetTest.php	StyleSheetTest::testMergeWithInstanceStyle	ported	crates/tui/tests/style/style_sheet_test.rs::testMergeWithInstanceStyle
+Tests/Style/StyleSheetTest.php	StyleSheetTest::testMultipleBreakpointsAscendingOrder	ported	crates/tui/tests/style/style_sheet_test.rs::testMultipleBreakpointsAscendingOrder
 Tests/Style/StyleSheetTest.php	StyleSheetTest::testResolveElementByCssClass	pending	
-Tests/Style/StyleSheetTest.php	StyleSheetTest::testResolveElementByFqcn	pending	
+Tests/Style/StyleSheetTest.php	StyleSheetTest::testResolveElementByFqcn	ported	crates/tui/tests/style/style_sheet_test.rs::testResolveElementByFqcn
 Tests/Style/StyleSheetTest.php	StyleSheetTest::testResolveElementCascadeOrder	pending	
 Tests/Style/StyleSheetTest.php	StyleSheetTest::testResolveElementClassWithStateFlag	pending	
-Tests/Style/StyleSheetTest.php	StyleSheetTest::testResolveElementDoesNotAffectWidgetResolve	pending	
+Tests/Style/StyleSheetTest.php	StyleSheetTest::testResolveElementDoesNotAffectWidgetResolve	ported	crates/tui/tests/style/style_sheet_test.rs::testResolveElementDoesNotAffectWidgetResolve
 Tests/Style/StyleSheetTest.php	StyleSheetTest::testResolveElementFqcnAndClassMerge	pending	
-Tests/Style/StyleSheetTest.php	StyleSheetTest::testResolveElementReturnsEmptyForNoRules	pending	
+Tests/Style/StyleSheetTest.php	StyleSheetTest::testResolveElementReturnsEmptyForNoRules	ported	crates/tui/tests/style/style_sheet_test.rs::testResolveElementReturnsEmptyForNoRules
 Tests/Style/StyleSheetTest.php	StyleSheetTest::testResolveElementWithStateFlag	pending	
-Tests/Style/StyleSheetTest.php	StyleSheetTest::testResolveWithClassSelector	pending	
-Tests/Style/StyleSheetTest.php	StyleSheetTest::testResolveWithFqcnSelector	pending	
-Tests/Style/StyleSheetTest.php	StyleSheetTest::testResolveWithNoRules	pending	
-Tests/Style/StyleSheetTest.php	StyleSheetTest::testResolveWithUniversalSelector	pending	
-Tests/Style/StyleSheetTest.php	StyleSheetTest::testRootPseudoClassDoesNotMatchChildWidget	pending	
-Tests/Style/StyleSheetTest.php	StyleSheetTest::testRootPseudoClassMatchesRootWidget	pending	
-Tests/Style/StyleSheetTest.php	StyleSheetTest::testSubclassOverriddenMergeStylesIsCalledByResolve	pending	
-Tests/Style/StyleSheetTest.php	StyleSheetTest::testSubclassOverriddenMergeStylesIsCalledByResolveElement	pending	
+Tests/Style/StyleSheetTest.php	StyleSheetTest::testResolveWithClassSelector	ported	crates/tui/tests/style/style_sheet_test.rs::testResolveWithClassSelector
+Tests/Style/StyleSheetTest.php	StyleSheetTest::testResolveWithFqcnSelector	ported	crates/tui/tests/style/style_sheet_test.rs::testResolveWithFqcnSelector
+Tests/Style/StyleSheetTest.php	StyleSheetTest::testResolveWithNoRules	ported	crates/tui/tests/style/style_sheet_test.rs::testResolveWithNoRules
+Tests/Style/StyleSheetTest.php	StyleSheetTest::testResolveWithUniversalSelector	ported	crates/tui/tests/style/style_sheet_test.rs::testResolveWithUniversalSelector
+Tests/Style/StyleSheetTest.php	StyleSheetTest::testRootPseudoClassDoesNotMatchChildWidget	ported	crates/tui/tests/style/style_sheet_test.rs::testRootPseudoClassDoesNotMatchChildWidget
+Tests/Style/StyleSheetTest.php	StyleSheetTest::testRootPseudoClassMatchesRootWidget	ported	crates/tui/tests/style/style_sheet_test.rs::testRootPseudoClassMatchesRootWidget
+Tests/Style/StyleSheetTest.php	StyleSheetTest::testSubclassOverriddenMergeStylesIsCalledByResolve	ported	crates/tui/tests/style/style_sheet_test.rs::testSubclassOverriddenMergeStylesIsCalledByResolve
+Tests/Style/StyleSheetTest.php	StyleSheetTest::testSubclassOverriddenMergeStylesIsCalledByResolveElement	ported	crates/tui/tests/style/style_sheet_test.rs::testSubclassOverriddenMergeStylesIsCalledByResolveElement
 Tests/Style/StyleTest.php	StyleTest::testApplyEmitsExpectedAnsiCode	ported	crates/tui/tests/style/style_test.rs::testApplyEmitsExpectedAnsiCode
 Tests/Style/StyleTest.php	StyleTest::testApplyRestoresItsAttributesAfterTheTextResetsThem	ported	crates/tui/tests/style/style_test.rs::testApplyRestoresItsAttributesAfterTheTextResetsThem
 Tests/Style/StyleTest.php	StyleTest::testApplyWithBoldNullDoesNotEmitBoldCodes	ported	crates/tui/tests/style/style_test.rs::testApplyWithBoldNullDoesNotEmitBoldCodes
