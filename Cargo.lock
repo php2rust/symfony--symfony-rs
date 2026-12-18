@@ -3495,7 +3495,7 @@ dependencies = [
 [[package]]
 name = "nyholm-psr7"
 version = "0.1.0"
-source = "git+https://github.com/php2rust/nyholm--psr7-rs?rev=17b10a6730df8bdcde9a802909a52f548bdd585d#17b10a6730df8bdcde9a802909a52f548bdd585d"
+source = "git+https://github.com/php2rust/nyholm--psr7-rs?rev=294df135fa3745c8df65304233fd4368ab116f30#294df135fa3745c8df65304233fd4368ab116f30"
 dependencies = [
  "php2rust-value",
  "psr-http-factory",

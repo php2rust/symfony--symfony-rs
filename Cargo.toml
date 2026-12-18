@@ -222,7 +222,7 @@ php-http-promise = { git = "https://github.com/php2rust/php-http--promise-rs", r
 # nyholm/psr7, psr/http-factory and psr/http-client (php2rust/nyholm--psr7-rs,
 # php-fig--http-factory-rs, php-fig--http-client-rs), for symfony/http-client's
 # Psr18Client.
-nyholm-psr7 = { git = "https://github.com/php2rust/nyholm--psr7-rs", rev = "17b10a6730df8bdcde9a802909a52f548bdd585d" }
+nyholm-psr7 = { git = "https://github.com/php2rust/nyholm--psr7-rs", rev = "294df135fa3745c8df65304233fd4368ab116f30" }
 psr-http-client = { git = "https://github.com/php2rust/php-fig--http-client-rs", rev = "a148c5f465a4502189ad100e65c503bb9a1c4de9" }
 psr-http-factory = { git = "https://github.com/php2rust/php-fig--http-factory-rs", rev = "f0b120c47a994442007602e49f17e260afd7c5be" }
 # psr/simple-cache (php2rust/php-fig--simple-cache-rs), for symfony/cache's
