@@ -129,7 +129,7 @@ Input/InputAwareInterface.php	InputAwareInterface	5	pending
 Input/InputDefinition.php	InputDefinition	230	ported	crates/console/src/input/input_definition.rs
 Input/InputInterface.php	InputInterface	22	ported	crates/console/src/input/input.rs
 Input/InputOption.php	InputOption	146	ported	crates/console/src/input/input_option.rs
-Input/RawInputInterface.php	RawInputInterface	7	pending	
+Input/RawInputInterface.php	RawInputInterface	7	ported	crates/console/src/input/input.rs
 Input/StreamableInputInterface.php	StreamableInputInterface	6	ported	crates/console/src/input/input.rs
 Input/StringInput.php	StringInput	45	ported	crates/console/src/input/string_input.rs
 Interaction/Interaction.php	Interaction	29	ported	crates/console/src/interaction/interaction.rs

@@ -141,12 +141,12 @@ Resources/config/web_link.php	-	17	ported	crates/framework-bundle/src/resources/
 Resources/config/webhook.php	-	59	ported	crates/framework-bundle/src/resources/config/webhook.rs
 Resources/config/workflow.php	-	33	ported	crates/framework-bundle/src/resources/config/workflow.rs
 Resources/config/workflow_debug.php	-	16	ported	crates/framework-bundle/src/resources/config/workflow_debug.rs
-Routing/Attribute/AsRoutingConditionService.php	AsRoutingConditionService	12	pending	
+Routing/Attribute/AsRoutingConditionService.php	AsRoutingConditionService	12	ported	crates/framework-bundle/src/routing/as_routing_condition_service.rs
 Routing/AttributeRouteControllerLoader.php	AttributeRouteControllerLoader	22	ported	crates/framework-bundle/src/routing/attribute_route_controller_loader.rs crates/framework-bundle/src/routing/mod.rs
 Routing/DelegatingLoader.php	DelegatingLoader	44	ported	crates/framework-bundle/src/routing/delegating_loader.rs crates/framework-bundle/src/routing/mod.rs
 Routing/RedirectableCompiledUrlMatcher.php	RedirectableCompiledUrlMatcher	19	ported	crates/framework-bundle/src/routing/mod.rs crates/framework-bundle/src/routing/redirectable_compiled_url_matcher.rs fixtures/converter-app/src/runtime/framework_bundle.rs
 Routing/RequestContextResetter.php	RequestContextResetter	25	ported	crates/framework-bundle/src/routing/request_context_resetter.rs
-Routing/RouteLoaderInterface.php	RouteLoaderInterface	4	pending	
+Routing/RouteLoaderInterface.php	RouteLoaderInterface	4	ported	crates/framework-bundle/src/routing/route_loader_interface.rs
 Routing/Router.php	Router	139	ported	crates/framework-bundle/src/routing/mod.rs crates/framework-bundle/src/routing/router.rs
 Secrets/AbstractVault.php	AbstractVault	36	ported	crates/framework-bundle/src/secrets/mod.rs
 Secrets/DotenvVault.php	DotenvVault	68	ported	crates/framework-bundle/src/secrets/dotenv_vault.rs

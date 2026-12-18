@@ -5,10 +5,12 @@
 //!
 //! Upstream: symfony/framework-bundle Routing/AttributeRouteControllerLoader.php Routing/Router.php Routing/DelegatingLoader.php Routing/RedirectableCompiledUrlMatcher.php
 
+pub mod as_routing_condition_service;
 pub mod attribute_route_controller_loader;
 pub mod delegating_loader;
 pub mod redirectable_compiled_url_matcher;
 pub mod request_context_resetter;
+pub mod route_loader_interface;
 pub mod router;
 pub mod router_object;
 pub mod run_time;

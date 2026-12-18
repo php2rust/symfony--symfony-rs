@@ -18,6 +18,7 @@ use symfony_dependency_injection::container_builder::{
     AttributeConfigurator, AttributeConfiguratorReflector,
 };
 use symfony_dependency_injection::{ContainerBuilder, Definition, Error, Result};
+use symfony_http_kernel::attribute::as_targeted_value_resolver::AsTargetedValueResolver;
 
 use super::Ctx;
 use super::php::{Classes, get, isset};
@@ -363,7 +364,7 @@ pub(super) fn register(ctx: &Ctx) -> Result<()> {
     );
     let registry = classes.clone();
     c.register_attribute_for_autoconfiguration(
-        "Symfony\\Component\\HttpKernel\\Attribute\\AsTargetedValueResolver",
+        AsTargetedValueResolver::CLASS,
         configurator(move |definition, attribute, _| {
             definition.add_tag(
                 "controller.targeted_value_resolver",

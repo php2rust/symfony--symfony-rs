@@ -9,7 +9,11 @@
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
-//! Upstream: symfony/console Input/Input.php Input/ArrayInput.php Input/ArgvInput.php Input/InputInterface.php Input/StreamableInputInterface.php
+//! `RawInputInterface` (`getRawArguments()`, `getRawOptions()`,
+//! `unparse()`) is the inherent methods of the one [`Input`] type, which
+//! every PHP input class here implements.
+//!
+//! Upstream: symfony/console Input/Input.php Input/ArrayInput.php Input/ArgvInput.php Input/InputInterface.php Input/StreamableInputInterface.php Input/RawInputInterface.php
 
 use std::collections::VecDeque;
 use std::sync::atomic::{AtomicBool, Ordering};

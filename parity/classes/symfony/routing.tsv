@@ -21,7 +21,7 @@ Generator/CompiledUrlGenerator.php	CompiledUrlGenerator	47	ported	crates/routing
 Generator/ConfigurableRequirementsInterface.php	ConfigurableRequirementsInterface	6	ported	crates/routing/src/url_generator.rs
 Generator/Dumper/CompiledUrlGeneratorDumper.php	CompiledUrlGeneratorDumper	87	ported	crates/routing/src/compiled_url_generator_dumper.rs
 Generator/Dumper/GeneratorDumper.php	GeneratorDumper	13	ported	crates/routing/src/compiled_url_generator_dumper.rs
-Generator/Dumper/GeneratorDumperInterface.php	GeneratorDumperInterface	7	pending	
+Generator/Dumper/GeneratorDumperInterface.php	GeneratorDumperInterface	7	ported	crates/routing/src/compiled_url_generator_dumper.rs
 Generator/UrlGenerator.php	UrlGenerator	243	ported	crates/routing/src/generator.rs crates/routing/src/lib.rs crates/routing/src/url_generator.rs
 Generator/UrlGeneratorInterface.php	UrlGeneratorInterface	13	ported	crates/routing/src/url_generator.rs
 Loader/AttributeClassLoader.php	AttributeClassLoader	262	ported	crates/routing/src/loader/attribute_class_loader.rs

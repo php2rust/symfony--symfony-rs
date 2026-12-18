@@ -783,6 +783,7 @@ crates/console/src/input/input.rs	symfony/console	Input/ArrayInput.php	630e74196
 crates/console/src/input/input.rs	symfony/console	Input/ArgvInput.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
 crates/console/src/input/input.rs	symfony/console	Input/InputInterface.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
 crates/console/src/input/input.rs	symfony/console	Input/StreamableInputInterface.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
+crates/console/src/input/input.rs	symfony/console	Input/RawInputInterface.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
 crates/console/src/input/input_argument.rs	symfony/console	Input/InputArgument.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
 crates/console/src/input/input_definition.rs	symfony/console	Input/InputDefinition.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
 crates/console/src/input/input_option.rs	symfony/console	Input/InputOption.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
@@ -2467,6 +2468,7 @@ crates/framework-bundle/src/resources/config/web_link.rs	symfony/framework-bundl
 crates/framework-bundle/src/resources/config/webhook.rs	symfony/framework-bundle	Resources/config/webhook.php	2332352f43f6689c3b1289ca0bb324c006f906c3
 crates/framework-bundle/src/resources/config/workflow.rs	symfony/framework-bundle	Resources/config/workflow.php	2332352f43f6689c3b1289ca0bb324c006f906c3
 crates/framework-bundle/src/resources/config/workflow_debug.rs	symfony/framework-bundle	Resources/config/workflow_debug.php	2332352f43f6689c3b1289ca0bb324c006f906c3
+crates/framework-bundle/src/routing/as_routing_condition_service.rs	symfony/framework-bundle	Routing/Attribute/AsRoutingConditionService.php	2332352f43f6689c3b1289ca0bb324c006f906c3
 crates/framework-bundle/src/routing/attribute_route_controller_loader.rs	symfony/framework-bundle	Routing/AttributeRouteControllerLoader.php	2332352f43f6689c3b1289ca0bb324c006f906c3
 crates/framework-bundle/src/routing/delegating_loader.rs	symfony/framework-bundle	Routing/DelegatingLoader.php	2332352f43f6689c3b1289ca0bb324c006f906c3
 crates/framework-bundle/src/routing/mod.rs	symfony/framework-bundle	Routing/AttributeRouteControllerLoader.php	2332352f43f6689c3b1289ca0bb324c006f906c3
@@ -2475,6 +2477,7 @@ crates/framework-bundle/src/routing/mod.rs	symfony/framework-bundle	Routing/Dele
 crates/framework-bundle/src/routing/mod.rs	symfony/framework-bundle	Routing/RedirectableCompiledUrlMatcher.php	2332352f43f6689c3b1289ca0bb324c006f906c3
 crates/framework-bundle/src/routing/redirectable_compiled_url_matcher.rs	symfony/framework-bundle	Routing/RedirectableCompiledUrlMatcher.php	2332352f43f6689c3b1289ca0bb324c006f906c3
 crates/framework-bundle/src/routing/request_context_resetter.rs	symfony/framework-bundle	Routing/RequestContextResetter.php	2332352f43f6689c3b1289ca0bb324c006f906c3
+crates/framework-bundle/src/routing/route_loader_interface.rs	symfony/framework-bundle	Routing/RouteLoaderInterface.php	2332352f43f6689c3b1289ca0bb324c006f906c3
 crates/framework-bundle/src/routing/router.rs	symfony/framework-bundle	Routing/Router.php	2332352f43f6689c3b1289ca0bb324c006f906c3
 crates/framework-bundle/src/secrets/dotenv_vault.rs	symfony/framework-bundle	Secrets/DotenvVault.php	2332352f43f6689c3b1289ca0bb324c006f906c3
 crates/framework-bundle/src/secrets/mod.rs	symfony/framework-bundle	Secrets/AbstractVault.php	2332352f43f6689c3b1289ca0bb324c006f906c3
@@ -3042,6 +3045,7 @@ crates/http-kernel/src/argument_resolver.rs	symfony/http-kernel	Controller/Value
 crates/http-kernel/src/argument_resolver.rs	symfony/http-kernel	Attribute/ValueResolver.php	460658504e26a2794aa614b4fbe6cf9bac2076fe
 crates/http-kernel/src/attribute.rs	symfony/http-kernel	Attribute/WithHttpStatus.php	460658504e26a2794aa614b4fbe6cf9bac2076fe
 crates/http-kernel/src/attribute.rs	symfony/http-kernel	Attribute/WithLogLevel.php	460658504e26a2794aa614b4fbe6cf9bac2076fe
+crates/http-kernel/src/attribute/as_targeted_value_resolver.rs	symfony/http-kernel	Attribute/AsTargetedValueResolver.php	460658504e26a2794aa614b4fbe6cf9bac2076fe
 crates/http-kernel/src/backed_enum_value_resolver.rs	symfony/http-kernel	Controller/ArgumentResolver/BackedEnumValueResolver.php	460658504e26a2794aa614b4fbe6cf9bac2076fe
 crates/http-kernel/src/bundle/abstract_bundle.rs	symfony/http-kernel	Bundle/AbstractBundle.php	460658504e26a2794aa614b4fbe6cf9bac2076fe
 crates/http-kernel/src/bundle/bundle.rs	symfony/http-kernel	Bundle/Bundle.php	460658504e26a2794aa614b4fbe6cf9bac2076fe
@@ -3139,6 +3143,7 @@ crates/http-kernel/src/exception.rs	symfony/http-kernel	Exception/ControllerDoes
 crates/http-kernel/src/exception.rs	symfony/http-kernel	Exception/NearMissValueResolverException.php	460658504e26a2794aa614b4fbe6cf9bac2076fe
 crates/http-kernel/src/exception.rs	symfony/http-kernel	Exception/ResolverNotFoundException.php	460658504e26a2794aa614b4fbe6cf9bac2076fe
 crates/http-kernel/src/exception.rs	symfony/http-kernel	Exception/UnexpectedSessionUsageException.php	460658504e26a2794aa614b4fbe6cf9bac2076fe
+crates/http-kernel/src/exception.rs	symfony/http-kernel	Exception/InvalidMetadataException.php	460658504e26a2794aa614b4fbe6cf9bac2076fe
 crates/http-kernel/src/fragment/abstract_surrogate_fragment_renderer.rs	symfony/http-kernel	Fragment/AbstractSurrogateFragmentRenderer.php	460658504e26a2794aa614b4fbe6cf9bac2076fe
 crates/http-kernel/src/fragment/abstract_surrogate_fragment_renderer.rs	symfony/http-kernel	Fragment/EsiFragmentRenderer.php	460658504e26a2794aa614b4fbe6cf9bac2076fe
 crates/http-kernel/src/fragment/abstract_surrogate_fragment_renderer.rs	symfony/http-kernel	Fragment/SsiFragmentRenderer.php	460658504e26a2794aa614b4fbe6cf9bac2076fe
@@ -4881,6 +4886,7 @@ crates/routing/src/compiled_route.rs	symfony/routing	CompiledRoute.php	f3fefc6ca
 crates/routing/src/compiled_url_generator.rs	symfony/routing	Generator/CompiledUrlGenerator.php	f3fefc6cad3748d538be970ca81b71f06d7aa8b3
 crates/routing/src/compiled_url_generator_dumper.rs	symfony/routing	Generator/Dumper/CompiledUrlGeneratorDumper.php	f3fefc6cad3748d538be970ca81b71f06d7aa8b3
 crates/routing/src/compiled_url_generator_dumper.rs	symfony/routing	Generator/Dumper/GeneratorDumper.php	f3fefc6cad3748d538be970ca81b71f06d7aa8b3
+crates/routing/src/compiled_url_generator_dumper.rs	symfony/routing	Generator/Dumper/GeneratorDumperInterface.php	f3fefc6cad3748d538be970ca81b71f06d7aa8b3
 crates/routing/src/compiled_url_matcher.rs	symfony/routing	Matcher/CompiledUrlMatcher.php	f3fefc6cad3748d538be970ca81b71f06d7aa8b3
 crates/routing/src/compiled_url_matcher.rs	symfony/routing	Matcher/Dumper/CompiledUrlMatcherTrait.php	f3fefc6cad3748d538be970ca81b71f06d7aa8b3
 crates/routing/src/compiled_url_matcher_dumper.rs	symfony/routing	Matcher/Dumper/CompiledUrlMatcherDumper.php	f3fefc6cad3748d538be970ca81b71f06d7aa8b3
@@ -6903,6 +6909,7 @@ crates/validator/src/validator/mod.rs	symfony/validator	Validator/ValidatorInter
 crates/validator/src/validator/mod.rs	symfony/validator	Validator/ContextualValidatorInterface.php	020b0f92a34367a36ffad5956501f971545a3b9b
 crates/validator/src/validator/mod.rs	symfony/validator	Validator/LazyProperty.php	020b0f92a34367a36ffad5956501f971545a3b9b
 crates/validator/src/validator/recursive_contextual_validator.rs	symfony/validator	Validator/RecursiveContextualValidator.php	020b0f92a34367a36ffad5956501f971545a3b9b
+crates/validator/src/validator/recursive_contextual_validator.rs	symfony/validator	GroupProviderInterface.php	020b0f92a34367a36ffad5956501f971545a3b9b
 crates/validator/src/validator/recursive_validator.rs	symfony/validator	Validator/RecursiveValidator.php	020b0f92a34367a36ffad5956501f971545a3b9b
 crates/validator/src/validator/traceable_validator.rs	symfony/validator	Validator/TraceableValidator.php	020b0f92a34367a36ffad5956501f971545a3b9b
 crates/validator/src/validator_builder.rs	symfony/validator	ValidatorBuilder.php	020b0f92a34367a36ffad5956501f971545a3b9b

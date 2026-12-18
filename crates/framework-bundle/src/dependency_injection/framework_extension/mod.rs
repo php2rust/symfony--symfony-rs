@@ -834,10 +834,8 @@ impl FrameworkExtension {
         }
 
         ctx.c()
-            .register_for_autoconfiguration(
-                "Symfony\\Bundle\\FrameworkBundle\\Routing\\RouteLoaderInterface",
-            )
-            .add_tag("routing.route_loader", PhpArray::new());
+            .register_for_autoconfiguration(crate::routing::route_loader_interface::CLASS)
+            .add_tag(crate::routing::route_loader_interface::TAG, PhpArray::new());
 
         Ok(())
     }

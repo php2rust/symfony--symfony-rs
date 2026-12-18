@@ -192,7 +192,7 @@ Exception/UnexpectedValueException.php	UnexpectedValueException	14	ported	crates
 Exception/UnsupportedMetadataException.php	UnsupportedMetadataException	4	ported	crates/validator/src/exception.rs
 Exception/ValidationFailedException.php	ValidationFailedException	19	ported	crates/validator/src/exception.rs
 Exception/ValidatorException.php	ValidatorException	4	ported	crates/validator/src/exception.rs
-GroupProviderInterface.php	GroupProviderInterface	6	pending	
+GroupProviderInterface.php	GroupProviderInterface	6	ported	crates/validator/src/validator/recursive_contextual_validator.rs
 GroupSequenceProviderInterface.php	GroupSequenceProviderInterface	6	ported	crates/validator/src/constraints/group_sequence_provider.rs
 Mapping/AutoMappingStrategy.php	AutoMappingStrategy	10	ported	crates/validator/src/mapping/generic_metadata.rs
 Mapping/CascadingStrategy.php	CascadingStrategy	9	ported	crates/validator/src/mapping/mod.rs

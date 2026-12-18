@@ -7,6 +7,8 @@
 //!
 //! Upstream: symfony/http-kernel Attribute/WithHttpStatus.php Attribute/WithLogLevel.php
 
+pub mod as_targeted_value_resolver;
+
 use php_value::PhpArray;
 use psr_log::LogLevel;
 
