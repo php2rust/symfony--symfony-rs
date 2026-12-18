@@ -102,6 +102,17 @@ impl Tui {
         Self::with(terminal, TuiOptions::default())
     }
 
+    /// `new Tui()`: the TUI on the real terminal, upstream's default
+    /// `$terminal`.
+    #[cfg(unix)]
+    #[must_use]
+    pub fn on_terminal(options: TuiOptions) -> Rc<Self> {
+        Self::with(
+            Rc::new(RefCell::new(crate::terminal::Terminal::new())),
+            options,
+        )
+    }
+
     /// `new Tui($styleSheet, $terminal, $keybindings, $fontRegistry,
     /// $renderer, $eventDispatcher)`.
     #[must_use]
@@ -564,7 +575,7 @@ impl Tui {
         // hides, and a full repaint each time would replay all the content.
         // Multiplexers inherit TERMUX_VERSION but move rows their own way on
         // shrink (tmux deletes the rows below the cursor): they are excluded.
-        let env = |name: &str| std::env::var_os(name).is_some();
+        let env = |name: &str| crate::terminal::env::getenv(name).is_some();
         if height_only && env("TERMUX_VERSION") && !env("TMUX") && !env("STY") && !env("ZELLIJ") {
             self.screen_writer
                 .borrow_mut()
