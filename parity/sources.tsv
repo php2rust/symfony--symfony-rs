@@ -2449,6 +2449,8 @@ crates/framework-bundle/src/resources/config/property_info.rs	symfony/framework-
 crates/framework-bundle/src/resources/config/rate_limiter.rs	symfony/framework-bundle	Resources/config/rate_limiter.php	2332352f43f6689c3b1289ca0bb324c006f906c3
 crates/framework-bundle/src/resources/config/remote_event.rs	symfony/framework-bundle	Resources/config/remote_event.php	2332352f43f6689c3b1289ca0bb324c006f906c3
 crates/framework-bundle/src/resources/config/request.rs	symfony/framework-bundle	Resources/config/request.php	2332352f43f6689c3b1289ca0bb324c006f906c3
+crates/framework-bundle/src/resources/config/routes/errors.rs	symfony/framework-bundle	Resources/config/routing/errors.php	2332352f43f6689c3b1289ca0bb324c006f906c3
+crates/framework-bundle/src/resources/config/routes/webhook.rs	symfony/framework-bundle	Resources/config/routing/webhook.php	2332352f43f6689c3b1289ca0bb324c006f906c3
 crates/framework-bundle/src/resources/config/routing.rs	symfony/framework-bundle	Resources/config/routing.php	2332352f43f6689c3b1289ca0bb324c006f906c3
 crates/framework-bundle/src/resources/config/scheduler.rs	symfony/framework-bundle	Resources/config/scheduler.php	2332352f43f6689c3b1289ca0bb324c006f906c3
 crates/framework-bundle/src/resources/config/secrets.rs	symfony/framework-bundle	Resources/config/secrets.php	2332352f43f6689c3b1289ca0bb324c006f906c3

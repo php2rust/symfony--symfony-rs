@@ -70,6 +70,7 @@ constraint validators' files on disk.
 |---|---|---|
 | The 63 service files other than `validator.php`: each loaded into an empty container leaves upstream's definitions (class, parent, flags, deprecation, factory, configurator, arguments, method calls, properties, tags, decoration, changes), aliases and parameters, in upstream's order | `Resources/config/*.php` | 63 recorded containers |
 | `validator.php`, with the constraint validators its `load()` registers (abstract, excluded, tagged; `.abstract.` ids for abstract classes) | `Resources/config/validator.php` | the extension's recorded containers with validation enabled (below) |
+| The routing files `errors.php` (`_preview_error`) and `webhook.php` (`_webhook_controller`), embedded under `vendor://symfony/framework-bundle/Resources/config/routing` with their ports registered for every routing `PhpFileLoader` (`resources::config::routes`), so an application can import them | `Resources/config/routing/*.php` | routing_files_test: the loaded routes serialize as PHP's (`scripts/record.sh framework-bundle-routing-files`) |
 
 The recorded containers come from PHP (`scripts/record.sh
 framework-bundle-services`, `tests/data/services.json`).

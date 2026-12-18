@@ -117,8 +117,8 @@ Resources/config/rate_limiter.php	-	20	ported	crates/framework-bundle/src/resour
 Resources/config/remote_event.php	-	11	ported	crates/framework-bundle/src/resources/config/remote_event.rs
 Resources/config/request.php	-	9	ported	crates/framework-bundle/src/resources/config/request.rs
 Resources/config/routing.php	-	183	ported	crates/framework-bundle/src/resources/config/routing.rs
-Resources/config/routing/errors.php	-	8	pending	
-Resources/config/routing/webhook.php	-	7	pending	
+Resources/config/routing/errors.php	-	8	ported	crates/framework-bundle/src/resources/config/routes/errors.rs
+Resources/config/routing/webhook.php	-	7	ported	crates/framework-bundle/src/resources/config/routes/webhook.rs
 Resources/config/scheduler.php	-	29	ported	crates/framework-bundle/src/resources/config/scheduler.rs
 Resources/config/secrets.php	-	22	ported	crates/framework-bundle/src/resources/config/secrets.rs
 Resources/config/security_csrf.php	-	48	ported	crates/framework-bundle/src/resources/config/security_csrf.rs

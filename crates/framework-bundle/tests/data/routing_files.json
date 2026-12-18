@@ -1,0 +1,14 @@
+{
+    "errors.php": [
+        [
+            "_preview_error",
+            "TzozMToiU3ltZm9ueVxDb21wb25lbnRcUm91dGluZ1xSb3V0ZSI6OTp7czo0OiJwYXRoIjtzOjE3OiIve2NvZGV9LntfZm9ybWF0fSI7czo0OiJob3N0IjtzOjA6IiI7czo4OiJkZWZhdWx0cyI7YToyOntzOjExOiJfY29udHJvbGxlciI7czoyNToiZXJyb3JfY29udHJvbGxlcjo6cHJldmlldyI7czo3OiJfZm9ybWF0IjtzOjQ6Imh0bWwiO31zOjEyOiJyZXF1aXJlbWVudHMiO2E6MTp7czo0OiJjb2RlIjtzOjM6IlxkKyI7fXM6Nzoib3B0aW9ucyI7YToxOntzOjE0OiJjb21waWxlcl9jbGFzcyI7czozOToiU3ltZm9ueVxDb21wb25lbnRcUm91dGluZ1xSb3V0ZUNvbXBpbGVyIjt9czo3OiJzY2hlbWVzIjthOjA6e31zOjc6Im1ldGhvZHMiO2E6MDp7fXM6OToiY29uZGl0aW9uIjtzOjA6IiI7czo4OiJjb21waWxlZCI7Tjt9"
+        ]
+    ],
+    "webhook.php": [
+        [
+            "_webhook_controller",
+            "TzozMToiU3ltZm9ueVxDb21wb25lbnRcUm91dGluZ1xSb3V0ZSI6OTp7czo0OiJwYXRoIjtzOjc6Ii97dHlwZX0iO3M6NDoiaG9zdCI7czowOiIiO3M6ODoiZGVmYXVsdHMiO2E6MTp7czoxMToiX2NvbnRyb2xsZXIiO3M6MjY6IndlYmhvb2suY29udHJvbGxlcjo6aGFuZGxlIjt9czoxMjoicmVxdWlyZW1lbnRzIjthOjE6e3M6NDoidHlwZSI7czoyOiIuKyI7fXM6Nzoib3B0aW9ucyI7YToxOntzOjE0OiJjb21waWxlcl9jbGFzcyI7czozOToiU3ltZm9ueVxDb21wb25lbnRcUm91dGluZ1xSb3V0ZUNvbXBpbGVyIjt9czo3OiJzY2hlbWVzIjthOjA6e31zOjc6Im1ldGhvZHMiO2E6MDp7fXM6OToiY29uZGl0aW9uIjtzOjA6IiI7czo4OiJjb21waWxlZCI7Tjt9"
+        ]
+    ]
+}
