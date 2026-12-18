@@ -1,0 +1,26 @@
+[package]
+name = "symfony-amazon-sns-notifier"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+description = "Port of symfony/amazon-sns-notifier: the Amazon SNS transport"
+autotests = false
+
+[[test]]
+name = "integration"
+path = "tests/main.rs"
+
+[dependencies]
+async-aws-core = { git = "https://github.com/php2rust/async-aws--aws-rs", rev = "133537b57ea6d66d45a9b9f7a7471a29a4b698f9" }
+async-aws-sns = { git = "https://github.com/php2rust/async-aws--aws-rs", rev = "133537b57ea6d66d45a9b9f7a7471a29a4b698f9" }
+php-value = { workspace = true }
+symfony-event-dispatcher-contracts = { path = "../event-dispatcher-contracts" }
+symfony-http-client = { path = "../http-client" }
+symfony-notifier = { path = "../notifier", features = ["http-client"] }
+
+[dev-dependencies]
+rstest = "0.26.1"
+
+[lints]
+workspace = true

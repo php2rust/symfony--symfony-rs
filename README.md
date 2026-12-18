@@ -64,6 +64,7 @@ included, with 0 failed and 3 ignored (December 8, 2026, after
 | [`symfony-mailtrap-mailer`](crates/mailtrap-mailer/README.md) | `symfony/mailtrap-mailer` | the Mailtrap transports and webhook |
 | [`symfony-sendgrid-mailer`](crates/sendgrid-mailer/README.md) | `symfony/sendgrid-mailer` | the Sendgrid transports, suppression group header and webhook |
 | [`symfony-aha-send-mailer`](crates/aha-send-mailer/README.md) | `symfony/aha-send-mailer` | the `AhaSend` transports and webhook |
+| [`symfony-amazon-mailer`](crates/amazon-mailer/README.md) | `symfony/amazon-mailer` | the Amazon SES transports (API, HTTP and SMTP) on the Rust port of async-aws/ses |
 | [`symfony-mailchimp-mailer`](crates/mailchimp-mailer/README.md) | `symfony/mailchimp-mailer` | the Mandrill transports and the Mailchimp webhook |
 | [`symfony-microsoft-graph-mailer`](crates/microsoft-graph-mailer/README.md) | `symfony/microsoft-graph-mailer` | the Microsoft Graph transport |
 | [`symfony-microsoft-teams-notifier`](crates/microsoft-teams-notifier/README.md) | `symfony/microsoft-teams-notifier` | the `MicrosoftTeams` chat transport |
@@ -75,6 +76,7 @@ included, with 0 failed and 3 ignored (December 8, 2026, after
 | [`symfony-json-streamer`](crates/json-streamer/README.md) | `symfony/json-streamer` | JSON streams: JsonStreamWriter and JsonStreamReader (they run the data model), the generated PHP files, the cache warmer and the compiler passes |
 | [`symfony-notifier`](crates/notifier/README.md) | `symfony/notifier` | Notifications, the chat, SMS, push, desktop, e-mail (feature `mailer`) and browser (feature `http-foundation`) channels, the channel policy, `Notifier`, `Chatter` and `Texter`, the messages, DSNs, the null, failover and round-robin transports, `Transports`, the events, the listeners, the test constraints, and the bridges' shared transport and factory test cases (feature `http-client`: the transports' HTTP client) |
 | [`symfony-all-my-sms-notifier`](crates/all-my-sms-notifier/README.md) | `symfony/all-my-sms-notifier` | the AllMySms SMS transport |
+| [`symfony-amazon-sns-notifier`](crates/amazon-sns-notifier/README.md) | `symfony/amazon-sns-notifier` | the Amazon SNS transport, on the Rust port of async-aws/sns |
 | [`symfony-bandwidth-notifier`](crates/bandwidth-notifier/README.md) | `symfony/bandwidth-notifier` | the Bandwidth SMS transport |
 | [`symfony-bluesky-notifier`](crates/bluesky-notifier/README.md) | `symfony/bluesky-notifier` | the `Bluesky` chat transport |
 | [`symfony-brevo-notifier`](crates/brevo-notifier/README.md) | `symfony/brevo-notifier` | the Brevo SMS transport |
@@ -377,6 +379,8 @@ percentage; later changes are authoritative in `parity/`):
 |---|---:|---:|---:|---:|
 | symfony/aha-send-mailer | 27 | 27 | 0 | 0 |
 | symfony/all-my-sms-notifier | 13 | 13 | 0 | 0 |
+| symfony/amazon-mailer | 18 | 18 | 0 | 0 |
+| symfony/amazon-sns-notifier | 15 | 15 | 0 | 0 |
 | symfony/amazon-sqs-messenger | 96 | 92 | 4 | 0 |
 | symfony/amqp-messenger | 128 | 127 | 1 | 0 |
 | symfony/asset-mapper | 160 | 156 | 4 | 0 |
@@ -556,7 +560,7 @@ percentage; later changes are authoritative in `parity/`):
 | symfony/yunpian-notifier | 12 | 12 | 0 | 0 |
 | symfony/zendesk-notifier | 11 | 11 | 0 | 0 |
 | symfony/zulip-notifier | 18 | 18 | 0 | 0 |
-| **Total** | **27,478** | **26,445** | **808** | **225** |
+| **Total** | **27,511** | **26,478** | **808** | **225** |
 
 The packages that moved to their own php2rust repositories, and the
 dependencies ported in their own php2rust repositories, keep their test

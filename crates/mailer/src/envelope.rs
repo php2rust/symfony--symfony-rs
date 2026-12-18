@@ -223,6 +223,18 @@ impl Envelope {
         self.recipients.clone()
     }
 
+    /// Whether `getRecipients()` gives the `Address` objects of the
+    /// message's own `To`, `Cc` and `Bcc` headers, in that order (a
+    /// `DelayedEnvelope` whose recipients are not set). PHP code that
+    /// compares these addresses by identity (`in_array(..., true)`) can
+    /// use it, as the `Address` values of this port have no identity.
+    #[must_use]
+    pub fn recipients_from_message(&self) -> bool {
+        self.delayed
+            .as_ref()
+            .is_some_and(|delayed| !delayed.recipients_set)
+    }
+
     /// `anyAddressHasUnicodeLocalpart()`.
     ///
     /// # Errors

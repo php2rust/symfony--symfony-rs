@@ -1,0 +1,16 @@
+# symfony/amazon-sns-notifier at 0ed6aca60b32bce46f2f4ad2e94f33d0581f98eb: upstream test	method	status	rust test
+Tests/AmazonSnsOptionsTest.php	AmazonSnsOptionsTest::testGetRecipientId	ported	crates/amazon-sns-notifier/tests/amazon_sns_options_test.rs::testGetRecipientId
+Tests/AmazonSnsOptionsTest.php	AmazonSnsOptionsTest::testToArray	ported	crates/amazon-sns-notifier/tests/amazon_sns_options_test.rs::testToArray
+Tests/AmazonSnsTransportFactoryTest.php	AmazonSnsTransportFactoryTest::testCreate	ported	crates/amazon-sns-notifier/tests/amazon_sns_transport_factory_test.rs::testCreate
+Tests/AmazonSnsTransportFactoryTest.php	AmazonSnsTransportFactoryTest::testSupports	ported	crates/amazon-sns-notifier/tests/amazon_sns_transport_factory_test.rs::testSupports
+Tests/AmazonSnsTransportFactoryTest.php	AmazonSnsTransportFactoryTest::testUnsupportedSchemeException	ported	crates/amazon-sns-notifier/tests/amazon_sns_transport_factory_test.rs::testUnsupportedSchemeException
+Tests/AmazonSnsTransportTest.php	AmazonSnsTransportTest::testCanSetCustomHost	ported	crates/amazon-sns-notifier/tests/amazon_sns_transport_test.rs::testCanSetCustomHost
+Tests/AmazonSnsTransportTest.php	AmazonSnsTransportTest::testCanSetCustomHostAndPort	ported	crates/amazon-sns-notifier/tests/amazon_sns_transport_test.rs::testCanSetCustomHostAndPort
+Tests/AmazonSnsTransportTest.php	AmazonSnsTransportTest::testCanSetCustomPort	ported	crates/amazon-sns-notifier/tests/amazon_sns_transport_test.rs::testCanSetCustomPort
+Tests/AmazonSnsTransportTest.php	AmazonSnsTransportTest::testChatMessageOptions	ported	crates/amazon-sns-notifier/tests/amazon_sns_transport_test.rs::testChatMessageOptions
+Tests/AmazonSnsTransportTest.php	AmazonSnsTransportTest::testSmsMessageOptions	ported	crates/amazon-sns-notifier/tests/amazon_sns_transport_test.rs::testSmsMessageOptions
+Tests/AmazonSnsTransportTest.php	AmazonSnsTransportTest::testSmsMessageWithFrom	ported	crates/amazon-sns-notifier/tests/amazon_sns_transport_test.rs::testSmsMessageWithFrom
+Tests/AmazonSnsTransportTest.php	AmazonSnsTransportTest::testSupportedMessages	ported	crates/amazon-sns-notifier/tests/amazon_sns_transport_test.rs::testSupportedMessages
+Tests/AmazonSnsTransportTest.php	AmazonSnsTransportTest::testToString	ported	crates/amazon-sns-notifier/tests/amazon_sns_transport_test.rs::testToString
+Tests/AmazonSnsTransportTest.php	AmazonSnsTransportTest::testUnsupportedMessages	ported	crates/amazon-sns-notifier/tests/amazon_sns_transport_test.rs::testUnsupportedMessages
+Tests/AmazonSnsTransportTest.php	AmazonSnsTransportTest::testUnsupportedMessagesTrowUnsupportedMessageTypeExceptionWhenSend	ported	crates/amazon-sns-notifier/tests/amazon_sns_transport_test.rs::testUnsupportedMessagesTrowUnsupportedMessageTypeExceptionWhenSend
