@@ -410,7 +410,7 @@ percentage; later changes are authoritative in `parity/`):
 | symfony/deprecation-contracts | 0 | 0 | 0 | 0 |
 | symfony/discord-notifier | 36 | 36 | 0 | 0 |
 | symfony/doctrine-bridge | 377 | 377 | 0 | 0 |
-| symfony/doctrine-messenger | 131 | 121 | 5 | 5 |
+| symfony/doctrine-messenger | 131 | 126 | 5 | 0 |
 | symfony/dom-crawler | 222 | 222 | 0 | 0 |
 | symfony/dotenv | 57 | 57 | 0 | 0 |
 | symfony/emoji | 10 | 10 | 0 | 0 |
@@ -562,7 +562,7 @@ percentage; later changes are authoritative in `parity/`):
 | symfony/yunpian-notifier | 12 | 12 | 0 | 0 |
 | symfony/zendesk-notifier | 11 | 11 | 0 | 0 |
 | symfony/zulip-notifier | 18 | 18 | 0 | 0 |
-| **Total** | **27,535** | **26,501** | **809** | **225** |
+| **Total** | **27,535** | **26,506** | **809** | **220** |
 
 The packages that moved to their own php2rust repositories, and the
 dependencies ported in their own php2rust repositories, keep their test
@@ -665,11 +665,11 @@ has no manifest on its default branch yet):
 
 Every package pinned in `parity/packages.tsv` has a manifest; those
 without a Rust port yet are all `pending`, and the contracts packages
-that ship no PHPUnit tests have the header line alone. On December 18, 2026, 173 of the
-179 manifests have no pending rows (26 of them are listed in
-`parity/done.txt`). The 6 packages with pending rows are Cache (120, the
-Relay tests), Lock (38), RedisMessenger (29), Semaphore (22),
-HttpFoundation (11, the Relay tests) and DoctrineMessenger (5). M1 is underway: Config has its Definition, Builder, dumpers, XmlUtils, loaders,
+that ship no PHPUnit tests have the header line alone. On December 18, 2026, 174 of the
+179 manifests have no pending rows (27 of them are listed in
+`parity/done.txt`). The 5 packages with pending rows are Cache (120, the
+Relay tests), Lock (38), RedisMessenger (29), Semaphore (22) and
+HttpFoundation (11, the Relay tests). M1 is underway: Config has its Definition, Builder, dumpers, XmlUtils, loaders,
 filesystem resources and ConfigCache ported (the reflection-based
 resources, decision 17, are a later stage); String, Console (the subset the Yaml and
 Dotenv commands use), Translation's XLIFF and Qt loaders and the XML

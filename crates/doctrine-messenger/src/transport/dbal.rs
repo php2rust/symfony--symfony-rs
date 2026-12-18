@@ -18,6 +18,7 @@ use std::sync::Arc;
 use std::task::{Context, Poll, Waker};
 
 use php_value::{Key, PhpArray, PhpString, Thrown, Value};
+use php2rust_doctrine_dbal::driver::pgsql;
 use php2rust_doctrine_dbal::platforms::{AbstractPlatform, SharedPlatform};
 use php2rust_doctrine_dbal::query::ConflictResolutionMode;
 use php2rust_doctrine_dbal::schema::{
@@ -565,7 +566,8 @@ pub trait DbalConnection: Any + Send + Sync {
     }
 
     /// Whether [`Self::get_notify`] works: the PHP drivers of PostgreSQL
-    /// always have `getNotify()`, the DBAL port's driver has not.
+    /// always have it; of the DBAL port's drivers, the pgsql driver has it
+    /// (`pg_get_notify()`), the `pdo_pgsql` driver has not.
     fn supports_notify(&self) -> bool {
         false
     }
@@ -675,6 +677,24 @@ impl DbalConnection for DbalPortConnection {
     fn create_schema_manager(&self) -> Result<Box<dyn SchemaManagerInterface + '_>> {
         let manager = run(Self::create_schema_manager(self))?;
         Ok(Box::new(PortSchemaManager { manager }))
+    }
+
+    /// `getPgSqlNotification()` on the native connection of the pgsql
+    /// driver.
+    fn get_notify(&self, timeout_ms: i64) -> Result<Option<PhpArray>> {
+        let native = run(self.get_native_connection())?;
+        let Ok(native) = native.downcast::<std::sync::Mutex<pgsql::PgSql>>() else {
+            return Err(DbalThrowable::throwable(DbalException::new(
+                DbalException::UNSUPPORTED,
+                "the driver connection has no notifications",
+            )));
+        };
+        super::postgre_sql_connection::get_pg_sql_notification(&native, timeout_ms)
+    }
+
+    /// `$nativeConnection instanceof \PgSql\Connection`.
+    fn supports_notify(&self) -> bool {
+        run(self.get_native_connection()).is_ok_and(|native| pgsql::is_pgsql(&native))
     }
 }
 
