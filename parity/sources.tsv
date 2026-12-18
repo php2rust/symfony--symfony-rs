@@ -760,6 +760,7 @@ crates/console/src/helper/formatter_helper.rs	symfony/console	Helper/FormatterHe
 crates/console/src/helper/helper.rs	symfony/console	Helper/Helper.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
 crates/console/src/helper/helper_set.rs	symfony/console	Helper/HelperSet.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
 crates/console/src/helper/helper_set.rs	symfony/console	Helper/HelperInterface.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
+crates/console/src/helper/input_aware_helper.rs	symfony/console	Helper/InputAwareHelper.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
 crates/console/src/helper/output_wrapper.rs	symfony/console	Helper/OutputWrapper.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
 crates/console/src/helper/process_helper.rs	symfony/console	Helper/ProcessHelper.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
 crates/console/src/helper/progress_bar.rs	symfony/console	Helper/ProgressBar.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
@@ -785,6 +786,7 @@ crates/console/src/input/input.rs	symfony/console	Input/InputInterface.php	630e7
 crates/console/src/input/input.rs	symfony/console	Input/StreamableInputInterface.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
 crates/console/src/input/input.rs	symfony/console	Input/RawInputInterface.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
 crates/console/src/input/input_argument.rs	symfony/console	Input/InputArgument.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
+crates/console/src/input/input_aware_interface.rs	symfony/console	Input/InputAwareInterface.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
 crates/console/src/input/input_definition.rs	symfony/console	Input/InputDefinition.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
 crates/console/src/input/input_option.rs	symfony/console	Input/InputOption.php	630e74196a2635ec0f06c12bd3fb47cfedf85157
 crates/console/src/input/string_input.rs	symfony/console	Input/StringInput.php	630e74196a2635ec0f06c12bd3fb47cfedf85157

@@ -10,6 +10,7 @@ pub mod formatter_helper;
 #[allow(clippy::module_inception)]
 pub mod helper;
 pub mod helper_set;
+pub mod input_aware_helper;
 pub mod output_wrapper;
 pub mod process_helper;
 pub mod progress_bar;

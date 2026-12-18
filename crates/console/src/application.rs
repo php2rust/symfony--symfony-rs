@@ -1478,6 +1478,12 @@ impl Application {
         input: &mut Input,
         output: &mut dyn OutputInterface,
     ) -> Result<i64> {
+        let helper_set = command.lock().get_helper_set().cloned();
+        for (_, helper) in helper_set.iter().flat_map(|set| set.iter()) {
+            if let Some(aware) = helper.as_input_aware() {
+                aware.set_input(input);
+            }
+        }
         let (command_signals, signalable) = {
             let command = command.lock();
             (command.get_subscribed_signals()?, command.signalable())

@@ -11,7 +11,7 @@ Internal/Hydrator.php	Hydrator	9	ported	crates/var-exporter/src/hydrator.rs
 Internal/LazyDecoratorTrait.php	LazyDecoratorTrait	109	n/a: PHP lazy ghost objects (engine feature)	
 Internal/LazyObjectRegistry.php	LazyObjectRegistry	97	n/a: PHP lazy ghost objects (engine feature)	
 Internal/LazyObjectState.php	LazyObjectState	26	n/a: PHP lazy ghost objects (engine feature)	
-Internal/Reference.php	Reference	10	pending	
+Internal/Reference.php	Reference	10	n/a: holder for PHP references (&); no upstream class uses it, and php-value has no PHP references	
 Internal/Registry.php	Registry	112	ported	crates/var-exporter/src/internal/registry.rs
 LazyObjectInterface.php	LazyObjectInterface	7	n/a: PHP lazy ghost objects (engine feature)	
 ProxyHelper.php	ProxyHelper	454	n/a: generates PHP proxy source code; Rust has no runtime class generation	

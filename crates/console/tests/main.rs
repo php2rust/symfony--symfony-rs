@@ -53,6 +53,7 @@ mod html_descriptor_test;
 mod input_argument_option;
 mod input_argv;
 mod input_array;
+mod input_aware_helper;
 mod input_definition;
 mod input_file;
 mod input_file_value_resolver;

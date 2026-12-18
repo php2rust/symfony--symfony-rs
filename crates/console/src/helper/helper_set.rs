@@ -14,6 +14,7 @@ use std::any::Any;
 use std::sync::Arc;
 
 use crate::exception::{ConsoleError, Result};
+use crate::input::input_aware_interface::InputAwareInterface;
 
 /// `HelperInterface`.
 pub trait HelperInterface: Any + Send + Sync {
@@ -22,6 +23,12 @@ pub trait HelperInterface: Any + Send + Sync {
 
     /// `setHelperSet($helperSet)`, called when the helper joins a set.
     fn set_helper_set(&self, _helper_set: &HelperSet) {}
+
+    /// `$helper instanceof InputAwareInterface`: the helper as one, so
+    /// `Application::doRunCommand()` can give it the input.
+    fn as_input_aware(&self) -> Option<&dyn InputAwareInterface> {
+        None
+    }
 }
 
 impl dyn HelperInterface {
