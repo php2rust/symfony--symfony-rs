@@ -1,0 +1,4231 @@
+[
+    {
+        "name": "invalid byte between letters",
+        "width": 20,
+        "height": 3,
+        "chunks": [
+            {
+                "hex": "61ff62"
+            }
+        ],
+        "lines": [
+            "abb",
+            "",
+            ""
+        ],
+        "scrollback": [],
+        "screen": "abb",
+        "styled": "abb",
+        "cells": [
+            [
+                0,
+                [
+                    [
+                        0,
+                        "a",
+                        ""
+                    ],
+                    [
+                        1,
+                        "b",
+                        ""
+                    ],
+                    [
+                        2,
+                        "b",
+                        ""
+                    ]
+                ]
+            ],
+            [
+                1,
+                []
+            ],
+            [
+                2,
+                []
+            ]
+        ],
+        "html": "abb"
+    },
+    {
+        "name": "invalid bytes in a row",
+        "width": 20,
+        "height": 3,
+        "chunks": [
+            {
+                "hex": "61fffefd62"
+            }
+        ],
+        "lines": [
+            "abbbb",
+            "",
+            ""
+        ],
+        "scrollback": [],
+        "screen": "abbbb",
+        "styled": "abbbb",
+        "cells": [
+            [
+                0,
+                [
+                    [
+                        0,
+                        "a",
+                        ""
+                    ],
+                    [
+                        1,
+                        "b",
+                        ""
+                    ],
+                    [
+                        2,
+                        "b",
+                        ""
+                    ],
+                    [
+                        3,
+                        "b",
+                        ""
+                    ],
+                    [
+                        4,
+                        "b",
+                        ""
+                    ]
+                ]
+            ],
+            [
+                1,
+                []
+            ],
+            [
+                2,
+                []
+            ]
+        ],
+        "html": "abbbb"
+    },
+    {
+        "name": "invalid byte then a combining mark",
+        "width": 20,
+        "height": 3,
+        "chunks": [
+            {
+                "hex": "ffcc8178"
+            }
+        ],
+        "lines": [
+            "xx",
+            "",
+            ""
+        ],
+        "scrollback": [],
+        "screen": "xx",
+        "styled": "xx",
+        "cells": [
+            [
+                0,
+                [
+                    [
+                        0,
+                        "x",
+                        ""
+                    ],
+                    [
+                        1,
+                        "x",
+                        ""
+                    ]
+                ]
+            ],
+            [
+                1,
+                []
+            ],
+            [
+                2,
+                []
+            ]
+        ],
+        "html": "xx"
+    },
+    {
+        "name": "invalid byte after a combining sequence",
+        "width": 20,
+        "height": 3,
+        "chunks": [
+            {
+                "hex": "65cc81ff78"
+            }
+        ],
+        "lines": [
+            "éxx",
+            "",
+            ""
+        ],
+        "scrollback": [],
+        "screen": "éxx",
+        "styled": "éxx",
+        "cells": [
+            [
+                0,
+                [
+                    [
+                        0,
+                        "é",
+                        ""
+                    ],
+                    [
+                        1,
+                        "x",
+                        ""
+                    ],
+                    [
+                        2,
+                        "x",
+                        ""
+                    ]
+                ]
+            ],
+            [
+                1,
+                []
+            ],
+            [
+                2,
+                []
+            ]
+        ],
+        "html": "éxx"
+    },
+    {
+        "name": "truncated sequence",
+        "width": 20,
+        "height": 3,
+        "chunks": [
+            {
+                "hex": "e4bd62"
+            }
+        ],
+        "lines": [
+            {
+                "hex": "e4bd62"
+            },
+            "",
+            ""
+        ],
+        "scrollback": [],
+        "screen": {
+            "hex": "e4bd62"
+        },
+        "styled": {
+            "hex": "e4bd62"
+        },
+        "cells": [
+            [
+                0,
+                [
+                    [
+                        0,
+                        {
+                            "hex": "e4bd"
+                        },
+                        ""
+                    ],
+                    [
+                        1,
+                        "b",
+                        ""
+                    ]
+                ]
+            ],
+            [
+                1,
+                []
+            ],
+            [
+                2,
+                []
+            ]
+        ],
+        "html": "b"
+    },
+    {
+        "name": "truncated sequence then a combining mark",
+        "width": 20,
+        "height": 3,
+        "chunks": [
+            {
+                "hex": "e4cc8162"
+            }
+        ],
+        "lines": [
+            {
+                "hex": "e4cc8162"
+            },
+            "",
+            ""
+        ],
+        "scrollback": [],
+        "screen": {
+            "hex": "e4cc8162"
+        },
+        "styled": {
+            "hex": "e4cc8162"
+        },
+        "cells": [
+            [
+                0,
+                [
+                    [
+                        0,
+                        {
+                            "hex": "e4cc81"
+                        },
+                        ""
+                    ],
+                    [
+                        1,
+                        "b",
+                        ""
+                    ]
+                ]
+            ],
+            [
+                1,
+                []
+            ],
+            [
+                2,
+                []
+            ]
+        ],
+        "html": "b"
+    },
+    {
+        "name": "overlong lead byte",
+        "width": 20,
+        "height": 3,
+        "chunks": [
+            {
+                "hex": "c08062"
+            }
+        ],
+        "lines": [
+            "bbb",
+            "",
+            ""
+        ],
+        "scrollback": [],
+        "screen": "bbb",
+        "styled": "bbb",
+        "cells": [
+            [
+                0,
+                [
+                    [
+                        0,
+                        "b",
+                        ""
+                    ],
+                    [
+                        1,
+                        "b",
+                        ""
+                    ],
+                    [
+                        2,
+                        "b",
+                        ""
+                    ]
+                ]
+            ],
+            [
+                1,
+                []
+            ],
+            [
+                2,
+                []
+            ]
+        ],
+        "html": "bbb"
+    },
+    {
+        "name": "surrogate",
+        "width": 20,
+        "height": 3,
+        "chunks": [
+            {
+                "hex": "eda08062"
+            }
+        ],
+        "lines": [
+            {
+                "hex": "ed626262"
+            },
+            "",
+            ""
+        ],
+        "scrollback": [],
+        "screen": {
+            "hex": "ed626262"
+        },
+        "styled": {
+            "hex": "ed626262"
+        },
+        "cells": [
+            [
+                0,
+                [
+                    [
+                        0,
+                        {
+                            "hex": "ed"
+                        },
+                        ""
+                    ],
+                    [
+                        1,
+                        "b",
+                        ""
+                    ],
+                    [
+                        2,
+                        "b",
+                        ""
+                    ],
+                    [
+                        3,
+                        "b",
+                        ""
+                    ]
+                ]
+            ],
+            [
+                1,
+                []
+            ],
+            [
+                2,
+                []
+            ]
+        ],
+        "html": "bbb"
+    },
+    {
+        "name": "above U+10FFFF",
+        "width": 20,
+        "height": 3,
+        "chunks": [
+            {
+                "hex": "f490808062"
+            }
+        ],
+        "lines": [
+            {
+                "hex": "f462626262"
+            },
+            "",
+            ""
+        ],
+        "scrollback": [],
+        "screen": {
+            "hex": "f462626262"
+        },
+        "styled": {
+            "hex": "f462626262"
+        },
+        "cells": [
+            [
+                0,
+                [
+                    [
+                        0,
+                        {
+                            "hex": "f4"
+                        },
+                        ""
+                    ],
+                    [
+                        1,
+                        "b",
+                        ""
+                    ],
+                    [
+                        2,
+                        "b",
+                        ""
+                    ],
+                    [
+                        3,
+                        "b",
+                        ""
+                    ],
+                    [
+                        4,
+                        "b",
+                        ""
+                    ]
+                ]
+            ],
+            [
+                1,
+                []
+            ],
+            [
+                2,
+                []
+            ]
+        ],
+        "html": "bbbb"
+    },
+    {
+        "name": "invalid byte before a newline",
+        "width": 20,
+        "height": 3,
+        "chunks": [
+            {
+                "hex": "61ff0a62"
+            }
+        ],
+        "lines": [
+            "a\n",
+            "b",
+            ""
+        ],
+        "scrollback": [],
+        "screen": "a\nb",
+        "styled": "a\nb",
+        "cells": [
+            [
+                0,
+                [
+                    [
+                        0,
+                        "a",
+                        ""
+                    ],
+                    [
+                        1,
+                        "\n",
+                        ""
+                    ]
+                ]
+            ],
+            [
+                1,
+                [
+                    [
+                        0,
+                        "b",
+                        ""
+                    ]
+                ]
+            ],
+            [
+                2,
+                []
+            ]
+        ],
+        "html": "a\n\nb"
+    },
+    {
+        "name": "invalid byte before CR LF",
+        "width": 20,
+        "height": 3,
+        "chunks": [
+            {
+                "hex": "61ff0d0a62"
+            }
+        ],
+        "lines": [
+            "a\r\n",
+            "b",
+            ""
+        ],
+        "scrollback": [],
+        "screen": "a\nb",
+        "styled": "a\nb",
+        "cells": [
+            [
+                0,
+                [
+                    [
+                        0,
+                        "a",
+                        ""
+                    ],
+                    [
+                        1,
+                        "\r\n",
+                        ""
+                    ]
+                ]
+            ],
+            [
+                1,
+                [
+                    [
+                        0,
+                        "b",
+                        ""
+                    ]
+                ]
+            ],
+            [
+                2,
+                []
+            ]
+        ],
+        "html": "a\r\n\nb"
+    },
+    {
+        "name": "invalid byte before an escape",
+        "width": 20,
+        "height": 3,
+        "chunks": [
+            {
+                "hex": "ff1b5b33316d58"
+            }
+        ],
+        "lines": [
+            "\u001bX",
+            "",
+            ""
+        ],
+        "scrollback": [],
+        "screen": "\u001bX",
+        "styled": "\u001b\u001b[31mX\u001b[0m",
+        "cells": [
+            [
+                0,
+                [
+                    [
+                        0,
+                        "\u001b",
+                        ""
+                    ],
+                    [
+                        1,
+                        "X",
+                        "\u001b[31m"
+                    ]
+                ]
+            ],
+            [
+                1,
+                []
+            ],
+            [
+                2,
+                []
+            ]
+        ],
+        "html": "\u001b<span style=\"color: #cd0000;\">X</span>"
+    },
+    {
+        "name": "invalid byte before DEL",
+        "width": 20,
+        "height": 3,
+        "chunks": [
+            {
+                "hex": "6162ff7f5a"
+            }
+        ],
+        "lines": [
+            "abZ",
+            "",
+            ""
+        ],
+        "scrollback": [],
+        "screen": "abZ",
+        "styled": "abZ",
+        "cells": [
+            [
+                0,
+                [
+                    [
+                        0,
+                        "a",
+                        ""
+                    ],
+                    [
+                        1,
+                        "b",
+                        ""
+                    ],
+                    [
+                        2,
+                        "Z",
+                        ""
+                    ]
+                ]
+            ],
+            [
+                1,
+                []
+            ],
+            [
+                2,
+                []
+            ]
+        ],
+        "html": "abZ"
+    },
+    {
+        "name": "invalid byte before a tab",
+        "width": 20,
+        "height": 3,
+        "chunks": [
+            {
+                "hex": "ff0958"
+            }
+        ],
+        "lines": [
+            "\t       X",
+            "",
+            ""
+        ],
+        "scrollback": [],
+        "screen": "\t       X",
+        "styled": "\t       X",
+        "cells": [
+            [
+                0,
+                [
+                    [
+                        0,
+                        "\t",
+                        ""
+                    ],
+                    [
+                        1,
+                        " ",
+                        ""
+                    ],
+                    [
+                        2,
+                        " ",
+                        ""
+                    ],
+                    [
+                        3,
+                        " ",
+                        ""
+                    ],
+                    [
+                        4,
+                        " ",
+                        ""
+                    ],
+                    [
+                        5,
+                        " ",
+                        ""
+                    ],
+                    [
+                        6,
+                        " ",
+                        ""
+                    ],
+                    [
+                        7,
+                        " ",
+                        ""
+                    ],
+                    [
+                        8,
+                        "X",
+                        ""
+                    ]
+                ]
+            ],
+            [
+                1,
+                []
+            ],
+            [
+                2,
+                []
+            ]
+        ],
+        "html": "\t       X"
+    },
+    {
+        "name": "invalid byte before a control",
+        "width": 20,
+        "height": 3,
+        "chunks": [
+            {
+                "hex": "ff0158"
+            }
+        ],
+        "lines": [
+            "\u0001X",
+            "",
+            ""
+        ],
+        "scrollback": [],
+        "screen": "\u0001X",
+        "styled": "\u0001X",
+        "cells": [
+            [
+                0,
+                [
+                    [
+                        0,
+                        "\u0001",
+                        ""
+                    ],
+                    [
+                        1,
+                        "X",
+                        ""
+                    ]
+                ]
+            ],
+            [
+                1,
+                []
+            ],
+            [
+                2,
+                []
+            ]
+        ],
+        "html": "\u0001X"
+    },
+    {
+        "name": "invalid byte alone",
+        "width": 20,
+        "height": 3,
+        "chunks": [
+            {
+                "hex": "ff"
+            }
+        ],
+        "lines": [
+            "",
+            "",
+            ""
+        ],
+        "scrollback": [],
+        "screen": "",
+        "styled": "",
+        "cells": [
+            [
+                0,
+                []
+            ],
+            [
+                1,
+                []
+            ],
+            [
+                2,
+                []
+            ]
+        ],
+        "html": ""
+    },
+    {
+        "name": "invalid byte at the end",
+        "width": 20,
+        "height": 3,
+        "chunks": [
+            {
+                "hex": "6162ff"
+            }
+        ],
+        "lines": [
+            "ab",
+            "",
+            ""
+        ],
+        "scrollback": [],
+        "screen": "ab",
+        "styled": "ab",
+        "cells": [
+            [
+                0,
+                [
+                    [
+                        0,
+                        "a",
+                        ""
+                    ],
+                    [
+                        1,
+                        "b",
+                        ""
+                    ]
+                ]
+            ],
+            [
+                1,
+                []
+            ],
+            [
+                2,
+                []
+            ]
+        ],
+        "html": "ab"
+    },
+    {
+        "name": "invalid byte between wide characters",
+        "width": 20,
+        "height": 3,
+        "chunks": [
+            {
+                "hex": "e4bda0ffe5a5bd"
+            }
+        ],
+        "lines": [
+            "你好",
+            "",
+            ""
+        ],
+        "scrollback": [],
+        "screen": "你好",
+        "styled": "你好",
+        "cells": [
+            [
+                0,
+                [
+                    [
+                        0,
+                        "你",
+                        ""
+                    ],
+                    [
+                        1,
+                        "",
+                        ""
+                    ],
+                    [
+                        2,
+                        "好",
+                        ""
+                    ],
+                    [
+                        3,
+                        "",
+                        ""
+                    ]
+                ]
+            ],
+            [
+                1,
+                []
+            ],
+            [
+                2,
+                []
+            ]
+        ],
+        "html": "你好"
+    },
+    {
+        "name": "invalid byte between wide characters at the end",
+        "width": 20,
+        "height": 3,
+        "chunks": [
+            {
+                "hex": "e4bda0ffe5a5bd"
+            }
+        ],
+        "lines": [
+            "你好",
+            "",
+            ""
+        ],
+        "scrollback": [],
+        "screen": "你好",
+        "styled": "你好",
+        "cells": [
+            [
+                0,
+                [
+                    [
+                        0,
+                        "你",
+                        ""
+                    ],
+                    [
+                        1,
+                        "",
+                        ""
+                    ],
+                    [
+                        2,
+                        "好",
+                        ""
+                    ],
+                    [
+                        3,
+                        "",
+                        ""
+                    ]
+                ]
+            ],
+            [
+                1,
+                []
+            ],
+            [
+                2,
+                []
+            ]
+        ],
+        "html": "你好"
+    },
+    {
+        "name": "invalid byte across chunks",
+        "width": 20,
+        "height": 3,
+        "chunks": [
+            {
+                "hex": "61e4"
+            },
+            {
+                "hex": "bda062"
+            }
+        ],
+        "lines": [
+            {
+                "hex": "61e4626262"
+            },
+            "",
+            ""
+        ],
+        "scrollback": [],
+        "screen": {
+            "hex": "61e4626262"
+        },
+        "styled": {
+            "hex": "61e4626262"
+        },
+        "cells": [
+            [
+                0,
+                [
+                    [
+                        0,
+                        "a",
+                        ""
+                    ],
+                    [
+                        1,
+                        {
+                            "hex": "e4"
+                        },
+                        ""
+                    ],
+                    [
+                        2,
+                        "b",
+                        ""
+                    ],
+                    [
+                        3,
+                        "b",
+                        ""
+                    ],
+                    [
+                        4,
+                        "b",
+                        ""
+                    ]
+                ]
+            ],
+            [
+                1,
+                []
+            ],
+            [
+                2,
+                []
+            ]
+        ],
+        "html": "abbb"
+    },
+    {
+        "name": "invalid UTF-8 in HTML",
+        "width": 20,
+        "height": 3,
+        "chunks": [
+            {
+                "hex": "1b5b33316d61ff623c1b5b306d"
+            }
+        ],
+        "lines": [
+            "abb<",
+            "",
+            ""
+        ],
+        "scrollback": [],
+        "screen": "abb<",
+        "styled": "\u001b[31mabb<\u001b[0m",
+        "cells": [
+            [
+                0,
+                [
+                    [
+                        0,
+                        "a",
+                        "\u001b[31m"
+                    ],
+                    [
+                        1,
+                        "b",
+                        "\u001b[31m"
+                    ],
+                    [
+                        2,
+                        "b",
+                        "\u001b[31m"
+                    ],
+                    [
+                        3,
+                        "<",
+                        "\u001b[31m"
+                    ]
+                ]
+            ],
+            [
+                1,
+                []
+            ],
+            [
+                2,
+                []
+            ]
+        ],
+        "html": "<span style=\"color: #cd0000;\">abb&lt;</span>"
+    },
+    {
+        "name": "combining mark",
+        "width": 20,
+        "height": 3,
+        "chunks": [
+            "éx"
+        ],
+        "lines": [
+            "éx",
+            "",
+            ""
+        ],
+        "scrollback": [],
+        "screen": "éx",
+        "styled": "éx",
+        "cells": [
+            [
+                0,
+                [
+                    [
+                        0,
+                        "é",
+                        ""
+                    ],
+                    [
+                        1,
+                        "x",
+                        ""
+                    ]
+                ]
+            ],
+            [
+                1,
+                []
+            ],
+            [
+                2,
+                []
+            ]
+        ],
+        "html": "éx"
+    },
+    {
+        "name": "zero width joiner sequence",
+        "width": 20,
+        "height": 3,
+        "chunks": [
+            "👨‍👩‍👧x"
+        ],
+        "lines": [
+            "👨‍👩‍👧x",
+            "",
+            ""
+        ],
+        "scrollback": [],
+        "screen": "👨‍👩‍👧x",
+        "styled": "👨‍👩‍👧x",
+        "cells": [
+            [
+                0,
+                [
+                    [
+                        0,
+                        "👨‍👩‍👧",
+                        ""
+                    ],
+                    [
+                        1,
+                        "",
+                        ""
+                    ],
+                    [
+                        2,
+                        "x",
+                        ""
+                    ]
+                ]
+            ],
+            [
+                1,
+                []
+            ],
+            [
+                2,
+                []
+            ]
+        ],
+        "html": "👨‍👩‍👧x"
+    },
+    {
+        "name": "flag",
+        "width": 20,
+        "height": 3,
+        "chunks": [
+            "🇯🇵x"
+        ],
+        "lines": [
+            "🇯🇵x",
+            "",
+            ""
+        ],
+        "scrollback": [],
+        "screen": "🇯🇵x",
+        "styled": "🇯🇵x",
+        "cells": [
+            [
+                0,
+                [
+                    [
+                        0,
+                        "🇯🇵",
+                        ""
+                    ],
+                    [
+                        1,
+                        "",
+                        ""
+                    ],
+                    [
+                        2,
+                        "x",
+                        ""
+                    ]
+                ]
+            ],
+            [
+                1,
+                []
+            ],
+            [
+                2,
+                []
+            ]
+        ],
+        "html": "🇯🇵x"
+    },
+    {
+        "name": "variation selector",
+        "width": 20,
+        "height": 3,
+        "chunks": [
+            "❤️x"
+        ],
+        "lines": [
+            "❤️x",
+            "",
+            ""
+        ],
+        "scrollback": [],
+        "screen": "❤️x",
+        "styled": "❤️x",
+        "cells": [
+            [
+                0,
+                [
+                    [
+                        0,
+                        "❤️",
+                        ""
+                    ],
+                    [
+                        1,
+                        "",
+                        ""
+                    ],
+                    [
+                        2,
+                        "x",
+                        ""
+                    ]
+                ]
+            ],
+            [
+                1,
+                []
+            ],
+            [
+                2,
+                []
+            ]
+        ],
+        "html": "❤️x"
+    },
+    {
+        "name": "skin tone",
+        "width": 20,
+        "height": 3,
+        "chunks": [
+            "👍🏽x"
+        ],
+        "lines": [
+            "👍🏽x",
+            "",
+            ""
+        ],
+        "scrollback": [],
+        "screen": "👍🏽x",
+        "styled": "👍🏽x",
+        "cells": [
+            [
+                0,
+                [
+                    [
+                        0,
+                        "👍🏽",
+                        ""
+                    ],
+                    [
+                        1,
+                        "",
+                        ""
+                    ],
+                    [
+                        2,
+                        "x",
+                        ""
+                    ]
+                ]
+            ],
+            [
+                1,
+                []
+            ],
+            [
+                2,
+                []
+            ]
+        ],
+        "html": "👍🏽x"
+    },
+    {
+        "name": "CR LF",
+        "width": 20,
+        "height": 3,
+        "chunks": [
+            "a\r\nb"
+        ],
+        "lines": [
+            "a",
+            "b",
+            ""
+        ],
+        "scrollback": [],
+        "screen": "a\nb",
+        "styled": "a\nb",
+        "cells": [
+            [
+                0,
+                [
+                    [
+                        0,
+                        "a",
+                        ""
+                    ]
+                ]
+            ],
+            [
+                1,
+                [
+                    [
+                        0,
+                        "b",
+                        ""
+                    ]
+                ]
+            ],
+            [
+                2,
+                []
+            ]
+        ],
+        "html": "a\nb"
+    },
+    {
+        "name": "combining mark alone",
+        "width": 20,
+        "height": 3,
+        "chunks": [
+            "́x"
+        ],
+        "lines": [
+            "x",
+            "",
+            ""
+        ],
+        "scrollback": [],
+        "screen": "x",
+        "styled": "x",
+        "cells": [
+            [
+                0,
+                [
+                    [
+                        0,
+                        "x",
+                        ""
+                    ]
+                ]
+            ],
+            [
+                1,
+                []
+            ],
+            [
+                2,
+                []
+            ]
+        ],
+        "html": "x"
+    },
+    {
+        "name": "controls are skipped",
+        "width": 20,
+        "height": 3,
+        "chunks": [
+            "\u0000a\u0001b\u0002"
+        ],
+        "lines": [
+            "ab",
+            "",
+            ""
+        ],
+        "scrollback": [],
+        "screen": "ab",
+        "styled": "ab",
+        "cells": [
+            [
+                0,
+                [
+                    [
+                        0,
+                        "a",
+                        ""
+                    ],
+                    [
+                        1,
+                        "b",
+                        ""
+                    ]
+                ]
+            ],
+            [
+                1,
+                []
+            ],
+            [
+                2,
+                []
+            ]
+        ],
+        "html": "ab"
+    },
+    {
+        "name": "tab",
+        "width": 20,
+        "height": 3,
+        "chunks": [
+            "ab\tc"
+        ],
+        "lines": [
+            "ab      c",
+            "",
+            ""
+        ],
+        "scrollback": [],
+        "screen": "ab      c",
+        "styled": "ab      c",
+        "cells": [
+            [
+                0,
+                [
+                    [
+                        0,
+                        "a",
+                        ""
+                    ],
+                    [
+                        1,
+                        "b",
+                        ""
+                    ],
+                    [
+                        2,
+                        " ",
+                        ""
+                    ],
+                    [
+                        3,
+                        " ",
+                        ""
+                    ],
+                    [
+                        4,
+                        " ",
+                        ""
+                    ],
+                    [
+                        5,
+                        " ",
+                        ""
+                    ],
+                    [
+                        6,
+                        " ",
+                        ""
+                    ],
+                    [
+                        7,
+                        " ",
+                        ""
+                    ],
+                    [
+                        8,
+                        "c",
+                        ""
+                    ]
+                ]
+            ],
+            [
+                1,
+                []
+            ],
+            [
+                2,
+                []
+            ]
+        ],
+        "html": "ab      c"
+    },
+    {
+        "name": "tab near the edge",
+        "width": 10,
+        "height": 3,
+        "chunks": [
+            "abcdefg\tX"
+        ],
+        "lines": [
+            "abcdefg X",
+            "",
+            ""
+        ],
+        "scrollback": [],
+        "screen": "abcdefg X",
+        "styled": "abcdefg X",
+        "cells": [
+            [
+                0,
+                [
+                    [
+                        0,
+                        "a",
+                        ""
+                    ],
+                    [
+                        1,
+                        "b",
+                        ""
+                    ],
+                    [
+                        2,
+                        "c",
+                        ""
+                    ],
+                    [
+                        3,
+                        "d",
+                        ""
+                    ],
+                    [
+                        4,
+                        "e",
+                        ""
+                    ],
+                    [
+                        5,
+                        "f",
+                        ""
+                    ],
+                    [
+                        6,
+                        "g",
+                        ""
+                    ],
+                    [
+                        7,
+                        " ",
+                        ""
+                    ],
+                    [
+                        8,
+                        "X",
+                        ""
+                    ]
+                ]
+            ],
+            [
+                1,
+                []
+            ],
+            [
+                2,
+                []
+            ]
+        ],
+        "html": "abcdefg X"
+    },
+    {
+        "name": "tab at the edge",
+        "width": 8,
+        "height": 3,
+        "chunks": [
+            "abcdefgh\tX"
+        ],
+        "lines": [
+            "abcdefghX",
+            "",
+            ""
+        ],
+        "scrollback": [],
+        "screen": "abcdefghX",
+        "styled": "abcdefghX",
+        "cells": [
+            [
+                0,
+                [
+                    [
+                        0,
+                        "a",
+                        ""
+                    ],
+                    [
+                        1,
+                        "b",
+                        ""
+                    ],
+                    [
+                        2,
+                        "c",
+                        ""
+                    ],
+                    [
+                        3,
+                        "d",
+                        ""
+                    ],
+                    [
+                        4,
+                        "e",
+                        ""
+                    ],
+                    [
+                        5,
+                        "f",
+                        ""
+                    ],
+                    [
+                        6,
+                        "g",
+                        ""
+                    ],
+                    [
+                        7,
+                        "h",
+                        ""
+                    ],
+                    [
+                        8,
+                        "X",
+                        ""
+                    ]
+                ]
+            ],
+            [
+                1,
+                []
+            ],
+            [
+                2,
+                []
+            ]
+        ],
+        "html": "abcdefghX"
+    },
+    {
+        "name": "DEL at column 0",
+        "width": 20,
+        "height": 3,
+        "chunks": [
+            "a"
+        ],
+        "lines": [
+            "a",
+            "",
+            ""
+        ],
+        "scrollback": [],
+        "screen": "a",
+        "styled": "a",
+        "cells": [
+            [
+                0,
+                [
+                    [
+                        0,
+                        "a",
+                        ""
+                    ]
+                ]
+            ],
+            [
+                1,
+                []
+            ],
+            [
+                2,
+                []
+            ]
+        ],
+        "html": "a"
+    },
+    {
+        "name": "DEL on a wide character",
+        "width": 20,
+        "height": 3,
+        "chunks": [
+            "你a"
+        ],
+        "lines": [
+            "a ",
+            "",
+            ""
+        ],
+        "scrollback": [],
+        "screen": "a",
+        "styled": "a",
+        "cells": [
+            [
+                0,
+                [
+                    [
+                        0,
+                        "a",
+                        ""
+                    ],
+                    [
+                        1,
+                        " ",
+                        ""
+                    ]
+                ]
+            ],
+            [
+                1,
+                []
+            ],
+            [
+                2,
+                []
+            ]
+        ],
+        "html": "a "
+    },
+    {
+        "name": "backspace at column 0",
+        "width": 20,
+        "height": 3,
+        "chunks": [
+            "\ba"
+        ],
+        "lines": [
+            "a",
+            "",
+            ""
+        ],
+        "scrollback": [],
+        "screen": "a",
+        "styled": "a",
+        "cells": [
+            [
+                0,
+                [
+                    [
+                        0,
+                        "a",
+                        ""
+                    ]
+                ]
+            ],
+            [
+                1,
+                []
+            ],
+            [
+                2,
+                []
+            ]
+        ],
+        "html": "a"
+    },
+    {
+        "name": "wide character in a one-column buffer",
+        "width": 1,
+        "height": 2,
+        "chunks": [
+            "你a"
+        ],
+        "lines": [
+            "a",
+            ""
+        ],
+        "scrollback": [],
+        "screen": "a",
+        "styled": "a",
+        "cells": [
+            [
+                0,
+                [
+                    [
+                        0,
+                        "a",
+                        ""
+                    ]
+                ]
+            ],
+            [
+                1,
+                []
+            ]
+        ],
+        "html": "a"
+    },
+    {
+        "name": "wide character at the edge",
+        "width": 3,
+        "height": 2,
+        "chunks": [
+            "ab你c"
+        ],
+        "lines": [
+            "abc",
+            ""
+        ],
+        "scrollback": [],
+        "screen": "abc",
+        "styled": "abc",
+        "cells": [
+            [
+                0,
+                [
+                    [
+                        0,
+                        "a",
+                        ""
+                    ],
+                    [
+                        1,
+                        "b",
+                        ""
+                    ],
+                    [
+                        2,
+                        "c",
+                        ""
+                    ]
+                ]
+            ],
+            [
+                1,
+                []
+            ]
+        ],
+        "html": "abc"
+    },
+    {
+        "name": "zero width buffer",
+        "width": 0,
+        "height": 2,
+        "chunks": [
+            "abc"
+        ],
+        "lines": [
+            "abc",
+            ""
+        ],
+        "scrollback": [],
+        "screen": "abc",
+        "styled": "abc",
+        "cells": [
+            [
+                0,
+                [
+                    [
+                        0,
+                        "a",
+                        ""
+                    ],
+                    [
+                        1,
+                        "b",
+                        ""
+                    ],
+                    [
+                        2,
+                        "c",
+                        ""
+                    ]
+                ]
+            ],
+            [
+                1,
+                []
+            ]
+        ],
+        "html": "abc"
+    },
+    {
+        "name": "zero height buffer",
+        "width": 10,
+        "height": 0,
+        "chunks": [
+            "a\nb\u001b[2Kc"
+        ],
+        "lines": [],
+        "scrollback": [
+            ""
+        ],
+        "screen": "",
+        "styled": "",
+        "cells": [
+            [
+                0,
+                []
+            ],
+            [
+                -1,
+                []
+            ]
+        ],
+        "html": ""
+    },
+    {
+        "name": "overwrite half of two wide characters",
+        "width": 20,
+        "height": 3,
+        "chunks": [
+            "你好",
+            "\u001b[1;2H世"
+        ],
+        "lines": [
+            " 世 ",
+            "",
+            ""
+        ],
+        "scrollback": [],
+        "screen": " 世",
+        "styled": " 世",
+        "cells": [
+            [
+                0,
+                [
+                    [
+                        0,
+                        " ",
+                        ""
+                    ],
+                    [
+                        1,
+                        "世",
+                        ""
+                    ],
+                    [
+                        2,
+                        "",
+                        ""
+                    ],
+                    [
+                        3,
+                        " ",
+                        ""
+                    ]
+                ]
+            ],
+            [
+                1,
+                []
+            ],
+            [
+                2,
+                []
+            ]
+        ],
+        "html": " 世 "
+    },
+    {
+        "name": "unterminated CSI",
+        "width": 20,
+        "height": 3,
+        "chunks": [
+            "ab\u001b[12"
+        ],
+        "lines": [
+            "ab",
+            "",
+            ""
+        ],
+        "scrollback": [],
+        "screen": "ab",
+        "styled": "ab",
+        "cells": [
+            [
+                0,
+                [
+                    [
+                        0,
+                        "a",
+                        ""
+                    ],
+                    [
+                        1,
+                        "b",
+                        ""
+                    ]
+                ]
+            ],
+            [
+                1,
+                []
+            ],
+            [
+                2,
+                []
+            ]
+        ],
+        "html": "ab"
+    },
+    {
+        "name": "escape at the end",
+        "width": 20,
+        "height": 3,
+        "chunks": [
+            "ab\u001b"
+        ],
+        "lines": [
+            "ab",
+            "",
+            ""
+        ],
+        "scrollback": [],
+        "screen": "ab",
+        "styled": "ab",
+        "cells": [
+            [
+                0,
+                [
+                    [
+                        0,
+                        "a",
+                        ""
+                    ],
+                    [
+                        1,
+                        "b",
+                        ""
+                    ]
+                ]
+            ],
+            [
+                1,
+                []
+            ],
+            [
+                2,
+                []
+            ]
+        ],
+        "html": "ab"
+    },
+    {
+        "name": "CSI with an intermediate byte",
+        "width": 20,
+        "height": 3,
+        "chunks": [
+            "a\u001b[2 qb"
+        ],
+        "lines": [
+            "ab",
+            "",
+            ""
+        ],
+        "scrollback": [],
+        "screen": "ab",
+        "styled": "ab",
+        "cells": [
+            [
+                0,
+                [
+                    [
+                        0,
+                        "a",
+                        ""
+                    ],
+                    [
+                        1,
+                        "b",
+                        ""
+                    ]
+                ]
+            ],
+            [
+                1,
+                []
+            ],
+            [
+                2,
+                []
+            ]
+        ],
+        "html": "ab"
+    },
+    {
+        "name": "OSC with ST",
+        "width": 20,
+        "height": 3,
+        "chunks": [
+            "a\u001b]0;title\u001b\\b"
+        ],
+        "lines": [
+            "ab",
+            "",
+            ""
+        ],
+        "scrollback": [],
+        "screen": "ab",
+        "styled": "ab",
+        "cells": [
+            [
+                0,
+                [
+                    [
+                        0,
+                        "a",
+                        ""
+                    ],
+                    [
+                        1,
+                        "b",
+                        ""
+                    ]
+                ]
+            ],
+            [
+                1,
+                []
+            ],
+            [
+                2,
+                []
+            ]
+        ],
+        "html": "ab"
+    },
+    {
+        "name": "OSC with BEL",
+        "width": 20,
+        "height": 3,
+        "chunks": [
+            "a\u001b]0;title\u0007b"
+        ],
+        "lines": [
+            "ab",
+            "",
+            ""
+        ],
+        "scrollback": [],
+        "screen": "ab",
+        "styled": "ab",
+        "cells": [
+            [
+                0,
+                [
+                    [
+                        0,
+                        "a",
+                        ""
+                    ],
+                    [
+                        1,
+                        "b",
+                        ""
+                    ]
+                ]
+            ],
+            [
+                1,
+                []
+            ],
+            [
+                2,
+                []
+            ]
+        ],
+        "html": "ab"
+    },
+    {
+        "name": "unterminated OSC",
+        "width": 20,
+        "height": 3,
+        "chunks": [
+            "a\u001b]0;title"
+        ],
+        "lines": [
+            "a",
+            "",
+            ""
+        ],
+        "scrollback": [],
+        "screen": "a",
+        "styled": "a",
+        "cells": [
+            [
+                0,
+                [
+                    [
+                        0,
+                        "a",
+                        ""
+                    ]
+                ]
+            ],
+            [
+                1,
+                []
+            ],
+            [
+                2,
+                []
+            ]
+        ],
+        "html": "a"
+    },
+    {
+        "name": "unterminated nF",
+        "width": 20,
+        "height": 3,
+        "chunks": [
+            "a\u001b("
+        ],
+        "lines": [
+            "a",
+            "",
+            ""
+        ],
+        "scrollback": [],
+        "screen": "a",
+        "styled": "a",
+        "cells": [
+            [
+                0,
+                [
+                    [
+                        0,
+                        "a",
+                        ""
+                    ]
+                ]
+            ],
+            [
+                1,
+                []
+            ],
+            [
+                2,
+                []
+            ]
+        ],
+        "html": "a"
+    },
+    {
+        "name": "nF without a final byte",
+        "width": 20,
+        "height": 3,
+        "chunks": [
+            "a\u001b( \u0001b"
+        ],
+        "lines": [
+            "a",
+            "",
+            ""
+        ],
+        "scrollback": [],
+        "screen": "a",
+        "styled": "a",
+        "cells": [
+            [
+                0,
+                [
+                    [
+                        0,
+                        "a",
+                        ""
+                    ]
+                ]
+            ],
+            [
+                1,
+                []
+            ],
+            [
+                2,
+                []
+            ]
+        ],
+        "html": "a"
+    },
+    {
+        "name": "escape then a control",
+        "width": 20,
+        "height": 3,
+        "chunks": [
+            "a\u001b\u0001b"
+        ],
+        "lines": [
+            "ab",
+            "",
+            ""
+        ],
+        "scrollback": [],
+        "screen": "ab",
+        "styled": "ab",
+        "cells": [
+            [
+                0,
+                [
+                    [
+                        0,
+                        "a",
+                        ""
+                    ],
+                    [
+                        1,
+                        "b",
+                        ""
+                    ]
+                ]
+            ],
+            [
+                1,
+                []
+            ],
+            [
+                2,
+                []
+            ]
+        ],
+        "html": "ab"
+    },
+    {
+        "name": "escape then a high byte",
+        "width": 20,
+        "height": 3,
+        "chunks": [
+            "a\u001béb"
+        ],
+        "lines": [
+            "aéb",
+            "",
+            ""
+        ],
+        "scrollback": [],
+        "screen": "aéb",
+        "styled": "aéb",
+        "cells": [
+            [
+                0,
+                [
+                    [
+                        0,
+                        "a",
+                        ""
+                    ],
+                    [
+                        1,
+                        "é",
+                        ""
+                    ],
+                    [
+                        2,
+                        "b",
+                        ""
+                    ]
+                ]
+            ],
+            [
+                1,
+                []
+            ],
+            [
+                2,
+                []
+            ]
+        ],
+        "html": "aéb"
+    },
+    {
+        "name": "cursor position past the screen",
+        "width": 5,
+        "height": 3,
+        "chunks": [
+            "\u001b[9;9HX"
+        ],
+        "lines": [
+            "",
+            "",
+            "    X"
+        ],
+        "scrollback": [],
+        "screen": "\n\n    X",
+        "styled": "\n\n    X",
+        "cells": [
+            [
+                0,
+                []
+            ],
+            [
+                1,
+                []
+            ],
+            [
+                2,
+                [
+                    [
+                        0,
+                        " ",
+                        ""
+                    ],
+                    [
+                        1,
+                        " ",
+                        ""
+                    ],
+                    [
+                        2,
+                        " ",
+                        ""
+                    ],
+                    [
+                        3,
+                        " ",
+                        ""
+                    ],
+                    [
+                        4,
+                        "X",
+                        ""
+                    ]
+                ]
+            ]
+        ],
+        "html": "\n\n    X"
+    },
+    {
+        "name": "cursor position zero",
+        "width": 5,
+        "height": 3,
+        "chunks": [
+            "ab\u001b[0;0HX"
+        ],
+        "lines": [
+            "Xb",
+            "",
+            ""
+        ],
+        "scrollback": [],
+        "screen": "Xb",
+        "styled": "Xb",
+        "cells": [
+            [
+                0,
+                [
+                    [
+                        0,
+                        "X",
+                        ""
+                    ],
+                    [
+                        1,
+                        "b",
+                        ""
+                    ]
+                ]
+            ],
+            [
+                1,
+                []
+            ],
+            [
+                2,
+                []
+            ]
+        ],
+        "html": "Xb"
+    },
+    {
+        "name": "cursor column with text after the number",
+        "width": 20,
+        "height": 3,
+        "chunks": [
+            "\u001b[3x;2HX"
+        ],
+        "lines": [
+            ";2HX",
+            "",
+            ""
+        ],
+        "scrollback": [],
+        "screen": ";2HX",
+        "styled": ";2HX",
+        "cells": [
+            [
+                0,
+                [
+                    [
+                        0,
+                        ";",
+                        ""
+                    ],
+                    [
+                        1,
+                        "2",
+                        ""
+                    ],
+                    [
+                        2,
+                        "H",
+                        ""
+                    ],
+                    [
+                        3,
+                        "X",
+                        ""
+                    ]
+                ]
+            ],
+            [
+                1,
+                []
+            ],
+            [
+                2,
+                []
+            ]
+        ],
+        "html": ";2HX"
+    },
+    {
+        "name": "cursor forward past the edge",
+        "width": 5,
+        "height": 3,
+        "chunks": [
+            "\u001b[20CX"
+        ],
+        "lines": [
+            "    X",
+            "",
+            ""
+        ],
+        "scrollback": [],
+        "screen": "    X",
+        "styled": "    X",
+        "cells": [
+            [
+                0,
+                [
+                    [
+                        0,
+                        " ",
+                        ""
+                    ],
+                    [
+                        1,
+                        " ",
+                        ""
+                    ],
+                    [
+                        2,
+                        " ",
+                        ""
+                    ],
+                    [
+                        3,
+                        " ",
+                        ""
+                    ],
+                    [
+                        4,
+                        "X",
+                        ""
+                    ]
+                ]
+            ],
+            [
+                1,
+                []
+            ],
+            [
+                2,
+                []
+            ]
+        ],
+        "html": "    X"
+    },
+    {
+        "name": "huge repeat count",
+        "width": 5,
+        "height": 3,
+        "chunks": [
+            "\u001b[99999999999999999999BX"
+        ],
+        "lines": [
+            "",
+            "",
+            "X"
+        ],
+        "scrollback": [],
+        "screen": "\n\nX",
+        "styled": "\n\nX",
+        "cells": [
+            [
+                0,
+                []
+            ],
+            [
+                1,
+                []
+            ],
+            [
+                2,
+                [
+                    [
+                        0,
+                        "X",
+                        ""
+                    ]
+                ]
+            ]
+        ],
+        "html": "\n\nX"
+    },
+    {
+        "name": "erase below",
+        "width": 10,
+        "height": 4,
+        "chunks": [
+            "aa\nbb\ncc\u001b[2;2H\u001b[J"
+        ],
+        "lines": [
+            "aa",
+            "b",
+            "",
+            ""
+        ],
+        "scrollback": [],
+        "screen": "aa\nb",
+        "styled": "aa\nb",
+        "cells": [
+            [
+                0,
+                [
+                    [
+                        0,
+                        "a",
+                        ""
+                    ],
+                    [
+                        1,
+                        "a",
+                        ""
+                    ]
+                ]
+            ],
+            [
+                1,
+                [
+                    [
+                        0,
+                        "b",
+                        ""
+                    ]
+                ]
+            ],
+            [
+                2,
+                []
+            ],
+            [
+                3,
+                []
+            ]
+        ],
+        "html": "aa\nb"
+    },
+    {
+        "name": "erase above",
+        "width": 10,
+        "height": 4,
+        "chunks": [
+            "aa\nbb\ncc\u001b[2;1H\u001b[1J"
+        ],
+        "lines": [
+            "",
+            " b",
+            "cc",
+            ""
+        ],
+        "scrollback": [],
+        "screen": "\n b\ncc",
+        "styled": "\n b\ncc",
+        "cells": [
+            [
+                0,
+                []
+            ],
+            [
+                1,
+                [
+                    [
+                        1,
+                        "b",
+                        ""
+                    ]
+                ]
+            ],
+            [
+                2,
+                [
+                    [
+                        0,
+                        "c",
+                        ""
+                    ],
+                    [
+                        1,
+                        "c",
+                        ""
+                    ]
+                ]
+            ],
+            [
+                3,
+                []
+            ]
+        ],
+        "html": "\n b\ncc"
+    },
+    {
+        "name": "erase all",
+        "width": 10,
+        "height": 4,
+        "chunks": [
+            "aa\nbb\u001b[2J"
+        ],
+        "lines": [
+            "",
+            "",
+            "",
+            ""
+        ],
+        "scrollback": [],
+        "screen": "",
+        "styled": "",
+        "cells": [
+            [
+                0,
+                []
+            ],
+            [
+                1,
+                []
+            ],
+            [
+                2,
+                []
+            ],
+            [
+                3,
+                []
+            ]
+        ],
+        "html": ""
+    },
+    {
+        "name": "erase all and scrollback",
+        "width": 10,
+        "height": 2,
+        "chunks": [
+            "aa\nbb\ncc\u001b[3Jd"
+        ],
+        "lines": [
+            "",
+            "  d"
+        ],
+        "scrollback": [],
+        "screen": "\n  d",
+        "styled": "\n  d",
+        "cells": [
+            [
+                0,
+                []
+            ],
+            [
+                1,
+                [
+                    [
+                        0,
+                        " ",
+                        ""
+                    ],
+                    [
+                        1,
+                        " ",
+                        ""
+                    ],
+                    [
+                        2,
+                        "d",
+                        ""
+                    ]
+                ]
+            ]
+        ],
+        "html": "\n  d"
+    },
+    {
+        "name": "erase with an unknown mode",
+        "width": 10,
+        "height": 2,
+        "chunks": [
+            "aa\u001b[5J\u001b[5Kb"
+        ],
+        "lines": [
+            "aab",
+            ""
+        ],
+        "scrollback": [],
+        "screen": "aab",
+        "styled": "aab",
+        "cells": [
+            [
+                0,
+                [
+                    [
+                        0,
+                        "a",
+                        ""
+                    ],
+                    [
+                        1,
+                        "a",
+                        ""
+                    ],
+                    [
+                        2,
+                        "b",
+                        ""
+                    ]
+                ]
+            ],
+            [
+                1,
+                []
+            ]
+        ],
+        "html": "aab"
+    },
+    {
+        "name": "erase the line",
+        "width": 10,
+        "height": 2,
+        "chunks": [
+            "abcd\u001b[2Kx"
+        ],
+        "lines": [
+            "    x",
+            ""
+        ],
+        "scrollback": [],
+        "screen": "    x",
+        "styled": "    x",
+        "cells": [
+            [
+                0,
+                [
+                    [
+                        0,
+                        " ",
+                        ""
+                    ],
+                    [
+                        1,
+                        " ",
+                        ""
+                    ],
+                    [
+                        2,
+                        " ",
+                        ""
+                    ],
+                    [
+                        3,
+                        " ",
+                        ""
+                    ],
+                    [
+                        4,
+                        "x",
+                        ""
+                    ]
+                ]
+            ],
+            [
+                1,
+                []
+            ]
+        ],
+        "html": "    x"
+    },
+    {
+        "name": "write after an erase to the end",
+        "width": 20,
+        "height": 3,
+        "chunks": [
+            "ABCDEF",
+            "\u001b[1;3H\u001b[0K",
+            "\u001b[1;6HZ"
+        ],
+        "lines": [
+            "AB   Z",
+            "",
+            ""
+        ],
+        "scrollback": [],
+        "screen": "AB   Z",
+        "styled": "AB   Z",
+        "cells": [
+            [
+                0,
+                [
+                    [
+                        0,
+                        "A",
+                        ""
+                    ],
+                    [
+                        1,
+                        "B",
+                        ""
+                    ],
+                    [
+                        2,
+                        " ",
+                        ""
+                    ],
+                    [
+                        3,
+                        " ",
+                        ""
+                    ],
+                    [
+                        4,
+                        " ",
+                        ""
+                    ],
+                    [
+                        5,
+                        "Z",
+                        ""
+                    ]
+                ]
+            ],
+            [
+                1,
+                []
+            ],
+            [
+                2,
+                []
+            ]
+        ],
+        "html": "AB   Z"
+    },
+    {
+        "name": "write right of an erased range",
+        "width": 20,
+        "height": 3,
+        "chunks": [
+            "abcdefghij",
+            "\u001b[1;5H\u001b[1K",
+            "\u001b[1;13HX"
+        ],
+        "lines": [
+            "     fghij  X",
+            "",
+            ""
+        ],
+        "scrollback": [],
+        "screen": "     fghij  X",
+        "styled": "     fghij  X",
+        "cells": [
+            [
+                0,
+                [
+                    [
+                        5,
+                        "f",
+                        ""
+                    ],
+                    [
+                        6,
+                        "g",
+                        ""
+                    ],
+                    [
+                        7,
+                        "h",
+                        ""
+                    ],
+                    [
+                        8,
+                        "i",
+                        ""
+                    ],
+                    [
+                        9,
+                        "j",
+                        ""
+                    ],
+                    [
+                        0,
+                        " ",
+                        ""
+                    ],
+                    [
+                        1,
+                        " ",
+                        ""
+                    ],
+                    [
+                        2,
+                        " ",
+                        ""
+                    ],
+                    [
+                        3,
+                        " ",
+                        ""
+                    ],
+                    [
+                        4,
+                        " ",
+                        ""
+                    ],
+                    [
+                        10,
+                        " ",
+                        ""
+                    ],
+                    [
+                        11,
+                        " ",
+                        ""
+                    ],
+                    [
+                        12,
+                        "X",
+                        ""
+                    ]
+                ]
+            ],
+            [
+                1,
+                []
+            ],
+            [
+                2,
+                []
+            ]
+        ],
+        "html": "     fghij  X"
+    },
+    {
+        "name": "erase from the start on a continuation cell",
+        "width": 20,
+        "height": 3,
+        "chunks": [
+            "a你b",
+            "\u001b[1;3H\u001b[1K"
+        ],
+        "lines": [
+            "   b",
+            "",
+            ""
+        ],
+        "scrollback": [],
+        "screen": "   b",
+        "styled": "   b",
+        "cells": [
+            [
+                0,
+                [
+                    [
+                        3,
+                        "b",
+                        ""
+                    ]
+                ]
+            ],
+            [
+                1,
+                []
+            ],
+            [
+                2,
+                []
+            ]
+        ],
+        "html": "   b"
+    },
+    {
+        "name": "DEL right of an erased range",
+        "width": 20,
+        "height": 3,
+        "chunks": [
+            "abcdef",
+            "\u001b[1;3H\u001b[1K",
+            "\u001b[1;5H"
+        ],
+        "lines": [
+            "    ef",
+            "",
+            ""
+        ],
+        "scrollback": [],
+        "screen": "    ef",
+        "styled": "    ef",
+        "cells": [
+            [
+                0,
+                [
+                    [
+                        3,
+                        " ",
+                        ""
+                    ],
+                    [
+                        4,
+                        "e",
+                        ""
+                    ],
+                    [
+                        5,
+                        "f",
+                        ""
+                    ]
+                ]
+            ],
+            [
+                1,
+                []
+            ],
+            [
+                2,
+                []
+            ]
+        ],
+        "html": "    ef"
+    },
+    {
+        "name": "erase in display from a continuation cell",
+        "width": 20,
+        "height": 3,
+        "chunks": [
+            "你好",
+            "\u001b[1;2H\u001b[J"
+        ],
+        "lines": [
+            "",
+            "",
+            ""
+        ],
+        "scrollback": [],
+        "screen": "",
+        "styled": "",
+        "cells": [
+            [
+                0,
+                []
+            ],
+            [
+                1,
+                []
+            ],
+            [
+                2,
+                []
+            ]
+        ],
+        "html": ""
+    },
+    {
+        "name": "SGR without parameters",
+        "width": 20,
+        "height": 3,
+        "chunks": [
+            "\u001b[1ma\u001b[mb"
+        ],
+        "lines": [
+            "ab",
+            "",
+            ""
+        ],
+        "scrollback": [],
+        "screen": "ab",
+        "styled": "\u001b[1ma\u001b[0mb",
+        "cells": [
+            [
+                0,
+                [
+                    [
+                        0,
+                        "a",
+                        "\u001b[1m"
+                    ],
+                    [
+                        1,
+                        "b",
+                        ""
+                    ]
+                ]
+            ],
+            [
+                1,
+                []
+            ],
+            [
+                2,
+                []
+            ]
+        ],
+        "html": "<span style=\"font-weight: bold;\">a</span>b"
+    },
+    {
+        "name": "SGR with an empty parameter",
+        "width": 20,
+        "height": 3,
+        "chunks": [
+            "\u001b[;1ma"
+        ],
+        "lines": [
+            "a",
+            "",
+            ""
+        ],
+        "scrollback": [],
+        "screen": "a",
+        "styled": "\u001b[1ma\u001b[0m",
+        "cells": [
+            [
+                0,
+                [
+                    [
+                        0,
+                        "a",
+                        "\u001b[1m"
+                    ]
+                ]
+            ],
+            [
+                1,
+                []
+            ],
+            [
+                2,
+                []
+            ]
+        ],
+        "html": "<span style=\"font-weight: bold;\">a</span>"
+    },
+    {
+        "name": "private SGR",
+        "width": 20,
+        "height": 3,
+        "chunks": [
+            "\u001b[?1ma"
+        ],
+        "lines": [
+            "a",
+            "",
+            ""
+        ],
+        "scrollback": [],
+        "screen": "a",
+        "styled": "\u001b[1ma\u001b[0m",
+        "cells": [
+            [
+                0,
+                [
+                    [
+                        0,
+                        "a",
+                        "\u001b[1m"
+                    ]
+                ]
+            ],
+            [
+                1,
+                []
+            ],
+            [
+                2,
+                []
+            ]
+        ],
+        "html": "<span style=\"font-weight: bold;\">a</span>"
+    },
+    {
+        "name": "reverse video",
+        "width": 20,
+        "height": 3,
+        "chunks": [
+            "\u001b[7ma\u001b[27mb"
+        ],
+        "lines": [
+            "ab",
+            "",
+            ""
+        ],
+        "scrollback": [],
+        "screen": "ab",
+        "styled": "\u001b[7ma\u001b[0mb",
+        "cells": [
+            [
+                0,
+                [
+                    [
+                        0,
+                        "a",
+                        "\u001b[7m"
+                    ],
+                    [
+                        1,
+                        "b",
+                        ""
+                    ]
+                ]
+            ],
+            [
+                1,
+                []
+            ],
+            [
+                2,
+                []
+            ]
+        ],
+        "html": "<span style=\"color: #1e1e1e; background-color: #d4d4d4;\">a</span>b"
+    },
+    {
+        "name": "reverse video with colors",
+        "width": 20,
+        "height": 3,
+        "chunks": [
+            "\u001b[31;42;7ma"
+        ],
+        "lines": [
+            "a",
+            "",
+            ""
+        ],
+        "scrollback": [],
+        "screen": "a",
+        "styled": "\u001b[7;31;42ma\u001b[0m",
+        "cells": [
+            [
+                0,
+                [
+                    [
+                        0,
+                        "a",
+                        "\u001b[7;31;42m"
+                    ]
+                ]
+            ],
+            [
+                1,
+                []
+            ],
+            [
+                2,
+                []
+            ]
+        ],
+        "html": "<span style=\"color: #00cd00; background-color: #cd0000;\">a</span>"
+    },
+    {
+        "name": "curly underline",
+        "width": 20,
+        "height": 3,
+        "chunks": [
+            "\u001b[4:3ma"
+        ],
+        "lines": [
+            "a",
+            "",
+            ""
+        ],
+        "scrollback": [],
+        "screen": "a",
+        "styled": "\u001b[4:3ma\u001b[0m",
+        "cells": [
+            [
+                0,
+                [
+                    [
+                        0,
+                        "a",
+                        "\u001b[4:3m"
+                    ]
+                ]
+            ],
+            [
+                1,
+                []
+            ],
+            [
+                2,
+                []
+            ]
+        ],
+        "html": "<span style=\"text-decoration: underline;\">a</span>"
+    },
+    {
+        "name": "underline off with a colon",
+        "width": 20,
+        "height": 3,
+        "chunks": [
+            "\u001b[4:0ma"
+        ],
+        "lines": [
+            "a",
+            "",
+            ""
+        ],
+        "scrollback": [],
+        "screen": "a",
+        "styled": "a",
+        "cells": [
+            [
+                0,
+                [
+                    [
+                        0,
+                        "a",
+                        ""
+                    ]
+                ]
+            ],
+            [
+                1,
+                []
+            ],
+            [
+                2,
+                []
+            ]
+        ],
+        "html": "a"
+    },
+    {
+        "name": "colon color",
+        "width": 20,
+        "height": 3,
+        "chunks": [
+            "\u001b[38:2:1:2:3ma"
+        ],
+        "lines": [
+            "a",
+            "",
+            ""
+        ],
+        "scrollback": [],
+        "screen": "a",
+        "styled": "a",
+        "cells": [
+            [
+                0,
+                [
+                    [
+                        0,
+                        "a",
+                        ""
+                    ]
+                ]
+            ],
+            [
+                1,
+                []
+            ],
+            [
+                2,
+                []
+            ]
+        ],
+        "html": "a"
+    },
+    {
+        "name": "cut 256-color",
+        "width": 20,
+        "height": 3,
+        "chunks": [
+            "\u001b[38;5ma"
+        ],
+        "lines": [
+            "a",
+            "",
+            ""
+        ],
+        "scrollback": [],
+        "screen": "a",
+        "styled": "a",
+        "cells": [
+            [
+                0,
+                [
+                    [
+                        0,
+                        "a",
+                        ""
+                    ]
+                ]
+            ],
+            [
+                1,
+                []
+            ],
+            [
+                2,
+                []
+            ]
+        ],
+        "html": "a"
+    },
+    {
+        "name": "cut truecolor",
+        "width": 20,
+        "height": 3,
+        "chunks": [
+            "\u001b[38;2;1;2ma"
+        ],
+        "lines": [
+            "a",
+            "",
+            ""
+        ],
+        "scrollback": [],
+        "screen": "a",
+        "styled": "a",
+        "cells": [
+            [
+                0,
+                [
+                    [
+                        0,
+                        "a",
+                        ""
+                    ]
+                ]
+            ],
+            [
+                1,
+                []
+            ],
+            [
+                2,
+                []
+            ]
+        ],
+        "html": "a"
+    },
+    {
+        "name": "256-color out of range",
+        "width": 20,
+        "height": 3,
+        "chunks": [
+            "\u001b[38;5;256ma"
+        ],
+        "lines": [
+            "a",
+            "",
+            ""
+        ],
+        "scrollback": [],
+        "screen": "a",
+        "styled": "\u001b[38;5;256ma\u001b[0m",
+        "cells": [
+            [
+                0,
+                [
+                    [
+                        0,
+                        "a",
+                        "\u001b[38;5;256m"
+                    ]
+                ]
+            ],
+            [
+                1,
+                []
+            ],
+            [
+                2,
+                []
+            ]
+        ],
+        "html": "a"
+    },
+    {
+        "name": "truecolor out of range",
+        "width": 20,
+        "height": 3,
+        "chunks": [
+            "\u001b[48;2;1;2;256ma"
+        ],
+        "lines": [
+            "a",
+            "",
+            ""
+        ],
+        "scrollback": [],
+        "screen": "a",
+        "styled": "\u001b[48;2;1;2;256ma\u001b[0m",
+        "cells": [
+            [
+                0,
+                [
+                    [
+                        0,
+                        "a",
+                        "\u001b[48;2;1;2;256m"
+                    ]
+                ]
+            ],
+            [
+                1,
+                []
+            ],
+            [
+                2,
+                []
+            ]
+        ],
+        "html": "a"
+    },
+    {
+        "name": "unknown extended color mode",
+        "width": 20,
+        "height": 3,
+        "chunks": [
+            "\u001b[38;3;1;2;3ma"
+        ],
+        "lines": [
+            "a",
+            "",
+            ""
+        ],
+        "scrollback": [],
+        "screen": "a",
+        "styled": "\u001b[1;2;3ma\u001b[0m",
+        "cells": [
+            [
+                0,
+                [
+                    [
+                        0,
+                        "a",
+                        "\u001b[1;2;3m"
+                    ]
+                ]
+            ],
+            [
+                1,
+                []
+            ],
+            [
+                2,
+                []
+            ]
+        ],
+        "html": "<span style=\"font-weight: bold; opacity: 0.7; font-style: italic;\">a</span>"
+    },
+    {
+        "name": "underline color then reset",
+        "width": 20,
+        "height": 3,
+        "chunks": [
+            "\u001b[4;58;5;196ma\u001b[59mb"
+        ],
+        "lines": [
+            "ab",
+            "",
+            ""
+        ],
+        "scrollback": [],
+        "screen": "ab",
+        "styled": "\u001b[4;58;5;196ma\u001b[0m\u001b[4mb\u001b[0m",
+        "cells": [
+            [
+                0,
+                [
+                    [
+                        0,
+                        "a",
+                        "\u001b[4;58;5;196m"
+                    ],
+                    [
+                        1,
+                        "b",
+                        "\u001b[4m"
+                    ]
+                ]
+            ],
+            [
+                1,
+                []
+            ],
+            [
+                2,
+                []
+            ]
+        ],
+        "html": "<span style=\"text-decoration-color: #ff0000; text-decoration: underline;\">a</span><span style=\"text-decoration: underline;\">b</span>"
+    },
+    {
+        "name": "strikethrough and underline",
+        "width": 20,
+        "height": 3,
+        "chunks": [
+            "\u001b[9;4ma"
+        ],
+        "lines": [
+            "a",
+            "",
+            ""
+        ],
+        "scrollback": [],
+        "screen": "a",
+        "styled": "\u001b[4;9ma\u001b[0m",
+        "cells": [
+            [
+                0,
+                [
+                    [
+                        0,
+                        "a",
+                        "\u001b[4;9m"
+                    ]
+                ]
+            ],
+            [
+                1,
+                []
+            ],
+            [
+                2,
+                []
+            ]
+        ],
+        "html": "<span style=\"text-decoration: underline line-through;\">a</span>"
+    },
+    {
+        "name": "dim then reset",
+        "width": 20,
+        "height": 3,
+        "chunks": [
+            "\u001b[2ma\u001b[0mb"
+        ],
+        "lines": [
+            "ab",
+            "",
+            ""
+        ],
+        "scrollback": [],
+        "screen": "ab",
+        "styled": "\u001b[2ma\u001b[0mb",
+        "cells": [
+            [
+                0,
+                [
+                    [
+                        0,
+                        "a",
+                        "\u001b[2m"
+                    ],
+                    [
+                        1,
+                        "b",
+                        ""
+                    ]
+                ]
+            ],
+            [
+                1,
+                []
+            ],
+            [
+                2,
+                []
+            ]
+        ],
+        "html": "<span style=\"opacity: 0.7;\">a</span>b"
+    },
+    {
+        "name": "reset in the middle",
+        "width": 20,
+        "height": 3,
+        "chunks": [
+            "\u001b[1;0;3ma"
+        ],
+        "lines": [
+            "a",
+            "",
+            ""
+        ],
+        "scrollback": [],
+        "screen": "a",
+        "styled": "\u001b[3ma\u001b[0m",
+        "cells": [
+            [
+                0,
+                [
+                    [
+                        0,
+                        "a",
+                        "\u001b[3m"
+                    ]
+                ]
+            ],
+            [
+                1,
+                []
+            ],
+            [
+                2,
+                []
+            ]
+        ],
+        "html": "<span style=\"font-style: italic;\">a</span>"
+    },
+    {
+        "name": "unknown codes",
+        "width": 20,
+        "height": 3,
+        "chunks": [
+            "\u001b[5;6;8;21;53ma"
+        ],
+        "lines": [
+            "a",
+            "",
+            ""
+        ],
+        "scrollback": [],
+        "screen": "a",
+        "styled": "\u001b[21;5;8ma\u001b[0m",
+        "cells": [
+            [
+                0,
+                [
+                    [
+                        0,
+                        "a",
+                        "\u001b[21;5;8m"
+                    ]
+                ]
+            ],
+            [
+                1,
+                []
+            ],
+            [
+                2,
+                []
+            ]
+        ],
+        "html": "a"
+    },
+    {
+        "name": "bright colors",
+        "width": 20,
+        "height": 3,
+        "chunks": [
+            "\u001b[90;107ma"
+        ],
+        "lines": [
+            "a",
+            "",
+            ""
+        ],
+        "scrollback": [],
+        "screen": "a",
+        "styled": "\u001b[90;107ma\u001b[0m",
+        "cells": [
+            [
+                0,
+                [
+                    [
+                        0,
+                        "a",
+                        "\u001b[90;107m"
+                    ]
+                ]
+            ],
+            [
+                1,
+                []
+            ],
+            [
+                2,
+                []
+            ]
+        ],
+        "html": "<span style=\"color: #7f7f7f; background-color: #ffffff;\">a</span>"
+    },
+    {
+        "name": "html entities",
+        "width": 40,
+        "height": 3,
+        "chunks": [
+            "<a href=\"x\">'&amp;</a>"
+        ],
+        "lines": [
+            "<a href=\"x\">'&amp;</a>",
+            "",
+            ""
+        ],
+        "scrollback": [],
+        "screen": "<a href=\"x\">'&amp;</a>",
+        "styled": "<a href=\"x\">'&amp;</a>",
+        "cells": [
+            [
+                0,
+                [
+                    [
+                        0,
+                        "<",
+                        ""
+                    ],
+                    [
+                        1,
+                        "a",
+                        ""
+                    ],
+                    [
+                        2,
+                        " ",
+                        ""
+                    ],
+                    [
+                        3,
+                        "h",
+                        ""
+                    ],
+                    [
+                        4,
+                        "r",
+                        ""
+                    ],
+                    [
+                        5,
+                        "e",
+                        ""
+                    ],
+                    [
+                        6,
+                        "f",
+                        ""
+                    ],
+                    [
+                        7,
+                        "=",
+                        ""
+                    ],
+                    [
+                        8,
+                        "\"",
+                        ""
+                    ],
+                    [
+                        9,
+                        "x",
+                        ""
+                    ],
+                    [
+                        10,
+                        "\"",
+                        ""
+                    ],
+                    [
+                        11,
+                        ">",
+                        ""
+                    ],
+                    [
+                        12,
+                        "'",
+                        ""
+                    ],
+                    [
+                        13,
+                        "&",
+                        ""
+                    ],
+                    [
+                        14,
+                        "a",
+                        ""
+                    ],
+                    [
+                        15,
+                        "m",
+                        ""
+                    ],
+                    [
+                        16,
+                        "p",
+                        ""
+                    ],
+                    [
+                        17,
+                        ";",
+                        ""
+                    ],
+                    [
+                        18,
+                        "<",
+                        ""
+                    ],
+                    [
+                        19,
+                        "/",
+                        ""
+                    ],
+                    [
+                        20,
+                        "a",
+                        ""
+                    ],
+                    [
+                        21,
+                        ">",
+                        ""
+                    ]
+                ]
+            ],
+            [
+                1,
+                []
+            ],
+            [
+                2,
+                []
+            ]
+        ],
+        "html": "&lt;a href=&quot;x&quot;&gt;&apos;&amp;amp;&lt;/a&gt;"
+    },
+    {
+        "name": "styled spaces",
+        "width": 20,
+        "height": 3,
+        "chunks": [
+            "\u001b[41m  \u001b[0m"
+        ],
+        "lines": [
+            "  ",
+            "",
+            ""
+        ],
+        "scrollback": [],
+        "screen": "",
+        "styled": "",
+        "cells": [
+            [
+                0,
+                [
+                    [
+                        0,
+                        " ",
+                        "\u001b[41m"
+                    ],
+                    [
+                        1,
+                        " ",
+                        "\u001b[41m"
+                    ]
+                ]
+            ],
+            [
+                1,
+                []
+            ],
+            [
+                2,
+                []
+            ]
+        ],
+        "html": ""
+    },
+    {
+        "name": "styled screen of spaces",
+        "width": 20,
+        "height": 3,
+        "chunks": [
+            "a\n\u001b[41m  \u001b[0m"
+        ],
+        "lines": [
+            "a",
+            "  ",
+            ""
+        ],
+        "scrollback": [],
+        "screen": "a",
+        "styled": "a",
+        "cells": [
+            [
+                0,
+                [
+                    [
+                        0,
+                        "a",
+                        ""
+                    ]
+                ]
+            ],
+            [
+                1,
+                [
+                    [
+                        0,
+                        " ",
+                        "\u001b[41m"
+                    ],
+                    [
+                        1,
+                        " ",
+                        "\u001b[41m"
+                    ]
+                ]
+            ],
+            [
+                2,
+                []
+            ]
+        ],
+        "html": "a"
+    },
+    {
+        "name": "scrollback with wide characters",
+        "width": 10,
+        "height": 1,
+        "chunks": [
+            "你好\nb"
+        ],
+        "lines": [
+            "b"
+        ],
+        "scrollback": [
+            "你好"
+        ],
+        "screen": "b",
+        "styled": "b",
+        "cells": [
+            [
+                0,
+                [
+                    [
+                        0,
+                        "b",
+                        ""
+                    ]
+                ]
+            ]
+        ],
+        "html": "b"
+    },
+    {
+        "name": "scrollback of an erased row",
+        "width": 10,
+        "height": 1,
+        "chunks": [
+            "abc\u001b[1;2H\u001b[1K\nd"
+        ],
+        "lines": [
+            "d"
+        ],
+        "scrollback": [
+            "  c"
+        ],
+        "screen": "d",
+        "styled": "d",
+        "cells": [
+            [
+                0,
+                [
+                    [
+                        0,
+                        "d",
+                        ""
+                    ]
+                ]
+            ]
+        ],
+        "html": "d"
+    }
+]

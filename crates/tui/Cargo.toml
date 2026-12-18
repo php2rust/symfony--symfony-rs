@@ -1,0 +1,32 @@
+[package]
+name = "symfony-tui"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+description = "Port of the symfony/tui component"
+# The integration tests build as one binary (tests/main.rs) instead of one
+# per file: one link and one set of build artifacts.
+autotests = false
+
+[[test]]
+name = "integration"
+path = "tests/main.rs"
+
+[dependencies]
+# Grapheme clusters (`grapheme_str_split()`) and CodePointString::width().
+symfony-string = { path = "../string" }
+# The events extend Symfony\Contracts\EventDispatcher\Event.
+symfony-event-dispatcher-contracts = { path = "../event-dispatcher-contracts" }
+# PHP's ordered arrays: ScreenBuffer's cells, the renderer's CSS map.
+indexmap = "2"
+# PHP's float to string and to int, microtime() and its mocked clock.
+php-value = { workspace = true }
+
+[dev-dependencies]
+rstest = "0.26.1"
+# Reads the recorded vectors (tests/data/*.json).
+serde_json = "1.0.154"
+
+[lints]
+workspace = true

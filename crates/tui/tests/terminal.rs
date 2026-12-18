@@ -1,0 +1,8 @@
+//! The tests of `Symfony\Component\Tui\Terminal`.
+//!
+//! Upstream: none
+
+mod bell_test;
+mod screen_buffer_recorded;
+mod screen_buffer_test;
+mod virtual_terminal_test;

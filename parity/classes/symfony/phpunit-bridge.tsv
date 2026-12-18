@@ -1,0 +1,34 @@
+# symfony/phpunit-bridge at 787a8c62569b9b119262c2ee04582a36f3b00d42: upstream file	classes	code lines	status	rust files
+Attribute/DnsSensitive.php	DnsSensitive	9	pending	
+Attribute/TimeSensitive.php	TimeSensitive	9	pending	
+ClassExistsMock.php	ClassExistsMock	63	pending	
+ClockMock.php	ClockMock	139	pending	
+ConstraintTrait.php	ConstraintTrait ConstraintTrait	14	pending	
+CoverageListener.php	CoverageListener	80	pending	
+DeprecationErrorHandler.php	DeprecationErrorHandler	317	pending	
+DeprecationErrorHandler/Configuration.php	Configuration	273	pending	
+DeprecationErrorHandler/Deprecation.php	Deprecation	313	pending	
+DeprecationErrorHandler/DeprecationGroup.php	DeprecationGroup	32	pending	
+DeprecationErrorHandler/DeprecationNotice.php	DeprecationNotice	26	pending	
+DnsMock.php	DnsMock	185	pending	
+ExpectDeprecationTrait.php	ExpectDeprecationTrait ExpectDeprecationTrait	14	pending	
+ExpectUserDeprecationMessageTrait.php	ExpectUserDeprecationMessageTrait ExpectUserDeprecationMessageTrait	16	pending	
+Extension/EnableClockMockSubscriber.php	EnableClockMockSubscriber	31	pending	
+Extension/RegisterClockMockSubscriber.php	RegisterClockMockSubscriber	31	pending	
+Extension/RegisterDnsMockSubscriber.php	RegisterDnsMockSubscriber	31	pending	
+Legacy/CommandForV8.php	CommandForV8	36	pending	
+Legacy/CommandForV9.php	CommandForV9	41	pending	
+Legacy/ConstraintLogicTrait.php	ConstraintLogicTrait	38	pending	
+Legacy/ConstraintTraitForV8.php	ConstraintTraitForV8	29	pending	
+Legacy/ConstraintTraitForV9.php	ConstraintTraitForV9	29	pending	
+Legacy/ExpectDeprecationTraitBeforeV8_4.php	ExpectDeprecationTraitBeforeV8_4	22	pending	
+Legacy/ExpectDeprecationTraitForV8_4.php	ExpectDeprecationTraitForV8_4	33	pending	
+Legacy/PolyfillAssertTrait.php	PolyfillAssertTrait	56	pending	
+Legacy/SymfonyTestsListenerForV7.php	SymfonyTestsListenerForV7	34	pending	
+Legacy/SymfonyTestsListenerTrait.php	SymfonyTestsListenerTrait	302	pending	
+Metadata/AttributeReader.php	AttributeReader	33	pending	
+SymfonyExtension.php	SymfonyExtension	129	pending	
+SymfonyTestsListener.php	SymfonyTestsListener	7	pending	
+TextUI/Command.php	Command	11	pending	
+bin/simple-phpunit.php	SymfonyExcludeListSimplePhpunit	382	pending	
+bootstrap.php	-	21	pending	

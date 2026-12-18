@@ -10,6 +10,7 @@ members = [
     "crates/psr-http-message-bridge",
     "crates/remote-event",
     "crates/semaphore",
+    "crates/tui",
     "crates/ldap",
     "crates/web-link",
     "crates/php-classes",

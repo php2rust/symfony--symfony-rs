@@ -8128,6 +8128,18 @@ dependencies = [
 ]
 
 [[package]]
+name = "symfony-tui"
+version = "0.1.0"
+dependencies = [
+ "indexmap",
+ "php2rust-value",
+ "rstest",
+ "serde_json",
+ "symfony-event-dispatcher-contracts",
+ "symfony-string",
+]
+
+[[package]]
 name = "symfony-turbo-sms-notifier"
 version = "0.1.0"
 dependencies = [
