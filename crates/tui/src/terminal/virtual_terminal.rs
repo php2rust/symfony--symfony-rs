@@ -28,6 +28,10 @@ pub struct VirtualTerminal {
     output: Vec<u8>,
     stdin_buffer: Option<StdinBuffer>,
     on_resize: Option<Callback>,
+    /// Counts the calls of `start()` and `stop()`: a shared terminal's
+    /// handler that ran one of them must not get its old buffer or resize
+    /// callback back. Rust only.
+    generation: u64,
     columns: i64,
     rows: i64,
     kitty_protocol_active: bool,
@@ -60,6 +64,7 @@ impl VirtualTerminal {
             output: Vec::new(),
             stdin_buffer: None,
             on_resize: None,
+            generation: 0,
             columns,
             rows,
             kitty_protocol_active,
@@ -108,6 +113,53 @@ impl VirtualTerminal {
         }
     }
 
+    /// [`VirtualTerminal::simulate_input()`] on a terminal shared with the
+    /// TUI, whose input handler reads and writes the terminal again. Rust
+    /// only: the buffer is taken out of the cell while it runs, and put
+    /// back unless the handler stopped or restarted the terminal. As
+    /// upstream's nullsafe `flush()`, a buffer dropped by `stop()` while
+    /// processing is not flushed.
+    pub fn simulate_input_shared(terminal: &RefCell<Self>, data: &[u8]) {
+        let (mut stdin_buffer, generation) = {
+            let mut this = terminal.borrow_mut();
+            let Some(stdin_buffer) = this.stdin_buffer.take() else {
+                return;
+            };
+            (stdin_buffer, this.generation)
+        };
+
+        stdin_buffer.process(data);
+        if terminal.borrow().generation != generation {
+            return;
+        }
+        stdin_buffer.flush();
+
+        let mut this = terminal.borrow_mut();
+        if this.generation == generation {
+            this.stdin_buffer = Some(stdin_buffer);
+        }
+    }
+
+    /// [`VirtualTerminal::simulate_resize()`] on a terminal shared with
+    /// the TUI, whose resize handler reads the terminal again. Rust only,
+    /// as [`VirtualTerminal::simulate_input_shared()`].
+    pub fn simulate_resize_shared(terminal: &RefCell<Self>, columns: i64, rows: i64) {
+        let (on_resize, generation) = {
+            let mut this = terminal.borrow_mut();
+            this.columns = columns;
+            this.rows = rows;
+            (this.on_resize.take(), this.generation)
+        };
+
+        if let Some(mut on_resize) = on_resize {
+            on_resize();
+            let mut this = terminal.borrow_mut();
+            if this.generation == generation {
+                this.on_resize = Some(on_resize);
+            }
+        }
+    }
+
     /// `setKittyProtocolActive()`.
     pub fn set_kitty_protocol_active(&mut self, active: bool) {
         self.kitty_protocol_active = active;
@@ -121,6 +173,7 @@ impl TerminalInterface for VirtualTerminal {
         on_resize: Callback,
         _on_kitty_protocol_activated: Callback,
     ) {
+        self.generation = self.generation.wrapping_add(1);
         self.on_resize = Some(on_resize);
 
         // Set up StdinBuffer for input parsing (matches real Terminal behavior)
@@ -137,6 +190,7 @@ impl TerminalInterface for VirtualTerminal {
     }
 
     fn stop(&mut self) {
+        self.generation = self.generation.wrapping_add(1);
         self.on_resize = None;
         self.stdin_buffer = None;
     }

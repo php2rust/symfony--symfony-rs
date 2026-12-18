@@ -19,4 +19,6 @@ mod render;
 mod style;
 mod support;
 mod terminal;
+mod tui_cascading_stylesheet_test;
+mod tui_test;
 mod widget;
