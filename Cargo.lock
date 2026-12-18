@@ -3867,6 +3867,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "pheanstalk"
+version = "0.1.0"
+source = "git+https://github.com/php2rust/pheanstalk--pheanstalk-rs?rev=859e78ffc7c3544ce45310a2833250ca654aa194#859e78ffc7c3544ce45310a2833250ca654aa194"
+dependencies = [
+ "regex",
+ "socket2",
+]
+
+[[package]]
 name = "phf"
 version = "0.14.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -5684,6 +5693,18 @@ dependencies = [
  "symfony-event-dispatcher-contracts",
  "symfony-http-client",
  "symfony-notifier",
+]
+
+[[package]]
+name = "symfony-beanstalkd-messenger"
+version = "0.1.0"
+dependencies = [
+ "pheanstalk",
+ "php2rust-value",
+ "rstest",
+ "symfony-error-handler",
+ "symfony-messenger",
+ "symfony-serializer",
 ]
 
 [[package]]

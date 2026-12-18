@@ -159,6 +159,7 @@ included, with 0 failed and 3 ignored (December 8, 2026, after
 | [`symfony-redis-messenger`](crates/redis-messenger/README.md) | `symfony/redis-messenger` | The Redis Streams transport of symfony/messenger (`Connection` with delayed messages, claims of abandoned messages, Sentinel and cluster DSNs; `RedisTransport`, its receiver, sender and factory) on symfony-cache's Redis client |
 | [`symfony-doctrine-messenger`](crates/doctrine-messenger/README.md) | `symfony/doctrine-messenger` | The Doctrine DBAL transport of symfony/messenger (`Connection` with delayed messages, redelivery and keepalive; `PostgreSqlConnection` with LISTEN/NOTIFY; the receiver, sender, transport, factory and `PostgreSqlNotifyOnIdleListener`) on the doctrine/dbal port |
 | [`symfony-amqp-messenger`](crates/amqp-messenger/README.md) | `symfony/amqp-messenger` | The AMQP (RabbitMQ) transport of symfony/messenger (`Connection` with delay and retry queues, publisher confirms and heartbeats; `AmqpTransport`, its receiver, sender, stamps and factory) on a small ext-amqp layer over the lapin client |
+| [`symfony-beanstalkd-messenger`](crates/beanstalkd-messenger/README.md) | `symfony/beanstalkd-messenger` | The Beanstalkd transport of symfony/messenger (`Connection` with reconnect and keepalive; `BeanstalkdTransport`, its receiver, sender, stamps and factory) on the Rust port of pda/pheanstalk |
 | [`symfony-psr-http-message-bridge`](crates/psr-http-message-bridge/README.md) | `symfony/psr-http-message-bridge` | `PsrHttpFactory` (HttpFoundation requests and responses to PSR-7 ones, over nyholm/psr7 or other PSR-17 factories), `HttpFoundationFactory` (PSR-7 to HttpFoundation, with the bridge's `UploadedFile`), `PsrServerRequestResolver` and `PsrResponseListener` (feature `http-kernel`) |
 | [`symfony-config`](crates/config/README.md) | `symfony/config` | Definition, Builder, dumpers, XmlUtils, loaders, resources, ConfigCache |
 | `symfony-console` | `symfony/console` | The Yaml and Dotenv commands use the [workspace Console crate](crates/console) |
@@ -380,6 +381,7 @@ percentage; later changes are authoritative in `parity/`):
 | symfony/asset | 34 | 34 | 0 | 0 |
 | symfony/azure-mailer | 10 | 10 | 0 | 0 |
 | symfony/bandwidth-notifier | 17 | 17 | 0 | 0 |
+| symfony/beanstalkd-messenger | 57 | 54 | 3 | 0 |
 | symfony/bluesky-notifier | 30 | 30 | 0 | 0 |
 | symfony/brevo-mailer | 16 | 16 | 0 | 0 |
 | symfony/brevo-notifier | 14 | 14 | 0 | 0 |
@@ -552,7 +554,7 @@ percentage; later changes are authoritative in `parity/`):
 | symfony/yunpian-notifier | 12 | 12 | 0 | 0 |
 | symfony/zendesk-notifier | 11 | 11 | 0 | 0 |
 | symfony/zulip-notifier | 18 | 18 | 0 | 0 |
-| **Total** | **27,325** | **26,299** | **801** | **225** |
+| **Total** | **27,382** | **26,353** | **804** | **225** |
 
 The packages that moved to their own php2rust repositories, and the
 dependencies ported in their own php2rust repositories, keep their test

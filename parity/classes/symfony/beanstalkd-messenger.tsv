@@ -1,0 +1,8 @@
+# symfony/beanstalkd-messenger at ebaa7439ec394fef70cf73655769d881433bdd75: upstream file	classes	code lines	status	rust files
+Transport/BeanstalkdPriorityStamp.php	BeanstalkdPriorityStamp	9	ported	crates/beanstalkd-messenger/src/transport/beanstalkd_priority_stamp.rs
+Transport/BeanstalkdReceivedStamp.php	BeanstalkdReceivedStamp	18	ported	crates/beanstalkd-messenger/src/transport/beanstalkd_received_stamp.rs
+Transport/BeanstalkdReceiver.php	BeanstalkdReceiver	63	ported	crates/beanstalkd-messenger/src/transport/beanstalkd_receiver.rs
+Transport/BeanstalkdSender.php	BeanstalkdSender	28	ported	crates/beanstalkd-messenger/src/transport/beanstalkd_sender.rs
+Transport/BeanstalkdTransport.php	BeanstalkdTransport	52	ported	crates/beanstalkd-messenger/src/transport/beanstalkd_transport.rs
+Transport/BeanstalkdTransportFactory.php	BeanstalkdTransportFactory	16	ported	crates/beanstalkd-messenger/src/transport/beanstalkd_transport_factory.rs
+Transport/Connection.php	Connection	231	ported	crates/beanstalkd-messenger/src/transport/connection.rs
