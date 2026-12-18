@@ -15,6 +15,7 @@ pub mod php_executable_finder;
 mod pipes;
 pub mod process;
 pub mod process_utils;
+mod windows_pipes;
 
 pub use exception::{Error, Result};
 pub use executable_finder::ExecutableFinder;

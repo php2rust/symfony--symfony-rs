@@ -20,7 +20,7 @@ assert_eq!("foo\n", process.get_output()?);
 
 | Contract | Source | Evidence |
 |---|---|---|
-| `Process`: array and shell command lines (`"${:NAME}"` placeholders, escaping), `run()`, `mustRun()`, `start()`, `restart()`, `wait()`, `waitUntil()`, callbacks, incremental output, `getIterator()` with its flags, output disabled, timeouts and idle timeouts, `stop()` with a signal, `signal()`, ignored signals, exit codes and their texts, the status, `setEnv()` merged with the process environment (`$_ENV`, `$_SERVER`, `putenv()`, `SYMFONY_DOTENV_VARS`), the working directory, TTY and PTY modes, `setOptions()`, `serialize()`/`unserialize()` errors | `Process.php`, `Pipes/*.php` | ProcessTest, ProcessWindowsEnvBlockTest |
+| `Process`: array and shell command lines (`"${:NAME}"` placeholders, escaping), `run()`, `mustRun()`, `start()`, `restart()`, `wait()`, `waitUntil()`, callbacks, incremental output, `getIterator()` with its flags, output disabled, timeouts and idle timeouts, `stop()` with a signal, `signal()`, ignored signals, exit codes and their texts, the status, `setEnv()` merged with the process environment (`$_ENV`, `$_SERVER`, `putenv()`, `SYMFONY_DOTENV_VARS`), the working directory, TTY and PTY modes, `setOptions()`, `serialize()`/`unserialize()` errors | `Process.php`, `Pipes/*.php` (`WindowsPipes.php` on Windows) | ProcessTest, ProcessWindowsEnvBlockTest |
 | Inputs: strings, scalars, streams, `\Iterator`s and generators, another process's output, `InputStream` (`write()`, `onEmpty()`, `close()`) | `InputStream.php`, `ProcessUtils.php` | ProcessTest |
 | `ExecutableFinder` (`PATH`, extra directories, suffixes, `command -v`) and `PhpExecutableFinder` (`PHP_BINARY`, `PHP_PATH`, `PHP_PEAR_PHP_BIN`, `HERD_HOME`) | `ExecutableFinder.php`, `PhpExecutableFinder.php` | ExecutableFinderTest, PhpExecutableFinderTest |
 | `RunProcessMessage`, `RunProcessContext`, `RunProcessMessageHandler` | `Messenger/*.php` | RunProcessMessageHandlerTest |
@@ -37,9 +37,9 @@ Differences:
   `CREATE_NEW_PROCESS_GROUP` and `CREATE_NEW_CONSOLE`. A variable named
   twice with different case is passed once (the later one), as the
   child of `proc_open()` sees it. No TTY or PTY there, as upstream.
-  Each output pipe is read by its own thread, as Windows has no
-  `poll()` on pipes; output written to both pipes at once may be read
-  in another order than PHP's. The tests upstream skips on Windows are
+  The outputs go to `sf_proc_XX.out`/`.err` files in the temporary
+  directory, locked through their `.lock` files, as `WindowsPipes`
+  does; the input goes through a pipe. The tests upstream skips on Windows are
   `cfg(unix)`.
 - The tests start a Rust stand-in for `php` (`src/bin/php.rs`, PLAN.md
   decision 29): it knows the PHP code of each test and the fixture

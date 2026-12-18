@@ -32,6 +32,13 @@ zip = { version = "9.9.0", default-features = false, features = ["deflate-flate2
 flate2 = "1.1"
 # random_bytes(): EditorDocument's paste marker ids (PLAN.md "OS randomness").
 getrandom = "0.4.3"
+# MarkdownWidget's parser: CommonMark with GitHub's extensions, as
+# league/commonmark's (PLAN.md row "TUI Markdown parser").
+comrak = { version = "1.4.0", default-features = false }
+# MarkdownWidget's default highlighter, in place of tempest/highlight
+# (PLAN.md row "TUI Markdown highlighter"): the grammars it ships, parsed
+# with fancy-regex (pure Rust, no Oniguruma).
+syntect = { version = "5.3.0", default-features = false, features = ["default-syntaxes", "parsing", "regex-fancy"] }
 
 [target.'cfg(unix)'.dependencies]
 # Terminal reads STDIN and writes STDOUT with one system call each, as

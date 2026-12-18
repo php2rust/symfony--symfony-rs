@@ -992,18 +992,24 @@ fn testCheckTimeoutOnStartedProcess() {
     let process = get_process_for_code("sleep(33);");
     process.set_timeout(Some(0.1)).unwrap();
 
-    process.start().unwrap();
-    let start = microtime();
+    // start() checks the timeout too: when starting takes longer than
+    // 0.1 seconds (cmd.exe on a busy Windows), it throws the exception
+    // the test expects, as it would in PHP.
+    let result = process.start().and_then(|()| {
+        let start = microtime();
 
-    let result = (|| {
-        while process.is_running() {
-            process.check_timeout()?;
-            usleep(100_000);
-        }
-        panic!("A ProcessTimedOutException should have been raised");
-    })();
+        let result = (|| {
+            while process.is_running() {
+                process.check_timeout()?;
+                usleep(100_000);
+            }
+            panic!("A ProcessTimedOutException should have been raised");
+        })();
 
-    assert!(microtime() - start < 15.0);
+        assert!(microtime() - start < 15.0);
+
+        result
+    });
 
     assert_error::<()>(
         result,
