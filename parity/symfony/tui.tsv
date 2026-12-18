@@ -1114,8 +1114,8 @@ Tests/Widget/LoaderTest.php	LoaderTest::testStartResetsFinishedState	ported	crat
 Tests/Widget/LoaderTest.php	LoaderTest::testSubElementStylesFromStylesheet	ported	crates/tui/tests/widget/loader_test.rs::testSubElementStylesFromStylesheet
 Tests/Widget/LoaderTest.php	LoaderTest::testTickAdvancesWithElapsedDelta	ported	crates/tui/tests/widget/loader_test.rs::testTickAdvancesWithElapsedDelta
 Tests/Widget/LoaderTest.php	LoaderTest::testUnknownSpinnerStyleThrows	ported	crates/tui/tests/widget/loader_test.rs::testUnknownSpinnerStyleThrows
-Tests/Widget/Markdown/DarkTerminalThemeTest.php	DarkTerminalThemeTest::testAfterClosesOnlyTheColorsOfBefore	pending	
-Tests/Widget/Markdown/DarkTerminalThemeTest.php	DarkTerminalThemeTest::testEscapeRestoresTheColorOfTheParentToken	pending	
+Tests/Widget/Markdown/DarkTerminalThemeTest.php	DarkTerminalThemeTest::testAfterClosesOnlyTheColorsOfBefore	ported	crates/tui/tests/widget/markdown/dark_terminal_theme_test.rs::testAfterClosesOnlyTheColorsOfBefore
+Tests/Widget/Markdown/DarkTerminalThemeTest.php	DarkTerminalThemeTest::testEscapeRestoresTheColorOfTheParentToken	ported	crates/tui/tests/widget/markdown/dark_terminal_theme_test.rs::testEscapeRestoresTheColorOfTheParentToken
 Tests/Widget/MarkdownTest.php	MarkdownTest::testAllLinesRespectWidth	ported	crates/tui/tests/widget/markdown_test.rs::testAllLinesRespectWidth
 Tests/Widget/MarkdownTest.php	MarkdownTest::testBlockStyleIsRestoredAfterAnInlineStyle	ported	crates/tui/tests/widget/markdown_test.rs::testBlockStyleIsRestoredAfterAnInlineStyle
 Tests/Widget/MarkdownTest.php	MarkdownTest::testCacheInvalidation	ported	crates/tui/tests/widget/markdown_test.rs::testCacheInvalidation
@@ -1123,7 +1123,7 @@ Tests/Widget/MarkdownTest.php	MarkdownTest::testCodeBlockWithLongLines	ported	cr
 Tests/Widget/MarkdownTest.php	MarkdownTest::testCodeEndingWithFenceCharactersIsKept	ported	crates/tui/tests/widget/markdown_test.rs::testCodeEndingWithFenceCharactersIsKept
 Tests/Widget/MarkdownTest.php	MarkdownTest::testControlCharactersWrittenAsEntitiesAreStripped	ported	crates/tui/tests/widget/markdown_test.rs::testControlCharactersWrittenAsEntitiesAreStripped
 Tests/Widget/MarkdownTest.php	MarkdownTest::testGetTextIsStableAcrossRenders	ported	crates/tui/tests/widget/markdown_test.rs::testGetTextIsStableAcrossRenders
-Tests/Widget/MarkdownTest.php	MarkdownTest::testHighlightedTokenKeepsItsColorOnItsNextLines	pending	
+Tests/Widget/MarkdownTest.php	MarkdownTest::testHighlightedTokenKeepsItsColorOnItsNextLines	ported	crates/tui/tests/widget/markdown_test.rs::testHighlightedTokenKeepsItsColorOnItsNextLines
 Tests/Widget/MarkdownTest.php	MarkdownTest::testHtmlCommentsAreHidden	ported	crates/tui/tests/widget/markdown_test.rs::testHtmlCommentsAreHidden
 Tests/Widget/MarkdownTest.php	MarkdownTest::testHtmlIsKeptWithoutItsComments	ported	crates/tui/tests/widget/markdown_test.rs::testHtmlIsKeptWithoutItsComments
 Tests/Widget/MarkdownTest.php	MarkdownTest::testLinkUrlIsShownOnce	ported	crates/tui/tests/widget/markdown_test.rs::testLinkUrlIsShownOnce

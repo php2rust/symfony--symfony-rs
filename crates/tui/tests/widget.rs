@@ -11,6 +11,7 @@ mod figlet;
 mod figlet_test;
 mod input_test;
 mod loader_test;
+mod markdown;
 mod markdown_test;
 mod progress_bar_test;
 mod select_list_test;

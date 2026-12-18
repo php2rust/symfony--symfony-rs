@@ -32,6 +32,7 @@ use std::rc::Rc;
 use comrak::nodes::{AstNode, ListType, NodeValue};
 use comrak::{Arena, Options, parse_document};
 
+use super::markdown::{DarkTerminalTheme, SyntaxHighlighter};
 use super::util::string_utils::{sanitize_utf8, strip_control_bytes};
 use super::{AbstractWidget, Lines, Widget};
 use crate::Result;
@@ -51,7 +52,8 @@ const HTML_BLOCK_TYPE_1_CODE_CONTAINER: u8 = 1;
 const HTML_BLOCK_TYPE_2_COMMENT: u8 = 2;
 
 /// Turns the code of a fenced code block into highlighted text, as
-/// tempest/highlight's `Highlighter::parse()`.
+/// tempest/highlight's `Highlighter::parse()`. The default is
+/// [`SyntaxHighlighter`] with [`DarkTerminalTheme`].
 pub trait Highlighter {
     /// The code, highlighted for `language`.
     ///
@@ -91,7 +93,7 @@ impl MarkdownWidget {
     /// `new MarkdownWidget($text)`, with the default highlighter.
     #[must_use]
     pub fn new(text: impl AsRef<[u8]>) -> Rc<Self> {
-        Self::with_highlighter(text, default_highlighter())
+        Self::with_highlighter(text, Some(default_highlighter()))
     }
 
     /// `new MarkdownWidget($text, highlighter: $highlighter)`; `None`
@@ -654,9 +656,10 @@ impl Widget for MarkdownWidget {
     }
 }
 
-/// The highlighter of `new MarkdownWidget($text)`.
-fn default_highlighter() -> Option<Rc<dyn Highlighter>> {
-    None
+/// The highlighter of `new MarkdownWidget($text)`: `new
+/// Highlighter(new DarkTerminalTheme())`.
+fn default_highlighter() -> Rc<dyn Highlighter> {
+    Rc::new(SyntaxHighlighter::<DarkTerminalTheme>::default())
 }
 
 /// The parser of `new MarkdownWidget($text)`: `CommonMarkCoreExtension`

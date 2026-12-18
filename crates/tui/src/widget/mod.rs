@@ -14,6 +14,7 @@ pub mod focusable_trait;
 pub mod input_widget;
 pub mod keybindings_trait;
 pub mod loader_widget;
+pub mod markdown;
 pub mod markdown_widget;
 pub mod parent_interface;
 pub mod progress_bar_widget;

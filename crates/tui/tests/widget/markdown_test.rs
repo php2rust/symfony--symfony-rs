@@ -353,6 +353,32 @@ fn testLongCodeLineIsWrapped(
     assert_eq!(expected, plain(&lines[1..lines.len() - 1]));
 }
 
+#[rstest]
+#[case::docblock("/**\n * Docblock line two\n */", 2, "D")]
+#[case::block_comment("/* one\n   two */", 2, "t")]
+#[case::docblock_after_a_tag(DOCBLOCK, 4, "v")]
+#[case::docblock_on_the_line_after_a_tag(DOCBLOCK, 5, "m")]
+fn testHighlightedTokenKeepsItsColorOnItsNextLines(
+    #[case] code: &str,
+    #[case] next_row: usize,
+    #[case] next_row_char: &str,
+) {
+    let lines = render(&MarkdownWidget::new(format!("```php\n{code}\n```")), 40, 24);
+
+    let mut styles = Vec::new();
+    for (row, char) in [(1, "/"), (next_row, next_row_char)] {
+        let mut screen = ScreenBuffer::new(40, 1);
+        screen.write(&lines[row]);
+        styles.push(style_of(&screen, 0, char));
+    }
+
+    assert_ne!(Vec::<u8>::new(), styles[0]);
+    assert_eq!(show(&styles[0]), show(&styles[1]));
+}
+
+/// The docblock of `multiLineTokenProvider()`'s last two cases.
+const DOCBLOCK: &str = "/**\n * Summary\n *\n * @param int $x the x value\n * more text\n */";
+
 #[test]
 fn testRenderTaskListCheckboxes() {
     let (_tui, md) =
