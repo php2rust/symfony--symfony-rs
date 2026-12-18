@@ -1,0 +1,2 @@
+# symfony/amazon-dynamo-db-lock at 47f58ecdca96efec6671365fc336dec1c8ebda93: upstream file	classes	code lines	status	rust files
+Store/DynamoDbStore.php	DynamoDbStore	239	ported	crates/amazon-dynamo-db-lock/src/store/dynamo_db_store.rs

@@ -156,6 +156,7 @@ included, with 0 failed and 3 ignored (December 8, 2026, after
 | [`symfony-zulip-notifier`](crates/zulip-notifier/README.md) | `symfony/zulip-notifier` | the `Zulip` chat transport |
 | [`symfony-workflow`](crates/workflow/README.md) | `symfony/workflow` | Workflows and state machines: `Definition`, `Marking`, arcs with weights, the guard and transition events, transition blockers, `MethodMarkingStore`, `Registry`, the validators, `AuditTrailListener`, the listener attributes, the Graphviz, Mermaid and PlantUML dumpers, `GuardListener` (feature `security`), `TraceableWorkflow`, `ListenerExtractor`, the compiler passes and run-time constructors (feature `dependency-injection`), `WorkflowDataCollector` (feature `data-collector`), `workflow:dump` (feature `console`) |
 | [`symfony-semaphore`](crates/semaphore/README.md) | `symfony/semaphore` | `Key` (limit and weight), `Semaphore` and `SemaphoreFactory`, the Redis store (upstream's Lua scripts over symfony/cache's Redis clients and Predis), `LockStore` (a semaphore made of symfony/lock locks, feature `lock`), `StoreFactory`, `SemaphoreKeyNormalizer` (feature `serializer`) |
+| [`symfony-amazon-dynamo-db-lock`](crates/amazon-dynamo-db-lock/README.md) | `symfony/amazon-dynamo-db-lock` | The Amazon DynamoDB lock store (`DynamoDbStore`) of symfony/lock, on the Rust port of async-aws/dynamo-db |
 | [`symfony-remote-event`](crates/remote-event/README.md) | `symfony/remote-event` | `RemoteEvent` and its mailer and SMS events, `ConsumerInterface`, `PayloadConverterInterface`, `ConsumeRemoteEventMessage` and `ConsumeRemoteEventHandler` (a bus handler that finds the consumer of the event type in a container) |
 | [`symfony-webhook`](crates/webhook/README.md) | `symfony/webhook` | Receiving webhooks (`RequestParser` with HMAC signatures, `AbstractRequestParser`, `WebhookController`, which dispatches `ConsumeRemoteEventMessage`s) and sending them (`Transport`, the header, signature and JSON body configurators, `SendWebhookHandler`); the request parser test case helper |
 | [`symfony-redis-messenger`](crates/redis-messenger/README.md) | `symfony/redis-messenger` | The Redis Streams transport of symfony/messenger (`Connection` with delayed messages, claims of abandoned messages, Sentinel and cluster DSNs; `RedisTransport`, its receiver, sender and factory) on symfony-cache's Redis client |
@@ -379,6 +380,7 @@ percentage; later changes are authoritative in `parity/`):
 |---|---:|---:|---:|---:|
 | symfony/aha-send-mailer | 27 | 27 | 0 | 0 |
 | symfony/all-my-sms-notifier | 13 | 13 | 0 | 0 |
+| symfony/amazon-dynamo-db-lock | 24 | 23 | 1 | 0 |
 | symfony/amazon-mailer | 18 | 18 | 0 | 0 |
 | symfony/amazon-sns-notifier | 15 | 15 | 0 | 0 |
 | symfony/amazon-sqs-messenger | 96 | 92 | 4 | 0 |
@@ -560,7 +562,7 @@ percentage; later changes are authoritative in `parity/`):
 | symfony/yunpian-notifier | 12 | 12 | 0 | 0 |
 | symfony/zendesk-notifier | 11 | 11 | 0 | 0 |
 | symfony/zulip-notifier | 18 | 18 | 0 | 0 |
-| **Total** | **27,511** | **26,478** | **808** | **225** |
+| **Total** | **27,535** | **26,501** | **809** | **225** |
 
 The packages that moved to their own php2rust repositories, and the
 dependencies ported in their own php2rust repositories, keep their test

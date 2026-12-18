@@ -14,8 +14,8 @@ name = "integration"
 path = "tests/main.rs"
 
 [dependencies]
-async-aws-core = { git = "https://github.com/php2rust/async-aws--aws-rs", rev = "133537b57ea6d66d45a9b9f7a7471a29a4b698f9" }
-async-aws-sqs = { git = "https://github.com/php2rust/async-aws--aws-rs", rev = "133537b57ea6d66d45a9b9f7a7471a29a4b698f9" }
+async-aws-core = { git = "https://github.com/php2rust/async-aws--aws-rs", rev = "86973d406b42dd863ff125fe0780f18145f2ec45" }
+async-aws-sqs = { git = "https://github.com/php2rust/async-aws--aws-rs", rev = "86973d406b42dd863ff125fe0780f18145f2ec45" }
 php-value = { workspace = true }
 sha1 = "0.11.0"
 symfony-error-handler = { path = "../error-handler" }

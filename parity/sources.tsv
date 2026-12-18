@@ -17,6 +17,9 @@ crates/all-my-sms-notifier/src/all_my_sms_transport_factory.rs	symfony/all-my-sm
 crates/all-my-sms-notifier/tests/all_my_sms_options_test.rs	symfony/all-my-sms-notifier	Tests/AllMySmsOptionsTest.php	595e5aca47161411751955586a45e52dd9bb28a9
 crates/all-my-sms-notifier/tests/all_my_sms_transport_factory_test.rs	symfony/all-my-sms-notifier	Tests/AllMySmsTransportFactoryTest.php	595e5aca47161411751955586a45e52dd9bb28a9
 crates/all-my-sms-notifier/tests/all_my_sms_transport_test.rs	symfony/all-my-sms-notifier	Tests/AllMySmsTransportTest.php	595e5aca47161411751955586a45e52dd9bb28a9
+crates/amazon-dynamo-db-lock/src/store/dynamo_db_store.rs	symfony/amazon-dynamo-db-lock	Store/DynamoDbStore.php	47f58ecdca96efec6671365fc336dec1c8ebda93
+crates/amazon-dynamo-db-lock/tests/functional/store/dynamo_db_store_test.rs	symfony/amazon-dynamo-db-lock	Tests/Functional/Store/DynamoDbStoreTest.php	47f58ecdca96efec6671365fc336dec1c8ebda93
+crates/amazon-dynamo-db-lock/tests/store/dynamo_db_store_test.rs	symfony/amazon-dynamo-db-lock	Tests/Store/DynamoDbStoreTest.php	47f58ecdca96efec6671365fc336dec1c8ebda93
 crates/amazon-mailer/src/transport/ses_api_async_aws_transport.rs	symfony/amazon-mailer	Transport/SesApiAsyncAwsTransport.php	7fedd8864367dcf11e36fd8f9e71300c372c77c3
 crates/amazon-mailer/src/transport/ses_http_async_aws_transport.rs	symfony/amazon-mailer	Transport/SesHttpAsyncAwsTransport.php	7fedd8864367dcf11e36fd8f9e71300c372c77c3
 crates/amazon-mailer/src/transport/ses_smtp_transport.rs	symfony/amazon-mailer	Transport/SesSmtpTransport.php	7fedd8864367dcf11e36fd8f9e71300c372c77c3
