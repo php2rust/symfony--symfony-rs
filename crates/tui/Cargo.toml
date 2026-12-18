@@ -16,9 +16,13 @@ path = "tests/main.rs"
 [dependencies]
 # Grapheme clusters (`grapheme_str_split()`) and CodePointString::width().
 symfony-string = { path = "../string" }
+# PHP's ordered arrays: ScreenBuffer's cells, the renderer's CSS map.
+indexmap = "2"
 
 [dev-dependencies]
 rstest = "0.26.1"
+# Reads the recorded vectors (tests/data/*.json).
+serde_json = "1.0.154"
 
 [lints]
 workspace = true

@@ -3,7 +3,7 @@
 //!
 //! Upstream: symfony/tui Terminal/ScreenBuffer.php
 
-use std::collections::BTreeMap;
+use indexmap::IndexMap;
 
 use crate::ansi::{AnsiCodeTracker, AnsiUtils};
 use crate::php;
@@ -27,14 +27,18 @@ impl Cell {
     }
 }
 
-/// One screen row: the cells by column (columns that were never written or
-/// were erased are absent, like unset keys of the PHP array).
-pub type Row = BTreeMap<i64, Cell>;
+/// One screen row: the cells by column, in PHP's key order (columns that
+/// were never written or were erased are absent, like unset keys).
+pub type Row = IndexMap<i64, Cell>;
+
+/// The rows by number, in PHP's key order. Rows `0..height`, unless a
+/// zero-height buffer was written to (see `scroll_up()`).
+pub type Rows = IndexMap<i64, Row>;
 
 /// `ScreenBuffer`.
 #[derive(Clone, Debug)]
 pub struct ScreenBuffer {
-    cells: Vec<Row>,
+    cells: Rows,
     scrollback: Vec<Row>,
     cursor_row: i64,
     cursor_col: i64,
@@ -53,7 +57,7 @@ impl ScreenBuffer {
     /// `new ScreenBuffer($width, $height)`.
     pub fn new(width: i64, height: i64) -> Self {
         let mut buffer = Self {
-            cells: Vec::new(),
+            cells: Rows::new(),
             scrollback: Vec::new(),
             cursor_row: 0,
             cursor_col: 0,
@@ -67,7 +71,7 @@ impl ScreenBuffer {
 
     /// Clears the screen buffer.
     pub fn clear(&mut self) {
-        self.cells = (0..self.height).map(|_| Row::new()).collect();
+        self.cells = (0..self.height).map(|row| (row, Row::new())).collect();
         self.cursor_row = 0;
         self.cursor_col = 0;
         self.style_tracker.reset();
@@ -109,25 +113,22 @@ impl ScreenBuffer {
                 0x7f => {
                     if self.cursor_col > 0 {
                         self.cursor_col -= 1;
-                        let (row, col) = (self.cursor_row, self.cursor_col);
-                        if let Some(cells) = self.row_mut(row) {
-                            cells.insert(col, Cell::blank());
-                        }
+                        let col = self.cursor_col;
+                        self.row_entry(self.cursor_row).insert(col, Cell::blank());
                     }
                 }
                 c if c < 32 => {}
                 _ => {
-                    // A grapheme never spans a control character, so the
-                    // run up to the next one splits like grapheme_extract()
-                    // reads it one grapheme at a time.
-                    let end = data[i..]
-                        .iter()
-                        .position(|&b| b < 32 || b == 0x7f)
-                        .map_or(len, |p| i + p);
-                    for grapheme in php::grapheme_str_split(&data[i..end]) {
-                        self.put_char(grapheme);
+                    // grapheme_extract() reads a byte that cannot start a
+                    // character from the next one that can, and then
+                    // reports the next offset from where it was asked.
+                    match php::grapheme_extract(data, i) {
+                        Some((grapheme, next)) => {
+                            self.put_char(grapheme);
+                            i = next;
+                        }
+                        None => i += 1,
                     }
-                    i = end;
                     continue;
                 }
             }
@@ -176,7 +177,9 @@ impl ScreenBuffer {
 
     /// The screen lines, without styles.
     pub fn get_lines(&self) -> Vec<Vec<u8>> {
-        (0..self.height).map(|row| self.get_line_text(row)).collect()
+        (0..self.height)
+            .map(|row| self.get_line_text(row))
+            .collect()
     }
 
     /// The lines that scrolled off the top of the screen, oldest first.
@@ -185,7 +188,7 @@ impl ScreenBuffer {
     }
 
     /// The cells, row by row.
-    pub fn get_cells(&self) -> &[Row] {
+    pub fn get_cells(&self) -> &Rows {
         &self.cells
     }
 
@@ -195,22 +198,23 @@ impl ScreenBuffer {
     }
 
     fn row(&self, row: i64) -> Option<&Row> {
-        usize::try_from(row).ok().and_then(|r| self.cells.get(r))
+        self.cells.get(&row)
     }
 
-    fn row_mut(&mut self, row: i64) -> Option<&mut Row> {
-        usize::try_from(row).ok().and_then(|r| self.cells.get_mut(r))
+    /// `$this->cells[$row]`, created empty when it is not set.
+    fn row_entry(&mut self, row: i64) -> &mut Row {
+        self.cells.entry(row).or_default()
     }
 
     fn get_line_text(&self, row: i64) -> Vec<u8> {
-        self.row(row).map(render_cells).unwrap_or_default()
+        self.row(row).map_or_else(Vec::new, render_cells)
     }
 
     fn get_line_styled(&self, row: i64) -> Vec<u8> {
         let Some(cells) = self.row(row) else {
             return Vec::new();
         };
-        let Some(&max_col) = cells.keys().next_back() else {
+        let Some(&max_col) = cells.keys().max() else {
             return Vec::new();
         };
         let blank = Cell::blank();
@@ -244,9 +248,7 @@ impl ScreenBuffer {
         let width = self.width;
         let style = self.style_tracker.get_active_codes();
         let char_width = i64::try_from(AnsiUtils::grapheme_width(char)).unwrap_or(i64::MAX);
-        let Some(row) = self.row_mut(self.cursor_row) else {
-            return;
-        };
+        let row = self.row_entry(self.cursor_row);
 
         // Fill the gaps with spaces, unless the row is contiguous up to the
         // cursor (see the upstream comment on erased cells).
@@ -302,14 +304,15 @@ impl ScreenBuffer {
         self.cursor_col += char_width;
     }
 
+    /// `array_shift()` takes the first row whatever its key and renumbers the
+    /// rest from 0; the new row is appended after them.
     fn scroll_up(&mut self) {
-        let first = if self.cells.is_empty() {
-            Row::new()
-        } else {
-            self.cells.remove(0)
-        };
-        self.scrollback.push(first);
-        self.cells.push(Row::new());
+        let first = self.cells.shift_remove_index(0).map(|(_, row)| row);
+        self.scrollback.push(first.unwrap_or_default());
+        let rows = std::mem::take(&mut self.cells).into_values();
+        self.cells = (0..).zip(rows).collect();
+        let next = i64::try_from(self.cells.len()).unwrap_or(i64::MAX);
+        self.cells.insert(next, Row::new());
     }
 
     fn parse_escape_sequence(&mut self, data: &[u8], start: usize) -> usize {
@@ -402,16 +405,12 @@ impl ScreenBuffer {
             0 => {
                 self.erase_in_line(0);
                 for i in self.cursor_row + 1..self.height {
-                    if let Some(row) = self.row_mut(i) {
-                        row.clear();
-                    }
+                    self.cells.insert(i, Row::new());
                 }
             }
             1 => {
                 for i in 0..self.cursor_row {
-                    if let Some(row) = self.row_mut(i) {
-                        row.clear();
-                    }
+                    self.cells.insert(i, Row::new());
                 }
                 self.erase_in_line(1);
             }
@@ -420,9 +419,7 @@ impl ScreenBuffer {
                     self.scrollback.clear();
                 }
                 for i in 0..self.height {
-                    if let Some(row) = self.row_mut(i) {
-                        row.clear();
-                    }
+                    self.cells.insert(i, Row::new());
                 }
             }
             _ => {}
@@ -431,23 +428,24 @@ impl ScreenBuffer {
 
     fn erase_in_line(&mut self, mode: i64) {
         let cursor_col = self.cursor_col;
-        let Some(row) = self.row_mut(self.cursor_row) else {
+        let Some(row) = self.cells.get_mut(&self.cursor_row) else {
+            self.cells.insert(self.cursor_row, Row::new());
             return;
         };
         match mode {
             0 => {
-                if cursor_col > 0
-                    && row.get(&cursor_col).is_some_and(|c| c.char.is_empty())
-                    && row.contains_key(&(cursor_col - 1))
-                {
-                    row.remove(&(cursor_col - 1));
+                if cursor_col > 0 && row.get(&cursor_col).is_some_and(|c| c.char.is_empty()) {
+                    row.shift_remove(&(cursor_col - 1));
                 }
                 row.retain(|&col, _| col < cursor_col);
             }
             1 => {
                 row.retain(|&col, _| col > cursor_col);
-                if row.get(&(cursor_col + 1)).is_some_and(|c| c.char.is_empty()) {
-                    row.remove(&(cursor_col + 1));
+                if row
+                    .get(&(cursor_col + 1))
+                    .is_some_and(|c| c.char.is_empty())
+                {
+                    row.shift_remove(&(cursor_col + 1));
                 }
             }
             2 => row.clear(),
@@ -459,7 +457,7 @@ impl ScreenBuffer {
 /// The text of a row of cells, with a space for each absent column and no
 /// continuation cells.
 pub(crate) fn render_cells(cells: &Row) -> Vec<u8> {
-    let Some(&max_col) = cells.keys().next_back() else {
+    let Some(&max_col) = cells.keys().max() else {
         return Vec::new();
     };
     let mut line = Vec::new();

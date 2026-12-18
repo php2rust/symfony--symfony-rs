@@ -39,6 +39,7 @@
 #   scripts/record.sh webhook-fixtures crates/<bridge>/tests/data/webhook_fixtures[_<version>].json (the remote events of every pinned mailer or notifier bridge's Tests/Webhook[/<version>]/Fixtures/*.php)
 #   scripts/record.sh var-exporter crates/var-exporter/tests/data/export.json (VarExporter::export() without objects)
 #   scripts/record.sh tui-char-classes crates/tui/tests/data/char_classes.tsv (mb_strwidth() and the PCRE classes symfony/tui uses, per code point; then scripts/gen-tui-tables.py)
+#   scripts/record.sh tui-screen-buffer crates/tui/tests/data/screen_buffer.json (ScreenBuffer and ScreenBufferHtmlRenderer on terminal output; needs intl)
 #   scripts/record.sh var-exporter-objects crates/var-exporter/tests/data/objects.json (VarExporter::export() with objects)
 #   scripts/record.sh twig-bundle-form-services crates/twig-bundle/tests/data/form_services.json (a form rendered by the form services)
 #   scripts/record.sh browser-kit-cookie-dates crates/browser-kit/tests/data/cookie_dates.json (how Cookie reads expires dates)
@@ -494,6 +495,16 @@ tui_char_classes() {
     mv "$tmp" "$out"
     python scripts/gen-tui-tables.py
     echo "tui char classes written to $out"
+}
+
+tui_screen_buffer() {
+    local out=crates/tui/tests/data/screen_buffer.json tmp
+    mkdir -p oracle/out "$(dirname "$out")"
+    tmp=$(mktemp -p oracle/out)
+    oracle oracle/recorders/tui_screen_buffer.php > "$tmp"
+    python -c "import json,sys; json.load(open(sys.argv[1]))" "$tmp"
+    mv "$tmp" "$out"
+    echo "tui screen buffer vectors written to $out"
 }
 
 var_exporter() {
@@ -2182,6 +2193,7 @@ case "${1:-}" in
     webhook-fixtures) webhook_fixtures ;;
     var-exporter) var_exporter ;;
     tui-char-classes) tui_char_classes ;;
+    tui-screen-buffer) tui_screen_buffer ;;
     var-exporter-objects) var_exporter_objects ;;
     browser-kit-cookie-dates) browser_kit_cookie_dates ;;
     twig-bundle-form-services) twig_bundle_form_services ;;

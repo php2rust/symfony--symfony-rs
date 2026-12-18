@@ -13,3 +13,4 @@
 mod ansi;
 mod style;
 mod support;
+mod terminal;

@@ -1,6 +1,6 @@
 //! The PHP functions symfony/tui calls, on PHP's byte strings:
-//! `mb_strwidth()`, `mb_strlen()`, `mb_scrub()`, `grapheme_str_split()`
-//! and the PCRE character classes of `AnsiUtils`, with the oracle's
+//! `mb_strwidth()`, `mb_strlen()`, `mb_scrub()`, `grapheme_str_split()`,
+//! `grapheme_extract()` and the PCRE character classes of `AnsiUtils`, with the oracle's
 //! per code point answers (`tables.rs`).
 //!
 //! Written from the PHP manual and the oracle's answers (no php-src,
@@ -115,11 +115,13 @@ pub(crate) fn has_cjk(bytes: &[u8]) -> bool {
 }
 
 /// Whether `/\w/u` matches the character.
+#[expect(dead_code, reason = "for WordNavigator.php, not ported yet")]
 pub(crate) fn is_word_char(c: char) -> bool {
     in_ranges(tables::WORD, c)
 }
 
 /// Whether `/\s/u` matches the character.
+#[expect(dead_code, reason = "for WordNavigator.php, not ported yet")]
 pub(crate) fn is_whitespace_char(c: char) -> bool {
     in_ranges(tables::WHITESPACE, c)
 }
@@ -164,6 +166,60 @@ pub(crate) fn grapheme_str_split(bytes: &[u8]) -> Vec<&[u8]> {
         .windows(2)
         .map(|w| &bytes[byte_at(w[0])..byte_at(w[1])])
         .collect()
+}
+
+/// Whether a character can start at the byte, for `grapheme_extract()`:
+/// ASCII or a UTF-8 lead byte (C2 to F4).
+fn starts_character(b: u8) -> bool {
+    b < 0x80 || (0xc2..=0xf4).contains(&b)
+}
+
+/// Whether the byte is a C0 control or DEL, which a grapheme never spans
+/// (only CR LF is one grapheme).
+fn is_control(b: u8) -> bool {
+    b < 0x20 || b == 0x7f
+}
+
+/// `grapheme_extract($bytes, 1, GRAPHEME_EXTR_COUNT, $start, $next)`:
+/// the grapheme and `$next`, or `None` where PHP returns false.
+///
+/// As the oracle shows: a start that is not on a character (a continuation
+/// byte, C0, C1 or F5 to FF) moves forward to the next byte that can start
+/// one, but `$next` is counted from the start that was given, so the
+/// caller reads part of the grapheme again. An invalid sequence counts as
+/// one character, like U+FFFD.
+pub(crate) fn grapheme_extract(bytes: &[u8], start: usize) -> Option<(&[u8], usize)> {
+    let from = start
+        + bytes
+            .get(start..)?
+            .iter()
+            .position(|&b| starts_character(b))?;
+    let rest = &bytes[from..];
+    let len = match rest {
+        [b'\r', b'\n', ..] => 2,
+        [b, ..] if is_control(*b) => 1,
+        // ASCII before ASCII is always a boundary.
+        [b, next, ..] if *b < 0x80 && *next < 0x80 => 1,
+        _ => {
+            let run = rest
+                .iter()
+                .position(|&b| is_control(b))
+                .unwrap_or(rest.len());
+            // Split a window of the run, wide enough that the first
+            // boundary does not depend on where the window cuts.
+            let mut window = run.min(64);
+            loop {
+                let first = grapheme_str_split(&rest[..window])
+                    .first()
+                    .map_or(0, |g| g.len());
+                if window == run || first + 4 <= window {
+                    break first;
+                }
+                window = run.min(window * 2);
+            }
+        }
+    };
+    (len > 0).then(|| (&rest[..len], start + len))
 }
 
 /// PHP's `(int)` cast of a string: leading whitespace, an optional sign,

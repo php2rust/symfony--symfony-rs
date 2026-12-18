@@ -8051,7 +8051,9 @@ dependencies = [
 name = "symfony-tui"
 version = "0.1.0"
 dependencies = [
+ "indexmap",
  "rstest",
+ "serde_json",
  "symfony-string",
 ]
 
