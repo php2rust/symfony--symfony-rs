@@ -30,6 +30,8 @@ revolt-event-loop = { git = "https://github.com/php2rust/revolt--event-loop-rs",
 zip = { version = "9.9.0", default-features = false, features = ["deflate-flate2"] }
 # The pure-Rust backend of zip's deflate (flate2's default feature).
 flate2 = "1.1"
+# random_bytes(): EditorDocument's paste marker ids (PLAN.md "OS randomness").
+getrandom = "0.4.3"
 
 [target.'cfg(unix)'.dependencies]
 # Terminal reads STDIN and writes STDOUT with one system call each, as
