@@ -1,6 +1,7 @@
 //! A client and a response as code outside this crate shares them: a
 //! client behind `Arc<dyn HttpClientInterface>` that the decorating
-//! clients can wrap, and a response as the PHP object that an exception
+//! clients can wrap, a shared client that keeps `withOptions()`
+//! ([`ConfigurableClient`]), and a response as the PHP object that an exception
 //! holds (`ProviderException::getResponse()` of the translation
 //! providers).
 //!
@@ -38,6 +39,25 @@ impl HttpClientInterface for DynClient {
 
     fn reset(&self) {
         self.0.reset();
+    }
+}
+
+/// A shared client whose `withOptions()` works: any client type, behind
+/// `Arc<dyn ConfigurableClient>`, gives a shared copy with other default
+/// options (`$this->client->withOptions([...])` on an injected client).
+/// The copy upcasts to `Arc<dyn HttpClientInterface>`.
+pub trait ConfigurableClient: HttpClientInterface {
+    /// `withOptions($options)`, as a shared client.
+    ///
+    /// # Errors
+    ///
+    /// What the client's `withOptions()` raises.
+    fn with_options_shared(&self, options: PhpArray) -> Result<Arc<dyn ConfigurableClient>>;
+}
+
+impl<C: HttpClientInterface + 'static> ConfigurableClient for C {
+    fn with_options_shared(&self, options: PhpArray) -> Result<Arc<dyn ConfigurableClient>> {
+        Ok(Arc::new(self.with_options(options)?))
     }
 }
 
