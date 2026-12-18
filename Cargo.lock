@@ -6146,6 +6146,7 @@ dependencies = [
  "symfony-options-resolver",
  "symfony-property-access",
  "symfony-property-info",
+ "symfony-security-bundle",
  "symfony-security-core",
  "symfony-security-http",
  "symfony-stopwatch",

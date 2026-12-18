@@ -4,3 +4,5 @@
 //! Upstream: none
 
 pub mod compiler_pass;
+#[cfg(feature = "security-bundle")]
+pub mod security;

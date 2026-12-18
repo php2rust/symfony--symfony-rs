@@ -12,7 +12,7 @@ DependencyInjection/CompilerPass/RegisterDatePointTypePass.php	RegisterDatePoint
 DependencyInjection/CompilerPass/RegisterEventListenersAndSubscribersPass.php	RegisterEventListenersAndSubscribersPass	89	ported	crates/doctrine-bridge/src/dependency_injection/compiler_pass/register_event_listeners_and_subscribers_pass.rs
 DependencyInjection/CompilerPass/RegisterMappingsPass.php	RegisterMappingsPass	74	ported	crates/doctrine-bridge/src/dependency_injection/compiler_pass/register_mappings_pass.rs
 DependencyInjection/CompilerPass/RegisterUidTypePass.php	RegisterUidTypePass	26	ported	crates/doctrine-bridge/src/dependency_injection/compiler_pass/register_uid_type_pass.rs
-DependencyInjection/Security/UserProvider/EntityFactory.php	EntityFactory	40	pending	
+DependencyInjection/Security/UserProvider/EntityFactory.php	EntityFactory	40	ported	crates/doctrine-bridge/src/dependency_injection/security/user_provider/entity_factory.rs
 Form/ChoiceList/DoctrineChoiceLoader.php	DoctrineChoiceLoader	63	ported	crates/doctrine-bridge/src/form/choice_list/doctrine_choice_loader.rs
 Form/ChoiceList/EntityLoaderInterface.php	EntityLoaderInterface	6	ported	crates/doctrine-bridge/src/form/choice_list/entity_loader_interface.rs
 Form/ChoiceList/IdReader.php	IdReader	58	ported	crates/doctrine-bridge/src/form/choice_list/id_reader.rs
