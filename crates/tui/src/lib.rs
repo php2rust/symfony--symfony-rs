@@ -11,6 +11,7 @@
 
 pub mod ansi;
 pub mod exception;
+pub mod input;
 mod php;
 pub mod style;
 mod tables;

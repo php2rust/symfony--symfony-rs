@@ -11,6 +11,7 @@
 )]
 
 mod ansi;
+mod input;
 mod style;
 mod support;
 mod terminal;
