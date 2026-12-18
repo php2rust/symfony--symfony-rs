@@ -10,6 +10,7 @@
 #![forbid(unsafe_code)]
 
 pub mod closure_runner;
+pub mod console_application_runner;
 pub mod error_handler;
 pub mod frankenphp_worker_runner;
 pub mod generic_runtime;

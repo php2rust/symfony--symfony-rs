@@ -5009,6 +5009,7 @@ crates/routing/tests/url_matcher/mod.rs	symfony/routing	Tests/Matcher/UrlMatcher
 crates/routing/tests/url_matcher_test.rs	symfony/routing	Tests/Matcher/UrlMatcherTest.php	f3fefc6cad3748d538be970ca81b71f06d7aa8b3
 crates/routing/tests/yaml_file_loader_test.rs	symfony/routing	Tests/Loader/YamlFileLoaderTest.php	f3fefc6cad3748d538be970ca81b71f06d7aa8b3
 crates/runtime/src/closure_runner.rs	symfony/runtime	Runner/ClosureRunner.php	8670c7b20dacb5b1bcc07891dc35546376685af1
+crates/runtime/src/console_application_runner.rs	symfony/runtime	Runner/Symfony/ConsoleApplicationRunner.php	8670c7b20dacb5b1bcc07891dc35546376685af1
 crates/runtime/src/error_handler.rs	symfony/runtime	Internal/BasicErrorHandler.php	8670c7b20dacb5b1bcc07891dc35546376685af1
 crates/runtime/src/error_handler.rs	symfony/runtime	Internal/SymfonyErrorHandler.php	8670c7b20dacb5b1bcc07891dc35546376685af1
 crates/runtime/src/frankenphp_worker_runner.rs	symfony/runtime	Runner/FrankenPhpWorkerRunner.php	8670c7b20dacb5b1bcc07891dc35546376685af1

@@ -7665,6 +7665,7 @@ dependencies = [
  "php2rust-symfony-console",
  "php2rust-value",
  "rstest",
+ "serde_json",
  "symfony-dotenv",
  "symfony-error-handler",
  "symfony-event-dispatcher",
