@@ -1,0 +1,5 @@
+# symfony/amazon-mailer at 7fedd8864367dcf11e36fd8f9e71300c372c77c3: upstream file	classes	code lines	status	rust files
+Transport/SesApiAsyncAwsTransport.php	SesApiAsyncAwsTransport	158	ported	crates/amazon-mailer/src/transport/ses_api_async_aws_transport.rs
+Transport/SesHttpAsyncAwsTransport.php	SesHttpAsyncAwsTransport	107	ported	crates/amazon-mailer/src/transport/ses_http_async_aws_transport.rs
+Transport/SesSmtpTransport.php	SesSmtpTransport	47	ported	crates/amazon-mailer/src/transport/ses_smtp_transport.rs
+Transport/SesTransportFactory.php	SesTransportFactory	48	ported	crates/amazon-mailer/src/transport/ses_transport_factory.rs

@@ -64,6 +64,7 @@ included, with 0 failed and 3 ignored (December 8, 2026, after
 | [`symfony-mailtrap-mailer`](crates/mailtrap-mailer/README.md) | `symfony/mailtrap-mailer` | the Mailtrap transports and webhook |
 | [`symfony-sendgrid-mailer`](crates/sendgrid-mailer/README.md) | `symfony/sendgrid-mailer` | the Sendgrid transports, suppression group header and webhook |
 | [`symfony-aha-send-mailer`](crates/aha-send-mailer/README.md) | `symfony/aha-send-mailer` | the `AhaSend` transports and webhook |
+| [`symfony-amazon-mailer`](crates/amazon-mailer/README.md) | `symfony/amazon-mailer` | the Amazon SES transports (API, HTTP and SMTP) on the Rust port of async-aws/ses |
 | [`symfony-mailchimp-mailer`](crates/mailchimp-mailer/README.md) | `symfony/mailchimp-mailer` | the Mandrill transports and the Mailchimp webhook |
 | [`symfony-microsoft-graph-mailer`](crates/microsoft-graph-mailer/README.md) | `symfony/microsoft-graph-mailer` | the Microsoft Graph transport |
 | [`symfony-microsoft-teams-notifier`](crates/microsoft-teams-notifier/README.md) | `symfony/microsoft-teams-notifier` | the `MicrosoftTeams` chat transport |
@@ -377,6 +378,7 @@ percentage; later changes are authoritative in `parity/`):
 |---|---:|---:|---:|---:|
 | symfony/aha-send-mailer | 27 | 27 | 0 | 0 |
 | symfony/all-my-sms-notifier | 13 | 13 | 0 | 0 |
+| symfony/amazon-mailer | 18 | 18 | 0 | 0 |
 | symfony/amazon-sqs-messenger | 96 | 92 | 4 | 0 |
 | symfony/amqp-messenger | 128 | 127 | 1 | 0 |
 | symfony/asset-mapper | 160 | 156 | 4 | 0 |
@@ -556,7 +558,7 @@ percentage; later changes are authoritative in `parity/`):
 | symfony/yunpian-notifier | 12 | 12 | 0 | 0 |
 | symfony/zendesk-notifier | 11 | 11 | 0 | 0 |
 | symfony/zulip-notifier | 18 | 18 | 0 | 0 |
-| **Total** | **27,478** | **26,445** | **808** | **225** |
+| **Total** | **27,496** | **26,463** | **808** | **225** |
 
 The packages that moved to their own php2rust repositories, and the
 dependencies ported in their own php2rust repositories, keep their test

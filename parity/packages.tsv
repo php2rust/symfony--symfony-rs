@@ -7,6 +7,7 @@
 # package	version	reference	repository
 symfony/aha-send-mailer	v8.1.12	cb0eb5f76379ce0867ea3a52c8d9f70597cfd093	https://github.com/symfony/aha-send-mailer.git
 symfony/all-my-sms-notifier	v8.1.0	595e5aca47161411751955586a45e52dd9bb28a9	https://github.com/symfony/all-my-sms-notifier.git
+symfony/amazon-mailer	v8.1.14	7fedd8864367dcf11e36fd8f9e71300c372c77c3	https://github.com/symfony/amazon-mailer.git
 symfony/amazon-sqs-messenger	v8.1.12	b1d8cc80f18a16b24aba91dadae7a25636805062	https://github.com/symfony/amazon-sqs-messenger.git
 symfony/amqp-messenger	v8.1.12	6085fc8bd97f80db7c2d8d1a365c3b965551e672	https://github.com/symfony/amqp-messenger.git
 symfony/asset	v8.1.0	4bd4d143b7e53f40d45877df52eb2b18282bdac4	https://github.com/symfony/asset.git

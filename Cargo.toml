@@ -28,6 +28,7 @@ members = [
     "crates/redis-messenger",
     "crates/mailer",
     "crates/postal-mailer",
+    "crates/amazon-mailer",
     "crates/microsoft-graph-mailer",
     "crates/mailchimp-mailer",
     "crates/aha-send-mailer",

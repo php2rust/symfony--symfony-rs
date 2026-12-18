@@ -288,6 +288,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "async-aws-ses"
+version = "0.1.0"
+source = "git+https://github.com/php2rust/async-aws--aws-rs?rev=133537b57ea6d66d45a9b9f7a7471a29a4b698f9#133537b57ea6d66d45a9b9f7a7471a29a4b698f9"
+dependencies = [
+ "async-aws-core",
+ "php2rust-value",
+]
+
+[[package]]
 name = "async-aws-sqs"
 version = "0.1.0"
 source = "git+https://github.com/php2rust/async-aws--aws-rs?rev=133537b57ea6d66d45a9b9f7a7471a29a4b698f9#133537b57ea6d66d45a9b9f7a7471a29a4b698f9"
@@ -5629,6 +5638,22 @@ dependencies = [
  "symfony-event-dispatcher-contracts",
  "symfony-http-client",
  "symfony-notifier",
+]
+
+[[package]]
+name = "symfony-amazon-mailer"
+version = "0.1.0"
+dependencies = [
+ "async-aws-core",
+ "async-aws-ses",
+ "php2rust-regex",
+ "php2rust-value",
+ "psr-log 0.1.0 (git+https://github.com/php2rust/php-fig--log-rs?rev=c57d971657cf942ac05d0a09cc379371640c5c9c)",
+ "rstest",
+ "symfony-event-dispatcher-contracts",
+ "symfony-http-client",
+ "symfony-mailer",
+ "symfony-mime",
 ]
 
 [[package]]
