@@ -3971,6 +3971,7 @@ crates/messenger/src/handler/batch_handler.rs	symfony/messenger	Handler/BatchHan
 crates/messenger/src/handler/handler_descriptor.rs	symfony/messenger	Handler/HandlerDescriptor.php	68de0f2959fbdd2d4318f5523db073651a3075d9
 crates/messenger/src/handler/handlers_locator.rs	symfony/messenger	Handler/HandlersLocator.php	68de0f2959fbdd2d4318f5523db073651a3075d9
 crates/messenger/src/handler/handlers_locator.rs	symfony/messenger	Handler/HandlersLocatorInterface.php	68de0f2959fbdd2d4318f5523db073651a3075d9
+crates/messenger/src/handler/redispatch_message_handler.rs	symfony/messenger	Handler/RedispatchMessageHandler.php	68de0f2959fbdd2d4318f5523db073651a3075d9
 crates/messenger/src/message.rs	symfony/messenger	Message/DefaultStampsProviderInterface.php	68de0f2959fbdd2d4318f5523db073651a3075d9
 crates/messenger/src/message_bus.rs	symfony/messenger	MessageBus.php	68de0f2959fbdd2d4318f5523db073651a3075d9
 crates/messenger/src/message_bus.rs	symfony/messenger	MessageBusInterface.php	68de0f2959fbdd2d4318f5523db073651a3075d9
@@ -6122,6 +6123,7 @@ crates/translation/src/formatter/mod.rs	symfony/translation	Formatter/MessageFor
 crates/translation/src/formatter/mod.rs	symfony/translation	Formatter/MessageFormatterInterface.php	d9e1caba0d6b6f9a26710af8a2f88d37f001215a
 crates/translation/src/formatter/mod.rs	symfony/translation	Formatter/IntlFormatterInterface.php	d9e1caba0d6b6f9a26710af8a2f88d37f001215a
 crates/translation/src/formatter/mod.rs	symfony/translation	Formatter/IntlFormatter.php	d9e1caba0d6b6f9a26710af8a2f88d37f001215a
+crates/translation/src/functions.rs	symfony/translation	Resources/functions.php	d9e1caba0d6b6f9a26710af8a2f88d37f001215a
 crates/translation/src/identity_translator.rs	symfony/translation	IdentityTranslator.php	d9e1caba0d6b6f9a26710af8a2f88d37f001215a
 crates/translation/src/loader/array_loader.rs	symfony/translation	Loader/ArrayLoader.php	d9e1caba0d6b6f9a26710af8a2f88d37f001215a
 crates/translation/src/loader/csv_file_loader.rs	symfony/translation	Loader/CsvFileLoader.php	d9e1caba0d6b6f9a26710af8a2f88d37f001215a

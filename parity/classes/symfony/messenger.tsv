@@ -73,7 +73,7 @@ Handler/BatchHandlerTrait.php	BatchHandlerTrait	68	ported	crates/messenger/src/h
 Handler/HandlerDescriptor.php	HandlerDescriptor	51	ported	crates/messenger/src/handler/handler_descriptor.rs
 Handler/HandlersLocator.php	HandlersLocator	59	ported	crates/messenger/src/handler/handlers_locator.rs
 Handler/HandlersLocatorInterface.php	HandlersLocatorInterface	6	ported	crates/messenger/src/handler/handlers_locator.rs
-Handler/RedispatchMessageHandler.php	RedispatchMessageHandler	17	pending	
+Handler/RedispatchMessageHandler.php	RedispatchMessageHandler	17	ported	crates/messenger/src/handler/redispatch_message_handler.rs
 Message/DefaultStampsProviderInterface.php	DefaultStampsProviderInterface	6	ported	crates/messenger/src/message.rs
 Message/RedispatchMessage.php	RedispatchMessage	15	ported	crates/messenger/src/redispatch_message.rs
 MessageBus.php	MessageBus	41	ported	crates/messenger/src/message_bus.rs
