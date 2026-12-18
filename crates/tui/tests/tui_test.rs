@@ -1166,3 +1166,28 @@ fn testATuiStartedAndDroppedWithoutStoppingIsCollected() {
         "Neither the event loop nor the shutdown restore holds the TUI."
     );
 }
+
+#[cfg(unix)]
+#[test]
+fn testKeepsRunningOnceStdinIsGone() {
+    let mut process =
+        crate::terminal::terminal_test::Fixture::spawn("run_with_stdin_at_eof", None, &[], false);
+    process.close_stdin();
+
+    // Wait until the TUI runs, then give it time to poll STDIN once and to go idle
+    process.read_until(b"[run]\n");
+    std::thread::sleep(Duration::from_millis(500));
+
+    let (running, exit_code, signal) = process.status();
+    if running {
+        process.terminate();
+    }
+    let errors = process.read_errors();
+    process.close();
+
+    assert!(
+        running,
+        "The TUI ended while STDIN was gone (exit code {exit_code}, signal {signal}): {errors}"
+    );
+    assert_eq!("", errors);
+}
