@@ -12,6 +12,8 @@ pub mod event_dispatcher;
 pub mod focus_event;
 pub mod input_event;
 pub mod quit_event;
+pub mod select_event;
+pub mod selection_change_event;
 pub mod submit_event;
 pub mod tick_event;
 
@@ -22,5 +24,7 @@ pub use event_dispatcher::EventDispatcher;
 pub use focus_event::FocusEvent;
 pub use input_event::InputEvent;
 pub use quit_event::QuitEvent;
+pub use select_event::SelectEvent;
+pub use selection_change_event::SelectionChangeEvent;
 pub use submit_event::SubmitEvent;
 pub use tick_event::TickEvent;
