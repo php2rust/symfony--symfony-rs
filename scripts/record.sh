@@ -163,6 +163,7 @@
 #   scripts/record.sh mime-strip-tags crates/mime/tests/data/strip_tags.json (strip_tags())
 #   scripts/record.sh workflow-dumpers crates/workflow/tests/data/dumpers.json (needs upstream/; the assertions of the dumper tests)
 #   scripts/record.sh expression-language crates/expression-language/tests/data/php.json (needs upstream/)
+#   scripts/record.sh expression-language-serialized crates/expression-language/tests/data/serialized.json (needs upstream/; SerializedParsedExpression::getNodes())
 #   scripts/record.sh password-hasher crates/password-hasher/tests/data/php.json (needs upstream/; verifies tests/data/rust_hashes.json)
 #   scripts/record.sh http-foundation-releases oracle/out/{ip,header}_utils_<tag>.json (earlier releases, advisory checks)
 #   scripts/record.sh di-parameter-bag crates/dependency-injection/tests/data/parameter_bag.json (ParameterBag)
@@ -2250,6 +2251,16 @@ cache_php_files_adapter() {
     echo "PhpFilesAdapter vectors written to $out"
 }
 
+expression_language_serialized() {
+    local out=crates/expression-language/tests/data/serialized.json tmp
+    mkdir -p oracle/out "$(dirname "$out")"
+    tmp=$(mktemp -p oracle/out)
+    oracle oracle/recorders/expression_language_serialized.php > "$tmp"
+    python -c 'import json,sys; json.load(open(sys.argv[1]))' "$tmp"
+    mv "$tmp" "$out"
+    echo "SerializedParsedExpression vectors written to $out"
+}
+
 expression_language() {
     local out=crates/expression-language/tests/data/php.json tmp
     mkdir -p oracle/out "$(dirname "$out")"
@@ -2425,6 +2436,7 @@ case "${1:-}" in
     mime-strip-tags) mime_strip_tags ;;
     workflow-dumpers) workflow_dumpers ;;
     expression-language) expression_language ;;
+    expression-language-serialized) expression_language_serialized ;;
     password-hasher) password_hasher ;;
     http-foundation-releases) http_foundation_releases ;;
     di-parameter-bag) di_parameter_bag ;;
@@ -2441,6 +2453,6 @@ case "${1:-}" in
     twig-trial) twig_trial ;;
     icu-transliterator) icu_transliterator ;;
     emoji) emoji ;;
-    all) routing; routing_route; routing_request_context; routing_url_generator; routing_url_matcher; routing_compiled_url_generator; multipart; request_vars; event_dispatcher; stopwatch; clock; intl_data; intl; yaml; dotenv; config; string; console; css_selector; options_resolver; finder; http_foundation; http_foundation_files; http_foundation_request; http_foundation_response; http_foundation_streamed_response; http_foundation_event_stream; http_foundation_streamed_json; http_foundation_binary_file; http_foundation_request_matchers; http_foundation_session; http_foundation_session_handlers; http_foundation_native_session; http_foundation_request_session; http_foundation_json_redirect; http_kernel_lifecycle; http_kernel_router_listener; http_kernel_welcome; http_kernel_argument_resolver; http_kernel_controller_resolver; http_kernel_container_controller_resolver; http_kernel_response_listener; runtime_fpm; routing_from_request; mime_fileinfo; password_hasher; expression_language; translation_xliff; translation_qt; config_cache; di_parameter_bag; di_env_var_processor; di_dumpers; di_yaml_windows_file; di_abstract_extension; di_kernel_bundle; http_kernel_bundle; di_create_service ;;
-    *) echo "usage: scripts/record.sh intl-data|intl|routing|routing-route|routing-request-context|routing-from-request|routing-url-generator|routing-url-matcher|routing-compiled-url-generator|routing-compiled-url-matcher|multipart|request-vars|second-app-w1|converter-fixture|di-trial|event-dispatcher|stopwatch|http-client-test-server|http-client-native-wrapper|http-client-user-stream|http-client-plain-fopen|http-client-filter-ip|clock|cache|yaml|yaml-unreadable|dotenv|config|config-xml-utils|config-loaders|config-definition-loader|string|console|console-pcntl|css-selector|options-resolver|finder|http-foundation|http-foundation-files|http-foundation-request|http-foundation-response|http-foundation-streamed-response|http-foundation-event-stream|http-foundation-streamed-json|http-foundation-binary-file|http-foundation-request-matchers|http-foundation-session|http-foundation-session-handlers|http-foundation-native-session|http-foundation-request-session|http-foundation-json-redirect|http-kernel-lifecycle|http-kernel-router-listener|http-kernel-welcome|http-kernel-argument-resolver|http-kernel-controller-resolver|http-kernel-container-controller-resolver|http-kernel-response-listener|mime-fileinfo|mime-quoted-printable|mime-phrase|mime-serialize|mime-strip-tags|password-hasher|expression-language|http-foundation-releases|translation-xliff|translation-qt|config-cache|twig-trial|di-parameter-bag|di-env-var-processor|di-dumpers|di-abstract-extension|di-kernel-bundle|http-kernel-bundle|di-create-service|di-yaml-windows-file|emoji|all" >&2; exit 2 ;;
+    all) routing; routing_route; routing_request_context; routing_url_generator; routing_url_matcher; routing_compiled_url_generator; multipart; request_vars; event_dispatcher; stopwatch; clock; intl_data; intl; yaml; dotenv; config; string; console; css_selector; options_resolver; finder; http_foundation; http_foundation_files; http_foundation_request; http_foundation_response; http_foundation_streamed_response; http_foundation_event_stream; http_foundation_streamed_json; http_foundation_binary_file; http_foundation_request_matchers; http_foundation_session; http_foundation_session_handlers; http_foundation_native_session; http_foundation_request_session; http_foundation_json_redirect; http_kernel_lifecycle; http_kernel_router_listener; http_kernel_welcome; http_kernel_argument_resolver; http_kernel_controller_resolver; http_kernel_container_controller_resolver; http_kernel_response_listener; runtime_fpm; routing_from_request; mime_fileinfo; password_hasher; expression_language; expression_language_serialized; translation_xliff; translation_qt; config_cache; di_parameter_bag; di_env_var_processor; di_dumpers; di_yaml_windows_file; di_abstract_extension; di_kernel_bundle; http_kernel_bundle; di_create_service ;;
+    *) echo "usage: scripts/record.sh intl-data|intl|routing|routing-route|routing-request-context|routing-from-request|routing-url-generator|routing-url-matcher|routing-compiled-url-generator|routing-compiled-url-matcher|multipart|request-vars|second-app-w1|converter-fixture|di-trial|event-dispatcher|stopwatch|http-client-test-server|http-client-native-wrapper|http-client-user-stream|http-client-plain-fopen|http-client-filter-ip|clock|cache|yaml|yaml-unreadable|dotenv|config|config-xml-utils|config-loaders|config-definition-loader|string|console|console-pcntl|css-selector|options-resolver|finder|http-foundation|http-foundation-files|http-foundation-request|http-foundation-response|http-foundation-streamed-response|http-foundation-event-stream|http-foundation-streamed-json|http-foundation-binary-file|http-foundation-request-matchers|http-foundation-session|http-foundation-session-handlers|http-foundation-native-session|http-foundation-request-session|http-foundation-json-redirect|http-kernel-lifecycle|http-kernel-router-listener|http-kernel-welcome|http-kernel-argument-resolver|http-kernel-controller-resolver|http-kernel-container-controller-resolver|http-kernel-response-listener|mime-fileinfo|mime-quoted-printable|mime-phrase|mime-serialize|mime-strip-tags|password-hasher|expression-language|expression-language-serialized|http-foundation-releases|translation-xliff|translation-qt|config-cache|twig-trial|di-parameter-bag|di-env-var-processor|di-dumpers|di-abstract-extension|di-kernel-bundle|http-kernel-bundle|di-create-service|di-yaml-windows-file|emoji|all" >&2; exit 2 ;;
 esac

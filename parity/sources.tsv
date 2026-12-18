@@ -1701,6 +1701,7 @@ crates/expression-language/src/node/null_coalesced_name_node.rs	symfony/expressi
 crates/expression-language/src/node/unary_node.rs	symfony/expression-language	Node/UnaryNode.php	9c2729bca940d84938dc0b435d037e4844f237c9
 crates/expression-language/src/parsed_expression.rs	symfony/expression-language	ParsedExpression.php	9c2729bca940d84938dc0b435d037e4844f237c9
 crates/expression-language/src/parser.rs	symfony/expression-language	Parser.php	9c2729bca940d84938dc0b435d037e4844f237c9
+crates/expression-language/src/serialized_parsed_expression.rs	symfony/expression-language	SerializedParsedExpression.php	9c2729bca940d84938dc0b435d037e4844f237c9
 crates/expression-language/src/syntax_error.rs	symfony/expression-language	SyntaxError.php	9c2729bca940d84938dc0b435d037e4844f237c9
 crates/expression-language/src/token.rs	symfony/expression-language	Token.php	9c2729bca940d84938dc0b435d037e4844f237c9
 crates/expression-language/src/token_stream.rs	symfony/expression-language	TokenStream.php	9c2729bca940d84938dc0b435d037e4844f237c9
