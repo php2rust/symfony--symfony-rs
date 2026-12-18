@@ -11,6 +11,7 @@ mod common;
 mod abstract_property_info_extractor_test;
 mod constructor_extractor_test;
 mod doc_block_extractor_object_test;
+mod extractor_service_test;
 mod php_doc_extractor_test;
 mod php_stan_extractor_test;
 mod property_info_cache_extractor_test;
