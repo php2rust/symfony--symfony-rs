@@ -168,16 +168,20 @@ const DECLARED: [&str; 8] = [
     "type", "class", "value", "cut", "handle", "refCount", "position", "attr",
 ];
 
-/// Lets `unserialize()` make `Stub`s (a `Classes` entry for
-/// `Symfony\Component\VarDumper\Cloner\Stub`).
+/// Lets `unserialize()` make `Stub`s and `ClassDumpStub`s (the classes
+/// `DumpServer` allows besides `Data`).
 pub fn allow_unserialize(classes: &mut php_value::serialize::Classes) {
-    classes.allow_with(
-        Kind::Stub.class(),
-        Arc::new(|properties| {
-            let object: Object = StubObject::new(Kind::Stub, Stub::from_serialized(&properties));
-            object
-        }),
-    );
+    for kind in [Kind::Stub, Kind::ClassDumpStub] {
+        let class = kind.class();
+        classes.allow_with(
+            class,
+            Arc::new(move |properties| {
+                let object: Object =
+                    StubObject::new(kind.clone(), Stub::from_serialized(&properties));
+                object
+            }),
+        );
+    }
 }
 
 /// The class of a stub object: `Stub` or one of the casters' subclasses,
@@ -208,6 +212,7 @@ pub enum Kind {
     },
     /// `ArgsStub`: `EnumStub::$dumpKeys`.
     ArgsStub(bool),
+    ClassDumpStub,
 }
 
 /// The properties `TraceStub` adds to `Stub`.
@@ -249,6 +254,7 @@ impl Kind {
             Self::TraceStub(_) => "Symfony\\Component\\VarDumper\\Caster\\TraceStub",
             Self::FrameStub { .. } => "Symfony\\Component\\VarDumper\\Caster\\FrameStub",
             Self::ArgsStub(_) => "Symfony\\Component\\VarDumper\\Caster\\ArgsStub",
+            Self::ClassDumpStub => "Symfony\\Component\\VarDumper\\Caster\\ClassDumpStub",
         }
     }
 
@@ -272,6 +278,7 @@ impl Kind {
                 in_trace_stub: false,
             },
             Self::ArgsStub(true),
+            Self::ClassDumpStub,
         ]
         .iter()
         .map(Self::class)
@@ -291,7 +298,8 @@ impl Kind {
             | Self::ConstStub
             | Self::EnumStub(_)
             | Self::ScalarStub
-            | Self::TraceStub(_) => &[STUB],
+            | Self::TraceStub(_)
+            | Self::ClassDumpStub => &[STUB],
             Self::FrameStub { .. } | Self::ArgsStub(_) => &[ENUM, STUB],
             Self::CutArrayStub(_) => &[CUT, STUB],
             Self::ClassStub

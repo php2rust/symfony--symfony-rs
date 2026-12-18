@@ -83,6 +83,10 @@ fn initial_default_casters() -> Vec<(String, CasterFn)> {
             caster(|c, a, stub, nested, _| Ok(stub_caster::cast_cut_array(c, a, stub, nested))),
         ),
         (
+            "Symfony\\Component\\VarDumper\\Caster\\ClassDumpStub".to_owned(),
+            caster(|c, a, stub, nested, _| Ok(stub_caster::cast_class_dump(c, a, stub, nested))),
+        ),
+        (
             "Symfony\\Component\\VarDumper\\Caster\\ConstStub".to_owned(),
             caster(|c, a, stub, nested, _| Ok(stub_caster::cast_stub(c, a, stub, nested))),
         ),

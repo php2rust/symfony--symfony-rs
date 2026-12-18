@@ -9,6 +9,7 @@ pub mod args_stub;
     reason = "Caster.php in the Caster directory"
 )]
 pub mod caster;
+pub mod class_dump_stub;
 pub mod class_stub;
 pub mod const_stub;
 pub mod curl_caster;

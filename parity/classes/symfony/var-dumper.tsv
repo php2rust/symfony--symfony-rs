@@ -3,7 +3,7 @@ Caster/AddressInfoCaster.php	AddressInfoCaster	60	n/a: casts objects of a PHP ex
 Caster/AmqpCaster.php	AmqpCaster	151	n/a: casts objects of a PHP extension or library that the port does not have	
 Caster/ArgsStub.php	ArgsStub	54	ported	crates/var-dumper/src/caster/args_stub.rs
 Caster/Caster.php	Caster	136	ported	crates/var-dumper/src/caster/caster.rs
-Caster/ClassDumpStub.php	ClassDumpStub	25	pending	
+Caster/ClassDumpStub.php	ClassDumpStub	25	ported	crates/var-dumper/src/caster/class_dump_stub.rs
 Caster/ClassStub.php	ClassStub	73	ported	crates/var-dumper/src/caster/class_stub.rs
 Caster/ConstStub.php	ConstStub	27	ported	crates/var-dumper/src/caster/const_stub.rs
 Caster/CurlCaster.php	CurlCaster	12	ported	crates/var-dumper/src/caster/curl_caster.rs
