@@ -17,5 +17,6 @@ mod php;
 pub mod style;
 mod tables;
 pub mod terminal;
+pub mod widget;
 
 pub use exception::{Exception, RenderException, Result};

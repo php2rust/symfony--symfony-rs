@@ -16,3 +16,4 @@ mod r#loop;
 mod style;
 mod support;
 mod terminal;
+mod widget;

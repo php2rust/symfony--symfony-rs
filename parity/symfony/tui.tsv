@@ -1263,48 +1263,48 @@ Tests/Widget/TextTest.php	TextTest::testRenderWhitespaceOnlyText	pending
 Tests/Widget/TextTest.php	TextTest::testRenderWithBackground	pending	
 Tests/Widget/TextTest.php	TextTest::testRenderWithPadding	pending	
 Tests/Widget/TextTest.php	TextTest::testTruncateVsWrapBehavior	pending	
-Tests/Widget/Util/KillRingTest.php	KillRingTest::testAddAndPeek	pending	
-Tests/Widget/Util/KillRingTest.php	KillRingTest::testAddEmptyStringIsIgnored	pending	
-Tests/Widget/Util/KillRingTest.php	KillRingTest::testCanYankPopRequiresMultipleEntries	pending	
-Tests/Widget/Util/KillRingTest.php	KillRingTest::testCanYankPopRequiresYankAction	pending	
-Tests/Widget/Util/KillRingTest.php	KillRingTest::testCanYankPopRequiresYankRange	pending	
-Tests/Widget/Util/KillRingTest.php	KillRingTest::testConsecutiveKillsAppend	pending	
-Tests/Widget/Util/KillRingTest.php	KillRingTest::testConsecutiveKillsPrepend	pending	
-Tests/Widget/Util/KillRingTest.php	KillRingTest::testGetLastYankRange	pending	
-Tests/Widget/Util/KillRingTest.php	KillRingTest::testMaxEntries	pending	
-Tests/Widget/Util/KillRingTest.php	KillRingTest::testNonConsecutiveKillsCreateNewEntries	pending	
-Tests/Widget/Util/KillRingTest.php	KillRingTest::testResetAction	pending	
-Tests/Widget/Util/KillRingTest.php	KillRingTest::testResetAll	pending	
-Tests/Widget/Util/KillRingTest.php	KillRingTest::testRotateWithSingleEntry	pending	
-Tests/Widget/Util/KillRingTest.php	KillRingTest::testYankPopCycle	pending	
-Tests/Widget/Util/LineTest.php	LineTest::testConstructorClampsCursorBeyondEnd	pending	
-Tests/Widget/Util/LineTest.php	LineTest::testConstructorClampsNegativeCursor	pending	
-Tests/Widget/Util/LineTest.php	LineTest::testDeleteCharBackward	pending	
-Tests/Widget/Util/LineTest.php	LineTest::testDeleteCharForward	pending	
-Tests/Widget/Util/LineTest.php	LineTest::testDeleteToEnd	pending	
-Tests/Widget/Util/LineTest.php	LineTest::testDeleteToStart	pending	
-Tests/Widget/Util/LineTest.php	LineTest::testDeleteWordBackward	pending	
-Tests/Widget/Util/LineTest.php	LineTest::testDeleteWordForward	pending	
-Tests/Widget/Util/LineTest.php	LineTest::testInsert	pending	
-Tests/Widget/Util/LineTest.php	LineTest::testMoveCursorLeft	pending	
-Tests/Widget/Util/LineTest.php	LineTest::testMoveCursorRight	pending	
-Tests/Widget/Util/LineTest.php	LineTest::testMoveCursorToEnd	pending	
-Tests/Widget/Util/LineTest.php	LineTest::testMoveCursorToEndAlreadyAtEnd	pending	
-Tests/Widget/Util/LineTest.php	LineTest::testMoveCursorToStart	pending	
-Tests/Widget/Util/LineTest.php	LineTest::testMoveCursorToStartAlreadyAtStart	pending	
-Tests/Widget/Util/LineTest.php	LineTest::testMoveWordBackward	pending	
-Tests/Widget/Util/LineTest.php	LineTest::testMoveWordForward	pending	
-Tests/Widget/Util/LineTest.php	LineTest::testSetCursorClampsBeyondEnd	pending	
-Tests/Widget/Util/LineTest.php	LineTest::testSetCursorClampsNegativeValue	pending	
-Tests/Widget/Util/LineTest.php	LineTest::testSetTextAdjustsCursorWhenBeyondNewLength	pending	
-Tests/Widget/Util/LineTest.php	LineTest::testSetTextKeepsCursorWhenWithinNewLength	pending	
-Tests/Widget/Util/StringUtilsTest.php	StringUtilsTest::testDecodeCtrlLetterKeys	pending	
-Tests/Widget/Util/StringUtilsTest.php	StringUtilsTest::testHasControlChars	pending	
-Tests/Widget/Util/StringUtilsTest.php	StringUtilsTest::testSanitizeUtf8InvalidBytes	pending	
-Tests/Widget/Util/StringUtilsTest.php	StringUtilsTest::testSanitizeUtf8PassThrough	pending	
-Tests/Widget/Util/WordNavigatorTest.php	WordNavigatorTest::testRoundTripWordNavigation	pending	
-Tests/Widget/Util/WordNavigatorTest.php	WordNavigatorTest::testSkipWordBackward	pending	
-Tests/Widget/Util/WordNavigatorTest.php	WordNavigatorTest::testSkipWordForward	pending	
+Tests/Widget/Util/KillRingTest.php	KillRingTest::testAddAndPeek	ported	crates/tui/tests/widget/util/kill_ring_test.rs::testAddAndPeek
+Tests/Widget/Util/KillRingTest.php	KillRingTest::testAddEmptyStringIsIgnored	ported	crates/tui/tests/widget/util/kill_ring_test.rs::testAddEmptyStringIsIgnored
+Tests/Widget/Util/KillRingTest.php	KillRingTest::testCanYankPopRequiresMultipleEntries	ported	crates/tui/tests/widget/util/kill_ring_test.rs::testCanYankPopRequiresMultipleEntries
+Tests/Widget/Util/KillRingTest.php	KillRingTest::testCanYankPopRequiresYankAction	ported	crates/tui/tests/widget/util/kill_ring_test.rs::testCanYankPopRequiresYankAction
+Tests/Widget/Util/KillRingTest.php	KillRingTest::testCanYankPopRequiresYankRange	ported	crates/tui/tests/widget/util/kill_ring_test.rs::testCanYankPopRequiresYankRange
+Tests/Widget/Util/KillRingTest.php	KillRingTest::testConsecutiveKillsAppend	ported	crates/tui/tests/widget/util/kill_ring_test.rs::testConsecutiveKillsAppend
+Tests/Widget/Util/KillRingTest.php	KillRingTest::testConsecutiveKillsPrepend	ported	crates/tui/tests/widget/util/kill_ring_test.rs::testConsecutiveKillsPrepend
+Tests/Widget/Util/KillRingTest.php	KillRingTest::testGetLastYankRange	ported	crates/tui/tests/widget/util/kill_ring_test.rs::testGetLastYankRange
+Tests/Widget/Util/KillRingTest.php	KillRingTest::testMaxEntries	ported	crates/tui/tests/widget/util/kill_ring_test.rs::testMaxEntries
+Tests/Widget/Util/KillRingTest.php	KillRingTest::testNonConsecutiveKillsCreateNewEntries	ported	crates/tui/tests/widget/util/kill_ring_test.rs::testNonConsecutiveKillsCreateNewEntries
+Tests/Widget/Util/KillRingTest.php	KillRingTest::testResetAction	ported	crates/tui/tests/widget/util/kill_ring_test.rs::testResetAction
+Tests/Widget/Util/KillRingTest.php	KillRingTest::testResetAll	ported	crates/tui/tests/widget/util/kill_ring_test.rs::testResetAll
+Tests/Widget/Util/KillRingTest.php	KillRingTest::testRotateWithSingleEntry	ported	crates/tui/tests/widget/util/kill_ring_test.rs::testRotateWithSingleEntry
+Tests/Widget/Util/KillRingTest.php	KillRingTest::testYankPopCycle	ported	crates/tui/tests/widget/util/kill_ring_test.rs::testYankPopCycle
+Tests/Widget/Util/LineTest.php	LineTest::testConstructorClampsCursorBeyondEnd	ported	crates/tui/tests/widget/util/line_test.rs::testConstructorClampsCursorBeyondEnd
+Tests/Widget/Util/LineTest.php	LineTest::testConstructorClampsNegativeCursor	ported	crates/tui/tests/widget/util/line_test.rs::testConstructorClampsNegativeCursor
+Tests/Widget/Util/LineTest.php	LineTest::testDeleteCharBackward	ported	crates/tui/tests/widget/util/line_test.rs::testDeleteCharBackward
+Tests/Widget/Util/LineTest.php	LineTest::testDeleteCharForward	ported	crates/tui/tests/widget/util/line_test.rs::testDeleteCharForward
+Tests/Widget/Util/LineTest.php	LineTest::testDeleteToEnd	ported	crates/tui/tests/widget/util/line_test.rs::testDeleteToEnd
+Tests/Widget/Util/LineTest.php	LineTest::testDeleteToStart	ported	crates/tui/tests/widget/util/line_test.rs::testDeleteToStart
+Tests/Widget/Util/LineTest.php	LineTest::testDeleteWordBackward	ported	crates/tui/tests/widget/util/line_test.rs::testDeleteWordBackward
+Tests/Widget/Util/LineTest.php	LineTest::testDeleteWordForward	ported	crates/tui/tests/widget/util/line_test.rs::testDeleteWordForward
+Tests/Widget/Util/LineTest.php	LineTest::testInsert	ported	crates/tui/tests/widget/util/line_test.rs::testInsert
+Tests/Widget/Util/LineTest.php	LineTest::testMoveCursorLeft	ported	crates/tui/tests/widget/util/line_test.rs::testMoveCursorLeft
+Tests/Widget/Util/LineTest.php	LineTest::testMoveCursorRight	ported	crates/tui/tests/widget/util/line_test.rs::testMoveCursorRight
+Tests/Widget/Util/LineTest.php	LineTest::testMoveCursorToEnd	ported	crates/tui/tests/widget/util/line_test.rs::testMoveCursorToEnd
+Tests/Widget/Util/LineTest.php	LineTest::testMoveCursorToEndAlreadyAtEnd	ported	crates/tui/tests/widget/util/line_test.rs::testMoveCursorToEndAlreadyAtEnd
+Tests/Widget/Util/LineTest.php	LineTest::testMoveCursorToStart	ported	crates/tui/tests/widget/util/line_test.rs::testMoveCursorToStart
+Tests/Widget/Util/LineTest.php	LineTest::testMoveCursorToStartAlreadyAtStart	ported	crates/tui/tests/widget/util/line_test.rs::testMoveCursorToStartAlreadyAtStart
+Tests/Widget/Util/LineTest.php	LineTest::testMoveWordBackward	ported	crates/tui/tests/widget/util/line_test.rs::testMoveWordBackward
+Tests/Widget/Util/LineTest.php	LineTest::testMoveWordForward	ported	crates/tui/tests/widget/util/line_test.rs::testMoveWordForward
+Tests/Widget/Util/LineTest.php	LineTest::testSetCursorClampsBeyondEnd	ported	crates/tui/tests/widget/util/line_test.rs::testSetCursorClampsBeyondEnd
+Tests/Widget/Util/LineTest.php	LineTest::testSetCursorClampsNegativeValue	ported	crates/tui/tests/widget/util/line_test.rs::testSetCursorClampsNegativeValue
+Tests/Widget/Util/LineTest.php	LineTest::testSetTextAdjustsCursorWhenBeyondNewLength	ported	crates/tui/tests/widget/util/line_test.rs::testSetTextAdjustsCursorWhenBeyondNewLength
+Tests/Widget/Util/LineTest.php	LineTest::testSetTextKeepsCursorWhenWithinNewLength	ported	crates/tui/tests/widget/util/line_test.rs::testSetTextKeepsCursorWhenWithinNewLength
+Tests/Widget/Util/StringUtilsTest.php	StringUtilsTest::testDecodeCtrlLetterKeys	ported	crates/tui/tests/widget/util/string_utils_test.rs::testDecodeCtrlLetterKeys
+Tests/Widget/Util/StringUtilsTest.php	StringUtilsTest::testHasControlChars	ported	crates/tui/tests/widget/util/string_utils_test.rs::testHasControlChars
+Tests/Widget/Util/StringUtilsTest.php	StringUtilsTest::testSanitizeUtf8InvalidBytes	ported	crates/tui/tests/widget/util/string_utils_test.rs::testSanitizeUtf8InvalidBytes
+Tests/Widget/Util/StringUtilsTest.php	StringUtilsTest::testSanitizeUtf8PassThrough	ported	crates/tui/tests/widget/util/string_utils_test.rs::testSanitizeUtf8PassThrough
+Tests/Widget/Util/WordNavigatorTest.php	WordNavigatorTest::testRoundTripWordNavigation	ported	crates/tui/tests/widget/util/word_navigator_test.rs::testRoundTripWordNavigation
+Tests/Widget/Util/WordNavigatorTest.php	WordNavigatorTest::testSkipWordBackward	ported	crates/tui/tests/widget/util/word_navigator_test.rs::testSkipWordBackward
+Tests/Widget/Util/WordNavigatorTest.php	WordNavigatorTest::testSkipWordForward	ported	crates/tui/tests/widget/util/word_navigator_test.rs::testSkipWordForward
 Tests/Widget/WidgetTreeTest.php	WidgetTreeTest::testAttachRecursivelyAttachesChildren	pending	
 Tests/Widget/WidgetTreeTest.php	WidgetTreeTest::testDetachClearsParent	pending	
 Tests/Widget/WidgetTreeTest.php	WidgetTreeTest::testDetachRecursivelyDetachesChildren	pending	

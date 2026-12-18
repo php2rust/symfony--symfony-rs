@@ -117,6 +117,15 @@ pub(crate) fn has_cjk(bytes: &[u8]) -> bool {
     class_match(bytes, tables::CJK)
 }
 
+/// `preg_match('/^[\p{Han}\p{Hiragana}\p{Katakana}\p{Hangul}\p{Bopomofo}]/u', $bytes)`:
+/// false on invalid UTF-8, where `preg_match()` fails.
+pub(crate) fn starts_with_cjk(bytes: &[u8]) -> bool {
+    std::str::from_utf8(bytes)
+        .ok()
+        .and_then(|s| s.chars().next())
+        .is_some_and(|c| in_ranges(tables::CJK, c))
+}
+
 /// Whether `/\w/u` matches the character.
 #[expect(dead_code, reason = "for WordNavigator.php, not ported yet")]
 pub(crate) fn is_word_char(c: char) -> bool {

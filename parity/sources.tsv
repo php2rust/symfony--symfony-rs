@@ -6139,6 +6139,10 @@ crates/tui/src/terminal/screen_buffer.rs	symfony/tui	Terminal/ScreenBuffer.php	c
 crates/tui/src/terminal/tee_terminal.rs	symfony/tui	Terminal/TeeTerminal.php	cce4454a05aacdecd3fedce2c37fb19d7190708d
 crates/tui/src/terminal/terminal_interface.rs	symfony/tui	Terminal/TerminalInterface.php	cce4454a05aacdecd3fedce2c37fb19d7190708d
 crates/tui/src/terminal/virtual_terminal.rs	symfony/tui	Terminal/VirtualTerminal.php	cce4454a05aacdecd3fedce2c37fb19d7190708d
+crates/tui/src/widget/util/kill_ring.rs	symfony/tui	Widget/Util/KillRing.php	cce4454a05aacdecd3fedce2c37fb19d7190708d
+crates/tui/src/widget/util/line.rs	symfony/tui	Widget/Util/Line.php	cce4454a05aacdecd3fedce2c37fb19d7190708d
+crates/tui/src/widget/util/string_utils.rs	symfony/tui	Widget/Util/StringUtils.php	cce4454a05aacdecd3fedce2c37fb19d7190708d
+crates/tui/src/widget/util/word_navigator.rs	symfony/tui	Widget/Util/WordNavigator.php	cce4454a05aacdecd3fedce2c37fb19d7190708d
 crates/tui/tests/ansi/ansi_code_tracker_test.rs	symfony/tui	Tests/Ansi/AnsiCodeTrackerTest.php	cce4454a05aacdecd3fedce2c37fb19d7190708d
 crates/tui/tests/ansi/ansi_utils_test.rs	symfony/tui	Tests/Ansi/AnsiUtilsTest.php	cce4454a05aacdecd3fedce2c37fb19d7190708d
 crates/tui/tests/ansi/screen_buffer_html_renderer_test.rs	symfony/tui	Tests/Ansi/ScreenBufferHtmlRendererTest.php	cce4454a05aacdecd3fedce2c37fb19d7190708d
@@ -6157,6 +6161,10 @@ crates/tui/tests/style/style_test.rs	symfony/tui	Tests/Style/StyleTest.php	cce44
 crates/tui/tests/terminal/bell_test.rs	symfony/tui	Tests/Terminal/BellTest.php	cce4454a05aacdecd3fedce2c37fb19d7190708d
 crates/tui/tests/terminal/screen_buffer_test.rs	symfony/tui	Tests/Terminal/ScreenBufferTest.php	cce4454a05aacdecd3fedce2c37fb19d7190708d
 crates/tui/tests/terminal/virtual_terminal_test.rs	symfony/tui	Tests/Terminal/VirtualTerminalTest.php	cce4454a05aacdecd3fedce2c37fb19d7190708d
+crates/tui/tests/widget/util/kill_ring_test.rs	symfony/tui	Tests/Widget/Util/KillRingTest.php	cce4454a05aacdecd3fedce2c37fb19d7190708d
+crates/tui/tests/widget/util/line_test.rs	symfony/tui	Tests/Widget/Util/LineTest.php	cce4454a05aacdecd3fedce2c37fb19d7190708d
+crates/tui/tests/widget/util/string_utils_test.rs	symfony/tui	Tests/Widget/Util/StringUtilsTest.php	cce4454a05aacdecd3fedce2c37fb19d7190708d
+crates/tui/tests/widget/util/word_navigator_test.rs	symfony/tui	Tests/Widget/Util/WordNavigatorTest.php	cce4454a05aacdecd3fedce2c37fb19d7190708d
 crates/turbo-sms-notifier/src/turbo_sms_transport.rs	symfony/turbo-sms-notifier	TurboSmsTransport.php	23d8ea3ee49d510dadd190a82e84539637cd350a
 crates/turbo-sms-notifier/src/turbo_sms_transport_factory.rs	symfony/turbo-sms-notifier	TurboSmsTransportFactory.php	23d8ea3ee49d510dadd190a82e84539637cd350a
 crates/turbo-sms-notifier/tests/turbo_sms_transport_factory_test.rs	symfony/turbo-sms-notifier	Tests/TurboSmsTransportFactoryTest.php	23d8ea3ee49d510dadd190a82e84539637cd350a
