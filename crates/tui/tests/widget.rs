@@ -2,9 +2,14 @@
 //!
 //! Upstream: none
 
+mod bracketed_paste_trait_test;
+mod cancellable_loader_widget_test;
 mod container_test;
 mod figlet;
 mod figlet_test;
+mod input_test;
+mod loader_test;
+mod select_list_test;
 mod sub_element_style_test;
 mod text_test;
 mod util;
