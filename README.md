@@ -368,7 +368,7 @@ Every package with a class manifest here is now a Symfony package: the
 Doctrine, Twig, PSR, MonologBundle and Symfony UX packages are tracked in
 their own repositories.
 
-Manifest snapshot, December 10, 2026 (test methods, not a compatibility
+Manifest snapshot, December 18, 2026 (test methods, not a compatibility
 percentage; later changes are authoritative in `parity/`):
 
 | Package | Upstream tests | Ported | N/A | Pending |
@@ -390,8 +390,8 @@ percentage; later changes are authoritative in `parity/`):
 | symfony/click-send-notifier | 15 | 15 | 0 | 0 |
 | symfony/clickatell-notifier | 13 | 13 | 0 | 0 |
 | symfony/clock | 36 | 36 | 0 | 0 |
-| symfony/config | 334 | 322 | 10 | 2 |
-| symfony/console | 1,152 | 1,129 | 22 | 1 |
+| symfony/config | 334 | 324 | 10 | 0 |
+| symfony/console | 1,152 | 1,130 | 22 | 0 |
 | symfony/contact-everyone-notifier | 15 | 15 | 0 | 0 |
 | symfony/crowdin-translation-provider | 26 | 26 | 0 | 0 |
 | symfony/css-selector | 85 | 80 | 5 | 0 |
@@ -427,28 +427,28 @@ percentage; later changes are authoritative in `parity/`):
 | symfony/http-client-contracts | 0 | 0 | 0 | 0 |
 | symfony/http-client | 941 | 795 | 145 | 1 |
 | symfony/http-foundation | 959 | 929 | 18 | 12 |
-| symfony/http-kernel | 1,045 | 1,007 | 19 | 19 |
+| symfony/http-kernel | 1,045 | 1,008 | 19 | 18 |
 | symfony/infobip-mailer | 22 | 22 | 0 | 0 |
 | symfony/infobip-notifier | 12 | 12 | 0 | 0 |
 | symfony/intl | 209 | 183 | 26 | 0 |
 | symfony/iqsms-notifier | 12 | 12 | 0 | 0 |
 | symfony/isendpro-notifier | 14 | 14 | 0 | 0 |
 | symfony/json-path | 252 | 249 | 3 | 0 |
-| symfony/json-streamer | 212 | 208 | 3 | 1 |
+| symfony/json-streamer | 212 | 209 | 3 | 0 |
 | symfony/kaz-info-teh-notifier | 14 | 14 | 0 | 0 |
 | symfony/ldap | 69 | 69 | 0 | 0 |
 | symfony/light-sms-notifier | 13 | 13 | 0 | 0 |
 | symfony/line-bot-notifier | 14 | 14 | 0 | 0 |
 | symfony/line-notify-notifier | 12 | 12 | 0 | 0 |
 | symfony/linked-in-notifier | 21 | 21 | 0 | 0 |
-| symfony/lock | 386 | 330 | 16 | 40 |
+| symfony/lock | 386 | 332 | 16 | 38 |
 | symfony/loco-translation-provider | 42 | 42 | 0 | 0 |
 | symfony/lokalise-translation-provider | 25 | 25 | 0 | 0 |
 | symfony/lox24-notifier | 58 | 58 | 0 | 0 |
 | symfony/mail-pace-mailer | 15 | 15 | 0 | 0 |
 | symfony/mailchimp-mailer | 32 | 32 | 0 | 0 |
-| symfony/mailer | 125 | 124 | 1 | 0 |
 | symfony/mailer-send-mailer | 25 | 25 | 0 | 0 |
+| symfony/mailer | 125 | 124 | 1 | 0 |
 | symfony/mailgun-mailer | 29 | 29 | 0 | 0 |
 | symfony/mailjet-mailer | 21 | 21 | 0 | 0 |
 | symfony/mailjet-notifier | 11 | 11 | 0 | 0 |
@@ -484,7 +484,7 @@ percentage; later changes are authoritative in `parity/`):
 | symfony/primotexto-notifier | 5 | 5 | 0 | 0 |
 | symfony/process | 168 | 156 | 12 | 0 |
 | symfony/property-access | 227 | 217 | 10 | 0 |
-| symfony/property-info | 143 | 139 | 0 | 4 |
+| symfony/property-info | 143 | 143 | 0 | 0 |
 | symfony/psr-http-message-bridge | 38 | 37 | 1 | 0 |
 | symfony/pushover-notifier | 12 | 12 | 0 | 0 |
 | symfony/pushy-notifier | 17 | 17 | 0 | 0 |
@@ -539,7 +539,7 @@ percentage; later changes are authoritative in `parity/`):
 | symfony/type-info | 175 | 174 | 1 | 0 |
 | symfony/uid | 153 | 153 | 0 | 0 |
 | symfony/unifonic-notifier | 14 | 14 | 0 | 0 |
-| symfony/validator | 1,399 | 1,367 | 30 | 2 |
+| symfony/validator | 1,399 | 1,369 | 30 | 0 |
 | symfony/var-dumper | 237 | 179 | 58 | 0 |
 | symfony/var-exporter | 119 | 69 | 50 | 0 |
 | symfony/vonage-notifier | 19 | 19 | 0 | 0 |
@@ -551,32 +551,95 @@ percentage; later changes are authoritative in `parity/`):
 | symfony/yunpian-notifier | 12 | 12 | 0 | 0 |
 | symfony/zendesk-notifier | 11 | 11 | 0 | 0 |
 | symfony/zulip-notifier | 18 | 18 | 0 | 0 |
-| **Total** | **27,315** | **26,256** | **796** | **263** |
+| **Total** | **27,315** | **26,269** | **796** | **250** |
 
-The packages that moved to their own php2rust repositories keep their test
-manifests there. Snapshot of those manifests, December 10, 2026 (each
-repository's `parity/` is authoritative):
+The packages that moved to their own php2rust repositories, and the
+dependencies ported in their own php2rust repositories, keep their test
+manifests there. Some of those dependency ports (Guzzle, guzzlehttp/psr7,
+Predis, DoctrineBundle, Foundry, league/commonmark, phpdoc-parser) port only
+the parts that the Symfony ports call, so their other tests stay pending.
+Snapshot of those manifests on each repository's default branch, December
+18, 2026 (each repository's `parity/` is authoritative; async-aws--aws-rs
+has no manifest on its default branch yet):
 
 | Repository | Package | Upstream tests | Ported | N/A | Pending |
 |---|---|---:|---:|---:|---:|
+| [composer--semver-rs](https://github.com/php2rust/composer--semver-rs) | composer/semver | 80 | 80 | 0 | 0 |
 | [doctrine--collections-rs](https://github.com/php2rust/doctrine--collections-rs) | doctrine/collections | 194 | 193 | 1 | 0 |
 | [doctrine--dbal-rs](https://github.com/php2rust/doctrine--dbal-rs) | doctrine/dbal | 2,878 | 2,733 | 145 | 0 |
+| [doctrine--DoctrineBundle-rs](https://github.com/php2rust/doctrine--DoctrineBundle-rs) | doctrine/doctrine-bundle | 311 | 1 | 2 | 308 |
 | [doctrine--event-manager-rs](https://github.com/php2rust/doctrine--event-manager-rs) | doctrine/event-manager | 8 | 8 | 0 | 0 |
 | [doctrine--inflector-rs](https://github.com/php2rust/doctrine--inflector-rs) | doctrine/inflector | 61 | 61 | 0 | 0 |
 | [doctrine--instantiator-rs](https://github.com/php2rust/doctrine--instantiator-rs) | doctrine/instantiator | 11 | 11 | 0 | 0 |
 | [doctrine--lexer-rs](https://github.com/php2rust/doctrine--lexer-rs) | doctrine/lexer | 19 | 19 | 0 | 0 |
 | [doctrine--orm-rs](https://github.com/php2rust/doctrine--orm-rs) | doctrine/orm | 3,208 | 3,148 | 60 | 0 |
 | [doctrine--persistence-rs](https://github.com/php2rust/doctrine--persistence-rs) | doctrine/persistence | 139 | 139 | 0 | 0 |
+| [egulias--email-validator-rs](https://github.com/php2rust/egulias--email-validator-rs) | egulias/email-validator | 58 | 53 | 5 | 0 |
+| [guzzle--guzzle-rs](https://github.com/php2rust/guzzle--guzzle-rs) | guzzlehttp/guzzle | 2,017 | 19 | 0 | 1,998 |
+| [guzzle--promises-rs](https://github.com/php2rust/guzzle--promises-rs) | guzzlehttp/promises | 228 | 225 | 3 | 0 |
+| [guzzle--psr7-rs](https://github.com/php2rust/guzzle--psr7-rs) | guzzlehttp/psr7 | 973 | 313 | 21 | 639 |
+| [league--commonmark-rs](https://github.com/php2rust/league--commonmark-rs) | dflydev/dot-access-data | 18 | 18 | 0 | 0 |
+| [league--commonmark-rs](https://github.com/php2rust/league--commonmark-rs) | league/commonmark | 611 | 428 | 0 | 183 |
+| [league--commonmark-rs](https://github.com/php2rust/league--commonmark-rs) | league/config | 13 | 13 | 0 | 0 |
+| [lorenzo--pinky-rs](https://github.com/php2rust/lorenzo--pinky-rs) | lorenzo/pinky | 38 | 38 | 0 | 0 |
+| [nyholm--psr7-rs](https://github.com/php2rust/nyholm--psr7-rs) | nyholm/psr7 | 157 | 146 | 7 | 4 |
+| [opis--json-schema-rs](https://github.com/php2rust/opis--json-schema-rs) | opis/json-schema | 40 | 40 | 0 | 0 |
+| [opis--json-schema-rs](https://github.com/php2rust/opis--json-schema-rs) | opis/string | 38 | 38 | 0 | 0 |
+| [opis--json-schema-rs](https://github.com/php2rust/opis--json-schema-rs) | opis/uri | 5 | 5 | 0 | 0 |
+| [pheanstalk--pheanstalk-rs](https://github.com/php2rust/pheanstalk--pheanstalk-rs) | pda/pheanstalk | 387 | 363 | 24 | 0 |
+| [php-fig--cache-rs](https://github.com/php2rust/php-fig--cache-rs) | psr/cache | 0 | 0 | 0 | 0 |
 | [php-fig--container-rs](https://github.com/php2rust/php-fig--container-rs) | psr/container | 0 | 0 | 0 | 0 |
+| [php-fig--http-client-rs](https://github.com/php2rust/php-fig--http-client-rs) | psr/http-client | 0 | 0 | 0 | 0 |
+| [php-fig--http-factory-rs](https://github.com/php2rust/php-fig--http-factory-rs) | psr/http-factory | 0 | 0 | 0 | 0 |
+| [php-fig--http-message-rs](https://github.com/php2rust/php-fig--http-message-rs) | psr/http-message | 0 | 0 | 0 | 0 |
 | [php-fig--log-rs](https://github.com/php2rust/php-fig--log-rs) | psr/log | 0 | 0 | 0 | 0 |
+| [php-fig--simple-cache-rs](https://github.com/php2rust/php-fig--simple-cache-rs) | psr/simple-cache | 0 | 0 | 0 | 0 |
+| [php-http--httplug-rs](https://github.com/php2rust/php-http--httplug-rs) | php-http/httplug | 37 | 14 | 0 | 23 |
+| [php-http--promise-rs](https://github.com/php2rust/php-http--promise-rs) | php-http/promise | 16 | 16 | 0 | 0 |
+| [phpdocumentor--reflection-docblock-rs](https://github.com/php2rust/phpdocumentor--reflection-docblock-rs) | phpdocumentor/reflection-common | 3 | 3 | 0 | 0 |
+| [phpdocumentor--reflection-docblock-rs](https://github.com/php2rust/phpdocumentor--reflection-docblock-rs) | phpdocumentor/reflection-docblock | 315 | 306 | 9 | 0 |
+| [phpdocumentor--reflection-docblock-rs](https://github.com/php2rust/phpdocumentor--reflection-docblock-rs) | phpdocumentor/type-resolver | 205 | 202 | 3 | 0 |
+| [phpstan--phpdoc-parser-rs](https://github.com/php2rust/phpstan--phpdoc-parser-rs) | phpstan/phpdoc-parser | 60 | 27 | 2 | 31 |
+| [predis--predis-rs](https://github.com/php2rust/predis--predis-rs) | predis/predis | 3,520 | 125 | 4 | 3,391 |
+| [seld--jsonlint-rs](https://github.com/php2rust/seld--jsonlint-rs) | seld/jsonlint | 34 | 32 | 2 | 0 |
 | [Seldaek--monolog-rs](https://github.com/php2rust/Seldaek--monolog-rs) | graylog2/gelf-php | 89 | 82 | 0 | 7 |
 | [Seldaek--monolog-rs](https://github.com/php2rust/Seldaek--monolog-rs) | monolog/monolog | 627 | 596 | 31 | 0 |
 | [Seldaek--monolog-rs](https://github.com/php2rust/Seldaek--monolog-rs) | php-console/php-console | 140 | 54 | 86 | 0 |
+| [symfony--mercure-bundle-rs](https://github.com/php2rust/symfony--mercure-bundle-rs) | symfony/mercure-bundle | 55 | 55 | 0 | 0 |
+| [symfony--mercure-rs](https://github.com/php2rust/symfony--mercure-rs) | symfony/mercure | 106 | 105 | 1 | 0 |
 | [symfony--monolog-bundle-rs](https://github.com/php2rust/symfony--monolog-bundle-rs) | symfony/monolog-bundle | 108 | 92 | 16 | 0 |
-| [symfony--ux-rs](https://github.com/php2rust/symfony--ux-rs) | symfony/stimulus-bundle | 36 | 31 | 0 | 5 |
-| [symfony--ux-rs](https://github.com/php2rust/symfony--ux-rs) | symfony/ux-icons | 109 | 89 | 1 | 19 |
-| [symfony--ux-rs](https://github.com/php2rust/symfony--ux-rs) | symfony/ux-live-component | 258 | 67 | 0 | 191 |
+| [symfony--ux-rs](https://github.com/php2rust/symfony--ux-rs) | symfony/stimulus-bundle | 36 | 34 | 0 | 2 |
+| [symfony--ux-rs](https://github.com/php2rust/symfony--ux-rs) | symfony/ux-autocomplete | 60 | 58 | 2 | 0 |
+| [symfony--ux-rs](https://github.com/php2rust/symfony--ux-rs) | symfony/ux-calendar-link | 36 | 36 | 0 | 0 |
+| [symfony--ux-rs](https://github.com/php2rust/symfony--ux-rs) | symfony/ux-chartjs | 5 | 5 | 0 | 0 |
+| [symfony--ux-rs](https://github.com/php2rust/symfony--ux-rs) | symfony/ux-cloudflare-image | 15 | 15 | 0 | 0 |
+| [symfony--ux-rs](https://github.com/php2rust/symfony--ux-rs) | symfony/ux-cloudinary-image | 25 | 25 | 0 | 0 |
+| [symfony--ux-rs](https://github.com/php2rust/symfony--ux-rs) | symfony/ux-cropperjs | 26 | 23 | 3 | 0 |
+| [symfony--ux-rs](https://github.com/php2rust/symfony--ux-rs) | symfony/ux-dropzone | 7 | 6 | 1 | 0 |
+| [symfony--ux-rs](https://github.com/php2rust/symfony--ux-rs) | symfony/ux-google-map | 13 | 13 | 0 | 0 |
+| [symfony--ux-rs](https://github.com/php2rust/symfony--ux-rs) | symfony/ux-icons | 109 | 95 | 1 | 13 |
+| [symfony--ux-rs](https://github.com/php2rust/symfony--ux-rs) | symfony/ux-image | 200 | 200 | 0 | 0 |
+| [symfony--ux-rs](https://github.com/php2rust/symfony--ux-rs) | symfony/ux-imgix-image | 16 | 16 | 0 | 0 |
+| [symfony--ux-rs](https://github.com/php2rust/symfony--ux-rs) | symfony/ux-inspector | 65 | 64 | 0 | 1 |
+| [symfony--ux-rs](https://github.com/php2rust/symfony--ux-rs) | symfony/ux-keycdn-image | 23 | 23 | 0 | 0 |
+| [symfony--ux-rs](https://github.com/php2rust/symfony--ux-rs) | symfony/ux-leaflet-map | 12 | 12 | 0 | 0 |
+| [symfony--ux-rs](https://github.com/php2rust/symfony--ux-rs) | symfony/ux-live-component | 258 | 256 | 2 | 0 |
+| [symfony--ux-rs](https://github.com/php2rust/symfony--ux-rs) | symfony/ux-map | 96 | 96 | 0 | 0 |
+| [symfony--ux-rs](https://github.com/php2rust/symfony--ux-rs) | symfony/ux-native | 39 | 39 | 0 | 0 |
+| [symfony--ux-rs](https://github.com/php2rust/symfony--ux-rs) | symfony/ux-notify | 6 | 6 | 0 | 0 |
+| [symfony--ux-rs](https://github.com/php2rust/symfony--ux-rs) | symfony/ux-pagination | 628 | 628 | 0 | 0 |
+| [symfony--ux-rs](https://github.com/php2rust/symfony--ux-rs) | symfony/ux-react | 8 | 8 | 0 | 0 |
+| [symfony--ux-rs](https://github.com/php2rust/symfony--ux-rs) | symfony/ux-router | 45 | 45 | 0 | 0 |
+| [symfony--ux-rs](https://github.com/php2rust/symfony--ux-rs) | symfony/ux-toolkit | 281 | 281 | 0 | 0 |
+| [symfony--ux-rs](https://github.com/php2rust/symfony--ux-rs) | symfony/ux-translator | 27 | 27 | 0 | 0 |
+| [symfony--ux-rs](https://github.com/php2rust/symfony--ux-rs) | symfony/ux-turbo | 42 | 42 | 0 | 0 |
 | [symfony--ux-rs](https://github.com/php2rust/symfony--ux-rs) | symfony/ux-twig-component | 212 | 207 | 5 | 0 |
+| [symfony--ux-rs](https://github.com/php2rust/symfony--ux-rs) | symfony/ux-vue | 7 | 7 | 0 | 0 |
+| [symfonycasts--tailwind-bundle-rs](https://github.com/php2rust/symfonycasts--tailwind-bundle-rs) | symfonycasts/tailwind-bundle | 12 | 9 | 0 | 3 |
+| [tales-from-a-dev--tailwind-merge-php-rs](https://github.com/php2rust/tales-from-a-dev--tailwind-merge-php-rs) | tales-from-a-dev/tailwind-merge-php | 118 | 117 | 1 | 0 |
+| [tales-from-a-dev--twig-tailwind-extra-rs](https://github.com/php2rust/tales-from-a-dev--twig-tailwind-extra-rs) | tales-from-a-dev/twig-tailwind-extra | 15 | 14 | 1 | 0 |
+| [thephpleague--html-to-markdown-rs](https://github.com/php2rust/thephpleague--html-to-markdown-rs) | league/html-to-markdown | 43 | 35 | 8 | 0 |
+| [tijsverkoyen--CssToInlineStyles-rs](https://github.com/php2rust/tijsverkoyen--CssToInlineStyles-rs) | tijsverkoyen/css-to-inline-styles | 46 | 46 | 0 | 0 |
 | [twigphp--Twig-rs](https://github.com/php2rust/twigphp--Twig-rs) | twig/cache-extra | 7 | 6 | 1 | 0 |
 | [twigphp--Twig-rs](https://github.com/php2rust/twigphp--Twig-rs) | twig/cssinliner-extra | 5 | 4 | 1 | 0 |
 | [twigphp--Twig-rs](https://github.com/php2rust/twigphp--Twig-rs) | twig/extra-bundle | 7 | 5 | 1 | 1 |
@@ -586,15 +649,17 @@ repository's `parity/` is authoritative):
 | [twigphp--Twig-rs](https://github.com/php2rust/twigphp--Twig-rs) | twig/markdown-extra | 6 | 5 | 1 | 0 |
 | [twigphp--Twig-rs](https://github.com/php2rust/twigphp--Twig-rs) | twig/string-extra | 2 | 1 | 1 | 0 |
 | [twigphp--Twig-rs](https://github.com/php2rust/twigphp--Twig-rs) | twig/twig | 778 | 663 | 115 | 0 |
-| **Total** | | **8,937** | **8,245** | **469** | **223** |
+| [zenstruck--foundry-rs](https://github.com/php2rust/zenstruck--foundry-rs) | zenstruck/foundry | 918 | 0 | 0 | 918 |
+| **Total** | | **21,096** | **13,004** | **570** | **7,522** |
 
 Every package pinned in `parity/packages.tsv` has a manifest; those
 without a Rust port yet are all `pending`, and the contracts packages
-that ship no PHPUnit tests have the header line alone. Ten packages have no pending rows and are listed in `parity/done.txt`:
-Stopwatch, Clock, Yaml, Dotenv, CssSelector, DomCrawler, OptionsResolver,
-Finder, ExpressionLanguage and Intl. Asset, AssetMapper, EventDispatcher,
-PropertyAccess and TypeInfo also have no pending rows but are not in
-`parity/done.txt` yet. M1 is underway: Config has its Definition, Builder, dumpers, XmlUtils, loaders,
+that ship no PHPUnit tests have the header line alone. On December 18, 2026, 167 of the
+178 manifests have no pending rows (20 of them are listed in
+`parity/done.txt`). The 11 packages with pending rows are Cache (120, the
+Relay tests), Lock (38), RedisMessenger (29), Semaphore (22), HttpKernel
+(18), HttpFoundation (12), DoctrineMessenger (5), String (3), HttpClient,
+Serializer and TwigBridge (1 each). M1 is underway: Config has its Definition, Builder, dumpers, XmlUtils, loaders,
 filesystem resources and ConfigCache ported (the reflection-based
 resources, decision 17, are a later stage); String, Console (the subset the Yaml and
 Dotenv commands use), Translation's XLIFF and Qt loaders and the XML
