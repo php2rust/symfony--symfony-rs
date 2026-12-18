@@ -12,6 +12,7 @@ use symfony_rate_limiter::{LimiterInterface, php};
 
 use crate::callback;
 use crate::contracts::{HttpClientInterface, Response, ResponseStream};
+use crate::decorator_trait::DecoratorTrait;
 use crate::exception::{Exception, Result};
 
 /// `ThrottlingHttpClient`: after each request, waits until the limiter has
@@ -27,6 +28,21 @@ impl<C: HttpClientInterface> ThrottlingHttpClient<C> {
         Self {
             client,
             rate_limiter,
+        }
+    }
+}
+
+impl<C: HttpClientInterface> DecoratorTrait for ThrottlingHttpClient<C> {
+    type Client = C;
+
+    fn client(&self) -> &C {
+        &self.client
+    }
+
+    fn with_client(&self, client: C) -> Self {
+        Self {
+            client,
+            rate_limiter: Arc::clone(&self.rate_limiter),
         }
     }
 }
@@ -53,18 +69,16 @@ impl<C: HttpClientInterface> HttpClientInterface for ThrottlingHttpClient<C> {
     }
 
     fn stream(&self, responses: Vec<Response>, timeout: Option<f64>) -> ResponseStream {
-        self.client.stream(responses, timeout)
+        self.decorated_stream(responses, timeout)
     }
 
     fn with_options(&self, options: PhpArray) -> Result<Self> {
-        Ok(Self {
-            client: self.client.with_options(options)?,
-            rate_limiter: Arc::clone(&self.rate_limiter),
-        })
+        self.decorated_with_options(options)
     }
 
     fn reset(&self) {
-        self.client.reset();
+        // `traitReset()`.
+        self.decorated_reset();
         // `ResetInterface::reset()` has no error: a storage that fails to
         // delete the state leaves it.
         self.rate_limiter.reset().ok();

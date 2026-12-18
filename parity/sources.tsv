@@ -2750,6 +2750,7 @@ crates/http-client/src/contracts.rs	symfony/http-client-contracts	ResponseStream
 crates/http-client/src/contracts.rs	symfony/http-client	Response/StreamableInterface.php	f892301df77ac25613b19fc2450139c950d1368a
 crates/http-client/src/curl_http_client.rs	symfony/http-client	CurlHttpClient.php	f892301df77ac25613b19fc2450139c950d1368a
 crates/http-client/src/data_collector/http_client_data_collector.rs	symfony/http-client	DataCollector/HttpClientDataCollector.php	f892301df77ac25613b19fc2450139c950d1368a
+crates/http-client/src/decorator_trait.rs	symfony/http-client	DecoratorTrait.php	f892301df77ac25613b19fc2450139c950d1368a
 crates/http-client/src/dependency_injection/http_client_pass.rs	symfony/http-client	DependencyInjection/HttpClientPass.php	f892301df77ac25613b19fc2450139c950d1368a
 crates/http-client/src/dns_resolving_http_client.rs	symfony/http-client	DnsResolvingHttpClient.php	f892301df77ac25613b19fc2450139c950d1368a
 crates/http-client/src/event_source_http_client.rs	symfony/http-client	EventSourceHttpClient.php	f892301df77ac25613b19fc2450139c950d1368a

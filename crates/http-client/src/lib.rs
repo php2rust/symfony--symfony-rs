@@ -21,6 +21,7 @@ pub mod curl_handle;
 pub mod curl_http_client;
 #[cfg(feature = "data-collector")]
 pub mod data_collector;
+pub mod decorator_trait;
 #[cfg(feature = "dependency-injection")]
 pub mod dependency_injection;
 pub mod dns_resolving_http_client;
