@@ -39,6 +39,7 @@ assert_eq!(processor.count_errors(None), 1);
 | `MailerHandler`: an e-mail from a template or a callback (built lazily), the subject from the highest record (truncated with `[...]`, max length checks), HTML or text body by formatter | `Handler/MailerHandler.php` | MailerHandlerTest |
 | `NotifierHandler`: a notification from the record (or its exception), importance from the level, sent to the admin recipients | `Handler/NotifierHandler.php` | NotifierHandlerTest |
 | `ServerLogHandler`: records serialized and base64-encoded to a `tcp://` log server, `VarDumperFormatter` by default, a `log_id` from the context's uuid | `Handler/ServerLogHandler.php` | ServerLogHandlerTest |
+| `ServerLogCommand` (`server:log`): a `tcp://` log server that shows each client's records with a `ConsoleHandler` and `ConsoleFormatter` (`--format`, `--date-format`, `--filter` with ExpressionLanguage, a colour per client or `log_id`) | `Command/ServerLogCommand.php` | `tests/server_log_command_test.rs` (recorded by `scripts/record.sh monolog-server-log-command`) |
 
 ## Differences
 
@@ -63,4 +64,9 @@ assert_eq!(processor.count_errors(None), 1);
   asynchronously and persistently (`STREAM_CLIENT_ASYNC_CONNECT`,
   `STREAM_CLIENT_PERSISTENT`); this port connects with a blocking
   100 ms timeout, one connection per handler.
-- `ServerLogCommand` (no upstream test) is not ported yet.
+- `ServerLogCommand` (no upstream test) numbers its clients from 1 in
+  the order they connect, where PHP uses the client stream's resource id
+  (the colour of a record without a `log_id`). It serves `tcp://` hosts
+  only; `stop_after()` (Rust only) returns once that many clients have
+  left. The filter sees the record date as a
+  `Monolog\JsonSerializableDateTimeImmutable`.

@@ -35,6 +35,10 @@ symfony-http-foundation = { path = "../http-foundation" }
 symfony-http-kernel = { path = "../http-kernel" }
 # TokenProcessor and SwitchUserTokenProcessor read the token storage.
 symfony-security-core = { path = "../security-core" }
+# ServerLogCommand reads the record dates (createFromFormat()).
+php-date = { workspace = true }
+# ServerLogCommand's --filter.
+symfony-expression-language = { path = "../expression-language" }
 # ConsoleFormatter and VarDumperFormatter clone and dump context data.
 symfony-var-dumper = { path = "../var-dumper" }
 
@@ -42,6 +46,8 @@ symfony-var-dumper = { path = "../var-dumper" }
 php-date = { workspace = true }
 php-value = { workspace = true, features = ["vectors"] }
 rstest = "0.26.1"
+# Reading tests/data/server_log_command.json.
+serde_json = "1.0.154"
 
 [lints]
 workspace = true

@@ -88,6 +88,7 @@
 #   scripts/record.sh di-abstract-extension crates/dependency-injection/tests/data/abstract_extension.json
 #   scripts/record.sh di-kernel-bundle crates/dependency-injection/tests/data/kernel_bundle.json
 #   scripts/record.sh di-hash crates/dependency-injection/tests/data/hash.json
+#   scripts/record.sh monolog-server-log-command crates/monolog-bridge/tests/data/server_log_command.json (server:log on ServerLogHandler lines; monolog from the demo's vendor/)
 #   scripts/record.sh service-contracts-attributes crates/service-contracts/tests/data/attributes.json (Required and SubscribedService objects)
 #   scripts/record.sh di-service-subscriber-trait crates/dependency-injection/tests/data/service_subscriber_trait.json (the deprecated ServiceSubscriberTrait)
 #   scripts/record.sh di-attributes crates/dependency-injection/tests/data/attributes.json (the objects the DI attribute classes build)
@@ -1653,6 +1654,16 @@ di_kernel_bundle() {
     echo "Kernel bundle vectors written to $out"
 }
 
+monolog_server_log_command() {
+    local out=crates/monolog-bridge/tests/data/server_log_command.json tmp
+    mkdir -p oracle/out crates/monolog-bridge/tests/data
+    tmp=$(mktemp -p oracle/out)
+    oracle oracle/recorders/monolog_server_log_command.php > "$tmp"
+    python -c 'import json,sys; json.load(open(sys.argv[1], encoding="utf-8"))' "$tmp"
+    mv "$tmp" "$out"
+    echo "server:log outputs written to $out"
+}
+
 service_contracts_attributes() {
     local out=crates/service-contracts/tests/data/attributes.json tmp
     mkdir -p oracle/out crates/service-contracts/tests/data
@@ -2368,6 +2379,7 @@ case "${1:-}" in
     security-bundle-functional-kernel) security_bundle_functional_kernel ;;
     twig-bridge-handler) twig_bridge_handler ;;
     twig-bridge-translation) twig_bridge_translation ;;
+    monolog-server-log-command) monolog_server_log_command ;;
     service-contracts-attributes) service_contracts_attributes ;;
     di-service-subscriber-trait) di_service_subscriber_trait ;;
     di-attributes) di_attributes ;;

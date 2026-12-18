@@ -26,6 +26,7 @@ mod http_code_activation_strategy_test;
 mod mailer_handler_test;
 mod notifier_handler_test;
 mod route_processor_test;
+mod server_log_command_test;
 mod server_log_handler_test;
 mod switch_user_token_processor_test;
 mod token_processor_test;
