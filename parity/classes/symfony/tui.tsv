@@ -24,23 +24,23 @@ Input/Key.php	Key	59	ported	crates/tui/src/input/key.rs
 Input/KeyParser.php	KeyParser	880	ported	crates/tui/src/input/key_parser.rs
 Input/Keybindings.php	Keybindings	39	ported	crates/tui/src/input/keybindings.rs
 Input/StdinBuffer.php	StdinBuffer	259	ported	crates/tui/src/input/stdin_buffer.rs
-Loop/AdaptativeTicker.php	AdaptativeTicker	84	pending	
+Loop/AdaptativeTicker.php	AdaptativeTicker	84	ported	crates/tui/src/loop/adaptative_ticker.rs
 Loop/FixedStepAccumulator.php	FixedStepAccumulator	37	ported	crates/tui/src/loop/fixed_step_accumulator.rs
 Loop/LoopClock.php	LoopClock	30	ported	crates/tui/src/loop/loop_clock.rs
 Loop/PeriodicStepper.php	PeriodicStepper	53	ported	crates/tui/src/loop/periodic_stepper.rs
 Loop/TickRuntimeInterface.php	TickRuntimeInterface	6	ported	crates/tui/src/loop/tick_runtime_interface.rs
 Loop/TickScheduler.php	TickScheduler	59	ported	crates/tui/src/loop/tick_scheduler.rs
-Render/CellBuffer.php	CellBuffer	437	pending	
+Render/CellBuffer.php	CellBuffer	437	ported	crates/tui/src/render/cell_buffer.rs
 Render/ChromeApplier.php	ChromeApplier	129	pending	
-Render/Compositor.php	Compositor	35	pending	
-Render/Layer.php	Layer	13	pending	
+Render/Compositor.php	Compositor	35	ported	crates/tui/src/render/compositor.rs
+Render/Layer.php	Layer	13	ported	crates/tui/src/render/layer.rs
 Render/LayoutEngine.php	LayoutEngine	361	pending	
 Render/PositionTracker.php	PositionTracker	103	pending	
 Render/RenderContext.php	RenderContext	54	pending	
 Render/RenderRequestorInterface.php	RenderRequestorInterface	6	pending	
 Render/Renderer.php	Renderer	201	pending	
-Render/ScreenWriter.php	ScreenWriter	423	pending	
-Render/WidgetRect.php	WidgetRect	25	pending	
+Render/ScreenWriter.php	ScreenWriter	423	ported	crates/tui/src/render/screen_writer.rs
+Render/WidgetRect.php	WidgetRect	25	ported	crates/tui/src/render/widget_rect.rs
 Render/WidgetRendererInterface.php	WidgetRendererInterface	9	pending	
 Style/Align.php	Align	7	ported	crates/tui/src/style/align.rs
 Style/Border.php	Border	110	ported	crates/tui/src/style/border.rs
