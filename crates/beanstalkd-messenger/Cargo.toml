@@ -1,0 +1,28 @@
+[package]
+name = "symfony-beanstalkd-messenger"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+description = "Port of symfony/beanstalkd-messenger: the Beanstalkd transport of symfony/messenger"
+# The tests build as one binary (tests/main.rs) instead of one per file:
+# one link and one set of build artifacts.
+autotests = false
+
+[[test]]
+name = "integration"
+path = "tests/main.rs"
+
+[dependencies]
+pheanstalk = { git = "https://github.com/php2rust/pheanstalk--pheanstalk-rs", rev = "859e78ffc7c3544ce45310a2833250ca654aa194" }
+php-value = { workspace = true }
+symfony-error-handler = { path = "../error-handler" }
+symfony-messenger = { path = "../messenger" }
+
+[dev-dependencies]
+rstest = "0.26.1"
+symfony-messenger = { path = "../messenger", features = ["serializer"] }
+symfony-serializer = { path = "../serializer" }
+
+[lints]
+workspace = true
