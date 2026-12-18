@@ -1635,6 +1635,7 @@ crates/error-handler/src/error_renderer/views.rs	symfony/error-handler	Resources
 crates/error-handler/src/error_renderer/views.rs	symfony/error-handler	Resources/views/traces.html.php	84c6d73f990ae22dbd45625c056d7ff99ca6810d
 crates/error-handler/src/error_renderer/views.rs	symfony/error-handler	Resources/views/trace.html.php	84c6d73f990ae22dbd45625c056d7ff99ca6810d
 crates/error-handler/src/error_renderer/views.rs	symfony/error-handler	Resources/views/traces_text.html.php	84c6d73f990ae22dbd45625c056d7ff99ca6810d
+crates/error-handler/src/error_renderer/views.rs	symfony/error-handler	Resources/views/logs.html.php	84c6d73f990ae22dbd45625c056d7ff99ca6810d
 crates/error-handler/src/error_renderer/views.rs	symfony/error-handler	Resources/assets/images/symfony-ghost.svg.php	84c6d73f990ae22dbd45625c056d7ff99ca6810d
 crates/error-handler/src/exception/flatten_exception.rs	symfony/error-handler	Exception/FlattenException.php	84c6d73f990ae22dbd45625c056d7ff99ca6810d
 crates/error-handler/src/exception/silenced_error_context.rs	symfony/error-handler	Exception/SilencedErrorContext.php	84c6d73f990ae22dbd45625c056d7ff99ca6810d

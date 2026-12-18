@@ -9,8 +9,6 @@
 //!   `highlight_file()`; the code box of a frame is empty;
 //! - the exception properties box: `render()` does not clone the
 //!   throwable into a data representation (`FlattenException` has none);
-//! - the logs tab: the `$logger` argument (its debug logger is
-//!   http-kernel's, which depends on this crate);
 //! - `getAndCleanOutputBuffer()` (PHP output buffers) and
 //!   `setTemplate()` (a PHP template file).
 //!
@@ -18,6 +16,11 @@
 //! installed `symfony/http-kernel` version, which PHP reads from
 //! Composer: here it is the version this port pins, 8.1 (see
 //! [`HtmlErrorRenderer::set_docs_version`]).
+//!
+//! The logs tab reads the `$logger` argument when it is a
+//! `DebugLoggerInterface`. That interface is http-kernel's, which depends
+//! on this crate, so the renderer takes the part of it the page reads,
+//! [`DebugLogger`]; http-kernel's debug loggers implement it.
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
@@ -93,6 +96,23 @@ impl Default for OutputBuffer {
     }
 }
 
+/// What the logs tab reads of a `$logger` that is a
+/// `Symfony\Component\HttpKernel\Log\DebugLoggerInterface`.
+pub trait DebugLogger: Send + Sync {
+    /// `getLogs()`: all records. A record has `timestamp`, `message`,
+    /// `priority`, `priorityName`, `context`, and may have `channel`.
+    fn get_logs(&self) -> Vec<PhpArray>;
+
+    /// `countErrors()`.
+    fn count_errors(&self) -> i64;
+}
+
+impl fmt::Debug for dyn DebugLogger {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str("DebugLogger")
+    }
+}
+
 /// `Symfony\Component\ErrorHandler\ErrorRenderer\HtmlErrorRenderer`.
 #[derive(Debug)]
 pub struct HtmlErrorRenderer {
@@ -101,6 +121,7 @@ pub struct HtmlErrorRenderer {
     file_link_format: Mutex<FileLinkFormatter>,
     project_dir: Option<PhpString>,
     output_buffer: OutputBuffer,
+    logger: Option<Arc<dyn DebugLogger>>,
     docs_version: Option<String>,
 }
 
@@ -112,6 +133,7 @@ pub(crate) struct Context<'a> {
     pub status_text: Vec<u8>,
     pub status_code: Vec<u8>,
     pub current_content: PhpString,
+    pub logger: Option<&'a dyn DebugLogger>,
 }
 
 impl HtmlErrorRenderer {
@@ -123,6 +145,7 @@ impl HtmlErrorRenderer {
             file_link_format: Mutex::new(FileLinkFormatter::new(None)),
             project_dir: None,
             output_buffer: OutputBuffer::default(),
+            logger: None,
             docs_version: Some(DOCS_VERSION.to_owned()),
         }
     }
@@ -156,6 +179,14 @@ impl HtmlErrorRenderer {
     #[must_use]
     pub fn with_output_buffer(mut self, output_buffer: OutputBuffer) -> Self {
         self.output_buffer = output_buffer;
+        self
+    }
+
+    /// The `$logger` argument, when it is a `DebugLoggerInterface` (PHP
+    /// shows the logs tab of no other logger).
+    #[must_use]
+    pub fn with_logger(mut self, logger: Option<Arc<dyn DebugLogger>>) -> Self {
+        self.logger = logger;
         self
     }
 
@@ -227,6 +258,7 @@ impl HtmlErrorRenderer {
                 OutputBuffer::String(output) => output.clone(),
                 OutputBuffer::Callable(output) => output(),
             },
+            logger: self.logger.as_deref(),
         };
         let page = if full {
             views::exception_full(&context)
@@ -303,6 +335,37 @@ impl HtmlErrorRenderer {
             }
         }
         result.join(&b", "[..])
+    }
+
+    /// `formatLogMessage($message, $context)`: the `{key}` placeholders
+    /// of the scalar context values replaced, escaped.
+    pub(crate) fn format_log_message(&self, message: &[u8], context: &PhpArray) -> Vec<u8> {
+        if context.is_empty() || !message.contains(&b'{') {
+            return self.escape(message);
+        }
+        let mut replacements: Vec<(Vec<u8>, Vec<u8>)> = Vec::new();
+        for (key, value) in context.iter() {
+            if !matches!(
+                value,
+                Value::Bool(_) | Value::Int(_) | Value::Float(_) | Value::String(_)
+            ) {
+                continue;
+            }
+            let mut placeholder = b"{".to_vec();
+            match key {
+                php_value::Key::Int(i) => placeholder.extend_from_slice(i.to_string().as_bytes()),
+                php_value::Key::Str(key) => placeholder.extend_from_slice(key.as_bytes()),
+            }
+            placeholder.push(b'}');
+            let value = php_value::ops::to_string(value)
+                .map_or_else(|_| Vec::new(), |v| v.as_bytes().to_vec());
+            replacements.push((placeholder, value));
+        }
+        let pairs: Vec<(&[u8], &[u8])> = replacements
+            .iter()
+            .map(|(from, to)| (from.as_slice(), to.as_slice()))
+            .collect();
+        self.escape(&php::strtr(message, &pairs))
     }
 
     /// `formatArgsAsText($args)`.

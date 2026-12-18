@@ -21,6 +21,7 @@ mod fixtures;
 mod flatten_exception_test;
 mod html_error_renderer_test;
 mod html_renderer_recorded;
+mod logs_view_test;
 mod php_declarations;
 mod undefined_function_error_enhancer_test;
 mod undefined_method_error_enhancer_test;

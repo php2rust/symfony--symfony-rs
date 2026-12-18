@@ -1,8 +1,8 @@
 //! The PHP functions `HtmlErrorRenderer` and its views call that
 //! php-value does not offer in the form they need: `htmlspecialchars()`
 //! with `ENT_COMPAT | ENT_SUBSTITUTE`, `strip_tags()` on the renderer's
-//! own markup, `nl2br()`, `var_export()` of a scalar, `mb_strlen()` and
-//! `trim()`. Written from the PHP manual; the pages they build are
+//! own markup, `nl2br()`, `var_export()` of a scalar, `mb_strlen()`,
+//! `trim()` and `strtr()` with pairs. Written from the PHP manual; the pages they build are
 //! compared with PHP's in `tests/data/html_renderer.json`.
 //!
 //! Upstream: none
@@ -147,4 +147,25 @@ pub fn str_replace(subject: &[u8], search: &[u8], replace: &[u8]) -> Vec<u8> {
 /// PHP's truthiness of a string: neither `""` nor `"0"`.
 pub fn string_is_truthy(text: &[u8]) -> bool {
     !text.is_empty() && text != b"0"
+}
+
+/// `strtr($subject, $pairs)`: at each position the longest matching key
+/// is replaced, and replaced text is not searched again.
+pub fn strtr(subject: &[u8], pairs: &[(&[u8], &[u8])]) -> Vec<u8> {
+    let mut out = Vec::with_capacity(subject.len());
+    let mut i = 0;
+    while i < subject.len() {
+        let found = pairs
+            .iter()
+            .filter(|(from, _)| !from.is_empty() && subject[i..].starts_with(from))
+            .max_by_key(|(from, _)| from.len());
+        if let Some((from, to)) = found {
+            out.extend_from_slice(to);
+            i += from.len();
+        } else {
+            out.push(subject[i]);
+            i += 1;
+        }
+    }
+    out
 }

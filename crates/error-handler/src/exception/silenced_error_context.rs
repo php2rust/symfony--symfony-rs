@@ -132,6 +132,10 @@ impl PhpObject for SilencedErrorContext {
         class == CLASS || class == "JsonSerializable"
     }
 
+    fn json_serialize(&self) -> Option<Result<Value, php_value::Thrown>> {
+        Some(Ok(Value::Array(self.json_serialize())))
+    }
+
     fn methods(&self) -> Vec<String> {
         [
             "getSeverity",
