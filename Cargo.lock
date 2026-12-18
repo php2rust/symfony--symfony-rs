@@ -297,6 +297,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "async-aws-sns"
+version = "0.1.0"
+source = "git+https://github.com/php2rust/async-aws--aws-rs?rev=133537b57ea6d66d45a9b9f7a7471a29a4b698f9#133537b57ea6d66d45a9b9f7a7471a29a4b698f9"
+dependencies = [
+ "async-aws-core",
+ "php2rust-value",
+]
+
+[[package]]
 name = "async-aws-sqs"
 version = "0.1.0"
 source = "git+https://github.com/php2rust/async-aws--aws-rs?rev=133537b57ea6d66d45a9b9f7a7471a29a4b698f9#133537b57ea6d66d45a9b9f7a7471a29a4b698f9"
@@ -5654,6 +5663,19 @@ dependencies = [
  "symfony-http-client",
  "symfony-mailer",
  "symfony-mime",
+]
+
+[[package]]
+name = "symfony-amazon-sns-notifier"
+version = "0.1.0"
+dependencies = [
+ "async-aws-core",
+ "async-aws-sns",
+ "php2rust-value",
+ "rstest",
+ "symfony-event-dispatcher-contracts",
+ "symfony-http-client",
+ "symfony-notifier",
 ]
 
 [[package]]

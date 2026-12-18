@@ -48,6 +48,7 @@ members = [
     "crates/google-mailer",
     "crates/scaleway-mailer",
     "crates/notifier",
+    "crates/amazon-sns-notifier",
     "crates/twitter-notifier",
     "crates/microsoft-teams-notifier",
     "crates/bluesky-notifier",
