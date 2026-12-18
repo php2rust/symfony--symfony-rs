@@ -5549,6 +5549,7 @@ crates/security-http/src/login_link/exception.rs	symfony/security-http	LoginLink
 crates/security-http/src/login_link/login_link_details.rs	symfony/security-http	LoginLink/LoginLinkDetails.php	f3733837bb5ac0b0eed6895b14e374892547c97e
 crates/security-http/src/login_link/login_link_handler.rs	symfony/security-http	LoginLink/LoginLinkHandler.php	f3733837bb5ac0b0eed6895b14e374892547c97e
 crates/security-http/src/login_link/login_link_handler.rs	symfony/security-http	LoginLink/LoginLinkHandlerInterface.php	f3733837bb5ac0b0eed6895b14e374892547c97e
+crates/security-http/src/login_link/login_link_notification.rs	symfony/security-http	LoginLink/LoginLinkNotification.php	f3733837bb5ac0b0eed6895b14e374892547c97e
 crates/security-http/src/logout/logout_url_generator.rs	symfony/security-http	Logout/LogoutUrlGenerator.php	f3733837bb5ac0b0eed6895b14e374892547c97e
 crates/security-http/src/parameter_bag_utils.rs	symfony/security-http	ParameterBagUtils.php	f3733837bb5ac0b0eed6895b14e374892547c97e
 crates/security-http/src/rate_limiter/default_login_rate_limiter.rs	symfony/security-http	RateLimiter/DefaultLoginRateLimiter.php	f3733837bb5ac0b0eed6895b14e374892547c97e

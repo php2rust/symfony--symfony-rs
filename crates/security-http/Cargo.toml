@@ -23,6 +23,9 @@ oidc = ["http-client", "dep:p256", "dep:p384", "dep:p521", "dep:aes", "dep:aes-g
 # Command/OidcTokenGenerateCommand (symfony/console is a dev requirement
 # upstream).
 console = ["oidc", "dep:symfony-console"]
+# LoginLink/LoginLinkNotification (symfony/notifier is a dev requirement
+# upstream).
+notifier = ["dep:symfony-notifier", "dep:symfony-mailer", "dep:symfony-mime"]
 
 [dependencies]
 # Cas2Handler and Oauth2TokenHandler's requests.
@@ -48,6 +51,10 @@ symfony-cache-contracts = { path = "../cache-contracts", optional = true }
 symfony-clock = { path = "../clock", optional = true }
 # The `security:oidc:generate-token` command.
 symfony-console = { workspace = true, optional = true }
+# LoginLinkNotification: the notification, its e-mail and SMS messages.
+symfony-notifier = { path = "../notifier", features = ["mailer"], optional = true }
+symfony-mailer = { path = "../mailer", optional = true }
+symfony-mime = { path = "../mime", optional = true }
 # Remember-me series and token values (random_bytes()).
 getrandom = "0.4.3"
 # HttpUtils' domain patterns.
@@ -90,13 +97,17 @@ symfony-security-core = { path = "../security-core", features = ["http-foundatio
 
 [dev-dependencies]
 # The CAS and OAuth2 token handler tests.
-symfony-security-http = { path = ".", features = ["http-client", "oidc", "console"] }
+symfony-security-http = { path = ".", features = ["http-client", "oidc", "console", "notifier"] }
 symfony-http-client = { path = "../http-client" }
+# LoginLinkNotificationTest's messages and e-mails.
+symfony-notifier = { path = "../notifier", features = ["mailer"] }
+symfony-mime = { path = "../mime" }
 # CacheTokenVerifier's pool in PersistentRememberMeHandlerTest.
 symfony-cache = { path = "../cache" }
 # The shared expired login link pool of LoginLinkHandlerTest.
 psr-cache = { workspace = true }
 rstest = "0.26.1"
+serde_json = "1.0.154"
 # The retry dates of LoginThrottlingListenerTest's mock limiter.
 php-date = { workspace = true }
 # The `Expression` ids of IsCsrfTokenValidAttributeListenerTest.
