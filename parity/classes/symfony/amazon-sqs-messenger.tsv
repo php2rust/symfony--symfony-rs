@@ -1,0 +1,12 @@
+# symfony/amazon-sqs-messenger at b1d8cc80f18a16b24aba91dadae7a25636805062: upstream file	classes	code lines	status	rust files
+MessageDeduplicationAwareInterface.php	MessageDeduplicationAwareInterface	5	ported	crates/amazon-sqs-messenger/src/message_deduplication_aware_interface.rs
+MessageGroupAwareInterface.php	MessageGroupAwareInterface	5	ported	crates/amazon-sqs-messenger/src/message_group_aware_interface.rs
+Middleware/AddFifoStampMiddleware.php	AddFifoStampMiddleware	26	ported	crates/amazon-sqs-messenger/src/middleware/add_fifo_stamp_middleware.rs
+Transport/AmazonSqsFifoStamp.php	AmazonSqsFifoStamp	18	ported	crates/amazon-sqs-messenger/src/transport/amazon_sqs_fifo_stamp.rs
+Transport/AmazonSqsReceivedStamp.php	AmazonSqsReceivedStamp	13	ported	crates/amazon-sqs-messenger/src/transport/amazon_sqs_received_stamp.rs
+Transport/AmazonSqsReceiver.php	AmazonSqsReceiver	82	ported	crates/amazon-sqs-messenger/src/transport/amazon_sqs_receiver.rs
+Transport/AmazonSqsSender.php	AmazonSqsSender	51	ported	crates/amazon-sqs-messenger/src/transport/amazon_sqs_sender.rs
+Transport/AmazonSqsTransport.php	AmazonSqsTransport	91	ported	crates/amazon-sqs-messenger/src/transport/amazon_sqs_transport.rs
+Transport/AmazonSqsTransportFactory.php	AmazonSqsTransportFactory	23	ported	crates/amazon-sqs-messenger/src/transport/amazon_sqs_transport_factory.rs
+Transport/AmazonSqsXrayTraceHeaderStamp.php	AmazonSqsXrayTraceHeaderStamp	13	ported	crates/amazon-sqs-messenger/src/transport/amazon_sqs_xray_trace_header_stamp.rs
+Transport/Connection.php	Connection	375	ported	crates/amazon-sqs-messenger/src/transport/connection.rs

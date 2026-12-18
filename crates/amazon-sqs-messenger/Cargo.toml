@@ -1,0 +1,32 @@
+[package]
+name = "symfony-amazon-sqs-messenger"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+description = "Port of symfony/amazon-sqs-messenger: the Amazon SQS transport of symfony/messenger"
+# The tests build as one binary (tests/main.rs) instead of one per file:
+# one link and one set of build artifacts.
+autotests = false
+
+[[test]]
+name = "integration"
+path = "tests/main.rs"
+
+[dependencies]
+async-aws-core = { git = "https://github.com/php2rust/async-aws--aws-rs", rev = "133537b57ea6d66d45a9b9f7a7471a29a4b698f9" }
+async-aws-sqs = { git = "https://github.com/php2rust/async-aws--aws-rs", rev = "133537b57ea6d66d45a9b9f7a7471a29a4b698f9" }
+php-value = { workspace = true }
+sha1 = "0.11.0"
+symfony-error-handler = { path = "../error-handler" }
+symfony-messenger = { path = "../messenger" }
+
+[dev-dependencies]
+psr-log = { workspace = true }
+symfony-http-client = { path = "../http-client" }
+rstest = "0.26.1"
+symfony-messenger = { path = "../messenger", features = ["serializer"] }
+symfony-serializer = { path = "../serializer" }
+
+[lints]
+workspace = true
