@@ -80,6 +80,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "ee2b2e91eb5db869ce567ad25f44ac14e1e3d1017d9866214b4314c108909860"
 dependencies = [
  "cfg-if",
+ "getrandom 0.3.4",
  "getrandom 0.4.4",
  "once_cell",
  "serde",
@@ -1613,7 +1614,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "e35d6e78f4cebb90e51d543db8fe41528851d6deeef6ef21ebd4bfdc1e784776"
 dependencies = [
  "libc",
- "windows-sys 0.61.2",
+ "windows-sys 0.52.0",
 ]
 
 [[package]]
@@ -4041,7 +4042,7 @@ dependencies = [
 [[package]]
 name = "php2rust-doctrine-dbal"
 version = "0.1.0"
-source = "git+https://github.com/php2rust/doctrine--dbal-rs?rev=9c448457bf623b9fd211d6c61837fbe01d417eea#9c448457bf623b9fd211d6c61837fbe01d417eea"
+source = "git+https://github.com/php2rust/doctrine--dbal-rs?rev=134859e4c0cbe696ca5d1f660d6c83ae58f741a7#134859e4c0cbe696ca5d1f660d6c83ae58f741a7"
 dependencies = [
  "bytes",
  "fallible-iterator 0.2.0",
@@ -4085,7 +4086,7 @@ dependencies = [
 [[package]]
 name = "php2rust-doctrine-orm"
 version = "0.1.0"
-source = "git+https://github.com/php2rust/doctrine--orm-rs?rev=a62bd6f5e09a94ab1347b797b85f022b6969feae#a62bd6f5e09a94ab1347b797b85f022b6969feae"
+source = "git+https://github.com/php2rust/doctrine--orm-rs?rev=c0c67345784550de6dce0b2a2504dea38bbbd1e8#c0c67345784550de6dce0b2a2504dea38bbbd1e8"
 dependencies = [
  "md-5",
  "php2rust-doctrine-collections",
@@ -5038,7 +5039,7 @@ dependencies = [
  "errno",
  "libc",
  "linux-raw-sys",
- "windows-sys 0.61.2",
+ "windows-sys 0.52.0",
 ]
 
 [[package]]
@@ -5110,7 +5111,7 @@ dependencies = [
  "security-framework",
  "security-framework-sys",
  "webpki-root-certs",
- "windows-sys 0.61.2",
+ "windows-sys 0.52.0",
 ]
 
 [[package]]
@@ -9309,7 +9310,7 @@ version = "0.1.11"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "c2a7b1c03c876122aa43f3020e6c3c3ee5c05081c9a00739faf7503aeba10d22"
 dependencies = [
- "windows-sys 0.61.2",
+ "windows-sys 0.52.0",
 ]
 
 [[package]]

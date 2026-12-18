@@ -4,19 +4,20 @@
 //!
 //! Upstream: symfony/doctrine-messenger Transport/PostgreSqlConnection.php
 
-use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::{Arc, Mutex, PoisonError};
 use std::time::Duration;
 
 use php_value::{Key, PhpArray, PhpString, Value};
 use php2rust_doctrine_dbal::ParameterTypes;
+use php2rust_doctrine_dbal::driver::pgsql::{PGSQL_ASSOC, PGSQL_CONNECTION_OK, PgSql};
 use php2rust_doctrine_dbal::schema::Schema;
 use symfony_messenger::exception::Result;
 
 use super::connection::{
     Connection, ConnectionInterface, ExecuteStatement, default_options, get, now_ms, string_of,
 };
-use super::dbal::DbalConnection;
+use super::dbal::{DbalConnection, DbalThrowable};
 
 /// `PostgreSqlConnection::DEFAULT_OPTIONS`.
 ///
@@ -159,11 +160,58 @@ impl PostgreSqlConnection {
     }
 }
 
-impl Drop for PostgreSqlConnection {
-    fn drop(&mut self) {
-        // a broken or closed connection does not keep its LISTEN
+impl PostgreSqlConnection {
+    /// `__destruct()`: drops the LISTEN, unless the connection is broken
+    /// or closed (a broken or closed connection does not keep its LISTEN).
+    /// Dropping the connection calls it.
+    pub fn destruct(&self) {
         let _ = self.unlisten();
     }
+}
+
+impl Drop for PostgreSqlConnection {
+    fn drop(&mut self) {
+        self.destruct();
+    }
+}
+
+/// `getPgSqlNotification($connection, $timeoutMs)`: the next notification
+/// of the pgsql driver's native connection, waiting up to `timeout_ms` for
+/// one; `None` for `false`.
+///
+/// # Errors
+///
+/// The `Error` of a closed connection.
+pub(crate) fn get_pg_sql_notification(
+    connection: &Mutex<PgSql>,
+    timeout_ms: i64,
+) -> Result<Option<PhpArray>> {
+    let mut connection = connection.lock().unwrap_or_else(PoisonError::into_inner);
+    if let Some(notification) = connection
+        .get_notify(PGSQL_ASSOC)
+        .map_err(DbalThrowable::throwable)?
+    {
+        return Ok(Some(notification));
+    }
+
+    // stream_select() throws a ValueError on the socket of a connection that libpq already dropped
+    if connection
+        .connection_status()
+        .map_err(DbalThrowable::throwable)?
+        != PGSQL_CONNECTION_OK
+    {
+        return Ok(None);
+    }
+
+    // A signal interrupts the wait with a warning: the worker handles the signal right after
+    let timeout = Duration::from_millis(u64::try_from(timeout_ms).unwrap_or(0));
+    connection
+        .wait_for_socket(timeout)
+        .map_err(DbalThrowable::throwable)?;
+
+    connection
+        .get_notify(PGSQL_ASSOC)
+        .map_err(DbalThrowable::throwable)
 }
 
 impl ConnectionInterface for PostgreSqlConnection {

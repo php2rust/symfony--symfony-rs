@@ -24,3 +24,4 @@ symfony/string
 symfony/twig-bridge
 symfony/http-kernel
 symfony/http-client
+symfony/doctrine-messenger
