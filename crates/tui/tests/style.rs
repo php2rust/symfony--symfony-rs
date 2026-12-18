@@ -2,4 +2,8 @@
 //!
 //! Upstream: none
 
+mod border_pattern_test;
+mod border_test;
 mod color_test;
+mod padding_test;
+mod style_test;
