@@ -847,7 +847,8 @@ fn a_kernel_shut_down_frees_its_container() {
                 // some need a request, or a service the app does not have
                 let _ = container.get(&id, InvalidBehavior::Null);
             }
-            let container = std::sync::Arc::downgrade(&container);
+            let freed = std::sync::Arc::downgrade(&container);
+            drop(container);
             let mut tester = application_tester(&kernel);
             run(
                 &mut tester,
@@ -858,7 +859,7 @@ fn a_kernel_shut_down_frees_its_container() {
 
             kernel.shutdown().expect("shutdown");
 
-            assert_eq!(0, container.strong_count(), "debug: {debug}");
+            assert_eq!(0, freed.strong_count(), "debug: {debug}");
         }
     });
 }

@@ -42,7 +42,8 @@
 //! A command keeps a shared handle (`ApplicationHandle`) to the parts of
 //! its application it reads: the definition, the helper set and whether
 //! the application runs a single command. Commands are shared
-//! (`SharedCommand`), as `find()` returns the object it holds.
+//! (`SharedCommand`), as `find()` returns the object it holds. An
+//! application that is dropped gives its commands up (see `Owner`).
 //!
 //! Command names are the keys of a PHP array there; here they stay
 //! strings, so a numeric name keeps its string form.
@@ -696,6 +697,7 @@ impl ApplicationHandle {
         Application {
             handle: self.clone(),
             terminal: Terminal,
+            _owner: None,
         }
     }
 
@@ -819,6 +821,45 @@ pub type DoRun<'a> =
 pub struct Application {
     handle: ApplicationHandle,
     terminal: Terminal,
+    /// `None` for what a command's `getApplication()` gives.
+    _owner: Option<Owner>,
+}
+
+/// The application as its creator holds it. The application and its
+/// commands hold each other: PHP's cycle collector frees them. Here the
+/// application gives its commands up with its owner, unless one of them
+/// is still held outside (a `CommandTester`'s), which then still finds
+/// the others.
+struct Owner(ApplicationHandle);
+
+impl Drop for Owner {
+    fn drop(&mut self) {
+        let given_up = {
+            let mut core = lock(&self.0.0);
+            let held: Vec<&SharedCommand> = core
+                .commands
+                .iter()
+                .map(|(_, command)| command)
+                .chain(core.running_command.iter())
+                .chain(core.default_commands.iter().flatten())
+                .collect();
+            let held_outside = held.iter().any(|command| {
+                let here = held.iter().filter(|c| Arc::ptr_eq(&c.0, &command.0));
+                Arc::strong_count(&command.0) > here.count()
+            });
+            if held_outside {
+                return;
+            }
+            core.initialized = false;
+            (
+                std::mem::take(&mut core.commands),
+                core.running_command.take(),
+                core.default_commands.take(),
+            )
+        };
+        // Without the lock held: a command may hold the last handle.
+        drop(given_up);
+    }
 }
 
 impl Default for Application {
@@ -830,8 +871,7 @@ impl Default for Application {
 impl Application {
     /// `new Application($name, $version)`.
     pub fn new(name: &str, version: &str) -> Self {
-        Self {
-            handle: ApplicationHandle(Arc::new(Mutex::new(Core {
+        let handle = ApplicationHandle(Arc::new(Mutex::new(Core {
                 name: name.to_owned(),
                 version: version.to_owned(),
                 definition: None,
@@ -865,8 +905,11 @@ impl Application {
                 },
                 alarm_interval: None,
                 container: None,
-            }))),
+        })));
+        Self {
+            handle: handle.clone(),
             terminal: Terminal,
+            _owner: Some(Owner(handle)),
         }
     }
 
