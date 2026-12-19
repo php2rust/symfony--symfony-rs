@@ -240,6 +240,32 @@ impl InlineServices {
     }
 }
 
+/// The inline services that the generators of a builder captured. They
+/// hold the service a generator was made for, which holds the generator:
+/// a ring that PHP's cycle collector frees. A generator cannot run
+/// without its builder, so the builder empties them when it is dropped.
+#[derive(Default)]
+struct CapturedInlineServices(Vec<std::sync::Weak<std::sync::Mutex<IdMap<Value>>>>);
+
+impl CapturedInlineServices {
+    fn add(&mut self, inline: &InlineServices) {
+        if self.0.len() == self.0.capacity() {
+            self.0.retain(|captured| captured.strong_count() > 0);
+        }
+        self.0.push(Arc::downgrade(&inline.0));
+    }
+}
+
+impl Drop for CapturedInlineServices {
+    fn drop(&mut self) {
+        for captured in self.0.drain(..).filter_map(|captured| captured.upgrade()) {
+            // dropped unlocked: the services may hold the array itself
+            let services = std::mem::replace(&mut *lock(&captured), IdMap::new());
+            drop(services);
+        }
+    }
+}
+
 fn config_error(e: &symfony_config::Error) -> Error {
     Error::new(
         ErrorKind::Other(e.class().name().to_string()),
@@ -324,6 +350,7 @@ pub struct ContainerBuilder {
     shared: Option<std::sync::Weak<std::sync::Mutex<Self>>>,
     /// `service_container`: the one object `$this` is, while shared.
     this: Option<Value>,
+    captured_inline_services: CapturedInlineServices,
     /// `Container::$resetMap`: the non-shared services tracked for reset.
     reset_map: Option<crate::services_resetter::ResetMap>,
     /// `$proxyInstantiator`.
@@ -396,6 +423,7 @@ impl ContainerBuilder {
             attribute_configurator_reflectors: HashMap::new(),
             shared: None,
             this: None,
+            captured_inline_services: CapturedInlineServices::default(),
             reset_map: None,
             proxy_instantiator: None,
             expression_language_providers: Vec::new(),
@@ -1261,6 +1289,7 @@ impl ContainerBuilder {
                     "Resolving an IteratorArgument (a RewindableGenerator) of a builder that is not shared",
                 ));
             };
+            self.captured_inline_services.add(inline_services);
             return Ok(lazy::rewindable_generator(
                 shared,
                 &iterator.values(),
