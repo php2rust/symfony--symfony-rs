@@ -92,7 +92,7 @@ pub fn create_test_entity_manager(config: Option<Configuration>) -> Arc<EntityMa
     params.insert("driver", Value::string("pdo_sqlite"));
     params.insert("memory", Value::Bool(true));
     let connection = Arc::new(DriverManager::get_connection(params, None).unwrap());
-    EntityManager::create(connection, config, Some(EventManager::new())).unwrap()
+    EntityManager::create(connection, config, Some(Arc::new(EventManager::new()))).unwrap()
 }
 
 /// `new $class(...)` for a fixture: its constructor's assignments of
