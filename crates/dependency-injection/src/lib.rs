@@ -48,6 +48,7 @@ pub mod static_env_var_loader;
 
 // The run-time container.
 pub mod container;
+pub mod container_link;
 mod ordered_map;
 pub mod reverse_container;
 pub mod service_creator;

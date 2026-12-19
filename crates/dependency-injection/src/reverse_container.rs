@@ -4,10 +4,8 @@
 //! `$services` and `$privates` is
 //! [`ContainerProtected::find_service_id`]. The service container is a
 //! [`Container`], or a `service_container` value: a dumped container or a
-//! shared `ContainerBuilder`, found again with
-//! [`container_of`](crate::container_builder::container_of) on each call
-//! (the builder holds the reverse container, so a strong reference would
-//! be a cycle). The reversible locator is any PSR-11 container, or a
+//! shared `ContainerBuilder`, held as a service holds its container
+//! ([`ServiceContainer`]). The reversible locator is any PSR-11 container, or a
 //! `ServiceLocator` value; an error it returns that is not this crate's
 //! [`Error`] keeps its message as an `ErrorKind::Other("Throwable")`.
 //!
@@ -18,6 +16,7 @@ use std::sync::Arc;
 use php_value::{PhpArray, PhpObject, Value};
 
 use crate::container::{Container, SERVICE_CONTAINER};
+use crate::container_builder::ServiceContainer;
 use crate::container_interface::{ContainerProtected, InvalidBehavior};
 use crate::exception::{Error, ErrorKind, Result};
 use crate::service_locator::ServiceLocator;
@@ -27,21 +26,24 @@ pub const REVERSE_CONTAINER_CLASS: &str =
     "Symfony\\Component\\DependencyInjection\\ReverseContainer";
 
 /// `$serviceContainer`.
-enum ServiceContainer {
+enum HeldContainer {
     Container(Arc<dyn ContainerProtected>),
-    Value(Value),
+    Service(Option<ServiceContainer>),
 }
 
-impl ServiceContainer {
+impl HeldContainer {
     fn get(&self) -> Result<Arc<dyn ContainerProtected>> {
         match self {
             Self::Container(container) => Ok(container.clone()),
-            Self::Value(value) => crate::container_builder::container_of(value).ok_or_else(|| {
-                Error::new(
-                    ErrorKind::Other("Error".to_owned()),
-                    "The service container of the ReverseContainer is gone.",
-                )
-            }),
+            Self::Service(container) => container
+                .as_ref()
+                .and_then(ServiceContainer::upgrade)
+                .ok_or_else(|| {
+                    Error::new(
+                        ErrorKind::Other("Error".to_owned()),
+                        "The service container of the ReverseContainer is gone.",
+                    )
+                }),
         }
     }
 }
@@ -75,7 +77,7 @@ impl Locator {
 
 /// `ReverseContainer`: the id of a service object.
 pub struct ReverseContainer {
-    service_container: ServiceContainer,
+    service_container: HeldContainer,
     reversible_locator: Locator,
     tag_name: String,
 }
@@ -105,7 +107,7 @@ impl ReverseContainer {
         tag_name: Option<&str>,
     ) -> Self {
         Self {
-            service_container: ServiceContainer::Container(service_container),
+            service_container: HeldContainer::Container(service_container),
             reversible_locator: Locator::Psr(reversible_locator),
             tag_name: tag_name.unwrap_or("container.reversible").to_owned(),
         }
@@ -115,12 +117,14 @@ impl ReverseContainer {
     /// $tagName)` with PHP values: the `service_container` object and a
     /// `ServiceLocator` object.
     pub fn from_values(
-        service_container: Value,
+        service_container: &Value,
         reversible_locator: Value,
         tag_name: Option<&str>,
     ) -> Self {
         Self {
-            service_container: ServiceContainer::Value(service_container),
+            service_container: HeldContainer::Service(ServiceContainer::from_value(
+                service_container,
+            )),
             reversible_locator: Locator::Value(reversible_locator),
             tag_name: tag_name.unwrap_or("container.reversible").to_owned(),
         }
@@ -225,7 +229,7 @@ pub fn register_classes(registry: &mut crate::class_metadata::ClassRegistry) {
             .and_then(|t| t.to_php_string())
             .map(|s| s.to_string_lossy().into_owned());
         Ok(Value::new_object(ReverseContainer::from_values(
-            argument(0, "serviceContainer").unwrap_or_default(),
+            &argument(0, "serviceContainer").unwrap_or_default(),
             argument(1, "reversibleLocator").unwrap_or_default(),
             tag_name.as_deref(),
         )))

@@ -111,6 +111,7 @@
 #   scripts/record.sh twig-bridge-translation crates/twig-bridge/tests/data/translation.json (TranslationExtension without a translator; twig/twig from $TWIG_RS, default ../twigphp--Twig-rs)
 #   scripts/record.sh framework-bundle-extension crates/framework-bundle/tests/data/extension.json
 #   scripts/record.sh framework-bundle-kernel crates/framework-bundle/tests/data/kernel.json (a micro kernel's compiled container, with the class metadata)
+#   scripts/record.sh framework-bundle-held-services crates/framework-bundle/tests/data/held_services.json (services used after their kernel and container are dropped, shut down or reset; needs upstream/)
 #   scripts/record.sh framework-bundle-cache-warmup crates/framework-bundle/tests/data/cache_warmup.json (cache:warmup on a booted micro kernel)
 #   scripts/record.sh framework-bundle-test-kernel crates/framework-bundle/tests/data/test_kernel.json (asset-mapper's test kernel: compiled container, booted services)
 #   scripts/record.sh framework-bundle-form-validation crates/framework-bundle/tests/data/form_validation.json (a kernel with forms and validation submits forms)
@@ -1798,6 +1799,17 @@ framework_bundle_kernel() {
     echo "FrameworkBundle kernel vectors written to $out"
 }
 
+framework_bundle_held_services() {
+    local out=crates/framework-bundle/tests/data/held_services.json tmp
+    mkdir -p oracle/out "$(dirname "$out")"
+    tmp=$(mktemp -p oracle/out)
+    docker run --rm -v "$root:/work:ro" -w /work php:8.4.27-cli-bookworm \
+        php -d display_errors=stderr -d memory_limit=1G oracle/recorders/framework_bundle_held_services.php > "$tmp"
+    python -c 'import json,sys; json.load(open(sys.argv[1]))' "$tmp"
+    mv "$tmp" "$out"
+    echo "held services' output written to $out"
+}
+
 framework_bundle_cache_warmup() {
     local out=crates/framework-bundle/tests/data/cache_warmup.json tmp
     mkdir -p oracle/out "$(dirname "$out")"
@@ -2492,6 +2504,7 @@ case "${1:-}" in
     framework-bundle-services) framework_bundle_services ;;
     framework-bundle-extension) framework_bundle_extension ;;
     framework-bundle-kernel) framework_bundle_kernel ;;
+    framework-bundle-held-services) framework_bundle_held_services ;;
     framework-bundle-cache-warmup) framework_bundle_cache_warmup ;;
     framework-bundle-test-kernel) framework_bundle_test_kernel ;;
     framework-bundle-form-validation) framework_bundle_form_validation ;;

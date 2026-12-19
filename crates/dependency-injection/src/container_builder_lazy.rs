@@ -13,7 +13,7 @@
 //!
 //! Upstream: symfony/dependency-injection ContainerBuilder.php
 
-use std::sync::{Arc, Mutex, TryLockError, Weak};
+use std::sync::{Arc, Mutex, TryLockError};
 
 use php_value::array::Key;
 use php_value::{PhpArray, Value};
@@ -22,9 +22,13 @@ use super::{ContainerBuilder, InlineServices};
 use crate::argument::RewindableGenerator;
 use crate::closure::Closure;
 use crate::container_interface::InvalidBehavior;
+use crate::container_link::ContainerHandle;
 use crate::exception::{Error, Result};
 use crate::reference::Reference;
 use crate::service_locator::{ArgumentFactory, ServiceLocator};
+
+/// How what is created here holds the shared builder.
+type Handle = ContainerHandle<Mutex<ContainerBuilder>>;
 
 /// `f` on the shared builder: the one parked on this thread while it
 /// creates a service ([`super::park`]), else the builder locked.
@@ -49,9 +53,7 @@ fn busy() -> Error {
     )
 }
 
-pub(super) fn upgrade(
-    shared: &Weak<Mutex<ContainerBuilder>>,
-) -> Result<Arc<Mutex<ContainerBuilder>>> {
+pub(super) fn upgrade(shared: &Handle) -> Result<Arc<Mutex<ContainerBuilder>>> {
     shared.upgrade().ok_or_else(|| {
         Error::logic("The container builder this argument resolves through is gone.")
     })
@@ -87,9 +89,11 @@ fn skipped(
 /// One run of the generator: the values not skipped, resolved one at a
 /// time.
 struct Run {
-    builder: Weak<Mutex<ContainerBuilder>>,
+    builder: Handle,
     values: std::vec::IntoIter<(Key, Value)>,
     inline: InlineServices,
+    /// `inline` is this run's own.
+    own_inline: bool,
 }
 
 impl Run {
@@ -100,7 +104,13 @@ impl Run {
         }
         let builder = upgrade(&self.builder)?;
         let (values, inline) = (&mut self.values, &mut self.inline);
+        let own_inline = &mut self.own_inline;
         with_locked(&builder, |builder| {
+            // A builder that its services keep cannot empty the captured
+            // array when it is dropped, so nothing is put in it.
+            if builder.services.outlives() && !std::mem::replace(own_inline, true) {
+                *inline = InlineServices::new();
+            }
             for (key, value) in values.by_ref() {
                 if skipped(builder, &value, inline)? {
                     continue;
@@ -131,7 +141,7 @@ impl Iterator for Run {
 /// `new RewindableGenerator(function () { foreach (...) yield $k =>
 /// $this->doResolveServices($v); }, function (): int { ... })`.
 pub(super) fn rewindable_generator(
-    shared: Weak<Mutex<ContainerBuilder>>,
+    shared: Handle,
     values: &PhpArray,
     inline: InlineServices,
 ) -> Value {
@@ -145,6 +155,7 @@ pub(super) fn rewindable_generator(
                 builder: shared.clone(),
                 values: pairs.as_ref().clone().into_iter(),
                 inline: inline.clone(),
+                own_inline: false,
             })
         }
     };
@@ -166,7 +177,7 @@ pub(super) fn rewindable_generator(
 
 /// `new ServiceLocator($this->resolveServices(...), $refs, $types)`:
 /// each entry `[$v, null]`, typed by its `TypedReference`'s type or `?`.
-pub(super) fn service_locator(shared: Weak<Mutex<ContainerBuilder>>, values: &PhpArray) -> Value {
+pub(super) fn service_locator(shared: Handle, values: &PhpArray) -> Value {
     let mut refs = Vec::new();
     let mut types = Vec::new();
     for (key, value) in values.iter() {
@@ -188,7 +199,7 @@ pub(super) fn service_locator(shared: Weak<Mutex<ContainerBuilder>>, values: &Ph
 }
 
 /// `fn () => $this->resolveServices($reference)`.
-pub(super) fn service_closure(shared: Weak<Mutex<ContainerBuilder>>, reference: Value) -> Value {
+pub(super) fn service_closure(shared: Handle, reference: Value) -> Value {
     Closure::object(move |_| {
         let builder = upgrade(&shared)?;
         with_locked(&builder, |builder| builder.resolve_services(&reference))
@@ -197,12 +208,7 @@ pub(super) fn service_closure(shared: Weak<Mutex<ContainerBuilder>>, reference: 
 
 /// `new EnvClosure(fn () => $this->resolveEnvPlaceholders($expr, true),
 /// $default)`: the object when `stringable`, else its `__invoke(...)`.
-pub(super) fn env_closure(
-    shared: Weak<Mutex<ContainerBuilder>>,
-    expr: String,
-    default: Value,
-    stringable: bool,
-) -> Value {
+pub(super) fn env_closure(shared: Handle, expr: String, default: Value, stringable: bool) -> Value {
     let env_closure = crate::argument::EnvClosure::new(
         move || {
             let builder = upgrade(&shared)?;
@@ -228,7 +234,7 @@ const CONTAINER_BUILDER_CLASS: &str = "Symfony\\Component\\DependencyInjection\\
 /// `$this` as a service (`service_container`): the shared builder, whose
 /// container methods are called by name.
 #[derive(Debug)]
-struct SharedBuilder(Weak<Mutex<ContainerBuilder>>);
+struct SharedBuilder(Handle);
 
 impl SharedBuilder {
     fn call(&self, name: &str, arguments: &[Value]) -> Result<Value> {
@@ -364,9 +370,16 @@ pub(super) fn shared_builder(value: &Value) -> Option<Arc<Mutex<ContainerBuilder
     crate::object::downcast::<SharedBuilder>(value).and_then(|b| b.0.upgrade())
 }
 
+/// The handle in a `service_container` value, for another service.
+pub(super) fn handle_of(value: &Value) -> Option<Handle> {
+    let shared = crate::object::downcast::<SharedBuilder>(value)?;
+    crate::container_link::mark_handle();
+    Some(shared.0.clone())
+}
+
 /// `service_container`: the shared builder as an object.
-pub(super) fn container(shared: Weak<Mutex<ContainerBuilder>>) -> Value {
-    Value::new_object(SharedBuilder(shared))
+pub(super) fn container(shared: Handle) -> Arc<dyn php_value::PhpObject> {
+    Arc::new(SharedBuilder(shared))
 }
 
 /// What a lazy closure resolves and calls: `$callable[0]` (a reference
@@ -380,7 +393,7 @@ impl LazyCallable {
     /// `$this->service`: the target, resolved through the shared builder;
     /// a class name (a static method's callable) is an instance of it
     /// made without its constructor.
-    fn resolve(&self, shared: &Weak<Mutex<ContainerBuilder>>) -> Result<Value> {
+    fn resolve(&self, shared: &Handle) -> Result<Value> {
         let builder = upgrade(shared)?;
         with_locked(&builder, |builder| self.resolve_in(builder))
     }
@@ -404,7 +417,7 @@ impl LazyCallable {
 
 /// `LazyClosure::getCode()` evaluated as a closure (`$class` is
 /// `Closure`): `$callable[1]` of the target, resolved on each call.
-pub(super) fn lazy_closure(shared: Weak<Mutex<ContainerBuilder>>, callable: LazyCallable) -> Value {
+pub(super) fn lazy_closure(shared: Handle, callable: LazyCallable) -> Value {
     Closure::object(move |arguments| {
         let service = callable.resolve(&shared)?;
         crate::service_object::call_method(&service, &callable.method, arguments)
@@ -417,7 +430,7 @@ pub(super) fn lazy_closure(shared: Weak<Mutex<ContainerBuilder>>, callable: Lazy
 /// call. With the same method name it is a lazy proxy of the target, so
 /// `initializeLazyObject()` gives the target.
 pub(super) fn lazy_adapter(
-    shared: Weak<Mutex<ContainerBuilder>>,
+    shared: Handle,
     interface: &str,
     interfaces: Vec<String>,
     interface_method: String,

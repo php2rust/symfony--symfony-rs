@@ -13,8 +13,8 @@
 )]
 
 use std::any::Any;
-use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
+use std::sync::{Arc, Mutex};
 
 use php_value::{PhpArray, Value};
 use symfony_console::ConsoleError;
@@ -350,5 +350,81 @@ fn a_held_command_keeps_its_application() -> R {
     let mut application = handle.expect("an application").application();
     assert!(application.has("help")?);
     assert!(application.has("foo:bar")?);
+    Ok(())
+}
+
+/// The last command held outside, as a container holds its services,
+/// frees its application and the other commands (the port's own test).
+#[test]
+fn the_last_held_command_frees_its_application() -> R {
+    let held = Arc::new(());
+    let mut application = Application::default();
+    application.add_command(Command::with_handler(
+        HoldingCommand(Arc::clone(&held)),
+        None,
+    )?)?;
+    application.add_command(Command::with_handler(FooCommand, None)?)?;
+    let services = [application.find("foo:bar")?, application.find("help")?];
+    let [first, last] = services.map(|command| command.to_value());
+
+    drop(application);
+    drop(first);
+    assert_eq!(2, Arc::strong_count(&held));
+
+    drop(last);
+    assert_eq!(1, Arc::strong_count(&held));
+    Ok(())
+}
+
+/// The real command of a lazy command, held by a container, keeps the
+/// application until it is dropped (the port's own test).
+#[test]
+fn a_held_real_command_keeps_its_application() -> R {
+    let held = Arc::new(());
+    let real = SharedCommand::new(Command::with_handler(
+        HoldingCommand(Arc::clone(&held)),
+        None,
+    )?);
+    let factory = Mutex::new(Some(real.clone()));
+    let mut application = Application::default();
+    application.add_command(SharedCommand::lazy(
+        "holding",
+        &[],
+        "",
+        false,
+        Arc::new(move || Ok(factory.lock().unwrap().take().expect("made once"))),
+        None,
+    )?)?;
+    application.find("holding")?.get_command()?;
+
+    drop(application);
+    let handle = real.lock().get_application().cloned();
+    assert!(handle.expect("an application").application().has("help")?);
+
+    drop(real);
+    assert_eq!(1, Arc::strong_count(&held));
+    Ok(())
+}
+
+/// An application still held when its last command is dropped keeps its
+/// commands, with their helper sets (the port's own test).
+#[test]
+fn a_held_application_keeps_its_commands() -> R {
+    let mut application = Application::default();
+    application.add_command(Command::with_handler(FooCommand, None)?)?;
+    let command = application.find("foo:bar")?;
+    drop(application);
+    let mut application = command
+        .lock()
+        .get_application()
+        .expect("an application")
+        .application();
+
+    drop(command);
+
+    let command = application.find("foo:bar")?;
+    let command = command.lock();
+    assert!(command.get_application().is_some());
+    assert!(command.get_helper_set().is_some());
     Ok(())
 }

@@ -35,6 +35,7 @@ use super::{ContainerBuilder, InlineServices, lazy, object_creation_error};
 use crate::argument::ServiceLocatorArgument;
 use crate::class_metadata::{ClassKind, GhostInitializer, LazyGhost};
 use crate::container_interface::InvalidBehavior;
+use crate::container_link::ContainerHandle;
 use crate::definition::Definition;
 use crate::exception::{Error, Result};
 use crate::lazy_proxy::{DumperInterface, LazyServiceDumper, ProxyKind};
@@ -81,6 +82,8 @@ impl ContainerBuilder {
         if id.is_none()
             && let Some(service) = inline_services.get(&inline_key)
         {
+            // another creation of this call made it: it may hold a handle
+            crate::container_link::mark_handle();
             return Ok(service);
         }
         let shown = id.unwrap_or("");
@@ -163,12 +166,12 @@ impl ContainerBuilder {
         if definition.is_lazy() && !from_callable && !real_service {
             if !try_proxy {
                 // the proxy's initializer: the real service
-            } else if let Some(shared) = self.shared.clone()
+            } else if let Some(shared) = self.handle()
                 && let Some(lazy_ghost) = self.lazy_ghost(definition, class_name.as_deref(), id)?
             {
                 // the ghost, made below over the constructor arguments
                 ghost = Some((lazy_ghost, shared));
-            } else if let Some(shared) = self.shared.clone() {
+            } else if let Some(shared) = self.handle() {
                 let class = class_name.clone().unwrap_or_default();
                 let real = definition.clone();
                 let real_id = id.map(str::to_owned);
@@ -267,7 +270,7 @@ impl ContainerBuilder {
             && definition.is_shared()
             && let Some(service) = self.services.get(id).or_else(|| self.privates.get(id))
         {
-            return Ok(service.clone());
+            return Ok(service);
         }
 
         let arguments = spread(match arguments {
@@ -552,8 +555,8 @@ impl ContainerBuilder {
     }
 
     /// The shared builder a lazy closure resolves its target through.
-    fn shared_for_lazy_closure(&self) -> Result<std::sync::Weak<std::sync::Mutex<Self>>> {
-        self.shared.clone().ok_or_else(|| {
+    fn shared_for_lazy_closure(&self) -> Result<ContainerHandle<std::sync::Mutex<Self>>> {
+        self.handle().ok_or_else(|| {
             object_creation_error("Creating a lazy closure of a builder that is not shared")
         })
     }
@@ -660,9 +663,9 @@ impl ContainerBuilder {
             && definition.is_shared()
         {
             if definition.is_private() && self.is_compiled() {
-                self.privates.insert(id, service.clone());
+                self.privates.store(id, service.clone());
             } else {
-                self.services.insert(id, service.clone());
+                self.services.store(id, service.clone());
             }
             if let Some(at) = self.loading.iter().position(|l| l == id) {
                 self.loading.remove(at);

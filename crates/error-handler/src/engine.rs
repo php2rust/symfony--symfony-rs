@@ -91,8 +91,8 @@ pub const E_RECOVERABLE_ERROR: i64 = 4096;
 pub const E_DEPRECATED: i64 = 8192;
 /// `E_USER_DEPRECATED`.
 pub const E_USER_DEPRECATED: i64 = 16384;
-/// `E_ALL`.
-pub const E_ALL: i64 = 32767;
+/// `E_ALL`: every level above but `E_STRICT`, which PHP 8.4 leaves out.
+pub const E_ALL: i64 = 30719;
 
 /// The levels the `@` operator keeps reporting (PHP 8): the fatal ones.
 const SILENCE_KEEPS: i64 =

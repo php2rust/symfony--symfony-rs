@@ -18,6 +18,7 @@ use php_value::Value;
 use super::{ContainerBuilder, EnvFormat, with_builder};
 use crate::container::{ENV_VAR_PROCESSORS_LOCATOR, EnvProcessor, EnvProcessorObject};
 use crate::container_interface::{ContainerInterface, InvalidBehavior};
+use crate::container_link::Shared;
 use crate::exception::{Error, Result};
 use crate::object::downcast;
 use crate::service_locator::ServiceLocator;
@@ -54,7 +55,7 @@ pub(super) fn get_env(builder: &Mutex<ContainerBuilder>, name: &str) -> Result<V
                 guard.resolving.clone(),
             )));
         }
-        Ok(guard.shared.as_ref().and_then(std::sync::Weak::upgrade))
+        Ok(guard.shared.as_ref().and_then(Shared::container))
     });
     let this = match this {
         Ok(this) => this,

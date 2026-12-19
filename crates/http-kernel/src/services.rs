@@ -36,8 +36,8 @@ use php_value::{Handle, Key, PhpArray, PhpString, Value};
 use psr_log::LoggerInterface;
 use symfony_dependency_injection::argument::rewindable_generator::RewindableGenerator;
 use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry, MethodMetadata};
-use symfony_dependency_injection::container_builder::container_of;
-use symfony_dependency_injection::container_interface::{ContainerProtected, InvalidBehavior};
+use symfony_dependency_injection::container_builder::ServiceContainer;
+use symfony_dependency_injection::container_interface::InvalidBehavior;
 use symfony_dependency_injection::exception::{Error, ErrorKind, Result};
 use symfony_dependency_injection::logger_object::logger_of;
 use symfony_dependency_injection::service_locator::ServiceLocator;
@@ -257,10 +257,10 @@ fn request_stack(value: &Value) -> RequestStack {
 // The container as the controller resolver reads it.
 
 /// The service container as a `Symfony\Component\DependencyInjection\Container`,
-/// held weakly: it holds the controller resolver.
-struct ServiceContainer(std::sync::Weak<dyn ContainerProtected>);
+/// held as a service holds it: it holds the controller resolver.
+struct ResolverContainer(ServiceContainer);
 
-impl psr_container::ContainerInterface for ServiceContainer {
+impl psr_container::ContainerInterface for ResolverContainer {
     fn get(&self, id: &[u8]) -> std::result::Result<Value, psr_container::Throwable> {
         let id = String::from_utf8_lossy(id);
         let Some(container) = self.0.upgrade() else {
@@ -280,7 +280,7 @@ impl psr_container::ContainerInterface for ServiceContainer {
     }
 }
 
-impl DependencyInjectionContainer for ServiceContainer {
+impl DependencyInjectionContainer for ResolverContainer {
     fn get_removed_ids(&self) -> PhpArray {
         let mut ids = PhpArray::new();
         let container = self.0.upgrade();
@@ -436,7 +436,7 @@ pub fn controller_resolver_with(
     hook: Option<&dyn Fn(&Value) -> crate::controller_resolver::InstantiateHook>,
 ) -> Result<Value> {
     let container = argument(arguments, 0, "container");
-    let Some(protected) = container_of(&container) else {
+    let Some(protected) = ServiceContainer::from_value(&container) else {
         return Err(type_error(
             class,
             0,
@@ -446,9 +446,7 @@ pub fn controller_resolver_with(
         ));
     };
     let mut resolver = ContainerControllerResolver::new(
-        ControllerContainer::DependencyInjection(Arc::new(ServiceContainer(Arc::downgrade(
-            &protected,
-        )))),
+        ControllerContainer::DependencyInjection(Arc::new(ResolverContainer(protected))),
         program::current().classes,
         logger(&argument(arguments, 1, "logger")),
     );

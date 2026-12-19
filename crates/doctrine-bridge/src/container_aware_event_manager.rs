@@ -16,7 +16,9 @@
 //! - What upstream throws from `getListeners()`, `hasListeners()`,
 //!   `addEventListener()`... comes back from the `try_*` methods; the
 //!   `doctrine/event-manager` traits have no error there, so their
-//!   implementations give no listeners (and change nothing) on an error.
+//!   implementations keep the error and the next `dispatchEvent()` throws
+//!   it. Until then `hasListeners()` is `true`, so that code which asks it
+//!   first (the ORM) does dispatch.
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
@@ -95,6 +97,8 @@ struct State {
     initialized: HashSet<String>,
     initialized_subscribers: bool,
     initialized_hash_mapping: HashMap<String, HashMap<ListenerHash, ListenerHash>>,
+    /// The error a trait method could not return, for the next dispatch.
+    pending: Option<ListenerError>,
 }
 
 impl State {
@@ -203,6 +207,10 @@ impl ContainerAwareEventManager {
         event_name: &str,
         event_args: Option<&dyn EventArgs>,
     ) -> Result<(), ListenerError> {
+        let pending = self.lock().pending.take();
+        if let Some(error) = pending {
+            return Err(error);
+        }
         self.initialize_subscribers()?;
         if self.lock().event(event_name).is_none() {
             return Ok(());
@@ -366,6 +374,15 @@ impl ContainerAwareEventManager {
         self.try_remove_event_listener(&events, &ListenerRef::Object(listener))
     }
 
+    /// The result of a trait method that cannot return its error: the next
+    /// dispatch throws it.
+    fn keep_error<T: Default>(&self, result: Result<T, ListenerError>) -> T {
+        result.unwrap_or_else(|error| {
+            self.lock().pending.get_or_insert(error);
+            T::default()
+        })
+    }
+
     /// The listener objects of an initialized event.
     fn objects(listeners: Option<&EventListeners>) -> Listeners {
         listeners
@@ -486,35 +503,37 @@ impl EventDispatcher for ContainerAwareEventManager {
 
 impl EventListenerIntrospector for ContainerAwareEventManager {
     fn get_listeners(&self, event: &str) -> Listeners {
-        self.try_get_listeners(event).unwrap_or_default()
+        self.keep_error(self.try_get_listeners(event))
     }
 
     fn get_all_listeners(&self) -> Vec<(String, Listeners)> {
-        self.try_get_all_listeners().unwrap_or_default()
+        self.keep_error(self.try_get_all_listeners())
     }
 
     fn has_listeners(&self, event: &str) -> bool {
-        self.try_has_listeners(event).unwrap_or_default()
+        let has_listeners = self.keep_error(self.try_has_listeners(event));
+        has_listeners || self.lock().pending.is_some()
     }
 }
 
 impl EventListenerRegistry for ContainerAwareEventManager {
-    fn add_event_listener(&mut self, events: &[&str], listener: Arc<dyn EventListener>) {
-        let _ = self.try_add_event_listener(events, &ListenerRef::Object(listener));
+    fn add_event_listener(&self, events: &[&str], listener: Arc<dyn EventListener>) {
+        self.keep_error(self.try_add_event_listener(events, &ListenerRef::Object(listener)));
     }
 
-    fn remove_event_listener(&mut self, events: &[&str], listener: &Arc<dyn EventListener>) {
-        let _ = self.try_remove_event_listener(events, &ListenerRef::Object(listener.clone()));
+    fn remove_event_listener(&self, events: &[&str], listener: &Arc<dyn EventListener>) {
+        let listener = ListenerRef::Object(listener.clone());
+        self.keep_error(self.try_remove_event_listener(events, &listener));
     }
 }
 
 impl EventSubscriberRegistry for ContainerAwareEventManager {
-    fn add_event_subscriber(&mut self, subscriber: Arc<dyn EventSubscriber>) {
-        let _ = self.try_add_event_subscriber(subscriber);
+    fn add_event_subscriber(&self, subscriber: Arc<dyn EventSubscriber>) {
+        self.keep_error(self.try_add_event_subscriber(subscriber));
     }
 
-    fn remove_event_subscriber(&mut self, subscriber: &Arc<dyn EventSubscriber>) {
-        let _ = self.try_remove_event_subscriber(subscriber);
+    fn remove_event_subscriber(&self, subscriber: &Arc<dyn EventSubscriber>) {
+        self.keep_error(self.try_remove_event_subscriber(subscriber));
     }
 }
 

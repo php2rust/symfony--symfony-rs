@@ -16,8 +16,8 @@
 //! parameter, a service closure a `Closure`, an iterator a
 //! `RewindableGenerator`, a service locator an `Argument\ServiceLocator`
 //! over `getService()`, a lazy service a lazy proxy. Closures, generators,
-//! locators and proxies hold the container weakly, where PHP's keep it
-//! alive.
+//! locators and proxies keep the container, as PHP's do
+//! (`Container::downgrade()`).
 //!
 //! Upstream: none
 
@@ -126,7 +126,7 @@ fn env_tokens(parts: &[StrPart]) -> TokenStream {
 }
 
 /// Code run later by a closure or a generator of the container: it
-/// holds the container weakly (`use ($container)`) and the creator, and
+/// holds the container (`use ($container)`) and the creator, and
 /// runs `body` with `c` and `rt` bound as in a factory function.
 fn deferred(body: &TokenStream) -> TokenStream {
     quote! {
@@ -1528,8 +1528,8 @@ pub fn emit(graph: &Graph, an: &Analysis, config: &RuntimeConfig) -> Result<Stri
             Ok(c)
         }
 
-        /// A closure or generator of the container ran after the
-        /// container was dropped (PHP's closures keep it alive).
+        /// A closure or generator of the container ran while the
+        /// container was being dropped.
         #[allow(dead_code, reason = "used by closures and generators only")]
         fn container_gone() -> Error {
             Error::runtime("The container of this closure or generator no longer exists.")

@@ -49,7 +49,7 @@ pub fn event(connection: &Arc<Connection>, schema: Schema) -> GenerateSchemaEven
     let em: Arc<dyn EntityManagerInterface> = EntityManager::create(
         Arc::clone(connection),
         create_test_configuration(),
-        Some(EventManager::new()),
+        Some(Arc::new(EventManager::new())),
     )
     .unwrap();
     GenerateSchemaEventArgs::new(em, schema)

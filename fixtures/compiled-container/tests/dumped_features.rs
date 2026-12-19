@@ -84,16 +84,19 @@ fn an_iterator_yields_the_services_that_exist() {
 }
 
 #[test]
-fn a_closure_outliving_its_container_is_an_error() {
+fn a_closure_keeps_its_container() {
+    // The closure is all that is left of the container, as with PHP's
+    // `fn () => $container->...`.
     let user = container()
         .unwrap()
         .get("App\\MailerUser", InvalidBehavior::Exception)
         .unwrap()
         .unwrap();
-    let e = call_method(&user, "mailer", &[]).unwrap_err();
-    assert_eq!(
-        e.to_string(),
-        "Symfony\\Component\\DependencyInjection\\Exception\\RuntimeException: The container of this closure or generator no longer exists."
+    let mailer = call_method(&user, "mailer", &[]).unwrap();
+    assert!(mailer.as_object().is_some());
+    assert!(
+        mailer.identical(&call_method(&user, "mailer", &[]).unwrap()),
+        "still the shared service"
     );
 }
 

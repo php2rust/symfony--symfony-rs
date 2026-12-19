@@ -13,9 +13,10 @@ use std::collections::HashMap;
 use std::sync::atomic::{AtomicI64, Ordering};
 use std::sync::{Arc, Mutex, OnceLock, Weak};
 
+use php_value::Thrown;
 use php2rust_doctrine_event_manager::{
-    EventArgs, EventListener, EventSubscriber, ListenerError, ListenerId, Listeners,
-    undefined_method,
+    EventArgs, EventListener, EventManagerInterface, EventSubscriber, ListenerError, ListenerId,
+    Listeners, undefined_method,
 };
 use rstest::{fixture, rstest};
 use symfony_doctrine_bridge::container_aware_event_manager::{
@@ -447,4 +448,22 @@ fn testRemoveEventListenerAfterDispatchEvent(set_up: Fixture) {
     evm.try_remove_event_listener(&["foo"], &service("lazy"))
         .unwrap();
     assert!(evm.try_get_listeners("foo").unwrap().is_empty());
+}
+
+/// The ORM asks `hasListeners()` before it dispatches: the exception of a
+/// Doctrine subscriber reaches the caller of the dispatch, once.
+#[test]
+fn an_error_of_has_listeners_is_thrown_by_the_dispatch() {
+    let manager: Arc<dyn EventManagerInterface> = Arc::new(ContainerAwareEventManager::new(
+        Container::default().locator(),
+        vec![InitialListener::Other("App\\Subscriber".to_owned())],
+    ));
+
+    assert!(manager.has_listeners("foo"));
+    let error = manager.dispatch_event("foo", None).unwrap_err();
+    let error = error.downcast_ref::<Thrown>().unwrap();
+    assert_eq!("InvalidArgumentException", error.class);
+
+    assert!(!manager.has_listeners("foo"));
+    manager.dispatch_event("foo", None).unwrap();
 }
