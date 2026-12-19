@@ -220,3 +220,46 @@ fn configurators_are_called_for_the_reflectors_their_type_names() {
         *calls.lock().unwrap()
     );
 }
+
+/// A configurator reflects classes through the container's registry, as
+/// PHP's `new \ReflectionClass($class)` in a configurator sees every
+/// class (a bundle's configurator reads the attributed class's parent).
+#[test]
+fn configurators_see_the_container_classes_as_the_current_registry() {
+    use symfony_dependency_injection::class_metadata::current_class_registry;
+
+    assert!(current_class_registry().is_none());
+    let mut container = container();
+    let seen = Arc::new(Mutex::new(Vec::new()));
+    let record = Arc::clone(&seen);
+    container.register_attribute_for_autoconfiguration(
+        AS_TAGGED_ITEM,
+        Arc::new(
+            move |_: &Definition, _: &AttributeMetadata, reflector: &Reflector| {
+                let Reflector::Class(class) = reflector else {
+                    return Ok(());
+                };
+                let classes = current_class_registry().expect("the container's classes");
+                record.lock().unwrap().push((
+                    class.name.clone(),
+                    classes.class("stdClass").is_some(),
+                ));
+                Ok(())
+            },
+        ),
+    );
+    container
+        .register("s", Some(TEST_SERVICE))
+        .unwrap()
+        .set_autoconfigured(true);
+
+    AttributeAutoconfigurationPass::new()
+        .process(&mut container)
+        .unwrap();
+
+    assert_eq!(
+        vec![(TEST_SERVICE.to_string(), true)],
+        *seen.lock().unwrap()
+    );
+    assert!(current_class_registry().is_none());
+}

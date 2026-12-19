@@ -10,6 +10,9 @@
 //! (`registerAttributeForAutoconfiguration()` alone registers a
 //! configurator of two parameters, called for class attributes only).
 //! Configurators get the attribute metadata, not an attribute instance.
+//! A configurator runs with the container's classes as
+//! [`current_class_registry()`](crate::class_metadata::current_class_registry),
+//! so that it can reflect any class, as PHP's `ReflectionClass` can.
 //!
 //! Upstream: symfony/dependency-injection Compiler/AttributeAutoconfigurationPass.php
 
@@ -23,7 +26,7 @@ use super::abstract_recursive_pass::{AbstractRecursivePass, RecursivePassState};
 use super::autowire_required_methods_pass::class_methods;
 use super::autowire_required_properties_pass::class_properties;
 use super::compiler_pass_interface::CompilerPassInterface;
-use crate::class_metadata::{ClassRegistry, Reflector};
+use crate::class_metadata::{ClassRegistry, Reflector, with_class_registry};
 use crate::container_builder::{
     AttributeConfigurator, AttributeConfiguratorReflector, ContainerBuilder,
 };
@@ -158,7 +161,7 @@ fn find_configurators(
 
 /// `callConfigurators($configurators, $conditionals, $reflector)`.
 fn call_configurators(
-    registry: &ClassRegistry,
+    registry: &Arc<ClassRegistry>,
     configurators: &mut Configurators,
     conditionals: &Definition,
     reflector: &Reflector,
@@ -176,7 +179,9 @@ fn call_configurators(
     for attribute in attributes {
         let name = attribute.class.trim_start_matches('\\');
         for configurator in find_configurators(registry, configurators, name) {
-            configurator(conditionals, attribute, reflector)?;
+            with_class_registry(registry, || {
+                configurator(conditionals, attribute, reflector)
+            })?;
         }
     }
     Ok(())
