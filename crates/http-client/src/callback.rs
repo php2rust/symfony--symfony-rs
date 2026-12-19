@@ -1,10 +1,10 @@
-//! PHP callables that can throw: a `\Closure` whose Rust function returns
-//! a [`Result`].
+//! PHP callables that throw this crate's exceptions: a `\Closure` whose
+//! Rust function returns a [`Result`].
 //!
-//! php-value's `Closure` returns a value and cannot throw, but the
-//! component's callbacks (`on_progress`, the `buffer` closure, a mock
+//! The component's callbacks (`on_progress`, the `buffer` closure, a mock
 //! response factory) may throw to abort a request. A [`Callback`] is a
-//! `\Closure` object for them; [`call`] calls either kind.
+//! `\Closure` object for them that keeps the whole [`Exception`] (a
+//! php-value `Closure` throws a `Thrown`); [`call`] calls either kind.
 //!
 //! Upstream: none
 
@@ -81,7 +81,7 @@ pub fn call(value: &Value, arguments: &[Value]) -> Result<Value> {
             return callback.call(arguments);
         }
         if let Some(closure) = object.downcast_ref::<Closure>() {
-            return Ok(closure.call(arguments));
+            return closure.call(arguments).map_err(Exception::from);
         }
     }
     Err(Exception::other(

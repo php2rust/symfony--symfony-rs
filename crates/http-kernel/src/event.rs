@@ -34,7 +34,7 @@ use symfony_expression_language::expression_language::ExpressionLanguage;
 use symfony_http_foundation::request_stack::RequestHandle;
 
 use crate::controller::{Controller, Parameter, ResponseHandle, request_value};
-use crate::exception::{PhpClass, PhpException, Throwable};
+use crate::exception::{PhpClass, PhpException, Throwable, from_thrown};
 use crate::http_kernel::{HttpKernelInterface, KernelRef};
 
 /// What every kernel event holds (`KernelEvent`).
@@ -414,7 +414,9 @@ impl ControllerEvent {
         if let Value::Object(o) = value
             && let Some(closure) = o.downcast_ref::<Closure>()
         {
-            return Ok(closure.call(&[Value::Array(args), request, controller]));
+            return closure
+                .call(&[Value::Array(args), request, controller])
+                .map_err(from_thrown);
         }
 
         let Some(expression_language) = expression_language else {

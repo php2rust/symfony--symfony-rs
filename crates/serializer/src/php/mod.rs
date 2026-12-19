@@ -19,14 +19,13 @@ pub mod dom;
 pub mod gmp;
 
 use std::collections::HashMap;
-use std::fmt;
 use std::sync::{Arc, LazyLock, PoisonError, RwLock};
 
 use php_value::args::{self, Parameter};
 use php_value::reflection::{
     ClassInfo, MethodInfo, ParameterInfo, ParameterKind, Visibility, engine,
 };
-use php_value::{Key, Object, PhpArray, PhpObject, Thrown, Value};
+use php_value::{Key, Object, PhpArray, Thrown, Value};
 use symfony_type_info::class_table::{self, ClassKind};
 
 /// `$object instanceof $class`.
@@ -108,50 +107,14 @@ fn array_object_constructor() -> MethodInfo {
     constructor
 }
 
-/// A callable that may throw: `\Closure` in PHP. Cloning the value gives
-/// the same closure.
-#[derive(Clone)]
-pub struct Callback(Arc<CallbackFn>);
-
-/// The function of a [`Callback`].
-pub type CallbackFn = dyn Fn(&[Value]) -> Result<Value, Thrown> + Send + Sync;
-
-impl Callback {
-    pub fn new(f: impl Fn(&[Value]) -> Result<Value, Thrown> + Send + Sync + 'static) -> Self {
-        Self(Arc::new(f))
-    }
-
-    /// The closure as a value.
-    pub fn object(f: impl Fn(&[Value]) -> Result<Value, Thrown> + Send + Sync + 'static) -> Value {
-        Value::new_object(Self::new(f))
-    }
-}
-
-impl fmt::Debug for Callback {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        f.write_str("Closure")
-    }
-}
-
-impl PhpObject for Callback {
-    fn class(&self) -> &'static str {
-        "Closure"
-    }
-
-    fn properties(&self) -> PhpArray {
-        PhpArray::new()
-    }
-}
-
 /// `is_callable($value)`: a closure, an invokable object, the name of a
 /// declared function, or `[$objectOrClass, 'method']`.
 pub fn is_callable(value: &Value) -> bool {
     match value {
         Value::Object(object) => {
-            object.downcast_ref::<Callback>().is_some()
-                || object
-                    .downcast_ref::<php_value::object::Closure>()
-                    .is_some()
+            object
+                .downcast_ref::<php_value::object::Closure>()
+                .is_some()
                 || object.class_info().is_some_and(|info| {
                     info.get_method("__invoke")
                         .is_some_and(php_value::reflection::MethodInfo::is_public)
@@ -206,11 +169,8 @@ pub fn is_callable(value: &Value) -> bool {
 /// callable.
 pub fn call(callable: &Value, arguments: &[Value]) -> Result<Value, Thrown> {
     if let Value::Object(object) = callable {
-        if let Some(callback) = object.downcast_ref::<Callback>() {
-            return (callback.0)(arguments);
-        }
         if let Some(closure) = object.downcast_ref::<php_value::object::Closure>() {
-            return Ok(closure.call(arguments));
+            return closure.call(arguments);
         }
         return engine::call(object, "__invoke", arguments);
     }

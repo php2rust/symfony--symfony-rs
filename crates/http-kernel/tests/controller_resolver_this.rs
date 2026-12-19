@@ -7,11 +7,14 @@
 
 use std::sync::Arc;
 
-use php_value::{Handle, PhpArray, PhpObject, Value};
+use php_value::object::Closure;
+use php_value::{Handle, PhpArray, PhpObject, Thrown, Value};
 use symfony_http_foundation::request::Request;
 use symfony_http_foundation::request_stack::RequestHandle;
 use symfony_http_kernel::controller::{Controller, ControllerResult, Parameter};
 use symfony_http_kernel::controller_resolver::{Class, ClassRegistry, ControllerResolver, Method};
+use symfony_http_kernel::exception::{HttpArgs, HttpException, Throwable, same};
+use symfony_http_kernel::throwable_object::ThrowableObject;
 
 const CLASS: &str = "App\\Counter";
 
@@ -140,4 +143,39 @@ fn a_callable_gives_its_controller() {
             .controller(&Value::string("nope"))
             .is_none()
     );
+}
+
+/// What the closure controller `closure` throws.
+fn thrown_by(closure: Value) -> Throwable {
+    let request: RequestHandle = Handle::new(Request::create("/").unwrap());
+    request.with_mut(|r| r.attributes_mut().set("_controller", closure));
+    let found = resolver().resolve(&request).unwrap().unwrap();
+    match found.controller.call(&[]) {
+        Ok(_) => panic!("no exception"),
+        Err(error) => error,
+    }
+}
+
+#[test]
+fn a_closure_controller_can_throw() {
+    let error = thrown_by(Closure::throwing_object(|_| {
+        Err(Thrown::new("DomainException", "from the controller", 5))
+    }));
+
+    assert_eq!(
+        Some(&Thrown::new("DomainException", "from the controller", 5)),
+        error.downcast_ref::<Thrown>()
+    );
+}
+
+#[test]
+fn an_exception_object_a_closure_controller_throws_stays_the_same() {
+    let not_found: Throwable = Arc::new(HttpException::not_found(HttpArgs::message("gone")));
+    let object = Arc::new(ThrowableObject(Arc::clone(&not_found)));
+
+    let error = thrown_by(Closure::throwing_object(move |_| {
+        Err(Thrown::from_object(object.clone()))
+    }));
+
+    assert!(same(&not_found, &error));
 }

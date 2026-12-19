@@ -3825,7 +3825,7 @@ fn testNotNormalizableValueExceptionCurrentTypeUsesAttributeValue() {
 #[test]
 fn testNotNormalizableValueExceptionCurrentTypeUsesSetterValueAfterCallbacks() {
     let serializer = property_access_serializer();
-    let callback = symfony_serializer::php::Callback::object(|_| Ok(Value::Null));
+    let callback = php_value::object::Closure::throwing_object(|_| Ok(Value::Null));
     let error = expect_error(
         serializer.denormalize(
             php_array!["field" => "123"].into(),
@@ -4035,7 +4035,7 @@ enum Provided {
 
 /// `$objectClassResolver` of `provideNormalizersWithObjectClassResolver()`.
 fn object_class_resolver() -> Value {
-    symfony_serializer::php::Callback::object(|args| {
+    php_value::object::Closure::throwing_object(|args| {
         let object = args[0].as_object().expect("an object");
         Ok(Value::from(
             if object.instance_of(&local("RestrictedDiscriminatorChildWithWritableRole")) {

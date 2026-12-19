@@ -28,7 +28,7 @@ use php_value::constants::Registry;
 use php_value::filter::{
     FILTER_DEFAULT, FILTER_NULL_ON_FAILURE, FILTER_REQUIRE_ARRAY, FILTER_REQUIRE_SCALAR,
     FILTER_VALIDATE_BOOL, FILTER_VALIDATE_FLOAT, FILTER_VALIDATE_INT, FILTER_VALIDATE_REGEXP,
-    filter_var,
+    FilterError, filter_var,
 };
 use php_value::object::{EnumCase, backed_enum_from};
 use php_value::{Key, PhpArray, PhpString, Value};
@@ -36,7 +36,7 @@ use symfony_http_foundation::request_stack::RequestHandle;
 
 use crate::argument_resolver::{VALUE_RESOLVER_CLASS, ValueResolverInterface};
 use crate::controller_metadata::ArgumentMetadata;
-use crate::exception::{HttpArgs, HttpException, PhpClass, PhpException, Throwable};
+use crate::exception::{HttpArgs, HttpException, PhpClass, PhpException, Throwable, from_thrown};
 use crate::uid_value_resolver::{self, UidClass, UidValueResolver};
 
 /// `#[MapQueryParameter($name, $filter, $flags, $options, $resolver,
@@ -331,7 +331,12 @@ fn filter_value(
             let mut arguments = PhpArray::new();
             arguments.insert("flags", Value::Int(flags));
             arguments.insert("options", Value::Array(options.clone()));
-            return filter_var(value, filter, &Value::Array(arguments)).map_err(not_ported);
+            return filter_var(value, filter, &Value::Array(arguments)).map_err(
+                |error| match error {
+                    FilterError::Unsupported(what) => not_ported(what),
+                    FilterError::Thrown(thrown) => from_thrown(thrown),
+                },
+            );
         }
     };
     let known_options: &[&str] = match own {

@@ -5,7 +5,7 @@
 
 use std::sync::{Arc, Mutex, Weak};
 
-use php_value::object::StdClass;
+use php_value::object::{Closure, StdClass};
 use php_value::reflection::ClassInfo;
 use php_value::{Object, PhpArray, PhpObject, Thrown, Value, php_array};
 use symfony_serializer::exception::Class;
@@ -13,7 +13,7 @@ use symfony_serializer::normalizer::abstract_normalizer::CIRCULAR_REFERENCE_LIMI
 use symfony_serializer::normalizer::{
     JsonSerializableNormalizer, NormalizerInterface, SupportedTypes, SupportedTypesInterface,
 };
-use symfony_serializer::php::{ArrayExt, Callback};
+use symfony_serializer::php::ArrayExt;
 use symfony_serializer::serializer::Serializer;
 use symfony_serializer::{Component, Context, Link, SerializerAwareInterface, SerializerComponent};
 use symfony_type_info::class_table;
@@ -260,7 +260,7 @@ fn testCircularReferenceHandler() {
     let object = Value::Object(Dummy::object(CIRCULAR_REFERENCE_DUMMY));
 
     let context = php_array![
-        "circular_reference_handler" => Callback::object(|arguments| {
+        "circular_reference_handler" => Closure::throwing_object(|arguments| {
             let actual = arguments[0].as_object().unwrap();
             assert_eq!(actual.class(), CIRCULAR_REFERENCE_DUMMY);
             assert_eq!(arguments[1], Value::from("test"));
