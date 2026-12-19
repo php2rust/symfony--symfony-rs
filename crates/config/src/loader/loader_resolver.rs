@@ -74,15 +74,20 @@ impl LoaderResolverInterface for LoaderResolver {
             .loaders
             .write()
             .unwrap_or_else(std::sync::PoisonError::into_inner);
-        // Each loader is held by this resolver only, and this resolver by
-        // the caller and once by each loader.
-        let garbage = Arc::strong_count(&self) == loaders.len() + 1
-            && loaders.iter().all(|loader| {
-                Arc::strong_count(loader) == 1
-                    && loader.get_resolver().is_ok_and(|resolver| {
-                        std::ptr::addr_eq(Arc::as_ptr(&resolver), Arc::as_ptr(&self))
-                    })
-            });
+        // The loaders that hold this resolver back are held by it only,
+        // and this resolver by the caller and once by each of them. A
+        // loader that does not hold it (the routing component's
+        // AttributeClassLoader) is no part of the cycle.
+        let holds_this = |loader: &&Arc<dyn LoaderInterface>| {
+            loader.get_resolver().is_ok_and(|resolver| {
+                std::ptr::addr_eq(Arc::as_ptr(&resolver), Arc::as_ptr(&self))
+            })
+        };
+        let in_cycle: Vec<_> = loaders.iter().filter(holds_this).collect();
+        let garbage = Arc::strong_count(&self) == in_cycle.len() + 1
+            && in_cycle
+                .iter()
+                .all(|loader| Arc::strong_count(loader) == 1);
         let collected = if garbage {
             std::mem::take(&mut *loaders)
         } else {
