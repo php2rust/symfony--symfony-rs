@@ -231,7 +231,7 @@ impl ConfigurationInterface for Seen {
             .validate()
             .always_then(move |value| {
                 let _ = &seen;
-                value
+                Ok(value)
             });
         Ok(builder)
     }
