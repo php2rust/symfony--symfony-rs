@@ -17,6 +17,7 @@ use std::cell::RefCell;
 use std::sync::Mutex;
 
 use super::ContainerBuilder;
+use crate::container_link::Shared;
 
 /// A parked builder, by the `Mutex` it was moved out of; `None` while it
 /// is lent to a closure.
@@ -113,7 +114,7 @@ impl ContainerBuilder {
     /// configurator) with the builder parked, when it is shared, so that
     /// `f` can call it back through the shared `Mutex`.
     pub(super) fn parked<R>(&mut self, f: impl FnOnce() -> R) -> R {
-        let Some(owner) = self.shared.as_ref().map(std::sync::Weak::as_ptr) else {
+        let Some(owner) = self.shared.as_ref().map(Shared::as_ptr) else {
             return f();
         };
         let spare = SPARES

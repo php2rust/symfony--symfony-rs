@@ -55,6 +55,7 @@ mod closure_loader_test;
 mod container_bag_test;
 mod container_builder_test;
 mod container_configurator_test;
+mod container_link;
 mod container_parameters_resource_test;
 mod container_test;
 mod decorator_service_pass_test;

@@ -62,6 +62,7 @@ use crate::argument::{
 use crate::class_metadata::{AttributeMetadata, ClassMetadata, ClassRegistry, Reflector};
 use crate::compiler::{Compiler, Pass, PassConfig, PassType, ResolveEnvPlaceholdersPass};
 use crate::container_interface::{CONTAINER_INTERFACE, InvalidBehavior};
+use crate::container_link::{ContainerHandle, Services, Shared};
 use crate::definition::Definition;
 use crate::exception::{Error, ErrorKind, Result};
 use crate::extension::ExtensionInterface;
@@ -254,15 +255,19 @@ impl CapturedInlineServices {
         }
         self.0.push(Arc::downgrade(&inline.0));
     }
-}
 
-impl Drop for CapturedInlineServices {
-    fn drop(&mut self) {
+    fn clear(&mut self) {
         for captured in self.0.drain(..).filter_map(|captured| captured.upgrade()) {
             // dropped unlocked: the services may hold the array itself
             let services = std::mem::replace(&mut *lock(&captured), IdMap::new());
             drop(services);
         }
+    }
+}
+
+impl Drop for CapturedInlineServices {
+    fn drop(&mut self) {
+        self.clear();
     }
 }
 
@@ -304,8 +309,8 @@ fn push_unique(list: &mut Vec<String>, item: &str) {
 pub struct ContainerBuilder {
     // Container
     parameter_bag: ParameterBag,
-    services: IdMap<Value>,
-    privates: IdMap<Value>,
+    services: Services,
+    privates: Services,
     /// `$factories`: what a `Container` subclass sets there
     /// (`TestContainer` replacing a non-shared service).
     factories: IdMap<Value>,
@@ -347,9 +352,10 @@ pub struct ContainerBuilder {
     /// The builder as it is shared (`$this` in the closures
     /// `doResolveServices()` creates): what a `RewindableGenerator` or a
     /// `ServiceLocator` created here resolves through, later.
-    shared: Option<std::sync::Weak<std::sync::Mutex<Self>>>,
-    /// `service_container`: the one object `$this` is, while shared.
-    this: Option<Value>,
+    shared: Option<Shared<std::sync::Mutex<Self>>>,
+    /// `service_container`: the one object `$this` is, while something
+    /// holds it.
+    this: Option<std::sync::Weak<dyn php_value::PhpObject>>,
     captured_inline_services: CapturedInlineServices,
     /// `Container::$resetMap`: the non-shared services tracked for reset.
     reset_map: Option<crate::services_resetter::ResetMap>,
@@ -378,6 +384,28 @@ impl Default for ContainerBuilder {
     }
 }
 
+/// A builder whose last owner let it go lives on in the services that
+/// still hold a handle of it ([`crate::container_link`]).
+impl Drop for ContainerBuilder {
+    fn drop(&mut self) {
+        let Some(survival) = self.shared.as_ref().and_then(Shared::let_go) else {
+            return;
+        };
+        self.captured_inline_services.clear();
+        drop(self.services.release());
+        drop(self.privates.release());
+        if !survival.is_held() {
+            return;
+        }
+        let mut builder = std::mem::take(self);
+        let container = Arc::new_cyclic(|this| {
+            builder.shared = Some(survival.shared(this.clone()));
+            std::sync::Mutex::new(builder)
+        });
+        survival.keep(container);
+    }
+}
+
 impl ContainerBuilder {
     /// `new ContainerBuilder()`: with an `EnvPlaceholderParameterBag`.
     pub fn new() -> Self {
@@ -392,8 +420,8 @@ impl ContainerBuilder {
     pub fn with_parameter_bag(parameter_bag: ParameterBag) -> Self {
         let mut builder = Self {
             parameter_bag,
-            services: IdMap::new(),
-            privates: IdMap::new(),
+            services: Services::default(),
+            privates: Services::default(),
             factories: IdMap::new(),
             loading: Vec::new(),
             resolving: Vec::new(),
@@ -577,31 +605,27 @@ impl ContainerBuilder {
     /// forgets every service, the env cache and the factories a subclass
     /// set.
     pub fn reset(&mut self) {
-        let services: Vec<Value> = {
-            let mut seen = std::collections::HashSet::new();
-            self.services
-                .iter()
-                .chain(self.privates.iter())
-                .filter(|(id, _)| seen.insert(id.to_owned()))
-                .map(|(_, service)| service.clone())
-                .collect()
-        };
-        for service in &services {
-            if crate::service_object::is_resettable(service)
-                && !crate::service_object::is_uninitialized_lazy_object(service)
-            {
-                // A failing reset does not stop the others.
-                let _ = crate::service_object::call_method(service, "reset", &[]);
+        let services = self.services.union(&self.privates);
+        // `reset()` and the destructors may call the builder back
+        self.parked(|| {
+            for service in &services {
+                if crate::service_object::is_resettable(service)
+                    && !crate::service_object::is_uninitialized_lazy_object(service)
+                {
+                    // A failing reset does not stop the others.
+                    let _ = crate::service_object::call_method(service, "reset", &[]);
+                }
             }
-        }
+        });
         self.env_cache = IdMap::new();
-        self.services = IdMap::new();
+        let shared = self.services.clear();
         self.factories = IdMap::new();
-        self.privates = IdMap::new();
+        let private = self.privates.clear();
         // Non-shared tracked instances are not reset here because Container::reset()
         // tears down the entire container. ServicesResetter::reset() handles calling
         // reset methods on tracked instances during the request lifecycle.
         self.reset_map = None;
+        self.parked(|| drop((services, shared, private)));
     }
 
     /// `trackForReset($instance, $resetMethods)`.
@@ -636,10 +660,27 @@ impl ContainerBuilder {
 
     /// Whether `value` is this builder's `service_container` object.
     fn is_this(&self, value: &Value) -> bool {
-        match (&self.this, value) {
-            (Some(Value::Object(this)), Value::Object(object)) => Arc::ptr_eq(this, object),
+        let this = self.this.as_ref().and_then(std::sync::Weak::upgrade);
+        match (&this, value) {
+            (Some(this), Value::Object(object)) => Arc::ptr_eq(this, object),
             _ => false,
         }
+    }
+
+    /// `$this` as a value, while this builder is shared: the same object
+    /// as long as something holds it.
+    fn this(&mut self) -> Option<Value> {
+        let shared = self.shared.as_ref()?;
+        let this = self.this.as_ref().and_then(std::sync::Weak::upgrade);
+        let this = if let Some(this) = this {
+            crate::container_link::mark_handle();
+            this
+        } else {
+            let this = lazy::container(shared.handle());
+            self.this = Some(Arc::downgrade(&this));
+            this
+        };
+        Some(Value::Object(this))
     }
 
     /// `initialized($id)`: `Container::initialized()`, which follows an
@@ -671,10 +712,10 @@ impl ContainerBuilder {
         invalid_behavior: InvalidBehavior,
     ) -> Result<Option<Value>> {
         if let Some(service) = self.services.get(id) {
-            return Ok(Some(service.clone()));
+            return Ok(Some(service));
         }
         if id == "service_container" {
-            let Some(this) = self.this.clone() else {
+            let Some(this) = self.this() else {
                 return Err(object_creation_error(
                     "Getting \"service_container\" (the container itself) of a builder that is not shared",
                 ));
@@ -682,7 +723,7 @@ impl ContainerBuilder {
             return Ok(Some(this));
         }
         if let Some(factory) = self.factories.get(id).cloned() {
-            let container = self.this.clone().unwrap_or_default();
+            let container = self.this().unwrap_or_default();
             let service =
                 crate::container::call_factory(&factory, container, id, invalid_behavior)?;
             return Ok(match service {
@@ -1155,16 +1196,18 @@ impl ContainerBuilder {
             None => (&mut fresh, true),
         };
         if let Some(service) = inline_services.get(id) {
+            // another creation of this call made it: it may hold a handle
+            crate::container_link::mark_handle();
             return Ok(Some(service));
         }
         let found = if invalid_behavior == InvalidBehavior::IgnoreUninitialized {
             match self.privates.get(id) {
-                Some(service) => Ok(Some(service.clone())),
+                Some(service) => Ok(Some(service)),
                 None => self.container_get(id, invalid_behavior),
             }
         } else {
             match self.privates.get(id) {
-                Some(service) => Ok(Some(service.clone())),
+                Some(service) => Ok(Some(service)),
                 None => self.container_get(id, InvalidBehavior::Null),
             }
         };
@@ -1215,12 +1258,17 @@ impl ContainerBuilder {
         if is_constructor_argument {
             self.loading.push(id.to_string());
         }
-        let result = self.create_service(
-            &definition,
-            inline_services,
-            is_constructor_argument,
-            Some(id),
-        );
+        let (result, creation) = crate::container_link::creating(|| {
+            self.create_service(
+                &definition,
+                inline_services,
+                is_constructor_argument,
+                Some(id),
+            )
+        });
+        // `result` holds the service
+        drop(self.services.settle(&creation));
+        drop(self.privates.settle(&creation));
         if is_constructor_argument && let Some(at) = self.loading.iter().rposition(|l| l == id) {
             self.loading.remove(at);
         }
@@ -1231,8 +1279,14 @@ impl ContainerBuilder {
     /// `ServiceLocator`s `resolveServices()` creates to resolve through
     /// later. Without it, resolving those arguments is refused.
     pub fn set_shared(&mut self, shared: std::sync::Weak<std::sync::Mutex<Self>>) {
-        self.this = Some(lazy::container(shared.clone()));
-        self.shared = Some(shared);
+        self.this = None;
+        self.shared = Some(Shared::new(shared));
+    }
+
+    /// What a service holds to call this builder back later, while it is
+    /// shared.
+    fn handle(&self) -> Option<ContainerHandle<std::sync::Mutex<Self>>> {
+        self.shared.as_ref().map(Shared::handle)
     }
 
     /// `resolveServices($value)`.
@@ -1257,7 +1311,7 @@ impl ContainerBuilder {
             return Ok(Value::Array(out));
         }
         if let Some(closure) = ServiceClosureArgument::from_value(value) {
-            let Some(shared) = self.shared.clone() else {
+            let Some(shared) = self.handle() else {
                 return Err(object_creation_error(
                     "Resolving a ServiceClosureArgument (a closure) of a builder that is not shared",
                 ));
@@ -1271,7 +1325,7 @@ impl ContainerBuilder {
             return Ok(lazy::service_closure(shared, reference));
         }
         if let Some(argument) = EnvClosureArgument::from_value(value) {
-            let Some(shared) = self.shared.clone() else {
+            let Some(shared) = self.handle() else {
                 return Err(object_creation_error(
                     "Resolving an EnvClosureArgument (an EnvClosure) of a builder that is not shared",
                 ));
@@ -1284,12 +1338,14 @@ impl ContainerBuilder {
             ));
         }
         if let Some(iterator) = IteratorArgument::from_value(value) {
-            let Some(shared) = self.shared.clone() else {
+            let Some(shared) = self.handle() else {
                 return Err(object_creation_error(
                     "Resolving an IteratorArgument (a RewindableGenerator) of a builder that is not shared",
                 ));
             };
-            self.captured_inline_services.add(inline_services);
+            if !self.services.outlives() {
+                self.captured_inline_services.add(inline_services);
+            }
             return Ok(lazy::rewindable_generator(
                 shared,
                 &iterator.values(),
@@ -1297,7 +1353,7 @@ impl ContainerBuilder {
             ));
         }
         if let Some(locator) = ServiceLocatorArgument::from_value(value) {
-            let Some(shared) = self.shared.clone() else {
+            let Some(shared) = self.handle() else {
                 return Err(object_creation_error(
                     "Resolving a ServiceLocatorArgument (a ServiceLocator) of a builder that is not shared",
                 ));
@@ -2308,7 +2364,7 @@ impl ContainerBuilder {
     /// builder parked. `EnvVarProcessor`'s own prefixes stay with the
     /// builder's `EnvVarResolver`, which ports it.
     fn get_env_from_processors(&mut self, name: &str, env_name: &str) -> Result<Option<Value>> {
-        let Some(shared) = self.shared.as_ref().and_then(std::sync::Weak::upgrade) else {
+        let Some(shared) = self.shared.as_ref().and_then(Shared::container) else {
             return Ok(None);
         };
         if !self.has(crate::container::ENV_VAR_PROCESSORS_LOCATOR) {
@@ -3051,7 +3107,7 @@ impl crate::container_interface::ContainerInterface for std::sync::Mutex<Contain
 /// the lock held, so it must not call the builder back.
 impl crate::container_interface::ContainerProtected for std::sync::Mutex<ContainerBuilder> {
     fn to_value(&self) -> Value {
-        with_builder(self, |builder| builder.this.clone().unwrap_or_default())
+        with_builder(self, |builder| builder.this().unwrap_or_default())
     }
 
     fn has_service(&self, id: &str) -> bool {
@@ -3104,14 +3160,11 @@ impl crate::container_interface::ContainerProtected for std::sync::Mutex<Contain
     }
 
     fn find_service_id(&self, service: &Value) -> Option<String> {
-        let search = |map: &IdMap<Value>| {
-            map.iter()
-                .find(|(_, v)| v.identical(service))
-                .map(|(id, _)| id.to_owned())
-                .filter(|id| !crate::container::is_falsy_id(id))
-        };
         with_builder(self, |builder| {
-            search(&builder.services).or_else(|| search(&builder.privates))
+            builder
+                .services
+                .id_of(service)
+                .or_else(|| builder.privates.id_of(service))
         })
     }
 }
@@ -3169,59 +3222,83 @@ pub fn container_of(
         .map(|b| b as Arc<dyn crate::container_interface::ContainerProtected>)
 }
 
-/// [`container_of`] for a service that keeps its container: a handle that
-/// does not keep the container alive, as the container holds the service.
-/// PHP's cycle collector frees the two together; here the container is
-/// freed when its kernel forgets it, and the services with it.
-pub fn container_handle_of(
-    value: &Value,
-) -> Option<Arc<dyn crate::container_interface::ContainerInterface>> {
-    container_of(value).map(|container| {
-        Arc::new(ContainerHandle(Arc::downgrade(&container)))
-            as Arc<dyn crate::container_interface::ContainerInterface>
-    })
+/// What a service holds of the container it was given: the container
+/// lives as long as a service holding this does, and is freed with the
+/// last of them ([`crate::container_link`]). It is a `ContainerInterface`
+/// itself, or gives the container with [`Self::upgrade`].
+#[derive(Debug, Clone)]
+pub enum ServiceContainer {
+    /// A dumped container.
+    Compiled(ContainerHandle<crate::container::Container>),
+    /// A builder that a kernel shares.
+    Builder(ContainerHandle<std::sync::Mutex<ContainerBuilder>>),
 }
 
-/// The container a service was given ([`container_handle_of`]).
-struct ContainerHandle(std::sync::Weak<dyn crate::container_interface::ContainerProtected>);
+impl ServiceContainer {
+    /// The handle of the container a value is ([`container_of`]).
+    pub fn from_value(value: &Value) -> Option<Self> {
+        if let Some(container) = crate::object::downcast::<crate::container::Container>(value) {
+            return Some(Self::Compiled(container.downgrade()));
+        }
+        lazy::handle_of(value).map(Self::Builder)
+    }
 
-impl ContainerHandle {
-    fn upgrade(&self) -> Result<Arc<dyn crate::container_interface::ContainerProtected>> {
-        self.0
-            .upgrade()
+    /// The container; `None` while it is being freed.
+    pub fn upgrade(&self) -> Option<Arc<dyn crate::container_interface::ContainerProtected>> {
+        match self {
+            Self::Compiled(container) => container
+                .upgrade()
+                .map(|c| c as Arc<dyn crate::container_interface::ContainerProtected>),
+            Self::Builder(container) => container
+                .upgrade()
+                .map(|c| c as Arc<dyn crate::container_interface::ContainerProtected>),
+        }
+    }
+
+    fn container(&self) -> Result<Arc<dyn crate::container_interface::ContainerProtected>> {
+        self.upgrade()
             .ok_or_else(|| Error::logic("The container this service was created by is gone."))
     }
 }
 
-impl crate::container_interface::ContainerInterface for ContainerHandle {
+/// [`container_of`] for a service that keeps its container: a
+/// [`ServiceContainer`].
+pub fn container_handle_of(
+    value: &Value,
+) -> Option<Arc<dyn crate::container_interface::ContainerInterface>> {
+    ServiceContainer::from_value(value)
+        .map(|c| Arc::new(c) as Arc<dyn crate::container_interface::ContainerInterface>)
+}
+
+impl crate::container_interface::ContainerInterface for ServiceContainer {
     fn set(&self, id: &str, service: Option<Value>) -> Result<()> {
-        self.upgrade()?.set(id, service)
+        self.container()?.set(id, service)
     }
 
     fn get(&self, id: &str, invalid_behavior: InvalidBehavior) -> Result<Option<Value>> {
-        self.upgrade()?.get(id, invalid_behavior)
+        self.container()?.get(id, invalid_behavior)
     }
 
     fn has(&self, id: &str) -> bool {
-        self.upgrade().is_ok_and(|container| container.has(id))
+        self.upgrade().is_some_and(|container| container.has(id))
     }
 
     fn initialized(&self, id: &str) -> bool {
         self.upgrade()
-            .is_ok_and(|container| container.initialized(id))
+            .is_some_and(|container| container.initialized(id))
     }
 
     fn get_parameter(&self, name: &str) -> Result<Value> {
-        self.upgrade()?.get_parameter(name)
+        self.container()?.get_parameter(name)
     }
 
     fn has_parameter(&self, name: &str) -> bool {
         self.upgrade()
-            .is_ok_and(|container| container.has_parameter(name))
+            .is_some_and(|container| container.has_parameter(name))
     }
 
     fn set_parameter(&self, name: &str, value: Value) -> Result<()> {
-        self.upgrade()?.set_parameter(name, value)
+        self.container()?.set_parameter(name, value)
     }
 }
 

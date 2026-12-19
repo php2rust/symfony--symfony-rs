@@ -40,6 +40,11 @@ impl<V> OrderedMap<V> {
         self.entries.get(i)?.as_ref().map(|(_, v)| v)
     }
 
+    pub(crate) fn get_mut(&mut self, key: &str) -> Option<&mut V> {
+        let i = *self.index.get(key)?;
+        self.entries.get_mut(i)?.as_mut().map(|(_, v)| v)
+    }
+
     pub(crate) fn contains_key(&self, key: &str) -> bool {
         self.index.contains_key(key)
     }
@@ -77,6 +82,13 @@ impl<V> OrderedMap<V> {
 
     pub(crate) fn iter(&self) -> impl Iterator<Item = (&str, &V)> {
         self.entries.iter().flatten().map(|(k, v)| (k.as_str(), v))
+    }
+
+    pub(crate) fn iter_mut(&mut self) -> impl Iterator<Item = (&str, &mut V)> {
+        self.entries
+            .iter_mut()
+            .flatten()
+            .map(|(k, v)| (k.as_str(), v))
     }
 
     pub(crate) fn keys(&self) -> impl Iterator<Item = &str> {

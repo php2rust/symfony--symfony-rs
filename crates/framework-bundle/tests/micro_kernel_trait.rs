@@ -51,10 +51,10 @@ use symfony_routing::loader::configurator::RoutingConfigurator;
 use symfony_routing::loader::configurator::traits::{AddTrait as _, RouteTrait as _};
 
 /// A directory under the system's temporary one, removed when dropped.
-struct TempDir(String);
+pub(crate) struct TempDir(pub(crate) String);
 
 impl TempDir {
-    fn new(name: &str) -> Self {
+    pub(crate) fn new(name: &str) -> Self {
         let dir = std::env::temp_dir()
             .join(format!("{name}-{}", std::process::id()))
             .to_string_lossy()
@@ -80,7 +80,7 @@ fn globals(server: &[(&str, &str)]) -> Arc<Mutex<Globals>> {
     Arc::new(Mutex::new(globals))
 }
 
-fn kernel<K: MicroKernelSubclass>(
+pub(crate) fn kernel<K: MicroKernelSubclass>(
     environment: &str,
     subclass: K,
     server: &[(&str, &str)],
@@ -136,7 +136,7 @@ impl ConcreteMicroKernel {
 
 /// The classes of the recorded framework-bundle install (its versions
 /// installed), the run-time classes the port has, and `fixtures`.
-fn bootable_classes(fixtures: &[ClassMetadata]) -> ClassRegistry {
+pub(crate) fn bootable_classes(fixtures: &[ClassMetadata]) -> ClassRegistry {
     crate::kernel_recorded::install();
     let mut classes = crate::kernel_recorded::classes();
     symfony_dependency_injection::service_locator::register_classes(&mut classes);

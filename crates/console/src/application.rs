@@ -904,7 +904,7 @@ impl ApplicationHandle {
         };
         // Each command once, with how often it is held from here.
         let mut held: HashMap<*const SharedInner, (&Arc<SharedInner>, usize)> = HashMap::new();
-        let mut hold = |command| {
+        let mut count_holder = |command| {
             let (_, count) = held.entry(Arc::as_ptr(command)).or_insert((command, 0));
             *count += 1;
             *count == 1
@@ -920,7 +920,7 @@ impl ApplicationHandle {
         for command in commands {
             let mut next = Some(command);
             // A lazy command holds its real command.
-            while let Some(command) = next.take_if(|command| hold(*command)) {
+            while let Some(command) = next.take_if(|command| count_holder(*command)) {
                 next = command
                     .lazy
                     .as_ref()

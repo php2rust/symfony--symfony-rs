@@ -42,11 +42,13 @@
 
 use std::collections::{HashMap, HashSet};
 use std::fmt;
-use std::sync::{Arc, Mutex, MutexGuard, PoisonError, Weak};
+use std::mem::take;
+use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
 use php_value::{PhpArray, Value};
 
 use crate::container_interface::{ContainerInterface, ContainerProtected, InvalidBehavior};
+use crate::container_link::{ContainerHandle, Services, Shared, creating};
 use crate::exception::{Error, ErrorKind, Result};
 use crate::object::downcast;
 use crate::ordered_map::{OrderedMap, ThreadStack};
@@ -212,8 +214,8 @@ pub enum Load {
 
 struct State {
     parameter_bag: ParameterBag,
-    services: OrderedMap<Value>,
-    privates: OrderedMap<Value>,
+    services: Services,
+    privates: Services,
     factories: OrderedMap<ServiceFactory>,
     private_factories: OrderedMap<ServiceFactory>,
     aliases: OrderedMap<String>,
@@ -227,7 +229,7 @@ struct State {
 
 /// `Container`.
 pub struct Container {
-    this: Weak<Self>,
+    this: Shared<Self>,
     class: String,
     method_map: OrderedMap<String>,
     methods: HashMap<String, ServiceFactory>,
@@ -301,6 +303,55 @@ fn not_a_service(value: Value) -> Option<Value> {
     }
 }
 
+/// A container whose last owner let it go lives on in the services that
+/// still hold a handle of it ([`crate::container_link`]).
+impl Drop for Container {
+    fn drop(&mut self) {
+        let Some(survival) = self.this.let_go() else {
+            return;
+        };
+        let released = {
+            let mut state = self.state();
+            (state.services.release(), state.privates.release())
+        };
+        // dropped unlocked
+        drop(released);
+        if !survival.is_held() {
+            return;
+        }
+        let state = State {
+            parameter_bag: ParameterBag::default(),
+            services: Services::default(),
+            privates: Services::default(),
+            factories: OrderedMap::new(),
+            private_factories: OrderedMap::new(),
+            aliases: OrderedMap::new(),
+            env_cache: HashMap::new(),
+            compiled: false,
+            reset_map: None,
+            initializer: None,
+            dynamic_values: HashMap::new(),
+        };
+        let state = std::mem::replace(&mut *self.state(), state);
+        let container = Arc::new_cyclic(|this| Self {
+            this: survival.shared(this.clone()),
+            class: take(&mut self.class),
+            method_map: take(&mut self.method_map),
+            methods: take(&mut self.methods),
+            file_map: take(&mut self.file_map),
+            files: take(&mut self.files),
+            synthetic_ids: take(&mut self.synthetic_ids),
+            removed_ids: take(&mut self.removed_ids),
+            dynamic_parameters: take(&mut self.dynamic_parameters),
+            state: Mutex::new(state),
+            loading: take(&mut self.loading),
+            resolving: take(&mut self.resolving),
+            default_env_processor: take(&mut self.default_env_processor),
+        });
+        survival.keep(container);
+    }
+}
+
 /// PHP's falsy strings: `''` and `'0'`.
 pub(crate) fn is_falsy_id(id: &str) -> bool {
     id.is_empty() || id == "0"
@@ -316,7 +367,7 @@ impl Container {
     pub fn from_class(parameter_bag: Option<ParameterBag>, class: ContainerClass) -> Arc<Self> {
         let parameter_bag = parameter_bag.unwrap_or_default();
         Arc::new_cyclic(|this| Self {
-            this: this.clone(),
+            this: Shared::new(this.clone()),
             class: class.class.unwrap_or_else(|| CONTAINER_CLASS.to_owned()),
             method_map: class.method_map.into_iter().collect(),
             methods: class.methods.into_iter().collect(),
@@ -327,8 +378,8 @@ impl Container {
             dynamic_parameters: class.dynamic_parameters.into_iter().collect(),
             state: Mutex::new(State {
                 parameter_bag,
-                services: OrderedMap::new(),
-                privates: OrderedMap::new(),
+                services: Services::default(),
+                privates: Services::default(),
                 factories: OrderedMap::new(),
                 private_factories: OrderedMap::new(),
                 aliases: class.aliases.into_iter().collect(),
@@ -356,13 +407,13 @@ impl Container {
     /// The container as an object value (`$this`).
     pub fn to_value(&self) -> Value {
         self.this
-            .upgrade()
+            .container()
             .map_or(Value::Null, |this| Value::Object(this))
     }
 
     /// The container as a shared handle, while it is alive.
     pub(crate) fn arc(&self) -> Option<Arc<Self>> {
-        self.this.upgrade()
+        self.this.container()
     }
 
     /// Whether `value` is this container (`$value === $this`).
@@ -426,11 +477,12 @@ impl Container {
         self.dynamic_parameters.contains_key(name) || self.state().parameter_bag.has(name)
     }
 
-    /// A weak handle on this container, for the closures and generators
-    /// a compiled container gives its services (`use ($container)`),
-    /// which must not keep it alive.
-    pub fn downgrade(&self) -> Weak<Self> {
-        self.this.clone()
+    /// What the closures and generators that a compiled container gives its
+    /// services hold of it (`use ($container)`): the container lives as
+    /// long as one of them does, and is freed with them
+    /// ([`crate::container_link`]).
+    pub fn downgrade(&self) -> ContainerHandle<Self> {
+        self.this.handle()
     }
 
     /// `setParameter($name, $value)`.
@@ -502,7 +554,7 @@ impl Container {
         let (id, factory) = {
             let state = self.state();
             if let Some(service) = state.services.get(id) {
-                return Ok(Some(service.clone()));
+                return Ok(Some(service));
             }
             let id = state
                 .aliases
@@ -510,7 +562,7 @@ impl Container {
                 .cloned()
                 .unwrap_or_else(|| id.to_owned());
             if let Some(service) = state.services.get(&id) {
-                return Ok(Some(service.clone()));
+                return Ok(Some(service));
             }
             if id == SERVICE_CONTAINER {
                 return Ok(not_a_service(self.to_value()));
@@ -545,8 +597,11 @@ impl Container {
         let result = match (self.file_map.get(id), self.method_map.get(id)) {
             _ if !(self.file_map.contains_key(id) || self.method_map.contains_key(id)) => None,
             _ if invalid_behavior == InvalidBehavior::IgnoreUninitialized => Some(Ok(None)),
-            (Some(file), _) => Some(self.load(file).map(not_a_service)),
-            (None, Some(method)) => Some(self.call_factory_method(method).map(not_a_service)),
+            (Some(file), _) => Some(self.create(|| self.load(file)).map(not_a_service)),
+            (None, Some(method)) => Some(
+                self.create(|| self.call_factory_method(method))
+                    .map(not_a_service),
+            ),
             (None, None) => None,
         };
 
@@ -607,6 +662,20 @@ impl Container {
         Ok(None)
     }
 
+    /// Runs the factory of a service, and notes what the services it
+    /// stored hold.
+    fn create(&self, factory: impl FnOnce() -> Result<Value>) -> Result<Value> {
+        let (service, creation) = creating(factory);
+        let released = {
+            let mut state = self.state();
+            let services = state.services.settle(&creation);
+            (services, state.privates.settle(&creation))
+        };
+        // dropped unlocked
+        drop(released);
+        service
+    }
+
     fn call_factory_method(&self, method: &str) -> Result<Value> {
         match self.methods.get(method) {
             Some(factory) => factory(self),
@@ -628,16 +697,9 @@ impl Container {
     /// uninitialized lazy objects, ignoring their errors, then forgets
     /// every service.
     pub fn reset(&self) {
-        let services: Vec<Value> = {
+        let services = {
             let state = self.state();
-            let mut seen: HashSet<&str> = HashSet::new();
-            let mut values = Vec::new();
-            for (id, service) in state.services.iter().chain(state.privates.iter()) {
-                if seen.insert(id) {
-                    values.push(service.clone());
-                }
-            }
-            values
+            state.services.union(&state.privates)
         };
 
         for service in &services {
@@ -649,15 +711,18 @@ impl Container {
 
         let mut state = self.state();
         state.env_cache.clear();
-        state.services.clear();
+        let shared = state.services.clear();
         state.factories.clear();
         state.private_factories.clear();
-        state.privates.clear();
+        let private = state.privates.clear();
         // Non-shared tracked instances are not reset here because
         // Container::reset() tears down the entire container.
         // ServicesResetter::reset() handles calling reset methods on
         // tracked instances during the request lifecycle.
         state.reset_map = None;
+        drop(state);
+        // dropped unlocked: their destructors may call the container
+        drop((services, shared, private));
     }
 
     /// `resetEnvCache()`.
@@ -766,7 +831,7 @@ impl Container {
     /// `container` is the container, and `args` (a factory expression's
     /// `new ServiceLocator($arguments)`) gives the arguments by index.
     pub fn evaluate_expression(&self, expression: &str, args: Option<Vec<Value>>) -> Result<Value> {
-        let this = self.this.clone();
+        let this = self.this.weak();
         let get_env: crate::expression_language_provider::GetEnv =
             Arc::new(move |_: &PhpArray, name: &Value| {
                 let name = name
@@ -894,7 +959,7 @@ impl Container {
             match default {
                 Some(make) => make(self),
                 // `new EnvVarProcessor($this)`.
-                None => match self.this.upgrade() {
+                None => match self.this.container() {
                     Some(this) => {
                         Arc::new(crate::env_var_processor::EnvVarProcessor::new(this, None))
                     }
@@ -949,16 +1014,18 @@ impl Container {
             if let Some(service) = self.registry_get(registry, id) {
                 return Ok(service);
             }
-            let service = create(self)?;
-            if !matches!(service, Value::Null) {
-                let mut state = self.state();
-                let map = match registry {
-                    Registry::Services => &mut state.services,
-                    Registry::Privates => &mut state.privates,
-                };
-                map.insert(id, service.clone());
-            }
-            return Ok(service);
+            return self.create(|| {
+                let service = create(self)?;
+                if !matches!(service, Value::Null) {
+                    let mut state = self.state();
+                    let map = match registry {
+                        Registry::Services => &mut state.services,
+                        Registry::Privates => &mut state.privates,
+                    };
+                    map.store(id, service.clone());
+                }
+                Ok(service)
+            });
         }
         if *load == Load::Method {
             return self.call_factory_method(method);
@@ -983,7 +1050,7 @@ impl Container {
             Registry::Services => &state.services,
             Registry::Privates => &state.privates,
         };
-        map.get(id).filter(|v| !matches!(v, Value::Null)).cloned()
+        map.get(id).filter(|v| !matches!(v, Value::Null))
     }
 
     /// `trackForReset($instance, $resetMethods)`, for generated code.
@@ -1004,23 +1071,23 @@ impl Container {
 
     /// `$this->services[$id] ?? null`, for generated code.
     pub fn shared_service(&self, id: &str) -> Option<Value> {
-        self.state().services.get(id).cloned()
+        self.state().services.get(id)
     }
 
     /// `$this->services[$id] = $service`, for generated code.
     pub fn store_service(&self, id: &str, service: Value) -> Value {
-        self.state().services.insert(id, service.clone());
+        self.state().services.store(id, service.clone());
         service
     }
 
     /// `$this->privates[$id] ?? null`, for generated code.
     pub fn private_service(&self, id: &str) -> Option<Value> {
-        self.state().privates.get(id).cloned()
+        self.state().privates.get(id)
     }
 
     /// `$this->privates[$id] = $service`, for generated code.
     pub fn store_private(&self, id: &str, service: Value) -> Value {
-        self.state().privates.insert(id, service.clone());
+        self.state().privates.store(id, service.clone());
         service
     }
 
@@ -1060,13 +1127,10 @@ impl Container {
     /// true) ?: array_search($service, $this->privates, true) ?: null`.
     pub(crate) fn find_service_id(&self, service: &Value) -> Option<String> {
         let state = self.state();
-        let search = |map: &OrderedMap<Value>| {
-            map.iter()
-                .find(|(_, v)| v.identical(service))
-                .map(|(id, _)| id.to_owned())
-                .filter(|id| !is_falsy_id(id))
-        };
-        search(&state.services).or_else(|| search(&state.privates))
+        state
+            .services
+            .id_of(service)
+            .or_else(|| state.privates.id_of(service))
     }
 }
 

@@ -1,0 +1,1984 @@
+{
+    "php": "8.4.27",
+    "cases": {
+        "drop": {
+            "fresh": {
+                "router.generate": {
+                    "alive_held": [
+                        true,
+                        true
+                    ],
+                    "after": {
+                        "value": "/show/a%20b"
+                    },
+                    "again": {
+                        "value": "/show/a%20b"
+                    },
+                    "alive_dropped": [
+                        false,
+                        false
+                    ]
+                },
+                "router.match": {
+                    "alive_held": [
+                        true,
+                        true
+                    ],
+                    "after": {
+                        "value": {
+                            "_route": "show",
+                            "_controller": [
+                                "HeldController",
+                                "show"
+                            ],
+                            "slug": "x"
+                        }
+                    },
+                    "again": {
+                        "value": {
+                            "_route": "show",
+                            "_controller": [
+                                "HeldController",
+                                "show"
+                            ],
+                            "slug": "x"
+                        }
+                    },
+                    "alive_dropped": [
+                        false,
+                        false
+                    ]
+                },
+                "controller_resolver": {
+                    "alive_held": [
+                        true,
+                        true
+                    ],
+                    "after": {
+                        "value": "HeldController"
+                    },
+                    "again": {
+                        "value": "HeldController"
+                    },
+                    "alive_dropped": [
+                        false,
+                        false
+                    ]
+                },
+                "parameter_bag.plain": {
+                    "alive_held": [
+                        true,
+                        true
+                    ],
+                    "after": {
+                        "value": "plain"
+                    },
+                    "again": {
+                        "value": "plain"
+                    },
+                    "alive_dropped": [
+                        false,
+                        false
+                    ]
+                },
+                "parameter_bag.env": {
+                    "alive_held": [
+                        true,
+                        true
+                    ],
+                    "after": {
+                        "value": "from env"
+                    },
+                    "again": {
+                        "value": "from env"
+                    },
+                    "alive_dropped": [
+                        false,
+                        false
+                    ]
+                },
+                "env_var_processor.string": {
+                    "alive_held": [
+                        true,
+                        true
+                    ],
+                    "after": {
+                        "value": "from env"
+                    },
+                    "again": {
+                        "value": "from env"
+                    },
+                    "alive_dropped": [
+                        false,
+                        false
+                    ]
+                },
+                "env_var_processor.env": {
+                    "alive_held": [
+                        true,
+                        true
+                    ],
+                    "after": {
+                        "value": "plain"
+                    },
+                    "again": {
+                        "value": "plain"
+                    },
+                    "alive_dropped": [
+                        false,
+                        false
+                    ]
+                },
+                "locator.counter": {
+                    "alive_held": [
+                        true,
+                        true
+                    ],
+                    "after": {
+                        "value": 1
+                    },
+                    "again": {
+                        "value": 2
+                    },
+                    "alive_dropped": [
+                        false,
+                        false
+                    ]
+                },
+                "locator.kernel": {
+                    "alive_held": [
+                        true,
+                        true
+                    ],
+                    "after": {
+                        "value": "HeldKernel"
+                    },
+                    "again": {
+                        "value": "HeldKernel"
+                    },
+                    "alive_dropped": [
+                        false,
+                        false
+                    ]
+                },
+                "file_locator": {
+                    "alive_held": [
+                        true,
+                        true
+                    ],
+                    "after": {
+                        "value": "errors.php"
+                    },
+                    "again": {
+                        "value": "errors.php"
+                    },
+                    "alive_dropped": [
+                        false,
+                        false
+                    ]
+                }
+            },
+            "used": {
+                "router.generate": {
+                    "before": {
+                        "value": "/show/a%20b"
+                    },
+                    "alive_held": [
+                        true,
+                        true
+                    ],
+                    "after": {
+                        "value": "/show/a%20b"
+                    },
+                    "again": {
+                        "value": "/show/a%20b"
+                    },
+                    "alive_dropped": [
+                        false,
+                        false
+                    ]
+                },
+                "router.match": {
+                    "before": {
+                        "value": {
+                            "_route": "show",
+                            "_controller": [
+                                "HeldController",
+                                "show"
+                            ],
+                            "slug": "x"
+                        }
+                    },
+                    "alive_held": [
+                        true,
+                        true
+                    ],
+                    "after": {
+                        "value": {
+                            "_route": "show",
+                            "_controller": [
+                                "HeldController",
+                                "show"
+                            ],
+                            "slug": "x"
+                        }
+                    },
+                    "again": {
+                        "value": {
+                            "_route": "show",
+                            "_controller": [
+                                "HeldController",
+                                "show"
+                            ],
+                            "slug": "x"
+                        }
+                    },
+                    "alive_dropped": [
+                        false,
+                        false
+                    ]
+                },
+                "controller_resolver": {
+                    "before": {
+                        "value": "HeldController"
+                    },
+                    "alive_held": [
+                        true,
+                        true
+                    ],
+                    "after": {
+                        "value": "HeldController"
+                    },
+                    "again": {
+                        "value": "HeldController"
+                    },
+                    "alive_dropped": [
+                        false,
+                        false
+                    ]
+                },
+                "parameter_bag.plain": {
+                    "before": {
+                        "value": "plain"
+                    },
+                    "alive_held": [
+                        true,
+                        true
+                    ],
+                    "after": {
+                        "value": "plain"
+                    },
+                    "again": {
+                        "value": "plain"
+                    },
+                    "alive_dropped": [
+                        false,
+                        false
+                    ]
+                },
+                "parameter_bag.env": {
+                    "before": {
+                        "value": "from env"
+                    },
+                    "alive_held": [
+                        true,
+                        true
+                    ],
+                    "after": {
+                        "value": "from env"
+                    },
+                    "again": {
+                        "value": "from env"
+                    },
+                    "alive_dropped": [
+                        false,
+                        false
+                    ]
+                },
+                "env_var_processor.string": {
+                    "before": {
+                        "value": "from env"
+                    },
+                    "alive_held": [
+                        true,
+                        true
+                    ],
+                    "after": {
+                        "value": "from env"
+                    },
+                    "again": {
+                        "value": "from env"
+                    },
+                    "alive_dropped": [
+                        false,
+                        false
+                    ]
+                },
+                "env_var_processor.env": {
+                    "before": {
+                        "value": "plain"
+                    },
+                    "alive_held": [
+                        true,
+                        true
+                    ],
+                    "after": {
+                        "value": "plain"
+                    },
+                    "again": {
+                        "value": "plain"
+                    },
+                    "alive_dropped": [
+                        false,
+                        false
+                    ]
+                },
+                "locator.counter": {
+                    "before": {
+                        "value": 1
+                    },
+                    "alive_held": [
+                        true,
+                        true
+                    ],
+                    "after": {
+                        "value": 2
+                    },
+                    "again": {
+                        "value": 3
+                    },
+                    "alive_dropped": [
+                        false,
+                        false
+                    ]
+                },
+                "locator.kernel": {
+                    "before": {
+                        "value": "HeldKernel"
+                    },
+                    "alive_held": [
+                        true,
+                        true
+                    ],
+                    "after": {
+                        "value": "HeldKernel"
+                    },
+                    "again": {
+                        "value": "HeldKernel"
+                    },
+                    "alive_dropped": [
+                        false,
+                        false
+                    ]
+                },
+                "file_locator": {
+                    "before": {
+                        "value": "errors.php"
+                    },
+                    "alive_held": [
+                        true,
+                        true
+                    ],
+                    "after": {
+                        "value": "errors.php"
+                    },
+                    "again": {
+                        "value": "errors.php"
+                    },
+                    "alive_dropped": [
+                        false,
+                        false
+                    ]
+                }
+            }
+        },
+        "shutdown": {
+            "fresh": {
+                "router.generate": {
+                    "alive_held": [
+                        true,
+                        true
+                    ],
+                    "after": {
+                        "value": "/show/a%20b"
+                    },
+                    "again": {
+                        "value": "/show/a%20b"
+                    },
+                    "alive_dropped": [
+                        false,
+                        false
+                    ]
+                },
+                "router.match": {
+                    "alive_held": [
+                        true,
+                        true
+                    ],
+                    "after": {
+                        "value": {
+                            "_route": "show",
+                            "_controller": [
+                                "HeldController",
+                                "show"
+                            ],
+                            "slug": "x"
+                        }
+                    },
+                    "again": {
+                        "value": {
+                            "_route": "show",
+                            "_controller": [
+                                "HeldController",
+                                "show"
+                            ],
+                            "slug": "x"
+                        }
+                    },
+                    "alive_dropped": [
+                        false,
+                        false
+                    ]
+                },
+                "controller_resolver": {
+                    "alive_held": [
+                        true,
+                        true
+                    ],
+                    "after": {
+                        "value": "HeldController"
+                    },
+                    "again": {
+                        "value": "HeldController"
+                    },
+                    "alive_dropped": [
+                        false,
+                        false
+                    ]
+                },
+                "parameter_bag.plain": {
+                    "alive_held": [
+                        true,
+                        true
+                    ],
+                    "after": {
+                        "value": "plain"
+                    },
+                    "again": {
+                        "value": "plain"
+                    },
+                    "alive_dropped": [
+                        false,
+                        false
+                    ]
+                },
+                "parameter_bag.env": {
+                    "alive_held": [
+                        true,
+                        true
+                    ],
+                    "after": {
+                        "value": "from env"
+                    },
+                    "again": {
+                        "value": "from env"
+                    },
+                    "alive_dropped": [
+                        false,
+                        false
+                    ]
+                },
+                "env_var_processor.string": {
+                    "alive_held": [
+                        true,
+                        true
+                    ],
+                    "after": {
+                        "value": "from env"
+                    },
+                    "again": {
+                        "value": "from env"
+                    },
+                    "alive_dropped": [
+                        false,
+                        false
+                    ]
+                },
+                "env_var_processor.env": {
+                    "alive_held": [
+                        true,
+                        true
+                    ],
+                    "after": {
+                        "value": "plain"
+                    },
+                    "again": {
+                        "value": "plain"
+                    },
+                    "alive_dropped": [
+                        false,
+                        false
+                    ]
+                },
+                "locator.counter": {
+                    "alive_held": [
+                        true,
+                        true
+                    ],
+                    "after": {
+                        "value": 1
+                    },
+                    "again": {
+                        "value": 2
+                    },
+                    "alive_dropped": [
+                        false,
+                        false
+                    ]
+                },
+                "locator.kernel": {
+                    "alive_held": [
+                        true,
+                        true
+                    ],
+                    "after": {
+                        "value": "HeldKernel"
+                    },
+                    "again": {
+                        "value": "HeldKernel"
+                    },
+                    "alive_dropped": [
+                        false,
+                        false
+                    ]
+                },
+                "file_locator": {
+                    "alive_held": [
+                        true,
+                        true
+                    ],
+                    "after": {
+                        "value": "errors.php"
+                    },
+                    "again": {
+                        "value": "errors.php"
+                    },
+                    "alive_dropped": [
+                        false,
+                        false
+                    ]
+                }
+            },
+            "used": {
+                "router.generate": {
+                    "before": {
+                        "value": "/show/a%20b"
+                    },
+                    "alive_held": [
+                        true,
+                        true
+                    ],
+                    "after": {
+                        "value": "/show/a%20b"
+                    },
+                    "again": {
+                        "value": "/show/a%20b"
+                    },
+                    "alive_dropped": [
+                        false,
+                        false
+                    ]
+                },
+                "router.match": {
+                    "before": {
+                        "value": {
+                            "_route": "show",
+                            "_controller": [
+                                "HeldController",
+                                "show"
+                            ],
+                            "slug": "x"
+                        }
+                    },
+                    "alive_held": [
+                        true,
+                        true
+                    ],
+                    "after": {
+                        "value": {
+                            "_route": "show",
+                            "_controller": [
+                                "HeldController",
+                                "show"
+                            ],
+                            "slug": "x"
+                        }
+                    },
+                    "again": {
+                        "value": {
+                            "_route": "show",
+                            "_controller": [
+                                "HeldController",
+                                "show"
+                            ],
+                            "slug": "x"
+                        }
+                    },
+                    "alive_dropped": [
+                        false,
+                        false
+                    ]
+                },
+                "controller_resolver": {
+                    "before": {
+                        "value": "HeldController"
+                    },
+                    "alive_held": [
+                        true,
+                        true
+                    ],
+                    "after": {
+                        "value": "HeldController"
+                    },
+                    "again": {
+                        "value": "HeldController"
+                    },
+                    "alive_dropped": [
+                        false,
+                        false
+                    ]
+                },
+                "parameter_bag.plain": {
+                    "before": {
+                        "value": "plain"
+                    },
+                    "alive_held": [
+                        true,
+                        true
+                    ],
+                    "after": {
+                        "value": "plain"
+                    },
+                    "again": {
+                        "value": "plain"
+                    },
+                    "alive_dropped": [
+                        false,
+                        false
+                    ]
+                },
+                "parameter_bag.env": {
+                    "before": {
+                        "value": "from env"
+                    },
+                    "alive_held": [
+                        true,
+                        true
+                    ],
+                    "after": {
+                        "value": "from env"
+                    },
+                    "again": {
+                        "value": "from env"
+                    },
+                    "alive_dropped": [
+                        false,
+                        false
+                    ]
+                },
+                "env_var_processor.string": {
+                    "before": {
+                        "value": "from env"
+                    },
+                    "alive_held": [
+                        true,
+                        true
+                    ],
+                    "after": {
+                        "value": "from env"
+                    },
+                    "again": {
+                        "value": "from env"
+                    },
+                    "alive_dropped": [
+                        false,
+                        false
+                    ]
+                },
+                "env_var_processor.env": {
+                    "before": {
+                        "value": "plain"
+                    },
+                    "alive_held": [
+                        true,
+                        true
+                    ],
+                    "after": {
+                        "value": "plain"
+                    },
+                    "again": {
+                        "value": "plain"
+                    },
+                    "alive_dropped": [
+                        false,
+                        false
+                    ]
+                },
+                "locator.counter": {
+                    "before": {
+                        "value": 1
+                    },
+                    "alive_held": [
+                        true,
+                        true
+                    ],
+                    "after": {
+                        "value": 2
+                    },
+                    "again": {
+                        "value": 3
+                    },
+                    "alive_dropped": [
+                        false,
+                        false
+                    ]
+                },
+                "locator.kernel": {
+                    "before": {
+                        "value": "HeldKernel"
+                    },
+                    "alive_held": [
+                        true,
+                        true
+                    ],
+                    "after": {
+                        "value": "HeldKernel"
+                    },
+                    "again": {
+                        "value": "HeldKernel"
+                    },
+                    "alive_dropped": [
+                        false,
+                        false
+                    ]
+                },
+                "file_locator": {
+                    "before": {
+                        "value": "errors.php"
+                    },
+                    "alive_held": [
+                        true,
+                        true
+                    ],
+                    "after": {
+                        "value": "errors.php"
+                    },
+                    "again": {
+                        "value": "errors.php"
+                    },
+                    "alive_dropped": [
+                        false,
+                        false
+                    ]
+                }
+            }
+        },
+        "shutdown_drop": {
+            "fresh": {
+                "router.generate": {
+                    "alive_held": [
+                        true,
+                        true
+                    ],
+                    "after": {
+                        "value": "/show/a%20b"
+                    },
+                    "again": {
+                        "value": "/show/a%20b"
+                    },
+                    "alive_dropped": [
+                        false,
+                        false
+                    ]
+                },
+                "router.match": {
+                    "alive_held": [
+                        true,
+                        true
+                    ],
+                    "after": {
+                        "value": {
+                            "_route": "show",
+                            "_controller": [
+                                "HeldController",
+                                "show"
+                            ],
+                            "slug": "x"
+                        }
+                    },
+                    "again": {
+                        "value": {
+                            "_route": "show",
+                            "_controller": [
+                                "HeldController",
+                                "show"
+                            ],
+                            "slug": "x"
+                        }
+                    },
+                    "alive_dropped": [
+                        false,
+                        false
+                    ]
+                },
+                "controller_resolver": {
+                    "alive_held": [
+                        true,
+                        true
+                    ],
+                    "after": {
+                        "value": "HeldController"
+                    },
+                    "again": {
+                        "value": "HeldController"
+                    },
+                    "alive_dropped": [
+                        false,
+                        false
+                    ]
+                },
+                "parameter_bag.plain": {
+                    "alive_held": [
+                        true,
+                        true
+                    ],
+                    "after": {
+                        "value": "plain"
+                    },
+                    "again": {
+                        "value": "plain"
+                    },
+                    "alive_dropped": [
+                        false,
+                        false
+                    ]
+                },
+                "parameter_bag.env": {
+                    "alive_held": [
+                        true,
+                        true
+                    ],
+                    "after": {
+                        "value": "from env"
+                    },
+                    "again": {
+                        "value": "from env"
+                    },
+                    "alive_dropped": [
+                        false,
+                        false
+                    ]
+                },
+                "env_var_processor.string": {
+                    "alive_held": [
+                        true,
+                        true
+                    ],
+                    "after": {
+                        "value": "from env"
+                    },
+                    "again": {
+                        "value": "from env"
+                    },
+                    "alive_dropped": [
+                        false,
+                        false
+                    ]
+                },
+                "env_var_processor.env": {
+                    "alive_held": [
+                        true,
+                        true
+                    ],
+                    "after": {
+                        "value": "plain"
+                    },
+                    "again": {
+                        "value": "plain"
+                    },
+                    "alive_dropped": [
+                        false,
+                        false
+                    ]
+                },
+                "locator.counter": {
+                    "alive_held": [
+                        true,
+                        true
+                    ],
+                    "after": {
+                        "value": 1
+                    },
+                    "again": {
+                        "value": 2
+                    },
+                    "alive_dropped": [
+                        false,
+                        false
+                    ]
+                },
+                "locator.kernel": {
+                    "alive_held": [
+                        true,
+                        true
+                    ],
+                    "after": {
+                        "value": "HeldKernel"
+                    },
+                    "again": {
+                        "value": "HeldKernel"
+                    },
+                    "alive_dropped": [
+                        false,
+                        false
+                    ]
+                },
+                "file_locator": {
+                    "alive_held": [
+                        true,
+                        false
+                    ],
+                    "after": {
+                        "value": "errors.php"
+                    },
+                    "again": {
+                        "value": "errors.php"
+                    },
+                    "alive_dropped": [
+                        false,
+                        false
+                    ]
+                }
+            },
+            "used": {
+                "router.generate": {
+                    "before": {
+                        "value": "/show/a%20b"
+                    },
+                    "alive_held": [
+                        true,
+                        true
+                    ],
+                    "after": {
+                        "value": "/show/a%20b"
+                    },
+                    "again": {
+                        "value": "/show/a%20b"
+                    },
+                    "alive_dropped": [
+                        false,
+                        false
+                    ]
+                },
+                "router.match": {
+                    "before": {
+                        "value": {
+                            "_route": "show",
+                            "_controller": [
+                                "HeldController",
+                                "show"
+                            ],
+                            "slug": "x"
+                        }
+                    },
+                    "alive_held": [
+                        true,
+                        true
+                    ],
+                    "after": {
+                        "value": {
+                            "_route": "show",
+                            "_controller": [
+                                "HeldController",
+                                "show"
+                            ],
+                            "slug": "x"
+                        }
+                    },
+                    "again": {
+                        "value": {
+                            "_route": "show",
+                            "_controller": [
+                                "HeldController",
+                                "show"
+                            ],
+                            "slug": "x"
+                        }
+                    },
+                    "alive_dropped": [
+                        false,
+                        false
+                    ]
+                },
+                "controller_resolver": {
+                    "before": {
+                        "value": "HeldController"
+                    },
+                    "alive_held": [
+                        true,
+                        true
+                    ],
+                    "after": {
+                        "value": "HeldController"
+                    },
+                    "again": {
+                        "value": "HeldController"
+                    },
+                    "alive_dropped": [
+                        false,
+                        false
+                    ]
+                },
+                "parameter_bag.plain": {
+                    "before": {
+                        "value": "plain"
+                    },
+                    "alive_held": [
+                        true,
+                        true
+                    ],
+                    "after": {
+                        "value": "plain"
+                    },
+                    "again": {
+                        "value": "plain"
+                    },
+                    "alive_dropped": [
+                        false,
+                        false
+                    ]
+                },
+                "parameter_bag.env": {
+                    "before": {
+                        "value": "from env"
+                    },
+                    "alive_held": [
+                        true,
+                        true
+                    ],
+                    "after": {
+                        "value": "from env"
+                    },
+                    "again": {
+                        "value": "from env"
+                    },
+                    "alive_dropped": [
+                        false,
+                        false
+                    ]
+                },
+                "env_var_processor.string": {
+                    "before": {
+                        "value": "from env"
+                    },
+                    "alive_held": [
+                        true,
+                        true
+                    ],
+                    "after": {
+                        "value": "from env"
+                    },
+                    "again": {
+                        "value": "from env"
+                    },
+                    "alive_dropped": [
+                        false,
+                        false
+                    ]
+                },
+                "env_var_processor.env": {
+                    "before": {
+                        "value": "plain"
+                    },
+                    "alive_held": [
+                        true,
+                        true
+                    ],
+                    "after": {
+                        "value": "plain"
+                    },
+                    "again": {
+                        "value": "plain"
+                    },
+                    "alive_dropped": [
+                        false,
+                        false
+                    ]
+                },
+                "locator.counter": {
+                    "before": {
+                        "value": 1
+                    },
+                    "alive_held": [
+                        true,
+                        true
+                    ],
+                    "after": {
+                        "value": 2
+                    },
+                    "again": {
+                        "value": 3
+                    },
+                    "alive_dropped": [
+                        false,
+                        false
+                    ]
+                },
+                "locator.kernel": {
+                    "before": {
+                        "value": "HeldKernel"
+                    },
+                    "alive_held": [
+                        true,
+                        true
+                    ],
+                    "after": {
+                        "value": "HeldKernel"
+                    },
+                    "again": {
+                        "value": "HeldKernel"
+                    },
+                    "alive_dropped": [
+                        false,
+                        false
+                    ]
+                },
+                "file_locator": {
+                    "before": {
+                        "value": "errors.php"
+                    },
+                    "alive_held": [
+                        true,
+                        false
+                    ],
+                    "after": {
+                        "value": "errors.php"
+                    },
+                    "again": {
+                        "value": "errors.php"
+                    },
+                    "alive_dropped": [
+                        false,
+                        false
+                    ]
+                }
+            }
+        },
+        "reset": {
+            "fresh": {
+                "router.generate": {
+                    "alive_held": [
+                        true,
+                        true
+                    ],
+                    "after": {
+                        "value": "/show/a%20b"
+                    },
+                    "again": {
+                        "value": "/show/a%20b"
+                    },
+                    "alive_dropped": [
+                        false,
+                        false
+                    ]
+                },
+                "router.match": {
+                    "alive_held": [
+                        true,
+                        true
+                    ],
+                    "after": {
+                        "value": {
+                            "_route": "show",
+                            "_controller": [
+                                "HeldController",
+                                "show"
+                            ],
+                            "slug": "x"
+                        }
+                    },
+                    "again": {
+                        "value": {
+                            "_route": "show",
+                            "_controller": [
+                                "HeldController",
+                                "show"
+                            ],
+                            "slug": "x"
+                        }
+                    },
+                    "alive_dropped": [
+                        false,
+                        false
+                    ]
+                },
+                "controller_resolver": {
+                    "alive_held": [
+                        true,
+                        true
+                    ],
+                    "after": {
+                        "value": "HeldController"
+                    },
+                    "again": {
+                        "value": "HeldController"
+                    },
+                    "alive_dropped": [
+                        false,
+                        false
+                    ]
+                },
+                "parameter_bag.plain": {
+                    "alive_held": [
+                        true,
+                        true
+                    ],
+                    "after": {
+                        "value": "plain"
+                    },
+                    "again": {
+                        "value": "plain"
+                    },
+                    "alive_dropped": [
+                        false,
+                        false
+                    ]
+                },
+                "parameter_bag.env": {
+                    "alive_held": [
+                        true,
+                        true
+                    ],
+                    "after": {
+                        "value": "from env"
+                    },
+                    "again": {
+                        "value": "from env"
+                    },
+                    "alive_dropped": [
+                        false,
+                        false
+                    ]
+                },
+                "env_var_processor.string": {
+                    "alive_held": [
+                        true,
+                        true
+                    ],
+                    "after": {
+                        "value": "from env"
+                    },
+                    "again": {
+                        "value": "from env"
+                    },
+                    "alive_dropped": [
+                        false,
+                        false
+                    ]
+                },
+                "env_var_processor.env": {
+                    "alive_held": [
+                        true,
+                        true
+                    ],
+                    "after": {
+                        "value": "plain"
+                    },
+                    "again": {
+                        "value": "plain"
+                    },
+                    "alive_dropped": [
+                        false,
+                        false
+                    ]
+                },
+                "locator.counter": {
+                    "alive_held": [
+                        true,
+                        true
+                    ],
+                    "after": {
+                        "value": 1
+                    },
+                    "again": {
+                        "value": 2
+                    },
+                    "alive_dropped": [
+                        false,
+                        false
+                    ]
+                },
+                "locator.kernel": {
+                    "alive_held": [
+                        true,
+                        true
+                    ],
+                    "after": {
+                        "exception": [
+                            "Error",
+                            "Failed opening required '/tmp/framework-bundle-held/project/var/cache/test/ContainerJvN8aAx/getKernelService.php' (include_path='.:/usr/local/lib/php')"
+                        ]
+                    },
+                    "again": {
+                        "exception": [
+                            "Error",
+                            "Failed opening required '/tmp/framework-bundle-held/project/var/cache/test/ContainerJvN8aAx/getKernelService.php' (include_path='.:/usr/local/lib/php')"
+                        ]
+                    },
+                    "alive_dropped": [
+                        false,
+                        false
+                    ]
+                },
+                "file_locator": {
+                    "alive_held": [
+                        true,
+                        true
+                    ],
+                    "after": {
+                        "value": "errors.php"
+                    },
+                    "again": {
+                        "value": "errors.php"
+                    },
+                    "alive_dropped": [
+                        false,
+                        false
+                    ]
+                }
+            },
+            "used": {
+                "router.generate": {
+                    "before": {
+                        "value": "/show/a%20b"
+                    },
+                    "alive_held": [
+                        true,
+                        true
+                    ],
+                    "after": {
+                        "value": "/show/a%20b"
+                    },
+                    "again": {
+                        "value": "/show/a%20b"
+                    },
+                    "alive_dropped": [
+                        false,
+                        false
+                    ]
+                },
+                "router.match": {
+                    "before": {
+                        "value": {
+                            "_route": "show",
+                            "_controller": [
+                                "HeldController",
+                                "show"
+                            ],
+                            "slug": "x"
+                        }
+                    },
+                    "alive_held": [
+                        true,
+                        true
+                    ],
+                    "after": {
+                        "value": {
+                            "_route": "show",
+                            "_controller": [
+                                "HeldController",
+                                "show"
+                            ],
+                            "slug": "x"
+                        }
+                    },
+                    "again": {
+                        "value": {
+                            "_route": "show",
+                            "_controller": [
+                                "HeldController",
+                                "show"
+                            ],
+                            "slug": "x"
+                        }
+                    },
+                    "alive_dropped": [
+                        false,
+                        false
+                    ]
+                },
+                "controller_resolver": {
+                    "before": {
+                        "value": "HeldController"
+                    },
+                    "alive_held": [
+                        true,
+                        true
+                    ],
+                    "after": {
+                        "value": "HeldController"
+                    },
+                    "again": {
+                        "value": "HeldController"
+                    },
+                    "alive_dropped": [
+                        false,
+                        false
+                    ]
+                },
+                "parameter_bag.plain": {
+                    "before": {
+                        "value": "plain"
+                    },
+                    "alive_held": [
+                        true,
+                        true
+                    ],
+                    "after": {
+                        "value": "plain"
+                    },
+                    "again": {
+                        "value": "plain"
+                    },
+                    "alive_dropped": [
+                        false,
+                        false
+                    ]
+                },
+                "parameter_bag.env": {
+                    "before": {
+                        "value": "from env"
+                    },
+                    "alive_held": [
+                        true,
+                        true
+                    ],
+                    "after": {
+                        "value": "from env"
+                    },
+                    "again": {
+                        "value": "from env"
+                    },
+                    "alive_dropped": [
+                        false,
+                        false
+                    ]
+                },
+                "env_var_processor.string": {
+                    "before": {
+                        "value": "from env"
+                    },
+                    "alive_held": [
+                        true,
+                        true
+                    ],
+                    "after": {
+                        "value": "from env"
+                    },
+                    "again": {
+                        "value": "from env"
+                    },
+                    "alive_dropped": [
+                        false,
+                        false
+                    ]
+                },
+                "env_var_processor.env": {
+                    "before": {
+                        "value": "plain"
+                    },
+                    "alive_held": [
+                        true,
+                        true
+                    ],
+                    "after": {
+                        "value": "plain"
+                    },
+                    "again": {
+                        "value": "plain"
+                    },
+                    "alive_dropped": [
+                        false,
+                        false
+                    ]
+                },
+                "locator.counter": {
+                    "before": {
+                        "value": 1
+                    },
+                    "alive_held": [
+                        true,
+                        true
+                    ],
+                    "after": {
+                        "value": 1
+                    },
+                    "again": {
+                        "value": 2
+                    },
+                    "alive_dropped": [
+                        false,
+                        false
+                    ]
+                },
+                "locator.kernel": {
+                    "before": {
+                        "value": "HeldKernel"
+                    },
+                    "alive_held": [
+                        true,
+                        true
+                    ],
+                    "after": {
+                        "exception": [
+                            "Error",
+                            "Failed opening required '/tmp/framework-bundle-held/project/var/cache/test/ContainerJvN8aAx/getKernelService.php' (include_path='.:/usr/local/lib/php')"
+                        ]
+                    },
+                    "again": {
+                        "exception": [
+                            "Error",
+                            "Failed opening required '/tmp/framework-bundle-held/project/var/cache/test/ContainerJvN8aAx/getKernelService.php' (include_path='.:/usr/local/lib/php')"
+                        ]
+                    },
+                    "alive_dropped": [
+                        false,
+                        false
+                    ]
+                },
+                "file_locator": {
+                    "before": {
+                        "value": "errors.php"
+                    },
+                    "alive_held": [
+                        true,
+                        true
+                    ],
+                    "after": {
+                        "value": "errors.php"
+                    },
+                    "again": {
+                        "value": "errors.php"
+                    },
+                    "alive_dropped": [
+                        false,
+                        false
+                    ]
+                }
+            }
+        },
+        "reset_drop": {
+            "fresh": {
+                "router.generate": {
+                    "alive_held": [
+                        false,
+                        true
+                    ],
+                    "after": {
+                        "value": "/show/a%20b"
+                    },
+                    "again": {
+                        "value": "/show/a%20b"
+                    },
+                    "alive_dropped": [
+                        false,
+                        false
+                    ]
+                },
+                "router.match": {
+                    "alive_held": [
+                        false,
+                        true
+                    ],
+                    "after": {
+                        "value": {
+                            "_route": "show",
+                            "_controller": [
+                                "HeldController",
+                                "show"
+                            ],
+                            "slug": "x"
+                        }
+                    },
+                    "again": {
+                        "value": {
+                            "_route": "show",
+                            "_controller": [
+                                "HeldController",
+                                "show"
+                            ],
+                            "slug": "x"
+                        }
+                    },
+                    "alive_dropped": [
+                        false,
+                        false
+                    ]
+                },
+                "controller_resolver": {
+                    "alive_held": [
+                        false,
+                        true
+                    ],
+                    "after": {
+                        "value": "HeldController"
+                    },
+                    "again": {
+                        "value": "HeldController"
+                    },
+                    "alive_dropped": [
+                        false,
+                        false
+                    ]
+                },
+                "parameter_bag.plain": {
+                    "alive_held": [
+                        false,
+                        true
+                    ],
+                    "after": {
+                        "value": "plain"
+                    },
+                    "again": {
+                        "value": "plain"
+                    },
+                    "alive_dropped": [
+                        false,
+                        false
+                    ]
+                },
+                "parameter_bag.env": {
+                    "alive_held": [
+                        false,
+                        true
+                    ],
+                    "after": {
+                        "value": "from env"
+                    },
+                    "again": {
+                        "value": "from env"
+                    },
+                    "alive_dropped": [
+                        false,
+                        false
+                    ]
+                },
+                "env_var_processor.string": {
+                    "alive_held": [
+                        false,
+                        true
+                    ],
+                    "after": {
+                        "value": "from env"
+                    },
+                    "again": {
+                        "value": "from env"
+                    },
+                    "alive_dropped": [
+                        false,
+                        false
+                    ]
+                },
+                "env_var_processor.env": {
+                    "alive_held": [
+                        false,
+                        true
+                    ],
+                    "after": {
+                        "value": "plain"
+                    },
+                    "again": {
+                        "value": "plain"
+                    },
+                    "alive_dropped": [
+                        false,
+                        false
+                    ]
+                },
+                "locator.counter": {
+                    "alive_held": [
+                        false,
+                        true
+                    ],
+                    "after": {
+                        "value": 1
+                    },
+                    "again": {
+                        "value": 2
+                    },
+                    "alive_dropped": [
+                        false,
+                        false
+                    ]
+                },
+                "locator.kernel": {
+                    "alive_held": [
+                        false,
+                        true
+                    ],
+                    "after": {
+                        "exception": [
+                            "Error",
+                            "Failed opening required '/tmp/framework-bundle-held/project/var/cache/test/ContainerJvN8aAx/getKernelService.php' (include_path='.:/usr/local/lib/php')"
+                        ]
+                    },
+                    "again": {
+                        "exception": [
+                            "Error",
+                            "Failed opening required '/tmp/framework-bundle-held/project/var/cache/test/ContainerJvN8aAx/getKernelService.php' (include_path='.:/usr/local/lib/php')"
+                        ]
+                    },
+                    "alive_dropped": [
+                        false,
+                        false
+                    ]
+                },
+                "file_locator": {
+                    "alive_held": [
+                        true,
+                        true
+                    ],
+                    "after": {
+                        "value": "errors.php"
+                    },
+                    "again": {
+                        "value": "errors.php"
+                    },
+                    "alive_dropped": [
+                        false,
+                        false
+                    ]
+                }
+            },
+            "used": {
+                "router.generate": {
+                    "before": {
+                        "value": "/show/a%20b"
+                    },
+                    "alive_held": [
+                        false,
+                        true
+                    ],
+                    "after": {
+                        "value": "/show/a%20b"
+                    },
+                    "again": {
+                        "value": "/show/a%20b"
+                    },
+                    "alive_dropped": [
+                        false,
+                        false
+                    ]
+                },
+                "router.match": {
+                    "before": {
+                        "value": {
+                            "_route": "show",
+                            "_controller": [
+                                "HeldController",
+                                "show"
+                            ],
+                            "slug": "x"
+                        }
+                    },
+                    "alive_held": [
+                        false,
+                        true
+                    ],
+                    "after": {
+                        "value": {
+                            "_route": "show",
+                            "_controller": [
+                                "HeldController",
+                                "show"
+                            ],
+                            "slug": "x"
+                        }
+                    },
+                    "again": {
+                        "value": {
+                            "_route": "show",
+                            "_controller": [
+                                "HeldController",
+                                "show"
+                            ],
+                            "slug": "x"
+                        }
+                    },
+                    "alive_dropped": [
+                        false,
+                        false
+                    ]
+                },
+                "controller_resolver": {
+                    "before": {
+                        "value": "HeldController"
+                    },
+                    "alive_held": [
+                        false,
+                        true
+                    ],
+                    "after": {
+                        "value": "HeldController"
+                    },
+                    "again": {
+                        "value": "HeldController"
+                    },
+                    "alive_dropped": [
+                        false,
+                        false
+                    ]
+                },
+                "parameter_bag.plain": {
+                    "before": {
+                        "value": "plain"
+                    },
+                    "alive_held": [
+                        false,
+                        true
+                    ],
+                    "after": {
+                        "value": "plain"
+                    },
+                    "again": {
+                        "value": "plain"
+                    },
+                    "alive_dropped": [
+                        false,
+                        false
+                    ]
+                },
+                "parameter_bag.env": {
+                    "before": {
+                        "value": "from env"
+                    },
+                    "alive_held": [
+                        false,
+                        true
+                    ],
+                    "after": {
+                        "value": "from env"
+                    },
+                    "again": {
+                        "value": "from env"
+                    },
+                    "alive_dropped": [
+                        false,
+                        false
+                    ]
+                },
+                "env_var_processor.string": {
+                    "before": {
+                        "value": "from env"
+                    },
+                    "alive_held": [
+                        false,
+                        true
+                    ],
+                    "after": {
+                        "value": "from env"
+                    },
+                    "again": {
+                        "value": "from env"
+                    },
+                    "alive_dropped": [
+                        false,
+                        false
+                    ]
+                },
+                "env_var_processor.env": {
+                    "before": {
+                        "value": "plain"
+                    },
+                    "alive_held": [
+                        false,
+                        true
+                    ],
+                    "after": {
+                        "value": "plain"
+                    },
+                    "again": {
+                        "value": "plain"
+                    },
+                    "alive_dropped": [
+                        false,
+                        false
+                    ]
+                },
+                "locator.counter": {
+                    "before": {
+                        "value": 1
+                    },
+                    "alive_held": [
+                        false,
+                        true
+                    ],
+                    "after": {
+                        "value": 1
+                    },
+                    "again": {
+                        "value": 2
+                    },
+                    "alive_dropped": [
+                        false,
+                        false
+                    ]
+                },
+                "locator.kernel": {
+                    "before": {
+                        "value": "HeldKernel"
+                    },
+                    "alive_held": [
+                        false,
+                        true
+                    ],
+                    "after": {
+                        "exception": [
+                            "Error",
+                            "Failed opening required '/tmp/framework-bundle-held/project/var/cache/test/ContainerJvN8aAx/getKernelService.php' (include_path='.:/usr/local/lib/php')"
+                        ]
+                    },
+                    "again": {
+                        "exception": [
+                            "Error",
+                            "Failed opening required '/tmp/framework-bundle-held/project/var/cache/test/ContainerJvN8aAx/getKernelService.php' (include_path='.:/usr/local/lib/php')"
+                        ]
+                    },
+                    "alive_dropped": [
+                        false,
+                        false
+                    ]
+                },
+                "file_locator": {
+                    "before": {
+                        "value": "errors.php"
+                    },
+                    "alive_held": [
+                        true,
+                        true
+                    ],
+                    "after": {
+                        "value": "errors.php"
+                    },
+                    "again": {
+                        "value": "errors.php"
+                    },
+                    "alive_dropped": [
+                        false,
+                        false
+                    ]
+                }
+            }
+        }
+    }
+}
