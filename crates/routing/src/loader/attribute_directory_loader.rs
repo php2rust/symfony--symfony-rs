@@ -180,8 +180,7 @@ impl<S: AttributeClassLoaderSubclass + 'static> LoaderInterface for AttributeDir
     }
 
     fn set_resolver(&self, resolver: Arc<dyn LoaderResolverInterface>) {
-        self.file.loader().set_resolver(Arc::clone(&resolver));
-        self.files.set_resolver(resolver);
+        self.file.loader().set_resolver(resolver);
     }
 
     fn as_file_loader(&self) -> Option<&FileLoader> {

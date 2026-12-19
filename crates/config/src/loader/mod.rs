@@ -80,6 +80,12 @@ pub trait LoaderResolverInterface: Send + Sync {
     /// `resolve($resource, $type)`: a loader able to load the resource,
     /// or `None` (PHP's `false`).
     fn resolve(&self, resource: &Value, r#type: Option<&[u8]>) -> Option<Arc<dyn LoaderInterface>>;
+
+    /// What PHP's cycle collector does to a resolver and its loaders,
+    /// which hold each other, once the caller's handle is the last one
+    /// from outside (see [`LoaderResolver`]). A resolver whose loaders
+    /// do not hold it needs nothing.
+    fn collect_cycle(self: Arc<Self>) {}
 }
 
 /// `DirectoryAwareLoaderInterface`: a loader that can be given the

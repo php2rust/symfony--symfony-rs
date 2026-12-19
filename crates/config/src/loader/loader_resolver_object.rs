@@ -26,6 +26,16 @@ pub struct LoaderResolverObject {
     loader_resolver: Option<Arc<LoaderResolver>>,
 }
 
+/// PHP's cycle collector: the last value of a resolver frees the loaders
+/// that it holds, and which hold it.
+impl Drop for LoaderResolverObject {
+    fn drop(&mut self) {
+        self.loader_resolver = None;
+        let released = Arc::new(super::loader_object::Released);
+        std::mem::replace(&mut self.resolver, released).collect_cycle();
+    }
+}
+
 impl fmt::Debug for LoaderResolverObject {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         f.write_str("LoaderResolverObject")

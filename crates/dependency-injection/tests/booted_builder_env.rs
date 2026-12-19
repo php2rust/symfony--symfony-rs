@@ -131,3 +131,38 @@ fn a_closure_from_callable_service_calls_the_method() {
         Value::from("from-loader")
     );
 }
+
+/// A service and the `RewindableGenerator` it takes hold each other
+/// through the generator's `use (&$inlineServices)`; they are freed with
+/// the container, as PHP's cycle collector frees them.
+#[test]
+fn a_service_with_a_generator_is_freed_with_the_container() {
+    let mut builder = ContainerBuilder::new();
+    builder.register("loader", Some("stdClass")).unwrap();
+    builder
+        .register("app", Some("stdClass"))
+        .unwrap()
+        .set_public(true)
+        .set_property(
+            "loaders",
+            IteratorArgument::new(PhpArray::list([Value::from(Reference::new("loader"))]))
+                .to_value(),
+        );
+    builder.compile(false).unwrap();
+    let container = Arc::new(Mutex::new(builder));
+    container
+        .lock()
+        .unwrap()
+        .set_shared(Arc::downgrade(&container));
+
+    let app = container
+        .get("app", InvalidBehavior::Exception)
+        .unwrap()
+        .unwrap();
+    let freed = Arc::downgrade(app.as_object().expect("an object"));
+    drop(app);
+    assert_ne!(0, freed.strong_count());
+
+    drop(container);
+    assert_eq!(0, freed.strong_count());
+}

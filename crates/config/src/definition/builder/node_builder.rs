@@ -87,7 +87,12 @@ impl Builder {
         self.lock().parent = parent;
     }
 
-    fn parent(&self) -> Option<Def> {
+    /// The builder's address, as `===` compares it, and how many hold it.
+    pub(crate) fn identity(&self) -> (usize, usize) {
+        (Arc::as_ptr(&self.0).addr(), Arc::strong_count(&self.0))
+    }
+
+    pub(crate) fn parent(&self) -> Option<Def> {
         self.lock().parent.clone()
     }
 

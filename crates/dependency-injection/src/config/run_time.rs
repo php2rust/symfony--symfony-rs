@@ -19,7 +19,6 @@ use symfony_config::resource::SelfCheckingResourceChecker;
 use super::ContainerParametersResourceChecker;
 use crate::argument::rewindable_generator::RewindableGenerator;
 use crate::class_metadata::{ClassMetadata, ClassRegistry};
-use crate::container_interface::ContainerInterface;
 use crate::{Error, ErrorKind};
 
 /// `Symfony\Component\Config\ResourceCheckerConfigCacheFactory`.
@@ -183,7 +182,7 @@ pub fn register_classes(registry: &mut ClassRegistry) {
         super::container_parameters_resource_checker::CLASS,
         |arguments| {
             let value = first_argument(arguments, "container");
-            let Some(container) = crate::container_builder::container_of(&value) else {
+            let Some(container) = crate::container_builder::container_handle_of(&value) else {
                 return Err(Error::new(
                     ErrorKind::Other("TypeError".to_owned()),
                     format!(
@@ -193,7 +192,6 @@ pub fn register_classes(registry: &mut ClassRegistry) {
                     ),
                 ));
             };
-            let container: Arc<dyn ContainerInterface> = container;
             Ok(ResourceCheckerObject::value(Arc::new(
                 ContainerParametersResourceChecker::new(container),
             )))

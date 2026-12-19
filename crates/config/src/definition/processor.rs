@@ -50,7 +50,8 @@ impl Processor {
     }
 
     /// `processConfiguration($configuration, $configs)`: `process()` on
-    /// the configuration's tree.
+    /// the configuration's tree, which is freed after it unless the
+    /// configuration keeps it.
     #[expect(
         clippy::trivially_copy_pass_by_ref,
         reason = "mirrors the upstream PHP instance method"
@@ -61,7 +62,9 @@ impl Processor {
         configs: &PhpArray,
     ) -> Result<PhpArray, Error> {
         let tree = configuration.build_config_tree()?;
-        self.process(&tree, configs)
+        let processed = self.process(&tree, configs);
+        tree.collect_cycle();
+        processed
     }
 
     /// `Processor::normalizeConfig($config, $key, $plural)`: `$plural`

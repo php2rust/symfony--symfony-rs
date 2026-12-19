@@ -4150,7 +4150,7 @@ dependencies = [
 [[package]]
 name = "php2rust-doctrine-dbal"
 version = "0.1.0"
-source = "git+https://github.com/php2rust/doctrine--dbal-rs?rev=c3bc7dbe0d853eb0250c452b3b331ed934732fd2#c3bc7dbe0d853eb0250c452b3b331ed934732fd2"
+source = "git+https://github.com/php2rust/doctrine--dbal-rs?rev=c86bbab3a5d5b0c9825f64f3cabc86f0746b44eb#c86bbab3a5d5b0c9825f64f3cabc86f0746b44eb"
 dependencies = [
  "bytes",
  "fallible-iterator 0.2.0",
@@ -4194,7 +4194,7 @@ dependencies = [
 [[package]]
 name = "php2rust-doctrine-orm"
 version = "0.1.0"
-source = "git+https://github.com/php2rust/doctrine--orm-rs?rev=d38e605637ac881eccc2e4d4c6baa37435890056#d38e605637ac881eccc2e4d4c6baa37435890056"
+source = "git+https://github.com/php2rust/doctrine--orm-rs?rev=611cccd3b721b62ecaf8a80bd9238efe6f06fa02#611cccd3b721b62ecaf8a80bd9238efe6f06fa02"
 dependencies = [
  "md-5 0.11.0",
  "php2rust-doctrine-collections",

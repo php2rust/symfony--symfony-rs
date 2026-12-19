@@ -240,6 +240,32 @@ impl InlineServices {
     }
 }
 
+/// The inline services that the generators of a builder captured. They
+/// hold the service a generator was made for, which holds the generator:
+/// a ring that PHP's cycle collector frees. A generator cannot run
+/// without its builder, so the builder empties them when it is dropped.
+#[derive(Default)]
+struct CapturedInlineServices(Vec<std::sync::Weak<std::sync::Mutex<IdMap<Value>>>>);
+
+impl CapturedInlineServices {
+    fn add(&mut self, inline: &InlineServices) {
+        if self.0.len() == self.0.capacity() {
+            self.0.retain(|captured| captured.strong_count() > 0);
+        }
+        self.0.push(Arc::downgrade(&inline.0));
+    }
+}
+
+impl Drop for CapturedInlineServices {
+    fn drop(&mut self) {
+        for captured in self.0.drain(..).filter_map(|captured| captured.upgrade()) {
+            // dropped unlocked: the services may hold the array itself
+            let services = std::mem::replace(&mut *lock(&captured), IdMap::new());
+            drop(services);
+        }
+    }
+}
+
 fn config_error(e: &symfony_config::Error) -> Error {
     Error::new(
         ErrorKind::Other(e.class().name().to_string()),
@@ -324,6 +350,7 @@ pub struct ContainerBuilder {
     shared: Option<std::sync::Weak<std::sync::Mutex<Self>>>,
     /// `service_container`: the one object `$this` is, while shared.
     this: Option<Value>,
+    captured_inline_services: CapturedInlineServices,
     /// `Container::$resetMap`: the non-shared services tracked for reset.
     reset_map: Option<crate::services_resetter::ResetMap>,
     /// `$proxyInstantiator`.
@@ -396,6 +423,7 @@ impl ContainerBuilder {
             attribute_configurator_reflectors: HashMap::new(),
             shared: None,
             this: None,
+            captured_inline_services: CapturedInlineServices::default(),
             reset_map: None,
             proxy_instantiator: None,
             expression_language_providers: Vec::new(),
@@ -1261,6 +1289,7 @@ impl ContainerBuilder {
                     "Resolving an IteratorArgument (a RewindableGenerator) of a builder that is not shared",
                 ));
             };
+            self.captured_inline_services.add(inline_services);
             return Ok(lazy::rewindable_generator(
                 shared,
                 &iterator.values(),
@@ -3138,6 +3167,62 @@ pub fn container_of(
     }
     lazy::shared_builder(value)
         .map(|b| b as Arc<dyn crate::container_interface::ContainerProtected>)
+}
+
+/// [`container_of`] for a service that keeps its container: a handle that
+/// does not keep the container alive, as the container holds the service.
+/// PHP's cycle collector frees the two together; here the container is
+/// freed when its kernel forgets it, and the services with it.
+pub fn container_handle_of(
+    value: &Value,
+) -> Option<Arc<dyn crate::container_interface::ContainerInterface>> {
+    container_of(value).map(|container| {
+        Arc::new(ContainerHandle(Arc::downgrade(&container)))
+            as Arc<dyn crate::container_interface::ContainerInterface>
+    })
+}
+
+/// The container a service was given ([`container_handle_of`]).
+struct ContainerHandle(std::sync::Weak<dyn crate::container_interface::ContainerProtected>);
+
+impl ContainerHandle {
+    fn upgrade(&self) -> Result<Arc<dyn crate::container_interface::ContainerProtected>> {
+        self.0
+            .upgrade()
+            .ok_or_else(|| Error::logic("The container this service was created by is gone."))
+    }
+}
+
+impl crate::container_interface::ContainerInterface for ContainerHandle {
+    fn set(&self, id: &str, service: Option<Value>) -> Result<()> {
+        self.upgrade()?.set(id, service)
+    }
+
+    fn get(&self, id: &str, invalid_behavior: InvalidBehavior) -> Result<Option<Value>> {
+        self.upgrade()?.get(id, invalid_behavior)
+    }
+
+    fn has(&self, id: &str) -> bool {
+        self.upgrade().is_ok_and(|container| container.has(id))
+    }
+
+    fn initialized(&self, id: &str) -> bool {
+        self.upgrade()
+            .is_ok_and(|container| container.initialized(id))
+    }
+
+    fn get_parameter(&self, name: &str) -> Result<Value> {
+        self.upgrade()?.get_parameter(name)
+    }
+
+    fn has_parameter(&self, name: &str) -> bool {
+        self.upgrade()
+            .is_ok_and(|container| container.has_parameter(name))
+    }
+
+    fn set_parameter(&self, name: &str, value: Value) -> Result<()> {
+        self.upgrade()?.set_parameter(name, value)
+    }
 }
 
 /// `f` on the shared builder: the one parked on this thread while it runs

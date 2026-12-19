@@ -13,7 +13,7 @@
 //! their absence: the port has neither (its kernels build their container
 //! in memory on each boot), so nothing is reset. `gc_collect_cycles()`
 //! has no counterpart: a service is dropped when the container forgets
-//! it. `ConsoleCommandAssertionsTrait` is in `console_command_assertions`;
+//! it, and the container when the kernel does. `ConsoleCommandAssertionsTrait` is in `console_command_assertions`;
 //! the other assertion traits (`MailerAssertionsTrait`,
 //! `NotificationAssertionsTrait`) are not ported.
 //!

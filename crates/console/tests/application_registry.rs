@@ -302,3 +302,53 @@ fn testOverwritingDefaultInputDefinitionOverwritesDefaultValues() -> R {
     assert!(input_definition.has_option("custom"));
     Ok(())
 }
+
+/// A command that holds something, to see when it is freed.
+struct HoldingCommand(#[expect(dead_code, reason = "held until freed")] Arc<()>);
+
+impl CommandHandler for HoldingCommand {
+    fn class(&self) -> &'static str {
+        "HoldingCommand"
+    }
+
+    fn configure(&mut self, command: &mut Command) -> R {
+        command.set_name("holding")?;
+        command.set_aliases(["alias"])?;
+        Ok(())
+    }
+}
+
+/// The application and its commands hold each other: PHP's cycle
+/// collector frees them (the port's own test).
+#[test]
+fn a_dropped_application_frees_its_commands() -> R {
+    let held = Arc::new(());
+    let mut application = Application::default();
+    application.add_command(Command::with_handler(
+        HoldingCommand(Arc::clone(&held)),
+        None,
+    )?)?;
+    application.find("alias")?;
+
+    drop(application);
+
+    assert_eq!(1, Arc::strong_count(&held));
+    Ok(())
+}
+
+/// A command that is still held keeps its application and the other
+/// commands (the port's own test).
+#[test]
+fn a_held_command_keeps_its_application() -> R {
+    let mut application = Application::default();
+    application.add_command(Command::with_handler(FooCommand, None)?)?;
+    let command = application.find("foo:bar")?;
+
+    drop(application);
+
+    let handle = command.lock().get_application().cloned();
+    let mut application = handle.expect("an application").application();
+    assert!(application.has("help")?);
+    assert!(application.has("foo:bar")?);
+    Ok(())
+}

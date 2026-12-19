@@ -68,6 +68,14 @@ impl Loader {
             .unwrap_or_else(std::sync::PoisonError::into_inner) = Some(resolver);
     }
 
+    /// Takes the resolver away, as the loader is dropped.
+    pub(super) fn take_resolver(&mut self) -> Option<Arc<dyn LoaderResolverInterface>> {
+        self.resolver
+            .get_mut()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .take()
+    }
+
     /// `import($resource, $type)`: imports a resource.
     pub fn import(&self, resource: &Value, r#type: Option<&[u8]>) -> Result<Value, Error> {
         self.resolve(resource, r#type)?.load(resource, r#type)

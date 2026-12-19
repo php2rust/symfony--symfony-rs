@@ -198,7 +198,7 @@ pub fn register_classes(registry: &mut ClassRegistry) {
     )
     .with_constructor(|arguments| {
         let container = argument(arguments, 0, "container").unwrap_or_default();
-        let Some(container) = crate::container_builder::container_of(&container) else {
+        let Some(container) = crate::container_builder::container_handle_of(&container) else {
             return Err(Error::new(
                 ErrorKind::Other("TypeError".to_owned()),
                 format!(

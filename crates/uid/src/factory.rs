@@ -426,6 +426,35 @@ impl UlidFactory {
     }
 }
 
+/// `UuidFactory::class`.
+pub const UUID_FACTORY: &str = "Symfony\\Component\\Uid\\Factory\\UuidFactory";
+
+/// `UlidFactory::class`.
+pub const ULID_FACTORY: &str = "Symfony\\Component\\Uid\\Factory\\UlidFactory";
+
+/// A `UuidFactory` object as a PHP value (the `uuid.factory` service):
+/// `Value::new_object(factory)`, read back with `downcast_ref`.
+impl php_value::PhpObject for UuidFactory {
+    fn class(&self) -> &str {
+        UUID_FACTORY
+    }
+
+    fn properties(&self) -> php_value::PhpArray {
+        php_value::PhpArray::new()
+    }
+}
+
+/// A `UlidFactory` object as a PHP value (the `ulid.factory` service).
+impl php_value::PhpObject for UlidFactory {
+    fn class(&self) -> &str {
+        ULID_FACTORY
+    }
+
+    fn properties(&self) -> php_value::PhpArray {
+        php_value::PhpArray::new()
+    }
+}
+
 /// One value of a `MockUuidFactory` sequence.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum MockValue {

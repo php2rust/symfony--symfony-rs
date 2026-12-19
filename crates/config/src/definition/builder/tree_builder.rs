@@ -30,6 +30,12 @@ struct TreeState {
     root: Def,
 }
 
+impl Drop for TreeState {
+    fn drop(&mut self) {
+        self.root.collect_cycle();
+    }
+}
+
 /// A `TreeBuilder` whose root definition is of class `C`.
 pub struct TreeBuilder<C = class::Array> {
     inner: Arc<Mutex<TreeState>>,

@@ -21,6 +21,7 @@
 //!
 //! Upstream: symfony/config Definition/Builder/NodeDefinition.php Definition/Builder/NodeParentInterface.php
 
+use std::collections::HashMap;
 use std::fmt;
 use std::marker::PhantomData;
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
@@ -33,6 +34,7 @@ use crate::definition::base_node::{DEFAULT_PATH_SEPARATOR, Node};
 use crate::definition::builder::array_node_definition::{self, ArrayState};
 use crate::definition::builder::expr_builder::{Expr, ExprBuilder, ExprType, build_expressions};
 use crate::definition::builder::merge_builder::MergeBuilder;
+use crate::definition::builder::node_builder::Builder;
 use crate::definition::builder::normalization_builder::NormalizationBuilder;
 use crate::definition::builder::validation_builder::ValidationBuilder;
 use crate::definition::builder::variable_node_definition;
@@ -580,6 +582,61 @@ impl Def {
 
     pub(crate) fn same(&self, other: &Self) -> bool {
         Arc::ptr_eq(&self.0, &other.0)
+    }
+
+    /// What PHP's cycle collector does to the definitions of a tree when
+    /// its `TreeBuilder`, the only holder of `self` besides them, goes: a
+    /// definition and its node builder hold each other, and are freed
+    /// unless something else holds one of them.
+    pub(crate) fn collect_cycle(&self) {
+        let address = |def: &Self| Arc::as_ptr(&def.0).addr();
+        // Each definition and node builder with how often it is held: by
+        // the others, by `definitions` or `builders`, the root by its
+        // `TreeBuilder` too.
+        let mut definitions = HashMap::from([(address(self), (self.clone(), 2))]);
+        let mut builders: HashMap<usize, (Builder, usize)> = HashMap::new();
+        let mut pending = vec![self.clone()];
+        while let Some(def) = pending.pop() {
+            let (mut held, builder) = def.read(|s| match &s.array {
+                Some(array) => (
+                    array
+                        .children
+                        .iter()
+                        .map(|(_, child)| child)
+                        .chain(&array.prototype)
+                        .cloned()
+                        .collect(),
+                    array.node_builder.clone(),
+                ),
+                None => (Vec::new(), None),
+            });
+            if let Some(builder) = builder {
+                let (_, count) = builders.entry(builder.identity().0).or_insert_with(|| {
+                    held.extend(builder.parent());
+                    (builder, 1)
+                });
+                *count += 1;
+            }
+            for other in held {
+                let (_, count) = definitions.entry(address(&other)).or_insert_with(|| {
+                    pending.push(other.clone());
+                    (other, 1)
+                });
+                *count += 1;
+            }
+        }
+
+        let garbage = definitions
+            .values()
+            .all(|(def, count)| Arc::strong_count(&def.0) == *count)
+            && builders
+                .values()
+                .all(|(builder, count)| builder.identity().1 == *count);
+        if garbage {
+            for (builder, _) in builders.values() {
+                builder.set_parent(None);
+            }
+        }
     }
 
     pub(crate) fn class(&self) -> DefClass {

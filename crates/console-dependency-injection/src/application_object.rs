@@ -3,7 +3,7 @@
 //! arguments, and the methods a definition's method calls make on it
 //! (`setAutoExit()`, `setDispatcher()`, `addCommand()`).
 //!
-//! The object holds the application's handle, so the application a
+//! The object holds the application, so the application a
 //! caller takes back out of the container ([`application_of`]) is the
 //! one the method calls changed.
 //!
@@ -14,11 +14,10 @@ use std::sync::Arc;
 use php_value::array::Key;
 use php_value::value::{PhpObject, Thrown};
 use php_value::{PhpArray, Value};
-use symfony_console::application::{Application, ApplicationHandle, SharedCommand};
+use symfony_console::application::{Application, SharedCommand};
 use symfony_console::command::invokable_command::APPLICATION;
 use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry};
-use symfony_dependency_injection::container_builder::container_of;
-use symfony_dependency_injection::container_interface::ContainerInterface;
+use symfony_dependency_injection::container_builder::container_handle_of;
 use symfony_dependency_injection::{Error, ErrorKind, Result};
 use symfony_event_dispatcher::dependency_injection::dispatcher_of;
 
@@ -31,7 +30,7 @@ const COMMAND: &str = "Symfony\\Component\\Console\\Command\\Command";
 
 /// An `Application` object.
 #[derive(Clone)]
-pub struct ApplicationObject(ApplicationHandle);
+pub struct ApplicationObject(Arc<Application>);
 
 impl std::fmt::Debug for ApplicationObject {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
@@ -44,7 +43,7 @@ pub fn application_of(value: &Value) -> Option<Application> {
     value
         .as_object()?
         .downcast_ref::<ApplicationObject>()
-        .map(|object| object.0.application())
+        .map(|object| object.0.handle().application())
 }
 
 /// `Application::$method(): Argument #1 (...) must be of type ...`.
@@ -74,7 +73,7 @@ impl PhpObject for ApplicationObject {
 
     fn call_method(&self, name: &str, arguments: &[Value]) -> Option<Result<Value, Thrown>> {
         let argument = arguments.first().cloned().unwrap_or(Value::Null);
-        let mut application = self.0.application();
+        let mut application = self.0.handle().application();
         let result = match name.to_ascii_lowercase().as_str() {
             "setautoexit" => {
                 application.set_auto_exit(argument.is_truthy());
@@ -135,7 +134,7 @@ pub fn construct(arguments: &PhpArray) -> Result<Value> {
     let application = match argument("container", 2) {
         Value::Null => Application::new(&name, &version),
         value => {
-            let Some(container) = container_of(&value) else {
+            let Some(container) = container_handle_of(&value) else {
                 return Err(Error::new(
                     ErrorKind::Other("TypeError".to_owned()),
                     format!(
@@ -144,12 +143,10 @@ pub fn construct(arguments: &PhpArray) -> Result<Value> {
                     ),
                 ));
             };
-            SymfonyContainer::application(&name, &version, container as Arc<dyn ContainerInterface>)
+            SymfonyContainer::application(&name, &version, container)
         }
     };
-    Ok(Value::new_object(ApplicationObject(
-        application.handle().clone(),
-    )))
+    Ok(Value::new_object(ApplicationObject(Arc::new(application))))
 }
 
 /// `Application`'s constructor, for a container's class registry.

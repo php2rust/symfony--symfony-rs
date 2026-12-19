@@ -518,9 +518,10 @@ thread_local! {
         const { std::cell::RefCell::new(Vec::new()) };
 }
 
-/// The class registry of the service creation that runs on this thread:
-/// what a constructor that reflects PHP classes (as upstream's
-/// attribute route loaders do) reads, `None` outside a creation.
+/// The class registry of the service creation, or of the attribute
+/// autoconfigurator, that runs on this thread: what a constructor or a
+/// configurator that reflects PHP classes (as upstream's attribute route
+/// loaders do) reads, `None` outside of them.
 pub fn current_class_registry() -> Option<Arc<ClassRegistry>> {
     CURRENT.with(|current| current.borrow().last().cloned())
 }
