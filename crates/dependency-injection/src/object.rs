@@ -125,6 +125,12 @@ impl<T: ObjectData + Clone> Shared<T> {
     }
 }
 
+/// `spl_object_id($object)`: what tells an object from the others while it
+/// lives.
+pub(crate) fn address(object: &Object) -> usize {
+    Arc::as_ptr(object).cast::<()>() as usize
+}
+
 /// The value as `T`, when it is an object of an immutable class `T`.
 pub fn downcast<T: PhpObject>(value: &Value) -> Option<&T> {
     match value {

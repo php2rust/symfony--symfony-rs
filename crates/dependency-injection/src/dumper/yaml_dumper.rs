@@ -15,6 +15,7 @@ use php_value::object::EnumCase;
 use php_value::{PhpArray, PhpString, Value};
 use symfony_yaml::{Flags, Parser, TaggedValue};
 
+use super::php_dumper_rules::object_error;
 use super::xml_dumper::{
     class_identical, default_prefix, is_closure_from_callable, replace_percent,
 };
@@ -530,10 +531,7 @@ impl<'a> YamlDumper<'a> {
             return Ok(tagged("abstract", Value::from(argument.text())));
         }
         if let Value::Object(_) = value {
-            return Err(Error::runtime(format!(
-                "Unable to dump a service container if a parameter is an object or a resource, got \"{}\".",
-                value.debug_type()
-            )));
+            return Err(object_error(value));
         }
 
         self.resolve(value.clone())

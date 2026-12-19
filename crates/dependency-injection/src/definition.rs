@@ -953,6 +953,33 @@ impl Definition {
         self.0.ptr_eq(&other.0)
     }
 
+    /// Replaces the values a dumped container is written from (arguments,
+    /// properties, method calls, factory and configurator) with what `map`
+    /// makes of them, and drops the bindings and the `instanceof`
+    /// conditionals, which only the compiler passes read.
+    pub(crate) fn map_values(&self, map: &mut dyn FnMut(&Value) -> Value) {
+        // `map` may reach this definition again: no lock while it runs
+        let data = self.0.read(Clone::clone);
+        let mut array = |values: PhpArray| match map(&Value::Array(values)) {
+            Value::Array(values) => values,
+            _ => PhpArray::new(),
+        };
+        let arguments = array(data.arguments);
+        let properties = array(data.properties);
+        let calls = array(data.calls);
+        let factory = map(&data.factory);
+        let configurator = map(&data.configurator);
+        self.0.write(|d| {
+            d.arguments = arguments;
+            d.properties = properties;
+            d.calls = calls;
+            d.factory = factory;
+            d.configurator = configurator;
+            d.bindings = PhpArray::new();
+            d.instanceof = PhpArray::new();
+        });
+    }
+
     /// `clone $definition`.
     #[must_use]
     pub fn clone_object(&self) -> Self {

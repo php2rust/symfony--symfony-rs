@@ -2,7 +2,8 @@
 //! write a `ContainerBuilder` as XML, YAML or a Graphviz dot graph.
 //!
 //! `PhpDumper` and `Preloader` are not ported: the Rust emitter replaces
-//! them.
+//! them at build time, and `ContainerBuilder::dump()` in memory. Both
+//! follow [`php_dumper_rules`], what `PhpDumper` refuses.
 //!
 //! The PHP `Symfony\Component\ExpressionLanguage\Expression` values that
 //! the XML and YAML dumpers write are any object of that class; its text
@@ -10,6 +11,7 @@
 //!
 //! Upstream: none
 
+pub(crate) mod deep_copy;
 #[expect(
     clippy::module_inception,
     reason = "one file per upstream file: Dumper.php"
@@ -17,6 +19,7 @@
 mod dumper;
 mod dumper_interface;
 mod graphviz_dumper;
+pub mod php_dumper_rules;
 mod xml_dumper;
 mod yaml_dumper;
 

@@ -17,6 +17,7 @@ use php_value::numeric::is_numeric;
 use php_value::object::EnumCase;
 use php_value::{PhpArray, PhpString, Value};
 
+use super::php_dumper_rules::object_error;
 use super::{Dumper, DumperInterface, expression_text, to_php_string};
 use crate::alias::Alias;
 use crate::argument::{
@@ -26,7 +27,7 @@ use crate::argument::{
 use crate::container_builder::{ContainerBuilder, EnvFormat};
 use crate::container_interface::InvalidBehavior;
 use crate::definition::Definition;
-use crate::exception::{Error, Result};
+use crate::exception::Result;
 use crate::object::downcast;
 use crate::reference::{Parameter, Reference};
 
@@ -686,10 +687,7 @@ fn php_to_xml(value: &Value) -> Result<PhpString> {
             } else if let Some(case) = downcast::<EnumCase>(value) {
                 PhpString::from(format!("{}::{}", object.class(), case.name()))
             } else {
-                return Err(Error::runtime(format!(
-                    "Unable to dump a service container if a parameter is an object or a resource, got \"{}\".",
-                    value.debug_type()
-                )));
+                return Err(object_error(value));
             }
         }
         other => to_php_string(other),

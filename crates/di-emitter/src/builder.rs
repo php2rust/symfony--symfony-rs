@@ -27,10 +27,14 @@ use symfony_dependency_injection::argument::{
     AbstractArgument, EnvClosureArgument, IteratorArgument, ServiceClosureArgument,
     ServiceLocatorArgument,
 };
+use symfony_dependency_injection::dumper::php_dumper_rules::{
+    add_used_envs, ensure_compiled, ensure_envs_used, object_error,
+};
 use symfony_dependency_injection::dumper::{XmlDumper, expression_text};
 use symfony_dependency_injection::object::downcast;
 use symfony_dependency_injection::{
-    ContainerBuilder, Definition as DiDefinition, InvalidBehavior, Parameter, Reference,
+    ContainerBuilder, Definition as DiDefinition, Error as DiError, InvalidBehavior, Parameter,
+    Reference,
 };
 
 use crate::model::{
@@ -50,12 +54,8 @@ struct Reader<'a> {
 }
 
 pub fn read(cb: &ContainerBuilder, dumper_parameters: &DumperParameters) -> Result<Graph, Error> {
-    if !cb.is_compiled() {
-        return Err(Error::new(
-            Location::Unknown,
-            "Cannot dump an uncompiled container.",
-        ));
-    }
+    let refused = |e: DiError| Error::new(Location::Unknown, e.message());
+    ensure_compiled(cb).map_err(refused)?;
     let mut r = Reader {
         cb,
         graph: Graph::default(),
@@ -108,21 +108,7 @@ pub fn read(cb: &ContainerBuilder, dumper_parameters: &DumperParameters) -> Resu
     // counter is 0 after the compiler and the dumper's own resolving) is
     // an error.
     let used = used_envs(&r.graph);
-    let unused: Vec<String> = cb
-        .env_counters()
-        .iter()
-        .filter(|(env, count)| **count == 0 && !used.contains(*env))
-        .map(|(env, _)| env.to_owned())
-        .collect();
-    if !unused.is_empty() {
-        return Err(Error::new(
-            Location::Unknown,
-            format!(
-                "Environment variables \"{}\" are never used. Please, check your container's configuration.",
-                unused.join("\", \"")
-            ),
-        ));
-    }
+    ensure_envs_used(cb, &used).map_err(refused)?;
     Ok(r.graph)
 }
 
@@ -130,18 +116,7 @@ pub fn read(cb: &ContainerBuilder, dumper_parameters: &DumperParameters) -> Resu
 fn used_envs(graph: &Graph) -> HashSet<String> {
     fn value(v: &Value, out: &mut HashSet<String>) {
         match v {
-            Value::String(s) => {
-                let text = s.to_string_lossy();
-                let mut rest = &*text;
-                while let Some(start) = rest.find("%env(") {
-                    let after = &rest[start + 5..];
-                    let Some(end) = after.find(")%") else {
-                        break;
-                    };
-                    out.insert(after[..end].to_owned());
-                    rest = &after[end + 2..];
-                }
-            }
+            Value::String(s) => add_used_envs(&s.to_string_lossy(), out),
             Value::Array(a) => a.values().for_each(|v| value(v, out)),
             _ => {}
         }
@@ -227,14 +202,6 @@ fn refused_type(value: &Value) -> Option<&'static str> {
     None
 }
 
-/// What `phpToXml()` refuses: an object that is none of the component's.
-fn object_error(value: &Value) -> String {
-    format!(
-        "Unable to dump a service container if a parameter is an object or a resource, got \"{}\".",
-        value.debug_type()
-    )
-}
-
 /// PHP truthiness of a class name.
 fn truthy(s: &str) -> bool {
     !s.is_empty() && s != "0"
@@ -318,7 +285,7 @@ impl Reader<'_> {
                     {
                         "service"
                     } else {
-                        return Err(Error::new(at.clone(), object_error(value)));
+                        return Err(Error::new(at.clone(), object_error(value).message()));
                     };
                     return Err(Error::new(
                         at.clone(),
@@ -423,7 +390,7 @@ impl Reader<'_> {
             Value::String(s) => self.cb.env_placeholders_to_names(s),
             Value::Object(_) => match Parameter::from_value(value) {
                 Some(parameter) => PhpString::from(format!("%{}%", parameter.id())),
-                None => return Err(Self::refuse(owner, object_error(value))),
+                None => return Err(Self::refuse(owner, object_error(value).message())),
             },
             scalar => return Ok(ArgDef::Value(scalar.clone())),
         };
