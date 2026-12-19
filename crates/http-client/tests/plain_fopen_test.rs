@@ -1,25 +1,27 @@
-//! `fopen($url, 'r')` of an `http://` URL against PHP's: each recorded
+//! `fopen($url, 'r')` of an `http://` URL, which
+//! `php2rust_http_stream::register()` adds, against PHP's: each recorded
 //! case (`tests/data/plain_fopen.json`, `scripts/record.sh
 //! http-client-plain-fopen`) is opened again on a server that answers
 //! with the same canned bytes, and gives the same requests, warnings,
 //! meta data, positions, seeks and reads.
 //!
-//! Not compared: `unread_bytes` (PHP's read buffer, which php-value does
-//! not copy).
+//! Not compared: `unread_bytes`, which depends on how the answer arrives.
 //!
 //! Upstream: none
 
+use std::cell::RefCell;
 use std::io::{Read, Write};
 use std::net::TcpListener;
+use std::rc::Rc;
 use std::sync::{Mutex, PoisonError};
 use std::thread;
 
+use php_value::error_handler::{self, E_ALL, Error};
 use php_value::stream::{self, Resource};
 use php_value::{PhpArray, Value};
 use rstest::rstest;
 use serde_json::{Value as Json, json};
 use symfony_http_client::contracts::HttpClientInterface as _;
-use symfony_http_client::internal::plain_fopen;
 use symfony_http_client::response::stream_wrapper::StreamWrapper;
 use symfony_http_client::{MockHttpClient, MockResponse, ResponseFactory};
 
@@ -105,17 +107,40 @@ fn meta_json(array: &PhpArray, skip: &[&str]) -> Json {
     Json::Object(map)
 }
 
-fn warnings() -> Json {
-    Json::Array(
-        stream::take_warnings()
-            .into_iter()
-            .map(|w| json!([2, w]))
-            .collect(),
-    )
+/// The errors an installed handler got, until they are taken.
+#[derive(Clone, Default)]
+struct Errors(Rc<RefCell<Vec<Error>>>);
+
+impl Errors {
+    /// Runs `f` with the recorder's error handler.
+    fn collecting<R>(f: impl FnOnce(&Self) -> R) -> R {
+        let errors = Self::default();
+        let raised = errors.clone();
+        error_handler::with_handler(
+            E_ALL,
+            move |error| {
+                raised.0.borrow_mut().push(error.clone());
+                Ok(true)
+            },
+            || f(&errors),
+        )
+    }
+
+    fn take(&self) -> Json {
+        self.0
+            .take()
+            .iter()
+            .map(|e| json!([e.level.constant(), e.message.to_string_lossy()]))
+            .collect()
+    }
 }
 
 /// What the recorder keeps of a case, from this port.
 fn run(path: &str, connections: usize) -> Json {
+    Errors::collecting(|errors| run_collecting(path, connections, errors))
+}
+
+fn run_collecting(path: &str, connections: usize, errors: &Errors) -> Json {
     let recorded: Json = serde_json::from_str(RECORDED).unwrap();
     let port = recorded["port"].as_u64().unwrap();
     let listener = TcpListener::bind(("127.0.0.1", u16::try_from(port).unwrap())).unwrap();
@@ -125,11 +150,10 @@ fn run(path: &str, connections: usize) -> Json {
         connections,
     );
 
-    plain_fopen::register();
-    stream::take_warnings();
+    php2rust_http_stream::register();
     let url = format!("http://127.0.0.1:{port}{path}");
     let h: Option<Resource> = stream::fopen(url.as_bytes(), b"r").unwrap();
-    let mut case = json!({"path": path, "opened": h.is_some(), "open_warnings": warnings()});
+    let mut case = json!({"path": path, "opened": h.is_some(), "open_warnings": errors.take()});
     if let Some(h) = h {
         let meta = stream::stream_get_meta_data(&h).unwrap();
         case["meta_keys"] = Json::Array(meta.keys().map(|k| json(&k.to_value())).collect());
@@ -141,9 +165,9 @@ fn run(path: &str, connections: usize) -> Json {
         case["ftell"] = json!(stream::ftell(&h).unwrap());
         case["feof"] = json!(stream::feof(&h).unwrap());
         case["fseek_end"] = json!(stream::fseek(&h, 0, stream::SEEK_END).unwrap());
-        case["fseek_end_warnings"] = warnings();
+        case["fseek_end_warnings"] = errors.take();
         case["fseek_start"] = json!(stream::fseek(&h, 0, stream::SEEK_SET).unwrap());
-        case["fseek_start_warnings"] = warnings();
+        case["fseek_start_warnings"] = errors.take();
         let mut reads = Vec::new();
         while !stream::feof(&h).unwrap() {
             let data = stream::fread(&h, 8192).unwrap();
@@ -156,9 +180,9 @@ fn run(path: &str, connections: usize) -> Json {
         let meta = stream::stream_get_meta_data(&h).unwrap();
         case["meta_after"] = meta_json(&meta, &["wrapper_data", "unread_bytes"]);
         case["fflush"] = json!(stream::fflush(&h).unwrap());
-        case["fflush_warnings"] = warnings();
+        case["fflush_warnings"] = errors.take();
         case["fwrite"] = json!(stream::fwrite(&h, b"x").unwrap());
-        case["fwrite_warnings"] = warnings();
+        case["fwrite_warnings"] = errors.take();
         stream::fclose(&h).unwrap();
     }
     case["requests"] = json!(server.join().unwrap());
@@ -240,8 +264,8 @@ fn a_response_stream_is_statted_by_its_wrapper() {
             Some(&Value::Int(value))
         );
     }
-    assert_eq!(
-        recorded["fflush"],
-        json!([stream::fflush(&h).unwrap(), warnings()])
-    );
+    Errors::collecting(|errors| {
+        let flushed = stream::fflush(&h).unwrap();
+        assert_eq!(recorded["fflush"], json!([flushed, errors.take()]));
+    });
 }

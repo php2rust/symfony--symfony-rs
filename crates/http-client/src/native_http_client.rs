@@ -4,19 +4,17 @@
 //!
 //! PHP builds a stream context and closures that capture the request's
 //! `$info` by reference; here the context is an
-//! [`HttpContext`], the closures are [`Resolver`], [`RedirectResolver`],
+//! [`NativeContext`], the closures are [`Resolver`], [`RedirectResolver`],
 //! [`OnProgress`] and [`notification`], and `$info` is the response's
 //! info array, which they lock for each update. The wrapper itself is
-//! [`http_wrapper`].
-//!
-//! Not supported, as the wrapper has no use for them: the `ssl` options
-//! `passphrase` and `ciphers`. PHP's logger is not ported.
+//! compatibility-tools' `php2rust-http-stream`, whose README tells what
+//! its TLS refuses. PHP's logger is not ported.
 //!
 //! Upstream: symfony/http-client NativeHttpClient.php
 
 use std::collections::HashMap;
 use std::net::{IpAddr, ToSocketAddrs};
-use std::path::{Path, PathBuf};
+use std::path::Path;
 use std::sync::{Arc, Mutex, PoisonError};
 
 use php_value::{Key, PhpArray, Value, clock, stream};
@@ -27,8 +25,8 @@ use crate::exception::{Exception, Result};
 use crate::http_client_trait::{
     self, BodyCallback, CHUNK_SIZE, HttpClientTrait, Proxy, UrlParts, get_proxy,
 };
-use crate::internal::http_wrapper::{HttpContext, Notification, SslOptions};
 use crate::internal::native_client_state::NativeClientState;
+use crate::internal::native_context::{NativeContext, Notification};
 use crate::response::native_response::NativeResponse;
 use crate::response::transport::Core;
 
@@ -190,6 +188,7 @@ impl NativeHttpClient {
                 )));
             }
             peer_fingerprint.remove(&Key::from("pin-sha256"));
+            options.insert("peer_fingerprint", Value::Array(peer_fingerprint));
         }
 
         let mut info = PhpArray::new();
@@ -290,7 +289,7 @@ impl NativeHttpClient {
         let protocol =
             min_version(string_option(&options, "http_version").filter(|v| is_truthy_str(v)));
         let max_connect_duration = float_option(&options, "max_connect_duration");
-        let context = HttpContext {
+        let context = NativeContext {
             protocol_version: protocol.clone(),
             method: method.to_owned(),
             content: body,
@@ -302,26 +301,7 @@ impl NativeHttpClient {
             },
             proxy: None,
             request_fulluri: false,
-            ssl: SslOptions {
-                verify_peer: bool_option(&options, "verify_peer"),
-                verify_peer_name: bool_option(&options, "verify_host"),
-                cafile: string_option(&options, "cafile").map(PathBuf::from),
-                capath: string_option(&options, "capath").map(PathBuf::from),
-                local_cert: string_option(&options, "local_cert").map(PathBuf::from),
-                local_pk: string_option(&options, "local_pk").map(PathBuf::from),
-                peer_name: None,
-                peer_fingerprint: peer_fingerprint
-                    .iter()
-                    .map(|(k, v)| {
-                        (
-                            key_string(k),
-                            String::from_utf8_lossy(&bytes(v)).into_owned(),
-                        )
-                    })
-                    .collect(),
-                crypto_method,
-                capture_peer_cert_chain: bool_option(&options, "capture_peer_cert_chain"),
-            },
+            ssl: ssl_options(&options, crypto_method),
             bindto: bindto.filter(|b| is_truthy_str(b)),
         };
 
@@ -610,7 +590,7 @@ impl Resolver {
     pub fn resolve(
         self,
         multi: &NativeClientState,
-        context: &mut HttpContext,
+        context: &mut NativeContext,
         core: &Mutex<Core>,
     ) -> Result<(RedirectResolver, String)> {
         let Self {
@@ -743,7 +723,7 @@ impl RedirectResolver {
         &mut self,
         multi: &NativeClientState,
         location: Option<&[u8]>,
-        context: &mut HttpContext,
+        context: &mut NativeContext,
         core: &Mutex<Core>,
     ) -> Result<Option<String>> {
         let lock = || core.lock().unwrap_or_else(PoisonError::into_inner);
@@ -839,7 +819,7 @@ impl RedirectResolver {
                 is_ssl,
             )
         } else {
-            context.ssl.peer_name.is_some()
+            context.has_ssl("peer_name")
         };
 
         if dns {
@@ -985,10 +965,38 @@ fn dns_resolve(
     Ok(bracketed)
 }
 
+/// `$context['ssl']`.
+fn ssl_options(options: &PhpArray, crypto_method: i64) -> PhpArray {
+    let mut ssl = PhpArray::new();
+    for (name, option) in [
+        ("verify_peer", "verify_peer"),
+        ("verify_peer_name", "verify_host"),
+        ("cafile", "cafile"),
+        ("capath", "capath"),
+        ("local_cert", "local_cert"),
+        ("local_pk", "local_pk"),
+        ("passphrase", "passphrase"),
+        ("ciphers", "ciphers"),
+        ("peer_fingerprint", "peer_fingerprint"),
+        ("capture_peer_cert_chain", "capture_peer_cert_chain"),
+    ] {
+        let value = info_get(options, option);
+        if !value.is_null() {
+            ssl.insert(name, value);
+        }
+    }
+    let has_fingerprint = info_get(options, "peer_fingerprint").is_truthy();
+    ssl.insert("allow_self_signed", Value::Bool(has_fingerprint));
+    ssl.insert("SNI_enabled", Value::Bool(true));
+    ssl.insert("disable_compression", Value::Bool(true));
+    ssl.insert("crypto_method", Value::Int(crypto_method));
+    ssl
+}
+
 /// `configureHeadersAndProxy($context, $host, $requestHeaders, $proxy,
 /// $isSsl)`: whether the request goes through the proxy.
 fn configure_headers_and_proxy(
-    context: &mut HttpContext,
+    context: &mut NativeContext,
     host: &str,
     mut request_headers: Vec<Vec<u8>>,
     proxy: Option<&Proxy>,
@@ -996,7 +1004,7 @@ fn configure_headers_and_proxy(
 ) -> bool {
     let Some(proxy) = proxy else {
         context.header = request_headers;
-        context.ssl.peer_name = Some(host.to_owned());
+        context.set_peer_name(Some(host));
         return false;
     };
 
@@ -1008,7 +1016,7 @@ fn configure_headers_and_proxy(
             context.proxy = None;
             context.request_fulluri = false;
             context.header = request_headers;
-            context.ssl.peer_name = Some(host.to_owned());
+            context.set_peer_name(Some(host));
             return false;
         }
     }
@@ -1020,7 +1028,7 @@ fn configure_headers_and_proxy(
     context.proxy = Some(proxy.url.clone());
     context.request_fulluri = !is_ssl;
     context.header = request_headers;
-    context.ssl.peer_name = None;
+    context.set_peer_name(None);
     true
 }
 

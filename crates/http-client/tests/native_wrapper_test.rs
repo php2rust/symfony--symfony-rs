@@ -1,21 +1,20 @@
-//! The http:// stream wrapper port against PHP's: each recorded case
-//! (`tests/data/native_wrapper.json`, `scripts/record.sh
-//! http-client-native-wrapper`) is opened again on a server that answers
-//! with the same canned bytes, and gives the same raw request, warning,
-//! `wrapper_data`, body and notifications.
-//!
-//! Cases with context options `NativeHttpClient` never sets
-//! (`user_agent`, `ignore_errors` off, `auto_decode` on) are left out.
+//! compatibility-tools' `http://` stream wrapper, which `NativeHttpClient`
+//! uses, against PHP's: each recorded case (`tests/data/native_wrapper.json`,
+//! `scripts/record.sh http-client-native-wrapper`) is opened again on a
+//! server that answers with the same canned bytes, and gives the same raw
+//! request, warning, `wrapper_data`, body and notifications.
 //!
 //! Upstream: none
 
 use std::io::{Read, Write};
 use std::net::TcpListener;
-use std::sync::mpsc;
+use std::sync::{Arc, Mutex, mpsc};
 use std::time::{Duration, Instant};
 
-use serde_json::Value as Json;
-use symfony_http_client::internal::http_wrapper::{self, Failure, HttpContext, Notification};
+use php_value::stream::{self, Resource};
+use php_value::{Key, PhpArray, Value, error_handler};
+use php2rust_http_stream::{Notification, Notifier, fopen};
+use serde_json::{Value as Json, json};
 
 use crate::http_client_test_case::port_8058;
 
@@ -92,38 +91,68 @@ impl SplitInner for Vec<u8> {
     }
 }
 
-fn context(json: &Json) -> HttpContext {
-    let header = match &json["header"] {
-        Json::String(text) => text.split("\r\n").map(|h| h.as_bytes().to_vec()).collect(),
-        Json::Array(lines) => lines
-            .iter()
-            .filter_map(Json::as_str)
-            .map(|h| h.as_bytes().to_vec())
-            .collect(),
-        _ => Vec::new(),
-    };
-    HttpContext {
-        protocol_version: match &json["protocol_version"] {
-            Json::String(v) => v.clone(),
-            Json::Number(n) => n.to_string(),
-            _ => "1.1".to_owned(),
-        },
-        method: json["method"].as_str().unwrap_or("GET").to_owned(),
-        content: json["content"]
-            .as_str()
-            .unwrap_or_default()
-            .as_bytes()
-            .to_vec(),
-        header,
-        timeout: json["timeout"].as_f64().unwrap_or(60.0),
-        proxy: json["proxy"].as_str().map(str::to_owned),
-        request_fulluri: json["request_fulluri"].as_bool().unwrap_or(false),
-        ..HttpContext::default()
+fn php(json: &Json) -> Value {
+    match json {
+        Json::Null => Value::Null,
+        Json::Bool(b) => Value::Bool(*b),
+        Json::Number(n) => n
+            .as_i64()
+            .map_or_else(|| Value::Float(n.as_f64().unwrap()), Value::Int),
+        Json::String(s) => Value::from(s.as_str()),
+        Json::Array(list) => Value::Array(PhpArray::list(list.iter().map(php))),
+        Json::Object(map) => {
+            let mut array = PhpArray::new();
+            for (key, value) in map {
+                array.insert(key.as_str(), php(value));
+            }
+            Value::Array(array)
+        }
     }
 }
 
+fn notification_json(event: &Notification) -> Json {
+    json!([
+        event.code as i64,
+        event.severity as i64,
+        event.message.as_ref().map(|m| m.to_string_lossy()),
+        event.message_code,
+        event.bytes_transferred,
+        event.bytes_max,
+    ])
+}
+
+/// `stream_get_meta_data($h)[$name]`.
+fn meta(h: &Resource, name: &str) -> Value {
+    let data = stream::stream_get_meta_data(h).unwrap();
+    data.get(&Key::from(name)).cloned().unwrap_or_default()
+}
+
+/// The recorder's read loop: the whole body, until the end, 2 seconds or a
+/// timed-out stream.
+fn read(h: &Resource) -> Vec<u8> {
+    stream::stream_set_blocking(h, false).unwrap();
+    let deadline = Instant::now() + Duration::from_secs(2);
+    let mut body = Vec::new();
+    while !stream::feof(h).unwrap() && Instant::now() < deadline {
+        stream::stream_select(&mut vec![h.clone()], Some(0), 50_000).unwrap();
+        let data = stream::fread(h, 16372).unwrap();
+        if meta(h, "timed_out") == Value::Bool(true) {
+            break;
+        }
+        body.extend(data.map_or_default(|data| data.as_bytes().to_vec()));
+    }
+    stream::fclose(h).unwrap();
+    body
+}
+
+fn lines(value: &Value) -> Json {
+    let lines = value.as_array().unwrap().values();
+    lines
+        .map(|line| line.to_php_string().unwrap().to_string_lossy().into_owned())
+        .collect()
+}
+
 #[test]
-#[expect(clippy::too_many_lines, reason = "one loop over the recorded cases")]
 fn native_wrapper_cases() {
     let data: Json = serde_json::from_str(include_str!("data/native_wrapper.json")).expect("JSON");
     let answers = data["answers"].as_object().expect("answers").clone();
@@ -133,14 +162,6 @@ fn native_wrapper_cases() {
     let mut failures = Vec::new();
 
     for case in data["cases"].as_array().expect("cases") {
-        let name = case["name"].as_str().unwrap_or_default();
-        let json_context = &case["context"];
-        if json_context.get("user_agent").is_some()
-            || json_context["ignore_errors"] == Json::Bool(false)
-            || json_context["auto_decode"] == Json::Bool(true)
-        {
-            continue;
-        }
         let path = case["path"].as_str().unwrap_or_default();
         let local = !path.starts_with("http");
         let url = if let Some(userinfo) = path.strip_prefix('@') {
@@ -150,7 +171,6 @@ fn native_wrapper_cases() {
         } else {
             path.to_owned()
         };
-
         let server = local.then(|| {
             let listener = listener.try_clone().expect("listener");
             let answers = answers.clone();
@@ -158,77 +178,37 @@ fn native_wrapper_cases() {
             std::thread::spawn(move || serve(&listener, &answers, &sender))
         });
 
-        let mut notifications = Vec::new();
-        let mut notify = |event: Notification| -> Result<(), ()> {
-            notifications.push(match event {
-                Notification::Connect => (2, 0, 0),
-                Notification::Progress { dl_now, dl_size } => (7, dl_now, dl_size),
-            });
-            Ok(())
+        let events = Arc::new(Mutex::new(Vec::new()));
+        let notifier = {
+            let events = Arc::clone(&events);
+            Notifier::new(move |event| {
+                events.lock().unwrap().push(notification_json(event));
+                Ok(())
+            })
         };
-        let opened = http_wrapper::open(&url, &context(json_context), &mut notify);
+        let mut options = PhpArray::new();
+        options.insert("http", php(&case["context"]));
+        let context = stream::stream_context_create(&options).unwrap();
+        let (h, errors) = error_handler::collect(|| {
+            fopen(url.as_bytes(), b"r", Some(&context), Some(&notifier)).unwrap()
+        });
+        // The recorder keeps the last one.
+        let warning = errors.last().map_or(Json::Null, |e| {
+            json!([e.level.constant(), e.message.to_string_lossy()])
+        });
+        let opened = h.is_some();
+        let wrapper_data = h
+            .as_ref()
+            .map_or(Json::Null, |h| lines(&meta(h, "wrapper_data")));
+        let body = h.as_ref().map_or_default(read);
+        let request = server.map(|server| {
+            drop(server.join());
+            requests
+                .recv_timeout(Duration::from_secs(1))
+                .unwrap_or_default()
+        });
 
-        let mut check = |what: &str, ok: bool, detail: String| {
-            if !ok {
-                failures.push(format!("{name}: {what}: {detail}"));
-            }
-        };
-
-        let mut body = Vec::new();
-        match opened {
-            Ok(mut stream) => {
-                check(
-                    "opened",
-                    case["opened"] == Json::Bool(true),
-                    "PHP did not open it".to_owned(),
-                );
-                let wrapper_data: Vec<String> = stream
-                    .wrapper_data
-                    .iter()
-                    .map(|l| String::from_utf8_lossy(l).into_owned())
-                    .collect();
-                let expected: Vec<String> = case["wrapper_data"]
-                    .as_array()
-                    .into_iter()
-                    .flatten()
-                    .filter_map(Json::as_str)
-                    .map(str::to_owned)
-                    .collect();
-                check(
-                    "wrapper_data",
-                    wrapper_data == expected,
-                    format!("{wrapper_data:?} != {expected:?}"),
-                );
-
-                let deadline = Instant::now() + Duration::from_secs(2);
-                // The recorder stops at a timed-out stream.
-                while !stream.eof() && !stream.timed_out() && Instant::now() < deadline {
-                    if !stream.ready() {
-                        std::thread::sleep(Duration::from_millis(1));
-                        continue;
-                    }
-                    let mut notify = |event: Notification| -> Result<(), ()> {
-                        if let Notification::Progress { dl_now, dl_size } = event {
-                            notifications.push((7, dl_now, dl_size));
-                        }
-                        Ok(())
-                    };
-                    body.extend(stream.read(16372, &mut notify).unwrap_or_default());
-                }
-                stream.close();
-            }
-            Err(Failure::Warning(warning)) => {
-                let expected = case["warning"][1].as_str().unwrap_or_default();
-                check(
-                    "warning",
-                    warning.message == expected,
-                    format!("{:?} != {expected:?}", warning.message),
-                );
-            }
-            Err(Failure::Callback(())) => check("open", false, "callback error".to_owned()),
-        }
-
-        let expected_body: Vec<u8> = case["reads"]
+        let recorded_body: Vec<u8> = case["reads"]
             .as_array()
             .into_iter()
             .flatten()
@@ -236,47 +216,24 @@ fn native_wrapper_cases() {
             .filter(|r| *r != "TIMED OUT")
             .flat_map(base64)
             .collect();
-        check(
-            "body",
-            body == expected_body,
-            format!(
-                "{:?} != {:?}",
-                String::from_utf8_lossy(&body),
-                String::from_utf8_lossy(&expected_body)
-            ),
-        );
-
-        let expected_notifications: Vec<(i64, i64, i64)> = case["notifications"]
-            .as_array()
-            .into_iter()
-            .flatten()
-            .filter_map(|n| {
-                let code = n[0].as_i64()?;
-                matches!(code, 2 | 7)
-                    .then(|| (code, n[4].as_i64().unwrap_or(0), n[5].as_i64().unwrap_or(0)))
-            })
-            .collect();
-        check(
-            "notifications",
-            notifications == expected_notifications,
-            format!("{notifications:?} != {expected_notifications:?}"),
-        );
-
-        if let Some(server) = server {
-            drop(server.join());
-            let request = requests
-                .recv_timeout(Duration::from_secs(1))
-                .unwrap_or_default();
-            let expected = case["request"].as_str().map_or_else(Vec::new, base64);
-            check(
-                "request",
-                request == expected,
-                format!(
-                    "{:?} != {:?}",
-                    String::from_utf8_lossy(&request),
-                    String::from_utf8_lossy(&expected)
-                ),
-            );
+        let expected = json!({
+            "opened": case["opened"],
+            "warning": case["warning"],
+            "wrapper_data": case["wrapper_data"],
+            "body": String::from_utf8_lossy(&recorded_body),
+            "notifications": case["notifications"],
+            "request": case["request"],
+        });
+        let actual = json!({
+            "opened": opened,
+            "warning": warning,
+            "wrapper_data": wrapper_data,
+            "body": String::from_utf8_lossy(&body),
+            "notifications": *events.lock().unwrap(),
+            "request": request.map(|r| php_value::base64::encode(&r)),
+        });
+        if actual != expected {
+            failures.push(format!("{}:\n {actual}\n!= {expected}", case["name"]));
         }
     }
 

@@ -5,7 +5,7 @@
 //!
 //! `testNormalizeBodyMultipartForwardStream` (group `network`) downloads
 //! a file with PHP's `http://` wrapper (`fopen()`, registered by
-//! `plain_fopen::register()`) and with a client's `toStream()`; it skips,
+//! `php2rust_http_stream::register()`) and with a client's `toStream()`; it skips,
 //! with a note on stderr, when the host cannot be reached.
 //!
 //! Upstream: symfony/http-client Tests/HttpClientTraitTest.php
@@ -25,7 +25,6 @@ use symfony_http_client::http_client_trait::{
     BodyCallback, CHUNK_SIZE, normalize_body, normalize_peer_fingerprint, parse_url,
     remove_dot_segments, resolve_url,
 };
-use symfony_http_client::internal::plain_fopen;
 use symfony_http_client::response::stream_wrapper::StreamWrapper;
 use symfony_http_client::{Exception, HttpClient, HttpClientTrait, UrlParts};
 use symfony_http_client_contracts::options_defaults;
@@ -232,7 +231,7 @@ const EMOJI_URL: &str = "https://github.githubassets.com/images/icons/emoji/unic
 /// `provideNormalizeBodyMultipartForwardStream()`'s `native` case:
 /// `fopen($url, 'r')`.
 fn native_stream() -> Value {
-    plain_fopen::register();
+    php2rust_http_stream::register();
     Value::Resource(stream::fopen(EMOJI_URL.as_bytes(), b"r").unwrap().unwrap())
 }
 

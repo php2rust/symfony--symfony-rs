@@ -47,8 +47,8 @@ psr-http-client = { workspace = true }
 psr-http-factory = { workspace = true }
 # idn_to_ascii() with UTS #46 (PLAN.md stack row "HttpClient").
 idna = "1.1.0"
-# NativeHttpClient's https:// and fingerprints (PLAN.md stack row "Wire and TLS for HttpClient").
-md-5 = "0.11.0"
+# NativeHttpClient's http:// and https:// streams (PLAN.md stack row "Wire and TLS for HttpClient").
+php2rust-http-stream = { workspace = true }
 # strtotime() of HarFileResponseFactory.
 php-date = { workspace = true }
 php-pcre = { workspace = true }
@@ -58,11 +58,7 @@ psr-cache = { workspace = true }
 psr-http-message = { workspace = true }
 # RetryableHttpClient's logger.
 psr-log = { workspace = true }
-rustls = { version = "0.23.48", default-features = false, features = ["ring", "std", "tls12"] }
-rustls-native-certs = "0.8.5"
-# The `bindto` socket option: bind before connect (PLAN.md stack row "Wire and TLS for HttpClient").
-socket2 = "0.6.5"
-sha1 = "0.11.0"
+# CachingHttpClient's cache keys.
 sha2 = "0.11.2"
 # Decoding gzip answers (PLAN.md stack row "gzip and deflate for HttpClient").
 flate2 = "1.1.11"
@@ -89,7 +85,13 @@ symfony-cache = { path = "../cache" }
 symfony-http-client = { path = ".", features = ["dependency-injection", "data-collector", "http-kernel"] }
 symfony-dependency-injection = { path = "../dependency-injection" }
 symfony-http-kernel = { path = "../http-kernel" }
+# http_client_trait_test's digests.
+md-5 = "0.11.0"
 rstest = "0.26.1"
+# test_redirect_server's and the trust tests' TLS server.
+rcgen = { version = "0.14.12", default-features = false, features = ["pem", "ring"] }
+rustls = { version = "0.23.48", default-features = false, features = ["ring", "std", "tls12"] }
+sha1 = "0.11.0"
 serde_json = { version = "1.0.154", features = ["preserve_order"] }
 symfony-http-client-contracts = { path = "../http-client-contracts", features = ["test-server"] }
 

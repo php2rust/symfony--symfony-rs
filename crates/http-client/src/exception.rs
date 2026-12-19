@@ -62,6 +62,22 @@ impl Kind {
         })
     }
 
+    /// The kind of a class. An HTTP exception, which has a response, stays
+    /// a class name.
+    fn of_class(class: String) -> Self {
+        [
+            Self::InvalidArgument,
+            Self::Transport,
+            Self::Timeout,
+            Self::ChunkCacheItemNotFound,
+            Self::Json,
+            Self::EventSource,
+        ]
+        .into_iter()
+        .find(|kind| kind.full_name() == Some(class.as_str()))
+        .unwrap_or(Self::Other(class))
+    }
+
     /// The fully qualified class name of the component's classes.
     const fn full_name(&self) -> Option<&'static str> {
         Some(match self {
@@ -426,7 +442,8 @@ impl Exception {
 
 impl From<Thrown> for Exception {
     fn from(thrown: Thrown) -> Self {
-        let mut exception = Self::other(thrown.class, thrown.message).with_code(thrown.code);
+        let mut exception =
+            Self::new(Kind::of_class(thrown.class), thrown.message).with_code(thrown.code);
         if let Some(previous) = thrown.previous {
             exception = exception.with_previous(Self::from(*previous));
         }

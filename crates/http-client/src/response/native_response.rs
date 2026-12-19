@@ -15,7 +15,7 @@ use std::fmt;
 use std::sync::atomic::{AtomicI64, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError, Weak};
 
-use php_value::{Key, PhpArray, PhpString, Value, clock};
+use php_value::{Key, PhpArray, PhpString, Value, clock, stream};
 
 use crate::callback::Callback;
 use crate::chunk::DataChunk;
@@ -24,8 +24,8 @@ use crate::exception::{Exception, Result};
 use crate::http_client_trait::UrlParts;
 use crate::internal::client_state::{Activity, Multi};
 use crate::internal::dechunker::Dechunker;
-use crate::internal::http_wrapper::{self, Failure, HttpContext, HttpStream};
 use crate::internal::native_client_state::NativeClientState;
+use crate::internal::native_context::{NativeContext, NativeHandle};
 use crate::native_http_client::{
     OnProgress, Progress, RedirectResolver, Resolver, implode_url, notification, url_host,
 };
@@ -41,7 +41,7 @@ static NEXT_ID: AtomicI64 = AtomicI64::new(1);
 #[expect(clippy::struct_excessive_bools, reason = "the response's state flags")]
 struct Fields {
     /// `$context`, until the request is open.
-    context: Option<HttpContext>,
+    context: Option<NativeContext>,
     /// The context's `protocol_version` as PHP shows it in `debug`.
     protocol: String,
     /// `$resolver`, until the request is open.
@@ -54,7 +54,7 @@ struct Fields {
     /// `$dechunker`: `None` once the response is closed.
     dechunker: Option<Dechunker>,
     /// `$handle`; taken out while a read runs.
-    handle: Option<HttpStream>,
+    handle: Option<NativeHandle>,
     /// `$url`.
     url: String,
     /// The host of the open handle (`$openHandles[$id][6]`).
@@ -90,7 +90,7 @@ impl NativeResponse {
     #[expect(clippy::too_many_arguments, reason = "PHP's constructor")]
     pub(crate) fn new(
         multi: Arc<NativeClientState>,
-        context: HttpContext,
+        context: NativeContext,
         protocol: String,
         url: &UrlParts,
         options: &PhpArray,
@@ -236,7 +236,7 @@ impl NativeResponse {
             .info
             .insert("start_time", Value::Float(start_time));
 
-        let result: Result<HttpStream> = (|| {
+        let result: Result<NativeHandle> = (|| {
             let (mut redirect, mut url): (RedirectResolver, String) =
                 resolver.resolve(&self.multi, &mut context, &self.core)?;
 
@@ -287,13 +287,13 @@ impl NativeResponse {
                 }
 
                 // Send request and follow redirects when needed
-                let mut notify = |event| notification(&self.core, on_progress.as_deref(), event);
-                let handle = http_wrapper::open(&url, &context, &mut notify).map_err(
-                    |failure| match failure {
-                        Failure::Warning(warning) => Exception::transport(warning.message),
-                        Failure::Callback(e) => e,
-                    },
-                )?;
+                let response = self.this.clone();
+                let on_progress = on_progress.clone();
+                let handle = context.open(&url, move |event| match response.upgrade() {
+                    Some(response) => notification(&response.core, on_progress.as_deref(), event),
+                    None => Ok(()),
+                })?;
+                let wrapper_data = handle.wrapper_data()?;
 
                 let location = {
                     let mut core = lock(&self.core);
@@ -306,7 +306,7 @@ impl NativeResponse {
                             .unwrap_or_default(),
                     );
                     transport::add_response_headers_debug(
-                        &handle.wrapper_data,
+                        &wrapper_data,
                         &mut core.info,
                         &mut core.headers,
                         &mut debug,
@@ -324,7 +324,10 @@ impl NativeResponse {
                     &mut context,
                     &self.core,
                 )? {
-                    None => return Ok(handle),
+                    None => {
+                        handle.set_non_blocking()?;
+                        return Ok(handle);
+                    }
                     Some(next) => url = next,
                 }
                 handle.close();
@@ -347,13 +350,12 @@ impl NativeResponse {
             }
         };
 
-        if context.ssl.capture_peer_cert_chain
-            && let Some(chain) = &handle.peer_certificate_chain
+        if context.has_ssl("capture_peer_cert_chain")
+            && let Some(chain) = context.ssl_option("peer_certificate_chain")
         {
-            let chain = PhpArray::list(chain.iter().map(|der| Value::String(der.clone().into())));
             lock(&self.core)
                 .info
-                .insert("peer_certificate_chain", Value::Array(chain));
+                .insert("peer_certificate_chain", chain.clone());
         }
 
         let (remaining, http_code, redirect_url) = {
@@ -435,7 +437,7 @@ impl NativeResponse {
                     fields.on_progress.clone(),
                 )
             };
-            let Some(mut handle) = handle else {
+            let Some(handle) = handle else {
                 continue;
             };
             let mut remaining = remaining;
@@ -450,9 +452,7 @@ impl NativeResponse {
                 } else {
                     usize::try_from(remaining).unwrap_or(usize::MAX)
                 };
-                let mut notify =
-                    |event| notification(&response.core, on_progress.as_deref(), event);
-                match handle.read(length, &mut notify) {
+                match handle.read(length) {
                     Ok(data) if !data.is_empty() => {
                         native.lock().sleep = false;
                         let data = if -1 == remaining {
@@ -682,46 +682,40 @@ impl TransportResponse for NativeResponse {
             }
         }
 
-        let mut timeout = timeout.max(0.0);
+        let mut timeout = timeout.clamp(0.0, 3600.0);
         let mut handles = Vec::new();
         let open = native.lock().open_handles.clone();
         for (_, weak) in open {
             let Some(response) = weak.upgrade() else {
                 continue;
             };
-            if response.fields().handle.is_none() {
+            let Some(handle) = response
+                .fields()
+                .handle
+                .as_ref()
+                .map(|handle| handle.stream().clone())
+            else {
                 continue;
-            }
+            };
             let pause_expiry = *lock(&response.pause_expiry);
             let now = now();
             if 0.0 != pause_expiry && now < pause_expiry {
                 timeout = timeout.min(pause_expiry - now);
                 continue;
             }
-            handles.push(response);
+            handles.push(handle);
         }
 
         if handles.is_empty() {
-            std::thread::sleep(std::time::Duration::from_secs_f64(timeout.min(3600.0)));
+            std::thread::sleep(std::time::Duration::from_secs_f64(timeout));
             return 0;
         }
 
-        // stream_select(): poll the streams until one can be read.
-        let deadline = now() + timeout;
-        loop {
-            let ready = handles
-                .iter()
-                .filter(|r| r.fields().handle.as_mut().is_some_and(HttpStream::ready))
-                .count();
-            if 0 < ready {
-                return i32::try_from(ready).unwrap_or(i32::MAX);
-            }
-            let left = deadline - now();
-            if 0.0 >= left {
-                return 0;
-            }
-            std::thread::sleep(std::time::Duration::from_secs_f64(left.min(0.0005)));
-        }
+        let timeout = std::time::Duration::from_secs_f64(timeout);
+        let seconds = i64::try_from(timeout.as_secs()).unwrap_or(i64::MAX);
+        let microseconds = i64::from(timeout.subsec_micros());
+        stream::stream_select(&mut handles, Some(seconds), microseconds)
+            .map_or(-1, |ready| i32::try_from(ready).unwrap_or(i32::MAX))
     }
 
     fn close(&self) {
