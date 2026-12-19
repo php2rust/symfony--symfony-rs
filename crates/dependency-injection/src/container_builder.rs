@@ -1361,13 +1361,18 @@ impl ContainerBuilder {
                     "Resolving an IteratorArgument (a RewindableGenerator) of a builder that is not shared",
                 ));
             };
-            if !self.services.outlives() {
+            // A builder that its services keep cannot empty a captured
+            // array when it is dropped: the generator gets one of its own.
+            let inline_services = if self.services.outlives() {
+                InlineServices::new()
+            } else {
                 self.captured_inline_services.add(inline_services);
-            }
+                inline_services.clone()
+            };
             return Ok(lazy::rewindable_generator(
                 shared,
                 &iterator.values(),
-                inline_services.clone(),
+                inline_services,
             ));
         }
         if let Some(locator) = ServiceLocatorArgument::from_value(value) {

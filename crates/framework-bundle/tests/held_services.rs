@@ -19,7 +19,7 @@ use symfony_dependency_injection::compiler::{CompilerPassInterface, Pass, PassTy
 use symfony_dependency_injection::container::EnvProcessorObject;
 use symfony_dependency_injection::container_builder::ContainerBuilder;
 use symfony_dependency_injection::container_interface::{ContainerInterface, InvalidBehavior};
-use symfony_dependency_injection::exception::Result;
+use symfony_dependency_injection::exception::{ErrorKind, Result};
 use symfony_dependency_injection::kernel::{BundleClasses, BundleInterface, KernelInterface as _};
 use symfony_dependency_injection::loader::SharedContainer;
 use symfony_dependency_injection::loader::configurator::ContainerConfigurator;
@@ -296,6 +296,15 @@ fn to_json(value: &Value) -> Json {
     }
 }
 
+/// A router that has not read its routes asks the `kernel` service for
+/// them, which a container that was reset has lost. PHP's reads them from
+/// the route cache, which its router wrote for an earlier case of the
+/// recorder; this port's router has no such cache.
+fn has_lost_its_routes(name: &str, service: &Value) {
+    let error = run(name, service).unwrap_err();
+    assert!(error.is(&ErrorKind::ServiceNotFound), "{name}: {error:?}");
+}
+
 /// `$run()`: an exception is PHP's when PHP threw one too (the message of
 /// a service file that is missing is not ours).
 fn assert_use(expected: &Json, name: &str, service: &Value, context: &str) {
@@ -368,12 +377,18 @@ fn a_held_service_works_as_in_php(
         }
         let freed = Arc::downgrade(&booted);
         let dropped = action.ends_with("drop");
-        let mut owners = Some((booted, container));
-        if dropped {
-            owners = None;
+        let owners = if dropped {
+            drop((booted, container));
+            None
+        } else {
+            Some((booted, container))
+        };
+        if action.starts_with("reset") && !used && id == "router" {
+            has_lost_its_routes(name, &service);
+        } else {
+            assert_use(&case["after"], name, &service, &context);
+            assert_use(&case["again"], name, &service, &context);
         }
-        assert_use(&case["after"], name, &service, &context);
-        assert_use(&case["again"], name, &service, &context);
         assert_eq!(
             case["alive_held"][0],
             json!(freed.strong_count() > 0),

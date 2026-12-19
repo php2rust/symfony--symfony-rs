@@ -22,7 +22,9 @@
 //!   with their state.
 //! - A service that holds no handle when it is created, and is given one
 //!   later (a token storage whose user holds an entity manager), is kept
-//!   and keeps the container in turn: `reset()` frees the two.
+//!   and keeps the container in turn: `reset()` frees the two. A console
+//!   command counts as holding one from the start, since it is given its
+//!   application, which holds the command loader.
 //!
 //! Upstream: none (PHP's cycle collector)
 
@@ -322,6 +324,13 @@ impl Entry {
     }
 }
 
+/// `$service instanceof Command` of symfony/console, which this crate does
+/// not depend on.
+fn is_command(service: &Value) -> bool {
+    matches!(service, Value::Object(object)
+        if object.instance_of("Symfony\\Component\\Console\\Command\\Command"))
+}
+
 /// `$services` or `$privates` of a container.
 #[derive(Clone)]
 pub(crate) struct Services {
@@ -382,6 +391,9 @@ impl Services {
     /// Adds a service that the container creates: [`Self::settle`] notes
     /// what it holds when its creation ends.
     pub(crate) fn store(&mut self, id: &str, service: Value) {
+        if is_command(&service) {
+            mark_handle();
+        }
         let mut entry = Entry::Kept {
             service,
             holds_handle: true,

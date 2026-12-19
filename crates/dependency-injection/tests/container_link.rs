@@ -20,7 +20,7 @@ use symfony_dependency_injection::container_builder::{ServiceContainer, containe
 use symfony_dependency_injection::container_interface::ContainerInterface;
 use symfony_dependency_injection::exception::Result;
 use symfony_dependency_injection::object::downcast;
-use symfony_dependency_injection::service_locator::ServiceLocator;
+use symfony_dependency_injection::service_locator::{self, ServiceLocator};
 use symfony_dependency_injection::service_object::ServiceObject;
 use symfony_dependency_injection::{ContainerBuilder, InvalidBehavior, Reference};
 use symfony_expression_language::Expression;
@@ -37,7 +37,7 @@ fn same(a: &Value, b: &Value) -> bool {
 }
 
 fn weak(object: &Value) -> Weak<dyn PhpObject> {
-    Arc::downgrade(object.as_object().expect("an object"))
+    Arc::downgrade(object.as_object().unwrap())
 }
 
 /// The services of both containers below: `app` holds a closure that gives
@@ -82,7 +82,7 @@ fn compiled() -> Arc<dyn ContainerInterface> {
             for id in asked {
                 let container = c.downgrade();
                 let closure = Closure::object(move |_| {
-                    let container = container.upgrade().expect("the container");
+                    let container = container.upgrade().unwrap();
                     Ok(container.get(id, InvalidBehavior::Exception)?.unwrap())
                 });
                 service = service.with_property(id, closure);
@@ -114,7 +114,7 @@ fn compiled() -> Arc<dyn ContainerInterface> {
 fn property(service: &Value, name: &str) -> Value {
     service
         .as_object()
-        .expect("an object")
+        .unwrap()
         .properties()
         .get(&name.into())
         .cloned()
@@ -124,7 +124,7 @@ fn property(service: &Value, name: &str) -> Value {
 /// Calls the closure in the property `name`.
 fn ask(service: &Value, name: &str) -> Value {
     Closure::from_value(&property(service, name))
-        .expect("a closure")
+        .unwrap()
         .invoke(&[])
         .unwrap()
 }
@@ -232,6 +232,9 @@ fn the_last_service_frees_the_container(#[case] container: fn() -> Arc<dyn Conta
 #[test]
 fn iterators_and_locators_keep_the_builder() {
     let mut builder = ContainerBuilder::new();
+    let mut classes = ClassRegistry::new();
+    service_locator::register_classes(&mut classes);
+    builder.set_class_registry(Arc::new(classes));
     let reference = |id: &str| Value::from(Reference::new(id));
     builder.register("leaf", Some("stdClass")).unwrap();
     builder
@@ -260,7 +263,7 @@ fn iterators_and_locators_keep_the_builder() {
 
     {
         let iterator = property(&app, "iterator");
-        let iterator = downcast::<RewindableGenerator>(&iterator).expect("a generator");
+        let iterator = downcast::<RewindableGenerator>(&iterator).unwrap();
         for _ in 0..2 {
             let services: Vec<(Value, Value)> =
                 iterator.get_iterator().map(|pair| pair.unwrap()).collect();
@@ -270,12 +273,12 @@ fn iterators_and_locators_keep_the_builder() {
     }
     let locator = property(&app, "locator");
     let child = downcast::<ServiceLocator>(&locator)
-        .expect("a locator")
+        .unwrap()
         .get("child")
         .unwrap();
     assert!(same(&app, &property(&child, "app")));
     let container = property(&app, "container");
-    let handle = container_handle_of(&container).expect("a container");
+    let handle = container_handle_of(&container).unwrap();
     assert!(same(&app, &get(&*handle, "app")));
 
     drop((app, child, container, locator));
@@ -312,7 +315,7 @@ fn an_expression_may_keep_the_builder() {
 
     // the container that `keeps` holds still keeps `uses`
     assert!(uses.strong_count() > 0);
-    let handle = container_handle_of(&property(&keeps, "value")).expect("a container");
+    let handle = container_handle_of(&property(&keeps, "value")).unwrap();
     assert!(same(&keeps, &get(&*handle, "keeps")));
     assert!(same(
         &get(&*handle, "leaf"),
@@ -367,7 +370,7 @@ fn a_destructor_may_ask_the_container(#[values(false, true)] reset: bool) {
         move |arguments| -> Result<Value> {
             let container = arguments.values().next().cloned().unwrap_or_default();
             Ok(Value::new_object(Destructed {
-                container: ServiceContainer::from_value(&container).expect("a container"),
+                container: ServiceContainer::from_value(&container).unwrap(),
                 ran: Arc::clone(&ran),
             }))
         }

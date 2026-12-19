@@ -122,7 +122,9 @@ impl ReverseContainer {
         tag_name: Option<&str>,
     ) -> Self {
         Self {
-            service_container: HeldContainer::Service(ServiceContainer::from_value(service_container)),
+            service_container: HeldContainer::Service(ServiceContainer::from_value(
+                service_container,
+            )),
             reversible_locator: Locator::Value(reversible_locator),
             tag_name: tag_name.unwrap_or("container.reversible").to_owned(),
         }
