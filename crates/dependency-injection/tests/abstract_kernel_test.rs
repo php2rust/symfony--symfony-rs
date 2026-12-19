@@ -522,10 +522,10 @@ fn testShutdownClearsContainer() {
 fn shutdown_frees_the_container() {
     let var_dir = VarDir::new("shutdownFreesTheContainer");
     let kernel = create_kernel(&var_dir, "test", true);
-    kernel.boot().unwrap();
+    kernel.parent_boot().unwrap();
     let container = Arc::downgrade(&kernel.container().unwrap());
 
-    kernel.shutdown().unwrap();
+    kernel.parent_shutdown().unwrap();
 
     assert!(container.upgrade().is_none());
 }

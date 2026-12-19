@@ -256,27 +256,35 @@ fn request_stack(value: &Value) -> RequestStack {
 // ---------------------------------------------------------------------
 // The container as the controller resolver reads it.
 
-/// The service container as a `Symfony\Component\DependencyInjection\Container`.
-struct ServiceContainer(Arc<dyn ContainerProtected>);
+/// The service container as a `Symfony\Component\DependencyInjection\Container`,
+/// held weakly: it holds the controller resolver.
+struct ServiceContainer(std::sync::Weak<dyn ContainerProtected>);
 
 impl psr_container::ContainerInterface for ServiceContainer {
     fn get(&self, id: &[u8]) -> std::result::Result<Value, psr_container::Throwable> {
         let id = String::from_utf8_lossy(id);
-        match self.0.get(&id, InvalidBehavior::Exception) {
+        let Some(container) = self.0.upgrade() else {
+            return Err(Arc::new(Error::logic(
+                "The container this service was created by is gone.",
+            )));
+        };
+        match container.get(&id, InvalidBehavior::Exception) {
             Ok(value) => Ok(value.unwrap_or_default()),
             Err(e) => Err(Arc::new(e)),
         }
     }
 
     fn has(&self, id: &[u8]) -> bool {
-        std::str::from_utf8(id).is_ok_and(|id| self.0.has(id))
+        let container = self.0.upgrade();
+        container.is_some_and(|c| std::str::from_utf8(id).is_ok_and(|id| c.has(id)))
     }
 }
 
 impl DependencyInjectionContainer for ServiceContainer {
     fn get_removed_ids(&self) -> PhpArray {
         let mut ids = PhpArray::new();
-        for id in self.0.get_removed_ids() {
+        let container = self.0.upgrade();
+        for id in container.map_or_else(Vec::new, |c| c.get_removed_ids()) {
             ids.insert(id.as_str(), Value::Bool(true));
         }
         ids
@@ -438,7 +446,9 @@ pub fn controller_resolver_with(
         ));
     };
     let mut resolver = ContainerControllerResolver::new(
-        ControllerContainer::DependencyInjection(Arc::new(ServiceContainer(protected))),
+        ControllerContainer::DependencyInjection(Arc::new(ServiceContainer(
+            Arc::downgrade(&protected),
+        ))),
         program::current().classes,
         logger(&argument(arguments, 1, "logger")),
     );

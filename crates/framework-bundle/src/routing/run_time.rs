@@ -22,7 +22,6 @@ use symfony_config::loader::{LoaderInterface, LoaderObject, LoaderResolver, Load
 use symfony_dependency_injection::class_metadata::{
     ClassMetadata, ClassRegistry, MethodMetadata, current_class_registry,
 };
-use symfony_dependency_injection::container_interface::ContainerInterface;
 use symfony_dependency_injection::parameter_bag::container_bag_object::ContainerBagObject;
 use symfony_dependency_injection::service_locator::ServiceLocator;
 use symfony_dependency_injection::{Error, ErrorKind};
@@ -256,8 +255,9 @@ fn register_attribute_loaders(registry: &mut ClassRegistry) {
 }
 
 fn router_container(value: &Value) -> Option<RouterContainer> {
-    if let Some(container) = symfony_dependency_injection::container_builder::container_of(value) {
-        let container: Arc<dyn ContainerInterface> = container;
+    if let Some(container) =
+        symfony_dependency_injection::container_builder::container_handle_of(value)
+    {
         return Some(RouterContainer::Symfony(container));
     }
     psr_container(value).map(RouterContainer::Psr)

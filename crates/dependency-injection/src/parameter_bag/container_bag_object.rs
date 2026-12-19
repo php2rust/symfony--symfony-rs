@@ -128,7 +128,7 @@ pub fn register_classes(registry: &mut ClassRegistry) {
                 .or_else(|| arguments.get(&Key::from("container")))
                 .cloned()
                 .unwrap_or_default();
-            let Some(container) = crate::container_builder::container_of(&container) else {
+            let Some(container) = crate::container_builder::container_handle_of(&container) else {
                 return Err(Error::new(
                     ErrorKind::Other("TypeError".to_owned()),
                     format!(
@@ -137,7 +137,6 @@ pub fn register_classes(registry: &mut ClassRegistry) {
                     ),
                 ));
             };
-            let container: Arc<dyn ContainerInterface> = container;
             Ok(Value::Object(ContainerBagObject::new(container)))
         });
     registry.add_class(class);

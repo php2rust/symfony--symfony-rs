@@ -14,6 +14,7 @@ use php_value::{PhpArray, Value, php_array};
 use symfony_console::tester::application_tester::{ApplicationTester, RunOptions};
 use symfony_console::tester::command_completion_tester::CommandCompletionTester;
 use symfony_console::tester::command_tester::{CommandTester, ExecuteOptions};
+use symfony_dependency_injection::InvalidBehavior;
 use symfony_framework_bundle::console::Application;
 use symfony_framework_bundle::test::TestKernel;
 use symfony_var_dumper::test::var_dumper_test_trait::string_matches_format;
@@ -829,25 +830,35 @@ const RECORDED_KERNELS: [(&str, bool, &str); 3] = [
     ("no_dump.yml debug", true, "no_dump.yml"),
 ];
 
-/// `gc_collect_cycles()` in PHP: nothing keeps the container of a kernel
-/// that is shut down, once the application is gone (the port's own test).
+/// PHP's cycle collector frees the container of a kernel that is shut
+/// down, also with every public service created and after a command used
+/// the kernel (the port's own test).
 #[test]
 fn a_kernel_shut_down_frees_its_container() {
     with_test_case(CLASS, "freed", |case| {
         for debug in [false, true] {
             let kernel = boot_kernel(case, "config.yml", Some(debug));
-            let container = std::sync::Arc::downgrade(&kernel.get_container().expect("container"));
+            let container = kernel.get_container().expect("container");
+            let ids = container
+                .as_container()
+                .expect("a Container")
+                .get_service_ids();
+            for id in ids {
+                // some need a request, or a service the app does not have
+                let _ = container.get(&id, InvalidBehavior::Null);
+            }
+            let container = std::sync::Arc::downgrade(&container);
             let mut tester = application_tester(&kernel);
             run(
                 &mut tester,
                 php_array!["command" => "debug:container"],
                 None,
             );
-            drop((tester, kernel));
+            drop(tester);
 
-            case.ensure_kernel_shutdown().expect("shutdown");
+            kernel.shutdown().expect("shutdown");
 
-            assert!(container.upgrade().is_none(), "debug: {debug}");
+            assert_eq!(0, container.strong_count(), "debug: {debug}");
         }
     });
 }

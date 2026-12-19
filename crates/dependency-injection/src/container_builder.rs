@@ -3140,6 +3140,62 @@ pub fn container_of(
         .map(|b| b as Arc<dyn crate::container_interface::ContainerProtected>)
 }
 
+/// [`container_of`] for a service that keeps its container: a handle that
+/// does not keep the container alive, as the container holds the service.
+/// PHP's cycle collector frees the two together; here the container is
+/// freed when its kernel forgets it, and the services with it.
+pub fn container_handle_of(
+    value: &Value,
+) -> Option<Arc<dyn crate::container_interface::ContainerInterface>> {
+    container_of(value).map(|container| {
+        Arc::new(ContainerHandle(Arc::downgrade(&container)))
+            as Arc<dyn crate::container_interface::ContainerInterface>
+    })
+}
+
+/// The container a service was given ([`container_handle_of`]).
+struct ContainerHandle(std::sync::Weak<dyn crate::container_interface::ContainerProtected>);
+
+impl ContainerHandle {
+    fn upgrade(&self) -> Result<Arc<dyn crate::container_interface::ContainerProtected>> {
+        self.0
+            .upgrade()
+            .ok_or_else(|| Error::logic("The container this service was created by is gone."))
+    }
+}
+
+impl crate::container_interface::ContainerInterface for ContainerHandle {
+    fn set(&self, id: &str, service: Option<Value>) -> Result<()> {
+        self.upgrade()?.set(id, service)
+    }
+
+    fn get(&self, id: &str, invalid_behavior: InvalidBehavior) -> Result<Option<Value>> {
+        self.upgrade()?.get(id, invalid_behavior)
+    }
+
+    fn has(&self, id: &str) -> bool {
+        self.upgrade().is_ok_and(|container| container.has(id))
+    }
+
+    fn initialized(&self, id: &str) -> bool {
+        self.upgrade()
+            .is_ok_and(|container| container.initialized(id))
+    }
+
+    fn get_parameter(&self, name: &str) -> Result<Value> {
+        self.upgrade()?.get_parameter(name)
+    }
+
+    fn has_parameter(&self, name: &str) -> bool {
+        self.upgrade()
+            .is_ok_and(|container| container.has_parameter(name))
+    }
+
+    fn set_parameter(&self, name: &str, value: Value) -> Result<()> {
+        self.upgrade()?.set_parameter(name, value)
+    }
+}
+
 /// `f` on the shared builder: the one parked on this thread while it runs
 /// user code (a factory, or an env var processor, which may call the
 /// container back), else the builder locked.
