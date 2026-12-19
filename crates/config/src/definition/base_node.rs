@@ -318,9 +318,9 @@ impl Node {
                 Kind::Variable { .. } | Kind::Custom(_) => (None, None),
             };
             let children = array.into_iter().flat_map(|a| &a.children);
-            let prototypes = prototyped.into_iter().flat_map(|p| &p.value_prototypes);
+            let values = prototyped.into_iter().flat_map(|p| &p.value_prototypes);
             children
-                .chain(prototypes)
+                .chain(values)
                 .map(|(_, node)| node)
                 .chain(prototyped.and_then(|p| p.prototype.as_ref()))
                 .chain(&inner.base.parent)
